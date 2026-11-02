@@ -44,6 +44,16 @@ Unknown/File_0x8000a1e8.c:
 	extabindex  start:0x80006CCC end:0x80006CD8
 	.text       start:0x8000A1E8 end:0x8000A3EC
 
+Unknown/File_0x8000a3ec.c:
+	extab       start:0x80005650 end:0x80005658
+	extabindex  start:0x80006CD8 end:0x80006CE4
+	.text       start:0x8000A3EC end:0x8000AF1C
+
+Unknown/File_0x8000af1c.c:
+	extab       start:0x80005658 end:0x80005660
+	extabindex  start:0x80006CE4 end:0x80006CF0
+	.text       start:0x8000AF1C end:0x8000B9C8
+
 Unknown/File_0x8000ba3c.c:
 	extab       start:0x80005660 end:0x80005668
 	extabindex  start:0x80006CF0 end:0x80006CFC
@@ -91,10 +101,20 @@ text/text_draw_conditional.c:
 text/text_init.c:
 	.text       start:0x80010FA0 end:0x80011000
 
+Unknown/File_0x80011ca8.c:
+	extab       start:0x80005768 end:0x80005770
+	extabindex  start:0x80006E7C end:0x80006E88
+	.text       start:0x80011CA8 end:0x800126EC
+
 Unknown/File_0x800127f8.c:
 	extab       start:0x80005778 end:0x80005780
 	extabindex  start:0x80006E94 end:0x80006EA0
 	.text       start:0x800127F8 end:0x80012B90
+
+Unknown/File_0x80012b90.c:
+	extab       start:0x80005780 end:0x80005788
+	extabindex  start:0x80006EA0 end:0x80006EAC
+	.text       start:0x80012B90 end:0x80013680
 
 Unknown/File_0x80013680.c:
 	extab       start:0x80005788 end:0x80005790
@@ -284,6 +304,11 @@ Unknown/sub.c:
 	.data       start:0x800F76E0 end:0x800F7830
 	.sdata2     start:0x803CC580 end:0x803CC5A8
 
+Unknown/File_0x80024fa4.c:
+	extab       start:0x80005BB0 end:0x80005BB8
+	extabindex  start:0x800074E8 end:0x800074F4
+	.text       start:0x80024FA4 end:0x80025C58
+
 Unknown/File_0x80025c58.c:
 	extab       start:0x80005BB8 end:0x80005BC0
 	extabindex  start:0x800074F4 end:0x80007500
@@ -358,6 +383,16 @@ Unknown/File_0x8003c00c.c:
 	extabindex  start:0x80007AA0 end:0x80007AAC
 	.text       start:0x8003C00C end:0x8003E8D8
 
+Unknown/File_0x8003f2b8.c:
+	extab       start:0x80005F98 end:0x80005FA0
+	extabindex  start:0x80007AC4 end:0x80007AD0
+	.text       start:0x8003F2B8 end:0x8004053C
+
+Unknown/File_0x800415a8.c:
+	extab       start:0x80005FD0 end:0x80005FD8
+	extabindex  start:0x80007B18 end:0x80007B24
+	.text       start:0x800415A8 end:0x8004207C
+
 Unknown/File_0x8004207c.c:
 	extab       start:0x80005FD8 end:0x80005FE0
 	extabindex  start:0x80007B24 end:0x80007B30
@@ -374,6 +409,11 @@ Unknown/File_0x8004617c.c:
 	extab       start:0x80006018 end:0x80006020
 	extabindex  start:0x80007B84 end:0x80007B90
 	.text       start:0x8004617C end:0x800471F4
+
+Unknown/File_0x800471f4.c:
+	extab       start:0x80006020 end:0x80006028
+	extabindex  start:0x80007B90 end:0x80007B9C
+	.text       start:0x800471F4 end:0x80047CE0
 
 Unknown/File_0x80047ce0.c:
 	extab       start:0x80006028 end:0x80006030
