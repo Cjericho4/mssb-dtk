@@ -39,6 +39,10 @@ Goal: C that compiles to exactly the target assembly. Rules:
 - A block repeated N times with a counter is an unrolled `for` loop; write the loop.
 - Local declaration order and statement order change register and stack use; if only registers
   differ, try reordering declarations or reading a field into a local first.
+- This is C89: declare every local at the top of its block (never `for (s32 i = 0; ...)`).
+- Do not put reasoning in comments. Keep the answer short.
+- The header declarations shown to you already exist: use them, never repeat or redefine them.
+  The header block normally holds only the new prototype, plus declarations that are truly new.
 Answer with exactly two fenced blocks and nothing else:
 ```header
 <declarations this function needs that the header lacks (structs, externs), then its prototype>
@@ -127,6 +131,42 @@ def neighbour_example(source_text, fn, max_lines=30):
     return best
 
 
+def dedupe_header_block(block, header_text):
+    """Drop typedefs and externs from the model's header block that the unit header already has."""
+    def known_type(m):
+        return "" if re.search(r"\}\s*%s\s*;" % re.escape(m.group(2)), header_text) else m.group(0)
+    block = re.sub(r"typedef\s+(struct|union)[^;{]*\{[^{}]*\}\s*(\w+)\s*;[^\n]*\n?", known_type, block)
+    kept = []
+    for line in block.splitlines():
+        m = re.match(r"\s*extern\b.*?(\w+)\s*(\[[^;]*)?;", line)
+        if m and re.search(r"\bextern\b[^;\n]*\b%s\b" % re.escape(m.group(1)), header_text):
+            continue
+        kept.append(line)
+    return "\n".join(kept).strip("\n")
+
+
+def compiler_errors(build_output, limit=700):
+    """The source lines and messages of the compiler errors, without the command line noise."""
+    lines = [l[1:].strip() for l in build_output.splitlines() if l.startswith("#")]
+    useful = [l for l in lines if l and not l.startswith(("-", "File:", "In:", "From:", "##")) and "mwcceppc" not in l]
+    return " | ".join(useful)[:limit]
+
+
+def jump_tables(tree, asm):
+    """Contents of the jump tables the function uses (case index -> label), read from the split asm."""
+    out = []
+    for name in sorted(set(re.findall(r"\bjumptable_\w+", asm))):
+        hit = subprocess.run(["grep", "-rl", "^.obj %s," % name, str(tree / "build" / "GYQE01")],
+                             capture_output=True, text=True).stdout.split()
+        if not hit:
+            continue
+        text = Path(hit[0]).read_text(errors="replace")
+        body = text.split(".obj %s," % name, 1)[1].split(".endobj", 1)[0]
+        labels = re.findall(r"\.4byte\s+(\S+)", body)
+        out.append("%s (case index: label):\n%s" % (name, "\n".join("  %d: %s" % p for p in enumerate(labels))))
+    return "\n".join(out)
+
+
 def changed_files(tree):
     out = run(["git", "status", "--porcelain"], tree).stdout
     # the .venv symlink the script adds is untracked (the ignore rule only covers a directory)
@@ -151,6 +191,10 @@ def self_test():
     hdr = "typedef struct A {\n    u8 x;\n} A;\nextern A lbl_1;\ntypedef struct B {\n    u8 y;\n} B;\nextern B lbl_2;\n"
     ex = header_excerpt(hdr, "lis r3, lbl_1@ha")
     assert "typedef struct A" in ex and "lbl_1" in ex and "lbl_2" not in ex and "struct B" not in ex
+    blk = dedupe_header_block("typedef struct A {\n    u8 x;\n} A;\nextern A lbl_1;\nextern s32 lbl_9;\ns32 f(A* a);", hdr)
+    assert "typedef" not in blk and "lbl_1" not in blk and "lbl_9" in blk and "s32 f(A* a);" in blk
+    errs = compiler_errors("### mwcceppc.exe Compiler:\n#    File: a.c\n# ------\n#      12: x = y;\n#   Error:   ^\n#   undefined identifier 'y'\n")
+    assert "12: x = y;" in errs and "undefined identifier" in errs and "File:" not in errs
     assert gate_ok({"src/a.c", "include/a.h"}, "src/a.c", "include/a.h", 10, 11)
     assert not gate_ok({"src/a.c", "include/b.h"}, "src/a.c", "include/a.h", 10, 11)
     assert not gate_ok({"src/a.c"}, "src/a.c", "include/a.h", 10, 9)
@@ -255,6 +299,9 @@ class Runner:
                  "Current prototype line in the header:\n%s" % proto_re(fn).search(hdr).group(0),
                  "Declarations already in the unit header that this function may need:\n%s"
                  % (header_excerpt(hdr, asm) or "(none found)")]
+        tables = jump_tables(self.tree, asm)
+        if tables:
+            parts.append("Jump tables used by the switch:\n" + tables)
         example = neighbour_example(src, fn)
         if example:
             parts.append("An already matched function from the same file, for naming and style:\n" + example)
@@ -296,11 +343,12 @@ class Runner:
                 src_text, hdr_text = src_path.read_text(), hdr_path.read_text()
                 src_path.write_text(stub_re(fn).sub(lambda m: source_block, src_text, count=1))
                 if header_block:
+                    header_block = dedupe_header_block(header_block, proto_re(fn).sub("", hdr_text))
+                if header_block:
                     hdr_path.write_text(proto_re(fn).sub(lambda m: header_block, hdr_text, count=1))
                 build = self.sh(["ninja"])
-                errors = [l for l in build.stdout.splitlines() if l.startswith("#")]
                 if build.returncode:
-                    info["summary"] = "did not compile: " + " | ".join(e.strip("# ") for e in errors[2:7])[:400]
+                    info["summary"] = "did not compile: " + compiler_errors(build.stdout)
                 else:
                     diff = self.sh(["python3", "tools/feedback_diff.py", fn]).stdout
                     (out_dir / ("attempt_%d.result.txt" % n)).write_text(diff)
@@ -406,7 +454,7 @@ def main():
     ap.add_argument("--model", default="qwen3.5:9b")
     ap.add_argument("--ollama", default="http://127.0.0.1:11434")
     ap.add_argument("--num-ctx", type=int, default=12288)
-    ap.add_argument("--num-predict", type=int, default=3000)
+    ap.add_argument("--num-predict", type=int, default=1800)
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--think", action="store_true", help="let the model think before answering (slower)")
     ap.add_argument("--base-ref", default="HEAD")
