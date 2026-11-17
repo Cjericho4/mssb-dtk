@@ -352,7 +352,9 @@ class Runner:
                 else:
                     diff = self.sh(["python3", "tools/feedback_diff.py", fn]).stdout
                     (out_dir / ("attempt_%d.result.txt" % n)).write_text(diff)
-                    if "MATCH!" in diff:
+                    if "Symbol not found" in diff:
+                        info["summary"] = "the function was renamed or made static: %s is missing from the object" % fn
+                    elif "MATCH!" in diff:
                         after = self.match_count()
                         if gate_ok(changed_files(self.tree), src_rel, hdr_rel, before, after):
                             self.sh(["git", "add", src_rel, hdr_rel])
