@@ -129,7 +129,8 @@ def neighbour_example(source_text, fn, max_lines=30):
 
 def changed_files(tree):
     out = run(["git", "status", "--porcelain"], tree).stdout
-    return {line[3:].strip() for line in out.splitlines() if line.strip()}
+    # the .venv symlink the script adds is untracked (the ignore rule only covers a directory)
+    return {line[3:].strip() for line in out.splitlines() if line.strip()} - {".venv"}
 
 
 def gate_ok(changed, source_rel, header_rel, matches_before, matches_after):
