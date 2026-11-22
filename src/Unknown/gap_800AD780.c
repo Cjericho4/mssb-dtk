@@ -350,20 +350,46 @@ void resetAllDrawingStructs_tonop(void) {
 }
 
 // .text:0x800B0BE8 size:0x98
+// Relinks the three draw-script (head, tail) pairs, frees the rest of the node pool and clears the queue state.
 void resetAllDrawingStructs(void) {
-    return;
+    s32 count;
+    Gap800AD780QueueNode* node;
+    node = lbl_803C7A24;
+    count = GAP800AD780_DRAW_SCRIPT_COUNT;
+    do {
+        node[0].previous = NULL;
+        node[0].next = &node[1];
+        node[0].root = &lbl_80111300;
+        node[0].unk_0x10 = 0;
+        node[0].unk_0x12 = 0;
+        node[1].previous = &node[0];
+        node[1].next = NULL;
+        node[1].root = &lbl_80111300;
+        node[1].unk_0x10 = 0;
+        node[1].unk_0x12 = 0xFFFF;
+        node += 2;
+    } while (--count != 0);
+    node = &lbl_803C7A24[GAP800AD780_DRAW_SCRIPT_COUNT * 2];
+    count = GAP800AD780_QUEUE_NODE_COUNT - GAP800AD780_DRAW_SCRIPT_COUNT * 2;
+    do {
+        node->active = 0;
+        node++;
+    } while (--count != 0);
+    lbl_803CC1B2 = 0;
+    lbl_803CC1B0 = 0;
+    lbl_803CC1B4 = 5;
 }
 
 // .text:0x800B0C80 size:0x34
 void fn_800B0C80(void (*callback)(void)) {
     s32 count;
-    Gap800AD780DrawScript* script;
+    Gap800AD780QueueNode* script;
     if (callback == NULL) callback = nop_function;
-    count = 3;
+    count = GAP800AD780_DRAW_SCRIPT_COUNT;
     script = lbl_803C7A24;
     do {
         script->callback = callback;
-        script++;
+        script += 2;
     } while (--count != 0);
 }
 
@@ -376,12 +402,12 @@ void nop_function(void) {
 void RunDrawScripts_with_stack_variables(void) {
     Gap800AD780DrawContext initial;
     Gap800AD780DrawContext context;
-    Gap800AD780DrawScript* script;
+    Gap800AD780QueueNode* script;
     lbl_803CC1B8 = &lbl_80111300;
     lbl_80111300.withContext(&initial);
-    script = &lbl_803C7A24[lbl_803CC1B0];
+    script = &lbl_803C7A24[lbl_803CC1B0 * 2];
     do {
-        lbl_803CC1B8 = (Gap800AD780QueueNode*)script;
+        lbl_803CC1B8 = script;
         script->withContext(&context);
         script = script->next;
     } while (script != NULL);
