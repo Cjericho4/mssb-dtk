@@ -262,10 +262,29 @@ void fn_800AD038(s32 start);
 void fn_800AD054(s32 start, s32 end);
 void fn_800AD070(void);
 /* Views of the movie record (Gap800AD780Movie) and the disc loader state. */
+typedef struct Gap800A97D0MovieVideo { /* passed to fn_800E4B1C / fn_800E4B90 */
+    u8 _pad0[0x4];
+    /* 0x4 */ u16 width;
+    /* 0x6 */ u16 height;
+    /* 0x8 */ u8 unk8;
+    /* 0x9 */ u8 unk9;
+    u8 _padA[0x2];
+} Gap800A97D0MovieVideo;
 typedef struct Gap800A97D0Movie {
-    u8 _pad0[0x1BA];
+    u8 _pad0[0x28];
+    /* 0x028 */ u32 unk28; /* a buffer size */
+    u8 _pad2C[0x4];
+    /* 0x030 */ u32 unk30; /* a buffer size */
+    u8 _pad34[0x6C];
+    /* 0x0A0 */ Gap800A97D0MovieVideo video;
+    u8 _padAC[0x10C];
+    /* 0x1B8 */ u8 unk1B8; /* log2 of the texel size less one */
+    u8 _pad1B9;
     /* 0x1BA */ u8 flags;
 } Gap800A97D0Movie;
+extern u16 lbl_803CBAE4; /* block size the read buffers are rounded up to */
+u32 fn_800E4B1C(Gap800A97D0MovieVideo* video);
+#define GAP800A97D0_ALIGN32(n) (((n) + 0x1F) & ~0x1F)
 typedef struct Gap800A97D0LoadStatus {
     u8 _pad0[0x722];
     /* 0x722 */ s8 error; /* 0 none, -1 retry, other values fatal */
@@ -273,6 +292,6 @@ typedef struct Gap800A97D0LoadStatus {
 extern Gap800A97D0LoadStatus lbl_803C6CF8;
 u32 fn_800AD490(Gap800A97D0Movie* movie);
 void fn_800AD500(void);
-void fn_800AD6BC(void);
+u32 fn_800AD6BC(Gap800A97D0Movie* movie);
 
 #endif // !__UNKNOWN_gap_800A97D0_H_

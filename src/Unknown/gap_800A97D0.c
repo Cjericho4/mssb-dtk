@@ -1481,6 +1481,22 @@ void fn_800AD500(void) {
 }
 
 // .text:0x800AD6BC size:0xC4
-void fn_800AD6BC(void) {
-    return;
+// Bytes of work memory a movie needs (fn_800AD500 lays the same buffers out): two frame
+// textures, the unk28 and unk30 buffers, 28 read-buffer copies of unk30 rounded to the block
+// size, six plane buffers and the decoder's own work area, each rounded up to 32 bytes.
+u32 fn_800AD6BC(Gap800A97D0Movie* movie) {
+    /* Non-matching: registers and schedule only (same operations; the target keeps the movie
+       pointer in r9 and forms `planes + 2` before the shift count). Locals for the read / texture /
+       plane sizes, width / height / unk8 / unk9 locals and a single expression are no closer. */
+    u32 planes = movie->video.unk8 * movie->video.unk9;
+    u32 pixels = movie->video.width * movie->video.height;
+    u32 size;
+
+    size = GAP800A97D0_ALIGN32(movie->unk28);
+    size += GAP800A97D0_ALIGN32(pixels << (movie->unk1B8 + 1)) * 2;
+    size += GAP800A97D0_ALIGN32(movie->unk30);
+    size += (GAP800A97D0_ALIGN32(movie->unk30) + lbl_803CBAE4 - 1) / lbl_803CBAE4 * lbl_803CBAE4 * 0x1C;
+    size += GAP800A97D0_ALIGN32(pixels * (planes + 2) / planes) * 6;
+    size += GAP800A97D0_ALIGN32(fn_800E4B1C(&movie->video));
+    return size;
 }

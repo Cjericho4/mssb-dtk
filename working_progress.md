@@ -210,6 +210,7 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_800ACF34 | registers only; see the "Non-matching" note in the function |
 | fn_800ACF78 | registers only; see the "Non-matching" note in the function |
 | fn_800ACC6C | operand order of two adds; see the "Non-matching" note in the function |
+| fn_800AD6BC | registers / schedule only (movie work-memory size; all operations match); see the "Non-matching" note in the function |
 | fn_800BEA04 | scheduling: the target re-forms the state address for each of the six bounds and delays each store; see the "Non-matching" note in the function |
 | challengeMapMaybe | 3 lines: the integer constants of the first loop are loaded inside the loop in the target, hoisted here; see the "Non-matching" note in the function |
 | fn_80031F34 | registers only (count and its countdown copy want separate registers; ours coalesces them); see the "Non-matching" note in the function |
