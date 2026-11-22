@@ -61,8 +61,38 @@ void fn_8006B230(void) {
 }
 
 // .text:0x8006B668 size:0x124
+// Task: waits for unk_0x10, then starts the fn_8006B230 task with script lbl_801092F8 and
+// changes scene; in states 4 to 6 it hands over to fn_8006AF6C or fn_8006AF9C once active.
 void fn_8006B668(void) {
-    return;
+    Gap80069B08Queue* task = lbl_803CC1B8;
+
+    if (lbl_803716B8.unk1E9 == 0 && task->state != 6) {
+        fn_80022B68();
+    }
+    switch (task->state) {
+    case 0:
+        if (task->unk_0x10 != 0) {
+            fn_80034E20(fn_800B0A5C_insertQueue(fn_8006B230, lbl_803CC1B8->priority), &lbl_801092F8);
+            changeScene(3, 0);
+            task->unk_0x38 = 0;
+            task->unk_0x36 = 1;
+            task->state++;
+        }
+        break;
+    case 5:
+        if (lbl_803CC1B8->active != 0) {
+            task->state = 0;
+            lbl_803CC1B8->callback = fn_8006AF9C;
+        }
+        break;
+    case 4:
+    case 6:
+        if (lbl_803CC1B8->active != 0) {
+            task->state = 0;
+            lbl_803CC1B8->callback = fn_8006AF6C;
+        }
+        break;
+    }
 }
 
 // .text:0x8006B78C size:0x3D4

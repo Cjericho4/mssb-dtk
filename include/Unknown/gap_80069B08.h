@@ -14,11 +14,16 @@ typedef struct Gap80069B08Game { u8 _pad0[0x28]; u8 mode; u8 _pad29; u8 unk2A; }
 extern Gap80069B08Game lbl_80366158;
 typedef struct Gap80069B08Queue {
     /* 0x00 */ void (*callback)(void);
-    u8 _pad4[0xE];
+    u8 _pad4[0xC];
+    /* 0x10 */ s16 unk_0x10;
     /* 0x12 */ u16 priority;
     /* 0x14 */ u16 slot;
-    u8 _pad16[0x25];
-    u8 active;
+    u8 _pad16[0x1E];
+    /* 0x34 */ s16 state;   /* step of the task's own state machine */
+    /* 0x36 */ s16 unk_0x36;
+    /* 0x38 */ u8 unk_0x38;
+    u8 _pad39[0x2];
+    /* 0x3B */ u8 active;
 } Gap80069B08Queue;
 extern Gap80069B08Queue* lbl_803CC1B8;
 void fn_800B0A14_removeQueue(void);
@@ -96,6 +101,15 @@ void fn_8006AC24(void);
 void fn_8006AF6C(void);
 void fn_8006AF9C(void);
 void fn_8006B230(void);
+/* View of lbl_803716B8 (Gap8002244CFlags in gap_8002244C.h). */
+typedef struct Gap80069B08Flags {
+    u8 _pad0[0x1E9];
+    /* 0x1E9 */ u8 unk1E9;
+} Gap80069B08Flags;
+extern Gap80069B08Flags lbl_803716B8;
+extern Gap80069B08Script lbl_801092F8;
+void fn_80022B68(void);
+void changeScene(s32 arg0, s32 arg1);
 void fn_8006B668(void);
 void fn_8006B78C(void);
 void fn_8006BB60(void);
