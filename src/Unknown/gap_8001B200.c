@@ -406,8 +406,27 @@ void fn_8001C234(u32* changedSlots) {
 }
 
 // .text:0x8001C528 size:0x60
+// Resets the animation state of all 13 slot records: no current, next or queued animation,
+// counters and flags cleared, switch mode 1 (immediate).
 void fn_8001C528(void) {
-    return;
+    s32 i;
+
+    for (i = 0; i < ANIMATION_SLOT_COUNT; i++) {
+        g_hugeAnimStruct.slots[i].unk60 = ANIMATION_NONE;
+        g_hugeAnimStruct.slots[i].animID = ANIMATION_NONE;
+        g_hugeAnimStruct.slots[i].nextAnim = ANIMATION_NONE;
+        g_hugeAnimStruct.slots[i].unk66 = ANIMATION_NONE;
+        g_hugeAnimStruct.slots[i].unk68 = 0;
+        g_hugeAnimStruct.slots[i].unk6A = 0;
+        g_hugeAnimStruct.slots[i].unk25E = ANIMATION_SWITCH_IMMEDIATE;
+        g_hugeAnimStruct.slots[i].unk25F = 0;
+        g_hugeAnimStruct.slots[i].unk262 = 0;
+        g_hugeAnimStruct.slots[i].unk268 = 0;
+        g_hugeAnimStruct.slots[i].unk269 = 0;
+        g_hugeAnimStruct.slots[i].unk26A = 0;
+        g_hugeAnimStruct.slots[i].unk26B = 0;
+        g_hugeAnimStruct.slots[i].unk_0x26F = 0;
+    }
 }
 
 // .text:0x8001C588 size:0xF4
@@ -520,13 +539,26 @@ void fn_8001CE74(void) {
 }
 
 // .text:0x8001D074 size:0x5C
-void fn_8001D074(void) {
-    return;
+// Sets or clears flag 0x04 (actor byte +0x98) on the actor of an animation slot.
+void fn_8001D074(s32 slot, BOOL set) {
+    Gap8001196CAnim* anim = g_hugeAnimStruct.slotPtrs[slot];
+    Gap8001196CActor* actor;
+
+    if (anim == NULL) {
+        return;
+    }
+    actor = g_hugeAnimStruct.actorEntries[anim->blockIndex].slot.actor;
+    if (set) {
+        actor->unk98 |= 4;
+    } else {
+        actor->unk98 &= 0xFB;
+    }
 }
 
 // .text:0x8001D0D0 size:0x40
-void fn_8001D0D0(void) {
-    return;
+/* Set the uniform scale of an actor in the animation table at offset 0x68. */
+void fn_8001D0D0(s32 index, f32 scale) {
+    CTRLSetScale(&g_hugeAnimStruct.actorEntries68[index].slot.control, scale, scale, scale);
 }
 
 // .text:0x8001D110 size:0x38

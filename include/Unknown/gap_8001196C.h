@@ -204,7 +204,8 @@ typedef struct Gap8001196CActor {
     /* 0x18 */ Gap8001196CBone** boneArray;
     u8 _pad1C[0x80 - 0x1C];
     /* 0x80 */ u16 unk_0x80;
-    u8 _pad82[0x99 - 0x82];
+    u8 _pad82[0x98 - 0x82];
+    /* 0x98 */ u8 unk98; /* flags; bit 0x04 is set and cleared by fn_8001D074 */
     /* 0x99 */ u8 unk99;
 } Gap8001196CActor;
 /* per-slot actor record at +0x34 of each 0x90-byte entry (Gap8002244CActorSlot in gap_8002244C.h) */
