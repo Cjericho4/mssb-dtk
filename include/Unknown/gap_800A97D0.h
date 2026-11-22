@@ -12,7 +12,7 @@ typedef struct Gap800A97D0Pad {
 extern Gap800A97D0Pad lbl_803C77B8[4];
 extern u16 lbl_800E7800[256];
 typedef struct Gap800A97D0Card {
-    u8 _pad0[0x8];
+    /* 0x00 */ u64 serialNo; /* CARDGetSerialNo */
     /* 0x08 */ s32 result;
     /* 0x0C */ s32 memSize;
     /* 0x10 */ s32 sectorSize;
@@ -20,8 +20,8 @@ typedef struct Gap800A97D0Card {
 } Gap800A97D0Card;
 typedef struct Gap800A97D0Flags {
     /* 0x00 */ Gap800A97D0Card cards[2];
-    u8 _pad50[0x4];
-    /* 0x54 */ u8 unk54;
+    /* 0x50 */ s32 lastResult; /* last CARD result code given to fn_800ACD64 */
+    /* 0x54 */ u8 unk54;       /* card status derived from it (GAP800A97D0_STATUS_*) */
     /* 0x55 */ u8 unk55;
     u8 _pad56[0xA];
 } Gap800A97D0Flags;
@@ -73,6 +73,22 @@ void fn_800A97D0(u8 a, s8 b);
 void fn_800A97EC(s32 index, u32 command, u8 value);
 void fn_800A983C(void);
 void fn_800A9864(u8 chan, u8 slot, u64 value);
+/* Card status values (Gap800A97D0Flags.unk54) used by the card tasks. */
+enum {
+    GAP800A97D0_STATUS_BUSY = 0xF,       /* CARD_RESULT_BUSY: operation still running */
+    GAP800A97D0_STATUS_WRONG_CARD = 0x10, /* the card's serial number is not the expected one */
+    GAP800A97D0_STATUS_READY = 0x11      /* CARD_RESULT_READY */
+};
+#define GAP800A97D0_SECTOR_SIZE 0x2000
+#define GAP800A97D0_RESULT_BAD_SECTOR_SIZE (-0x81) /* own code, beside the CARD_RESULT_* values */
+extern u8 lbl_802EF3A0[0xA000]; /* CARD work area */
+s32 CARDUnmount(s32 chan);
+s32 CARDMount(s32 chan, void* workArea, void (*detachCallback)(s32 chan, s32 result));
+s32 CARDMountAsync(s32 chan, void* workArea, void (*detachCallback)(s32 chan, s32 result),
+                   void (*attachCallback)(s32 chan, s32 result));
+s32 CARDCheck(s32 chan);
+s32 CARDCheckAsync(s32 chan, void (*callback)(s32 chan, s32 result));
+s32 CARDGetSerialNo(s32 chan, u64* serialNo);
 void fn_800A98FC(void);
 typedef struct Gap800A97D0CardStat { /* CARDStat */
     /* 0x00 */ char fileName[32];
