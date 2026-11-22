@@ -143,16 +143,27 @@ typedef struct Gap80032038SpriteList {
 } Gap80032038SpriteList;
 extern Gap80032038SpriteList* lbl_803CBC9C;
 s32 fn_80034BCC(Gap80032038SpriteSource* source);
-void fn_80034E20(void);
-void fn_80034F50(void);
 void fn_80035168(void);
 typedef struct Gap80032038Actor {
-    u32 unk0, unk4, unk8;
-    f32 matrix[3][4];
+    /* 0x00 */ struct Gap80032038Actor* unk0; /* parent */
+    /* 0x04 */ struct Gap80032038Actor* unk4; /* next child of the same parent */
+    /* 0x08 */ struct Gap80032038Actor* unk8; /* most recently added child */
+    /* 0x0C */ f32 matrix[3][4];
     u8 _pad3C[0x18];
-    u32 flags;
-    u8 _pad58[0x68];
+    /* 0x54 */ u32 flags;
+    u8 _pad58[0x54];
+    /* 0xAC */ u16 unkAC[10]; /* 0xFFFF when created */
 } Gap80032038Actor;
+STATIC_ASSERT(sizeof(Gap80032038Actor) == 0xC0);
+/* One entry of a scene script (MenusSceneScript in menus/menu_ui.h); type 3 ends the list. */
+typedef struct Gap80032038ScriptEntry {
+    /* 0x00 */ u16 type;
+    u8 _pad2[0x10];
+    /* 0x12 */ s16 parent; /* index of the parent entry, 0xFF = none */
+    u8 _pad14[0xC];
+} Gap80032038ScriptEntry;
+STATIC_ASSERT(sizeof(Gap80032038ScriptEntry) == 0x20);
+#define GAP80032038_SCRIPT_END 3
 /* View of a queue task (Gap80069B08Queue and others): the range of lbl_80371C30 it owns. */
 typedef struct Gap80032038Task {
     u8 _pad0[0x14];
@@ -165,6 +176,8 @@ typedef struct Gap80032038ActorRef {
     /* 0x4 */ Gap80032038Task* owner; /* task whose range starts at this entry */
 } Gap80032038ActorRef;
 void fn_80034CEC(Gap80032038Task* task);
+void fn_80034E20(Gap80032038Task* task, Gap80032038ScriptEntry* script);
+Gap80032038Actor* fn_80034F50(Gap80032038ScriptEntry* entry);
 extern Gap80032038Actor lbl_8039C3E0[864];
 extern Gap80032038ActorRef lbl_80371C30[864];
 extern u8 lbl_803C5F74[0xB4];

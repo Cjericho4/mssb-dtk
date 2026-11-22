@@ -399,13 +399,55 @@ void fn_80034CEC(Gap80032038Task* task) {
 }
 
 // .text:0x80034E20 size:0x130
-void fn_80034E20(void) {
-    return;
+// Gives a task the first free run of lbl_80371C30 and creates one actor per script entry there
+// (fn_80034F50), linking each to its parent entry's actor; the task records where its range
+// starts and how many entries it has.
+void fn_80034E20(Gap80032038Task* task, Gap80032038ScriptEntry* script) {
+    Gap80032038ActorRef* base;
+    Gap80032038Actor* actor;
+    Gap80032038ScriptEntry* entry;
+    s32 count = 0;
+    s32 first;
+    s32 index;
+    s32 parent;
+    s32 i;
+
+    for (first = 0; first < GAP80032038_ACTOR_REF_COUNT; first++) {
+        if (lbl_80371C30[first].actor == NULL) {
+            task->slot = first;
+            base = &lbl_80371C30[first];
+            base->owner = task;
+            break;
+        }
+    }
+    entry = script;
+    while (TRUE) {
+        index = count + first;
+        if (entry->type == GAP80032038_SCRIPT_END) {
+            break;
+        }
+        lbl_80371C30[index].actor = fn_80034F50(entry);
+        actor = lbl_80371C30[index].actor;
+        parent = entry->parent;
+        if (parent == 0xFF || count == 0) {
+            actor->unk0 = NULL;
+        } else {
+            actor->unk0 = base[parent].actor;
+            actor->unk4 = actor->unk0->unk8;
+            actor->unk0->unk8 = actor;
+        }
+        for (i = 0; i < 10; i++) {
+            actor->unkAC[i] = 0xFFFF;
+        }
+        entry++;
+        count++;
+    }
+    task->count = count;
 }
 
 // .text:0x80034F50 size:0x218
-void fn_80034F50(void) {
-    return;
+Gap80032038Actor* fn_80034F50(Gap80032038ScriptEntry* entry) {
+    return NULL;
 }
 
 // .text:0x80035168 size:0x550
@@ -417,9 +459,9 @@ void fn_80035168(void) {
 void fn_800356B8(void) {
     s32 i;
     for (i = 0; i < 864; i++) {
-        lbl_8039C3E0[i].unk0 = 0;
-        lbl_8039C3E0[i].unk4 = 0;
-        lbl_8039C3E0[i].unk8 = 0;
+        lbl_8039C3E0[i].unk0 = NULL;
+        lbl_8039C3E0[i].unk4 = NULL;
+        lbl_8039C3E0[i].unk8 = NULL;
         lbl_8039C3E0[i].flags = 0;
         PSMTXIdentity(lbl_8039C3E0[i].matrix);
         lbl_80371C30[i].actor = NULL;
