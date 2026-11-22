@@ -478,8 +478,44 @@ void fn_800B4084(void) {
 }
 
 // .text:0x800B4278 size:0x128
-void fn_800B4278(void) {
-    return;
+/* Frees a display object and the five data blocks it owns. */
+static inline void freeDisplayObj(ActDisplayObj* obj) {
+    if (obj->displayData != 0) {
+        fn_800ACFB0((void*)obj->displayData);
+    }
+    if (obj->lightingData != NULL) {
+        fn_800ACFB0(obj->lightingData);
+    }
+    if (obj->textureData != 0) {
+        fn_800ACFB0((void*)obj->textureData);
+    }
+    if (obj->colorData != 0) {
+        fn_800ACFB0((void*)obj->colorData);
+    }
+    if (obj->positionData != NULL) {
+        fn_800ACFB0(obj->positionData);
+    }
+    fn_800ACFB0(obj);
+}
+
+// Destroys an actor: frees its bones' animation pipes and display objects, the actor itself and
+// its skin object.
+void fn_800B4278(GameActor* actor) {
+    ActDisplayObj* obj;
+    s32 i;
+    ActDisplayObj* skin = actor->skinObject;
+
+    fn_800B4CDC(actor);
+    for (i = actor->totalBones - 1; i >= 0; i--) {
+        obj = actor->boneArray[i]->dispObj;
+        if (obj != NULL) {
+            freeDisplayObj(obj);
+        }
+    }
+    fn_800ACFB0(actor);
+    if (skin != NULL) {
+        freeDisplayObj(actor->skinObject);
+    }
 }
 
 // .text:0x800B43A0 size:0x384

@@ -154,7 +154,7 @@ extern Mtx lbl_80111640;
 void fn_800B3F20(Gap800B117CObj* obj);
 BOOL fn_800B4048(u32* result, Gap800B117CRequest* request, u16 type);
 void fn_800B4084(void);
-void fn_800B4278(void);
+void fn_800B4278(GameActor* actor);
 u32 fn_800B43A0(Gap800B117CRequest* request);
 void fn_800B4724(Gap800B117CObj* obj, s32 value);
 void fn_800B472C(void);
@@ -170,7 +170,7 @@ void fn_800B4C04(GameActor* actor, f32 speed);
 f32 fn_800B4C40(GameActor* actor);
 void fn_800B4CA0(GameActor* actor, f32 time);
 void fn_800B4CDC(GameActor* actor);
-void fn_800ACFB0(ANIMPipe* pipe);
+void fn_800ACFB0(void* block); /* frees a heap block */
 s8 Strcmp(char* a, char* b);
 
 
