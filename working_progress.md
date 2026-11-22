@@ -192,6 +192,7 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_800A76BC | data anchor: lbl_802EAF80 (two thread stacks + DVD file info) must be file-static in the unit to get the r31 base; needs a .bss split; see the "Non-matching" note in the function |
 | fn_800A7C08 | registers only (draw-list walker r3 / pass bit r4 swapped); see the "Non-matching" note in the function |
 | fn_80035CA4 | registers only in the tail (zero / -1 / id offset); see the "Non-matching" note in the function |
+| fn_80062C60 | registers only (same list walker / slot pointer swap as fn_80062D94, whose body it inlines); see the "Non-matching" note in the function |
 | resetAllDrawingStructs_tonop | registers only (first-loop pointer wants r5 direct, last-loop pointer wants the r0 copy); see the "Non-matching" note in the function |
 | fn_800177B4 | argument load order (task->player first in target); see the "Non-matching" note in the function |
 | fn_80010FA0 | registers (state base / table swapped); see the "Non-matching" note in the function |

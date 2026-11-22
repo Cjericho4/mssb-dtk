@@ -105,7 +105,6 @@ void fn_80062A74(void);
 void fn_80062A94(void);
 void fn_80062BE4(Gap80062578Object* obj);
 void fn_80062C24(Gap80062578Object* obj);
-void fn_80062C60(void);
 typedef struct Gap80062578Actor {
     u8 _pad0[0x162];
     /* 0x162 */ u16 boneIndices[120]; /* bone id -> actor bone index, 0xFFFF = none */
@@ -123,6 +122,9 @@ extern u16 lbl_80108BE0[]; /* candidate bone ids for the effect, 0xFFFF ends the
 /* gap_80027918.h owns this; arguments from fn_80062D94's call. */
 void fn_800324EC(s32 boneID, s32 slotKind, s32 unk, Gap80062578Setup* setup);
 void fn_80062D94(Gap80062578Actor* actor);
+/* gap_80069B08.h declares this as (s32, s32, s32); this caller also leaves the time in f1. */
+void fn_8006C3F8(Gap80062578Actor* actor, s32 a, s32 b, f32 time);
+void fn_80062C60(Gap80062578Actor* actor, s32 a, s32 b, f32 time);
 extern s8 lbl_80108BF0[5][0x36];
 void fn_8004B1C0(s32 index, Gap80062578Actor* actor, s32 a, s32 b);
 void fn_80062E6C(Gap80062578Actor* actor, s32 a, s32 b);
