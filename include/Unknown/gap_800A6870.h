@@ -108,6 +108,7 @@ typedef struct Gap800A6870Stream {
     u32 flags;
     void (*callback)(u32 flags);
     Gap800A6870StreamFile file; /* 0x10 */
+    /* 0x4C */ struct Gap800A6870File* name; /* path record the stream was queued with */
 } Gap800A6870Stream;
 BOOL DVDClose(Gap800A6870StreamFile* file);
 extern void (*lbl_803CC128)(void);
@@ -209,7 +210,8 @@ BOOL DVDCancelStreamAsync(Gap800A6870CommandBlock* block, void (*callback)(void)
 void fn_800A8AB8(void (*callback)(void));
 s32 fn_800A8B78(Gap800A6870Stream* stream);
 void LoadFile(void);
-void fn_800A8E30(void);
+BOOL DVDPrepareStreamAsync(Gap800A6870StreamFile* file, u32 length, u32 offset, void (*callback)(void));
+s32 fn_800A8E30(struct Gap800A6870File* name, Gap800A6870Stream* stream, u32 flags, void (*callback)(u32 flags));
 void fn_800A8F68(void);
 void fn_800A8FDC(void);
 void fn_800A9034(void);

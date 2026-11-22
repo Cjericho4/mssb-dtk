@@ -148,6 +148,8 @@ void ARAMTransfer(void) {
 }
 
 // .text:0x800A750C size:0x38
+/* FAKEMATCH: fn_800A8E30 calls these two instead of inlining them. */
+#pragma dont_inline on
 BOOL fn_800A750C(s32 unused, Gap800A6870DVDFile* file) {
     return DVDFastOpen(lbl_803C6CF8.entryNumber, file) != 0;
 }
@@ -156,6 +158,7 @@ BOOL fn_800A750C(s32 unused, Gap800A6870DVDFile* file) {
 s32 ConvertPathToEntryNum(Gap800A6870File* file) {
     return DVDConvertPathToEntrynum(file->path);
 }
+#pragma dont_inline off
 
 // .text:0x800A7568 size:0x84
 void fn_800A7568(void) {
@@ -540,8 +543,49 @@ void LoadFile(void) {
 }
 
 // .text:0x800A8E30 size:0x138
-void fn_800A8E30(void) {
-    return;
+// Opens the stream file `name` into `stream` and appends it to the stream list; if nothing was
+// queued and the player is idle (state 1) it starts preparing it. The callback is told at once
+// when flag 8 is set. Returns 1 if the file cannot be opened, else 0.
+s32 fn_800A8E30(Gap800A6870File* name, Gap800A6870Stream* stream, u32 flags, void (*callback)(u32 flags)) {
+    BOOL start = FALSE;
+    s32 entryNumber = lbl_803C6CF8.entryNumber;
+    BOOL enabled;
+
+    lbl_803C6CF8.entryNumber = ConvertPathToEntryNum(name);
+    if (!fn_800A750C((s32)name, (Gap800A6870DVDFile*)&stream->file)) {
+        return 1;
+    }
+    lbl_803C6CF8.entryNumber = entryNumber;
+    enabled = OSDisableInterrupts();
+    stream->name = name;
+    stream->flags = flags;
+    stream->callback = callback;
+    if (lbl_803CC150 == NULL) {
+        lbl_803CC150 = stream;
+        lbl_803CC14C = stream;
+        stream->previous = NULL;
+        stream->next = NULL;
+        if (lbl_803CC148 == 1) {
+            start = TRUE;
+        }
+    } else {
+        lbl_803CC14C->next = stream;
+        stream->previous = lbl_803CC14C;
+        lbl_803CC154 = stream;
+        stream->next = NULL;
+    }
+    if (lbl_803CC154 == NULL) {
+        lbl_803CC154 = stream;
+    }
+    OSRestoreInterrupts(enabled);
+    if (stream != NULL && stream->callback != NULL && (stream->flags & 8)) {
+        stream->callback(stream->flags & 8);
+    }
+    if (start) {
+        lbl_803CC148 = 3;
+        DVDPrepareStreamAsync(&lbl_803CC154->file, 0, 0, fn_800A9424);
+    }
+    return 0;
 }
 
 // .text:0x800A8F68 size:0x74
