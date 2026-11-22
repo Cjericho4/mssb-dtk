@@ -292,8 +292,44 @@ void fn_800A7BAC(u8 flag) {
 }
 
 // .text:0x800A7C08 size:0x144
+// Draw thread: each time it is woken it takes over GX, sets the viewport for the render mode
+// (jittered by field when field rendering) and runs the callbacks of the current pass, then
+// signals drawDone. Never returns.
 void fn_800A7C08(void) {
-    return;
+    /* Non-matching: registers only (6 lines): the list walker wants r3 and the pass bit r4, here
+       swapped. Holding `link & 2` in a local fixes the registers but computes it before the
+       bit-0 test (2 lines); declaration order, nested ifs, a callback local and a for-loop form
+       do not help. */
+    GXRenderModeObj* mode;
+    Gap800A6870DrawNode* node;
+    u32 link;
+
+    lbl_803C7420.unk397 = 0;
+    for (;;) {
+        OSSleepThread(&lbl_803C7420.queue380);
+        GXSetCurrentGXThread();
+        mode = lbl_803C7420.renderMode;
+        lbl_803C7420.paused = 1;
+        if (mode->field_rendering) {
+            GXSetViewportJitter(0.0f, 0.0f, mode->fbWidth, mode->efbHeight, 0.0f, 1.0f, VIGetNextField());
+        } else {
+            GXSetViewport(0.0f, 0.0f, mode->fbWidth, mode->efbHeight, 0.0f, 1.0f);
+        }
+        GXInvalidateVtxCache();
+        node = (Gap800A6870DrawNode*)lbl_803C7420.heads;
+        for (;;) {
+            link = node->link;
+            if (link == 0) {
+                break;
+            }
+            if (!(link & 1) && (link & 2) == lbl_803C7420.unk397 && node->callback != NULL) {
+                node->callback();
+            }
+            node = (Gap800A6870DrawNode*)(link & ~3);
+        }
+        lbl_803C7420.paused = 0;
+        OSSignalSemaphore(&lbl_803C7420.drawDone);
+    }
 }
 
 // .text:0x800A7D4C size:0x30

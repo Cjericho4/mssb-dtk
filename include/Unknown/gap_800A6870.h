@@ -14,6 +14,7 @@ typedef union Gap800A6870PoolNode {
     u32 next;
     struct { u32 pointer : 30; u32 flags : 2; };
 } Gap800A6870PoolNode;
+typedef struct Gap800A6870Semaphore { u8 _pad0[0xC]; } Gap800A6870Semaphore;
 typedef struct Gap800A6870SleepQueue { u32 head, tail; } Gap800A6870SleepQueue;
 typedef struct Gap800A6870Pools {
     u8* framebuffer;
@@ -25,7 +26,7 @@ typedef struct Gap800A6870Pools {
     Gap800A6870SleepQueue waiters; /* 0x5C */
     u8 _pad64[0x31C];
     Gap800A6870SleepQueue queue380; /* 0x380 */
-    u8 _pad388[0xC];
+    Gap800A6870Semaphore drawDone; /* 0x388, signalled after each pass of fn_800A7C08 */
     u8 period; /* 0x394 */
     u8 counter;
     u8 paused;
@@ -39,7 +40,6 @@ extern s32 lbl_803CC13C;
 typedef struct Gap800A6870Thread {
     u8 _pad0[0x318];
 } Gap800A6870Thread;
-typedef struct Gap800A6870Semaphore { u8 _pad0[0xC]; } Gap800A6870Semaphore;
 typedef struct Gap800A6870DVDFile Gap800A6870DVDFile;
 /* Part of a disc file to stream (the movie unit's Gap800AD780MovieSource). */
 typedef struct Gap800A6870Source {
@@ -165,6 +165,17 @@ void GXInitTexObjLOD(Gap800A6870TexObj* obj, s32 minFilter, s32 magFilter, f32 m
                      u8 biasClamp, u8 edgeLod, s32 maxAniso);
 void fn_800A7AD8(void);
 void fn_800A7BAC(u8 flag);
+/* Entry of the draw-callback list at lbl_803C7420.heads: link = next entry | flags (bit 0 skips
+   the entry, bit 1 selects the unk397 pass). Gap800A6870PoolNode is the link word alone. */
+typedef struct Gap800A6870DrawNode {
+    /* 0x0 */ u32 link;
+    /* 0x4 */ void (*callback)(void);
+} Gap800A6870DrawNode;
+void GXSetCurrentGXThread(void);
+u32 VIGetNextField(void);
+void GXSetViewportJitter(f32 left, f32 top, f32 width, f32 height, f32 nearZ, f32 farZ, u32 field);
+void GXSetViewport(f32 left, f32 top, f32 width, f32 height, f32 nearZ, f32 farZ);
+void GXInvalidateVtxCache(void);
 void fn_800A7C08(void);
 void fn_800A7D4C(s32 index, Gap800A6870PoolNode* node);
 void fn_800A7D7C(Gap800A6870PoolNode* nodes, u32 count);
