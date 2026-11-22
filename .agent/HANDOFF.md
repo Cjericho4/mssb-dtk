@@ -5,7 +5,8 @@ Read this after `INDEX.md`. It is the short path to being productive; the long r
 
 ## State
 
-* 4,228 of 6,478 functions match (28.3% of code): DOL 39%, challenge 38%, game 25%, menus 18%.
+* 4,306 of 6,478 functions match (2026-11-22; `ninja` prints the per-module percentages). The
+  2026-11-22 session's idioms are in `decomp_knowledge.md` §16.
   Fresh numbers: `ninja` prints them; `python3 tools/find_matches.py build/GYQE01/report.json | wc -l`.
 * Custom characters do not wait on matching (`modding_roadmap.md`). The three goals:
   1. custom model / animation on an existing slot: importers and the Dolphin harness are on

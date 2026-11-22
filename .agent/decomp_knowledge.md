@@ -526,3 +526,48 @@ Register-only failures that none of the above moved (do not retry without a new 
 arena allocator trio, SndAlloc / SndFree, randRange, fn_8001D180, fn_8001FC4C (needs its data
 defined in the unit), fn_8006C9D8, fn_800BDFE0.
 
+
+## 16. DOL game-unit session (Fable, 2026-11-22): 4,273 -> 4,306
+
+New idioms, each with the function that proved it:
+
+* **`li rA, 0; mr rB, rA` for two zeroed loop variables = the loop is in a `static inline`**
+  whose result is returned (challengeRelated, challengeDrawStarsOnMissionMenu share
+  `countRelatedMissions`). Written in line, both get their own `li`.
+* **Locals of an inlined body allocate in the opposite order to plain locals.** A register
+  swap inside an inline is fixed by swapping its declarations (countRelatedMissions,
+  releaseObj in gap_80032038.c, which fn_80033964 and pitchingMachinePitching share).
+* **A body that appears inlined in a function defined EARLIER in the file** cannot be the later
+  function auto-inlined: make one `static inline` above both and let the later function call
+  it (releaseObj / fn_80033964, releaseResourceSlot / fn_80035CA4).
+* **`beq +8; b epilogue` = an early `return` in an `if`**, not a switch: `if (x != 6) return a;`
+  (fn_800111FC), `if (a == X || b == Y) return;` gives `beq end; cmp; bne body; b end`
+  (fn_8004AE18). `if (a != X && a != Y) { ... }` gives two plain `beq end`.
+* **Card / queue task state machines** (gap_800A97D0.c): every step is a small inline returning
+  0 / 1 / 2 or BOOL (`probeOutcome`, `mountCard`, `checkCard`, `formatCard`, `readSerialNo`,
+  `findCardFile`), and the caller switches on it **with an explicit `case 0: break;`** (that
+  gives `cmpwi 1; beq; bge; b end`). The inline's slot parameter is `s32` (`cmpwi`), the status
+  byte tests are `switch` (`cmpwi`) or `if` (`cmplwi`) exactly as the target shows.
+* **Inlined helper with the wrong argument registers:** try the parameters in the other order
+  (`checksumOf(count, data)` inside fn_800ABBD0, although the stand-alone fn_800ABB14 is
+  `(data, count)`).
+* **`x = (x + 1) % 64; g.head = x;` then `g.tail = (g.tail + (g.head == g.tail)) % 64`**: assign
+  the wrapped value back to the local first; storing the expression directly swaps r3 / r4
+  (fn_8003A550). Pure global accesses there, no entry pointer locals.
+* **A shift that the compiler folds to 0** (`(u16 >> 16) & 0xFC`): write mask first,
+  `(v & 0xFC0000) >> 16`, to keep the target's `lhz` + `rlwinm` (GetColorFromQuant).
+* **`s32 difficulty = tracker->row` (not `u8`)** moves a hoisted byte load to the last saved
+  register (challengeDrawStarsOnMissionMenu).
+* **A cursor copied from a parameter after the first loop** (`mr r26, r4`): use a second
+  variable `entry = script;` assigned right there (fn_80034E20).
+* **One loop of three with its counter in a different register:** declare that loop's record
+  pointer at function scope and the others in their loop bodies (SKNLoadFile).
+* **Jump tables in units without a `.data` split still match** (the card tasks, fn_80011468).
+  **Rodata is different:** fn_800ABF44 / fn_800AC508 address the CRC table and their strings
+  from one base register, so `lbl_800E7800` must be defined in the unit (needs a `.rodata`
+  split); fn_8003414C needs the same for `.bss` (base `lbl_8017EC00`).
+
+Tried without success (see the notes in each function): fn_80035A00 / fn_80035CA4 (zero and id
+offset registers), fn_80031F34 (a countdown copy the target does not coalesce), challengeMapMaybe
+(integer constants loaded inside the loop), fn_800BEA04 (state address re-formed per statement),
+fn_800AD6BC (schedule), fn_800BDFE0 and fn_80062D94 / fn_80062C60 again.
