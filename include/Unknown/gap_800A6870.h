@@ -45,10 +45,11 @@ typedef struct Gap800A6870Source {
     /* 0x0C */ u32 size;
 } Gap800A6870Source;
 typedef struct Gap800A6870Load {
-    u8 _pad0[0x318];
-    Gap800A6870Thread thread; /* 0x318 */
+    Gap800A6870Thread loadThread; /* 0x0, runs fn_800A6900 */
+    Gap800A6870Thread thread; /* 0x318, runs fn_800A77A0 */
     Gap800A6870Semaphore semaphore; /* 0x630 */
-    u8 _pad63C[0x94];
+    u8 _pad63C[0x90];
+    /* 0x6CC */ struct Gap800A6870Unk8010F420* unk_0x6CC;
     /* 0x6D0 */ s32 unk6D0;
     u8 _pad6D4[0x4];
     /* 0x6D8 */ u8 unk6D8;
@@ -121,7 +122,7 @@ BOOL DVDStopStreamAtEndAsync(Gap800A6870CommandBlock* block, void (*callback)(s3
 s32 fn_800A6870(u8 flag, s32 value);
 void fn_800A6890(void);
 void fn_800A68D4(void);
-void fn_800A6900(void);
+void* fn_800A6900(void* param);
 void fn_800A6C80(void);
 void fn_800A6D10(u32 count);
 void fn_800A6E24(Gap800A6870Source* source, u32 buffer, s32 size);
@@ -139,7 +140,7 @@ void fn_800A7670(s32 result, struct Gap800A6870CommandBlock* block);
 BOOL DVDCancelAsync(struct Gap800A6870CommandBlock* block, void (*callback)(s32 result, struct Gap800A6870CommandBlock* block));
 void ARQRemoveOwnerRequest(u32 owner);
 void fn_800A76BC(void);
-void fn_800A77A0(void);
+void* fn_800A77A0(void* param);
 void fn_800A7A80(s32 result);
 void fn_800A7AD4(void);
 typedef struct Gap800A6870TexObj { u32 words[8]; } Gap800A6870TexObj;   /* GXTexObj */
@@ -223,5 +224,18 @@ extern Gap800A6870Pad lbl_803C77B8[4];
 
 void AISetStreamPlayState(u32 state);
 extern volatile u32 lbl_803CC144;
+
+/* Stacks of the two loader threads and the DVD file info they read through. */
+typedef struct Gap800A6870LoadMemory {
+    /* 0x0000 */ u8 stacks[2][0x1000];
+    /* 0x2000 */ struct Gap800A6870CommandBlock file; /* command block of a DVDFileInfo; the */
+    u8 _pad2030[0x10];                                 /* rest of the 0x40 bytes follows it  */
+} Gap800A6870LoadMemory;
+extern Gap800A6870LoadMemory lbl_802EAF80;
+typedef struct Gap800A6870Unk8010F420 { u8 _pad0[0x40]; } Gap800A6870Unk8010F420;
+extern Gap800A6870Unk8010F420 lbl_8010F420;
+void DVDInit(void);
+BOOL OSCreateThread(Gap800A6870Thread* thread, void* (*func)(void* param), void* param, void* stack,
+                    u32 stackSize, s32 priority, u16 attr);
 
 #endif // !__UNKNOWN_gap_800A6870_H_

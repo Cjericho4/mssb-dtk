@@ -24,8 +24,8 @@ void fn_800A68D4(void) {
 }
 
 // .text:0x800A6900 size:0x380
-void fn_800A6900(void) {
-    return;
+void* fn_800A6900(void* param) {
+    return NULL;
 }
 
 // .text:0x800A6C80 size:0x90
@@ -207,13 +207,34 @@ void fn_800A7670(s32 result, struct Gap800A6870CommandBlock* block) {
 }
 
 // .text:0x800A76BC size:0xE4
+// Sets up the disc loader: initialises the DVD library, resets the loader state and starts its
+// two threads (fn_800A6900 at priority 14, fn_800A77A0 at priority 8).
 void fn_800A76BC(void) {
-    return;
+    /* Non-matching: the target keeps the address of lbl_802EAF80 in r31 from the prologue and
+       reaches the stacks and the file info from it (addi r6, r31, 0x1000; addi r6, r6, 0x1000),
+       the signature of file-static objects defined in this unit. As an extern struct the
+       offsets fold into the address load; a local pointer is propagated away. Needs the unit's
+       .bss split so the stacks and file info can be defined here. */
+    DVDInit();
+    lbl_803C6CF8.stateWord = 1;
+    gDataDecompressorValues.buffer = NULL;
+    lbl_803C6CF8.memory = NULL;
+    lbl_803C6CF8.block = &lbl_802EAF80.file;
+    lbl_803C6CF8.unk_0x6CC = &lbl_8010F420;
+    OSCreateThread(&lbl_803C6CF8.loadThread, fn_800A6900, NULL,
+                   lbl_802EAF80.stacks[1] + sizeof(lbl_802EAF80.stacks[1]),
+                   sizeof(lbl_802EAF80.stacks[1]), 14, 1);
+    OSResumeThread(&lbl_803C6CF8.loadThread);
+    OSCreateThread(&lbl_803C6CF8.thread, fn_800A77A0, NULL,
+                   lbl_802EAF80.stacks[0] + sizeof(lbl_802EAF80.stacks[0]),
+                   sizeof(lbl_802EAF80.stacks[0]), 8, 1);
+    OSResumeThread(&lbl_803C6CF8.thread);
+    lbl_803C6CF8.unk6D8 = 0;
 }
 
 // .text:0x800A77A0 size:0x2E0
-void fn_800A77A0(void) {
-    return;
+void* fn_800A77A0(void* param) {
+    return NULL;
 }
 
 // .text:0x800A7A80 size:0x54

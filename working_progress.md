@@ -189,6 +189,7 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_800625A4 | unrolled clear loop stores a separate zero register; see the "Non-matching" note in the function |
 | fn_80062D94 | registers only (list walker / slot pointer swapped); see the "Non-matching" note in the function |
 | fn_8003649C, fn_8003656C | registers / order only (UI-slot table base vs index register, sequence-table temp wants r6, layer scaled first in 649C); lwzu and index+8 forms found; see the "Non-matching" note in fn_8003649C |
+| fn_800A76BC | data anchor: lbl_802EAF80 (two thread stacks + DVD file info) must be file-static in the unit to get the r31 base; needs a .bss split; see the "Non-matching" note in the function |
 | resetAllDrawingStructs_tonop | registers only (first-loop pointer wants r5 direct, last-loop pointer wants the r0 copy); see the "Non-matching" note in the function |
 | fn_800177B4 | argument load order (task->player first in target); see the "Non-matching" note in the function |
 | fn_80010FA0 | registers (state base / table swapped); see the "Non-matching" note in the function |
