@@ -55,7 +55,7 @@ f32 fn_800335EC(s32 angle);
 void fn_80033620(Gap80032038Obj* obj);
 void fn_80033794(Gap80032038Chain* head);
 Gap80032038Obj* fn_800337CC(Gap80032038Obj* obj, s32 count, BOOL exact);
-void pitchingMachinePitching(void);
+void pitchingMachinePitching(u8 id);
 BOOL fn_80033928(u8 id);
 void fn_80033964(Gap80032038Obj* obj);
 Gap80032038Obj* fn_800339F0(Gap80032038Obj* obj, u8 id);

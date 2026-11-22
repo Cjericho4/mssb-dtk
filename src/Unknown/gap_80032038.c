@@ -135,25 +135,12 @@ Gap80032038Obj* fn_800337CC(Gap80032038Obj* obj, s32 count, BOOL exact) {
 }
 
 // .text:0x8003385C size:0xCC
-void pitchingMachinePitching(void) {
-    return;
-}
-
-// .text:0x80033928 size:0x3C
-BOOL fn_80033928(u8 id) {
-    Gap80032038Obj* obj;
-    for (obj = lbl_803CBC84.next; obj != NULL; obj = obj->next) {
-        if (obj->id == id) {
-            return TRUE;
-        }
-    }
-    return FALSE;
-}
-
-// .text:0x80033964 size:0x8C
-void fn_80033964(Gap80032038Obj* obj) {
-    Gap80032038Chain* last;
+/* Unlinks a live object, returns its chain to the free chain list (lbl_803CBC74) and the object
+   to the free object list (lbl_803CBC80). */
+static inline void releaseObj(Gap80032038Obj* obj) {
     Gap80032038Chain* chain;
+    Gap80032038Chain* last;
+
     if (obj->active == 0) {
         return;
     }
@@ -176,6 +163,40 @@ void fn_80033964(Gap80032038Obj* obj) {
     obj->prev = NULL;
     obj->next = lbl_803CBC80;
     lbl_803CBC80 = obj;
+}
+
+// Releases every live object whose id is `id`.
+void pitchingMachinePitching(u8 id) {
+    Gap80032038Obj* obj = ((Gap80032038Obj*)&lbl_803CBC84)->next;
+    Gap80032038Obj* found;
+
+    while (obj != NULL) {
+        if (obj->id == id) {
+            found = obj;
+        } else {
+            found = NULL;
+        }
+        obj = obj->next;
+        if (found != NULL) {
+            releaseObj(found);
+        }
+    }
+}
+
+// .text:0x80033928 size:0x3C
+BOOL fn_80033928(u8 id) {
+    Gap80032038Obj* obj;
+    for (obj = lbl_803CBC84.next; obj != NULL; obj = obj->next) {
+        if (obj->id == id) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// .text:0x80033964 size:0x8C
+void fn_80033964(Gap80032038Obj* obj) {
+    releaseObj(obj);
 }
 
 // .text:0x800339F0 size:0x34
