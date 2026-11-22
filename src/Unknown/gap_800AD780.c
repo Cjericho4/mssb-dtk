@@ -431,8 +431,38 @@ void fn_800B0580(u32 request) {
 }
 
 // .text:0x800B05E4 size:0x140
-void fn_800B05E4(void) {
-    return;
+// Sets up the stream ring: an ARAM buffer of `aramSize` bytes (-1 = all free ARAM), never more
+// than the stream length lbl_803CC1AC, and a main-memory buffer of `bufferSize` bytes; both are
+// rounded up to 32. The ring's source range is the loader's buffer.
+void fn_800B05E4(s32 aramSize, u32 bufferSize) {
+    Gap800AD780State* state = &lbl_803C79D4;
+    Gap800AD780Ring* ring = &lbl_803C7A00;
+
+    lbl_803CC1A8 = 0;
+    memset(state, 0, sizeof(Gap800AD780State));
+    if (aramSize == -1) {
+        state->size = (lbl_803CC1AC < data_803C6780.free) ? lbl_803CC1AC : data_803C6780.free;
+    } else {
+        state->size = (lbl_803CC1AC < (u32)aramSize) ? lbl_803CC1AC : (u32)aramSize;
+    }
+    state->size = (state->size + 0x1F) & ~0x1F;
+    state->start = fn_800A6418(state->size);
+    state->writeCursor = state->start;
+    state->readCursor = state->start;
+    state->end = state->start + state->size;
+    ARQSetChunkSize(0x1000);
+    ARQFlushQueue();
+    bufferSize = (bufferSize + 0x1F) & ~0x1F;
+    ring->length = lbl_803C6CF8.size;
+    ring->start = lbl_803C6CF8.end - lbl_803C6CF8.size;
+    ring->length = lbl_803C6CF8.size;
+    ring->block = _OSAllocFromHeap(32, bufferSize);
+    ring->end = (u32)ring->block + bufferSize;
+    ring->unk14 = (u32)ring->block;
+    ring->cursor = (u32)ring->block;
+    ring->size = bufferSize;
+    ring->remaining = 0;
+    ring->consumed = 0;
 }
 
 // .text:0x800B0724 size:0xD8

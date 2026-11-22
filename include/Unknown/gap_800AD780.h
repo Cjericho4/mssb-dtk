@@ -101,9 +101,11 @@ void fn_800A63C8(void);
 extern u8 lbl_803CC17D;
 
 typedef struct Gap800AD780LoadStatus {
-    u8 _pad0[0x708];
+    u8 _pad0[0x700];
+    /* 0x700 */ u32 end;        /* address past the loader's ring buffer */
+    u8 _pad704[0x4];
     /* 0x708 */ u32 readCursor; /* next loaded byte to hand out */
-    u8 _pad70C[0x4];
+    /* 0x70C */ u32 size;       /* loader ring buffer size */
     /* 0x710 */ u32 filled;     /* loaded bytes not yet consumed */
     u8 _pad714[0x722 - 0x714];
     /* 0x722 */ s8 error; /* 0 none, -1 retry, other values fatal */
@@ -160,7 +162,17 @@ void fn_800A6D10(u32 count); /* gap_800A6870.h */
 BOOL OSDisableInterrupts(void);
 BOOL OSRestoreInterrupts(BOOL enabled);
 void fn_800B0580(u32 request);
-void fn_800B05E4(void);
+/* View of the ARAM allocator state, `data` in File_0x800a6304.c (0x210 bytes). */
+typedef struct Gap800AD780AramState {
+    /* 0x000 */ u32 free; /* bytes of ARAM left (tempValue in the owning struct) */
+    u8 _pad4[0x20C];
+} Gap800AD780AramState;
+extern Gap800AD780AramState data_803C6780;
+u32 fn_800A6418(u32 size); /* ARAM allocation */
+void ARQSetChunkSize(u32 size);
+void ARQFlushQueue(void);
+struct Gap800A97D0Block* _OSAllocFromHeap(s32 alignment, u32 size);
+void fn_800B05E4(s32 aramSize, u32 bufferSize);
 void makeLookAtMatrix(void);
 void soundQuit(void);
 /* MusyX set-up values (sndInit arguments); lbl_801112F0 holds the defaults. */
