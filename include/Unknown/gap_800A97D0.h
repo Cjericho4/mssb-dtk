@@ -83,7 +83,33 @@ void fn_800AA34C(u8 chan, u8 slot, char* name, u64 value, u8 setValue);
 void fn_800AA44C(void);
 void fn_800AA930(void);
 void fn_800AAA70(void);
-void fn_800AAEE4(void);
+/* Arguments of a memory-card save (fn_800AAEE4). */
+typedef struct Gap800A97D0SaveParams {
+    u8 _pad0[0x4];
+    /* 0x04 */ u32 unk_0x4;
+    /* 0x08 */ s32 size; /* must be a multiple of 512 */
+    /* 0x0C */ u8 chan;
+    /* 0x0D */ u8 slot;
+    /* 0x0E */ u8 unk_0xE; /* 0 selects 4 */
+    u8 _padF;
+    /* 0x10 */ u32 unk_0x10;
+    /* 0x14 */ u32 unk_0x14;
+    /* 0x18 */ u32 unk_0x18;
+} Gap800A97D0SaveParams;
+/* The queue entry as the save task fn_800AAFEC uses it (Gap800A97D0Queue is the other tasks' view). */
+typedef struct Gap800A97D0SaveTask {
+    u8 _pad0[0x2C];
+    /* 0x2C */ u32 unk_0x2C;
+    /* 0x30 */ s32 size;
+    u8 _pad34[0x4];
+    /* 0x38 */ u8 chan;
+    /* 0x39 */ u8 slot;
+    /* 0x3A */ u8 unk_0x3A;
+} Gap800A97D0SaveTask;
+extern u32 lbl_803CC158;
+extern u32 lbl_803CC15C;
+extern u32 lbl_803CC160;
+void fn_800AAEE4(Gap800A97D0SaveParams* params, u64 value);
 void fn_800AAFEC(void);
 extern u8 lbl_802EF2D0[0x20]; /* copy of the 32-byte block passed to fn_800AB474 */
 void* memcpy(void* dst, const void* src, unsigned long n);

@@ -103,8 +103,31 @@ void fn_800AAA70(void) {
 }
 
 // .text:0x800AAEE4 size:0x108
-void fn_800AAEE4(void) {
-    return;
+// Queues the memory-card save task fn_800AAFEC with the caller's parameters and stores the
+// channel's 64-bit value. The save size has to be a whole number of 512-byte units.
+void fn_800AAEE4(Gap800A97D0SaveParams* params, u64 value) {
+    Gap800A97D0SaveTask* task;
+    u8 unkE;
+
+    if (params->size % 512 != 0) {
+        OSPanic("mcard.c", 0x822, "MemoryCard SaveSize Error!!");
+    }
+    lbl_803C7838.unk55 = 1;
+    task = (Gap800A97D0SaveTask*)fn_800B0A5C_insertQueue(fn_800AAFEC, 0xFF);
+    task->chan = params->chan;
+    task->slot = params->slot;
+    task->unk_0x2C = params->unk_0x4;
+    task->size = params->size;
+    unkE = params->unk_0xE;
+    if (unkE == 0) {
+        unkE = 4;
+    }
+    task->unk_0x3A = unkE;
+    lbl_802EF2C0[task->chan] = value;
+    lbl_803CC15C = params->unk_0x10;
+    lbl_803CC158 = params->unk_0x14;
+    lbl_803CC160 = params->unk_0x18;
+    lbl_803CC1B8->unk10 = 0;
 }
 
 // .text:0x800AAFEC size:0x488
