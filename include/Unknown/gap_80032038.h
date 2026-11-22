@@ -143,7 +143,6 @@ typedef struct Gap80032038SpriteList {
 } Gap80032038SpriteList;
 extern Gap80032038SpriteList* lbl_803CBC9C;
 s32 fn_80034BCC(Gap80032038SpriteSource* source);
-void fn_80034CEC(void);
 void fn_80034E20(void);
 void fn_80034F50(void);
 void fn_80035168(void);
@@ -154,7 +153,18 @@ typedef struct Gap80032038Actor {
     u32 flags;
     u8 _pad58[0x68];
 } Gap80032038Actor;
-typedef struct Gap80032038ActorRef { Gap80032038Actor* actor; u32 unk4; } Gap80032038ActorRef;
+/* View of a queue task (Gap80069B08Queue and others): the range of lbl_80371C30 it owns. */
+typedef struct Gap80032038Task {
+    u8 _pad0[0x14];
+    /* 0x14 */ u16 slot;  /* first entry */
+    /* 0x16 */ u16 count; /* entries in use */
+} Gap80032038Task;
+#define GAP80032038_ACTOR_REF_COUNT 864
+typedef struct Gap80032038ActorRef {
+    /* 0x0 */ Gap80032038Actor* actor;
+    /* 0x4 */ Gap80032038Task* owner; /* task whose range starts at this entry */
+} Gap80032038ActorRef;
+void fn_80034CEC(Gap80032038Task* task);
 extern Gap80032038Actor lbl_8039C3E0[864];
 extern Gap80032038ActorRef lbl_80371C30[864];
 extern u8 lbl_803C5F74[0xB4];

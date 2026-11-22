@@ -372,8 +372,30 @@ s32 fn_80034BCC(Gap80032038SpriteSource* source) {
 }
 
 // .text:0x80034CEC size:0x134
-void fn_80034CEC(void) {
-    return;
+// Releases a task's range of lbl_80371C30: clears the flags of its actors, moves the entries
+// after it down over the range (renumbering the tasks that own them) and clears the freed tail.
+void fn_80034CEC(Gap80032038Task* task) {
+    s32 first = task->slot;
+    s32 i;
+    s32 dst;
+
+    for (i = 0; i < task->count; i++) {
+        if (lbl_80371C30[first + i].actor != NULL) {
+            lbl_80371C30[first + i].actor->flags = 0;
+        }
+    }
+    dst = first;
+    for (i += first; i < GAP80032038_ACTOR_REF_COUNT; i++, dst++) {
+        lbl_80371C30[dst].actor = lbl_80371C30[i].actor;
+        lbl_80371C30[dst].owner = lbl_80371C30[i].owner;
+        if (lbl_80371C30[dst].owner != NULL) {
+            lbl_80371C30[dst].owner->slot = dst;
+        }
+    }
+    for (; dst < GAP80032038_ACTOR_REF_COUNT; dst++) {
+        lbl_80371C30[dst].actor = NULL;
+        lbl_80371C30[dst].owner = NULL;
+    }
 }
 
 // .text:0x80034E20 size:0x130
@@ -401,7 +423,7 @@ void fn_800356B8(void) {
         lbl_8039C3E0[i].flags = 0;
         PSMTXIdentity(lbl_8039C3E0[i].matrix);
         lbl_80371C30[i].actor = NULL;
-        lbl_80371C30[i].unk4 = 0;
+        lbl_80371C30[i].owner = NULL;
     }
     fn_80011140();
     lbl_803C5F74[0] = 0;
