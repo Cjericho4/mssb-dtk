@@ -9,7 +9,7 @@ void fn_8001B224(void);
 void fn_8001B2D0(void);
 void fn_8001B308(void);
 void fn_8001B35C(void);
-void fn_8001B4D8(void);
+void fn_8001B4D8(s32 slot, s32 apply);
 void fn_8001B5EC(void);
 void fn_8001B728(void);
 void getAnimRelatedCoordinates(void);

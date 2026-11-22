@@ -123,7 +123,8 @@ typedef struct Gap8001196CAnim {
             /* 0x030 */ struct Gap8001196CSubItemEntry* subItems; /* &g_hugeAnimStruct.subItemEntries[slotKind*3] once fn_80012B90 is done */
         };
     };
-    u8 _pad34[0x4C - 0x34];
+    /* 0x034 */ Vec position;
+    u8 _pad40[0x4C - 0x40];
     /* 0x04C */ f32 unk4C;
     u8 _pad50[0x60 - 0x50];
     /* 0x060 */ s16 unk60;
@@ -201,7 +202,9 @@ typedef struct Gap8001196CActor {
     /* 0x06 */ u16 totalBones;
     u8 _pad8[0x10];
     /* 0x18 */ Gap8001196CBone** boneArray;
-    u8 _pad1C[0x99 - 0x1C];
+    u8 _pad1C[0x80 - 0x1C];
+    /* 0x80 */ u16 unk_0x80;
+    u8 _pad82[0x99 - 0x82];
     /* 0x99 */ u8 unk99;
 } Gap8001196CActor;
 /* per-slot actor record at +0x34 of each 0x90-byte entry (Gap8002244CActorSlot in gap_8002244C.h) */
@@ -218,6 +221,20 @@ typedef struct Gap8001196CActorSlot {
     u8 _pad5B;
 } Gap8001196CActorSlot;                      /* 0x5C here; the real record runs past the entry */
 typedef struct Gap8001196CActorEntry { u8 _pad0[0x34]; Gap8001196CActorSlot slot; } Gap8001196CActorEntry; /* 0x90 */
+/* The same memory seen as a 0x34-byte header followed by whole 0x90-byte actor records, which is
+   how fn_8001B4D8 reaches the fields past Gap8001196CActorSlot (entry +0x98, +0x9A). */
+typedef struct Gap8001196CActorRecord {
+    /* 0x00 */ Gap8001196CActorSlot slot;
+    u8 _pad5C[0x8];
+    /* 0x64 */ u16 rootBone;  /* actor bone index of bone id 0 */
+    /* 0x66 */ u16 rootBone2;
+    u8 _pad68[0x28];
+} Gap8001196CActorRecord;
+STATIC_ASSERT(sizeof(Gap8001196CActorRecord) == 0x90);
+typedef struct Gap8001196CActorTable {
+    u8 _pad0[0x34];
+    /* 0x34 */ Gap8001196CActorRecord records[1];
+} Gap8001196CActorTable;
 struct Gap8001196CActLayout;
 void fn_800238E0(Gap8001196CActorEntry* entries, s32 index, s32 actorID, struct Gap8001196CActLayout* layout);
 /* relocated .gpc root header (offsets become pointers in fn_80017814) */
@@ -386,5 +403,7 @@ void fn_8001AAA4(void);
 void fn_8001AAF0(void);
 void fn_8001AB10(void);
 void fn_8001AF98(void);
+
+void fn_800B2C44(Gap8001196CActor* actor, u16 index, Vec* out); /* gap_800B117C.h (Gap800B117CObj) */
 
 #endif // !__UNKNOWN_gap_8001196C_H_

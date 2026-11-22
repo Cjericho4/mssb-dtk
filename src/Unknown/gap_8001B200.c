@@ -79,8 +79,41 @@ void fn_8001B35C(void) {
 }
 
 // .text:0x8001B4D8 size:0x114
-void fn_8001B4D8(void) {
-    return;
+/* Actor bone index of bone id `id` on an animation slot's model, 0xFFFF if there is none. */
+static inline s32 animBoneIndex(Gap8001196CAnim* anim, s32 id) {
+    if (anim != NULL) {
+        return anim->boneIndices[id];
+    }
+    return 0xFFFF;
+}
+
+/* Reads the root motion of actor record `index` into `delta` and stores its root bone indices. */
+static inline void readRootMotion(Gap8001196CActorTable* table, u16 index, u16 bone, u16 bone2, Vec* delta) {
+    fn_800B2C44(table->records[index].slot.actor, table->records[index].slot.actor->unk_0x80, delta);
+    table->records[index].rootBone = bone;
+    table->records[index].rootBone2 = bone2;
+}
+
+// Once per animation (unk268 latches it): adds the root motion fn_800B2C44 reports for the
+// slot's actor to the slot's position and records the root bone index in the actor entry.
+void fn_8001B4D8(s32 slot, s32 apply) {
+    Gap8001196CAnim* anim = g_hugeAnimStruct.slotPtrs[slot];
+    Vec step;
+    Vec delta;
+    s32 block;
+
+    if (anim != NULL) {
+        block = anim->blockIndex;
+        if (apply != 0 && anim->unk268 == 0) {
+            readRootMotion((Gap8001196CActorTable*)g_hugeAnimStruct.actorEntries, block, animBoneIndex(anim, 0),
+                           animBoneIndex(anim, 0), &delta);
+            step = delta;
+            anim->position.x += step.x;
+            anim->position.y += step.y;
+            anim->position.z += step.z;
+            anim->unk268 = 1;
+        }
+    }
 }
 
 // .text:0x8001B5EC size:0x13C
