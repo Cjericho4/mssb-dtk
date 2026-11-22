@@ -157,14 +157,51 @@ extern Gap8001E460BonePair lbl_803CB798[2]; /* Paratroopas */
 extern Gap8001E460BonePair lbl_803CB7A0[2]; /* Birdo */
 /* View of the per-slot record (Gap8001196CAnim in gap_8001196C.h, which declares this function
    with its own type). */
+typedef struct Gap8001E460Vec { f32 x, y, z; } Gap8001E460Vec; /* Vec */
 typedef struct Gap8001E460Anim {
-    u8 _pad0[0x72];
+    u8 _pad0[0x34];
+    /* 0x034 */ Gap8001E460Vec position;
+    /* 0x040 */ Gap8001E460Vec unk40;
+    /* 0x04C */ f32 unk4C;
+    u8 _pad50[0xC];
+    /* 0x05C */ void* callback; /* AnimationStruct.funcPtr_0x5c */
+    /* 0x060 */ s16 unk60;
+    /* 0x062 */ s16 animID;
+    /* 0x064 */ s16 nextAnim;
+    u8 _pad66[0x4];
+    /* 0x06A */ s16 unk6A;
+    u8 _pad6C[0x4];
+    /* 0x070 */ s16 unk70;
     /* 0x072 */ u16 mirrorBones[120]; /* actor bone index -> its left/right counterpart */
     /* 0x162 */ u16 boneIndices[120]; /* bone id -> actor bone index, 0xFFFF = none */
     /* 0x252 */ s8 charID;
     u8 _pad253[2];
     /* 0x255 */ s8 blockIndex;
+    u8 _pad256[0x6];
+    /* 0x25C */ u8 unk25C;
+    /* 0x25D */ u8 unk25D;
+    /* 0x25E */ u8 unk25E;
+    u8 _pad25F[0x9];
+    /* 0x268 */ u8 unk268;
+    u8 _pad269[0xA];
+    /* 0x273 */ u8 unk273;
+    /* 0x274 */ u8 unk274;
+    u8 _pad275[0x3];
+    /* 0x278 */ u8 isBatter;
+    u8 _pad279[0x3];
 } Gap8001E460Anim;
+STATIC_ASSERT(sizeof(Gap8001E460Anim) == 0x27C);
+/* 0x28-byte stadium / effect object entry (StadiumObjEntry in UnknownHeaders.h). */
+typedef struct Gap8001E460StadiumObj {
+    /* 0x00 */ void* func;
+    /* 0x04 */ Gap8001E460Vec pos;
+    /* 0x10 */ Gap8001E460Vec rot;
+    u8 _pad1C[0xA];
+    /* 0x26 */ u8 visible;
+    u8 _pad27;
+} Gap8001E460StadiumObj;
+STATIC_ASSERT(sizeof(Gap8001E460StadiumObj) == 0x28);
+#define GAP8001E460_STADIUM_OBJ_COUNT 25
 /* Views of the actor block (a header, then 0x90-byte actor slots: Gap8002244CActorSlot) and of
    hugeAnimStruct (UnknownHeaders.h), neither of which this unit includes. */
 typedef struct Gap8001E460ActorSlot {
@@ -181,9 +218,13 @@ typedef struct Gap8001E460ActorBlock {
 typedef struct Gap8001E460HugeAnim {
     u8 _pad0[0x60];
     /* 0x0060 */ Gap8001E460ActorBlock* actorBlock;
-    u8 _pad64[0x2C50 - 0x64];
+    u8 _pad64[0xC04 - 0x64];
+    /* 0x0C04 */ Gap8001E460Anim slots[13];
     /* 0x2C50 */ Gap8001E460Anim* slotPtrs[13];
-    u8 _pad2C84[0x307A - 0x2C84];
+    u8 _pad2C84[0x2D90 - 0x2C84];
+    /* 0x2D90 */ Gap8001E460StadiumObj* stadiumObjs; /* hugeAnimStruct.starAnimRelated */
+    u8 _pad2D94[0x3078 - 0x2D94];
+    /* 0x3078 */ u16 unk3078;
     /* 0x307A */ u8 mode;
 } Gap8001E460HugeAnim;
 extern Gap8001E460HugeAnim g_hugeAnimStruct;

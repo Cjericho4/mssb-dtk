@@ -2027,8 +2027,51 @@ void fn_8001F228(void) {
 }
 
 // .text:0x8001F4C0 size:0x128
+// Resets the 13 actor slot records (no animation, at the origin, half speed, immediate switch),
+// flags every live slot (unk25C), hides and zeroes the 25 stadium objects and clears unk3078.
 void challengeMapMaybe(void) {
-    return;
+    /* Non-matching: 3 lines. The target loads the 0, 1 and -1 constants inside the first loop
+       (`li` at the top of the body); here they are hoisted above it. A walking pointer, a
+       per-slot pointer or inline, other counter types and a do-while do not change that. */
+    s32 i;
+
+    for (i = 0; i < 13; i++) {
+        g_hugeAnimStruct.slots[i].unk25C = 0;
+        g_hugeAnimStruct.slots[i].unk25D = 0;
+        g_hugeAnimStruct.slots[i].unk4C = 0.5f;
+        g_hugeAnimStruct.slots[i].unk60 = 0;
+        g_hugeAnimStruct.slots[i].animID = 0;
+        g_hugeAnimStruct.slots[i].nextAnim = 0;
+        g_hugeAnimStruct.slots[i].unk6A = 0;
+        g_hugeAnimStruct.slots[i].unk25E = 1;
+        g_hugeAnimStruct.slots[i].unk268 = 0;
+        g_hugeAnimStruct.slots[i].unk273 = 0;
+        g_hugeAnimStruct.slots[i].unk274 = 0;
+        g_hugeAnimStruct.slots[i].isBatter = 0;
+        g_hugeAnimStruct.slots[i].callback = NULL;
+        g_hugeAnimStruct.slots[i].position.x = 0.0f;
+        g_hugeAnimStruct.slots[i].position.y = 0.0f;
+        g_hugeAnimStruct.slots[i].position.z = 0.0f;
+        g_hugeAnimStruct.slots[i].unk40.x = 0.0f;
+        g_hugeAnimStruct.slots[i].unk40.y = 0.0f;
+        g_hugeAnimStruct.slots[i].unk40.z = 0.0f;
+        g_hugeAnimStruct.slots[i].unk70 = -1;
+    }
+    for (i = 0; i < 13; i++) {
+        if (g_hugeAnimStruct.slotPtrs[i] != NULL) {
+            g_hugeAnimStruct.slotPtrs[i]->unk25C = 1;
+        }
+    }
+    for (i = 0; i < GAP8001E460_STADIUM_OBJ_COUNT; i++) {
+        g_hugeAnimStruct.stadiumObjs[i].visible = 0;
+        g_hugeAnimStruct.stadiumObjs[i].pos.x = 0.0f;
+        g_hugeAnimStruct.stadiumObjs[i].pos.y = 0.0f;
+        g_hugeAnimStruct.stadiumObjs[i].pos.z = 0.0f;
+        g_hugeAnimStruct.stadiumObjs[i].rot.x = 0.0f;
+        g_hugeAnimStruct.stadiumObjs[i].rot.y = 0.0f;
+        g_hugeAnimStruct.stadiumObjs[i].rot.z = 0.0f;
+    }
+    g_hugeAnimStruct.unk3078 = 0;
 }
 
 // .text:0x8001F5E8 size:0x2BC
