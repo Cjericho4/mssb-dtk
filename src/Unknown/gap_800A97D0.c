@@ -63,8 +63,28 @@ void fn_800A9ECC(void) {
 }
 
 // .text:0x800AA34C size:0x100
-void fn_800AA34C(void) {
-    return;
+// Queues the memory-card task fn_800AA44C for file `name` (at most 31 characters) on a card
+// slot; `value` replaces the channel's 64-bit value when setValue is set.
+void fn_800AA34C(u8 chan, u8 slot, char* name, u64 value, u8 setValue) {
+    char copy[0x21];
+    Gap800A97D0Queue* queue;
+
+    lbl_803C7838.unk55 = 5;
+    strncpy(copy, name, 0x20);
+    copy[0x20] = 0;
+    if (strlen(copy) >= 0x20) {
+        OSPanic("mcard.c", 0xA6A, "MemoryCard FileName Error!!");
+    }
+    queue = fn_800B0A5C_insertQueue(fn_800AA44C, 0xFF);
+    memset((u8*)&queue->request, 0, sizeof(Gap800A97D0Request));
+    queue->request.chan = chan;
+    queue->request.slot = slot;
+    queue->request.buffer = lbl_802EF2D0;
+    memcpy(queue->request.buffer, name, sizeof(lbl_802EF2D0));
+    if (setValue) {
+        lbl_802EF2C0[chan] = value;
+    }
+    lbl_803CC1B8->unk10 = 0;
 }
 
 // .text:0x800AA44C size:0x4E4
