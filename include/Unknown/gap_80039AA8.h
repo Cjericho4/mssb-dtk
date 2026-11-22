@@ -18,12 +18,14 @@ void fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 typedef struct Gap80039AA8Texture Gap80039AA8Texture;
 extern Gap80039AA8Texture lbl_8023DD80;
 typedef struct Gap80039AA8Table {
-    u8 _pad0[0x8];
+    /* 0x0 */ Gap80039AA8Texture* image;
+    u8 _pad4[0x4];
     /* 0x8 */ u16 height;
     /* 0xA */ u16 width;
     u8 _padC[0x14];
 } Gap80039AA8Table;
 extern Gap80039AA8Table lbl_800F7A40;
+extern Gap80039AA8Table lbl_800F7AE0; /* shadow pass: the captured frame as a texture */
 extern u8 lbl_803CB828[3];
 typedef struct Gap80039AA8Screen {
     /* 0x0 */ f32 unk0;
@@ -67,7 +69,8 @@ void fn_800A7D4C(s32 kind, void* record);
 void fn_8003A1D0(void);
 void fn_8003A2C0(void);
 void fn_8003A2EC(void);
-void fn_8003A37C(void);
+typedef f32 Gap80039AA8Mtx[3][4]; /* Mtx */
+void fn_8003A37C(Gap80039AA8Mtx texMtx, s32* tevStage, s32* texCoord, s32* texMap, u8* numTevStages, u8* numTexGens);
 void fn_8003A4C8(void);
 s32 fn_8003A538(void);
 void fn_8003A540(s32 value);
@@ -126,7 +129,11 @@ void GXSetTexCopyDst(u16 width, u16 height, s32 format, u8 mipmap);
 void GXCopyTex(Gap80039AA8Texture* dest, BOOL clear);
 void GXPixModeSync(void);
 void fn_800BEB3C(void);
-void fn_800BD1E8(void (*callback)(void));
+void fn_800BD1E8(void (*callback)(Gap80039AA8Mtx texMtx, s32* tevStage, s32* texCoord, s32* texMap, u8* numTevStages,
+                                  u8* numTexGens));
+void SetDisplayStateTexture(Gap80039AA8Table* tex, s32 texMap, s32 tlutName);
+void GXSetTexCoordGen2(s32 coord, s32 genType, s32 srcParam, u32 mtx, u8 normalize, u32 postMtx);
+void GXLoadTexMtxImm(Gap80039AA8Mtx mtx, u32 id, s32 type);
 typedef struct Gap80039AA8Thread Gap80039AA8Thread;
 Gap80039AA8Thread* OSGetCurrentThread(void);
 Gap80039AA8Thread* GXGetCurrentGXThread(void);

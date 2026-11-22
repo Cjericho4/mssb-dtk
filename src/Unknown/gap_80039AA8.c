@@ -112,9 +112,28 @@ void fn_8003A2EC(void) {
 }
 
 // .text:0x8003A37C size:0x14C
-void fn_8003A37C(void) {
-    return;
+// Shadow-pass material callback: binds the captured frame (GetUITexture) to the next free texture
+// map and adds one TEV stage that outputs it unmodified, projected by texMtx; then advances the
+// caller's stage, coordinate, map and count cursors.
+/* FAKEMATCH: the target calls GetUITexture rather than inlining it. */
+#pragma dont_inline on
+void fn_8003A37C(Gap80039AA8Mtx texMtx, s32* tevStage, s32* texCoord, s32* texMap, u8* numTevStages, u8* numTexGens) {
+    lbl_800F7AE0.image = GetUITexture();
+    SetDisplayStateTexture(&lbl_800F7AE0, *texMap, 0);
+    GXSetTevOrder(*tevStage, *texCoord, *texMap, 4);
+    GXSetTevColorIn(*tevStage, 15, 8, 9, 0);
+    GXSetTevColorOp(*tevStage, 0, 0, 0, 1, 0);
+    GXSetTevAlphaIn(*tevStage, 7, 7, 7, 0);
+    GXSetTevAlphaOp(*tevStage, 0, 0, 0, 1, 0);
+    GXSetTexCoordGen2(*texCoord, 0, 0, *numTexGens * 3 + 30, 0, 125);
+    GXLoadTexMtxImm(texMtx, *numTexGens * 3 + 30, 0);
+    (*numTevStages)++;
+    (*numTexGens)++;
+    (*tevStage)++;
+    (*texCoord)++;
+    (*texMap)++;
 }
+#pragma dont_inline reset
 
 // .text:0x8003A4C8 size:0x70
 #pragma dont_inline on
