@@ -90,7 +90,7 @@ typedef struct Gap800AD780State {
     /* 0x14 */ u32 filled;     /* bytes written and not yet read */
     /* 0x18 */ u32 writeStep;
     /* 0x1C */ u32 totalWritten;
-    /* 0x20 */ u32 totalRead;
+    /* 0x20 */ volatile u32 totalRead; /* updated from the transfer callback */
     /* 0x24 */ u32 readStep;
     /* 0x28 */ u8 unk28;
     /* 0x29 */ volatile u8 busy; /* cleared from the transfer callbacks; polled in busy-wait loops */
@@ -142,9 +142,10 @@ void fn_800AFC10(void);
 void fn_800AFD4C(void);
 u8 fn_800AFFB0(void);
 void fn_800AFFC0(u32 count);
-void fn_800B0008(void);
+BOOL fn_800B0008(u32 size);
 BOOL fn_800B0134(u32 size);
-void fn_800B0230(void);
+void fn_800B0230(u32 address, u32 size);
+void* memset(void* dst, int value, unsigned long count);
 void fn_800B0390(void);
 void fn_800B03F4(u32 address, u32 size);
 void fn_800A6D10(u32 count); /* gap_800A6870.h */

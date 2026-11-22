@@ -225,8 +225,49 @@ void fn_800AFFC0(u32 count) {
 }
 
 // .text:0x800B0008 size:0x12C
-void fn_800B0008(void) {
-    return;
+// Pulls `size` bytes (rounded up to 32) from the stream ring into the lbl_803C7A00 buffer at
+// its fill position, in two pieces when they wrap past the end, and waits for each transfer.
+// Bytes read past the stream's length (lbl_803CC1AC) are zeroed. Does nothing once full.
+BOOL fn_800B0008(u32 size) {
+    Gap800AD780Ring* ring = &lbl_803C7A00;
+    u32 firstSize;
+    u32 secondSize;
+    u32 second;
+    Gap800AD780State* state;
+
+    size = (size + 0x1F) & ~0x1F;
+    if (ring->remaining >= ring->size) {
+        return TRUE;
+    }
+    if (ring->unk14 + size > ring->end) {
+        firstSize = ring->end - ring->unk14;
+        second = (u32)ring->block;
+        secondSize = size - firstSize;
+    } else {
+        firstSize = size;
+        second = 0;
+        secondSize = 0;
+    }
+    fn_800B0230(ring->unk14, firstSize);
+    state = &lbl_803C79D4;
+    while (state->busy != 0) {
+    }
+    if (secondSize != 0) {
+        fn_800B0230(second, secondSize);
+        while (state->busy != 0) {
+        }
+    }
+    if (ring->unk14 + size < ring->end) {
+        ring->unk14 = ring->unk14 + firstSize;
+    } else {
+        ring->unk14 = (u32)ring->block + secondSize;
+    }
+    ring->remaining += size;
+    if (lbl_803C79D4.totalRead > lbl_803CC1AC) {
+        memset((void*)(ring->unk14 - (lbl_803C79D4.totalRead - lbl_803CC1AC)), 0,
+               lbl_803C79D4.totalRead - lbl_803CC1AC);
+    }
+    return TRUE;
 }
 
 // .text:0x800B0134 size:0xFC
@@ -275,7 +316,7 @@ BOOL fn_800B0134(u32 size) {
 }
 
 // .text:0x800B0230 size:0x160
-void fn_800B0230(void) {
+void fn_800B0230(u32 address, u32 size) {
     return;
 }
 
