@@ -189,8 +189,36 @@ void fn_80066EAC(s32 side) {
 }
 
 // .text:0x800670A0 size:0x15C
+// Rates a side 0 to 5 from the average of its nonzero lineup scores (slots whose unk_0x2 equals
+// the side's unk_0x46E0 are left out): 1 below 15, 2 below 35, 3 below 55, 4 below 70, 5 above.
 void fn_800670A0(u8 side) {
-    return;
+    s32 i;
+    s32 total = 0;
+    s32 average = 0;
+    s32 count = 0;
+    s32 rating = 0;
+
+    for (i = 0; i < 9; i++) {
+        if (lbl_803C6724.unk_0x26[side][i] != 0 && lbl_803C6724.unk_0x2[side][i] != lbl_8034E9A0.unk_0x46E0[side]) {
+            total += lbl_803C6724.unk_0x26[side][i];
+            count++;
+        }
+    }
+    if (count != 0) {
+        average = total / count;
+    }
+    if (average >= 70) {
+        rating = 5;
+    } else if (average <= 69 && average >= 55) {
+        rating = 4;
+    } else if (average <= 54 && average >= 35) {
+        rating = 3;
+    } else if (average <= 34 && average >= 15) {
+        rating = 2;
+    } else if (average <= 14 && average > 0) {
+        rating = 1;
+    }
+    lbl_8034E9A0.rating[side] = rating;
 }
 
 // .text:0x800671FC size:0x68
