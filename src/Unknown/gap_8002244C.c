@@ -550,8 +550,27 @@ void fn_80023B04(s32 count) {
 }
 
 // .text:0x80023B90 size:0x164
-void fn_80023B90(void) {
-    return;
+// Builds a light from its description: the position is `distance` along Y turned by the yaw
+// (about Y, plus half a turn) and pitch (about X) angles; the colour is copied. The first
+// concatenation reads `matrix` before it is set, as in the original; its result is overwritten.
+void fn_80023B90(Gap8002244CLightSpec* spec, Gap8002244CLight* light) {
+    Mtx matrix;
+    Mtx rotation;
+    Vec xAxis = { 1.0f, 0.0f, 0.0f };
+    Vec position = { 0.0f, 1.0f, 0.0f };
+
+    PSMTXRotAxisRad(rotation, &xAxis, 3.1415925f * spec->pitch / 2048.0f);
+    PSMTXConcat(matrix, rotation, matrix);
+    PSMTXRotAxisRad(matrix, &position, 3.1415925f * (spec->yaw + 0x800) / 2048.0f);
+    PSMTXConcat(matrix, rotation, matrix);
+    position.y = spec->distance;
+    PSMTXMultVec(matrix, &position, &position);
+    light->position.x = position.x;
+    light->position.y = position.y;
+    light->position.z = position.z;
+    light->r = spec->r;
+    light->g = spec->g;
+    light->b = spec->b;
 }
 
 // .text:0x80023CF4 size:0x48

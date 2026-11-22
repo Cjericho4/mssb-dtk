@@ -185,7 +185,25 @@ void* _OSAllocFromHeap(s32 alignment, u32 size);
 struct HugeAnimEntry68* ActorObjectInitTable(u16 count);
 void fn_80023AA4(void);
 void fn_80023B04(s32 count);
-void fn_80023B90(void);
+/* Light description: two angles in 1/2048ths of pi, a distance and a colour (owned here; other
+   units keep local views such as Gap8001B200LightSpec). */
+typedef struct Gap8002244CLightSpec {
+    /* 0x0 */ u16 distance;
+    /* 0x2 */ u16 pitch;
+    /* 0x4 */ u16 yaw;
+    /* 0x6 */ u8 r;
+    /* 0x7 */ u8 g;
+    /* 0x8 */ u8 b;
+    u8 _pad9;
+} Gap8002244CLightSpec; /* 0xA */
+typedef struct Gap8002244CLight {
+    /* 0x0 */ Vec position;
+    /* 0xC */ u8 r;
+    /* 0xD */ u8 g;
+    /* 0xE */ u8 b;
+    u8 _padF;
+} Gap8002244CLight; /* 0x10 */
+void fn_80023B90(Gap8002244CLightSpec* spec, Gap8002244CLight* light);
 void fn_80023CF4(BOOL enabled);
 s32 fn_80023D3C(void);
 void fn_80023D44(s32 value);
