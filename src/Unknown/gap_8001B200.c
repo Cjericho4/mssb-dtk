@@ -117,8 +117,24 @@ void fn_8001B4D8(s32 slot, s32 apply) {
 }
 
 // .text:0x8001B5EC size:0x13C
-void fn_8001B5EC(void) {
-    return;
+// Reads (and discards) the root motion of the slot's actor and records its root bone indices:
+// bone id 0 twice when rootOnly is set, else bone ids 0 and 4.
+void fn_8001B5EC(s32 slot, s32 rootOnly) {
+    Gap8001196CAnim* anim = g_hugeAnimStruct.slotPtrs[slot];
+    Vec delta;
+    Vec rootDelta;
+    s32 block;
+
+    if (anim != NULL) {
+        block = anim->blockIndex;
+        if (rootOnly == 0) {
+            readRootMotion((Gap8001196CActorTable*)g_hugeAnimStruct.actorEntries, block, animBoneIndex(anim, 0),
+                           animBoneIndex(anim, 4), &delta);
+        } else {
+            readRootMotion((Gap8001196CActorTable*)g_hugeAnimStruct.actorEntries, block, animBoneIndex(anim, 0),
+                           animBoneIndex(anim, 0), &rootDelta);
+        }
+    }
 }
 
 // .text:0x8001B728 size:0xE4
