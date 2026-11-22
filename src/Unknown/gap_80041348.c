@@ -1,5 +1,6 @@
 #include "Unknown/gap_80041348.h"
 #include "string.h"
+#include "Dolphin/pad.h"
 
 // .text:0x80041348 size:0x1F4
 void fn_80041348(void) {
@@ -154,6 +155,25 @@ s32 randRange(s32 low, s32 high) {
 }
 
 // .text:0x80042C44 size:0xF4
+// Plays the menu sound for one pad button: confirm for A, alert for B, cursor for the d-pad.
 void sndFXRelated(s32 id) {
-    return;
+    switch ((u16)id) {
+    case PAD_BUTTON_A:
+        sndFXStartEx(0x1B8, lbl_800EFBA4.confirmVolume, 0x3F, 0);
+        break;
+    case PAD_BUTTON_B:
+        sndFXStartEx(0x1B9, lbl_800EFBA4.alertVolume, 0x3F, 0);
+        break;
+    case PAD_BUTTON_LEFT:
+    case PAD_BUTTON_RIGHT:
+    case PAD_BUTTON_DOWN:
+    case PAD_BUTTON_UP:
+        sndFXStartEx(0x1B7, lbl_800EFBA4.menuVolume, 0x3F, 0);
+        break;
+    case PAD_TRIGGER_R:
+    case PAD_TRIGGER_L:
+    case PAD_BUTTON_X:
+    case PAD_BUTTON_Y:
+        break;
+    }
 }

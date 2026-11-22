@@ -39,6 +39,15 @@ void fn_80042598(void);
 void transferStatsToInMemRoster(u8 side);
 extern u32 lbl_803CB750; /* random seed */
 s32 randRange(s32 low, s32 high);
+/* View of SoundConfig (UnknownHeaders.h, which this unit does not include). */
+typedef struct Gap80041348SoundConfig {
+    u8 menuVolume;    /* 0x0 */
+    u8 confirmVolume; /* 0x1 */
+    u8 alertVolume;   /* 0x2 */
+    u8 _pad3[0xD];
+} Gap80041348SoundConfig;
+extern Gap80041348SoundConfig lbl_800EFBA4;
+u32 sndFXStartEx(u16 effect, u8 volume, u8 pan, u32 studio);
 void sndFXRelated(s32 id);
 
 #endif // !__UNKNOWN_gap_80041348_H_
