@@ -39,8 +39,18 @@ void capApplicationFunction(void) {
 }
 
 // .text:0x80042598 size:0x144
-void fn_80042598(void) {
-    return;
+// 1-based position in `side`'s nine order entries of the one whose unk_0x2 is `value`; panics
+// (and returns 0) if there is none.
+s32 fn_80042598(u8 side, s32 value) {
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        if (value == lbl_80354720[side][i].unk_0x2) {
+            return i + 1;
+        }
+    }
+    OSPanic(lbl_800E6920, 0xD69, lbl_800E6930);
+    return 0;
 }
 
 /* transferStatsToInMemRoster -- toggle the "star player" bonus of one roster slot (pre-game lineup

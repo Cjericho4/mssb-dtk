@@ -35,7 +35,17 @@ BOOL fn_8004157C(void);
 void fn_800415A0(s16 value);
 void fn_800415A8(void);
 void capApplicationFunction(void);
-void fn_80042598(void);
+/* One 4-byte lineup entry; lbl_80354720 holds nine per side. */
+typedef struct Gap80041348OrderEntry {
+    u8 _pad0[0x2];
+    /* 0x2 */ s8 unk_0x2;
+    u8 _pad3;
+} Gap80041348OrderEntry;
+extern Gap80041348OrderEntry lbl_80354720[2][9];
+extern char lbl_800E6920[]; /* "orderchange.c" */
+extern char lbl_800E6930[]; /* Shift-JIS: "//OZ no return value" */
+void OSPanic(const char* file, int line, const char* message, ...);
+s32 fn_80042598(u8 side, s32 value);
 void transferStatsToInMemRoster(u8 side);
 extern u32 lbl_803CB750; /* random seed */
 s32 randRange(s32 low, s32 high);
