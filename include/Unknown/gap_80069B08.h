@@ -139,7 +139,6 @@ void fn_8006C3F8(s32 a, s32 b, s32 c);
 void fn_8006C43C(Gap80069B08Callback value);
 void fn_8006C444(s32 a, s32 b, s32 c);
 void fn_8006C488(void);
-void challengeDrawStarsOnMissionMenu(void);
 BOOL fn_8006C5CC(void);
 s32 fn_8006C6C4(void);
 BOOL fn_8006C79C(s32 index);
@@ -160,6 +159,17 @@ typedef struct Gap80069B08CharIndex {
 extern Gap80069B08CharIndex lbl_800E8558[NUM_CHOOSABLE_CHARACTERS];
 extern s16 lbl_8010B444[][11]; /* [variant classification][stars earned 0..10] */
 BOOL challengeStarRelatedInd(s32 charID, s32 mission);
+/* View of lbl_8010A768 (MenusLineupSlot in menus/gap_3C03C.h): what reveals each star mission. */
+typedef struct Gap80069B08MissionReveal {
+    /* 0x0 */ s16 id;
+    /* 0x2 */ s16 type;    /* 0 = shown from the start, 1 = shown after `minimum` stars at `level` or above */
+    /* 0x4 */ s16 minimum; /* stars the character needs */
+    /* 0x6 */ s16 level;   /* lowest challenge difficulty */
+    u8 _pad8[2];
+} Gap80069B08MissionReveal;
+STATIC_ASSERT(sizeof(Gap80069B08MissionReveal) == 0xA);
+extern Gap80069B08MissionReveal lbl_8010A768[][10]; /* [uniqueIdx][mission] */
+void challengeDrawStarsOnMissionMenu(void);
 s32 challengeRelated(s32 charID);
 s32 determineIfMissionDescriptionIsShown(s32 charID);
 s32 fn_8006CDC0(s32 charID);

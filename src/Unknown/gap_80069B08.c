@@ -266,9 +266,58 @@ void fn_8006C488(void) {
     return;
 }
 
+// How many of a character's ten star missions pass challengeStarRelatedInd (0 for colour variants).
+/* Inlined into challengeDrawStarsOnMissionMenu and challengeRelated; only the inline form gives
+   their loop counter initialised by copying the zeroed count (`mr`, not a second `li`). */
+static inline s32 countRelatedMissions(s32 charID) {
+    s32 i;
+    s32 count;
+
+    if (lbl_800E8558[charID].isBase == 0) {
+        return 0;
+    }
+    count = 0;
+    for (i = 0; i < 10; i++) {
+        if (challengeStarRelatedInd(charID, i)) {
+            count++;
+        }
+    }
+    return count;
+}
+
 // .text:0x8006C48C size:0x140
+// Marks which star missions the pause menu shows for every recruited base character: those
+// revealed from the start, those challengeStarRelatedInd passes, and those whose star count and
+// challenge difficulty requirement (lbl_8010A768) are now met.
 void challengeDrawStarsOnMissionMenu(void) {
-    return;
+    Gap80069B08Tracker* tracker = &starMissionCompletionTracker;
+    s32 charID;
+    s32 mission;
+    s32 type;
+    s32 minimum;
+    s32 level;
+    s32 difficulty = tracker->row;
+
+    for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
+        if (lbl_800E8558[charID].isBase == 1 && tracker->missions[charID].state == 1) {
+            for (mission = 0; mission < 10; mission++) {
+                Gap80069B08MissionReveal* reveal = &lbl_8010A768[lbl_800E8558[charID].uniqueIdx][mission];
+
+                type = reveal->type;
+                minimum = reveal->minimum;
+                level = reveal->level;
+                if (type == 0) {
+                    tracker->missions[charID].inGameMissions[mission].shownOnPauseMenu = 1;
+                }
+                if (challengeStarRelatedInd(charID, mission)) {
+                    tracker->missions[charID].inGameMissions[mission].shownOnPauseMenu = 1;
+                }
+                if (type == 1 && countRelatedMissions(charID) >= minimum && difficulty >= level) {
+                    tracker->missions[charID].inGameMissions[mission].shownOnPauseMenu = 1;
+                }
+            }
+        }
+    }
 }
 
 // .text:0x8006C5CC size:0xF8
@@ -376,25 +425,6 @@ f32 starMissionMenu(s32 charID) {
         }
     }
     return lbl_8010B4B4[mission->variantClassification][count];
-}
-
-// How many of a character's ten star missions pass challengeStarRelatedInd (0 for colour variants).
-/* FAKEMATCH: kept as an inline so the loop counter is initialised by copying the zeroed count
-   (`mr r30, r31`); written in line, the counter gets its own `li`. */
-static inline s32 countRelatedMissions(s32 charID) {
-    s32 i;
-    s32 count;
-
-    if (lbl_800E8558[charID].isBase == 0) {
-        return 0;
-    }
-    count = 0;
-    for (i = 0; i < 10; i++) {
-        if (challengeStarRelatedInd(charID, i)) {
-            count++;
-        }
-    }
-    return count;
 }
 
 // .text:0x8006CBE4 size:0xC0
