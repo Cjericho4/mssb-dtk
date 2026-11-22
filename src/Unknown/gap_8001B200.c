@@ -201,8 +201,33 @@ void fn_8001B728(void) {
 }
 
 // .text:0x8001B80C size:0x10C
-void getAnimRelatedCoordinates(void) {
-    return;
+// World position of bone id `bone` of an animation slot's actor (the bone's position from
+// fn_800B2C44 plus the slot's position). FALSE when the slot is empty or, with `out` zeroed, when
+// the model has no such bone.
+BOOL getAnimRelatedCoordinates(s32 slot, s32 bone, Vec* out) {
+    Gap8001196CAnim* anim = g_hugeAnimStruct.slotPtrs[slot];
+    Vec pos;
+    s32 boneIndex;
+
+    if (anim == NULL) {
+        return FALSE;
+    }
+    boneIndex = animBoneIndex(anim, bone);
+    if (boneIndex == 0xFFFF) {
+        out->x = 0.0f;
+        out->y = 0.0f;
+        out->z = 0.0f;
+        return FALSE;
+    }
+    fn_800B2C44(((Gap8001196CActorTable*)g_hugeAnimStruct.actorEntries)->records[anim->blockIndex].slot.actor,
+                boneIndex, &pos);
+    out->x = pos.x;
+    out->y = pos.y;
+    out->z = pos.z;
+    out->x += anim->position.x;
+    out->y += anim->position.y;
+    out->z += anim->position.z;
+    return TRUE;
 }
 
 // .text:0x8001B918 size:0x78
