@@ -41,6 +41,7 @@ typedef struct Gap80041348OrderEntry {
     /* 0x2 */ s8 unk_0x2;
     u8 _pad3;
 } Gap80041348OrderEntry;
+STATIC_ASSERT(sizeof(Gap80041348OrderEntry) == 0x4);
 extern Gap80041348OrderEntry lbl_80354720[2][9];
 extern char lbl_800E6920[]; /* "orderchange.c" */
 extern char lbl_800E6930[]; /* Shift-JIS: "//OZ no return value" */

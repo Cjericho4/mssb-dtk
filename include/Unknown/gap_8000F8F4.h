@@ -43,7 +43,8 @@ typedef struct Gap8000F8F4TexEntry {
     u8 _pad0[0x1C];
     /* 0x1C */ u16 link; /* index of another entry */
     u8 _pad1E[0x2];
-} Gap8000F8F4TexEntry; /* 0x20 */
+} Gap8000F8F4TexEntry;
+STATIC_ASSERT(sizeof(Gap8000F8F4TexEntry) == 0x20);
 typedef struct Gap8000F8F4Textures {
     u8 _pad0[0x4];
     /* 0x4 */ Gap8000F8F4TexEntry entries[1];

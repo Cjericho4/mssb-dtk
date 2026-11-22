@@ -99,7 +99,7 @@ void C_MTXFrustum(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
 void fn_800B0A14_removeQueue(void);
 
 #define GAP80035DD4_RESOURCE_SLOT_COUNT 864
-extern s16 lbl_8023D6C0[GAP80035DD4_RESOURCE_SLOT_COUNT]; /* resource id held by each slot (gap_80032038.h views the first 20) */
+extern s16 lbl_8023D6C0[GAP80035DD4_RESOURCE_SLOT_COUNT]; /* resource id held by each slot, -1 = free */
 s32 fn_80035DD4(s32 resourceID);
 void fn_80035ED0(s32 index);
 void fn_80035EEC(s32 value, s32 index);

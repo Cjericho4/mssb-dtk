@@ -53,11 +53,13 @@ typedef struct Gap80027918LightSpec {
     /* 0x07 */ u8 g;
     /* 0x08 */ u8 b;
     u8 _pad9;
-} Gap80027918LightSpec; /* 0xA */
+} Gap80027918LightSpec;
+STATIC_ASSERT(sizeof(Gap80027918LightSpec) == 0xA);
 typedef struct Gap80027918LightSet {
     /* 0x00 */ Gap80027918LightSpec lights[4];
     u8 _pad28[4];
-} Gap80027918LightSet; /* 0x2C */
+} Gap80027918LightSet;
+STATIC_ASSERT(sizeof(Gap80027918LightSet) == 0x2C);
 typedef struct Gap80027918Light { u8 _pad0[0x10]; } Gap80027918Light;
 extern Gap80027918LightSet lbl_800F7478[];
 extern Gap80027918Light lbl_80367318[4];

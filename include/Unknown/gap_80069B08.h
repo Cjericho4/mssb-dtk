@@ -108,7 +108,7 @@ typedef struct Gap80069B08Flags {
 } Gap80069B08Flags;
 extern Gap80069B08Flags lbl_803716B8;
 extern Gap80069B08Script lbl_801092F8;
-void fn_80022B68(void);
+BOOL fn_80022B68(void);
 void changeScene(s32 arg0, s32 arg1);
 void fn_8006B668(void);
 void fn_8006B78C(void);

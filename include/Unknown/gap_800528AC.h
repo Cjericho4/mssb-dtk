@@ -111,7 +111,8 @@ typedef struct Gap800528ACTransitionEntry {
     u8 _pad0[0x8];
     /* 0x8 */ u16 next;
     u8 _padA[0x6];
-} Gap800528ACTransitionEntry; /* 0x10 */
+} Gap800528ACTransitionEntry;
+STATIC_ASSERT(sizeof(Gap800528ACTransitionEntry) == 0x10);
 extern Gap800528ACTransitionEntry lbl_800FEF70[];
 typedef struct Gap800528ACGameSettings {
     u8 _pad0[0x6];

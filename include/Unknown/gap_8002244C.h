@@ -195,14 +195,16 @@ typedef struct Gap8002244CLightSpec {
     /* 0x7 */ u8 g;
     /* 0x8 */ u8 b;
     u8 _pad9;
-} Gap8002244CLightSpec; /* 0xA */
+} Gap8002244CLightSpec;
+STATIC_ASSERT(sizeof(Gap8002244CLightSpec) == 0xA);
 typedef struct Gap8002244CLight {
     /* 0x0 */ Vec position;
     /* 0xC */ u8 r;
     /* 0xD */ u8 g;
     /* 0xE */ u8 b;
     u8 _padF;
-} Gap8002244CLight; /* 0x10 */
+} Gap8002244CLight;
+STATIC_ASSERT(sizeof(Gap8002244CLight) == 0x10);
 void fn_80023B90(Gap8002244CLightSpec* spec, Gap8002244CLight* light);
 void fn_80023CF4(BOOL enabled);
 s32 fn_80023D3C(void);
