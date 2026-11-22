@@ -123,26 +123,58 @@ void fn_80037768(void);
 void fn_80037964(void);
 void fn_80037984(void);
 /* Queue task of fn_80037984 (a view of the same task record as Gap80035DD4Task). */
+struct Gap80035DD4KeyAnimation;
 typedef struct Gap80035DD4SlotTask {
-    u8 _pad0[0x14];
+    /* 0x00 */ void (*callback)(void);
+    u8 _pad4[0x10];
     /* 0x14 */ s32 unk14;
     /* 0x18 */ void* unk18;
-    /* 0x1C */ s32 unk1C;
-    u8 _pad20[0x3C - 0x20];
-    /* 0x3C */ s16 unk3C;
+    /* 0x1C */ struct Gap80035DD4KeyAnimation* unk1C; /* tested with fn_80024D2C */
+    /* 0x20 */ Gap80035DD4Vec pos;   /* the bone's world position */
+    /* 0x2C */ Gap80035DD4Quat quat; /* and rotation, while fn_80024D2C lacks flag 0x10000000 */
+    /* 0x3C */ u16 unk3C;            /* bone id followed */
     /* 0x3E */ u8 slotKind;
 } Gap80035DD4SlotTask;
+/* Views of the actor slot record, bone and actor (AnimationStruct / GameActor). */
+typedef struct Gap80035DD4SlotBone {
+    u8 _pad0[0xEC];
+    /* 0xEC */ f32 (*matrix)[4];
+} Gap80035DD4SlotBone;
+typedef struct Gap80035DD4SlotActor {
+    u8 _pad0[0x18];
+    /* 0x18 */ Gap80035DD4SlotBone** boneArray;
+} Gap80035DD4SlotActor;
+typedef struct Gap80035DD4ActorEntry {
+    u8 _pad0[0x34];
+    /* 0x34 */ Gap80035DD4SlotActor* actor;
+    u8 _pad38[0x58];
+} Gap80035DD4ActorEntry;
+STATIC_ASSERT(sizeof(Gap80035DD4ActorEntry) == 0x90);
+typedef struct Gap80035DD4AnimSlot {
+    u8 _pad0[0x162];
+    /* 0x162 */ u16 boneIndices[120]; /* bone id -> actor bone index, 0xFFFF = none */
+    u8 _pad252[3];
+    /* 0x255 */ s8 blockIndex;
+} Gap80035DD4AnimSlot;
 typedef struct Gap80035DD4HugeAnim {
-    u8 _pad0[0x2C50];
-    /* 0x2C50 */ void* slotPtrs[13];
+    u8 _pad0[0x60];
+    /* 0x60 */ Gap80035DD4ActorEntry* actorEntries;
+    u8 _pad64[0x2C50 - 0x64];
+    /* 0x2C50 */ Gap80035DD4AnimSlot* slotPtrs[13];
 } Gap80035DD4HugeAnim; /* view of hugeAnimStruct (UnknownHeaders.h) */
+extern Gap80035DD4SlotTask* lbl_803CC1B8; /* the queue task being run */
+void PSMTXCopy(f32 src[3][4], f32 dst[3][4]);
+void* memcpy(void* dst, const void* src, unsigned long n);
+void C_QUATMtx(Gap80035DD4Quat* out, f32 m[3][4]);
+BOOL getAnimRelatedCoordinates(s32 slot, s32 bone, Gap80035DD4Vec* out);
+u32 fn_80024D2C(struct Gap80035DD4KeyAnimation* animation);
 extern Gap80035DD4HugeAnim g_hugeAnimStruct;
-void fn_80037AA0(void* unk18, s32 slotKind, s32 unk14, s32 unk3C, s32 unk1C);
+void fn_80037AA0(void* unk18, s32 slotKind, s32 unk14, s32 unk3C, struct Gap80035DD4KeyAnimation* unk1C);
 void fn_80037B18(Gap80035DD4Xform* xf, Gap80035DD4Vec* force);
 void fn_80037BAC(void);
 void fn_8003819C(void);
 f32 (*fn_800383BC(Gap80035DD4Xform* xf))[4];
-void fn_80038418(void);
+void fn_80038418(void* unk18, Gap80035DD4Vec* pos, Gap80035DD4Quat* quat, Gap80035DD4Vec* outPos, Gap80035DD4Quat* outQuat);
 void fn_800385F0(void);
 void fn_800387B0(void);
 void fn_80038B48(void);

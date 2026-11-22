@@ -197,14 +197,42 @@ void fn_80037964(void) {
 }
 
 // .text:0x80037984 size:0x11C
+// Queue task: reads the world position and rotation of bone `unk3C` of the task's actor slot.
+// While the key animation unk1C has flag 0x10000000 they go through fn_80038418 into the task
+// record and the task ends on its next run; otherwise they are copied there as they are.
 void fn_80037984(void) {
-    return;
+    Gap80035DD4SlotTask* task = lbl_803CC1B8;
+    Gap80035DD4AnimSlot* slot = g_hugeAnimStruct.slotPtrs[task->slotKind];
+    Gap80035DD4SlotActor* actor = g_hugeAnimStruct.actorEntries[slot->blockIndex].actor;
+    f32 mtx[3][4];
+    Gap80035DD4Vec pos;
+    Gap80035DD4Quat quat;
+    u16 boneIndex;
+
+    if (slot != NULL) {
+        boneIndex = slot->boneIndices[task->unk3C];
+    } else {
+        boneIndex = 0xFFFF;
+    }
+    PSMTXCopy(actor->boneArray[boneIndex]->matrix, mtx);
+    mtx[2][3] = 0.0f;
+    mtx[1][3] = 0.0f;
+    mtx[0][3] = 0.0f;
+    C_QUATMtx(&quat, mtx);
+    getAnimRelatedCoordinates(task->slotKind, task->unk3C, &pos);
+    if (fn_80024D2C(task->unk1C) & 0x10000000) {
+        fn_80038418(task->unk18, &pos, &quat, &task->pos, &task->quat);
+        lbl_803CC1B8->callback = fn_80037964;
+    } else {
+        memcpy(&task->pos, &pos, sizeof(pos));
+        memcpy(&task->quat, &quat, sizeof(quat));
+    }
 }
 
 // .text:0x80037AA0 size:0x78
 // Queues an fn_80037984 task (priority 0x6001) for actor slot `slotKind` if that slot is live,
 // passing the four parameters through the task record.
-void fn_80037AA0(void* unk18, s32 slotKind, s32 unk14, s32 unk3C, s32 unk1C) {
+void fn_80037AA0(void* unk18, s32 slotKind, s32 unk14, s32 unk3C, struct Gap80035DD4KeyAnimation* unk1C) {
     Gap80035DD4SlotTask* task;
 
     if (g_hugeAnimStruct.slotPtrs[slotKind] != NULL) {
@@ -249,7 +277,7 @@ f32 (*fn_800383BC(Gap80035DD4Xform* xf))[4] {
 }
 
 // .text:0x80038418 size:0x1D8
-void fn_80038418(void) {
+void fn_80038418(void* unk18, Gap80035DD4Vec* pos, Gap80035DD4Quat* quat, Gap80035DD4Vec* outPos, Gap80035DD4Quat* outQuat) {
     return;
 }
 
