@@ -164,7 +164,42 @@ void fn_800BF038(void (*preCopy)(Gap800BD3A0EntryData* data, s32 arg));
 void fn_800BF048(s32 value);
 void fn_800BF058(Gap800BD3A0Callback value);
 Gap800BD3A0State* fn_800BF068(void);
-void SKNLoadFile(void);
+/* A .skn file: three record lists whose pointers are file offsets until SKNLoadFile runs. */
+typedef struct Gap800BD3A0SknList1 {
+    u8 _pad0[0x30];
+    /* 0x30 */ void* unk30;
+    u8 _pad34[0xC];
+} Gap800BD3A0SknList1;
+STATIC_ASSERT(sizeof(Gap800BD3A0SknList1) == 0x40);
+typedef struct Gap800BD3A0SknList2 {
+    u8 _pad0[0x60];
+    /* 0x60 */ void* unk60;
+    /* 0x64 */ void* unk64;
+    u8 _pad68[0xC];
+} Gap800BD3A0SknList2;
+STATIC_ASSERT(sizeof(Gap800BD3A0SknList2) == 0x74);
+typedef struct Gap800BD3A0SknList3 {
+    u8 _pad0[0x30];
+    /* 0x30 */ void* unk30;
+    /* 0x34 */ void* unk34;
+    u8 _pad38[0x4];
+    /* 0x3C */ void* unk3C;
+    u8 _pad40[0x4];
+} Gap800BD3A0SknList3;
+STATIC_ASSERT(sizeof(Gap800BD3A0SknList3) == 0x44);
+typedef struct Gap800BD3A0SknFile {
+    /* 0x00 */ u16 count1;
+    /* 0x02 */ u16 count2;
+    /* 0x04 */ u16 count3;
+    u8 _pad6[0x2];
+    /* 0x08 */ Gap800BD3A0SknList1* list1;
+    /* 0x0C */ Gap800BD3A0SknList2* list2;
+    /* 0x10 */ Gap800BD3A0SknList3* list3;
+    u8 _pad14[0x8];
+    /* 0x1C */ void* unk1C;
+} Gap800BD3A0SknFile;
+struct Gap800BD3A0SknGeo;
+void SKNLoadFile(Gap800BD3A0SknFile* skin, struct Gap800BD3A0SknGeo* geo);
 typedef struct SkinVertex {
     Vec position;
     Vec normal;
@@ -179,7 +214,7 @@ void LCEnable(void);
 void GQRSetup5(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType);
 extern u8* lbl_803CB724[4];  /* locked-cache areas, 0x1000 apart */
 extern u8* lbl_803CB6FC[10]; /* locked-cache scratch lines used by the skinning loops (6 set here) */
-void SKNInit(void);
+void SKNInit(Gap800BD3A0SknFile* skin);
 void fn_800BF2A8(void);
 void SKNIt(void);
 void SKN1Vecs16Norms16(void);

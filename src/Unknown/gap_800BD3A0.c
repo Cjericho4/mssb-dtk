@@ -436,8 +436,47 @@ Gap800BD3A0State* fn_800BF068(void) {
 }
 
 // .text:0x800BF074 size:0x130
-void SKNLoadFile(void) {
-    return;
+/* File relocation: turns a .skn file offset into a pointer. */
+#define SKN_RELOCATE(field) ((field) = (void*)((u32)(field) + (u32)skin))
+
+// Relocates a loaded .skn file in place (its list pointers, then the pointers inside every
+// record of the three lists) and initialises it. `geo` is not used.
+void SKNLoadFile(Gap800BD3A0SknFile* skin, struct Gap800BD3A0SknGeo* geo) {
+    /* FAKEMATCH: declared here, not in its loop like the other two record pointers; this gives
+       the first loop its counter in r6 and its own `li` for the offset. */
+    Gap800BD3A0SknList1* first;
+    u32 i;
+
+    if (skin->list1 != NULL) {
+        SKN_RELOCATE(skin->list1);
+    }
+    if (skin->list2 != NULL) {
+        SKN_RELOCATE(skin->list2);
+    }
+    if (skin->list3 != NULL) {
+        SKN_RELOCATE(skin->list3);
+    }
+    if (skin->unk1C != NULL) {
+        SKN_RELOCATE(skin->unk1C);
+    }
+    for (i = 0; i < skin->count1; i++) {
+        first = &skin->list1[i];
+        SKN_RELOCATE(first->unk30);
+    }
+    for (i = 0; i < skin->count2; i++) {
+        Gap800BD3A0SknList2* entry = &skin->list2[i];
+
+        SKN_RELOCATE(entry->unk60);
+        SKN_RELOCATE(entry->unk64);
+    }
+    for (i = 0; i < skin->count3; i++) {
+        Gap800BD3A0SknList3* entry = &skin->list3[i];
+
+        SKN_RELOCATE(entry->unk30);
+        SKN_RELOCATE(entry->unk3C);
+        SKN_RELOCATE(entry->unk34);
+    }
+    SKNInit(skin);
 }
 
 // Flush cache lines containing the indexed skinned vertices and normals.
@@ -488,7 +527,7 @@ zero_loop:
 // .text:0x800BF204 size:0xA4
 // Skinning set-up: enables the locked cache at 0xE0000000 if it is not on yet, records the
 // scratch areas the skinning loops use inside it, and sets GQR5 (scale 8, type 4 for loads and stores).
-void SKNInit(void) {
+void SKNInit(Gap800BD3A0SknFile* skin) {
     if (!(PPCMfhid2() & 0x10000000)) {
         DCInvalidateRange((void*)0xE0000000, 0x4000);
         LCEnable();
