@@ -50,16 +50,17 @@ typedef struct Gap800B117CObj {
     /* 0x10 */ s32 unk10;
     /* 0x14 */ union { s32 unk14; Gap800B117CSkinHeader** skinHeaders; };
     /* 0x18 */ struct Gap800B117CObj** entries;
-    u8 _pad1C[0x44];
+    /* 0x1C */ Control control;
+    u8 _pad58[0x8];
     f32 (*matrices)[3][4]; /* 0x60 */
     u8 _pad64[0xC];
     DSList list; /* 0x70 */
     /* 0x7C */ union { s32 unk7C; Gap800B117CSkinOutput* skinOutput; };
-    /* 0x80 */ s16 unk80;
-    /* 0x82 */ s16 unk82;
+    /* 0x80 */ u16 unk80; /* bone index */
+    /* 0x82 */ u16 unk82; /* bone index */
     /* 0x84 */ s16 unk84;
     u8 _pad86[0x2];
-    /* 0x88 */ s32 unk88;
+    /* 0x88 */ u32 unk88;
     f32 blend; /* 0x8C */
     /* 0x90 */ f32 unk90;
     u8 _pad94[5];
@@ -145,11 +146,12 @@ void fn_800BF2A8(Gap800B117CObj** entries, Gap800B117CSkinOutput* output, Gap800
 void fn_800B2D5C(Gap800B117CObj* obj);
 void fn_800B2DD0(void);
 void fn_800B313C(GameActor* actor);
-void fn_800B34B4(void);
+void fn_800B34B4(Gap800B117CObj* obj, Gap800B117CObj* bone, Mtx matrix);
 void f_BuildBoneSkinOrientationMatrix(void);
 void fn_800B3A78(GameActor* actor, Mtx viewMtx, u8 lightCount, ...);
 void fn_800B3C04(void);
-void fn_800B3F20(void);
+extern Mtx lbl_80111640;
+void fn_800B3F20(Gap800B117CObj* obj);
 BOOL fn_800B4048(u32* result, Gap800B117CRequest* request, u16 type);
 void fn_800B4084(void);
 void fn_800B4278(void);

@@ -75,7 +75,7 @@ void DrawSprite(s32 primitive, Gap800B117CVertex* vertices, s32 count, Gap800B11
     return;
 }
 
-#pragma dont_inline reset
+#pragma dont_inline off
 
 // .text:0x800B1EBC size:0x2A4
 void fn_800B1EBC(void) {
@@ -376,9 +376,13 @@ void fn_800B313C(GameActor* actor) {
 }
 
 // .text:0x800B34B4 size:0x2F0
-void fn_800B34B4(void) {
+/* FAKEMATCH: keeps this empty stub from being inlined away in fn_800B3F20; delete the pragma once
+   the function has a body. */
+#pragma dont_inline on
+void fn_800B34B4(Gap800B117CObj* obj, Gap800B117CObj* bone, Mtx matrix) {
     return;
 }
+#pragma dont_inline off
 
 // .text:0x800B37A4 size:0x2D4
 void f_BuildBoneSkinOrientationMatrix(void) {
@@ -430,8 +434,35 @@ void fn_800B3C04(void) {
 }
 
 // .text:0x800B3F20 size:0x128
-void fn_800B3F20(void) {
-    return;
+/* World position of the origin of bone `index`. */
+static inline void boneOrigin(Gap800B117CObj* obj, u16 index, Vec* out) {
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
+    PSMTXMultVec(obj->matrices[index], out, out);
+}
+
+// When the actor's two tracked bones differ: rebuilds both bones' matrices from the actor's
+// control (through lbl_80111640 if unk88 is set) and moves the actor so that the first bone's
+// origin keeps its place relative to the second on X and Z.
+void fn_800B3F20(Gap800B117CObj* obj) {
+    Mtx matrix;
+    Vec from;
+    Vec to;
+
+    if (obj->unk80 != obj->unk82) {
+        CTRLBuildMatrix(&obj->control, matrix);
+        if (obj->unk88 != 0) {
+            PSMTXConcat(matrix, lbl_80111640, matrix);
+        }
+        fn_800B34B4(obj, obj->entries[obj->unk80], matrix);
+        fn_800B34B4(obj, obj->entries[obj->unk82], matrix);
+        boneOrigin(obj, obj->unk82, &to);
+        boneOrigin(obj, obj->unk80, &from);
+        from.x = from.x - (to.x - from.x);
+        from.z = from.z - (to.z - from.z);
+        CTRLSetTranslation(&obj->control, from.x, from.y, from.z);
+    }
 }
 
 // .text:0x800B4048 size:0x3C
@@ -456,7 +487,7 @@ void fn_800B4278(void) {
 u32 fn_800B43A0(Gap800B117CRequest* request) {
 }
 
-#pragma dont_inline reset
+#pragma dont_inline off
 
 // .text:0x800B4724 size:0x8
 void fn_800B4724(Gap800B117CObj* obj, s32 value) {
