@@ -52,8 +52,47 @@ f32 fn_800335EC(s32 angle) {
 }
 
 // .text:0x80033620 size:0x174
-void fn_80033620(void) {
-    return;
+// Depth-sorts an object's chain (selection sort on view-space z through lbl_8017FFE0, nearest
+// z last): the records swap contents while the links stay in place. Only records with
+// unk48 <= 0 and unk4A != 0 take part.
+void fn_80033620(Gap80032038Obj* obj) {
+    Gap80032038Chain saved;
+    Gap80032038Vec viewPos;
+    Gap80032038Vec otherPos;
+    Gap80032038Chain* node;
+    Gap80032038Chain* other;
+    Gap80032038Chain* lowest;
+    Gap80032038Chain* nodeNext;
+    Gap80032038Chain* lowestNext;
+    u32 i;
+    f32 z;
+
+    for (i = 0, node = obj->chain; node != NULL && obj->count > i; node = node->next, i++) {
+        other = node->next;
+        if (node->unk48 <= 0 && node->unk4A != 0) {
+            PSMTXMultVec(lbl_8017FFE0, &node->pos, &viewPos);
+            z = viewPos.z;
+            lowest = NULL;
+            for (; other != NULL; other = other->next) {
+                if (other->unk48 <= 0 && other->unk4A != 0) {
+                    PSMTXMultVec(lbl_8017FFE0, &other->pos, &otherPos);
+                    if (z > otherPos.z) {
+                        lowest = other;
+                        z = otherPos.z;
+                    }
+                }
+            }
+            if (lowest != NULL) {
+                nodeNext = node->next;
+                lowestNext = lowest->next;
+                saved = *node;
+                *node = *lowest;
+                *lowest = saved;
+                node->next = nodeNext;
+                lowest->next = lowestNext;
+            }
+        }
+    }
 }
 
 // .text:0x80033794 size:0x38

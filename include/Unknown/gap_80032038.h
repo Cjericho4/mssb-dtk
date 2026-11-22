@@ -2,7 +2,17 @@
 #define __UNKNOWN_gap_80032038_H_
 
 #include "mssbTypes.h"
-typedef struct Gap80032038Chain { struct Gap80032038Chain* next; } Gap80032038Chain;
+typedef struct Gap80032038Vec { f32 x, y, z; } Gap80032038Vec;
+/* One element of an object's chain (a particle / sprite record). */
+typedef struct Gap80032038Chain {
+    /* 0x00 */ struct Gap80032038Chain* next;
+    /* 0x04 */ Gap80032038Vec pos;
+    u8 _pad10[0x38];
+    /* 0x48 */ s16 unk48; /* depth-sorted only while <= 0 */
+    /* 0x4A */ s16 unk4A; /* depth-sorted only while non-zero */
+    u8 _pad4C[0x14];
+} Gap80032038Chain;
+STATIC_ASSERT(sizeof(Gap80032038Chain) == 0x60);
 extern Gap80032038Chain* lbl_803CBC74;
 typedef struct Gap80032038Obj {
     /* 0x00 */ struct Gap80032038Obj* prev;
@@ -30,7 +40,6 @@ typedef struct Gap80032038SortEntry {
 extern f32 lbl_8017FF78[3][4];
 extern f32 lbl_8017FFE0[3][4];
 void PSMTXCopy(f32 src[3][4], f32 dst[3][4]);
-typedef struct Gap80032038Vec { f32 x, y, z; } Gap80032038Vec;
 extern Gap80032038Vec lbl_80180010[4];
 void PSMTXMultVec(f32 m[3][4], Gap80032038Vec* src, Gap80032038Vec* dst);
 
@@ -43,7 +52,7 @@ void fn_800330CC(void);
 void fn_800332B8(void);
 f32 fn_800335BC(s32 angle);
 f32 fn_800335EC(s32 angle);
-void fn_80033620(void);
+void fn_80033620(Gap80032038Obj* obj);
 void fn_80033794(Gap80032038Chain* head);
 Gap80032038Obj* fn_800337CC(Gap80032038Obj* obj, s32 count, BOOL exact);
 void pitchingMachinePitching(void);
