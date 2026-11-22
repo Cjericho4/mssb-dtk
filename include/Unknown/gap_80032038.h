@@ -116,13 +116,14 @@ void fn_80011140(void);
 void fn_800356B8(void);
 /* One of the 20 UI resource slots (data_map.md "UI slots"). */
 typedef struct Gap80032038UiSlot {
-    u8 _pad0[0x30];
+    /* 0x00 */ f32 matrix[3][4];
     /* 0x30 */ void* file;     /* NULL = free */
     /* 0x34 */ void* textures; /* texture archive, converted on load */
     /* 0x38 */ void* layout;
 } Gap80032038UiSlot; /* 0x3C */
 extern Gap80032038UiSlot lbl_803C4BE0[20];
-extern u16 lbl_8023D6C0[20]; /* resource id held by each UI slot */
+#define GAP80032038_RESOURCE_SLOT_COUNT 864
+extern s16 lbl_8023D6C0[GAP80032038_RESOURCE_SLOT_COUNT]; /* resource id held by each slot (-1 = free); the first 20 are the UI slots */
 typedef struct Gap80032038SlotStrings {
     /* 0x00 */ char report[0x1C];
     /* 0x1C */ char file[0x10];
@@ -137,6 +138,6 @@ void fn_80035750(void* file, void* textures, s32 resourceID);
 void fn_80035838(void);
 void fn_80035A00(void);
 void fn_80035B50(void);
-void fn_80035CA4(void);
+void fn_80035CA4(s32 resourceID);
 
 #endif // !__UNKNOWN_gap_80032038_H_
