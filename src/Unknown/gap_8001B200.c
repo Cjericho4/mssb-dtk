@@ -69,8 +69,21 @@ void fn_8001B2D0(void) {
 }
 
 // .text:0x8001B308 size:0x54
-void fn_8001B308(void) {
-    return;
+// Points the actor record of a slot at the slot's mirror-bone table (mirrored) or clears the
+// pointer (not mirrored).
+void fn_8001B308(s32 slot, BOOL mirrored) {
+    Gap8001196CAnim* anim = g_hugeAnimStruct.slotPtrs[slot];
+    Gap8001196CActorRecord* record;
+
+    if (anim == NULL) {
+        return;
+    }
+    record = &((Gap8001196CActorTable*)g_hugeAnimStruct.actorEntries)->records[anim->blockIndex];
+    if (!mirrored) {
+        record->mirrorBones = NULL;
+    } else {
+        record->mirrorBones = anim->mirrorBones;
+    }
 }
 
 /* Actor bone index of bone id `id` on an animation slot's model, 0xFFFF if there is none. */
@@ -196,8 +209,25 @@ void fn_8001B5EC(s32 slot, s32 rootOnly) {
 }
 
 // .text:0x8001B728 size:0xE4
-void fn_8001B728(void) {
-    return;
+// World position of bone id `bone` of an animation slot's actor, from fn_800B2C10 plus the
+// slot's position. FALSE (out untouched) when the slot is empty or the model has no such bone.
+BOOL fn_8001B728(s32 slot, s32 bone, Vec* out) {
+    Gap8001196CAnim* anim = g_hugeAnimStruct.slotPtrs[slot];
+    s32 boneIndex;
+
+    if (anim == NULL) {
+        return FALSE;
+    }
+    boneIndex = animBoneIndex(anim, bone);
+    if (boneIndex == 0xFFFF) {
+        return FALSE;
+    }
+    fn_800B2C10(((Gap8001196CActorTable*)g_hugeAnimStruct.actorEntries)->records[anim->blockIndex].slot.actor,
+                boneIndex, out);
+    out->x += anim->position.x;
+    out->y += anim->position.y;
+    out->z += anim->position.z;
+    return TRUE;
 }
 
 // .text:0x8001B80C size:0x10C
@@ -231,13 +261,60 @@ BOOL getAnimRelatedCoordinates(s32 slot, s32 bone, Vec* out) {
 }
 
 // .text:0x8001B918 size:0x78
-void QueueCharacterAnimation(void) {
-    return;
+// Sets the animation a slot plays after its current one (unk66) with its parameters; flags26B
+// of -1 selects 5. Animations 0x3F..0x68 also set unk26E.
+void QueueCharacterAnimation(s32 slot, s32 animation, u8 flags261, u8 flags264, s16 frames, u8 flags267, s32 flags26B) {
+    Gap8001196CAnim* anim = g_hugeAnimStruct.slotPtrs[slot];
+
+    anim->unk66 = animation;
+    anim->unk6E = frames;
+    anim->unk261 = flags261;
+    anim->unk264 = flags264;
+    anim->unk267 = flags267;
+    anim->unk26E = 0;
+    if (flags26B == -1) {
+        anim->unk26B = 5;
+    } else {
+        anim->unk26B = flags26B;
+    }
+    if ((animation >= 0x3F && animation < 0x4B) || (animation >= 0x4B && animation < 0x69)) {
+        g_hugeAnimStruct.slotPtrs[slot]->unk26E = 1;
+    }
 }
 
 // .text:0x8001B990 size:0xB4
-void AnimateCharacter(void) {
-    return;
+// Requests animation `animation` on a slot (nextAnim) with its parameters and clears the queued
+// one. switchMode 1 does nothing when the slot already plays it; 3 means 1 without that test.
+// flags26A of -1 selects 5. Animations 0x3F..0x68 also set unk26D.
+void AnimateCharacter(s32 slot, s32 animation, u8 flags260, u8 switchMode, u8 flags263, s16 frames, u8 flags266,
+                      s32 flags26A) {
+    Gap8001196CAnim* anim = g_hugeAnimStruct.slotPtrs[slot];
+
+    if (anim == NULL) {
+        return;
+    }
+    if (switchMode == ANIMATION_SWITCH_IMMEDIATE && anim->animID == animation) {
+        return;
+    }
+    if (switchMode == 3) {
+        switchMode = ANIMATION_SWITCH_IMMEDIATE;
+    }
+    anim->nextAnim = animation;
+    anim->unk6C = frames;
+    anim->unk260 = flags260;
+    anim->unk25E = switchMode;
+    anim->unk263 = flags263;
+    anim->unk266 = flags266;
+    anim->unk26D = 0;
+    if (flags26A == -1) {
+        anim->unk26A = 5;
+    } else {
+        anim->unk26A = flags26A;
+    }
+    anim->unk66 = ANIMATION_NONE;
+    if ((animation >= 0x3F && animation < 0x4B) || (animation >= 0x4B && animation < 0x69)) {
+        g_hugeAnimStruct.slotPtrs[slot]->unk26D = 1;
+    }
 }
 
 // .text:0x8001BA44 size:0x40C

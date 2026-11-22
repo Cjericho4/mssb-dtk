@@ -228,7 +228,8 @@ typedef struct Gap8001196CActorRecord {
     u8 _pad5C[0x8];
     /* 0x64 */ u16 rootBone;  /* actor bone index of bone id 0 */
     /* 0x66 */ u16 rootBone2;
-    u8 _pad68[0x28];
+    /* 0x68 */ u16* mirrorBones; /* the owning slot's mirrorBones table, NULL = not mirrored (fn_8001B308) */
+    u8 _pad6C[0x24];
 } Gap8001196CActorRecord;
 STATIC_ASSERT(sizeof(Gap8001196CActorRecord) == 0x90);
 typedef struct Gap8001196CActorTable {
@@ -405,5 +406,6 @@ void fn_8001AB10(void);
 void fn_8001AF98(void);
 
 void fn_800B2C44(Gap8001196CActor* actor, u16 index, Vec* out); /* gap_800B117C.h (Gap800B117CObj) */
+void fn_800B2C10(Gap8001196CActor* actor, u16 index, Vec* out); /* gap_800B117C.h (Gap800B117CObj) */
 
 #endif // !__UNKNOWN_gap_8001196C_H_

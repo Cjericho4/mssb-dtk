@@ -3,19 +3,20 @@
 
 #include "mssbTypes.h"
 
+struct Vec;
 void fn_8001B200(void);
 void fn_8001B214(void* value);
 void fn_8001B224(void);
 void fn_8001B2D0(void);
-void fn_8001B308(void);
+void fn_8001B308(s32 slot, BOOL mirrored);
 s32 fn_8001B35C(s32 slot, s32 part);
 void fn_8001B4D8(s32 slot, s32 apply);
 void fn_8001B5EC(s32 slot, s32 rootOnly);
-void fn_8001B728(void);
-struct Vec;
+BOOL fn_8001B728(s32 slot, s32 bone, struct Vec* out);
 BOOL getAnimRelatedCoordinates(s32 slot, s32 bone, struct Vec* out);
-void QueueCharacterAnimation(void);
-void AnimateCharacter(void);
+void QueueCharacterAnimation(s32 slot, s32 animation, u8 flags261, u8 flags264, s16 frames, u8 flags267, s32 flags26B);
+void AnimateCharacter(s32 slot, s32 animation, u8 flags260, u8 switchMode, u8 flags263, s16 frames, u8 flags266,
+                      s32 flags26A);
 void fn_8001BA44(s32 slot, s32 animation, s32 flags260, s32 flags263, s32 frames, s32 flags266, s32 flags26A);
 void fn_8001BE50(s32 slot, s32 animation, s32 flags260, s32 flags263, s32 frames, s32 flags266, s32 flags26A);
 void fn_8001C234(u32* changedSlots);
