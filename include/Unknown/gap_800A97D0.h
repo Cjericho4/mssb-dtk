@@ -73,12 +73,44 @@ void fn_800A97D0(u8 a, s8 b);
 void fn_800A97EC(s32 index, u32 command, u8 value);
 void fn_800A983C(void);
 void fn_800A9864(u8 chan, u8 slot, u64 value);
-/* Card status values (Gap800A97D0Flags.unk54) used by the card tasks. */
+/* Card status (Gap800A97D0Flags.unk54): fn_800ACD64 derives it from a CARD result code; the
+   card tasks set the others. */
 enum {
-    GAP800A97D0_STATUS_BUSY = 0xF,       /* CARD_RESULT_BUSY: operation still running */
+    GAP800A97D0_STATUS_NOCARD = 0,
+    GAP800A97D0_STATUS_BROKEN = 1,
+    GAP800A97D0_STATUS_ENCODING = 2,
+    GAP800A97D0_STATUS_IOERROR = 3, /* also CARD_RESULT_FATAL_ERROR */
+    GAP800A97D0_STATUS_WRONGDEVICE = 4,
+    GAP800A97D0_STATUS_NOENT = 5,
+    GAP800A97D0_STATUS_INSSPACE = 6,
+    GAP800A97D0_STATUS_BAD_SECTOR_SIZE = 7,
+    GAP800A97D0_STATUS_EXIST = 8,
+    GAP800A97D0_STATUS_9 = 9,     /* NOFILE / NOPERM / LIMIT / CANCELED while unk55 is 1 */
+    GAP800A97D0_STATUS_A = 0xA,   /* NOPERM / LIMIT / CANCELED while unk55 is 2 */
+    GAP800A97D0_STATUS_FORMAT_FAILED = 0xC,
+    GAP800A97D0_STATUS_FORMAT_IOERROR = 0xD,
+    GAP800A97D0_STATUS_E = 0xE,   /* NOFILE while unk55 is 2 */
+    GAP800A97D0_STATUS_BUSY = 0xF,        /* operation still running */
     GAP800A97D0_STATUS_WRONG_CARD = 0x10, /* the card's serial number is not the expected one */
-    GAP800A97D0_STATUS_READY = 0x11      /* CARD_RESULT_READY */
+    GAP800A97D0_STATUS_READY = 0x11
 };
+/* CARD result codes (Dolphin/card.h, which this unit cannot include beside its own SDK views). */
+#define CARD_RESULT_READY 0
+#define CARD_RESULT_BUSY -1
+#define CARD_RESULT_WRONGDEVICE -2
+#define CARD_RESULT_NOCARD -3
+#define CARD_RESULT_NOFILE -4
+#define CARD_RESULT_IOERROR -5
+#define CARD_RESULT_BROKEN -6
+#define CARD_RESULT_EXIST -7
+#define CARD_RESULT_NOENT -8
+#define CARD_RESULT_INSSPACE -9
+#define CARD_RESULT_NOPERM -10
+#define CARD_RESULT_LIMIT -11
+#define CARD_RESULT_NAMETOOLONG -12
+#define CARD_RESULT_ENCODING -13
+#define CARD_RESULT_CANCELED -14
+#define CARD_RESULT_FATAL_ERROR -128
 #define GAP800A97D0_SECTOR_SIZE 0x2000
 #define GAP800A97D0_RESULT_BAD_SECTOR_SIZE (-0x81) /* own code, beside the CARD_RESULT_* values */
 extern u8 lbl_802EF3A0[0xA000]; /* CARD work area */

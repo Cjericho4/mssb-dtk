@@ -137,8 +137,8 @@ void fn_800A98FC(void) {
         switch (lbl_803C7838.unk54) {
         case GAP800A97D0_STATUS_BUSY:
             break;
-        case 1:
-        case 2:
+        case GAP800A97D0_STATUS_BROKEN:
+        case GAP800A97D0_STATUS_ENCODING:
         case GAP800A97D0_STATUS_READY:
             task->request.state = 3;
             break;
@@ -335,8 +335,8 @@ void fn_800A9ECC(void) {
         switch (lbl_803C7838.unk54) {
         case GAP800A97D0_STATUS_BUSY:
             break;
-        case 1:
-        case 2:
+        case GAP800A97D0_STATUS_BROKEN:
+        case GAP800A97D0_STATUS_ENCODING:
         case GAP800A97D0_STATUS_READY:
             task->request.state = 3;
             break;
@@ -390,12 +390,12 @@ void fn_800A9ECC(void) {
             readSerialNo(task->request.chan);
             task->request.state = 8;
             break;
-        case 3:
-            flags->unk54 = 0xD;
+        case GAP800A97D0_STATUS_IOERROR:
+            flags->unk54 = GAP800A97D0_STATUS_FORMAT_IOERROR;
             task->request.state = 9;
             break;
         default:
-            flags->unk54 = 0xC;
+            flags->unk54 = GAP800A97D0_STATUS_FORMAT_FAILED;
             task->request.state = 9;
             break;
         }
@@ -626,8 +626,66 @@ void fn_800ACD44(void) {
 }
 
 // .text:0x800ACD64 size:0x1B0
+// Records a CARD result code and turns it into the card status the tasks and menus read
+// (unk54). A name that is too long is a programming error and panics; codes it does not know
+// leave the status unchanged.
 void fn_800ACD64(s32 result) {
-    return;
+    lbl_803C7838.lastResult = result;
+    switch (result) {
+    case CARD_RESULT_READY:
+        lbl_803C7838.unk54 = GAP800A97D0_STATUS_READY;
+        break;
+    case CARD_RESULT_BUSY:
+        lbl_803C7838.unk54 = GAP800A97D0_STATUS_BUSY;
+        break;
+    case CARD_RESULT_NOCARD:
+        lbl_803C7838.unk54 = GAP800A97D0_STATUS_NOCARD;
+        break;
+    case CARD_RESULT_BROKEN:
+        lbl_803C7838.unk54 = GAP800A97D0_STATUS_BROKEN;
+        break;
+    case CARD_RESULT_ENCODING:
+        lbl_803C7838.unk54 = GAP800A97D0_STATUS_ENCODING;
+        break;
+    case CARD_RESULT_IOERROR:
+    case CARD_RESULT_FATAL_ERROR:
+        lbl_803C7838.unk54 = GAP800A97D0_STATUS_IOERROR;
+        break;
+    case CARD_RESULT_WRONGDEVICE:
+        lbl_803C7838.unk54 = GAP800A97D0_STATUS_WRONGDEVICE;
+        break;
+    case CARD_RESULT_NOENT:
+        lbl_803C7838.unk54 = GAP800A97D0_STATUS_NOENT;
+        break;
+    case CARD_RESULT_INSSPACE:
+        lbl_803C7838.unk54 = GAP800A97D0_STATUS_INSSPACE;
+        break;
+    case CARD_RESULT_EXIST:
+        lbl_803C7838.unk54 = GAP800A97D0_STATUS_EXIST;
+        break;
+    case CARD_RESULT_NOPERM:
+    case CARD_RESULT_LIMIT:
+    case CARD_RESULT_CANCELED:
+        if (lbl_803C7838.unk55 == 1) {
+            lbl_803C7838.unk54 = GAP800A97D0_STATUS_9;
+        } else if (lbl_803C7838.unk55 == 2) {
+            lbl_803C7838.unk54 = GAP800A97D0_STATUS_A;
+        }
+        break;
+    case CARD_RESULT_NOFILE:
+        if (lbl_803C7838.unk55 == 1) {
+            lbl_803C7838.unk54 = GAP800A97D0_STATUS_9;
+        } else if (lbl_803C7838.unk55 == 2) {
+            lbl_803C7838.unk54 = GAP800A97D0_STATUS_E;
+        }
+        break;
+    case CARD_RESULT_NAMETOOLONG:
+        OSPanic("mcard.c", 0xEC, "CARD_RESULT_NAMETOOLONG           \n");
+        break;
+    case GAP800A97D0_RESULT_BAD_SECTOR_SIZE:
+        lbl_803C7838.unk54 = GAP800A97D0_STATUS_BAD_SECTOR_SIZE;
+        break;
+    }
 }
 
 // .text:0x800ACF14 size:0x20
