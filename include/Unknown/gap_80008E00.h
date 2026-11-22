@@ -83,7 +83,29 @@ typedef struct Gap80008E00Vec2 {
 } Gap80008E00Vec2;
 void BezierInterpolate(f32 t, Gap80008E00Vec2* out, Gap80008E00Vec2* p0, Gap80008E00Vec2* p1, Gap80008E00Vec2* p2, Gap80008E00Vec2* p3);
 s32 fn_8000A094(s32 value);
-void fn_8000A0AC(void);
+/* Animation key with 2D Bezier handles (fn_8000A0AC). */
+typedef struct Gap80008E00CurveHandles {
+    /* 0x0 */ s16 inX, inY;
+    /* 0x4 */ s16 outX, outY;
+} Gap80008E00CurveHandles;
+typedef struct Gap80008E00CurveKey {
+    u8 _pad0[0x4];
+    /* 0x04 */ u8 type;
+    u8 _pad5[0xF];
+    /* 0x14 */ s16 x;
+    /* 0x16 */ s16 y;
+    u8 _pad18[0x1C];
+    /* 0x34 */ union {
+        Gap80008E00CurveHandles handles;     /* type 2 */
+        Gap80008E00CurveHandles handlesOther; /* other types: same place in the target */
+    };
+} Gap80008E00CurveKey;
+/* BezierInterpolate control point as laid out on fn_8000A0AC's stack (16 bytes apart). */
+typedef struct Gap80008E00CurvePoint {
+    Gap80008E00Vec2 position;
+    u8 _pad8[0x8];
+} Gap80008E00CurvePoint;
+void fn_8000A0AC(Gap80008E00Vec2* out, Gap80008E00CurveKey* from, Gap80008E00CurveKey* to, f32 t);
 void interpolatePointsBezier_Vec2s(void);
 void fn_8000A3EC(void);
 void fn_8000AF1C(void);

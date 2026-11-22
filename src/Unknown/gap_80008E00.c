@@ -99,6 +99,8 @@ void interpolatePointsUnknown(void) {
 
 // .text:0x8000A00C size:0x88
 // Evaluates the cubic Bezier curve through control points p0..p3 at t (0..1) into out.
+/* FAKEMATCH: fn_8000A0AC calls this instead of inlining it. */
+#pragma dont_inline on
 void BezierInterpolate(f32 t, Gap80008E00Vec2* out, Gap80008E00Vec2* p0, Gap80008E00Vec2* p1, Gap80008E00Vec2* p2, Gap80008E00Vec2* p3) {
     f32 t2 = t * t;
     f32 t3 = t2 * t;
@@ -112,6 +114,7 @@ void BezierInterpolate(f32 t, Gap80008E00Vec2* out, Gap80008E00Vec2* p0, Gap8000
     out->y = BEZIER_AXIS(y);
 #undef BEZIER_AXIS
 }
+#pragma dont_inline off
 
 // .text:0x8000A094 size:0x18
 s32 fn_8000A094(s32 value) {
@@ -121,8 +124,37 @@ s32 fn_8000A094(s32 value) {
 }
 
 // .text:0x8000A0AC size:0x13C
-void fn_8000A0AC(void) {
-    return;
+// Position at `t` on the Bezier segment between two keys: from the first key through its out
+// handle and the second key's in handle to the second key.
+void fn_8000A0AC(Gap80008E00Vec2* out, Gap80008E00CurveKey* from, Gap80008E00CurveKey* to, f32 t) {
+    /* Non-matching: 4 lines. The target takes &p1 early into r11 and moves it to r5 at the call;
+       here it is formed in r5 at the call. A points[4] array or a struct of the four points gives
+       the early temporary but in r9, pushing the handle pointers to r10/r11. */
+    Gap80008E00CurveHandles* fromHandles;
+    Gap80008E00CurveHandles* toHandles;
+    Gap80008E00CurvePoint p3;
+    Gap80008E00CurvePoint p2;
+    Gap80008E00CurvePoint p1;
+    Gap80008E00CurvePoint p0;
+
+    /* FAKEMATCH: the target keeps two identical branches here, so the handles are read through
+       two union members at the same offset. */
+    if (from->type == 2) {
+        fromHandles = &from->handles;
+        toHandles = &to->handles;
+    } else {
+        fromHandles = &from->handlesOther;
+        toHandles = &to->handlesOther;
+    }
+    p0.position.x = from->x;
+    p0.position.y = from->y;
+    p1.position.x = fromHandles->outX;
+    p1.position.y = fromHandles->outY;
+    p2.position.x = toHandles->inX;
+    p2.position.y = toHandles->inY;
+    p3.position.x = to->x;
+    p3.position.y = to->y;
+    BezierInterpolate(t, out, &p0.position, &p1.position, &p2.position, &p3.position);
 }
 
 // .text:0x8000A1E8 size:0x204
