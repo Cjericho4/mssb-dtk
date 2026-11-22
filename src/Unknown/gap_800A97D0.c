@@ -284,9 +284,143 @@ void fn_800A9E34(u8 chan, u8 slot, u64 value) {
     lbl_803CC1B8->unk10 = 0;
 }
 
+/* Starts formatting the card (asynchronously when slot is 1); TRUE when the call must be retried. */
+static inline BOOL formatCard(s32 chan, s32 slot) {
+    s32 result;
+
+    if (slot == 1) {
+        result = CARDFormatAsync(chan, NULL);
+        if (result == -1) {
+            return TRUE;
+        }
+    } else {
+        result = CARDFormat(chan);
+    }
+    fn_800ACD64(result);
+    return FALSE;
+}
+
 // .text:0x800A9ECC size:0x480
+// Card task queued by fn_800A9E34: remounts and checks the card in the request's channel,
+// verifies its serial number against lbl_802EF2C0, formats the card and re-reads its serial
+// number, unmounts and reports 1 in the parent's unk10 when finished (errors also end at step 10).
 void fn_800A9ECC(void) {
-    return;
+    Gap800A97D0Queue* task = lbl_803CC1B8;
+    Gap800A97D0Flags* flags;
+    s32 chan;
+
+    switch (task->request.state) {
+    case 0:
+        chan = task->request.chan;
+        fn_800ACD64(CARDUnmount(chan));
+        fn_800ACD64(lbl_803C7838.cards[chan].result);
+        switch (probeOutcome(chan)) {
+        case 0:
+            break;
+        case 1:
+            task->request.state = 1;
+            break;
+        case 2:
+            task->request.state = 9;
+            break;
+        }
+        break;
+    case 1:
+        if (!mountCard(task->request.chan, task->request.slot)) {
+            task->request.state = 2;
+        }
+        break;
+    case 2:
+        fn_800ACD64(CARDGetResultCode(task->request.chan));
+        switch (lbl_803C7838.unk54) {
+        case GAP800A97D0_STATUS_BUSY:
+            break;
+        case 1:
+        case 2:
+        case GAP800A97D0_STATUS_READY:
+            task->request.state = 3;
+            break;
+        default:
+            task->request.state = 9;
+            break;
+        }
+        break;
+    case 3:
+        if (!checkCard(task->request.chan, task->request.slot)) {
+            task->request.state = 4;
+        }
+        break;
+    case 4:
+        fn_800ACD64(CARDGetResultCode(task->request.chan));
+        switch (lbl_803C7838.unk54) {
+        case GAP800A97D0_STATUS_BUSY:
+            break;
+        default:
+            task->request.state = 5;
+            break;
+        }
+        break;
+    case 5:
+        flags = &lbl_803C7838;
+        if (flags->unk54 == GAP800A97D0_STATUS_READY) {
+            if (!readSerialNo(task->request.chan)) {
+                if (lbl_803C7838.cards[task->request.chan].serialNo == lbl_802EF2C0[task->request.chan]) {
+                    task->request.state = 6;
+                } else {
+                    flags->unk54 = GAP800A97D0_STATUS_WRONG_CARD;
+                    task->request.state = 9;
+                }
+            }
+        } else {
+            task->request.state = 6;
+        }
+        break;
+    case 6:
+        if (!formatCard(task->request.chan, task->request.slot)) {
+            task->request.state = 7;
+        }
+        break;
+    case 7:
+        fn_800ACD64(CARDGetResultCode(task->request.chan));
+        flags = &lbl_803C7838;
+        switch (flags->unk54) {
+        case GAP800A97D0_STATUS_BUSY:
+            break;
+        case GAP800A97D0_STATUS_READY:
+            readSerialNo(task->request.chan);
+            task->request.state = 8;
+            break;
+        case 3:
+            flags->unk54 = 0xD;
+            task->request.state = 9;
+            break;
+        default:
+            flags->unk54 = 0xC;
+            task->request.state = 9;
+            break;
+        }
+        break;
+    case 8:
+        fn_800ACD64(CARDUnmount(task->request.chan));
+        switch (lbl_803C7838.unk54) {
+        case GAP800A97D0_STATUS_BUSY:
+            break;
+        case GAP800A97D0_STATUS_READY:
+            task->request.state = 10;
+            break;
+        default:
+            task->request.state = 9;
+            break;
+        }
+        break;
+    case 9:
+        task->request.state = 10;
+        break;
+    case 10:
+        task->parent->unk10 = 1;
+        fn_800B0A14_removeQueue();
+        break;
+    }
 }
 
 // .text:0x800AA34C size:0x100

@@ -101,6 +101,8 @@ s32 CARDGetResultCode(s32 chan);
 void fn_800ACD64(s32 result);
 void fn_800A9CF8(void);
 void fn_800A9E34(u8 chan, u8 slot, u64 value);
+s32 CARDFormat(s32 chan);
+s32 CARDFormatAsync(s32 chan, void (*callback)(s32 chan, s32 result));
 void fn_800A9ECC(void);
 char* strncpy(char* dst, const char* src, unsigned long n);
 unsigned long strlen(const char* s);
