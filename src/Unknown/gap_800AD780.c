@@ -330,8 +330,30 @@ void soundQuit(void) {
 }
 
 // .text:0x800B0834 size:0x100
-void initSound(void) {
-    return;
+// Starts the audio hardware and MusyX: the sound heap takes `size` bytes at `memory`, `config`
+// (the defaults if NULL) gives the sndInit limits, and the output mode follows the console's
+// mono/stereo setting.
+void initSound(Gap800AD780SndConfig* config, u8* aiStack, u8* memory, u32 size) {
+    Gap800AD780Hooks hooks = { SndAlloc, (void (*)(u8*))SndFree };
+
+    AIInit(aiStack);
+    ARInit(NULL, 0);
+    ARQInit();
+    if (config == NULL) {
+        config = &lbl_801112F0;
+    }
+    lbl_803CBB10->top = (u32)memory;
+    lbl_803CBB10->end = (u32)(memory + size);
+    lbl_803CBB10->free = (u32)(memory + size) - (u32)memory;
+    sndSetHooks(&hooks);
+    if (sndInit(config->voices, config->music, config->sfx, config->studios, config->flags, config->aramSize) != 0) {
+        OSPanic("sound.c", 0x116, "gYd_MusyXInit()::Failed to sndInit().");
+    }
+    if (OSGetSoundMode() == 0) {
+        sndOutputMode(0);
+    } else {
+        sndOutputMode(1);
+    }
 }
 
 // .text:0x800B0934 size:0x4

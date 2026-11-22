@@ -154,7 +154,26 @@ void fn_800B0580(void);
 void fn_800B05E4(void);
 void makeLookAtMatrix(void);
 void soundQuit(void);
-void initSound(void);
+/* MusyX set-up values (sndInit arguments); lbl_801112F0 holds the defaults. */
+typedef struct Gap800AD780SndConfig {
+    /* 0x0 */ u8 voices;
+    /* 0x1 */ u8 music;
+    /* 0x2 */ u8 sfx;
+    /* 0x3 */ u8 studios;
+    /* 0x4 */ u32 flags;
+    /* 0x8 */ u32 aramSize;
+    u8 _padC[0x4];
+} Gap800AD780SndConfig;
+extern Gap800AD780SndConfig lbl_801112F0;
+void AIInit(u8* stack);
+u32 ARInit(u32* stackIndexAddr, u32 numEntries);
+void ARQInit(void);
+s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize);
+void sndOutputMode(s32 mode);
+u32 OSGetSoundMode(void);
+void OSPanic(const char* file, int line, const char* message, ...);
+/* gap_8001E460.h declares the caller's view (u8* config, s32 unk, u8* memory, u32 size). */
+void initSound(Gap800AD780SndConfig* config, u8* aiStack, u8* memory, u32 size);
 void fn_800B0934(u8* memory);
 typedef struct Gap800AD780SndHeap {
     /* 0x0 */ u32 free; /* bytes left */
