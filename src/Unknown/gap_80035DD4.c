@@ -83,13 +83,60 @@ void fn_800363D8(Gap80035DD4Task* task, s32 pane, u32 layer, s32 sequence, s32 f
 }
 
 // .text:0x8003649C size:0xD0
-void fn_8003649C(void) {
-    return;
+// Copies the texture index of a sprite-bank sequence/frame (0 if the query fails) into every
+// record of list `layer` of the pane's own sequence (fn_8000CC4C patches 2 bytes at record +6).
+void fn_8003649C(Gap80035DD4Task* task, s32 pane, s32 layer, s32 sequence, s32 frame) {
+    /* Non-matching: registers / order only (15 lines). The target keeps the UI-slot table base in
+       r3 and the scaled index in r0 (here swapped), and scales `layer` before the pane sequence,
+       with the sequence table in r6 and the list in r4. A node-less expression, typed
+       sequences[]/lists[] access (folds the +8), locals for the offsets and inlining the list
+       expression into the call do not change it. */
+    Gap80035DD4Query query;
+    u16 texture;
+    Gap80035DD4Node* node = lbl_80371C30[task->baseIndex + pane].node;
+    MenuUiSpriteBank** holder;
+    u16 paneSequence;
+    MenuUiSpriteBank* bank;
+    MenuUiFrameList* list;
+    MenuUiRecord* record;
+
+    paneSequence = node->frame;
+    /* FAKEMATCH: stepping a slot pointer to its 15th word (Gap80035DD4Model.data, 0x38) is the
+       only form found that gives the target's lwzu. */
+    holder = (MenuUiSpriteBank**)&lbl_803C4BE0[node->model];
+    bank = *(holder += 14);
+    if (fn_8000CEF0(bank, sequence, 0, frame, &query)) texture = query.frame.textureIndex;
+    else texture = 0;
+    /* FAKEMATCH: the tables are indexed as pointer arrays past their two header words so the +8
+       is added to the index (lwzx) instead of folded into the displacement. */
+    list = ((MenuUiFrameList**)((MenuUiSequence**)(*holder)->sequences)[paneSequence + 2])[layer + 2];
+    record = list->records;
+    fn_8000CC4C(*holder, list, &texture, (u8*)&record->frame.textureIndex - (u8*)record, sizeof(texture));
 }
 
 // .text:0x8003656C size:0xE0
-void fn_8003656C(void) {
-    return;
+// Same as fn_8003649C for the 4-byte payload word at record +0x1C (MenuUiFrame.words[6]).
+void fn_8003656C(Gap80035DD4Task* task, s32 pane, s32 layer, s32 sequence, s32 frame) {
+    /* Non-matching: registers / order only, the same differences as fn_8003649C (slot table base
+       and index registers swapped, sequence table wants r6); see the notes there. */
+    Gap80035DD4Query query;
+    u32 value;
+    Gap80035DD4Node* node = lbl_80371C30[task->baseIndex + pane].node;
+    MenuUiSpriteBank** holder;
+    MenuUiSpriteBank* bank;
+    u16 paneSequence;
+    MenuUiFrameList* list;
+    MenuUiRecord* record;
+
+    paneSequence = node->frame;
+    /* FAKEMATCH: see fn_8003649C (lwzu, index +8). */
+    holder = (MenuUiSpriteBank**)&lbl_803C4BE0[node->model];
+    bank = *(holder += 14);
+    if (fn_8000CEF0(bank, sequence, 0, frame, &query)) value = query.frame.words[6];
+    else value = 0;
+    list = ((MenuUiFrameList**)((MenuUiSequence**)(*holder)->sequences)[paneSequence + 2])[layer + 2];
+    record = list->records;
+    fn_8000CC4C(bank, list, &value, (u8*)&record->frame.words[6] - (u8*)record, sizeof(value));
 }
 
 // .text:0x8003664C size:0x1D8

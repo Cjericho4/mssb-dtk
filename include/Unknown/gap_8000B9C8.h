@@ -31,7 +31,7 @@ void fn_800A7D4C(s32 index, Gap8000B9C8PoolNode* node);
 void fn_8000B9C8(void);
 void fn_8000BA3C(void);
 void fn_8000C194(void);
-void fn_8000CC4C(void);
+void fn_8000CC4C(MenuUiSpriteBank* bank, MenuUiFrameList* list, void* value, u32 offset, u32 size);
 u32 fn_8000CEF0(MenuUiSpriteBank* data, s32 sequence, s32 list, s32 frame, Gap80035DD4Query* out);
 void fn_8000D164(void);
 void fn_8000D838(void);

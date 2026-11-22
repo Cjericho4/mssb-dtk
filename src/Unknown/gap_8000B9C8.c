@@ -16,7 +16,7 @@ void fn_8000C194(void) {
 }
 
 // .text:0x8000CC4C size:0x2A4
-void fn_8000CC4C(void) {
+void fn_8000CC4C(MenuUiSpriteBank* bank, MenuUiFrameList* list, void* value, u32 offset, u32 size) {
     return;
 }
 
