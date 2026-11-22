@@ -38,6 +38,12 @@ typedef struct Gap800A6870Thread {
 } Gap800A6870Thread;
 typedef struct Gap800A6870Semaphore { u8 _pad0[0xC]; } Gap800A6870Semaphore;
 typedef struct Gap800A6870DVDFile Gap800A6870DVDFile;
+/* Part of a disc file to stream (the movie unit's Gap800AD780MovieSource). */
+typedef struct Gap800A6870Source {
+    u8 _pad0[0x8];
+    /* 0x08 */ s32 offset; /* from the start of the file */
+    /* 0x0C */ u32 size;
+} Gap800A6870Source;
 typedef struct Gap800A6870Load {
     u8 _pad0[0x318];
     Gap800A6870Thread thread; /* 0x318 */
@@ -67,7 +73,8 @@ typedef struct Gap800A6870Load {
         volatile u8 stateBytes[4];
     };
     s32 entryNumber; /* 0x718 */
-    u8 _pad71C[6];
+    /* 0x71C */ struct Gap800A6870Source* source;
+    u8 _pad720[2];
     /* 0x722 */ s8 unk722;
     /* 0x723 */ u8 unk723; /* set while reading is stalled on a full ring */
 } Gap800A6870Load;
@@ -117,7 +124,7 @@ void fn_800A68D4(void);
 void fn_800A6900(void);
 void fn_800A6C80(void);
 void fn_800A6D10(u32 count);
-void fn_800A6E24(void);
+void fn_800A6E24(Gap800A6870Source* source, u32 buffer, s32 size);
 void fn_800A6F94(s32 result, struct Gap800A6870CommandBlock* block);
 BOOL OSDisableInterrupts(void);
 BOOL OSRestoreInterrupts(BOOL enabled);

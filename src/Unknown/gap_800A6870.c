@@ -87,8 +87,32 @@ void fn_800A6D10(u32 count) {
 }
 
 // .text:0x800A6E24 size:0x170
-void fn_800A6E24(void) {
-    return;
+// Starts streaming `source` into the ring buffer at `buffer` (`size` bytes): cancels a load in
+// progress, resets the ring, opens the file and requests the first chunk (state 4).
+void fn_800A6E24(Gap800A6870Source* source, u32 buffer, s32 size) {
+    lbl_803C6CF8.stateBytes[0] = 0;
+    lbl_803C6CF8.unk722 = 0;
+    if ((s32)lbl_803C6CF8.stateBytes[1] != 1) {
+        DVDCancelAsync(lbl_803C6CF8.block, cancelCallback(lbl_803C6CF8.state3));
+        ARQRemoveOwnerRequest(2000);
+    }
+    lbl_803C6CF8.source = source;
+    lbl_803C6CF8.readOffset = 0;
+    lbl_803C6CF8.fileOffset = source->offset;
+    lbl_803C6CF8.fileSize = (source->size + 0x1F) & ~0x1F;
+    lbl_803C6CF8.running = lbl_803C6CF8.fileSize;
+    lbl_803C6CF8.writeCursor = buffer;
+    lbl_803C6CF8.readCursor = buffer;
+    lbl_803C6CF8.start = buffer;
+    lbl_803C6CF8.unk710 = 0;
+    lbl_803C6CF8.unk723 = 0;
+    lbl_803C6CF8.size = size;
+    lbl_803C6CF8.end = buffer + size;
+    while ((s32)lbl_803C6CF8.stateBytes[1] != 1) {
+    }
+    DVDFastOpen(lbl_803C6CF8.entryNumber, (Gap800A6870DVDFile*)lbl_803C6CF8.block);
+    lbl_803C6CF8.stateWord = 0x400;
+    loadNextChunk();
 }
 
 // .text:0x800A6F94 size:0x148
