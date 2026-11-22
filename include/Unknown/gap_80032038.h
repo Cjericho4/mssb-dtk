@@ -63,7 +63,39 @@ void fn_8003414C(void);
 void minigamesSetSomePointers(void);
 void minigamesGXStuff(void);
 void minigamesSetSomePointers2(void);
-void fn_80034BCC(void);
+typedef struct Gap80032038Color { u8 r, g, b, a; } Gap80032038Color;
+typedef struct Gap80032038SpriteKey {
+    /* 0x0 */ s16 unk_0x0; /* compared with the owner's unk_0x64 */
+    /* 0x2 */ s16 unk_0x2; /* compared with the sprite's unk_0x72 */
+} Gap80032038SpriteKey;
+/* Source of a sprite update (fn_80034BCC). */
+typedef struct Gap80032038SpriteSource {
+    u8 _pad0[0x64];
+    /* 0x64 */ f32 (*matrix)[4];
+    /* 0x68 */ Gap80032038Color color;
+    /* 0x6C */ Gap80032038SpriteKey* key;
+} Gap80032038SpriteSource;
+typedef struct Gap80032038SpriteOwner {
+    u8 _pad0[0x64];
+    /* 0x64 */ u16 unk_0x64;
+} Gap80032038SpriteOwner;
+typedef struct Gap80032038Sprite {
+    /* 0x00 */ Gap80032038SpriteOwner* owner;
+    /* 0x04 */ struct Gap80032038Sprite* next;
+    u8 _pad8[0x50];
+    /* 0x58 */ Gap80032038Color baseColor;
+    u8 _pad5C[0x16];
+    /* 0x72 */ s16 unk_0x72;
+    /* 0x74 */ Gap80032038Color color; /* baseColor modulated by the source's colour */
+    /* 0x78 */ f32 matrix[3][4];
+    /* 0xA8 */ u8 unk_0xA8;
+} Gap80032038Sprite;
+typedef struct Gap80032038SpriteList {
+    u8 _pad0[0x8];
+    /* 0x8 */ Gap80032038Sprite* head;
+} Gap80032038SpriteList;
+extern Gap80032038SpriteList* lbl_803CBC9C;
+s32 fn_80034BCC(Gap80032038SpriteSource* source);
 void fn_80034CEC(void);
 void fn_80034E20(void);
 void fn_80034F50(void);

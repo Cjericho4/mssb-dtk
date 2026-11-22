@@ -245,8 +245,22 @@ void minigamesSetSomePointers2(void) {
 }
 
 // .text:0x80034BCC size:0x120
-void fn_80034BCC(void) {
-    return;
+// Gives every sprite in the lbl_803CBC9C list that matches the source's key the source's
+// matrix and its base colour modulated by the source's colour, and flags it. Returns 0.
+s32 fn_80034BCC(Gap80032038SpriteSource* source) {
+    Gap80032038Sprite* sprite;
+
+    for (sprite = lbl_803CBC9C->head; sprite != NULL; sprite = sprite->next) {
+        if (sprite->owner->unk_0x64 == source->key->unk_0x0 && sprite->unk_0x72 == source->key->unk_0x2) {
+            PSMTXCopy(source->matrix, sprite->matrix);
+            sprite->color.r = source->color.r * sprite->baseColor.r / 255;
+            sprite->color.g = source->color.g * sprite->baseColor.g / 255;
+            sprite->color.b = source->color.b * sprite->baseColor.b / 255;
+            sprite->color.a = source->color.a * sprite->baseColor.a / 255;
+            sprite->unk_0xA8 = 1;
+        }
+    }
+    return 0;
 }
 
 // .text:0x80034CEC size:0x134
