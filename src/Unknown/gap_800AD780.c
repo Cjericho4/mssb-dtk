@@ -91,13 +91,40 @@ void fn_800AD9F4(Gap800AD780Movie* movie) {
 }
 
 // .text:0x800ADAFC size:0x8
-u8 fn_800ADAFC(void) {
+s32 fn_800ADAFC(void) {
     return lbl_803CC17D;
 }
 
 // .text:0x800ADB04 size:0xF8
-void fn_800ADB04(void) {
-    return;
+// Starts playing a movie from `source` unless one is already loading: binds the source and the
+// six plane pointers, wakes the movie thread and sends it message 0. Returns FALSE if busy.
+BOOL fn_800ADB04(Gap800AD780MovieSource* source, Gap800AD780Movie* movie, u8 unk1B8, u8 flag) {
+    s32 i;
+    u32 value;
+
+    if (fn_800ADAFC()) {
+        return FALSE;
+    }
+    lbl_803CC181 = flag;
+    lbl_803CC170 = movie;
+    movie->source = source;
+    value = source->unk_0xC;
+    lbl_803CC1A4 = value;
+    if (lbl_803CC181 != 0) {
+        lbl_803CC1AC = value;
+        if (lbl_803C7A00.block != NULL) {
+            fn_800ACFB0(lbl_803C7A00.block);
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        lbl_803CC170->planePtrs[i] = &lbl_803CC170->planes[i];
+    }
+    lbl_803CC170->unk_0x1B8 = unk1B8;
+    if (lbl_803CC17E == 0) {
+        OSResumeThread(&lbl_802FB220);
+    }
+    OSSendMessage(&lbl_802FB870, 0, 0);
+    return TRUE;
 }
 
 // .text:0x800ADBFC size:0x44

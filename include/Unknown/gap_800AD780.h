@@ -22,8 +22,11 @@ STATIC_ASSERT(sizeof(Gap800AD780QueueNode) == 0x40);
 #define GAP800AD780_DRAW_SCRIPT_COUNT 3
 extern Gap800AD780QueueNode* lbl_803CC1B8;
 extern u16 lbl_803CC1B2;
+struct Gap800A97D0Block; /* owned by gap_800A97D0.h */
+void fn_800ACFB0(struct Gap800A97D0Block* block);
 typedef struct Gap800AD780Ring {
-    u8 _pad0[0xC];
+    u8 _pad0[0x8];
+    /* 0x08 */ struct Gap800A97D0Block* block;
     u32 end;
     u32 cursor;
     u32 unk14;
@@ -32,11 +35,21 @@ typedef struct Gap800AD780Ring {
     u32 consumed;
 } Gap800AD780Ring;
 extern Gap800AD780Ring lbl_803C7A00;
+typedef struct Gap800AD780MovieSource {
+    u8 _pad0[0xC];
+    /* 0x0C */ u32 unk_0xC;
+} Gap800AD780MovieSource;
+typedef struct Gap800AD780MoviePlane { u8 _pad0[0xC]; } Gap800AD780MoviePlane;
 typedef struct Gap800AD780Movie {
-    u8 _pad0[0x198];
+    u8 _pad0[0xF0];
+    /* 0xF0 */ Gap800AD780MovieSource* source;
+    /* 0xF4 */ Gap800AD780MoviePlane planes[6];
+    /* 0x13C */ Gap800AD780MoviePlane* planePtrs[6];
+    u8 _pad154[0x198 - 0x154];
     u64 elapsed;
     u64 startTime;
-    u8 _pad1A8[0x11];
+    u8 _pad1A8[0x10];
+    u8 unk_0x1B8;
     u8 mode; /* 0x1B9 */
     u8 flags; /* 0x1BA */
 } Gap800AD780Movie;
@@ -91,14 +104,21 @@ typedef struct Gap800AD780LoadStatus {
     /* 0x722 */ s8 error; /* 0 none, -1 retry, other values fatal */
 } Gap800AD780LoadStatus;
 extern Gap800AD780LoadStatus lbl_803C6CF8; /* view of the disc loader state */
-extern u32 lbl_803CC170;
+extern Gap800AD780Movie* lbl_803CC170; /* movie being played */
+extern u8 lbl_803CC181;
+extern u8 lbl_803CC17E;
+extern u32 lbl_803CC1A4;
+extern u32 lbl_803CC1AC;
+typedef struct Gap800AD780Thread { u8 _pad0[0x650]; } Gap800AD780Thread;
+extern Gap800AD780Thread lbl_802FB220; /* movie thread and its state */
+s32 OSResumeThread(Gap800AD780Thread* thread);
 BOOL fn_800AD780(Gap800AD780Movie* movie);
 void fn_800AD830(Gap800AD780Movie* movie);
 void fn_800AD914(Gap800AD780Movie* movie);
 void fn_800AD95C(Gap800AD780Movie* movie, u8 mode);
 void fn_800AD9F4(Gap800AD780Movie* movie);
-u8 fn_800ADAFC(void);
-void fn_800ADB04(void);
+s32 fn_800ADAFC(void);
+BOOL fn_800ADB04(Gap800AD780MovieSource* source, Gap800AD780Movie* movie, u8 unk1B8, u8 flag);
 void fn_800ADBFC(void);
 void fn_800ADC40(void);
 void fn_800ADD70(void);
