@@ -93,8 +93,32 @@ void fn_800AA44C(void) {
 }
 
 // .text:0x800AA930 size:0x140
-void fn_800AA930(void) {
-    return;
+// Queues the memory-card task fn_800AAA70 for the named file with the caller's parameters and
+// stores the channel's 64-bit value. The size has to be a whole number of 512-byte units.
+void fn_800AA930(Gap800A97D0SaveParams* params, u64 value) {
+    char copy[0x21];
+    Gap800A97D0LoadTask* task;
+
+    if (params->size % 512 != 0) {
+        OSPanic("mcard.c", 0x970, "MemoryCard LoadSize Error!!");
+    }
+    strncpy(copy, params->name, 0x20);
+    copy[0x20] = 0;
+    if (strlen(copy) >= 0x20) {
+        OSPanic("mcard.c", 0x979, "MemoryCard FileName Error!!");
+    }
+    task = (Gap800A97D0LoadTask*)fn_800B0A5C_insertQueue(fn_800AAA70, 0xFF);
+    task->chan = params->chan;
+    task->slot = params->slot;
+    task->unk_0x2C = params->unk_0x4;
+    task->size = params->size;
+    task->name = lbl_802EF2D0;
+    memcpy(task->name, params->name, sizeof(lbl_802EF2D0));
+    lbl_802EF2C0[params->chan] = value;
+    lbl_803CC15C = params->unk_0x10;
+    lbl_803CC158 = params->unk_0x14;
+    lbl_803CC160 = params->unk_0x18;
+    lbl_803CC1B8->unk10 = 0;
 }
 
 // .text:0x800AAA70 size:0x474

@@ -81,11 +81,10 @@ unsigned long strlen(const char* s);
 void OSPanic(const char* file, int line, const char* message, ...);
 void fn_800AA34C(u8 chan, u8 slot, char* name, u64 value, u8 setValue);
 void fn_800AA44C(void);
-void fn_800AA930(void);
 void fn_800AAA70(void);
-/* Arguments of a memory-card save (fn_800AAEE4). */
+/* Arguments of a memory-card save (fn_800AAEE4) or load (fn_800AA930). */
 typedef struct Gap800A97D0SaveParams {
-    u8 _pad0[0x4];
+    /* 0x00 */ char* name; /* file name, at most 31 characters (fn_800AA930) */
     /* 0x04 */ u32 unk_0x4;
     /* 0x08 */ s32 size; /* must be a multiple of 512 */
     /* 0x0C */ u8 chan;
@@ -109,6 +108,17 @@ typedef struct Gap800A97D0SaveTask {
 extern u32 lbl_803CC158;
 extern u32 lbl_803CC15C;
 extern u32 lbl_803CC160;
+/* The queue entry as the task fn_800AAA70 uses it. */
+typedef struct Gap800A97D0LoadTask {
+    u8 _pad0[0x2C];
+    /* 0x2C */ u32 unk_0x2C;
+    /* 0x30 */ s32 size;
+    /* 0x34 */ u8* name; /* lbl_802EF2D0 */
+    u8 _pad38[0x4];
+    /* 0x3C */ u8 chan;
+    /* 0x3D */ u8 slot;
+} Gap800A97D0LoadTask;
+void fn_800AA930(Gap800A97D0SaveParams* params, u64 value);
 void fn_800AAEE4(Gap800A97D0SaveParams* params, u64 value);
 void fn_800AAFEC(void);
 extern u8 lbl_802EF2D0[0x20]; /* copy of the 32-byte block passed to fn_800AB474 */
