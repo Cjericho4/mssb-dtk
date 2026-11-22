@@ -48,13 +48,19 @@ typedef struct Gap800A6870Load {
     /* 0x6D8 */ u8 unk6D8;
     u8 _pad6D9[0x3];
     /* 0x6DC */ struct Gap800A6870CommandBlock* block;
-    u8 _pad6E0[0x10];
-    s32 running; /* 0x6F0 */
+    u8 _pad6E0[0x4];
+    /* 0x6E4 */ s32 fileOffset; /* start of the file data on disc */
+    /* 0x6E8 */ s32 readOffset; /* bytes requested so far */
+    u8 _pad6EC[0x4];
+    s32 running; /* 0x6F0 bytes still to read; 0 = not running */
     s32 pending; /* 0x6F4 */
     u8 _pad6F8[4];
     u8* memory; /* 0x6FC */
-    u8 _pad700[0x10];
-    /* 0x710 */ s32 unk710;
+    /* 0x700 */ u32 end;         /* address past the ring buffer */
+    /* 0x704 */ u32 writeCursor; /* where the next disc read lands */
+    /* 0x708 */ u32 readCursor;  /* next loaded byte to hand out */
+    /* 0x70C */ u32 size;        /* ring buffer size */
+    /* 0x710 */ s32 unk710;      /* loaded bytes not yet consumed */
     union {
         u16 stateWord; /* 0x714 */
         struct { u8 state; u8 stateLow; u8 state2; u8 state3; };
@@ -63,6 +69,7 @@ typedef struct Gap800A6870Load {
     s32 entryNumber; /* 0x718 */
     u8 _pad71C[6];
     /* 0x722 */ s8 unk722;
+    /* 0x723 */ u8 unk723; /* set while reading is stalled on a full ring */
 } Gap800A6870Load;
 extern Gap800A6870Load lbl_803C6CF8;
 typedef struct Gap800A6870Decompressor {
@@ -109,9 +116,13 @@ void fn_800A6890(void);
 void fn_800A68D4(void);
 void fn_800A6900(void);
 void fn_800A6C80(void);
-void fn_800A6D10(void);
+void fn_800A6D10(u32 count);
 void fn_800A6E24(void);
-void fn_800A6F94(void);
+void fn_800A6F94(s32 result, struct Gap800A6870CommandBlock* block);
+BOOL OSDisableInterrupts(void);
+BOOL OSRestoreInterrupts(BOOL enabled);
+BOOL DVDReadAsyncPrio(struct Gap800A6870CommandBlock* file, void* address, s32 length, s32 offset,
+                      void (*callback)(s32 result, struct Gap800A6870CommandBlock* block), s32 priority);
 void ARAMTransfer(void);
 BOOL fn_800A750C(s32 unused, Gap800A6870DVDFile* file);
 s32 ConvertPathToEntryNum(Gap800A6870File* file);
@@ -204,8 +215,6 @@ typedef struct Gap800A6870Pad {
 extern Gap800A6870Pad lbl_803C77B8[4];
 
 void AISetStreamPlayState(u32 state);
-BOOL OSDisableInterrupts(void);
-BOOL OSRestoreInterrupts(BOOL enabled);
 extern volatile u32 lbl_803CC144;
 
 #endif // !__UNKNOWN_gap_800A6870_H_

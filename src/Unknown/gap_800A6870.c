@@ -46,8 +46,44 @@ void fn_800A6C80(void) {
 }
 
 // .text:0x800A6D10 size:0x114
-void fn_800A6D10(void) {
-    return;
+#define GAP800A6870_READ_CHUNK 0x4000
+/* Requests the next disc read into the ring: up to one chunk, limited by the free space before
+   the read cursor (or the end of the buffer) and by the bytes left in the file. */
+static inline void loadNextChunk(void) {
+    s32 length;
+    s32 room;
+
+    if (lbl_803C6CF8.writeCursor >= lbl_803C6CF8.readCursor) {
+        room = lbl_803C6CF8.end - lbl_803C6CF8.writeCursor;
+    } else {
+        room = lbl_803C6CF8.readCursor - lbl_803C6CF8.writeCursor;
+    }
+    if (room > lbl_803C6CF8.running) {
+        room = lbl_803C6CF8.running;
+    }
+    length = (room < GAP800A6870_READ_CHUNK) ? room : GAP800A6870_READ_CHUNK;
+    if (length != 0) {
+        DVDReadAsyncPrio(lbl_803C6CF8.block, (void*)lbl_803C6CF8.writeCursor, length,
+                         lbl_803C6CF8.fileOffset + lbl_803C6CF8.readOffset, fn_800A6F94, 2);
+    }
+}
+
+// Consumes `count` loaded bytes from the loader's ring and, if reading had stalled on a full
+// ring, restarts it (state 4).
+void fn_800A6D10(u32 count) {
+    BOOL enabled = OSDisableInterrupts();
+
+    lbl_803C6CF8.readCursor += count;
+    if (lbl_803C6CF8.readCursor >= lbl_803C6CF8.end) {
+        lbl_803C6CF8.readCursor -= lbl_803C6CF8.size;
+    }
+    lbl_803C6CF8.unk710 -= count;
+    if (lbl_803C6CF8.unk723 != 0) {
+        lbl_803C6CF8.state = 4;
+        lbl_803C6CF8.unk723 = 0;
+        loadNextChunk();
+    }
+    OSRestoreInterrupts(enabled);
 }
 
 // .text:0x800A6E24 size:0x170
@@ -56,7 +92,7 @@ void fn_800A6E24(void) {
 }
 
 // .text:0x800A6F94 size:0x148
-void fn_800A6F94(void) {
+void fn_800A6F94(s32 result, struct Gap800A6870CommandBlock* block) {
     return;
 }
 

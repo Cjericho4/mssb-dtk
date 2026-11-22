@@ -147,7 +147,7 @@ BOOL fn_800B0134(u32 size);
 void fn_800B0230(void);
 void fn_800B0390(void);
 void fn_800B03F4(u32 address, u32 size);
-void fn_800A6D10(u32 count); /* gap_800A6870.h keeps a (void) stub prototype */
+void fn_800A6D10(u32 count); /* gap_800A6870.h */
 BOOL OSDisableInterrupts(void);
 BOOL OSRestoreInterrupts(BOOL enabled);
 void fn_800B0580(void);
