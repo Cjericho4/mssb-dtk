@@ -150,7 +150,7 @@ void fn_800BDFE0(struct StadiumAnimTable* table);
 void fn_800BE09C(void* arg, Gap800BD3A0Entry* entry);
 void fn_800BE158(Gap800BD3A0Entry* entries, Gap800BD3A0Entry* entry);
 void fn_800BE498(Gap800BD3A0EntryData* data, f32 width, f32 height, f32 unk, f32 texWidth, f32 texHeight);
-void fn_800BEA04(void);
+void fn_800BEA04(Vec* point);
 void fn_800BEB3C(void);
 u8* fn_800BEB80(u8 index);
 u8 fn_800BEBA0(void);

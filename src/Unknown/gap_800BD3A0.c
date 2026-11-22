@@ -348,8 +348,21 @@ void fn_800BE498(Gap800BD3A0EntryData* data, f32 width, f32 height, f32 unk, f32
 }
 
 // .text:0x800BEA04 size:0x138
-void fn_800BEA04(void) {
-    return;
+// Adds a point to the shadow bounds: grows the min / max box, adds the point to the running sum
+// and counts it.
+void fn_800BEA04(Vec* point) {
+    /* Non-matching: same instructions, different schedule. The target forms the state address
+       again for every bound (alternating r6 / r5) and stores each bound after the next one's
+       loads; here one address serves all six. Min / max inlines (with the state read at the call
+       or inside), a value temporary, a re-assigned state pointer and if / else do not change it. */
+    lbl_803009F8.minX = (lbl_803009F8.minX <= point->x) ? lbl_803009F8.minX : point->x;
+    lbl_803009F8.maxX = (lbl_803009F8.maxX >= point->x) ? lbl_803009F8.maxX : point->x;
+    lbl_803009F8.minY = (lbl_803009F8.minY <= point->y) ? lbl_803009F8.minY : point->y;
+    lbl_803009F8.maxY = (lbl_803009F8.maxY >= point->y) ? lbl_803009F8.maxY : point->y;
+    lbl_803009F8.minZ = (lbl_803009F8.minZ <= point->z) ? lbl_803009F8.minZ : point->z;
+    lbl_803009F8.maxZ = (lbl_803009F8.maxZ >= point->z) ? lbl_803009F8.maxZ : point->z;
+    PSVECAdd((Vec*)&lbl_803009F8.x, point, (Vec*)&lbl_803009F8.x);
+    lbl_803009F8.boundCount++;
 }
 
 // .text:0x800BEB3C size:0x44
