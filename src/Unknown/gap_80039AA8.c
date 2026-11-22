@@ -202,8 +202,23 @@ void fn_8003A688(s32 index, f32 x, f32 y) {
 }
 
 // .text:0x8003A6B0 size:0x198
-void fn_8003A6B0(void) {
-    return;
+// Sets the mark texture of owner `index` from a texture archive entry (with its palette in TLUT
+// `index` when it has one, and the entry's wrap, filter and LOD settings) and its mark size
+// (x, y halved, as fn_8003A688).
+void fn_8003A6B0(s32 index, Gap80039AA8TexEntry* tex, f32 x, f32 y) {
+    if (tex->tlut != NULL) {
+        lbl_802D3D80.flags[index] = 2;
+        GXInitTexObjCI(&lbl_802D3D80.texObjs[index], tex->image, tex->width, tex->height, tex->format, tex->wrapS,
+                       tex->wrapT, 0, index);
+        GXInitTlutObj(&lbl_802D3D80.tlutObjs[index], tex->tlut, tex->tlutFormat, tex->tlutEntries);
+    } else {
+        lbl_802D3D80.flags[index] = 1;
+        GXInitTexObj(&lbl_802D3D80.texObjs[index], tex->image, tex->width, tex->height, tex->format, tex->wrapS,
+                     tex->wrapT, 0);
+    }
+    GXInitTexObjLOD(&lbl_802D3D80.texObjs[index], tex->minFilter, tex->magFilter, tex->minLod, tex->maxLod,
+                    tex->lodBias, 0, 0, 0);
+    fn_8003A688(index, x, y);
 }
 
 // .text:0x8003A848 size:0x14

@@ -3,6 +3,8 @@
 
 #include "mssbTypes.h"
 typedef struct Gap80039AA8Position { f32 x, y; } Gap80039AA8Position;
+typedef struct Gap80039AA8TexObj { u32 words[8]; } Gap80039AA8TexObj;   /* GXTexObj */
+typedef struct Gap80039AA8TlutObj { u32 words[3]; } Gap80039AA8TlutObj; /* GXTlutObj */
 typedef struct Gap80039AA8Vec { f32 x, y, z; } Gap80039AA8Vec; /* Vec */
 /* One ground mark (a quad on the field): centre and two edge vectors. */
 typedef struct Gap80039AA8Mark {
@@ -20,8 +22,10 @@ typedef struct Gap80039AA8State {
     /* 0x000 */ Gap80039AA8Mark marks[GAP80039AA8_NUM_MARKS]; /* ring buffer */
     /* 0xA00 */ u16 countA00; /* next mark to write */
     /* 0xA02 */ u16 countA02; /* oldest mark */
-    u8 _padA04[0x2BC];
-    u8 flags[13]; /* 0xCC0 */
+    u8 _padA04[0x80];
+    /* 0xA84 */ Gap80039AA8TexObj texObjs[13];   /* mark texture of each owner */
+    /* 0xC24 */ Gap80039AA8TlutObj tlutObjs[13]; /* and its palette, when flags[] is 2 */
+    u8 flags[13]; /* 0xCC0: 0 = no texture, 1 = direct colour, 2 = colour-indexed */
     u8 _padCCD[3];
     Gap80039AA8Position positions[4]; /* 0xCD0 */
     u8 _padCF0[0x48];
@@ -94,7 +98,27 @@ f32 PSVECNormalize(Gap80039AA8Vec* src, Gap80039AA8Vec* dst);
 void PSVECScale(Gap80039AA8Vec* src, Gap80039AA8Vec* dst, f32 scale);
 void fn_8003A550(s32 owner, Gap80039AA8Vec* pos, Gap80039AA8Vec* dir, s32 flag);
 void fn_8003A688(s32 index, f32 x, f32 y);
-void fn_8003A6B0(void);
+/* One texture of a converted texture archive (Gap80032038TexEntry in gap_80032038.h). */
+typedef struct Gap80039AA8TexEntry {
+    /* 0x00 */ void* image;
+    /* 0x04 */ void* tlut; /* NULL for a direct-colour texture */
+    /* 0x08 */ u16 height;
+    /* 0x0A */ u16 width;
+    /* 0x0C */ u8 wrapS;
+    /* 0x0D */ u8 wrapT;
+    /* 0x0E */ u8 minFilter;
+    /* 0x0F */ u8 magFilter;
+    /* 0x10 */ f32 lodBias;
+    u8 _pad14;
+    /* 0x15 */ u8 minLod;
+    /* 0x16 */ u8 maxLod;
+    /* 0x17 */ u8 format;
+    /* 0x18 */ u16 tlutEntries;
+    /* 0x1A */ u8 tlutFormat;
+    u8 _pad1B[5];
+} Gap80039AA8TexEntry;
+STATIC_ASSERT(sizeof(Gap80039AA8TexEntry) == 0x20);
+void fn_8003A6B0(s32 index, Gap80039AA8TexEntry* tex, f32 x, f32 y);
 void fn_8003A848(u8 a, u8 b, u8 c);
 void fn_8003A85C(u8 mode);
 void fn_8003A8A0(void);
@@ -126,8 +150,6 @@ typedef struct Gap80039AA8TexDesc {
     /* 0x19 */ u8 minLod;
     /* 0x1A */ u8 maxLod;
 } Gap80039AA8TexDesc;
-typedef struct Gap80039AA8TexObj { u32 words[8]; } Gap80039AA8TexObj;   /* GXTexObj */
-typedef struct Gap80039AA8TlutObj { u32 words[3]; } Gap80039AA8TlutObj; /* GXTlutObj */
 extern Gap80039AA8TexObj lbl_803C50B0;
 extern Gap80039AA8TlutObj lbl_803C50DC;
 extern u16 lbl_800F7AC0[16]; /* 16-colour palette */
@@ -135,6 +157,8 @@ extern u8 lbl_803CBCAC;      /* set once the texture object is built */
 void GXInitTexObjCI(Gap80039AA8TexObj* obj, void* image, u16 width, u16 height, s32 format, s32 wrapS, s32 wrapT,
                     u8 mipmap, u32 tlutName);
 void GXInitTlutObj(Gap80039AA8TlutObj* obj, void* lut, s32 format, u16 entries);
+void GXInitTexObj(Gap80039AA8TexObj* obj, void* image, u16 width, u16 height, s32 format, s32 wrapS, s32 wrapT,
+                  u8 mipmap);
 void GXInitTexObjLOD(Gap80039AA8TexObj* obj, s32 minFilter, s32 magFilter, f32 minLod, f32 maxLod, f32 lodBias,
                      u8 biasClamp, u8 edgeLod, s32 maxAniso);
 void fn_8003AD84(Gap80039AA8TexDesc* desc);
