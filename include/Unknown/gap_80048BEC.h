@@ -36,15 +36,24 @@ typedef struct Gap80048BECSlotTable {
 typedef struct Gap80048BECObj {
     u8 _pad0[0x2C];
     /* 0x2C */ Gap80048BECSlotTable* slotTable7; /* AnimationStruct.slots[7] */
-    u8 _pad30[0x3E - 0x30];
-    /* 0x3E */ u8 state;
-    u8 _pad3F;
+    u8 _pad30[0x34 - 0x30];
+    union {
+        /* 0x34 */ Vec position;
+        struct { /* this unit's older view of the same bytes */
+            u8 _pad34[0x3E - 0x34];
+            /* 0x3E */ u8 state;
+            u8 _pad3F;
+        };
+    };
     /* 0x40 */ Vec rotation;
     u8 _pad4C[0x162 - 0x4C];
     /* 0x162 */ u16 boneIndices[120]; /* bone id -> actor bone index, 0xFFFF = none */
     s8 id; /* 0x252 charID */
     u8 _pad253;
     /* 0x254 */ s8 slotKind;
+    u8 _pad255[0x275 - 0x255];
+    /* 0x275 */ u8 unk275; /* low 7 bits: surface kind for fn_8004AD54 */
+    /* 0x276 */ u8 unk276; /* bit 0x02 / 0x04: left / right foot effect (bones 0x1E / 0x22) */
 } Gap80048BECObj;
 
 extern s32 lbl_803CB848;
@@ -109,7 +118,9 @@ void fn_80049C80(void);
 typedef struct Gap80048BECSettings {
     u8 _pad0[0x7];
     /* 0x07 */ u8 mode;
-    u8 _pad8[0x50];
+    u8 _pad8;
+    /* 0x09 */ u8 unk9; /* stadium, for fn_8004AD54 */
+    u8 _padA[0x4E];
 } Gap80048BECSettings;
 extern Gap80048BECSettings g_d_GameSettings;
 typedef struct Gap80048BECQuad {
@@ -160,7 +171,6 @@ s32 fn_8004ACC4(BOOL clear);
 s32 fn_8004ACDC(BOOL clear);
 void fn_8004ACF4(Gap80048BECObj* obj, f32 value, s32 b, s32 c);
 s32 fn_8004AD54(u32 mode, u32 character);
-void fn_8004AE18(void);
 void fn_8004AFA8(void);
 void fn_8004B1B8(s32 value);
 void fn_8004B1C0(s32 index, s32 a, s32 b, s32 c);
@@ -223,6 +233,17 @@ extern s32 lbl_803CBCF8; /* first frame of Mario's event window */
 extern s32 lbl_803CB850; /* last frame of Mario's event window (45) */
 extern s16 lbl_800FBD80[NUM_CHOOSABLE_CHARACTERS]; /* exact-frame event per charID (stats.md section 7) */
 extern Gap80048BECRGB lbl_800FC0FC[];
+/* View of hugeAnimStruct's slot pointers (UnknownHeaders.h). */
+typedef struct Gap80048BECHugeAnim {
+    u8 _pad0[0x2C50];
+    /* 0x2C50 */ struct Gap80048BECObj* slotPtrs[13];
+} Gap80048BECHugeAnim;
+extern Gap80048BECHugeAnim g_hugeAnimStruct;
+extern Gap80048BECEffectParams lbl_800FBEA4;  /* footstep effect */
+extern Gap80048BECEffectParams* lbl_803CB84C; /* -> lbl_800FBEA4 */
+BOOL getAnimRelatedCoordinates(s32 slot, s32 bone, Vec* out);
+BOOL fn_8002F1AC(Vec* position, s32 id); /* gap_80027918.h */
+void fn_8004AE18(s32 slot);
 typedef struct Gap80048BECVec {
     f32 x;
     f32 y;

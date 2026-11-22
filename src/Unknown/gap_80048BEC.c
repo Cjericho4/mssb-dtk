@@ -366,8 +366,35 @@ s32 fn_8004AD54(u32 mode, u32 character) {
 }
 
 // .text:0x8004AE18 size:0x190
-void fn_8004AE18(void) {
-    return;
+// Footstep effect of an actor slot: colours lbl_800FBEA4 for the stadium and the surface the
+// slot is on, emits five particles from the slot's position along its facing direction, and
+// (except for the Boos, who float) reports the foot positions flagged in unk276 to
+// fn_8002F1AC as ids 2 * slot and 2 * slot + 1.
+void fn_8004AE18(s32 slot) {
+    Gap80048BECObj* obj = g_hugeAnimStruct.slotPtrs[slot];
+    f32 mtx[3][4];
+    Vec direction;
+
+    lbl_800FBEA4.color = (lbl_800FC0FC[fn_8004AD54(g_d_GameSettings.unk9, obj->unk275)].r << 24) |
+                         (((u32)lbl_800FC0FC[fn_8004AD54(g_d_GameSettings.unk9, obj->unk275)].g << 24) >> 8) |
+                         (((u32)lbl_800FC0FC[fn_8004AD54(g_d_GameSettings.unk9, obj->unk275)].b << 24) >> 16);
+    direction.x = 0.0f;
+    direction.y = 0.0f;
+    direction.z = 1.0f;
+    PSMTXRotRad(mtx, 'Y', obj->rotation.y);
+    PSMTXMultVec(mtx, &direction, &direction);
+    fn_80030D88(&obj->position, &direction, lbl_803CB84C, 5);
+    if (obj->id == CHAR_ID_BOO || obj->id == CHAR_ID_KINGBOO) {
+        return;
+    }
+    if (obj->unk276 & 2) {
+        getAnimRelatedCoordinates(slot, 0x1E, &direction);
+        fn_8002F1AC(&direction, slot * 2);
+    }
+    if (obj->unk276 & 4) {
+        getAnimRelatedCoordinates(slot, 0x22, &direction);
+        fn_8002F1AC(&direction, slot * 2 + 1);
+    }
 }
 
 // .text:0x8004AFA8 size:0x210
