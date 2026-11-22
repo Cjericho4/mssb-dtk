@@ -59,7 +59,7 @@ void pitchingMachinePitching(u8 id);
 BOOL fn_80033928(u8 id);
 void fn_80033964(Gap80032038Obj* obj);
 Gap80032038Obj* fn_800339F0(Gap80032038Obj* obj, u8 id);
-void fn_80033A24(void);
+Gap80032038Obj* fn_80033A24(void (*callback)(void), u8 priority, s32 unk14, s32 count, BOOL exact, u8 id);
 /* One texture of a converted texture archive (convertTextureHeader; Gap8000F8F4TexEntry in
    gap_8000F8F4.h is the same record). */
 typedef struct Gap80032038TexEntry {

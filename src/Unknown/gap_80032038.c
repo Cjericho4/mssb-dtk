@@ -134,7 +134,6 @@ Gap80032038Obj* fn_800337CC(Gap80032038Obj* obj, s32 count, BOOL exact) {
     return obj;
 }
 
-// .text:0x8003385C size:0xCC
 /* Unlinks a live object, returns its chain to the free chain list (lbl_803CBC74) and the object
    to the free object list (lbl_803CBC80). */
 static inline void releaseObj(Gap80032038Obj* obj) {
@@ -165,6 +164,7 @@ static inline void releaseObj(Gap80032038Obj* obj) {
     lbl_803CBC80 = obj;
 }
 
+// .text:0x8003385C size:0xCC
 // Releases every live object whose id is `id`.
 void pitchingMachinePitching(u8 id) {
     Gap80032038Obj* obj = ((Gap80032038Obj*)&lbl_803CBC84)->next;
@@ -213,8 +213,35 @@ Gap80032038Obj* fn_800339F0(Gap80032038Obj* obj, u8 id) {
 }
 
 // .text:0x80033A24 size:0x134
-void fn_80033A24(void) {
-    return;
+// Takes an object from the free list with a chain of `count` elements (when `exact`, only if
+// that many are free) and links it into the live list, which is ordered by unk16. NULL when
+// nothing is free.
+Gap80032038Obj* fn_80033A24(void (*callback)(void), u8 priority, s32 unk14, s32 count, BOOL exact, u8 id) {
+    Gap80032038Obj* obj = fn_800337CC(lbl_803CBC80, count, exact);
+    Gap80032038Obj* prev;
+
+    if (obj == NULL) {
+        return NULL;
+    }
+    lbl_803CBC80 = lbl_803CBC80->next;
+    obj->active = (u32)callback;
+    obj->unk16 = priority;
+    obj->id = id;
+    obj->flag = 1;
+    obj->unk14 = unk14;
+    obj->next = NULL;
+    obj->prev = NULL;
+    prev = (Gap80032038Obj*)&lbl_803CBC84;
+    while (prev->next != NULL && prev->next->unk16 < obj->unk16) {
+        prev = prev->next;
+    }
+    obj->next = prev->next;
+    if (obj->next != NULL) {
+        obj->next->prev = obj;
+    }
+    obj->prev = prev;
+    prev->next = obj;
+    return obj;
 }
 
 // .text:0x80033B58 size:0x170
