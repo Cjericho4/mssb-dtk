@@ -205,7 +205,6 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | SndAlloc | registers only; see the "Non-matching" note in the function |
 | fn_800BDFE0 | registers only (loop counter / table pointer); see the "Non-matching" note in the function |
 | fn_800BE09C | one register (state address for the hook load); see the "Non-matching" note in the function |
-| challengeRelated | one instruction (li r30,0 vs mr r30,r31); see the "Non-matching" note in the function |
 | fn_800A7AD8 | end pointer formed in one addi instead of two; see the "Non-matching" note in the function |
 | _OSAllocFromHeap | registers only; see the "Non-matching" note in the function |
 | fn_800ACF34 | registers only; see the "Non-matching" note in the function |
