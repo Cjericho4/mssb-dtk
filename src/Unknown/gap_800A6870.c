@@ -491,8 +491,47 @@ void fn_800A8AB8(void (*callback)(void)) {
 }
 
 // .text:0x800A8B78 size:0x144
-void fn_800A8B78(void) {
-    return;
+// Closes a queued stream and unlinks it from the stream list (head lbl_803CC150, tail
+// lbl_803CC14C; the tail's next points back at the head while looping is on). Returns 2 without
+// doing anything if it is the stream being played, else 0.
+s32 fn_800A8B78(Gap800A6870Stream* stream) {
+    BOOL enabled;
+
+    if (stream == lbl_803CC154) {
+        return 2;
+    }
+    enabled = OSDisableInterrupts();
+    DVDClose(&stream->file);
+    if (stream == lbl_803CC150 && stream == lbl_803CC14C) {
+        lbl_803CC150 = NULL;
+        lbl_803CC14C = NULL;
+        OSRestoreInterrupts(enabled);
+        return 0;
+    }
+    if (stream == lbl_803CC150) {
+        lbl_803CC150 = stream->next;
+        lbl_803CC150->previous = NULL;
+        if ((u32)lbl_803CC140 == 1) {
+            lbl_803CC14C->next = lbl_803CC150;
+        }
+        OSRestoreInterrupts(enabled);
+        return 0;
+    }
+    if (stream == lbl_803CC14C) {
+        lbl_803CC14C = stream->previous;
+        lbl_803CC14C->next = NULL;
+        if ((u32)lbl_803CC140 == 1) {
+            lbl_803CC14C->next = lbl_803CC150;
+        }
+        OSRestoreInterrupts(enabled);
+        return 0;
+    }
+    if (stream->previous != NULL && stream->next != NULL) {
+        stream->previous->next = stream->next;
+        stream->next->previous = stream->previous;
+    }
+    OSRestoreInterrupts(enabled);
+    return 0;
 }
 
 // .text:0x800A8CBC size:0x174
