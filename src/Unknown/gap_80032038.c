@@ -511,11 +511,6 @@ void fn_80035838(void) {
     return;
 }
 
-// .text:0x80035A00 size:0x150
-void fn_80035A00(void) {
-    return;
-}
-
 /* Index of the slot holding resource `resourceID` in lbl_8023D6C0, or -1 (fn_80035DD4's body). */
 static inline s32 findResourceSlot(s32 resourceID) {
     s32 i;
@@ -526,6 +521,35 @@ static inline s32 findResourceSlot(s32 resourceID) {
         }
     }
     return -1;
+}
+
+/* Releases the UI slot that holds resource `resourceID`, if any, without freeing its file. */
+static inline void releaseResourceSlot(s32 resourceID) {
+    s32 slot = findResourceSlot(resourceID);
+
+    if (slot != -1) {
+        lbl_803C4BE0[slot].file = NULL;
+        lbl_803C4BE0[slot].textures = NULL;
+        lbl_8023D6C0[slot] = -1;
+        lbl_803C4BE0[slot].layout = NULL;
+        PSMTXIdentity(lbl_803C4BE0[slot].matrix);
+    }
+}
+
+// .text:0x80035A00 size:0x150
+// Releases the UI slots of resources 2..24 (their files are not freed).
+void fn_80035A00(void) {
+    /* Non-matching: registers only, in the inlined release (same as fn_80035CA4: the target
+       forms the id offset before loading the zero, so the zero is in r0 and the offset reuses the
+       slot's register). Chained stores, an entry / id pointer, a zero local, an early return and
+       a nested helper do not change it. */
+    s32 resourceID;
+
+    for (resourceID = 0; resourceID < 25; resourceID++) {
+        if ((u32)resourceID > 1) {
+            releaseResourceSlot(resourceID);
+        }
+    }
 }
 
 // .text:0x80035B50 size:0x154
@@ -548,15 +572,7 @@ void fn_80035B50(s32 resourceID) {
 // Releases the UI slot that holds resource `resourceID`, if any: clears its file pointers and
 // id and resets its matrix.
 void fn_80035CA4(s32 resourceID) {
-    /* Non-matching: registers only in the tail (zero wants r0, the -1 r6 and the id offset r5).
-       An entry pointer local and other store orders move the loop counter instead. */
-    s32 slot = findResourceSlot(resourceID);
-
-    if (slot != -1) {
-        lbl_803C4BE0[slot].file = NULL;
-        lbl_803C4BE0[slot].textures = NULL;
-        lbl_8023D6C0[slot] = -1;
-        lbl_803C4BE0[slot].layout = NULL;
-        PSMTXIdentity(lbl_803C4BE0[slot].matrix);
-    }
+    /* Non-matching: registers only in the tail (zero wants r0, the -1 r6 and the id offset r5);
+       see fn_80035A00, which inlines the same helper. */
+    releaseResourceSlot(resourceID);
 }
