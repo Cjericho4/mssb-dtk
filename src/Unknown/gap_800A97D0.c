@@ -41,8 +41,57 @@ void fn_800A98FC(void) {
 }
 
 // .text:0x800A9CF8 size:0x13C
+// Card task: deletes file lbl_802EF330 on the parent task's card (asynchronously when its slot
+// byte is 1, then waiting for the result), reports 1 (done) or 2 (failed) in the parent's unk10
+// and removes itself.
 void fn_800A9CF8(void) {
-    return;
+    Gap800A97D0Queue* task = lbl_803CC1B8;
+    Gap800A97D0Queue* parent = task->parent;
+    Gap800A97D0CardStat* stat = &lbl_802EF330;
+    s32 result;
+
+    switch (task->request.state) {
+    case 0:
+        if (parent->request.slot == 1) {
+            result = CARDDeleteAsync(parent->request.chan, stat->fileName, NULL);
+            if (result < 0) {
+                fn_800ACD64(result);
+                task->request.state = 3;
+            } else {
+                task->request.state++;
+            }
+        } else {
+            result = CARDFastDelete(parent->request.chan, stat->fileName);
+            if (result < 0) {
+                fn_800ACD64(result);
+                task->request.state = 3;
+            } else {
+                task->request.state += 2;
+            }
+        }
+        break;
+    case 1:
+        fn_800ACD64(CARDGetResultCode(parent->request.chan));
+        switch (lbl_803CC1B8->unk10) {
+        case 0x11:
+            task->request.state++;
+            break;
+        case 0xF:
+            break;
+        default:
+            task->request.state = 3;
+            break;
+        }
+        break;
+    case 2:
+        parent->unk10 = 1;
+        fn_800B0A14_removeQueue();
+        break;
+    case 3:
+        parent->unk10 = 2;
+        fn_800B0A14_removeQueue();
+        break;
+    }
 }
 
 // .text:0x800A9E34 size:0x98
@@ -265,7 +314,7 @@ void fn_800ACD44(void) {
 }
 
 // .text:0x800ACD64 size:0x1B0
-void fn_800ACD64(void) {
+void fn_800ACD64(s32 result) {
     return;
 }
 

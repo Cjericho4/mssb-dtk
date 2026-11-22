@@ -27,7 +27,7 @@ typedef struct Gap800A97D0Flags {
 } Gap800A97D0Flags;
 u8* memset(u8* memory, s32 value, u32 size);
 typedef struct Gap800A97D0Request {
-    u8 _pad0[4];
+    /* 0x0 */ s32 state; /* step of the card task's state machine */
     /* 0x4 */ u8 chan;
     /* 0x5 */ u8 slot;
     /* 0x6 */ u16 unk6;
@@ -35,8 +35,9 @@ typedef struct Gap800A97D0Request {
     u8 _padC[0x20];
 } Gap800A97D0Request;
 typedef struct Gap800A97D0Queue {
-    u8 _pad0[0x10];
-    /* 0x10 */ u16 unk10;
+    u8 _pad0[0xC];
+    /* 0x0C */ struct Gap800A97D0Queue* parent; /* the task that queued this one */
+    /* 0x10 */ s16 unk10; /* card result / status code */
     u8 _pad12[2];
     /* 0x14 */ Gap800A97D0Request request;
 } Gap800A97D0Queue;
@@ -73,6 +74,15 @@ void fn_800A97EC(s32 index, u32 command, u8 value);
 void fn_800A983C(void);
 void fn_800A9864(u8 chan, u8 slot, u64 value);
 void fn_800A98FC(void);
+typedef struct Gap800A97D0CardStat { /* CARDStat */
+    /* 0x00 */ char fileName[32];
+    u8 _pad20[0x50];
+} Gap800A97D0CardStat;
+extern Gap800A97D0CardStat lbl_802EF330;
+s32 CARDDeleteAsync(s32 chan, const char* fileName, void (*callback)(s32 chan, s32 result));
+s32 CARDFastDelete(s32 chan, const char* fileName);
+s32 CARDGetResultCode(s32 chan);
+void fn_800ACD64(s32 result);
 void fn_800A9CF8(void);
 void fn_800A9E34(u8 chan, u8 slot, u64 value);
 void fn_800A9ECC(void);
@@ -134,7 +144,6 @@ s32 fn_800ACC6C(s32 kind, s32 size, s32 extra);
 void fn_800ACCD4(void);
 void fn_800ACCE8(void);
 void fn_800ACD44(void);
-void fn_800ACD64(void);
 void fn_800ACF14(Gap800A97D0Block* block);
 Gap800A97D0Block* fn_800ACF34(s32 alignment, u32 size);
 void fn_800ACF78(Gap800A97D0Block* block, u32 size);
