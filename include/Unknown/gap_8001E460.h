@@ -324,8 +324,8 @@ void fn_80021980(struct Gap8001E460Resource* resource);
 extern u8 lbl_80158740[0x4000];  /* stack check block; its first word is the magic 0xABF16D9C, then tagged "SND@" */
 extern u8 lbl_8015C740[0x21BE0]; /* MusyX work memory */
 extern u8 lbl_800EFBB4[0xC];
-/* gap_800AD780.h declares initSound as a (void) stub; arguments from this call. */
-void initSound(u8* config, s32 unk, u8* memory, u32 size);
+/* Owned by gap_800AD780.h, where config is a Gap800AD780SndConfig* (lbl_800EFBB4 is one). */
+void initSound(u8* config, u8* aiStack, u8* memory, u32 size);
 void fn_800A8F68(void);
 void fn_800A648C(void);
 void sndVolume(u8 volume, u16 time, u8 group);

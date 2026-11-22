@@ -13,7 +13,7 @@ extern ChallengeMovieName lbl_1_data_112D8[];
 /* Movie owning headers retain stub signatures; these calls reveal their arguments. */
 void* _OSAllocFromHeap(s32 heap, u32 size);
 void fn_800ADC40(void* buffer, u32 size);
-void fn_800ADB04(ChallengeMovieName* name, ChallengeMovie* movie, s32 mode, s32 flags);
+BOOL fn_800ADB04(ChallengeMovieName* name, ChallengeMovie* movie, u8 unk1B8, u8 flag);
 s32 fn_800ADAFC(void);
 u32 fn_800AD6BC(ChallengeMovie* movie);
 void fn_800AD500(ChallengeMovie* movie, void* frames);

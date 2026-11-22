@@ -2500,7 +2500,7 @@ void f_initSound(void) {
     lbl_80158740[1] = 'N';
     lbl_80158740[2] = 'D';
     lbl_80158740[3] = '@';
-    initSound(lbl_800EFBB4, 0, lbl_8015C740, sizeof(lbl_8015C740));
+    initSound(lbl_800EFBB4, NULL, lbl_8015C740, sizeof(lbl_8015C740));
     fn_800A8F68();
     fn_800A648C();
     mode = OSGetSoundMode();

@@ -3,7 +3,9 @@
 
 #include "mssbTypes.h"
 
-void fn_8003649C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+/* Owned by Unknown/gap_80035DD4.h, where the first argument is a Gap80035DD4Task*; the game
+   callers still hold their scene / task as s32. */
+void fn_8003649C(s32 task, s32 pane, s32 layer, s32 sequence, s32 frame);
 
 void fn_3_97144(void);
 void fn_3_972A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
