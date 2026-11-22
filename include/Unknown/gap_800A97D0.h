@@ -140,6 +140,16 @@ char* strncpy(char* dst, const char* src, unsigned long n);
 unsigned long strlen(const char* s);
 void OSPanic(const char* file, int line, const char* message, ...);
 void fn_800AA34C(u8 chan, u8 slot, char* name, u64 value, u8 setValue);
+typedef struct Gap800A97D0FileInfo { /* CARDFileInfo */
+    /* 0x00 */ s32 chan;
+    /* 0x04 */ s32 fileNo;
+    /* 0x08 */ s32 offset;
+    /* 0x0C */ s32 length;
+    /* 0x10 */ u16 iBlock;
+    u8 _pad12[2];
+} Gap800A97D0FileInfo;
+s32 CARDOpen(s32 chan, const char* fileName, Gap800A97D0FileInfo* fileInfo);
+s32 CARDClose(Gap800A97D0FileInfo* fileInfo);
 void fn_800AA44C(void);
 void fn_800AAA70(void);
 /* Arguments of a memory-card save (fn_800AAEE4) or load (fn_800AA930). */

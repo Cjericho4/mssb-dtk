@@ -448,9 +448,157 @@ void fn_800AA34C(u8 chan, u8 slot, char* name, u64 value, u8 setValue) {
     lbl_803CC1B8->unk10 = 0;
 }
 
+/* Looks for file `name` on a mounted card: 0 = it exists (status EXIST), 1 = no such file,
+   2 = error (status from the result). */
+static inline s32 findCardFile(s32 chan, char* name) {
+    Gap800A97D0FileInfo fileInfo;
+    char copy[0x21];
+    s32 result;
+    s32 outcome;
+
+    strncpy(copy, name, 0x20);
+    copy[0x20] = 0;
+    if (strlen(copy) >= 0x20) {
+        OSPanic("mcard.c", 0x1FE, "MemoryCard FileName Error!!");
+    }
+    result = CARDOpen(chan, name, &fileInfo);
+    switch (result) {
+    case CARD_RESULT_READY:
+        lbl_803C7838.unk54 = GAP800A97D0_STATUS_EXIST;
+        outcome = 0;
+        CARDClose(&fileInfo);
+        break;
+    case CARD_RESULT_NOFILE:
+        outcome = 1;
+        break;
+    default:
+        fn_800ACD64(result);
+        outcome = 2;
+        break;
+    }
+    return outcome;
+}
+
 // .text:0x800AA44C size:0x4E4
+// Card task queued by fn_800AA34C: remounts and checks the card in the request's channel,
+// verifies its serial number against lbl_802EF2C0 (0 accepts any card), tests whether the
+// request's file exists (status EXIST when it does), unmounts and reports 1 in the parent's
+// unk10 (errors also end at step 8).
 void fn_800AA44C(void) {
-    return;
+    Gap800A97D0Queue* task = lbl_803CC1B8;
+    Gap800A97D0Flags* flags;
+    s32 chan;
+
+    switch (task->request.state) {
+    case 0:
+        chan = task->request.chan;
+        fn_800ACD64(CARDUnmount(chan));
+        fn_800ACD64(lbl_803C7838.cards[chan].result);
+        switch (probeOutcome(chan)) {
+        case 0:
+            break;
+        case 1:
+            task->request.state = 1;
+            break;
+        case 2:
+            task->request.state = 8;
+            break;
+        }
+        break;
+    case 1:
+        if (!mountCard(task->request.chan, task->request.slot)) {
+            task->request.state = 2;
+        }
+        break;
+    case 2:
+        fn_800ACD64(CARDGetResultCode(task->request.chan));
+        switch (lbl_803C7838.unk54) {
+        case GAP800A97D0_STATUS_BUSY:
+            break;
+        case GAP800A97D0_STATUS_BROKEN:
+        case GAP800A97D0_STATUS_ENCODING:
+        case GAP800A97D0_STATUS_READY:
+            task->request.state = 3;
+            break;
+        default:
+            task->request.state = 8;
+            break;
+        }
+        break;
+    case 3:
+        if (!checkCard(task->request.chan, task->request.slot)) {
+            task->request.state = 4;
+        }
+        break;
+    case 4:
+        fn_800ACD64(CARDGetResultCode(task->request.chan));
+        switch (lbl_803C7838.unk54) {
+        case GAP800A97D0_STATUS_BUSY:
+            break;
+        case GAP800A97D0_STATUS_READY:
+            task->request.state = 5;
+            break;
+        default:
+            task->request.state = 8;
+            break;
+        }
+        break;
+    case 5:
+        flags = &lbl_803C7838;
+        if (flags->unk54 == GAP800A97D0_STATUS_READY) {
+            if (!readSerialNo(task->request.chan)) {
+                if (lbl_803C7838.cards[task->request.chan].serialNo != 0) {
+                    if (lbl_802EF2C0[task->request.chan] == 0) {
+                        task->request.state = 6;
+                    } else if (lbl_803C7838.cards[task->request.chan].serialNo == lbl_802EF2C0[task->request.chan]) {
+                        task->request.state = 6;
+                    } else {
+                        flags->unk54 = GAP800A97D0_STATUS_WRONG_CARD;
+                        task->request.state = 8;
+                    }
+                } else {
+                    task->request.state = 8;
+                }
+            }
+        } else {
+            task->request.state = 8;
+        }
+        break;
+    case 6:
+        switch (findCardFile(task->request.chan, (char*)task->request.buffer)) {
+        case 0:
+            task->request.unk6 = 1;
+            task->request.state = 7;
+            break;
+        case 1:
+            task->request.state = 7;
+            break;
+        case 2:
+            task->request.state = 8;
+            break;
+        }
+        break;
+    case 7:
+        fn_800ACD64(CARDUnmount(task->request.chan));
+        switch (lbl_803C7838.unk54) {
+        case GAP800A97D0_STATUS_BUSY:
+            break;
+        case GAP800A97D0_STATUS_READY:
+            if (task->request.unk6 == 1) {
+                lbl_803C7838.unk54 = GAP800A97D0_STATUS_EXIST;
+            }
+            task->request.state = 8;
+            break;
+        default:
+            task->request.state = 8;
+            break;
+        }
+        break;
+    case 8:
+        task->parent->unk10 = 1;
+        fn_800B0A14_removeQueue();
+        break;
+    }
 }
 
 // .text:0x800AA930 size:0x140
