@@ -61,8 +61,36 @@ void fn_800684A4(void) {
 }
 
 // .text:0x80068514 size:0x118
-void fn_80068514(void) {
-    return;
+// One frame of a music fade-in over `frames` frames up to volume `target`: raises the stream
+// volume by one every 60 / rate frames. Returns 1 while fading, 0 (state reset) once the
+// target is reached.
+u8 fn_80068514(u32 frames, s32 target) {
+    lbl_803CBD1F = (fn_800A8864() >> 8) & 0xFF;
+    if (lbl_803CBD1F >= (u8)target) {
+        lbl_803CBD1F = target;
+        return 0;
+    }
+    if (lbl_803CBD1C == 0) {
+        lbl_803CBD1E = (u8)target / (frames / 60);
+        if (lbl_803CBD1E > 60) {
+            lbl_803CBD1E = 60;
+        }
+        lbl_803CBD1C = 1;
+    }
+    if (lbl_803CBD1D % (60 / lbl_803CBD1E) == 0) {
+        lbl_803CBD1D = 0;
+        lbl_803CBD1F++;
+    }
+    if (lbl_803CBD1F >= (u8)target) {
+        lbl_803CBD1D = 0;
+        lbl_803CBD1E = 0;
+        lbl_803CBD1C = 0;
+        fn_800A8878(target, target);
+        return 0;
+    }
+    fn_800A8878(lbl_803CBD1F, lbl_803CBD1F);
+    lbl_803CBD1D++;
+    return 1;
 }
 
 // .text:0x8006862C size:0xF4

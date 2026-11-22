@@ -27,7 +27,11 @@ u8 fn_80067B40(u8 side, u8 charID, u8 value);
 void fn_80067C48(void);
 void fn_80067F70(s32 player);
 void fn_800684A4(void);
-void fn_80068514(void);
+extern u8 lbl_803CBD1C; /* fade-in in progress */
+extern u8 lbl_803CBD1D; /* frames since the last volume step */
+extern u8 lbl_803CBD1E; /* fade-in rate, volume steps per second (at most 60) */
+extern u8 lbl_803CBD1F; /* fade-in volume */
+u8 fn_80068514(u32 frames, s32 target);
 u16 fn_800A8864(void); /* current stream volume, left in the high byte */
 extern u8 lbl_803CBD18;  /* fade in progress */
 extern u8 lbl_803CBD19;  /* frames since the last volume step */
