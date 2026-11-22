@@ -16,8 +16,13 @@ typedef struct Gap800A97D0Card {
     /* 0x08 */ s32 result;
     /* 0x0C */ s32 memSize;
     /* 0x10 */ s32 sectorSize;
-    u8 _pad14[0x14];
+    /* 0x14 */ s32 freeBlocks;   /* byteNotUsed / sectorSize */
+    /* 0x18 */ s32 byteNotUsed;  /* CARDFreeBlocks */
+    /* 0x1C */ s32 filesNotUsed; /* CARDFreeBlocks */
+    /* 0x20 */ s32 userBlocks;   /* card size in sectors less the 5 system sectors */
+    u8 _pad24[0x4];
 } Gap800A97D0Card;
+STATIC_ASSERT(sizeof(Gap800A97D0Card) == 0x28);
 typedef struct Gap800A97D0Flags {
     /* 0x00 */ Gap800A97D0Card cards[2];
     /* 0x50 */ s32 lastResult; /* last CARD result code given to fn_800ACD64 */
@@ -33,9 +38,13 @@ typedef struct Gap800A97D0Request {
     /* 0x0 */ s32 state; /* step of the card task's state machine */
     /* 0x4 */ u8 chan;
     /* 0x5 */ u8 slot;
-    /* 0x6 */ u16 unk6;
+    union { /* 0x6: each task has its own use for this word */
+        u16 unk6;         /* fn_800AA44C: set to 1 when the file exists */
+        s16 blocksNeeded; /* fn_800AB534: free blocks the save needs */
+    };
     /* 0x8 */ u8* buffer;
-    u8 _padC[0x20];
+    /* 0xC */ u8 unkC; /* fn_800AB534: 0 = file exists or there is room, 1 = no free file entry, 2 = too few free blocks */
+    u8 _padD[0x1F];
 } Gap800A97D0Request;
 typedef struct Gap800A97D0Queue {
     u8 _pad0[0xC];
@@ -227,6 +236,7 @@ void fn_800AAFEC(void);
 extern u8 lbl_802EF2D0[0x20]; /* copy of the 32-byte block passed to fn_800AB474 */
 void* memcpy(void* dst, const void* src, unsigned long n);
 void fn_800AB474(u8 chan, u8 slot, u16 unk6, void* block, u64 value);
+s32 CARDFreeBlocks(s32 chan, s32* byteNotUsed, s32* filesNotUsed);
 void fn_800AB534(void);
 u16 fn_800ABB14(u8* data, s32 count);
 void fn_800ABB60(void);

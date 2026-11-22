@@ -944,8 +944,158 @@ void fn_800AB474(u8 chan, u8 slot, u16 unk6, void* block, u64 value) {
 }
 
 // .text:0x800AB534 size:0x5E0
+// Card task queued by fn_800AB474: remounts and checks the card in the request's channel,
+// requires its serial number to be the one in lbl_802EF2C0, then tests whether the request's
+// file can be saved: when the file does not exist yet the card needs a free file entry (else
+// status NOENT) and at least `blocksNeeded` free blocks (else status INSSPACE). Unmounts and reports 1
+// in the parent's unk10 (errors also end at step 9).
 void fn_800AB534(void) {
-    return;
+    Gap800A97D0Queue* task = lbl_803CC1B8;
+    Gap800A97D0Flags* flags;
+    s32 chan;
+    s32 result;
+
+    switch (task->request.state) {
+    case 0:
+        chan = task->request.chan;
+        fn_800ACD64(CARDUnmount(chan));
+        fn_800ACD64(lbl_803C7838.cards[chan].result);
+        switch (probeOutcome(chan)) {
+        case 0:
+            break;
+        case 1:
+            task->request.state = 1;
+            break;
+        case 2:
+            task->request.state = 9;
+            break;
+        }
+        break;
+    case 1:
+        if (!mountCard(task->request.chan, task->request.slot)) {
+            task->request.state = 2;
+        }
+        break;
+    case 2:
+        fn_800ACD64(CARDGetResultCode(task->request.chan));
+        switch (lbl_803C7838.unk54) {
+        case GAP800A97D0_STATUS_BUSY:
+            break;
+        case GAP800A97D0_STATUS_BROKEN:
+        case GAP800A97D0_STATUS_ENCODING:
+        case GAP800A97D0_STATUS_READY:
+            task->request.state = 3;
+            break;
+        default:
+            task->request.state = 9;
+            break;
+        }
+        break;
+    case 3:
+        if (!checkCard(task->request.chan, task->request.slot)) {
+            task->request.state = 4;
+        }
+        break;
+    case 4:
+        fn_800ACD64(CARDGetResultCode(task->request.chan));
+        switch (lbl_803C7838.unk54) {
+        case GAP800A97D0_STATUS_BUSY:
+            break;
+        case GAP800A97D0_STATUS_READY:
+            task->request.state = 5;
+            break;
+        default:
+            task->request.state = 9;
+            break;
+        }
+        break;
+    case 5:
+        flags = &lbl_803C7838;
+        if (flags->unk54 == GAP800A97D0_STATUS_READY) {
+            if (!readSerialNo(task->request.chan)) {
+                if (lbl_803C7838.cards[task->request.chan].serialNo != 0) {
+                    if (lbl_803C7838.cards[task->request.chan].serialNo == lbl_802EF2C0[task->request.chan]) {
+                        task->request.state = 6;
+                    } else {
+                        flags->unk54 = GAP800A97D0_STATUS_WRONG_CARD;
+                        task->request.state = 9;
+                    }
+                } else {
+                    flags->unk54 = GAP800A97D0_STATUS_WRONG_CARD;
+                    task->request.state = 9;
+                }
+            }
+        } else {
+            task->request.state = 9;
+        }
+        break;
+    case 6:
+        switch (findCardFile(task->request.chan, (char*)task->request.buffer)) {
+        case 0:
+            task->request.unkC = 0;
+            task->request.state = 8;
+            break;
+        case 1:
+            task->request.state = 7;
+            break;
+        case 2:
+            task->request.state = 9;
+            break;
+        }
+        break;
+    case 7:
+        chan = task->request.chan;
+        result = CARDFreeBlocks(chan, &lbl_803C7838.cards[chan].byteNotUsed, &lbl_803C7838.cards[chan].filesNotUsed);
+        if (result >= 0) {
+            lbl_803C7838.cards[chan].freeBlocks = lbl_803C7838.cards[chan].byteNotUsed / lbl_803C7838.cards[chan].sectorSize;
+            lbl_803C7838.cards[chan].userBlocks =
+                (lbl_803C7838.cards[chan].memSize << 20) / 8 / lbl_803C7838.cards[chan].sectorSize - 5;
+        }
+        fn_800ACD64(result);
+        switch (lbl_803C7838.unk54) {
+        case GAP800A97D0_STATUS_BUSY:
+            break;
+        case GAP800A97D0_STATUS_READY:
+            if (lbl_803C7838.cards[task->request.chan].filesNotUsed == 0) {
+                task->request.unkC = 1;
+            } else if (task->request.blocksNeeded > lbl_803C7838.cards[task->request.chan].freeBlocks) {
+                task->request.unkC = 2;
+            } else {
+                task->request.unkC = 0;
+            }
+            task->request.state = 8;
+            break;
+        default:
+            task->request.state = 9;
+            break;
+        }
+        break;
+    case 8:
+        fn_800ACD64(CARDUnmount(task->request.chan));
+        switch (lbl_803C7838.unk54) {
+        case GAP800A97D0_STATUS_BUSY:
+            break;
+        case GAP800A97D0_STATUS_READY:
+            switch (task->request.unkC) {
+            case 1:
+                lbl_803C7838.unk54 = GAP800A97D0_STATUS_NOENT;
+                break;
+            case 2:
+                lbl_803C7838.unk54 = GAP800A97D0_STATUS_INSSPACE;
+                break;
+            }
+            task->request.state = 9;
+            break;
+        default:
+            task->request.state = 9;
+            break;
+        }
+        break;
+    case 9:
+        task->parent->unk10 = 1;
+        fn_800B0A14_removeQueue();
+        break;
+    }
 }
 
 // .text:0x800ABB14 size:0x4C
