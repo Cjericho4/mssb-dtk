@@ -96,7 +96,6 @@ typedef struct MenuPointerArchive {
     u8* entries[1]; /* Variable-length table with count entries. */
 } MenuPointerArchive;
 void fn_800111B4(MenuPointerArchive* archive);
-void fn_800111FC(void);
 void fn_80011468(void);
 s32 fn_80011570(void);
 typedef struct Gap8000F8F4Mtx {
@@ -139,21 +138,58 @@ typedef struct Gap8000F8F4ActorSlot {
     /* 0x5C */ void* callback; /* AnimationStruct.funcPtr_0x5c */
     u8 _pad60[2];
     /* 0x62 */ s16 animID;
-    u8 _pad64[0x162 - 0x64];
+    /* 0x64 */ s16 unk64;
+    /* 0x66 */ s16 unk66;
+    u8 _pad68[4];
+    /* 0x6C */ s16 unk6C;
+    /* 0x6E */ s16 unk6E;
+    u8 _pad70[0x162 - 0x70];
     /* 0x162 */ u16 boneIndices[120]; /* bone id -> actor bone index, 0xFFFF = none */
     /* 0x252 */ s8 charID;
     u8 _pad253[2];
     /* 0x255 */ s8 blockIndex;
+    u8 _pad256[0x25D - 0x256];
+    /* 0x25D */ u8 unk25D;
+    /* 0x25E */ u8 unk25E;
+    /* 0x25F */ u8 unk25F;
+    /* 0x260 */ u8 unk260;
+    /* 0x261 */ u8 unk261;
+    /* 0x262 */ u8 unk262;
+    /* 0x263 */ u8 unk263;
+    /* 0x264 */ u8 unk264;
+    /* 0x265 */ u8 unk265;
+    /* 0x266 */ u8 unk266;
+    /* 0x267 */ u8 unk267;
+    u8 _pad268;
+    /* 0x269 */ u8 unk269;
+    /* 0x26A */ u8 unk26A;
+    /* 0x26B */ u8 unk26B;
+    u8 _pad26C;
+    /* 0x26D */ u8 unk26D;
+    /* 0x26E */ u8 unk26E;
+    u8 _pad26F[0x27C - 0x26F];
 } Gap8000F8F4ActorSlot;
+STATIC_ASSERT(sizeof(Gap8000F8F4ActorSlot) == 0x27C);
 typedef struct Gap8000F8F4HugeAnim {
     u8 _pad0[0x60];
     /* 0x60 */ Gap8000F8F4Block* blocks;
     /* 0x64 */ Gap8000F8F4Block* blocks64; /* a second actor block; entries 21..24 hold the held-item models */
-    u8 _pad68[0x2C50 - 0x68];
+    u8 _pad68[0xC04 - 0x68];
+    /* 0xC04 */ Gap8000F8F4ActorSlot actors[13]; /* in game mode 6 a player uses entry n or n + 4 */
     /* 0x2C50 */ Gap8000F8F4ActorSlot* slots[13];
 } Gap8000F8F4HugeAnim;
 extern Gap8000F8F4HugeAnim g_hugeAnimStruct;
 Gap8000F8F4Model** fn_800111D8(Gap8000F8F4ActorSlot* slot);
+/* Local view of the game settings (gap_8001196C.h: Gap8001196CGameSettings). */
+typedef struct Gap8000F8F4GameSettings {
+    u8 _pad0[7];
+    /* 0x07 */ u8 mode;
+    u8 _pad8[0x50];
+} Gap8000F8F4GameSettings; /* 0x58 */
+extern Gap8000F8F4GameSettings g_d_GameSettings;
+/* Owned by gap_8001B200.h. */
+void fn_8001BA44(s32 slot, s32 animation, s32 flags260, s32 flags263, s32 frames, s32 flags266, s32 flags26A);
+Gap8000F8F4ActorSlot* fn_800111FC(Gap8000F8F4ActorSlot* slot, s32 second);
 void fn_80011578(void);
 void fn_800115C8(s8 id);
 void fn_80011604(s8 id, void* callback);

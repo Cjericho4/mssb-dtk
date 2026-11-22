@@ -217,8 +217,40 @@ Gap8000F8F4Model** fn_800111D8(Gap8000F8F4ActorSlot* slot) {
 }
 
 // .text:0x800111FC size:0x15C
-void fn_800111FC(void) {
-    return;
+// In game mode 6 only: switches a player's actor to the other record of its pair (entry n, or
+// n + 4 when `second` is set, n = block index mod 4), parks both records, starts the current
+// animation on the new record when it uses another block and copies the animation state over.
+// Returns the record now in use (the given one in every other mode).
+Gap8000F8F4ActorSlot* fn_800111FC(Gap8000F8F4ActorSlot* slot, s32 second) {
+    Gap8000F8F4ActorSlot* other;
+    s32 index;
+
+    if (g_d_GameSettings.mode != 6) {
+        return slot;
+    }
+    index = slot->blockIndex % 4;
+    g_hugeAnimStruct.actors[index + 4].unk25D = 0;
+    g_hugeAnimStruct.actors[index].unk25D = 0;
+    other = g_hugeAnimStruct.slots[index] = &g_hugeAnimStruct.actors[index + ((second != 0) << 2)];
+    if (other->blockIndex != slot->blockIndex) {
+        fn_8001BA44(index, slot->animID, slot->unk25F, slot->unk262, 0, slot->unk265, slot->unk269);
+        other->unk64 = slot->unk64;
+        other->unk6C = slot->unk6C;
+        other->unk25E = slot->unk25E;
+        other->unk260 = slot->unk260;
+        other->unk263 = slot->unk263;
+        other->unk266 = slot->unk266;
+        other->unk26A = slot->unk26A;
+        other->unk26D = slot->unk26D;
+        other->unk66 = slot->unk66;
+        other->unk6E = slot->unk6E;
+        other->unk261 = slot->unk261;
+        other->unk264 = slot->unk264;
+        other->unk267 = slot->unk267;
+        other->unk26B = slot->unk26B;
+        other->unk26E = slot->unk26E;
+    }
+    return other;
 }
 
 // .text:0x80011358 size:0x110
