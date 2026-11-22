@@ -154,8 +154,42 @@ void fn_80062A74(void) {
 }
 
 // .text:0x80062A94 size:0x150
+// Queue task: keeps sound effect 0x1E4 playing (voice in unk0, unk4 = playing), turning its
+// volume down each frame while a fade is set, until the fade ends or a stop is requested
+// (unk5); then keys it off and removes itself. Stops at once if the sound system is not ready.
 void fn_80062A94(void) {
-    return;
+    if (lbl_800EF808.unk398 != 0) {
+        if (lbl_803C6714.unk4 == 0) {
+            lbl_803C6714.unk0 = sndFXStartEx(0x1E4, lbl_803CB888, 0x3F, 0);
+            lbl_803C6714.unk4 = 1;
+            lbl_803C6714.unk5 = 0;
+            lbl_803C6714.fadeFrames = 0;
+            lbl_803C6714.fadeCount = 0;
+        }
+        if (lbl_803C6714.fadeFrames != 0) {
+            lbl_803C6714.fadeCount++;
+            if (lbl_803C6714.fadeCount >= lbl_803C6714.fadeFrames) {
+                lbl_803C6714.unk5 = 1;
+            } else {
+                sndFXCtrl(lbl_803C6714.unk0, 7,
+                          lbl_803CB888 - lbl_803CB888 * lbl_803C6714.fadeCount / lbl_803C6714.fadeFrames);
+            }
+        }
+        if (lbl_803C6714.unk5 != 0) {
+            sndFXKeyOff(lbl_803C6714.unk0);
+            lbl_803C6714.unk5 = 0;
+            lbl_803C6714.unk0 = 0;
+            lbl_803C6714.unk4 = 0;
+            fn_800B0A14_removeQueue();
+        }
+    } else {
+        sndFXKeyOff(lbl_803C6714.unk0);
+        lbl_803C6714.unk0 = 0;
+        lbl_803C6714.unk5 = 0;
+        lbl_803C6714.unk4 = 0;
+        OSReport(lbl_800E69A8);
+        fn_800B0A14_removeQueue();
+    }
 }
 
 // .text:0x80062BE4 size:0x40

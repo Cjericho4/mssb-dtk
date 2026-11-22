@@ -54,7 +54,8 @@ typedef struct Gap80062578Flags {
     /* 0x0 */ s32 unk0;
     /* 0x4 */ u8 unk4;
     /* 0x5 */ u8 unk5;
-    u8 _pad6[2];
+    /* 0x6 */ u8 fadeFrames; /* frames effect 0x1E4 takes to fade out; 0 = no fade */
+    /* 0x7 */ u8 fadeCount;  /* frames faded so far */
     /* 0x8 */ u32 voice;   /* looping effect started by fn_8006295C */
     /* 0xC */ u8 playing;
     /* 0xD */ u8 unkD;     /* request to stop it */
@@ -96,6 +97,7 @@ u32 sndFXCtrl(u32 handle, u8 ctrl, u8 value);
 u32 fn_800628D4(s32 charID);
 void fn_80062948(void);
 extern u8 lbl_803CB889; /* volume of effect 0 */
+extern u8 lbl_803CB888; /* volume of effect 0x1E4 */
 extern char lbl_800E69A8[]; /* "sound end \n" */
 void sndFXKeyOff(u32 voice);
 void fn_800B0A14_removeQueue(void);
