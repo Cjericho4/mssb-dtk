@@ -152,7 +152,7 @@ s32 CARDOpen(s32 chan, const char* fileName, Gap800A97D0FileInfo* fileInfo);
 s32 CARDClose(Gap800A97D0FileInfo* fileInfo);
 void fn_800AA44C(void);
 void fn_800AAA70(void);
-/* Checks loaded card data; returns a card status (GAP800A97D0_STATUS_READY = accepted). */
+/* Checks card data; returns a card status (GAP800A97D0_STATUS_READY = accepted). */
 typedef u32 (*Gap800A97D0CardHook)(u32 data, s32 size, u32 arg);
 /* Arguments of a memory-card save (fn_800AAEE4) or load (fn_800AA930). */
 typedef struct Gap800A97D0SaveParams {
@@ -163,13 +163,17 @@ typedef struct Gap800A97D0SaveParams {
     /* 0x0D */ u8 slot;
     /* 0x0E */ u8 unk_0xE; /* 0 selects 4 */
     u8 _padF;
-    /* 0x10 */ Gap800A97D0CardHook afterLoad; /* run on the loaded data; NULL = none */
-    /* 0x14 */ u32 unk_0x14; /* third argument of afterLoad */
+    /* 0x10 */ Gap800A97D0CardHook checkData; /* run on the data after a load or before a save; NULL = none */
+    /* 0x14 */ u32 unk_0x14; /* third argument of checkData */
     /* 0x18 */ u32 unk_0x18;
 } Gap800A97D0SaveParams;
 /* The queue entry as the save task fn_800AAFEC uses it (Gap800A97D0Queue is the other tasks' view). */
 typedef struct Gap800A97D0SaveTask {
-    u8 _pad0[0x2C];
+    u8 _pad0[0xC];
+    /* 0x0C */ Gap800A97D0Queue* parent;
+    /* 0x10 */ s16 unk10; /* set to 0 / 1 / 2 by the task it queued */
+    u8 _pad12[0x16];
+    /* 0x28 */ s32 state;
     /* 0x2C */ u32 unk_0x2C;
     /* 0x30 */ s32 size;
     u8 _pad34[0x4];
@@ -196,6 +200,7 @@ typedef struct Gap800A97D0LoadTask {
 } Gap800A97D0LoadTask;
 void fn_800AA930(Gap800A97D0SaveParams* params, u64 value);
 void fn_800AAEE4(Gap800A97D0SaveParams* params, u64 value);
+extern Gap800A97D0Block* lbl_803CC16C; /* heap block freed when the save task ends */
 void fn_800AAFEC(void);
 extern u8 lbl_802EF2D0[0x20]; /* copy of the 32-byte block passed to fn_800AB474 */
 void* memcpy(void* dst, const void* src, unsigned long n);
