@@ -104,7 +104,6 @@ void fn_8006C088(BOOL alternate);
 void fn_8006C0D0(void);
 extern s16 lbl_80109400[8];
 u8 fn_8006C100(s16 value);
-void fn_8006C13C(void);
 s16 fn_8006C268(s16* values);
 typedef struct Gap80069B08Lineup {
     /* 0x00 */ s16 values[6]; /* indexed by order[] entry - 1 */
@@ -118,6 +117,7 @@ extern s16 lbl_80109410[8]; /* cap of each value, indexed by order[] entry */
 extern s16 lbl_803CB8E0[4]; /* points by unk12 */
 extern s16 lbl_803CB8E8;    /* points per unit of unk13 */
 void fn_8006C2B4(s16* scores, Gap80069B08Lineup* lineup);
+s16 fn_8006C13C(Gap80069B08Lineup* lineup);
 void* memset(void* dst, int value, unsigned long count);
 void fn_8006C398(Gap80069B08Lineup* lineup);
 void fn_8006C3F0(Gap80069B08Callback value);

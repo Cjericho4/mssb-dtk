@@ -107,12 +107,58 @@ u8 fn_8006C100(s16 value) {
     return 6;
 }
 
+// Converts a lineup's six capped values into scores (each at most 999) and adds the two bonus
+// scores looked up from unk12 and unk13.
+static inline void lineupScores(s16* scores, Gap80069B08Lineup* lineup) {
+    u32 i;
+    u8 kind;
+    s16 value;
+    s16 score;
+
+    i = 0;
+    do {
+        kind = lineup->order[i];
+        value = lineup->values[kind - 1];
+        if (value > lbl_80109410[kind]) value = lbl_80109410[kind];
+        score = value * lbl_801093E8[kind - 1];
+        if (score > 999) score = 999;
+        scores[kind - 1] = score;
+        i++;
+    } while (i < 6);
+    score = lbl_803CB8E0[lineup->unk12];
+    if (score > 999) score = 999;
+    scores[6] = score;
+    score = lineup->unk13 * lbl_803CB8E8;
+    if (score > 999) score = 999;
+    scores[7] = score;
+}
+
+// Sum of the eight scores, at most 9999.
+static inline s16 scoreTotal(s16* values) {
+    s16 total = 0;
+    s16* entry = values;
+    u32 i = 0;
+    do {
+        ++i;
+        total += *entry++;
+    } while (i < 6);
+    total += values[6];
+    total += values[7];
+    if (total > 9999) total = 9999;
+    return total;
+}
+
 // .text:0x8006C13C size:0x12C
-void fn_8006C13C(void) {
-    return;
+// Total score of a lineup (at most 9999).
+s16 fn_8006C13C(Gap80069B08Lineup* lineup) {
+    s16 scores[8];
+
+    lineupScores(scores, lineup);
+    return scoreTotal(scores);
 }
 
 // .text:0x8006C268 size:0x4C
+/* FAKEMATCH: same body as the scoreTotal inline; calling the inline here changes the registers. */
 s16 fn_8006C268(s16* values) {
     s16 total = 0;
     s16* entry = values;
@@ -128,8 +174,7 @@ s16 fn_8006C268(s16* values) {
 }
 
 // .text:0x8006C2B4 size:0xE4
-// Converts a lineup's six capped values into scores (each at most 999) and adds the two bonus
-// scores looked up from unk12 and unk13.
+/* FAKEMATCH: same body as the lineupScores inline; calling the inline here changes the registers. */
 void fn_8006C2B4(s16* scores, Gap80069B08Lineup* lineup) {
     u32 i;
     u8 kind;
