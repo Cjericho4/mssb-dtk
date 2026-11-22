@@ -194,6 +194,7 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_80035CA4 | registers only in the tail (zero / -1 / id offset); see the "Non-matching" note in the function |
 | fn_80062C60 | registers only (same list walker / slot pointer swap as fn_80062D94, whose body it inlines); see the "Non-matching" note in the function |
 | fn_8000A0AC | 4 lines: &p1 wants an early temporary in r11 (array/struct forms give it in r9); see the "Non-matching" note in the function |
+| fn_80011000 | registers only (state address r31 / loop counter r30 swapped, second loop counter); see the "Non-matching" note in the function |
 | resetAllDrawingStructs_tonop | registers only (first-loop pointer wants r5 direct, last-loop pointer wants the r0 copy); see the "Non-matching" note in the function |
 | fn_800177B4 | argument load order (task->player first in target); see the "Non-matching" note in the function |
 | fn_80010FA0 | registers (state base / table swapped); see the "Non-matching" note in the function |

@@ -162,8 +162,31 @@ void fn_80010FA0(void) {
 }
 
 // .text:0x80011000 size:0x140
+// Locates the four texture sets in the loaded archive, converts them and the fifth set, and
+// caches the entries their leading entries link to (one per archive set, nine for the fifth).
 void fn_80011000(void) {
-    return;
+    /* Non-matching: registers only. The target keeps the state address in r31 and the first
+       loop's counter in r30 (here swapped) and runs the second loop on a volatile counter with
+       an explicit first test; a second counter variable and other declaration orders do not
+       give that. */
+    Gap8000F8F4Archive* archive = lbl_80366B18.archive;
+    s32 i;
+
+    /* file offsets become pointers */
+    lbl_80366B18.textures[0] = (Gap8000F8F4Textures*)((u8*)archive + archive->offsets[0]);
+    lbl_80366B18.textures[1] = (Gap8000F8F4Textures*)((u8*)archive + archive->offsets[1]);
+    lbl_80366B18.textures[2] = (Gap8000F8F4Textures*)((u8*)archive + archive->offsets[2]);
+    lbl_80366B18.textures[3] = (Gap8000F8F4Textures*)((u8*)archive + archive->offsets[3]);
+    for (i = 0; i < 4; i++) {
+        convertTextureHeader(lbl_80366B18.textures[i]);
+        lbl_80366B18.setEntries[i] = &lbl_80366B18.textures[i]->entries[lbl_80366B18.textures[i]->entries[0].link];
+    }
+    convertTextureHeader(lbl_80366B18.textures[4]);
+    for (i = 0; i < 9; i++) {
+        lbl_80366B18.lastEntries[i] = &lbl_80366B18.textures[4]->entries[lbl_80366B18.textures[4]->entries[i].link];
+    }
+    lbl_80366B18.unk7FC = 1;
+    lbl_80366B18.unk7FD = 1;
 }
 
 // .text:0x80011140 size:0x74

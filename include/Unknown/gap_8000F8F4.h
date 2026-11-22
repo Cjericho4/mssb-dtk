@@ -36,19 +36,35 @@ typedef struct Gap8000F8F4Object {
 typedef struct Gap8000F8F4Slot { union { u32 value; Gap8000F8F4Object* object; }; /* 0x4 */ u16 entry; /* 0x6 */ u16 unk6; } Gap8000F8F4Slot;
 typedef struct Gap8000F8F4Range { u8 _pad0[0x14]; u16 first, count; } Gap8000F8F4Range;
 extern Gap8000F8F4Slot lbl_80371C30[];
+typedef struct Gap8000F8F4Archive {
+    /* 0x0 */ u32 offsets[4]; /* from the start of the file */
+} Gap8000F8F4Archive;
+typedef struct Gap8000F8F4TexEntry {
+    u8 _pad0[0x1C];
+    /* 0x1C */ u16 link; /* index of another entry */
+    u8 _pad1E[0x2];
+} Gap8000F8F4TexEntry; /* 0x20 */
+typedef struct Gap8000F8F4Textures {
+    u8 _pad0[0x4];
+    /* 0x4 */ Gap8000F8F4TexEntry entries[1];
+} Gap8000F8F4Textures;
+void convertTextureHeader(void* textures);
 typedef struct Gap8000F8F4State {
     union {
         Gap8000F8F4Entry entries[34];
         struct { u8 _pad0[0x690]; Gap8000F8F4Slot slots[30]; };
     };
-    u8 _pad780[0x18];
+    /* 0x780 */ struct Gap8000F8F4Archive* archive;      /* file with four texture sets */
+    /* 0x784 */ struct Gap8000F8F4Textures* textures[5]; /* the archive's four sets, then one more */
     Gap8000F8F4Table* tables[8];
-    u8 _pad7B8[0x7EC - 0x7B8];
+    /* 0x7B8 */ struct Gap8000F8F4TexEntry* setEntries[4];  /* per archive set: the entry its first entry links to */
+    /* 0x7C8 */ struct Gap8000F8F4TexEntry* lastEntries[9]; /* for textures[4]: the entries its first nine link to */
     /* 0x7EC */ u32 unk7EC; /* text file words 1, 2, 5 and 6 (fn_80010FA0) */
     /* 0x7F0 */ u32 unk7F0;
     /* 0x7F4 */ u32 unk7F4;
     /* 0x7F8 */ u32 unk7F8;
-    u8 _pad7FC[2];
+    /* 0x7FC */ u8 unk7FC;
+    /* 0x7FD */ u8 unk7FD;
     u8 flag7FE;
 } Gap8000F8F4State;
 extern Gap8000F8F4State lbl_80366B18;
