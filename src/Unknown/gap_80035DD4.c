@@ -1,8 +1,16 @@
 #include "Unknown/gap_80035DD4.h"
 
 // .text:0x80035DD4 size:0xFC
-void fn_80035DD4(void) {
-    return;
+// Index of the slot holding resource `resourceID` in lbl_8023D6C0, or -1 if none does.
+s32 fn_80035DD4(s32 resourceID) {
+    s32 i;
+
+    for (i = 0; i < GAP80035DD4_RESOURCE_SLOT_COUNT; i++) {
+        if (resourceID == lbl_8023D6C0[i]) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 // .text:0x80035ED0 size:0x1C
