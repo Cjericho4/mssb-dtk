@@ -128,8 +128,30 @@ s16 fn_8006C268(s16* values) {
 }
 
 // .text:0x8006C2B4 size:0xE4
-void fn_8006C2B4(void) {
-    return;
+// Converts a lineup's six capped values into scores (each at most 999) and adds the two bonus
+// scores looked up from unk12 and unk13.
+void fn_8006C2B4(s16* scores, Gap80069B08Lineup* lineup) {
+    u32 i;
+    u8 kind;
+    s16 value;
+    s16 score;
+
+    i = 0;
+    do {
+        kind = lineup->order[i];
+        value = lineup->values[kind - 1];
+        if (value > lbl_80109410[kind]) value = lbl_80109410[kind];
+        score = value * lbl_801093E8[kind - 1];
+        if (score > 999) score = 999;
+        scores[kind - 1] = score;
+        i++;
+    } while (i < 6);
+    score = lbl_803CB8E0[lineup->unk12];
+    if (score > 999) score = 999;
+    scores[6] = score;
+    score = lineup->unk13 * lbl_803CB8E8;
+    if (score > 999) score = 999;
+    scores[7] = score;
 }
 
 // .text:0x8006C398 size:0x58
