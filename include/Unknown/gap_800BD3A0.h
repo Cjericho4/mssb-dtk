@@ -214,7 +214,7 @@ void LCEnable(void);
 void GQRSetup5(u32 loadScale, u32 loadType, u32 storeScale, u32 storeType);
 extern u8* lbl_803CB724[4];  /* locked-cache areas, 0x1000 apart */
 extern u8* lbl_803CB6FC[10]; /* locked-cache scratch lines used by the skinning loops (6 set here) */
-void SKNInit(Gap800BD3A0SknFile* skin);
+void SKNInit(void);
 void fn_800BF2A8(void);
 void SKNIt(void);
 void SKN1Vecs16Norms16(void);

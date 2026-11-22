@@ -375,6 +375,8 @@ void fn_8004AE18(s32 slot) {
     f32 mtx[3][4];
     Vec direction;
 
+    /* FAKEMATCH: the (u32) << 24 >> n forms give the target's clrlslwi for green and blue (as in
+       fn_8004C19C); the row is looked up once per component in the target too. */
     lbl_800FBEA4.color = (lbl_800FC0FC[fn_8004AD54(g_d_GameSettings.unk9, obj->unk275)].r << 24) |
                          (((u32)lbl_800FC0FC[fn_8004AD54(g_d_GameSettings.unk9, obj->unk275)].g << 24) >> 8) |
                          (((u32)lbl_800FC0FC[fn_8004AD54(g_d_GameSettings.unk9, obj->unk275)].b << 24) >> 16);

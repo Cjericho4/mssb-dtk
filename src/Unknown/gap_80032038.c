@@ -420,6 +420,7 @@ void fn_80034E20(Gap80032038Task* task, Gap80032038ScriptEntry* script) {
             break;
         }
     }
+    /* FAKEMATCH: a second cursor, copied here; walking `script` itself keeps it in r28. */
     entry = script;
     while (TRUE) {
         index = count + first;

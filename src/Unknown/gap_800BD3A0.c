@@ -476,7 +476,7 @@ void SKNLoadFile(Gap800BD3A0SknFile* skin, struct Gap800BD3A0SknGeo* geo) {
         SKN_RELOCATE(entry->unk3C);
         SKN_RELOCATE(entry->unk34);
     }
-    SKNInit(skin);
+    SKNInit();
 }
 
 // Flush cache lines containing the indexed skinned vertices and normals.
@@ -527,7 +527,7 @@ zero_loop:
 // .text:0x800BF204 size:0xA4
 // Skinning set-up: enables the locked cache at 0xE0000000 if it is not on yet, records the
 // scratch areas the skinning loops use inside it, and sets GQR5 (scale 8, type 4 for loads and stores).
-void SKNInit(Gap800BD3A0SknFile* skin) {
+void SKNInit(void) {
     if (!(PPCMfhid2() & 0x10000000)) {
         DCInvalidateRange((void*)0xE0000000, 0x4000);
         LCEnable();
