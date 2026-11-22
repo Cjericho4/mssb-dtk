@@ -358,8 +358,24 @@ f32 fn_8006CA9C(void) {
 }
 
 // .text:0x8006CAC8 size:0x11C
-void starMissionMenu(void) {
-    return;
+// Value from lbl_8010B4B4 for a character: row = its variant classification, column = how many
+// of its ten in-game star missions have the top status bit set (always 0 for colour variants).
+f32 starMissionMenu(s32 charID) {
+    Gap80069B08Mission* mission = &starMissionCompletionTracker.missions[charID];
+    s32 count;
+    s32 i;
+
+    if (lbl_800E8558[charID].isBase == 0) {
+        count = 0;
+    } else {
+        count = 0;
+        for (i = 0; i < 10; i++) {
+            if ((s8)mission->inGameMissions[i].status < 0) {
+                count++;
+            }
+        }
+    }
+    return lbl_8010B4B4[mission->variantClassification][count];
 }
 
 // .text:0x8006CBE4 size:0xC0

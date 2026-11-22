@@ -146,7 +146,8 @@ BOOL fn_8006C79C(s32 index);
 void starMissionRelated2(void);
 void fn_8006C9D8(void);
 f32 fn_8006CA9C(void);
-void starMissionMenu(void);
+extern f32 lbl_8010B4B4[][11]; /* [variant classification][stars earned 0..10] */
+f32 starMissionMenu(s32 charID);
 /* View of lbl_800E8558 (characterStaticIndexes, character_select.md section 1). */
 typedef struct Gap80069B08CharIndex {
     u8 family;
