@@ -34,7 +34,6 @@ void fn_80055374(void);
 void fn_80055798(void);
 void fn_800559EC(void);
 void fn_80056120(void);
-void fn_800569C8(void);
 void drawStarProgressionMenu(void);
 void someChallengeStarFunction(void);
 void someChallengeStarFunction2(void);
@@ -97,5 +96,31 @@ void fn_8005FCA0(void);
 void fn_80060184(void);
 void fn_80061B9C(void);
 void SetMenuNumber(void);
+
+/* Local views of the screen-transition state and table (MenusSceneTransition and
+   MenusTransitionConfig in menus/gap_71EC4.h) and of the game settings. */
+typedef struct Gap800528ACTransition {
+    /* 0x00 */ u8 id;
+    u8 _pad1[0x7];
+    /* 0x08 */ u8 next;
+    /* 0x09 */ u8 previous;
+    u8 _padA[0x1E];
+} Gap800528ACTransition; /* 0x28 */
+extern Gap800528ACTransition lbl_8034E978;
+typedef struct Gap800528ACTransitionEntry {
+    u8 _pad0[0x8];
+    /* 0x8 */ u16 next;
+    u8 _padA[0x6];
+} Gap800528ACTransitionEntry; /* 0x10 */
+extern Gap800528ACTransitionEntry lbl_800FEF70[];
+typedef struct Gap800528ACGameSettings {
+    u8 _pad0[0x6];
+    /* 0x06 */ u8 unk_0x06;
+    /* 0x07 */ u8 mode;
+    u8 _pad8[0x50];
+} Gap800528ACGameSettings; /* 0x58 */
+extern Gap800528ACGameSettings g_d_GameSettings;
+Gap800528ACTask* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
+void fn_800569C8(void);
 
 #endif // !__UNKNOWN_gap_800528AC_H_

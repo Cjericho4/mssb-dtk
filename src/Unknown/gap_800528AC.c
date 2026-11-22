@@ -92,8 +92,30 @@ void fn_80056120(void) {
 }
 
 // .text:0x800569C8 size:0x11C
+/* Selects screen transition `id`, keeping the previous target. */
+static inline void setTransition(u8 id) {
+    lbl_8034E978.id = id;
+    lbl_8034E978.previous = lbl_8034E978.next;
+    lbl_8034E978.next = lbl_800FEF70[id].next;
+}
+
+// Starts the fn_80056120 task (priority 0x3000) with the screen transition for the current
+// settings: 6 or 7 normally and 0x14 or 0x15 in mode 5, the odd ones (with an fn_80053FE8 task)
+// when unk_0x06 is 2.
 void fn_800569C8(void) {
-    return;
+    if (g_d_GameSettings.unk_0x06 == 2) {
+        fn_800B0A5C_insertQueue(fn_80053FE8, 0);
+        if (g_d_GameSettings.mode == 5) {
+            setTransition(0x15);
+        } else {
+            setTransition(7);
+        }
+    } else if (g_d_GameSettings.mode == 5) {
+        setTransition(0x14);
+    } else {
+        setTransition(6);
+    }
+    fn_800B0A5C_insertQueue(fn_80056120, 0x3000);
 }
 
 // .text:0x80056AE4 size:0x48C
