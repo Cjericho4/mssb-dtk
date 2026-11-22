@@ -146,7 +146,7 @@ extern Gap80069B08CharIndex lbl_800E8558[NUM_CHOOSABLE_CHARACTERS];
 extern s16 lbl_8010B444[][11]; /* [variant classification][stars earned 0..10] */
 BOOL challengeStarRelatedInd(s32 charID, s32 mission);
 s32 challengeRelated(s32 charID);
-void determineIfMissionDescriptionIsShown(void);
+s32 determineIfMissionDescriptionIsShown(s32 charID);
 s32 fn_8006CDC0(s32 charID);
 typedef struct Gap80069B08Audio {
     u8 _pad0[0xCF69];

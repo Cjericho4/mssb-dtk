@@ -356,8 +356,24 @@ s32 challengeRelated(s32 charID) {
 }
 
 // .text:0x8006CCA4 size:0x11C
-void determineIfMissionDescriptionIsShown(void) {
-    return;
+// Value from lbl_8010B444 for a character: row = its variant classification, column = how many
+// of its ten in-game star missions have the top status bit set (always 0 for colour variants).
+s32 determineIfMissionDescriptionIsShown(s32 charID) {
+    Gap80069B08Mission* mission = &starMissionCompletionTracker.missions[charID];
+    s32 count;
+    s32 i;
+
+    if (lbl_800E8558[charID].isBase == 0) {
+        count = 0;
+    } else {
+        count = 0;
+        for (i = 0; i < 10; i++) {
+            if ((s8)mission->inGameMissions[i].status < 0) {
+                count++;
+            }
+        }
+    }
+    return lbl_8010B444[mission->variantClassification][count];
 }
 
 // .text:0x8006CDC0 size:0xFC
