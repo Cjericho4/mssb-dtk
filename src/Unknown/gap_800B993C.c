@@ -85,8 +85,46 @@ void SetState(void) {
 }
 
 // .text:0x800BBF5C size:0x168
-void GetColorFromQuant(void) {
-    return;
+// Expands one stored vertex colour to 8-bit r, g, b, a; the colour format is the high nibble of
+// `quant`. Formats without alpha give 0xFF. (RGBA6 is read as 16 bits, so its red is always 0.)
+void GetColorFromQuant(void* color, u8 quant, u8* r, u8* g, u8* b, u8* a) {
+    switch (quant >> 4) {
+    case GAP800B993C_COLOR_RGB565:
+        *r = (*(u16*)color >> 8) & 0xF8;
+        *g = (*(u16*)color >> 3) & 0xFC;
+        *b = (*(u16*)color & 0x1F) << 3;
+        *a = 0xFF;
+        break;
+    case GAP800B993C_COLOR_RGBA4:
+        *r = (*(u16*)color >> 12) & 0xF;
+        *g = (*(u16*)color >> 8) & 0xF;
+        *b = (*(u16*)color >> 4) & 0xF;
+        *a = *(u16*)color & 0xF;
+        *r = *r | (*r << 4);
+        *g = *g | (*g << 4);
+        *b = *b | (*b << 4);
+        *a = *a | (*a << 4);
+        break;
+    case GAP800B993C_COLOR_RGBA8:
+        *r = *(u32*)color >> 24;
+        *g = (*(u32*)color >> 16) & 0xFF;
+        *b = (*(u32*)color >> 8) & 0xFF;
+        *a = *(u32*)color;
+        break;
+    case GAP800B993C_COLOR_RGB8:
+    case GAP800B993C_COLOR_RGBX8:
+        *r = *(u32*)color >> 24;
+        *g = (*(u32*)color >> 16) & 0xFF;
+        *b = (*(u32*)color >> 8) & 0xFF;
+        *a = 0xFF;
+        break;
+    case GAP800B993C_COLOR_RGBA6:
+        *r = (*(u16*)color & 0xFC0000) >> 16;
+        *g = (*(u16*)color & 0x03F000) >> 10;
+        *b = (*(u16*)color & 0x000FC0) >> 4;
+        *a = (*(u16*)color & 0x3F) << 2;
+        break;
+    }
 }
 
 // .text:0x800BC0C4 size:0x724

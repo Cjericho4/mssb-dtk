@@ -47,7 +47,16 @@ void fn_800B9EA8(void);
 void fn_800BA44C(void);
 void Custom_SetState(void);
 void SetState(void);
-void GetColorFromQuant(void);
+/* Colour component formats (GXCompType for colours), stored in the high nibble of a quantisation byte. */
+enum {
+    GAP800B993C_COLOR_RGB565 = 0,
+    GAP800B993C_COLOR_RGB8 = 1,
+    GAP800B993C_COLOR_RGBX8 = 2,
+    GAP800B993C_COLOR_RGBA4 = 3,
+    GAP800B993C_COLOR_RGBA6 = 4,
+    GAP800B993C_COLOR_RGBA8 = 5
+};
+void GetColorFromQuant(void* color, u8 quant, u8* r, u8* g, u8* b, u8* a);
 void DOVARender(Gap800B993CObj* obj, f32 matrix[3][4], u32 a, u32 b);
 void DOVARenderSkin(Gap800B993CObj* obj, f32 matrix[3][4], f32 skinMatrices[][3][4], u16* indices, u32 a, u32 b);
 void fn_800BC824(Gap800B993CObj* obj, s32 value);
