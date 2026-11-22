@@ -11,8 +11,31 @@ void fn_80027968(void) {
 }
 
 // .text:0x8002852C size:0xFC
+// Task: one frame of a coloured light flash. Sets the first light to the flash colour and the
+// screen overlay to it at a strength that falls with the frames left; when they run out it
+// restores the stage's light set and removes itself.
 void fn_8002852C(void) {
-    return;
+    Gap80027918FlashTask* task = lbl_803CC1B8;
+
+    if (--task->framesLeft == 0) {
+        lbl_803CBC70 = 0;
+        fn_80023B90(lbl_800F7478[g_d_GameSettings.lightSet].lights, lbl_80367318);
+        fn_800B0A14_removeQueue();
+    } else {
+        task->spec.r = task->r;
+        task->spec.g = task->g;
+        task->spec.b = task->b;
+        fn_80023B90(&task->spec, lbl_80367318);
+        lbl_803C5090.unk1D = 9;
+        lbl_803C5090.unk0 = 1.0f;
+        lbl_803C5090.unk14 = 0x1C0;
+        lbl_803C5090.unk19 = task->unk_0x22;
+        lbl_803C5090.unk18 = 1;
+        lbl_803C5090.r = task->r;
+        lbl_803C5090.g = task->g;
+        lbl_803C5090.b = task->b;
+        lbl_803C5090.unk17 = task->unk_0x21 * task->framesLeft / task->total;
+    }
 }
 
 // .text:0x80028628 size:0x920

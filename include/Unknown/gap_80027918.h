@@ -45,6 +45,59 @@ void PSVECSubtract(Gap80027918Vec* a, Gap80027918Vec* b, Gap80027918Vec* out);
 
 void fn_80027918(void);
 void fn_80027968(void);
+/* Local views: light types are owned by gap_8001B200.h, the screen state by gap_80039AA8.h
+   (Gap80039AA8Screen) and the settings by gap_8001196C.h (Gap8001196CGameSettings). */
+typedef struct Gap80027918LightSpec {
+    u8 _pad0[0x6];
+    /* 0x06 */ u8 r;
+    /* 0x07 */ u8 g;
+    /* 0x08 */ u8 b;
+    u8 _pad9;
+} Gap80027918LightSpec; /* 0xA */
+typedef struct Gap80027918LightSet {
+    /* 0x00 */ Gap80027918LightSpec lights[4];
+    u8 _pad28[4];
+} Gap80027918LightSet; /* 0x2C */
+typedef struct Gap80027918Light { u8 _pad0[0x10]; } Gap80027918Light;
+extern Gap80027918LightSet lbl_800F7478[];
+extern Gap80027918Light lbl_80367318[4];
+void fn_80023B90(Gap80027918LightSpec* spec, Gap80027918Light* light);
+typedef struct Gap80027918Screen {
+    /* 0x00 */ f32 unk0;
+    u8 _pad4[0x10];
+    /* 0x14 */ u16 unk14;
+    u8 _pad16;
+    /* 0x17 */ u8 unk17;
+    /* 0x18 */ u8 unk18;
+    /* 0x19 */ u8 unk19;
+    /* 0x1A */ u8 r;
+    /* 0x1B */ u8 g;
+    /* 0x1C */ u8 b;
+    /* 0x1D */ u8 unk1D;
+    u8 _pad1E[2];
+} Gap80027918Screen;
+extern Gap80027918Screen lbl_803C5090;
+typedef struct Gap80027918GameSettings {
+    u8 _pad0[0x54];
+    /* 0x54 */ u8 lightSet; /* row of lbl_800F7478 in use */
+    u8 _pad55[3];
+} Gap80027918GameSettings;
+extern Gap80027918GameSettings g_d_GameSettings;
+/* Task of fn_8002852C: a coloured light flash that fades over `total` frames. */
+typedef struct Gap80027918FlashTask {
+    u8 _pad0[0x14];
+    /* 0x14 */ Gap80027918LightSpec spec;
+    /* 0x1E */ u8 r;
+    /* 0x1F */ u8 g;
+    /* 0x20 */ u8 b;
+    /* 0x21 */ u8 unk_0x21;
+    /* 0x22 */ u8 unk_0x22;
+    /* 0x23 */ u8 framesLeft;
+    /* 0x24 */ u8 total;
+} Gap80027918FlashTask;
+extern Gap80027918FlashTask* lbl_803CC1B8;
+extern s32 lbl_803CBC70;
+void fn_800B0A14_removeQueue(void);
 void fn_8002852C(void);
 void fn_80028628(void);
 void fn_80028F48(void);
