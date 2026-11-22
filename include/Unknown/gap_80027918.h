@@ -134,6 +134,21 @@ void fn_80030D88(void);
 void fn_80031034(void);
 void fn_800317C4(void);
 void fn_80031CA4(void);
-void fn_80031F34(void);
+/* Depth-sort record (Gap80032038SortEntry in gap_80032038.h, which owns the comparator). */
+typedef struct Gap80027918SortEntry {
+    /* 0x0 */ Gap80027918Item* item;
+    /* 0x4 */ f32 key; /* view-space z */
+} Gap80027918SortEntry;
+extern f32 lbl_8017FFE0[3][4];
+void PSMTXMultVec(f32 m[3][4], Gap80027918Vec* src, Gap80027918Vec* dst);
+Gap80027918SortEntry* _OSAllocFromHeap(s32 alignment, u32 size);
+void fn_800ACFB0(Gap80027918SortEntry* block); /* frees a heap block */
+void OSReport(const char* message, ...);
+s32 fn_80032038(Gap80027918SortEntry* a, Gap80027918SortEntry* b);
+/* Sorts `count` records of `size` bytes with `compare`, using `work` as scratch space
+   (gap_800BD3A0.h still declares it as a (void) stub). */
+void fn_800C07BC(Gap80027918SortEntry* base, Gap80027918SortEntry* work, s32 count, s32 size,
+                 s32 (*compare)(Gap80027918SortEntry* a, Gap80027918SortEntry* b));
+Gap80027918Item* fn_80031F34(Gap80027918Item* head, s32 count);
 
 #endif // !__UNKNOWN_gap_80027918_H_

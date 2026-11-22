@@ -210,6 +210,7 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_800ACF34 | registers only; see the "Non-matching" note in the function |
 | fn_800ACF78 | registers only; see the "Non-matching" note in the function |
 | fn_800ACC6C | operand order of two adds; see the "Non-matching" note in the function |
+| fn_80031F34 | registers only (count and its countdown copy want separate registers; ours coalesces them); see the "Non-matching" note in the function |
 | fn_80035A00 | registers only in the inlined slot release (zero / id offset), same blocker as fn_80035CA4; see the "Non-matching" note in the function |
 | fn_80035750 | register allocation (slot index, string base, entry pointer); see the "Non-matching" note in the function |
 | fn_3_55CC4 | Codex attempt; 15 lines off, mostly r4/r5 swaps around g_FieldingLogic.unkF4 stores |

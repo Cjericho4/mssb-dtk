@@ -243,6 +243,45 @@ void fn_80031CA4(void) {
 }
 
 // .text:0x80031F34 size:0x104
-void fn_80031F34(void) {
-    return;
+// Depth-sorts a chain of `count` items by view-space z (through lbl_8017FFE0, comparator
+// fn_80032038): builds a table of the items, sorts it, relinks the chain in table order and
+// returns the new head. The chain is left alone when count is 0.
+Gap80027918Item* fn_80031F34(Gap80027918Item* head, s32 count) {
+    /* Non-matching: registers only. The target keeps `count` (r25) and the countdown copy (r26)
+       in separate registers and reuses head's register for the table cursor; here the copies
+       are coalesced (one register fewer, smaller frame). A result variable, a counted-down
+       parameter, other declaration orders and an inline body do not change that. */
+    Gap80027918Vec viewPos;
+    Gap80027918SortEntry* entries;
+    Gap80027918SortEntry* entry;
+    Gap80027918Item* item;
+    s32 used = 0;
+    s32 left = count;
+
+    if (count != 0) {
+        /* twice the table: the second half is the sort's work space */
+        entries = _OSAllocFromHeap(0x20, count * (2 * sizeof(Gap80027918SortEntry)));
+        entry = entries;
+        for (item = head; item != NULL; item = item->next) {
+            if (used >= count) {
+                OSReport("zsort particle err.\n");
+                break;
+            }
+            entry->item = item;
+            PSMTXMultVec(lbl_8017FFE0, &item->pos, &viewPos);
+            used++;
+            entry->key = viewPos.z;
+            entry++;
+        }
+        fn_800C07BC(entries, entries + count, count, sizeof(Gap80027918SortEntry), fn_80032038);
+        head = entries[0].item;
+        entry = entries;
+        while (--left != 0) {
+            entry->item->next = entry[1].item;
+            entry++;
+        }
+        entry->item->next = NULL;
+        fn_800ACFB0(entries);
+    }
+    return head;
 }
