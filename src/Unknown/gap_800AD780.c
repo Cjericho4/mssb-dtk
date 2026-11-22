@@ -345,8 +345,45 @@ void fn_800B0A5C_insertQueue(void) {
 }
 
 // .text:0x800B0B2C size:0xBC
+// Same reset as resetAllDrawingStructs, then points all six draw-script nodes' callbacks at nop_function.
 void resetAllDrawingStructs_tonop(void) {
-    return;
+    /* Non-matching: registers / ordering only. The target loads the pair pointer straight into r5
+       with the count right after it and builds the last loop's pointer in r0 then copies it
+       (addi r0; mr r4, r0); this source puts that copy on the first loop instead, as
+       resetAllDrawingStructs wants. Init order, separate pointer/counter variables, a shared base
+       pointer, an inline for the last loop and for/while forms (which unroll) do not move it. */
+    s32 count;
+    Gap800AD780QueueNode* node;
+    node = lbl_803C7A24;
+    count = GAP800AD780_DRAW_SCRIPT_COUNT;
+    do {
+        node[0].previous = NULL;
+        node[0].next = &node[1];
+        node[0].root = &lbl_80111300;
+        node[0].unk_0x10 = 0;
+        node[0].unk_0x12 = 0;
+        node[1].previous = &node[0];
+        node[1].next = NULL;
+        node[1].root = &lbl_80111300;
+        node[1].unk_0x10 = 0;
+        node[1].unk_0x12 = 0xFFFF;
+        node += 2;
+    } while (--count != 0);
+    node = &lbl_803C7A24[GAP800AD780_DRAW_SCRIPT_COUNT * 2];
+    count = GAP800AD780_QUEUE_NODE_COUNT - GAP800AD780_DRAW_SCRIPT_COUNT * 2;
+    do {
+        node->active = 0;
+        node++;
+    } while (--count != 0);
+    lbl_803CC1B2 = 0;
+    lbl_803CC1B0 = 0;
+    lbl_803CC1B4 = 5;
+    node = lbl_803C7A24;
+    count = GAP800AD780_DRAW_SCRIPT_COUNT * 2;
+    do {
+        node->callback = nop_function;
+        node++;
+    } while (--count != 0);
 }
 
 // .text:0x800B0BE8 size:0x98

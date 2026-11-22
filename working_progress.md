@@ -188,6 +188,7 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_8001F16C | registers only (i / block / walker want r30, r29, r28); see the "Non-matching" note in the function |
 | fn_800625A4 | unrolled clear loop stores a separate zero register; see the "Non-matching" note in the function |
 | fn_80062D94 | registers only (list walker / slot pointer swapped); see the "Non-matching" note in the function |
+| resetAllDrawingStructs_tonop | registers only (first-loop pointer wants r5 direct, last-loop pointer wants the r0 copy); see the "Non-matching" note in the function |
 | fn_800177B4 | argument load order (task->player first in target); see the "Non-matching" note in the function |
 | fn_80010FA0 | registers (state base / table swapped); see the "Non-matching" note in the function |
 | fn_8000F988 | scheduling around the fn_8000FF04 call; see the "Non-matching" note in the function |
