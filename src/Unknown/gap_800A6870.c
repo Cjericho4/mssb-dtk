@@ -92,8 +92,30 @@ void fn_800A6E24(void) {
 }
 
 // .text:0x800A6F94 size:0x148
+// DVD read callback of the loader: accounts for the bytes read (wrapping the write cursor), then
+// stalls if the ring is full, finishes at the end of the file or requests the next chunk. A
+// cancelled read (-3) closes the file.
 void fn_800A6F94(s32 result, struct Gap800A6870CommandBlock* block) {
-    return;
+    if (result > 0) {
+        lbl_803C6CF8.unk710 += result;
+        lbl_803C6CF8.readOffset += result;
+        lbl_803C6CF8.writeCursor += result;
+        lbl_803C6CF8.running -= result;
+        if (lbl_803C6CF8.writeCursor == lbl_803C6CF8.end) {
+            lbl_803C6CF8.writeCursor = lbl_803C6CF8.start;
+        }
+        if (lbl_803C6CF8.unk710 == lbl_803C6CF8.size) {
+            lbl_803C6CF8.unk723 = 1;
+            lbl_803C6CF8.state = 0;
+        } else if (lbl_803C6CF8.readOffset == lbl_803C6CF8.fileSize) {
+            lbl_803C6CF8.stateWord = 1;
+        } else {
+            loadNextChunk();
+        }
+    } else if (result == -3) {
+        lbl_803C6CF8.state = 0;
+        DVDClose((Gap800A6870StreamFile*)block); /* the command block heads the DVD file info */
+    }
 }
 
 // .text:0x800A70DC size:0x430

@@ -50,16 +50,16 @@ typedef struct Gap800A6870Load {
     /* 0x6DC */ struct Gap800A6870CommandBlock* block;
     u8 _pad6E0[0x4];
     /* 0x6E4 */ s32 fileOffset; /* start of the file data on disc */
-    /* 0x6E8 */ s32 readOffset; /* bytes requested so far */
-    u8 _pad6EC[0x4];
+    /* 0x6E8 */ u32 readOffset; /* bytes read so far */
+    /* 0x6EC */ u32 fileSize;   /* file length rounded up to 32 bytes */
     s32 running; /* 0x6F0 bytes still to read; 0 = not running */
     s32 pending; /* 0x6F4 */
-    u8 _pad6F8[4];
+    /* 0x6F8 */ u32 start; /* ring buffer address */
     u8* memory; /* 0x6FC */
     /* 0x700 */ u32 end;         /* address past the ring buffer */
     /* 0x704 */ u32 writeCursor; /* where the next disc read lands */
     /* 0x708 */ u32 readCursor;  /* next loaded byte to hand out */
-    /* 0x70C */ u32 size;        /* ring buffer size */
+    /* 0x70C */ s32 size;        /* ring buffer size */
     /* 0x710 */ s32 unk710;      /* loaded bytes not yet consumed */
     union {
         u16 stateWord; /* 0x714 */
