@@ -619,7 +619,7 @@ void fn_800AA930(Gap800A97D0SaveParams* params, u64 value) {
     task = (Gap800A97D0LoadTask*)fn_800B0A5C_insertQueue(fn_800AAA70, 0xFF);
     task->chan = params->chan;
     task->slot = params->slot;
-    task->unk_0x2C = params->unk_0x4;
+    task->buffer = params->buffer;
     task->size = params->size;
     task->name = lbl_802EF2D0;
     memcpy(task->name, params->name, sizeof(lbl_802EF2D0));
@@ -728,7 +728,7 @@ void fn_800AAA70(void) {
             break;
         case 1:
             if (lbl_803CC15C != NULL) {
-                status = lbl_803CC15C(task->unk_0x2C, task->size, lbl_803CC158);
+                status = lbl_803CC15C(task->buffer, task->size, lbl_803CC158);
                 if (status != GAP800A97D0_STATUS_READY) {
                     lbl_803C7838.unk54 = status;
                     /* FAKEMATCH: the jump into case 2 gives the target's block order (a
@@ -778,7 +778,7 @@ void fn_800AAEE4(Gap800A97D0SaveParams* params, u64 value) {
     task = (Gap800A97D0SaveTask*)fn_800B0A5C_insertQueue(fn_800AAFEC, 0xFF);
     task->chan = params->chan;
     task->slot = params->slot;
-    task->unk_0x2C = params->unk_0x4;
+    task->buffer = params->buffer;
     task->size = params->size;
     unkE = params->unk_0xE;
     if (unkE == 0) {
@@ -880,7 +880,7 @@ void fn_800AAFEC(void) {
         break;
     case 6:
         if (lbl_803CC15C != NULL) {
-            status = lbl_803CC15C(task->unk_0x2C, task->size, lbl_803CC158);
+            status = lbl_803CC15C(task->buffer, task->size, lbl_803CC158);
             if (status != GAP800A97D0_STATUS_READY) {
                 lbl_803C7838.unk54 = status;
                 task->state = 9;
@@ -957,6 +957,16 @@ u16 fn_800ABB14(u8* data, s32 count) {
     return ~crc;
 }
 
+/* FAKEMATCH: fn_800ABB14 with its parameters swapped. The copy inlined into fn_800ABBD0 has the
+   count in the lower register, which this order gives and an inlined fn_800ABB14 does not. */
+static inline u16 checksumOf(s32 count, u8* data) {
+    u16 crc = 0xFFFF;
+    while (--count >= 0) {
+        crc = (crc << 8) ^ lbl_800E7800[(crc >> 8) ^ *data++];
+    }
+    return ~crc;
+}
+
 // .text:0x800ABB60 size:0x70
 void fn_800ABB60(void) {
     Gap800A97D0Flags* flags = &lbl_803C7838;
@@ -971,8 +981,109 @@ void fn_800ABB60(void) {
 }
 
 // .text:0x800ABBD0 size:0x374
+// Card task queued by the load task fn_800AAA70 (its parent): opens the file, requires an icon
+// and a comment, reads `size` bytes at the file's data offset into the parent's buffer
+// (asynchronously when the slot byte is 1, tracking progress), verifies the checksum unless
+// lbl_803CC160 bit 0 is set, and reports 1 (done) or 2 (failed) in the parent's unk10.
 void fn_800ABBD0(void) {
-    return;
+    Gap800A97D0CardStat* stat = &lbl_802EF330;
+    Gap800A97D0Queue* task = lbl_803CC1B8;
+    Gap800A97D0LoadTask* parent = (Gap800A97D0LoadTask*)task->parent;
+    Gap800A97D0SaveFile* file;
+    s32 result;
+    s32 size;
+
+    switch (task->request.state) {
+    case 0:
+        result = CARDOpen(parent->chan, (char*)parent->name, &parent->fileInfo);
+        if (result == 0) {
+            parent->fileNo = parent->fileInfo.fileNo;
+        } else {
+            fn_800ACD64(result);
+            lbl_803CC1B8->parent->unk10 = 2;
+            fn_800B0A14_removeQueue();
+            break;
+        }
+        result = CARDGetStatus(parent->chan, parent->fileNo, stat);
+        if (result == 0) {
+            if (stat->iconAddr == 0xFFFFFFFF || stat->commentAddr == 0xFFFFFFFF) {
+                fn_800ACD64(CARD_RESULT_CANCELED);
+                lbl_803C7838.unk54 = GAP800A97D0_STATUS_BAD_FILE;
+                lbl_803CC1B8->parent->unk10 = 2;
+                fn_800B0A14_removeQueue();
+                break;
+            }
+        } else {
+            fn_800ACD64(result);
+            lbl_803CC1B8->parent->unk10 = 2;
+            fn_800B0A14_removeQueue();
+            break;
+        }
+        task->request.state++;
+        break;
+    case 1:
+        lbl_803CC168 = CARDGetXferredBytes(parent->chan);
+        if (parent->slot == 1) {
+            result = CARDReadAsync(&parent->fileInfo, parent->buffer, parent->size, stat->offsetData, NULL);
+            if (result < 0) {
+                fn_800ACD64(result);
+                CARDClose(&parent->fileInfo);
+                lbl_803CC1B8->parent->unk10 = 2;
+                fn_800B0A14_removeQueue();
+                break;
+            }
+            task->request.state++;
+        } else {
+            result = CARDRead(&parent->fileInfo, parent->buffer, parent->size, stat->offsetData);
+            CARDClose(&parent->fileInfo);
+            if (result < 0) {
+                fn_800ACD64(result);
+                lbl_803CC1B8->parent->unk10 = 2;
+                fn_800B0A14_removeQueue();
+                break;
+            }
+            task->request.state += 2;
+        }
+        break;
+    case 2:
+        size = parent->size;
+        lbl_803C7838.xferredBytes = CARDGetXferredBytes(parent->chan) - lbl_803CC168;
+        lbl_803C7838.progress = lbl_803C7838.xferredBytes * 100 / size;
+        if (lbl_803C7838.progress > 100) {
+            lbl_803C7838.progress = 100;
+        }
+        fn_800ACD64(CARDGetResultCode(parent->chan));
+        switch (lbl_803C7838.unk54) {
+        case GAP800A97D0_STATUS_BUSY:
+            break;
+        case GAP800A97D0_STATUS_READY:
+            CARDClose(&parent->fileInfo);
+            task->request.state++;
+            break;
+        default:
+            CARDClose(&parent->fileInfo);
+            lbl_803CC1B8->parent->unk10 = 2;
+            fn_800B0A14_removeQueue();
+            break;
+        }
+        break;
+    case 3:
+        if (!(lbl_803CC160 & 1)) {
+            file = parent->buffer;
+            if (file->header.checksum != checksumOf(parent->size - sizeof(Gap800A97D0SaveFileHeader), file->data)) {
+                lbl_803C7838.unk54 = GAP800A97D0_STATUS_BAD_FILE;
+                task->parent->unk10 = 2;
+                fn_800B0A14_removeQueue();
+                break;
+            }
+        }
+        task->request.state++;
+        /* fallthrough */
+    case 4:
+        lbl_803CC1B8->parent->unk10 = 1;
+        fn_800B0A14_removeQueue();
+        break;
+    }
 }
 
 // .text:0x800ABF44 size:0x5C4

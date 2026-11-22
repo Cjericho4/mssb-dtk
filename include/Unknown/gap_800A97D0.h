@@ -23,7 +23,10 @@ typedef struct Gap800A97D0Flags {
     /* 0x50 */ s32 lastResult; /* last CARD result code given to fn_800ACD64 */
     /* 0x54 */ u8 unk54;       /* card status derived from it (GAP800A97D0_STATUS_*) */
     /* 0x55 */ u8 unk55;
-    u8 _pad56[0xA];
+    u8 _pad56[0x2];
+    /* 0x58 */ s32 xferredBytes; /* bytes moved by the running read */
+    /* 0x5C */ u8 progress;      /* the same as a percentage of the request, at most 100 */
+    u8 _pad5D[0x3];
 } Gap800A97D0Flags;
 u8* memset(u8* memory, s32 value, u32 size);
 typedef struct Gap800A97D0Request {
@@ -87,6 +90,7 @@ enum {
     GAP800A97D0_STATUS_EXIST = 8,
     GAP800A97D0_STATUS_9 = 9,     /* NOFILE / NOPERM / LIMIT / CANCELED while unk55 is 1 */
     GAP800A97D0_STATUS_A = 0xA,   /* NOPERM / LIMIT / CANCELED while unk55 is 2 */
+    GAP800A97D0_STATUS_BAD_FILE = 0xB, /* the file has no icon or comment, or its checksum is wrong */
     GAP800A97D0_STATUS_FORMAT_FAILED = 0xC,
     GAP800A97D0_STATUS_FORMAT_IOERROR = 0xD,
     GAP800A97D0_STATUS_E = 0xE,   /* NOFILE while unk55 is 2 */
@@ -122,9 +126,23 @@ s32 CARDCheck(s32 chan);
 s32 CARDCheckAsync(s32 chan, void (*callback)(s32 chan, s32 result));
 s32 CARDGetSerialNo(s32 chan, u64* serialNo);
 void fn_800A98FC(void);
+typedef struct Gap800A97D0FileInfo { /* CARDFileInfo */
+    /* 0x00 */ s32 chan;
+    /* 0x04 */ s32 fileNo;
+    /* 0x08 */ s32 offset;
+    /* 0x0C */ s32 length;
+    /* 0x10 */ u16 iBlock;
+    u8 _pad12[2];
+} Gap800A97D0FileInfo;
 typedef struct Gap800A97D0CardStat { /* CARDStat */
     /* 0x00 */ char fileName[32];
-    u8 _pad20[0x50];
+    u8 _pad20[0x10];
+    /* 0x30 */ u32 iconAddr; /* 0xFFFFFFFF = none */
+    u8 _pad34[0x4];
+    /* 0x38 */ u32 commentAddr; /* 0xFFFFFFFF = none */
+    u8 _pad3C[0x2C];
+    /* 0x68 */ u32 offsetData;
+    u8 _pad6C[0x4];
 } Gap800A97D0CardStat;
 extern Gap800A97D0CardStat lbl_802EF330;
 s32 CARDDeleteAsync(s32 chan, const char* fileName, void (*callback)(s32 chan, s32 result));
@@ -140,24 +158,26 @@ char* strncpy(char* dst, const char* src, unsigned long n);
 unsigned long strlen(const char* s);
 void OSPanic(const char* file, int line, const char* message, ...);
 void fn_800AA34C(u8 chan, u8 slot, char* name, u64 value, u8 setValue);
-typedef struct Gap800A97D0FileInfo { /* CARDFileInfo */
-    /* 0x00 */ s32 chan;
-    /* 0x04 */ s32 fileNo;
-    /* 0x08 */ s32 offset;
-    /* 0x0C */ s32 length;
-    /* 0x10 */ u16 iBlock;
-    u8 _pad12[2];
-} Gap800A97D0FileInfo;
 s32 CARDOpen(s32 chan, const char* fileName, Gap800A97D0FileInfo* fileInfo);
 s32 CARDClose(Gap800A97D0FileInfo* fileInfo);
 void fn_800AA44C(void);
 void fn_800AAA70(void);
+/* A save file as loaded: the checksum (fn_800ABB14) covers everything after it. */
+typedef struct Gap800A97D0SaveFileHeader {
+    u8 _pad0[0x40];
+    /* 0x40 */ u16 checksum;
+    u8 _pad42[0x2];
+} Gap800A97D0SaveFileHeader; /* 0x44 */
+typedef struct Gap800A97D0SaveFile {
+    /* 0x00 */ Gap800A97D0SaveFileHeader header;
+    /* 0x44 */ u8 data[1];
+} Gap800A97D0SaveFile;
 /* Checks card data; returns a card status (GAP800A97D0_STATUS_READY = accepted). */
-typedef u32 (*Gap800A97D0CardHook)(u32 data, s32 size, u32 arg);
+typedef u32 (*Gap800A97D0CardHook)(Gap800A97D0SaveFile* file, s32 size, u32 arg);
 /* Arguments of a memory-card save (fn_800AAEE4) or load (fn_800AA930). */
 typedef struct Gap800A97D0SaveParams {
     /* 0x00 */ char* name; /* file name, at most 31 characters (fn_800AA930) */
-    /* 0x04 */ u32 unk_0x4;
+    /* 0x04 */ Gap800A97D0SaveFile* buffer;
     /* 0x08 */ s32 size; /* must be a multiple of 512 */
     /* 0x0C */ u8 chan;
     /* 0x0D */ u8 slot;
@@ -174,7 +194,7 @@ typedef struct Gap800A97D0SaveTask {
     /* 0x10 */ s16 unk10; /* set to 0 / 1 / 2 by the task it queued */
     u8 _pad12[0x16];
     /* 0x28 */ s32 state;
-    /* 0x2C */ u32 unk_0x2C;
+    /* 0x2C */ Gap800A97D0SaveFile* buffer;
     /* 0x30 */ s32 size;
     u8 _pad34[0x4];
     /* 0x38 */ u8 chan;
@@ -183,18 +203,20 @@ typedef struct Gap800A97D0SaveTask {
 } Gap800A97D0SaveTask;
 extern u32 lbl_803CC158;
 extern Gap800A97D0CardHook lbl_803CC15C;
-extern u32 lbl_803CC160;
+extern u32 lbl_803CC160; /* bit 0: skip the checksum test after a load */
+extern s32 lbl_803CC168;  /* CARDGetXferredBytes when the read started */
 /* The queue entry as the task fn_800AAA70 uses it. */
 typedef struct Gap800A97D0LoadTask {
     u8 _pad0[0xC];
     /* 0x0C */ Gap800A97D0Queue* parent;
     /* 0x10 */ s16 unk10; /* set to 0 / 1 / 2 by the task it queued */
-    u8 _pad12[0x16];
+    u8 _pad12[0x2];
+    /* 0x14 */ Gap800A97D0FileInfo fileInfo;
     /* 0x28 */ s32 state;
-    /* 0x2C */ u32 unk_0x2C;
+    /* 0x2C */ Gap800A97D0SaveFile* buffer;
     /* 0x30 */ s32 size;
     /* 0x34 */ u8* name; /* lbl_802EF2D0 */
-    u8 _pad38[0x4];
+    /* 0x38 */ s32 fileNo;
     /* 0x3C */ u8 chan;
     /* 0x3D */ u8 slot;
 } Gap800A97D0LoadTask;
@@ -208,6 +230,11 @@ void fn_800AB474(u8 chan, u8 slot, u16 unk6, void* block, u64 value);
 void fn_800AB534(void);
 u16 fn_800ABB14(u8* data, s32 count);
 void fn_800ABB60(void);
+s32 CARDGetStatus(s32 chan, s32 fileNo, Gap800A97D0CardStat* stat);
+s32 CARDGetXferredBytes(s32 chan);
+s32 CARDRead(Gap800A97D0FileInfo* fileInfo, void* buffer, s32 length, s32 offset);
+s32 CARDReadAsync(Gap800A97D0FileInfo* fileInfo, void* buffer, s32 length, s32 offset,
+                  void (*callback)(s32 chan, s32 result));
 void fn_800ABBD0(void);
 void fn_800ABF44(void);
 void fn_800AC508(void);
