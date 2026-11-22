@@ -131,7 +131,7 @@ void* fn_800A6354(u32 size);
 Gap8002244CQueueTask* fn_800B0A5C_insertQueue(void (*callback)(void), s32 priority);
 BOOL fn_80022A24(s32 stadium, s32 part);
 void fn_80022B14(void);
-void fn_80022B68(void);
+BOOL fn_80022B68(void);
 BOOL fn_80022CB4(Gap8002244CDiskDesc* desc, void* dest, s32 mode, void* aramAddr, Gap8002244CLoadCallback callback,
                  s32 param);
 void fn_80022D58(void);

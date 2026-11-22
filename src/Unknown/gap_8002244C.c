@@ -180,8 +180,32 @@ void fn_80022B14(void) {
 }
 
 // .text:0x80022B68 size:0x14C
-void fn_80022B68(void) {
-    return;
+// Advances the load queue like fn_80022634 (which has this inlined): TRUE when the queue is
+// idle, FALSE while a transfer is running or was just started.
+BOOL fn_80022B68(void) {
+    Gap8002244CRecord* rec;
+
+    if (!lbl_803716B8.pending1CA) {
+        return TRUE;
+    }
+    if (lbl_803C6CF8.complete != 1) {
+        return FALSE;
+    }
+    if (lbl_803716B8.active.callback != NULL) {
+        lbl_803716B8.active.callback((s32)lbl_803716B8.active.desc, (Gap8002244CLoadBlock*)lbl_803716B8.active.dest,
+                                     lbl_803716B8.active.param);
+    }
+    if (lbl_803716B8.flag1C9 != lbl_803716B8.flag1C8) {
+        rec = &lbl_803716B8.recs[lbl_803716B8.flag1C9];
+        rec->dest = ARAMTransfer(rec->desc, rec->dest, rec->mode, rec->aramAddr);
+        lbl_803716B8.active = *rec;
+        lbl_803716B8.flag1C9 = (lbl_803716B8.flag1C9 + 1) % LOAD_QUEUE_SIZE;
+    } else {
+        lbl_803716B8.active.callback = NULL;
+        lbl_803716B8.pending1CA = 0;
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // .text:0x80022CB4 size:0xA4
