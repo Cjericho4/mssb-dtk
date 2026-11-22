@@ -323,8 +323,22 @@ void fn_800A7DB0(void) {
 }
 
 // .text:0x800A7E00 size:0x110
+// Sets the video mode: NTSC 480 interlaced with 16 lines of vertical overscan trimmed, then the
+// GX copy source/destination, Y scale, scissor and copy filter that go with it.
 void fn_800A7E00(void) {
-    return;
+    GXAdjustForOverscan(&GXNtsc480Int, &lbl_803C7420.renderModeObj, 0, 16);
+    lbl_803C7420.renderMode = &lbl_803C7420.renderModeObj;
+    VIConfigure(&lbl_803C7420.renderModeObj);
+    VIFlush();
+    VIWaitForRetrace();
+    VIWaitForRetrace();
+    GXSetPixelFmt(0, 0);
+    GXSetDispCopySrc(0, 0, lbl_803C7420.renderMode->fbWidth, lbl_803C7420.renderMode->efbHeight);
+    GXSetDispCopyDst(lbl_803C7420.renderMode->fbWidth, lbl_803C7420.renderMode->xfbHeight);
+    GXSetDispCopyYScale((f32)lbl_803C7420.renderMode->xfbHeight / (f32)lbl_803C7420.renderMode->efbHeight);
+    GXSetScissor(0, 0, lbl_803C7420.renderMode->fbWidth, lbl_803C7420.renderMode->efbHeight);
+    GXSetCopyFilter(lbl_803C7420.renderMode->aa, lbl_803C7420.renderMode->sample_pattern, 1,
+                    lbl_803C7420.renderMode->vfilter);
 }
 
 // .text:0x800A7F10 size:0x1D8

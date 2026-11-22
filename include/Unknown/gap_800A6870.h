@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_800A6870_H_
 
 #include "mssbTypes.h"
+#include "Dolphin/GX/GXTypes.h"
 void AISetStreamVolLeft(u8 volume);
 void AISetStreamVolRight(u8 volume);
 void AISetStreamTrigger(u32 trigger);
@@ -16,8 +17,10 @@ typedef union Gap800A6870PoolNode {
 typedef struct Gap800A6870SleepQueue { u32 head, tail; } Gap800A6870SleepQueue;
 typedef struct Gap800A6870Pools {
     u8* framebuffer;
-    u8 _pad4[0x48];
-    u32* heads;
+    u8 _pad4[0x8];
+    /* 0x0C */ GXRenderModeObj* renderMode; /* points at renderModeObj */
+    /* 0x10 */ GXRenderModeObj renderModeObj; /* GXNtsc480Int adjusted for overscan */
+    u32* heads; /* 0x4C */
     u8 _pad50[0xC];
     Gap800A6870SleepQueue waiters; /* 0x5C */
     u8 _pad64[0x31C];
@@ -167,6 +170,16 @@ void fn_800A7D4C(s32 index, Gap800A6870PoolNode* node);
 void fn_800A7D7C(Gap800A6870PoolNode* nodes, u32 count);
 void fn_800A7DB0(void);
 void fn_800A7E00(void);
+extern GXRenderModeObj GXNtsc480Int;
+void GXAdjustForOverscan(GXRenderModeObj* rIn, GXRenderModeObj* rOut, u16 horiz, u16 vert);
+void VIConfigure(const GXRenderModeObj* mode);
+void VIWaitForRetrace(void);
+void GXSetPixelFmt(s32 pixelFormat, s32 zFormat);
+void GXSetDispCopySrc(u16 left, u16 top, u16 width, u16 height);
+void GXSetDispCopyDst(u16 width, u16 height);
+u32 GXSetDispCopyYScale(f32 vertScale);
+void GXSetScissor(u32 left, u32 top, u32 width, u32 height);
+void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[7]);
 void fn_800A7F10(void);
 void initRenderMode(void);
 void fn_800A84C4(void);
