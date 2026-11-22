@@ -137,7 +137,9 @@ void fn_8000B9C8(void* layout);
 void fn_80035750(void* file, void* textures, s32 resourceID);
 void fn_80035838(void);
 void fn_80035A00(void);
-void fn_80035B50(void);
+void fn_80035B50(s32 resourceID);
 void fn_80035CA4(s32 resourceID);
+
+void fn_800ACFB0(void* block); /* frees a heap block */
 
 #endif // !__UNKNOWN_gap_80032038_H_

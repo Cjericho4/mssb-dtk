@@ -344,12 +344,6 @@ void fn_80035A00(void) {
     return;
 }
 
-// .text:0x80035B50 size:0x154
-void fn_80035B50(void) {
-    return;
-}
-
-// .text:0x80035CA4 size:0x130
 /* Index of the slot holding resource `resourceID` in lbl_8023D6C0, or -1 (fn_80035DD4's body). */
 static inline s32 findResourceSlot(s32 resourceID) {
     s32 i;
@@ -362,6 +356,23 @@ static inline s32 findResourceSlot(s32 resourceID) {
     return -1;
 }
 
+// .text:0x80035B50 size:0x154
+// Frees the file of the UI slot that holds resource `resourceID`, if any, and releases the slot
+// (clears its pointers and id, resets its matrix).
+void fn_80035B50(s32 resourceID) {
+    s32 slot = findResourceSlot(resourceID);
+
+    if (slot != -1) {
+        lbl_8023D6C0[slot] = -1;
+        fn_800ACFB0(lbl_803C4BE0[slot].file);
+        lbl_803C4BE0[slot].file = NULL;
+        lbl_803C4BE0[slot].textures = NULL;
+        lbl_803C4BE0[slot].layout = NULL;
+        PSMTXIdentity(lbl_803C4BE0[slot].matrix);
+    }
+}
+
+// .text:0x80035CA4 size:0x130
 // Releases the UI slot that holds resource `resourceID`, if any: clears its file pointers and
 // id and resets its matrix.
 void fn_80035CA4(s32 resourceID) {
