@@ -77,7 +77,11 @@ extern Gap80008E00Config lbl_80110080;
 void PrepFilesToBeLoaded(void);
 void fn_800097A0(void);
 void interpolatePointsUnknown(void);
-void BezierInterpolate(void);
+typedef struct Gap80008E00Vec2 {
+    f32 x;
+    f32 y;
+} Gap80008E00Vec2;
+void BezierInterpolate(f32 t, Gap80008E00Vec2* out, Gap80008E00Vec2* p0, Gap80008E00Vec2* p1, Gap80008E00Vec2* p2, Gap80008E00Vec2* p3);
 s32 fn_8000A094(s32 value);
 void fn_8000A0AC(void);
 void interpolatePointsBezier_Vec2s(void);

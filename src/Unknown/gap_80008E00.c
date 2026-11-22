@@ -98,8 +98,19 @@ void interpolatePointsUnknown(void) {
 }
 
 // .text:0x8000A00C size:0x88
-void BezierInterpolate(void) {
-    return;
+// Evaluates the cubic Bezier curve through control points p0..p3 at t (0..1) into out.
+void BezierInterpolate(f32 t, Gap80008E00Vec2* out, Gap80008E00Vec2* p0, Gap80008E00Vec2* p1, Gap80008E00Vec2* p2, Gap80008E00Vec2* p3) {
+    f32 t2 = t * t;
+    f32 t3 = t2 * t;
+
+    /* FAKEMATCH: the Bernstein weights must be written out in each component's expression;
+       holding them in locals changes the float register allocation. */
+#define BEZIER_AXIS(axis)                                                                   \
+    (p0->axis * (-t3 + 3.0f * t2 + -3.0f * t + 1.0f) + p1->axis * (3.0f * t3 + -6.0f * t2 + 3.0f * t) + \
+     p2->axis * (-3.0f * t3 + 3.0f * t2) + t3 * p3->axis)
+    out->x = BEZIER_AXIS(x);
+    out->y = BEZIER_AXIS(y);
+#undef BEZIER_AXIS
 }
 
 // .text:0x8000A094 size:0x18
