@@ -248,12 +248,12 @@ BOOL fn_800B0008(u32 size) {
         second = 0;
         secondSize = 0;
     }
-    fn_800B0230(ring->unk14, firstSize);
+    fn_800B0230((u8*)ring->unk14, firstSize);
     state = &lbl_803C79D4;
     while (state->busy != 0) {
     }
     if (secondSize != 0) {
-        fn_800B0230(second, secondSize);
+        fn_800B0230((u8*)second, secondSize);
         while (state->busy != 0) {
         }
     }
@@ -300,12 +300,12 @@ BOOL fn_800B0134(u32 size) {
     }
     OSRestoreInterrupts(enabled);
     if (size >= firstSize) {
-        fn_800B03F4(first, size);
+        fn_800B03F4((u8*)first, size);
     } else {
-        fn_800B03F4(first, firstSize);
+        fn_800B03F4((u8*)first, firstSize);
         while (lbl_803C79D4.busy != 0) {
         }
-        fn_800B03F4(second, secondSize);
+        fn_800B03F4((u8*)second, secondSize);
     }
     while (lbl_803C79D4.busy != 0) {
     }
@@ -316,14 +316,52 @@ BOOL fn_800B0134(u32 size) {
 }
 
 // .text:0x800B0230 size:0x160
-void fn_800B0230(u32 address, u32 size) {
-    return;
+// Starts reading `size` bytes from the ring's ARAM buffer into memory at `address`, as two ARQ
+// requests when the read wraps past the end. Sets busy to 3 instead if the read would pass the
+// write cursor.
+void fn_800B0230(u8* address, u32 size) {
+    u32 firstSize;
+    u32 secondSize;
+    u32 endPos;
+    Gap800AD780State* state = &lbl_803C79D4;
+
+    if (size != 0) {
+        endPos = state->readCursor + size;
+        if (endPos > state->end) {
+            firstSize = state->end - state->readCursor;
+            secondSize = size - firstSize;
+        } else {
+            firstSize = size;
+            secondSize = 0;
+        }
+        if (secondSize != 0) {
+            endPos = state->start + secondSize;
+        }
+        if ((state->writeCursor > state->readCursor && endPos > state->writeCursor) ||
+            (state->writeCursor < state->readCursor && endPos > state->writeCursor && secondSize != 0)) {
+            state->busy = 3;
+        } else {
+            state->readStep = size;
+            state->busy = 2;
+            DCInvalidateRange(address, firstSize);
+            ARQPostRequest(&lbl_803C78C4[0], 0, 1, 1, state->readCursor, (u32)address, firstSize, fn_800B0390);
+            DCInvalidateRange(address, firstSize);
+            if (secondSize != 0) {
+                while (state->busy != 0) {
+                }
+                state->busy = 2;
+                DCInvalidateRange(address + firstSize, secondSize);
+                ARQPostRequest(&lbl_803C78C4[1], 0, 1, 1, state->start, (u32)address + firstSize, secondSize, fn_800B0390);
+                DCInvalidateRange(address + firstSize, secondSize);
+            }
+        }
+    }
 }
 
 // .text:0x800B0390 size:0x64
 // Finishes a read from the ring: advances the read cursor by readStep (wrapping at the end),
 // updates the fill and total counters and clears the busy flag.
-void fn_800B0390(void) {
+void fn_800B0390(u32 request) {
     lbl_803C79D4.readCursor += lbl_803C79D4.readStep;
     if (lbl_803C79D4.readCursor >= lbl_803C79D4.end) {
         lbl_803C79D4.readCursor -= lbl_803C79D4.size;
@@ -334,14 +372,55 @@ void fn_800B0390(void) {
 }
 
 // .text:0x800B03F4 size:0x18C
-void fn_800B03F4(u32 address, u32 size) {
-    return;
+// Starts writing `size` bytes from memory at `address` into the ring's ARAM buffer, as two ARQ
+// requests when the write wraps past the end. Sets busy to 3 instead if the write would pass
+// the read cursor; hangs if the ring is overfull.
+void fn_800B03F4(u8* address, u32 size) {
+    Gap800AD780State* state = &lbl_803C79D4;
+    u32 firstSize;
+    u32 secondSize;
+    u32 endPos;
+
+    if (state->writeCursor + size > state->end) {
+        firstSize = state->end - state->writeCursor;
+        secondSize = size - firstSize;
+    } else {
+        firstSize = size;
+        secondSize = 0;
+    }
+    if (secondSize != 0) {
+        endPos = state->start + secondSize;
+    } else {
+        endPos = state->writeCursor + size;
+    }
+    if ((state->writeCursor > state->readCursor && endPos > state->readCursor && secondSize != 0) ||
+        (state->writeCursor < state->readCursor && endPos > state->readCursor)) {
+        state->busy = 3;
+    } else {
+        if (lbl_803C79D4.filled > lbl_803C79D4.size) {
+            for (;;) {
+            }
+        }
+        state->writeStep = size;
+        lbl_803CC1A8++;
+        state->busy = 1;
+        DCFlushRangeNoSync(address, firstSize);
+        ARQPostRequest(&lbl_803C7994[0], 0, 0, 1, (u32)address, state->writeCursor, firstSize, fn_800B0580);
+        if (secondSize != 0) {
+            while (state->busy != 0) {
+            }
+            state->busy = 1;
+            DCFlushRangeNoSync(address + firstSize, secondSize);
+            ARQPostRequest(&lbl_803C7994[1], 0, 0, 1, (u32)address + firstSize, state->start, secondSize,
+                           fn_800B0580);
+        }
+    }
 }
 
 // .text:0x800B0580 size:0x64
 // Finishes a write to the ring: advances the write cursor by writeStep (wrapping at the end),
 // updates the total and fill counters and clears the busy flag.
-void fn_800B0580(void) {
+void fn_800B0580(u32 request) {
     lbl_803C79D4.writeCursor += lbl_803C79D4.writeStep;
     if (lbl_803C79D4.writeCursor >= lbl_803C79D4.end) {
         lbl_803C79D4.writeCursor -= lbl_803C79D4.size;

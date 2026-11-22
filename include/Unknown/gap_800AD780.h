@@ -82,7 +82,7 @@ extern s32 lbl_803CC19C;
 extern s32 lbl_803CC1D8[2];
 /* A ring buffer with a read side and a write side (stream audio). */
 typedef struct Gap800AD780State {
-    u8 _pad0[4];
+    /* 0x00 */ u32 start;      /* ARAM address of the buffer */
     /* 0x04 */ u32 end;        /* address past the buffer */
     /* 0x08 */ u32 readCursor;
     /* 0x0C */ u32 writeCursor;
@@ -144,14 +144,22 @@ u8 fn_800AFFB0(void);
 void fn_800AFFC0(u32 count);
 BOOL fn_800B0008(u32 size);
 BOOL fn_800B0134(u32 size);
-void fn_800B0230(u32 address, u32 size);
+void fn_800B0230(u8* address, u32 size);
+typedef struct Gap800AD780ARQRequest { u8 _pad0[0x20]; } Gap800AD780ARQRequest; /* ARQRequest */
+extern Gap800AD780ARQRequest lbl_803C78C4[2]; /* read requests; start of a 0xD0-byte block */
+extern Gap800AD780ARQRequest lbl_803C7994[2]; /* write requests */
+extern u8 lbl_803CC1A8; /* writes posted */
+void ARQPostRequest(Gap800AD780ARQRequest* request, u32 owner, u32 type, u32 priority, u32 source,
+                    u32 dest, u32 length, void (*callback)(u32 request));
+void DCInvalidateRange(void* address, u32 size);
+void DCFlushRangeNoSync(void* address, u32 size);
 void* memset(void* dst, int value, unsigned long count);
-void fn_800B0390(void);
-void fn_800B03F4(u32 address, u32 size);
+void fn_800B0390(u32 request);
+void fn_800B03F4(u8* address, u32 size);
 void fn_800A6D10(u32 count); /* gap_800A6870.h */
 BOOL OSDisableInterrupts(void);
 BOOL OSRestoreInterrupts(BOOL enabled);
-void fn_800B0580(void);
+void fn_800B0580(u32 request);
 void fn_800B05E4(void);
 void makeLookAtMatrix(void);
 void soundQuit(void);
