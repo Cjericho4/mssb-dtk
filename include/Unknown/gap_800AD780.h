@@ -88,10 +88,10 @@ typedef struct Gap800AD780State {
     /* 0x0C */ u32 writeCursor;
     /* 0x10 */ u32 size;
     /* 0x14 */ u32 filled;     /* bytes written and not yet read */
-    /* 0x18 */ u32 writeStep;
-    /* 0x1C */ u32 totalWritten;
+    /* 0x18 */ volatile u32 writeStep;
+    /* 0x1C */ volatile u32 totalWritten;
     /* 0x20 */ volatile u32 totalRead; /* updated from the transfer callback */
-    /* 0x24 */ u32 readStep;
+    /* 0x24 */ volatile u32 readStep;
     /* 0x28 */ u8 unk28;
     /* 0x29 */ volatile u8 busy; /* cleared from the transfer callbacks; polled in busy-wait loops */
 } Gap800AD780State;

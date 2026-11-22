@@ -198,8 +198,6 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | starMenu | task pointer copy and +12 index folding; see the "Non-matching" note in the function |
 | SndFree | registers only; see the "Non-matching" note in the function |
 | SndAlloc | registers only; see the "Non-matching" note in the function |
-| fn_800B0390 | registers only (first address load r5 vs r6); see the "Non-matching" note in the function |
-| fn_800B0580 | registers only (first address load r5 vs r6); see the "Non-matching" note in the function |
 | fn_800BDFE0 | registers only (loop counter / table pointer); see the "Non-matching" note in the function |
 | fn_800BE09C | one register (state address for the hook load); see the "Non-matching" note in the function |
 | challengeRelated | one instruction (li r30,0 vs mr r30,r31); see the "Non-matching" note in the function |
