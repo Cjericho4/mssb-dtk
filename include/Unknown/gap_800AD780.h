@@ -25,7 +25,8 @@ extern u16 lbl_803CC1B2;
 struct Gap800A97D0Block; /* owned by gap_800A97D0.h */
 void fn_800ACFB0(struct Gap800A97D0Block* block);
 typedef struct Gap800AD780Ring {
-    u8 _pad0[0x8];
+    /* 0x00 */ u32 start;
+    /* 0x04 */ u32 length;
     /* 0x08 */ struct Gap800A97D0Block* block;
     u32 end;
     u32 cursor;
@@ -92,7 +93,7 @@ typedef struct Gap800AD780State {
     /* 0x20 */ u32 totalRead;
     /* 0x24 */ u32 readStep;
     /* 0x28 */ u8 unk28;
-    /* 0x29 */ u8 busy;
+    /* 0x29 */ volatile u8 busy; /* cleared from the transfer callbacks; polled in busy-wait loops */
 } Gap800AD780State;
 extern Gap800AD780State lbl_803C79D4;
 void fn_800A63C8(void);
@@ -100,7 +101,11 @@ void fn_800A63C8(void);
 extern u8 lbl_803CC17D;
 
 typedef struct Gap800AD780LoadStatus {
-    u8 _pad0[0x722];
+    u8 _pad0[0x708];
+    /* 0x708 */ u32 readCursor; /* next loaded byte to hand out */
+    u8 _pad70C[0x4];
+    /* 0x710 */ u32 filled;     /* loaded bytes not yet consumed */
+    u8 _pad714[0x722 - 0x714];
     /* 0x722 */ s8 error; /* 0 none, -1 retry, other values fatal */
 } Gap800AD780LoadStatus;
 extern Gap800AD780LoadStatus lbl_803C6CF8; /* view of the disc loader state */
@@ -138,10 +143,13 @@ void fn_800AFD4C(void);
 u8 fn_800AFFB0(void);
 void fn_800AFFC0(u32 count);
 void fn_800B0008(void);
-void fn_800B0134(void);
+BOOL fn_800B0134(u32 size);
 void fn_800B0230(void);
 void fn_800B0390(void);
-void fn_800B03F4(void);
+void fn_800B03F4(u32 address, u32 size);
+void fn_800A6D10(u32 count); /* gap_800A6870.h keeps a (void) stub prototype */
+BOOL OSDisableInterrupts(void);
+BOOL OSRestoreInterrupts(BOOL enabled);
 void fn_800B0580(void);
 void fn_800B05E4(void);
 void makeLookAtMatrix(void);

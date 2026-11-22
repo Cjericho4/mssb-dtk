@@ -230,8 +230,48 @@ void fn_800B0008(void) {
 }
 
 // .text:0x800B0134 size:0xFC
-void fn_800B0134(void) {
-    return;
+// Feeds `size` loaded bytes to the stream ring, in two pieces when they wrap past the end of the
+// lbl_803C7A00 buffer, waits for each transfer to finish and consumes them from the loader.
+BOOL fn_800B0134(u32 size) {
+    BOOL enabled;
+    u32 firstSize;
+    u32 secondSize;
+    u32 first;
+    u32 second;
+    u32 cursor;
+    u32 start;
+
+    while (lbl_803C6CF8.filled < size) {
+    }
+    enabled = OSDisableInterrupts();
+    cursor = lbl_803C6CF8.readCursor;
+    start = lbl_803C7A00.start;
+    if (cursor + size < start + lbl_803C7A00.length) {
+        first = cursor;
+        firstSize = size;
+        second = 0;
+        secondSize = 0;
+    } else {
+        firstSize = start + lbl_803C7A00.length - cursor;
+        first = cursor;
+        second = start;
+        secondSize = size - firstSize;
+    }
+    OSRestoreInterrupts(enabled);
+    if (size >= firstSize) {
+        fn_800B03F4(first, size);
+    } else {
+        fn_800B03F4(first, firstSize);
+        while (lbl_803C79D4.busy != 0) {
+        }
+        fn_800B03F4(second, secondSize);
+    }
+    while (lbl_803C79D4.busy != 0) {
+    }
+    if (size != 0) {
+        fn_800A6D10(size);
+    }
+    return TRUE;
 }
 
 // .text:0x800B0230 size:0x160
@@ -254,7 +294,7 @@ void fn_800B0390(void) {
 }
 
 // .text:0x800B03F4 size:0x18C
-void fn_800B03F4(void) {
+void fn_800B03F4(u32 address, u32 size) {
     return;
 }
 
