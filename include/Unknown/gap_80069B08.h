@@ -32,12 +32,18 @@ typedef struct Gap80069B08ScoutFlags {
    headers declare starMissionCompletionTracker with different types, so this unit cannot
    include the owning one yet; missions[335] spans the 54 per-character records and the
    0x0AF8..0x440C area in one array. */
+typedef struct Gap80069B08MissionPair { /* starMissionTrackingPair */
+    /* 0x0 */ u8 status; /* top bit set = star earned (fn_8006CDC0) */
+    /* 0x1 */ u8 shownOnPauseMenu;
+} Gap80069B08MissionPair;
 typedef struct Gap80069B08Mission {
     /* 0x00 */ Gap80069B08ScoutFlags* scoutFlags;
     /* 0x04 */ u8 challengeCaptain;
     /* 0x05 */ s8 variantClassification;
     /* 0x06 */ u8 scoutFlagsAchieved;
-    u8 _pad7[0x31 - 0x7];
+    u8 _pad7[0x2];
+    /* 0x09 */ Gap80069B08MissionPair inGameMissions[10];
+    u8 _pad1D[0x31 - 0x1D];
     /* 0x31 */ s8 state; /* 1 = recruited */
     u8 _pad32[0x2];
 } Gap80069B08Mission;
@@ -141,7 +147,7 @@ extern s16 lbl_8010B444[][11]; /* [variant classification][stars earned 0..10] *
 BOOL challengeStarRelatedInd(s32 charID, s32 mission);
 s32 challengeRelated(s32 charID);
 void determineIfMissionDescriptionIsShown(void);
-void fn_8006CDC0(void);
+s32 fn_8006CDC0(s32 charID);
 typedef struct Gap80069B08Audio {
     u8 _pad0[0xCF69];
     /* 0xCF69 */ u8 unkCF69;

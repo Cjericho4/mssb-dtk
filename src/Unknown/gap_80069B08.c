@@ -316,8 +316,25 @@ void determineIfMissionDescriptionIsShown(void) {
 }
 
 // .text:0x8006CDC0 size:0xFC
-void fn_8006CDC0(void) {
-    return;
+// Number of a character's ten in-game star missions whose status has the top bit set (always 0
+// for colour variants).
+s32 fn_8006CDC0(s32 charID) {
+    Gap80069B08Tracker* tracker = &starMissionCompletionTracker;
+    Gap80069B08Mission* mission;
+    s32 count;
+    s32 i;
+
+    if (lbl_800E8558[charID].isBase == 0) {
+        return 0;
+    }
+    mission = &tracker->missions[charID];
+    count = 0;
+    for (i = 0; i < 10; i++) {
+        if ((s8)mission->inGameMissions[i].status < 0) {
+            count++;
+        }
+    }
+    return count;
 }
 
 // .text:0x8006CEBC size:0xB0
