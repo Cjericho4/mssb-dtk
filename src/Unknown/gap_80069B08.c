@@ -197,8 +197,19 @@ void challengeDrawStarsOnMissionMenu(void) {
 }
 
 // .text:0x8006C5CC size:0xF8
-void fn_8006C5CC(void) {
-    return;
+// TRUE once at least 28 characters outside captain 5's team are recruited in challenge mode.
+BOOL fn_8006C5CC(void) {
+    s32 count = 0;
+    s32 i;
+
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        /* FAKEMATCH: the (s32) cast gives the target's signed compare of the captain byte */
+        if (starMissionCompletionTracker.missions[i].state == 1 &&
+            (s32)starMissionCompletionTracker.missions[i].challengeCaptain != 5) {
+            count++;
+        }
+    }
+    return count >= 28;
 }
 
 // .text:0x8006C6C4 size:0xD8
