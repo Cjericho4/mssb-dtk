@@ -73,12 +73,6 @@ void fn_8001B308(void) {
     return;
 }
 
-// .text:0x8001B35C size:0x17C
-void fn_8001B35C(void) {
-    return;
-}
-
-// .text:0x8001B4D8 size:0x114
 /* Actor bone index of bone id `id` on an animation slot's model, 0xFFFF if there is none. */
 static inline s32 animBoneIndex(Gap8001196CAnim* anim, s32 id) {
     if (anim != NULL) {
@@ -87,6 +81,70 @@ static inline s32 animBoneIndex(Gap8001196CAnim* anim, s32 id) {
     return 0xFFFF;
 }
 
+// .text:0x8001B35C size:0x17C
+// Height of one of a slot's bones (part 0, 1, 2 = bone id 3, 2, 1) above the slot's position, in
+// half-unit steps: 1, 2, ... for heights below 0 (down to -30) and -1, -2, ... from 0.5 up (below
+// 30); 0 otherwise or when the slot is empty.
+s32 fn_8001B35C(s32 slot, s32 part) {
+    Gap8001196CAnim* anim = g_hugeAnimStruct.slotPtrs[slot];
+    Vec pos;
+    s32 bone = 1;
+    s32 steps = 0;
+    s32 boneIndex;
+    f32 height;
+    f32 limit;
+
+    if (anim == NULL) {
+        return 0;
+    }
+    switch (part) {
+    case 1:
+        bone = 2;
+        break;
+    case 0:
+        bone = 3;
+        break;
+    case 2:
+        bone = 1;
+        break;
+    }
+    /* FAKEMATCH: the target repeats the NULL test here (two dead `beq`s). */
+    if (anim != NULL) {
+        boneIndex = animBoneIndex(anim, bone);
+        if (boneIndex == 0xFFFF) {
+            height = 0.0f;
+        } else {
+            fn_800B2C44(((Gap8001196CActorTable*)g_hugeAnimStruct.actorEntries)->records[anim->blockIndex].slot.actor,
+                        boneIndex, &pos);
+            height = pos.y;
+            height += anim->position.y;
+        }
+    }
+    height -= anim->position.y;
+    if (height < 0.0f && height >= -30.0f) {
+        steps = 1;
+        limit = -0.5f;
+        while (TRUE) {
+            if (height > limit) {
+                break;
+            }
+            limit -= 0.5f;
+            steps++;
+        }
+    } else if (height >= 0.5f && height < 30.0f) {
+        limit = 0.5f;
+        while (TRUE) {
+            if (height < limit) {
+                break;
+            }
+            limit += 0.5f;
+            steps--;
+        }
+    }
+    return steps;
+}
+
+// .text:0x8001B4D8 size:0x114
 /* Reads the root motion of actor record `index` into `delta` and stores its root bone indices. */
 static inline void readRootMotion(Gap8001196CActorTable* table, u16 index, u16 bone, u16 bone2, Vec* delta) {
     fn_800B2C44(table->records[index].slot.actor, table->records[index].slot.actor->unk_0x80, delta);
