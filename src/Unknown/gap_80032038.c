@@ -158,8 +158,29 @@ void fn_80033A24(void) {
 }
 
 // .text:0x80033B58 size:0x170
-void fn_80033B58(void) {
-    return;
+// Binds texture `index` of an archive to texture map 1 for TEV stage 0 (linear filtering, the
+// entry's LOD range, the caller's wrap modes), loading its palette into TLUT 0 when it has one.
+// With no archive the stage just uses texture map 0.
+void fn_80033B58(Gap80032038Textures* textures, s32 index, s32 wrapS, s32 wrapT) {
+    Gap80032038TexObj texObj;
+    Gap80032038TlutObj tlutObj;
+    Gap80032038TexEntry* entry;
+
+    if (textures == NULL) {
+        GXSetTevOrder(0, 0, 0, 4);
+        return;
+    }
+    GXSetTevOrder(0, 0, 1, 4);
+    entry = &textures->entries[textures->entries[index].link];
+    if (entry->tlut != NULL) {
+        GXInitTexObjCI(&texObj, entry->image, entry->width, entry->height, entry->format, wrapS, wrapT, 0, 0);
+        GXInitTlutObj(&tlutObj, entry->tlut, entry->tlutFormat, entry->tlutEntries);
+        GXLoadTlut(&tlutObj, 0);
+    } else {
+        GXInitTexObj(&texObj, entry->image, entry->width, entry->height, entry->format, wrapS, wrapT, 0);
+    }
+    GXInitTexObjLOD(&texObj, 1, 1, entry->minLod, entry->maxLod, entry->lodBias, 0, 0, 0);
+    GXLoadTexObj(&texObj, 1);
 }
 
 // .text:0x80033CC8 size:0x29C

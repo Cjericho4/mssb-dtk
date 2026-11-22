@@ -51,7 +51,45 @@ BOOL fn_80033928(u8 id);
 void fn_80033964(Gap80032038Obj* obj);
 Gap80032038Obj* fn_800339F0(Gap80032038Obj* obj, u8 id);
 void fn_80033A24(void);
-void fn_80033B58(void);
+/* One texture of a converted texture archive (convertTextureHeader; Gap8000F8F4TexEntry in
+   gap_8000F8F4.h is the same record). */
+typedef struct Gap80032038TexEntry {
+    /* 0x00 */ void* image;
+    /* 0x04 */ void* tlut; /* NULL for a direct-colour texture */
+    /* 0x08 */ u16 height;
+    /* 0x0A */ u16 width;
+    /* 0x0C */ u8 wrapS;
+    /* 0x0D */ u8 wrapT;
+    /* 0x0E */ u8 minFilter;
+    /* 0x0F */ u8 magFilter;
+    /* 0x10 */ f32 lodBias;
+    u8 _pad14;
+    /* 0x15 */ u8 minLod;
+    /* 0x16 */ u8 maxLod;
+    /* 0x17 */ u8 format;
+    /* 0x18 */ u16 tlutEntries;
+    /* 0x1A */ u8 tlutFormat;
+    u8 _pad1B;
+    /* 0x1C */ u16 link; /* index of the entry that holds this slot's image */
+    u8 _pad1E[2];
+} Gap80032038TexEntry;
+STATIC_ASSERT(sizeof(Gap80032038TexEntry) == 0x20);
+typedef struct Gap80032038Textures {
+    u8 _pad0[4];
+    /* 0x4 */ Gap80032038TexEntry entries[1];
+} Gap80032038Textures;
+typedef struct Gap80032038TexObj { u32 words[8]; } Gap80032038TexObj;   /* GXTexObj */
+typedef struct Gap80032038TlutObj { u32 words[3]; } Gap80032038TlutObj; /* GXTlutObj */
+void GXSetTevOrder(s32 stage, s32 coord, s32 map, s32 color);
+void GXInitTexObj(Gap80032038TexObj* obj, void* image, u16 width, u16 height, s32 format, s32 wrapS, s32 wrapT, u8 mipmap);
+void GXInitTexObjCI(Gap80032038TexObj* obj, void* image, u16 width, u16 height, s32 format, s32 wrapS, s32 wrapT,
+                    u8 mipmap, u32 tlutName);
+void GXInitTlutObj(Gap80032038TlutObj* obj, void* lut, s32 format, u16 entries);
+void GXLoadTlut(Gap80032038TlutObj* obj, u32 tlutName);
+void GXInitTexObjLOD(Gap80032038TexObj* obj, s32 minFilter, s32 magFilter, f32 minLod, f32 maxLod, f32 lodBias,
+                     u8 biasClamp, u8 edgeLod, s32 maxAniso);
+void GXLoadTexObj(Gap80032038TexObj* obj, s32 map);
+void fn_80033B58(Gap80032038Textures* textures, s32 index, s32 wrapS, s32 wrapT);
 void fn_80033CC8(void);
 void PSMTXRotRad(f32 m[3][4], char axis, f32 radians);
 void PSMTXConcat(f32 a[3][4], f32 b[3][4], f32 out[3][4]);
