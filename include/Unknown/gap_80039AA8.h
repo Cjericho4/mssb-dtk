@@ -3,9 +3,23 @@
 
 #include "mssbTypes.h"
 typedef struct Gap80039AA8Position { f32 x, y; } Gap80039AA8Position;
+typedef struct Gap80039AA8Vec { f32 x, y, z; } Gap80039AA8Vec; /* Vec */
+/* One ground mark (a quad on the field): centre and two edge vectors. */
+typedef struct Gap80039AA8Mark {
+    /* 0x00 */ Gap80039AA8Vec pos;
+    /* 0x0C */ Gap80039AA8Vec along; /* facing direction scaled by the owner's positions[].y */
+    /* 0x18 */ Gap80039AA8Vec across; /* perpendicular, scaled by the owner's positions[].x */
+    /* 0x24 */ u8 unk_0x24; /* 0xFF when added */
+    /* 0x25 */ u8 owner;    /* index into State.positions */
+    /* 0x26 */ u8 unk_0x26; /* caller's flag */
+    u8 _pad27;
+} Gap80039AA8Mark;
+STATIC_ASSERT(sizeof(Gap80039AA8Mark) == 0x28);
+#define GAP80039AA8_NUM_MARKS 64
 typedef struct Gap80039AA8State {
-    u8 _pad0[0xA00];
-    u16 countA00, countA02;
+    /* 0x000 */ Gap80039AA8Mark marks[GAP80039AA8_NUM_MARKS]; /* ring buffer */
+    /* 0xA00 */ u16 countA00; /* next mark to write */
+    /* 0xA02 */ u16 countA02; /* oldest mark */
     u8 _padA04[0x2BC];
     u8 flags[13]; /* 0xCC0 */
     u8 _padCCD[3];
@@ -27,6 +41,7 @@ typedef struct Gap80039AA8Table {
 extern Gap80039AA8Table lbl_800F7A40;
 extern Gap80039AA8Table lbl_800F7AE0; /* shadow pass: the captured frame as a texture */
 extern u8 lbl_803CB828[3];
+extern f32 lbl_803CB82C; /* height given to a mark's `along` vector (-0.001) */
 typedef struct Gap80039AA8Screen {
     /* 0x0 */ f32 unk0;
     u8 _pad4[0x4];
@@ -75,7 +90,9 @@ void fn_8003A4C8(void);
 s32 fn_8003A538(void);
 void fn_8003A540(s32 value);
 void fn_8003A548(s32 value);
-void fn_8003A550(void);
+f32 PSVECNormalize(Gap80039AA8Vec* src, Gap80039AA8Vec* dst);
+void PSVECScale(Gap80039AA8Vec* src, Gap80039AA8Vec* dst, f32 scale);
+void fn_8003A550(s32 owner, Gap80039AA8Vec* pos, Gap80039AA8Vec* dir, s32 flag);
 void fn_8003A688(s32 index, f32 x, f32 y);
 void fn_8003A6B0(void);
 void fn_8003A848(u8 a, u8 b, u8 c);

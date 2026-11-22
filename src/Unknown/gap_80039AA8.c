@@ -165,8 +165,33 @@ void fn_8003A548(s32 value) {
 }
 
 // .text:0x8003A550 size:0x138
-void fn_8003A550(void) {
-    return;
+// Adds a ground mark (the game module calls this for a character's foot touching the ground) for
+// `owner` at pos facing dir, only when marks are on: the two edge vectors are dir normalised and
+// its perpendicular, sized from the owner's positions[] entry. The ring holds 64 marks; when it
+// is full the oldest one is dropped.
+void fn_8003A550(s32 owner, Gap80039AA8Vec* pos, Gap80039AA8Vec* dir, s32 flag) {
+    s32 slot = lbl_802D3D80.countA00;
+    f32 z;
+
+    if (lbl_802D3D80.mode != 0) {
+        lbl_802D3D80.marks[slot].owner = owner;
+        lbl_802D3D80.marks[slot].pos = *pos;
+        PSVECNormalize(dir, &lbl_802D3D80.marks[slot].along);
+        PSVECScale(&lbl_802D3D80.marks[slot].along, &lbl_802D3D80.marks[slot].across,
+                   lbl_802D3D80.positions[owner].x);
+        z = -lbl_802D3D80.marks[slot].across.z;
+        lbl_802D3D80.marks[slot].across.z = lbl_802D3D80.marks[slot].across.x;
+        lbl_802D3D80.marks[slot].across.x = z;
+        PSVECScale(&lbl_802D3D80.marks[slot].along, &lbl_802D3D80.marks[slot].along,
+                   lbl_802D3D80.positions[owner].y);
+        lbl_802D3D80.marks[slot].along.y = lbl_803CB82C;
+        lbl_802D3D80.marks[slot].unk_0x24 = 0xFF;
+        lbl_802D3D80.marks[slot].unk_0x26 = flag;
+        slot = (slot + 1) % GAP80039AA8_NUM_MARKS;
+        lbl_802D3D80.countA00 = slot;
+        lbl_802D3D80.countA02 =
+            (lbl_802D3D80.countA02 + (lbl_802D3D80.countA00 == lbl_802D3D80.countA02)) % GAP80039AA8_NUM_MARKS;
+    }
 }
 
 // .text:0x8003A688 size:0x28
