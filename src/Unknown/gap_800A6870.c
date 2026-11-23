@@ -401,11 +401,11 @@ void fn_800A84C4(void) {
 }
 
 // .text:0x800A8518 size:0x19C
-// Music stream command: 1, 2 and 3 call fn_800A88D8 with 1, 2 and 0; 4 and 5 step to the next
-// / previous queued stream (cancelling the disc stream first when one is playing, which
-// finishes in fn_800A9034 / fn_800A8FDC). Returns 0 while the player is busy (state 3), else 1;
-// with nothing queued it does nothing.
-s32 fn_800A8518(s32 command) {
+/* Music stream command: 1, 2 and 3 call fn_800A88D8 with 1, 2 and 0; 4 and 5 step to the next
+   / previous queued stream (cancelling the disc stream first when one is playing, which
+   finishes in fn_800A9034 / fn_800A8FDC). Returns 0 while the player is busy (state 3), else 1;
+   with nothing queued it does nothing. */
+static inline s32 streamCommand(s32 command) {
     Gap800A6870Stream* current = lbl_803CC154;
     Gap800A6870Stream* stream;
     BOOL enabled;
@@ -467,9 +467,16 @@ s32 fn_800A8518(s32 command) {
     return 1;
 }
 
+// Sends one music stream command; returns 0 while the player is busy, else 1.
+s32 fn_800A8518(s32 command) {
+    return streamCommand(command);
+}
+
 // .text:0x800A86B4 size:0x1B0
-void fn_800A86B4(void) {
-    return;
+// Sends a music stream command, retrying while the player is busy.
+void fn_800A86B4(s32 command) {
+    while (!streamCommand(command)) {
+    }
 }
 
 // .text:0x800A8864 size:0x14

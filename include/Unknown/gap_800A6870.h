@@ -198,7 +198,7 @@ void fn_800A84C4(void);
 extern Gap800A6870CommandBlock lbl_802EF140; /* cancel before stepping to the previous stream */
 extern Gap800A6870CommandBlock lbl_802EF170; /* cancel before stepping to the next stream */
 s32 fn_800A8518(s32 command);
-void fn_800A86B4(void);
+void fn_800A86B4(s32 command);
 u16 fn_800A8864(void);
 void fn_800A8878(u8 left, u8 right);
 Gap800A6870Stream* fn_800A88C0(void);
