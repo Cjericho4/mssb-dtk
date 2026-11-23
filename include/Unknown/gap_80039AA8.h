@@ -40,7 +40,9 @@ typedef struct Gap80039AA8Table {
     u8 _pad4[0x4];
     /* 0x8 */ u16 height;
     /* 0xA */ u16 width;
-    u8 _padC[0x14];
+    u8 _padC[0x10];
+    /* 0x1C */ u16 unk_0x1C; /* index of the archive texture to draw in this one's place */
+    u8 _pad1E[0x2];
 } Gap80039AA8Table;
 extern Gap80039AA8Table lbl_800F7A40;
 extern Gap80039AA8Table lbl_800F7AE0; /* shadow pass: the captured frame as a texture */
@@ -65,7 +67,7 @@ typedef struct Gap80039AA8Screen {
 } Gap80039AA8Screen;
 extern Gap80039AA8Screen lbl_803C5090;
 
-extern s32 lbl_803CBCA8;
+extern void (*lbl_803CBCA8)(void); /* called for display state 3, when set */
 extern s32 lbl_803CBCB0;
 
 Gap80039AA8Texture* GetUITexture(void);
@@ -93,7 +95,7 @@ void fn_8003A37C(Gap80039AA8Mtx texMtx, s32* tevStage, s32* texCoord, s32* texMa
 void fn_8003A4C8(void);
 s32 fn_8003A538(void);
 void fn_8003A540(s32 value);
-void fn_8003A548(s32 value);
+void fn_8003A548(void (*callback)(void));
 f32 PSVECNormalize(Gap80039AA8Vec* src, Gap80039AA8Vec* dst);
 void PSVECScale(Gap80039AA8Vec* src, Gap80039AA8Vec* dst, f32 scale);
 void fn_8003A550(s32 owner, Gap80039AA8Vec* pos, Gap80039AA8Vec* dir, s32 flag);
@@ -121,7 +123,69 @@ STATIC_ASSERT(sizeof(Gap80039AA8TexEntry) == 0x20);
 void fn_8003A6B0(s32 index, Gap80039AA8TexEntry* tex, f32 x, f32 y);
 void fn_8003A848(u8 a, u8 b, u8 c);
 void fn_8003A85C(u8 mode);
-void fn_8003A8A0(void);
+/* Views of a C3 display object (DODisplayObj) and its headers. */
+typedef struct Gap80039AA8TexArchive { /* converted texture archive */
+    u8 _pad0[0x4];
+    /* 0x4 */ Gap80039AA8Table textures[1];
+} Gap80039AA8TexArchive;
+typedef struct Gap80039AA8PositionHeader { /* DOPositionHeader */
+    /* 0x0 */ void* positionArray;
+    /* 0x4 */ u16 numPositions;
+    /* 0x6 */ u8 quantizeInfo; /* component type << 4 | fraction bits */
+    /* 0x7 */ u8 compCount;
+} Gap80039AA8PositionHeader;
+typedef struct Gap80039AA8TexCoordHeader { /* DOTextureDataHeader */
+    /* 0x0 */ void* texCoordArray;
+    /* 0x4 */ u16 numTexCoords;
+    /* 0x6 */ u8 quantizeInfo;
+    /* 0x7 */ u8 compCount;
+    /* 0x8 */ char* paletteName;
+    /* 0xC */ Gap80039AA8TexArchive* palette;
+} Gap80039AA8TexCoordHeader;
+STATIC_ASSERT(sizeof(Gap80039AA8TexCoordHeader) == 0x10);
+typedef struct Gap80039AA8DisplayState { /* DODisplayState */
+    /* 0x0 */ u8 id; /* GAP80039AA8_STATE_* */
+    u8 _pad1[0x3];
+    /* 0x4 */ u32 setting;
+    /* 0x8 */ void* primitiveList;
+    /* 0xC */ u32 listSize;
+} Gap80039AA8DisplayState;
+STATIC_ASSERT(sizeof(Gap80039AA8DisplayState) == 0x10);
+enum {
+    GAP80039AA8_STATE_TEXTURE = 1,  /* setting: texture index (13 bits), channel (3 bits) */
+    GAP80039AA8_STATE_VTX_DESC = 2, /* setting: two bits of attribute type per attribute */
+    GAP80039AA8_STATE_CALLBACK = 3,
+    GAP80039AA8_STATE_MTX_LOAD = 4 /* C3's matrix-load state; nothing to do in this pass */
+};
+typedef struct Gap80039AA8DisplayHeader { /* DODisplayHeader */
+    /* 0x0 */ void* primitiveBank;
+    /* 0x4 */ Gap80039AA8DisplayState* states;
+    /* 0x8 */ u16 numStates;
+} Gap80039AA8DisplayHeader;
+typedef struct Gap80039AA8DisplayObj { /* DODisplayObj */
+    /* 0x00 */ Gap80039AA8PositionHeader* positionData;
+    /* 0x04 */ void* colorData;
+    /* 0x08 */ Gap80039AA8TexCoordHeader* textureData;
+    /* 0x0C */ void* lightingData;
+    /* 0x10 */ Gap80039AA8DisplayHeader* displayData;
+    /* 0x14 */ u8 numTextureChannels;
+    u8 _pad15[0x3];
+    /* 0x18 */ Gap80039AA8Mtx worldMatrix;
+} Gap80039AA8DisplayObj;
+typedef struct Gap80039AA8VtxDesc { /* GXVtxDescList */
+    /* 0x0 */ s32 attr;
+    /* 0x4 */ s32 type;
+} Gap80039AA8VtxDesc;
+void PSMTXConcat(Gap80039AA8Mtx a, Gap80039AA8Mtx b, Gap80039AA8Mtx ab);
+void GXLoadPosMtxImm(Gap80039AA8Mtx matrix, u32 id);
+void GXSetCurrentMtx(u32 id);
+void GXSetArray(s32 attr, void* base, u8 stride);
+void GXSetVtxAttrFmt(s32 format, s32 attr, s32 count, s32 type, u8 fraction);
+void GXSetNumTexGens(u8 count);
+void GXClearVtxDesc(void);
+void GXSetVtxDescv(Gap80039AA8VtxDesc* list);
+void GXCallDisplayList(void* list, u32 size);
+void fn_8003A8A0(Gap80039AA8DisplayObj* obj, Gap80039AA8Mtx camera, s32 skinned);
 typedef struct Gap80039AA8Color { u8 r, g, b, a; } Gap80039AA8Color; /* GXColor */
 extern u8 lbl_803CBCB4; /* grey level used for the flat material colour */
 void GXSetChanMatColor(s32 channel, Gap80039AA8Color color);

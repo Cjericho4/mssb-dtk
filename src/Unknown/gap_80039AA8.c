@@ -160,8 +160,8 @@ void fn_8003A540(s32 value) {
 }
 
 // .text:0x8003A548 size:0x8
-void fn_8003A548(s32 value) {
-    lbl_803CBCA8 = value;
+void fn_8003A548(void (*callback)(void)) {
+    lbl_803CBCA8 = callback;
 }
 
 // .text:0x8003A550 size:0x138
@@ -237,8 +237,113 @@ void fn_8003A85C(u8 mode) {
 }
 
 // .text:0x8003A8A0 size:0x3F0
-void fn_8003A8A0(void) {
-    return;
+/* Bytes per vertex component of a GX component type (u8 / s8, u16 / s16, f32). */
+static inline u8 componentSize(u8 type) {
+    switch (type) {
+    case 0:
+    case 1:
+        return 1;
+    case 2:
+    case 3:
+        return 2;
+    case 4:
+        return 4;
+    }
+    return 0;
+}
+
+// Draws a display object with only positions and texture coordinates (the shadow / flat
+// passes): loads camera * world as the position matrix, sets the vertex arrays and one
+// texture coordinate generator per channel, then runs the display state list (texture,
+// vertex description, callback) and calls each state's display list.
+void fn_8003A8A0(Gap80039AA8DisplayObj* obj, Gap80039AA8Mtx camera, s32 skinned) {
+    Gap80039AA8VtxDesc list[26];
+    Gap80039AA8Mtx matrix;
+    Gap80039AA8DisplayState* state;
+    s32 attr;
+    s32 i;
+    s32 channel;
+
+    PSMTXConcat(camera, obj->worldMatrix, matrix);
+    GXLoadPosMtxImm(matrix, 0);
+    GXSetCurrentMtx(0);
+    GXSetArray(9, obj->positionData->positionArray,
+               obj->positionData->compCount * componentSize(obj->positionData->quantizeInfo >> 4));
+    GXSetVtxAttrFmt(0, 9, 1, obj->positionData->quantizeInfo >> 4, obj->positionData->quantizeInfo & 0xF);
+    if (obj->textureData != NULL) {
+        for (channel = 0; channel < obj->numTextureChannels; channel++) {
+            Gap80039AA8TexCoordHeader* texCoords = &obj->textureData[channel];
+            u8 size = componentSize(texCoords->quantizeInfo >> 4);
+
+            attr = channel + 13;
+
+            GXSetArray(attr, texCoords->texCoordArray, texCoords->compCount * size);
+            GXSetVtxAttrFmt(0, attr, 1, obj->textureData[channel].quantizeInfo >> 4,
+                            obj->textureData[channel].quantizeInfo & 0xF);
+            GXSetTexCoordGen2(channel, 1, channel + 4, 60, 0, 125);
+        }
+        GXSetNumTexGens(obj->numTextureChannels);
+    } else {
+        GXSetNumTexGens(0);
+    }
+    state = obj->displayData->states;
+    for (i = 0; i < obj->displayData->numStates; i++) {
+        switch (state->id) {
+        case GAP80039AA8_STATE_TEXTURE: {
+            s32 texChannel = (state->setting >> 13) & 7;
+            Gap80039AA8TexArchive* palette = obj->textureData[texChannel].palette;
+
+            SetDisplayStateTexture(&palette->textures[palette->textures[state->setting & 0x1FFF].unk_0x1C],
+                                   texChannel, texChannel);
+            break;
+        }
+        case GAP80039AA8_STATE_VTX_DESC: {
+            s32 count;
+            s32 shift;
+            s32 attr;
+            u32 type;
+
+            GXClearVtxDesc();
+            count = 0;
+            type = state->setting & 3;
+            if (type != 0) {
+                list[0].attr = 0;
+                list[0].type = type;
+                count = 1;
+            }
+            attr = 9;
+            for (shift = 2; shift < 26; shift += 2) {
+                type = (state->setting >> shift) & 3;
+                if (type != 0) {
+                    list[count].attr = attr;
+                    list[count].type = type;
+                    count++;
+                }
+                attr++;
+            }
+            type = (state->setting >> 26) & 3;
+            if (type != 0) {
+                list[count].attr = attr;
+                list[count].type = type;
+                count++;
+            }
+            list[count].attr = 0xFF;
+            GXSetVtxDescv(list);
+            break;
+        }
+        case GAP80039AA8_STATE_CALLBACK:
+            if (lbl_803CBCA8 != NULL) {
+                lbl_803CBCA8();
+            }
+            break;
+        case GAP80039AA8_STATE_MTX_LOAD:
+            break;
+        }
+        if (state->primitiveList != NULL) {
+            GXCallDisplayList(state->primitiveList, state->listSize);
+        }
+        state++;
+    }
 }
 
 // .text:0x8003AC90 size:0xF4
