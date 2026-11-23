@@ -571,3 +571,33 @@ Tried without success (see the notes in each function): fn_80035A00 / fn_80035CA
 offset registers), fn_80031F34 (a countdown copy the target does not coalesce), challengeMapMaybe
 (integer constants loaded inside the loop), fn_800BEA04 (state address re-formed per statement),
 fn_800AD6BC (schedule), fn_800BDFE0 and fn_80062D94 / fn_80062C60 again.
+
+Later the same day (4,306 -> 4,318):
+
+* **A function that is "an earlier function plus a tail" is a call to it, auto-inlined.** The
+  tell is that the copy differs from the stand-alone body only in register / stack-slot
+  details: by-value struct temporaries swap stack slots, a base pointer loses its `mr` copy,
+  loop counters move (fn_8001CE74 = `fn_8001CCC8();` + actor loop). When the earlier function is
+  too big to auto-inline, both are wrappers of one `static inline` (fn_800A8518 / fn_800A86B4
+  share `streamCommand`; the retry loop is `while (!streamCommand(command)) {}`).
+* **The reverse also holds:** two stand-alone twins that differ by one constant may NOT share an
+  inline (fn_80019A60 / fn_8001A25C: the shared inline changed both; duplicated bodies match).
+* **`cmp; beq end; cmp; bne body; b end` at the top = ONE `if (a || b) return;`**, not two ifs
+  (fn_800A88D8). Two separate `if (...) return;` give two plain `beq end`.
+* **Switch compare trees name the cases the source had.** `cmpwi 3; beq; bge end; cmpwi 1; beq;
+  bge case2; b end; b end` is cases 1, 2, 3 plus an empty `case 4: break;` (fn_8003A8A0); the
+  doubled `b end` is the empty case's branch folded next to the default's.
+* **Three stores to the GX FIFO after all three values are computed** = `static inline`
+  GXPosition3f32-style writers; writing the stores in line computes and stores one at a time
+  (fn_80033CC8).
+* **`OSDisableInterrupts` result with no register saved** is simply kept in r3 when no call
+  separates it from `OSRestoreInterrupts`; the tell is that the block avoids r3 (LoadFile).
+* **A variadic wrapper** (`va_start` giving `lis 0x400` for four named GPR arguments) restarts
+  the list before every forwarded call; `va_start` inside the loop matches (fn_8001DD58).
+* **Declaration order still fixes most swaps:** locals take saved registers from r31 down in
+  declaration order (fn_800AD500, fn_80034F50, starMissionRelated2, LoadFile); a hoisted byte
+  load moves to the last register when it has its own `s32` local.
+
+Near-misses of this pass: fn_800AD500 (one temp register), fn_80035838 (pooled strings need the
+`.rodata` split, like fn_80035750), fn_8001CE74 (light set index r0 / r6 inside the inlined
+fn_8001CCC8).
