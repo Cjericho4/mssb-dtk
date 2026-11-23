@@ -529,8 +529,31 @@ void fn_8001CBD4(void) {
 }
 
 // .text:0x8001CCC8 size:0x1AC
+// Sets the scene lighting up: selects the stadium's light set as fn_8001CBD4 does, applies its
+// ambient colour when it has one, and creates the four LIT lights from the runtime lights
+// (constant attenuation, their position and colour).
 void fn_8001CCC8(void) {
-    return;
+    Gap8001B200Light* lights = lbl_80367318;
+    s32 lightSet;
+    s32 i;
+
+    g_hugeAnimStruct.numLights = 4;
+    if (g_d_GameSettings.mode == 7) {
+        lightSet = g_d_GameSettings.unk_0x09 + 7;
+    } else {
+        lightSet = g_d_GameSettings.unk_0x09;
+    }
+    applyLightSet(lightSet);
+    fn_800BD2DC();
+    if (lbl_800F7478[g_d_GameSettings.lightSet].ambient.a != 0) {
+        fn_800BD2CC(1, lbl_800F7478[g_d_GameSettings.lightSet].ambient);
+    }
+    for (i = 0; i < 4; i++) {
+        LITAlloc(&g_hugeAnimStruct.lights[i]);
+        LITInitAttn(g_hugeAnimStruct.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+        LITInitPos(g_hugeAnimStruct.lights[i], lights[i].x, lights[i].y, lights[i].z);
+        LITInitColor(g_hugeAnimStruct.lights[i], lights[i].color);
+    }
 }
 
 // .text:0x8001CE74 size:0x200

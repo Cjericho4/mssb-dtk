@@ -253,10 +253,7 @@ typedef struct Gap8001196CAnimTable {
     /* 0x0064 */ Gap8001196CActorEntry* actorEntries64;
     /* 0x0068 */ Gap8001196CActorEntry* actorEntries68;
     u8 _pad6C[0xAC - 0x6C];
-    /* 0x00AC */ void* unkAC;
-    /* 0x00B0 */ void* unkB0;
-    /* 0x00B4 */ void* unkB4;
-    /* 0x00B8 */ void* unkB8;
+    /* 0x00AC */ void* lights[4];            /* the four LIT lights (fn_8001CCC8) */
     u8 _padBC[0x13C - 0xBC];
     /* 0x013C */ Gap8001196CActorEntry* subItemActorEntries; /* actor entries for bats/gloves */
     /* 0x0140 */ Gap8001196CSubItemEntry subItemEntries[13]; /* 13 cached pairs, 0x140..0xC04 */
@@ -307,7 +304,9 @@ typedef struct Gap8001196CAnimTable {
     };
     u8 _pad2DA0[0x307B - 0x2DA0];
     /* 0x307B */ u8 aramLoadBusy;            /* cleared when the fn_800188C0 task finishes */
-    u8 _pad307C[0x308C - 0x307C];
+    u8 _pad307C[0x3085 - 0x307C];
+    /* 0x3085 */ u8 numLights;
+    u8 _pad3086[0x308C - 0x3086];
     /* 0x308C */ void* unk308C;              /* set by fn_8001B214, cleared by fn_8001B200 */
 } Gap8001196CAnimTable;
 typedef struct Gap8001196CGameSettings {

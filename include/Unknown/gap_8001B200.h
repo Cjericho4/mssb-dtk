@@ -28,15 +28,16 @@ s32 fn_8001C920(s32 charID);
 typedef struct Gap8001B200LightSpec {
     u8 data[0xA];
 } Gap8001B200LightSpec;
+typedef struct Gap8001B200Color { u8 r, g, b, a; } Gap8001B200Color; /* GXColor */
 typedef struct Gap8001B200LightSet {
     /* 0x00 */ Gap8001B200LightSpec lights[4];
-    u8 _pad28[4];
+    /* 0x28 */ Gap8001B200Color ambient; /* used when its alpha is not 0 */
 } Gap8001B200LightSet; /* 0x2C */
 typedef struct Gap8001B200Light {
     /* 0x00 */ f32 x; /* direction; the first entry's is normalised and passed to fn_800BEBCC */
     /* 0x04 */ f32 y;
     /* 0x08 */ f32 z;
-    u8 _padC[4];
+    /* 0x0C */ Gap8001B200Color color;
 } Gap8001B200Light; /* 0x10 */
 extern Gap8001B200LightSet lbl_800F7478[];
 extern Gap8001B200Light lbl_80367318[4]; /* start of a larger block */
@@ -45,6 +46,12 @@ void fn_80023B90(Gap8001B200LightSpec* spec, Gap8001B200Light* light);
 void fn_8001CA40(u8 lightSet);
 void fn_8001CB10(Gap8001B200LightSpec* specs, s32 count);
 void fn_8001CBD4(void);
+void fn_800BD2DC(void);
+void fn_800BD2CC(u8 enable, Gap8001B200Color color);
+void LITAlloc(void** light);
+void LITInitAttn(void* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
+void LITInitPos(void* light, f32 x, f32 y, f32 z);
+void LITInitColor(void* light, Gap8001B200Color color);
 void fn_8001CCC8(void);
 void fn_8001CE74(void);
 void fn_8001D074(s32 slot, BOOL set);

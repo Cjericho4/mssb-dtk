@@ -1332,7 +1332,8 @@ void fn_80017814(Gap8001196CAnim* anim, s32 index, s32 slotKind, void (*callback
     if ((s32)anim->boneIndices[3] != 0xFFFF) {
         fn_800B2B54(anim->actor, anim->boneIndices[3], 0xD);
     }
-    fn_800BD548(slot, 4, g_hugeAnimStruct.unkAC, g_hugeAnimStruct.unkB0, g_hugeAnimStruct.unkB4, g_hugeAnimStruct.unkB8);
+    fn_800BD548(slot, 4, g_hugeAnimStruct.lights[0], g_hugeAnimStruct.lights[1], g_hugeAnimStruct.lights[2],
+                g_hugeAnimStruct.lights[3]);
     CTRLSetTranslation(&slot->control, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation(&slot->control, 0.0f, 0.0f, 0.0f);
     slot->unk54 = 0.5f;
