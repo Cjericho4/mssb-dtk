@@ -142,6 +142,7 @@ void fn_8006C488(void);
 BOOL fn_8006C5CC(void);
 s32 fn_8006C6C4(void);
 BOOL fn_8006C79C(s32 index);
+extern u8 lbl_803CB8F0[6]; /* character id of each challenge captain */
 void starMissionRelated2(void);
 void fn_8006C9D8(void);
 f32 fn_8006CA9C(void);

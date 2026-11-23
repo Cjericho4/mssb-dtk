@@ -357,8 +357,39 @@ BOOL fn_8006C79C(s32 index) {
 }
 
 // .text:0x8006C7C4 size:0x214
+// Marks the team of every recruited rival captain as available: for each captain other than
+// the player's whose own record is in state 1, every unrecruited record (state 0) of that
+// captain's team goes to state 2. The outer state test reads whichever record `mission` was
+// left on, as the retail code does.
 void starMissionRelated2(void) {
-    return;
+    Gap80069B08Tracker* tracker = &starMissionCompletionTracker;
+    Gap80069B08Mission* mission;
+    s32 recruited[6];
+    s32 captain;
+    s32 charID;
+    s32 playerCaptain = tracker->challengeCaptain;
+
+    for (captain = 0; captain < 6; captain++) {
+        recruited[captain] = 0;
+    }
+    for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
+        mission = &tracker->missions[charID];
+        for (captain = 0; captain < 6; captain++) {
+            if (charID == lbl_803CB8F0[captain] && mission->state == 1 && playerCaptain != captain) {
+                recruited[captain] = 1;
+            }
+        }
+    }
+    for (captain = 0; captain < 6; captain++) {
+        if (recruited[captain] != 0 && mission->state == 0) {
+            for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
+                mission = &tracker->missions[charID];
+                if (mission->state == 0 && (s8)mission->challengeCaptain == captain) {
+                    mission->state = 2;
+                }
+            }
+        }
+    }
 }
 
 // .text:0x8006C9D8 size:0xC4
