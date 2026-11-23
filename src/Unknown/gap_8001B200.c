@@ -648,8 +648,31 @@ void fn_8001DB74(void) {
 }
 
 // .text:0x8001DD58 size:0x14C
-void fn_8001DD58(void) {
-    return;
+// Draws an actor in `view` when its visibility bit for that view is set: the skinned (or
+// unskinned) mesh, then every bone on the draw list with its own world matrix. The variable
+// arguments are the lights, handed on to DOVARender.
+void fn_8001DD58(Gap8001B200DrawActor* actor, s32 view, void* camera, u8 numLights, ...) {
+    va_list list;
+    Gap8001B200DrawBone* bone;
+
+    if (actor->visible & (1 << (view * 3))) {
+        if (actor->dispObj != NULL) {
+            GXInvalidateVtxCache();
+            va_start(list, numLights);
+            if (actor->unk7C != NULL) {
+                DOVARender(actor->dispObj, camera, numLights, &list);
+            } else {
+                DOVARenderSkin(actor->dispObj, camera, actor->skinMtxArray, actor->skinInvMtxArray, numLights, &list);
+            }
+        }
+        for (bone = actor->drawList; bone != NULL; bone = bone->next) {
+            if (bone->dispObj != NULL) {
+                DOSetWorldMatrix(bone->dispObj, bone->worldMtx);
+            }
+            va_start(list, numLights);
+            DOVARender(bone->dispObj, camera, numLights, &list);
+        }
+    }
 }
 
 // .text:0x8001DEA4 size:0x234

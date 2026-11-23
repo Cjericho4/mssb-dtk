@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_8001B200_H_
 
 #include "mssbTypes.h"
+#include "stl/stdarg.h"
 
 struct Vec;
 void fn_8001B200(void);
@@ -53,7 +54,35 @@ void fn_8001D148(s32 index, f32 x, f32 y, f32 z);
 void fn_8001D180(s32 slotKind, s32 item, s32 attach);
 void fn_8001D2D4(void);
 void fn_8001DB74(void);
-void fn_8001DD58(void);
+/* Views of the actor and its bone list for drawing (the Gap8001196CActor / Gap8001196CBone
+   records; the display object is a C3 DODisplayObj). */
+typedef struct Gap8001B200DrawBone Gap8001B200DrawBone;
+struct Gap8001B200DrawBone {
+    u8 _pad0[0x14];
+    /* 0x014 */ void* dispObj;
+    u8 _pad18[0xEC - 0x18];
+    /* 0x0EC */ void* worldMtx;
+    u8 _padF0[0x10];
+    /* 0x100 */ Gap8001B200DrawBone* next;
+};
+typedef struct Gap8001B200DrawActor {
+    u8 _pad0[0x14];
+    /* 0x14 */ void* dispObj; /* the skinned mesh, NULL when the bones carry the geometry */
+    u8 _pad18[0x64 - 0x18];
+    /* 0x64 */ void* skinMtxArray;
+    /* 0x68 */ void* skinInvMtxArray;
+    u8 _pad6C[0x8];
+    /* 0x74 */ Gap8001B200DrawBone* drawList;
+    u8 _pad78[0x4];
+    /* 0x7C */ void* unk7C; /* not NULL: the mesh is drawn unskinned */
+    u8 _pad80[0x18];
+    /* 0x98 */ u8 visible; /* three bits per view */
+} Gap8001B200DrawActor;
+void GXInvalidateVtxCache(void);
+void DOVARender(void* dispObj, void* camera, u8 numLights, va_list* list);
+void DOVARenderSkin(void* dispObj, void* camera, void* mtxArray, void* invMtxArray, u8 numLights, va_list* list);
+void DOSetWorldMatrix(void* dispObj, void* matrix);
+void fn_8001DD58(Gap8001B200DrawActor* actor, s32 view, void* camera, u8 numLights, ...);
 void fn_8001DEA4(void);
 void fn_8001E0D8(void);
 
