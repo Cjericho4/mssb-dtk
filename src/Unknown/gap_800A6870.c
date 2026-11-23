@@ -510,9 +510,69 @@ s32 fn_800A88D0(void) {
 }
 
 // .text:0x800A88D8 size:0x1D8
+// Moves the music stream player to `state`: 0 stop (cancels the disc stream), 1 play (resumes
+// from pause, or prepares the current stream), 2 pause, 4 prepare from idle. Nothing happens
+// when it is already there or busy (state 3).
 #pragma dont_inline on
-void fn_800A88D8(u32 value) {
-    return;
+void fn_800A88D8(s32 state) {
+    Gap800A6870Stream* stream;
+
+    if (lbl_803CC148 == state || lbl_803CC148 == 3) {
+        return;
+    }
+    switch (state) {
+    case 0:
+        if (lbl_803CC154 != NULL) {
+            lbl_803CC148 = 3;
+            AISetStreamVolLeft(0);
+            AISetStreamVolRight(0);
+            DVDCancelStreamAsync(&lbl_802EF1A0, fn_800A908C);
+        }
+        break;
+    case 1:
+        if (lbl_803CC148 == 2) {
+            AISetStreamVolLeft(lbl_803CC135);
+            AISetStreamVolRight(lbl_803CC134);
+            AIResetStreamSampleCount();
+            AISetStreamTrigger(lbl_803CC138);
+            AISetStreamPlayState(1);
+            lbl_803CC148 = 1;
+            stream = lbl_803CC154;
+            /* FAKEMATCH: the retail code tests the stream twice (an inlined notify helper inside
+               the caller's own guard; a real inline is not expanded under dont_inline). */
+            if (stream != NULL) {
+                if (stream != NULL && stream->callback != NULL && (stream->flags & 1)) {
+                    stream->callback(stream->flags & 1);
+                }
+            }
+        } else if (lbl_803CC154 != NULL) {
+            lbl_803CC148 = 3;
+            DVDPrepareStreamAsync(&lbl_803CC154->file, 0, 0, fn_800A9424);
+        } else {
+            lbl_803CC148 = 1;
+        }
+        lbl_803CC12C = 0;
+        break;
+    case 4:
+        if (lbl_803CC148 == 0) {
+            if (lbl_803CC154 != NULL) {
+                lbl_803CC148 = 3;
+                DVDPrepareStreamAsync(&lbl_803CC154->file, 0, 0, fn_800A93AC);
+            }
+            lbl_803CC12C = 0;
+        }
+        break;
+    case 2:
+        AISetStreamPlayState(0);
+        if (lbl_803CC148 == 1) {
+            lbl_803CC148 = 2;
+        }
+        stream = lbl_803CC154;
+        if (stream != NULL && stream->callback != NULL && (stream->flags & 4)) {
+            stream->callback(stream->flags & 4);
+        }
+        break;
+    }
 }
 
 #pragma dont_inline reset

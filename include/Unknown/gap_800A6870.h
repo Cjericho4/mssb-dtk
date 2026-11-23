@@ -204,7 +204,8 @@ void fn_800A8878(u8 left, u8 right);
 Gap800A6870Stream* fn_800A88C0(void);
 s32 fn_800A88C8(void);
 s32 fn_800A88D0(void);
-void fn_800A88D8(u32 value);
+extern Gap800A6870CommandBlock lbl_802EF1A0; /* cancel before stopping */
+void fn_800A88D8(s32 state);
 void fn_800A8AB0(s32 value);
 typedef struct Gap800A6870CommandBlock { u8 _pad0[0x30]; } Gap800A6870CommandBlock; /* DVDCommandBlock */
 extern Gap800A6870CommandBlock lbl_802EF1D0;
