@@ -533,6 +533,7 @@ void fn_8001CBD4(void) {
 // ambient colour when it has one, and creates the four LIT lights from the runtime lights
 // (constant attenuation, their position and colour).
 void fn_8001CCC8(void) {
+    /* FAKEMATCH: an alias of lbl_80367318 held in r31 for the LIT loop only */
     Gap8001B200Light* lights = lbl_80367318;
     s32 lightSet;
     s32 i;

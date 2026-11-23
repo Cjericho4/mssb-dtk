@@ -1730,6 +1730,7 @@ void fn_800196D8(void) {
 // g_d_GameSettings: the four runtime lights, the ambient colour when the set has one, the four
 // LIT lights, and those lights on every actor of the table at offset 0x6C.
 void fn_80019A60(void) {
+    /* FAKEMATCH: an alias of lbl_80367318 held in r31 for the LIT loop only */
     Gap8001B200Light* lights = lbl_80367318;
     Gap8001196CLoadTask* task;
     s32 i;
@@ -1767,6 +1768,7 @@ void fn_80019C00(void) {
 // Queues fn_80019C00 and sets the scene lighting up exactly as fn_80019A60 does (the same body
 // in the binary; a shared static inline changes the code generated for both).
 void fn_8001A25C(void) {
+    /* FAKEMATCH: an alias of lbl_80367318 held in r31 for the LIT loop only */
     Gap8001B200Light* lights = lbl_80367318;
     Gap8001196CLoadTask* task;
     s32 i;

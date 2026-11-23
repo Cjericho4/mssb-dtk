@@ -46,6 +46,8 @@ void fn_80023B90(Gap8001B200LightSpec* spec, Gap8001B200Light* light);
 void fn_8001CA40(u8 lightSet);
 void fn_8001CB10(Gap8001B200LightSpec* specs, s32 count);
 void fn_8001CBD4(void);
+/* The colour is passed by value here (the callers copy it to the stack); gap_800B993C.h and
+   gap_800BD3A0.h declare fn_800BD2CC / LITInitColor with a pointer. Not reconciled yet. */
 void fn_800BD2DC(void);
 void fn_800BD2CC(u8 enable, Gap8001B200Color color);
 void LITAlloc(void** light);

@@ -367,6 +367,7 @@ void starMissionRelated2(void) {
     s32 recruited[6];
     s32 captain;
     s32 charID;
+    /* FAKEMATCH: a local moves the hoisted byte load to r12 */
     s32 playerCaptain = tracker->challengeCaptain;
 
     for (captain = 0; captain < 6; captain++) {
@@ -384,6 +385,7 @@ void starMissionRelated2(void) {
         if (recruited[captain] != 0 && mission->state == 0) {
             for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
                 mission = &tracker->missions[charID];
+                /* FAKEMATCH: the (s8) cast gives the target's extsb on the captain byte */
                 if (mission->state == 0 && (s8)mission->challengeCaptain == captain) {
                     mission->state = 2;
                 }

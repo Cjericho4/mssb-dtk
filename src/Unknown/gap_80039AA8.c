@@ -260,7 +260,7 @@ void fn_8003A8A0(Gap80039AA8DisplayObj* obj, Gap80039AA8Mtx camera, s32 skinned)
     Gap80039AA8VtxDesc list[26];
     Gap80039AA8Mtx matrix;
     Gap80039AA8DisplayState* state;
-    s32 attr;
+    s32 attr; /* FAKEMATCH: function scope puts it in r31 and the channel counter in r28 */
     s32 i;
     s32 channel;
 
@@ -336,6 +336,7 @@ void fn_8003A8A0(Gap80039AA8DisplayObj* obj, Gap80039AA8Mtx camera, s32 skinned)
                 lbl_803CBCA8();
             }
             break;
+        /* FAKEMATCH: the empty case gives the target's compare tree (pivot on 3). */
         case GAP80039AA8_STATE_MTX_LOAD:
             break;
         }
