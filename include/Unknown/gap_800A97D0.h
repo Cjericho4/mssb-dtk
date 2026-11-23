@@ -270,6 +270,10 @@ typedef struct Gap800A97D0MovieVideo { /* passed to fn_800E4B1C / fn_800E4B90 */
     /* 0x9 */ u8 unk9;
     u8 _padA[0x2];
 } Gap800A97D0MovieVideo;
+typedef struct Gap800A97D0MoviePlane { /* Gap800AD780MoviePlane */
+    /* 0x0 */ u8* volatile data;
+    u8 _pad4[0x8];
+} Gap800A97D0MoviePlane;
 typedef struct Gap800A97D0Movie {
     u8 _pad0[0x28];
     /* 0x028 */ u32 unk28; /* a buffer size */
@@ -277,13 +281,37 @@ typedef struct Gap800A97D0Movie {
     /* 0x030 */ u32 unk30; /* a buffer size */
     u8 _pad34[0x6C];
     /* 0x0A0 */ Gap800A97D0MovieVideo video;
-    u8 _padAC[0x10C];
+    u8 _padAC[0x24];
+    /* 0x0D0 */ u8* unkD0; /* read buffer cursors */
+    /* 0x0D4 */ u8* unkD4;
+    u8 _padD8[0x10];
+    /* 0x0E8 */ u8* unkE8;
+    /* 0x0EC */ u8* unkEC;
+    u8 _padF0[0x4];
+    /* 0x0F4 */ Gap800A97D0MoviePlane planes[6];
+    u8 _pad13C[0x18];
+    /* 0x154 */ u8* volatile readBuffers; /* 28 blocks of unk30 bytes */
+    /* 0x158 */ u8* unk158;
+    /* 0x15C */ u8* unk15C;
+    /* 0x160 */ u8* unk160;
+    /* 0x164 */ u8* volatile unk164; /* unk28 bytes */
+    /* 0x168 */ u8* volatile unk168; /* unk30 bytes */
+    /* 0x16C */ u8* volatile textures[2]; /* frame textures */
+    /* 0x174 */ s32 unk174;
+    u8 _pad178[0x40];
     /* 0x1B8 */ u8 unk1B8; /* log2 of the texel size less one */
     u8 _pad1B9;
     /* 0x1BA */ u8 flags;
 } Gap800A97D0Movie;
 extern u16 lbl_803CBAE4; /* block size the read buffers are rounded up to */
 u32 fn_800E4B1C(Gap800A97D0MovieVideo* video);
+void fn_800E4B90(Gap800A97D0MovieVideo* video);
+typedef struct Gap800A97D0TexObj {
+    u8 _pad0[0x20];
+} Gap800A97D0TexObj;
+extern Gap800A97D0TexObj lbl_803C78A4; /* the movie frame texture */
+extern u32 lbl_803CBAD8[2]; /* texture format by unk1B8 */
+void GXInitTexObj(Gap800A97D0TexObj* obj, u8* image, u16 width, u16 height, u32 format, u32 wrapS, u32 wrapT, u8 mipmap);
 #define GAP800A97D0_ALIGN32(n) (((n) + 0x1F) & ~0x1F)
 typedef struct Gap800A97D0LoadStatus {
     u8 _pad0[0x722];
@@ -291,7 +319,7 @@ typedef struct Gap800A97D0LoadStatus {
 } Gap800A97D0LoadStatus;
 extern Gap800A97D0LoadStatus lbl_803C6CF8;
 u32 fn_800AD490(Gap800A97D0Movie* movie);
-void fn_800AD500(void);
+void fn_800AD500(Gap800A97D0Movie* movie, u8* memory);
 u32 fn_800AD6BC(Gap800A97D0Movie* movie);
 
 #endif // !__UNKNOWN_gap_800A97D0_H_

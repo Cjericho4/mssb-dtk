@@ -1476,8 +1476,45 @@ u32 fn_800AD490(Gap800A97D0Movie* movie) {
 }
 
 // .text:0x800AD500 size:0x1BC
-void fn_800AD500(void) {
-    return;
+// Lays a movie's work memory out in `memory` (fn_800AD6BC gives the size): the decoder's work
+// area, two cleared frame textures, the unk28 and unk30 buffers, 28 cleared read-buffer blocks
+// and six plane buffers, each rounded up to 32 bytes.
+void fn_800AD500(Gap800A97D0Movie* movie, u8* memory) {
+    /* Non-matching: one register only. The target forms the read size in r5 (the register the
+       unk30 load used); this build uses r4. A stepped local, compound assignments, a round-up
+       inline and computing it first in statement order are no closer. */
+    u32 pixels;
+    u16 width = movie->video.width;
+    u16 height = movie->video.height;
+    u8 unk8 = movie->video.unk8;
+    u8 unk9 = movie->video.unk9;
+    u32 readSize = (GAP800A97D0_ALIGN32(movie->unk30) + lbl_803CBAE4 - 1) / lbl_803CBAE4 * lbl_803CBAE4 * 0x1C;
+    u32 textureSize;
+    u32 planeSize;
+    u32 planes;
+
+    pixels = width * height;
+    textureSize = pixels << (movie->unk1B8 + 1);
+    fn_800E4B90(&movie->video);
+    movie->textures[0] = memory + GAP800A97D0_ALIGN32(fn_800E4B1C(&movie->video));
+    textureSize = GAP800A97D0_ALIGN32(textureSize);
+    movie->textures[1] = movie->textures[0] + textureSize;
+    memset(movie->textures[0], 0, textureSize * 2);
+    GXInitTexObj(&lbl_803C78A4, movie->textures[0], width, height, lbl_803CBAD8[movie->unk1B8], 0, 0, 0);
+    movie->unk174 = 0;
+    movie->unk164 = movie->textures[1] + textureSize;
+    movie->unk168 = movie->unk164 + GAP800A97D0_ALIGN32(movie->unk28);
+    memset(movie->unk168, 0, readSize);
+    planes = unk8 * unk9;
+    movie->unkD0 = movie->unkE8 = movie->readBuffers = movie->unk168 + GAP800A97D0_ALIGN32(movie->unk30);
+    movie->unk158 = movie->unk160 = movie->readBuffers;
+    movie->unkD4 = movie->unkEC = movie->unk15C = movie->planes[0].data = movie->readBuffers + readSize;
+    planeSize = GAP800A97D0_ALIGN32(pixels * (planes + 2) / planes);
+    movie->planes[1].data = movie->planes[0].data + planeSize;
+    movie->planes[2].data = movie->planes[1].data + planeSize;
+    movie->planes[3].data = movie->planes[2].data + planeSize;
+    movie->planes[4].data = movie->planes[3].data + planeSize;
+    movie->planes[5].data = movie->planes[4].data + planeSize;
 }
 
 // .text:0x800AD6BC size:0xC4
