@@ -213,6 +213,7 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_800AD6BC | registers / schedule only (movie work-memory size; all operations match); see the "Non-matching" note in the function |
 | fn_800AD500 | one register only (movie work-memory layout; read size formed in r4, target r5); see the "Non-matching" note in the function |
 | fn_80035838 | pooled string base (needs a .rodata split for lbl_800E68A8) plus two register differences (stepwise UI resource load); see the note in the function |
+| fn_8001CE74 | one register only (light set index r0 vs r6 inside the auto-inlined fn_8001CCC8); see the note in the function |
 | fn_800BEA04 | scheduling: the target re-forms the state address for each of the six bounds and delays each store; see the "Non-matching" note in the function |
 | challengeMapMaybe | 3 lines: the integer constants of the first loop are loaded inside the loop in the target, hoisted here; see the "Non-matching" note in the function |
 | fn_80031F34 | registers only (count and its countdown copy want separate registers; ours coalesces them); see the "Non-matching" note in the function |

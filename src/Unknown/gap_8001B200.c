@@ -557,8 +557,22 @@ void fn_8001CCC8(void) {
 }
 
 // .text:0x8001CE74 size:0x200
+// Sets the scene lighting up as fn_8001CCC8 does and then gives the four lights to every actor
+// of the table at offset 0x6C, when there is one.
 void fn_8001CE74(void) {
-    return;
+    /* Non-matching: one register only, in the auto-inlined fn_8001CCC8 (the light set index is in
+       r0, the target keeps it in r6 as the stand-alone fn_8001CCC8 does). Writing the body out,
+       split inlines for the selection / ambient / light loop and declaration orders are no
+       closer; the inlined call is what gives the target's stack slots and loop registers. */
+    s32 actor;
+
+    fn_8001CCC8();
+    if (g_hugeAnimStruct.actorEntries6C != NULL) {
+        for (actor = 0; actor < g_hugeAnimStruct.actorEntries6C->count; actor++) {
+            fn_800BD548(&g_hugeAnimStruct.actorEntries6C[actor].slot, 4, g_hugeAnimStruct.lights[0],
+                        g_hugeAnimStruct.lights[1], g_hugeAnimStruct.lights[2], g_hugeAnimStruct.lights[3]);
+        }
+    }
 }
 
 // .text:0x8001D074 size:0x5C

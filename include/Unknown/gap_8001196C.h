@@ -221,7 +221,11 @@ typedef struct Gap8001196CActorSlot {
     /* 0x5A */ u8 unk5A;
     u8 _pad5B;
 } Gap8001196CActorSlot;                      /* 0x5C here; the real record runs past the entry */
-typedef struct Gap8001196CActorEntry { u8 _pad0[0x34]; Gap8001196CActorSlot slot; } Gap8001196CActorEntry; /* 0x90 */
+typedef struct Gap8001196CActorEntry {
+    /* 0x00 */ u16 count; /* number of entries; meaningful in the first entry only */
+    u8 _pad2[0x32];
+    /* 0x34 */ Gap8001196CActorSlot slot;
+} Gap8001196CActorEntry; /* 0x90 */
 /* The same memory seen as a 0x34-byte header followed by whole 0x90-byte actor records, which is
    how fn_8001B4D8 reaches the fields past Gap8001196CActorSlot (entry +0x98, +0x9A). */
 typedef struct Gap8001196CActorRecord {
@@ -252,7 +256,8 @@ typedef struct Gap8001196CAnimTable {
     /* 0x0060 */ Gap8001196CActorEntry* actorEntries;
     /* 0x0064 */ Gap8001196CActorEntry* actorEntries64;
     /* 0x0068 */ Gap8001196CActorEntry* actorEntries68;
-    u8 _pad6C[0xAC - 0x6C];
+    /* 0x006C */ Gap8001196CActorEntry* actorEntries6C;
+    u8 _pad70[0xAC - 0x70];
     /* 0x00AC */ void* lights[4];            /* the four LIT lights (fn_8001CCC8) */
     u8 _padBC[0x13C - 0xBC];
     /* 0x013C */ Gap8001196CActorEntry* subItemActorEntries; /* actor entries for bats/gloves */
