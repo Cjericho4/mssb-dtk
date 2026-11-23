@@ -447,7 +447,55 @@ void fn_80034E20(Gap80032038Task* task, Gap80032038ScriptEntry* script) {
 }
 
 // .text:0x80034F50 size:0x218
+// Takes the first free actor of lbl_8039C3E0 and fills it from a script entry: the slot holding
+// the entry's resource, position, scale, sequence and draw / play modes, with an identity
+// matrix. Returns NULL when all 864 are in use.
 Gap80032038Actor* fn_80034F50(Gap80032038ScriptEntry* entry) {
+    Gap80032038Actor* actor;
+    s32 i;
+    s32 slot;
+
+    for (i = 0; i < GAP80032038_ACTOR_REF_COUNT; i++) {
+        if (lbl_8039C3E0[i].flags == 0) {
+            for (slot = 0; slot < GAP80032038_RESOURCE_SLOT_COUNT; slot++) {
+                if (entry->resource == lbl_8023D6C0[slot]) {
+                    break;
+                }
+            }
+            actor = &lbl_8039C3E0[i];
+            actor->flags = 1;
+            if (entry->type == 1) {
+                actor->flags |= 4;
+            }
+            actor->textureOverride = entry->textureOverride;
+            actor->texture = entry->textureOverride;
+            actor->sequence = entry->sequence;
+            actor->unk67 = entry->unk11;
+            actor->slot = slot;
+            actor->x = entry->x;
+            actor->y = entry->y;
+            actor->z = 0.0f;
+            actor->scale = entry->scale;
+            actor->playMode = entry->playMode;
+            actor->unk4 = NULL;
+            actor->unk8 = NULL;
+            actor->unk72 = entry->unk1E;
+            actor->unk71 = entry->unk1D;
+            if (entry->drawMode == 2) {
+                actor->drawMode = 0;
+            } else if (entry->drawMode == 3) {
+                actor->drawMode = 1;
+            } else {
+                actor->drawMode = entry->drawMode;
+                actor->flags |= 2;
+            }
+            actor->unk5C = 0;
+            actor->unk60 = 0x10000;
+            actor->unkA8 = 0;
+            PSMTXIdentity(actor->matrix);
+            return actor;
+        }
+    }
     return NULL;
 }
 

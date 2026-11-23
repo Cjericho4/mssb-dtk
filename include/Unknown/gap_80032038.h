@@ -149,18 +149,46 @@ typedef struct Gap80032038Actor {
     /* 0x04 */ struct Gap80032038Actor* unk4; /* next child of the same parent */
     /* 0x08 */ struct Gap80032038Actor* unk8; /* most recently added child */
     /* 0x0C */ f32 matrix[3][4];
-    u8 _pad3C[0x18];
-    /* 0x54 */ u32 flags;
-    u8 _pad58[0x54];
+    u8 _pad3C[0xC];
+    /* 0x48 */ f32 x;
+    /* 0x4C */ f32 y;
+    /* 0x50 */ f32 z;
+    /* 0x54 */ u32 flags; /* 0 = free; 1 in use, 2 drawMode kept as given, 4 script type 1 */
+    /* 0x58 */ u32 textureOverride;
+    /* 0x5C */ u32 unk5C;
+    /* 0x60 */ u32 unk60; /* 0x10000 when created */
+    /* 0x64 */ u16 sequence;
+    /* 0x66 */ u8 slot; /* index of the entry's resource in lbl_8023D6C0 */
+    /* 0x67 */ u8 unk67;
+    /* 0x68 */ u8 drawMode;
+    u8 _pad69[0x3];
+    /* 0x6C */ f32 scale;
+    /* 0x70 */ u8 playMode;
+    /* 0x71 */ u8 unk71;
+    /* 0x72 */ s16 unk72;
+    /* 0x74 */ u32 texture;
+    u8 _pad78[0x30];
+    /* 0xA8 */ u8 unkA8;
+    u8 _padA9[0x3];
     /* 0xAC */ u16 unkAC[10]; /* 0xFFFF when created */
 } Gap80032038Actor;
 STATIC_ASSERT(sizeof(Gap80032038Actor) == 0xC0);
 /* One entry of a scene script (MenusSceneScript in menus/menu_ui.h); type 3 ends the list. */
 typedef struct Gap80032038ScriptEntry {
     /* 0x00 */ u16 type;
-    u8 _pad2[0x10];
+    /* 0x02 */ u16 sequence;
+    /* 0x04 */ f32 x;
+    /* 0x08 */ f32 y;
+    /* 0x0C */ u32 textureOverride;
+    /* 0x10 */ u8 drawMode; /* 2 and 3 become 0 and 1 */
+    /* 0x11 */ u8 unk11;
     /* 0x12 */ s16 parent; /* index of the parent entry, 0xFF = none */
-    u8 _pad14[0xC];
+    /* 0x14 */ u8 resource; /* resource id, looked up in lbl_8023D6C0 */
+    u8 _pad15[0x3];
+    /* 0x18 */ f32 scale;
+    /* 0x1C */ u8 playMode;
+    /* 0x1D */ u8 unk1D;
+    /* 0x1E */ s16 unk1E;
 } Gap80032038ScriptEntry;
 STATIC_ASSERT(sizeof(Gap80032038ScriptEntry) == 0x20);
 #define GAP80032038_SCRIPT_END 3
