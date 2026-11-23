@@ -574,12 +574,10 @@ fn_800AD6BC (schedule), fn_800BDFE0 and fn_80062D94 / fn_80062C60 again.
 
 Later the same day (4,306 -> 4,318):
 
-* **A function that is "an earlier function plus a tail" is a call to it, auto-inlined.** The
-  tell is that the copy differs from the stand-alone body only in register / stack-slot
-  details: by-value struct temporaries swap stack slots, a base pointer loses its `mr` copy,
-  loop counters move (fn_8001CE74 = `fn_8001CCC8();` + actor loop). When the earlier function is
-  too big to auto-inline, both are wrappers of one `static inline` (fn_800A8518 / fn_800A86B4
-  share `streamCommand`; the retry loop is `while (!streamCommand(command)) {}`).
+* **A function that repeats a big earlier function inside a loop or with a tail** is a wrapper
+  of one `static inline` that both share when the earlier one is too big to auto-inline
+  (fn_800A8518 / fn_800A86B4 share `streamCommand`; the retry loop is
+  `while (!streamCommand(command)) {}`).
 * **The reverse also holds:** two stand-alone twins that differ by one constant may NOT share an
   inline (fn_80019A60 / fn_8001A25C: the shared inline changed both; duplicated bodies match).
 * **`cmp; beq end; cmp; bne body; b end` at the top = ONE `if (a || b) return;`**, not two ifs
@@ -594,10 +592,11 @@ Later the same day (4,306 -> 4,318):
   separates it from `OSRestoreInterrupts`; the tell is that the block avoids r3 (LoadFile).
 * **A variadic wrapper** (`va_start` giving `lis 0x400` for four named GPR arguments) restarts
   the list before every forwarded call; `va_start` inside the loop matches (fn_8001DD58).
-* **Declaration order still fixes most swaps:** locals take saved registers from r31 down in
-  declaration order (fn_800AD500, fn_80034F50, starMissionRelated2, LoadFile); a hoisted byte
-  load moves to the last register when it has its own `s32` local.
+* **Swapping two declarations swapped their registers** again (fn_80034F50, starMissionRelated2,
+  LoadFile).
 
 Near-misses of this pass: fn_800AD500 (one temp register), fn_80035838 (pooled strings need the
-`.rodata` split, like fn_80035750), fn_8001CE74 (light set index r0 / r6 inside the inlined
-fn_8001CCC8).
+`.rodata` split, like fn_80035750), fn_8001CE74 (unresolved: written as `fn_8001CCC8();` plus the actor loop it is one
+register off, the light set index in r0 instead of r6; that form does give the target's swapped
+stack slots for the by-value colours, the base pointer without its `mr` copy and the loop
+registers, which the written-out body does not).
