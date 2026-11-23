@@ -1764,8 +1764,35 @@ void fn_80019C00(void) {
 }
 
 // .text:0x8001A25C size:0x1A0
+// Queues fn_80019C00 and sets the scene lighting up exactly as fn_80019A60 does (the same body
+// in the binary; a shared static inline changes the code generated for both).
 void fn_8001A25C(void) {
-    return;
+    Gap8001B200Light* lights = lbl_80367318;
+    Gap8001196CLoadTask* task;
+    s32 i;
+
+    task = fn_800B0A5C_insertQueue(fn_80019C00, 0);
+    task->unk14 = 0;
+    task->state->unk10 = 0;
+    for (i = 0; i < 4; i++) {
+        fn_80023B90(&lbl_800F7478[g_d_GameSettings.lightSet].lights[i], &lbl_80367318[i]);
+    }
+    fn_800BD2DC();
+    if (lbl_800F7478[g_d_GameSettings.lightSet].ambient.a != 0) {
+        fn_800BD2CC(1, lbl_800F7478[g_d_GameSettings.lightSet].ambient);
+    }
+    for (i = 0; i < 4; i++) {
+        LITAlloc(&g_hugeAnimStruct.lights[i]);
+        LITInitAttn(g_hugeAnimStruct.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+        LITInitPos(g_hugeAnimStruct.lights[i], lights[i].x, lights[i].y, lights[i].z);
+        LITInitColor(g_hugeAnimStruct.lights[i], lights[i].color);
+    }
+    if (g_hugeAnimStruct.actorEntries6C != NULL) {
+        for (i = 0; i < g_hugeAnimStruct.actorEntries6C->count; i++) {
+            fn_800BD548(&g_hugeAnimStruct.actorEntries6C[i].slot, 4, g_hugeAnimStruct.lights[0],
+                        g_hugeAnimStruct.lights[1], g_hugeAnimStruct.lights[2], g_hugeAnimStruct.lights[3]);
+        }
+    }
 }
 
 // .text:0x8001A3FC size:0x2B4
