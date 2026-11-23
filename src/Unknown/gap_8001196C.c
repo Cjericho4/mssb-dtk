@@ -1,4 +1,5 @@
 #include "Unknown/gap_8001196C.h"
+#include "Unknown/gap_8001B200.h"
 
 // .text:0x8001196C size:0xF4
 void fn_8001196C(void) {
@@ -1725,8 +1726,36 @@ void fn_800196D8(void) {
 }
 
 // .text:0x80019A60 size:0x1A0
+// Queues fn_800196D8 and sets the scene lighting up from the light set already selected in
+// g_d_GameSettings: the four runtime lights, the ambient colour when the set has one, the four
+// LIT lights, and those lights on every actor of the table at offset 0x6C.
 void fn_80019A60(void) {
-    return;
+    Gap8001B200Light* lights = lbl_80367318;
+    Gap8001196CLoadTask* task;
+    s32 i;
+
+    task = fn_800B0A5C_insertQueue(fn_800196D8, 0);
+    task->unk14 = 0;
+    task->state->unk10 = 0;
+    for (i = 0; i < 4; i++) {
+        fn_80023B90(&lbl_800F7478[g_d_GameSettings.lightSet].lights[i], &lbl_80367318[i]);
+    }
+    fn_800BD2DC();
+    if (lbl_800F7478[g_d_GameSettings.lightSet].ambient.a != 0) {
+        fn_800BD2CC(1, lbl_800F7478[g_d_GameSettings.lightSet].ambient);
+    }
+    for (i = 0; i < 4; i++) {
+        LITAlloc(&g_hugeAnimStruct.lights[i]);
+        LITInitAttn(g_hugeAnimStruct.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+        LITInitPos(g_hugeAnimStruct.lights[i], lights[i].x, lights[i].y, lights[i].z);
+        LITInitColor(g_hugeAnimStruct.lights[i], lights[i].color);
+    }
+    if (g_hugeAnimStruct.actorEntries6C != NULL) {
+        for (i = 0; i < g_hugeAnimStruct.actorEntries6C->count; i++) {
+            fn_800BD548(&g_hugeAnimStruct.actorEntries6C[i].slot, 4, g_hugeAnimStruct.lights[0],
+                        g_hugeAnimStruct.lights[1], g_hugeAnimStruct.lights[2], g_hugeAnimStruct.lights[3]);
+        }
+    }
 }
 
 // .text:0x80019C00 size:0x65C

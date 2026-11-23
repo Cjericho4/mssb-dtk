@@ -78,8 +78,14 @@ u8* fn_80021ADC(s32 modelID, u8* buf);
 void fn_80025FFC(u8* model, u8** out);  /* 2 args: the asm only reads r3/r4 and sets r5 itself */
 void ANIMGet(u8* animBank);
 /* queue task filled by fn_80017098 and consumed by fn_800177B4 */
+typedef struct Gap8001196CTaskState {
+    u8 _pad0[0x10];
+    /* 0x10 */ u16 unk10; /* cleared when fn_80019A60 queues fn_800196D8 */
+} Gap8001196CTaskState;
 typedef struct Gap8001196CLoadTask {
-    u8 _pad0[0x14];
+    u8 _pad0[0xC];
+    /* 0x0C */ Gap8001196CTaskState* state;
+    u8 _pad10[0x4];
     /* 0x14 */ u8 unk14;
     /* 0x15 */ u8 slotKind;
     /* 0x16 */ s8 charID;
