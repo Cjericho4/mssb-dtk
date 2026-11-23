@@ -401,8 +401,70 @@ void fn_800A84C4(void) {
 }
 
 // .text:0x800A8518 size:0x19C
-void fn_800A8518(void) {
-    return;
+// Music stream command: 1, 2 and 3 call fn_800A88D8 with 1, 2 and 0; 4 and 5 step to the next
+// / previous queued stream (cancelling the disc stream first when one is playing, which
+// finishes in fn_800A9034 / fn_800A8FDC). Returns 0 while the player is busy (state 3), else 1;
+// with nothing queued it does nothing.
+s32 fn_800A8518(s32 command) {
+    Gap800A6870Stream* current = lbl_803CC154;
+    Gap800A6870Stream* stream;
+    BOOL enabled;
+
+    if (current != NULL) {
+        if (lbl_803CC148 == 3) {
+            return 0;
+        }
+        switch (command) {
+        case 1:
+            fn_800A88D8(1);
+            break;
+        case 2:
+            fn_800A88D8(2);
+            break;
+        case 3:
+            fn_800A88D8(0);
+            break;
+        case 4:
+            if (lbl_803CC148 != 3 && current != NULL) {
+                lbl_803CC144 = lbl_803CC148;
+                lbl_803CC148 = 3;
+                if (lbl_803CC144 == 1) {
+                    AISetStreamVolLeft(0);
+                    AISetStreamVolRight(0);
+                    DVDCancelStreamAsync(&lbl_802EF170, fn_800A9034);
+                } else {
+                    enabled = OSDisableInterrupts();
+                    stream = lbl_803CC154;
+                    if (stream != NULL && stream->next != NULL) {
+                        lbl_803CC154 = stream->next;
+                    }
+                    OSRestoreInterrupts(enabled);
+                    lbl_803CC148 = lbl_803CC144;
+                }
+            }
+            break;
+        case 5:
+            if (lbl_803CC148 != 3 && current != NULL) {
+                lbl_803CC144 = lbl_803CC148;
+                lbl_803CC148 = 3;
+                if (lbl_803CC144 == 1) {
+                    AISetStreamVolLeft(0);
+                    AISetStreamVolRight(0);
+                    DVDCancelStreamAsync(&lbl_802EF140, fn_800A8FDC);
+                } else {
+                    enabled = OSDisableInterrupts();
+                    stream = lbl_803CC154;
+                    if (stream != NULL && stream->previous != NULL) {
+                        lbl_803CC154 = stream->previous;
+                    }
+                    OSRestoreInterrupts(enabled);
+                    lbl_803CC148 = lbl_803CC144;
+                }
+            }
+            break;
+        }
+    }
+    return 1;
 }
 
 // .text:0x800A86B4 size:0x1B0
