@@ -233,7 +233,22 @@ void OSPanic(const char* file, s32 line, const char* message, ...);
 void convertTextureHeader(void* textures);
 void fn_8000B9C8(void* layout);
 void fn_80035750(void* file, void* textures, s32 resourceID);
-void fn_80035838(void);
+/* Start of a UI resource file (MenuUiFileHeader in menus/menu_ui.h): offsets from the file start. */
+typedef struct Gap80032038UiFile {
+    /* 0x0 */ u32 texturesOffset;
+    /* 0x4 */ u32 layoutOffset;
+} Gap80032038UiFile;
+typedef struct Gap80032038LoadStatus {
+    u8 _pad0[0x715];
+    /* 0x715 */ s8 allowLoad; /* 1 when the disc loader is idle */
+} Gap80032038LoadStatus;
+extern Gap80032038LoadStatus lbl_803C6CF8;
+void* ARAMTransfer(void* desc, void* dest, s32 loadInfo, void* aramAddress);
+extern u8 lbl_803CBC90;   /* fn_80035838's step: 0 start, 1 loading, 2 done */
+extern u8 lbl_803CBC91;   /* UI slot being loaded */
+extern void* lbl_803CBC94; /* descriptor being loaded */
+extern s32 lbl_803CB810;  /* resource id being loaded, -1 = none */
+u8 fn_80035838(void* desc, u8 resourceID);
 void fn_80035A00(void);
 void fn_80035B50(s32 resourceID);
 void fn_80035CA4(s32 resourceID);

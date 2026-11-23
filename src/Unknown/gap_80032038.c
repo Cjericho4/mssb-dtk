@@ -556,8 +556,53 @@ void fn_80035750(void* file, void* textures, s32 resourceID) {
 }
 
 // .text:0x80035838 size:0x1C8
-void fn_80035838(void) {
-    return;
+// Loads the UI resource `desc` describes into the first free UI slot, one step per call, and
+// returns TRUE on the call that finishes it: starts the disc read (panics if all 20 slots are
+// taken), then, once the loader is idle, resolves the file's texture and layout offsets,
+// converts the textures and runs fn_8000B9C8 on the layout.
+u8 fn_80035838(void* desc, u8 resourceID) {
+    /* Non-matching: the target addresses the strings from the unit's pooled rodata base
+       (`addi r3, r28, 0x0`), which needs lbl_800E68A8 defined here (a .rodata split). Also
+       registers only: the free slot index is in r0 (r3 here) and the slot address is formed as
+       base + offset. Direct global accesses and a slot local are further off. */
+    Gap80032038SlotStrings* strings = &lbl_800E68A8;
+    Gap80032038UiSlot* entry;
+    Gap80032038UiFile* file;
+    void** layout;
+    BOOL done = FALSE;
+
+    if (lbl_803CBC90 == 2) {
+        lbl_803CBC90 = 0;
+        lbl_803CBC94 = NULL;
+        lbl_803CB810 = -1;
+    }
+    switch (lbl_803CBC90) {
+    case 0:
+        if ((lbl_803CBC91 = freeUiSlot()) == -1) {
+            OSReport(strings->report);
+            OSPanic(strings->file, 0x45A, strings->message);
+        }
+        lbl_8023D6C0[lbl_803CBC91] = resourceID;
+        lbl_803C4BE0[lbl_803CBC91].file = ARAMTransfer(desc, NULL, 0, NULL);
+        lbl_803CBC94 = desc;
+        lbl_803CB810 = resourceID;
+        lbl_803CBC90++;
+        break;
+    case 1:
+        if (lbl_803C6CF8.allowLoad == 1) {
+            entry = &lbl_803C4BE0[lbl_803CBC91];
+            file = entry->file;
+            layout = &entry->layout;
+            entry->textures = (u8*)file + file->texturesOffset;
+            *layout = (u8*)file + file->layoutOffset;
+            convertTextureHeader(entry->textures);
+            fn_8000B9C8(*layout);
+            done = TRUE;
+            lbl_803CBC90++;
+        }
+        break;
+    }
+    return done;
 }
 
 /* Index of the slot holding resource `resourceID` in lbl_8023D6C0, or -1 (fn_80035DD4's body). */
