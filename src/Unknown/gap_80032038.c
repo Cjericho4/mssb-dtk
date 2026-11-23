@@ -271,8 +271,33 @@ void fn_80033B58(Gap80032038Textures* textures, s32 index, s32 wrapS, s32 wrapT)
 }
 
 // .text:0x80033CC8 size:0x29C
-void fn_80033CC8(void) {
-    return;
+/* GXPosition3f32 */
+static inline void writePosition(f32 x, f32 y, f32 z) {
+    GAP80032038_WGPIPE.f32 = x;
+    GAP80032038_WGPIPE.f32 = y;
+    GAP80032038_WGPIPE.f32 = z;
+}
+
+/* GXTexCoord2f32 */
+static inline void writeTexCoord(f32 s, f32 t) {
+    GAP80032038_WGPIPE.f32 = s;
+    GAP80032038_WGPIPE.f32 = t;
+}
+
+// Draws one particle as a textured quad: binds its texture (fn_80033B58, clamped) and sends the
+// four corners of lbl_80180010 offset by its position, each with the particle's colour and the
+// texture coordinates lbl_800F7860 gives from its uvBase.
+void fn_80033CC8(Gap80032038Chain* particle, Gap80032038Textures* textures) {
+    s32 i;
+
+    fn_80033B58(textures, particle->texture, 0, 0);
+    GXBegin(0x80, 0, 4);
+    for (i = 0; i < 4; i++) {
+        writePosition(particle->pos.x + lbl_80180010[i].x, particle->pos.y + lbl_80180010[i].y,
+                      particle->pos.z + lbl_80180010[i].z);
+        GAP80032038_WGPIPE.u32 = particle->color;
+        writeTexCoord(lbl_800F7860[particle->uvBase + i].s, lbl_800F7860[particle->uvBase + i].t);
+    }
 }
 
 // .text:0x80033F64 size:0xD8

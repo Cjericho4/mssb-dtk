@@ -7,10 +7,15 @@ typedef struct Gap80032038Vec { f32 x, y, z; } Gap80032038Vec;
 typedef struct Gap80032038Chain {
     /* 0x00 */ struct Gap80032038Chain* next;
     /* 0x04 */ Gap80032038Vec pos;
-    u8 _pad10[0x38];
+    u8 _pad10[0x30];
+    /* 0x40 */ u32 color; /* RGBA */
+    u8 _pad44[0x4];
     /* 0x48 */ s16 unk48; /* depth-sorted only while <= 0 */
     /* 0x4A */ s16 unk4A; /* depth-sorted only while non-zero */
-    u8 _pad4C[0x14];
+    u8 _pad4C;
+    /* 0x4D */ u8 texture; /* index in the object's texture archive */
+    /* 0x4E */ u8 uvBase;  /* first of its four corners in lbl_800F7860 */
+    u8 _pad4F[0x11];
 } Gap80032038Chain;
 STATIC_ASSERT(sizeof(Gap80032038Chain) == 0x60);
 extern Gap80032038Chain* lbl_803CBC74;
@@ -99,7 +104,15 @@ void GXInitTexObjLOD(Gap80032038TexObj* obj, s32 minFilter, s32 magFilter, f32 m
                      u8 biasClamp, u8 edgeLod, s32 maxAniso);
 void GXLoadTexObj(Gap80032038TexObj* obj, s32 map);
 void fn_80033B58(Gap80032038Textures* textures, s32 index, s32 wrapS, s32 wrapT);
-void fn_80033CC8(void);
+typedef struct Gap80032038TexCoord { u16 s, t; } Gap80032038TexCoord;
+extern Gap80032038TexCoord lbl_800F7860[7]; /* quad corner texture coordinates, 0 or 1 */
+typedef union Gap80032038WGPipe { /* PPCWGPipe */
+    f32 f32;
+    u32 u32;
+} Gap80032038WGPipe;
+#define GAP80032038_WGPIPE (*(volatile Gap80032038WGPipe*)0xCC008000) /* GXWGFifo */
+void GXBegin(s32 primitive, s32 format, u16 count);
+void fn_80033CC8(Gap80032038Chain* particle, Gap80032038Textures* textures);
 void PSMTXRotRad(f32 m[3][4], char axis, f32 radians);
 void PSMTXConcat(f32 a[3][4], f32 b[3][4], f32 out[3][4]);
 void fn_80033F64(f32 width, f32 height, f32 degrees);
