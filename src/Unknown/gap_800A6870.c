@@ -538,8 +538,60 @@ s32 fn_800A8B78(Gap800A6870Stream* stream) {
 }
 
 // .text:0x800A8CBC size:0x174
-void LoadFile(void) {
-    return;
+// fn_800A8E30 with a guard: when bit 0 of `checkQueued` is set and `stream` is already on the
+// stream list it returns 0x100 instead of queueing it twice. Otherwise opens the stream file
+// and appends it to the list (1 if the file cannot be opened, else 0).
+s32 LoadFile(Gap800A6870File* name, Gap800A6870Stream* stream, u32 flags, void (*callback)(u32 flags),
+             u32 checkQueued) {
+    Gap800A6870Stream* queued;
+    s32 entryNumber;
+    BOOL start;
+    BOOL enabled;
+
+    if ((checkQueued & 1) && lbl_803CC150 != NULL) {
+        for (queued = lbl_803CC150; queued != NULL; queued = queued->next) {
+            if (queued == stream) {
+                return 0x100;
+            }
+        }
+    }
+    start = FALSE;
+    entryNumber = lbl_803C6CF8.entryNumber;
+    lbl_803C6CF8.entryNumber = ConvertPathToEntryNum(name);
+    if (!fn_800A750C((s32)name, (Gap800A6870DVDFile*)&stream->file)) {
+        return 1;
+    }
+    lbl_803C6CF8.entryNumber = entryNumber;
+    enabled = OSDisableInterrupts();
+    stream->name = name;
+    stream->flags = flags;
+    stream->callback = callback;
+    if (lbl_803CC150 == NULL) {
+        lbl_803CC150 = stream;
+        lbl_803CC14C = stream;
+        stream->previous = NULL;
+        stream->next = NULL;
+        if (lbl_803CC148 == 1) {
+            start = TRUE;
+        }
+    } else {
+        lbl_803CC14C->next = stream;
+        stream->previous = lbl_803CC14C;
+        lbl_803CC154 = stream;
+        stream->next = NULL;
+    }
+    if (lbl_803CC154 == NULL) {
+        lbl_803CC154 = stream;
+    }
+    OSRestoreInterrupts(enabled);
+    if (stream != NULL && stream->callback != NULL && (stream->flags & 8)) {
+        stream->callback(stream->flags & 8);
+    }
+    if (start) {
+        lbl_803CC148 = 3;
+        DVDPrepareStreamAsync(&lbl_803CC154->file, 0, 0, fn_800A9424);
+    }
+    return 0;
 }
 
 // .text:0x800A8E30 size:0x138
