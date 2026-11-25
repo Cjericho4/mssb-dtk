@@ -177,7 +177,7 @@ void fn_3_B43E8(void) {
 // .text:0x000B482C size:0x1A8 mapped:0x806F38C0
 void fn_3_15B610(void);
 s32 fn_80014F40(s16 id);
-s32 fn_80014D4C(s16 id);
+BOOL fn_80014D4C(s32 charID);
 
 void fn_3_B482C(void) {
     g_Practice.readyToMoveToNextInstruction = 0;

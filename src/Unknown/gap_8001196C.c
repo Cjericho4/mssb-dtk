@@ -530,8 +530,26 @@ void fn_80014A18(void) {
 }
 
 // .text:0x80014D4C size:0x104
-void fn_80014D4C(void) {
-    return;
+/* Cache the batter's animation bank, selecting track 10 in practice and track 2 in other modes. */
+BOOL fn_80014D4C(s32 charID) {
+    s32 track;
+    if (charID < 0) return TRUE;
+    if (g_hugeAnimStruct.battingBankCharID == charID) return TRUE;
+    if (g_hugeAnimStruct.battingBankLoadState <= 1) {
+        if (g_d_GameSettings.mode == 2) track = charID * SUBFILE_TRACKS + 10;
+        else track = charID * SUBFILE_TRACKS + 2;
+        if (lbl_803C6CF8.allowLoad != 1) {
+            g_hugeAnimStruct.battingBankLoadState = 1;
+            return FALSE;
+        }
+        ARAMTransfer(&lbl_803CB790[track], g_hugeAnimStruct.battingBankCache, 0, NULL);
+        g_hugeAnimStruct.battingBankLoadState = 2;
+    } else if (lbl_803C6CF8.allowLoad == 1) {
+        g_hugeAnimStruct.battingBankCharID = charID;
+        g_hugeAnimStruct.battingBankLoadState = 0;
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // .text:0x80014E50 size:0xF0
