@@ -19,7 +19,7 @@ void fn_800145F8(s32 allCharacters);
 void fn_80014990(void);
 void fn_80014A18(void);
 BOOL fn_80014D4C(s32 charID);
-void fn_80014E50(void);
+BOOL fn_80014E50(s32 charID);
 void fn_80014F40(void);
 BOOL fn_8001500C(s32 team, s32 player, s32 slotKind);
 void fn_80015468(void);
@@ -303,7 +303,8 @@ typedef struct Gap8001196CAnimTable {
             /* 0x2D54 */ void* cachedBatterData;
             /* 0x2D58 */ u32 cachedBatterSize;
             /* 0x2D5C */ s16 cachedBatterCharID;
-            u8 _pad2D5E[0x2D64 - 0x2D5E];
+            /* 0x2D5E */ u8 batterModelLoadState;
+            u8 _pad2D5F[0x2D64 - 0x2D5F];
             /* 0x2D64 */ u32 maxBodyFileSize;
             /* 0x2D68 */ s16 unk2D68;        /* set to -1 when the animation bank block is freed (fn_80018B38) */
             /* 0x2D6A */ s8 slotOwner[13];   /* slotKind using slots[i], -1 = free (fn_80017098) */

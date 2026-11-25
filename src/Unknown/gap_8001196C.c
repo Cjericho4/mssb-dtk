@@ -553,8 +553,26 @@ BOOL fn_80014D4C(s32 charID) {
 }
 
 // .text:0x80014E50 size:0xF0
-void fn_80014E50(void) {
-    return;
+/* Cache the batter's model. Load track 0 directly if the queued loader returns NULL. */
+BOOL fn_80014E50(s32 charID) {
+    s32 track;
+    if (charID < 0) return TRUE;
+    if (g_hugeAnimStruct.batterModelLoadState <= 1) {
+        track = charID * SUBFILE_TRACKS;
+        if (lbl_803C6CF8.allowLoad != 1) {
+            g_hugeAnimStruct.batterModelLoadState = 1;
+            return FALSE;
+        }
+        if (!fn_8002204C(charID, g_hugeAnimStruct.cachedBatterData)) {
+            ARAMTransfer(&lbl_803CB790[track], g_hugeAnimStruct.cachedBatterData, 0, NULL);
+        }
+        g_hugeAnimStruct.batterModelLoadState = 2;
+    } else if (!lbl_803716B8.loadBusy && lbl_803C6CF8.allowLoad == 1) {
+        g_hugeAnimStruct.cachedBatterCharID = charID;
+        g_hugeAnimStruct.batterModelLoadState = 0;
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // .text:0x80014F40 size:0xCC
