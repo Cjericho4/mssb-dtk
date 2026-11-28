@@ -93,7 +93,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | applyNonUniformScaleToObject | matched | 100.00 |
 | baseballCTRLSetScale | matched | 100.00 |
 | setHandModelAttached | matched | 100.00 |
-| fn_8001D2D4 | pending | 90.92 |
+| fn_8001D2D4 | pending | 97.79 |
 | fn_8001DB74 | pending | 99.30 |
 | fn_8001DD58 | matched | 100.00 |
 | fn_8001DEA4 | matched | 100.00 |
@@ -171,7 +171,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_80015468 | pending | 93.57 |
 | fn_80017814 | pending | 56.21 |
 | fn_80019C00 | pending | 99.51 |
-| fn_8001D2D4 | pending | 90.92 |
+| fn_8001D2D4 | pending | 97.79 |
 | fn_80018DEC | pending | 80.11 |
 | fn_8001E784 | pending | 97.94 |
 | fn_80011CA8 | pending | 60.01 |
@@ -798,7 +798,22 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   remaining: the -1 store into the u8 flags array is `li 0xff` in ours and `li -1` in the target (the field is s8 in the original, or
       written through an s8 path); retyping HA_SLOTS.flags would touch every other HA_SLOTS user, left alone.
 
+## fn_8001D2D4 [O1] (2208 bytes target, 2208 ours; 92.34% -> 97.79%, unit 94.16% -> 94.36%)
+  baseline: 92.34% (after the earlier unk99 fix and the two-argument externs)
+  [1] KEY: the bit-7 flag at shadow+0x11 written through a bitfield (ShadowStateFlags.flag80 : 1, MSB first) instead of mask/shift
+      (target li 0/1 + rlwimi 7,24,24) -> 94.58%
+  [2] the three object loops read hugeAnimStruct.objects[i] -> 96.13%
+  [3] KEY: the per-character switch loop is fn_80011468 itself: `fn_80011468();` (auto-inlined, defined earlier in the file)
+      replaces the hand copy -> 96.75%; fn_80011468 stays 100%
+  [4] shadowA as if/else (no default assignment) and `shadowC = shadowB = NULL` -> 97.43% (reversed chain / two statements: same)
+  [5] the body under `if (*HA(0x307A) != 0 && *HA(0x307C) != 0) { ... }` (target branches straight to the epilogue) -> 97.63%
+  [6] the first-branch model call reads effectFile + 0x94 instead of re-reading obj + 0x30 -> 97.79%
+  remaining: register numbering; the shadow else-branch null (li + mr in the target), the applyControl store order, and the 25-entry
+      loop's three counters initialised by copies (`mr`) in the target.
+
 ## Findings
+- [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store
+  (li 0xff vs the target's li -1). Keep it only if no user of the view drops.
 - [O1] model.c had no prototype for getActorBoneAnimTime / fn_800B4C40 (C3/actor/actorAnim.h was not included), so they were
   implicitly int. Check other units for implicit declarations of float-returning functions when an int->float conversion
   sequence (xoris 0x8000 / lis 0x4330 / lfd / fsubs) appears after a call that the target uses straight from f1.
