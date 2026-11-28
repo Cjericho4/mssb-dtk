@@ -100,7 +100,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_8001E0D8 | matched | 100.00 |
 | fn_8001E460 | matched | 100.00 |
 | setNullPtrForStadiumObjs | matched | 100.00 |
-| fn_8001E488 | pending | 97.30 |
+| fn_8001E488 | matched | 100.00 |
 | fn_8001E784 | pending | 97.94 |
 | fn_8001F16C | pending | 99.15 |
 | resetGameStadiumStateOnExit | pending | 94.14 |
@@ -154,7 +154,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_80017098 | pending | 98.15 |
 | fn_8001A3FC | exhausted | 98.61 |
 | fn_8001C234 | matched | 100.00 |
-| fn_8001E488 | pending | 97.30 |
+| fn_8001E488 | matched | 100.00 |
 | fn_80014A18 | pending | 99.98 |
 | fn_800196D8 | matched | 100.00 |
 | fn_8001E0D8 | matched | 100.00 |
@@ -883,6 +883,13 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   baseline: 95.83%
   [1] the three translation clears as one chained assignment `out[2][3] = out[1][3] = out[0][3] = lbl_803CC4B8;` (target loads
       the 0.0f once; three separate statements reload it after each store) -> 100%
+  readability pass: done.
+
+## fn_8001E488 [O1] (764 bytes target, 764 ours; 97.30% -> 100%, unit 94.65% -> 94.68%)
+  baseline: 97.30% (size exact)
+  [1] the draw-args switch replaced by `fn_8001DEA4(entry, 0, camera);` (auto-inlined; fn_8001DEA4 stays 100%) -> 97.19% alone
+  [2] objects through hugeAnimStruct.objects[i] and the entry assigned after the object null test -> 98.64%
+  [3] `entry` declared at function level before i -> 100% (after i: 98.64)
   readability pass: done.
 
 ## Findings
