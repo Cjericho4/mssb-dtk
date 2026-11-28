@@ -66,7 +66,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_8001AF98 | matched | 100.00 |
 | fn_8001B200 | matched | 100.00 |
 | fn_8001B214 | matched | 100.00 |
-| fn_8001B224 | pending | 97.53 |
+| fn_8001B224 | matched | 100.00 |
 | copyAnimationStructures | matched | 100.00 |
 | fn_8001B308 | matched | 100.00 |
 | fn_8001B35C | pending | 99.95 |
@@ -891,6 +891,12 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   [2] objects through hugeAnimStruct.objects[i] and the entry assigned after the object null test -> 98.64%
   [3] `entry` declared at function level before i -> 100% (after i: 98.64)
   readability pass: done.
+
+## fn_8001B224 [O1] (172 bytes target, 172 ours; 97.53% -> 100%, unit 94.68% -> 94.69%)
+  baseline: 97.53% (size exact)
+  [1] the object through HA_SLOTS.objects[i] (or hugeAnimStruct.objects[i]; target walks a base copy with disp 0x2C50) -> 100%
+  readability pass: done (the pool copy written as memcpy(HA_SLOTS.pool, destAnimStructs, sizeof(HA_SLOTS.pool)); 0x204C =
+  13 * 0x27C; still 100%).
 
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store

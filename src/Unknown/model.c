@@ -6363,9 +6363,9 @@ void fn_8001B224(void) {
     s32 i;
     u8* obj;
 
-    memcpy(HA(0xC04), destAnimStructs, 0x204C);
+    memcpy(HA_SLOTS.pool, destAnimStructs, sizeof(HA_SLOTS.pool));
     for (i = 0; i < 13; i++) {
-        obj = HA_OBJ(i);
+        obj = (u8*)HA_SLOTS.objects[i];
         if (obj != NULL) {
             if (obj[0x25D] != 0 || i <= 8) {
                 fn_8001BE50(i, *(s16*)(obj + 0x62), obj[0x25F], obj[0x262], *(s16*)(obj + 0x6A) + 1, obj[0x265], 0);
