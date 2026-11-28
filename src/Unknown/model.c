@@ -5504,46 +5504,42 @@ void fn_80018DEC(int mode) {
     cursor = HA_U32(0x2C88);
     HA_U32(0x2CE8) = cursor;
     cursor += sizeG;
-    table = (u32*)HA(0x2CA8);
     n = 15;
-    while (n > 14) {
-        table[n] = cursor;
+    j = 0;
+    do {
+        *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
         cursor += sizeC;
         n--;
-    }
+    } while (j-- != 0);
     if (mode == 2) {
-        while (n > 6) {
-            table[n] = cursor;
+        for (; n > 6; n--) {
+            *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
             cursor += sizeE;
-            n--;
         }
         n--;
-        table[n + 1] = cursor;
+        *(u32*)(HA((n + 1) * 4) + 0x2CA8) = cursor;
         cursor += sizeD;
     } else {
-        while (n > 5) {
-            table[n] = cursor;
+        for (; n > 5; n--) {
+            *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
             cursor += sizeE;
-            n--;
         }
     }
-    while (n > 1) {
-        table[n] = cursor;
+    for (; n > 1; n--) {
+        *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
         cursor += sizeB;
-        n--;
     }
-    while (n > 0) {
-        table[n] = cursor;
+    for (; n > 0; n--) {
+        *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
         cursor += sizeA;
-        n--;
     }
     HA_U32(0x2D48) = cursor;
     HA_U32(0x2D4C) = sizeA;
     *(s16*)HA(0x2D50) = -1;
     *HA(0x2D52) = 0;
 
-    for (i = *HA(0x2D52); i < 13; i++) {
-        u8* rec = HA(MODEL_RECORD_BASE + i * MODEL_RECORD_SIZE);
+    for (i = 0; i < 13; i++) {
+        u8* rec = HA(i * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE;
 
         *(u32*)(rec + 0x10) = 0;
         *(u32*)(rec + 0x1C) = 0;

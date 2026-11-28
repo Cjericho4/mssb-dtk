@@ -53,7 +53,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_800189E4 | matched | 100.00 |
 | fn_80018B38 | matched | 100.00 |
 | fn_80018B74 | pending | 97.50 |
-| fn_80018DEC | pending | 80.11 |
+| fn_80018DEC | pending | 90.37 |
 | fn_800196D8 | matched | 100.00 |
 | fn_80019A60 | matched | 100.00 |
 | fn_80019C00 | pending | 99.55 |
@@ -172,7 +172,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_80017814 | pending | 56.21 |
 | fn_80019C00 | pending | 99.55 |
 | fn_8001D2D4 | pending | 97.79 |
-| fn_80018DEC | pending | 80.11 |
+| fn_80018DEC | pending | 90.37 |
 | fn_8001E784 | pending | 97.94 |
 | fn_80011CA8 | pending | 60.01 |
 | fn_80011468 | matched | 100.00 |
@@ -982,6 +982,19 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   tried, no gain: the first record-init loop on `i` instead of `k` (the target shares one zero register for k = 0 and the
       second loop's i = 0).
   remaining (4 bytes over): the record-init loop's constants (li 1/2/3 and the shared zero), the lbl_800EEB18 scan's r7/r8 swap.
+
+## fn_80018DEC [O1 re-pass] (2284 bytes target, 2176 ours; 80.11% -> 90.37%, unit 94.70% -> 95.10%)
+  [1] the four later carve loops as `for (; n > K; n--)` (the target's dynamic 8x unroll with remainder) and the first,
+      one-pass loop as `j = 0; do { ...; n--; } while (j-- != 0);` (MWCC keeps the loop instead of folding it) -> 80.09 local
+  [2] KEY: the carve slots written as *(u32*)(HA(n * 4) + 0x2CA8) (target: huge + n*4 with displacement 0x2CA8 per copy)
+      instead of a table pointer -> 84.18 local (((u32*)HA(0x2CA8))[n]: 68.82)
+  [3] the 13-record clear back to `for (i = 0; i < 13; i++)` with the record as HA(i * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE
+      (the earlier `i = *HA(0x2D52)` trick is no longer needed) -> 90.24 local, 90.37 report
+  tried, worse: the first loop as `for (n = 15; n > 14; n--)` (folded, 81.03 / 79.11), with the bound or start in a variable
+      (87.11), the clear loop on 0 with the old record form (82.24).
+  remaining (108 bytes short): the first carve loop. The target emits it in the same general 8x + remainder shape as the
+      others even though its trip count is the constant 1 (`li r5, 1`); ours keeps a plain one-pass loop. Plus the opening scan's
+      lbl_803CB790 load placement.
 
 ## Findings
 - [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,
