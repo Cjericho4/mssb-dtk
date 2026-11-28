@@ -62,7 +62,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | challengeMapRelated | matched | 100.00 |
 | fn_8001AAA4 | matched | 100.00 |
 | fn_8001AAF0 | matched | 100.00 |
-| fn_8001AB10 | pending | 93.93 |
+| fn_8001AB10 | pending | 94.64 |
 | fn_8001AF98 | matched | 100.00 |
 | fn_8001B200 | matched | 100.00 |
 | fn_8001B214 | matched | 100.00 |
@@ -167,7 +167,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_80016B60 | matched | 100.00 |
 | fn_80016710 | pending | 93.55 |
 | fn_8001500C | pending | 96.83 |
-| fn_8001AB10 | pending | 93.93 |
+| fn_8001AB10 | pending | 94.64 |
 | fn_80015468 | pending | 99.98 |
 | fn_80017814 | pending | 56.21 |
 | fn_80019C00 | pending | 99.51 |
@@ -844,6 +844,17 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   [1] the object through hugeAnimStruct.objects[index], the entry through actorTable->entries[slot], and the branches in the
       target's order (`attach == 0` first: clear, else link obj + 0x72) -> 100%
   readability pass: done (entry->unk68 instead of a raw +0x68 store; still 100%).
+
+## fn_8001AB10 [O1] (1160 bytes target, 1160 ours; 93.93% -> 94.64%, unit 94.54% -> 94.55%)
+  baseline: 93.93% (size exact)
+  [1] the draw-args switch replaced by `fn_8001DEA4(entry, 0, world);` (auto-inlined, as in fn_8001E0D8): codegen-identical, kept
+      for the dedup; fn_8001DEA4 stays 100%
+  [2] the record as HA(slot * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE (target reads rec[0x25D] at +0xE61 off the unbased pointer)
+      -> 94.64% report
+  tried, no gain: isToyField computed first (92.14), rec declared before entry (92.78), all three assigned after the declarations
+      (same), the alpha test as `if (rec[0x277] != 0) {...} else return;` (94.16, 1164).
+  remaining: the target keeps the entry in r30 and the camera in r31 (ours swapped); the alpha==0 test is `bne body; b exit` in the
+      target (the same unexplained shape as fn_80014990); the 0.0f reload before the second fade clamp.
 
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store

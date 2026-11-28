@@ -4771,7 +4771,7 @@ extern u8 fn_8003AE54(void);
 
 void fn_8001AB10(StadiumModel* model, Mtx camera) {
     ActorObjectEntry* entry = (ActorObjectEntry*)model;
-    u8* rec = HA(MODEL_RECORD_BASE + entry->slot * MODEL_RECORD_SIZE);
+    u8* rec = HA(entry->slot * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE;
     BOOL isToyField = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD;
     GXColor color;
     Mtx trans;
@@ -4779,8 +4779,6 @@ void fn_8001AB10(StadiumModel* model, Mtx camera) {
     f32 height;
     f32 fade;
     u8 shade;
-    Actor* actor;
-    u32* args;
 
     if (rec[0x25D] == 3) {
         height = *(f32*)(rec + 0x38);
@@ -4854,40 +4852,7 @@ void fn_8001AB10(StadiumModel* model, Mtx camera) {
     color.a = lbl_803CB7C0;
     adjustLightingParams(1, color);
     PSMTXConcat(camera, trans, world);
-    actor = entry->actor;
-    args = entry->drawArgs;
-    if (entry->callback != NULL) {
-        entry->callback(entry);
-    }
-    switch (entry->drawArgCount) {
-    case 0:
-        fn_8001DD58(actor, 0, world, 0);
-        break;
-    case 1:
-        fn_8001DD58(actor, 0, world, 1, args[0]);
-        break;
-    case 2:
-        fn_8001DD58(actor, 0, world, 2, args[0], args[1]);
-        break;
-    case 3:
-        fn_8001DD58(actor, 0, world, 3, args[0], args[1], args[2]);
-        break;
-    case 4:
-        fn_8001DD58(actor, 0, world, 4, args[0], args[1], args[2], args[3]);
-        break;
-    case 5:
-        fn_8001DD58(actor, 0, world, 5, args[0], args[1], args[2], args[3], args[4]);
-        break;
-    case 6:
-        fn_8001DD58(actor, 0, world, 6, args[0], args[1], args[2], args[3], args[4], args[5]);
-        break;
-    case 7:
-        fn_8001DD58(actor, 0, world, 7, args[0], args[1], args[2], args[3], args[4], args[5], args[6]);
-        break;
-    case 8:
-        fn_8001DD58(actor, 0, world, 8, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7]);
-        break;
-    }
+    fn_8001DEA4(entry, 0, world);
 }
 
 extern f32 lbl_803CC4D0;
