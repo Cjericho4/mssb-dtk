@@ -934,8 +934,11 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   readability pass: done.
 
 ## Findings
-- [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store
-  (li 0xff vs the target's li -1). Keep it only if no user of the view drops.
+- [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,
+  fn_80017098 98.15 -> 98.50, but fn_8001A3FC 98.61 -> 95.07 (its 0xFF stores do become `li -1` as in the target, yet the register
+  allocation of its unrolled record-reset loop shifts), unit 94.70 -> 94.67. Casting fn_8001A3FC's seven uses back to u8 made it
+  91.94. The original probably had the flags as s8 with fn_8001A3FC written differently; solve fn_8001A3FC's loop under an s8 view
+  first, then flip the type.
 - [O1] model.c had no prototype for getActorBoneAnimTime / fn_800B4C40 (C3/actor/actorAnim.h was not included), so they were
   implicitly int. Check other units for implicit declarations of float-returning functions when an int->float conversion
   sequence (xoris 0x8000 / lis 0x4330 / lfd / fsubs) appears after a call that the target uses straight from f1.
