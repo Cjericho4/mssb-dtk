@@ -14,7 +14,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80011604 | matched | 100.00 |
 | fn_80011640 | matched | 100.00 |
 | fn_800116DC | pending | 99.63 |
-| fn_800117CC | pending | 99.61 |
+| fn_800117CC | matched | 100.00 |
 | fn_800118AC | matched | 100.00 |
 | fn_8001196C | pending | 99.98 |
 | fn_80011A60 | pending | 98.98 |
@@ -922,6 +922,11 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   tried, no gain: item as u8* (99.00), the fifth argument read into a local first (99.00), the arguments as fields of a state
       pointer at item+0x14 (88.88), and each of fn_8001758C's u8 parameters c..h retyped int (no effect here; drops fn_8001758C
       to 83.0-89.6), all reverted.
+
+## fn_800117CC [O1] (224 bytes target, 224 ours; 99.61% -> 100%, unit 94.70% -> 94.70%)
+  baseline: 99.61% (only the stack slots of the two matrices were swapped)
+  [1] `Mtx local;` declared before the identity copy `tmp` -> 100%
+  readability pass: done.
 
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store

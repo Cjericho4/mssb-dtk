@@ -6307,8 +6307,8 @@ void fn_800116DC(StadiumModel* a, Mtx m, u16 index) {
 }
 
 void fn_800117CC(Mtx a, Mtx m, Mtx out) {
-    MtxCopy tmp = *(MtxCopy*)identityMtx;
     Mtx local;
+    MtxCopy tmp = *(MtxCopy*)identityMtx;
 
     PSMTXConcat(tmp.m, m, local);
     local[0][3] = lbl_803CC4B8;
