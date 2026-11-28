@@ -13,7 +13,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_800115C8 | matched | 100.00 |
 | fn_80011604 | matched | 100.00 |
 | fn_80011640 | matched | 100.00 |
-| fn_800116DC | pending | 99.63 |
+| fn_800116DC | matched | 100.00 |
 | fn_800117CC | matched | 100.00 |
 | fn_800118AC | matched | 100.00 |
 | fn_8001196C | pending | 99.98 |
@@ -926,6 +926,11 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 ## fn_800117CC [O1] (224 bytes target, 224 ours; 99.61% -> 100%, unit 94.70% -> 94.70%)
   baseline: 99.61% (only the stack slots of the two matrices were swapped)
   [1] `Mtx local;` declared before the identity copy `tmp` -> 100%
+  readability pass: done.
+
+## fn_800116DC [O1] (240 bytes target, 240 ours; 99.63% -> 100%, unit 94.70% -> 94.70%)
+  baseline: 99.63% (same stack-slot swap as fn_800117CC)
+  [1] `Mtx local;` declared before `tmp` -> 100%
   readability pass: done.
 
 ## Findings

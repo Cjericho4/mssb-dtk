@@ -6290,8 +6290,8 @@ void fn_80011640(void* a, void* b) {
 }
 
 void fn_800116DC(StadiumModel* a, Mtx m, u16 index) {
-    MtxCopy tmp = *(MtxCopy*)identityMtx;
     Mtx local;
+    MtxCopy tmp = *(MtxCopy*)identityMtx;
     f32(*dst)[4];
 
     PSMTXConcat(tmp.m, m, local);
