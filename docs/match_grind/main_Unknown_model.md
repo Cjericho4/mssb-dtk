@@ -15,7 +15,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80011640 | matched | 100.00 |
 | fn_800116DC | pending | 99.63 |
 | fn_800117CC | pending | 99.61 |
-| fn_800118AC | pending | 95.83 |
+| fn_800118AC | matched | 100.00 |
 | fn_8001196C | pending | 99.98 |
 | fn_80011A60 | pending | 98.98 |
 | fn_80011B64 | pending | 97.69 |
@@ -878,6 +878,12 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   [1] the record pointer as `HA(i * MODEL_RECORD_SIZE)` inside the loop (the compiler strength-reduces it onto the base register)
       instead of a hand-stepped pointer initialised from HA(0) (which cost a `mr`) -> 100%
   readability pass: done (field offsets written as MODEL_RECORD_BASE + the object field: s16 0x60..0x6A, bytes 0x25E..0x26F; still 100%).
+
+## fn_800118AC [O1] (size exact; 95.83% -> 100%, unit 94.63% -> 94.65%)
+  baseline: 95.83%
+  [1] the three translation clears as one chained assignment `out[2][3] = out[1][3] = out[0][3] = lbl_803CC4B8;` (target loads
+      the 0.0f once; three separate statements reload it after each store) -> 100%
+  readability pass: done.
 
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store

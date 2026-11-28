@@ -6358,9 +6358,7 @@ f32 (*fn_800118AC(Mtx a, Mtx out))[4] {
     MtxCopy tmp = *(MtxCopy*)identityMtx;
 
     PSMTXConcat(tmp.m, a, out);
-    out[0][3] = lbl_803CC4B8;
-    out[1][3] = lbl_803CC4B8;
-    out[2][3] = lbl_803CC4B8;
+    out[2][3] = out[1][3] = out[0][3] = lbl_803CC4B8;
     PSMTXInverse(out, out);
     return out;
 }
