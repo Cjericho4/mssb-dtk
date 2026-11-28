@@ -2757,6 +2757,7 @@ void fn_800189E4(void) {
     u32 size;
     u8* base;
     s32 i;
+    u32 cursor;
 
     for (i = 0; i < 54; i++) {
         u32 v = *(u32*)((u8*)lbl_803CB790 + i * 0x130 + 0xF4) & 0x0FFFFFFF;
@@ -2769,15 +2770,18 @@ void fn_800189E4(void) {
     size = (maxSize + 0x1F) & ~0x1F;
     HA_U32(0x2CA4) = size;
     base = _OSAllocFromHeap(0x20, size * 4);
-    HA_U32(0x2D10) = (u32)base + size;
-    HA_U32(0x2D24) = (u32)base + size * 2;
+    cursor = (u32)base + size;
+    HA_U32(0x2D10) = cursor;
+    cursor += size;
+    HA_U32(0x2D24) = cursor;
+    cursor += size;
     HA_U32(0x2C88) = (u32)base;
     HA_U32(0x2CFC) = (u32)base;
-    HA_U32(0xC28) = 0;
-    HA_U32(0xEA4) = 0;
-    HA_U32(0x1120) = 0;
-    HA_U32(0x2D38) = (u32)base + size * 3;
-    HA_U32(0x139C) = 0;
+    *(u32*)(MODEL_RECORD(0) + 0x24) = 0;
+    *(u32*)(MODEL_RECORD(1) + 0x24) = 0;
+    *(u32*)(MODEL_RECORD(2) + 0x24) = 0;
+    HA_U32(0x2D38) = cursor;
+    *(u32*)(MODEL_RECORD(3) + 0x24) = 0;
 }
 
 s32 fn_8001B35C(int index, int mode) {

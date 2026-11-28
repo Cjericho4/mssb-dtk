@@ -50,7 +50,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | animationInitializationRunnerRelated | pending | 84.68 |
 | fn_800188C0 | matched | 100.00 |
 | fn_800189B8 | matched | 100.00 |
-| fn_800189E4 | pending | 91.88 |
+| fn_800189E4 | matched | 100.00 |
 | fn_80018B38 | matched | 100.00 |
 | fn_80018B74 | pending | 97.50 |
 | fn_80018DEC | pending | 80.11 |
@@ -141,7 +141,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_8001DD58 | matched | 100 |
 | fn_8001DEA4 | matched | 100 |
 | fn_8001AF98 | matched | 100 |
-| fn_800189E4 | pending | 91.88 |
+| fn_800189E4 | matched | 100.00 |
 | fn_8001B35C | pending | 99.95 |
 | fn_80019A60 | matched | 100.00 |
 | fn_8001A25C | matched | 100.00 |
@@ -782,6 +782,12 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   baseline: 91.69% (size exact). Twin of fn_80019A60 (registers fn_80019C00 instead of fn_800196D8).
   [1] the same light pointer local + initStadiumLights(light) -> 100%
   readability pass: done.
+
+## fn_800189E4 [O1] (340 bytes target, 340 ours; 91.88% -> 100%, unit 94.08% -> 94.12%)
+  baseline: 91.88% (size exact)
+  [1] KEY: the pool carve as a running cursor (`cursor = base + size; ...; cursor += size; ...`) instead of base + size * k
+      -> 100% (the chained `x = cursor += size` form: 99.86)
+  readability pass: done (the four record +0x24 clears written as MODEL_RECORD(k) + 0x24; still 100%).
 
 ## Findings
 - [O1] model.c had no prototype for getActorBoneAnimTime / fn_800B4C40 (C3/actor/actorAnim.h was not included), so they were
