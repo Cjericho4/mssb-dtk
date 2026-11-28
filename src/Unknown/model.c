@@ -6070,7 +6070,7 @@ void fn_80011604(s8 index, u32 value) {
     if (index < 0 || index >= 13) {
         return;
     }
-    obj = HA_OBJ(index);
+    obj = (u8*)hugeAnimStruct.objects[index];
     if (obj == NULL) {
         return;
     }
