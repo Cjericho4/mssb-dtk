@@ -55,7 +55,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80018B74 | pending | 97.50 |
 | fn_80018DEC | pending | 80.11 |
 | fn_800196D8 | matched | 100.00 |
-| fn_80019A60 | pending | 91.69 |
+| fn_80019A60 | matched | 100.00 |
 | fn_80019C00 | pending | 99.51 |
 | fn_8001A25C | pending | 91.69 |
 | fn_8001A3FC | exhausted | 98.61 |
@@ -143,7 +143,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_8001AF98 | matched | 100 |
 | fn_800189E4 | pending | 91.88 |
 | fn_8001B35C | pending | 99.95 |
-| fn_80019A60 | pending | 91.69 |
+| fn_80019A60 | matched | 100.00 |
 | fn_8001A25C | pending | 91.69 |
 | fn_8001CCC8 | matched | 100.00 |
 | fn_8001DB74 | pending | 99.30 |
@@ -771,6 +771,12 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
       0x34 into the entry address first) -> 97.39%
   [2] the clear as `&= 0xFB` (target andi. 0xfb; `&= ~4` and `x = x & ~4` give rlwinm) -> 100%
   readability pass: done (bit 2 of actor+0x98 has no named constant).
+
+## fn_80019A60 [O1] (416 bytes target, 416 ours; 91.69% -> 100%, unit 93.96% -> 94.02%)
+  baseline: 91.69% (size exact)
+  [1] KEY: same pattern as fn_8001CCC8: `StadiumLightInput* light = lbl_80367318;` at the top and the LIT loop as the existing
+      initStadiumLights(light) inline (the target copies the pointer into the loop register) -> 100%
+  readability pass: done.
 
 ## Findings
 - [O1] model.c had no prototype for getActorBoneAnimTime / fn_800B4C40 (C3/actor/actorAnim.h was not included), so they were
