@@ -2007,9 +2007,9 @@ extern void fn_800196D8(void);
 extern void fn_80019C00(void);
 
 void fn_8001A25C(void) {
+    StadiumLightInput* light = lbl_80367318;
     DrawingSceneStruct* task;
     s32 i;
-    GXColor color;
 
     task = insertGraphicDrawingFunction(fn_80019C00, 0);
     *(u8*)&task->unk_14 = 0;
@@ -2025,15 +2025,7 @@ void fn_8001A25C(void) {
         adjustLightingParams(1, inputParams[g_d_GameSettings._54].ambient);
     }
 
-    for (i = 0; i < 4; i++) {
-        LITAlloc(&hugeAnimStruct.lights[i]);
-        LITInitAttn(hugeAnimStruct.lights[i], lbl_803CC4F0, lbl_803CC4B8, lbl_803CC4B8, lbl_803CC4F0,
-                    lbl_803CC4B8, lbl_803CC4B8);
-        LITInitPos(hugeAnimStruct.lights[i], lbl_80367318[i].pos.x, lbl_80367318[i].pos.y,
-                   lbl_80367318[i].pos.z);
-        color = lbl_80367318[i].color;
-        LITInitColor(hugeAnimStruct.lights[i], &color);
-    }
+    initStadiumLights(light);
 
     if (hugeAnimStruct.propEntries != NULL) {
         for (i = 0; i < *(u16*)hugeAnimStruct.propEntries; i++) {
@@ -2044,9 +2036,9 @@ void fn_8001A25C(void) {
 }
 
 void fn_80019A60(void) {
+    StadiumLightInput* light = lbl_80367318;
     DrawingSceneStruct* task;
     s32 i;
-    GXColor color;
 
     task = insertGraphicDrawingFunction(fn_800196D8, 0);
     *(u8*)&task->unk_14 = 0;
@@ -2062,15 +2054,7 @@ void fn_80019A60(void) {
         adjustLightingParams(1, inputParams[g_d_GameSettings._54].ambient);
     }
 
-    for (i = 0; i < 4; i++) {
-        LITAlloc(&hugeAnimStruct.lights[i]);
-        LITInitAttn(hugeAnimStruct.lights[i], lbl_803CC4F0, lbl_803CC4B8, lbl_803CC4B8, lbl_803CC4F0,
-                    lbl_803CC4B8, lbl_803CC4B8);
-        LITInitPos(hugeAnimStruct.lights[i], lbl_80367318[i].pos.x, lbl_80367318[i].pos.y,
-                   lbl_80367318[i].pos.z);
-        color = lbl_80367318[i].color;
-        LITInitColor(hugeAnimStruct.lights[i], &color);
-    }
+    initStadiumLights(light);
 
     if (hugeAnimStruct.propEntries != NULL) {
         for (i = 0; i < *(u16*)hugeAnimStruct.propEntries; i++) {
@@ -2239,7 +2223,8 @@ typedef struct StadiumResetView {
     /*0x0074*/ u8 _0074[0x0C04 - 0x0074];
     /*0x0C04*/ u8 pool[STADIUM_POOL_COUNT][STADIUM_POOL_OBJECT_SIZE];
     /*0x2C50*/ void* objects[STADIUM_POOL_COUNT];
-    /*0x2C84*/ s32 _2C84[(0x2D6A - 0x2C84) / 4];
+    /*0x2C84*/ s32 _2C84[(0x2D68 - 0x2C84) / 4];
+    /*0x2D68*/ u8 _2D68[0x2D6A - 0x2D68];
     /*0x2D6A*/ s8 _2D6A[0x2D90 - 0x2D6A];
     /*0x2D90*/ s32 _2D90[4];
     /*0x2DA0*/ u8 _2DA0[0x307A - 0x2DA0];
@@ -2773,6 +2758,7 @@ void fn_800189E4(void) {
     u32 size;
     u8* base;
     s32 i;
+    u32 cursor;
 
     for (i = 0; i < 54; i++) {
         u32 v = *(u32*)((u8*)lbl_803CB790 + i * 0x130 + 0xF4) & 0x0FFFFFFF;
@@ -2785,15 +2771,18 @@ void fn_800189E4(void) {
     size = (maxSize + 0x1F) & ~0x1F;
     HA_U32(0x2CA4) = size;
     base = _OSAllocFromHeap(0x20, size * 4);
-    HA_U32(0x2D10) = (u32)base + size;
-    HA_U32(0x2D24) = (u32)base + size * 2;
+    cursor = (u32)base + size;
+    HA_U32(0x2D10) = cursor;
+    cursor += size;
+    HA_U32(0x2D24) = cursor;
+    cursor += size;
     HA_U32(0x2C88) = (u32)base;
     HA_U32(0x2CFC) = (u32)base;
-    HA_U32(0xC28) = 0;
-    HA_U32(0xEA4) = 0;
-    HA_U32(0x1120) = 0;
-    HA_U32(0x2D38) = (u32)base + size * 3;
-    HA_U32(0x139C) = 0;
+    *(u32*)(MODEL_RECORD(0) + 0x24) = 0;
+    *(u32*)(MODEL_RECORD(1) + 0x24) = 0;
+    *(u32*)(MODEL_RECORD(2) + 0x24) = 0;
+    HA_U32(0x2D38) = cursor;
+    *(u32*)(MODEL_RECORD(3) + 0x24) = 0;
 }
 
 s32 fn_8001B35C(int index, int mode) {
@@ -3038,28 +3027,32 @@ extern void initSpecialHandBones(void* obj, void* entry);
 
 void fn_80017DBC(ModelOffsetObject* obj, int slot) {
     ActorObjectEntry* entry = &hugeAnimStruct.actorTable->entries[slot];
-    u16 bone;
+    s32 bone;
 
-    callDSInsertListObject((UnkB2B4C*)entry->actor, *(u16*)((u8*)obj + 0x188));
-    callDSInsertListObject((UnkB2B4C*)entry->actor, *(u16*)((u8*)obj + 0x194));
-    callDSInsertListObject((UnkB2B4C*)entry->actor, *(u16*)((u8*)obj + 0x1AA));
-    if (*(u16*)((u8*)obj + 0x168) != 0xFFFF) {
-        fn_800B2B54(*(UnkB2B4C**)obj, *(u16*)((u8*)obj + 0x168), 13);
+    bone = *(u16*)((u8*)obj + 0x188);
+    callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
+    bone = *(u16*)((u8*)obj + 0x194);
+    callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
+    bone = *(u16*)((u8*)obj + 0x1AA);
+    callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
+    bone = *(u16*)((u8*)obj + 0x168);
+    if (bone != 0xFFFF) {
+        fn_800B2B54(*(UnkB2B4C**)obj, bone, 13);
     }
     bone = *(u16*)((u8*)obj + 0x168);
     if (bone != 0xFFFF) {
         fn_800B2BA8(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, bone) = 1;
+        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = *(u16*)((u8*)obj + 0x166);
     if (bone != 0xFFFF) {
         fn_800B2BA8(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, bone) = 1;
+        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = *(u16*)((u8*)obj + 0x164);
     if (bone != 0xFFFF) {
         fn_800B2BA8(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, bone) = 1;
+        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = *(u16*)((u8*)obj + 0x1AA);
     if (bone != 0xFFFF) {
@@ -3068,7 +3061,7 @@ void fn_80017DBC(ModelOffsetObject* obj, int slot) {
     bone = *(u16*)((u8*)obj + 0x1BE);
     if (bone != 0xFFFF) {
         fn_800B2BA8(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, bone) = 1;
+        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     fn_800B2C08(entry->actor, *(u16*)((u8*)obj + 0x16A));
 
@@ -3090,13 +3083,11 @@ void fn_80017DBC(ModelOffsetObject* obj, int slot) {
         fn_800637BC(obj, entry);
         break;
     case CHAR_ID_PETEY:
-        entry->actor->unk98 = 1;
+        entry->actor->unk99 = 1;
         initSpecialHandBones(obj, entry);
         break;
     case CHAR_ID_PARAGOOMBA:
         fn_800637D4(obj, entry);
-        initSpecialHandBones(obj, entry);
-        break;
     case CHAR_ID_MONTY:
     case CHAR_ID_GOOMBA:
         initSpecialHandBones(obj, entry);
@@ -3544,6 +3535,7 @@ extern f32 lbl_803CC524;
 extern f32 lbl_803CC528;
 
 void fn_8001E488(void) {
+    ActorObjectEntry* entry;
     s32 i;
     Mtx44 proj;
 
@@ -3551,10 +3543,7 @@ void fn_8001E488(void) {
     GXSetCullMode(GX_CULL_BACK);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     for (i = 0; i < hugeAnimStruct.actorTable->count; i++) {
-        u8* obj = HA_OBJ(i);
-        ActorObjectEntry* entry = &hugeAnimStruct.actorTable->entries[i];
-        Actor* actor;
-        u32* args;
+        u8* obj = (u8*)hugeAnimStruct.objects[i];
         MtxPtr camera;
         f32 x;
         f32 y;
@@ -3562,6 +3551,7 @@ void fn_8001E488(void) {
         if (obj == NULL) {
             continue;
         }
+        entry = &hugeAnimStruct.actorTable->entries[i];
         if (entry->actor == NULL) {
             continue;
         }
@@ -3574,40 +3564,7 @@ void fn_8001E488(void) {
                      lbl_803CC528);
         GXSetProjection(proj, GX_PERSPECTIVE);
         camera = (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40);
-        actor = entry->actor;
-        args = entry->drawArgs;
-        if (entry->callback != NULL) {
-            entry->callback(entry);
-        }
-        switch (entry->drawArgCount) {
-        case 0:
-            fn_8001DD58(actor, 0, camera, 0);
-            break;
-        case 1:
-            fn_8001DD58(actor, 0, camera, 1, args[0]);
-            break;
-        case 2:
-            fn_8001DD58(actor, 0, camera, 2, args[0], args[1]);
-            break;
-        case 3:
-            fn_8001DD58(actor, 0, camera, 3, args[0], args[1], args[2]);
-            break;
-        case 4:
-            fn_8001DD58(actor, 0, camera, 4, args[0], args[1], args[2], args[3]);
-            break;
-        case 5:
-            fn_8001DD58(actor, 0, camera, 5, args[0], args[1], args[2], args[3], args[4]);
-            break;
-        case 6:
-            fn_8001DD58(actor, 0, camera, 6, args[0], args[1], args[2], args[3], args[4], args[5]);
-            break;
-        case 7:
-            fn_8001DD58(actor, 0, camera, 7, args[0], args[1], args[2], args[3], args[4], args[5], args[6]);
-            break;
-        case 8:
-            fn_8001DD58(actor, 0, camera, 8, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7]);
-            break;
-        }
+        fn_8001DEA4(entry, 0, camera);
     }
 }
 
@@ -3617,17 +3574,17 @@ int fn_80014A18(int team) {
 
     if (*HA(0x2D8E) == 0) {
         *HA(0x2D8E) = 1;
-        *HA(0x2D88) = 0xFF;
+        *(s8*)HA(0x2D88) = -1;
         for (j = 0; j < 9; j++) {
-            *HA(0x2D7F + j) = 0xFF;
+            *(s8*)HA(0x2D7F + j) = -1;
         }
     }
 
     if (*HA(0x2D8E) == 1) {
         for (i = 0; i <= 8; i++) {
             for (j = 0; j < 9; j++) {
-                if ((s8)HA_OBJ(i)[0x252] == (s8)*HA(0x2D7F + j)) {
-                    *(u32*)(HA_OBJ(i) + 0x24) = *(u32*)HA(0x2CC0 + j * 4);
+                if ((s8)((u8*)HA_SLOTS.objects[i])[0x252] == (s8)*HA(0x2D7F + j)) {
+                    *(u32*)(((u8*)HA_SLOTS.objects[i]) + 0x24) = *(u32*)(HA(j * 4) + 0x2CC0);
                     break;
                 }
             }
@@ -3644,8 +3601,8 @@ int fn_80014A18(int team) {
     }
 
     if (*HA(0x2D8E) == 2) {
-        u8* obj = HA_OBJ((s8)*HA(0x2D88));
-        u8* rec = HA(MODEL_RECORD_BASE + (s8)obj[0x255] * MODEL_RECORD_SIZE);
+        u8* obj = (u8*)hugeAnimStruct.objects[(s8)*HA(0x2D88)];
+        u8* rec = HA((s8)obj[0x255] * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE;
 
         if (*HA(0x2D8D) == 0) {
             s32 k;
@@ -3657,23 +3614,25 @@ int fn_80014A18(int team) {
             }
             *HA(0x2D7F + k) = rec[0x252];
             if (*HA(0x2D7C) == 0) {
-                *(u32*)(rec + 0x18) = *(u32*)HA(0x2CC0 + k * 4);
+                *(u32*)(rec + 0x18) = ((u32*)HA(0x2CC0))[k];
                 ARAMTransfer((u8*)lbl_803CB790 + ((s8)rec[0x252] * 0x13 + 4) * 16, *(s32*)(rec + 0x18), 0, 0);
             } else {
-                *(u32*)(rec + 0x24) = *(u32*)HA(0x2CC0 + k * 4);
+                *(u32*)(rec + 0x24) = ((u32*)HA(0x2CC0))[k];
                 ARAMTransfer((u8*)lbl_803CB790 + ((s8)rec[0x252] * 0x13 + 0x11) * 16, *(s32*)(rec + 0x24), 0, 0);
             }
             *HA(0x2D8D) = 1;
         } else {
-            BOOL ready = FALSE;
+            BOOL ready;
 
-            if (((u8*)&lbl_803C6CF8)[0x715] == 1) {
+            if ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
                 if (*HA(0x2D7C) == 0) {
                     ANIMGet(*(void**)(rec + 0x18));
                 } else {
                     ANIMGet(*(void**)(rec + 0x24));
                 }
                 ready = TRUE;
+            } else {
+                ready = FALSE;
             }
             if (ready) {
                 *HA(0x2D8E) = 1;
@@ -3691,13 +3650,13 @@ int fn_80015468(int team) {
         s32 used[9];
 
         *HA(0x2D8E) = 1;
-        *HA(0x2D88) = 0xFF;
+        *(s8*)HA(0x2D88) = -1;
         for (j = 0; j < 9; j++) {
             used[j] = 0;
         }
         for (i = 0; i <= 8; i++) {
             for (j = 0; j < 9; j++) {
-                if (HA_OBJ(i) != NULL && (s8)HA_OBJ(i)[0x252] == (s8)*HA(0x2D7F + j)) {
+                if (((u8*)HA_SLOTS.objects[i]) != NULL && (s8)((u8*)HA_SLOTS.objects[i])[0x252] == (s8)*HA(0x2D7F + j)) {
                     used[j] = 1;
                     break;
                 }
@@ -3705,7 +3664,7 @@ int fn_80015468(int team) {
         }
         for (j = 0; j < 9; j++) {
             if (used[j] == 0) {
-                *HA(0x2D7F + j) = 0xFF;
+                ((s8*)HA(j))[0x2D7F] = -1;
             }
         }
     }
@@ -3713,8 +3672,8 @@ int fn_80015468(int team) {
     if (*HA(0x2D8E) == 1) {
         for (i = 0; i <= 8; i++) {
             for (j = 0; j < 9; j++) {
-                if ((s8)HA_OBJ(i)[0x252] == (s8)*HA(0x2D7F + j)) {
-                    *(u32*)(HA_OBJ(i) + 0x18) = *(u32*)HA(0x2CC0 + j * 4);
+                if ((s8)((u8*)HA_SLOTS.objects[i])[0x252] == (s8)*HA(0x2D7F + j)) {
+                    *(u32*)(((u8*)HA_SLOTS.objects[i]) + 0x18) = *(u32*)(HA(j * 4) + 0x2CC0);
                     break;
                 }
             }
@@ -3731,8 +3690,8 @@ int fn_80015468(int team) {
     }
 
     if (*HA(0x2D8E) == 2) {
-        u8* obj = HA_OBJ((s8)*HA(0x2D88));
-        u8* rec = HA(MODEL_RECORD_BASE + (s8)obj[0x255] * MODEL_RECORD_SIZE);
+        u8* obj = (u8*)hugeAnimStruct.objects[(s8)*HA(0x2D88)];
+        u8* rec = HA((s8)obj[0x255] * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE;
 
         if (*HA(0x2D8D) == 0) {
             s32 k;
@@ -3744,23 +3703,25 @@ int fn_80015468(int team) {
             }
             *HA(0x2D7F + k) = rec[0x252];
             if (*HA(0x2D7C) == 0) {
-                *(u32*)(rec + 0x18) = *(u32*)HA(0x2CC0 + k * 4);
+                *(u32*)(rec + 0x18) = ((u32*)HA(0x2CC0))[k];
                 ARAMTransfer((u8*)lbl_803CB790 + ((s8)rec[0x252] * 0x13 + 4) * 16, *(s32*)(rec + 0x18), 0, 0);
             } else {
-                *(u32*)(rec + 0x24) = *(u32*)HA(0x2CC0 + k * 4);
+                *(u32*)(rec + 0x24) = ((u32*)HA(0x2CC0))[k];
                 ARAMTransfer((u8*)lbl_803CB790 + ((s8)rec[0x252] * 0x13 + 0x11) * 16, *(s32*)(rec + 0x24), 0, 0);
             }
             *HA(0x2D8D) = 1;
         } else {
-            BOOL ready = FALSE;
+            BOOL ready;
 
-            if (((u8*)&lbl_803C6CF8)[0x715] == 1) {
+            if ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
                 if (*HA(0x2D7C) == 0) {
                     ANIMGet(*(void**)(rec + 0x18));
                 } else {
                     ANIMGet(*(void**)(rec + 0x24));
                 }
                 ready = TRUE;
+            } else {
+                ready = FALSE;
             }
             if (ready) {
                 *HA(0x2D8E) = 1;
@@ -4779,7 +4740,7 @@ extern u8 fn_8003AE54(void);
 
 void fn_8001AB10(StadiumModel* model, Mtx camera) {
     ActorObjectEntry* entry = (ActorObjectEntry*)model;
-    u8* rec = HA(MODEL_RECORD_BASE + entry->slot * MODEL_RECORD_SIZE);
+    u8* rec = HA(entry->slot * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE;
     BOOL isToyField = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD;
     GXColor color;
     Mtx trans;
@@ -4787,8 +4748,6 @@ void fn_8001AB10(StadiumModel* model, Mtx camera) {
     f32 height;
     f32 fade;
     u8 shade;
-    Actor* actor;
-    u32* args;
 
     if (rec[0x25D] == 3) {
         height = *(f32*)(rec + 0x38);
@@ -4862,40 +4821,7 @@ void fn_8001AB10(StadiumModel* model, Mtx camera) {
     color.a = lbl_803CB7C0;
     adjustLightingParams(1, color);
     PSMTXConcat(camera, trans, world);
-    actor = entry->actor;
-    args = entry->drawArgs;
-    if (entry->callback != NULL) {
-        entry->callback(entry);
-    }
-    switch (entry->drawArgCount) {
-    case 0:
-        fn_8001DD58(actor, 0, world, 0);
-        break;
-    case 1:
-        fn_8001DD58(actor, 0, world, 1, args[0]);
-        break;
-    case 2:
-        fn_8001DD58(actor, 0, world, 2, args[0], args[1]);
-        break;
-    case 3:
-        fn_8001DD58(actor, 0, world, 3, args[0], args[1], args[2]);
-        break;
-    case 4:
-        fn_8001DD58(actor, 0, world, 4, args[0], args[1], args[2], args[3]);
-        break;
-    case 5:
-        fn_8001DD58(actor, 0, world, 5, args[0], args[1], args[2], args[3], args[4]);
-        break;
-    case 6:
-        fn_8001DD58(actor, 0, world, 6, args[0], args[1], args[2], args[3], args[4], args[5]);
-        break;
-    case 7:
-        fn_8001DD58(actor, 0, world, 7, args[0], args[1], args[2], args[3], args[4], args[5], args[6]);
-        break;
-    case 8:
-        fn_8001DD58(actor, 0, world, 8, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7]);
-        break;
-    }
+    fn_8001DEA4(entry, 0, world);
 }
 
 extern f32 lbl_803CC4D0;
@@ -5285,7 +5211,13 @@ extern f32 lbl_803CC510;
 extern int fn_80024C6C(void* obj, int which);
 extern void fn_800B2C88(Actor* actor, u16 bone, Mtx out);
 
-#define STATE_FLAG_BIT7(p, v) ((p)[0x11] = ((p)[0x11] & 0x7F) | ((v) << 7))
+typedef struct ShadowStateFlags {
+    /* 0x00 */ u8 _00[0x11];
+    /* 0x11 */ u8 flag80 : 1;
+    /* 0x11 */ u8 _11 : 7;
+} ShadowStateFlags;
+
+#define STATE_FLAG_BIT7(p, v) (((ShadowStateFlags*)(p))->flag80 = (v))
 #define MODEL_STATE_VIEW(p) ((u8*)(p))
 
 void fn_8001D2D4(void) {
@@ -5306,245 +5238,201 @@ void fn_8001D2D4(void) {
     u8* gs = (u8*)&g_d_GameSettings;
     u8* item;
 
-    if (*HA(0x307A) == 0 || *HA(0x307C) == 0) {
-        return;
-    }
-    if (lbl_80366158[0x28] != 0) {
-        highLevelSimulationFlag[0] = 1;
-    }
-    fn_8001C234(&changedMask);
+    if (*HA(0x307A) != 0 && *HA(0x307C) != 0) {
+        if (lbl_80366158[0x28] != 0) {
+            highLevelSimulationFlag[0] = 1;
+        }
+        fn_8001C234(&changedMask);
 
-    for (i = 0; i < 13; i++) {
-        obj = HA_OBJ(i);
-        if (obj == NULL) {
-            continue;
-        }
-        entry = &hugeAnimStruct.actorTable->entries[(s8)obj[0x255]];
-        switch ((s8)obj[0x252]) {
-        case CHAR_ID_BOWSERJR:
-            fn_8004B6EC(obj, entry);
-            break;
-        case CHAR_ID_GOOMBA:
-        case CHAR_ID_PARAGOOMBA:
-            processCharacterStateBasedOnGameMode((CharacterStateActor*)obj);
-            break;
-        case CHAR_ID_PETEY:
-            entry->actor->unk99 = 1;
-            updateSpecialBatAttach(obj, entry);
-            break;
-        case CHAR_ID_MONTY:
-            updateSpecialBatAttach(obj, entry);
-            break;
-        case CHAR_ID_BOO:
-        case CHAR_ID_KINGBOO:
-            fn_8005240C(obj, entry);
-            break;
-        case CHAR_ID_YOSHI:
-        case CHAR_ID_WARIO:
-        case CHAR_ID_KOOPA_GREEN:
-        case CHAR_ID_NOKI_BLUE:
-        case CHAR_ID_NOKI_RED:
-        case CHAR_ID_NOKI_GREEN:
-        case CHAR_ID_KOOPA_RED:
-            entry->actor->unk99 = 1;
-            break;
-        case CHAR_ID_PARATROOPA_RED:
-        case CHAR_ID_PARATROOPA_GREEN:
-            if (*(s16*)(obj + 0x62) == 0x40) {
-                entry->actor->unk99 = 0;
-            } else {
-                entry->actor->unk99 = 1;
-            }
-            break;
-        }
-    }
+        fn_80011468();
 
-    for (i = 0; i < hugeAnimStruct.actorTable->count; i++) {
-        hugeAnimStruct.actorTable->entries[i].applyControl = 0;
-    }
+        for (i = 0; i < hugeAnimStruct.actorTable->count; i++) {
+            hugeAnimStruct.actorTable->entries[i].applyControl = 0;
+        }
 
-    for (i = 0; i < 13; i++) {
-        obj = HA_OBJ(i);
-        if (obj == NULL) {
-            continue;
-        }
-        entry = &hugeAnimStruct.actorTable->entries[(s8)obj[0x255]];
-        shadowA = NULL;
-        if (*(u8**)(obj + 0x2C) != NULL) {
-            shadowA = *(u8**)(obj + 0x2C) + 0x10;
-        }
-        if (*(u8**)(obj + 0x30) != NULL) {
-            shadowB = *(u8**)(obj + 0x30) + 0x10;
-            shadowC = *(u8**)(obj + 0x30) + 0x74;
-        } else {
-            shadowB = NULL;
-            shadowC = NULL;
-        }
-        entry->applyControl = obj[0x25D];
-        CTRLSetRotation(&entry->control, lbl_803CC510 * *(f32*)(obj + 0x40), lbl_803CC510 * *(f32*)(obj + 0x44),
-                        lbl_803CC510 * *(f32*)(obj + 0x48));
-        scale = charSizeMultipliers[(s8)obj[0x252]][*HA(0x307A) == 5];
-        CTRLSetScale(&entry->control, scale, scale, scale);
-        if (highLevelSimulationFlag[0] != 0) {
-            entry->speed = lbl_803CC4B8;
-            entry->speedPending = 1;
-            if (shadowA != NULL) {
-                STATE_FLAG_BIT7(shadowA, 0);
+        for (i = 0; i < 13; i++) {
+            obj = (u8*)hugeAnimStruct.objects[i];
+            if (obj == NULL) {
+                continue;
             }
-            if (shadowB != NULL) {
-                STATE_FLAG_BIT7(shadowB, 0);
-            }
-            if (shadowC != NULL) {
-                STATE_FLAG_BIT7(shadowC, 0);
-            }
-        } else if (obj[0x26F] != 0) {
-            entry->speed = lbl_803CC4B8;
-            entry->speedPending = 1;
-            obj[0x26F] = 0;
-            if (shadowA != NULL) {
-                STATE_FLAG_BIT7(shadowA, 0);
-            }
-            if (shadowB != NULL) {
-                STATE_FLAG_BIT7(shadowB, 0);
-            }
-            if (shadowC != NULL) {
-                STATE_FLAG_BIT7(shadowC, 0);
-            }
-        } else {
-            entry->speed = *(f32*)(obj + 0x4C);
-            entry->speedPending = 1;
-            if (shadowA != NULL) {
-                *(f32*)(shadowA + 4) = *(f32*)(obj + 0x4C);
-            }
-            if (shadowB != NULL) {
-                *(f32*)(shadowB + 4) = *(f32*)(obj + 0x4C);
-            }
-            if (shadowC != NULL) {
-                *(f32*)(shadowC + 4) = *(f32*)(obj + 0x4C);
-            }
-            if (shadowA != NULL) {
-                STATE_FLAG_BIT7(shadowA, 1);
-            }
-            if (shadowB != NULL) {
-                STATE_FLAG_BIT7(shadowB, 1);
-            }
-            if (shadowC != NULL) {
-                STATE_FLAG_BIT7(shadowC, 1);
-            }
-        }
-        if (*(s16*)(obj + 0x68) != 0) {
+            entry = &hugeAnimStruct.actorTable->entries[(s8)obj[0x255]];
             if (*(u8**)(obj + 0x2C) != NULL) {
-                fn_80024DB0(*(u8**)(obj + 0x2C) + 0x10);
+                shadowA = *(u8**)(obj + 0x2C) + 0x10;
+            } else {
+                shadowA = NULL;
+            }
+            if (*(u8**)(obj + 0x30) != NULL) {
+                shadowB = *(u8**)(obj + 0x30) + 0x10;
+                shadowC = *(u8**)(obj + 0x30) + 0x74;
+            } else {
+                shadowC = shadowB = NULL;
+            }
+            entry->applyControl = obj[0x25D];
+            CTRLSetRotation(&entry->control, lbl_803CC510 * *(f32*)(obj + 0x40), lbl_803CC510 * *(f32*)(obj + 0x44),
+                            lbl_803CC510 * *(f32*)(obj + 0x48));
+            scale = charSizeMultipliers[(s8)obj[0x252]][*HA(0x307A) == 5];
+            CTRLSetScale(&entry->control, scale, scale, scale);
+            if (highLevelSimulationFlag[0] != 0) {
+                entry->speed = lbl_803CC4B8;
+                entry->speedPending = 1;
+                if (shadowA != NULL) {
+                    STATE_FLAG_BIT7(shadowA, 0);
+                }
+                if (shadowB != NULL) {
+                    STATE_FLAG_BIT7(shadowB, 0);
+                }
+                if (shadowC != NULL) {
+                    STATE_FLAG_BIT7(shadowC, 0);
+                }
+            } else if (obj[0x26F] != 0) {
+                entry->speed = lbl_803CC4B8;
+                entry->speedPending = 1;
+                obj[0x26F] = 0;
+                if (shadowA != NULL) {
+                    STATE_FLAG_BIT7(shadowA, 0);
+                }
+                if (shadowB != NULL) {
+                    STATE_FLAG_BIT7(shadowB, 0);
+                }
+                if (shadowC != NULL) {
+                    STATE_FLAG_BIT7(shadowC, 0);
+                }
+            } else {
+                entry->speed = *(f32*)(obj + 0x4C);
+                entry->speedPending = 1;
+                if (shadowA != NULL) {
+                    *(f32*)(shadowA + 4) = *(f32*)(obj + 0x4C);
+                }
+                if (shadowB != NULL) {
+                    *(f32*)(shadowB + 4) = *(f32*)(obj + 0x4C);
+                }
+                if (shadowC != NULL) {
+                    *(f32*)(shadowC + 4) = *(f32*)(obj + 0x4C);
+                }
+                if (shadowA != NULL) {
+                    STATE_FLAG_BIT7(shadowA, 1);
+                }
+                if (shadowB != NULL) {
+                    STATE_FLAG_BIT7(shadowB, 1);
+                }
+                if (shadowC != NULL) {
+                    STATE_FLAG_BIT7(shadowC, 1);
+                }
+            }
+            if (*(s16*)(obj + 0x68) != 0) {
+                if (*(u8**)(obj + 0x2C) != NULL) {
+                    fn_80024DB0(*(u8**)(obj + 0x2C) + 0x10);
+                }
+                effectFile = *(u8**)(obj + 0x30);
+                if (effectFile != NULL && *(u32*)(effectFile + 4) != 0 && *(u32*)(effectFile + 0x68) != 0 &&
+                    effectFile[0xCC] != 0) {
+                    fn_80024DB0(effectFile + 0x10);
+                    fn_80024DB0(*(u8**)(obj + 0x30) + 0x74);
+                }
+            }
+        }
+
+        fn_8001DB74(hugeAnimStruct.actorTable);
+
+        for (i = 0; i < 13; i++) {
+            obj = (u8*)hugeAnimStruct.objects[i];
+            if (obj == NULL) {
+                continue;
+            }
+            if (obj[0x25D] == 0) {
+                continue;
+            }
+            entry = &hugeAnimStruct.actorTable->entries[(s8)obj[0x255]];
+            actor = entry->actor;
+            if ((actor->unk98 & 9) == 0) {
+                continue;
+            }
+            if (actor != NULL) {
+                point.x = point.y = point.z = lbl_803CC4B8;
+                fn_800B2C88(actor, actor->unk84, mtx);
+                PSMTXTransApply(mtx, mtx, *(f32*)(obj + 0x34), *(f32*)(obj + 0x38), *(f32*)(obj + 0x3C));
+                PSMTXMultVec(mtx, &point, &point);
+                transformed = point;
+                setVectors(transformed);
+            }
+            if (*(u8**)(obj + 0x2C) != NULL) {
+                fn_80024FA4((StadiumModel*)entry, *(void**)(*(u8**)(obj + 0x2C) + 0x30), *(u8**)(obj + 0x2C) + 0x10, -1);
             }
             effectFile = *(u8**)(obj + 0x30);
             if (effectFile != NULL && *(u32*)(effectFile + 4) != 0 && *(u32*)(effectFile + 0x68) != 0 &&
                 effectFile[0xCC] != 0) {
-                fn_80024DB0(effectFile + 0x10);
-                fn_80024DB0(*(u8**)(obj + 0x30) + 0x74);
+                u8* modelEntry;
+                s16 anim = *(s16*)(obj + 0x62);
+
+                if (anim >= 0x3A && anim <= 0x3C && obj[0x25B] == 0) {
+                    modelEntry = (u8*)HA_U32(0x13C) + effectFile[0x60] * 0x90 + 0x34;
+                    fn_80024FA4((StadiumModel*)modelEntry, *(void**)(effectFile + 0x30), effectFile + 0x74,
+                                fn_80024C6C(obj, 0));
+                    effectFile = *(u8**)(obj + 0x30);
+                    modelEntry = (u8*)HA_U32(0x13C) + effectFile[0xC4] * 0x90 + 0x34;
+                    fn_80024FA4((StadiumModel*)modelEntry, *(void**)(effectFile + 0x94), effectFile + 0x10,
+                                fn_80024C6C(obj, 1));
+                } else {
+                    modelEntry = (u8*)HA_U32(0x13C) + effectFile[0x60] * 0x90 + 0x34;
+                    fn_80024FA4((StadiumModel*)modelEntry, *(void**)(effectFile + 0x30), effectFile + 0x10,
+                                fn_80024C6C(obj, 1));
+                    effectFile = *(u8**)(obj + 0x30);
+                    modelEntry = (u8*)HA_U32(0x13C) + effectFile[0xC4] * 0x90 + 0x34;
+                    fn_80024FA4((StadiumModel*)modelEntry, *(void**)(effectFile + 0x94), effectFile + 0x74,
+                                fn_80024C6C(obj, 0));
+                }
             }
         }
-    }
 
-    fn_8001DB74(hugeAnimStruct.actorTable);
-
-    for (i = 0; i < 13; i++) {
-        obj = HA_OBJ(i);
-        if (obj == NULL) {
-            continue;
+        if (*HA(0x307A) == 2) {
+            highLevelSimulationFlag[0] = 0;
+            return;
         }
-        if (obj[0x25D] == 0) {
-            continue;
-        }
-        entry = &hugeAnimStruct.actorTable->entries[(s8)obj[0x255]];
-        actor = entry->actor;
-        if ((actor->unk98 & 9) == 0) {
-            continue;
-        }
-        if (actor != NULL) {
-            point.x = point.y = point.z = lbl_803CC4B8;
-            fn_800B2C88(actor, actor->unk84, mtx);
-            PSMTXTransApply(mtx, mtx, *(f32*)(obj + 0x34), *(f32*)(obj + 0x38), *(f32*)(obj + 0x3C));
-            PSMTXMultVec(mtx, &point, &point);
-            transformed = point;
-            setVectors(transformed);
-        }
-        if (*(u8**)(obj + 0x2C) != NULL) {
-            fn_80024FA4((StadiumModel*)entry, *(void**)(*(u8**)(obj + 0x2C) + 0x30), *(u8**)(obj + 0x2C) + 0x10, -1);
-        }
-        effectFile = *(u8**)(obj + 0x30);
-        if (effectFile != NULL && *(u32*)(effectFile + 4) != 0 && *(u32*)(effectFile + 0x68) != 0 &&
-            effectFile[0xCC] != 0) {
-            u8* modelEntry;
-            s16 anim = *(s16*)(obj + 0x62);
-
-            if (anim >= 0x3A && anim <= 0x3C && obj[0x25B] == 0) {
-                modelEntry = (u8*)HA_U32(0x13C) + effectFile[0x60] * 0x90 + 0x34;
-                fn_80024FA4((StadiumModel*)modelEntry, *(void**)(effectFile + 0x30), effectFile + 0x74,
-                            fn_80024C6C(obj, 0));
-                effectFile = *(u8**)(obj + 0x30);
-                modelEntry = (u8*)HA_U32(0x13C) + effectFile[0xC4] * 0x90 + 0x34;
-                fn_80024FA4((StadiumModel*)modelEntry, *(void**)(*(u8**)(obj + 0x30) + 0x94), effectFile + 0x10,
-                            fn_80024C6C(obj, 1));
-            } else {
-                modelEntry = (u8*)HA_U32(0x13C) + effectFile[0x60] * 0x90 + 0x34;
-                fn_80024FA4((StadiumModel*)modelEntry, *(void**)(effectFile + 0x30), effectFile + 0x10,
-                            fn_80024C6C(obj, 1));
-                effectFile = *(u8**)(obj + 0x30);
-                modelEntry = (u8*)HA_U32(0x13C) + effectFile[0xC4] * 0x90 + 0x34;
-                fn_80024FA4((StadiumModel*)modelEntry, *(void**)(effectFile + 0x94), effectFile + 0x74,
-                            fn_80024C6C(obj, 0));
-            }
-        }
-    }
-
-    if (*HA(0x307A) == 2) {
         highLevelSimulationFlag[0] = 0;
-        return;
-    }
-    highLevelSimulationFlag[0] = 0;
-    if (HA_U32(0x2D90) != 0) {
-        u8* base = (u8*)HA_U32(0x2D90);
+        if (HA_U32(0x2D90) != 0) {
+            u8* base = (u8*)HA_U32(0x2D90);
 
-        if (base[0xEE] != 0) {
-            fn_80024DB0(HA(0x30A8));
-            fn_80024FA4((StadiumModel*)((u8*)HA_U32(0x64) + 0x304), (void*)HA_U32(0x30C8), HA(0x30A8), -1);
-        }
-        if (((u8*)HA_U32(0x2D90))[0x116] != 0) {
-            fn_80024DB0(HA(0x3104));
-            fn_80024FA4((StadiumModel*)((u8*)HA_U32(0x64) + 0x394), (void*)HA_U32(0x3124), HA(0x3104), -1);
-        }
-        for (k = 0; k < 25; k++) {
-            item = (u8*)HA_U32(0x2D90) + k * 0x28;
-            if (k == 4) {
-                item[0x26] = 0;
-                *((u8*)HA_U32(0x64) + 0xA0 + k * 0x90) = item[0x26];
+            if (base[0xEE] != 0) {
+                fn_80024DB0(HA(0x30A8));
+                fn_80024FA4((StadiumModel*)((u8*)HA_U32(0x64) + 0x304), (void*)HA_U32(0x30C8), HA(0x30A8), -1);
             }
-            *((u8*)HA_U32(0x64) + 0xA0 + k * 0x90) = item[0x26] & 1;
-            if (item[0x26] != 0) {
-                CTRLSetTranslation((Control*)((u8*)HA_U32(0x64) + 0x44 + k * 0x90), *(f32*)(item + 4), *(f32*)(item + 8),
-                                   *(f32*)(item + 0xC));
-                CTRLSetRotation((Control*)((u8*)HA_U32(0x64) + 0x44 + k * 0x90), lbl_803CC510 * *(f32*)(item + 0x10),
-                                lbl_803CC510 * *(f32*)(item + 0x14), lbl_803CC510 * *(f32*)(item + 0x18));
+            if (((u8*)HA_U32(0x2D90))[0x116] != 0) {
+                fn_80024DB0(HA(0x3104));
+                fn_80024FA4((StadiumModel*)((u8*)HA_U32(0x64) + 0x394), (void*)HA_U32(0x3124), HA(0x3104), -1);
             }
-        }
-        fn_800BD8C4((ActorObjectTable*)HA_U32(0x64), (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
-    }
-    if (*(u16*)HA(0x3078) != 0) {
-        for (k = 0; k < *(u16*)HA(0x3078); k++) {
-            item = (u8*)HA_U32(0x2D94) + k * 0x28;
-            *((u8*)HA_U32(0x68) + 0xA0 + k * 0x90) = item[0x26] & 1;
-            if (item[0x26] != 0) {
-                CTRLSetTranslation((Control*)((u8*)HA_U32(0x68) + 0x44 + k * 0x90), *(f32*)(item + 4), *(f32*)(item + 8),
-                                   *(f32*)(item + 0xC));
-                CTRLSetRotation((Control*)((u8*)HA_U32(0x68) + 0x44 + k * 0x90), lbl_803CC510 * *(f32*)(item + 0x10),
-                                lbl_803CC510 * *(f32*)(item + 0x14), lbl_803CC510 * *(f32*)(item + 0x18));
+            for (k = 0; k < 25; k++) {
+                item = (u8*)HA_U32(0x2D90) + k * 0x28;
+                if (k == 4) {
+                    item[0x26] = 0;
+                    *((u8*)HA_U32(0x64) + 0xA0 + k * 0x90) = item[0x26];
+                }
+                *((u8*)HA_U32(0x64) + 0xA0 + k * 0x90) = item[0x26] & 1;
+                if (item[0x26] != 0) {
+                    CTRLSetTranslation((Control*)((u8*)HA_U32(0x64) + 0x44 + k * 0x90), *(f32*)(item + 4), *(f32*)(item + 8),
+                                       *(f32*)(item + 0xC));
+                    CTRLSetRotation((Control*)((u8*)HA_U32(0x64) + 0x44 + k * 0x90), lbl_803CC510 * *(f32*)(item + 0x10),
+                                    lbl_803CC510 * *(f32*)(item + 0x14), lbl_803CC510 * *(f32*)(item + 0x18));
+                }
             }
+            fn_800BD8C4((ActorObjectTable*)HA_U32(0x64), (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
         }
-        fn_800BD8C4((ActorObjectTable*)HA_U32(0x68), (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
-    }
-    if (HA_U32(0x3070) != 0) {
-        ((void (*)(MtxPtr))HA_U32(0x3070))((MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
-        HA_U32(0x3070) = 0;
+        if (*(u16*)HA(0x3078) != 0) {
+            for (k = 0; k < *(u16*)HA(0x3078); k++) {
+                item = (u8*)HA_U32(0x2D94) + k * 0x28;
+                *((u8*)HA_U32(0x68) + 0xA0 + k * 0x90) = item[0x26] & 1;
+                if (item[0x26] != 0) {
+                    CTRLSetTranslation((Control*)((u8*)HA_U32(0x68) + 0x44 + k * 0x90), *(f32*)(item + 4), *(f32*)(item + 8),
+                                       *(f32*)(item + 0xC));
+                    CTRLSetRotation((Control*)((u8*)HA_U32(0x68) + 0x44 + k * 0x90), lbl_803CC510 * *(f32*)(item + 0x10),
+                                    lbl_803CC510 * *(f32*)(item + 0x14), lbl_803CC510 * *(f32*)(item + 0x18));
+                }
+            }
+            fn_800BD8C4((ActorObjectTable*)HA_U32(0x68), (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
+        }
+        if (HA_U32(0x3070) != 0) {
+            ((void (*)(MtxPtr))HA_U32(0x3070))((MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
+            HA_U32(0x3070) = 0;
+        }
     }
 }
 
@@ -6182,7 +6070,7 @@ void fn_80011604(s8 index, u32 value) {
     if (index < 0 || index >= 13) {
         return;
     }
-    obj = HA_OBJ(index);
+    obj = (u8*)hugeAnimStruct.objects[index];
     if (obj == NULL) {
         return;
     }
@@ -6190,26 +6078,27 @@ void fn_80011604(s8 index, u32 value) {
 }
 
 void fn_80011B64(int index) {
-    u8** slot = (u8**)HA(0x2C50 + index * 4);
-    u8* part;
+    u8** slot = &((u8**)HA(0x2C50))[index];
+    s8* part;
+    s8* part2;
 
     if (*slot == NULL) {
         return;
     }
-    part = *(u8**)(*slot + 0x2C);
+    part = *(s8**)(*slot + 0x2C);
     if (part != NULL) {
         part[0x61] = -1;
         part[0x5C] = -2;
         *(u8**)(*slot + 0x2C) = NULL;
     }
-    part = *(u8**)(*slot + 0x30);
-    if (part == NULL) {
+    part2 = *(s8**)(*slot + 0x30);
+    if (part2 == NULL) {
         return;
     }
-    part[0xD1] = part[0xD0];
-    part[0xD0] = -1;
-    part[0x5C] = -2;
-    part[0xC0] = -2;
+    part2[0xD1] = part2[0xD0];
+    part2[0xD0] = -1;
+    part2[0x5C] = -2;
+    part2[0xC0] = -2;
     *(u8**)(*slot + 0x30) = NULL;
 }
 
@@ -6217,20 +6106,20 @@ void fn_80014990(int index, void* file, u32 value) {
     u8* obj;
     u8* effect;
 
-    if (index < 0 || index >= 13) {
-        return;
+    if (index >= 0 && index < 13) {
+        obj = (u8*)hugeAnimStruct.objects[index];
+        if (obj != NULL) {
+            effect = lbl_80118220 + index * 0x64;
+            *(u8**)(obj + 0x2C) = effect;
+            effect[0x60] = obj[0x252];
+            effect[0x61] = obj[0x254];
+            *(u32*)(effect + 4) = value;
+            *(void**)(effect + 0x30) = file;
+            actRelated(file, effect + 4);
+        } else {
+            return;
+        }
     }
-    obj = HA_OBJ(index);
-    if (obj == NULL) {
-        return;
-    }
-    effect = lbl_80118220 + index * 0x64;
-    *(u8**)(obj + 0x2C) = effect;
-    effect[0x60] = obj[0x252];
-    effect[0x61] = obj[0x254];
-    *(u32*)(effect + 4) = value;
-    *(void**)(effect + 0x30) = file;
-    actRelated(file, effect + 4);
 }
 
 extern void fn_80017814(u8* record, s32 slot, s32 mode, void (*callback)(u8*));
@@ -6325,55 +6214,55 @@ void fn_8001B214(void (*func)(void)) {
 }
 
 void fn_8001B308(int index, int attach) {
-    u8* obj = HA_OBJ(index);
-    u8* node;
+    u8* obj = (u8*)hugeAnimStruct.objects[index];
+    ActorObjectEntry* entry;
 
     if (obj == NULL) {
         return;
     }
-    node = (u8*)hugeAnimStruct.actorTable + (s8)obj[0x255] * 0x90 + 0x34;
-    if (attach != 0) {
-        *(u8**)(node + 0x68) = obj + 0x72;
+    entry = &hugeAnimStruct.actorTable->entries[(s8)obj[0x255]];
+    if (attach == 0) {
+        entry->unk68 = 0;
     } else {
-        *(u8**)(node + 0x68) = NULL;
+        entry->unk68 = (u32)(obj + 0x72);
     }
 }
 
 void fn_8001C528(void) {
-    u8* p = HA(0);
     s32 i;
 
     for (i = 0; i < 13; i++) {
-        *(s16*)(p + 0xC64) = -1;
-        *(s16*)(p + 0xC66) = -1;
-        *(s16*)(p + 0xC68) = -1;
-        *(s16*)(p + 0xC6A) = -1;
-        *(s16*)(p + 0xC6C) = 0;
-        *(s16*)(p + 0xC6E) = 0;
-        p[0xE62] = 1;
-        p[0xE63] = 0;
-        p[0xE66] = 0;
-        p[0xE6C] = 0;
-        p[0xE6D] = 0;
-        p[0xE6E] = 0;
-        p[0xE6F] = 0;
-        p[0xE73] = 0;
-        p += 0x27C;
+        u8* p = HA(i * MODEL_RECORD_SIZE);
+
+        *(s16*)(p + MODEL_RECORD_BASE + 0x60) = -1;
+        *(s16*)(p + MODEL_RECORD_BASE + 0x62) = -1;
+        *(s16*)(p + MODEL_RECORD_BASE + 0x64) = -1;
+        *(s16*)(p + MODEL_RECORD_BASE + 0x66) = -1;
+        *(s16*)(p + MODEL_RECORD_BASE + 0x68) = 0;
+        *(s16*)(p + MODEL_RECORD_BASE + 0x6A) = 0;
+        p[MODEL_RECORD_BASE + 0x25E] = 1;
+        p[MODEL_RECORD_BASE + 0x25F] = 0;
+        p[MODEL_RECORD_BASE + 0x262] = 0;
+        p[MODEL_RECORD_BASE + 0x268] = 0;
+        p[MODEL_RECORD_BASE + 0x269] = 0;
+        p[MODEL_RECORD_BASE + 0x26A] = 0;
+        p[MODEL_RECORD_BASE + 0x26B] = 0;
+        p[MODEL_RECORD_BASE + 0x26F] = 0;
     }
 }
 
 void fn_8001D074(int index, int enable) {
-    u8* obj = HA_OBJ(index);
-    u8* node;
+    u8* obj = (u8*)hugeAnimStruct.objects[index];
+    Actor* actor;
 
     if (obj == NULL) {
         return;
     }
-    node = *(u8**)((u8*)hugeAnimStruct.actorTable + (s8)obj[0x255] * 0x90 + 0x34);
+    actor = hugeAnimStruct.actorTable->entries[(s8)obj[0x255]].actor;
     if (enable != 0) {
-        node[0x98] |= 4;
+        actor->unk98 |= 4;
     } else {
-        node[0x98] &= ~4;
+        actor->unk98 &= 0xFB;
     }
 }
 
@@ -6401,8 +6290,8 @@ void fn_80011640(void* a, void* b) {
 }
 
 void fn_800116DC(StadiumModel* a, Mtx m, u16 index) {
-    MtxCopy tmp = *(MtxCopy*)identityMtx;
     Mtx local;
+    MtxCopy tmp = *(MtxCopy*)identityMtx;
     f32(*dst)[4];
 
     PSMTXConcat(tmp.m, m, local);
@@ -6418,8 +6307,8 @@ void fn_800116DC(StadiumModel* a, Mtx m, u16 index) {
 }
 
 void fn_800117CC(Mtx a, Mtx m, Mtx out) {
-    MtxCopy tmp = *(MtxCopy*)identityMtx;
     Mtx local;
+    MtxCopy tmp = *(MtxCopy*)identityMtx;
 
     PSMTXConcat(tmp.m, m, local);
     local[0][3] = lbl_803CC4B8;
@@ -6436,39 +6325,38 @@ f32 (*fn_800118AC(Mtx a, Mtx out))[4] {
     MtxCopy tmp = *(MtxCopy*)identityMtx;
 
     PSMTXConcat(tmp.m, a, out);
-    out[0][3] = lbl_803CC4B8;
-    out[1][3] = lbl_803CC4B8;
-    out[2][3] = lbl_803CC4B8;
+    out[2][3] = out[1][3] = out[0][3] = lbl_803CC4B8;
     PSMTXInverse(out, out);
     return out;
 }
 
 void fn_80011BE4(int index) {
-    u8** slot = (u8**)HA(0x2C50 + index * 4);
-    u8* part;
+    u8** slot = &((u8**)HA(0x2C50))[index];
+    s8* part;
+    s8* part2;
     s32 i;
 
     if (*slot != NULL) {
-        part = *(u8**)(*slot + 0x2C);
+        part = *(s8**)(*slot + 0x2C);
         if (part != NULL) {
             part[0x61] = -1;
             part[0x5C] = -2;
             *(u8**)(*slot + 0x2C) = NULL;
         }
-        part = *(u8**)(*slot + 0x30);
-        if (part != NULL) {
-            part[0xD1] = part[0xD0];
-            part[0xD0] = -1;
-            part[0x5C] = -2;
-            part[0xC0] = -2;
+        part2 = *(s8**)(*slot + 0x30);
+        if (part2 != NULL) {
+            part2[0xD1] = part2[0xD0];
+            part2[0xD0] = -1;
+            part2[0x5C] = -2;
+            part2[0xC0] = -2;
             *(u8**)(*slot + 0x30) = NULL;
         }
         (*slot)[0x25C] = 0;
     }
     *slot = NULL;
     for (i = 0; i < 13; i++) {
-        if ((s8)HA(0)[0x2D6A + i] == index) {
-            HA(0)[0x2D6A + i] = -1;
+        if ((s8)HA_SLOTS.flags[i] == index) {
+            HA_SLOTS.flags[i] = -1;
         }
     }
 }
@@ -6477,9 +6365,9 @@ void fn_8001B224(void) {
     s32 i;
     u8* obj;
 
-    memcpy(HA(0xC04), destAnimStructs, 0x204C);
+    memcpy(HA_SLOTS.pool, destAnimStructs, sizeof(HA_SLOTS.pool));
     for (i = 0; i < 13; i++) {
-        obj = HA_OBJ(i);
+        obj = (u8*)HA_SLOTS.objects[i];
         if (obj != NULL) {
             if (obj[0x25D] != 0 || i <= 8) {
                 fn_8001BE50(i, *(s16*)(obj + 0x62), obj[0x25F], obj[0x262], *(s16*)(obj + 0x6A) + 1, obj[0x265], 0);
@@ -6529,30 +6417,30 @@ void fn_8001F16C(void) {
 void fn_8001196C(void) {
     s32 idx;
     s32 i;
-    u8** slot;
-    u8* part;
+    s8* part;
 
     for (idx = 0; idx < 9; idx++) {
-        slot = (u8**)HA(0x2C50 + idx * 4);
-        if (*slot != NULL && *(u8**)(*slot + 0x2C) != NULL && (s8)(*slot)[0x254] == idx) {
-            part = *(u8**)(*slot + 0x2C);
+        if (HA_SLOTS.objects[idx] != NULL && *(u8**)((u8*)HA_SLOTS.objects[idx] + 0x2C) != NULL &&
+            ((s8*)HA_SLOTS.objects[idx])[0x254] == idx) {
+            part = *(s8**)((u8*)HA_SLOTS.objects[idx] + 0x2C);
             part[0x61] = -1;
             part[0x5C] = -2;
-            *(u8**)(*slot + 0x2C) = NULL;
+            *(u8**)((u8*)HA_SLOTS.objects[idx] + 0x2C) = NULL;
         }
-        if (*slot != NULL && *(u8**)(*slot + 0x30) != NULL && (s8)(*slot)[0x254] == idx) {
-            part = *(u8**)(*slot + 0x30);
+        if (HA_SLOTS.objects[idx] != NULL && *(u8**)((u8*)HA_SLOTS.objects[idx] + 0x30) != NULL &&
+            ((s8*)HA_SLOTS.objects[idx])[0x254] == idx) {
+            part = *(s8**)((u8*)HA_SLOTS.objects[idx] + 0x30);
             part[0xD1] = part[0xD0];
             part[0xD0] = -1;
             part[0x5C] = -2;
             part[0xC0] = -2;
-            *(u8**)(*slot + 0x30) = NULL;
+            *(u8**)((u8*)HA_SLOTS.objects[idx] + 0x30) = NULL;
         }
-        (*slot)[0x25C] = 0;
-        *slot = NULL;
+        ((u8*)HA_SLOTS.objects[idx])[0x25C] = 0;
+        HA_SLOTS.objects[idx] = NULL;
         for (i = 0; i < 13; i++) {
-            if ((s8)HA(0)[0x2D6A + i] == idx) {
-                HA(0)[0x2D6A + i] = -1;
+            if ((s8)HA_SLOTS.flags[i] == idx) {
+                HA_SLOTS.flags[i] = -1;
             }
         }
     }
@@ -6563,19 +6451,19 @@ void fn_80011A60(void) {
     s32 idx;
     s32 i;
     u8** slot;
-    u8* part;
+    s8* part;
 
     for (n = 0; n < 4; n++) {
         idx = n + 9;
-        slot = (u8**)HA(0x2C50 + idx * 4);
+        slot = (u8**)&HA_SLOTS.objects[idx];
         if (*slot != NULL && *(u8**)(*slot + 0x2C) != NULL && (s8)(*slot)[0x254] == idx) {
-            part = *(u8**)(*slot + 0x2C);
+            part = *(s8**)(*slot + 0x2C);
             part[0x61] = -1;
             part[0x5C] = -2;
             *(u8**)(*slot + 0x2C) = NULL;
         }
         if (*slot != NULL && *(u8**)(*slot + 0x30) != NULL && (s8)(*slot)[0x254] == idx) {
-            part = *(u8**)(*slot + 0x30);
+            part = *(s8**)(*slot + 0x30);
             part[0xD1] = part[0xD0];
             part[0xD0] = -1;
             part[0x5C] = -2;
@@ -6587,8 +6475,8 @@ void fn_80011A60(void) {
             *slot = NULL;
         }
         for (i = 0; i < 13; i++) {
-            if ((s8)HA(0)[0x2D6A + i] == idx) {
-                HA(0)[0x2D6A + i] = -1;
+            if ((s8)HA_SLOTS.flags[i] == idx) {
+                HA_SLOTS.flags[i] = -1;
             }
         }
     }

@@ -11,15 +11,15 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80011570 | matched | 100.00 |
 | fn_80011578 | matched | 100.00 |
 | fn_800115C8 | matched | 100.00 |
-| fn_80011604 | pending | 99.00 |
+| fn_80011604 | matched | 100.00 |
 | fn_80011640 | matched | 100.00 |
-| fn_800116DC | pending | 99.63 |
-| fn_800117CC | pending | 99.61 |
-| fn_800118AC | pending | 95.83 |
-| fn_8001196C | pending | 91.97 |
-| fn_80011A60 | pending | 92.62 |
-| fn_80011B64 | pending | 97.69 |
-| fn_80011BE4 | pending | 97.96 |
+| fn_800116DC | matched | 100.00 |
+| fn_800117CC | matched | 100.00 |
+| fn_800118AC | matched | 100.00 |
+| fn_8001196C | pending | 99.98 |
+| fn_80011A60 | pending | 98.98 |
+| fn_80011B64 | matched | 100.00 |
+| fn_80011BE4 | pending | 99.98 |
 | fn_80011CA8 | pending | 66.51 |
 | fn_800126EC | matched | 100.00 |
 | LoadModel | pending | 98.30 |
@@ -27,13 +27,13 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | animateModelArmsGlovesBats | pending | 92.08 |
 | fn_80014204 | pending | 80.71 |
 | fn_800145F8 | pending | 87.85 |
-| fn_80014990 | pending | 93.09 |
-| fn_80014A18 | pending | 94.58 |
+| fn_80014990 | pending | 96.76 |
+| fn_80014A18 | pending | 99.98 |
 | loadSomethingFromDiskAtBeginningOfAB1 | matched | 100.00 |
 | loadSomethingFromDiskAtBeginningOfAB2 | matched | 100.00 |
 | loadBatterModelFromDisk | matched | 100.00 |
 | fn_8001500C | pending | 96.83 |
-| fn_80015468 | pending | 93.57 |
+| fn_80015468 | pending | 99.98 |
 | practice_loadAllGraphics | pending | 97.25 |
 | fn_80016344 | pending | 97.49 |
 | fn_80016710 | pending | 93.55 |
@@ -45,30 +45,30 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_800177B4 | pending | 99.00 |
 | fn_80017814 | pending | 92.88 |
 | fn_80017D28 | matched | 100.00 |
-| fn_80017DBC | pending | 90.70 |
+| fn_80017DBC | matched | 100.00 |
 | setupAnimationModelMemory | pending | 85.74 |
 | animationInitializationRunnerRelated | pending | 84.68 |
 | fn_800188C0 | matched | 100.00 |
 | fn_800189B8 | matched | 100.00 |
-| fn_800189E4 | pending | 91.88 |
+| fn_800189E4 | matched | 100.00 |
 | fn_80018B38 | matched | 100.00 |
 | fn_80018B74 | pending | 97.50 |
 | fn_80018DEC | pending | 80.11 |
 | fn_800196D8 | matched | 100.00 |
-| fn_80019A60 | pending | 91.69 |
+| fn_80019A60 | matched | 100.00 |
 | fn_80019C00 | pending | 99.51 |
-| fn_8001A25C | pending | 91.69 |
+| fn_8001A25C | matched | 100.00 |
 | fn_8001A3FC | exhausted | 98.61 |
 | challengeMapRelated | matched | 100.00 |
 | fn_8001AAA4 | matched | 100.00 |
 | fn_8001AAF0 | matched | 100.00 |
-| fn_8001AB10 | pending | 93.93 |
+| fn_8001AB10 | pending | 94.64 |
 | fn_8001AF98 | matched | 100.00 |
 | fn_8001B200 | matched | 100.00 |
 | fn_8001B214 | matched | 100.00 |
-| fn_8001B224 | pending | 97.53 |
+| fn_8001B224 | matched | 100.00 |
 | copyAnimationStructures | matched | 100.00 |
-| fn_8001B308 | pending | 93.57 |
+| fn_8001B308 | matched | 100.00 |
 | fn_8001B35C | pending | 99.95 |
 | fn_8001B4D8 | pending | 98.12 |
 | fn_8001B5EC | pending | 98.61 |
@@ -79,7 +79,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_8001BA44 | pending | 94.59 |
 | fn_8001BE50 | pending | 96.87 |
 | fn_8001C234 | matched | 100.00 |
-| fn_8001C528 | pending | 95.62 |
+| fn_8001C528 | matched | 100.00 |
 | loadFielderActors | matched | 100.00 |
 | loadAndAnimateCharacter | pending | 98.52 |
 | loadCharacterAnimation | matched | 100.00 |
@@ -88,22 +88,22 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | initStadiumLighting | matched | 100.00 |
 | fn_8001CCC8 | matched | 100.00 |
 | stadiumSetupRelated | matched | 100.00 |
-| fn_8001D074 | pending | 91.30 |
+| fn_8001D074 | matched | 100.00 |
 | applyUniformScaleToObject | matched | 100.00 |
 | applyNonUniformScaleToObject | matched | 100.00 |
 | baseballCTRLSetScale | matched | 100.00 |
 | setHandModelAttached | matched | 100.00 |
-| fn_8001D2D4 | pending | 90.92 |
+| fn_8001D2D4 | pending | 97.79 |
 | fn_8001DB74 | pending | 99.30 |
 | fn_8001DD58 | matched | 100.00 |
 | fn_8001DEA4 | matched | 100.00 |
 | fn_8001E0D8 | matched | 100.00 |
 | fn_8001E460 | matched | 100.00 |
 | setNullPtrForStadiumObjs | matched | 100.00 |
-| fn_8001E488 | pending | 97.30 |
+| fn_8001E488 | matched | 100.00 |
 | fn_8001E784 | pending | 97.94 |
 | fn_8001F16C | pending | 99.15 |
-| resetGameStadiumStateOnExit | pending | 94.06 |
+| resetGameStadiumStateOnExit | pending | 94.14 |
 | challengeMapMaybe | matched | 100.00 |
 | somethingFileHandlingLoadingRelated | pending | 95.51 |
 | fn_8001F8A4 | pending | 98.70 |
@@ -132,30 +132,30 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_800116DC 99.6, fn_800117CC 99.6, fn_80011BE4 98.0, fn_8001B224 97.5, fn_800118AC 95.8, fn_8001196C 92.0, fn_80011A60 92.6, fn_8001F16C 88.9, fn_80017D28 88.1 | pending | see left |
 | fn_80011570, fn_800189B8, fn_80018B38, fn_8001AAA4, fn_8001AAF0, fn_8001B200, fn_8001B214, fn_8001FDD4 | matched | 100 |
 | fn_800115C8, fn_80011604, fn_800177B4 | pending | 99.0 |
-| fn_80011B64 | pending | 97.69 |
-| fn_8001C528 | pending | 95.62 |
-| fn_8001B308 | pending | 93.57 |
-| fn_80014990 | pending | 93.09 |
-| fn_8001D074 | pending | 91.30 |
+| fn_80011B64 | matched | 100.00 |
+| fn_8001C528 | matched | 100.00 |
+| fn_8001B308 | matched | 100.00 |
+| fn_80014990 | pending | 96.76 |
+| fn_8001D074 | matched | 100.00 |
 | fn_80011578 | pending | 66.10 |
 | fn_8001DD58 | matched | 100 |
 | fn_8001DEA4 | matched | 100 |
 | fn_8001AF98 | matched | 100 |
-| fn_800189E4 | pending | 91.88 |
+| fn_800189E4 | matched | 100.00 |
 | fn_8001B35C | pending | 99.95 |
-| fn_80019A60 | pending | 91.69 |
-| fn_8001A25C | pending | 91.69 |
+| fn_80019A60 | matched | 100.00 |
+| fn_8001A25C | matched | 100.00 |
 | fn_8001CCC8 | matched | 100.00 |
 | fn_8001DB74 | pending | 99.30 |
 | fn_8001758C | pending | 92.06 |
 | fn_80017340 | pending | 98.09 |
-| fn_80017DBC | pending | 90.70 |
+| fn_80017DBC | matched | 100.00 |
 | fn_80018B74 | pending | 97.50 |
 | fn_80017098 | pending | 98.15 |
 | fn_8001A3FC | exhausted | 98.61 |
 | fn_8001C234 | matched | 100.00 |
-| fn_8001E488 | pending | 97.30 |
-| fn_80014A18 | pending | 94.58 |
+| fn_8001E488 | matched | 100.00 |
+| fn_80014A18 | pending | 99.98 |
 | fn_800196D8 | matched | 100.00 |
 | fn_8001E0D8 | matched | 100.00 |
 | fn_800145F8 | pending | 39.48 |
@@ -167,11 +167,11 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_80016B60 | matched | 100.00 |
 | fn_80016710 | pending | 93.55 |
 | fn_8001500C | pending | 96.83 |
-| fn_8001AB10 | pending | 93.93 |
-| fn_80015468 | pending | 93.57 |
+| fn_8001AB10 | pending | 94.64 |
+| fn_80015468 | pending | 99.98 |
 | fn_80017814 | pending | 56.21 |
 | fn_80019C00 | pending | 99.51 |
-| fn_8001D2D4 | pending | 90.92 |
+| fn_8001D2D4 | pending | 97.79 |
 | fn_80018DEC | pending | 80.11 |
 | fn_8001E784 | pending | 97.94 |
 | fn_80011CA8 | pending | 60.01 |
@@ -756,7 +756,189 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   remaining: the two branches allocate their callee-saved registers differently in the target (mode 0: table r31, bone r30,
       bone2 r29; mode 1: bone r31, table r30, bone2 r29); ours uses one assignment for both.
 
+## fn_80017DBC [O1] (616 bytes target, 616 ours; 90.70% -> 100%, unit 93.85% -> 93.95%)
+  baseline: 90.70% (608 bytes)
+  [1] fn_80017814's bone form: s32 `bone` (addis / cmplwi 0xffff) with the flag index cast back as (u16)bone; the Petey store is
+      unk99 (0x99, as in fn_80011468; ours wrote unk98); PARAGOOMBA falls through into the MONTY / GOOMBA initSpecialHandBones case
+      -> 96.62% (612)
+  [2] the +0x168 check reads into `bone` first -> 97.31%, size exact
+  [3] the three callDSInsertListObject arguments read into `bone` before the actor (target loads the u16 first) -> 100%
+  readability pass: done (switch already on CHAR_ID values).
+
+## fn_8001D074 [O1] (92 bytes target, 92 ours; 91.30% -> 100%, unit 93.95% -> 93.96%)
+  baseline: 91.30% (size exact)
+  [1] the object through hugeAnimStruct.objects[index] and the actor through actorTable->entries[slot].actor (target adds the
+      0x34 into the entry address first) -> 97.39%
+  [2] the clear as `&= 0xFB` (target andi. 0xfb; `&= ~4` and `x = x & ~4` give rlwinm) -> 100%
+  readability pass: done (bit 2 of actor+0x98 has no named constant).
+
+## fn_80019A60 [O1] (416 bytes target, 416 ours; 91.69% -> 100%, unit 93.96% -> 94.02%)
+  baseline: 91.69% (size exact)
+  [1] KEY: same pattern as fn_8001CCC8: `StadiumLightInput* light = lbl_80367318;` at the top and the LIT loop as the existing
+      initStadiumLights(light) inline (the target copies the pointer into the loop register) -> 100%
+  readability pass: done.
+
+## fn_8001A25C [O1] (416 bytes target, 416 ours; 91.69% -> 100%, unit 94.02% -> 94.08%)
+  baseline: 91.69% (size exact). Twin of fn_80019A60 (registers fn_80019C00 instead of fn_800196D8).
+  [1] the same light pointer local + initStadiumLights(light) -> 100%
+  readability pass: done.
+
+## fn_800189E4 [O1] (340 bytes target, 340 ours; 91.88% -> 100%, unit 94.08% -> 94.12%)
+  baseline: 91.88% (size exact)
+  [1] KEY: the pool carve as a running cursor (`cursor = base + size; ...; cursor += size; ...`) instead of base + size * k
+      -> 100% (the chained `x = cursor += size` form: 99.86)
+  readability pass: done (the four record +0x24 clears written as MODEL_RECORD(k) + 0x24; still 100%).
+
+## fn_8001196C [O1] (244 bytes target, 244 ours; 91.97% -> 99.98%, unit 94.12% -> 94.16%)
+  baseline: 91.97% (size exact)
+  [1] the slot re-read as hugeAnimStruct.objects[idx] at every use (target: base pointer walk with disp 0x2C50, no cached slot
+      pointer) and the part buffers as s8* (li -1 / li -2) -> 96.95%
+  [2] the flag scan through a typed array: ((s8*)HA(0x2D6A))[i] 97.92%, HA_SLOTS.objects / HA_SLOTS.flags -> 99.98%
+  tried, no gain: `idx == flag` order (same), ((s8*)HA_SLOTS.flags)[i] for the test and store (97.92) or the store only (90.31, 256).
+  remaining: the -1 store into the u8 flags array is `li 0xff` in ours and `li -1` in the target (the field is s8 in the original, or
+      written through an s8 path); retyping HA_SLOTS.flags would touch every other HA_SLOTS user, left alone.
+
+## fn_8001D2D4 [O1] (2208 bytes target, 2208 ours; 92.34% -> 97.79%, unit 94.16% -> 94.36%)
+  baseline: 92.34% (after the earlier unk99 fix and the two-argument externs)
+  [1] KEY: the bit-7 flag at shadow+0x11 written through a bitfield (ShadowStateFlags.flag80 : 1, MSB first) instead of mask/shift
+      (target li 0/1 + rlwimi 7,24,24) -> 94.58%
+  [2] the three object loops read hugeAnimStruct.objects[i] -> 96.13%
+  [3] KEY: the per-character switch loop is fn_80011468 itself: `fn_80011468();` (auto-inlined, defined earlier in the file)
+      replaces the hand copy -> 96.75%; fn_80011468 stays 100%
+  [4] shadowA as if/else (no default assignment) and `shadowC = shadowB = NULL` -> 97.43% (reversed chain / two statements: same)
+  [5] the body under `if (*HA(0x307A) != 0 && *HA(0x307C) != 0) { ... }` (target branches straight to the epilogue) -> 97.63%
+  [6] the first-branch model call reads effectFile + 0x94 instead of re-reading obj + 0x30 -> 97.79%
+  remaining: register numbering; the shadow else-branch null (li + mr in the target), the applyControl store order, and the 25-entry
+      loop's three counters initialised by copies (`mr`) in the target.
+
+## fn_80011A60 [O1] (260 bytes target, 260 ours; 92.62% -> 98.98%, unit 94.36% -> 94.38%)
+  baseline: 92.62% (256 bytes). Sibling of fn_8001196C for the four extra slots (idx 9..12).
+  [1] s8* part buffers and the flag scan through HA_SLOTS.flags -> 87.83% (alone this is worse: the slot pointer folds)
+  [2] KEY with [1]: the slot pointer as `&HA_SLOTS.objects[idx]` (target: add base + idx*4, addi 0x2C50, kept in a register)
+      -> 98.98%, size exact
+  tried, no gain: all 120 orders of the five locals, a second part local, part / slot / idx in block scope (all 98.98).
+  remaining: the slot pointer and the second part pointer swap r9 / r10, and the -1 flag store is li 0xff (same HA_SLOTS.flags
+      u8-vs-s8 issue as fn_8001196C; see the lead in Findings).
+
+## fn_80014990 [O1] (136 bytes target, 132 ours; 93.09% -> 96.76%, unit 94.38% -> 94.39%)
+  baseline: 93.09% (136 bytes)
+  [1] the body nested under `if (index >= 0 && index < 13)` with the object through hugeAnimStruct.objects[index] -> 96.76% (132)
+  remaining: the target's object test is `bne body; b exit` (a dead-looking jump to the shared exit) where ours emits one `beq exit`.
+  tried, no gain: `if (obj != NULL) {...} else { return; }` (the fn_80017814 trick) nested or after early returns (96.76 / 93.53, 136),
+      `if (obj == NULL) return;` inside the range test (96.76), an extra outer else-return (96.76), a getSlotObject inline returning
+      NULL out of range (90.44 / 93.53), a while/break form (8.4).
+
+## fn_80015468 [O1] (1252 bytes target, 1252 ours; 93.57% -> 99.98%, unit 94.39% -> 94.53%)
+  baseline: 93.57% (1220 bytes)
+  [1] objects through hugeAnimStruct.objects[], the 0x2CC0 bank table as ((u32*)HA(0x2CC0))[k], the record as
+      HA(slot * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE, the 0x715 test through (s8), `ready` set in both branches -> 94.06%
+  [2] the unused-slot clear as ((s8*)HA(j))[0x2D7F] = -1 (target walks huge + j with disp 0x2D7F) -> 96.43%
+  [3] the state-1 bank read as *(u32*)(HA(j * 4) + 0x2CC0) and `ready` as BOOL (cmpwi) -> 99.04%; 0x2D88 = -1 through s8 -> same
+  [4] the object reads through HA_SLOTS.objects[i] -> 99.98%, size exact (only in the first scan: 99.86)
+  tried, no gain: one `ready` covering both the load-request and the wait paths (99.62, 1256), the objects through
+      ((u8**)HA(0x2C50))[i] (95.80).
+  remaining: one branch target (the target's load-request path jumps to the shared `ready = FALSE` block).
+
+## fn_8001B308 [O1] (84 bytes target, 84 ours; 93.57% -> 100%, unit 94.53% -> 94.54%)
+  baseline: 93.57% (size exact)
+  [1] the object through hugeAnimStruct.objects[index], the entry through actorTable->entries[slot], and the branches in the
+      target's order (`attach == 0` first: clear, else link obj + 0x72) -> 100%
+  readability pass: done (entry->unk68 instead of a raw +0x68 store; still 100%).
+
+## fn_8001AB10 [O1] (1160 bytes target, 1160 ours; 93.93% -> 94.64%, unit 94.54% -> 94.55%)
+  baseline: 93.93% (size exact)
+  [1] the draw-args switch replaced by `fn_8001DEA4(entry, 0, world);` (auto-inlined, as in fn_8001E0D8): codegen-identical, kept
+      for the dedup; fn_8001DEA4 stays 100%
+  [2] the record as HA(slot * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE (target reads rec[0x25D] at +0xE61 off the unbased pointer)
+      -> 94.64% report
+  tried, no gain: isToyField computed first (92.14), rec declared before entry (92.78), all three assigned after the declarations
+      (same), the alpha test as `if (rec[0x277] != 0) {...} else return;` (94.16, 1164).
+  remaining: the target keeps the entry in r30 and the camera in r31 (ours swapped); the alpha==0 test is `bne body; b exit` in the
+      target (the same unexplained shape as fn_80014990); the 0.0f reload before the second fade clamp.
+
+## resetGameStadiumStateOnExit [O1] (664 bytes target, 636 ours; 94.06% -> 94.14%, unit 94.55% -> 94.55%)
+  baseline: 94.06% (636 bytes)
+  [1] CORRECTNESS: StadiumResetView's `_2C84[(0x2D6A - 0x2C84) / 4]` rounds down to 57 words, so `_2D6A` sat at 0x2D68 and the
+      flag reset wrote 0x2D68..0x2D74 instead of 0x2D6A..0x2D76. Split as `_2C84[(0x2D68 - 0x2C84) / 4]` + `u8 _2D68[2]` -> 94.14%
+  remaining (28 bytes short): the 4 x 4 clear of the five word arrays at 0x2CAC / 0x2CEC / 0x2D00 / 0x2D14 / 0x2D28. The target
+      unrolls a 4-iteration loop four times, addressing 0x2CAC through a pointer stepped by 0x10 and the other four through a
+      separate byte offset stepped by 4 (add ha + off per copy); ours folds every index into constant displacements.
+  tried, worse: a 16-iteration flat loop (70.45, 716; unrolled 8), nested i / j loops with a flat counter (71.04, 748) or i*4+j
+      (49.45, 908), the hand-unrolled groups with a running word index (87.01, 680) or byte offset (88.61, 648).
+
+## fn_80014A18 [O1] (820 bytes target, 820 ours; 94.58% -> 99.98%, unit 94.55% -> 94.63%)
+  baseline: 94.58% (size exact). Sibling of fn_80015468 (no `used` scan; the bank lands in obj+0x24).
+  [1] fn_80015468's recipe applied at once: HA_SLOTS.objects[i] in the state-1 scan, *(u32*)(HA(j * 4) + 0x2CC0) there and
+      ((u32*)HA(0x2CC0))[k] in state 2, the record base-then-offset, the -1 markers through s8, the 0x715 test through (s8), and
+      `ready` as a BOOL set in both branches -> 99.98%
+  remaining: the same single branch target as fn_80015468 (the load-request path jumps to the shared `ready = FALSE` block).
+
+## fn_8001C528 [O1] (96 bytes target, 96 ours; 95.62% -> 100%, unit 94.63% -> 94.63%)
+  baseline: 95.62% (size exact)
+  [1] the record pointer as `HA(i * MODEL_RECORD_SIZE)` inside the loop (the compiler strength-reduces it onto the base register)
+      instead of a hand-stepped pointer initialised from HA(0) (which cost a `mr`) -> 100%
+  readability pass: done (field offsets written as MODEL_RECORD_BASE + the object field: s16 0x60..0x6A, bytes 0x25E..0x26F; still 100%).
+
+## fn_800118AC [O1] (size exact; 95.83% -> 100%, unit 94.63% -> 94.65%)
+  baseline: 95.83%
+  [1] the three translation clears as one chained assignment `out[2][3] = out[1][3] = out[0][3] = lbl_803CC4B8;` (target loads
+      the 0.0f once; three separate statements reload it after each store) -> 100%
+  readability pass: done.
+
+## fn_8001E488 [O1] (764 bytes target, 764 ours; 97.30% -> 100%, unit 94.65% -> 94.68%)
+  baseline: 97.30% (size exact)
+  [1] the draw-args switch replaced by `fn_8001DEA4(entry, 0, camera);` (auto-inlined; fn_8001DEA4 stays 100%) -> 97.19% alone
+  [2] objects through hugeAnimStruct.objects[i] and the entry assigned after the object null test -> 98.64%
+  [3] `entry` declared at function level before i -> 100% (after i: 98.64)
+  readability pass: done.
+
+## fn_8001B224 [O1] (172 bytes target, 172 ours; 97.53% -> 100%, unit 94.68% -> 94.69%)
+  baseline: 97.53% (size exact)
+  [1] the object through HA_SLOTS.objects[i] (or hugeAnimStruct.objects[i]; target walks a base copy with disp 0x2C50) -> 100%
+  readability pass: done (the pool copy written as memcpy(HA_SLOTS.pool, destAnimStructs, sizeof(HA_SLOTS.pool)); 0x204C =
+  13 * 0x27C; still 100%).
+
+## fn_80011B64 [O1] (128 bytes target, 128 ours; 97.69% -> 100%, unit 94.69% -> 94.69%)
+  baseline: 97.69% (size exact)
+  [1] the part buffers as s8* with a separate local for the 0x30 buffer -> 95.94% local (from 94.25 local)
+  [2] KEY: the slot pointer as `&((u8**)HA(0x2C50))[index]` (target adds huge + index*4 in that operand order, then lwzu 0x2C50)
+      -> 100%. (`&HA_SLOTS.objects[index]`, `&hugeAnimStruct.objects[index]`, `HA(index * 4) + 0x2C50`: 88.59, 132 bytes.)
+  readability pass: done.
+
+## fn_80011BE4 [O1] (196 bytes target, 196 ours; 97.96% -> 99.98%, unit 94.69% -> 94.70%)
+  baseline: 97.96% (size exact). fn_80011B64 plus the slot clear and the 13-flag scan.
+  [1] fn_80011B64's fix: s8* part buffers with a separate second local, the flag scan through HA_SLOTS.flags, and the slot as
+      `&((u8**)HA(0x2C50))[index]` -> 99.98% (the HA_SLOTS / hugeAnimStruct.objects element forms: 90.08, 200 bytes)
+  remaining: the -1 flag store is li 0xff (the HA_SLOTS.flags u8-vs-s8 lead in Findings).
+
+## fn_80011604 [O1] (60 bytes target, 60 ours; 99.00% -> 100%, unit 94.70% -> 94.70%)
+  baseline: 99.00%
+  [1] the object through hugeAnimStruct.objects[index] (base + index*4 operand order) -> 100% (HA_SLOTS.objects: 98.67)
+  readability pass: done.
+
+## fn_800177B4 [O1] (96 bytes target, 96 ours; 99.00%, unchanged)
+  baseline: 99.00% (size exact). The only difference is the order of the eight argument loads: the target loads item+0x1A
+  (the fifth argument) first, before the 0x14 address and the other bytes.
+  tried, no gain: item as u8* (99.00), the fifth argument read into a local first (99.00), the arguments as fields of a state
+      pointer at item+0x14 (88.88), and each of fn_8001758C's u8 parameters c..h retyped int (no effect here; drops fn_8001758C
+      to 83.0-89.6), all reverted.
+
+## fn_800117CC [O1] (224 bytes target, 224 ours; 99.61% -> 100%, unit 94.70% -> 94.70%)
+  baseline: 99.61% (only the stack slots of the two matrices were swapped)
+  [1] `Mtx local;` declared before the identity copy `tmp` -> 100%
+  readability pass: done.
+
+## fn_800116DC [O1] (240 bytes target, 240 ours; 99.63% -> 100%, unit 94.70% -> 94.70%)
+  baseline: 99.63% (same stack-slot swap as fn_800117CC)
+  [1] `Mtx local;` declared before `tmp` -> 100%
+  readability pass: done.
+
 ## Findings
+- [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,
+  fn_80017098 98.15 -> 98.50, but fn_8001A3FC 98.61 -> 95.07 (its 0xFF stores do become `li -1` as in the target, yet the register
+  allocation of its unrolled record-reset loop shifts), unit 94.70 -> 94.67. Casting fn_8001A3FC's seven uses back to u8 made it
+  91.94. The original probably had the flags as s8 with fn_8001A3FC written differently; solve fn_8001A3FC's loop under an s8 view
+  first, then flip the type.
 - [O1] model.c had no prototype for getActorBoneAnimTime / fn_800B4C40 (C3/actor/actorAnim.h was not included), so they were
   implicitly int. Check other units for implicit declarations of float-returning functions when an int->float conversion
   sequence (xoris 0x8000 / lis 0x4330 / lfd / fsubs) appears after a call that the target uses straight from f1.
