@@ -57,7 +57,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_800196D8 | matched | 100.00 |
 | fn_80019A60 | matched | 100.00 |
 | fn_80019C00 | pending | 99.51 |
-| fn_8001A25C | pending | 91.69 |
+| fn_8001A25C | matched | 100.00 |
 | fn_8001A3FC | exhausted | 98.61 |
 | challengeMapRelated | matched | 100.00 |
 | fn_8001AAA4 | matched | 100.00 |
@@ -144,7 +144,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_800189E4 | pending | 91.88 |
 | fn_8001B35C | pending | 99.95 |
 | fn_80019A60 | matched | 100.00 |
-| fn_8001A25C | pending | 91.69 |
+| fn_8001A25C | matched | 100.00 |
 | fn_8001CCC8 | matched | 100.00 |
 | fn_8001DB74 | pending | 99.30 |
 | fn_8001758C | pending | 92.06 |
@@ -776,6 +776,11 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   baseline: 91.69% (size exact)
   [1] KEY: same pattern as fn_8001CCC8: `StadiumLightInput* light = lbl_80367318;` at the top and the LIT loop as the existing
       initStadiumLights(light) inline (the target copies the pointer into the loop register) -> 100%
+  readability pass: done.
+
+## fn_8001A25C [O1] (416 bytes target, 416 ours; 91.69% -> 100%, unit 94.02% -> 94.08%)
+  baseline: 91.69% (size exact). Twin of fn_80019A60 (registers fn_80019C00 instead of fn_800196D8).
+  [1] the same light pointer local + initStadiumLights(light) -> 100%
   readability pass: done.
 
 ## Findings
