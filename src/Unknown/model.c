@@ -2223,7 +2223,8 @@ typedef struct StadiumResetView {
     /*0x0074*/ u8 _0074[0x0C04 - 0x0074];
     /*0x0C04*/ u8 pool[STADIUM_POOL_COUNT][STADIUM_POOL_OBJECT_SIZE];
     /*0x2C50*/ void* objects[STADIUM_POOL_COUNT];
-    /*0x2C84*/ s32 _2C84[(0x2D6A - 0x2C84) / 4];
+    /*0x2C84*/ s32 _2C84[(0x2D68 - 0x2C84) / 4];
+    /*0x2D68*/ u8 _2D68[0x2D6A - 0x2D68];
     /*0x2D6A*/ s8 _2D6A[0x2D90 - 0x2D6A];
     /*0x2D90*/ s32 _2D90[4];
     /*0x2DA0*/ u8 _2DA0[0x307A - 0x2DA0];

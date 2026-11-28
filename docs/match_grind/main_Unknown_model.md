@@ -103,7 +103,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_8001E488 | pending | 97.30 |
 | fn_8001E784 | pending | 97.94 |
 | fn_8001F16C | pending | 99.15 |
-| resetGameStadiumStateOnExit | pending | 94.06 |
+| resetGameStadiumStateOnExit | pending | 94.14 |
 | challengeMapMaybe | matched | 100.00 |
 | somethingFileHandlingLoadingRelated | pending | 95.51 |
 | fn_8001F8A4 | pending | 98.70 |
@@ -855,6 +855,16 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
       (same), the alpha test as `if (rec[0x277] != 0) {...} else return;` (94.16, 1164).
   remaining: the target keeps the entry in r30 and the camera in r31 (ours swapped); the alpha==0 test is `bne body; b exit` in the
       target (the same unexplained shape as fn_80014990); the 0.0f reload before the second fade clamp.
+
+## resetGameStadiumStateOnExit [O1] (664 bytes target, 636 ours; 94.06% -> 94.14%, unit 94.55% -> 94.55%)
+  baseline: 94.06% (636 bytes)
+  [1] CORRECTNESS: StadiumResetView's `_2C84[(0x2D6A - 0x2C84) / 4]` rounds down to 57 words, so `_2D6A` sat at 0x2D68 and the
+      flag reset wrote 0x2D68..0x2D74 instead of 0x2D6A..0x2D76. Split as `_2C84[(0x2D68 - 0x2C84) / 4]` + `u8 _2D68[2]` -> 94.14%
+  remaining (28 bytes short): the 4 x 4 clear of the five word arrays at 0x2CAC / 0x2CEC / 0x2D00 / 0x2D14 / 0x2D28. The target
+      unrolls a 4-iteration loop four times, addressing 0x2CAC through a pointer stepped by 0x10 and the other four through a
+      separate byte offset stepped by 4 (add ha + off per copy); ours folds every index into constant displacements.
+  tried, worse: a 16-iteration flat loop (70.45, 716; unrolled 8), nested i / j loops with a flat counter (71.04, 748) or i*4+j
+      (49.45, 908), the hand-unrolled groups with a running word index (87.01, 680) or byte offset (88.61, 648).
 
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store
