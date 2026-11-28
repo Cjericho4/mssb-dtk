@@ -3608,17 +3608,17 @@ int fn_80014A18(int team) {
 
     if (*HA(0x2D8E) == 0) {
         *HA(0x2D8E) = 1;
-        *HA(0x2D88) = 0xFF;
+        *(s8*)HA(0x2D88) = -1;
         for (j = 0; j < 9; j++) {
-            *HA(0x2D7F + j) = 0xFF;
+            *(s8*)HA(0x2D7F + j) = -1;
         }
     }
 
     if (*HA(0x2D8E) == 1) {
         for (i = 0; i <= 8; i++) {
             for (j = 0; j < 9; j++) {
-                if ((s8)HA_OBJ(i)[0x252] == (s8)*HA(0x2D7F + j)) {
-                    *(u32*)(HA_OBJ(i) + 0x24) = *(u32*)HA(0x2CC0 + j * 4);
+                if ((s8)((u8*)HA_SLOTS.objects[i])[0x252] == (s8)*HA(0x2D7F + j)) {
+                    *(u32*)(((u8*)HA_SLOTS.objects[i]) + 0x24) = *(u32*)(HA(j * 4) + 0x2CC0);
                     break;
                 }
             }
@@ -3635,8 +3635,8 @@ int fn_80014A18(int team) {
     }
 
     if (*HA(0x2D8E) == 2) {
-        u8* obj = HA_OBJ((s8)*HA(0x2D88));
-        u8* rec = HA(MODEL_RECORD_BASE + (s8)obj[0x255] * MODEL_RECORD_SIZE);
+        u8* obj = (u8*)hugeAnimStruct.objects[(s8)*HA(0x2D88)];
+        u8* rec = HA((s8)obj[0x255] * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE;
 
         if (*HA(0x2D8D) == 0) {
             s32 k;
@@ -3648,23 +3648,25 @@ int fn_80014A18(int team) {
             }
             *HA(0x2D7F + k) = rec[0x252];
             if (*HA(0x2D7C) == 0) {
-                *(u32*)(rec + 0x18) = *(u32*)HA(0x2CC0 + k * 4);
+                *(u32*)(rec + 0x18) = ((u32*)HA(0x2CC0))[k];
                 ARAMTransfer((u8*)lbl_803CB790 + ((s8)rec[0x252] * 0x13 + 4) * 16, *(s32*)(rec + 0x18), 0, 0);
             } else {
-                *(u32*)(rec + 0x24) = *(u32*)HA(0x2CC0 + k * 4);
+                *(u32*)(rec + 0x24) = ((u32*)HA(0x2CC0))[k];
                 ARAMTransfer((u8*)lbl_803CB790 + ((s8)rec[0x252] * 0x13 + 0x11) * 16, *(s32*)(rec + 0x24), 0, 0);
             }
             *HA(0x2D8D) = 1;
         } else {
-            BOOL ready = FALSE;
+            BOOL ready;
 
-            if (((u8*)&lbl_803C6CF8)[0x715] == 1) {
+            if ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
                 if (*HA(0x2D7C) == 0) {
                     ANIMGet(*(void**)(rec + 0x18));
                 } else {
                     ANIMGet(*(void**)(rec + 0x24));
                 }
                 ready = TRUE;
+            } else {
+                ready = FALSE;
             }
             if (ready) {
                 *HA(0x2D8E) = 1;

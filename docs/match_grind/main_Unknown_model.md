@@ -28,7 +28,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80014204 | pending | 80.71 |
 | fn_800145F8 | pending | 87.85 |
 | fn_80014990 | pending | 96.76 |
-| fn_80014A18 | pending | 94.58 |
+| fn_80014A18 | pending | 99.98 |
 | loadSomethingFromDiskAtBeginningOfAB1 | matched | 100.00 |
 | loadSomethingFromDiskAtBeginningOfAB2 | matched | 100.00 |
 | loadBatterModelFromDisk | matched | 100.00 |
@@ -155,7 +155,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_8001A3FC | exhausted | 98.61 |
 | fn_8001C234 | matched | 100.00 |
 | fn_8001E488 | pending | 97.30 |
-| fn_80014A18 | pending | 94.58 |
+| fn_80014A18 | pending | 99.98 |
 | fn_800196D8 | matched | 100.00 |
 | fn_8001E0D8 | matched | 100.00 |
 | fn_800145F8 | pending | 39.48 |
@@ -865,6 +865,13 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
       separate byte offset stepped by 4 (add ha + off per copy); ours folds every index into constant displacements.
   tried, worse: a 16-iteration flat loop (70.45, 716; unrolled 8), nested i / j loops with a flat counter (71.04, 748) or i*4+j
       (49.45, 908), the hand-unrolled groups with a running word index (87.01, 680) or byte offset (88.61, 648).
+
+## fn_80014A18 [O1] (820 bytes target, 820 ours; 94.58% -> 99.98%, unit 94.55% -> 94.63%)
+  baseline: 94.58% (size exact). Sibling of fn_80015468 (no `used` scan; the bank lands in obj+0x24).
+  [1] fn_80015468's recipe applied at once: HA_SLOTS.objects[i] in the state-1 scan, *(u32*)(HA(j * 4) + 0x2CC0) there and
+      ((u32*)HA(0x2CC0))[k] in state 2, the record base-then-offset, the -1 markers through s8, the 0x715 test through (s8), and
+      `ready` as a BOOL set in both branches -> 99.98%
+  remaining: the same single branch target as fn_80015468 (the load-request path jumps to the shared `ready = FALSE` block).
 
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store
