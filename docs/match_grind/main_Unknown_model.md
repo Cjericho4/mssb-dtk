@@ -33,7 +33,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | loadSomethingFromDiskAtBeginningOfAB2 | matched | 100.00 |
 | loadBatterModelFromDisk | matched | 100.00 |
 | fn_8001500C | pending | 96.83 |
-| fn_80015468 | pending | 93.57 |
+| fn_80015468 | pending | 99.98 |
 | practice_loadAllGraphics | pending | 97.25 |
 | fn_80016344 | pending | 97.49 |
 | fn_80016710 | pending | 93.55 |
@@ -168,7 +168,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_80016710 | pending | 93.55 |
 | fn_8001500C | pending | 96.83 |
 | fn_8001AB10 | pending | 93.93 |
-| fn_80015468 | pending | 93.57 |
+| fn_80015468 | pending | 99.98 |
 | fn_80017814 | pending | 56.21 |
 | fn_80019C00 | pending | 99.51 |
 | fn_8001D2D4 | pending | 97.79 |
@@ -827,6 +827,17 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   tried, no gain: `if (obj != NULL) {...} else { return; }` (the fn_80017814 trick) nested or after early returns (96.76 / 93.53, 136),
       `if (obj == NULL) return;` inside the range test (96.76), an extra outer else-return (96.76), a getSlotObject inline returning
       NULL out of range (90.44 / 93.53), a while/break form (8.4).
+
+## fn_80015468 [O1] (1252 bytes target, 1252 ours; 93.57% -> 99.98%, unit 94.39% -> 94.53%)
+  baseline: 93.57% (1220 bytes)
+  [1] objects through hugeAnimStruct.objects[], the 0x2CC0 bank table as ((u32*)HA(0x2CC0))[k], the record as
+      HA(slot * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE, the 0x715 test through (s8), `ready` set in both branches -> 94.06%
+  [2] the unused-slot clear as ((s8*)HA(j))[0x2D7F] = -1 (target walks huge + j with disp 0x2D7F) -> 96.43%
+  [3] the state-1 bank read as *(u32*)(HA(j * 4) + 0x2CC0) and `ready` as BOOL (cmpwi) -> 99.04%; 0x2D88 = -1 through s8 -> same
+  [4] the object reads through HA_SLOTS.objects[i] -> 99.98%, size exact (only in the first scan: 99.86)
+  tried, no gain: one `ready` covering both the load-request and the wait paths (99.62, 1256), the objects through
+      ((u8**)HA(0x2C50))[i] (95.80).
+  remaining: one branch target (the target's load-request path jumps to the shared `ready = FALSE` block).
 
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store
