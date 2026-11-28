@@ -2823,15 +2823,13 @@ s32 fn_8001B35C(int index, int mode) {
         }
     }
     diff = diff - obj->pos.y;
-    if (diff < 0.0f) {
-        if (diff >= -30.0f) {
-            limit = -0.5f;
-            steps = 1;
-            for (;;) {
-                if (diff > limit) break;
-                limit -= 0.5f;
-                steps++;
-            }
+    if (diff < 0.0f && diff >= -30.0f) {
+        limit = -0.5f;
+        steps = 1;
+        for (;;) {
+            if (diff > limit) break;
+            limit -= 0.5f;
+            steps++;
         }
     } else if (diff >= 0.5f && diff < 30.0f) {
         limit = 0.5f;

@@ -69,7 +69,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_8001B224 | matched | 100.00 |
 | copyAnimationStructures | matched | 100.00 |
 | fn_8001B308 | matched | 100.00 |
-| fn_8001B35C | pending | 99.95 |
+| fn_8001B35C | matched | 100.00 |
 | fn_8001B4D8 | pending | 98.12 |
 | fn_8001B5EC | pending | 98.61 |
 | getAnimationCollisionOffset | matched | 100.00 |
@@ -142,7 +142,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_8001DEA4 | matched | 100 |
 | fn_8001AF98 | matched | 100 |
 | fn_800189E4 | matched | 100.00 |
-| fn_8001B35C | pending | 99.95 |
+| fn_8001B35C | matched | 100.00 |
 | fn_80019A60 | matched | 100.00 |
 | fn_8001A25C | matched | 100.00 |
 | fn_8001CCC8 | matched | 100.00 |
@@ -932,6 +932,34 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   baseline: 99.63% (same stack-slot swap as fn_800117CC)
   [1] `Mtx local;` declared before `tmp` -> 100%
   readability pass: done.
+
+## Unit-level literal pool / jump-table pass [O1] (2026-11)
+  Finding: the objdiff report does not penalise a literal relocation whose target value matches (`@NNNN` vs `lbl_803CC4xx`
+  with the same bytes still scores as a match; fn_8001C234 is 100% with one such row). No function in the unit is held below
+  100% by literal or jump-table naming alone. The 99.x functions all have a real code difference (listed in their entries).
+  fn_8001B35C [O1, resumed]: its last diff was a branch, not a literal: the target tests `diff < 0 && diff >= -30` as one
+      condition (the -30 failure falls into the `else if`), ours nested it -> written as one && condition -> 100%.
+  .sdata2 (77.89%) / .rodata (52.48%) / .data (23.05%) need a whole-file change, not a local one:
+    - our literal pool follows our function definition order and our extern lbl_803CC4xx references contribute no pool
+      entries; the target pool is in function-address order and holds every constant (0.0f first, then the int-to-float magic
+      double, LoadModel's double, 0.5f, the dolsqrtf2 constants, ...). Matching it means writing the constants as literals and
+      putting the functions in address order (the file is not; several #define views and auto-inline order depend on the
+      current order).
+    - .rodata: the target defines identityMtx and lbl_800E6630 (two identity matrices) here, ahead of LoadModel's strings;
+      we declare them extern.
+    - .data: the target defines lbl_800EE9CC (140 bytes), lbl_800EEA58, lbl_800EEAAC and lbl_800EEB18 here (we declare them
+      extern), and its jump tables are in function-address order.
+    - SQRT2_LINKAGE static (drops the out-of-line dolsqrtf2 copy and its _half/_three statics): .sdata2 77.89 -> 71.88,
+      because the current partial alignment is coincidental. Reverted.
+  Queued plan (coordinator, start only on their go), two functions per check-in:
+    1. call matched functions instead of hand copies: fn_8001E784 -> fn_8001E488; fn_8001BA44 / fn_8001BE50 -> fn_8001B308 and
+       fn_8001B5EC; fn_80019C00 state 5 -> enableStadiumShadows.
+    2. fn_80018DEC: the `do { } while (j-- != 0)` form for the run-once loop starting at 15.
+    3. running-cursor carving (cursor += size, as fn_800189E4) in fn_800145F8, fn_80014204,
+       animationInitializationRunnerRelated and fn_80018DEC.
+    4. scan the remaining functions for int-to-float conversions right after calls (missing prototypes).
+    5. later small fixes on first-pass functions: fn_8001A3FC, fn_800145F8, somethingFileHandlingLoadingRelated, fn_80014204,
+       fn_80017814 (s8 marker stores, objects[i] views, single-exit inlines, declaration order, int parameters).
 
 ## Findings
 - [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,
