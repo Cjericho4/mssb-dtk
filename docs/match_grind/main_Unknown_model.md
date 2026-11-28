@@ -16,7 +16,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_800116DC | pending | 99.63 |
 | fn_800117CC | pending | 99.61 |
 | fn_800118AC | pending | 95.83 |
-| fn_8001196C | pending | 91.97 |
+| fn_8001196C | pending | 99.98 |
 | fn_80011A60 | pending | 92.62 |
 | fn_80011B64 | pending | 97.69 |
 | fn_80011BE4 | pending | 97.96 |
@@ -788,6 +788,15 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   [1] KEY: the pool carve as a running cursor (`cursor = base + size; ...; cursor += size; ...`) instead of base + size * k
       -> 100% (the chained `x = cursor += size` form: 99.86)
   readability pass: done (the four record +0x24 clears written as MODEL_RECORD(k) + 0x24; still 100%).
+
+## fn_8001196C [O1] (244 bytes target, 244 ours; 91.97% -> 99.98%, unit 94.12% -> 94.16%)
+  baseline: 91.97% (size exact)
+  [1] the slot re-read as hugeAnimStruct.objects[idx] at every use (target: base pointer walk with disp 0x2C50, no cached slot
+      pointer) and the part buffers as s8* (li -1 / li -2) -> 96.95%
+  [2] the flag scan through a typed array: ((s8*)HA(0x2D6A))[i] 97.92%, HA_SLOTS.objects / HA_SLOTS.flags -> 99.98%
+  tried, no gain: `idx == flag` order (same), ((s8*)HA_SLOTS.flags)[i] for the test and store (97.92) or the store only (90.31, 256).
+  remaining: the -1 store into the u8 flags array is `li 0xff` in ours and `li -1` in the target (the field is s8 in the original, or
+      written through an s8 path); retyping HA_SLOTS.flags would touch every other HA_SLOTS user, left alone.
 
 ## Findings
 - [O1] model.c had no prototype for getActorBoneAnimTime / fn_800B4C40 (C3/actor/actorAnim.h was not included), so they were
