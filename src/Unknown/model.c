@@ -6279,17 +6279,17 @@ void fn_8001B214(void (*func)(void)) {
 }
 
 void fn_8001B308(int index, int attach) {
-    u8* obj = HA_OBJ(index);
-    u8* node;
+    u8* obj = (u8*)hugeAnimStruct.objects[index];
+    ActorObjectEntry* entry;
 
     if (obj == NULL) {
         return;
     }
-    node = (u8*)hugeAnimStruct.actorTable + (s8)obj[0x255] * 0x90 + 0x34;
-    if (attach != 0) {
-        *(u8**)(node + 0x68) = obj + 0x72;
+    entry = &hugeAnimStruct.actorTable->entries[(s8)obj[0x255]];
+    if (attach == 0) {
+        entry->unk68 = 0;
     } else {
-        *(u8**)(node + 0x68) = NULL;
+        entry->unk68 = (u32)(obj + 0x72);
     }
 }
 

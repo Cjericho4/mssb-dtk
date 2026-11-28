@@ -68,7 +68,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_8001B214 | matched | 100.00 |
 | fn_8001B224 | pending | 97.53 |
 | copyAnimationStructures | matched | 100.00 |
-| fn_8001B308 | pending | 93.57 |
+| fn_8001B308 | matched | 100.00 |
 | fn_8001B35C | pending | 99.95 |
 | fn_8001B4D8 | pending | 98.12 |
 | fn_8001B5EC | pending | 98.61 |
@@ -134,7 +134,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_800115C8, fn_80011604, fn_800177B4 | pending | 99.0 |
 | fn_80011B64 | pending | 97.69 |
 | fn_8001C528 | pending | 95.62 |
-| fn_8001B308 | pending | 93.57 |
+| fn_8001B308 | matched | 100.00 |
 | fn_80014990 | pending | 96.76 |
 | fn_8001D074 | matched | 100.00 |
 | fn_80011578 | pending | 66.10 |
@@ -838,6 +838,12 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   tried, no gain: one `ready` covering both the load-request and the wait paths (99.62, 1256), the objects through
       ((u8**)HA(0x2C50))[i] (95.80).
   remaining: one branch target (the target's load-request path jumps to the shared `ready = FALSE` block).
+
+## fn_8001B308 [O1] (84 bytes target, 84 ours; 93.57% -> 100%, unit 94.53% -> 94.54%)
+  baseline: 93.57% (size exact)
+  [1] the object through hugeAnimStruct.objects[index], the entry through actorTable->entries[slot], and the branches in the
+      target's order (`attach == 0` first: clear, else link obj + 0x72) -> 100%
+  readability pass: done (entry->unk68 instead of a raw +0x68 store; still 100%).
 
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store
