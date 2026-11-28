@@ -27,7 +27,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | animateModelArmsGlovesBats | pending | 92.08 |
 | fn_80014204 | pending | 80.71 |
 | fn_800145F8 | pending | 87.85 |
-| fn_80014990 | pending | 93.09 |
+| fn_80014990 | pending | 96.76 |
 | fn_80014A18 | pending | 94.58 |
 | loadSomethingFromDiskAtBeginningOfAB1 | matched | 100.00 |
 | loadSomethingFromDiskAtBeginningOfAB2 | matched | 100.00 |
@@ -135,7 +135,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_80011B64 | pending | 97.69 |
 | fn_8001C528 | pending | 95.62 |
 | fn_8001B308 | pending | 93.57 |
-| fn_80014990 | pending | 93.09 |
+| fn_80014990 | pending | 96.76 |
 | fn_8001D074 | matched | 100.00 |
 | fn_80011578 | pending | 66.10 |
 | fn_8001DD58 | matched | 100 |
@@ -819,6 +819,14 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   tried, no gain: all 120 orders of the five locals, a second part local, part / slot / idx in block scope (all 98.98).
   remaining: the slot pointer and the second part pointer swap r9 / r10, and the -1 flag store is li 0xff (same HA_SLOTS.flags
       u8-vs-s8 issue as fn_8001196C; see the lead in Findings).
+
+## fn_80014990 [O1] (136 bytes target, 132 ours; 93.09% -> 96.76%, unit 94.38% -> 94.39%)
+  baseline: 93.09% (136 bytes)
+  [1] the body nested under `if (index >= 0 && index < 13)` with the object through hugeAnimStruct.objects[index] -> 96.76% (132)
+  remaining: the target's object test is `bne body; b exit` (a dead-looking jump to the shared exit) where ours emits one `beq exit`.
+  tried, no gain: `if (obj != NULL) {...} else { return; }` (the fn_80017814 trick) nested or after early returns (96.76 / 93.53, 136),
+      `if (obj == NULL) return;` inside the range test (96.76), an extra outer else-return (96.76), a getSlotObject inline returning
+      NULL out of range (90.44 / 93.53), a while/break form (8.4).
 
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store

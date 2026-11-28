@@ -6169,20 +6169,20 @@ void fn_80014990(int index, void* file, u32 value) {
     u8* obj;
     u8* effect;
 
-    if (index < 0 || index >= 13) {
-        return;
+    if (index >= 0 && index < 13) {
+        obj = (u8*)hugeAnimStruct.objects[index];
+        if (obj != NULL) {
+            effect = lbl_80118220 + index * 0x64;
+            *(u8**)(obj + 0x2C) = effect;
+            effect[0x60] = obj[0x252];
+            effect[0x61] = obj[0x254];
+            *(u32*)(effect + 4) = value;
+            *(void**)(effect + 0x30) = file;
+            actRelated(file, effect + 4);
+        } else {
+            return;
+        }
     }
-    obj = HA_OBJ(index);
-    if (obj == NULL) {
-        return;
-    }
-    effect = lbl_80118220 + index * 0x64;
-    *(u8**)(obj + 0x2C) = effect;
-    effect[0x60] = obj[0x252];
-    effect[0x61] = obj[0x254];
-    *(u32*)(effect + 4) = value;
-    *(void**)(effect + 0x30) = file;
-    actRelated(file, effect + 4);
 }
 
 extern void fn_80017814(u8* record, s32 slot, s32 mode, void (*callback)(u8*));
