@@ -961,6 +961,20 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
     5. later small fixes on first-pass functions: fn_8001A3FC, fn_800145F8, somethingFileHandlingLoadingRelated, fn_80014204,
        fn_80017814 (s8 marker stores, objects[i] views, single-exit inlines, declaration order, int parameters).
 
+## Re-pass step 1 [O1] (call matched functions instead of hand copies)
+  fn_8001E784 (97.94%, unchanged): state 5 now calls fn_8001E488() (auto-inlined) and the duplicate drawOverlayFrustumPass
+      inline is gone; the inlined code is byte-identical to before (the old copy was already equivalent). Tried, no gain:
+      the light pointer assigned inside the 0x3085 branch (96.88), in the for header (97.22), as a declaration initialiser
+      (97.30), lbl_80367318[i] indexing (97.38, 2536 bytes = target size), the lights as ((void**)HA(0xAC))[i] (97.75 / 97.04 /
+      97.12 combined), the overlay entry in DRAW_OVERLAY_TABLE as &table->entries[k] or a byte-offset pointer (97.77 each).
+      Remaining: the light pointer is copied through r3 (target loads it straight into r26) and the overlay loop reads the entry
+      through the unbased pointer (0x34 / 0xA0 displacements) while keeping entry+0x34 for the call.
+  fn_8001BA44 (94.59%, unchanged): `fn_8001B5EC(index, mode);` for the bone-range block: 90.68 (1052 bytes, the getEndBone /
+      setActorBoneRange inline shape differs from the target's); fn_8001B308 moved above it and called for the attach block:
+      90.87. Both reverted.
+  fn_8001BE50 (96.87%, unchanged): `fn_8001B5EC(index, mode);` 92.80 (1016 bytes). Reverted. The two anim starters do not call
+      (or inline) the matched helpers in their current form.
+
 ## Findings
 - [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,
   fn_80017098 98.15 -> 98.50, but fn_8001A3FC 98.61 -> 95.07 (its 0xFF stores do become `li -1` as in the target, yet the register
