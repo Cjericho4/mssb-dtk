@@ -916,6 +916,13 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   [1] the object through hugeAnimStruct.objects[index] (base + index*4 operand order) -> 100% (HA_SLOTS.objects: 98.67)
   readability pass: done.
 
+## fn_800177B4 [O1] (96 bytes target, 96 ours; 99.00%, unchanged)
+  baseline: 99.00% (size exact). The only difference is the order of the eight argument loads: the target loads item+0x1A
+  (the fifth argument) first, before the 0x14 address and the other bytes.
+  tried, no gain: item as u8* (99.00), the fifth argument read into a local first (99.00), the arguments as fields of a state
+      pointer at item+0x14 (88.88), and each of fn_8001758C's u8 parameters c..h retyped int (no effect here; drops fn_8001758C
+      to 83.0-89.6), all reverted.
+
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store
   (li 0xff vs the target's li -1). Keep it only if no user of the view drops.
