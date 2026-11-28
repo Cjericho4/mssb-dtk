@@ -6365,17 +6365,17 @@ void fn_8001C528(void) {
 }
 
 void fn_8001D074(int index, int enable) {
-    u8* obj = HA_OBJ(index);
-    u8* node;
+    u8* obj = (u8*)hugeAnimStruct.objects[index];
+    Actor* actor;
 
     if (obj == NULL) {
         return;
     }
-    node = *(u8**)((u8*)hugeAnimStruct.actorTable + (s8)obj[0x255] * 0x90 + 0x34);
+    actor = hugeAnimStruct.actorTable->entries[(s8)obj[0x255]].actor;
     if (enable != 0) {
-        node[0x98] |= 4;
+        actor->unk98 |= 4;
     } else {
-        node[0x98] &= ~4;
+        actor->unk98 &= 0xFB;
     }
 }
 

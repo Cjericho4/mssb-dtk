@@ -88,7 +88,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | initStadiumLighting | matched | 100.00 |
 | fn_8001CCC8 | matched | 100.00 |
 | stadiumSetupRelated | matched | 100.00 |
-| fn_8001D074 | pending | 91.30 |
+| fn_8001D074 | matched | 100.00 |
 | applyUniformScaleToObject | matched | 100.00 |
 | applyNonUniformScaleToObject | matched | 100.00 |
 | baseballCTRLSetScale | matched | 100.00 |
@@ -136,7 +136,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_8001C528 | pending | 95.62 |
 | fn_8001B308 | pending | 93.57 |
 | fn_80014990 | pending | 93.09 |
-| fn_8001D074 | pending | 91.30 |
+| fn_8001D074 | matched | 100.00 |
 | fn_80011578 | pending | 66.10 |
 | fn_8001DD58 | matched | 100 |
 | fn_8001DEA4 | matched | 100 |
@@ -764,6 +764,13 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   [2] the +0x168 check reads into `bone` first -> 97.31%, size exact
   [3] the three callDSInsertListObject arguments read into `bone` before the actor (target loads the u16 first) -> 100%
   readability pass: done (switch already on CHAR_ID values).
+
+## fn_8001D074 [O1] (92 bytes target, 92 ours; 91.30% -> 100%, unit 93.95% -> 93.96%)
+  baseline: 91.30% (size exact)
+  [1] the object through hugeAnimStruct.objects[index] and the actor through actorTable->entries[slot].actor (target adds the
+      0x34 into the entry address first) -> 97.39%
+  [2] the clear as `&= 0xFB` (target andi. 0xfb; `&= ~4` and `x = x & ~4` give rlwinm) -> 100%
+  readability pass: done (bit 2 of actor+0x98 has no named constant).
 
 ## Findings
 - [O1] model.c had no prototype for getActorBoneAnimTime / fn_800B4C40 (C3/actor/actorAnim.h was not included), so they were
