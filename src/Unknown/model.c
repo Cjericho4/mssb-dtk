@@ -6331,31 +6331,32 @@ f32 (*fn_800118AC(Mtx a, Mtx out))[4] {
 }
 
 void fn_80011BE4(int index) {
-    u8** slot = (u8**)HA(0x2C50 + index * 4);
-    u8* part;
+    u8** slot = &((u8**)HA(0x2C50))[index];
+    s8* part;
+    s8* part2;
     s32 i;
 
     if (*slot != NULL) {
-        part = *(u8**)(*slot + 0x2C);
+        part = *(s8**)(*slot + 0x2C);
         if (part != NULL) {
             part[0x61] = -1;
             part[0x5C] = -2;
             *(u8**)(*slot + 0x2C) = NULL;
         }
-        part = *(u8**)(*slot + 0x30);
-        if (part != NULL) {
-            part[0xD1] = part[0xD0];
-            part[0xD0] = -1;
-            part[0x5C] = -2;
-            part[0xC0] = -2;
+        part2 = *(s8**)(*slot + 0x30);
+        if (part2 != NULL) {
+            part2[0xD1] = part2[0xD0];
+            part2[0xD0] = -1;
+            part2[0x5C] = -2;
+            part2[0xC0] = -2;
             *(u8**)(*slot + 0x30) = NULL;
         }
         (*slot)[0x25C] = 0;
     }
     *slot = NULL;
     for (i = 0; i < 13; i++) {
-        if ((s8)HA(0)[0x2D6A + i] == index) {
-            HA(0)[0x2D6A + i] = -1;
+        if ((s8)HA_SLOTS.flags[i] == index) {
+            HA_SLOTS.flags[i] = -1;
         }
     }
 }

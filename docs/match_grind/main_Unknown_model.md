@@ -19,7 +19,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_8001196C | pending | 99.98 |
 | fn_80011A60 | pending | 98.98 |
 | fn_80011B64 | matched | 100.00 |
-| fn_80011BE4 | pending | 97.96 |
+| fn_80011BE4 | pending | 99.98 |
 | fn_80011CA8 | pending | 66.51 |
 | fn_800126EC | matched | 100.00 |
 | LoadModel | pending | 98.30 |
@@ -904,6 +904,12 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   [2] KEY: the slot pointer as `&((u8**)HA(0x2C50))[index]` (target adds huge + index*4 in that operand order, then lwzu 0x2C50)
       -> 100%. (`&HA_SLOTS.objects[index]`, `&hugeAnimStruct.objects[index]`, `HA(index * 4) + 0x2C50`: 88.59, 132 bytes.)
   readability pass: done.
+
+## fn_80011BE4 [O1] (196 bytes target, 196 ours; 97.96% -> 99.98%, unit 94.69% -> 94.70%)
+  baseline: 97.96% (size exact). fn_80011B64 plus the slot clear and the 13-flag scan.
+  [1] fn_80011B64's fix: s8* part buffers with a separate second local, the flag scan through HA_SLOTS.flags, and the slot as
+      `&((u8**)HA(0x2C50))[index]` -> 99.98% (the HA_SLOTS / hugeAnimStruct.objects element forms: 90.08, 200 bytes)
+  remaining: the -1 flag store is li 0xff (the HA_SLOTS.flags u8-vs-s8 lead in Findings).
 
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store
