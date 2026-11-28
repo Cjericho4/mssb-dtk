@@ -6262,25 +6262,25 @@ void fn_8001B308(int index, int attach) {
 }
 
 void fn_8001C528(void) {
-    u8* p = HA(0);
     s32 i;
 
     for (i = 0; i < 13; i++) {
-        *(s16*)(p + 0xC64) = -1;
-        *(s16*)(p + 0xC66) = -1;
-        *(s16*)(p + 0xC68) = -1;
-        *(s16*)(p + 0xC6A) = -1;
-        *(s16*)(p + 0xC6C) = 0;
-        *(s16*)(p + 0xC6E) = 0;
-        p[0xE62] = 1;
-        p[0xE63] = 0;
-        p[0xE66] = 0;
-        p[0xE6C] = 0;
-        p[0xE6D] = 0;
-        p[0xE6E] = 0;
-        p[0xE6F] = 0;
-        p[0xE73] = 0;
-        p += 0x27C;
+        u8* p = HA(i * MODEL_RECORD_SIZE);
+
+        *(s16*)(p + MODEL_RECORD_BASE + 0x60) = -1;
+        *(s16*)(p + MODEL_RECORD_BASE + 0x62) = -1;
+        *(s16*)(p + MODEL_RECORD_BASE + 0x64) = -1;
+        *(s16*)(p + MODEL_RECORD_BASE + 0x66) = -1;
+        *(s16*)(p + MODEL_RECORD_BASE + 0x68) = 0;
+        *(s16*)(p + MODEL_RECORD_BASE + 0x6A) = 0;
+        p[MODEL_RECORD_BASE + 0x25E] = 1;
+        p[MODEL_RECORD_BASE + 0x25F] = 0;
+        p[MODEL_RECORD_BASE + 0x262] = 0;
+        p[MODEL_RECORD_BASE + 0x268] = 0;
+        p[MODEL_RECORD_BASE + 0x269] = 0;
+        p[MODEL_RECORD_BASE + 0x26A] = 0;
+        p[MODEL_RECORD_BASE + 0x26B] = 0;
+        p[MODEL_RECORD_BASE + 0x26F] = 0;
     }
 }
 

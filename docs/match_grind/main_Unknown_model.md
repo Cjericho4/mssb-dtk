@@ -79,7 +79,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_8001BA44 | pending | 94.59 |
 | fn_8001BE50 | pending | 96.87 |
 | fn_8001C234 | matched | 100.00 |
-| fn_8001C528 | pending | 95.62 |
+| fn_8001C528 | matched | 100.00 |
 | loadFielderActors | matched | 100.00 |
 | loadAndAnimateCharacter | pending | 98.52 |
 | loadCharacterAnimation | matched | 100.00 |
@@ -133,7 +133,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_80011570, fn_800189B8, fn_80018B38, fn_8001AAA4, fn_8001AAF0, fn_8001B200, fn_8001B214, fn_8001FDD4 | matched | 100 |
 | fn_800115C8, fn_80011604, fn_800177B4 | pending | 99.0 |
 | fn_80011B64 | pending | 97.69 |
-| fn_8001C528 | pending | 95.62 |
+| fn_8001C528 | matched | 100.00 |
 | fn_8001B308 | matched | 100.00 |
 | fn_80014990 | pending | 96.76 |
 | fn_8001D074 | matched | 100.00 |
@@ -872,6 +872,12 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
       ((u32*)HA(0x2CC0))[k] in state 2, the record base-then-offset, the -1 markers through s8, the 0x715 test through (s8), and
       `ready` as a BOOL set in both branches -> 99.98%
   remaining: the same single branch target as fn_80015468 (the load-request path jumps to the shared `ready = FALSE` block).
+
+## fn_8001C528 [O1] (96 bytes target, 96 ours; 95.62% -> 100%, unit 94.63% -> 94.63%)
+  baseline: 95.62% (size exact)
+  [1] the record pointer as `HA(i * MODEL_RECORD_SIZE)` inside the loop (the compiler strength-reduces it onto the base register)
+      instead of a hand-stepped pointer initialised from HA(0) (which cost a `mr`) -> 100%
+  readability pass: done (field offsets written as MODEL_RECORD_BASE + the object field: s16 0x60..0x6A, bytes 0x25E..0x26F; still 100%).
 
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store
