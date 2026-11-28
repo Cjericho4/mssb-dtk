@@ -3038,28 +3038,32 @@ extern void initSpecialHandBones(void* obj, void* entry);
 
 void fn_80017DBC(ModelOffsetObject* obj, int slot) {
     ActorObjectEntry* entry = &hugeAnimStruct.actorTable->entries[slot];
-    u16 bone;
+    s32 bone;
 
-    callDSInsertListObject((UnkB2B4C*)entry->actor, *(u16*)((u8*)obj + 0x188));
-    callDSInsertListObject((UnkB2B4C*)entry->actor, *(u16*)((u8*)obj + 0x194));
-    callDSInsertListObject((UnkB2B4C*)entry->actor, *(u16*)((u8*)obj + 0x1AA));
-    if (*(u16*)((u8*)obj + 0x168) != 0xFFFF) {
-        fn_800B2B54(*(UnkB2B4C**)obj, *(u16*)((u8*)obj + 0x168), 13);
+    bone = *(u16*)((u8*)obj + 0x188);
+    callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
+    bone = *(u16*)((u8*)obj + 0x194);
+    callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
+    bone = *(u16*)((u8*)obj + 0x1AA);
+    callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
+    bone = *(u16*)((u8*)obj + 0x168);
+    if (bone != 0xFFFF) {
+        fn_800B2B54(*(UnkB2B4C**)obj, bone, 13);
     }
     bone = *(u16*)((u8*)obj + 0x168);
     if (bone != 0xFFFF) {
         fn_800B2BA8(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, bone) = 1;
+        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = *(u16*)((u8*)obj + 0x166);
     if (bone != 0xFFFF) {
         fn_800B2BA8(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, bone) = 1;
+        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = *(u16*)((u8*)obj + 0x164);
     if (bone != 0xFFFF) {
         fn_800B2BA8(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, bone) = 1;
+        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = *(u16*)((u8*)obj + 0x1AA);
     if (bone != 0xFFFF) {
@@ -3068,7 +3072,7 @@ void fn_80017DBC(ModelOffsetObject* obj, int slot) {
     bone = *(u16*)((u8*)obj + 0x1BE);
     if (bone != 0xFFFF) {
         fn_800B2BA8(entry->actor, bone, NULL, 0);
-        MODEL_BONE_FLAGGED(entry->actor, bone) = 1;
+        MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     fn_800B2C08(entry->actor, *(u16*)((u8*)obj + 0x16A));
 
@@ -3090,13 +3094,11 @@ void fn_80017DBC(ModelOffsetObject* obj, int slot) {
         fn_800637BC(obj, entry);
         break;
     case CHAR_ID_PETEY:
-        entry->actor->unk98 = 1;
+        entry->actor->unk99 = 1;
         initSpecialHandBones(obj, entry);
         break;
     case CHAR_ID_PARAGOOMBA:
         fn_800637D4(obj, entry);
-        initSpecialHandBones(obj, entry);
-        break;
     case CHAR_ID_MONTY:
     case CHAR_ID_GOOMBA:
         initSpecialHandBones(obj, entry);

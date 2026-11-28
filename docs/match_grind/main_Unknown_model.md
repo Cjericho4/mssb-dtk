@@ -45,7 +45,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_800177B4 | pending | 99.00 |
 | fn_80017814 | pending | 92.88 |
 | fn_80017D28 | matched | 100.00 |
-| fn_80017DBC | pending | 90.70 |
+| fn_80017DBC | matched | 100.00 |
 | setupAnimationModelMemory | pending | 85.74 |
 | animationInitializationRunnerRelated | pending | 84.68 |
 | fn_800188C0 | matched | 100.00 |
@@ -149,7 +149,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_8001DB74 | pending | 99.30 |
 | fn_8001758C | pending | 92.06 |
 | fn_80017340 | pending | 98.09 |
-| fn_80017DBC | pending | 90.70 |
+| fn_80017DBC | matched | 100.00 |
 | fn_80018B74 | pending | 97.50 |
 | fn_80017098 | pending | 98.15 |
 | fn_8001A3FC | exhausted | 98.61 |
@@ -755,6 +755,15 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
       straight to the inline (96.37, 308 bytes).
   remaining: the two branches allocate their callee-saved registers differently in the target (mode 0: table r31, bone r30,
       bone2 r29; mode 1: bone r31, table r30, bone2 r29); ours uses one assignment for both.
+
+## fn_80017DBC [O1] (616 bytes target, 616 ours; 90.70% -> 100%, unit 93.85% -> 93.95%)
+  baseline: 90.70% (608 bytes)
+  [1] fn_80017814's bone form: s32 `bone` (addis / cmplwi 0xffff) with the flag index cast back as (u16)bone; the Petey store is
+      unk99 (0x99, as in fn_80011468; ours wrote unk98); PARAGOOMBA falls through into the MONTY / GOOMBA initSpecialHandBones case
+      -> 96.62% (612)
+  [2] the +0x168 check reads into `bone` first -> 97.31%, size exact
+  [3] the three callDSInsertListObject arguments read into `bone` before the actor (target loads the u16 first) -> 100%
+  readability pass: done (switch already on CHAR_ID values).
 
 ## Findings
 - [O1] model.c had no prototype for getActorBoneAnimTime / fn_800B4C40 (C3/actor/actorAnim.h was not included), so they were
