@@ -18,7 +18,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_800118AC | matched | 100.00 |
 | fn_8001196C | pending | 99.98 |
 | fn_80011A60 | pending | 98.98 |
-| fn_80011B64 | pending | 97.69 |
+| fn_80011B64 | matched | 100.00 |
 | fn_80011BE4 | pending | 97.96 |
 | fn_80011CA8 | pending | 66.51 |
 | fn_800126EC | matched | 100.00 |
@@ -132,7 +132,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_800116DC 99.6, fn_800117CC 99.6, fn_80011BE4 98.0, fn_8001B224 97.5, fn_800118AC 95.8, fn_8001196C 92.0, fn_80011A60 92.6, fn_8001F16C 88.9, fn_80017D28 88.1 | pending | see left |
 | fn_80011570, fn_800189B8, fn_80018B38, fn_8001AAA4, fn_8001AAF0, fn_8001B200, fn_8001B214, fn_8001FDD4 | matched | 100 |
 | fn_800115C8, fn_80011604, fn_800177B4 | pending | 99.0 |
-| fn_80011B64 | pending | 97.69 |
+| fn_80011B64 | matched | 100.00 |
 | fn_8001C528 | matched | 100.00 |
 | fn_8001B308 | matched | 100.00 |
 | fn_80014990 | pending | 96.76 |
@@ -897,6 +897,13 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   [1] the object through HA_SLOTS.objects[i] (or hugeAnimStruct.objects[i]; target walks a base copy with disp 0x2C50) -> 100%
   readability pass: done (the pool copy written as memcpy(HA_SLOTS.pool, destAnimStructs, sizeof(HA_SLOTS.pool)); 0x204C =
   13 * 0x27C; still 100%).
+
+## fn_80011B64 [O1] (128 bytes target, 128 ours; 97.69% -> 100%, unit 94.69% -> 94.69%)
+  baseline: 97.69% (size exact)
+  [1] the part buffers as s8* with a separate local for the 0x30 buffer -> 95.94% local (from 94.25 local)
+  [2] KEY: the slot pointer as `&((u8**)HA(0x2C50))[index]` (target adds huge + index*4 in that operand order, then lwzu 0x2C50)
+      -> 100%. (`&HA_SLOTS.objects[index]`, `&hugeAnimStruct.objects[index]`, `HA(index * 4) + 0x2C50`: 88.59, 132 bytes.)
+  readability pass: done.
 
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store
