@@ -17,7 +17,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_800117CC | pending | 99.61 |
 | fn_800118AC | pending | 95.83 |
 | fn_8001196C | pending | 99.98 |
-| fn_80011A60 | pending | 92.62 |
+| fn_80011A60 | pending | 98.98 |
 | fn_80011B64 | pending | 97.69 |
 | fn_80011BE4 | pending | 97.96 |
 | fn_80011CA8 | pending | 66.51 |
@@ -810,6 +810,15 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   [6] the first-branch model call reads effectFile + 0x94 instead of re-reading obj + 0x30 -> 97.79%
   remaining: register numbering; the shadow else-branch null (li + mr in the target), the applyControl store order, and the 25-entry
       loop's three counters initialised by copies (`mr`) in the target.
+
+## fn_80011A60 [O1] (260 bytes target, 260 ours; 92.62% -> 98.98%, unit 94.36% -> 94.38%)
+  baseline: 92.62% (256 bytes). Sibling of fn_8001196C for the four extra slots (idx 9..12).
+  [1] s8* part buffers and the flag scan through HA_SLOTS.flags -> 87.83% (alone this is worse: the slot pointer folds)
+  [2] KEY with [1]: the slot pointer as `&HA_SLOTS.objects[idx]` (target: add base + idx*4, addi 0x2C50, kept in a register)
+      -> 98.98%, size exact
+  tried, no gain: all 120 orders of the five locals, a second part local, part / slot / idx in block scope (all 98.98).
+  remaining: the slot pointer and the second part pointer swap r9 / r10, and the -1 flag store is li 0xff (same HA_SLOTS.flags
+      u8-vs-s8 issue as fn_8001196C; see the lead in Findings).
 
 ## Findings
 - [O1] LEAD FOR LATER: try retyping HA_SLOTS.flags (hugeAnimStruct_view_8001a3fc) as s8; fn_8001196C's last mismatch is the -1 store

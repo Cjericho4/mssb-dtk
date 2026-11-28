@@ -6515,19 +6515,19 @@ void fn_80011A60(void) {
     s32 idx;
     s32 i;
     u8** slot;
-    u8* part;
+    s8* part;
 
     for (n = 0; n < 4; n++) {
         idx = n + 9;
-        slot = (u8**)HA(0x2C50 + idx * 4);
+        slot = (u8**)&HA_SLOTS.objects[idx];
         if (*slot != NULL && *(u8**)(*slot + 0x2C) != NULL && (s8)(*slot)[0x254] == idx) {
-            part = *(u8**)(*slot + 0x2C);
+            part = *(s8**)(*slot + 0x2C);
             part[0x61] = -1;
             part[0x5C] = -2;
             *(u8**)(*slot + 0x2C) = NULL;
         }
         if (*slot != NULL && *(u8**)(*slot + 0x30) != NULL && (s8)(*slot)[0x254] == idx) {
-            part = *(u8**)(*slot + 0x30);
+            part = *(s8**)(*slot + 0x30);
             part[0xD1] = part[0xD0];
             part[0xD0] = -1;
             part[0x5C] = -2;
@@ -6539,8 +6539,8 @@ void fn_80011A60(void) {
             *slot = NULL;
         }
         for (i = 0; i < 13; i++) {
-            if ((s8)HA(0)[0x2D6A + i] == idx) {
-                HA(0)[0x2D6A + i] = -1;
+            if ((s8)HA_SLOTS.flags[i] == idx) {
+                HA_SLOTS.flags[i] = -1;
             }
         }
     }
