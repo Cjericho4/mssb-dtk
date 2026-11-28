@@ -56,7 +56,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80018DEC | pending | 80.11 |
 | fn_800196D8 | matched | 100.00 |
 | fn_80019A60 | matched | 100.00 |
-| fn_80019C00 | pending | 99.51 |
+| fn_80019C00 | pending | 99.55 |
 | fn_8001A25C | matched | 100.00 |
 | fn_8001A3FC | exhausted | 98.61 |
 | challengeMapRelated | matched | 100.00 |
@@ -170,7 +170,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_8001AB10 | pending | 94.64 |
 | fn_80015468 | pending | 99.98 |
 | fn_80017814 | pending | 56.21 |
-| fn_80019C00 | pending | 99.51 |
+| fn_80019C00 | pending | 99.55 |
 | fn_8001D2D4 | pending | 97.79 |
 | fn_80018DEC | pending | 80.11 |
 | fn_8001E784 | pending | 97.94 |
@@ -974,6 +974,14 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
       90.87. Both reverted.
   fn_8001BE50 (96.87%, unchanged): `fn_8001B5EC(index, mode);` 92.80 (1016 bytes). Reverted. The two anim starters do not call
       (or inline) the matched helpers in their current form.
+
+## fn_80019C00 [O1 re-pass] (1628 bytes target, 1632 ours; 99.51% -> 99.55%)
+  [1] state 5 as `enableStadiumShadows();` (the inline shared with fn_800196D8 / challengeMapRelated, both still 100%) and the
+      now-unused dir / copy / len / base locals dropped -> 99.55%
+  [2] the effect-buffer and 0x2D89..0x2D8C 0xFF markers written as s8 -1 (target li -1) -> +0.005 (kept)
+  tried, no gain: the first record-init loop on `i` instead of `k` (the target shares one zero register for k = 0 and the
+      second loop's i = 0).
+  remaining (4 bytes over): the record-init loop's constants (li 1/2/3 and the shared zero), the lbl_800EEB18 scan's r7/r8 swap.
 
 ## Findings
 - [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,

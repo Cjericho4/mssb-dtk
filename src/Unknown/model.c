@@ -5083,16 +5083,12 @@ void fn_80019C00(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* itemState = (u8*)item + 0x14;
     DrawingSceneStruct* fresh;
-    Vec dir;
-    Vec copy;
-    f32 len;
     s32 i;
     s32 k;
     u32 effect;
     u32 maxSize;
     u32 size;
     u8* pool;
-    u32 base;
 
     switch (*itemState) {
     case 0:
@@ -5106,17 +5102,17 @@ void fn_80019C00(void) {
         pool = _OSAllocFromHeap(0x20, size * 4);
         lbl_803CBC30 = pool;
         *(u8**)lbl_80118220 = pool;
-        lbl_80118220[0x61] = 0xFF;
-        lbl_80118220[0x60] = 0xFF;
+        ((s8*)lbl_80118220)[0x61] = -1;
+        ((s8*)lbl_80118220)[0x60] = -1;
         *(u32*)(lbl_80118220 + 0x64) = (u32)pool + size;
-        lbl_80118220[0xC5] = 0xFF;
-        lbl_80118220[0xC4] = 0xFF;
+        ((s8*)lbl_80118220)[0xC5] = -1;
+        ((s8*)lbl_80118220)[0xC4] = -1;
         *(u32*)(lbl_80118220 + 0xC8) = (u32)pool + size * 2;
-        lbl_80118220[0x129] = 0xFF;
-        lbl_80118220[0x128] = 0xFF;
+        ((s8*)lbl_80118220)[0x129] = -1;
+        ((s8*)lbl_80118220)[0x128] = -1;
         *(u32*)(lbl_80118220 + 0x12C) = (u32)pool + size * 3;
-        lbl_80118220[0x18D] = 0xFF;
-        lbl_80118220[0x18C] = 0xFF;
+        ((s8*)lbl_80118220)[0x18D] = -1;
+        ((s8*)lbl_80118220)[0x18C] = -1;
         fn_80014204(4);
         HA_U32(0x13C) = (u32)fn_80023AA4();
         for (k = 0; k < 4; k++) {
@@ -5128,10 +5124,10 @@ void fn_80019C00(void) {
         for (i = 0; i < 9; i++) {
             ((s8*)HA_SLOTS.flags)[0x2D7F - 0x2D6A + i] = -1;
         }
-        *HA(0x2D89) = 0xFF;
-        *HA(0x2D8A) = 0xFF;
-        *HA(0x2D8B) = 0xFF;
-        *HA(0x2D8C) = 0xFF;
+        *(s8*)HA(0x2D89) = -1;
+        *(s8*)HA(0x2D8A) = -1;
+        *(s8*)HA(0x2D8B) = -1;
+        *(s8*)HA(0x2D8C) = -1;
         *HA(0x2D77) = 0;
         *HA(0x2D7B) = 0;
         *HA(0x2D7C) = 0;
@@ -5164,25 +5160,7 @@ void fn_80019C00(void) {
         }
         break;
     case 5:
-        dir.x = -lbl_80367318[0].pos.x;
-        dir.y = -lbl_80367318[0].pos.y;
-        dir.z = -lbl_80367318[0].pos.z;
-        len = dolsqrtf2((dir.x * dir.x) + (dir.y * dir.y) + (dir.z * dir.z));
-        *HA(0x3087) = 1;
-        dir.x /= len;
-        dir.y /= len;
-        dir.z /= len;
-        fn_8003A540(0);
-        *HA(0x3086) = 1;
-        DrawShadows(1);
-        copy = dir;
-        updateVectorInArray(0, copy);
-        fn_800BF048(fn_8001AAF0);
-        fn_800BF058(fn_8001AB10);
-        base = HA_U32(0x2C84);
-        for (i = 0; i < 80; i++) {
-            ((u32*)HA_U32(0x2C84))[i] = base + ((u32*)base)[i];
-        }
+        enableStadiumShadows();
         *HA(0x307C) = 0;
         *HA(0x307D) = 0;
         *HA(0x3082) = 0;
