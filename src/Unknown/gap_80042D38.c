@@ -34,8 +34,90 @@ void challengeStarMenu(void) {
 }
 
 // .text:0x8004338C size:0x4F4
+/* Move through the star grid and handle the confirmation buttons. */
 void starMenuCursor(void) {
-    return;
+    StarMenuInput input;
+    u8 singleRow = 0;
+    s8 layout;
+    u8 count;
+    memset(&input, 0, sizeof(input));
+    input.held = g_d_GameSettings.mode == 2 ?
+        lbl_803297E0.input[lbl_8034E9A0.port].held : lbl_8034E9A0.input.held;
+    input.pressed = g_d_GameSettings.mode == 2 ?
+        lbl_803297E0.input[lbl_8034E9A0.port].pressed : lbl_8034E9A0.input.pressed;
+    input.directions = g_d_GameSettings.mode == 2 ?
+        lbl_803297E0.input[lbl_8034E9A0.port].directions : lbl_8034E9A0.input.directions;
+    layout = starMissionCompletionTracker[lbl_803297E0.mission].layout;
+    count = (u8)lbl_8010B42C[layout];
+    if (layout == 3) singleRow = 1;
+    if (input.directions & 8) {
+        if (!singleRow) {
+            lbl_803297E0.oldStarCell = lbl_803297E0.starCell;
+            lbl_803297E0.starCell -= (count >> 1);
+            if (lbl_803297E0.starCell < 0) lbl_803297E0.starCell += count;
+            if (lbl_803297E0.oldStarCell != lbl_803297E0.starCell) {
+                lbl_803297E0.starEvent = 2;
+                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            }
+        }
+    } else if (input.directions & 4) {
+        if (!singleRow) {
+            lbl_803297E0.oldStarCell = lbl_803297E0.starCell;
+            lbl_803297E0.starCell += (count >> 1);
+            {
+                    s32 next = lbl_803297E0.starCell;
+                    if (next >= count) lbl_803297E0.starCell = next - count;
+                }
+            if (lbl_803297E0.oldStarCell != lbl_803297E0.starCell) {
+                lbl_803297E0.starEvent = 2;
+                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            }
+        }
+    } else if (input.directions & 1) {
+        if (!singleRow) {
+            lbl_803297E0.oldStarCell = lbl_803297E0.starCell;
+            lbl_803297E0.starCell--;
+            if (lbl_803297E0.starCell < 0 && lbl_803297E0.starCell < (count >> 1)) {
+                lbl_803297E0.starCell = (count >> 1) - 1;
+            } else if (lbl_803297E0.starCell < (count >> 1) && lbl_803297E0.starCell >= (count >> 1) - 1) {
+                lbl_803297E0.starCell = count - 1;
+            }
+        } else {
+            lbl_803297E0.oldStarCell = lbl_803297E0.starCell;
+            lbl_803297E0.starCell--;
+            if (lbl_803297E0.starCell < 0) lbl_803297E0.starCell = count - 1;
+        }
+        if (lbl_803297E0.oldStarCell != lbl_803297E0.starCell) {
+            lbl_803297E0.starEvent = 2;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        }
+    } else if (input.directions & 2) {
+        if (!singleRow) {
+            lbl_803297E0.oldStarCell = lbl_803297E0.starCell;
+            lbl_803297E0.starCell++;
+            if (lbl_803297E0.starCell > (count >> 1) - 1 && lbl_803297E0.starCell <= (count >> 1)) {
+                lbl_803297E0.starCell = 0;
+            } else if (lbl_803297E0.starCell > count - 1 && lbl_803297E0.starCell >= (count >> 1)) {
+                lbl_803297E0.starCell = (count >> 1);
+            }
+        } else {
+            lbl_803297E0.oldStarCell = lbl_803297E0.starCell;
+            lbl_803297E0.starCell++;
+            if (lbl_803297E0.starCell == count) lbl_803297E0.starCell = 0;
+        }
+        if (lbl_803297E0.oldStarCell != lbl_803297E0.starCell) {
+            lbl_803297E0.starEvent = 2;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        }
+    } else if ((input.pressed & 0x100) || (input.pressed & 0x200)) {
+        lbl_803297E0.starEvent = 3;
+        if (input.pressed & 0x100) {
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+        } else {
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+        }
+        lbl_803297E0.selection = 2;
+    }
 }
 
 // .text:0x80043880 size:0x1418

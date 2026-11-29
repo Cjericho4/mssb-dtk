@@ -17,13 +17,42 @@ typedef struct Gap80042D38Slot {
     u32 unk4;
 } Gap80042D38Slot;
 extern Gap80042D38Slot lbl_80371C30[];
+typedef struct StarMenuInput {
+    u16 held, pressed, directions;
+} StarMenuInput;
+typedef struct StarMenuGameInput {
+    u8 _pad0[0x46F8];
+    s8 port;
+    u8 _pad46F9[0x472C - 0x46F9];
+    StarMenuInput input;
+} StarMenuGameInput;
+extern StarMenuGameInput lbl_8034E9A0;
+typedef struct StarMenuMission {
+    u8 _pad0[5];
+    s8 layout;
+    u8 _pad6[0x34 - 6];
+} StarMenuMission;
+extern StarMenuMission starMissionCompletionTracker[];
+extern s16 lbl_8010B42C[12];
+extern u8 lbl_800EFBA4[];
+void* memset(void* dst, int value, unsigned long count);
+u32 sndFXStartEx(u16 effect, u8 volume, u8 pan, u32 studio);
 typedef struct Gap80042D38Pause {
-    u8 _pad0[0xCF38];
+    StarMenuInput input[4];
+    u8 _pad18[0xCF38 - 0x18];
     /* 0xCF38 */ s16 selection;
     /* 0xCF3A */ s8 team;
     /* 0xCF3B */ u8 player;
     u8 _padCF3C[6];
     /* 0xCF42 */ u8 unkCF42;
+    u8 _padCF43[0xCF74 - 0xCF43];
+    u8 starEvent;
+    s8 starCell, oldStarCell;
+    u8 _padCF77[0xCF92 - 0xCF77];
+    u8 challengeEvent, _padCF93[2];
+    s8 oldSlot, slot, oldCell, cell;
+    u8 pickingStar, cellCount, _padCF9B;
+    s16 mission;
 } Gap80042D38Pause;
 extern Gap80042D38Pause lbl_803297E0;
 typedef struct Gap80042D38Settings { u8 _pad0[6]; /* 0x6 */ u8 mode; u8 _pad7[0x51]; } Gap80042D38Settings;
