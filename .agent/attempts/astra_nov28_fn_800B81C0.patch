@@ -1,0 +1,75 @@
+diff --git a/src/C3/control/control.c b/src/C3/control/control.c
+index c116a0ba..fcbf5f42 100644
+--- a/src/C3/control/control.c
++++ b/src/C3/control/control.c
+@@ -570,9 +570,67 @@ void CTRL_GetQuatUnk(const Control *control, float *x, float *y, float *z, float
+     *w = control->controlParams.q.w;
+ }
+ 
+-void fn_800B81C0()
+-{
+-
++extern u8 lbl_80111670[12][2];
++
++/* Intersect the twelve edges of a box with a four-cornered face. */
++s32 fn_800B81C0(Vec face[4], Vec box[8]) {
++    s32 anyBehind;
++    s32 i, j;
++    Vec edge[4], cross[4];
++    f32 distances[8];
++    Vec point;
++    u8 sides[8];
++    f32 plane;
++    u8* pair;
++
++    PSVECSubtract(&face[1], &face[0], &edge[0]);
++    PSVECSubtract(&face[2], &face[1], &edge[1]);
++    PSVECCrossProduct(&edge[0], &edge[1], &edge[2]);
++    plane = PSVECDotProduct(&edge[2], &face[0]);
++    anyBehind = 0;
++    for (i = 0; i < 8; i++) {
++        f32 distance = PSVECDotProduct(&edge[2], &box[i]) - plane;
++        distances[i] = distance;
++        sides[i] = ((distance < 0.0f) << 3) | ((distance > 0.0f) << 2);
++        anyBehind |= distance < 0.0f;
++    }
++    if (!anyBehind) {
++        return 0;
++    }
++    pair = &lbl_80111670[0][0];
++    for (i = 0; i < 12; i++) {
++        u8 first = *pair++;
++        u8 second = *pair++;
++        f32 delta, factor;
++        if ((sides[first] | sides[second]) != 12) {
++            continue;
++        }
++        delta = distances[first] - distances[second];
++        if (delta == 0.0f) {
++            continue;
++        }
++        factor = distances[first] / delta;
++        point.x = factor * (box[second].x - box[first].x) + box[first].x;
++        point.y = factor * (box[second].y - box[first].y) + box[first].y;
++        point.z = factor * (box[second].z - box[first].z) + box[first].z;
++        PSVECSubtract(&face[0], &point, &edge[0]);
++        PSVECSubtract(&face[1], &point, &edge[1]);
++        PSVECSubtract(&face[2], &point, &edge[2]);
++        PSVECSubtract(&face[3], &point, &edge[3]);
++        PSVECCrossProduct(&edge[0], &edge[1], &cross[0]);
++        PSVECCrossProduct(&edge[1], &edge[2], &cross[1]);
++        PSVECCrossProduct(&edge[2], &edge[3], &cross[2]);
++        PSVECCrossProduct(&edge[3], &edge[0], &cross[3]);
++        for (j = 0; j < 4; j++) {
++            if (PSVECDotProduct(&cross[j], &cross[(j + 1) & 3]) < 0.0f) {
++                goto nextEdge;
++            }
++        }
++        return 1;
++    nextEdge:
++        ;
++    }
++    return -1;
+ }
+ 
+ void fn_800B806C()
