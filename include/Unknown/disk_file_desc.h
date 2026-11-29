@@ -2,6 +2,7 @@
 #define UNKNOWN_DISK_FILE_DESC_H
 
 #include "mssbTypes.h"
+#include "game/compressed_disk_read.h"
 
 /* disc file descriptor, 16 bytes */
 typedef struct DiskFileDesc {
@@ -13,6 +14,7 @@ typedef struct DiskFileDesc {
 
 typedef union Gap8001E460Entry {
     DiskFileDesc desc;
+    CompressedDiskRead transfer;
     u8 _pad0[0x10];
 } Gap8001E460Entry;
 
