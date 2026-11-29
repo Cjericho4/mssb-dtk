@@ -11,6 +11,9 @@ extern void fn_80035B50(s32);
 #include "game/rep_3448.h"
 /* Declared as in gap_33E70.c; Unknown/gap_80035DD4.h carries a conflicting view of lbl_80371C30. */
 extern void fn_80036134(DrawingSceneStruct* scene, s32 index, s32 list, s32 target);
+extern void fn_800363D8(DrawingSceneStruct* scene, s32 index, s32 enabled, s32 value, s32 order);
+extern s32 fn_8000F988(DrawingSceneStruct* scene, s32 id, u16 unk6, s32 a, s32 b, s32 flag8);
+extern void fn_8000FE08(s32 index, s32 table, s32 value);
 
 // .text:0x0005597C size:0xC4
 s32 fn_2_5597C(void) {
@@ -237,18 +240,130 @@ void fn_2_56688(void) {
 }
 
 // .text:0x0005699C size:0x298
-void fn_2_5699C(void) {
-    return;
+// Slot state machine for a textured slot: 0 hides the object and makes its animation entry (table 2, entry 0); 2 and the idle state (0x25) point it at entry unk1976FE + unk1976FA; 3 eases alpha unk_0x12 up to 255; 5 hides it and 6 eases the alpha back to 0. Always marks the entry dirty and copies unk_0x12 into the low byte of field_0x58.
+void fn_2_5699C(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s16 entry;
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    entry = lbl_2_bss_1A824C->unk1976FE + lbl_2_bss_1A824C->unk1976FA;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->unk_0x12 = 0;
+        slot->unk_0x14 = fn_8000F988(scene, slot->index, slot->unk10, 2, 0, 0);
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        fn_8000FE08(slot->unk_0x14, 2, entry);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        fn_8000FE08(slot->unk_0x14, 2, entry);
+        slot->state = 3;
+        break;
+    case 3:
+        slot->unk_0x12 += (0xFF - slot->unk_0x12) / 4;
+        slot->unk_0x12++;
+        if (slot->unk_0x12 > 0xFF) slot->unk_0x12 = 0xFF;
+        if (slot->unk_0x12 >= 0xFF) slot->state = 0x25;
+        break;
+    case 0x25:
+        fn_8000FE08(slot->unk_0x14, 2, entry);
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 6;
+        break;
+    case 6:
+        slot->unk_0x12 += -slot->unk_0x12 / 4;
+        slot->unk_0x12--;
+        if (slot->unk_0x12 < 0) slot->unk_0x12 = 0;
+        break;
+    }
+    lbl_80366B18.entries[slot->unk_0x14].unk_0x2F = 1;
+    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 = (lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 & ~0xFF) | slot->unk_0x12;
 }
 
 // .text:0x00056C34 size:0x258
-void fn_2_56C34(void) {
-    return;
+// Slot state machine for a textured slot: 0 hides the object and makes its animation entry (table 2, entry 0x213); 2 points it at entry 0x213 + unkA and shows it; 3 eases alpha unk_0x12 up to 255; 5 hides it and 6 eases the alpha back to 0. Always marks the entry dirty and copies unk_0x12 into the low byte of field_0x58.
+void fn_2_56C34(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->unk_0x12 = 0;
+        slot->unk_0x14 = fn_8000F988(scene, slot->index, slot->unk10, 2, 0x213, 0);
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        fn_8000FE08(slot->unk_0x14, 2, slot->unkA + 0x213);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        slot->state = 3;
+        break;
+    case 3:
+        slot->unk_0x12 += (0xFF - slot->unk_0x12) / 4;
+        slot->unk_0x12++;
+        if (slot->unk_0x12 > 0xFF) slot->unk_0x12 = 0xFF;
+        if (slot->unk_0x12 >= 0xFF) slot->state = 0x25;
+        break;
+    case 0x25:
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 6;
+        break;
+    case 6:
+        slot->unk_0x12 += -slot->unk_0x12 / 4;
+        slot->unk_0x12--;
+        if (slot->unk_0x12 < 0) slot->unk_0x12 = 0;
+        break;
+    }
+    lbl_80366B18.entries[slot->unk_0x14].unk_0x2F = 1;
+    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 = (lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 & ~0xFF) | slot->unk_0x12;
 }
 
 // .text:0x00056E8C size:0x258
-void fn_2_56E8C(void) {
-    return;
+// Slot state machine for a textured slot: 0 hides the object and makes its animation entry (table 2, entry 0x215); 2 points it at entry 0x215 + unkA and shows it; 3 eases alpha unk_0x12 up to 255; 5 hides it and 6 eases the alpha back to 0. Always marks the entry dirty and copies unk_0x12 into the low byte of field_0x58.
+void fn_2_56E8C(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->unk_0x12 = 0;
+        slot->unk_0x14 = fn_8000F988(scene, slot->index, slot->unk10, 2, 0x215, 0);
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        fn_8000FE08(slot->unk_0x14, 2, slot->unkA + 0x215);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        slot->state = 3;
+        break;
+    case 3:
+        slot->unk_0x12 += (0xFF - slot->unk_0x12) / 4;
+        slot->unk_0x12++;
+        if (slot->unk_0x12 > 0xFF) slot->unk_0x12 = 0xFF;
+        if (slot->unk_0x12 >= 0xFF) slot->state = 0x25;
+        break;
+    case 0x25:
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 6;
+        break;
+    case 6:
+        slot->unk_0x12 += -slot->unk_0x12 / 4;
+        slot->unk_0x12--;
+        if (slot->unk_0x12 < 0) slot->unk_0x12 = 0;
+        break;
+    }
+    lbl_80366B18.entries[slot->unk_0x14].unk_0x2F = 1;
+    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 = (lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 & ~0xFF) | slot->unk_0x12;
 }
 
 // .text:0x000570E4 size:0x1B0
@@ -280,8 +395,54 @@ void fn_2_570E4(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00057294 size:0x2B8
-void fn_2_57294(void) {
-    return;
+// Slot state machine: 0 hides the object, links list 0x1B entry unkA to unkA + 15, queues sound 0x15 for unkA and arms a delay of unkA frames; 2 plays it after the delay, 3 stops it at frame 5; while idle (0x25) the slot selected by unk_0x1976F4 plays up to frame 15 and the others back to 5; 5 rewinds it playing backwards.
+void fn_2_57294(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        fn_80036134(scene, 0x1B, slot->unkA, slot->unkA + 15);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        fn_800363D8(scene, slot->index, 1, 0x15, slot->unkA);
+        slot->timer = slot->unkA;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            slot->state = 3;
+        }
+        break;
+    case 3:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 5) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 0x25;
+        }
+        break;
+    case 0x25:
+        if (lbl_2_bss_1A824C->unk_0x1976F4 == slot->unkA) {
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 15) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 15 << 16;
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            }
+        } else {
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) <= 5) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 5 << 16;
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+            }
+        }
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 0x26;
+        break;
+    }
 }
 
 // .text:0x0005754C size:0x1D8
@@ -400,8 +561,55 @@ void fn_2_579B4(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00057BF8 size:0x358
-void fn_2_57BF8(void) {
-    return;
+// Slot state machine: hides the object (0); 2 shows it from frame 0, links list 0x1E entry unkA to unkA + 5 and plays it; 3 stops it at frame 20 if unk1976FA selects slot unkA, else at 10; while idle (0x25) the selected slot plays up to 20 and the others back to 10; 5 plays it out and 6 rewinds it at frame 0.
+void fn_2_57BF8(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        fn_80036134(scene, 0x1E, slot->unkA, slot->unkA + 5);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 3;
+        break;
+    case 3:
+        if (lbl_2_bss_1A824C->unk1976FA == slot->unkA) {
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 20) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 20 << 16;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+                slot->state = 0x25;
+            }
+        } else {
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 10) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 10 << 16;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+                slot->state = 0x25;
+            }
+        }
+        break;
+    case 0x25:
+        if (lbl_2_bss_1A824C->unk1976FA == slot->unkA) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 20) lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 20 << 16;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) <= 10) lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 10 << 16;
+        }
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        break;
+    }
 }
 
 // .text:0x00057F50 size:0x148
