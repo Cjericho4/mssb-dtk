@@ -1,0 +1,145 @@
+fn_80050138 — Assign individual picks and both random-pick modes from the 36-cell roster grid. Native score 88.97%.
+Base: c506fee3
+
+diff --git a/include/Unknown/gap_8004CA48.h b/include/Unknown/gap_8004CA48.h
+--- a/include/Unknown/gap_8004CA48.h
++++ b/include/Unknown/gap_8004CA48.h
+@@ -64,7 +64,9 @@
+ typedef struct Gap8004CA48CharInfo {
+     u8 unk0;
+     /* 0x1 */ u8 id;
+-    u8 _pad2[0x4];
++    u8 _pad2[2];
++    u8 randomEligible;
++    u8 _pad5;
+ } Gap8004CA48CharInfo;
+ extern Gap8004CA48CharInfo lbl_800E8558[54];
+ extern u8 lbl_800FE5D4[0x350];
+@@ -78,6 +80,7 @@
+ s32 fn_8004FD64(s32 index);
+ void fn_8004FDA0(s32 value);
+ void fn_8004FDE8(void);
+-void fn_80050138(s32 arg0, s32 pick0, s32 pick1, s32 pick2, s32 pick3, s32 arg5);
++s32 rand(void);
++void fn_80050138(s32 convert, s32 pick0, s32 pick1, s32 pick2, s32 pick3, s32 reserve);
+
+ #endif // !__UNKNOWN_gap_8004CA48_H_
+diff --git a/src/Unknown/gap_8004CA48.c b/src/Unknown/gap_8004CA48.c
+--- a/src/Unknown/gap_8004CA48.c
++++ b/src/Unknown/gap_8004CA48.c
+@@ -298,6 +298,110 @@
+ }
+
+ // .text:0x80050138 size:0x5B0
+-void fn_80050138(s32 arg0, s32 pick0, s32 pick1, s32 pick2, s32 pick3, s32 arg5) {
+-    return;
+-}
++/* Assign the four cursors by grid cell, character ID, or one of the two random-pick modes. */
++void fn_80050138(s32 convert, s32 pick0, s32 pick1, s32 pick2, s32 pick3, s32 reserve) {
++    s32 picks[4];
++    s32 pool[36];
++    s32 remaining, choice;
++    s32 port, cell, other;
++    picks[0] = pick0;
++    picks[1] = pick1;
++    picks[2] = pick2;
++    picks[3] = pick3;
++    for (port = 0; port < 4; port++) {
++        if (lbl_803C6028.indices[port] >= 0 && picks[port] >= 0) {
++            if (convert == 0) {
++                lbl_803C6028.indices[port] = picks[port];
++            } else {
++                for (cell = 0; cell < 36; cell++) {
++                    if (lbl_800E8558[picks[port]].id == lbl_800FDE84[cell]) {
++                        lbl_803C6028.indices[port] = cell;
++                        break;
++                    }
++                }
++            }
++        }
++    }
++    if (pick0 == -3 || pick1 == -3 || pick2 == -3 || pick3 == -3) {
++        remaining = 36;
++        for (cell = 0; cell < 36; cell++) {
++            pool[cell] = 1;
++            if (lbl_803C6028.picks[cell] >= 0) {
++                remaining--;
++                pool[cell] = 0;
++            } else if (lbl_800FDE84[cell] == 0xFF) {
++                remaining--;
++                pool[cell] = 0;
++            } else if (lbl_800E8558[lbl_800FDE84[cell]].randomEligible == 0) {
++                remaining--;
++                pool[cell] = 0;
++            } else {
++                for (other = 0; other < 4; other++) {
++                    if (lbl_803C6028.indices[other] == cell && (lbl_803C6028.cursorState[other] != 0 || reserve != 0)) {
++                        remaining--;
++                        pool[cell] = 0;
++                        break;
++                    }
++                }
++            }
++        }
++        for (port = 0; port < 4; port++) {
++            if (picks[port] == -3) {
++                choice = rand() % remaining;
++                for (cell = 0; cell < 36; cell++) {
++                    if (pool[cell] != 0) {
++                        if (choice == 0) {
++                            lbl_803C6028.indices[port] = cell;
++                            lbl_803C6028.cursorState[port] = 3;
++                            remaining--;
++                            pool[cell] = 0;
++                            break;
++                        } else {
++                            choice--;
++                        }
++                    }
++                }
++            }
++        }
++    }
++    if (pick0 <= -2 || pick1 <= -2 || pick2 <= -2 || pick3 <= -2) {
++        remaining = 36;
++        for (cell = 0; cell < 36; cell++) {
++            pool[cell] = -1;
++            if (lbl_803C6028.busy[cell] != 0) {
++                remaining--;
++                pool[cell] = 0;
++            } else if (lbl_803C6028.picks[cell] >= 0) {
++                remaining--;
++                pool[cell] = 0;
++            } else if (lbl_800FDE84[cell] == 0xFF) {
++                remaining--;
++                pool[cell] = 5;
++            } else {
++                for (other = 0; other < 4; other++) {
++                    if (lbl_803C6028.indices[other] == cell && lbl_803C6028.cursorState[other] != 0) {
++                        remaining--;
++                        pool[cell] = other + 1;
++                        break;
++                    }
++                }
++            }
++        }
++        for (port = 0; port < 4; port++) {
++            if (picks[port] == -2) {
++                choice = rand() % remaining;
++                for (cell = 0; cell < 36; cell++) {
++                    if (pool[cell] < 0) {
++                        if (choice == 0) {
++                            lbl_803C6028.indices[port] = cell;
++                            remaining--;
++                            break;
++                        } else {
++                            choice--;
++                        }
++                    }
++                }
++            }
++        }
++    }
++}
+
+End of draft.

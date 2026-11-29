@@ -1,0 +1,152 @@
+fn_8004C5F8 — Spawn foot-contact clouds and streaks at bones 0x1E and 0x22 for each surface. Native score 93.30%.
+Base: c506fee3
+
+diff --git a/include/Unknown/gap_80048BEC.h b/include/Unknown/gap_80048BEC.h
+--- a/include/Unknown/gap_80048BEC.h
++++ b/include/Unknown/gap_80048BEC.h
+@@ -72,6 +72,8 @@
+     /* 0x276 */ u8 unk276; /* bit 0x02 / 0x04: left / right foot effect (bones 0x1E / 0x22) */
+     u8 _pad277;
+     u8 batting;
++    u8 _pad279;
++    u8 footPending;
+ } Gap80048BECObj;
+
+ extern s32 lbl_803CB848;
+@@ -327,7 +329,22 @@
+ s32 fn_8001B728(s32 index, u8 type, Gap80048BECVec* out);
+ void fn_80062D94(Gap80048BECObj* obj);
+ void fn_8004C510(Gap80048BECObj* obj, s32 unused, s32 colorIndex, f32 frame);
+-void fn_8004C5F8(void);
++typedef struct Gap80048BECFootStreak {
++    s32 resource;
++    u8 _pad4[0x50];
++} Gap80048BECFootStreak;
++typedef struct Gap80048BECFootEffects {
++    Gap80048BECEffectParams clouds[3];
++    Gap80048BECFootStreak streaks[2];
++} Gap80048BECFootEffects;
++extern Gap80048BECFootEffects lbl_800FC890;
++extern u8 lbl_803CBBC0;
++struct Gap80032038Vec;
++struct Gap80027918EffectParams;
++void fn_8002955C(struct Gap80032038Vec*, struct Gap80032038Vec*, struct Gap80027918EffectParams*);
++f32 fn_800335EC(s32 angle);
++f32 fn_800335BC(s32 angle);
++void fn_8004C5F8(Gap80048BECObj* obj, f32 frame, s32 animation, s32 colorIndex);
+ void fn_8004C9FC(void);
+ void fn_8004CA08(s32 value);
+ void fn_8004CA14(s32 a, s32 b);
+diff --git a/src/Unknown/gap_80048BEC.c b/src/Unknown/gap_80048BEC.c
+--- a/src/Unknown/gap_80048BEC.c
++++ b/src/Unknown/gap_80048BEC.c
+@@ -1005,8 +1005,105 @@
+ }
+
+ // .text:0x8004C5F8 size:0x404
+-void fn_8004C5F8(void) {
+-    return;
++/* Handle ground contact for each foot and emit the selected surface's particles. */
++void fn_8004C5F8(Gap80048BECObj* obj, f32 frame, s32 animation, s32 colorIndex) {
++    Gap80048BECFootEffects* effects = &lbl_800FC890;
++    Vec direction, position;
++    s32 active;
++    Gap80048BECEffectParams* cloud;
++    Gap80048BECFootStreak* streak;
++
++    if (lbl_80366158.mode == 1) {
++        return;
++    }
++    direction.x = fn_800335EC((s32)(0.5f + 1024.0f * obj->rotation.y / 3.1415927f));
++    direction.z = fn_800335BC((s32)(0.5f + 1024.0f * obj->rotation.y / 3.1415927f));
++    direction.y = 0.0f;
++    active = obj->unk276 & 1;
++    switch (colorIndex) {
++    case 1: case 3: case 7:
++        if (active) {
++            streak = &effects->streaks[1];
++            cloud = &effects->clouds[1];
++            if (obj->footPending) {
++                cloud = &effects->clouds[2];
++            }
++            cloud->unk0 = lbl_803CBD0C;
++            cloud->color = (lbl_800FC0FC[colorIndex].r << 24) |
++                       (((u32)lbl_800FC0FC[colorIndex].g << 24) >> 8) |
++                       (lbl_800FC0FC[colorIndex].b << 8);
++        } else {
++            streak = &effects->streaks[0];
++        }
++        streak->resource = lbl_803CBD0C;
++        if (active && obj->footPending) {
++            obj->footPending = 0;
++            if (lbl_803CBBC0) {
++                getAnimRelatedCoordinates(obj->slotKind, 0x1E, &position);
++                position.y = 0.0f;
++                fn_80030D88(&position, &direction, cloud, 5);
++            } else {
++                getAnimRelatedCoordinates(obj->slotKind, 0x22, &position);
++                position.y = 0.0f;
++                fn_80030D88(&position, &direction, cloud, 5);
++            }
++        }
++        if ((obj->unk276 & 0xA) == 2) {
++            getAnimRelatedCoordinates(obj->slotKind, 0x1E, &position);
++            position.y = 0.0f;
++            if (active && obj->footPending == 0) {
++                fn_80030D88(&position, &direction, cloud, 5);
++            }
++            fn_8002955C((struct Gap80032038Vec*)&position, (struct Gap80032038Vec*)&direction,
++                        (struct Gap80027918EffectParams*)streak);
++        }
++        if ((obj->unk276 & 0x14) == 4) {
++            getAnimRelatedCoordinates(obj->slotKind, 0x22, &position);
++            position.y = 0.0f;
++            if (active && obj->footPending == 0) {
++                fn_80030D88(&position, &direction, cloud, 5);
++            }
++            fn_8002955C((struct Gap80032038Vec*)&position, (struct Gap80032038Vec*)&direction,
++                        (struct Gap80027918EffectParams*)streak);
++        }
++        break;
++    case 0: case 2: case 5: case 6: case 8: case 10: case 11: case 12:
++        if (!active) {
++            cloud = &effects->clouds[0];
++        } else if (obj->footPending) {
++            cloud = &effects->clouds[2];
++        } else {
++            cloud = &effects->clouds[1];
++        }
++        cloud->unk0 = lbl_803CBD0C;
++        cloud->color = (lbl_800FC0FC[colorIndex].r << 24) |
++                       (((u32)lbl_800FC0FC[colorIndex].g << 24) >> 8) |
++                       (lbl_800FC0FC[colorIndex].b << 8);
++        if (active && obj->footPending) {
++            obj->footPending = 0;
++            if (lbl_803CBBC0) {
++                getAnimRelatedCoordinates(obj->slotKind, 0x1E, &position);
++                position.y = 0.0f;
++                fn_80030D88(&position, &direction, cloud, 5);
++            } else {
++                getAnimRelatedCoordinates(obj->slotKind, 0x22, &position);
++                position.y = 0.0f;
++                fn_80030D88(&position, &direction, cloud, 5);
++            }
++        } else {
++            if ((obj->unk276 & 0xA) == 2) {
++                getAnimRelatedCoordinates(obj->slotKind, 0x1E, &position);
++                position.y = 0.0f;
++                fn_80030D88(&position, &direction, cloud, 5);
++            }
++            if ((obj->unk276 & 0x14) == 4) {
++                getAnimRelatedCoordinates(obj->slotKind, 0x22, &position);
++                position.y = 0.0f;
++                fn_80030D88(&position, &direction, cloud, 5);
++            }
++        }
++        break;
++    }
+ }
+
+ // .text:0x8004C9FC size:0xC
+
+End of draft.

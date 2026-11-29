@@ -1,0 +1,194 @@
+fn_80049220 — Move the active player's pregame cursor, adjust a value, and handle cancellation. Native score 90.67%.
+Base: c506fee3
+
+diff --git a/include/Unknown/gap_80048BEC.h b/include/Unknown/gap_80048BEC.h
+--- a/include/Unknown/gap_80048BEC.h
++++ b/include/Unknown/gap_80048BEC.h
+@@ -3,6 +3,7 @@
+
+ #include "mssbTypes.h"
+ #include "C3/control.h"
++#include "Unknown/scene_transition.h"
+ struct Gap80048BECObj;
+ typedef union Gap80048BECCallback {
+     void (*integer)(s32 a, s32 b, s32 c);
+@@ -110,6 +111,16 @@
+ s32 fn_80048E00(s32 which, s32 value);
+ s32 fn_80048EA8(s32 index);
+ void startGameRelated(void);
++typedef struct Gap80048BECPadInput {
++    u16 held, pressed, directions;
++} Gap80048BECPadInput;
++typedef struct Gap80048BECPadState {
++    u8 _pad0[0x46F8];
++    s8 assigned[4];
++    u8 _pad46FC[0x472C - 0x46FC];
++    Gap80048BECPadInput input[4];
++} Gap80048BECPadState;
++extern Gap80048BECPadState lbl_8034E9A0;
+ void fn_80049220(u8 player);
+ void fn_800494CC(u8 player);
+ void possiblyTransferDataBetweenDifferentRels(void);
+@@ -119,6 +130,7 @@
+     /* 0x56 */ u8 unk56;
+     u8 _pad57[6];
+     /* 0x5D */ u8 unk5D; /* player 0's pending command (Gap80062578Status.busy[0]) */
++    u8 unk5E;
+ } Gap80048BECState66B0;
+ extern Gap80048BECState66B0 lbl_803C66B0;
+ typedef struct Gap80048BECState169C {
+@@ -139,11 +151,14 @@
+ void fn_800625A4(s32 index, s32 command);
+ void fn_80049C80(void);
+ typedef struct Gap80048BECSettings {
+-    u8 _pad0[0x7];
++    u8 _pad0[6];
++    u8 gameMode;
+     /* 0x07 */ u8 mode;
+     u8 _pad8;
+     /* 0x09 */ u8 unk9; /* stadium, for fn_8004AD54 */
+-    u8 _padA[0x4E];
++    u8 _padA[0x50 - 0xA];
++    u8 controllers[4];
++    u8 _pad54[4];
+ } Gap80048BECSettings;
+ extern Gap80048BECSettings g_d_GameSettings;
+ typedef union Gap80048BECQuad {
+diff --git a/include/Unknown/gap_800528AC.h b/include/Unknown/gap_800528AC.h
+--- a/include/Unknown/gap_800528AC.h
++++ b/include/Unknown/gap_800528AC.h
+@@ -159,21 +159,7 @@
+
+ /* Local views of the screen-transition state and table (MenusSceneTransition and
+    MenusTransitionConfig in menus/gap_71EC4.h) and of the game settings. */
+-typedef struct Gap800528ACTransition {
+-    /* 0x00 */ u8 id;
+-    u8 _pad1[0x7];
+-    /* 0x08 */ u8 next;
+-    /* 0x09 */ u8 previous;
+-    u8 _padA[0x1E];
+-} Gap800528ACTransition; /* 0x28 */
+-extern Gap800528ACTransition lbl_8034E978;
+-typedef struct Gap800528ACTransitionEntry {
+-    u8 _pad0[0x8];
+-    /* 0x8 */ u16 next;
+-    u8 _padA[0x6];
+-} Gap800528ACTransitionEntry;
+-STATIC_ASSERT(sizeof(Gap800528ACTransitionEntry) == 0x10);
+-extern Gap800528ACTransitionEntry lbl_800FEF70[];
++#include "Unknown/scene_transition.h"
+ typedef struct Gap800528ACGameSettings {
+     u8 _pad0[0x6];
+     /* 0x06 */ u8 unk_0x06;
+diff --git a/include/Unknown/scene_transition.h b/include/Unknown/scene_transition.h
+new file mode 100644
+--- /dev/null
++++ b/include/Unknown/scene_transition.h
+@@ -0,0 +1,22 @@
++#ifndef GAME_SCENE_TRANSITION_H
++#define GAME_SCENE_TRANSITION_H
++
++#include "mssbTypes.h"
++
++typedef struct Gap800528ACTransition {
++    /* 0x00 */ u8 id;
++    u8 _pad1[0x7];
++    /* 0x08 */ u8 next;
++    /* 0x09 */ u8 previous;
++    u8 _padA[0x1E];
++} Gap800528ACTransition; /* 0x28 */
++extern Gap800528ACTransition lbl_8034E978;
++typedef struct Gap800528ACTransitionEntry {
++    u8 _pad0[0x8];
++    /* 0x8 */ u16 next;
++    u8 _padA[0x6];
++} Gap800528ACTransitionEntry;
++STATIC_ASSERT(sizeof(Gap800528ACTransitionEntry) == 0x10);
++extern Gap800528ACTransitionEntry lbl_800FEF70[];
++
++#endif
+diff --git a/src/Unknown/gap_80048BEC.c b/src/Unknown/gap_80048BEC.c
+--- a/src/Unknown/gap_80048BEC.c
++++ b/src/Unknown/gap_80048BEC.c
+@@ -93,8 +93,78 @@
+ }
+
+ // .text:0x80049220 size:0x2AC
++/* Read the owning controller's directions and buttons on the pregame options screen. */
+ void fn_80049220(u8 player) {
+-    return;
++    s8 port;
++    u8 found = 0;
++    Gap80048BECPadInput input;
++    s32 selection;
++    s32 count;
++    if (g_d_GameSettings.controllers[player] == (s8)lbl_8034E9A0.assigned[player]) {
++        port = (s8)player;
++        found = 1;
++    }
++    if (!found || lbl_803C66B0.unk5D || lbl_803C66B0.unk5E) {
++        return;
++    }
++    input.held = 0;
++    input.pressed = 0;
++    input.directions = 0;
++    input = lbl_8034E9A0.input[port];
++    if ((input.directions & 8) || (input.directions & 4)) {
++        lbl_803C5F04.previous[(u8)port] = lbl_803C5F04.selected[(u8)port];
++        selection = lbl_803C5F04.selected[(u8)port];
++        if (!lbl_803C5F04.enabled) {
++            count = 5;
++        } else if (g_d_GameSettings.mode != 6) {
++            count = 4;
++        } else {
++            count = 2;
++        }
++        if (input.directions & 8) {
++            selection--;
++            if (selection < 0) {
++                if (!lbl_803C5F04.enabled) {
++                    selection = 4;
++                } else {
++                    selection = 3;
++                }
++            }
++            fn_800625A4((u8)port, 0x30);
++            sndFXRelated(8);
++        } else if (input.directions & 4) {
++            selection++;
++            if (selection == count) {
++                selection = 0;
++            }
++            fn_800625A4((u8)port, 0x30);
++            sndFXRelated(4);
++        }
++        lbl_803C5F04.selected[(u8)port] = selection;
++    } else if (input.directions & 1) {
++        fn_80049D8C(0, (u8)port);
++    } else if (input.directions & 2) {
++        fn_80049D8C(1, (u8)port);
++    } else if (((input.pressed & 0x40) || (input.pressed & 0x200)) &&
++               g_d_GameSettings.gameMode != 2 && lbl_803C5F04.enabled == 1) {
++        lbl_803C5F04.enabled = 0;
++        lbl_803C5F04.step = 2;
++        if (g_d_GameSettings.mode == 5) {
++            lbl_8034E978.id = 20;
++            lbl_8034E978.previous = lbl_8034E978.next;
++            lbl_8034E978.next = lbl_800FEF70[20].next;
++        } else {
++            lbl_8034E978.id = 6;
++            lbl_8034E978.previous = lbl_8034E978.next;
++            lbl_8034E978.next = lbl_800FEF70[6].next;
++        }
++        fn_800625A4(0, 0x2C);
++        if (input.pressed & 0x200) {
++            sndFXRelated(0x200);
++        } else {
++            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
++        }
++    }
+ }
+
+ // .text:0x800494CC size:0x3AC
+
+End of draft.
