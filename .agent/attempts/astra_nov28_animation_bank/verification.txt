@@ -1,0 +1,9 @@
+fn_8001BE50 selects the character animation bank and updates the hand, glove, and stadium attachments.
+
+Apply fn_8001BE50.patch to 0b5ed8076f7e79f1e0e17a3f2f7642f3bcf9d903. It also passed git apply --check against integrated branch 35fcb30d. The patch contains the partial playback record and the selector body.
+
+Fable recorded five original trials. Four distinct native results followed. This final trial changed the control flow so a missing bank goes directly to the attachment updates. An invalid animation goes to a shared exit. Both signed range checks now use the original branches.
+
+The full native build passed. The selector scored 98.666664%, with 30 normalized instruction differences. The previous best scored 98.2249%, with 54 differences. All 4,535 functions that matched exactly before the trial still matched after it.
+
+The retail code keeps the slot pointer in r28 and the playback pointer in r30. The compiler exchanges those registers. The actor load moves across the null check during the mirrored-bone update. Two later matrix arguments use opposite stack slots at 0x08 and 0x14. See fn_8001BE50.remaining.txt for all 30 differences.
