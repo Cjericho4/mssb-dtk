@@ -74,7 +74,9 @@ typedef struct Rep10C0State {
     u32 unk197694;
     u8 _pad197698[4];
     s32 animationIndex; /* 0x19769C */
-    u8 _pad1976A0[0x36];
+    s32 unk_0x1976A0;
+    s32 unk_0x1976A4;
+    u8 _pad1976A8[0x2E];
     s16 unk1976D6;
     u8 _pad1976D8[0xC];
     s16 unk1976E4;
