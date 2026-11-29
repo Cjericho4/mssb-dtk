@@ -9,8 +9,11 @@ Notes for the next owner (fable-1, 2026-11-29). Smallest unmatched function is n
   fn_3_583B8 and fn_3_2CBE0; `updateBallTaker` (= fn_3_3B764) inside fn_3_57144;
   `reassignFielders` (= fn_3_39DC4) inside fn_3_39EB0; `startFielderCatch` (= fn_3_2C238) inside
   fn_3_27D68; `stopFielder`, `readyFielderIfValid`, `updateFielderHeading`, `fielderFramesToReach`
-  almost everywhere. A static inline must be defined above its first user: move it up.
-* **Twin problem (unsolved, marked FAKEMATCH):** fn_3_55370 and fn_3_39DC4 do not match as
+  almost everywhere; later also `tryStandingCatch` (= fn_3_2A164) inside fn_3_2C698,
+  `beginWallContact` (= fn_3_27FF4) inside fn_3_2A288, `tryBeginFielderCatch` (= fn_3_258D8)
+  inside fn_3_576B4, `coverBase` in fn_3_31678 / fn_3_31C50, `angleFromFielder` in fn_3_37114.
+  A static inline must be defined above its first user: move it up.
+* **Twin problem (unsolved, marked FAKEMATCH):** fn_3_55370, fn_3_39DC4 and fn_3_27FF4 do not match as
   wrappers of the inline that their callers need (inlined, the locals allocate in reverse; the
   zeros become `li; mr; mr`), so each keeps its own body next to the inline copy. fn_3_3B764 does
   match as a wrapper of `updateBallTaker`. If someone finds a form that serves both, delete the
@@ -61,6 +64,10 @@ neutral: fn_3_2F924 only matches with `FielderPadView* w = FIELDER_PAD(f);` as a
   gives `load a, load b` where one expression loads `b` first (fn_3_261E8).
 * A conversion constant loaded as `addi; lfd 0(rN)` next to a direct `lfs` means the expression
   sits in a small `static inline` (chargeSpeed in fn_3_51220).
+* `bge next; b end` after a compare is the last term of ONE `if (a || (b && c)) return;`; nested
+  ifs or two separate returns give a plain `blt end` (fn_3_2C698). A dead `b end` right after a
+  `b somewhere` is an `else { return; }` whose test was retargeted: write
+  `if (ok) { ... } else { return; }` (fn_3_2C698).
 * Loops over six infielders that the target unrolls 3x2 with `mtctr` come out fully unrolled
   here whatever the loop form (fn_3_35E1C, not matched and reverted): unsolved.
 

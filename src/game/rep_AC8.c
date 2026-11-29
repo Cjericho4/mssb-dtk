@@ -607,7 +607,7 @@ void fn_3_261E8(s32 fielderIdx) {
 }
 
 // .text:0x00026664 size:0x410 mapped:0x806656F8
-void fn_3_26664(void) {
+void fn_3_26664(s32 idx) {
     return;
 }
 
@@ -796,7 +796,8 @@ typedef struct Data47D0 {
 extern Data47D0 lbl_3_data_47D0[6];
 
 // .text:0x0002A164 size:0x124 mapped:0x806691F8
-BOOL fn_3_2A164(s32 idx) {
+// Starts a standing catch (type 6) when the ball is within the fielder's reach and height band.
+static inline BOOL tryStandingCatch(s32 idx) {
     Fielder* f = &g_Fielders[idx];
 
     if (f->unk74 > lbl_3_data_47D0[f->unk1CA].unk8) {
@@ -813,6 +814,10 @@ BOOL fn_3_2A164(s32 idx) {
     }
     startFielderCatch(idx, 6, 1, 0, 0);
     return TRUE;
+}
+
+BOOL fn_3_2A164(s32 idx) {
+    return tryStandingCatch(idx);
 }
 
 // .text:0x0002A288 size:0x414 mapped:0x8066931C
@@ -868,7 +873,7 @@ s32 fn_3_2A288(s32 idx) {
 }
 
 // .text:0x0002A69C size:0x63C mapped:0x80669730
-void fn_3_2A69C(void) {
+void fn_3_2A69C(s32 idx) {
     return;
 }
 
@@ -888,8 +893,8 @@ BOOL fn_3_2ACD8(s32 fielderIdx, s32 frame) {
 }
 
 // .text:0x0002AD68 size:0x858 mapped:0x80669DFC
-void fn_3_2AD68(void) {
-    return;
+s32 fn_3_2AD68(s32 idx) {
+    return 0;
 }
 
 // .text:0x0002B5C0 size:0xD4 mapped:0x8066A654
@@ -1087,8 +1092,143 @@ void fn_3_2C2F0(s32 idx) {
 }
 
 // .text:0x0002C698 size:0x548 mapped:0x8066B72C
-void fn_3_2C698(void) {
-    return;
+// Per-frame catch decision for one fielder. After the mode / state guards it picks the check
+// that applies (receiving a throw, already airborne, at a wall, diving, wall play, jump), then
+// rolls the catch outcome and sets the bobble length (unk1EE, frames) from the ball's energy.
+void fn_3_2C698(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    FielderPadView* w = FIELDER_PAD(f);
+    s32 rosterID = idx;
+
+    if (g_GameLogic.secondaryGameMode == 7 || g_GameLogic.secondaryGameMode == 8) {
+        return;
+    }
+    if (g_d_GameSettings.minigamesEnabled) {
+        if (idx == 0) {
+            rosterID = g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder];
+        } else {
+            rosterID = g_Minigame.players.fielderRosterIDs[idx - 2];
+        }
+    }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_Minigame.TF_ballDespawnedInd) {
+        return;
+    }
+    if (g_GameLogic.secondaryGameMode <= 1 ||
+        (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceType_2 == 2) ||
+        g_GameLogic.freeFieldingPracticeInd != 0) {
+        if (g_GameLogic.gameStatus != 2) {
+            return;
+        }
+    }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && idx >= 1) {
+        if (g_Practice.practiceType_2 == 0 || g_Practice.practiceType_2 == 1 || g_Practice.practiceLevel == 4 ||
+            g_Practice.practiceLevel == 5) {
+            return;
+        }
+    }
+    if (g_Ball.catchAnimationTotalFrames != 0) {
+        return;
+    }
+    if (g_Ball.deadBallReason != 0) {
+        return;
+    }
+    if (g_Ball.framesSinceHit < 20 && idx == 1) {
+        return;
+    }
+    if (f->unk1EE != 0) {
+        return;
+    }
+    if (f->unk1EF != 0) {
+        return;
+    }
+    if (f->unk20F != 0) {
+        return;
+    }
+    if (f->unk207 != 0) {
+        return;
+    }
+    if (idx == 0 && f->unk1D2 + 5 > g_Ball.framesSinceHit) {
+        return;
+    }
+    if (g_Ball.groundRuleDoubleInd != 0) {
+        return;
+    }
+    if (g_Ball.ballState == 1) {
+        return;
+    }
+    if (f->unk210 != 0) {
+        return;
+    }
+    if (g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow != 0) {
+        if (g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow < 30 ||
+            (f->unk19C == 0 && g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow < 20)) {
+            return;
+        }
+    }
+    if (f->unk1ED != 0) {
+        return;
+    }
+    if (f->unk25A != 0) {
+        return;
+    }
+    if (f->unk211 != 0 && f->unk212 == 3) {
+        return;
+    }
+    if (g_Ball.pauseBallMovementWhenInPlant != 0) {
+        return;
+    }
+    if ((g_Ball.collisionCode & 0x7F) == 7 || (g_Ball.collisionCode & 0x7F) == 8) {
+        return;
+    }
+    w->unk_0x258 = 0;
+    if (g_Ball.ballState == 2) {
+        if (fn_3_2AD68(idx) == 0) {
+            fn_3_2A69C(idx);
+        }
+        return;
+    }
+    if (f->unk203 != 0) {
+        tryStandingCatch(idx);
+        return;
+    }
+    if (f->unk205 != 0) {
+        fn_3_27D68(idx);
+        return;
+    }
+    if (fn_3_2BB04(idx) == 0 && fn_3_2B694(idx) == 0) {
+        if (g_FieldingLogic.unk8C->unk2 != 0) {
+            if (fn_3_2A288(idx) != 0) {
+                FIELDING_TARGET_PAD(g_FieldingLogic.unk8C)->unk_0x4 = 0;
+            } else {
+                return;
+            }
+        } else {
+            fn_3_2C2F0(idx);
+            return;
+        }
+    }
+    if (w->unk_0x265 == 0 &&
+        !checkFieldingStat(g_GameLogic.teamFielding, f->unk178, FIELDING_ABILITY_MAGICAL_CATCH)) {
+        fn_3_26664(idx);
+    }
+    if (w->unk_0x258 == 1) {
+        if (f->unk259 != 0) {
+            f->unk1EE = 0;
+        } else {
+            f->unk1EE = g_Ball.ballEnergy * lbl_3_data_5CDC[3] * lbl_3_data_5D08[f->unk1C9];
+            if (f->unk1EE < 3) {
+                f->unk1EE = 3;
+            }
+            f->unk1EE += f->unk24C;
+        }
+    } else {
+        f->unk1EE = 0;
+    }
+    if (w->unk_0x258 <= 1 &&
+        checkFieldingStat(g_GameLogic.teamFielding, f->unk178, FIELDING_ABILITY_MAGICAL_CATCH)) {
+        fn_3_1682AC(g_hugeAnimStruct.AnimationStructPtrs[rosterID], 7);
+        playSoundEffect(0x1A8);
+    }
 }
 
 /* FAKEMATCH: same body as fn_3_55370, repeated as an inline for fn_3_2CBE0 and
