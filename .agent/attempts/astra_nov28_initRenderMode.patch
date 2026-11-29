@@ -1,0 +1,174 @@
+diff --git a/include/Unknown/gap_800A6870.h b/include/Unknown/gap_800A6870.h
+index a74fe854..b5466fea 100644
+--- a/include/Unknown/gap_800A6870.h
++++ b/include/Unknown/gap_800A6870.h
+@@ -15,15 +15,22 @@ typedef union Gap800A6870PoolNode {
+ } Gap800A6870PoolNode;
+ typedef struct Gap800A6870Semaphore { u8 _pad0[0xC]; } Gap800A6870Semaphore;
+ typedef struct Gap800A6870SleepQueue { u32 head, tail; } Gap800A6870SleepQueue;
++typedef struct Gap800A6870Thread {
++    u8 _pad0[0x318];
++} Gap800A6870Thread;
+ typedef struct Gap800A6870Pools {
+     u8* framebuffer;
+-    u8 _pad4[0x8];
++    void* fifoMemory;
++    struct _GXFifoObj* fifo;
+     /* 0x0C */ GXRenderModeObj* renderMode; /* points at renderModeObj */
+     /* 0x10 */ GXRenderModeObj renderModeObj; /* GXNtsc480Int adjusted for overscan */
+     u32* heads; /* 0x4C */
+-    u8 _pad50[0xC];
++    u32 arenaStart;
++    u32 arenaEnd;
++    u32 arenaSize;
+     Gap800A6870SleepQueue waiters; /* 0x5C */
+-    u8 _pad64[0x31C];
++    u8 _pad64[4];
++    Gap800A6870Thread drawThread;
+     Gap800A6870SleepQueue queue380; /* 0x380 */
+     Gap800A6870Semaphore drawDone; /* 0x388, signalled after each pass of fn_800A7C08 */
+     u8 period; /* 0x394 */
+@@ -36,9 +43,7 @@ extern volatile u8 lbl_803CC134;
+ extern volatile u8 lbl_803CC135;
+ extern s32 lbl_803CC12C;
+ extern s32 lbl_803CC13C;
+-typedef struct Gap800A6870Thread {
+-    u8 _pad0[0x318];
+-} Gap800A6870Thread;
++
+ typedef struct Gap800A6870DVDFile Gap800A6870DVDFile;
+ /* Part of a disc file to stream (the movie unit's Gap800AD780MovieSource). */
+ typedef struct Gap800A6870Source {
+@@ -180,7 +185,7 @@ u32 VIGetNextField(void);
+ void GXSetViewportJitter(f32 left, f32 top, f32 width, f32 height, f32 nearZ, f32 farZ, u32 field);
+ void GXSetViewport(f32 left, f32 top, f32 width, f32 height, f32 nearZ, f32 farZ);
+ void GXInvalidateVtxCache(void);
+-void fn_800A7C08(void);
++void* fn_800A7C08(void* arg);
+ void fn_800A7D4C(s32 index, Gap800A6870PoolNode* node);
+ void fn_800A7D7C(Gap800A6870PoolNode* nodes, u32 count);
+ void fn_800A7DB0(void);
+@@ -196,8 +201,8 @@ u32 GXSetDispCopyYScale(f32 vertScale);
+ void GXSetScissor(u32 left, u32 top, u32 width, u32 height);
+ void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[7]);
+ void fn_800A7F10(BOOL resetMode);
+-void initRenderMode(void);
+-void fn_800A84C4(void);
++void initRenderMode(GXRenderModeObj* mode, u32 fifoBytes, u16 overscan);
++void fn_800A84C4(u32 retrace);
+ extern Gap800A6870CommandBlock lbl_802EF140; /* cancel before stepping to the previous stream */
+ extern Gap800A6870CommandBlock lbl_802EF170; /* cancel before stepping to the next stream */
+ s32 fn_800A8518(s32 command);
+diff --git a/src/Unknown/gap_800A6870.c b/src/Unknown/gap_800A6870.c
+index 2b1d6f39..49ca6f69 100644
+--- a/src/Unknown/gap_800A6870.c
++++ b/src/Unknown/gap_800A6870.c
+@@ -298,7 +298,7 @@ void fn_800A7BAC(u8 flag) {
+ // Draw thread: each time it is woken it takes over GX, sets the viewport for the render mode
+ // (jittered by field when field rendering) and runs the callbacks of the current pass, then
+ // signals drawDone. Never returns.
+-void fn_800A7C08(void) {
++void* fn_800A7C08(void* arg) {
+     GXRenderModeObj* mode;
+     Gap800A6870DrawNode* node;
+     u32 link;
+@@ -390,12 +390,96 @@ void fn_800A7F10(BOOL resetMode) {
+ }
+ 
+ // .text:0x800A80E8 size:0x3DC
+-void initRenderMode(void) {
+-    return;
++extern GXRenderModeObj GXNtsc480IntDf, GXPal528IntDf, GXMpal480IntDf;
++extern u8 lbl_802ED140[0x2000];
++extern GXColor lbl_803CBAD0;
++void OSInitThreadQueue(Gap800A6870SleepQueue* queue);
++void OSInitSemaphore(Gap800A6870Semaphore* semaphore, s32 count);
++void VIInit(void);
++u32 VIGetTvFormat(void);
++void* OSGetArenaLo(void);
++void* OSGetArenaHi(void);
++void OSSetArenaLo(void* arena);
++struct _GXFifoObj* GXInit(void* memory, u32 size);
++void fn_800AD054(s32 start, s32 end);
++typedef void (*Gap800A6870RetraceCallback)(u32);
++Gap800A6870RetraceCallback VISetPreRetraceCallback(Gap800A6870RetraceCallback callback);
++void GXSetDispCopyGamma(GXGamma gamma);
++void VISetNextFrameBuffer(void* buffer);
++void GXSetScissorBoxOffset(s32 x, s32 y);
++void GXSetCopyClear(GXColor color, u32 depth);
++void GXSetBlendMode(GXBlendMode mode, GXBlendFactor source, GXBlendFactor destination, GXLogicOp operation);
++void VISetBlack(BOOL black);
++void OSPanic(const char* file, int line, const char* message, ...);
++
++void initRenderMode(GXRenderModeObj* mode, u32 fifoBytes, u16 overscan) {
++    u32 start;
++    u32 end;
++    u32 size;
++    lbl_803C7420.period = 0;
++    lbl_803C7420.counter = 0;
++    OSCreateThread(&lbl_803C7420.drawThread, fn_800A7C08, NULL,
++                   lbl_802ED140 + sizeof(lbl_802ED140), sizeof(lbl_802ED140), 12, 1);
++    OSInitThreadQueue(&lbl_803C7420.queue380);
++    OSInitSemaphore(&lbl_803C7420.drawDone, 0);
++    OSResumeThread(&lbl_803C7420.drawThread);
++    OSInitThreadQueue(&lbl_803C7420.waiters);
++    VIInit();
++    if (mode != NULL) {
++        lbl_803C7420.renderMode = mode;
++    } else {
++        switch ((s32)VIGetTvFormat()) {
++        case 0: lbl_803C7420.renderMode = &GXNtsc480IntDf; break;
++        case 1: lbl_803C7420.renderMode = &GXPal528IntDf; break;
++        case 2: lbl_803C7420.renderMode = &GXMpal480IntDf; break;
++        default: OSPanic("graphic.c", 0x60, "sNp_InitRenderMode: invalid TV format\n"); break;
++        }
++        GXAdjustForOverscan(lbl_803C7420.renderMode, &lbl_803C7420.renderModeObj, 0, overscan);
++        lbl_803C7420.renderMode = &lbl_803C7420.renderModeObj;
++    }
++    start = (u32)OSGetArenaLo();
++    end = (u32)OSGetArenaHi();
++    start = (start + 31) & ~31;
++    lbl_803C7420.framebuffer = (u8*)start;
++    size = (u16)((lbl_803C7420.renderMode->fbWidth + 15) & ~15) * lbl_803C7420.renderMode->xfbHeight * 2;
++    start = (start + size + 31) & ~31;
++    lbl_803C7420.fifoMemory = (void*)start;
++    lbl_803C7420.fifo = GXInit((void*)start, fifoBytes);
++    start += fifoBytes;
++    fn_800AD054(start, end);
++    lbl_803C7420.arenaStart = start;
++    lbl_803C7420.arenaEnd = end;
++    lbl_803C7420.arenaSize = (end - start + 31) & ~31;
++    OSSetArenaLo((void*)end);
++    VIConfigure(lbl_803C7420.renderMode);
++    VISetPreRetraceCallback(fn_800A84C4);
++    if (lbl_803C7420.renderMode->aa) {
++        GXSetPixelFmt(GX_PF_RGB565_Z16, GX_ZC_LINEAR);
++    } else {
++        GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
++    }
++    GXSetDispCopySrc(0, 0, lbl_803C7420.renderMode->fbWidth, lbl_803C7420.renderMode->efbHeight);
++    GXSetDispCopyDst(lbl_803C7420.renderMode->fbWidth, lbl_803C7420.renderMode->xfbHeight);
++    GXSetDispCopyYScale((f32)lbl_803C7420.renderMode->xfbHeight / lbl_803C7420.renderMode->efbHeight);
++    GXSetCopyFilter(lbl_803C7420.renderMode->aa, lbl_803C7420.renderMode->sample_pattern, 1, lbl_803C7420.renderMode->vfilter);
++    GXSetDispCopyGamma(GX_GM_1_0);
++    GXCopyDisp(lbl_803C7420.framebuffer, 1);
++    VISetNextFrameBuffer(lbl_803C7420.framebuffer);
++    VIFlush();
++    VIWaitForRetrace();
++    if (lbl_803C7420.renderMode->viTVmode & 1) {
++        VIWaitForRetrace();
++    }
++    GXSetScissorBoxOffset(0, 0);
++    GXSetScissor(0, 0, lbl_803C7420.renderMode->fbWidth, lbl_803C7420.renderMode->efbHeight);
++    GXSetViewport(0.0f, 0.0f, lbl_803C7420.renderMode->fbWidth, lbl_803C7420.renderMode->xfbHeight, 0.0f, 1.0f);
++    GXSetCopyClear(lbl_803CBAD0, 0xFFFFFF);
++    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
++    VISetBlack(0);
+ }
+ 
+ // .text:0x800A84C4 size:0x54
+-void fn_800A84C4(void) {
++void fn_800A84C4(u32 retrace) {
+     if (lbl_803C7420.paused == 0) {
+         if ((s8)--lbl_803C7420.counter < 0) {
+             lbl_803C7420.counter = lbl_803C7420.period;
