@@ -1,0 +1,126 @@
+diff --git a/include/Unknown/gap_80027918.h b/include/Unknown/gap_80027918.h
+index 8140df74..c0f83cf0 100644
+--- a/include/Unknown/gap_80027918.h
++++ b/include/Unknown/gap_80027918.h
+@@ -140,7 +140,10 @@ void fn_8002DC68(Gap80027918Vec* v);
+ void fn_8002DCE4(void);
+ BOOL fn_8002E3DC(Gap80032038Obj* obj);
+ BOOL fn_8002E828(Gap80032038Obj* obj);
+-void fn_8002ECA0(void);
++f32 PSVECMag(const Gap80027918Vec* v);
++void PSVECNormalize(const Gap80027918Vec* in, Gap80027918Vec* out);
++void PSVECScale(const Gap80027918Vec* v, f32 scale, Gap80027918Vec* out);
++BOOL fn_8002ECA0(Gap80032038Obj* obj);
+ BOOL fn_8002F1AC(Gap80027918Vec* v, s32 id);
+ typedef struct Gap80027918TrailParams {
+     s32 resource, texture, width, alpha, lifetime;
+@@ -150,6 +153,11 @@ typedef struct Gap80027918TrailState {
+     f32 width;
+     s32 id, alpha, lifetime;
+ } Gap80027918TrailState;
++typedef struct Gap80027918TrailPoint {
++    Gap80032038Chain* next;
++    Gap80027918Vec position;
++    Gap80027918TrailState trail;
++} Gap80027918TrailPoint;
+ void fn_8002F258(Gap80027918Vec* position, s32 id, Gap80027918TrailParams* params);
+ void fn_8002F5F4(void);
+ BOOL fn_8002F9FC(Gap80032038Obj* obj);
+diff --git a/src/Unknown/gap_80027918.c b/src/Unknown/gap_80027918.c
+index ec69ba81..c2a2569d 100644
+--- a/src/Unknown/gap_80027918.c
++++ b/src/Unknown/gap_80027918.c
+@@ -294,8 +294,82 @@ BOOL fn_8002E828(Gap80032038Obj* obj) {
+ }
+ 
+ // .text:0x8002ECA0 size:0x50C
+-void fn_8002ECA0(void) {
+-    return;
++static inline void writeTrailVertex(Gap80032038Chain* particle, f32 x, f32 y, f32 z, f32 s, f32 t) {
++    writePosition(x, y, z);
++    GAP80032038_WGPIPE.u32 = particle->color;
++    writeTexCoord(s, t);
++}
++
++BOOL fn_8002ECA0(Gap80032038Obj* obj) {
++    Gap80027918Vec offset;
++    Gap80032038Chain* particle = obj->chain;
++    Gap80032038Chain** link = &obj->chain;
++    Gap80032038Chain* last = NULL;
++    Gap80032038Chain* removed = NULL;
++    s32 alive = 0;
++
++    GXSetBlendMode(1, 4, 5, 0);
++    GXSetZMode(TRUE, 3, FALSE);
++    do {
++        Gap80027918TrailPoint* point = (Gap80027918TrailPoint*)particle;
++        s32 primitive;
++        s32 alpha;
++        PSVECSubtract(&particle->pos, &point->trail.previous, &offset);
++        bindParticleTexture((Gap80032038Textures*)obj->resource, particle->texture, 0, 0);
++        if (0.0f != PSVECMag(&offset)) {
++            PSVECNormalize(&offset, &offset);
++            PSVECScale(&offset, point->trail.width * 0.5f, &offset);
++            primitive = 0x98; /* GX_TRIANGLESTRIP */
++        } else {
++            offset.x = 0.0f;
++            offset.y = 0.0f;
++            offset.z = -point->trail.width * 0.5f;
++            primitive = 0x80; /* GX_QUADS */
++        }
++        alpha = point->trail.alpha * particle->unk4A / point->trail.lifetime;
++        if (alpha > point->trail.alpha) alpha = point->trail.alpha;
++        ((u8*)&particle->color)[3] = alpha;
++        GXBegin(primitive, 0, 8);
++        writeTrailVertex(particle, (particle->pos.x + offset.x) - offset.z, particle->pos.y,
++                        offset.x + (particle->pos.z + offset.z), 0.0f, 0.0f);
++        writeTrailVertex(particle, offset.z + (particle->pos.x + offset.x), particle->pos.y,
++                        (particle->pos.z + offset.z) - offset.x, 1.0f, 0.0f);
++        writeTrailVertex(particle, particle->pos.x - offset.z, particle->pos.y,
++                        particle->pos.z + offset.x, 0.0f, 0.25f);
++        writeTrailVertex(particle, particle->pos.x + offset.z, particle->pos.y,
++                        particle->pos.z - offset.x, 1.0f, 0.25f);
++        writeTrailVertex(particle, point->trail.previous.x - offset.z, point->trail.previous.y,
++                        point->trail.previous.z + offset.x, 0.0f, 0.75f);
++        writeTrailVertex(particle, point->trail.previous.x + offset.z, point->trail.previous.y,
++                        point->trail.previous.z - offset.x, 1.0f, 0.75f);
++        writeTrailVertex(particle, (point->trail.previous.x - offset.x) - offset.z, point->trail.previous.y,
++                        offset.x + (point->trail.previous.z - offset.z), 0.0f, 1.0f);
++        writeTrailVertex(particle, offset.z + (point->trail.previous.x - offset.x), point->trail.previous.y,
++                        (point->trail.previous.z - offset.z) - offset.x, 1.0f, 1.0f);
++
++        particle->unk4A -= lbl_80366158.mode == 0;
++        if (particle->unk4A == 0) {
++            *link = particle->next;
++            if (last != NULL) last->next = particle;
++            else removed = particle;
++            last = particle;
++            particle->next = NULL;
++            obj->count--;
++        } else {
++            link = &particle->next;
++            alive++;
++        }
++        particle = *link;
++    } while (particle != NULL);
++    if (removed != NULL) {
++        Gap80032038Chain* tail = removed;
++        while (tail != NULL && tail->next != NULL) tail = tail->next;
++        if (tail != NULL) {
++            tail->next = lbl_803CBC74;
++            lbl_803CBC74 = removed;
++        }
++    }
++    return alive == 0;
+ }
+ 
+ // .text:0x8002F1AC size:0xAC
+@@ -362,7 +436,7 @@ void fn_8002F258(Gap80027918Vec* position, s32 id, Gap80027918TrailParams* param
+             existing->count++;
+         }
+     } else {
+-        obj = createParticleObject(fn_8002ECA0, 16, 0, 1, TRUE, 6);
++        obj = createParticleObject((void (*)(void))fn_8002ECA0, 16, 0, 1, TRUE, 6);
+         if (obj != NULL) initTrailPoint(obj, position, id, params);
+     }
+ }
