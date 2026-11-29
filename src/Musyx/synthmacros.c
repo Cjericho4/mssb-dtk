@@ -924,16 +924,34 @@ static void mcmdFadeIn(SYNTH_VOICE* svoice, MSTEP* cstep) {
   DoEnvelopeCalculation(svoice, cstep, 0);
 }
 
-#pragma dont_inline on
+// Choose a bounded MIDI key and detune, then execute the normal set-key macro.
 static void mcmdRandomKey(SYNTH_VOICE* svoice, MSTEP* cstep) {
-  u8 k1;     // r30
-  u8 k2;     // r29
-  u8 t;      // r24
-  s32 i1;    // r28
-  s32 i2;    // r27
-  u8 detune; // r26
+  u8 k1, k2, temp, detune;
+  s32 low, high;
+
+  if ((u8)(cstep->para[1] >> 8) == 0) {
+    k1 = (u8)(cstep->para[0] >> 8);
+    k2 = cstep->para[0] >> 24;
+    if (k1 > k2) {
+      temp = k1;
+      k1 = k2;
+      k2 = temp;
+    }
+  } else {
+    low = svoice->curNote - (u8)(cstep->para[0] >> 8);
+    high = svoice->curNote + (u8)(cstep->para[0] >> 24);
+    k1 = low < 0 ? 0 : low > 127 ? 127 : low;
+    k2 = high < 0 ? 0 : high > 127 ? 127 : high;
+  }
+  if ((u8)cstep->para[1] != 0) {
+    detune = sndRand() % 201 - 100;
+  } else {
+    detune = (u8)(cstep->para[0] >> 16);
+  }
+  cstep->para[0] = 0x19 | (detune << 16) | ((k1 + sndRand() % (k2 - k1 + 1)) << 8);
+  cstep->para[1] = 0;
+  mcmdSetKey(svoice, cstep);
 }
-#pragma dont_inline reset
 
 static void mcmdSetPitchbendAfterKeyOff(SYNTH_VOICE* svoice) { svoice->cFlags |= 0x10000; }
 static void mcmdScaleReverb(SYNTH_VOICE* svoice, MSTEP* cstep) {
