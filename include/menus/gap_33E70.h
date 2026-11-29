@@ -4,19 +4,19 @@
 #include "mssbTypes.h"
 #include "menus/rep_0788.h"
 
-void fn_2_33E70(void);
+void fn_2_33E70(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_34060(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_34214(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_3439C(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_34524(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_346D8(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_34844(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
-void fn_2_349F8(void);
+void fn_2_349F8(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_34BCC(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
-void fn_2_34D70(void);
+void fn_2_34D70(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_34F6C(DrawingSceneStruct* scene, Rep0788Item* item);
 void fn_2_35088(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
-void fn_2_3523C(void);
+void fn_2_3523C(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_353FC(void);
 void fn_2_35754(DrawingSceneStruct* scene, Rep0788Item* item);
 void fn_2_35860(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
@@ -24,12 +24,12 @@ void fn_2_35A14(void);
 void fn_2_35DB4(DrawingSceneStruct* scene, Rep0788Item* item);
 void fn_2_35EC0(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_36074(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
-void fn_2_36204(void);
-void fn_2_363C8(void);
-void fn_2_36590(void);
+void fn_2_36204(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
+void fn_2_363C8(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
+void fn_2_36590(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_36750(void);
 void fn_2_3697C(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
-void fn_2_36B30(void);
+void fn_2_36B30(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_36D04(void);
 void fn_2_36F44(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_370F8(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
