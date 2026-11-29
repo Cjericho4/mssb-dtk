@@ -1,0 +1,11 @@
+Each patch is an independent work-in-progress candidate. Apply it to its listed Git revision.
+The GYQE01 build and assembly comparison succeeded for each entry. No candidate lost an existing exact function.
+The percentage is the objdiff score. The difference count is the number of lines reported by feedback_diff.py.
+
+fn_1_107B8 | 0.53% to 85.80% | 82 differences | 726b7ef9aa80
+Selects the animation category and table entry, resets the player, and assigns both model attachment templates. The original builds the table-column pointer before the lookup. The indexed reconstruction reproduces the field offset, stride, and indexed load. Register allocation in category selection and initial playback state and a duplicated branch still differ. The old archive recorded 133 differences. The three new native builds scored 63.058823%, 78.92513%, and 85.80214%.
+
+fn_1_EA20 | 0.55% to 90.70% | 87 differences | 726b7ef9aa80
+Enters frame selection, finds the final key frame in the selected animation, handles controller frame navigation, and restarts playback. Both tested variants retained 87 comparison differences. The archived version scored 90.6978%; the variant using an explicit playback-frame view and rodata zero scored 90.14835%. Most residual schedule and register differences are in the first-phase key traversal and in the selected actor setup after each start. The old archive recorded 89 differences.
+
+For both candidates, the native and reconstructed REL objects each retained the 14,720-byte BSS and all 22 original label offsets. The older astra_fn_1_*.patch files remain independent historical candidates.
