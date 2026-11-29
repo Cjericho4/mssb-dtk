@@ -312,16 +312,40 @@ int voiceAllocatePeek(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag, u32* cu
   return TRUE;
 }
 
-#pragma dont_inline on
+// Take a free or occupied voice and transfer its music/FX allocation count.
 u32 voiceAllocate(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag) {
-  long i;               // r31
-  long num;             // r26
-  long voice;           // r30
-  u16 p;                // r29
-  u32 type_alloc;       // r25
-  SYNTH_VOICELIST* sfv; // r27
+  s32 voice = voiceAllocateFind(priority, maxVoices, allocId, fxFlag);
+  SYNTH_VOICELIST* entry;
+  s32 neighbor;
+  if (voice != -1) {
+    entry = &voiceList[voice];
+    if (entry->user == 1) {
+      if ((neighbor = entry->prev) != 0xFF) {
+        voiceList[neighbor].next = entry->next;
+      } else {
+        voiceListRoot = entry->next;
+      }
+      if ((neighbor = entry->next) != 0xFF) {
+        voiceList[neighbor].prev = entry->prev;
+      }
+      if (voice == voiceListInsert) {
+        voiceListInsert = entry->prev;
+      }
+      entry->user = 0;
+    } else if (synthVoice[voice].fxFlag) {
+      --voiceFxRunning;
+    } else {
+      --voiceMusicRunning;
+    }
+
+    if (fxFlag) {
+      ++voiceFxRunning;
+    } else {
+      ++voiceMusicRunning;
+    }
+  }
+  return voice;
 }
-#pragma dont_inline reset
 
 void voiceFree(SYNTH_VOICE* svoice) {
   u32 i;                // r29
