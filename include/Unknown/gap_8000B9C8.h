@@ -3,6 +3,17 @@
 
 #include "mssbTypes.h"
 #include "menus/menu_ui.h"
+#include "Dolphin/mtx.h"
+typedef struct MenuUiXY { f32 x, y; } MenuUiXY;
+typedef struct MenuUiPoint { Vec pos; f32 pad; } MenuUiPoint;
+typedef union MenuUiTransformQuad {
+    MenuUiXY input[4];
+    MenuUiPoint output[4];
+} MenuUiTransformQuad;
+typedef struct MenuUiCornerStyle {
+    struct { s32 x, y; } offsets[4];
+    u32 colors[4];
+} MenuUiCornerStyle;
 typedef union Gap80035DD4Query Gap80035DD4Query;
 u8* memset(u8* memory, s32 value, u32 size);
 u8* memcpy(u8* dst, const u8* src, u32 size);
@@ -43,7 +54,7 @@ void fn_8000E764(f32 angle, Gap8000B9C8Direction* direction);
 void fn_8000E7BC(void);
 void SetSpriteRect(void);
 void fn_8000EC0C(void);
-void AddVec2iToQuad(void);
+void AddVec2iToQuad(MenuUiTransformQuad* quad, const Mtx matrix, MenuUiCornerStyle* style);
 void fn_8000F150(void);
 void fn_8000F3E8(s32 type);
 void somethingSetTexturePointer(void);
