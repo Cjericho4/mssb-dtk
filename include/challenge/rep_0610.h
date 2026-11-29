@@ -119,12 +119,8 @@ typedef struct ChallengeView {
 } ChallengeView;
 STATIC_ASSERT(sizeof(ChallengeView) == 0x38);
 
-typedef struct ChallengeCharacterPreviewTable {
-    s16 characterIDs[54];
-    ChallengeView bounds[2];
-} ChallengeCharacterPreviewTable;
-STATIC_ASSERT(sizeof(ChallengeCharacterPreviewTable) == 0xDC);
-extern ChallengeCharacterPreviewTable lbl_1_data_A978;
+extern s16 lbl_1_data_A978[54];
+extern ChallengeView previewBounds[2];
 extern ChallengeView lbl_1_data_AA54[2], lbl_1_data_AAC4[2], lbl_1_data_AB34[2];
 extern u8 lbl_1_bss_3216;
 extern u8 lbl_1_bss_5F78;
@@ -281,14 +277,11 @@ typedef struct ChallengeAnimationMenu {
     u8 enabled;
     u8 _pad1[3];
     const char* labels[2];
-    void (*callbacks[18])(void);
-    char cameraLabel[64];
-    char modelLabel[64];
-    ChallengePreviewCommand projection[2];
-    f32 valueE4;
 } ChallengeAnimationMenu;
-STATIC_ASSERT(sizeof(ChallengeAnimationMenu) == 0xE8);
+STATIC_ASSERT(sizeof(ChallengeAnimationMenu) == 0xC);
 extern ChallengeAnimationMenu lbl_1_data_ABA8;
+extern void (*previewMenuCallbacks[18])(void);
+extern ChallengePreviewCommand previewProjection[2];
 void fn_800B2C88(ChallengeModel* model, u16 index, Mtx matrix);
 void fn_1_10CEC(ChallengeView* object);
 void fn_1_10E2C(Mtx matrix, Mtx view, u32 x, u32 y, u32 z);

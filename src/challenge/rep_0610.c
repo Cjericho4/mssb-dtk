@@ -1168,7 +1168,7 @@ void fn_1_129D0(void) {
 // .text:0x00012F18 size:0x74
 void fn_1_12F18(ChallengeView* obj) {
     fn_1_12820(g_hugeAnimStruct.ctrlOrBonePtr, obj->matrix);
-    if (lbl_1_data_A978.characterIDs[lbl_1_bss_68FC.unk40] >= 0) {
+    if (lbl_1_data_A978[lbl_1_bss_68FC.unk40] >= 0) {
         fn_800BD670(lbl_1_bss_5F7C.obj, (s32)obj->matrix);
     }
 }
