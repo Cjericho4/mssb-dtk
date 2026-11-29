@@ -1,0 +1,11 @@
+Each patch is an independent work-in-progress candidate. Apply it to its listed Git revision.
+The GYQE01 build and assembly comparison succeeded for each entry. No candidate lost an existing exact function.
+The percentage is the objdiff score. The difference count is the number of lines reported by feedback_diff.py.
+
+fn_1_1B424 | 0.60% to 81.47% | 79 differences | 57cf8c3abbf6
+Updates the preview camera from both sticks and the triggers, builds the rotation and publishes the view matrix. This replay uses the physical pitch, yaw, strafe and forward fields. It retains the same 79 native instruction differences Fable recorded in the older body.
+
+fn_1_1B7DC | 0.13% to 86.22% | 492 differences | 57cf8c3abbf6
+Applies the preview options, four editable color channels and fog, and enables or seeds orbiting objects. The restored six physical BSS regions reduce the older 562 normalized instruction differences to 492. Color-choice branch structure, integer conversions and the two initialization loops still have allocation/scheduling differences.
+
+These are single revalidations of two earlier compiling bodies. The historical report does not give the total number of original attempts. Both linked objects retained all six model-preview BSS symbols at their original offsets, and the section stayed 488 bytes.
