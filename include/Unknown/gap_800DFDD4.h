@@ -96,7 +96,7 @@ void fn_800E46D4(void);
 void fn_800E4AC8(void);
 void fn_800E4AE8(Gap800DFDD4Header* header, u8* bytes);
 u32 fn_800E4B1C(Gap800DFDD4Header* header);
-void fn_800E4B90(Gap800DFDD4Header* header);
+void fn_800E4B90(Gap800DFDD4Header* header, struct MovieDecoder* decoder);
 void fn_800E4FF4(void);
 void fn_800E591C(void);
 void fn_800E5940(void);
