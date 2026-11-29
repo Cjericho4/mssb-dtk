@@ -1,0 +1,149 @@
+diff --git a/include/Unknown/gap_800DFDD4.h b/include/Unknown/gap_800DFDD4.h
+index b6191ca8..2edeb5e3 100644
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -12,6 +12,8 @@ typedef struct Gap800DFDD4Header {
+ 
+ void fn_800DFDD4(void);
+ void fn_800E0488(void);
++extern u8 lbl_80328DA0[512];
++extern s32 lbl_80328FA0[528];
+ void fn_800E07E8(Gap800DFDD4Header* header, s32 index, u8 horizontal, u8 vertical);
+ void fn_800E0904(void);
+ typedef struct MovieHuffmanTree {
+@@ -36,7 +38,7 @@ void fn_800E156C(u8* dst, s32 stride, u8 value, u8 above, u8 below, u8 left, u8
+ void fn_800E1708(void);
+ void fn_800E1BB4(void);
+ void fn_800E20A0(void);
+-void fn_800E2310(void);
++s32 fn_800E2310(struct MovieDecoder* decoder, s32* block, u8 count, const u8* basis, s32 pitch, s32 plane);
+ struct MovieDecoder;
+ void fn_800E2580(struct MovieDecoder* decoder, u8* dst, s32 stride, u8 value, u8 mode, s32 plane);
+ typedef union MovieBlockSample {
+@@ -71,13 +73,31 @@ typedef struct MoviePlaneLayout {
+ STATIC_ASSERT(sizeof(MoviePlaneLayout) == 0x38);
+ struct MovieDecoder {
+     MoviePlaneLayout planes[3];
++    MovieHuffmanTree trees[6]; /* 0x00A8, each 0x808 bytes */
++    MovieBitReader deltas[3]; /* 0x30D8 */
++    MovieBitReader runs[3];   /* 0x3114 */
++    MovieBitReader weights[3];
++    MovieBitReader motion[2];
++    MovieBitReader motionRuns[2];
++    struct { const u8* next; u8 _pad4[12]; } literals[3];
++    MovieBitReader auxiliary[2]; /* 0x320C */
++    MovieBitReader auxiliaryRuns[2];
++    u16 basisWidth, basisHeight; /* 0x325C */
++    u8 horizontalBasis;
++    u8 basis[0x3CC6 - 0x3261];
++    s16 upperEscape, lowerEscape;
++    u8 sampleShift;
++    u8 residualShift, motionPrecision[2];
++    u8 _pad3CCE[2];
++    MovieBlockSample sampleStorage[1]; /* 0x3CD0, sized per frame */
+ };
+ typedef struct MoviePlaneState {
+     s32 offset, limit;
+     const MovieBlockSample* rangeStart;
+     const MovieBlockSample* rangeEnd;
+     u8* current;
+-    u8 _pad14[8];
++    u8* output;
++    u8* reference;
+     u8* previous;
+     u8* next;
+     u16 blockWidth;
+@@ -85,10 +105,10 @@ typedef struct MoviePlaneState {
+     s32 blockStride, sampleStep, rowStep;
+ } MoviePlaneState;
+ void fn_800E2B8C(const MoviePlaneLayout* layout, MoviePlaneState* plane, u8* current, u8* previous, u8* next);
+-void fn_800E2C18(void);
++void fn_800E2C18(u8* dst, s32 dstStride, const u8* src, s32 srcStride, s32 halfX, s32 halfY);
+ void fn_800E32E8(void);
+ void fn_800E33AC(void);
+-void fn_800E3860(void);
++void fn_800E3860(struct MovieDecoder* decoder, u8* dst, const u8* src, s32 stride, u8 mode, const u8* basis, s32 pitch, s32 plane, s32 halfX, s32 halfY);
+ void fn_800E3E3C(void);
+ void fn_800E40E4(void);
+ void fn_800E423C(void);
+diff --git a/src/Unknown/gap_800DFDD4.c b/src/Unknown/gap_800DFDD4.c
+index a161d7b7..ab2c0b3c 100644
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -108,9 +108,12 @@ void fn_800E20A0(void) {
+ }
+ 
+ // .text:0x800E2310 size:0x270
+-void fn_800E2310(void) {
+-    return;
++/* Keep this decoder step out of line until its implementation is recovered. */
++#pragma dont_inline on
++s32 fn_800E2310(struct MovieDecoder* decoder, s32* block, u8 count, const u8* basis, s32 pitch, s32 plane) {
++    return 0;
+ }
++#pragma dont_inline reset
+ 
+ // .text:0x800E2580 size:0x318
+ /* FAKEMATCH: retain calls until the movie block operation is recovered. */
+@@ -199,9 +202,12 @@ void fn_800E2B8C(const MoviePlaneLayout* layout, MoviePlaneState* plane, u8* cur
+ }
+ 
+ // .text:0x800E2C18 size:0x6D0
+-void fn_800E2C18(void) {
++/* Keep this decoder step out of line until its implementation is recovered. */
++#pragma dont_inline on
++void fn_800E2C18(u8* dst, s32 dstStride, const u8* src, s32 srcStride, s32 halfX, s32 halfY) {
+     return;
+ }
++#pragma dont_inline reset
+ 
+ // .text:0x800E32E8 size:0xC4
+ void fn_800E32E8(void) {
+@@ -214,8 +220,45 @@ void fn_800E33AC(void) {
+ }
+ 
+ // .text:0x800E3860 size:0x5DC
+-void fn_800E3860(void) {
+-    return;
++static inline s32 readMovieDelta(struct MovieDecoder* decoder, MovieBitReader* reader) {
++    s32 value = 0;
++    s16 part, lower = decoder->lowerEscape, upper = decoder->upperEscape;
++    do {
++        part = fn_800E0CC8(reader);
++        value += part;
++    } while (part <= lower || part >= upper);
++    return value;
++}
++
++void fn_800E3860(struct MovieDecoder* decoder, u8* dst, const u8* src, s32 stride, u8 mode, const u8* basis, s32 pitch, s32 plane, s32 halfX, s32 halfY) {
++    s32 block[16];
++    u8 prediction[16];
++    s32 centered[16];
++    MovieBitReader* deltas;
++    s32 i, row, col, low, high, mean = 0, bias, slope;
++    u8 shift;
++    s32 weight = fn_800E2310(decoder, block, mode - 1, basis, pitch, plane);
++    fn_800E2C18(prediction, 4, src, stride, halfX, halfY);
++    for (i = 0; i < 16; i++) mean += prediction[i];
++    mean = (mean + 8) >> 4;
++    low = high = centered[0] = prediction[0] - mean;
++    for (i = 1; i < 16; i++) {
++        centered[i] = prediction[i] - mean;
++        if (centered[i] < low) low = centered[i];
++        if (centered[i] > high) high = centered[i];
++    }
++    shift = decoder->sampleShift;
++    deltas = &decoder->deltas[plane];
++    bias = ((readMovieDelta(decoder, deltas) >> decoder->residualShift) << shift) - weight;
++    slope = (readMovieDelta(decoder, deltas) >> decoder->residualShift) * lbl_80328FA0[16 + high - low];
++    for (i = 0; i < 16; i++) block[i] = bias + (slope * centered[i] + block[i]);
++    for (row = 0; row < 4; row++) {
++        for (col = 0; col < 4; col++) {
++            i = row * 4 + col;
++            dst[col] = lbl_80328DA0[128 + prediction[i] + (block[i] >> shift)];
++        }
++        dst += stride;
++    }
+ }
+ 
+ // .text:0x800E3E3C size:0x2A8
