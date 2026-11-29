@@ -485,8 +485,32 @@ void BuildBoneSkinOrientationMatrix(ActBone* root, Mtx m) {
 #pragma dont_inline off
 
 // .text:0x800238E0 size:0xBC
-void fn_800238E0(struct Gap8001196CActorEntry* entries, s32 index, s32 actorID, struct Gap8001196CActLayout* layout) {
-    return;
+/* Create the sub-item actor in its dedicated model pool and clear its render-slot state. */
+void fn_800238E0(Gap8002244CSubItemTable* table, u16 index, u16 actorID, ActLayout* layout) {
+    Gap8002244CSubItemTable* record;
+    GameActor* actor;
+    memset((u8*)lbl_8017EB40[index], 0, lbl_803CBC58);
+    layout->actorID = actorID;
+    actor = f_InitActorWithLayout(layout, (ActMemBlock*)lbl_8017EB40[index]);
+    record = (Gap8002244CSubItemTable*)&((Gap8002244CActorSlot*)table)[index];
+    record->slots[0].actor = actor;
+    record->slots[0].unkE = 0;
+    record->slots[0].unk54 = 1.0f;
+    record->slots[0].unk64 = 0;
+    record->slots[0].unk66 = 0;
+    record->slots[0].unk68 = 0;
+    record->slots[0].unk6D = 0;
+    record->slots[0].unk70 = 0;
+    record->slots[0].unk74 = 0;
+    record->slots[0].unk78 = 0;
+    record->slots[0].unk7C = 0;
+    record->slots[0].unk80 = 0;
+    record->slots[0].unk84 = 0;
+    record->slots[0].unk88 = 0;
+    record->slots[0].unk8C = 0;
+    record->slots[0].actorID = actorID;
+    record->slots[0].unk6C = 1;
+    record->slots[0].unk8 = 0;
 }
 
 // .text:0x8002399C size:0x108
