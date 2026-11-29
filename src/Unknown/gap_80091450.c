@@ -18,8 +18,19 @@ void DSInsertListObject(void) {
 }
 
 // .text:0x8009150C size:0x50
-void Strcmp(void) {
-    return;
+// Compares signed characters for animation-name lookup; comparison stops when either next string ends.
+s8 Strcmp(char* a, char* b) {
+    do {
+        if ((s8)*a < (s8)*b) {
+            return 1;
+        }
+        if ((s8)*a > (s8)*b) {
+            return -1;
+        }
+        a++;
+        b++;
+    } while ((s8)*a != 0 && (s8)*b != 0);
+    return 0;
 }
 
 // .text:0x8009155C size:0x14
