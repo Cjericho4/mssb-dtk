@@ -1301,8 +1301,52 @@ BOOL fn_3_30564(s32 idx) {
 }
 
 // .text:0x0003061C size:0x29C mapped:0x8066F6B0
+/* Nine per-fielder marks. Declared here, not in rep_AC8.h: rep_540.c includes that header and
+ * declares the same table as a single VecXZ (type conflict to reconcile, dh issue filed). */
+extern VecXZ lbl_3_data_450C[9];
+
+// Between-innings walk: places each fielder at the dugout spot once, then moves it at 0.25
+// per frame toward its per-fielder mark after a random delay of up to 30 frames.
 void fn_3_3061C(void) {
-    return;
+    s32 i;
+    Fielder* f;
+    f32 dx;
+    f32 dz;
+    f32 dist;
+    f32 stepX;
+    f32 stepZ;
+
+    for (i = 0; i < 9; i++) {
+        f = &g_Fielders[i];
+        if (f->unk1F1 == 0) {
+            f->unk1F1 = 1;
+            f->pos[0] = lbl_3_data_4290[g_d_GameSettings.StadiumID][g_GameLogic.awayTeamBattingInd_battingTeam ^ 1].x;
+            f->pos[1] = 0.0f;
+            f->pos[2] = lbl_3_data_4290[g_d_GameSettings.StadiumID][g_GameLogic.awayTeamBattingInd_battingTeam ^ 1].z;
+            f->prevPos[0] = lbl_3_data_450C[i].x;
+            f->prevPos[2] = lbl_3_data_450C[i].z;
+            FIELDER_PAD(f)->unk_0x1A6 = RandomInt_Game(30);
+        }
+        dx = f->prevPos[0] - f->pos[0];
+        dz = f->prevPos[2] - f->pos[2];
+        dist = dolsqrtf2(dx * dx + dz * dz);
+        if (dist < 0.3f || FIELDER_PAD(f)->unk_0x1A6 > g_GameLogic.FrameCountOfCurrentPitch) {
+            f->unk30 = 0.0f;
+            f->unk34 = 0.0f;
+            f->unk50 = 0.0f;
+        } else {
+            stepX = 0.25f * (dx / dist) - 0.01f;
+            stepZ = 0.25f * (dz / dist) - 0.01f;
+            f->unk30 = stepX;
+            f->pos[0] += f->unk30;
+            f->unk34 = stepZ;
+            f->pos[2] += f->unk34;
+            f->unk50 = 0.25f;
+        }
+    }
+    fn_3_313B0();
+    g_FieldingLogic.unk118 = 0;
+    g_Ball.framesSinceHit = 100;
 }
 
 // .text:0x000308B8 size:0x1A0 mapped:0x8066F94C
