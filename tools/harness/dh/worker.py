@@ -75,13 +75,50 @@ def start(cfg, state, umap, agent, unit=None, module=None):
         exclude = os.path.join(common.common_dir(wt), "info", "exclude")
         os.makedirs(os.path.dirname(exclude), exist_ok=True)
         lines = open(exclude).read().split("\n") if os.path.exists(exclude) else []
-        if MARKER not in lines:
+        # the marker and the linked deps (a .venv symlink is not matched by a `.venv/` ignore rule)
+        missing = [x for x in [MARKER] + ["/" + d for d in cfg["link_deps"]] if x not in lines]
+        if missing:
             with open(exclude, "a") as f:
-                f.write("\n" + MARKER + "\n")
+                f.write("\n" + "\n".join(missing) + "\n")
     except Exception:
         claims.release(state, unit, agent)
         raise
     return unit, branch, wt
+
+
+def done(cfg, state, force=False, cwd=None):
+    """End work on this worktree: release its claims, remove the worktree and branch."""
+    w = here(cwd)
+    root, branch, agent = w["root"], w["branch"], w["agent"]
+    integ = cfg["integration_branch"]
+    if not force:
+        if common.git(["status", "--porcelain", "--untracked-files=no"], cwd=root):
+            raise common.DhError("uncommitted changes: commit and hand in, or `dh done --force` to drop them")
+        n = common.git(["rev-list", "--count", f"{integ}..{branch}"], cwd=root)
+        if n != "0":
+            raise common.DhError(f"{n} commits not on {integ}: `dh handin --wait` first, or `dh done --force` "
+                                 "to leave the branch for the next owner")
+    released = []
+    for u in claims.by_branch(state, branch):
+        try:
+            claims.release(state, u, agent)
+            released.append(u)
+        except common.DhError:
+            pass
+    os.chdir(cfg["base_checkout"])
+    keep_branch = force and common.git(["rev-list", "--count", f"{integ}..{branch}"], cwd=root) != "0"
+    wt = worktree_for(cfg, branch)
+    if os.path.exists(wt):
+        common.run(["git", "worktree", "remove", "--force", wt], cwd=cfg["base_checkout"], check=False)
+    if not keep_branch:
+        common.run(["git", "branch", "-D", branch], cwd=cfg["base_checkout"], check=False)
+    return released, keep_branch
+
+
+def catch_up(cfg, cwd=None):
+    """After an accepted hand-in the branch is behind integration: fast-forward it (keeps the build)."""
+    w = here(cwd)
+    return common.run(["git", "merge", "--ff-only", "-q", cfg["integration_branch"]], cwd=w["root"], check=False).returncode == 0
 
 
 def prior_work(cfg, state, unit):
