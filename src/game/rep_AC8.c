@@ -2090,8 +2090,147 @@ void fn_3_33D9C(void) {
 }
 
 // .text:0x00033DD0 size:0x418 mapped:0x80672E64
+// Picks the outfielder who chases a ball hit past the infield and, when the two candidates are
+// about equally placed, a second one to back him up. Outside the corner outfielders' angles the
+// corner goes alone; otherwise centre (7) and the corner on the ball's side are ranked by how
+// they can field it (0 = under the landing spot, 1 to 3 = on the path, 10 = neither).
 void fn_3_33DD0(s32* chaser, s32* backup) {
-    return;
+    Fielder* fielders = g_Fielders;
+    s32 corner = 6;
+    s32 angle;
+    Fielder* c;
+    s32 centerRank;
+    s32 cornerRank;
+    s32 close;
+    f32 gap;
+
+    *backup = -1;
+    angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+                       g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
+    if (angle > g_Fielders[6].unk182) {
+        *chaser = 6;
+        return;
+    }
+    if (angle < g_Fielders[8].unk182) {
+        *chaser = 8;
+        return;
+    }
+    if (angle < g_Fielders[7].unk182) {
+        corner = 8;
+    }
+    c = &g_Fielders[corner];
+    cornerRank = 10;
+    centerRank = 10;
+    if (fielders[7].unk1DB == 0) {
+        centerRank = 0;
+    } else if (fielders[7].unk1DD == 1) {
+        centerRank = 1;
+    } else if (fielders[7].unk1DD == 2) {
+        centerRank = 2;
+    } else if (fielders[7].unk1DD == 3) {
+        centerRank = 3;
+    }
+    if (c->unk1DB == 0) {
+        cornerRank = 0;
+    } else if (c->unk1DD == 1) {
+        cornerRank = 1;
+    } else if (c->unk1DD == 2) {
+        cornerRank = 2;
+    } else if (c->unk1DD == 3) {
+        cornerRank = 3;
+    }
+    close = 0;
+    if (g_Ball.wallAndBallIntersectionDistFromHome > 40.0f) {
+        gap = fielders[7].unk80 - c->unk80;
+        if (gap < 0.0f) {
+            gap = -gap;
+        }
+        if (gap < 10.0f) {
+            close = 1;
+        }
+    }
+    if ((centerRank == cornerRank && centerRank < 10) || close) {
+        if (centerRank == 0) {
+            if (fielders[7].unk80 <= c->unk80) {
+                *chaser = 7;
+                if (c->unk80 - fielders[7].unk80 < 10.0f) {
+                    *backup = corner;
+                }
+            } else {
+                *chaser = corner;
+                if (fielders[7].unk80 - c->unk80 < 10.0f) {
+                    *backup = 7;
+                }
+            }
+            return;
+        }
+        if (centerRank == 1) {
+            if (fielders[7].unk186 <= c->unk186) {
+                *chaser = 7;
+                if (c->unk186 - fielders[7].unk186 < 45) {
+                    *backup = corner;
+                }
+            } else {
+                *chaser = corner;
+                if (fielders[7].unk186 - c->unk186 < 45) {
+                    *backup = 7;
+                }
+            }
+            return;
+        }
+    } else if (centerRank < cornerRank) {
+        if (centerRank == 0) {
+            *chaser = 7;
+            if (cornerRank == 1 && c->unk186 - fielders[7].unk186 < 30) {
+                *backup = corner;
+            }
+            return;
+        }
+        if (centerRank == 1) {
+            *chaser = 7;
+            return;
+        }
+        if (cornerRank == 10) {
+            *chaser = 7;
+            return;
+        }
+    } else if (cornerRank < centerRank) {
+        if (cornerRank == 0) {
+            *chaser = corner;
+            if (centerRank == 1 && fielders[7].unk186 - c->unk186 < 30) {
+                *backup = 7;
+            }
+            return;
+        }
+        if (cornerRank == 1) {
+            *chaser = corner;
+            return;
+        }
+        if (centerRank == 10) {
+            *chaser = corner;
+            return;
+        }
+    }
+    if (g_Ball.landingSpotZoneAwayFromHome >= 3) {
+        gap = fielders[7].unk80 - c->unk80;
+        if (gap < 0.0f) {
+            *chaser = 7;
+            if (gap > -10.0f) {
+                *backup = corner;
+            }
+        } else {
+            *chaser = corner;
+            if (gap < 10.0f) {
+                *backup = 7;
+            }
+        }
+    } else if (angleGap(angle, fielders[7].unk182) < __abs(angle - c->unk182) + 0x40) {
+        *chaser = 7;
+        *backup = corner;
+    } else {
+        *chaser = corner;
+        *backup = 7;
+    }
 }
 
 // .text:0x000341E8 size:0x268 mapped:0x8067327C
