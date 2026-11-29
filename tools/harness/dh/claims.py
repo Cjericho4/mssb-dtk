@@ -65,17 +65,17 @@ def take(state, unit, agent, branch, ttl_hours, note=None):
                 except FileNotFoundError:
                     continue
                 if age < 60:
-                    raise common.DhError(f"{unit} is being claimed right now")
+                    raise common.Conflict(f"{unit} is being claimed right now")
                 cur = {"expires": 0}
             elif cur.get("agent") == agent and cur.get("branch") == branch:
                 return cur  # already ours
             if not expired(cur):
-                raise common.DhError(f"{unit} is claimed by {cur.get('agent')} ({cur.get('branch')})")
+                raise common.Conflict(f"{unit} is claimed by {cur.get('agent')} ({cur.get('branch')})")
             tomb = os.path.join(state, "claims", f".expired-{common.slug(unit)}-{uuid.uuid4().hex}")
             try:
                 os.rename(d, tomb)
             except (FileNotFoundError, OSError):
-                raise common.DhError(f"{unit}: lost the race for an expired claim")
+                raise common.Conflict(f"{unit}: lost the race for an expired claim")
             shutil.rmtree(tomb, ignore_errors=True)
             continue
         common.write_json(os.path.join(d, OWNER), info)
@@ -88,7 +88,7 @@ def _owned(state, unit, agent):
     if not cur:
         raise common.DhError(f"{unit} is not claimed")
     if agent is not None and cur.get("agent") != agent:
-        raise common.DhError(f"{unit} is claimed by {cur.get('agent')}, not {agent}")
+        raise common.Conflict(f"{unit} is claimed by {cur.get('agent')}, not {agent}")
     return cur
 
 
@@ -158,4 +158,4 @@ def next_unit(state, umap, agent, branch_for, ttl_hours, module=None):
             return take(state, name, agent, branch_for(name), ttl_hours)
         except common.DhError:
             continue
-    raise common.DhError("no open unit to claim")
+    raise common.Conflict("no open unit to claim")

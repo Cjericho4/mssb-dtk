@@ -1,10 +1,19 @@
-"""dh: decomp harness for parallel agents. Run `dh help` or see .agent/harness/README.md."""
+"""dh: decomp harness for parallel agents (see .agent/harness/README.md).
+
+Output contract: each command prints ONE `command key=value ...` line (list commands print one
+line per item); detail goes to a file whose path is printed. Exit codes: 0 ok, 1 error,
+2 rejected, 3 busy/nothing to do, 4 conflict (claimed / no open unit), 5 function differs,
+6 build error.
+"""
 import argparse
+import json
 import os
 import re
 import sys
 
-from . import claims, common, deploy, gate, units, worker
+from . import check, claims, common, deploy, gate, units, worker
+
+E = common.emit
 
 
 def _ctx():
@@ -12,60 +21,47 @@ def _ctx():
     return common.load_config(), state
 
 
-def _ttl(cfg):
-    return cfg["claim_ttl_hours"]
-
-
 def _ago(t):
     if t is None:
         return "never"
     d = t - common.now()
-    sign = "in " if d > 0 else ""
-    d = abs(d)
-    s = f"{int(d // 3600)}h{int(d % 3600 // 60):02d}m"
-    return sign + s + ("" if sign else " ago")
+    s = f"{int(abs(d) // 3600)}h{int(abs(d) % 3600 // 60):02d}m"
+    return ("in" + s) if d > 0 else (s + "ago")
 
 
 # ---------- setup ----------
 def cmd_init(a):
     cfg, state = _ctx()
-    base = cfg["base_checkout"]
-    br = cfg["integration_branch"]
+    base, br = cfg["base_checkout"], cfg["integration_branch"]
+    created = 0
     if not common.git(["rev-parse", "--verify", "--quiet", f"refs/heads/{br}"], cwd=base, check=False):
         common.git(["branch", br, a.base], cwd=base)
-        common.say(f"created {br} at {a.base}")
-    else:
-        common.say(f"{br} exists at {common.git(['rev-parse', '--short', br], cwd=base)}")
+        created = 1
     common.save_config(cfg)
-    if a.harness_ref:
-        common.say("deployed harness " + deploy.deploy(cfg, state, a.harness_ref))
-    common.say(f"state: {state}")
+    dep = deploy.deploy(cfg, state, a.harness_ref) if a.harness_ref else deploy.current(state)
+    E("init", integration=common.git(["rev-parse", "--short", br], cwd=base), created=created, deployed=dep, state=state)
 
 
 def cmd_config(a):
     cfg, state = _ctx()
     if a.key is None:
         for k in sorted(common.DEFAULT_CONFIG):
-            common.say(f"{k} = {cfg[k]!r}")
+            E("config", key=k, value=json.dumps(cfg[k]))
         return
-    if a.value is None:
-        common.say(repr(cfg[a.key]))
-        return
-    import json
-    try:
-        val = json.loads(a.value)
-    except ValueError:
-        val = a.value
     if a.key not in common.DEFAULT_CONFIG:
         raise common.DhError(f"unknown key {a.key}")
-    cfg[a.key] = val
-    common.save_config(cfg)
-    common.say(f"{a.key} = {val!r}")
+    if a.value is not None:
+        try:
+            cfg[a.key] = json.loads(a.value)
+        except ValueError:
+            cfg[a.key] = a.value
+        common.save_config(cfg)
+    E("config", key=a.key, value=json.dumps(cfg[a.key]))
 
 
 def cmd_deploy(a):
     cfg, state = _ctx()
-    common.say("deployed harness " + deploy.deploy(cfg, state, a.ref or cfg["integration_branch"]))
+    E("deploy", deployed=deploy.deploy(cfg, state, a.ref or cfg["integration_branch"]))
 
 
 # ---------- units ----------
@@ -74,65 +70,80 @@ def cmd_units(a):
     if a.action == "refresh":
         rp = a.report or os.path.join(cfg["base_checkout"], cfg["report_path"])
         m = units.refresh(state, rp, common.repo_root())
-        common.say(f"{len(m.units)} units from {rp}")
+        E("units", units=len(m.units), report=rp)
         return
     m = units.load(state)
     if a.action == "check":
         owned, shared, coll = units.check(m, common.repo_root())
-        common.say(f"{owned} files belong to a unit; {len(shared)} are shared or unowned")
-        for p in shared[: a.top]:
-            common.say("  shared: " + p)
-        for s, n in sorted(coll.items())[: a.top]:
-            common.say(f"  same stem in several dirs: {s}: {', '.join(n)}")
+        detail = os.path.join(state, "units-check.txt")
+        with open(detail, "w") as f:
+            f.write("".join(f"shared {p}\n" for p in shared))
+            f.write("".join(f"stem {s} {' '.join(n)}\n" for s, n in sorted(coll.items())))
+        E("units", owned=owned, shared=len(shared), stem_collisions=len(coll), detail=detail)
     elif a.action == "of":
         for p in a.paths:
-            common.say(f"{p}: {m.unit_of(p)}")
+            kind, unit = m.unit_of(p)
+            E("unit", path=p, kind=kind, unit=unit)
     elif a.action == "list":
         live = {u for u, i in claims.all_claims(state).items() if not claims.expired(i)}
         for n in claims.rank(m, live, claims.blocked(state))[: a.top]:
             u = m.units[n]
-            common.say(f"{u['unmatched_bytes']:7d} B  {u['unmatched']:3d} fns  {'data ' if u['data_sections'] else '     '}{n}")
+            E("unit", unit=n, unmatched_bytes=u["unmatched_bytes"], unmatched=u["unmatched"],
+              data_split=int(bool(u["data_sections"])))
 
 
 # ---------- claims and workers ----------
 def cmd_claim(a):
     cfg, state = _ctx()
     if a.action == "list":
-        cl = claims.all_claims(state)
-        if not cl:
-            common.say("no claims")
-        for u, i in sorted(cl.items()):
-            exp = "never" if i.get("expires") is None else _ago(i["expires"])
-            flag = " EXPIRED" if claims.expired(i) else ""
-            common.say(f"{i['agent']:12} {i.get('status', ''):10} expires {exp:12}{flag}  {u}  [{i['branch']}]")
+        for u, i in sorted(claims.all_claims(state).items()):
+            if a.agent and i["agent"] != a.agent:
+                continue
+            E("claim", unit=u, agent=i["agent"], status=i.get("status"), branch=i["branch"],
+              expires=_ago(i.get("expires")), expired=int(claims.expired(i)))
         return
     if not a.unit:
         raise common.DhError("unit required")
+    if not a.agent and a.action != "release":
+        raise common.DhError("--agent (or DH_AGENT) required")
     if a.action == "take":
-        i = claims.take(state, a.unit, a.agent, a.branch or worker.branch_name(a.agent, a.unit), _ttl(cfg))
-        common.say(f"claimed {a.unit} for {i['agent']}")
+        i = claims.take(state, a.unit, a.agent, a.branch or worker.branch_name(a.agent, a.unit), cfg["claim_ttl_hours"])
+        E("claim", unit=a.unit, agent=i["agent"], taken=1)
     elif a.action == "renew":
-        claims.renew(state, a.unit, a.agent, _ttl(cfg))
-        common.say(f"renewed {a.unit}")
+        claims.renew(state, a.unit, a.agent, cfg["claim_ttl_hours"])
+        E("claim", unit=a.unit, renewed=1)
     elif a.action == "release":
         claims.release(state, a.unit, None if a.force else a.agent)
-        common.say(f"released {a.unit}")
+        E("claim", unit=a.unit, released=1)
 
 
 def cmd_start(a):
     cfg, state = _ctx()
     live = [i for i in claims.all_claims(state).values()
-            if not claims.expired(i) and i.get("agent") not in ("astra",) and i.get("status") == "working"]
+            if not claims.expired(i) and i.get("agent") != "astra" and i.get("status") == "working"]
     agents = {i["agent"] for i in live}
     if a.agent not in agents and len(agents) >= cfg["max_agents"]:
-        raise common.DhError(f"max_agents={cfg['max_agents']} already working: {', '.join(sorted(agents))}")
+        raise common.Conflict(f"max_agents={cfg['max_agents']} already working: {', '.join(sorted(agents))}")
     m = units.load(state)
     unit, branch, wt = worker.start(cfg, state, m, a.agent, a.unit, a.module)
-    notes = os.path.join(wt, ".agent", "units", common.slug(unit) + ".md")
     u = m.units.get(unit, {})
-    common.say(f"unit:     {unit}\nsource:   {u.get('source')}\nunmatched: {u.get('unmatched', '?')} functions, "
-               f"{u.get('unmatched_bytes', '?')} bytes\nbranch:   {branch}\nworktree: {wt}\nnotes:    {notes}"
-               f"{'' if os.path.exists(notes) else ' (none yet)'}\nnext:     cd {wt}; work; commit; `dh handin`")
+    notes = os.path.join(wt, ".agent", "units", common.slug(unit) + ".md")
+    prior = worker.prior_work(cfg, state, unit)
+    E("start", unit=unit, branch=branch, worktree=wt, source=u.get("source"), unmatched=u.get("unmatched"),
+      unmatched_bytes=u.get("unmatched_bytes"), notes=notes if os.path.exists(notes) else "none",
+      prior=";".join(f"{b}:{n}commits:{r or 'no-report'}" for b, n, r in prior if b != branch) or None)
+
+
+def _result_line(r, cmd):
+    if r["result"] == "accepted":
+        E(cmd, branch=r["branch"], result="accepted", gained=len(r["gained"]), merged=r["merged"][:8],
+          **{n.split("=", 1)[0]: n.split("=", 1)[1] for n in r.get("notes", []) if "=" in n})
+        return 0
+    if r["result"] == "rejected":
+        E(cmd, branch=r["branch"], result="rejected", step=r["step"], why=r.get("why"), report=r["report"])
+        return common.EXIT["rejected"]
+    E(cmd, result=r["result"], why=r.get("why"))
+    return common.EXIT.get(r["result"], 1)
 
 
 def cmd_handin(a):
@@ -143,32 +154,42 @@ def cmd_handin(a):
         item = worker.handin_external(cfg, state, a.branch, a.agent, a.message)
     else:
         item = worker.handin(cfg, state, message=a.message, tokens=a.tokens)
-    common.say(f"queued {item['branch']} at {item['head'][:8]} ({', '.join(item['units'])}); "
-               f"the gate will accept or reject it; check with `dh status`")
+    if not a.wait:
+        E("handin", branch=item["branch"], head=item["head"][:8], queued=1)
+        return 0
+    res = gate.run(cfg, state, wait=True, only=item["branch"])
+    if not res:
+        E("handin", branch=item["branch"], head=item["head"][:8], queued=1, result="processed-elsewhere")
+        return 0
+    return _result_line(res[0], "handin")
 
 
 def cmd_renew(a):
     cfg, state = _ctx()
     w = worker.here()
-    for u in claims.by_branch(state, w["branch"]):
-        claims.renew(state, u, w["agent"], _ttl(cfg))
-    common.say("renewed")
+    mine = claims.by_branch(state, w["branch"])
+    for u in mine:
+        claims.renew(state, u, w["agent"], cfg["claim_ttl_hours"])
+    E("renew", units=len(mine))
+
+
+def cmd_check(a):
+    cfg, state = _ctx()
+    r = check.run(cfg, state, a.function, common.repo_root(), skip_build=a.skip_build)
+    E("check", **r)
+    return {"match": 0, "diff": common.EXIT["diff"], "build-error": common.EXIT["build-error"]}.get(r["result"], 1)
 
 
 # ---------- gate ----------
 def cmd_gate(a):
     cfg, state = _ctx()
-    res = gate.run(cfg, state)
+    res = gate.run(cfg, state, wait=a.wait)
     if not res:
-        common.say("queue empty")
-    for r in res:
-        if r["result"] == "accepted":
-            common.say(f"ACCEPTED {r['branch']} -> {r['merged'][:8]}, +{len(r['gained'])} matched"
-                       + "".join("\n  " + n for n in r.get("notes", [])))
-        elif r["result"] == "rejected":
-            common.say(f"REJECTED {r['branch']} at {r['step']}: {r['report']}")
-        else:
-            common.say(f"{r['result'].upper()}: {r.get('detail', '')}")
+        E("gate", queue=0)
+        return 0
+    codes = [_result_line(r, "gate") for r in res]
+    # a processed queue is success for the gate itself, even when it rejected hand-ins
+    return 0 if all(r["result"] in ("accepted", "rejected") for r in res) else max(codes)
 
 
 def cmd_approve(a):
@@ -177,7 +198,7 @@ def cmd_approve(a):
     head = common.git(["rev-parse", a.branch], cwd=cfg["base_checkout"])
     with open(os.path.join(state, "approvals", head), "w") as f:
         f.write(f"approved {a.branch} {common.stamp()}\n")
-    common.say(f"approved protected changes on {a.branch} at {head[:8]}")
+    E("approve", branch=a.branch, head=head[:8])
 
 
 # ---------- status ----------
@@ -186,16 +207,22 @@ def cmd_status(a):
     integ = cfg["integration_branch"]
     head = common.git(["rev-parse", "--short", integ], cwd=cfg["base_checkout"], check=False)
     base = common.read_json(os.path.join(state, "baseline.json")) or {}
-    common.say(f"integration {integ} @ {head or '(missing)'}; matched at last gate build: {len(base.get('matched', {})) or '?'}"
-               f"; harness deployed: {deploy.current(state) or 'none'}")
-    q = sorted(os.listdir(os.path.join(state, "queue")))
-    common.say(f"queue: {len(q)}" + "".join("\n  " + x for x in q))
+    cl = claims.all_claims(state)
+    me = a.agent
+    mine = sorted(u for u, i in cl.items() if me and i["agent"] == me)
     rej = sorted(os.listdir(os.path.join(state, "rejected")))
-    common.say(f"rejected (waiting for owner): {len(rej)}" + "".join("\n  " + x for x in rej))
-    cmd_claim(argparse.Namespace(action="list", unit=None))
-    issues = _items(state, "issues", "open")
-    reqs = _items(state, "requests", "open")
-    common.say(f"open harness issues: {len(issues)}; open requests: {len(reqs)}")
+    my_rej = [r for r in rej if me and r.startswith(f"w_{me}_")]
+    E("status", integration=head or "missing", matched=len(base.get("matched", {})) or None,
+      deployed=deploy.current(state), queue=len(os.listdir(os.path.join(state, "queue"))),
+      rejected=len(rej), claims=len(cl), astra_claims=sum(1 for i in cl.values() if i["agent"] == "astra"),
+      issues=len(_items(state, "issues", "open")), requests=len(_items(state, "requests", "open")),
+      mine=",".join(mine) if me else None,
+      my_rejections=",".join(os.path.join(state, "rejected", r) for r in my_rej) if me else None)
+    if a.all:
+        for u, i in sorted(cl.items()):
+            E("claim", unit=u, agent=i["agent"], status=i.get("status"), expires=_ago(i.get("expires")))
+        for r in rej:
+            E("rejected", report=os.path.join(state, "rejected", r))
 
 
 # ---------- feedback: issues (harness problems) and requests (shared-file changes) ----------
@@ -217,23 +244,26 @@ def _items(state, kind, status=None):
 def _feedback(a, kind):
     cfg, state = _ctx()
     d = os.path.join(state, kind)
+    noun = kind[:-1]
     if a.action == "new":
+        if not a.title:
+            raise common.DhError("title required")
         ident = f"{common.stamp().replace(':', '').replace('-', '')}-{re.sub(r'[^a-z0-9]+', '-', a.title.lower())[:40].strip('-')}"
         body = a.body or (sys.stdin.read() if not sys.stdin.isatty() else "")
         with open(os.path.join(d, ident + ".md"), "w") as f:
             f.write(f"# {a.title}\n\nstatus: open\nauthor: {a.agent}\ntime: {common.stamp()}\n\n{body.strip()}\n")
-        common.say(f"{kind[:-1]} {ident}")
+        E(noun, id=ident, opened=1)
     elif a.action == "list":
         for ident, st, title in _items(state, kind, None if a.all else "open"):
-            common.say(f"{st:7} {ident}  {title}")
+            E(noun, id=ident, status=st, title=title)
     elif a.action == "show":
-        common.say(open(os.path.join(d, a.title + ".md")).read())
+        E(noun, id=a.title, file=os.path.join(d, a.title + ".md"))
     elif a.action == "close":
         p = os.path.join(d, a.title + ".md")
         text = open(p).read().replace("status: open", "status: closed", 1)
         with open(p, "w") as f:
             f.write(text + f"\nclosed by {a.agent} {common.stamp()}: {a.body or ''}\n")
-        common.say(f"closed {a.title}")
+        E(noun, id=a.title, closed=1)
 
 
 def cmd_issue(a):
@@ -254,7 +284,7 @@ def cmd_block(a):
         lines.append(f"{a.unit}  # {a.reason or ''}")
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
-    common.say(("unblocked " if a.remove else "blocked ") + a.unit)
+    E("block", unit=a.unit, blocked=int(not a.remove))
 
 
 def cmd_astra(a):
@@ -265,118 +295,98 @@ def cmd_astra(a):
             if i.get("agent") == "astra":
                 claims.release(state, u)
                 n += 1
-        common.say(f"released {n} astra claims")
+        E("astra", released=n)
         return
     m = units.load(state)
-    seen, took, skipped = set(), 0, []
+    seen, took, skipped = set(), 0, 0
     for line in open(a.queue):
         parts = line.split()
-        if len(parts) < 4:
+        if len(parts) < 4 or parts[3] in seen or parts[3] not in m.units:
             continue
-        unit = parts[3]
-        if unit in seen or unit not in m.units:
-            continue
-        seen.add(unit)
+        seen.add(parts[3])
         try:
-            claims.take(state, unit, "astra", "astra", None, note="seeded from Astra's queue")
+            claims.take(state, parts[3], "astra", "astra", None, note="seeded from Astra's queue")
             took += 1
-        except common.DhError as e:
-            skipped.append(str(e))
-    common.say(f"seeded {took} astra claims from {a.queue}; {len(skipped)} already claimed")
-    for s in skipped[:10]:
-        common.say("  " + s)
+        except common.DhError:
+            skipped += 1
+    E("astra", seeded=took, already_claimed=skipped, queue=a.queue)
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="dh", description=__doc__)
+    p = argparse.ArgumentParser(prog="dh", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd")
     agent_default = os.environ.get("DH_AGENT", "")
 
-    s = sub.add_parser("init", help="create the integration branch and config")
+    def add(name, fn, help_):
+        s = sub.add_parser(name, help=help_)
+        s.set_defaults(fn=fn)
+        return s
+
+    s = add("init", cmd_init, "create the integration branch and config")
     s.add_argument("--base", default="main")
     s.add_argument("--harness-ref", default=None, help="deploy the harness from this ref")
-    s.set_defaults(fn=cmd_init)
-
-    s = sub.add_parser("config", help="show or set config")
+    s = add("config", cmd_config, "show or set config")
     s.add_argument("key", nargs="?")
     s.add_argument("value", nargs="?")
-    s.set_defaults(fn=cmd_config)
-
-    s = sub.add_parser("deploy", help="deploy the harness from a ref (default: integration)")
+    s = add("deploy", cmd_deploy, "deploy the harness from a ref (default: integration)")
     s.add_argument("ref", nargs="?")
-    s.set_defaults(fn=cmd_deploy)
-
-    s = sub.add_parser("units", help="unit map: refresh | check | list | of PATH...")
+    s = add("units", cmd_units, "unit map: refresh | check | list | of PATH...")
     s.add_argument("action", choices=["refresh", "check", "list", "of"])
     s.add_argument("paths", nargs="*")
     s.add_argument("--report")
-    s.add_argument("--top", type=int, default=30)
-    s.set_defaults(fn=cmd_units)
-
-    s = sub.add_parser("claim", help="take | renew | release | list")
+    s.add_argument("--top", type=int, default=10)
+    s = add("claim", cmd_claim, "take | renew | release | list")
     s.add_argument("action", choices=["take", "renew", "release", "list"])
     s.add_argument("unit", nargs="?")
     s.add_argument("--agent", default=agent_default)
     s.add_argument("--branch")
     s.add_argument("--force", action="store_true", help="release someone else's claim (integrator)")
-    s.set_defaults(fn=cmd_claim)
-
-    s = sub.add_parser("start", help="claim a unit (or the best open one) and create its worktree")
+    s = add("start", cmd_start, "claim a unit (or the best open one) and create its worktree")
     s.add_argument("--agent", default=agent_default, required=not agent_default)
     s.add_argument("--unit")
     s.add_argument("--module", choices=["main", "game", "menus", "challenge"])
-    s.set_defaults(fn=cmd_start)
-
-    s = sub.add_parser("renew", help="renew this worktree's claims")
-    s.set_defaults(fn=cmd_renew)
-
-    s = sub.add_parser("handin", help="rebase onto integration and queue this branch for the gate")
+    add("renew", cmd_renew, "renew this worktree's claims")
+    s = add("check", cmd_check, "build and diff one function: one verdict line, detail in a file")
+    s.add_argument("function")
+    s.add_argument("--skip-build", action="store_true")
+    s = add("handin", cmd_handin, "rebase onto integration and queue this branch for the gate")
     s.add_argument("-m", "--message")
     s.add_argument("--tokens", type=int, help="tokens this session used, for metrics")
+    s.add_argument("--wait", action="store_true", help="run the gate now and print its verdict")
     s.add_argument("--branch", help="queue a branch with no dh worktree as is (e.g. astra-batch2)")
     s.add_argument("--agent", default=agent_default, help="claim owner for --branch")
-    s.set_defaults(fn=cmd_handin)
-
-    s = sub.add_parser("gate", help="process the hand-in queue")
-    s.set_defaults(fn=cmd_gate)
-
-    s = sub.add_parser("approve", help="(user) approve protected harness changes on a branch")
+    s = add("gate", cmd_gate, "process the hand-in queue")
+    s.add_argument("--wait", action="store_true", help="wait for the lock instead of exiting busy")
+    s = add("approve", cmd_approve, "(user) approve protected harness changes on a branch")
     s.add_argument("branch")
-    s.set_defaults(fn=cmd_approve)
-
-    s = sub.add_parser("status", help="integration, queue, rejections, claims")
-    s.set_defaults(fn=cmd_status)
-
+    s = add("status", cmd_status, "one-line summary (--all lists claims and rejections)")
+    s.add_argument("--agent", default=agent_default)
+    s.add_argument("--all", action="store_true")
     for name, fn, what in (("issue", cmd_issue, "a problem with the harness itself"),
                            ("request", cmd_request, "a change to a shared file, for the integrator")):
-        s = sub.add_parser(name, help=f"new | list | show | close: {what}")
+        s = add(name, fn, f"new | list | show | close: {what}")
         s.add_argument("action", choices=["new", "list", "show", "close"])
         s.add_argument("title", nargs="?", default="")
         s.add_argument("-b", "--body")
         s.add_argument("--agent", default=agent_default or "unknown")
         s.add_argument("--all", action="store_true")
-        s.set_defaults(fn=fn)
-
-    s = sub.add_parser("block", help="mark a unit blocked (skipped by `next`)")
+    s = add("block", cmd_block, "mark a unit blocked (skipped by `start`)")
     s.add_argument("unit")
     s.add_argument("reason", nargs="?")
     s.add_argument("--remove", action="store_true")
-    s.set_defaults(fn=cmd_block)
-
-    s = sub.add_parser("astra", help="seed | release claims for Astra's queue")
+    s = add("astra", cmd_astra, "seed | release claims for Astra's queue")
     s.add_argument("action", choices=["seed", "release"])
     s.add_argument("--queue", default="/home/plex/repos/mssb-dtk-astra/.scratch/queue.txt")
-    s.set_defaults(fn=cmd_astra)
 
     a = p.parse_args(argv)
     if not getattr(a, "fn", None):
         p.print_help()
         return 0
-    if hasattr(a, "agent") and a.cmd in ("claim",) and a.action != "list" and not a.agent:
-        p.error("--agent (or DH_AGENT) required")
     try:
-        a.fn(a)
+        return a.fn(a) or 0
     except common.DhError as e:
-        print(f"dh: {e}", file=sys.stderr)
-        return 1
-    return 0
+        msg = str(e).strip().splitlines()
+        E("error", cmd=a.cmd, why=msg[0][:300] if msg else "")
+        if len(msg) > 1:
+            print("\n".join(msg[1:8]), file=sys.stderr)
+        return e.exit_code

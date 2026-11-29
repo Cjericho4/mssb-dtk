@@ -84,6 +84,19 @@ def start(cfg, state, umap, agent, unit=None, module=None):
     return unit, branch, wt
 
 
+def prior_work(cfg, state, unit):
+    """Rejected or unfinished branches other agents left on this unit."""
+    out = []
+    tail = "/" + common.slug(unit)
+    for ref in common.git(["for-each-ref", "--format=%(refname:short)", "refs/heads/w/"], cwd=cfg["base_checkout"]).split():
+        if ref.endswith(tail):
+            n = common.git(["rev-list", "--count", f"{cfg['integration_branch']}..{ref}"], cwd=cfg["base_checkout"])
+            if n != "0":
+                rej = os.path.join(state, "rejected", ref.replace("/", "_") + ".md")
+                out.append((ref, int(n), rej if os.path.exists(rej) else None))
+    return out
+
+
 def here(cwd=None):
     root = common.repo_root(cwd)
     info = common.read_json(os.path.join(root, MARKER))
@@ -119,11 +132,11 @@ def handin(cfg, state, cwd=None, message=None, tokens=None):
     head = common.git(["rev-parse", "HEAD"], cwd=root)
     item = {"branch": branch, "agent": agent, "head": head, "time": common.now(), "message": message, "tokens": tokens,
             "units": sorted(claims.by_branch(state, branch))}
-    path = os.path.join(state, "queue", f"{int(common.now() * 1000)}-{common.slug(branch).replace('/', '_')}.json")
+    path = os.path.join(state, "queue", f"{int(common.now() * 1000)}-{branch.replace('/', '_')}.json")
     common.write_json(path, item)
     for u in item["units"]:
         claims.update(state, u, agent, status="handed-in", head=head)
-    rej = os.path.join(state, "rejected", common.slug(branch).replace("/", "_") + ".md")
+    rej = os.path.join(state, "rejected", branch.replace("/", "_") + ".md")
     if os.path.exists(rej):
         os.remove(rej)
     return item

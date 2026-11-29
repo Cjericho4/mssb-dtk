@@ -4,6 +4,7 @@ State lives in <git common dir>/dh/, which every worktree of the repo shares, so
 the hand-in queue and rejections are visible to all agents at once and never need merging.
 """
 import json
+import re
 import os
 import subprocess
 import sys
@@ -40,7 +41,12 @@ DEFAULT_CONFIG = {
 
 
 class DhError(Exception):
-    pass
+    exit_code = 1
+
+
+class Conflict(DhError):
+    """Someone else holds what you asked for (a claim, the last open unit)."""
+    exit_code = 4
 
 
 def run(cmd, cwd=None, check=True, capture=True, env=None):
@@ -129,3 +135,27 @@ def read_json(path, default=None):
 def say(*a):
     print(*a)
     sys.stdout.flush()
+
+
+# ---- output contract: one line per command, key=value, detail in files; exit code = outcome ----
+EXIT = {"ok": 0, "error": 1, "rejected": 2, "empty": 3, "busy": 3, "conflict": 4, "diff": 5, "build-error": 6}
+
+
+def _val(v):
+    s = str(v)
+    return s if s and not any(c in s for c in " \t\"=") else '"' + s.replace('"', "'") + '"'
+
+
+def emit(_name, /, **kv):
+    """Print the command's single result line: `cmd k=v k=v`. Values with spaces are quoted."""
+    say(" ".join([_name] + [f"{k}={_val(v)}" for k, v in kv.items() if v is not None]))
+
+
+def first_error(text, max_lines=6):
+    """The first compiler/build error block, capped: what an agent needs to act, not the whole log."""
+    lines = text.splitlines()
+    for i, l in enumerate(lines):
+        if re.search(r"\bError\b|\berror:|FAILED|Traceback", l):
+            start = max(0, i - 3) if "Error" in l else i
+            return "\n".join(lines[start:start + max_lines])
+    return "\n".join(lines[-max_lines:])

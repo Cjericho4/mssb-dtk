@@ -11,3 +11,7 @@
 
 # decomp-toolkit writes files with LF
 config/**/*.txt  text eol=lf
+
+# Append-only logs every worker writes: keep both sides on merge/rebase (dh harness)
+queue.log           merge=union
+working_progress.md merge=union

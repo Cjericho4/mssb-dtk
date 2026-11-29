@@ -17,7 +17,10 @@ sys.path.insert(0, os.path.dirname(HERE))
 from dh import claims, common, gate, units, worker  # noqa: E402
 
 FAKE_BUILD = r'''
-import json, os, sys
+import json, os, subprocess, sys
+os.makedirs("build/GYQE01", exist_ok=True)
+integ = subprocess.run(["git", "rev-parse", "integration"], stdout=subprocess.PIPE, text=True).stdout.strip()
+open("build/integ_at_build.txt", "w").write(integ)
 units = {"a": "src/Unknown/a.c", "b": "src/Unknown/b.c"}
 for src in units.values():
     if "BROKEN" in open(src).read():
@@ -234,7 +237,7 @@ class TestGate(Fixture):
         res = self.run_gate()[0]
         self.assertEqual(res["result"], "accepted", res)
         self.assertFalse(os.path.exists(wt))
-        self.assertIn("deployed harness", " ".join(res["notes"]))
+        self.assertTrue(any(n.startswith("deployed=") for n in res["notes"]))
         self.assertTrue(os.path.islink(os.path.join(self.state, "deploy", "current")))
 
     def test_failing_harness_test_rejected(self):
@@ -269,12 +272,6 @@ class TestGate(Fixture):
         self.assertEqual(res["result"], "accepted", res)
         self.assertEqual(claims.get(self.state, "main/Unknown/b")["agent"], "astra")
 
-    def test_external_handin_out_of_scope(self):
-        sh("git branch astra-y integration", self.repo)
-        sh("git checkout -q astra-y && echo 'int a5;' >> src/Unknown/a.c && git commit -qam astra && git checkout -q main", self.repo)
-        worker.handin_external(self.cfg, self.state, "astra-y", "astra")
-        self.assertEqual(self.run_gate()[0]["step"], "scope")
-
     def test_wrapper_runs_deployed_copy(self):
         from dh import deploy
         # deploy this real harness into the fixture state, then call the wrapper without DH_DEV
@@ -286,7 +283,7 @@ class TestGate(Fixture):
         env.pop("DH_DEV", None)
         out = subprocess.run([os.path.join(real, "bin", "dh"), "status"], cwd=self.repo, env=env, text=True,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout
-        self.assertIn("integration integration @", out)
+        self.assertIn("status integration=", out)
         self.assertEqual(deploy.current(self.state), "manual")
 
     def test_two_gate_runs(self):
@@ -300,6 +297,101 @@ class TestGate(Fixture):
             fcntl.flock(lock, fcntl.LOCK_UN)
             lock.close()
             os.remove(os.path.join(self.state, "queue", "1-x.json"))
+
+
+class TestContract(Fixture):
+    def cli(self, *argv):
+        import contextlib
+        import io
+        from dh import cli
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = cli.main(list(argv))
+        return code, buf.getvalue().strip().splitlines()
+
+    def test_integration_unmoved_during_build(self):
+        prev = sh("git rev-parse integration", self.repo).strip()
+        branch, wt = self.worker("ag1", "main/Unknown/a")
+        self.commit(wt, "src/Unknown/a.c", "int a1;\n", append=True)
+        self.handin(wt)
+        self.assertEqual(self.run_gate()[0]["result"], "accepted")
+        seen = open(os.path.join(self.cfg["gate_worktree"], "build/integ_at_build.txt")).read().strip()
+        self.assertEqual(seen, prev)
+        self.assertNotEqual(sh("git rev-parse integration", self.repo).strip(), prev)
+
+    def test_external_touching_shared_files_accepted(self):
+        sh("git branch astra-z integration", self.repo)
+        sh("git checkout -q astra-z && echo z >> config/splits.txt && echo 'int b7;' >> src/Unknown/b.c && git commit -qam astra && git checkout -q main", self.repo)
+        worker.handin_external(self.cfg, self.state, "astra-z", "astra")
+        self.assertEqual(self.run_gate()[0]["result"], "accepted")
+
+    def test_free_log_appends_do_not_conflict(self):
+        with open(os.path.join(self.repo, ".gitattributes"), "w") as f:
+            f.write("queue.log merge=union\n")
+        open(os.path.join(self.repo, "queue.log"), "w").write("start\n")
+        sh("git add -A && git commit -qm attrs && git branch -f integration main", self.repo)
+        b1, w1 = self.worker("ag1", "main/Unknown/a")
+        b2, w2 = self.worker("ag2", "main/Unknown/b")
+        self.commit(w1, "queue.log", "COMPLETED a\n", append=True)
+        self.commit(w2, "queue.log", "COMPLETED b\n", append=True)
+        self.handin(w1)
+        self.assertEqual(self.run_gate()[0]["result"], "accepted")
+        self.handin(w2)
+        self.assertEqual(self.run_gate()[0]["result"], "accepted")
+        log = sh("git show integration:queue.log", self.repo)
+        self.assertIn("COMPLETED a", log)
+        self.assertIn("COMPLETED b", log)
+
+    def test_update_branch_needs_ancestor(self):
+        self.cfg["update_branch"] = "main"
+        sh("echo extra > extra.txt && git add extra.txt && git commit -qm 'main only'", self.repo)
+        branch, wt = self.worker("ag1", "main/Unknown/a")
+        self.commit(wt, "src/Unknown/a.c", "int a1;\n", append=True)
+        self.handin(wt)
+        res = self.run_gate()[0]
+        self.assertIn("update_skipped=main_has_commits_not_in_integration", res["notes"])
+        self.assertIn("main only", sh("git log -1 --format=%s main", self.repo))
+
+    def test_one_line_outputs_and_exit_codes(self):
+        os.environ["DH_AGENT"] = "ag1"
+        try:
+            code, out = self.cli("start", "--agent", "ag1", "--unit", "main/Unknown/a")
+            self.assertEqual((code, len(out)), (0, 1), out)
+            wt = dict(kv.split("=", 1) for kv in out[0].split()[1:])["worktree"]
+            code, out = self.cli("start", "--agent", "ag2", "--unit", "main/Unknown/a")
+            self.assertEqual((code, len(out)), (4, 1), out)
+            self.commit(wt, "src/Unknown/a.c", "BROKEN\n", append=True)
+            old = os.getcwd()
+            os.chdir(wt)
+            try:
+                code, out = self.cli("handin", "--wait")
+            finally:
+                os.chdir(old)
+            self.assertEqual((code, len(out)), (2, 1), out)
+            self.assertIn("step=build", out[0])
+            code, out = self.cli("status", "--agent", "ag1")
+            self.assertEqual((code, len(out)), (0, 1), out)
+            self.assertIn("my_rejections=", out[0])
+            code, out = self.cli("gate")
+            self.assertEqual(out, ["gate queue=0"])
+            # no tools/feedback_diff.py in the fixture: still one line, not a traceback
+            code, out = self.cli("check", "a0", "--skip-build")
+            self.assertEqual(len(out), 1, out)
+            self.assertTrue(out[0].startswith("check function=a0"), out)
+        finally:
+            os.environ.pop("DH_AGENT", None)
+
+
+class TestCheck(unittest.TestCase):
+    def test_classify(self):
+        from dh import check
+        regs = ("Line 26: Mismatch\n  Target: addi r7, r4, x@l\n  Current: addi r8, r4, x@l\n"
+                "  -> Operand mismatch. Target args: ['r7', 'r4', \"{'reloc': True}\"], Your args: ['r8', 'r4', \"{'reloc': True}\"]\n")
+        self.assertEqual(check.classify(regs), ("diff", 1, "registers"))
+        other = regs + "Line 30: Mismatch\n  Target: li r3, 1\n  Current: <missing>\n"
+        self.assertEqual(check.classify(other)[0:2], ("diff", 2))
+        self.assertNotEqual(check.classify(other)[2], "registers")
+        self.assertEqual(check.classify("MATCH! Standardized assembly is identical."), ("match", 0, None))
 
 
 if __name__ == "__main__":
