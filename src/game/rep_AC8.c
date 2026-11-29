@@ -4396,8 +4396,45 @@ f32 fn_3_52084(s32 idx, f32 x, f32 z) {
 }
 
 // .text:0x000522E0 size:0x280 mapped:0x80691374
-void fn_3_522E0(void) {
-    return;
+// Predicts where a fielder running along (dirX, dirZ) will be after the given number of
+// frames, ramping its speed up to top speed first; also returns the distance covered.
+void fn_3_522E0(s32 idx, f32 dirX, f32 dirZ, s32 frames, f32* outX, f32* outZ, f32* outDist) {
+    Fielder* f = &g_Fielders[idx];
+    f32 total = 0.0f;
+    f32 speed = f->unk50;
+    f32 unitX;
+    f32 unitZ;
+    f32 len;
+    s32 i;
+    s16 angle;
+
+    if (0.0f == dirX && 0.0f == dirZ) {
+        *outX = f->pos[0];
+        *outZ = f->pos[2];
+        *outDist = total;
+        return;
+    }
+    len = dolsqrtf2(dirX * dirX + dirZ * dirZ);
+    unitX = dirX / len;
+    unitZ = dirZ / len;
+    /* A fielder already moving that has to turn more than 0x2A8 angle units starts from rest. */
+    angle = fn_3_9FB8C(unitX, unitZ);
+    if (!(f->unk50 < 0.05f) && f->unk19A >= 0 && fn_3_9FCF8(angle, f->unk19A) > 0x2A8) {
+        speed = 0.0f;
+    }
+    for (i = 0; i <= f->unk1D1; i++) {
+        speed += f->unk5C;
+        if (speed > f->unk58) {
+            total += f->unk58;
+            break;
+        }
+        total += speed;
+    }
+    frames -= i + 1;
+    total += f->unk58 * frames;
+    *outDist = total;
+    *outX = unitX * total + f->pos[0];
+    *outZ = unitZ * total + f->pos[2];
 }
 
 // .text:0x00052560 size:0x17C mapped:0x806915F4
