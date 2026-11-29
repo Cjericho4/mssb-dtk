@@ -1,0 +1,7 @@
+fn_1_1E90C handles mode 0. The native selector array at 10668 contains one pointer to fn_1_1DE60. The native draw callback array at 1066C contains one pointer to fn_1_1DE5C. The native parameter count at 10670 is four. The descriptor bank begins at 10674.
+
+The retail menu cycles a mode index modulo eight. For modes 1 through 7, the original dispatch computes a word offset into each table without a bounds check. The decoded data provides no corresponding entries. Reachability of those modes during play remains unverified. The draft accepts the native mode 0 controls. When called with an index outside mode 0, the draft returns the existing selection before it reads a callback or count. This is a partial reconstruction.
+
+fn_1_23098 stores its frustum intersections, clipping vectors, and matrices at verified relative locations in one workspace. The earlier independent draft has fewer instruction differences. Keep both until the target loop and register allocation can be explained.
+
+Fable recorded a native compilation for each function. Its cumulative historical number of C candidates was not stated. This pass built one updated candidate for each function and independently replayed both patches.

@@ -1,0 +1,73 @@
+diff --git a/src/challenge/rep_7730.c b/src/challenge/rep_7730.c
+index d969e248..83b5c19f 100644
+--- a/src/challenge/rep_7730.c
++++ b/src/challenge/rep_7730.c
+@@ -326,7 +326,67 @@ void fn_1_1E8C0(s32 arg) {
+ }
+ 
+ // .text:0x0001E90C size:0x6E8
+-s16 fn_1_1E90C(s16 selected, u16 buttons, u16 held, u16 pressed) {
++/* Edit the supported preview mode and apply its lighting and normal controls. */
++s16 fn_1_1E90C(s16 selected, u16 held, u16 triggered, u16 pressed) {
++    f32 a = ((ChallengeScene*)lbl_803CC1B8)->parameters[0];
++    f32 b = ((ChallengeScene*)lbl_803CC1B8)->parameters[1];
++    f32 c = ((ChallengeScene*)lbl_803CC1B8)->parameters[2];
++    f32 d = ((ChallengeScene*)lbl_803CC1B8)->parameters[3];
++    f32 e = ((ChallengeScene*)lbl_803CC1B8)->parameters[4];
++    s16 next;
++    /* There is one physical selector. The retail switch can set the index to 1..7,
++     * and the original dispatch does not check the bounds of that table. */
++    if (((ChallengeScene*)lbl_803CC1B8)->mode28 != 0) return selected;
++    next = lbl_1_data_10668[((ChallengeScene*)lbl_803CC1B8)->mode28](selected - 8, held, triggered, pressed) + 8;
++    if (selected != next) {
++        s32 count = lbl_1_data_10670[((ChallengeScene*)lbl_803CC1B8)->mode28] + 8;
++        selected = (next + count) % count;
++    } else if (triggered & 0x100) {
++        switch (selected) {
++        case 0: break;
++        case 1:
++            fn_800385F0(&lbl_1_bss_6BF4,
++                ((ChallengeScene*)lbl_803CC1B8)->parameters[0],
++                ((ChallengeScene*)lbl_803CC1B8)->parameters[1],
++                ((ChallengeScene*)lbl_803CC1B8)->parameters[2],
++                ((ChallengeScene*)lbl_803CC1B8)->parameters[3]);
++            lbl_1_bss_6BF4.time += 2;
++            lbl_1_bss_6BF4.angle = -((ChallengeScene*)lbl_803CC1B8)->parameters[4];
++            ((ChallengeScene*)lbl_803CC1B8)->flags2C &= ~2;
++            ((ChallengeScene*)lbl_803CC1B8)->flags2C |= 2;
++            break;
++        case 2: ((ChallengeScene*)lbl_803CC1B8)->flags2C ^= 4; break;
++        }
++    } else if (pressed & 1) {
++        switch (selected) {
++        case 0: ((ChallengeScene*)lbl_803CC1B8)->mode28 = (((ChallengeScene*)lbl_803CC1B8)->mode28 + 7) % 8; break;
++        case 3: a = adjustChallengeNormal(held, 1, a, .0001f, .01f, .1f, 1, 10); break;
++        case 4: b = adjustChallengeNormal(held, 1, b, .0001f, .01f, .1f, 0, 1); break;
++        case 5: c = adjustChallengeNormal(held, 1, c, .0001f, .01f, .1f, 1, 10); break;
++        case 7: e = adjustChallengeNormal(held, 1, e, .0001f, .01f, .1f, 0, 10); break;
++        }
++    } else if (pressed & 2) {
++        switch (selected) {
++        case 0: ((ChallengeScene*)lbl_803CC1B8)->mode28 = (((ChallengeScene*)lbl_803CC1B8)->mode28 + 1) % 8; break;
++        case 3: a = adjustChallengeNormal(held, 0, a, .0001f, .01f, .1f, 1, 10); break;
++        case 4: b = adjustChallengeNormal(held, 0, b, .0001f, .01f, .1f, 0, 1); break;
++        case 5: c = adjustChallengeNormal(held, 0, c, .0001f, .01f, .1f, 1, 10); break;
++        case 6: d = adjustChallengeNormal(held, 0, d, .0001f, .01f, .1f, 0, 10); break;
++        case 7: e = adjustChallengeNormal(held, 0, e, .0001f, .01f, .1f, 0, 10); break;
++        }
++    } else if (pressed & 8) {
++        if (selected < 8) {
++            s32 count = lbl_1_data_10670[((ChallengeScene*)lbl_803CC1B8)->mode28];
++            selected = (count + selected + 7) % (count + 8);
++        }
++    } else if (pressed & 4) {
++        if (selected < 8) selected = (selected + 1) % (lbl_1_data_10670[((ChallengeScene*)lbl_803CC1B8)->mode28] + 8);
++    }
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[0] = a;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[1] = b;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[2] = c;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[3] = d;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[4] = e;
+     return selected;
+ }
+ 
