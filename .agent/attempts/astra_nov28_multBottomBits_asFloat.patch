@@ -1,0 +1,29 @@
+multBottomBits_asFloat — Both signed halfwords and the scale are recovered. The remaining differences concern floating-point registers and multiply operand order.
+
+--- a/include/Unknown/gap_8002244C.h
++++ b/include/Unknown/gap_8002244C.h
+@@ -222,7 +222,7 @@
+ void fn_800246D4(void);
+ void fn_800247E4(void);
+ void challengeStarRelatedInd(void);
+-void multBottomBits_asFloat(void);
++u32 multBottomBits_asFloat(u32 color, u32 factor);
+ void byteWiseMultiply(void);
+ s32 LERPToNewRange_Float(s32 value, s32 min, s32 max, s32 outMin, s32 outMax);
+ f32 LinearInterpolateToNewRange(f32 x, f32 inMin, f32 inMax, f32 outMin, f32 outMax);
+--- a/src/Unknown/gap_8002244C.c
++++ b/src/Unknown/gap_8002244C.c
+@@ -706,8 +706,11 @@
+ }
+
+ // .text:0x80024974 size:0x64
+-void multBottomBits_asFloat(void) {
+-    return;
++// Scales the low color byte by the factor’s low byte, keeping the upper three bytes.
++u32 multBottomBits_asFloat(u32 color, u32 factor) {
++    f32 scale = (s32)(factor & 0xFF) / 255.0f;
++    s32 channel = (s32)(color & 0xFF);
++    return (color & ~0xFFu) | (s32)(channel * scale);
+ }
+
+ // .text:0x800249D8 size:0x128

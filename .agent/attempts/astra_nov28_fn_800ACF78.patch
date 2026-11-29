@@ -1,0 +1,31 @@
+fn_800ACF78 — Four register differences remain when adjusting the current heap block.
+
+--- a/src/Unknown/gap_800A97D0.c
++++ b/src/Unknown/gap_800A97D0.c
+@@ -1383,14 +1383,18 @@
+ // Resizes the most recent low-end block to `size` bytes (rounded up to 4) and moves the arena
+ // start to its new end.
+ void fn_800ACF78(Gap800A97D0Block* block, u32 size) {
+-    /* Non-matching: registers only. */
+-    s32 base = block[-1].addr;
+-
+-    size = ((size + 3) & ~3) + ((s32)block - base);
+-    base += size; /* now the new arena start */
+-    lbl_803C7898.start = base;
+-    lbl_803C7898.size = lbl_803C7898.end - base;
+-    block[-1].size = size;
++    s32 base;
++    s32 start;
++    u32 reserved;
++    u32 padding;
++    base = block[-1].addr;
++    reserved = (size + 3) & ~3;
++    padding = (u32)block - base;
++    reserved += padding;
++    start = base + reserved;
++    lbl_803C7898.start = start;
++    lbl_803C7898.size = lbl_803C7898.end - start;
++    block[-1].size = reserved;
+ }
+
+ // .text:0x800ACFB0 size:0x20

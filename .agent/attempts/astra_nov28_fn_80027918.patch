@@ -1,0 +1,42 @@
+fn_80027918 — One instruction differs: the linked effect parameter store uses r4 instead of r3.
+
+--- a/include/Unknown/gap_80027918.h
++++ b/include/Unknown/gap_80027918.h
+@@ -43,7 +43,7 @@
+ void memcpy(Gap80027918Vec* dst, Gap80027918Vec* src, u32 size);
+ void PSVECSubtract(Gap80027918Vec* a, Gap80027918Vec* b, Gap80027918Vec* out);
+
+-void fn_80027918(void);
++void fn_80027918(u8 type, f32 y);
+ void fn_80027968(void);
+ /* Local views: light types are owned by gap_8001B200.h, the screen state by gap_80039AA8.h
+    (Gap80039AA8Screen) and the settings by gap_8001196C.h (Gap8001196CGameSettings). */
+--- a/src/Unknown/gap_80027918.c
++++ b/src/Unknown/gap_80027918.c
+@@ -1,8 +1,24 @@
+ #include "Unknown/gap_80027918.h"
+
+ // .text:0x80027918 size:0x50
+-void fn_80027918(void) {
+-    return;
++// Sets the vertical position of every effect node of the requested type.
++static inline Gap80027918Node* nextEffectOfType(Gap80027918Node* from, u8 type) {
++    if (from == NULL) {
++        from = (Gap80027918Node*)&lbl_803CBC84;
++    }
++    while ((from = from->next) != NULL) {
++        if (from->type == type) {
++            break;
++        }
++    }
++    return from;
++}
++
++void fn_80027918(u8 type, f32 y) {
++    Gap80027918Node* node = NULL;
++    while ((node = nextEffectOfType(node, type)) != NULL) {
++        node->pos.y = y;
++    }
+ }
+
+ // .text:0x80027968 size:0xBC4

@@ -1,0 +1,78 @@
+fn_800E2AB0 — The plane decoder handles the top and bottom edge separately. The outstanding differences are stack layout and allocation of the sample cursor and stride.
+
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -55,11 +55,12 @@
+ } MovieBlockWindow;
+ void fn_800E2898(struct MovieDecoder* decoder, u8* dst, s32 stride, MovieBlockWindow* window);
+ void fn_800E29DC(struct MovieDecoder* decoder, u8* dst, s32 stride, MovieBlockWindow* window, s32 columns);
+-void fn_800E2AB0(void);
++void fn_800E2AB0(struct MovieDecoder* decoder, s32 plane, u8* dst);
+ typedef struct MoviePlaneLayout {
+     u8 _pad0[4];
+-    s32 initialRange;
+-    u8 _pad8[4];
++    const MovieBlockSample* samples;
++    u16 columns;
++    u16 rows;
+     u16 width;
+     u8 _padE[0x1A];
+     u16 stride;
+@@ -68,8 +69,13 @@
+     u8 hShift, vShift, sampleStep, rowScale;
+     u8 _pad34[4];
+ } MoviePlaneLayout;
++struct MovieDecoder {
++    MoviePlaneLayout planes[3];
++};
+ typedef struct MoviePlaneState {
+-    s32 offset, limit, rangeStart, rangeEnd;
++    s32 offset, limit;
++    const MovieBlockSample* rangeStart;
++    const MovieBlockSample* rangeEnd;
+     u8* current;
+     u8 _pad14[8];
+     u8* previous;
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -145,8 +145,29 @@
+ }
+
+ // .text:0x800E2AB0 size:0xDC
+-void fn_800E2AB0(void) {
+-    return;
++/* Decode one plane from top to bottom, extending the first and last block rows. */
++void fn_800E2AB0(struct MovieDecoder* decoder, s32 plane, u8* dst) {
++    MoviePlaneLayout* layout = &decoder->planes[plane];
++    MovieBlockWindow window;
++    s32 columns;
++    s32 stride = layout->stride;
++    s32 step;
++    s32 remaining;
++    columns = layout->columns;
++    step = stride * 4;
++
++    window.plane = plane;
++    window.current = window.above = layout->samples;
++    window.below = layout->samples + layout->width;
++    fn_800E29DC(decoder, dst, stride, &window, columns);
++    dst += step;
++    window.above = layout->samples;
++    for (remaining = layout->rows - 2; remaining > 0; remaining--) {
++        fn_800E29DC(decoder, dst, stride, &window, columns);
++        dst += step;
++    }
++    window.below = window.current;
++    fn_800E29DC(decoder, dst, stride, &window, columns);
+ }
+
+ // .text:0x800E2B8C size:0x8C
+@@ -160,7 +181,7 @@
+         plane->current = current;
+         plane->previous = previous;
+         plane->next = next;
+-        plane->rangeEnd = plane->rangeStart = layout->initialRange;
++        plane->rangeEnd = plane->rangeStart = layout->samples;
+         plane->blockWidth = 8 >> layout->hShift;
+         plane->blockStride = (8 >> layout->vShift) * layout->stride;
+         plane->sampleStep = layout->sampleStep;
