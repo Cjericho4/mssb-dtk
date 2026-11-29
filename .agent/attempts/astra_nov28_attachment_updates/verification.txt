@@ -1,0 +1,11 @@
+Each patch is an independent work-in-progress candidate. Apply it to its listed Git revision.
+The GYQE01 build and assembly comparison succeeded for each entry. No candidate lost an existing exact function.
+The percentage is the objdiff score. The difference count is the number of lines reported by feedback_diff.py.
+
+fn_1_CDC8 | 0.45% to 76.07% | 112 differences | 6b7527e4bd05
+Refreshes hand or glove geometry for the selected character from two bone pairs, the current item visibility and preview animation category. Both models are selected through the physical attachment actor array. The native comparison falls from the original 146 differences to 112. Branch layout and live registers around the node search still differ.
+
+fn_1_ECF8 | 0.48% to 90.11% | 71 differences | 6b7527e4bd05
+Attaches the selected hand or glove model to either available bone, then copies the two 92-byte templates into the selected model’s 212-byte attachment record. Reads the original character availability array and the live bone IDs. The native comparison falls from 95 differences to 71. Relative addressing of the enabled-character lookup, the indexed slot field and register allocation for attachments still differ.
+
+The original report identified one or more compiling bodies for each function but gave no total. Each body was revalidated once against the recovered physical actor and template storage. The native and rebuilt BSS objects retained all 22 original labels across 14,720 bytes.
