@@ -2008,8 +2008,66 @@ s32 fn_3_378B4(void) {
 }
 
 // .text:0x00038000 size:0x234 mapped:0x80677094
+// Assigns the fielder for a ball hit toward the outfield from its angle around home: the corner
+// outfielder on that side, or whoever is positioned for the ball's path a little ahead
+// (further ahead and with less depth margin the faster the ball travels).
 void fn_3_38000(void) {
-    return;
+    s32 angle = g_Ball.ballAngleFromHome;
+    f32 margin = 5.0f;
+    s32 frame = 30;
+    s32 corner = 0;
+    s32 fielder;
+    f32 excess;
+    f32 depth;
+
+    if (angle >= 0x800) {
+        fielder = 1;
+    } else {
+        if (angle < 0x300 && (angle < g_Fielders[2].unk180 || fn_3_9FCF8(angle, g_Fielders[3].unk180) >= 0x100)) {
+            corner = 8;
+            depth = g_Fielders[2].unk70;
+        } else if (angle > 0x500 &&
+                   (angle >= g_Fielders[4].unk180 || fn_3_9FCF8(angle, g_Fielders[5].unk180) >= 0x100)) {
+            corner = 6;
+            depth = g_Fielders[4].unk70;
+        } else if (angle < g_Fielders[3].unk180) {
+            if (g_Fielders[3].unk70 >= g_Fielders[2].unk70) {
+                depth = g_Fielders[3].unk70;
+            } else {
+                depth = g_Fielders[2].unk70;
+            }
+        } else if (angle >= g_Fielders[5].unk180) {
+            if (g_Fielders[5].unk70 >= g_Fielders[4].unk70) {
+                depth = g_Fielders[5].unk70;
+            } else {
+                depth = g_Fielders[4].unk70;
+            }
+        } else {
+            if (g_Fielders[3].unk70 >= g_Fielders[5].unk70) {
+                depth = g_Fielders[3].unk70;
+            } else {
+                depth = g_Fielders[5].unk70;
+            }
+        }
+        if (g_Ball.ballVelocity > 0.3f) {
+            excess = g_Ball.ballVelocity - 0.3f;
+            margin -= 10.0f * excess;
+            frame = 30 + (s32)(100.0f * excess);
+        }
+        if (depth + margin > g_Ball.ballDistanceFromHome) {
+            fielder = fn_3_378B4();
+        } else {
+            fielder = fn_3_361D8(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+                                 g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
+            if (corner == 8 && fielder == 3) {
+                fielder = 8;
+            }
+            if (corner == 6 && fielder == 5) {
+                fielder = 6;
+            }
+        }
+    }
+    fn_3_38790(fielder, 0);
 }
 
 // .text:0x00038234 size:0xD0 mapped:0x806772C8
