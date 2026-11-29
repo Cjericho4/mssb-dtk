@@ -127,7 +127,10 @@ typedef struct Rep10C0State {
     u8 _pad19784A[0xB];
     u8 cameraEnabled; /* 0x197855 */
     u8 unk197856;
-    u8 _pad197857[0xC];
+    s8 unk_0x197857; /* slot unkA that plays in fn_2_25524 */
+    u8 _pad197858;
+    u8 unk_0x197859; /* set when that slot's animation reaches its end frame */
+    u8 _pad19785A[9];
     s8 inputIndex; /* 0x197863 */
     u8 unk197864;
     u8 _pad197865[2];
