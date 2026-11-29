@@ -4,6 +4,8 @@
 typedef struct PitchBankLoadState {
     u8 reset;
     u8 pitching;
+    u8 _pad2;
+    u8 fielding;
 } PitchBankLoadState;
 extern PitchBankLoadState lbl_803CBC3C;
 
@@ -430,7 +432,23 @@ void fn_8001C528(void) {
 }
 
 // .text:0x8001C588 size:0xF4
-s32 fn_8001C588(s16 characterId) {
+/* Load track six for the character assigned to the second fielding slot. */
+s32 fn_8001C588(s32 characterId) {
+    if (lbl_803CBC3C.fielding == 0) {
+        if (lbl_803C6CF8.allowLoad != 1) goto notReady;
+        lbl_803CBC3C.fielding = 1;
+    }
+    if (lbl_803CBC3C.fielding == 1) {
+        ARAMTransfer(&lbl_803CB790[characterId * SUBFILE_TRACKS + 6], g_hugeAnimStruct.secondFielderBank, 0, NULL);
+        lbl_803CBC3C.fielding = 2;
+    } else if (lbl_803CBC3C.fielding == 2 && lbl_803C6CF8.allowLoad == 1) {
+        ANIMGet(g_hugeAnimStruct.secondFielderBank);
+        if (g_hugeAnimStruct.slotPtrs[1]->slotTables[4] == NULL)
+            g_hugeAnimStruct.slotPtrs[1]->slotTables[4] = (struct Gap8001196CSlotTable*)g_hugeAnimStruct.secondFielderBank;
+        return 1;
+    }
+notReady:
+    lbl_803CBC3C.reset = 0;
     return 0;
 }
 
