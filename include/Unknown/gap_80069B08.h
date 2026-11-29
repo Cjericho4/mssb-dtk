@@ -3,9 +3,9 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/gx.h"
-#include "game/textureHeader.h"
+#include "C3/textureArchive.h"
 typedef GXRenderModeObj Gap80069B08RenderMode;
-typedef struct Gap80069B08Textures { u16 count; u16 pad; TextureHeader headers[1]; } Gap80069B08Textures;
+typedef TextureArchiveHeader Gap80069B08Textures;
 void SetDisplayStateTexture(TextureHeader* texture, s32 map, s32 palette);
 #include "Dolphin/mtx.h"
 typedef struct Gap80069B08Draw {

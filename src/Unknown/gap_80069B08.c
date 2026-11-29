@@ -29,8 +29,8 @@ void fn_80069BDC(Gap80069B08Textures* textures, s32 image, f32 opacity, s32 over
     GXSetDispCopyYScale( (f32) lbl_80109250.xfbHeight / (f32) lbl_80109250.efbHeight);
     GXSetScissor(0, 0, 0x260, 0x1C0);
     GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
-    SetDisplayStateTexture(&textures->headers[image], 0, 0);
-    SetDisplayStateTexture(&textures->headers[overlay], 1, 1);
+    SetDisplayStateTexture(&textures->textures[image], 0, 0);
+    SetDisplayStateTexture(&textures->textures[overlay], 1, 1);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_U16, 0);
@@ -104,7 +104,7 @@ void fn_8006A194(Gap80069B08Textures* textures, s32 image, f32 opacity) {
     GXSetDispCopyYScale( (f32) lbl_80109250.xfbHeight / (f32) lbl_80109250.efbHeight);
     GXSetScissor(0, 0, 0x260, 0x1C0);
     GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
-    SetDisplayStateTexture(&textures->headers[image], 0, 0);
+    SetDisplayStateTexture(&textures->textures[image], 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_U16, 0);
@@ -148,7 +148,7 @@ void fn_8006A500(Gap80069B08Textures* textures, s32 image, f32 opacity) {
     GXSetDispCopyYScale( (f32) lbl_80109250.xfbHeight / (f32) lbl_80109250.efbHeight);
     GXSetScissor(0, 0, 0x260, 0x1C0);
     GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
-    SetDisplayStateTexture(&textures->headers[image], 0, 0);
+    SetDisplayStateTexture(&textures->textures[image], 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_U16, 0);
@@ -163,8 +163,8 @@ void fn_8006A500(Gap80069B08Textures* textures, s32 image, f32 opacity) {
     GXSetTevOrder(0, 0, 0, 4);
     GXSetTevOp(0, 0);
     GXSetNumTevStages(1);
-    halfWidth = (u32)textures->headers[image].width >> 1;
-    halfHeight = (u32)textures->headers[image].height >> 1;
+    halfWidth = (u32)textures->textures[image].width >> 1;
+    halfHeight = (u32)textures->textures[image].height >> 1;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     intensity = 255.0f * opacity;
     GXPosition3s16(304 - halfWidth, 224 - halfHeight, 0);
@@ -190,7 +190,7 @@ void fn_8006A824(Gap80069B08Textures* textures, s32 image, f32 opacity) {
     GXSetDispCopyYScale( (f32) lbl_80109250.xfbHeight / (f32) lbl_80109250.efbHeight);
     GXSetScissor(0, 0, 0x260, 0x1C0);
     GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
-    SetDisplayStateTexture(&textures->headers[image], 0, 0);
+    SetDisplayStateTexture(&textures->textures[image], 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_U16, 0);
