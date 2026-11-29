@@ -20,6 +20,7 @@ FREE_GLOBS = [
 UNIT_NOTES = re.compile(r"^\.agent/units/(.+)\.md$")
 HARNESS_PREFIX = "tools/harness/"
 SRC_EXT = (".c", ".cpp", ".cp", ".s")
+SMALL = 0x400
 
 
 class UnitMap:
@@ -87,6 +88,8 @@ def from_report(report_path):
             "functions": len(fns),
             "unmatched": len(unmatched),
             "unmatched_bytes": sum(int(f.get("size", 0)) for f in unmatched),
+            # quick wins: unmatched functions up to SMALL bytes, which is what an agent matches in a session
+            "small_unmatched": sum(1 for f in unmatched if int(f.get("size", 0)) <= SMALL),
             "data_sections": sorted({s.get("name") for s in u.get("sections", [])
                                      if s.get("name") not in (".text", ".init", "extab", "extabindex")}),
         }

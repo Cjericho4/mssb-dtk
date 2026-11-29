@@ -137,15 +137,16 @@ def blocked(state):
 
 
 def rank(umap, claimed, blocked_units):
-    """Open units, best first: most unmatched bytes, data already split counts 1.5x."""
+    """Open units, best first: most small unmatched functions (quick wins), data already split
+    counts 1.5x; unmatched bytes break ties and rank units with only large functions left."""
     rows = []
     for name, u in umap.units.items():
         if name in claimed or name in blocked_units or not u.get("source") or u.get("unmatched_bytes", 0) == 0:
             continue
         ready = 1.5 if u.get("data_sections") else 1.0
-        rows.append((u["unmatched_bytes"] * ready, name))
+        rows.append((u.get("small_unmatched", 0) * ready, u["unmatched_bytes"] * ready, name))
     rows.sort(reverse=True)
-    return [n for _, n in rows]
+    return [r[-1] for r in rows]
 
 
 def next_unit(state, umap, agent, branch_for, ttl_hours, module=None):

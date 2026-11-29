@@ -20,7 +20,7 @@ check line counts, so a change that makes output chattier fails them.
    and prints a ready-to-build worktree. Work only there. `dh units funcs` lists its unmatched
    functions, smallest first, with any saved attempt in `.agent/attempts/`.
 2. A unit is one source file plus its own headers and `.inc` files. Change those, any header under
-   `include/` or `src/` (see below), your unit's notes `.agent/units/<unit with / as __>.md`,
+   `include/` or `src/`, even one another unit owns (see below), your unit's notes `.agent/units/<unit with / as __>.md`,
    `.agent/lessons/`, `.agent/attempts/`, `queue.log` and `working_progress.md`.
 3. Match with `dh check <function>`: one verdict line, `result=match`, `result=build-error
    error="src/game/x.c:1990 function has no prototype"`, or `result=diff lines=6 kind=registers

@@ -66,12 +66,12 @@ def scope_violations(cfg, state, umap, item, paths):
         kind, unit = umap.unit_of(p)
         if kind == "free":
             continue
+        if kind in ("shared", "unit") and any(fnmatch.fnmatch(p, g) for g in cfg["worker_shared_globs"]):
+            continue  # headers: the build and no-lost-match check verify every unit that includes them
         if kind in ("notes", "unit") and unit in held:
             continue
         if kind in ("shared", "notes", "unit") and is_integrator:
             continue
-        if kind == "shared" and any(fnmatch.fnmatch(p, g) for g in cfg["worker_shared_globs"]):
-            continue  # shared headers: the build and no-lost-match check verify every unit that uses them
         why = {"unit": f"unit {unit} is not claimed by {branch}",
                "notes": f"notes of unit {unit}, which {branch} does not hold",
                "shared": "shared file (config, symbols, configure.py, harness): only the integrator changes it; "
