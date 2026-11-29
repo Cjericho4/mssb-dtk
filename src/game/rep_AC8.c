@@ -2795,8 +2795,79 @@ void fn_3_341E8(void) {
 }
 
 // .text:0x00034450 size:0x5F0 mapped:0x806734E4
+// Start of a ball in play (chase-assignment variant of fn_3_411AC): refreshes every fielder's
+// angle, distance from home and distance to the landing spot, runs the per-fielder set-up, then
+// picks the assignment routine from the ball's class and from which fielders are in states 1
+// to 3 (three mask bits per fielder). Batting practice only readies the pitcher.
 void fn_3_34450(void) {
-    return;
+    s32 i;
+    s32 a;
+    Fielder* f;
+    u64 mask = 0;
+
+    for (i = 0; i < 9; i++) {
+        f = &g_Fielders[i];
+        if (i == 1) {
+            f->unk182 = 0x400;
+        } else if (f->pos[0] == 0.0f) {
+            f->unk182 = 0x400;
+        } else {
+            a = 2048.0f * (f32)atan2(f->pos[2], f->pos[0]) / 3.1415927f;
+            if (a < 0) {
+                a += 0x800;
+            }
+            f->unk182 = a;
+        }
+        f->unk70 = dolsqrtf2(f->pos[0] * f->pos[0] + f->pos[2] * f->pos[2]);
+        f->unk80 = dolsqrtf2((g_Ball.landingSpotLocation.x - f->pos[0]) * (g_Ball.landingSpotLocation.x - f->pos[0]) +
+                             (g_Ball.landingSpotLocation.z - f->pos[2]) * (g_Ball.landingSpotLocation.z - f->pos[2]));
+        if (i == 1) {
+            fn_3_4F504(1);
+        } else {
+            fn_3_4FB34(i);
+        }
+        if (f->unk1DD == 1) {
+            mask |= 4 << (i * 3);
+        } else if (f->unk1DD == 2) {
+            mask |= 2 << (i * 3);
+        } else if (f->unk1DD == 3) {
+            mask |= 1 << (i * 3);
+        }
+    }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
+        g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BATTING) {
+        setFielderReadyAction(0, 0x15);
+        return;
+    }
+    if (g_Ball.lineDriveThroughPitcherInd != 0) {
+        fn_3_32810();
+    } else if (g_Ball.hitClassification3 == 7 || g_Ball.hitClassification3 == 8) {
+        fn_3_329A4();
+    } else if ((mask & 0x3FFFF) == 0 || (g_Ball.landingSpotZoneAwayFromHome == 4 && g_Ball.maxYOfHit > 8.0f)) {
+        if (g_Ball.maxYOfHit < 5.0f) {
+            fn_3_334EC(1);
+            fn_3_33088();
+            readyFielderIfValid(g_FieldingLogic.unkB2, 0x16);
+            fn_3_4C9C8();
+            fn_3_47778();
+            fn_3_4A124();
+        } else {
+            fn_3_341E8();
+        }
+    } else if ((mask & 0x2DB6D) != 0) {
+        fn_3_334EC(0);
+    } else if ((mask & 0x12480) != 0) {
+        fn_3_334EC(1);
+        fn_3_33088();
+        readyFielderIfValid(g_FieldingLogic.unkB2, 0x16);
+        fn_3_4C9C8();
+        fn_3_47778();
+        fn_3_4A124();
+    } else if ((mask & 2) != 0) {
+        fn_3_334EC(0);
+    }
+    g_FieldingLogic.unkB8 = g_FieldingLogic.unkB2;
+    g_FieldingLogic.unkBA = g_FieldingLogic.unkB4;
 }
 
 // .text:0x00034A40 size:0x12E8 mapped:0x80673AD4
