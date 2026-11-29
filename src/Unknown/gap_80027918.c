@@ -110,13 +110,33 @@ void fn_8002B7F8(void) {
 }
 
 // .text:0x8002BC84 size:0x64C
-void fn_8002BC84(void) {
+/* Keep this call out of line while the original emitter initializer is a stub. */
+#pragma dont_inline on
+void fn_8002BC84(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params) {
     return;
 }
+#pragma dont_inline reset
 
 // .text:0x8002C2D0 size:0x29C
-void fn_8002C2D0(void) {
-    return;
+void fn_8002C2D0(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params) {
+    Gap80032038PoolSlot temporary;
+    Gap80032038Obj* existing;
+    Gap80032038Obj* obj;
+
+    existing = findParticleObject(5);
+    if (existing != NULL) {
+        obj = takeParticleChain((Gap80032038Obj*)&temporary, params->count, TRUE);
+        if (obj != NULL) {
+            fn_8002BC84(obj, position, axis, params);
+            appendParticleChain(existing, obj);
+        }
+    } else {
+        obj = createParticleObject(fn_80031034, 17, 0, params->count, TRUE, 5);
+        if (obj != NULL) {
+            ((Gap80032038PoolSlot*)obj)->mode = 0;
+            fn_8002BC84(obj, position, axis, params);
+        }
+    }
 }
 
 // .text:0x8002C56C size:0x864
