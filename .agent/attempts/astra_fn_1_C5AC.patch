@@ -1,79 +1,199 @@
+diff --git a/config/GYQE01/challenge/symbols.txt b/config/GYQE01/challenge/symbols.txt
+--- a/config/GYQE01/challenge/symbols.txt
++++ b/config/GYQE01/challenge/symbols.txt
+@@ -2148,7 +2148,11 @@
+ lbl_1_data_F568 = .data:0x0000F568; // type:object size:0x4 align:4 data:float
+ lbl_1_data_F56C = .data:0x0000F56C; // type:object size:0x2 data:2byte
+ lbl_1_data_F56E = .data:0x0000F56E; // type:object size:0x2 data:2byte
+-lbl_1_data_F570 = .data:0x0000F570; // type:object size:0x18 align:4
++lbl_1_data_F570 = .data:0x0000F570; // type:object size:0x4 align:4 data:float
++previewBackground = .data:0x0000F574; // type:object size:0x4 scope:local
++previewFarPlane = .data:0x0000F578; // type:object size:0x4 scope:local data:float
++previewDepth = .data:0x0000F57C; // type:object size:0x4 scope:local data:float
++previewGradient = .data:0x0000F580; // type:object size:0x8 scope:local
+ jumptable_1_data_F588 = .data:0x0000F588; // type:object size:0x64 scope:local
+ jumptable_1_data_F5EC = .data:0x0000F5EC; // type:object size:0x64 scope:local
+ jumptable_1_data_F650 = .data:0x0000F650; // type:object size:0x20 scope:local
+diff --git a/include/challenge/rep_0610_preview_sequences.inc b/include/challenge/rep_0610_preview_sequences.inc
+--- a/include/challenge/rep_0610_preview_sequences.inc
++++ b/include/challenge/rep_0610_preview_sequences.inc
+@@ -43,14 +43,6 @@
+     u8 fields[16];
+     const char* labels[3];
+ } ChallengeEffectControls;
+-typedef struct ChallengePreviewBlend {
+-    f32 scale;
+-    u32 background;
+-    f32 farPlane;
+-    f32 depth;
+-    u32 gradient[2];
+-} ChallengePreviewBlend;
+-
+ extern ChallengeEffectSettings lbl_800F787C;
+ extern const char lbl_1_rodata_7328[], lbl_1_rodata_7330[], lbl_1_rodata_733C[];
+ extern const char lbl_1_rodata_7350[], lbl_1_rodata_7354[], lbl_1_rodata_7358[];
+@@ -161,6 +153,10 @@
+ f32 lbl_1_data_F568 = 0.5f;
+ u16 lbl_1_data_F56C = 20;
+ u16 lbl_1_data_F56E = 26;
+-ChallengePreviewBlend lbl_1_data_F570 = { 1.0f, 0x00000080, 16777216.0f, 16777215.0f, { 0xFFFF00C0, 0xFFFF0000 } };
++f32 lbl_1_data_F570 = 1.0f;
++static u32 previewBackground = 0x00000080;
++static f32 previewFarPlane = 16777216.0f;
++static f32 previewDepth = 16777215.0f;
++static u32 previewGradient[2] = { 0xFFFF00C0, 0xFFFF0000 };
+ 
+ #pragma force_active reset
 diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
-index 34137f67..5ac330a3 100644
 --- a/src/challenge/rep_0610.c
 +++ b/src/challenge/rep_0610.c
-@@ -42,8 +42,73 @@ extern CompressedDiskRead lbl_1_data_A940;
+@@ -1,10 +1,12 @@
+ #include <string.h>
+ #include "challenge/rep_0610.h"
++#pragma pool_data on
+ #include "challenge/rep_0610_preview.inc"
+ #include "challenge/rep_0610_assets.inc"
+ #include "challenge/rep_0610_preview_setup.inc"
+ #include "challenge/rep_0610_preview_parameters.inc"
+ #include "challenge/rep_0610_preview_sequences.inc"
++#pragma pool_data off
+ 
+ /* The preview editors share uninitialized storage in this order in the REL. */
+ #pragma cplusplus on
+@@ -107,9 +109,116 @@
  
  
  // .text:0x0000C5AC size:0x434
-+typedef struct PreviewBlendSettings {
-+    u8 _pad0[0xD7B4];
-+    u32 background;
-+    f32 farPlane;
-+    f32 depth;
-+    u32 gradient[2];
-+} PreviewBlendSettings;
-+extern PreviewBlendSettings lbl_1_data_1DC0;
++typedef struct ChallengePreviewMatrix { Mtx value; } ChallengePreviewMatrix;
++extern const ChallengePreviewMatrix lbl_1_rodata_7364;
++extern const f32 lbl_1_rodata_7394;
++extern const f32 lbl_1_rodata_7398;
++extern const f32 lbl_1_rodata_739C;
++extern const f32 lbl_1_rodata_73A0;
++extern const f32 lbl_1_rodata_73A4;
++extern const f32 lbl_1_rodata_73A8;
++extern const f32 lbl_1_rodata_73AC;
++extern const f32 lbl_1_rodata_73B0;
++extern const f32 lbl_1_rodata_73B4;
++extern const f32 lbl_1_rodata_73B8;
 +void C_MTXOrtho(Mtx44 matrix, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ);
++#pragma pool_data on
 +/* Draw the blend-preview gradient between background and depth-clear passes. */
- void fn_1_C5AC(void) {
++/* Each coordinate access issues one load before the write to the GX FIFO. */
++static inline f32 previewCoordinate(const volatile f32* value) {
++    return *value;
++}
+ void fn_1_C5AC(ChallengeView* view) {
 -    return;
+-}
 +    Mtx44 projection;
-+    Mtx identity = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}};
-+    C_MTXOrtho(projection, 0, 448, 0, 640, 0, lbl_1_data_1DC0.farPlane);
++    ChallengePreviewMatrix identity = lbl_1_rodata_7364;
++    C_MTXOrtho(projection, lbl_1_rodata_7394, lbl_1_rodata_7398, lbl_1_rodata_7394, lbl_1_rodata_739C, lbl_1_rodata_7394, previewFarPlane);
 +    GXSetProjection(projection, GX_ORTHOGRAPHIC);
-+    GXLoadPosMtxImm(identity, 0);
++    GXLoadPosMtxImm(identity.value, 0);
 +    GXSetCurrentMtx(0);
 +    fn_1_F2C(4, 0, 0);
 +    GXSetColorUpdate(0);
 +    GXSetAlphaUpdate(0);
 +    GXSetZMode(1, 7, 1);
 +    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-+    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = -lbl_1_data_1DC0.depth;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.background;
-+    GXWGFifo.f32 = 640.0f; GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = -lbl_1_data_1DC0.depth;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.background;
-+    GXWGFifo.f32 = 640.0f; GXWGFifo.f32 = 448.0f; GXWGFifo.f32 = -lbl_1_data_1DC0.depth;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.background;
-+    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = 448.0f; GXWGFifo.f32 = -lbl_1_data_1DC0.depth;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.background;
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = -previewDepth;
++    GXWGFifo.u32 = previewBackground;
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_739C);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = -previewDepth;
++    GXWGFifo.u32 = previewBackground;
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_739C);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7398);
++    GXWGFifo.f32 = -previewDepth;
++    GXWGFifo.u32 = previewBackground;
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7398);
++    GXWGFifo.f32 = -previewDepth;
++    GXWGFifo.u32 = previewBackground;
 +    GXSetColorUpdate(1);
 +    GXSetAlphaUpdate(1);
 +    GXSetZMode(1, 3, 1);
 +    GXSetBlendMode(1, 4, 1, 0);
 +    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-+    GXWGFifo.f32 = 330.0f; GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = -1.0f;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.gradient[0];
-+    GXWGFifo.f32 = 310.0f; GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = -1.0f;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.gradient[0];
-+    GXWGFifo.f32 = 220.0f; GXWGFifo.f32 = 336.0f; GXWGFifo.f32 = -1.0f;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.gradient[1];
-+    GXWGFifo.f32 = 420.0f; GXWGFifo.f32 = 336.0f; GXWGFifo.f32 = -1.0f;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.gradient[1];
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73A0);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73A4);
++    GXWGFifo.u32 = previewGradient[0];
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73A8);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73A4);
++    GXWGFifo.u32 = previewGradient[0];
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73AC);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73B0);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73A4);
++    GXWGFifo.u32 = previewGradient[1];
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73B4);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73B0);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73A4);
++    GXWGFifo.u32 = previewGradient[1];
 +    GXSetBlendMode(1, 4, 5, 0);
 +    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-+    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = -2.0f;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.background;
-+    GXWGFifo.f32 = 640.0f; GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = -2.0f;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.background;
-+    GXWGFifo.f32 = 640.0f; GXWGFifo.f32 = 448.0f; GXWGFifo.f32 = -2.0f;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.background;
-+    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = 448.0f; GXWGFifo.f32 = -2.0f;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.background;
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73B8);
++    GXWGFifo.u32 = previewBackground;
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_739C);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73B8);
++    GXWGFifo.u32 = previewBackground;
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_739C);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7398);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73B8);
++    GXWGFifo.u32 = previewBackground;
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7398);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_73B8);
++    GXWGFifo.u32 = previewBackground;
 +    GXSetColorUpdate(0);
 +    GXSetAlphaUpdate(0);
 +    GXSetZMode(1, 7, 1);
 +    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-+    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = -lbl_1_data_1DC0.depth;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.background;
-+    GXWGFifo.f32 = 640.0f; GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = -lbl_1_data_1DC0.depth;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.background;
-+    GXWGFifo.f32 = 640.0f; GXWGFifo.f32 = 448.0f; GXWGFifo.f32 = -lbl_1_data_1DC0.depth;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.background;
-+    GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = 448.0f; GXWGFifo.f32 = -lbl_1_data_1DC0.depth;
-+    GXWGFifo.u32 = lbl_1_data_1DC0.background;
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = -previewDepth;
++    GXWGFifo.u32 = previewBackground;
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_739C);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = -previewDepth;
++    GXWGFifo.u32 = previewBackground;
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_739C);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7398);
++    GXWGFifo.f32 = -previewDepth;
++    GXWGFifo.u32 = previewBackground;
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7394);
++    GXWGFifo.f32 = previewCoordinate(&lbl_1_rodata_7398);
++    GXWGFifo.f32 = -previewDepth;
++    GXWGFifo.u32 = previewBackground;
 +    GXSetColorUpdate(1);
 +    GXSetAlphaUpdate(1);
- }
++}
++#pragma pool_data off
  
  // .text:0x0000C9E0 size:0x1BC
+ /* Render the challenge camera endpoints and its direction and normal vectors. */
+@@ -135,7 +244,7 @@
+     GXWGFifo.f32 = 0.0f;
+     GXWGFifo.f32 = 0.0f;
+     GXWGFifo.u32 = 0xFF;
+-    PSVECScale(&lbl_1_bss_30C0.direction, lbl_1_data_F570.scale, &endpoint);
++    PSVECScale(&lbl_1_bss_30C0.direction, lbl_1_data_F570, &endpoint);
+     GXWGFifo.f32 = endpoint.x;
+     GXWGFifo.f32 = endpoint.y;
+     GXWGFifo.f32 = endpoint.z;
+@@ -144,7 +253,7 @@
+     GXWGFifo.f32 = 0.0f;
+     GXWGFifo.f32 = 0.0f;
+     GXWGFifo.u32 = 0xFFFFFFFF;
+-    PSVECScale(&lbl_1_bss_30C0.normal, lbl_1_data_F570.scale, &endpoint);
++    PSVECScale(&lbl_1_bss_30C0.normal, lbl_1_data_F570, &endpoint);
+     GXWGFifo.f32 = endpoint.x;
+     GXWGFifo.f32 = endpoint.y;
+     GXWGFifo.f32 = endpoint.z;
