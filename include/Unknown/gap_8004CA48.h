@@ -46,7 +46,7 @@ void fn_8004CA48(s16 a, s16 b, s16 c, s16 d);
 s32 fn_8004CA6C(s32 buttons);
 void fn_8004CC18(void);
 void fn_8004CC2C(void);
-void fn_8004CC4C(u8 a, u8 b, u8 c, s32 d, s16 e);
+void fn_8004CC4C(u8 a, u8 b, u8 c, s32 d, u16 e);
 void fn_8004CCC0(void);
 void fn_8004D0F0(void);
 extern u8 lbl_800FE930[][6];

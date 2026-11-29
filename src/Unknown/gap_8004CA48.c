@@ -27,7 +27,7 @@ void fn_8004CC2C(void) {
 }
 
 // .text:0x8004CC4C size:0x74
-void fn_8004CC4C(u8 a, u8 b, u8 c, s32 d, s16 e) {
+void fn_8004CC4C(u8 a, u8 b, u8 c, s32 d, u16 e) {
     if (lbl_803C5F74.unk0 != 0) {
         return;
     }

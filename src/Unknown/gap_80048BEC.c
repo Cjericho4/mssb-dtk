@@ -254,8 +254,55 @@ void fn_8004A7D0(void) {
 }
 
 // .text:0x8004A9E0 size:0x1F8
+/* Open the prompt, wait for confirmation or cancel, and return the choice to the calling task. */
 void fn_8004A9E0(void) {
-    return;
+    Gap80048BECPromptTask* task = lbl_803CC1B8;
+    u8 port = task->controller->port;
+    u16 pressed = lbl_803C77B8[port].pressed;
+    lbl_803CBBCC->controllerMask |= 1 << port;
+    switch (task->state) {
+    case 0:
+        task->delay = 15;
+        ++task->state;
+        break;
+    case 1:
+        fn_8004CC4C(lbl_803C50E8.kind, 1, lbl_803C50E8.style, lbl_803C50E8.option, lbl_803C50E8.message);
+        if (lbl_803C50E8.changesMenu) lbl_803C5F74.promptChanged = 1;
+        fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
+        ++task->state;
+        break;
+    case 2:
+        if (task->delay) {
+            --task->delay;
+        } else {
+            task->choice = 0;
+            task->state = 3;
+        }
+        break;
+    case 3:
+        if (pressed & 0x100) {
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            ++task->state;
+            task->choice = 1;
+        } else if (pressed & 0x200) {
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            ++task->state;
+            task->choice = 4;
+        }
+        break;
+    case 4:
+        task->delay = 15;
+        ++task->state;
+        break;
+    case 5:
+        if (task->delay) {
+            --task->delay;
+        } else {
+            lbl_803CC1B8->parent->choice = task->choice;
+            fn_800B0A14_removeQueue();
+        }
+        break;
+    }
 }
 
 // .text:0x8004ABD8 size:0x8
