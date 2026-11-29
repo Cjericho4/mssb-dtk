@@ -960,11 +960,10 @@ void fn_800B0934(u8* memory) {
 // Frees the most recent SndAlloc block (the sound heap is a stack): any other block is a fatal
 // error that reports and hangs.
 void SndFree(void* ptr) {
-    /* Non-matching: registers only (the block end is summed in r0 instead of r3). */
     Gap800AD780SndBlock* block = (Gap800AD780SndBlock*)ptr - 1;
     u32 base = block->base;
-
-    if (base + block->size != lbl_803CBB10->top) {
+    ptr = (void*)(base + block->size);
+    if ((u32)ptr != lbl_803CBB10->top) {
         OSReport(lbl_800E7CD8);
         for (;;) {
         }
