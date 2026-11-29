@@ -1562,8 +1562,7 @@ void fn_2_28D24(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // Plays the slot's object if mission character unk10 has its resetFlags[2] entry at 1 and stars left to earn, else stops and hides it.
-static inline void playIfStarsPending(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
-    s32 charID = lbl_800E869C[slot->unk10];
+static inline void playIfStarsPending(DrawingSceneStruct* scene, MenusResourceSlot* slot, s32 charID) {
     s32 resetFlag = lbl_2_bss_1A8248->signedResetFlags[2][charID];
     s32 earned = fn_8006CDC0(charID);
     s32 total = fn_2_44E2C(charID);
@@ -1594,7 +1593,7 @@ void fn_2_28EA0(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
             lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
             lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
         } else if (fn_8006C79C(lbl_800E869C[slot->unk10]) == 1) {
-            playIfStarsPending(scene, slot);
+            playIfStarsPending(scene, slot, lbl_800E869C[slot->unk10]);
         } else {
             lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
             lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
@@ -1603,7 +1602,7 @@ void fn_2_28EA0(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
         break;
     case 8: {
         lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
-        playIfStarsPending(scene, slot);
+        playIfStarsPending(scene, slot, lbl_800E869C[slot->unk10]);
         slot->state = 0x25;
         break;
     }
