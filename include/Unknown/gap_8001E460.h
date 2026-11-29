@@ -120,8 +120,12 @@ typedef struct Gap8001E460Settings {
 } Gap8001E460Settings;
 extern Gap8001E460Settings lbl_800E8754;
 void fn_800ACD44(void);
+typedef struct Gap8001E460Variant { s8 stadium, firstWeight, repeatWeight; } Gap8001E460Variant;
+extern Gap8001E460Variant lbl_800E86BC[17];
+int rand(void);
 typedef struct Gap8001E460GameSettings {
-    u8 _pad0[0x9];
+    u32 usedVariants;
+    u8 _pad4[5];
     /* 0x09 */ u8 unk9;
     u8 _padA[0x4E];
 } Gap8001E460GameSettings;
@@ -243,7 +247,7 @@ void fn_800B2D5C(struct Gap8001E460Actor* actor);
 void fn_8001FC4C(Gap8001E460Anim* anim);
 void fn_8001FDD4(struct Gap8001E460Object* obj);
 void fn_8001FE00(void);
-void calledWhenStartingMatch(void);
+s32 calledWhenStartingMatch(void);
 BOOL fn_80020218(void);
 void fn_8002024C(void);
 typedef struct Gap8001E460TexArchive {
