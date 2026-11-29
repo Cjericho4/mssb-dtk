@@ -119,19 +119,22 @@ void streamHandle() {
 
 void streamCorrectLoops() {}
 
+// Stop the active stream assigned to this voice and notify its owner.
 void streamKill(u32 voice) {
-  STREAM_INFO* si = &streamInfo[voice];
-  switch (si->state) {
-  case 1:
-  case 2:
-    if (si->state == 2) {
-      voiceUnblock(si->voice);
+  u32 i;
+  for (i = 0; i < 64; ++i) {
+    STREAM_INFO* stream = &streamInfo[i];
+    if (stream->state == 1 || stream->state == 2) {
+      u32 streamVoice = stream->voice;
+      if (streamVoice != voice)
+        continue;
+      if (stream->state == 2) {
+        voiceUnblock(streamVoice);
+      }
+      stream->state = 3;
+      stream->updateFunction(NULL, 0, NULL, 0, (void*)stream->user);
+      break;
     }
-    si->state = 3;
-    si->updateFunction(NULL, 0, NULL, 0, (void*)si->user);
-    break;
-  default:
-    break;
   }
 }
 
