@@ -1003,17 +1003,13 @@ unsigned long sndAddListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *di
                             vol, room);
 }
 
+// Unlink the listener while audio interrupts are disabled.
 unsigned long sndRemoveListener(SND_LISTENER *li)
 {
     if (sndActive)
     {
 
         hwDisableIrq();
-
-        if (li->room != NULL)
-        {
-            RemoveListenerFromRoom(li->room);
-        }
 
         if (li->next != NULL)
         {
