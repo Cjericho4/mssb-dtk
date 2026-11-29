@@ -26,6 +26,7 @@ extern MenusSceneScript lbl_2_data_C96C;
 #include "menus/rep_0B08.h"
 #include "Dolphin/GX/GXPixel.h"
 #include "menus/gap_1B1BC.h"
+#include "menus/rep_0438.h"
 /* Declared as in gap_71EC4.c. */
 extern void fn_800363D8(DrawingSceneStruct* scene, s32 index, s32 enabled, s32 value, s32 order);
 
@@ -34,6 +35,9 @@ extern s32 determineIfMissionDescriptionIsShown(s32 charID);
 extern u8 lbl_800E869C[];
 
 extern s16 lbl_2_data_3714[];
+
+/* Declared as in gap_80069B08.h: character id of each challenge captain. */
+extern u8 lbl_803CB8F0[6];
 
 // .text:0x0001D440 size:0x2ACC
 void fn_2_1D440(void) {
@@ -1323,8 +1327,35 @@ void fn_2_2BF20(void) {
 }
 
 // .text:0x0002C1A8 size:0x1D0
-void fn_2_2C1A8(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 shows the frame stored at stats byte 0x31 of the mission character lbl_800E869C[unk197706]; from state 5 hides it after a 9-frame countdown.
+void fn_2_2C1A8(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2: {
+        s32 charID = lbl_800E869C[lbl_2_bss_1A824C->unk197706];
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C =
+            lbl_8034E9A0.stats[charID / 9][charID % 9].unk_0x31 << 16;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        slot->state = 0x25;
+        break;
+    }
+    case 5:
+        slot->timer = 9;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002C378 size:0x16C
@@ -1840,8 +1871,44 @@ void fn_2_2EFCC(void) {
 }
 
 // .text:0x0002F544 size:0x1CC
-void fn_2_2F544(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 lists the choiceGrid entries other than the current captain's character and shows the unkA-th as its frame; from state 5 hides it after a 25-frame countdown.
+/* Near-miss: out and state come out in r6/r5 instead of r5/r6 (see unit notes). */
+void fn_2_2F544(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2: {
+        s16 others[16];
+        /* FAKEMATCH: declaration order sets the volatile registers (out, state, id, i = r5..r8). */
+        s16* out = others;
+        MenusSceneState* state = lbl_2_bss_1A8248;
+        s16 id;
+        s16 i;
+        for (i = 0; i < 9; i++) {
+            id = state->choiceGrid[i][0];
+            if (id != lbl_803CB8F0[state->unk441C]) *out++ = id;
+        }
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = others[slot->unkA] << 16;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        slot->state = 0x25;
+        break;
+    }
+    case 5:
+        slot->timer = 25;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002F710 size:0x194
