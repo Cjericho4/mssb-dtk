@@ -1,0 +1,99 @@
+diff --git a/include/UnknownHeaders.h b/include/UnknownHeaders.h
+index 0c681799..a29a428d 100644
+--- a/include/UnknownHeaders.h
++++ b/include/UnknownHeaders.h
+@@ -132,8 +132,7 @@ typedef struct AnimationStruct {
+     u8 _rest6A[2];
+     s16 unk6C;
+     u8 _rest6E[0x162 - 0x6E];
+-    u16 boneIndices[8]; /* 0x162 */
+-    u8 _rest172[0x252 - 0x172];
++    u16 boneIndices[120]; /* 0x162: bone ID to actor bone index */
+     s8 unk252;          /* 0x252 */
+     u8 _rest253;
+     s8 unk254;          /* 0x254 */
+diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
+index 2f3547cc..977b04c8 100644
+--- a/include/challenge/rep_0610.h
++++ b/include/challenge/rep_0610.h
+@@ -21,6 +21,12 @@ typedef struct Rep0610Items {
+ } Rep0610Items;
+ 
+ typedef struct Gap8000B9C8Texture Gap8000B9C8Texture;
++typedef struct Rep0610Camera68FC {
++    /* 0x00 */ u8 _pad0[0x10];
++    /* 0x10 */ Mtx view;
++    /* 0x40 */ union { u8 unk40; u8 characters[4]; };
++} Rep0610Camera68FC;
++
+ typedef struct ChallengeState {
+     /* 0x0000 */ u8 _pad0[0xC];
+     /* 0x000C */ s32 unkC;
+@@ -55,8 +61,12 @@ typedef struct ChallengeState {
+     /* 0x2F08 */ u8 blendEnabled;
+     u8 _pad2F09[0x16B];
+     /* 0x3074 */ Gap8000B9C8Texture* extraTexture;
+-    /* 0x3078 */ u8 _pad3078[0x6D0];
++    /* 0x3078 */ DrawingSceneStruct* boneScene;
++    u8 _pad307C[0x3748 - 0x307C];
+     /* 0x3748 */ Rep0610Items items;
++    u8 _pad3754[0x388C - 0x3754];
++    /* 0x388C */ Rep0610Camera68FC camera;
++    /* 0x38D0 */ Rep0610Slot slots[2];
+ } ChallengeState;
+ extern ChallengeState lbl_1_bss_3070;
+ 
+@@ -85,12 +95,6 @@ typedef struct Rep0610Globals80366158 {
+ } Rep0610Globals80366158;
+ extern Rep0610Globals80366158 lbl_80366158;
+ 
+-typedef struct Rep0610Camera68FC {
+-    /* 0x00 */ u8 _pad0[0x10];
+-    /* 0x10 */ Mtx view;
+-    /* 0x40 */ u8 unk40;
+-    /* 0x41 */ u8 _pad41[3];
+-} Rep0610Camera68FC;
+ extern Rep0610Camera68FC lbl_1_bss_68FC;
+ void LITXForm(struct MenusLight* light, Mtx view);
+ #include "Dolphin/GX/GXTransform.h"
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index d7e0c5d7..c1d0e5c0 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -155,8 +155,35 @@ void fn_1_CDC8(void) {
+ }
+ 
+ // .text:0x0000D13C size:0x1B4
++extern u16 lbl_1_data_F4E8[4][2];
++struct Gap800B117CObj;
++void fn_800B2B74(struct Gap800B117CObj* actor, u16 bone);
++
++/* Queue the stadium model preview and add its two character-specific bones. */
+ void fn_1_D13C(void) {
+-    return;
++    ChallengeState* state = &lbl_1_bss_3070;
++    AnimationStruct* animation = &g_hugeAnimStruct.fielderStructs[state->modelIndex];
++    DrawingSceneStruct* scene;
++    u16 bones[2];
++    s32 pair, i;
++
++    scene = (DrawingSceneStruct*)fn_800B0A5C_insertQueue(fn_1_CDC8, (u16)(lbl_803CC1B8->priority + 1));
++    state->boneScene = scene;
++    scene->loadingState = state->slots[state->modelIndex].table;
++    switch (state->camera.characters[state->modelIndex]) {
++    case 0x26: pair = 0; break;
++    case 0x12: pair = 3; break;
++    case 0x28: pair = 1; break;
++    case 0x29: pair = 2; break;
++    default: return;
++    }
++    animation->unk25A = (state->slots[state->modelIndex].table < 2) == (state->unk2EF9 == 0);
++    bones[animation->unk25A] =
++        g_hugeAnimStruct.fielderStructs[state->modelIndex].boneIndices[lbl_1_data_F4E8[pair][0]];
++    bones[!animation->unk25A] =
++        g_hugeAnimStruct.fielderStructs[state->modelIndex].boneIndices[lbl_1_data_F4E8[pair][1]];
++    for (i = 0; i < 2; i++)
++        fn_800B2B74((struct Gap800B117CObj*)g_hugeAnimStruct.ctrlOrBonePtr[state->modelIndex].unk34, bones[i]);
+ }
+ 
+ // .text:0x0000D2F0 size:0x10

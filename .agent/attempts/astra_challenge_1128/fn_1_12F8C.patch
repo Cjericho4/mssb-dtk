@@ -1,0 +1,191 @@
+diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
+index 2f3547cc..6c8c1584 100644
+--- a/include/challenge/rep_0610.h
++++ b/include/challenge/rep_0610.h
+@@ -26,7 +26,8 @@ typedef struct ChallengeState {
+     /* 0x000C */ s32 unkC;
+     /* 0x0010 */ u8 _pad10;
+     /* 0x0011 */ u8 unk11;
+-    /* 0x0012 */ u8 _pad12[0xE];
++    /* 0x0012 */ u8 _pad12[0xA];
++    /* 0x001C */ s32 reportBoneScales;
+     /* 0x0020 */ u8 blink;
+     /* 0x0021 */ u8 _pad21[3];
+     /* 0x0024 */ u32 unk_0x24;
+@@ -294,7 +295,8 @@ void fn_1_126CC(void);
+ void fn_1_12820(HugeAnimEntry68* entry, Mtx mtx);
+ void fn_1_129D0(void);
+ void fn_1_12F18(Rep0610Obj12F18* obj);
+-void fn_1_12F8C(void);
++#include "game/stadium_animation.h"
++void fn_1_12F8C(StadiumAnimTable* table, Mtx view);
+ void fn_1_131E4(void);
+ void fn_1_1347C(void);
+ void fn_1_135C0(void);
+diff --git a/include/game/rep_1D58.h b/include/game/rep_1D58.h
+index 60bae276..5617f6d1 100644
+--- a/include/game/rep_1D58.h
++++ b/include/game/rep_1D58.h
+@@ -108,39 +108,7 @@ struct _GXTexObj;
+ u8* fn_3_B9534(s32 width, s32 height, struct _GXTexObj* texObj);
+ void fn_3_B95EC(void);
+ void fn_3_B97C8(struct StadiumObject*);
+-struct Gap800BD3A0Light;
+-typedef struct ActorAnimState {
+-    GameActor* actor;    /* 0x00 */
+-    ANIMBank* bank;      /* 0x04 */
+-    void (*onDraw)(struct ActorAnimState*); /* 0x08 */
+-    u16 index; /* 0x0C */
+-    u16 seqNum;          /* 0x0E */
+-    ControlExt worldControl; /* 0x10 */
+-    f32 speed;           /* 0x54 */
+-    u8 playAnim;         /* 0x58 */
+-    u8 setTime;          /* 0x59 */
+-    u8 setSpeed;         /* 0x5A */
+-    u8 loopFlags;        /* 0x5B */
+-    f32 time;            /* 0x5C */
+-    f32 startTime;       /* 0x60 */
+-    u16 unk64;
+-    u16 unk66;
+-    s32 unk68;           /* 0x68 */
+-} ActorAnimState;
+-typedef struct StadiumAnimEntry {
+-    ActorAnimState anim; /* 0x00 */
+-    u8 enabled; /* 0x6C */
+-    u8 lightCount; /* 0x6D */
+-    u8 _pad6E[2];
+-    struct Gap800BD3A0Light* lights[8]; /* 0x70 */
+-} StadiumAnimEntry; /* size: 0x90 */
+-STATIC_ASSERT(sizeof(StadiumAnimEntry) == 0x90);
+-typedef struct StadiumAnimTable {
+-    u16 count; /* 0x00 */
+-    u8 _pad02[2];
+-    Mtx identity; /* 0x04 */
+-    StadiumAnimEntry entries[1]; /* 0x34 */
+-} StadiumAnimTable;
++#include "game/stadium_animation.h"
+ void fn_3_B97DC(ActorAnimState* state, ANIMBank* bank);
+ /* Prototype conflict kept for the match: gap_800B117C.h declares the u8 arguments. */
+ void fn_800B4BC8(GameActor* actor, s32 arg1);
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index d7e0c5d7..0c9b0f07 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -1102,8 +1102,69 @@ void fn_1_12F18(Rep0610Obj12F18* obj) {
+ }
+ 
+ // .text:0x00012F8C size:0x258
+-void fn_1_12F8C(void) {
+-    return;
++#include "Dolphin/OS/OSError.h"
++/* The actor and light owner headers also redeclare the shared Challenge animator and light records. */
++struct Gap800BD3A0Instance;
++void fn_800BDA24(struct Gap800BD3A0Instance* instance);
++void Set_FUN_800b2b6c(GameActor* actor, s32 value);
++void fn_800B4AFC(GameActor* actor, u8 loop);
++void fn_800B4C04(GameActor* actor, f32 speed);
++void fn_800B4CA0(GameActor* actor, f32 time);
++u8 fn_800B3C04(s32 mode, GameActor* actor, Mtx view);
++
++void fn_1_12F8C(StadiumAnimTable* table, Mtx view) {
++    Rep0610Unk67E0* camera = &lbl_1_bss_67E0;
++    ChallengeState* state = &lbl_1_bss_3070;
++    Mtx world;
++    Vec offset;
++    u16 i;
++    for (i = 0; i < table->count; i++) {
++        StadiumAnimTable* row = (StadiumAnimTable*)((StadiumAnimEntry*)table + i);
++        ActorAnimState* anim = &row->entries[0].anim;
++        GameActor* actor = anim->actor;
++        u8 loopFlags;
++        s32 visibleIndex;
++        if (actor == NULL)
++            continue;
++        if (anim->playAnim)
++            ACTSetAnimation(actor, anim->bank, NULL, anim->seqNum, 0.0f, anim->startTime);
++        if (anim->setTime)
++            fn_800B4CA0(anim->actor, anim->time);
++        if (anim->setSpeed)
++            fn_800B4C04(anim->actor, anim->speed);
++        loopFlags = anim->loopFlags;
++        if (loopFlags & 2)
++            fn_800B4AFC(anim->actor, loopFlags & 1);
++        Set_FUN_800b2b6c(anim->actor, anim->unk68);
++        if (row->entries[0].enabled) {
++            fn_800BDA24((struct Gap800BD3A0Instance*)anim);
++            if (state->unk11) {
++                offset.x = camera->pos.x - g_hugeAnimStruct.fielderStructs[i].unk34.x;
++                offset.y = camera->pos.y - g_hugeAnimStruct.fielderStructs[i].unk34.y;
++                offset.z = camera->pos.z - g_hugeAnimStruct.fielderStructs[i].unk34.z;
++                fn_80026134(0, &offset);
++                fn_80026130(0, &lbl_1_data_ADC4, lbl_1_data_ADC0);
++            }
++            if (state->reportBoneScales) {
++                state->reportBoneScales = 0;
++                for (i = 0; i < anim->actor->totalBones; i++) {
++                    ActBone* bone = anim->actor->boneArray[i];
++                    Vec* scale = &bone->animationCtrl.control.controlParams.srt.s;
++                    OSReport("#%3d %f %f %f\n", bone->boneID, scale->x, scale->y, scale->z);
++                }
++            }
++        }
++        visibleIndex = i;
++        PSMTXTrans(world, g_hugeAnimStruct.fielderStructs[visibleIndex].unk34.x,
++                   g_hugeAnimStruct.fielderStructs[visibleIndex].unk34.y, g_hugeAnimStruct.fielderStructs[visibleIndex].unk34.z);
++        PSMTXConcat(view, world, world);
++        actor = anim->actor;
++        actor->unk98 = (actor->unk98 & 0xFC) | fn_800B3C04(0, actor, world);
++        table->entries[visibleIndex].anim.playAnim = 0;
++        table->entries[visibleIndex].anim.setTime = 0;
++        table->entries[visibleIndex].anim.setSpeed = 0;
++        table->entries[visibleIndex].anim.loopFlags &= 1;
++    }
+ }
+ 
+ // .text:0x000131E4 size:0x298
+diff --git a/include/game/stadium_animation.h b/include/game/stadium_animation.h
+new file mode 100644
+index 00000000..5b918afb
+--- /dev/null
++++ b/include/game/stadium_animation.h
+@@ -0,0 +1,40 @@
++#ifndef GAME_STADIUM_ANIMATION_H
++#define GAME_STADIUM_ANIMATION_H
++
++#include "C3/actor.h"
++
++struct Gap800BD3A0Light;
++typedef struct ActorAnimState {
++    GameActor* actor;    /* 0x00 */
++    ANIMBank* bank;      /* 0x04 */
++    void (*onDraw)(struct ActorAnimState*); /* 0x08 */
++    u16 index; /* 0x0C */
++    u16 seqNum;          /* 0x0E */
++    ControlExt worldControl; /* 0x10 */
++    f32 speed;           /* 0x54 */
++    u8 playAnim;         /* 0x58 */
++    u8 setTime;          /* 0x59 */
++    u8 setSpeed;         /* 0x5A */
++    u8 loopFlags;        /* 0x5B */
++    f32 time;            /* 0x5C */
++    f32 startTime;       /* 0x60 */
++    u16 unk64;
++    u16 unk66;
++    s32 unk68;           /* 0x68 */
++} ActorAnimState;
++typedef struct StadiumAnimEntry {
++    ActorAnimState anim; /* 0x00 */
++    u8 enabled; /* 0x6C */
++    u8 lightCount; /* 0x6D */
++    u8 _pad6E[2];
++    struct Gap800BD3A0Light* lights[8]; /* 0x70 */
++} StadiumAnimEntry; /* size: 0x90 */
++STATIC_ASSERT(sizeof(StadiumAnimEntry) == 0x90);
++typedef struct StadiumAnimTable {
++    u16 count; /* 0x00 */
++    u8 _pad02[2];
++    Mtx identity; /* 0x04 */
++    StadiumAnimEntry entries[1]; /* 0x34 */
++} StadiumAnimTable;
++
++#endif

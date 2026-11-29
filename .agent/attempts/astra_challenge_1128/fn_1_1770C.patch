@@ -1,0 +1,228 @@
+diff --git a/include/Unknown/gap_80039AA8.h b/include/Unknown/gap_80039AA8.h
+index d7e85c5f..ed7df647 100644
+--- a/include/Unknown/gap_80039AA8.h
++++ b/include/Unknown/gap_80039AA8.h
+@@ -48,24 +48,7 @@ extern Gap80039AA8Table lbl_800F7A40;
+ extern Gap80039AA8Table lbl_800F7AE0; /* shadow pass: the captured frame as a texture */
+ extern u8 lbl_803CB828[3];
+ extern f32 lbl_803CB82C; /* height given to a mark's `along` vector (-0.001) */
+-typedef struct Gap80039AA8Screen {
+-    /* 0x0 */ f32 unk0;
+-    u8 _pad4[0x4];
+-    /* 0x8 */ f32 unk8;
+-    /* 0xC */ f32 unkC;
+-    /* 0x10 */ u16 unk10;
+-    /* 0x12 */ u16 unk12;
+-    /* 0x14 */ u16 unk14;
+-    u8 _pad16;
+-    /* 0x17 */ u8 unk17;
+-    u8 _pad18[2];
+-    /* 0x1A */ u8 unk1A;
+-    /* 0x1B */ u8 unk1B;
+-    /* 0x1C */ u8 unk1C;
+-    /* 0x1D */ u8 unk1D;
+-    u8 _pad1E[2];
+-} Gap80039AA8Screen;
+-extern Gap80039AA8Screen lbl_803C5090;
++#include "game/screen_effect.h"
+ 
+ extern void (*lbl_803CBCA8)(void); /* called for display state 3, when set */
+ extern s32 lbl_803CBCB0;
+@@ -88,7 +71,6 @@ extern Gap80039AA8Saved lbl_800F7A60[];
+ extern u8 lbl_803CBBC0; /* index of the entry in use */
+ void fn_800A7D4C(s32 kind, void* record);
+ void fn_8003A1D0(void);
+-void fn_8003A2C0(void);
+ void fn_8003A2EC(void);
+ typedef f32 Gap80039AA8Mtx[3][4]; /* Mtx */
+ void fn_8003A37C(Gap80039AA8Mtx texMtx, s32* tevStage, s32* texCoord, s32* texMap, u8* numTevStages, u8* numTexGens);
+diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
+index 2f3547cc..fab1adb7 100644
+--- a/include/challenge/rep_0610.h
++++ b/include/challenge/rep_0610.h
+@@ -22,7 +22,9 @@ typedef struct Rep0610Items {
+ 
+ typedef struct Gap8000B9C8Texture Gap8000B9C8Texture;
+ typedef struct ChallengeState {
+-    /* 0x0000 */ u8 _pad0[0xC];
++    /* 0x0000 */ u8 _pad0[8];
++    /* 0x0008 */ u8 drawOverlay;
++    u8 _pad9[3];
+     /* 0x000C */ s32 unkC;
+     /* 0x0010 */ u8 _pad10;
+     /* 0x0011 */ u8 unk11;
+@@ -41,9 +43,13 @@ typedef struct ChallengeState {
+     /* 0x01A4 */ u8 phase;
+     /* 0x01A5 */ u8 enabled;
+     /* 0x01A6 */ u8 mode;
+-    /* 0x01A7 */ u8 _pad1A7[0x2D4B];
++    u8 _pad1A7[0x2EEC - 0x1A7];
++    /* 0x2EEC */ s32 previewFrame;
++    u8 _pad2EF0[2];
+     /* 0x2EF2 */ u8 channel;
+-    /* 0x2EF3 */ u8 _pad2EF3[6];
++    u8 _pad2EF3;
++    /* 0x2EF4 */ f32 previewTime;
++    /* 0x2EF8 */ u8 paused;
+     /* 0x2EF9 */ u8 unk2EF9;
+     /* 0x2EFA */ u8 _pad2EFA[2];
+     /* 0x2EFC */ u32 selectedBone;
+@@ -126,7 +132,6 @@ extern Rep0610UnkADC4 lbl_1_data_ADC4;
+ void fn_80026134(s32 arg0, Vec* arg1);
+ void fn_80026130(s32 arg0, Rep0610UnkADC4* arg1, f32 arg2);
+ void C_MTXFrustum(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
+-extern s16 lbl_1_data_A978[0x6E];
+ typedef struct Rep0610Ctrl5F7C {
+     /* 0x000 */ HugeAnimCtrlObj* obj;
+     /* 0x004 */ u8 _pad4[0x838];
+@@ -177,6 +182,13 @@ typedef struct ChallengeView {
+     u32 header[2];
+     Mtx matrix;
+ } ChallengeView;
++typedef struct ChallengeCharacterPreviewTable {
++    s16 characterIDs[54];
++    ChallengeView bounds[2];
++} ChallengeCharacterPreviewTable;
++STATIC_ASSERT(sizeof(ChallengeCharacterPreviewTable) == 0xDC);
++extern ChallengeCharacterPreviewTable lbl_1_data_A978;
++
+ typedef struct ChallengeViewState {
+     Vec origin;
+     Vec target;
+@@ -193,7 +205,7 @@ extern ChallengeView lbl_1_data_F4F8[];
+ extern ChallengeViewState lbl_1_bss_30C0;
+ extern s32 lbl_1_bss_30BC;
+ extern u8 lbl_803CBBC0;
+-void fn_800A7D4C(s32 mode, ChallengeView* view);
++void fn_800A7D4C(s32 mode, void* record);
+ void fn_1_CB9C(s32 reset);
+ void fn_1_CC24(void);
+ typedef struct ChallengeTiming {
+@@ -279,7 +291,22 @@ void fn_1_1073C(Rep0610Obj1073C* obj);
+ void fn_1_107B8(void);
+ void fn_1_10AA4(Rep0610Obj* obj, f32 value);
+ void fn_1_10ACC(Mtx matrix, Vec* position, void* unused, f32 size, GXColor* color);
+-extern u8 lbl_1_data_ABA8;
++typedef struct ChallengePreviewCommand {
++    u32 flags;
++    void (*draw)(void);
++} ChallengePreviewCommand;
++typedef struct ChallengeAnimationMenu {
++    u8 enabled;
++    u8 _pad1[3];
++    const char* labels[2];
++    void (*callbacks[18])(void);
++    char cameraLabel[8];
++    u8 _pad5C[0xD4 - 0x5C];
++    ChallengePreviewCommand projection[2];
++    f32 valueE4;
++} ChallengeAnimationMenu;
++STATIC_ASSERT(sizeof(ChallengeAnimationMenu) == 0xE8);
++extern ChallengeAnimationMenu lbl_1_data_ABA8;
+ void fn_800B2C88(ChallengeModel* model, u16 index, Mtx matrix);
+ void fn_1_10CEC(Rep0610Obj12F18* object);
+ void fn_1_10E2C(Mtx matrix, Mtx view, u32 x, u32 y, u32 z);
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index d7e0c5d7..8c2d5280 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -814,7 +814,7 @@ void fn_1_10CEC(Rep0610Obj12F18* object) {
+     s32 index;
+     u32 x, y, z;
+     ChallengeState* state = &lbl_1_bss_3070;
+-    if (lbl_1_data_ABA8 == 0) {
++    if (lbl_1_data_ABA8.enabled == 0) {
+         PSMTXTrans(view, g_hugeAnimStruct.fielderStructs[state->modelIndex].unk34.x, g_hugeAnimStruct.fielderStructs[state->modelIndex].unk34.y, g_hugeAnimStruct.fielderStructs[state->modelIndex].unk34.z);
+         PSMTXConcat(object->mtx, view, view);
+         for (i = 0; (index = state->modelIndex), i < ((ChallengeModel*)g_hugeAnimStruct.ctrlOrBonePtr[index].unk34)->count; i++) {
+@@ -1096,7 +1096,7 @@ void fn_1_129D0(void) {
+ // .text:0x00012F18 size:0x74
+ void fn_1_12F18(Rep0610Obj12F18* obj) {
+     fn_1_12820(g_hugeAnimStruct.ctrlOrBonePtr, obj->mtx);
+-    if (lbl_1_data_A978[lbl_1_bss_68FC.unk40] >= 0) {
++    if (lbl_1_data_A978.characterIDs[lbl_1_bss_68FC.unk40] >= 0) {
+         fn_800BD670(lbl_1_bss_5F7C.obj, (s32)obj->mtx);
+     }
+ }
+@@ -1467,8 +1467,48 @@ void fn_1_176EC(void) {
+ }
+ 
+ // .text:0x0001770C size:0x248
++#include "game/screen_effect.h"
++extern ChallengeView lbl_1_data_AA54[2], lbl_1_data_AAC4[2], lbl_1_data_AB34[2];
++extern u8 lbl_1_data_1F1A[];
++
++static inline void submitAnimationPreview(ChallengeView passes[2], Mtx view, s32 priority) {
++    PSMTXCopy(view, passes[lbl_803CBBC0].matrix);
++    fn_800A7D4C(priority, &passes[lbl_803CBBC0]);
++}
++
+ void fn_1_1770C(void) {
+-    return;
++    ChallengeState* state = &lbl_1_bss_3070;
++    MtxPtr view;
++    s32 enabled;
++    lbl_1_data_ABA8.callbacks[state->unk2F01]();
++    enabled = 0;
++    if (state->unk2F01 && (!state->paused || 0.0f != state->previewTime))
++        enabled = 1;
++    state->enabled = enabled;
++    if (state->previewFrame == 1) {
++        fn_800B0A5C_insertQueue(fn_1_107B8, 0xFF);
++        state->previewFrame = 2;
++    }
++    fn_1_179CC();
++    view = lbl_1_bss_68FC.view;
++    PSMTXCopy(lbl_1_bss_67E0.view, view);
++    fn_1_129D0();
++    submitAnimationPreview(lbl_1_data_AAC4, view, 7);
++    if (state->drawOverlay)
++        fn_800A7D4C(7, &lbl_1_data_AB34[lbl_803CBBC0]);
++    submitAnimationPreview(lbl_1_data_AA54, view, 7);
++    if (lbl_1_data_1F1A[0]) {
++        submitAnimationPreview(lbl_1_data_A978.bounds, view, 9);
++    }
++    lbl_803C5090.unk1D = 1;
++    lbl_803C5090.unk0 = 1.0f;
++    lbl_803C5090.unk4 = 1.0f;
++    lbl_803C5090.unk17 = 255;
++    lbl_803C5090.unk8 = 0.0f;
++    lbl_803C5090.unkC = 0.0f;
++    lbl_803C5090.unk14 = 448;
++    fn_8003A2C0();
++    fn_800A7D4C(0, &lbl_1_data_ABA8.projection[lbl_803CBBC0]);
+ }
+ 
+ // .text:0x00017954 size:0x78
+diff --git a/include/game/screen_effect.h b/include/game/screen_effect.h
+new file mode 100644
+index 00000000..6996b177
+--- /dev/null
++++ b/include/game/screen_effect.h
+@@ -0,0 +1,26 @@
++#ifndef GAME_SCREEN_EFFECT_H
++#define GAME_SCREEN_EFFECT_H
++
++#include "mssbTypes.h"
++
++typedef struct Gap80039AA8Screen {
++    /* 0x0 */ f32 unk0;
++    /* 0x4 */ f32 unk4;
++    /* 0x8 */ f32 unk8;
++    /* 0xC */ f32 unkC;
++    /* 0x10 */ u16 unk10;
++    /* 0x12 */ u16 unk12;
++    /* 0x14 */ u16 unk14;
++    u8 _pad16;
++    /* 0x17 */ u8 unk17;
++    u8 _pad18[2];
++    /* 0x1A */ u8 unk1A;
++    /* 0x1B */ u8 unk1B;
++    /* 0x1C */ u8 unk1C;
++    /* 0x1D */ u8 unk1D;
++    u8 _pad1E[2];
++} Gap80039AA8Screen;
++extern Gap80039AA8Screen lbl_803C5090;
++void fn_8003A2C0(void);
++
++#endif
