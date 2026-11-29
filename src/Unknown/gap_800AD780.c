@@ -258,8 +258,86 @@ void fn_800AF5FC(void) {
 }
 
 // .text:0x800AF9B4 size:0x23C
+typedef struct Gap800AD780DisplayWaiters {
+    u8 _pad0[0x5C];
+    struct { u32 head, tail; } waiters;
+} Gap800AD780DisplayWaiters;
+extern Gap800AD780DisplayWaiters lbl_803C7420;
+extern u8** lbl_803CBAE8[2]; /* read cursor for each source */
+extern u8** lbl_803CBAF0[2]; /* write cursor */
+extern u32* lbl_803CBAF8[2]; /* available bytes */
+void OSSleepThread(void* queue);
+
 BOOL fn_800AF9B4(void* destination, u32 bytes) {
-    return FALSE;
+    u32 size;
+    u8* first;
+    u8* second;
+    u8* read;
+    u8* write;
+    u32 offset;
+    s32 freeBytes;
+    s32 remaining;
+    BOOL enabled;
+    if (lbl_803CC1A0 + bytes > lbl_803CC1A4) {
+        return FALSE;
+    }
+    while (*lbl_803CBAF8[lbl_803CC181] < bytes) {
+        if (!fn_800AFFB0() && lbl_803CC181) {
+            fn_800AFD4C();
+        } else if (!lbl_803CC181) {
+            OSSleepThread(&lbl_803C7420.waiters);
+        }
+        if (lbl_803CC17C) {
+            return FALSE;
+        }
+        if (lbl_803CC170 != NULL && lbl_803CC170->flags == 4) {
+            return FALSE;
+        }
+    }
+    enabled = OSDisableInterrupts();
+    offset = lbl_803CC1A0 & 31;
+    read = *lbl_803CBAE8[lbl_803CC181];
+    write = *lbl_803CBAF0[lbl_803CC181];
+    if (read < write) {
+        first = read + offset;
+        size = write - first;
+        second = NULL;
+    } else {
+        first = read + offset;
+        second = lbl_803CC174;
+        size = (u8*)lbl_803CC174 + lbl_803CC178 - first;
+    }
+    OSRestoreInterrupts(enabled);
+    if (bytes < size) {
+        memcpy(destination, first, bytes);
+    } else {
+        memcpy(destination, first, size);
+        memcpy((u8*)destination + size, second, bytes - size);
+    }
+    size = ((lbl_803CC1A0 + bytes) & ~31) - (lbl_803CC1A0 & ~31);
+    if (size != 0) {
+        if (lbl_803CC181) {
+            fn_800AFFC0(size);
+        } else {
+            fn_800A6D10(size);
+        }
+        if (lbl_803CC181) {
+            freeBytes = lbl_803C7A00.size - lbl_803C7A00.remaining;
+            remaining = lbl_803CC1AC - lbl_803C79D4.totalRead;
+            if (freeBytes > 0) {
+                if (remaining > freeBytes) {
+                    fn_800B0008(freeBytes & ~31);
+                } else if (lbl_803CC1AC > lbl_803C79D4.totalRead) {
+                    fn_800B0008(remaining);
+                }
+            }
+            if (lbl_803C79D4.totalWritten < lbl_803CC1AC) {
+                fn_800B0134(size);
+            }
+        }
+    }
+    lbl_803CC1A0 += bytes;
+    return TRUE;
 }
 
 // .text:0x800AFBF0 size:0x20
@@ -335,7 +413,7 @@ void fn_800AFD4C(void) {
 }
 
 // .text:0x800AFFB0 size:0x10
-u8 fn_800AFFB0(void) {
+BOOL fn_800AFFB0(void) {
     return lbl_803C79D4.unk28;
 }
 
