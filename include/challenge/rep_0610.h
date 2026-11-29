@@ -31,7 +31,9 @@ typedef struct ChallengeState {
     /* 0x0021 */ u8 _pad21[3];
     /* 0x0024 */ u32 unk_0x24;
     /* 0x0028 */ union { s32 selection; Gap8000B9C8Texture* texture; };
-    /* 0x002C */ u8 _pad2C[0xC];
+    /* 0x002C */ u8 _pad2C[8];
+    /* 0x0034 */ u16 nextEffect;
+    u8 _pad36[2];
     /* 0x0038 */ s32 page;
     /* 0x003C */ u8 _pad3C[0x10];
     /* 0x004C */ s32 queued;
