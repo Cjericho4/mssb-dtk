@@ -126,15 +126,15 @@ Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ k
 
 ### Near-misses left by this session
 
-* **fn_3_4FB34** (registers only, 84 lines, body in tree). Volatile registers all right with the
-  declaration order `y, lastArrive, start, arrive, bestFrame, frame, found, near, state, step,
-  lead` and `sample, j, offset` declared in the inner block. Wrong: (1) idx / f want r31 / r30:
-  `f` declared first gives idx r31, lead r30, step r29, f r28; `f` declared anywhere later
-  (tried after bestFrame, after step, after lead; init in the declaration or as first statement)
-  gives f r31, idx r30. (2) second search loop: `li r4, 5` (count) and `li r5, 5` (j) are swapped,
-  the first loop is right; `j < 30` for `j <= 25` changes nothing. (3) inlined fieldDepthZone
-  float registers (z f5 for f4); swapping its `dist` / `xSq` declarations or a separate `dist`
-  local in the caller changes nothing.
+* **fn_3_4FB34** (registers only, 55 lines, body in tree; `advice=near-miss` reached). One swap
+  is left: idx / f want r31 / r30. Everything else matches with the declaration order `y,
+  lastArrive, start, arrive, bestFrame, frame, found, near, state, step, lead` (volatile r5..r12,
+  then r27..r29), `sample, j, offset, gain, k` declared in the inner block (the second search
+  loop needs its own `gain` / `k`, declared in that order, or its registers swap), and
+  fieldDepthZone with `x * x` written twice. `f` declared before state / step / lead gives idx
+  r31, lead r30, step r29, f r28; `f` declared after step or after lead gives f r31, idx r30,
+  lead r29, step r28 (the current state). Not tried: a second `Fielder*` or index local, `f`
+  initialised after the reaction-level block.
 * **fn_3_3F760** (registers only, 63 lines, body in tree). The target keeps the g_Ball base in r7
   and puts `g_Ball + corner * 16` in a new register (r6 / r5); here they share one register, so
   middle / corner are r7 / r8 for r8 / r9 and the right side's g_Fielders base is r3 for r6.
