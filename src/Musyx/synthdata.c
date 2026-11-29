@@ -298,9 +298,9 @@ bool32 dataInsertSDir(SDIR_DATA *sdir, void *smp_data)
   return 1;
 }
 
+// Remove a sample directory after its final active sample has been released.
 bool32 dataRemoveSDir(struct SDIR_DATA *sdir)
 {
-  long i;          // r28
   long j;          // r30
   long index;      // r27
   SDIR_DATA *data; // r31
@@ -317,48 +317,12 @@ bool32 dataRemoveSDir(struct SDIR_DATA *sdir)
 
     for (data = sdir; data->id != 0xFFFF; ++data)
     {
-      if (data->ref_cnt != 0xFFFF && data->ref_cnt != 0)
+      if (data->ref_cnt != 0)
         break;
     }
 
     if (data->id == 0xFFFF)
     {
-      data = sdir;
-
-      for (data = sdir; data->id != 0xFFFF; ++data)
-      {
-        if (data->ref_cnt != 0xFFFF)
-        {
-          for (i = 0; i < dataSmpSDirNum; ++i)
-          {
-            if (dataSmpSDirs[i].data == sdir)
-              continue;
-            for (j = 0; j < dataSmpSDirs[i].numSmp; ++j)
-            {
-              if (data->id == dataSmpSDirs[i].data[j].id &&
-                  dataSmpSDirs[i].data[j].ref_cnt == 0xFFFF)
-              {
-                dataSmpSDirs[i].data[j].ref_cnt = 0;
-                break;
-              }
-            }
-
-            if (j != dataSmpSDirs[i].numSmp)
-            {
-              break;
-            }
-          }
-        }
-        else
-        {
-        }
-      }
-      data = sdir;
-      for (; data->id != 0xFFFF; ++data)
-      {
-        data->ref_cnt = 0;
-      }
-
       for (j = index + 1; j < dataSmpSDirNum; ++j)
       {
         dataSmpSDirs[j - 1] = dataSmpSDirs[j];
