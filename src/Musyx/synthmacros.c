@@ -1,6 +1,7 @@
 #include "musyx/musyx_priv.h"
 #include "musyx/seq.h"
 #include "musyx/synth.h"
+#include "musyx/synth_dbtab.h"
 
 static u8 DebugMacroSteps = 0;
 
@@ -672,9 +673,19 @@ static s32 midi2TimeTab[128] = {
 };
 
 #pragma dont_inline on
+// Read attack, decay, sustain, and release from the four assigned MIDI controllers.
 static void mcmdSetADSRFromCtrl(SYNTH_VOICE* svoice, MSTEP* cstep) {
-  float sScale;   // r63
-  ADSR_INFO adsr; // r1+0x10
+  float sScale;
+  ADSR_INFO adsr;
+
+  sScale = dspDLSVolTab[inpGetMidiCtrl(cstep->para[0] >> 24, svoice->midi, svoice->midiSet) >> 7];
+  adsr.data.dls.atime = midi2TimeTab[inpGetMidiCtrl(cstep->para[0] >> 8, svoice->midi, svoice->midiSet) >> 7];
+  adsr.data.dls.dtime = midi2TimeTab[inpGetMidiCtrl(cstep->para[0] >> 16, svoice->midi, svoice->midiSet) >> 7];
+  adsr.data.dls.slevel = 193 - dspScale2IndexTab[(u32)(1023.f * sScale)];
+  adsr.data.dls.rtime = midi2TimeTab[inpGetMidiCtrl(cstep->para[1], svoice->midi, svoice->midiSet) >> 7];
+  adsr.data.dls.dscale = adsr.data.dls.ascale = 0x80000000;
+  hwSetADSR((u8)svoice->id, &adsr, 2);
+  svoice->cFlags |= 0x100;
 }
 
 static void mcmdSetPitchADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
