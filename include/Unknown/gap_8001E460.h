@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_8001E460_H_
 
 #include "mssbTypes.h"
+#include "Unknown/disk_file_desc.h"
 void sndMasterVolume(u8 volume, u16 time, u8 music, u8 effects);
 struct Gap8001E460Object;
 struct Gap8001E460Resource;
@@ -15,13 +16,6 @@ typedef struct Gap8001E460Config {
 extern Gap8001E460Config lbl_800EFBC0;
 
 /* master descriptor table: 54 body files, 378 sub-item files (54*7), 54 skeletons, 29 stadiums */
-/* disc file descriptor, 16 bytes */
-typedef struct DiskFileDesc {
-    /* 0x0 */ u32 flags;                     /* 0x40B */
-    /* 0x4 */ u32 sizeFlags;                 /* 0x40000000 | uncompressed size */
-    /* 0x8 */ u32 discOffset;
-    /* 0xC */ u32 compressedSize;
-} DiskFileDesc;
 typedef void (*Gap8001E460DiskLoadCallback)(DiskFileDesc* desc, void* dest, s32 param);
 typedef struct Gap8001E460LoadRecord {
     /* 0x00 */ DiskFileDesc* desc;
