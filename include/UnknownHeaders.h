@@ -1396,25 +1396,7 @@ extern GameStateBss lbl_3_bss_D6F0;
 extern f32 lbl_3_rodata_B20;
 void fn_800B0A14_removeQueue(void);
 
-// Array of minigame mode data entries, indexed by MINI_GAME_ID.
-// base is the entry for MINI_GAME_ID_NONE; modes[0..6] map to IDs 1-7.
-typedef struct {
-    s32 score;  /* 0x0 */
-    s16 sub;    /* 0x4 */
-    u8 _pad6[0x2];
-} MinigameScoreEntry; /* size: 0x8 */
-
-typedef struct {
-    MinigameScoreEntry entries[5];
-} MinigameModeData; /* size: 0x28 */
-
-typedef struct {
-    MinigameModeData base;      /* 0x000 */
-    MinigameModeData modes[7];  /* 0x028 - 0x118 */
-    u8 _rest[0x454 - 0x28 * 8];
-} MinigameModeTable;            // size: 0x454
-
-extern MinigameModeTable lbl_803616CC;
+#include "Unknown/minigame_records.h"
 
 
 void fn_3_6B870();                                     /* extern */
