@@ -507,8 +507,80 @@ void fn_8006B668(void) {
 }
 
 // .text:0x8006B78C size:0x3D4
+/* Cycle through three timed opening cards and hand the scene to the movie player. */
 void fn_8006B78C(void) {
-    return;
+    Gap80069B08Queue* task = lbl_803CC1B8;
+    BOOL update = TRUE;
+    s16 state = task->state;
+    switch (state) {
+    case 0:
+        fn_8000900C();
+        lbl_80366158.allowInput = 1;
+    case 3:
+    case 6:
+        if (++task->unk_0x38 == 30) { task->unk_0x36 = 60; task->state++; }
+        break;
+    case 1:
+    case 4:
+    case 7:
+        if (task->unk_0x36) { task->unk_0x36--; } else { task->state++; }
+        break;
+    case 8:
+        update = FALSE;
+    case 2:
+    case 5:
+        if (task->unk_0x38) {
+            update = TRUE;
+            task->unk_0x38--;
+        } else if (state != 8 || (s32)(u8)lbl_803C6CF8.complete == 1) {
+            task->state++;
+        }
+        break;
+    }
+    if (update) fn_80022B68();
+    state = task->state;
+    if (state == 9) {
+        task->unk_0x36 = 0;
+        task->state = 0;
+        fn_80008E00(fn_800A7F10);
+        lbl_803CC1B8->callback = fn_8006AF9C;
+        return;
+    }
+    switch ((s32)state) {
+    case 6:
+    case 7:
+    case 8:
+        task->draws[lbl_803CBBC0].mode = 3;
+        task->draws[lbl_803CBBC0].textures = *task->textureFile;
+        task->draws[lbl_803CBBC0].image = 0;
+        task->draws[lbl_803CBBC0].opacity = task->unk_0x38 / 30.0f;
+        task->draws[lbl_803CBBC0].next = NULL;
+        task->draws[lbl_803CBBC0].draw = fn_8006AC24;
+        fn_800A7D4C(0, &task->draws[lbl_803CBBC0]);
+        break;
+    case 3:
+    case 4:
+    case 5:
+        task->draws[lbl_803CBBC0].mode = 2;
+        task->draws[lbl_803CBBC0].textures = *task->textureFile;
+        task->draws[lbl_803CBBC0].image = 2;
+        task->draws[lbl_803CBBC0].opacity = task->unk_0x38 / 30.0f;
+        task->draws[lbl_803CBBC0].next = NULL;
+        task->draws[lbl_803CBBC0].draw = fn_8006AC24;
+        fn_800A7D4C(0, &task->draws[lbl_803CBBC0]);
+        break;
+    case 0:
+    case 1:
+    case 2:
+        task->draws[lbl_803CBBC0].mode = 1;
+        task->draws[lbl_803CBBC0].textures = *task->textureFile;
+        task->draws[lbl_803CBBC0].image = 1;
+        task->draws[lbl_803CBBC0].opacity = task->unk_0x38 / 30.0f;
+        task->draws[lbl_803CBBC0].next = NULL;
+        task->draws[lbl_803CBBC0].draw = fn_8006AC24;
+        fn_800A7D4C(0, &task->draws[lbl_803CBBC0]);
+        break;
+    }
 }
 
 // .text:0x8006BB60 size:0x2A0
