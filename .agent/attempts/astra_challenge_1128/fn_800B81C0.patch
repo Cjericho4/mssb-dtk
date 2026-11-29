@@ -1,0 +1,79 @@
+diff --git a/src/C3/control/control.c b/src/C3/control/control.c
+index 25ccd2c9..5c1a68df 100644
+--- a/src/C3/control/control.c
++++ b/src/C3/control/control.c
+@@ -571,11 +571,72 @@ void CTRL_GetQuatUnk(const Control *control, float *x, float *y, float *z, float
+     *w = control->controlParams.q.w;
+ }
+ 
+-void fn_800B81C0()
+-{
++extern u8 lbl_80111670[12][2];
+ 
++static inline void interpolateBoxEdge(Vec* out, const Vec* from, const Vec* to, f32 t) {
++    out->x = t * (to->x - from->x) + from->x;
++    out->y = t * (to->y - from->y) + from->y;
++    out->z = t * (to->z - from->z) + from->z;
+ }
+ 
++/* Test the edges of an eight-corner box against one quadrilateral face. */
++s32 fn_800B81C0(const Vec face[4], const Vec box[8]) {
++    Vec vectors[4];
++    Vec crosses[4];
++    f32 distance[8];
++    Vec intersection;
++    u8 side[8];
++    s32 anyNegative;
++    s32 i, j;
++    f32 planeDistance;
++    u8 (*edge)[2];
++
++    PSVECSubtract(&face[1], &face[0], &vectors[0]);
++    PSVECSubtract(&face[2], &face[1], &vectors[1]);
++    PSVECCrossProduct(&vectors[0], &vectors[1], &vectors[2]);
++    planeDistance = PSVECDotProduct(&vectors[2], &face[0]);
++    anyNegative = 0;
++    for (i = 0; i < 8; i++) {
++        f32 d = PSVECDotProduct(&vectors[2], &box[i]) - planeDistance;
++        distance[i] = d;
++        side[i] = ((d < 0.0f) << 3) | ((d > 0.0f) << 2);
++        anyNegative |= d < 0.0f;
++    }
++    if (!anyNegative)
++        return 0;
++
++    edge = lbl_80111670;
++    for (i = 0; i < 12; i++) {
++        u8 a = (*edge)[0], b = (*edge)[1];
++        f32 divisor, t;
++        edge++;
++        if ((side[a] | side[b]) != 12)
++            continue;
++        divisor = distance[a] - distance[b];
++        if (0.0f == divisor)
++            continue;
++
++        t = distance[a] / divisor;
++        interpolateBoxEdge(&intersection, &box[a], &box[b], t);
++        PSVECSubtract(&face[0], &intersection, &vectors[0]);
++        PSVECSubtract(&face[1], &intersection, &vectors[1]);
++        PSVECSubtract(&face[2], &intersection, &vectors[2]);
++        PSVECSubtract(&face[3], &intersection, &vectors[3]);
++        PSVECCrossProduct(&vectors[0], &vectors[1], &crosses[0]);
++        PSVECCrossProduct(&vectors[1], &vectors[2], &crosses[1]);
++        PSVECCrossProduct(&vectors[2], &vectors[3], &crosses[2]);
++        PSVECCrossProduct(&vectors[3], &vectors[0], &crosses[3]);
++        for (j = 0; j < 4; j++) {
++            if (PSVECDotProduct(&crosses[j], &crosses[(j + 1) & 3]) < 0.0f)
++                goto nextEdge;
++        }
++        return 1;
++    nextEdge:;
++    }
++    return -1;
++}
++
++
+ /* Build one of the four view frusta used to cull model bounding boxes. */
+ C3Frustum lbl_803CB1FC[4];
+ 
