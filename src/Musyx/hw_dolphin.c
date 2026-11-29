@@ -126,11 +126,12 @@ u32 salInitDsp() {
   return TRUE;
 }
 
+// Cancel the DSP task and wait for its completion callback to wake this thread.
 u32 salExitDsp() {
-  DSPHalt();
-  while (DSPGetDMAStatus())
-    ;
-  DSPReset();
+  BOOL enabled = OSDisableInterrupts();
+  DSPCancelTask(&dsp_task);
+  OSSleepThread(&lbl_803CC3D0);
+  OSRestoreInterrupts(enabled);
 
   return TRUE;
 }
