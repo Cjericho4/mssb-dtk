@@ -168,7 +168,28 @@ void fn_800369DC(f32 zoom) {
 
 // .text:0x80036A3C size:0x24C
 void fn_80036A3C(void) {
-    return;
+    s32 orders[23];
+    s32 i;
+    C_MTXFrustum(lbl_801F8680, -0.175f, 0.175f, -0.25f, 0.25f, 1.0f, 512.0f);
+    for (i = 0; i < 23; i++) {
+        switch (i) {
+        case 12: orders[i] = 9; break;
+        case 11: orders[i] = 10; break;
+        case 10: case 13: case 14: orders[i] = 11; break;
+        case 0: orders[i] = 13; break;
+        default: orders[i] = 12; break;
+        }
+    }
+    fn_800B2854(lbl_801F86C0, 0x45000, lbl_801F8680, 0, 23, orders, 0);
+    fn_800B27A4(10);
+    for (i = 13; i < 23; i++) fn_800B0D38(i, 2);
+    for (i = 0; i < GAP80035DD4_RESOURCE_SLOT_COUNT; i++) lbl_8023D6C0[i] = -1;
+    lbl_803CBBE4 = 0;
+    lbl_803CBBE0 = 2.0f;
+    lbl_803CBBDC = 1280.0f;
+    memset((u8*)lbl_8039C3E0, 0, GAP80035DD4_RESOURCE_SLOT_COUNT * sizeof(*lbl_8039C3E0));
+    lbl_80366188.first = 0;
+    lbl_80366188.second = 0;
 }
 
 // .text:0x80036C88 size:0x3CC
