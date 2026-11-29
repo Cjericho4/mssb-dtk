@@ -148,10 +148,11 @@ static inline s32 nextRandom(void) {
 }
 
 // Random integer in [low, high] (either order).
+/* Select an inclusive random integer between the two endpoints. */
 s32 randRange(s32 low, s32 high) {
-    /* Non-matching: registers only (the multiply lands in r4 instead of r5, the range in r3). */
     s32 min;
-
+    s32 value;
+    s32 count;
     if (low == high) {
         return low;
     }
@@ -161,7 +162,11 @@ s32 randRange(s32 low, s32 high) {
         min = high;
         high = low;
     }
-    return nextRandom() % (high - min + 1) + min;
+    value = nextRandom();
+    count = high - min + 1;
+    value %= count;
+    value += min;
+    return value;
 }
 
 // .text:0x80042C44 size:0xF4
