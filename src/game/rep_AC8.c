@@ -3158,8 +3158,42 @@ void fn_3_45E98(void) {
 }
 
 // .text:0x00046688 size:0x254 mapped:0x8068571C
-void fn_3_46688(void) {
-    return;
+// Writes the spot the chasing fielder should run to: the held ball, the throw start, the
+// fielder about to take the ball, the landing spot, or the ball led by its travel time.
+s32 fn_3_46688(f32* outX, f32* outZ) {
+    Fielder* f = &g_Fielders[g_FieldingLogic.unkB0];
+    f32 dist;
+
+    if (g_Ball.fielderWBallIndex >= 0) {
+        *outX = g_Ball.AtBat_Contact_BallPos.x;
+        *outZ = g_Ball.AtBat_Contact_BallPos.z;
+    } else if (g_Ball.ballState == 2) {
+        /* The target reads 0x1A34 and 0x1A3C as the x and z of one vector; the shared header
+         * splits that range into a VecXZ and the start of deadballLastLoc. */
+        *outX = g_Ball.throwStartingLocation.x;
+        *outZ = g_Ball.deadballLastLoc.x;
+    } else if (g_Ball.fielderAboutToGetBall_hasBall >= 0) {
+        *outX = g_Fielders[g_Ball.fielderAboutToGetBall_hasBall].pos[0];
+        *outZ = g_Fielders[g_Ball.fielderAboutToGetBall_hasBall].pos[2];
+    } else if (g_Ball.AtBat_ContactResult == 0) {
+        *outX = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+        *outZ = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
+    } else {
+        dist = dolsqrtf2((g_Ball.AtBat_Contact_BallPos.x - f->pos[0]) * (g_Ball.AtBat_Contact_BallPos.x - f->pos[0]) +
+                         (g_Ball.AtBat_Contact_BallPos.z - f->pos[2]) * (g_Ball.AtBat_Contact_BallPos.z - f->pos[2]));
+        if (0.0f == dist) {
+            *outX = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+            *outZ = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
+        } else if (g_Ball.ballVelocity <= 0.01f) {
+            *outX = g_Ball.AtBat_Contact_BallPos.x;
+            *outZ = g_Ball.AtBat_Contact_BallPos.z;
+        } else {
+            dist /= g_Ball.ballVelocity;
+            *outX = g_Ball.physicsSubstruct.velocity.x * dist + g_Ball.AtBat_Contact_BallPos.x;
+            *outZ = g_Ball.physicsSubstruct.velocity.z * dist + g_Ball.AtBat_Contact_BallPos.z;
+        }
+    }
+    return 1;
 }
 
 // .text:0x000468DC size:0x1E0 mapped:0x80685970
