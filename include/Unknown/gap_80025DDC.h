@@ -3,6 +3,28 @@
 
 #include "mssbTypes.h"
 
+typedef struct ItemKeyRecord {
+    u8 _pad0[8];
+    u8* data;
+    u8* offsets[1];
+} ItemKeyRecord;
+typedef struct ItemKeyGroup {
+    u16 columns;
+    u16 recordCount;
+    u32 recordSize;
+    ItemKeyRecord* records;
+} ItemKeyGroup;
+typedef struct ItemAnimationChannel {
+    u8 _pad0[0xC];
+    u8* data;
+} ItemAnimationChannel;
+typedef struct ItemAnimationArchive {
+    u16 unk0, groupCount, channelCount;
+    u8 _pad6[2];
+    ItemKeyGroup* groups;
+    ItemAnimationChannel* channels;
+    void* owner;
+} ItemAnimationArchive;
 void fn_80025DDC(void);
 typedef struct ItemAnimationTrack {
     u16 count;
@@ -28,19 +50,25 @@ typedef struct ItemPlaybackState {
         struct { u16 count; u16 stride; u8* data; };
         ItemTrackDescriptor track;
     };
-    u8 _pad20[4];
+    struct ItemAnimationArchive* archive;
 } ItemPlaybackState;
-typedef struct ItemAnimationSelector {
-    void* model;
+typedef struct ItemModelAnimationFile {
+    u32 trackCount;
     ItemAnimationTrack** tracks;
-    void* unknown8;
+    s8** categories;
+    u32 categoryCount;
+} ItemModelAnimationFile;
+typedef struct ItemAnimationSelector {
+    ItemModelAnimationFile* model;
+    ItemAnimationTrack** tracks;
+    s8** categoryTable;
     ItemPlaybackState playback;
-    s8* categories[6];
-    u8 _pad48[0x10];
+    s8* categories[10];
     s8 selected;
+    u8 enabled;
 } ItemAnimationSelector;
 void fn_80025EEC(ItemAnimationSelector* selector, s32 category, s32 animation);
-void fn_80025FFC(void);
+void fn_80025FFC(struct ItemAnimationArchive* archive, ItemAnimationSelector* selector);
 void fn_80026130(void);
 void fn_80026134(void);
 void fn_800263FC(void);
