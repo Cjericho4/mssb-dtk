@@ -155,7 +155,7 @@ void fn_2_32D54(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot
 void fn_2_32F08(void);
 void fn_2_331C8(void);
 void fn_2_33614(DrawingSceneStruct* scene, Rep0788Item* item);
-void fn_2_33720(void);
+void fn_2_33720(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_338D4(void);
 
 #endif // !__MENUS_rep_0788_H_
