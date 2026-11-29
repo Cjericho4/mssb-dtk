@@ -93,8 +93,27 @@ void fn_800097A0(void) {
 }
 
 // .text:0x80009E94 size:0x178
-void interpolatePointsUnknown(void) {
-    return;
+/* Fill the two-dimensional Bezier handles around three consecutive anchor points. */
+void interpolatePointsUnknown(s32 index, Gap80008E00CurvePoint* points, u32 leading, u32 trailing) {
+    Gap80008E00Vec2* prev = &points[index - 3].position;
+    Gap80008E00Vec2* mid = &points[index].position;
+    Gap80008E00Vec2* next = &points[index + 3].position;
+    Gap80008E00Vec2* leftOuter = &points[index - 2].position;
+    Gap80008E00Vec2* leftInner = &points[index - 1].position;
+    Gap80008E00Vec2* rightInner = &points[index + 1].position;
+    Gap80008E00Vec2* rightOuter = &points[index + 2].position;
+    if (leading) {
+        leftOuter->x = ((7.0f * prev->x + 6.0f * mid->x) - next->x) / 12.0f;
+        leftOuter->y = ((7.0f * prev->y + 6.0f * mid->y) - next->y) / 12.0f;
+    }
+    leftInner->x = ((6.0f * mid->x + prev->x) - next->x) / 6.0f;
+    leftInner->y = ((6.0f * mid->y + prev->y) - next->y) / 6.0f;
+    rightInner->x = (next->x + (-1.0f * prev->x + 6.0f * mid->x)) / 6.0f;
+    rightInner->y = (next->y + (-1.0f * prev->y + 6.0f * mid->y)) / 6.0f;
+    if (trailing) {
+        rightOuter->x = (7.0f * next->x + (-1.0f * prev->x + 6.0f * mid->x)) / 12.0f;
+        rightOuter->y = (7.0f * next->y + (-1.0f * prev->y + 6.0f * mid->y)) / 12.0f;
+    }
 }
 
 // .text:0x8000A00C size:0x88
