@@ -2367,6 +2367,8 @@ static inline void clearFielderAction(s32 idx) {
     }
 }
 
+// Drops every fielder back to action 0, forgets the chasers and base assignments, and picks a
+// new fielder for the ball 120 frames ahead.
 void fn_3_39DC4(void) {
     s32 i;
 
@@ -2388,9 +2390,111 @@ void fn_3_39DC4(void) {
     fn_3_37610(120);
 }
 
+/* FAKEMATCH: fn_3_39DC4's body again, as an inline for fn_3_39EB0. As a wrapper of this inline
+ * fn_3_39DC4 no longer matches (its zeros come out as `li; mr; mr`), so both copies stay. */
+static inline void reassignFielders(void) {
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        g_FieldingLogic.unk_F8[i] = 0;
+        clearFielderAction(i);
+        g_Fielders[i].unk20 = 10000.0f;
+        g_Fielders[i].unk24 = 0.0f;
+    }
+    g_FieldingLogic.unkB0 = -1;
+    g_FieldingLogic.unkB2 = -1;
+    g_FieldingLogic.unkB4 = -1;
+    g_FieldingLogic.unkBE = -1;
+    g_FieldingLogic.unk139 = 0;
+    for (i = 0; i < 4; i++) {
+        g_FieldingLogic.unkD0[i] = -1;
+        g_FieldingLogic.unk101[i] = 0;
+    }
+    fn_3_37610(120);
+}
+
 // .text:0x00039EB0 size:0x34C mapped:0x80678F44
+// Decides, once the ball has been in play long enough, how the fielding side reacts this
+// frame: relay handling for a throw in flight, a full reassignment, or the per-situation
+// assignment routines. Skipped while the human fielder holds the 0x40 input or is mid-action.
 void fn_3_39EB0(void) {
-    return;
+    u8 state;
+    s16 contact;
+    s32 ready = 1;
+    s16 chaser;
+    s32 lostBall;
+
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
+        g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BATTING) {
+        return;
+    }
+    if (g_Ball.deadBallReason != 0) {
+        return;
+    }
+    state = g_Ball.ballState;
+    if (state == 1) {
+        return;
+    }
+    contact = g_Ball.AtBat_ContactResult;
+    if (contact == 0 && g_Ball.maxYOfHit > 7.0f) {
+        if (g_Ball.framesSinceHit < lbl_3_data_49DC[41]) {
+            return;
+        }
+    } else if (g_Ball.framesSinceHit < lbl_3_data_49DC[42]) {
+        return;
+    }
+    if (state == 2 && g_Ball.framesUntilThrowReachesDest > 0 && g_Ball.fielderBeingThrownTo >= 0) {
+        if (g_Ball.framesSinceThrowStarted == 2 && g_FieldingLogic.unkC4 != 6) {
+            fn_3_35E1C();
+        }
+        return;
+    }
+    /* 0xDA is a signed 16-bit countdown; the shared header still pads it. */
+    if (--*(s16*)g_FieldingLogic._padDA > 0) {
+        ready = 0;
+    } else {
+        *(s16*)g_FieldingLogic._padDA = 0;
+    }
+    if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] == 0 && (g_FieldingLogic.unk148 & 0x40)) {
+        return;
+    }
+    chaser = g_FieldingLogic.unkB0;
+    if (chaser >= 0 && g_Fielders[chaser].unk205 != 0) {
+        return;
+    }
+    if (!ready) {
+        return;
+    }
+    if (g_FieldingLogic.unk137 != 0) {
+        return;
+    }
+    if (g_Ball.catchAnimationTotalFrames != 0) {
+        return;
+    }
+    lostBall = 0;
+    if (chaser < 0 && state == 3) {
+        lostBall = 1;
+    }
+    if (g_FieldingLogic.unk_13B != 0 || lostBall) {
+        reassignFielders();
+        if (g_FieldingLogic.unkB0 >= 0) {
+            g_FieldingLogic.unk_13B = 0;
+        }
+        return;
+    }
+    if (g_FieldingLogic.unkB4 >= 0) {
+        fn_3_38FF8();
+        return;
+    }
+    if (g_FieldingLogic.unk13A != 0 && (chaser == 3 || chaser == 5)) {
+        fn_3_38D10();
+        return;
+    }
+    if (contact == 0) {
+        fn_3_39858();
+    } else {
+        fn_3_393B0();
+    }
 }
 
 // .text:0x0003A1FC size:0x38 mapped:0x80679290
