@@ -23,7 +23,7 @@ extern u8 lbl_803CBAB0[8];             /* BP register id per texture map for the
 void fn_800A2294(u32 texMap, u32 imageAddress);
 extern u8 lbl_803CBAB8[8]; /* BP register id per texture map for the TLUT */
 void fn_800A237C(u32 texMap, u32 tlutAddress, u32 format);
-void fn_800A246C(void);
+void fn_800A246C(u32 coord, u16 width, u8 sBias, u8 sWrap, u16 height, u8 tBias, u8 tWrap);
 void fn_800A26FC(void);
 
 #endif // !__UNKNOWN_gap_800A1A70_H_
