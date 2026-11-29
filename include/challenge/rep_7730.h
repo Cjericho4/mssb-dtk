@@ -106,7 +106,8 @@ typedef struct ChallengeTextureStages {
 void fn_1_20640(ChallengeTextureStages* stages, u32* indices);
 void fn_1_207D4(void);
 void fn_1_20890(void);
-void fn_1_20950(void);
+#include "game/line_physics.h"
+void fn_1_20950(ChallengeLinePoint* points, s32 count, Mtx view);
 void fn_1_20BD8(void);
 void fn_1_20DC8(void);
 void fn_1_20E00(DrawingSceneStruct* scene);

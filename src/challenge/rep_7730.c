@@ -735,11 +735,52 @@ void fn_1_20890(void) {
 }
 
 // .text:0x00020950 size:0x288
-void fn_1_20950(void) {
-    return;
-}
-
 #include "game/rep_1D58.h"
+#include "stl/math.h"
+extern Vec lbl_1_data_104D0;
+struct Gap800BD3A0Instance;
+void fn_800BDA24(struct Gap800BD3A0Instance* instance);
+
+/* Place one model on each rope segment and alternate the twist of adjacent links. */
+void fn_1_20950(ChallengeLinePoint* points, s32 count, Mtx view) {
+    Mtx world;
+    Vec direction, axis;
+    Quaternion rotation, alignment;
+    StadiumAnimEntry* entry;
+    s32 i = 20;
+    while (i--) {
+        entry = &lbl_1_bss_6BE0->entries[i];
+        entry->enabled = i < count;
+        if (i < count) {
+            f32 angle;
+            PSVECSubtract(&points[i + 1].position, &points[i].position, &direction);
+            PSVECScale(&direction, 0.5f, &axis);
+            PSVECAdd(&points[i].position, &axis, &axis);
+            CTRLSetTranslation(&entry->anim.worldControl.control, axis.x, -axis.y, axis.z);
+            if (PSVECMag(&direction)) {
+                PSVECNormalize(&direction, &direction);
+                direction.y = -direction.y;
+                axis.x = 1.0f;
+                axis.y = 0.0f;
+                axis.z = 0.0f;
+                C_QUATRotAxisRad(&rotation, &axis, (3.1415925f * (2.5 + (i & 1))) / 6.0);
+                angle = acos(PSVECDotProduct(&direction, &axis));
+                PSVECCrossProduct(&axis, &direction, &axis);
+                if (PSVECMag(&axis)) {
+                    C_QUATRotAxisRad(&alignment, &axis, angle);
+                    PSQUATMultiply(&alignment, &rotation, &rotation);
+                }
+                CTRLSetQuat(&entry->anim.worldControl.control, rotation.x, rotation.y, rotation.z, rotation.w);
+            }
+            CTRLSetScale(&entry->anim.worldControl.control, lbl_1_data_104D0.x, lbl_1_data_104D0.y, lbl_1_data_104D0.z);
+            fn_800BDA24((struct Gap800BD3A0Instance*)&entry->anim);
+        }
+        PSMTXTrans(world, 0.0f, 0.0f, 0.0f);
+        PSMTXConcat(view, world, world);
+        entry->anim.actor->unk98 |= 3;
+    }
+    fn_800BD670((HugeAnimCtrlObj*)lbl_1_bss_6BE0, (s32)view);
+}
 
 typedef struct ChallengeCurveArchive {
     u32 layoutOffset;
