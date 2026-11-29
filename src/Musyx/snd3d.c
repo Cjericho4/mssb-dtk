@@ -572,13 +572,27 @@ static u8 clip127(u8 v)
     return 0x7f;
 }
 
-static u16 clip3FFF(u32 v)
+static u16 clip3FFF(f32 v)
 {
-    if (v > 0x3fff)
+    if (v > 16383.f)
     {
         return 0x3fff;
     }
     return v;
+}
+
+// A 0x8000 parameter overrides the effect's configured start key.
+static inline u8 emitterKey(SND_PARAMETER_INFO* info)
+{
+    u8 i;
+    SND_PARAMETER* parameter;
+    if (info == NULL)
+        return 0xff;
+    for (parameter = info->paraArray, i = 0; i < info->numPara; ++parameter, ++i) {
+        if (parameter->ctrl == 0x8000)
+            return parameter->paraData.value7;
+    }
+    return 0xff;
 }
 
 static void SetFXParameters(SND_EMITTER *const em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler, f32 filter)
@@ -606,6 +620,17 @@ static void SetFXParameters(SND_EMITTER *const em, f32 vol, f32 xPan, f32 yPan, 
             synthFXSetCtrl(vid, 79, 127);
         } else {
             synthFXSetCtrl(vid, 79, 0);
+        }
+    }
+    if (em->paraInfo != NULL) {
+        for (pPtr = em->paraInfo->paraArray, i = 0; i < em->paraInfo->numPara; ++pPtr, ++i) {
+            if ((pPtr->ctrl & 0xff00) == 0) {
+                if (pPtr->ctrl < 0x40 || pPtr->ctrl == 0x80 || pPtr->ctrl == 0x84) {
+                    synthFXSetCtrl14(vid, (u8)pPtr->ctrl, pPtr->paraData.value14);
+                } else {
+                    synthFXSetCtrl(vid, (u8)pPtr->ctrl, pPtr->paraData.value7);
+                }
+            }
         }
     }
 
@@ -668,6 +693,7 @@ bool32 sndCheckEmitter(SND_EMITTER *em)
     return FALSE;
 }
 
+// Start a one-shot emitter immediately or register it for subsequent 3D updates.
 static SND_VOICEID AddEmitter(SND_EMITTER *em_buffer, SND_FVECTOR *pos, SND_FVECTOR *dir,
                               f32 maxDis, f32 comp, u32 flags, u16 fxid, u32 groupid, u8 maxVol,
                               u8 minVol, SND_ROOM *room, SND_PARAMETER_INFO *para, u8 studio)
@@ -678,8 +704,8 @@ static SND_VOICEID AddEmitter(SND_EMITTER *em_buffer, SND_FVECTOR *pos, SND_FVEC
     f32 yPan;        // r1+0x38
     f32 zPan;        // r1+0x34
     f32 cvol;        // r1+0x30
-    f32 filter;
     f32 pitch;       // r1+0x2C
+    f32 filter;
 
     hwDisableIrq();
     em = em_buffer == NULL ? &tmp_em : em_buffer;
@@ -693,17 +719,10 @@ static SND_VOICEID AddEmitter(SND_EMITTER *em_buffer, SND_FVECTOR *pos, SND_FVEC
     em->minVol = minVol * (1.f / 127.f);
     em->volPush = comp;
     em->group = groupid;
-    em->room = room;
     em->studio = studio;
 
     if (em_buffer == NULL)
     {
-
-        if (em->room != NULL && em->room->studio == 0xFF)
-        {
-            hwEnableIrq();
-            return -1;
-        }
 
         CalcEmitter(em, &cvol, &pitch, &xPan, &yPan, &zPan, &filter);
         if (cvol == 0.f)
@@ -713,8 +732,8 @@ static SND_VOICEID AddEmitter(SND_EMITTER *em_buffer, SND_FVECTOR *pos, SND_FVEC
         }
         else
         {
-            em->vid = synthFXStart(em->fxid, 127, 64, em->room != NULL ? em->room->studio : em->studio,
-                                   (em->flags & 0x10) != 0, 0);
+            em->vid = synthFXStart(em->fxid, emitterKey(em->paraInfo), 127, 64, em->studio,
+                                   (em->flags & 0x10) != 0);
             if (em->vid == -1)
             {
                 hwEnableIrq();
@@ -734,6 +753,7 @@ static SND_VOICEID AddEmitter(SND_EMITTER *em_buffer, SND_FVECTOR *pos, SND_FVEC
 
         em->prev = NULL;
         s3dEmitterRoot = em;
+        em->paraInfo = para;
         em->vid = -1;
         em->VolLevelCnt = 0;
         em->flags |= 0x30000;
@@ -1264,15 +1284,10 @@ void StartContinousEmitters()
             }
             em = sl->em;
 
-            if (em->room != NULL && em->room->studio == 0xFF)
-            {
-                goto set_flags;
-            }
             if ((em->vid =
-                     synthFXStart(em->fxid, 127, 64, em->room != NULL ? em->room->studio : em->studio,
-                                  (em->flags & 0x10) != 0, 0)) == -1)
+                     synthFXStart(em->fxid, emitterKey(em->paraInfo), 127, 64, em->studio,
+                                   (em->flags & 0x10) != 0)) == -1)
             {
-            set_flags:
                 if (!(em->flags & 0x2))
                 {
                     em->flags |= 0x40000;
@@ -1357,14 +1372,13 @@ void s3dHandle()
                         continue;
                     }
                 }
-                else if (em->room == NULL || em->room->studio != 0xFF)
+                else
                 {
                     if ((em->vid =
-                             synthFXStart(em->fxid, 127, 64, em->room != NULL ? em->room->studio : em->studio,
-                                          (em->flags & 0x10) != 0, 0)) == -1)
+                             synthFXStart(em->fxid, emitterKey(em->paraInfo), 127, 64, em->studio,
+                                   (em->flags & 0x10) != 0)) == -1)
                     {
 
-                    derp:
                         if (!(em->flags & 2))
                         {
                             em->flags |= 0x40000;
@@ -1375,10 +1389,6 @@ void s3dHandle()
                             continue;
                         }
                     }
-                }
-                else
-                {
-                    goto derp;
                 }
             }
             else if ((em->vid = sndFXCheck(em->vid)) == -1)
@@ -1427,7 +1437,7 @@ void s3dHandle()
                 }
             }
         }
-        else if ((em->room == NULL || (em->room != NULL && em->room->studio != 0xff)) && vol != 0.f)
+        else if (vol != 0.f)
         {
             em->flags &= ~0x80000;
             em->flags |= 0x20000;
@@ -1465,7 +1475,7 @@ void sndGet3DParameters(SND_3DINFO *info, SND_FVECTOR *pos, SND_FVECTOR *dir, f3
     em.maxVol = maxVol / 127.f;
     em.minVol = minVol / 127.f;
     em.volPush = comp;
-    em.room = room;
+    em.paraInfo = NULL;
 
     CalcEmitter(&em, &cvol, &pitch, &xPan, &yPan, &zPan, &filter);
     info->vol = clip127(cvol * 127.f);
