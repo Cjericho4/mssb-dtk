@@ -74,7 +74,7 @@ struct Gap800B993CPart;
 struct Gap800B993CModel;
 void InitDisplayObjWithLayout(Gap800B993CObj* obj, struct Gap800B993CPart* part);
 void DOGet(Gap800B993CObj** out, struct Gap800B993CModel* model, u16 index);
-Gap800B993CObj* _OSAllocFromHeap(s32 alignment, u32 size);
+void* _OSAllocFromHeap(s32 alignment, u32 size);
 void OSReport(char* format, ...);
 extern char lbl_800E7F8C[];
 typedef struct Gap800B993CGeo Gap800B993CGeo;
@@ -156,15 +156,16 @@ struct Gap800B993CModel;
 void fn_800BCDBC(struct Gap800B993CModel* model);
 void fn_800BCE38(void);
 void* fn_800BCEF8(GeoLayout* layout, Gap800B993CObj* obj);
-typedef struct Gap800B993CSubEntry {
-    u8 _pad0[0xC];
-    /* 0x0C */ u32 value;
-} Gap800B993CSubEntry;
 typedef struct Gap800B993CPart {
-    u8 _pad0[0x8];
-    /* 0x08 */ Gap800B993CSubEntry* entries;
-    u8 _padC[0x8];
-    /* 0x14 */ u8 count;
+    /* 0x00 */ GeoRelocArray* positions;
+    /* 0x04 */ GeoRelocArray* colors;
+    /* 0x08 */ GeoTextureData* textures;
+    /* 0x0C */ GeoLightingData* lighting;
+    /* 0x10 */ GeoDisplayData* display;
+    /* 0x14 */ u8 textureCount;
+    /* 0x15 */ u8 flags;
+    u8 _pad16[6];
+    /* 0x1C */ f32 bounds[3][2];
 } Gap800B993CPart;
 typedef struct Gap800B993CPartRef {
     /* 0x0 */ Gap800B993CPart* part;
@@ -204,6 +205,7 @@ u32 PSMTXInverse(f32 src[3][4], f32 dst[3][4]);
 void PSMTXTranspose(f32 src[3][4], f32 dst[3][4]);
 void LITXForm(Gap800B993CLight* light, f32 view[3][4]);
 
+void PSMTXIdentity(f32 matrix[3][4]);
 void PSMTXCopy(f32 src[3][4], f32 dst[3][4]);
 
 void GXSetFog(u32 type, f32 start, f32 end, f32 nearZ, f32 farZ, Gap800B993CColor color);

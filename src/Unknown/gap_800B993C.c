@@ -169,7 +169,52 @@ void DOSetWorldMatrix(Gap800B993CObj* obj, f32 matrix[3][4]) {
 // .text:0x800BC860 size:0x258
 #pragma dont_inline on
 void InitDisplayObjWithLayout(Gap800B993CObj* obj, Gap800B993CPart* part) {
-    return;
+    u16 i;
+    if (part->positions) {
+        obj->positions = _OSAllocFromHeap(32, sizeof(*obj->positions));
+        *obj->positions = *part->positions;
+    } else {
+        obj->positions = NULL;
+    }
+    if (part->colors) {
+        obj->colors = _OSAllocFromHeap(32, sizeof(*obj->colors));
+        *obj->colors = *part->colors;
+    } else {
+        obj->colors = NULL;
+    }
+    if (part->textures && part->textureCount) {
+        obj->textures = _OSAllocFromHeap(32, part->textureCount * sizeof(*obj->textures));
+        obj->textureCount = part->textureCount;
+        for (i = 0; i < part->textureCount; i++) {
+            obj->textures[i] = part->textures[i];
+        }
+    } else {
+        obj->textures = NULL;
+        obj->textureCount = 0;
+    }
+    if (part->lighting) {
+        obj->lighting = _OSAllocFromHeap(32, sizeof(*obj->lighting));
+        *obj->lighting = *part->lighting;
+    } else {
+        obj->lighting = NULL;
+    }
+    if (part->display) {
+        obj->display = _OSAllocFromHeap(32, sizeof(*obj->display));
+        *obj->display = *part->display;
+    } else {
+        obj->display = NULL;
+    }
+    obj->enabled = 1;
+    PSMTXIdentity(obj->worldMatrix);
+    obj->unk4C = 0;
+    obj->unk50 = 0;
+    obj->layoutFlags = part->flags;
+    memcpy(&obj->bounds[0][1], &part->bounds[0][1], sizeof(f32));
+    memcpy(&obj->bounds[0][0], &part->bounds[0][0], sizeof(f32));
+    memcpy(&obj->bounds[1][1], &part->bounds[1][1], sizeof(f32));
+    memcpy(&obj->bounds[1][0], &part->bounds[1][0], sizeof(f32));
+    memcpy(&obj->bounds[2][1], &part->bounds[2][1], sizeof(f32));
+    memcpy(&obj->bounds[2][0], &part->bounds[2][0], sizeof(f32));
 }
 #pragma dont_inline reset
 
@@ -287,8 +332,8 @@ void convertGeometryAndSknHeader(Gap800B993CGeoFile* file, Gap800B993CSkin* skin
 void fn_800BCDBC(Gap800B993CModel* model) {
     s32 i;
     for (i = model->count - 1; i >= 0; i--) {
-        if (model->parts[i].part->entries != NULL) {
-            fn_800ACFB0((Gap800B993CAllocation*)model->parts[i].part->entries);
+        if (model->parts[i].part->textures != NULL) {
+            fn_800ACFB0((Gap800B993CAllocation*)model->parts[i].part->textures);
         }
     }
     fn_800ACFB0((Gap800B993CAllocation*)model->parts[0].part);
@@ -368,8 +413,8 @@ void fn_800BD190(Gap800B993CModel* model, u32 value) {
     u32 i;
     s32 j;
     for (i = 0; i < model->count; i++) {
-        for (j = 0; j < model->parts[i].part->count; j++) {
-            model->parts[i].part->entries[j].value = value;
+        for (j = 0; j < model->parts[i].part->textureCount; j++) {
+            model->parts[i].part->textures[j].texturePalette = value;
         }
     }
 }
