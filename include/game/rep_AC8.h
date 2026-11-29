@@ -6,6 +6,20 @@
 
 extern Fielder g_Fielders[];
 
+/* Local view of Fielder (owner: include/game/UnknownHomes_Game.h) for fields that the shared
+ * struct still pads; fold these into Fielder and delete the view (dh issue filed). */
+typedef struct FielderPadView {
+    u8 _pad0[0x12C];
+    /* 0x12C */ f32 unk_0x12C;
+    u8 _pad130[0x1B4 - 0x130];
+    /* 0x1B4 */ s16 unk_0x1B4;
+    u8 _pad1B6[0x1EA - 0x1B6];
+    /* 0x1EA */ u8 unk_0x1EA;
+    u8 _pad1EB[0x217 - 0x1EB];
+    /* 0x217 */ u8 unk_0x217;
+} FielderPadView;
+#define FIELDER_PAD(f) ((FielderPadView*)(f))
+
 
 void fn_3_251E4(s32 idx);
 void fn_3_253A4(s8 arg0, s32 arg1);
@@ -22,7 +36,7 @@ void fn_3_27738(s32 fielderIndex);
 void fn_3_27764(s32 idx);
 void fn_3_27860(void);
 void fn_3_27D68(void);
-void fn_3_27FF4(void);
+s32 fn_3_27FF4(s32 idx);
 void fn_3_28224(void);
 void fn_3_28CA8(void);
 BOOL fn_3_2A164(s32 idx);
@@ -43,7 +57,7 @@ void fn_3_2D308(s32 idx);
 void fn_3_2D47C(s32 idx);
 void fn_3_2D768(s32 idx);
 void fn_3_2D92C(s32 idx);
-void fn_3_2DAC4(void);
+void fn_3_2DAC4(s32 idx);
 void fn_3_2DCF4(s32 idx);
 void fn_3_2DDB4(void);
 void fn_3_2E41C(void);
@@ -156,7 +170,7 @@ void fn_3_45860(s32 idx);
 void fn_3_4597C(s32 fielderIdx);
 void fn_3_45B88(s32 fielderIdx);
 void fn_3_45E98(void);
-void fn_3_46688(void);
+s32 fn_3_46688(f32* outX, f32* outZ);
 s32 fn_3_468DC(f32* x, f32* z);
 void fn_3_46ABC(s32 fielderIdx);
 s32 fn_3_46E08(s32 fielderIdx, f32* x, f32* z);
@@ -197,7 +211,7 @@ void fn_3_51220(void);
 s32 fn_3_5164C(s32 idx, VecXYZ* result);
 s32 fn_3_51798(s32 idx, VecXYZ* out);
 void fn_3_51DF0(void);
-void fn_3_52084(void);
+f32 fn_3_52084(s32 idx, f32 x, f32 z);
 void fn_3_522E0(void);
 s32 fn_3_52560(s32 fielderIdx, f32 x, f32 z);
 void fn_3_526DC(s32 fielderIdx);
@@ -254,7 +268,7 @@ void fn_3_53EE8(s32 idx);
 void fn_3_53F48(void);
 void fn_3_544B8(void);
 void fn_3_54900(s32 fielderIdx);
-void fn_3_54B58(void);
+void fn_3_54B58(s32 idx);
 void fn_3_55370(void);
 void fn_3_555AC(s32 idx);
 void fn_3_55710(s32 idx);

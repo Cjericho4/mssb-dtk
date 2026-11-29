@@ -8,6 +8,7 @@
 #include "game/rep_18E8.h"
 #include "game/gap_AC9F8.h"
 #include "game/gap_167CC4.h"
+#include "game/rep_540.h"
 
 static inline void setFielderReadyAction(s32 idx, s32 action) {
     Fielder* f = &g_Fielders[idx];
@@ -549,8 +550,41 @@ void fn_3_27D68(void) {
 }
 
 // .text:0x00027FF4 size:0x230 mapped:0x80667088
-void fn_3_27FF4(void) {
-    return;
+// Casts a ray ahead of a moving fielder; on hitting a wall, records the hit point and the
+// horizontal wall normal on the fielder and starts its wall-contact timer. Returns 1 on a hit.
+s32 fn_3_27FF4(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    VecSrcDst ray;
+    CollisionStruct hit;
+    f32 len;
+    f32 y;
+
+    /* Non-matching: registers only (6 lines). The target holds pos[0] in f3 and the negated ray
+     * height in f4; this gives them swapped. Tried: plain field stores, the chained y store, dst
+     * computed from ray.src, the height in a local. */
+    if ((0.0f == f->unk38 && 0.0f == f->unk3C) || f->unk19A < 0) {
+        return 0;
+    }
+    y = -lbl_3_data_4930[29];
+    ray.src.x = f->pos[0];
+    ray.src.y = ray.dst.y = y;
+    ray.src.z = f->pos[2];
+    ray.dst.x = f->unk38 * lbl_3_data_4930[28] + ray.src.x;
+    ray.dst.z = f->unk3C * lbl_3_data_4930[28] + ray.src.z;
+    if ((checkCollision(&ray, &hit, 0, 0) & 0x7F) != BALL_COLLISION_TYPE_WALL) {
+        return 0;
+    }
+    f->unk207 = 1;
+    FIELDER_PAD(f)->unk_0x1B4 = lbl_3_data_49DC[7];
+    f->unk128 = hit.position.x;
+    FIELDER_PAD(f)->unk_0x12C = lbl_3_data_4930[29];
+    f->unk130 = hit.position.z;
+    f->unk148 = 0.0f;
+    len = dolsqrtf2(hit.normal.x * hit.normal.x + hit.normal.z * hit.normal.z);
+    f->unk140 = hit.normal.x / len;
+    f->unk144 = hit.normal.z / len;
+    f->unk50 = 0.0f;
+    return 1;
 }
 
 // .text:0x00028224 size:0xA84 mapped:0x806672B8
@@ -788,8 +822,27 @@ void fn_3_2D92C(s32 idx) {
 }
 
 // .text:0x0002DAC4 size:0x230 mapped:0x8066CB58
-void fn_3_2DAC4(void) {
-    return;
+// Starts a fielder's dive/slide step (unless already locked), re-aims it at its target, and
+// during a panel-hit minigame pause puts it in action 0x1C.
+void fn_3_2DAC4(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+
+    if (f->unk1ED == 0) {
+        if (f->unk208 == 0) {
+            if (f->unk1DB == 0) {
+                f->unk208 = 1;
+            } else {
+                f->unk208 = 3;
+            }
+        }
+        f->unk1D6 = 0;
+        fn_3_2D47C(idx);
+        updateFielderHeading(idx);
+        fn_3_3A584(idx);
+    }
+    if (g_Minigame.framesSincePanelHit != 0) {
+        readyFielderIfValid(idx, 0x1C);
+    }
 }
 
 // .text:0x0002DCF4 size:0xC0 mapped:0x8066CD88
@@ -1910,8 +1963,42 @@ void fn_3_3B370(void) {
 }
 
 // .text:0x0003B764 size:0x238 mapped:0x8067A7F8
+// Decides whether the chasing fielder is about to take the ball (close enough to its next
+// position and nearer home than its limit) and, if so, clears the loose-ball state.
 void fn_3_3B764(void) {
-    return;
+    Fielder* f = &g_Fielders[g_FieldingLogic.unkB0];
+
+    if (g_FieldingLogic.unkC4 >= 0) {
+        g_Ball.fielderAboutToGetBall_hasBall = -1;
+        return;
+    }
+    if (g_FieldingLogic.unkB0 < 0) {
+        return;
+    }
+    if (g_Ball.looseBall_5FrameCountdown != 0) {
+        return;
+    }
+    if (g_Ball.AtBat_ContactResult == 0) {
+        if (f->unk80 < 5.0f) {
+            g_Ball.fielderAboutToGetBall_hasBall = g_FieldingLogic.unkB0;
+        } else {
+            g_Ball.fielderAboutToGetBall_hasBall = -1;
+        }
+    } else if (dolsqrtf2((f->pos[0] - g_Ball.physicsSubstruct.futureCoordsAndDist[1].pos.x) *
+                             (f->pos[0] - g_Ball.physicsSubstruct.futureCoordsAndDist[1].pos.x) +
+                         (f->pos[2] - g_Ball.physicsSubstruct.futureCoordsAndDist[1].pos.z) *
+                             (f->pos[2] - g_Ball.physicsSubstruct.futureCoordsAndDist[1].pos.z)) <= f->unk74) {
+        if (fn_3_9CE0(f->pos[0], f->pos[2]) < f->unkE8) {
+            g_Ball.fielderAboutToGetBall_hasBall = g_FieldingLogic.unkB0;
+        } else {
+            g_Ball.fielderAboutToGetBall_hasBall = -1;
+        }
+    }
+    if (g_Ball.fielderAboutToGetBall_hasBall >= 0) {
+        g_Ball.ballIsLooseInd_unused = 0;
+        g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 0;
+        g_Ball.fielderBeingThrownTo = -1;
+    }
 }
 
 // .text:0x0003B99C size:0x48 mapped:0x8067AA30
@@ -3071,8 +3158,42 @@ void fn_3_45E98(void) {
 }
 
 // .text:0x00046688 size:0x254 mapped:0x8068571C
-void fn_3_46688(void) {
-    return;
+// Writes the spot the chasing fielder should run to: the held ball, the throw start, the
+// fielder about to take the ball, the landing spot, or the ball led by its travel time.
+s32 fn_3_46688(f32* outX, f32* outZ) {
+    Fielder* f = &g_Fielders[g_FieldingLogic.unkB0];
+    f32 dist;
+
+    if (g_Ball.fielderWBallIndex >= 0) {
+        *outX = g_Ball.AtBat_Contact_BallPos.x;
+        *outZ = g_Ball.AtBat_Contact_BallPos.z;
+    } else if (g_Ball.ballState == 2) {
+        /* The target reads 0x1A34 and 0x1A3C as the x and z of one vector; the shared header
+         * splits that range into a VecXZ and the start of deadballLastLoc. */
+        *outX = g_Ball.throwStartingLocation.x;
+        *outZ = g_Ball.deadballLastLoc.x;
+    } else if (g_Ball.fielderAboutToGetBall_hasBall >= 0) {
+        *outX = g_Fielders[g_Ball.fielderAboutToGetBall_hasBall].pos[0];
+        *outZ = g_Fielders[g_Ball.fielderAboutToGetBall_hasBall].pos[2];
+    } else if (g_Ball.AtBat_ContactResult == 0) {
+        *outX = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+        *outZ = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
+    } else {
+        dist = dolsqrtf2((g_Ball.AtBat_Contact_BallPos.x - f->pos[0]) * (g_Ball.AtBat_Contact_BallPos.x - f->pos[0]) +
+                         (g_Ball.AtBat_Contact_BallPos.z - f->pos[2]) * (g_Ball.AtBat_Contact_BallPos.z - f->pos[2]));
+        if (0.0f == dist) {
+            *outX = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+            *outZ = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
+        } else if (g_Ball.ballVelocity <= 0.01f) {
+            *outX = g_Ball.AtBat_Contact_BallPos.x;
+            *outZ = g_Ball.AtBat_Contact_BallPos.z;
+        } else {
+            dist /= g_Ball.ballVelocity;
+            *outX = g_Ball.physicsSubstruct.velocity.x * dist + g_Ball.AtBat_Contact_BallPos.x;
+            *outZ = g_Ball.physicsSubstruct.velocity.z * dist + g_Ball.AtBat_Contact_BallPos.z;
+        }
+    }
+    return 1;
 }
 
 // .text:0x000468DC size:0x1E0 mapped:0x80685970
@@ -3445,8 +3566,63 @@ stop:
 }
 
 // .text:0x000499C4 size:0x254 mapped:0x80688A58
+// Picks the point a backing-up fielder runs to: a later ball-path sample once the path passes
+// the chaser's catch point, otherwise the fielder's own path sample pushed outward from home.
 void fn_3_499C4(s32 fielderIdx, VecXYZ* out) {
-    return;
+    s32 frame;
+    Fielder* f;
+    Fielder* chaser;
+    s32 n;
+    s32 i;
+    f32 limit;
+    f32 dist;
+    f32 dirX;
+    f32 dirZ;
+
+    /* Non-matching: registers only (9 lines). The target keeps the fielder pointer in r8 and the
+     * chaser index / frame variable in r9; this gives them swapped. Tried: both declaration
+     * orders with and without initialisers, separate chaser and frame variables. The chaser
+     * pointer local and the reused index variable are needed for the rest to line up. */
+    f = &g_Fielders[fielderIdx];
+    frame = g_FieldingLogic.unkB0;
+    out->y = 0.0f;
+    if (g_FieldingLogic.unkB2 >= 0) {
+        frame = g_FieldingLogic.unkB2;
+    }
+    chaser = &g_Fielders[frame];
+    n = chaser->unk186 - g_Ball.framesSinceHit;
+    frame = 0;
+    if (n > 0) {
+        limit = g_Ball.physicsSubstruct.futureCoordsAndDist[n].dist + lbl_3_data_4930[0];
+        for (i = n + 1; i < 360; i += 3) {
+            if (limit < g_Ball.physicsSubstruct.futureCoordsAndDist[n].dist) {
+                break;
+            }
+        }
+        if (i < 360) {
+            frame = i;
+        }
+    }
+    if (frame == 0) {
+        n = f->unk186 - g_Ball.framesSinceHit;
+        if (n <= 0) {
+            n = 90;
+        } else if (n >= 360) {
+            n = 359;
+        }
+        dist = dolsqrtf2(g_Ball.physicsSubstruct.futureCoordsAndDist[n].pos.x *
+                             g_Ball.physicsSubstruct.futureCoordsAndDist[n].pos.x +
+                         g_Ball.physicsSubstruct.futureCoordsAndDist[n].pos.z *
+                             g_Ball.physicsSubstruct.futureCoordsAndDist[n].pos.z);
+        dirX = g_Ball.physicsSubstruct.futureCoordsAndDist[n].pos.x / dist;
+        dirZ = g_Ball.physicsSubstruct.futureCoordsAndDist[n].pos.z / dist;
+        dist += lbl_3_data_4930[0];
+        out->x = dirX * dist;
+        out->z = dirZ * dist;
+    } else {
+        out->x = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x;
+        out->z = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
+    }
 }
 
 // .text:0x00049C18 size:0x290 mapped:0x80688CAC
@@ -4070,8 +4246,26 @@ void fn_3_51DF0(void) {
 }
 
 // .text:0x00052084 size:0x25C mapped:0x80691118
-void fn_3_52084(void) {
-    return;
+// Distance from a point to a fielder: straight-line when the fielder is nearly still,
+// otherwise the perpendicular distance from the point to the fielder's line of travel.
+f32 fn_3_52084(s32 idx, f32 x, f32 z) {
+    Fielder* f = &g_Fielders[idx];
+    f32 dx;
+    f32 dz;
+    f32 along;
+    f32 distSq;
+
+    if (f->unk50 < 0.01f) {
+        return dolsqrtf2((f->pos[0] - x) * (f->pos[0] - x) + (f->pos[2] - z) * (f->pos[2] - z));
+    }
+    dz = z - f->pos[2];
+    dx = x - f->pos[0];
+    along = f->unk38 * dx + f->unk3C * dz;
+    distSq = dx * dx + dz * dz - along * along;
+    if (distSq < 0.0f) {
+        return 0.0f;
+    }
+    return dolsqrtf2(distSq);
 }
 
 // .text:0x000522E0 size:0x280 mapped:0x80691374
@@ -4238,13 +4432,49 @@ block_28:
 }
 
 // .text:0x00054B58 size:0x818 mapped:0x80693BEC
-void fn_3_54B58(void) {
+void fn_3_54B58(s32 idx) {
     return;
 }
 
 // .text:0x00055370 size:0x23C mapped:0x80694404
+// Per-frame fielder update: steps every active fielder, refreshes its distance from home and
+// unit velocity, then (outside minigames) carries the ball with the fielder holding it.
 void fn_3_55370(void) {
-    return;
+    s32 i;
+    Fielder* f;
+    s16 holder;
+
+    for (i = 0; i < 9; i++) {
+        f = &g_Fielders[i];
+        if (!g_d_GameSettings.minigamesEnabled || g_Minigame.minigameRelatedIndex == i) {
+            fn_3_54B58(i);
+            f->unk7C = fn_3_9CE0(f->pos[0], f->pos[2]);
+            if (0.0f == f->unk50) {
+                f->unk38 = 0.0f;
+                f->unk3C = 0.0f;
+            } else {
+                f->unk38 = f->unk30 / f->unk50;
+                f->unk3C = f->unk34 / f->unk50;
+            }
+            FIELDER_PAD(f)->unk_0x1EA = 0;
+            FIELDER_PAD(f)->unk_0x217 = 0;
+        }
+    }
+    fn_3_544B8();
+    if (g_d_GameSettings.minigamesEnabled) {
+        fn_3_53F48();
+        return;
+    }
+    holder = g_Ball.fielderWBallIndex;
+    if (holder >= 0) {
+        g_Ball.AtBat_Contact_BallPos.x = g_Fielders[holder].pos[0];
+        g_Ball.AtBat_Contact_BallPos.y = g_Fielders[holder].pos[1];
+        g_Ball.AtBat_Contact_BallPos.z = g_Fielders[holder].pos[2];
+        g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x = g_Ball.AtBat_Contact_BallPos.x;
+        g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z = g_Ball.AtBat_Contact_BallPos.z;
+        g_Ball.ballDistanceFromHome = dolsqrtf2(g_Ball.AtBat_Contact_BallPos.x * g_Ball.AtBat_Contact_BallPos.x +
+                                                g_Ball.AtBat_Contact_BallPos.z * g_Ball.AtBat_Contact_BallPos.z);
+    }
 }
 
 // .text:0x000555AC size:0x164 mapped:0x80694640
