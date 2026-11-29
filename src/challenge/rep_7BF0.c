@@ -1,4 +1,16 @@
 #include "challenge/rep_7BF0.h"
+
+/* Keep the model, script editor and camera in retail BSS order. */
+#pragma cplusplus on
+#pragma pool_data on
+#pragma force_active on
+Rep7BF0View471D8 lbl_1_bss_47068;
+Rep7BF0Unk471BC lbl_1_bss_471BC;
+Rep7978Camera lbl_1_bss_471D8;
+#pragma force_active reset
+#pragma pool_data off
+#pragma cplusplus off
+
 #pragma pool_data on
 /* The bat simulation editor addresses all of its initialized tables from one base. */
 extern ChallengeScriptData lbl_1_rodata_7C40, lbl_1_rodata_7C4C, lbl_1_rodata_7C64, lbl_1_rodata_7C84;
@@ -210,7 +222,6 @@ void fn_1_28CE8(DrawingSceneStruct* scene) {
 }
 
 // .text:0x0002905C size:0x300
-extern Rep7BF0View471D8 lbl_1_bss_47068;
 struct ChallengeTransformScript;
 extern struct ChallengeTransformScript lbl_1_data_1133C;
 void fn_800383BC(Rep7BF0View471D8* view);
@@ -256,7 +267,7 @@ void fn_1_29414(DrawingSceneStruct* scene) {
     if (scene->flag14 != 0) {
         fn_80048BEC(&lbl_1_bss_471BC, 0, 0);
     }
-    fn_1_272DC(&lbl_1_bss_471D8.camera, 0);
+    fn_1_272DC(&lbl_1_bss_471D8, 0);
     fn_1_AF4(10, 10, 1.0f);
     fn_1_28CE8(scene);
 }
