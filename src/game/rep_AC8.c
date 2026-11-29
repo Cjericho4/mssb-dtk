@@ -1971,8 +1971,76 @@ void fn_3_32090(void) {
 }
 
 // .text:0x000323A4 size:0x450 mapped:0x80671438
+// Fielder assignment for a bunt: the catcher (or the pitcher, when a runner is nearly home and
+// the catcher's catch point is not within 5 units of the plate) chases, and a corner or middle
+// infielder on the ball's side is second, chosen by who reaches the ball's path first.
 void fn_3_323A4(void) {
-    return;
+    s16 middle;
+    s16 corner;
+
+    if (FIELDER_PAD(&g_Fielders[1])->unk_0x1DA == 0) {
+        if (g_Runners[3].runnerOnFieldOrOutOrScored == 1 && g_Runners[3].runningDirectionCode == 1 &&
+            g_Runners[3].fractionalBasesRan >= 3.25f && g_Fielders[1].unk186 > 0) {
+            if (dolsqrtf2(g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1].unk186].pos.x * g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1].unk186].pos.x +
+                          g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1].unk186].pos.z * g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1].unk186].pos.z) < 5.0f) {
+                g_FieldingLogic.unkB0 = 1;
+                g_FieldingLogic.unkB2 = 0;
+            } else {
+                g_FieldingLogic.unkB0 = 0;
+            }
+        } else {
+            g_FieldingLogic.unkB0 = 1;
+            g_FieldingLogic.unkB2 = 0;
+        }
+    } else {
+        g_FieldingLogic.unkB0 = 0;
+    }
+    if (g_Ball.Hit_HorizontalAngle < 0x400) {
+        do {
+            middle = g_Fielders[3].unk186;
+            corner = g_Fielders[2].unk186;
+            if (middle - 15 < corner) {
+                if (g_Fielders[0].unk186 - middle < 120) {
+                    g_FieldingLogic.unkB2 = 3;
+                    break;
+                }
+            } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[corner].pos.z < lbl_3_data_4444[1].z) {
+                if (g_Fielders[0].unk186 - corner < 80) {
+                    g_FieldingLogic.unkB2 = 2;
+                    break;
+                }
+            } else if (g_Fielders[0].unk186 - middle < 120) {
+                g_FieldingLogic.unkB2 = 3;
+                break;
+            }
+            g_FieldingLogic.unkB2 = 2;
+        } while (0);
+    } else {
+        do {
+            middle = g_Fielders[5].unk186;
+            corner = g_Fielders[4].unk186;
+            if (middle - 15 < corner) {
+                if (g_Fielders[0].unk186 - middle < 120) {
+                    g_FieldingLogic.unkB2 = 5;
+                    break;
+                }
+            } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[corner].pos.z < lbl_3_data_4444[1].z) {
+                if (!(g_Runners[2].runnerOnFieldOrOutOrScored == 1 && corner > 0) &&
+                    g_Fielders[0].unk186 - corner < 80) {
+                    g_FieldingLogic.unkB2 = 4;
+                    break;
+                }
+            } else if (g_Fielders[0].unk186 - middle < 120) {
+                g_FieldingLogic.unkB2 = 5;
+                break;
+            }
+            g_FieldingLogic.unkB2 = 4;
+        } while (0);
+    }
+    readyFielderIfValid(g_FieldingLogic.unkB0, 0x15);
+    if (g_FieldingLogic.unkB2 >= 0) {
+        readyFielderIfValid(g_FieldingLogic.unkB2, 0x16);
+    }
 }
 
 // .text:0x000327F4 size:0x1C mapped:0x80671888
