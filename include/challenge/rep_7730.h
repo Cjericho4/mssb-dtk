@@ -113,14 +113,16 @@ void fn_1_20E00(DrawingSceneStruct* scene);
 void fn_1_20F8C(void);
 #include "Dolphin/GX/GXFifo.h"
 void fn_1_21040(void);
-void fn_1_21180(void);
 typedef struct ChallengeLineScene {
-    u8 _pad0[0x21];
-    u8 count;
+    u8 _pad0[0x18];
+    f32 mass, extent;
+    u8 steps, count;
     u8 showFlat;
-    u8 _pad23;
+    u8 pinEnd;
     u8 showCurve;
+    u8 selected;
 } ChallengeLineScene;
+void fn_1_21180(ChallengeLineScene* scene);
 void fn_1_21298(ChallengeLineScene* scene);
 void fn_1_21408(void);
 void fn_1_21CE8(void);
