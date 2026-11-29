@@ -1810,8 +1810,40 @@ void fn_3_31A3C(void) {
 }
 
 // .text:0x00031C50 size:0x440 mapped:0x80670CE4
+// Base coverage for a pickoff / steal play: on a steal (pickOffLoc 5) the pitcher backs up
+// behind home and the catcher takes home in action 0xA; otherwise the catcher covers home
+// normally. The rest of the infield and the outfield are placed as in fn_3_31678.
 void fn_3_31C50(void) {
-    return;
+    s32 i;
+
+    if (g_Pitcher.pickOffLoc == 5) {
+        g_Fielders[0].unk18C = 5;
+        g_FieldingLogic.unkD0[4] = 0;
+        readyFielderIfValid(0, 0xE);
+        g_Fielders[1].unk18C = 0;
+        readyFielderIfValid(1, 0xA);
+        g_FieldingLogic.unkD0[0] = 1;
+    } else {
+        readyFielderIfValid(0, 0xA);
+        coverBase(1, 0);
+    }
+    coverBase(2, 1);
+    coverBase(4, 3);
+    if ((f32)__abs(g_Fielders[3].unk182 - 0x400) < (f32)__abs(g_Fielders[5].unk182 - 0x400)) {
+        coverBase(3, 2);
+        readyFielderIfValid(5, 0);
+    } else {
+        coverBase(5, 2);
+        readyFielderIfValid(3, 0);
+    }
+    for (i = 0; i < 9; i++) {
+        if (g_Fielders[i].unk18C >= 0 && g_Fielders[i].unk18C <= 3) {
+            g_Fielders[i].unk1D7 = 1;
+        }
+    }
+    fn_3_49F40(6, 5);
+    fn_3_49F40(7, 1);
+    fn_3_49F40(8, 4);
 }
 
 // .text:0x00032090 size:0x314 mapped:0x80671124
