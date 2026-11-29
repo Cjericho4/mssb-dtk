@@ -152,3 +152,60 @@ void fn_3_163D34(void) {
         }
     }
 }
+
+/* Records of 15 bytes in the DOL, indexed here by lbl_3_common_bss_37400.unk46. */
+typedef struct Rep3DA8Entry {
+    u8 _pad0[0x9];
+    /* 0x9 */ s8 unk9;
+    u8 _padA[0x5];
+} Rep3DA8Entry;
+extern Rep3DA8Entry lbl_80109420[];
+
+// .text:0x0016440C size:0x148 mapped:0x807A34A0
+// Fills the scout-flag record of the acting character (the pitcher when unk46 is 2, the batter
+// when it is 1): the flags it holds, the flags on offer and its character id. Only the first
+// record filled gets the table value; the following ones get 0.
+void fn_3_16440C(void) {
+    s16 ids[9];
+    ChallengeSaveData* tracker;
+    Bss37400Item* bss;
+    InMemBatterType* batter;
+    InMemPitcherType* pitcher;
+    u8 captain;
+    u8 difficulty;
+    s32 value;
+    s32 i;
+    s32 charID;
+    s32 j;
+    s8 flags;
+    ChallengeTrackingStruct* m;
+    tracker = &starMissionCompletionTracker;
+    bss = &lbl_3_common_bss_37400;
+    batter = &g_Batter;
+    pitcher = &g_Pitcher;
+    captain = tracker->challengeCaptain;
+    difficulty = tracker->challengeDifficulty;
+    value = lbl_80109420[bss->unk46].unk9;
+    for (i = 0; i < 9; i++) {
+        ids[i] = inMemRoster[1][i].stats.CharID;
+    }
+    if (bss->unk46 == 2) {
+        charID = pitcher->charID;
+    } else if (bss->unk46 == 1) {
+        charID = batter->charID;
+    }
+    for (j = 0; j < 9; j++) {
+        if (charID == ids[j]) {
+            m = &tracker->missions[ids[j]];
+            flags = m->scoutFlagPointer->flags[difficulty][captain];
+            if (flags != 0) {
+                bss->unk12[j].unk1 = flags;
+                bss->unk12[j].unk0 = m->scoutFlagsAchieved;
+                bss->unk12[j].unk2 = value;
+                value = 0;
+                bss->unk12[j].unk3 = 1;
+                bss->unk12[j].unk4 = ids[j];
+            }
+        }
+    }
+}

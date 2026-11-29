@@ -222,6 +222,8 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_3_55CC4 | Codex attempt; 15 lines off, mostly r4/r5 swaps around g_FieldingLogic.unkF4 stores |
 | fn_3_70768 | final interpolation: target computes z-prevZ into f4 first and uses non-fused fmuls+fadds; only FP register assignment differs (6 lines) |
 | fn_3_7D2E0 | CW hoists g_Stats.unk40 load above replay-frame stores (target reloads after); inline-helper and indexing variants didn't block it |
+| fn_3_7D39C | byte-identical twin of fn_3_7D2E0 (same target asm). A two-iteration loop over `u8 unk3F[2]` (s32 or u32 index) gets the reload-after-stores order right (29 differing lines instead of 48) but reads the port through an incremented pointer and `lha 0(in)` where the target has `lbz 0x40(stats)` and `lhax`; u8/s16 index is worse. Left as a stub |
+| fn_3_12EE68 | copy of the matched tail of fn_3_12F28C; registers only (target keeps index*0x34 in r0 and &g_Minigame in r6); early returns, column/next locals, declaration order, s32 state tried |
 | fn_3_11881C | register allocation / scheduling (see git log) |
 | fn_3_1354BC | CW register allocation: uses f4 for diff1 and f1 for diff2, generating different fsubs destinations (f4/f1 vs f1/f2); li r3,0 placement also differs — unfixable |
 | fn_3_117588 | register allocation / scheduling (see git log) |
