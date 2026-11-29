@@ -124,7 +124,13 @@ void fn_800B1EBC(void);
 void fn_800B2160(u8 value);
 BOOL fn_800B216C(u8 a, u32 b, u8 c);
 void fn_800B21A8(s32 mode);
-void fn_800B2240(void);
+typedef struct Gap800B117CSpriteSubmit {
+    u8 _pad0[8];
+    Gap800B117CCommandBuffer* buffer;
+} Gap800B117CSpriteSubmit;
+extern s32 lbl_803CC1CC, lbl_803CC1D0, lbl_803CBB28, lbl_803CBB2C;
+extern u8 lbl_80111580[];
+void fn_800B2240(Gap800B117CSpriteSubmit* submission);
 void fn_800B24D4(s32 index);
 void fn_800B251C(void);
 void fn_800B27A4(s32 index);

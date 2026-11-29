@@ -1,6 +1,7 @@
 #include "Unknown/gap_800B117C.h"
 #include "stdarg.h"
-#include "Dolphin/GX/GXGeometry.h"
+#include "Dolphin/gx.h"
+#include "Dolphin/GX/GXFifo.h"
 #include "Dolphin/GX/GXPixel.h"
 
 void DOVARender(void* obj, Mtx viewMtx, u8 lightCount, va_list* args);
@@ -139,8 +140,48 @@ void fn_800B21A8(s32 mode) {
 }
 
 // .text:0x800B2240 size:0x294
-void fn_800B2240(void) {
-    return;
+/* Configure the GX pipeline and submit a completed sprite display list. */
+void fn_800B2240(Gap800B117CSpriteSubmit* submission) {
+    Mtx identity;
+    GXTexObj texture;
+    GXColor fog;
+    Gap800B117CCommandBuffer* buffer = submission->buffer;
+
+    GXSetScissor(lbl_803CC1CC, lbl_803CC1D0, lbl_803CBB28, lbl_803CBB2C);
+    GXSetZMode(1U, GX_ALWAYS, 1U);
+    GXSetZCompLoc(1U);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    GXSetCullMode(GX_CULL_NONE);
+    fog.r = fog.g = fog.b = 0;
+    GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fog);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0U);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0U);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, (u8) lbl_803CC1C8);
+    GXSetChanCtrl(GX_COLOR0A0, 0U, GX_SRC_VTX, GX_SRC_VTX, 0U, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumChans(1U);
+    GXSetNumTexGens(1U);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3X4, GX_TG_TEX0, GX_IDENTITY, 0U, GX_PTIDENTITY);
+    GXInitTexObj(&texture, lbl_80111580, 4U, 4U, GX_TF_RGB5A3, GX_CLAMP, GX_CLAMP, 0U);
+    GXInitTexObjLOD(&texture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, 0U, 0U, GX_ANISO_1);
+    GXLoadTexObj(&texture, GX_TEXMAP0);
+    GXLoadTexObj(&texture, GX_TEXMAP1);
+    GXSetNumTevStages(1U);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_RASC, GX_CC_TEXC, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 0U, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 0U, GX_TEVPREV);
+    GXSetNumIndStages(0U);
+    GXSetTevDirect(GX_TEVSTAGE0);
+    GXSetProjectionv((f32*)lbl_803CBB40);
+    PSMTXIdentity(identity);
+    GXLoadPosMtxImm(identity, 0U);
+    GXSetCurrentMtx(0U);
+    GXCallDisplayList((void*)buffer->words[0], buffer->words[2] - buffer->words[0]);
 }
 
 // .text:0x800B24D4 size:0x48
