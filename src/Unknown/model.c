@@ -2823,15 +2823,13 @@ s32 fn_8001B35C(int index, int mode) {
         }
     }
     diff = diff - obj->pos.y;
-    if (diff < 0.0f) {
-        if (diff >= -30.0f) {
-            limit = -0.5f;
-            steps = 1;
-            for (;;) {
-                if (diff > limit) break;
-                limit -= 0.5f;
-                steps++;
-            }
+    if (diff < 0.0f && diff >= -30.0f) {
+        limit = -0.5f;
+        steps = 1;
+        for (;;) {
+            if (diff > limit) break;
+            limit -= 0.5f;
+            steps++;
         }
     } else if (diff >= 0.5f && diff < 30.0f) {
         limit = 0.5f;
@@ -3850,7 +3848,6 @@ void fn_800145F8(int mode) {
     s32 j;
     u32 t;
     s16 idx;
-    u8* rec;
     u32 maxSize = 0;
 
     if (mode == 0) {
@@ -3875,21 +3872,19 @@ void fn_800145F8(int mode) {
     pool = _OSAllocFromHeap(0x20, size * 0x1A);
     lbl_803CBC24 = pool;
     for (i = 0; i < 13; i++) {
-        u8* rec = HA(i * 0xD4);
-
-        *(u32*)(rec + 0x140) = (u32)lbl_803CBC24 + size * (i * 2);
-        *(u32*)(rec + 0x1A4) = (u32)lbl_803CBC24 + size * (i * 2 + 1);
+        *(u32*)(HA(i * 0xD4) + 0x140) = (u32)lbl_803CBC24 + size * (i * 2);
+        *(u32*)(HA(i * 0xD4) + 0x1A4) = (u32)lbl_803CBC24 + size * (i * 2 + 1);
     }
-    for (i = 0, rec = HA(0); i < 13; i++, rec += 0xD4) {
-        ((s8*)rec)[0x20F] = -1;
-        ((s8*)rec)[0x211] = -1;
-        ((s8*)rec)[0x210] = -1;
-        rec[0x20D] = 0xFF;
-        rec[0x20E] = 0xFF;
-        *(u32*)(rec + 0x208) = 0;
-        rec[0x20C] = 0;
-        rec[0x1A0] = i * 2;
-        rec[0x204] = i * 2 + 1;
+    for (i = 0; i < 13; i++) {
+        *(s8*)(HA(i * 0xD4) + 0x20F) = -1;
+        *(s8*)(HA(i * 0xD4) + 0x211) = -1;
+        *(s8*)(HA(i * 0xD4) + 0x210) = -1;
+        *(HA(i * 0xD4) + 0x20D) = 0xFF;
+        *(HA(i * 0xD4) + 0x20E) = 0xFF;
+        *(u32*)(HA(i * 0xD4) + 0x208) = 0;
+        *(HA(i * 0xD4) + 0x20C) = 0;
+        *(HA(i * 0xD4) + 0x1A0) = i * 2;
+        *(HA(i * 0xD4) + 0x204) = i * 2 + 1;
     }
 }
 
@@ -4394,9 +4389,6 @@ void fn_80014204(s32 count) {
     s32 total;
     s32 i;
     s32 fileBase = 0;
-    u8* rec;
-    s32 a;
-    s32 b;
     s32 maxSize = 0;
 
     for (i = 0; i < 54; i++) {
@@ -4411,21 +4403,19 @@ void fn_80014204(s32 count) {
     lbl_803CBC24 = pool;
     total = count * 3;
     for (i = 0; i < total; i++) {
-        u8* rec = HA(i * 0xD4);
-
-        *(u32*)(rec + 0x140) = (u32)lbl_803CBC24 + size * (i * 2);
-        *(u32*)(rec + 0x1A4) = (u32)lbl_803CBC24 + size * (i * 2 + 1);
+        *(u32*)(HA(i * 0xD4) + 0x140) = (u32)lbl_803CBC24 + size * (i * 2);
+        *(u32*)(HA(i * 0xD4) + 0x1A4) = (u32)lbl_803CBC24 + size * (i * 2 + 1);
     }
-    for (i = 0, rec = HA(0), a = 0, b = 1; i < total; i++, rec += 0xD4, a += 2, b += 2) {
-        ((s8*)rec)[0x210] = -1;
-        ((s8*)rec)[0x211] = -1;
-        ((s8*)rec)[0x20F] = -1;
-        rec[0x20E] = 0xFF;
-        rec[0x20D] = 0xFF;
-        *(u32*)(rec + 0x208) = 0;
-        rec[0x20C] = 0;
-        rec[0x1A0] = a;
-        rec[0x204] = b;
+    for (i = 0; i < total; i++) {
+        *(s8*)(HA(i * 0xD4) + 0x210) = -1;
+        *(s8*)(HA(i * 0xD4) + 0x211) = -1;
+        *(s8*)(HA(i * 0xD4) + 0x20F) = -1;
+        *(HA(i * 0xD4) + 0x20E) = 0xFF;
+        *(HA(i * 0xD4) + 0x20D) = 0xFF;
+        *(u32*)(HA(i * 0xD4) + 0x208) = 0;
+        *(HA(i * 0xD4) + 0x20C) = 0;
+        *(HA(i * 0xD4) + 0x1A0) = i * 2;
+        *(HA(i * 0xD4) + 0x204) = i * 2 + 1;
     }
 }
 
@@ -5085,16 +5075,12 @@ void fn_80019C00(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* itemState = (u8*)item + 0x14;
     DrawingSceneStruct* fresh;
-    Vec dir;
-    Vec copy;
-    f32 len;
     s32 i;
     s32 k;
     u32 effect;
     u32 maxSize;
     u32 size;
     u8* pool;
-    u32 base;
 
     switch (*itemState) {
     case 0:
@@ -5108,17 +5094,17 @@ void fn_80019C00(void) {
         pool = _OSAllocFromHeap(0x20, size * 4);
         lbl_803CBC30 = pool;
         *(u8**)lbl_80118220 = pool;
-        lbl_80118220[0x61] = 0xFF;
-        lbl_80118220[0x60] = 0xFF;
+        ((s8*)lbl_80118220)[0x61] = -1;
+        ((s8*)lbl_80118220)[0x60] = -1;
         *(u32*)(lbl_80118220 + 0x64) = (u32)pool + size;
-        lbl_80118220[0xC5] = 0xFF;
-        lbl_80118220[0xC4] = 0xFF;
+        ((s8*)lbl_80118220)[0xC5] = -1;
+        ((s8*)lbl_80118220)[0xC4] = -1;
         *(u32*)(lbl_80118220 + 0xC8) = (u32)pool + size * 2;
-        lbl_80118220[0x129] = 0xFF;
-        lbl_80118220[0x128] = 0xFF;
+        ((s8*)lbl_80118220)[0x129] = -1;
+        ((s8*)lbl_80118220)[0x128] = -1;
         *(u32*)(lbl_80118220 + 0x12C) = (u32)pool + size * 3;
-        lbl_80118220[0x18D] = 0xFF;
-        lbl_80118220[0x18C] = 0xFF;
+        ((s8*)lbl_80118220)[0x18D] = -1;
+        ((s8*)lbl_80118220)[0x18C] = -1;
         fn_80014204(4);
         HA_U32(0x13C) = (u32)fn_80023AA4();
         for (k = 0; k < 4; k++) {
@@ -5130,10 +5116,10 @@ void fn_80019C00(void) {
         for (i = 0; i < 9; i++) {
             ((s8*)HA_SLOTS.flags)[0x2D7F - 0x2D6A + i] = -1;
         }
-        *HA(0x2D89) = 0xFF;
-        *HA(0x2D8A) = 0xFF;
-        *HA(0x2D8B) = 0xFF;
-        *HA(0x2D8C) = 0xFF;
+        *(s8*)HA(0x2D89) = -1;
+        *(s8*)HA(0x2D8A) = -1;
+        *(s8*)HA(0x2D8B) = -1;
+        *(s8*)HA(0x2D8C) = -1;
         *HA(0x2D77) = 0;
         *HA(0x2D7B) = 0;
         *HA(0x2D7C) = 0;
@@ -5166,25 +5152,7 @@ void fn_80019C00(void) {
         }
         break;
     case 5:
-        dir.x = -lbl_80367318[0].pos.x;
-        dir.y = -lbl_80367318[0].pos.y;
-        dir.z = -lbl_80367318[0].pos.z;
-        len = dolsqrtf2((dir.x * dir.x) + (dir.y * dir.y) + (dir.z * dir.z));
-        *HA(0x3087) = 1;
-        dir.x /= len;
-        dir.y /= len;
-        dir.z /= len;
-        fn_8003A540(0);
-        *HA(0x3086) = 1;
-        DrawShadows(1);
-        copy = dir;
-        updateVectorInArray(0, copy);
-        fn_800BF048(fn_8001AAF0);
-        fn_800BF058(fn_8001AB10);
-        base = HA_U32(0x2C84);
-        for (i = 0; i < 80; i++) {
-            ((u32*)HA_U32(0x2C84))[i] = base + ((u32*)base)[i];
-        }
+        enableStadiumShadows();
         *HA(0x307C) = 0;
         *HA(0x307D) = 0;
         *HA(0x3082) = 0;
@@ -5464,7 +5432,6 @@ void fn_80018DEC(int mode) {
     u32 sizeG;
     u32 total;
     u32 cursor;
-    u32* table;
 
     if (mode == 2) {
         u8* rec = files;
@@ -5528,46 +5495,42 @@ void fn_80018DEC(int mode) {
     cursor = HA_U32(0x2C88);
     HA_U32(0x2CE8) = cursor;
     cursor += sizeG;
-    table = (u32*)HA(0x2CA8);
     n = 15;
-    while (n > 14) {
-        table[n] = cursor;
+    j = 0;
+    do {
+        *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
         cursor += sizeC;
         n--;
-    }
+    } while (j-- != 0);
     if (mode == 2) {
-        while (n > 6) {
-            table[n] = cursor;
+        for (; n > 6; n--) {
+            *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
             cursor += sizeE;
-            n--;
         }
         n--;
-        table[n + 1] = cursor;
+        *(u32*)(HA((n + 1) * 4) + 0x2CA8) = cursor;
         cursor += sizeD;
     } else {
-        while (n > 5) {
-            table[n] = cursor;
+        for (; n > 5; n--) {
+            *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
             cursor += sizeE;
-            n--;
         }
     }
-    while (n > 1) {
-        table[n] = cursor;
+    for (; n > 1; n--) {
+        *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
         cursor += sizeB;
-        n--;
     }
-    while (n > 0) {
-        table[n] = cursor;
+    for (; n > 0; n--) {
+        *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
         cursor += sizeA;
-        n--;
     }
     HA_U32(0x2D48) = cursor;
     HA_U32(0x2D4C) = sizeA;
     *(s16*)HA(0x2D50) = -1;
     *HA(0x2D52) = 0;
 
-    for (i = *HA(0x2D52); i < 13; i++) {
-        u8* rec = HA(MODEL_RECORD_BASE + i * MODEL_RECORD_SIZE);
+    for (i = 0; i < 13; i++) {
+        u8* rec = HA(i * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE;
 
         *(u32*)(rec + 0x10) = 0;
         *(u32*)(rec + 0x1C) = 0;
@@ -5612,75 +5575,6 @@ extern void fn_800BD670(void* table, MtxPtr camera);
         }                                                                                      \
     }
 
-static inline void drawOverlayFrustumPass(void) {
-    s32 i;
-    Mtx44 proj;
-
-    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
-    GXSetCullMode(GX_CULL_BACK);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    for (i = 0; i < hugeAnimStruct.actorTable->count; i++) {
-        u8* obj = (u8*)hugeAnimStruct.objects[i];
-        ActorObjectEntry* entry;
-        Actor* actor;
-        u32* args;
-        MtxPtr camera;
-        f32 x;
-        f32 y;
-
-        if (obj == NULL) {
-            continue;
-        }
-        entry = &hugeAnimStruct.actorTable->entries[i];
-        if (entry->actor == NULL) {
-            continue;
-        }
-        if (entry->applyControl == 0) {
-            continue;
-        }
-        x = *(f32*)(obj + 0x34) / lbl_803CC514;
-        y = *(f32*)(obj + 0x38) / lbl_803CC514;
-        C_MTXFrustum(proj, lbl_803CC518 + y, lbl_803CC51C + y, lbl_803CC520 + x, lbl_803CC524 + x, lbl_803CC4F0,
-                     lbl_803CC528);
-        GXSetProjection(proj, GX_PERSPECTIVE);
-        camera = (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40);
-        actor = entry->actor;
-        args = entry->drawArgs;
-        if (entry->callback != NULL) {
-            entry->callback(entry);
-        }
-        switch (entry->drawArgCount) {
-        case 0:
-            fn_8001DD58(actor, 0, camera, 0);
-            break;
-        case 1:
-            fn_8001DD58(actor, 0, camera, 1, args[0]);
-            break;
-        case 2:
-            fn_8001DD58(actor, 0, camera, 2, args[0], args[1]);
-            break;
-        case 3:
-            fn_8001DD58(actor, 0, camera, 3, args[0], args[1], args[2]);
-            break;
-        case 4:
-            fn_8001DD58(actor, 0, camera, 4, args[0], args[1], args[2], args[3]);
-            break;
-        case 5:
-            fn_8001DD58(actor, 0, camera, 5, args[0], args[1], args[2], args[3], args[4]);
-            break;
-        case 6:
-            fn_8001DD58(actor, 0, camera, 6, args[0], args[1], args[2], args[3], args[4], args[5]);
-            break;
-        case 7:
-            fn_8001DD58(actor, 0, camera, 7, args[0], args[1], args[2], args[3], args[4], args[5], args[6]);
-            break;
-        case 8:
-            fn_8001DD58(actor, 0, camera, 8, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7]);
-            break;
-        }
-    }
-}
-
 void fn_8001E784(void) {
     s32 i;
     s32 k;
@@ -5723,7 +5617,7 @@ void fn_8001E784(void) {
                     minigamesGXStuff();
                 }
             } else if (*HA(0x307A) == 5) {
-                drawOverlayFrustumPass();
+                fn_8001E488();
             } else if (*HA(0x307A) == 2) {
                 GXSetZCompLoc(0);
                 fn_8001E0D8(hugeAnimStruct.actorTable, mode, CAMERA_VIEW(mode));

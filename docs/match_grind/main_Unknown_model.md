@@ -25,8 +25,8 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | LoadModel | pending | 98.30 |
 | fn_80012B90 | pending | 93.39 |
 | animateModelArmsGlovesBats | pending | 92.08 |
-| fn_80014204 | pending | 80.71 |
-| fn_800145F8 | pending | 87.85 |
+| fn_80014204 | pending | 95.99 |
+| fn_800145F8 | pending | 99.70 |
 | fn_80014990 | pending | 96.76 |
 | fn_80014A18 | pending | 99.98 |
 | loadSomethingFromDiskAtBeginningOfAB1 | matched | 100.00 |
@@ -53,10 +53,10 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_800189E4 | matched | 100.00 |
 | fn_80018B38 | matched | 100.00 |
 | fn_80018B74 | pending | 97.50 |
-| fn_80018DEC | pending | 80.11 |
+| fn_80018DEC | pending | 90.37 |
 | fn_800196D8 | matched | 100.00 |
 | fn_80019A60 | matched | 100.00 |
-| fn_80019C00 | pending | 99.51 |
+| fn_80019C00 | pending | 99.55 |
 | fn_8001A25C | matched | 100.00 |
 | fn_8001A3FC | exhausted | 98.61 |
 | challengeMapRelated | matched | 100.00 |
@@ -69,7 +69,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_8001B224 | matched | 100.00 |
 | copyAnimationStructures | matched | 100.00 |
 | fn_8001B308 | matched | 100.00 |
-| fn_8001B35C | pending | 99.95 |
+| fn_8001B35C | matched | 100.00 |
 | fn_8001B4D8 | pending | 98.12 |
 | fn_8001B5EC | pending | 98.61 |
 | getAnimationCollisionOffset | matched | 100.00 |
@@ -142,7 +142,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_8001DEA4 | matched | 100 |
 | fn_8001AF98 | matched | 100 |
 | fn_800189E4 | matched | 100.00 |
-| fn_8001B35C | pending | 99.95 |
+| fn_8001B35C | matched | 100.00 |
 | fn_80019A60 | matched | 100.00 |
 | fn_8001A25C | matched | 100.00 |
 | fn_8001CCC8 | matched | 100.00 |
@@ -158,11 +158,11 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_80014A18 | pending | 99.98 |
 | fn_800196D8 | matched | 100.00 |
 | fn_8001E0D8 | matched | 100.00 |
-| fn_800145F8 | pending | 39.48 |
+| fn_800145F8 | pending | 99.70 |
 | fn_8001F8A4 | pending | 98.70 |
 | fn_80016344 | pending | 97.49 |
 | fn_8001BE50 | pending | 96.87 |
-| fn_80014204 | pending | 49.62 |
+| fn_80014204 | pending | 95.99 |
 | fn_8001BA44 | pending | 94.59 |
 | fn_80016B60 | matched | 100.00 |
 | fn_80016710 | pending | 93.55 |
@@ -170,9 +170,9 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_8001AB10 | pending | 94.64 |
 | fn_80015468 | pending | 99.98 |
 | fn_80017814 | pending | 56.21 |
-| fn_80019C00 | pending | 99.51 |
+| fn_80019C00 | pending | 99.55 |
 | fn_8001D2D4 | pending | 97.79 |
-| fn_80018DEC | pending | 80.11 |
+| fn_80018DEC | pending | 90.37 |
 | fn_8001E784 | pending | 97.94 |
 | fn_80011CA8 | pending | 60.01 |
 | fn_80011468 | matched | 100.00 |
@@ -932,6 +932,96 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   baseline: 99.63% (same stack-slot swap as fn_800117CC)
   [1] `Mtx local;` declared before `tmp` -> 100%
   readability pass: done.
+
+## Unit-level literal pool / jump-table pass [O1] (2026-11)
+  Finding: the objdiff report does not penalise a literal relocation whose target value matches (`@NNNN` vs `lbl_803CC4xx`
+  with the same bytes still scores as a match; fn_8001C234 is 100% with one such row). No function in the unit is held below
+  100% by literal or jump-table naming alone. The 99.x functions all have a real code difference (listed in their entries).
+  fn_8001B35C [O1, resumed]: its last diff was a branch, not a literal: the target tests `diff < 0 && diff >= -30` as one
+      condition (the -30 failure falls into the `else if`), ours nested it -> written as one && condition -> 100%.
+  .sdata2 (77.89%) / .rodata (52.48%) / .data (23.05%) need a whole-file change, not a local one:
+    - our literal pool follows our function definition order and our extern lbl_803CC4xx references contribute no pool
+      entries; the target pool is in function-address order and holds every constant (0.0f first, then the int-to-float magic
+      double, LoadModel's double, 0.5f, the dolsqrtf2 constants, ...). Matching it means writing the constants as literals and
+      putting the functions in address order (the file is not; several #define views and auto-inline order depend on the
+      current order).
+    - .rodata: the target defines identityMtx and lbl_800E6630 (two identity matrices) here, ahead of LoadModel's strings;
+      we declare them extern.
+    - .data: the target defines lbl_800EE9CC (140 bytes), lbl_800EEA58, lbl_800EEAAC and lbl_800EEB18 here (we declare them
+      extern), and its jump tables are in function-address order.
+    - SQRT2_LINKAGE static (drops the out-of-line dolsqrtf2 copy and its _half/_three statics): .sdata2 77.89 -> 71.88,
+      because the current partial alignment is coincidental. Reverted.
+  Queued plan (coordinator, start only on their go), two functions per check-in:
+    1. call matched functions instead of hand copies: fn_8001E784 -> fn_8001E488; fn_8001BA44 / fn_8001BE50 -> fn_8001B308 and
+       fn_8001B5EC; fn_80019C00 state 5 -> enableStadiumShadows.
+    2. fn_80018DEC: the `do { } while (j-- != 0)` form for the run-once loop starting at 15.
+    3. running-cursor carving (cursor += size, as fn_800189E4) in fn_800145F8, fn_80014204,
+       animationInitializationRunnerRelated and fn_80018DEC.
+    4. scan the remaining functions for int-to-float conversions right after calls (missing prototypes).
+    5. later small fixes on first-pass functions: fn_8001A3FC, fn_800145F8, somethingFileHandlingLoadingRelated, fn_80014204,
+       fn_80017814 (s8 marker stores, objects[i] views, single-exit inlines, declaration order, int parameters).
+
+## Re-pass step 1 [O1] (call matched functions instead of hand copies)
+  fn_8001E784 (97.94%, unchanged): state 5 now calls fn_8001E488() (auto-inlined) and the duplicate drawOverlayFrustumPass
+      inline is gone; the inlined code is byte-identical to before (the old copy was already equivalent). Tried, no gain:
+      the light pointer assigned inside the 0x3085 branch (96.88), in the for header (97.22), as a declaration initialiser
+      (97.30), lbl_80367318[i] indexing (97.38, 2536 bytes = target size), the lights as ((void**)HA(0xAC))[i] (97.75 / 97.04 /
+      97.12 combined), the overlay entry in DRAW_OVERLAY_TABLE as &table->entries[k] or a byte-offset pointer (97.77 each).
+      Remaining: the light pointer is copied through r3 (target loads it straight into r26) and the overlay loop reads the entry
+      through the unbased pointer (0x34 / 0xA0 displacements) while keeping entry+0x34 for the call.
+  fn_8001BA44 (94.59%, unchanged): `fn_8001B5EC(index, mode);` for the bone-range block: 90.68 (1052 bytes, the getEndBone /
+      setActorBoneRange inline shape differs from the target's); fn_8001B308 moved above it and called for the attach block:
+      90.87. Both reverted.
+  fn_8001BE50 (96.87%, unchanged): `fn_8001B5EC(index, mode);` 92.80 (1016 bytes). Reverted. The two anim starters do not call
+      (or inline) the matched helpers in their current form.
+
+## fn_80019C00 [O1 re-pass] (1628 bytes target, 1632 ours; 99.51% -> 99.55%)
+  [1] state 5 as `enableStadiumShadows();` (the inline shared with fn_800196D8 / challengeMapRelated, both still 100%) and the
+      now-unused dir / copy / len / base locals dropped -> 99.55%
+  [2] the effect-buffer and 0x2D89..0x2D8C 0xFF markers written as s8 -1 (target li -1) -> +0.005 (kept)
+  tried, no gain: the first record-init loop on `i` instead of `k` (the target shares one zero register for k = 0 and the
+      second loop's i = 0).
+  remaining (4 bytes over): the record-init loop's constants (li 1/2/3 and the shared zero), the lbl_800EEB18 scan's r7/r8 swap.
+
+## fn_80018DEC [O1 re-pass] (2284 bytes target, 2176 ours; 80.11% -> 90.37%, unit 94.70% -> 95.10%)
+  [1] the four later carve loops as `for (; n > K; n--)` (the target's dynamic 8x unroll with remainder) and the first,
+      one-pass loop as `j = 0; do { ...; n--; } while (j-- != 0);` (MWCC keeps the loop instead of folding it) -> 80.09 local
+  [2] KEY: the carve slots written as *(u32*)(HA(n * 4) + 0x2CA8) (target: huge + n*4 with displacement 0x2CA8 per copy)
+      instead of a table pointer -> 84.18 local (((u32*)HA(0x2CA8))[n]: 68.82)
+  [3] the 13-record clear back to `for (i = 0; i < 13; i++)` with the record as HA(i * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE
+      (the earlier `i = *HA(0x2D52)` trick is no longer needed) -> 90.24 local, 90.37 report
+  tried, worse: the first loop as `for (n = 15; n > 14; n--)` (folded, 81.03 / 79.11), with the bound or start in a variable
+      (87.11), the clear loop on 0 with the old record form (82.24).
+  remaining (108 bytes short): the first carve loop. The target emits it in the same general 8x + remainder shape as the
+      others even though its trip count is the constant 1 (`li r5, 1`); ours keeps a plain one-pass loop. Plus the opening scan's
+      lbl_803CB790 load placement.
+
+## fn_800145F8 [O1 re-pass] (920 bytes target, 920 ours; 87.85% -> 99.70%, unit 95.10% -> 95.28%)
+  [1] KEY: the per-slot form from fn_80018DEC: the two buffer pointers written as *(u32*)(HA(i * 0xD4) + 0x140 / 0x1A4) instead of
+      through a rec pointer -> 98.09% (a running cursor instead: 46.97, 840 bytes: the target computes size * (i * 2) per slot)
+  [2] the final 13-record loop in the same form, *(s8*)(HA(i * 0xD4) + off) for the -1 markers and *(HA(i * 0xD4) + off)
+      for the bytes, no walking pointer -> 99.70%, size exact (a per-iteration `rec = HA(i * 0xD4)`: 52.29, 1276 bytes)
+  tried, no gain: `(i * 2) * size` order (same), pool instead of the reloaded global (99.11, 916).
+  remaining: register numbering in the buffer loop's remainder copy.
+  Also in this commit: fn_80018DEC's unused `u32* table;` local removed (no codegen change).
+
+## fn_80014204 [O1 re-pass] (1012 bytes target, 1012 ours; 80.71% -> 95.99%, unit 95.28% -> 95.54%)
+  [1] fn_800145F8's per-slot form: both buffer pointers and every marker of the reset loop written through HA(i * 0xD4) + offset,
+      the reset loop's slot bytes as i * 2 / i * 2 + 1 (the a / b counters and the walking rec pointer dropped) -> 95.99%, size
+      exact (buffer loop only: 92.62; with the a / b counters kept: 94.60)
+  note: the unit's extab section score moves 82.01 -> 78.20. The only extab change is this function's own unwind descriptor
+      (0x6808 -> 0x4008, i.e. it now saves r24..r31 like the target, `stmw r24`); our extab is in our function order, not the
+      target's, so the section score compares mismatched positions. The multiset of descriptors moves toward the target's
+      (four 0x4008 entries in the target, three now in ours). Kept.
+  remaining: register numbering / scheduling in the unrolled buffer loop, and the lbl_800EEAAC address / loop-count order at
+      the top.
+
+## Re-pass status (stopped here at the user's request)
+  done: step 1 (fn_8001E784 dedupe; fn_8001BA44 / fn_8001BE50 no gain; fn_80019C00 state 5), step 2 (fn_80018DEC), step 3 for
+      fn_800145F8, fn_80014204 and fn_80018DEC.
+  not started: step 3 for animationInitializationRunnerRelated; step 4 (scan for int-to-float conversions after calls, i.e.
+      missing prototypes); step 5 (the later small fixes on fn_8001A3FC, somethingFileHandlingLoadingRelated, fn_80017814:
+      s8 marker stores, objects[i] views, single-exit inlines, declaration order, int parameters).
 
 ## Findings
 - [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,
