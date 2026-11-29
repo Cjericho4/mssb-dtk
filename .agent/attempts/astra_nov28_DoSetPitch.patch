@@ -1,0 +1,89 @@
+diff --git a/src/Musyx/synthmacros.c b/src/Musyx/synthmacros.c
+index c6d8088d..0f80bbd8 100644
+--- a/src/Musyx/synthmacros.c
++++ b/src/Musyx/synthmacros.c
+@@ -604,41 +604,63 @@ static void mcmdSetupLFO(SYNTH_VOICE* svoice, MSTEP* cstep) {
+   svoice->lfo[n].period = time;
+ }
+ 
+-#pragma dont_inline on
++// Convert the sample playback frequency to a MIDI note and detune.
+ static void DoSetPitch(SYNTH_VOICE* svoice) {
+-  u32 f;    // r28
+-  u32 of;   // r25
+-  u32 i;    // r31
+-  u32 frq;  // r27
+-  u32 ofrq; // r26
+-  u32 no;   // r30
+-  s32 key;  // r24
+-  u8 oKey;  // r23
++  u32 f, of, i, frq, ofrq, no;
++  s32 key;
++  u8 oKey;
+   static u16 kf[13] = {
+       4096, 4339, 4597, 4871, 5160, 5467, 5792, 6137, 6502, 6888, 7298, 7732, 8192,
+   };
+ 
+   frq = svoice->playFrq & 0xFFFFFF;
+   ofrq = svoice->sInfo & 0xFFFFFF;
+-
+   if (ofrq == frq) {
+     svoice->curNote = svoice->sInfo >> 24;
++    svoice->curDetune = 0;
+   } else if (ofrq < frq) {
+-    f = (frq << 12) / ofrq;
+-    for (no = 0; no < 11 && (1 << ((no + 1) & 0x3f)) < (f >> 12); ++no) {
++    of = (frq << 12) / ofrq;
++    f = of >> 12;
++    for (no = 0; no < 11; ++no) {
++      if (f < (1U << (no + 1))) {
++        break;
++      }
+     }
+-
+-    f /= (1 << (no & 0x3f));
+-
+-    for (i = 11; f <= kf[i]; i--) {
+-
++    f = of / (1U << no);
++    for (i = 11; ; --i) {
++      if (f > kf[i]) {
++        break;
++      }
++    }
++    key = no * 12 + i;
++    oKey = svoice->sInfo >> 24;
++    svoice->curNote = oKey + key;
++    svoice->curDetune = (f - kf[i]) * 100 / (kf[i + 1] - kf[i]);
++  } else {
++    of = (ofrq << 12) / frq;
++    f = of >> 12;
++    for (no = 0; no < 11; ++no) {
++      if (f < (1U << (no + 1))) {
++        break;
++      }
++    }
++    f = of / (1U << no);
++    for (i = 11; ; --i) {
++      if (f > kf[i]) {
++        break;
++      }
++    }
++    key = i + no * 12;
++    oKey = svoice->sInfo >> 24;
++    if (key > oKey) {
++      svoice->curDetune = 0;
++      svoice->curNote = 0;
++    } else {
++      svoice->curNote = oKey - key;
++      svoice->curDetune = (kf[i] - f) * 100 / (kf[i + 1] - kf[i]);
+     }
+-
+-    svoice->curNote = (svoice->sInfo >> 24) + no * 12 + i;
+-    svoice->curDetune = (no - kf[i]) * 100 / (kf[i + 1] - kf[i]);
+   }
+ }
+-#pragma dont_inline reset
+ 
+ static void mcmdSetPitch(SYNTH_VOICE* svoice, MSTEP* cstep) {
+   svoice->playFrq = (u32)(cstep->para[0] >> 8);
