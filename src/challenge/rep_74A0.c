@@ -700,6 +700,19 @@ void fn_1_1D470(void) {
 }
 
 // .text:0x0001D514 size:0x7C
+#include "challenge/rep_0010.h"
+void fn_800AD038(s32 heap);
+
+#pragma pool_data on
 void fn_1_1D514(void) {
-    return;
+    fn_800AD038(lbl_80366158.unk8);
+    lbl_803CC1B8->loadingState = 0;
+    lbl_803CC1B8->aFunctionPointer = fn_1_1D470;
+    previewBoneAlpha = 255;
+    previewBoneBlue = 255;
+    previewBoneGreen = 255;
+    previewBoneRed = 255;
+    lbl_1_bss_69F5 = 0;
+    previewBoneMode = 0;
 }
+#pragma pool_data off
