@@ -209,3 +209,35 @@ void fn_3_16440C(void) {
         }
     }
 }
+
+// .text:0x00164554 size:0x110 mapped:0x807A35E8
+// Adds each filled record's table value to its character's achieved scout flags, capped at the
+// flags on offer for the current difficulty and captain.
+void fn_3_164554(void) {
+    s16 ids[9];
+    ChallengeSaveData* tracker;
+    Bss37400Item* bss;
+    u8 captain;
+    u8 difficulty;
+    s32 i;
+    s32 j;
+    ChallengeTrackingStruct* m;
+    tracker = &starMissionCompletionTracker;
+    bss = &lbl_3_common_bss_37400;
+    captain = tracker->challengeCaptain;
+    difficulty = tracker->challengeDifficulty;
+    for (i = 0; i < 9; i++) {
+        ids[i] = inMemRoster[1][i].stats.CharID;
+    }
+    for (j = 0; j < 9; j++) {
+        if (ids[j] != -1 && (s32)bss->unk12[j].unk3 == 1) {
+            m = &tracker->missions[ids[j]];
+            if (m->scoutFlagPointer->flags[difficulty][captain] != 0) {
+                m->scoutFlagsAchieved += bss->unk12[j].unk2;
+                if ((s8)m->scoutFlagsAchieved > m->scoutFlagPointer->flags[difficulty][captain]) {
+                    m->scoutFlagsAchieved = m->scoutFlagPointer->flags[difficulty][captain];
+                }
+            }
+        }
+    }
+}

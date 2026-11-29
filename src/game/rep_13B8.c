@@ -10,6 +10,7 @@
 #include "game/rep_1838.h"
 #include "game/gap_5985C.h"
 #include "game/gap_106DFC.h"
+#include "game/rep_1188.h"
 
 extern f32 lbl_3_rodata_1498;
 
@@ -1274,13 +1275,64 @@ void fn_3_899BC(void) {
 }
 
 // .text:0x0008A1D8 size:0x178 mapped:0x806C926C
+/* Puts each runner on its own base, standing still. */
+static inline void resetRunners(void) {
+    InMemRunnerType* runner;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        runner = &g_Runners[i];
+        runner->position.x = lbl_3_data_4A34[i].x;
+        runner->position.z = lbl_3_data_4A34[i].z;
+        runner->velocity.x = 0.0f;
+        runner->velocity.y = 0.0f;
+        runner->velocity.z = 0.0f;
+        runner->startingBase_baseAchieved = i;
+        runner->currentBase = i;
+        runner->nextBase = (i + 1) & 3;
+        runner->baseStandingOn = i;
+        runner->baseRunningTowards = 0xFF;
+        runner->leadOffStatus = 0;
+    }
+}
+
+// Puts each runner on its own base, standing still, then sets up the models: every on-base runner
+// with a roster slot (unless the secondary game mode is 12) and the current batter as runner 0.
 void fn_3_8A1D8(void) {
-    return;
+    s32 i;
+
+    resetRunners();
+    if (g_GameLogic.secondaryGameMode != 0xC) {
+        for (i = 1; i < 4; i++) {
+            if (g_Runners[i].rosterID >= 0) {
+                fn_3_6D964(g_Runners[i].rosterID, i);
+            } else {
+                g_Runners[i].runnerOnFieldOrOutOrScored = 0;
+            }
+        }
+    }
+    fn_3_6D964(g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam]
+                   [g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam]][0],
+               0);
 }
 
 // .text:0x0008A350 size:0x178 mapped:0x806C93E4
+// Clears the three on-base runners (kept in challenge mode with bJMatchInd 1 when they have a
+// roster slot), then puts every runner back on its own base.
 void fn_3_8A350(void) {
-    return;
+    s32 i;
+
+    for (i = 1; i < 4; i++) {
+        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE || g_d_GameSettings.bJMatchInd != 1 ||
+            g_Runners[i].rosterID < 0) {
+            g_Runners[i].rosterID = -1;
+            g_Runners[i].battingHand = 0;
+            g_Runners[i].runnerDidntReachOnError = 0;
+            g_Runners[i].pitcherWhoLetRunnerOnBase = -1;
+        }
+    }
+    g_RunningLogic._pad14[1] = 0;
+    resetRunners();
 }
 
 // .text:0x0008A4C8 size:0x1C mapped:0x806C955C
