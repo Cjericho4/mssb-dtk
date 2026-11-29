@@ -79,7 +79,8 @@ extern Gap80027918Screen lbl_803C5090;
 typedef struct Gap80027918GameSettings {
     u8 _pad0[0x54];
     /* 0x54 */ u8 lightSet; /* row of lbl_800F7478 in use */
-    u8 _pad55[3];
+    u8 disableEffects;
+    u8 _pad56[2];
 } Gap80027918GameSettings;
 extern Gap80027918GameSettings g_d_GameSettings;
 /* Task of fn_8002852C: a coloured light flash that fades over `total` frames. */
@@ -113,8 +114,22 @@ void fn_8002A1CC(void);
 void fn_8002A85C(void);
 void fn_8002AC68(void);
 void fn_8002B014(void);
-void fn_8002B400(void);
-void fn_8002B7F8(void);
+typedef struct Gap80027918DoubleEmitter {
+    Gap80032038Obj obj;
+    Gap80032038Chain* billboards;
+    u16 billboardCount;
+} Gap80027918DoubleEmitter;
+typedef struct Gap80027918RingParams {
+    s32 resource, texture, count, lifetime, transition;
+    f32 height[3], width[3];
+    s32 alpha[3];
+    f32 radius, startDegrees, sweepDegrees;
+    s32 floorTexture, floorCount, floorLifetime, floorTransition;
+    f32 floorSize[3];
+    s32 floorAlpha[3];
+} Gap80027918RingParams;
+void fn_8002B400(Gap80027918DoubleEmitter* emitter, Gap80027918RingParams* params, Gap80027918Vec* position);
+void fn_8002B7F8(Gap80027918Vec* position, Gap80027918RingParams* params, u8 useBillboards);
 void fn_8002BC84(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
 void fn_8002C2D0(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
 void fn_8002C56C(void);
