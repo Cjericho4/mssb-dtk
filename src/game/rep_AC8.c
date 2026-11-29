@@ -6099,8 +6099,55 @@ void fn_3_4BA0C(void) {
 }
 
 // .text:0x0004C9C8 size:0x5E8 mapped:0x8068BA5C
+// Covers the bases with whoever is free: catcher home (the pitcher on hit class 7), first and
+// third by their baseman, the middle infielder or the pitcher depending on how deep the ball
+// crosses the base line, second by the middle infielder on the side away from the ball.
 void fn_3_4C9C8(void) {
-    return;
+    s32 i;
+
+    if (g_FieldingLogic.unk_F8[1] == 0) {
+        coverBase(1, 0);
+    } else if (g_Ball.hitClassification2 == 7) {
+        coverBase(0, 0);
+    }
+    if (g_FieldingLogic.unk_F8[2] == 0) {
+        coverBase(2, 1);
+    } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[2].unk186].pos.z < lbl_3_data_4444[1].z) {
+        coverBase(3, 1);
+    } else {
+        coverBase(0, 1);
+        g_Fielders[0].unk1D8 = 1;
+    }
+    if (g_FieldingLogic.unk_F8[4] == 0) {
+        coverBase(4, 3);
+    } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[4].unk186].pos.z < lbl_3_data_4444[3].z) {
+        coverBase(5, 3);
+    } else {
+        coverBase(0, 3);
+        g_Fielders[0].unk1D8 = 1;
+    }
+    if (g_Ball.Hit_HorizontalAngle < 0x400 || g_Ball.hitClassification3 == 7) {
+        if (g_FieldingLogic.unk_F8[5] == 0) {
+            coverBase(5, 2);
+        } else if (g_FieldingLogic.unk_F8[3] == 0) {
+            coverBase(3, 2);
+        } else {
+            g_Fielders[3].unk18C = 2;
+            g_Fielders[5].unk18C = 2;
+        }
+    } else if (g_FieldingLogic.unk_F8[3] == 0) {
+        coverBase(3, 2);
+    } else if (g_FieldingLogic.unk_F8[5] == 0) {
+        coverBase(5, 2);
+    } else {
+        g_Fielders[3].unk18C = 2;
+        g_Fielders[5].unk18C = 2;
+    }
+    for (i = 0; i < 9; i++) {
+        if (g_Fielders[i].unk18C >= 0 && g_Fielders[i].unk18C <= 3) {
+            g_Fielders[i].unk1D7 = 1;
+        }
+    }
 }
 
 // .text:0x0004CFB0 size:0x25C mapped:0x8068C044
