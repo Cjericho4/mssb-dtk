@@ -1,0 +1,93 @@
+diff --git a/include/Unknown/gap_80035DD4.h b/include/Unknown/gap_80035DD4.h
+index 97674f57..6957d88b 100644
+--- a/include/Unknown/gap_80035DD4.h
++++ b/include/Unknown/gap_80035DD4.h
+@@ -54,20 +54,30 @@ typedef union Gap80035DD4Query {
+ } Gap80035DD4Query;
+ u32 fn_8000CEF0(MenuUiSpriteBank* data, s32 sequence, s32 list, s32 frame, Gap80035DD4Query* out);
+ typedef struct Gap80035DD4Xform {
+-    u8 _pad0[0xC];
+-    /* 0x0C */ Gap80035DD4Vec vel;
++    union { Gap80035DD4Vec first; f32 firstAxis[3]; };
++    union { Gap80035DD4Vec vel; f32 secondAxis[3]; };
+     /* 0x18 */ Gap80035DD4Vec accel;
+-    u8 _pad24[0x34];
++    f32 mass, invMass, radius;
++    union { Gap80035DD4Vec inertia; f32 axialInertia[3]; };
++    Gap80035DD4Vec inverseInertia;
++    f32 timeStep;
++    s32 steps;
++    f32 damping, restitution;
+     /* 0x58 */ f32 result[3][4];
+     /* 0x88 */ f32 rot[3][4];
+     /* 0xB8 */ f32 inv[3][4];
+-    /* 0xE8 */ f32 x, y, z;
++    union { struct { f32 x, y, z; }; Gap80035DD4Vec position; };
+     /* 0xF4 */ Gap80035DD4Quat quat;
+-    u8 _pad104[0xC];
++    Gap80035DD4Vec acceleration;
+     /* 0x110 */ Gap80035DD4Vec force;
+-    u8 _pad11C[0x18];
++    Gap80035DD4Vec velocity, localVelocity;
+     /* 0x134 */ Gap80035DD4Vec torque;
++    Gap80035DD4Vec angularVelocity;
++    u8 flag, active, axis, _pad14F[5];
+ } Gap80035DD4Xform;
++STATIC_ASSERT(sizeof(Gap80035DD4Xform) == 0x154);
++void PSVECSubtract(Gap80035DD4Vec* a, Gap80035DD4Vec* b, Gap80035DD4Vec* out);
++void PSMTXIdentity(f32 m[3][4]);
+ void PSVECScale(Gap80035DD4Vec* src, Gap80035DD4Vec* dst, f32 scale);
+ void PSVECAdd(Gap80035DD4Vec* a, Gap80035DD4Vec* b, Gap80035DD4Vec* ab);
+ void PSMTXMultVec(f32 m[3][4], Gap80035DD4Vec* src, Gap80035DD4Vec* dst);
+@@ -182,7 +192,7 @@ void fn_80037BAC(void);
+ void fn_8003819C(void);
+ f32 (*fn_800383BC(Gap80035DD4Xform* xf))[4];
+ void fn_80038418(void* unk18, Gap80035DD4Vec* pos, Gap80035DD4Quat* quat, Gap80035DD4Vec* outPos, Gap80035DD4Quat* outQuat);
+-void fn_800385F0(void);
++void fn_800385F0(Gap80035DD4Xform* body, f32 length, f32 offset, f32 radius, f32 mass);
+ void fn_800387B0(void);
+ void fn_80038B48(void);
+ void fn_80038CD0(void);
+diff --git a/src/Unknown/gap_80035DD4.c b/src/Unknown/gap_80035DD4.c
+index aababbc0..71b42b98 100644
+--- a/src/Unknown/gap_80035DD4.c
++++ b/src/Unknown/gap_80035DD4.c
+@@ -303,8 +303,36 @@ void fn_80038418(void* unk18, Gap80035DD4Vec* pos, Gap80035DD4Quat* quat, Gap800
+ }
+ 
+ // .text:0x800385F0 size:0x1C0
+-void fn_800385F0(void) {
+-    return;
++void fn_800385F0(Gap80035DD4Xform* body, f32 length, f32 offset, f32 radius, f32 mass) {
++    body->vel.x = 0.0f;
++    body->vel.y = -length * offset;
++    body->vel.z = 0.0f;
++    body->first.x = 0.0f;
++    body->first.y = length + body->vel.y;
++    body->first.z = 0.0f;
++    PSVECSubtract(&body->first, &body->vel, &body->accel);
++    body->mass = mass;
++    body->invMass = 1.0f / mass;
++    body->radius = radius;
++    body->inertia.x = body->inertia.z = mass * (radius * radius * 0.25f + length * length / 12.0f);
++    body->inertia.y = radius * (mass * radius) * 0.5f;
++    body->inverseInertia.x = body->inverseInertia.z = 1.0f / body->inertia.x;
++    body->inverseInertia.y = 1.0f / body->inertia.y;
++    body->steps = 1;
++    body->timeStep = (1.0f / 60.0f) / body->steps;
++    body->damping = 0.0f;
++    body->restitution = 0.5f;
++    PSMTXIdentity(body->rot);
++    PSMTXIdentity(body->result);
++    body->x = body->y = body->z = 0.0f;
++    body->quat.x = body->quat.y = body->quat.z = 0.0f;
++    body->quat.w = 1.0f;
++    body->force.x = body->force.y = body->force.z = 0.0f;
++    body->velocity.x = body->velocity.y = body->velocity.z = 0.0f;
++    body->localVelocity.x = body->localVelocity.y = body->localVelocity.z = 0.0f;
++    body->torque.x = body->torque.y = body->torque.z = 0.0f;
++    body->angularVelocity.x = body->angularVelocity.y = body->angularVelocity.z = 0.0f;
++    body->flag = body->active = 0;
+ }
+ 
+ // .text:0x800387B0 size:0x398
