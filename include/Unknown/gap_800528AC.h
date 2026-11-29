@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_800528AC_H_
 
 #include "mssbTypes.h"
+typedef struct Gap800528ACTask Gap800528ACTask;
 
 extern s32 lbl_803CBD10;
 
@@ -24,6 +25,9 @@ extern Gap800528ACCamera lbl_803C639C[4];
 void PSMTXMultVec(f32 matrix[3][4], Gap800528ACVec* src, Gap800528ACVec* dst);
 void PSMTX44MultVec(f32 matrix[4][4], Gap800528ACVec* src, Gap800528ACVec* dst);
 void fn_800528C0(s16* screenX, s16* screenY, f32 x, f32 y, f32 z);
+void makeLookAtMatrix(f32 m[3][4], Gap800528ACVec* eye, Gap800528ACVec* up, Gap800528ACVec* target);
+void fn_80011640(f32 src[3][4], f32 dst[3][4]);
+void fn_800369DC(f32 zoom);
 void fn_80052968(void);
 typedef struct Gap800528ACCameraRig {
     Gap800528ACVec target, direction;
@@ -42,6 +46,19 @@ void fn_800531D0(void);
 void fn_80053810(void);
 void fn_80053FE8(void);
 void fn_800542C4(void);
+/* The per-player phase byte is the second field of each six-byte command row. */
+typedef struct RosterCursorState { union { u8 rows[14][6]; struct { u8 _pad00[0x31]; u8 selectionPhase[2]; u8 _pad33[4]; u8 lineupPhase[2]; }; }; u8 _pad54; u8 flags[8], busy[2]; } RosterCursorState;
+extern RosterCursorState lbl_803C66B0;
+typedef struct RosterSelectionState {
+    u8 _pad0[0x36]; u8 multi;
+    s8 choice[4], group[5], previousGroup[5], values[4][4], previousValues[4][4];
+    s8 current[4], previous[4];
+} RosterSelectionState;
+extern RosterSelectionState lbl_803C5F04;
+void fn_800626EC(s32 side);
+void fn_80062674(s32 side);
+BOOL fn_80042DA8(Gap800528ACTask* task, s32 index, s32 time);
+void fn_800625A4(s32 side, s32 command);
 void fn_80054910(void);
 void fn_80054B00(void);
 void fn_80055374(void);
@@ -54,15 +71,21 @@ void someChallengeStarFunction2(void);
 void challengeCheckStarsMenuLoading(void);
 /* Local views: the queue task, the scene object table, the scene script and the in-memory
    roster are owned by other headers this unit does not include. */
-typedef struct Gap800528ACTask {
+struct Gap800528ACTask {
     /* 0x00 */ void (*callback)(void);
     u8 _pad4[0x10];
     /* 0x14 */ u16 index;
-} Gap800528ACTask;
+};
 extern Gap800528ACTask* lbl_803CC1B8;
 typedef struct Gap800528ACObject {
-    u8 _pad0[0x5C];
-    /* 0x5C */ u32 unk5C;
+    u8 _pad0[0x54];
+    /* 0x54 */ u32 flags;
+    u8 _pad58[4];
+    /* 0x5C */ u32 unk5C; /* animation frame, 16.16 fixed point */
+    u8 _pad60[4];
+    u16 sequence;
+    u8 _pad66[2];
+    u8 playback;
 } Gap800528ACObject;
 typedef struct Gap800528ACObjectRef {
     Gap800528ACObject* object;
@@ -105,14 +128,18 @@ void fn_8005E9D8(void);
 void fn_8005EC88(void);
 void fn_8005F068(void);
 void fn_8005F734(void);
-void fn_8005F9D0(void);
+void fn_8005F9D0(Gap800528ACTask* task, s32 side);
 void fn_8005FCA0(void);
 void fn_80060184(void);
 void fn_80061B9C(void);
 typedef struct Gap800528ACMenuProgress {
     u8 _pad0[0xCF3B];
     u8 selected;
-    u8 _padCF3C[0xCF70 - 0xCF3C];
+    u8 screenActive[2], cursor[2], _padCF40[6];
+    s8 selectedSlot[2], previousSlot[2];
+    u8 _padCF4A[8], fieldView[2], _padCF54[7];
+    u8 phase[2];
+    u8 _padCF5D[0xCF70 - 0xCF5D];
     u8 extraTask;
     u8 _padCF71[0xCFA2 - 0xCF71];
     u8 screens[1];
