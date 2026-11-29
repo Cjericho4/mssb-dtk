@@ -1,0 +1,158 @@
+diff --git a/src/Musyx/snd_midictrl.c b/src/Musyx/snd_midictrl.c
+index 39872fb9..9c03c46b 100644
+--- a/src/Musyx/snd_midictrl.c
++++ b/src/Musyx/snd_midictrl.c
+@@ -104,33 +104,60 @@ void inpSetRPNHi(u8 set, u8 channel, u8 value) {
+     break;
+   case 0x7f7d:
+     {
+-    u32 frequency = (inpChannelDefaults[set][channel].lpfLowerFrqBoundary & 0x1FF) | ((u32)value << 9);
++      u32 frequency = (inpChannelDefaults[set][channel].lpfLowerFrqBoundary & 0x1FF) | ((u32)value << 9);
++      inpChannelDefaults[set][channel].lpfLowerFrqBoundary = frequency;
++      for (i = 0; i < synthInfo.voiceNum; ++i) {
++        if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
++          synthVoice[i].lpfLowerFrqBoundary = frequency;
++        }
++      }
++    }
++    break;
++  case 0x7f7e:
++    {
++      u32 frequency = (inpChannelDefaults[set][channel].lpfUpperFrqBoundary & 0x1FF) | ((u32)value << 9);
++      inpChannelDefaults[set][channel].lpfUpperFrqBoundary = frequency;
++      for (i = 0; i < synthInfo.voiceNum; ++i) {
++        if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
++          synthVoice[i].lpfUpperFrqBoundary = frequency;
++        }
++      }
++    }
++    break;
++  default:
++    break;
++  }
++}
++
++// Replace the low seven bits of the selected channel filter frequency.
++static inline void inpSetRPNLo(u8 set, u8 channel, u8 value) {
++  u16 rpn = midi_ctrl[set][channel][100] | (midi_ctrl[set][channel][101] << 8);
++  u32 i;
++
++  switch (rpn) {
++  case 0x7f7d: {
++    u32 frequency = ((u32)value << 2) | (inpChannelDefaults[set][channel].lpfLowerFrqBoundary & 0xFE00);
+     inpChannelDefaults[set][channel].lpfLowerFrqBoundary = frequency;
+     for (i = 0; i < synthInfo.voiceNum; ++i) {
+       if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+         synthVoice[i].lpfLowerFrqBoundary = frequency;
+       }
+     }
+-    }
+     break;
+-  case 0x7f7e:
+-    {
+-    u32 frequency = (inpChannelDefaults[set][channel].lpfUpperFrqBoundary & 0x1FF) | ((u32)value << 9);
++  }
++  case 0x7f7e: {
++    u32 frequency = ((u32)value << 2) | (inpChannelDefaults[set][channel].lpfUpperFrqBoundary & 0xFE00);
+     inpChannelDefaults[set][channel].lpfUpperFrqBoundary = frequency;
+     for (i = 0; i < synthInfo.voiceNum; ++i) {
+       if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+         synthVoice[i].lpfUpperFrqBoundary = frequency;
+       }
+     }
+-    }
+-    break;
+-  default:
+     break;
+   }
++  }
+ }
+ 
+-void inpSetRPNLo(u8 set, u8 channel, u8 value) {}
+-
+ // Update pitch range or the selected filter boundary on this channel and its voices.
+ void inpSetRPNDec(u8 set, u8 channel) {
+   u16 rpn;  // r28
+@@ -224,8 +251,10 @@ void inpSetRPNInc(u8 set, u8 channel) {
+   }
+ }
+ 
++// Propagate each changed MIDI controller or registered parameter to its active voices.
+ void inpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value) {
+   u32 i;
++  bool32 changed;
+   if (channel == 0xFF) {
+     return;
+   }
+@@ -234,22 +263,34 @@ void inpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value) {
+     switch (ctrl) {
+     case 6:
+       inpSetRPNHi(set, channel, value);
++      changed = TRUE;
+       break;
+     case 38:
+       inpSetRPNLo(set, channel, value);
++      changed = TRUE;
+       break;
+     case 96:
+       inpSetRPNDec(set, channel);
++      changed = TRUE;
+       break;
+     case 97:
+       inpSetRPNInc(set, channel);
++      changed = TRUE;
+       break;
++    default: {
++      u32 next = value & 0x7F;
++      changed = next != midi_ctrl[set][channel][ctrl];
++      break;
++    }
+     }
+ 
+     midi_ctrl[set][channel][ctrl] = value & 0x7f;
++    if (!changed) {
++      return;
++    }
+     for (i = 0; i < synthInfo.voiceNum; ++i) {
+       if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+-        synthVoice[i].midiDirtyFlags = 0x1fff;
++        synthVoice[i].midiDirtyFlags = 0x7fff;
+         synthKeyStateUpdate(&synthVoice[i]);
+       }
+     }
+@@ -259,22 +300,34 @@ void inpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value) {
+     switch (ctrl) {
+     case 6:
+       inpSetRPNHi(set, channel, value);
++      changed = TRUE;
+       break;
+     case 38:
+       inpSetRPNLo(set, channel, value);
++      changed = TRUE;
+       break;
+     case 96:
+       inpSetRPNDec(set, channel);
++      changed = TRUE;
+       break;
+     case 97:
+       inpSetRPNInc(set, channel);
++      changed = TRUE;
++      break;
++    default: {
++      u32 next = value & 0x7F;
++      changed = next != fx_ctrl[channel][ctrl];
+       break;
+     }
++    }
+ 
+     fx_ctrl[channel][ctrl] = value & 0x7f;
++    if (!changed) {
++      return;
++    }
+     for (i = 0; i < synthInfo.voiceNum; ++i) {
+       if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+-        synthVoice[i].midiDirtyFlags = 0x1fff;
++        synthVoice[i].midiDirtyFlags = 0x7fff;
+         synthKeyStateUpdate(&synthVoice[i]);
+       }
+     }
