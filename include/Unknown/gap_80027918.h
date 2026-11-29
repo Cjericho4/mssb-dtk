@@ -138,8 +138,8 @@ void fn_80030470(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec*
 void fn_80030720(void);
 void fn_80030D88(void);
 void fn_80031034(void);
-void fn_800317C4(void);
-void fn_80031CA4(void);
+void fn_800317C4(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918EffectParams* params);
+void fn_80031CA4(Gap80027918Vec* position, Gap80027918EffectParams* params);
 /* Depth-sort record (Gap80032038SortEntry in gap_80032038.h, which owns the comparator). */
 typedef struct Gap80027918SortEntry {
     /* 0x0 */ Gap80027918Item* item;
