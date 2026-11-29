@@ -1,0 +1,118 @@
+Feedback for fn_8001BE50 in main/Unknown/gap_8001B200:
+----------------------------------------
+Line 10: Mismatch
+  Target: add r28, r31, r0
+  Current: add r30, r31, r0
+  -> Operand mismatch. Target args: ['r28', 'r31', 'r0'], Your args: ['r30', 'r31', 'r0']
+Line 11: Mismatch
+  Target: lwzu r29, 0x2c50(r28)
+  Current: lwzu r29, 0x2c50(r30)
+  -> Operand mismatch. Target args: ['r29', '11344', 'r28'], Your args: ['r29', '11344', 'r30']
+Line 24: Mismatch
+  Target: addi r30, r4, 0x34
+  Current: addi r28, r4, 0x34
+  -> Operand mismatch. Target args: ['r30', 'r4', '52'], Your args: ['r28', 'r4', '52']
+Line 25: Mismatch
+  Target: add r30, r5, r30
+  Current: add r28, r5, r28
+  -> Operand mismatch. Target args: ['r30', 'r5', 'r30'], Your args: ['r28', 'r5', 'r28']
+Line 59: Mismatch
+  Target: lwz r3, 0x0(r28)
+  Current: lwz r4, 0x0(r30)
+  -> Operand mismatch. Target args: ['r3', '0', 'r28'], Your args: ['r4', '0', 'r30']
+Line 60: Extra instruction in your code.
+  Current: lwz r3, 0x0(r28)
+Line 61: Mismatch
+  Target: cmplwi r3, 0x0
+  Current: cmplwi r4, 0x0
+  -> Operand mismatch. Target args: ['r3', '0'], Your args: ['r4', '0']
+Line 62: Mismatch
+  Target: beq 0xd50
+  Current: beq 0x94c
+  -> Operand mismatch. Target args: ['branch_idx:64'], Your args: ['branch_idx:65']
+Line 63: Mismatch
+  Target: lhz r0, 0x16a(r3)
+  Current: lhz r0, 0x16a(r4)
+  -> Operand mismatch. Target args: ['r0', '362', 'r3'], Your args: ['r0', '362', 'r4']
+Line 64: Mismatch
+  Target: b 0xd58
+  Current: b 0x954
+  -> Operand mismatch. Target args: ['branch_idx:66'], Your args: ['branch_idx:67']
+Line 65: Mismatch
+  Target: lis r3, 0x1
+  Current: lis r4, 0x1
+  -> Operand mismatch. Target args: ['r3', '1'], Your args: ['r4', '1']
+Line 66: Mismatch
+  Target: subi r0, r3, 0x1
+  Current: subi r0, r4, 0x1
+  -> Operand mismatch. Target args: ['r0', 'r3', '1'], Your args: ['r0', 'r4', '1']
+Line 67: Missing instruction in your code.
+  Target: lwz r3, 0x0(r30)
+Line 71: Mismatch
+  Target: lwz r3, 0x0(r30)
+  Current: lwz r3, 0x0(r28)
+  -> Operand mismatch. Target args: ['r3', '0', 'r30'], Your args: ['r3', '0', 'r28']
+Line 75: Mismatch
+  Target: lwz r3, 0x0(r30)
+  Current: lwz r3, 0x0(r28)
+  -> Operand mismatch. Target args: ['r3', '0', 'r30'], Your args: ['r3', '0', 'r28']
+Line 116: Mismatch
+  Target: stw r3, 0x4(r30)
+  Current: stw r3, 0x4(r28)
+  -> Operand mismatch. Target args: ['r3', '4', 'r30'], Your args: ['r3', '4', 'r28']
+Line 120: Mismatch
+  Target: sth r26, 0xe(r30)
+  Current: sth r26, 0xe(r28)
+  -> Operand mismatch. Target args: ['r26', '14', 'r30'], Your args: ['r26', '14', 'r28']
+Line 123: Mismatch
+  Target: stfs f0, 0x5c(r30)
+  Current: stfs f0, 0x5c(r28)
+  -> Operand mismatch. Target args: ['f0', '92', 'r30'], Your args: ['f0', '92', 'r28']
+Line 124: Mismatch
+  Target: stb r3, 0x58(r30)
+  Current: stb r3, 0x58(r28)
+  -> Operand mismatch. Target args: ['r3', '88', 'r30'], Your args: ['r3', '88', 'r28']
+Line 125: Mismatch
+  Target: stb r0, 0x59(r30)
+  Current: stb r0, 0x59(r28)
+  -> Operand mismatch. Target args: ['r0', '89', 'r30'], Your args: ['r0', '89', 'r28']
+Line 126: Mismatch
+  Target: stb r0, 0x5a(r30)
+  Current: stb r0, 0x5a(r28)
+  -> Operand mismatch. Target args: ['r0', '90', 'r30'], Your args: ['r0', '90', 'r28']
+Line 127: Mismatch
+  Target: stfs f31, 0x60(r30)
+  Current: stfs f31, 0x60(r28)
+  -> Operand mismatch. Target args: ['f31', '96', 'r30'], Your args: ['f31', '96', 'r28']
+Line 153: Mismatch
+  Target: stb r0, 0x5b(r30)
+  Current: stb r0, 0x5b(r28)
+  -> Operand mismatch. Target args: ['r0', '91', 'r30'], Your args: ['r0', '91', 'r28']
+Line 156: Mismatch
+  Target: stb r0, 0x5b(r30)
+  Current: stb r0, 0x5b(r28)
+  -> Operand mismatch. Target args: ['r0', '91', 'r30'], Your args: ['r0', '91', 'r28']
+Line 168: Mismatch
+  Target: stfs f0, 0x5c(r30)
+  Current: stfs f0, 0x5c(r28)
+  -> Operand mismatch. Target args: ['f0', '92', 'r30'], Your args: ['f0', '92', 'r28']
+Line 169: Mismatch
+  Target: stb r0, 0x59(r30)
+  Current: stb r0, 0x59(r28)
+  -> Operand mismatch. Target args: ['r0', '89', 'r30'], Your args: ['r0', '89', 'r28']
+Line 170: Mismatch
+  Target: lwz r5, 0x0(r28)
+  Current: lwz r5, 0x0(r30)
+  -> Operand mismatch. Target args: ['r5', '0', 'r28'], Your args: ['r5', '0', 'r30']
+Line 193: Mismatch
+  Target: addi r5, r1, 0x14
+  Current: addi r5, r1, 0x8
+  -> Operand mismatch. Target args: ['r5', 'r1', '20'], Your args: ['r5', 'r1', '8']
+Line 218: Mismatch
+  Target: addi r5, r1, 0x8
+  Current: addi r5, r1, 0x14
+  -> Operand mismatch. Target args: ['r5', 'r1', '8'], Your args: ['r5', 'r1', '20']
+Line 226: Mismatch
+  Target: lwz r5, 0x0(r28)
+  Current: lwz r5, 0x0(r30)
+  -> Operand mismatch. Target args: ['r5', '0', 'r28'], Your args: ['r5', '0', 'r30']
