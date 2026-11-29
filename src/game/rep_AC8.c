@@ -6945,7 +6945,7 @@ void fn_3_4EFC8(s32 idx, s32 arg1) {
             g_FieldingLogic.unk_0xF2 |= 1 << idx;
         }
     } else if (state == 1) {
-        if (g_RunningLogic.unk_0xE + 30 >
+        if (RUNNING_LOGIC_PAD->unk_0xE + 30 >
             f->unk186 + 60 + fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->unk186].pos.x,
                                         g_Ball.physicsSubstruct.futureCoordsAndDist[f->unk186].pos.z,
                                         lbl_3_data_4444[1].x, lbl_3_data_4444[1].z)) {
