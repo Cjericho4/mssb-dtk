@@ -75,8 +75,11 @@ extern s16 lbl_800EEB18[54];                 /* charID -> model id (-1 = none) *
 struct Gap8001196CLoadArg;
 void* fn_80021BBC(s32 charID, void* buf);
 u8* fn_80021ADC(s32 modelID, u8* buf);
-void fn_80025FFC(u8* model, u8** out);  /* 2 args: the asm only reads r3/r4 and sets r5 itself */
-void ANIMGet(u8* animBank);
+struct ItemAnimationArchive;
+struct ItemAnimationSelector;
+void fn_80025FFC(struct ItemAnimationArchive* archive, struct ItemAnimationSelector* selector);
+struct ANIMBank;
+void ANIMGet(struct ANIMBank* animBank);
 /* queue task filled by fn_80017098 and consumed by fn_800177B4 */
 typedef struct Gap8001196CTaskState {
     u8 _pad0[0x10];
@@ -392,7 +395,7 @@ void haveActLayoutPointToGeoHeader(struct Gap8001196CActLayout* layout, struct G
 void fn_800BD190(struct Gap8001196CGeoFile* geo, struct Gap8001196CTexArchive* tex);
 void fn_8002399C(Gap8001196CActorSlot* slot, s32 blockIdx, u16 actorID, struct Gap8001196CActLayout* layout, u8* aux,
                  struct Gap8001196CSkin* skn);
-void fn_80025DDC(u8* data);
+void fn_80025DDC(struct ItemAnimationArchive* archive);
 void fn_80025C58(u8* data, Gap8001196CActorSlot* slot);
 void fn_800B2B74(Gap8001196CActor* actor, u16 boneIdx);
 void fn_800B2B54(Gap8001196CActor* actor, u16 boneIdx, u8 value);

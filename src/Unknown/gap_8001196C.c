@@ -83,11 +83,11 @@ void fn_800126EC(Gap8001196CStadiumObj* obj, struct Gap8001196CTexArchive* textu
     fn_800BD190(geo, texture);
     fn_800238E0(g_hugeAnimStruct.subItemActorEntries, obj->index0, obj->index0, layout);
     if (((Gap8001196CRootHeader*)obj->buf)->geo != 0) {
-        fn_80025DDC((u8*)((u32*)obj->buf)[parts[2]]);
+        fn_80025DDC((struct ItemAnimationArchive*)((u32*)obj->buf)[parts[2]]);
         fn_80025C58((u8*)((u32*)obj->buf)[parts[2]], actorSlot);
     }
     obj->unk4 = (u8*)((u32*)obj->buf)[parts[3]];
-    fn_80025FFC((u8*)((u32*)obj->buf)[parts[2]], &obj->unk4);
+    fn_80025FFC((struct ItemAnimationArchive*)((u8*)((u32*)obj->buf)[parts[2]]), (struct ItemAnimationSelector*)&obj->unk4);
 }
 
 // .text:0x800127F8 size:0x398
@@ -144,11 +144,11 @@ static inline void finishSubItemLoad(u8* texture) {
     fn_800BD190(geo, (struct Gap8001196CTexArchive*)texture);
     fn_800238E0(g_hugeAnimStruct.subItemActorEntries, obj->index0, obj->index0, layout);
     if (((Gap8001196CRootHeader*)obj->buf)->geo != 0) {
-        fn_80025DDC((u8*)((u32*)obj->buf)[lbl_803CB7C4[2]]);
+        fn_80025DDC((struct ItemAnimationArchive*)((u32*)obj->buf)[lbl_803CB7C4[2]]);
         fn_80025C58((u8*)((u32*)obj->buf)[lbl_803CB7C4[2]], actorSlot);
     }
     obj->unk4 = (u8*)((u32*)obj->buf)[lbl_803CB7C4[3]];
-    fn_80025FFC((u8*)((u32*)obj->buf)[lbl_803CB7C4[2]], &obj->unk4);
+    fn_80025FFC((struct ItemAnimationArchive*)((u8*)((u32*)obj->buf)[lbl_803CB7C4[2]]), (struct ItemAnimationSelector*)&obj->unk4);
     g_subItemLoadObj = NULL;
 }
 
@@ -590,7 +590,7 @@ void fn_80014990(s32 slot, u8* model, u8* data) {
     obj->index1 = anim->slotKind;
     obj->unk4 = data;
     obj->unk30 = model;
-    fn_80025FFC(model, &obj->unk4);
+    fn_80025FFC((struct ItemAnimationArchive*)(model), (struct ItemAnimationSelector*)&obj->unk4);
 }
 
 // .text:0x80014A18 size:0x334
@@ -735,7 +735,7 @@ static inline u8 attachRunnerStadiumObject(s32 slotKind) {
             obj->index0 = charID;
             obj->index1 = slotKind;
             obj->unk4 = obj->buf;
-            fn_80025FFC(((Gap8001196CModelFile*)anim->fileBuffer)->unk10, &obj->unk4);
+            fn_80025FFC((struct ItemAnimationArchive*)(((Gap8001196CModelFile*)anim->fileBuffer)->unk10), (struct ItemAnimationSelector*)&obj->unk4);
             anim->stadiumObj = obj;
             lbl_803CBBFA = 0;
             done = 1;
@@ -845,7 +845,7 @@ static inline BOOL loadBatterAnimBank(s32 slot) {
         anim->animBank = g_hugeAnimStruct.batterAnimBank;
         ARAMTransfer(&lbl_803CB790[anim->charID * SUBFILE_TRACKS + 17], anim->animBank, 0, NULL);
     } else if (lbl_803C6CF8.allowLoad == 1) {
-        ANIMGet(anim->animBank);
+        ANIMGet((struct ANIMBank*)anim->animBank);
         return TRUE;
     }
     return FALSE;
@@ -869,7 +869,7 @@ static inline BOOL loadFielderAnimBank(s32 slot) {
             fn_80021BBC(anim->charID, anim->animBank);
         }
     } else if (lbl_803C6CF8.allowLoad == 1) {
-        ANIMGet(anim->animBank);
+        ANIMGet((struct ANIMBank*)anim->animBank);
         return TRUE;
     }
     return FALSE;
@@ -893,7 +893,7 @@ static inline u8 loadStadiumObject(u8 charID, s32 slot, Gap8001196CStadiumObj* o
         obj->index0 = charID;
         obj->index1 = slot;
         obj->unk4 = obj->buf;
-        fn_80025FFC(((Gap8001196CModelFile*)g_hugeAnimStruct.slots[slot].fileBuffer)->unk10, &obj->unk4);
+        fn_80025FFC((struct ItemAnimationArchive*)(((Gap8001196CModelFile*)g_hugeAnimStruct.slots[slot].fileBuffer)->unk10), (struct ItemAnimationSelector*)&obj->unk4);
         lbl_803CBBFA = 0;
         g_hugeAnimStruct.slots[slot].stadiumObj = obj;
         return 1;
@@ -1060,7 +1060,7 @@ BOOL fn_80016B60(Gap8001196CAnim* anim) {
         g_hugeAnimStruct.bankLoadStep = 2;
     } else if (g_hugeAnimStruct.bankLoadStep == 2) {
         if (lbl_803C6CF8.allowLoad == 1) {
-            ANIMGet(anim->animBankA);
+            ANIMGet((struct ANIMBank*)anim->animBankA);
             g_hugeAnimStruct.bankLoadStep = 3;
         }
     } else if (g_hugeAnimStruct.bankLoadStep == 3) {
@@ -1076,7 +1076,7 @@ BOOL fn_80016B60(Gap8001196CAnim* anim) {
         g_hugeAnimStruct.bankLoadStep = 4;
     } else if (g_hugeAnimStruct.bankLoadStep == 4) {
         if (lbl_803C6CF8.allowLoad == 1) {
-            ANIMGet(anim->animBankB);
+            ANIMGet((struct ANIMBank*)anim->animBankB);
             g_hugeAnimStruct.bankLoadStep = 5;
         }
     } else if (g_hugeAnimStruct.bankLoadStep == 5) {
@@ -1090,7 +1090,7 @@ BOOL fn_80016B60(Gap8001196CAnim* anim) {
         g_hugeAnimStruct.bankLoadStep = 6;
     } else if (g_hugeAnimStruct.bankLoadStep == 6) {
         if (lbl_803C6CF8.allowLoad == 1) {
-            ANIMGet(anim->animBankC);
+            ANIMGet((struct ANIMBank*)anim->animBankC);
             anim->animBankD = g_hugeAnimStruct.animBanks[0].bankD;
             g_hugeAnimStruct.bankLoadStep = 9;
         }
@@ -1107,7 +1107,7 @@ BOOL fn_80016B60(Gap8001196CAnim* anim) {
         g_hugeAnimStruct.bankLoadStep = 8;
     } else if (g_hugeAnimStruct.bankLoadStep == 8) {
         if (lbl_803C6CF8.allowLoad == 1) {
-            ANIMGet(anim->animBankD);
+            ANIMGet((struct ANIMBank*)anim->animBankD);
             g_hugeAnimStruct.bankLoadStep = 9;
         }
     } else if (g_hugeAnimStruct.bankLoadStep == 9) {
@@ -1116,7 +1116,7 @@ BOOL fn_80016B60(Gap8001196CAnim* anim) {
         g_hugeAnimStruct.bankLoadStep = 10;
     } else if (g_hugeAnimStruct.bankLoadStep == 10) {
         if (lbl_803C6CF8.allowLoad == 1) {
-            ANIMGet(anim->animBank);
+            ANIMGet((struct ANIMBank*)anim->animBank);
             g_hugeAnimStruct.bankLoadStep = 0;
             return TRUE;
         }
@@ -1294,7 +1294,7 @@ s32 fn_80017340(s32 slot) {
         ARAMTransfer(&lbl_803CB790[track], anim->animBankB, 0, NULL);
         g_hugeAnimStruct.bankLoadStep = 1;
     } else if (lbl_803C6CF8.allowLoad == 1) {
-        ANIMGet(anim->animBankB);
+        ANIMGet((struct ANIMBank*)anim->animBankB);
         return 1;
     }
     return 0;
@@ -1436,7 +1436,7 @@ void fn_80017814(Gap8001196CAnim* anim, s32 index, s32 slotKind, void (*callback
     aux = (slotKind < 9) ? anim->animBankA : anim->animBankB;
     fn_8002399C(slot, anim->blockIndex, index, layout, aux, skn);
     if (((Gap8001196CRootHeader*)anim->fileBuffer)->unk10 != 0) {
-        fn_80025DDC((u8*)((Gap8001196CRootHeader*)anim->fileBuffer)->unk10);
+        fn_80025DDC((struct ItemAnimationArchive*)((Gap8001196CRootHeader*)anim->fileBuffer)->unk10);
         fn_80025C58((u8*)((Gap8001196CRootHeader*)anim->fileBuffer)->unk10, slot);
     }
     numBones = slot->actor->totalBones;

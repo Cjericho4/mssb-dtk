@@ -442,7 +442,7 @@ s32 fn_8001C588(s32 characterId) {
         ARAMTransfer(&lbl_803CB790[characterId * SUBFILE_TRACKS + 6], g_hugeAnimStruct.secondFielderBank, 0, NULL);
         lbl_803CBC3C.fielding = 2;
     } else if (lbl_803CBC3C.fielding == 2 && lbl_803C6CF8.allowLoad == 1) {
-        ANIMGet(g_hugeAnimStruct.secondFielderBank);
+        ANIMGet((struct ANIMBank*)g_hugeAnimStruct.secondFielderBank);
         if (g_hugeAnimStruct.slotPtrs[1]->slotTables[4] == NULL)
             g_hugeAnimStruct.slotPtrs[1]->slotTables[4] = (struct Gap8001196CSlotTable*)g_hugeAnimStruct.secondFielderBank;
         return 1;
@@ -475,7 +475,7 @@ s32 fn_8001C920(s32 charID) {
         lbl_803CBC3C.pitching = 2;
     } else if (lbl_803CBC3C.pitching == 2) {
         if (lbl_803C6CF8.allowLoad == 1) {
-            ANIMGet(g_hugeAnimStruct.pitchingAnimBank);
+            ANIMGet((struct ANIMBank*)g_hugeAnimStruct.pitchingAnimBank);
             if (g_hugeAnimStruct.slotPtrs[0]->animBankC == NULL) {
                 g_hugeAnimStruct.slotPtrs[0]->animBankC = g_hugeAnimStruct.pitchingAnimBank;
             }
