@@ -1,0 +1,21 @@
+Each patch is an independent work-in-progress candidate. Apply it to its listed Git revision.
+The GYQE01 build and assembly comparison succeeded for each entry. No candidate lost an existing exact function.
+The percentage is the objdiff score. The difference count is the number of lines reported by feedback_diff.py.
+
+fn_80011CA8 | 0.15% to 98.42% | 69 differences | cdc83abda5e3
+Selects the two hand or glove attachments and starts their animation. The new draft keeps the previous 98.42% score and uses the verified void return type. The two attached-item construction and bone-attachment phases still differ in register order.
+
+fn_80014204 | 0.40% to 91.96% | 122 differences | 9f52c400a74d
+Sizes bat and glove reserves for the largest eligible character file and binds three model pairs per group. Naming the descriptor table improved the previous 87.53% result. Some unrolled size accesses and the final index arithmetic still differ.
+
+fn_8001A3FC | 0.58% to 67.76% | 114 differences | 9f52c400a74d
+Reserves stadium objects and resets the nine fielder slots, four runner slots and cached character IDs. The separate stadium-object initializer improved the previous 62.42% result. Slot induction and early constants still differ.
+
+challengeMapRelated | 0.40% to 99.50% | 31 differences | 9f52c400a74d
+Loads the challenge roster, relocates its shared ARAM table, and registers the scene shadow callbacks. The previous best was 96.72%. The compiler assigns the two Vec stack locations in a different order and generates an additional instruction for the relocation loop.
+
+byteWiseMultiply | 1.35% to 68.24% | 64 differences | 9f52c400a74d
+Scales all four color bytes independently and restores their packed order. Scheduling the four scales in sequence and preserving the operand order improved the previous 42.18% result. The remaining differences include floating-point conversions, register allocation, and stack temporary order.
+
+fn_8001BA44 | 0.39% to 97.46% | 72 differences | 9f52c400a74d
+Decodes six animation ID ranges, clears playback on a negative ID, and synchronizes the body and attachments. The typed inline decoder and recovered attachment callback ABI improved the previous best of 86.90%. The retail build keeps a separate register for the active slot.
