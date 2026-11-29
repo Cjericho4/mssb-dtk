@@ -160,8 +160,45 @@ void fn_8000E764(f32 angle, Gap8000B9C8Direction* direction) {
 }
 
 // .text:0x8000E7BC size:0x144
-void fn_8000E7BC(void) {
-    return;
+/* Prepare an untextured 256-unit quad and select its per-corner colors. */
+void fn_8000E7BC(MenuUiSpriteAttrs* sprite, const Mtx matrix, MenuUiCornerStyle* style, u32 colorMode) {
+    MenuUiTransformQuad quad;
+    MenuUiDrawState* state;
+    quad.input[0].x = 0.0f;
+    quad.input[0].y = 0.0f;
+    quad.input[3].x = 256.0f;
+    quad.input[3].y = 256.0f;
+    quad.input[1].x = 256.0f;
+    quad.input[1].y = 0.0f;
+    quad.input[2].x = 0.0f;
+    quad.input[2].y = 256.0f;
+    AddVec2iToQuad(&quad, matrix, style);
+    state = &lbl_80366188;
+    state->mode = 0;
+    state->source = sprite;
+    state->vertices[0].color = style->colors[0];
+    state->vertices[0].pos.x = quad.output[0].pos.x;
+    state->vertices[0].pos.y = quad.output[0].pos.y;
+    state->vertices[0].pos.z = quad.output[0].pos.z;
+    state->vertices[1].pos.x = quad.output[1].pos.x;
+    state->vertices[1].pos.y = quad.output[1].pos.y;
+    state->vertices[1].pos.z = quad.output[1].pos.z;
+    state->vertices[2].pos.x = quad.output[3].pos.x;
+    state->vertices[2].pos.y = quad.output[3].pos.y;
+    state->vertices[2].pos.z = quad.output[3].pos.z;
+    state->vertices[3].pos.x = quad.output[2].pos.x;
+    state->vertices[3].pos.y = quad.output[2].pos.y;
+    state->vertices[3].pos.z = quad.output[2].pos.z;
+    state->colorMode = ((sprite->flags >> 4) & 1) | (colorMode | ((sprite->type & 15) == 2));
+    if (state->colorMode) {
+        state->vertices[1].color = style->colors[3];
+        state->vertices[2].color = style->colors[2];
+        state->vertices[3].color = style->colors[1];
+    } else {
+        state->vertices[1].color = state->vertices[0].color;
+        state->vertices[2].color = state->vertices[0].color;
+        state->vertices[3].color = state->vertices[0].color;
+    }
 }
 
 // .text:0x8000E900 size:0x30C
