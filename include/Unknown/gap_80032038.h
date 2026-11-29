@@ -27,7 +27,7 @@ typedef struct Gap80032038Spawn {
 } Gap80032038Spawn;
 STATIC_ASSERT(sizeof(Gap80032038Spawn) == 0x44);
 extern Gap80032038Spawn lbl_800F787C;
-void fn_8002E3DC(void);
+BOOL fn_8002E3DC(Gap80032038Obj* obj);
 BOOL fn_8002E828(Gap80032038Obj* obj);
 void fn_8002A1CC(Gap80032038Vec* position, void* effect);
 extern s32 lbl_803CBD0C;

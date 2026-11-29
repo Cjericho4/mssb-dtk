@@ -50,7 +50,7 @@ void fn_80032284(Gap80032038Vec* position) {
     params.size = 500000;
     params.sizeStep = 700000;
     params.lifetime = 32;
-    obj = createParticleObject(fn_8002E3DC, 128, 0, 1, TRUE, 7);
+    obj = createParticleObject((void (*)(void))fn_8002E3DC, 128, 0, 1, TRUE, 7);
     if (obj != NULL) {
         obj->resource = params.resource;
         particle = obj->chain;

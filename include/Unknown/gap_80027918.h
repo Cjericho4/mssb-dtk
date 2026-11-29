@@ -123,7 +123,7 @@ void fn_8002CE4C(void);
 void fn_8002D82C(void);
 void fn_8002DC68(Gap80027918Vec* v);
 void fn_8002DCE4(void);
-void fn_8002E3DC(void);
+BOOL fn_8002E3DC(Gap80032038Obj* obj);
 BOOL fn_8002E828(Gap80032038Obj* obj);
 void fn_8002ECA0(void);
 BOOL fn_8002F1AC(Gap80027918Vec* v, s32 id);
