@@ -4,6 +4,7 @@
 
 static SDIR_TAB dataSmpSDirs[128];
 static u16 dataSmpSDirNum;
+static SDIR_DATA* dataCurrentSDir;
 static DATA_TAB dataCurveTab[2048];
 static u16 dataCurveNum;
 static DATA_TAB dataKeymapTab[256];
@@ -255,46 +256,30 @@ bool32 dataRemoveCurve(u16 sid)
   return 0;
 }
 
+// Select the current sample directory and register it on first use.
 bool32 dataInsertSDir(SDIR_DATA *sdir, void *smp_data)
 {
   s32 i;        // r31
   SDIR_DATA *s; // r25
   u16 n;        // r27
   u16 j;        // r29
-  u16 k;        // r26
   for (i = 0; i < dataSmpSDirNum && dataSmpSDirs[i].data != sdir; ++i)
     ;
 
+  dataCurrentSDir = sdir;
   if (i == dataSmpSDirNum)
   {
     if (dataSmpSDirNum < 128)
     {
+      hwDisableIrq();
       n = 0;
       for (s = sdir; s->id != 0xffff; ++s)
       {
         ++n;
       }
-
-      hwDisableIrq();
       for (j = 0; j < n; ++j)
       {
-        for (i = 0; i < dataSmpSDirNum; ++i)
-        {
-          for (k = 0; k < dataSmpSDirs[i].numSmp; ++k)
-          {
-            if (sdir[j].id == dataSmpSDirs[i].data[k].id)
-              goto found_id;
-          }
-        }
-      found_id:
-        if (i != dataSmpSDirNum)
-        {
-          sdir[j].ref_cnt = 0xffff;
-        }
-        else
-        {
-          sdir[j].ref_cnt = 0;
-        }
+        sdir[j].ref_cnt = 0;
       }
 
       dataSmpSDirs[dataSmpSDirNum].data = sdir;
