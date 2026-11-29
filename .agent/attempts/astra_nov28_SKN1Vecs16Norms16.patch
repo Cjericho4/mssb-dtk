@@ -1,0 +1,54 @@
+diff --git a/include/Unknown/gap_800BD3A0.h b/include/Unknown/gap_800BD3A0.h
+index 9c5dd268..24b92664 100644
+--- a/include/Unknown/gap_800BD3A0.h
++++ b/include/Unknown/gap_800BD3A0.h
+@@ -219,7 +219,7 @@ extern u8* lbl_803CB6FC[10]; /* locked-cache scratch lines used by the skinning
+ void SKNInit(void);
+ void fn_800BF2A8(void);
+ void SKNIt(void);
+-void SKN1Vecs16Norms16(void);
++void SKN1Vecs16Norms16(Mtx34 m, s16* srcBase, s16* dstBase, u32 count);
+ void fn_800BFF9C(void);
+ void SKN2Vecs16Norms16NoTouch(void);
+ void fn_800C02C8(void);
+diff --git a/src/Unknown/gap_800BD3A0.c b/src/Unknown/gap_800BD3A0.c
+index 2b3dfad3..8fcc649f 100644
+--- a/src/Unknown/gap_800BD3A0.c
++++ b/src/Unknown/gap_800BD3A0.c
+@@ -555,8 +555,34 @@ void SKNIt(void) {
+ }
+ 
+ // .text:0x800BFE90 size:0x10C
+-void SKN1Vecs16Norms16(void) {
+-    return;
++/* Skinning kernel reconstruction. */
++/* Skin matrices are transposed to four rows of three before the vertex pass.
++ * A position includes the fourth row; a normal is a direction. */
++static inline void transformSkinVertex(const Mtx43 matrix, const f32 input[6], f32 output[6]) {
++    u32 axis;
++    for (axis = 0; axis < 3; axis++) {
++        output[axis] = input[2] * matrix[2][axis] +
++                       (input[1] * matrix[1][axis] + (input[0] * matrix[0][axis] + matrix[3][axis]));
++        output[3 + axis] = input[5] * matrix[2][axis] +
++                           (input[4] * matrix[1][axis] + input[3] * matrix[0][axis]);
++    }
++}
++
++void SKN1Vecs16Norms16(Mtx34 m, s16* srcBase, s16* dstBase, u32 count) {
++    f32 (*src)[6] = (f32 (*)[6])srcBase;
++    f32 (*dst)[6] = (f32 (*)[6])dstBase;
++    u32 i, k;
++    for (i = 0; i < count; i++) {
++        f32 input[6], first[6];
++        f32* target = dst[i];
++        for (k = 0; k < 6; k++) {
++            input[k] = src[i][k];
++        }
++        transformSkinVertex((const f32 (*)[3])m, input, first);
++        for (k = 0; k < 6; k++) {
++            target[k] = first[k];
++        }
++    }
+ }
+ 
+ // .text:0x800BFF9C size:0x10C
