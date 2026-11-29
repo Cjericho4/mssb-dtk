@@ -16,15 +16,22 @@ typedef union Gap800A6870PoolNode {
 } Gap800A6870PoolNode;
 typedef struct Gap800A6870Semaphore { u8 _pad0[0xC]; } Gap800A6870Semaphore;
 typedef struct Gap800A6870SleepQueue { u32 head, tail; } Gap800A6870SleepQueue;
+typedef struct Gap800A6870Thread {
+    u8 _pad0[0x318];
+} Gap800A6870Thread;
 typedef struct Gap800A6870Pools {
-    u8* framebuffer;
-    u8 _pad4[0x8];
+    u8* framebuffer;          /* arena low, rounded up to 32 */
+    /* 0x04 */ u8* fifoBase;  /* GX FIFO memory, after the framebuffer */
+    /* 0x08 */ void* fifo;    /* result of GXInit */
     /* 0x0C */ GXRenderModeObj* renderMode; /* points at renderModeObj */
     /* 0x10 */ GXRenderModeObj renderModeObj; /* GXNtsc480Int adjusted for overscan */
     u32* heads; /* 0x4C */
-    u8 _pad50[0xC];
+    /* 0x50 */ u8* heapStart; /* what is left of the arena after the FIFO (given to fn_800AD054) */
+    /* 0x54 */ u8* heapEnd;
+    /* 0x58 */ u32 heapSize;  /* rounded up to 32 */
     Gap800A6870SleepQueue waiters; /* 0x5C */
-    u8 _pad64[0x31C];
+    u8 _pad64[0x4];
+    /* 0x68 */ Gap800A6870Thread drawThread; /* runs fn_800A7C08 */
     Gap800A6870SleepQueue queue380; /* 0x380 */
     Gap800A6870Semaphore drawDone; /* 0x388, signalled after each pass of fn_800A7C08 */
     u8 period; /* 0x394 */
@@ -37,9 +44,6 @@ extern volatile u8 lbl_803CC134;
 extern volatile u8 lbl_803CC135;
 extern s32 lbl_803CC12C;
 extern s32 lbl_803CC13C;
-typedef struct Gap800A6870Thread {
-    u8 _pad0[0x318];
-} Gap800A6870Thread;
 typedef struct Gap800A6870DVDFile Gap800A6870DVDFile;
 /* Part of a disc file to stream (the movie unit's Gap800AD780MovieSource). */
 typedef struct Gap800A6870Source {
@@ -193,7 +197,30 @@ u32 GXSetDispCopyYScale(f32 vertScale);
 void GXSetScissor(u32 left, u32 top, u32 width, u32 height);
 void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[7]);
 void fn_800A7F10(BOOL useDefault);
-void initRenderMode(void);
+extern u8 lbl_802ED140[0x2000]; /* stack of the draw thread */
+extern GXRenderModeObj GXNtsc480IntDf;
+extern GXRenderModeObj GXPal528IntDf;
+extern GXRenderModeObj GXMpal480IntDf;
+extern char lbl_800E77C8[]; /* "graphic.c" */
+extern char lbl_800E77D4[]; /* "sNp_InitRenderMode: invalid TV format\\n" */
+extern GXColor lbl_803CBAD0; /* copy-clear colour: 00 00 00 FF */
+void OSInitThreadQueue(Gap800A6870SleepQueue* queue);
+void OSInitSemaphore(Gap800A6870Semaphore* semaphore, s32 count);
+void VIInit(void);
+u32 VIGetTvFormat(void);
+void OSPanic(const char* file, s32 line, const char* msg, ...);
+void* OSGetArenaLo(void);
+void* OSGetArenaHi(void);
+void OSSetArenaLo(void* addr);
+void* GXInit(void* base, u32 size);
+void fn_800AD054(s32 start, s32 end);
+void GXSetDispCopyGamma(s32 gamma);
+void VISetNextFrameBuffer(void* fb);
+void GXSetScissorBoxOffset(s32 x, s32 y);
+void GXSetCopyClear(GXColor color, u32 z);
+void GXSetBlendMode(s32 type, s32 src, s32 dst, s32 op);
+void VISetBlack(BOOL black);
+void initRenderMode(GXRenderModeObj* mode, u32 fifoSize, u32 overscan);
 void fn_800A84C4(void);
 extern Gap800A6870CommandBlock lbl_802EF140; /* cancel before stepping to the previous stream */
 extern Gap800A6870CommandBlock lbl_802EF170; /* cancel before stepping to the next stream */
