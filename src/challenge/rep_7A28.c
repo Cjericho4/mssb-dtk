@@ -31,11 +31,7 @@ void fn_1_27560(s32 value) {
     lbl_1_data_109F8 = value;
 }
 
-typedef struct ChallengeEffectEditor {
-    const char* name;
-    s32 count, kind, state, timer, enabled;
-    ChallengeScriptEntry* entries;
-} ChallengeEffectEditor;
+typedef ChallengeScript ChallengeEffectEditor;
 typedef struct ChallengeEffectScene {
     u8 _pad0[0x1C];
     ChallengeEffectEditor* editor;
@@ -77,7 +73,6 @@ void fn_1_27594(void) {
 }
 
 // .text:0x000276CC size:0x404
-void fn_80048820(ChallengeEffectEditor* editor, u16 buttons, u16 held, u16 pressed, u8 axis);
 /* Select effect presets and edit playback scale, length and script parameters. */
 void fn_1_276CC(void) {
     void (**presets)(void) = lbl_1_data_108E8;

@@ -56,6 +56,6 @@ typedef struct Gap80042D38Busy {
 } Gap80042D38Busy;
 extern Gap80042D38Busy lbl_803C66B0;
 void fn_80048764(void);
-void fn_80048820(void);
+#include "Unknown/debug_menu.h"
 
 #endif // !__UNKNOWN_gap_80042D38_H_

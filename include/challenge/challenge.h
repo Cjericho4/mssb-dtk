@@ -14,27 +14,7 @@ typedef struct Gap9EA0State {
 } Gap9EA0State;
 extern Gap9EA0State lbl_1_common_bss_49A78;
 
-typedef struct ChallengeScriptData ChallengeScriptData;
-struct ChallengeScript;
-typedef struct ChallengeScriptEntry {
-    u32 unk0;
-    ChallengeScriptData* data;
-    s32 minimum, maximum;
-    s32 step, fineStep, coarseStep;
-    s32* value;
-    u32 buttons;
-    s32 target;
-    s32 (*select)(struct ChallengeScript* script, u16 buttons);
-} ChallengeScriptEntry;
-typedef struct ChallengeScript {
-    ChallengeScriptData* data;
-    s32 count;
-    s32 kind;
-    s32 state;
-    s32 timer;
-    s32 enabled;
-    ChallengeScriptEntry* entries;
-} ChallengeScript;
+#include "Unknown/debug_menu.h"
 
 typedef struct ChallengeAxes {
     u8 bytes[6];
