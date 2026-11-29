@@ -258,10 +258,10 @@ u8 lbl_1_data_85C = 1;
 static void (*previewControls[7])(void) = {fn_1_85A8, fn_1_8368, fn_1_7FF8, fn_1_85A8, NULL, fn_1_7EF8, NULL};
 Vec lbl_1_data_87C = {0.0f, 1.0f, 0.0f};
 static u32 previewPassState = 0;
-static ChallengePreviewPass previewBackground[2] = {{0, fn_1_78E4}, {0, fn_1_78E4}};
+static ChallengePreviewPass previewRestorePass[2] = {{0, fn_1_78E4}, {0, fn_1_78E4}};
 static u32 previewClear[2] = {0, 0xFFFFFF0A};
-static ChallengePreviewPass previewFog[2] = {{0, fn_1_786C}, {0, fn_1_786C}};
-static ChallengePreviewPass previewFinal[2] = {{0, fn_1_7848}, {0, fn_1_7848}};
+static ChallengePreviewPass previewFogPass[2] = {{0, fn_1_786C}, {0, fn_1_786C}};
+static ChallengePreviewPass previewBeginPass[2] = {{0, fn_1_7848}, {0, fn_1_7848}};
 GXCullMode lbl_1_data_8C4 = GX_CULL_BACK;
 u8 lbl_1_data_8C8 = 1;
 static u32 previewStadiumCount = 7;
@@ -599,9 +599,29 @@ void fn_1_717C(ChallengePreviewArchive* archive) {
 }
 
 // .text:0x00007280 size:0x138
-void fn_1_7280(void) {
-    return;
+union Gap800A6870PoolNode;
+void fn_800A7D4C(s32 queue, union Gap800A6870PoolNode* node);
+extern u8 lbl_803CBBC0;
+
+static inline void queueChallengePreview(ChallengePreviewPass* tasks, u32 index) {
+    fn_800A7D4C(0, (union Gap800A6870PoolNode*)&tasks[index]);
 }
+/* Queue the two model poses with their view matrices and fog passes. */
+#pragma pool_data on
+void fn_1_7280(void) {
+    ChallengePreviewState* state = &lbl_1_common_bss_472B4;
+    ChallengeModelPose* pose = &state->primary[lbl_803CBBC0];
+    PSMTXCopy(state->view, pose->view);
+    queueChallengePreview(previewBeginPass, lbl_803CBBC0);
+    fn_800A7D4C(0, (union Gap800A6870PoolNode*)pose);
+    queueChallengePreview(previewFogPass, lbl_803CBBC0);
+    pose = &state->secondary[lbl_803CBBC0];
+    PSMTXRotRad(pose->transform, 'Y', 0.0000958738f * state->angle);
+    PSMTXCopy(state->view, pose->view);
+    fn_800A7D4C(0, (union Gap800A6870PoolNode*)pose);
+    queueChallengePreview(previewRestorePass, lbl_803CBBC0);
+}
+#pragma pool_data off
 
 // .text:0x000073B8 size:0x434
 void fn_1_73B8(Rep0138Model* model, s32 count, ...) {
