@@ -3251,8 +3251,68 @@ void fn_3_38304(void) {
 }
 
 // .text:0x00038790 size:0x580 mapped:0x80677824
+// Makes a fielder the chaser (action 0xF, or 0x15 when arg1 is set), releasing his base, and
+// demotes the previous chaser: outfielders back up (0x10), infielders back up when clearly
+// deeper, otherwise return (0xB / 0xC). Also restarts the reassignment countdown (frames).
 void fn_3_38790(s32 arg0, s32 arg1) {
-    return;
+    Fielder* f = &g_Fielders[arg0];
+    s32 prev = g_FieldingLogic.unkB0;
+    Fielder* p;
+
+    if (arg0 < 0) {
+        return;
+    }
+    if (arg0 == prev) {
+        return;
+    }
+    if (g_Ball.ballState == 0 && g_Ball.ballAngleFromHome >= 0x3D8 && g_Ball.ballAngleFromHome < 0x428) {
+        if (prev == 3 && arg0 == 5 && f->unk18C == 2 && f->unk84[3] < 8.0f) {
+            return;
+        }
+        if (prev == 5 && arg0 == 3 && f->unk18C == 2 && f->unk84[5] < 8.0f) {
+            return;
+        }
+    }
+    if (g_Ball.ballState == 0 && g_Ball.hitClassification2 <= 6 && arg0 == 1) {
+        if (lbl_3_bss_170[0] >= 0x800 || lbl_3_bss_170[0] == 0) {
+            return;
+        }
+    }
+    g_FieldingLogic.unkB0 = arg0;
+    if (arg1 == 0) {
+        readyFielderIfValid(g_FieldingLogic.unkB0, 0xF);
+    } else {
+        readyFielderIfValid(g_FieldingLogic.unkB0, 0x15);
+    }
+    if (f->unk18C >= 0 && f->unk18C <= 5) {
+        releaseFielderBase(arg0);
+    }
+    if (g_FieldingLogic.unkB0 == g_FieldingLogic.unkBE) {
+        g_FieldingLogic.unkBE = -1;
+    }
+    if (prev >= 0) {
+        if (prev >= 6) {
+            readyFielderIfValid(prev, 0x10);
+        } else if (g_Ball.ballState == 0) {
+            p = &g_Fielders[prev];
+            if (p->unk70 > 3.0f + f->unk70) {
+                readyFielderIfValid(prev, 0x10);
+            } else if (p->unk18C == 6) {
+                readyFielderIfValid(prev, 0xB);
+            } else {
+                readyFielderIfValid(prev, 0xC);
+                g_Fielders[prev].unk1D5 = 4;
+            }
+        } else {
+            readyFielderIfValid(prev, 0xC);
+            g_Fielders[prev].unk1D5 = 4;
+        }
+    }
+    if (g_Ball.framesSinceHit < 30) {
+        FIELDING_LOGIC_PAD->unk_0xDA = 20;
+    } else {
+        FIELDING_LOGIC_PAD->unk_0xDA = 45;
+    }
 }
 
 // .text:0x00038D10 size:0x2E8 mapped:0x80677DA4
@@ -6099,8 +6159,55 @@ void fn_3_4BA0C(void) {
 }
 
 // .text:0x0004C9C8 size:0x5E8 mapped:0x8068BA5C
+// Covers the bases with whoever is free: catcher home (the pitcher on hit class 7), first and
+// third by their baseman, the middle infielder or the pitcher depending on how deep the ball
+// crosses the base line, second by the middle infielder on the side away from the ball.
 void fn_3_4C9C8(void) {
-    return;
+    s32 i;
+
+    if (g_FieldingLogic.unk_F8[1] == 0) {
+        coverBase(1, 0);
+    } else if (g_Ball.hitClassification2 == 7) {
+        coverBase(0, 0);
+    }
+    if (g_FieldingLogic.unk_F8[2] == 0) {
+        coverBase(2, 1);
+    } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[2].unk186].pos.z < lbl_3_data_4444[1].z) {
+        coverBase(3, 1);
+    } else {
+        coverBase(0, 1);
+        g_Fielders[0].unk1D8 = 1;
+    }
+    if (g_FieldingLogic.unk_F8[4] == 0) {
+        coverBase(4, 3);
+    } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[4].unk186].pos.z < lbl_3_data_4444[3].z) {
+        coverBase(5, 3);
+    } else {
+        coverBase(0, 3);
+        g_Fielders[0].unk1D8 = 1;
+    }
+    if (g_Ball.Hit_HorizontalAngle < 0x400 || g_Ball.hitClassification3 == 7) {
+        if (g_FieldingLogic.unk_F8[5] == 0) {
+            coverBase(5, 2);
+        } else if (g_FieldingLogic.unk_F8[3] == 0) {
+            coverBase(3, 2);
+        } else {
+            g_Fielders[3].unk18C = 2;
+            g_Fielders[5].unk18C = 2;
+        }
+    } else if (g_FieldingLogic.unk_F8[3] == 0) {
+        coverBase(3, 2);
+    } else if (g_FieldingLogic.unk_F8[5] == 0) {
+        coverBase(5, 2);
+    } else {
+        g_Fielders[3].unk18C = 2;
+        g_Fielders[5].unk18C = 2;
+    }
+    for (i = 0; i < 9; i++) {
+        if (g_Fielders[i].unk18C >= 0 && g_Fielders[i].unk18C <= 3) {
+            g_Fielders[i].unk1D7 = 1;
+        }
+    }
 }
 
 // .text:0x0004CFB0 size:0x25C mapped:0x8068C044
