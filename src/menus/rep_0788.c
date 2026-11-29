@@ -50,6 +50,16 @@ extern s32 fn_8000F988(DrawingSceneStruct* scene, s32 id, u16 unk6, s32 a, s32 b
 extern void fn_8000FD9C(s32 index, s32 flag, s32 state);
 extern void fn_8000FE08(s32 index, s32 table, s32 value);
 
+/* Declared as in gap_4B1AC.c. */
+extern s16 lbl_2_data_373C[];
+
+// TRUE while the current stage (unk4415, one of the first three) has not been visited yet.
+static inline BOOL isUnvisitedEarlyStage(void) {
+    BOOL result = FALSE;
+    if (lbl_2_bss_1A8244->visited[lbl_2_bss_1A8248->unk4415] == 0 && lbl_2_bss_1A8248->unk4415 < 3) result = TRUE;
+    return result;
+}
+
 // .text:0x0001D440 size:0x2ACC
 void fn_2_1D440(void) {
     return;
@@ -701,8 +711,66 @@ void fn_2_26170(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x000262D0 size:0x3B4
-void fn_2_262D0(void) {
-    return;
+// Slot state machine: hides the object (0); 2 hides and rewinds it; 17 picks unk64 7 or 8 by whether the stage is an unvisited early one, 18 plays it after a 140-frame countdown, 19 loops frame 160 back to 65; 5 jumps to frame 160, 6 stops it at frame 180, 7 hides it.
+void fn_2_262D0(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        slot->state = 3;
+        break;
+    case 17:
+        if (isUnvisitedEarlyStage()) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 7;
+            slot->timer = 140;
+            slot->state = 18;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 8;
+            slot->timer = 140;
+            slot->state = 18;
+        }
+        break;
+    case 18:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            slot->state = 19;
+        }
+        break;
+    case 19:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 160) lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 65 << 16;
+        break;
+    case 5:
+        if (isUnvisitedEarlyStage()) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 160 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            slot->state = 6;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 160 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            slot->state = 6;
+        }
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 180) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00026684 size:0xF0
@@ -2876,8 +2944,61 @@ void fn_2_306D8(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00030894 size:0x3B8
-void fn_2_30894(void) {
-    return;
+// Slot state machine: hides the object (0); on 2, 8 or 17 plays it if purchase unkA + unk_0x19772A is owned and either free (lbl_2_data_373C is 0) or the one selected by unk_0x444B, else hides it; 5 stops it and hides it after a 14-frame countdown.
+void fn_2_30894(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        if ((s32)lbl_2_bss_1A8248->copiedFlags[slot->unkA + lbl_2_bss_1A824C->unk_0x19772A] == 1) { /* FAKEMATCH: cast forces the signed cmpwi */
+            if (lbl_2_data_373C[slot->unkA + lbl_2_bss_1A824C->unk_0x19772A] == 0) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            } else if (lbl_2_bss_1A8248->unk_0x444B == slot->unkA + lbl_2_bss_1A824C->unk_0x19772A) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            }
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        slot->state = 0x25;
+        break;
+    case 8:
+    case 17:
+        if ((s32)lbl_2_bss_1A8248->copiedFlags[slot->unkA + lbl_2_bss_1A824C->unk_0x19772A] == 1) { /* FAKEMATCH: cast forces the signed cmpwi */
+            if (lbl_2_data_373C[slot->unkA + lbl_2_bss_1A824C->unk_0x19772A] == 0) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            } else if (lbl_2_bss_1A8248->unk_0x444B == slot->unkA + lbl_2_bss_1A824C->unk_0x19772A) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            }
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 14;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00030C4C size:0x134
