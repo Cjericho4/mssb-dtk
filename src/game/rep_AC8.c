@@ -8010,7 +8010,7 @@ void fn_3_54900(s32 fielderIdx) {
     }
     if ((u8) g_RunningLogic.unk10 == 0) {
         temp_r31->unk4C = (f32) temp_r31->unk48;
-        temp_r31->_pad1F2[0] = 1;
+        temp_r31->unk_0x1F2 = 1;
         return;
     }
     if ((s16) g_Ball.AtBat_ContactResult == 3) {

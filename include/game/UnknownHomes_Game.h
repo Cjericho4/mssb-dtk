@@ -2472,7 +2472,8 @@ typedef struct Fielder {
     /* 0x1EF */ u8 unk1EF;
     /* 0x1F0 */ u8 unk1F0;
     /* 0x1F1 */ u8 unk1F1;
-    /* 0x1F2 */ u8 _pad1F2[0x1F5 - 0x1F2];
+    /* 0x1F2 */ u8 unk_0x1F2;
+    /* 0x1F3 */ u8 _pad1F3[0x1F5 - 0x1F3];
     /* 0x1F5 */ s8 unk1F5;
     /* 0x1F6 */ u8 _pad1F6[0x1F8 - 0x1F6];
     /* 0x1F8 */ u8 unk1F8;
