@@ -197,8 +197,27 @@ void fn_8002E3DC(void) {
 }
 
 // .text:0x8002E828 size:0x478
-void fn_8002E828(void) {
-    return;
+BOOL fn_8002E828(Gap80032038Obj* obj) {
+    Gap80032038Chain* particle = obj->chain;
+    s32 alive = 0;
+
+    GXSetZMode(TRUE, 7, FALSE);
+    GXSetBlendMode(1, 4, 5, 0);
+    do {
+        particle->unk4A -= (particle->unk4A > 0) & (lbl_80366158.mode == 0);
+        if (particle->unk4A > particle->halfLife) {
+            ((u8*)&particle->color)[3] = particle->initialAlpha * (particle->lifetime - particle->unk4A) / particle->halfLife;
+        } else {
+            ((u8*)&particle->color)[3] = particle->initialAlpha * particle->unk4A / particle->halfLife;
+        }
+        particle->width = particle->height = particle->size +
+            (particle->sizeStep - particle->size) * (particle->lifetime - particle->unk4A) / particle->lifetime;
+        buildParticleQuad(particle->width, particle->height);
+        drawParticleQuad(particle, (Gap80032038Textures*)obj->resource);
+        alive += particle->unk4A > 0;
+        particle = particle->next;
+    } while (particle != NULL);
+    return alive == 0;
 }
 
 // .text:0x8002ECA0 size:0x50C

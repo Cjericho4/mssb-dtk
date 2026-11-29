@@ -2,11 +2,8 @@
 #define __UNKNOWN_gap_80027918_H_
 
 #include "mssbTypes.h"
-typedef struct Gap80027918Vec {
-    f32 x;
-    f32 y;
-    f32 z;
-} Gap80027918Vec;
+#include "Unknown/particleDraw.h"
+typedef Gap80032038Vec Gap80027918Vec;
 typedef struct Gap80027918Item {
     /* 0x00 */ struct Gap80027918Item* next;
     /* 0x04 */ Gap80027918Vec pos;
@@ -127,7 +124,7 @@ void fn_8002D82C(void);
 void fn_8002DC68(Gap80027918Vec* v);
 void fn_8002DCE4(void);
 void fn_8002E3DC(void);
-void fn_8002E828(void);
+BOOL fn_8002E828(Gap80032038Obj* obj);
 void fn_8002ECA0(void);
 BOOL fn_8002F1AC(Gap80027918Vec* v, s32 id);
 void fn_8002F258(void);

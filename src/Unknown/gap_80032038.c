@@ -14,7 +14,7 @@ static inline void spawnWhiteSprite(Gap80032038Vec* position, Gap80032038Spawn* 
     Gap80032038Obj* obj;
     Gap80032038Chain* particle;
 
-    obj = createParticleObject(fn_8002E828, 128, 0, 1, TRUE, 6);
+    obj = createParticleObject((void (*)(void))fn_8002E828, 128, 0, 1, TRUE, 6);
     if (obj != NULL) {
         obj->resource = params->resource;
         particle = obj->chain;
@@ -293,41 +293,10 @@ Gap80032038Obj* fn_80033A24(void (*callback)(void), u8 priority, s32 unk14, s32 
 // entry's LOD range, the caller's wrap modes), loading its palette into TLUT 0 when it has one.
 // With no archive the stage just uses texture map 0.
 void fn_80033B58(Gap80032038Textures* textures, s32 index, s32 wrapS, s32 wrapT) {
-    Gap80032038TexObj texObj;
-    Gap80032038TlutObj tlutObj;
-    Gap80032038TexEntry* entry;
-
-    if (textures == NULL) {
-        GXSetTevOrder(0, 0, 0, 4);
-        return;
-    }
-    GXSetTevOrder(0, 0, 1, 4);
-    entry = &textures->entries[textures->entries[index].link];
-    if (entry->tlut != NULL) {
-        GXInitTexObjCI(&texObj, entry->image, entry->width, entry->height, entry->format, wrapS, wrapT, 0, 0);
-        GXInitTlutObj(&tlutObj, entry->tlut, entry->tlutFormat, entry->tlutEntries);
-        GXLoadTlut(&tlutObj, 0);
-    } else {
-        GXInitTexObj(&texObj, entry->image, entry->width, entry->height, entry->format, wrapS, wrapT, 0);
-    }
-    GXInitTexObjLOD(&texObj, 1, 1, entry->minLod, entry->maxLod, entry->lodBias, 0, 0, 0);
-    GXLoadTexObj(&texObj, 1);
+#include "Unknown/bindParticleTexture.inc"
 }
 
 // .text:0x80033CC8 size:0x29C
-/* GXPosition3f32 */
-static inline void writePosition(f32 x, f32 y, f32 z) {
-    GAP80032038_WGPIPE.f32 = x;
-    GAP80032038_WGPIPE.f32 = y;
-    GAP80032038_WGPIPE.f32 = z;
-}
-
-/* GXTexCoord2f32 */
-static inline void writeTexCoord(f32 s, f32 t) {
-    GAP80032038_WGPIPE.f32 = s;
-    GAP80032038_WGPIPE.f32 = t;
-}
-
 // Draws one particle as a textured quad: binds its texture (fn_80033B58, clamped) and sends the
 // four corners of lbl_80180010 offset by its position, each with the particle's colour and the
 // texture coordinates lbl_800F7860 gives from its uvBase.
@@ -335,13 +304,7 @@ void fn_80033CC8(Gap80032038Chain* particle, Gap80032038Textures* textures) {
     s32 i;
 
     fn_80033B58(textures, particle->texture, 0, 0);
-    GXBegin(0x80, 0, 4);
-    for (i = 0; i < 4; i++) {
-        writePosition(particle->pos.x + lbl_80180010[i].x, particle->pos.y + lbl_80180010[i].y,
-                      particle->pos.z + lbl_80180010[i].z);
-        GAP80032038_WGPIPE.u32 = particle->color;
-        writeTexCoord(lbl_800F7860[particle->uvBase + i].s, lbl_800F7860[particle->uvBase + i].t);
-    }
+#include "Unknown/drawParticleQuad.inc"
 }
 
 // .text:0x80033F64 size:0xD8
@@ -373,22 +336,7 @@ void fn_80033F64(f32 width, f32 height, f32 degrees) {
 
 // .text:0x8003403C size:0xB8
 void fn_8003403C(f32 width, f32 height) {
-    s32 i;
-    lbl_80180010[0].x = 0.5f * -width;
-    lbl_80180010[0].y = 0.5f * -height;
-    lbl_80180010[0].z = 0.0f;
-    lbl_80180010[1].x = 0.5f * width;
-    lbl_80180010[1].y = 0.5f * -height;
-    lbl_80180010[1].z = 0.0f;
-    lbl_80180010[2].x = 0.5f * width;
-    lbl_80180010[2].y = 0.5f * height;
-    lbl_80180010[2].z = 0.0f;
-    lbl_80180010[3].x = 0.5f * -width;
-    lbl_80180010[3].y = 0.5f * height;
-    lbl_80180010[3].z = 0.0f;
-    for (i = 0; i < 4; i++) {
-        PSMTXMultVec(lbl_8017FF78, &lbl_80180010[i], &lbl_80180010[i]);
-    }
+#include "Unknown/buildParticleQuad.inc"
 }
 
 // .text:0x800340F4 size:0x2C
