@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_800AD780_H_
 
 #include "mssbTypes.h"
+#include "Dolphin/mtx.h"
 typedef struct Gap800AD780DrawContext { u32 words[5]; } Gap800AD780DrawContext;
 /* Draw-queue node. lbl_803C7A24 is a pool of 64; the first six are three (head, tail) pairs. */
 typedef struct Gap800AD780QueueNode {
@@ -173,7 +174,7 @@ void ARQSetChunkSize(u32 size);
 void ARQFlushQueue(void);
 struct Gap800A97D0Block* _OSAllocFromHeap(s32 alignment, u32 size);
 void fn_800B05E4(s32 aramSize, u32 bufferSize);
-void makeLookAtMatrix(void);
+void makeLookAtMatrix(Mtx view, Vec* eye, Vec* up, Vec* target);
 void soundQuit(void);
 /* MusyX set-up values (sndInit arguments); lbl_801112F0 holds the defaults. */
 typedef struct Gap800AD780SndConfig {
