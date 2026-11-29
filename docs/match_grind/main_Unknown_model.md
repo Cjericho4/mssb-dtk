@@ -43,7 +43,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80017340 | pending | 98.09 |
 | fn_8001758C | pending | 92.06 |
 | fn_800177B4 | pending | 99.00 |
-| fn_80017814 | pending | 92.88 |
+| fn_80017814 | pending | 95.48 |
 | fn_80017D28 | matched | 100.00 |
 | fn_80017DBC | matched | 100.00 |
 | setupAnimationModelMemory | pending | 85.74 |
@@ -169,7 +169,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_8001500C | pending | 96.83 |
 | fn_8001AB10 | pending | 94.64 |
 | fn_80015468 | pending | 99.98 |
-| fn_80017814 | pending | 56.21 |
+| fn_80017814 | pending | 95.48 |
 | fn_80019C00 | pending | 99.55 |
 | fn_8001D2D4 | pending | 97.79 |
 | fn_80018DEC | pending | 90.37 |
@@ -1030,6 +1030,19 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
       as int / u32 with [1] (82.36).
   remaining (32 bytes over): the target fully unrolls the nine-slot carve and splits the 13-slot clear into 12 straight
       stores plus a remainder loop (see the first entry).
+
+## Re-pass step 4 [O1] (missing-prototype scan)
+  Method: compiled model.c by hand with -requireprotos. Calls with no prototype in scope: returnsCurrentMode, initActorArray,
+  stadiumCollisionRelated, characterAndBallDisplayRelated, setScissorAndProjection, minigamesGXStuff, fn_8003AC90, and
+  fn_80011CA8 (called by fn_8001BA44 before its definition). None returns a float, so there are no int-to-float conversions;
+  the one that mattered is an argument-type case:
+  fn_80017814 [O1 re-pass]: 92.88% -> 95.48%. characterAndBallDisplayRelated takes u16 buffer / slot (include/Unknown/objinit.h);
+      without the prototype `(s8)rec[0x255]` and `(u16)slot` were passed unconverted. Declared it just above fn_80017814 with
+      objinit.h's exact signature (including the header itself clashes with model.c's local fn_800238E0 extern).
+  fn_80011CA8 declared ahead of fn_8001BA44 (no codegen change).
+  The others: their headers are codegen-neutral (File_0x8005268c.h, File_0x80023b04.h, File_0x8004ad54.h,
+      particle_effects.h), make things worse (File_0x80052694.h: fn_8001E784 97.94 -> 97.78) or clash with local externs
+      (File_0x8003a688.h); left implicit.
 
 ## Findings
 - [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,

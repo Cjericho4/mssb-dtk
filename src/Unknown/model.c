@@ -4238,6 +4238,8 @@ void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
 }
 
 
+BOOL fn_80011CA8(void* objPtr, s32 kind, s32 seq);
+
 void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor) {
     f32 blend = lbl_803CC4B8;
     ModelAnimObject* obj = hugeAnimStruct.objects[index];
@@ -4815,6 +4817,8 @@ void fn_8001AB10(StadiumModel* model, Mtx camera) {
 }
 
 extern f32 lbl_803CC4D0;
+
+void characterAndBallDisplayRelated(ActorObjectEntry* entry, u16 buffer, u16 slot, ActorLayout* layout, void* anim, int arg5);
 
 void fn_80017814(u8* rec, s32 slot, s32 mode, void (*callback)(u8*)) {
     ActorObjectEntry* entry = &hugeAnimStruct.actorTable->entries[slot];
