@@ -87,25 +87,42 @@ static inline void initializeChallengeOrbitPhase(ChallengeOrbit* orbit, u32 inde
     s32 phase = (index % 5) * band + rand() % band;
     orbit->phase = phase * 2;
 }
-/* Seed every particle in the emitter and stagger its phase across five bands. */
+static inline void seedChallengeOrbit(ChallengeOrbit* orbit, ChallengeOrbitConfig* config, u32 index) {
+    orbit->index = index;
+    orbit->size = config->size / 100000.0f;
+    orbit->decay = config->decay / 100000.0f;
+    initializeChallengeOrbit(orbit, config);
+    initializeChallengeOrbitPhase(orbit, index);
+}
+
 void fn_1_191DC(ChallengeOrbitEmitter* emitter) {
     ChallengeOrbitConfig* config = &lbl_1_data_FB24;
     ChallengeOrbit* orbit = emitter->first;
     u32 index = 0;
     do {
-        orbit->index = index;
-        orbit->size = config->size / 100000.0f;
-        orbit->decay = config->decay / 100000.0f;
-        initializeChallengeOrbit(orbit, config);
-        initializeChallengeOrbitPhase(orbit, index);
+        seedChallengeOrbit(orbit, config, index);
         index++;
         orbit = orbit->next;
     } while (orbit);
 }
 
 // .text:0x0001957C size:0x3D0
+static inline void createChallengeOrbitEmitter(void) {
+    ChallengeOrbitEmitter* emitter = (ChallengeOrbitEmitter*)
+        fn_80033A24(fn_1_1857C, 0, 0, lbl_1_data_FB24.unk0, 1, 128);
+    if (emitter != NULL) {
+        ChallengeOrbitConfig* config = &lbl_1_data_FB24;
+        ChallengeOrbit* orbit = emitter->first;
+        u32 index = 0;
+        do {
+            seedChallengeOrbit(orbit, config, index);
+            index++;
+            orbit = orbit->next;
+        } while (orbit);
+    }
+}
 void fn_1_1957C(void) {
-    return;
+    createChallengeOrbitEmitter();
 }
 
 // .text:0x0001994C size:0x3D0
