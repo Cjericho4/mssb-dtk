@@ -1,5 +1,33 @@
 #include "challenge/rep_02A8.h"
-extern u8 lbl_1_bss_2FDF;
+/* The debug sound screens share one Metrowerks BSS pool. */
+#pragma cplusplus on
+#pragma pool_data on
+#pragma force_active on
+u8 lbl_1_bss_2FD8;
+u8 lbl_1_bss_2FD9;
+u8 lbl_1_bss_2FDA;
+u8 lbl_1_bss_2FDB;
+static u8 soundScreen2FDC;
+u8 lbl_1_bss_2FDD;
+u8 lbl_1_bss_2FDE;
+u8 lbl_1_bss_2FDF;
+static u8 soundMode, soundCategory;
+static s16 effectIndex, voiceIndex, musicIndex;
+u8 lbl_1_bss_2FE8;
+static u8 soundScreen2FE9;
+static s16 spatialSoundIndex;
+static u8 listenerSelection, emitterSelection;
+u8 lbl_1_bss_2FEE;
+static u8 soundScreen2FEF;
+static f32 emitterValues[7], listenerValues[13];
+static u8 soundScreen3040[4];
+static u32 musicHandle, voiceHandle, effectHandle, rawHandle;
+u16 lbl_1_bss_3054;
+s16 lbl_1_bss_3056;
+static u8 soundScreen3058[0x18];
+#pragma force_active reset
+#pragma pool_data off
+#pragma cplusplus off
 
 // .text:0x0000A2E4 size:0x64
 void fn_1_A2E4(void) {

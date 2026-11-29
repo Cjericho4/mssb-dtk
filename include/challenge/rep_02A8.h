@@ -38,9 +38,13 @@ s32 fn_1_A8B4(void);
 s32 fn_1_A908(void);
 void fn_1_A95C(void);
 typedef struct ChallengeSoundState {
-    u8 _pad0[0xE0];
+    SND_LISTENER listener;
+    SND_EMITTER emitter;
+    u8 _padDC[4];
     u8 pending;
 } ChallengeSoundState;
+STATIC_ASSERT(sizeof(SND_LISTENER) == 0x90);
+STATIC_ASSERT(sizeof(SND_EMITTER) == 0x4C);
 extern ChallengeSoundState lbl_1_common_bss_49994;
 extern u8 lbl_1_bss_2FE8;
 void fn_1_B4A4(void);
