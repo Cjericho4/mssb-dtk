@@ -1,0 +1,388 @@
+diff --git a/include/Unknown/gap_80025DDC.h b/include/Unknown/gap_80025DDC.h
+index 88cd9500..31d897c8 100644
+--- a/include/Unknown/gap_80025DDC.h
++++ b/include/Unknown/gap_80025DDC.h
+@@ -2,6 +2,7 @@
+ #define __UNKNOWN_gap_80025DDC_H_
+ 
+ #include "mssbTypes.h"
++#include "game/particlePool.h"
+ 
+ typedef struct ItemKeyRecord {
+     u8 _pad0[8];
+@@ -69,12 +70,33 @@ typedef struct ItemAnimationSelector {
+ } ItemAnimationSelector;
+ void fn_80025EEC(ItemAnimationSelector* selector, s32 category, s32 animation);
+ void fn_80025FFC(struct ItemAnimationArchive* archive, ItemAnimationSelector* selector);
++typedef struct RadialParticleSettings {
++    void* texture;
++    s32 textureIndex, count, speed, minLife, maxLife, minPhase, maxPhase;
++    s32 minScale, maxScale, minRate, maxRate, style, step, limit;
++    u32 color;
++} RadialParticleSettings;
++typedef struct RadialParticleGroup {
++    Gap80032038Obj pool;
++    void* userData;
++    f32 scale;
++    s16 textureIndex;
++    u8 _pad22[0x60 - 0x22];
++} RadialParticleGroup;
++typedef struct RadialParticle {
++    struct RadialParticle* next;
++    Gap80032038Vec pos;
++    f32 scale, rate, speed;
++    u32 color;
++    s16 life, initialLife, phase, step, limit;
++    u8 style;
++} RadialParticle;
+ void fn_80026130(void);
+ void fn_80026134(void);
+ void fn_800263FC(void);
+ void fn_80026998(void);
+ void fn_80026E58(void);
+-void fn_80027300(void);
+-void fn_80027674(void);
++void fn_80027300(RadialParticleGroup* group, Gap80032038Vec* origin, void* userData, RadialParticleSettings* config, f32 radius);
++void fn_80027674(Gap80032038Vec* origin, void* userData, RadialParticleSettings* config, u8 id, f32 radius);
+ 
+ #endif // !__UNKNOWN_gap_80025DDC_H_
+diff --git a/include/Unknown/gap_80032038.h b/include/Unknown/gap_80032038.h
+index 74b8858c..69ce4720 100644
+--- a/include/Unknown/gap_80032038.h
++++ b/include/Unknown/gap_80032038.h
+@@ -2,41 +2,7 @@
+ #define __UNKNOWN_gap_80032038_H_
+ 
+ #include "mssbTypes.h"
+-typedef struct Gap80032038Vec { f32 x, y, z; } Gap80032038Vec;
+-/* One element of an object's chain (a particle / sprite record). */
+-typedef struct Gap80032038Chain {
+-    /* 0x00 */ struct Gap80032038Chain* next;
+-    /* 0x04 */ Gap80032038Vec pos;
+-    u8 _pad10[0x30];
+-    /* 0x40 */ u32 color; /* RGBA */
+-    u8 _pad44[0x4];
+-    /* 0x48 */ s16 unk48; /* depth-sorted only while <= 0 */
+-    /* 0x4A */ s16 unk4A; /* depth-sorted only while non-zero */
+-    u8 _pad4C;
+-    /* 0x4D */ u8 texture; /* index in the object's texture archive */
+-    /* 0x4E */ u8 uvBase;  /* first of its four corners in lbl_800F7860 */
+-    u8 _pad4F[0x11];
+-} Gap80032038Chain;
+-STATIC_ASSERT(sizeof(Gap80032038Chain) == 0x60);
+-extern Gap80032038Chain* lbl_803CBC74;
+-typedef struct Gap80032038Obj {
+-    /* 0x00 */ struct Gap80032038Obj* prev;
+-    /* 0x04 */ struct Gap80032038Obj* next;
+-    /* 0x08 */ u32 active;
+-    /* 0x0C */ Gap80032038Chain* chain;
+-    /* 0x10 */ u8 _pad10[0x4];
+-    /* 0x14 */ u16 unk14 : 4;
+-    /* 0x14 */ u16 count : 12;
+-    /* 0x16 */ u8 unk16;
+-    /* 0x17 */ u8 flag : 1;
+-    /* 0x17 */ u8 id : 7;
+-} Gap80032038Obj;
+-typedef struct Gap80032038ObjList {
+-    /* 0x0 */ u32 unk0;
+-    /* 0x4 */ Gap80032038Obj* next;
+-} Gap80032038ObjList;
+-extern Gap80032038ObjList lbl_803CBC84;
+-extern Gap80032038Obj* lbl_803CBC80;
++#include "game/particlePool.h"
+ extern f32 lbl_8017ED68[];
+ typedef struct Gap80032038SortEntry {
+     u32 unk0;
+diff --git a/include/game/particleAllocGroup.inc b/include/game/particleAllocGroup.inc
+new file mode 100644
+index 00000000..6c413029
+--- /dev/null
++++ b/include/game/particleAllocGroup.inc
+@@ -0,0 +1,27 @@
++PARTICLE_LINKAGE Gap80032038Obj* PARTICLE_ROUTINE(void (*callback)(void), u8 priority, s32 unk14, s32 count, BOOL exact, u8 id) {
++    Gap80032038Obj* obj = PARTICLE_TAKE(lbl_803CBC80, count, exact);
++    Gap80032038Obj* prev;
++
++    if (obj == NULL) {
++        return NULL;
++    }
++    lbl_803CBC80 = lbl_803CBC80->next;
++    obj->active = (u32)callback;
++    obj->unk16 = priority;
++    obj->id = id;
++    obj->flag = 1;
++    obj->unk14 = unk14;
++    obj->next = NULL;
++    obj->prev = NULL;
++    prev = (Gap80032038Obj*)&lbl_803CBC84;
++    while (prev->next != NULL && prev->next->unk16 < obj->unk16) {
++        prev = prev->next;
++    }
++    obj->next = prev->next;
++    if (obj->next != NULL) {
++        obj->next->prev = obj;
++    }
++    obj->prev = prev;
++    prev->next = obj;
++    return obj;
++}
+diff --git a/include/game/particleFindGroup.inc b/include/game/particleFindGroup.inc
+new file mode 100644
+index 00000000..e04aac5b
+--- /dev/null
++++ b/include/game/particleFindGroup.inc
+@@ -0,0 +1,11 @@
++PARTICLE_LINKAGE Gap80032038Obj* PARTICLE_ROUTINE(Gap80032038Obj* obj, u8 id) {
++    if (obj == NULL) {
++        obj = (Gap80032038Obj*)&lbl_803CBC84;
++    }
++    while ((obj = obj->next) != NULL) {
++        if (obj->id == id) {
++            break;
++        }
++    }
++    return obj;
++}
+diff --git a/include/game/particlePool.h b/include/game/particlePool.h
+new file mode 100644
+index 00000000..d139818d
+--- /dev/null
++++ b/include/game/particlePool.h
+@@ -0,0 +1,62 @@
++#ifndef GAME_PARTICLE_POOL_H
++#define GAME_PARTICLE_POOL_H
++
++#include "mssbTypes.h"
++
++typedef struct Gap80032038Vec { f32 x, y, z; } Gap80032038Vec;
++/* One element of an object's chain (a particle / sprite record). */
++typedef struct Gap80032038Chain {
++    /* 0x00 */ struct Gap80032038Chain* next;
++    /* 0x04 */ Gap80032038Vec pos;
++    u8 _pad10[0x30];
++    /* 0x40 */ u32 color; /* RGBA */
++    u8 _pad44[0x4];
++    /* 0x48 */ s16 unk48; /* depth-sorted only while <= 0 */
++    /* 0x4A */ s16 unk4A; /* depth-sorted only while non-zero */
++    u8 _pad4C;
++    /* 0x4D */ u8 texture; /* index in the object's texture archive */
++    /* 0x4E */ u8 uvBase;  /* first of its four corners in lbl_800F7860 */
++    u8 _pad4F[0x11];
++} Gap80032038Chain;
++STATIC_ASSERT(sizeof(Gap80032038Chain) == 0x60);
++extern Gap80032038Chain* lbl_803CBC74;
++typedef struct Gap80032038Obj {
++    /* 0x00 */ struct Gap80032038Obj* prev;
++    /* 0x04 */ struct Gap80032038Obj* next;
++    /* 0x08 */ u32 active;
++    /* 0x0C */ Gap80032038Chain* chain;
++    /* 0x10 */ u8 _pad10[0x4];
++    /* 0x14 */ u16 unk14 : 4;
++    /* 0x14 */ u16 count : 12;
++    /* 0x16 */ u8 unk16;
++    /* 0x17 */ u8 flag : 1;
++    /* 0x17 */ u8 id : 7;
++} Gap80032038Obj;
++typedef struct Gap80032038ObjList {
++    /* 0x0 */ u32 unk0;
++    /* 0x4 */ Gap80032038Obj* next;
++} Gap80032038ObjList;
++extern Gap80032038ObjList lbl_803CBC84;
++extern Gap80032038Obj* lbl_803CBC80;
++
++#define PARTICLE_LINKAGE static inline
++#define PARTICLE_ROUTINE takeParticleChain
++#include "game/particleTakeChain.inc"
++#undef PARTICLE_ROUTINE
++#undef PARTICLE_LINKAGE
++
++#define PARTICLE_LINKAGE static inline
++#define PARTICLE_ROUTINE findParticleGroup
++#include "game/particleFindGroup.inc"
++#undef PARTICLE_ROUTINE
++#undef PARTICLE_LINKAGE
++
++#define PARTICLE_LINKAGE static inline
++#define PARTICLE_ROUTINE allocateParticleGroup
++#define PARTICLE_TAKE takeParticleChain
++#include "game/particleAllocGroup.inc"
++#undef PARTICLE_ROUTINE
++#undef PARTICLE_LINKAGE
++#undef PARTICLE_TAKE
++
++#endif
+diff --git a/include/game/particleTakeChain.inc b/include/game/particleTakeChain.inc
+new file mode 100644
+index 00000000..f42ac02d
+--- /dev/null
++++ b/include/game/particleTakeChain.inc
+@@ -0,0 +1,27 @@
++PARTICLE_LINKAGE Gap80032038Obj* PARTICLE_ROUTINE(Gap80032038Obj* obj, s32 count, BOOL exact) {
++    s32 taken = 0;
++    Gap80032038Chain* chain = lbl_803CBC74;
++    Gap80032038Chain* last = NULL;
++    if (obj != NULL) {
++        while (chain != NULL && count != 0) {
++            last = chain;
++            chain = chain->next;
++            taken++;
++            count--;
++        }
++        if (exact && count != 0) {
++            return NULL;
++        }
++        obj->count = taken;
++        if (taken != 0) {
++            obj->chain = lbl_803CBC74;
++            lbl_803CBC74 = chain;
++            if (last != NULL) {
++                last->next = NULL;
++            }
++        } else {
++            obj->chain = NULL;
++        }
++    }
++    return obj;
++}
+diff --git a/src/Unknown/gap_80025DDC.c b/src/Unknown/gap_80025DDC.c
+index 0fe4409d..faaef0ea 100644
+--- a/src/Unknown/gap_80025DDC.c
++++ b/src/Unknown/gap_80025DDC.c
+@@ -127,11 +127,29 @@ void fn_80026E58(void) {
+ }
+ 
+ // .text:0x80027300 size:0x374
+-void fn_80027300(void) {
++#pragma dont_inline on
++void fn_80027300(RadialParticleGroup* group, Gap80032038Vec* origin, void* userData, RadialParticleSettings* config, f32 radius) {
+     return;
+ }
++#pragma dont_inline off
+ 
+ // .text:0x80027674 size:0x2A4
+-void fn_80027674(void) {
+-    return;
++/* Append a radial burst to an existing effect, or allocate its first group. */
++void fn_80027674(Gap80032038Vec* origin, void* userData, RadialParticleSettings* config, u8 id, f32 radius) {
++    RadialParticleGroup work;
++    Gap80032038Obj* obj = findParticleGroup(NULL, id);
++    if (obj) {
++        Gap80032038Obj* added = takeParticleChain(&work.pool, config->count, TRUE);
++        if (added) {
++            Gap80032038Chain* tail;
++            fn_80027300((RadialParticleGroup*)added, origin, userData, config, radius);
++            tail = obj->chain;
++            while (tail && tail->next) tail = tail->next;
++            tail->next = added->chain;
++            obj->count += added->count;
++        }
++    } else {
++        obj = allocateParticleGroup(fn_80026E58, 128, 1, config->count, TRUE, id);
++        if (obj) fn_80027300((RadialParticleGroup*)obj, origin, userData, config, radius);
++    }
+ }
+diff --git a/src/Unknown/gap_80032038.c b/src/Unknown/gap_80032038.c
+index ed458f0e..9da157ec 100644
+--- a/src/Unknown/gap_80032038.c
++++ b/src/Unknown/gap_80032038.c
+@@ -106,33 +106,11 @@ void fn_80033794(Gap80032038Chain* head) {
+ }
+ 
+ // .text:0x800337CC size:0x90
+-Gap80032038Obj* fn_800337CC(Gap80032038Obj* obj, s32 count, BOOL exact) {
+-    s32 taken = 0;
+-    Gap80032038Chain* chain = lbl_803CBC74;
+-    Gap80032038Chain* last = NULL;
+-    if (obj != NULL) {
+-        while (chain != NULL && count != 0) {
+-            last = chain;
+-            chain = chain->next;
+-            taken++;
+-            count--;
+-        }
+-        if (exact && count != 0) {
+-            return NULL;
+-        }
+-        obj->count = taken;
+-        if (taken != 0) {
+-            obj->chain = lbl_803CBC74;
+-            lbl_803CBC74 = chain;
+-            if (last != NULL) {
+-                last->next = NULL;
+-            }
+-        } else {
+-            obj->chain = NULL;
+-        }
+-    }
+-    return obj;
+-}
++#define PARTICLE_LINKAGE
++#define PARTICLE_ROUTINE fn_800337CC
++#include "game/particleTakeChain.inc"
++#undef PARTICLE_ROUTINE
++#undef PARTICLE_LINKAGE
+ 
+ /* Unlinks a live object, returns its chain to the free chain list (lbl_803CBC74) and the object
+    to the free object list (lbl_803CBC80). */
+@@ -200,49 +178,23 @@ void fn_80033964(Gap80032038Obj* obj) {
+ }
+ 
+ // .text:0x800339F0 size:0x34
+-Gap80032038Obj* fn_800339F0(Gap80032038Obj* obj, u8 id) {
+-    if (obj == NULL) {
+-        obj = (Gap80032038Obj*)&lbl_803CBC84;
+-    }
+-    while ((obj = obj->next) != NULL) {
+-        if (obj->id == id) {
+-            break;
+-        }
+-    }
+-    return obj;
+-}
++#define PARTICLE_LINKAGE
++#define PARTICLE_ROUTINE fn_800339F0
++#include "game/particleFindGroup.inc"
++#undef PARTICLE_ROUTINE
++#undef PARTICLE_LINKAGE
+ 
+ // .text:0x80033A24 size:0x134
+ // Takes an object from the free list with a chain of `count` elements (when `exact`, only if
+ // that many are free) and links it into the live list, which is ordered by unk16. NULL when
+ // nothing is free.
+-Gap80032038Obj* fn_80033A24(void (*callback)(void), u8 priority, s32 unk14, s32 count, BOOL exact, u8 id) {
+-    Gap80032038Obj* obj = fn_800337CC(lbl_803CBC80, count, exact);
+-    Gap80032038Obj* prev;
+-
+-    if (obj == NULL) {
+-        return NULL;
+-    }
+-    lbl_803CBC80 = lbl_803CBC80->next;
+-    obj->active = (u32)callback;
+-    obj->unk16 = priority;
+-    obj->id = id;
+-    obj->flag = 1;
+-    obj->unk14 = unk14;
+-    obj->next = NULL;
+-    obj->prev = NULL;
+-    prev = (Gap80032038Obj*)&lbl_803CBC84;
+-    while (prev->next != NULL && prev->next->unk16 < obj->unk16) {
+-        prev = prev->next;
+-    }
+-    obj->next = prev->next;
+-    if (obj->next != NULL) {
+-        obj->next->prev = obj;
+-    }
+-    obj->prev = prev;
+-    prev->next = obj;
+-    return obj;
+-}
++#define PARTICLE_LINKAGE
++#define PARTICLE_ROUTINE fn_80033A24
++#define PARTICLE_TAKE fn_800337CC
++#include "game/particleAllocGroup.inc"
++#undef PARTICLE_ROUTINE
++#undef PARTICLE_LINKAGE
++#undef PARTICLE_TAKE
+ 
+ // .text:0x80033B58 size:0x170
+ // Binds texture `index` of an archive to texture map 1 for TEV stage 0 (linear filtering, the

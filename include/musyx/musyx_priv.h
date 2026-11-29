@@ -69,6 +69,9 @@ typedef struct ADSR_VARS {
   } data;
 } ADSR_VARS;
 
+u32 adsrConvertTimeCents(s32 tc);
+u32 adsrSetup(ADSR_VARS* adsr);
+
 typedef struct _PBMIX {
   // total size: 0x24
   u16 vL;          // offset 0x0, size 0x2
@@ -356,8 +359,10 @@ typedef struct DSPvoice {
   u16 srcCoefSelect;
   u16 itdShiftL;
   u16 itdShiftR;
-  u32 FILLER;
-  u8 FILLER2[2];
+  u8 filterEnabled;
+  u8 filterPadding;
+  u16 filterCoefA;
+  u16 filterCoefB;
   u8 singleOffset;
   struct {
     u32 posHi;
@@ -460,10 +465,13 @@ typedef struct CTRL_DEST {
 } CTRL_DEST;
 
 typedef struct SND_VIRTUALSAMPLE_INFO {
-  // total size: 0x14
+  // total size: 0x1C
   u16 smpID;  // offset 0x0, size 0x2
   u16 instID; // offset 0x2, size 0x2
+  u32 voiceID;
+  s32 sequenceID;
   union vsData {
+    void* extraData;
     struct vsUpdate {
       // total size: 0x10
       u32 off1; // offset 0x0, size 0x4
@@ -475,7 +483,7 @@ typedef struct SND_VIRTUALSAMPLE_INFO {
 } SND_VIRTUALSAMPLE_INFO;
 
 typedef struct VS_BUFFER {
-  // total size: 0x24
+  // total size: 0x2C
   u8 state;                    // offset 0x0, size 0x1
   u8 hwId;                     // offset 0x1, size 0x1
   u8 smpType;                  // offset 0x2, size 0x1
@@ -483,8 +491,7 @@ typedef struct VS_BUFFER {
   u32 last;                    // offset 0x4, size 0x4
   u32 finalGoodSamples;        // offset 0x8, size 0x4
   u32 finalLast;               // offset 0xC, size 0x4
-  SND_VIRTUALSAMPLE_INFO info; // offset 0x10, size 0x14
-  u32 _unk24[2];               // offset 0x24: MSSB VS_BUFFER is 0x2C bytes
+  SND_VIRTUALSAMPLE_INFO info; // offset 0x10, size 0x1C
 } VS_BUFFER;
 
 typedef struct _VS {
@@ -810,12 +817,20 @@ extern SYNTH_VOICE* synthVoice;
 
 extern DSPvoice* dspVoice;
 void* hwGetSampleExtraData(u32 voice);
+u32 vidGetPublicId(u32 internalId);
+s32 seqGetInstancesForVoice(u32 id);
 typedef s32 (*SND_COMPARE)(void*, void*);
 
+// The MIDI and FX channel default tables use a nine-byte stride.
+#pragma pack(push, 1)
 typedef struct CHANNEL_DEFAULTS {
-  // total size: 0x1
-  u8 pbRange; // offset 0x0, size 0x1
+  u8 pbRange;
+#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 3)
+  u32 lpfLowerFrqBoundary;
+  u32 lpfUpperFrqBoundary;
+#endif
 } CHANNEL_DEFAULTS;
+#pragma pack(pop)
 
 typedef struct FX_TAB {
   // total size: 0xA
@@ -963,8 +978,11 @@ void voiceKill(u32 vi);
 extern u64 synthRealTime;
 u32 synthGetTicksPerSecond(SYNTH_VOICE* svoice);
 void synthKillVoicesByMacroReferences(u16* ref);
+void synthKillVoicesBySampleReferences(u16* ref);
 void synthExit();
 u16 sndRand(void);
+f32 sndCos(f32 angle);
+f32 sndSqrt(f32 value);
 s16 sndSin(u16 angle);
 void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
 void sndConvertMs(u32* time);
@@ -1156,7 +1174,7 @@ typedef void* (*ARAMUploadCallback)(u32, u32);
 u32 aramGetStreamBufferAddress(u8 id, u32* len);
 void aramUploadData(void* mram, u32 aram, u32 len, u32 highPrio, void (*callback)(u32), u32 user);
 void aramFreeStreamBuffer(u8 id);
-void* aramStoreData(void* src, u32 len);
+void* aramStoreData(void* src, u32 len, DATA_STACK_HEAP* heap);
 void aramRemoveData(void *aram, u32 len, void *aramWrite);
 u8 aramAllocateStreamBuffer(u32 len);
 u32 macStart(u16 macid, u8 priority, u8 maxVoices, u32 allocId, u8 key, u8 vol, u8 panning, u8 midi,

@@ -1,0 +1,39 @@
+diff --git a/src/Musyx/snd_service.c b/src/Musyx/snd_service.c
+index 0030b4ba..4a8a7126 100644
+--- a/src/Musyx/snd_service.c
++++ b/src/Musyx/snd_service.c
+@@ -126,6 +126,34 @@ f32 sndSqrt(f32 v)
+ }
+ 
+ 
++// Reduce cosine to a quadrant of sine, then evaluate the paired-single kernel's polynomial.
++f32 sndCos(f32 angle)
++{
++  const f32 halfPi = 1.5707963705062866f;
++  f32 shifted = angle + halfPi;
++  f32 scaled = __fabsf(shifted) * 0.6366197466850281f;
++  s32 quadrant = (s32)scaled;
++  f32 x = (scaled - quadrant) * halfPi;
++  f32 x2, x4, cubic, fifth, seventh, ninth, eleventh;
++  f32 result;
++
++  if (quadrant & 1) x -= halfPi;
++  if (((quadrant >> 1) ^ quadrant) & 1) x = -x;
++  x2 = x * x;
++  x4 = x2 * x2;
++  cubic = -0.1666666716337204f * x;
++  fifth = 0.008333331905305386f * x;
++  seventh = ((-0.00019840900495182723f * x) * x4) * x2;
++  ninth = ((2.7526000394573202e-6f * x) * x4) * x2;
++  eleventh = ((2.3900000201138027e-8f * x) * x4) * x4;
++  result = __fmadds(cubic, x2, x);
++  result = __fmadds(x4, fifth, result);
++  result += seventh;
++  result = __fmadds(x2, ninth, result);
++  result = __fmadds(eleventh, x2, result);
++  return shifted < 0.f ? -result : result;
++}
++
+ void sndConvertMs(u32* time) { *time = *time * 256; }
+ 
+ void sndConvertTicks(u32* out, SYNTH_VOICE* svoice) {

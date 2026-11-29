@@ -192,6 +192,16 @@ void fn_8002B7F8(Gap80062578Vec* position, Gap80062578Emitter* emitter, s32 type
 void fn_80064430(Gap80062578Vec* position, s32 type, f32 scaleA, f32 scaleB);
 f32 PSVECMag(Gap80062578Vec* v);
 void fn_80064344(Gap80062578Vec* position, Gap80062578Vec* velocity);
+#include "Unknown/minigame_records.h"
+typedef struct MinigameRecordSeed {
+    s32 score, sub, detail;
+} MinigameRecordSeed;
+typedef struct MinigameModeSeed {
+    MinigameRecordSeed entries[5];
+} MinigameModeSeed;
+extern const MinigameModeSeed lbl_800E88C4[6], lbl_800E8A2C, lbl_800E8A68;
+extern const u8 lbl_800E869C[32];
+void fn_8006C398(Gap80069B08Lineup* player);
 void fn_80064534(void);
 
 #endif // !__UNKNOWN_gap_80062578_H_

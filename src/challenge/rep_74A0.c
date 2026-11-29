@@ -27,8 +27,46 @@ extern ChallengeLightPosition lbl_80367318[3];
 
 
 // .text:0x000182C0 size:0x2BC
-void fn_1_182C0(void) {
-    return;
+static inline void emitPreviewQuad(Vec* vertices, u32* color) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        GXPosition3f32(vertices[i].x, vertices[i].y, vertices[i].z);
+        GXColor1u32(*color);
+    }
+}
+/* Draw the rotated preview rectangle with independent front and back colors. */
+void fn_1_182C0(ChallengeQuadPreview* preview) {
+    ControlExt control;
+    Vec vertices[4];
+    Mtx transform;
+    Mtx44 projection;
+    f32 halfWidth = preview->width / 2.0f;
+    f32 halfHeight = preview->height / 2.0f;
+    control.control.type = 0;
+    vertices[0].x = -halfWidth;
+    vertices[0].y = -halfHeight;
+    vertices[1].x = halfWidth;
+    vertices[1].y = -halfHeight;
+    vertices[2].x = halfWidth;
+    vertices[2].y = halfHeight;
+    vertices[3].x = -halfWidth;
+    vertices[3].y = halfHeight;
+    vertices[0].z = vertices[1].z = vertices[2].z = vertices[3].z = 0;
+    CTRLSetRotation(&control.control, preview->rotation.x, preview->rotation.y, preview->rotation.z);
+    CTRLSetTranslation(&control.control, (0.5f * preview->x) / 2.0f * preview->scale,
+                       (0.35f * preview->y) / 2.0f * preview->scale, -1.5f);
+    CTRLBuildMatrix(&control.control, transform);
+    GXLoadPosMtxImm(transform, 0);
+    GXSetCurrentMtx(0);
+    C_MTXOrtho(projection, -0.175f * preview->scale, 0.175f * preview->scale,
+               0.25f * preview->scale, -0.25f * preview->scale, 1.0f, 512.0f);
+    GXSetProjection(projection, GX_ORTHOGRAPHIC);
+    GXSetCullMode(GX_CULL_BACK);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    emitPreviewQuad(vertices, &preview->frontColor);
+    GXSetCullMode(GX_CULL_FRONT);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    emitPreviewQuad(vertices, &preview->backColor);
 }
 
 // .text:0x0001857C size:0x888
@@ -48,48 +86,86 @@ void fn_1_18E04(ChallengeOrbit* orbit, f32 angle) {
     orbit->position.z = 0.0f;
 }
 
-// .text:0x00018EE4 size:0x2F8
-void fn_1_18EE4(ChallengeOrbit* orbit) {
-    s32 minimum = lbl_1_data_FB24.colorMinimum;
-    u32 base = (u8)minimum;
+static inline void initializeChallengeOrbit(ChallengeOrbit* orbit, ChallengeOrbitConfig* config) {
+    u8 minimum = config->colorMinimum;
+    s32 original = config->colorMinimum;
     u8 range;
     f32 sine, cosine, speed;
     f32 angle = 0.0f;
-    orbit->origin.x = (f32)(orbit->index * 2) / lbl_1_data_FB24.unk0 - 1.0f;
+    orbit->origin.x = (f32)(orbit->index * 2) / config->unk0 - 1.0f;
     orbit->origin.y = -1.0f;
     orbit->origin.z = 50.0f * ((f32)rand() / 32767.0f) + 50.0f;
     sine = sin(angle);
     cosine = cos(angle);
-    orbit->position.x = (sine * lbl_1_data_FB24.radius) / 100000.0f;
-    orbit->position.y = (cosine * lbl_1_data_FB24.radius) / 100000.0f;
+    orbit->position.x = (sine * config->radius) / 100000.0f;
+    orbit->position.y = (cosine * config->radius) / 100000.0f;
     orbit->position.z = 0;
     orbit->rotation.x = orbit->rotation.y = orbit->rotation.z = 0;
-    speed = lbl_1_data_FB24.angularSpeed / 100000.0f;
+    speed = config->angularSpeed / 100000.0f;
     orbit->angularVelocity.x = speed * ((f32)rand() / 32767.0f);
     orbit->angularVelocity.y = speed * ((f32)rand() / 32767.0f);
     orbit->angularVelocity.z = speed * ((f32)rand() / 32767.0f);
     orbit->colors[0].a = orbit->colors[1].a = 255;
-    range = 255 - minimum;
-    orbit->colors[0].g = base + rand() % range;
-    orbit->colors[0].b = base + rand() % range;
-    orbit->colors[1].r = base + rand() % range;
-    orbit->colors[1].g = base + rand() % range;
-    orbit->colors[1].b = base + rand() % range;
+    range = 255 - original;
+    orbit->colors[0].g = minimum + rand() % range;
+    orbit->colors[0].b = minimum + rand() % range;
+    orbit->colors[1].r = minimum + rand() % range;
+    orbit->colors[1].g = minimum + rand() % range;
+    orbit->colors[1].b = minimum + rand() % range;
+}
+
+// .text:0x00018EE4 size:0x2F8
+void fn_1_18EE4(ChallengeOrbit* orbit) {
+    initializeChallengeOrbit(orbit, &lbl_1_data_FB24);
 }
 
 // .text:0x000191DC size:0x3A0
-void fn_1_191DC(void) {
-    return;
+static inline void initializeChallengeOrbitPhase(ChallengeOrbit* orbit, u32 index) {
+    s32 band = lbl_1_data_FB24.unk0 / 5;
+    s32 phase = (index % 5) * band + rand() % band;
+    orbit->phase = phase * 2;
+}
+static inline void seedChallengeOrbit(ChallengeOrbit* orbit, ChallengeOrbitConfig* config, u32 index) {
+    orbit->index = index;
+    orbit->size = config->size / 100000.0f;
+    orbit->decay = config->decay / 100000.0f;
+    initializeChallengeOrbit(orbit, config);
+    initializeChallengeOrbitPhase(orbit, index);
+}
+
+void fn_1_191DC(ChallengeOrbitEmitter* emitter) {
+    ChallengeOrbitConfig* config = &lbl_1_data_FB24;
+    ChallengeOrbit* orbit = emitter->first;
+    u32 index = 0;
+    do {
+        seedChallengeOrbit(orbit, config, index);
+        index++;
+        orbit = orbit->next;
+    } while (orbit);
 }
 
 // .text:0x0001957C size:0x3D0
+static inline void createChallengeOrbitEmitter(void) {
+    ChallengeOrbitEmitter* emitter = (ChallengeOrbitEmitter*)
+        fn_80033A24(fn_1_1857C, 0, 0, lbl_1_data_FB24.unk0, 1, 128);
+    if (emitter != NULL) {
+        ChallengeOrbitConfig* config = &lbl_1_data_FB24;
+        ChallengeOrbit* orbit = emitter->first;
+        u32 index = 0;
+        do {
+            seedChallengeOrbit(orbit, config, index);
+            index++;
+            orbit = orbit->next;
+        } while (orbit);
+    }
+}
 void fn_1_1957C(void) {
-    return;
+    createChallengeOrbitEmitter();
 }
 
 // .text:0x0001994C size:0x3D0
 void fn_1_1994C(void) {
-    return;
+    createChallengeOrbitEmitter();
 }
 
 // .text:0x00019D1C size:0x44
@@ -109,12 +185,100 @@ s32 fn_1_19D1C(u32 flags) {
 }
 
 // .text:0x00019D60 size:0x48C
-void fn_1_19D60(ChallengeRenderModel* model, s32 mode) {
-    return;
+static inline s32 previewComponentSize(u8 format) {
+    switch (format) {
+    case 0: case 1: return 1;
+    case 2: case 3: return 2;
+    case 4: return 4;
+    default: return 0;
+    }
+}
+/* Draw a model with the selected flat color while retaining its vertex layout. */
+void fn_1_19D60(ChallengeRenderModel* model, MtxPtr view) {
+    GXVtxDescList descriptors[27];
+    Mtx transform;
+    GXColor color;
+    DisplayStateList* state;
+    s32 i;
+    color.r = lbl_1_bss_69F0.red;
+    color.g = lbl_1_bss_69F0.green;
+    color.b = lbl_1_bss_69F0.blue;
+    color.a = lbl_1_bss_69F0.alpha;
+    GXSetChanMatColor(4, color);
+    GXSetNumChans(1);
+    GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
+    GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(0, 255, 255, 4);
+    GXSetTevColorIn(0, 10, 15, 15, 15);
+    GXSetTevColorOp(0, 0, 0, 0, 1, 0);
+    GXSetTevAlphaIn(0, 5, 7, 7, 7);
+    GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
+    PSMTXConcat(view, model->transform, transform);
+    GXLoadPosMtxImm(transform, 0);
+    GXSetCurrentMtx(0);
+    GXSetArray(9, model->positions->positionArray,
+               model->positions->compCount * previewComponentSize(model->positions->quantizeInfo >> 4));
+    GXSetVtxAttrFmt(0, 9, 1, model->positions->quantizeInfo >> 4, model->positions->quantizeInfo & 15);
+    if (model->texcoords) {
+        for (i = 0; i < model->textureCount; i++) {
+            GXSetArray(i + 13, model->texcoords[i].textureCoordArray,
+                       model->texcoords[i].compCount * previewComponentSize(model->texcoords[i].quantizeInfo >> 4));
+            GXSetVtxAttrFmt(0, i + 13, 1, model->texcoords[i].quantizeInfo >> 4, model->texcoords[i].quantizeInfo & 15);
+            GXSetTexCoordGen2(i, 1, i + 4, 60, 0, 125);
+        }
+    }
+    {
+        s32 j;
+        for (state = model->display->displayStateList, j = 0; j < model->display->numStateEntries; state++, j++) {
+            switch (state->id) {
+            case 1: break;
+            case 2: {
+                s32 count;
+                s32 attr;
+                s32 shift;
+                u32 type;
+                GXClearVtxDesc();
+                count = 0;
+                type = state->setting & 3;
+                if (type) {
+                    descriptors[count].mAttr = 0;
+                    descriptors[count].mType = type;
+                    count++;
+                }
+                for (attr = 9, shift = 2; attr < 21; attr++, shift += 2) {
+                    type = (state->setting >> shift) & 3;
+                    if (type) {
+                        descriptors[count].mAttr = attr;
+                        descriptors[count].mType = type;
+                        count++;
+                    }
+                }
+                type = (state->setting >> 26) & 3;
+                if (type) {
+                    descriptors[count].mAttr = attr;
+                    descriptors[count].mType = type;
+                    count++;
+                }
+                descriptors[count].mAttr = 255;
+                GXSetVtxDescv(descriptors);
+                break;
+            }
+            /* Texture callbacks and matrix loads do nothing in the flat-color pass.
+               FAKEMATCH: keeping both cases reproduces its dispatch table. */
+            case 3:
+            case 4:
+                break;
+            }
+            if (state->primitiveList) {
+                GXCallDisplayList(state->primitiveList, state->listSize);
+            }
+        }
+    }
 }
 
 // .text:0x0001A1EC size:0xA4
-void fn_1_1A1EC(ChallengeRenderTask* task, s32 mode) {
+void fn_1_1A1EC(ChallengeRenderTask* task, MtxPtr view) {
     ChallengeRenderObject* object = task->object;
     if (task->callback != 0) {
         task->callback(task);
@@ -122,19 +286,19 @@ void fn_1_1A1EC(ChallengeRenderTask* task, s32 mode) {
     if (object->model != 0) {
         fn_800B2D5C(object);
         GXInvalidateVtxCache();
-        fn_1_19D60(object->model, mode);
+        fn_1_19D60(object->model, view);
     } else {
         for (object = object->children; object != 0; object = object->next) {
             if (object->model != 0) {
                 DOSetWorldMatrix(object->model, object->world);
             }
-            fn_1_19D60(object->model, mode);
+            fn_1_19D60(object->model, view);
         }
     }
 }
 
 // .text:0x0001A290 size:0x124
-static inline void drawChallengeTask(HugeAnimEntry68* entry, s32 mode) {
+static inline void drawChallengeTask(HugeAnimEntry68* entry, MtxPtr view) {
     ChallengeRenderTask* task = (ChallengeRenderTask*)&entry->unk34;
     ChallengeRenderObject* object = task->object;
     if (object != 0 && entry[1].unk10 != 0) {
@@ -144,25 +308,25 @@ static inline void drawChallengeTask(HugeAnimEntry68* entry, s32 mode) {
     if (object->model != 0) {
         fn_800B2D5C(object);
         GXInvalidateVtxCache();
-        fn_1_19D60(object->model, mode);
+        fn_1_19D60(object->model, view);
     } else {
         for (object = object->children; object != 0; object = object->next) {
             if (object->model != 0) {
                 DOSetWorldMatrix(object->model, object->world);
             }
-            fn_1_19D60(object->model, mode);
+            fn_1_19D60(object->model, view);
         }
     }
     }
 }
 
-void fn_1_1A290(HugeAnimEntry68* entries, s32 mode) {
+void fn_1_1A290(HugeAnimEntry68* entries, MtxPtr view) {
     u16 i;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetCullMode(GX_CULL_BACK);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     for (i = 0; i < entries->count; i++) {
-        drawChallengeTask(&entries[i], mode);
+        drawChallengeTask(&entries[i], view);
     }
 }
 

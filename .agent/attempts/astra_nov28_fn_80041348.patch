@@ -1,0 +1,75 @@
+fn_80041348 — Validates character uniqueness, captain and difficulty fields in the challenge save; branch layout differs.
+Base: 80623771
+
+--- a/include/Unknown/gap_80041348.h
++++ b/include/Unknown/gap_80041348.h
+@@ -29,7 +29,18 @@
+ extern u8 lbl_800E86F0[12];                            /* star bonus per ability byte */
+
+
+-void fn_80041348(void);
++/* Extra fields in the save block used by the pre-game lineup code. */
++typedef struct Gap80041348ChallengeChecks {
++    u8 _pad0[0x1606];
++    s8 enabled;
++    u8 _pad1607[0x42EC - 0x1607];
++    u8 bonusLevel;
++    u8 _pad42ED[0x43BC - 0x42ED];
++    s16 counter;
++    u8 _pad43BE[0x441B - 0x43BE];
++    u8 alternate;
++} Gap80041348ChallengeChecks;
++BOOL fn_80041348(void);
+ void fn_8004153C(void);
+ BOOL fn_8004157C(void);
+ void fn_800415A0(s16 value);
+--- a/src/Unknown/gap_80041348.c
++++ b/src/Unknown/gap_80041348.c
+@@ -3,8 +3,45 @@
+ #include "Dolphin/pad.h"
+
+ // .text:0x80041348 size:0x1F4
+-void fn_80041348(void) {
+-    return;
++/* Validate the selected challenge save before using its lineup. */
++BOOL fn_80041348(void) {
++    BOOL valid = TRUE;
++    s32 i, j;
++    const ChallengeSaveData* save = &starMissionCompletionTracker;
++    const Gap80041348ChallengeChecks* checks = (const Gap80041348ChallengeChecks*)save;
++    if (checks->enabled && !checks->alternate) {
++        for (i = 0; i < 9; i++) {
++            for (j = 0; j < 9; j++) {
++                if (save->lineup[i].charID == save->lineup[j].charID && i != j) {
++                    valid = FALSE;
++                }
++            }
++        }
++        if (save->challengeDifficulty >= 4) {
++            valid = FALSE;
++        }
++        if (checks->counter < 0 || checks->counter > 1000) {
++            valid = FALSE;
++        }
++    } else {
++        for (i = 0; i < 9; i++) {
++            for (j = 0; j < 9; j++) {
++                if (save->lineup[i].charID == save->lineup[j].charID && i != j) {
++                    valid = FALSE;
++                }
++            }
++        }
++        if (save->challengeDifficulty >= 4) {
++            valid = FALSE;
++        }
++        if (checks->counter < 0 || checks->counter > 1000) {
++            valid = FALSE;
++        }
++        if (save->challengeCaptain >= 6) {
++            valid = FALSE;
++        }
++    }
++    return valid;
+ }
+
+ // .text:0x8004153C size:0x40

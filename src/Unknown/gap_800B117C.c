@@ -1,6 +1,8 @@
 #include "Unknown/gap_800B117C.h"
 #include "stdarg.h"
-#include "Dolphin/GX/GXGeometry.h"
+#include "Dolphin/gx.h"
+#include "Dolphin/GX/GXFifo.h"
+#include "Dolphin/GX/GXPixel.h"
 
 void DOVARender(void* obj, Mtx viewMtx, u8 lightCount, va_list* args);
 void DOVARenderSkin(void* obj, Mtx viewMtx, Mtx* skinMatrices, Mtx* inverseMatrices, u8 lightCount, va_list* args);
@@ -12,8 +14,36 @@ void fn_800B117C(u8 value) {
 }
 
 // .text:0x800B1188 size:0x11C
+/* Draw a screen-sized quad using an orthographic projection, then restore sprite state. */
 void fn_800B1188(void) {
-    return;
+    f32 projection[7];
+    u8 previousFlag;
+    u32 renderMode;
+    f32* out;
+    u16 extent;
+
+    memcpy(projection, lbl_803CBB38->projection, sizeof(projection));
+    renderMode = lbl_803CBB38->renderMode;
+    previousFlag = lbl_803CBB38->unk8C;
+    extent = 1 << lbl_803CC1C8;
+    lbl_801115F0[3].uv.s = extent;
+    lbl_801115F0[2].uv.s = extent;
+    lbl_801115F0[2].uv.t = extent;
+    lbl_801115F0[1].uv.t = extent;
+    out = lbl_803CBB34->projection;
+    out[0] = 1.0f;
+    out[1] = lbl_801115B0[0][0];
+    out[2] = lbl_801115B0[0][3];
+    out[3] = lbl_801115B0[1][1];
+    out[4] = lbl_801115B0[1][3];
+    out[5] = lbl_801115B0[2][2];
+    out[6] = lbl_801115B0[2][3];
+    lbl_803CBB34->unk8C = 1;
+    if (lbl_803CBB34->renderMode != 0x4000001F) lbl_803CBB34->renderMode = 0x4000001F;
+    DrawSprite(0x80, lbl_801115F0, 4, NULL, 0, 0);
+    memcpy(lbl_803CBB34->projection, projection, sizeof(projection));
+    lbl_803CBB34->unk8C = previousFlag;
+    lbl_803CBB34->renderMode = renderMode;
 }
 
 // .text:0x800B12A4 size:0x38
@@ -110,8 +140,48 @@ void fn_800B21A8(s32 mode) {
 }
 
 // .text:0x800B2240 size:0x294
-void fn_800B2240(void) {
-    return;
+/* Configure the GX pipeline and submit a completed sprite display list. */
+void fn_800B2240(Gap800B117CSpriteSubmit* submission) {
+    Mtx identity;
+    GXTexObj texture;
+    GXColor fog;
+    Gap800B117CCommandBuffer* buffer = submission->buffer;
+
+    GXSetScissor(lbl_803CC1CC, lbl_803CC1D0, lbl_803CBB28, lbl_803CBB2C);
+    GXSetZMode(1U, GX_ALWAYS, 1U);
+    GXSetZCompLoc(1U);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    GXSetCullMode(GX_CULL_NONE);
+    fog.r = fog.g = fog.b = 0;
+    GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fog);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0U);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0U);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, (u8) lbl_803CC1C8);
+    GXSetChanCtrl(GX_COLOR0A0, 0U, GX_SRC_VTX, GX_SRC_VTX, 0U, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumChans(1U);
+    GXSetNumTexGens(1U);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3X4, GX_TG_TEX0, GX_IDENTITY, 0U, GX_PTIDENTITY);
+    GXInitTexObj(&texture, lbl_80111580, 4U, 4U, GX_TF_RGB5A3, GX_CLAMP, GX_CLAMP, 0U);
+    GXInitTexObjLOD(&texture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, 0U, 0U, GX_ANISO_1);
+    GXLoadTexObj(&texture, GX_TEXMAP0);
+    GXLoadTexObj(&texture, GX_TEXMAP1);
+    GXSetNumTevStages(1U);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_RASC, GX_CC_TEXC, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 0U, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 0U, GX_TEVPREV);
+    GXSetNumIndStages(0U);
+    GXSetTevDirect(GX_TEVSTAGE0);
+    GXSetProjectionv((f32*)lbl_803CBB40);
+    PSMTXIdentity(identity);
+    GXLoadPosMtxImm(identity, 0U);
+    GXSetCurrentMtx(0U);
+    GXCallDisplayList((void*)buffer->words[0], buffer->words[2] - buffer->words[0]);
 }
 
 // .text:0x800B24D4 size:0x48
@@ -139,8 +209,17 @@ void fn_800B27A4(s32 index) {
 }
 
 // .text:0x800B27DC size:0x78
-void fn_800B27DC(void) {
-    return;
+// Stores the GPU projection type and six matrix coefficients for the active render state.
+void fn_800B27DC(f32 matrix[3][4], s32 type) {
+    Gap800B117CFlags* state = lbl_803CBB34;
+    s32 column = type == 1 ? 3 : 2;
+    state->projection[0] = type;
+    state->projection[1] = matrix[0][0];
+    state->projection[2] = matrix[0][column];
+    state->projection[3] = matrix[1][1];
+    state->projection[4] = matrix[1][column];
+    state->projection[5] = matrix[2][2];
+    state->projection[6] = matrix[2][3];
 }
 
 // .text:0x800B2854 size:0x274
@@ -385,8 +464,23 @@ void fn_800B34B4(Gap800B117CObj* obj, Gap800B117CObj* bone, Mtx matrix) {
 #pragma dont_inline off
 
 // .text:0x800B37A4 size:0x2D4
-void f_BuildBoneSkinOrientationMatrix(void) {
-    return;
+/* Build inverse bind poses for this sibling chain and its children. */
+void f_BuildBoneSkinOrientationMatrix(ActBone* bone, Mtx parent) {
+    Mtx local;
+    Mtx world;
+
+    for (; bone != NULL; bone = (ActBone*)bone->branch.Next) {
+        if (bone->inheritanceFlag == 1) {
+            CTRLBuildMatrix(&bone->orientationCtrl.control, local);
+            PSMTXConcat(parent, local, world);
+            PSMTXInverse(world, bone->orientationInvMtx);
+        } else {
+            CTRLBuildInverseMatrix(&bone->orientationCtrl.control, bone->orientationInvMtx);
+        }
+        if (bone->branch.Children != NULL) {
+            f_BuildBoneSkinOrientationMatrix((ActBone*)bone->branch.Children, world);
+        }
+    }
 }
 
 /* Draw an actor's skin and visible bone objects using the supplied lights. */
@@ -429,8 +523,109 @@ void fn_800B3A78(GameActor* actor, Mtx viewMtx, u8 lightCount, ...) {
 }
 
 // .text:0x800B3C04 size:0x31C
-void fn_800B3C04(void) {
-    return;
+/* Test the skinned mesh and visible bone meshes against the camera volume. */
+u8 fn_800B3C04(s32 mode, GameActor* actor, Mtx view) {
+    Vec corners[8];
+    Mtx transform;
+    Vec origin;
+    Gap800B117CCulledDisplay* display;
+    ActBone* bone;
+    u8 visibility;
+
+    visibility = 0;
+    bone = (ActBone*)actor->drawPriorityList.Head;
+    origin = lbl_800E7D28;
+
+    if (actor->skinObject != NULL) {
+        PSMTXCopy(actor->forwardMtxArray[actor->unk84], transform);
+        PSMTXMultVec(transform, &origin, &origin);
+        PSMTXConcat(view, transform, transform);
+        display = (Gap800B117CCulledDisplay*)actor->skinObject;
+        corners[0].x = 1.2f * display->x1;
+        corners[0].y = display->y1 - origin.y;
+        corners[0].z = 1.2f * display->z0;
+        corners[1].x = 1.2f * display->x0;
+        corners[1].y = display->y1 - origin.y;
+        corners[1].z = 1.2f * display->z0;
+        corners[2].x = 1.2f * display->x0;
+        corners[2].y = display->y1 - origin.y;
+        corners[2].z = 1.2f * display->z1;
+        corners[3].x = 1.2f * display->x1;
+        corners[3].y = display->y1 - origin.y;
+        corners[3].z = 1.2f * display->z1;
+        corners[4].x = 1.2f * display->x1;
+        corners[4].y = display->y0 - origin.y;
+        corners[4].z = 1.2f * display->z0;
+        corners[5].x = 1.2f * display->x0;
+        corners[5].y = display->y0 - origin.y;
+        corners[5].z = 1.2f * display->z0;
+        corners[6].x = 1.2f * display->x0;
+        corners[6].y = display->y0 - origin.y;
+        corners[6].z = 1.2f * display->z1;
+        corners[7].x = 1.2f * display->x1;
+        corners[7].y = display->y0 - origin.y;
+        corners[7].z = 1.2f * display->z1;
+        if (fn_800B7D3C(mode, corners, transform)) {
+            if (actor->unk98 & 0x24) fn_800BEA04(origin);
+            return 3;
+        }
+        corners[0].x = -2.0f;
+        corners[0].z = 2.0f;
+        corners[1].x = 2.0f;
+        corners[1].z = 2.0f;
+        corners[2].x = 2.0f;
+        corners[2].z = -2.0f;
+        corners[3].x = -2.0f;
+        corners[3].z = -2.0f;
+        corners[4].x = -2.0f;
+        corners[4].z = 2.0f;
+        corners[5].x = 2.0f;
+        corners[5].z = 2.0f;
+        corners[6].x = 2.0f;
+        corners[6].z = -2.0f;
+        corners[7].x = -2.0f;
+        corners[7].z = -2.0f;
+        if (fn_800B7D3C(mode, corners, transform)) visibility = 2;
+    }
+    for (; bone != NULL; bone = (ActBone*)bone->drawPriorityLink.Next) {
+        display = (Gap800B117CCulledDisplay*)bone->dispObj;
+        if (display != NULL) {
+            corners[0].x = display->x1;
+            corners[0].y = display->y1;
+            corners[0].z = display->z0;
+            corners[1].x = display->x0;
+            corners[1].y = display->y1;
+            corners[1].z = display->z0;
+            corners[2].x = display->x0;
+            corners[2].y = display->y1;
+            corners[2].z = display->z1;
+            corners[3].x = display->x1;
+            corners[3].y = display->y1;
+            corners[3].z = display->z1;
+            corners[4].x = display->x1;
+            corners[4].y = display->y0;
+            corners[4].z = display->z0;
+            corners[5].x = display->x0;
+            corners[5].y = display->y0;
+            corners[5].z = display->z0;
+            corners[6].x = display->x0;
+            corners[6].y = display->y0;
+            corners[6].z = display->z1;
+            corners[7].x = display->x1;
+            corners[7].y = display->y0;
+            corners[7].z = display->z1;
+            PSMTXConcat(view, display->model, transform);
+            if (fn_800B7D3C(mode, corners, transform)) {
+                if (actor->unk98 & 0x24) {
+                    PSMTXMultVec(display->model, &origin, &origin);
+                    fn_800BEA04(origin);
+                }
+                return 3;
+            }
+        }
+    }
+    if (visibility && (actor->unk98 & 4)) fn_800BEA04(origin);
+    return visibility;
 }
 
 // .text:0x800B3F20 size:0x128
@@ -473,8 +668,59 @@ BOOL fn_800B4048(u32* result, Gap800B117CRequest* request, u16 type) {
 }
 
 // .text:0x800B4084 size:0x1F4
-void fn_800B4084(void) {
-    return;
+/* Build display objects and bind transform matrices for the actor's bone hierarchy. */
+void fn_800B4084(ActBone* parent, ActBoneLayout* layout, GameActor* actor, u16* numBones, ActBone* bones) {
+    ActBone* bone;
+    u16 geoFileID;
+
+    while (layout != NULL) {
+        bone = &bones[*numBones];
+        bone->branch.Children = NULL;
+        DSInsertBranchBelow(&actor->hierarchy, (Ptr)parent, (Ptr)bone);
+        actor->boneArray[*numBones] = bone;
+        bone->boneID = layout->boneID;
+        bone->inheritanceFlag = layout->inheritanceFlag;
+        bone->drawingPriority = layout->drawingPriority;
+        bone->orientationCtrl.control.type = 0;
+        if (layout->orientationCtrl != NULL) {
+            bone->orientationCtrl = *layout->orientationCtrl;
+        }
+        bone->dispObj = NULL;
+        geoFileID = layout->geoFileID;
+        if (geoFileID != 0xFFFF) {
+            DOGet(&bone->dispObj, actor->pal, geoFileID);
+        }
+        bone->unk18 = bone->dispObj;
+        bone->animPipe = NULL;
+        bone->animationCtrl.control.type = 0;
+        bone->blendFromCtrl.control.type = 0;
+        bone->animFlags = 1;
+        bone->holdTranslation = 0;
+        bone->unk137 = 0;
+        bone->forwardMtx = actor->forwardMtxArray[*numBones];
+        PSMTXIdentity(bone->forwardMtx);
+        if (actor->skinObject != NULL) {
+            bone->skinMtx = actor->skinMtxArray[*numBones];
+            PSMTXIdentity(bone->skinMtx);
+            bone->orientationInvMtx = actor->orientationInvMtxArray[*numBones];
+            PSMTXIdentity(bone->orientationInvMtx);
+            if (actor->skinObject->lightingData != NULL) {
+                bone->skinInvTransposeMtx = actor->skinInvTransposeMtxArray[*numBones];
+                PSMTXIdentity(bone->skinInvTransposeMtx);
+            } else {
+                bone->skinInvTransposeMtx = NULL;
+            }
+        } else {
+            bone->skinMtx = NULL;
+            bone->orientationInvMtx = NULL;
+            bone->skinInvTransposeMtx = NULL;
+        }
+        (*numBones)++;
+        if (layout->children != NULL) {
+            fn_800B4084(bone, layout->children, actor, numBones, bones);
+        }
+        layout = layout->next;
+    }
 }
 
 // .text:0x800B4278 size:0x128
@@ -531,8 +777,60 @@ void fn_800B4724(Gap800B117CObj* obj, s32 value) {
 }
 
 // .text:0x800B472C size:0x1DC
-void fn_800B472C(void) {
-    return;
+/* Draw visible layout geometry with the material flags stored on each bone. */
+void fn_800B472C(Gap800B117CSceneModel* model) {
+    Vec corners[8];
+    Mtx transform;
+    MtxPtr world = model->world;
+    MtxPtr view = model->view;
+    s32 i;
+    Gap800B117CSceneLayout* layout = model->layout;
+    Gap800B117CCulledDisplay* display;
+    ActGeoPalette* palette = layout->header.geoPalettePtr;
+
+    for (i = 0; i < layout->header.totalBones; ++i) {
+        ActBoneLayout* bone = &layout->bones[i];
+        if (bone->geoFileID != 0xFFFF) {
+            display = (Gap800B117CCulledDisplay*)palette->descriptorArray[bone->geoFileID].layout;
+            CTRLBuildMatrix(&bone->orientationCtrl->control, display->model);
+            PSMTXConcat(world, display->model, display->model);
+            PSMTXConcat(view, display->model, transform);
+            corners[0].x = display->x1;
+            corners[0].y = display->y1;
+            corners[0].z = display->z0;
+            corners[1].x = display->x0;
+            corners[1].y = display->y1;
+            corners[1].z = display->z0;
+            corners[2].x = display->x0;
+            corners[2].y = display->y1;
+            corners[2].z = display->z1;
+            corners[3].x = display->x1;
+            corners[3].y = display->y1;
+            corners[3].z = display->z1;
+            corners[4].x = display->x1;
+            corners[4].y = display->y0;
+            corners[4].z = display->z0;
+            corners[5].x = display->x0;
+            corners[5].y = display->y0;
+            corners[5].z = display->z0;
+            corners[6].x = display->x0;
+            corners[6].y = display->y0;
+            corners[6].z = display->z1;
+            corners[7].x = display->x1;
+            corners[7].y = display->y0;
+            corners[7].z = display->z1;
+            if (fn_800B7D3C(0, corners, transform)) {
+                if (bone->pad16 & 1) GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
+                else GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+                switch (bone->pad16 & 6) {
+                case 2: GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR); break;
+                case 4: GXSetBlendMode(GX_BM_BLEND, GX_BL_DSTCOL, GX_BL_ZERO, GX_LO_CLEAR); break;
+                default: GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR); break;
+                }
+                DOVARender(display, view, 0, NULL);
+            }
+        }
+    }
 }
 
 // .text:0x800B4908 size:0x8
@@ -546,8 +844,22 @@ void LoadActorLayout(void) {
 }
 
 // .text:0x800B49E4 size:0x60
-void fn_800B49E4(void) {
-    return;
+// Relocates the packed actor header and each bone's rest-pose control.
+void fn_800B49E4(ActLayout* layout) {
+    struct ActorFile {
+        ActLayout header;
+        ActBoneLayout bones[1];
+    };
+    s32 i;
+    u32 base = (u32)layout;
+    layout->hierarchyOffset = base + layout->hierarchyOffset;
+    layout->hierarchyRoot = (ActBoneLayout*)(base + (u32)layout->hierarchyRoot);
+    layout->geoPalettePtr = (ActGeoPalette*)(base + (u32)layout->geoPalettePtr);
+    layout->userData = base + layout->userData;
+    for (i = 0; i < layout->totalBones; i++) {
+        ActBoneLayout* bone = &((struct ActorFile*)layout)->bones[i];
+        bone->orientationCtrl = (ControlExt*)(base + (u32)bone->orientationCtrl);
+    }
 }
 
 static inline f32 getAnimationTime(ANIMPipe* pipe) {

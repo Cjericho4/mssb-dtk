@@ -1,0 +1,36 @@
+fn_800A26FC — Builds the TLUT palette load sequence. The generated instructions differ in register selection.
+Base: 80623771
+
+--- a/include/Unknown/gap_800A1A70.h
++++ b/include/Unknown/gap_800A1A70.h
+@@ -24,6 +24,6 @@
+ extern u8 lbl_803CBAB8[8]; /* BP register id per texture map for the TLUT */
+ void fn_800A237C(u32 texMap, u32 tlutAddress, u32 format);
+ void fn_800A246C(u32 coord, u16 width, u8 sBias, u8 sWrap, u16 height, u8 tBias, u8 tWrap);
+-void fn_800A26FC(void);
++void fn_800A26FC(u32 sourceAddress, u32 tmemAddress, u32 size);
+
+ #endif // !__UNKNOWN_gap_800A1A70_H_
+--- a/src/Unknown/gap_800A1A70.c
++++ b/src/Unknown/gap_800A1A70.c
+@@ -110,6 +110,18 @@
+ }
+
+ // .text:0x800A26FC size:0x460
+-void fn_800A26FC(void) {
+-    return;
++/* Load a texture palette from main memory into GX texture memory. */
++void fn_800A26FC(u32 sourceAddress, u32 tmemAddress, u32 size) {
++    gdWriteU8(0x61);
++    gdWriteU32(0xFEFFFF00);
++    gdWriteU8(0x61);
++    gdWriteU32(0x0F000000);
++    gdWriteU8(0x61);
++    gdWriteU32(0x64000000 | ((sourceAddress + 0x80000000u) >> 5));
++    gdWriteU8(0x61);
++    gdWriteU32(((tmemAddress - 0x80000u) >> 9) | (size << 10) | 0x65000000);
++    gdWriteU8(0x61);
++    gdWriteU32(0xFEFFFF00);
++    gdWriteU8(0x61);
++    gdWriteU32(0x0F000000);
+ }

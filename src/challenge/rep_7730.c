@@ -596,9 +596,90 @@ void fn_1_20950(void) {
     return;
 }
 
+#include "game/rep_1D58.h"
+
+typedef struct ChallengeCurveArchive {
+    u32 layoutOffset;
+    u32 geometryOffset;
+} ChallengeCurveArchive;
+typedef struct Gap800BD3A0Color { u8 r, g, b, a; } Gap800BD3A0Color;
+extern struct Gap800BD3A0Light* lbl_1_bss_6FA4;
+extern StadiumAnimTable* lbl_1_bss_6BE0;
+void LITAlloc(struct Gap800BD3A0Light** light);
+void LITInitAttn(struct Gap800BD3A0Light* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
+void LITInitPos(struct Gap800BD3A0Light* light, f32 x, f32 y, f32 z);
+void LITInitDir(struct Gap800BD3A0Light* light, f32 x, f32 y, f32 z);
+void LITInitColor(struct Gap800BD3A0Light* light, Gap800BD3A0Color* color);
+StadiumAnimTable* ActorObjectInitTable(u16 count);
+void LoadActorLayout(ActLayout* layout);
+struct Gap800B993CSkin;
+void convertGeometryAndSknHeader(ActGeoPalette* geometry, struct Gap800B993CSkin* skin);
+void haveActLayoutPointToGeoHeader(ActLayout* layout, ActGeoPalette* geometry);
+struct Gap800B117CRequest;
+void fn_800BDC88(StadiumAnimTable* table, u16 slot, u16 index, struct Gap800B117CRequest* request, ANIMBank* bank, s32 actorValue);
+void fn_800B2C08(GameActor* actor, s16 index);
+
+static inline void setCurveLightColor(struct Gap800BD3A0Light* light, Gap800BD3A0Color color) {
+    LITInitColor(light, &color);
+}
+
+static inline void setupCurveLight(void) {
+    LITAlloc(&lbl_1_bss_6FA4);
+    LITInitAttn(lbl_1_bss_6FA4, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(lbl_1_bss_6FA4, 5.0f, 5.0f, 5.0f);
+    LITInitDir(lbl_1_bss_6FA4, 0.0f, 0.0f, 0.0f);
+}
+
+static inline void prepareCurveLayouts(ActLayout* layout, ActGeoPalette* geometry) {
+    lbl_1_bss_6BE0 = ActorObjectInitTable(20);
+    LoadActorLayout(layout);
+    convertGeometryAndSknHeader(geometry, NULL);
+    haveActLayoutPointToGeoHeader(layout, geometry);
+}
+
+static inline void setUpCurveActor(ActLayout* layout, u16 i) {
+    fn_800BDC88(lbl_1_bss_6BE0, i, i, (struct Gap800B117CRequest*)layout, NULL, 0);
+    fn_800B2C08(lbl_1_bss_6BE0->entries[i].anim.actor, 0);
+    fn_800BD548((HugeAnimSubObj34*)&lbl_1_bss_6BE0->entries[i], 1, lbl_1_bss_6FA4);
+}
+
+/* FAKEMATCH: the queued and standalone versions need their color and loop
+ * locals in their own scopes to preserve the stack slots and saved registers. */
+static inline void loadChallengeCurveActors(DrawingSceneStruct* scene) {
+    Gap800BD3A0Color color = {128, 128, 255, 255};
+    u16 i;
+    ChallengeCurveArchive* archive;
+    ActLayout* layout;
+    ActGeoPalette* geometry;
+    setupCurveLight();
+    setCurveLightColor(lbl_1_bss_6FA4, color);
+    archive = (ChallengeCurveArchive*)scene->unk14;
+    layout = (ActLayout*)((u8*)archive + archive->layoutOffset);
+    geometry = (ActGeoPalette*)((u8*)archive + archive->geometryOffset);
+    prepareCurveLayouts(layout, geometry);
+    for (i = 0; i < 20; i++) {
+        setUpCurveActor(layout, i);
+    }
+}
+
 // .text:0x00020BD8 size:0x1F0
 void fn_1_20BD8(void) {
-    return;
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+    switch (scene->field14_0x24[1]) {
+    case 0: {
+        DrawingSceneStruct* child = (DrawingSceneStruct*)fn_800B0A5C_insertQueue(fn_1_20F8C, 1);
+        child->loadingState = 0;
+        scene->field14_0x24[1]++;
+        break;
+    }
+    case 1:
+        if (scene->loadingState != 0) {
+            loadChallengeCurveActors(scene);
+            scene->currentDrawingItem->loadingState = 1;
+            fn_800B0A14_removeQueue();
+        }
+        break;
+    }
 }
 
 // .text:0x00020DC8 size:0x38
@@ -609,8 +690,22 @@ void fn_1_20DC8(void) {
 }
 
 // .text:0x00020E00 size:0x18C
-void fn_1_20E00(void) {
-    return;
+/* Set up the light and twenty actors used to display the challenge curve. */
+void fn_1_20E00(DrawingSceneStruct* scene) {
+    Gap800BD3A0Color color = {128, 128, 255, 255};
+    u16 i;
+    ChallengeCurveArchive* archive;
+    ActLayout* layout;
+    ActGeoPalette* geometry;
+    setupCurveLight();
+    setCurveLightColor(lbl_1_bss_6FA4, color);
+    archive = (ChallengeCurveArchive*)scene->unk14;
+    layout = (ActLayout*)((u8*)archive + archive->layoutOffset);
+    geometry = (ActGeoPalette*)((u8*)archive + archive->geometryOffset);
+    prepareCurveLayouts(layout, geometry);
+    for (i = 0; i < 20; i++) {
+        setUpCurveActor(layout, i);
+    }
 }
 
 // .text:0x00020F8C size:0xB4

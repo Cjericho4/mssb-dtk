@@ -1,0 +1,69 @@
+diff --git a/include/Unknown/gap_800BD3A0.h b/include/Unknown/gap_800BD3A0.h
+index 9c5dd268..f3fcad39 100644
+--- a/include/Unknown/gap_800BD3A0.h
++++ b/include/Unknown/gap_800BD3A0.h
+@@ -222,7 +222,7 @@ void SKNIt(void);
+ void SKN1Vecs16Norms16(void);
+ void fn_800BFF9C(void);
+ void SKN2Vecs16Norms16NoTouch(void);
+-void fn_800C02C8(void);
++void fn_800C02C8(Mtx34 m0, Mtx34 m1, u8* weights, s16* srcBase, s16* dstBase, u32 count);
+ void SKNAccVecs16Norms16Iu161(void);
+ void SKNAccVecs16Norms16Iu162(void);
+ /* Namco texture archive (e.g. the texture section of a character .gpc). The 0x20-byte headers follow the
+diff --git a/src/Unknown/gap_800BD3A0.c b/src/Unknown/gap_800BD3A0.c
+index 2b3dfad3..365ce3c9 100644
+--- a/src/Unknown/gap_800BD3A0.c
++++ b/src/Unknown/gap_800BD3A0.c
+@@ -570,8 +570,49 @@ void SKN2Vecs16Norms16NoTouch(void) {
+ }
+ 
+ // .text:0x800C02C8 size:0x220
+-void fn_800C02C8(void) {
+-    return;
++/* Skinning kernel reconstruction. */
++/* OSFastCast uses scalar psq loads and stores for hardware conversion. The skinning
++ * controller configures GQR6 with the model's signed 16-bit fractional scale. */
++static inline f32 loadSkinS16(register const s16* src) {
++    register f32 value;
++    asm { psq_l value, 0(src), 1, 6 }
++    return value;
++}
++
++static inline void storeSkinS16(register s16* dst, register f32 value) {
++    asm { psq_st value, 0(dst), 1, 6 }
++}
++
++/* Skin matrices are transposed to four rows of three before the vertex pass.
++ * A position includes the fourth row; a normal is a direction. */
++static inline void transformSkinVertex(const Mtx43 matrix, const f32 input[6], f32 output[6]) {
++    u32 axis;
++    for (axis = 0; axis < 3; axis++) {
++        output[axis] = input[2] * matrix[2][axis] +
++                       (input[1] * matrix[1][axis] + (input[0] * matrix[0][axis] + matrix[3][axis]));
++        output[3 + axis] = input[5] * matrix[2][axis] +
++                           (input[4] * matrix[1][axis] + input[3] * matrix[0][axis]);
++    }
++}
++
++void fn_800C02C8(Mtx34 m0, Mtx34 m1, u8* weights, s16* srcBase, s16* dstBase, u32 count) {
++    s16 (*src)[6] = (s16 (*)[6])srcBase;
++    s16 (*dst)[6] = (s16 (*)[6])dstBase;
++    u32 i, k;
++    for (i = 0; i < count; i++) {
++        f32 input[6], first[6], second[6];
++        s16* target = dst[i];
++        f32 weight = weights[2 * i] * (1.0f / 256.0f);
++        f32 secondWeight = weights[2 * i + 1] * (1.0f / 256.0f);
++        for (k = 0; k < 6; k++) {
++            input[k] = loadSkinS16(&src[i][k]);
++        }
++        transformSkinVertex((const f32 (*)[3])m0, input, first);
++        transformSkinVertex((const f32 (*)[3])m1, input, second);
++        for (k = 0; k < 6; k++) {
++            storeSkinS16(&target[k], second[k] * secondWeight + first[k] * weight);
++        }
++    }
+ }
+ 
+ // .text:0x800C04E8 size:0x148

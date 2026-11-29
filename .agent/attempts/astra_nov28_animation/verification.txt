@@ -1,0 +1,28 @@
+Each patch is an independent comparison against the revision shown. Apply one at a time in an isolated worktree.
+The GYQE01 build succeeded for every patch. Objdiff reported zero lost exact functions for each patch.
+The percentages are objdiff fuzzy match scores. Every entry still differs from the retail code.
+
+fn_8001196C | 1.64% to 98.69% | 15 standardized assembly differences | 66474c5b5ec0
+Releases all nine fielder slots. The pair pointer and slot-table induction register use r7 and r8 in reversed order.
+
+fn_80011A60 | 1.54% to 99.00% | 13 standardized assembly differences | 66474c5b5ec0
+Releases the four batter and runner slots. The corresponding induction register and pair pointer use r9 and r10 in reversed order.
+
+fn_80011CA8 | 0.15% to 98.42% | 69 standardized assembly differences | 66474c5b5ec0
+Selects two of six hand and glove models. The constructor staging and final bone-attachment phases differ in register allocation. This ports the previous attempt to the current attachment-state field.
+
+fn_80014204 | 0.40% to 87.53% | 133 standardized assembly differences | 66474c5b5ec0
+Allocates the six character-dependent sub-item buffers and binds three pairs per group. The file-size scan and pointer induction still differ.
+
+fn_800196D8 | 0.44% to 99.44% | 27 standardized assembly differences | 66474c5b5ec0
+Streams the scene ARAM file, installs its shadow light, and converts the offset table. The vector and by-value copy exchange stack locations. The relocation loop also differs.
+
+challengeMapRelated | 0.40% to 96.72% | 55 standardized assembly differences | 66474c5b5ec0
+Recovers the scene load state machine and its jump table. The task and light initialization differ, including register allocation and the live offset base.
+
+fn_8001A3FC | 0.58% to 62.42% | 144 standardized assembly differences | 66474c5b5ec0
+Initializes actor slots, model metadata and the stadium buffer. Large stretches still differ in instruction order and loop setup.
+
+fn_8001AB10 | 0.34% to 98.62% | 37 standardized assembly differences | 66474c5b5ec0
+Draws actor shadows, including bone meshes, skinned geometry and the switch for zero to eight lights. The entry register setup and first visibility branch still differ.
+

@@ -1,0 +1,27 @@
+Each patch is independent of the others. Apply it to revision 4d9b6d92cec6911ec4a3687794f1ae2d6d131237.
+GYQE01 builds and zero lost exact functions were verified for each entry.
+
+LoadActorLayout | 1.8867924% to 98.01887% | 9 differing standardized assembly lines
+Relocates actor layout and bone links. The bone-array start uses r4 directly, where retail moves r0 into r4.
+
+fn_800B2DD0 | 0.456621% to 99.0411% | 3 differing standardized assembly lines
+Updates a bone hierarchy. Incoming registers are moved at different points in the prologue.
+
+fn_800B34B4 | 0.5319149% to 98.82979% | 39 differing standardized assembly lines
+Builds the actor skinning palette. Entry register allocation still differs.
+
+fn_800B43A0 | 0.44444445% to 98.933334% | 8 differing standardized assembly lines
+Initializes the actor and its bone, geometry and skin records. Two pointer arithmetic expressions differ in instruction selection.
+
+fn_800B251C | 0.61728394% to 94.333336% | 29 differing standardized assembly lines
+Submits display-list sprite banks, including the state reset. Register allocation and scheduling still differ.
+
+fn_800B2854 | 0.6369427% to 80.808914% | 76 differing standardized assembly lines
+Initializes the two sprite banks, palette and projection. Count and pointer calculations differ.
+
+fn_800B1EBC | 0.591716% to 90.91716% | 59 differing standardized assembly lines
+Walks both render banks. Register allocation and floating-point scheduling differ.
+
+fn_800177B4 | 99.25% to 99.5% | 2 differing standardized assembly lines
+Initializes the character animation properties. The character ID and slot index loads occur in opposite order.
+

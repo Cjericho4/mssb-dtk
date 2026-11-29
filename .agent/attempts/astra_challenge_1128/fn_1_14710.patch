@@ -1,0 +1,108 @@
+diff --git a/include/UnknownHeaders.h b/include/UnknownHeaders.h
+index 8f2c80fe..e9754631 100644
+--- a/include/UnknownHeaders.h
++++ b/include/UnknownHeaders.h
+@@ -130,9 +130,9 @@ typedef struct AnimationStruct {
+     s16 unk68;          /* 0x68 */
+     u8 _rest6A[2];
+     s16 unk6C;
+-    u8 _rest6E[0x162 - 0x6E];
+-    u16 boneIndices[8]; /* 0x162 */
+-    u8 _rest172[0x252 - 0x172];
++    u8 _rest6E[4];
++    u16 mirrorBones[120]; /* 0x072: actor bone index to its left/right counterpart */
++    u16 boneIndices[120]; /* 0x162: bone ID to actor bone index, 0xFFFF when absent */
+     s8 unk252;          /* 0x252 */
+     u8 _rest253;
+     s8 unk254;          /* 0x254 */
+diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
+index 6680d68b..969cb31f 100644
+--- a/include/challenge/rep_0610.h
++++ b/include/challenge/rep_0610.h
+@@ -86,8 +86,10 @@ extern Rep0610Globals80366158 lbl_80366158;
+ typedef struct Rep0610Camera68FC {
+     /* 0x00 */ u8 _pad0[0x10];
+     /* 0x10 */ Mtx view;
+-    /* 0x40 */ u8 unk40;
+-    /* 0x41 */ u8 _pad41[3];
++    union {
++        /* 0x40 */ u8 unk40;
++        /* 0x40 */ u8 characters[4];
++    };
+ } Rep0610Camera68FC;
+ extern Rep0610Camera68FC lbl_1_bss_68FC;
+ void LITXForm(struct MenusLight* light, Mtx view);
+@@ -296,7 +298,11 @@ void fn_1_12F8C(void);
+ void fn_1_131E4(void);
+ void fn_1_1347C(void);
+ void fn_1_135C0(void);
+-void fn_1_14710(void);
++typedef struct ChallengeMirrorPair {
++    u16 a, b;
++} ChallengeMirrorPair;
++extern ChallengeMirrorPair lbl_1_data_1DC0[], lbl_1_data_1E18[];
++void fn_1_14710(AnimationStruct* anim);
+ void fn_1_14888(Rep0610Obj* obj);
+ void fn_800B9AA8(u32 context);
+ void fn_1_148CC(void);
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index c8c2d804..89f44a8b 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -1047,8 +1047,54 @@ void fn_1_135C0(void) {
+ }
+ 
+ // .text:0x00014710 size:0x178
+-void fn_1_14710(void) {
+-    return;
++/* Pair the preview actor's left and right bones, including the extra Shy Guy pairs. */
++void fn_1_14710(AnimationStruct* anim) {
++    ChallengeMirrorPair* list;
++    ChallengeMirrorPair* extra;
++    ChallengeMirrorPair* pair;
++    s32 i;
++    u16 a;
++    u16 b;
++
++    for (i = 0; i < 120; i++) {
++        anim->mirrorBones[i] = i;
++    }
++    list = lbl_1_data_1DC0;
++    pair = list;
++    i = 0;
++    do {
++        a = anim->boneIndices[pair->a];
++        b = anim->boneIndices[pair->b];
++        if (a != 0xFFFF && b != 0xFFFF) {
++            anim->mirrorBones[a] = b;
++            anim->mirrorBones[b] = a;
++        }
++        i++;
++        pair++;
++    } while (list[i].a != 0xFFFF);
++    switch (lbl_1_bss_68FC.characters[lbl_1_bss_5F73]) {
++    case CHAR_ID_SHYGUY_RED:
++    case CHAR_ID_SHYGUY_BLUE:
++    case CHAR_ID_SHYGUY_YELLOW:
++    case CHAR_ID_SHYGUY_GREEN:
++    case CHAR_ID_SHYGUY_BLACK:
++        extra = lbl_1_data_1E18;
++        break;
++    default:
++        extra = NULL;
++        break;
++    }
++    if (extra == NULL) {
++        return;
++    }
++    for (pair = extra; pair->a != 0xFFFF; pair++) {
++        a = anim->boneIndices[pair->a];
++        b = anim->boneIndices[pair->b];
++        if (a != 0xFFFF && b != 0xFFFF) {
++            anim->mirrorBones[a] = b;
++            anim->mirrorBones[b] = a;
++        }
++    }
+ }
+ 
+ // .text:0x00014888 size:0x44

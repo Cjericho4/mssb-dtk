@@ -1,0 +1,69 @@
+diff --git a/include/Unknown/gap_800BD3A0.h b/include/Unknown/gap_800BD3A0.h
+index 9c5dd268..fb3c652c 100644
+--- a/include/Unknown/gap_800BD3A0.h
++++ b/include/Unknown/gap_800BD3A0.h
+@@ -220,7 +220,7 @@ void SKNInit(void);
+ void fn_800BF2A8(void);
+ void SKNIt(void);
+ void SKN1Vecs16Norms16(void);
+-void fn_800BFF9C(void);
++void fn_800BFF9C(Mtx34 m, s16* srcBase, s16* dstBase, u32 count);
+ void SKN2Vecs16Norms16NoTouch(void);
+ void fn_800C02C8(void);
+ void SKNAccVecs16Norms16Iu161(void);
+diff --git a/src/Unknown/gap_800BD3A0.c b/src/Unknown/gap_800BD3A0.c
+index 2b3dfad3..e44871ef 100644
+--- a/src/Unknown/gap_800BD3A0.c
++++ b/src/Unknown/gap_800BD3A0.c
+@@ -560,8 +560,49 @@ void SKN1Vecs16Norms16(void) {
+ }
+ 
+ // .text:0x800BFF9C size:0x10C
+-void fn_800BFF9C(void) {
+-    return;
++/* Skinning kernel reconstruction. */
++/* OSFastCast uses scalar psq loads and stores for hardware conversion. The skinning
++ * controller configures GQR6 with the model's signed 16-bit fractional scale. */
++static inline f32 loadSkinS16(register const s16* src) {
++    register f32 value;
++    asm { psq_l value, 0(src), 1, 6 }
++    return value;
++}
++
++static inline void storeSkinS16(register s16* dst, register f32 value) {
++    asm { psq_st value, 0(dst), 1, 6 }
++}
++
++/* Skin matrices are transposed to four rows of three before the vertex pass.
++ * A position includes the fourth row; a normal is a direction. */
++static inline void transformSkinVertex(const Mtx43 matrix, const f32 input[6], f32 output[6]) {
++    u32 axis;
++    for (axis = 0; axis < 3; axis++) {
++        output[axis] = input[2] * matrix[2][axis] +
++                       (input[1] * matrix[1][axis] + (input[0] * matrix[0][axis] + matrix[3][axis]));
++        output[3 + axis] = input[5] * matrix[2][axis] +
++                           (input[4] * matrix[1][axis] + input[3] * matrix[0][axis]);
++    }
++}
++
++void fn_800BFF9C(Mtx34 m, s16* srcBase, s16* dstBase, u32 count) {
++    s16 (*src)[6] = (s16 (*)[6])srcBase;
++    s16 (*dst)[6] = (s16 (*)[6])dstBase;
++    u32 i, k;
++    for (i = 0; i < count; i++) {
++        f32 input[6], first[6];
++        s16* target = dst[i];
++        input[0] = loadSkinS16(&src[i][0]);
++        input[1] = loadSkinS16(&src[i][1]);
++        input[2] = loadSkinS16(&src[i][2]);
++        input[3] = loadSkinS16(&src[i][3]);
++        input[4] = loadSkinS16(&src[i][4]);
++        input[5] = loadSkinS16(&src[i][5]);
++        transformSkinVertex((const f32 (*)[3])m, input, first);
++        for (k = 0; k < 6; k++) {
++            storeSkinS16(&target[k], first[k]);
++        }
++    }
+ }
+ 
+ // .text:0x800C00A8 size:0x220

@@ -15,10 +15,16 @@ typedef struct Gap9EA0State {
 extern Gap9EA0State lbl_1_common_bss_49A78;
 
 typedef struct ChallengeScriptData ChallengeScriptData;
+struct ChallengeScript;
 typedef struct ChallengeScriptEntry {
     u32 unk0;
     ChallengeScriptData* data;
-    u8 _pad8[0x24];
+    s32 minimum, maximum;
+    s32 step, fineStep, coarseStep;
+    s32* value;
+    u32 buttons;
+    s32 target;
+    s32 (*select)(struct ChallengeScript* script, u16 buttons);
 } ChallengeScriptEntry;
 typedef struct ChallengeScript {
     ChallengeScriptData* data;

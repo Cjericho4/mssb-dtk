@@ -12,13 +12,55 @@ void fn_80011A60(void) {
 }
 
 // .text:0x80011B64 size:0x80
-void fn_80011B64(void) {
-    return;
+/* Release a slot's stadium and bat/glove attachments without freeing the animation slot. */
+void fn_80011B64(s32 slot) {
+    Gap8001196CStadiumObj* stadium;
+    Gap8001196CSubItemEntry* pair;
+    if (g_hugeAnimStruct.slotPtrs[slot] != NULL) {
+        stadium = g_hugeAnimStruct.slotPtrs[slot]->stadiumObj;
+        if (stadium != NULL) {
+            stadium->index1 = -1;
+            stadium->attachmentState = -2;
+            g_hugeAnimStruct.slotPtrs[slot]->stadiumObj = NULL;
+        }
+        pair = g_hugeAnimStruct.slotPtrs[slot]->subItems;
+        if (pair != NULL) {
+            pair->prevSlotKind = pair->slotKind;
+            pair->slotKind = -1;
+            pair->obj0.attachmentState = -2;
+            pair->obj1.attachmentState = -2;
+            g_hugeAnimStruct.slotPtrs[slot]->subItems = NULL;
+        }
+    }
 }
 
 // .text:0x80011BE4 size:0xC4
-void fn_80011BE4(void) {
-    return;
+/* Detach the slot's models, clear the animation slot, and release its ownership records. */
+void fn_80011BE4(s32 slot) {
+    Gap8001196CStadiumObj* stadium;
+    Gap8001196CSubItemEntry* pair;
+    s32 i;
+    if (g_hugeAnimStruct.slotPtrs[slot] != NULL) {
+        stadium = g_hugeAnimStruct.slotPtrs[slot]->stadiumObj;
+        if (stadium != NULL) {
+            stadium->index1 = -1;
+            stadium->attachmentState = -2;
+            g_hugeAnimStruct.slotPtrs[slot]->stadiumObj = NULL;
+        }
+        pair = g_hugeAnimStruct.slotPtrs[slot]->subItems;
+        if (pair != NULL) {
+            pair->prevSlotKind = pair->slotKind;
+            pair->slotKind = -1;
+            pair->obj0.attachmentState = -2;
+            pair->obj1.attachmentState = -2;
+            g_hugeAnimStruct.slotPtrs[slot]->subItems = NULL;
+        }
+        g_hugeAnimStruct.slotPtrs[slot]->unk25C = 0;
+    }
+    g_hugeAnimStruct.slotPtrs[slot] = NULL;
+    for (i = 0; i < 13; ++i) {
+        if (g_hugeAnimStruct.slotOwner[i] == slot) g_hugeAnimStruct.slotOwner[i] = -1;
+    }
 }
 
 // .text:0x80011CA8 size:0xA44
@@ -27,8 +69,25 @@ void fn_80011CA8(void) {
 }
 
 // .text:0x800126EC size:0x10C
-void fn_800126EC(void) {
-    return;
+/* Bind the chosen actor, geometry, optional skin and sub-item model from a relocated archive. */
+void fn_800126EC(Gap8001196CStadiumObj* obj, struct Gap8001196CTexArchive* texture, u8* parts) {
+    struct Gap8001196CActLayout* layout;
+    struct Gap8001196CGeoFile* geo;
+    Gap8001196CActorSlot* actorSlot;
+    actorSlot = &g_hugeAnimStruct.subItemActorEntries[obj->index0].slot;
+    layout = (struct Gap8001196CActLayout*)((u32*)obj->buf)[parts[0]];
+    geo = (struct Gap8001196CGeoFile*)((u32*)obj->buf)[parts[1]];
+    LoadActorLayout(layout);
+    convertGeometryAndSknHeader(geo, NULL);
+    haveActLayoutPointToGeoHeader(layout, geo);
+    fn_800BD190(geo, texture);
+    fn_800238E0(g_hugeAnimStruct.subItemActorEntries, obj->index0, obj->index0, layout);
+    if (((Gap8001196CRootHeader*)obj->buf)->geo != 0) {
+        fn_80025DDC((struct ItemAnimationArchive*)((u32*)obj->buf)[parts[2]]);
+        fn_80025C58((u8*)((u32*)obj->buf)[parts[2]], actorSlot);
+    }
+    obj->unk4 = (u8*)((u32*)obj->buf)[parts[3]];
+    fn_80025FFC((struct ItemAnimationArchive*)((u8*)((u32*)obj->buf)[parts[2]]), (struct ItemAnimationSelector*)&obj->unk4);
 }
 
 // .text:0x800127F8 size:0x398
@@ -85,11 +144,11 @@ static inline void finishSubItemLoad(u8* texture) {
     fn_800BD190(geo, (struct Gap8001196CTexArchive*)texture);
     fn_800238E0(g_hugeAnimStruct.subItemActorEntries, obj->index0, obj->index0, layout);
     if (((Gap8001196CRootHeader*)obj->buf)->geo != 0) {
-        fn_80025DDC((u8*)((u32*)obj->buf)[lbl_803CB7C4[2]]);
+        fn_80025DDC((struct ItemAnimationArchive*)((u32*)obj->buf)[lbl_803CB7C4[2]]);
         fn_80025C58((u8*)((u32*)obj->buf)[lbl_803CB7C4[2]], actorSlot);
     }
     obj->unk4 = (u8*)((u32*)obj->buf)[lbl_803CB7C4[3]];
-    fn_80025FFC((u8*)((u32*)obj->buf)[lbl_803CB7C4[2]], &obj->unk4);
+    fn_80025FFC((struct ItemAnimationArchive*)((u8*)((u32*)obj->buf)[lbl_803CB7C4[2]]), (struct ItemAnimationSelector*)&obj->unk4);
     g_subItemLoadObj = NULL;
 }
 
@@ -520,8 +579,18 @@ void fn_800145F8(s32 allCharacters) {
 }
 
 // .text:0x80014990 size:0x88
-void fn_80014990(void) {
-    return;
+/* Bind a stadium submodel to the character occupying this slot. */
+void fn_80014990(s32 slot, u8* model, u8* data) {
+    Gap8001196CAnim* anim;
+    Gap8001196CStadiumObj* obj;
+    if (slot < 0 || slot >= 13 || (anim = g_hugeAnimStruct.slotPtrs[slot]) == NULL) return;
+    obj = &lbl_80118220[slot];
+    anim->stadiumObj = obj;
+    obj->index0 = anim->charID;
+    obj->index1 = anim->slotKind;
+    obj->unk4 = data;
+    obj->unk30 = model;
+    fn_80025FFC((struct ItemAnimationArchive*)(model), (struct ItemAnimationSelector*)&obj->unk4);
 }
 
 // .text:0x80014A18 size:0x334
@@ -530,18 +599,70 @@ void fn_80014A18(void) {
 }
 
 // .text:0x80014D4C size:0x104
-void fn_80014D4C(void) {
-    return;
+/* Cache the batter's animation bank, selecting track 10 in practice and track 2 in other modes. */
+BOOL fn_80014D4C(s32 charID) {
+    s32 track;
+    if (charID < 0) return TRUE;
+    if (g_hugeAnimStruct.battingBankCharID == charID) return TRUE;
+    if (g_hugeAnimStruct.battingBankLoadState <= 1) {
+        if (g_d_GameSettings.mode == 2) track = charID * SUBFILE_TRACKS + 10;
+        else track = charID * SUBFILE_TRACKS + 2;
+        if (lbl_803C6CF8.allowLoad != 1) {
+            g_hugeAnimStruct.battingBankLoadState = 1;
+            return FALSE;
+        }
+        ARAMTransfer(&lbl_803CB790[track], g_hugeAnimStruct.battingBankCache, 0, NULL);
+        g_hugeAnimStruct.battingBankLoadState = 2;
+    } else if (lbl_803C6CF8.allowLoad == 1) {
+        g_hugeAnimStruct.battingBankCharID = charID;
+        g_hugeAnimStruct.battingBankLoadState = 0;
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // .text:0x80014E50 size:0xF0
-void fn_80014E50(void) {
-    return;
+/* Cache the batter's model. Load track 0 directly if the queued loader returns NULL. */
+BOOL fn_80014E50(s32 charID) {
+    s32 track;
+    if (charID < 0) return TRUE;
+    if (g_hugeAnimStruct.batterModelLoadState <= 1) {
+        track = charID * SUBFILE_TRACKS;
+        if (lbl_803C6CF8.allowLoad != 1) {
+            g_hugeAnimStruct.batterModelLoadState = 1;
+            return FALSE;
+        }
+        if (!fn_8002204C(charID, g_hugeAnimStruct.cachedBatterData)) {
+            ARAMTransfer(&lbl_803CB790[track], g_hugeAnimStruct.cachedBatterData, 0, NULL);
+        }
+        g_hugeAnimStruct.batterModelLoadState = 2;
+    } else if (!lbl_803716B8.loadBusy && lbl_803C6CF8.allowLoad == 1) {
+        g_hugeAnimStruct.cachedBatterCharID = charID;
+        g_hugeAnimStruct.batterModelLoadState = 0;
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // .text:0x80014F40 size:0xCC
-void fn_80014F40(void) {
-    return;
+/* Transfer the character's fielder model (track 1) into the cache for practice. */
+BOOL fn_80014F40(s32 charID) {
+    s32 track;
+    if (charID < 0) return TRUE;
+    if (g_hugeAnimStruct.fielderModelLoadState <= 1) {
+        track = charID * SUBFILE_TRACKS + 1;
+        if (lbl_803C6CF8.allowLoad != 1) {
+            g_hugeAnimStruct.fielderModelLoadState = 1;
+            return FALSE;
+        }
+        ARAMTransfer(&lbl_803CB790[track], g_hugeAnimStruct.cachedFielderData, 0, NULL);
+        g_hugeAnimStruct.fielderModelLoadState = 2;
+    } else if (lbl_803C6CF8.allowLoad == 1) {
+        g_hugeAnimStruct.cachedFielderCharID = charID;
+        g_hugeAnimStruct.fielderModelLoadState = 0;
+        return TRUE;
+    }
+    return FALSE;
 }
 
 /* fn_8001500C -- per-slot load state machine for the batter and runner slots (game side).
@@ -614,7 +735,7 @@ static inline u8 attachRunnerStadiumObject(s32 slotKind) {
             obj->index0 = charID;
             obj->index1 = slotKind;
             obj->unk4 = obj->buf;
-            fn_80025FFC(((Gap8001196CModelFile*)anim->fileBuffer)->unk10, &obj->unk4);
+            fn_80025FFC((struct ItemAnimationArchive*)(((Gap8001196CModelFile*)anim->fileBuffer)->unk10), (struct ItemAnimationSelector*)&obj->unk4);
             anim->stadiumObj = obj;
             lbl_803CBBFA = 0;
             done = 1;
@@ -724,7 +845,7 @@ static inline BOOL loadBatterAnimBank(s32 slot) {
         anim->animBank = g_hugeAnimStruct.batterAnimBank;
         ARAMTransfer(&lbl_803CB790[anim->charID * SUBFILE_TRACKS + 17], anim->animBank, 0, NULL);
     } else if (lbl_803C6CF8.allowLoad == 1) {
-        ANIMGet(anim->animBank);
+        ANIMGet((struct ANIMBank*)anim->animBank);
         return TRUE;
     }
     return FALSE;
@@ -748,7 +869,7 @@ static inline BOOL loadFielderAnimBank(s32 slot) {
             fn_80021BBC(anim->charID, anim->animBank);
         }
     } else if (lbl_803C6CF8.allowLoad == 1) {
-        ANIMGet(anim->animBank);
+        ANIMGet((struct ANIMBank*)anim->animBank);
         return TRUE;
     }
     return FALSE;
@@ -772,7 +893,7 @@ static inline u8 loadStadiumObject(u8 charID, s32 slot, Gap8001196CStadiumObj* o
         obj->index0 = charID;
         obj->index1 = slot;
         obj->unk4 = obj->buf;
-        fn_80025FFC(((Gap8001196CModelFile*)g_hugeAnimStruct.slots[slot].fileBuffer)->unk10, &obj->unk4);
+        fn_80025FFC((struct ItemAnimationArchive*)(((Gap8001196CModelFile*)g_hugeAnimStruct.slots[slot].fileBuffer)->unk10), (struct ItemAnimationSelector*)&obj->unk4);
         lbl_803CBBFA = 0;
         g_hugeAnimStruct.slots[slot].stadiumObj = obj;
         return 1;
@@ -939,7 +1060,7 @@ BOOL fn_80016B60(Gap8001196CAnim* anim) {
         g_hugeAnimStruct.bankLoadStep = 2;
     } else if (g_hugeAnimStruct.bankLoadStep == 2) {
         if (lbl_803C6CF8.allowLoad == 1) {
-            ANIMGet(anim->animBankA);
+            ANIMGet((struct ANIMBank*)anim->animBankA);
             g_hugeAnimStruct.bankLoadStep = 3;
         }
     } else if (g_hugeAnimStruct.bankLoadStep == 3) {
@@ -955,7 +1076,7 @@ BOOL fn_80016B60(Gap8001196CAnim* anim) {
         g_hugeAnimStruct.bankLoadStep = 4;
     } else if (g_hugeAnimStruct.bankLoadStep == 4) {
         if (lbl_803C6CF8.allowLoad == 1) {
-            ANIMGet(anim->animBankB);
+            ANIMGet((struct ANIMBank*)anim->animBankB);
             g_hugeAnimStruct.bankLoadStep = 5;
         }
     } else if (g_hugeAnimStruct.bankLoadStep == 5) {
@@ -969,7 +1090,7 @@ BOOL fn_80016B60(Gap8001196CAnim* anim) {
         g_hugeAnimStruct.bankLoadStep = 6;
     } else if (g_hugeAnimStruct.bankLoadStep == 6) {
         if (lbl_803C6CF8.allowLoad == 1) {
-            ANIMGet(anim->animBankC);
+            ANIMGet((struct ANIMBank*)anim->animBankC);
             anim->animBankD = g_hugeAnimStruct.animBanks[0].bankD;
             g_hugeAnimStruct.bankLoadStep = 9;
         }
@@ -986,7 +1107,7 @@ BOOL fn_80016B60(Gap8001196CAnim* anim) {
         g_hugeAnimStruct.bankLoadStep = 8;
     } else if (g_hugeAnimStruct.bankLoadStep == 8) {
         if (lbl_803C6CF8.allowLoad == 1) {
-            ANIMGet(anim->animBankD);
+            ANIMGet((struct ANIMBank*)anim->animBankD);
             g_hugeAnimStruct.bankLoadStep = 9;
         }
     } else if (g_hugeAnimStruct.bankLoadStep == 9) {
@@ -995,7 +1116,7 @@ BOOL fn_80016B60(Gap8001196CAnim* anim) {
         g_hugeAnimStruct.bankLoadStep = 10;
     } else if (g_hugeAnimStruct.bankLoadStep == 10) {
         if (lbl_803C6CF8.allowLoad == 1) {
-            ANIMGet(anim->animBank);
+            ANIMGet((struct ANIMBank*)anim->animBank);
             g_hugeAnimStruct.bankLoadStep = 0;
             return TRUE;
         }
@@ -1173,7 +1294,7 @@ s32 fn_80017340(s32 slot) {
         ARAMTransfer(&lbl_803CB790[track], anim->animBankB, 0, NULL);
         g_hugeAnimStruct.bankLoadStep = 1;
     } else if (lbl_803C6CF8.allowLoad == 1) {
-        ANIMGet(anim->animBankB);
+        ANIMGet((struct ANIMBank*)anim->animBankB);
         return 1;
     }
     return 0;
@@ -1315,7 +1436,7 @@ void fn_80017814(Gap8001196CAnim* anim, s32 index, s32 slotKind, void (*callback
     aux = (slotKind < 9) ? anim->animBankA : anim->animBankB;
     fn_8002399C(slot, anim->blockIndex, index, layout, aux, skn);
     if (((Gap8001196CRootHeader*)anim->fileBuffer)->unk10 != 0) {
-        fn_80025DDC((u8*)((Gap8001196CRootHeader*)anim->fileBuffer)->unk10);
+        fn_80025DDC((struct ItemAnimationArchive*)((Gap8001196CRootHeader*)anim->fileBuffer)->unk10);
         fn_80025C58((u8*)((Gap8001196CRootHeader*)anim->fileBuffer)->unk10, slot);
     }
     numBones = slot->actor->totalBones;
@@ -1808,8 +1929,13 @@ void challengeMapRelated(void) {
 }
 
 // .text:0x8001AAA4 size:0x4C
+/* Queue the challenge map task and reset its animation state. */
 void fn_8001AAA4(void) {
-    return;
+    Gap8001196CLoadTask* task = fn_800B0A5C_insertQueue(challengeMapRelated, 0);
+    task->unk14 = 0;
+    task->state->unk10 = 0;
+    g_hugeAnimStruct.unk_0x3082 = 0;
+    lbl_803CBBF0 = 0;
 }
 
 // .text:0x8001AAF0 size:0x20
@@ -1822,7 +1948,95 @@ void fn_8001AB10(void) {
     return;
 }
 
+#include "Dolphin/GX/GXTransform.h"
+
+typedef struct ShadowView {
+    Mtx44 projection;
+    Mtx viewMtx;
+    Vec eye;
+    Vec target;
+    Vec up;
+} ShadowView;
+
+typedef struct ShadowCameraEntry {
+    Vec eye;
+    Vec up;
+    Vec target;
+    u8 _pad24[0x1c];
+    Mtx viewMtx;
+    u8 _pad70[0x70];
+} ShadowCameraEntry;
+
+s32 fn_8003A538(void);
+void DrawShadows(u8 enable);
+void fn_800BEC00(BOOL enable);
+s32 fn_8005268C(void);
+ShadowView* fn_80052734(s32 index);
+void fn_800BEBCC(u8 index, Vec direction);
+void fn_800BD1E8(s32 index);
+u8 GetDrawShadows(void);
+void fn_800BE09C(void* table, ShadowCameraEntry* entry);
+void fn_800BF058(void (*callback)(void));
+void fn_800BDFE0(void* table);
+void fn_8003A4C8(void);
+void fn_800BDEA0(void);
+void GXInvalidateTexAll(void);
+extern const f32 lbl_803CC4B8;
+extern void (*lbl_803CBBF4)(void);
+
 // .text:0x8001AF98 size:0x268
+/* Draw actor shadows with the scene camera, then restore the game's viewport. */
 void fn_8001AF98(void) {
-    return;
+    ShadowCameraEntry entry;
+    f32 projection[7];
+    f32 viewport[6];
+    Vec direction;
+    u32 left, top, width, height;
+    BOOL alternate = g_d_GameSettings.mode == 6;
+
+    if (g_hugeAnimStruct.shadowsActive && fn_8003A538() == 0) {
+        DrawShadows(g_hugeAnimStruct.drawShadows);
+    } else {
+        DrawShadows(0);
+        return;
+    }
+
+    GXGetProjectionv(projection);
+    GXGetViewportv(viewport);
+    GXGetScissor(&left, &top, &width, &height);
+    fn_800BEC00(alternate);
+    if (alternate) {
+        f32 magnitude;
+        ShadowView* view = fn_80052734(fn_8005268C());
+        PSVECSubtract(&view->eye, &view->target, &direction);
+        direction.y = 2.0f * -direction.y;
+        magnitude = PSVECMag(&direction);
+        if (magnitude != lbl_803CC4B8) {
+            PSVECNormalize(&direction, &direction);
+            fn_800BEBCC(0, direction);
+        }
+    } else {
+        fn_800BD1E8(0);
+    }
+
+    if (GetDrawShadows()) {
+        entry.eye = fn_80052734(0)->eye;
+        entry.target = fn_80052734(0)->target;
+        entry.up = fn_80052734(0)->up;
+        PSMTXCopy(fn_80052734(0)->viewMtx, entry.viewMtx);
+        fn_800BE09C(g_hugeAnimStruct.actorEntries, &entry);
+        fn_800BF058(fn_8001AB10);
+        fn_800BDFE0(g_hugeAnimStruct.actorEntries);
+        if (g_hugeAnimStruct.unk308C != NULL) g_hugeAnimStruct.unk308C();
+        if (alternate) fn_8003A4C8();
+        else fn_800BDEA0();
+    }
+    if (lbl_803CBBF4 != NULL) {
+        lbl_803CBBF4();
+        lbl_803CBBF4 = NULL;
+    }
+    GXSetScissor(left, top, width, height);
+    GXSetViewportv(viewport);
+    GXSetProjectionv(projection);
+    GXInvalidateTexAll();
 }

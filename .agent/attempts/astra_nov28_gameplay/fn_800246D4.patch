@@ -1,0 +1,66 @@
+diff --git a/include/Unknown/gap_8002244C.h b/include/Unknown/gap_8002244C.h
+index e13764d5..66413447 100644
+--- a/include/Unknown/gap_8002244C.h
++++ b/include/Unknown/gap_8002244C.h
+@@ -228,7 +228,12 @@ void SetDisplayStateTexture(struct TextureHeader* tex, s32 map, s32 tlut);
+ typedef struct Gap8002244CProjectedUV { f32 s, t; } Gap8002244CProjectedUV;
+ void PSMTX44MultVec(const Mtx44 m, const Vec* src, Vec* dst);
+ void fn_800245EC(Mtx44 projection, Mtx view, Vec* vertices, Gap8002244CProjectedUV* uv, s32 count, s32 direction);
+-void fn_800246D4(void);
++typedef s32 (*Gap8002244CCompare)(void*, void*);
++void* fn_800ACF34(u32 alignment, u32 size);
++void fn_800ACF14(void* allocation);
++void* memmove(void* destination, const void* source, u32 size);
++void* memcpy(void* destination, const void* source, u32 size);
++void fn_800246D4(Gap8002244CCompare compare, u8* input, u8* output, s32 size, s32 count);
+ void fn_800247E4(void);
+ void challengeStarRelatedInd(void);
+ void multBottomBits_asFloat(void);
+diff --git a/src/Unknown/gap_8002244C.c b/src/Unknown/gap_8002244C.c
+index a00662af..c8ae379a 100644
+--- a/src/Unknown/gap_8002244C.c
++++ b/src/Unknown/gap_8002244C.c
+@@ -789,8 +789,41 @@ void fn_800245EC(Mtx44 projection, Mtx view, Vec* vertices, Gap8002244CProjected
+ }
+ 
+ // .text:0x800246D4 size:0x110
+-void fn_800246D4(void) {
+-    return;
++/* Insert each input element into a sorted work buffer, then copy the result out. */
++void fn_800246D4(Gap8002244CCompare compare, u8* input, u8* output, s32 size, s32 count) {
++    s32 lower, upper, middle, offset, tail;
++    u8* sorted;
++    s32 remaining;
++    s32 sortedCount;
++    s32 bytes = size * count;
++    sorted = fn_800ACF34(32, bytes);
++    remaining = count;
++    sortedCount = 0;
++
++    while (remaining--) {
++        upper = sortedCount;
++        lower = 0;
++        while (lower != upper) {
++            s32 result;
++            middle = lower + (upper - lower) / 2;
++            result = compare(input, sorted + middle * size);
++            if (result == 0) {
++                lower = middle;
++                break;
++            }
++            if (result < 0) upper = middle;
++            else lower = middle + 1;
++        }
++        offset = lower * size;
++        tail = sortedCount - lower;
++        if (tail)
++            memmove(sorted + offset + size, sorted + offset, tail * size);
++        memcpy(sorted + offset, input, size);
++        input += size;
++        ++sortedCount;
++    }
++    memcpy(output, sorted, bytes);
++    fn_800ACF14(sorted);
+ }
+ 
+ // .text:0x800247E4 size:0x5C

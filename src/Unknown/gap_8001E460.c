@@ -2239,8 +2239,27 @@ void fn_800203E0(u8 request, s8 unk14) {
 }
 
 // .text:0x800204CC size:0xD0
-void changeScene(void) {
-    return;
+/* Queue the requested resource scene, retaining the active scene family where appropriate. */
+void changeScene(s32 scene, s32 transition) {
+    if ((u8)scene == 7) {
+        lbl_8037169C.requested = transition;
+        lbl_8037169C.state = 7;
+        fn_800B0A5C_insertQueue(fn_80020624, 2);
+        return;
+    }
+    if ((u8)scene == 1 || (u8)scene == 6 || (u8)scene == 13) {
+        if (lbl_8037169C.state >= 4 && lbl_8037169C.state <= 6) {
+            scene = 6;
+        } else if (lbl_8037169C.state >= 10 && lbl_8037169C.state <= 12) {
+            scene = 10;
+        } else if (lbl_8037169C.state >= 13 && lbl_8037169C.state <= 15) {
+            scene = 13;
+        } else {
+            scene = 1;
+        }
+    }
+    lbl_8037169C.unk11 = scene;
+    lbl_8037169C.requested = transition;
 }
 
 // .text:0x8002059C size:0x88
@@ -2457,8 +2476,19 @@ void fn_800215F8(Gap8001E460Load* load) {
 }
 
 // .text:0x80021650 size:0xA8
-void fn_80021650(void) {
-    return;
+/* Finish a sound group load, relocate its archive, and mark the request ready. */
+void fn_80021650(s32 unused, Gap8001E460Resource* resource, Gap8001E460Load* load) {
+    s32 index = load->index;
+    lbl_800EF808.resources[index] = resource;
+    resource = lbl_800EF808.resources[index];
+    resource->project += (u32)resource;
+    resource->sdir += (u32)resource;
+    resource->pool += (u32)resource;
+    resource->end = (Gap8001E460Resource*)((u8*)resource->end + (u32)resource);
+    load->complete(load, resource, &lbl_800EF808);
+    resource = lbl_800EF808.resources[index];
+    fn_800ACF78(resource, (u32)resource->end - (u32)resource);
+    load->sub->unk10 = 1;
 }
 
 // .text:0x800216F8 size:0x60

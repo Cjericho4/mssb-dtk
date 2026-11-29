@@ -1,4 +1,8 @@
 #include "Unknown/gap_800B993C.h"
+#include "string.h"
+#include "stl/math.h"
+#include "Dolphin/GX/GXGeometry.h"
+#include "Dolphin/GX/GXTev.h"
 
 // .text:0x800B993C size:0xC
 void fn_800B993C(void) {
@@ -33,8 +37,15 @@ void SetFogNone(void) {
 }
 
 // .text:0x800B99C4 size:0x6C
-void SetFog(void) {
-    return;
+// Caches the fog settings and applies them to the graphics processor.
+void SetFog(u32 type, Gap800B993CColor color, f32 start, f32 end, f32 nearZ, f32 farZ) {
+    lbl_80111700.type = type;
+    lbl_80111700.start = start;
+    lbl_80111700.end = end;
+    lbl_80111700.nearZ = nearZ;
+    lbl_80111700.farZ = farZ;
+    lbl_80111700.color = color;
+    GXSetFog(lbl_80111700.type, lbl_80111700.start, lbl_80111700.end, lbl_80111700.nearZ, lbl_80111700.farZ, lbl_80111700.color);
 }
 
 // .text:0x800B9A30 size:0x6C
@@ -49,13 +60,13 @@ void SetFogNoneAgain(void) {
 }
 
 // .text:0x800B9A9C size:0xC
-void fn_800B9A9C(s32 a, f32 b) {
+void fn_800B9A9C(u32 a, f32 b) {
     lbl_803CC21C = a;
     lbl_803CC218 = b;
 }
 
 // .text:0x800B9AA8 size:0x8
-void fn_800B9AA8(s32 value) {
+void fn_800B9AA8(Gap800B993CLight* value) {
     lbl_803CC1F0 = value;
 }
 
@@ -65,13 +76,197 @@ void fn_800B9AB0(void) {
 }
 
 // .text:0x800B9EA8 size:0x5A4
-void fn_800B9EA8(void) {
-    return;
+extern u32 lbl_803CBB58;
+extern const Gap800B993CVec lbl_800E7E78;
+void PSMTXMultVecSR(f32 mtx[3][4], const Gap800B993CVec* in, Gap800B993CVec* out);
+f32 PSVECDotProduct(const Gap800B993CVec* a, const Gap800B993CVec* b);
+f32 PSVECMag(const Gap800B993CVec* v);
+void PSVECNormalize(const Gap800B993CVec* in, Gap800B993CVec* out);
+void PSVECCrossProduct(const Gap800B993CVec* a, const Gap800B993CVec* b, Gap800B993CVec* out);
+void PSMTXRotAxisRad(f32 mtx[3][4], const Gap800B993CVec* axis, f32 angle);
+void PSMTXScale(f32 mtx[3][4], f32 x, f32 y, f32 z);
+void PSMTXTrans(f32 mtx[3][4], f32 x, f32 y, f32 z);
+void GXLoadTexMtxImm(const f32 mtx[3][4], u32 id, GXTexMtxType type);
+
+s32 fn_800B9EA8(u32 mode, Gap800B993CObj* obj, GeoDisplayStateList* state, u32* stage,
+                u32* coord, u32* map, u32* channel, f32 view[3][4]) {
+    f32 modelView[3][4], scratch[3][4], translate[3][4], normal[3][4], offset[3][4];
+    Gap800B993CVec direction, axis;
+    Gap800B993CVec forward = lbl_800E7E78;
+    GXColor konst;
+    GXTexGenSrc source = GX_TG_NRM;
+    GXTevColorArg color;
+    GXTevAlphaArg alpha;
+    GXTevColorArg factor;
+    f32 dot, scale;
+    if (!lbl_803CBB58) {
+        return -1;
+    }
+    if (obj == NULL || obj->lighting == NULL || lbl_803CC1F0 == NULL || state == NULL) {
+        return -1;
+    }
+    PSMTXIdentity(normal);
+    PSMTXIdentity(offset);
+    PSMTXConcat(view, obj->worldMatrix, modelView);
+    PSMTXInverse(modelView, scratch);
+    PSMTXTranspose(scratch, modelView);
+    PSMTXMultVecSR(view, &lbl_803CC1F0->direction, &direction);
+    dot = PSVECDotProduct(&direction, &forward);
+    if (dot == -1.0f) {
+        PSMTXScale(normal, 0.0f, 0.0f, 0.0f);
+        PSMTXScale(offset, 0.0f, 0.0f, 0.0f);
+    } else {
+        direction.x = -direction.x;
+        direction.y = -direction.y;
+        direction.z = -direction.z;
+        if (PSVECMag(&direction) == 0.0f) {
+            return -1;
+        }
+        PSVECNormalize(&direction, &direction);
+        if (dot == 1.0f) {
+            PSMTXIdentity(scratch);
+        } else {
+            PSVECCrossProduct(&direction, &forward, &axis);
+            if (PSVECMag(&axis) == 0.0f) {
+                PSMTXIdentity(scratch);
+            } else {
+                PSMTXRotAxisRad(scratch, &axis, (f32)acos(PSVECDotProduct(&forward, &direction)));
+            }
+        }
+        PSMTXConcat(scratch, modelView, normal);
+        scale = lbl_803CC21C ? lbl_803CC218 : (f32)(state->materialSetting & 127) / 100.0f;
+        scale = 0.5f * (0.5f - scale) + 0.75f;
+        PSMTXScale(scratch, scale, -scale, 0.0f);
+        PSMTXTrans(translate, 0.5f, 0.5f, 1.0f);
+        PSMTXConcat(translate, scratch, offset);
+    }
+    if (mode == 5) {
+        *channel = GX_COLOR0A0;
+        color = GX_CC_RASC;
+        alpha = GX_CA_RASA;
+    } else {
+        *channel = GX_COLOR_NULL;
+        color = GX_CC_CPREV;
+        alpha = GX_CA_APREV;
+    }
+    if (obj->layoutFlags) {
+        konst.r = konst.g = konst.b = konst.a = obj->layoutFlags;
+        factor = GX_CC_KONST;
+        GXSetTevKColor(GX_KCOLOR0, konst);
+        GXSetTevKColorSel(*stage, GX_TEV_KCSEL_K0);
+    } else {
+        factor = GX_CC_APREV;
+    }
+    if (obj->lighting->normals.compCount == 2) {
+        source = GX_TG_BINRM;
+    }
+    GXLoadTexMtxImm(normal, GX_TEXMTX0 + *map * 3, GX_MTX3x4);
+    GXLoadTexMtxImm(offset, GX_PTTEXMTX0 + *map * 3, GX_MTX3x4);
+    if (state->textureSetting == 0) {
+        GXSetTexCoordGen2(*coord, GX_TG_MTX2X4, source, GX_TEXMTX0 + *map * 3, GX_TRUE, GX_PTTEXMTX0 + *map * 3);
+        GXSetTevOrder(*stage, *coord, *map, *channel);
+        GXSetTevColorIn(*stage, GX_CC_ZERO, GX_CC_TEXC, factor, color);
+        GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn(*stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, alpha);
+        GXSetTevAlphaOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        (*stage)++;
+        (*coord)++;
+        (*map)++;
+    } else {
+        u32 nextMap = *map + 1;
+        GXSetTexCoordGen2(*coord, GX_TG_MTX3X4, GX_TG_TEX0 + nextMap, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+        GXSetTevOrder(*stage, *coord, nextMap, GX_COLOR0A0);
+        GXSetTevColorIn(*stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+        GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
+        GXSetTevAlphaIn(*stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
+        GXSetTevAlphaOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
+        (*stage)++;
+        (*coord)++;
+        GXSetTexCoordGen2(*coord, GX_TG_MTX2X4, source, GX_TEXMTX0 + *map * 3, GX_TRUE, GX_PTTEXMTX0 + *map * 3);
+        GXSetTevOrder(*stage, *coord, *map, GX_COLOR_NULL);
+        GXSetTevColorIn(*stage, color, GX_CC_TEXC, GX_CC_C0, GX_CC_ZERO);
+        GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn(*stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, alpha);
+        GXSetTevAlphaOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        (*stage)++;
+        (*coord)++;
+        *map += 2;
+    }
+    return 0;
 }
 
 // .text:0x800BA44C size:0x3FC
-void fn_800BA44C(void) {
-    return;
+extern char lbl_800E7E84[], lbl_800E7EE4[];
+extern const f32 lbl_803CD038;
+
+/* Default user TEV modes: add, subtract, or angular environment mapping. */
+void fn_800BA44C(s32 mode, Gap800B993CObj* obj, f32 view[3][4], u8* numStages, u8* numTextures) {
+    GXTevStageID stage;
+    GXTexCoordID coord;
+    GXTexMapID map;
+    GXTevColorArg color;
+    GXChannelID channel;
+    GXTevAlphaArg alpha;
+    if (obj->unk17) {
+        OSReport(lbl_800E7E84);
+        return;
+    }
+    map = coord = stage = *numTextures;
+    if ((s32)stage == 0) {
+        color = GX_CC_RASC;
+        alpha = GX_CA_RASA;
+        channel = GX_COLOR0A0;
+    } else {
+        color = GX_CC_CPREV;
+        alpha = GX_CA_APREV;
+        channel = GX_COLOR_NULL;
+    }
+    switch (mode) {
+    case 9:
+        GXSetTevOrder(stage, coord, map, channel);
+        GXSetTevColorIn(stage, GX_CC_TEXC, GX_CC_ZERO, GX_CC_ZERO, color);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, alpha);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        break;
+    case 10:
+        GXSetTevOrder(stage, coord, map, channel);
+        GXSetTevColorIn(stage, GX_CC_TEXC, GX_CC_ZERO, GX_CC_ZERO, color);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, alpha);
+        GXSetTevColorOp(stage, GX_TEV_SUB, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        break;
+    case 11: {
+        f32 x = view[2][0];
+        f32 y = view[2][1];
+        if (x == 0.0f && y == 0.0f) {
+            GXSetTexCoordGen2(coord, GX_TG_MTX3X4, GX_TG_TEX0 + *numTextures, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+        } else {
+            f32 mtx[3][4];
+            f32 angle = lbl_803CD038 * (f32)asin(y / dolsqrtf2(x*x + y*y));
+            if (x < 0.0f) {
+                angle = 0.5f - angle;
+            }
+            PSMTXIdentity(mtx);
+            mtx[0][0] = 2.0f;
+            mtx[0][3] = -angle;
+            GXLoadTexMtxImm(mtx, GX_TEXMTX0 + *numTextures * 3, GX_MTX3x4);
+            GXSetTexCoordGen2(coord, GX_TG_MTX2X4, GX_TG_TEX0 + *numTextures, GX_TEXMTX0 + *numTextures * 3,
+                              GX_FALSE, GX_PTIDENTITY);
+        }
+        GXSetTevOrder(stage, coord, map, channel);
+        GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_TEXC, GX_CC_APREV, color);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_KONST);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        break;
+    }
+    default:
+        OSReport(lbl_800E7EE4, mode);
+        return;
+    }
+    (*numStages)++;
+    (*numTextures)++;
 }
 
 // .text:0x800BA848 size:0x12E4
@@ -160,7 +355,52 @@ void DOSetWorldMatrix(Gap800B993CObj* obj, f32 matrix[3][4]) {
 // .text:0x800BC860 size:0x258
 #pragma dont_inline on
 void InitDisplayObjWithLayout(Gap800B993CObj* obj, Gap800B993CPart* part) {
-    return;
+    u16 i;
+    if (part->positions) {
+        obj->positions = _OSAllocFromHeap(32, sizeof(*obj->positions));
+        *obj->positions = *part->positions;
+    } else {
+        obj->positions = NULL;
+    }
+    if (part->colors) {
+        obj->colors = _OSAllocFromHeap(32, sizeof(*obj->colors));
+        *obj->colors = *part->colors;
+    } else {
+        obj->colors = NULL;
+    }
+    if (part->textures && part->textureCount) {
+        obj->textures = _OSAllocFromHeap(32, part->textureCount * sizeof(*obj->textures));
+        obj->textureCount = part->textureCount;
+        for (i = 0; i < part->textureCount; i++) {
+            obj->textures[i] = part->textures[i];
+        }
+    } else {
+        obj->textures = NULL;
+        obj->textureCount = 0;
+    }
+    if (part->lighting) {
+        obj->lighting = _OSAllocFromHeap(32, sizeof(*obj->lighting));
+        *obj->lighting = *part->lighting;
+    } else {
+        obj->lighting = NULL;
+    }
+    if (part->display) {
+        obj->display = _OSAllocFromHeap(32, sizeof(*obj->display));
+        *obj->display = *part->display;
+    } else {
+        obj->display = NULL;
+    }
+    obj->enabled = 1;
+    PSMTXIdentity(obj->worldMatrix);
+    obj->unk4C = 0;
+    obj->unk50 = 0;
+    obj->layoutFlags = part->flags;
+    memcpy(&obj->bounds[0][1], &part->bounds[0][1], sizeof(f32));
+    memcpy(&obj->bounds[0][0], &part->bounds[0][0], sizeof(f32));
+    memcpy(&obj->bounds[1][1], &part->bounds[1][1], sizeof(f32));
+    memcpy(&obj->bounds[1][0], &part->bounds[1][0], sizeof(f32));
+    memcpy(&obj->bounds[2][1], &part->bounds[2][1], sizeof(f32));
+    memcpy(&obj->bounds[2][0], &part->bounds[2][0], sizeof(f32));
 }
 #pragma dont_inline reset
 
@@ -278,8 +518,8 @@ void convertGeometryAndSknHeader(Gap800B993CGeoFile* file, Gap800B993CSkin* skin
 void fn_800BCDBC(Gap800B993CModel* model) {
     s32 i;
     for (i = model->count - 1; i >= 0; i--) {
-        if (model->parts[i].part->entries != NULL) {
-            fn_800ACFB0((Gap800B993CAllocation*)model->parts[i].part->entries);
+        if (model->parts[i].part->textures != NULL) {
+            fn_800ACFB0((Gap800B993CAllocation*)model->parts[i].part->textures);
         }
     }
     fn_800ACFB0((Gap800B993CAllocation*)model->parts[0].part);
@@ -291,8 +531,67 @@ void fn_800BCE38(void) {
 }
 
 // .text:0x800BCEF8 size:0x298
-void fn_800BCEF8(void) {
-    return;
+void* fn_800BCEF8(GeoLayout* layout, Gap800B993CObj* obj) {
+    void* skinPositions = NULL;
+    s32 i;
+    if (layout->positionData) {
+        obj->positions = (GeoRelocArray*)((u32)layout + layout->positionData);
+        obj->positions->array = (u32)layout + obj->positions->array;
+        if (obj->positions->compCount == 6) {
+            skinPositions = (void*)obj->positions->array;
+        }
+    } else {
+        obj->positions = NULL;
+    }
+    if (layout->colorData) {
+        obj->colors = (GeoRelocArray*)((u32)layout + layout->colorData);
+        obj->colors->array = (u32)layout + obj->colors->array;
+    } else {
+        obj->colors = NULL;
+    }
+    if (layout->textureData && layout->numTextureChannels) {
+        obj->textures = (GeoTextureData*)_OSAllocFromHeap(32, layout->numTextureChannels * sizeof(*obj->textures));
+        obj->textureCount = layout->numTextureChannels;
+        for (i = 0; i < layout->numTextureChannels; i++) {
+            obj->textures[i] = *(GeoTextureData*)((u32)&((GeoTextureData*)layout->textureData)[i] + (u32)layout);
+            obj->textures[i].textureCoordArray = (u32)layout + obj->textures[i].textureCoordArray;
+        }
+    } else {
+        obj->textures = NULL;
+        obj->textureCount = 0;
+    }
+    if (layout->lightingData) {
+        obj->lighting = (GeoLightingData*)((u32)layout + layout->lightingData);
+        obj->lighting->normals.array = (u32)layout + obj->lighting->normals.array;
+    } else {
+        obj->lighting = NULL;
+    }
+    if (layout->displayData) {
+        obj->display = (GeoDisplayData*)((u32)layout + layout->displayData);
+        obj->display->primitiveBank = (u32)layout + obj->display->primitiveBank;
+        obj->display->displayStateList = (u32)layout + obj->display->displayStateList;
+        for (i = 0; i < obj->display->numStateEntries; i++) {
+            GeoDisplayStateList* states = (GeoDisplayStateList*)obj->display->displayStateList;
+            if (states[i].primitiveList) {
+                states[i].primitiveList = (u32)layout + states[i].primitiveList;
+            }
+        }
+    } else {
+        obj->display = NULL;
+    }
+    obj->layoutFlags = layout->flags;
+    obj->enabled = 1;
+    obj->unk17 = 0;
+    obj->render = fn_800BA44C;
+    obj->unk4C = 0;
+    obj->unk50 = 0;
+    memcpy(&obj->bounds[0][1], &layout->bounds[0][1], sizeof(f32));
+    memcpy(&obj->bounds[0][0], &layout->bounds[0][0], sizeof(f32));
+    memcpy(&obj->bounds[1][1], &layout->bounds[1][1], sizeof(f32));
+    memcpy(&obj->bounds[1][0], &layout->bounds[1][0], sizeof(f32));
+    memcpy(&obj->bounds[2][1], &layout->bounds[2][1], sizeof(f32));
+    memcpy(&obj->bounds[2][0], &layout->bounds[2][0], sizeof(f32));
+    return skinPositions;
 }
 
 // .text:0x800BD190 size:0x58
@@ -300,8 +599,8 @@ void fn_800BD190(Gap800B993CModel* model, u32 value) {
     u32 i;
     s32 j;
     for (i = 0; i < model->count; i++) {
-        for (j = 0; j < model->parts[i].part->count; j++) {
-            model->parts[i].part->entries[j].value = value;
+        for (j = 0; j < model->parts[i].part->textureCount; j++) {
+            model->parts[i].part->textures[j].texturePalette = value;
         }
     }
 }

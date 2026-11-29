@@ -1,0 +1,78 @@
+diff --git a/src/C3/control/control.c b/src/C3/control/control.c
+index c116a0ba..94490fee 100644
+--- a/src/C3/control/control.c
++++ b/src/C3/control/control.c
+@@ -540,16 +540,64 @@ void CTRLBuildInverseMatrix(Control *control, Mtx m) {
+     }
+ }
+ 
+-void fn_800B84AC(Control *control, Control *r3, Control *r4, float f1)
+-{
+-    Quaternion q1 = r3->controlParams.q;
+-    if (f1 >= 0.0)
+-    {
+-        control->controlParams.q = q1;
++extern s32 lbl_803CC1E8;
++
++void fn_800B84AC(Control* dst, Control* from, Control* to, f32 weight) {
++    f32 remaining = 1.0f - weight;
++    Quaternion* outRotation = &dst->controlParams.srt.r;
++    Quaternion* fromRotation;
++    Quaternion* toRotation = &to->controlParams.srt.r;
++    Quaternion flipped;
++    s32 i;
++
++    if (weight >= 1.0f || from == NULL || from->type != to->type) {
++        *(ControlExt*)dst = *(ControlExt*)to;
++        return;
++    }
++    fromRotation = &from->controlParams.srt.r;
++    dst->type = to->type;
++    if (from->type & CTRL_ROT_QUAT) {
++        if (PSQUATDotProduct(fromRotation, toRotation) >= 0.0f) {
++            C_QUATSlerp(fromRotation, toRotation, outRotation, weight);
++        } else {
++            PSQUATScale(fromRotation, -1.0f, &flipped);
++            C_QUATSlerp(&flipped, toRotation, outRotation, weight);
++        }
++    } else if (from->type & CTRL_ROT_EULER) {
++        f32* first = &fromRotation->x;
++        f32* second = &toRotation->x;
++        f32* out = &outRotation->x;
++        for (i = 0; i < 3; i++, first++, second++, out++) {
++            f32 delta = *first - *second;
++            if (delta > 180.0f) {
++                *first -= 360.0f;
++            } else if (delta < -180.0f) {
++                *second -= 360.0f;
++            }
++            *out = weight * *second + remaining * *first;
++        }
++    } else {
++        *outRotation = *toRotation;
++    }
++    if (lbl_803CC1E8 && (from->type & CTRL_SCALE)) {
++        dst->controlParams.srt.s.x = to->controlParams.srt.s.x * weight + from->controlParams.srt.s.x * remaining;
++        dst->controlParams.srt.s.y = to->controlParams.srt.s.y * weight + from->controlParams.srt.s.y * remaining;
++        dst->controlParams.srt.s.z = to->controlParams.srt.s.z * weight + from->controlParams.srt.s.z * remaining;
++        dst->controlParams.q.x = to->controlParams.q.x * weight + from->controlParams.q.x * remaining;
++        dst->controlParams.q.y = to->controlParams.q.y * weight + from->controlParams.q.y * remaining;
++        dst->controlParams.q.z = to->controlParams.q.z * weight + from->controlParams.q.z * remaining;
++        dst->controlParams.q.w = to->controlParams.q.w * weight + from->controlParams.q.w * remaining;
++    } else {
++        dst->controlParams.srt.s = to->controlParams.srt.s;
++        dst->controlParams.q = to->controlParams.q;
++    }
++    if (from->type & CTRL_TRANS) {
++        dst->controlParams.srt.t.x = to->controlParams.srt.t.x * weight + from->controlParams.srt.t.x * remaining;
++        dst->controlParams.srt.t.y = to->controlParams.srt.t.y * weight + from->controlParams.srt.t.y * remaining;
++        dst->controlParams.srt.t.z = to->controlParams.srt.t.z * weight + from->controlParams.srt.t.z * remaining;
++    } else {
++        dst->controlParams.srt.t = to->controlParams.srt.t;
+     }
+-
+-    PSQUATDotProduct(0,0);
+-    C_QUATSlerp(0, 0, 0, 0);
+ }
+ 
+ void CTRL_SetQuatUnk(Control *control, float x, float y, float z, float w)

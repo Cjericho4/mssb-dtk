@@ -1,0 +1,94 @@
+diff --git a/include/challenge/rep_7BF0.h b/include/challenge/rep_7BF0.h
+index 7c334151..84caa7f6 100644
+--- a/include/challenge/rep_7BF0.h
++++ b/include/challenge/rep_7BF0.h
+@@ -21,6 +21,15 @@ extern Rep7BF0Unk471BC lbl_1_bss_471BC;
+ typedef struct Rep7BF0View471D8 {
+     union {
+         Rep7978Camera camera;
++        struct {
++            Vec point[2];
++            u8 _pad18[0x10];
++            f32 scale;
++            u8 _pad2C[0x2C];
++            Mtx model, basis;
++            u8 _padB8[0x4C];
++            Vec vector;
++        } bat;
+         struct {
+             u8 _pad0[0x50];
+             f32 frame;
+diff --git a/src/challenge/rep_7BF0.c b/src/challenge/rep_7BF0.c
+index 7af57923..8d373015 100644
+--- a/src/challenge/rep_7BF0.c
++++ b/src/challenge/rep_7BF0.c
+@@ -1,4 +1,6 @@
+ #include "challenge/rep_7BF0.h"
++#include "Dolphin/gx.h"
++#include "Dolphin/GX/GXHardware.h"
+ #pragma pool_data on
+ /* The bat simulation editor addresses all of its initialized tables from one base. */
+ extern ChallengeScriptData lbl_1_rodata_7C40, lbl_1_rodata_7C4C, lbl_1_rodata_7C64, lbl_1_rodata_7C84;
+@@ -202,15 +204,59 @@ void fn_1_28C34(ChallengeScript* script, s32 mode, ChallengeScriptData* data) {
+     }
+ }
+ 
+-#pragma pool_data off
++extern Rep7BF0View471D8 lbl_1_bss_47068;
++void gOz_GXSetTexture(s32 map, s32 mode, s32 flags);
+ 
++extern const f32 lbl_1_rodata_7DF8, lbl_1_rodata_7DFC, lbl_1_rodata_7E18;
+ // .text:0x00028CE8 size:0x374
++/* Draw the bat simulation axes and the indexed cube scaled to the bat dimensions. */
+ void fn_1_28CE8(DrawingSceneStruct* scene) {
+-    return;
++    Mtx model;
++    Vec result;
++    f32 radius = lbl_1_data_11300.bounds[2] / lbl_1_rodata_7E18;
++    PSMTXScale(model, radius, radius, lbl_1_data_11300.bounds[0] / lbl_1_rodata_7E18);
++    PSMTXConcat(lbl_1_bss_47068.bat.model, model, model);
++    PSMTXConcat(lbl_1_bss_471D8.camera.view, model, model);
++    GXLoadPosMtxImm(model, 0);
++    GXSetCurrentMtx(0);
++    gOz_GXSetTexture(4, 0, 0);
++    GXBegin(GX_LINES, GX_VTXFMT0, 6);
++    GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.u32 = 0xFF0000FF;
++    GXWGFifo.f32 = lbl_1_rodata_7DFC; GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.u32 = 0xFF0000FF;
++    GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.u32 = 0x00FF00FF;
++    GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.f32 = lbl_1_rodata_7DFC; GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.u32 = 0x00FF00FF;
++    GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.u32 = 0x0000FFFF;
++    GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.f32 = lbl_1_rodata_7DF8; GXWGFifo.f32 = lbl_1_rodata_7DFC; GXWGFifo.u32 = 0x0000FFFF;
++    GXClearVtxDesc();
++    GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
++    GXSetVtxDesc(GX_VA_CLR0, GX_INDEX8);
++    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
++    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
++    GXSetArray(GX_VA_POS, batPreviewCorners, sizeof(Vec));
++    GXSetArray(GX_VA_CLR0, batPreviewFaceColors, sizeof(u32));
++    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
++    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
++    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3X4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
++    GXSetNumChans(1);
++    GXSetNumTexGens(0);
++    GXSetNumTevStages(1);
++    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
++    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
++    GXSetCullMode(GX_CULL_BACK);
++    GXCallDisplayList(&batPreviewDisplayList[2], 64);
++    PSMTXMultVec(lbl_1_bss_47068.bat.model, &lbl_1_bss_47068.bat.point[0], &result);
++    PSMTXMultVec(lbl_1_bss_47068.bat.model, &lbl_1_bss_47068.bat.point[1], &result);
++    PSVECCrossProduct(&lbl_1_bss_47068.bat.point[0], &lbl_1_bss_47068.normal, &result);
++    PSMTXMultVec(lbl_1_bss_47068.bat.basis, &result, &result);
++    PSVECCrossProduct(&lbl_1_bss_47068.bat.point[1], &lbl_1_bss_47068.normal, &result);
++    PSMTXMultVec(lbl_1_bss_47068.bat.basis, &result, &result);
++    PSVECScale(&lbl_1_bss_47068.bat.vector, lbl_1_bss_47068.bat.scale, &result);
+ }
+ 
++#pragma pool_data off
++
+ // .text:0x0002905C size:0x300
+-extern Rep7BF0View471D8 lbl_1_bss_47068;
++
+ struct ChallengeTransformScript;
+ extern struct ChallengeTransformScript lbl_1_data_1133C;
+ void fn_800383BC(Rep7BF0View471D8* view);

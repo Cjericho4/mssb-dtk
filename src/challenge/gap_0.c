@@ -5,14 +5,38 @@ void fn_1_0(ANIMBank* animBank) {
     ANIMGet(animBank);
 }
 
+void convertTextureHeader(void* texture);
+void LoadActorLayout(void* layout);
+void convertGeometryAndSknHeader(void* geometry, void* skin);
+void haveActLayoutPointToGeoHeader(void* layout, void* geometry);
+void fn_80025DDC(void* attachment);
+static inline void relocateChallengeBundle(u32* table, s32 count) {
+    u32* entry = table;
+    s32 i;
+    for (i = 0; i < count; i++) {
+        if (*entry) *entry += (u32)table;
+        entry++;
+    }
+}
+static inline void loadChallengeBundle(ChallengeAssetBundle* bundle) {
+    relocateChallengeBundle((u32*)bundle, 5);
+    convertTextureHeader((void*)bundle->texture);
+    LoadActorLayout((void*)bundle->layout);
+    convertGeometryAndSknHeader((void*)bundle->geometry, (void*)bundle->skin);
+    haveActLayoutPointToGeoHeader((void*)bundle->layout, (void*)bundle->geometry);
+    if (bundle->attachment) fn_80025DDC((void*)bundle->attachment);
+}
+
 // .text:0x00000020 size:0xC8
-void fn_1_20(void) {
-    return;
+/* Resolve the preview bundle and connect its actor, geometry and textures. */
+void fn_1_20(ChallengeAssetBundle* bundle) {
+    loadChallengeBundle(bundle);
 }
 
 // .text:0x000000E8 size:0xC8
-void fn_1_E8(void) {
-    return;
+/* The second preview loader uses the same bundled actor and texture layout. */
+void fn_1_E8(ChallengeAssetBundle* bundle) {
+    loadChallengeBundle(bundle);
 }
 
 // .text:0x000001B0 size:0x30
@@ -40,9 +64,6 @@ typedef struct ChallengeLoadScene {
     void* data;
     u8 index;
 } ChallengeLoadScene;
-typedef struct ChallengeAssetBundle {
-    u32 texture, layout, geometry, skin, attachment;
-} ChallengeAssetBundle;
 struct ChallengeFileHandle;
 extern struct ChallengeFileHandle lbl_1_bss_4;
 extern char lbl_1_data_AC[];
@@ -51,27 +72,6 @@ void LoadFile(char* name, struct ChallengeFileHandle* handle, s32 a, s32 b, s32 
 s32 fn_800A8518(s32 mode);
 u32 fn_800A88C8(void);
 void fn_800A8B78(struct ChallengeFileHandle* handle);
-void convertTextureHeader(void* texture);
-void LoadActorLayout(void* layout);
-void convertGeometryAndSknHeader(void* geometry, void* skin);
-void haveActLayoutPointToGeoHeader(void* layout, void* geometry);
-void fn_80025DDC(void* attachment);
-static inline void relocateChallengeBundle(u32* table, s32 count) {
-    u32* entry = table;
-    s32 i;
-    for (i = 0; i < count; i++) {
-        if (*entry) *entry += (u32)table;
-        entry++;
-    }
-}
-static inline void loadChallengeBundle(ChallengeAssetBundle* bundle) {
-    relocateChallengeBundle((u32*)bundle, 5);
-    convertTextureHeader((void*)bundle->texture);
-    LoadActorLayout((void*)bundle->layout);
-    convertGeometryAndSknHeader((void*)bundle->geometry, (void*)bundle->skin);
-    haveActLayoutPointToGeoHeader((void*)bundle->layout, (void*)bundle->geometry);
-    if (bundle->attachment) fn_80025DDC((void*)bundle->attachment);
-}
 /* Load and relocate successive preview assets, then release the file handle. */
 void fn_1_1E0(void) {
     ChallengeLoadScene* scene = (ChallengeLoadScene*)lbl_803CC1B8;

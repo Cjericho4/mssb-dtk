@@ -297,6 +297,41 @@ void fn_80061B9C(void) {
 }
 
 // .text:0x8006236C size:0x20C
+/* Choose the next roster screen and enqueue its menu tasks. */
 void SetMenuNumber(void) {
-    return;
+    s32 i;
+    u8 found = 0;
+    s16 id;
+    u8 screen;
+    if (g_d_GameSettings.unk_0x06 != 2) {
+        if (g_d_GameSettings.mode == 5) {
+            id = 22;
+        } else {
+            for (i = 0; i < 54; ++i) {
+                if (lbl_80361B20.characterFlags[i] != 0) {
+                    found = 1;
+                    break;
+                }
+            }
+            if (found) {
+                id = 4;
+            } else {
+                id = 3;
+            }
+        }
+        lbl_8034E978.id = id;
+        lbl_8034E978.previous = lbl_8034E978.next;
+        lbl_8034E978.next = lbl_800FEF70[id].next;
+    }
+    screen = lbl_803297E0.screens[lbl_803297E0.selected];
+    if (screen != 2 && screen != 3) {
+        if (g_d_GameSettings.mode == 5 && lbl_803297E0.extraTask != 0 && lbl_80361B20.extraTaskShown == 0) {
+            fn_800B0A5C_insertQueue(fn_8006CF6C, 0x3000);
+        }
+        fn_800B0A5C_insertQueue(fn_80061B9C, 0x3000);
+    } else if (screen == 2) {
+        fn_800B0A5C_insertQueue(fn_80058050, 0x3000);
+    } else {
+        fn_800B0A5C_insertQueue(starMenu, 0x3000);
+    }
 }

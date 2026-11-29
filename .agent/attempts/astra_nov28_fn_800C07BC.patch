@@ -1,0 +1,52 @@
+diff --git a/include/Unknown/gap_800BD3A0.h b/include/Unknown/gap_800BD3A0.h
+index 9c5dd268..1294d72b 100644
+--- a/include/Unknown/gap_800BD3A0.h
++++ b/include/Unknown/gap_800BD3A0.h
+@@ -255,7 +255,8 @@ typedef struct TextureArchiveHeader {
+ } TextureArchiveHeader;
+ 
+ void convertTextureHeader(TextureArchiveHeader* hdr);
+-void fn_800C07BC(void);
++typedef s32 (*RecordCompare)(const void* left, const void* right);
++void fn_800C07BC(u8* base, u8* work, u32 count, u32 size, RecordCompare compare);
+ 
+ void GXInitLightAttn(Gap800BD3A0Light* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
+ 
+diff --git a/src/Unknown/gap_800BD3A0.c b/src/Unknown/gap_800BD3A0.c
+index 2b3dfad3..117aec69 100644
+--- a/src/Unknown/gap_800BD3A0.c
++++ b/src/Unknown/gap_800BD3A0.c
+@@ -601,6 +601,31 @@ void convertTextureHeader(TextureArchiveHeader* hdr) {
+ }
+ 
+ // .text:0x800C07BC size:0x2D0
+-void fn_800C07BC(void) {
+-    return;
++/* Stable merge sort. Buffer the left half; the unconsumed right tail is already in place. */
++void fn_800C07BC(u8* base, u8* work, u32 count, u32 size, RecordCompare compare) {
++    u32 half, left, right, out;
++    u8 *secondBase, *secondWork, *next;
++    if (count <= 1) {
++        return;
++    }
++    half = count / 2;
++    secondBase = base + half * size;
++    secondWork = work + half * size;
++    fn_800C07BC(base, work, half, size, compare);
++    fn_800C07BC(secondBase, secondWork, count - half, size, compare);
++    memcpy(work, base, half * size);
++    left = 0;
++    right = half;
++    out = 0;
++    while (left < half && right < count) {
++        if (compare(work + left * size, base + right * size) <= 0) {
++            next = work + left++ * size;
++        } else {
++            next = base + right++ * size;
++        }
++        memcpy(base + out++ * size, next, size);
++    }
++    if (left < half) {
++        memcpy(base + out * size, work + left * size, size * (half - left));
++    }
+ }

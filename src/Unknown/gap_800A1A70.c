@@ -99,8 +99,14 @@ void fn_800A237C(u32 texMap, u32 tlutAddress, u32 format) {
 }
 
 // .text:0x800A246C size:0x290
-void fn_800A246C(void) {
-    return;
+/* Write the two texture coordinate scale registers. */
+void fn_800A246C(u32 coord, u16 width, u8 sBias, u8 sWrap, u16 height, u8 tBias, u8 tWrap) {
+    gdWriteU8(0x61);
+    gdWriteU32(0xFE03FFFF);
+    gdWriteU8(0x61);
+    gdWriteU32((width - 1) | (sBias << 16) | (sWrap << 17) | ((2 * coord + 0x30) << 24));
+    gdWriteU8(0x61);
+    gdWriteU32((height - 1) | (tBias << 16) | (tWrap << 17) | ((2 * coord + 0x31) << 24));
 }
 
 // .text:0x800A26FC size:0x460

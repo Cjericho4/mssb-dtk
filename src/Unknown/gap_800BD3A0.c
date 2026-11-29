@@ -213,7 +213,7 @@ void fn_800BDA94(StadiumAnimEntry* entry, Mtx viewMtx) {
 
 // .text:0x800BDC88 size:0xEC
 /* Not matched: best attempt and the remaining copy issue are in .agent/attempts/fn_800BDC88.c. */
-void fn_800BDC88(StadiumAnimTable* table, s32 slot, u16 index, struct Gap800B117CRequest* request, ANIMBank* bank, s32 actorValue) {
+void fn_800BDC88(StadiumAnimTable* table, u16 slot, u16 index, struct Gap800B117CRequest* request, ANIMBank* bank, s32 actorValue) {
 }
 
 // .text:0x800BDD74 size:0x118
@@ -325,12 +325,11 @@ void fn_800BDFE0(StadiumAnimTable* table) {
 // optional hook at state +0x18 (given the address of `arg`), then fn_800BE498 on the entry's
 // data and fn_800BE158 with the shared entry table.
 void fn_800BE09C(void* arg, Gap800BD3A0Entry* entry) {
-    /* Non-matching: one register (the state address for the hook load is formed in r3, not r4). */
     if (lbl_803009F8.drawShadows) {
         GXSetScissor(2, 2, 636, 476);
         GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
         if (lbl_803009F8.unk18 != NULL) {
-            lbl_803009F8.unk18(&arg);
+            lbl_803009F8.unk18(&arg, &lbl_803009F8);
         }
         fn_800BE498(&entry->data, 640.0f, 448.0f, 1.0f, 512.0f, 1280.0f);
         fn_800BE158(lbl_803009F8.entries, entry);
@@ -421,8 +420,8 @@ void fn_800BF038(void (*preCopy)(Gap800BD3A0EntryData* data, s32 arg)) {
 }
 
 // .text:0x800BF048 size:0x10
-void fn_800BF048(s32 value) {
-    lbl_803009F8.unk18 = (void (*)(void**))value;
+void fn_800BF048(ShadowSetupHook hook) {
+    lbl_803009F8.unk18 = hook;
 }
 
 // .text:0x800BF058 size:0x10

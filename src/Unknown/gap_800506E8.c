@@ -130,12 +130,6 @@ void fn_80052188(void) {
     lbl_803C6028.unk7E = 0;
 }
 
-// .text:0x800521B0 size:0x25C
-void fn_800521B0(void) {
-    return;
-}
-
-// .text:0x8005240C size:0x228
 static inline u8 fadeAlpha(s16* keys, f32 frame) {
     s32 i;
 
@@ -157,6 +151,49 @@ static inline u8 fadeAlpha(s16* keys, f32 frame) {
     }
     return 0xFF;
 }
+
+// .text:0x800521B0 size:0x25C
+/* Update a queued Boo fade while the same character occupies the animation slot. */
+void fn_800521B0(void) {
+    Gap800506E8Task* task = (Gap800506E8Task*)lbl_803CC1B8;
+    Gap800506E8Actor* actor = task->actor;
+    Gap800506E8ActorSlot* slot = task->slot;
+    f32 frame;
+    s32 row;
+    if (actor->active == 0 || (s8)actor->id != (s8)task->id) {
+        fn_800B0A14_removeQueue();
+        return;
+    }
+    if (slot->frameOverride != 0) {
+        frame = slot->frame;
+    } else {
+        frame = fn_800B4C40(slot->actor);
+    }
+    switch (actor->animID) {
+    case 0x67:
+        if ((s32)actor->id == CHAR_ID_BOO) {
+            row = 0;
+        } else {
+            row = 1;
+        }
+        break;
+    case 0x47:
+        row = 2;
+        break;
+    case 0x48:
+        row = 3;
+        break;
+    case 0x60:
+        row = 4;
+        break;
+    default:
+        actor->alpha = 0xFF;
+        return;
+    }
+    actor->alpha = fadeAlpha(lbl_800FEB08[row], frame);
+}
+
+// .text:0x8005240C size:0x228
 
 // Boo / King Boo per-frame slot update (from fn_80011468): sets the actor's alpha (+0x277) from
 // the current animation frame and the fade keys of lbl_800FEB08 for animations 0x47, 0x48,
@@ -195,10 +232,10 @@ void fn_8005240C(Gap800506E8Actor* actor, Gap800506E8ActorSlot* slot) {
 }
 
 // .text:0x80052634 size:0x58
-void fn_80052634(Gap800506E8Actor* actor, s32 index) {
+void fn_80052634(Gap800506E8Actor* actor, Gap800506E8ActorSlot* slot) {
     Gap800506E8Task* task = fn_800B0A5C_insertQueue(fn_800521B0, 4);
     task->actor = actor;
-    task->index = index;
+    task->slot = slot;
     task->id = actor->id;
 }
 

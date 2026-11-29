@@ -244,7 +244,7 @@ void convertTextureHeader(Gap8001E460TexArchive* textures);
 BOOL fn_80020278(s32 index);
 BOOL fn_80020388(void);
 void fn_800203E0(u8 request, s8 unk14);
-void changeScene(void);
+void changeScene(s32 scene, s32 transition);
 void fn_8002059C(void);
 void fn_80020624(void);
 void fn_800206FC(void);
@@ -285,14 +285,14 @@ typedef struct Gap8001E460LoadSub {
 } Gap8001E460LoadSub;
 typedef struct Gap8001E460Load {
     /* 0x0 */ s32 index;
-    u8 _pad4[0x4];
+    /* 0x4 */ void (*complete)(struct Gap8001E460Load*, struct Gap8001E460Resource*, Gap8001E460Sound*);
     /* 0x8 */ Gap8001E460LoadSub* sub;
 } Gap8001E460Load;
-typedef void (*Gap8001E460LoadCallback)(void);
+typedef void (*Gap8001E460LoadCallback)(s32, struct Gap8001E460Resource*, Gap8001E460Load*);
 extern Gap8001E460Entry lbl_800EF508[48];
 void fn_80022CB4(Gap8001E460Entry* entry, s32 a, s32 b, s32 c, Gap8001E460LoadCallback cb, Gap8001E460Load* load);
 void fn_800215F8(Gap8001E460Load* load);
-void fn_80021650(void);
+void fn_80021650(s32 unused, struct Gap8001E460Resource* resource, Gap8001E460Load* load);
 typedef struct Gap8001E460Task {
     u8 _pad0[0x14];
     /* 0x14 */ s32 unk14;

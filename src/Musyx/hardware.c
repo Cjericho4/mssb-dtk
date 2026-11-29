@@ -330,6 +330,36 @@ static void SetupITD(DSPvoice *dsp_vptr, u8 pan)
   dsp_vptr->changed[0] |= 0x200;
 }
 
+// Convert the cutoff to the DSP's two fixed-point low-pass coefficients.
+void hwLowPassFrqToCoef(u32 frq, u16* a0, u16* b1) {
+  f32 cosineTerm = 2.f - sndCos(6.283185307179586f * frq / 32000.f);
+  f32 pole = cosineTerm > 1.f ? sndSqrt(cosineTerm * cosineTerm - 1.f) - cosineTerm : -1.f;
+  pole = CLAMP(pole, -1.f, 1.f);
+  *a0 = (s16)(32768.f * (1.f + pole));
+  *b1 = (s16)(32768.f * -pole);
+}
+
+// Mark just the filter state or coefficients that changed on this DSP voice.
+void hwSetFilter(u32 v, u8 mode, u16 coefA, u16 coefB) {
+  DSPvoice* voice = &dspVoice[v];
+
+  if (!voice->filterEnabled) {
+    if (mode == 1) {
+      voice->filterEnabled = 1;
+      voice->filterCoefA = coefA;
+      voice->filterCoefB = coefB;
+      voice->changed[0] |= 0xC00;
+    }
+  } else if (mode == 1) {
+    voice->filterCoefA = coefA;
+    voice->filterCoefB = coefB;
+    voice->changed[0] |= 0x800;
+  } else {
+    voice->filterEnabled = 0;
+    voice->changed[0] |= 0x400;
+  }
+}
+
 void hwSetITDMode(u32 v, u8 mode)
 {
   if (!mode)
@@ -525,12 +555,12 @@ static u32 convert_length(u32 len, u8 type)
   return len;
 }
 
-void hwSaveSample(void *header, void *data)
+void hwSaveSample(void *header, void *data, DATA_STACK_HEAP *heap)
 {
   u32 len = ((u32 *)*((u32 *)header))[1] & 0xFFFFFF;
   u8 type = ((u32 *)*((u32 *)header))[1] >> 0x18;
   len = convert_length(len, type);
-  *((u32 *)data) = (u32)aramStoreData((void *)*((u32 *)data), len);
+  *((u32 *)data) = (u32)aramStoreData((void *)*((u32 *)data), len, heap);
 }
 
 void hwSetSaveSampleCallback(ARAMUploadCallback callback, unsigned long chunckSize) { aramSetUploadCallback(callback, chunckSize); }

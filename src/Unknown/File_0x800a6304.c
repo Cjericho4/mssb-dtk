@@ -56,20 +56,15 @@ void fn_800A63C8(void)
     }
 }
 
-u32 fn_800A6418(u32 param_1)
-{
-    u32 new_val;
-
-    param_1 = ALIGN_NEXT(param_1, 32);
-    new_val = data.values1[data.count1]._00 + data.values1[data.count1]._04;
-    
-    data.count1++;
-    
-    data.values1[data.count1]._00 = new_val;
-    data.values1[data.count1]._04 = param_1;
-    
-    data.tempValue = data.values2[data.count2]._00 - (new_val + param_1);
-
+u32 fn_800A6418(u32 size) {
+    u32 address;
+    u32 previous;
+    size = ALIGN_NEXT(size, 32);
+    previous = data.values1[data.count1]._00;
+    address = previous + data.values1[data.count1++]._04;
+    data.values1[data.count1]._00 = address;
+    data.values1[data.count1]._04 = size;
+    data.tempValue = data.values2[data.count2]._00 - (address + size);
     return data.values1[data.count1]._00;
 }
 

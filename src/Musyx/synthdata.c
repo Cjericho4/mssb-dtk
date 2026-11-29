@@ -4,6 +4,7 @@
 
 static SDIR_TAB dataSmpSDirs[128];
 static u16 dataSmpSDirNum;
+static SDIR_DATA* dataCurrentSDir;
 static DATA_TAB dataCurveTab[2048];
 static u16 dataCurveNum;
 static DATA_TAB dataKeymapTab[256];
@@ -255,46 +256,30 @@ bool32 dataRemoveCurve(u16 sid)
   return 0;
 }
 
+// Select the current sample directory and register it on first use.
 bool32 dataInsertSDir(SDIR_DATA *sdir, void *smp_data)
 {
   s32 i;        // r31
   SDIR_DATA *s; // r25
   u16 n;        // r27
   u16 j;        // r29
-  u16 k;        // r26
   for (i = 0; i < dataSmpSDirNum && dataSmpSDirs[i].data != sdir; ++i)
     ;
 
+  dataCurrentSDir = sdir;
   if (i == dataSmpSDirNum)
   {
     if (dataSmpSDirNum < 128)
     {
+      hwDisableIrq();
       n = 0;
       for (s = sdir; s->id != 0xffff; ++s)
       {
         ++n;
       }
-
-      hwDisableIrq();
       for (j = 0; j < n; ++j)
       {
-        for (i = 0; i < dataSmpSDirNum; ++i)
-        {
-          for (k = 0; k < dataSmpSDirs[i].numSmp; ++k)
-          {
-            if (sdir[j].id == dataSmpSDirs[i].data[k].id)
-              goto found_id;
-          }
-        }
-      found_id:
-        if (i != dataSmpSDirNum)
-        {
-          sdir[j].ref_cnt = 0xffff;
-        }
-        else
-        {
-          sdir[j].ref_cnt = 0;
-        }
+        sdir[j].ref_cnt = 0;
       }
 
       dataSmpSDirs[dataSmpSDirNum].data = sdir;
@@ -313,9 +298,9 @@ bool32 dataInsertSDir(SDIR_DATA *sdir, void *smp_data)
   return 1;
 }
 
+// Remove a sample directory after its final active sample has been released.
 bool32 dataRemoveSDir(struct SDIR_DATA *sdir)
 {
-  long i;          // r28
   long j;          // r30
   long index;      // r27
   SDIR_DATA *data; // r31
@@ -332,48 +317,12 @@ bool32 dataRemoveSDir(struct SDIR_DATA *sdir)
 
     for (data = sdir; data->id != 0xFFFF; ++data)
     {
-      if (data->ref_cnt != 0xFFFF && data->ref_cnt != 0)
+      if (data->ref_cnt != 0)
         break;
     }
 
     if (data->id == 0xFFFF)
     {
-      data = sdir;
-
-      for (data = sdir; data->id != 0xFFFF; ++data)
-      {
-        if (data->ref_cnt != 0xFFFF)
-        {
-          for (i = 0; i < dataSmpSDirNum; ++i)
-          {
-            if (dataSmpSDirs[i].data == sdir)
-              continue;
-            for (j = 0; j < dataSmpSDirs[i].numSmp; ++j)
-            {
-              if (data->id == dataSmpSDirs[i].data[j].id &&
-                  dataSmpSDirs[i].data[j].ref_cnt == 0xFFFF)
-              {
-                dataSmpSDirs[i].data[j].ref_cnt = 0;
-                break;
-              }
-            }
-
-            if (j != dataSmpSDirs[i].numSmp)
-            {
-              break;
-            }
-          }
-        }
-        else
-        {
-        }
-      }
-      data = sdir;
-      for (; data->id != 0xFFFF; ++data)
-      {
-        data->ref_cnt = 0;
-      }
-
       for (j = index + 1; j < dataSmpSDirNum; ++j)
       {
         dataSmpSDirs[j - 1] = dataSmpSDirs[j];
@@ -389,36 +338,40 @@ bool32 dataRemoveSDir(struct SDIR_DATA *sdir)
   return FALSE;
 }
 
+// Reuse an active sample, or upload the current directory's copy on first use.
 bool32 dataAddSampleReference(u16 sid, DATA_STACK_HEAP* heap)
 {
-  u32 i;                 // r29
-  SAMPLE_HEADER *header; // r1+0xC
-  SDIR_DATA *data;       // r30
-  SDIR_DATA *sdir;       // r31
+  u32 i;
+  SAMPLE_HEADER* header;
+  SDIR_DATA* sample = NULL;
+  SDIR_DATA* entry;
+  SDIR_TAB* directory;
 
-  data = NULL;
-  sdir = NULL;
   for (i = 0; i < dataSmpSDirNum; ++i)
   {
-    for (data = dataSmpSDirs[i].data; data->id != 0xFFFF; ++data)
+    for (entry = dataSmpSDirs[i].data; entry->id != 0xFFFF; ++entry)
     {
-      if (data->id == sid && data->ref_cnt != 0xFFFF)
+      if (entry->id == sid)
       {
-        sdir = data;
-        goto done;
+        if (entry->ref_cnt != 0)
+        {
+          ++entry->ref_cnt;
+          return TRUE;
+        }
+        if (dataCurrentSDir == dataSmpSDirs[i].data)
+        {
+          sample = entry;
+          directory = &dataSmpSDirs[i];
+        }
+        break;
       }
     }
   }
-done:
 
-  if (sdir->ref_cnt == 0)
-  {
-    sdir->addr = (void *)(sdir->offset + (s32)dataSmpSDirs[i].base);
-    header = &sdir->header;
-    hwSaveSample(&header, &sdir->addr);
-  }
-
-  sdir->ref_cnt = 1;
+  sample->addr = (void*)(sample->offset + (u32)directory->base);
+  header = &sample->header;
+  hwSaveSample(&header, &sample->addr, heap);
+  sample->ref_cnt = 1;
   return TRUE;
 }
 

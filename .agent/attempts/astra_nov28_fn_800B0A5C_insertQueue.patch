@@ -1,0 +1,68 @@
+fn_800B0A5C_insertQueue — Inserts the callback into the priority-ordered draw task queue. Register allocation and link update order differ.
+Base: 80623771
+
+--- a/include/Unknown/gap_800AD780.h
++++ b/include/Unknown/gap_800AD780.h
+@@ -14,8 +14,8 @@
+     struct Gap800AD780QueueNode* next; /* 0x08 */
+     struct Gap800AD780QueueNode* root; /* 0x0C */
+     u16 unk_0x10;
+-    u16 unk_0x12;
+-    u8 _pad14[0x2C];
++    u16 unk_0x12; /* draw priority */
++    u32 data[11]; /* 0x14, callback-specific storage */
+ } Gap800AD780QueueNode;
+ STATIC_ASSERT(sizeof(Gap800AD780QueueNode) == 0x40);
+ #define GAP800AD780_QUEUE_NODE_COUNT 64
+@@ -212,7 +212,7 @@
+ void SndFree(void* ptr);
+ u8* SndAlloc(u32 size);
+ void fn_800B0A14_removeQueue(void);
+-void fn_800B0A5C_insertQueue(void);
++Gap800AD780QueueNode* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
+ void resetAllDrawingStructs_tonop(void);
+ void resetAllDrawingStructs(void);
+ void fn_800B0C80(void (*callback)(void));
+--- a/src/Unknown/gap_800AD780.c
++++ b/src/Unknown/gap_800AD780.c
+@@ -632,8 +632,38 @@
+ }
+
+ // .text:0x800B0A5C size:0xD0
+-void fn_800B0A5C_insertQueue(void) {
+-    return;
++/* Insert a draw task in priority order and clear its callback data. */
++Gap800AD780QueueNode* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority) {
++    Gap800AD780QueueNode* cursor;
++    Gap800AD780QueueNode* previous;
++    Gap800AD780QueueNode* node;
++    do {
++        lbl_803CC1B4++;
++        lbl_803CC1B4 &= GAP800AD780_QUEUE_NODE_COUNT - 1;
++    } while (lbl_803C7A24[lbl_803CC1B4].active != 0);
++
++    cursor = &lbl_803C7A24[lbl_803CC1B0 * 2];
++    do {
++        cursor = cursor->next;
++    } while (cursor->unk_0x12 < priority);
++    node = &lbl_803C7A24[lbl_803CC1B4];
++    previous = cursor->previous;
++    cursor->previous = node;
++    previous->next = node;
++    node->callback = callback;
++    node->previous = previous;
++    node->next = cursor;
++    node->root = lbl_803CC1B8;
++    node->unk_0x10 = 0;
++    node->unk_0x12 = priority;
++    node->data[0] = 0;
++    node->data[1] = node->data[2] = 0;
++    node->data[3] = node->data[4] = 0;
++    node->data[5] = node->data[6] = 0;
++    node->data[7] = node->data[8] = 0;
++    node->data[9] = node->data[10] = 0;
++    lbl_803CC1B2++;
++    return node;
+ }
+
+ // .text:0x800B0B2C size:0xBC

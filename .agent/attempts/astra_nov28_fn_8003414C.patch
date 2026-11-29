@@ -1,0 +1,64 @@
+fn_8003414C — Emits camera-oriented particle quads. Matrix and vertex temporaries compile differently.
+Base: 80623771
+
+--- a/include/Unknown/gap_80032038.h
++++ b/include/Unknown/gap_80032038.h
+@@ -119,7 +119,20 @@
+ void fn_8003403C(f32 width, f32 height);
+ void fn_800340F4(f32 matrix[3][4]);
+ void fn_80034120(f32 matrix[3][4]);
+-void fn_8003414C(void);
++/* This routine addresses several separately named BSS symbols from the same base. */
++typedef struct Gap80032038QuadWorkspace {
++    u8 _pad0[0x1378];
++    f32 rotation[3][4];
++    f32 orientation[3][4];
++    u8 _pad13D8[8];
++    f32 camera[3][4];
++    Gap80032038Vec corners[4];
++} Gap80032038QuadWorkspace;
++extern Gap80032038QuadWorkspace lbl_8017EC00;
++/* The owning header's matrix declarations conflict with the local SDK views above. */
++struct Gap8000F8F4Mtx;
++struct Gap8000F8F4Mtx* fn_800118AC(struct Gap8000F8F4Mtx* src, struct Gap8000F8F4Mtx* dst);
++void fn_8003414C(f32 matrix[3][4]);
+ void minigamesSetSomePointers(void);
+ void minigamesGXStuff(void);
+ void minigamesSetSomePointers2(void);
+--- a/src/Unknown/gap_80032038.c
++++ b/src/Unknown/gap_80032038.c
+@@ -358,8 +358,32 @@
+ }
+
+ // .text:0x8003414C size:0xD4
+-void fn_8003414C(void) {
+-    return;
++/* Transform the four corners of a unit particle quad into the camera's orientation. */
++void fn_8003414C(f32 matrix[3][4]) {
++    Gap80032038QuadWorkspace* work = &lbl_8017EC00;
++    s32 i;
++    Gap80032038Vec* corner;
++
++    PSMTXCopy(matrix, work->camera);
++    fn_800118AC((struct Gap8000F8F4Mtx*)matrix, (struct Gap8000F8F4Mtx*)work->orientation);
++    PSMTXCopy(work->orientation, work->rotation);
++    work->rotation[0][3] = work->rotation[1][3] = work->rotation[2][3] = 0.0f;
++    work->corners[0].x = -0.5f;
++    work->corners[0].y = -0.5f;
++    work->corners[0].z = 0.0f;
++    work->corners[1].x = 0.5f;
++    work->corners[1].y = -0.5f;
++    work->corners[1].z = 0.0f;
++    work->corners[2].x = 0.5f;
++    work->corners[2].y = 0.5f;
++    work->corners[2].z = 0.0f;
++    work->corners[3].x = -0.5f;
++    work->corners[3].y = 0.5f;
++    work->corners[3].z = 0.0f;
++    corner = work->corners;
++    for (i = 0; i < 4; i++, corner++) {
++        PSMTXMultVec(work->rotation, corner, corner);
++    }
+ }
+
+ // .text:0x80034220 size:0x30C

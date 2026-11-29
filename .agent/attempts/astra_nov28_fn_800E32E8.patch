@@ -1,0 +1,68 @@
+fn_800E32E8 — Decodes the gradient/motion block. Compare the stack layout and arithmetic against the original before applying.
+Base: 80623771
+
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -77,7 +77,8 @@
+     const MovieBlockSample* rangeStart;
+     const MovieBlockSample* rangeEnd;
+     u8* current;
+-    u8 _pad14[8];
++    u8* output;
++    const u8* reference;
+     u8* previous;
+     u8* next;
+     u16 blockWidth;
+@@ -85,8 +86,8 @@
+     s32 blockStride, sampleStep, rowStep;
+ } MoviePlaneState;
+ void fn_800E2B8C(const MoviePlaneLayout* layout, MoviePlaneState* plane, u8* current, u8* previous, u8* next);
+-void fn_800E2C18(void);
+-void fn_800E32E8(void);
++void fn_800E2C18(u8* dst, s32 dstStride, const u8* src, s32 srcStride, s32 halfX, s32 halfY);
++void fn_800E32E8(const MoviePlaneLayout* layout, MoviePlaneState* plane, s32 x, s32 y);
+ void fn_800E33AC(void);
+ void fn_800E3860(void);
+ void fn_800E3E3C(void);
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -199,13 +199,34 @@
+ }
+
+ // .text:0x800E2C18 size:0x6D0
+-void fn_800E2C18(void) {
+-    return;
+-}
++/* FAKEMATCH: keep the sub-block sampler callable until its body is recovered. */
++#pragma dont_inline on
++void fn_800E2C18(u8* dst, s32 dstStride, const u8* src, s32 srcStride, s32 halfX, s32 halfY) {
++    return;
++}
++#pragma dont_inline off
+
+ // .text:0x800E32E8 size:0xC4
+-void fn_800E32E8(void) {
+-    return;
++/* Sample the previous frame at half-pixel coordinates for each sub-block. */
++void fn_800E32E8(const MoviePlaneLayout* layout, MoviePlaneState* plane, s32 x, s32 y) {
++    MoviePlaneState* state = plane;
++    const MoviePlaneLayout* scan = layout;
++    s32 halfY = y & 1;
++    s32 halfX = x & 1;
++    s32 p;
++
++    for (p = 0; p < 3; p++, state++, scan++) {
++        const s32* offset = scan->pixelOffsets;
++        s32 count = scan->count;
++        s32 column = x >> (scan->hShift + 1);
++        s32 line = y >> (scan->vShift + 1);
++        const u8* start = column + (line * scan->stride + state->reference);
++        s32 i;
++        for (i = 0; i < count; i++) {
++            s32 delta = *offset++;
++            fn_800E2C18(state->output + delta, scan->stride, start + delta, scan->stride, halfX, halfY);
++        }
++    }
+ }
+
+ // .text:0x800E33AC size:0x4B4

@@ -14,11 +14,13 @@ void hwInitSamplePlayback(u32 v, u16 smpID, void* newsmp, u32 set_defadsr, u32 p
                           u32 callbackUserValue, u32 setSRC, u8 itdMode);
 void hwSetVolume(u32 v, u8 table, float vol, u32 pan, u32 span, float auxa, float auxb);
 void hwSetPitch(u32 v, u16 speed);
+void hwSetADSR(u32 v, void* adsr, u8 mode);
 void hwEnableIrq();
 void hwDisableIrq();
 void* hwTransAddr(void* samples);
 void hwExitStream(u8 id);
-void hwSaveSample(void* header, void* data);
+struct DATA_STACK_HEAP;
+void hwSaveSample(void* header, void* data, struct DATA_STACK_HEAP* heap);
 void hwRemoveSample(void *header, void *data, void *aramWrite);
 u32 hwGetVirtualSampleState(u32 voice);
 bool32 hwVoiceInStartup(u32 v);

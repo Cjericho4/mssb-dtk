@@ -1,0 +1,40 @@
+Each patch is an independent work-in-progress candidate. Apply it to its listed Git revision.
+The GYQE01 build and assembly comparison succeeded for each entry. No candidate lost an existing exact function.
+The percentage is the objdiff score. The difference count is the number of lines reported by feedback_diff.py.
+
+fn_80023078 | 0.65% to 99.92% | 2 differences | 1fc45fc68592
+Allocates mutable display geometry arrays in the actor arena. Two independent epilogue loads are swapped.
+
+challengeStarRelatedInd | 1.30% to 99.74% | 4 differences | 2346b84e2b9e
+Checks saved and conditional mission stars, difficulty gates and campaign flags. Four early index and status calculations have different temporary registers.
+
+fn_8001BE50 | 0.40% to 98.22% | 54 differences | 2346b84e2b9e
+Resumes character playback, including its bank, attachments, root selection and mirrored bones. Registers and conditional branch shapes still differ.
+
+fn_8001BA44 | 0.39% to 86.90% | 154 differences | 2346b84e2b9e
+Installs a character animation and selects the corresponding bat or glove. Negative animation and missing-bank paths differ in code generation.
+
+fn_80025C58 | 1.03% to 95.67% | 36 differences | 2346b84e2b9e
+Binds animation channels to position, normal, color, texture coordinate or skinning buffers. The remaining differences concentrate in register allocation.
+
+fn_800246D4 | 1.47% to 96.25% | 37 differences | 2346b84e2b9e
+Binary-inserts input records in a temporary sorted buffer with the caller’s comparison function. Live locals use different registers.
+
+byteWiseMultiply | 1.35% to 42.18% | 87 differences | 161456593bfb
+Scales the four packed channels by an 8-bit intensity. The compiler does not reproduce the original integer conversions and floating-point schedule.
+
+fn_80027674 | 0.59% to 98.37% | 9 differences | 2346b84e2b9e
+Allocates or appends radial particles with an existing effect ID. The temporary free-chain scan and list append still differ.
+
+fn_80027300 | 0.45% to 99.43% | 23 differences | 2346b84e2b9e
+Initializes radial particles across angular bands and randomizes life, scale and opacity. Integer conversions and floating-point register allocation still differ.
+
+fn_80026998 | 0.33% to 96.76% | 40 differences | b428e4b69ad8
+Spawns character particles in a shared effect group, sets motion, size and color, and appends newly allocated nodes. Inlined allocator and emitter register allocation still differ.
+
+fn_80026E58 | 0.34% to 94.29% | 65 differences | 1fc45fc68592
+Draws and advances the radial burst using the texture archive and camera-facing quads. GPU stores and intermediate vertices still use different registers.
+
+fn_800263FC | 0.28% to 89.50% | 203 differences | 1fc45fc68592
+Sorts sprite particles by depth, draws each quad, advances position and fades, and returns expired entries to the shared pool. The table setup and inline graphics paths still differ.
+

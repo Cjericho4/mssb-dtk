@@ -1,0 +1,553 @@
+diff --git a/include/Unknown/gap_80025DDC.h b/include/Unknown/gap_80025DDC.h
+index eb835567..d2358e65 100644
+--- a/include/Unknown/gap_80025DDC.h
++++ b/include/Unknown/gap_80025DDC.h
+@@ -74,7 +74,8 @@ struct Vec;
+ void fn_80026134(s32 slot, struct Vec* target);
+ void fn_800263FC(void);
+ void fn_80026998(void);
+-void fn_80026E58(void);
++struct RadialDrawGroup;
++BOOL fn_80026E58(struct RadialDrawGroup* group);
+ void fn_80027300(void);
+ void fn_80027674(void);
+ 
+diff --git a/include/Unknown/gap_80032038.h b/include/Unknown/gap_80032038.h
+index 74b8858c..8dfed1e7 100644
+--- a/include/Unknown/gap_80032038.h
++++ b/include/Unknown/gap_80032038.h
+@@ -1,124 +1,8 @@
+ #ifndef __UNKNOWN_gap_80032038_H_
+ #define __UNKNOWN_gap_80032038_H_
+ 
+-#include "mssbTypes.h"
+-typedef struct Gap80032038Vec { f32 x, y, z; } Gap80032038Vec;
+-/* One element of an object's chain (a particle / sprite record). */
+-typedef struct Gap80032038Chain {
+-    /* 0x00 */ struct Gap80032038Chain* next;
+-    /* 0x04 */ Gap80032038Vec pos;
+-    u8 _pad10[0x30];
+-    /* 0x40 */ u32 color; /* RGBA */
+-    u8 _pad44[0x4];
+-    /* 0x48 */ s16 unk48; /* depth-sorted only while <= 0 */
+-    /* 0x4A */ s16 unk4A; /* depth-sorted only while non-zero */
+-    u8 _pad4C;
+-    /* 0x4D */ u8 texture; /* index in the object's texture archive */
+-    /* 0x4E */ u8 uvBase;  /* first of its four corners in lbl_800F7860 */
+-    u8 _pad4F[0x11];
+-} Gap80032038Chain;
+-STATIC_ASSERT(sizeof(Gap80032038Chain) == 0x60);
+-extern Gap80032038Chain* lbl_803CBC74;
+-typedef struct Gap80032038Obj {
+-    /* 0x00 */ struct Gap80032038Obj* prev;
+-    /* 0x04 */ struct Gap80032038Obj* next;
+-    /* 0x08 */ u32 active;
+-    /* 0x0C */ Gap80032038Chain* chain;
+-    /* 0x10 */ u8 _pad10[0x4];
+-    /* 0x14 */ u16 unk14 : 4;
+-    /* 0x14 */ u16 count : 12;
+-    /* 0x16 */ u8 unk16;
+-    /* 0x17 */ u8 flag : 1;
+-    /* 0x17 */ u8 id : 7;
+-} Gap80032038Obj;
+-typedef struct Gap80032038ObjList {
+-    /* 0x0 */ u32 unk0;
+-    /* 0x4 */ Gap80032038Obj* next;
+-} Gap80032038ObjList;
+-extern Gap80032038ObjList lbl_803CBC84;
+-extern Gap80032038Obj* lbl_803CBC80;
+-extern f32 lbl_8017ED68[];
+-typedef struct Gap80032038SortEntry {
+-    u32 unk0;
+-    f32 key;
+-} Gap80032038SortEntry;
+-extern f32 lbl_8017FF78[3][4];
+-extern f32 lbl_8017FFE0[3][4];
+-void PSMTXCopy(f32 src[3][4], f32 dst[3][4]);
+-extern Gap80032038Vec lbl_80180010[4];
+-void PSMTXMultVec(f32 m[3][4], Gap80032038Vec* src, Gap80032038Vec* dst);
++#include "game/particleGeometry.h"
+ 
+-s32 fn_80032038(Gap80032038SortEntry* a, Gap80032038SortEntry* b);
+-void fn_80032064(void);
+-void fn_80032284(void);
+-void fn_800324EC(void);
+-void fn_800328E0(void);
+-void fn_800330CC(void);
+-void fn_800332B8(void);
+-f32 fn_800335BC(s32 angle);
+-f32 fn_800335EC(s32 angle);
+-void fn_80033620(Gap80032038Obj* obj);
+-void fn_80033794(Gap80032038Chain* head);
+-Gap80032038Obj* fn_800337CC(Gap80032038Obj* obj, s32 count, BOOL exact);
+-void pitchingMachinePitching(u8 id);
+-BOOL fn_80033928(u8 id);
+-void fn_80033964(Gap80032038Obj* obj);
+-Gap80032038Obj* fn_800339F0(Gap80032038Obj* obj, u8 id);
+-Gap80032038Obj* fn_80033A24(void (*callback)(void), u8 priority, s32 unk14, s32 count, BOOL exact, u8 id);
+-/* One texture of a converted texture archive (convertTextureHeader; Gap8000F8F4TexEntry in
+-   gap_8000F8F4.h is the same record). */
+-typedef struct Gap80032038TexEntry {
+-    /* 0x00 */ void* image;
+-    /* 0x04 */ void* tlut; /* NULL for a direct-colour texture */
+-    /* 0x08 */ u16 height;
+-    /* 0x0A */ u16 width;
+-    /* 0x0C */ u8 wrapS;
+-    /* 0x0D */ u8 wrapT;
+-    /* 0x0E */ u8 minFilter;
+-    /* 0x0F */ u8 magFilter;
+-    /* 0x10 */ f32 lodBias;
+-    u8 _pad14;
+-    /* 0x15 */ u8 minLod;
+-    /* 0x16 */ u8 maxLod;
+-    /* 0x17 */ u8 format;
+-    /* 0x18 */ u16 tlutEntries;
+-    /* 0x1A */ u8 tlutFormat;
+-    u8 _pad1B;
+-    /* 0x1C */ u16 link; /* index of the entry that holds this slot's image */
+-    u8 _pad1E[2];
+-} Gap80032038TexEntry;
+-STATIC_ASSERT(sizeof(Gap80032038TexEntry) == 0x20);
+-typedef struct Gap80032038Textures {
+-    u8 _pad0[4];
+-    /* 0x4 */ Gap80032038TexEntry entries[1];
+-} Gap80032038Textures;
+-typedef struct Gap80032038TexObj { u32 words[8]; } Gap80032038TexObj;   /* GXTexObj */
+-typedef struct Gap80032038TlutObj { u32 words[3]; } Gap80032038TlutObj; /* GXTlutObj */
+-void GXSetTevOrder(s32 stage, s32 coord, s32 map, s32 color);
+-void GXInitTexObj(Gap80032038TexObj* obj, void* image, u16 width, u16 height, s32 format, s32 wrapS, s32 wrapT, u8 mipmap);
+-void GXInitTexObjCI(Gap80032038TexObj* obj, void* image, u16 width, u16 height, s32 format, s32 wrapS, s32 wrapT,
+-                    u8 mipmap, u32 tlutName);
+-void GXInitTlutObj(Gap80032038TlutObj* obj, void* lut, s32 format, u16 entries);
+-void GXLoadTlut(Gap80032038TlutObj* obj, u32 tlutName);
+-void GXInitTexObjLOD(Gap80032038TexObj* obj, s32 minFilter, s32 magFilter, f32 minLod, f32 maxLod, f32 lodBias,
+-                     u8 biasClamp, u8 edgeLod, s32 maxAniso);
+-void GXLoadTexObj(Gap80032038TexObj* obj, s32 map);
+-void fn_80033B58(Gap80032038Textures* textures, s32 index, s32 wrapS, s32 wrapT);
+-typedef struct Gap80032038TexCoord { u16 s, t; } Gap80032038TexCoord;
+-extern Gap80032038TexCoord lbl_800F7860[7]; /* quad corner texture coordinates, 0 or 1 */
+-typedef union Gap80032038WGPipe { /* PPCWGPipe */
+-    f32 f32;
+-    u32 u32;
+-} Gap80032038WGPipe;
+-#define GAP80032038_WGPIPE (*(volatile Gap80032038WGPipe*)0xCC008000) /* GXWGFifo */
+-void GXBegin(s32 primitive, s32 format, u16 count);
+-void fn_80033CC8(Gap80032038Chain* particle, Gap80032038Textures* textures);
+-void PSMTXRotRad(f32 m[3][4], char axis, f32 radians);
+-void PSMTXConcat(f32 a[3][4], f32 b[3][4], f32 out[3][4]);
+-void fn_80033F64(f32 width, f32 height, f32 degrees);
+-void fn_8003403C(f32 width, f32 height);
+-void fn_800340F4(f32 matrix[3][4]);
+-void fn_80034120(f32 matrix[3][4]);
+ void fn_8003414C(void);
+ void minigamesSetSomePointers(void);
+ void minigamesGXStuff(void);
+@@ -222,7 +106,6 @@ Gap80032038Actor* fn_80034F50(Gap80032038ScriptEntry* entry);
+ extern Gap80032038Actor lbl_8039C3E0[864];
+ extern Gap80032038ActorRef lbl_80371C30[864];
+ extern u8 lbl_803C5F74[0xB4];
+-void PSMTXIdentity(f32 matrix[3][4]);
+ void fn_80011140(void);
+ void fn_800356B8(void);
+ /* One of the 20 UI resource slots (data_map.md "UI slots"). */
+diff --git a/include/game/buildParticleQuad.inc b/include/game/buildParticleQuad.inc
+new file mode 100644
+index 00000000..850d7eaf
+--- /dev/null
++++ b/include/game/buildParticleQuad.inc
+@@ -0,0 +1,16 @@
++    s32 i;
++    lbl_80180010[0].x = 0.5f * -width;
++    lbl_80180010[0].y = 0.5f * -height;
++    lbl_80180010[0].z = 0.0f;
++    lbl_80180010[1].x = 0.5f * width;
++    lbl_80180010[1].y = 0.5f * -height;
++    lbl_80180010[1].z = 0.0f;
++    lbl_80180010[2].x = 0.5f * width;
++    lbl_80180010[2].y = 0.5f * height;
++    lbl_80180010[2].z = 0.0f;
++    lbl_80180010[3].x = 0.5f * -width;
++    lbl_80180010[3].y = 0.5f * height;
++    lbl_80180010[3].z = 0.0f;
++    for (i = 0; i < 4; i++) {
++        PSMTXMultVec(lbl_8017FF78, &lbl_80180010[i], &lbl_80180010[i]);
++    }
+diff --git a/include/game/drawParticleQuad.inc b/include/game/drawParticleQuad.inc
+new file mode 100644
+index 00000000..b5f78e48
+--- /dev/null
++++ b/include/game/drawParticleQuad.inc
+@@ -0,0 +1,10 @@
++    s32 i;
++
++    bindParticleTexture(textures, particle->texture, 0, 0);
++    GXBegin(0x80, 0, 4);
++    for (i = 0; i < 4; i++) {
++        writePosition(particle->pos.x + lbl_80180010[i].x, particle->pos.y + lbl_80180010[i].y,
++                      particle->pos.z + lbl_80180010[i].z);
++        GAP80032038_WGPIPE.u32 = particle->color;
++        writeTexCoord(lbl_800F7860[particle->uvBase + i].s, lbl_800F7860[particle->uvBase + i].t);
++    }
+diff --git a/include/game/particleDraw.h b/include/game/particleDraw.h
+new file mode 100644
+index 00000000..23bfcca0
+--- /dev/null
++++ b/include/game/particleDraw.h
+@@ -0,0 +1,47 @@
++#ifndef GAME_PARTICLE_DRAW_H
++#define GAME_PARTICLE_DRAW_H
++
++#include "game/particleGeometry.h"
++
++static inline void bindParticleTexture(Gap80032038Textures* textures, s32 index, s32 wrapS, s32 wrapT) {
++    Gap80032038TexObj texObj;
++    Gap80032038TlutObj tlutObj;
++    Gap80032038TexEntry* entry;
++
++    if (textures == NULL) {
++        GXSetTevOrder(0, 0, 0, 4);
++        return;
++    }
++    GXSetTevOrder(0, 0, 1, 4);
++    entry = &textures->entries[textures->entries[index].link];
++    if (entry->tlut != NULL) {
++        GXInitTexObjCI(&texObj, entry->image, entry->width, entry->height, entry->format, wrapS, wrapT, 0, 0);
++        GXInitTlutObj(&tlutObj, entry->tlut, entry->tlutFormat, entry->tlutEntries);
++        GXLoadTlut(&tlutObj, 0);
++    } else {
++        GXInitTexObj(&texObj, entry->image, entry->width, entry->height, entry->format, wrapS, wrapT, 0);
++    }
++    GXInitTexObjLOD(&texObj, 1, 1, entry->minLod, entry->maxLod, entry->lodBias, 0, 0, 0);
++    GXLoadTexObj(&texObj, 1);
++}
++
++static inline void writePosition(f32 x, f32 y, f32 z) {
++    GAP80032038_WGPIPE.f32 = x;
++    GAP80032038_WGPIPE.f32 = y;
++    GAP80032038_WGPIPE.f32 = z;
++}
++
++static inline void writeTexCoord(f32 s, f32 t) {
++    GAP80032038_WGPIPE.f32 = s;
++    GAP80032038_WGPIPE.f32 = t;
++}
++
++static inline void drawTexturedParticle(Gap80032038Chain* particle, Gap80032038Textures* textures) {
++#include "game/drawParticleQuad.inc"
++}
++
++static inline void makeParticleQuad(f32 width, f32 height) {
++#include "game/buildParticleQuad.inc"
++}
++
++#endif
+diff --git a/include/game/particleGeometry.h b/include/game/particleGeometry.h
+new file mode 100644
+index 00000000..09d398fb
+--- /dev/null
++++ b/include/game/particleGeometry.h
+@@ -0,0 +1,120 @@
++#ifndef GAME_PARTICLE_GEOMETRY_H
++#define GAME_PARTICLE_GEOMETRY_H
++
++#include "mssbTypes.h"
++#include "Dolphin/mtx.h"
++typedef Vec Gap80032038Vec;
++/* One element of an object's chain (a particle / sprite record). */
++typedef struct Gap80032038Chain {
++    /* 0x00 */ struct Gap80032038Chain* next;
++    /* 0x04 */ Gap80032038Vec pos;
++    u8 _pad10[0x30];
++    /* 0x40 */ u32 color; /* RGBA */
++    u8 _pad44[0x4];
++    /* 0x48 */ s16 unk48; /* depth-sorted only while <= 0 */
++    /* 0x4A */ s16 unk4A; /* depth-sorted only while non-zero */
++    u8 _pad4C;
++    /* 0x4D */ u8 texture; /* index in the object's texture archive */
++    /* 0x4E */ u8 uvBase;  /* first of its four corners in lbl_800F7860 */
++    u8 _pad4F[0x11];
++} Gap80032038Chain;
++STATIC_ASSERT(sizeof(Gap80032038Chain) == 0x60);
++extern Gap80032038Chain* lbl_803CBC74;
++typedef struct Gap80032038Obj {
++    /* 0x00 */ struct Gap80032038Obj* prev;
++    /* 0x04 */ struct Gap80032038Obj* next;
++    /* 0x08 */ u32 active;
++    /* 0x0C */ Gap80032038Chain* chain;
++    /* 0x10 */ u8 _pad10[0x4];
++    /* 0x14 */ u16 unk14 : 4;
++    /* 0x14 */ u16 count : 12;
++    /* 0x16 */ u8 unk16;
++    /* 0x17 */ u8 flag : 1;
++    /* 0x17 */ u8 id : 7;
++} Gap80032038Obj;
++typedef struct Gap80032038ObjList {
++    /* 0x0 */ u32 unk0;
++    /* 0x4 */ Gap80032038Obj* next;
++} Gap80032038ObjList;
++extern Gap80032038ObjList lbl_803CBC84;
++extern Gap80032038Obj* lbl_803CBC80;
++extern f32 lbl_8017ED68[];
++typedef struct Gap80032038SortEntry {
++    u32 unk0;
++    f32 key;
++} Gap80032038SortEntry;
++extern f32 lbl_8017FF78[3][4];
++extern f32 lbl_8017FFE0[3][4];
++extern Gap80032038Vec lbl_80180010[4];
++
++s32 fn_80032038(Gap80032038SortEntry* a, Gap80032038SortEntry* b);
++void fn_80032064(void);
++void fn_80032284(void);
++void fn_800324EC(void);
++void fn_800328E0(void);
++void fn_800330CC(void);
++void fn_800332B8(void);
++f32 fn_800335BC(s32 angle);
++f32 fn_800335EC(s32 angle);
++void fn_80033620(Gap80032038Obj* obj);
++void fn_80033794(Gap80032038Chain* head);
++Gap80032038Obj* fn_800337CC(Gap80032038Obj* obj, s32 count, BOOL exact);
++void pitchingMachinePitching(u8 id);
++BOOL fn_80033928(u8 id);
++void fn_80033964(Gap80032038Obj* obj);
++Gap80032038Obj* fn_800339F0(Gap80032038Obj* obj, u8 id);
++Gap80032038Obj* fn_80033A24(void (*callback)(void), u8 priority, s32 unk14, s32 count, BOOL exact, u8 id);
++/* One texture of a converted texture archive (convertTextureHeader; Gap8000F8F4TexEntry in
++   gap_8000F8F4.h is the same record). */
++typedef struct Gap80032038TexEntry {
++    /* 0x00 */ void* image;
++    /* 0x04 */ void* tlut; /* NULL for a direct-colour texture */
++    /* 0x08 */ u16 height;
++    /* 0x0A */ u16 width;
++    /* 0x0C */ u8 wrapS;
++    /* 0x0D */ u8 wrapT;
++    /* 0x0E */ u8 minFilter;
++    /* 0x0F */ u8 magFilter;
++    /* 0x10 */ f32 lodBias;
++    u8 _pad14;
++    /* 0x15 */ u8 minLod;
++    /* 0x16 */ u8 maxLod;
++    /* 0x17 */ u8 format;
++    /* 0x18 */ u16 tlutEntries;
++    /* 0x1A */ u8 tlutFormat;
++    u8 _pad1B;
++    /* 0x1C */ u16 link; /* index of the entry that holds this slot's image */
++    u8 _pad1E[2];
++} Gap80032038TexEntry;
++STATIC_ASSERT(sizeof(Gap80032038TexEntry) == 0x20);
++typedef struct Gap80032038Textures {
++    u8 _pad0[4];
++    /* 0x4 */ Gap80032038TexEntry entries[1];
++} Gap80032038Textures;
++typedef struct Gap80032038TexObj { u32 words[8]; } Gap80032038TexObj;   /* GXTexObj */
++typedef struct Gap80032038TlutObj { u32 words[3]; } Gap80032038TlutObj; /* GXTlutObj */
++void GXSetTevOrder(s32 stage, s32 coord, s32 map, s32 color);
++void GXInitTexObj(Gap80032038TexObj* obj, void* image, u16 width, u16 height, s32 format, s32 wrapS, s32 wrapT, u8 mipmap);
++void GXInitTexObjCI(Gap80032038TexObj* obj, void* image, u16 width, u16 height, s32 format, s32 wrapS, s32 wrapT,
++                    u8 mipmap, u32 tlutName);
++void GXInitTlutObj(Gap80032038TlutObj* obj, void* lut, s32 format, u16 entries);
++void GXLoadTlut(Gap80032038TlutObj* obj, u32 tlutName);
++void GXInitTexObjLOD(Gap80032038TexObj* obj, s32 minFilter, s32 magFilter, f32 minLod, f32 maxLod, f32 lodBias,
++                     u8 biasClamp, u8 edgeLod, s32 maxAniso);
++void GXLoadTexObj(Gap80032038TexObj* obj, s32 map);
++void fn_80033B58(Gap80032038Textures* textures, s32 index, s32 wrapS, s32 wrapT);
++typedef struct Gap80032038TexCoord { u16 s, t; } Gap80032038TexCoord;
++extern Gap80032038TexCoord lbl_800F7860[7]; /* quad corner texture coordinates, 0 or 1 */
++typedef union Gap80032038WGPipe { /* PPCWGPipe */
++    f32 f32;
++    u32 u32;
++} Gap80032038WGPipe;
++#define GAP80032038_WGPIPE (*(volatile Gap80032038WGPipe*)0xCC008000) /* GXWGFifo */
++void GXBegin(s32 primitive, s32 format, u16 count);
++void fn_80033CC8(Gap80032038Chain* particle, Gap80032038Textures* textures);
++void fn_80033F64(f32 width, f32 height, f32 degrees);
++void fn_8003403C(f32 width, f32 height);
++void fn_800340F4(f32 matrix[3][4]);
++void fn_80034120(f32 matrix[3][4]);
++
++#endif
+diff --git a/src/Unknown/gap_80025DDC.c b/src/Unknown/gap_80025DDC.c
+index 373b3bf8..31fddadf 100644
+--- a/src/Unknown/gap_80025DDC.c
++++ b/src/Unknown/gap_80025DDC.c
+@@ -1,4 +1,8 @@
+ #include "Unknown/gap_80025DDC.h"
++#include "game/particleDraw.h"
++
++void GXSetZMode(u8 enabled, s32 compare, u8 update);
++void GXSetBlendMode(s32 mode, s32 source, s32 destination, s32 op);
+ #include "Unknown/gap_8001196C.h"
+ #include "C3/actor.h"
+ #include "math.h"
+@@ -189,8 +193,74 @@ void fn_80026998(void) {
+ }
+ 
+ // .text:0x80026E58 size:0x4A8
+-void fn_80026E58(void) {
+-    return;
++typedef struct RadialDrawGroup {
++    Gap80032038Obj pool;
++    Gap80032038Vec* center;
++    f32 alpha;
++    s16 texture;
++} RadialDrawGroup;
++typedef struct RadialDrawParticle {
++    struct RadialDrawParticle* next;
++    Gap80032038Vec pos;
++    f32 scale, rate, size;
++    u32 color;
++    s16 life, initialLife, delay, fadeIn, fadeOut;
++    u8 alpha;
++} RadialDrawParticle;
++typedef struct { f32 m[3][4]; } ParticleMatrix;
++extern ParticleMatrix lbl_800E685C;
++extern struct ParticlePauseState { u8 _pad0[0x28]; u8 paused; } lbl_80366158;
++void GXLoadPosMtxImm(f32 m[3][4], s32 slot);
++
++/* Advance a radial burst and draw its visible particles as camera-facing quads. */
++BOOL fn_80026E58(struct RadialDrawGroup* group) {
++    ParticleMatrix identity = lbl_800E685C;
++    Gap80032038Vec view, center;
++    RadialDrawParticle* p = (RadialDrawParticle*)group->pool.chain;
++    s32 dead = 0;
++    if (group->alpha > 0.0f) {
++        GXLoadPosMtxImm(identity.m, 0);
++        GXSetZMode(1, 7, 0);
++        GXSetBlendMode(1, 4, 1, 0);
++        bindParticleTexture(*(Gap80032038Textures**)group->pool._pad10, group->texture, 0, 0);
++        center = *group->center;
++        do {
++            if (p->delay > 0) p->delay -= !lbl_80366158.paused;
++            else if (p->life > 0) {
++                s32 alpha;
++                if (!lbl_80366158.paused) {
++                    p->scale += p->rate;
++                    PSVECSubtract(&p->pos, &center, &view);
++                    PSVECScale(&view, p->scale, &view);
++                    PSVECAdd(&center, &view, &p->pos);
++                }
++                PSMTXMultVec(lbl_8017FFE0, &p->pos, &view);
++                if (p->life > p->initialLife - p->fadeIn)
++                    alpha = p->alpha * (p->initialLife - p->life) / p->fadeIn;
++                else if (p->fadeOut) alpha = p->alpha * p->life / p->fadeOut;
++                else alpha = p->alpha;
++                if (alpha > p->alpha) alpha = p->alpha;
++                ((u8*)&p->color)[3] = alpha * group->alpha;
++                GXBegin(0x80, 0, 4);
++                writePosition(view.x - p->size, view.y - p->size, view.z);
++                GAP80032038_WGPIPE.u32 = p->color;
++                writeTexCoord(0.0f, 0.0f);
++                writePosition(view.x - p->size, view.y + p->size, view.z);
++                GAP80032038_WGPIPE.u32 = p->color;
++                writeTexCoord(0.0f, 1.0f);
++                writePosition(view.x + p->size, view.y + p->size, view.z);
++                GAP80032038_WGPIPE.u32 = p->color;
++                writeTexCoord(1.0f, 1.0f);
++                writePosition(view.x + p->size, view.y - p->size, view.z);
++                GAP80032038_WGPIPE.u32 = p->color;
++                writeTexCoord(1.0f, 0.0f);
++                p->life -= !lbl_80366158.paused;
++            } else ++dead;
++            p = p->next;
++        } while (p != NULL);
++        GXLoadPosMtxImm(lbl_8017FFE0, 0);
++    }
++    return dead == group->pool.count || 0.0f == group->alpha;
+ }
+ 
+ // .text:0x80027300 size:0x374
+diff --git a/src/Unknown/gap_80032038.c b/src/Unknown/gap_80032038.c
+index ed458f0e..501405e7 100644
+--- a/src/Unknown/gap_80032038.c
++++ b/src/Unknown/gap_80032038.c
+@@ -1,4 +1,5 @@
+ #include "Unknown/gap_80032038.h"
++#include "game/particleDraw.h"
+ 
+ // .text:0x80032038 size:0x2C
+ s32 fn_80032038(Gap80032038SortEntry* a, Gap80032038SortEntry* b) {
+@@ -249,55 +250,21 @@ Gap80032038Obj* fn_80033A24(void (*callback)(void), u8 priority, s32 unk14, s32
+ // entry's LOD range, the caller's wrap modes), loading its palette into TLUT 0 when it has one.
+ // With no archive the stage just uses texture map 0.
+ void fn_80033B58(Gap80032038Textures* textures, s32 index, s32 wrapS, s32 wrapT) {
+-    Gap80032038TexObj texObj;
+-    Gap80032038TlutObj tlutObj;
+-    Gap80032038TexEntry* entry;
+-
+-    if (textures == NULL) {
+-        GXSetTevOrder(0, 0, 0, 4);
+-        return;
+-    }
+-    GXSetTevOrder(0, 0, 1, 4);
+-    entry = &textures->entries[textures->entries[index].link];
+-    if (entry->tlut != NULL) {
+-        GXInitTexObjCI(&texObj, entry->image, entry->width, entry->height, entry->format, wrapS, wrapT, 0, 0);
+-        GXInitTlutObj(&tlutObj, entry->tlut, entry->tlutFormat, entry->tlutEntries);
+-        GXLoadTlut(&tlutObj, 0);
+-    } else {
+-        GXInitTexObj(&texObj, entry->image, entry->width, entry->height, entry->format, wrapS, wrapT, 0);
+-    }
+-    GXInitTexObjLOD(&texObj, 1, 1, entry->minLod, entry->maxLod, entry->lodBias, 0, 0, 0);
+-    GXLoadTexObj(&texObj, 1);
++    bindParticleTexture(textures, index, wrapS, wrapT);
+ }
+ 
+ // .text:0x80033CC8 size:0x29C
+ /* GXPosition3f32 */
+-static inline void writePosition(f32 x, f32 y, f32 z) {
+-    GAP80032038_WGPIPE.f32 = x;
+-    GAP80032038_WGPIPE.f32 = y;
+-    GAP80032038_WGPIPE.f32 = z;
+-}
++
+ 
+ /* GXTexCoord2f32 */
+-static inline void writeTexCoord(f32 s, f32 t) {
+-    GAP80032038_WGPIPE.f32 = s;
+-    GAP80032038_WGPIPE.f32 = t;
+-}
++
+ 
+ // Draws one particle as a textured quad: binds its texture (fn_80033B58, clamped) and sends the
+ // four corners of lbl_80180010 offset by its position, each with the particle's colour and the
+ // texture coordinates lbl_800F7860 gives from its uvBase.
+ void fn_80033CC8(Gap80032038Chain* particle, Gap80032038Textures* textures) {
+-    s32 i;
+-
+-    fn_80033B58(textures, particle->texture, 0, 0);
+-    GXBegin(0x80, 0, 4);
+-    for (i = 0; i < 4; i++) {
+-        writePosition(particle->pos.x + lbl_80180010[i].x, particle->pos.y + lbl_80180010[i].y,
+-                      particle->pos.z + lbl_80180010[i].z);
+-        GAP80032038_WGPIPE.u32 = particle->color;
+-        writeTexCoord(lbl_800F7860[particle->uvBase + i].s, lbl_800F7860[particle->uvBase + i].t);
+-    }
++#include "game/drawParticleQuad.inc"
+ }
+ 
+ // .text:0x80033F64 size:0xD8
+@@ -329,22 +296,7 @@ void fn_80033F64(f32 width, f32 height, f32 degrees) {
+ 
+ // .text:0x8003403C size:0xB8
+ void fn_8003403C(f32 width, f32 height) {
+-    s32 i;
+-    lbl_80180010[0].x = 0.5f * -width;
+-    lbl_80180010[0].y = 0.5f * -height;
+-    lbl_80180010[0].z = 0.0f;
+-    lbl_80180010[1].x = 0.5f * width;
+-    lbl_80180010[1].y = 0.5f * -height;
+-    lbl_80180010[1].z = 0.0f;
+-    lbl_80180010[2].x = 0.5f * width;
+-    lbl_80180010[2].y = 0.5f * height;
+-    lbl_80180010[2].z = 0.0f;
+-    lbl_80180010[3].x = 0.5f * -width;
+-    lbl_80180010[3].y = 0.5f * height;
+-    lbl_80180010[3].z = 0.0f;
+-    for (i = 0; i < 4; i++) {
+-        PSMTXMultVec(lbl_8017FF78, &lbl_80180010[i], &lbl_80180010[i]);
+-    }
++#include "game/buildParticleQuad.inc"
+ }
+ 
+ // .text:0x800340F4 size:0x2C

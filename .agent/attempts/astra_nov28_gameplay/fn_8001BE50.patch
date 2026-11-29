@@ -1,0 +1,126 @@
+diff --git a/include/Unknown/gap_8001196C.h b/include/Unknown/gap_8001196C.h
+index 548acd19..8be91e14 100644
+--- a/include/Unknown/gap_8001196C.h
++++ b/include/Unknown/gap_8001196C.h
+@@ -211,7 +211,9 @@ typedef struct Gap8001196CActor {
+     /* 0x18 */ Gap8001196CBone** boneArray;
+     u8 _pad1C[0x80 - 0x1C];
+     /* 0x80 */ u16 unk_0x80;
+-    u8 _pad82[0x98 - 0x82];
++    u8 _pad82[0x8C - 0x82];
++    f32 playbackValue;
++    u8 _pad90[8];
+     /* 0x98 */ u8 unk98; /* flags; bit 0x04 is set and cleared by fn_8001D074 */
+     /* 0x99 */ u8 unk99;
+ } Gap8001196CActor;
+diff --git a/include/Unknown/gap_8001B200.h b/include/Unknown/gap_8001B200.h
+index 919d2df7..f146115c 100644
+--- a/include/Unknown/gap_8001B200.h
++++ b/include/Unknown/gap_8001B200.h
+@@ -22,7 +22,7 @@ void QueueCharacterAnimation(s32 slot, s32 animation, u8 flags261, u8 flags264,
+ void AnimateCharacter(s32 slot, s32 animation, u8 flags260, u8 switchMode, u8 flags263, s16 frames, u8 flags266,
+                       s32 flags26A);
+ void fn_8001BA44(s32 slot, s32 animation, s32 flags260, s32 flags263, s32 frames, s32 flags266, s32 flags26A);
+-void fn_8001BE50(s32 slot, s32 animation, s32 flags260, s32 flags263, s32 frames, s32 flags266, s32 flags26A);
++void fn_8001BE50(s32 slot, s32 animationID, s32 looping, s32 rootMode, s32 frame, s32 useMask, s32 blendFrames);
+ void fn_8001C234(u32* changedSlots);
+ void fn_8001C528(void);
+ s32 fn_8001C588(s32 characterId);
+diff --git a/src/Unknown/gap_8001B200.c b/src/Unknown/gap_8001B200.c
+index e554ab46..d3608b6f 100644
+--- a/src/Unknown/gap_8001B200.c
++++ b/src/Unknown/gap_8001B200.c
+@@ -319,6 +319,29 @@ void AnimateCharacter(s32 slot, s32 animation, u8 flags260, u8 switchMode, u8 fl
+     }
+ }
+ 
++/* Partial view of the actor playback record, which overlaps the next 0x90-byte entry. */
++typedef struct CharacterPlaybackState {
++    Gap8001196CActor* actor;
++    struct Gap8001196CSlotTable* bank;
++    u8 _pad8[6];
++    u16 animation;
++    u8 _pad10[0x48];
++    u8 setAnimation;
++    u8 setFrame;
++    u8 setRate;
++    u8 loopFlags;
++    f32 frame;
++    f32 blendRate;
++    u16 rootBone;
++    u16 referenceBone;
++    u8* mask;
++} CharacterPlaybackState;
++typedef struct CharacterPlaybackEntry { u8 _pad0[0x34]; CharacterPlaybackState playback; } CharacterPlaybackEntry;
++void fn_800B2B4C(Gap8001196CActor* actor, f32 rate);
++void fn_80025EEC(void* selector, s32 category, s32 animation);
++
++typedef struct { u8 _pad0[0xA]; u16 count; } CharacterAnimationBank;
++
+ // .text:0x8001BA44 size:0x40C
+ /* FAKEMATCH: retain calls to the still-unimplemented animation installers. */
+ #pragma dont_inline on
+@@ -327,9 +350,61 @@ void fn_8001BA44(s32 slot, s32 animation, s32 flags260, s32 flags263, s32 frames
+ }
+ 
+ // .text:0x8001BE50 size:0x3E4
+-void fn_8001BE50(s32 slot, s32 animation, s32 flags260, s32 flags263, s32 frames, s32 flags266, s32 flags26A) {
+-    return;
++/* Select an animation bank/category and synchronize body and attached-item playback. */
++#pragma dont_inline off
++void fn_8001BE50(s32 slot, s32 animationID, s32 looping, s32 rootMode, s32 frame, s32 useMask, s32 blendFrames) {
++    Gap8001196CAnim* anim = g_hugeAnimStruct.slotPtrs[slot];
++    CharacterPlaybackState* playback;
++    s32 category, animation;
++    struct Gap8001196CSlotTable* bank;
++    f32 blendRate = 0.0f;
++    if (anim == NULL) return;
++    playback = (CharacterPlaybackState*)&g_hugeAnimStruct.actorEntries[anim->blockIndex].slot;
++    if ((u8)blendFrames) blendRate = 1.0f / (u8)blendFrames;
++    if (!anim->unk26C) {
++        fn_800B2B54(anim->actor, animBoneIndex(anim, 4), 13);
++    } else {
++        fn_800B2B54(anim->actor, animBoneIndex(anim, 4), 1);
++        {
++            u16 bone = animBoneIndex(g_hugeAnimStruct.slotPtrs[slot], 4);
++            fn_800B2B54(playback->actor, bone, 1);
++        }
++        fn_800B2B4C(playback->actor, 0.125f);
++        playback->actor->playbackValue = 0.0f;
++    }
++    if (animationID >= 0) {
++        if (animationID < 45) { animation = animationID; category = 2; }
++        else if (animationID < 61) { animation = animationID - 45; category = 1; }
++        else if (animationID < 63) { animation = animationID - 61; category = 4; }
++        else if (animationID < 75) { animation = animationID - 63; category = 3; }
++        else if (animationID < 105) { animation = animationID - 75; category = 0; }
++        else { category = 5; animation = animationID - 105; }
++    }
++    bank = anim->slotTables[category];
++    if (bank != NULL) {
++        if (animation >= ((CharacterAnimationBank*)bank)->count || animation < 0) return;
++        playback->bank = bank;
++        playback->animation = animation;
++        playback->frame = 0.0f;
++        playback->setAnimation = 1;
++        playback->setFrame = bank != NULL;
++        playback->setRate = bank != NULL;
++        playback->blendRate = blendRate;
++    }
++    if (anim->stadiumObj) fn_80025EEC(&anim->stadiumObj->unk4, category, animation);
++    if (anim->subItems && anim->subItems->valid) {
++        fn_80025EEC(&anim->subItems->obj1.unk4, category, animation);
++        fn_80025EEC(&anim->subItems->obj0.unk4, category, animation);
++    }
++    if ((u8)looping) playback->loopFlags = 3;
++    else playback->loopFlags = 2;
++    playback->frame = (s16)frame * anim->unk4C;
++    playback->setFrame = 1;
++    fn_8001B5EC(slot, (u8)rootMode);
++    fn_8001B308(slot, (u8)useMask);
++    anim->unk268 = rootMode;
+ }
++#pragma dont_inline on
+ 
+ #pragma dont_inline off
+ // .text:0x8001C234 size:0x2F4

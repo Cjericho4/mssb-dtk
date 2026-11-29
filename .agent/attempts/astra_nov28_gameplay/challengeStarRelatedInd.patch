@@ -1,0 +1,95 @@
+diff --git a/include/Unknown/gap_8002244C.h b/include/Unknown/gap_8002244C.h
+index e13764d5..f35dd172 100644
+--- a/include/Unknown/gap_8002244C.h
++++ b/include/Unknown/gap_8002244C.h
+@@ -35,11 +35,25 @@ typedef struct Gap8002244CStageEntry {
+ extern Gap8002244CStageEntry lbl_800E8558[54];
+ extern u8 lbl_803CB748[8];
+ typedef struct Gap8002244CGameSettings {
+-    u8 _pad0[0x1A];
++    u8 _pad0[7];
++    u8 mode;
++    u8 _pad8[0x1A - 8];
+     /* 0x1A */ u8 unlocked[6];
+-    u8 _pad20[0x38];
++    u8 _pad20[0x37 - 0x20];
++    u8 difficulty;
++    u8 _pad38[0x20];
+ } Gap8002244CGameSettings;
+ extern Gap8002244CGameSettings g_d_GameSettings;
++typedef struct Gap8002244CMissionRequirement {
++    s16 id, type, flags, level;
++    u8 _pad8[2];
++} Gap8002244CMissionRequirement;
++extern Gap8002244CMissionRequirement lbl_80109AE8[][10];
++typedef struct Gap8002244CChallengeProgress {
++    u8 _pad0[0x46E4];
++    s32 unk46E4;
++} Gap8002244CChallengeProgress;
++extern Gap8002244CChallengeProgress lbl_8034E9A0;
+ void fn_800A7568(void);
+ void fn_800A6304(void);
+ /* disc file descriptor, 16 bytes (see gap_8001E460.h DiskFileDesc) */
+@@ -230,7 +244,7 @@ void PSMTX44MultVec(const Mtx44 m, const Vec* src, Vec* dst);
+ void fn_800245EC(Mtx44 projection, Mtx view, Vec* vertices, Gap8002244CProjectedUV* uv, s32 count, s32 direction);
+ void fn_800246D4(void);
+ void fn_800247E4(void);
+-void challengeStarRelatedInd(void);
++BOOL challengeStarRelatedInd(s32 character, s32 mission);
+ void multBottomBits_asFloat(void);
+ void byteWiseMultiply(void);
+ s32 LERPToNewRange_Float(s32 value, s32 min, s32 max, s32 outMin, s32 outMax);
+diff --git a/include/game/UnknownHomes_Game.h b/include/game/UnknownHomes_Game.h
+index 90b19c3b..09f612ed 100644
+--- a/include/game/UnknownHomes_Game.h
++++ b/include/game/UnknownHomes_Game.h
+@@ -1550,7 +1550,8 @@ typedef struct _ChallengeSaveData {
+     /*0x4422*/ u8 unk4422;
+     /*0x4423*/ u8 _pad4423[0x44EF - 0x4423];
+     /*0x44EF*/ u8 unk44EF;
+-    /*0x44F0*/ u8 _pad44F0[0x4508 - 0x44F0];
++    /*0x44F0*/ u8 unk44F0;
++    u8 _pad44F1[0x4508 - 0x44F1];
+ } ChallengeSaveData; // size: 0x4508
+ 
+ extern ChallengeSaveData starMissionCompletionTracker;
+diff --git a/src/Unknown/gap_8002244C.c b/src/Unknown/gap_8002244C.c
+index a00662af..bb67f1e5 100644
+--- a/src/Unknown/gap_8002244C.c
++++ b/src/Unknown/gap_8002244C.c
+@@ -1,4 +1,5 @@
+ #include "Unknown/gap_8002244C.h"
++#include "game/UnknownHomes_Game.h"
+ #include "Dolphin/gx.h"
+ 
+ OSThread* GXGetCurrentGXThread(void);
+@@ -799,8 +800,27 @@ void fn_800247E4(void) {
+ }
+ 
+ // .text:0x80024840 size:0x134
+-void challengeStarRelatedInd(void) {
+-    return;
++/* Check the saved mission status and the requirements for a conditional star. */
++BOOL challengeStarRelatedInd(s32 character, s32 mission) {
++    s32 status;
++    s32 variant = lbl_800E8558[character].id;
++    status = (s8)starMissionCompletionTracker.missions[character].inGameMissionTracker[mission].starMissionStatus;
++    if (status == (s8)STAR_MISSION_TRACKING_COMPLETED_SAVED) return TRUE;
++    if (g_d_GameSettings.mode == 5 && status == (s8)STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY) {
++        s32 flags = lbl_80109AE8[variant][mission].flags;
++        if (flags & 1) return FALSE;
++        if (flags & 2) {
++            if (g_d_GameSettings.difficulty < 1) return FALSE;
++        } else if (flags & 4) {
++            if (g_d_GameSettings.difficulty < 2) return FALSE;
++        } else if (flags & 8) {
++            if (g_d_GameSettings.difficulty < 3) return FALSE;
++        }
++        if ((flags & 0x800) && (s8)starMissionCompletionTracker.unk44EF == 0 &&
++            (s8)starMissionCompletionTracker.unk44F0 == 0 && lbl_8034E9A0.unk46E4 != 9) return FALSE;
++        return TRUE;
++    }
++    return FALSE;
+ }
+ 
+ // .text:0x80024974 size:0x64

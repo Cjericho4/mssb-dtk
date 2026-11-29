@@ -95,6 +95,22 @@ void fn_8005F9D0(void);
 void fn_8005FCA0(void);
 void fn_80060184(void);
 void fn_80061B9C(void);
+typedef struct Gap800528ACMenuProgress {
+    u8 _pad0[0xCF3B];
+    u8 selected;
+    u8 _padCF3C[0xCF70 - 0xCF3C];
+    u8 extraTask;
+    u8 _padCF71[0xCFA2 - 0xCF71];
+    u8 screens[1];
+} Gap800528ACMenuProgress;
+typedef struct Gap800528ACRosterFlags {
+    u8 characterFlags[54];
+    u8 _pad36[0xE4 - 54];
+    u8 extraTaskShown;
+} Gap800528ACRosterFlags;
+extern Gap800528ACMenuProgress lbl_803297E0;
+extern Gap800528ACRosterFlags lbl_80361B20;
+void fn_8006CF6C(void);
 void SetMenuNumber(void);
 
 /* Local views of the screen-transition state and table (MenusSceneTransition and

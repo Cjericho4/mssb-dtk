@@ -4,6 +4,9 @@
 #include "mssbTypes.h"
 #include "stl/stdarg.h"
 
+#include "Dolphin/mtx.h"
+struct Gap8001196CActorRecord;
+struct Gap8001196CActorEntry;
 struct Vec;
 void fn_8001B200(void);
 void fn_8001B214(void* value);
@@ -22,7 +25,7 @@ void fn_8001BA44(s32 slot, s32 animation, s32 flags260, s32 flags263, s32 frames
 void fn_8001BE50(s32 slot, s32 animation, s32 flags260, s32 flags263, s32 frames, s32 flags266, s32 flags26A);
 void fn_8001C234(u32* changedSlots);
 void fn_8001C528(void);
-s32 fn_8001C588(s16 characterId);
+s32 fn_8001C588(s32 characterId);
 void fn_8001C67C_animation(void);
 s32 fn_8001C920(s32 charID);
 typedef struct Gap8001B200LightSpec {
@@ -92,13 +95,7 @@ void DOVARender(void* dispObj, void* camera, u8 numLights, va_list* list);
 void DOVARenderSkin(void* dispObj, void* camera, void* mtxArray, void* invMtxArray, u8 numLights, va_list* list);
 void DOSetWorldMatrix(void* dispObj, void* matrix);
 void fn_8001DD58(Gap8001B200DrawActor* actor, s32 view, void* camera, u8 numLights, ...);
-struct Gap8001196CActorRecord;
 void fn_8001DEA4(struct Gap8001196CActorRecord* record, s32 view, void* camera);
-struct Gap8001196CActorEntry;
-struct Gap8001196CAnim;
-extern struct Gap8001196CAnim* lbl_803CBC18; /* the slot being drawn */
-void fn_800B993C(void);
-void fn_800B9948(s32 value);
-void fn_8001E0D8(struct Gap8001196CActorEntry* entries, s32 view, f32 camera[3][4]);
+void fn_8001E0D8(struct Gap8001196CActorEntry* entries, s32 view, Mtx camera);
 
 #endif // !__UNKNOWN_gap_8001B200_H_

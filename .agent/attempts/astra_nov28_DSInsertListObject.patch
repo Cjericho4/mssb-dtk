@@ -1,0 +1,77 @@
+DSInsertListObject — Inserts a list object between its neighbors, updating head and tail when necessary. Register selection differs.
+Base: 80623771
+
+--- a/include/Unknown/gap_80091450.h
++++ b/include/Unknown/gap_80091450.h
+@@ -3,6 +3,7 @@
+
+ #include "mssbTypes.h"
+ #include "charPipeline/structures/dolphinString.h"
++#include "charPipeline/structures/List.h"
+ #include "charPipeline/structures/Tree.h"
+ typedef struct Gap80091450Entry {
+     /* 0x0 */ s32 unk0;
+@@ -19,7 +20,5 @@
+ } Gap80091450Tree;
+
+ Gap80091450Entry* TEXGet(Gap80091450Tex* tex, s32 index);
+-void DSInitList(Gap80091450Tree* list, s32 start, s32 end);
+-void DSInsertListObject(void);
+
+ #endif // !__UNKNOWN_gap_80091450_H_
+--- a/src/Unknown/gap_80091450.c
++++ b/src/Unknown/gap_80091450.c
+@@ -6,15 +6,47 @@
+ }
+
+ // .text:0x80091460 size:0x18
+-void DSInitList(Gap80091450Tree* list, s32 start, s32 end) {
+-    list->unk4 = 0;
+-    list->unk8 = 0;
+-    list->size = end - start;
++void DSInitList(DSListPtr list, Ptr obj, DSLinkPtr link) {
++    list->Head = NULL;
++    list->Tail = NULL;
++    list->Offset = (Ptr)link - obj;
+ }
+
+ // .text:0x80091478 size:0x94
+-void DSInsertListObject(void) {
+-    return;
++// Inserts before the cursor, or appends when the cursor is null.
++void DSInsertListObject(DSListPtr list, Ptr cursor, Ptr obj) {
++    DSLinkPtr previous;
++    DSLinkPtr neighbor;
++    Ptr head;
++    u32 offset = list->Offset;
++    DSLinkPtr link = (DSLinkPtr)(obj + offset);
++    head = list->Head;
++    if (head != NULL) {
++        if (cursor == NULL) {
++            ((DSLinkPtr)(list->Tail + offset))->Next = obj;
++            link->Prev = list->Tail;
++            link->Next = NULL;
++            list->Tail = obj;
++        } else {
++            neighbor = (DSLinkPtr)(cursor + offset);
++            if (cursor == head) {
++                list->Head = obj;
++                link->Next = (Ptr)neighbor - offset;
++                ((DSLinkPtr)((Ptr)neighbor))->Prev = obj;
++            } else {
++                previous = (DSLinkPtr)(neighbor->Prev + offset);
++                link->Next = (Ptr)neighbor - offset;
++                link->Prev = neighbor->Prev;
++                ((DSLinkPtr)((Ptr)neighbor))->Prev = obj;
++                previous->Next = obj;
++            }
++        }
++    } else {
++        list->Tail = obj;
++        list->Head = obj;
++        link->Prev = NULL;
++        link->Next = NULL;
++    }
+ }
+
+ // .text:0x8009150C size:0x50

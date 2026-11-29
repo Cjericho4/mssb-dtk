@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_800A97D0_H_
 
 #include "mssbTypes.h"
+#include "Unknown/gap_800DFDD4.h"
 typedef struct Gap800A97D0Pad {
     u8 _pad0[9];
     u8 pending;
@@ -262,14 +263,6 @@ void fn_800AD038(s32 start);
 void fn_800AD054(s32 start, s32 end);
 void fn_800AD070(void);
 /* Views of the movie record (Gap800AD780Movie) and the disc loader state. */
-typedef struct Gap800A97D0MovieVideo { /* passed to fn_800E4B1C / fn_800E4B90 */
-    u8 _pad0[0x4];
-    /* 0x4 */ u16 width;
-    /* 0x6 */ u16 height;
-    /* 0x8 */ u8 unk8;
-    /* 0x9 */ u8 unk9;
-    u8 _padA[0x2];
-} Gap800A97D0MovieVideo;
 typedef struct Gap800A97D0MoviePlane { /* Gap800AD780MoviePlane */
     /* 0x0 */ u8* volatile data;
     u8 _pad4[0x8];
@@ -280,7 +273,7 @@ typedef struct Gap800A97D0Movie {
     u8 _pad2C[0x4];
     /* 0x030 */ u32 unk30; /* a buffer size */
     u8 _pad34[0x6C];
-    /* 0x0A0 */ Gap800A97D0MovieVideo video;
+    /* 0x0A0 */ Gap800DFDD4Header video;
     u8 _padAC[0x24];
     /* 0x0D0 */ u8* unkD0; /* read buffer cursors */
     /* 0x0D4 */ u8* unkD4;
@@ -304,8 +297,6 @@ typedef struct Gap800A97D0Movie {
     /* 0x1BA */ u8 flags;
 } Gap800A97D0Movie;
 extern u16 lbl_803CBAE4; /* block size the read buffers are rounded up to */
-u32 fn_800E4B1C(Gap800A97D0MovieVideo* video);
-void fn_800E4B90(Gap800A97D0MovieVideo* video);
 typedef struct Gap800A97D0TexObj {
     u8 _pad0[0x20];
 } Gap800A97D0TexObj;

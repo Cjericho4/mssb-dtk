@@ -1,0 +1,119 @@
+capApplicationFunction — Scales both lineups from the challenge progression word, truncating its low byte. Covers character attributes, pitch speeds, chemistry and special bars. Register and control-flow differences remain.
+Base: 80623771
+
+--- a/include/Unknown/gap_80041348.h
++++ b/include/Unknown/gap_80041348.h
+@@ -34,6 +34,24 @@
+ BOOL fn_8004157C(void);
+ void fn_800415A0(s16 value);
+ void fn_800415A8(void);
++/* Extra fields in the save block used by the pre-game lineup code. */
++typedef struct Gap80041348ChallengeChecks {
++    u8 _pad0[0x1606];
++    s8 enabled;
++    u8 _pad1607[0x42EC - 0x1607];
++    u32 bonusLevel;
++    u8 _pad42F0[0x43BC - 0x42F0];
++    s16 counter;
++    u8 _pad43BE[0x441B - 0x43BE];
++    u8 alternate;
++} Gap80041348ChallengeChecks;
++typedef struct Gap80041348ChemistryRow {
++    u8 _pad0[0x3B];
++    u8 values[sizeof(ChemistryTable)];
++} Gap80041348ChemistryRow;
++/* The save layouts in gap_80069B08.h and UnknownHomes_Game.h currently differ. */
++f32 starMissionMenu(s32 charID);
++f32 fn_8006CA9C(void);
+ void capApplicationFunction(void);
+ /* One 4-byte lineup entry; lbl_80354720 holds nine per side. */
+ typedef struct Gap80041348OrderEntry {
+--- a/src/Unknown/gap_80041348.c
++++ b/src/Unknown/gap_80041348.c
+@@ -34,8 +34,85 @@
+ }
+
+ // .text:0x8004207C size:0x51C
++/* Apply challenge progression to the abilities, chemistry and ratings of both lineups. */
++static inline u8 scaleChallengeStat(u8 stat, f32 scale) {
++    s32 value = (s32)(scale * stat);
++    return value > 100 ? 100 : value;
++}
++
++static inline void addChallengeBonus(u8* stat, s32 amount, u8 limit) {
++    *stat += amount;
++    if (*stat > limit) {
++        *stat = limit;
++    }
++}
++
+ void capApplicationFunction(void) {
+-    return;
++    s32 side, slot, i;
++    u8 level = 0;
++    s32 ratingBonus = 0;
++    for (side = 0; side < 2; side++) {
++        for (slot = 0; slot < 9; slot++) {
++            CharacterStats* player = &inMemRoster[side][slot];
++            StatTable* stats = &player->stats;
++            f32 scale;
++            if (side == 0) {
++                scale = (100.0f + starMissionMenu(stats->CharID)) / 100.0f;
++            } else {
++                scale = (100.0f + fn_8006CA9C()) / 100.0f;
++            }
++            stats->SlapContactSize = scaleChallengeStat(stats->SlapContactSize, scale);
++            stats->ChargeContactSize = scaleChallengeStat(stats->ChargeContactSize, scale);
++            stats->SlapHitPower = scaleChallengeStat(stats->SlapHitPower, scale);
++            stats->ChargeHitPower = scaleChallengeStat(stats->ChargeHitPower, scale);
++            stats->BuntingContactSize = scaleChallengeStat(stats->BuntingContactSize, scale);
++            stats->Speed = scaleChallengeStat(stats->Speed, scale);
++            stats->ThrowingArm = scaleChallengeStat(stats->ThrowingArm, scale);
++            addChallengeBonus(&stats->CurveBallSpeed, 10, 200);
++            addChallengeBonus(&stats->FastBallSpeed, 10, 200);
++            stats->Curve = scaleChallengeStat(stats->Curve, scale);
++            stats->curveControl = scaleChallengeStat(stats->curveControl, scale);
++            if (side == 0) {
++                Gap80041348ChemistryRow* chemistry = (Gap80041348ChemistryRow*)player;
++                level = ((const Gap80041348ChallengeChecks*)&starMissionCompletionTracker)->bonusLevel;
++                for (i = 0; i < sizeof(player->chemistry); i++) {
++                    addChallengeBonus(&chemistry->values[i], level * 5, 100);
++                }
++            }
++            switch (level) {
++            case 0:
++                ratingBonus = -1;
++                break;
++            case 1:
++                ratingBonus = 0;
++                break;
++            case 2:
++                ratingBonus = 1;
++                break;
++            case 3: {
++                s8 kind = starMissionCompletionTracker.missions[stats->CharID].variantClassification;
++                ratingBonus = (kind == CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_CAPTAIN ||
++                               kind == CHARACTER_VARIANT_CLASSIFICATION_SECONDARY_CAPTAIN) ? 2 : 1;
++                break;
++            }
++            case 4: {
++                s8 kind = starMissionCompletionTracker.missions[stats->CharID].variantClassification;
++                if (kind == CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_CAPTAIN) {
++                    ratingBonus = 3;
++                } else if (kind == CHARACTER_VARIANT_CLASSIFICATION_SECONDARY_CAPTAIN) {
++                    ratingBonus = 2;
++                } else {
++                    ratingBonus = 1;
++                }
++                break;
++            }
++            }
++            addChallengeBonus(&stats->BattingStatBar, ratingBonus, 10);
++            addChallengeBonus(&stats->PitchingStatBar, ratingBonus, 10);
++            addChallengeBonus(&stats->RunningStatBar, ratingBonus, 10);
++            addChallengeBonus(&stats->FieldingStatBar, ratingBonus, 10);
++        }
++    }
+ }
+
+ // .text:0x80042598 size:0x144

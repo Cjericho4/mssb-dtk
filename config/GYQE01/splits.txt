@@ -237,8 +237,9 @@ Dolphin/os/OSTime.c:
 	.text       start:0x80074A60 end:0x80074E84
 	.data       start:0x8010CBC0 end:0x8010CC20
 
-Unknown/debug_bba.c:
-	.init       start:0x80003140 end:0x80003154
+Dolphin/os/__start.c:
+	.init       start:0x80003100 end:0x80003400
+	.sbss       start:0x803CBE10 end:0x803CBE14
 
 Dolphin/os/__ppc_eabi_init.cpp:
 	.init       start:0x80003400 end:0x80003458

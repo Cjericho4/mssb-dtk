@@ -1,4 +1,9 @@
 #include "Unknown/gap_8002244C.h"
+#include "Dolphin/gx.h"
+
+OSThread* GXGetCurrentGXThread(void);
+extern const char lbl_803CC580[6];
+extern const char lbl_800E6720[];
 /* Partial view of hugeAnimStruct (other views: UnknownHeaders.h, gap_8001196C.h); reconcile with them. */
 typedef struct Gap8002244CHugeAnim {
     u8 _pad0[0x60];
@@ -477,16 +482,53 @@ GameActor* f_InitActorWithLayout(ActLayout* layout, ActMemBlock* mem) {
 }
 #pragma dont_inline off
 
-#pragma dont_inline on
 // .text:0x8002360C size:0x2D4
-void BuildBoneSkinOrientationMatrix(ActBone* root, Mtx m) {
-    return;
+/* Build the inverse bind pose for each bone in this sibling chain and its children. */
+void BuildBoneSkinOrientationMatrix(ActBone* bone, Mtx parent) {
+    Mtx local;
+    Mtx world;
+
+    for (; bone != NULL; bone = (ActBone*)bone->branch.Next) {
+        if (bone->inheritanceFlag == 1) {
+            CTRLBuildMatrix(&bone->orientationCtrl.control, local);
+            PSMTXConcat(parent, local, world);
+            PSMTXInverse(world, bone->orientationInvMtx);
+        } else {
+            CTRLBuildInverseMatrix(&bone->orientationCtrl.control, bone->orientationInvMtx);
+        }
+        if (bone->branch.Children != NULL) {
+            BuildBoneSkinOrientationMatrix((ActBone*)bone->branch.Children, world);
+        }
+    }
 }
-#pragma dont_inline off
 
 // .text:0x800238E0 size:0xBC
-void fn_800238E0(struct Gap8001196CActorEntry* entries, s32 index, s32 actorID, struct Gap8001196CActLayout* layout) {
-    return;
+/* Create the sub-item actor in its dedicated model pool and clear its render-slot state. */
+void fn_800238E0(Gap8002244CSubItemTable* table, u16 index, u16 actorID, ActLayout* layout) {
+    Gap8002244CSubItemTable* record;
+    GameActor* actor;
+    memset((u8*)lbl_8017EB40[index], 0, lbl_803CBC58);
+    layout->actorID = actorID;
+    actor = f_InitActorWithLayout(layout, (ActMemBlock*)lbl_8017EB40[index]);
+    record = (Gap8002244CSubItemTable*)&((Gap8002244CActorSlot*)table)[index];
+    record->slots[0].actor = actor;
+    record->slots[0].unkE = 0;
+    record->slots[0].unk54 = 1.0f;
+    record->slots[0].unk64 = 0;
+    record->slots[0].unk66 = 0;
+    record->slots[0].unk68 = 0;
+    record->slots[0].unk6D = 0;
+    record->slots[0].unk70 = 0;
+    record->slots[0].unk74 = 0;
+    record->slots[0].unk78 = 0;
+    record->slots[0].unk7C = 0;
+    record->slots[0].unk80 = 0;
+    record->slots[0].unk84 = 0;
+    record->slots[0].unk88 = 0;
+    record->slots[0].unk8C = 0;
+    record->slots[0].actorID = actorID;
+    record->slots[0].unk6C = 1;
+    record->slots[0].unk8 = 0;
 }
 
 // .text:0x8002399C size:0x108
@@ -646,13 +688,85 @@ void fn_80023EEC(Gap8002244CObj* obj, s32 a, s32 b) {
 }
 
 // .text:0x80023F0C size:0x278
-void fn_80023F0C(void) {
-    return;
+#define TEXTURE_TILES(H) srcStride = (src->width + 7) / 8; \
+    dstStride = (dst->width + 7) / 8; \
+    width = (width + 7) / 8 + ((srcX & 7) != 0); \
+    srcX /= 8; \
+    height = (height + (H - 1)) / H + ((srcY & (H - 1)) != 0); \
+    srcY /= H; \
+    dstX /= 8; \
+    dstY /= H;
+
+/* Copy whole 32-byte texture tiles between two regions in the same format. */
+s32 fn_80023F0C(TextureHeader* src, TextureHeader* dst, s32 srcX, s32 srcY, s32 width, s32 height, s32 dstX, s32 dstY) {
+    s32 srcStride, dstStride;
+    u8* source;
+    u8* destination;
+    if (src->format != dst->format) return 1;
+    if (src->clutOffset) {
+        switch (src->format) {
+        case GX_TF_C4:
+            TEXTURE_TILES(8);
+            break;
+        case GX_TF_C8:
+            TEXTURE_TILES(4);
+            break;
+        case GX_TF_C14X2: return 1;
+        }
+    } else {
+        switch (src->format) {
+        case GX_TF_CMPR:
+            TEXTURE_TILES(8);
+            break;
+        default: return 1;
+        }
+    }
+    source = (u8*)src->dataOffset + ((srcX + srcStride * srcY) << 5);
+    destination = (u8*)dst->dataOffset + ((dstX + dstStride * dstY) << 5);
+    while (height) {
+        memcpy(destination, source, width << 5);
+        source += srcStride << 5;
+        destination += dstStride << 5;
+        --height;
+    }
+    return 0;
 }
+#undef TEXTURE_TILES
 
 // .text:0x80024184 size:0x20C
-void gOz_GXSetTexture(void) {
-    return;
+/* Configure vertex input and TEV for a colored, textured, or combined draw. */
+void gOz_GXSetTexture(s32 mode, s32 fractionBits, s32 normals) {
+    if (OSGetCurrentThread() != GXGetCurrentGXThread())
+        OSPanic(lbl_803CC580, 0x2A2, lbl_800E6720);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    if (normals) {
+        GXSetVtxDesc(GX_VA_NRM, GX_DIRECT);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_NBT, GX_F32, 0);
+    }
+    switch (mode) {
+    case GX_MODULATE:
+    case GX_PASSCLR:
+        GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+        if (mode == GX_PASSCLR) break;
+        /* fall through */
+    case GX_REPLACE:
+        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+        if (fractionBits < 0) GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+        else GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, fractionBits);
+        break;
+    }
+    GXSetTevOrder(GX_TEVSTAGE0, mode == GX_PASSCLR ? GX_TEXCOORD_NULL : GX_TEXCOORD0,
+                  mode == GX_PASSCLR ? GX_TEXMAP_NULL : GX_TEXMAP0,
+                  mode == GX_REPLACE ? GX_COLOR_NULL : GX_COLOR0A0);
+    GXSetChanCtrl(GX_COLOR0A0, FALSE, GX_SRC_VTX, GX_SRC_VTX, 0, GX_DF_NONE, GX_AF_NONE);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3X4, GX_TG_TEX0, GX_IDENTITY, FALSE, GX_PTIDENTITY);
+    GXSetNumChans(mode != GX_REPLACE);
+    GXSetNumTexGens(mode != GX_PASSCLR);
+    GXSetNumTevStages(1);
+    GXSetTevOp(GX_TEVSTAGE0, mode);
 }
 
 // .text:0x80024390 size:0x74
@@ -668,13 +782,64 @@ void fn_80024390(f32 m[3][4], Gap8002244CProjParams* out, s32 type) {
 }
 
 // .text:0x80024404 size:0x1E8
-void SetDisplayStateTexture(void) {
-    return;
+extern TextureHeader lbl_800F7700;
+
+/* Load the image and its optional palette. Non-power-of-two dimensions require clamping. */
+void SetDisplayStateTexture(struct TextureHeader* tex, s32 map, s32 tlut) {
+    GXTexObj texture;
+    GXTlutObj palette;
+    GXTexWrapMode wrapS, wrapT;
+    if (OSGetCurrentThread() != GXGetCurrentGXThread()) OSPanic(lbl_803CC580, 0x23E, lbl_800E6720);
+    if (!tex) tex = &lbl_800F7700;
+    wrapS = tex->wrapS;
+    if (wrapS != GX_CLAMP) {
+        u32 bits = 0;
+        u16 width = tex->width;
+        while (width) {
+            bits += width & 1;
+            width >>= 1;
+        }
+        if (bits > 1) wrapS = GX_CLAMP;
+    }
+    wrapT = tex->wrapT;
+    if (wrapT != GX_CLAMP) {
+        u16 height = tex->height;
+        u32 bits = 0;
+        while (height) {
+            bits += height & 1;
+            height >>= 1;
+        }
+        if (bits > 1) wrapT = GX_CLAMP;
+    }
+    if (tex->clutOffset) {
+        GXInitTexObjCI(&texture, (void*)tex->dataOffset, tex->width, tex->height, tex->format,
+                       wrapS, wrapT, tex->minLOD != tex->maxLOD, tlut);
+        GXInitTlutObj(&palette, (void*)tex->clutOffset, tex->tlutFmt, tex->tlutNumEntries);
+        GXLoadTlut(&palette, tlut);
+    } else {
+        GXInitTexObj(&texture, (void*)tex->dataOffset, tex->width, tex->height, tex->format,
+                     wrapS, wrapT, tex->minLOD != tex->maxLOD);
+    }
+    GXInitTexObjLOD(&texture, tex->minFilt, tex->magFilt, tex->minLOD, tex->maxLOD, tex->lodBias,
+                    FALSE, FALSE, GX_ANISO_1);
+    GXLoadTexObj(&texture, map);
 }
 
 // .text:0x800245EC size:0xE8
-void fn_800245EC(void) {
-    return;
+/* Project model vertices to texture coordinates and apply the requested vertical direction. */
+void fn_800245EC(Mtx44 projection, Mtx view, Vec* vertices, Gap8002244CProjectedUV* uv, s32 count, s32 direction) {
+    Mtx44 transform;
+    Vec point;
+    PSMTX44Identity(transform);
+    PSMTXCopy(view, transform);
+    PSMTX44Concat(projection, transform, transform);
+    while (count-- != 0) {
+        PSMTX44MultVec(transform, vertices, &point);
+        ++vertices;
+        uv->s = 0.5f * point.x + 0.5f;
+        uv->t = 0.5f * point.y * -direction + 0.5f;
+        ++uv;
+    }
 }
 
 // .text:0x800246D4 size:0x110

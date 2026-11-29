@@ -4,6 +4,8 @@
 typedef struct PitchBankLoadState {
     u8 reset;
     u8 pitching;
+    u8 _pad2;
+    u8 fielding;
 } PitchBankLoadState;
 extern PitchBankLoadState lbl_803CBC3C;
 
@@ -430,7 +432,23 @@ void fn_8001C528(void) {
 }
 
 // .text:0x8001C588 size:0xF4
-s32 fn_8001C588(s16 characterId) {
+/* Load track six for the character assigned to the second fielding slot. */
+s32 fn_8001C588(s32 characterId) {
+    if (lbl_803CBC3C.fielding == 0) {
+        if (lbl_803C6CF8.allowLoad != 1) goto notReady;
+        lbl_803CBC3C.fielding = 1;
+    }
+    if (lbl_803CBC3C.fielding == 1) {
+        ARAMTransfer(&lbl_803CB790[characterId * SUBFILE_TRACKS + 6], g_hugeAnimStruct.secondFielderBank, 0, NULL);
+        lbl_803CBC3C.fielding = 2;
+    } else if (lbl_803CBC3C.fielding == 2 && lbl_803C6CF8.allowLoad == 1) {
+        ANIMGet((struct ANIMBank*)g_hugeAnimStruct.secondFielderBank);
+        if (g_hugeAnimStruct.slotPtrs[1]->slotTables[4] == NULL)
+            g_hugeAnimStruct.slotPtrs[1]->slotTables[4] = (struct Gap8001196CSlotTable*)g_hugeAnimStruct.secondFielderBank;
+        return 1;
+    }
+notReady:
+    lbl_803CBC3C.reset = 0;
     return 0;
 }
 
@@ -457,7 +475,7 @@ s32 fn_8001C920(s32 charID) {
         lbl_803CBC3C.pitching = 2;
     } else if (lbl_803CBC3C.pitching == 2) {
         if (lbl_803C6CF8.allowLoad == 1) {
-            ANIMGet(g_hugeAnimStruct.pitchingAnimBank);
+            ANIMGet((struct ANIMBank*)g_hugeAnimStruct.pitchingAnimBank);
             if (g_hugeAnimStruct.slotPtrs[0]->animBankC == NULL) {
                 g_hugeAnimStruct.slotPtrs[0]->animBankC = g_hugeAnimStruct.pitchingAnimBank;
             }
@@ -714,99 +732,77 @@ void fn_8001DD58(Gap8001B200DrawActor* actor, s32 view, void* camera, u8 numLigh
 }
 
 // .text:0x8001DEA4 size:0x234
-// Runs the record's callback, then draws its actor in `view` with the record's lights.
-void fn_8001DEA4(Gap8001196CActorRecord* record, s32 view, void* camera) {
+/* Pass the slot's selected lights to the variable-argument actor renderer. */
+void fn_8001DEA4(struct Gap8001196CActorRecord* record, s32 view, void* camera) {
     Gap8001B200DrawActor* actor = (Gap8001B200DrawActor*)record->slot.actor;
-
-    if (record->slot.callback != NULL) {
-        record->slot.callback((struct Gap8001E460Object*)record);
-    }
-    switch (record->numLights) {
-        case 0:
-            fn_8001DD58(actor, view, camera, 0);
-            break;
-        case 1:
-            fn_8001DD58(actor, view, camera, 1, record->lights[0]);
-            break;
-        case 2:
-            fn_8001DD58(actor, view, camera, 2, record->lights[0], record->lights[1]);
-            break;
-        case 3:
-            fn_8001DD58(actor, view, camera, 3, record->lights[0], record->lights[1], record->lights[2]);
-            break;
-        case 4:
-            fn_8001DD58(actor, view, camera, 4, record->lights[0], record->lights[1], record->lights[2],
-                        record->lights[3]);
-            break;
-        case 5:
-            fn_8001DD58(actor, view, camera, 5, record->lights[0], record->lights[1], record->lights[2],
-                        record->lights[3], record->lights[4]);
-            break;
-        case 6:
-            fn_8001DD58(actor, view, camera, 6, record->lights[0], record->lights[1], record->lights[2],
-                        record->lights[3], record->lights[4], record->lights[5]);
-            break;
-        case 7:
-            fn_8001DD58(actor, view, camera, 7, record->lights[0], record->lights[1], record->lights[2],
-                        record->lights[3], record->lights[4], record->lights[5], record->lights[6]);
-            break;
-        case 8:
-            fn_8001DD58(actor, view, camera, 8, record->lights[0], record->lights[1], record->lights[2],
-                        record->lights[3], record->lights[4], record->lights[5], record->lights[6],
-                        record->lights[7]);
-            break;
+    if (record->slot.callback) record->slot.callback((struct Gap8001E460Object*)record);
+    switch (record->lightCount) {
+    case 0:
+        fn_8001DD58(actor, view, camera, 0);
+        break;
+    case 1:
+        fn_8001DD58(actor, view, camera, 1, record->lights[0]);
+        break;
+    case 2:
+        fn_8001DD58(actor, view, camera, 2, record->lights[0], record->lights[1]);
+        break;
+    case 3:
+        fn_8001DD58(actor, view, camera, 3, record->lights[0], record->lights[1], record->lights[2]);
+        break;
+    case 4:
+        fn_8001DD58(actor, view, camera, 4, record->lights[0], record->lights[1], record->lights[2], record->lights[3]);
+        break;
+    case 5:
+        fn_8001DD58(actor, view, camera, 5, record->lights[0], record->lights[1], record->lights[2], record->lights[3], record->lights[4]);
+        break;
+    case 6:
+        fn_8001DD58(actor, view, camera, 6, record->lights[0], record->lights[1], record->lights[2], record->lights[3], record->lights[4], record->lights[5]);
+        break;
+    case 7:
+        fn_8001DD58(actor, view, camera, 7, record->lights[0], record->lights[1], record->lights[2], record->lights[3], record->lights[4], record->lights[5], record->lights[6]);
+        break;
+    case 8:
+        fn_8001DD58(actor, view, camera, 8, record->lights[0], record->lights[1], record->lights[2], record->lights[3], record->lights[4], record->lights[5], record->lights[6], record->lights[7]);
+        break;
     }
 }
 
 // .text:0x8001E0D8 size:0x388
-// Draws every character slot whose actor record is drawable in `view`: sets the ambient colour
-// (with the slot's alpha when it is not 0xFF; alpha 0 skips the slot), moves the camera matrix to
-// the slot's position and draws the record with its lights.
-void fn_8001E0D8(Gap8001196CActorEntry* entries, s32 view, Mtx camera) {
-    Mtx mtx;
-    Gap8001B200Color ambient = lbl_800F7478[g_d_GameSettings.lightSet].ambient;
-    Gap8001196CAnim* anim;
+extern Gap8001196CAnim* lbl_803CBC18;
+void fn_800B9948(void (*callback)(void));
+void fn_800B993C(void);
+void GXSetZMode(u8 enabled, s32 comparison, u8 update);
+void GXSetCullMode(s32 cull);
+void GXSetBlendMode(s32 type, s32 source, s32 destination, s32 operation);
+
+/* Draw active character slots with their own opacity, view transform, callback and lights. */
+void fn_8001E0D8(struct Gap8001196CActorEntry* entries, s32 view, Mtx camera) {
     Gap8001196CActorRecord* record;
     u16 i;
-    u8 lastAlpha = 0xFF;
-    u8 alpha;
-
-    GXSetZMode(1, 3, 1);
+    Mtx transform;
+    u8 lastAlpha = 255;
+    Gap8001B200Color color = lbl_800F7478[g_d_GameSettings.lightSet].ambient;
+    GXSetZMode(TRUE, 3, TRUE);
     GXSetCullMode(2);
     GXSetBlendMode(1, 4, 5, 0);
-    for (i = 0; i < entries->count; i++) {
-        anim = g_hugeAnimStruct.slotPtrs[i];
-        if (anim == NULL) {
-            continue;
-        }
-        if (anim->unk25D == 2) {
-            continue;
-        }
+    for (i = 0; i < entries->count; ++i) {
+        Gap8001196CAnim* anim = g_hugeAnimStruct.slotPtrs[i];
+        if (!anim || anim->unk25D == 2) continue;
         record = (Gap8001196CActorRecord*)&g_hugeAnimStruct.actorEntries[anim->blockIndex].slot;
-        if (record->slot.actor == NULL) {
-            continue;
+        if (!record->slot.actor || !record->drawEnabled) continue;
+        if (lastAlpha != anim->unk277) {
+            lastAlpha = anim->unk277;
+            if (255 - lastAlpha) {
+                color.a = lastAlpha;
+                if (!lastAlpha) continue;
+                fn_800BD2CC(1, color);
+            } else fn_800BD2CC(1, lbl_800F7478[g_d_GameSettings.lightSet].ambient);
         }
-        if (record->unk6C == 0) {
-            continue;
-        }
-        alpha = anim->unk277;
-        if (lastAlpha != alpha) {
-            lastAlpha = alpha;
-            if (0xFF - alpha != 0) {
-                ambient.a = alpha;
-                if (alpha == 0) {
-                    continue;
-                }
-                fn_800BD2CC(1, ambient);
-            } else {
-                fn_800BD2CC(1, lbl_800F7478[g_d_GameSettings.lightSet].ambient);
-            }
-        }
-        PSMTXTrans(mtx, anim->position.x, anim->position.y, anim->position.z);
-        PSMTXConcat(camera, mtx, mtx);
-        fn_800B9948(anim->unk5C);
+        PSMTXTrans(transform, anim->position.x, anim->position.y, anim->position.z);
+        PSMTXConcat(camera, transform, transform);
+        fn_800B9948(anim->drawCallback);
         lbl_803CBC18 = anim;
-        fn_8001DEA4(record, view, mtx);
+        fn_8001DEA4(record, view, transform);
     }
     fn_800B993C();
 }

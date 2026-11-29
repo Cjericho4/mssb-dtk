@@ -7,8 +7,9 @@ void salApplyMatrix(const SND_FMATRIX* mat, const SND_FVECTOR* in, SND_FVECTOR* 
   out->z = mat->m[2][0] * in->x + mat->m[2][1] * in->y + mat->m[2][2] * in->z + mat->t[2];
 }
 
+// Scale the vector to unit length and return its original length.
 float salNormalizeVector(SND_FVECTOR* vec) {
-  float l = __frsqrte(vec->x * vec->x + vec->y * vec->y + vec->z * vec->z);
+  float l = dolsqrtf(vec->z * vec->z + (vec->x * vec->x + vec->y * vec->y));
   vec->x /= l;
   vec->y /= l;
   vec->z /= l;

@@ -17,34 +17,55 @@ typedef struct Rep74A0Obj {
 } Rep74A0Obj;
 void fn_800B9AA8(u32 context);
 
-void fn_1_182C0(void);
+typedef struct ChallengeQuadPreview {
+    u8 _pad0[4];
+    f32 x, y, scale;
+    u8 _pad10[0xC];
+    Vec rotation;
+    u8 _pad28[0x10];
+    f32 width, height;
+    u32 frontColor, backColor;
+} ChallengeQuadPreview;
+void fn_1_182C0(ChallengeQuadPreview* preview);
 void fn_1_1857C(void);
 typedef struct ChallengeOrbit {
-    u32 header;
+    union { u32 header; struct ChallengeOrbit* next; };
     Vec origin;
     Vec position;
     Vec rotation;
     Vec angularVelocity;
-    u8 _pad34[12];
+    u8 _pad34[4];
+    f32 size, decay;
     GXColor colors[2];
-    u16 _pad48;
+    s16 phase;
     s16 index;
 } ChallengeOrbit;
 typedef struct ChallengeOrbitConfig {
     s32 unk0;
     s32 radius;
     s32 angularSpeed;
-    u8 _padC[8];
+    s32 size, decay;
     s32 colorMinimum;
 } ChallengeOrbitConfig;
 extern ChallengeOrbitConfig lbl_1_data_FB24;
 void fn_1_18E04(ChallengeOrbit* orbit, f32 angle);
 void fn_1_18EE4(ChallengeOrbit* orbit);
-void fn_1_191DC(void);
+typedef struct ChallengeOrbitEmitter { u8 _pad0[0xC]; ChallengeOrbit* first; } ChallengeOrbitEmitter;
+void fn_1_191DC(ChallengeOrbitEmitter* emitter);
 void fn_1_1957C(void);
 void fn_1_1994C(void);
 s32 fn_1_19D1C(u32 flags);
-typedef struct ChallengeRenderModel ChallengeRenderModel;
+#include "C3/unktypes.h"
+typedef struct ChallengeRenderModel {
+    PositionData* positions;
+    ColorData* colors;
+    TextureData* texcoords;
+    LightingData* lighting;
+    DisplayData* display;
+    u8 textureCount;
+    u8 _pad15[3];
+    Mtx transform;
+} ChallengeRenderModel;
 typedef struct ChallengeRenderObject {
     u8 _pad0[0x14];
     ChallengeRenderModel* model;
@@ -63,11 +84,11 @@ typedef struct ChallengeRenderTask {
 void fn_800B2D5C(ChallengeRenderObject* object);
 void GXInvalidateVtxCache(void);
 void DOSetWorldMatrix(ChallengeRenderModel* model, MtxPtr world);
-void fn_1_19D60(ChallengeRenderModel* model, s32 mode);
-void fn_1_1A1EC(ChallengeRenderTask* task, s32 mode);
+void fn_1_19D60(ChallengeRenderModel* model, MtxPtr view);
+void fn_1_1A1EC(ChallengeRenderTask* task, MtxPtr view);
 #include "Dolphin/GX/GXPixel.h"
 #include "Dolphin/GX/GXGeometry.h"
-void fn_1_1A290(HugeAnimEntry68* entries, s32 mode);
+void fn_1_1A290(HugeAnimEntry68* entries, MtxPtr view);
 void fn_1_1A3B4(void);
 typedef struct ChallengeModelGroup {
     u8 _pad0[6];
@@ -76,7 +97,9 @@ typedef struct ChallengeModelGroup {
 typedef struct ChallengeSelection {
     u16 selected;
     u8 group;
-    u8 _pad3[0x189];
+    u8 _pad3[3];
+    u8 alpha, blue, green, red;
+    u8 _padA[0x182];
     Mtx matrix;
 } ChallengeSelection;
 extern ChallengeSelection lbl_1_bss_69F0;

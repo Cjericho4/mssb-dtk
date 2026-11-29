@@ -452,6 +452,25 @@ void fn_80064430(Gap80062578Vec* position, s32 type, f32 scaleA, f32 scaleB) {
 }
 
 // .text:0x80064534 size:0x220
+static inline void copyMinigameRecords(MinigameModeData* out, const MinigameModeSeed* in) {
+    int j;
+    for (j = 0; j < 5; ++j) {
+        out->entries[j].score = in->entries[j].score;
+        out->entries[j].sub = in->entries[j].sub;
+        out->entries[j].detail = in->entries[j].detail;
+    }
+}
+
+/* Reset the five records for each minigame and initialize the 32 player entries. */
 void fn_80064534(void) {
-    return;
+    int i;
+    for (i = 0; i < 6; i++) {
+        copyMinigameRecords(&lbl_803616CC.modes[i], &lbl_800E88C4[i]);
+    }
+    copyMinigameRecords(&lbl_803616CC.base, &lbl_800E8A2C);
+    copyMinigameRecords(&lbl_803616CC.modes[6], &lbl_800E8A68);
+    for (i = 0; i < 32; ++i) {
+        fn_8006C398(&lbl_803616CC.players[i]);
+        lbl_803616CC.players[i].charID = lbl_800E869C[i];
+    }
 }

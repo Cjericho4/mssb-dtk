@@ -7,20 +7,19 @@ void fn_8003AC90(void);
 
 void fn_8001196C(void);
 void fn_80011A60(void);
-void fn_80011B64(void);
-void fn_80011BE4(void);
+void fn_80011B64(s32 slot);
+void fn_80011BE4(s32 slot);
 void fn_80011CA8(void);
-void fn_800126EC(void);
 void LoadModel(void);
 u8 fn_80013680(struct Gap8001196CAnim* anim);
 u8 fn_80012B90(struct Gap8001196CAnim* anim);
 void fn_80014204(void);
 void fn_800145F8(s32 allCharacters);
-void fn_80014990(void);
+void fn_80014990(s32 slot, u8* model, u8* data);
 void fn_80014A18(void);
-void fn_80014D4C(void);
-void fn_80014E50(void);
-void fn_80014F40(void);
+BOOL fn_80014D4C(s32 charID);
+BOOL fn_80014E50(s32 charID);
+BOOL fn_80014F40(s32 charID);
 BOOL fn_8001500C(s32 team, s32 player, s32 slotKind);
 void fn_80015468(void);
 void fn_8001594C(void);
@@ -34,11 +33,12 @@ typedef struct Gap8001196CStadiumObj {
     /* 0x04 */ u8* unk4;                     /* selected part of the file (word lbl_803CB7C4[3]) */
     u8 _pad8[0x28];
     /* 0x30 */ u8* unk30;                    /* extra block of the character .gpc when the entry is reused (fn_8001500C) */
-    u8 _pad34[0x29];
+    u8 _pad34[0x28];
+    /* 0x5C */ s8 attachmentState;           /* -2 when released */
     /* 0x5D */ u8 unk5D;
     u8 _pad5E[2];
     /* 0x60 */ u8 index0;                    /* charID (stadium objects) / actor-entry index (sub-items) */
-    /* 0x61 */ u8 index1;                    /* slot (stadium objects) */
+    /* 0x61 */ s8 index1;                    /* slot (stadium objects) */
     u8 _pad62[2];
 } Gap8001196CStadiumObj;                     /* 0x64 */
 STATIC_ASSERT(sizeof(Gap8001196CStadiumObj) == 0x64);
@@ -75,8 +75,11 @@ extern s16 lbl_800EEB18[54];                 /* charID -> model id (-1 = none) *
 struct Gap8001196CLoadArg;
 void* fn_80021BBC(s32 charID, void* buf);
 u8* fn_80021ADC(s32 modelID, u8* buf);
-void fn_80025FFC(u8* model, u8** out);  /* 2 args: the asm only reads r3/r4 and sets r5 itself */
-void ANIMGet(u8* animBank);
+struct ItemAnimationArchive;
+struct ItemAnimationSelector;
+void fn_80025FFC(struct ItemAnimationArchive* archive, struct ItemAnimationSelector* selector);
+struct ANIMBank;
+void ANIMGet(struct ANIMBank* animBank);
 /* queue task filled by fn_80017098 and consumed by fn_800177B4 */
 typedef struct Gap8001196CTaskState {
     u8 _pad0[0x10];
@@ -133,7 +136,7 @@ typedef struct Gap8001196CAnim {
     u8 _pad40[0x4C - 0x40];
     /* 0x04C */ f32 unk4C;
     u8 _pad50[0x5C - 0x50];
-    /* 0x05C */ s32 unk5C;                   /* handed to fn_800B9948 before the actor is drawn */
+    void (*drawCallback)(void);
     /* 0x060 */ s16 unk60;
     /* 0x062 */ s16 animID;
     /* 0x064 */ s16 nextAnim;
@@ -241,10 +244,10 @@ typedef struct Gap8001196CActorRecord {
     /* 0x64 */ u16 rootBone;  /* actor bone index of bone id 0 */
     /* 0x66 */ u16 rootBone2;
     /* 0x68 */ u16* mirrorBones; /* the owning slot's mirrorBones table, NULL = not mirrored (fn_8001B308) */
-    /* 0x6C */ u8 unk6C;      /* 0: the record is not drawn (fn_8001E0D8) */
-    /* 0x6D */ u8 numLights;  /* how many of `lights` are handed to fn_8001DD58 */
+    u8 drawEnabled;
+    u8 lightCount;
     u8 _pad6E[2];
-    /* 0x70 */ void* lights[8];
+    void* lights[8];
 } Gap8001196CActorRecord;
 STATIC_ASSERT(sizeof(Gap8001196CActorRecord) == 0x90);
 typedef struct Gap8001196CActorTable {
@@ -290,7 +293,7 @@ typedef struct Gap8001196CAnimTable {
     };
     u8 _pad2CC0[0x2CE4 - 0x2CC0];
     /* 0x2CE4 */ u8* pitchingAnimBank;
-    u8 _pad2CE8[0x2CEC - 0x2CE8];
+    u8* secondFielderBank;
     union {
         /* 0x2CEC */ Gap8001196CSlotBanks animBanks[9]; /* indexed by blockIndex; overlaps the fields below in the binary */
         struct {
@@ -298,11 +301,18 @@ typedef struct Gap8001196CAnimTable {
             /* 0x2D3C */ void* cachedFielderData;
             /* 0x2D40 */ u32 cachedFielderSize;
             /* 0x2D44 */ s16 cachedFielderCharID;
-            u8 _pad2D46[0x2D54 - 0x2D46];
+            /* 0x2D46 */ u8 fielderModelLoadState;
+            u8 _pad2D47;
+            /* 0x2D48 */ void* battingBankCache;
+            u8 _pad2D4C[4];
+            /* 0x2D50 */ s16 battingBankCharID;
+            /* 0x2D52 */ u8 battingBankLoadState;
+            u8 _pad2D53;
             /* 0x2D54 */ void* cachedBatterData;
             /* 0x2D58 */ u32 cachedBatterSize;
             /* 0x2D5C */ s16 cachedBatterCharID;
-            u8 _pad2D5E[0x2D64 - 0x2D5E];
+            /* 0x2D5E */ u8 batterModelLoadState;
+            u8 _pad2D5F[0x2D64 - 0x2D5F];
             /* 0x2D64 */ u32 maxBodyFileSize;
             /* 0x2D68 */ s16 unk2D68;        /* set to -1 when the animation bank block is freed (fn_80018B38) */
             /* 0x2D6A */ s8 slotOwner[13];   /* slotKind using slots[i], -1 = free (fn_80017098) */
@@ -319,10 +329,14 @@ typedef struct Gap8001196CAnimTable {
     };
     u8 _pad2DA0[0x307B - 0x2DA0];
     /* 0x307B */ u8 aramLoadBusy;            /* cleared when the fn_800188C0 task finishes */
-    u8 _pad307C[0x3085 - 0x307C];
+    u8 _pad307C[0x3082 - 0x307C];
+    /* 0x3082 */ u8 unk_0x3082;
+    u8 _pad3083[2];
     /* 0x3085 */ u8 numLights;
-    u8 _pad3086[0x308C - 0x3086];
-    /* 0x308C */ void* unk308C;              /* set by fn_8001B214, cleared by fn_8001B200 */
+    u8 drawShadows;
+    u8 shadowsActive;
+    u8 _pad3088[4];
+    /* 0x308C */ void (*unk308C)(void);              /* set by fn_8001B214, cleared by fn_8001B200 */
 } Gap8001196CAnimTable;
 typedef struct Gap8001196CGameSettings {
     u8 _pad0[6];
@@ -381,7 +395,7 @@ void haveActLayoutPointToGeoHeader(struct Gap8001196CActLayout* layout, struct G
 void fn_800BD190(struct Gap8001196CGeoFile* geo, struct Gap8001196CTexArchive* tex);
 void fn_8002399C(Gap8001196CActorSlot* slot, s32 blockIdx, u16 actorID, struct Gap8001196CActLayout* layout, u8* aux,
                  struct Gap8001196CSkin* skn);
-void fn_80025DDC(u8* data);
+void fn_80025DDC(struct ItemAnimationArchive* archive);
 void fn_80025C58(u8* data, Gap8001196CActorSlot* slot);
 void fn_800B2B74(Gap8001196CActor* actor, u16 boneIdx);
 void fn_800B2B54(Gap8001196CActor* actor, u16 boneIdx, u8 value);
@@ -414,6 +428,7 @@ void fn_80019A60(void);
 void fn_80019C00(void);
 void fn_8001A25C(void);
 void fn_8001A3FC(void);
+extern u32 lbl_803CBBF0;
 void challengeMapRelated(void);
 void fn_8001AAA4(void);
 void fn_8001AAF0(void);
@@ -423,4 +438,5 @@ void fn_8001AF98(void);
 void fn_800B2C44(Gap8001196CActor* actor, u16 index, Vec* out); /* gap_800B117C.h (Gap800B117CObj) */
 void fn_800B2C10(Gap8001196CActor* actor, u16 index, Vec* out); /* gap_800B117C.h (Gap800B117CObj) */
 
+void fn_800126EC(Gap8001196CStadiumObj* obj, struct Gap8001196CTexArchive* texture, u8* parts);
 #endif // !__UNKNOWN_gap_8001196C_H_

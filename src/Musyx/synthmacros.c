@@ -1,6 +1,7 @@
 #include "musyx/musyx_priv.h"
 #include "musyx/seq.h"
 #include "musyx/synth.h"
+#include "musyx/synth_dbtab.h"
 
 static u8 DebugMacroSteps = 0;
 
@@ -647,15 +648,45 @@ static void mcmdSetPitch(SYNTH_VOICE* svoice, MSTEP* cstep) {
   }
 }
 
-#pragma dont_inline on
+#define SWAP_ADSR_HALF(v) ((u16)(((v) >> 8) | ((v) << 8)))
+#define READ_ADSR_WORD(p) ((s32)(((const u8*)(p))[0] | (((const u8*)(p))[1] << 8) | \
+                                (((const u8*)(p))[2] << 16) | ((u32)((const u8*)(p))[3] << 24)))
+
+// Decode a little-endian envelope curve and install it on the voice.
 static void mcmdSetADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
-  ADSR_INFO adsr;      // r1+0x10
-  ADSR_INFO* adsr_ptr; // r31
-  s32 ascale;          // r29
-  s32 dscale;          // r28
-  float sScale;        // r63
+  ADSR_INFO adsr;
+  ADSR_INFO* curve;
+  s32 ascale;
+  s32 dscale;
+  float sScale;
+
+  curve = dataGetCurve((u16)(cstep->para[0] >> 8));
+  if (curve != NULL) {
+    if ((cstep->para[0] >> 24) == 0) {
+      adsr.data.linear.atime = SWAP_ADSR_HALF(curve->data.linear.atime);
+      adsr.data.linear.dtime = SWAP_ADSR_HALF(curve->data.linear.dtime);
+      adsr.data.linear.slevel = SWAP_ADSR_HALF(curve->data.linear.slevel);
+      adsr.data.linear.rtime = SWAP_ADSR_HALF(curve->data.linear.rtime);
+      hwSetADSR((u8)svoice->id, &adsr, 0);
+    } else {
+      sScale = dspDLSVolTab[SWAP_ADSR_HALF(curve->data.dls.slevel) >> 5];
+      adsr.data.dls.atime = READ_ADSR_WORD(&curve->data.dls.atime);
+      adsr.data.dls.dtime = READ_ADSR_WORD(&curve->data.dls.dtime);
+      adsr.data.dls.slevel = (u16)(4096.f * sScale);
+      adsr.data.dls.rtime = SWAP_ADSR_HALF(curve->data.dls.rtime);
+      ascale = READ_ADSR_WORD(&curve->data.dls.ascale);
+      dscale = READ_ADSR_WORD(&curve->data.dls.dscale);
+      if (ascale != (s32)0x80000000) {
+        adsr.data.dls.atime += (s32)((svoice->orgVolume * (1.f / 8388608.f)) * ascale);
+      }
+      if (dscale != (s32)0x80000000) {
+        adsr.data.dls.dtime += (s32)((svoice->orgNote * (1.f / 128.f)) * dscale);
+      }
+      hwSetADSR((u8)svoice->id, &adsr, 1);
+    }
+    svoice->cFlags |= 0x100;
+  }
 }
-#pragma dont_inline reset
 
 static s32 midi2TimeTab[128] = {
     0,      10,     20,     30,     40,     50,     60,     70,     80,     90,     100,    110,
@@ -672,17 +703,64 @@ static s32 midi2TimeTab[128] = {
 };
 
 #pragma dont_inline on
+// Read attack, decay, sustain, and release from the four assigned MIDI controllers.
 static void mcmdSetADSRFromCtrl(SYNTH_VOICE* svoice, MSTEP* cstep) {
-  float sScale;   // r63
-  ADSR_INFO adsr; // r1+0x10
+  float sScale;
+  ADSR_INFO adsr;
+
+  sScale = dspDLSVolTab[inpGetMidiCtrl(cstep->para[0] >> 24, svoice->midi, svoice->midiSet) >> 7];
+  adsr.data.dls.atime = midi2TimeTab[inpGetMidiCtrl(cstep->para[0] >> 8, svoice->midi, svoice->midiSet) >> 7];
+  adsr.data.dls.dtime = midi2TimeTab[inpGetMidiCtrl(cstep->para[0] >> 16, svoice->midi, svoice->midiSet) >> 7];
+  adsr.data.dls.slevel = 193 - dspScale2IndexTab[(u32)(1023.f * sScale)];
+  adsr.data.dls.rtime = midi2TimeTab[inpGetMidiCtrl(cstep->para[1], svoice->midi, svoice->midiSet) >> 7];
+  adsr.data.dls.dscale = adsr.data.dls.ascale = 0x80000000;
+  hwSetADSR((u8)svoice->id, &adsr, 2);
+  svoice->cFlags |= 0x100;
 }
 
+// Apply the pitch envelope's semitone range, timing scales, and sustain level.
 static void mcmdSetPitchADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
-  ADSR_INFO adsr;      // r1+0x10
-  ADSR_INFO* adsr_ptr; // r31
-  u32 sl;              // r28
-  s32 ascale;          // r27
-  s32 dscale;          // r26
+  ADSR_INFO adsr;
+  ADSR_INFO* curve;
+  u32 sl;
+  s32 ascale;
+  s32 dscale;
+
+  curve = dataGetCurve((u16)(cstep->para[0] >> 8));
+  if (curve != NULL) {
+    svoice->pitchADSRRange = (s8)cstep->para[1] << 8;
+    if (svoice->pitchADSRRange >= 0) {
+      svoice->pitchADSRRange += ((s8)(cstep->para[1] >> 8) << 8) / 100;
+    } else {
+      svoice->pitchADSRRange -= ((s8)(cstep->para[1] >> 8) << 8) / 100;
+    }
+
+    adsr.data.dls.atime = READ_ADSR_WORD(&curve->data.dls.atime);
+    adsr.data.dls.dtime = READ_ADSR_WORD(&curve->data.dls.dtime);
+    adsr.data.dls.slevel = SWAP_ADSR_HALF(curve->data.dls.slevel);
+    adsr.data.dls.rtime = SWAP_ADSR_HALF(curve->data.dls.rtime);
+    ascale = READ_ADSR_WORD(&curve->data.dls.ascale);
+    dscale = READ_ADSR_WORD(&curve->data.dls.dscale);
+    if (ascale != (s32)0x80000000) {
+      adsr.data.dls.atime += (s32)((svoice->orgVolume * (1.f / 8388608.f)) * ascale);
+    }
+    if (dscale != (s32)0x80000000) {
+      adsr.data.dls.dtime += (s32)((svoice->orgNote * (1.f / 128.f)) * dscale);
+    }
+
+    svoice->pitchADSR.mode = 1;
+    svoice->pitchADSR.data.dls.aMode = 0;
+    svoice->pitchADSR.data.dls.aTime = adsrConvertTimeCents(adsr.data.dls.atime);
+    svoice->pitchADSR.data.dls.dTime = adsrConvertTimeCents(adsr.data.dls.dtime);
+    sl = adsr.data.dls.slevel >> 2;
+    if (sl > 0x3ff) {
+      sl = 0x3ff;
+    }
+    svoice->pitchADSR.data.dls.sLevel = 193 - dspScale2IndexTab[sl];
+    svoice->pitchADSR.data.dls.rTime = adsr.data.dls.rtime;
+    adsrSetup(&svoice->pitchADSR);
+    svoice->cFlags |= 0x20000000000ULL;
+  }
 }
 #pragma dont_inline reset
 
@@ -846,16 +924,34 @@ static void mcmdFadeIn(SYNTH_VOICE* svoice, MSTEP* cstep) {
   DoEnvelopeCalculation(svoice, cstep, 0);
 }
 
-#pragma dont_inline on
+// Choose a bounded MIDI key and detune, then execute the normal set-key macro.
 static void mcmdRandomKey(SYNTH_VOICE* svoice, MSTEP* cstep) {
-  u8 k1;     // r30
-  u8 k2;     // r29
-  u8 t;      // r24
-  s32 i1;    // r28
-  s32 i2;    // r27
-  u8 detune; // r26
+  u8 k1, k2, temp, detune;
+  s32 low, high;
+
+  if ((u8)(cstep->para[1] >> 8) == 0) {
+    k1 = (u8)(cstep->para[0] >> 8);
+    k2 = cstep->para[0] >> 24;
+    if (k1 > k2) {
+      temp = k1;
+      k1 = k2;
+      k2 = temp;
+    }
+  } else {
+    low = svoice->curNote - (u8)(cstep->para[0] >> 8);
+    high = svoice->curNote + (u8)(cstep->para[0] >> 24);
+    k1 = low < 0 ? 0 : low > 127 ? 127 : low;
+    k2 = high < 0 ? 0 : high > 127 ? 127 : high;
+  }
+  if ((u8)cstep->para[1] != 0) {
+    detune = sndRand() % 201 - 100;
+  } else {
+    detune = (u8)(cstep->para[0] >> 16);
+  }
+  cstep->para[0] = 0x19 | (detune << 16) | ((k1 + sndRand() % (k2 - k1 + 1)) << 8);
+  cstep->para[1] = 0;
+  mcmdSetKey(svoice, cstep);
 }
-#pragma dont_inline reset
 
 static void mcmdSetPitchbendAfterKeyOff(SYNTH_VOICE* svoice) { svoice->cFlags |= 0x10000; }
 static void mcmdScaleReverb(SYNTH_VOICE* svoice, MSTEP* cstep) {
@@ -940,6 +1036,16 @@ static void mcmdDopplerSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
 
 static void mcmdTremoloSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpTremolo, cstep, 0x10000000, 0x1000);
+}
+
+// Select the MIDI source for the voice's filter switch.
+static void mcmdFilterSwitchSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+  SelectSource(svoice, &svoice->inpFilterSwitch, cstep, 0x40, 0x2000);
+}
+
+// Select the MIDI source for the voice's filter parameter.
+static void mcmdFilterParameterSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+  SelectSource(svoice, &svoice->inpFilterParameter, cstep, 0x800, 0x4000);
 }
 
 static void mcmdAuxAFXSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
@@ -1489,6 +1595,12 @@ static void macHandleActive(SYNTH_VOICE* svoice) {
       break;
     case 0x5a:
       mcmdSRCModeSelect(svoice, &cstep);
+      break;
+    case 0x5e:
+      mcmdFilterSwitchSelect(svoice, &cstep);
+      break;
+    case 0x5f:
+      mcmdFilterParameterSelect(svoice, &cstep);
       break;
     case 0x60:
       mcmdVarCalculation(svoice, &cstep, 0);

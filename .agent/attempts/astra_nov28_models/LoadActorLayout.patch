@@ -1,0 +1,46 @@
+diff --git a/include/Unknown/gap_800B117C.h b/include/Unknown/gap_800B117C.h
+index d7fd1e76..cd6f890d 100644
+--- a/include/Unknown/gap_800B117C.h
++++ b/include/Unknown/gap_800B117C.h
+@@ -192,7 +192,7 @@ typedef struct Gap800B117CSceneModel {
+ } Gap800B117CSceneModel;
+ void fn_800B472C(Gap800B117CSceneModel* model);
+ void haveActLayoutPointToGeoHeader(Gap800B117CObj* obj, s32 value);
+-void LoadActorLayout(void);
++void LoadActorLayout(ActLayout* layout);
+ void fn_800B49E4(void);
+ f32 fn_800B4A44(GameActor* actor, u16 index);
+ f32 fn_800B4A94(GameActor* actor);
+diff --git a/src/Unknown/gap_800B117C.c b/src/Unknown/gap_800B117C.c
+index b027f6d9..e4023d45 100644
+--- a/src/Unknown/gap_800B117C.c
++++ b/src/Unknown/gap_800B117C.c
+@@ -830,8 +830,26 @@ void haveActLayoutPointToGeoHeader(Gap800B117CObj* obj, s32 value) {
+ }
+ 
+ // .text:0x800B4910 size:0xD4
+-void LoadActorLayout(void) {
+-    return;
++/* Resolve the offsets in an actor layout and in every bone's hierarchy links. */
++void LoadActorLayout(ActLayout* layout) {
++    ActBoneLayout* bones;
++    u32 i;
++
++    if (layout->userDataSize && layout->userData) layout->userData += (u32)layout;
++    if (layout->hierarchyRoot != NULL)
++        layout->hierarchyRoot = (ActBoneLayout*)((u32)layout->hierarchyRoot + (u32)layout);
++    if (layout->geoPalettePtr != NULL)
++        layout->geoPalettePtr = (ActGeoPalette*)((u32)layout->geoPalettePtr + (u32)layout);
++    bones = (ActBoneLayout*)(layout + 1);
++    for (i = 0; i < layout->totalBones; ++i) {
++        ActBoneLayout* bone = &bones[i];
++        if (bone->orientationCtrl != NULL)
++            bone->orientationCtrl = (ControlExt*)((u8*)layout + (u32)bone->orientationCtrl);
++        if (bone->prev != NULL) bone->prev = (ActBoneLayout*)((u8*)layout + (u32)bone->prev);
++        if (bone->next != NULL) bone->next = (ActBoneLayout*)((u8*)layout + (u32)bone->next);
++        if (bone->parent != NULL) bone->parent = (ActBoneLayout*)((u8*)layout + (u32)bone->parent);
++        if (bone->children != NULL) bone->children = (ActBoneLayout*)((u8*)layout + (u32)bone->children);
++    }
+ }
+ 
+ // .text:0x800B49E4 size:0x60

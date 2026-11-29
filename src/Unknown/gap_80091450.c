@@ -18,17 +18,53 @@ void DSInsertListObject(void) {
 }
 
 // .text:0x8009150C size:0x50
-void Strcmp(void) {
-    return;
+// Compares signed characters for animation-name lookup; comparison stops when either next string ends.
+s8 Strcmp(char* a, char* b) {
+    do {
+        if ((s8)*a < (s8)*b) {
+            return 1;
+        }
+        if ((s8)*a > (s8)*b) {
+            return -1;
+        }
+        a++;
+        b++;
+    } while ((s8)*a != 0 && (s8)*b != 0);
+    return 0;
 }
 
 // .text:0x8009155C size:0x14
-void DSInitTree(Gap80091450Tree* tree, s32 start, s32 end) {
-    tree->unk4 = 0;
-    tree->size = end - start;
+void DSInitTree(DSTreePtr tree, Ptr obj, DSBranchPtr link) {
+    tree->Root = NULL;
+    tree->Offset = (Ptr)link - obj;
 }
 
 // .text:0x80091570 size:0x98
-void DSInsertBranchBelow(void) {
-    return;
+// Adds a child after the existing siblings, or a root when the parent is null.
+void DSInsertBranchBelow(DSTreePtr tree, Ptr parent, Ptr obj) {
+    DSBranchPtr branch = (DSBranchPtr)(obj + tree->Offset);
+    Ptr last = NULL;
+    if (parent != NULL) {
+        DSBranchPtr above = (DSBranchPtr)(parent + tree->Offset);
+        if (above->Children != NULL) {
+            last = above->Children;
+        } else {
+            above->Children = obj;
+        }
+    } else if (tree->Root != NULL) {
+        last = tree->Root;
+    } else {
+        tree->Root = obj;
+    }
+    if (last != NULL) {
+        while (((DSBranchPtr)(last + tree->Offset))->Next != NULL) {
+            last = ((DSBranchPtr)(last + tree->Offset))->Next;
+        }
+        ((DSBranchPtr)(last + tree->Offset))->Next = obj;
+        branch->Prev = last;
+    } else {
+        branch->Prev = NULL;
+    }
+    branch->Next = NULL;
+    branch->Parent = parent;
 }

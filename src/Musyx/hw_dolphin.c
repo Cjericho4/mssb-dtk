@@ -101,6 +101,7 @@ void* salAiGetDest() {
   return (void*)((u8*)salAIBufferBase + index * DMA_BUFFER_LEN);
 }
 
+// Set up the audio DSP task and wait for it to finish initialization.
 u32 salInitDsp() {
   u8 _[8];
   dsp_task.iram_mmem_addr = (u16*)dspSlave;
@@ -113,9 +114,10 @@ u32 salInitDsp() {
   dsp_task.dsp_resume_vector = 0x30;
   dsp_task.init_cb = dspInitCallback;
   dsp_task.res_cb = dspResumeCallback;
-  dsp_task.done_cb = NULL;
+  dsp_task.done_cb = dspDoneCallback;
   dsp_task.req_cb = NULL;
   dsp_task.priority = 0;
+  OSInitThreadQueue(&lbl_803CC3D0);
   DSPInit();
   DSPAddTask(&dsp_task);
   salDspInitIsDone = FALSE;
@@ -126,11 +128,12 @@ u32 salInitDsp() {
   return TRUE;
 }
 
+// Cancel the DSP task and wait for its completion callback to wake this thread.
 u32 salExitDsp() {
-  DSPHalt();
-  while (DSPGetDMAStatus())
-    ;
-  DSPReset();
+  BOOL enabled = OSDisableInterrupts();
+  DSPCancelTask(&dsp_task);
+  OSSleepThread(&lbl_803CC3D0);
+  OSRestoreInterrupts(enabled);
 
   return TRUE;
 }

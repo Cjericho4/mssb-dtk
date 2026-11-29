@@ -49,18 +49,24 @@ typedef struct ChallengeModelPose {
     u32 flags;
     void (*draw)(Rep0138Model*);
     Mtx transform;
-    u8 _pad38[0x34];
+    u8 _pad38[0x30];
+    struct ActLayout* layout;
 } ChallengeModelPose;
+#include "challenge/gap_4DD8.h"
 typedef struct ChallengePreviewState {
     u8 _pad0[0x30];
     u16 flags;
     u8 _pad32[0x1A];
     Vec position;
-    u8 _pad58[4];
+    struct TextureHeader* textures;
     ChallengeModelPose poses[4];
     u8 _pad20C[0x10];
     u16* pixels;
-    u8 _pad220[0xE];
+    u8 _pad220[4];
+    ChallengeMaterialRef* materials;
+    s16 lastMaterialIndex;
+    u16 boneCount;
+    u8 _pad22C[2];
     s16 selection;
     s8 mode;
     s8 option;
@@ -79,7 +85,10 @@ void fn_800AD038(s32 arg);
 void fn_1_66C4(void);
 void fn_1_6848(void);
 void fn_1_6E14(void);
-void fn_1_717C(void);
+typedef struct ChallengePreviewArchive {
+    u32 actor, secondaryActor, materials, geometry, secondaryGeometry, textures;
+} ChallengePreviewArchive;
+void fn_1_717C(ChallengePreviewArchive* archive);
 void fn_1_7280(void);
 void fn_1_73B8(Rep0138Model* model, s32 count, ...);
 void fn_1_77EC(Rep0138Model* model);

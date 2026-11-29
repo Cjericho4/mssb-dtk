@@ -1,0 +1,34 @@
+diff --git a/include/Unknown/gap_8002244C.h b/include/Unknown/gap_8002244C.h
+index 732f04dc..be2e3e3a 100644
+--- a/include/Unknown/gap_8002244C.h
++++ b/include/Unknown/gap_8002244C.h
+@@ -223,7 +223,7 @@ void fn_800246D4(void);
+ void fn_800247E4(void);
+ void challengeStarRelatedInd(void);
+ void multBottomBits_asFloat(void);
+-void byteWiseMultiply(void);
++u32 byteWiseMultiply(u32 intensity, u32 color);
+ s32 LERPToNewRange_Float(s32 value, s32 min, s32 max, s32 outMin, s32 outMax);
+ f32 LinearInterpolateToNewRange(f32 x, f32 inMin, f32 inMax, f32 outMin, f32 outMax);
+ BOOL fn_80024C04(s32 index);
+diff --git a/src/Unknown/gap_8002244C.c b/src/Unknown/gap_8002244C.c
+index e100e5c6..d8300fe3 100644
+--- a/src/Unknown/gap_8002244C.c
++++ b/src/Unknown/gap_8002244C.c
+@@ -698,8 +698,14 @@ void multBottomBits_asFloat(void) {
+ }
+ 
+ // .text:0x800249D8 size:0x128
+-void byteWiseMultiply(void) {
+-    return;
++/* Scale all four packed color channels by the low byte of the intensity. */
++u32 byteWiseMultiply(u32 intensity, u32 color) {
++    s32 value = intensity & 255;
++    s32 a = value * ((f32)(s32)(color & 255) / 255.0f);
++    s32 b = value * ((f32)(s32)((color >> 8) & 255) / 255.0f);
++    s32 g = value * ((f32)(s32)((color >> 16) & 255) / 255.0f);
++    s32 r = value * ((f32)(s32)(color >> 24) / 255.0f);
++    return a | (b << 8) | (g << 16) | ((u32)r << 24);
+ }
+ 
+ // .text:0x80024B00 size:0xB4

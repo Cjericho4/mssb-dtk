@@ -18,8 +18,31 @@ void fn_80048C1C(void) {
 }
 
 // .text:0x80048C28 size:0x124
+// Sample the eleven GPU counters and retain their extrema over a 300-sample window.
 void fn_80048C28(void) {
-    return;
+    int i;
+    if (lbl_803CBCE8 != 0) {
+        GXSetDrawSync(0xABCD);
+        while (GXReadDrawSync() != 0xABCD) {
+        }
+        GXReadGPMetric(&lbl_802E4B28.current[0], &lbl_802E4B28.current[1]);
+        GXReadVCacheMetric(&lbl_802E4B28.current[2], &lbl_802E4B28.current[3], &lbl_802E4B28.current[4]);
+        GXReadPixMetric(&lbl_802E4B28.current[5], &lbl_802E4B28.current[6], &lbl_802E4B28.current[7],
+                        &lbl_802E4B28.current[8], &lbl_802E4B28.current[9], &lbl_802E4B28.current[10]);
+        if (--lbl_803CB838 == 0) {
+            memset(lbl_802E4B28.maximum, 0, sizeof(lbl_802E4B28.maximum));
+            memset(lbl_802E4B28.minimum, 0xFF, sizeof(lbl_802E4B28.minimum));
+            lbl_803CB838 = 300;
+        }
+        for (i = 11; i-- != 0;) {
+            if (lbl_802E4B28.minimum[i] > lbl_802E4B28.current[i]) {
+                lbl_802E4B28.minimum[i] = lbl_802E4B28.current[i];
+            }
+            if (lbl_802E4B28.maximum[i] < lbl_802E4B28.current[i]) {
+                lbl_802E4B28.maximum[i] = lbl_802E4B28.current[i];
+            }
+        }
+    }
 }
 
 // .text:0x80048D4C size:0xB4
@@ -50,8 +73,8 @@ s32 fn_80048E00(s32 which, s32 value) {
     }
     if (value != lbl_803CB83C[which]) {
         lbl_803CB83C[which] = value;
-        memset(lbl_802E4B28.unk58, 0, 0x2C);
-        memset(lbl_802E4B28.unk2C, 0xFF, 0x2C);
+        memset(lbl_802E4B28.maximum, 0, 0x2C);
+        memset(lbl_802E4B28.minimum, 0xFF, 0x2C);
         lbl_803CB838 = 300;
     }
     return value;
