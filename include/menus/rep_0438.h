@@ -12,7 +12,9 @@ typedef struct MenusPlayerInput {
 /* Menus view of one Static_Stats_Tables row (0xA0 bytes, = game/UnknownHomes_Game.h's CharacterStats with the
    chemistry row as an array). */
 typedef struct MenusCharacterStats {
-    u8 _pad0[0x37];
+    u8 _pad0[0x31];
+    u8 unk_0x31; /* StatTable._31 (challenge recruitment flag); frame of the slot in fn_2_2C1A8 */
+    u8 _pad32[5];
     u8 battingDisplay; /* 0x37 menu ratings, 1..10 */
     u8 pitchingDisplay; /* 0x38 */
     u8 runningDisplay; /* 0x39 */
