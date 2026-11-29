@@ -299,7 +299,95 @@ void voiceSetPriority(SYNTH_VOICE* svoice, u8 prio) {
   hwSetPriority(svoice->id & 0xFF, ((u32)prio << 24) | (svoice->age >> 15));
 }
 
-s32 voiceAllocateFind(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag);
+// Choose a free voice or the oldest eligible voice in the lowest eligible priority group.
+s32 voiceAllocateFind(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag) {
+  u16 bucket;
+  s32 voice;
+  s32 count;
+  s32 candidate;
+  bool32 sameType;
+
+  if (synthIdleWaitActive == 0) {
+    if (fxFlag != 0) {
+      sameType = voiceFxRunning >= synthInfo.maxSFX && synthInfo.voiceNum > synthInfo.maxSFX;
+      if (synthInfo.maxSFX <= maxVoices) {
+        goto chooseVoice;
+      }
+    } else {
+      sameType = voiceMusicRunning >= synthInfo.maxMusic && synthInfo.voiceNum > synthInfo.maxMusic;
+      if (synthInfo.maxMusic <= maxVoices) {
+        goto chooseVoice;
+      }
+    }
+
+    {
+      count = 0;
+      candidate = -1;
+      for (bucket = voicePrioSortRootListRoot; bucket != 0xFFFF && priority >= bucket && candidate == -1;
+           bucket = voicePrioSortRootList[bucket].next) {
+        for (voice = voicePrioSortVoicesRoot[bucket]; voice != 0xFF; voice = voicePrioSortVoices[voice].next) {
+          if (allocId == synthVoice[voice].allocId) {
+            ++count;
+            if (!synthVoice[voice].block && (!sameType || fxFlag == synthVoice[voice].fxFlag) &&
+                !(synthVoice[voice].cFlags & 2)) {
+              if (candidate != -1) {
+                if (synthVoice[voice].age < synthVoice[candidate].age) {
+                  candidate = voice;
+                }
+              } else {
+                candidate = voice;
+              }
+            }
+          }
+        }
+      }
+      if (count >= maxVoices) {
+        return candidate;
+      }
+      for (; bucket != 0xFFFF && count < maxVoices; bucket = voicePrioSortRootList[bucket].next) {
+        for (voice = voicePrioSortVoicesRoot[bucket]; voice != 0xFF; voice = voicePrioSortVoices[voice].next) {
+          if (allocId == synthVoice[voice].allocId) {
+            ++count;
+          }
+        }
+      }
+      if (count >= maxVoices) {
+        return candidate;
+      }
+    }
+
+chooseVoice:
+    if (voiceListRoot != 0xFF && !sameType) {
+      return voiceListRoot;
+    }
+    if (priority < voicePrioSortRootListRoot) {
+      return -1;
+    }
+    candidate = -1;
+    for (bucket = voicePrioSortRootListRoot; bucket != 0xFFFF && priority >= bucket && candidate == -1;
+         bucket = voicePrioSortRootList[bucket].next) {
+      for (voice = voicePrioSortVoicesRoot[bucket]; voice != 0xFF; voice = voicePrioSortVoices[voice].next) {
+        if (!synthVoice[voice].block && (!sameType || fxFlag == synthVoice[voice].fxFlag) &&
+            !(synthVoice[voice].cFlags & 2)) {
+          if (candidate != -1) {
+            if (synthVoice[candidate].age > synthVoice[voice].age) {
+              candidate = voice;
+            }
+          } else {
+            candidate = voice;
+          }
+        }
+      }
+    }
+    if (candidate == -1) {
+      return -1;
+    }
+    if (synthVoice[candidate].prio <= priority) {
+      return candidate;
+    }
+  }
+  return -1;
+}
 
 // Report the allocation ID that would be displaced by this request.
 int voiceAllocatePeek(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag, u32* currentAllocId) {
