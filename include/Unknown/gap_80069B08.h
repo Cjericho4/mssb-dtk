@@ -99,7 +99,7 @@ void fn_80034E20(Gap80069B08Queue* scene, Gap80069B08Script* script);
 BOOL fn_80069B68(void);
 void fn_80069BDC(Gap80069B08Textures* textures, s32 image, s32 overlay, f32 opacity, f32 overlayOpacity);
 void fn_8006A194(Gap80069B08Textures* textures, s32 image, f32 opacity);
-void fn_8006A500(void);
+void fn_8006A500(Gap80069B08Textures* textures, s32 image, f32 opacity);
 void fn_8006A824(Gap80069B08Textures* textures, s32 image, f32 opacity);
 void fn_8006AC24(void);
 void fn_8006AF6C(void);
