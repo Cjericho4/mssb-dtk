@@ -1,4 +1,6 @@
 #include "Unknown/gap_80032038.h"
+#include "stl/mem.h"
+#include "stl/math.h"
 
 // .text:0x80032038 size:0x2C
 s32 fn_80032038(Gap80032038SortEntry* a, Gap80032038SortEntry* b) {
@@ -8,18 +10,95 @@ s32 fn_80032038(Gap80032038SortEntry* a, Gap80032038SortEntry* b) {
 }
 
 // .text:0x80032064 size:0x220
-void fn_80032064(void) {
-    return;
+static inline void spawnWhiteSprite(Gap80032038Vec* position, Gap80032038Spawn* params) {
+    Gap80032038Obj* obj;
+    Gap80032038Chain* particle;
+
+    obj = createParticleObject(fn_8002E828, 128, 0, 1, TRUE, 6);
+    if (obj != NULL) {
+        obj->resource = params->resource;
+        particle = obj->chain;
+        particle->pos.x = position->x;
+        particle->pos.y = position->y;
+        particle->pos.z = position->z;
+        particle->color = 0xFFFFFF00;
+        particle->initialAlpha = params->alpha;
+        particle->lifetime = particle->unk4A = params->lifetime;
+        particle->halfLife = params->lifetime / 2;
+        particle->width = particle->height = particle->size = params->size / 100000.0f;
+        particle->sizeStep = params->sizeStep / 100000.0f;
+        particle->texture = params->texture;
+    }
+}
+
+void fn_80032064(Gap80032038Vec* position, void* secondaryEffect) {
+    Gap80032038Spawn* params = &lbl_800F787C;
+    params->resource = lbl_803CBD0C;
+    spawnWhiteSprite(position, params);
+    fn_8002A1CC(position, secondaryEffect);
 }
 
 // .text:0x80032284 size:0x268
-void fn_80032284(void) {
-    return;
+void fn_80032284(Gap80032038Vec* position) {
+    Gap80032038Spawn params;
+    Gap80032038Obj* obj;
+    Gap80032038Chain* particle;
+
+    memcpy(&params, &lbl_800F787C, sizeof(params));
+    params.resource = lbl_803CBD0C;
+    params.alpha = 255;
+    params.size = 500000;
+    params.sizeStep = 700000;
+    params.lifetime = 32;
+    obj = createParticleObject(fn_8002E3DC, 128, 0, 1, TRUE, 7);
+    if (obj != NULL) {
+        obj->resource = params.resource;
+        particle = obj->chain;
+        particle->pos.x = position->x;
+        particle->pos.y = position->y;
+        particle->pos.z = position->z;
+        particle->color = 0xFFFFFF00;
+        ((u8*)&particle->color)[3] = params.alpha;
+        particle->initialAlpha = params.alpha;
+        particle->lifetime = particle->unk4A = params.lifetime;
+        particle->halfLife = params.lifetime / 2;
+        particle->width = particle->height = particle->size = params.size / 100000.0f;
+        particle->sizeStep = params.sizeStep / 100000.0f;
+        particle->texture = params.texture;
+    }
 }
 
 // .text:0x800324EC size:0x3F4
-void fn_800324EC(void) {
-    return;
+void fn_800324EC(u16 bone, s32 first, s32 second, void* secondaryEffect) {
+    u32 colors[32];
+    Gap80032038Vec position;
+    Gap80032038Vec other;
+    Gap80032038Spawn* params;
+    u32 i;
+
+    if (first < 0 || first >= 13 || g_hugeAnimStruct.slots[first] == NULL) {
+        return;
+    }
+    getAnimRelatedCoordinates(first, bone, &position);
+    if (second >= 0 && second < 13 && g_hugeAnimStruct.slots[second] != NULL) {
+        getAnimRelatedCoordinates(second, bone, &other);
+        PSVECSubtract(&other, &position, &other);
+        PSVECScale(&other, 0.5f, &other);
+        PSVECAdd(&position, &other, &position);
+    }
+    other.x = lbl_8017FFE0[0][3];
+    other.y = lbl_8017FFE0[1][3];
+    other.z = lbl_8017FFE0[2][3];
+    colors[0] = (lbl_800F787C.red << 24) | (lbl_800F787C.green << 16) | (lbl_800F787C.blue << 8) | 255;
+    for (i = 1; i < 32; i++) {
+        colors[i] = colors[0];
+    }
+    params = &lbl_800F787C;
+    params->resource = lbl_803CBD0C;
+    spawnWhiteSprite(&position, params);
+    if (secondaryEffect != NULL) {
+        fn_8002A1CC(&position, secondaryEffect);
+    }
 }
 
 // .text:0x800328E0 size:0x7EC
@@ -28,8 +107,20 @@ void fn_800328E0(void) {
 }
 
 // .text:0x800330CC size:0x1EC
-void fn_800330CC(void) {
-    return;
+void fn_800330CC(s32 count, u32 color, Gap80032038Vec* position, Gap80032038Vec* direction, s32 frames, s32 resource, f32 speed, f32 size) {
+    Gap80032038Emitter* emitter = (Gap80032038Emitter*)createParticleObject(fn_800328E0, 128, 0, count, TRUE, 1);
+
+    if (emitter != NULL) {
+        emitter->obj.resource = resource;
+        memcpy(&emitter->position, position, sizeof(emitter->position));
+        memcpy(&emitter->direction, direction, sizeof(emitter->direction));
+        emitter->speed = speed;
+        emitter->frames = frames;
+        emitter->gravity = -0.4f;
+        emitter->drag = -0.0001f;
+        emitter->color = color;
+        emitter->size = size;
+    }
 }
 
 // .text:0x800332B8 size:0x304
@@ -107,31 +198,7 @@ void fn_80033794(Gap80032038Chain* head) {
 
 // .text:0x800337CC size:0x90
 Gap80032038Obj* fn_800337CC(Gap80032038Obj* obj, s32 count, BOOL exact) {
-    s32 taken = 0;
-    Gap80032038Chain* chain = lbl_803CBC74;
-    Gap80032038Chain* last = NULL;
-    if (obj != NULL) {
-        while (chain != NULL && count != 0) {
-            last = chain;
-            chain = chain->next;
-            taken++;
-            count--;
-        }
-        if (exact && count != 0) {
-            return NULL;
-        }
-        obj->count = taken;
-        if (taken != 0) {
-            obj->chain = lbl_803CBC74;
-            lbl_803CBC74 = chain;
-            if (last != NULL) {
-                last->next = NULL;
-            }
-        } else {
-            obj->chain = NULL;
-        }
-    }
-    return obj;
+#include "Unknown/takeParticleChain.inc"
 }
 
 /* Unlinks a live object, returns its chain to the free chain list (lbl_803CBC74) and the object
@@ -218,30 +285,7 @@ Gap80032038Obj* fn_800339F0(Gap80032038Obj* obj, u8 id) {
 // nothing is free.
 Gap80032038Obj* fn_80033A24(void (*callback)(void), u8 priority, s32 unk14, s32 count, BOOL exact, u8 id) {
     Gap80032038Obj* obj = fn_800337CC(lbl_803CBC80, count, exact);
-    Gap80032038Obj* prev;
-
-    if (obj == NULL) {
-        return NULL;
-    }
-    lbl_803CBC80 = lbl_803CBC80->next;
-    obj->active = (u32)callback;
-    obj->unk16 = priority;
-    obj->id = id;
-    obj->flag = 1;
-    obj->unk14 = unk14;
-    obj->next = NULL;
-    obj->prev = NULL;
-    prev = (Gap80032038Obj*)&lbl_803CBC84;
-    while (prev->next != NULL && prev->next->unk16 < obj->unk16) {
-        prev = prev->next;
-    }
-    obj->next = prev->next;
-    if (obj->next != NULL) {
-        obj->next->prev = obj;
-    }
-    obj->prev = prev;
-    prev->next = obj;
-    return obj;
+#include "Unknown/createParticleObject.inc"
 }
 
 // .text:0x80033B58 size:0x170
@@ -363,8 +407,22 @@ void fn_8003414C(void) {
 }
 
 // .text:0x80034220 size:0x30C
+static inline void buildParticleCosTable(void) {
+    f32* dst = lbl_8017ED68;
+    s32 i;
+    for (i = 0; i < GAP80032038_COS_VALUES; i++) {
+        *dst++ = cos(3.141592654 * i / GAP80032038_COS_VALUES);
+    }
+}
+
+/* Rebuild both intrusive free lists and their half-cycle cosine table. */
+static inline void initParticlePools(void) {
+#include "Unknown/initParticlePools.inc"
+}
+
 void minigamesSetSomePointers(void) {
-    return;
+    lbl_803CBC78 = 1;
+    initParticlePools();
 }
 
 // .text:0x8003452C size:0x39C
@@ -374,7 +432,7 @@ void minigamesGXStuff(void) {
 
 // .text:0x800348C8 size:0x304
 void minigamesSetSomePointers2(void) {
-    return;
+#include "Unknown/initParticlePools.inc"
 }
 
 // .text:0x80034BCC size:0x120

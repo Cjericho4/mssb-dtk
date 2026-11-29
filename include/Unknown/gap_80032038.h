@@ -2,41 +2,7 @@
 #define __UNKNOWN_gap_80032038_H_
 
 #include "mssbTypes.h"
-typedef struct Gap80032038Vec { f32 x, y, z; } Gap80032038Vec;
-/* One element of an object's chain (a particle / sprite record). */
-typedef struct Gap80032038Chain {
-    /* 0x00 */ struct Gap80032038Chain* next;
-    /* 0x04 */ Gap80032038Vec pos;
-    u8 _pad10[0x30];
-    /* 0x40 */ u32 color; /* RGBA */
-    u8 _pad44[0x4];
-    /* 0x48 */ s16 unk48; /* depth-sorted only while <= 0 */
-    /* 0x4A */ s16 unk4A; /* depth-sorted only while non-zero */
-    u8 _pad4C;
-    /* 0x4D */ u8 texture; /* index in the object's texture archive */
-    /* 0x4E */ u8 uvBase;  /* first of its four corners in lbl_800F7860 */
-    u8 _pad4F[0x11];
-} Gap80032038Chain;
-STATIC_ASSERT(sizeof(Gap80032038Chain) == 0x60);
-extern Gap80032038Chain* lbl_803CBC74;
-typedef struct Gap80032038Obj {
-    /* 0x00 */ struct Gap80032038Obj* prev;
-    /* 0x04 */ struct Gap80032038Obj* next;
-    /* 0x08 */ u32 active;
-    /* 0x0C */ Gap80032038Chain* chain;
-    /* 0x10 */ u8 _pad10[0x4];
-    /* 0x14 */ u16 unk14 : 4;
-    /* 0x14 */ u16 count : 12;
-    /* 0x16 */ u8 unk16;
-    /* 0x17 */ u8 flag : 1;
-    /* 0x17 */ u8 id : 7;
-} Gap80032038Obj;
-typedef struct Gap80032038ObjList {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ Gap80032038Obj* next;
-} Gap80032038ObjList;
-extern Gap80032038ObjList lbl_803CBC84;
-extern Gap80032038Obj* lbl_803CBC80;
+#include "Unknown/particlePool.h"
 extern f32 lbl_8017ED68[];
 typedef struct Gap80032038SortEntry {
     u32 unk0;
@@ -48,12 +14,39 @@ void PSMTXCopy(f32 src[3][4], f32 dst[3][4]);
 extern Gap80032038Vec lbl_80180010[4];
 void PSMTXMultVec(f32 m[3][4], Gap80032038Vec* src, Gap80032038Vec* dst);
 
+/* Parameters shared by the two single-sprite effect emitters. */
+typedef struct Gap80032038Spawn {
+    s32 resource;
+    s32 texture;
+    s32 size;
+    s32 sizeStep;
+    s32 alpha;
+    s32 lifetime;
+    s32 remaining[8];
+    u32 red, green, blue;
+} Gap80032038Spawn;
+STATIC_ASSERT(sizeof(Gap80032038Spawn) == 0x44);
+extern Gap80032038Spawn lbl_800F787C;
+void fn_8002E3DC(void);
+void fn_8002E828(void);
+void fn_8002A1CC(Gap80032038Vec* position, void* effect);
+extern s32 lbl_803CBD0C;
+
 s32 fn_80032038(Gap80032038SortEntry* a, Gap80032038SortEntry* b);
-void fn_80032064(void);
-void fn_80032284(void);
-void fn_800324EC(void);
+void fn_80032064(Gap80032038Vec* position, void* secondaryEffect);
+void fn_80032284(Gap80032038Vec* position);
+typedef struct Gap80032038AnimSlots {
+    u8 _pad0[0x2C50];
+    void* slots[13];
+} Gap80032038AnimSlots;
+extern Gap80032038AnimSlots g_hugeAnimStruct;
+BOOL getAnimRelatedCoordinates(s32 slot, s32 bone, Gap80032038Vec* position);
+void PSVECSubtract(const Gap80032038Vec* a, const Gap80032038Vec* b, Gap80032038Vec* out);
+void PSVECAdd(const Gap80032038Vec* a, const Gap80032038Vec* b, Gap80032038Vec* out);
+void PSVECScale(const Gap80032038Vec* v, f32 scale, Gap80032038Vec* out);
+void fn_800324EC(u16 bone, s32 first, s32 second, void* secondaryEffect);
 void fn_800328E0(void);
-void fn_800330CC(void);
+void fn_800330CC(s32 count, u32 color, Gap80032038Vec* position, Gap80032038Vec* direction, s32 frames, s32 resource, f32 speed, f32 size);
 void fn_800332B8(void);
 f32 fn_800335BC(s32 angle);
 f32 fn_800335EC(s32 angle);
@@ -120,6 +113,13 @@ void fn_8003403C(f32 width, f32 height);
 void fn_800340F4(f32 matrix[3][4]);
 void fn_80034120(f32 matrix[3][4]);
 void fn_8003414C(void);
+#define GAP80032038_PARTICLES 5120
+#define GAP80032038_EMITTERS 16
+#define GAP80032038_COS_VALUES 1025
+extern Gap80032038Chain lbl_80180040[GAP80032038_PARTICLES];
+extern Gap80032038PoolSlot lbl_801F8040[GAP80032038_EMITTERS];
+extern u8 lbl_803CBC78;
+extern s32 lbl_803CBC7C;
 void minigamesSetSomePointers(void);
 void minigamesGXStuff(void);
 void minigamesSetSomePointers2(void);

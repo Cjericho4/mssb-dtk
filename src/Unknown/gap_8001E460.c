@@ -1987,8 +1987,62 @@ void fn_8001E474(void) {
 }
 
 // .text:0x8001E488 size:0x2FC
+/* Draw the tracked actors with their shifted view frustum and per-slot light list. */
 void fn_8001E488(void) {
-    return;
+    Gap8001E460ActorSlot* slot;
+    Mtx44 projection;
+    s32 i;
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetCullMode(GX_CULL_BACK);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    for (i = 0; i < g_hugeAnimStruct.actorBlock->count; i++) {
+        Gap8001E460Anim* anim = g_hugeAnimStruct.slotPtrs[i];
+        if (anim != NULL) {
+            slot = &g_hugeAnimStruct.actorBlock->slots[i];
+            if (slot->actor && slot->unk6C) {
+                f32 x = anim->position.x / 1280.0f;
+                f32 y = anim->position.y / 1280.0f;
+                struct Gap8001E460Actor* actor;
+                MtxPtr view;
+                C_MTXFrustum(projection, -0.175f + y, 0.175f + y, 0.25f + x, -0.25f + x, 1.0f, 512.0f);
+                GXSetProjection(projection, GX_PERSPECTIVE);
+                view = fn_80052734(0)->view;
+                actor = slot->actor;
+                if (slot->beforeDraw) {
+                    slot->beforeDraw(slot);
+                }
+                switch (slot->lightCount) {
+                case 0:
+                    fn_8001DD58(actor, 0, view, 0);
+                    break;
+                case 1:
+                    fn_8001DD58(actor, 0, view, 1, slot->lights[0]);
+                    break;
+                case 2:
+                    fn_8001DD58(actor, 0, view, 2, slot->lights[0], slot->lights[1]);
+                    break;
+                case 3:
+                    fn_8001DD58(actor, 0, view, 3, slot->lights[0], slot->lights[1], slot->lights[2]);
+                    break;
+                case 4:
+                    fn_8001DD58(actor, 0, view, 4, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3]);
+                    break;
+                case 5:
+                    fn_8001DD58(actor, 0, view, 5, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3], slot->lights[4]);
+                    break;
+                case 6:
+                    fn_8001DD58(actor, 0, view, 6, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3], slot->lights[4], slot->lights[5]);
+                    break;
+                case 7:
+                    fn_8001DD58(actor, 0, view, 7, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3], slot->lights[4], slot->lights[5], slot->lights[6]);
+                    break;
+                case 8:
+                    fn_8001DD58(actor, 0, view, 8, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3], slot->lights[4], slot->lights[5], slot->lights[6], slot->lights[7]);
+                    break;
+                }
+            }
+        }
+    }
 }
 
 // .text:0x8001E784 size:0x9E8
@@ -2501,8 +2555,46 @@ void fn_800216F8(u8 a, s32 b) {
 }
 
 // .text:0x80021758 size:0x1FC
+/* Load the sound group, relocate its project, wait for activation, and wake the parent task. */
 void fn_80021758(void) {
-    return;
+    Gap8001E460Task* task = (Gap8001E460Task*)lbl_803CC1B8;
+    Gap8001E460Resource* resource;
+    switch (task->unk18) {
+    case 0:
+        if (task->unk19 == 1) {
+            if (lbl_800EF808.fixedBank) {
+                lbl_800EF808.resources[task->unk19] = ARAMTransfer(&lbl_800EF508[task->unk19].desc, NULL, 3, (void*)0xB44000);
+            } else {
+                lbl_800EF808.resources[task->unk19] = ARAMTransfer(&lbl_800EF508[task->unk19].desc, NULL, 1, NULL);
+            }
+        } else {
+            lbl_800EF808.resources[task->unk19] = ARAMTransfer(&lbl_800EF508[task->unk19].desc, NULL, 1, NULL);
+        }
+        task->unk18 = 1;
+        break;
+    case 1:
+        if ((s32)(u8)lbl_803C6CF8.allowLoad != 1 || gDataDecompressorValues.busy) {
+            break;
+        }
+        resource = lbl_800EF808.resources[task->unk19];
+        resource->project += (u32)resource;
+        resource->sdir += (u32)resource;
+        resource->pool += (u32)resource;
+        resource->end = (Gap8001E460Resource*)((u8*)resource->end + (u32)resource);
+        task->unk18 = 2;
+        task->progress = 0;
+        /* The first activation poll happens on the relocation frame. */
+    case 2:
+        if (!task->activate(&task->progress)) {
+            struct SoundSlot { u32 pad; Gap8001E460Resource* value; };
+            struct SoundSlot* entry = (struct SoundSlot*)((u8*)&lbl_800EF808 + sizeof(resource) * (u32)task->unk19);
+            resource = entry->value;
+            fn_800ACF78(resource, (u32)resource->end - (u32)resource);
+            task->parent->unk10 = 1;
+            fn_800B0A14_removeQueue();
+        }
+        break;
+    }
 }
 
 // .text:0x80021954 size:0x2C

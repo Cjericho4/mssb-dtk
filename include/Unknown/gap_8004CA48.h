@@ -7,12 +7,16 @@ typedef struct Gap8004CA48Selection {
     s16 indices[8];
     s8 picks[36]; /* 0x28 */
     s8 busy[36]; /* 0x4C */
-    u8 _pad70[0xD];
+    u8 _pad70[8];
+    u8 cursorState[4];
+    u8 _pad7C;
     /* 0x7D */ u8 unk7D;
     u8 transition; /* 0x7E */
-    u8 _pad7F[0xD];
+    s8 controllers[4];
+    u8 rosterFlags[9];
     /* 0x8C */ u8 unk8C;
-    u8 _pad8D[0x2];
+    u8 mode;
+    u8 _pad8E;
     /* 0x8F */ u8 unk8F;
 } Gap8004CA48Selection;
 extern Gap8004CA48Selection lbl_803C6028;
@@ -65,7 +69,7 @@ void fn_8004D460(s32 convert, s32 value);
 void fn_8004D4F0(s8 value, s32 charIndex, s32 enable);
 void fn_8004D57C(void);
 BOOL fn_8004D93C(BOOL special);
-void fn_8004D990(void);
+void fn_8004D990(u8 mode, BOOL players, u8 group);
 void fn_8004DB90(void);
 void fn_8004E2EC(void);
 typedef struct Gap8004CA48CharInfo {

@@ -2,6 +2,8 @@
 #define __UNKNOWN_gap_8001E460_H_
 
 #include "mssbTypes.h"
+#include "Dolphin/gx.h"
+#include "Dolphin/mtx.h"
 void sndMasterVolume(u8 volume, u16 time, u8 music, u8 effects);
 struct Gap8001E460Object;
 struct Gap8001E460Resource;
@@ -108,6 +110,7 @@ typedef struct Gap8001E460Sound {
     /* 0x396 */ u8 soundMode;
     /* 0x397 */ u8 unk397;
     /* 0x398 */ u8 unk398;
+    /* 0x399 */ u8 fixedBank;
 } Gap8001E460Sound;
 extern Gap8001E460Sound lbl_800EF808;
 typedef struct Gap8001E460Settings {
@@ -206,9 +209,13 @@ STATIC_ASSERT(sizeof(Gap8001E460StadiumObj) == 0x28);
    hugeAnimStruct (UnknownHeaders.h), neither of which this unit includes. */
 typedef struct Gap8001E460ActorSlot {
     /* 0x00 */ struct Gap8001E460Actor* actor;
-    u8 _pad4[0x6C - 0x4];
+    u8 _pad4[4];
+    void (*beforeDraw)(struct Gap8001E460ActorSlot*);
+    u8 _padC[0x6C - 0xC];
     /* 0x6C */ u8 unk6C;
-    u8 _pad6D[0x90 - 0x6D];
+    u8 lightCount;
+    u8 _pad6E[2];
+    void* lights[8];
 } Gap8001E460ActorSlot;
 typedef struct Gap8001E460ActorBlock {
     /* 0x00 */ u16 count;
@@ -228,6 +235,10 @@ typedef struct Gap8001E460HugeAnim {
     /* 0x307A */ u8 mode;
 } Gap8001E460HugeAnim;
 extern Gap8001E460HugeAnim g_hugeAnimStruct;
+void C_MTXFrustum(Mtx44 matrix, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ);
+typedef struct Gap8001E460Camera { Mtx44 projection; Mtx view; } Gap8001E460Camera;
+Gap8001E460Camera* fn_80052734(s32 camera);
+void fn_8001DD58(struct Gap8001E460Actor* actor, s32 view, void* camera, u8 lightCount, ...);
 void fn_800B2D5C(struct Gap8001E460Actor* actor);
 void fn_8001FC4C(Gap8001E460Anim* anim);
 void fn_8001FDD4(struct Gap8001E460Object* obj);
@@ -293,11 +304,16 @@ extern Gap8001E460Entry lbl_800EF508[48];
 void fn_80022CB4(Gap8001E460Entry* entry, s32 a, s32 b, s32 c, Gap8001E460LoadCallback cb, Gap8001E460Load* load);
 void fn_800215F8(Gap8001E460Load* load);
 void fn_80021650(s32 unused, struct Gap8001E460Resource* resource, Gap8001E460Load* load);
+typedef struct Gap8001E460Decompressor { u8 _pad0[0x366]; u8 busy; } Gap8001E460Decompressor;
+extern Gap8001E460Decompressor gDataDecompressorValues;
 typedef struct Gap8001E460Task {
-    u8 _pad0[0x14];
-    /* 0x14 */ s32 unk14;
+    u8 _pad0[0xC];
+    Gap8001E460LoadSub* parent;
+    u8 _pad10[4];
+    /* 0x14 */ union { s32 unk14; s32 (*activate)(u8* progress); };
     /* 0x18 */ u8 unk18;
     /* 0x19 */ u8 unk19;
+    u8 progress;
 } Gap8001E460Task;
 typedef struct Gap8001E460QueueNode {
     /* 0x00 */ void (*callback)(void);

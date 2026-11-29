@@ -39,7 +39,7 @@ typedef struct Gap80027918List {
     Gap80027918Node* prev;
     Gap80027918Node* next;
 } Gap80027918List;
-extern Gap80027918List lbl_803CBC84;
+#include "Unknown/particlePool.h"
 void memcpy(Gap80027918Vec* dst, Gap80027918Vec* src, u32 size);
 void PSVECSubtract(Gap80027918Vec* a, Gap80027918Vec* b, Gap80027918Vec* out);
 
@@ -103,8 +103,14 @@ void fn_800B0A14_removeQueue(void);
 void fn_8002852C(void);
 void fn_80028628(void);
 void fn_80028F48(void);
-void fn_8002955C(void);
-void fn_800297F0(void);
+/* Shared prefix of the particle-generator parameter records. */
+typedef struct Gap80027918EffectParams {
+    s32 resource;
+    s32 texture;
+    s32 count;
+} Gap80027918EffectParams;
+void fn_8002955C(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
+void fn_800297F0(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
 void fn_80029CC8(void);
 void fn_8002A1CC(void);
 void fn_8002A85C(void);
@@ -112,8 +118,8 @@ void fn_8002AC68(void);
 void fn_8002B014(void);
 void fn_8002B400(void);
 void fn_8002B7F8(void);
-void fn_8002BC84(void);
-void fn_8002C2D0(void);
+void fn_8002BC84(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
+void fn_8002C2D0(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
 void fn_8002C56C(void);
 void fn_8002CDD0(Gap80027918Vec* v);
 void fn_8002CE4C(void);
