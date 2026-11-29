@@ -50,7 +50,9 @@ void vsFreeBuffer(u8 bufferIndex) {
   vs.voices[vs.streamBuffer[bufferIndex].voice] = 0xFF;
 }
 
-u32 vsSampleStartNotify(u32 voice) {
+// Bind the virtual buffer to its voice and release it if the start callback declines.
+u32 vsSampleStartNotify(u32 internalId) {
+  u8 voice = internalId & 0xFF;
   u8 sb;    // r29
   u8 i;     // r28
   u32 addr; // r27
@@ -67,14 +69,19 @@ u32 vsSampleStartNotify(u32 voice) {
     hwSetVirtualSampleLoopBuffer(voice, (void*)addr, vs.bufferLength);
     vs.streamBuffer[sb].info.smpID = hwGetSampleID(voice);
     vs.streamBuffer[sb].info.instID = vsNewInstanceID();
+    if ((vs.streamBuffer[sb].info.voiceID = vidGetPublicId(internalId)) != 0xFFFFFFFF) {
+      vs.streamBuffer[sb].info.sequenceID = seqGetInstancesForVoice(vs.streamBuffer[sb].info.voiceID);
+    } else {
+      vs.streamBuffer[sb].info.sequenceID = -1;
+    }
+    vs.streamBuffer[sb].info.data.extraData = hwGetSampleExtraData(voice);
     vs.streamBuffer[sb].smpType = hwGetSampleType(voice);
     vs.streamBuffer[sb].voice = voice;
-    if (vs.callback != NULL) {
-      vs.callback(0, &vs.streamBuffer[sb].info);
-
+    if (vs.callback != NULL && vs.callback(0, &vs.streamBuffer[sb].info) == 0) {
       return (vs.streamBuffer[sb].info.instID << 8) | voice;
     }
     hwSetVirtualSampleLoopBuffer(voice, 0, 0);
+    vsFreeBuffer(sb);
   } else {
     hwSetVirtualSampleLoopBuffer(voice, 0, 0);
   }

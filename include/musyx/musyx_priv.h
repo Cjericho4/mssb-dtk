@@ -465,10 +465,13 @@ typedef struct CTRL_DEST {
 } CTRL_DEST;
 
 typedef struct SND_VIRTUALSAMPLE_INFO {
-  // total size: 0x14
+  // total size: 0x1C
   u16 smpID;  // offset 0x0, size 0x2
   u16 instID; // offset 0x2, size 0x2
+  u32 voiceID;
+  s32 sequenceID;
   union vsData {
+    void* extraData;
     struct vsUpdate {
       // total size: 0x10
       u32 off1; // offset 0x0, size 0x4
@@ -480,7 +483,7 @@ typedef struct SND_VIRTUALSAMPLE_INFO {
 } SND_VIRTUALSAMPLE_INFO;
 
 typedef struct VS_BUFFER {
-  // total size: 0x24
+  // total size: 0x2C
   u8 state;                    // offset 0x0, size 0x1
   u8 hwId;                     // offset 0x1, size 0x1
   u8 smpType;                  // offset 0x2, size 0x1
@@ -488,8 +491,7 @@ typedef struct VS_BUFFER {
   u32 last;                    // offset 0x4, size 0x4
   u32 finalGoodSamples;        // offset 0x8, size 0x4
   u32 finalLast;               // offset 0xC, size 0x4
-  SND_VIRTUALSAMPLE_INFO info; // offset 0x10, size 0x14
-  u32 _unk24[2];               // offset 0x24: MSSB VS_BUFFER is 0x2C bytes
+  SND_VIRTUALSAMPLE_INFO info; // offset 0x10, size 0x1C
 } VS_BUFFER;
 
 typedef struct _VS {
@@ -815,6 +817,8 @@ extern SYNTH_VOICE* synthVoice;
 
 extern DSPvoice* dspVoice;
 void* hwGetSampleExtraData(u32 voice);
+u32 vidGetPublicId(u32 internalId);
+s32 seqGetInstancesForVoice(u32 id);
 typedef s32 (*SND_COMPARE)(void*, void*);
 
 // The MIDI and FX channel default tables use a nine-byte stride.
