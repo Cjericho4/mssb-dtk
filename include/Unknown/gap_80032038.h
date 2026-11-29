@@ -38,6 +38,18 @@ typedef struct Gap80032038Obj {
     /* 0x17 */ u8 flag : 1;
     /* 0x17 */ u8 id : 7;
 } Gap80032038Obj;
+/* Extra fields of an emitter running fn_800328E0. */
+typedef struct Gap80032038Emitter {
+    Gap80032038Obj obj;
+    Gap80032038Vec position;
+    Gap80032038Vec direction;
+    f32 speed;
+    s32 frames;
+    f32 gravity;
+    f32 drag;
+    u32 color;
+    f32 size;
+} Gap80032038Emitter;
 typedef struct Gap80032038ObjList {
     /* 0x0 */ u32 unk0;
     /* 0x4 */ Gap80032038Obj* next;
@@ -77,7 +89,7 @@ void fn_80032064(Gap80032038Vec* position, void* secondaryEffect);
 void fn_80032284(Gap80032038Vec* position);
 void fn_800324EC(void);
 void fn_800328E0(void);
-void fn_800330CC(void);
+void fn_800330CC(s32 count, u32 color, Gap80032038Vec* position, Gap80032038Vec* direction, s32 frames, s32 resource, f32 speed, f32 size);
 void fn_800332B8(void);
 f32 fn_800335BC(s32 angle);
 f32 fn_800335EC(s32 angle);
