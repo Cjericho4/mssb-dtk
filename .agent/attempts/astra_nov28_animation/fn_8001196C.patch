@@ -1,0 +1,45 @@
+diff --git a/src/Unknown/gap_8001196C.c b/src/Unknown/gap_8001196C.c
+index 1381dda0..4e1b1ba8 100644
+--- a/src/Unknown/gap_8001196C.c
++++ b/src/Unknown/gap_8001196C.c
+@@ -1,9 +1,39 @@
+ #include "Unknown/gap_8001196C.h"
+ #include "Unknown/gap_8001B200.h"
+ 
++static inline void releaseFielderAttachments(s32 kind) {
++    Gap8001196CStadiumObj* stadium;
++    if (g_hugeAnimStruct.slotPtrs[kind] != NULL && (stadium = g_hugeAnimStruct.slotPtrs[kind]->stadiumObj) != NULL && (s8)g_hugeAnimStruct.slotPtrs[kind]->slotKind == kind) {
++        stadium->index1 = -1;
++        stadium->attachmentState = -2;
++        g_hugeAnimStruct.slotPtrs[kind]->stadiumObj = NULL;
++    }
++    if (g_hugeAnimStruct.slotPtrs[kind] != NULL) {
++        Gap8001196CSubItemEntry* pair = g_hugeAnimStruct.slotPtrs[kind]->subItems;
++        if (pair != NULL && (s8)g_hugeAnimStruct.slotPtrs[kind]->slotKind == kind) {
++        pair->prevSlotKind = pair->slotKind;
++        pair->slotKind = -1;
++        pair->obj0.attachmentState = -2;
++        pair->obj1.attachmentState = -2;
++        g_hugeAnimStruct.slotPtrs[kind]->subItems = NULL;
++        }
++    }
++    g_hugeAnimStruct.slotPtrs[kind]->unk25C = 0;
++    g_hugeAnimStruct.slotPtrs[kind] = NULL;
++}
++
+ // .text:0x8001196C size:0xF4
++/* Release the models and clear ownership for each fielder slot. */
+ void fn_8001196C(void) {
+-    return;
++    s32 slot;
++    for (slot = 0; slot < 9; ++slot) {
++        s32 kind = slot;
++        s32 i;
++        releaseFielderAttachments(kind);
++        for (i = 0; i < 13; ++i) {
++            if (g_hugeAnimStruct.slotOwner[i] == slot) g_hugeAnimStruct.slotOwner[i] = -1;
++        }
++    }
+ }
+ 
+ // .text:0x80011A60 size:0x104
