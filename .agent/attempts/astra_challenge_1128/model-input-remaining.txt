@@ -1,0 +1,675 @@
+Each patch below compiled independently against 1da84ba8. Apply one patch and run python3 tools/feedback_diff.py FUNCTION. Each minus line is the target instruction and each plus line is the compiled instruction.
+
+fn_1_5924  (81 differences)
+Line 1:
+  - beq 0xb6c
+  + beq 0x3d4
+Line 4:
+  - beq 0xb14
+  + beq 0x37c
+Line 10:
+  - beq 0xbc4
+  + beq 0x428
+Line 12:
+  - srawi r6, r5, 3
+  + srawi r0, r5, 3
+Line 13:
+  - slwi r0, r5, 29
+  + slwi r6, r5, 29
+Line 14:
+  - addze r6, r6
+  + addze r0, r0
+Line 15:
+  - srwi r5, r5, 31
+  + srwi r7, r5, 31
+Line 16:
+  - mullw r3, r6, r3
+  + mullw r3, r0, r3
+Line 17:
+  - srawi r6, r4, 3
+  + srawi r0, r4, 3
+Line 18:
+  - subf r0, r5, r0
+  + subf r5, r7, r6
+Line 19:
+  - addze r8, r6
+  + addze r8, r0
+Line 20:
+  - rotlwi r0, r0, 3
+  + rotlwi r0, r5, 3
+Line 21:
+  - slwi r7, r4, 29
+  + slwi r5, r4, 29
+Line 23:
+  - add r0, r0, r5
+  + add r0, r0, r7
+Line 24:
+  - subf r4, r6, r7
+  + subf r5, r6, r5
+Line 25:
+  - slwi r3, r3, 3
+  + slwi r4, r8, 5
+Line 26:
+  - rotlwi r4, r4, 3
+  + rotlwi r5, r5, 3
+Line 27: missing
+  - slwi r0, r0, 3
+Line 28:
+  - add r5, r4, r6
+  + add r0, r3, r0
+Line 29: missing
+  - slwi r4, r8, 5
+Line 30:
+  - add r0, r3, r0
+  + add r5, r5, r6
+Line 31: extra
+  + slwi r3, r0, 3
+Line 32:
+  - add r3, r0, r5
+  + add r3, r3, r5
+Line 33:
+  - add r3, r4, r3
+  + add r3, r3, r4
+Line 35:
+  - srawi r6, r5, 2
+  + srawi r0, r5, 2
+Line 36:
+  - slwi r0, r5, 30
+  + slwi r6, r5, 30
+Line 37:
+  - addze r6, r6
+  + addze r0, r0
+Line 39:
+  - mullw r3, r6, r3
+  + mullw r7, r0, r3
+Line 40:
+  - srawi r6, r4, 3
+  + srawi r0, r4, 3
+Line 41:
+  - subf r0, r5, r0
+  + subf r3, r5, r6
+Line 42:
+  - addze r8, r6
+  + addze r8, r0
+Line 43:
+  - rotlwi r0, r0, 2
+  + rotlwi r0, r3, 2
+Line 44:
+  - slwi r7, r4, 29
+  + slwi r3, r4, 29
+Line 47:
+  - subf r4, r6, r7
+  + subf r3, r6, r3
+Line 48:
+  - slwi r3, r3, 2
+  + slwi r4, r7, 2
+Line 49:
+  - rotlwi r4, r4, 3
+  + rotlwi r5, r3, 3
+Line 50:
+  - slwi r0, r0, 3
+  + slwi r3, r0, 3
+Line 51:
+  - add r5, r4, r6
+  + add r5, r5, r6
+Line 52:
+  - slwi r4, r8, 5
+  + slwi r0, r8, 5
+Line 53:
+  - add r0, r3, r0
+  + add r3, r4, r3
+Line 54:
+  - add r3, r0, r5
+  + add r3, r3, r5
+Line 55:
+  - add r3, r4, r3
+  + add r3, r3, r0
+Line 57:
+  - srawi r6, r5, 2
+  + srawi r0, r5, 2
+Line 58:
+  - slwi r0, r5, 30
+  + slwi r7, r5, 30
+Line 59:
+  - addze r6, r6
+  + addze r0, r0
+Line 60:
+  - srwi r5, r5, 31
+  + srwi r6, r5, 31
+Line 61:
+  - mullw r3, r6, r3
+  + mullw r8, r0, r3
+Line 62:
+  - srawi r6, r4, 2
+  + srawi r0, r4, 2
+Line 63:
+  - subf r0, r5, r0
+  + subf r3, r6, r7
+Line 64:
+  - addze r8, r6
+  + addze r7, r0
+Line 65:
+  - rotlwi r0, r0, 2
+  + rotlwi r0, r3, 2
+Line 66:
+  - slwi r7, r4, 30
+  + slwi r3, r4, 30
+Line 67:
+  - srwi r6, r4, 31
+  + srwi r5, r4, 31
+Line 68:
+  - add r0, r0, r5
+  + add r0, r0, r6
+Line 69:
+  - subf r4, r6, r7
+  + subf r3, r5, r3
+Line 70:
+  - slwi r3, r3, 2
+  + slwi r4, r7, 4
+Line 71:
+  - rotlwi r4, r4, 2
+  + rotlwi r3, r3, 2
+Line 72: missing
+  - slwi r0, r0, 2
+Line 73:
+  - add r5, r4, r6
+  + add r0, r8, r0
+Line 74: missing
+  - slwi r4, r8, 4
+Line 75:
+  - add r0, r3, r0
+  + add r5, r3, r5
+Line 76: extra
+  + slwi r3, r0, 2
+Line 77:
+  - add r3, r0, r5
+  + add r3, r3, r5
+Line 78:
+  - add r3, r4, r3
+  + add r3, r3, r4
+Line 80:
+  - srawi r6, r5, 2
+  + srawi r0, r5, 2
+Line 81:
+  - slwi r0, r5, 30
+  + slwi r6, r5, 30
+Line 82:
+  - addze r6, r6
+  + addze r0, r0
+Line 84:
+  - mullw r3, r6, r3
+  + mullw r8, r0, r3
+Line 85:
+  - srawi r6, r4, 3
+  + srawi r0, r4, 3
+Line 86:
+  - subf r0, r5, r0
+  + subf r3, r5, r6
+Line 87:
+  - addze r9, r6
+  + addze r9, r0
+Line 88:
+  - rotlwi r0, r0, 2
+  + rotlwi r0, r3, 2
+Line 89:
+  - slwi r8, r4, 30
+  + slwi r3, r4, 30
+Line 92:
+  - subf r4, r6, r8
+  + subf r3, r6, r3
+Line 93:
+  - slwi r3, r3, 2
+  + slwi r4, r8, 2
+Line 94:
+  - rotlwi r5, r4, 2
+  + rotlwi r5, r3, 2
+Line 95:
+  - slwi r0, r0, 3
+  + slwi r3, r0, 3
+Line 97:
+  - slwi r4, r9, 4
+  + slwi r0, r9, 4
+Line 99:
+  - add r0, r3, r0
+  + add r3, r4, r3
+Line 100:
+  - add r3, r0, r5
+  + add r3, r3, r5
+Line 101:
+  - add r3, r4, r3
+  + add r3, r3, r0
+
+fn_1_D8A0  (27 differences)
+Line 4: missing
+  - stw r0, 0x54(r1)
+Line 5: missing
+  - lis r6, lbl_1_rodata_73D4@ha
+Line 6: missing
+  - addi r9, r8, lbl_1_rodata_73CC@l
+Line 7:
+  - addi r8, r7, lbl_1_rodata_73D0@l
+  + addi r9, r8, @312@l
+Line 8: extra
+  + lis r6, @314@ha
+Line 9:
+  - addi r7, r6, lbl_1_rodata_73D4@l
+  + addi r8, r7, @313@l
+Line 11:
+  - addi r6, r5, lbl_1_rodata_73D8@l
+  + addi r7, r6, @314@l
+Line 13:
+  - addi r5, r4, lbl_1_rodata_73DC@l
+  + addi r6, r5, @315@l
+Line 15:
+  - addi r4, r3, lbl_1_rodata_73E0@l
+  + addi r5, r4, @316@l
+Line 16:
+  - stw r31, 0x4c(r1)
+  + stw r0, 0x54(r1)
+Line 17: missing
+  - lis r3, lbl_1_bss_3070@ha
+Line 18: missing
+  - lfs f1, 0x0(r9)
+Line 19:
+  - addi r31, r3, lbl_1_bss_3070@l
+  + addi r4, r3, @317@l
+Line 20:
+  - lfs f2, 0x0(r8)
+  + lfs f1, 0x0(r9)
+Line 21:
+  - lfs f3, 0x0(r7)
+  + lfs f2, 0x0(r8)
+Line 23:
+  - lfs f4, 0x0(r6)
+  + lfs f3, 0x0(r7)
+Line 24:
+  - lfs f5, 0x0(r5)
+  + lfs f4, 0x0(r6)
+Line 25:
+  - lfs f6, 0x0(r4)
+  + lfs f5, 0x0(r5)
+Line 26: extra
+  + lfs f6, 0x0(r4)
+Line 32: extra
+  + lis r3, lbl_1_bss_3070@ha
+Line 33:
+  - addi r4, r31, 0x388c
+  + addi r4, r3, lbl_1_bss_3070@l
+Line 34:
+  - addi r3, r31, 0x3770
+  + addi r3, r4, 0x3770
+Line 35:
+  - addi r4, r4, 0x10
+  + addi r4, r4, 0x389c
+Line 46: extra
+  + lis r3, lbl_1_bss_3070@ha
+Line 47: extra
+  + addi r3, r3, lbl_1_bss_3070@l
+Line 48:
+  - lbz r0, 0x8(r31)
+  + lbz r0, 0x8(r3)
+Line 71: missing
+  - lwz r31, 0x4c(r1)
+
+fn_1_179CC  (99 differences)
+Line 4:
+  - addi r11, r3, lbl_1_bss_3070@l
+  + addi r9, r3, lbl_1_bss_3070@l
+Line 5:
+  - lbz r0, 0x2f02(r11)
+  + lbz r0, 0x2f02(r9)
+Line 8:
+  - bge 0xb5a0
+  + bge 0x3fe8
+Line 11:
+  - b 0xb5a0
+  + b 0x3fe8
+Line 12:
+  - addi r3, r11, 0x3770
+  + addi r3, r9, 0x3770
+Line 14:
+  - b 0xb5a0
+  + b 0x3fe8
+Line 16:
+  - lis r7, 0x4330
+  + lis r6, 0x4330
+Line 20:
+  - addi r9, r5, lbl_1_rodata_73F0@l
+  + addi r8, r5, @448@l
+Line 23:
+  - stw r0, 0x1c(r1)
+  + stw r0, 0x14(r1)
+Line 25:
+  - extsb r6, r4
+  + extsb r7, r4
+Line 27:
+  - stw r7, 0x18(r1)
+  + stw r6, 0x10(r1)
+Line 28:
+  - xoris r8, r6, 0x8000
+  + xoris r7, r7, 0x8000
+Line 29:
+  - lbz r4, 0x11(r10)
+  + lbz r4, 0x14(r10)
+Line 30:
+  - lis r3, lbl_1_data_AD0C@ha
+  + addi r3, r5, lbl_1_rodata_7458@l
+Line 31:
+  - lfd f0, 0x18(r1)
+  + lfd f0, 0x10(r1)
+Line 32:
+  - lbz r0, 0x14(r10)
+  + lbz r0, 0x11(r10)
+Line 33: extra
+  + lfd f5, 0x0(r8)
+Line 34: extra
+  + fsubs f0, f0, f1
+Line 35: extra
+  + lfs f6, 0x0(r3)
+Line 36:
+  - extsb r4, r4
+  + extsb r0, r0
+Line 37:
+  - xoris r6, r4, 0x8000
+  + xoris r5, r0, 0x8000
+Line 38:
+  - stw r8, 0xc(r1)
+  + stw r4, 0x1c(r1)
+Line 39: extra
+  + fdivs f4, f0, f6
+Line 40: extra
+  + stw r6, 0x18(r1)
+Line 41: extra
+  + lis r8, g_hugeAnimStruct@ha
+Line 42: extra
+  + lbz r9, 0x2f03(r9)
+Line 43: extra
+  + lis r3, lbl_1_rodata_745C@ha
+Line 44:
+  - lfd f9, 0x0(r9)
+  + lfd f0, 0x18(r1)
+Line 45:
+  - fsubs f0, f0, f1
+  + fsubs f3, f0, f1
+Line 46: missing
+  - lfs f2, lbl_1_rodata_7458@l(r5)
+Line 47: missing
+  - lis r4, lbl_1_rodata_745C@ha
+Line 48:
+  - stw r7, 0x8(r1)
+  + stw r7, 0xc(r1)
+Line 49:
+  - lis r8, g_hugeAnimStruct@ha
+  + lis r4, lbl_1_data_AD0C@ha
+Line 50: missing
+  - fdivs f5, f0, f2
+Line 51: missing
+  - lfd f3, 0x8(r1)
+Line 52: missing
+  - stw r0, 0x24(r1)
+Line 53:
+  - lbz r9, 0x2f03(r11)
+  + lbz r0, 0x13(r10)
+Line 54: extra
+  + addi r7, r4, lbl_1_data_AD0C@l
+Line 55:
+  - stw r7, 0x20(r1)
+  + stw r6, 0x8(r1)
+Line 56: extra
+  + extsb r4, r0
+Line 57: extra
+  + lfd f2, 0x8(r1)
+Line 58:
+  - lbz r0, 0x13(r10)
+  + lbz r0, 0x12(r10)
+Line 59: extra
+  + xoris r4, r4, 0x8000
+Line 60:
+  - fsubs f3, f3, f9
+  + fsubs f2, f2, f5
+Line 61: missing
+  - lfd f0, 0x20(r1)
+Line 62:
+  - stw r6, 0x14(r1)
+  + stw r5, 0x24(r1)
+Line 64:
+  - fsubs f0, f0, f1
+  + fdivs f3, f3, f6
+Line 65: missing
+  - lbz r5, 0x12(r10)
+Line 66:
+  - stw r7, 0x10(r1)
+  + stw r6, 0x20(r1)
+Line 68: missing
+  - extsb r5, r5
+Line 69: missing
+  - fdivs f8, f3, f2
+Line 70:
+  - lfd f1, 0x10(r1)
+  + lfd f0, 0x20(r1)
+Line 71: missing
+  - xoris r5, r5, 0x8000
+Line 73:
+  - addi r6, r8, g_hugeAnimStruct@l
+  + addi r8, r8, g_hugeAnimStruct@l
+Line 74: missing
+  - lfs f4, lbl_1_rodata_745C@l(r4)
+Line 75: missing
+  - fsubs f1, f1, f9
+Line 76:
+  - add r4, r6, r9
+  + add r8, r8, r9
+Line 77: missing
+  - addi r4, r4, 0xc04
+Line 78:
+  - fdivs f6, f0, f2
+  + fdivs f1, f2, f6
+Line 79:
+  - lfs f11, 0x38(r4)
+  + lfs f9, 0xc3c(r8)
+Line 80:
+  - lfs f10, 0x34(r4)
+  + lfs f8, 0xc38(r8)
+Line 81:
+  - stw r0, 0x34(r1)
+  + stw r4, 0x2c(r1)
+Line 82:
+  - lfs f12, 0x3c(r4)
+  + lfs f10, 0xc40(r8)
+Line 83:
+  - stw r7, 0x30(r1)
+  + stw r6, 0x28(r1)
+Line 84:
+  - fdivs f7, f1, f2
+  + fsubs f2, f0, f5
+Line 85: missing
+  - lfsu f1, lbl_1_data_AD0C@l(r3)
+Line 86:
+  - lfd f2, 0x30(r1)
+  + lfd f0, 0x28(r1)
+Line 87: extra
+  + fadds f8, f8, f1
+Line 88:
+  - stw r5, 0x2c(r1)
+  + stw r0, 0x34(r1)
+Line 89: extra
+  + fadds f9, f9, f4
+Line 90: extra
+  + lfs f7, lbl_1_rodata_745C@l(r3)
+Line 91: extra
+  + fdivs f2, f2, f6
+Line 92: extra
+  + stfs f8, 0xc38(r8)
+Line 93:
+  - lfs f3, 0x4(r3)
+  + lfs f11, 0x0(r7)
+Line 94:
+  - stw r7, 0x28(r1)
+  + stw r6, 0x30(r1)
+Line 95: missing
+  - fadds f11, f11, f5
+Line 96: missing
+  - lfd f5, 0x28(r1)
+Line 97: missing
+  - fadds f10, f10, f8
+Line 98:
+  - lfs f0, 0x8(r3)
+  + lfs f12, 0x4(r7)
+Line 99: extra
+  + lfs f8, 0x8(r7)
+Line 100:
+  - fsubs f2, f2, f9
+  + fsubs f1, f0, f5
+Line 101: extra
+  + lfd f0, 0x30(r1)
+Line 102:
+  - fsubs f11, f11, f6
+  + fsubs f9, f9, f3
+Line 103: missing
+  - stfs f10, 0x34(r4)
+Line 104: missing
+  - fadds f12, f12, f7
+Line 105: missing
+  - fnmsubs f1, f2, f4, f1
+Line 106:
+  - fsubs f5, f5, f9
+  + fsubs f0, f0, f5
+Line 107: extra
+  + fmuls f1, f1, f7
+Line 108: extra
+  + fadds f10, f10, f2
+Line 109:
+  - stfs f11, 0x38(r4)
+  + stfs f9, 0xc3c(r8)
+Line 110: extra
+  + fmuls f0, f0, f7
+Line 111: extra
+  + fsubs f11, f11, f1
+Line 112:
+  - stfs f12, 0x3c(r4)
+  + stfs f10, 0xc40(r8)
+Line 113:
+  - fnmsubs f2, f5, f4, f3
+  + fsubs f12, f12, f0
+Line 114:
+  - stfs f1, 0x40(r4)
+  + stfs f11, 0xc44(r8)
+Line 115:
+  - stfs f2, 0x44(r4)
+  + stfs f12, 0xc48(r8)
+Line 116:
+  - stfs f2, 0x4(r3)
+  + stfs f11, 0x0(r7)
+Line 117:
+  - stfs f1, 0x0(r3)
+  + stfs f12, 0x4(r7)
+Line 118:
+  - stfs f0, 0x48(r4)
+  + stfs f8, 0xc4c(r8)
+
+fn_1_D300  (37 differences)
+Line 10: missing
+  - addi r3, r31, 0x38d0
+Line 11:
+  - lbz r5, 0x2f03(r31)
+  + lbz r6, 0x2f03(r31)
+Line 12:
+  - mulli r0, r5, 0x48
+  + mulli r0, r6, 0x48
+Line 13:
+  - add r3, r3, r0
+  + add r3, r31, r0
+Line 14:
+  - lbz r0, 0x44(r3)
+  + lbz r0, 0x3914(r3)
+Line 16:
+  - bge 0xdb4
+  + bge 0x454
+Line 18:
+  - bge 0xda8
+  + bge 0x448
+Line 19: missing
+  - b 0xdb4
+Line 20:
+  - b 0xdb4
+  + b 0x454
+Line 21:
+  - li r8, 0x1
+  + li r7, 0x1
+Line 23:
+  - b 0xdd4
+  + b 0x474
+Line 26:
+  - beq 0xdcc
+  + beq 0x46c
+Line 27:
+  - li r8, 0x1
+  + li r7, 0x1
+Line 29:
+  - b 0xdd4
+  + b 0x474
+Line 30:
+  - li r8, 0x3
+  + li r7, 0x3
+Line 33:
+  - slwi r0, r5, 2
+  + slwi r0, r6, 2
+Line 34:
+  - addi r6, r3, g_hugeAnimStruct@l
+  + addi r4, r3, g_hugeAnimStruct@l
+Line 35:
+  - addi r4, r31, 0x307c
+  + li r5, 0x5c
+Line 36:
+  - mulli r7, r5, 0xd4
+  + mulli r6, r6, 0xd4
+Line 37:
+  - li r5, 0x5c
+  + addi r30, r4, 0x2c50
+Line 38: missing
+  - addi r30, r6, 0x2c50
+Line 40:
+  - add r6, r6, r7
+  + add r4, r4, r6
+Line 41:
+  - addi r0, r6, 0x140
+  + addi r0, r4, 0x140
+Line 43:
+  - mulli r0, r8, 0x5c
+  + mulli r3, r7, 0x5c
+Line 44:
+  - lbz r3, 0x2f03(r31)
+  + lbz r0, 0x2f03(r31)
+Line 45:
+  - add r4, r4, r0
+  + addi r4, r3, 0x307c
+Line 46:
+  - slwi r0, r3, 2
+  + slwi r0, r0, 2
+Line 48: extra
+  + add r4, r31, r4
+Line 52:
+  - lbz r3, 0x2f03(r31)
+  + lbz r0, 0x2f03(r31)
+Line 53:
+  - mulli r0, r29, 0x5c
+  + mulli r3, r29, 0x5c
+Line 54:
+  - addi r4, r31, 0x307c
+  + li r5, 0x5c
+Line 55:
+  - slwi r3, r3, 2
+  + slwi r0, r0, 2
+Line 56:
+  - lwzx r3, r30, r3
+  + lwzx r6, r30, r0
+Line 57: missing
+  - add r4, r4, r0
+Line 58:
+  - li r5, 0x5c
+  + addi r4, r3, 0x307c
+Line 59: extra
+  + add r4, r31, r4
+Line 60:
+  - lwz r3, 0x30(r3)
+  + lwz r3, 0x30(r6)

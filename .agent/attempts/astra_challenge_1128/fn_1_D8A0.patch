@@ -1,0 +1,115 @@
+diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
+index 4e9cddb1..57d9bda1 100644
+--- a/include/challenge/rep_0610.h
++++ b/include/challenge/rep_0610.h
+@@ -21,8 +21,35 @@ typedef struct Rep0610Items {
+ } Rep0610Items;
+ 
+ typedef struct Gap8000B9C8Texture Gap8000B9C8Texture;
++typedef struct Rep0610Camera68FC {
++    /* 0x00 */ u8 _pad0[0x10];
++    /* 0x10 */ Mtx view;
++    /* 0x40 */ u8 unk40;
++    /* 0x41 */ u8 _pad41[3];
++} Rep0610Camera68FC;
++typedef struct Rep0610Unk67E0 {
++    /* 0x000 */ Mtx view;
++    union {
++        /* 0x030 */ u32 context[0x36];
++        struct { u8 _pad30dir[0x58]; Vec direction; };
++        struct {
++            u8 _pad30[0xC0];
++            /* 0x0F0 */ u16 unk_0xF0;
++            /* 0x0F2 */ u16 unk_0xF2;
++            f32 strafe;
++            /* 0x0F8 */ f32 unk_0xF8;
++            /* 0x0FC */ Vec target;
++        };
++    };
++    /* 0x108 */ Vec pos;
++    /* 0x114 */ u32 unk_0x114;
++    /* 0x118 */ u8 useContext;
++    /* 0x119 */ u8 _pad119[3];
++} Rep0610Unk67E0;
+ typedef struct ChallengeState {
+-    /* 0x0000 */ u8 _pad0[0xC];
++    u8 _pad0[8];
++    u8 showOverlay;
++    u8 _pad9[3];
+     /* 0x000C */ s32 unkC;
+     /* 0x0010 */ u8 _pad10;
+     /* 0x0011 */ u8 unk11;
+@@ -55,6 +82,9 @@ typedef struct ChallengeState {
+     /* 0x3074 */ Gap8000B9C8Texture* extraTexture;
+     /* 0x3078 */ u8 _pad3078[0x6D0];
+     /* 0x3748 */ Rep0610Items items;
++    u8 _pad3754[0x1C];
++    Rep0610Unk67E0 camera;
++    Rep0610Camera68FC displayCamera;
+ } ChallengeState;
+ extern ChallengeState lbl_1_bss_3070;
+ 
+@@ -83,34 +113,11 @@ typedef struct Rep0610Globals80366158 {
+ } Rep0610Globals80366158;
+ extern Rep0610Globals80366158 lbl_80366158;
+ 
+-typedef struct Rep0610Camera68FC {
+-    /* 0x00 */ u8 _pad0[0x10];
+-    /* 0x10 */ Mtx view;
+-    /* 0x40 */ u8 unk40;
+-    /* 0x41 */ u8 _pad41[3];
+-} Rep0610Camera68FC;
++
+ extern Rep0610Camera68FC lbl_1_bss_68FC;
+ void LITXForm(struct MenusLight* light, Mtx view);
+ #include "Dolphin/GX/GXTransform.h"
+-typedef struct Rep0610Unk67E0 {
+-    /* 0x000 */ Mtx view;
+-    union {
+-        /* 0x030 */ u32 context[0x36];
+-        struct { u8 _pad30dir[0x58]; Vec direction; };
+-        struct {
+-            u8 _pad30[0xC0];
+-            /* 0x0F0 */ u16 unk_0xF0;
+-            /* 0x0F2 */ u16 unk_0xF2;
+-            f32 strafe;
+-            /* 0x0F8 */ f32 unk_0xF8;
+-            /* 0x0FC */ Vec target;
+-        };
+-    };
+-    /* 0x108 */ Vec pos;
+-    /* 0x114 */ u32 unk_0x114;
+-    /* 0x118 */ u8 useContext;
+-    /* 0x119 */ u8 _pad119[3];
+-} Rep0610Unk67E0;
++
+ extern Rep0610Unk67E0 lbl_1_bss_67E0;
+ typedef struct Rep0610Obj1073C {
+     /* 0x00 */ u8 _pad0[0x34];
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index 2c81d86c..49536b1a 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -318,8 +318,21 @@ void fn_1_D7A4(s32 pageIndex) {
+ }
+ 
+ // .text:0x0000D8A0 size:0x118
++extern ChallengeView lbl_1_data_AA54[2], lbl_1_data_AAC4[2], lbl_1_data_AB34[2];
++/* Set the animation preview projection and queue the active display layers. */
+ void fn_1_D8A0(void) {
+-    return;
++    Mtx44 projection;
++    ChallengeState* state = &lbl_1_bss_3070;
++    C_MTXFrustum(projection, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
++    GXSetProjection(projection, GX_PERSPECTIVE);
++    fn_1_179CC();
++    PSMTXCopy(state->camera.view, state->displayCamera.view);
++    fn_800A7D4C(7, &lbl_1_data_AA54[lbl_803CBBC0]);
++    if (state->showOverlay) {
++        fn_800A7D4C(7, &lbl_1_data_AB34[lbl_803CBBC0]);
++    }
++    fn_800A7D4C(7, &lbl_1_data_AAC4[lbl_803CBBC0]);
++    fn_1_129D0();
+ }
+ 
+ // .text:0x0000D9B8 size:0x464
