@@ -828,9 +828,37 @@ void fn_1_11C98(void) {
     }
 }
 
+void makeLookAtMatrix(Mtx matrix, Vec* eye, Vec* up, Vec* target);
+extern Vec lbl_1_data_AD24;
+
+static inline void updatePreviewTargetTransform(Rep0610Unk67E0* camera, Mtx pitch, Mtx yaw, Mtx rotation, Vec* angles, Vec* offset) {
+    if (!(lbl_803C77B8.buttons & 0x10)) {
+        camera->unk_0xF0 -= (s8)lbl_803C77B8.axes.bytes[3] * 4;
+        camera->unk_0xF2 += (s8)lbl_803C77B8.axes.bytes[2] * 4;
+        camera->unk_0xF8 += (s8)lbl_803C77B8.axes.bytes[1] / 256.0f;
+        camera->target.y += lbl_803C77B8.axes.bytes[5] / 1024.0f;
+        camera->target.y -= lbl_803C77B8.axes.bytes[4] / 1024.0f;
+    }
+    angles->x = camera->unk_0xF0;
+    angles->y = camera->unk_0xF2;
+    angles->z = 0.0f;
+    PSVECScale(angles, 0.0000958738f, angles);
+    PSMTXRotRad(pitch, 'X', angles->x);
+    PSMTXRotRad(yaw, 'Y', angles->y);
+    PSMTXConcat(pitch, yaw, rotation);
+    offset->z = -camera->unk_0xF8;
+    PSMTXMultVec(rotation, offset, offset);
+    PSVECAdd(offset, &camera->target, &camera->pos);
+    PSMTXMultVec(rotation, &lbl_1_data_AD24, offset);
+    makeLookAtMatrix(camera->view, &camera->pos, offset, &camera->target);
+}
+
 // .text:0x00011D00 size:0x208
-void fn_1_11D00(void) {
-    return;
+void fn_1_11D00(Rep0610Unk67E0* camera) {
+    Mtx pitch, yaw, rotation;
+    Vec angles;
+    Vec offset = {0.0f, 0.0f, 100.0f};
+    updatePreviewTargetTransform(camera, pitch, yaw, rotation, &angles, &offset);
 }
 
 // .text:0x00011F08 size:0x2CC
@@ -841,7 +869,6 @@ typedef struct ChallengeCameraOutput {
 } ChallengeCameraOutput;
 /* Camera owning header contains incompatible scene declarations. */
 ChallengeCameraOutput* fn_80052768(s32 index);
-void makeLookAtMatrix(Mtx matrix, Vec* eye, Vec* up, Vec* target);
 extern Vec lbl_1_data_AD18;
 void fn_1_11F08(Rep0610Unk67E0* camera) {
     Mtx pitch, yaw, rotation;
@@ -878,8 +905,14 @@ void fn_1_11F08(Rep0610Unk67E0* camera) {
     memcpy(&output->target, &camera->target, sizeof(Vec));
 }
 
+static inline void updatePreviewTarget(Rep0610Unk67E0* camera) {
+    Mtx pitch, yaw, rotation;
+    Vec angles;
+    Vec offset = {0.0f, 0.0f, 100.0f};
+    updatePreviewTargetTransform(camera, pitch, yaw, rotation, &angles, &offset);
+}
+
 // .text:0x000121D4 size:0x4F8
-extern Vec lbl_1_data_AD24;
 void fn_80011640(Mtx source, Mtx dest);
 void fn_80052968(void);
 /* FAKEMATCH: separate mode helpers preserve the original inline-local stack allocation. */
@@ -917,32 +950,7 @@ static inline void updatePreviewOrbit(Rep0610Unk67E0* camera) {
     memcpy(&output->eye, &camera->pos, sizeof(Vec));
     memcpy(&output->target, &camera->target, sizeof(Vec));
 }
-/* Update the target-centered camera, including its rotated up vector. */
-static inline void updatePreviewTarget(Rep0610Unk67E0* camera) {
 
-        Mtx pitch, yaw, rotation;
-        Vec angles;
-        Vec offset = {0.0f, 0.0f, 100.0f};
-        if (!(lbl_803C77B8.buttons & 0x10)) {
-            camera->unk_0xF0 -= (s8)lbl_803C77B8.axes.bytes[3] * 4;
-            camera->unk_0xF2 += (s8)lbl_803C77B8.axes.bytes[2] * 4;
-            camera->unk_0xF8 += (s8)lbl_803C77B8.axes.bytes[1] / 256.0f;
-            camera->target.y += lbl_803C77B8.axes.bytes[5] / 1024.0f;
-            camera->target.y -= lbl_803C77B8.axes.bytes[4] / 1024.0f;
-        }
-        angles.x = camera->unk_0xF0;
-        angles.y = camera->unk_0xF2;
-        angles.z = 0.0f;
-        PSVECScale(&angles, 0.0000958738f, &angles);
-        PSMTXRotRad(pitch, 'X', angles.x);
-        PSMTXRotRad(yaw, 'Y', angles.y);
-        PSMTXConcat(pitch, yaw, rotation);
-        offset.z = -camera->unk_0xF8;
-        PSMTXMultVec(rotation, &offset, &offset);
-        PSVECAdd(&offset, &camera->target, &camera->pos);
-        PSMTXMultVec(rotation, &lbl_1_data_AD24, &offset);
-        makeLookAtMatrix(camera->view, &camera->pos, &offset, &camera->target);
-}
 /* Update both preview-camera modes and publish the normalized view direction. */
 void fn_1_121D4(Rep0610Unk67E0* camera) {
     switch ((s32)camera->unk_0x114) {
