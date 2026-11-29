@@ -1,0 +1,146 @@
+Each patch below compiled independently against 549e7487. Apply one patch and run python3 tools/feedback_diff.py FUNCTION. Each minus line is the target instruction and each plus line is the compiled instruction.
+
+fn_1_17B5C  (27 differences)
+Line 92:
+  - addi r5, r3, 0x388c
+  + addi r8, r3, 0x388c
+Line 93:
+  - addi r8, r3, 0x38d0
+  + addi r9, r3, 0x38d0
+Line 96:
+  - li r9, 0x0
+  + li r5, 0x0
+Line 98:
+  - lbz r0, 0x1(r4)
+  + lbzu r0, 0x1(r4)
+Line 99:
+  - li r9, 0x1
+  + li r5, 0x1
+Line 102:
+  - lbz r0, 0x2(r4)
+  + lbzu r0, 0x1(r4)
+Line 103:
+  - li r9, 0x2
+  + li r5, 0x2
+Line 106:
+  - lbz r0, 0x3(r4)
+  + lbzu r0, 0x1(r4)
+Line 107:
+  - li r9, 0x3
+  + li r5, 0x3
+Line 110:
+  - lbz r0, 0x4(r4)
+  + lbzu r0, 0x1(r4)
+Line 111:
+  - li r9, 0x4
+  + li r5, 0x4
+Line 114:
+  - lbz r0, 0x5(r4)
+  + lbzu r0, 0x1(r4)
+Line 115:
+  - li r9, 0x5
+  + li r5, 0x5
+Line 118:
+  - lbz r0, 0x6(r4)
+  + lbz r0, 0x1(r4)
+Line 119:
+  - li r9, 0x6
+  + li r5, 0x6
+Line 122:
+  - li r9, 0x7
+  + li r5, 0x7
+Line 123:
+  - stb r7, 0x40(r5)
+  + stb r5, 0x44(r9)
+Line 124: missing
+  - lis r5, fn_1_176EC@ha
+Line 126:
+  - li r6, 0x0
+  + addi r4, r4, lbl_803CC1B8@l
+Line 127: extra
+  + li r6, 0x0
+Line 128:
+  - stb r9, 0x44(r8)
+  + stb r7, 0x45(r9)
+Line 129: extra
+  + lis r5, fn_1_176EC@ha
+Line 130: extra
+  + lwz r4, 0x0(r4)
+Line 132:
+  - stb r7, 0x45(r8)
+  + stb r7, 0x40(r8)
+Line 133:
+  - stb r7, 0x46(r8)
+  + stb r7, 0x46(r9)
+Line 135: missing
+  - lwz r3, lbl_803CC1B8@l(r4)
+Line 136:
+  - stw r0, 0x0(r3)
+  + stw r0, 0x0(r4)
+
+fn_1_D13C  (25 differences)
+Line 12: extra
+  + addi r6, r4, g_hugeAnimStruct@l
+Line 16:
+  - mulli r6, r0, 0x27c
+  + mulli r7, r0, 0x27c
+Line 17: missing
+  - addi r0, r4, g_hugeAnimStruct@l
+Line 20: extra
+  + addi r0, r4, 0x1
+Line 21:
+  - add r5, r0, r6
+  + add r5, r6, r7
+Line 22: missing
+  - addi r0, r4, 0x1
+Line 23: missing
+  - addi r28, r5, 0xc04
+Line 25: extra
+  + addi r28, r5, 0xc04
+Line 39:
+  - beq 0xc6c
+  + beq 0x58c
+Line 43:
+  - blt 0xc6c
+  + blt 0x58c
+Line 46:
+  - b 0xc6c
+  + b 0x58c
+Line 49:
+  - bge 0xc6c
+  + bge 0x58c
+Line 51:
+  - li r31, 0x0
+  + li r8, 0x0
+Line 52:
+  - b 0xc6c
+  + b 0x4d4
+Line 53:
+  - li r31, 0x3
+  + li r8, 0x3
+Line 54:
+  - b 0xc6c
+  + b 0x4d4
+Line 55:
+  - li r31, 0x1
+  + li r8, 0x1
+Line 56:
+  - b 0xc6c
+  + b 0x4d4
+Line 57:
+  - li r31, 0x2
+  + li r8, 0x2
+Line 58: extra
+  + b 0x4d4
+Line 59: extra
+  + b 0x58c
+Line 66: extra
+  + lis r4, g_hugeAnimStruct@ha
+Line 68: missing
+  - lis r4, g_hugeAnimStruct@ha
+Line 70:
+  - slwi r7, r31, 2
+  + slwi r7, r8, 2
+Line 106:
+  - blt 0xcf8
+  + blt 0x560
