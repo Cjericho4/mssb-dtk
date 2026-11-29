@@ -1,0 +1,122 @@
+diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
+index 4e9cddb1..573be0ac 100644
+--- a/include/challenge/rep_0610.h
++++ b/include/challenge/rep_0610.h
+@@ -14,10 +14,25 @@ extern u8 lbl_1_bss_5F73;
+ extern u32 lbl_1_bss_5F6C;
+ #include "challenge/challenge.h"
+ 
+-typedef struct Rep0610Items {
+-    /* 0x0 */ u8 _pad0[4];
+-    /* 0x4 */ DrawingSceneItem* item4;
+-    /* 0x8 */ DrawingSceneItem* item8;
++typedef struct ChallengeAnimChoice {
++    s16 table;
++    s16 entry;
++    s16 value;
++    s16 flags;
++} ChallengeAnimChoice;
++typedef struct ChallengePreviewRecord {
++    u8 _pad0[0x1A];
++    u16 count;
++    u32* values;
++} ChallengePreviewRecord;
++STATIC_ASSERT(sizeof(ChallengePreviewRecord) == 0x20);
++typedef union Rep0610Items {
++    struct {
++        u8 _pad0[4];
++        DrawingSceneItem* item4;
++        DrawingSceneItem* item8;
++    };
++    ChallengePreviewRecord* records[5];
+ } Rep0610Items;
+ 
+ typedef struct Gap8000B9C8Texture Gap8000B9C8Texture;
+@@ -39,7 +54,13 @@ typedef struct ChallengeState {
+     /* 0x01A4 */ u8 phase;
+     /* 0x01A5 */ u8 enabled;
+     /* 0x01A6 */ u8 mode;
+-    /* 0x01A7 */ u8 _pad1A7[0x2D4B];
++    u8 _pad1A7;
++    ChallengeAnimChoice choices[8];
++    ChallengePreviewRecord records[8][5];
++    u32 values[8][5][64];
++    u8 _pad2EE8[4];
++    s32 animationCounter;
++    u8 _pad2EF0[2];
+     /* 0x2EF2 */ u8 channel;
+     /* 0x2EF3 */ u8 _pad2EF3[6];
+     /* 0x2EF9 */ u8 unk2EF9;
+@@ -55,6 +76,8 @@ typedef struct ChallengeState {
+     /* 0x3074 */ Gap8000B9C8Texture* extraTexture;
+     /* 0x3078 */ u8 _pad3078[0x6D0];
+     /* 0x3748 */ Rep0610Items items;
++    u8 _pad375C[0x174];
++    Rep0610Slot previewSlots[2];
+ } ChallengeState;
+ extern ChallengeState lbl_1_bss_3070;
+ 
+@@ -236,12 +259,6 @@ f32 fn_1_D71C(s32 index);
+ void fn_1_D7A4(s32 pageIndex);
+ void fn_1_D8A0(void);
+ void fn_1_D9B8(void);
+-typedef struct ChallengeAnimChoice {
+-    s16 table;
+-    s16 entry;
+-    s16 value;
+-    s16 flags;
+-} ChallengeAnimChoice;
+ extern ChallengeAnimChoice lbl_1_bss_3218[9];
+ void fn_1_DE1C(void);
+ void fn_1_DF14(void);
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index 2c81d86c..b3e3662f 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -355,8 +355,45 @@ void fn_1_DE1C(void) {
+ }
+ 
+ // .text:0x0000DF14 size:0x184
++/* Load an animation choice and preserve its five records before removing the request. */
++static inline void cachePreviewRecords(ChallengePreviewRecord* record, ChallengePreviewRecord** source, u32 (*values)[64]) {
++    s32 i = 5;
++    while (i--) {
++        --source;
++        --record;
++        --values;
++        if (*source != NULL) {
++            memcpy(record, *source, sizeof(*record));
++            record->values = *values;
++            memcpy(*values, (*source)->values, (*source)->count * sizeof(u32));
++        } else {
++            memset(record, 0, sizeof(*record));
++        }
++    }
++}
+ void fn_1_DF14(void) {
+-    return;
++    ChallengeState* state = &lbl_1_bss_3070;
++    s32 index = lbl_803CC1B8->flag14;
++    switch (lbl_803CC1B8->loadingState) {
++    case 0: {
++        Rep0610Slot* slot = &state->previewSlots[state->modelIndex];
++        ChallengeAnimChoice* choice = state->choices + index;
++        s16 table = choice->table, entry = choice->entry;
++        slot->table = table;
++        slot->entry = entry;
++        fn_800B0A5C_insertQueue(fn_1_107B8, 255);
++        state->animationCounter = 2;
++        lbl_803CC1B8->loadingState++;
++        break;
++    }
++    case 1:
++        if (state->animationCounter == 0) {
++            cachePreviewRecords(state->records[index] + 5, state->items.records + 5, state->values[index] + 5);
++            lbl_803CC1B8->currentDrawingItem->loadingState = 1;
++            fn_800B0A14_removeQueue();
++        }
++        break;
++    }
+ }
+ 
+ // .text:0x0000E098 size:0x83C
