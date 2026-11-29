@@ -1486,8 +1486,8 @@ void fn_800AD500(Gap800A97D0Movie* movie, u8* memory) {
     u32 pixels;
     u16 width = movie->video.width;
     u16 height = movie->video.height;
-    u8 unk8 = movie->video.unk8;
-    u8 unk9 = movie->video.unk9;
+    u8 unk8 = movie->video.format;
+    u8 unk9 = movie->video.flags;
     u32 readSize = (GAP800A97D0_ALIGN32(movie->unk30) + lbl_803CBAE4 - 1) / lbl_803CBAE4 * lbl_803CBAE4 * 0x1C;
     u32 textureSize;
     u32 planeSize;
@@ -1525,7 +1525,7 @@ u32 fn_800AD6BC(Gap800A97D0Movie* movie) {
     /* Non-matching: registers and schedule only (same operations; the target keeps the movie
        pointer in r9 and forms `planes + 2` before the shift count). Locals for the read / texture /
        plane sizes, width / height / unk8 / unk9 locals and a single expression are no closer. */
-    u32 planes = movie->video.unk8 * movie->video.unk9;
+    u32 planes = movie->video.format * movie->video.flags;
     u32 pixels = movie->video.width * movie->video.height;
     u32 size;
 
