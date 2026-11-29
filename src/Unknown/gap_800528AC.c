@@ -1,4 +1,5 @@
 #include "Unknown/gap_800528AC.h"
+#include <string.h>
 
 // .text:0x800528AC size:0x8
 void fn_800528AC(s32 value) {
@@ -26,9 +27,34 @@ void fn_800528C0(s16* screenX, s16* screenY, f32 x, f32 y, f32 z) {
     *screenY = -v.y * halfHeight + halfHeight;
 }
 
+static inline void projectRosterView(Gap800528ACCamera* camera, s32 side, f32 left, f32 right, f32 viewL, f32 viewR) {
+    f32 scale = 1.0f / camera->zoom;
+    C_MTXFrustum(camera->projection, -0.175f * scale, 0.175f * scale, left * scale, right * scale, 1.0f, 512.0f);
+    fn_800B806C(side, -240.0f * scale, 240.0f * scale, viewL * scale, viewR * scale, -512.0f, -1.0f, 1280.0f);
+}
+static inline void beginRosterView(Gap800528ACCamera* camera) {
+    if ((u32)lbl_803CBD10 != 0U) {
+        ((void (*)(Gap800528ACCamera*))lbl_803CBD10)(camera);
+    }
+    makeLookAtMatrix(camera->view, &camera->eye, &camera->up, &camera->target);
+    projectRosterView(camera, 0, 0.25f, -0.25f, -320.0f, 320.0f);
+    fn_80011640(camera->view, camera->view);
+}
+
 // .text:0x80052968 size:0x408
+/* Update the single-view or split-view roster cameras, then save the two camera states. */
 void fn_80052968(void) {
-    return;
+    if ((s32)lbl_803CB880 == 1) {
+        beginRosterView(&lbl_803C639C[0]);
+        projectRosterView(&lbl_803C639C[0], 0, 0.25f, -0.25f, -320.0f, 320.0f);
+    } else if ((s32)lbl_803CB880 == 2) {
+        beginRosterView(&lbl_803C639C[1]);
+        projectRosterView(&lbl_803C639C[1], 1, 0.375f, -0.125f, -160.0f, 160.0f);
+        beginRosterView(&lbl_803C639C[0]);
+        projectRosterView(&lbl_803C639C[0], 0, 0.125f, -0.375f, -160.0f, 160.0f);
+    }
+    memcpy(&lbl_803C639C[2], &lbl_803C639C[0], 2 * sizeof(Gap800528ACCamera));
+    fn_800369DC(lbl_803C639C[0].zoom);
 }
 
 /* Both roster transitions install the same two camera views. */

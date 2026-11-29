@@ -25,6 +25,9 @@ extern Gap800528ACCamera lbl_803C639C[4];
 void PSMTXMultVec(f32 matrix[3][4], Gap800528ACVec* src, Gap800528ACVec* dst);
 void PSMTX44MultVec(f32 matrix[4][4], Gap800528ACVec* src, Gap800528ACVec* dst);
 void fn_800528C0(s16* screenX, s16* screenY, f32 x, f32 y, f32 z);
+void makeLookAtMatrix(f32 m[3][4], Gap800528ACVec* eye, Gap800528ACVec* up, Gap800528ACVec* target);
+void fn_80011640(f32 src[3][4], f32 dst[3][4]);
+void fn_800369DC(f32 zoom);
 void fn_80052968(void);
 typedef struct Gap800528ACCameraRig {
     Gap800528ACVec target, direction;
