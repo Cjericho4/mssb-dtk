@@ -96,9 +96,18 @@ void fn_80026130(s32 arg0, Rep0610UnkADC4* arg1, f32 arg2);
 void C_MTXFrustum(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
 typedef struct Rep0610Ctrl5F7C {
     /* 0x000 */ HugeAnimCtrlObj* obj;
-    /* 0x004 */ u8 _pad4[0x120];
-    void* extras[13];
-    u8 _pad158[8];
+    u8 _pad4[0x120];
+    union {
+        struct {
+            void* extras[13];
+            u8 _pad158[8];
+        };
+        struct {
+            u8 _pad124[4];
+            u8 characterAvailable[54];
+            u16 _pad15E;
+        };
+    };
     u32* archive;
     HugeAnimEntry68* table;
 } Rep0610Ctrl5F7C;
