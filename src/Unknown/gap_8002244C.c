@@ -688,9 +688,50 @@ void fn_80023EEC(Gap8002244CObj* obj, s32 a, s32 b) {
 }
 
 // .text:0x80023F0C size:0x278
-void fn_80023F0C(void) {
-    return;
+#define TEXTURE_TILES(H) srcStride = (src->width + 7) / 8; \
+    dstStride = (dst->width + 7) / 8; \
+    width = (width + 7) / 8 + ((srcX & 7) != 0); \
+    srcX /= 8; \
+    height = (height + (H - 1)) / H + ((srcY & (H - 1)) != 0); \
+    srcY /= H; \
+    dstX /= 8; \
+    dstY /= H;
+
+/* Copy whole 32-byte texture tiles between two regions in the same format. */
+s32 fn_80023F0C(TextureHeader* src, TextureHeader* dst, s32 srcX, s32 srcY, s32 width, s32 height, s32 dstX, s32 dstY) {
+    s32 srcStride, dstStride;
+    u8* source;
+    u8* destination;
+    if (src->format != dst->format) return 1;
+    if (src->clutOffset) {
+        switch (src->format) {
+        case GX_TF_C4:
+            TEXTURE_TILES(8);
+            break;
+        case GX_TF_C8:
+            TEXTURE_TILES(4);
+            break;
+        case GX_TF_C14X2: return 1;
+        }
+    } else {
+        switch (src->format) {
+        case GX_TF_CMPR:
+            TEXTURE_TILES(8);
+            break;
+        default: return 1;
+        }
+    }
+    source = (u8*)src->dataOffset + ((srcX + srcStride * srcY) << 5);
+    destination = (u8*)dst->dataOffset + ((dstX + dstStride * dstY) << 5);
+    while (height) {
+        memcpy(destination, source, width << 5);
+        source += srcStride << 5;
+        destination += dstStride << 5;
+        --height;
+    }
+    return 0;
 }
+#undef TEXTURE_TILES
 
 // .text:0x80024184 size:0x20C
 /* Configure vertex input and TEV for a colored, textured, or combined draw. */
