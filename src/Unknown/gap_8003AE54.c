@@ -43,8 +43,86 @@ void fn_8003B5B0(void) {
 }
 
 // .text:0x8003BB90 size:0x3C4
+static inline s32 cardPortStatus(s32 result) {
+    switch (result) {
+    case 0: return 17;
+    case -1: return 15;
+    case -3: return 0;
+    case -2: return 4;
+    default: return -1;
+    }
+}
+
+static inline void finishCardTask(s16 result) {
+    Gap8003AE54Counter* parent = lbl_803CC1B8[0]->parent;
+    parent->unk10 = result;
+    fn_8000FE54(parent);
+    fn_800B0A14_removeQueue();
+}
+static inline void handleCardChoice(Gap8003AE54Task* task) {
+    switch (lbl_803C50E8.choice) {
+    case 1: case 2: task->result = 7; task->unk14 = 6; break;
+    case 3: case 4: task->result = 2; task->unk14 = 6; break;
+    }
+}
+
 void fn_8003BB90(void) {
-    return;
+    Gap8003AE54Task* task = (Gap8003AE54Task*)lbl_803CC1B8[0];
+    switch (cardPortStatus(lbl_803C7838.port[task->unk17].result)) {
+    case 4: case 17: task->ready = 1; break;
+    case 0: task->unk1D = 1; break;
+    }
+    switch (task->unk14) {
+    case 0:
+        fn_8004A34C(&lbl_803C50E8, task->unk15, 8, 0, 0);
+        task->unk1D = 0;
+        fn_800415A0(50);
+        task->unk14++;
+        break;
+    case 1:
+        if (fn_8004157C() == 0) {
+            if (task->unk1D) {
+                task->ready = 0;
+                task->result = 9;
+                task->unk14 = 3;
+            } else {
+                fn_800A9E34(task->unk17, task->unk18, lbl_802D4AE0.transfer[task->unk17]);
+                task->unk14 = 2;
+            }
+        }
+        break;
+    case 2:
+        if (lbl_803CC1B8[0]->unk10) {
+            if (lbl_803C7838.status == 17) finishCardTask(1);
+            else {
+                task->unk14 = 3;
+                if (task->unk1D) task->result = 9;
+                else switch (lbl_803C7838.status) {
+                case 13: task->result = 5; task->unk14 = 4; break;
+                case 16: task->result = 8; break;
+                case 0: task->result = 9; break;
+                default: task->result = 2; break;
+                }
+            }
+            task->ready = 0;
+        }
+        break;
+    case 3:
+        fn_8004A34C(&lbl_803C50E8, task->unk15, 10, 0, 0);
+        task->unk14 = 5;
+        break;
+    case 4:
+        fn_8004A34C(&lbl_803C50E8, task->unk15, 9, 0, 0);
+        task->unk14 = 5;
+        break;
+    case 5:
+        if (task->unk1D) {
+            if (task->ready) handleCardChoice(task);
+            else handleCardChoice(task);
+        } else handleCardChoice(task);
+        break;
+    case 6: finishCardTask(task->result); break;
+    }
 }
 
 // .text:0x8003BF54 size:0xB8
