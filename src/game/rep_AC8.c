@@ -4325,13 +4325,49 @@ block_28:
 }
 
 // .text:0x00054B58 size:0x818 mapped:0x80693BEC
-void fn_3_54B58(void) {
+void fn_3_54B58(s32 idx) {
     return;
 }
 
 // .text:0x00055370 size:0x23C mapped:0x80694404
+// Per-frame fielder update: steps every active fielder, refreshes its distance from home and
+// unit velocity, then (outside minigames) carries the ball with the fielder holding it.
 void fn_3_55370(void) {
-    return;
+    s32 i;
+    Fielder* f;
+    s16 holder;
+
+    for (i = 0; i < 9; i++) {
+        f = &g_Fielders[i];
+        if (!g_d_GameSettings.minigamesEnabled || g_Minigame.minigameRelatedIndex == i) {
+            fn_3_54B58(i);
+            f->unk7C = fn_3_9CE0(f->pos[0], f->pos[2]);
+            if (0.0f == f->unk50) {
+                f->unk38 = 0.0f;
+                f->unk3C = 0.0f;
+            } else {
+                f->unk38 = f->unk30 / f->unk50;
+                f->unk3C = f->unk34 / f->unk50;
+            }
+            FIELDER_PAD(f)->unk_0x1EA = 0;
+            FIELDER_PAD(f)->unk_0x217 = 0;
+        }
+    }
+    fn_3_544B8();
+    if (g_d_GameSettings.minigamesEnabled) {
+        fn_3_53F48();
+        return;
+    }
+    holder = g_Ball.fielderWBallIndex;
+    if (holder >= 0) {
+        g_Ball.AtBat_Contact_BallPos.x = g_Fielders[holder].pos[0];
+        g_Ball.AtBat_Contact_BallPos.y = g_Fielders[holder].pos[1];
+        g_Ball.AtBat_Contact_BallPos.z = g_Fielders[holder].pos[2];
+        g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x = g_Ball.AtBat_Contact_BallPos.x;
+        g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z = g_Ball.AtBat_Contact_BallPos.z;
+        g_Ball.ballDistanceFromHome = dolsqrtf2(g_Ball.AtBat_Contact_BallPos.x * g_Ball.AtBat_Contact_BallPos.x +
+                                                g_Ball.AtBat_Contact_BallPos.z * g_Ball.AtBat_Contact_BallPos.z);
+    }
 }
 
 // .text:0x000555AC size:0x164 mapped:0x80694640
