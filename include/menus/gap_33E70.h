@@ -8,7 +8,7 @@ void fn_2_33E70(void);
 void fn_2_34060(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_34214(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_3439C(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
-void fn_2_34524(void);
+void fn_2_34524(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_346D8(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_34844(void);
 void fn_2_349F8(void);
