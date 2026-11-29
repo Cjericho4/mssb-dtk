@@ -54,7 +54,7 @@ void fn_3_2C2F0(void);
 void fn_3_2C698(void);
 BOOL fn_3_2CBE0(s32 idx);
 void fn_3_2CEF4(s32 idx);
-void fn_3_2D080(void);
+s32 fn_3_2D080(s32 idx);
 void fn_3_2D308(s32 idx);
 void fn_3_2D47C(s32 idx);
 void fn_3_2D768(s32 idx);
@@ -254,6 +254,7 @@ extern VecXZ lbl_3_data_44B4[11];
 extern f32 lbl_3_data_4780[5];
 extern VecXZ lbl_3_data_18984[3];
 extern u8 lbl_3_data_48F8[];
+extern s16 lbl_3_data_1C3C[2]; /* [1]: frames of head start a fielder needs on the ball */
 extern s16 lbl_3_data_49DC[44];
 extern f32 lbl_3_data_4930[43];
 extern u8 lbl_3_data_46F8[][9];

@@ -779,8 +779,60 @@ void fn_3_2CEF4(s32 idx) {
 }
 
 // .text:0x0002D080 size:0x288 mapped:0x8066C114
-void fn_3_2D080(void) {
-    return;
+// Scans the ball's predicted path (3 frames at a time once it is low enough) for the frame at
+// which this fielder can be under it in time, preferring the lowest reachable point.
+s32 fn_3_2D080(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    f32 bestY = 99.0f;
+    s32 prevFrames = 9999;
+    s32 bestFrame = 0;
+    s32 found = 0;
+    s32 lead = lbl_3_data_1C3C[1];
+    s32 i;
+    s32 frames;
+
+    /* Non-matching: registers only (r4 / r5). The target has the fielder pointer in r4 and the
+     * address of the sample's y in r5; this gives them swapped. Tried: fielder declared first or
+     * last, an explicit y pointer, direct g_Fielders[idx] accesses, the loop in a static inline. */
+    i = 0;
+    while (i < 360) {
+        if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > 4.5f) {
+            if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > 20.0f) {
+                i += 10;
+            } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > 10.0f) {
+                i += 5;
+            } else {
+                i += 2;
+            }
+        } else {
+            frames = fielderFramesToReach(f, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
+                                          g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
+            if (frames < i - lead) {
+                if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < f->unkF4) {
+                    break;
+                }
+                if (found && bestY < g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y) {
+                    i = bestFrame;
+                    break;
+                }
+                bestY = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y;
+                bestFrame = i;
+                found = 1;
+            } else if (found) {
+                i = bestFrame;
+                break;
+            }
+            if (frames > prevFrames && !found) {
+                break;
+            }
+            prevFrames = frames;
+            i += 3;
+        }
+    }
+    if (i >= 360) {
+        i = 359;
+    }
+    return i;
 }
 
 // .text:0x0002D308 size:0x174 mapped:0x8066C39C
