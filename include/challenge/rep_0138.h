@@ -51,6 +51,7 @@ typedef struct ChallengeModelPose {
     Mtx transform;
     u8 _pad38[0x34];
 } ChallengeModelPose;
+#include "challenge/gap_4DD8.h"
 typedef struct ChallengePreviewState {
     u8 _pad0[0x30];
     u16 flags;
@@ -60,7 +61,10 @@ typedef struct ChallengePreviewState {
     ChallengeModelPose poses[4];
     u8 _pad20C[0x10];
     u16* pixels;
-    u8 _pad220[0xE];
+    u8 _pad220[4];
+    ChallengeMaterialRef* materials;
+    s16 lastMaterialIndex;
+    u8 _pad22A[4];
     s16 selection;
     s8 mode;
     s8 option;
