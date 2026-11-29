@@ -1,4 +1,5 @@
 #include "Unknown/gap_80035DD4.h"
+#include "stl/math.h"
 
 // .text:0x80035DD4 size:0xFC
 // Index of the slot holding resource `resourceID` in lbl_8023D6C0, or -1 if none does.
@@ -182,8 +183,74 @@ void fn_80037054(void) {
 }
 
 // .text:0x8003731C size:0x44C
-void fn_8003731C(void) {
-    return;
+/* Accumulate the ground-contact force and torque at each end of the rod. */
+s32 fn_8003731C(Gap80035DD4Xform* body, const Gap80035DD4Contact* contact) {
+    Vec worldPoints[2], localPoints[2];
+    Vec contactVelocity, force, friction, previousForce;
+    union { Vec vector; f32 components[3]; } torque;
+    Vec surfaceOffset;
+    f32 spring = contact->spring / 100000.0f;
+    f32 damping = contact->damping / 100000.0f;
+    f32 maxForce = contact->maxForce / 100000.0f;
+    f32 minForce = contact->minForce / 100000.0f;
+    f32 minTorque = contact->minTorque / 100000.0f;
+    f32 maxPenetration = contact->maxPenetration / 100000.0f;
+    f32 frictionScale = contact->friction / 100000.0f;
+    f32 magnitude;
+    s32 i;
+    memcpy(&previousForce, &body->worldForce, sizeof(Vec));
+    memset(&body->worldForce, 0, sizeof(Vec));
+    memset(&body->force, 0, sizeof(Vec));
+    memset(&body->torque, 0, sizeof(Vec));
+    surfaceOffset.x = surfaceOffset.z = 0.0f;
+    surfaceOffset.y = -body->radius;
+    PSMTXMultVec(body->inv, &surfaceOffset, &surfaceOffset);
+    PSVECScale(&body->velocity, -body->damping, &force);
+    PSVECAdd(&body->worldForce, &force, &body->worldForce);
+    PSVECScale(&body->angularVelocity, -body->damping, &torque.vector);
+    torque.components[body->freeAxis] = 0.0f;
+    PSVECAdd(&body->torque, &torque.vector, &body->torque);
+    for (i = 2; i--;) {
+        PSVECAdd(i == 1 ? &body->endpoints[1] : &body->endpoints[0], &surfaceOffset, &localPoints[i]);
+        PSMTXMultVec(body->result, &localPoints[i], &worldPoints[i]);
+        memset(&force, 0, sizeof(Vec));
+        force.y = -worldPoints[i].y;
+        if (force.y >= 0.0f) {
+            if (maxPenetration && force.y > maxPenetration) {
+                force.y = maxPenetration;
+            }
+            PSVECCrossProduct(&localPoints[i], &body->angularVelocity, &contactVelocity);
+            PSMTXMultVec(body->rot, &contactVelocity, &contactVelocity);
+            PSVECAdd(&body->velocity, &contactVelocity, &contactVelocity);
+            force.y = spring * force.y + damping * -contactVelocity.y;
+            magnitude = FABS(force.y);
+            if (maxForce && magnitude > maxForce) {
+                force.y = maxForce * (force.y / magnitude);
+            } else if (magnitude < minForce) {
+                continue;
+            }
+            if (frictionScale) {
+                friction.x = -contactVelocity.x;
+                friction.y = 0.0f;
+                friction.z = -contactVelocity.z;
+                PSVECScale(&friction, frictionScale, &friction);
+                force.x += friction.x;
+                force.z += friction.z;
+            }
+            PSVECAdd(&body->worldForce, &force, &body->worldForce);
+            PSMTXMultVec(body->inv, &force, &force);
+            PSVECCrossProduct(&localPoints[i], &force, &torque.vector);
+            PSVECAdd(&body->torque, &torque.vector, &body->torque);
+        }
+    }
+    force.x = 0.0f;
+    force.y = -9.80665f * body->mass;
+    force.z = 0.0f;
+    PSVECAdd(&body->worldForce, &force, &body->worldForce);
+    if (PSVECMag(&body->torque) < minTorque) {
+        memset(&body->torque, 0, sizeof(Vec));
+    }
+    return 0;
 }
 
 // .text:0x80037768 size:0x1FC

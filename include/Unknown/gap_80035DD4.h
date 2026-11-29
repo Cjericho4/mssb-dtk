@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_80035DD4_H_
 
 #include "mssbTypes.h"
+#include "stl/mem.h"
 #include "game/line_physics.h"
 #include "menus/menu_ui.h"
 typedef struct Gap80035DD4Request Gap80035DD4Request;
@@ -86,7 +87,6 @@ extern u8 lbl_803CBCA2[6];
 extern u8 lbl_803CBCA1;
 extern s16 lbl_803CB818;
 extern s32 lbl_803CB820;
-u8* memset(u8* memory, s32 value, u32 size);
 extern f32 lbl_801F8640[4][4];
 void C_MTXFrustum(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
 void fn_800B0A14_removeQueue(void);
@@ -111,7 +111,11 @@ void fn_800369DC(f32 zoom);
 void fn_80036A3C(void);
 void fn_80036C88(void);
 void fn_80037054(void);
-void fn_8003731C(void);
+typedef struct Gap80035DD4Contact {
+    s32 spring, damping, _unk08, maxForce, minForce, minTorque;
+    s32 maxPenetration, maxAngularSpeed, friction;
+} Gap80035DD4Contact;
+s32 fn_8003731C(Gap80035DD4Xform* body, const Gap80035DD4Contact* contact);
 void fn_80037768(void);
 void fn_80037964(void);
 void fn_80037984(void);
@@ -157,7 +161,6 @@ typedef struct Gap80035DD4HugeAnim {
 } Gap80035DD4HugeAnim; /* view of hugeAnimStruct (UnknownHeaders.h) */
 extern Gap80035DD4SlotTask* lbl_803CC1B8; /* the queue task being run */
 void PSMTXCopy(f32 src[3][4], f32 dst[3][4]);
-void* memcpy(void* dst, const void* src, unsigned long n);
 void C_QUATMtx(Gap80035DD4Quat* out, f32 m[3][4]);
 BOOL getAnimRelatedCoordinates(s32 slot, s32 bone, Gap80035DD4Vec* out);
 u32 fn_80024D2C(struct Gap80035DD4KeyAnimation* animation);
