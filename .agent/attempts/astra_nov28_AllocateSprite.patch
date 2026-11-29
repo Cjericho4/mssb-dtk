@@ -1,0 +1,224 @@
+diff --git a/include/Unknown/gap_800AD780.h b/include/Unknown/gap_800AD780.h
+index 946dd96e..764ed858 100644
+--- a/include/Unknown/gap_800AD780.h
++++ b/include/Unknown/gap_800AD780.h
+@@ -4,7 +4,7 @@
+ #include "mssbTypes.h"
+ #include "Dolphin/mtx.h"
+ #include "Dolphin/ai.h"
+-#include "Dolphin/OS/OSUtil.h"
++#include "Dolphin/OS/OSMessage.h"
+ typedef struct Gap800AD780DrawContext { u32 words[5]; } Gap800AD780DrawContext;
+ /* Draw-queue node. lbl_803C7A24 is a pool of 64; the first six are three (head, tail) pairs. */
+ typedef struct Gap800AD780QueueNode {
+@@ -98,11 +98,9 @@ typedef struct Gap800AD780Movie {
+     u8 decoding;
+ } Gap800AD780Movie;
+ 
+-typedef struct Gap800AD780MessageQueue Gap800AD780MessageQueue;
+-extern Gap800AD780MessageQueue lbl_802FB870;
++extern OSMessageQueue lbl_802FB870;
+ extern u8 lbl_803CC17F;
+ extern u8 lbl_803CC17C;
+-BOOL OSSendMessage(Gap800AD780MessageQueue* queue, u32 message, s32 flags);
+ typedef struct Gap800AD780Hooks {
+     u8* (*alloc)(u32 size);
+     void (*free)(u8* memory);
+@@ -161,9 +159,7 @@ extern u8 lbl_803CC181;
+ extern u8 lbl_803CC17E;
+ extern u32 lbl_803CC1A4;
+ extern u32 lbl_803CC1AC;
+-typedef struct Gap800AD780Thread { u8 _pad0[0x650]; } Gap800AD780Thread;
+-extern Gap800AD780Thread lbl_802FB220; /* movie thread and its state */
+-s32 OSResumeThread(Gap800AD780Thread* thread);
++extern OSThread lbl_802FB220; /* movie thread and its state */
+ BOOL fn_800AD780(Gap800AD780Movie* movie);
+ void fn_800AD830(Gap800AD780Movie* movie);
+ void fn_800AD914(Gap800AD780Movie* movie);
+@@ -179,7 +175,7 @@ void YUV2RGB_(void);
+ void fn_800AE5B8(void);
+ typedef struct Gap800AD780DisplayWaiters {
+     u8 _pad0[0x5C];
+-    struct { u32 head, tail; } waiters;
++    OSThreadQueue waiters;
+ } Gap800AD780DisplayWaiters;
+ extern Gap800AD780DisplayWaiters lbl_803C7420;
+ extern u8 lbl_803CC180;
+@@ -187,8 +183,6 @@ extern u8 lbl_803CC182;
+ extern AIDCallback lbl_803CC18C;
+ extern const char lbl_800E7B98[];
+ extern const char lbl_803CCF00[8];
+-void OSSleepThread(void* queue);
+-BOOL OSReceiveMessage(Gap800AD780MessageQueue* queue, s32* message, s32 flags);
+ void* fn_800AE8B8(void* argument);
+ BOOL MovStreamThread(Gap800AD780Movie* movie);
+ BOOL fn_800AED24(void);
+@@ -281,6 +275,6 @@ extern u16 lbl_803CC1B4;
+ void RunDrawScripts_with_stack_variables(void);
+ void fn_800B0D28(s32 value);
+ void fn_800B0D38(s32 index, void (*callback)(void));
+-void AllocateSprite(void);
++s32 AllocateSprite(s32 index, s32 bytes);
+ 
+ #endif // !__UNKNOWN_gap_800AD780_H_
+diff --git a/src/Unknown/gap_800AD780.c b/src/Unknown/gap_800AD780.c
+index 736f6748..8f4331c7 100644
+--- a/src/Unknown/gap_800AD780.c
++++ b/src/Unknown/gap_800AD780.c
+@@ -1,6 +1,8 @@
+ #include "Unknown/gap_800AD780.h"
+ #include "stl/string.h"
+ #include "Dolphin/ai.h"
++#include "Dolphin/gd.h"
++#include "Dolphin/OS/OSCache.h"
+ 
+ // .text:0x800AD780 size:0xB0
+ /* Movie state word: 0xC0000000 for no movie, 4 when flag 4 is set, the disc error
+@@ -51,7 +53,7 @@ BOOL fn_800AD780(Gap800AD780Movie* movie) {
+ /* Posts message 2 to the movie thread's queue unless the movie is idle. */
+ static inline void movieRequestPause(Gap800AD780Movie* movie) {
+     if (!movieIdle(movie)) {
+-        OSSendMessage(&lbl_802FB870, 2, 0);
++        OSSendMessage(&lbl_802FB870, (OSMessage)2, 0);
+     }
+ }
+ 
+@@ -73,7 +75,7 @@ void fn_800AD95C(Gap800AD780Movie* movie, u8 mode) {
+     if (movie != NULL) {
+         if (movie->flags == 0 || movie->flags == 4) {
+             movie->mode = mode;
+-            OSSendMessage(&lbl_802FB870, 1, 0);
++            OSSendMessage(&lbl_802FB870, (OSMessage)1, 0);
+         } else if (movie->flags & 2) {
+             movie->flags = 1;
+             movie->elapsed += OSGetTime() - movie->startTime;
+@@ -88,7 +90,7 @@ void fn_800AD9F4(Gap800AD780Movie* movie) {
+         if (movie->flags & 3) {
+             movieRequestPause(movie);
+         }
+-        OSSendMessage(&lbl_802FB870, 3, 0);
++        OSSendMessage(&lbl_802FB870, (OSMessage)3, 0);
+     }
+ }
+ 
+@@ -133,7 +135,7 @@ BOOL fn_800ADB04(Gap800AD780MovieSource* source, Gap800AD780Movie* movie, u8 unk
+ void fn_800ADBFC(void) {
+     if (lbl_803CC17F != 0) {
+         lbl_803CC17C = 1;
+-        OSSendMessage(&lbl_802FB870, 4, 0);
++        OSSendMessage(&lbl_802FB870, (OSMessage)4, 0);
+     }
+ }
+ 
+@@ -176,13 +178,13 @@ static inline void resetMoviePosition(Gap800AD780Movie* movie) {
+ 
+ void* fn_800AE8B8(void* argument) {
+     Gap800AD780Movie* movie;
+-    s32 message;
++    OSMessage message;
+     BOOL enabled;
+     s32 i;
+     for (;;) {
+         OSReceiveMessage(&lbl_802FB870, &message, 1);
+         movie = lbl_803CC170;
+-        switch (message) {
++        switch ((s32)message) {
+         case 0:
+             if (!MovStreamThread(movie)) {
+                 OSSendMessage(&lbl_802FB870, 0, 1);
+@@ -1149,6 +1151,93 @@ void fn_800B0D38(s32 index, void (*callback)(void)) {
+ }
+ 
+ // .text:0x800B0D68 size:0x414
+-void AllocateSprite(void) {
+-    return;
++extern GDCurrentDL* lbl_803CC1E4;
++extern s32 lbl_803CBB3C;
++
++static inline s32 freeDisplayListBytes(s32 index) {
++    GDCurrentDL* list = &lbl_803CC1E4[index];
++    return list->length - (((u32)(list->pDisplayListData - list->begin) + 31) & ~31);
++}
++
++s32 AllocateSprite(s32 index, s32 bytes) {
++    s32 left;
++    s32 right;
++    s32 last;
++    s32 need;
++    s32 take;
++    s32 room;
++    s32 moved;
++    s32 i;
++    u8* first;
++    u8* end;
++    u8* old;
++    u8* dest;
++    s32 requested = bytes;
++    if (requested <= 0) return 0;
++    if (bytes < lbl_803CBB3C) {
++        bytes = lbl_803CBB3C * ((lbl_803CBB3C + bytes - 1) / lbl_803CBB3C);
++    } else {
++        bytes = ((bytes + 31) / 32) * 32;
++    }
++    need = bytes;
++    last = lbl_803CBB30 - 1;
++    left = index;
++    right = index;
++    end = lbl_803CC1E4[0].begin;
++    first = lbl_803CC1E4[last].end;
++    do {
++        left -= left > 0;
++        room = freeDisplayListBytes(left);
++        take = (left != index) * (need > room ? room : need);
++        if (take) {
++            lbl_803CC1E4[left].length -= take;
++            lbl_803CC1E4[left].end -= take;
++            old = lbl_803CC1E4[left + 1].begin;
++            moved = 0;
++            i = left;
++            do {
++                i++;
++                moved += lbl_803CC1E4[i].length;
++                lbl_803CC1E4[i].begin -= take;
++                lbl_803CC1E4[i].end -= take;
++                lbl_803CC1E4[i].pDisplayListData -= take;
++            } while (i < index);
++            if (moved) {
++                dest = old - take;
++                memmove(dest, old, moved);
++                if (first > dest) first = dest;
++                if (end < old) end = old;
++            }
++            lbl_803CC1E4[index].length += take;
++            lbl_803CC1E4[index].end += take;
++            need -= take;
++        }
++        right += right < last;
++        room = freeDisplayListBytes(right);
++        take = (right != index) * (need > room ? room : need);
++        if (take) {
++            lbl_803CC1E4[right].length -= take;
++            lbl_803CC1E4[right].end -= take;
++            old = lbl_803CC1E4[index + 1].begin;
++            moved = 0;
++            for (i = index + 1; i <= right; i++) {
++                moved += lbl_803CC1E4[i].length;
++                lbl_803CC1E4[i].begin += take;
++                lbl_803CC1E4[i].end += take;
++                lbl_803CC1E4[i].pDisplayListData += take;
++            }
++            if (moved) {
++                dest = old + take;
++                memmove(dest, old, moved);
++                if (end < dest) end = dest;
++                if (first > old) first = old;
++            }
++            lbl_803CC1E4[index].length += take;
++            lbl_803CC1E4[index].end += take;
++            need -= take;
++        }
++    } while (need > 0 && (left != 0 || right != last));
++    if (first < end) DCStoreRange(first, end - first);
++    if (need > 0) return need;
++    return 0;
+ }
