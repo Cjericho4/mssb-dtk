@@ -302,34 +302,38 @@ static void DoDepopFade(long* dspStart, s16* dspDelta, long* hostSum) {
   *hostSum += *dspDelta * 160;
 }
 
+// Accumulate depop ramps for each enabled main and auxiliary mix channel.
 static void HandleDepopVoice(DSPstudioinfo* stp, DSPvoice* dsp_vptr) {
   _PB* pb; // r31
   dsp_vptr->postBreak = 0;
   dsp_vptr->pb->state = 0;
   pb = dsp_vptr->pb;
-  AddDpop(&stp->hostDPopSum.l, pb->dpop.aL);
-  AddDpop(&stp->hostDPopSum.r, pb->dpop.aR);
-
-  if ((pb->mixerCtrl & 0x04) != 0) {
+  if (pb->mixerCtrl & 0x0001) {
+    AddDpop(&stp->hostDPopSum.l, pb->dpop.aL);
+  }
+  if (pb->mixerCtrl & 0x0002) {
+    AddDpop(&stp->hostDPopSum.r, pb->dpop.aR);
+  }
+  if (pb->mixerCtrl & 0x0004) {
     AddDpop(&stp->hostDPopSum.s, pb->dpop.aS);
   }
-
-  if ((pb->mixerCtrl & 0x01) != 0) {
+  if (pb->mixerCtrl & 0x0010) {
     AddDpop(&stp->hostDPopSum.lA, pb->dpop.aAuxAL);
-    AddDpop(&stp->hostDPopSum.rA, pb->dpop.aAuxAR);
-
-    if ((pb->mixerCtrl & 0x14) != 0) {
-      AddDpop(&stp->hostDPopSum.sA, pb->dpop.aAuxAS);
-    }
   }
-
-  if ((pb->mixerCtrl & 0x12) != 0) {
+  if (pb->mixerCtrl & 0x0020) {
+    AddDpop(&stp->hostDPopSum.rA, pb->dpop.aAuxAR);
+  }
+  if (pb->mixerCtrl & 0x0080) {
+    AddDpop(&stp->hostDPopSum.sA, pb->dpop.aAuxAS);
+  }
+  if (pb->mixerCtrl & 0x0200) {
     AddDpop(&stp->hostDPopSum.lB, pb->dpop.aAuxBL);
+  }
+  if (pb->mixerCtrl & 0x0400) {
     AddDpop(&stp->hostDPopSum.rB, pb->dpop.aAuxBR);
-
-    if ((pb->mixerCtrl & 0x4) != 0) {
-      AddDpop(&stp->hostDPopSum.sB, pb->dpop.aAuxBS);
-    }
+  }
+  if (pb->mixerCtrl & 0x1000) {
+    AddDpop(&stp->hostDPopSum.sB, pb->dpop.aAuxBS);
   }
 }
 
