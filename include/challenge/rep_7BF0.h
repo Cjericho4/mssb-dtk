@@ -43,7 +43,7 @@ void fn_1_2858C(Rep7978Camera* camera, u16 buttons, u16 held, u16 pressed, Chall
 void fn_1_289C0(Rep7978Camera* camera);
 extern ChallengeScriptData* lbl_1_data_11424[];
 s32 fn_1_289E0(ChallengeScript* script, u16 buttons);
-void fn_1_28AE0(void);
+s32 fn_1_28AE0(ChallengeScript* script, u16 buttons);
 typedef struct ChallengeScriptGlobals {
     s32 bounds[4];
     s32 frame, height, rotation;
@@ -54,7 +54,7 @@ typedef struct ChallengeScriptGlobals {
     u8 pending;
 } ChallengeScriptGlobals;
 extern ChallengeScriptGlobals lbl_1_data_11300;
-void fn_1_28C34(void);
+void fn_1_28C34(ChallengeScript* script, s32 mode, ChallengeScriptData* data);
 void fn_1_28CE8(DrawingSceneStruct* scene);
 void fn_1_2905C(void);
 void fn_1_2935C(Rep7BF0View471D8* view);
