@@ -127,7 +127,15 @@ BOOL fn_8002E3DC(Gap80032038Obj* obj);
 BOOL fn_8002E828(Gap80032038Obj* obj);
 void fn_8002ECA0(void);
 BOOL fn_8002F1AC(Gap80027918Vec* v, s32 id);
-void fn_8002F258(void);
+typedef struct Gap80027918TrailParams {
+    s32 resource, texture, width, alpha, lifetime;
+} Gap80027918TrailParams;
+typedef struct Gap80027918TrailState {
+    Gap80027918Vec previous;
+    f32 width;
+    s32 id, alpha, lifetime;
+} Gap80027918TrailState;
+void fn_8002F258(Gap80027918Vec* position, s32 id, Gap80027918TrailParams* params);
 void fn_8002F5F4(void);
 BOOL fn_8002F9FC(Gap80032038Obj* obj);
 void fn_8002FDB8(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec* target, Gap80027918EffectParams* params);

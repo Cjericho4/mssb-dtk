@@ -20,7 +20,7 @@ typedef struct Gap80032038Chain {
     u8 _pad44[0x4];
     /* 0x48 */ s16 unk48; /* depth-sorted only while <= 0 */
     /* 0x4A */ s16 unk4A; /* depth-sorted only while non-zero */
-    u8 _pad4C;
+    /* 0x4C */ u8 visible;
     /* 0x4D */ u8 texture; /* index in the object's texture archive */
     /* 0x4E */ u8 uvBase;  /* first of its four corners in lbl_800F7860 */
     /* 0x4F */ u8 subtractive;

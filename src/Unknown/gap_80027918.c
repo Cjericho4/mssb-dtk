@@ -265,8 +265,50 @@ BOOL fn_8002F1AC(Gap80027918Vec* v, s32 id) {
 }
 
 // .text:0x8002F258 size:0x39C
-void fn_8002F258(void) {
-    return;
+static inline void initTrailPoint(Gap80032038Obj* obj, Gap80027918Vec* position, s32 id, Gap80027918TrailParams* params) {
+    Gap80032038Chain* point;
+    Gap80027918TrailState* state;
+    u8* rgba;
+
+    obj->resource = params->resource;
+    point = obj->chain;
+    state = (Gap80027918TrailState*)&point->size;
+    point->pos.x = position->x;
+    point->pos.y = position->y;
+    point->pos.z = position->z;
+    state->previous.x = position->x;
+    state->previous.y = position->y;
+    state->previous.z = position->z;
+    state->width = params->width / 100000.0f;
+    state->alpha = params->alpha;
+    state->id = id;
+    rgba = (u8*)&point->color;
+    rgba[0] = rgba[1] = rgba[2] = rgba[3] = 255;
+    point->unk48 = 1;
+    state->lifetime = point->unk4A = params->lifetime;
+    point->visible = 1;
+    point->texture = params->texture;
+}
+
+void fn_8002F258(Gap80027918Vec* position, s32 id, Gap80027918TrailParams* params) {
+    Gap80032038PoolSlot temp;
+    Gap80032038Obj* existing = findParticleObject(6);
+    Gap80032038Obj* obj;
+    Gap80032038Chain* tail;
+
+    if (existing != NULL) {
+        obj = takeParticleChain((Gap80032038Obj*)&temp, 1, TRUE);
+        if (obj != NULL) {
+            initTrailPoint(obj, position, id, params);
+            tail = existing->chain;
+            while (tail->next != NULL) tail = tail->next;
+            tail->next = obj->chain;
+            existing->count++;
+        }
+    } else {
+        obj = createParticleObject(fn_8002ECA0, 16, 0, 1, TRUE, 6);
+        if (obj != NULL) initTrailPoint(obj, position, id, params);
+    }
 }
 
 // .text:0x8002F5F4 size:0x408
