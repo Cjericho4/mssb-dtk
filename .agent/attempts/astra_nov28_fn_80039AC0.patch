@@ -1,0 +1,119 @@
+diff --git a/include/Unknown/gap_80039AA8.h b/include/Unknown/gap_80039AA8.h
+index d7e85c5f..a79e5c0f 100644
+--- a/include/Unknown/gap_80039AA8.h
++++ b/include/Unknown/gap_80039AA8.h
+@@ -58,7 +58,7 @@ typedef struct Gap80039AA8Screen {
+     /* 0x14 */ u16 unk14;
+     u8 _pad16;
+     /* 0x17 */ u8 unk17;
+-    u8 _pad18[2];
++    u8 blend, repeats;
+     /* 0x1A */ u8 unk1A;
+     /* 0x1B */ u8 unk1B;
+     /* 0x1C */ u8 unk1C;
+@@ -72,6 +72,16 @@ extern s32 lbl_803CBCB0;
+ 
+ Gap80039AA8Texture* GetUITexture(void);
+ Gap80039AA8Table* fn_80039AB4(void);
++typedef struct Gap80039AA8ScreenVertex {
++    f32 x, y, z;
++    u32 color;
++    u16 s, t;
++} Gap80039AA8ScreenVertex;
++STATIC_ASSERT(sizeof(Gap80039AA8ScreenVertex) == 0x14);
++void DrawSprite_TexObj(Gap80039AA8ScreenVertex* vertices, Gap80039AA8Table* texture);
++void fn_800B24D4(s32 layer);
++BOOL fn_800B216C(u8 a, u32 b, u8 c);
++void fn_800B2160(s32 mode);
+ void fn_80039AC0(void);
+ typedef struct Gap80039AA8RenderMode {
+     u8 _pad0[0x18]; u16 width, height;
+diff --git a/src/Unknown/gap_80039AA8.c b/src/Unknown/gap_80039AA8.c
+index 8c7bf640..a7f1adf4 100644
+--- a/src/Unknown/gap_80039AA8.c
++++ b/src/Unknown/gap_80039AA8.c
+@@ -1,4 +1,5 @@
+ #include "Unknown/gap_80039AA8.h"
++#include <stdlib.h>
+ 
+ // .text:0x80039AA8 size:0xC
+ Gap80039AA8Texture* GetUITexture(void) {
+@@ -13,8 +14,77 @@ Gap80039AA8Table* fn_80039AB4(void) {
+ // .text:0x80039AC0 size:0x538
+ /* FAKEMATCH: kept out of line while it is an empty stub, so its callers still call it. */
+ #pragma dont_inline on
++static inline void drawScreenQuad(Gap80039AA8ScreenVertex* quad) {
++    do {
++        DrawSprite_TexObj(quad, &lbl_800F7A40);
++        lbl_803C5090.repeats -= lbl_803C5090.repeats != 0;
++    } while (lbl_803C5090.repeats != 0);
++}
++
++static inline void screenVertex(Gap80039AA8ScreenVertex* v, f32 x, f32 y, f32 z, u32 color, u16 s, u16 t) {
++    v->x = x;
++    v->y = y;
++    v->z = z;
++    v->color = color;
++    v->s = s;
++    v->t = t;
++}
++
+ void fn_80039AC0(void) {
+-    return;
++    Gap80039AA8Position grid[9][9];
++    Gap80039AA8ScreenVertex quad[4];
++    Gap80039AA8Screen* state = &lbl_803C5090;
++    u32 color;
++    s32 row, column;
++    if (state->unk1D & 8) {
++        color = ((u32)state->unk1A << 24) | ((u32)state->unk1B << 16) |
++                ((u32)state->unk1C << 8) | state->unk17;
++    } else color = 0xFFFFFF00;
++    fn_800B24D4(11);
++    fn_800B216C(1, 3, 0);
++    fn_800B2160(state->blend ? 2 : 1);
++    if (state->unk1D & 4) {
++        u16 t = 0;
++        for (row = 0; row <= 8; row++) {
++            for (column = 0; column <= 8; column++) {
++                Gap80039AA8Position* point = &grid[row][column];
++                f32 width = 640.0f * state->unk0 / 1280.0f;
++                f32 height = 448.0f * state->unk0 / 1280.0f;
++                point->x = -width * 0.5f + width * column * 0.125f;
++                point->y = -height * 0.5f + height * row * 0.125f;
++                point->x += state->unk0 * (state->unk8 * 0.5f - state->unk8 * ((u8)rand() / 255.0f)) / 1280.0f;
++                if ((column == 0 && point->x > 0.0f) || (8 - column == 0 && point->x < 0.0f)) point->x *= -1.0f;
++                point->y += state->unk0 * (state->unkC * 0.5f - state->unkC * ((u8)rand() / 255.0f)) / 1280.0f;
++                if ((row == 0 && point->y > 0.0f) || (8 - row == 0 && point->y < 0.0f)) point->y *= -1.0f;
++            }
++        }
++        for (row = 0; row < 8; row++) {
++            u16 s = 0, previousT = t;
++            t += 128;
++            for (column = 0; column < 8; column++) {
++                u16 previousS = s;
++                f32 z = -state->unk0;
++                s += 128;
++                screenVertex(&quad[0], grid[row][column].x, grid[row][column].y, z, color, previousS, previousT);
++                screenVertex(&quad[1], grid[row+1][column].x, grid[row+1][column].y, z, color, previousS, t);
++                screenVertex(&quad[2], grid[row+1][column+1].x, grid[row+1][column+1].y, z, color, s, t);
++                screenVertex(&quad[3], grid[row][column+1].x, grid[row][column+1].y, z, color, s, previousT);
++                drawScreenQuad(quad);
++            }
++            if (t >= (state->unk14 << 10) / 448) break;
++        }
++    } else {
++        f32 z = -state->unk0;
++        f32 width = 640.0f * state->unk0 / 1280.0f;
++        f32 top = -(448.0f * state->unk0 / 1280.0f) * 0.5f;
++        f32 bottom = top + state->unk14 * state->unk0 / 1280.0f;
++        u16 t = (state->unk14 << 10) / 448;
++        screenVertex(&quad[0], -width * 0.5f, top, z, color, 0, 0);
++        screenVertex(&quad[1], -width * 0.5f, bottom, z, color, 0, t);
++        screenVertex(&quad[2], width * 0.5f, bottom, z, color, 1024, t);
++        screenVertex(&quad[3], width * 0.5f, top, z, color, 1024, 0);
++        drawScreenQuad(quad);
++    }
+ }
+ #pragma dont_inline reset
+ 
