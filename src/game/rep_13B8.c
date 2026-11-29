@@ -1317,8 +1317,22 @@ void fn_3_8A1D8(void) {
 }
 
 // .text:0x0008A350 size:0x178 mapped:0x806C93E4
+// Clears the three on-base runners (kept in challenge mode with bJMatchInd 1 when they have a
+// roster slot), then puts every runner back on its own base.
 void fn_3_8A350(void) {
-    return;
+    s32 i;
+
+    for (i = 1; i < 4; i++) {
+        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE || g_d_GameSettings.bJMatchInd != 1 ||
+            g_Runners[i].rosterID < 0) {
+            g_Runners[i].rosterID = -1;
+            g_Runners[i].battingHand = 0;
+            g_Runners[i].runnerDidntReachOnError = 0;
+            g_Runners[i].pitcherWhoLetRunnerOnBase = -1;
+        }
+    }
+    g_RunningLogic._pad14[1] = 0;
+    resetRunners();
 }
 
 // .text:0x0008A4C8 size:0x1C mapped:0x806C955C
