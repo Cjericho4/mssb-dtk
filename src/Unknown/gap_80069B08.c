@@ -363,8 +363,52 @@ void fn_8006B78C(void) {
 }
 
 // .text:0x8006BB60 size:0x2A0
+/* Fade the two opening textures in and out, then advance to the next presentation. */
 void fn_8006BB60(void) {
-    return;
+    Gap80069B08Queue* task = lbl_803CC1B8;
+    fn_80022B68();
+    switch (task->state) {
+    case 0:
+        if (++task->unk_0x38 == 30) {
+            task->unk_0x36 = 90;
+            task->state++;
+        }
+        break;
+    case 1:
+        if (!task->unk_0x36--) {
+            fn_8000900C();
+            lbl_80366158.allowInput = 1;
+            task->unk_0x36 = 3480;
+            task->state++;
+        }
+        break;
+    case 2:
+    case 3:
+        if (task->state == 2 && ++task->overlayAlpha == 30) {
+            task->state = 3;
+        } else if (task->state == 3 && --task->overlayAlpha == 0) {
+            task->state = 2;
+        }
+        if (--task->unk_0x36 == 0 || lbl_803C77B8[0].buttons) {
+            task->state = 4;
+        }
+        break;
+    case 4:
+        if (--task->unk_0x38 == 0) {
+            task->state = 0;
+            lbl_803CC1B8->callback = fn_8006B78C;
+        }
+        break;
+    }
+    task->draws[lbl_803CBBC0].mode = 0;
+    task->draws[lbl_803CBBC0].textures = *task->textureFile;
+    task->draws[lbl_803CBBC0].image = 6;
+    task->draws[lbl_803CBBC0].opacity = task->unk_0x38 / 30.0f;
+    task->draws[lbl_803CBBC0].overlay = 7;
+    task->draws[lbl_803CBBC0].overlayOpacity = (task->overlayAlpha / 30.0f) * task->unk_0x38 / 30.0f;
+    task->draws[lbl_803CBBC0].next = NULL;
+    task->draws[lbl_803CBBC0].draw = fn_8006AC24;
+    fn_800A7D4C(0, &task->draws[lbl_803CBBC0]);
 }
 
 // .text:0x8006BE00 size:0x288
