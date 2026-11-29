@@ -69,6 +69,9 @@ typedef struct ADSR_VARS {
   } data;
 } ADSR_VARS;
 
+u32 adsrConvertTimeCents(s32 tc);
+u32 adsrSetup(ADSR_VARS* adsr);
+
 typedef struct _PBMIX {
   // total size: 0x24
   u16 vL;          // offset 0x0, size 0x2
