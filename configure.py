@@ -654,7 +654,7 @@ config.libs = [
             Object(NonMatching, "Unknown/gap_800B508C.c"),
             Object(NonMatching, "Unknown/gap_800B993C.c"),
             Object(NonMatching, "Unknown/gap_800BD3A0.c"),
-            Object(NonMatching, "Unknown/gap_800DFDD4.c"),
+            Object(NonMatching, "Unknown/gap_800DFDD4.c", mw_version="GC/1.2.5n"),
         ],
     },
     {

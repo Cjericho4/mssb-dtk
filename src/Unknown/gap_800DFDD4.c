@@ -21,8 +21,26 @@ void fn_800E0904(void) {
 }
 
 // .text:0x800E0CC8 size:0x98
-void fn_800E0CC8(void) {
-    return;
+/* Decode one symbol by following the current bits through the movie's Huffman tree. */
+s16 fn_800E0CC8(MovieBitReader* reader) {
+    const MovieHuffmanTree* tree = reader->tree;
+    s16 node = tree->root;
+
+    while (node >= 256) {
+        u8 bit;
+        if (reader->mask == 0) {
+            reader->bits = *reader->next++;
+            reader->mask = 0x80;
+        }
+        bit = reader->bits & reader->mask;
+        reader->mask >>= 1;
+        if (bit) {
+            node = tree->one[node];
+        } else {
+            node = tree->zero[node];
+        }
+    }
+    return tree->zero[node];
 }
 
 // .text:0x800E0D60 size:0x354
