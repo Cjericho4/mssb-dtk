@@ -141,6 +141,10 @@ Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ k
   Tried: block-scoped locals, a `CoordAndDist*` local for the sample, one static inline per side
   (those were not inlined at all: `bl` to a local function, reason unknown).
 
+* **fn_3_3C594** (attempt in `.agent/attempts/fn_3_3C594.c`, stub left in tree): logic complete
+  (four-base loop with `goto takeBase`, then home through unkD0[4] / unkB8), but 303 lines differ
+  because the target colours the loop's strength-reduced pointers r4..r7 below the locals.
+
 ### Not attempted, looked at
 
 * fn_3_58870 (1504): resets all nine fielders and g_FieldingLogic, about 120 stores in a fixed
