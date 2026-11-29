@@ -297,6 +297,21 @@ void voiceSetPriority(SYNTH_VOICE* svoice, u8 prio) {
   hwSetPriority(svoice->id & 0xFF, ((u32)prio << 24) | (svoice->age >> 15));
 }
 
+s32 voiceAllocateFind(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag);
+
+// Report the allocation ID that would be displaced by this request.
+int voiceAllocatePeek(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag, u32* currentAllocId) {
+  s32 voice = voiceAllocateFind(priority, maxVoices, allocId, fxFlag);
+  if (voice == -1) {
+    return FALSE;
+  }
+  if (voiceList[voice].user == 1) {
+    return FALSE;
+  }
+  *currentAllocId = synthVoice[voice].allocId;
+  return TRUE;
+}
+
 #pragma dont_inline on
 u32 voiceAllocate(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag) {
   long i;               // r31
