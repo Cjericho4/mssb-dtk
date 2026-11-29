@@ -648,15 +648,45 @@ static void mcmdSetPitch(SYNTH_VOICE* svoice, MSTEP* cstep) {
   }
 }
 
-#pragma dont_inline on
+#define SWAP_ADSR_HALF(v) ((u16)(((v) >> 8) | ((v) << 8)))
+#define READ_ADSR_WORD(p) ((s32)(((const u8*)(p))[0] | (((const u8*)(p))[1] << 8) | \
+                                (((const u8*)(p))[2] << 16) | ((u32)((const u8*)(p))[3] << 24)))
+
+// Decode a little-endian envelope curve and install it on the voice.
 static void mcmdSetADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
-  ADSR_INFO adsr;      // r1+0x10
-  ADSR_INFO* adsr_ptr; // r31
-  s32 ascale;          // r29
-  s32 dscale;          // r28
-  float sScale;        // r63
+  ADSR_INFO adsr;
+  ADSR_INFO* curve;
+  s32 ascale;
+  s32 dscale;
+  float sScale;
+
+  curve = dataGetCurve((u16)(cstep->para[0] >> 8));
+  if (curve != NULL) {
+    if ((cstep->para[0] >> 24) == 0) {
+      adsr.data.linear.atime = SWAP_ADSR_HALF(curve->data.linear.atime);
+      adsr.data.linear.dtime = SWAP_ADSR_HALF(curve->data.linear.dtime);
+      adsr.data.linear.slevel = SWAP_ADSR_HALF(curve->data.linear.slevel);
+      adsr.data.linear.rtime = SWAP_ADSR_HALF(curve->data.linear.rtime);
+      hwSetADSR((u8)svoice->id, &adsr, 0);
+    } else {
+      sScale = dspDLSVolTab[SWAP_ADSR_HALF(curve->data.dls.slevel) >> 5];
+      adsr.data.dls.atime = READ_ADSR_WORD(&curve->data.dls.atime);
+      adsr.data.dls.dtime = READ_ADSR_WORD(&curve->data.dls.dtime);
+      adsr.data.dls.slevel = (u16)(4096.f * sScale);
+      adsr.data.dls.rtime = SWAP_ADSR_HALF(curve->data.dls.rtime);
+      ascale = READ_ADSR_WORD(&curve->data.dls.ascale);
+      dscale = READ_ADSR_WORD(&curve->data.dls.dscale);
+      if (ascale != (s32)0x80000000) {
+        adsr.data.dls.atime += (s32)((svoice->orgVolume * (1.f / 8388608.f)) * ascale);
+      }
+      if (dscale != (s32)0x80000000) {
+        adsr.data.dls.dtime += (s32)((svoice->orgNote * (1.f / 128.f)) * dscale);
+      }
+      hwSetADSR((u8)svoice->id, &adsr, 1);
+    }
+    svoice->cFlags |= 0x100;
+  }
 }
-#pragma dont_inline reset
 
 static s32 midi2TimeTab[128] = {
     0,      10,     20,     30,     40,     50,     60,     70,     80,     90,     100,    110,
