@@ -119,25 +119,27 @@ unsigned long vidMakeRoot(struct SYNTH_VOICE* svoice) {
   return svoice->vidList->vid;
 }
 
+// Assign a unique public ID and keep the active voice IDs sorted across wraparound.
 u32 vidMakeNew(SYNTH_VOICE* svoice, u32 isMaster) {
-  u32 vid;       // r29
-  VID_LIST* nvl; // r30
-  VID_LIST* lvl; // r28
-  VID_LIST* vl;  // r31
+  VID_LIST* vl;
+  u32 vid;
+  VID_LIST* nvl;
+  VID_LIST* lvl;
 
   vid = get_newvid();
-  lvl = NULL;
+restart:
   nvl = vidRoot;
-
+  lvl = NULL;
   while (nvl != NULL) {
     if (nvl->vid > vid) {
       break;
     }
-
     if (nvl->vid == vid) {
       vid = get_newvid();
+      if (vid < nvl->vid) {
+        goto restart;
+      }
     }
-
     lvl = nvl;
     nvl = nvl->next;
   }
