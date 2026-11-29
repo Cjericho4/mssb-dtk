@@ -4879,6 +4879,47 @@ void fn_3_55370(void) {
     }
 }
 
+/* FAKEMATCH: same body as fn_3_55370, repeated as an inline for fn_3_583B8. One shared inline
+ * cannot serve both: inlined, the loop counter and fielder pointer take r29 / r28, while the
+ * stand-alone fn_3_55370 has them the other way round (an inline's locals allocate in reverse). */
+static inline void updateFielders(void) {
+    s32 i;
+    Fielder* f;
+    s16 holder;
+
+    for (i = 0; i < 9; i++) {
+        f = &g_Fielders[i];
+        if (!g_d_GameSettings.minigamesEnabled || g_Minigame.minigameRelatedIndex == i) {
+            fn_3_54B58(i);
+            f->unk7C = fn_3_9CE0(f->pos[0], f->pos[2]);
+            if (0.0f == f->unk50) {
+                f->unk38 = 0.0f;
+                f->unk3C = 0.0f;
+            } else {
+                f->unk38 = f->unk30 / f->unk50;
+                f->unk3C = f->unk34 / f->unk50;
+            }
+            FIELDER_PAD(f)->unk_0x1EA = 0;
+            FIELDER_PAD(f)->unk_0x217 = 0;
+        }
+    }
+    fn_3_544B8();
+    if (g_d_GameSettings.minigamesEnabled) {
+        fn_3_53F48();
+        return;
+    }
+    holder = g_Ball.fielderWBallIndex;
+    if (holder >= 0) {
+        g_Ball.AtBat_Contact_BallPos.x = g_Fielders[holder].pos[0];
+        g_Ball.AtBat_Contact_BallPos.y = g_Fielders[holder].pos[1];
+        g_Ball.AtBat_Contact_BallPos.z = g_Fielders[holder].pos[2];
+        g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x = g_Ball.AtBat_Contact_BallPos.x;
+        g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z = g_Ball.AtBat_Contact_BallPos.z;
+        g_Ball.ballDistanceFromHome = dolsqrtf2(g_Ball.AtBat_Contact_BallPos.x * g_Ball.AtBat_Contact_BallPos.x +
+                                                g_Ball.AtBat_Contact_BallPos.z * g_Ball.AtBat_Contact_BallPos.z);
+    }
+}
+
 // .text:0x000555AC size:0x164 mapped:0x80694640
 void fn_3_555AC(s32 idx) {
     Fielder* f = &g_Fielders[idx];
@@ -5145,8 +5186,32 @@ void fn_3_57BB4(void) {
 }
 
 // .text:0x000583B8 size:0x2D0 mapped:0x8069744C
+// Per-frame fielding entry point: clears the fielding team's stick history and input flags,
+// then (once the ball is in play) runs the play setup or the fielder AI and steps the fielders.
 void fn_3_583B8(void) {
-    return;
+    s32 i;
+
+    for (i = 19; i > 0; i--) {
+        lbl_3_bss_170[i] = -1;
+    }
+    lbl_3_bss_170[0] = -1;
+    lbl_3_bss_16C = -1;
+    g_FieldingLogic.unk148 = 0;
+    g_FieldingLogic.unk14A = 0;
+    g_FieldingLogic.unk14C = 0;
+    if (g_Ball.framesSinceHit > 0) {
+        if (g_Ball.framesSinceHit == 1) {
+            fn_3_411AC();
+        } else {
+            if (g_FieldingLogic.unk_13B != 0) {
+                fn_3_3F034();
+                g_FieldingLogic.unk_13B = 0;
+            }
+            fn_3_57A14();
+            fn_3_57144();
+        }
+        updateFielders();
+    }
 }
 
 // .text:0x00058688 size:0x1E8 mapped:0x8069771C
