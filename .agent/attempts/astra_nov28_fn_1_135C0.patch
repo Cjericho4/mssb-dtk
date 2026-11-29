@@ -1,5 +1,5 @@
 fn_1_135C0 — Preview actor setup and model-specific effects, using the recovered attachment templates, actor files and 54 character IDs. Native match 54.64%. Register allocation, switch code and loop expansion remain unresolved.
-Base: c365914a
+Base: 35fcb30d
 
 diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
 --- a/include/challenge/rep_0610.h
@@ -21,32 +21,18 @@ diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
              u8 _pad158[8];
          };
          struct {
-@@ -153,12 +155,19 @@
- extern u8 lbl_1_bss_30B8;
- extern u8 lbl_1_bss_3214;
- extern u8 lbl_1_bss_3215;
--typedef struct Rep0610Items {
--    Rep0610Linked* linked;
--    DrawingSceneItem* item4;
--    DrawingSceneItem* item8;
--    u8 _padC[0x1C];
-+typedef union Rep0610Items {
-+    struct {
-+        Rep0610Linked* linked;
-+        DrawingSceneItem* item4;
-+        DrawingSceneItem* item8;
-+        u8 _padC[0x1C];
-+    };
+@@ -172,6 +174,10 @@
+         u8 _padC[0x1C];
+     };
+     ChallengeSequenceTrack* activeTracks[6];
 +    struct {
 +        u8* objects[5];
 +        struct ChallengeActorBinding* bindings[5];
 +    };
  } Rep0610Items;
-+STATIC_ASSERT(sizeof(Rep0610Items) == 0x28);
  extern Rep0610Items lbl_1_bss_67B8;
 
- void fn_1_C5AC(ChallengeView* view);
-@@ -239,7 +248,7 @@
+@@ -253,7 +259,7 @@
  void fn_1_E8D4(void);
  void fn_1_E9F8(Rep0610Ring* ring, s32 index, s32 steps);
  void fn_1_EA20(void);
@@ -58,7 +44,7 @@ diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
 diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
 --- a/src/challenge/rep_0610.c
 +++ b/src/challenge/rep_0610.c
-@@ -64,7 +64,9 @@
+@@ -66,7 +66,9 @@
  Rep0610Ctrl5F7C lbl_1_bss_5F7C;
  static Gap8000B9C8Texture* previewExtraTexture;
  static DrawingSceneStruct* previewBoneScene;
@@ -69,7 +55,7 @@ diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
  static u32 previewAnimationWork62B8[0x140];
  Rep0610Items lbl_1_bss_67B8;
  Rep0610Unk67E0 lbl_1_bss_67E0;
-@@ -437,7 +439,7 @@
+@@ -439,7 +441,7 @@
  }
 
  // .text:0x0000ECF8 size:0x348
@@ -78,7 +64,7 @@ diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
      return;
  }
 
-@@ -1190,9 +1192,378 @@
+@@ -1192,9 +1194,378 @@
  }
 
  // .text:0x000135C0 size:0x1150

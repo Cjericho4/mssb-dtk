@@ -1,5 +1,5 @@
 fn_1_129D0 — Playback, attachment key tracks, events and camera submissions. Shares the native DOL key animation type. Native match 93.22%.
-Base: 8069396a
+Base: 35fcb30d
 
 diff --git a/include/Unknown/gap_8002244C.h b/include/Unknown/gap_8002244C.h
 --- a/include/Unknown/gap_8002244C.h
@@ -38,32 +38,18 @@ diff --git a/include/Unknown/gap_8002244C.h b/include/Unknown/gap_8002244C.h
 diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
 --- a/include/challenge/rep_0610.h
 +++ b/include/challenge/rep_0610.h
-@@ -153,12 +153,19 @@
- extern u8 lbl_1_bss_30B8;
- extern u8 lbl_1_bss_3214;
- extern u8 lbl_1_bss_3215;
--typedef struct Rep0610Items {
--    Rep0610Linked* linked;
--    DrawingSceneItem* item4;
--    DrawingSceneItem* item8;
--    u8 _padC[0x1C];
-+typedef union Rep0610Items {
-+    struct {
-+        Rep0610Linked* linked;
-+        DrawingSceneItem* item4;
-+        DrawingSceneItem* item8;
-+        u8 _padC[0x1C];
-+    };
+@@ -172,6 +172,10 @@
+         u8 _padC[0x1C];
+     };
+     ChallengeSequenceTrack* activeTracks[6];
 +    struct {
 +        struct Gap8002244CKeyAnimation* tracks[5];
 +        struct ChallengePreviewScript* scripts[5];
 +    };
  } Rep0610Items;
-+STATIC_ASSERT(sizeof(Rep0610Items) == 0x28);
  extern Rep0610Items lbl_1_bss_67B8;
 
- void fn_1_C5AC(ChallengeView* view);
-@@ -296,7 +303,7 @@
+@@ -309,7 +313,7 @@
  void fn_1_12820(HugeAnimEntry68* entry, Mtx mtx);
  void fn_1_129D0(void);
  void fn_1_12F18(ChallengeView* obj);
@@ -110,7 +96,7 @@ new file mode 100644
 diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
 --- a/src/challenge/rep_0610.c
 +++ b/src/challenge/rep_0610.c
-@@ -1161,9 +1161,133 @@
+@@ -1128,9 +1128,133 @@
  }
 
  // .text:0x000129D0 size:0x548
@@ -246,7 +232,7 @@ diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
 
  // .text:0x00012F18 size:0x74
  void fn_1_12F18(ChallengeView* obj) {
-@@ -1174,7 +1298,7 @@
+@@ -1141,7 +1265,7 @@
  }
 
  // .text:0x00012F8C size:0x258
