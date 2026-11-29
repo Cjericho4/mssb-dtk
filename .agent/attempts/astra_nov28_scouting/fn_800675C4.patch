@@ -1,0 +1,83 @@
+diff --git a/include/Unknown/gap_80064754.h b/include/Unknown/gap_80064754.h
+index c4709288..5f67db86 100644
+--- a/include/Unknown/gap_80064754.h
++++ b/include/Unknown/gap_80064754.h
+@@ -36,10 +36,16 @@ typedef struct Gap80064754Lineups {
+     /* 0x26 */ u8 unk_0x26[2][9]; /* per side and lineup slot: score, 0 = not counted */
+ } Gap80064754Lineups;
+ extern Gap80064754Lineups lbl_803C6724;
++typedef struct Gap80064754CaptainSets {
++    u8 _pad0[0x118]; u8 captains[12];
++    s16 variants[9][5]; u8 _pad17E[2];
++    u16 groups[12][2][4];
++} Gap80064754CaptainSets;
++extern Gap80064754CaptainSets lbl_80108DB8;
+ void fn_800670A0(u8 side);
+ void fn_800671FC(void);
+ void fn_80067264(void);
+-void fn_800675C4(void);
++u8 fn_800675C4(s32 side, s32 character);
+ void fn_800678CC(s32 player);
+ 
+ #endif // !__UNKNOWN_gap_80064754_H_
+diff --git a/src/Unknown/gap_80064754.c b/src/Unknown/gap_80064754.c
+index 00769887..240bddb7 100644
+--- a/src/Unknown/gap_80064754.c
++++ b/src/Unknown/gap_80064754.c
+@@ -240,8 +240,54 @@ void fn_80067264(void) {
+ }
+ 
+ // .text:0x800675C4 size:0x308
+-void fn_800675C4(void) {
+-    return;
++/* Test the captain's two four-character combinations, including color variants. */
++u8 fn_800675C4(s32 side, s32 character) {
++    s32 included[4];
++    s32 count = 0, captain = -1, set, member, slot, row, col;
++    u16* required;
++
++    included[0] = 0; included[1] = 0; included[2] = 0; included[3] = 0;
++    for (row = 0; row < 12; row++) {
++        if (character == lbl_80108DB8.captains[row]) { captain = row; break; }
++    }
++    for (set = 0; set < 2; set++) {
++        required = lbl_80108DB8.groups[captain][set];
++        for (member = 0; member < 4; member++) {
++            u16 id = required[member];
++            for (slot = 0; slot < 9; slot++) {
++                if (lbl_803C6724.unk_0x2[side][slot] == id) {
++                    included[member] = 1;
++                    count++;
++                }
++            }
++            *(volatile u16*)&required[member] = id;
++        }
++        if (count == 4) return set + 1;
++        for (member = 0; member < 4; member++) {
++            if (included[member] == 1) continue;
++            for (row = 0; row < 9; row++) {
++                for (col = 0; col < 5; col++) {
++                    if (required[member] == lbl_80108DB8.variants[row][col]) break;
++                }
++                if (col != 5) break;
++            }
++            if (row == 9) row = -1;
++            if (row == -1) continue;
++            for (col = 1; col < 5; col++) {
++                for (slot = 0; slot < 9; slot++) {
++                    if (lbl_803C6724.unk_0x2[side][slot] == lbl_80108DB8.variants[row][col]) {
++                        included[member] = 1;
++                        if (++count == 4) return set + 1;
++                        goto nextMember;
++                    }
++                }
++            }
++        nextMember: ;
++        }
++        included[0] = 0; included[1] = 0; included[2] = 0; included[3] = 0;
++        count = 0;
++    }
++    return 0;
+ }
+ 
+ // .text:0x800678CC size:0x1FC

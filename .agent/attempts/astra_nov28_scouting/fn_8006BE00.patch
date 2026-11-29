@@ -1,0 +1,61 @@
+diff --git a/src/Unknown/gap_80069B08.c b/src/Unknown/gap_80069B08.c
+index b656aaa6..f3c0870e 100644
+--- a/src/Unknown/gap_80069B08.c
++++ b/src/Unknown/gap_80069B08.c
+@@ -633,8 +633,55 @@ void fn_8006BB60(void) {
+ }
+ 
+ // .text:0x8006BE00 size:0x288
++/* Load and relocate the opening sequence and its textures before selecting the presentation task. */
+ void fn_8006BE00(void) {
+-    return;
++    Gap80069B08Queue* task = lbl_803CC1B8;
++    TransitionAssets* assets = (TransitionAssets*)&lbl_80109250;
++    TransitionDiscAsset* asset;
++    TransitionLoadRequest* request;
++    switch (task->state) {
++    case 0:
++        if ((task->transition = lbl_8037169C.changing) != 0) changeScene(1, 6);
++        GXSetCopyClear(lbl_803CB8DC, 0xFFFFFF);
++        task->unk_0x36 = 0;
++        task->draws = fn_800ACF34(32, 2 * sizeof(Gap80069B08Draw));
++        asset = &assets->sequence;
++        task->sequence = fn_800ACF34(32, ((volatile TransitionDiscAsset*)asset)->flags & 0x0FFFFFFF);
++        ARAMTransfer(&assets->sequence, task->sequence, 0, NULL);
++        task->state++;
++    case 1:
++        if ((s32)(u8)lbl_803C6CF8.complete == 1) {
++            task->sequence->data = (u8*)task->sequence->data + (u32)task->sequence;
++            task->sequence->index = (u8*)task->sequence->index + (u32)task->sequence;
++            fn_80035750(task->sequence->index, task->sequence->data, 22);
++            asset = &assets->textures;
++            task->textureFile = fn_800ACF34(32, ((volatile TransitionDiscAsset*)asset)->flags & 0x0FFFFFFF);
++            ARAMTransfer(&assets->textures, task->textureFile, 0, NULL);
++            task->state++;
++        }
++        break;
++    case 2:
++        if (task->unk_0x36) { task->unk_0x36--; return; }
++        if ((!task->transition || lbl_8037169C.ready) && (s32)(u8)lbl_803C6CF8.complete == 1) {
++            if (lbl_80366158._pad29 == 0 || lbl_80366158._pad29 == 1) {
++                fn_80008E00((void (*)(void))fn_8006C088);
++            }
++            request = &assets->soundRequest;
++            request->owner = lbl_803CC1B8;
++            fn_800215F8(request);
++            *task->textureFile = (Gap80069B08Textures*)((u8*)*task->textureFile + (u32)task->textureFile);
++            convertTextureHeader(*task->textureFile);
++            task->state = 0;
++            task->unk_0x38 = 0;
++            task->overlayAlpha = 0;
++            switch (lbl_80366158._pad29) {
++            case 0: lbl_803CC1B8->callback = fn_8006BB60; break;
++            case 1: lbl_803CC1B8->callback = fn_8006B78C; break;
++            case 2: lbl_803CC1B8->callback = fn_8006B668; break;
++            }
++        }
++        break;
++    }
+ }
+ 
+ // .text:0x8006C088 size:0x48

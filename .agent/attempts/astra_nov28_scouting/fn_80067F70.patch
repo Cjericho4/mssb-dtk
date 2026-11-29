@@ -1,0 +1,119 @@
+diff --git a/include/Unknown/gap_80067AC8.h b/include/Unknown/gap_80067AC8.h
+index 20304f2c..f3d6bb9f 100644
+--- a/include/Unknown/gap_80067AC8.h
++++ b/include/Unknown/gap_80067AC8.h
+@@ -24,7 +24,16 @@ void fn_80021518(s32 id, u32 sound);
+ extern s16 lbl_80108EDC[][5];
+ s16 fn_80067AC8(s16 key, s8 column);
+ u8 fn_80067B40(u8 side, u8 charID, u8 value);
+-void fn_80067C48(void);
++void fn_80067C48(s32 side);
++typedef struct AutoRosterLineup {
++    u8 _pad0[2]; s8 chars[2][9]; u8 _pad14[0x12]; u8 scores[2][9];
++} AutoRosterLineup;
++extern AutoRosterLineup lbl_803C6724;
++typedef struct AutoRosterOrder { u8 batting, fielding, selection, pad; } AutoRosterOrder;
++extern AutoRosterOrder lbl_80354720[2][9];
++void* memset(void* destination, int value, unsigned long bytes);
++s32 randRange(s32 first, s32 last);
++void fn_800670A0(s32 side);
+ void fn_80067F70(s32 player);
+ void fn_800684A4(void);
+ extern u8 lbl_803CBD1C; /* fade-in in progress */
+@@ -76,8 +85,13 @@ extern Gap80067AC8LoadStatus lbl_803C6CF8;
+ u32 ARAMTransfer(char* name, s32 a, s32 b, s32 c);
+ void fn_800111B4(u32 aramAddr);
+ BOOL fn_800697B0(void);
++typedef struct Gap80067AC8RosterEntry {
++    u8 _pad0[0x24]; s16 id; u8 _pad26[0x15];
++    u8 chemistry[54]; u8 _pad71[0x2F];
++} Gap80067AC8RosterEntry;
+ typedef struct Gap80067AC8Stats {
+-    u8 _pad0[0x46E0]; s32 selected[2];
++    Gap80067AC8RosterEntry rosters[6][9];
++    u8 _pad21C0[0x46E0 - 0x21C0]; s32 selected[2];
+     u8 _pad46E8[0x21]; u8 indices[2];
+     u8 _pad470B[0x4757 - 0x470B];
+     /* 0x4757 */ u8 charsOnCharacterGridSelected[54]; /* per-charID "taken" flag on the roster grid */
+@@ -85,7 +99,7 @@ typedef struct Gap80067AC8Stats {
+     u8 _pad489B[0x48AE - 0x489B];
+     /* 0x48AE */ u8 useAltBirdoGrid;                   /* fn_800698F8: Birdo (grid 0x11) reports grid 0x20 once */
+ } Gap80067AC8Stats;
+-typedef struct Gap80067AC8RosterEntry { u8 _pad0[0x24]; s16 id; u8 _pad26[0x7A]; } Gap80067AC8RosterEntry;
++
+ extern Gap80067AC8Stats lbl_8034E9A0;
+ extern Gap80067AC8RosterEntry inMemRoster[2][9];
+ void fn_80069854(void);
+diff --git a/src/Unknown/gap_80067AC8.c b/src/Unknown/gap_80067AC8.c
+index d5400c5a..4ad24788 100644
+--- a/src/Unknown/gap_80067AC8.c
++++ b/src/Unknown/gap_80067AC8.c
+@@ -46,13 +46,66 @@ u8 fn_80067B40(u8 side, u8 charID, u8 value) {
+ }
+ 
+ // .text:0x80067C48 size:0x328
+-void fn_80067C48(void) {
++#pragma dont_inline on
++void fn_80067C48(s32 side) {
+     return;
+ }
++#pragma dont_inline off
+ 
+ // .text:0x80067F70 size:0x534
++/* Fill the lineup from the captain's best available chemistry, keeping a character family's color variants together. */
+ void fn_80067F70(s32 player) {
+-    return;
++    s8 pool[54];
++    s32 i, j, slot, row, col;
++    s32 selected = lbl_8034E9A0.selected[(u8)player];
++    lbl_803C6724.chars[(u8)player][0] = selected;
++    fn_80067C48(player);
++    memset(pool, -1, sizeof(pool));
++    for (i = 0; i < 54; i++) {
++        u8 id = lbl_8034E9A0.rankedByChemistry[(u8)player][i];
++        if (!lbl_8034E9A0.charsOnCharacterGridSelected[id]) pool[i] = id;
++    }
++    for (slot = 1; slot < 9; slot++) {
++        s8 draw;
++        s8 chosen;
++        s32 id;
++        for (i = 0; i < 54; i++) {
++            for (j = i; j < 54; j++) {
++                if (pool[i] == -1 && pool[j] != -1) {
++                    s8 old = pool[i];
++                    pool[i] = pool[j]; pool[j] = old;
++                    break;
++                }
++            }
++        }
++        do { draw = randRange(0, 19); id = (u8)pool[draw]; } while ((s8)id == -1);
++        pool[draw] = -1;
++        lbl_8034E9A0.charsOnCharacterGridSelected[(s8)id] = 1;
++        fn_80067B40((u8)player, (u8)id, 1);
++        for (row = 0; row < 9; row++) {
++            for (col = 0; col < 5; col++) {
++                if ((s8)id == lbl_80108EDC[row][col]) goto chooseBase;
++            }
++            continue;
++        chooseBase: {
++                id = (s8)lbl_80108EDC[row][0];
++                for (col = 0; col < 5; col++) {
++                    s16 alternate = lbl_80108EDC[row][col];
++                    if (alternate != -1) {
++                        for (i = 0; i < 54; i++) if (pool[i] == alternate) pool[i] = -1;
++                    }
++                }
++                break;
++            }
++        }
++        chosen = id;
++        lbl_803C6724.chars[(u8)player][slot] = chosen;
++        lbl_803C6724.scores[(u8)player][slot] = lbl_8034E9A0.rosters[chosen / 9][chosen % 9].chemistry[selected];
++    }
++    for (i = 0; i < 9; i++) {
++        lbl_80354720[(u8)player][i].batting = lbl_80354720[(u8)player][i].fielding = lbl_80354720[(u8)player][i].selection = i;
++    }
++    fn_800670A0(player);
+ }
+ 
+ // .text:0x800684A4 size:0x70
