@@ -12,7 +12,7 @@ void fn_2_34524(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot
 void fn_2_346D8(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_34844(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_349F8(void);
-void fn_2_34BCC(void);
+void fn_2_34BCC(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_34D70(void);
 void fn_2_34F6C(DrawingSceneStruct* scene, Rep0788Item* item);
 void fn_2_35088(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
