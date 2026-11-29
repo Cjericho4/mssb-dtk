@@ -1,0 +1,13 @@
+diff --git a/src/Unknown/gap_80032038.c b/src/Unknown/gap_80032038.c
+index e0a9e5b5..b5cdd3d8 100644
+--- a/src/Unknown/gap_80032038.c
++++ b/src/Unknown/gap_80032038.c
+@@ -610,7 +610,7 @@ u8 fn_80035838(void* desc, u8 resourceID) {
+     switch (lbl_803CBC90) {
+     case 0:
+         if ((lbl_803CBC91 = freeUiSlot()) == -1) {
+-            OSReport(strings->report);
++            OSReport(strings->report, lbl_803CBC91);
+             OSPanic(strings->file, 0x45A, strings->message);
+         }
+         lbl_8023D6C0[lbl_803CBC91] = resourceID;
