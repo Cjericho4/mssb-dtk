@@ -96,6 +96,16 @@ extern Gap800B117CFlags* lbl_803CBB38;
 extern Gap800B117CTextureSlot* lbl_803CBB40;
 extern Gap800B117CCommandBuffer* lbl_803CC1C0;
 
+/* Display matrices and axis bounds used by the game's visibility tests. */
+typedef struct Gap800B117CCulledDisplay {
+    u8 _pad0[0x18];
+    Mtx model;
+    u8 _pad48[0xC];
+    f32 x0, x1, y0, y1, z0, z1;
+} Gap800B117CCulledDisplay;
+
+s32 fn_800B7D3C(s32 mode, Vec* corners, Mtx transform);
+
 void fn_800B117C(u8 value);
 extern Mtx44 lbl_801115B0;
 extern Gap800B117CVertex lbl_801115F0[4];
@@ -153,7 +163,9 @@ void fn_800B313C(GameActor* actor);
 void fn_800B34B4(Gap800B117CObj* obj, Gap800B117CObj* bone, Mtx matrix);
 void f_BuildBoneSkinOrientationMatrix(ActBone* bone, Mtx parent);
 void fn_800B3A78(GameActor* actor, Mtx viewMtx, u8 lightCount, ...);
-void fn_800B3C04(void);
+extern const Vec lbl_800E7D28;
+void fn_800BEA04(Vec point);
+u8 fn_800B3C04(s32 mode, GameActor* actor, Mtx view);
 extern Mtx lbl_80111640;
 void fn_800B3F20(Gap800B117CObj* obj);
 BOOL fn_800B4048(u32* result, Gap800B117CRequest* request, u16 type);
