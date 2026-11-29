@@ -6,6 +6,16 @@
 
 extern Fielder g_Fielders[];
 
+/* Local view of Fielder (owner: include/game/UnknownHomes_Game.h) for fields that the shared
+ * struct still pads; fold these into Fielder and delete the view (dh issue filed). */
+typedef struct FielderPadView {
+    u8 _pad0[0x12C];
+    /* 0x12C */ f32 unk_0x12C;
+    u8 _pad130[0x1B4 - 0x130];
+    /* 0x1B4 */ s16 unk_0x1B4;
+} FielderPadView;
+#define FIELDER_PAD(f) ((FielderPadView*)(f))
+
 
 void fn_3_251E4(s32 idx);
 void fn_3_253A4(s8 arg0, s32 arg1);
@@ -22,7 +32,7 @@ void fn_3_27738(s32 fielderIndex);
 void fn_3_27764(s32 idx);
 void fn_3_27860(void);
 void fn_3_27D68(void);
-void fn_3_27FF4(void);
+s32 fn_3_27FF4(s32 idx);
 void fn_3_28224(void);
 void fn_3_28CA8(void);
 BOOL fn_3_2A164(s32 idx);
@@ -43,7 +53,7 @@ void fn_3_2D308(s32 idx);
 void fn_3_2D47C(s32 idx);
 void fn_3_2D768(s32 idx);
 void fn_3_2D92C(s32 idx);
-void fn_3_2DAC4(void);
+void fn_3_2DAC4(s32 idx);
 void fn_3_2DCF4(s32 idx);
 void fn_3_2DDB4(void);
 void fn_3_2E41C(void);

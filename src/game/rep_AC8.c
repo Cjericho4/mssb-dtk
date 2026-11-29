@@ -549,8 +549,41 @@ void fn_3_27D68(void) {
 }
 
 // .text:0x00027FF4 size:0x230 mapped:0x80667088
-void fn_3_27FF4(void) {
-    return;
+// Casts a ray ahead of a moving fielder; on hitting a wall, records the hit point and the
+// horizontal wall normal on the fielder and starts its wall-contact timer. Returns 1 on a hit.
+s32 fn_3_27FF4(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    VecSrcDst ray;
+    CollisionStruct hit;
+    f32 len;
+    f32 y;
+
+    /* Non-matching: registers only (6 lines). The target holds pos[0] in f3 and the negated ray
+     * height in f4; this gives them swapped. Tried: plain field stores, the chained y store, dst
+     * computed from ray.src, the height in a local. */
+    if ((0.0f == f->unk38 && 0.0f == f->unk3C) || f->unk19A < 0) {
+        return 0;
+    }
+    y = -lbl_3_data_4930[29];
+    ray.src.x = f->pos[0];
+    ray.src.y = ray.dst.y = y;
+    ray.src.z = f->pos[2];
+    ray.dst.x = f->unk38 * lbl_3_data_4930[28] + ray.src.x;
+    ray.dst.z = f->unk3C * lbl_3_data_4930[28] + ray.src.z;
+    if ((checkCollision(&ray, &hit, 0, 0) & 0x7F) != BALL_COLLISION_TYPE_WALL) {
+        return 0;
+    }
+    f->unk207 = 1;
+    FIELDER_PAD(f)->unk_0x1B4 = lbl_3_data_49DC[7];
+    f->unk128 = hit.position.x;
+    FIELDER_PAD(f)->unk_0x12C = lbl_3_data_4930[29];
+    f->unk130 = hit.position.z;
+    f->unk148 = 0.0f;
+    len = dolsqrtf2(hit.normal.x * hit.normal.x + hit.normal.z * hit.normal.z);
+    f->unk140 = hit.normal.x / len;
+    f->unk144 = hit.normal.z / len;
+    f->unk50 = 0.0f;
+    return 1;
 }
 
 // .text:0x00028224 size:0xA84 mapped:0x806672B8
@@ -788,8 +821,27 @@ void fn_3_2D92C(s32 idx) {
 }
 
 // .text:0x0002DAC4 size:0x230 mapped:0x8066CB58
-void fn_3_2DAC4(void) {
-    return;
+// Starts a fielder's dive/slide step (unless already locked), re-aims it at its target, and
+// during a panel-hit minigame pause puts it in action 0x1C.
+void fn_3_2DAC4(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+
+    if (f->unk1ED == 0) {
+        if (f->unk208 == 0) {
+            if (f->unk1DB == 0) {
+                f->unk208 = 1;
+            } else {
+                f->unk208 = 3;
+            }
+        }
+        f->unk1D6 = 0;
+        fn_3_2D47C(idx);
+        updateFielderHeading(idx);
+        fn_3_3A584(idx);
+    }
+    if (g_Minigame.framesSincePanelHit != 0) {
+        readyFielderIfValid(idx, 0x1C);
+    }
 }
 
 // .text:0x0002DCF4 size:0xC0 mapped:0x8066CD88
