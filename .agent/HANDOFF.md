@@ -5,7 +5,7 @@ Read this after `INDEX.md`. It is the short path to being productive; the long r
 
 ## State
 
-* 4,392 of 6,478 functions match on main (2026-11-28, before the astra branches are merged;
+* 4,397 of 6,478 functions match on main (2026-11-28, before the astra branches are merged;
   `ninja` prints the per-module percentages). The 2026-11-28 additions are at the end of §16. The
   2026-11-22 session's idioms are in `decomp_knowledge.md` §16.
   Fresh numbers: `ninja` prints them; `python3 tools/find_matches.py build/GYQE01/report.json | wc -l`.

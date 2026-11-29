@@ -601,14 +601,14 @@ register off, the light set index in r0 instead of r6; that form does give the t
 stack slots for the by-value colours, the base pointer without its `mr` copy and the loop
 registers, which the written-out body does not).
 
-### Additions from the 2026-11-28 session (4,318 -> 4,392)
+### Additions from the 2026-11-28 session (4,318 -> 4,397)
 
 * **Identical-asm families are the cheapest matches left.** Hash every unmatched function's
   target asm with the `.L_` labels normalised and group: the menus slot dispatchers (callers of
   `fn_2_53BC8`) had one group of 32 and several of 2 to 7, all byte-identical. Match one, then
   apply the body to the rest; for the remaining singles, diff against the nearest matched member
   and change only the lines that differ (a timer constant, one extra store, one extra call).
-  61 functions in gap_5E84C.c, rep_0788.c and gap_33E70.c went this way.
+  69 functions in gap_5E84C.c, rep_0788.c and gap_33E70.c went this way.
 * **Dispatcher details seen there:** `case 6: if (slot->timer-- <= 0)` gives `subi; extsh.; sth;
   bgt`; a `case 0x11` next to the small cases turns the compare tree into a jump table; two
   table entries with the same target are `case 2: case 0x11:` sharing one body (fn_2_30EF8),
@@ -631,12 +631,15 @@ registers, which the written-out body does not).
   u32*)&B != 0)`).
 * **`andi. r0, r3, 0xffbf` on a u16 field** is `&= 0xFFFF & ~0x40`; plain `&= ~0x40` gives
   `rlwinm` (fn_3_6D304).
-* **A unit's .c can lack functions entirely** (rep_3DA8.c had six of its fourteen): they are
-  not in `tools/untried.sh` output but match like any other once appended with a prototype
-  (fn_3_16440C, fn_3_164554).
+* **A unit's .c can lack functions entirely** (rep_3DA8.c had six of its fourteen). There is no
+  stub for `put_stub.py` to replace: append the body and add the prototype by hand
+  (fn_3_16440C; fn_3_164554 was also hidden from `tools/untried.sh` by an old `SKIPPED` line in
+  `queue.log`, so grep the symbols file for a unit's full function list).
 
 Near-misses of this pass: fn_3_12EE68, fn_3_15B494, fn_3_6D304 (registers only), fn_3_162080
 (93 lines), fn_3_7D39C (twin of fn_3_7D2E0; a two-iteration loop gets the load order right).
 Blocked by types rather than codegen: fn_3_1360BC (needs Data219B8 fields at 0x40 to 0x48),
 fn_2_55AD4 (reads the byte at 0x197822 inside `labels197818`), fn_2_665C0 (lbl_2_bss_1A8240 has
 no type yet), fn_2_25050 / fn_2_25200 (lbl_80366B18 used as 0x38-byte records).
+fn_800A77A0 reported MATCH but was left unapplied in `.agent/attempts/` (unit owned by another
+branch).
