@@ -24,7 +24,10 @@ typedef struct Gap80008E00Load {
 extern Gap80008E00Load lbl_803C6CF8;
 
 void fn_80008E00(s32 value);
-void fn_80008E08(void);
+extern u16 lbl_803C77B8[];
+extern u32 lbl_803CBBB0;
+extern u8 lbl_803CBBB4, lbl_803CBBC1;
+BOOL fn_80008E08(void);
 void PostRetraceCallback(void);
 void fn_8000900C(void);
 s32 fn_80009018(s32 value);
@@ -48,6 +51,8 @@ typedef struct Gap80008E00GameState {
     /* 0x00 */ Gap80008E00Time unk0; /* copy of lbl_803C7420.unk50 taken at boot */
     u8 _pad8[0x1D - 0x8];
     /* 0x1D */ u8 unk1D;
+    u8 _pad1E[2];
+    u8 resetEnabled, resetPending, _pad22, chordArmed;
 } Gap80008E00GameState;
 extern Gap80008E00GameState lbl_80366158;
 typedef struct Gap80008E00Task {
