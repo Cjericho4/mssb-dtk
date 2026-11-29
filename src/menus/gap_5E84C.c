@@ -330,8 +330,50 @@ void fn_2_60394(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x0006051C size:0x2C0
-void fn_2_6051C(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 queues sound 0x74 for the four digits (ones first, 10 for a leading blank) of the fn_8006C268 result over unk_0x197430 and plays it from frame 0; from state 5 hides it after a 10-frame countdown.
+void fn_2_6051C(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 value;
+    s32 thousands;
+    s32 hundreds;
+    s32 tens;
+    s32 ones;
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        value = (s16)fn_8006C268(lbl_2_bss_1A824C->unk_0x197430);
+        thousands = (value / 1000) % 10;
+        hundreds = (value / 100) % 10;
+        tens = (value / 10) % 10;
+        ones = value % 10;
+        if (value < 1000) thousands = 10;
+        if (value < 100) hundreds = 10;
+        if (value < 10) tens = 10;
+        fn_800363D8(scene, slot->index, 1, 0x74, ones);
+        fn_800363D8(scene, slot->index, 2, 0x74, tens);
+        fn_800363D8(scene, slot->index, 3, 0x74, hundreds);
+        fn_800363D8(scene, slot->index, 4, 0x74, thousands);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 10;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x000607DC size:0x18C
