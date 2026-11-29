@@ -162,12 +162,17 @@ void fn_800E4AE8(Gap800DFDD4Header* header, u8* bytes) {
 }
 
 // .text:0x800E4B1C size:0x74
-void fn_800E4B1C(void) {
-    return;
+// Counts the decoder workspace for a frame, including the border around each plane.
+u32 fn_800E4B1C(Gap800DFDD4Header* header) {
+    s32 cols = header->width / 4;
+    s32 chromaCols = header->format == 2 ? cols >> 1 : cols;
+    s32 rows = header->height / 4;
+    s32 chromaRows = header->flags == 2 ? rows >> 1 : rows;
+    return 0x3CD0 + 2 * ((cols + 2) * (rows + 2) + 2 * ((chromaCols + 2) * (chromaRows + 2)));
 }
 
 // .text:0x800E4B90 size:0x464
-void fn_800E4B90(void) {
+void fn_800E4B90(Gap800DFDD4Header* header) {
     return;
 }
 
