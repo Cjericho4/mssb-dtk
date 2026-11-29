@@ -9,6 +9,7 @@
 #include "game/gap_AC9F8.h"
 #include "game/gap_167CC4.h"
 #include "game/rep_540.h"
+#include "game/m_sound.h"
 
 static inline void setFielderReadyAction(s32 idx, s32 action) {
     Fielder* f = &g_Fielders[idx];
@@ -1045,8 +1046,68 @@ void fn_3_2F7D4(s32 idx) {
 }
 
 // .text:0x0002F924 size:0x278 mapped:0x8066E9B8
-void fn_3_2F924(void) {
-    return;
+// Steps a fielder's wall-contact sequence: glide to the contact point over the remaining
+// frames, hold, sink back to the ground, then recover. Timers are in frames.
+void fn_3_2F924(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    /* View of the same fielder for fields the shared struct pads; a local is needed, the
+     * cast repeated per access makes the compiler keep the address of 0x1B4 in a register. */
+    FielderPadView* w = FIELDER_PAD(f);
+    f32 dx;
+    f32 dz;
+    f32 dy;
+    f32 step;
+
+    if (f->unk207 == 1) {
+        dx = f->unk128 - f->pos[0];
+        dz = f->unk130 - f->pos[2];
+        dy = w->unk_0x12C - f->unk148;
+        if (w->unk_0x1B4 > 1) {
+            step = 1.0f / w->unk_0x1B4;
+        } else {
+            step = 1.0f;
+        }
+        dx *= step;
+        dz *= step;
+        dy *= step;
+        f->unk30 = dx;
+        f->unk34 = dz;
+        f->pos[0] += f->unk30;
+        f->pos[2] += f->unk34;
+        f->unk148 += dy;
+        w->unk_0x1B4--;
+        if (w->unk_0x1B4 == 0) {
+            f->unk207 = 2;
+            w->unk_0x1B4 = lbl_3_data_49DC[8];
+            if (g_d_GameSettings.minigamesEnabled) {
+                if (g_Minigame.players.battingHandedness[f->unk20D] == 0) {
+                    fn_3_6C854(g_Minigame.players.characterIndex[f->unk20D], 2);
+                }
+            } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
+                fn_3_6C854(g_GameLogic.teamFielding, 2);
+            }
+            fn_3_90220(w->unk_0x17A, 0xB);
+        }
+    } else if (f->unk207 == 2) {
+        w->unk_0x1B4--;
+        if (w->unk_0x1B4 == 0) {
+            f->unk207 = 3;
+            w->unk_0x1B4 = lbl_3_data_49DC[9];
+        }
+    } else if (f->unk207 == 3) {
+        f->unk148 -= f->unk148 / w->unk_0x1B4;
+        w->unk_0x1B4--;
+        if (w->unk_0x1B4 == 0) {
+            f->unk148 = 0.0f;
+            f->unk207 = 4;
+            w->unk_0x1B4 = lbl_3_data_49DC[10];
+        }
+    } else if (f->unk207 == 4) {
+        w->unk_0x1B4--;
+        if (w->unk_0x1B4 == 0) {
+            f->unk207 = 0;
+        }
+    }
 }
 
 // .text:0x0002FB9C size:0x390 mapped:0x8066EC30
