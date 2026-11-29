@@ -595,14 +595,14 @@ void fn_3_A7C88(void) {
 block_31:
                 g_FieldingLogic.unkC8 = 0;
                 if ((s16) g_FieldingLogic.unkC6 == 8) {
-                    g_FieldingLogic._pad12A[3] = 1;
+                    g_FieldingLogic.unk_0x12D = 1;
                     return;
                 }
                 if (((u8) g_FieldingLogic.unk12F <= (u8) lbl_3_data_475C) && ((u8) g_d_GameSettings.minigamesEnabled == 0)) {
-                    g_FieldingLogic._pad12A[3] = 0;
+                    g_FieldingLogic.unk_0x12D = 0;
                     return;
                 }
-                g_FieldingLogic._pad12A[3] = 1;
+                g_FieldingLogic.unk_0x12D = 1;
             }
         }
     }
