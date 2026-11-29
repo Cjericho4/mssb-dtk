@@ -600,3 +600,43 @@ Near-misses of this pass: fn_800AD500 (one temp register), fn_80035838 (pooled s
 register off, the light set index in r0 instead of r6; that form does give the target's swapped
 stack slots for the by-value colours, the base pointer without its `mr` copy and the loop
 registers, which the written-out body does not).
+
+### Additions from the 2026-11-28 session (4,318 -> 4,392)
+
+* **Identical-asm families are the cheapest matches left.** Hash every unmatched function's
+  target asm with the `.L_` labels normalised and group: the menus slot dispatchers (callers of
+  `fn_2_53BC8`) had one group of 32 and several of 2 to 7, all byte-identical. Match one, then
+  apply the body to the rest; for the remaining singles, diff against the nearest matched member
+  and change only the lines that differ (a timer constant, one extra store, one extra call).
+  61 functions in gap_5E84C.c, rep_0788.c and gap_33E70.c went this way.
+* **Dispatcher details seen there:** `case 6: if (slot->timer-- <= 0)` gives `subi; extsh.; sth;
+  bgt`; a `case 0x11` next to the small cases turns the compare tree into a jump table; two
+  table entries with the same target are `case 2: case 0x11:` sharing one body (fn_2_30EF8),
+  a separate three-instruction target is its own `case 0x11: slot->state = 0x25; break;`
+  (fn_2_2F710). Read the jump table from the data asm before guessing the case list.
+* **The `li rA, 0; mr rB, rA` inline tell also holds in the game REL** (`-inline noauto`), with a
+  second tell: a loop-invariant float loaded as `addi rN, rM, const@l; lfs f0, 0(rN)` instead of
+  `lfs f0, const@l(rM)`. Putting the loop in an explicit `static inline` fixed both
+  (resetRunners, shared by fn_3_8A1D8 and fn_3_8A350; in fn_3_8A350 the same call gives the
+  mirrored `mr` and the direct `lfs`).
+* **`cmpw x, C; blt set; b end; set: mr r, x` for a minimum** is the ternary with the constant
+  arm first: `n = (x >= 0x8000) ? 0x8000 : x;`. The `<` ternary, if/else in either order and an
+  inline min all give `bge` (fn_800A77A0, see `.agent/attempts/fn_800A77A0.c`).
+* **A store that the target emits after loads from another object** means the source computed
+  that value first: `size = pad(mode->fbWidth) * mode->xfbHeight * 2; g.framebuffer = ...;
+  memory = round(g.framebuffer + size)` (initRenderMode). Locals for the loaded fields instead
+  give the order but swap two registers.
+* **Small-data globals written and read back to back** (`stw r3, A; lwz r0, B`) need a volatile
+  access on both sides to keep the order (fn_800A91B0: `*(volatile s32*)&A = x; if (*(volatile
+  u32*)&B != 0)`).
+* **`andi. r0, r3, 0xffbf` on a u16 field** is `&= 0xFFFF & ~0x40`; plain `&= ~0x40` gives
+  `rlwinm` (fn_3_6D304).
+* **A unit's .c can lack functions entirely** (rep_3DA8.c had six of its fourteen): they are
+  not in `tools/untried.sh` output but match like any other once appended with a prototype
+  (fn_3_16440C, fn_3_164554).
+
+Near-misses of this pass: fn_3_12EE68, fn_3_15B494, fn_3_6D304 (registers only), fn_3_162080
+(93 lines), fn_3_7D39C (twin of fn_3_7D2E0; a two-iteration loop gets the load order right).
+Blocked by types rather than codegen: fn_3_1360BC (needs Data219B8 fields at 0x40 to 0x48),
+fn_2_55AD4 (reads the byte at 0x197822 inside `labels197818`), fn_2_665C0 (lbl_2_bss_1A8240 has
+no type yet), fn_2_25050 / fn_2_25200 (lbl_80366B18 used as 0x38-byte records).
