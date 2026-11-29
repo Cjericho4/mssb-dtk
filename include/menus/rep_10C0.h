@@ -58,7 +58,9 @@ typedef struct Rep10C0State {
     u8 flag1972BC;
     u8 _pad1972BD[3];
     u8 flag1972C0;
-    u8 _pad1972C1[0x157];
+    u8 _pad1972C1[0x155];
+    u8 unk_0x197416; /* last argument of fn_800363D8 in fn_2_5F2A8 */
+    u8 _pad197417;
     u8 unk_0x197418;
     u8 _pad197419[0x207];
     f32 values197620[12];
@@ -90,7 +92,9 @@ typedef struct Rep10C0State {
     s16 objectCount; /* 0x197746 */
     u8 _pad197748[2];
     s16 unk19774A;
-    u8 _pad19774C[6];
+    u8 _pad19774C[2];
+    s16 unk_0x19774E; /* cleared when fn_2_24EC4 shows its object */
+    u8 _pad197750[2];
     s16 unk197752;
     s16 unk197754;
     s16 animations[4]; /* 0x197756; extent unknown */
@@ -124,7 +128,9 @@ typedef struct Rep10C0State {
     u8 _pad197857[0xC];
     s8 inputIndex; /* 0x197863 */
     u8 unk197864;
-    u8 _pad197865[0x3A];
+    u8 _pad197865[2];
+    s8 unk_0x197867;       /* index into unk_0x197868 (fn_2_31538) */
+    s8 unk_0x197868[0x37]; /* last argument of fn_800363D8 in fn_2_31538; extent unknown */
     s8 flags19789F[0x28];
     u8 copiedFlags[20]; /* 0x1978C7 */
     u8 _pad1978DB[0x18];
