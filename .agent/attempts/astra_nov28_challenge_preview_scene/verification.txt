@@ -1,0 +1,9 @@
+Each patch is an independent work-in-progress candidate. Apply it to its listed Git revision.
+The GYQE01 build and assembly comparison succeeded for each entry. No candidate lost an existing exact function.
+The percentage is the objdiff score. The difference count is the number of lines reported by feedback_diff.py.
+
+fn_1_1C3CC | 0.32% to 60.85% | 264 differences | 1883b2b879cb
+The model-edit branch applies controller input to position and rotation. The camera branch uses the original orbit-offset vector and float records. The final view is copied to the light matrix in the same preview state at offset 0x1C. Fable's earlier comparison also recorded 264 differences. Trial four here had 262 at 60.81%. This version reached 60.85% and accounts for the shared BSS layout. Matrix and register scheduling still differ.
+
+fn_1_1CBE4 | 0.31% to 76.33% | 167 differences | 1883b2b879cb
+The initial state clears animation flags for 24 archive entries, registers the three preview lights and sets the projection. The load state identifies the eight skinned archive names, queues one entry at a time and advances after ARAM completion. This version uses the original white and blue color records. Fable's earlier comparison recorded 167 differences. New trials reached 72.67% with 181 differences and 76.33% with 167. Stack layout and register allocation still differ.
