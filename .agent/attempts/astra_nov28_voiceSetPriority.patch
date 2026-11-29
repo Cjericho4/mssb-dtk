@@ -1,0 +1,36 @@
+diff --git a/src/Musyx/synthvoice.c b/src/Musyx/synthvoice.c
+index c2f23f9f..7d38b87a 100644
+--- a/src/Musyx/synthvoice.c
++++ b/src/Musyx/synthvoice.c
+@@ -214,8 +214,8 @@ static void voiceInitPrioSort() {
+   voicePrioSortRootListRoot = 0xffff;
+ }
+ 
+-void voiceRemovePriority(const SYNTH_VOICE* svoice) {
+-  SYNTH_VOICELIST* vps = &voicePrioSortVoices[svoice->id & 0xFF]; // r31
++static inline void removePriority(const SYNTH_VOICE* svoice, u8 v) {
++  SYNTH_VOICELIST* vps = &voicePrioSortVoices[v]; // r31
+   SYNTH_ROOTLIST* rps;                                            // r30
+   if (vps->user != 1) {
+     return;
+@@ -247,6 +247,11 @@ void voiceRemovePriority(const SYNTH_VOICE* svoice) {
+   vps->user = 0;
+ }
+ 
++void voiceRemovePriority(const SYNTH_VOICE* svoice) {
++  removePriority(svoice, (u8)svoice->id);
++}
++
++// Move the voice to its new priority bucket.
+ void voiceSetPriority(SYNTH_VOICE* svoice, u8 prio) {
+   u16 li;               // r25
+   SYNTH_VOICELIST* vps; // r27
+@@ -259,7 +264,7 @@ void voiceSetPriority(SYNTH_VOICE* svoice, u8 prio) {
+       return;
+     }
+ 
+-    voiceRemovePriority(svoice);
++    removePriority(svoice, v);
+   }
+ 
+   vps->user = 1;
