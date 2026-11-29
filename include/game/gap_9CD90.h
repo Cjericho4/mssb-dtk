@@ -16,7 +16,9 @@ typedef struct {
     u8 unk11;           /* 0x11 */
     u8 unk12;           /* 0x12 */
     u8 unk13;           /* 0x13 */
-    u8 _pad14[0x20 - 0x14];
+    u8 unk14;           /* 0x14: set to 10 in rep_13B8.c on a high hit that lands far out */
+    u8 unk15;           /* 0x15: cleared by fn_3_8A350 */
+    u8 _pad16[0x20 - 0x16];
 } RunningLogicStruct;
 
 extern RunningLogicStruct g_RunningLogic;

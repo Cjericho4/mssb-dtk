@@ -945,7 +945,7 @@ void fn_3_872CC(void) {
     }
     if (g_Ball.framesSinceHit == 1 && g_Ball.maxYOfHit >= lbl_3_rodata_14BC &&
         g_Ball.landingSpotZoneAwayFromHome >= 2) {
-        g_RunningLogic._pad14[0] = 10;
+        g_RunningLogic.unk14 = 10;
     }
 }
 
@@ -1307,7 +1307,7 @@ void fn_3_8A1D8(void) {
             if (g_Runners[i].rosterID >= 0) {
                 fn_3_6D964(g_Runners[i].rosterID, i);
             } else {
-                g_Runners[i].runnerOnFieldOrOutOrScored = 0;
+                g_Runners[i].runnerOnFieldOrOutOrScored = RUNNER_STATUS_NONE;
             }
         }
     }
@@ -1326,12 +1326,12 @@ void fn_3_8A350(void) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE || g_d_GameSettings.bJMatchInd != 1 ||
             g_Runners[i].rosterID < 0) {
             g_Runners[i].rosterID = -1;
-            g_Runners[i].battingHand = 0;
+            g_Runners[i].battingHand = BATTING_HAND_RIGHT;
             g_Runners[i].runnerDidntReachOnError = 0;
             g_Runners[i].pitcherWhoLetRunnerOnBase = -1;
         }
     }
-    g_RunningLogic._pad14[1] = 0;
+    g_RunningLogic.unk15 = 0;
     resetRunners();
 }
 

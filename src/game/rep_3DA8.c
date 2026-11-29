@@ -231,6 +231,7 @@ void fn_3_164554(void) {
         ids[i] = inMemRoster[1][i].stats.CharID;
     }
     for (j = 0; j < 9; j++) {
+        /* FAKEMATCH: the (s32) cast gives the target's `lbz; cmpwi` for this u8 compare */
         if (ids[j] != -1 && (s32)bss->unk12[j].unk3 == 1) {
             m = &tracker->missions[ids[j]];
             if (m->scoutFlagPointer->flags[difficulty][captain] != 0) {

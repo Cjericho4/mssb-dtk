@@ -1,7 +1,7 @@
 /* fn_800A77A0 (gap_800A6870.c, .text:0x800A77A0 size:0x2E0): this body reported MATCH on
    2026-11-28 but was NOT committed, because gap_800A6870 was handed to the astra-batch2 branch
-   mid-session. Apply it after the merge (replace the `return NULL;` stub) together with the
-   header changes in the diff at the bottom, then rebuild and re-check.
+   mid-session. It is a candidate for whoever owns that unit: it replaces the `return NULL;` stub
+   and needs the header changes in the diff at the bottom; rebuild and re-check before use.
 
    What mattered:
    - no local base pointers: use lbl_803C6CF8.x / gDataDecompressorValues.x directly, the
