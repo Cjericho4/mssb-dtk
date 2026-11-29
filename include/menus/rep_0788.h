@@ -87,7 +87,7 @@ void fn_2_2A77C(void);
 void fn_2_2AA8C(void);
 void fn_2_2AD30(void);
 void fn_2_2AEDC(void);
-void fn_2_2B064(void);
+void fn_2_2B064(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_2B250(void);
 void fn_2_2B43C(void);
 void fn_2_2B654(void);
