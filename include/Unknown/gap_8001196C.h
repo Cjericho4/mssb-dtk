@@ -323,7 +323,9 @@ typedef struct Gap8001196CAnimTable {
     };
     u8 _pad2DA0[0x307B - 0x2DA0];
     /* 0x307B */ u8 aramLoadBusy;            /* cleared when the fn_800188C0 task finishes */
-    u8 _pad307C[0x3085 - 0x307C];
+    u8 _pad307C[0x3082 - 0x307C];
+    /* 0x3082 */ u8 unk_0x3082;
+    u8 _pad3083[2];
     /* 0x3085 */ u8 numLights;
     u8 _pad3086[0x308C - 0x3086];
     /* 0x308C */ void* unk308C;              /* set by fn_8001B214, cleared by fn_8001B200 */
@@ -418,6 +420,7 @@ void fn_80019A60(void);
 void fn_80019C00(void);
 void fn_8001A25C(void);
 void fn_8001A3FC(void);
+extern u32 lbl_803CBBF0;
 void challengeMapRelated(void);
 void fn_8001AAA4(void);
 void fn_8001AAF0(void);
