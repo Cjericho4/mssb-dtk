@@ -262,7 +262,7 @@ u32 fn_800E4B1C(Gap800DFDD4Header* header) {
 }
 
 // .text:0x800E4B90 size:0x464
-void fn_800E4B90(Gap800DFDD4Header* header) {
+void fn_800E4B90(Gap800DFDD4Header* header, struct MovieDecoder* decoder) {
     return;
 }
 

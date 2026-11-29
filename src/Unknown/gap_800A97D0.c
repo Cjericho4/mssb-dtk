@@ -1480,9 +1480,6 @@ u32 fn_800AD490(Gap800A97D0Movie* movie) {
 // area, two cleared frame textures, the unk28 and unk30 buffers, 28 cleared read-buffer blocks
 // and six plane buffers, each rounded up to 32 bytes.
 void fn_800AD500(Gap800A97D0Movie* movie, u8* memory) {
-    /* Non-matching: one register only. The target forms the read size in r5 (the register the
-       unk30 load used); this build uses r4. A stepped local, compound assignments, a round-up
-       inline and computing it first in statement order are no closer. */
     u32 pixels;
     u16 width = movie->video.width;
     u16 height = movie->video.height;
@@ -1495,7 +1492,7 @@ void fn_800AD500(Gap800A97D0Movie* movie, u8* memory) {
 
     pixels = width * height;
     textureSize = pixels << (movie->unk1B8 + 1);
-    fn_800E4B90(&movie->video);
+    fn_800E4B90(&movie->video, (struct MovieDecoder*)memory);
     movie->textures[0] = memory + GAP800A97D0_ALIGN32(fn_800E4B1C(&movie->video));
     textureSize = GAP800A97D0_ALIGN32(textureSize);
     movie->textures[1] = movie->textures[0] + textureSize;
