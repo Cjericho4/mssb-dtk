@@ -1,8 +1,30 @@
 #include "Unknown/gap_8000B9C8.h"
 
 // .text:0x8000B9C8 size:0x74
-void fn_8000B9C8(void) {
-    return;
+// Resolves the bank's nested sequence and frame-list offsets in place.
+void fn_8000B9C8(MenuUiSpriteBank* bank) {
+    u32 remaining;
+    u32 lists;
+    MenuUiSequence* sequence;
+    MenuUiSequenceTable* table;
+    u32 i = 0;
+    bank->sequences = (MenuUiSequenceTable*)(bank->sequencesOffset + (u32)bank);
+    if (bank->flags == 0) {
+        bank->extraData = (void*)(bank->extraOffset + (u32)bank);
+    }
+    table = bank->sequences;
+    remaining = table->count;
+    do {
+        u32 j = 0;
+        table->sequences[i] = (MenuUiSequence*)(table->sequenceOffsets[i] + (u32)table);
+        sequence = table->sequences[i];
+        lists = sequence->flagsAndListCount & 0x7FFFFFFF;
+        do {
+            sequence->lists[j] = (MenuUiFrameList*)(sequence->listOffsets[j] + (u32)sequence);
+            j++;
+        } while (--lists);
+        i++;
+    } while (--remaining);
 }
 
 // .text:0x8000BA3C size:0x758

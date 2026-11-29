@@ -28,7 +28,7 @@ extern u8 lbl_803CBBC0;
 extern u8 lbl_803CB760[8];
 void fn_800A7D4C(s32 index, Gap8000B9C8PoolNode* node);
 
-void fn_8000B9C8(void);
+void fn_8000B9C8(MenuUiSpriteBank* bank);
 void fn_8000BA3C(void);
 void fn_8000C194(void);
 void fn_8000CC4C(MenuUiSpriteBank* bank, MenuUiFrameList* list, void* value, u32 offset, u32 size);
