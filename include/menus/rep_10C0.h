@@ -71,7 +71,9 @@ typedef struct Rep10C0State {
     u8 unk_0x197416; /* last argument of fn_800363D8 in fn_2_5F2A8 */
     u8 unk_0x197417; /* two-digit number drawn by fn_2_5F08C */
     u8 unk_0x197418;
-    u8 _pad197419[0x207];
+    u8 _pad197419[0x17];
+    s16 unk_0x197430[8]; /* numbers drawn by fn_2_5FDC4; fn_2_607DC passes them to fn_8006C268 */
+    u8 _pad197440[0x1E0];
     f32 values197620[12];
     u8 _pad197650[0x18];
     MenusCameraConfig camera; /* 0x197668 */
