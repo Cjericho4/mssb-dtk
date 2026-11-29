@@ -107,57 +107,36 @@ void vsSampleEndNotify(unsigned long pubID) {
   }
 }
 
-void vsUpdateBuffer(struct VS_BUFFER* sb, unsigned long cpos) {
-  u32 len; // r29
-  u32 off; // r27
+// Describe the consumed sections of the ring buffer, then advance by the callback's count.
+static inline void updateSampleRange(VS_BUFFER* sb, u32 cpos, u32 offset, bool32 wrap, u32 secondLen) {
+  u32 len;
+  sb->info.data.update.off1 = offset;
+  sb->info.data.update.len1 = (wrap ? vs.bufferLength : cpos) - sb->last;
+  sb->info.data.update.off2 = 0;
+  sb->info.data.update.len2 = secondLen;
+  if ((len = vs.callback(1, &sb->info)) != 0) {
+    sb->last = (sb->last + len) % vs.bufferLength;
+  }
+}
 
+void vsUpdateBuffer(VS_BUFFER* sb, u32 cpos) {
   if (sb->last == cpos) {
     return;
   }
-  if ((s32)sb->last < cpos) {
+  if (sb->last < cpos) {
     switch (sb->smpType) {
-    case 5:
-      sb->info.data.update.off1 = (sb->last / 14) * 8;
-      sb->info.data.update.len1 = cpos - sb->last;
-      sb->info.data.update.off2 = 0;
-      sb->info.data.update.len2 = 0;
-      if ((len = vs.callback(1, &sb->info)) != 0) {
-        off = sb->last + len;
-        sb->last = off % vs.bufferLength;
-      }
-      break;
-    default:
-      break;
+    case 5: updateSampleRange(sb, cpos, (sb->last / 14) * 8, FALSE, 0); break;
+    case 6: updateSampleRange(sb, cpos, sb->last * 2, FALSE, 0); break;
     }
   } else if (cpos == 0) {
     switch (sb->smpType) {
-    case 5:
-      sb->info.data.update.off1 = (sb->last / 14) * 8;
-      sb->info.data.update.len1 = vs.bufferLength - sb->last;
-      sb->info.data.update.off2 = 0;
-      sb->info.data.update.len2 = 0;
-      if ((len = vs.callback(1, &sb->info)) != 0) {
-        off = sb->last + len;
-        sb->last = off % vs.bufferLength;
-      }
-      break;
-    default:
-      break;
+    case 5: updateSampleRange(sb, cpos, (sb->last / 14) * 8, TRUE, 0); break;
+    case 6: updateSampleRange(sb, cpos, sb->last * 2, TRUE, 0); break;
     }
   } else {
     switch (sb->smpType) {
-    case 5:
-      sb->info.data.update.off1 = (sb->last / 14) * 8;
-      sb->info.data.update.len1 = vs.bufferLength - sb->last;
-      sb->info.data.update.off2 = 0;
-      sb->info.data.update.len2 = cpos;
-      if ((len = vs.callback(1, &sb->info)) != 0) {
-        off = sb->last + len;
-        sb->last = off % vs.bufferLength;
-      }
-      break;
-    default:
-      break;
+    case 5: updateSampleRange(sb, cpos, (sb->last / 14) * 8, TRUE, cpos); break;
+    case 6: updateSampleRange(sb, cpos, sb->last * 2, TRUE, cpos); break;
     }
   }
 }
