@@ -3378,8 +3378,29 @@ void fn_3_45394(s32 idx) {
 }
 
 // .text:0x000455B4 size:0x2AC mapped:0x80684648
-void fn_3_455B4(void) {
-    return;
+// Once its reaction delay has passed, sends a free fielder after its target: if the target is
+// more than 20 units from home it stops the pitcher and takes action 9, else action 2 or 0x10.
+void fn_3_455B4(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+
+    if (g_Ball.framesSinceHit < f->unk1D2) {
+        return;
+    }
+    if (fn_3_53130(idx) != 0) {
+        return;
+    }
+    fn_3_447C4(idx);
+    if (dolsqrtf2(f->prevPos[0] * f->prevPos[0] + f->prevPos[2] * f->prevPos[2]) > 20.0f) {
+        stopFielder(0);
+        readyFielderIfValid(idx, 9);
+    } else {
+        fn_3_45394(idx);
+        if (f->unk1C5 != 0) {
+            readyFielderIfValid(idx, 2);
+        } else {
+            readyFielderIfValid(idx, 0x10);
+        }
+    }
 }
 
 // .text:0x00045860 size:0x11C mapped:0x806848F4

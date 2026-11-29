@@ -171,7 +171,7 @@ void fn_3_43038(s32 fielderIndex);
 void fn_3_433E0(s32 fielderIdx);
 void fn_3_447C4(s32 idx);
 void fn_3_45394(s32 idx);
-void fn_3_455B4(void);
+void fn_3_455B4(s32 idx);
 void fn_3_45860(s32 idx);
 void fn_3_4597C(s32 fielderIdx);
 void fn_3_45B88(s32 fielderIdx);
