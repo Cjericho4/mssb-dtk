@@ -24,14 +24,18 @@ Read this after `INDEX.md`. It is the short path to being productive; the long r
 
 ## The fast loop (about 2 minutes per small function)
 
+When other agents may be running, use the harness instead (`.agent/harness/README.md`): it gives
+you a worktree, `dh check <fn>` replaces the build + diff lines below, and `dh handin --wait`
+merges. The helper tools below work the same inside a dh worktree.
+
 ```bash
-export PATH=$PWD/.venv/bin:$PATH          # ninja lives in .venv
-tools/fn_asm.sh fn_XXXXXXXX               # target asm + every mention in src/ and include/
+export PATH=$PWD/.venv/bin:$PATH          # ninja lives in .venv (feedback_diff/sbs find objdiff themselves)
+tools/fn_asm.sh --fold fn_XXXXXXXX        # target asm (inline sqrtf folded to one line) + every mention in src/ and include/
 tools/put_stub.py src/Unknown/gap_X.c fn_XXXXXXXX include/Unknown/gap_X.h "new prototype;" <<'EOF'
 // One-line summary.
 <function>
 EOF
-ninja 2>&1 | grep -E "^#|Error" | head    # only compiler errors
+ninja 2>&1 | grep -E "^#|Error" | head    # only compiler errors (with dh: dh check fn_XXXXXXXX)
 python3 tools/feedback_diff.py fn_XXXXXXXX | head -12
 python3 tools/sbs.py fn_XXXXXXXX | grep '^\*'   # only the differing lines, side by side
 ```
