@@ -1,6 +1,6 @@
 # game/game/rep_AC8 (src/game/rep_AC8.c): fielder AI
 
-Notes for the next owner (fable-1, 2026-11-29). 113 -> 64 unmatched functions in that session; what is
+Notes for the next owner (fable-1, 2026-11-29). 113 -> 62 unmatched functions in that session; what is
 left under 1 KB are register-only near-misses and functions blocked on undeclared tables.
 
 ## How the remaining functions tend to match
@@ -91,6 +91,9 @@ blocks), older: fn_3_596F8, fn_3_4CFB0, fn_3_58F58, fn_3_55CC4.
   fn_3_4EFC8.
 * fn_3_3B370 and fn_3_3AE34 share `steerFielderWithStick`, `dropChaseAfterThrow` and
   `releaseBaseIfFar` (both match as written; no duplicate bodies needed there).
+* fn_3_3C594 (1528, leaf) is the base-steal check: a four-base loop over `unk101` / `unkD0`
+  followed by `releaseFielderBase(holder)` + `readyFielderIfValid(holder, 0xC)`; not attempted
+  (three saved and eight volatile registers).
 * fn_3_329A4 has an original bug kept as is (a missing `else` on the right-field side).
 * Looked at and skipped (shape noted to save the next reader time): fn_3_38FF8 and fn_3_38304
   (long goto-style chains; 38304 and fn_3_361D8 end with the same two-call `fn_3_36678` tail, so
