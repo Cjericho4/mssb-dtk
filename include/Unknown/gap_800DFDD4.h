@@ -32,12 +32,13 @@ s16 fn_800E0CC8(MovieBitReader* reader);
 void fn_800E0D60(void);
 void fn_800E10B4(void);
 void fn_800E11C8(void);
-void fn_800E156C(void);
+void fn_800E156C(u8* dst, s32 stride, u8 value, u8 above, u8 below, u8 left, u8 right);
 void fn_800E1708(void);
 void fn_800E1BB4(void);
 void fn_800E20A0(void);
 void fn_800E2310(void);
-void fn_800E2580(void);
+struct MovieDecoder;
+void fn_800E2580(struct MovieDecoder* decoder, u8* dst, s32 stride, u8 value, u8 mode, s32 plane);
 struct MovieDecoder;
 typedef union MovieBlockSample {
     u16 packed;
