@@ -5707,8 +5707,65 @@ void fn_3_4E1BC(void) {
 }
 
 // .text:0x0004E638 size:0x58C mapped:0x8068D6CC
+// Detects a throw that got away from its receiver (flew past him, arrived without being caught,
+// or died on the way) and, if he is not about to catch it, turns the ball loose: marks whether
+// it went well past the target or fell short, sends the two nearest fielders and clears the throw.
 void fn_3_4E638(void) {
-    return;
+    Fielder* f = &g_Fielders[g_Ball.fielderBeingThrownTo];
+    f32 fromStart;
+    f32 planned;
+    f32 flown;
+    s32 throwAngle;
+    s32 ballAngle;
+    s32 offLine;
+
+    if (g_Ball.fielderBeingThrownTo < 0) {
+        return;
+    }
+    fromStart = dolsqrtf2((g_Ball.throwStartingLocation.x - g_Ball.AtBat_Contact_BallPos.x) *
+                              (g_Ball.throwStartingLocation.x - g_Ball.AtBat_Contact_BallPos.x) +
+                          (g_Ball.throwStartingLocation.z - g_Ball.AtBat_Contact_BallPos.z) *
+                              (g_Ball.throwStartingLocation.z - g_Ball.AtBat_Contact_BallPos.z));
+    if (!((g_Ball.framesSinceThrowStarted > 5 && f->unk74 > FIELDER_PAD(f)->unk_0x78) ||
+          (g_Ball.framesUntilThrowReachesDest < 1 && f->unk74 > 3.0f) ||
+          (g_Ball.ballVelocity < 0.18f && g_Ball.fielderWBallIndex < 0 && g_Ball.framesSinceThrowStarted > 60) ||
+          fromStart > 2.0f + g_Ball.throwDistance || g_Ball.throwHasLastedEstimatedNOfFrames != 0)) {
+        return;
+    }
+    if (!(f->unk74 > f->unkE8)) {
+        return;
+    }
+    if (f->unk252 != 0 && f->unk24C > 0) {
+        return;
+    }
+    planned = dolsqrtf2((g_Ball.throwTarget.x - g_Ball.throwStartingLocation.x) *
+                            (g_Ball.throwTarget.x - g_Ball.throwStartingLocation.x) +
+                        (g_Ball.throwTarget.z - g_Ball.throwStartingLocation.z) *
+                            (g_Ball.throwTarget.z - g_Ball.throwStartingLocation.z));
+    flown = dolsqrtf2((g_Ball.throwStartingLocation.x - g_Ball.AtBat_Contact_BallPos.x) *
+                          (g_Ball.throwStartingLocation.x - g_Ball.AtBat_Contact_BallPos.x) +
+                      (g_Ball.throwStartingLocation.z - g_Ball.AtBat_Contact_BallPos.z) *
+                          (g_Ball.throwStartingLocation.z - g_Ball.AtBat_Contact_BallPos.z));
+    throwAngle = fn_3_9FB8C(g_Ball.throwTarget.x - g_Ball.throwStartingLocation.x,
+                            g_Ball.throwTarget.z - g_Ball.throwStartingLocation.z);
+    ballAngle = fn_3_9FB8C(g_Ball.AtBat_Contact_BallPos.x - g_Ball.throwStartingLocation.x,
+                           g_Ball.AtBat_Contact_BallPos.z - g_Ball.throwStartingLocation.z);
+    offLine = fn_3_9FCF8(throwAngle, ballAngle);
+    if (g_Ball.framesSinceThrowStarted > 5 && (3.0f + planned < flown || (planned < flown && offLine < 0x20))) {
+        g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 1;
+        if (g_GameLogic.walkOffWinInd == 0) {
+            g_FieldingLogic.unk128 = 1;
+        }
+    } else {
+        g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 2;
+        FIELDING_LOGIC_PAD->unk_0x12C = 1;
+    }
+    g_Ball.ballIsLooseInd_unused = 1;
+    g_Ball.ballState = 3;
+    fn_3_4E1BC();
+    g_FieldingLogic.unkC4 = -1;
+    g_Ball.fielderBeingThrownTo = -1;
+    g_Ball.looseBall_5FrameCountdown = 5;
 }
 
 // .text:0x0004EBC4 size:0x404 mapped:0x8068DC58

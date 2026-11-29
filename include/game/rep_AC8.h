@@ -9,7 +9,9 @@ extern Fielder g_Fielders[];
 /* Local view of Fielder (owner: include/game/UnknownHomes_Game.h) for fields that the shared
  * struct still pads; fold these into Fielder and delete the view (dh issue filed). */
 typedef struct FielderPadView {
-    u8 _pad0[0xF8];
+    u8 _pad0[0x78];
+    /* 0x078 */ f32 unk_0x78;
+    u8 _pad7C[0xF8 - 0x7C];
     /* 0x0F8 */ f32 unk_0xF8;
     /* 0x0FC */ f32 unk_0xFC;
     u8 _pad100[0x12C - 0x100];
@@ -51,6 +53,7 @@ typedef struct FieldingLogicPadView {
     /* 0x124 */ u8 unk_0x124; /* frame countdown (fn_3_57144) */
     u8 _pad125[0x12B - 0x125];
     /* 0x12B */ u8 unk_0x12B; /* countdown while the ball holder's unk1F5 is negative */
+    /* 0x12C */ u8 unk_0x12C; /* set when a throw gets past its receiver (fn_3_4E638) */
 } FieldingLogicPadView;
 #define FIELDING_LOGIC_PAD ((FieldingLogicPadView*)&g_FieldingLogic)
 
