@@ -791,8 +791,56 @@ void fn_3_2C238(s32 idx, s32 type, s32 frames, u8 arg3, u8 arg4) {
 }
 
 // .text:0x0002C2F0 size:0x3A8 mapped:0x8066B384
-void fn_3_2C2F0(void) {
-    return;
+// Fly-ball jump check for a fielder who is not sprinting: finds, within the last 20 frames of
+// the ball's flight, where it drops below half the fielder's reach height, and flags a jump
+// (unk256) when the fielder will be within 3 to 5 units of that spot.
+void fn_3_2C2F0(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    s32 i;
+    s32 frame;
+    f32 height;
+
+    if (idx == FIELDING_ENTRY->unk_0x14) {
+        return;
+    }
+    if (g_Ball.warioWaluGarlicIsActive != 0) {
+        return;
+    }
+    if (g_Ball.AtBat_ContactResult != 0) {
+        return;
+    }
+    height = 0.5f * f->unkF4;
+    for (i = 0; i < 20; i++) {
+        frame = g_Ball.framesUntilBallHitsGround - i;
+        if (height < g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y) {
+            i--;
+            break;
+        }
+    }
+    if (i >= 20) {
+        return;
+    }
+    f->unk248 = dolsqrtf2((g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - f->pos[0]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - f->pos[0]) +
+                          (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - f->pos[2]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - f->pos[2]));
+    if (!(f->unk248 < 5.0f)) {
+        return;
+    }
+    if (FIELDER_PAD(f)->unk_0x250 == 0 && g_Ball.framesUntilBallHitsGround < 45) {
+        if (g_Ball.framesUntilBallHitsGround > 30) {
+            if (f->unk257 != 0) {
+                if (f->unk248 < 4.0f) {
+                    f->unk256 = 1;
+                }
+            } else if (f->unk248 < 3.0f) {
+                f->unk256 = 1;
+            }
+        }
+    } else {
+        f->unk256 = 1;
+    }
+    if (f->unk248 < f->unkE8) {
+        g_FieldingLogic.unk144 = 1;
+    }
 }
 
 // .text:0x0002C698 size:0x548 mapped:0x8066B72C
