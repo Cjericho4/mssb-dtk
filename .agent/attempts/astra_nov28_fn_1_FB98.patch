@@ -1,0 +1,79 @@
+fn_1_FB98 — Animation preset editor. Native match 98.63%. Six normalized differences remain in pooled address setup.
+Base: e5174c66
+
+diff --git a/include/challenge/rep_0610_preview_parameters.inc b/include/challenge/rep_0610_preview_parameters.inc
+--- a/include/challenge/rep_0610_preview_parameters.inc
++++ b/include/challenge/rep_0610_preview_parameters.inc
+@@ -2190,7 +2190,10 @@
+ };
+ static s32 previewPresetCount = 256;
+ static s32 previewPresetOpacity = 2;
+-static f32 previewPresetWeights[4] = { 0.0003f, 0.0004f, 0.005f, 0.003f };
++static f32 previewPresetWeight1 = 0.0003f;
++static f32 previewPresetWeight2 = 0.0004f;
++static f32 previewPresetWeight3 = 0.005f;
++static f32 previewPresetWeight4 = 0.003f;
+ static struct { f32 offset, value; } previewPresetRange = { 0.0f, -20.0f };
+ static f32 previewPresetEnd = 10.0f;
+ #pragma force_active reset
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -727,9 +727,53 @@
+ }
+
+ // .text:0x0000FB98 size:0x4AC
++#pragma pool_data on
++/* Edit the selected preset, sampling parameters and opacity. */
+ void fn_1_FB98(void) {
+-    return;
+-}
++    u16 pressed = lbl_803C77B8.pressed;
++    if (pressed & 8) {
++        if (lbl_1_bss_307C) lbl_1_bss_307C--;
++        else lbl_1_bss_307C = 7;
++    } else if (pressed & 4) {
++        if (++lbl_1_bss_307C == 8) lbl_1_bss_307C = 0;
++    } else if (pressed & 1) {
++        s32 step;
++        if (lbl_803C77B8.buttons & 0x400) step = 10;
++        else if (lbl_803C77B8.buttons & 0x800) step = 100;
++        else step = 1;
++        switch (lbl_1_bss_307C) {
++        case 0: if (--previewParameterPreset < 0) previewParameterPreset = 13; break;
++        case 1: previewPresetRange.value -= 0.1 * step; break;
++        case 2: previewPresetWeight1 -= 0.0001 * step; break;
++        case 3: previewPresetWeight2 -= 0.0001 * step; break;
++        case 4: previewPresetWeight3 -= 0.0001 * step; break;
++        case 5: previewPresetWeight4 -= 0.0001 * step; break;
++        case 6: previewPresetCount -= step; if (previewPresetCount < 1) previewPresetCount = 1; break;
++        case 7: previewPresetOpacity -= step; if (previewPresetOpacity < 0) previewPresetOpacity = 0; break;
++        }
++    } else if (pressed & 2) {
++        s32 step;
++        if (lbl_803C77B8.buttons & 0x400) step = 10;
++        else if (lbl_803C77B8.buttons & 0x800) step = 100;
++        else step = 1;
++        switch (lbl_1_bss_307C) {
++        case 0: if (++previewParameterPreset >= 14) previewParameterPreset = 0; break;
++        case 1: previewPresetRange.value += 0.1 * step; break;
++        case 2: previewPresetWeight1 += 0.0001 * step; break;
++        case 3: previewPresetWeight2 += 0.0001 * step; break;
++        case 4: previewPresetWeight3 += 0.0001 * step; break;
++        case 5: previewPresetWeight4 += 0.0001 * step; break;
++        case 6: previewPresetCount += step; break;
++        case 7: previewPresetOpacity += step; if (previewPresetOpacity > 255) previewPresetOpacity = 255; break;
++        }
++    } else if (lbl_803C77B8.buttons & 0x100) {
++        if (lbl_803C77B8.held & 0x100) previewParameterPage = (previewParameterPage + 1) % 16;
++    } else if (pressed & 0x200) {
++        lbl_1_bss_307C = 0;
++        lbl_1_bss_5F71 = 10;
++    }
++}
++#pragma pool_data off
+
+ // .text:0x00010044 size:0x414
+ void fn_1_10044(void) {
+
+End of draft.

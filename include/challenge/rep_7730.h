@@ -2,6 +2,7 @@
 #define __CHALLENGE_rep_7730_H_
 
 #include "mssbTypes.h"
+#include "Unknown/disk_file_desc.h"
 #include "challenge/rep_7978.h"
 #include "challenge/rep_0010.h"
 typedef void (*Rep7730ModeFunc)(s16 arg);
@@ -17,8 +18,9 @@ void fn_80048C14(s32 arg0);
 void fn_80048E00(s32 arg0, s32 arg1);
 #include "challenge/challenge.h"
 #include "game/rep_1C0.h"
-extern CompressedDiskRead lbl_1_data_104F4;
-extern CompressedDiskRead lbl_1_data_10674;
+extern Gap8001E460Entry lbl_1_data_104F4;
+extern Gap8001E460Entry lbl_1_data_10518[21];
+extern Gap8001E460Entry lbl_1_data_10674[21];
 #include "UnknownHeaders.h"
 
 typedef struct Rep7730Values {
@@ -48,7 +50,18 @@ typedef struct Rep7730Unk6BF4 {
 extern Rep7730Unk6BF4 lbl_1_bss_6BF4;
 void fn_80037B18(Rep7730Unk6BF4* arg0, Vec* arg1, f32 arg2);
 
-void fn_1_1D694(void);
+typedef struct ChallengeTextureDraw {
+    struct ChallengeTextureDraw* next;
+    void (*draw)(struct ChallengeTextureDraw*);
+    struct ChallengeTextureEntry* copy;
+    struct ChallengeTextureEntry* frame;
+    u8* tiles;
+    u16 x, y;
+    u8 enabled;
+    u8 _pad19[3];
+} ChallengeTextureDraw;
+STATIC_ASSERT(sizeof(ChallengeTextureDraw) == 0x1C);
+void fn_1_1D694(ChallengeTextureDraw* draw);
 void fn_1_1D944(void);
 void fn_1_1DA54(void);
 void fn_1_1DCE4(void);
@@ -62,7 +75,7 @@ f32 fn_1_1DE20(void);
 f32 fn_1_1DE30(void);
 f32 fn_1_1DE40(void);
 f32 fn_1_1DE50(void);
-void fn_1_1DE5C(void);
+void fn_1_1DE5C(s16 unused);
 s16 fn_1_1DE60(s16 selected, u16 held, u16 unused, u16 pressed);
 void fn_1_1E28C(void);
 s16 fn_1_1E290(s16 selected, u16 held, u16 unused, u16 pressed);
@@ -84,16 +97,16 @@ typedef struct ChallengeRenderSettings {
 } ChallengeRenderSettings;
 void fn_1_1F418(ChallengeRenderSettings* settings);
 s32 fn_80048EA8(s32 index);
-void fn_1_1F618(void);
-void fn_1_1F900(void);
+void fn_1_1F618(ChallengeRenderSettings* settings);
+void fn_1_1F900(ChallengeRenderSettings* settings);
 void fn_1_1FD78(ChallengeRenderSettings* settings);
 void fn_1_2004C(void);
 void fn_80048C1C(void);
 void fn_80048D4C(void);
 void fn_80048C28(void);
 #include "Dolphin/GX/GXFrameBuffer.h"
-extern void (*lbl_1_data_10508[])(ChallengeScene*);
-extern void (*lbl_1_data_10510[])(ChallengeScene*);
+extern void (*lbl_1_data_10508[2])(ChallengeRenderSettings*);
+extern void (*lbl_1_data_10510[2])(ChallengeRenderSettings*);
 void fn_1_202A4(void);
 void fn_1_2040C(void);
 #include "Dolphin/GX/GXTexture.h"
@@ -163,14 +176,10 @@ typedef struct ChallengeSpriteSlot {
     ChallengeSpriteHeader* header;
 } ChallengeSpriteSlot;
 extern ChallengeSpriteSlot lbl_803C4BE0[];
-typedef struct ChallengeSpriteResource ChallengeSpriteResource;
-typedef struct Gap26AF8Entry {
-    ChallengeSpriteResource* data;
-    u8 _pad4[0xC];
-} Gap26AF8Entry;
-extern Gap26AF8Entry lbl_1_data_FB98[];
-extern s32 lbl_1_data_10344[];
-s32 fn_80035838(Gap26AF8Entry* descriptor, s32 mode);
+#include "menus/menu_ui.h"
+extern Gap8001E460Entry lbl_1_data_FB98[64];
+extern MenusSceneScript lbl_1_data_10344[2];
+s32 fn_80035838(Gap8001E460Entry* descriptor, s32 mode);
 s32 fn_80035DD4(s32 index);
 void fn_1_267F4(void);
 void fn_800AD038(s32 heap);

@@ -1,0 +1,122 @@
+Each patch below compiled independently against 52ea1e7d. Apply one patch and run python3 tools/feedback_diff.py FUNCTION. Each minus line is the target instruction and each plus line is the compiled instruction.
+
+fn_1_1D944  (17 differences)
+Line 37:
+  - lhz r8, 0x28(r5)
+  + lis r4, lbl_1_data_107E4@ha
+Line 38:
+  - addi r4, r3, lbl_803CBBC0@l
+  + addi r6, r3, lbl_803CBBC0@l
+Line 39:
+  - lhz r7, 0x1e(r5)
+  + lhz r7, 0x28(r5)
+Line 40:
+  - lbz r0, 0x0(r4)
+  + lbz r0, 0x0(r6)
+Line 41: extra
+  + addi r9, r4, lbl_1_data_107E4@l
+Line 42: extra
+  + lhz r4, 0x1e(r5)
+Line 43:
+  - lis r6, lbl_1_data_107E4@ha
+  + lis r3, lbl_1_data_107C4@ha
+Line 44: missing
+  - lis r3, lbl_1_data_107C4@ha
+Line 45: missing
+  - lwz r9, 0x18(r5)
+Line 47:
+  - addi r4, r6, lbl_1_data_107E4@l
+  + lwz r8, 0x18(r5)
+Line 49:
+  - add r3, r8, r7
+  + add r3, r7, r4
+Line 50:
+  - slwi r7, r3, 5
+  + slwi r4, r3, 5
+Line 52:
+  - addi r7, r7, 0x4
+  + addi r7, r4, 0x4
+Line 53: extra
+  + li r3, 0x0
+Line 54:
+  - add r4, r4, r10
+  + add r4, r9, r10
+Line 55:
+  - add r7, r9, r7
+  + add r7, r8, r7
+Line 56: missing
+  - li r3, 0x0
+
+fn_1_1D694  (24 differences)
+Line 0:
+  - stwu r1, -0xc0(r1)
+  + stwu r1, -0xd0(r1)
+Line 2:
+  - stw r0, 0xc4(r1)
+  + stw r0, 0xd4(r1)
+Line 3:
+  - stmw r19, 0x8c(r1)
+  + stmw r19, 0x9c(r1)
+Line 30:
+  - add r22, r24, r21
+  + add r23, r24, r21
+Line 31:
+  - mr r23, r28
+  + mr r22, r28
+Line 36:
+  - lbz r11, 0x0(r22)
+  + lbz r11, 0x0(r23)
+Line 39:
+  - mr r9, r23
+  + mr r9, r22
+Line 49:
+  - addi r23, r23, 0x20
+  + addi r23, r23, 0x1
+Line 50:
+  - addi r22, r22, 0x1
+  + addi r22, r22, 0x20
+Line 117:
+  - stw r0, 0x68(r1)
+  + stw r0, 0x78(r1)
+Line 124:
+  - stw r0, 0x78(r1)
+  + stw r0, 0x88(r1)
+Line 126:
+  - stw r0, 0x70(r1)
+  + stw r0, 0x80(r1)
+Line 127:
+  - stw r3, 0x6c(r1)
+  + stw r3, 0x7c(r1)
+Line 128:
+  - lfd f1, 0x68(r1)
+  + lfd f1, 0x78(r1)
+Line 131:
+  - stw r0, 0x80(r1)
+  + stw r0, 0x90(r1)
+Line 141:
+  - stw r0, 0x7c(r1)
+  + stw r0, 0x8c(r1)
+Line 142:
+  - stw r3, 0x74(r1)
+  + stw r3, 0x84(r1)
+Line 143:
+  - lfd f0, 0x78(r1)
+  + lfd f0, 0x88(r1)
+Line 144:
+  - lfd f1, 0x70(r1)
+  + lfd f1, 0x80(r1)
+Line 156:
+  - stw r0, 0x84(r1)
+  + stw r0, 0x94(r1)
+Line 157:
+  - lfd f0, 0x80(r1)
+  + lfd f0, 0x90(r1)
+Line 167:
+  - lmw r19, 0x8c(r1)
+  + lmw r19, 0x9c(r1)
+Line 168:
+  - lwz r0, 0xc4(r1)
+  + lwz r0, 0xd4(r1)
+Line 170:
+  - addi r1, r1, 0xc0
+  + addi r1, r1, 0xd0

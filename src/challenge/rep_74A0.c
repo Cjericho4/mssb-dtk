@@ -7,11 +7,37 @@ void fn_800B806C(s32 index, f32 t, f32 b, f32 l, f32 r, f32 nearZ, f32 farZ, f32
 #include "Dolphin/GX/GXTransform.h"
 typedef struct ChallengeProjectionState {
     Mtx view;
-    u8 _pad30[0xC];
+    u16 pitch, yaw;
+    f32 strafe, forward;
     Vec position;
     Vec direction;
+    u8 _pad54[8];
 } ChallengeProjectionState;
-extern ChallengeProjectionState lbl_1_bss_6B7C;
+/* Keep the model preview settings, per-model banks and camera at their REL addresses. */
+#pragma cplusplus on
+#pragma pool_data on
+#pragma force_active on
+u16 lbl_1_bss_69F0;
+static u8 previewBoneGroup;
+static u8 previewOrbitEnabled;
+static u8 previewFogEnabled;
+u8 lbl_1_bss_69F5;
+static u8 previewBoneAlpha;
+static u8 previewBoneBlue;
+static u8 previewBoneGreen;
+static u8 previewBoneRed;
+static u16 previewWork69FA;
+Rep74A0State lbl_1_bss_69FC;
+u8 lbl_1_bss_6A94[24];
+u8* lbl_1_bss_6AAC[24];
+static u32 previewModelWork6B0C[28];
+ChallengeProjectionState lbl_1_bss_6B7C;
+#pragma force_active reset
+#pragma pool_data off
+#pragma cplusplus off
+STATIC_ASSERT(sizeof(Rep74A0State) == 0x98);
+STATIC_ASSERT(sizeof(ChallengeProjectionState) == 0x5C);
+
 /* The light owning header conflicts with this unit's actor and allocator
    declarations; these forward declarations preserve its light API types. */
 typedef struct Gap800BD3A0Light Gap800BD3A0Light;
@@ -194,16 +220,17 @@ static inline s32 previewComponentSize(u8 format) {
     }
 }
 /* Draw a model with the selected flat color while retaining its vertex layout. */
+#pragma pool_data on
 void fn_1_19D60(ChallengeRenderModel* model, MtxPtr view) {
     GXVtxDescList descriptors[27];
     Mtx transform;
     GXColor color;
     DisplayStateList* state;
     s32 i;
-    color.r = lbl_1_bss_69F0.red;
-    color.g = lbl_1_bss_69F0.green;
-    color.b = lbl_1_bss_69F0.blue;
-    color.a = lbl_1_bss_69F0.alpha;
+    color.r = previewBoneRed;
+    color.g = previewBoneGreen;
+    color.b = previewBoneBlue;
+    color.a = previewBoneAlpha;
     GXSetChanMatColor(4, color);
     GXSetNumChans(1);
     GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
@@ -276,6 +303,7 @@ void fn_1_19D60(ChallengeRenderModel* model, MtxPtr view) {
         }
     }
 }
+#pragma pool_data off
 
 // .text:0x0001A1EC size:0xA4
 void fn_1_1A1EC(ChallengeRenderTask* task, MtxPtr view) {
@@ -337,7 +365,6 @@ typedef struct ChallengePreviewTextures {
     u16 count, reserved;
     ChallengePreviewTexture entries[1];
 } ChallengePreviewTextures;
-extern u8* lbl_1_bss_6AAC[24];
 static inline ChallengePreviewTexture* selectedPreviewTexture(ChallengePreviewTextures* archive) {
     return &archive->entries[archive->entries[0].selected];
 }
@@ -413,25 +440,26 @@ void fn_1_1A3B4(void) {
 }
 
 // .text:0x0001A774 size:0xDC
+#pragma pool_data on
 void fn_1_1A774(void) {
     s32 i;
     s32 r, g, b, a;
-    ChallengeSelection* selection = &lbl_1_bss_69F0;
     hugeAnimStruct* animations = &g_hugeAnimStruct;
     Mtx matrix;
-    ChallengeModelGroup* model = (ChallengeModelGroup*)animations->ctrlOrBonePtr[selection->group].unk34;
-    if (selection->selected < model->count) {
-        for (i = 0; i < ((ChallengeModelGroup*)animations->ctrlOrBonePtr[selection->group].unk34)->count; i++) {
-            if (i == selection->selected) {
+    ChallengeModelGroup* model = (ChallengeModelGroup*)animations->ctrlOrBonePtr[previewBoneGroup].unk34;
+    if (lbl_1_bss_69F0 < model->count) {
+        for (i = 0; i < ((ChallengeModelGroup*)animations->ctrlOrBonePtr[previewBoneGroup].unk34)->count; i++) {
+            if (i == lbl_1_bss_69F0) {
                 r = 0; g = 255; b = 255; a = 255;
             } else {
                 r = 0; g = 128; b = 128; a = 64;
             }
-            fn_800B2C88((ChallengeModelGroup*)animations->ctrlOrBonePtr[selection->group].unk34, i, matrix);
-            fn_1_1A850(matrix, selection->matrix, r, g, b, a);
+            fn_800B2C88((ChallengeModelGroup*)animations->ctrlOrBonePtr[previewBoneGroup].unk34, i, matrix);
+            fn_1_1A850(matrix, lbl_1_bss_6B7C.view, r, g, b, a);
         }
     }
 }
+#pragma pool_data off
 
 // .text:0x0001A850 size:0x554
 void fn_1_1A850(Mtx matrix, Mtx view, s32 r, s32 g, s32 b, s32 a) {
@@ -560,8 +588,6 @@ typedef struct ChallengeModelCallback {
     u8 _pad0[0x3C];
     void (*callback)(Rep74A0Obj*);
 } ChallengeModelCallback;
-extern u8 lbl_1_bss_6A94[24];
-extern u8* lbl_1_bss_6AAC[24];
 HugeAnimEntry68* ActorObjectInitTable(u16 count);
 void ANIMGet(AnimSlotTable* bank);
 void convertTextureHeader(u8* texture);
@@ -675,6 +701,19 @@ void fn_1_1D470(void) {
 }
 
 // .text:0x0001D514 size:0x7C
+#include "challenge/rep_0010.h"
+void fn_800AD038(s32 heap);
+
+#pragma pool_data on
 void fn_1_1D514(void) {
-    return;
+    fn_800AD038(lbl_80366158.unk8);
+    lbl_803CC1B8->loadingState = 0;
+    lbl_803CC1B8->aFunctionPointer = fn_1_1D470;
+    previewBoneAlpha = 255;
+    previewBoneBlue = 255;
+    previewBoneGreen = 255;
+    previewBoneRed = 255;
+    lbl_1_bss_69F5 = 0;
+    previewOrbitEnabled = 0;
 }
+#pragma pool_data off

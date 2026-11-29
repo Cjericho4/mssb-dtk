@@ -8,6 +8,7 @@ typedef struct Rep74A0State {
     /* 0x00 */ u8 _pad0[0x10];
     Mtx lightMatrix;
     /* 0x40 */ u8 flags[0x18];
+    u8 _pad58[0x40];
 } Rep74A0State;
 extern Rep74A0State lbl_1_bss_69FC;
 
@@ -94,15 +95,7 @@ typedef struct ChallengeModelGroup {
     u8 _pad0[6];
     u16 count;
 } ChallengeModelGroup;
-typedef struct ChallengeSelection {
-    u16 selected;
-    u8 group;
-    u8 _pad3[3];
-    u8 alpha, blue, green, red;
-    u8 _padA[0x182];
-    Mtx matrix;
-} ChallengeSelection;
-extern ChallengeSelection lbl_1_bss_69F0;
+extern u16 lbl_1_bss_69F0;
 void fn_800B2C88(ChallengeModelGroup* model, u16 index, Mtx matrix);
 void fn_1_1A774(void);
 void fn_1_1A850(Mtx matrix, Mtx view, s32 r, s32 g, s32 b, s32 a);

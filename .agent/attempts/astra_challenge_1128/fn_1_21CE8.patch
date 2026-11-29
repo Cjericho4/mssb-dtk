@@ -1,0 +1,166 @@
+diff --git a/include/challenge/rep_7730.h b/include/challenge/rep_7730.h
+index 19aa30f3..27502141 100644
+--- a/include/challenge/rep_7730.h
++++ b/include/challenge/rep_7730.h
+@@ -129,7 +129,7 @@ void fn_1_21408(void);
+ void fn_1_21CE8(void);
+ void fn_1_225B8(void);
+ void fn_1_22644(void);
+-void fn_1_22874(void);
++BOOL fn_1_22874(ChallengeLineScene* unused);
+ void fn_1_22DF4(ChallengeLineScene* scene);
+ void fn_1_22F4C(void);
+ void fn_1_23098(void);
+diff --git a/src/challenge/rep_7730.c b/src/challenge/rep_7730.c
+index d6719c3e..2fb97e50 100644
+--- a/src/challenge/rep_7730.c
++++ b/src/challenge/rep_7730.c
+@@ -1008,9 +1008,136 @@ void fn_1_21408(void) {
+ }
+ 
+ // .text:0x00021CE8 size:0x8D0
++extern const f32 lbl_1_rodata_77FC, lbl_1_rodata_7850, lbl_1_rodata_77D8, lbl_1_rodata_7814, lbl_1_rodata_7844, lbl_1_rodata_7848;
++extern const f64 lbl_1_rodata_7828, lbl_1_rodata_7830, lbl_1_rodata_7838;
++
++#pragma pool_data on
++/* Update the rope editor and place its segment models. */
+ void fn_1_21CE8(void) {
+-    return;
++    ChallengeLineScene* scene = (ChallengeLineScene*)lbl_803CC1B8;
++    if (fn_1_22874(scene) || (lbl_803C77B8.held & 0x100)) {
++        initializePreviewRope(scene);
++    } else if (lbl_803C77B8.held & 0x200) {
++        lbl_803CC1B8->aFunctionPointer = fn_1_21408;
++    }
++    {
++        Vec force;
++        if (scene->pinEnd) {
++            f32 step;
++            if (lbl_803C77B8.controllers[3].triggerRight >= 80) {
++                step = lbl_1_rodata_77FC * scene->extent;
++            } else {
++                step = lbl_1_rodata_7850 * scene->extent;
++            }
++            lbl_1_bss_6FE0[scene->count - 1].position.x += lbl_803C77B8.controllers[3].stickX * step;
++            lbl_1_bss_6FE0[scene->count - 1].position.y += lbl_803C77B8.controllers[3].substickY * step;
++            lbl_1_bss_6FE0[scene->count - 1].position.z += lbl_803C77B8.controllers[3].stickY * step;
++            memcpy(&lbl_1_bss_6FE0[scene->count - 1].previousPosition, &lbl_1_bss_6FE0[scene->count - 1].position, sizeof(Vec));
++            force.x = force.y = force.z = lbl_1_rodata_77D8;
++        } else {
++            f32 mass = lbl_1_bss_6FE0[scene->count - 1].mass;
++            force.x = scene->extent * (lbl_803C77B8.controllers[3].stickX * mass);
++            force.y = scene->extent * (lbl_803C77B8.controllers[3].substickY * mass);
++            force.z = scene->extent * (lbl_803C77B8.controllers[3].stickY * mass);
++        }
++        fn_80038B48(&lbl_1_bss_6FB8, lbl_1_bss_6FE0, scene->count, &force);
++        GXSetProjection(lbl_1_bss_47010, GX_PERSPECTIVE);
++        GXClearVtxDesc();
++        GXSetCullMode(GX_CULL_NONE);
++        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
++        GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
++        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
++        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
++        GXSetChanCtrl(GX_COLOR0A0, 0, GX_SRC_VTX, GX_SRC_VTX, 0, GX_DF_NONE, GX_AF_NONE);
++        GXSetNumChans(1);
++        GXSetNumTexGens(1);
++        GXSetNumTevStages(1);
++        GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
++        GXLoadPosMtxImm(lbl_1_bss_43EE0.view, GX_PNMTX0);
++        GXSetCurrentMtx(GX_PNMTX0);
++        {
++            s32 i;
++            GXBegin(GX_LINES, GX_VTXFMT0, 44);
++            for (i = 0; i < 11; i++) {
++                u32 color = 0xFFFFFFFF;
++                if (i == 5) color = 0xFF0000FF;
++                GXPosition3f32((i - 5) * 10, lbl_1_rodata_77D8, lbl_1_rodata_7844);
++                GXColor1u32(color);
++                GXPosition3f32((i - 5) * 10, lbl_1_rodata_77D8, lbl_1_rodata_7848);
++                GXColor1u32(color);
++                if (i == 5) color = 0x00FF00FF;
++                GXPosition3f32(lbl_1_rodata_7844, lbl_1_rodata_77D8, (i - 5) * 10);
++                GXColor1u32(color);
++                GXPosition3f32(lbl_1_rodata_7848, lbl_1_rodata_77D8, (i - 5) * 10);
++                GXColor1u32(color);
++            }
++        }
++        {
++            if (scene->showFlat != 0) {
++                ChallengeLinePoint* point;
++                s32 count;
++                GXBegin(GX_LINESTRIP, GX_VTXFMT0, (scene->count - 1) * 2);
++                count = scene->count;
++                point = &lbl_1_bss_6FE0[count];
++                while (--count, --point, count != 0) {
++                    GX_WRITE_F32(point->position.x);
++                    GX_WRITE_F32(lbl_1_rodata_77D8);
++                    GX_WRITE_F32(point->position.z);
++                    GXColor1u32(0x00000080);
++                    GX_WRITE_F32(point[-1].position.x);
++                    GX_WRITE_F32(lbl_1_rodata_77D8);
++                    GX_WRITE_F32(point[-1].position.z);
++                    GXColor1u32(0x00000080);
++                }
++            }
++            if (scene->showCurve != 0) {
++                GXBegin(GX_LINESTRIP, GX_VTXFMT0, (scene->count - 1) * 2);
++                drawChallengeCurve(scene->count);
++            }
++        }
++    }
++    {
++        Mtx world;
++        Vec direction, axis;
++        Quaternion rotation, alignment;
++        StadiumAnimEntry* entry;
++        s32 count = scene->count - 1;
++        s32 i = 20;
++        while (i--) {
++            entry = &lbl_1_bss_6BE0->entries[i];
++            entry->enabled = i < count;
++            if (i < count) {
++                f32 angle;
++                PSVECSubtract(&lbl_1_bss_6FE0[i + 1].position, &lbl_1_bss_6FE0[i].position, &direction);
++                PSVECScale(&direction, lbl_1_rodata_7814, &axis);
++                PSVECAdd(&lbl_1_bss_6FE0[i].position, &axis, &axis);
++                CTRLSetTranslation(&entry->anim.worldControl.control, axis.x, -axis.y, axis.z);
++                if (PSVECMag(&direction) != lbl_1_rodata_77D8) {
++                    PSVECNormalize(&direction, &direction);
++                    direction.y = -direction.y;
++                    axis.x = lbl_1_rodata_77E4;
++                    axis.y = lbl_1_rodata_77D8;
++                    axis.z = lbl_1_rodata_77D8;
++                    C_QUATRotAxisRad(&rotation, &axis, (lbl_1_rodata_7828 * (lbl_1_rodata_7830 + (i & 1))) / lbl_1_rodata_7838);
++                    angle = acos(PSVECDotProduct(&direction, &axis));
++                    PSVECCrossProduct(&axis, &direction, &axis);
++                    if (PSVECMag(&axis) != lbl_1_rodata_77D8) {
++                        C_QUATRotAxisRad(&alignment, &axis, angle);
++                        PSQUATMultiply(&alignment, &rotation, &rotation);
++                    }
++                    CTRLSetQuat(&entry->anim.worldControl.control, rotation.x, rotation.y, rotation.z, rotation.w);
++                }
++                CTRLSetScale(&entry->anim.worldControl.control, lbl_1_data_104D0.x, lbl_1_data_104D0.y, lbl_1_data_104D0.z);
++                fn_800BDA24((struct Gap800BD3A0Instance*)&entry->anim);
++            }
++            PSMTXTrans(world, lbl_1_rodata_77D8, lbl_1_rodata_77D8, lbl_1_rodata_77D8);
++            PSMTXConcat(lbl_1_bss_43EE0.view, world, world);
++            entry->anim.actor->unk98 |= 3;
++        }
++        fn_800BD670((HugeAnimCtrlObj*)lbl_1_bss_6BE0, (s32)lbl_1_bss_43EE0.view);
++    }
+ }
++#pragma pool_data off
+ 
+ // .text:0x000225B8 size:0x8C
+ void fn_1_225B8(void) {
+@@ -1038,8 +1165,8 @@ void fn_1_22644(void) {
+ }
+ 
+ // .text:0x00022874 size:0x580
+-void fn_1_22874(void) {
+-    return;
++BOOL fn_1_22874(ChallengeLineScene* unused) {
++    return FALSE;
+ }
+ 
+ // .text:0x00022DF4 size:0x158

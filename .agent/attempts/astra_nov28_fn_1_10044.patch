@@ -1,0 +1,111 @@
+fn_1_10044 — Emitter controls with separate pitch and yaw, frame count, color and particle speed. Native match 98.24%.
+Base: e5174c66
+
+diff --git a/include/Unknown/gap_80032038.h b/include/Unknown/gap_80032038.h
+--- a/include/Unknown/gap_80032038.h
++++ b/include/Unknown/gap_80032038.h
+@@ -46,7 +46,6 @@
+ void PSVECScale(const Gap80032038Vec* v, f32 scale, Gap80032038Vec* out);
+ void fn_800324EC(u16 bone, s32 first, s32 second, void* secondaryEffect);
+ void fn_800328E0(void);
+-void fn_800330CC(s32 count, u32 color, Gap80032038Vec* position, Gap80032038Vec* direction, s32 frames, s32 resource, f32 speed, f32 size);
+ void fn_800332B8(void);
+ f32 fn_800335BC(s32 angle);
+ f32 fn_800335EC(s32 angle);
+diff --git a/include/Unknown/particlePool.h b/include/Unknown/particlePool.h
+--- a/include/Unknown/particlePool.h
++++ b/include/Unknown/particlePool.h
+@@ -89,4 +89,6 @@
+     obj->count += add->count;
+ }
+
++void fn_800330CC(s32 count, u32 color, Gap80032038Vec* position, Gap80032038Vec* direction, s32 frames, s32 resource, f32 speed, f32 size);
++
+ #endif
+diff --git a/include/challenge/rep_0610_preview_parameters.inc b/include/challenge/rep_0610_preview_parameters.inc
+--- a/include/challenge/rep_0610_preview_parameters.inc
++++ b/include/challenge/rep_0610_preview_parameters.inc
+@@ -1,4 +1,5 @@
+ /* Geometry, emitter settings and packed presets used by the Challenge preview. */
++#include "Unknown/particlePool.h"
+ #pragma force_active on
+
+ Vec lbl_1_data_AD0C = { 0.0f, 0.0f, 0.0f };
+@@ -33,9 +34,10 @@
+ static f32 previewParticleSpeed = 1.0f;
+ static s32 previewParticleFrames = 60;
+ static f32 previewParticleSize = 0.08f;
+-static Vec previewParticleOrigin = { 0.0f, 0.0f, 10.0f };
+-static struct { s16 pitch, yaw; } previewParticleAngles = { 512, 3064 };
+-static Vec previewParticleDirection = { 0.0f, -1.0f, 0.0f };
++static Gap80032038Vec previewParticleOrigin = { 0.0f, 0.0f, 10.0f };
++static s16 previewParticlePitch = 512;
++static s16 previewParticleYaw = 3064;
++static union { Vec vector; Gap80032038Vec particle; } previewParticleDirection = { { 0.0f, -1.0f, 0.0f } };
+
+ /* Each preset starts with the sample count in its low 15 bits. Each sample holds four halfwords. */
+ typedef struct ChallengePackedSample { u16 values[4]; } ChallengePackedSample;
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -732,9 +732,56 @@
+ }
+
+ // .text:0x00010044 size:0x414
++extern const f32 lbl_1_rodata_7394, lbl_1_rodata_73A4, lbl_1_rodata_73DC, lbl_1_rodata_73F8;
++extern const f64 lbl_1_rodata_7410, lbl_1_rodata_7418, lbl_1_rodata_7420;
++#pragma pool_data on
++/* Set the emitter color, direction and speed and spawn its preview particles. */
+ void fn_1_10044(void) {
+-    return;
+-}
++    if (lbl_803C77B8.pressed & 8) {
++        if (lbl_1_bss_307C) lbl_1_bss_307C--;
++        else lbl_1_bss_307C = 4;
++    } else if (lbl_803C77B8.pressed & 4) {
++        if (++lbl_1_bss_307C == 5) lbl_1_bss_307C = 0;
++    } else if (lbl_803C77B8.pressed & 1) {
++        s32 step;
++        if (lbl_803C77B8.buttons & 0x400) step = 10;
++        else if (lbl_803C77B8.buttons & 0x800) step = 100;
++        else step = 1;
++        switch (lbl_1_bss_307C) {
++        case 0: if ((previewParticleCount -= step) < 0) previewParticleCount = 0; break;
++        case 2: if ((previewParticleSpeed -= lbl_1_rodata_73DC * step) < lbl_1_rodata_73DC) previewParticleSpeed = lbl_1_rodata_73DC; break;
++        case 3: if ((previewParticlePitch -= step) < 1) previewParticlePitch = 1; break;
++        case 4: previewParticleYaw = (previewParticleYaw - step) & 4095; break;
++        }
++    } else if (lbl_803C77B8.pressed & 2) {
++        s32 step;
++        if (lbl_803C77B8.buttons & 0x400) step = 10;
++        else if (lbl_803C77B8.buttons & 0x800) step = 100;
++        else step = 1;
++        switch (lbl_1_bss_307C) {
++        case 0: if ((previewParticleCount += step) >= 5120) previewParticleCount = 5120; break;
++        case 2: if ((previewParticleSpeed += lbl_1_rodata_73DC * step) > lbl_1_rodata_73F8) previewParticleSpeed = lbl_1_rodata_73F8; break;
++        case 3: if ((previewParticlePitch += step) > 512) previewParticlePitch = 512; break;
++        case 4: previewParticleYaw = (previewParticleYaw + step) & 4095; break;
++        }
++    } else if (lbl_803C77B8.buttons & 0x100) {
++        if (lbl_803C77B8.held & 0x100) {
++            Mtx pitch, yaw;
++            previewParticleDirection.vector.x = lbl_1_rodata_7394;
++            previewParticleDirection.vector.y = lbl_1_rodata_73A4;
++            previewParticleDirection.vector.z = lbl_1_rodata_7394;
++            PSMTXRotRad(pitch, 'x', lbl_1_rodata_7410 * ((lbl_1_rodata_7418 * previewParticlePitch) / lbl_1_rodata_7420));
++            PSMTXRotRad(yaw, 'y', lbl_1_rodata_7410 * ((lbl_1_rodata_7418 * previewParticleYaw) / lbl_1_rodata_7420));
++            PSMTXConcat(yaw, pitch, pitch);
++            PSMTXMultVec(pitch, &previewParticleDirection.vector, &previewParticleDirection.vector);
++            fn_800330CC(previewParticleCount, previewParticleColor, &previewParticleOrigin, &previewParticleDirection.particle, previewParticleFrames, 0, previewParticleSpeed, previewParticleSize);
++        }
++    } else if (lbl_803C77B8.pressed & 0x200) {
++        lbl_1_bss_307C = 0;
++        lbl_1_bss_5F71 = 10;
++    }
++}
++#pragma pool_data off
+
+ // .text:0x00010458 size:0x108
+ // Handle the seven-item challenge selector and its confirm/cancel controls.
+
+End of draft.

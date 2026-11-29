@@ -1,0 +1,101 @@
+diff --git a/include/challenge/rep_7730.h b/include/challenge/rep_7730.h
+index a120e6dd..37826621 100644
+--- a/include/challenge/rep_7730.h
++++ b/include/challenge/rep_7730.h
+@@ -155,7 +155,7 @@ extern void (*lbl_1_data_104A8[4])(void);
+ void fn_1_246AC(void);
+ void fn_1_24778(void);
+ void fn_1_247A0(void);
+-void fn_1_248BC(void);
++void fn_1_248BC(s32 count);
+ void fn_1_24A8C(void);
+ typedef struct ChallengeSpringPoint {
+     f32 mass, reserved;
+diff --git a/include/challenge/rep_7730_preview.inc b/include/challenge/rep_7730_preview.inc
+index 53ba9eeb..b5a59874 100644
+--- a/include/challenge/rep_7730_preview.inc
++++ b/include/challenge/rep_7730_preview.inc
+@@ -85,15 +85,15 @@ MenusSceneScript lbl_1_data_10344[2] = {
+     {3},
+ };
+ 
+-u32 lbl_1_data_10384[8][7] = {
+-    {0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF},
+-    {0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF},
+-    {0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF},
+-    {0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF},
+-    {0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF},
+-    {0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF},
+-    {0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF},
+-    {0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF},
++u32 lbl_1_data_10384[56] = {
++    0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF,
++    0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF,
++    0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF,
++    0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF,
++    0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF,
++    0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF,
++    0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF,
++    0xFF0000FF, 0x00FF00FF, 0xFFFF00FF, 0x0000FFFF, 0xFF00FFFF, 0x00FFFFFF, 0xFFFFFFFF,
+ };
+ static s32 previewSpringPointCount = 100;
+ static f32 previewSpringStiffness = 200.0f;
+diff --git a/src/challenge/rep_7730.c b/src/challenge/rep_7730.c
+index d969e248..a8f61e6a 100644
+--- a/src/challenge/rep_7730.c
++++ b/src/challenge/rep_7730.c
+@@ -1217,8 +1217,52 @@ void fn_1_247A0(void) {
+ }
+ 
+ // .text:0x000248BC size:0x1D0
+-void fn_1_248BC(void) {
+-    return;
++/* Draw each spring point and its force and velocity vectors in contrasting colors. */
++void fn_1_248BC(s32 count) {
++    u8 width;
++    GXTexOffset offset;
++    ChallengeLinePoint* endPoint;
++    u32* endColor;
++
++    GXGetLineWidth(&width, &offset);
++    GXSetLineWidth(24, offset);
++    GXBegin(GX_LINESTRIP, GX_VTXFMT0, count);
++    endPoint = lbl_1_bss_43F68 + count;
++    endColor = lbl_1_data_10384 + count;
++    {
++        ChallengeLinePoint* point = endPoint;
++        u32* color = endColor;
++        s32 i = count;
++        while (--point, --color, i-- != 0) {
++            GX_WRITE_F32(point->position.x);
++            GX_WRITE_F32(point->position.y);
++            GX_WRITE_F32(point->position.z);
++            GXColor1u32(*color);
++        }
++    }
++    GXSetLineWidth(width, offset);
++    GXBegin(GX_LINES, GX_VTXFMT0, count * 4);
++    {
++        s32 i = count;
++        while (--endPoint, --endColor, i-- != 0) {
++            GX_WRITE_F32(endPoint->position.x);
++            GX_WRITE_F32(endPoint->position.y);
++            GX_WRITE_F32(endPoint->position.z);
++            GXColor1u32(*endColor);
++            GX_WRITE_F32(lbl_1_data_104A4 * endPoint->force.x + endPoint->position.x);
++            GX_WRITE_F32(lbl_1_data_104A4 * endPoint->force.y + endPoint->position.y);
++            GX_WRITE_F32(lbl_1_data_104A4 * endPoint->force.z + endPoint->position.z);
++            GXColor1u32(*endColor);
++            GX_WRITE_F32(endPoint->position.x);
++            GX_WRITE_F32(endPoint->position.y);
++            GX_WRITE_F32(endPoint->position.z);
++            GXColor1u32(*endColor ^ 0xFFFFFF00);
++            GX_WRITE_F32(lbl_1_data_104A4 * endPoint->velocity.x + endPoint->position.x);
++            GX_WRITE_F32(lbl_1_data_104A4 * endPoint->velocity.y + endPoint->position.y);
++            GX_WRITE_F32(lbl_1_data_104A4 * endPoint->velocity.z + endPoint->position.z);
++            GXColor1u32(*endColor ^ 0xFFFFFF00);
++        }
++    }
+ }
+ 
+ // .text:0x00024A8C size:0x1C0

@@ -1,0 +1,66 @@
+diff --git a/src/challenge/rep_7730.c b/src/challenge/rep_7730.c
+index d969e248..6cb81822 100644
+--- a/src/challenge/rep_7730.c
++++ b/src/challenge/rep_7730.c
+@@ -48,8 +48,51 @@ Mtx44 lbl_1_bss_47010;
+ #pragma cplusplus off
+ 
+ // .text:0x0001D694 size:0x2B0
++typedef struct ChallengeTextureEntry { StaC4TexDesc desc; u8 _pad1C[4]; } ChallengeTextureEntry;
++STATIC_ASSERT(sizeof(ChallengeTextureEntry) == 0x20);
++void fn_80023F0C(StaC4TexDesc* source, StaC4TexDesc* dest, s32 sx, s32 sy, s32 width, s32 height, s32 dx, s32 dy);
++void gOz_GXSetTexture(s32 mode, s32 arg1, s32 arg2);
++void SetDisplayStateTexture(struct TextureHeader* desc, s32 arg1, s32 arg2);
++static inline void rebuildTextureTiles(StaC4TexDesc* source, StaC4TexDesc* dest, u8* tiles) {
++        s32 row, col, rows, columns;
++        memset(dest->image, 0, dest->width * dest->height);
++        rows = (s32)(u32)dest->height / 64;
++        columns = (s32)(u32)dest->width / 32;
++        for (row = 0; row < rows; row++) {
++            for (col = 0; col < columns; col++) {
++                if (col & lbl_803CBBC0) {
++                    s32 tile = tiles[row * columns + col];
++                    fn_80023F0C(source, dest, (tile % columns) * 32, (tile / columns) * 64, 32, 64, col * 32, row * 64);
++                }
++            }
++        }
++        DCStoreRange(dest->image, dest->width * dest->height);
++}
++/* Rebuild selected texture tiles, flush them, and draw the preview image. */
+ void fn_1_1D694(ChallengeTextureDraw* draw) {
+-    return;
++    Mtx44 projection;
++    Mtx transform;
++    if (draw->enabled) rebuildTextureTiles(&draw->frame->desc, &draw->copy->desc, draw->tiles);
++    C_MTXOrtho(projection, 0, 448, 0, 640, 0, 1);
++    PSMTXIdentity(transform);
++    GXSetProjection(projection, GX_ORTHOGRAPHIC);
++    GXLoadPosMtxImm(transform, 0);
++    GXSetCurrentMtx(0);
++    gOz_GXSetTexture(0, 0, 0);
++    SetDisplayStateTexture((struct TextureHeader*)&draw->copy->desc, 0, 0);
++    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
++    GXPosition3f32(0, 0, -0.5f);
++    GXColor1u32(0xFFFFFFFF);
++    GXTexCoord2u16(0, 0);
++    GXPosition3f32(0, draw->copy->desc.height, -0.5f);
++    GXColor1u32(0xFFFFFFFF);
++    GXTexCoord2u16(0, 1);
++    GXPosition3f32(draw->copy->desc.width, draw->copy->desc.height, -0.5f);
++    GXColor1u32(0xFFFFFFFF);
++    GXTexCoord2u16(1, 1);
++    GXPosition3f32(draw->copy->desc.width, 0, -0.5f);
++    GXColor1u32(0xFFFFFFFF);
++    GXTexCoord2u16(1, 0);
+ }
+ 
+ // .text:0x0001D944 size:0x110
+@@ -58,8 +101,6 @@ void fn_1_1D944(void) {
+ }
+ 
+ // .text:0x0001DA54 size:0x290
+-typedef struct ChallengeTextureEntry { StaC4TexDesc desc; u8 _pad1C[4]; } ChallengeTextureEntry;
+-STATIC_ASSERT(sizeof(ChallengeTextureEntry) == 0x20);
+ typedef struct ChallengeTextureArchive { u32 count; ChallengeTextureEntry entries[1]; } ChallengeTextureArchive;
+ typedef struct ChallengeTextureFile { u8 _pad0[0x14]; u32 textureOffset; } ChallengeTextureFile;
+ typedef struct ChallengeTextureEditScene {

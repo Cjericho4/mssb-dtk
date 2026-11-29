@@ -1,0 +1,50 @@
+diff --git a/include/challenge/rep_7730.h b/include/challenge/rep_7730.h
+index a120e6dd..1a383818 100644
+--- a/include/challenge/rep_7730.h
++++ b/include/challenge/rep_7730.h
+@@ -144,7 +144,7 @@ void fn_1_225B8(void);
+ void fn_1_22644(void);
+ void fn_1_22874(void);
+ void fn_1_22DF4(ChallengeLineScene* scene);
+-void fn_1_22F4C(void);
++void fn_1_22F4C(s32 rows, s32 columns, f32* next, f32* current, f32* previous);
+ void fn_1_23098(void);
+ void fn_1_23804(s32 unusedA, s32 unusedB, s32 columns, s32 rows);
+ void fn_1_23AD8(Mtx44 projection, Vec* eye, Vec* target);
+diff --git a/src/challenge/rep_7730.c b/src/challenge/rep_7730.c
+index d969e248..ba528f65 100644
+--- a/src/challenge/rep_7730.c
++++ b/src/challenge/rep_7730.c
+@@ -1060,9 +1060,30 @@ void fn_1_22DF4(ChallengeLineScene* scene) {
+ #pragma pool_data off
+ 
+ // .text:0x00022F4C size:0x14C
+-void fn_1_22F4C(void) {
+-    return;
++extern const f64 lbl_1_rodata_7878, lbl_1_rodata_7880, lbl_1_rodata_7888;
++#pragma pool_data on
++/* Advance one frame on a wave grid with periodic edges. */
++void fn_1_22F4C(s32 rows, s32 columns, f32* next, f32* current, f32* previous) {
++    f64 step = (lbl_1_rodata_7878 * wavePreviewVelocity) / wavePreviewSpacing;
++    f64 square = step * step;
++    f32 neighbor = square;
++    f32 center = lbl_1_rodata_7880 - lbl_1_rodata_7888 * square;
++    s32 y, x, index;
++    s32 lastColumn = columns - 1;
++    for (y = 0; y < rows; y++) {
++        s32 lastRow = rows - 1;
++        for (x = 0; x < columns; x++) {
++            index = y * columns + x;
++            next[index] = center * current[index] + neighbor *
++                (current[y * columns + (x + 1) % columns] +
++                (current[y * columns + (x + lastColumn) % columns] +
++                (current[x + columns * ((y + lastRow) % rows)] +
++                 current[x + columns * ((y + 1) % rows)]))) - previous[index];
++            next[index] *= wavePreviewDamping;
++        }
++    }
+ }
++#pragma pool_data off
+ 
+ // .text:0x00023098 size:0x76C
+ void fn_1_23098(void) {

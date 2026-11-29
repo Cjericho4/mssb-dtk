@@ -1,0 +1,91 @@
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index a9564c03..0a863231 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -829,9 +829,85 @@ void fn_1_1073C(Rep0610Obj1073C* obj) {
+ }
+
+ // .text:0x000107B8 size:0x2EC
++typedef struct ChallengeAttachments {
++    u32 header;
++    ActRelatedSub first;
++    u8 firstOwner;
++    u8 _pad61[7];
++    ActRelatedSub second;
++    u8 secondOwner;
++    u8 _padC5[8];
++    u8 flagCD, flagCE, ownerCF, ownerD0;
++    u8 _padD1[3];
++} ChallengeAttachments;
++STATIC_ASSERT(sizeof(ChallengeAttachments) == 0xD4);
++typedef struct ChallengeActorView {
++    AnimLevel1* model;
++    u8 _pad4[0x2C];
++    ChallengeAttachments* attachments;
++} ChallengeActorView;
++typedef struct ChallengePlaybackView {
++    AnimLevel1* model;
++    AnimSlotTable* table;
++    u8 _pad8[6];
++    u16 entry;
++    u8 _pad10[0x48];
++    u8 enabled, active, playing, _pad5B;
++    f32 frame, previousFrame;
++} ChallengePlaybackView;
++static inline void resetPreviewPlayback(ChallengePlaybackView* playback, AnimSlotTable* table, u16 entry) {
++    playback->table = table;
++    playback->entry = entry;
++    playback->frame = lbl_1_rodata_7394;
++    playback->enabled = 1;
++    playback->active = table != NULL;
++    playback->playing = table != NULL;
++    playback->previousFrame = lbl_1_rodata_7394;
++}
++typedef void (*ChallengePreviewAnimationSetup)(u8 model, u8 table, u8 mode);
++#pragma pool_data on
+ void fn_1_107B8(void) {
+-    return;
++    const u8 (*tableColumns)[sizeof(Rep0610Slot)] = (const u8 (*)[sizeof(Rep0610Slot)])&lbl_1_bss_6940[0].table;
++    u32 model = lbl_1_bss_5F73;
++    u8 table = tableColumns[model][0];
++    AnimationStruct* actor;
++    ChallengePlaybackView* playback;
++    s32 first, second;
++    g_hugeAnimStruct.fielderStructs[model]._pad278 = table == 0;
++    switch (table) {
++    case 0: g_hugeAnimStruct.fielderStructs[model].unk254 = 9; break;
++    case 1: g_hugeAnimStruct.fielderStructs[model].unk254 = 10; break;
++    case 2: g_hugeAnimStruct.fielderStructs[model].unk254 = 2; break;
++    case 3: g_hugeAnimStruct.fielderStructs[model].unk254 = 0; break;
++    case 4: g_hugeAnimStruct.fielderStructs[model].unk254 = 1; break;
++    default: g_hugeAnimStruct.fielderStructs[model].unk254 = 9; break;
++    }
++    g_hugeAnimStruct.fielderStructs[model].animID = lbl_1_data_A938[table] + lbl_1_bss_6940[model].entry;
++    playback = (ChallengePlaybackView*)&g_hugeAnimStruct.ctrlOrBonePtr[model].unk34;
++    resetPreviewPlayback(playback, g_hugeAnimStruct.fielderStructs[model].slots[table], lbl_1_bss_6940[model].entry);
++    ((ChallengePreviewAnimationSetup)fn_1_ECF8)(lbl_1_bss_5F73, tableColumns[lbl_1_bss_5F73][0], lbl_1_bss_5F69);
++    previewAnimationCounter = 0;
++    actor = &g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73];
++    switch (tableColumns[lbl_1_bss_5F73][0]) {
++    case 0: case 1: first = 1; second = 2; break;
++    default:
++        if (lbl_1_bss_5F69) { first = 1; second = 4; }
++        else { first = 3; second = 2; }
++        break;
++    }
++    ((ChallengeActorView*)g_hugeAnimStruct.AnimationStructPtrs[lbl_1_bss_5F73])->attachments = &((ChallengeAttachments*)&g_hugeAnimStruct.field36_0x140)[lbl_1_bss_5F73];
++    memcpy(&((ChallengeActorView*)g_hugeAnimStruct.AnimationStructPtrs[lbl_1_bss_5F73])->attachments->first, &previewAttachmentTemplates[first], 0x5C);
++    memcpy(&((ChallengeActorView*)g_hugeAnimStruct.AnimationStructPtrs[lbl_1_bss_5F73])->attachments->second, &previewAttachmentTemplates[second], 0x5C);
++    ((ChallengeActorView*)g_hugeAnimStruct.AnimationStructPtrs[lbl_1_bss_5F73])->attachments->firstOwner = lbl_1_bss_5F73;
++    ((ChallengeActorView*)g_hugeAnimStruct.AnimationStructPtrs[lbl_1_bss_5F73])->attachments->secondOwner = lbl_1_bss_5F73;
++    ((ChallengeActorView*)g_hugeAnimStruct.AnimationStructPtrs[lbl_1_bss_5F73])->attachments->flagCD = actor->unk25A;
++    ((ChallengeActorView*)g_hugeAnimStruct.AnimationStructPtrs[lbl_1_bss_5F73])->attachments->flagCE = actor->unk25B;
++    ((ChallengeActorView*)g_hugeAnimStruct.AnimationStructPtrs[lbl_1_bss_5F73])->attachments->ownerCF = lbl_1_bss_5F73;
++    ((ChallengeActorView*)g_hugeAnimStruct.AnimationStructPtrs[lbl_1_bss_5F73])->attachments->ownerD0 = lbl_1_bss_5F73;
++    ((ChallengeActorView*)g_hugeAnimStruct.AnimationStructPtrs[lbl_1_bss_5F73])->model = g_hugeAnimStruct.ctrlOrBonePtr[lbl_1_bss_5F73].unk34;
++    fn_800B0A14_removeQueue();
+ }
++#pragma pool_data off
+
+ // .text:0x00010AA4 size:0x28
+ void fn_1_10AA4(Rep0610Obj* obj, f32 value) {

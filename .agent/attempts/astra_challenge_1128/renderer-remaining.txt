@@ -1,0 +1,202 @@
+Each patch below compiled independently against c5e92353. Apply one patch and run python3 tools/feedback_diff.py FUNCTION. Each minus line is the target instruction and each plus line is the compiled instruction.
+
+fn_1_73B8  (67 differences)
+Line 4:
+  - mr r21, r3
+  + mr r24, r3
+Line 5:
+  - mr r29, r4
+  + mr r21, r4
+Line 26:
+  - lwz r31, 0x68(r21)
+  + lwz r27, 0x68(r24)
+Line 27:
+  - lwz r30, 0x10(r31)
+  + lwz r26, 0x10(r27)
+Line 49:
+  - lhz r22, 0x6(r31)
+  + lhz r23, 0x6(r27)
+Line 50:
+  - addi r28, r3, lbl_1_common_bss_472B4@l
+  + addi r31, r3, lbl_1_common_bss_472B4@l
+Line 52:
+  - lha r3, 0x22e(r28)
+  + lha r3, 0x22e(r31)
+Line 53:
+  - sth r0, 0x22c(r28)
+  + sth r0, 0x22c(r31)
+Line 54:
+  - extsh. r0, r3
+  + cmpwi r3, 0x0
+Line 56:
+  - li r23, 0x0
+  + li r22, 0x0
+Line 58:
+  - mr r23, r3
+  + mr r22, r3
+Line 59:
+  - addi r22, r3, 0x1
+  + addi r23, r3, 0x1
+Line 60:
+  - mulli r0, r23, 0x1c
+  + mulli r0, r22, 0x1c
+Line 62: extra
+  + mr r28, r21
+Line 63:
+  - addi r25, r21, 0x8
+  + addi r3, r3, lbl_1_bss_2E0@l
+Line 64:
+  - addi r3, r3, lbl_1_bss_2E0@l
+  + addi r25, r24, 0x8
+Line 65:
+  - addi r24, r21, 0x38
+  + addi r24, r24, 0x38
+Line 66:
+  - add r27, r3, r23
+  + add r30, r3, r22
+Line 67:
+  - add r26, r31, r0
+  + add r29, r27, r0
+Line 68:
+  - b 0x27f4
+  + b 0x1530
+Line 69:
+  - lbz r0, 0x0(r27)
+  + lbz r0, 0x0(r30)
+Line 71:
+  - bne 0x27e8
+  + bne 0x1524
+Line 72:
+  - lhz r21, 0x34(r26)
+  + lhz r21, 0x34(r29)
+Line 74:
+  - beq 0x27e8
+  + beq 0x1524
+Line 75:
+  - lhz r0, 0x3a(r26)
+  + lhz r0, 0x3a(r29)
+Line 77:
+  - beq 0x2668
+  + beq 0x13a4
+Line 82:
+  - b 0x2678
+  + b 0x13b4
+Line 87:
+  - lhz r0, 0x3a(r26)
+  + lhz r0, 0x3a(r29)
+Line 90:
+  - beq 0x26d4
+  + beq 0x1410
+Line 91:
+  - bge 0x2698
+  + bge 0x13d4
+Line 93:
+  - bge 0x26a4
+  + bge 0x13e0
+Line 94:
+  - b 0x26d4
+  + b 0x1410
+Line 96:
+  - bge 0x26d4
+  + bge 0x1410
+Line 97:
+  - b 0x26bc
+  + b 0x13f8
+Line 103:
+  - b 0x26e8
+  + b 0x1424
+Line 109:
+  - b 0x26e8
+  + b 0x1424
+Line 115:
+  - lwz r4, 0x10(r30)
+  + lwz r4, 0x10(r26)
+Line 117:
+  - lwz r3, 0x20(r26)
+  + lwz r3, 0x20(r29)
+Line 164:
+  - beq 0x27e8
+  + beq 0x1524
+Line 165:
+  - lha r3, 0x22c(r28)
+  + lha r3, 0x22c(r31)
+Line 173:
+  - sth r3, 0x22c(r28)
+  + sth r3, 0x22c(r31)
+Line 175:
+  - mr r5, r29
+  + mr r5, r28
+Line 179:
+  - addi r27, r27, 0x1
+  + addi r30, r30, 0x1
+Line 180:
+  - addi r26, r26, 0x1c
+  + addi r29, r29, 0x1c
+Line 181:
+  - addi r23, r23, 0x1
+  + addi r22, r22, 0x1
+Line 182:
+  - cmpw r23, r22
+  + cmpw r22, r23
+Line 183:
+  - blt 0x2630
+  + blt 0x136c
+Line 187:
+  - beq 0x2940
+  + beq 0x1680
+Line 188:
+  - lha r26, 0x22e(r28)
+  + lha r23, 0x22e(r31)
+Line 189:
+  - lhz r23, 0x6(r31)
+  + lhz r28, 0x6(r27)
+Line 190:
+  - extsh. r0, r26
+  + srwi. r0, r23, 31
+Line 191:
+  - bge 0x2824
+  + beq 0x155c
+Line 192:
+  - li r26, 0x0
+  + li r23, 0x0
+Line 193:
+  - b 0x2828
+  + cmpwi r0, 0x0
+Line 194: extra
+  + bne 0x1568
+Line 195:
+  - addi r23, r26, 0x1
+  + addi r28, r23, 0x1
+Line 196:
+  - mulli r0, r26, 0x1c
+  + mulli r0, r23, 0x1c
+Line 199:
+  - add r21, r3, r26
+  + add r21, r3, r23
+Line 200:
+  - add r22, r31, r0
+  + add r22, r27, r0
+Line 201:
+  - b 0x2938
+  + b 0x1678
+Line 204:
+  - bne 0x292c
+  + bne 0x166c
+Line 207:
+  - beq 0x292c
+  + beq 0x166c
+Line 208:
+  - lwz r4, 0x10(r30)
+  + lwz r4, 0x10(r26)
+Line 257:
+  - beq 0x292c
+  + beq 0x166c
+Line 263:
+  - addi r26, r26, 0x1
+  + addi r23, r23, 0x1
+Line 264:
+  - cmpw r26, r23
+  + cmpw r23, r28
+Line 265:
+  - blt 0x2840
+  + blt 0x1580

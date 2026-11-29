@@ -42,6 +42,7 @@ challenge/gap_85A8.c:
 challenge/rep_0250.c:
 	.text       start:0x00008CD4 end:0x00009EA0
 	.rodata     start:0x00000250 end:0x000002A8
+	.data       start:0x00000AB0 end:0x00000FC0
 	.bss        start:0x00002FA8 end:0x00002FD8
 
 challenge/gap_9EA0.c:
@@ -59,7 +60,7 @@ challenge/gap_C2A4.c:
 challenge/rep_0610.c:
 	.text       start:0x0000C5AC end:0x00017EFC
 	.rodata     start:0x00000610 end:0x000074A0
-	.data       start:0x00001DC0 end:0x0000A938
+	.data       start:0x00001DC0 end:0x0000F588
 	.bss        start:0x00003070 end:0x000069F0
 
 challenge/gap_17EFC.c:
@@ -76,6 +77,7 @@ challenge/gap_1D590.c:
 challenge/rep_7730.c:
 	.text       start:0x0001D694 end:0x00026AF8
 	.rodata     start:0x00007730 end:0x00007920
+	.data       start:0x0000FB98 end:0x0001081C
 	.bss        start:0x00006BD8 end:0x00047050
 
 challenge/gap_26AF8.c:

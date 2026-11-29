@@ -1,0 +1,277 @@
+diff --git a/include/C3/actor.h b/include/C3/actor.h
+index d2f57a34..80397b64 100644
+--- a/include/C3/actor.h
++++ b/include/C3/actor.h
+@@ -52,7 +52,7 @@ typedef struct DODisplayObj {               /* DODisplayObj */
+ } ActDisplayObj; /* the game reserves 0x80 for the skin object */
+ 
+ typedef struct ActGeoDescriptor {
+-    /* 0x00 */ ActDOLayout* layout;
++    /* 0x00 */ union { ActDOLayout* layout; struct Gap800B993CObj* object; };
+     /* 0x04 */ char* name;
+ } ActGeoDescriptor;
+ 
+@@ -76,7 +76,7 @@ typedef struct ActBoneLayout {
+     /* 0x16 */ u16 boneID;                      /* matched against ANIM track IDs */
+     /* 0x18 */ u8 inheritanceFlag;
+     /* 0x19 */ u8 drawingPriority;
+-    /* 0x1A */ u16 pad16;
++    /* 0x1A */ u16 drawFlags;
+ } ActBoneLayout;
+ STATIC_ASSERT(sizeof(ActBoneLayout) == 0x1C);
+ 
+@@ -91,7 +91,9 @@ typedef struct ActLayout {
+     /* 0x16 */ u16 pad16;
+     /* 0x18 */ u32 userDataSize;
+     /* 0x1C */ u32 userData;
++    /* 0x20 */ ActBoneLayout bones[];
+ } ActLayout;
++STATIC_ASSERT(sizeof(ActLayout) == 0x20);
+ 
+ /* Runtime bone (0x140 bytes; charPipeline ACTBone plus the game's blend control and flags).
+  * Built by f_InitBone from an ActBoneLayout. */
+diff --git a/include/Unknown/gap_800B993C.h b/include/Unknown/gap_800B993C.h
+index 400d6851..bfbd5147 100644
+--- a/include/Unknown/gap_800B993C.h
++++ b/include/Unknown/gap_800B993C.h
+@@ -3,6 +3,7 @@
+ 
+ #include "mssbTypes.h"
+ #include "game/material_callback.h"
++#include "C3/geometry_object.h"
+ extern f32 (*lbl_803CC204)[3][4];
+ extern u16* lbl_803CC208;
+ extern s32 lbl_803CC21C;
+@@ -15,13 +16,7 @@ typedef union Gap800B993CColor {
+ } Gap800B993CColor;
+ extern u8 lbl_803CC220;
+ extern Gap800B993CColor lbl_803CC224;
+-typedef struct Gap800B993CObj {
+-    u8 _pad0[0x18];
+-    /* 0x18 */ f32 worldMatrix[3][4];
+-    u8 _pad48[0x8];
+-    /* 0x50 */ s32 unk50;
+-    u8 _pad54[0x18];
+-} Gap800B993CObj;
++
+ 
+ extern s32 lbl_803CC1F0;
+ extern MaterialTevCallback lbl_803CC1F4;
+@@ -57,8 +52,7 @@ enum {
+     GAP800B993C_COLOR_RGBA8 = 5
+ };
+ void GetColorFromQuant(void* color, u8 quant, u8* r, u8* g, u8* b, u8* a);
+-void DOVARender(Gap800B993CObj* obj, f32 matrix[3][4], u32 a, u32 b);
+-void DOVARenderSkin(Gap800B993CObj* obj, f32 matrix[3][4], f32 skinMatrices[][3][4], u16* indices, u32 a, u32 b);
++void DOVARenderSkin(Gap800B993CObj* obj, f32 matrix[3][4], f32 skinMatrices[][3][4], u16* indices, u32 lightCount, va_list* lights);
+ void fn_800BC824(Gap800B993CObj* obj, s32 value);
+ void DOSetWorldMatrix(Gap800B993CObj* obj, f32 matrix[3][4]);
+ struct Gap800B993CPart;
+diff --git a/include/challenge/rep_0138.h b/include/challenge/rep_0138.h
+index ed1b0f00..e07139f3 100644
+--- a/include/challenge/rep_0138.h
++++ b/include/challenge/rep_0138.h
+@@ -6,12 +6,10 @@ void fn_80048C28(void);
+ void fn_80048C1C(void);
+ #include "Dolphin/GX/GXGeometry.h"
+ 
+-typedef struct Rep0138Model {
+-    /* 0x00 */ u8 _pad0[0x68];
+-    /* 0x68 */ struct Rep0138ModelData* data;
+-} Rep0138Model;
++typedef struct ChallengeModelPose Rep0138Model;
+ extern GXCullMode lbl_1_data_8C4;
+ #include "Dolphin/mtx.h"
++#include "C3/geometry_object.h"
+ typedef struct Rep0138Light Rep0138Light;
+ extern Rep0138Light* lbl_1_data_848[3];
+ void LITXForm(Rep0138Light* light, Mtx view);
+@@ -23,7 +21,7 @@ extern s32 lbl_1_bss_C4; /* disable face culling when set */
+ extern GXColor lbl_1_data_858;
+ void SetFogNoneAgain(void);
+ 
+-void fn_1_4E98(void);
++void fn_1_4E98(Gap800B993CObj* object, Mtx view);
+ void fn_1_54E0(Mtx view);
+ void fn_1_5540(void);
+ void fn_1_5544(GXTevStageID stage, GXIndTexStageID indirectStage, GXIndTexMtxID matrix,
+@@ -65,7 +63,7 @@ typedef struct ChallengePreviewState {
+         s16 meshCount;
+     };
+     u16 boneCount;
+-    u8 _pad22C[2];
++    s16 drawnParts;
+     s16 selection;
+     s8 mode;
+     s8 option;
+diff --git a/src/Unknown/gap_800B993C.c b/src/Unknown/gap_800B993C.c
+index dc73629b..7214b2dd 100644
+--- a/src/Unknown/gap_800B993C.c
++++ b/src/Unknown/gap_800B993C.c
+@@ -130,17 +130,17 @@ void GetColorFromQuant(void* color, u8 quant, u8* r, u8* g, u8* b, u8* a) {
+ // .text:0x800BC0C4 size:0x724
+ // TODO: remove pragma once LoadGeoPalette is decompiled (keeps stub from inlining)
+ #pragma dont_inline on
+-void DOVARender(Gap800B993CObj* obj, f32 matrix[3][4], u32 a, u32 b) {
++void DOVARender(Gap800B993CObj* obj, f32 matrix[3][4], u32 lightCount, va_list* lights) {
+     return;
+ }
+ 
+ #pragma dont_inline reset
+ 
+ // .text:0x800BC7E8 size:0x3C
+-void DOVARenderSkin(Gap800B993CObj* obj, f32 matrix[3][4], f32 skinMatrices[][3][4], u16* indices, u32 a, u32 b) {
++void DOVARenderSkin(Gap800B993CObj* obj, f32 matrix[3][4], f32 skinMatrices[][3][4], u16* indices, u32 lightCount, va_list* lights) {
+     lbl_803CC204 = skinMatrices;
+     lbl_803CC208 = indices;
+-    DOVARender(obj, matrix, a, b);
++    DOVARender(obj, matrix, lightCount, lights);
+     lbl_803CC204 = NULL;
+     lbl_803CC208 = NULL;
+ }
+diff --git a/src/challenge/rep_0138.c b/src/challenge/rep_0138.c
+index 351661af..57ef115e 100644
+--- a/src/challenge/rep_0138.c
++++ b/src/challenge/rep_0138.c
+@@ -305,9 +305,11 @@ static Mtx23 warpMatrix = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f}};
+ #pragma pool_data off
+ 
+ // .text:0x00004E98 size:0x648
+-void fn_1_4E98(void) {
++#pragma dont_inline on
++void fn_1_4E98(Gap800B993CObj* object, Mtx view) {
+     return;
+ }
++#pragma dont_inline reset
+ 
+ // .text:0x000054E0 size:0x60
+ void fn_1_54E0(Mtx view) {
+@@ -697,8 +699,104 @@ void fn_1_7280(void) {
+ #pragma pool_data off
+ 
+ // .text:0x000073B8 size:0x434
++s32 fn_800B7D3C(s32 index, const Vec bounds[8], const Mtx matrix);
++
++static inline void previewBounds(Gap800B993CObj* object, Vec* bounds) {
++    bounds[0].x = object->right;
++    bounds[0].y = object->top;
++    bounds[0].z = object->nearZ;
++    bounds[1].x = object->left;
++    bounds[1].y = object->top;
++    bounds[1].z = object->nearZ;
++    bounds[2].x = object->left;
++    bounds[2].y = object->top;
++    bounds[2].z = object->farZ;
++    bounds[3].x = object->right;
++    bounds[3].y = object->top;
++    bounds[3].z = object->farZ;
++    bounds[4].x = object->right;
++    bounds[4].y = object->bottom;
++    bounds[4].z = object->nearZ;
++    bounds[5].x = object->left;
++    bounds[5].y = object->bottom;
++    bounds[5].z = object->nearZ;
++    bounds[6].x = object->left;
++    bounds[6].y = object->bottom;
++    bounds[6].z = object->farZ;
++    bounds[7].x = object->right;
++    bounds[7].y = object->bottom;
++    bounds[7].z = object->farZ;
++}
++
+ void fn_1_73B8(Rep0138Model* model, s32 count, ...) {
+-    return;
++    Vec bounds[8];
++    Mtx matrix;
++    va_list args;
++    ChallengePreviewState* state;
++    ActLayout* data = model->layout;
++    ActGeoPalette* resource = data->geoPalettePtr;
++
++    MtxPtr world;
++    MtxPtr view;
++    s32 end, i;
++    if (lbl_1_data_8C8 == 1) {
++        memset(lbl_1_bss_2E0, 0, 512);
++        lbl_1_data_8C8 = 0;
++    } else if (lbl_1_data_8C8 == 2) {
++        memset(lbl_1_bss_2E0, 1, 512);
++        lbl_1_data_8C8 = 0;
++    }
++    state = &lbl_1_common_bss_472B4;
++    end = data->totalBones;
++    state->drawnParts = 0;
++    if (state->selection < 0) i = 0;
++    else { i = state->selection; end = i + 1; }
++    world = model->transform;
++    view = model->view;
++    for (; i < end; i++) {
++        u16 index;
++        Gap800B993CObj* object;
++        if (lbl_1_bss_2E0[i]) continue;
++        index = data->bones[i].geoFileID;
++        if (index == 0xFFFF) continue;
++        if (data->bones[i].drawFlags & 1) GXSetZMode(GX_FALSE, GX_ALWAYS, GX_TRUE);
++        else GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
++        switch (data->bones[i].drawFlags & 6) {
++        case 2: GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR); break;
++        case 4: GXSetBlendMode(GX_BM_BLEND, GX_BL_DSTCOL, GX_BL_ZERO, GX_LO_CLEAR); break;
++        default: GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR); break;
++        }
++        object = resource->descriptorArray[index].object;
++        CTRLBuildMatrix(&data->bones[i].orientationCtrl->control, object->worldMatrix);
++        PSMTXConcat(world, object->worldMatrix, object->worldMatrix);
++        PSMTXConcat(view, object->worldMatrix, matrix);
++        previewBounds(object, bounds);
++        if (fn_800B7D3C(0, bounds, matrix)) {
++            state->drawnParts++;
++            va_start(args, count);
++            DOVARender(object, view, count, &args);
++            va_end(args);
++        }
++    }
++    if (lbl_1_bss_C1) {
++        s32 j = state->selection;
++        s32 limit = data->totalBones;
++        if (j < 0) j = 0;
++        else limit = j + 1;
++        for (; j < limit; j++) {
++            Gap800B993CObj* object;
++            u16 index;
++            if (lbl_1_bss_2E0[j]) continue;
++            index = data->bones[j].geoFileID;
++            if (index == 0xFFFF) continue;
++            object = resource->descriptorArray[index].object;
++            CTRLBuildMatrix(&data->bones[j].orientationCtrl->control, object->worldMatrix);
++            PSMTXConcat(world, object->worldMatrix, object->worldMatrix);
++            PSMTXConcat(view, object->worldMatrix, matrix);
++            previewBounds(object, bounds);
++            if (fn_800B7D3C(0, bounds, matrix)) fn_1_4E98(object, view);
++        }
++    }
+ }
+ 
+ // .text:0x000077EC size:0x5C
+diff --git a/include/C3/geometry_object.h b/include/C3/geometry_object.h
+new file mode 100644
+index 00000000..eb285ed2
+--- /dev/null
++++ b/include/C3/geometry_object.h
+@@ -0,0 +1,17 @@
++#ifndef C3_GEOMETRY_OBJECT_H
++#define C3_GEOMETRY_OBJECT_H
++
++#include "mssbTypes.h"
++#include <stdarg.h>
++
++typedef struct Gap800B993CObj {
++    u8 _pad0[0x18];
++    /* 0x18 */ f32 worldMatrix[3][4];
++    u8 _pad48[0x8];
++    /* 0x50 */ s32 unk50;
++    /* 0x54 */ f32 left, right, bottom, top, nearZ, farZ;
++} Gap800B993CObj;
++
++void DOVARender(Gap800B993CObj* object, f32 view[3][4], u32 lightCount, va_list* lights);
++
++#endif

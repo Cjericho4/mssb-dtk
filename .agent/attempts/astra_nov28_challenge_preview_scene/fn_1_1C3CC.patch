@@ -1,0 +1,128 @@
+diff --git a/include/challenge/rep_74A0.h b/include/challenge/rep_74A0.h
+index 70d71349..b13c0dc5 100644
+--- a/include/challenge/rep_74A0.h
++++ b/include/challenge/rep_74A0.h
+@@ -94,13 +94,24 @@ typedef struct ChallengeModelGroup {
+     u8 _pad0[6];
+     u16 count;
+ } ChallengeModelGroup;
++typedef struct ChallengeOrbitCamera {
++    Mtx matrix;
++    u16 pitch, yaw;
++    f32 strafe, forward;
++    Vec target, center;
++} ChallengeOrbitCamera;
+ typedef struct ChallengeSelection {
+     u16 selected;
+     u8 group;
+     u8 _pad3[3];
+     u8 alpha, blue, green, red;
+-    u8 _padA[0x182];
+-    Mtx matrix;
++    u8 _padA[2];
++    Rep74A0State lighting;
++    u8 _pad64[0x18C - 0x64];
++    union {
++        Mtx matrix;
++        ChallengeOrbitCamera camera;
++    };
+ } ChallengeSelection;
+ extern ChallengeSelection lbl_1_bss_69F0;
+ void fn_800B2C88(ChallengeModelGroup* model, u16 index, Mtx matrix);
+@@ -113,6 +124,17 @@ void fn_1_1B2C8(void);
+ void fn_1_1B424(void);
+ void fn_1_1B6BC(void);
+ void fn_1_1B7DC(void);
++typedef struct ChallengePreviewList { u32 words[2]; } ChallengePreviewList;
++typedef struct ChallengePreviewData {
++    u8 _pad0[0x260];
++    ChallengePreviewList objects[2], overlays[2];
++    u32 unk280;
++    Vec up, rotation;
++} ChallengePreviewData;
++extern ChallengePreviewData lbl_1_data_F888;
++void fn_800A7D4C(s32 mode, ChallengePreviewList* list);
++void makeLookAtMatrix(Mtx matrix, const Vec* eye, const Vec* up, const Vec* target);
++extern u8 lbl_803CBBC0;
+ void fn_1_1C3CC(void);
+ void fn_1_1C8C0(void);
+ void fn_1_1CBE4(void);
+diff --git a/src/challenge/rep_74A0.c b/src/challenge/rep_74A0.c
+index 6c7d3e68..9923ffaa 100644
+--- a/src/challenge/rep_74A0.c
++++ b/src/challenge/rep_74A0.c
+@@ -549,8 +549,73 @@ void fn_1_1B7DC(void) {
+ }
+ 
+ // .text:0x0001C3CC size:0x4F4
++extern const f32 lbl_1_rodata_752C, lbl_1_rodata_7530, lbl_1_rodata_7534, lbl_1_rodata_7538, lbl_1_rodata_753C, lbl_1_rodata_7540;
++/* Move the selected model or orbit its preview camera, then queue its render lists. */
++extern const f32 lbl_1_rodata_75CC, lbl_1_rodata_75D0, lbl_1_rodata_75E0, lbl_1_rodata_75E4, lbl_1_rodata_75E8, lbl_1_rodata_75EC;
++extern const Vec lbl_1_rodata_74F4;
++
++static inline void updateModelPreviewCamera(ChallengeOrbitCamera* camera, ChallengePreviewData* data) {
++    Mtx combined, yaw, pitch;
++    Vec angles;
++    Vec offset = lbl_1_rodata_74F4;
++    f32 sine, cosine;
++    if (!(lbl_803C77B8.buttons & 0x10)) {
++        camera->center.y += lbl_803C77B8.axes.bytes[5] * lbl_1_rodata_75E8;
++        camera->pitch -= (s8)lbl_803C77B8.axes.bytes[3];
++        camera->yaw += (s8)lbl_803C77B8.axes.bytes[2];
++        camera->strafe = (s8)lbl_803C77B8.axes.bytes[0] / lbl_1_rodata_75E0;
++        camera->forward = (s8)lbl_803C77B8.axes.bytes[1] * lbl_1_rodata_75E4;
++        camera->center.y -= lbl_803C77B8.axes.bytes[4] * lbl_1_rodata_75E8;
++    }
++    angles.x = camera->pitch;
++    angles.y = camera->yaw;
++    angles.z = 0.0f;
++    PSVECScale(&angles, lbl_1_rodata_75EC, &angles);
++    PSMTXRotRad(pitch, 'X', angles.x);
++    PSMTXRotRad(yaw, 'Y', angles.y);
++    sine = yaw[0][2];
++    cosine = yaw[0][0];
++    PSMTXConcat(yaw, pitch, combined);
++    {
++    Vec* target = &camera->target;
++    PSMTXMultVec(combined, &offset, target);
++    camera->center.x += camera->forward * sine - camera->strafe * cosine;
++    camera->center.z += camera->forward * cosine + camera->strafe * sine;
++    camera->target.y += camera->center.y;
++    camera->target.z += camera->center.z;
++    target->x += camera->center.x;
++    makeLookAtMatrix((MtxPtr)camera, &camera->center, &data->up, target);
++    }
++}
++
+ void fn_1_1C3CC(void) {
+-    return;
++    Mtx44 projection;
++    ChallengeScene* scene = (ChallengeScene*)lbl_803CC1B8;
++    ChallengePreviewData* data = &lbl_1_data_F888;
++    ChallengeSelection* state = &lbl_1_bss_69F0;
++    C_MTXFrustum(projection, lbl_1_rodata_752C, lbl_1_rodata_7530, lbl_1_rodata_7534, lbl_1_rodata_7538, lbl_1_rodata_753C, lbl_1_rodata_7540);
++    GXSetProjection(projection, GX_PERSPECTIVE);
++    fn_1_1B7DC();
++    if (scene->bytes[3]) {
++        AnimationStruct* model = &g_hugeAnimStruct.fielderStructs[((ChallengeScene*)lbl_803CC1B8)->bytes[0]];
++        model->unk34.x += (s8)lbl_803C77B8.axes.bytes[0] / lbl_1_rodata_75CC;
++        model->unk34.y += lbl_803C77B8.axes.bytes[5] / lbl_1_rodata_75CC;
++        model->unk34.y -= lbl_803C77B8.axes.bytes[4] / lbl_1_rodata_75CC;
++        model->unk34.z += (s8)lbl_803C77B8.axes.bytes[1] / lbl_1_rodata_75CC;
++        model->unk40.x = data->rotation.x - (s8)lbl_803C77B8.axes.bytes[3] * lbl_1_rodata_75D0;
++        model->unk40.y = data->rotation.y - (s8)lbl_803C77B8.axes.bytes[2] * lbl_1_rodata_75D0;
++        data->rotation.y = model->unk40.y;
++        data->rotation.x = model->unk40.x;
++        model->unk40.z = data->rotation.z;
++    } else {
++        updateModelPreviewCamera(&state->camera, data);
++    }
++    PSMTXCopy(state->camera.matrix, state->lighting.lightMatrix);
++    state->group = scene->bytes[0];
++    fn_800A7D4C(0, &data->objects[lbl_803CBBC0]);
++    if (scene->bytes[2] != 2) fn_800A7D4C(0, &data->overlays[lbl_803CBBC0]);
++    fn_1_1D110();
++    if (scene->byte18) fn_1_1A3B4();
+ }
+ 
+ // .text:0x0001C8C0 size:0x324

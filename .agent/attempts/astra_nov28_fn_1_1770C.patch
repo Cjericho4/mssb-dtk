@@ -1,0 +1,139 @@
+fn_1_1770C — Dispatches the current animation menu and queues projection and bounds passes. Native match 95.23% after isolating the render tables.
+Base: e5174c66
+
+diff --git a/include/Unknown/gap_80039AA8.h b/include/Unknown/gap_80039AA8.h
+--- a/include/Unknown/gap_80039AA8.h
++++ b/include/Unknown/gap_80039AA8.h
+@@ -48,24 +48,7 @@
+ extern Gap80039AA8Table lbl_800F7AE0; /* shadow pass: the captured frame as a texture */
+ extern u8 lbl_803CB828[3];
+ extern f32 lbl_803CB82C; /* height given to a mark's `along` vector (-0.001) */
+-typedef struct Gap80039AA8Screen {
+-    /* 0x0 */ f32 unk0;
+-    u8 _pad4[0x4];
+-    /* 0x8 */ f32 unk8;
+-    /* 0xC */ f32 unkC;
+-    /* 0x10 */ u16 unk10;
+-    /* 0x12 */ u16 unk12;
+-    /* 0x14 */ u16 unk14;
+-    u8 _pad16;
+-    /* 0x17 */ u8 unk17;
+-    u8 _pad18[2];
+-    /* 0x1A */ u8 unk1A;
+-    /* 0x1B */ u8 unk1B;
+-    /* 0x1C */ u8 unk1C;
+-    /* 0x1D */ u8 unk1D;
+-    u8 _pad1E[2];
+-} Gap80039AA8Screen;
+-extern Gap80039AA8Screen lbl_803C5090;
++#include "game/screen_effect.h"
+
+ extern void (*lbl_803CBCA8)(void); /* called for display state 3, when set */
+ extern s32 lbl_803CBCB0;
+@@ -88,7 +71,6 @@
+ extern u8 lbl_803CBBC0; /* index of the entry in use */
+ void fn_800A7D4C(s32 kind, void* record);
+ void fn_8003A1D0(void);
+-void fn_8003A2C0(void);
+ void fn_8003A2EC(void);
+ typedef f32 Gap80039AA8Mtx[3][4]; /* Mtx */
+ void fn_8003A37C(Gap80039AA8Mtx texMtx, s32* tevStage, s32* texCoord, s32* texMap, u8* numTevStages, u8* numTexGens);
+diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
+--- a/include/challenge/rep_0610.h
++++ b/include/challenge/rep_0610.h
+@@ -181,7 +181,7 @@
+ extern ChallengeViewState lbl_1_bss_30C0;
+ extern s32 lbl_1_bss_30BC;
+ extern u8 lbl_803CBBC0;
+-void fn_800A7D4C(s32 mode, ChallengeView* view);
++void fn_800A7D4C(s32 mode, void* record);
+ void fn_1_CB9C(s32 reset);
+ void fn_1_CC24(void);
+ typedef struct ChallengeTiming {
+diff --git a/include/game/screen_effect.h b/include/game/screen_effect.h
+new file mode 100644
+--- /dev/null
++++ b/include/game/screen_effect.h
+@@ -0,0 +1,26 @@
++#ifndef GAME_SCREEN_EFFECT_H
++#define GAME_SCREEN_EFFECT_H
++
++#include "mssbTypes.h"
++
++typedef struct Gap80039AA8Screen {
++    /* 0x0 */ f32 unk0;
++    /* 0x4 */ f32 unk4;
++    /* 0x8 */ f32 unk8;
++    /* 0xC */ f32 unkC;
++    /* 0x10 */ u16 unk10;
++    /* 0x12 */ u16 unk12;
++    /* 0x14 */ u16 unk14;
++    u8 _pad16;
++    /* 0x17 */ u8 unk17;
++    u8 _pad18[2];
++    /* 0x1A */ u8 unk1A;
++    /* 0x1B */ u8 unk1B;
++    /* 0x1C */ u8 unk1C;
++    /* 0x1D */ u8 unk1D;
++    u8 _pad1E[2];
++} Gap80039AA8Screen;
++extern Gap80039AA8Screen lbl_803C5090;
++void fn_8003A2C0(void);
++
++#endif
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -1543,9 +1543,48 @@
+ }
+
+ // .text:0x0001770C size:0x248
++#include "game/screen_effect.h"
++#pragma pool_data on
++static inline void submitAnimationPreview(ChallengeView passes[2], Mtx view, s32 priority) {
++    PSMTXCopy(view, passes[lbl_803CBBC0].matrix);
++    fn_800A7D4C(priority, &passes[lbl_803CBBC0]);
++}
++
++/* Update the actor preview, then queue its camera and overlay passes. */
+ void fn_1_1770C(void) {
+-    return;
+-}
++    MtxPtr view;
++    s32 enabled;
++    previewMenuCallbacks[lbl_1_bss_5F71]();
++    enabled = 0;
++    if (lbl_1_bss_5F71 && (!previewPaused || 0.0f != previewFrame))
++        enabled = 1;
++    lbl_1_bss_3215 = enabled;
++    if (previewAnimationCounter == 1) {
++        fn_800B0A5C_insertQueue(fn_1_107B8, 0xFF);
++        previewAnimationCounter = 2;
++    }
++    fn_1_179CC();
++    view = lbl_1_bss_68FC.view;
++    PSMTXCopy(lbl_1_bss_67E0.view, view);
++    fn_1_129D0();
++    submitAnimationPreview(lbl_1_data_AAC4, view, 7);
++    if (lbl_1_bss_3070.drawOverlay)
++        fn_800A7D4C(7, &lbl_1_data_AB34[lbl_803CBBC0]);
++    submitAnimationPreview(lbl_1_data_AA54, view, 7);
++    if (lbl_1_data_1E18.showBounds) {
++        submitAnimationPreview(previewBounds, view, 9);
++    }
++    lbl_803C5090.unk1D = 1;
++    lbl_803C5090.unk0 = 1.0f;
++    lbl_803C5090.unk4 = 1.0f;
++    lbl_803C5090.unk17 = 255;
++    lbl_803C5090.unk8 = 0.0f;
++    lbl_803C5090.unkC = 0.0f;
++    lbl_803C5090.unk14 = 448;
++    fn_8003A2C0();
++    fn_800A7D4C(0, &previewProjection[lbl_803CBBC0]);
++}
++#pragma pool_data off
+
+ // .text:0x00017954 size:0x78
+ void fn_1_17954(ChallengePreviewCommand* command) {
+
+End of draft.

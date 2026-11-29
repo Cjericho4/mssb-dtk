@@ -4,6 +4,7 @@
 #include "Dolphin/ppcarch.h"
 #include "stl/string.h"
 #include "game/line_physics.h"
+#include "challenge/rep_7730_preview.inc"
 extern u32 lbl_1_data_104DC[6];
 
 typedef struct ChallengeWaveCamera {
@@ -47,7 +48,7 @@ Mtx44 lbl_1_bss_47010;
 #pragma cplusplus off
 
 // .text:0x0001D694 size:0x2B0
-void fn_1_1D694(void) {
+void fn_1_1D694(ChallengeTextureDraw* draw) {
     return;
 }
 
@@ -135,7 +136,7 @@ void fn_1_1DA54(void) {
 // .text:0x0001DCE4 size:0x64
 void fn_1_1DCE4(void) {
     DrawingSceneStruct* scene = lbl_803CC1B8;
-    scene->unk14 = ARAMTransfer(&lbl_1_data_10674, 0, 0, 0);
+    scene->unk14 = ARAMTransfer(&lbl_1_data_10674[0].transfer, 0, 0, 0);
     lbl_803CC1B8->aFunctionPointer = fn_1_1DA54;
 }
 
@@ -209,7 +210,7 @@ f32 fn_1_1DE50(void) {
 }
 
 // .text:0x0001DE5C size:0x4
-void fn_1_1DE5C(void) {
+void fn_1_1DE5C(s16 unused) {
     return;
 }
 
@@ -452,12 +453,12 @@ void fn_1_1F418(ChallengeRenderSettings* settings) {
 }
 
 // .text:0x0001F618 size:0x2E8
-void fn_1_1F618(void) {
+void fn_1_1F618(ChallengeRenderSettings* settings) {
     return;
 }
 
 // .text:0x0001F900 size:0x478
-void fn_1_1F900(void) {
+void fn_1_1F900(ChallengeRenderSettings* settings) {
     return;
 }
 
@@ -543,7 +544,6 @@ typedef struct ChallengeTextureLoadScene {
     u8 _pad1C[5];
     u8 phase;
 } ChallengeTextureLoadScene;
-extern CompressedDiskRead lbl_1_data_10518;
 static inline u8 initializePreviewTexture(StaC4TexDesc* desc, GXTexObj* texture, GXTlutObj* palette, u32 paletteName) {
     GXBool mipmap = desc->minLOD != desc->maxLOD;
     if (desc->tlut != NULL) {
@@ -587,7 +587,7 @@ void fn_1_2004C(void) {
     indices[8] = lbl_1_rodata_77B4.values[8];
     switch (scene->phase) {
     case 0:
-        scene->file = ARAMTransfer(&lbl_1_data_10518, 0, 0, 0);
+        scene->file = ARAMTransfer(&lbl_1_data_10518[0].transfer, 0, 0, 0);
         scene->phase++;
         break;
     case 1:
@@ -622,7 +622,7 @@ void fn_1_2004C(void) {
 void fn_1_202A4(void) {
     ChallengeScene* scene = (ChallengeScene*)lbl_803CC1B8;
     fn_80048C1C();
-    lbl_1_data_10508[scene->bytes[12]](scene);
+    lbl_1_data_10508[scene->bytes[12]]((ChallengeRenderSettings*)scene);
     if (lbl_803C77B8.held & 0x200) {
         union { GXColor color; u32 rgba; } clear;
         clear.rgba = 0x11775500;
@@ -641,7 +641,7 @@ void fn_1_202A4(void) {
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetNumChans(1);
     GXSetNumTexGens(1);
-    lbl_1_data_10510[scene->bytes[12]](scene);
+    lbl_1_data_10510[scene->bytes[12]]((ChallengeRenderSettings*)scene);
     fn_80048C28();
 }
 
@@ -897,7 +897,7 @@ void fn_1_20F8C(void) {
     switch (lbl_803CC1B8->loadingState) {
     case 0:
         if (lbl_803C6CF8.allowLoad == 1) {
-            item->unk14 = ARAMTransfer(&lbl_1_data_104F4, 0, 0, 0);
+            item->unk14 = ARAMTransfer(&lbl_1_data_104F4.transfer, 0, 0, 0);
             lbl_803CC1B8->loadingState++;
         }
         break;
@@ -1032,20 +1032,9 @@ void fn_1_225B8(void) {
 }
 
 // .text:0x00022644 size:0x230
-void fn_1_22644(void) {
-    return;
-}
-
-// .text:0x00022874 size:0x580
-void fn_1_22874(void) {
-    return;
-}
-
-// .text:0x00022DF4 size:0x158
-/* Initial point mass and extent are 0.01 and 20. */
-extern const f32 lbl_1_rodata_77F8, lbl_1_rodata_7854;
+extern const f32 lbl_1_rodata_77D8, lbl_1_rodata_77E4, lbl_1_rodata_77F8, lbl_1_rodata_7804, lbl_1_rodata_7854, lbl_1_rodata_7858, lbl_1_rodata_785C, lbl_1_rodata_7860, lbl_1_rodata_7864, lbl_1_rodata_7868;
 #pragma pool_data on
-void fn_1_22DF4(ChallengeLineScene* scene) {
+static inline void setRopeDefaults(ChallengeLineScene* scene) {
     scene->mass = lbl_1_rodata_77F8;
     scene->extent = lbl_1_rodata_7854;
     scene->selected = 0;
@@ -1056,6 +1045,35 @@ void fn_1_22DF4(ChallengeLineScene* scene) {
     scene->showCurve = 0;
     fn_80038E2C(&lbl_1_bss_6FB8);
     initializePreviewRope(scene);
+}
+
+/* Set up the camera and the ten-point rope preview. */
+void fn_1_22644(void) {
+    ChallengeLineScene* scene = (ChallengeLineScene*)lbl_803CC1B8;
+    fn_800AD038(lbl_80366158.unk8);
+    scene->selected = 0;
+    setRopeDefaults((ChallengeLineScene*)lbl_803CC1B8);
+    lbl_1_bss_43EE0.eye.x = lbl_1_rodata_77D8;
+    lbl_1_bss_43EE0.eye.y = lbl_1_rodata_77D8;
+    lbl_1_bss_43EE0.eye.z = lbl_1_rodata_7804;
+    lbl_1_bss_43EE0.target.x = lbl_1_rodata_77D8;
+    lbl_1_bss_43EE0.target.y = lbl_1_rodata_77D8;
+    lbl_1_bss_43EE0.target.z = lbl_1_rodata_77D8;
+    C_MTXFrustum(lbl_1_bss_47010, lbl_1_rodata_7858, lbl_1_rodata_785C, lbl_1_rodata_7860, lbl_1_rodata_7864, lbl_1_rodata_77E4, lbl_1_rodata_7868);
+    lbl_803CC1B8->aFunctionPointer = fn_1_225B8;
+}
+#pragma pool_data off
+
+// .text:0x00022874 size:0x580
+void fn_1_22874(void) {
+    return;
+}
+
+// .text:0x00022DF4 size:0x158
+/* Initialize the point mass, extent, and drawing controls for a new rope. */
+#pragma pool_data on
+void fn_1_22DF4(ChallengeLineScene* scene) {
+    setRopeDefaults(scene);
 }
 #pragma pool_data off
 

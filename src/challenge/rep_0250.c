@@ -1,11 +1,11 @@
 #include "challenge/rep_0250.h"
-extern ChallengeLayoutConfig lbl_1_data_BC8;
+#include "challenge/rep_0250_data.inc"
 /* The owning gap_80035DD4.h still declares a void stub; this call takes four arguments. */
 void fn_8003664C(u8 id, s32 slot, u16 glyph, s32 position);
 
 // .text:0x00008CD4 size:0xE8
 void fn_1_8CD4(void) {
-    ChallengeLayoutPosition* position = fn_80035F20(lbl_1_data_CC8.id, 1, lbl_1_bss_2FAC, (s16)(lbl_1_bss_2FAC + 2));
+    ChallengeLayoutPosition* position = fn_80035F20(lbl_1_data_CC8[0].id, 1, lbl_1_bss_2FAC, (s16)(lbl_1_bss_2FAC + 2));
     lbl_80371C30[lbl_1_bss_2FCC->unkIndex].obj->pos.x = position->x;
     lbl_80371C30[lbl_1_bss_2FCC->unkIndex].obj->pos.y = position->y;
     fn_80035ED0(1);
@@ -25,7 +25,7 @@ void fn_1_8DBC(void) {
                 state->loaded = 1;
                 return;
             } else {
-                ChallengeLayoutPosition* position = fn_80035F20(lbl_1_data_CC8.id, 1, state->index, (s16)(state->index + 2));
+                ChallengeLayoutPosition* position = fn_80035F20(lbl_1_data_CC8[0].id, 1, state->index, (s16)(state->index + 2));
                 lbl_80371C30[state->item->unkIndex].obj->pos.x = position->x;
                 lbl_80371C30[state->item->unkIndex].obj->pos.y = position->y;
                 fn_80035ED0(1);
@@ -53,9 +53,9 @@ void fn_1_8F34(void) {
         return;
     }
     state->item = scene;
-    fn_80034E20(scene, &lbl_1_data_CC8);
+    fn_80034E20(scene, lbl_1_data_CC8);
     if (state->mode == 1 || state->mode == 3) {
-        ChallengeLayoutPosition* position = fn_80035F20(lbl_1_data_CC8.id, 1, state->index, (s16)(state->index + 2));
+        ChallengeLayoutPosition* position = fn_80035F20(lbl_1_data_CC8[0].id, 1, state->index, (s16)(state->index + 2));
         lbl_80371C30[scene->unkIndex].obj->pos.x = position->x;
         lbl_80371C30[scene->unkIndex].obj->pos.y = position->y;
         fn_80035ED0(1);
@@ -79,15 +79,15 @@ void fn_1_90B8(void) {
 /* Display the thousands, hundreds, and tens digits in the challenge numeric layout. */
 void fn_1_90E4(s32 value) {
     fn_80034CEC((u32)lbl_1_bss_2FCC);
-    fn_80034E20(lbl_1_bss_2FCC, &lbl_1_data_BC8);
+    fn_80034E20(lbl_1_bss_2FCC, lbl_1_data_BC8);
     lbl_80371C30[lbl_1_bss_2FCC->unkIndex].obj->field_0x5C = 0x80000;
-    fn_8003664C(lbl_1_data_BC8.id, 0, value / 1000 + 10, 4);
+    fn_8003664C(lbl_1_data_BC8[0].id, 0, value / 1000 + 10, 4);
     value %= 1000;
     lbl_80371C30[lbl_1_bss_2FCC->unkIndex + 1].obj->field_0x5C = 0xC0000;
-    fn_8003664C(lbl_1_data_BC8.id, 1, value / 100 + 10, 5);
+    fn_8003664C(lbl_1_data_BC8[0].id, 1, value / 100 + 10, 5);
     value %= 100;
     lbl_80371C30[lbl_1_bss_2FCC->unkIndex + 2].obj->field_0x5C = 0x100000;
-    fn_8003664C(lbl_1_data_BC8.id, 2, value / 10 + 10, 6);
+    fn_8003664C(lbl_1_data_BC8[0].id, 2, value / 10 + 10, 6);
 }
 
 // .text:0x00009290 size:0xF0
@@ -232,6 +232,121 @@ void fn_1_97E4(void) {
 }
 
 // .text:0x00009AB0 size:0x3F0
-void fn_1_9AB0(void) {
-    return;
+#include "challenge/gap_85A8.h"
+void fn_800111B4(ChallengeLayoutArchive* archive);
+s32 fn_80035838(void* descriptor, u8 resourceID);
+#pragma pool_data on
+static inline void refreshCountdown(ChallengeLayoutState* state, s32 value) {
+    fn_80034CEC((u32)state->item);
+    fn_80034E20(state->item, lbl_1_data_BC8);
+    lbl_80371C30[state->item->unkIndex].obj->field_0x5C = 0x80000;
+    fn_8003664C(lbl_1_data_BC8[0].id, 0, value / 1000 + 10, 4);
+    value %= 1000;
+    lbl_80371C30[state->item->unkIndex + 1].obj->field_0x5C = 0xC0000;
+    fn_8003664C(lbl_1_data_BC8[0].id, 1, value / 100 + 10, 5);
+    value %= 100;
+    lbl_80371C30[state->item->unkIndex + 2].obj->field_0x5C = 0x100000;
+    fn_8003664C(lbl_1_data_BC8[0].id, 2, value / 10 + 10, 6);
 }
+
+static inline void resetLayoutFlags(void) {
+    s32 i;
+    lbl_1_common_bss_47698.count = 0;
+    i = 10;
+    do {
+        lbl_1_common_bss_47698.flags[i] = 0;
+    } while (--i != 0);
+    lbl_1_common_bss_47698.active = 0;
+}
+
+/* Load each layout resource before dispatching the selected preview mode. */
+void fn_1_9AB0(void) {
+    DrawingSceneStruct* scene;
+    ChallengeLayoutState* state = &lbl_1_bss_2FA8;
+    scene = lbl_803CC1B8;
+    switch (scene->loadingState) {
+    case 0:
+        fn_800111B4(&layoutArchive);
+        state->archiveEntries = layoutArchive.messages.entries;
+        resetLayoutFlags();
+        scene->unk1a_hi = 0;
+        state->loadIndex = 0;
+        state->selected = 0;
+        state->mode = 0;
+        state->field9 = 1;
+        state->field28 = 0;
+        lbl_803CC1B8->loadingState = 1;
+        break;
+    case 1:
+        /* Retail submits one more address after the eleven disk descriptors, at lbl_1_data_FBC. */
+        if (state->loadIndex > 11) {
+            scene->loadingState = 2;
+        } else if (fn_80035838(&layoutResources[state->loadIndex], (u8)state->loadIndex)) {
+            state->loadIndex++;
+        }
+        break;
+    case 2:
+        fn_1_97E4();
+        switch ((s8)state->selected) {
+        case 0:
+            if (!state->field28) {
+                state->field28 = 1;
+            } else {
+                if (state->mode == 1) {
+                    s32 value;
+                    if (--countdown < 0) {
+                        countdown = 3000;
+                    }
+                    value = countdown;
+                    if (value % 10 == 0) {
+                        refreshCountdown(state, value);
+                    }
+                }
+                state->field28 = 2;
+            }
+            break;
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+            if (!state->field28) {
+                state->field28 = 1;
+            } else {
+                if (state->field28 == 1) {
+                    fn_800B0A5C_insertQueue(fn_1_973C, 2);
+                }
+                state->field28 = 2;
+            }
+            break;
+        case 11:
+            if (!state->field28) {
+                state->field28 = 1;
+            } else {
+                state->field28 = 2;
+            }
+            break;
+        case 10:
+            if (!state->field28) {
+                state->field28 = 1;
+            } else {
+                if (state->field28 == 1) {
+                    /* Both original mode branches enqueue the same animated preview. */
+                    if (state->mode == 1 || state->mode == 3) {
+                        fn_800B0A5C_insertQueue(fn_1_8F34, 2);
+                    } else {
+                        fn_800B0A5C_insertQueue(fn_1_8F34, 2);
+                    }
+                }
+                state->field28 = 2;
+            }
+            break;
+        }
+        break;
+    }
+}
+#pragma pool_data off

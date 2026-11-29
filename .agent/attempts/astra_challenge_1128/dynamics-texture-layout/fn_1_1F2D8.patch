@@ -1,0 +1,41 @@
+diff --git a/src/challenge/rep_7730.c b/src/challenge/rep_7730.c
+index d969e248..a6715d22 100644
+--- a/src/challenge/rep_7730.c
++++ b/src/challenge/rep_7730.c
+@@ -393,9 +393,35 @@ void fn_1_1F23C(Rep7730Unk6BF4* camera) {
+ }
+ 
+ // .text:0x0001F2D8 size:0x140
++extern const f32 lbl_1_rodata_780C, lbl_1_rodata_7810, lbl_1_rodata_77E4, lbl_1_rodata_77D8;
++/* Reset the dynamics preview, its camera, and the four display offsets. */
++#pragma pool_data on
+ void fn_1_1F2D8(void) {
+-    return;
++    Rep7730Unk6BF4* simulation = &lbl_1_bss_6BF4;
++    Rep7730Values* offsets = &lbl_1_bss_6BE4;
++    fn_1_273D8(&lbl_1_bss_6D48);
++    lbl_803CC1B8->aFunctionPointer = fn_1_1F05C;
++    ((ChallengeScene*)lbl_803CC1B8)->flags2C = 0;
++    ((ChallengeScene*)lbl_803CC1B8)->mode28 = 0;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[0] = lbl_1_rodata_780C;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[1] = lbl_1_rodata_7810;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[2] = lbl_1_rodata_7810;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[3] = lbl_1_rodata_77E4;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[4] = lbl_1_rodata_77E4;
++    fn_800385F0(simulation, ((ChallengeScene*)lbl_803CC1B8)->parameters[0],
++                ((ChallengeScene*)lbl_803CC1B8)->parameters[1], ((ChallengeScene*)lbl_803CC1B8)->parameters[2],
++                ((ChallengeScene*)lbl_803CC1B8)->parameters[3]);
++    simulation->angle = -((ChallengeScene*)lbl_803CC1B8)->parameters[4];
++    simulation->time += lbl_1_rodata_780C;
++    ((ChallengeScene*)lbl_803CC1B8)->flags2C &= ~2;
++    ((ChallengeScene*)lbl_803CC1B8)->flags2C |= 2;
++    lbl_803CC1B8->loadingState = 0;
++    offsets->value0 = lbl_1_rodata_77D8;
++    offsets->value4 = lbl_1_rodata_77D8;
++    offsets->value8 = lbl_1_rodata_77D8;
++    offsets->valueC = lbl_1_rodata_77D8;
+ }
++#pragma pool_data off
+ 
+ // .text:0x0001F418 size:0x200
+ /* Adjust four renderer settings and wrap the selected settings row. */

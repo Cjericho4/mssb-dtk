@@ -1,0 +1,99 @@
+diff --git a/src/challenge/rep_7730.c b/src/challenge/rep_7730.c
+index d6719c3e..8ea3de1e 100644
+--- a/src/challenge/rep_7730.c
++++ b/src/challenge/rep_7730.c
+@@ -12,7 +12,7 @@ typedef struct ChallengeWaveCamera {
+     u16 pitch, yaw;
+     f32 strafe, forward;
+     Vec target, eye;
+-    u8 _pad54[0x34];
++    u8 _pad54[4];
+ } ChallengeWaveCamera;
+ /* C tentative definitions are emitted in first-use order by MWCC.
+  * Keep the original BSS addresses by emitting these objects at their definitions. */
+@@ -38,6 +38,7 @@ f32 lbl_1_bss_74E0[128];
+ f32 lbl_1_bss_76E0[8192];
+ Vec lbl_1_bss_F6E0[160][112];
+ ChallengeWaveCamera lbl_1_bss_43EE0;
++static Mtx springView;
+ ChallengeLinePoint lbl_1_bss_43F68[100];
+ Gap80035DD4Physics lbl_1_bss_45868;
+ static u8 springWorkspace[0x1780];
+@@ -1201,9 +1202,8 @@ typedef struct ChallengeSpringScene {
+     f32 floorCorrection;
+     u16 stiffness, restLength, damping;
+     u16 friction, drag, strength, mass;
+-    u8 _pad26[2];
+-    u16 floor;
+-    u8 steps, count;
++    u16 limit, floor;
++    u8 steps, count, active;
+ } ChallengeSpringScene;
+ 
+ // .text:0x000247A0 size:0x11C
+@@ -1224,6 +1224,31 @@ void fn_1_248BC(void) {
+ 
+ // .text:0x00024A8C size:0x1C0
+ /* Apply the spring editor settings and lay out a fresh chain of points. */
++extern const f32 lbl_1_rodata_7808, lbl_1_rodata_7814, lbl_1_rodata_7868, lbl_1_rodata_78A4;
++extern const f32 lbl_1_rodata_78C4, lbl_1_rodata_78C8, lbl_1_rodata_78D4, lbl_1_rodata_78D8, lbl_1_rodata_78DC, lbl_1_rodata_78E0;
++static inline void initializeSpringPoints(void) {
++    ChallengeSpringScene* scene = (ChallengeSpringScene*)lbl_803CC1B8;
++    fn_80038E2C(&lbl_1_bss_45868);
++    lbl_1_bss_45868.restLength = scene->restLength;
++    lbl_1_bss_45868.floorCorrection = scene->floorCorrection;
++    lbl_1_bss_45868.stiffness = scene->stiffness * lbl_1_rodata_78C4;
++    lbl_1_bss_45868.damping = scene->damping * lbl_1_rodata_78C4;
++    lbl_1_bss_45868.floorFriction = scene->friction * lbl_1_rodata_78C4;
++    lbl_1_bss_45868.drag = scene->drag / lbl_1_rodata_78C8;
++    lbl_1_bss_45868.steps = scene->steps;
++    lbl_1_bss_45868.dt = lbl_1_rodata_77E4 / lbl_1_bss_45868.steps;
++    lbl_1_bss_45868.dtSq = lbl_1_bss_45868.dt * lbl_1_bss_45868.dt;
++    lbl_1_bss_45868.inverseTwoDt = lbl_1_rodata_77E4 / (lbl_1_rodata_780C * lbl_1_bss_45868.dt);
++    if (lbl_803C77B8.buttons & 0x40) {
++        lbl_1_bss_45868.steps = 1;
++    }
++    {
++        f32 mass = scene->mass;
++        mass *= 0.015625f;
++        fn_80038CD0(scene->count, &lbl_1_bss_45868, lbl_1_bss_43F68, lbl_1_rodata_7808, mass);
++    }
++}
++
+ void fn_1_24A8C(void) {
+     ChallengeSpringScene* scene = (ChallengeSpringScene*)lbl_803CC1B8;
+     fn_80038E2C(&lbl_1_bss_45868);
+@@ -1323,9 +1348,32 @@ void fn_1_25064(void) {
+ }
+ 
+ // .text:0x00025C68 size:0x330
++/* Set up the spring editor camera, initialize its points, and start the interactive task. */
++#pragma pool_data on
+ void fn_1_25C68(void) {
+-    return;
++    ChallengeSpringScene* scene = (ChallengeSpringScene*)lbl_803CC1B8;
++    union { GXColor color; u32 rgba; } clear;
++    clear.rgba = 0;
++    GXSetCopyClear(clear.color, 0xFFFFFF);
++    C_MTXFrustum(lbl_1_bss_47010, lbl_1_rodata_78D4, lbl_1_rodata_78D8, lbl_1_rodata_78DC, lbl_1_rodata_78E0, lbl_1_rodata_77E4, lbl_1_rodata_7868);
++    C_MTXLookAt(springView, &previewSpringEye, &previewSpringUp, &previewSpringTarget);
++    scene->stiffness = lbl_1_rodata_78A4 * previewSpringStiffness;
++    scene->damping = lbl_1_rodata_78A4 * previewSpringDamping;
++    scene->restLength = previewSpringRestLength;
++    scene->friction = 32;
++    scene->steps = previewSpringSteps;
++    scene->strength = 10;
++    scene->count = 20;
++    scene->drag = lbl_1_rodata_78A4 * previewSpringDrag;
++    scene->mass = lbl_1_rodata_78A4 * previewSpringMass;
++    scene->floorCorrection = lbl_1_rodata_7814;
++    scene->limit = 100;
++    scene->floor = 10;
++    initializeSpringPoints();
++    lbl_803CC1B8->aFunctionPointer = fn_1_25064;
++    scene->active = 0;
+ }
++#pragma pool_data off
+ 
+ // .text:0x00025F98 size:0x824
+ void fn_1_25F98(void) {

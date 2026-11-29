@@ -9,7 +9,7 @@ void fn_1_26AF8(void) {
     scene->byte21 = 0;
     scene->byte1F = 0;
     scene->byte22 = 0;
-    while (lbl_1_data_FB98[scene->byte1F].data != NULL) {
+    while (lbl_1_data_FB98[scene->byte1F].desc.flags != 0) {
         scene->byte1F++;
     }
     fn_80035A00();

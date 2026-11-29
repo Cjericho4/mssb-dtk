@@ -119,7 +119,14 @@ typedef struct AnimationStruct {
     AnimRingInfo* ring; /* 0x04 */
     struct MenusAnimationAux* aux; /* 0x08 */
     struct AnimModelData* field3_0xc; /* 0x0C */
-    AnimSlotTable* slots[9]; /* 0x10 */
+    union { /* 0x10 */
+        AnimSlotTable* slots[9];
+        struct {
+            struct ANIMBank* animationBanks[7];
+            struct ChallengePreviewAux* previewAux;
+            void* _unknown30;
+        };
+    };
     VecXYZ unk34;       /* 0x34 */
     VecXYZ unk40;       /* 0x40 */
     union { u8 _pad4C[0x10]; struct { f32 previewScale; u8 _pad50[12]; }; };
@@ -132,8 +139,7 @@ typedef struct AnimationStruct {
     u8 _rest6A[2];
     s16 unk6C;
     u8 _rest6E[0x162 - 0x6E];
-    u16 boneIndices[8]; /* 0x162 */
-    u8 _rest172[0x252 - 0x172];
+    u16 boneIndices[120]; /* 0x162: maps a bone ID to the loaded model. */
     s8 unk252;          /* 0x252 */
     u8 _rest253;
     s8 unk254;          /* 0x254 */
