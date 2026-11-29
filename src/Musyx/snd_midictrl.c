@@ -532,6 +532,7 @@ u16 inpGetAuxB(u8 studio, u8 index, u8 midi, u8 midiSet) {
   return GetGlobalInputValue(&inpAuxB[studio][index], dirtyMask[index], midi, midiSet);
 }
 
+// Set the default controller mappings for a voice, or reset the global MIDI inputs.
 void inpInit(SYNTH_VOICE* svoice) {
   u32 i; // r30
   u32 s; // r29
@@ -584,7 +585,16 @@ void inpInit(SYNTH_VOICE* svoice) {
     svoice->inpDoppler.numSource = 1;
     svoice->inpTremolo.numSource = 0;
 
-    svoice->midiDirtyFlags = 0x1fff;
+    svoice->inpFilterSwitch.source[0].midiCtrl = 79;
+    svoice->inpFilterSwitch.source[0].combine = 0;
+    svoice->inpFilterSwitch.source[0].scale = 0x10000;
+    svoice->inpFilterSwitch.numSource = 1;
+    svoice->inpFilterParameter.source[0].midiCtrl = 31;
+    svoice->inpFilterParameter.source[0].combine = 0;
+    svoice->inpFilterParameter.source[0].scale = 0x10000;
+    svoice->inpFilterParameter.numSource = 1;
+
+    svoice->midiDirtyFlags = 0x7fff;
     svoice->lfoUsedByInput[0] = 0;
     svoice->lfoUsedByInput[1] = 0;
     svoice->timeUsedByInput = 0;
