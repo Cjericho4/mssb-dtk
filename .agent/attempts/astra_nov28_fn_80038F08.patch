@@ -1,0 +1,151 @@
+diff --git a/include/Unknown/gap_80035DD4.h b/include/Unknown/gap_80035DD4.h
+index 97674f57..6356c657 100644
+--- a/include/Unknown/gap_80035DD4.h
++++ b/include/Unknown/gap_80035DD4.h
+@@ -5,7 +5,7 @@
+ #include "menus/menu_ui.h"
+ typedef struct Gap80035DD4Request Gap80035DD4Request;
+ typedef struct Gap80035DD4Actor Gap80035DD4Actor;
+-typedef struct Gap80035DD4RenderState { u8 _pad0[0x78]; s32 index; } Gap80035DD4RenderState;
++typedef struct Gap80035DD4RenderState Gap80035DD4RenderState;
+ extern Gap80035DD4RenderState lbl_800F79B8;
+ typedef struct Gap80035DD4Entry {
+     u8 _pad0[0x54];
+@@ -19,6 +19,18 @@ typedef struct Gap80035DD4Entry {
+ extern Gap80035DD4Entry lbl_8039C3E0[];
+ typedef struct Gap80035DD4Quat { f32 x, y, z, w; } Gap80035DD4Quat;
+ typedef struct Gap80035DD4Vec { f32 x, y, z; } Gap80035DD4Vec;
++struct Gap80035DD4RenderState {
++    f32 matrix[3][4];
++    Gap80035DD4Vec angular, velocity, pivot;
++    u8 _pad54[0x24];
++    s32 index, sourceBone, destBone;
++};
++extern f32 lbl_803CB81C, lbl_803CB824;
++extern u8 lbl_803CBCA0;
++void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
++void PSMTXTranspose(f32 in[3][4], f32 out[3][4]);
++void PSMTXConcat(f32 a[3][4], f32 b[3][4], f32 out[3][4]);
++void PSVECSubtract(Gap80035DD4Vec* a, Gap80035DD4Vec* b, Gap80035DD4Vec* out);
+ typedef struct Gap80035DD4Task { u8 _pad0[0x14]; /* 0x14 */ u16 baseIndex; } Gap80035DD4Task;
+ typedef struct Gap80035DD4Node {
+     u8 _pad0[0x48];
+@@ -75,7 +87,7 @@ void PSVECCrossProduct(Gap80035DD4Vec* a, Gap80035DD4Vec* b, Gap80035DD4Vec* axb
+ void PSMTXQuat(f32 m[3][4], Gap80035DD4Quat* q);
+ u32 PSMTXInverse(f32 src[3][4], f32 inv[3][4]);
+ void PSMTXTransApply(f32 src[3][4], f32 dst[3][4], f32 x, f32 y, f32 z);
+-typedef struct Gap80035DD4Block { u8 bytes[0x18]; } Gap80035DD4Block;
++typedef union Gap80035DD4Block { u8 bytes[0x18]; Gap80035DD4Vec force[2]; } Gap80035DD4Block;
+ extern Gap80035DD4Block lbl_800F79A0;
+ extern u8 lbl_803CBCA2[6];
+ extern u8 lbl_803CBCA1;
+@@ -166,7 +178,9 @@ typedef struct Gap80035DD4AnimSlot {
+ typedef struct Gap80035DD4HugeAnim {
+     u8 _pad0[0x60];
+     /* 0x60 */ Gap80035DD4ActorEntry* actorEntries;
+-    u8 _pad64[0x2C50 - 0x64];
++    u8 _pad64[0xC38 - 0x64];
++    Gap80035DD4Vec position;
++    u8 _padC44[0x2C50 - 0xC44];
+     /* 0x2C50 */ Gap80035DD4AnimSlot* slotPtrs[13];
+ } Gap80035DD4HugeAnim; /* view of hugeAnimStruct (UnknownHeaders.h) */
+ extern Gap80035DD4SlotTask* lbl_803CC1B8; /* the queue task being run */
+@@ -189,7 +203,7 @@ void fn_80038CD0(void);
+ void fn_80038E2C(Gap80035DD4Physics* phys);
+ void fn_80038EC4(Gap80035DD4Request* request, Gap80035DD4Actor** actor, u8 count);
+ void fn_80038F08(Gap80035DD4Request* request, Gap80035DD4Actor* actor, u32 count);
+-void fn_80039310(void);
++void fn_80039310(Gap80035DD4RenderState* state, f32 gravity, f32 scale);
+ void fn_80039A4C(void);
+ 
+ #endif // !__UNKNOWN_gap_80035DD4_H_
+diff --git a/src/Unknown/gap_80035DD4.c b/src/Unknown/gap_80035DD4.c
+index aababbc0..2ffe530a 100644
+--- a/src/Unknown/gap_80035DD4.c
++++ b/src/Unknown/gap_80035DD4.c
+@@ -343,17 +343,80 @@ void fn_80038EC4(Gap80035DD4Request* request, Gap80035DD4Actor** actor, u8 count
+ }
+ 
+ // .text:0x80038F08 size:0x408
+-#pragma dont_inline on
+-void fn_80038F08(Gap80035DD4Request* request, Gap80035DD4Actor* actor, u32 count) {
+-    return;
++static inline void copyFollowerPose(Gap80035DD4RenderState* state, Gap80035DD4SlotBone* bone,
++                                    Gap80035DD4Vec* position) {
++    PSMTXCopy(state->matrix, bone->matrix);
++    PSVECScale(&state->pivot, position, -1.0f);
++    PSMTXMultVec(state->matrix, position, position);
++    bone->matrix[0][3] = position->x;
++    bone->matrix[1][3] = position->y;
++    bone->matrix[2][3] = position->z;
+ }
+ 
+-#pragma dont_inline reset
++void fn_80038F08(Gap80035DD4Request* request, Gap80035DD4Actor* actor, u32 count) {
++    Gap80035DD4RenderState* state = &lbl_800F79B8;
++    Gap80035DD4AnimSlot* slot = (Gap80035DD4AnimSlot*)request;
++    Gap80035DD4SlotActor* model = (Gap80035DD4SlotActor*)actor;
++    Gap80035DD4SlotBone* source = model->boneArray[slot->boneIndices[state->sourceBone + (u8)count]];
++    f32 dt = (1.0f / 60.0f) * lbl_803CB81C;
++    f32 delta[3][4], inverse[3][4];
++    Gap80035DD4Vec position, previous;
++    s32 i;
++    if (state->index >= 0) {
++    if (state->index == 0) {
++        PSMTXCopy(source->matrix, state->matrix);
++        PSMTXMultVec(source->matrix, &state->pivot, &position);
++        state->matrix[0][3] = position.x;
++        state->matrix[1][3] = position.y;
++        state->matrix[2][3] = position.z;
++        copyFollowerPose(state, model->boneArray[slot->boneIndices[state->destBone]], &position);
++        state->index++;
++    } else if (state->index == 1) {
++        PSMTXMultVec(source->matrix, &state->pivot, &position);
++        previous.x = state->matrix[0][3];
++        previous.y = state->matrix[1][3];
++        previous.z = state->matrix[2][3];
++        PSVECSubtract(&position, &previous, &state->velocity);
++        if (lbl_803CBCA0) memcpy(&state->velocity, &lbl_800F79A0.force[1], sizeof(position));
++        else PSVECAdd(&state->velocity, &lbl_800F79A0.force[0], &state->velocity);
++        PSVECScale(&state->velocity, &state->velocity, lbl_803CB824);
++        PSVECScale(&state->velocity, &state->velocity, 1.0f / dt);
++        for (i = 0; i < 3; i++) {
++            delta[i][0] = (source->matrix[i][0] - state->matrix[i][0]) / dt;
++            delta[i][1] = (source->matrix[i][1] - state->matrix[i][1]) / dt;
++            delta[i][2] = (source->matrix[i][2] - state->matrix[i][2]) / dt;
++        }
++        delta[0][3] = delta[1][3] = delta[2][3] = 0.0f;
++        PSMTXTranspose(source->matrix, inverse);
++        PSMTXConcat(delta, inverse, delta);
++        state->angular.x = delta[2][1];
++        state->angular.y = delta[0][2];
++        state->angular.z = delta[1][0];
++        PSMTXMultVec(inverse, &state->angular, &state->angular);
++        PSMTXCopy(source->matrix, state->matrix);
++        state->matrix[0][3] = position.x;
++        state->matrix[1][3] = position.y;
++        state->matrix[2][3] = position.z;
++        PSVECScale(&state->angular, &state->angular, 0.5f * lbl_803CB824);
++        copyFollowerPose(state, model->boneArray[slot->boneIndices[state->destBone]], &position);
++        state->index++;
++    } else {
++        PSMTXTrans(inverse, g_hugeAnimStruct.position.x, g_hugeAnimStruct.position.y, g_hugeAnimStruct.position.z);
++        PSMTXInverse(inverse, inverse);
++        fn_80039310(state, -0.12675f, 1.8f);
++        copyFollowerPose(state, model->boneArray[slot->boneIndices[state->destBone]], &position);
++        state->index += state->index == 2;
++    }
++    }
++}
+ 
+ // .text:0x80039310 size:0x73C
+-void fn_80039310(void) {
++/* This separately compiled-size routine has only a placeholder body. */
++#pragma dont_inline on
++void fn_80039310(Gap80035DD4RenderState* state, f32 gravity, f32 scale) {
+     return;
+ }
++#pragma dont_inline reset
+ 
+ // .text:0x80039A4C size:0x5C
+ void fn_80039A4C(void) {
