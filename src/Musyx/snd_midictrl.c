@@ -131,6 +131,7 @@ void inpSetRPNHi(u8 set, u8 channel, u8 value) {
 
 void inpSetRPNLo(u8 set, u8 channel, u8 value) {}
 
+// Update pitch range or the selected filter boundary on this channel and its voices.
 void inpSetRPNDec(u8 set, u8 channel) {
   u16 rpn;  // r28
   u32 i;    // r31
@@ -148,6 +149,26 @@ void inpSetRPNDec(u8 set, u8 channel) {
       if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
         synthVoice[i].pbUpperKeyRange = range;
         synthVoice[i].pbLowerKeyRange = range;
+      }
+    }
+    break;
+  case 0x7f7d:
+    if (inpChannelDefaults[set][channel].lpfLowerFrqBoundary != 0) {
+      --inpChannelDefaults[set][channel].lpfLowerFrqBoundary;
+    }
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+        synthVoice[i].lpfLowerFrqBoundary = inpChannelDefaults[set][channel].lpfLowerFrqBoundary;
+      }
+    }
+    break;
+  case 0x7f7e:
+    if (inpChannelDefaults[set][channel].lpfUpperFrqBoundary != 0) {
+      --inpChannelDefaults[set][channel].lpfUpperFrqBoundary;
+    }
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+        synthVoice[i].lpfUpperFrqBoundary = inpChannelDefaults[set][channel].lpfUpperFrqBoundary;
       }
     }
     break;
