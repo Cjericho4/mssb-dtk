@@ -94,7 +94,9 @@ typedef struct Rep10C0State {
     s16 unk_0x1976DE; /* direction of the fn_2_331C8 slot: 0 plays forward to frame 5 */
     u8 _pad1976E0[4];
     s16 unk1976E4;
-    u8 _pad1976E6[0x14];
+    u8 _pad1976E6[0xE];
+    s16 unk_0x1976F4; /* list target for fn_80036134 in fn_2_570E4 */
+    u8 _pad1976F6[4];
     s16 unk1976FA;
     u8 _pad1976FC[2];
     s16 unk1976FE;
@@ -134,7 +136,13 @@ typedef struct Rep10C0State {
     u8 _pad19779A[8];
     s16 labels1977A2[54];
     s16 labels19780E[5];
-    s16 labels197818[9];
+    union {
+        s16 labels197818[9];
+        struct {
+            u8 _pad197818[0xA];
+            s8 unk_0x197822; /* read as a signed byte: the slot's frame in fn_2_55AD4 */
+        };
+    };
     u8 unk19782A;
     u8 unk19782B;
     u8 unk19782C;
