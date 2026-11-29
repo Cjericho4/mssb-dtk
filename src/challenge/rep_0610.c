@@ -9,7 +9,14 @@
 #pragma cplusplus on
 #pragma pool_data on
 #pragma force_active on
-u32 lbl_1_bss_3070[3];
+typedef struct ChallengeActorPreview {
+    u8 loadAuxiliary;
+    u8 _pad1[3];
+    s32 bankOffset;
+    u8 drawOverlay;
+    u8 _pad9[3];
+} ChallengeActorPreview;
+ChallengeActorPreview lbl_1_bss_3070;
 s32 lbl_1_bss_307C;
 static u8 previewPadding3080;
 static u8 previewEditorOption;
@@ -20,7 +27,8 @@ static s32 previewReportBoneScales;
 static u8 previewBlink;
 static u32 previewArchive;
 Rep0610Selection lbl_1_bss_3098;
-static u32 previewWork309C[2];
+static s32 previewParameterPreset;
+static s32 previewParameterPage;
 static u16 previewNextEffect;
 static s32 previewEffectPage;
 static u32 previewWork30AC;
@@ -36,7 +44,7 @@ ChallengeAnimChoice lbl_1_bss_3218[9];
 static u8 previewAnimationWork3260[0x2CF8];
 static s32 previewFrameCount;
 static s32 previewAnimationCounter;
-static u8 previewAnimationWork5F60[2];
+static u16 previewSampleCount;
 static u8 previewSoundChannel;
 static u8 previewWork5F63;
 static f32 previewFrame;
@@ -45,7 +53,7 @@ u8 lbl_1_bss_5F69;
 u32 lbl_1_bss_5F6C;
 static u8 previewLightIndex;
 u8 lbl_1_bss_5F71;
-static u8 previewPadding5F72;
+static u8 previewMode;
 u8 lbl_1_bss_5F73;
 f32 lbl_1_bss_5F74;
 u8 lbl_1_bss_5F78;
@@ -57,8 +65,7 @@ static u32 previewAnimationWork62B8[0x140];
 Rep0610Items lbl_1_bss_67B8;
 Rep0610Unk67E0 lbl_1_bss_67E0;
 Rep0610Camera68FC lbl_1_bss_68FC;
-Rep0610Slot lbl_1_bss_6940[2];
-static u32 previewSlotWork69D0[8];
+ChallengePreviewActorSlots lbl_1_bss_6940;
 #pragma force_active reset
 #pragma pool_data off
 #pragma cplusplus off
@@ -1448,7 +1455,7 @@ s32 fn_1_16558(s32 table, s32 entry) {
 // .text:0x00016590 size:0x50
 s32 fn_1_16590(void) {
     u8 index = lbl_1_bss_5F73;
-    return g_hugeAnimStruct.fielderStructs[index].slots[lbl_1_bss_6940[index].table]->entries[lbl_1_bss_6940[index].entry].value;
+    return g_hugeAnimStruct.fielderStructs[index].slots[lbl_1_bss_6940.slots[index].table]->entries[lbl_1_bss_6940.slots[index].entry].value;
 }
 
 // .text:0x000165E0 size:0x2E8

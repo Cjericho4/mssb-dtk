@@ -119,7 +119,14 @@ typedef struct AnimationStruct {
     AnimRingInfo* ring; /* 0x04 */
     struct MenusAnimationAux* aux; /* 0x08 */
     struct AnimModelData* field3_0xc; /* 0x0C */
-    AnimSlotTable* slots[9]; /* 0x10 */
+    union { /* 0x10 */
+        AnimSlotTable* slots[9];
+        struct {
+            struct ANIMBank* animationBanks[7];
+            struct ChallengePreviewAux* previewAux;
+            void* _unknown30;
+        };
+    };
     VecXYZ unk34;       /* 0x34 */
     VecXYZ unk40;       /* 0x40 */
     union { u8 _pad4C[0x10]; struct { f32 previewScale; u8 _pad50[12]; }; };

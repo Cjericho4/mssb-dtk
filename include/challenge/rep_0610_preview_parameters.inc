@@ -29,10 +29,11 @@ Rep0610UnkADC4 lbl_1_data_ADC4 = { 0 };
 
 typedef struct ChallengeEmitterPreview {
     CompressedDiskRead texture;
-    s32 kind, count;
-    f32 scale;
-    s32 flags;
+    u32 color;
+    s32 count;
     f32 speed;
+    s32 frames;
+    f32 size;
     Vec origin;
     s16 pitch, yaw;
     Vec direction;
@@ -41,7 +42,7 @@ STATIC_ASSERT(sizeof(ChallengeEmitterPreview) == 0x40);
 
 ChallengeEmitterPreview lbl_1_data_ADE0 = {
     { 0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 },
-    (s32)0xFF000080, 1024, 1.0f, 60, 0.0799999982f,
+    0xFF000080, 1024, 1.0f, 60, 0.0799999982f,
     { 0.0f, 0.0f, 10.0f },
     512, 3064,
     { 0.0f, -1.0f, 0.0f },

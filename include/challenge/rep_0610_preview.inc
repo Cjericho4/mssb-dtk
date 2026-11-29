@@ -131,5 +131,8 @@ static const char* previewMotionCategories[7] = {
     lbl_1_rodata_908, lbl_1_rodata_910, lbl_1_rodata_914,
 };
 
-u8 lbl_1_data_2390[8] = { 1, 1, 1, 1, 1, 1, 1, 0 };
+struct {
+    u8 enabled[1][7];
+    u8 _pad7;
+} lbl_1_data_2390 = { { { 1, 1, 1, 1, 1, 1, 1 } }, 0 };
 #pragma force_active reset

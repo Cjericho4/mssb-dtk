@@ -4,7 +4,7 @@
 
 typedef struct ChallengePreviewResources {
     CompressedDiskRead extraTexture;
-    DiskFileDesc discFile;
+    union { DiskFileDesc discFile; CompressedDiskRead transfer; } model;
     u8 options[2];
     u8 _pad22[14];
     const char* labels[2];
@@ -28,7 +28,7 @@ u8 lbl_1_data_A938[8] = { 75, 45, 0, 63, 61, 105, 0, 0 };
 
 ChallengePreviewResources lbl_1_data_A940 = {
     { 0, 0x200, 0x18AAF800, 0x15450 },
-    { 0x40B, 0x400204C0, 0x191C1800, 0x13FCC },
+    { { 0x40B, 0x400204C0, 0x191C1800, 0x13FCC } },
     { 3, 3 },
     { 0 },
     { lbl_1_rodata_72BC, lbl_1_rodata_72C4 }, /* HAND, GLOVE */

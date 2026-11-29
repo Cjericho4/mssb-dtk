@@ -1,5 +1,6 @@
 /* Character model and animation descriptors used by the Challenge preview loader. */
 #include "Unknown/disk_file_desc.h"
+#include "game/compressed_disk_read.h"
 
 typedef struct ChallengeNamedFile {
     const char* path;
@@ -8,10 +9,13 @@ typedef struct ChallengeNamedFile {
     u32 compressedSize;
 } ChallengeNamedFile;
 
-typedef struct ChallengePreviewFiles {
-    /* fn_1_16978 selects a model or animation by bank, character and slot. */
-    ChallengeNamedFile banks[2][54][19];
-    DiskFileDesc discFiles[86];
+typedef union ChallengePreviewFiles {
+    struct {
+        ChallengeNamedFile banks[2][54][19];
+        DiskFileDesc discFiles[86];
+    } catalog;
+    /* The loader indexes named and pre-resolved entries using the same 16-byte ABI. */
+    CompressedDiskRead transfer[2 * 54 * 19 + 86];
 } ChallengePreviewFiles;
 STATIC_ASSERT(sizeof(ChallengePreviewFiles) == 0x85A0);
 
@@ -405,7 +409,7 @@ extern const char lbl_1_rodata_71E4[], lbl_1_rodata_71FC[], lbl_1_rodata_7214[];
 extern const char lbl_1_rodata_722C[], lbl_1_rodata_7244[], lbl_1_rodata_725C[];
 extern const char lbl_1_rodata_7274[], lbl_1_rodata_728C[], lbl_1_rodata_72A4[];
 
-ChallengePreviewFiles lbl_1_data_2398 = {
+ChallengePreviewFiles lbl_1_data_2398 = { {
     {
         { /* Bank 0 */
             { /* Character 0 */
@@ -2768,4 +2772,4 @@ ChallengePreviewFiles lbl_1_data_2398 = {
         { 0x40B, 0x40010908, 0x18A9B000, 0x0000A7D4 },
         { 0x40B, 0x4000EDA8, 0x18AA5800, 0x00009B8C },
     },
-};
+} };
