@@ -7,7 +7,14 @@ typedef struct Gap80032038Vec { f32 x, y, z; } Gap80032038Vec;
 typedef struct Gap80032038Chain {
     /* 0x00 */ struct Gap80032038Chain* next;
     /* 0x04 */ Gap80032038Vec pos;
-    u8 _pad10[0x30];
+    /* 0x10 */ f32 size;
+    /* 0x14 */ f32 sizeStep;
+    /* 0x18 */ s32 initialAlpha;
+    /* 0x1C */ s32 lifetime;
+    /* 0x20 */ s32 halfLife;
+    u8 _pad24[0x14];
+    /* 0x38 */ f32 width;
+    /* 0x3C */ f32 height;
     /* 0x40 */ u32 color; /* RGBA */
     u8 _pad44[0x4];
     /* 0x48 */ s16 unk48; /* depth-sorted only while <= 0 */
@@ -24,7 +31,7 @@ typedef struct Gap80032038Obj {
     /* 0x04 */ struct Gap80032038Obj* next;
     /* 0x08 */ u32 active;
     /* 0x0C */ Gap80032038Chain* chain;
-    /* 0x10 */ u8 _pad10[0x4];
+    /* 0x10 */ s32 resource;
     /* 0x14 */ u16 unk14 : 4;
     /* 0x14 */ u16 count : 12;
     /* 0x16 */ u8 unk16;
@@ -48,8 +55,24 @@ void PSMTXCopy(f32 src[3][4], f32 dst[3][4]);
 extern Gap80032038Vec lbl_80180010[4];
 void PSMTXMultVec(f32 m[3][4], Gap80032038Vec* src, Gap80032038Vec* dst);
 
+/* Parameters shared by the two single-sprite effect emitters. */
+typedef struct Gap80032038Spawn {
+    s32 resource;
+    s32 texture;
+    s32 size;
+    s32 sizeStep;
+    s32 alpha;
+    s32 lifetime;
+    s32 remaining[11];
+} Gap80032038Spawn;
+STATIC_ASSERT(sizeof(Gap80032038Spawn) == 0x44);
+extern Gap80032038Spawn lbl_800F787C;
+void fn_8002E828(void);
+void fn_8002A1CC(Gap80032038Vec* position, void* effect);
+extern s32 lbl_803CBD0C;
+
 s32 fn_80032038(Gap80032038SortEntry* a, Gap80032038SortEntry* b);
-void fn_80032064(void);
+void fn_80032064(Gap80032038Vec* position, void* secondaryEffect);
 void fn_80032284(void);
 void fn_800324EC(void);
 void fn_800328E0(void);

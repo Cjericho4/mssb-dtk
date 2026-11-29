@@ -1,5 +1,14 @@
 #include "Unknown/gap_80032038.h"
 
+static inline Gap80032038Obj* takeParticleChain(Gap80032038Obj* obj, s32 count, BOOL exact) {
+#include "Unknown/takeParticleChain.inc"
+}
+
+static inline Gap80032038Obj* createParticleObject(void (*callback)(void), u8 priority, s32 unk14, s32 count, BOOL exact, u8 id) {
+    Gap80032038Obj* obj = takeParticleChain(lbl_803CBC80, count, exact);
+#include "Unknown/createParticleObject.inc"
+}
+
 // .text:0x80032038 size:0x2C
 s32 fn_80032038(Gap80032038SortEntry* a, Gap80032038SortEntry* b) {
     if (a->key > b->key) return 1;
@@ -8,8 +17,32 @@ s32 fn_80032038(Gap80032038SortEntry* a, Gap80032038SortEntry* b) {
 }
 
 // .text:0x80032064 size:0x220
-void fn_80032064(void) {
-    return;
+static inline void spawnWhiteSprite(Gap80032038Vec* position, Gap80032038Spawn* params) {
+    Gap80032038Obj* obj;
+    Gap80032038Chain* particle;
+
+    obj = createParticleObject(fn_8002E828, 128, 0, 1, TRUE, 6);
+    if (obj != NULL) {
+        obj->resource = params->resource;
+        particle = obj->chain;
+        particle->pos.x = position->x;
+        particle->pos.y = position->y;
+        particle->pos.z = position->z;
+        particle->color = 0xFFFFFF00;
+        particle->initialAlpha = params->alpha;
+        particle->lifetime = particle->unk4A = params->lifetime;
+        particle->halfLife = params->lifetime / 2;
+        particle->width = particle->height = particle->size = params->size / 100000.0f;
+        particle->sizeStep = params->sizeStep / 100000.0f;
+        particle->texture = params->texture;
+    }
+}
+
+void fn_80032064(Gap80032038Vec* position, void* secondaryEffect) {
+    Gap80032038Spawn* params = &lbl_800F787C;
+    params->resource = lbl_803CBD0C;
+    spawnWhiteSprite(position, params);
+    fn_8002A1CC(position, secondaryEffect);
 }
 
 // .text:0x80032284 size:0x268
@@ -107,31 +140,7 @@ void fn_80033794(Gap80032038Chain* head) {
 
 // .text:0x800337CC size:0x90
 Gap80032038Obj* fn_800337CC(Gap80032038Obj* obj, s32 count, BOOL exact) {
-    s32 taken = 0;
-    Gap80032038Chain* chain = lbl_803CBC74;
-    Gap80032038Chain* last = NULL;
-    if (obj != NULL) {
-        while (chain != NULL && count != 0) {
-            last = chain;
-            chain = chain->next;
-            taken++;
-            count--;
-        }
-        if (exact && count != 0) {
-            return NULL;
-        }
-        obj->count = taken;
-        if (taken != 0) {
-            obj->chain = lbl_803CBC74;
-            lbl_803CBC74 = chain;
-            if (last != NULL) {
-                last->next = NULL;
-            }
-        } else {
-            obj->chain = NULL;
-        }
-    }
-    return obj;
+#include "Unknown/takeParticleChain.inc"
 }
 
 /* Unlinks a live object, returns its chain to the free chain list (lbl_803CBC74) and the object
@@ -218,30 +227,7 @@ Gap80032038Obj* fn_800339F0(Gap80032038Obj* obj, u8 id) {
 // nothing is free.
 Gap80032038Obj* fn_80033A24(void (*callback)(void), u8 priority, s32 unk14, s32 count, BOOL exact, u8 id) {
     Gap80032038Obj* obj = fn_800337CC(lbl_803CBC80, count, exact);
-    Gap80032038Obj* prev;
-
-    if (obj == NULL) {
-        return NULL;
-    }
-    lbl_803CBC80 = lbl_803CBC80->next;
-    obj->active = (u32)callback;
-    obj->unk16 = priority;
-    obj->id = id;
-    obj->flag = 1;
-    obj->unk14 = unk14;
-    obj->next = NULL;
-    obj->prev = NULL;
-    prev = (Gap80032038Obj*)&lbl_803CBC84;
-    while (prev->next != NULL && prev->next->unk16 < obj->unk16) {
-        prev = prev->next;
-    }
-    obj->next = prev->next;
-    if (obj->next != NULL) {
-        obj->next->prev = obj;
-    }
-    obj->prev = prev;
-    prev->next = obj;
-    return obj;
+#include "Unknown/createParticleObject.inc"
 }
 
 // .text:0x80033B58 size:0x170
