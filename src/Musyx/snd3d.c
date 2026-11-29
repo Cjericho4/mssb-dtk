@@ -13,6 +13,8 @@ static u8 snd_max_studios;
 static u8 s3dUseMaxVoices;
 extern u8 lbl_803CC37F; // Sum contributions from multiple listeners when set.
 
+#if MUSY_VERSION < MUSY_VERSION_CHECK(2, 0, 3)
+// Stock builds with listener rooms also maintain the room and door lists.
 static void UpdateRoomDistances()
 {
     SND_ROOM *r;      // r30
@@ -422,6 +424,8 @@ bool32 sndRemoveDoor(SND_DOOR *door)
     hwEnableIrq();
     return 1;
 }
+
+#endif
 
 static void CalcEmitter(struct SND_EMITTER *em, f32 *vol, f32 *doppler, f32 *xPan, f32 *yPan,
                         f32 *zPan)
@@ -901,6 +905,7 @@ static void MakeListenerMatrix(SND_LISTENER *li)
     salInvertMatrix(&li->mat, &mat);
 }
 
+// Update the listener transform and normalized volume as one audio operation.
 unsigned long sndUpdateListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir,
                                 SND_FVECTOR *heading, SND_FVECTOR *up, u8 vol, SND_ROOM *room)
 {
@@ -915,6 +920,7 @@ unsigned long sndUpdateListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR 
         MakeListenerMatrix(li);
         li->vol = vol / 127.f;
 
+#if MUSY_VERSION < MUSY_VERSION_CHECK(2, 0, 3)
         if (room != li->room)
         {
             if (li->room != NULL)
@@ -929,6 +935,7 @@ unsigned long sndUpdateListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR 
             }
         }
 
+#endif
         hwEnableIrq();
         return TRUE;
     }
@@ -936,6 +943,52 @@ unsigned long sndUpdateListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR 
     return FALSE;
 }
 
+#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 3)
+unsigned long sndAddListenerEx(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir,
+                               SND_FVECTOR *heading, SND_FVECTOR *up, f32 front_sur, f32 back_sur,
+                               f32 soundSpeed, f32 volPosOffset, unsigned long flags,
+                               unsigned char vol, const f32 *scale)
+{
+
+    if (sndActive)
+    {
+        hwDisableIrq();
+        if ((li->next = s3dListenerRoot) != NULL)
+        {
+            s3dListenerRoot->prev = li;
+        }
+
+        li->prev = NULL;
+        s3dListenerRoot = li;
+        li->pos = *pos;
+        li->dir = *dir;
+        li->heading = *heading;
+        li->up = *up;
+        li->surroundDisFront = front_sur;
+        li->surroundDisBack = back_sur;
+        li->soundSpeed = soundSpeed;
+        li->volPosOff = volPosOffset;
+        MakeListenerMatrix(li);
+        li->flags = flags;
+        li->vol = vol / 127.f;
+        li->scale = scale != NULL ? *scale : 1.f;
+        hwEnableIrq();
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+unsigned long sndAddListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir,
+                             SND_FVECTOR *heading, SND_FVECTOR *up, f32 front_sur, f32 back_sur,
+                             f32 soundSpeed, unsigned long flags, unsigned char vol,
+                             const f32 *scale)
+{
+    return sndAddListenerEx(li, pos, dir, heading, up, front_sur, back_sur, soundSpeed, 0.f, flags,
+                            vol, scale);
+}
+
+#else
 unsigned long sndAddListenerEx(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir,
                                SND_FVECTOR *heading, SND_FVECTOR *up, f32 front_sur, f32 back_sur,
                                f32 soundSpeed, f32 volPosOffset, unsigned long flags,
@@ -983,6 +1036,8 @@ unsigned long sndAddListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *di
     return sndAddListenerEx(li, pos, dir, heading, up, front_sur, back_sur, soundSpeed, 0.f, flags,
                             vol, room);
 }
+
+#endif
 
 // Unlink the listener while audio interrupts are disabled.
 unsigned long sndRemoveListener(SND_LISTENER *li)
@@ -1371,8 +1426,10 @@ void s3dHandle()
         }
     }
     StartContinousEmitters();
+#if MUSY_VERSION < MUSY_VERSION_CHECK(2, 0, 3)
     CheckRoomStatus();
     CheckDoorStatus();
+#endif
 }
 
 void sndSetup3DStudios(unsigned char first, unsigned char num)

@@ -184,7 +184,9 @@ typedef struct SND_DOOR {
 typedef struct SND_LISTENER {
   struct SND_LISTENER* next;
   struct SND_LISTENER* prev;
+#if MUSY_VERSION < MUSY_VERSION_CHECK(2, 0, 3)
   SND_ROOM* room;
+#endif
 
   u32 flags;
   SND_FVECTOR pos;
@@ -198,6 +200,9 @@ typedef struct SND_LISTENER {
   f32 surroundDisBack;
   f32 soundSpeed;
   f32 vol;
+#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 3)
+  f32 scale;
+#endif
 } SND_LISTENER;
 
 #define SND_LISTENER_DEFAULT 0x00000000
