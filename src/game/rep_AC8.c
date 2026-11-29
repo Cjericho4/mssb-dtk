@@ -4603,13 +4603,135 @@ void fn_3_3F24C(void) {
 }
 
 // .text:0x0003F760 size:0x590 mapped:0x8067E7F4
+// Readies the fielders (action 3) for a bunt-like ball near the plate: the pitcher, the catcher
+// (unless a runner is nearly home and the catcher's catch point is over 5 units from the plate)
+// and the corner or middle infielder on the ball's side who reaches its path in time (frames).
+// Non-matching: registers only (g_Ball base r6 for r7, middle / corner r7 / r8 for r8 / r9, the
+// right side's g_Fielders base r3 for r6).
 void fn_3_3F760(void) {
-    return;
+    readyFielderIfValid(0, 3);
+    if (FIELDER_PAD(&g_Fielders[1])->unk_0x1DA == 0) {
+        if (g_Runners[3].runnerOnFieldOrOutOrScored == 1 && g_Runners[3].runningDirectionCode == 1 &&
+            g_Runners[3].fractionalBasesRan >= 3.25f && g_Fielders[1].unk186 > 0) {
+            if (dolsqrtf2(g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1].unk186].pos.x * g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1].unk186].pos.x +
+                          g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1].unk186].pos.z * g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1].unk186].pos.z) < 5.0f) {
+                readyFielderIfValid(1, 3);
+            }
+        } else {
+            readyFielderIfValid(1, 3);
+        }
+    }
+    if (g_Ball.Hit_HorizontalAngle < 0x400) {
+        if (FIELDER_PAD(&g_Fielders[2])->unk_0x1DA == 0) {
+            s16 middle = g_Fielders[3].unk186;
+            s16 corner = g_Fielders[2].unk186;
+
+
+            if (middle - 15 < corner) {
+                if (g_Fielders[0].unk186 - middle < 120) {
+                    readyFielderIfValid(3, 3);
+                }
+            } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[corner].pos.z < lbl_3_data_4444[1].z) {
+                if (g_Fielders[0].unk186 - corner < 80) {
+                    readyFielderIfValid(2, 3);
+                }
+            } else if (g_Fielders[0].unk186 - middle < 120) {
+                readyFielderIfValid(3, 3);
+            }
+        } else if (FIELDER_PAD(&g_Fielders[3])->unk_0x1DA == 0) {
+            if (g_Fielders[0].unk186 - g_Fielders[3].unk186 < 120) {
+                readyFielderIfValid(3, 3);
+            }
+        }
+    } else if (FIELDER_PAD(&g_Fielders[4])->unk_0x1DA == 0) {
+        s16 middle = g_Fielders[5].unk186;
+        s16 corner = g_Fielders[4].unk186;
+
+
+        if (middle - 15 < corner) {
+            if (g_Fielders[0].unk186 - middle < 120) {
+                readyFielderIfValid(5, 3);
+            }
+        } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[corner].pos.z < lbl_3_data_4444[1].z) {
+            if (!(g_Runners[2].runnerOnFieldOrOutOrScored == 1 && corner > 0) &&
+                g_Fielders[0].unk186 - corner < 80) {
+                readyFielderIfValid(4, 3);
+            }
+        } else if (g_Fielders[0].unk186 - middle < 120) {
+            readyFielderIfValid(5, 3);
+        }
+    } else if (FIELDER_PAD(&g_Fielders[5])->unk_0x1DA == 0) {
+        if (g_Fielders[0].unk186 - g_Fielders[5].unk186 < 120) {
+            readyFielderIfValid(5, 3);
+        }
+    }
+}
+
+/* FAKEMATCH: the Fielder pointer local keeps this g_Fielders base apart from the caller's. */
+static inline s32 fielderAngleGap(s32 idx, s32 angle) {
+    Fielder* f = &g_Fielders[idx];
+
+    return __abs(angle - f->unk182);
 }
 
 // .text:0x0003FCF0 size:0x5B8 mapped:0x8067ED84
-void fn_3_3FCF0(void) {
-    return;
+// Readies the infielders (action 3) for a ground ball from its horizontal angle (or, with
+// useLandingSpot set, the angle of its landing spot): the pair whose sector between the
+// infielders' own angles it falls in, plus the pitcher (action 4) up the middle. A low, short
+// ball in front of a free pitcher is handled as a bunt.
+void fn_3_3FCF0(s32 useLandingSpot) {
+    s16 third;
+    s16 shortstop;
+    s16 second;
+    s16 first;
+    s32 angle = g_Ball.Hit_HorizontalAngle;
+
+    if (useLandingSpot != 0) {
+        angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+                           g_Ball.physicsSubstruct.hitLandingSpotDistFromHome);
+    }
+    third = g_Fielders[2].unk182;
+    shortstop = g_Fielders[3].unk182;
+    second = g_Fielders[4].unk182;
+    first = g_Fielders[5].unk182;
+    if (FIELDER_PAD(&g_Fielders[0])->unk_0x1DA == 0 && g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 25.0f &&
+        g_Ball.maxYOfHit < 8.0f) {
+        fn_3_3F760();
+    } else if (angle < third + (shortstop - third) / 5) {
+        readyFielderIfValid(2, 3);
+        readyFielderIfValid(3, 3);
+    } else if (angle < (third + shortstop) / 2) {
+        readyFielderIfValid(2, 3);
+        readyFielderIfValid(3, 3);
+    } else if (angle < shortstop + (first - shortstop) / 3) {
+        readyFielderIfValid(3, 3);
+        if (angle > g_Fielders[0].unk182 - 0x40) {
+            readyFielderIfValid(0, 4);
+        }
+    } else if (angle < shortstop + (first - shortstop) / 3 * 2) {
+        s32 shortstopGap;
+        s32 firstGap;
+
+        readyFielderIfValid(0, 4);
+        shortstopGap = fielderAngleGap(3, angle);
+        firstGap = fielderAngleGap(5, angle);
+        if (shortstopGap < firstGap) {
+            readyFielderIfValid(3, 3);
+        } else {
+            readyFielderIfValid(5, 3);
+        }
+    } else if (angle < first + (second - first) / 3) {
+        readyFielderIfValid(5, 3);
+        if (angle < g_Fielders[0].unk182 + 0x40) {
+            readyFielderIfValid(0, 4);
+        }
+    } else if (angle < first + (second - first) / 3 * 2) {
+        readyFielderIfValid(4, 3);
+        readyFielderIfValid(5, 3);
+    } else {
+        readyFielderIfValid(4, 3);
+        readyFielderIfValid(5, 3);
+    }
 }
 
 // .text:0x000402A8 size:0x95C mapped:0x8067F33C
