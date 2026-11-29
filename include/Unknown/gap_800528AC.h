@@ -95,9 +95,11 @@ extern Gap800528ACObjectRef lbl_80371C30[];
 typedef struct Gap800528ACScript Gap800528ACScript;
 extern Gap800528ACScript lbl_80108048;
 typedef struct Gap800528ACRosterEntry {
-    u8 _pad0[0x24];
+    u8 _pad0[0x20];
+    u32 traits;
     /* 0x24 */ s16 charID; /* stats.CharID */
-    u8 _pad26[0xA0 - 0x26];
+    u8 fieldingArm, battingStance, _pad28[5], trajectoryPushPull, trajectoryHighLow;
+    u8 _pad2F[0xA0 - 0x2F];
 } Gap800528ACRosterEntry;
 extern Gap800528ACRosterEntry inMemRoster[2][9];
 void fn_80034E20(Gap800528ACTask* scene, Gap800528ACScript* script);
@@ -107,10 +109,11 @@ void starMenu(void);
 void fn_80057CAC(void);
 void fn_80058050(void);
 void fn_80058394(void);
-void fn_80058644(void);
+s32 fn_80064918(s16 id);
+void fn_80058644(Gap800528ACTask* task);
 void fn_80058B20(void);
 void fn_80058E0C(void);
-void fn_80059458(void);
+void fn_80059458(Gap800528ACTask* task, u8 side, s32 mask);
 void fn_800596D4(void);
 void starMissionRelated1(void);
 void fn_8005A350(void);
@@ -139,7 +142,7 @@ typedef struct Gap800528ACMenuProgress {
     s8 selectedSlot[2], previousSlot[2];
     u8 _padCF4A[8], fieldView[2], _padCF54[7];
     u8 phase[2];
-    u8 _padCF5D[0xCF70 - 0xCF5D];
+    u8 _padCF5D[6], abilityState[2], _padCF65[0xCF70 - 0xCF65];
     u8 extraTask;
     u8 _padCF71[0xCFA2 - 0xCF71];
     u8 screens[1];
