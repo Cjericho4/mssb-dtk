@@ -2501,8 +2501,46 @@ void fn_800216F8(u8 a, s32 b) {
 }
 
 // .text:0x80021758 size:0x1FC
+/* Load the sound group, relocate its project, wait for activation, and wake the parent task. */
 void fn_80021758(void) {
-    return;
+    Gap8001E460Task* task = (Gap8001E460Task*)lbl_803CC1B8;
+    Gap8001E460Resource* resource;
+    switch (task->unk18) {
+    case 0:
+        if (task->unk19 == 1) {
+            if (lbl_800EF808.fixedBank) {
+                lbl_800EF808.resources[task->unk19] = ARAMTransfer(&lbl_800EF508[task->unk19].desc, NULL, 3, (void*)0xB44000);
+            } else {
+                lbl_800EF808.resources[task->unk19] = ARAMTransfer(&lbl_800EF508[task->unk19].desc, NULL, 1, NULL);
+            }
+        } else {
+            lbl_800EF808.resources[task->unk19] = ARAMTransfer(&lbl_800EF508[task->unk19].desc, NULL, 1, NULL);
+        }
+        task->unk18 = 1;
+        break;
+    case 1:
+        if ((s32)(u8)lbl_803C6CF8.allowLoad != 1 || gDataDecompressorValues.busy) {
+            break;
+        }
+        resource = lbl_800EF808.resources[task->unk19];
+        resource->project += (u32)resource;
+        resource->sdir += (u32)resource;
+        resource->pool += (u32)resource;
+        resource->end = (Gap8001E460Resource*)((u8*)resource->end + (u32)resource);
+        task->unk18 = 2;
+        task->progress = 0;
+        /* The first activation poll happens on the relocation frame. */
+    case 2:
+        if (!task->activate(&task->progress)) {
+            struct SoundSlot { u32 pad; Gap8001E460Resource* value; };
+            struct SoundSlot* entry = (struct SoundSlot*)((u8*)&lbl_800EF808 + sizeof(resource) * (u32)task->unk19);
+            resource = entry->value;
+            fn_800ACF78(resource, (u32)resource->end - (u32)resource);
+            task->parent->unk10 = 1;
+            fn_800B0A14_removeQueue();
+        }
+        break;
+    }
 }
 
 // .text:0x80021954 size:0x2C
