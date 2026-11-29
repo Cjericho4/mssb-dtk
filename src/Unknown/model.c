@@ -3394,15 +3394,15 @@ void fn_8001A3FC(int mode) {
     lbl_803CBC34[3] = 0;
     lbl_803CBC34[4] = count = i = 1;
     for (; i < 13; i++) {
-        lbl_80118220[i * 0x64 + 0x61] = -2;
+        ((s8*)lbl_80118220)[i * 0x64 + 0x61] = -2;
     }
     if (count != 0) {
         maxSize = maxListedFileSize();
         pool = _OSAllocFromHeap(0x20, (maxSize + 0x1F) & ~0x1F);
         *(u8**)lbl_80118220 = pool;
         lbl_803CBC30 = pool;
-        lbl_80118220[0x61] = 0xFF;
-        lbl_80118220[0x60] = 0xFF;
+        ((s8*)lbl_80118220)[0x61] = -1;
+        ((s8*)lbl_80118220)[0x60] = -1;
     }
     fn_800145F8(mode);
     hugeAnimStruct.modelEntries = fn_80023AA4();

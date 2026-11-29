@@ -58,7 +58,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80019A60 | matched | 100.00 |
 | fn_80019C00 | pending | 99.55 |
 | fn_8001A25C | matched | 100.00 |
-| fn_8001A3FC | exhausted | 98.61 |
+| fn_8001A3FC | exhausted | 98.62 |
 | challengeMapRelated | matched | 100.00 |
 | fn_8001AAA4 | matched | 100.00 |
 | fn_8001AAF0 | matched | 100.00 |
@@ -152,7 +152,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_80017DBC | matched | 100.00 |
 | fn_80018B74 | pending | 97.50 |
 | fn_80017098 | pending | 98.15 |
-| fn_8001A3FC | exhausted | 98.61 |
+| fn_8001A3FC | exhausted | 98.62 |
 | fn_8001C234 | matched | 100.00 |
 | fn_8001E488 | matched | 100.00 |
 | fn_80014A18 | pending | 99.98 |
@@ -1043,6 +1043,12 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   The others: their headers are codegen-neutral (File_0x8005268c.h, File_0x80023b04.h, File_0x8004ad54.h,
       particle_effects.h), make things worse (File_0x80052694.h: fn_8001E784 97.94 -> 97.78) or clash with local externs
       (File_0x8003a688.h); left implicit.
+
+## fn_8001A3FC [O1 re-pass] (692 bytes, size exact; 98.61% -> 98.62%)
+  [1] the -2 effect markers and the first buffer's 0x60 / 0x61 markers written through (s8*) (target li -2 / li -1) -> 98.62%
+  tried, worse: the record-loop markers (flags / pool+0x257) through (s8*) as well (92.05, 700 bytes; all markers: 91.89, 684),
+      `i = 1` hoisted above the clears (98.06), the chain as `i = count = 1` (87.30), maxSize declared before i (same).
+  This is the function that blocks the HA_SLOTS.flags s8 lead: its record loop does not tolerate s8 stores in any form tried.
 
 ## Findings
 - [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,
