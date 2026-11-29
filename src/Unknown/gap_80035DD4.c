@@ -271,8 +271,8 @@ void fn_80037B18(Gap80035DD4Xform* xf, Gap80035DD4Vec* force) {
     Gap80035DD4Vec world;
     Gap80035DD4Vec arm;
     Gap80035DD4Vec cross;
-    PSVECScale(&xf->accel, 1.0f, &arm);
-    PSVECAdd(&arm, &xf->vel, &arm);
+    PSVECScale(&xf->span, 1.0f, &arm);
+    PSVECAdd(&arm, &xf->endpoints[1], &arm);
     PSMTXMultVec(xf->inv, force, &world);
     PSVECAdd(&xf->force, &world, &xf->force);
     PSVECCrossProduct(&arm, &world, &cross);
@@ -285,8 +285,45 @@ void fn_80037BAC(void) {
 }
 
 // .text:0x8003819C size:0x220
-void fn_8003819C(void) {
-    return;
+/* Distribute the rod's weight and damping over eleven sample points. */
+void fn_8003819C(Gap80035DD4Xform* body) {
+    Vec arm;
+    Vec force;
+    Vec velocity;
+    Vec weight;
+    Vec torque;
+    s32 i;
+    force.x = 0.0f;
+    force.y = 9.80665f * body->mass;
+    force.z = 0.0f;
+    PSMTXMultVec(body->inv, &force, &force);
+    PSVECAdd(&body->force, &force, &body->force);
+    for (i = 0; i <= 10; i++) {
+        PSVECScale(&body->span, (f32)i / 10.0f, &arm);
+        PSVECAdd(&body->endpoints[1], &arm, &arm);
+        PSVECCrossProduct(&body->angularVelocity, &arm, &velocity);
+        PSVECAdd(&velocity, &body->localVelocity, &velocity);
+        PSVECScale(&velocity, body->damping, &force);
+        if (body->weightedStart && body->weightedEnd) {
+            weight.x = 0.0f;
+            weight.y = -9.80665f * body->mass / 20.0f;
+            weight.z = 0.0f;
+            if (i > 0 && i < 10) {
+                weight.y *= 2.0f;
+            }
+            PSMTXMultVec(body->inv, &weight, &weight);
+            PSVECAdd(&force, &weight, &force);
+        } else if ((body->weightedStart && i == 0) || (body->weightedEnd && i == 10)) {
+            weight.x = 0.0f;
+            weight.y = -9.80665f * body->mass;
+            weight.z = 0.0f;
+            PSMTXMultVec(body->inv, &weight, &weight);
+            PSVECAdd(&force, &weight, &force);
+        }
+        PSVECAdd(&body->force, &force, &body->force);
+        PSVECCrossProduct(&arm, &force, &torque);
+        PSVECAdd(&body->torque, &torque, &body->torque);
+    }
 }
 
 // .text:0x800383BC size:0x5C
