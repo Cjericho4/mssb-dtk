@@ -244,8 +244,57 @@ void fn_8004A34C(void) {
 }
 
 // .text:0x8004A5B8 size:0x218
+/* Drive a menu selection task and close it on the confirm button. */
 void fn_8004A5B8(void) {
-    return;
+    Gap80048BECPromptTask* task = lbl_803CC1B8;
+    u8 port = task->controller->port;
+    s32 pressed = lbl_803C77B8[port].pressed & 0x100;
+    lbl_803CBBCC->controllerMask |= 1 << port;
+    switch (task->state) {
+    case 0:
+        lbl_803C50E8.state44 = 0;
+        lbl_803C50E8.state45 = 0;
+        lbl_803C50E8.interrupted = 0;
+        ++task->state;
+        break;
+    case 1:
+        fn_8004CC4C(lbl_803C50E8.kind, 1, lbl_803C50E8.style, lbl_803C50E8.option, lbl_803C50E8.message);
+        if (lbl_803C50E8.changesMenu) lbl_803C5F74.promptChanged = 1;
+        fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
+        task->state = 3;
+        break;
+    case 2:
+        task->state = 3;
+        task->choice = 0;
+        break;
+    case 3:
+        if (lbl_803C50E8.interrupted) {
+            fn_8004CC18();
+            lbl_803C50E8.interrupted = 0;
+            task->choice = 0;
+            task->state = 5;
+            break;
+        }
+        switch (fn_8004CA6C(pressed)) {
+        case 0: task->choice = 0; break;
+        case 1: fn_8004CC2C(); break;
+        case 3: task->choice = 2; task->state = 5; break;
+        case 2: fn_8004CC2C(); break;
+        case 4: task->choice = 2; task->state = 5; break;
+        }
+        break;
+    case 4:
+        task->delay = 15;
+        ++task->state;
+        break;
+    case 5:
+        lbl_803C50E8.state44 = 1;
+        lbl_803C50E8.state45 = task->choice;
+        fn_800B0A14_removeQueue();
+        task->active = 0;
+        task->state = 0;
+        break;
+    }
 }
 
 // .text:0x8004A7D0 size:0x210
