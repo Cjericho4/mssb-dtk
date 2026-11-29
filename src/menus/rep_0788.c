@@ -1561,14 +1561,158 @@ void fn_2_28D24(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
     }
 }
 
+// Plays the slot's object if mission character unk10 has its resetFlags[2] entry at 1 and stars left to earn, else stops and hides it.
+static inline void playIfStarsPending(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 charID = lbl_800E869C[slot->unk10];
+    s32 resetFlag = lbl_2_bss_1A8248->signedResetFlags[2][charID];
+    s32 earned = fn_8006CDC0(charID);
+    s32 total = fn_2_44E2C(charID);
+    if (resetFlag == 1 && earned != total) {
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+    } else {
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+    }
+}
+
 // .text:0x00028EA0 size:0x3CC
-void fn_2_28EA0(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 (when unk_0x1978F6 is set and fn_8006C79C accepts mission character unk10) and on 8, plays it if the character's resetFlags[2] entry is 1 and it has not earned all of its stars, else hides it; from state 5 stops and hides it after a 40-frame countdown.
+/* Near-miss (registers only): in one of the two playIfStarsPending blocks charID/resetFlag come out as r27/r28 instead of r28/r27. */
+void fn_2_28EA0(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        if (lbl_2_bss_1A824C->unk_0x1978F6 == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        } else if (fn_8006C79C(lbl_800E869C[slot->unk10]) == 1) {
+            playIfStarsPending(scene, slot);
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        }
+        slot->state = 0x25;
+        break;
+    case 8: {
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        playIfStarsPending(scene, slot);
+        slot->state = 0x25;
+        break;
+    }
+    case 5:
+        slot->timer = 40;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002926C size:0x618
-void fn_2_2926C(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 without unk_0x1978F6 uses unk64 0x2C and plays it if fn_8006C79C accepts mission character unk10 and its resetFlags[0] entry is 1; otherwise, and on 8, uses unk64 0x2F and shows it only when the character has earned all of its stars (playing if its resetFlags[2] entry is 1); from state 5 stops and hides it after a 40-frame countdown.
+/* Near-miss (registers only, same as fn_2_28EA0): in one block charID/resetFlag come out as r27/r28 instead of r28/r27. */
+void fn_2_2926C(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 charID;
+    s32 resetFlag;
+    s32 earned;
+    s32 total;
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        if (lbl_2_bss_1A824C->unk_0x1978F6 == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 0x2C;
+            if (fn_8006C79C(lbl_800E869C[slot->unk10]) == 1) {
+                if ((s32)lbl_2_bss_1A8248->resetFlags[0][lbl_800E869C[slot->unk10]] == 1) { /* FAKEMATCH: cast forces the signed cmpwi */
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+                } else {
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+                }
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            }
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 0x2F;
+            if (fn_8006C79C(lbl_800E869C[slot->unk10]) == 1) {
+                charID = lbl_800E869C[slot->unk10];
+            resetFlag = lbl_2_bss_1A8248->signedResetFlags[2][charID];
+            earned = fn_8006CDC0(charID);
+            total = fn_2_44E2C(charID);
+            if (resetFlag == 1 && earned == total) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            } else if (resetFlag == 0 && earned == total) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            }
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        }
+        }
+        slot->state = 0x25;
+        break;
+    case 8:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 0x2F;
+        if (fn_8006C79C(lbl_800E869C[slot->unk10]) == 1) {
+            charID = lbl_800E869C[slot->unk10];
+            resetFlag = lbl_2_bss_1A8248->signedResetFlags[2][charID];
+            earned = fn_8006CDC0(charID);
+            total = fn_2_44E2C(charID);
+            if (resetFlag == 1 && earned == total) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            } else if (resetFlag == 0 && earned == total) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            }
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        }
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 40;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00029884 size:0x694
@@ -2008,7 +2152,6 @@ void fn_2_2B43C(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 
 // .text:0x0002B654 size:0x230
 // Slot state machine: hides the object (0); on 2 plays it only if the mission's lineup slot unkA exists and the character's signed value for it is negative; from state 5 hides it after a 9-frame countdown.
-/* Near-miss (4 lines): the target adds 9 to charID * 0x34 and indexes the scene state with lbzx. */
 void fn_2_2B654(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
     s32 result = fn_2_53BC8(slot);
     if ((s16)result != -1) slot->state = result;
@@ -2020,7 +2163,9 @@ void fn_2_2B654(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
     case 1: break;
     case 2:
         if (lbl_80109AE8[lbl_2_bss_1A824C->unk197706][slot->unkA].id != -1) {
-            if (lbl_2_bss_1A8248->gap3C03CObjects[lbl_800E869C[lbl_2_bss_1A824C->unk197706]].signedValues[slot->unkA][0] < 0) {
+            /* FAKEMATCH: the row-array pointer makes the compiler add the 9 before the slot index. */
+            s8 (*values)[2] = lbl_2_bss_1A8248->gap3C03CObjects[lbl_800E869C[lbl_2_bss_1A824C->unk197706]].signedValues;
+            if (values[slot->unkA][0] < 0) {
                 lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
                 lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
             } else {
@@ -2045,13 +2190,55 @@ void fn_2_2B654(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x0002B884 size:0x2B0
-void fn_2_2B884(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 or 8 plays it from frame 0 only if the mission's lineup slot unkA exists, the character's signed value for it is negative and unk_0x197710 selects it, else stops and hides it; from state 5 hides it after a 9-frame countdown.
+void fn_2_2B884(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+    case 8:
+        if (lbl_80109AE8[lbl_2_bss_1A824C->unk197706][slot->unkA].id != -1) {
+            /* FAKEMATCH: the row-array pointer makes the compiler add the 9 before the slot index. */
+            s8 (*values)[2] = lbl_2_bss_1A8248->gap3C03CObjects[lbl_800E869C[lbl_2_bss_1A824C->unk197706]].signedValues;
+            if (values[slot->unkA][0] < 0) {
+                if (lbl_2_bss_1A824C->unk_0x197710 == slot->unkA) {
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+                } else {
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+                }
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            }
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        }
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 9;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002BB34 size:0x270
 // Slot state machine: hides the object (0); on 2 queues sound 0x5A (variant 1 if the mission's lineup slot unkA exists and the character's signed value for it is negative) and plays it; 5 plays it out, 6 stops it at frame 0, 7 hides it.
-/* Near-miss (4 lines): the target adds 9 to charID * 0x34 and indexes the scene state with lbzx. */
 void fn_2_2BB34(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
     s32 result = fn_2_53BC8(slot);
     if ((s16)result != -1) slot->state = result;
@@ -2063,7 +2250,9 @@ void fn_2_2BB34(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
     case 1: break;
     case 2:
         if (lbl_80109AE8[lbl_2_bss_1A824C->unk197706][slot->unkA].id != -1) {
-            if (lbl_2_bss_1A8248->gap3C03CObjects[lbl_800E869C[lbl_2_bss_1A824C->unk197706]].signedValues[slot->unkA][0] < 0) {
+            /* FAKEMATCH: the row-array pointer makes the compiler add the 9 before the slot index. */
+            s8 (*values)[2] = lbl_2_bss_1A8248->gap3C03CObjects[lbl_800E869C[lbl_2_bss_1A824C->unk197706]].signedValues;
+            if (values[slot->unkA][0] < 0) {
                 fn_800363D8(scene, slot->index, 1, 0x5A, 1);
             } else {
                 fn_800363D8(scene, slot->index, 1, 0x5A, 0);
