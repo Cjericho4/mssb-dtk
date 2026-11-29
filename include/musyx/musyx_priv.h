@@ -812,10 +812,16 @@ extern DSPvoice* dspVoice;
 void* hwGetSampleExtraData(u32 voice);
 typedef s32 (*SND_COMPARE)(void*, void*);
 
+// The MIDI and FX channel default tables use a nine-byte stride.
+#pragma pack(push, 1)
 typedef struct CHANNEL_DEFAULTS {
-  // total size: 0x1
-  u8 pbRange; // offset 0x0, size 0x1
+  u8 pbRange;
+#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 3)
+  u32 lpfLowerFrqBoundary;
+  u32 lpfUpperFrqBoundary;
+#endif
 } CHANNEL_DEFAULTS;
+#pragma pack(pop)
 
 typedef struct FX_TAB {
   // total size: 0xA
