@@ -3,12 +3,7 @@
 #include "Dolphin/OS/OSCache.h"
 #include "Dolphin/ppcarch.h"
 #include "stl/string.h"
-typedef struct ChallengeLinePoint {
-    u8 _pad0[0xC];
-    Vec position;
-    u8 _pad18[0x28];
-} ChallengeLinePoint;
-STATIC_ASSERT(sizeof(ChallengeLinePoint) == 0x40);
+#include "game/line_physics.h"
 extern ChallengeLinePoint lbl_1_bss_6FE0[];
 extern u32 lbl_1_data_104DC[6];
 extern GXTexObj lbl_1_bss_6EA4[];

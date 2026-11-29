@@ -297,8 +297,29 @@ void fn_80038B48(void) {
 }
 
 // .text:0x80038CD0 size:0x15C
-void fn_80038CD0(void) {
-    return;
+/* Give each rope point its mass and starting height, then anchor the first point. */
+ChallengeLinePoint* fn_80038CD0(s32 count, Gap80035DD4Physics* physics, ChallengeLinePoint* points,
+                                f32 radius, f32 mass) {
+    ChallengeLinePoint* point;
+    s32 i;
+    memset((u8*)points, 0, count * sizeof(*points));
+    for (i = 0, point = points; i < count; i++, point++) {
+        if (i == 0) {
+            point->mass = mass;
+        } else if (i == count - 1) {
+            point->mass = mass;
+        } else {
+            point->mass = 2.0f * mass;
+        }
+        point->radius = radius;
+        point->invMass = 1.0f / point->mass;
+        point->position.x = 0.0f;
+        point->position.y = physics->unk0 * i + radius;
+        point->position.z = 0.0f;
+        memcpy(&point->previousPosition, &point->position, sizeof(point->position));
+        point->pinned = (i == 0);
+    }
+    return points;
 }
 
 // .text:0x80038E2C size:0x98
