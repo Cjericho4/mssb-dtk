@@ -497,8 +497,59 @@ BOOL fn_800B4048(u32* result, Gap800B117CRequest* request, u16 type) {
 }
 
 // .text:0x800B4084 size:0x1F4
-void fn_800B4084(void) {
-    return;
+/* Build display objects and bind transform matrices for the actor's bone hierarchy. */
+void fn_800B4084(ActBone* parent, ActBoneLayout* layout, GameActor* actor, u16* numBones, ActBone* bones) {
+    ActBone* bone;
+    u16 geoFileID;
+
+    while (layout != NULL) {
+        bone = &bones[*numBones];
+        bone->branch.Children = NULL;
+        DSInsertBranchBelow(&actor->hierarchy, (Ptr)parent, (Ptr)bone);
+        actor->boneArray[*numBones] = bone;
+        bone->boneID = layout->boneID;
+        bone->inheritanceFlag = layout->inheritanceFlag;
+        bone->drawingPriority = layout->drawingPriority;
+        bone->orientationCtrl.control.type = 0;
+        if (layout->orientationCtrl != NULL) {
+            bone->orientationCtrl = *layout->orientationCtrl;
+        }
+        bone->dispObj = NULL;
+        geoFileID = layout->geoFileID;
+        if (geoFileID != 0xFFFF) {
+            DOGet(&bone->dispObj, actor->pal, geoFileID);
+        }
+        bone->unk18 = bone->dispObj;
+        bone->animPipe = NULL;
+        bone->animationCtrl.control.type = 0;
+        bone->blendFromCtrl.control.type = 0;
+        bone->animFlags = 1;
+        bone->holdTranslation = 0;
+        bone->unk137 = 0;
+        bone->forwardMtx = actor->forwardMtxArray[*numBones];
+        PSMTXIdentity(bone->forwardMtx);
+        if (actor->skinObject != NULL) {
+            bone->skinMtx = actor->skinMtxArray[*numBones];
+            PSMTXIdentity(bone->skinMtx);
+            bone->orientationInvMtx = actor->orientationInvMtxArray[*numBones];
+            PSMTXIdentity(bone->orientationInvMtx);
+            if (actor->skinObject->lightingData != NULL) {
+                bone->skinInvTransposeMtx = actor->skinInvTransposeMtxArray[*numBones];
+                PSMTXIdentity(bone->skinInvTransposeMtx);
+            } else {
+                bone->skinInvTransposeMtx = NULL;
+            }
+        } else {
+            bone->skinMtx = NULL;
+            bone->orientationInvMtx = NULL;
+            bone->skinInvTransposeMtx = NULL;
+        }
+        (*numBones)++;
+        if (layout->children != NULL) {
+            fn_800B4084(bone, layout->children, actor, numBones, bones);
+        }
+        layout = layout->next;
+    }
 }
 
 // .text:0x800B4278 size:0x128
