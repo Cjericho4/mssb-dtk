@@ -308,6 +308,7 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_3_9497C | unrolled j-loop: target `(scene->unkIndex + J) + E758[i]` with lhz first; MWCC reassociates (.agent/attempts/fn_3_9497C.c) |
 | fn_3_58F58 | 4 lines: mulli/slwi scratch regs r6/r7 swapped in lbl_3_data_4554[idx-2][col] lookup (.agent/attempts/fn_3_58F58.c + .headers.diff) |
 | fn_3_27FF4 | 6 lines, registers only: ray source x in f3 / negated ray height in f4 swapped (in tree, src/game/rep_AC8.c) |
+| fn_3_30214 | 6 lines, registers only: twin of fn_3_27FF4 (ray source x f3 / ray height f4 swapped); one fix should match both (in tree, src/game/rep_AC8.c) |
 | fn_3_499C4 | 9 lines, registers only: fielder pointer r8 / chaser-index-then-frame variable r9 swapped (in tree, src/game/rep_AC8.c) |
 | fn_3_2D080 | 16 lines, registers only: fielder pointer r4 / address of path sample y r5 swapped (in tree, src/game/rep_AC8.c) |
 | fn_3_F8878 | 2 lines: `stfs 0x14` (unk14 = 0.123f) lands after if/else instead of loop header; moving it reorders f30/f31 (.agent/attempts/fn_3_F8878.c + .headers.diff; header comment lists needed same-file edits) |

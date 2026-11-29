@@ -1402,8 +1402,44 @@ void fn_3_300B8(s32 idx) {
 }
 
 // .text:0x00030214 size:0x350 mapped:0x8066F2A8
-void fn_3_30214(void) {
-    return;
+// Casts a ray ahead of a moving fielder at wall height; on hitting a wall, starts its wall
+// jump: frames to reach the wall, the take-off point just off the wall and the wall normal.
+s32 fn_3_30214(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    VecSrcDst ray;
+    CollisionStruct hit;
+    f32 dx;
+    f32 dz;
+    f32 len;
+
+    if ((0.0f == f->unk38 && 0.0f == f->unk3C) || f->unk19A < 0) {
+        return 0;
+    }
+    /* Non-matching: registers only (6 lines), the same miss as its twin fn_3_27FF4: the target
+     * has pos[0] in f3 and the ray height in f4. Tried: chained and separate y stores, locals
+     * for the height and reach, locals for x / z (those take f4 / f5), an aggregate initialiser
+     * (not accepted by the compiler). Fixing one should fix both. */
+    ray.src.x = f->pos[0];
+    ray.src.y = ray.dst.y = -0.5f;
+    ray.src.z = f->pos[2];
+    ray.dst.x = f->unk38 * lbl_3_data_4930[15] + f->pos[0];
+    ray.dst.z = f->unk3C * lbl_3_data_4930[15] + f->pos[2];
+    if ((checkCollision(&ray, &hit, 0, 0) & 0x7F) != BALL_COLLISION_TYPE_WALL) {
+        return 0;
+    }
+    f->unk205 = 1;
+    dz = ray.dst.z - f->pos[2];
+    dx = ray.dst.x - f->pos[0];
+    f->unk1B2 = (s32)(dolsqrtf2(dx * dx + dz * dz) / lbl_3_data_4930[16]) + 1;
+    f->unk128 = hit.normal.x * lbl_3_data_4930[27] + hit.position.x;
+    f->unk130 = hit.normal.z * lbl_3_data_4930[27] + hit.position.z;
+    f->unk154 = lbl_3_data_4930[17];
+    f->unk148 = 0.0f;
+    len = dolsqrtf2(hit.normal.x * hit.normal.x + hit.normal.z * hit.normal.z);
+    f->unk140 = hit.normal.x / len;
+    f->unk144 = hit.normal.z / len;
+    f->unk50 = 0.0f;
+    return 1;
 }
 
 // .text:0x00030564 size:0xB8 mapped:0x8066F5F8
@@ -3928,8 +3964,8 @@ s32 fn_3_46688(f32* outX, f32* outZ) {
         *outX = g_Ball.AtBat_Contact_BallPos.x;
         *outZ = g_Ball.AtBat_Contact_BallPos.z;
     } else if (g_Ball.ballState == 2) {
-        /* The target reads 0x1A34 and 0x1A3C as the x and z of one vector; the shared header
-         * splits that range into a VecXZ and the start of deadballLastLoc. */
+        /* As in the target: x of the throw start (0x1A34) paired with the x of the last dead-ball
+         * spot (0x1A3C), not throwStartingLocation.z (0x1A38, which fn_3_41D78 uses). */
         *outX = g_Ball.throwStartingLocation.x;
         *outZ = g_Ball.deadballLastLoc.x;
     } else if (g_Ball.fielderAboutToGetBall_hasBall >= 0) {

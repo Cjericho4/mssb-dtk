@@ -78,7 +78,7 @@ void fn_3_2F924(s32 idx);
 void fn_3_2FB9C(s32 idx);
 void fn_3_2FF2C(s32 idx);
 void fn_3_300B8(s32 idx);
-void fn_3_30214(void);
+s32 fn_3_30214(s32 idx);
 BOOL fn_3_30564(s32 idx);
 void fn_3_3061C(void);
 void fn_3_308B8(s32 fielderIdx, f32 x, f32 z);
