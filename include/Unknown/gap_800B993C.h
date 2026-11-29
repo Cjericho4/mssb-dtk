@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_800B993C_H_
 
 #include "mssbTypes.h"
+#include "game/material_callback.h"
 extern f32 (*lbl_803CC204)[3][4];
 extern u16* lbl_803CC208;
 extern s32 lbl_803CC21C;
@@ -23,14 +24,13 @@ typedef struct Gap800B993CObj {
 } Gap800B993CObj;
 
 extern s32 lbl_803CC1F0;
-extern s32 lbl_803CC1F4;
+extern MaterialTevCallback lbl_803CC1F4;
 extern s32 lbl_803CC200;
 extern s32 lbl_803CC20C;
 
 void fn_800B993C(void);
 void fn_800B9948(s32 value);
 void fn_800B9950(u32 flags, f32 a, f32 b);
-void fn_800B996C(s32 value);
 void SetFogNone(void);
 typedef struct Gap800B993CFog {
     u32 type;
