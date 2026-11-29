@@ -139,8 +139,46 @@ void fn_8006A194(Gap80069B08Textures* textures, s32 image, f32 opacity) {
 }
 
 // .text:0x8006A500 size:0x324
-void fn_8006A500(void) {
-    return;
+/* Center the transition texture on the display using the archive dimensions. */
+void fn_8006A500(Gap80069B08Textures* textures, s32 image, f32 opacity) {
+    f32 intensity;
+    u32 halfWidth, halfHeight;
+    GXSetDispCopySrc(0, 0, lbl_80109250.fbWidth, lbl_80109250.efbHeight);
+    GXSetDispCopyDst(lbl_80109250.fbWidth, lbl_80109250.efbHeight);
+    GXSetDispCopyYScale( (f32) lbl_80109250.xfbHeight / (f32) lbl_80109250.efbHeight);
+    GXSetScissor(0, 0, 0x260, 0x1C0);
+    GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
+    SetDisplayStateTexture(&textures->headers[image], 0, 0);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_U16, 0);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
+    GXSetChanCtrl(4, 0, 1, 1, 0, 0, 2);
+    GXSetNumChans(1);
+    GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
+    GXSetNumTexGens(1);
+    GXSetTevOrder(0, 0, 0, 4);
+    GXSetTevOp(0, 0);
+    GXSetNumTevStages(1);
+    halfWidth = (u32)textures->headers[image].width >> 1;
+    halfHeight = (u32)textures->headers[image].height >> 1;
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    intensity = 255.0f * opacity;
+    GXPosition3s16(304 - halfWidth, 224 - halfHeight, 0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(0, 0);
+    GXPosition3s16(304 + halfWidth, 224 - halfHeight, 0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(1, 0);
+    GXPosition3s16(304 + halfWidth, 224 + halfHeight, 0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(1, 1);
+    GXPosition3s16(304 - halfWidth, 224 + halfHeight, 0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(0, 1);
 }
 
 // .text:0x8006A824 size:0x400
