@@ -1,0 +1,30 @@
+Each patch below compiled independently against ab01d3a3. Apply one patch and run python3 tools/feedback_diff.py FUNCTION. Each minus line is the target instruction and each plus line is the compiled instruction.
+
+fn_1_12F8C  (9 differences)
+Line 8:
+  - addi r30, r31, 0x3770
+  + addi r29, r31, 0x3770
+Line 11:
+  - clrlwi r29, r28, 16
+  + clrlwi r30, r28, 16
+Line 12:
+  - mulli r0, r29, 0x90
+  + mulli r0, r30, 0x90
+Line 57:
+  - mulli r5, r29, 0x27c
+  + mulli r5, r30, 0x27c
+Line 59:
+  - lfs f5, 0x108(r30)
+  + lfs f5, 0x108(r29)
+Line 62:
+  - lfs f3, 0x10c(r30)
+  + lfs f3, 0x10c(r29)
+Line 64:
+  - lfs f1, 0x110(r30)
+  + lfs f1, 0x110(r29)
+Line 89:
+  - addi r29, r3, lbl_1_rodata_7464@l
+  + addi r30, r3, @910@l
+Line 94:
+  - mr r3, r29
+  + mr r3, r30
