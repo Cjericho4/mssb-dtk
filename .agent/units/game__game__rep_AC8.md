@@ -1,6 +1,7 @@
 # game/game/rep_AC8 (src/game/rep_AC8.c): fielder AI
 
-Notes for the next owner (fable-1, 2026-11-29). Smallest unmatched function is now about 600 bytes.
+Notes for the next owner (fable-1, 2026-11-29). 113 -> 65 unmatched functions in that session; what is
+left under 1 KB are register-only near-misses and functions blocked on undeclared tables.
 
 ## How the remaining functions tend to match
 
@@ -82,6 +83,14 @@ blocks), older: fn_3_596F8, fn_3_4CFB0, fn_3_58F58, fn_3_55CC4.
 
 * fn_3_253A4: needs `fn_3_A9354(idx, 1)` but rep_18E8.h declares it `(void)`, and its own
   prototype says `s8 arg0` while the target uses a full register (caller in sta_c2.c).
+* **Next best targets.** fn_3_3AE34 (1340 bytes) is fn_3_3B370 with a prologue: after
+  `switch (fn_3_53130(idx))` it repeats 3B370's stick-steering block, its "ball thrown: drop the
+  chase" block and the `releaseFielderBase` guard verbatim, then adds a chaser check using
+  `lbl_3_data_484C`. Factor those three blocks of fn_3_3B370 into static inlines (re-check 3B370)
+  and 3AE34 should fall out. fn_3_53130 (1532) is the dispatcher over fn_3_251E4 / 25648 / 2F574 /
+  2F924 / 2FB9C / 2FF2C, all but 2FB9C matched. fn_3_38304 / fn_3_361D8 share a two-call
+  `fn_3_36678` tail (an inline). fn_3_3EB6C / fn_3_3E690 are twins around fn_3_4EFC8.
+* fn_3_329A4 has an original bug kept as is (a missing `else` on the right-field side).
 * Looked at and skipped (shape noted to save the next reader time): fn_3_38FF8 and fn_3_38304
   (long goto-style chains; 38304 and fn_3_361D8 end with the same two-call `fn_3_36678` tail, so
   that tail is an inline), fn_3_361D8 (four-way insertion sort over f24..f31 / r22..r31),

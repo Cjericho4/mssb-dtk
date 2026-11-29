@@ -2448,8 +2448,73 @@ void fn_3_32810(void) {
 }
 
 // .text:0x000329A4 size:0x6E4 mapped:0x80671A38
+// Fielder assignment for a ball hit on the ground: picks the chaser (action 0x15) from the
+// ball's horizontal angle (mirrored for a ball hit backwards) and landing depth, and puts the
+// neighbouring infielders or the outfielder behind him in action 0x10.
 void fn_3_329A4(void) {
-    return;
+    s16 vertical = g_Ball.Hit_VerticalAngle;
+    s16 angle = g_Ball.Hit_HorizontalAngle;
+
+    if (vertical >= 0x400 && vertical <= 0xC00) {
+        angle += 0x800;
+        if (angle > 0x1000) {
+            angle -= 0x1000;
+        }
+    }
+    if (angle >= 0xE00) {
+        g_FieldingLogic.unkB0 = 1;
+        readyFielderIfValid(2, 0x10);
+    } else if (angle >= 0xA00) {
+        g_FieldingLogic.unkB0 = 1;
+    } else if (angle >= 0x800) {
+        g_FieldingLogic.unkB0 = 1;
+        readyFielderIfValid(4, 0x10);
+    } else if (angle >= 0x400) {
+        if (vertical < 0x40) {
+            g_FieldingLogic.unkB0 = 4;
+            readyFielderIfValid(6, 0x10);
+        } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 10.0f) {
+            g_FieldingLogic.unkB0 = 1;
+            readyFielderIfValid(4, 0x10);
+            readyFielderIfValid(6, 0x10);
+        } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 20.0f) {
+            g_FieldingLogic.unkB0 = 4;
+            readyFielderIfValid(5, 0x10);
+            readyFielderIfValid(6, 0x10);
+        } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 40.0f) {
+            g_FieldingLogic.unkB0 = 5;
+            readyFielderIfValid(4, 0x10);
+            readyFielderIfValid(6, 0x10);
+        } else {
+            g_FieldingLogic.unkB0 = 6;
+            readyFielderIfValid(5, 0x10);
+        }
+    } else if (vertical < 0x40) {
+        g_FieldingLogic.unkB0 = 2;
+        readyFielderIfValid(8, 0x10);
+    } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 10.0f) {
+        g_FieldingLogic.unkB0 = 1;
+        readyFielderIfValid(2, 0x10);
+        readyFielderIfValid(8, 0x10);
+    } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 20.0f) {
+        g_FieldingLogic.unkB0 = 2;
+        readyFielderIfValid(3, 0x10);
+        readyFielderIfValid(8, 0x10);
+    } else {
+        if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 40.0f) {
+            g_FieldingLogic.unkB0 = 3;
+            readyFielderIfValid(2, 0x10);
+            readyFielderIfValid(8, 0x10);
+        }
+        /* As in the target: this is not an `else` (the mirrored branch above has one), so on this
+         * side the right fielder always ends up as the chaser for a ball landing past 20. */
+        g_FieldingLogic.unkB0 = 8;
+        readyFielderIfValid(3, 0x10);
+    }
+    readyFielderIfValid(g_FieldingLogic.unkB0, 0x15);
+    fn_3_4C9C8();
+    fn_3_47778();
+    fn_3_4A124();
 }
 
 // .text:0x00033088 size:0x3D0 mapped:0x8067211C
@@ -4336,8 +4401,49 @@ void fn_3_3F124(void) {
 }
 
 // .text:0x0003F24C size:0x514 mapped:0x8067E2E0
+// Readies the fielders (action 3) for a ball put in play on the ground, from its horizontal
+// angle (mirrored for a ball hit backwards) and how deep it lands: the catcher straight ahead,
+// otherwise the infielders on that side, moving outward as the landing spot gets deeper.
 void fn_3_3F24C(void) {
-    return;
+    s16 vertical = g_Ball.Hit_VerticalAngle;
+    s16 angle = g_Ball.Hit_HorizontalAngle;
+
+    if (vertical >= 0x400 && vertical <= 0xC00) {
+        angle += 0x800;
+        if (angle > 0x1000) {
+            angle -= 0x1000;
+        }
+    }
+    if (angle > 0xA00 && angle < 0xE00) {
+        readyFielderIfValid(1, 3);
+    } else if (angle >= 0xE00 || angle < 0x200) {
+        if (vertical > 0x800) {
+            readyFielderIfValid(2, 3);
+        } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 10.0f) {
+            readyFielderIfValid(1, 3);
+            readyFielderIfValid(2, 3);
+        } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 20.0f) {
+            readyFielderIfValid(2, 3);
+            readyFielderIfValid(3, 3);
+        } else {
+            readyFielderIfValid(3, 3);
+            readyFielderIfValid(8, 3);
+        }
+    } else if (vertical > 0x800) {
+        readyFielderIfValid(4, 3);
+    } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 10.0f) {
+        readyFielderIfValid(1, 3);
+        readyFielderIfValid(4, 3);
+    } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 20.0f) {
+        readyFielderIfValid(4, 3);
+        readyFielderIfValid(5, 3);
+    } else {
+        readyFielderIfValid(5, 3);
+        readyFielderIfValid(6, 3);
+    }
+    fn_3_4C9C8();
+    fn_3_47778();
+    fn_3_4A124();
 }
 
 // .text:0x0003F760 size:0x590 mapped:0x8067E7F4
