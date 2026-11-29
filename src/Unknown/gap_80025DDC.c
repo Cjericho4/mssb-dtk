@@ -194,11 +194,29 @@ void fn_80026E58(void) {
 }
 
 // .text:0x80027300 size:0x374
-void fn_80027300(void) {
+#pragma dont_inline on
+void fn_80027300(RadialParticleGroup* group, Gap80032038Vec* origin, void* userData, RadialParticleSettings* config, f32 radius) {
     return;
 }
+#pragma dont_inline off
 
 // .text:0x80027674 size:0x2A4
-void fn_80027674(void) {
-    return;
+/* Append a radial burst to an existing effect, or allocate its first group. */
+void fn_80027674(Gap80032038Vec* origin, void* userData, RadialParticleSettings* config, u8 id, f32 radius) {
+    RadialParticleGroup work;
+    Gap80032038Obj* obj = findParticleObject(id);
+    if (obj) {
+        Gap80032038Obj* added = takeParticleChain((Gap80032038Obj*)&work, config->count, TRUE);
+        if (added) {
+            Gap80032038Chain* tail;
+            fn_80027300((RadialParticleGroup*)added, origin, userData, config, radius);
+            tail = obj->chain;
+            while (tail && tail->next) tail = tail->next;
+            tail->next = added->chain;
+            obj->count += added->count;
+        }
+    } else {
+        obj = createParticleObject(fn_80026E58, 128, 1, config->count, TRUE, id);
+        if (obj) fn_80027300((RadialParticleGroup*)obj, origin, userData, config, radius);
+    }
 }
