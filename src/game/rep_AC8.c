@@ -5376,8 +5376,65 @@ void fn_3_50C20(s32 fielderIdx, f32* x, f32* z) {
 }
 
 // .text:0x00050DD8 size:0x448 mapped:0x8068FE6C
-void fn_3_50DD8(s32 fielderIdx, f32* x, f32* z, s32 arg3) {
-    return;
+// Cut-off run for fielders 3 and 5 to 8. arg3 == 0 starts it: remembers the wanted spot and, if
+// it is far enough away, replaces it with the cut-off spot from fn_3_50898. Later calls first
+// hold the fielder's current target, then blend toward the remembered spot over 30 frames.
+s32 fn_3_50DD8(s32 fielderIdx, f32* x, f32* z, s32 arg3) {
+    Fielder* f = &g_Fielders[fielderIdx];
+    FielderPadView* w = FIELDER_PAD(f);
+    f32 stepX;
+    f32 stepZ;
+    f32 scale;
+
+    if (g_d_GameSettings.minigamesEnabled) {
+        return 0;
+    }
+    if (fielderIdx == 0 || fielderIdx == 1 || fielderIdx == 2 || fielderIdx == 4) {
+        return 0;
+    }
+    if (g_Ball.someCollisionInd != 0) {
+        f->unk18A = 0;
+        return 0;
+    }
+    if (arg3 == 0) {
+        f->unk28 = *x;
+        f->unk2C = *z;
+        if (dolsqrtf2((f->pos[0] - f->unk28) * (f->pos[0] - f->unk28) +
+                      (f->pos[2] - f->unk2C) * (f->pos[2] - f->unk2C)) < lbl_3_data_4930[31]) {
+            return 0;
+        }
+        if (fn_3_50898(fielderIdx, &stepX, &stepZ) != 0) {
+            *x = stepX;
+            *z = stepZ;
+        }
+        f->unk18A = 1;
+        w->unk_0x188 = 30;
+    } else if (w->unk_0x20E == 0) {
+        if (f->unk18A > lbl_3_data_48A4[2][f->unk1C4]) {
+            w->unk_0x20E = 1;
+        } else if (dolsqrtf2((f->unk20 - f->pos[0]) * (f->unk20 - f->pos[0]) +
+                             (f->unk24 - f->pos[2]) * (f->unk24 - f->pos[2])) < lbl_3_data_4930[32]) {
+            w->unk_0x20E = 1;
+        }
+        *x = f->unk20;
+        *z = f->unk24;
+    } else {
+        stepX = f->unk28 - f->unk20;
+        stepZ = f->unk2C - f->unk24;
+        w->unk_0x188--;
+        if (w->unk_0x188 <= 0) {
+            *x = f->unk28;
+            *z = f->unk2C;
+            f->unk18A = 0;
+        } else {
+            scale = 1.0f / w->unk_0x188;
+            stepX *= scale;
+            stepZ *= scale;
+            *x = f->unk20 + stepX;
+            *z = f->unk24 + stepZ;
+        }
+    }
+    return 1;
 }
 
 // .text:0x00051220 size:0x42C mapped:0x806902B4
