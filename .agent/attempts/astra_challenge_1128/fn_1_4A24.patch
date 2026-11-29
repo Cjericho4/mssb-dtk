@@ -1,0 +1,99 @@
+diff --git a/src/challenge/rep_00B0.c b/src/challenge/rep_00B0.c
+index d48bf850..f5f5e12f 100644
+--- a/src/challenge/rep_00B0.c
++++ b/src/challenge/rep_00B0.c
+@@ -188,6 +188,93 @@ u16 fn_1_4728(ChallengeSegment* segment, ChallengeHit* hit) {
+ }
+ 
+ // .text:0x00004A24 size:0x3B4
++typedef struct ChallengeCollisionVertex {
++    Vec position;
++    u16 id;
++    u8 _padE[2];
++} ChallengeCollisionVertex;
++struct ChallengeCollisionMesh {
++    u8 flags, strip;
++    u16 count;
++    ChallengeCollisionVertex vertices[1];
++};
++/* Intersect the query ray with triangle lists and alternating triangle strips. */
+ void fn_1_4A24(ChallengeCollisionQuery* query, struct ChallengeCollisionMesh* mesh) {
+-    return;
++#define O_GROUP ((struct ChallengeCollisionMesh*)mesh)
++#define O_TRI ((ChallengeCollisionVertex*)mesh)
++    Vec tri[3];
++    Vec dist[3];
++    u32 remainingTriangles;
++    u32 didVecPassTriangle;
++    u32 isBackwardsTriangle;
++    f32 d;
++    for (;;) {
++        u8 isList;
++        remainingTriangles = O_GROUP->count;
++        if (remainingTriangles == 0)
++            break;
++        isList = O_GROUP->strip;
++        mesh = (struct ChallengeCollisionMesh*)O_GROUP->vertices;
++        if (!isList) {
++            do {
++                PSMTXMultVec(query->view, &O_TRI[0].position, &tri[00]);
++                PSMTXMultVec(query->view, &O_TRI[1].position, &tri[01]);
++                PSMTXMultVec(query->view, &O_TRI[2].position, &tri[02]);
++                didVecPassTriangle = tri[00].x * tri[01].y - tri[01].x * tri[00].y >= 0;
++                didVecPassTriangle &= tri[01].x * tri[02].y - tri[02].x * tri[01].y >= 0;
++                didVecPassTriangle &= tri[02].x * tri[00].y - tri[00].x * tri[02].y >= 0;
++                if (didVecPassTriangle) {
++                    PSVECSubtract(&tri[01], &tri[00], &dist[0]);
++                    PSVECSubtract(&tri[02], &tri[01], &dist[1]);
++                    PSVECCrossProduct(&dist[0], &dist[1], &dist[2]);
++                    d = -PSVECDotProduct(&dist[2], &tri[00]) / dist[2].z;
++                    if (d >= 0.f && query->nearest > d) {
++                        query->nearest = d;
++                        query->hits = O_TRI[2].id;
++                        query->normal = dist[2];
++                    }
++                }
++                mesh = (struct ChallengeCollisionMesh*)(O_TRI + 3);
++            } while (--remainingTriangles);
++        } else {
++            isBackwardsTriangle = 0;
++            PSMTXMultVec(query->view, &O_TRI[0].position, &tri[00]);
++            PSMTXMultVec(query->view, &O_TRI[1].position, &tri[01]);
++            mesh = (struct ChallengeCollisionMesh*)(O_TRI + 2);
++            do {
++                PSMTXMultVec(query->view, &O_TRI->position, &tri[02]);
++                dist[0].x = tri[00].x * tri[01].y - tri[01].x * tri[00].y;
++                dist[0].y = tri[01].x * tri[02].y - tri[02].x * tri[01].y;
++                dist[0].z = tri[02].x * tri[00].y - tri[00].x * tri[02].y;
++                if (isBackwardsTriangle) {
++                    didVecPassTriangle = dist[0].x <= 0.f & dist[0].y <= 0.f & dist[0].z <= 0.f;
++                } else {
++                    didVecPassTriangle = dist[0].x >= 0.f & dist[0].y >= 0.f & dist[0].z >= 0.f;
++                }
++                if (didVecPassTriangle) {
++                    PSVECSubtract(&tri[01], &tri[00], &dist[0]);
++                    PSVECSubtract(&tri[02], &tri[01], &dist[1]);
++                    PSVECCrossProduct(&dist[0], &dist[1], &dist[2]);
++                    d = -PSVECDotProduct(&dist[2], &tri[00]) / dist[2].z;
++                    if (d >= 0.f && query->nearest > d) {
++                        query->nearest = d;
++                        query->hits = O_TRI[0].id;
++                        if (!isBackwardsTriangle) {
++                            query->normal = dist[2];
++                        } else {
++                            query->normal.x = -dist[2].x;
++                            query->normal.y = -dist[2].y;
++                            query->normal.z = -dist[2].z;
++                        }
++                    }
++                }
++                tri[00] = tri[01];
++                tri[01] = *&tri[02];
++                isBackwardsTriangle ^= 1;
++                mesh = (struct ChallengeCollisionMesh*)(O_TRI + 1);
++            } while (--remainingTriangles);
++        }
++    }
+ }
++#undef O_GROUP
++#undef O_TRI

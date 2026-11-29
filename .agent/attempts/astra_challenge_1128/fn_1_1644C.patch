@@ -1,0 +1,75 @@
+diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
+index 6680d68b..3e5f8c37 100644
+--- a/include/challenge/rep_0610.h
++++ b/include/challenge/rep_0610.h
+@@ -54,7 +54,12 @@ typedef struct ChallengeState {
+     u8 _pad2F09[0x16B];
+     /* 0x3074 */ Gap8000B9C8Texture* extraTexture;
+     /* 0x3078 */ u8 _pad3078[0x6D0];
+-    /* 0x3748 */ Rep0610Items items;
++    /* 0x3748 */ union {
++        Rep0610Items items;
++        struct Rep7920Anim* itemAnimations[4];
++    };
++    u8 _pad3758[0x178];
++    /* 0x38D0 */ Rep0610Slot previewSlots[13];
+ } ChallengeState;
+ extern ChallengeState lbl_1_bss_3070;
+ 
+@@ -249,7 +254,7 @@ void fn_1_E098(void);
+ void fn_1_E8D4(void);
+ void fn_1_E9F8(Rep0610Ring* ring, s32 index, s32 steps);
+ void fn_1_EA20(void);
+-void fn_1_ECF8(void);
++void fn_1_ECF8(s32 model, s32 table, s32 mode);
+ void fn_1_F040(void);
+ typedef struct ChallengeCopyValues {
+     Rep0610Triple base;
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index c8c2d804..84b0a86b 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -319,7 +319,7 @@ void fn_1_EA20(void) {
+ }
+ 
+ // .text:0x0000ECF8 size:0x348
+-void fn_1_ECF8(void) {
++void fn_1_ECF8(s32 model, s32 table, s32 mode) {
+     return;
+ }
+ 
+@@ -1257,8 +1257,33 @@ void fn_1_16400(s8 delta) {
+ }
+ 
+ // .text:0x0001644C size:0x10C
++#include "game/rep_1D58.h"
++#include "challenge/rep_7920.h"
++
++static inline void finishChallengeAttachment(Rep0610Slot* slots, u32 index, u8 mode) {
++    fn_1_ECF8(index, slots[index].table, mode);
++}
++static inline void resetChallengeItemModes(Rep7920Anim** item) {
++    s32 i;
++    for (i = 0; i < 4; i++, item++) {
++        if (*item != NULL) (*item)->mode18 = 3;
++    }
++}
+ void fn_1_1644C(void) {
+-    return;
++    ChallengeState* state = &lbl_1_bss_3070;
++    s32 model = state->modelIndex;
++    AnimationStruct* animation = g_hugeAnimStruct.AnimationStructPtrs[model];
++    StadiumAnimEntry* entry;
++    Rep7920Anim** item;
++    s32 i;
++    state->unk2EF9 ^= 1;
++    if (animation != NULL) {
++        entry = &((StadiumAnimTable*)g_hugeAnimStruct.ctrlOrBonePtr)->entries[model];
++        if (!state->unk2EF9) entry->anim.unk68 = 0;
++        else entry->anim.unk68 = (s32)&animation->_rest6E[4];
++        finishChallengeAttachment(state->previewSlots, state->modelIndex, state->unk2EF9);
++        resetChallengeItemModes(state->itemAnimations);
++    }
+ }
+ 
+ // .text:0x00016558 size:0x38

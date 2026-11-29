@@ -1,0 +1,95 @@
+diff --git a/include/challenge/rep_7A28.h b/include/challenge/rep_7A28.h
+index 0d163510..5f98a054 100644
+--- a/include/challenge/rep_7A28.h
++++ b/include/challenge/rep_7A28.h
+@@ -27,7 +27,14 @@ void fn_1_27AD4(void);
+ void fn_1_27BB8(void);
+ #include "challenge/rep_7978.h"
+ #include "stl/string.h"
+-extern void (*lbl_1_data_108E8[])(void);
++#include "game/rep_1C0.h"
++typedef struct ChallengeEffectAssets {
++    void (*presets[4])(void);
++    CompressedDiskRead textureFile;
++    Rep7A28Slot slots[3];
++    s32 texture;
++} ChallengeEffectAssets;
++extern ChallengeEffectAssets lbl_1_data_108E8;
+ void fn_1_27D6C(void);
+ void fn_1_27E50(void);
+ void fn_1_27E98(void);
+diff --git a/src/challenge/rep_7A28.c b/src/challenge/rep_7A28.c
+index 0d4eb859..dea28fe9 100644
+--- a/src/challenge/rep_7A28.c
++++ b/src/challenge/rep_7A28.c
+@@ -54,7 +54,7 @@ typedef struct ChallengeEffectScene {
+ void fn_80048820(ChallengeEffectEditor* editor, u16 buttons, u16 held, u16 pressed, u8 axis);
+ /* Select effect presets and edit playback scale, length and script parameters. */
+ void fn_1_276CC(void) {
+-    void (**presets)(void) = lbl_1_data_108E8;
++    void (**presets)(void) = lbl_1_data_108E8.presets;
+     ChallengeEffectScene* scene = (ChallengeEffectScene*)lbl_803CC1B8;
+     if (scene->flags & 8) {
+         fn_80048820(scene->editor, lbl_803C77B8.buttons, lbl_803C77B8.held, lbl_803C77B8.pressed, lbl_803C77B8.axes.bytes[5]);
+@@ -176,7 +176,7 @@ void fn_1_27BB8(void) {
+ // .text:0x00027D6C size:0xE4
+ void fn_1_27D6C(void) {
+     if (((ChallengeScene*)lbl_803CC1B8)->flags34 & 1) {
+-        lbl_1_data_108E8[(s8)((ChallengeScene*)lbl_803CC1B8)->choice]();
++        lbl_1_data_108E8.presets[(s8)((ChallengeScene*)lbl_803CC1B8)->choice]();
+     } else {
+         ChallengeAxes axes;
+         memcpy(&axes, &lbl_803C77B8.axes, sizeof(axes));
+@@ -202,7 +202,7 @@ void fn_1_27E98(void) {
+     Vec endpoint;
+     ChallengeDebugShape* scene = (ChallengeDebugShape*)lbl_803CC1B8;
+ if (scene->flags & 1) {
+-        lbl_1_data_108E8[scene->choice]();
++        lbl_1_data_108E8.presets[scene->choice]();
+     } else {
+         ChallengeAxes axes;
+         memcpy(&axes, &lbl_803C77B8.axes, sizeof(axes));
+@@ -244,8 +244,42 @@ if (scene->flags & 1) {
+ }
+ 
+ // .text:0x00028118 size:0xE8
++#include "C3/textureArchive.h"
++typedef struct ChallengeEffectTextureFile {
++    u32 textureOffset;
++} ChallengeEffectTextureFile;
++
++/* Resolve the effect texture from the archive loaded by the challenge scene. */
++static inline TextureArchiveHeader* effectTexture(ChallengeEffectTextureFile* file) {
++    return (TextureArchiveHeader*)((u8*)file + file->textureOffset);
++}
++
++/* Load the effect preview texture and bind it to the three draw slots. */
+ void fn_1_28118(void) {
+-    return;
++    ChallengeEffectAssets* assets = &lbl_1_data_108E8;
++    ChallengeScene* scene = (ChallengeScene*)lbl_803CC1B8;
++    switch (scene->loadingState) {
++    case 0:
++        scene->loadingState++;
++        scene->words[1] = (u32)ARAMTransfer(&assets->textureFile, 0, 0, 0);
++        /* fall through */
++    case 1:
++        if (lbl_803C6CF8.allowLoad == 1) {
++            s32 texture;
++            scene->words[1] = (u32)effectTexture((ChallengeEffectTextureFile*)scene->words[1]);
++            convertTextureHeader((TextureArchiveHeader*)scene->words[1]);
++            texture = scene->words[1];
++            assets->slots[2].value = texture;
++            assets->slots[1].value = texture;
++            assets->slots[0].value = texture;
++            assets->slots[0].mode = 7;
++            assets->slots[1].mode = 7;
++            assets->slots[2].mode = 4;
++            assets->texture = texture;
++            lbl_803CC1B8->aFunctionPointer = fn_1_27E98;
++        }
++        break;
++    }
+ }
+ 
+ // .text:0x00028200 size:0xF4
