@@ -265,33 +265,37 @@ typedef struct ChallengeChoicePages {
 extern ChallengeChoicePages lbl_1_data_F4D4;
 
 /* Each enabled slot can take its duration from the selected animation. */
+static inline void copyChallengeChoice(ChallengeChoiceCell* source, ChallengeAnimChoice* choice, u8 model) {
+    if (source->active) {
+        AnimSlotTable* table = g_hugeAnimStruct.fielderStructs[model].slots[source->table];
+        s16 entry;
+        choice->table = source->table;
+        entry = source->entry;
+        choice->entry = entry;
+        choice->flags = source->flags;
+        if (source->value == -2) {
+            if (table != NULL) {
+                choice->value = *table->entries[entry].duration;
+            } else {
+                choice->value = 0;
+            }
+        } else {
+            choice->value = source->value;
+        }
+    } else {
+        choice->table = -1;
+        choice->flags = 0;
+        choice->value = 0;
+    }
+}
+
 static inline void copyChallengeChoices(ChallengeChoicePage* page) {
     u8 model = lbl_1_bss_5F73;
     s32 i = 8;
     while (i--) {
         ChallengeChoiceCell* source = &page->choices[i];
         ChallengeAnimChoice* choice = &lbl_1_bss_3218[i];
-        if (source->active) {
-            AnimSlotTable* table = g_hugeAnimStruct.fielderStructs[model].slots[source->table];
-            s16 entry;
-            choice->table = source->table;
-            entry = source->entry;
-            choice->entry = entry;
-            choice->flags = source->flags;
-            if (source->value == -2) {
-                if (table != NULL) {
-                    choice->value = *table->entries[entry].duration;
-                } else {
-                    choice->value = 0;
-                }
-            } else {
-                choice->value = source->value;
-            }
-        } else {
-            choice->table = -1;
-            choice->flags = 0;
-            choice->value = 0;
-        }
+        copyChallengeChoice(source, choice, model);
     }
 }
 
@@ -303,8 +307,14 @@ static inline void loadChallengeChoicePages(void) {
 }
 
 // .text:0x0000D7A4 size:0xFC
-void fn_1_D7A4(void) {
-    return;
+void fn_1_D7A4(s32 pageIndex) {
+    ChallengeChoicePage* page = &lbl_1_data_F4D4.pages[pageIndex];
+    ChallengeAnimChoice* destination = lbl_1_bss_3218;
+    u8 model = lbl_1_bss_5F73;
+    s32 i = 8;
+    while (i--) {
+        copyChallengeChoice(&page->choices[i], &destination[i], model);
+    }
 }
 
 // .text:0x0000D8A0 size:0x118
