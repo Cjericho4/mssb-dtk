@@ -38,8 +38,22 @@ void fn_800E1BB4(void);
 void fn_800E20A0(void);
 void fn_800E2310(void);
 void fn_800E2580(void);
-void fn_800E2898(void);
-void fn_800E29DC(void);
+struct MovieDecoder;
+typedef union MovieBlockSample {
+    u16 packed;
+    struct { u8 value, mode; } sample;
+} MovieBlockSample;
+typedef struct MovieBlockWindow {
+    s32 plane;
+    const MovieBlockSample* above;
+    const MovieBlockSample* current;
+    const MovieBlockSample* below;
+    MovieBlockSample right;
+    MovieBlockSample center;
+    u8 left;
+} MovieBlockWindow;
+void fn_800E2898(struct MovieDecoder* decoder, u8* dst, s32 stride, MovieBlockWindow* window);
+void fn_800E29DC(struct MovieDecoder* decoder, u8* dst, s32 stride, MovieBlockWindow* window, s32 columns);
 void fn_800E2AB0(void);
 typedef struct MoviePlaneLayout {
     u8 _pad0[4];

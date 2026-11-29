@@ -89,13 +89,31 @@ void fn_800E2580(void) {
 }
 
 // .text:0x800E2898 size:0x144
-void fn_800E2898(void) {
+/* FAKEMATCH: retain calls until the movie block operation is recovered. */
+#pragma dont_inline on
+void fn_800E2898(struct MovieDecoder* decoder, u8* dst, s32 stride, MovieBlockWindow* window) {
     return;
 }
+#pragma dont_inline off
 
 // .text:0x800E29DC size:0xD4
-void fn_800E29DC(void) {
-    return;
+/* Decode a row of 4-by-4 blocks and extend the neighborhood at its right edge. */
+void fn_800E29DC(struct MovieDecoder* decoder, u8* dst, s32 stride, MovieBlockWindow* window, s32 columns) {
+    s32 remaining = columns - 1;
+    window->right.packed = window->current->packed;
+    window->left = window->current->sample.value;
+    while (remaining > 0) {
+        window->center.packed = window->right.packed;
+        window->right.packed = (++window->current)->packed;
+        fn_800E2898(decoder, dst, stride, window);
+        dst += 4;
+        remaining--;
+    }
+    window->center.packed = window->right.packed;
+    window->current += 3;
+    fn_800E2898(decoder, dst, stride, window);
+    window->above += 2;
+    window->below += 2;
 }
 
 // .text:0x800E2AB0 size:0xDC
