@@ -1,4 +1,5 @@
 #include "C3/charPipeline.h"
+#include "C3/frustum.h"
 #include "stl/math.h"
 
 static f32 cosf(f32 v) { return cos(v); }
@@ -575,9 +576,46 @@ void fn_800B81C0()
 
 }
 
-void fn_800B806C()
-{
-    
+/* Build one of the four view frusta used to cull model bounding boxes. */
+C3Frustum lbl_803CB1FC[4];
+
+void fn_800B806C(s32 index, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ, f32 scale) {
+    f32 inverseScale;
+
+    lbl_803CB1FC[index].nearZ = nearZ;
+    lbl_803CB1FC[index].farZ = farZ;
+    lbl_803CB1FC[index].projection[0][0] = (2.0f * scale) / (right - left);
+    lbl_803CB1FC[index].projection[0][1] = 0.0f;
+    lbl_803CB1FC[index].projection[0][2] = 0.0f;
+    lbl_803CB1FC[index].projection[0][3] = 0.0f;
+    lbl_803CB1FC[index].projection[1][0] = 0.0f;
+    lbl_803CB1FC[index].projection[1][1] = (2.0f * scale) / (bottom - top);
+    lbl_803CB1FC[index].projection[1][2] = 0.0f;
+    lbl_803CB1FC[index].projection[1][3] = 0.0f;
+    lbl_803CB1FC[index].projection[2][0] = 0.0f;
+    lbl_803CB1FC[index].projection[2][1] = 0.0f;
+    lbl_803CB1FC[index].projection[2][2] = (farZ + nearZ) / (farZ - nearZ);
+    lbl_803CB1FC[index].projection[2][3] = (-2.0f * (farZ * nearZ)) / (farZ - nearZ);
+    lbl_803CB1FC[index].projection[3][0] = 0.0f;
+    lbl_803CB1FC[index].projection[3][1] = 0.0f;
+    lbl_803CB1FC[index].projection[3][2] = 1.0f;
+    lbl_803CB1FC[index].projection[3][3] = 0.0f;
+
+    inverseScale = 1.0f / scale;
+    left *= inverseScale;
+    right *= inverseScale;
+    top *= inverseScale;
+    bottom *= inverseScale;
+    lbl_803CB1FC[index].corners[0].x = lbl_803CB1FC[index].corners[4].x = left * farZ;
+    lbl_803CB1FC[index].corners[3].x = lbl_803CB1FC[index].corners[7].x = left * nearZ;
+    lbl_803CB1FC[index].corners[1].x = lbl_803CB1FC[index].corners[5].x = right * farZ;
+    lbl_803CB1FC[index].corners[2].x = lbl_803CB1FC[index].corners[6].x = right * nearZ;
+    lbl_803CB1FC[index].corners[0].y = lbl_803CB1FC[index].corners[1].y = top * farZ;
+    lbl_803CB1FC[index].corners[2].y = lbl_803CB1FC[index].corners[3].y = top * nearZ;
+    lbl_803CB1FC[index].corners[4].y = lbl_803CB1FC[index].corners[5].y = bottom * farZ;
+    lbl_803CB1FC[index].corners[6].y = lbl_803CB1FC[index].corners[7].y = bottom * nearZ;
+    lbl_803CB1FC[index].corners[0].z = lbl_803CB1FC[index].corners[1].z = lbl_803CB1FC[index].corners[4].z = lbl_803CB1FC[index].corners[5].z = farZ;
+    lbl_803CB1FC[index].corners[2].z = lbl_803CB1FC[index].corners[3].z = lbl_803CB1FC[index].corners[6].z = lbl_803CB1FC[index].corners[7].z = nearZ;
 }
 
 void fn_800B7D3C()
