@@ -15,7 +15,7 @@ typedef struct Gap800B117CPos {
 typedef struct Gap800B117CVertex {
     /* 0x00 */ Gap800B117CPos pos;
     /* 0x0C */ u32 color;
-    /* 0x10 */ u8 corner[4]; /* texture corner record, copied from lbl_801115A0 */
+    /* 0x10 */ union { u8 corner[4]; struct { u16 s, t; } uv; };
 } Gap800B117CVertex;
 STATIC_ASSERT(sizeof(Gap800B117CVertex) == 0x14);
 typedef struct Gap800B117CTexture {
@@ -71,7 +71,9 @@ typedef struct Gap800B117CObj {
     /* 0x134 */ u16 unk134;
 } Gap800B117CObj;
 typedef struct Gap800B117CFlags {
-    u8 _pad0[0x78];
+    u8 _pad0[0x30];
+    f32 projection[7];
+    u8 _pad4C[0x78 - 0x4C];
     u32 renderMode;
     /* 0x7C */ u32 savedRenderMode;
     u8 _pad80[0xA];
@@ -95,6 +97,8 @@ extern Gap800B117CTextureSlot* lbl_803CBB40;
 extern Gap800B117CCommandBuffer* lbl_803CC1C0;
 
 void fn_800B117C(u8 value);
+extern Mtx44 lbl_801115B0;
+extern Gap800B117CVertex lbl_801115F0[4];
 void fn_800B1188(void);
 void DrawNullSprite(Gap800B117CVertex* vertices, s32 count);
 void fn_800B12DC(Gap800B117CVertex* vertices, s32 count);

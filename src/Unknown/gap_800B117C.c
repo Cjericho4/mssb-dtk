@@ -12,8 +12,36 @@ void fn_800B117C(u8 value) {
 }
 
 // .text:0x800B1188 size:0x11C
+/* Draw a screen-sized quad using an orthographic projection, then restore sprite state. */
 void fn_800B1188(void) {
-    return;
+    f32 projection[7];
+    u8 previousFlag;
+    u32 renderMode;
+    f32* out;
+    u16 extent;
+
+    memcpy(projection, lbl_803CBB38->projection, sizeof(projection));
+    renderMode = lbl_803CBB38->renderMode;
+    previousFlag = lbl_803CBB38->unk8C;
+    extent = 1 << lbl_803CC1C8;
+    lbl_801115F0[3].uv.s = extent;
+    lbl_801115F0[2].uv.s = extent;
+    lbl_801115F0[2].uv.t = extent;
+    lbl_801115F0[1].uv.t = extent;
+    out = lbl_803CBB34->projection;
+    out[0] = 1.0f;
+    out[1] = lbl_801115B0[0][0];
+    out[2] = lbl_801115B0[0][3];
+    out[3] = lbl_801115B0[1][1];
+    out[4] = lbl_801115B0[1][3];
+    out[5] = lbl_801115B0[2][2];
+    out[6] = lbl_801115B0[2][3];
+    lbl_803CBB34->unk8C = 1;
+    if (lbl_803CBB34->renderMode != 0x4000001F) lbl_803CBB34->renderMode = 0x4000001F;
+    DrawSprite(0x80, lbl_801115F0, 4, NULL, 0, 0);
+    memcpy(lbl_803CBB34->projection, projection, sizeof(projection));
+    lbl_803CBB34->unk8C = previousFlag;
+    lbl_803CBB34->renderMode = renderMode;
 }
 
 // .text:0x800B12A4 size:0x38
