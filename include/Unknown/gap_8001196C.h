@@ -286,7 +286,7 @@ typedef struct Gap8001196CAnimTable {
     };
     u8 _pad2CC0[0x2CE4 - 0x2CC0];
     /* 0x2CE4 */ u8* pitchingAnimBank;
-    u8 _pad2CE8[0x2CEC - 0x2CE8];
+    u8* secondFielderBank;
     union {
         /* 0x2CEC */ Gap8001196CSlotBanks animBanks[9]; /* indexed by blockIndex; overlaps the fields below in the binary */
         struct {

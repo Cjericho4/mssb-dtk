@@ -22,7 +22,7 @@ void fn_8001BA44(s32 slot, s32 animation, s32 flags260, s32 flags263, s32 frames
 void fn_8001BE50(s32 slot, s32 animation, s32 flags260, s32 flags263, s32 frames, s32 flags266, s32 flags26A);
 void fn_8001C234(u32* changedSlots);
 void fn_8001C528(void);
-s32 fn_8001C588(s16 characterId);
+s32 fn_8001C588(s32 characterId);
 void fn_8001C67C_animation(void);
 s32 fn_8001C920(s32 charID);
 typedef struct Gap8001B200LightSpec {
