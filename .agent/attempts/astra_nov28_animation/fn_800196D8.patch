@@ -1,0 +1,123 @@
+diff --git a/include/Unknown/gap_8001196C.h b/include/Unknown/gap_8001196C.h
+index b36cebb4..b695e48f 100644
+--- a/include/Unknown/gap_8001196C.h
++++ b/include/Unknown/gap_8001196C.h
+@@ -89,7 +89,8 @@ typedef struct Gap8001196CLoadTask {
+     /* 0x14 */ u8 unk14;
+     /* 0x15 */ u8 slotKind;
+     /* 0x16 */ s8 charID;
+-    u8 _pad17[2];
++    u8 unk_0x17;
++    u8 unk_0x18;
+     /* 0x19 */ u8 team;
+     /* 0x1A */ u8 player;
+     /* 0x1B */ u8 unk1B;
+@@ -312,7 +313,11 @@ typedef struct Gap8001196CAnimTable {
+             /* 0x2D77 */ u8 loadState;       /* fn_80016344/fn_80016710 state: 1 queued, 2..5 loading, 6 done */
+             /* 0x2D78 */ u8 reused;          /* fn_80017098 result: the slot was already loaded (fn_8001500C) */
+             /* 0x2D79 */ u8 currentSlot;     /* slot index being loaded */
+-            u8 _pad2D7A[5];
++            u8 unk_0x2D7A;
++            u8 unk_0x2D7B;
++            u8 unk_0x2D7C;
++            u8 unk_0x2D7D;
++            u8 _pad2D7E;
+             /* 0x2D7F */ u8 loadedCharID[9];
+             /* 0x2D88 */ s8 loadSlot;        /* fn_80016F7C loop index */
+             /* 0x2D89 */ s8 runningCharID[4];
+@@ -322,7 +327,9 @@ typedef struct Gap8001196CAnimTable {
+     };
+     u8 _pad2DA0[0x307B - 0x2DA0];
+     /* 0x307B */ u8 aramLoadBusy;            /* cleared when the fn_800188C0 task finishes */
+-    u8 _pad307C[0x3082 - 0x307C];
++    u8 unk_0x307C;
++    u8 unk_0x307D;
++    u8 _pad307E[4];
+     /* 0x3082 */ u8 unk_0x3082;
+     u8 _pad3083[2];
+     /* 0x3085 */ u8 numLights;
+@@ -416,6 +423,13 @@ void fn_800189E4(void);
+ void fn_80018B38(void);
+ void fn_80018B74(void);
+ void fn_80018DEC(void);
++void fn_8003A540(s32 value);
++void DrawShadows(u8 enable);
++void fn_800BEBCC(u8 index, Vec direction);
++void fn_800BF048(s32 callback);
++void fn_800BF058(void (*callback)(void));
++void fn_8001F8A4(void);
++void challengeMapMaybe(void);
+ void fn_800196D8(void);
+ void fn_80019A60(void);
+ void fn_80019C00(void);
+diff --git a/src/Unknown/gap_8001196C.c b/src/Unknown/gap_8001196C.c
+index 1381dda0..f75a402e 100644
+--- a/src/Unknown/gap_8001196C.c
++++ b/src/Unknown/gap_8001196C.c
+@@ -1,5 +1,6 @@
+ #include "Unknown/gap_8001196C.h"
+ #include "Unknown/gap_8001B200.h"
++#include "stl/math.h"
+ 
+ // .text:0x8001196C size:0xF4
+ void fn_8001196C(void) {
+@@ -1842,8 +1843,58 @@ void fn_80018DEC(void) {
+ }
+ 
+ // .text:0x800196D8 size:0x388
++/* Load and relocate the scene's shared ARAM file, then start the shadow callbacks. */
+ void fn_800196D8(void) {
+-    return;
++    Gap8001196CLoadTask* task = lbl_803CC1B8;
++    Gap8001196CLoadTask* transfer;
++    u32* offsets;
++    s32 i;
++    switch (task->unk14) {
++    case 0:
++        transfer = fn_800B0A5C_insertQueue(fn_800188C0, 0);
++        transfer->unk14 = 0;
++        transfer->charID = 0;
++        transfer->unk_0x17 = 0xFF;
++        g_hugeAnimStruct.aramLoadBusy = 1;
++        task->unk14++;
++        break;
++    case 1:
++        if (!g_hugeAnimStruct.aramLoadBusy) task->unk14++;
++        break;
++    case 2: {
++        Vec direction;
++        f32 length;
++        direction.x = -lbl_80367318[0].x;
++        direction.y = -lbl_80367318[0].y;
++        direction.z = -lbl_80367318[0].z;
++        length = dolsqrtf2(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
++        direction.x /= length;
++        direction.y /= length;
++        direction.z /= length;
++        g_hugeAnimStruct.shadowsActive = 1;
++        fn_8003A540(0);
++        g_hugeAnimStruct.drawShadows = 1;
++        DrawShadows(1);
++        fn_800BEBCC(0, direction);
++        fn_800BF048((s32)fn_8001AAF0);
++        fn_800BF058(fn_8001AB10);
++        offsets = g_hugeAnimStruct.aramBlob;
++        for (i = 0; i < 80; ++i) {
++            ((u32*)g_hugeAnimStruct.aramBlob)[i] = (u32)offsets + offsets[i];
++        }
++        g_hugeAnimStruct.unk_0x307C = 0;
++        g_hugeAnimStruct.unk_0x307D = 0;
++        g_hugeAnimStruct.unk_0x3082 = 0;
++        fn_8001F8A4();
++        task->unk14++;
++        break;
++    }
++    default:
++        challengeMapMaybe();
++        g_hugeAnimStruct.unk_0x2D7D = 1;
++        g_hugeAnimStruct.unk_0x307C = 1;
++        fn_800B0A14_removeQueue();
++    }
+ }
+ 
+ // .text:0x80019A60 size:0x1A0
