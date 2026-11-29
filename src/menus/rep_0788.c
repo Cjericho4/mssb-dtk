@@ -1948,8 +1948,35 @@ void fn_2_31384(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00031538 size:0x1C0
-void fn_2_31538(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), sets it up through fn_800363D8 and shows
+// it (state 2), and in state 5 stops and hides it after a 3-frame countdown.
+void fn_2_31538(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        fn_800363D8(scene, slot->index, 1, 0x83, lbl_2_bss_1A824C->unk_0x197868[lbl_2_bss_1A824C->unk_0x197867]);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 3;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x000316F8 size:0x188

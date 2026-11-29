@@ -128,7 +128,9 @@ typedef struct Rep10C0State {
     u8 _pad197857[0xC];
     s8 inputIndex; /* 0x197863 */
     u8 unk197864;
-    u8 _pad197865[0x3A];
+    u8 _pad197865[2];
+    s8 unk_0x197867;       /* index into unk_0x197868 (fn_2_31538) */
+    s8 unk_0x197868[0x37]; /* last argument of fn_800363D8 in fn_2_31538; extent unknown */
     s8 flags19789F[0x28];
     u8 copiedFlags[20]; /* 0x1978C7 */
     u8 _pad1978DB[0x18];
