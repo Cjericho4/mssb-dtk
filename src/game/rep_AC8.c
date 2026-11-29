@@ -3566,8 +3566,63 @@ stop:
 }
 
 // .text:0x000499C4 size:0x254 mapped:0x80688A58
+// Picks the point a backing-up fielder runs to: a later ball-path sample once the path passes
+// the chaser's catch point, otherwise the fielder's own path sample pushed outward from home.
 void fn_3_499C4(s32 fielderIdx, VecXYZ* out) {
-    return;
+    s32 frame;
+    Fielder* f;
+    Fielder* chaser;
+    s32 n;
+    s32 i;
+    f32 limit;
+    f32 dist;
+    f32 dirX;
+    f32 dirZ;
+
+    /* Non-matching: registers only (9 lines). The target keeps the fielder pointer in r8 and the
+     * chaser index / frame variable in r9; this gives them swapped. Tried: both declaration
+     * orders with and without initialisers, separate chaser and frame variables. The chaser
+     * pointer local and the reused index variable are needed for the rest to line up. */
+    f = &g_Fielders[fielderIdx];
+    frame = g_FieldingLogic.unkB0;
+    out->y = 0.0f;
+    if (g_FieldingLogic.unkB2 >= 0) {
+        frame = g_FieldingLogic.unkB2;
+    }
+    chaser = &g_Fielders[frame];
+    n = chaser->unk186 - g_Ball.framesSinceHit;
+    frame = 0;
+    if (n > 0) {
+        limit = g_Ball.physicsSubstruct.futureCoordsAndDist[n].dist + lbl_3_data_4930[0];
+        for (i = n + 1; i < 360; i += 3) {
+            if (limit < g_Ball.physicsSubstruct.futureCoordsAndDist[n].dist) {
+                break;
+            }
+        }
+        if (i < 360) {
+            frame = i;
+        }
+    }
+    if (frame == 0) {
+        n = f->unk186 - g_Ball.framesSinceHit;
+        if (n <= 0) {
+            n = 90;
+        } else if (n >= 360) {
+            n = 359;
+        }
+        dist = dolsqrtf2(g_Ball.physicsSubstruct.futureCoordsAndDist[n].pos.x *
+                             g_Ball.physicsSubstruct.futureCoordsAndDist[n].pos.x +
+                         g_Ball.physicsSubstruct.futureCoordsAndDist[n].pos.z *
+                             g_Ball.physicsSubstruct.futureCoordsAndDist[n].pos.z);
+        dirX = g_Ball.physicsSubstruct.futureCoordsAndDist[n].pos.x / dist;
+        dirZ = g_Ball.physicsSubstruct.futureCoordsAndDist[n].pos.z / dist;
+        dist += lbl_3_data_4930[0];
+        out->x = dirX * dist;
+        out->z = dirZ * dist;
+    } else {
+        out->x = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x;
+        out->z = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
+    }
 }
 
 // .text:0x00049C18 size:0x290 mapped:0x80688CAC
