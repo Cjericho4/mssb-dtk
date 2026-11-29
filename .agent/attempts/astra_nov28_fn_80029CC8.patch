@@ -1,0 +1,104 @@
+diff --git a/include/Unknown/gap_80027918.h b/include/Unknown/gap_80027918.h
+index 8140df74..bd7cb7f6 100644
+--- a/include/Unknown/gap_80027918.h
++++ b/include/Unknown/gap_80027918.h
+@@ -109,7 +109,26 @@ typedef struct Gap80027918EffectParams {
+ } Gap80027918EffectParams;
+ void fn_8002955C(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
+ void fn_800297F0(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
+-void fn_80029CC8(void);
++typedef struct Gap80027918Streak {
++    struct Gap80027918Streak* next;
++    Gap80027918Vec position, velocity, acceleration;
++    f32 width, length, widthChange, lengthChange;
++    u8 _pad38[8];
++    union { u32 color; struct { u8 r, g, b, a; } rgba; } tint;
++    u8 alpha, _pad45;
++    s16 duration, delay, remaining;
++    u8 _pad4C, texture;
++} Gap80027918Streak;
++typedef struct Gap80027918StreakEmitter {
++    Gap80032038Obj obj;
++    Gap80027918Vec position;
++} Gap80027918StreakEmitter;
++typedef struct Gap80027918Matrix { f32 m[3][4]; } Gap80027918Matrix;
++extern Gap80027918Matrix lbl_800E67C0;
++void GXLoadPosMtxImm(f32 m[3][4], u32 id);
++void PSVECAdd(const Gap80027918Vec* a, const Gap80027918Vec* b, Gap80027918Vec* out);
++void PSVECScale(const Gap80027918Vec* v, f32 scale, Gap80027918Vec* out);
++BOOL fn_80029CC8(Gap80027918StreakEmitter* emitter);
+ void fn_8002A1CC(void);
+ void fn_8002A85C(void);
+ void fn_8002AC68(void);
+diff --git a/src/Unknown/gap_80027918.c b/src/Unknown/gap_80027918.c
+index ec69ba81..3b70e7b7 100644
+--- a/src/Unknown/gap_80027918.c
++++ b/src/Unknown/gap_80027918.c
+@@ -75,8 +75,65 @@ void fn_800297F0(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec*
+ }
+ 
+ // .text:0x80029CC8 size:0x504
+-void fn_80029CC8(void) {
+-    return;
++BOOL fn_80029CC8(Gap80027918StreakEmitter* emitter) {
++    Gap80027918Matrix matrix = lbl_800E67C0;
++    Gap80027918Vec corners[4], side, length, origin, center;
++    s32 live = emitter->obj.count;
++    Gap80027918Streak* p;
++
++    GXLoadPosMtxImm(matrix.m, 0);
++    GXSetZMode(1, 7, 1);
++    GXSetBlendMode(1, 4, 1, 0);
++    PSMTXMultVec(lbl_8017FFE0, &emitter->position, &origin);
++    p = (Gap80027918Streak*)emitter->obj.chain;
++    bindParticleTexture((Gap80032038Textures*)emitter->obj.resource, p->texture, 0, 0);
++    for (; p != NULL; p = p->next) {
++        if (p->delay != 0) {
++            p->delay--;
++        } else if (p->remaining != 0) {
++            PSVECAdd(&p->velocity, &p->acceleration, &p->velocity);
++            PSVECAdd(&p->position, &p->velocity, &p->position);
++            p->tint.rgba.a = p->alpha * p->remaining / p->duration;
++            if (origin.z <= -1.0f) {
++                f32 width, height;
++                PSMTXMultVec(lbl_8017FFE0, &p->position, &center);
++                length.x = origin.x * center.z / origin.z;
++                length.y = origin.y * center.z / origin.z;
++                length.z = center.z;
++                PSVECSubtract(&center, &length, &length);
++                length.z = 0.0f;
++                side.x = -length.y;
++                side.y = length.x;
++                side.z = 0.0f;
++                width = p->width + p->widthChange * (p->duration - p->remaining) / p->duration;
++                height = p->length + p->lengthChange * (p->duration - p->remaining) / p->duration;
++                PSVECScale(&length, height, &length);
++                PSVECScale(&side, width * 0.5f, &side);
++                PSVECAdd(&center, &side, &corners[0]);
++                PSVECSubtract(&center, &side, &corners[1]);
++                PSVECSubtract(&corners[1], &length, &corners[2]);
++                PSVECSubtract(&corners[0], &length, &corners[3]);
++                GXBegin(0x80, 0, 4);
++                writePosition(corners[0].x, corners[0].y, corners[0].z);
++                GAP80032038_WGPIPE.u32 = p->tint.color;
++                writeTexCoord(0.0f, 1.0f);
++                writePosition(corners[1].x, corners[1].y, corners[1].z);
++                GAP80032038_WGPIPE.u32 = p->tint.color;
++                writeTexCoord(0.0f, 0.0f);
++                writePosition(corners[2].x, corners[2].y, corners[2].z);
++                GAP80032038_WGPIPE.u32 = p->tint.color;
++                writeTexCoord(1.0f, 0.0f);
++                writePosition(corners[3].x, corners[3].y, corners[3].z);
++                GAP80032038_WGPIPE.u32 = p->tint.color;
++                writeTexCoord(1.0f, 1.0f);
++            }
++            p->remaining--;
++        } else {
++            live--;
++        }
++    }
++    GXLoadPosMtxImm(lbl_8017FFE0, 0);
++    return live == 0;
+ }
+ 
+ // .text:0x8002A1CC size:0x690
