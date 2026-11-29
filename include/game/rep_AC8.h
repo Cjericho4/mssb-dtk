@@ -56,7 +56,7 @@ BOOL fn_3_2BB04(s32 fielderIdx);
 void fn_3_2C238(s32 idx, s32 type, s32 frames, u8 arg3, u8 arg4);
 void fn_3_2C2F0(void);
 void fn_3_2C698(void);
-BOOL fn_3_2CBE0(s32 idx);
+BOOL fn_3_2CBE0(s32 slot);
 void fn_3_2CEF4(s32 idx);
 s32 fn_3_2D080(s32 idx);
 void fn_3_2D308(s32 idx);
@@ -107,7 +107,7 @@ void fn_3_35E1C(void);
 s32 fn_3_361D8(f32 x, f32 z);
 s32 fn_3_365D0(s32 arg0, s32 arg1, s32 arg2, f32 x, f32 z);
 s32 fn_3_36678(s32 arg0, s32 arg1, s32 arg2, f32 x, f32 z);
-void fn_3_37114(void);
+s32 fn_3_37114(s32 fielderA, s32 fielderB, s32 arg2, f32 x, f32 z);
 void fn_3_3740C(void);
 void fn_3_37588(void);
 void fn_3_37610(s32 frame);
@@ -160,7 +160,7 @@ void fn_3_40D54(void);
 void fn_3_40D88(void);
 void fn_3_411AC(void);
 void fn_3_417D4(s32 idx);
-void fn_3_4197C(void);
+void fn_3_4197C(s32 arg0);
 void fn_3_41D78(void);
 void fn_3_4207C(s32 idx);
 void fn_3_42850(s32 fielderIdx);
@@ -171,7 +171,7 @@ void fn_3_43038(s32 fielderIndex);
 void fn_3_433E0(s32 fielderIdx);
 void fn_3_447C4(s32 idx);
 void fn_3_45394(s32 idx);
-void fn_3_455B4(void);
+void fn_3_455B4(s32 idx);
 void fn_3_45860(s32 idx);
 void fn_3_4597C(s32 fielderIdx);
 void fn_3_45B88(s32 fielderIdx);
@@ -226,8 +226,8 @@ void fn_3_530EC(int index);
 int fn_3_53130(s32 temp);
 void fn_3_5372C(s32 fielderIdx);
 typedef struct FielderActionEntry {
-    s32 unk0;
-    s32 unk4;
+    /* 0x0 */ s32 unk0; /* value for g_FieldingLogic.unk_F8[idx] when >= 0 */
+    /* 0x4 */ void (*update)(s32 fielderIdx); /* per-frame handler of the action (fn_3_57144) */
 } FielderActionEntry; // size: 0x8
 
 typedef union {
@@ -280,7 +280,7 @@ void fn_3_55370(void);
 void fn_3_555AC(s32 idx);
 void fn_3_55710(s32 idx);
 void fn_3_55918(void);
-void fn_3_55CC4(void);
+void fn_3_55CC4(s32 idx);
 void fn_3_55EEC(s32 fielderIdx);
 void fn_3_57144(void);
 void fn_3_57488(void);

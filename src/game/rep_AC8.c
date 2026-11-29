@@ -12,6 +12,8 @@
 #include "game/m_sound.h"
 #include "game/rep_720.h"
 
+extern s16 lbl_3_bss_16C;
+
 static inline void setFielderReadyAction(s32 idx, s32 action) {
     Fielder* f = &g_Fielders[idx];
     f->unk1D3 = action;
@@ -796,9 +798,77 @@ void fn_3_2C698(void) {
     return;
 }
 
+/* FAKEMATCH: same body as fn_3_55370, repeated as an inline for fn_3_2CBE0 and
+ * fn_3_583B8. One shared inline cannot serve all three: inlined, the loop counter and fielder pointer take r29 / r28, while the
+ * stand-alone fn_3_55370 has them the other way round (an inline's locals allocate in reverse). */
+static inline void updateFielders(void) {
+    s32 i;
+    Fielder* f;
+    s16 holder;
+
+    for (i = 0; i < 9; i++) {
+        f = &g_Fielders[i];
+        if (!g_d_GameSettings.minigamesEnabled || g_Minigame.minigameRelatedIndex == i) {
+            fn_3_54B58(i);
+            f->unk7C = fn_3_9CE0(f->pos[0], f->pos[2]);
+            if (0.0f == f->unk50) {
+                f->unk38 = 0.0f;
+                f->unk3C = 0.0f;
+            } else {
+                f->unk38 = f->unk30 / f->unk50;
+                f->unk3C = f->unk34 / f->unk50;
+            }
+            FIELDER_PAD(f)->unk_0x1EA = 0;
+            FIELDER_PAD(f)->unk_0x217 = 0;
+        }
+    }
+    fn_3_544B8();
+    if (g_d_GameSettings.minigamesEnabled) {
+        fn_3_53F48();
+        return;
+    }
+    holder = g_Ball.fielderWBallIndex;
+    if (holder >= 0) {
+        g_Ball.AtBat_Contact_BallPos.x = g_Fielders[holder].pos[0];
+        g_Ball.AtBat_Contact_BallPos.y = g_Fielders[holder].pos[1];
+        g_Ball.AtBat_Contact_BallPos.z = g_Fielders[holder].pos[2];
+        g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x = g_Ball.AtBat_Contact_BallPos.x;
+        g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z = g_Ball.AtBat_Contact_BallPos.z;
+        g_Ball.ballDistanceFromHome = dolsqrtf2(g_Ball.AtBat_Contact_BallPos.x * g_Ball.AtBat_Contact_BallPos.x +
+                                                g_Ball.AtBat_Contact_BallPos.z * g_Ball.AtBat_Contact_BallPos.z);
+    }
+}
+
 // .text:0x0002CBE0 size:0x314 mapped:0x8066BC74
-BOOL fn_3_2CBE0(s32 idx) {
-    return FALSE;
+// Minigame turn step for the player in the given slot: runs that player's fielder control and,
+// once the fielder has gone 25 units out (mode 1) or is free, turns it around and updates it.
+BOOL fn_3_2CBE0(s32 slot) {
+    s32 idx = g_Minigame.minigameFielderIndex[slot];
+    Fielder* f;
+
+    g_Minigame._1922 = slot;
+    g_Minigame.minigameRelatedIndex = idx;
+    f = &g_Fielders[idx];
+    fn_3_55EEC(idx);
+    /* 0x19D0 is read and written as a byte here; the shared header types it s16. */
+    if (g_Minigame._19BC == 1 && f->unk70 > 25.0f) {
+        *(u8*)&g_Minigame._19D0 = 1;
+    }
+    if (fn_3_53130(idx) != 0) {
+        if (*(u8*)&g_Minigame._19D0 == 0) {
+            return FALSE;
+        }
+    } else {
+        if (*(u8*)&g_Minigame._19D0 == 0) {
+            return FALSE;
+        }
+        f->unk19E = fn_3_9FE6C_normalizeAngle(f->unk180 + 0x800);
+        f->unk48 = shortAngleToRad_Capped(f->unk19E);
+        fn_3_3A584(idx);
+    }
+    fn_3_55CC4(idx);
+    updateFielders();
+    return TRUE;
 }
 
 // .text:0x0002CEF4 size:0x18C mapped:0x8066BF88
@@ -871,8 +941,66 @@ void fn_3_2D308(s32 idx) {
 }
 
 // .text:0x0002D47C size:0x2EC mapped:0x8066C510
+// Sets a diving fielder's target by dive mode (unk208): 1 landing spot, 2 the ball itself,
+// 3 the reachable point on the ball's path, 4 (coin minigame) the nearest visible coin.
 void fn_3_2D47C(s32 idx) {
-    return;
+    Fielder* f = &g_Fielders[idx];
+    s32 ballDead = 0;
+    s32 frame;
+    s32 nearest;
+    s32 i;
+    f32 nearestDist;
+    f32 dist;
+
+    if (g_Minigame.TF_ballDespawnedInd || g_Ball.fielderWBallIndex >= 0 || g_Ball.deadBallReason != 0) {
+        ballDead = 1;
+    }
+    if (g_Minigame._1939 != 0 && ballDead) {
+        f->unk208 = 4;
+    } else if (ballDead) {
+        f->prevPos[0] = f->pos[0];
+        f->prevPos[2] = f->pos[2];
+        return;
+    } else if (g_Ball.hitWallInd != 0) {
+        f->unk208 = 2;
+    }
+    if (f->unk208 == 1) {
+        if (g_Ball.AtBat_ContactResult == 1) {
+            f->unk208 = 2;
+        } else {
+            f->prevPos[0] = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+            f->prevPos[2] = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
+        }
+    }
+    if (f->unk208 == 2) {
+        f->prevPos[0] = g_Ball.AtBat_Contact_BallPos.x;
+        f->prevPos[2] = g_Ball.AtBat_Contact_BallPos.z;
+    }
+    if (f->unk208 == 3) {
+        frame = fn_3_2D080(idx);
+        f->prevPos[0] = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x;
+        f->prevPos[2] = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
+    }
+    if (f->unk208 == 4) {
+        nearest = -1;
+        nearestDist = 999.9f;
+        for (i = 0; i < 100; i++) {
+            if (g_Minigame.wallBall_coinsVisibleInd[i] != 0) {
+                dist = dolsqrtf2((f->pos[0] - g_Minigame.wallBall_coinCoordinates[i].x) *
+                                     (f->pos[0] - g_Minigame.wallBall_coinCoordinates[i].x) +
+                                 (f->pos[2] - g_Minigame.wallBall_coinCoordinates[i].z) *
+                                     (f->pos[2] - g_Minigame.wallBall_coinCoordinates[i].z));
+                if (dist < nearestDist) {
+                    nearest = i;
+                    nearestDist = dist;
+                }
+            }
+        }
+        if (nearest >= 0) {
+            f->prevPos[0] = g_Minigame.wallBall_coinCoordinates[nearest].x;
+            f->prevPos[2] = g_Minigame.wallBall_coinCoordinates[nearest].z;
+        }
+    }
 }
 
 // .text:0x0002D768 size:0x1C4 mapped:0x8066C7FC
@@ -1585,8 +1713,69 @@ void fn_3_31C50(void) {
 }
 
 // .text:0x00032090 size:0x314 mapped:0x80671124
+/* Local view of the throw-windup table owned by rep_18E8.c (FielderThrowEntry there; the type is
+ * not in a header yet). Row 1 is for fielders with the quick-throw ability. */
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+} FielderThrowFrames;
+extern FielderThrowFrames lbl_3_data_4900[2];
+
+// Sets up a pickoff / steal play: refreshes each fielder's angle and distance from home, stops
+// the ball, and gives it to the catcher (pickOffLoc 5) or the pitcher, who throws to that base.
 void fn_3_32090(void) {
-    return;
+    s32 i;
+    s32 a;
+    BOOL quick;
+
+    for (i = 0; i < 9; i++) {
+        if (i == 1) {
+            g_Fielders[i].unk182 = 0x400;
+        } else if (g_Fielders[i].pos[0] == 0.0f) {
+            g_Fielders[i].unk182 = 0x400;
+        } else {
+            a = 2048.0f * (f32)atan2(g_Fielders[i].pos[2], g_Fielders[i].pos[0]) / 3.1415927f;
+            if (a < 0) {
+                a += 0x800;
+            }
+            g_Fielders[i].unk182 = a;
+        }
+        g_Fielders[i].unk70 = dolsqrtf2(g_Fielders[i].pos[0] * g_Fielders[i].pos[0] +
+                                        g_Fielders[i].pos[2] * g_Fielders[i].pos[2]);
+    }
+    fn_3_31C50();
+    g_Ball.physicsSubstruct.velocity.x = 0.0f;
+    g_Ball.physicsSubstruct.velocity.y = 0.0f;
+    g_Ball.physicsSubstruct.velocity.z = 0.0f;
+    g_Ball.physicsSubstruct.acceleration.x = 0.0f;
+    g_Ball.physicsSubstruct.acceleration.y = 0.0f;
+    g_Ball.physicsSubstruct.acceleration.z = 0.0f;
+    g_Ball.ballState = 1;
+    g_Ball.AtBat_ContactResult = 2;
+    g_Ball.fielderAboutToGetBall_hasBall = 0;
+    g_Ball.fielderBeingThrownTo = -1;
+    g_Ball.ballIsLooseInd_unused = 0;
+    g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 0;
+    if (g_FieldingLogic._107 == 1 || g_FieldingLogic._107 == 2) {
+        g_Ball.numberOfThrowsDuringPlay = 1;
+    }
+    if (g_Pitcher.pickOffLoc == 5) {
+        g_Ball.AtBat_Contact_BallPos.x = g_Fielders[1].pos[0];
+        g_Ball.AtBat_Contact_BallPos.y = g_Fielders[1].pos[1];
+        g_Ball.AtBat_Contact_BallPos.z = g_Fielders[1].pos[2];
+        g_Ball.fielderWBallIndex = 1;
+    } else {
+        g_Ball.AtBat_Contact_BallPos.x = g_Fielders[0].pos[0];
+        g_Ball.AtBat_Contact_BallPos.y = g_Fielders[0].pos[1];
+        g_Ball.AtBat_Contact_BallPos.z = g_Fielders[0].pos[2];
+        g_Ball.fielderWBallIndex = 0;
+        if (g_Pitcher.pickOffLoc >= 1 && g_Pitcher.pickOffLoc <= 3) {
+            g_FieldingLogic.unkC4 = g_Pitcher.pickOffLoc;
+        }
+        quick = checkFieldingStat(g_GameLogic.teamFielding, g_Fielders[0].unk178, FIELDING_ABILITY_QUICK_THROW);
+        g_Fielders[0].unk215 = lbl_3_data_4900[quick].unk2;
+    }
 }
 
 // .text:0x000323A4 size:0x450 mapped:0x80671438
@@ -1916,8 +2105,8 @@ s32 fn_3_36678(s32 arg0, s32 arg1, s32 arg2, f32 x, f32 z) {
 }
 
 // .text:0x00037114 size:0x2F8 mapped:0x806761A8
-void fn_3_37114(void) {
-    return;
+s32 fn_3_37114(s32 fielderA, s32 fielderB, s32 arg2, f32 x, f32 z) {
+    return 0;
 }
 
 // .text:0x0003740C size:0x17C mapped:0x806764A0
@@ -2102,8 +2291,48 @@ void fn_3_38790(s32 arg0, s32 arg1) {
 }
 
 // .text:0x00038D10 size:0x2E8 mapped:0x80677DA4
+// Decides which of fielders 3 and 5 takes the ball (judged at the landing spot, or where the
+// path passes their average depth) and puts the other one in action 0xC.
 void fn_3_38D10(void) {
-    return;
+    s32 taker;
+    s32 i;
+    f32 x;
+    f32 z;
+    f32 depth;
+
+    if (g_Ball.AtBat_ContactResult == 0 && (g_FieldingLogic.unkB0 == 3 || g_FieldingLogic.unkB0 == 5) &&
+        g_Fielders[g_FieldingLogic.unkB0].unk80 < g_Fielders[g_FieldingLogic.unkB0].unkE8) {
+        taker = g_FieldingLogic.unkB0;
+    } else {
+        if ((g_Fielders[3].unk1DB == 0 || g_Fielders[5].unk1DB == 0) && g_Ball.AtBat_ContactResult == 0) {
+            x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+            z = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
+        } else {
+            depth = 0.5f * (g_Fielders[3].unk70 + g_Fielders[5].unk70);
+            for (i = 1; i < 121; i += 3) {
+                if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist > depth) {
+                    break;
+                }
+            }
+            x = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
+            z = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
+        }
+        taker = fn_3_37114(3, 5, 1, x, z);
+        if (taker < 0) {
+            if (g_Ball.ballZoneAwayFromHome >= 2 && lbl_3_bss_16C > 0xA00 && lbl_3_bss_16C < 0xE00) {
+                g_FieldingLogic.unk13A = 0;
+            }
+            return;
+        }
+    }
+    if (taker == 3) {
+        fn_3_38790(3, 1);
+        readyFielderIfValid(5, 0xC);
+    } else {
+        fn_3_38790(5, 1);
+        readyFielderIfValid(3, 0xC);
+    }
+    g_FieldingLogic.unk13A = 0;
 }
 
 // .text:0x00038FF8 size:0x3B8 mapped:0x8067808C
@@ -2138,6 +2367,8 @@ static inline void clearFielderAction(s32 idx) {
     }
 }
 
+// Drops every fielder back to action 0, forgets the chasers and base assignments, and picks a
+// new fielder for the ball 120 frames ahead.
 void fn_3_39DC4(void) {
     s32 i;
 
@@ -2159,9 +2390,111 @@ void fn_3_39DC4(void) {
     fn_3_37610(120);
 }
 
+/* FAKEMATCH: fn_3_39DC4's body again, as an inline for fn_3_39EB0. As a wrapper of this inline
+ * fn_3_39DC4 no longer matches (its zeros come out as `li; mr; mr`), so both copies stay. */
+static inline void reassignFielders(void) {
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        g_FieldingLogic.unk_F8[i] = 0;
+        clearFielderAction(i);
+        g_Fielders[i].unk20 = 10000.0f;
+        g_Fielders[i].unk24 = 0.0f;
+    }
+    g_FieldingLogic.unkB0 = -1;
+    g_FieldingLogic.unkB2 = -1;
+    g_FieldingLogic.unkB4 = -1;
+    g_FieldingLogic.unkBE = -1;
+    g_FieldingLogic.unk139 = 0;
+    for (i = 0; i < 4; i++) {
+        g_FieldingLogic.unkD0[i] = -1;
+        g_FieldingLogic.unk101[i] = 0;
+    }
+    fn_3_37610(120);
+}
+
 // .text:0x00039EB0 size:0x34C mapped:0x80678F44
+// Decides, once the ball has been in play long enough, how the fielding side reacts this
+// frame: relay handling for a throw in flight, a full reassignment, or the per-situation
+// assignment routines. Skipped while the human fielder holds the 0x40 input or is mid-action.
 void fn_3_39EB0(void) {
-    return;
+    u8 state;
+    s16 contact;
+    s32 ready = 1;
+    s16 chaser;
+    s32 lostBall;
+
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
+        g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BATTING) {
+        return;
+    }
+    if (g_Ball.deadBallReason != 0) {
+        return;
+    }
+    state = g_Ball.ballState;
+    if (state == 1) {
+        return;
+    }
+    contact = g_Ball.AtBat_ContactResult;
+    if (contact == 0 && g_Ball.maxYOfHit > 7.0f) {
+        if (g_Ball.framesSinceHit < lbl_3_data_49DC[41]) {
+            return;
+        }
+    } else if (g_Ball.framesSinceHit < lbl_3_data_49DC[42]) {
+        return;
+    }
+    if (state == 2 && g_Ball.framesUntilThrowReachesDest > 0 && g_Ball.fielderBeingThrownTo >= 0) {
+        if (g_Ball.framesSinceThrowStarted == 2 && g_FieldingLogic.unkC4 != 6) {
+            fn_3_35E1C();
+        }
+        return;
+    }
+    /* 0xDA is a signed 16-bit countdown; the shared header still pads it. */
+    if (--*(s16*)g_FieldingLogic._padDA > 0) {
+        ready = 0;
+    } else {
+        *(s16*)g_FieldingLogic._padDA = 0;
+    }
+    if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] == 0 && (g_FieldingLogic.unk148 & 0x40)) {
+        return;
+    }
+    chaser = g_FieldingLogic.unkB0;
+    if (chaser >= 0 && g_Fielders[chaser].unk205 != 0) {
+        return;
+    }
+    if (!ready) {
+        return;
+    }
+    if (g_FieldingLogic.unk137 != 0) {
+        return;
+    }
+    if (g_Ball.catchAnimationTotalFrames != 0) {
+        return;
+    }
+    lostBall = 0;
+    if (chaser < 0 && state == 3) {
+        lostBall = 1;
+    }
+    if (g_FieldingLogic.unk_13B != 0 || lostBall) {
+        reassignFielders();
+        if (g_FieldingLogic.unkB0 >= 0) {
+            g_FieldingLogic.unk_13B = 0;
+        }
+        return;
+    }
+    if (g_FieldingLogic.unkB4 >= 0) {
+        fn_3_38FF8();
+        return;
+    }
+    if (g_FieldingLogic.unk13A != 0 && (chaser == 3 || chaser == 5)) {
+        fn_3_38D10();
+        return;
+    }
+    if (contact == 0) {
+        fn_3_39858();
+    } else {
+        fn_3_393B0();
+    }
 }
 
 // .text:0x0003A1FC size:0x38 mapped:0x80679290
@@ -2248,7 +2581,6 @@ void fn_3_3ABF0(s32 idx) {
 }
 
 // .text:0x0003ACC0 size:0x174 mapped:0x80679D54
-extern s16 lbl_3_bss_16C;
 
 void fn_3_3ACC0(s32 idx) {
     Fielder* f = &g_Fielders[idx];
@@ -2308,7 +2640,7 @@ void fn_3_3B370(void) {
 // .text:0x0003B764 size:0x238 mapped:0x8067A7F8
 // Decides whether the chasing fielder is about to take the ball (close enough to its next
 // position and nearer home than its limit) and, if so, clears the loose-ball state.
-void fn_3_3B764(void) {
+static inline void updateBallTaker(void) {
     Fielder* f = &g_Fielders[g_FieldingLogic.unkB0];
 
     if (g_FieldingLogic.unkC4 >= 0) {
@@ -2342,6 +2674,10 @@ void fn_3_3B764(void) {
         g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 0;
         g_Ball.fielderBeingThrownTo = -1;
     }
+}
+
+void fn_3_3B764(void) {
+    updateBallTaker();
 }
 
 // .text:0x0003B99C size:0x48 mapped:0x8067AA30
@@ -2950,13 +3286,73 @@ void fn_3_417D4(s32 idx) {
 }
 
 // .text:0x0004197C size:0x3FC mapped:0x80680A10
-void fn_3_4197C(void) {
+void fn_3_4197C(s32 arg0) {
     return;
 }
 
 // .text:0x00041D78 size:0x304 mapped:0x80680E0C
+// TRUE when one of the nine fielders is in action 2, 3, 4 or 0x12.
+static inline s32 anyFielderThrowing(void) {
+    s32 i;
+    s32 result = 0;
+    u8 action;
+    Fielder* f = g_Fielders;
+
+    for (i = 0; i < 9; f++, i++) {
+        action = f->unk1D3;
+        /* FAKEMATCH: (u8)(action - 3) <= 1 is `action == 3 || action == 4`; written with ==, the
+         * compiler folds 2 into the same range test, which the target keeps separate. */
+        if (action == 2 || (u8)(action - 3) <= 1 || action == 0x12) {
+            result = 1;
+            break;
+        }
+    }
+    return result;
+}
+
+// While the ball is live (and, on a throw, more than 5 units past its planned distance with
+// nobody receiving), calls fn_3_4197C(0) unless a fielder is chasing or throwing.
 void fn_3_41D78(void) {
-    return;
+    s32 chasing = 0;
+    s32 i;
+
+    if (g_Ball.deadBallReason != 0) {
+        return;
+    }
+    if (g_Ball.AtBat_ContactResult == -1) {
+        return;
+    }
+    if (g_Ball.ballState == 1) {
+        return;
+    }
+    if (g_FieldingLogic.unk13F != 0) {
+        return;
+    }
+    if (g_Ball.ballState == 2) {
+        if (g_Ball.framesUntilThrowReachesDest > 0 && g_Ball.fielderBeingThrownTo >= 0) {
+            return;
+        }
+        if (!(dolsqrtf2((g_Ball.throwStartingLocation.x - g_Ball.AtBat_Contact_BallPos.x) *
+                          (g_Ball.throwStartingLocation.x - g_Ball.AtBat_Contact_BallPos.x) +
+                      (g_Ball.throwStartingLocation.z - g_Ball.AtBat_Contact_BallPos.z) *
+                          (g_Ball.throwStartingLocation.z - g_Ball.AtBat_Contact_BallPos.z)) >
+              5.0f + g_Ball.throwDistance)) {
+            return;
+        }
+    }
+    for (i = 0; i < 9; i++) {
+        if (g_FieldingLogic.unk_F8[i] == 1 || g_FieldingLogic.unk_F8[i] == 7) {
+            chasing = 1;
+            break;
+        }
+    }
+    if (!chasing) {
+        fn_3_4197C(0);
+        return;
+    }
+    if (!anyFielderThrowing()) {
+        fn_3_4197C(0);
+    }
 }
 
 // .text:0x0004207C size:0x7D4 mapped:0x80681110
@@ -3378,8 +3774,29 @@ void fn_3_45394(s32 idx) {
 }
 
 // .text:0x000455B4 size:0x2AC mapped:0x80684648
-void fn_3_455B4(void) {
-    return;
+// Once its reaction delay has passed, sends a free fielder after its target: if the target is
+// more than 20 units from home it stops the pitcher and takes action 9, else action 2 or 0x10.
+void fn_3_455B4(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+
+    if (g_Ball.framesSinceHit < f->unk1D2) {
+        return;
+    }
+    if (fn_3_53130(idx) != 0) {
+        return;
+    }
+    fn_3_447C4(idx);
+    if (dolsqrtf2(f->prevPos[0] * f->prevPos[0] + f->prevPos[2] * f->prevPos[2]) > 20.0f) {
+        stopFielder(0);
+        readyFielderIfValid(idx, 9);
+    } else {
+        fn_3_45394(idx);
+        if (f->unk1C5 != 0) {
+            readyFielderIfValid(idx, 2);
+        } else {
+            readyFielderIfValid(idx, 0x10);
+        }
+    }
 }
 
 // .text:0x00045860 size:0x11C mapped:0x806848F4
@@ -4986,7 +5403,7 @@ void fn_3_55918(void) {
 }
 
 // .text:0x00055CC4 size:0x228 mapped:0x80694D58
-void fn_3_55CC4(void) {
+void fn_3_55CC4(s32 idx) {
     return;
 }
 
@@ -4996,8 +5413,38 @@ void fn_3_55EEC(s32 fielderIdx) {
 }
 
 // .text:0x00057144 size:0x344 mapped:0x806961D8
+// Per-frame fielder AI: runs each fielder's control and current action handler, then either
+// the CPU fielding logic or the human ball-taker check, and after frame 5 the base coverage.
 void fn_3_57144(void) {
-    return;
+    s32 i;
+
+    if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] != 0 &&
+        g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow == 20) {
+        fn_3_4197C(1);
+    }
+    if (g_FieldingLogic.unk123 != 0 && g_Ball.AtBat_ContactResult != 0) {
+        g_FieldingLogic.unk123 = 0;
+    }
+    if (g_FieldingLogic._pad124 != 0) {
+        g_FieldingLogic._pad124--;
+    }
+    fn_3_51220();
+    for (i = 0; i < 9; i++) {
+        fn_3_55EEC(i);
+        lbl_3_data_3C40.actions[g_Fielders[i].unk1D3].update(i);
+        fn_3_55CC4(i);
+    }
+    if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] != 0) {
+        fn_3_4EBC4();
+    } else {
+        updateBallTaker();
+    }
+    if (g_Ball.framesSinceHit > 5) {
+        fn_3_45E98();
+        fn_3_4BA0C();
+        fn_3_49F3C();
+    }
+    fn_3_55918();
 }
 
 // .text:0x00057488 size:0x22C mapped:0x8069651C
@@ -5145,8 +5592,32 @@ void fn_3_57BB4(void) {
 }
 
 // .text:0x000583B8 size:0x2D0 mapped:0x8069744C
+// Per-frame fielding entry point: clears the fielding team's stick history and input flags,
+// then (once the ball is in play) runs the play setup or the fielder AI and steps the fielders.
 void fn_3_583B8(void) {
-    return;
+    s32 i;
+
+    for (i = 19; i > 0; i--) {
+        lbl_3_bss_170[i] = -1;
+    }
+    lbl_3_bss_170[0] = -1;
+    lbl_3_bss_16C = -1;
+    g_FieldingLogic.unk148 = 0;
+    g_FieldingLogic.unk14A = 0;
+    g_FieldingLogic.unk14C = 0;
+    if (g_Ball.framesSinceHit > 0) {
+        if (g_Ball.framesSinceHit == 1) {
+            fn_3_411AC();
+        } else {
+            if (g_FieldingLogic.unk_13B != 0) {
+                fn_3_3F034();
+                g_FieldingLogic.unk_13B = 0;
+            }
+            fn_3_57A14();
+            fn_3_57144();
+        }
+        updateFielders();
+    }
 }
 
 // .text:0x00058688 size:0x1E8 mapped:0x8069771C
