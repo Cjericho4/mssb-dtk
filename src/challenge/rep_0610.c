@@ -3,6 +3,56 @@
 #include "challenge/rep_0610_preview.inc"
 #include "challenge/rep_0610_assets.inc"
 #include "challenge/rep_0610_preview_setup.inc"
+
+/* The preview editors share uninitialized storage in this order in the REL. */
+#pragma cplusplus on
+#pragma pool_data on
+#pragma force_active on
+u32 lbl_1_bss_3070[3];
+s32 lbl_1_bss_307C;
+static u8 previewPadding3080;
+static u8 previewEditorOption;
+static u16 previewPadding3082;
+s32 lbl_1_bss_3084;
+static u32 previewWork3088;
+static s32 previewReportBoneScales;
+static u8 previewBlink;
+static u32 previewArchive;
+Rep0610Selection lbl_1_bss_3098;
+static u32 previewWork309C[2];
+static u16 previewNextEffect;
+static s32 previewEffectPage;
+static u32 previewWork30AC[3];
+u8 lbl_1_bss_30B8;
+s32 lbl_1_bss_30BC;
+ChallengeViewState lbl_1_bss_30C0;
+u8 lbl_1_bss_3214, lbl_1_bss_3215, lbl_1_bss_3216;
+static u8 previewPadding3217;
+ChallengeAnimChoice lbl_1_bss_3218[9];
+static u8 previewAnimationWork3260[0x2D02];
+static u8 previewSoundChannel;
+static u8 previewWork5F63;
+static u8 previewAnimationWork5F64[5];
+u8 lbl_1_bss_5F69;
+u32 lbl_1_bss_5F6C;
+static u8 previewLightIndex;
+u8 lbl_1_bss_5F71;
+static u8 previewPadding5F72;
+u8 lbl_1_bss_5F73;
+f32 lbl_1_bss_5F74;
+u8 lbl_1_bss_5F78;
+Rep0610Ctrl5F7C lbl_1_bss_5F7C;
+static Gap8000B9C8Texture* previewExtraTexture;
+static u32 previewAnimationWork60E8[0x1B4];
+Rep0610Items lbl_1_bss_67B8;
+Rep0610Unk67E0 lbl_1_bss_67E0;
+Rep0610Camera68FC lbl_1_bss_68FC;
+Rep0610Slot lbl_1_bss_6940[2];
+static u32 previewSlotWork69D0[8];
+#pragma force_active reset
+#pragma pool_data off
+#pragma cplusplus off
+
 /* Light owning header conflicts with the allocator declaration in this unit. */
 void LITAlloc(struct MenusLight** light);
 void LITInitAttn(struct MenusLight* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
@@ -50,7 +100,6 @@ extern ChallengeEffectSettings* lbl_1_data_F174[2];
 /* Effect owning header still exposes stub or incompatible vector signatures. */
 void fn_8002F258(VecXYZ* position, s32 effect, ChallengeEffectSettings* settings);
 s32 fn_8002F1AC(VecXYZ* position, s32 effect);
-extern s32 lbl_1_bss_3084;
 /* Partial view of the animation auxiliary data referenced by AnimationStruct. */
 struct MenusAnimationAux { u8 _pad0[0x10]; u32 unk_0x10; };
 /* rep_0138.h declares a conflicting light view; keep its projection API here. */
@@ -116,24 +165,25 @@ void fn_1_CB9C(s32 reset) {
 }
 
 // .text:0x0000CC24 size:0xA4
+#pragma pool_data on
 void fn_1_CC24(void) {
     DrawingSceneStruct* entry;
-    ChallengeState* state = &lbl_1_bss_3070;
 
-    if (state->queued == 0) {
-        state->queued = 1;
+    if (lbl_1_bss_30BC == 0) {
+        lbl_1_bss_30BC = 1;
         entry = (DrawingSceneStruct*)fn_800B0A5C_insertQueue(fn_1_CCC8, (u16)(lbl_803CC1B8->priority + 1));
-        if (state->unk2EF9 != 0) {
-            Rep0610Items* items = &state->items;
+        if (lbl_1_bss_5F69 != 0) {
+            Rep0610Items* items = &lbl_1_bss_67B8;
             entry->unk14 = items->item4;
             entry->unk18 = lbl_1_data_F56C;
         } else {
-            Rep0610Items* items = &state->items;
+            Rep0610Items* items = &lbl_1_bss_67B8;
             entry->unk14 = items->item8;
             entry->unk18 = lbl_1_data_F56E;
         }
     }
 }
+#pragma pool_data off
 
 // .text:0x0000CCC8 size:0x100
 void fn_1_CCC8(void) {
@@ -188,16 +238,17 @@ void fn_1_D4BC(void) {
 }
 
 // .text:0x0000D590 size:0xA8
+#pragma pool_data on
 void fn_1_D590(s32 a, s32 b, f32 frame) {
-    ChallengeState* state = &lbl_1_bss_3070;
-    if (state->enabled == 0 || state->mode == 0) return;
-    if (state->mode == 2) {
-        if ((s32)frame == 0) state->phase += (state->phase != 0);
-        if (state->phase == 3) state->phase = 0;
-        if (state->phase != 2) return;
+    if (lbl_1_bss_3215 == 0 || lbl_1_bss_3216 == 0) return;
+    if (lbl_1_bss_3216 == 2) {
+        if ((s32)frame == 0) lbl_1_bss_3214 += (lbl_1_bss_3214 != 0);
+        if (lbl_1_bss_3214 == 3) lbl_1_bss_3214 = 0;
+        if (lbl_1_bss_3214 != 2) return;
     }
-    fn_8004B208(a, b, (s8)state->channel < 0 ? 0 : (s8)state->channel);
+    fn_8004B208(a, b, (s8)previewSoundChannel < 0 ? 0 : (s8)previewSoundChannel);
 }
+#pragma pool_data off
 
 // .text:0x0000D638 size:0x18
 u8 fn_1_D638(void) {
@@ -410,29 +461,30 @@ void fn_1_ECF8(void) {
 }
 
 // .text:0x0000F040 size:0x90
+#pragma pool_data on
 void fn_1_F040(void) {
-    ChallengeState* state = &lbl_1_bss_3070;
     Vec pos = lbl_1_rodata_7344;
 
     if (lbl_803C77B8.pressed & 0x100) {
-        lbl_1_data_F2A0 = state->selection;
+        lbl_1_data_F2A0 = lbl_1_bss_3098.index;
         fn_8002955C(&pos, 0, &lbl_1_data_F2A0);
     } else if (lbl_803C77B8.pressed & 0x200) {
-        state->unkC = 0;
-        state->unk2F01 = 10;
+        lbl_1_bss_307C = 0;
+        lbl_1_bss_5F71 = 10;
     }
 }
+#pragma pool_data off
 
 // .text:0x0000F0D0 size:0x108
+#pragma pool_data on
 void fn_1_F0D0(void) {
-    ChallengeState* state = &lbl_1_bss_3070;
-    fn_1_F798(lbl_1_data_F278[state->page]->base.values, (u8*)&lbl_1_data_F284, sizeof(ChallengeCopyValues));
+    fn_1_F798(lbl_1_data_F278[previewEffectPage]->base.values, (u8*)&lbl_1_data_F284, sizeof(ChallengeCopyValues));
     if (lbl_803C77B8.pressed & 0x1000) {
-        state->page = (state->page + 1) % 3;
+        previewEffectPage = (previewEffectPage + 1) % 3;
     } else if (lbl_803C77B8.buttons & 0x100) {
         if (lbl_803C77B8.held & 0x100) {
             ChallengeScene* entry;
-            s32 selection = state->selection;
+            s32 selection = lbl_1_bss_3098.index;
             lbl_1_data_F278[2]->base.values[0] = selection;
             lbl_1_data_F278[1]->base.values[0] = selection;
             lbl_1_data_F278[0]->base.values[0] = selection;
@@ -441,10 +493,11 @@ void fn_1_F0D0(void) {
             entry->words[4] = 4;
         }
     } else if (lbl_803C77B8.pressed & 0x200) {
-        state->unkC = 0;
-        state->unk2F01 = 10;
+        lbl_1_bss_307C = 0;
+        lbl_1_bss_5F71 = 10;
     }
 }
+#pragma pool_data off
 
 // .text:0x0000F1D8 size:0x120
 void fn_1_F1D8(void) {
@@ -469,50 +522,52 @@ void fn_1_F1D8(void) {
 }
 
 // .text:0x0000F2F8 size:0x84
+#pragma pool_data on
 void fn_1_F2F8(void) {
-    ChallengeState* state = &lbl_1_bss_3070;
-
     if (lbl_803C77B8.pressed & 0x100) {
-        lbl_80108B90 = state->selection;
+        lbl_80108B90 = lbl_1_bss_3098.index;
         fn_800324EC(lbl_1_data_F17C, 0, -1, &lbl_80108B90);
     } else if (lbl_803C77B8.pressed & 0x200) {
         lbl_80108B90 = 0;
-        state->unkC = 0;
-        state->unk2F01 = 10;
+        lbl_1_bss_307C = 0;
+        lbl_1_bss_5F71 = 10;
     }
 }
+#pragma pool_data off
+
+extern const f32 lbl_1_rodata_7394, lbl_1_rodata_73A4, lbl_1_rodata_73F8, lbl_1_rodata_73FC, lbl_1_rodata_7430;
 
 // .text:0x0000F37C size:0x190
 /* Launch a moving effect or a pair attached to the selected model. */
+#pragma pool_data on
 void fn_1_F37C(void) {
-    ChallengeState* state = &lbl_1_bss_3070;
-
     fn_1_F798(lbl_1_data_F10C.fields, (u8*)&lbl_1_data_F0A8, 18);
     if (lbl_803C77B8.pressed & 0x1100) {
         ChallengeMovingEffect* scene;
-        s32 selection = state->selection;
+        s32 selection = lbl_1_bss_3098.index;
         lbl_1_data_F10C.values.base.values[0] = selection;
         lbl_1_data_F174[0]->selection = selection;
         lbl_1_data_F174[0]->mode = 5;
         scene = (ChallengeMovingEffect*)fn_800B0A5C_insertQueue(fn_1_F50C, (u16)(lbl_803CC1B8->priority + 1));
-        scene->position.x = scene->position.y = 0.0f;
-        scene->position.z = 10.0f;
-        scene->velocity.x = 0.0f;
-        scene->velocity.y = 0.0f;
-        scene->velocity.z = lbl_1_data_F10C.motion.forwardVelocity / 100000.0f;
-        scene->acceleration.x = 0.0f;
-        scene->acceleration.y = 0.0f;
-        scene->acceleration.z = lbl_1_data_F10C.motion.forwardAcceleration / 100000.0f;
+        scene->position.x = scene->position.y = lbl_1_rodata_7394;
+        scene->position.z = lbl_1_rodata_73F8;
+        scene->velocity.x = lbl_1_rodata_7394;
+        scene->velocity.y = lbl_1_rodata_7394;
+        scene->velocity.z = lbl_1_data_F10C.motion.forwardVelocity / lbl_1_rodata_73FC;
+        scene->acceleration.x = lbl_1_rodata_7394;
+        scene->acceleration.y = lbl_1_rodata_7394;
+        scene->acceleration.z = lbl_1_data_F10C.motion.forwardAcceleration / lbl_1_rodata_73FC;
         scene->lifetime = 32;
         scene->initialize = 1;
-        scene->effect = state->nextEffect;
-        state->nextEffect += 2;
+        scene->effect = previewNextEffect;
+        previewNextEffect += 2;
         scene->paired = (lbl_803C77B8.pressed & 0x1000) != 0;
     } else if (lbl_803C77B8.pressed & 0x200) {
-        state->unkC = 0;
-        state->unk2F01 = 10;
+        lbl_1_bss_307C = 0;
+        lbl_1_bss_5F71 = 10;
     }
 }
+#pragma pool_data off
 
 // .text:0x0000F50C size:0x1D8
 /* Advance a moving effect, updating either its position or two projected bone anchors. */
@@ -557,23 +612,23 @@ void fn_1_F50C(void) {
 }
 
 // .text:0x0000F6E4 size:0xB4
+#pragma pool_data on
 void fn_1_F6E4(void) {
     Rep0610Triple* dst = &lbl_1_data_F0BC;
-    ChallengeState* state = &lbl_1_bss_3070;
     Vec pos = {0.0f, 0.0f, 10.0f};
 
     fn_1_F798(dst->values, (u8*)&lbl_1_data_F0A8, sizeof(Rep0610Triple));
     if (lbl_803C77B8.pressed & 0x100) {
-        dst->values[0] = state->selection;
+        dst->values[0] = lbl_1_bss_3098.index;
         fn_80031CA4(&pos, dst);
     } else if (lbl_803C77B8.pressed & 0x200) {
-        state->unkC = 0;
-        state->unk2F01 = 10;
+        lbl_1_bss_307C = 0;
+        lbl_1_bss_5F71 = 10;
     }
 }
+#pragma pool_data off
 
 // .text:0x0000F798 size:0x400
-extern s32 lbl_1_bss_307C;
 /* Edit indexed integer parameters with modifier-dependent steps and per-field limits. */
 void fn_1_F798(s32* values, u8* fields, s32 count) {
     s32 small, medium, large;
@@ -667,55 +722,57 @@ void fn_1_10044(void) {
 
 // .text:0x00010458 size:0x108
 // Handle the seven-item challenge selector and its confirm/cancel controls.
+#pragma pool_data on
 void fn_1_10458(void) {
-    ChallengeState* state = &lbl_1_bss_3070;
-    if ((u32)state->selection == 0) {
-        if (state->unk_0x24 == 0) {
+    if ((u32)lbl_1_bss_3098.index == 0) {
+        if (previewArchive == 0) {
             DrawingSceneStruct* entry = (DrawingSceneStruct*)fn_800B0A5C_insertQueue(fn_1_10560, 11);
             entry->loadingState = 0;
         }
     } else if (lbl_803C77B8.pressed & PAD_BUTTON_UP) {
-        if (state->unkC != 0) state->unkC--;
-        else state->unkC = 6;
+        if (lbl_1_bss_307C != 0) lbl_1_bss_307C--;
+        else lbl_1_bss_307C = 6;
     } else if (lbl_803C77B8.pressed & PAD_BUTTON_DOWN) {
-        if (++state->unkC == 7) state->unkC = 0;
+        if (++lbl_1_bss_307C == 7) lbl_1_bss_307C = 0;
     } else if (lbl_803C77B8.pressed & PAD_BUTTON_LEFT) {
     } else if (lbl_803C77B8.pressed & PAD_BUTTON_RIGHT) {
     } else if (lbl_803C77B8.pressed & PAD_BUTTON_A) {
-        state->unk2F01 += state->unkC + 1;
-        state->unkC = 0;
+        lbl_1_bss_5F71 += lbl_1_bss_307C + 1;
+        lbl_1_bss_307C = 0;
     } else if (lbl_803C77B8.pressed & PAD_BUTTON_B) {
-        state->unkC = 0;
-        state->unk2F01 = 1;
+        lbl_1_bss_307C = 0;
+        lbl_1_bss_5F71 = 1;
     }
 }
+#pragma pool_data off
 
 // .text:0x00010560 size:0x110
 // Load and relocate the selector's two texture resources over successive frames.
+#pragma pool_data on
 void fn_1_10560(void) {
-    ChallengeState* state = &lbl_1_bss_3070;
     switch (lbl_803CC1B8->loadingState) {
     case 0:
-        state->unk_0x24 = (u32)ARAMTransfer(&lbl_1_data_ADE0, 0, 0, 0);
+        previewArchive = (u32)ARAMTransfer(&lbl_1_data_ADE0, 0, 0, 0);
         lbl_803CC1B8->loadingState = 1;
         break;
     case 1:
         if (lbl_803C6CF8.allowLoad == 1) {
-            u32* file = (u32*)state->unk_0x24;
-            state->texture = (Gap8000B9C8Texture*)((u8*)file + file[0]);
-            convertTextureHeader(state->texture);
-            state->extraTexture = (Gap8000B9C8Texture*)ARAMTransfer(&lbl_1_data_A940.extraTexture, 0, 1, 0);
+            u32* file = (u32*)previewArchive;
+            lbl_1_bss_3098.texture = (Gap8000B9C8Texture*)((u8*)file + file[0]);
+            convertTextureHeader(lbl_1_bss_3098.texture);
+            previewExtraTexture = (Gap8000B9C8Texture*)ARAMTransfer(&lbl_1_data_A940.extraTexture, 0, 1, 0);
             lbl_803CC1B8->loadingState = 2;
         }
         break;
     case 2:
         if (lbl_803C6CF8.allowLoad == 1) {
-            convertTextureHeader(state->extraTexture);
+            convertTextureHeader(previewExtraTexture);
             fn_800B0A14_removeQueue();
         }
         break;
     }
 }
+#pragma pool_data off
 
 // .text:0x00010670 size:0x34
 void fn_1_10670(void) {
@@ -725,31 +782,32 @@ void fn_1_10670(void) {
 
 // .text:0x000106A4 size:0x10
 s32 fn_1_106A4(void) {
-    return lbl_1_bss_3098;
+    return lbl_1_bss_3098.index;
 }
 
 // .text:0x000106B4 size:0x10
 void fn_1_106B4(void) {
-    lbl_1_bss_3098 = 0;
+    lbl_1_bss_3098.index = 0;
 }
 
 // .text:0x000106C4 size:0x78
+#pragma pool_data on
 void fn_1_106C4(void) {
     u16 pressed = lbl_803C77B8.pressed;
-    ChallengeState* state = &lbl_1_bss_3070;
 
     if (pressed & 8) {
     } else if (pressed & 4) {
     } else if (pressed & 1) {
-        state->unk11 ^= 1;
+        previewEditorOption ^= 1;
     } else if (pressed & 2) {
-        state->unk11 ^= 1;
+        previewEditorOption ^= 1;
     } else if (pressed & 0x100) {
     } else if (pressed & 0x200) {
-        state->unkC = 0;
-        state->unk2F01 = 1;
+        lbl_1_bss_307C = 0;
+        lbl_1_bss_5F71 = 1;
     }
 }
+#pragma pool_data off
 
 // .text:0x0001073C size:0x7C
 void fn_1_1073C(Rep0610Obj1073C* obj) {
@@ -770,8 +828,8 @@ void fn_1_107B8(void) {
 void fn_1_10AA4(Rep0610Obj* obj, f32 value) {
     obj->value = value;
     obj->active = 1;
-    if (lbl_1_bss_67B8 != NULL) {
-        lbl_1_bss_67B8->value = value;
+    if (lbl_1_bss_67B8.linked != NULL) {
+        lbl_1_bss_67B8.linked->value = value;
     }
 }
 
@@ -809,20 +867,20 @@ void fn_1_10ACC(Mtx matrix, Vec* position, void* unused, f32 size, GXColor* colo
 }
 
 // .text:0x00010CEC size:0x140
+#pragma pool_data on
 void fn_1_10CEC(ChallengeView* object) {
     Mtx bone;
     Mtx view;
     s32 i;
     s32 index;
     u32 x, y, z;
-    ChallengeState* state = &lbl_1_bss_3070;
     if (lbl_1_data_ABA8.enabled == 0) {
-        PSMTXTrans(view, g_hugeAnimStruct.fielderStructs[state->modelIndex].unk34.x, g_hugeAnimStruct.fielderStructs[state->modelIndex].unk34.y, g_hugeAnimStruct.fielderStructs[state->modelIndex].unk34.z);
+        PSMTXTrans(view, g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73].unk34.x, g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73].unk34.y, g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73].unk34.z);
         PSMTXConcat(object->matrix, view, view);
-        for (i = 0; (index = state->modelIndex), i < ((ChallengeModel*)g_hugeAnimStruct.ctrlOrBonePtr[index].unk34)->count; i++) {
-            if ((u32)i != state->selectedBone) {
+        for (i = 0; (index = lbl_1_bss_5F73), i < ((ChallengeModel*)g_hugeAnimStruct.ctrlOrBonePtr[index].unk34)->count; i++) {
+            if ((u32)i != lbl_1_bss_5F6C) {
                 x = 0x80008080; y = 0x80800080; z = 0x00808080;
-            } else if (state->blink++ & 0x20) {
+            } else if (previewBlink++ & 0x20) {
                 x = 0xFF8080FF; y = 0x80FF80FF; z = 0x8080FFFF;
             } else {
                 x = 0xFFFFFFFF; y = 0xFFFFFFFF; z = 0xFFFFFFFF;
@@ -832,6 +890,7 @@ void fn_1_10CEC(ChallengeView* object) {
         }
     }
 }
+#pragma pool_data off
 
 // .text:0x00010E2C size:0x430
 void fn_1_10E2C(Mtx matrix, Mtx view, u32 x, u32 y, u32 z) {
@@ -1235,58 +1294,61 @@ void fn_1_15170(void) {
 
 // .text:0x000151F8 size:0x214
 /* FAKEMATCH: inline direction retains the original positive multiplication. */
-static inline void adjustChallengeBlend(ChallengeState* state, f32 direction) {
-    f32 step = 0.01f;
-    if (lbl_803C77B8.buttons & 0x400) step *= 10.0f;
+#pragma pool_data on
+static inline void adjustChallengeBlend(f32 direction) {
+    f32 step = lbl_1_rodata_7430;
+    if (lbl_803C77B8.buttons & 0x400) step *= lbl_1_rodata_73F8;
     step *= direction;
-    state->blend += step;
-    if (state->blend > 1.0f) state->blend = 0.0f;
-    if (state->blend < 0.0f) state->blend = 1.0f;
-    fn_800B9A9C(state->blendEnabled, state->blend);
+    lbl_1_bss_5F74 += step;
+    if (lbl_1_bss_5F74 > 1.0f) lbl_1_bss_5F74 = lbl_1_rodata_7394;
+    if (lbl_1_bss_5F74 < lbl_1_rodata_7394) lbl_1_bss_5F74 = 1.0f;
+    fn_800B9A9C(lbl_1_bss_5F78, lbl_1_bss_5F74);
 }
+#pragma pool_data off
 /* Adjust the preview blend toggle/value and wrap its two-row selector. */
+#pragma pool_data on
 void fn_1_151F8(void) {
     u16 pressed = lbl_803C77B8.pressed;
-    ChallengeState* state = &lbl_1_bss_3070;
     if (pressed & 8) {
-        if (--state->unkC < 0) state->unkC = 1;
+        if (--lbl_1_bss_307C < 0) lbl_1_bss_307C = 1;
     } else if (pressed & 4) {
-        if (++state->unkC >= 2) state->unkC = 0;
+        if (++lbl_1_bss_307C >= 2) lbl_1_bss_307C = 0;
     } else if (pressed & 1) {
-        switch (state->unkC) {
+        switch (lbl_1_bss_307C) {
         case 0:
-            state->blendEnabled ^= 1;
-            fn_800B9A9C(state->blendEnabled, state->blend);
+            lbl_1_bss_5F78 ^= 1;
+            fn_800B9A9C(lbl_1_bss_5F78, lbl_1_bss_5F74);
             break;
         case 1:
             {
-                f32 step = 0.01f;
-                if (lbl_803C77B8.buttons & 0x400) step *= 10.0f;
-                step *= -1.0f;
-                state->blend += step;
-                if (state->blend > 1.0f) state->blend = 0.0f;
-                if (state->blend < 0.0f) state->blend = 1.0f;
-                fn_800B9A9C(state->blendEnabled, state->blend);
+                f32 step = lbl_1_rodata_7430;
+                if (lbl_803C77B8.buttons & 0x400) step *= lbl_1_rodata_73F8;
+                step *= lbl_1_rodata_73A4;
+                lbl_1_bss_5F74 += step;
+                if (lbl_1_bss_5F74 > 1.0f) lbl_1_bss_5F74 = lbl_1_rodata_7394;
+                if (lbl_1_bss_5F74 < lbl_1_rodata_7394) lbl_1_bss_5F74 = 1.0f;
+                fn_800B9A9C(lbl_1_bss_5F78, lbl_1_bss_5F74);
             }
             break;
         }
     } else if (pressed & 2) {
-        switch (state->unkC) {
+        switch (lbl_1_bss_307C) {
         case 0:
-            state->blendEnabled ^= 1;
-            fn_800B9A9C(state->blendEnabled, state->blend);
+            lbl_1_bss_5F78 ^= 1;
+            fn_800B9A9C(lbl_1_bss_5F78, lbl_1_bss_5F74);
             break;
         case 1:
             {
-                adjustChallengeBlend(state, 1.0f);
+                adjustChallengeBlend(1.0f);
             }
             break;
         }
     } else if (pressed & 0x200) {
-        state->unkC = 0;
-        state->unk2F01 = 1;
+        lbl_1_bss_307C = 0;
+        lbl_1_bss_5F71 = 1;
     }
 }
+#pragma pool_data off
 
 // .text:0x0001540C size:0x354
 void fn_1_1540C(void) {
@@ -1395,26 +1457,26 @@ struct MenusLight {
     u8 _pad64[12];
     GXColor color;
 };
+#pragma pool_data on
 void fn_1_165E0(void) {
-    ChallengeState* state = &lbl_1_bss_3070;
-    struct MenusLight* light = g_hugeAnimStruct.menuLights[(s8)state->lightIndex];
+    struct MenusLight* light = g_hugeAnimStruct.menuLights[(s8)previewLightIndex];
     s16 step = 0;
     if (lbl_803C77B8.pressed & 1) step = -1;
     else if (lbl_803C77B8.pressed & 2) step = 1;
     else if (lbl_803C77B8.pressed & 8) {
-        if (--state->unkC < 0) state->unkC = 9;
+        if (--lbl_1_bss_307C < 0) lbl_1_bss_307C = 9;
     } else if (lbl_803C77B8.pressed & 4) {
-        if (++state->unkC >= 10) state->unkC = 0;
+        if (++lbl_1_bss_307C >= 10) lbl_1_bss_307C = 0;
     } else if (lbl_803C77B8.held & 0x200) {
-        state->lightIndex = 0;
-        state->unkC = 0;
-        state->unk2F01 = 1;
+        previewLightIndex = 0;
+        lbl_1_bss_307C = 0;
+        lbl_1_bss_5F71 = 1;
     }
     if (lbl_803C77B8.buttons & 0x400) step *= 10;
-    switch (state->unkC) {
+    switch (lbl_1_bss_307C) {
     case 0:
-        if ((s8)(state->lightIndex += step) < 0) state->lightIndex = 2;
-        else if ((s8)state->lightIndex >= 3) state->lightIndex = 0;
+        if ((s8)(previewLightIndex += step) < 0) previewLightIndex = 2;
+        else if ((s8)previewLightIndex >= 3) previewLightIndex = 0;
         break;
     case 1:
         light->color.r += step;
@@ -1436,6 +1498,7 @@ void fn_1_165E0(void) {
     case 9: light->direction.z += step; break;
     }
 }
+#pragma pool_data off
 
 // .text:0x000168C8 size:0xB0
 /* Time one challenge update, then advance the scene on the following tick. */
