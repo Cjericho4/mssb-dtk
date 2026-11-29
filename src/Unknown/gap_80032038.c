@@ -87,8 +87,20 @@ void fn_800328E0(void) {
 }
 
 // .text:0x800330CC size:0x1EC
-void fn_800330CC(void) {
-    return;
+void fn_800330CC(s32 count, u32 color, Gap80032038Vec* position, Gap80032038Vec* direction, s32 frames, s32 resource, f32 speed, f32 size) {
+    Gap80032038Emitter* emitter = (Gap80032038Emitter*)createParticleObject(fn_800328E0, 128, 0, count, TRUE, 1);
+
+    if (emitter != NULL) {
+        emitter->obj.resource = resource;
+        memcpy(&emitter->position, position, sizeof(emitter->position));
+        memcpy(&emitter->direction, direction, sizeof(emitter->direction));
+        emitter->speed = speed;
+        emitter->frames = frames;
+        emitter->gravity = -0.4f;
+        emitter->drag = -0.0001f;
+        emitter->color = color;
+        emitter->size = size;
+    }
 }
 
 // .text:0x800332B8 size:0x304
