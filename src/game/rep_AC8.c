@@ -974,8 +974,43 @@ void fn_3_2F484(void) {
 }
 
 // .text:0x0002F574 size:0x260 mapped:0x8066E608
+// Advances a fielder's catch hop by one frame: decays the vertical speed, slides the fielder
+// along its hop velocity unless that is blocked, and ends the hop when its frames run out.
 void fn_3_2F574(s32 fielderIdx) {
-    return;
+    Fielder* f = &g_Fielders[fielderIdx];
+    s32 type = f->unk1CC;
+    VecXYZ out;
+
+    f->unk204++;
+    f->unk164 -= lbl_3_data_4884[type].unk4;
+    if (f->unk1AE >= f->unk1B0 && f->unk164 < 0.0f) {
+        f->unk164 = 0.0f;
+    }
+    f->unk15C += f->unk164;
+    f->unk1AE--;
+    if (0.0f != f->unk160 || 0.0f != f->unk168) {
+        f->unk30 = f->unk160;
+        f->unk34 = f->unk168;
+        f->unk50 = dolsqrtf2(f->unk30 * f->unk30 + f->unk34 * f->unk34);
+        if (fn_3_51798(fielderIdx, &out) != 0) {
+            f->unk160 = 0.0f;
+            f->unk168 = 0.0f;
+            f->unk30 = 0.0f;
+            f->unk34 = 0.0f;
+            f->unk50 = 0.0f;
+        } else {
+            f->pos[0] += f->unk30;
+            f->pos[2] += f->unk34;
+        }
+    }
+    f->prevPos[0] = f->pos[0];
+    f->prevPos[2] = f->pos[2];
+    f->unk1F0 = 1;
+    if (f->unk1AE <= 0) {
+        f->unk203 = 0;
+        f->unk15C = 0.0f;
+        f->unk1A0 = 0;
+    }
 }
 
 // .text:0x0002F7D4 size:0x150 mapped:0x8066E868
