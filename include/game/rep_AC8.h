@@ -16,7 +16,11 @@ typedef struct FielderPadView {
     /* 0x0FC */ f32 unk_0xFC;
     u8 _pad100[0x12C - 0x100];
     /* 0x12C */ f32 unk_0x12C;
-    u8 _pad130[0x17A - 0x130];
+    u8 _pad130[0x134 - 0x130];
+    /* 0x134 */ f32 unk_0x134;
+    /* 0x138 */ f32 unk_0x138;
+    /* 0x13C */ f32 unk_0x13C;
+    u8 _pad140[0x17A - 0x140];
     /* 0x17A */ s16 unk_0x17A;
     u8 _pad17C[0x188 - 0x17C];
     /* 0x188 */ s16 unk_0x188;
@@ -38,8 +42,14 @@ typedef struct FielderPadView {
     /* 0x20E */ u8 unk_0x20E;
     u8 _pad20F[0x217 - 0x20F];
     /* 0x217 */ u8 unk_0x217;
-    u8 _pad218[0x250 - 0x218];
+    u8 _pad218[0x22C - 0x218];
+    /* 0x22C */ f32 unk_0x22C;
+    u8 _pad230[0x250 - 0x230];
     /* 0x250 */ s16 unk_0x250;
+    u8 _pad252[0x262 - 0x252];
+    /* 0x262 */ u8 unk_0x262;
+    u8 _pad263[0x265 - 0x263];
+    /* 0x265 */ u8 unk_0x265;
 } FielderPadView;
 #define FIELDER_PAD(f) ((FielderPadView*)(f))
 
@@ -99,7 +109,7 @@ void fn_3_25648(s32 idx);
 void fn_3_25844(s32 fielderIdx, s32 arg1);
 s32 fn_3_258D8(s32 idx);
 void fn_3_25A68(s32 idx);
-void fn_3_25C40(void);
+void fn_3_25C40(s32 idx);
 void fn_3_261E8(s32 fielderIdx);
 void fn_3_26664(void);
 void fn_3_26A74(void);

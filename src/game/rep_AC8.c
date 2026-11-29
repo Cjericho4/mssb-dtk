@@ -514,13 +514,96 @@ void fn_3_25A68(s32 idx) {
 }
 
 // .text:0x00025C40 size:0x5A8 mapped:0x80664CD4
-void fn_3_25C40(void) {
+void fn_3_25C40(s32 idx) {
     return;
 }
 
 // .text:0x000261E8 size:0x47C mapped:0x8066527C
+// Moves a fielder through a catch motion: sets the per-frame step toward the catch point (wall
+// catches use the wall point and its height, dives and jumps the landing point over the frames
+// left), applies it (fielders with the magical-catch ability use fn_3_25C40 instead), and stops
+// him at obstacles.
 void fn_3_261E8(s32 fielderIdx) {
-    return;
+    Fielder* f = &g_Fielders[fielderIdx];
+    s32 frames = f->unk24C;
+    VecXYZ out;
+    f32 steps;
+    f32 rise;
+    s32 blocked;
+
+    if (f->unk252 == 4) {
+        if (f->unk25C != 0) {
+            steps = f->unk25C;
+            f->unk228 = (f->unk128 - f->pos[0]) / steps;
+            f->unk230 = (f->unk130 - f->pos[2]) / steps;
+            rise = FIELDER_PAD(f)->unk_0x12C;
+            rise -= f->unk148;
+            rise /= steps;
+            f->unk148 += rise;
+            f->unk25C--;
+            if (f->unk25C == 0) {
+                fn_3_90220(FIELDER_PAD(f)->unk_0x17A, 0);
+            }
+        } else {
+            steps = frames;
+            f->unk228 = (FIELDER_PAD(f)->unk_0x134 - f->pos[0]) / steps;
+            f->unk230 = (FIELDER_PAD(f)->unk_0x13C - f->pos[2]) / steps;
+            rise = FIELDER_PAD(f)->unk_0x138;
+            rise -= f->unk148;
+            rise /= steps;
+            f->unk164 = rise;
+            f->unk148 += rise;
+        }
+    } else if (f->unk24E <= 1) {
+        f->unk228 = 0.0f;
+        FIELDER_PAD(f)->unk_0x22C = 0.0f;
+        f->unk230 = 0.0f;
+        if (f->unk252 == 3 || f->unk252 == 7 || f->unk252 == 8) {
+            if (checkFieldingStat(g_GameLogic.teamFielding, f->unk178, FIELDING_ABILITY_MAGICAL_CATCH) && f->unk252 == 3 && f->unk_25B == 0) {
+                f->unk228 = 0.0f;
+                f->unk230 = 0.0f;
+            } else {
+                out.x = f->unk21C - f->pos[0];
+                out.z = f->unk224 - f->pos[2];
+                f->unk228 = out.x / f->unk24C;
+                f->unk230 = out.z / f->unk24C;
+                if (f->unk252 == 7 || f->unk252 == 8) {
+                    FIELDER_PAD(f)->unk_0x262 = lbl_3_data_49DC[21];
+                }
+            }
+        }
+    }
+    if (checkFieldingStat(g_GameLogic.teamFielding, f->unk178, FIELDING_ABILITY_MAGICAL_CATCH) || FIELDER_PAD(f)->unk_0x265 != 0) {
+        if (f->unk_25B == 0) {
+            fn_3_25C40(fielderIdx);
+        }
+    } else {
+        f->pos[0] += f->unk228;
+        f->pos[1] += FIELDER_PAD(f)->unk_0x22C;
+        f->pos[2] += f->unk230;
+        f->unk30 = f->unk228;
+        f->unk34 = f->unk230;
+        f->unk50 = dolsqrtf2(f->unk30 * f->unk30 + f->unk34 * f->unk34);
+    }
+    blocked = fn_3_51798(fielderIdx, &out);
+    if (blocked == 1) {
+        f->unk_25B = 1;
+        g_Ball.catchAnimationTotalFrames = 0;
+    }
+    if (blocked != 0) {
+        f->pos[0] = f->unkD4;
+        f->pos[2] = f->unkD8;
+        f->unk50 = 0.0f;
+        f->unk30 = 0.0f;
+        f->unk34 = 0.0f;
+    }
+    if (f->unk50 > 0.0f) {
+        f->unk38 = f->unk30 / f->unk50;
+        f->unk3C = f->unk34 / f->unk50;
+    } else {
+        f->unk3C = 0.0f;
+        f->unk38 = 0.0f;
+    }
 }
 
 // .text:0x00026664 size:0x410 mapped:0x806656F8
