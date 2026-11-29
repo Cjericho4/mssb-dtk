@@ -38,7 +38,7 @@ typedef struct ChallengeModelPose {
     u32 flags;
     void (*draw)(Rep0138Model*);
     Mtx transform;
-    u8 _pad38[0x30];
+    Mtx view;
     struct ActLayout* layout;
 } ChallengeModelPose;
 #include "challenge/gap_4DD8.h"
@@ -49,7 +49,10 @@ typedef struct ChallengePreviewState {
     u8 _pad32[0x1A];
     Vec position;
     struct TextureHeader* textures;
-    ChallengeModelPose poses[4];
+    union {
+        ChallengeModelPose poses[4];
+        struct { ChallengeModelPose primary[2], secondary[2]; };
+    };
     GDCurrentDL displayList;
     u16* pixels;
     u32 displayListSize;
@@ -71,7 +74,7 @@ typedef struct ChallengePreviewState {
     u8 _pad235[3];
     s8 showMeshes;
     s8 showBounds;
-    u8 _pad23A[2];
+    u16 angle;
     s8 fogSelection;
     u8 _pad23D[3];
 } ChallengePreviewState;
