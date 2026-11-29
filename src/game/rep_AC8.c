@@ -4478,7 +4478,43 @@ void fn_3_3E34C(s32 idx) {
     }
 }
 
+// Clears every fielder's base assignment, then gives each of the four bases to the nearest
+// unassigned infielder (action 1).
+static inline void assignBaseCovers(void) {
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 best;
+    f32 min;
+
+    for (i = 0; i < 9; i++) {
+        g_Fielders[i].unk18C = -1;
+        g_Fielders[i].unk1D7 = 0;
+    }
+    for (i = 0; i < 5; i++) {
+        g_FieldingLogic.unkD0[i] = -1;
+        g_FieldingLogic.unk101[i] = 0;
+    }
+    for (j = 0; j < 4; j++) {
+        min = 9999.9f;
+        for (k = 0; k < 6; k++) {
+            if (g_FieldingLogic.unk_F8[k] == 0 && g_Fielders[k].unkA8[j] < min) {
+                min = g_Fielders[k].unkA8[j];
+                best = k;
+            }
+        }
+        g_Fielders[best].unk18C = j;
+        g_Fielders[best].unk1D7 = 1;
+        if (best != -1) {
+            setFielderReadyAction(best, 1);
+        }
+        g_FieldingLogic.unkD0[j] = best;
+    }
+}
+
 // .text:0x0003E468 size:0x228 mapped:0x8067D4FC
+/* FAKEMATCH: same body as assignBaseCovers; as a wrapper of the inline it does not match
+ * (twin problem, see the unit notes). */
 void fn_3_3E468(void) {
     s32 i;
     s32 j;
@@ -4512,13 +4548,91 @@ void fn_3_3E468(void) {
 }
 
 // .text:0x0003E690 size:0x4DC mapped:0x8067D724
+// Fielder assignment for a ball already in flight: the fielder who reaches where the ball will
+// be in 60 frames soonest (frames, with penalties for covering a base, throwing or recovering)
+// chases it; the rest are given bases to cover. The pick is not initialised (original bug).
 void fn_3_3E690(void) {
-    return;
+    s32 chaser;
+    s32 i;
+    s32 best = 9999;
+    Fielder* f;
+    s32 frames;
+    s32 cost;
+
+    for (i = 0; i < 9; i++) {
+        f = &g_Fielders[i];
+        frames = fielderFramesToReach(f, g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.x,
+                                      g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.z);
+        cost = frames;
+        if (f->unk1D3 == 2) {
+            cost = frames - 15;
+        }
+        if (f->unk18C >= 0 && f->unk18C <= 3) {
+            cost += 30;
+        }
+        if (f->unk210 != 0) {
+            cost += f->unk1C0;
+        } else if (f->unk212 == 3) {
+            cost += 90;
+        }
+        if (f->unk20F != 0) {
+            cost += f->unk1BA;
+        }
+        if (g_Ball.ballZoneAwayFromHome >= 3 && i <= 5) {
+            cost += 30;
+        }
+        if (cost < best) {
+            chaser = i;
+            best = cost;
+        }
+    }
+    readyFielderIfValid(chaser, 3);
+    fn_3_4EFC8(chaser, 0);
+    g_Fielders[chaser].unk1DC = 4;
+    assignBaseCovers();
+    g_FieldingLogic.unkBE = -1;
 }
 
 // .text:0x0003EB6C size:0x4C8 mapped:0x8067DC00
+// Fielder assignment for a fly ball: the fielder who reaches the landing spot soonest (frames,
+// with penalties for covering a base, standing short of the landing distance, or being an
+// infielder on a deep ball) chases it; the rest are given bases to cover. The pick is not
+// initialised (original bug).
 void fn_3_3EB6C(void) {
-    return;
+    s32 chaser;
+    s32 i;
+    s32 best = 9999;
+    Fielder* f;
+    s32 frames;
+    s32 cost;
+
+    for (i = 0; i < 9; i++) {
+        f = &g_Fielders[i];
+        frames = fielderFramesToReach(f, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+                                      g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
+        cost = frames;
+        if (f->unk1D3 == 2) {
+            cost = frames - 15;
+        }
+        if (f->unk18C >= 0 && f->unk18C <= 3) {
+            cost += 30;
+        }
+        if (g_Ball.someCollisionInd == 0 && 5.0f + f->unk70 < g_Ball.physicsSubstruct.hitLandingSpotDistFromHome) {
+            cost += 30;
+        }
+        if (g_Ball.ballZoneAwayFromHome >= 3 && i <= 5) {
+            cost += 15;
+        }
+        if (cost < best) {
+            chaser = i;
+            best = cost;
+        }
+    }
+    readyFielderIfValid(chaser, 3);
+    fn_3_4EFC8(chaser, 0);
+    g_Fielders[chaser].unk1DC = 0;
+    assignBaseCovers();
+    g_FieldingLogic.unkBE = -1;
 }
 
 // .text:0x0003F034 size:0xF0 mapped:0x8067E0C8
@@ -6738,7 +6852,7 @@ void fn_3_4EBC4(void) {
 }
 
 // .text:0x0004EFC8 size:0x53C mapped:0x8068E05C
-void fn_3_4EFC8(void) {
+void fn_3_4EFC8(s32 idx, s32 arg1) {
     return;
 }
 
