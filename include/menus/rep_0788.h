@@ -135,7 +135,7 @@ void fn_2_30D80(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_30EF8(void);
 void fn_2_3109C(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_31250(DrawingSceneStruct* scene, MenusResourceSlot* slot);
-void fn_2_31384(void);
+void fn_2_31384(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_31538(void);
 void fn_2_316F8(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_31880(void);
