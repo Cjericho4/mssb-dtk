@@ -10,7 +10,50 @@ void fn_8004CA48(s16 a, s16 b, s16 c, s16 d) {
 }
 
 // .text:0x8004CA6C size:0x1AC
-s32 fn_8004CA6C(s32 buttons) {
+// Yes/no prompt input. In mode 4 returns 3 or 4 for the highlighted choice; in mode 2 handles the
+// buttons (A, or the idle countdown lbl_803CB874 running out, confirms: 1 or 2; B picks the
+// second choice, then cancels with 2; left/right move the highlight). Returns 0 otherwise.
+s32 fn_8004CA6C(u16 buttons) {
+    BOOL expired;
+
+    if (lbl_803C5F74.mode == 4) {
+        return lbl_803C5F74.unk2 == 0 ? 3 : 4;
+    }
+    if (lbl_803C5F74.mode == 2) {
+        if (buttons != 0) {
+            lbl_803CB874 = lbl_803CB878;
+        }
+        if (lbl_803CB874 > 0) {
+            lbl_803CB874--;
+        }
+        expired = lbl_803CB874 == 0;
+        if (expired) {
+            buttons |= 0x100;
+        }
+        if (buttons & 0x100) {
+            if (!expired) {
+                sndFXStartEx(0x1B8, lbl_800EFBA4.confirmVolume, 0x3F, 0);
+            }
+            if (lbl_803C5F74.unk2 == 0) {
+                return 1;
+            }
+            return 2;
+        }
+        if (buttons & 0x200) {
+            sndFXStartEx(0x1B9, lbl_800EFBA4.alertVolume, 0x3F, 0);
+            if (lbl_803C5F74.unk2 == 0) {
+                lbl_803C5F74.unk2 = 1;
+            } else {
+                return 2;
+            }
+        } else if ((buttons & 1) && lbl_803C5F74.unk2 == 1) {
+            lbl_803C5F74.unk2 = 0;
+            sndFXStartEx(0x1B7, lbl_800EFBA4.menuVolume, 0x3F, 0);
+        } else if ((buttons & 2) && lbl_803C5F74.unk2 == 0) {
+            lbl_803C5F74.unk2 = 1;
+            sndFXStartEx(0x1B7, lbl_800EFBA4.menuVolume, 0x3F, 0);
+        }
+    }
     return 0;
 }
 
