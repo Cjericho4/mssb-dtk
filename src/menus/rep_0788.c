@@ -1418,8 +1418,63 @@ void fn_2_28794(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00028948 size:0x3DC
-void fn_2_28948(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 and while idle (0x25) plays it only when unk_0x1978F6 is set and unk197706 selects slot unk10 (8 skips the unk_0x1978F6 test); from state 5 stops and hides it after a 40-frame countdown.
+void fn_2_28948(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        if (lbl_2_bss_1A824C->unk_0x1978F6 == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        } else if (lbl_2_bss_1A824C->unk197706 == slot->unk10) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        }
+        slot->state = 0x25;
+        break;
+    case 8:
+        if (lbl_2_bss_1A824C->unk197706 == slot->unk10) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        }
+        slot->state = 0x25;
+        break;
+    case 0x25:
+        if (lbl_2_bss_1A824C->unk_0x1978F6 == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        } else if (lbl_2_bss_1A824C->unk197706 == slot->unk10) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        }
+        break;
+    case 5:
+        slot->timer = 40;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    }
 }
 
 // .text:0x00028D24 size:0x17C
@@ -2600,8 +2655,84 @@ void fn_2_2E5C8(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x0002E7D0 size:0x414
-void fn_2_2E7D0(void) {
-    return;
+// Slot state machine: hides the object (0); 2 and 3 play frames 0 to 14 when unk_0x444B is -1; 8 and 9 play frames 15 to 25 when unk_0x444C is -1; 20 to 22 replay 0 to 14 after a 30-frame countdown; 5 plays it out, 6 stops it at frame 0, 7 hides it.
+void fn_2_2E7D0(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        if (lbl_2_bss_1A8248->unk_0x444B == -1) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            slot->state = 3;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            slot->state = 0x25;
+        }
+        break;
+    case 3:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 14) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 14 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 0x25;
+        }
+        break;
+    case 8:
+        if (lbl_2_bss_1A8248->unk_0x444C == -1) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 15 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            slot->state = 9;
+        } else {
+            slot->state = 0x25;
+        }
+        break;
+    case 9:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 25) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 25 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 0x25;
+        }
+        break;
+    case 20:
+        slot->timer = 30;
+        slot->state = 21;
+        break;
+    case 21:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            slot->state = 22;
+        }
+        break;
+    case 22:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 14) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 14 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 0x25;
+        }
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002EBE4 size:0x3E8
@@ -3682,8 +3813,84 @@ void fn_2_32F08(void) {
 }
 
 // .text:0x000331C8 size:0x44C
-void fn_2_331C8(void) {
-    return;
+// Slot state machine: hides the object (0); 2 shows it and, by unk_0x1976DE, plays forward from frame 0 or backward from 15; 3 and the idle state (0x25) hold it at frame 5 or 10; 5 reverses it, 6 stops it at frame 0 or 15, 7 hides it.
+void fn_2_331C8(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        if (lbl_2_bss_1A824C->unk_0x1976DE == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 15 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        }
+        slot->state = 3;
+        break;
+    case 3:
+        if (lbl_2_bss_1A824C->unk_0x1976DE == 0) {
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 5) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 5 << 16;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+                slot->state = 0x25;
+            }
+        } else {
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) <= 10) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 10 << 16;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+                slot->state = 0x25;
+            }
+        }
+        break;
+    case 0x25:
+        if (lbl_2_bss_1A824C->unk_0x1976DE == 0) {
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) <= 5) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 5 << 16;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+            }
+        } else {
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 10) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 10 << 16;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            }
+        }
+        break;
+    case 5:
+        if (lbl_2_bss_1A824C->unk_0x1976DE == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        }
+        slot->state = 6;
+        break;
+    case 6:
+        if (lbl_2_bss_1A824C->unk_0x1976DE == 0) {
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+                slot->state = 7;
+            }
+        } else {
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 15) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+                slot->state = 7;
+            }
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    }
 }
 
 // .text:0x00033614 size:0x10C
