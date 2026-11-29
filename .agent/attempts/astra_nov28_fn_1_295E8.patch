@@ -1,17 +1,5 @@
 fn_1_295E8 — Builds with the three named BSS objects recovered in aa0241c4. The earlier aggregate version in astra_fn_1_295E8.patch gave a closer instruction match on its original base. The script editor receives the held, pressed and current buttons before the camera update.
-Base: a93dd6c5
 
-diff --git a/include/challenge/rep_7BF0.h b/include/challenge/rep_7BF0.h
---- a/include/challenge/rep_7BF0.h
-+++ b/include/challenge/rep_7BF0.h
-@@ -18,6 +18,7 @@
-     /* 0x00 */ u8 _pad0[0x1C];
- } Rep7BF0Unk471BC;
- extern Rep7BF0Unk471BC lbl_1_bss_471BC;
-+void fn_80048820(Rep7BF0Unk471BC* editor, u16 buttons, u16 held, u16 pressed, u8 axis);
- typedef struct Rep7BF0View471D8 {
-     union {
-         Rep7978Camera camera;
 diff --git a/src/challenge/rep_7BF0.c b/src/challenge/rep_7BF0.c
 --- a/src/challenge/rep_7BF0.c
 +++ b/src/challenge/rep_7BF0.c

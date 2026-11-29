@@ -1,8 +1,7 @@
 diff --git a/include/challenge/rep_7BF0.h b/include/challenge/rep_7BF0.h
-index 1ab2248d..9498a639 100644
 --- a/include/challenge/rep_7BF0.h
 +++ b/include/challenge/rep_7BF0.h
-@@ -60,7 +60,7 @@ void fn_1_2905C(void);
+@@ -61,7 +61,7 @@
  void fn_1_2935C(Rep7BF0View471D8* view);
  void fn_80037768(Rep7BF0View471D8* view, s32 kind, s32 mode, f32 a, f32 b, f32 c, f32 d);
  void fn_1_29414(DrawingSceneStruct* scene);
@@ -12,17 +11,14 @@ index 1ab2248d..9498a639 100644
  void fn_1_29A48(void);
  void fn_1_29A9C(void);
 diff --git a/src/challenge/rep_7BF0.c b/src/challenge/rep_7BF0.c
-index f1e3b021..b7f4bcb5 100644
 --- a/src/challenge/rep_7BF0.c
 +++ b/src/challenge/rep_7BF0.c
-@@ -136,8 +136,35 @@ void fn_1_29414(DrawingSceneStruct* scene) {
+@@ -273,8 +273,33 @@
  }
- 
+
  // .text:0x0002948C size:0x15C
 -void fn_1_2948C(void) {
 -    return;
-+/* gap_80042D38.h declares the script editor as a stub. */
-+void fn_80048820(Rep7BF0Unk471BC* script, u16 buttons, u16 held, u16 pressed, u8 mode);
 +void fn_1_2948C(DrawingSceneStruct* scene) {
 +    u32 buttons = lbl_803C77B8.buttons;
 +    u32 held = lbl_803C77B8.held;
@@ -51,5 +47,7 @@ index f1e3b021..b7f4bcb5 100644
 +    fn_1_26D28(&lbl_1_bss_471D8, cameraButtons, cameraHeld, pressed, &lbl_803C77B8.axes);
 +    fn_1_27330(&lbl_1_bss_471D8);
  }
- 
+
  // .text:0x000295E8 size:0x460
+
+End of draft.

@@ -5,7 +5,7 @@
 #pragma pool_data on
 #pragma force_active on
 Rep7BF0View471D8 lbl_1_bss_47068;
-Rep7BF0Unk471BC lbl_1_bss_471BC;
+ChallengeScript lbl_1_bss_471BC;
 Rep7978Camera lbl_1_bss_471D8;
 #pragma force_active reset
 #pragma pool_data off
