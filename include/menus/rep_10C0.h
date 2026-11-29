@@ -48,7 +48,8 @@ typedef struct MenusPanelState {
     s16 unk1E72;
     s16 unk_0x1E74; /* animation entry made by fn_2_27660 */
     s16 unk_0x1E76; /* animation entry made by fn_2_2749C */
-    u8 _pad1E78[8];
+    u8 _pad1E78[6];
+    s16 unk_0x1E7E; /* last argument of fn_800363D8 in fn_2_36750; 10 = none */
     s16 unk_0x1E80[2]; /* 3 = the fn_2_36204 slot unkA plays */
     s16 unk_0x1E84; /* list target for fn_80036134 (fn_2_36590, fn_2_363C8) */
     u8 _pad1E86[2];
@@ -87,7 +88,9 @@ typedef struct Rep10C0State {
     u32 unk_0x1976A8; /* handle from fn_80062890(13) in fn_2_26C70 */
     u8 _pad1976AC[0x2A];
     s16 unk1976D6;
-    u8 _pad1976D8[6];
+    s16 unk_0x1976D8; /* slot unkA that plays forward in fn_2_35A14 */
+    s16 unk_0x1976DA; /* direction of the fn_2_353FC slot, as unk_0x1976DE */
+    u8 _pad1976DC[2];
     s16 unk_0x1976DE; /* direction of the fn_2_331C8 slot: 0 plays forward to frame 5 */
     u8 _pad1976E0[4];
     s16 unk1976E4;
