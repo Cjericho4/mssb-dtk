@@ -14,51 +14,10 @@ extern u8 lbl_1_bss_5F73;
 extern u32 lbl_1_bss_5F6C;
 #include "challenge/challenge.h"
 
-typedef struct Rep0610Items {
-    /* 0x0 */ u8 _pad0[4];
-    /* 0x4 */ DrawingSceneItem* item4;
-    /* 0x8 */ DrawingSceneItem* item8;
-} Rep0610Items;
-
 typedef struct Gap8000B9C8Texture Gap8000B9C8Texture;
-typedef struct ChallengeState {
-    /* 0x0000 */ u8 _pad0[0xC];
-    /* 0x000C */ s32 unkC;
-    /* 0x0010 */ u8 _pad10;
-    /* 0x0011 */ u8 unk11;
-    /* 0x0012 */ u8 _pad12[0xE];
-    /* 0x0020 */ u8 blink;
-    /* 0x0021 */ u8 _pad21[3];
-    /* 0x0024 */ u32 unk_0x24;
-    /* 0x0028 */ union { s32 selection; Gap8000B9C8Texture* texture; };
-    /* 0x002C */ u8 _pad2C[8];
-    /* 0x0034 */ u16 nextEffect;
-    u8 _pad36[2];
-    /* 0x0038 */ s32 page;
-    /* 0x003C */ u8 _pad3C[0x10];
-    /* 0x004C */ s32 queued;
-    /* 0x0050 */ u8 _pad50[0x154];
-    /* 0x01A4 */ u8 phase;
-    /* 0x01A5 */ u8 enabled;
-    /* 0x01A6 */ u8 mode;
-    /* 0x01A7 */ u8 _pad1A7[0x2D4B];
-    /* 0x2EF2 */ u8 channel;
-    /* 0x2EF3 */ u8 _pad2EF3[6];
-    /* 0x2EF9 */ u8 unk2EF9;
-    /* 0x2EFA */ u8 _pad2EFA[2];
-    /* 0x2EFC */ u32 selectedBone;
-    /* 0x2F00 */ u8 lightIndex;
-    /* 0x2F01 */ u8 unk2F01;
-    /* 0x2F02 */ u8 _pad2F02;
-    /* 0x2F03 */ u8 modelIndex;
-    /* 0x2F04 */ f32 blend;
-    /* 0x2F08 */ u8 blendEnabled;
-    u8 _pad2F09[0x16B];
-    /* 0x3074 */ Gap8000B9C8Texture* extraTexture;
-    /* 0x3078 */ u8 _pad3078[0x6D0];
-    /* 0x3748 */ Rep0610Items items;
-} ChallengeState;
-extern ChallengeState lbl_1_bss_3070;
+typedef union Rep0610Selection { s32 index; Gap8000B9C8Texture* texture; } Rep0610Selection;
+extern s32 lbl_1_bss_307C, lbl_1_bss_3084;
+extern Rep0610Selection lbl_1_bss_3098;
 
 typedef struct Rep0610Triple {
     /* 0x0 */ s32 values[3];
@@ -128,7 +87,7 @@ void fn_80026130(s32 arg0, Rep0610UnkADC4* arg1, f32 arg2);
 void C_MTXFrustum(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
 typedef struct Rep0610Ctrl5F7C {
     /* 0x000 */ HugeAnimCtrlObj* obj;
-    /* 0x004 */ u8 _pad4[0x838];
+    /* 0x004 */ u8 _pad4[0x164];
 } Rep0610Ctrl5F7C;
 extern Rep0610Ctrl5F7C lbl_1_bss_5F7C;
 typedef struct ChallengeView {
@@ -176,8 +135,13 @@ typedef struct Rep0610Ring {
 extern u8 lbl_1_bss_30B8;
 extern u8 lbl_1_bss_3214;
 extern u8 lbl_1_bss_3215;
-extern s32 lbl_1_bss_3098;
-extern Rep0610Linked* lbl_1_bss_67B8;
+typedef struct Rep0610Items {
+    Rep0610Linked* linked;
+    DrawingSceneItem* item4;
+    DrawingSceneItem* item8;
+    u8 _padC[0x1C];
+} Rep0610Items;
+extern Rep0610Items lbl_1_bss_67B8;
 
 void fn_1_C5AC(ChallengeView* view);
 void fn_1_C9E0(ChallengeView* view);
@@ -192,7 +156,9 @@ typedef struct ChallengeViewState {
     Vec direction;
     u8 _pad134[0xC];
     Vec normal;
+    u8 _pad14C[8];
 } ChallengeViewState;
+STATIC_ASSERT(sizeof(ChallengeViewState) == 0x154);
 extern ChallengeView lbl_1_data_F4F8[];
 extern ChallengeViewState lbl_1_bss_30C0;
 extern s32 lbl_1_bss_30BC;
