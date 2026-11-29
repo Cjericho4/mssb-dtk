@@ -126,7 +126,9 @@ typedef struct Gap800AD780LoadStatus {
     /* 0x708 */ u32 readCursor; /* next loaded byte to hand out */
     /* 0x70C */ u32 size;       /* loader ring buffer size */
     /* 0x710 */ u32 filled;     /* loaded bytes not yet consumed */
-    u8 _pad714[0x722 - 0x714];
+    u8 _pad714;
+    volatile s8 state; /* 0x715 */
+    u8 _pad716[0x722 - 0x716];
     /* 0x722 */ s8 error; /* 0 none, -1 retry, other values fatal */
 } Gap800AD780LoadStatus;
 extern Gap800AD780LoadStatus lbl_803C6CF8; /* view of the disc loader state */
@@ -160,7 +162,8 @@ void fn_800AF5FC(void);
 BOOL fn_800AF9B4(void* destination, u32 bytes);
 void fn_800AFBF0(void);
 void fn_800AFC10(void);
-void fn_800AFD4C(void);
+BOOL fn_800AFD4C(void);
+void fn_800A6C80(void);
 BOOL fn_800AFFB0(void);
 void fn_800AFFC0(u32 count);
 BOOL fn_800B0008(u32 size);
