@@ -404,6 +404,7 @@ config.libs = [
             Object(Matching, "Dolphin/os/OSCache.c"),
             Object(Matching, "Dolphin/os/OSContext.c"),
             Object(Matching, "Dolphin/os/OSError.c"),
+            Object(Matching, "Dolphin/os/__start.c"),
             Object(NonMatching, "Dolphin/os/OSExec.c"),
             Object(Matching, "Dolphin/os/OSFont.c"),
             Object(Matching, "Dolphin/os/OSInterrupt.c"),
@@ -621,7 +622,6 @@ config.libs = [
         "objects": [
             Object(NonMatching, "Unknown/File_0x800a6304.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "Unknown/File_0x800a64e0.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "Unknown/debug_bba.c"),
             Object(NonMatching, "Unknown/gap_80008E00.c"),
             Object(NonMatching, "Unknown/gap_8000B9C8.c"),
             Object(NonMatching, "Unknown/gap_8000F8F4.c"),
