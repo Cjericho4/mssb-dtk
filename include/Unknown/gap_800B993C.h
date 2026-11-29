@@ -14,6 +14,8 @@ typedef union Gap800B993CColor {
 } Gap800B993CColor;
 extern u8 lbl_803CC220;
 extern Gap800B993CColor lbl_803CC224;
+struct Gap800B993CObj;
+typedef void (*DisplayTevMode)(s32 mode, struct Gap800B993CObj* obj, f32 view[3][4], u8* numStages, u8* numTextures);
 typedef struct Gap800B993CObj {
     /* 0x00 */ struct GeoRelocArray* positions;
     /* 0x04 */ struct GeoRelocArray* colors;
@@ -25,7 +27,7 @@ typedef struct Gap800B993CObj {
     /* 0x16 */ u8 enabled;
     /* 0x17 */ u8 unk17;
     /* 0x18 */ f32 worldMatrix[3][4];
-    /* 0x48 */ void (*render)(void);
+    /* 0x48 */ DisplayTevMode render;
     /* 0x4C */ u32 unk4C;
     /* 0x50 */ s32 unk50;
     /* 0x54 */ f32 bounds[3][2];
@@ -53,7 +55,7 @@ void fn_800B9A9C(s32 a, f32 b);
 void fn_800B9AA8(s32 value);
 void fn_800B9AB0(void);
 void fn_800B9EA8(void);
-void fn_800BA44C(void);
+void fn_800BA44C(s32 mode, Gap800B993CObj* obj, f32 view[3][4], u8* numStages, u8* numTextures);
 void Custom_SetState(void);
 void SetState(void);
 /* Colour component formats (GXCompType for colours), stored in the high nibble of a quantisation byte. */
