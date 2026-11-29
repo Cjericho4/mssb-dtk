@@ -11,4 +11,9 @@ typedef struct DiskFileDesc {
     /* 0xC */ u32 compressedSize;
 } DiskFileDesc;
 
+typedef union Gap8001E460Entry {
+    DiskFileDesc desc;
+    u8 _pad0[0x10];
+} Gap8001E460Entry;
+
 #endif

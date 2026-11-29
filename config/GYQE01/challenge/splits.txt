@@ -76,6 +76,7 @@ challenge/gap_1D590.c:
 challenge/rep_7730.c:
 	.text       start:0x0001D694 end:0x00026AF8
 	.rodata     start:0x00007730 end:0x00007920
+	.data       start:0x0000FB98 end:0x000104A8
 	.bss        start:0x00006BD8 end:0x00047050
 
 challenge/gap_26AF8.c:

@@ -163,14 +163,11 @@ typedef struct ChallengeSpriteSlot {
     ChallengeSpriteHeader* header;
 } ChallengeSpriteSlot;
 extern ChallengeSpriteSlot lbl_803C4BE0[];
-typedef struct ChallengeSpriteResource ChallengeSpriteResource;
-typedef struct Gap26AF8Entry {
-    ChallengeSpriteResource* data;
-    u8 _pad4[0xC];
-} Gap26AF8Entry;
-extern Gap26AF8Entry lbl_1_data_FB98[];
-extern s32 lbl_1_data_10344[];
-s32 fn_80035838(Gap26AF8Entry* descriptor, s32 mode);
+#include "Unknown/disk_file_desc.h"
+#include "menus/menu_ui.h"
+extern Gap8001E460Entry lbl_1_data_FB98[64];
+extern MenusSceneScript lbl_1_data_10344[2];
+s32 fn_80035838(Gap8001E460Entry* descriptor, s32 mode);
 s32 fn_80035DD4(s32 index);
 void fn_1_267F4(void);
 void fn_800AD038(s32 heap);

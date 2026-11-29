@@ -4,6 +4,7 @@
 #include "Dolphin/ppcarch.h"
 #include "stl/string.h"
 #include "game/line_physics.h"
+#include "challenge/rep_7730_preview.inc"
 extern u32 lbl_1_data_104DC[6];
 
 typedef struct ChallengeWaveCamera {
