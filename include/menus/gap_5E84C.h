@@ -78,7 +78,7 @@ void fn_2_67588(void);
 void fn_2_67780(void);
 void fn_2_67B94(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_67D48(void);
-void fn_2_67FEC(void);
+void fn_2_67FEC(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_681A0(s32 unused, MenusResourceSlot* slot);
 void fn_2_68234(DrawingSceneStruct* scene, Rep0788Item* item);
 void fn_2_68260(Rep0B08Obj* obj);
