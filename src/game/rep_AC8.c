@@ -464,7 +464,9 @@ void fn_3_25844(s32 fielderIdx, s32 arg1) {
 }
 
 // .text:0x000258D8 size:0x190 mapped:0x8066496C
-s32 fn_3_258D8(s32 idx) {
+// Starts the catch hop requested through the fielding target (unk2), unless the fielder is
+// locked (unk25A). Returns 1 when the hop started.
+static inline s32 tryBeginFielderCatch(s32 idx) {
     Fielder* f = &g_Fielders[idx];
 
     if (g_FieldingLogic.unk8C->unk2 == 0) {
@@ -476,6 +478,10 @@ s32 fn_3_258D8(s32 idx) {
     beginFielderCatchAnim(idx);
     g_FieldingLogic.unk8C->unk2 = 0;
     return 1;
+}
+
+s32 fn_3_258D8(s32 idx) {
+    return tryBeginFielderCatch(idx);
 }
 
 // .text:0x00025A68 size:0x1D8 mapped:0x80664AFC
@@ -5755,8 +5761,67 @@ useFuturePosition:
 }
 
 // .text:0x000576B4 size:0x360 mapped:0x80696748
-void fn_3_576B4(s16 idx) {
-    return;
+// Decides whether the chasing fielder should jump for the ball: on a high fly it requests the
+// jump when the fielder will be under the ball in time; for an infielder standing inside its
+// reach it starts the catch hop if the ball passes overhead within the next 30 frames.
+void fn_3_576B4(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    s32 i;
+    f32 reach;
+    f32 limit;
+
+    if (FIELDING_TARGET_PAD(g_FieldingLogic.unk8C)->unk_0x4 == 0) {
+        return;
+    }
+    if (g_Ball.ballState != 0) {
+        return;
+    }
+    if (g_Ball.framesSinceHit < f->unk1D2 + 3) {
+        return;
+    }
+    FIELDING_TARGET_PAD(g_FieldingLogic.unk8C)->unk_0x3 = 0;
+    if (g_Ball.AtBat_ContactResult == 0 && g_Ball.maxYOfHit > 5.0f) {
+        if (g_Ball.framesUntilBallHitsGround >= lbl_3_data_4924) {
+            return;
+        }
+        if (g_Ball.framesUntilBallHitsGround <= 20) {
+            return;
+        }
+        reach = f->unk50 * (g_Ball.framesUntilBallHitsGround - 1);
+        if (reach - 1.0f > f->unk80) {
+            return;
+        }
+        if (f->unk184 > 0 && f->unk68 < 1.0f && g_Ball.physicsSubstruct.futureCoordsAndDist[f->unk184].pos.y <= f->unkF4) {
+            return;
+        }
+        if (idx <= 5) {
+            g_FieldingLogic.unk8C->unk2 = 2;
+        } else {
+            g_FieldingLogic.unk8C->unk2 = 2;
+            FIELDING_TARGET_PAD(g_FieldingLogic.unk8C)->unk_0x3 = 1;
+        }
+        return;
+    }
+    if (idx >= 2 && idx <= 5) {
+        if (f->unk7C < f->unkE8) {
+            limit = f->unk70 - 1.0f;
+            if (!(g_Ball.ballDistanceFromHome > limit)) {
+                for (i = 6; i < 32; i += 2) {
+                    if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist > limit) {
+                        break;
+                    }
+                }
+                if (i <= 30 && g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > f->unkF4) {
+                    g_FieldingLogic.unk8C->unk2 = 2;
+                    if (f->unk203 == 0) {
+                        tryBeginFielderCatch(idx);
+                    }
+                }
+            }
+        } else {
+            g_FieldingLogic.unk8C->unk2 = 2;
+        }
+    }
 }
 
 // .text:0x00057A14 size:0x1A0 mapped:0x80696AA8

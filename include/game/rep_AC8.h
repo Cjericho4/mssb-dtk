@@ -43,6 +43,14 @@ typedef struct FieldingLogicPadView {
 } FieldingLogicPadView;
 #define FIELDING_LOGIC_PAD ((FieldingLogicPadView*)&g_FieldingLogic)
 
+/* Local view of FieldingTarget (owner: include/game/UnknownHomes_Game.h), which pads 3..5. */
+typedef struct FieldingTargetPadView {
+    u8 _pad0[3];
+    /* 0x3 */ u8 unk_0x3;
+    /* 0x4 */ u8 unk_0x4;
+} FieldingTargetPadView;
+#define FIELDING_TARGET_PAD(t) ((FieldingTargetPadView*)(t))
+
 /* Local view of MiniGameStruct (owner: include/game/UnknownHomes_Game.h): 0x19D0 is used as a
  * byte flag by fn_3_2CBE0; the shared struct types it s16. */
 typedef struct MinigamePadView {
@@ -283,6 +291,7 @@ extern VecXZ lbl_3_data_44B4[11];
 extern f32 lbl_3_data_4780[5];
 extern VecXZ lbl_3_data_18984[3];
 extern u8 lbl_3_data_48F8[];
+extern s16 lbl_3_data_4924; /* latest frames-until-landing at which a fly ball catch is still set up */
 extern s16 lbl_3_data_1C3C[2]; /* [1]: frames of head start a fielder needs on the ball */
 extern s16 lbl_3_data_49DC[44];
 extern f32 lbl_3_data_4930[43];
@@ -309,7 +318,7 @@ void fn_3_55CC4(s32 idx);
 void fn_3_55EEC(s32 fielderIdx);
 void fn_3_57144(void);
 void fn_3_57488(void);
-void fn_3_576B4(s16 idx);
+void fn_3_576B4(s32 idx);
 void fn_3_57A14(void);
 void fn_3_57BB4(void);
 void fn_3_583B8(void);
