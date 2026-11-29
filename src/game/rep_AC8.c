@@ -3764,8 +3764,51 @@ void fn_3_417D4(s32 idx) {
 }
 
 // .text:0x0004197C size:0x3FC mapped:0x80680A10
+// Sends the fielder nearest to where the ball will be in 90 frames after it (action 0x12),
+// releasing any base he was covering. With arg0 == 1 a fielder already moving within 3 units
+// of that spot takes it at once. Chasers get a 5-unit preference, state-4 fielders 3 units.
 void fn_3_4197C(s32 arg0) {
-    return;
+    f32 best = 999.9f;
+    s32 bestIdx;
+    s32 i;
+    Fielder* f;
+    f32 dist;
+    f32 score;
+
+    /* Non-matching: registers only in effect (133 lines, one rename). The target keeps bestIdx
+     * in r7 and uses r0 for temporaries; here the never-initialised bestIdx takes r0. The target
+     * also loads 999.9f straight from its literal while this build goes through `addi`. Tried:
+     * three declaration orders, locals for the 90-frame position. */
+    for (i = 0; i < 9; i++) {
+        f = &g_Fielders[i];
+        dist = dolsqrtf2((g_Ball.physicsSubstruct.futureCoordsAndDist[90].pos.x - f->pos[0]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[90].pos.x - f->pos[0]) +
+                         (g_Ball.physicsSubstruct.futureCoordsAndDist[90].pos.z - f->pos[2]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[90].pos.z - f->pos[2]));
+        score = dist;
+        if (arg0 == 1 && f->unk19C != 0 && FIELDER_PAD(f)->unk_0x1E0 != 1 && FIELDER_PAD(f)->unk_0x1E0 != 2 &&
+            dist < 3.0f) {
+            readyFielderIfValid(i, 0x12);
+            fn_3_43038(i);
+            return;
+        }
+        if (g_FieldingLogic.unk_F8[i] == 4) {
+            score -= 3.0f;
+        }
+        if (g_FieldingLogic.unk_F8[i] == 1) {
+            if (best > score - 5.0f) {
+                best = score;
+                bestIdx = i;
+            }
+        } else if (best > score) {
+            bestIdx = i;
+            best = score;
+        }
+    }
+    f = &g_Fielders[bestIdx];
+    if (f->unk18C != 0) {
+        releaseFielderBase(bestIdx);
+    }
+    readyFielderIfValid(bestIdx, 0x12);
+    fn_3_43038(bestIdx);
 }
 
 // .text:0x00041D78 size:0x304 mapped:0x80680E0C
