@@ -1,5 +1,8 @@
 #include "Unknown/gap_800B993C.h"
 #include "string.h"
+#include "stl/math.h"
+#include "Dolphin/GX/GXGeometry.h"
+#include "Dolphin/GX/GXTev.h"
 
 // .text:0x800B993C size:0xC
 void fn_800B993C(void) {
@@ -79,8 +82,78 @@ void fn_800B9EA8(void) {
 }
 
 // .text:0x800BA44C size:0x3FC
-void fn_800BA44C(void) {
-    return;
+extern char lbl_800E7E84[], lbl_800E7EE4[];
+extern const f32 lbl_803CD038;
+void GXLoadTexMtxImm(const f32 mtx[3][4], u32 id, GXTexMtxType type);
+
+/* Default user TEV modes: add, subtract, or angular environment mapping. */
+void fn_800BA44C(s32 mode, Gap800B993CObj* obj, f32 view[3][4], u8* numStages, u8* numTextures) {
+    GXTevStageID stage;
+    GXTexCoordID coord;
+    GXTexMapID map;
+    GXTevColorArg color;
+    GXChannelID channel;
+    GXTevAlphaArg alpha;
+    if (obj->unk17) {
+        OSReport(lbl_800E7E84);
+        return;
+    }
+    map = coord = stage = *numTextures;
+    if ((s32)stage == 0) {
+        color = GX_CC_RASC;
+        alpha = GX_CA_RASA;
+        channel = GX_COLOR0A0;
+    } else {
+        color = GX_CC_CPREV;
+        alpha = GX_CA_APREV;
+        channel = GX_COLOR_NULL;
+    }
+    switch (mode) {
+    case 9:
+        GXSetTevOrder(stage, coord, map, channel);
+        GXSetTevColorIn(stage, GX_CC_TEXC, GX_CC_ZERO, GX_CC_ZERO, color);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, alpha);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        break;
+    case 10:
+        GXSetTevOrder(stage, coord, map, channel);
+        GXSetTevColorIn(stage, GX_CC_TEXC, GX_CC_ZERO, GX_CC_ZERO, color);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, alpha);
+        GXSetTevColorOp(stage, GX_TEV_SUB, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        break;
+    case 11: {
+        f32 x = view[2][0];
+        f32 y = view[2][1];
+        if (x == 0.0f && y == 0.0f) {
+            GXSetTexCoordGen2(coord, GX_TG_MTX3X4, GX_TG_TEX0 + *numTextures, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+        } else {
+            f32 mtx[3][4];
+            f32 angle = lbl_803CD038 * (f32)asin(y / dolsqrtf2(x*x + y*y));
+            if (x < 0.0f) {
+                angle = 0.5f - angle;
+            }
+            PSMTXIdentity(mtx);
+            mtx[0][0] = 2.0f;
+            mtx[0][3] = -angle;
+            GXLoadTexMtxImm(mtx, GX_TEXMTX0 + *numTextures * 3, GX_MTX3x4);
+            GXSetTexCoordGen2(coord, GX_TG_MTX2X4, GX_TG_TEX0 + *numTextures, GX_TEXMTX0 + *numTextures * 3,
+                              GX_FALSE, GX_PTIDENTITY);
+        }
+        GXSetTevOrder(stage, coord, map, channel);
+        GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_TEXC, GX_CC_APREV, color);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_KONST);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        break;
+    }
+    default:
+        OSReport(lbl_800E7EE4, mode);
+        return;
+    }
+    (*numStages)++;
+    (*numTextures)++;
 }
 
 // .text:0x800BA848 size:0x12E4
