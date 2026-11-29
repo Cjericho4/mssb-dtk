@@ -1,0 +1,114 @@
+diff --git a/include/challenge/rep_7730.h b/include/challenge/rep_7730.h
+index 32655c50..ac05cb70 100644
+--- a/include/challenge/rep_7730.h
++++ b/include/challenge/rep_7730.h
+@@ -115,11 +115,13 @@ void fn_1_20F8C(void);
+ void fn_1_21040(void);
+ void fn_1_21180(void);
+ typedef struct ChallengeLineScene {
+-    u8 _pad0[0x21];
+-    u8 count;
++    u8 _pad0[0x18];
++    f32 mass, extent;
++    u8 steps, count;
+     u8 showFlat;
+-    u8 _pad23;
++    u8 pinEnd;
+     u8 showCurve;
++    u8 selected;
+ } ChallengeLineScene;
+ void fn_1_21298(ChallengeLineScene* scene);
+ void fn_1_21408(void);
+@@ -127,7 +129,7 @@ void fn_1_21CE8(void);
+ void fn_1_225B8(void);
+ void fn_1_22644(void);
+ void fn_1_22874(void);
+-void fn_1_22DF4(void);
++void fn_1_22DF4(ChallengeLineScene* scene);
+ void fn_1_22F4C(void);
+ void fn_1_23098(void);
+ void fn_1_23804(s32 unusedA, s32 unusedB, s32 columns, s32 rows);
+diff --git a/src/challenge/rep_7730.c b/src/challenge/rep_7730.c
+index e0117f97..84ec2933 100644
+--- a/src/challenge/rep_7730.c
++++ b/src/challenge/rep_7730.c
+@@ -6,7 +6,8 @@
+ typedef struct ChallengeLinePoint {
+     u8 _pad0[0xC];
+     Vec position;
+-    u8 _pad18[0x28];
++    u8 _pad18[0x24];
++    s32 pinned;
+ } ChallengeLinePoint;
+ STATIC_ASSERT(sizeof(ChallengeLinePoint) == 0x40);
+ extern ChallengeLinePoint lbl_1_bss_6FE0[];
+@@ -834,8 +835,67 @@ void fn_1_22874(void) {
+ }
+ 
+ // .text:0x00022DF4 size:0x158
+-void fn_1_22DF4(void) {
+-    return;
++typedef struct Gap80035DD4Physics {
++    /* 0x00 */ f32 unk0;
++    /* 0x04 */ f32 unk4;
++    /* 0x08 */ f32 unk8;
++    /* 0x0C */ f32 unkC;
++    /* 0x10 */ f32 unk10;
++    /* 0x14 */ f32 unk14;
++    /* 0x18 */ f32 dt;
++    /* 0x1C */ f32 dtSq;
++    /* 0x20 */ s32 steps;
++    /* 0x24 */ f32 unk24;
++} Gap80035DD4Physics;
++typedef struct ChallengeLineState {
++    u8 _pad0[0x3D0];
++    Vec endPosition;
++    u8 _pad3DC[4];
++    Gap80035DD4Physics physics;
++    ChallengeLinePoint points[1];
++} ChallengeLineState;
++extern ChallengeLineState lbl_1_bss_6BD8;
++void fn_80038CD0(s32 count, Gap80035DD4Physics* physics, ChallengeLinePoint* points, f32 radius, f32 mass);
++void fn_80038E2C(Gap80035DD4Physics* physics);
++
++/* Initialize the rope preview and save its final point for the position controls. */
++static inline void setLinePhysicsSteps(Gap80035DD4Physics* physics, s32 steps) {
++    physics->steps = steps;
++    physics->dt = (1.0f / physics->steps) / 60.0f;
++    physics->dtSq = physics->dt * physics->dt;
++    physics->unk24 = 1.0f / (2.0f * physics->dt);
++    if (lbl_803C77B8.buttons & 0x400) {
++        physics->steps = 1;
++    }
++}
++
++void fn_1_22DF4(ChallengeLineScene* scene) {
++    ChallengeLineState* state = &lbl_1_bss_6BD8;
++    Gap80035DD4Physics* physics;
++    ChallengeLinePoint* end;
++    scene->mass = 0.01f;
++    scene->extent = 20.0f;
++    scene->selected = 0;
++    scene->steps = 10;
++    scene->count = 10;
++    scene->showFlat = 1;
++    scene->pinEnd = 0;
++    scene->showCurve = 0;
++    fn_80038E2C(&state->physics);
++    setLinePhysicsSteps(&state->physics, scene->steps);
++    fn_80038CD0(scene->count, &state->physics, state->points, 0.2f, scene->mass);
++    end = state->points;
++    end += scene->count - 1;
++    {
++        Vec* position = &state->endPosition;
++        f32 x = end->position.x;
++        f32 y = end->position.y;
++        f32 z = end->position.z;
++        position->x = x;
++        position->y = y;
++        position->z = z;
++    }
++    end->pinned = scene->pinEnd;
+ }
+ 
+ // .text:0x00022F4C size:0x14C

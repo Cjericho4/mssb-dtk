@@ -1,0 +1,39 @@
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index c8c2d804..1e91d52f 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -968,8 +968,33 @@ void fn_1_121D4(Rep0610Unk67E0* camera) {
+ }
+ 
+ // .text:0x000126CC size:0x154
++extern Vec lbl_1_data_AD0C;
++/* Move and rotate the selected preview actor with the sticks and triggers. */
+ void fn_1_126CC(void) {
+-    return;
++    ChallengeAxes* axes = &lbl_803C77B8.axes;
++    f32 moveX = (s8)axes->bytes[0] / 768.0f;
++    f32 moveZ = (s8)axes->bytes[1] / 768.0f;
++    f32 lower = axes->bytes[4] / 768.0f;
++    f32 raise = axes->bytes[5] / 768.0f;
++    f32 turnY = (s8)axes->bytes[2];
++    f32 turnX = (s8)axes->bytes[3];
++    AnimationStruct* actor = &g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73];
++    f32 x = actor->unk34.x, y = actor->unk34.y, z = actor->unk34.z;
++    f32 pitch = lbl_1_data_AD0C.x, yaw = lbl_1_data_AD0C.y, roll = lbl_1_data_AD0C.z;
++    x += moveX;
++    y += raise;
++    y -= lower;
++    z += moveZ;
++    pitch -= turnX * 0.001953125f;
++    yaw -= turnY * 0.001953125f;
++    actor->unk34.x = x;
++    actor->unk34.y = y;
++    actor->unk34.z = z;
++    actor->unk40.x = pitch;
++    actor->unk40.y = yaw;
++    actor->unk40.z = roll;
++    lbl_1_data_AD0C.x = pitch;
++    lbl_1_data_AD0C.y = yaw;
+ }
+ 
+ // .text:0x00012820 size:0x1B0

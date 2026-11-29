@@ -1,0 +1,99 @@
+diff --git a/src/challenge/rep_7BF0.c b/src/challenge/rep_7BF0.c
+index 7af57923..7f293b34 100644
+--- a/src/challenge/rep_7BF0.c
++++ b/src/challenge/rep_7BF0.c
+@@ -210,7 +210,15 @@ void fn_1_28CE8(DrawingSceneStruct* scene) {
+ }
+ 
+ // .text:0x0002905C size:0x300
+-extern Rep7BF0View471D8 lbl_1_bss_47068;
++typedef struct ChallengeBatPreview {
++    union {
++        Rep7BF0View471D8 view;
++        u8 _pad0[0x154];
++    };
++    ChallengeScript editor;
++    Rep7978Camera camera;
++} ChallengeBatPreview;
++extern ChallengeBatPreview lbl_1_bss_47068;
+ struct ChallengeTransformScript;
+ extern struct ChallengeTransformScript lbl_1_data_1133C;
+ void fn_800383BC(Rep7BF0View471D8* view);
+@@ -219,29 +227,29 @@ void fn_1_2905C(void) {
+     Mtx rotation;
+     switch ((s8)lbl_1_data_11300.selection) {
+     case 0:
+-        fn_80037768(&lbl_1_bss_47068, 2, lbl_1_data_11300.mode,
++        fn_80037768(&lbl_1_bss_47068.view, 2, lbl_1_data_11300.mode,
+             lbl_1_data_11300.bounds[0] / 100000.0f, lbl_1_data_11300.bounds[1] / 100000.0f,
+             lbl_1_data_11300.bounds[2] / 100000.0f, lbl_1_data_11300.bounds[3] / 100000.0f);
+-        lbl_1_bss_47068.direction.x = 0;
+-        lbl_1_bss_47068.direction.y = lbl_1_data_11300.height / 100000.0f;
+-        lbl_1_bss_47068.direction.z = 0;
+-        lbl_1_bss_47068.localPosition.x = lbl_1_data_11300.position[0] / 100000.0f;
+-        lbl_1_bss_47068.localPosition.y = lbl_1_data_11300.position[1] / 100000.0f;
+-        lbl_1_bss_47068.localPosition.z = lbl_1_data_11300.position[2] / 100000.0f;
+-        PSMTXMultVec(lbl_1_bss_47068.transform, &lbl_1_bss_47068.localPosition, &lbl_1_bss_47068.worldPosition);
+-        lbl_1_bss_47068.normal.x = lbl_1_data_11300.normal[0] / 100000.0f;
+-        lbl_1_bss_47068.normal.y = lbl_1_data_11300.normal[1] / 100000.0f;
+-        lbl_1_bss_47068.normal.z = lbl_1_data_11300.normal[2] / 100000.0f;
++        lbl_1_bss_47068.view.direction.x = 0;
++        lbl_1_bss_47068.view.direction.y = lbl_1_data_11300.height / 100000.0f;
++        lbl_1_bss_47068.view.direction.z = 0;
++        lbl_1_bss_47068.view.localPosition.x = lbl_1_data_11300.position[0] / 100000.0f;
++        lbl_1_bss_47068.view.localPosition.y = lbl_1_data_11300.position[1] / 100000.0f;
++        lbl_1_bss_47068.view.localPosition.z = lbl_1_data_11300.position[2] / 100000.0f;
++        PSMTXMultVec(lbl_1_bss_47068.view.transform, &lbl_1_bss_47068.view.localPosition, &lbl_1_bss_47068.view.worldPosition);
++        lbl_1_bss_47068.view.normal.x = lbl_1_data_11300.normal[0] / 100000.0f;
++        lbl_1_bss_47068.view.normal.y = lbl_1_data_11300.normal[1] / 100000.0f;
++        lbl_1_bss_47068.view.normal.z = lbl_1_data_11300.normal[2] / 100000.0f;
+         PSMTXRotRad(rotation, 'X', 0.017453292f * (lbl_1_data_11300.rotation / 100000.0f));
+-        C_QUATMtx(&lbl_1_bss_47068.rotation, rotation);
+-        fn_800383BC(&lbl_1_bss_47068);
++        C_QUATMtx(&lbl_1_bss_47068.view.rotation, rotation);
++        fn_800383BC(&lbl_1_bss_47068.view);
+         break;
+     case 1:
+         if ((s8)lbl_1_data_11300.pending == 0) break;
+         lbl_1_data_11300.pending = 0;
+     case 2:
+-        lbl_1_bss_47068.frame = lbl_1_data_11300.frame / 100000.0f;
+-        fn_80037054(&lbl_1_bss_47068, &lbl_1_data_1133C);
++        lbl_1_bss_47068.view.frame = lbl_1_data_11300.frame / 100000.0f;
++        fn_80037054(&lbl_1_bss_47068.view, &lbl_1_data_1133C);
+         break;
+     }
+ }
+@@ -280,6 +288,31 @@ void fn_1_29A48(void) {
+ }
+ 
+ // .text:0x00029A9C size:0x1C0
++#pragma pool_data on
++void fn_800B806C(s32 index, f32 top, f32 bottom, f32 left, f32 right, f32 nearPlane, f32 farPlane, f32 scale);
++extern const f32 lbl_1_rodata_7E18;
++extern const f32 lbl_1_rodata_7E20, lbl_1_rodata_7E24, lbl_1_rodata_7E28, lbl_1_rodata_7E2C;
++extern const f32 lbl_1_rodata_7E30, lbl_1_rodata_7E34, lbl_1_rodata_7E38;
++/* Start the bat simulator with the current dimensions and the main editor page. */
+ void fn_1_29A9C(void) {
+-    return;
++    ChallengeBatPreview* preview = &lbl_1_bss_47068;
++    ChallengeScript* script = &preview->editor;
++    fn_80037768(&preview->view, 2, lbl_1_data_11300.mode,
++        lbl_1_data_11300.bounds[0] / lbl_1_rodata_7E18, lbl_1_data_11300.bounds[1] / lbl_1_rodata_7E18,
++        lbl_1_data_11300.bounds[2] / lbl_1_rodata_7E18, lbl_1_data_11300.bounds[3] / lbl_1_rodata_7E18);
++    fn_1_273D8(&preview->camera);
++    lbl_1_data_11300.selection = 0;
++    script->data = defaultScriptData;
++    script->kind = 0x10;
++    script->state = 0;
++    script->timer = 0;
++    script->enabled = 1;
++    script->entries = previewScripts[0];
++    for (script->count = 0; script->entries[script->count].data != NULL; script->count++) {
++    }
++    fn_800B806C(0, lbl_1_rodata_7E20, lbl_1_rodata_7E24, lbl_1_rodata_7E28,
++        lbl_1_rodata_7E2C, lbl_1_rodata_7E30, lbl_1_rodata_7E34, lbl_1_rodata_7E38);
++    lbl_803CC1B8->aFunctionPointer = fn_1_295E8;
+ }
++
++#pragma pool_data off
