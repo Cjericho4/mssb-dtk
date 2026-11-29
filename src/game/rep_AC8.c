@@ -8,6 +8,7 @@
 #include "game/rep_18E8.h"
 #include "game/gap_AC9F8.h"
 #include "game/gap_167CC4.h"
+#include "game/rep_540.h"
 
 static inline void setFielderReadyAction(s32 idx, s32 action) {
     Fielder* f = &g_Fielders[idx];
@@ -1962,8 +1963,42 @@ void fn_3_3B370(void) {
 }
 
 // .text:0x0003B764 size:0x238 mapped:0x8067A7F8
+// Decides whether the chasing fielder is about to take the ball (close enough to its next
+// position and nearer home than its limit) and, if so, clears the loose-ball state.
 void fn_3_3B764(void) {
-    return;
+    Fielder* f = &g_Fielders[g_FieldingLogic.unkB0];
+
+    if (g_FieldingLogic.unkC4 >= 0) {
+        g_Ball.fielderAboutToGetBall_hasBall = -1;
+        return;
+    }
+    if (g_FieldingLogic.unkB0 < 0) {
+        return;
+    }
+    if (g_Ball.looseBall_5FrameCountdown != 0) {
+        return;
+    }
+    if (g_Ball.AtBat_ContactResult == 0) {
+        if (f->unk80 < 5.0f) {
+            g_Ball.fielderAboutToGetBall_hasBall = g_FieldingLogic.unkB0;
+        } else {
+            g_Ball.fielderAboutToGetBall_hasBall = -1;
+        }
+    } else if (dolsqrtf2((f->pos[0] - g_Ball.physicsSubstruct.futureCoordsAndDist[1].pos.x) *
+                             (f->pos[0] - g_Ball.physicsSubstruct.futureCoordsAndDist[1].pos.x) +
+                         (f->pos[2] - g_Ball.physicsSubstruct.futureCoordsAndDist[1].pos.z) *
+                             (f->pos[2] - g_Ball.physicsSubstruct.futureCoordsAndDist[1].pos.z)) <= f->unk74) {
+        if (fn_3_9CE0(f->pos[0], f->pos[2]) < f->unkE8) {
+            g_Ball.fielderAboutToGetBall_hasBall = g_FieldingLogic.unkB0;
+        } else {
+            g_Ball.fielderAboutToGetBall_hasBall = -1;
+        }
+    }
+    if (g_Ball.fielderAboutToGetBall_hasBall >= 0) {
+        g_Ball.ballIsLooseInd_unused = 0;
+        g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 0;
+        g_Ball.fielderBeingThrownTo = -1;
+    }
 }
 
 // .text:0x0003B99C size:0x48 mapped:0x8067AA30
