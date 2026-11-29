@@ -13,6 +13,7 @@ void fn_1_25BC(struct ChallengeCollisionMesh* mesh);
 void fn_1_3E38(Vec* position, u32 index);
 void fn_1_4074(Vec* position);
 typedef struct ChallengeSegment { Vec start, end; } ChallengeSegment;
+extern ChallengeSegment lbl_1_data_200;
 void fn_1_4290(ChallengeSegment* segment);
 typedef struct ChallengeHit { Vec position, normal; } ChallengeHit;
 typedef struct ChallengeCollisionQuery {

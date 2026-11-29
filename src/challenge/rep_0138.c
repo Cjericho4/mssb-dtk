@@ -1,6 +1,7 @@
 #include "math.h"
 #include "string.h"
 #include "challenge/rep_0138.h"
+#include "challenge/rep_00B0.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/GX/GXHardware.h"
 
@@ -403,6 +404,30 @@ void fn_1_7FF8(void) {
 }
 
 // .text:0x00008368 size:0x240
+/* Select collision meshes and move the test segment endpoints with the controller. */
 void fn_1_8368(void) {
-    return;
+    if (lbl_803C77B8.pressed & 1) {
+        if (--lbl_1_common_bss_472B4.selection < -1) {
+            lbl_1_common_bss_472B4.selection = lbl_1_common_bss_472B4.meshCount - 1;
+        }
+    } else if (lbl_803C77B8.pressed & 2) {
+        if (++lbl_1_common_bss_472B4.selection >= lbl_1_common_bss_472B4.meshCount) {
+            lbl_1_common_bss_472B4.selection = -1;
+        }
+    } else if (lbl_803C77B8.held & 0x400) {
+        lbl_1_common_bss_472B4.showBounds ^= 1;
+    } else if (lbl_803C77B8.held & 0x100) {
+        lbl_1_common_bss_472B4.showMeshes ^= 1;
+    }
+    lbl_1_data_200.start.x += (s8)lbl_803C77B8.axes.bytes[0] / 128.0f;
+    lbl_1_data_200.start.z += (s8)lbl_803C77B8.axes.bytes[1] / 128.0f;
+    lbl_1_data_200.end.x += (s8)lbl_803C77B8.axes.bytes[2] / 128.0f;
+    lbl_1_data_200.end.z += (s8)lbl_803C77B8.axes.bytes[3] / 128.0f;
+    if (!(lbl_803C77B8.buttons & 0x100)) {
+        lbl_1_data_200.start.y -= (f32)(u32)lbl_803C77B8.axes.bytes[5] / 1024.0f;
+        lbl_1_data_200.start.y += (f32)(u32)lbl_803C77B8.axes.bytes[4] / 1024.0f;
+    } else {
+        lbl_1_data_200.end.y -= (f32)(u32)lbl_803C77B8.axes.bytes[5] / 1024.0f;
+        lbl_1_data_200.end.y += (f32)(u32)lbl_803C77B8.axes.bytes[4] / 1024.0f;
+    }
 }
