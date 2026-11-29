@@ -2601,8 +2601,131 @@ void fn_3_33458(void) {
 }
 
 // .text:0x000334EC size:0x8B0 mapped:0x80672580
-void fn_3_334EC(s32 arg0) {
-    return;
+// Picks the fielder who goes for a ball in play (unkB0, action 0x15) and his backup (unkB2,
+// action 0x16): the bunt routine, the infielder nearest the landing spot of a pop-up, the
+// pitcher up the middle on a weak hit, or the infielder whose sector the hit angle falls in.
+// With skipBackup set only the first pick is readied.
+void fn_3_334EC(s32 skipBackup) {
+    s32 i;
+    s32 nearest;
+    f32 best;
+    f32 dist;
+    f32 pitcherPenalty = 3.0f;
+    s32 margin;
+    s16 angle;
+    s16 left;
+    s16 right;
+    s32 gap;
+    s16 backup;
+
+    if (g_Ball.hitClassification2 == 1) {
+        fn_3_323A4();
+    } else if (g_Ball.maxYOfHit >= 5.0f && skipBackup == 0) {
+        dist = dolsqrtf2((g_Fielders[0].pos[0] - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x) *
+                             (g_Fielders[0].pos[0] - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x) +
+                         (g_Fielders[0].pos[2] - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z) *
+                             (g_Fielders[0].pos[2] - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z));
+        best = dist + pitcherPenalty;
+        nearest = 0;
+        for (i = 1; i < 6; i++) {
+            dist = dolsqrtf2((g_Fielders[i].pos[0] - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x) *
+                                 (g_Fielders[i].pos[0] - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x) +
+                             (g_Fielders[i].pos[2] - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z) *
+                                 (g_Fielders[i].pos[2] - g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z));
+            if (i == 3 || i == 5) {
+                dist -= 3.0f;
+            }
+            if (dist < best) {
+                best = dist;
+                nearest = i;
+            }
+        }
+        g_FieldingLogic.unkB0 = nearest;
+        readyFielderIfValid(nearest, 0x15);
+        if (g_FieldingLogic.unkB0 == 3 || g_FieldingLogic.unkB0 == 5) {
+            if (g_Ball.landingSpotAngle >= 0x3B8 && g_Ball.landingSpotAngle <= 0x448) {
+                if (g_FieldingLogic.unkB0 == 3) {
+                    g_FieldingLogic.unkB2 = 5;
+                } else {
+                    g_FieldingLogic.unkB2 = 3;
+                }
+                g_FieldingLogic.unk13A = 1;
+            }
+        }
+    } else {
+        margin = 0x8C - g_Ball.Hit_HorizontalPower;
+        if (margin < 0) {
+            margin = 0;
+        }
+        if (margin > 0x40) {
+            margin = 0x40;
+        }
+        angle = g_Ball.Hit_HorizontalAngle;
+        if (angle >= 0x3A8 - margin && angle < margin + 0x458 && skipBackup == 0) {
+            g_FieldingLogic.unkB0 = 0;
+            left = g_Fielders[3].unk182;
+            right = g_Fielders[5].unk182;
+            gap = right - left;
+            if (angle < left + gap / 2) {
+                g_FieldingLogic.unkB2 = 3;
+            } else {
+                g_FieldingLogic.unkB2 = 5;
+            }
+            if (g_Ball.landingSpotAngle >= 0x3B8 && g_Ball.landingSpotAngle <= 0x448) {
+                g_FieldingLogic.unk13A = 1;
+                if (g_FieldingLogic.unkB2 == 3) {
+                    readyFielderIfValid(5, 0x16);
+                } else {
+                    readyFielderIfValid(3, 0x16);
+                }
+            }
+        } else {
+            left = g_Fielders[2].unk182;
+            right = g_Fielders[3].unk182;
+            if (angle < left + (right - left) / 7) {
+                g_FieldingLogic.unkB0 = 2;
+            } else if (angle < left + (right - left) * 2 / 5) {
+                g_FieldingLogic.unkB0 = 2;
+                g_FieldingLogic.unkB2 = 3;
+                readyFielderIfValid(3, 0x16);
+            } else {
+                left = g_Fielders[5].unk182;
+                if (angle < right + (left - right) / 2) {
+                    g_FieldingLogic.unkB0 = 3;
+                } else {
+                    right = g_Fielders[4].unk182;
+                    gap = right - left;
+                    if (angle < left + gap * 3 / 5) {
+                        g_FieldingLogic.unkB0 = 5;
+                    } else if (angle < right - gap / 5) {
+                        g_FieldingLogic.unkB0 = 4;
+                        g_FieldingLogic.unkB2 = 5;
+                        readyFielderIfValid(5, 0x16);
+                    } else {
+                        g_FieldingLogic.unkB0 = 4;
+                    }
+                }
+            }
+        }
+    }
+    readyFielderIfValid(g_FieldingLogic.unkB0, 0x15);
+    if (skipBackup == 0) {
+        backup = g_FieldingLogic.unkB2;
+        if (backup < 0) {
+            fn_3_33088();
+            readyFielderIfValid(g_FieldingLogic.unkB2, 0x16);
+        } else {
+            fn_3_33088();
+            g_FieldingLogic.unkB4 = g_FieldingLogic.unkB2;
+            g_FieldingLogic.unkB2 = backup;
+            readyFielderIfValid(g_FieldingLogic.unkB2, 0x16);
+            readyFielderIfValid(g_FieldingLogic.unkB4, 0x17);
+            g_FieldingLogic.unk139 = 1;
+        }
+        fn_3_4C9C8();
+        fn_3_47778();
+        fn_3_4A124();
+    }
 }
 
 // .text:0x00033D9C size:0x34 mapped:0x80672E30
