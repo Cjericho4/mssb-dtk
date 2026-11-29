@@ -5,6 +5,9 @@
 #include "challenge/rep_0610_preview_setup.inc"
 #include "challenge/rep_0610_preview_parameters.inc"
 
+STATIC_ASSERT(sizeof(AnimationStruct) == 0x27C);
+STATIC_ASSERT(sizeof(HugeAnimEntry68) == 0x90);
+
 /* The preview editors share uninitialized storage in this order in the REL. */
 #pragma cplusplus on
 #pragma pool_data on
