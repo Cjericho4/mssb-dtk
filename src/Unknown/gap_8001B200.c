@@ -768,6 +768,41 @@ void fn_8001DEA4(struct Gap8001196CActorRecord* record, s32 view, void* camera) 
 }
 
 // .text:0x8001E0D8 size:0x388
-void fn_8001E0D8(void) {
-    return;
+extern Gap8001196CAnim* lbl_803CBC18;
+void fn_800B9948(void (*callback)(void));
+void fn_800B993C(void);
+void GXSetZMode(u8 enabled, s32 comparison, u8 update);
+void GXSetCullMode(s32 cull);
+void GXSetBlendMode(s32 type, s32 source, s32 destination, s32 operation);
+
+/* Draw active character slots with their own opacity, view transform, callback and lights. */
+void fn_8001E0D8(struct Gap8001196CActorEntry* entries, s32 view, Mtx camera) {
+    Gap8001196CActorRecord* record;
+    u16 i;
+    Mtx transform;
+    u8 lastAlpha = 255;
+    Gap8001B200Color color = lbl_800F7478[g_d_GameSettings.lightSet].ambient;
+    GXSetZMode(TRUE, 3, TRUE);
+    GXSetCullMode(2);
+    GXSetBlendMode(1, 4, 5, 0);
+    for (i = 0; i < entries->count; ++i) {
+        Gap8001196CAnim* anim = g_hugeAnimStruct.slotPtrs[i];
+        if (!anim || anim->unk25D == 2) continue;
+        record = (Gap8001196CActorRecord*)&g_hugeAnimStruct.actorEntries[anim->blockIndex].slot;
+        if (!record->slot.actor || !record->drawEnabled) continue;
+        if (lastAlpha != anim->unk277) {
+            lastAlpha = anim->unk277;
+            if (255 - lastAlpha) {
+                color.a = lastAlpha;
+                if (!lastAlpha) continue;
+                fn_800BD2CC(1, color);
+            } else fn_800BD2CC(1, lbl_800F7478[g_d_GameSettings.lightSet].ambient);
+        }
+        PSMTXTrans(transform, anim->position.x, anim->position.y, anim->position.z);
+        PSMTXConcat(camera, transform, transform);
+        fn_800B9948(anim->drawCallback);
+        lbl_803CBC18 = anim;
+        fn_8001DEA4(record, view, transform);
+    }
+    fn_800B993C();
 }
