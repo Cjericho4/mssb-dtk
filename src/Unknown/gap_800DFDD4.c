@@ -59,9 +59,12 @@ void fn_800E11C8(void) {
 }
 
 // .text:0x800E156C size:0x19C
-void fn_800E156C(void) {
+/* FAKEMATCH: retain calls until the movie block operation is recovered. */
+#pragma dont_inline on
+void fn_800E156C(u8* dst, s32 stride, u8 value, u8 above, u8 below, u8 left, u8 right) {
     return;
 }
+#pragma dont_inline off
 
 // .text:0x800E1708 size:0x4AC
 void fn_800E1708(void) {
@@ -84,17 +87,42 @@ void fn_800E2310(void) {
 }
 
 // .text:0x800E2580 size:0x318
-void fn_800E2580(void) {
-    return;
-}
-
-// .text:0x800E2898 size:0x144
 /* FAKEMATCH: retain calls until the movie block operation is recovered. */
 #pragma dont_inline on
-void fn_800E2898(struct MovieDecoder* decoder, u8* dst, s32 stride, MovieBlockWindow* window) {
+void fn_800E2580(struct MovieDecoder* decoder, u8* dst, s32 stride, u8 value, u8 mode, s32 plane) {
     return;
 }
 #pragma dont_inline off
+
+// .text:0x800E2898 size:0x144
+/* Decode a four-pixel block from its neighboring samples and coding mode. */
+void fn_800E2898(struct MovieDecoder* decoder, u8* dst, s32 stride, MovieBlockWindow* window) {
+    u8 value;
+    if (window->center.sample.mode == 0) {
+        u8 above, below, right;
+        value = window->center.sample.value;
+        above = (window->above->sample.mode & 0x77) ? value : window->above->sample.value;
+        below = (window->below->sample.mode & 0x77) ? value : window->below->sample.value;
+        right = (window->right.sample.mode & 0x77) ? value : window->right.sample.value;
+        fn_800E156C(dst, stride, value, above, below, window->left, right);
+        window->left = value;
+    } else if (window->center.sample.mode == 8) {
+        u8* row = dst + stride;
+        value = window->center.sample.value;
+        dst[0] = dst[1] = dst[2] = dst[3] = value;
+        row[0] = row[1] = row[2] = row[3] = value;
+        row += stride;
+        row[0] = row[1] = row[2] = row[3] = value;
+        row += stride;
+        row[0] = row[1] = row[2] = row[3] = value;
+        window->left = value;
+    } else {
+        fn_800E2580(decoder, dst, stride, window->center.sample.value, window->center.sample.mode, window->plane);
+        window->left = window->right.sample.value;
+    }
+    window->above++;
+    window->below++;
+}
 
 // .text:0x800E29DC size:0xD4
 /* Decode a row of 4-by-4 blocks and extend the neighborhood at its right edge. */
