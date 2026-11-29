@@ -1741,8 +1741,40 @@ void fn_3_31594(void) {
 }
 
 // .text:0x00031678 size:0x3C4 mapped:0x8067070C
+static inline void coverBase(s32 idx, s32 base) {
+    g_Fielders[idx].unk18C = base;
+    readyFielderIfValid(idx, 1);
+    g_FieldingLogic.unkD0[base] = idx;
+}
+
+// Puts the infield on its bases (pitcher home, 1B, 3B, and whichever middle infielder stands
+// nearer second), parks the other one and the catcher, and sends the outfielders to back up.
 void fn_3_31678(void) {
-    return;
+    s32 i;
+
+    coverBase(0, 0);
+    if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] != 0) {
+        readyFielderIfValid(1, 0x12);
+    } else {
+        readyFielderIfValid(1, 0xF);
+    }
+    coverBase(2, 1);
+    coverBase(4, 3);
+    if ((f32)__abs(g_Fielders[3].unk182 - 0x400) < (f32)__abs(g_Fielders[5].unk182 - 0x400)) {
+        coverBase(3, 2);
+        readyFielderIfValid(5, 0);
+    } else {
+        coverBase(5, 2);
+        readyFielderIfValid(3, 0);
+    }
+    for (i = 0; i < 9; i++) {
+        if (g_Fielders[i].unk18C >= 0 && g_Fielders[i].unk18C <= 3) {
+            g_Fielders[i].unk1D7 = 1;
+        }
+    }
+    fn_3_49F40(6, 5);
+    fn_3_49F40(7, 1);
+    fn_3_49F40(8, 4);
 }
 
 // .text:0x00031A3C size:0x214 mapped:0x80670AD0
