@@ -65,10 +65,10 @@ void fn_2_65E50(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot
 void fn_2_66038(struct DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_66188(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_6633C(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
-void fn_2_665C0(void);
+void fn_2_665C0(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_6675C(struct DrawingSceneStruct* scene, MenusResourceSlot* slot);
-void fn_2_66884(void);
-void fn_2_66AEC(void);
+void fn_2_66884(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
+void fn_2_66AEC(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_66CC4(struct DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_66E14(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_66FC8(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
