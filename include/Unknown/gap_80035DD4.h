@@ -101,6 +101,13 @@ void fn_8003656C(Gap80035DD4Task* task, s32 pane, s32 layer, s32 sequence, s32 f
 void fn_8003664C(void);
 void fn_80036824(void);
 void fn_800369DC(f32 zoom);
+extern f32 lbl_801F8680[4][4], lbl_803CBBE0, lbl_803CBBDC;
+extern u8 lbl_801F86C0[], lbl_803CBBE4;
+typedef struct Gap80035DD4LayerCounts { u8 _pad0[0x84]; u32 first, second; } Gap80035DD4LayerCounts;
+extern Gap80035DD4LayerCounts lbl_80366188;
+void fn_800B2854(void* memory, s32 size, f32 projection[4][4], s32 type, s32 count, s32* orders, s32 flags);
+void fn_800B27A4(s32 index);
+void fn_800B0D38(s32 index, s32 mode);
 void fn_80036A3C(void);
 void fn_80036C88(void);
 void fn_80037054(void);
