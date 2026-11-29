@@ -2,6 +2,7 @@
 #include "challenge/rep_0610.h"
 #include "challenge/rep_0610_preview.inc"
 #include "challenge/rep_0610_assets.inc"
+#include "challenge/rep_0610_preview_setup.inc"
 /* Light owning header conflicts with the allocator declaration in this unit. */
 void LITAlloc(struct MenusLight** light);
 void LITInitAttn(struct MenusLight* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
@@ -57,11 +58,10 @@ void fn_800B806C(s32 index, f32 t, f32 b, f32 l, f32 r, f32 nearZ, f32 farZ, f32
 /* Texture owning header has conflicting actor views with this unit. */
 void convertTextureHeader(Gap8000B9C8Texture* texture);
 extern CompressedDiskRead lbl_1_data_ADE0;
-extern CompressedDiskRead lbl_1_data_A940;
 
 
 // .text:0x0000C5AC size:0x434
-void fn_1_C5AC(void) {
+void fn_1_C5AC(ChallengeView* view) {
     return;
 }
 
@@ -704,7 +704,7 @@ void fn_1_10560(void) {
             u32* file = (u32*)state->unk_0x24;
             state->texture = (Gap8000B9C8Texture*)((u8*)file + file[0]);
             convertTextureHeader(state->texture);
-            state->extraTexture = (Gap8000B9C8Texture*)ARAMTransfer(&lbl_1_data_A940, 0, 1, 0);
+            state->extraTexture = (Gap8000B9C8Texture*)ARAMTransfer(&lbl_1_data_A940.extraTexture, 0, 1, 0);
             lbl_803CC1B8->loadingState = 2;
         }
         break;
@@ -809,16 +809,16 @@ void fn_1_10ACC(Mtx matrix, Vec* position, void* unused, f32 size, GXColor* colo
 }
 
 // .text:0x00010CEC size:0x140
-void fn_1_10CEC(Rep0610Obj12F18* object) {
+void fn_1_10CEC(ChallengeView* object) {
     Mtx bone;
     Mtx view;
     s32 i;
     s32 index;
     u32 x, y, z;
     ChallengeState* state = &lbl_1_bss_3070;
-    if (lbl_1_data_ABA8 == 0) {
+    if (lbl_1_data_ABA8.enabled == 0) {
         PSMTXTrans(view, g_hugeAnimStruct.fielderStructs[state->modelIndex].unk34.x, g_hugeAnimStruct.fielderStructs[state->modelIndex].unk34.y, g_hugeAnimStruct.fielderStructs[state->modelIndex].unk34.z);
-        PSMTXConcat(object->mtx, view, view);
+        PSMTXConcat(object->matrix, view, view);
         for (i = 0; (index = state->modelIndex), i < ((ChallengeModel*)g_hugeAnimStruct.ctrlOrBonePtr[index].unk34)->count; i++) {
             if ((u32)i != state->selectedBone) {
                 x = 0x80008080; y = 0x80800080; z = 0x00808080;
@@ -839,7 +839,7 @@ void fn_1_10E2C(Mtx matrix, Mtx view, u32 x, u32 y, u32 z) {
 }
 
 // .text:0x0001125C size:0x490
-void fn_1_1125C(void) {
+void fn_1_1125C(ChallengeView* view) {
     return;
 }
 
@@ -1096,10 +1096,10 @@ void fn_1_129D0(void) {
 }
 
 // .text:0x00012F18 size:0x74
-void fn_1_12F18(Rep0610Obj12F18* obj) {
-    fn_1_12820(g_hugeAnimStruct.ctrlOrBonePtr, obj->mtx);
-    if (lbl_1_data_A978[lbl_1_bss_68FC.unk40] >= 0) {
-        fn_800BD670(lbl_1_bss_5F7C.obj, (s32)obj->mtx);
+void fn_1_12F18(ChallengeView* obj) {
+    fn_1_12820(g_hugeAnimStruct.ctrlOrBonePtr, obj->matrix);
+    if (lbl_1_data_A978.characterIDs[lbl_1_bss_68FC.unk40] >= 0) {
+        fn_800BD670(lbl_1_bss_5F7C.obj, (s32)obj->matrix);
     }
 }
 
@@ -1474,7 +1474,7 @@ void fn_1_1770C(void) {
 }
 
 // .text:0x00017954 size:0x78
-void fn_1_17954(void) {
+void fn_1_17954(ChallengePreviewCommand* command) {
     Mtx44 proj;
     C_MTXFrustum(proj, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
