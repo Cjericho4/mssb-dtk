@@ -10,7 +10,6 @@ void fn_80011A60(void);
 void fn_80011B64(s32 slot);
 void fn_80011BE4(s32 slot);
 void fn_80011CA8(void);
-void fn_800126EC(void);
 void LoadModel(void);
 u8 fn_80013680(struct Gap8001196CAnim* anim);
 u8 fn_80012B90(struct Gap8001196CAnim* anim);
@@ -430,4 +429,5 @@ void fn_8001AF98(void);
 void fn_800B2C44(Gap8001196CActor* actor, u16 index, Vec* out); /* gap_800B117C.h (Gap800B117CObj) */
 void fn_800B2C10(Gap8001196CActor* actor, u16 index, Vec* out); /* gap_800B117C.h (Gap800B117CObj) */
 
+void fn_800126EC(Gap8001196CStadiumObj* obj, struct Gap8001196CTexArchive* texture, u8* parts);
 #endif // !__UNKNOWN_gap_8001196C_H_
