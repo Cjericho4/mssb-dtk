@@ -977,6 +977,8 @@ void synthKillVoicesByMacroReferences(u16* ref);
 void synthKillVoicesBySampleReferences(u16* ref);
 void synthExit();
 u16 sndRand(void);
+f32 sndCos(f32 angle);
+f32 sndSqrt(f32 value);
 s16 sndSin(u16 angle);
 void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp);
 void sndConvertMs(u32* time);

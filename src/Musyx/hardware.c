@@ -330,6 +330,15 @@ static void SetupITD(DSPvoice *dsp_vptr, u8 pan)
   dsp_vptr->changed[0] |= 0x200;
 }
 
+// Convert the cutoff to the DSP's two fixed-point low-pass coefficients.
+void hwLowPassFrqToCoef(u32 frq, u16* a0, u16* b1) {
+  f32 cosineTerm = 2.f - sndCos(6.283185307179586f * frq / 32000.f);
+  f32 pole = cosineTerm > 1.f ? sndSqrt(cosineTerm * cosineTerm - 1.f) - cosineTerm : -1.f;
+  pole = CLAMP(pole, -1.f, 1.f);
+  *a0 = (s16)(32768.f * (1.f + pole));
+  *b1 = (s16)(32768.f * -pole);
+}
+
 // Mark just the filter state or coefficients that changed on this DSP voice.
 void hwSetFilter(u32 v, u8 mode, u16 coefA, u16 coefB) {
   DSPvoice* voice = &dspVoice[v];
