@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_80025DDC_H_
 
 #include "mssbTypes.h"
+#include "game/particleParams.h"
 #include "Unknown/particlePool.h"
 
 typedef struct ItemKeyRecord {
@@ -95,7 +96,7 @@ void fn_80026130(void);
 struct Vec;
 void fn_80026134(s32 slot, struct Vec* target);
 void fn_800263FC(void);
-void fn_80026998(void);
+void fn_80026998(struct ParticleSpawnParams* params);
 void fn_80026E58(void);
 void fn_80027300(RadialParticleGroup* group, Gap80032038Vec* origin, void* userData, RadialParticleSettings* config, f32 radius);
 void fn_80027674(Gap80032038Vec* origin, void* userData, RadialParticleSettings* config, u8 id, f32 radius);
