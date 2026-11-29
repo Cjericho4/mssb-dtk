@@ -939,12 +939,72 @@ void fn_800A90E4(void) {
 // .text:0x800A9168 size:0x48
 void fn_800A9168(u32 trigger) {
     AISetStreamTrigger(trigger + lbl_803CC138);
-    if ((u32)lbl_803CC154 != 0) DVDGetStreamPlayAddrAsync(&lbl_802EF200, fn_800A91B0);
+    if ((u32)lbl_803CC154 != 0) DVDGetStreamPlayAddrAsync(&lbl_802EF200, (void (*)(void))fn_800A91B0);
 }
 
 // .text:0x800A91B0 size:0x1FC
-void fn_800A91B0(void) {
-    return;
+// Play-address callback of the stream trigger: stores the address, and when the stream has
+// reached its end (lbl_803CC12C) tells its owner (flag 0x10) and, by repeat mode, starts the
+// next stream (0: stop after the last, 1: wrap to the first) or the same one again (2).
+// Otherwise it asks the drive for the stream's error status.
+void fn_800A91B0(s32 address) {
+    Gap800A6870Stream* stream;
+
+    *(volatile s32*)&lbl_803CC13C = address;
+    if (*(volatile u32*)&lbl_803CC12C != 0) {
+        stream = lbl_803CC154;
+        lbl_803CC12C = 0;
+        if (stream != NULL && stream->callback != NULL && (stream->flags & 0x10)) {
+            stream->callback(stream->flags & 0x10);
+        }
+        lbl_803CC148 = 3;
+        switch (*(volatile s32*)&lbl_803CC140) {
+            case 0:
+                if (lbl_803CC154 != NULL) {
+                    if (lbl_803CC154->next != NULL) {
+                        lbl_803CC154 = lbl_803CC154->next;
+                        AISetStreamVolLeft(0);
+                        AISetStreamVolRight(0);
+                        AISetStreamPlayState(0);
+                        DVDPrepareStreamAsync(&lbl_803CC154->file, 0, 0, fn_800A9424);
+                    } else {
+                        lbl_803CC154 = lbl_803CC150;
+                        AISetStreamVolLeft(0);
+                        AISetStreamVolRight(0);
+                        AISetStreamPlayState(0);
+                        lbl_803CC148 = 0;
+                    }
+                }
+                break;
+            case 1:
+                if (lbl_803CC154 != NULL) {
+                    if (lbl_803CC154->next != NULL) {
+                        lbl_803CC154 = lbl_803CC154->next;
+                        AISetStreamVolLeft(0);
+                        AISetStreamVolRight(0);
+                        AISetStreamPlayState(0);
+                        DVDPrepareStreamAsync(&lbl_803CC154->file, 0, 0, fn_800A9424);
+                    } else {
+                        lbl_803CC154 = lbl_803CC150;
+                        AISetStreamVolLeft(0);
+                        AISetStreamVolRight(0);
+                        AISetStreamPlayState(0);
+                        DVDPrepareStreamAsync(&lbl_803CC154->file, 0, 0, fn_800A9424);
+                    }
+                }
+                break;
+            case 2:
+                if (lbl_803CC154 != NULL) {
+                    AISetStreamVolLeft(0);
+                    AISetStreamVolRight(0);
+                    AISetStreamPlayState(0);
+                    DVDPrepareStreamAsync(&lbl_803CC154->file, 0, 0, fn_800A9424);
+                }
+                break;
+        }
+    } else {
+        DVDGetStreamErrorStatusAsync(&lbl_802EF230, (void (*)(void))fn_800A94A8);
+    }
 }
 
 // .text:0x800A93AC size:0x78

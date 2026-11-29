@@ -248,7 +248,9 @@ void fn_800A9034(void);
 void fn_800A908C(void);
 void fn_800A90E4(void);
 void fn_800A9168(u32 trigger);
-void fn_800A91B0(void);
+extern Gap800A6870CommandBlock lbl_802EF230; /* error-status query */
+BOOL DVDGetStreamErrorStatusAsync(Gap800A6870CommandBlock* block, void (*callback)(void));
+void fn_800A91B0(s32 address);
 void fn_800A93AC(void);
 void fn_800A9424(void);
 void fn_800A94A8(u8 flag);
