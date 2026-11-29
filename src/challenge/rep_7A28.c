@@ -31,12 +31,6 @@ void fn_1_27560(s32 value) {
     lbl_1_data_109F8 = value;
 }
 
-// .text:0x00027594 size:0x138
-void fn_1_27594(void) {
-    return;
-}
-
-// .text:0x000276CC size:0x404
 typedef struct ChallengeEffectEditor {
     const char* name;
     s32 count, kind, state, timer, enabled;
@@ -45,12 +39,44 @@ typedef struct ChallengeEffectEditor {
 typedef struct ChallengeEffectScene {
     u8 _pad0[0x1C];
     ChallengeEffectEditor* editor;
-    u8 _pad20[0xC];
+    Vec position;
     f32 length, scale;
     u16 flags;
     u8 choice;
     s8 cursor;
 } ChallengeEffectScene;
+/* The effect builder declarations in gap_80027918.h are untyped stubs.
+ * The timing routine in gap_80048BEC.h only reads its first argument, but
+ * both challenge callers pass two additional playback flags. */
+void fn_80030D88(Vec* position, Vec* direction, Rep7A28Slot* params, s32 count);
+void fn_8002F5F4(Vec* position, Vec* direction, s32* value);
+void fn_80030470(Vec* position, Vec* direction, Vec* offset, Rep7A28Slot* params, s32 count);
+void fn_80048BEC(ChallengeEffectEditor* editor, s32 first, s32 second);
+
+// .text:0x00027594 size:0x138
+void fn_1_27594(void) {
+    ChallengeEffectScene* scene = (ChallengeEffectScene*)lbl_803CC1B8;
+    Vec direction;
+    Vec zero = {0.0f, 0.0f, 0.0f};
+    s32 i;
+    if ((scene->flags & 2) || (scene->flags & 4)) {
+        direction.x = 0.0f;
+        direction.y = 0.0f;
+        direction.z = scene->length;
+        for (i = 1; i < 3; i++) {
+            fn_80030D88(&scene->position, &direction, &lbl_1_data_10908[i], 5);
+        }
+        fn_8002F5F4(&scene->position, &direction, &lbl_1_data_109F8);
+        PSVECNormalize(&direction, &direction);
+        fn_80030470(&scene->position, &direction, &zero, &lbl_1_data_10908[0], 5);
+        ((ChallengeEffectScene*)lbl_803CC1B8)->flags ^= 2;
+    }
+    if (((ChallengeEffectScene*)lbl_803CC1B8)->flags & 8) {
+        fn_80048BEC(scene->editor, 1, 1);
+    }
+}
+
+// .text:0x000276CC size:0x404
 void fn_80048820(ChallengeEffectEditor* editor, u16 buttons, u16 held, u16 pressed, u8 axis);
 /* Select effect presets and edit playback scale, length and script parameters. */
 void fn_1_276CC(void) {
