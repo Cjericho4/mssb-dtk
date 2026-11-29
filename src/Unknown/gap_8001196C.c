@@ -1912,8 +1912,13 @@ void challengeMapRelated(void) {
 }
 
 // .text:0x8001AAA4 size:0x4C
+/* Queue the challenge map task and reset its animation state. */
 void fn_8001AAA4(void) {
-    return;
+    Gap8001196CLoadTask* task = fn_800B0A5C_insertQueue(challengeMapRelated, 0);
+    task->unk14 = 0;
+    task->state->unk10 = 0;
+    g_hugeAnimStruct.unk_0x3082 = 0;
+    lbl_803CBBF0 = 0;
 }
 
 // .text:0x8001AAF0 size:0x20
