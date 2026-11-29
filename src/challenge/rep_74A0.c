@@ -127,7 +127,7 @@ void fn_1_1957C(void) {
 
 // .text:0x0001994C size:0x3D0
 void fn_1_1994C(void) {
-    return;
+    createChallengeOrbitEmitter();
 }
 
 // .text:0x00019D1C size:0x44
