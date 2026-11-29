@@ -75,7 +75,7 @@ void fn_2_66FC8(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot
 void fn_2_671DC(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_67390(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_67588(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
-void fn_2_67780(void);
+void fn_2_67780(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_67B94(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_67D48(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_67FEC(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);

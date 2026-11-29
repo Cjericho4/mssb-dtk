@@ -2044,8 +2044,72 @@ void fn_2_67588(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00067780 size:0x414
-void fn_2_67780(void) {
-    return;
+// Slot state machine, as fn_2_2D0D4 in rep_0788.c: 2 shows frame 5 and queues sound 0x41 for unk_0x197730; 30 to 32 play back to frame 0, requeue the sound and play 10 down to 5; 33 to 35 do the same forwards; 8 requeues the sound at frame 5; 5 only resets the frame to 5.
+void fn_2_67780(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 5 << 16;
+        fn_800363D8(scene, slot->index, 1, 0x41, lbl_2_bss_1A824C->unk_0x197730);
+        slot->state = 0x25;
+        break;
+    case 30:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 5 << 16;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 31;
+        break;
+    case 31:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            fn_800363D8(scene, slot->index, 1, 0x41, lbl_2_bss_1A824C->unk_0x197730);
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 10 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+            slot->state = 32;
+        }
+        break;
+    case 32:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) <= 5) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 5 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 0x26;
+        }
+        break;
+    case 33:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 5 << 16;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 34;
+        break;
+    case 34:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 10) {
+            fn_800363D8(scene, slot->index, 1, 0x41, lbl_2_bss_1A824C->unk_0x197730);
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            slot->state = 35;
+        }
+        break;
+    case 35:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 5) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 5 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 0x26;
+        }
+        break;
+    case 8:
+        fn_800363D8(scene, slot->index, 1, 0x41, lbl_2_bss_1A824C->unk_0x197730);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 5 << 16;
+        slot->state = 0x26;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 5 << 16;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00067B94 size:0x1B4
