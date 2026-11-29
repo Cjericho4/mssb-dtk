@@ -139,8 +139,7 @@ typedef struct AnimationStruct {
     u8 _rest6A[2];
     s16 unk6C;
     u8 _rest6E[0x162 - 0x6E];
-    u16 boneIndices[8]; /* 0x162 */
-    u8 _rest172[0x252 - 0x172];
+    u16 boneIndices[120]; /* 0x162: maps a bone ID to the loaded model. */
     s8 unk252;          /* 0x252 */
     u8 _rest253;
     s8 unk254;          /* 0x254 */
