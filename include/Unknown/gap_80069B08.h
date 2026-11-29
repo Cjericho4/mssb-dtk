@@ -7,6 +7,17 @@
 typedef GXRenderModeObj Gap80069B08RenderMode;
 typedef struct Gap80069B08Textures { u16 count; u16 pad; TextureHeader headers[1]; } Gap80069B08Textures;
 void SetDisplayStateTexture(TextureHeader* texture, s32 map, s32 palette);
+#include "Dolphin/mtx.h"
+typedef struct Gap80069B08Draw {
+    struct Gap80069B08Draw* next;
+    void (*draw)(struct Gap80069B08Draw*);
+    s32 mode;
+    Gap80069B08Textures* textures;
+    s32 image, overlay;
+    f32 opacity, overlayOpacity;
+} Gap80069B08Draw;
+void C_MTXOrtho(Mtx44 projection, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ);
+void gOz_GXSetTexture(s32 mode, s32 fractionBits, s32 normals);
 extern Gap80069B08RenderMode lbl_80109250;
 extern Gap80069B08RenderMode lbl_8010928C;
 extern Gap80069B08RenderMode* lbl_803CBD34;
@@ -97,11 +108,11 @@ extern Gap80069B08Queue* lbl_803CBD30;
 BOOL fn_80035838(char* name, s32 id);
 void fn_80034E20(Gap80069B08Queue* scene, Gap80069B08Script* script);
 BOOL fn_80069B68(void);
-void fn_80069BDC(Gap80069B08Textures* textures, s32 image, s32 overlay, f32 opacity, f32 overlayOpacity);
+void fn_80069BDC(Gap80069B08Textures* textures, s32 image, f32 opacity, s32 overlay, f32 overlayOpacity);
 void fn_8006A194(Gap80069B08Textures* textures, s32 image, f32 opacity);
 void fn_8006A500(Gap80069B08Textures* textures, s32 image, f32 opacity);
 void fn_8006A824(Gap80069B08Textures* textures, s32 image, f32 opacity);
-void fn_8006AC24(void);
+void fn_8006AC24(Gap80069B08Draw* draw);
 void fn_8006AF6C(void);
 void fn_8006AF9C(void);
 void fn_8006B230(void);
