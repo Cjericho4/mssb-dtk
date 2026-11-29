@@ -1,0 +1,81 @@
+Each patch is an independent work-in-progress candidate. Apply it to its listed Git revision.
+The GYQE01 build and assembly comparison succeeded for each entry. No candidate lost an existing exact function.
+The percentage is the objdiff score. The difference count is the number of lines reported by feedback_diff.py.
+
+fn_80054910 | 0.81% to 73.71% | 94 differences | 0caa4775cf8f
+Waits for a selected group to move before advancing the player phase. The original can inspect incoming r8/r9 when the group is zero. The two-argument caller does not initialize those registers; the draft initializes them to zero. That path remains unresolved.
+
+fn_80055798 | 0.67% to 92.18% | 15 differences | 0caa4775cf8f
+Starts the per-player roster selection transition. Three scene indices still fold into load displacements and the compiler generates different phase tests.
+
+fn_8005C5C4 | 0.65% to 91.48% | 36 differences | 0caa4775cf8f
+Animates a lineup confirmation for one side. Register selection for visibility flags and cursor-table arithmetic differs.
+
+fn_80059458 | 0.63% to 98.14% | 12 differences | 3af7d6f8130e
+Decodes the two fielding-ability icons. The original switch table, 14 bits, index-zero skip and two-byte memset are recovered. Index arithmetic in the two-player display still differs.
+
+fn_8005F734 | 0.60% to 73.55% | 125 differences | 0caa4775cf8f
+Initializes one team’s cursor and panels as the lineup changes phase. Differences remain in live scene references and register allocation.
+
+fn_80058394 | 0.58% to 93.04% | 86 differences | a0b15020f8ef
+Selects the active player’s star swing and pitch icons, including Challenge unlock fallback. The highest-scoring patch uses provisional narrow return declarations. The owning unit gap_80064754 declares s32 for the unlock lookup and u8 for the two icons.
+
+fn_8005E9D8 | 0.58% to 75.75% | 125 differences | ff709e653b26
+Selects the batting slot or the assigned field position when moving a cursor on either side. Scheduling and indexing still differ.
+
+fn_80053FE8 | 0.55% to 99.13% | 8 differences | 3af7d6f8130e
+Initializes the roster walkthrough and its ten text slots. The frame and string selections match. Register allocation in the second loop and initial state stores still differ.
+
+fn_80058B20 | 0.53% to 80.06% | 136 differences | a0b15020f8ef
+Builds the two-player variant of the selected star swing/pitch panel. The highest-scoring patch uses provisional return types for the three gap_80064754 translators; use the declarations in their owning header for further work.
+
+fn_8005C2B0 | 0.51% to 57.46% | 189 differences | 0caa4775cf8f
+Populates both nine-player batting orders, handedness, classes, star status and team emblems. The inner-row and scene-object address calculations still differ.
+
+fn_8005AF68 | 0.49% to 79.05% | 93 differences | 0caa4775cf8f
+Places portraits at the active team’s assigned defensive positions and selects its Challenge and star markers. Iterator and register allocation still differ.
+
+fn_80058050 | 0.48% to 92.17% | 30 differences | 0caa4775cf8f
+Initializes the nine opponent portraits, up to five scout flags per player and opposing emblem. The task and emblem/flag indexing still differ.
+
+someChallengeStarFunction | 0.47% to 92.92% | 47 differences | 0caa4775cf8f
+Refreshes a selected Challenge player’s stars and mission list. Several object offsets and the text lookup reload differently.
+
+fn_8005BF40 | 0.45% to 78.11% | 104 differences | 0caa4775cf8f
+Builds both teams’ field arrangements from each player’s position assignment and star status. The indexed loads and register allocation still differ.
+
+fn_80057CAC | 0.43% to 71.74% | 152 differences | ff709e653b26
+Runs the Challenge scout flag reveal, chime and overlay exit. The nested loops still differ in unrolling, mutable state and scheduling.
+
+fn_8005EC88 | 0.40% to 69.81% | 194 differences | 0caa4775cf8f
+Highlights the selected batting or defensive slot and teammates on the player’s list in the two-team view. Loop expansion, flags and object indexing still differ.
+
+fn_8005BB5C | 0.40% to 64.65% | 233 differences | 0caa4775cf8f
+Builds the Challenge batting-order matchup, displaying scout flags in place of class and handedness for the opponent. Loops and register allocation still differ.
+
+fn_8005B760 | 0.39% to 71.55% | 206 differences | 0caa4775cf8f
+Links the selected batting and fielding slots to the corresponding team indicators and teammates. The compiler combines several indexed writes differently.
+
+fn_80055374 | 0.38% to 77.41% | 180 differences | 0caa4775cf8f
+Closes the selected menu group and starts each enabled player’s return transition. The register and scene-index calculations still differ.
+
+someChallengeStarFunction2 | 0.37% to 94.72% | 53 differences | 0caa4775cf8f
+Refreshes the selected mission cursor and panel, known checks and locked text. The original reloads mutable mission state after its status query; the higher-scoring helper captures it earlier.
+
+fn_800596D4 | 0.36% to 85.85% | 157 differences | ff709e653b26
+Updates the detail card’s selected Challenge mission and its locked or disclosed description. Address and branch scheduling differ.
+
+drawStarProgressionMenu | 0.34% to 57.91% | 183 differences | 0caa4775cf8f
+Restores text handles and draws a character’s star missions, language entries, completion state and cursor. Recovered state spans both the mission tracker and selected roster; register and table addressing still differ.
+
+fn_8005C830 | 0.33% to 66.90% | 180 differences | 0caa4775cf8f
+Finds each linked character in the nine-player team, then highlights the matching batting slot and defensive position. The double loop and repeated field lookup still differ.
+
+fn_8005B298 | 0.33% to 73.78% | 199 differences | ff709e653b26
+Shows hitters’ order, class and handedness or scout progress, with optional sound and star markers. Per-side pointer and index register allocation differ.
+
+fn_8005FCA0 | 0.32% to 78.64% | 239 differences | 0caa4775cf8f
+Starts the shared, two-player or Challenge-specific lineup animation sets. The compiler binds and indexes the fixed scene panels differently.
+
+challengeCheckStarsMenuLoading | 0.31% to 94.83% | 69 differences | ff709e653b26
+Handles opening, player/mission changes and cleanup for the Challenge star overlay. Frame-completion checks and object-address binding still differ.

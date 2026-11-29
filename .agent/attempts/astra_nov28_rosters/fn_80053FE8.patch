@@ -1,0 +1,77 @@
+diff --git a/include/Unknown/gap_800528AC.h b/include/Unknown/gap_800528AC.h
+index d621817d..254d9968 100644
+--- a/include/Unknown/gap_800528AC.h
++++ b/include/Unknown/gap_800528AC.h
+@@ -94,6 +94,8 @@ typedef struct Gap800528ACObjectRef {
+ extern Gap800528ACObjectRef lbl_80371C30[];
+ typedef struct Gap800528ACScript Gap800528ACScript;
+ extern Gap800528ACScript lbl_80108048;
++extern Gap800528ACScript lbl_800FEB30;
++s32 fn_8000F988(Gap800528ACTask* task, s32 id, s32 frame, s32 table, s32 entry, s32 flags);
+ typedef struct Gap800528ACRosterEntry {
+     u8 _pad0[0x20];
+     u32 traits;
+@@ -161,16 +163,16 @@ void SetMenuNumber(void);
+    MenusTransitionConfig in menus/gap_71EC4.h) and of the game settings. */
+ typedef struct Gap800528ACTransition {
+     /* 0x00 */ u8 id;
+-    u8 _pad1[0x7];
++    u8 _pad1[2], variant, state, step, _pad6[2];
+     /* 0x08 */ u8 next;
+     /* 0x09 */ u8 previous;
+-    u8 _padA[0x1E];
++    s8 text[10]; u8 textCount, _pad15[0x24 - 0x15], busy, exit, updated, opened;
+ } Gap800528ACTransition; /* 0x28 */
+ extern Gap800528ACTransition lbl_8034E978;
+ typedef struct Gap800528ACTransitionEntry {
+-    u8 _pad0[0x8];
++    u16 firstFrame, image, secondFrame, side;
+     /* 0x8 */ u16 next;
+-    u8 _padA[0x6];
++    u16 firstText, endText, _padE;
+ } Gap800528ACTransitionEntry;
+ STATIC_ASSERT(sizeof(Gap800528ACTransitionEntry) == 0x10);
+ extern Gap800528ACTransitionEntry lbl_800FEF70[];
+diff --git a/src/Unknown/gap_800528AC.c b/src/Unknown/gap_800528AC.c
+index 34e1a1cb..4c9aa261 100644
+--- a/src/Unknown/gap_800528AC.c
++++ b/src/Unknown/gap_800528AC.c
+@@ -115,8 +115,37 @@ void fn_80053810(void) {
+ }
+ 
+ // .text:0x80053FE8 size:0x2DC
++/* Start the roster walk-through, bind its ten text slots, and choose the transition panels. */
+ void fn_80053FE8(void) {
+-    return;
++    Gap800528ACTask* task;
++    s32 i, line;
++    task = lbl_803CC1B8;
++    i = 0;
++    lbl_8034E978.state = lbl_8034E978.step = lbl_8034E978.busy = lbl_8034E978.exit = i;
++    for (; i < 10; i++) { lbl_8034E978.text[i] = -1; }
++    fn_80034E20(task, &lbl_800FEB30);
++    lbl_80371C30[task->index + 6].object->unk5C = (lbl_8034E978.variant + lbl_800FEF70[lbl_8034E978.id].firstFrame) << 16;
++    lbl_80371C30[task->index + 5].object->unk5C = lbl_800FEF70[lbl_8034E978.id].side << 16;
++    fn_800363D8(task, 5, 1, 0xEF, lbl_800FEF70[lbl_8034E978.id].image);
++    lbl_80371C30[task->index + 4].object->unk5C = lbl_800FEF70[lbl_8034E978.id].secondFrame << 16;
++    lbl_80371C30[task->index + 3].object->unk5C = lbl_800FEF70[lbl_8034E978.id].side << 16;
++    lbl_8034E978.opened = 1;
++    lbl_80371C30[task->index + 7].object->unk5C = lbl_8034E978.next << 16;
++    lbl_80371C30[task->index + 8].object->unk5C = lbl_8034E978.previous << 16;
++    if (lbl_800FEF70[lbl_8034E978.id].firstText != 0xFFFF) {
++        lbl_8034E978.textCount = lbl_800FEF70[lbl_8034E978.id].endText - lbl_800FEF70[lbl_8034E978.id].firstText;
++        for (line = 0; line < 10; line++) {
++            if (line < lbl_8034E978.textCount) {
++                lbl_8034E978.text[line] = fn_8000F988(task, line + 22, 0, 0, line + lbl_800FEF70[lbl_8034E978.id].firstText, 0);
++            } else {
++                lbl_8034E978.text[line] = fn_8000F988(task, line + 22, 0, 0, lbl_800FEF70[lbl_8034E978.id].firstText, 0);
++            }
++        }
++    } else {
++        lbl_80371C30[task->index + 9].object->flags &= ~2;
++    }
++    lbl_8034E978.updated = 0;
++    lbl_803CC1B8->callback = fn_80053810;
+ }
+ 
+ // .text:0x800542C4 size:0x64C
