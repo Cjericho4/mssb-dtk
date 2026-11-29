@@ -1,4 +1,6 @@
 #include "Unknown/gap_800AD780.h"
+#include "stl/string.h"
+#include "Dolphin/ai.h"
 
 // .text:0x800AD780 size:0xB0
 /* Movie state word: 0xC0000000 for no movie, 4 when flag 4 is set, the disc error
@@ -166,8 +168,73 @@ void fn_800AE8B8(void) {
 }
 
 // .text:0x800AEB18 size:0x20C
-void MovStreamThread(void) {
-    return;
+typedef struct Gap800AD780MovieMessages {
+    char nullSource[0x24];
+    char nullTarget[0x24];
+    char decodeError[0x2C];
+    char streamError[0x2C];
+    char version[0xC];
+    char invalidVersion[0x30];
+    char invalidRate[0x40];
+    char noWorkspace[0x44];
+} Gap800AD780MovieMessages;
+extern const Gap800AD780MovieMessages lbl_800E7B50;
+extern const char lbl_803CCF00[8];
+extern u32 lbl_803CC1A0;
+extern void* lbl_803CC174;
+extern u32 lbl_803CC178;
+void fn_800A6E24(Gap800AD780MovieSource* source, u32 buffer, s32 size);
+void fn_800E4AE8(Gap800AD780MovieVideo* video, u8* header);
+u32 fn_800E4B1C(Gap800AD780MovieVideo* video);
+
+BOOL MovStreamThread(Gap800AD780Movie* movie) {
+    const Gap800AD780MovieMessages* messages = &lbl_800E7B50;
+    u32 i;
+    lbl_803CC1A0 = 0;
+    fn_800A6E24(movie->source, (u32)lbl_803CC174, lbl_803CC178);
+    if (lbl_803CC181 != 0) {
+        fn_800B05E4(-1, 0x10000);
+        lbl_803CC174 = lbl_803C7A00.block;
+        lbl_803CC178 = lbl_803C7A00.size;
+    }
+    if (!fn_800AF9B4(movie, 0x44)) {
+        OSPanic(lbl_803CCF00, 0x2ED, messages->streamError);
+        return FALSE;
+    }
+    if (strncmp(messages->version, movie->signature, strlen(messages->version)) != 0) {
+        for (i = 0; i != 0x44; ++i) {}
+        OSPanic(lbl_803CCF00, 0x300, messages->invalidVersion);
+        return FALSE;
+    }
+    movie->audioMode = 0xFF;
+    if (movie->sampleRate != 0) {
+        if (movie->sampleRate == 48042) {
+            if (AIGetDSPSampleRate() != 1) {
+                OSPanic(lbl_803CCF00, 0x30B, messages->invalidRate);
+                return FALSE;
+            }
+            movie->audioMode = 1;
+        } else if (movie->sampleRate == 32028) {
+            if (AIGetDSPSampleRate() != 0) {
+                OSPanic(lbl_803CCF00, 0x313, messages->invalidRate);
+                return FALSE;
+            }
+            movie->audioMode = 0;
+        } else {
+            OSPanic(lbl_803CCF00, 0x31A, messages->invalidRate);
+            return FALSE;
+        }
+    }
+    fn_800E4AE8(&movie->video, movie->videoHeader);
+    if (fn_800E4B1C(&movie->video) == 0) {
+        OSPanic(lbl_803CCF00, 0x324, messages->noWorkspace);
+        return FALSE;
+    }
+    movie->width = movie->video.width;
+    movie->height = movie->video.height;
+    movie->top = (480 - movie->height) >> 1;
+    movie->left = (640 - movie->width) >> 1;
+    return TRUE;
 }
 
 // .text:0x800AED24 size:0x10
@@ -191,8 +258,8 @@ void fn_800AF5FC(void) {
 }
 
 // .text:0x800AF9B4 size:0x23C
-void fn_800AF9B4(void) {
-    return;
+BOOL fn_800AF9B4(void* destination, u32 bytes) {
+    return FALSE;
 }
 
 // .text:0x800AFBF0 size:0x20
