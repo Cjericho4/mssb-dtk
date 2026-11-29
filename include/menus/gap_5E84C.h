@@ -10,7 +10,7 @@ void fn_2_5E84C(void);
 void fn_2_5EB78(void);
 void fn_2_5ED3C(void);
 void fn_2_5EE34(void);
-void fn_2_5EEBC(void);
+void fn_2_5EEBC(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_5F08C(void);
 void fn_2_5F2A8(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_5F458(void);
