@@ -2731,8 +2731,57 @@ void fn_3_3B99C(void) {
 }
 
 // .text:0x0003B9E4 size:0x46C mapped:0x8067AA78
+// Per-frame fielding entry point for a human-readable play: records the fielding side's stick
+// angle history (20 frames) and buttons, runs the play set-up (frame 1) or the reaction and
+// fielder AI, steps the fielders and keeps the chaser in sync with who holds the ball.
 void fn_3_3B9E4(void) {
-    return;
+    InputStruct* inputs;
+    s32 i;
+
+    inputs = &g_Controls[g_GameLogic.teams[g_GameLogic.teamFielding]];
+    g_FieldingLogic.unkB6 = g_FieldingLogic.unkB0;
+    for (i = 19; i > 0; i--) {
+        lbl_3_bss_170[i] = lbl_3_bss_170[i - 1];
+    }
+    fn_3_A7EF8();
+    if (ACTIVE_TUTORIAL) {
+        inputs = &g_Practice.inputs[g_GameLogic.teamFielding];
+    }
+    lbl_3_bss_170[0] = inputs->controlStickAngle;
+    if (lbl_3_bss_170[0] == -1) {
+        for (i = 1; i < 20; i++) {
+            lbl_3_bss_170[i] = -1;
+        }
+    }
+    if (lbl_3_bss_170[1] >= 0 && lbl_3_bss_170[2] >= 0) {
+        lbl_3_bss_16C = lbl_3_bss_170[0];
+    } else {
+        lbl_3_bss_16C = -1;
+    }
+    g_FieldingLogic.unk148 = inputs->buttonInput;
+    g_FieldingLogic.unk14A = inputs->newButtonInput;
+    g_FieldingLogic.unk14C = inputs->_08;
+    if (g_Minigame.GameMode_MiniGame != 5 && (g_FieldingLogic.unk14A & 0x100)) {
+        g_FieldingLogic.unk8C->unk2 = 2;
+        g_FieldingLogic.unk8C->unk0 = lbl_3_bss_170[0];
+    }
+    if (g_Ball.framesSinceHit > 0) {
+        if (g_Ball.framesSinceHit == 1) {
+            fn_3_34450();
+        } else {
+            if (g_Ball.framesSinceHit > 3) {
+                fn_3_39EB0();
+            }
+            fn_3_57144();
+        }
+        updateFielders();
+        if (g_Ball.ballState == 1) {
+            g_FieldingLogic.unkB0 = g_Ball.fielderWBallIndex;
+            g_FieldingLogic.unk139 = 0;
+        } else if (g_Ball.ballState == 2 && g_FieldingLogic.unkC2 < 0) {
+            g_FieldingLogic.unkB0 = -1;
+        }
+    }
 }
 
 // .text:0x0003BE50 size:0x358 mapped:0x8067AEE4
