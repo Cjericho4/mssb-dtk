@@ -25,7 +25,7 @@ typedef struct ItemAnimationArchive {
     ItemAnimationChannel* channels;
     void* owner;
 } ItemAnimationArchive;
-void fn_80025DDC(void);
+void fn_80025DDC(ItemAnimationArchive* archive);
 typedef struct ItemAnimationTrack {
     u16 count;
     u16 stride;

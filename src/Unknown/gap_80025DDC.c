@@ -1,8 +1,35 @@
 #include "Unknown/gap_80025DDC.h"
 
 // .text:0x80025DDC size:0x110
-void fn_80025DDC(void) {
-    return;
+/* Relocate the extra animation archive embedded in a character model. */
+void fn_80025DDC(ItemAnimationArchive* archive) {
+    ItemKeyRecord* record;
+    ItemKeyGroup* group;
+    s32 i, j, k;
+    archive->owner = NULL;
+    if (archive->channels != NULL)
+        archive->channels = (ItemAnimationChannel*)((u8*)archive + (u32)archive->channels);
+    if (archive->groups != NULL)
+        archive->groups = (ItemKeyGroup*)((u8*)archive + (u32)archive->groups);
+    if (archive->groups != NULL) {
+        for (i = 0; i < archive->groupCount; ++i) {
+            group = &archive->groups[i];
+            group->records = (ItemKeyRecord*)((u8*)archive + (u32)group->records);
+            record = group->records;
+            for (j = 0; j < group->recordCount; ++j) {
+                record->data = (u8*)archive + (u32)record->data;
+                for (k = 0; k < group->columns; ++k) {
+                    record->offsets[k] = (u8*)archive + (u32)record->offsets[k];
+                }
+                record = (ItemKeyRecord*)((u8*)record + group->recordSize);
+            }
+        }
+    }
+    if (archive->channels != NULL) {
+        for (i = 0; i < archive->channelCount; ++i) {
+            archive->channels[i].data = (u8*)archive + (u32)archive->channels[i].data;
+        }
+    }
 }
 
 // .text:0x80025EEC size:0x110
