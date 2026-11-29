@@ -1894,8 +1894,8 @@ void fn_3_35E1C(void) {
 }
 
 // .text:0x000361D8 size:0x3F8 mapped:0x8067526C
-void fn_3_361D8(void) {
-    return;
+s32 fn_3_361D8(f32 x, f32 z) {
+    return 0;
 }
 
 // .text:0x000365D0 size:0xA8 mapped:0x80675664
@@ -1966,8 +1966,40 @@ void fn_3_37588(void) {
 }
 
 // .text:0x00037610 size:0x2A4 mapped:0x806766A4
-void fn_3_37610(s32 arg0) {
-    return;
+// Chooses who takes a ball arriving at the given path frame: the nearest free fielder within
+// 5 units (counting 0.05 per frame of a busy fielder's remaining recovery), else the fielder
+// picked by position; a chaser already within 8 units keeps the play.
+void fn_3_37610(s32 frame) {
+    s32 best = -1;
+    f32 bestDist = 1000.0f;
+    s32 i;
+    Fielder* f;
+
+    for (i = 0; i < 9; i++) {
+        f = &g_Fielders[i];
+        if (f->unk74 < 5.0f && f->unk20F == 0 && f->unk74 < bestDist) {
+            if (f->unk210 != 0 && 0.05f * f->unk1C0 + f->unk74 > bestDist) {
+                continue;
+            }
+            bestDist = f->unk74;
+            best = i;
+        }
+    }
+    if (best >= 0 && !(g_Fielders[best].unk74 < 5.0f) &&
+        dolsqrtf2((g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - g_Fielders[best].pos[0]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - g_Fielders[best].pos[0]) +
+                  (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - g_Fielders[best].pos[2]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - g_Fielders[best].pos[2])) > 5.0f) {
+        best = -1;
+    }
+    if (best >= 0 && best != g_FieldingLogic.unkB0 && g_FieldingLogic.unkB0 >= 0 &&
+        g_Fielders[g_FieldingLogic.unkB0].unk74 < 8.0f && g_Fielders[g_FieldingLogic.unkB0].unk20F == 0) {
+        best = -1;
+    }
+    if (best >= 0) {
+        i = best;
+    } else {
+        i = fn_3_361D8(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
+    }
+    fn_3_38790(i, 0);
 }
 
 // .text:0x000378B4 size:0x74C mapped:0x80676948
