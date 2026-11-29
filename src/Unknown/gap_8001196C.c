@@ -35,8 +35,32 @@ void fn_80011B64(s32 slot) {
 }
 
 // .text:0x80011BE4 size:0xC4
-void fn_80011BE4(void) {
-    return;
+/* Detach the slot's models, clear the animation slot, and release its ownership records. */
+void fn_80011BE4(s32 slot) {
+    Gap8001196CStadiumObj* stadium;
+    Gap8001196CSubItemEntry* pair;
+    s32 i;
+    if (g_hugeAnimStruct.slotPtrs[slot] != NULL) {
+        stadium = g_hugeAnimStruct.slotPtrs[slot]->stadiumObj;
+        if (stadium != NULL) {
+            stadium->index1 = -1;
+            stadium->attachmentState = -2;
+            g_hugeAnimStruct.slotPtrs[slot]->stadiumObj = NULL;
+        }
+        pair = g_hugeAnimStruct.slotPtrs[slot]->subItems;
+        if (pair != NULL) {
+            pair->prevSlotKind = pair->slotKind;
+            pair->slotKind = -1;
+            pair->obj0.attachmentState = -2;
+            pair->obj1.attachmentState = -2;
+            g_hugeAnimStruct.slotPtrs[slot]->subItems = NULL;
+        }
+        g_hugeAnimStruct.slotPtrs[slot]->unk25C = 0;
+    }
+    g_hugeAnimStruct.slotPtrs[slot] = NULL;
+    for (i = 0; i < 13; ++i) {
+        if (g_hugeAnimStruct.slotOwner[i] == slot) g_hugeAnimStruct.slotOwner[i] = -1;
+    }
 }
 
 // .text:0x80011CA8 size:0xA44

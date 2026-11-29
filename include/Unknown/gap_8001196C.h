@@ -8,7 +8,7 @@ void fn_8003AC90(void);
 void fn_8001196C(void);
 void fn_80011A60(void);
 void fn_80011B64(s32 slot);
-void fn_80011BE4(void);
+void fn_80011BE4(s32 slot);
 void fn_80011CA8(void);
 void fn_800126EC(void);
 void LoadModel(void);
