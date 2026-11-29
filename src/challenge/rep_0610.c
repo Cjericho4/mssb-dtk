@@ -25,10 +25,27 @@ typedef struct ChallengeMovingEffect {
     u8 initialize;
     u8 paired;
 } ChallengeMovingEffect;
-extern ChallengeCopyValues lbl_1_data_F10C;
-extern s32 lbl_1_data_F174;
+typedef struct ChallengeEffectSettings {
+    s32 selection;
+    s32 mode;
+    s32 _unk8[3];
+    s32 forwardVelocity;
+    s32 forwardAcceleration;
+    s32 _unk1C;
+} ChallengeEffectSettings;
+/* The menu indexes both the effect parameters and its adjacent motion settings. */
+typedef union ChallengeEffectEditor {
+    s32 fields[26];
+    struct {
+        ChallengeCopyValues values;
+        s32 _params[14];
+        ChallengeEffectSettings motion;
+    };
+} ChallengeEffectEditor;
+extern ChallengeEffectEditor lbl_1_data_F10C;
+extern ChallengeEffectSettings* lbl_1_data_F174[2];
 /* Effect owning header still exposes stub or incompatible vector signatures. */
-void fn_8002F258(VecXYZ* position, s32 effect, s32 mode);
+void fn_8002F258(VecXYZ* position, s32 effect, ChallengeEffectSettings* settings);
 s32 fn_8002F1AC(VecXYZ* position, s32 effect);
 extern s32 lbl_1_bss_3084;
 /* Partial view of the animation auxiliary data referenced by AnimationStruct. */
@@ -464,8 +481,35 @@ void fn_1_F2F8(void) {
 }
 
 // .text:0x0000F37C size:0x190
+/* Launch a moving effect or a pair attached to the selected model. */
 void fn_1_F37C(void) {
-    return;
+    ChallengeState* state = &lbl_1_bss_3070;
+
+    fn_1_F798(lbl_1_data_F10C.fields, (u8*)&lbl_1_data_F0A8, 18);
+    if (lbl_803C77B8.pressed & 0x1100) {
+        ChallengeMovingEffect* scene;
+        s32 selection = state->selection;
+        lbl_1_data_F10C.values.base.values[0] = selection;
+        lbl_1_data_F174[0]->selection = selection;
+        lbl_1_data_F174[0]->mode = 5;
+        scene = (ChallengeMovingEffect*)fn_800B0A5C_insertQueue(fn_1_F50C, (u16)(lbl_803CC1B8->priority + 1));
+        scene->position.x = scene->position.y = 0.0f;
+        scene->position.z = 10.0f;
+        scene->velocity.x = 0.0f;
+        scene->velocity.y = 0.0f;
+        scene->velocity.z = lbl_1_data_F10C.motion.forwardVelocity / 100000.0f;
+        scene->acceleration.x = 0.0f;
+        scene->acceleration.y = 0.0f;
+        scene->acceleration.z = lbl_1_data_F10C.motion.forwardAcceleration / 100000.0f;
+        scene->lifetime = 32;
+        scene->initialize = 1;
+        scene->effect = state->nextEffect;
+        state->nextEffect += 2;
+        scene->paired = (lbl_803C77B8.pressed & 0x1000) != 0;
+    } else if (lbl_803C77B8.pressed & 0x200) {
+        state->unkC = 0;
+        state->unk2F01 = 10;
+    }
 }
 
 // .text:0x0000F50C size:0x1D8
@@ -479,18 +523,18 @@ void fn_1_F50C(void) {
         actor->unk34.y = scene->position.y;
         actor->unk34.z = scene->position.z;
     }
-    fn_80030D88(&scene->position, &scene->velocity, &lbl_1_data_F10C, 5);
+    fn_80030D88(&scene->position, &scene->velocity, &lbl_1_data_F10C.values, 5);
     if (scene->initialize) {
         scene->initialize = 0;
         if (scene->paired) {
             getAnimRelatedCoordinates(0, 30, &position);
             position.y = 0.0f;
-            fn_8002F258(&position, scene->effect, lbl_1_data_F174);
+            fn_8002F258(&position, scene->effect, lbl_1_data_F174[0]);
             getAnimRelatedCoordinates(0, 34, &position);
             position.y = 0.0f;
-            fn_8002F258(&position, scene->effect + 1, lbl_1_data_F174);
+            fn_8002F258(&position, scene->effect + 1, lbl_1_data_F174[0]);
         } else {
-            fn_8002F258(&scene->position, scene->effect, lbl_1_data_F174);
+            fn_8002F258(&scene->position, scene->effect, lbl_1_data_F174[0]);
         }
     } else {
         if (scene->paired) {
