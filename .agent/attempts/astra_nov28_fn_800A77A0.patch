@@ -1,0 +1,168 @@
+diff --git a/include/Unknown/gap_800A6870.h b/include/Unknown/gap_800A6870.h
+index a74fe854..a68efee3 100644
+--- a/include/Unknown/gap_800A6870.h
++++ b/include/Unknown/gap_800A6870.h
+@@ -3,6 +3,7 @@
+ 
+ #include "mssbTypes.h"
+ #include "Dolphin/GX/GXTypes.h"
++#include "Dolphin/ar.h"
+ void AISetStreamVolLeft(u8 volume);
+ void AISetStreamVolRight(u8 volume);
+ void AISetStreamTrigger(u32 trigger);
+@@ -50,7 +51,12 @@ typedef struct Gap800A6870Load {
+     Gap800A6870Thread loadThread; /* 0x0, runs fn_800A6900 */
+     Gap800A6870Thread thread; /* 0x318, runs fn_800A77A0 */
+     Gap800A6870Semaphore semaphore; /* 0x630 */
+-    u8 _pad63C[0x90];
++    ARQRequest requests[4];
++    u32 aramBufferEnd;
++    u32 aramCursor;
++    u32 _pad6C4;
++    u8 requestIndex;
++    u8 _pad6C9[3];
+     /* 0x6CC */ struct Gap800A6870Unk8010F420* unk_0x6CC;
+     /* 0x6D0 */ s32 unk6D0;
+     u8 _pad6D4[0x4];
+@@ -84,9 +90,14 @@ typedef struct Gap800A6870Load {
+ extern Gap800A6870Load lbl_803C6CF8;
+ typedef struct Gap800A6870Decompressor {
+     Gap800A6870Thread thread; /* 0x0 */
+-    u8 _pad318[0x44];
++    u8 _pad318[8];
++    Gap800A6870Semaphore semaphore;
++    u8 _pad32C[0x28];
++    u32 ringEnd;
++    u8 _pad358[4];
+     u8* buffer; /* 0x35C */
+-    u8 _pad360[0x8];
++    u8 readyChunks;
++    u8 _pad361[7];
+ } Gap800A6870Decompressor;
+ extern Gap800A6870Decompressor gDataDecompressorValues;
+ void OSCancelThread(Gap800A6870Thread* thread);
+@@ -127,8 +138,8 @@ extern Gap800A6870CommandBlock lbl_802EF290;
+ BOOL DVDStopStreamAtEndAsync(Gap800A6870CommandBlock* block, void (*callback)(s32 result, Gap800A6870CommandBlock* block));
+ 
+ s32 fn_800A6870(u8 flag, s32 value);
+-void fn_800A6890(void);
+-void fn_800A68D4(void);
++void fn_800A6890(u32 request);
++void fn_800A68D4(u32 request);
+ void* fn_800A6900(void* param);
+ void fn_800A6C80(void);
+ void fn_800A6D10(u32 count);
+@@ -148,7 +159,7 @@ BOOL DVDCancelAsync(struct Gap800A6870CommandBlock* block, void (*callback)(s32
+ void ARQRemoveOwnerRequest(u32 owner);
+ void fn_800A76BC(void);
+ void* fn_800A77A0(void* param);
+-void fn_800A7A80(s32 result);
++void fn_800A7A80(s32 result, Gap800A6870CommandBlock* block);
+ void fn_800A7AD4(void);
+ typedef struct Gap800A6870TexObj { u32 words[8]; } Gap800A6870TexObj;   /* GXTexObj */
+ typedef struct Gap800A6870TlutObj { u32 words[3]; } Gap800A6870TlutObj; /* GXTlutObj */
+diff --git a/src/Unknown/gap_800A6870.c b/src/Unknown/gap_800A6870.c
+index 2b1d6f39..49ee0487 100644
+--- a/src/Unknown/gap_800A6870.c
++++ b/src/Unknown/gap_800A6870.c
+@@ -13,13 +13,13 @@ s32 fn_800A6870(u8 flag, s32 value) {
+ }
+ 
+ // .text:0x800A6890 size:0x44
+-void fn_800A6890(void) {
++void fn_800A6890(u32 request) {
+     if (lbl_803C6CF8.running == 0) lbl_803C6CF8.state = 3;
+     else OSSignalSemaphore(&lbl_803C6CF8.semaphore);
+ }
+ 
+ // .text:0x800A68D4 size:0x2C
+-void fn_800A68D4(void) {
++void fn_800A68D4(u32 request) {
+     OSResumeThread(&lbl_803C6CF8.thread);
+ }
+ 
+@@ -236,12 +236,82 @@ void fn_800A76BC(void) {
+ }
+ 
+ // .text:0x800A77A0 size:0x2E0
++s32 OSSuspendThread(Gap800A6870Thread* thread);
++BOOL OSIsThreadSuspended(Gap800A6870Thread* thread);
++s32 OSWaitSemaphore(Gap800A6870Semaphore* semaphore);
++void DCFlushRange(void* address, u32 bytes);
++void DCInvalidateRange(void* address, u32 bytes);
++
++static inline void nextARAMRequest(void) {
++    lbl_803C6CF8.requestIndex = (lbl_803C6CF8.requestIndex + 1) % 4;
++    lbl_803C6CF8.aramCursor += (lbl_803C6CF8.pending + 31) & ~31;
++}
++
+ void* fn_800A77A0(void* param) {
+-    return NULL;
++    Gap800A6870Load* load = &lbl_803C6CF8;
++    Gap800A6870Decompressor* decoder = &gDataDecompressorValues;
++    Gap800A6870Thread* thread = &load->thread;
++    Gap800A6870Semaphore* waitDisc = &load->semaphore;
++    Gap800A6870Semaphore* waitDecompressor = &decoder->semaphore;
++    u32 previous;
++    s32 offset;
++    s32 size;
++    for (;;) {
++        OSSuspendThread(thread);
++        load->running -= load->pending;
++        offset = load->fileSize - load->running;
++        previous = load->readCursor;
++        load->readCursor += load->pending;
++        switch ((s32)load->state3) {
++        case 0:
++        case 3:
++            decoder->readyChunks++;
++            if (load->readCursor == decoder->ringEnd) load->readCursor = load->start;
++            if (OSIsThreadSuspended(&gDataDecompressorValues.thread) == TRUE) {
++                OSResumeThread(&gDataDecompressorValues.thread);
++            }
++            break;
++        case 2:
++            DCFlushRange((void*)previous, (load->pending + 31) & ~31);
++            ARQPostRequest(&lbl_803C6CF8.requests[load->requestIndex], 2000, 0, 0, previous,
++                           load->aramCursor, (load->pending + 31) & ~31, fn_800A6890);
++            if (load->readCursor == load->aramBufferEnd) load->readCursor = load->start;
++            nextARAMRequest();
++            break;
++        }
++        if (load->running == 0) {
++            if (load->state3 == 1 || load->state3 == 4) load->stateWord = 1;
++            DVDClose((Gap800A6870StreamFile*)load->block);
++            continue;
++        }
++        size = load->running < 0x8000 ? load->running : 0x8000;
++        switch ((s32)load->state3) {
++        case 0:
++            OSWaitSemaphore(waitDecompressor);
++            /* fall through */
++        case 1:
++            load->pending = size;
++            DVDReadAsyncPrio(load->block, (void*)load->readCursor, size, load->fileOffset + offset, fn_800A7A80, 2);
++            break;
++        case 2:
++            OSWaitSemaphore(waitDisc);
++            load->pending = size;
++            DVDReadAsyncPrio(load->block, (void*)load->readCursor, size, load->fileOffset + offset, fn_800A7A80, 2);
++            break;
++        case 3:
++            OSWaitSemaphore(waitDecompressor);
++            load->pending = size;
++            DCInvalidateRange((void*)load->readCursor, size);
++            ARQPostRequest(&lbl_803C6CF8.requests[load->requestIndex], 2000, 1, 0, load->aramCursor,
++                           load->readCursor, (load->pending + 31) & ~31, fn_800A68D4);
++            nextARAMRequest();
++            break;
++        }
++    }
+ }
+ 
+ // .text:0x800A7A80 size:0x54
+-void fn_800A7A80(s32 result) {
++void fn_800A7A80(s32 result, Gap800A6870CommandBlock* block) {
+     if (result == -3) {
+         lbl_803C6CF8.running = 0;
+         lbl_803C6CF8.pending = 0;
