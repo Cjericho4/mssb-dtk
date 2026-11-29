@@ -5661,8 +5661,49 @@ void fn_3_4DC14(void) {
 }
 
 // .text:0x0004E1BC size:0x47C mapped:0x8068D250
+// Sends the two fielders nearest to the ball's position 120 frames ahead after it: both in
+// action 0x12 for a CPU side, otherwise the nearest as the chaser (0xF) and the next one in
+// action 0x10. Each gives up the base or backup spot he held.
 void fn_3_4E1BC(void) {
-    return;
+    s32 nearest[2];
+    f32 second = 9999.9f;
+    f32 best = second;
+    s32 i;
+    f32 dist;
+    Fielder* f;
+
+    for (i = 0; i < 9; i++) {
+        dist = dolsqrtf2((g_Fielders[i].pos[0] - g_Ball.physicsSubstruct.futureCoordsAndDist[120].pos.x) * (g_Fielders[i].pos[0] - g_Ball.physicsSubstruct.futureCoordsAndDist[120].pos.x) +
+                         (g_Fielders[i].pos[2] - g_Ball.physicsSubstruct.futureCoordsAndDist[120].pos.z) * (g_Fielders[i].pos[2] - g_Ball.physicsSubstruct.futureCoordsAndDist[120].pos.z));
+        if (dist < best) {
+            second = best;
+            best = dist;
+            nearest[1] = nearest[0];
+            nearest[0] = i;
+        } else if (dist < second) {
+            second = dist;
+            nearest[1] = i;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        f = &g_Fielders[nearest[i]];
+        fn_3_43038(nearest[i]);
+        if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] != 0) {
+            readyFielderIfValid(nearest[i], 0x12);
+        } else if (i == 0) {
+            readyFielderIfValid(nearest[i], 0xF);
+            g_FieldingLogic.unkB0 = nearest[i];
+        } else {
+            readyFielderIfValid(nearest[i], 0x10);
+        }
+        if (f->unk18C >= 0 && f->unk18C <= 5) {
+            releaseFielderBase(nearest[i]);
+        }
+        if (f->unk18C >= 7 && f->unk18C <= 14) {
+            f->unk18C = -1;
+            f->unk1D7 = 0;
+        }
+    }
 }
 
 // .text:0x0004E638 size:0x58C mapped:0x8068D6CC
