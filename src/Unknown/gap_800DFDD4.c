@@ -11,8 +11,34 @@ void fn_800E0488(void) {
 }
 
 // .text:0x800E07E8 size:0x11C
-void fn_800E07E8(void) {
-    return;
+/* Set the dimensions, block grid, and four sub-block offsets for a video plane. */
+void fn_800E07E8(Gap800DFDD4Header* header, s32 index, u8 horizontal, u8 vertical) {
+    u16 border;
+    s32 fourRows;
+    MoviePlaneLayout* plane = &header->decoder->planes[index];
+
+    plane->hShift = horizontal == 2 ? 1 : 0;
+    plane->stride = header->width >> plane->hShift;
+    plane->vShift = vertical == 2 ? 1 : 0;
+    plane->height = header->height >> plane->vShift;
+    plane->size = plane->stride * plane->height;
+    plane->sampleStep = 2 >> plane->hShift;
+    plane->rowScale = 2 >> plane->vShift;
+    plane->count = plane->sampleStep * plane->rowScale;
+    plane->columns = header->width / (4 * horizontal);
+    plane->rows = header->height / (4 * vertical);
+    plane->borderStride = plane->columns + 2;
+    plane->borderRows = plane->rows + 2;
+    plane->sampleOffsets[0] = 0;
+    plane->sampleOffsets[3] = 1;
+    border = plane->borderStride;
+    plane->sampleOffsets[1] = border;
+    plane->sampleOffsets[2] = border + 1;
+    plane->pixelOffsets[0] = 0;
+    plane->pixelOffsets[3] = 4;
+    fourRows = plane->stride * 4;
+    plane->pixelOffsets[1] = fourRows;
+    plane->pixelOffsets[2] = fourRows + 4;
 }
 
 // .text:0x800E0904 size:0x3C4
@@ -160,11 +186,11 @@ void fn_800E2B8C(const MoviePlaneLayout* layout, MoviePlaneState* plane, u8* cur
         plane->current = current;
         plane->previous = previous;
         plane->next = next;
-        plane->rangeEnd = plane->rangeStart = layout->initialRange;
+        plane->rangeEnd = plane->rangeStart = layout->samples;
         plane->blockWidth = 8 >> layout->hShift;
         plane->blockStride = (8 >> layout->vShift) * layout->stride;
         plane->sampleStep = layout->sampleStep;
-        plane->rowStep = layout->width * layout->rowScale;
+        plane->rowStep = layout->borderStride * layout->rowScale;
         size = layout->size;
         current += size;
         previous += size;
