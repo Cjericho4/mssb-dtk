@@ -1,4 +1,11 @@
 #include "Unknown/gap_80025DDC.h"
+#include "Unknown/gap_8001196C.h"
+#include "C3/actor.h"
+#include "math.h"
+
+extern Vec lbl_800E6768;
+extern f32 lbl_803CC5E8;
+void fn_800B2DD0(GameActor* actor, ActBone* bone);
 
 // .text:0x80025DDC size:0x110
 /* Relocate the extra animation archive embedded in a character model. */
@@ -107,8 +114,68 @@ void fn_80026130(void) {
 }
 
 // .text:0x80026134 size:0x2C8
-void fn_80026134(void) {
-    return;
+/* Turn bone nine toward a world-space target, limiting the two rotations separately. */
+void fn_80026134(s32 slot, struct Vec* target) {
+    ControlExt control;
+    Mtx basis;
+    Vec forward = lbl_800E6768;
+    Vec direction, axis;
+    Quaternion pitch, rotation;
+    f32 angle, sine;
+    Gap8001196CAnim* active = g_hugeAnimStruct.slotPtrs[slot];
+    Gap8001196CAnim* anim;
+    Gap8001196CActorSlot* record;
+    GameActor* actor;
+    ActBone* bone;
+    ActBone* parent;
+    s32 index;
+
+    if (active != NULL) {
+        anim = active;
+        record = &g_hugeAnimStruct.actorEntries[active->blockIndex].slot;
+    } else {
+        anim = &g_hugeAnimStruct.slots[slot];
+        record = &g_hugeAnimStruct.actorEntries[slot].slot;
+    }
+    index = anim->boneIndices[9];
+    actor = (GameActor*)record->actor;
+    if (index == 0xFFFF) return;
+    bone = actor->boneArray[index];
+    memcpy(&control, &bone->animationCtrl, sizeof(control));
+    parent = (ActBone*)bone->branch.Parent;
+    PSMTXInverse(bone->forwardMtx, basis);
+    PSMTXMultVec(basis, target, &direction);
+    direction.x = 0.0f;
+    PSVECNormalize(&direction, &direction);
+    angle = acos(PSVECDotProduct(&forward, &direction));
+    if (angle < 0.000001f) axis.x = 1.0f;
+    else PSVECCrossProduct(&forward, &direction, &axis);
+    if (angle > 1.256637f) angle = 1.256637f;
+    angle *= 0.5f;
+    pitch.x = axis.x * sin(angle);
+    pitch.y = 0.0f;
+    pitch.z = 0.0f;
+    pitch.w = cos(angle);
+    CTRLSetQuat(&control.control, pitch.x, pitch.y, pitch.z, pitch.w);
+    CTRLBuildMatrix(&control.control, basis);
+    PSMTXConcat(parent->forwardMtx, basis, basis);
+    PSMTXInverse(basis, basis);
+    PSMTXMultVec(basis, target, &direction);
+    PSVECNormalize(&direction, &direction);
+    PSVECCrossProduct(&forward, &direction, &axis);
+    {
+        f32 yaw = acos(PSVECDotProduct(&forward, &direction));
+        if (yaw > 0.94247776f) yaw = 0.94247776f;
+        angle = yaw * lbl_803CC5E8;
+    }
+    sine = sin(angle);
+    rotation.w = cos(angle);
+    rotation.x = axis.x * sine;
+    rotation.y = axis.y * sine;
+    rotation.z = axis.z * sine;
+    PSQUATMultiply(&pitch, &rotation, &pitch);
+    CTRLSetQuat(&bone->animationCtrl.control, pitch.x, pitch.y, pitch.z, pitch.w);
+    fn_800B2DD0(actor, bone);
 }
 
 // .text:0x800263FC size:0x59C

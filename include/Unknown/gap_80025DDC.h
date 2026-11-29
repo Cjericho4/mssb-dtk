@@ -70,7 +70,8 @@ typedef struct ItemAnimationSelector {
 void fn_80025EEC(ItemAnimationSelector* selector, s32 category, s32 animation);
 void fn_80025FFC(struct ItemAnimationArchive* archive, ItemAnimationSelector* selector);
 void fn_80026130(void);
-void fn_80026134(void);
+struct Vec;
+void fn_80026134(s32 slot, struct Vec* target);
 void fn_800263FC(void);
 void fn_80026998(void);
 void fn_80026E58(void);
