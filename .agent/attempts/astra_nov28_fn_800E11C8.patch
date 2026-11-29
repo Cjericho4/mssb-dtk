@@ -1,0 +1,90 @@
+diff --git a/include/Unknown/gap_800DFDD4.h b/include/Unknown/gap_800DFDD4.h
+index b6191ca8..c8124414 100644
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -31,7 +31,7 @@ typedef struct MovieBitReader {
+ s16 fn_800E0CC8(MovieBitReader* reader);
+ void fn_800E0D60(void);
+ void fn_800E10B4(void);
+-void fn_800E11C8(void);
++void fn_800E11C8(struct MovieDecoder* decoder, s32 x, s32 y);
+ void fn_800E156C(u8* dst, s32 stride, u8 value, u8 above, u8 below, u8 left, u8 right);
+ void fn_800E1708(void);
+ void fn_800E1BB4(void);
+@@ -71,6 +71,22 @@ typedef struct MoviePlaneLayout {
+ STATIC_ASSERT(sizeof(MoviePlaneLayout) == 0x38);
+ struct MovieDecoder {
+     MoviePlaneLayout planes[3];
++    MovieHuffmanTree trees[6]; /* 0x00A8, each 0x808 bytes */
++    MovieBitReader deltas[3]; /* 0x30D8 */
++    MovieBitReader runs[3];   /* 0x3114 */
++    MovieBitReader weights[3];
++    MovieBitReader motion[2];
++    MovieBitReader motionRuns[2];
++    u8 _pad31DC[0x30];
++    MovieBitReader auxiliary[2]; /* 0x320C */
++    MovieBitReader auxiliaryRuns[2];
++    u16 basisWidth, basisHeight; /* 0x325C */
++    u8 horizontalBasis;
++    u8 basis[0x3CC6 - 0x3261];
++    s16 upperEscape, lowerEscape;
++    u8 sampleShift;
++    u8 _pad3CCB[5];
++    MovieBlockSample sampleStorage[1]; /* 0x3CD0, sized per frame */
+ };
+ typedef struct MoviePlaneState {
+     s32 offset, limit;
+diff --git a/src/Unknown/gap_800DFDD4.c b/src/Unknown/gap_800DFDD4.c
+index a161d7b7..187fc7f6 100644
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -80,8 +80,47 @@ void fn_800E10B4(void) {
+ }
+ 
+ // .text:0x800E11C8 size:0x3A4
+-void fn_800E11C8(void) {
+-    return;
++void fn_800E11C8(struct MovieDecoder* decoder, s32 x, s32 y) {
++    MoviePlaneLayout* plane = &decoder->planes[0];
++    const MovieBlockSample* row = plane->samples + x + y * plane->borderStride;
++    u8* dest = decoder->basis;
++    u16 width, height;
++    s32 mirrorX, mirrorY, padX, padY, n, i;
++    const u8* previous;
++    if (plane->columns < decoder->basisWidth) {
++        width = plane->columns;
++        mirrorX = decoder->basisWidth - width;
++        if (mirrorX > width) mirrorX = width;
++        padX = decoder->basisWidth - (width + mirrorX);
++    } else {
++        width = decoder->basisWidth;
++        mirrorX = padX = 0;
++    }
++    if (plane->rows < decoder->basisHeight) {
++        height = plane->rows;
++        mirrorY = decoder->basisHeight - height;
++        if (mirrorY > height) mirrorY = height;
++        padY = decoder->basisHeight - (height + mirrorY);
++    } else {
++        height = decoder->basisHeight;
++        mirrorY = padY = 0;
++    }
++    for (; height > 0; height--) {
++        const MovieBlockSample* p = row;
++        for (n = width; n > 0; n--) *dest++ = (p++)->sample.value >> 4;
++        for (n = mirrorX; n > 0; n--) *dest++ = (--p)->sample.value >> 4;
++        for (n = padX; n > 0; n--) *dest++ = 0;
++        row += plane->borderStride;
++    }
++    previous = dest - decoder->basisWidth;
++    for (i = mirrorY; i > 0; i--) {
++        const u8* p = previous;
++        for (n = decoder->basisWidth; n > 0; n--) *dest++ = *p++;
++        previous -= decoder->basisWidth;
++    }
++    for (i = padY; i > 0; i--) {
++        for (n = decoder->basisWidth; n > 0; n--) *dest++ = 0;
++    }
+ }
+ 
+ // .text:0x800E156C size:0x19C
