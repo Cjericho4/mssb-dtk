@@ -7,7 +7,7 @@ void fn_8003AC90(void);
 
 void fn_8001196C(void);
 void fn_80011A60(void);
-void fn_80011B64(void);
+void fn_80011B64(s32 slot);
 void fn_80011BE4(void);
 void fn_80011CA8(void);
 void fn_800126EC(void);
@@ -34,11 +34,12 @@ typedef struct Gap8001196CStadiumObj {
     /* 0x04 */ u8* unk4;                     /* selected part of the file (word lbl_803CB7C4[3]) */
     u8 _pad8[0x28];
     /* 0x30 */ u8* unk30;                    /* extra block of the character .gpc when the entry is reused (fn_8001500C) */
-    u8 _pad34[0x29];
+    u8 _pad34[0x28];
+    /* 0x5C */ s8 attachmentState;           /* -2 when released */
     /* 0x5D */ u8 unk5D;
     u8 _pad5E[2];
     /* 0x60 */ u8 index0;                    /* charID (stadium objects) / actor-entry index (sub-items) */
-    /* 0x61 */ u8 index1;                    /* slot (stadium objects) */
+    /* 0x61 */ s8 index1;                    /* slot (stadium objects) */
     u8 _pad62[2];
 } Gap8001196CStadiumObj;                     /* 0x64 */
 STATIC_ASSERT(sizeof(Gap8001196CStadiumObj) == 0x64);

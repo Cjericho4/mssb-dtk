@@ -12,8 +12,26 @@ void fn_80011A60(void) {
 }
 
 // .text:0x80011B64 size:0x80
-void fn_80011B64(void) {
-    return;
+/* Release a slot's stadium and bat/glove attachments without freeing the animation slot. */
+void fn_80011B64(s32 slot) {
+    Gap8001196CStadiumObj* stadium;
+    Gap8001196CSubItemEntry* pair;
+    if (g_hugeAnimStruct.slotPtrs[slot] != NULL) {
+        stadium = g_hugeAnimStruct.slotPtrs[slot]->stadiumObj;
+        if (stadium != NULL) {
+            stadium->index1 = -1;
+            stadium->attachmentState = -2;
+            g_hugeAnimStruct.slotPtrs[slot]->stadiumObj = NULL;
+        }
+        pair = g_hugeAnimStruct.slotPtrs[slot]->subItems;
+        if (pair != NULL) {
+            pair->prevSlotKind = pair->slotKind;
+            pair->slotKind = -1;
+            pair->obj0.attachmentState = -2;
+            pair->obj1.attachmentState = -2;
+            g_hugeAnimStruct.slotPtrs[slot]->subItems = NULL;
+        }
+    }
 }
 
 // .text:0x80011BE4 size:0xC4
