@@ -189,6 +189,107 @@ void fn_80048764(void) {
 }
 
 // .text:0x80048820 size:0x3CC
-void fn_80048820(void) {
-    return;
+/* Scroll the debug menu, edit the current value at the selected speed, and dispatch its button action. */
+s32 fn_80048820(ChallengeScript* menu, u16 buttons, u16 held, u16 pressed, u8 axis) {
+    ChallengeScriptEntry* entry;
+    s32 speed;
+    s32 visible;
+    if (axis >= 145) speed = 2;
+    else if (axis >= 80) speed = 1;
+    else speed = 0;
+    visible = menu->count < menu->kind ? menu->count : menu->kind;
+    if (pressed & 8) {
+        menu->timer--;
+        if (menu->enabled) {
+            if (menu->timer < 0) {
+                menu->timer += menu->count;
+                menu->state = menu->count - visible;
+            }
+            if (menu->timer < menu->state) menu->state = menu->timer;
+        } else {
+            if (menu->timer < 0) menu->timer = 0;
+            if (menu->timer < menu->state) menu->state = menu->timer;
+        }
+    } else if (pressed & 4) {
+        menu->timer++;
+        if (menu->enabled) {
+            if (menu->timer >= menu->count) {
+                menu->timer -= menu->count;
+                menu->state = 0;
+            }
+            while (menu->timer - menu->state >= visible) menu->state++;
+        } else {
+            if (menu->timer >= menu->count) menu->timer = menu->count - 1;
+            while (menu->timer - menu->state >= visible) menu->state++;
+        }
+    } else if (pressed & 1) {
+        s32 delta;
+        ChallengeScriptEntry* item = menu->entries + menu->timer;
+        delta = -item->steps[speed];
+        if (item->value != NULL) {
+            switch ((s32)item->unk0) {
+            case 2:
+                delta += *(s8*)item->value;
+                if (delta < item->minimum) delta = item->minimum;
+                *(s8*)item->value = delta;
+                break;
+            case 3: case 4: case 5:
+                delta += *(u8*)item->value;
+                if (delta < item->minimum) delta = item->minimum;
+                *(u8*)item->value = delta;
+                break;
+            case 6: case 7: case 8:
+                break;
+            default:
+                delta += *item->value;
+                if (delta < item->minimum) delta = item->minimum;
+                *item->value = delta;
+                break;
+            }
+        }
+    } else if (pressed & 2) {
+        s32 delta;
+        ChallengeScriptEntry* item = menu->entries + menu->timer;
+        delta = item->steps[speed];
+        if (item->value != NULL) {
+            switch ((s32)item->unk0) {
+            case 2:
+                delta += *(s8*)item->value;
+                if (delta > item->maximum) delta = item->maximum;
+                *(s8*)item->value = delta;
+                break;
+            case 3: case 4: case 5:
+                delta += *(u8*)item->value;
+                if (delta > item->maximum) delta = item->maximum;
+                *(u8*)item->value = delta;
+                break;
+            case 6: case 7: case 8:
+                break;
+            default:
+                delta += *item->value;
+                if (delta > item->maximum) delta = item->maximum;
+                *item->value = delta;
+                break;
+            }
+        }
+    }
+    entry = &menu->entries[menu->timer];
+    if (entry->select != NULL) {
+        if (entry->value != NULL) {
+            if (pressed & entry->buttons) return entry->select(menu, pressed);
+        } else {
+            switch ((s32)entry->unk0) {
+            case 6:
+                if (buttons & entry->buttons) return entry->select(menu, buttons);
+                break;
+            case 7:
+                if (held & entry->buttons) return entry->select(menu, held);
+                break;
+            case 8:
+                if (pressed & entry->buttons) return entry->select(menu, pressed);
+                break;
+            }
+        }
+    }
+    return 0;
 }
