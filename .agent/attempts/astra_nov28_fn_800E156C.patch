@@ -1,0 +1,68 @@
+diff --git a/include/Unknown/gap_800DFDD4.h b/include/Unknown/gap_800DFDD4.h
+index b6191ca8..d718435e 100644
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -32,6 +32,7 @@ s16 fn_800E0CC8(MovieBitReader* reader);
+ void fn_800E0D60(void);
+ void fn_800E10B4(void);
+ void fn_800E11C8(void);
++extern u8 lbl_80328DA0[512];
+ void fn_800E156C(u8* dst, s32 stride, u8 value, u8 above, u8 below, u8 left, u8 right);
+ void fn_800E1708(void);
+ void fn_800E1BB4(void);
+diff --git a/src/Unknown/gap_800DFDD4.c b/src/Unknown/gap_800DFDD4.c
+index a161d7b7..41e27f88 100644
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -85,12 +85,47 @@ void fn_800E11C8(void) {
+ }
+ 
+ // .text:0x800E156C size:0x19C
+-/* FAKEMATCH: retain calls until the movie block operation is recovered. */
+-#pragma dont_inline on
++/* Interpolate the sixteen pixels in a block from its four neighboring samples. */
+ void fn_800E156C(u8* dst, s32 stride, u8 value, u8 above, u8 below, u8 left, u8 right) {
+-    return;
++    s32 base = (value + 128) * 8 + 4;
++    s32 center2 = value * 2;
++    s32 vertical = above - below;
++    s32 horizontal = left - right;
++    s32 topLeft = above + left - center2;
++    s32 topRight = above + right - center2;
++    s32 gradientSum = vertical + horizontal;
++    s32 gradientDiff = vertical - horizontal;
++    s32 upperLeft = base + gradientSum;
++    s32 bottomRight = below + right - center2;
++    s32 aboveLeft = above - left;
++    s32 aboveRight = above - right;
++    s32 upperRight = base + gradientDiff;
++    s32 bottomLeft = left + below - center2;
++    s32 lowerLeft = base - gradientDiff;
++    s32 belowLeft = below - left;
++    s32 belowRight = below - right;
++    s32 lowerRight = base - gradientSum;
++
++    dst[0] = lbl_80328DA0[(topLeft + upperLeft) >> 3];
++    dst[1] = lbl_80328DA0[(aboveLeft + upperLeft) >> 3];
++    dst[2] = lbl_80328DA0[(aboveRight + upperRight) >> 3];
++    dst[3] = lbl_80328DA0[(topRight + upperRight) >> 3];
++    dst += stride;
++    dst[0] = lbl_80328DA0[(upperLeft - aboveLeft) >> 3];
++    dst[1] = lbl_80328DA0[(base - bottomRight) >> 3];
++    dst[2] = lbl_80328DA0[(base - bottomLeft) >> 3];
++    dst[3] = lbl_80328DA0[(upperRight - aboveRight) >> 3];
++    dst += stride;
++    dst[0] = lbl_80328DA0[(lowerLeft - belowLeft) >> 3];
++    dst[1] = lbl_80328DA0[(base - topRight) >> 3];
++    dst[2] = lbl_80328DA0[(base - topLeft) >> 3];
++    dst[3] = lbl_80328DA0[(lowerRight - belowRight) >> 3];
++    dst += stride;
++    dst[0] = lbl_80328DA0[(bottomLeft + lowerLeft) >> 3];
++    dst[1] = lbl_80328DA0[(belowLeft + lowerLeft) >> 3];
++    dst[2] = lbl_80328DA0[(belowRight + lowerRight) >> 3];
++    dst[3] = lbl_80328DA0[(bottomRight + lowerRight) >> 3];
+ }
+-#pragma dont_inline off
+ 
+ // .text:0x800E1708 size:0x4AC
+ void fn_800E1708(void) {
