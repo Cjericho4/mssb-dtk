@@ -150,5 +150,10 @@ Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ k
 * fn_3_58870 (1504): resets all nine fielders and g_FieldingLogic, about 120 stores in a fixed
   order; needs many Fielder / FieldingLogic fields that are still padding, plus g_Minigame
   0x18D8 / 0x18F4.. / 0x1904. Straightforward but long.
+* fn_3_4197C: `best = 999.9f` as a statement and `bestIdx` declared after `f` change nothing
+  (still 90 lines, bestIdx in r0).
+* fn_3_39858 (1388): two g_FieldingLogic bases (r30 and r31, so part of it is an inline), s16
+  table entries of lbl_3_data_484C converted to float with a max, a loop over lbl_3_bss_170
+  with fn_3_9FCF8, then two mirrored blocks of readyFielderIfValid(.., 0x18 / 0xC / 0x15).
 * `RUNNING_LOGIC_PAD->unk_0xE` in rep_AC8.h is a local view because gap_9CD90.h belongs to
   another unit and the gate's scope check rejects edits to it (issue filed).
