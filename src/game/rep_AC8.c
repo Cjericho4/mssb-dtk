@@ -3667,53 +3667,31 @@ set:
     f->unk201 = 0;
 }
 
-// .text:0x0003AE34 size:0x53C mapped:0x80679EC8
-void fn_3_3AE34(void) {
-    return;
+// Points a manually controlled fielder where the stick points (-1 = no input while the stick
+// is locked) and cancels the sprint charge on the 0x200 input or in the sprint tutorial.
+static inline void steerFielderWithStick(Fielder* f) {
+    s32 stick = lbl_3_bss_170[0];
+
+    if (g_FieldingLogic.unk10E != 0) {
+        stick = -1;
+    }
+    f->unk19E = stick;
+    if (g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam] == 0 && stick >= 0 && f->unk1A0 > 10) {
+        g_FieldingLogic.unkCC = -1;
+    }
+    if (stick >= 0 && g_FieldingLogic.unk70->unk1A != 3 && g_FieldingLogic.unk70->unk1A != 4) {
+        if (g_FieldingLogic.unk14A & 0x200) {
+            g_FieldingLogic.unk70->unkC = 0;
+        }
+        if (ACTIVE_TUTORIAL && g_Practice.practice_fielding_enableSprinting != 0) {
+            g_FieldingLogic.unk70->unkC = 0;
+        }
+    }
 }
 
-// .text:0x0003B370 size:0x3F4 mapped:0x8067A404
-// Action handler for a fielder under manual control: steers it with the stick (unless the
-// stick is locked), drops the chase once the ball is thrown or dead, and frees its base when
-// it has moved more than 3 units away from it.
-void fn_3_3B370(s32 idx) {
-    Fielder* f = &g_Fielders[idx];
-    s32 stick;
-
-    if (g_Minigame.GameMode_MiniGame != 5 && g_Minigame.GameMode_MiniGame != 6 && g_Ball.framesSinceHit <= 0) {
-        return;
-    }
-    switch (fn_3_53130(idx)) {
-    case 1:
-        break;
-    case 2:
-        return;
-    default:
-        stick = lbl_3_bss_170[0];
-        if (g_FieldingLogic.unk10E != 0) {
-            stick = -1;
-        }
-        f->unk19E = stick;
-        if (g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam] == 0 && stick >= 0 && f->unk1A0 > 10) {
-            g_FieldingLogic.unkCC = -1;
-        }
-        if (stick >= 0 && g_FieldingLogic.unk70->unk1A != 3 && g_FieldingLogic.unk70->unk1A != 4) {
-            if (g_FieldingLogic.unk14A & 0x200) {
-                g_FieldingLogic.unk70->unkC = 0;
-            }
-            if (ACTIVE_TUTORIAL && g_Practice.practice_fielding_enableSprinting != 0) {
-                g_FieldingLogic.unk70->unkC = 0;
-            }
-        }
-        fn_3_3A584(idx);
-        break;
-    }
-    if (g_Minigame.GameMode_MiniGame == 5 || g_Minigame.GameMode_MiniGame == 6) {
-        return;
-    }
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        return;
-    }
+// Once the ball has been thrown or is dead, takes the fielder off the chase (action 0xB when he
+// was heading for spot 6, else 0xC) and clears the chaser.
+static inline void dropChaseAfterThrow(s32 idx, Fielder* f) {
     if (g_Ball.ballState != 0 && g_Ball.ballState != 3) {
         if (f->unk18C == 6) {
             readyFielderIfValid(idx, 0xB);
@@ -3727,9 +3705,111 @@ void fn_3_3B370(s32 idx) {
         }
         g_FieldingLogic.unkB0 = -1;
     }
+}
+
+// Frees the base a fielder was covering once he is more than 3 units away from it.
+static inline void releaseBaseIfFar(s32 idx, Fielder* f) {
     if (f->unk18C >= 0 && f->unk18C <= 3 && f->unkA8[f->unk18C] > 3.0f) {
         releaseFielderBase(idx);
     }
+}
+
+// .text:0x0003AE34 size:0x53C mapped:0x80679EC8
+// Action handler for the fielder running to the ball: starts him on his route once his
+// reaction delay is over, hands him to manual stick control after that, and stops a fielder
+// who is not the chaser when the chaser is about to make the play.
+void fn_3_3AE34(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    s32 chaser;
+    Fielder* c;
+
+    if (g_Ball.framesSinceHit <= 0) {
+        return;
+    }
+    if (f->unk1FF == 0) {
+        f->unk201 = 0;
+        if (g_FieldingLogic.unkB6 == idx && idx >= 6 && idx <= 8) {
+            f->unk201 = 1;
+        }
+        f->unk1FF = 1;
+    }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE &&
+        g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BATTING) {
+        return;
+    }
+    switch (fn_3_53130(idx)) {
+    case 1:
+        break;
+    case 2:
+        return;
+    default:
+        if (f->unk1FF == 1) {
+            if (g_Ball.framesSinceHit == f->unk1D2) {
+                fn_3_447C4(idx);
+            }
+            if (f->unk252 != 0) {
+                fn_3_261E8(idx);
+                f->unk1A2 = 0;
+                f->unk1FF = 2;
+            } else {
+                fn_3_433E0(idx);
+            }
+            fn_3_3ACC0(idx);
+        } else {
+            if (f->unk1FF == 2) {
+                g_FieldingLogic.unk139 = 0;
+            }
+            steerFielderWithStick(f);
+            fn_3_3A584(idx);
+        }
+        break;
+    }
+    dropChaseAfterThrow(idx, f);
+    releaseBaseIfFar(idx, f);
+    chaser = g_FieldingLogic.unkB0;
+    if (chaser == idx) {
+        return;
+    }
+    c = &g_Fielders[chaser];
+    if (g_Ball.framesSinceHit < lbl_3_data_484C.unk0) {
+        return;
+    }
+    if (g_FieldingLogic.unk139 != 0) {
+        return;
+    }
+    if ((c->unk256 == 1 && f->unk84[chaser] < 15.0f) || (c->unk252 != 0 && c->unk_25B == 0)) {
+        stopFielder(idx);
+    }
+}
+
+// .text:0x0003B370 size:0x3F4 mapped:0x8067A404
+// Action handler for a fielder under manual control: steers it with the stick (unless the
+// stick is locked), drops the chase once the ball is thrown or dead, and frees its base when
+// it has moved more than 3 units away from it.
+void fn_3_3B370(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+
+    if (g_Minigame.GameMode_MiniGame != 5 && g_Minigame.GameMode_MiniGame != 6 && g_Ball.framesSinceHit <= 0) {
+        return;
+    }
+    switch (fn_3_53130(idx)) {
+    case 1:
+        break;
+    case 2:
+        return;
+    default:
+        steerFielderWithStick(f);
+        fn_3_3A584(idx);
+        break;
+    }
+    if (g_Minigame.GameMode_MiniGame == 5 || g_Minigame.GameMode_MiniGame == 6) {
+        return;
+    }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+        return;
+    }
+    dropChaseAfterThrow(idx, f);
+    releaseBaseIfFar(idx, f);
 }
 
 // .text:0x0003B764 size:0x238 mapped:0x8067A7F8
