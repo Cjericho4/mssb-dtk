@@ -1145,8 +1145,46 @@ void fn_3_2EA24(void) {
 }
 
 // .text:0x0002EA88 size:0x43C mapped:0x8066DB1C
-void fn_3_2EA88(s32 idx) {
-    return;
+// Per-frame minigame fielding for the player in the given slot: clears the stick history and
+// inputs, starts or runs that player's fielder action, then steps the fielders.
+void fn_3_2EA88(s32 slot) {
+    s32 idx = g_Minigame.minigameFielderIndex[slot];
+    Fielder* f = &g_Fielders[idx];
+    s32 i;
+
+    for (i = 19; i > 0; i--) {
+        lbl_3_bss_170[i] = -1;
+    }
+    g_FieldingLogic.unk148 = 0;
+    g_FieldingLogic.unk14A = 0;
+    g_FieldingLogic.unk14C = 0;
+    if (g_Minigame.GameMode_MiniGame == 5) {
+        if (f->unk1D3 == 0 || f->unk1D3 == 9) {
+            readyFielderIfValid(idx, 0xF);
+        }
+    } else {
+        if (g_Ball.framesSinceHit <= 0) {
+            return;
+        }
+        g_Minigame.minigameRelatedIndex = idx;
+        g_Minigame._1922 = slot;
+        if (g_Ball.framesSinceHit == 1) {
+            fn_3_4FB34(idx);
+            fn_3_447C4(idx);
+            readyFielderIfValid(idx, 0x1A);
+            /* FAKEMATCH: goto keeps one copy of the fielder step shared by both paths. */
+            goto step;
+        }
+    }
+    fn_3_57BB4();
+    fn_3_55EEC(idx);
+    lbl_3_data_3C40.actions[g_Fielders[idx].unk1D3].update(idx);
+    fn_3_55CC4(idx);
+    if (g_Minigame.framesSincePanelHit != 0) {
+        readyFielderIfValid(idx, 0x1C);
+    }
+step:
+    updateFielders();
 }
 
 // .text:0x0002EEC4 size:0x5C0 mapped:0x8066DF58
@@ -4962,7 +5000,7 @@ void fn_3_4F504(void) {
 }
 
 // .text:0x0004FB34 size:0xD64 mapped:0x8068EBC8
-void fn_3_4FB34(void) {
+void fn_3_4FB34(s32 idx) {
     return;
 }
 
