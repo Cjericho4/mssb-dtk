@@ -576,8 +576,24 @@ BOOL fn_80014E50(s32 charID) {
 }
 
 // .text:0x80014F40 size:0xCC
-void fn_80014F40(void) {
-    return;
+/* Transfer the character's fielder model (track 1) into the cache for practice. */
+BOOL fn_80014F40(s32 charID) {
+    s32 track;
+    if (charID < 0) return TRUE;
+    if (g_hugeAnimStruct.fielderModelLoadState <= 1) {
+        track = charID * SUBFILE_TRACKS + 1;
+        if (lbl_803C6CF8.allowLoad != 1) {
+            g_hugeAnimStruct.fielderModelLoadState = 1;
+            return FALSE;
+        }
+        ARAMTransfer(&lbl_803CB790[track], g_hugeAnimStruct.cachedFielderData, 0, NULL);
+        g_hugeAnimStruct.fielderModelLoadState = 2;
+    } else if (lbl_803C6CF8.allowLoad == 1) {
+        g_hugeAnimStruct.cachedFielderCharID = charID;
+        g_hugeAnimStruct.fielderModelLoadState = 0;
+        return TRUE;
+    }
+    return FALSE;
 }
 
 /* fn_8001500C -- per-slot load state machine for the batter and runner slots (game side).
