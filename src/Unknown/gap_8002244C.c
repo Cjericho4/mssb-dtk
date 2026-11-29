@@ -477,12 +477,25 @@ GameActor* f_InitActorWithLayout(ActLayout* layout, ActMemBlock* mem) {
 }
 #pragma dont_inline off
 
-#pragma dont_inline on
 // .text:0x8002360C size:0x2D4
-void BuildBoneSkinOrientationMatrix(ActBone* root, Mtx m) {
-    return;
+/* Build the inverse bind pose for each bone in this sibling chain and its children. */
+void BuildBoneSkinOrientationMatrix(ActBone* bone, Mtx parent) {
+    Mtx local;
+    Mtx world;
+
+    for (; bone != NULL; bone = (ActBone*)bone->branch.Next) {
+        if (bone->inheritanceFlag == 1) {
+            CTRLBuildMatrix(&bone->orientationCtrl.control, local);
+            PSMTXConcat(parent, local, world);
+            PSMTXInverse(world, bone->orientationInvMtx);
+        } else {
+            CTRLBuildInverseMatrix(&bone->orientationCtrl.control, bone->orientationInvMtx);
+        }
+        if (bone->branch.Children != NULL) {
+            BuildBoneSkinOrientationMatrix((ActBone*)bone->branch.Children, world);
+        }
+    }
 }
-#pragma dont_inline off
 
 // .text:0x800238E0 size:0xBC
 void fn_800238E0(struct Gap8001196CActorEntry* entries, s32 index, s32 actorID, struct Gap8001196CActLayout* layout) {
