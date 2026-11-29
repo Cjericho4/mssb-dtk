@@ -1308,7 +1308,7 @@ void animationInitializationRunnerRelated(int mode) {
         HUGE_U32(0x2C8C) = base;
         HUGE_U32(0x2D64) = size;
         for (slot = 0; slot < 9; slot++) {
-            HUGE_U32(0xC0C + slot * OBJECT_SLOT_STRIDE) = base;
+            *(u32*)((u8*)&hugeAnimStruct + slot * OBJECT_SLOT_STRIDE + 0xC0C) = base;
             base += bUp;
         }
         HUGE_U32(0x2268) = base;
@@ -3394,15 +3394,15 @@ void fn_8001A3FC(int mode) {
     lbl_803CBC34[3] = 0;
     lbl_803CBC34[4] = count = i = 1;
     for (; i < 13; i++) {
-        lbl_80118220[i * 0x64 + 0x61] = -2;
+        ((s8*)lbl_80118220)[i * 0x64 + 0x61] = -2;
     }
     if (count != 0) {
         maxSize = maxListedFileSize();
         pool = _OSAllocFromHeap(0x20, (maxSize + 0x1F) & ~0x1F);
         *(u8**)lbl_80118220 = pool;
         lbl_803CBC30 = pool;
-        lbl_80118220[0x61] = 0xFF;
-        lbl_80118220[0x60] = 0xFF;
+        ((s8*)lbl_80118220)[0x61] = -1;
+        ((s8*)lbl_80118220)[0x60] = -1;
     }
     fn_800145F8(mode);
     hugeAnimStruct.modelEntries = fn_80023AA4();
@@ -4238,6 +4238,8 @@ void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
 }
 
 
+BOOL fn_80011CA8(void* objPtr, s32 kind, s32 seq);
+
 void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor) {
     f32 blend = lbl_803CC4B8;
     ModelAnimObject* obj = hugeAnimStruct.objects[index];
@@ -4815,6 +4817,8 @@ void fn_8001AB10(StadiumModel* model, Mtx camera) {
 }
 
 extern f32 lbl_803CC4D0;
+
+void characterAndBallDisplayRelated(ActorObjectEntry* entry, u16 buffer, u16 slot, ActorLayout* layout, void* anim, int arg5);
 
 void fn_80017814(u8* rec, s32 slot, s32 mode, void (*callback)(u8*)) {
     ActorObjectEntry* entry = &hugeAnimStruct.actorTable->entries[slot];

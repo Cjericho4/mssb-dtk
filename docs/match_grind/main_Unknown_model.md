@@ -43,11 +43,11 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80017340 | pending | 98.09 |
 | fn_8001758C | pending | 92.06 |
 | fn_800177B4 | pending | 99.00 |
-| fn_80017814 | pending | 92.88 |
+| fn_80017814 | pending | 95.48 |
 | fn_80017D28 | matched | 100.00 |
 | fn_80017DBC | matched | 100.00 |
 | setupAnimationModelMemory | pending | 85.74 |
-| animationInitializationRunnerRelated | pending | 84.68 |
+| animationInitializationRunnerRelated | pending | 85.10 |
 | fn_800188C0 | matched | 100.00 |
 | fn_800189B8 | matched | 100.00 |
 | fn_800189E4 | matched | 100.00 |
@@ -58,7 +58,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80019A60 | matched | 100.00 |
 | fn_80019C00 | pending | 99.55 |
 | fn_8001A25C | matched | 100.00 |
-| fn_8001A3FC | exhausted | 98.61 |
+| fn_8001A3FC | exhausted | 98.62 |
 | challengeMapRelated | matched | 100.00 |
 | fn_8001AAA4 | matched | 100.00 |
 | fn_8001AAF0 | matched | 100.00 |
@@ -152,7 +152,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_80017DBC | matched | 100.00 |
 | fn_80018B74 | pending | 97.50 |
 | fn_80017098 | pending | 98.15 |
-| fn_8001A3FC | exhausted | 98.61 |
+| fn_8001A3FC | exhausted | 98.62 |
 | fn_8001C234 | matched | 100.00 |
 | fn_8001E488 | matched | 100.00 |
 | fn_80014A18 | pending | 99.98 |
@@ -169,7 +169,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_8001500C | pending | 96.83 |
 | fn_8001AB10 | pending | 94.64 |
 | fn_80015468 | pending | 99.98 |
-| fn_80017814 | pending | 56.21 |
+| fn_80017814 | pending | 95.48 |
 | fn_80019C00 | pending | 99.55 |
 | fn_8001D2D4 | pending | 97.79 |
 | fn_80018DEC | pending | 90.37 |
@@ -1022,6 +1022,52 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   not started: step 3 for animationInitializationRunnerRelated; step 4 (scan for int-to-float conversions after calls, i.e.
       missing prototypes); step 5 (the later small fixes on fn_8001A3FC, somethingFileHandlingLoadingRelated, fn_80017814:
       s8 marker stores, objects[i] views, single-exit inlines, declaration order, int parameters).
+
+## animationInitializationRunnerRelated [O1 re-pass] (1616 bytes target, 1648 ours; 84.68% -> 85.10%, unit 95.54% -> 95.55%)
+  The carving was already a running cursor (`base += bUp / aUp`).
+  [1] the nine-slot carve written per slot as *(u32*)((u8*)&hugeAnimStruct + slot * OBJECT_SLOT_STRIDE + 0xC0C) -> 85.10% (1648)
+  tried, worse: the 13-slot clear in the same per-slot form (78.05 alone, 80.70 with [1], 1580 / 1612 bytes), the slot counter
+      as int / u32 with [1] (82.36).
+  remaining (32 bytes over): the target fully unrolls the nine-slot carve and splits the 13-slot clear into 12 straight
+      stores plus a remainder loop (see the first entry).
+
+## Re-pass step 4 [O1] (missing-prototype scan)
+  Method: compiled model.c by hand with -requireprotos. Calls with no prototype in scope: returnsCurrentMode, initActorArray,
+  stadiumCollisionRelated, characterAndBallDisplayRelated, setScissorAndProjection, minigamesGXStuff, fn_8003AC90, and
+  fn_80011CA8 (called by fn_8001BA44 before its definition). None returns a float, so there are no int-to-float conversions;
+  the one that mattered is an argument-type case:
+  fn_80017814 [O1 re-pass]: 92.88% -> 95.48%. characterAndBallDisplayRelated takes u16 buffer / slot (include/Unknown/objinit.h);
+      without the prototype `(s8)rec[0x255]` and `(u16)slot` were passed unconverted. Declared it just above fn_80017814 with
+      objinit.h's exact signature (including the header itself clashes with model.c's local fn_800238E0 extern).
+  fn_80011CA8 declared ahead of fn_8001BA44 (no codegen change).
+  The others: their headers are codegen-neutral (File_0x8005268c.h, File_0x80023b04.h, File_0x8004ad54.h,
+      particle_effects.h), make things worse (File_0x80052694.h: fn_8001E784 97.94 -> 97.78) or clash with local externs
+      (File_0x8003a688.h); left implicit.
+
+## fn_8001A3FC [O1 re-pass] (692 bytes, size exact; 98.61% -> 98.62%)
+  [1] the -2 effect markers and the first buffer's 0x60 / 0x61 markers written through (s8*) (target li -2 / li -1) -> 98.62%
+  tried, worse: the record-loop markers (flags / pool+0x257) through (s8*) as well (92.05, 700 bytes; all markers: 91.89, 684),
+      `i = 1` hoisted above the clears (98.06), the chain as `i = count = 1` (87.30), maxSize declared before i (same).
+  This is the function that blocks the HA_SLOTS.flags s8 lead: its record loop does not tolerate s8 stores in any form tried.
+
+## somethingFileHandlingLoadingRelated [O1 re-pass] (95.51%, unchanged)
+  The remaining difference: the target stores the three archive pointers to sources[0] and then reloads them from memory
+  (lwz 0x2DA0 / 0x2DA4 / 0x2DA8) before the calls; ours forwards the stored values (two `mr`s, 4 bytes short).
+  tried, no gain: the stores through a (void**) / (u32*) view of sources[0] or a 3-pass loop (95.43 local, same as baseline),
+      the stores or the loads through a PMModelSource* local (same), volatile reloads (94.62, 700 bytes: the loads move up).
+  None of the step-5 levers (s8 markers, objects[i] views, single-exit inlines, declaration order, int parameters) applies here.
+
+## fn_80017814 [O1 re-pass, step 5] (95.48%, unchanged after the step-4 prototype fix)
+  Remaining: prologue scheduling (the target loads rec+8 before computing the entry pointer, so every register after it is
+  renumbered) and the bone-map loop's i*4 counter (target `mr r4, r5` copy of i's 0; ours a fresh `li r4, 0`).
+  tried, no gain: header declared before entry, entry assigned after the header load, the entry in byte-offset form (all 95.44
+      local, same as baseline); the bone array indexed as (*(u16***)(actor + 0x18))[i] or through actor->boneArray (same);
+      boneCount as s32 (same), u16 i (93.65), the count read in the loop condition (92.88), boneCount read after the memset (94.16).
+
+## Re-pass summary (2026-11, steps 1-5 done)
+  gains: fn_80019C00 99.51 -> 99.55, fn_80018DEC 80.11 -> 90.37, fn_800145F8 87.85 -> 99.70, fn_80014204 80.71 -> 95.99,
+      animationInitializationRunnerRelated 84.68 -> 85.10, fn_80017814 92.88 -> 95.48 (missing prototype), fn_8001A3FC
+      98.61 -> 98.62. No change: fn_8001E784 (dedupe only), fn_8001BA44, fn_8001BE50, somethingFileHandlingLoadingRelated.
 
 ## Findings
 - [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,
