@@ -330,6 +330,27 @@ static void SetupITD(DSPvoice *dsp_vptr, u8 pan)
   dsp_vptr->changed[0] |= 0x200;
 }
 
+// Mark just the filter state or coefficients that changed on this DSP voice.
+void hwSetFilter(u32 v, u8 mode, u16 coefA, u16 coefB) {
+  DSPvoice* voice = &dspVoice[v];
+
+  if (!voice->filterEnabled) {
+    if (mode == 1) {
+      voice->filterEnabled = 1;
+      voice->filterCoefA = coefA;
+      voice->filterCoefB = coefB;
+      voice->changed[0] |= 0xC00;
+    }
+  } else if (mode == 1) {
+    voice->filterCoefA = coefA;
+    voice->filterCoefB = coefB;
+    voice->changed[0] |= 0x800;
+  } else {
+    voice->filterEnabled = 0;
+    voice->changed[0] |= 0x400;
+  }
+}
+
 void hwSetITDMode(u32 v, u8 mode)
 {
   if (!mode)
