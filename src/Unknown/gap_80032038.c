@@ -77,8 +77,36 @@ void fn_80032284(Gap80032038Vec* position) {
 }
 
 // .text:0x800324EC size:0x3F4
-void fn_800324EC(void) {
-    return;
+void fn_800324EC(u16 bone, s32 first, s32 second, void* secondaryEffect) {
+    u32 colors[32];
+    Gap80032038Vec position;
+    Gap80032038Vec other;
+    Gap80032038Spawn* params;
+    u32 i;
+
+    if (first < 0 || first >= 13 || g_hugeAnimStruct.slots[first] == NULL) {
+        return;
+    }
+    getAnimRelatedCoordinates(first, bone, &position);
+    if (second >= 0 && second < 13 && g_hugeAnimStruct.slots[second] != NULL) {
+        getAnimRelatedCoordinates(second, bone, &other);
+        PSVECSubtract(&other, &position, &other);
+        PSVECScale(&other, 0.5f, &other);
+        PSVECAdd(&position, &other, &position);
+    }
+    other.x = lbl_8017FFE0[0][3];
+    other.y = lbl_8017FFE0[1][3];
+    other.z = lbl_8017FFE0[2][3];
+    colors[0] = (lbl_800F787C.red << 24) | (lbl_800F787C.green << 16) | (lbl_800F787C.blue << 8) | 255;
+    for (i = 1; i < 32; i++) {
+        colors[i] = colors[0];
+    }
+    params = &lbl_800F787C;
+    params->resource = lbl_803CBD0C;
+    spawnWhiteSprite(&position, params);
+    if (secondaryEffect != NULL) {
+        fn_8002A1CC(&position, secondaryEffect);
+    }
 }
 
 // .text:0x800328E0 size:0x7EC

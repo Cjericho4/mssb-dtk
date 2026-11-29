@@ -75,7 +75,8 @@ typedef struct Gap80032038Spawn {
     s32 sizeStep;
     s32 alpha;
     s32 lifetime;
-    s32 remaining[11];
+    s32 remaining[8];
+    u32 red, green, blue;
 } Gap80032038Spawn;
 STATIC_ASSERT(sizeof(Gap80032038Spawn) == 0x44);
 extern Gap80032038Spawn lbl_800F787C;
@@ -87,7 +88,16 @@ extern s32 lbl_803CBD0C;
 s32 fn_80032038(Gap80032038SortEntry* a, Gap80032038SortEntry* b);
 void fn_80032064(Gap80032038Vec* position, void* secondaryEffect);
 void fn_80032284(Gap80032038Vec* position);
-void fn_800324EC(void);
+typedef struct Gap80032038AnimSlots {
+    u8 _pad0[0x2C50];
+    void* slots[13];
+} Gap80032038AnimSlots;
+extern Gap80032038AnimSlots g_hugeAnimStruct;
+BOOL getAnimRelatedCoordinates(s32 slot, s32 bone, Gap80032038Vec* position);
+void PSVECSubtract(const Gap80032038Vec* a, const Gap80032038Vec* b, Gap80032038Vec* out);
+void PSVECAdd(const Gap80032038Vec* a, const Gap80032038Vec* b, Gap80032038Vec* out);
+void PSVECScale(const Gap80032038Vec* v, f32 scale, Gap80032038Vec* out);
+void fn_800324EC(u16 bone, s32 first, s32 second, void* secondaryEffect);
 void fn_800328E0(void);
 void fn_800330CC(s32 count, u32 color, Gap80032038Vec* position, Gap80032038Vec* direction, s32 frames, s32 resource, f32 speed, f32 size);
 void fn_800332B8(void);
