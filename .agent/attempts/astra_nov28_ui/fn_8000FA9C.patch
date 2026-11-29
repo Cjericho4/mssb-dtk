@@ -1,0 +1,84 @@
+diff --git a/include/Unknown/gap_8000F8F4.h b/include/Unknown/gap_8000F8F4.h
+index aa5393fa..e3e1778d 100644
+--- a/include/Unknown/gap_8000F8F4.h
++++ b/include/Unknown/gap_8000F8F4.h
+@@ -78,7 +78,8 @@ extern s32 lbl_803CBC18;
+ void fn_8000F8F4(Gap8000F8F4Range* range);
+ s32 fn_8000F988(Gap8000F8F4Range* range, s32 id, s32 unk6, s32 a, s32 b, s32 flag8);
+ 
+-void fn_8000FA9C(void);
++extern u8 lbl_800E8F60[][4], lbl_800E90F4[][4];
++s32 fn_8000FA9C(s32 index);
+ void fn_8000FD54(s32 index, s16 a, s16 b, s16 c, s16 d);
+ void fn_8000FD78(s32 index, s16 a, s16 b, s16 c, s16 d);
+ void fn_8000FD9C(s32 index, s32 flag, s32 state);
+diff --git a/src/Unknown/gap_8000F8F4.c b/src/Unknown/gap_8000F8F4.c
+index 0f2b5876..69a2bd37 100644
+--- a/src/Unknown/gap_8000F8F4.c
++++ b/src/Unknown/gap_8000F8F4.c
+@@ -48,8 +48,63 @@ s32 fn_8000F988(Gap8000F8F4Range* range, s32 id, s32 unk6, s32 a, s32 b, s32 fla
+ }
+ 
+ // .text:0x8000FA9C size:0x2B8
+-void fn_8000FA9C(void) {
+-    return;
++/* Measure the widest line of the menu text, including substitutions and glyph widths. */
++s32 fn_8000FA9C(s32 index) {
++    Gap8000F8F4Entry* entry = &lbl_80366B18.entries[index];
++    u16* text = (u16*)entry->data;
++    u16* inserted;
++    s32 full = 22, half = 11, max = 0, width = 0, inInsert = 0, alternate = 0;
++    u8 font = entry->_pad2C[0];
++    if (font == 2) { full = 18; half = 9; }
++    else if (font == 1) { full = 18; half = 9; }
++    for (;;) {
++        u16 code;
++        if (inInsert) code = *inserted++;
++        else code = *text++;
++        if (code & 0x4000) {
++            s32 op = code & 0x3FFF;
++            switch (op) {
++            case 0:
++                if (!inInsert) return max;
++                inInsert = 0;
++                continue;
++            case 1: width = 0; break;
++            case 2: width += half; break;
++            case 3: width += full; break;
++            case 15: case 16: case 17: case 18: {
++                s32 number = ((s16*)&entry->unk18)[op - 15];
++                if (number < 0) { number = -number; width += full; }
++                while (number >= 10) { width += full; number /= 10; }
++                break;
++            }
++            case 25: case 26: case 27: case 28: case 35: case 36: case 37: case 38: {
++                s32 n = op - 15;
++                if (n >= 10) n = ((s16*)((u8*)entry + 0x0C))[n] + 62;
++                else n = ((s16*)&entry->unk20)[n] + 8;
++                inserted = (u16*)lbl_80366B18.tables[0]->values[n];
++                inInsert = 1;
++                break;
++            }
++            case 45: case 46: case 47: case 48: case 49: case 50: case 51: case 52: case 53:
++                width += 28 + (s8)entry->_pad2C[1];
++                break;
++            case 57: alternate = 1; break;
++            case 58: alternate = 0; break;
++            }
++        } else {
++            u16 glyph, advance;
++            if (!alternate) {
++                if (code & 0x8000) glyph = code & 0x7FFF;
++                else glyph = lbl_80366218[code] & 0x7FFF;
++                glyph %= 2116;
++                advance = lbl_800E90F4[glyph - (*(u16*)lbl_80366B18.unk7F4 & 0x7FFF) - 1][font];
++            } else {
++                advance = lbl_800E8F60[code][font];
++            }
++            width += advance + (s8)entry->_pad2C[1];
++        }
++        if (width > max) max = width;
++    }
+ }
+ 
+ // .text:0x8000FD54 size:0x24

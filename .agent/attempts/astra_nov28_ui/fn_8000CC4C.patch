@@ -1,0 +1,90 @@
+diff --git a/src/Unknown/gap_8000B9C8.c b/src/Unknown/gap_8000B9C8.c
+index 87d9a2ec..3fd88f80 100644
+--- a/src/Unknown/gap_8000B9C8.c
++++ b/src/Unknown/gap_8000B9C8.c
+@@ -16,8 +16,84 @@ void fn_8000C194(void) {
+ }
+ 
+ // .text:0x8000CC4C size:0x2A4
++/* Update a byte span in every frame, including the words or byte ranges
++ * stored by delta frames. Their offsets start after the four-byte frame header. */
+ void fn_8000CC4C(MenuUiSpriteBank* bank, MenuUiFrameList* list, void* value, u32 offset, u32 size) {
+-    return;
++    MenuUiRecord* record = list->records;
++    s32 frame;
++    for (frame = 0; frame < list->count; frame++) {
++        MenuUiRecord* next;
++        u32 fullWords, recordWords;
++        switch (record->frame.type & 0x7FFF) {
++        case 0:
++            if (list->fullRecordBytes < offset + size && list->fullRecordBytes - offset == 0) break;
++            /* fall through */
++        case 1:
++            memcpy(&record->bytes[offset], (u8*)value, size);
++            break;
++        case 2: {
++            u32 start = offset - 4;
++            u32 end = start + size;
++            u8* data = record->bytes + ((((record->delta.changedWordCount + 1) * 2) & ~3) + 8);
++            s32 i;
++            for (i = 0; i < record->delta.changedWordCount; i++, data += 4) {
++                u32 word = record->delta.wordIndices[i] * 4;
++                u32 n;
++                if (word >= end) break;
++                if (word + 4 <= start) continue;
++                n = word + 4 - start;
++                if (n < 4) {
++                    if (n > size) n = size;
++                    memcpy((data + 4) - n, (u8*)value, n);
++                } else {
++                    n = end - word;
++                    if (n < 4) {
++                        memcpy(data, ((u8*)value + (size + 4)) - n, n);
++                    } else {
++                        memcpy(data, ((u8*)value + word) - start, 4);
++                    }
++                }
++            }
++            break;
++        }
++        case 3: {
++            u32 start = offset - 4;
++            u32 end = start + size;
++            u8* data = record->bytes + (record->ranges.rangeCount * 4 + 8);
++            s32 i;
++            for (i = 0; i < record->ranges.rangeCount; i++) {
++                u16 base = record->ranges.ranges[i].offset;
++                u16 length = record->ranges.ranges[i].size;
++                u32 skip, n;
++                if (base >= end) break;
++                if (base + (u32)length > start) {
++                    skip = start - base;
++                    if (skip < length) {
++                        n = length - skip;
++                        if (n > size) n = size;
++                        memcpy(data + skip, (u8*)value, n);
++                    } else if (end < base + (u32)length) {
++                        memcpy(data, (u8*)value + (base - start), end - base);
++                    } else {
++                        memcpy(data, (u8*)value + (base - start), length);
++                    }
++                }
++                data += length;
++            }
++            break;
++        }
++        }
++        next = record;
++        fullWords = (u32)list->fullRecordBytes >> 2;
++        recordWords = bank->recordWords;
++        switch (record->frame.type & 0x7FFF) {
++        case 0: next = (MenuUiRecord*)&record->words[fullWords]; break;
++        case 1: next = (MenuUiRecord*)&record->words[recordWords]; break;
++        case 2: next = (MenuUiRecord*)&record->words[record->delta.recordWords]; break;
++        case 3: next = (MenuUiRecord*)&record->words[record->ranges.recordWords]; break;
++        }
++        record = next;
++    }
+ }
+ 
+ // .text:0x8000CEF0 size:0x274

@@ -1,0 +1,35 @@
+diff --git a/src/Unknown/gap_8000B9C8.c b/src/Unknown/gap_8000B9C8.c
+index 7d2918e3..0f802ed6 100644
+--- a/src/Unknown/gap_8000B9C8.c
++++ b/src/Unknown/gap_8000B9C8.c
+@@ -47,14 +47,14 @@ void fn_8000CC4C(MenuUiSpriteBank* bank, MenuUiFrameList* list, void* value, u32
+  * 1, including unknown record types (which leave out untouched), as in retail.
+  */
+ u32 fn_8000CEF0(MenuUiSpriteBank* data, s32 sequence, s32 list, s32 frame, Gap80035DD4Query* out) {
+-    MenuUiSequence* seq = data->sequences->sequences[sequence];
++    MenuUiSequence* seq = *(MenuUiSequence**)((u8*)data->sequences + (sizeof(u32) * sequence + 8));
+     MenuUiFrameList* frames;
+     MenuUiRecord* record;
+     MenuUiFrame* result = (MenuUiFrame*)out;
+     s32 remaining;
+     u32 expandedBytes;
+     if ((u32)list >= (seq->flagsAndListCount & 0x7FFFFFFF) - 1) return 0;
+-    frames = seq->lists[list + 1];
++    frames = *(MenuUiFrameList**)((u8*)seq + (sizeof(u32) * (list + 1) + 8));
+     remaining = frames->count - frame;
+     if (remaining <= 0) return 0;
+     record = frames->records;
+@@ -92,11 +92,8 @@ u32 fn_8000CEF0(MenuUiSpriteBank* data, s32 sequence, s32 list, s32 frame, Gap80
+         values = &record->words[record->delta.recordWords];
+         indices = &record->delta.wordIndices[count];
+         for (;;) {
+-            s32 more = count-- != 0;
+-            --values;
+-            --indices;
+-            if (!more) break;
+-            payload[*indices] = *values;
++            if (--count < 0) break;
++            payload[*--indices] = *--values;
+         }
+         break;
+     }

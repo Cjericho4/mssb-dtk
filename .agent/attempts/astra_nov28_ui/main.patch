@@ -1,0 +1,239 @@
+diff --git a/include/Unknown/gap_80008E00.h b/include/Unknown/gap_80008E00.h
+index 8223330f..c12cfd30 100644
+--- a/include/Unknown/gap_80008E00.h
++++ b/include/Unknown/gap_80008E00.h
+@@ -36,6 +36,57 @@ void fn_8001D2D4(void);
+ void fn_80009094(void);
+ void fn_800090B4(void);
+ void fn_80009144(void);
++#include "Dolphin/gx.h"
++#include "Dolphin/dvd.h"
++#include "Dolphin/pad.h"
++#include "Dolphin/ai.h"
++#include "Dolphin/OS/OSReset.h"
++typedef struct MenuGameMovie { u8 _pad0[0x1B9]; u8 mode; } MenuGameMovie;
++extern u8 lbl_801181A0[][0x40], lbl_803CBBC0;
++extern GXColor lbl_803CD300;
++extern s32 lbl_803CBBA8;
++void initRenderMode(s32 mode, u32 bytes, u32 align);
++void fn_800BEC30(u32 flag);
++s32 fn_800A6870(u8 flag, s32 size);
++void fn_800A7D7C(void* nodes, u32 count);
++void DrawShadows(u8 enabled);
++void fn_800A7BAC(u8 state);
++s32 OSWaitSemaphore(volatile void* semaphore);
++s32 fn_80021188(BOOL (*check)(void));
++s32 fn_800211BC(BOOL (*check)(void));
++s32 fn_80023D3C(void);
++u32 fn_800AD490(MenuGameMovie* movie);
++void fn_800AD914(MenuGameMovie* movie);
++void fn_800AD95C(MenuGameMovie* movie, u8 mode);
++void fn_8000F3E8(s32 type);
++u8 GetDrawShadows(void);
++int rand(void);
++void somethingSetTexturePointer(void);
++void fn_800A7AD8(void);
++void fn_800A76BC(void);
++void StartThreadForReadingFromDisk(void);
++void f_initSound(void);
++void fn_800A983C(void);
++void resetAllDrawingStructs_tonop(void);
++void fn_80021AA0(void);
++void fn_80036A3C(void);
++void fn_800356B8(void);
++void minigamesSetSomePointers2(void);
++void fn_8003A2EC(void);
++void fn_8004B270(void);
++void fn_80052188(void);
++void fn_80064534(void);
++void fn_8001F16C(void);
++void fn_8001AF98(void);
++void GXSetCurrentGXThread(void);
++void fn_8001E784(void);
++void fn_800A9520(void);
++void RunDrawScripts_with_stack_variables(void);
++void fn_800B251C(void);
++void fn_8003A090(void);
++void fn_800A7DB0(void);
++void soundQuit(void);
++void fn_800A94C4(void);
+ void main(void);
+ /* Local views of globals owned by other units. */
+ typedef struct Gap80008E00Time {
+@@ -45,14 +96,22 @@ typedef struct Gap80008E00Time {
+ typedef struct Gap80008E00Clock {
+     u8 _pad0[0x50];
+     /* 0x50 */ Gap80008E00Time unk50;
++    u8 _pad58[0x388-0x58];
++    u8 semaphore[12];
++    u8 _pad394[2];
++    volatile u8 drawing;
+ } Gap80008E00Clock;
+ extern Gap80008E00Clock lbl_803C7420;
+ typedef struct Gap80008E00GameState {
+     /* 0x00 */ Gap80008E00Time unk0; /* copy of lbl_803C7420.unk50 taken at boot */
+-    u8 _pad8[0x1D - 0x8];
++    u8 _pad8[4];
++    u32 resetCode;
++    u8 _pad10[0x1D - 0x10];
+     /* 0x1D */ u8 unk1D;
+     u8 _pad1E[2];
+     u8 resetEnabled, resetPending, _pad22, chordArmed;
++    u8 _pad24[4];
++    u8 unk28;
+ } Gap80008E00GameState;
+ extern Gap80008E00GameState lbl_80366158;
+ typedef struct Gap80008E00Task {
+diff --git a/src/Unknown/gap_80008E00.c b/src/Unknown/gap_80008E00.c
+index a2e8b6b0..0bf96e5f 100644
+--- a/src/Unknown/gap_80008E00.c
++++ b/src/Unknown/gap_80008E00.c
+@@ -6,10 +6,7 @@ void fn_80008E00(s32 value) {
+ }
+ 
+ // .text:0x80008E08 size:0x1C8
+-/* Check the reset switch and the controller reset chord after the startup debounce. */
+-BOOL fn_80008E08(void) {
+-    u8 loading;
+-    u16 buttons;
++static inline u8 updateLoadingState(void) {
+     switch (lbl_803C6CF8.unk722) {
+     case 0:
+         lbl_803CBBA4 = 0;
+@@ -19,7 +16,11 @@ BOOL fn_80008E08(void) {
+         lbl_803CBBA4 = 1;
+         break;
+     }
+-    loading = lbl_803CBBA4;
++    return lbl_803CBBA4;
++}
++
++static inline BOOL pollGameReset(u8 loading) {
++    u16 buttons;
+     buttons = lbl_803C77B8[0];
+     if (lbl_803CBBAC != 0) {
+         if ((buttons & 0x1600) != 0x1600) {
+@@ -39,6 +40,11 @@ BOOL fn_80008E08(void) {
+     return 0;
+ }
+ 
++/* Check the reset switch and the controller reset chord after the startup debounce. */
++BOOL fn_80008E08(void) {
++    return pollGameReset(updateLoadingState());
++}
++
+ // .text:0x80008FD0 size:0x3C
+ void PostRetraceCallback(void) {
+     if (OSGetResetButtonState() && lbl_803CBBAC != 0) lbl_803CBBC2[0] = 1;
+@@ -93,8 +99,110 @@ void fn_80009144(void) {
+ }
+ 
+ // .text:0x80009180 size:0x55C
++/* Main retail frame loop and reset sequence. */
+ void main(void) {
+-    return;
++    u32 previous = 0, loading;
++    s32 changed, resetCode;
++    u16 token;
++    BOOL restart;
++    initRenderMode(0, 0x40000, 16);
++    fn_800BEC30(1);
++    somethingSetTexturePointer();
++    fn_800A7AD8();
++    fn_800A76BC();
++    fn_800A6870(1, 0x438);
++    StartThreadForReadingFromDisk();
++    f_initSound();
++    fn_800A983C();
++    resetAllDrawingStructs_tonop();
++    fn_800A7D7C(lbl_801181A0[lbl_803CBBC0], 16);
++    fn_80021AA0();
++    DrawShadows(0);
++    fn_80036A3C();
++    fn_800356B8();
++    lbl_803CBBC2[0] = 0;
++    lbl_803CBBC1 = 0;
++    VISetPostRetraceCallback((VIRetraceCallback)PostRetraceCallback);
++    lbl_80366158.resetEnabled = 0;
++    lbl_80366158.chordArmed = 0;
++    lbl_80366158.resetPending = 0;
++    lbl_80366158.resetCode = OSGetResetCode();
++    minigamesSetSomePointers2();
++    fn_8003A2EC();
++    fn_8004B270();
++    lbl_80366158.unk28 = 0;
++    fn_80052188();
++    fn_80064534();
++    for (;;) {
++        if (!previous) { fn_8001F16C(); fn_8001AF98(); }
++        fn_800A7BAC(1);
++        OSWaitSemaphore(&lbl_803C7420.semaphore);
++        GXSetCurrentGXThread();
++        if (!previous) fn_8001E784();
++        fn_800A7BAC(0);
++        lbl_803CBBC0 ^= 1;
++        fn_800A9520();
++        fn_800A7D7C(lbl_801181A0[lbl_803CBBC0], 16);
++        loading = updateLoadingState();
++        if (loading != previous) {
++            if (!loading) {
++                changed = fn_80021188(fn_80008E08);
++                lbl_803CBBA8 = 0;
++            } else {
++                changed = fn_800211BC(fn_80008E08);
++                lbl_803CBBA8 = 1;
++            }
++            if (changed) break;
++        }
++        previous = loading;
++        if (lbl_803CBBBC) {
++            MenuGameMovie* movie = (MenuGameMovie*)lbl_803CBBBC;
++            u32 status = fn_800AD490(movie);
++            if (loading && (status == 1 || (status & 0x80000000))) fn_800AD914((MenuGameMovie*)lbl_803CBBBC);
++            else if (!loading && fn_800AD490((MenuGameMovie*)lbl_803CBBBC) == 2)
++                fn_800AD95C((MenuGameMovie*)lbl_803CBBBC, ((MenuGameMovie*)lbl_803CBBBC)->mode);
++        }
++        if (loading) fn_8000F3E8(lbl_803CBBA0);
++        else { RunDrawScripts_with_stack_variables(); fn_800B251C(); }
++        OSWaitSemaphore(&lbl_803C7420.semaphore);
++        GXSetCurrentGXThread();
++        fn_8003A090();
++        while (lbl_803C7420.drawing) {}
++        GXSetCurrentGXThread();
++        GXFlush();
++        if (GetDrawShadows()) GXSetCopyClear(lbl_803CD300, 0xFFFFFF);
++        fn_800A7DB0();
++        if (lbl_803CBBB8) {
++            VISetBlack(1); VIFlush(); VIWaitForRetrace();
++            fn_80023D3C();
++            ((void (*)(void))lbl_803CBBB8)();
++            VISetBlack(0); VIFlush(); VIWaitForRetrace();
++        }
++        lbl_803CBBB8 = 0;
++        if (pollGameReset(loading)) break;
++    }
++    DVDDumpWaitingQueue();
++    GXSetCurrentGXThread();
++    token = rand();
++    GXSetDrawSync(token);
++    GXFlush();
++    while (token != GXReadDrawSync()) {}
++    AIRegisterStreamCallback(NULL);
++    AIResetStreamSampleCount();
++    AISetStreamPlayState(0);
++    soundQuit();
++    VISetBlack(1); VIFlush(); VIWaitForRetrace();
++    fn_800A94C4();
++    if (lbl_80366158.resetPending) {
++        PADControlMotor(0, 2); PADControlMotor(1, 2); PADControlMotor(2, 2); PADControlMotor(3, 2);
++        OSResetSystem(1, 0, 1);
++        return;
++    }
++    restart = 0;
++    if (DVDCheckDisk() && !lbl_803CBBA8) restart = 1;
++    PADControlMotor(0, 2); PADControlMotor(1, 2); PADControlMotor(2, 2); PADControlMotor(3, 2);
++    resetCode = fn_80023D3C();
++    OSResetSystem(!restart, 1 | (resetCode ? 2 : 0), 0);
+ }
+ 
+ // .text:0x800096DC size:0xC4

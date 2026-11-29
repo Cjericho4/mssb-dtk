@@ -1,0 +1,155 @@
+diff --git a/include/Unknown/gap_8000B9C8.h b/include/Unknown/gap_8000B9C8.h
+index 1b0dae0e..0f644e41 100644
+--- a/include/Unknown/gap_8000B9C8.h
++++ b/include/Unknown/gap_8000B9C8.h
+@@ -46,7 +46,23 @@ void fn_8000CC4C(MenuUiSpriteBank* bank, MenuUiFrameList* list, void* value, u32
+ u32 fn_8000CEF0(MenuUiSpriteBank* data, s32 sequence, s32 list, s32 frame, Gap80035DD4Query* out);
+ void fn_8000D164(void);
+ void fn_8000D838(void);
+-void fn_8000D8A4(void);
++typedef struct MenuUiRadialFrame {
++    u8 _pad0[0x14];
++    s16 pivotX, pivotY, depth, baseDepth;
++    u8 _pad1C[9];
++    u8 flags25;
++    u8 _pad26[3];
++    u8 flags29;
++} MenuUiRadialFrame;
++typedef struct MenuUiRadialStyle {
++    u8 _pad0[0x20];
++    u32 centerColor, rimColor;
++    u8 _pad28[8];
++    f32 radius;
++    u16 segments;
++    u8 visibleSegments;
++} MenuUiRadialStyle;
++void fn_8000D8A4(MenuUiRadialFrame* frame, const Mtx matrix, MenuUiRadialStyle* style);
+ void fn_8000DC9C(void);
+ void fn_8000E030(void);
+ void fn_8000E2D4(void);
+@@ -67,6 +83,9 @@ typedef struct MenuUiDrawState {
+ } MenuUiDrawState;
+ typedef struct MenuUiSpriteAttrs { u8 type, flags; u16 texture; } MenuUiSpriteAttrs;
+ extern MenuUiDrawState lbl_80366188;
++void DrawNullSprite(MenuUiDrawVertex* vertices, u32 count);
++void fn_800B12DC(MenuUiDrawVertex* vertices, s32 count);
++void fn_800B13C0(Vec* positions, u32* colors, s32 count);
+ void fn_8000E7BC(MenuUiSpriteAttrs* sprite, const Mtx matrix, MenuUiCornerStyle* style, u32 colorMode);
+ void SetSpriteRect(void);
+ void fn_8000EC0C(void);
+diff --git a/src/Unknown/gap_8000B9C8.c b/src/Unknown/gap_8000B9C8.c
+index 7d2918e3..370337e0 100644
+--- a/src/Unknown/gap_8000B9C8.c
++++ b/src/Unknown/gap_8000B9C8.c
+@@ -134,8 +134,109 @@ void fn_8000D838(void) {
+ }
+ 
+ // .text:0x8000D8A4 size:0x3F8
+-void fn_8000D8A4(void) {
+-    return;
++/* Build two concentric arcs and interleave them as a colored strip. */
++void fn_8000D8A4(MenuUiRadialFrame* frame, const Mtx matrix, MenuUiRadialStyle* style) {
++    MenuUiDrawVertex vertices[516];
++    Vec outer[257], inner[257];
++    
++    Vec dest, point;
++    f32 radii[2];
++    u32 outerColor, innerColor, count, j;
++    s32 i, step;
++    u32 remaining;
++    s16 angle;
++    MenuUiDrawVertex* v;
++    Vec* nextInner;
++    Vec* nextOuter;
++    f32 depth;
++    if (((frame->flags29 >> 7) & 1) && !style->visibleSegments) return;
++    depth = frame->baseDepth;
++    if (style->radius > 128.0f) {
++        radii[1] = 128.0f;
++        innerColor = style->rimColor;
++        radii[0] = style->radius;
++        outerColor = style->centerColor;
++    } else {
++        radii[0] = 128.0f;
++        outerColor = style->rimColor;
++        radii[1] = style->radius;
++        innerColor = style->centerColor;
++    }
++    i = 0;
++    do {
++        point.y = 128.0f;
++        point.x = 128.0f + radii[i];
++        point.z = (f32)frame->depth + depth;
++        PSMTXMultVec(matrix, &point, &dest);
++        if (i) {
++            inner[0].x = dest.x;
++            inner[0].y = dest.y;
++            inner[0].z = dest.z;
++        } else {
++            outer[0].x = dest.x;
++            outer[0].y = dest.y;
++            outer[0].z = dest.z;
++        }
++    } while (++i < 2);
++    remaining = style->visibleSegments;
++    if (!remaining) remaining = style->segments - 1;
++    nextInner = &inner[1];
++    nextOuter = &outer[1];
++    step = 65536 / style->segments;
++    angle = 0;
++    do {
++        f32 radians, sine, cosine;
++        angle -= step;
++        radians = 0.000095873802f * angle;
++        sine = (f32)sin(radians);
++        cosine = (f32)cos(radians);
++        i = 0;
++        do {
++            point.x = cosine * radii[i] + 128.0f;
++            point.y = sine * radii[i] + 128.0f;
++            point.z = (f32)frame->depth + depth;
++            PSMTXMultVec(matrix, &point, &dest);
++            if (i) {
++                (*nextInner).x = dest.x;
++            (*nextInner).y = dest.y;
++            (*nextInner).z = dest.z;
++            } else {
++                (*nextOuter).x = dest.x;
++            (*nextOuter).y = dest.y;
++            (*nextOuter).z = dest.z;
++            }
++        } while (++i < 2);
++        nextInner++;
++        nextOuter++;
++    } while (--remaining);
++    if (!((frame->flags29 >> 7) & 1)) {
++        inner[style->segments].x = inner[0].x;
++        outer[style->segments].x = outer[0].x;
++        inner[style->segments].y = inner[0].y;
++        outer[style->segments].y = outer[0].y;
++        inner[style->segments].z = inner[0].z;
++        outer[style->segments].z = outer[0].z;
++    }
++    if ((frame->flags29 >> 7) & 1) count = (style->visibleSegments + 1) * 2;
++    else count = (style->segments + 1) * 2;
++    memset((u8*)vertices, 0, sizeof(vertices));
++    nextOuter = outer;
++    nextInner = inner;
++    v = vertices;
++    for (j = 0; j < count; j += 2) {
++        v[0].pos.x = nextOuter->x;
++        v[1].pos.x = nextInner->x;
++        v[0].pos.y = nextOuter->y;
++        v[1].pos.y = nextInner->y;
++        v[0].pos.z = nextOuter->z;
++        v[1].pos.z = nextInner->z;
++        v[0].color = outerColor;
++        v[1].color = innerColor;
++        nextOuter++;
++        nextInner++;
++        v += 2;
++    }
++    DrawNullSprite(vertices, count);
+ }
+ 
+ // .text:0x8000DC9C size:0x394
