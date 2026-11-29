@@ -3251,8 +3251,68 @@ void fn_3_38304(void) {
 }
 
 // .text:0x00038790 size:0x580 mapped:0x80677824
+// Makes a fielder the chaser (action 0xF, or 0x15 when arg1 is set), releasing his base, and
+// demotes the previous chaser: outfielders back up (0x10), infielders back up when clearly
+// deeper, otherwise return (0xB / 0xC). Also restarts the reassignment countdown (frames).
 void fn_3_38790(s32 arg0, s32 arg1) {
-    return;
+    Fielder* f = &g_Fielders[arg0];
+    s32 prev = g_FieldingLogic.unkB0;
+    Fielder* p;
+
+    if (arg0 < 0) {
+        return;
+    }
+    if (arg0 == prev) {
+        return;
+    }
+    if (g_Ball.ballState == 0 && g_Ball.ballAngleFromHome >= 0x3D8 && g_Ball.ballAngleFromHome < 0x428) {
+        if (prev == 3 && arg0 == 5 && f->unk18C == 2 && f->unk84[3] < 8.0f) {
+            return;
+        }
+        if (prev == 5 && arg0 == 3 && f->unk18C == 2 && f->unk84[5] < 8.0f) {
+            return;
+        }
+    }
+    if (g_Ball.ballState == 0 && g_Ball.hitClassification2 <= 6 && arg0 == 1) {
+        if (lbl_3_bss_170[0] >= 0x800 || lbl_3_bss_170[0] == 0) {
+            return;
+        }
+    }
+    g_FieldingLogic.unkB0 = arg0;
+    if (arg1 == 0) {
+        readyFielderIfValid(g_FieldingLogic.unkB0, 0xF);
+    } else {
+        readyFielderIfValid(g_FieldingLogic.unkB0, 0x15);
+    }
+    if (f->unk18C >= 0 && f->unk18C <= 5) {
+        releaseFielderBase(arg0);
+    }
+    if (g_FieldingLogic.unkB0 == g_FieldingLogic.unkBE) {
+        g_FieldingLogic.unkBE = -1;
+    }
+    if (prev >= 0) {
+        if (prev >= 6) {
+            readyFielderIfValid(prev, 0x10);
+        } else if (g_Ball.ballState == 0) {
+            p = &g_Fielders[prev];
+            if (p->unk70 > 3.0f + f->unk70) {
+                readyFielderIfValid(prev, 0x10);
+            } else if (p->unk18C == 6) {
+                readyFielderIfValid(prev, 0xB);
+            } else {
+                readyFielderIfValid(prev, 0xC);
+                g_Fielders[prev].unk1D5 = 4;
+            }
+        } else {
+            readyFielderIfValid(prev, 0xC);
+            g_Fielders[prev].unk1D5 = 4;
+        }
+    }
+    if (g_Ball.framesSinceHit < 30) {
+        FIELDING_LOGIC_PAD->unk_0xDA = 20;
+    } else {
+        FIELDING_LOGIC_PAD->unk_0xDA = 45;
+    }
 }
 
 // .text:0x00038D10 size:0x2E8 mapped:0x80677DA4
