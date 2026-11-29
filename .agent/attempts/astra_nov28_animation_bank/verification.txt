@@ -6,4 +6,4 @@ Fable recorded five original trials. Four distinct native results followed. This
 
 The full native build passed. The selector scored 98.666664%, with 30 normalized instruction differences. The previous best scored 98.2249%, with 54 differences. All 4,535 functions that matched exactly before the trial still matched after it.
 
-The retail code keeps the slot pointer in r28 and the playback pointer in r30. The compiler exchanges those registers. The actor load moves across the null check during the mirrored-bone update. Two later matrix arguments use opposite stack slots at 0x08 and 0x14. See fn_8001BE50.remaining.txt for all 30 differences.
+The retail code keeps the slot pointer in r28 and the playback pointer in r30. The compiler exchanges those registers. The actor load moves across the null check during the mirrored-bone update. The two root-motion vector arguments use opposite stack slots at 0x08 and 0x14. See fn_8001BE50.remaining.txt for all 30 differences.
