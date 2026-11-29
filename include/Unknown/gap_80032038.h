@@ -166,6 +166,18 @@ void fn_8003403C(f32 width, f32 height);
 void fn_800340F4(f32 matrix[3][4]);
 void fn_80034120(f32 matrix[3][4]);
 void fn_8003414C(void);
+#define GAP80032038_PARTICLES 5120
+#define GAP80032038_EMITTERS 16
+#define GAP80032038_COS_VALUES 1025
+typedef struct Gap80032038PoolSlot {
+    Gap80032038Obj obj;
+    u8 _pad18[0x48];
+} Gap80032038PoolSlot;
+STATIC_ASSERT(sizeof(Gap80032038PoolSlot) == 0x60);
+extern Gap80032038Chain lbl_80180040[GAP80032038_PARTICLES];
+extern Gap80032038PoolSlot lbl_801F8040[GAP80032038_EMITTERS];
+extern u8 lbl_803CBC78;
+extern s32 lbl_803CBC7C;
 void minigamesSetSomePointers(void);
 void minigamesGXStuff(void);
 void minigamesSetSomePointers2(void);

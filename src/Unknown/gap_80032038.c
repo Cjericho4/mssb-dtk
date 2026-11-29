@@ -1,5 +1,6 @@
 #include "Unknown/gap_80032038.h"
 #include "stl/mem.h"
+#include "stl/math.h"
 
 static inline Gap80032038Obj* takeParticleChain(Gap80032038Obj* obj, s32 count, BOOL exact) {
 #include "Unknown/takeParticleChain.inc"
@@ -415,8 +416,38 @@ void fn_8003414C(void) {
 }
 
 // .text:0x80034220 size:0x30C
+static inline void buildParticleCosTable(void) {
+    f32* dst = lbl_8017ED68;
+    s32 i;
+    for (i = 0; i < GAP80032038_COS_VALUES; i++) {
+        *dst++ = cos(3.141592654 * i / GAP80032038_COS_VALUES);
+    }
+}
+
+/* Rebuild both intrusive free lists and their half-cycle cosine table. */
+static inline void initParticlePools(void) {
+    s32 i;
+
+    memset(lbl_80180040, 0, sizeof(lbl_80180040));
+    for (i = 0; i < GAP80032038_PARTICLES - 1; i++) {
+        lbl_80180040[i].next = &lbl_80180040[i + 1];
+    }
+    lbl_803CBC74 = lbl_80180040;
+    lbl_803CBC78 = 0;
+    lbl_803CBC84.unk0 = 0;
+    lbl_803CBC84.next = NULL;
+    memset(lbl_801F8040, 0, sizeof(lbl_801F8040));
+    for (i = 0; i < GAP80032038_EMITTERS - 1; i++) {
+        lbl_801F8040[i].obj.next = &lbl_801F8040[i + 1].obj;
+    }
+    lbl_803CBC80 = &lbl_801F8040[0].obj;
+    buildParticleCosTable();
+    lbl_803CBC7C = 0;
+}
+
 void minigamesSetSomePointers(void) {
-    return;
+    lbl_803CBC78 = 1;
+    initParticlePools();
 }
 
 // .text:0x8003452C size:0x39C
