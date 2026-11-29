@@ -1,0 +1,126 @@
+diff --git a/include/Unknown/gap_800A6870.h b/include/Unknown/gap_800A6870.h
+index a74fe854..4b49b4b4 100644
+--- a/include/Unknown/gap_800A6870.h
++++ b/include/Unknown/gap_800A6870.h
+@@ -247,10 +247,24 @@ void GXCopyDisp(u8* destination, u8 clear);
+ void OSWakeupThread(Gap800A6870SleepQueue* queue);
+ void PPCSync(void);
+ BOOL PADRecalibrate(u32 mask);
++typedef struct Gap800A6870Sticks { s8 x, y, subX, subY; } Gap800A6870Sticks;
++typedef struct Gap800A6870Triggers { u8 left, right, analogA, analogB; } Gap800A6870Triggers;
+ typedef struct Gap800A6870Pad {
+-    u8 _pad0[0x8];
+-    /* 0x8 */ s8 err;
+-    u8 _pad9[0x17];
++    u16 buttons;
++    u16 pressed;
++    u16 repeat;
++    u16 previous;
++    s8 err;
++    u8 motorState;
++    u8 motorTimer;
++    u8 motorMode;
++    s8 repeatDelay;
++    s8 repeatTimer;
++    u8 _padE[2];
++    Gap800A6870Sticks sticks;
++    Gap800A6870Triggers triggers;
++    u32 stickButtons;
++    u8 _pad1C[4];
+ } Gap800A6870Pad;
+ extern Gap800A6870Pad lbl_803C77B8[4];
+ 
+diff --git a/src/Unknown/gap_800A6870.c b/src/Unknown/gap_800A6870.c
+index 2b1d6f39..613c8604 100644
+--- a/src/Unknown/gap_800A6870.c
++++ b/src/Unknown/gap_800A6870.c
+@@ -964,6 +964,88 @@ void fn_800A94C4(void) {
+ }
+ 
+ // .text:0x800A9520 size:0x2B0
++typedef struct Gap800A6870PadSample {
++    u16 button;
++    Gap800A6870Sticks sticks;
++    Gap800A6870Triggers triggers;
++    s8 err;
++} Gap800A6870PadSample;
++u32 PADRead(Gap800A6870PadSample* samples);
++void PADClamp(Gap800A6870PadSample* samples);
++BOOL PADReset(u32 mask);
++void PADControlMotor(s32 channel, u32 command);
++
++typedef struct Gap800A6870PadConfig {
++    u32 motorMask;
++    u8 repeatDelay;
++    u8 repeatInterval;
++    u8 _pad6;
++    s8 stickButtonShift;
++    s8 negativeThreshold;
++    s8 positiveThreshold;
++} Gap800A6870PadConfig;
++extern Gap800A6870PadConfig lbl_80110080;
++
+ void fn_800A9520(void) {
+-    return;
++    Gap800A6870PadSample samples[4];
++    Gap800A6870PadSample* sample;
++    Gap800A6870Pad* pad;
++    Gap800A6870PadConfig* config;
++    u32 i;
++    u16 old;
++    lbl_80110080.motorMask = PADRead(samples);
++    PADClamp(samples);
++    config = &lbl_80110080;
++    sample = samples;
++    pad = lbl_803C77B8;
++    for (i = 0; i < 4; i++, sample++, pad++) {
++        pad->err = sample->err;
++        if (pad->err == -1) {
++            PADReset(0x80000000 >> i);
++        }
++        if (pad->motorState == 1) {
++            pad->motorState = 0;
++            if (pad->motorMode == 0) {
++                PADControlMotor(i, 2);
++            } else {
++                PADControlMotor(i, 1);
++                pad->motorState = 2;
++            }
++        } else if (pad->motorState == 2 && --pad->motorTimer == 0) {
++            pad->motorState = 0;
++            PADControlMotor(i, pad->motorMode & ~1);
++        }
++        pad->triggers = sample->triggers;
++        pad->sticks = sample->sticks;
++        {
++            u32 mask;
++            mask = ((u32)(pad->sticks.y > config->positiveThreshold)) << 19;
++            mask |= ((u32)(pad->sticks.y < config->negativeThreshold)) << 18;
++            mask |= ((u32)(pad->sticks.x > config->positiveThreshold)) << 17;
++            mask |= ((u32)(pad->sticks.x < config->negativeThreshold)) << 16;
++            mask |= ((u32)(pad->sticks.subY > config->positiveThreshold)) << 3;
++            mask |= ((u32)(pad->sticks.subY < config->negativeThreshold)) << 2;
++            mask |= ((u32)(pad->sticks.subX > config->positiveThreshold)) << 1;
++            mask |= ((u32)(pad->sticks.subX < config->negativeThreshold));
++            pad->stickButtons = mask;
++        }
++        pad->buttons = sample->button | (u32)((u64)pad->stickButtons >> (config->stickButtonShift & 63));
++        old = pad->previous;
++        pad->previous = pad->buttons;
++        pad->pressed = pad->buttons & ~old;
++        pad->repeat = pad->pressed;
++        if (pad->previous == old) {
++            if (pad->repeatDelay < 0) {
++                if (--pad->repeatTimer <= 0) {
++                    pad->repeat = pad->previous;
++                    pad->repeatTimer = config->repeatInterval;
++                }
++            } else if (--pad->repeatDelay < 0) {
++                pad->repeat = pad->previous;
++                pad->repeatTimer = config->repeatInterval;
++            }
++        } else {
++            pad->repeatDelay = config->repeatDelay;
++        }
++    }
+ }
