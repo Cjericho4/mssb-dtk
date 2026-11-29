@@ -1,0 +1,122 @@
+diff --git a/include/Unknown/gap_800BD3A0.h b/include/Unknown/gap_800BD3A0.h
+index 9c5dd268..516b8959 100644
+--- a/include/Unknown/gap_800BD3A0.h
++++ b/include/Unknown/gap_800BD3A0.h
+@@ -24,7 +24,8 @@ typedef struct Gap800BD3A0Light {
+ } Gap800BD3A0Light;
+ Gap800BD3A0Light* _OSAllocFromHeap(s32 heap, u32 size);
+ typedef struct Gap800BD3A0EntryData {
+-    u8 _pad0[0x70];
++    Mtx view;
++    Mtx44 projection;
+ } Gap800BD3A0EntryData;
+ typedef struct Gap800BD3A0Actor {
+     u8 _pad0[0x98];
+@@ -151,7 +152,7 @@ struct StadiumAnimTable;
+ void fn_800BDFE0(struct StadiumAnimTable* table);
+ void fn_800BE09C(void* arg, Gap800BD3A0Entry* entry);
+ void fn_800BE158(Gap800BD3A0Entry* entries, Gap800BD3A0Entry* entry);
+-void fn_800BE498(Gap800BD3A0EntryData* data, f32 width, f32 height, f32 unk, f32 texWidth, f32 texHeight);
++void fn_800BE498(Gap800BD3A0EntryData* data, f32 width, f32 height, f32 nearZ, f32 farZ, f32 focalLength);
+ void fn_800BEA04(Vec* point);
+ void fn_800BEB3C(void);
+ u8* fn_800BEB80(u8 index);
+diff --git a/src/Unknown/gap_800BD3A0.c b/src/Unknown/gap_800BD3A0.c
+index 2b3dfad3..775bd516 100644
+--- a/src/Unknown/gap_800BD3A0.c
++++ b/src/Unknown/gap_800BD3A0.c
+@@ -342,8 +342,92 @@ void fn_800BE158(Gap800BD3A0Entry* entries, Gap800BD3A0Entry* entry) {
+ }
+ 
+ // .text:0x800BE498 size:0x56C
+-void fn_800BE498(Gap800BD3A0EntryData* data, f32 width, f32 height, f32 unk, f32 texWidth, f32 texHeight) {
+-    return;
++/* Intersect the camera frustum with the field and clamp the resulting shadow bounds. */
++void fn_800BE498(Gap800BD3A0EntryData* data, f32 width, f32 height, f32 nearZ, f32 farZ, f32 focalLength) {
++    Mtx inverse;
++    Vec ray[4], corners[4], normal, origin;
++    f32 t[4], plane, nearX, nearY, farX, farY;
++    f32 nearPlane, farPlane;
++    s32 i;
++    if (lbl_803009F8.unk4C & 0x40) {
++        return;
++    }
++    origin.x = 0.0f; origin.y = 0.0f; origin.z = 0.0f;
++    normal.x = 0.0f; normal.y = -1.0f; normal.z = 0.0f;
++    PSMTXMultVec(data->view, &origin, &origin);
++    PSMTXMultVec(data->view, &normal, &normal);
++    PSVECSubtract(&normal, &origin, &normal);
++    if (PSVECMag(&normal) == 0.0f) {
++        return;
++    }
++    PSVECNormalize(&normal, &normal);
++    plane = -PSVECDotProduct(&normal, &origin);
++    nearY = (height * nearZ / focalLength) * 0.5f;
++    farY = (height * farZ / focalLength) * 0.5f;
++    nearX = (width * nearZ / focalLength) * 0.5f;
++    farX = (width * farZ / focalLength) * 0.5f;
++    nearPlane = -nearZ;
++    farPlane = -farZ;
++    corners[0].x = nearX; corners[0].y = 0.0f; corners[0].z = nearPlane;
++    corners[1].x = farX; corners[1].y = 0.0f; corners[1].z = farPlane;
++    corners[2].x = farX; corners[2].y = farY; corners[2].z = farPlane;
++    corners[3].x = farX; corners[3].y = -farY; corners[3].z = farPlane;
++    ray[0].x = 0.0f; ray[0].y = nearY; ray[0].z = 0.0f;
++    ray[1].x = 0.0f; ray[1].y = farY; ray[1].z = 0.0f;
++    ray[2].x = nearX - farX; ray[2].y = nearY - farY; ray[2].z = nearPlane - farPlane;
++    ray[3].x = nearX - farX; ray[3].y = -(nearY - farY); ray[3].z = nearPlane - farPlane;
++    for (i = 0; i < 4; i++) {
++        t[i] = PSVECDotProduct(&normal, &ray[i]);
++        if (t[i] == 0.0f) {
++            ray[i].z = 0.0f;
++        } else {
++            t[i] = -(plane + PSVECDotProduct(&normal, &corners[i])) / t[i];
++            PSVECScale(&ray[i], t[i], &ray[i]);
++            PSVECAdd(&corners[i], &ray[i], &ray[i]);
++        }
++        if (t[i] < 0.0f) {
++            t[i] = -t[i];
++        }
++    }
++    if (ray[2].z <= nearPlane && ray[2].z >= farPlane && ray[3].z <= nearPlane && ray[3].z >= farPlane) {
++        memcpy(&ray[0], &ray[2], sizeof(Vec));
++        memcpy(&ray[1], &ray[3], sizeof(Vec));
++    } else if (!(t[0] <= 1.0f && t[1] <= 1.0f)) {
++        if (!(t[0] <= 1.0f || t[1] <= 1.0f)) {
++            return;
++        }
++        if (ray[2].z <= nearPlane && ray[2].z >= farPlane) {
++            memcpy(&ray[3], &ray[2], sizeof(Vec));
++        }
++        if (t[0] < 1.0f) {
++            memcpy(&ray[1], &ray[3], sizeof(Vec));
++        } else {
++            memcpy(&ray[0], &ray[3], sizeof(Vec));
++        }
++    }
++    PSMTXInverse(data->view, inverse);
++    PSMTXMultVec(inverse, &ray[1], &corners[3]);
++    ray[2].x = -ray[1].x; ray[2].y = ray[1].y; ray[2].z = ray[1].z;
++    PSMTXMultVec(inverse, &ray[2], &corners[0]);
++    PSMTXMultVec(inverse, &ray[0], &corners[2]);
++    ray[2].x = -ray[0].x; ray[2].y = ray[0].y; ray[2].z = ray[0].z;
++    PSMTXMultVec(inverse, &ray[2], &corners[1]);
++    ray[0].x = ray[0].z = 10000.0f;
++    ray[1].x = ray[1].z = -10000.0f;
++    for (i = 0; i < 4; i++) {
++        if (corners[i].x < ray[0].x) ray[0].x = corners[i].x;
++        if (corners[i].x > ray[1].x) ray[1].x = corners[i].x;
++        if (corners[i].z < ray[0].z) ray[0].z = corners[i].z;
++        if (corners[i].z > ray[1].z) ray[1].z = corners[i].z;
++    }
++    lbl_803009F8.minX = ray[0].x;
++    lbl_803009F8.maxX = ray[1].x;
++    lbl_803009F8.minZ = ray[0].z;
++    lbl_803009F8.maxZ = ray[1].z;
++    if (lbl_803009F8.minX < -68.0f) lbl_803009F8.minX = -68.0f;
++    if (lbl_803009F8.maxX > 68.0f) lbl_803009F8.maxX = 68.0f;
++    if (lbl_803009F8.minZ < -36.0f) lbl_803009F8.minZ = -36.0f;
++    if (lbl_803009F8.maxZ > 100.0f) lbl_803009F8.maxZ = 100.0f;
+ }
+ 
+ // .text:0x800BEA04 size:0x138
