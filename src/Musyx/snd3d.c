@@ -427,8 +427,11 @@ bool32 sndRemoveDoor(SND_DOOR *door)
 
 #endif
 
+extern void (*lbl_803CC378)(SND_EMITTER*, SND_FVECTOR*, SND_FVECTOR*, SND_FVECTOR*,
+                            SND_FVECTOR*, SND_FVECTOR*, f32*, f32*);
+
 static void CalcEmitter(struct SND_EMITTER *em, f32 *vol, f32 *doppler, f32 *xPan, f32 *yPan,
-                        f32 *zPan)
+                        f32 *zPan, f32 *filter)
 {
     SND_LISTENER *li; // r31
     SND_FVECTOR d;    // r1+0x44
@@ -440,6 +443,8 @@ static void CalcEmitter(struct SND_EMITTER *em, f32 *vol, f32 *doppler, f32 *xPa
     f32 ft;           // r63
     f32 vd;           // r62
     SND_FVECTOR pan;  // r1+0x20
+    f32 directFilter = 1.f, listenerFilter = 1.f;
+    f32 attenuation, cutoff, contribution;
     u32 n;            // r29
     ft = 1.f / 60.f;
     *vol = 0.f;
@@ -461,16 +466,29 @@ static void CalcEmitter(struct SND_EMITTER *em, f32 *vol, f32 *doppler, f32 *xPa
 
             if (em->volPush >= 0.f)
             {
-                *vol +=
+                contribution =
                     li->vol * (em->minVol + (em->maxVol - em->minVol) *
                                                 (1.f - ((1.f - em->volPush) * vd + em->volPush * vd * vd)));
             }
             else
             {
-                *vol +=
+                contribution =
                     li->vol * (em->minVol + (em->maxVol - em->minVol) *
                                                 (1.f - ((em->volPush + 1.f) * vd -
                                                         em->volPush * (1.f - (1.f - vd) * (1.f - vd)))));
+            }
+
+            if ((em->flags & 0x180) && lbl_803CC378 != NULL) {
+                lbl_803CC378(em, &li->pos, &li->heading, &li->up, &em->pos, &em->dir,
+                             &attenuation, &cutoff);
+                contribution *= 1.f - attenuation;
+            } else {
+                cutoff = 0.f;
+            }
+            if (lbl_803CC37F) {
+                *vol += contribution;
+            } else if (*vol < contribution) {
+                *vol = contribution;
             }
 
             if (!(em->flags & 0x80000))
@@ -522,6 +540,10 @@ static void CalcEmitter(struct SND_EMITTER *em, f32 *vol, f32 *doppler, f32 *xPa
 
                     pan.x += p.x;
                     pan.y -= p.y;
+                    if ((em->flags & 0x80) && directFilter > 0.f)
+                        directFilter = 0.f;
+                    if (listenerFilter > cutoff)
+                        listenerFilter = cutoff;
                 }
             }
         }
@@ -533,6 +555,12 @@ static void CalcEmitter(struct SND_EMITTER *em, f32 *vol, f32 *doppler, f32 *xPa
         *yPan = pan.y / n;
         *zPan = pan.z / n;
     }
+    if (em->flags & 0x80) {
+        *filter = (em->flags & 0x100) && directFilter < listenerFilter ? listenerFilter : directFilter;
+    } else {
+        *filter = (em->flags & 0x100) ? listenerFilter : 0.f;
+    }
+
 }
 
 static u8 clip127(u8 v)
@@ -553,7 +581,7 @@ static u16 clip3FFF(u32 v)
     return v;
 }
 
-static void SetFXParameters(SND_EMITTER *const em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler)
+static void SetFXParameters(SND_EMITTER *const em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler, f32 filter)
 {
     SND_VOICEID vid;     // r30
     u8 i;                // r28
@@ -572,6 +600,14 @@ static void SetFXParameters(SND_EMITTER *const em, f32 vol, f32 xPan, f32 yPan, 
     synthFXSetCtrl(vid, 10, clip127((1.f + xPan) * 64.f));
     synthFXSetCtrl(vid, 131, clip127((1.f - zPan) * 64.f));
     synthFXSetCtrl14(vid, 132, clip3FFF(doppler * 8192.f));
+    if (em->flags & 0x180) {
+        if (filter != 0.f) {
+            synthFXSetCtrl14(vid, 31, clip3FFF(filter * 16383.f));
+            synthFXSetCtrl(vid, 79, 127);
+        } else {
+            synthFXSetCtrl(vid, 79, 0);
+        }
+    }
 
 }
 
@@ -642,6 +678,7 @@ static SND_VOICEID AddEmitter(SND_EMITTER *em_buffer, SND_FVECTOR *pos, SND_FVEC
     f32 yPan;        // r1+0x38
     f32 zPan;        // r1+0x34
     f32 cvol;        // r1+0x30
+    f32 filter;
     f32 pitch;       // r1+0x2C
 
     hwDisableIrq();
@@ -668,7 +705,7 @@ static SND_VOICEID AddEmitter(SND_EMITTER *em_buffer, SND_FVECTOR *pos, SND_FVEC
             return -1;
         }
 
-        CalcEmitter(em, &cvol, &pitch, &xPan, &yPan, &zPan);
+        CalcEmitter(em, &cvol, &pitch, &xPan, &yPan, &zPan, &filter);
         if (cvol == 0.f)
         {
             hwEnableIrq();
@@ -683,7 +720,7 @@ static SND_VOICEID AddEmitter(SND_EMITTER *em_buffer, SND_FVECTOR *pos, SND_FVEC
                 hwEnableIrq();
                 return -1;
             }
-            SetFXParameters(em, cvol, xPan, yPan, zPan, pitch);
+            SetFXParameters(em, cvol, xPan, yPan, zPan, pitch, filter);
             hwEnableIrq();
             return em->vid;
         }
@@ -1035,14 +1072,15 @@ unsigned long sndRemoveListener(SND_LISTENER *li)
 
 typedef struct START_LIST
 {
-    // total size: 0x1C
+    // total size: 0x20
     struct START_LIST *next; // offset 0x0, size 0x4
     f32 vol;                 // offset 0x4, size 0x4
     f32 xPan;                // offset 0x8, size 0x4
     f32 yPan;                // offset 0xC, size 0x4
     f32 zPan;                // offset 0x10, size 0x4
     f32 pitch;               // offset 0x14, size 0x4
-    SND_EMITTER *em;         // offset 0x18, size 0x4
+    f32 filter;              // offset 0x18, size 0x4
+    SND_EMITTER *em;         // offset 0x1C, size 0x4
 } START_LIST;
 
 typedef struct RUN_LIST
@@ -1064,7 +1102,7 @@ typedef struct START_GROUP
 
 static START_GROUP startGroup[64];  // size: 0x400
 static u8 startGroupNum;            // size: 0x1
-static START_LIST startListNum[64]; // size: 0x700
+static START_LIST startListNum[64]; // size: 0x800
 static u8 startListNumnum;          // size: 0x1
 static RUN_LIST runList[64];        // size: 0x300
 static u8 runListNum;               // size: 0x1
@@ -1125,7 +1163,9 @@ void AddRunningEmitter(SND_EMITTER *em, f32 vol)
     runList[runListNum++].vol = vol;
 }
 
-bool32 AddStartingEmitter(SND_EMITTER *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 pitch)
+// Queue initial volume, pan, pitch, and low-pass filter values for the emitter.
+bool32 AddStartingEmitter(SND_EMITTER *em, f32 vol, f32 xPan, f32 yPan, f32 zPan,
+                          f32 pitch, f32 filter)
 {
     long i;         // r30
     START_LIST *sl; // r29
@@ -1179,6 +1219,7 @@ bool32 AddStartingEmitter(SND_EMITTER *em, f32 vol, f32 xPan, f32 yPan, f32 zPan
 
     startListNum[startListNumnum].em = em;
     startListNum[startListNumnum].pitch = pitch;
+    startListNum[startListNumnum].filter = filter;
     startListNum[startListNumnum].xPan = xPan;
     startListNum[startListNumnum].yPan = yPan;
     startListNum[startListNumnum].zPan = zPan;
@@ -1249,7 +1290,7 @@ void StartContinousEmitters()
                 {
                     em->fade = 1.f;
                 }
-                SetFXParameters(em, sl->vol, sl->xPan, sl->yPan, sl->zPan, sl->pitch);
+                SetFXParameters(em, sl->vol, sl->xPan, sl->yPan, sl->zPan, sl->pitch, sl->filter);
                 em->flags &= ~0x20000;
                 ++startGroup[i].numRunning;
                 if (startGroup[i].running != NULL)
@@ -1269,6 +1310,7 @@ void s3dHandle()
     f32 xPan;         // r1+0x14
     f32 yPan;         // r1+0x10
     f32 zPan;         // r1+0xC
+    f32 filter;
     f32 pitch;        // r1+0x8
 
     if (s3dCallCnt != 0)
@@ -1289,7 +1331,7 @@ void s3dHandle()
         }
         if ((em->flags & 0x20001) != 0)
         {
-            CalcEmitter(em, &vol, &pitch, &xPan, &yPan, &zPan);
+            CalcEmitter(em, &vol, &pitch, &xPan, &yPan, &zPan, &filter);
         }
 
         if (!(em->flags & 0x80000))
@@ -1310,7 +1352,7 @@ void s3dHandle()
 
                 if (em->flags & 1)
                 {
-                    if (AddStartingEmitter(em, vol, xPan, yPan, zPan, pitch))
+                    if (AddStartingEmitter(em, vol, xPan, yPan, zPan, pitch, filter))
                     {
                         continue;
                     }
@@ -1373,7 +1415,7 @@ void s3dHandle()
                 }
                 else
                 {
-                    SetFXParameters(em, vol, xPan, yPan, zPan, pitch);
+                    SetFXParameters(em, vol, xPan, yPan, zPan, pitch, filter);
                 }
             }
             if ((em->flags & 0x100000) != 0)
@@ -1411,6 +1453,7 @@ void sndGet3DParameters(SND_3DINFO *info, SND_FVECTOR *pos, SND_FVECTOR *dir, f3
     f32 yPan;  // r1+0x30
     f32 zPan;  // r1+0x2C
     f32 cvol;  // r1+0x28
+    f32 filter;
     f32 pitch; // r1+0x24
     static SND_EMITTER em;
     hwDisableIrq();
@@ -1424,7 +1467,7 @@ void sndGet3DParameters(SND_3DINFO *info, SND_FVECTOR *pos, SND_FVECTOR *dir, f3
     em.volPush = comp;
     em.room = room;
 
-    CalcEmitter(&em, &cvol, &pitch, &xPan, &yPan, &zPan);
+    CalcEmitter(&em, &cvol, &pitch, &xPan, &yPan, &zPan, &filter);
     info->vol = clip127(cvol * 127.f);
     info->pan = clip127((xPan + 1.f) * 64.f);
     info->span = clip127((1.f - zPan) * 64.f);
