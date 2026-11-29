@@ -697,8 +697,20 @@ void SetDisplayStateTexture(void) {
 }
 
 // .text:0x800245EC size:0xE8
-void fn_800245EC(void) {
-    return;
+/* Project model vertices to texture coordinates and apply the requested vertical direction. */
+void fn_800245EC(Mtx44 projection, Mtx view, Vec* vertices, Gap8002244CProjectedUV* uv, s32 count, s32 direction) {
+    Mtx44 transform;
+    Vec point;
+    PSMTX44Identity(transform);
+    PSMTXCopy(view, transform);
+    PSMTX44Concat(projection, transform, transform);
+    while (count-- != 0) {
+        PSMTX44MultVec(transform, vertices, &point);
+        ++vertices;
+        uv->s = 0.5f * point.x + 0.5f;
+        uv->t = 0.5f * point.y * -direction + 0.5f;
+        ++uv;
+    }
 }
 
 // .text:0x800246D4 size:0x110
