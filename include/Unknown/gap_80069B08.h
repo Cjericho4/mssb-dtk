@@ -97,7 +97,7 @@ extern Gap80069B08Queue* lbl_803CBD30;
 BOOL fn_80035838(char* name, s32 id);
 void fn_80034E20(Gap80069B08Queue* scene, Gap80069B08Script* script);
 BOOL fn_80069B68(void);
-void fn_80069BDC(void);
+void fn_80069BDC(Gap80069B08Textures* textures, s32 image, s32 overlay, f32 opacity, f32 overlayOpacity);
 void fn_8006A194(Gap80069B08Textures* textures, s32 image, f32 opacity);
 void fn_8006A500(void);
 void fn_8006A824(Gap80069B08Textures* textures, s32 image, f32 opacity);
