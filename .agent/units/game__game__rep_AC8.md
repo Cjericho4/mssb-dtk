@@ -104,7 +104,7 @@ blocks), older: fn_3_596F8, fn_3_4CFB0, fn_3_58F58, fn_3_55CC4.
   fn_3_26664 (needs g_d_GameSettings 0x8 / 0x34 / 0x3F / 0x4F and Struct_5FC4 0x18, owned by
   gap_6D4A0.h), fn_3_2FB9C (two wall rays, same float-register sensitivity as fn_3_30214).
 
-## fable-2 session (2026-11-29, second hour): 62 -> 51 unmatched
+## fable-2 session (2026-11-29, second hour): 62 -> 53 unmatched
 
 Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ kept 3F124, 3E468,
 51DF0 matched after turning their bodies into inlines). Prototypes fixed from callers:
