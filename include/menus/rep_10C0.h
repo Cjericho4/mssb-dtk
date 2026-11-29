@@ -79,7 +79,8 @@ typedef struct Rep10C0State {
     s32 animationIndex; /* 0x19769C */
     s32 unk_0x1976A0;
     s32 unk_0x1976A4;
-    u8 _pad1976A8[0x2E];
+    u32 unk_0x1976A8; /* handle from fn_80062890(13) in fn_2_26C70 */
+    u8 _pad1976AC[0x2A];
     s16 unk1976D6;
     u8 _pad1976D8[0xC];
     s16 unk1976E4;
@@ -91,11 +92,11 @@ typedef struct Rep10C0State {
     s16 unk197706;
     u8 _pad197708[8];
     s16 unk_0x197710;
-    u8 _pad197712[2];
+    s16 unk_0x197712;
     s16 unk_0x197714;
     u8 _pad197716[0x10];
     s16 unk_0x197726;
-    u8 _pad197728[2];
+    s16 unk_0x197728;
     s16 unk_0x19772A;
     u8 _pad19772C[0x1A];
     s16 objectCount; /* 0x197746 */

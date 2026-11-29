@@ -32,6 +32,9 @@ extern void fn_800363D8(DrawingSceneStruct* scene, s32 index, s32 enabled, s32 v
 
 /* Declared as in gap_80069B08.h / rep_0F60.c; those headers carry conflicting views of shared globals. */
 extern s32 determineIfMissionDescriptionIsShown(s32 charID);
+extern BOOL fn_8006C79C(s32 index);
+/* Declared as in Unknown/gap_80062578.h. */
+extern u32 fn_80062890(s32 index);
 extern u8 lbl_800E869C[];
 
 extern s16 lbl_2_data_3714[];
@@ -741,8 +744,53 @@ void fn_2_26774(DrawingSceneStruct* scene, Rep0788Item* item) {
 }
 
 // .text:0x00026864 size:0x290
-void fn_2_26864(void) {
-    return;
+// Slot state machine: hides the object (0); 2 rewinds it and 3 plays it after a 250-frame countdown; while idle (0x25) it loops from frame 120 back to 50; 17 jumps to frame 120, 18 stops it at frame 130, 19 and 5 hide it.
+void fn_2_26864(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        slot->timer = 250;
+        slot->state = 3;
+        break;
+    case 3:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            slot->state = 0x25;
+        }
+        break;
+    case 0x25:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 120) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 50 << 16;
+        }
+        break;
+    case 17:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 120 << 16;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 18;
+        break;
+    case 18:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 130) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 19;
+        }
+        break;
+    case 19:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    }
 }
 
 // .text:0x00026AF4 size:0x17C
@@ -776,8 +824,58 @@ void fn_2_26AF4(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00026C70 size:0x310
-void fn_2_26C70(void) {
-    return;
+// Slot state machine: hides the object (0); 2 plays it from frame 0, 3 starts sound 13 at frame 220 and stops at 300; 17 and 18 play 300 to 350; 5 restarts at 350, 6 stops it once the frame is 320 or more, 7 hides it.
+void fn_2_26C70(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 3;
+        break;
+    case 3:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 220) lbl_2_bss_1A824C->unk_0x1976A8 = fn_80062890(13);
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 300) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 300 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 0x25;
+        }
+        break;
+    case 17:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 300 << 16;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 18;
+        break;
+    case 18:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 350) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 350 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 0x25;
+        }
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 350 << 16;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 320) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00026F80 size:0x138
@@ -1166,8 +1264,55 @@ void fn_2_2835C(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x000284B0 size:0x2E4
-void fn_2_284B0(void) {
-    return;
+// Slot state machine: hides the object (0); 2 shows it stopped at frame 0; 17 plays it when unk197706 selects slot unk10 and otherwise plays it out from frame 10 at most, 18 stops it at frame 0; 5 plays it out from frame 10, 6 stops it at frame 0, 7 hides it.
+void fn_2_284B0(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        slot->state = 0x25;
+        break;
+    case 17:
+        if (lbl_2_bss_1A824C->unk197706 == slot->unk10) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            slot->state = 0x25;
+        } else {
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 10) lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 10 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+            slot->state = 18;
+        }
+        break;
+    case 18:
+        if (lbl_2_bss_1A824C->unk197706 != slot->unk10 && (lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 0x25;
+        }
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 10 << 16;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00028794 size:0x1B4
@@ -1344,8 +1489,49 @@ void fn_2_2A77C(void) {
 }
 
 // .text:0x0002AA8C size:0x2A4
-void fn_2_2AA8C(void) {
-    return;
+// Slot state machine for a textured slot: 0 hides the object and makes its animation entry (table 0, entry 8); 2 points it at the mission character's entry and shows it; 3 eases alpha unk_0x12 up to 255; 5 and 6 ease it back to 0 (at most 9 frames) and hide it. Always clears the entry's dirty flag and copies unk_0x12 into the low byte of field_0x58.
+void fn_2_2AA8C(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->unk_0x12 = 0;
+        slot->unk_0x14 = fn_8000F988(scene, slot->index, slot->unk10, 0, 8, 0);
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        fn_8000FE08(slot->unk_0x14, 0, lbl_800E869C[lbl_2_bss_1A824C->unk197706] + 8);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        slot->state = 3;
+        break;
+    case 3:
+        slot->unk_0x12 += (0xFF - slot->unk_0x12) / 4;
+        slot->unk_0x12++;
+        if (slot->unk_0x12 > 0xFF) slot->unk_0x12 = 0xFF;
+        if (slot->unk_0x12 >= 0xFF) slot->state = 0x25;
+        break;
+    case 0x25:
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 9;
+        slot->state = 6;
+        break;
+    case 6:
+        slot->unk_0x12 += -slot->unk_0x12 / 4;
+        slot->unk_0x12--;
+        if (slot->unk_0x12 < 0) slot->unk_0x12 = 0;
+        if (slot->unk_0x12 <= 0 || slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            slot->state = 7;
+        }
+        break;
+    }
+    lbl_80366B18.entries[slot->unk_0x14].unk_0x2F = 0;
+    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 =
+        (lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 & ~0xFF) | slot->unk_0x12;
 }
 
 // .text:0x0002AD30 size:0x1AC
@@ -1638,8 +1824,53 @@ void fn_2_2BDA4(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x0002BF20 size:0x288
-void fn_2_2BF20(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 or 8, if the mission's lineup slot unkA exists, plays or hides it by the sign of the character's value for slot unk_0x197710 (left alone when that and slot unk_0x197712 are both negative and differ); from state 5 hides it after a 9-frame countdown.
+void fn_2_2BF20(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+    case 8:
+        if (lbl_80109AE8[lbl_2_bss_1A824C->unk197706][slot->unkA].id != -1) {
+            /* FAKEMATCH: declaration order (value, first, obj) sets r6, r7, r8. */
+            s8 value;
+            s16 first;
+            Gap3C03CObj* obj = &lbl_2_bss_1A8248->gap3C03CObjects[lbl_800E869C[lbl_2_bss_1A824C->unk197706]];
+            first = lbl_2_bss_1A824C->unk_0x197710;
+            value = obj->signedValues[first][0];
+            if (value >= 0 || obj->signedValues[lbl_2_bss_1A824C->unk_0x197712][0] >= 0 ||
+                first == lbl_2_bss_1A824C->unk_0x197712) {
+                if (value < 0) {
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+                } else {
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+                }
+            }
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        }
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 9;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002C1A8 size:0x1D0
@@ -2012,18 +2243,116 @@ void fn_2_2D640(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x0002D8C4 size:0x1E4
-void fn_2_2D8C4(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 shows it unless fn_8006C79C accepts mission character unk10 and its rosterFlags entry is 1; from state 5 hides it after a 40-frame countdown.
+void fn_2_2D8C4(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2: {
+        s32 charID = lbl_800E869C[slot->unk10];
+        s32 rosterFlag = lbl_2_bss_1A8248->rosterFlags[charID];
+        if (fn_8006C79C(charID)) {
+            if (rosterFlag == 1) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+            }
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        }
+        slot->state = 0x25;
+        break;
+    }
+    case 5:
+        slot->timer = 40;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002DAA8 size:0x200
-void fn_2_2DAA8(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 plays it only if fn_8006C79C accepts mission character unk10 and its rosterFlags entry is 1; from state 5 hides it after a 40-frame countdown.
+void fn_2_2DAA8(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2: {
+        s32 charID = lbl_800E869C[slot->unk10];
+        s32 rosterFlag = lbl_2_bss_1A8248->rosterFlags[charID];
+        if (fn_8006C79C(charID)) {
+            if (rosterFlag == 1) {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            }
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        slot->state = 0x25;
+        break;
+    }
+    case 5:
+        slot->timer = 40;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002DCA8 size:0x1D0
-void fn_2_2DCA8(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 queues sound 0x43 for unk10 and shows frame 0 if fn_8006C79C accepts that mission character, else frame 1; from state 5 hides it after a 40-frame countdown.
+void fn_2_2DCA8(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        fn_800363D8(scene, slot->index, 1, 0x43, slot->unk10);
+        if (fn_8006C79C(lbl_800E869C[slot->unk10]) == 1) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 1 << 16;
+        }
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 40;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002DE78 size:0x150
@@ -2409,13 +2738,98 @@ void fn_2_2FD00(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x0002FE50 size:0x26C
-void fn_2_2FE50(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 or 17 rewinds it and plays it only when unk_0x197728 selects slot unkA (17 also stops the others); from state 5 hides it after a 14-frame countdown.
+void fn_2_2FE50(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        if (lbl_2_bss_1A824C->unk_0x197728 == slot->unkA) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        slot->state = 0x25;
+        break;
+    case 17:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        if (lbl_2_bss_1A824C->unk_0x197728 == slot->unkA) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        }
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 14;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x000300BC size:0x2E0
-void fn_2_300BC(void) {
-    return;
+// Slot state machine: hides the object (0); 2 rewinds and shows it, playing only when unk_0x197728 selects slot unkA; 17 and 18 play the selected slot and wind the others back to frame 0; 5 stops it and hides it after a 14-frame countdown.
+void fn_2_300BC(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        if (lbl_2_bss_1A824C->unk_0x197728 == slot->unkA) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        }
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        slot->state = 0x25;
+        break;
+    case 17:
+        if (lbl_2_bss_1A824C->unk_0x197728 == slot->unkA) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        } else {
+            if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) >= 10) lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        }
+        slot->state = 18;
+        break;
+    case 18:
+        if (lbl_2_bss_1A824C->unk_0x197728 != slot->unkA && (lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        }
+        break;
+    case 5:
+        slot->timer = 14;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0003039C size:0x33C
