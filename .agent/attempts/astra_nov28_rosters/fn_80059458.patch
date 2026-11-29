@@ -1,0 +1,83 @@
+diff --git a/src/Unknown/gap_800528AC.c b/src/Unknown/gap_800528AC.c
+index 34e1a1cb..cd43220b 100644
+--- a/src/Unknown/gap_800528AC.c
++++ b/src/Unknown/gap_800528AC.c
+@@ -333,8 +333,77 @@ void fn_80058E0C(void) {
+ 
+ // .text:0x80059458 size:0x27C
+ #pragma dont_inline on
++/* Decode a character’s two trait icons from its ability mask. */
+ void fn_80059458(Gap800528ACTask* task, u8 side, s32 mask) {
+-    return;
++    s32 skills[2];
++    s32 bit, count;
++    /* The retail routine passes a byte count of two. */
++    memset(skills, -1, 2);
++    for (bit = 0, count = 0; bit < 14; bit++) {
++        if (mask & (1 << bit)) {
++            switch (bit) {
++            case 0:
++                bit++;
++                break;
++            case 1:
++                skills[count++] = 1;
++                break;
++            case 2:
++                skills[count++] = 2;
++                break;
++            case 3:
++                skills[count++] = 3;
++                break;
++            case 4:
++                skills[count++] = 4;
++                break;
++            case 5:
++                skills[count++] = 5;
++                break;
++            case 6:
++                skills[count++] = 6;
++                break;
++            case 7:
++                skills[count++] = 7;
++                break;
++            case 8:
++                skills[count++] = 8;
++                break;
++            case 9:
++                skills[count++] = 9;
++                break;
++            case 10:
++                skills[count++] = 10;
++                break;
++            case 11:
++                skills[count++] = 11;
++                break;
++            case 12:
++                skills[count++] = 12;
++                break;
++            default:
++                skills[count++] = 13;
++                break;
++            }
++        }
++    }
++    for (bit = 0; bit < 2; bit++) {
++        skills[bit]--;
++    }
++    for (bit = 0; bit < 2; bit++) {
++        if (skills[bit] < 0) {
++            skills[bit] = 12;
++        }
++    }
++    if (g_d_GameSettings.unk_0x06 != 2) {
++        s32 offset = task->index + side;
++        lbl_80371C30[(u32)(offset + 0x1B4)].object->unk5C = skills[0] << 16;
++        offset = task->index + side;
++        lbl_80371C30[(u32)(offset + 0x1B6)].object->unk5C = skills[1] << 16;
++    } else {
++        lbl_80371C30[task->index + 293].object->unk5C = skills[0] << 16;
++        lbl_80371C30[task->index + 294].object->unk5C = skills[1] << 16;
++    }
+ }
+ #pragma dont_inline reset
+ 

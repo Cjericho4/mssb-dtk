@@ -1,0 +1,116 @@
+diff --git a/include/Unknown/gap_800528AC.h b/include/Unknown/gap_800528AC.h
+index a4e4abcd..0ca88404 100644
+--- a/include/Unknown/gap_800528AC.h
++++ b/include/Unknown/gap_800528AC.h
+@@ -2,6 +2,7 @@
+ #define __UNKNOWN_gap_800528AC_H_
+ 
+ #include "mssbTypes.h"
++typedef struct Gap800528ACTask Gap800528ACTask;
+ 
+ extern s32 lbl_803CBD10;
+ 
+@@ -42,10 +43,21 @@ void fn_800531D0(void);
+ void fn_80053810(void);
+ void fn_80053FE8(void);
+ void fn_800542C4(void);
++/* The per-player phase byte is the second field of each six-byte command row. */
++typedef struct RosterCursorState { u8 rows[14][6]; u8 _pad54; u8 flags[8], busy[2]; } RosterCursorState;
++extern RosterCursorState lbl_803C66B0;
++typedef struct RosterSelectionState {
++    u8 _pad0[0x36]; u8 multi;
++    s8 choice[4], group[5], previousGroup[5], values[4][4], previousValues[4][4];
++    s8 current[4], previous[4];
++} RosterSelectionState;
++extern RosterSelectionState lbl_803C5F04;
++void fn_800626EC(s32 side);
++void fn_80062674(s32 side);
+ void fn_80054910(void);
+ void fn_80054B00(void);
+ void fn_80055374(void);
+-void fn_80055798(void);
++void fn_80055798(Gap800528ACTask* task, s32 side);
+ void fn_800559EC(void);
+ void fn_80056120(void);
+ void drawStarProgressionMenu(void);
+@@ -54,15 +66,21 @@ void someChallengeStarFunction2(void);
+ void challengeCheckStarsMenuLoading(void);
+ /* Local views: the queue task, the scene object table, the scene script and the in-memory
+    roster are owned by other headers this unit does not include. */
+-typedef struct Gap800528ACTask {
++struct Gap800528ACTask {
+     /* 0x00 */ void (*callback)(void);
+     u8 _pad4[0x10];
+     /* 0x14 */ u16 index;
+-} Gap800528ACTask;
++};
+ extern Gap800528ACTask* lbl_803CC1B8;
+ typedef struct Gap800528ACObject {
+-    u8 _pad0[0x5C];
+-    /* 0x5C */ u32 unk5C;
++    u8 _pad0[0x54];
++    /* 0x54 */ u32 flags;
++    u8 _pad58[4];
++    /* 0x5C */ u32 unk5C; /* animation frame, 16.16 fixed point */
++    u8 _pad60[4];
++    u16 sequence;
++    u8 _pad66[2];
++    u8 playback;
+ } Gap800528ACObject;
+ typedef struct Gap800528ACObjectRef {
+     Gap800528ACObject* object;
+diff --git a/src/Unknown/gap_800528AC.c b/src/Unknown/gap_800528AC.c
+index aae7fbe9..8dd92ac2 100644
+--- a/src/Unknown/gap_800528AC.c
++++ b/src/Unknown/gap_800528AC.c
+@@ -114,8 +114,48 @@ void fn_80055374(void) {
+ }
+ 
+ // .text:0x80055798 size:0x254
+-void fn_80055798(void) {
+-    return;
++/* Start the player’s roster selection transition and choose its active scene objects. */
++void fn_80055798(Gap800528ACTask* task, s32 side) {
++    Gap800528ACObjectRef* transitionPanel;
++    Gap800528ACObjectRef* specialPanel;
++    u8* phase;
++    Gap800528ACObject* object;
++
++    phase = &lbl_803C66B0.rows[8][1 + side];
++    if (*phase == 0) {
++        if (lbl_803C5F04.multi == 0) {
++            if (lbl_803C5F04.group[1] == 1) {
++                lbl_80371C30[task->index + 26].object->playback = 1;
++            } else {
++                transitionPanel = lbl_80371C30 + 26;
++                transitionPanel[task->index].object->unk5C = 0x1E0000;
++                transitionPanel[task->index].object->playback = 4;
++            }
++            lbl_80371C30[task->index + 6].object->playback = 1;
++            lbl_80371C30[task->index + 11].object->playback = 1;
++            lbl_80371C30[task->index + 27].object->playback = 1;
++            lbl_80371C30[task->index + 28].object->playback = 1;
++            lbl_80371C30[task->index + 0x20].object->playback = 1;
++            lbl_80371C30[task->index + 0x21].object->playback = 1;
++            lbl_80371C30[task->index + 0x22].object->playback = 1;
++            if ((g_d_GameSettings.unk_0x06 != 2) && (g_d_GameSettings.mode == 5)) {
++                specialPanel = lbl_80371C30 + 87;
++                specialPanel[task->index].object->unk5C = 0x1E0000;
++                specialPanel[task->index].object->playback = 4;
++            }
++        } else {
++            lbl_80371C30[task->index + 38].object->playback = 1;
++            lbl_80371C30[task->index + 41].object->playback = 1;
++            lbl_80371C30[task->index + 42].object->playback = 1;
++            lbl_80371C30[task->index + 6].object->playback = 1;
++            lbl_80371C30[task->index + 11].object->playback = 1;
++            lbl_80371C30[task->index + 27].object->playback = 1;
++        }
++        object = lbl_80371C30[task->index + 88].object;
++        object->playback = 1;
++        fn_800626EC(side);
++        *phase = 1;
++    }
+ }
+ 
+ // .text:0x800559EC size:0x734

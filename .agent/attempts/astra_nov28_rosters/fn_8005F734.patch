@@ -1,0 +1,96 @@
+diff --git a/include/Unknown/gap_800528AC.h b/include/Unknown/gap_800528AC.h
+index a4e4abcd..1061e9a5 100644
+--- a/include/Unknown/gap_800528AC.h
++++ b/include/Unknown/gap_800528AC.h
+@@ -42,6 +42,17 @@ void fn_800531D0(void);
+ void fn_80053810(void);
+ void fn_80053FE8(void);
+ void fn_800542C4(void);
++/* The per-player phase byte is the second field of each six-byte command row. */
++typedef struct RosterCursorState { u8 rows[14][6]; u8 _pad54; u8 flags[8], busy[2]; } RosterCursorState;
++extern RosterCursorState lbl_803C66B0;
++typedef struct RosterSelectionState {
++    u8 _pad0[0x36]; u8 multi;
++    s8 choice[4], group[5], previousGroup[5], values[4][4], previousValues[4][4];
++    s8 current[4], previous[4];
++} RosterSelectionState;
++extern RosterSelectionState lbl_803C5F04;
++void fn_800626EC(s32 side);
++void fn_80062674(s32 side);
+ void fn_80054910(void);
+ void fn_80054B00(void);
+ void fn_80055374(void);
+@@ -61,8 +72,14 @@ typedef struct Gap800528ACTask {
+ } Gap800528ACTask;
+ extern Gap800528ACTask* lbl_803CC1B8;
+ typedef struct Gap800528ACObject {
+-    u8 _pad0[0x5C];
+-    /* 0x5C */ u32 unk5C;
++    u8 _pad0[0x54];
++    /* 0x54 */ u32 flags;
++    u8 _pad58[4];
++    /* 0x5C */ u32 unk5C; /* animation frame, 16.16 fixed point */
++    u8 _pad60[4];
++    u16 sequence;
++    u8 _pad66[2];
++    u8 playback;
+ } Gap800528ACObject;
+ typedef struct Gap800528ACObjectRef {
+     Gap800528ACObject* object;
+@@ -104,7 +121,7 @@ void fn_8005DE14(void);
+ void fn_8005E9D8(void);
+ void fn_8005EC88(void);
+ void fn_8005F068(void);
+-void fn_8005F734(void);
++void fn_8005F734(Gap800528ACTask* task, s32 side);
+ void fn_8005F9D0(void);
+ void fn_8005FCA0(void);
+ void fn_80060184(void);
+diff --git a/src/Unknown/gap_800528AC.c b/src/Unknown/gap_800528AC.c
+index aae7fbe9..801a17f3 100644
+--- a/src/Unknown/gap_800528AC.c
++++ b/src/Unknown/gap_800528AC.c
+@@ -309,8 +309,41 @@ void fn_8005F068(void) {
+ }
+ 
+ // .text:0x8005F734 size:0x29C
+-void fn_8005F734(void) {
+-    return;
++/* Initialize the side-specific panels, frames and cursor during the lineup transition. */
++void fn_8005F734(Gap800528ACTask* task, s32 side) {
++    Gap800528ACObject* otherSide;
++    u8* phase;
++
++    phase = &lbl_803C66B0.rows[9][1 + side];
++    if (*phase == 0) {
++        lbl_80371C30[task->index + side].object->sequence = 0x49;
++        lbl_80371C30[task->index + side].object->unk5C = 0x320000;
++        lbl_80371C30[task->index + side].object->playback = 4;
++        lbl_80371C30[task->index + side + 2].object->sequence = 0x52;
++        lbl_80371C30[task->index + side + 2].object->unk5C = 0;
++        lbl_80371C30[task->index + side + 2].object->playback = 1;
++        lbl_80371C30[task->index + side + 4].object->unk5C = 0;
++        lbl_80371C30[task->index + side + 4].object->playback = 1;
++        lbl_80371C30[task->index + side + 6].object->unk5C = 0xE0000;
++        lbl_80371C30[task->index + side + 6].object->playback = 1;
++        otherSide = lbl_80371C30[task->index + side + 0xA].object;
++        otherSide->flags = otherSide->flags | 2;
++        lbl_80371C30[task->index + side + 0xA].object->unk5C = 0;
++        lbl_80371C30[task->index + side + 0xA].object->playback = 1;
++        lbl_80371C30[task->index + side + 0x14].object->unk5C = 0;
++        lbl_80371C30[task->index + side + 0x14].object->playback = 1;
++        if ((g_d_GameSettings._pad8[8] == 0) && (side == 0)) {
++            lbl_80371C30[task->index + side + 0x12].object->unk5C = 0x1E0000;
++            lbl_80371C30[task->index + side + 0x12].object->playback = 4;
++            lbl_80371C30[task->index + side + 0x18].object->unk5C = 0;
++            lbl_80371C30[task->index + side + 0x18].object->playback = 0;
++        } else {
++            lbl_80371C30[task->index + side + 0x12].object->unk5C = 0;
++            lbl_80371C30[task->index + side + 0x12].object->playback = 1;
++        }
++        fn_800626EC(side);
++        *phase = 1;
++    }
+ }
+ 
+ // .text:0x8005F9D0 size:0x2D0

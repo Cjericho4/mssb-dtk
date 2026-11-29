@@ -235,8 +235,90 @@ void fn_80058394(void) {
 }
 
 // .text:0x80058644 size:0x4DC
-void fn_80058644(void) {
-    return;
+/* Populate the player detail card with fielding abilities, hit trajectory and batting stance. */
+void fn_80058644(Gap800528ACTask* task) {
+    s16 charID;
+    s32 mask, slot;
+    u8 pushPull, highLow, stance;
+    if (!lbl_803297E0.abilityState[lbl_803297E0.selected]) {
+        slot = lbl_803297E0.selectedSlot[lbl_803297E0.selected] - 1;
+        charID = inMemRoster[lbl_803297E0.selected][slot].charID;
+        mask = inMemRoster[lbl_803297E0.selected][slot].traits;
+        pushPull = inMemRoster[lbl_803297E0.selected][slot].trajectoryPushPull;
+        highLow = inMemRoster[lbl_803297E0.selected][slot].trajectoryHighLow;
+        stance = inMemRoster[lbl_803297E0.selected][slot].battingStance;
+        lbl_80371C30[task->index + 291].object->unk5C = charID << 16;
+        lbl_80371C30[task->index + 292].object->unk5C = fn_80064918(charID) << 16;
+        lbl_80371C30[task->index + 301].object->unk5C = charID << 16;
+        fn_80059458(task, lbl_803297E0.selected, mask);
+        lbl_80371C30[task->index + 295].object->unk5C = 0x0;
+        lbl_80371C30[task->index + 296].object->unk5C = 0x10000;
+        lbl_80371C30[task->index + 297].object->unk5C = 0x20000;
+        lbl_80371C30[task->index + 298].object->unk5C = 0x30000;
+        lbl_80371C30[task->index + 299].object->unk5C = 0x40000;
+        lbl_80371C30[task->index + 300].object->unk5C = 0x50000;
+        lbl_80371C30[task->index + 283].object->unk5C = 0;
+        lbl_80371C30[task->index + 284].object->unk5C = 0;
+        lbl_80371C30[task->index + 285].object->unk5C = 0;
+        lbl_80371C30[task->index + 286].object->unk5C = 0;
+        lbl_80371C30[task->index + 287].object->unk5C = 0;
+        lbl_80371C30[task->index + 288].object->unk5C = 0;
+        switch (pushPull) {
+        case 0:
+            lbl_80371C30[task->index + 283].object->playback = 1;
+            lbl_80371C30[task->index + 284].object->playback = 0;
+            lbl_80371C30[task->index + 285].object->playback = 0;
+            break;
+        case 1:
+            if (!stance) {
+                lbl_80371C30[task->index + 283].object->playback = 0;
+                lbl_80371C30[task->index + 284].object->playback = 1;
+                lbl_80371C30[task->index + 285].object->playback = 0;
+            } else {
+                lbl_80371C30[task->index + 283].object->playback = 0;
+                lbl_80371C30[task->index + 284].object->playback = 0;
+                lbl_80371C30[task->index + 285].object->playback = 1;
+            }
+            break;
+        case 2:
+            if (!stance) {
+                lbl_80371C30[task->index + 283].object->playback = 0;
+                lbl_80371C30[task->index + 284].object->playback = 0;
+                lbl_80371C30[task->index + 285].object->playback = 1;
+            } else {
+                lbl_80371C30[task->index + 283].object->playback = 0;
+                lbl_80371C30[task->index + 284].object->playback = 1;
+                lbl_80371C30[task->index + 285].object->playback = 0;
+            }
+            break;
+        }
+        switch (highLow) {
+        case 0:
+            lbl_80371C30[task->index + 286].object->playback = 1;
+            lbl_80371C30[task->index + 287].object->playback = 0;
+            lbl_80371C30[task->index + 288].object->playback = 0;
+            break;
+        case 1:
+            lbl_80371C30[task->index + 286].object->playback = 0;
+            lbl_80371C30[task->index + 287].object->playback = 1;
+            lbl_80371C30[task->index + 288].object->playback = 0;
+            break;
+        case 2:
+            lbl_80371C30[task->index + 286].object->playback = 0;
+            lbl_80371C30[task->index + 287].object->playback = 0;
+            lbl_80371C30[task->index + 288].object->playback = 1;
+            break;
+        }
+        lbl_80371C30[task->index + 302].object->flags |= 2;
+        lbl_80371C30[task->index + 302].object->playback = 1;
+        lbl_80371C30[task->index + 281].object->playback = 1;
+        lbl_80371C30[task->index + 289].object->unk5C = 0;
+        lbl_80371C30[task->index + 289].object->playback = 1;
+        lbl_80371C30[task->index + 307].object->flags &= ~2;
+        lbl_80371C30[task->index + 307].object->playback = 0;
+        lbl_80371C30[task->index + 303].object->playback = 4;
+        lbl_803297E0.abilityState[lbl_803297E0.selected] = 1;
+    }
 }
 
 // .text:0x80058B20 size:0x2EC
@@ -250,9 +332,11 @@ void fn_80058E0C(void) {
 }
 
 // .text:0x80059458 size:0x27C
-void fn_80059458(void) {
+#pragma dont_inline on
+void fn_80059458(Gap800528ACTask* task, u8 side, s32 mask) {
     return;
 }
+#pragma dont_inline reset
 
 // .text:0x800596D4 size:0x464
 void fn_800596D4(void) {
