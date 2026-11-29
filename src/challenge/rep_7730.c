@@ -1066,8 +1066,14 @@ extern Gap80035DD4Physics lbl_1_bss_45868;
 extern ChallengeLinePoint lbl_1_bss_43F68[];
 
 // .text:0x000247A0 size:0x11C
+/* Apply the stick input to the end mass of the spring chain. */
 void fn_1_247A0(void) {
-    return;
+    ChallengeSpringScene* scene = (ChallengeSpringScene*)lbl_803CC1B8;
+    Vec impulse;
+    impulse.x = scene->strength * ((s8)lbl_803C77B8.axes.bytes[0] * lbl_1_bss_43F68[scene->count - 1].mass);
+    impulse.y = scene->strength * ((s8)lbl_803C77B8.axes.bytes[3] * lbl_1_bss_43F68[scene->count - 1].mass);
+    impulse.z = scene->strength * ((s8)lbl_803C77B8.axes.bytes[1] * lbl_1_bss_43F68[scene->count - 1].mass);
+    fn_80038B48(&lbl_1_bss_45868, lbl_1_bss_43F68, scene->count, &impulse);
 }
 
 // .text:0x000248BC size:0x1D0
