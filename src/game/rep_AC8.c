@@ -2702,8 +2702,91 @@ s32 fn_3_36678(s32 arg0, s32 arg1, s32 arg2, f32 x, f32 z) {
 }
 
 // .text:0x00037114 size:0x2F8 mapped:0x806761A8
+// Angle from a fielder to a point. The distance is computed and not used, as in the target.
+static inline s32 angleFromFielder(Fielder* f, f32 x, f32 z) {
+    f32 dz = z - f->pos[2];
+    f32 dx = x - f->pos[0];
+    f32 dist = dolsqrtf2(dx * dx + dz * dz);
+
+    return fn_3_9FB8C(dx, dz);
+}
+
+// Lets the stick choose between two fielders for a ball at (x, z): the one whose direction to
+// the ball lies in the same window as the stick angle (both in the window: the smaller angle).
+// With arg2 set the windows are 0x580..0xA80 / outside 0x280..0xD80 and no match returns -1;
+// otherwise 0x400..0xC00, falling back to which fielder's direction is nearer the stick.
 s32 fn_3_37114(s32 fielderA, s32 fielderB, s32 arg2, f32 x, f32 z) {
-    return 0;
+    s32 stick = lbl_3_bss_16C;
+    Fielder* a = &g_Fielders[fielderA];
+    Fielder* b = &g_Fielders[fielderB];
+    s32 angleB;
+    s32 angleA;
+    s32 gapA;
+    s32 gapB;
+
+    /* Non-matching: registers only (34 lines, one permutation). The target has the second fielder
+     * pointer and then angleA in r29, the stick angle (later gapA) in r28 and angleB in r27; here
+     * angleA takes r29, the pointer and angleB r28, the stick r27. Three declaration orders gave
+     * the same allocation. Control flow, the unused distance and the gotos all line up. */
+    if (stick < 0) {
+        return -1;
+    }
+    angleA = angleFromFielder(a, x, z);
+    angleB = angleFromFielder(b, x, z);
+    if (arg2 != 0) {
+        if (stick >= 0x580 && stick < 0xA80) {
+            if (angleA >= 0x580 && angleA < 0xA80 && angleB >= 0x580 && angleB < 0xA80) {
+                goto smaller;
+            }
+            if (angleA >= 0x580 && angleA < 0xA80) {
+                return fielderA;
+            }
+            if (angleB >= 0x580 && angleB < 0xA80) {
+                return fielderB;
+            }
+        } else if (stick <= 0x280 && stick >= 0xD80) {
+            if ((angleA < 0x280 || angleA >= 0xD80) && (angleB < 0x280 || angleB >= 0xD80)) {
+                goto smaller;
+            }
+            if (angleA < 0x280 || angleA >= 0xD80) {
+                return fielderA;
+            }
+            if (angleB < 0x280 || angleB >= 0xD80) {
+                return fielderB;
+            }
+        }
+    } else if (stick >= 0x400 && stick < 0xC00) {
+        if (!(angleA >= 0x400 && angleA < 0xC00 && angleB >= 0x400 && angleB < 0xC00)) {
+            if (angleA >= 0x400 && angleA < 0xC00) {
+                return fielderA;
+            }
+            if (angleB >= 0x400 && angleB < 0xC00) {
+                return fielderB;
+            }
+        }
+    } else if (!((angleA < 0x400 || angleA >= 0xC00) && (angleB < 0x400 || angleB >= 0xC00))) {
+        if (angleA < 0x400 || angleA >= 0xC00) {
+            return fielderA;
+        }
+        if (angleB < 0x400 || angleB >= 0xC00) {
+            return fielderB;
+        }
+    }
+    if (arg2 != 0) {
+        return -1;
+    }
+    gapA = fn_3_9FCF8(lbl_3_bss_16C, angleA);
+    gapB = fn_3_9FCF8(lbl_3_bss_16C, angleB);
+    if (__abs(gapA - gapB) > 0x100) {
+        if (gapA > 0x400) {
+            return gapB > 0x400 ? -1 : fielderB;
+        }
+        if (gapB > 0x400) {
+            return gapA > 0x400 ? -1 : fielderA;
+        }
+    }
+smaller:
+    return angleA < angleB ? fielderA : fielderB;
 }
 
 // .text:0x0003740C size:0x17C mapped:0x806764A0
