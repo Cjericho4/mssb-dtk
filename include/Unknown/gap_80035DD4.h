@@ -19,7 +19,7 @@ typedef struct Gap80035DD4Entry {
 } Gap80035DD4Entry;
 extern Gap80035DD4Entry lbl_8039C3E0[];
 typedef struct Gap80035DD4Quat { f32 x, y, z, w; } Gap80035DD4Quat;
-typedef struct Gap80035DD4Vec { f32 x, y, z; } Gap80035DD4Vec;
+typedef Vec Gap80035DD4Vec;
 typedef struct Gap80035DD4Task { u8 _pad0[0x14]; /* 0x14 */ u16 baseIndex; } Gap80035DD4Task;
 typedef struct Gap80035DD4Node {
     u8 _pad0[0x48];
@@ -69,10 +69,7 @@ typedef struct Gap80035DD4Xform {
     u8 _pad11C[0x18];
     /* 0x134 */ Gap80035DD4Vec torque;
 } Gap80035DD4Xform;
-void PSVECScale(Gap80035DD4Vec* src, Gap80035DD4Vec* dst, f32 scale);
-void PSVECAdd(Gap80035DD4Vec* a, Gap80035DD4Vec* b, Gap80035DD4Vec* ab);
 void PSMTXMultVec(f32 m[3][4], Gap80035DD4Vec* src, Gap80035DD4Vec* dst);
-void PSVECCrossProduct(Gap80035DD4Vec* a, Gap80035DD4Vec* b, Gap80035DD4Vec* axb);
 void PSMTXQuat(f32 m[3][4], Gap80035DD4Quat* q);
 u32 PSMTXInverse(f32 src[3][4], f32 inv[3][4]);
 void PSMTXTransApply(f32 src[3][4], f32 dst[3][4], f32 x, f32 y, f32 z);
@@ -165,8 +162,6 @@ void fn_8003819C(void);
 f32 (*fn_800383BC(Gap80035DD4Xform* xf))[4];
 void fn_80038418(void* unk18, Gap80035DD4Vec* pos, Gap80035DD4Quat* quat, Gap80035DD4Vec* outPos, Gap80035DD4Quat* outQuat);
 void fn_800385F0(void);
-void fn_800387B0(void);
-void fn_80038B48(void);
 void fn_80038E2C(Gap80035DD4Physics* phys);
 void fn_80038EC4(Gap80035DD4Request* request, Gap80035DD4Actor** actor, u8 count);
 void fn_80038F08(Gap80035DD4Request* request, Gap80035DD4Actor* actor, u32 count);
