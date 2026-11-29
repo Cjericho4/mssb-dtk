@@ -51,6 +51,25 @@ typedef struct FieldingTargetPadView {
 } FieldingTargetPadView;
 #define FIELDING_TARGET_PAD(t) ((FieldingTargetPadView*)(t))
 
+/* Local view of FieldingLogicEntry (owner: include/game/UnknownHomes_Game.h), the fielding
+ * side's sprint / charge state; the shared struct pads everything but unk8, unkC and unk1A. */
+typedef struct FieldingLogicEntryView {
+    /* 0x00 */ f32 unk_0x0;  /* unit velocity x of the fielder when the charge was released */
+    /* 0x04 */ f32 unk_0x4;  /* same, z */
+    /* 0x08 */ f32 unk8;     /* speed multiplier */
+    /* 0x0C */ s16 unkC;     /* frames since the button press, -1 idle */
+    /* 0x0E */ s16 unk_0xE;
+    /* 0x10 */ s16 unk_0x10; /* charge level */
+    /* 0x12 */ s16 unk_0x12;
+    /* 0x14 */ s16 unk_0x14; /* fielder index, -1 none */
+    /* 0x16 */ s16 unk_0x16; /* presses counted */
+    /* 0x18 */ s16 unk_0x18; /* frames left in state 3 / 4 */
+    /* 0x1A */ u8 unk1A;     /* state: 0 idle, 1 charging, 2 full, 3 / 4 winding down */
+    /* 0x1B */ u8 _pad1B;
+} FieldingLogicEntryView;
+STATIC_ASSERT(sizeof(FieldingLogicEntryView) == 0x1C);
+#define FIELDING_ENTRY ((FieldingLogicEntryView*)g_FieldingLogic.unk70)
+
 /* Local view of MiniGameStruct (owner: include/game/UnknownHomes_Game.h): 0x19D0 is used as a
  * byte flag by fn_3_2CBE0; the shared struct types it s16. */
 typedef struct MinigamePadView {
@@ -292,6 +311,8 @@ extern f32 lbl_3_data_4780[5];
 extern VecXZ lbl_3_data_18984[3];
 extern u8 lbl_3_data_48F8[];
 extern s16 lbl_3_data_4924; /* latest frames-until-landing at which a fly ball catch is still set up */
+extern f32 lbl_3_data_4B98;    /* extra speed multiplier at full charge */
+extern s16 lbl_3_data_4B9C[6]; /* charge step, charge max, press window, presses needed, wind-down frames x2 */
 extern s16 lbl_3_data_1C3C[2]; /* [1]: frames of head start a fielder needs on the ball */
 extern s16 lbl_3_data_49DC[44];
 extern f32 lbl_3_data_4930[43];

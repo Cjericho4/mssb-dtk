@@ -5326,8 +5326,111 @@ void fn_3_50DD8(s32 fielderIdx, f32* x, f32* z, s32 arg3) {
 }
 
 // .text:0x00051220 size:0x42C mapped:0x806902B4
+// Speed multiplier for a sprint charge level: 1 at no charge, 1 + lbl_3_data_4B98 at the maximum.
+static inline f32 chargeSpeed(s32 level, s32 max) {
+    f32 ratio = (f32)level / (f32)max;
+
+    return ratio * lbl_3_data_4B98 + 1.0f;
+}
+
+// Per-frame update of the fielding side's sprint charge: counts button presses to start it,
+// builds the charge up to its maximum, and winds the speed multiplier back down to 1.
 void fn_3_51220(void) {
-    return;
+    Fielder* f;
+
+    if (FIELDING_ENTRY->unk1A != 0) {
+        if (FIELDING_ENTRY->unkC < 0x7FFE) {
+            FIELDING_ENTRY->unkC++;
+        } else {
+            FIELDING_ENTRY->unkC = 0x7FFF;
+        }
+        if (FIELDING_ENTRY->unk_0xE < 0x7FFE) {
+            FIELDING_ENTRY->unk_0xE++;
+        } else {
+            FIELDING_ENTRY->unk_0xE = 0x7FFF;
+        }
+        FIELDING_ENTRY->unk_0x12++;
+        if (FIELDING_ENTRY->unk1A == 4 || FIELDING_ENTRY->unk1A == 3) {
+            FIELDING_ENTRY->unk_0x18--;
+            if (FIELDING_ENTRY->unk_0x18 == 0) {
+                FIELDING_ENTRY->unk1A = 0;
+                FIELDING_ENTRY->unkC = -1;
+                FIELDING_ENTRY->unk_0xE = -1;
+                FIELDING_ENTRY->unk_0x14 = -1;
+                FIELDING_ENTRY->unk8 = 1.0f;
+            } else {
+                FIELDING_ENTRY->unk8 = (FIELDING_ENTRY->unk8 - 1.0f) * (1.0f - 1.0f / FIELDING_ENTRY->unk_0x18);
+                FIELDING_ENTRY->unk8 += 1.0f;
+            }
+            return;
+        }
+        if (FIELDING_ENTRY->unkC == 1) {
+            FIELDING_ENTRY->unk_0x16++;
+            FIELDING_ENTRY->unk_0x10 += lbl_3_data_4B9C[0];
+            if (FIELDING_ENTRY->unk_0x10 >= lbl_3_data_4B9C[1]) {
+                FIELDING_ENTRY->unk_0x10 = lbl_3_data_4B9C[1];
+                FIELDING_ENTRY->unk1A = 2;
+                if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE || g_Practice.practiceType_2 == 2 ||
+                    g_Practice.practiceLevel == 2) {
+                    g_Practice._1CB = 1;
+                }
+            }
+        } else if (FIELDING_ENTRY->unkC >= lbl_3_data_4B9C[2]) {
+            f = &g_Fielders[FIELDING_ENTRY->unk_0x14];
+            if (f->unk19E == -1) {
+                FIELDING_ENTRY->unk1A = 4;
+                FIELDING_ENTRY->unk_0x18 = lbl_3_data_4B9C[4];
+                FIELDING_ENTRY->unk_0x0 = f->unk38;
+                FIELDING_ENTRY->unk_0x4 = f->unk3C;
+            } else {
+                FIELDING_ENTRY->unk1A = 3;
+                FIELDING_ENTRY->unk_0x18 = lbl_3_data_4B9C[5];
+            }
+            return;
+        }
+        FIELDING_ENTRY->unk8 = chargeSpeed(FIELDING_ENTRY->unk_0x10, lbl_3_data_4B9C[1]);
+        return;
+    }
+    if (FIELDING_ENTRY->unkC < 0) {
+        return;
+    }
+    if (FIELDING_ENTRY->unk_0xE < 0) {
+        FIELDING_ENTRY->unk_0xE = 0;
+        FIELDING_ENTRY->unk_0x10 = 0;
+        FIELDING_ENTRY->unk_0x14 = -1;
+        FIELDING_ENTRY->unk_0x16 = 0;
+    }
+    if (FIELDING_ENTRY->unkC < 0x7FFE) {
+        FIELDING_ENTRY->unkC++;
+    } else {
+        FIELDING_ENTRY->unkC = 0x7FFF;
+    }
+    if (FIELDING_ENTRY->unk_0xE < 0x7FFE) {
+        FIELDING_ENTRY->unk_0xE++;
+    } else {
+        FIELDING_ENTRY->unk_0xE = 0x7FFF;
+    }
+    if (FIELDING_ENTRY->unkC >= lbl_3_data_4B9C[2]) {
+        FIELDING_ENTRY->unkC = -1;
+        FIELDING_ENTRY->unk_0xE = -1;
+        FIELDING_ENTRY->unk_0x14 = -1;
+        return;
+    }
+    if (FIELDING_ENTRY->unkC == 1) {
+        FIELDING_ENTRY->unk_0x16++;
+    }
+    if (FIELDING_ENTRY->unk_0x16 >= lbl_3_data_4B9C[3]) {
+        if (g_d_GameSettings.minigamesEnabled) {
+            FIELDING_ENTRY->unk_0x14 = g_Minigame.minigameRelatedIndex;
+        } else {
+            FIELDING_ENTRY->unk_0x14 = g_FieldingLogic.unkB0;
+        }
+        FIELDING_ENTRY->unk_0x12 = 0;
+        FIELDING_ENTRY->unk1A = 1;
+        FIELDING_ENTRY->unk8 = 1.0f;
+        FIELDING_ENTRY->unkC = -1;
+        FIELDING_ENTRY->unk_0x10 = lbl_3_data_4B9C[0];
+    }
 }
 
 // .text:0x0005164C size:0x14C mapped:0x806906E0
