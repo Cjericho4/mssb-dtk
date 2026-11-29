@@ -20,7 +20,7 @@ void fn_80014990(void);
 void fn_80014A18(void);
 BOOL fn_80014D4C(s32 charID);
 BOOL fn_80014E50(s32 charID);
-void fn_80014F40(void);
+BOOL fn_80014F40(s32 charID);
 BOOL fn_8001500C(s32 team, s32 player, s32 slotKind);
 void fn_80015468(void);
 void fn_8001594C(void);
@@ -294,7 +294,8 @@ typedef struct Gap8001196CAnimTable {
             /* 0x2D3C */ void* cachedFielderData;
             /* 0x2D40 */ u32 cachedFielderSize;
             /* 0x2D44 */ s16 cachedFielderCharID;
-            u8 _pad2D46[2];
+            /* 0x2D46 */ u8 fielderModelLoadState;
+            u8 _pad2D47;
             /* 0x2D48 */ void* battingBankCache;
             u8 _pad2D4C[4];
             /* 0x2D50 */ s16 battingBankCharID;
