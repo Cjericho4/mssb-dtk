@@ -74,7 +74,8 @@ void fn_80052D70(void) {
 
 // .text:0x80052F98 size:0x238
 void possiblyTransitionBlackScreen(void) {
-    return;
+    setupRosterCameras();
+    lbl_803CC1B8->callback = fn_80052968;
 }
 
 // .text:0x800531D0 size:0x640
