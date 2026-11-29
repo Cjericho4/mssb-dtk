@@ -3049,13 +3049,73 @@ void fn_3_417D4(s32 idx) {
 }
 
 // .text:0x0004197C size:0x3FC mapped:0x80680A10
-void fn_3_4197C(void) {
+void fn_3_4197C(s32 arg0) {
     return;
 }
 
 // .text:0x00041D78 size:0x304 mapped:0x80680E0C
+// TRUE when one of the nine fielders is in action 2, 3, 4 or 0x12.
+static inline s32 anyFielderThrowing(void) {
+    s32 i;
+    s32 result = 0;
+    u8 action;
+    Fielder* f = g_Fielders;
+
+    for (i = 0; i < 9; f++, i++) {
+        action = f->unk1D3;
+        /* FAKEMATCH: (u8)(action - 3) <= 1 is `action == 3 || action == 4`; written with ==, the
+         * compiler folds 2 into the same range test, which the target keeps separate. */
+        if (action == 2 || (u8)(action - 3) <= 1 || action == 0x12) {
+            result = 1;
+            break;
+        }
+    }
+    return result;
+}
+
+// While the ball is live (and, on a throw, more than 5 units past its planned distance with
+// nobody receiving), calls fn_3_4197C(0) unless a fielder is chasing or throwing.
 void fn_3_41D78(void) {
-    return;
+    s32 chasing = 0;
+    s32 i;
+
+    if (g_Ball.deadBallReason != 0) {
+        return;
+    }
+    if (g_Ball.AtBat_ContactResult == -1) {
+        return;
+    }
+    if (g_Ball.ballState == 1) {
+        return;
+    }
+    if (g_FieldingLogic.unk13F != 0) {
+        return;
+    }
+    if (g_Ball.ballState == 2) {
+        if (g_Ball.framesUntilThrowReachesDest > 0 && g_Ball.fielderBeingThrownTo >= 0) {
+            return;
+        }
+        if (!(dolsqrtf2((g_Ball.throwStartingLocation.x - g_Ball.AtBat_Contact_BallPos.x) *
+                          (g_Ball.throwStartingLocation.x - g_Ball.AtBat_Contact_BallPos.x) +
+                      (g_Ball.throwStartingLocation.z - g_Ball.AtBat_Contact_BallPos.z) *
+                          (g_Ball.throwStartingLocation.z - g_Ball.AtBat_Contact_BallPos.z)) >
+              5.0f + g_Ball.throwDistance)) {
+            return;
+        }
+    }
+    for (i = 0; i < 9; i++) {
+        if (g_FieldingLogic.unk_F8[i] == 1 || g_FieldingLogic.unk_F8[i] == 7) {
+            chasing = 1;
+            break;
+        }
+    }
+    if (!chasing) {
+        fn_3_4197C(0);
+        return;
+    }
+    if (!anyFielderThrowing()) {
+        fn_3_4197C(0);
+    }
 }
 
 // .text:0x0004207C size:0x7D4 mapped:0x80681110
