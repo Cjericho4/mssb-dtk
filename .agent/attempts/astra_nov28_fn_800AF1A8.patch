@@ -1,0 +1,225 @@
+diff --git a/include/Unknown/gap_800AD780.h b/include/Unknown/gap_800AD780.h
+index 946dd96e..58a8810c 100644
+--- a/include/Unknown/gap_800AD780.h
++++ b/include/Unknown/gap_800AD780.h
+@@ -58,16 +58,21 @@ typedef struct Gap800AD780MovieVideo {
+ } Gap800AD780MovieVideo;
+ typedef struct Gap800AD780Movie {
+     char signature[0x10];
+-    u8 _pad10[0x14];
++    u8 _pad10[8];
++    u32 blockCount;
++    u8 _pad1C[8];
+     u32 frameInterval;
+     u8 _pad28[0xC];
+-    u8 videoHeader[0xC];
++    struct { u8 bytes[8]; u8 channels; u8 reserved[3]; } videoHeader;
+     u32 sampleRate;
+     u8 _pad44[0x1C];
+-    u8 frameHeader[0x14];
+-    u8 _pad74[0x2C];
++    struct { u32 values[2]; u32 videoCount, audioCount, reserved; } frameHeader;
++    u8 _pad74[0xC];
++    struct { u16 type, format; u32 size; } record;
++    u8 _pad88[0x18];
+     Gap800AD780MovieVideo video;
+-    u8 _padAC[0x44];
++    u8 _padAC[0x14];
++    struct { u32 reserved; u8* next; u8 state[0x10]; } audioDecoders[2];
+     /* 0xF0 */ Gap800AD780MovieSource* source;
+     /* 0xF4 */ Gap800AD780MoviePlane planes[6];
+     /* 0x13C */ Gap800AD780MoviePlane* planePtrs[6];
+@@ -76,8 +81,10 @@ typedef struct Gap800AD780Movie {
+     u8* audioEnd;
+     u8* audioWrite;
+     u8* videoData;
+-    u8 _pad168[0x10];
+-    u64 framePosition;
++    u8* audioData;
++    u8 _pad16C[0xC];
++    u32 blockIndex;
++    u32 frameBase;
+     u8 _pad180[4];
+     u32 unk184;
+     u32 unk188;
+@@ -193,7 +200,7 @@ void* fn_800AE8B8(void* argument);
+ BOOL MovStreamThread(Gap800AD780Movie* movie);
+ BOOL fn_800AED24(void);
+ void MovDecodeThread(void);
+-void fn_800AF1A8(void);
++s32 fn_800AF1A8(Gap800AD780Movie* movie);
+ s32 fn_800AF5FC(Gap800AD780Movie* movie, s32 frameType, u32 frameOffset);
+ BOOL fn_800AF9B4(void* destination, u32 bytes);
+ void fn_800AFBF0(void);
+diff --git a/src/Unknown/gap_800AD780.c b/src/Unknown/gap_800AD780.c
+index 736f6748..557bdef1 100644
+--- a/src/Unknown/gap_800AD780.c
++++ b/src/Unknown/gap_800AD780.c
+@@ -170,7 +170,8 @@ static inline void resetMoviePosition(Gap800AD780Movie* movie) {
+     movie->unk188 = 0;
+     movie->unk190 = 0;
+     movie->unk18C = 0;
+-    movie->framePosition = 0;
++    movie->frameBase = 0;
++    movie->blockIndex = 0;
+     movie->audioRead = movie->audioWrite = movie->audioStart;
+ }
+ 
+@@ -191,7 +192,7 @@ void* fn_800AE8B8(void* argument) {
+             }
+             break;
+         case 1:
+-            if (!fn_800AF9B4(movie->frameHeader, sizeof(movie->frameHeader))) {
++            if (!fn_800AF9B4(&movie->frameHeader, sizeof(movie->frameHeader))) {
+                 OSPanic(lbl_803CCF00, 0x355, lbl_800E7B98);
+                 break;
+             }
+@@ -297,7 +298,7 @@ BOOL MovStreamThread(Gap800AD780Movie* movie) {
+             return FALSE;
+         }
+     }
+-    fn_800E4AE8(&movie->video, movie->videoHeader);
++    fn_800E4AE8(&movie->video, (u8*)&movie->videoHeader);
+     if (fn_800E4B1C(&movie->video) == 0) {
+         OSPanic(lbl_803CCF00, 0x324, messages->noWorkspace);
+         return FALSE;
+@@ -320,8 +321,101 @@ void MovDecodeThread(void) {
+ }
+ 
+ // .text:0x800AF1A8 size:0x454
+-void fn_800AF1A8(void) {
+-    return;
++extern u32* lbl_803CBAF8[2];
++void fn_800DFDD4(u8* source, u8* output, u32 channels, u32 format, u32 samples, void* decoders);
++
++s32 fn_800AF1A8(Gap800AD780Movie* movie) {
++    u32 size;
++    u16 format;
++    u32 count;
++    u16 type;
++    OSTime start;
++    u8* next;
++    switch ((s32)lbl_803CC180) {
++    case 0:
++        if (movie->unk18C == movie->frameHeader.videoCount && movie->unk190 == movie->frameHeader.audioCount) {
++            movie->frameBase += movie->frameHeader.videoCount;
++            movie->blockIndex++;
++            if (movie->blockIndex < movie->blockCount) {
++                if (movie->flags == 4) return 0;
++                if (*lbl_803CBAF8[lbl_803CC181] < sizeof(movie->frameHeader)) {
++                    movie->frameBase -= movie->frameHeader.videoCount;
++                    movie->blockIndex--;
++                    return 2;
++                }
++                if (!fn_800AF9B4(&movie->frameHeader, sizeof(movie->frameHeader))) return 2;
++                if (movie->flags == 4) return 0;
++                movie->unk18C = movie->unk190 = 0;
++            } else {
++                return 3;
++            }
++        }
++        lbl_803CC180++;
++        /* fall through */
++    case 1:
++        if (*lbl_803CBAF8[lbl_803CC181] < sizeof(movie->record)) return 1;
++        if (!fn_800AF9B4(&movie->record, sizeof(movie->record))) return 2;
++        if (movie->flags == 4) return 0;
++        lbl_803CC180++;
++        /* fall through */
++    case 2:
++        size = movie->record.size;
++        type = movie->record.type;
++        format = movie->record.format;
++        if (*lbl_803CBAF8[lbl_803CC181] < size) return 1;
++        switch ((s32)type) {
++        case 1:
++            if (movie->flags == 4) return 0;
++            if (!fn_800AF9B4(movie->videoData, 4)) return 2;
++            count = *(u32*)movie->videoData;
++            if (movie->flags == 4) return 0;
++            if (!fn_800AF9B4(movie->videoData, size - 4)) return 2;
++            if (movie->flags == 4) return 0;
++            for (;;) {
++                start = OSGetTime();
++                if (movie->flags == 4) return 0;
++                switch (fn_800AF5FC(movie, format, count)) {
++                case 0:
++                    if (movie->flags == 4) return 0;
++                    movie->unk188 += OSTicksToMicroseconds(OSGetTime() - start);
++                    movie->unk184++;
++                    break;
++                case 1:
++                    return 1;
++                case 2:
++                    continue;
++                case 3:
++                    break;
++                }
++                break;
++            }
++            movie->unk18C++;
++            break;
++        case 0:
++            if (movie->flags == 4) return 0;
++            if (!fn_800AF9B4(movie->audioData, 4)) return 2;
++            count = *(u32*)movie->audioData;
++            if (movie->flags == 4) return 0;
++            if (!fn_800AF9B4(movie->audioData, size - 4)) return 2;
++            if (movie->flags == 4) return 0;
++            next = movie->audioWrite + count * 4;
++            do {
++                if (next >= movie->audioEnd) next -= movie->audioEnd - movie->audioRead;
++            } while (movie->audioWrite < movie->audioRead && next >= movie->audioRead);
++            if (movie->flags == 4) return 0;
++            fn_800DFDD4(movie->audioData, movie->audioWrite, movie->videoHeader.channels, format, count, movie->audioDecoders);
++            next = movie->audioDecoders[movie->videoHeader.channels - 1].next;
++            if (movie->flags == 4) return 0;
++            movie->audioWrite = next;
++            movie->unk190++;
++            break;
++        default:
++            return 2;
++        }
++        break;
++    }
++    lbl_803CC180 = 0;
++    return 0;
+ }
+ 
+ // .text:0x800AF5FC size:0x3B8
+@@ -371,7 +465,7 @@ s32 fn_800AF5FC(Gap800AD780Movie* movie, s32 frameType, u32 frameOffset) {
+             return 2;
+         }
+         movie->planePtrs[1]->active = 0;
+-        if (current + margin > frameOffset + (u32)movie->framePosition) {
++        if (current + margin > frameOffset + movie->frameBase) {
+             return 3;
+         }
+         if ((u32)frameType == 0x10) {
+@@ -382,7 +476,7 @@ s32 fn_800AF5FC(Gap800AD780Movie* movie, s32 frameType, u32 frameOffset) {
+             }
+             fn_800E591C(&movie->video, movie->videoData, movie->planePtrs[1]->data, movie->planePtrs[0]->data);
+         }
+-        movie->planePtrs[1]->frame = frameOffset + (u32)movie->framePosition;
++        movie->planePtrs[1]->frame = frameOffset + movie->frameBase;
+         if (movie->flags == 4) {
+             return 0;
+         }
+@@ -395,7 +489,7 @@ s32 fn_800AF5FC(Gap800AD780Movie* movie, s32 frameType, u32 frameOffset) {
+         if (!movie->planePtrs[1]->active) {
+             return 3;
+         }
+-        if (current + margin > frameOffset + (u32)movie->framePosition) {
++        if (current + margin > frameOffset + movie->frameBase) {
+             return 3;
+         }
+         for (i = 2; i < 6; i++) {
+@@ -403,7 +497,7 @@ s32 fn_800AF5FC(Gap800AD780Movie* movie, s32 frameType, u32 frameOffset) {
+                 movie->planePtrs[i]->active = 0;
+                 fn_800E5940(&movie->video, movie->videoData, movie->planePtrs[i]->data,
+                     movie->planePtrs[0]->data, movie->planePtrs[1]->data);
+-                movie->planePtrs[i]->frame = frameOffset + (u32)movie->framePosition;
++                movie->planePtrs[i]->frame = frameOffset + movie->frameBase;
+                 if (movie->flags == 4) {
+                     return 0;
+                 }
