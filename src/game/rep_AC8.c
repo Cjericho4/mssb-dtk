@@ -4246,8 +4246,26 @@ void fn_3_51DF0(void) {
 }
 
 // .text:0x00052084 size:0x25C mapped:0x80691118
-void fn_3_52084(void) {
-    return;
+// Distance from a point to a fielder: straight-line when the fielder is nearly still,
+// otherwise the perpendicular distance from the point to the fielder's line of travel.
+f32 fn_3_52084(s32 idx, f32 x, f32 z) {
+    Fielder* f = &g_Fielders[idx];
+    f32 dx;
+    f32 dz;
+    f32 along;
+    f32 distSq;
+
+    if (f->unk50 < 0.01f) {
+        return dolsqrtf2((f->pos[0] - x) * (f->pos[0] - x) + (f->pos[2] - z) * (f->pos[2] - z));
+    }
+    dz = z - f->pos[2];
+    dx = x - f->pos[0];
+    along = f->unk38 * dx + f->unk3C * dz;
+    distSq = dx * dx + dz * dz - along * along;
+    if (distSq < 0.0f) {
+        return 0.0f;
+    }
+    return dolsqrtf2(distSq);
 }
 
 // .text:0x000522E0 size:0x280 mapped:0x80691374
