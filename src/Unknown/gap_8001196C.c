@@ -520,8 +520,18 @@ void fn_800145F8(s32 allCharacters) {
 }
 
 // .text:0x80014990 size:0x88
-void fn_80014990(void) {
-    return;
+/* Bind a stadium submodel to the character occupying this slot. */
+void fn_80014990(s32 slot, u8* model, u8* data) {
+    Gap8001196CAnim* anim;
+    Gap8001196CStadiumObj* obj;
+    if (slot < 0 || slot >= 13 || (anim = g_hugeAnimStruct.slotPtrs[slot]) == NULL) return;
+    obj = &lbl_80118220[slot];
+    anim->stadiumObj = obj;
+    obj->index0 = anim->charID;
+    obj->index1 = anim->slotKind;
+    obj->unk4 = data;
+    obj->unk30 = model;
+    fn_80025FFC(model, &obj->unk4);
 }
 
 // .text:0x80014A18 size:0x334

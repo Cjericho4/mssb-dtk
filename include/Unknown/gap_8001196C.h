@@ -16,7 +16,7 @@ u8 fn_80013680(struct Gap8001196CAnim* anim);
 u8 fn_80012B90(struct Gap8001196CAnim* anim);
 void fn_80014204(void);
 void fn_800145F8(s32 allCharacters);
-void fn_80014990(void);
+void fn_80014990(s32 slot, u8* model, u8* data);
 void fn_80014A18(void);
 BOOL fn_80014D4C(s32 charID);
 BOOL fn_80014E50(s32 charID);
