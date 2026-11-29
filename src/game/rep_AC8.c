@@ -6955,8 +6955,110 @@ void fn_3_4EFC8(s32 idx, s32 arg1) {
 }
 
 // .text:0x0004F504 size:0x630 mapped:0x8068E598
-void fn_3_4F504(s32 arg0) {
-    return;
+// Catcher's version of fn_3_4EFC8: finds the frame at which fielder idx can get to the ball,
+// measured from the hit, and also stops (unk1DD 3) once the ball is more than 10 units from
+// home and getting further out of his reach before any catchable sample was found.
+void fn_3_4F504(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    f32* y;
+    f32* z;
+    f32* x;
+    s32 frame;
+    s32 start;
+    s32 arrive;
+    s32 lastArrive;
+    s32 bestFrame;
+    s32 found;
+    s32 near;
+    s32 state;
+    f32 bestY;
+
+    lastArrive = 9999;
+    bestY = 99.0f;
+    bestFrame = 0;
+    found = 0;
+    near = 0;
+    state = 0;
+    start = f->unk1D2 - g_Ball.framesSinceHit;
+    if (start < 1) {
+        start = 1;
+    }
+    frame = start;
+    while (frame < 360) {
+        y = &g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y;
+        if (*y > 4.5f) {
+            frame += 3;
+            continue;
+        }
+        x = &g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x;
+        z = &g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
+        arrive = start + fielderFramesToReach(f, *x, *z) - 5;
+        if (arrive < frame) {
+            if (*y < 2.0f) {
+                state = 1;
+                break;
+            }
+            if (found && bestY < *y) {
+                frame = bestFrame;
+                state = 2;
+                break;
+            }
+            bestY = *y;
+            bestFrame = frame;
+            found = 1;
+        } else {
+            if (arrive < frame + 30) {
+                near = 1;
+            }
+            if (found) {
+                frame = bestFrame;
+                state = 2;
+                break;
+            }
+        }
+        if (arrive > lastArrive && !found && dolsqrtf2(*x * *x + *z * *z) > 10.0f) {
+            state = 3;
+            break;
+        }
+        lastArrive = arrive;
+        frame++;
+    }
+    if (frame >= 360) {
+        frame = 359;
+    }
+    f->unk186 = frame;
+    if (state == 2 && g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y < 2.0f) {
+        state = 1;
+    }
+    if (state == 3 && near == 0) {
+        state = 4;
+    }
+    f->unk1DD = state;
+    f->unk_0x1DA = 0;
+    if (state != 1 && state != 2) {
+        f->unk_0x1DA = 1;
+    }
+    if (dolsqrtf2((g_Ball.landingSpotLocation.x - g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x) *
+                      (g_Ball.landingSpotLocation.x - g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x) +
+                  (g_Ball.landingSpotLocation.z - g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z) *
+                      (g_Ball.landingSpotLocation.z - g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z)) < 3.0f &&
+        state == 1) {
+        f->unk1DB = 0;
+    } else {
+        f->unk1DB = 1;
+    }
+    if (f->unk1DB == 0) {
+        if (arrive + 30 < f->unk186) {
+            g_FieldingLogic.unk_0xF2 |= 1 << idx;
+        }
+    } else if (state == 1) {
+        if (RUNNING_LOGIC_PAD->unk_0xE + 30 >
+            f->unk186 + 60 + fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->unk186].pos.x,
+                                        g_Ball.physicsSubstruct.futureCoordsAndDist[f->unk186].pos.z,
+                                        lbl_3_data_4444[1].x, lbl_3_data_4444[1].z)) {
+            g_FieldingLogic.unk_0xF2 |= 1 << idx;
+        }
+    }
 }
 
 // .text:0x0004FB34 size:0xD64 mapped:0x8068EBC8
