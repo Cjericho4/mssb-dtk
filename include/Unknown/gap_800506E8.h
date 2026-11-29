@@ -51,7 +51,9 @@ typedef struct Gap800506E8Actor {
     /* 0x62 */ s16 animID;
     u8 _pad64[0x252 - 0x64];
     /* 0x252 */ u8 id; /* charID */
-    u8 _pad253[0x277 - 0x253];
+    u8 _pad253[0x25C - 0x253];
+    u8 active;
+    u8 _pad25D[0x277 - 0x25D];
     /* 0x277 */ u8 alpha;
 } Gap800506E8Actor;
 /* View of the 0x90-byte actor slot (Gap8002244CActorSlot) that fn_80011468 passes in r4. */
@@ -66,7 +68,7 @@ f32 fn_800B4C40(struct GameActor* actor);
 extern s16 lbl_800FEB08[5][4]; /* fade key frames: opaque until [0], fade out to [1], hidden to [2], fade in to [3] */
 typedef struct Gap800506E8Task {
     u8 _pad0[0x14];
-    s32 index;
+    Gap800506E8ActorSlot* slot;
     Gap800506E8Actor* actor;
     u8 id;
 } Gap800506E8Task;
@@ -119,7 +121,8 @@ void fn_80051D00(void);
 void fn_80052188(void);
 void fn_800521B0(void);
 void fn_8005240C(Gap800506E8Actor* actor, Gap800506E8ActorSlot* slot);
-void fn_80052634(Gap800506E8Actor* actor, s32 index);
+void fn_80052634(Gap800506E8Actor* actor, Gap800506E8ActorSlot* slot);
+void fn_800B0A14_removeQueue(void);
 s32 fn_8005268C(void);
 void GXSetProjection(f32 mtx[4][4], s32 type);
 void GXSetScissor(u32 left, u32 top, u32 width, u32 height);
