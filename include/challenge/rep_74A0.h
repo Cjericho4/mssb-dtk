@@ -17,7 +17,16 @@ typedef struct Rep74A0Obj {
 } Rep74A0Obj;
 void fn_800B9AA8(u32 context);
 
-void fn_1_182C0(void);
+typedef struct ChallengeQuadPreview {
+    u8 _pad0[4];
+    f32 x, y, scale;
+    u8 _pad10[0xC];
+    Vec rotation;
+    u8 _pad28[0x10];
+    f32 width, height;
+    u32 frontColor, backColor;
+} ChallengeQuadPreview;
+void fn_1_182C0(ChallengeQuadPreview* preview);
 void fn_1_1857C(void);
 typedef struct ChallengeOrbit {
     union { u32 header; struct ChallengeOrbit* next; };
