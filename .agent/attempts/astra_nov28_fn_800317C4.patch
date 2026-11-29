@@ -1,0 +1,107 @@
+diff --git a/include/Unknown/gap_80027918.h b/include/Unknown/gap_80027918.h
+index 8140df74..a545f04e 100644
+--- a/include/Unknown/gap_80027918.h
++++ b/include/Unknown/gap_80027918.h
+@@ -158,6 +158,26 @@ void fn_80030470(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec*
+ void fn_80030720(void);
+ void fn_80030D88(void);
+ void fn_80031034(void);
++typedef struct Gap80027918RadialParams {
++    Gap80027918EffectParams base;
++    s32 size, speed, fall, lifetime, transition, sizeStep, sizeLimit, blend, spin, angleRange;
++    s32 _pad34[3];
++    u32 color;
++    s32 angle, spinSpeed, alpha;
++} Gap80027918RadialParams;
++typedef struct Gap80027918RadialSprite {
++    struct Gap80027918RadialSprite* next;
++    Gap80027918Vec position, velocity;
++    f32 size, sizeStep, sizeLimit, fall;
++    s32 transition, spin;
++    f32 spinSpeed, cornerX, cornerY;
++    u32 color;
++    u8 alpha, _pad45[3];
++    s16 lifetime, remaining;
++    u8 visible, texture, uvBase, blend;
++} Gap80027918RadialSprite;
++extern f32 lbl_8017ED68[];
++extern s32 lbl_803CB800;
+ void fn_800317C4(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918EffectParams* params);
+ void fn_80031CA4(Gap80027918Vec* position, Gap80027918EffectParams* params);
+ /* Depth-sort record (Gap80032038SortEntry in gap_80032038.h, which owns the comparator). */
+diff --git a/src/Unknown/gap_80027918.c b/src/Unknown/gap_80027918.c
+index ec69ba81..46f97f55 100644
+--- a/src/Unknown/gap_80027918.c
++++ b/src/Unknown/gap_80027918.c
+@@ -1,4 +1,6 @@
+ #include "Unknown/gap_80027918.h"
++#include <math.h>
++#include <stdlib.h>
+ 
+ // .text:0x80027918 size:0x50
+ void fn_80027918(void) {
+@@ -437,12 +439,60 @@ void fn_80031034(void) {
+ }
+ 
+ // .text:0x800317C4 size:0x4E0
+-/* Keep this call out of line while the original emitter initializer is a stub. */
+-#pragma dont_inline on
++/* The angle table uses 0x800 steps for a full turn. */
++static inline f32 radialWave(s32 angle) {
++    s32 index = (angle < 0 ? -angle : angle) & 0x7FF;
++    if (index >= 0x401) index = 0x800 - index;
++    return lbl_8017ED68[index];
++}
++
++static inline f64 radialVariation(void) {
++    s32 spread = lbl_803CB800;
++    return (1.0f - 0.01f * spread) + 0.02 * spread * (rand() % 256) * (1.0 / 256);
++}
++
+ void fn_800317C4(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918EffectParams* params) {
+-    return;
++    Gap80027918RadialParams* radial = (Gap80027918RadialParams*)params;
++    Gap80027918RadialSprite* p = (Gap80027918RadialSprite*)obj->chain;
++    s32 i;
++
++    obj->resource = radial->base.resource;
++    for (i = 0; i < obj->count; i++, p = p->next) {
++        s32 angle = (i * 0x5000 / obj->count + 5) / 10;
++        f32 x = radialWave(angle + 0x600);
++        f32 z = radialWave(angle);
++        f32 speed, tilt, s, c, size;
++        p->position.x = position->x;
++        p->position.y = position->y;
++        p->position.z = position->z;
++        speed = radialVariation() * (radial->speed / 100000.0f);
++        p->velocity.x = x * speed;
++        p->velocity.y = 0.0f;
++        p->velocity.z = z * speed;
++        p->spinSpeed = 0.0f;
++        tilt = (3.1415927f * (radial->angleRange / 100000.0f) / 180.0f) * (128 - rand() % 256) *
++                   0.0078125f + 3.1415927f * (radial->angle / 100000.0f) / 180.0f;
++        s = sin(tilt);
++        c = cos(tilt);
++        size = radial->size / 100000.0f;
++        p->cornerX = size * (s - c);
++        p->cornerY = size * (c + s);
++        p->size = 0.01f * (8 - rand() % 16) + radial->size / 100000.0f;
++        p->sizeStep = radial->sizeStep / 100000.0f;
++        p->sizeLimit = radial->sizeLimit / 100000.0f;
++        p->transition = radial->lifetime - radial->transition;
++        p->fall = radialVariation() * (radial->fall / 100000.0f);
++        p->color = radial->color;
++        p->spin = radial->spin;
++        p->spinSpeed = radial->spinSpeed / 100000.0f;
++        p->alpha = radial->alpha;
++        p->lifetime = p->remaining = radial->lifetime;
++        p->visible = 1;
++        p->uvBase = 0;
++        p->texture = radial->base.texture;
++        p->blend = radial->blend;
++    }
+ }
+-#pragma dont_inline reset
+ 
+ // .text:0x80031CA4 size:0x290
+ void fn_80031CA4(Gap80027918Vec* position, Gap80027918EffectParams* params) {
