@@ -1,0 +1,62 @@
+diff --git a/include/Unknown/gap_8001196C.h b/include/Unknown/gap_8001196C.h
+index 164b7c16..7884e97c 100644
+--- a/include/Unknown/gap_8001196C.h
++++ b/include/Unknown/gap_8001196C.h
+@@ -13,7 +13,7 @@ void fn_80011CA8(void);
+ void LoadModel(void);
+ u8 fn_80013680(struct Gap8001196CAnim* anim);
+ u8 fn_80012B90(struct Gap8001196CAnim* anim);
+-void fn_80014204(void);
++void fn_80014204(s32 groups);
+ void fn_800145F8(s32 allCharacters);
+ void fn_80014990(s32 slot, u8* model, u8* data);
+ void fn_80014A18(void);
+diff --git a/src/Unknown/gap_8001196C.c b/src/Unknown/gap_8001196C.c
+index aa5899a4..6c6a1300 100644
+--- a/src/Unknown/gap_8001196C.c
++++ b/src/Unknown/gap_8001196C.c
+@@ -519,8 +519,42 @@ u8 fn_80013680(struct Gap8001196CAnim* anim) {
+ }
+ 
+ // .text:0x80014204 size:0x3F4
+-void fn_80014204(void) {
+-    return;
++/* Allocate three bat/glove pairs per group, sized for the largest eligible item. */
++void fn_80014204(s32 groups) {
++    s32 size;
++    s32 stride;
++    s32 character;
++    s32 item;
++    Gap8001196CDiskDesc* descriptors = lbl_803CB7A8;
++    s32 entry;
++    s32 maximum = 0;
++    s32 index = 0;
++    for (character = 0; character < NUM_CHOOSABLE_CHARACTERS; character++) {
++        if (lbl_800EEAAC[character] >= 0) {
++            for (item = 0; item < SUBITEM_FILES_PER_CHARACTER; item++) {
++                size = descriptors[index + item].sizeFlags & 0x0FFFFFFF;
++                if (maximum < size) maximum = size;
++            }
++            index += SUBITEM_FILES_PER_CHARACTER;
++        }
++    }
++    stride = (maximum + 31) & ~31;
++    lbl_803CBC24 = _OSAllocFromHeap(32, groups * (stride * SUBITEM_FILES_PER_CHARACTER));
++    for (entry = 0; entry < groups * 3; entry++) {
++        g_hugeAnimStruct.subItemEntries[entry].obj0.buf = lbl_803CBC24 + stride * (entry * 2);
++        g_hugeAnimStruct.subItemEntries[entry].obj1.buf = lbl_803CBC24 + stride * (entry * 2 + 1);
++    }
++    for (entry = 0; entry < groups * 3; entry++) {
++        g_hugeAnimStruct.subItemEntries[entry].slotKind = -1;
++        g_hugeAnimStruct.subItemEntries[entry].prevSlotKind = -1;
++        g_hugeAnimStruct.subItemEntries[entry].charID = CHAR_ID_NONE;
++        g_hugeAnimStruct.subItemEntries[entry].stance = 0xFF;
++        g_hugeAnimStruct.subItemEntries[entry].arm = 0xFF;
++        g_hugeAnimStruct.subItemEntries[entry].textureArchive = NULL;
++        g_hugeAnimStruct.subItemEntries[entry].valid = 0;
++        g_hugeAnimStruct.subItemEntries[entry].obj0.index0 = entry * 2;
++        g_hugeAnimStruct.subItemEntries[entry].obj1.index0 = entry * 2 + 1;
++    }
+ }
+ 
+ // .text:0x800145F8 size:0x398

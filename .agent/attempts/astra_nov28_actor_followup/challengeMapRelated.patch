@@ -1,0 +1,173 @@
+diff --git a/include/Unknown/gap_8001196C.h b/include/Unknown/gap_8001196C.h
+index 164b7c16..e2e6e390 100644
+--- a/include/Unknown/gap_8001196C.h
++++ b/include/Unknown/gap_8001196C.h
+@@ -22,7 +22,7 @@ BOOL fn_80014E50(s32 charID);
+ BOOL fn_80014F40(s32 charID);
+ BOOL fn_8001500C(s32 team, s32 player, s32 slotKind);
+ void fn_80015468(void);
+-void fn_8001594C(void);
++BOOL fn_8001594C(s32 team);
+ BOOL fn_80016344(s32 charID, s32 slot, u8 stance, s32 player);
+ BOOL fn_80016710(s32 charID, s32 slot);
+ BOOL fn_80016F7C(void);
+@@ -92,7 +92,8 @@ typedef struct Gap8001196CLoadTask {
+     /* 0x14 */ u8 unk14;
+     /* 0x15 */ u8 slotKind;
+     /* 0x16 */ s8 charID;
+-    u8 _pad17[2];
++    u8 unk_0x17;
++    u8 unk_0x18;
+     /* 0x19 */ u8 team;
+     /* 0x1A */ u8 player;
+     /* 0x1B */ u8 unk1B;
+@@ -319,7 +320,11 @@ typedef struct Gap8001196CAnimTable {
+             /* 0x2D77 */ u8 loadState;       /* fn_80016344/fn_80016710 state: 1 queued, 2..5 loading, 6 done */
+             /* 0x2D78 */ u8 reused;          /* fn_80017098 result: the slot was already loaded (fn_8001500C) */
+             /* 0x2D79 */ u8 currentSlot;     /* slot index being loaded */
+-            u8 _pad2D7A[5];
++            u8 unk_0x2D7A;
++            u8 unk_0x2D7B;
++            u8 unk_0x2D7C;
++            u8 unk_0x2D7D;
++            u8 _pad2D7E;
+             /* 0x2D7F */ u8 loadedCharID[9];
+             /* 0x2D88 */ s8 loadSlot;        /* fn_80016F7C loop index */
+             /* 0x2D89 */ s8 runningCharID[4];
+@@ -329,7 +334,9 @@ typedef struct Gap8001196CAnimTable {
+     };
+     u8 _pad2DA0[0x307B - 0x2DA0];
+     /* 0x307B */ u8 aramLoadBusy;            /* cleared when the fn_800188C0 task finishes */
+-    u8 _pad307C[0x3082 - 0x307C];
++    u8 unk_0x307C;
++    u8 unk_0x307D;
++    u8 _pad307E[4];
+     /* 0x3082 */ u8 unk_0x3082;
+     u8 _pad3083[2];
+     /* 0x3085 */ u8 numLights;
+@@ -344,7 +351,9 @@ typedef struct Gap8001196CGameSettings {
+     /* 0x07 */ u8 mode;
+     u8 _pad8;
+     /* 0x09 */ u8 unk_0x09;
+-    u8 _padA[7];
++    u8 _padA[4];
++    u8 unk_0x0E;
++    u8 _padF[2];
+     /* 0x11 */ u8 unk11;
+     u8 _pad12[0x54 - 0x12];
+     /* 0x54 */ u8 lightSet; /* row of lbl_800F7478 in use (fn_8001CA40) */
+@@ -423,6 +432,13 @@ void fn_800189E4(void);
+ void fn_80018B38(void);
+ void fn_80018B74(void);
+ void fn_80018DEC(void);
++void fn_8003A540(s32 value);
++void DrawShadows(u8 enable);
++void fn_800BEBCC(u8 index, Vec direction);
++void fn_800BF048(s32 callback);
++void fn_800BF058(void (*callback)(void));
++void fn_8001F8A4(void);
++void challengeMapMaybe(void);
+ void fn_800196D8(void);
+ void fn_80019A60(void);
+ void fn_80019C00(void);
+diff --git a/src/Unknown/gap_8001196C.c b/src/Unknown/gap_8001196C.c
+index aa5899a4..33f1957e 100644
+--- a/src/Unknown/gap_8001196C.c
++++ b/src/Unknown/gap_8001196C.c
+@@ -1,5 +1,6 @@
+ #include "Unknown/gap_8001196C.h"
+ #include "Unknown/gap_8001B200.h"
++#include "stl/math.h"
+ 
+ // .text:0x8001196C size:0xF4
+ void fn_8001196C(void) {
+@@ -830,9 +831,11 @@ void fn_80015468(void) {
+ }
+ 
+ // .text:0x8001594C size:0x9F8
+-void fn_8001594C(void) {
+-    return;
++#pragma dont_inline on
++BOOL fn_8001594C(s32 team) {
++    return 0;
+ }
++#pragma dont_inline off
+ 
+ /* ---- fn_80016344 / fn_80016710 helpers (inlined into both in the retail binary) -------------- */
+ 
+@@ -1924,8 +1927,74 @@ void fn_8001A3FC(void) {
+ }
+ 
+ // .text:0x8001A6B0 size:0x3F4
++/* Initialize the challenge roster, load shared data, and enable the map renderer. */
+ void challengeMapRelated(void) {
+-    return;
++    Gap8001196CLoadTask* task = lbl_803CC1B8;
++    Gap8001196CLoadTask* transfer;
++    u32* offsets;
++    s32 i;
++    if (g_hugeAnimStruct.unk_0x3082 != 0) return;
++    switch (task->unk14) {
++    case 0:
++        g_hugeAnimStruct.loadState = 0;
++        g_hugeAnimStruct.unk_0x2D7B = 0;
++        g_hugeAnimStruct.unk_0x2D7C = 0;
++        g_hugeAnimStruct.unk_0x2D7A = 0;
++        task->charID = 0;
++        task->unk_0x18 = 0;
++        task->unk14 = 1;
++        break;
++    case 1:
++        if (fn_8001594C(g_d_GameSettings.unk_0x0E ^ 1)) task->unk14 = 2;
++        break;
++    case 2:
++        transfer = fn_800B0A5C_insertQueue(fn_800188C0, 0);
++        transfer->unk14 = 0;
++        transfer->charID = 0;
++        transfer->unk_0x17 = 0xFF;
++        g_hugeAnimStruct.aramLoadBusy = 1;
++        task->unk14++;
++        break;
++    case 3:
++        if (!g_hugeAnimStruct.aramLoadBusy) task->unk14 = 6;
++        break;
++    case 6: {
++        Vec direction;
++        f32 length;
++        direction.x = -lbl_80367318[0].x;
++        direction.y = -lbl_80367318[0].y;
++        direction.z = -lbl_80367318[0].z;
++        length = dolsqrtf2(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
++        direction.x /= length;
++        direction.y /= length;
++        direction.z /= length;
++        g_hugeAnimStruct.shadowsActive = 1;
++        fn_8003A540(0);
++        g_hugeAnimStruct.drawShadows = 1;
++        DrawShadows(1);
++        fn_800BEBCC(0, direction);
++        fn_800BF048((s32)fn_8001AAF0);
++        fn_800BF058(fn_8001AB10);
++        offsets = g_hugeAnimStruct.aramBlob;
++        for (i = 0; i < 80; ++i) {
++            ((u32*)g_hugeAnimStruct.aramBlob)[i] = (u32)offsets + offsets[i];
++        }
++        g_hugeAnimStruct.unk_0x3082 = 0;
++        g_hugeAnimStruct.unk_0x307C = 0;
++        g_hugeAnimStruct.unk_0x307D = 0;
++        fn_8001F8A4();
++        task->unk14++;
++        break;
++    }
++    case 7:
++        challengeMapMaybe();
++        task->unk14++;
++        break;
++    case 8:
++        g_hugeAnimStruct.unk_0x307C = 1;
++        task->state->unk10 = 1;
++        fn_800B0A14_removeQueue();
++    }
+ }
+ 
+ // .text:0x8001AAA4 size:0x4C
