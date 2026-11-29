@@ -1,0 +1,103 @@
+diff --git a/include/Unknown/gap_80035DD4.h b/include/Unknown/gap_80035DD4.h
+index 97674f57..e1e0548b 100644
+--- a/include/Unknown/gap_80035DD4.h
++++ b/include/Unknown/gap_80035DD4.h
+@@ -54,20 +54,30 @@ typedef union Gap80035DD4Query {
+ } Gap80035DD4Query;
+ u32 fn_8000CEF0(MenuUiSpriteBank* data, s32 sequence, s32 list, s32 frame, Gap80035DD4Query* out);
+ typedef struct Gap80035DD4Xform {
+-    u8 _pad0[0xC];
+-    /* 0x0C */ Gap80035DD4Vec vel;
++    union { Gap80035DD4Vec first; f32 firstAxis[3]; };
++    union { Gap80035DD4Vec vel; f32 secondAxis[3]; };
+     /* 0x18 */ Gap80035DD4Vec accel;
+-    u8 _pad24[0x34];
++    f32 mass, invMass, radius;
++    union { Gap80035DD4Vec inertia; f32 axialInertia[3]; };
++    Gap80035DD4Vec inverseInertia;
++    f32 timeStep;
++    s32 steps;
++    f32 damping, restitution;
+     /* 0x58 */ f32 result[3][4];
+     /* 0x88 */ f32 rot[3][4];
+     /* 0xB8 */ f32 inv[3][4];
+-    /* 0xE8 */ f32 x, y, z;
++    union { struct { f32 x, y, z; }; Gap80035DD4Vec position; };
+     /* 0xF4 */ Gap80035DD4Quat quat;
+-    u8 _pad104[0xC];
++    Gap80035DD4Vec acceleration;
+     /* 0x110 */ Gap80035DD4Vec force;
+-    u8 _pad11C[0x18];
++    Gap80035DD4Vec velocity, localVelocity;
+     /* 0x134 */ Gap80035DD4Vec torque;
++    Gap80035DD4Vec angularVelocity;
++    u8 flag, active, axis, _pad14F[5];
+ } Gap80035DD4Xform;
++STATIC_ASSERT(sizeof(Gap80035DD4Xform) == 0x154);
++void PSVECSubtract(Gap80035DD4Vec* a, Gap80035DD4Vec* b, Gap80035DD4Vec* out);
++void PSMTXIdentity(f32 m[3][4]);
+ void PSVECScale(Gap80035DD4Vec* src, Gap80035DD4Vec* dst, f32 scale);
+ void PSVECAdd(Gap80035DD4Vec* a, Gap80035DD4Vec* b, Gap80035DD4Vec* ab);
+ void PSMTXMultVec(f32 m[3][4], Gap80035DD4Vec* src, Gap80035DD4Vec* dst);
+@@ -172,6 +182,7 @@ typedef struct Gap80035DD4HugeAnim {
+ extern Gap80035DD4SlotTask* lbl_803CC1B8; /* the queue task being run */
+ void PSMTXCopy(f32 src[3][4], f32 dst[3][4]);
+ void* memcpy(void* dst, const void* src, unsigned long n);
++void PSMTXConcat(f32 a[3][4], f32 b[3][4], f32 out[3][4]);
+ void C_QUATMtx(Gap80035DD4Quat* out, f32 m[3][4]);
+ BOOL getAnimRelatedCoordinates(s32 slot, s32 bone, Gap80035DD4Vec* out);
+ u32 fn_80024D2C(struct Gap80035DD4KeyAnimation* animation);
+diff --git a/src/Unknown/gap_80035DD4.c b/src/Unknown/gap_80035DD4.c
+index aababbc0..f47fb37e 100644
+--- a/src/Unknown/gap_80035DD4.c
++++ b/src/Unknown/gap_80035DD4.c
+@@ -1,4 +1,5 @@
+ #include "Unknown/gap_80035DD4.h"
++#include "stl/math.h"
+ 
+ // .text:0x80035DD4 size:0xFC
+ // Index of the slot holding resource `resourceID` in lbl_8023D6C0, or -1 if none does.
+@@ -299,7 +300,42 @@ f32 (*fn_800383BC(Gap80035DD4Xform* xf))[4] {
+ 
+ // .text:0x80038418 size:0x1D8
+ void fn_80038418(void* unk18, Gap80035DD4Vec* pos, Gap80035DD4Quat* quat, Gap80035DD4Vec* outPos, Gap80035DD4Quat* outQuat) {
+-    return;
++    Gap80035DD4Xform* body = unk18;
++    f32 combined[3][4], rotation[3][4];
++    Gap80035DD4Vec local;
++    Gap80035DD4Quat delta;
++    f32 speed;
++    local.x = -body->vel.x;
++    local.y = -body->vel.y;
++    local.z = -body->vel.z;
++    PSMTXQuat(body->rot, quat);
++    PSMTXInverse(body->rot, body->inv);
++    PSMTXTransApply(body->rot, body->result, pos->x, pos->y, pos->z);
++    PSMTXMultVec(body->result, &local, &body->position);
++    memcpy(&body->quat, quat, sizeof(*quat));
++    PSMTXQuat(rotation, outQuat);
++    PSMTXTransApply(rotation, combined, outPos->x, outPos->y, outPos->z);
++    PSMTXMultVec(combined, &local, &local);
++    PSVECSubtract(&body->position, &local, &local);
++    PSVECScale(&local, &body->velocity, 60.0f);
++    PSMTXMultVec(body->inv, &body->velocity, &body->localVelocity);
++    memset((u8*)&body->velocity, 0, sizeof(local));
++    memset((u8*)&body->localVelocity, 0, sizeof(local));
++    PSMTXQuat(combined, quat);
++    PSMTXQuat(rotation, outQuat);
++    PSMTXInverse(rotation, rotation);
++    PSMTXConcat(combined, rotation, combined);
++    C_QUATMtx(&delta, combined);
++    delta.w = acos(delta.w);
++    speed = 60.0f * (2.0f * delta.w);
++    delta.w = sin(delta.w);
++    if (delta.w != 0.0f) {
++        PSVECScale((Gap80035DD4Vec*)&delta, &body->angularVelocity, speed / delta.w);
++    } else {
++        body->angularVelocity.x = speed;
++        body->angularVelocity.y = 0.0f;
++        body->angularVelocity.z = 0.0f;
++    }
+ }
+ 
+ // .text:0x800385F0 size:0x1C0
