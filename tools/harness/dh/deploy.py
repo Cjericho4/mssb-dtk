@@ -24,7 +24,10 @@ def deploy(cfg, state, ref):
         shutil.rmtree(tmp, ignore_errors=True)
         os.makedirs(tmp)
         with tarfile.open(fileobj=io.BytesIO(raw)) as t:
-            t.extractall(tmp)
+            try:
+                t.extractall(tmp, filter="data")  # safe extraction where supported
+            except TypeError:
+                t.extractall(tmp)
         os.replace(tmp, dest)
     link = os.path.join(root, "current")
     tmp_link = link + f".tmp{os.getpid()}"
