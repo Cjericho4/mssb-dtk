@@ -389,18 +389,13 @@ void fn_800115C8(s8 id) {
 // .text:0x80011604 size:0x3C
 // Sets the callback of actor slot `id` (0..12) if it is live.
 void fn_80011604(s8 id, void* callback) {
-    Gap8000F8F4ActorSlot* slot;
-
-    if (id < 0) {
+    if (id < 0 || id >= 13) {
         return;
     }
-    if (id >= 13) {
+    if (g_hugeAnimStruct.slots[id] == NULL) {
         return;
     }
-    slot = g_hugeAnimStruct.slots[id];
-    if (slot != NULL) {
-        slot->callback = callback;
-    }
+    g_hugeAnimStruct.slots[id]->callback = callback;
 }
 
 // .text:0x80011640 size:0x9C
