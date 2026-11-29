@@ -1,0 +1,124 @@
+diff --git a/include/Unknown/gap_800B117C.h b/include/Unknown/gap_800B117C.h
+index d7fd1e76..838a38e4 100644
+--- a/include/Unknown/gap_800B117C.h
++++ b/include/Unknown/gap_800B117C.h
+@@ -174,11 +174,11 @@ void fn_800BEA04(Vec point);
+ u8 fn_800B3C04(s32 mode, GameActor* actor, Mtx view);
+ extern Mtx lbl_80111640;
+ void fn_800B3F20(Gap800B117CObj* obj);
+-BOOL fn_800B4048(u32* result, Gap800B117CRequest* request, u16 type);
++BOOL fn_800B4048(GameActor** result, ActLayout* request, u16 type);
+ void DOGet(ActDisplayObj** out, ActGeoPalette* palette, u16 id);
+ void fn_800B4084(ActBone* parent, ActBoneLayout* layout, GameActor* actor, u16* numBones, ActBone* bones);
+ void fn_800B4278(GameActor* actor);
+-u32 fn_800B43A0(Gap800B117CRequest* request);
++GameActor* fn_800B43A0(ActLayout* layout);
+ void fn_800B4724(Gap800B117CObj* obj, s32 value);
+ typedef struct Gap800B117CSceneLayout {
+     ActLayout header;
+diff --git a/src/Unknown/gap_800B117C.c b/src/Unknown/gap_800B117C.c
+index b027f6d9..7e9ebb46 100644
+--- a/src/Unknown/gap_800B117C.c
++++ b/src/Unknown/gap_800B117C.c
+@@ -652,8 +652,8 @@ void fn_800B3F20(Gap800B117CObj* obj) {
+ }
+ 
+ // .text:0x800B4048 size:0x3C
+-BOOL fn_800B4048(u32* result, Gap800B117CRequest* request, u16 type) {
+-    request->type = type;
++BOOL fn_800B4048(GameActor** result, ActLayout* request, u16 type) {
++    request->actorID = type;
+     *result = fn_800B43A0(request);
+     return 1;
+ }
+@@ -756,11 +756,87 @@ void fn_800B4278(GameActor* actor) {
+ }
+ 
+ // .text:0x800B43A0 size:0x384
+-#pragma dont_inline on
+-u32 fn_800B43A0(Gap800B117CRequest* request) {
++void* _OSAllocFromHeap(s32 alignment, u32 size);
++void OSPanic(const char* file, s32 line, const char* fmt, ...);
++
++/* Allocate the actor, its skeleton, and optional skinning buffers in one aligned block. */
++GameActor* fn_800B43A0(ActLayout* layout) {
++    GameActor stackActor;
++    Mtx identity;
++    GameActor* act;
++    ActBone* bones;
++    u32 boneArraySize, matrixSize, skinSize = 0, inverseSize = 0, normalSize = 0, positionSize = 0;
++    s32 tempSize, boneDataSize;
++    ActPositionData* positions;
++    u16 componentSize, numBones = 0;
++    u32 normalDelta;
++
++    boneArraySize = (layout->totalBones * sizeof(ActBone*) + 31) & ~31;
++    matrixSize = (layout->totalBones * sizeof(Mtx) + 31) & ~31;
++    if (layout->skinFileID != 0xFFFF) {
++        DOGet(&stackActor.skinObject, layout->geoPalettePtr, layout->skinFileID);
++        tempSize = (layout->totalBones * sizeof(Mtx) + 31) & ~31;
++        skinSize = tempSize;
++        inverseSize = tempSize;
++        if (stackActor.skinObject->lightingData != NULL) normalSize = tempSize;
++        positions = stackActor.skinObject->positionData;
++        switch ((u8)(positions->quantizeInfo >> 4)) {
++        case 0: case 1: componentSize = 1; break;
++        case 2: case 3: componentSize = 2; break;
++        case 4: componentSize = 4; break;
++        default: componentSize = 0; break;
++        }
++        positionSize = (positions->numPositions * (positions->compCount * componentSize) + 31) & ~31;
++    }
++    boneDataSize = (layout->totalBones * sizeof(ActBone) + 31) & ~31;
++    act = _OSAllocFromHeap(32, boneArraySize + matrixSize + skinSize + inverseSize +
++                                             positionSize + normalSize + boneDataSize + sizeof(GameActor));
++    act->boneArray = (ActBone**)(act + 1);
++    act->forwardMtxArray = (Mtx*)((u32)act->boneArray + boneArraySize);
++    act->skinObject = stackActor.skinObject;
++    act->skHeader = 0;
++    PSMTXIdentity(identity);
++    act->actorID = layout->actorID;
++    act->layout = layout;
++    act->totalBones = layout->totalBones;
++    DSInitTree(&act->hierarchy, NULL, (DSBranchPtr)4);
++    DSInitList(&act->drawPriorityList, NULL, (DSLinkPtr)0xFC);
++    act->pal = NULL;
++    if (layout->geoPalettePtr != NULL) act->pal = layout->geoPalettePtr;
++    if (layout->skinFileID != 0xFFFF) {
++        DOSetWorldMatrix(act->skinObject, identity);
++        act->skinMtxArray = (Mtx*)((u32)act->forwardMtxArray + matrixSize);
++        act->orientationInvMtxArray = (Mtx*)((u32)act->skinMtxArray + skinSize);
++        normalDelta = act->skinObject->lightingData->normalArray - act->skinObject->positionData->positionArray;
++        act->skinObject->positionData->positionArray = (u32)act->orientationInvMtxArray + inverseSize;
++        act->skinObject->lightingData->normalArray = act->skinObject->positionData->positionArray + normalDelta;
++        if (act->skinObject->lightingData != NULL)
++            act->skinInvTransposeMtxArray = (Mtx*)(act->skinObject->positionData->positionArray + positionSize);
++        else act->skinInvTransposeMtxArray = NULL;
++    } else {
++        act->skinObject = NULL;
++        act->skinMtxArray = NULL;
++        act->orientationInvMtxArray = NULL;
++        act->skinInvTransposeMtxArray = NULL;
++    }
++    bones = (ActBone*)((u32)act->forwardMtxArray + matrixSize + skinSize + inverseSize + positionSize + normalSize);
++    act->worldControl.control.type = 0;
++    if (layout->hierarchyRoot != NULL) fn_800B4084(NULL, layout->hierarchyRoot, act, &numBones, bones);
++    if (numBones != act->totalBones) OSPanic("act.c", 0x1F0, "Incorrect number of bones in actor");
++    if (act->skinObject != NULL) f_BuildBoneSkinOrientationMatrix((ActBone*)act->hierarchy.Root, identity);
++    ACTSort(act);
++    act->unk80 = 0;
++    act->unk82 = 0;
++    act->unk84 = 0;
++    act->boneRemap = NULL;
++    act->unk8C = 1.0f;
++    act->unk90 = 0.0f;
++    act->unk99 = 0;
++    act->unk98 = 0;
++    act->remapCallback = NULL;
++    return act;
+ }
+ 
+-#pragma dont_inline off
+ 
+ // .text:0x800B4724 size:0x8
+ void fn_800B4724(Gap800B117CObj* obj, s32 value) {

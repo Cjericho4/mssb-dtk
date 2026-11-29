@@ -1,0 +1,125 @@
+diff --git a/include/Unknown/gap_800B117C.h b/include/Unknown/gap_800B117C.h
+index d7fd1e76..6f37dbd9 100644
+--- a/include/Unknown/gap_800B117C.h
++++ b/include/Unknown/gap_800B117C.h
+@@ -19,9 +19,15 @@ typedef struct Gap800B117CVertex {
+ } Gap800B117CVertex;
+ STATIC_ASSERT(sizeof(Gap800B117CVertex) == 0x14);
+ typedef struct Gap800B117CTexture {
+-    u8 _pad0[8];
++    u8* pixels;
++    void* palette;
+     u16 width;
+     u16 height;
++    u8 wrapS, wrapT, minFilter, magFilter;
++    f32 lodBias;
++    u8 _pad14, minLod, maxLod, format;
++    u16 paletteEntries;
++    u8 paletteFormat;
+ } Gap800B117CTexture;
+ typedef union Gap800B117CMasks {
+     struct {
+@@ -73,10 +79,13 @@ typedef struct Gap800B117CObj {
+ typedef struct Gap800B117CFlags {
+     u8 _pad0[0x30];
+     f32 projection[7];
+-    u8 _pad4C[0x78 - 0x4C];
++    Gap800B117CTexture* textures[7];
++    u16 lastUsed[7];
++    u8 _pad76[2];
+     u32 renderMode;
+     /* 0x7C */ u32 savedRenderMode;
+-    u8 _pad80[0xA];
++    u8 _pad80[4];
++    u16 useCount, scaleS, scaleT;
+     /* 0x8A */ u8 unk8A;
+     u8 _pad8B[0x1];
+     /* 0x8C */ u8 unk8C;
+@@ -120,7 +129,7 @@ void* memcpy(void* dst, const void* src, unsigned long n);
+ void fn_800B13C0(Gap800B117CPos* positions, u32* colors, s32 count);
+ void fn_800B1468(Gap800B117CPos* positions, u32 color, Gap800B117CTexture* texture);
+ void DrawSprite(s32 primitive, Gap800B117CVertex* vertices, s32 count, Gap800B117CTexture* texture, u32 height, u32 width);
+-void fn_800B1EBC(void);
++BOOL fn_800B1EBC(Gap800B117CTexture* texture, s32 slot, u16 scaleS, u16 scaleT);
+ void fn_800B2160(u8 value);
+ BOOL fn_800B216C(u8 a, u32 b, u8 c);
+ void fn_800B21A8(s32 mode);
+diff --git a/src/Unknown/gap_800B117C.c b/src/Unknown/gap_800B117C.c
+index b027f6d9..8b870a67 100644
+--- a/src/Unknown/gap_800B117C.c
++++ b/src/Unknown/gap_800B117C.c
+@@ -107,9 +107,72 @@ void DrawSprite(s32 primitive, Gap800B117CVertex* vertices, s32 count, Gap800B11
+ 
+ #pragma dont_inline off
+ 
++s32 AllocateSprite(s32 index, s32 needed);
++void OSPanic(const char* file, s32 line, const char* format, ...);
++void fn_800A26FC(void* palette, u32 address, u32 blocks);
++void fn_800A237C(u32 map, u32 address, u32 format);
++void fn_800A1F40(u32 map, u8 wrapS, u8 wrapT, u8 minFilter, u8 magFilter, f32 minLod, f32 maxLod,
++                 f32 lodBias, u8 clamp, u8 edge, u8 anisotropy);
++void fn_800A2194(u32 map, u16 width, u16 height, u32 format);
++void fn_800A2294(u32 map, u32 pixels);
++void fn_800A246C(u32 slot, u16 scaleS, u8 biasS, u8 wrapS, u16 scaleT, u8 biasT, u8 wrapT);
++
++static inline void reserveSpriteBytes(s32 bytes) {
++    s32 needed = bytes - (lbl_803CC1C0->words[3] - lbl_803CC1C0->words[2]);
++    if (needed > 0 && AllocateSprite(lbl_803CC1D4, needed) > 0) {
++        OSPanic("sprt.c", 0x19F, "SPRITE BUFFER OVERFLOW\n");
++    }
++}
++
++static inline u8 supportedWrap(u8 mode, u16 extent) {
++    if (mode != 0) {
++        u16 bits = 0;
++        while (extent != 0) {
++            bits += extent & 1;
++            extent >>= 1;
++        }
++        if (bits > 1) mode = 0;
++    }
++    return mode;
++}
++
+ // .text:0x800B1EBC size:0x2A4
+-void fn_800B1EBC(void) {
+-    return;
++/* Bind a sprite texture and its optional palette. Reuse the active texture when possible. */
++BOOL fn_800B1EBC(Gap800B117CTexture* texture, s32 slot, u16 scaleS, u16 scaleT) {
++    u32 map = slot + 1;
++    BOOL changed = FALSE;
++    u32 paletteBase;
++    u32 blocks;
++    u8 wrapS, wrapT;
++
++    lbl_803CBB34->lastUsed[slot] = lbl_803CBB34->useCount;
++    lbl_803CBB34->useCount++;
++    if (lbl_803CBB34->textures[slot] != texture) {
++        lbl_803CBB34->textures[slot] = texture;
++        reserveSpriteBytes(((texture->palette != NULL) * 7 + 4) * 5);
++        if (texture->palette != NULL) {
++            blocks = 1;
++            while (blocks * 16 < texture->paletteEntries) blocks *= 2;
++            paletteBase = 0xC0000 + (slot << 13);
++            fn_800A26FC(texture->palette, paletteBase, blocks);
++            fn_800A237C(map, paletteBase, texture->paletteFormat);
++        }
++        wrapS = supportedWrap(texture->wrapS, texture->height);
++        wrapT = supportedWrap(texture->wrapT, texture->width);
++        fn_800A1F40(map, wrapS, wrapT, texture->minFilter, texture->magFilter, texture->minLod,
++                    texture->maxLod, texture->lodBias, 0, 0, 0);
++        fn_800A2194(map, texture->height, texture->width, texture->format);
++        fn_800A2294(map, (u32)texture->pixels);
++        changed = TRUE;
++    }
++    if (lbl_803CBB34->scaleS != scaleS || lbl_803CBB34->scaleT != scaleT) {
++        lbl_803CBB34->scaleS = scaleS;
++        lbl_803CBB34->scaleT = scaleT;
++        reserveSpriteBytes(15);
++        fn_800A246C(slot, scaleS, 0, 0, scaleT, 0, 0);
++        changed = TRUE;
++    }
++    return changed;
+ }
+ 
+ // .text:0x800B2160 size:0xC

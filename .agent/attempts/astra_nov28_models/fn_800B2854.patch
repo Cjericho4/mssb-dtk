@@ -1,0 +1,144 @@
+diff --git a/include/Unknown/gap_800B117C.h b/include/Unknown/gap_800B117C.h
+index d7fd1e76..985d68c6 100644
+--- a/include/Unknown/gap_800B117C.h
++++ b/include/Unknown/gap_800B117C.h
+@@ -71,12 +71,13 @@ typedef struct Gap800B117CObj {
+     /* 0x134 */ u16 unk134;
+ } Gap800B117CObj;
+ typedef struct Gap800B117CFlags {
+-    u8 _pad0[0x30];
++    Mtx world;
+     f32 projection[7];
+     u8 _pad4C[0x78 - 0x4C];
+     u32 renderMode;
+     /* 0x7C */ u32 savedRenderMode;
+-    u8 _pad80[0xA];
++    s32 unk80;
++    u8 _pad84[6];
+     /* 0x8A */ u8 unk8A;
+     u8 _pad8B[0x1];
+     /* 0x8C */ u8 unk8C;
+@@ -86,8 +87,11 @@ typedef struct Gap800B117CFlagBanks {
+     Gap800B117CFlags current[24];
+     Gap800B117CFlags previous[24];
+ } Gap800B117CFlagBanks;
+-typedef struct Gap800B117CTextureSlot { u8 _pad0[0x1C]; } Gap800B117CTextureSlot;
+-typedef struct Gap800B117CCommandBuffer { u32 words[4]; } Gap800B117CCommandBuffer;
++typedef struct Gap800B117CTextureSlot { f32 projection[7]; } Gap800B117CTextureSlot;
++typedef union Gap800B117CCommandBuffer {
++    u32 words[4];
++    struct { u8* start; u32 length; u8* cursor; u8* end; };
++} Gap800B117CCommandBuffer;
+ extern Gap800B117CFlagBanks lbl_802FEBF8;
+ extern Gap800B117CTextureSlot lbl_802FE918[];
+ extern Gap800B117CCommandBuffer* lbl_803CC1E4;
+@@ -125,17 +129,32 @@ void fn_800B2160(u8 value);
+ BOOL fn_800B216C(u8 a, u32 b, u8 c);
+ void fn_800B21A8(s32 mode);
+ typedef struct Gap800B117CSpriteSubmit {
+-    u8 _pad0[8];
++    u32 owner;
++    void (*draw)(struct Gap800B117CSpriteSubmit*);
+     Gap800B117CCommandBuffer* buffer;
+ } Gap800B117CSpriteSubmit;
+ extern s32 lbl_803CC1CC, lbl_803CC1D0, lbl_803CBB28, lbl_803CBB2C;
+ extern u8 lbl_80111580[];
++typedef struct Gap800B117CSpriteBanks {
++    s32 channels[24];
++    Gap800B117CTextureSlot projections[24];
++    u8 _pad300[0x40];
++    Gap800B117CFlagBanks states;
++    Gap800B117CCommandBuffer commands[2][24];
++} Gap800B117CSpriteBanks;
++extern Gap800B117CSpriteBanks lbl_802FE8B8;
++extern Gap800B117CSpriteSubmit lbl_80111340[2][24];
++extern s32 lbl_803CBB30, lbl_803CC1C4, lbl_803CC1E0;
++extern u32* lbl_803CC1D8[2];
++void fn_800A1A70(Gap800B117CCommandBuffer* list, u8* start, u32 length);
++void fn_800A7D4C(s32 index, Gap800B117CSpriteSubmit* submission);
++void* memset(void* dst, int value, unsigned long size);
+ void fn_800B2240(Gap800B117CSpriteSubmit* submission);
+ void fn_800B24D4(s32 index);
+ void fn_800B251C(void);
+ void fn_800B27A4(s32 index);
+ void fn_800B27DC(void);
+-void fn_800B2854(void);
++void fn_800B2854(u8* buffer, s32 size, Mtx44 matrix, s32 type, s32 count, s32* channels, s32* lengths);
+ typedef struct Gap800B117CDisplay Gap800B117CDisplay;
+ typedef struct Gap800B117CDisplayRef { Gap800B117CDisplay* display; u32 unk4; } Gap800B117CDisplayRef;
+ typedef struct Gap800B117CModel { u8 _pad0[0x10]; Gap800B117CDisplayRef* displays; } Gap800B117CModel;
+diff --git a/src/Unknown/gap_800B117C.c b/src/Unknown/gap_800B117C.c
+index b027f6d9..1e3519c1 100644
+--- a/src/Unknown/gap_800B117C.c
++++ b/src/Unknown/gap_800B117C.c
+@@ -193,6 +193,20 @@ void fn_800B24D4(s32 index) {
+     lbl_803CC1C0 = &lbl_803CC1E4[index];
+ }
+ 
++static inline void resetSpriteLayer(void) {
++    --lbl_803CC1D4;
++    --lbl_803CC1C0;
++    --lbl_803CBB34;
++    --lbl_803CBB38;
++    --lbl_803CBB40;
++    memset(lbl_803CBB34, 0, sizeof(*lbl_803CBB34));
++    PSMTXIdentity(lbl_803CBB34->world);
++    memcpy(lbl_803CBB34->projection, lbl_803CBB40, sizeof(lbl_803CBB34->projection));
++    lbl_803CBB34->unk8A = 1;
++    lbl_803CBB34->unk80 = -1;
++    memcpy(lbl_803CBB38, lbl_803CBB34, sizeof(*lbl_803CBB34));
++}
++
+ // .text:0x800B251C size:0x288
+ void fn_800B251C(void) {
+     return;
+@@ -214,8 +228,47 @@ void fn_800B27DC(void) {
+ }
+ 
+ // .text:0x800B2854 size:0x274
+-void fn_800B2854(void) {
+-    return;
++/* Split the supplied sprite buffer into two banks and initialize each layer's projection. */
++void fn_800B2854(u8* buffer, s32 size, Mtx44 matrix, s32 type, s32 count, s32* channels, s32* lengths) {
++    s32 i;
++    s32 bytes;
++    s32 column;
++    Gap800B117CSpriteBanks* banks = &lbl_802FE8B8;
++    u8* first;
++    u8* second;
++
++    lbl_803CBB30 = count;
++    lbl_803CC1E0 = size / 2;
++    memcpy(banks->channels, channels, count * sizeof(*channels));
++    first = buffer;
++    second = buffer + size / 2;
++    for (i = 0; i < count; ++i) {
++        f32* projection;
++        if (lengths != NULL) bytes = lengths[i];
++        else bytes = (size / 2) / count;
++        fn_800A1A70(&banks->commands[0][i], first, bytes);
++        fn_800A1A70(&banks->commands[1][i], second, bytes);
++        first += bytes;
++        second += bytes;
++        projection = lbl_803CBB40[i].projection;
++        column = type == 1 ? 3 : 2;
++        projection[0] = type;
++        projection[1] = matrix[0][0];
++        projection[2] = matrix[0][column];
++        projection[3] = matrix[1][1];
++        projection[4] = matrix[1][column];
++        projection[5] = matrix[2][2];
++        projection[6] = matrix[2][3];
++    }
++    lbl_803CC1D4 = lbl_803CBB30;
++    lbl_803CBB34 = &banks->states.current[lbl_803CBB30];
++    lbl_803CBB38 = &lbl_803CBB34[24];
++    lbl_803CC1E4 = banks->commands[lbl_803CC1C4];
++    lbl_803CC1C0 = &lbl_803CC1E4[lbl_803CBB30];
++    lbl_803CBB40 = &banks->projections[lbl_803CBB30];
++    lbl_803CC1C0->end = lbl_803CC1E4->start + lbl_803CC1E0;
++    while (lbl_803CC1D4 != 0) resetSpriteLayer();
++    lbl_803CC1D8[0] = lbl_803CC1D8[1] = NULL;
+ }
+ 
+ // .text:0x800B2AC8 size:0x84

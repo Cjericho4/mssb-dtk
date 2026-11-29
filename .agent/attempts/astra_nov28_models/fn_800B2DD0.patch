@@ -1,0 +1,136 @@
+diff --git a/include/Unknown/gap_800B117C.h b/include/Unknown/gap_800B117C.h
+index d7fd1e76..e97c7685 100644
+--- a/include/Unknown/gap_800B117C.h
++++ b/include/Unknown/gap_800B117C.h
+@@ -164,7 +164,7 @@ void GQRSetup5(u32 a, u32 b, u32 c, u32 d);
+ void SKNIt(Gap800B117CObj** entries, Gap800B117CSkinOutput* output, Gap800B117CSkinData* data);
+ void fn_800BF2A8(Gap800B117CObj** entries, Gap800B117CSkinOutput* output, Gap800B117CSkinData* data);
+ void fn_800B2D5C(Gap800B117CObj* obj);
+-void fn_800B2DD0(void);
++void fn_800B2DD0(GameActor* actor, ActBone* bone);
+ void fn_800B313C(GameActor* actor);
+ void fn_800B34B4(Gap800B117CObj* obj, Gap800B117CObj* bone, Mtx matrix);
+ void f_BuildBoneSkinOrientationMatrix(ActBone* bone, Mtx parent);
+diff --git a/src/Unknown/gap_800B117C.c b/src/Unknown/gap_800B117C.c
+index b027f6d9..61dd7d9d 100644
+--- a/src/Unknown/gap_800B117C.c
++++ b/src/Unknown/gap_800B117C.c
+@@ -327,11 +327,6 @@ void fn_800B2D5C(Gap800B117CObj* obj) {
+     }
+ }
+ 
+-// .text:0x800B2DD0 size:0x36C
+-void fn_800B2DD0(void) {
+-    return;
+-}
+-
+ extern Mtx lbl_80111640;
+ extern f32 lbl_803CCF5C;
+ extern f32 lbl_803CCF60;
+@@ -341,6 +336,106 @@ void CTRLBuildMatrix_FlipX(Control* control, Mtx m);
+ void CTRLBuildMatrix_FlipY(Control* control, Mtx m);
+ 
+ 
++// .text:0x800B2DD0 size:0x36C
++/* Rebuild one bone's forward and skinning matrices, then visit its children. */
++void fn_800B2DD0(GameActor* actor, ActBone* bone) {
++    ControlExt blended;
++    Mtx world, local, rest, rotation;
++    ActBone* source;
++    ActBone* parent;
++    ActBone* child;
++    f32 weight;
++    u16 i;
++
++    weight = actor->unk8C;
++    switch (bone->animFlags & 3) {
++    case 0:
++        weight = lbl_803CCF5C;
++        break;
++    case 1:
++        weight = weight; /* FAKEMATCH: keeps the original's separate (dead) branch for case 1 */
++        break;
++    case 2:
++        weight *= weight;
++        break;
++    default:
++        weight = lbl_803CCF5C;
++        break;
++    }
++    if (bone->animFlags & 0x20) {
++        if (bone->animFlags & 4) {
++            bone->blendFromCtrl.control.controlParams.srt.t.x = bone->animationCtrl.control.controlParams.srt.t.x;
++        }
++        if (bone->animFlags & 8) {
++            bone->blendFromCtrl.control.controlParams.srt.t.y = bone->animationCtrl.control.controlParams.srt.t.y;
++        }
++        if (bone->animFlags & 0x10) {
++            bone->blendFromCtrl.control.controlParams.srt.t.z = bone->animationCtrl.control.controlParams.srt.t.z;
++        }
++    }
++    if (bone->animationCtrl.control.type != 0) {
++        if (actor->boneRemap == NULL) {
++            fn_800B84AC(&bone->animationCtrl.control, &bone->blendFromCtrl.control, &bone->animationCtrl.control, weight);
++            CTRLBuildMatrix(&bone->animationCtrl.control, local);
++        } else {
++            if (actor->remapCallback == NULL || !actor->remapCallback(bone, actor->boneArray[actor->boneRemap[0]], local, weight)) {
++                for (i = 0; i < actor->totalBones; ++i) {
++                    if (actor->boneArray[i]->boneID == bone->boneID) {
++                        source = actor->boneArray[actor->boneRemap[i]];
++                        break;
++                    }
++                }
++                fn_800B84AC(&source->animationCtrl.control, &source->blendFromCtrl.control, &source->animationCtrl.control, weight);
++                if (bone->branch.Parent != 0) {
++                    CTRLBuildMatrix_FlipY(&source->animationCtrl.control, local);
++                } else {
++                    CTRLBuildMatrix_FlipX(&source->animationCtrl.control, local);
++                }
++                switch (bone->unk137) {
++                case 1:
++                    PSMTXRotRad(rotation, 'X', lbl_803CCF60);
++                    PSMTXConcat(local, rotation, local);
++                    break;
++                case 2:
++                    PSMTXRotRad(rotation, 'Y', lbl_803CCF60);
++                    PSMTXConcat(local, rotation, local);
++                    break;
++                case 3:
++                    PSMTXRotRad(rotation, 'Z', lbl_803CCF60);
++                    PSMTXConcat(local, rotation, local);
++                    break;
++                }
++            }
++        }
++        if (bone->animPipe->replaceHierarchyCtrl == 0) {
++            CTRLBuildMatrix(&bone->orientationCtrl.control, rest);
++            PSMTXConcat(rest, local, local);
++        }
++    } else {
++        fn_800B84AC(&blended.control, &bone->blendFromCtrl.control, &bone->orientationCtrl.control, weight);
++        CTRLBuildMatrix(&blended.control, local);
++    }
++    parent = (ActBone*)bone->branch.Parent;
++    if (bone->inheritanceFlag == 1 && parent != 0) {
++        PSMTXConcat(parent->forwardMtx, local, bone->forwardMtx);
++    } else {
++        PSMTXConcat(world, local, bone->forwardMtx);
++    }
++    if (bone->dispObj != 0) {
++        DOSetWorldMatrix(bone->dispObj, bone->forwardMtx);
++    }
++    if (actor->skinObject != 0) {
++        PSMTXConcat(bone->forwardMtx, bone->orientationInvMtx, bone->skinMtx);
++        if (actor->skinObject->lightingData != 0) {
++            PSMTXInverse(bone->skinMtx, local);
++            PSMTXTranspose(local, bone->skinInvTransposeMtx);
++        }
++    }
++    for (child = (ActBone*)bone->branch.Children; child != NULL; child = (ActBone*)child->branch.Next) {
++        fn_800B2DD0(actor, child);
++    }
++}
++
+ // .text:0x800B313C size:0x378
+ void fn_800B313C(GameActor* actor) {
+     ControlExt blended;
