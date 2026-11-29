@@ -284,7 +284,9 @@ unsigned long sndPopGroup() {
 
 */
 
-u32 seqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_call, u8 studio) {
+// Search all loaded sound stacks for the requested group and song.
+static inline u32 PlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_call, u8 studio) {
+  DATA_STACK* stack;
   int i;
   GROUP_DATA* g;
   PAGE* norm;
@@ -293,37 +295,39 @@ u32 seqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_cal
   u32 seqId;
   void* prj;
 
-  for (i = 0; i < dataStackCur->sp; ++i) {
-    if (sgid != dataStackCur->gs[i].gAddr->id) {
-      continue;
-    }
-
-    if (dataStackCur->gs[i].gAddr->type == 0) {
-      g = dataStackCur->gs[i].gAddr;
-      prj = dataStackCur->gs[i].prjAddr;
-      norm = (PAGE*)((u32)prj + g->data.song.normpageOff);
-      drum = (PAGE*)((u32)prj + g->data.song.drumpageOff);
-      midiSetup = (MIDISETUP*)((u32)prj + g->data.song.midiSetupOff);
-      while (midiSetup->songId != 0xFFFF) {
-        if (midiSetup->songId == sid) {
-          if (irq_call != 0) {
-            seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para, studio, sgid);
-          } else {
-            hwDisableIrq();
-            seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para, studio, sgid);
-            hwEnableIrq();
-          }
-          return seqId;
-        }
-
-        ++midiSetup;
+  for (stack = dataStackRoot; stack != NULL; stack = stack->next) {
+    for (i = 0; i < stack->sp; ++i) {
+      if (stack->gs[i].gAddr->id != sgid) {
+        continue;
       }
 
-      MUSY_DEBUG("Song ID=%d is not in group ID=%d.", sid, sgid);
-      return 0xffffffff;
-    } else {
-      MUSY_DEBUG("Group ID=%d is no songgroup.", sgid);
-      return 0xffffffff;
+      if (stack->gs[i].gAddr->type == 0) {
+        g = stack->gs[i].gAddr;
+        prj = stack->gs[i].prjAddr;
+        norm = (PAGE*)((u32)prj + g->data.song.normpageOff);
+        drum = (PAGE*)((u32)prj + g->data.song.drumpageOff);
+        midiSetup = (MIDISETUP*)((u32)prj + g->data.song.midiSetupOff);
+        while (midiSetup->songId != 0xFFFF) {
+          if (midiSetup->songId == sid) {
+            if (irq_call != 0) {
+              seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para, studio, sgid);
+            } else {
+              hwDisableIrq();
+              seqId = seqStartPlay(norm, drum, midiSetup, arrfile, para, studio, sgid);
+              hwEnableIrq();
+            }
+            return seqId;
+          }
+
+          ++midiSetup;
+        }
+
+        MUSY_DEBUG("Song ID=%d is not in group ID=%d.", sid, sgid);
+        return 0xffffffff;
+      } else {
+        MUSY_DEBUG("Group ID=%d is no songgroup.", sgid);
+        return 0xffffffff;
+      }
     }
   }
 
@@ -331,6 +335,10 @@ u32 seqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_cal
   return 0xffffffff;
 }
 
+u32 seqPlaySong(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 irq_call, u8 studio) {
+  return PlaySong(sgid, sid, arrfile, para, irq_call, studio);
+}
+
 u32 sndSeqPlayEx(u16 sgid, u16 sid, void* arrfile, SND_PLAYPARA* para, u8 studio) {
-  return seqPlaySong(sgid, sid, arrfile, para, 0, studio);
+  return PlaySong(sgid, sid, arrfile, para, 0, studio);
 }
