@@ -162,10 +162,13 @@ def handin(cfg, state, cwd=None, message=None, tokens=None):
     integ = cfg["integration_branch"]
     if common.git(["rev-list", "--count", f"{integ}..{branch}"], cwd=root) == "0":
         raise common.DhError("nothing to hand in: branch has no commits beyond integration")
-    p = common.run(["git", "rebase", "-q", integ], cwd=root, check=False)
+    # a branch that already contains integration (the agent merged it to resolve a conflict) goes
+    # in as is: rebasing would flatten that merge and replay the same conflict
+    merged_in = common.run(["git", "merge-base", "--is-ancestor", integ, "HEAD"], cwd=root, check=False).returncode == 0
+    p = common.run(["true"]) if merged_in else common.run(["git", "rebase", "-q", integ], cwd=root, check=False)
     if p.returncode != 0:
         common.run(["git", "rebase", "--abort"], cwd=root, check=False)
-        raise common.DhError(f"rebase onto {integ} conflicts; merge {integ} into your branch, fix, commit, retry\n{p.stdout}")
+        raise common.DhError(f"rebase onto {integ} conflicts; `git merge {integ}`, keep both sides, commit, hand in again\n{p.stdout}")
     head = common.git(["rev-parse", "HEAD"], cwd=root)
     item = {"branch": branch, "agent": agent, "head": head, "time": common.now(), "message": message, "tokens": tokens,
             "units": sorted(claims.by_branch(state, branch))}

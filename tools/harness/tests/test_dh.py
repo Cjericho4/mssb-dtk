@@ -230,6 +230,28 @@ class TestGate(Fixture):
         res = self.run_gate()[0]
         self.assertEqual(res["result"], "accepted", res)
 
+    def test_header_conflict_resolved_by_merge(self):
+        os.makedirs(os.path.join(self.repo, "include/game"))
+        open(os.path.join(self.repo, "include/game/Shared.h"), "w").write("/* pad */\n")
+        sh("git add -A && git commit -qm hdr && git branch -f integration main", self.repo)
+        b1, w1 = self.worker("ag1", "main/Unknown/a")
+        b2, w2 = self.worker("ag2", "main/Unknown/b")
+        self.commit(w1, "include/game/Shared.h", "/* field a */\n")
+        self.commit(w2, "include/game/Shared.h", "/* field b */\n")
+        self.commit(w2, "src/Unknown/b.c", "int b1;\n", append=True)
+        self.handin(w1)
+        self.assertEqual(self.run_gate()[0]["result"], "accepted")
+        with self.assertRaises(common.DhError):
+            self.handin(w2)
+        # what the README tells the agent to do: merge integration, keep both, commit, hand in
+        subprocess.run("git merge -q integration", cwd=w2, shell=True)
+        open(os.path.join(w2, "include/game/Shared.h"), "w").write("/* field a */\n/* field b */\n")
+        sh("git add -A && git commit -qm 'merge integration'", w2)
+        self.handin(w2)
+        res = self.run_gate()[0]
+        self.assertEqual(res["result"], "accepted", res)
+        self.assertEqual(sh("git show integration:include/game/Shared.h", self.repo), "/* field a */\n/* field b */\n")
+
     def test_reject_build(self):
         branch, wt = self.worker("ag1", "main/Unknown/a")
         self.commit(wt, "src/Unknown/a.c", "BROKEN\n", append=True)
@@ -421,6 +443,10 @@ class TestCheck(unittest.TestCase):
         self.assertEqual(check.classify_rows(sched)[1], "schedule")
         labels = [("lis r6, lbl_3_rodata_B94@ha", "lis r6, @1205@ha")]
         self.assertEqual(check.classify_rows(labels), ([], None))
+        self.assertEqual(check.classify_rows([("lfs f1, lbl_3_rodata_B98@l(r5)", "lfs f2, @1207@l(r4)")])[1],
+                         "registers")
+        wrong = [("lfs f1, lbl_3_rodata_B94@l(r5)", "lfs f1, lbl_3_rodata_B98@l(r5)")]
+        self.assertEqual(check.classify_rows(wrong)[1], "instructions")
         other = [("li r3, 0x1", "li r3, 0x2")]
         self.assertEqual(check.classify_rows(other)[1], "instructions")
 

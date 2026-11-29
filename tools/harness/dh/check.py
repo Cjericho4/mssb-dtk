@@ -17,14 +17,16 @@ import json
 import os
 import re
 import sys
-from collections import Counter
 
 from . import common
 
 REG = re.compile(r"^[rf]\d+$")
 REG_TOK = re.compile(r"\b[rf]\d+\b")
-# pool labels: the target's lbl_3_rodata_B94 and our @1205 are the same data once split
-LABEL_TOK = re.compile(r"\blbl_[\w.]*|@\d+")
+# our compiler names pool constants @123; the target names the same data lbl_3_rodata_B94
+POOL_OURS = re.compile(r"@\d+")
+POOL_ANY = r"(?:lbl_[\w.]*|@\d+)"
+# branch targets print as absolute addresses, which differ wherever the function was placed
+BRANCH_TARGET = re.compile(r"^(b\w*\s+(?:cr\d,\s*)?)0x[0-9a-f]+$")
 STRIKE_KINDS = ("registers", "schedule")
 STRIKE_LIMIT = 3
 
@@ -52,28 +54,42 @@ def classify(text):
     return "diff", len(lines), kind
 
 
-# branch targets print as absolute addresses, which differ wherever the function was placed
-BRANCH_TARGET = re.compile(r"^(b\w*\s+(?:cr\d,\s*)?)0x[0-9a-f]+$")
+def _branches(s):
+    return BRANCH_TARGET.sub(r"\1T", s.strip())
 
 
-def _norm_labels(s):
-    return BRANCH_TARGET.sub(r"\1T", LABEL_TOK.sub("L", s.strip()))
-
-
-def _norm_all(s):
-    return REG_TOK.sub("R", _norm_labels(s))
+def _same(t, y, regs=False):
+    """Same instruction, allowing our @N pool label where the target has a lbl_ name (and, with
+    regs=True, any register numbers). lbl_A vs lbl_B stays a difference."""
+    t, y = _branches(t), _branches(y)
+    if regs:
+        t, y = REG_TOK.sub("R", t), REG_TOK.sub("R", y)
+    if t == y:
+        return True
+    pat = POOL_OURS.sub(lambda m: "\0", y)
+    pat = "".join(POOL_ANY if part == "\0" else re.escape(part) for part in re.split(r"(\0)", pat))
+    return re.fullmatch(pat, t) is not None
 
 
 def classify_rows(rows):
     """rows: [(target, yours)] from the side-by-side. Returns (differing rows, kind)."""
-    diff = [(t, y) for t, y in rows if _norm_labels(t) != _norm_labels(y)]
+    diff = [(t, y) for t, y in rows if not _same(t, y)]
     if not diff:
         return [], None
-    if all(t and y and _norm_all(t) == _norm_all(y) for t, y in diff):
+    if all(t and y and _same(t, y, regs=True) for t, y in diff):
         return diff, "registers"
-    left = Counter(_norm_all(t) for t, _ in diff if t.strip())
-    right = Counter(_norm_all(y) for _, y in diff if y.strip())
-    return diff, ("schedule" if left == right else "instructions")
+    # schedule: every differing target instruction pairs with one of ours (registers aside)
+    left = [t for t, _ in diff if t.strip()]
+    right = [y for _, y in diff if y.strip()]
+    if len(left) == len(right):
+        for t in left:
+            hit = next((i for i, y in enumerate(right) if _same(t, y, regs=True)), None)
+            if hit is None:
+                break
+            right.pop(hit)
+        else:
+            return diff, "schedule"
+    return diff, "instructions"
 
 
 def side_by_side(root, fn, env):
