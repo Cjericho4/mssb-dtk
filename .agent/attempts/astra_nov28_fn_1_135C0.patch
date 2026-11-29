@@ -1,16 +1,16 @@
 fn_1_135C0 — Preview actor setup and model-specific effects, using the recovered attachment templates, actor files and 54 character IDs. Native match 54.64%. Register allocation, switch code and loop expansion remain unresolved.
-Base: 8069396a
+Base: c365914a
 
 diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
 --- a/include/challenge/rep_0610.h
 +++ b/include/challenge/rep_0610.h
-@@ -95,11 +95,13 @@
+@@ -94,11 +94,13 @@
  void fn_80026130(s32 arg0, Rep0610UnkADC4* arg1, f32 arg2);
  void C_MTXFrustum(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
  typedef struct Rep0610Ctrl5F7C {
--    /* 0x000 */ HugeAnimCtrlObj* obj;
+-    /* 0x000 */ union { HugeAnimCtrlObj* obj; HugeAnimEntry68* attachmentActors; };
 -    u8 _pad4[0x120];
-+    /* 0x000 */ union { HugeAnimCtrlObj* obj; struct ChallengeActorTable* extrasTable; };
++    /* 0x000 */ union { HugeAnimCtrlObj* obj; HugeAnimEntry68* attachmentActors; struct ChallengeActorTable* extrasTable; };
 +    struct ChallengeActorTable* spareTable;
 +    u8 _pad8[4];
 +    u8 previewWork[0x118];
@@ -51,14 +51,14 @@ diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
  void fn_1_E9F8(Rep0610Ring* ring, s32 index, s32 steps);
  void fn_1_EA20(void);
 -void fn_1_ECF8(void);
-+void fn_1_ECF8(u8 index, s32 a, s32 b);
++void fn_1_ECF8(u8 model, s32 table, s32 mode);
  void fn_1_F040(void);
  typedef struct ChallengeCopyValues {
      Rep0610Triple base;
 diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
 --- a/src/challenge/rep_0610.c
 +++ b/src/challenge/rep_0610.c
-@@ -60,7 +60,9 @@
+@@ -64,7 +64,9 @@
  Rep0610Ctrl5F7C lbl_1_bss_5F7C;
  static Gap8000B9C8Texture* previewExtraTexture;
  static DrawingSceneStruct* previewBoneScene;
@@ -69,16 +69,16 @@ diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
  static u32 previewAnimationWork62B8[0x140];
  Rep0610Items lbl_1_bss_67B8;
  Rep0610Unk67E0 lbl_1_bss_67E0;
-@@ -472,7 +474,7 @@
+@@ -437,7 +439,7 @@
  }
 
  // .text:0x0000ECF8 size:0x348
 -void fn_1_ECF8(void) {
-+void fn_1_ECF8(u8 index, s32 a, s32 b) {
++void fn_1_ECF8(u8 model, s32 table, s32 mode) {
      return;
  }
 
-@@ -1225,9 +1227,379 @@
+@@ -1190,9 +1192,378 @@
  }
 
  // .text:0x000135C0 size:0x1150
@@ -174,7 +174,6 @@ diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
 +STATIC_ASSERT(sizeof(ChallengeActorInstance) == 0x90);
 +STATIC_ASSERT(sizeof(ChallengeActorTrack) == 0x5C);
 +STATIC_ASSERT(sizeof(ChallengeActorPair) == 0xD4);
-+extern u16 lbl_1_data_F4E8[4][2];
 +extern const f32 lbl_1_rodata_73C0;
 +ChallengeActorTable* ActorObjectInitTable(u16);
 +void fn_80023B04(s32);
