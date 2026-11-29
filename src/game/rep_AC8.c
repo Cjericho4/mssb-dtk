@@ -4739,8 +4739,88 @@ void fn_3_3FCF0(s32 useLandingSpot) {
 }
 
 // .text:0x000402A8 size:0x95C mapped:0x8067F33C
+// Readies the fielders (action 3) for a low ball in play. A short or high ball with an infielder
+// free goes to the catcher, the pitcher or one infielder by the landing spot's angle; otherwise
+// two outfielders and the infielder on that side when an outfielder is free, else the infield
+// routine. freeMask has bit 3 * i set for each fielder i who is free.
 void fn_3_402A8(void) {
-    return;
+    s32 i;
+    s32 angle;
+    s32 infieldFree;
+    u32 freeMask;
+    f32 shortstopDist;
+    f32 firstDist;
+
+    /* FAKEMATCH: the gotos below let a ball past every infield sector fall through to the
+     * outfield choice while each infield pick jumps to the shared tail. */
+    freeMask = 0;
+    for (i = 0; i < 9; i++) {
+        if (g_Fielders[i].unk1DB == 0) {
+            freeMask |= 1 << (i * 3);
+        }
+    }
+    infieldFree = freeMask & 0x9249;
+    if ((infieldFree != 0 && g_Ball.landingSpotZoneAwayFromHome <= 1 && g_Ball.maxYOfHit >= 8.0f) ||
+        ((g_Fielders[0].unk1DB == 0 || g_Fielders[1].unk1DB == 0) &&
+         g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 16.0f)) {
+        angle = fn_3_9FB8C(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
+        if (g_Fielders[1].unk1DB == 0 &&
+            (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 7.0f || (angle > 0xA00 && angle < 0xE00))) {
+            readyFielderIfValid(1, 3);
+            goto done;
+        } else if ((g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 22.0f && angle > 0x300 && angle < 0x500) ||
+                   (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 24.0f && angle > 0x300 && angle < 0x500 &&
+                    (freeMask & 1)) ||
+                   (g_Ball.physicsSubstruct.hitLandingSpotDistFromHome < 15.5f && angle > 0x200 && angle < 0x600)) {
+            readyFielderIfValid(0, 3);
+            goto done;
+        } else if (angle < 0x2C0) {
+            readyFielderIfValid(2, 3);
+            goto done;
+        } else if (angle < 0x400) {
+            readyFielderIfValid(3, 3);
+            goto done;
+        } else if (angle < 0x540) {
+            readyFielderIfValid(5, 3);
+            goto done;
+        } else if (angle < 0x800) {
+            readyFielderIfValid(4, 3);
+            goto done;
+        }
+    }
+    if (freeMask & 0x1240000) {
+        fn_3_9FB8C(g_Ball.landingSpotLocation.x, g_Ball.landingSpotLocation.z);
+        if (g_Ball.Hit_HorizontalAngle < 0x3C0) {
+            readyFielderIfValid(8, 3);
+            readyFielderIfValid(7, 3);
+            readyFielderIfValid(3, 3);
+        } else if (g_Ball.Hit_HorizontalAngle > 0x440) {
+            readyFielderIfValid(6, 3);
+            readyFielderIfValid(7, 3);
+            readyFielderIfValid(5, 3);
+        } else {
+            readyFielderIfValid(6, 3);
+            readyFielderIfValid(7, 3);
+            readyFielderIfValid(8, 3);
+            shortstopDist = dolsqrtf2((g_Fielders[3].pos[0] - g_Ball.landingSpotLocation.x) * (g_Fielders[3].pos[0] - g_Ball.landingSpotLocation.x) +
+                                      (g_Fielders[3].pos[2] - g_Ball.landingSpotLocation.z) * (g_Fielders[3].pos[2] - g_Ball.landingSpotLocation.z));
+            firstDist = dolsqrtf2((g_Fielders[5].pos[0] - g_Ball.landingSpotLocation.x) * (g_Fielders[5].pos[0] - g_Ball.landingSpotLocation.x) +
+                                  (g_Fielders[5].pos[2] - g_Ball.landingSpotLocation.z) * (g_Fielders[5].pos[2] - g_Ball.landingSpotLocation.z));
+            if (g_Ball.landingSpotZoneAwayFromHome < 3 || !(g_Ball.maxYOfHit >= 8.0f)) {
+                if (shortstopDist < firstDist) {
+                    readyFielderIfValid(3, 3);
+                } else {
+                    readyFielderIfValid(5, 3);
+                }
+            }
+        }
+    } else {
+        fn_3_3FCF0(infieldFree);
+    }
+done:
+    fn_3_4C9C8();
+    fn_3_47778();
+    fn_3_4A124();
 }
 
 // .text:0x00040C04 size:0x150 mapped:0x8067FC98
