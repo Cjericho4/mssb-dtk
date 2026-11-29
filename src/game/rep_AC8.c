@@ -3380,8 +3380,34 @@ void fn_3_40D54(void) {
 }
 
 // .text:0x00040D88 size:0x424 mapped:0x8067FE1C
+// Readies the outfielders (action 3) for a ball in play: all three when both corner
+// outfielders (or the centre fielder) are free, otherwise the centre fielder plus the free
+// corner, or the corner on the ball's side of the centre fielder.
 void fn_3_40D88(void) {
-    return;
+    if (g_Fielders[8].unk1DB == 0 && g_Fielders[6].unk1DB == 0) {
+        readyFielderIfValid(6, 3);
+        readyFielderIfValid(7, 3);
+        readyFielderIfValid(8, 3);
+    } else if (g_Fielders[8].unk1DB == 0) {
+        readyFielderIfValid(8, 3);
+        readyFielderIfValid(7, 3);
+    } else if (g_Fielders[6].unk1DB == 0) {
+        readyFielderIfValid(6, 3);
+        readyFielderIfValid(7, 3);
+    } else if (g_Fielders[7].unk1DB == 0) {
+        readyFielderIfValid(6, 3);
+        readyFielderIfValid(7, 3);
+        readyFielderIfValid(8, 3);
+    } else if (g_Fielders[7].unk182 > g_Ball.Hit_HorizontalAngle) {
+        readyFielderIfValid(8, 3);
+        readyFielderIfValid(7, 3);
+    } else {
+        readyFielderIfValid(6, 3);
+        readyFielderIfValid(7, 3);
+    }
+    fn_3_4C9C8();
+    fn_3_47778();
+    fn_3_40D54();
 }
 
 // .text:0x000411AC size:0x628 mapped:0x80680240
