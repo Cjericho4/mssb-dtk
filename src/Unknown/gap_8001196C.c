@@ -1943,9 +1943,93 @@ void fn_8001AAF0(void) {
     fn_8003AC90();
 }
 
+typedef struct ShadowDrawSlot {
+    Gap8001B200DrawActor* actor;
+    void* aux;
+    void (*callback)(struct ShadowDrawSlot*);
+    u16 index;
+    u8 _padE[0x6D - 0xE];
+    u8 lightCount;
+    u8 _pad6E[2];
+    void* lights[8];
+} ShadowDrawSlot;
+
+u8 fn_8003AE54(void);
+void fn_8003A8A0(void* mesh, Mtx camera, s32 bone);
+void GXSetChanMatColor(s32 channel, Gap8001B200Color color);
+extern f32 lbl_803CB7BC;
+extern u8 lbl_803CB7C0, lbl_803CB7C1;
+
 // .text:0x8001AB10 size:0x488
-void fn_8001AB10(void) {
-    return;
+/* Draw the current character's shadow using the actor's selected lights. */
+void fn_8001AB10(struct ShadowDrawSlot* slot, Mtx camera) {
+    Mtx view, translate;
+    Gap8001B200Color color;
+    Gap8001B200DrawActor* actor;
+    Gap8001B200DrawBone* bone;
+    Gap8001196CAnim* anim;
+    BOOL alternate;
+    u16 index = slot->index;
+    alternate = g_d_GameSettings.mode == 6;
+    anim = &g_hugeAnimStruct.slots[index];
+
+    if (anim->unk25D == 3) {
+        f32 height = anim->position.y;
+        f32 intensity;
+        if (height < 0.0f) height = -height;
+        intensity = (lbl_803CB7BC - height) / lbl_803CB7BC;
+        if (intensity > 1.0f) intensity = 1.0f;
+        else if (intensity < 0.0f) intensity = 0.0f;
+        color.r = color.g = color.b = (u8)(intensity * fn_8003AE54());
+        color.a = 255;
+    } else {
+        if (anim->unk25D != 1 || anim->unk277 == 0) {
+            return;
+        }
+        color.r = color.g = color.b = fn_8003AE54();
+        color.a = anim->unk277;
+    }
+    GXSetChanMatColor(4, color);
+    if (alternate) {
+        PSMTXTrans(translate, anim->position.x, anim->position.y, anim->position.z);
+    } else {
+        PSMTXTrans(translate, anim->position.x, anim->position.y, anim->position.z);
+    }
+    if (!alternate) {
+        PSMTXConcat(camera, translate, view);
+        for (bone = slot->actor->drawList; bone != NULL; bone = bone->next) {
+            if (bone->dispObj != NULL) {
+                DOSetWorldMatrix(bone->dispObj, bone->worldMtx);
+                fn_8003A8A0(bone->dispObj, view, 1);
+            }
+        }
+        actor = slot->actor;
+        if (actor->dispObj != NULL) {
+            if (actor->unk7C != NULL) fn_8003A8A0(actor->dispObj, view, 0);
+            else DOVARenderSkin(actor->dispObj, camera, actor->skinMtxArray, actor->skinInvMtxArray, 0, NULL);
+        }
+        color.r = color.g = color.b = fn_8003AE54();
+        color.a = 255;
+        GXSetChanMatColor(4, color);
+        return;
+    }
+    color.r = color.g = color.b = lbl_803CB7C1;
+    color.a = lbl_803CB7C0;
+    fn_800BD2CC(1, color);
+    PSMTXConcat(camera, translate, view);
+    actor = slot->actor;
+    if (slot->callback != NULL) slot->callback(slot);
+    switch (slot->lightCount) {
+    case 0: fn_8001DD58(actor, 0, view, 0); break;
+    case 1: fn_8001DD58(actor, 0, view, 1, slot->lights[0]); break;
+    case 2: fn_8001DD58(actor, 0, view, 2, slot->lights[0], slot->lights[1]); break;
+    case 3: fn_8001DD58(actor, 0, view, 3, slot->lights[0], slot->lights[1], slot->lights[2]); break;
+    case 4: fn_8001DD58(actor, 0, view, 4, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3]); break;
+    case 5: fn_8001DD58(actor, 0, view, 5, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3], slot->lights[4]); break;
+    case 6: fn_8001DD58(actor, 0, view, 6, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3], slot->lights[4], slot->lights[5]); break;
+    case 7: fn_8001DD58(actor, 0, view, 7, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3], slot->lights[4], slot->lights[5], slot->lights[6]); break;
+    case 8: fn_8001DD58(actor, 0, view, 8, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3], slot->lights[4], slot->lights[5], slot->lights[6], slot->lights[7]); break;
+    }
 }
 
 #include "Dolphin/GX/GXTransform.h"
@@ -1976,7 +2060,7 @@ void fn_800BEBCC(u8 index, Vec direction);
 void fn_800BD1E8(s32 index);
 u8 GetDrawShadows(void);
 void fn_800BE09C(void* table, ShadowCameraEntry* entry);
-void fn_800BF058(void (*callback)(void));
+void fn_800BF058(void (*callback)(struct ShadowDrawSlot*, Mtx));
 void fn_800BDFE0(void* table);
 void fn_8003A4C8(void);
 void fn_800BDEA0(void);
