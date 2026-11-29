@@ -287,7 +287,7 @@ void fn_3_4DC14(void);
 void fn_3_4E1BC(void);
 void fn_3_4E638(void);
 void fn_3_4EBC4(void);
-void fn_3_4EFC8(void);
+void fn_3_4EFC8(s32 idx, s32 arg1);
 void fn_3_4F504(s32 arg0);
 void fn_3_4FB34(s32 idx);
 s32 fn_3_50898(s32 idx, f32* outX, f32* outZ);
