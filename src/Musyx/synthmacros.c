@@ -718,12 +718,49 @@ static void mcmdSetADSRFromCtrl(SYNTH_VOICE* svoice, MSTEP* cstep) {
   svoice->cFlags |= 0x100;
 }
 
+// Apply the pitch envelope's semitone range, timing scales, and sustain level.
 static void mcmdSetPitchADSR(SYNTH_VOICE* svoice, MSTEP* cstep) {
-  ADSR_INFO adsr;      // r1+0x10
-  ADSR_INFO* adsr_ptr; // r31
-  u32 sl;              // r28
-  s32 ascale;          // r27
-  s32 dscale;          // r26
+  ADSR_INFO adsr;
+  ADSR_INFO* curve;
+  u32 sl;
+  s32 ascale;
+  s32 dscale;
+
+  curve = dataGetCurve((u16)(cstep->para[0] >> 8));
+  if (curve != NULL) {
+    svoice->pitchADSRRange = (s8)cstep->para[1] << 8;
+    if (svoice->pitchADSRRange >= 0) {
+      svoice->pitchADSRRange += ((s8)(cstep->para[1] >> 8) << 8) / 100;
+    } else {
+      svoice->pitchADSRRange -= ((s8)(cstep->para[1] >> 8) << 8) / 100;
+    }
+
+    adsr.data.dls.atime = READ_ADSR_WORD(&curve->data.dls.atime);
+    adsr.data.dls.dtime = READ_ADSR_WORD(&curve->data.dls.dtime);
+    adsr.data.dls.slevel = SWAP_ADSR_HALF(curve->data.dls.slevel);
+    adsr.data.dls.rtime = SWAP_ADSR_HALF(curve->data.dls.rtime);
+    ascale = READ_ADSR_WORD(&curve->data.dls.ascale);
+    dscale = READ_ADSR_WORD(&curve->data.dls.dscale);
+    if (ascale != (s32)0x80000000) {
+      adsr.data.dls.atime += (s32)((svoice->orgVolume * (1.f / 8388608.f)) * ascale);
+    }
+    if (dscale != (s32)0x80000000) {
+      adsr.data.dls.dtime += (s32)((svoice->orgNote * (1.f / 128.f)) * dscale);
+    }
+
+    svoice->pitchADSR.mode = 1;
+    svoice->pitchADSR.data.dls.aMode = 0;
+    svoice->pitchADSR.data.dls.aTime = adsrConvertTimeCents(adsr.data.dls.atime);
+    svoice->pitchADSR.data.dls.dTime = adsrConvertTimeCents(adsr.data.dls.dtime);
+    sl = adsr.data.dls.slevel >> 2;
+    if (sl > 0x3ff) {
+      sl = 0x3ff;
+    }
+    svoice->pitchADSR.data.dls.sLevel = 193 - dspScale2IndexTab[sl];
+    svoice->pitchADSR.data.dls.rTime = adsr.data.dls.rtime;
+    adsrSetup(&svoice->pitchADSR);
+    svoice->cFlags |= 0x20000000000ULL;
+  }
 }
 #pragma dont_inline reset
 
