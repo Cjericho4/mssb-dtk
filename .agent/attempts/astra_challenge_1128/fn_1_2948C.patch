@@ -48,8 +48,8 @@ index f1e3b021..b7f4bcb5 100644
 +        lbl_803CC1B8->currentDrawingItem->loadingState = 1;
 +        fn_800B0A14_removeQueue();
 +    }
-+    fn_1_26D28(&lbl_1_bss_471D8.camera, cameraButtons, cameraHeld, pressed, &lbl_803C77B8.axes);
-+    fn_1_27330(&lbl_1_bss_471D8.camera);
++    fn_1_26D28(&lbl_1_bss_471D8, cameraButtons, cameraHeld, pressed, &lbl_803C77B8.axes);
++    fn_1_27330(&lbl_1_bss_471D8);
  }
  
  // .text:0x000295E8 size:0x460

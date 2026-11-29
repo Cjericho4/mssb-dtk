@@ -1,0 +1,92 @@
+fn_1_295E8 — Builds with the three named BSS objects recovered in aa0241c4. The earlier aggregate version in astra_fn_1_295E8.patch gave a closer instruction match on its original base. The script editor receives the held, pressed and current buttons before the camera update.
+Base: a93dd6c5
+
+diff --git a/include/challenge/rep_7BF0.h b/include/challenge/rep_7BF0.h
+--- a/include/challenge/rep_7BF0.h
++++ b/include/challenge/rep_7BF0.h
+@@ -18,6 +18,7 @@
+     /* 0x00 */ u8 _pad0[0x1C];
+ } Rep7BF0Unk471BC;
+ extern Rep7BF0Unk471BC lbl_1_bss_471BC;
++void fn_80048820(Rep7BF0Unk471BC* editor, u16 buttons, u16 held, u16 pressed, u8 axis);
+ typedef struct Rep7BF0View471D8 {
+     union {
+         Rep7978Camera camera;
+diff --git a/src/challenge/rep_7BF0.c b/src/challenge/rep_7BF0.c
+--- a/src/challenge/rep_7BF0.c
++++ b/src/challenge/rep_7BF0.c
+@@ -278,9 +278,70 @@
+ }
+
+ // .text:0x000295E8 size:0x460
++/* Update the bat simulation's transform, camera and script editor. */
++#pragma pool_data on
+ void fn_1_295E8(void) {
+-    return;
+-}
++    Mtx rotation;
++    u16 pressed;
++    u16 held;
++    u16 buttons;
++    DrawingSceneStruct* scene;
++    buttons = lbl_803C77B8.buttons;
++    held = lbl_803C77B8.held;
++    pressed = lbl_803C77B8.pressed;
++    scene = lbl_803CC1B8;
++    if (held & 0x1000) {
++        scene->flag14 ^= 1;
++        if (scene->flag14) fn_800A97D0(0x20, 0);
++        else fn_800A97D0(0x10, 30);
++    } else if (scene->flag14) {
++        fn_80048820(&lbl_1_bss_471BC, buttons, held, pressed,
++            buttons & 0x800 ? 0x91 : buttons & 0x400 ? 0x50 : 0);
++        buttons &= ~0xC00;
++        held &= ~0xC00;
++        pressed &= ~0xC00;
++    } else if (held & 0x200) {
++        fn_800AD038(lbl_80366158.unk8);
++        fn_800A97D0(0x10, 30);
++        lbl_803CC1B8->currentDrawingItem->loadingState = 1;
++        fn_800B0A14_removeQueue();
++    }
++    fn_1_26D28(&lbl_1_bss_471D8, buttons, held, pressed, &lbl_803C77B8.axes);
++    fn_1_27330(&lbl_1_bss_471D8);
++
++    switch ((s8)lbl_1_data_11300.selection) {
++    case 0:
++        fn_80037768(&lbl_1_bss_47068, 2, lbl_1_data_11300.mode,
++            lbl_1_data_11300.bounds[0] / 100000.0f, lbl_1_data_11300.bounds[1] / 100000.0f,
++            lbl_1_data_11300.bounds[2] / 100000.0f, lbl_1_data_11300.bounds[3] / 100000.0f);
++        lbl_1_bss_47068.direction.x = 0;
++        lbl_1_bss_47068.direction.y = lbl_1_data_11300.height / 100000.0f;
++        lbl_1_bss_47068.direction.z = 0;
++        lbl_1_bss_47068.localPosition.x = lbl_1_data_11300.position[0] / 100000.0f;
++        lbl_1_bss_47068.localPosition.y = lbl_1_data_11300.position[1] / 100000.0f;
++        lbl_1_bss_47068.localPosition.z = lbl_1_data_11300.position[2] / 100000.0f;
++        PSMTXMultVec(lbl_1_bss_47068.transform, &lbl_1_bss_47068.localPosition, &lbl_1_bss_47068.worldPosition);
++        lbl_1_bss_47068.normal.x = lbl_1_data_11300.normal[0] / 100000.0f;
++        lbl_1_bss_47068.normal.y = lbl_1_data_11300.normal[1] / 100000.0f;
++        lbl_1_bss_47068.normal.z = lbl_1_data_11300.normal[2] / 100000.0f;
++        PSMTXRotRad(rotation, 'X', 0.017453292f * (lbl_1_data_11300.rotation / 100000.0f));
++        C_QUATMtx(&lbl_1_bss_47068.rotation, rotation);
++        fn_800383BC(&lbl_1_bss_47068);
++        break;
++    case 1:
++        if ((s8)lbl_1_data_11300.pending == 0) break;
++        lbl_1_data_11300.pending = 0;
++    case 2:
++        lbl_1_bss_47068.frame = lbl_1_data_11300.frame / 100000.0f;
++        fn_80037054(&lbl_1_bss_47068, &lbl_1_data_1133C);
++        break;
++    }
++    if (scene->flag14) fn_80048BEC(&lbl_1_bss_471BC, 0, 0);
++    fn_1_272DC(&lbl_1_bss_471D8, 0);
++    fn_1_AF4(10, 10, 1.0f);
++    fn_1_28CE8(scene);
++}
++#pragma pool_data off
+
+ // .text:0x00029A48 size:0x54
+ void fn_1_29A48(void) {
+
+End of draft.
