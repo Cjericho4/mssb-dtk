@@ -1,0 +1,245 @@
+fn_8004CCC0 — Runs opening, hold and closing states, optional text glyphs and the on-screen indicator. Four instructions differ only in placement of the glyph index and its scaled offset in r6/r7.
+Base: c5005916
+
+diff --git a/include/Unknown/gap_8004CA48.h b/include/Unknown/gap_8004CA48.h
+--- a/include/Unknown/gap_8004CA48.h
++++ b/include/Unknown/gap_8004CA48.h
+@@ -2,6 +2,27 @@
+ #define __UNKNOWN_gap_8004CA48_H_
+
+ #include "mssbTypes.h"
++#include "Unknown/menu_grid.h"
++
++typedef struct MenuPromptGlyph {
++    u8 _pad0[0x2F];
++    u8 flag2F, flag30;
++    u8 _pad31[7];
++} MenuPromptGlyph;
++typedef struct MenuPromptSystem {
++    u8 _pad0[0x20];
++    u8 closed;
++} MenuPromptSystem;
++extern u16 lbl_800FEAAC[][3];
++extern MenuPromptGlyph lbl_80366B18[];
++extern MenuPromptSystem lbl_80366158;
++s32 fn_8000F988(MenuGridScene* scene, s32 pane, s32 frame, s32 group, s32 message, s32 flags);
++void fn_8000FD54(s32 index, s16 a, s16 b, s16 c, s16 d);
++void fn_8000FD78(s32 index, s16 a, s16 b, s16 c, s16 d);
++void fn_8000FEE8(s32 index);
++void fn_8000F8F4(MenuGridScene* scene);
++void fn_80034CEC(MenuGridScene* scene);
++void fn_800B0A14_removeQueue(void);
+ typedef struct Gap8004CA48Selection {
+     u8 _pad0[0x18];
+     s16 indices[8];
+@@ -36,12 +57,12 @@
+     /* 0x10 */ s16 unk10;
+     /* 0x12 */ s16 unk12;
+     /* 0x14 */ s16 unk14;
+-    u8 _pad16[0x2];
+-    /* 0x18 */ s16 unk18;
++    u16 glyph;
++    /* 0x18 */ u16 unk18;
+     /* 0x1A */ s8 unk1A;
+     /* 0x1B */ u8 unk1B;
+     /* 0x1C */ u8 active;
+-    u8 _pad1D;
++    u8 showIndicator;
+     /* 0x1E */ u8 unk1E;
+ } Gap8004CA48State;
+ extern Gap8004CA48State lbl_803C5F74;
+diff --git a/include/Unknown/gap_800506E8.h b/include/Unknown/gap_800506E8.h
+--- a/include/Unknown/gap_800506E8.h
++++ b/include/Unknown/gap_800506E8.h
+@@ -2,33 +2,7 @@
+ #define __UNKNOWN_gap_800506E8_H_
+
+ #include "mssbTypes.h"
+-#include "menus/menu_ui.h"
+-
+-typedef struct MenuGridScene {
+-    void (*update)(void);
+-    u8 _pad4[0x10];
+-    u16 paneBase;
+-    u8 _pad16[6];
+-    s16 state; /* 0x1C */
+-} MenuGridScene;
+-typedef struct MenuGridPane {
+-    u8 _pad0[0x54];
+-    u32 flags;
+-    u32 textureOverride;
+-    u32 frame;
+-    u8 _pad60[4];
+-    u16 sequence;
+-    u8 _pad66[2];
+-    u8 playMode;
+-    u8 _pad69[9];
+-    u16 order;
+-} MenuGridPane;
+-typedef struct MenuGridPaneEntry {
+-    MenuGridPane* pane;
+-    u32 owner;
+-} MenuGridPaneEntry;
+-extern MenuGridPaneEntry lbl_80371C30[];
+-extern MenuGridScene* lbl_803CC1B8;
++#include "Unknown/menu_grid.h"
+ extern MenusSceneScript lbl_800FCA60[160];
+ extern u8 lbl_800FDE60[36];
+ extern u8 lbl_800E854C[12];
+@@ -44,8 +18,6 @@
+     u8 characterFlags[54];
+ } MenuGridChallengeFlags;
+ extern MenuGridChallengeFlags starMissionCompletionTracker;
+-void fn_80034E20(MenuGridScene* scene, MenusSceneScript* script);
+-void fn_800363D8(MenuGridScene* scene, s32 pane, s32 field, s32 sourcePane, s32 frame);
+ typedef struct Gap800506E8Actor {
+     u8 _pad0[0x62];
+     /* 0x62 */ s16 animID;
+diff --git a/include/Unknown/menu_grid.h b/include/Unknown/menu_grid.h
+new file mode 100644
+--- /dev/null
++++ b/include/Unknown/menu_grid.h
+@@ -0,0 +1,35 @@
++#ifndef UNKNOWN_MENU_GRID_H
++#define UNKNOWN_MENU_GRID_H
++
++#include "menus/menu_ui.h"
++
++typedef struct MenuGridScene {
++    void (*update)(void);
++    u8 _pad4[0x10];
++    u16 paneBase;
++    u8 _pad16[2];
++    s16 phase, timer;
++    s16 state; /* 0x1C */
++} MenuGridScene;
++typedef struct MenuGridPane {
++    u8 _pad0[0x54];
++    u32 flags;
++    u32 textureOverride;
++    u32 frame;
++    u8 _pad60[4];
++    u16 sequence;
++    u8 _pad66[2];
++    u8 playMode;
++    u8 _pad69[9];
++    u16 order;
++} MenuGridPane;
++typedef struct MenuGridPaneEntry {
++    MenuGridPane* pane;
++    u32 owner;
++} MenuGridPaneEntry;
++extern MenuGridPaneEntry lbl_80371C30[];
++extern MenuGridScene* lbl_803CC1B8;
++void fn_80034E20(MenuGridScene* scene, MenusSceneScript* script);
++void fn_800363D8(MenuGridScene* scene, s32 pane, s32 field, s32 sourcePane, s32 frame);
++
++#endif
+diff --git a/src/Unknown/gap_8004CA48.c b/src/Unknown/gap_8004CA48.c
+--- a/src/Unknown/gap_8004CA48.c
++++ b/src/Unknown/gap_8004CA48.c
+@@ -55,8 +55,101 @@
+ }
+
+ // .text:0x8004CCC0 size:0x430
++/* Run the opening and closing animations and update the indicator until the prompt is dismissed. */
+ void fn_8004CCC0(void) {
+-    return;
++    MenuGridScene* scene = lbl_803CC1B8;
++    BOOL done;
++    MenuGridPane* pane;
++    s32 frame;
++    if (lbl_803C5F74.mode == 0) {
++        lbl_803C5F74.mode = 1;
++        if (lbl_803C5F74.unk1A >= 0) {
++            u16 glyph = fn_8000F988(scene, 8, lbl_800FEAAC[lbl_803C5F74.unk1][2], lbl_803C5F74.unk1A, lbl_803C5F74.unk18, 0);
++            lbl_803C5F74.glyph = glyph;
++            lbl_80366B18[glyph].flag2F = 1;
++            lbl_80366B18[glyph].flag30 = 1;
++            if (lbl_803C5F74.unk1B != 0) {
++                fn_8000FD78(glyph, lbl_803C5F74.unk6, lbl_803C5F74.unk8, lbl_803C5F74.unkA, lbl_803C5F74.unkC);
++            }
++            if (lbl_803C5F74.active != 0) {
++                fn_8000FD54(lbl_803C5F74.glyph, lbl_803C5F74.unkE, lbl_803C5F74.unk10, lbl_803C5F74.unk12, lbl_803C5F74.unk14);
++            }
++        }
++    } else if (lbl_803C5F74.mode == 1) {
++        done = 0;
++        if (lbl_803C5F74.unk1 == 7 || lbl_803C5F74.unk1 == 8 || lbl_803C5F74.unk1 == 10) {
++            if ((s32)(lbl_80371C30[scene->paneBase + 1].pane->frame >> 16) >= 3) {
++                done |= 1;
++            }
++        } else {
++            pane = lbl_80371C30[scene->paneBase + 3].pane;
++            frame = pane->frame >> 16;
++            if (lbl_803C5F74.unk2 == 0) {
++                if (frame >= 5) {
++                    done |= 1;
++                    pane->playMode = 0;
++                }
++            } else if (frame <= 10) {
++                done |= 1;
++                pane->playMode = 0;
++            }
++        }
++        if (done == 1) {
++            lbl_803C5F74.mode = 2;
++        }
++    } else if (lbl_803C5F74.mode == 2) {
++        if (lbl_803C5F74.unk1 != 7 && lbl_803C5F74.unk1 != 8 && lbl_803C5F74.unk1 != 10) {
++            pane = lbl_80371C30[scene->paneBase + 3].pane;
++            frame = pane->frame >> 16;
++            if (lbl_803C5F74.unk2 == 0) {
++                if (frame <= 5) pane->playMode = 0;
++                else pane->playMode = 4;
++            } else {
++                if (frame >= 10) pane->playMode = 0;
++                else pane->playMode = 1;
++            }
++        }
++    } else if (lbl_803C5F74.mode == 3) {
++        if (lbl_803C5F74.unk4 != 0) {
++            lbl_80371C30[scene->paneBase + 0].pane->playMode = 4;
++        }
++        lbl_80371C30[scene->paneBase + 1].pane->playMode = 4;
++        if (lbl_803C5F74.unk1 == 7 || lbl_803C5F74.unk1 == 8 || lbl_803C5F74.unk1 == 10 || lbl_803C5F74.unk1 == 9) {
++            done = 0;
++            if ((s32)(lbl_80371C30[scene->paneBase + 1].pane->frame >> 16) <= 0) done |= 1;
++        } else {
++            done = 0;
++            pane = lbl_80371C30[scene->paneBase + 3].pane;
++            frame = pane->frame >> 16;
++            if (lbl_803C5F74.unk2 == 0) {
++                pane->playMode = 4;
++                if (frame <= 0) done |= 1;
++            } else {
++                pane->playMode = 1;
++                if (frame >= 15) done |= 1;
++            }
++        }
++        if (done == 1) goto closePrompt;
++    } else if (lbl_803C5F74.mode == 4) {
++        goto closePrompt;
++    }
++    if (lbl_803C5F74.showIndicator != 0) {
++        lbl_80371C30[scene->paneBase + 6].pane->flags |= 2;
++        lbl_80371C30[scene->paneBase + 6].pane->playMode = 1;
++    } else {
++        lbl_80371C30[scene->paneBase + 6].pane->flags &= ~2;
++    }
++    return;
++closePrompt:
++    if (lbl_803C5F74.unk1A >= 0) {
++        fn_8000FEE8(lbl_803C5F74.glyph);
++        fn_8000F8F4(scene);
++    }
++    lbl_803C5F74.mode = 4;
++    lbl_803C5F74.unk0 = 0;
++    fn_80034CEC(scene);
++    fn_800B0A14_removeQueue();
++    lbl_80366158.closed = 1;
+ }
+
+ // .text:0x8004D0F0 size:0x370
+
+End of draft.
