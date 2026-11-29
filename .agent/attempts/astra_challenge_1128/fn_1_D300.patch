@@ -1,0 +1,298 @@
+diff --git a/include/Unknown/gap_8001196C.h b/include/Unknown/gap_8001196C.h
+index fd82f806..0961681f 100644
+--- a/include/Unknown/gap_8001196C.h
++++ b/include/Unknown/gap_8001196C.h
+@@ -2,6 +2,7 @@
+ #define __UNKNOWN_gap_8001196C_H_
+ 
+ #include "mssbTypes.h"
++#include "game/subitem_models.h"
+ #include "C3/control.h"
+ void fn_8003AC90(void);
+ 
+@@ -28,35 +29,6 @@ BOOL fn_80016344(s32 charID, s32 slot, u8 stance, s32 player);
+ BOOL fn_80016710(s32 charID, s32 slot);
+ BOOL fn_80016F7C(void);
+ typedef struct Gap8001196CModelFile { u8 _pad0[0x10]; u8* unk10; } Gap8001196CModelFile; /* relocated .gpc root header */
+-/* a loaded extra model (stadium object or a character's bat/glove sub-item) */
+-typedef struct Gap8001196CStadiumObj {
+-    /* 0x00 */ u8* buf;                      /* file buffer (relocated root header: 4 word offsets) */
+-    /* 0x04 */ u8* unk4;                     /* selected part of the file (word lbl_803CB7C4[3]) */
+-    u8 _pad8[0x28];
+-    /* 0x30 */ u8* unk30;                    /* extra block of the character .gpc when the entry is reused (fn_8001500C) */
+-    u8 _pad34[0x29];
+-    /* 0x5D */ u8 unk5D;
+-    u8 _pad5E[2];
+-    /* 0x60 */ u8 index0;                    /* charID (stadium objects) / actor-entry index (sub-items) */
+-    /* 0x61 */ u8 index1;                    /* slot (stadium objects) */
+-    u8 _pad62[2];
+-} Gap8001196CStadiumObj;                     /* 0x64 */
+-STATIC_ASSERT(sizeof(Gap8001196CStadiumObj) == 0x64);
+-/* one bat/glove pair of a character: two sub-item models plus bookkeeping (fn_80012B90) */
+-typedef struct Gap8001196CSubItemEntry {
+-    /* 0x00 */ Gap8001196CStadiumObj obj0;
+-    /* 0x64 */ Gap8001196CStadiumObj obj1;
+-    /* 0xC8 */ u8* textureArchive;           /* the character body's texture archive (shared) */
+-    /* 0xCC */ u8 valid;
+-    /* 0xCD */ u8 arm;                       /* roster byte 0x26 (fielding arm); toggled while loading the pair */
+-    /* 0xCE */ u8 stance;                    /* roster byte 0x27 */
+-    /* 0xCF */ s8 charID;
+-    /* 0xD0 */ s8 slotKind;                  /* -1 = released */
+-    /* 0xD1 */ s8 prevSlotKind;
+-    u8 _padD2[2];
+-} Gap8001196CSubItemEntry;                   /* 0xD4 */
+-STATIC_ASSERT(sizeof(Gap8001196CSubItemEntry) == 0xD4);
+-
+ extern Gap8001196CStadiumObj lbl_80118220[13];
+ extern u8 lbl_803CBC04;                      /* fn_80012B90 step 0..8 */
+ extern u8* lbl_803CBC08;                     /* texture archive handed to fn_800BD190 */
+diff --git a/include/UnknownHeaders.h b/include/UnknownHeaders.h
+index 0c681799..0a11699b 100644
+--- a/include/UnknownHeaders.h
++++ b/include/UnknownHeaders.h
+@@ -4,6 +4,7 @@
+ #include "types.h"
+ #include "game/UnknownHomes_Game.h"
+ #include "game/rep_D0.h"
++#include "game/subitem_models.h"
+ #include "C3/control.h"
+ #include "Dolphin/mtx.h"
+ #include "static/UnknownHomes_Static.h"
+@@ -115,11 +116,17 @@ typedef struct AnimSlotTable {
+ } AnimSlotTable;
+ 
+ typedef struct AnimationStruct {
+-    u8 _pad0[4];
++    struct AnimLevel1* actor; /* 0x00 */
+     AnimRingInfo* ring; /* 0x04 */
+     struct MenusAnimationAux* aux; /* 0x08 */
+     struct AnimModelData* field3_0xc; /* 0x0C */
+-    AnimSlotTable* slots[9]; /* 0x10 */
++    union {
++        AnimSlotTable* slots[9]; /* 0x10 */
++        struct {
++            u8 _pad10[0x20];
++            Gap8001196CSubItemEntry* subItems; /* 0x30 */
++        };
++    };
+     VecXYZ unk34;       /* 0x34 */
+     VecXYZ unk40;       /* 0x40 */
+     union { u8 _pad4C[0x10]; struct { f32 previewScale; u8 _pad50[12]; }; };
+@@ -403,50 +410,55 @@ typedef struct hugeAnimStruct {
+     };
+     /* 0x00BC */ u8 pad2_0xbc[128];
+     /* 0x013C */ void* field35_0x13c;
+-    /* 0x0140 */ struct ActLayout** field36_0x140;
+-    /* 0x0144 */ void* field37_0x144;
+-    /* 0x0148 */ void* field38_0x148;
+-    /* 0x014C */ void* field39_0x14c;
+-    /* 0x0150 */ f32 field40_0x150;
+-    /* 0x0154 */ f32 field41_0x154;
+-    /* 0x0158 */ u8 field42_0x158[9];
+-    /* 0x0161 */ u8 field43_0x161[15];
+-    /* 0x0170 */ void* field44_0x170[11];
+-    /* 0x019C */ u8 field45_0x19c;
+-    /* 0x019D */ u8 field46_0x19d[3];
+-    /* 0x01A0 */ u8 field47_0x1a0[4];
+-    /* 0x01A4 */ struct ActLayout** field48_0x1a4;
+-    /* 0x01A8 */ void* field49_0x1a8;
+-    /* 0x01AC */ void* field50_0x1ac;
+-    /* 0x01B0 */ void* field51_0x1b0;
+-    /* 0x01B4 */ f32 field52_0x1b4;
+-    /* 0x01B8 */ f32 field53_0x1b8;
+-    /* 0x01BC */ u8 field54_0x1bc[9];
+-    /* 0x01C5 */ u8 field55_0x1c5[15];
+-    /* 0x01D4 */ void* field56_0x1d4[11];
+-    /* 0x0200 */ u8 field57_0x200;
+-    /* 0x0201 */ u8 field58_0x201[3];
+-    /* 0x0204 */ u8 field59_0x204[4];
+-    /* 0x0208 */ void* field60_0x208;
+-    /* 0x020C */ u8 field61_0x20c;
+-    /* 0x020D */ u8 field62_0x20d;
+-    /* 0x020E */ u8 field63_0x20e;
+-    /* 0x020F */ u8 field64_0x20f;
+-    /* 0x0210 */ u8 field65_0x210;
+-    /* 0x0211 */ u8 field66_0x211;
+-    /* 0x0214 */ unkAnimSubstruct substructs[9];
+-    /* 0x0988 */ void* field86_0x988;
+-    /* 0x098C */ u8 field87_0x98c[96];
+-    /* 0x09EC */ void* field88_0x9ec;
+-    /* 0x09F0 */ u8 field89_0x9f0[108];
+-    /* 0x0A5C */ void* field90_0xa5c;
+-    /* 0x0A60 */ u8 field91_0xa60[96];
+-    /* 0x0AC0 */ void* field92_0xac0;
+-    /* 0x0AC4 */ u8 field93_0xac4[108];
+-    /* 0x0B30 */ void* field94_0xb30;
+-    /* 0x0B34 */ u8 field95_0xb34[96];
+-    /* 0x0B94 */ void* field96_0xb94;
+-    /* 0x0B98 */ u8 field97_0xb98[108];
++    union {
++        Gap8001196CSubItemEntry subItemEntries[13]; /* 0x140 */
++        struct {
++            /* 0x0140 */ struct ActLayout** field36_0x140;
++            /* 0x0144 */ void* field37_0x144;
++            /* 0x0148 */ void* field38_0x148;
++            /* 0x014C */ void* field39_0x14c;
++            /* 0x0150 */ f32 field40_0x150;
++            /* 0x0154 */ f32 field41_0x154;
++            /* 0x0158 */ u8 field42_0x158[9];
++            /* 0x0161 */ u8 field43_0x161[15];
++            /* 0x0170 */ void* field44_0x170[11];
++            /* 0x019C */ u8 field45_0x19c;
++            /* 0x019D */ u8 field46_0x19d[3];
++            /* 0x01A0 */ u8 field47_0x1a0[4];
++            /* 0x01A4 */ struct ActLayout** field48_0x1a4;
++            /* 0x01A8 */ void* field49_0x1a8;
++            /* 0x01AC */ void* field50_0x1ac;
++            /* 0x01B0 */ void* field51_0x1b0;
++            /* 0x01B4 */ f32 field52_0x1b4;
++            /* 0x01B8 */ f32 field53_0x1b8;
++            /* 0x01BC */ u8 field54_0x1bc[9];
++            /* 0x01C5 */ u8 field55_0x1c5[15];
++            /* 0x01D4 */ void* field56_0x1d4[11];
++            /* 0x0200 */ u8 field57_0x200;
++            /* 0x0201 */ u8 field58_0x201[3];
++            /* 0x0204 */ u8 field59_0x204[4];
++            /* 0x0208 */ void* field60_0x208;
++            /* 0x020C */ u8 field61_0x20c;
++            /* 0x020D */ u8 field62_0x20d;
++            /* 0x020E */ u8 field63_0x20e;
++            /* 0x020F */ u8 field64_0x20f;
++            /* 0x0210 */ u8 field65_0x210;
++            /* 0x0211 */ u8 field66_0x211;
++            /* 0x0214 */ unkAnimSubstruct substructs[9];
++            /* 0x0988 */ void* field86_0x988;
++            /* 0x098C */ u8 field87_0x98c[96];
++            /* 0x09EC */ void* field88_0x9ec;
++            /* 0x09F0 */ u8 field89_0x9f0[108];
++            /* 0x0A5C */ void* field90_0xa5c;
++            /* 0x0A60 */ u8 field91_0xa60[96];
++            /* 0x0AC0 */ void* field92_0xac0;
++            /* 0x0AC4 */ u8 field93_0xac4[108];
++            /* 0x0B30 */ void* field94_0xb30;
++            /* 0x0B34 */ u8 field95_0xb34[96];
++            /* 0x0B94 */ void* field96_0xb94;
++            /* 0x0B98 */ u8 field97_0xb98[108];
++        };
++    };
+     /* 0x0C04 */ AnimationStruct fielderStructs[13]; /* [0-9]: fielders/pitcher, [10-11]: runners, [12]: extra */
+     /* 0x2C50 */ AnimationStruct* AnimationStructPtrs[13];
+     /* 0x2C84 */ struct ActLayout** actLayoutPtr;
+diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
+index 2f3547cc..24d415f4 100644
+--- a/include/challenge/rep_0610.h
++++ b/include/challenge/rep_0610.h
+@@ -55,8 +55,12 @@ typedef struct ChallengeState {
+     /* 0x2F08 */ u8 blendEnabled;
+     u8 _pad2F09[0x16B];
+     /* 0x3074 */ Gap8000B9C8Texture* extraTexture;
+-    /* 0x3078 */ u8 _pad3078[0x6D0];
++    /* 0x3078 */ QueueEntry* attachmentScene;
++    /* 0x307C */ u8 attachmentParts[5][0x5C];
++    u8 _pad3248[0x500];
+     /* 0x3748 */ Rep0610Items items;
++    u8 _pad3754[0x17C];
++    /* 0x38D0 */ Rep0610Slot modelSlots[2];
+ } ChallengeState;
+ extern ChallengeState lbl_1_bss_3070;
+ 
+@@ -208,7 +212,7 @@ void fn_1_CCC8(void);
+ void fn_1_CDC8(void);
+ void fn_1_D13C(void);
+ void fn_1_D2F0(void);
+-void fn_1_D300(void);
++void fn_1_D300(AnimationStruct* model);
+ void fn_1_D4BC(void);
+ void fn_1_D590(s32 a, s32 b, f32 frame);
+ void fn_8004B208(s32 a, s32 b, s32 channel);
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index d7e0c5d7..d4608dcb 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -165,8 +165,38 @@ void fn_1_D2F0(void) {
+ }
+ 
+ // .text:0x0000D300 size:0x1BC
+-void fn_1_D300(void) {
+-    return;
++/* Install the selected bat/glove model data and copy the character's arm and stance. */
++void fn_1_D300(AnimationStruct* model) {
++    ChallengeState* state = &lbl_1_bss_3070;
++    s32 first, second;
++    u8 index = state->modelIndex;
++
++    switch (state->modelSlots[index].table) {
++    case 0:
++    case 1:
++        first = 1;
++        second = 2;
++        break;
++    default:
++        if (state->unk2EF9) {
++            first = 1;
++            second = 4;
++        } else {
++            first = 3;
++            second = 2;
++        }
++        break;
++    }
++    g_hugeAnimStruct.AnimationStructPtrs[index]->subItems = &g_hugeAnimStruct.subItemEntries[index];
++    memcpy(g_hugeAnimStruct.AnimationStructPtrs[state->modelIndex]->subItems->obj0.modelData, state->attachmentParts[first], sizeof(state->attachmentParts[0]));
++    memcpy(g_hugeAnimStruct.AnimationStructPtrs[state->modelIndex]->subItems->obj1.modelData, state->attachmentParts[second], sizeof(state->attachmentParts[0]));
++    g_hugeAnimStruct.AnimationStructPtrs[state->modelIndex]->subItems->obj0.index0 = state->modelIndex;
++    g_hugeAnimStruct.AnimationStructPtrs[state->modelIndex]->subItems->obj1.index0 = state->modelIndex;
++    g_hugeAnimStruct.AnimationStructPtrs[state->modelIndex]->subItems->arm = model->unk25A;
++    g_hugeAnimStruct.AnimationStructPtrs[state->modelIndex]->subItems->stance = model->unk25B;
++    g_hugeAnimStruct.AnimationStructPtrs[state->modelIndex]->subItems->charID = state->modelIndex;
++    g_hugeAnimStruct.AnimationStructPtrs[state->modelIndex]->subItems->slotKind = state->modelIndex;
++    g_hugeAnimStruct.AnimationStructPtrs[state->modelIndex]->actor = g_hugeAnimStruct.ctrlOrBonePtr[state->modelIndex].unk34;
+ }
+ 
+ // .text:0x0000D4BC size:0xD4
+diff --git a/include/game/subitem_models.h b/include/game/subitem_models.h
+new file mode 100644
+index 00000000..2cf9000f
+--- /dev/null
++++ b/include/game/subitem_models.h
+@@ -0,0 +1,40 @@
++#ifndef GAME_SUBITEM_MODELS_H
++#define GAME_SUBITEM_MODELS_H
++
++#include "mssbTypes.h"
++
++/* a loaded extra model (stadium object or a character's bat/glove sub-item) */
++typedef struct Gap8001196CStadiumObj {
++    /* 0x00 */ u8* buf;                      /* file buffer (relocated root header: 4 word offsets) */
++    union {
++        u8 modelData[0x5C];
++        struct {
++            /* 0x04 */ u8* unk4;                     /* selected part of the file (word lbl_803CB7C4[3]) */
++            u8 _pad8[0x28];
++            /* 0x30 */ u8* unk30;                    /* extra block of the character .gpc when the entry is reused (fn_8001500C) */
++            u8 _pad34[0x29];
++            /* 0x5D */ u8 unk5D;
++            u8 _pad5E[2];
++        };
++    };
++    /* 0x60 */ u8 index0;                    /* charID (stadium objects) / actor-entry index (sub-items) */
++    /* 0x61 */ u8 index1;                    /* slot (stadium objects) */
++    u8 _pad62[2];
++} Gap8001196CStadiumObj;                     /* 0x64 */
++STATIC_ASSERT(sizeof(Gap8001196CStadiumObj) == 0x64);
++/* one bat/glove pair of a character: two sub-item models plus bookkeeping (fn_80012B90) */
++typedef struct Gap8001196CSubItemEntry {
++    /* 0x00 */ Gap8001196CStadiumObj obj0;
++    /* 0x64 */ Gap8001196CStadiumObj obj1;
++    /* 0xC8 */ u8* textureArchive;           /* the character body's texture archive (shared) */
++    /* 0xCC */ u8 valid;
++    /* 0xCD */ u8 arm;                       /* roster byte 0x26 (fielding arm); toggled while loading the pair */
++    /* 0xCE */ u8 stance;                    /* roster byte 0x27 */
++    /* 0xCF */ s8 charID;
++    /* 0xD0 */ s8 slotKind;                  /* -1 = released */
++    /* 0xD1 */ s8 prevSlotKind;
++    u8 _padD2[2];
++} Gap8001196CSubItemEntry;                   /* 0xD4 */
++STATIC_ASSERT(sizeof(Gap8001196CSubItemEntry) == 0xD4);
++
++#endif

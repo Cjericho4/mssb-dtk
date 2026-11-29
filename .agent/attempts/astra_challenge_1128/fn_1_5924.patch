@@ -1,0 +1,69 @@
+diff --git a/include/challenge/rep_0138.h b/include/challenge/rep_0138.h
+index a42ff302..6be64c4b 100644
+--- a/include/challenge/rep_0138.h
++++ b/include/challenge/rep_0138.h
+@@ -31,7 +31,7 @@ void fn_1_54E0(Mtx view);
+ void fn_1_5540(void);
+ void fn_1_5544(void);
+ void fn_1_5698(void);
+-void fn_1_5924(void);
++s32 fn_1_5924(s32 width, s32 x, s32 y, s32 depth, s32 plane);
+ void fn_1_5AC0(u16* pixels,s32 width,s32 height,f32 scale);
+ void fn_1_6050(u16* pixels, s32 width, s32 height, f32 scale);
+ #include "Dolphin/GX/GXTexture.h"
+diff --git a/src/challenge/rep_0138.c b/src/challenge/rep_0138.c
+index 8f377737..5be3ad3f 100644
+--- a/src/challenge/rep_0138.c
++++ b/src/challenge/rep_0138.c
+@@ -72,8 +72,49 @@ void fn_1_5698(void) {
+ }
+ 
+ // .text:0x00005924 size:0x19C
+-void fn_1_5924(void) {
+-    return;
++/* Find the offset of a pixel in the preview's 4-, 8-, 16-, or 32-bit tiled image. */
++s32 fn_1_5924(s32 width, s32 x, s32 y, s32 depth, s32 plane) {
++    s32 column;
++    switch (depth) {
++    case 4:
++        width = (y / 8) * width;
++        y %= 8;
++        column = x / 8;
++        x %= 8;
++        width = width * 8 + y * 8;
++        width += x;
++        width = column * 32 + width;
++        break;
++    case 8:
++        width = (y / 4) * width;
++        y %= 4;
++        column = x / 8;
++        x %= 8;
++        width = width * 4 + y * 8;
++        width += x;
++        width = column * 32 + width;
++        break;
++    case 16:
++        width = (y / 4) * width;
++        y %= 4;
++        column = x / 4;
++        x %= 4;
++        width = width * 4 + y * 4;
++        width += x;
++        width = column * 16 + width;
++        break;
++    case 32:
++        width = (y / 4) * width;
++        y %= 4;
++        column = x / 8;
++        x %= 4;
++        width = width * 4 + y * 8;
++        width += x;
++        width = column * 16 + width;
++        if (plane) width += 16;
++        break;
++    }
++    return width;
+ }
+ 
+ // .text:0x00005AC0 size:0x590
