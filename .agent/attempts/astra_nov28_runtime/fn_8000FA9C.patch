@@ -1,0 +1,123 @@
+diff --git a/include/Unknown/gap_8000F8F4.h b/include/Unknown/gap_8000F8F4.h
+index 50cf82ef..18790e37 100644
+--- a/include/Unknown/gap_8000F8F4.h
++++ b/include/Unknown/gap_8000F8F4.h
+@@ -9,10 +9,7 @@ typedef struct Gap8000F8F4Entry {
+     u8 _padC[0x4];
+     s16 unk10, unk12;
+     u8 _pad14[0x4];
+-    /* 0x18 */ s16 unk18;
+-    /* 0x1A */ s16 unk1A;
+-    /* 0x1C */ s16 unk1C;
+-    /* 0x1E */ s16 unk1E;
++    union { struct { s16 unk18, unk1A, unk1C, unk1E; }; s16 numbers[4]; };
+     /* 0x20 */ s16 unk20;
+     /* 0x22 */ s16 unk22;
+     /* 0x24 */ s16 unk24;
+@@ -20,7 +17,7 @@ typedef struct Gap8000F8F4Entry {
+     s16 state; /* 0x28 */
+     /* 0x2A */ u8 unk2A;
+     u8 condition; /* 0x2B */
+-    u8 _pad2C[5];
++    union { u8 _pad2C[5]; struct { u8 font; s8 tracking; u8 _pad2E[3]; }; };
+     /* 0x31 */ u8 unk31;
+     /* 0x32 */ u8 unk32;
+     u8 _pad33;
+@@ -78,7 +75,8 @@ extern s32 lbl_803CBC18;
+ void fn_8000F8F4(Gap8000F8F4Range* range);
+ s32 fn_8000F988(Gap8000F8F4Range* range, s32 id, s32 unk6, s32 a, s32 b, s32 flag8);
+ 
+-void fn_8000FA9C(void);
++extern u8 lbl_800E8F60[0x194], lbl_800E90F4[0x814];
++s32 fn_8000FA9C(s32 index);
+ void fn_8000FD54(s32 index, s16 a, s16 b, s16 c, s16 d);
+ void fn_8000FD78(s32 index, s16 a, s16 b, s16 c, s16 d);
+ void fn_8000FD9C(s32 index, s32 flag, s32 state);
+diff --git a/src/Unknown/gap_8000F8F4.c b/src/Unknown/gap_8000F8F4.c
+index ff6a8def..a2b66f6f 100644
+--- a/src/Unknown/gap_8000F8F4.c
++++ b/src/Unknown/gap_8000F8F4.c
+@@ -48,8 +48,81 @@ s32 fn_8000F988(Gap8000F8F4Range* range, s32 id, s32 unk6, s32 a, s32 b, s32 fla
+ }
+ 
+ // .text:0x8000FA9C size:0x2B8
+-void fn_8000FA9C(void) {
+-    return;
++/* Measure the widest line of the menu text, including substitutions and glyph widths. */
++s32 fn_8000FA9C(s32 index) {
++    s32 full = 22, half = 11;
++    u8 font;
++    s32 max;
++    u32* substitutions;
++    u16* firstGlyph;
++    Gap8000F8F4Entry* entry = &lbl_80366B18.entries[index];
++    u16* text;
++    u16* inserted;
++    s32 width, inInsert, alternate;
++    max = 0;
++    width = 0;
++    inInsert = 0;
++    alternate = 0;
++    font = entry->font;
++    text = (u16*)entry->data;
++    if (font == 2) { full = 18; half = 9; }
++    else if (font == 1) { full = 18; half = 9; }
++    substitutions = lbl_80366B18.tables[0]->values;
++    firstGlyph = (u16*)lbl_80366B18.unk7F4;
++    for (;;) {
++        u16 code;
++        u32 raw;
++        if (inInsert) code = *inserted++;
++        else code = *text++;
++        raw = code;
++        if (code & 0x4000) {
++            s32 op = code & 0x3FFF;
++            switch (op) {
++            case 0:
++                if (!inInsert) return max;
++                inInsert = 0;
++                continue;
++            case 1: width = 0; break;
++            case 2: width += half; break;
++            case 3: width += full; break;
++            case 15: case 16: case 17: case 18: {
++                s32 number = entry->numbers[op - 15];
++                if (number < 0) { number = -number; width += full; }
++                for (;;) {
++                    if (number < 10) break;
++                    number /= 10;
++                    width += full;
++                }
++                break;
++            }
++            case 25: case 26: case 27: case 28: case 35: case 36: case 37: case 38: {
++                s32 n = op - 15;
++                if (n >= 10) n = ((s16*)((u8*)entry + 0x0C))[n] + 62;
++                else n = ((s16*)&entry->unk20)[n] + 8;
++                inserted = (u16*)substitutions[n];
++                inInsert = 1;
++                break;
++            }
++            case 45: case 46: case 47: case 48: case 49: case 50: case 51: case 52: case 53:
++                width += 28 + entry->tracking;
++                break;
++            case 57: alternate = 1; break;
++            case 58: alternate = 0; break;
++            }
++        } else {
++            if (!alternate) {
++                if (raw & 0x8000) code &= 0x7FFF;
++                else code = lbl_80366218[(u16)raw] & 0x7FFF;
++                code %= 2116;
++                code = (lbl_800E90F4 + font)[(code - (*firstGlyph & 0x7FFF) - 1) * 4];
++            } else {
++                code = (lbl_800E8F60 + font)[code * 4];
++            }
++            width += code;
++            width += entry->tracking;
++        }
++        if (width > max) max = width;
++    }
+ }
+ 
+ // .text:0x8000FD54 size:0x24
