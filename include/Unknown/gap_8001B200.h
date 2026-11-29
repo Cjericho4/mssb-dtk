@@ -4,6 +4,9 @@
 #include "mssbTypes.h"
 #include "stl/stdarg.h"
 
+#include "Dolphin/mtx.h"
+struct Gap8001196CActorRecord;
+struct Gap8001196CActorEntry;
 struct Vec;
 void fn_8001B200(void);
 void fn_8001B214(void* value);
@@ -92,7 +95,7 @@ void DOVARender(void* dispObj, void* camera, u8 numLights, va_list* list);
 void DOVARenderSkin(void* dispObj, void* camera, void* mtxArray, void* invMtxArray, u8 numLights, va_list* list);
 void DOSetWorldMatrix(void* dispObj, void* matrix);
 void fn_8001DD58(Gap8001B200DrawActor* actor, s32 view, void* camera, u8 numLights, ...);
-void fn_8001DEA4(void);
+void fn_8001DEA4(struct Gap8001196CActorRecord* record, s32 view, void* camera);
 void fn_8001E0D8(void);
 
 #endif // !__UNKNOWN_gap_8001B200_H_
