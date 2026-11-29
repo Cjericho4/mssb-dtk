@@ -490,11 +490,12 @@ notReady:
 // .text:0x8001CA40 size:0xD0
 /* Converts light set `lightSet` of lbl_800F7478 into the four runtime lights and hands the
    normalised direction of the first one to fn_800BEBCC. */
-static inline void applyLightSet(u8 lightSet) {
+static inline void applyLightSet(s32 selected) {
+    u8 lightSet = (u8)selected;
     Vec direction;
     s32 i;
 
-    g_d_GameSettings.lightSet = lightSet;
+    g_d_GameSettings.lightSet = selected;
     for (i = 0; i < 4; i++) {
         fn_80023B90(&lbl_800F7478[lightSet].lights[i], &lbl_80367318[i]);
     }
