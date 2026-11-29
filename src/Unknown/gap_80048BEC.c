@@ -698,8 +698,67 @@ s32 fn_8004B7B4(Gap80048BECObj* obj, Gap80048BECActor** actor) {
 }
 
 // .text:0x8004B7F4 size:0x2F8
-void fn_8004B7F4(void) {
-    return;
+/* Update the two hand items for Goomba and Paragoomba during fielding and batting. */
+void fn_8004B7F4(Gap80048BECObj* obj, struct Gap80048BECActor** model) {
+    s32 pair;
+    s32 first;
+    Gap80048BECKeyAnimation* animations[2];
+    u16 items[2];
+    /* The caller fn_80011468 dispatches only these two character IDs here. */
+    switch (obj->id) {
+    case CHAR_ID_GOOMBA: pair = 1; break;
+    case CHAR_ID_PARAGOOMBA: pair = 2; break;
+    }
+    if ((obj->animation >= 0x69 && obj->animation < 0x75) || obj->animation == -1) {
+        fn_8001D180(obj->slotKind, lbl_800FC388[pair][0], 0);
+        fn_8001D180(obj->slotKind, lbl_800FC388[pair][1], 0);
+        fn_8001D180(obj->slotKind, 0, 0);
+        fn_8001D180(obj->slotKind, 1, 0);
+        return;
+    }
+    if (g_d_GameSettings.mode == 6) {
+        if (obj->batting != 0) {
+            s32 battingSide = obj->battingHand == 0;
+            first = battingSide;
+            fn_8001D180(obj->slotKind, !battingSide, 0);
+        } else {
+            s32 fieldingSide = obj->fieldingHand == 0;
+            first = fieldingSide;
+            fn_8001D180(obj->slotKind, !fieldingSide, 1);
+        }
+    } else if (g_d_GameSettings.mode == 7) {
+        s32 battingSide = obj->battingHand == 0;
+            first = battingSide;
+        fn_8001D180(obj->slotKind, !battingSide, 0);
+    } else if (obj->slotKind >= 9) {
+        s32 battingSide = obj->battingHand == 0;
+            first = battingSide;
+        fn_8001D180(obj->slotKind, !battingSide, 0);
+    } else {
+        s32 fieldingSide = obj->fieldingHand == 0;
+            first = fieldingSide;
+        fn_8001D180(obj->slotKind, !fieldingSide, 1);
+    }
+    fn_8001D180(obj->slotKind, first, 0);
+    items[first] = lbl_800FC388[pair][0];
+    items[!first] = lbl_800FC388[pair][1];
+    if (obj->handBank != NULL) {
+        if (obj->batting == 0) {
+            fn_8001D180(obj->slotKind, items[0], 0);
+            fn_8001D180(obj->slotKind, items[1], 0);
+            return;
+        }
+        animations[first] = (Gap80048BECKeyAnimation*)&obj->handBank->channels[0];
+        animations[!first] = (Gap80048BECKeyAnimation*)&obj->handBank->channels[1];
+        pair = 1;
+        do {
+            if (fn_80024D2C(animations[pair]) & 0x20000000) {
+                fn_8001D180(obj->slotKind, items[pair], 1);
+            } else {
+                fn_8001D180(obj->slotKind, items[pair], 0);
+            }
+        } while (pair-- != 0);
+    }
 }
 
 // .text:0x8004BAEC size:0x280

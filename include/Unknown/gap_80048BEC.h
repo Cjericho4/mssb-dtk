@@ -35,10 +35,19 @@ typedef struct Gap80048BECSlotTable {
     u8 _pad0[0x10];
     /* 0x10 */ u8 animation[1]; /* a key animation state, passed to fn_80024D2C */
 } Gap80048BECSlotTable;
+typedef union Gap80048BECHandChannel {
+    u32 align;
+    struct { u8 _pad0[0x4D]; u8 enabled; u8 _pad4E[0x64 - 0x4E]; } state;
+} Gap80048BECHandChannel;
+typedef struct Gap80048BECHandBank {
+    u8 _pad0[0x10];
+    Gap80048BECHandChannel channels[2];
+} Gap80048BECHandBank;
+extern u16 lbl_800FC388[4][2];
 typedef struct Gap80048BECObj {
     u8 _pad0[0x2C];
     /* 0x2C */ Gap80048BECSlotTable* slotTable7; /* AnimationStruct.slots[7] */
-    u8 _pad30[0x34 - 0x30];
+    Gap80048BECHandBank* handBank;
     union {
         /* 0x34 */ Vec position;
         struct { /* this unit's older view of the same bytes */
@@ -48,14 +57,21 @@ typedef struct Gap80048BECObj {
         };
     };
     /* 0x40 */ Vec rotation;
-    u8 _pad4C[0x162 - 0x4C];
+    u8 _pad4C[0x62 - 0x4C];
+    s16 animation;
+    u8 _pad64[0x162 - 0x64];
     /* 0x162 */ u16 boneIndices[120]; /* bone id -> actor bone index, 0xFFFF = none */
     s8 id; /* 0x252 charID */
     u8 _pad253;
     /* 0x254 */ s8 slotKind;
-    u8 _pad255[0x275 - 0x255];
+    u8 _pad255[5];
+    u8 fieldingHand, battingHand;
+    u8 _pad25C[0x274 - 0x25C];
+    u8 fielding;
     /* 0x275 */ u8 unk275; /* low 7 bits: surface kind for fn_8004AD54 */
     /* 0x276 */ u8 unk276; /* bit 0x02 / 0x04: left / right foot effect (bones 0x1E / 0x22) */
+    u8 _pad277;
+    u8 batting;
 } Gap80048BECObj;
 
 extern s32 lbl_803CB848;
@@ -239,7 +255,7 @@ void fn_800B2BE4(struct Gap80048BECActor* actor, u16 index);
 s32 fn_800B2BA8(struct Gap80048BECActor* actor, u16 index, struct Gap80048BECActor* other, u16 otherIndex);
 void fn_8004B6EC(Gap80048BECObj* obj, struct Gap80048BECActor** actor);
 s32 fn_8004B7B4(Gap80048BECObj* obj, struct Gap80048BECActor** actor);
-void fn_8004B7F4(void);
+void fn_8004B7F4(Gap80048BECObj* obj, struct Gap80048BECActor** model);
 void fn_8004BAEC(void);
 void fn_8001D180(s32 slotKind, s32 item, s32 attach); /* gap_8001B200.h */
 void fn_800B2B74(struct Gap80048BECActor* actor, u16 boneIndex);
