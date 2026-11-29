@@ -356,8 +356,10 @@ typedef struct DSPvoice {
   u16 srcCoefSelect;
   u16 itdShiftL;
   u16 itdShiftR;
-  u32 FILLER;
-  u8 FILLER2[2];
+  u8 filterEnabled;
+  u8 filterPadding;
+  u16 filterCoefA;
+  u16 filterCoefB;
   u8 singleOffset;
   struct {
     u32 posHi;
