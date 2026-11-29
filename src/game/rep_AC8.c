@@ -871,8 +871,66 @@ void fn_3_2D308(s32 idx) {
 }
 
 // .text:0x0002D47C size:0x2EC mapped:0x8066C510
+// Sets a diving fielder's target by dive mode (unk208): 1 landing spot, 2 the ball itself,
+// 3 the reachable point on the ball's path, 4 (coin minigame) the nearest visible coin.
 void fn_3_2D47C(s32 idx) {
-    return;
+    Fielder* f = &g_Fielders[idx];
+    s32 ballDead = 0;
+    s32 frame;
+    s32 nearest;
+    s32 i;
+    f32 nearestDist;
+    f32 dist;
+
+    if (g_Minigame.TF_ballDespawnedInd || g_Ball.fielderWBallIndex >= 0 || g_Ball.deadBallReason != 0) {
+        ballDead = 1;
+    }
+    if (g_Minigame._1939 != 0 && ballDead) {
+        f->unk208 = 4;
+    } else if (ballDead) {
+        f->prevPos[0] = f->pos[0];
+        f->prevPos[2] = f->pos[2];
+        return;
+    } else if (g_Ball.hitWallInd != 0) {
+        f->unk208 = 2;
+    }
+    if (f->unk208 == 1) {
+        if (g_Ball.AtBat_ContactResult == 1) {
+            f->unk208 = 2;
+        } else {
+            f->prevPos[0] = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+            f->prevPos[2] = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
+        }
+    }
+    if (f->unk208 == 2) {
+        f->prevPos[0] = g_Ball.AtBat_Contact_BallPos.x;
+        f->prevPos[2] = g_Ball.AtBat_Contact_BallPos.z;
+    }
+    if (f->unk208 == 3) {
+        frame = fn_3_2D080(idx);
+        f->prevPos[0] = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x;
+        f->prevPos[2] = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
+    }
+    if (f->unk208 == 4) {
+        nearest = -1;
+        nearestDist = 999.9f;
+        for (i = 0; i < 100; i++) {
+            if (g_Minigame.wallBall_coinsVisibleInd[i] != 0) {
+                dist = dolsqrtf2((f->pos[0] - g_Minigame.wallBall_coinCoordinates[i].x) *
+                                     (f->pos[0] - g_Minigame.wallBall_coinCoordinates[i].x) +
+                                 (f->pos[2] - g_Minigame.wallBall_coinCoordinates[i].z) *
+                                     (f->pos[2] - g_Minigame.wallBall_coinCoordinates[i].z));
+                if (dist < nearestDist) {
+                    nearest = i;
+                    nearestDist = dist;
+                }
+            }
+        }
+        if (nearest >= 0) {
+            f->prevPos[0] = g_Minigame.wallBall_coinCoordinates[nearest].x;
+            f->prevPos[2] = g_Minigame.wallBall_coinCoordinates[nearest].z;
+        }
+    }
 }
 
 // .text:0x0002D768 size:0x1C4 mapped:0x8066C7FC
