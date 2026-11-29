@@ -84,20 +84,23 @@ typedef struct Gap800506E8Cameras {
 extern Gap800506E8Cameras lbl_803C639C;
 extern s32 lbl_803CB880;
 typedef struct Gap800506E8State {
-    u8 _pad0[0x28];
+    u8 _pad0[0x18];
+    s16 cursors[4], characters[4];
     /* 0x28 */ s8 slots[0x24];
     u8 cellUnavailable[36]; /* 0x4C hides cell character with placeholder charID 54 */
     u8 _pad70[4];
     u8 alternateBadge[4]; /* 0x74 controller badge bank +4 */
-    u8 _pad78[4];
+    u8 cursorState[4];
     /* 0x7C */ u8 unk7C;
     /* 0x7D */ u8 unk7D;
     /* 0x7E */ u8 unk7E;
-    u8 _pad7F[0xF];
+    s8 randomTimer[4];
+    u8 variants[9];
+    u8 _pad8C[2];
     /* 0x8E */ u8 unk8E;
     /* 0x8F */ u8 unk8F;
     /* 0x90 */ u8 unk90;
-    u8 _pad91;
+    u8 checkAvailability;
     u8 unk92;
 } Gap800506E8State;
 extern Gap800506E8State lbl_803C6028;
@@ -115,7 +118,8 @@ extern u8 lbl_800FDE84[0x744];
 void fn_800506E8(s8 value, s32 index, BOOL set);
 void fn_80050760(void);
 BOOL fn_80050F78(s32 mode);
-void fn_80050FE8(u8 pad0, u8 pad1, u8 pad2, u8 pad3, s32 arg4, s32 arg5);
+BOOL fn_80024C04(s32 index);
+void fn_80050FE8(s32 pad0, s32 pad1, s32 pad2, s32 pad3, s32 allowRandom, s32 checkAvailability);
 void fn_8005138C(void);
 void fn_80051D00(void);
 void fn_80052188(void);

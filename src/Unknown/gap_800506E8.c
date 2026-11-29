@@ -41,8 +41,46 @@ BOOL fn_80050F78(s32 mode) {
 }
 
 // .text:0x80050FE8 size:0x3A4
-void fn_80050FE8(u8 pad0, u8 pad1, u8 pad2, u8 pad3, s32 arg4, s32 arg5) {
-    return;
+/* Build the grid's availability mask and assign starting positions and badges for four controllers. */
+void fn_80050FE8(s32 pad0, s32 pad1, s32 pad2, s32 pad3, s32 allowRandom, s32 checkAvailability) {
+    s32 i;
+    lbl_803C6028.checkAvailability = checkAvailability;
+    for (i = 0; i < 36; i++) lbl_803C6028.cellUnavailable[i] = 0;
+    if (checkAvailability) {
+        for (i = 0; i < 36; i++) {
+            if (lbl_800FDE84[i] != 0xFF && fn_80024C04(lbl_800FDE84[i]) == 0) {
+                lbl_803C6028.cellUnavailable[i] = 1;
+            }
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        lbl_803C6028.cursorState[i] = 0;
+        lbl_803C6028.cursors[i] = -1;
+        lbl_803C6028.alternateBadge[i] = 0;
+        if (allowRandom != 0) lbl_803C6028.randomTimer[i] = -1;
+        else lbl_803C6028.randomTimer[i] = -2;
+    }
+    for (i = 0; i < 9; i++) lbl_803C6028.variants[i] = 0;
+    if (pad0 != 0) {
+        lbl_803C6028.cursors[0] = 0;
+        if (pad0 == 2) lbl_803C6028.alternateBadge[0] = 1;
+    }
+    if (pad1 != 0) {
+        lbl_803C6028.cursors[1] = 1;
+        if (pad1 == 2) lbl_803C6028.alternateBadge[1] = 1;
+    }
+    if (pad2 != 0) {
+        lbl_803C6028.cursors[2] = 3;
+        if (pad2 == 2) lbl_803C6028.alternateBadge[2] = 1;
+    }
+    if (pad3 != 0) {
+        lbl_803C6028.cursors[3] = 4;
+        if (pad3 == 2) lbl_803C6028.alternateBadge[3] = 1;
+    }
+    for (i = 0; i < 4; i++) {
+        if (lbl_803C6028.cursors[i] >= 0) lbl_803C6028.characters[i] = lbl_800FDE84[lbl_803C6028.cursors[i]];
+    }
+    for (i = 0; i < 36; i++) lbl_803C6028.slots[i] = -1;
 }
 
 // .text:0x8005138C size:0x974
