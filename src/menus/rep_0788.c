@@ -1716,8 +1716,91 @@ void fn_2_2926C(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00029884 size:0x694
-void fn_2_29884(void) {
-    return;
+// Slot state machine: hides the object (0); 2 shows it and, like 8, queues sound 0x43 for unk10 and picks unk64 0x2E (playing) when fn_8006C79C accepts the mission character and its resetFlags entry is 1 (row 0 without unk_0x1978F6, else row 2), otherwise unk64 0x2D stopped at frame 0 or 1; from state 5 hides it after a 40-frame countdown.
+void fn_2_29884(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        if (lbl_2_bss_1A824C->unk_0x1978F6 == 0) {
+            if (fn_8006C79C(lbl_800E869C[slot->unk10]) == 1) {
+                if ((s32)lbl_2_bss_1A8248->resetFlags[0][lbl_800E869C[slot->unk10]] == 1) { /* FAKEMATCH: cast forces the signed cmpwi */
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 0x2E;
+                    fn_800363D8(scene, slot->index, 1, 0x43, slot->unk10);
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+                } else {
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 0x2D;
+                    fn_800363D8(scene, slot->index, 1, 0x43, slot->unk10);
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+                }
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 0x2D;
+                fn_800363D8(scene, slot->index, 1, 0x43, slot->unk10);
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 1 << 16;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            }
+        } else {
+            if (fn_8006C79C(lbl_800E869C[slot->unk10]) == 1) {
+                if ((s32)lbl_2_bss_1A8248->resetFlags[2][lbl_800E869C[slot->unk10]] == 1) { /* FAKEMATCH: cast forces the signed cmpwi */
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 0x2E;
+                    fn_800363D8(scene, slot->index, 1, 0x43, slot->unk10);
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+                } else {
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 0x2D;
+                    fn_800363D8(scene, slot->index, 1, 0x43, slot->unk10);
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+                }
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 0x2D;
+                fn_800363D8(scene, slot->index, 1, 0x43, slot->unk10);
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 1 << 16;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            }
+        }
+        slot->state = 0x25;
+        break;
+    case 8:
+        if (fn_8006C79C(lbl_800E869C[slot->unk10]) == 1) {
+            if ((s32)lbl_2_bss_1A8248->resetFlags[2][lbl_800E869C[slot->unk10]] == 1) { /* FAKEMATCH: cast forces the signed cmpwi */
+                lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 0x2E;
+                fn_800363D8(scene, slot->index, 1, 0x43, slot->unk10);
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 0x2D;
+                fn_800363D8(scene, slot->index, 1, 0x43, slot->unk10);
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            }
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->unk64 = 0x2D;
+            fn_800363D8(scene, slot->index, 1, 0x43, slot->unk10);
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 1 << 16;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        }
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 40;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00029F18 size:0x150
