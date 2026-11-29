@@ -47,7 +47,7 @@ void fn_2_63A64(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot
 void fn_2_63BEC(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_63DBC(void);
 void fn_2_63F58(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
-void fn_2_64128(void);
+void fn_2_64128(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_642F8(void);
 void fn_2_6452C(void);
 void fn_2_646FC(void);
