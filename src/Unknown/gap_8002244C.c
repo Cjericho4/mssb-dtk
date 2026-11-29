@@ -332,8 +332,71 @@ ActMemBlock* f_InitBone(ActBone* parent, ActBoneLayout* layout, GameActor* actor
 
 #pragma dont_inline on
 // .text:0x80023078 size:0x268
-ActMemBlock* fn_80023078(ActDisplayObj* obj, ActDOLayout* layout, ActMemBlock* mem) {
-    return;
+typedef struct { u32 words[2]; } Gap8002244CColorHeader;
+typedef struct { u32 words[3]; } Gap8002244CGeometryHeader;
+typedef struct { u32 words[4]; } Gap8002244CTexHeader;
+typedef struct { u8 _pad0[0x1C]; u32 params[6]; } Gap8002244CLayoutExtras;
+typedef struct {
+    u8 _pad0[0x16];
+    u8 enabled;
+    u8 _pad17;
+    Mtx matrix;
+    u8 _pad48[0x54 - 0x48];
+    u32 params[6];
+} Gap8002244CDisplayExtras;
+
+/* Build a display object's editable arrays inside the actor's 32-byte-aligned arena. */
+ActMemBlock* fn_80023078(ActDisplayObj* obj, ActDOLayout* layout, ActMemBlock* arena) {
+    /* FAKEMATCH: retain the addressable arena cursor used by the inlined array builders. */
+    ActMemBlock* cursor;
+    ActMemBlock* volatile* current = &cursor;
+    u16 i;
+    Gap8002244CDisplayExtras* output = (Gap8002244CDisplayExtras*)obj;
+    Gap8002244CLayoutExtras* input = (Gap8002244CLayoutExtras*)layout;
+
+    *current = arena;
+    if (layout->positionData != NULL) {
+        obj->positionData = (ActPositionData*)arena;
+        *current = arena + 1;
+        *obj->positionData = *layout->positionData;
+    } else obj->positionData = NULL;
+    if (layout->colorData) {
+        obj->colorData = (u32)(*current)++;
+        *(Gap8002244CColorHeader*)obj->colorData = *(Gap8002244CColorHeader*)layout->colorData;
+    } else obj->colorData = 0;
+    if (layout->textureData && layout->numTextureChannels) {
+        ActMemBlock* textures = *current;
+        u32 count;
+        obj->textureData = (u32)textures;
+        count = layout->numTextureChannels;
+        obj->numTextureChannels = count;
+        *current = (ActMemBlock*)((u8*)textures + ((count * 0x10 + 31) & ~31));
+        for (i = 0; i < layout->numTextureChannels; ++i)
+            ((Gap8002244CTexHeader*)obj->textureData)[i] = ((Gap8002244CTexHeader*)layout->textureData)[i];
+    } else {
+        obj->textureData = 0;
+        obj->numTextureChannels = 0;
+    }
+    if (layout->lightingData != NULL) {
+        obj->lightingData = (ActLightingData*)(*current)++;
+        *(Gap8002244CGeometryHeader*)obj->lightingData = *(Gap8002244CGeometryHeader*)layout->lightingData;
+    } else obj->lightingData = NULL;
+    if (layout->displayData) {
+        obj->displayData = (u32)(*current)++;
+        *(Gap8002244CGeometryHeader*)obj->displayData = *(Gap8002244CGeometryHeader*)layout->displayData;
+    } else obj->displayData = 0;
+    output->enabled = 1;
+    PSMTXIdentity(output->matrix);
+    obj->shaderFunc = 0;
+    obj->shaderData = 0;
+    obj->pad8 = layout->pad8;
+    memcpy(&output->params[1], &input->params[1], 4);
+    memcpy(&output->params[0], &input->params[0], 4);
+    memcpy(&output->params[3], &input->params[3], 4);
+    memcpy(&output->params[2], &input->params[2], 4);
+    memcpy(&output->params[5], &input->params[5], 4);
+    memcpy(&output->params[4], &input->params[4], 4);
+    return cursor;
 }
 #pragma dont_inline off
 

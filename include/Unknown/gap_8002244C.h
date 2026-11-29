@@ -139,7 +139,7 @@ BOOL fn_80022CB4(Gap8002244CDiskDesc* desc, void* dest, s32 mode, void* aramAddr
 void fn_80022D58(void);
 ActMemBlock* f_InitBone(ActBone* parent, ActBoneLayout* layout, GameActor* actor, u16* numBones, ActBone* bones,
                         ActMemBlock* cursor);
-ActMemBlock* fn_80023078(ActDisplayObj* obj, ActDOLayout* layout, ActMemBlock* mem);
+ActMemBlock* fn_80023078(ActDisplayObj* obj, ActDOLayout* layout, ActMemBlock* arena);
 GameActor* f_InitActorWithLayout(ActLayout* layout, ActMemBlock* mem);
 void BuildBoneSkinOrientationMatrix(ActBone* root, Mtx m);
 void DOSetWorldMatrix(ActDisplayObj* obj, Mtx m);
