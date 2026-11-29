@@ -1,0 +1,57 @@
+diff --git a/include/Unknown/gap_80027918.h b/include/Unknown/gap_80027918.h
+index 42968d42..2d5ab938 100644
+--- a/include/Unknown/gap_80027918.h
++++ b/include/Unknown/gap_80027918.h
+@@ -135,8 +135,8 @@ void fn_8002F5F4(void);
+ void fn_8002F9FC(void);
+ void fn_8002FDB8(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec* target, Gap80027918EffectParams* params);
+ void fn_80030470(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec* target, Gap80027918EffectParams* params, s32 id);
+-void fn_80030720(void);
+-void fn_80030D88(void);
++void fn_80030720(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
++void fn_80030D88(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params, s32 id);
+ void fn_80031034(void);
+ void fn_800317C4(void);
+ void fn_80031CA4(void);
+diff --git a/src/Unknown/gap_80027918.c b/src/Unknown/gap_80027918.c
+index 96661eb9..c128a7ba 100644
+--- a/src/Unknown/gap_80027918.c
++++ b/src/Unknown/gap_80027918.c
+@@ -274,13 +274,34 @@ void fn_80030470(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec*
+ }
+ 
+ // .text:0x80030720 size:0x668
+-void fn_80030720(void) {
++/* Keep this call out of line while the original emitter initializer is a stub. */
++#pragma dont_inline on
++void fn_80030720(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params) {
+     return;
+ }
++#pragma dont_inline reset
+ 
+ // .text:0x80030D88 size:0x2AC
+-void fn_80030D88(void) {
+-    return;
++void fn_80030D88(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params, s32 id) {
++    Gap80032038PoolSlot temporary;
++    Gap80032038Obj* existing;
++    Gap80032038Obj* obj;
++
++    if (params->count <= 0) return;
++    existing = findParticleObject((u8)id);
++    if (existing != NULL) {
++        obj = takeParticleChain((Gap80032038Obj*)&temporary, params->count, TRUE);
++        if (obj != NULL) {
++            fn_80030720(obj, position, axis, params);
++            appendParticleChain(existing, obj);
++        }
++    } else {
++        obj = createParticleObject(fn_80031034, 17, 0, params->count, TRUE, id);
++        if (obj != NULL) {
++            ((Gap80032038PoolSlot*)obj)->mode = 0;
++            fn_80030720(obj, position, axis, params);
++        }
++    }
+ }
+ 
+ // .text:0x80031034 size:0x790

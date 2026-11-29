@@ -100,13 +100,69 @@ void fn_8002B014(void) {
 }
 
 // .text:0x8002B400 size:0x3F8
-void fn_8002B400(void) {
+/* The original ring initializer stays out of line at this call site. */
+#pragma dont_inline on
+void fn_8002B400(Gap80027918DoubleEmitter* emitter, Gap80027918RingParams* params, Gap80027918Vec* position) {
     return;
 }
+#pragma dont_inline reset
 
 // .text:0x8002B7F8 size:0x48C
-void fn_8002B7F8(void) {
-    return;
+void fn_8002B7F8(Gap80027918Vec* position, Gap80027918RingParams* params, u8 useBillboards) {
+    Gap80032038PoolSlot floorStorage;
+    Gap80032038PoolSlot billboardStorage;
+    Gap80027918DoubleEmitter* existing;
+    Gap80027918DoubleEmitter* batch;
+    Gap80032038Obj* added;
+    Gap80032038Chain* tail;
+
+    if (g_d_GameSettings.disableEffects) return;
+    existing = (Gap80027918DoubleEmitter*)findParticleObject(14);
+    if (existing != NULL) {
+        added = takeParticleChain((Gap80032038Obj*)&floorStorage, params->floorCount, TRUE);
+        if (added == NULL) return;
+        batch = (Gap80027918DoubleEmitter*)added;
+        if (useBillboards && params->count != 0) {
+            added = takeParticleChain((Gap80032038Obj*)&billboardStorage, params->count, TRUE);
+            if (added == NULL) {
+                batch->billboards = NULL;
+                batch->billboardCount = 0;
+            } else {
+                batch->billboards = added->chain;
+                batch->billboardCount = added->count;
+            }
+        } else {
+            batch->billboards = NULL;
+            batch->billboardCount = 0;
+        }
+        fn_8002B400(batch, params, position);
+        tail = existing->obj.chain;
+        while (tail->next != NULL) tail = tail->next;
+        tail->next = batch->obj.chain;
+        existing->obj.count += params->floorCount;
+        tail = existing->billboards;
+        if (tail != NULL) {
+            while (tail->next != NULL) tail = tail->next;
+            tail->next = batch->billboards;
+        } else {
+            existing->billboards = batch->billboards;
+        }
+        existing->billboardCount += batch->billboardCount;
+    } else {
+        batch = (Gap80027918DoubleEmitter*)createParticleObject(fn_8002B014, 128, 0, params->floorCount, TRUE, 14);
+        if (batch == NULL) return;
+        batch->obj.resource = params->resource;
+        if (useBillboards) {
+            added = takeParticleChain((Gap80032038Obj*)&floorStorage, params->count, TRUE);
+            if (added == NULL) return;
+            batch->billboards = added->chain;
+            batch->billboardCount = params->count;
+        } else {
+            batch->billboards = NULL;
+            batch->billboardCount = 0;
+        }
+        fn_8002B400(batch, params, position);
+    }
 }
 
 // .text:0x8002BC84 size:0x64C
@@ -192,13 +248,49 @@ void fn_8002DCE4(void) {
 }
 
 // .text:0x8002E3DC size:0x44C
-void fn_8002E3DC(void) {
-    return;
+BOOL fn_8002E3DC(Gap80032038Obj* obj) {
+    Gap80032038Chain* particle = obj->chain;
+    s32 alive = 0;
+
+    GXSetZMode(TRUE, 7, FALSE);
+    GXSetBlendMode(1, 4, 5, 0);
+    do {
+        if (lbl_80366158.mode == 0) {
+            particle->unk4A -= (particle->unk4A > 0) & (lbl_80366158.mode == 0);
+            ((u8*)&particle->color)[3] -= particle->initialAlpha / particle->lifetime;
+            particle->width = particle->height = particle->size +
+                (particle->sizeStep - particle->size) * ((f32)(particle->lifetime - particle->unk4A) / particle->lifetime);
+        }
+        buildParticleQuad(particle->width, particle->height);
+        drawParticleQuad(particle, (Gap80032038Textures*)obj->resource);
+        alive += particle->unk4A > 0;
+        particle = particle->next;
+    } while (particle != NULL);
+    return alive == 0;
 }
 
 // .text:0x8002E828 size:0x478
-void fn_8002E828(void) {
-    return;
+BOOL fn_8002E828(Gap80032038Obj* obj) {
+    Gap80032038Chain* particle = obj->chain;
+    s32 alive = 0;
+
+    GXSetZMode(TRUE, 7, FALSE);
+    GXSetBlendMode(1, 4, 5, 0);
+    do {
+        particle->unk4A -= (particle->unk4A > 0) & (lbl_80366158.mode == 0);
+        if (particle->unk4A > particle->halfLife) {
+            ((u8*)&particle->color)[3] = particle->initialAlpha * (particle->lifetime - particle->unk4A) / particle->halfLife;
+        } else {
+            ((u8*)&particle->color)[3] = particle->initialAlpha * particle->unk4A / particle->halfLife;
+        }
+        particle->width = particle->height = particle->size +
+            (particle->sizeStep - particle->size) * (particle->lifetime - particle->unk4A) / particle->lifetime;
+        buildParticleQuad(particle->width, particle->height);
+        drawParticleQuad(particle, (Gap80032038Textures*)obj->resource);
+        alive += particle->unk4A > 0;
+        particle = particle->next;
+    } while (particle != NULL);
+    return alive == 0;
 }
 
 // .text:0x8002ECA0 size:0x50C
@@ -229,8 +321,50 @@ BOOL fn_8002F1AC(Gap80027918Vec* v, s32 id) {
 }
 
 // .text:0x8002F258 size:0x39C
-void fn_8002F258(void) {
-    return;
+static inline void initTrailPoint(Gap80032038Obj* obj, Gap80027918Vec* position, s32 id, Gap80027918TrailParams* params) {
+    Gap80032038Chain* point;
+    Gap80027918TrailState* state;
+    u8* rgba;
+
+    obj->resource = params->resource;
+    point = obj->chain;
+    state = (Gap80027918TrailState*)&point->size;
+    point->pos.x = position->x;
+    point->pos.y = position->y;
+    point->pos.z = position->z;
+    state->previous.x = position->x;
+    state->previous.y = position->y;
+    state->previous.z = position->z;
+    state->width = params->width / 100000.0f;
+    state->alpha = params->alpha;
+    state->id = id;
+    rgba = (u8*)&point->color;
+    rgba[0] = rgba[1] = rgba[2] = rgba[3] = 255;
+    point->unk48 = 1;
+    state->lifetime = point->unk4A = params->lifetime;
+    point->visible = 1;
+    point->texture = params->texture;
+}
+
+void fn_8002F258(Gap80027918Vec* position, s32 id, Gap80027918TrailParams* params) {
+    Gap80032038PoolSlot temp;
+    Gap80032038Obj* existing = findParticleObject(6);
+    Gap80032038Obj* obj;
+    Gap80032038Chain* tail;
+
+    if (existing != NULL) {
+        obj = takeParticleChain((Gap80032038Obj*)&temp, 1, TRUE);
+        if (obj != NULL) {
+            initTrailPoint(obj, position, id, params);
+            tail = existing->chain;
+            while (tail->next != NULL) tail = tail->next;
+            tail->next = obj->chain;
+            existing->count++;
+        }
+    } else {
+        obj = createParticleObject(fn_8002ECA0, 16, 0, 1, TRUE, 6);
+        if (obj != NULL) initTrailPoint(obj, position, id, params);
+    }
 }
 
 // .text:0x8002F5F4 size:0x408
@@ -239,18 +373,52 @@ void fn_8002F5F4(void) {
 }
 
 // .text:0x8002F9FC size:0x3BC
-void fn_8002F9FC(void) {
-    return;
+BOOL fn_8002F9FC(Gap80032038Obj* obj) {
+    Gap80032038Chain* particle = obj->chain;
+
+    GXSetZMode(TRUE, 3, FALSE);
+    do {
+        buildParticleQuad(particle->width, particle->height);
+        if (particle->subtractive) {
+            GXSetBlendMode(3, 1, 1, 0);
+        } else {
+            GXSetBlendMode(1, 4, 1, 0);
+        }
+        drawParticleQuad(particle, (Gap80032038Textures*)obj->resource);
+        particle = particle->next;
+    } while (particle != NULL);
+    GXSetZMode(TRUE, 3, TRUE);
+    return TRUE;
 }
 
 // .text:0x8002FDB8 size:0x6B8
-void fn_8002FDB8(void) {
+/* Keep this call out of line while the original emitter initializer is a stub. */
+#pragma dont_inline on
+void fn_8002FDB8(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec* target, Gap80027918EffectParams* params) {
     return;
 }
+#pragma dont_inline reset
 
 // .text:0x80030470 size:0x2B0
-void fn_80030470(void) {
-    return;
+void fn_80030470(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec* target, Gap80027918EffectParams* params, s32 id) {
+    Gap80032038PoolSlot temporary;
+    Gap80032038Obj* existing;
+    Gap80032038Obj* obj;
+
+    existing = findParticleObject((u8)id);
+    if (existing != NULL) {
+        obj = takeParticleChain((Gap80032038Obj*)&temporary, params->count, TRUE);
+        if (obj != NULL) {
+            fn_8002FDB8(obj, position, axis, target, params);
+            appendParticleChain(existing, obj);
+        }
+    } else {
+        obj = createParticleObject(fn_80031034, 17, 0, params->count, TRUE, id);
+        if (obj != NULL) {
+            ((Gap80032038PoolSlot*)obj)->mode = 0;
+            fn_8002FDB8(obj, position, axis, target, params);
+        }
+    }
 }
 
 // .text:0x80030720 size:0x668
@@ -269,13 +437,33 @@ void fn_80031034(void) {
 }
 
 // .text:0x800317C4 size:0x4E0
-void fn_800317C4(void) {
+/* Keep this call out of line while the original emitter initializer is a stub. */
+#pragma dont_inline on
+void fn_800317C4(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918EffectParams* params) {
     return;
 }
+#pragma dont_inline reset
 
 // .text:0x80031CA4 size:0x290
-void fn_80031CA4(void) {
-    return;
+void fn_80031CA4(Gap80027918Vec* position, Gap80027918EffectParams* params) {
+    Gap80032038PoolSlot temporary;
+    Gap80032038Obj* existing;
+    Gap80032038Obj* obj;
+
+    existing = findParticleObject(5);
+    if (existing != NULL) {
+        obj = takeParticleChain((Gap80032038Obj*)&temporary, params->count, TRUE);
+        if (obj != NULL) {
+            fn_800317C4(obj, position, params);
+            appendParticleChain(existing, obj);
+        }
+    } else {
+        obj = createParticleObject(fn_80031034, 17, 0, params->count, TRUE, 5);
+        if (obj != NULL) {
+            ((Gap80032038PoolSlot*)obj)->mode = 0;
+            fn_800317C4(obj, position, params);
+        }
+    }
 }
 
 // .text:0x80031F34 size:0x104

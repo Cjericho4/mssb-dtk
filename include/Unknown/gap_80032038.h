@@ -2,7 +2,7 @@
 #define __UNKNOWN_gap_80032038_H_
 
 #include "mssbTypes.h"
-#include "Unknown/particlePool.h"
+#include "Unknown/particleDraw.h"
 extern f32 lbl_8017ED68[];
 typedef struct Gap80032038SortEntry {
     u32 unk0;
@@ -27,8 +27,8 @@ typedef struct Gap80032038Spawn {
 } Gap80032038Spawn;
 STATIC_ASSERT(sizeof(Gap80032038Spawn) == 0x44);
 extern Gap80032038Spawn lbl_800F787C;
-void fn_8002E3DC(void);
-void fn_8002E828(void);
+BOOL fn_8002E3DC(Gap80032038Obj* obj);
+BOOL fn_8002E828(Gap80032038Obj* obj);
 void fn_8002A1CC(Gap80032038Vec* position, void* effect);
 extern s32 lbl_803CBD0C;
 
@@ -58,53 +58,6 @@ BOOL fn_80033928(u8 id);
 void fn_80033964(Gap80032038Obj* obj);
 Gap80032038Obj* fn_800339F0(Gap80032038Obj* obj, u8 id);
 Gap80032038Obj* fn_80033A24(void (*callback)(void), u8 priority, s32 unk14, s32 count, BOOL exact, u8 id);
-/* One texture of a converted texture archive (convertTextureHeader; Gap8000F8F4TexEntry in
-   gap_8000F8F4.h is the same record). */
-typedef struct Gap80032038TexEntry {
-    /* 0x00 */ void* image;
-    /* 0x04 */ void* tlut; /* NULL for a direct-colour texture */
-    /* 0x08 */ u16 height;
-    /* 0x0A */ u16 width;
-    /* 0x0C */ u8 wrapS;
-    /* 0x0D */ u8 wrapT;
-    /* 0x0E */ u8 minFilter;
-    /* 0x0F */ u8 magFilter;
-    /* 0x10 */ f32 lodBias;
-    u8 _pad14;
-    /* 0x15 */ u8 minLod;
-    /* 0x16 */ u8 maxLod;
-    /* 0x17 */ u8 format;
-    /* 0x18 */ u16 tlutEntries;
-    /* 0x1A */ u8 tlutFormat;
-    u8 _pad1B;
-    /* 0x1C */ u16 link; /* index of the entry that holds this slot's image */
-    u8 _pad1E[2];
-} Gap80032038TexEntry;
-STATIC_ASSERT(sizeof(Gap80032038TexEntry) == 0x20);
-typedef struct Gap80032038Textures {
-    u8 _pad0[4];
-    /* 0x4 */ Gap80032038TexEntry entries[1];
-} Gap80032038Textures;
-typedef struct Gap80032038TexObj { u32 words[8]; } Gap80032038TexObj;   /* GXTexObj */
-typedef struct Gap80032038TlutObj { u32 words[3]; } Gap80032038TlutObj; /* GXTlutObj */
-void GXSetTevOrder(s32 stage, s32 coord, s32 map, s32 color);
-void GXInitTexObj(Gap80032038TexObj* obj, void* image, u16 width, u16 height, s32 format, s32 wrapS, s32 wrapT, u8 mipmap);
-void GXInitTexObjCI(Gap80032038TexObj* obj, void* image, u16 width, u16 height, s32 format, s32 wrapS, s32 wrapT,
-                    u8 mipmap, u32 tlutName);
-void GXInitTlutObj(Gap80032038TlutObj* obj, void* lut, s32 format, u16 entries);
-void GXLoadTlut(Gap80032038TlutObj* obj, u32 tlutName);
-void GXInitTexObjLOD(Gap80032038TexObj* obj, s32 minFilter, s32 magFilter, f32 minLod, f32 maxLod, f32 lodBias,
-                     u8 biasClamp, u8 edgeLod, s32 maxAniso);
-void GXLoadTexObj(Gap80032038TexObj* obj, s32 map);
-void fn_80033B58(Gap80032038Textures* textures, s32 index, s32 wrapS, s32 wrapT);
-typedef struct Gap80032038TexCoord { u16 s, t; } Gap80032038TexCoord;
-extern Gap80032038TexCoord lbl_800F7860[7]; /* quad corner texture coordinates, 0 or 1 */
-typedef union Gap80032038WGPipe { /* PPCWGPipe */
-    f32 f32;
-    u32 u32;
-} Gap80032038WGPipe;
-#define GAP80032038_WGPIPE (*(volatile Gap80032038WGPipe*)0xCC008000) /* GXWGFifo */
-void GXBegin(s32 primitive, s32 format, u16 count);
 void fn_80033CC8(Gap80032038Chain* particle, Gap80032038Textures* textures);
 void PSMTXRotRad(f32 m[3][4], char axis, f32 radians);
 void PSMTXConcat(f32 a[3][4], f32 b[3][4], f32 out[3][4]);

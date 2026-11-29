@@ -2,11 +2,8 @@
 #define __UNKNOWN_gap_80027918_H_
 
 #include "mssbTypes.h"
-typedef struct Gap80027918Vec {
-    f32 x;
-    f32 y;
-    f32 z;
-} Gap80027918Vec;
+#include "Unknown/particleDraw.h"
+typedef Gap80032038Vec Gap80027918Vec;
 typedef struct Gap80027918Item {
     /* 0x00 */ struct Gap80027918Item* next;
     /* 0x04 */ Gap80027918Vec pos;
@@ -82,7 +79,8 @@ extern Gap80027918Screen lbl_803C5090;
 typedef struct Gap80027918GameSettings {
     u8 _pad0[0x54];
     /* 0x54 */ u8 lightSet; /* row of lbl_800F7478 in use */
-    u8 _pad55[3];
+    u8 disableEffects;
+    u8 _pad56[2];
 } Gap80027918GameSettings;
 extern Gap80027918GameSettings g_d_GameSettings;
 /* Task of fn_8002852C: a coloured light flash that fades over `total` frames. */
@@ -116,8 +114,22 @@ void fn_8002A1CC(void);
 void fn_8002A85C(void);
 void fn_8002AC68(void);
 void fn_8002B014(void);
-void fn_8002B400(void);
-void fn_8002B7F8(void);
+typedef struct Gap80027918DoubleEmitter {
+    Gap80032038Obj obj;
+    Gap80032038Chain* billboards;
+    u16 billboardCount;
+} Gap80027918DoubleEmitter;
+typedef struct Gap80027918RingParams {
+    s32 resource, texture, count, lifetime, transition;
+    f32 height[3], width[3];
+    s32 alpha[3];
+    f32 radius, startDegrees, sweepDegrees;
+    s32 floorTexture, floorCount, floorLifetime, floorTransition;
+    f32 floorSize[3];
+    s32 floorAlpha[3];
+} Gap80027918RingParams;
+void fn_8002B400(Gap80027918DoubleEmitter* emitter, Gap80027918RingParams* params, Gap80027918Vec* position);
+void fn_8002B7F8(Gap80027918Vec* position, Gap80027918RingParams* params, u8 useBillboards);
 void fn_8002BC84(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
 void fn_8002C2D0(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
 void fn_8002C56C(void);
@@ -126,20 +138,28 @@ void fn_8002CE4C(void);
 void fn_8002D82C(void);
 void fn_8002DC68(Gap80027918Vec* v);
 void fn_8002DCE4(void);
-void fn_8002E3DC(void);
-void fn_8002E828(void);
+BOOL fn_8002E3DC(Gap80032038Obj* obj);
+BOOL fn_8002E828(Gap80032038Obj* obj);
 void fn_8002ECA0(void);
 BOOL fn_8002F1AC(Gap80027918Vec* v, s32 id);
-void fn_8002F258(void);
+typedef struct Gap80027918TrailParams {
+    s32 resource, texture, width, alpha, lifetime;
+} Gap80027918TrailParams;
+typedef struct Gap80027918TrailState {
+    Gap80027918Vec previous;
+    f32 width;
+    s32 id, alpha, lifetime;
+} Gap80027918TrailState;
+void fn_8002F258(Gap80027918Vec* position, s32 id, Gap80027918TrailParams* params);
 void fn_8002F5F4(void);
-void fn_8002F9FC(void);
-void fn_8002FDB8(void);
-void fn_80030470(void);
+BOOL fn_8002F9FC(Gap80032038Obj* obj);
+void fn_8002FDB8(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec* target, Gap80027918EffectParams* params);
+void fn_80030470(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec* target, Gap80027918EffectParams* params, s32 id);
 void fn_80030720(void);
 void fn_80030D88(void);
 void fn_80031034(void);
-void fn_800317C4(void);
-void fn_80031CA4(void);
+void fn_800317C4(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918EffectParams* params);
+void fn_80031CA4(Gap80027918Vec* position, Gap80027918EffectParams* params);
 /* Depth-sort record (Gap80032038SortEntry in gap_80032038.h, which owns the comparator). */
 typedef struct Gap80027918SortEntry {
     /* 0x0 */ Gap80027918Item* item;

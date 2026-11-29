@@ -1,0 +1,71 @@
+diff --git a/include/Unknown/gap_80027918.h b/include/Unknown/gap_80027918.h
+index bb020b1f..1ccc9a3e 100644
+--- a/include/Unknown/gap_80027918.h
++++ b/include/Unknown/gap_80027918.h
+@@ -111,7 +111,13 @@ void fn_800297F0(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec*
+ void fn_80029CC8(void);
+ void fn_8002A1CC(void);
+ void fn_8002A85C(void);
+-void fn_8002AC68(void);
++typedef struct Gap80027918FloorRamp {
++    f32 heightStep[2];
++    s16 alphaStep[2];
++    s16 transition;
++    s16 lifetime;
++} Gap80027918FloorRamp;
++u8 fn_8002AC68(Gap80032038Obj* obj, Gap80032038Chain* particle);
+ void fn_8002B014(void);
+ void fn_8002B400(void);
+ void fn_8002B7F8(void);
+diff --git a/src/Unknown/gap_80027918.c b/src/Unknown/gap_80027918.c
+index e99dd704..0d9eb3bb 100644
+--- a/src/Unknown/gap_80027918.c
++++ b/src/Unknown/gap_80027918.c
+@@ -90,8 +90,45 @@ void fn_8002A85C(void) {
+ }
+ 
+ // .text:0x8002AC68 size:0x3AC
+-void fn_8002AC68(void) {
+-    return;
++u8 fn_8002AC68(Gap80032038Obj* obj, Gap80032038Chain* particle) {
++    Gap80027918FloorRamp* ramp = (Gap80027918FloorRamp*)&particle->size;
++    s32 alpha;
++    Gap80027918Vec corners[4];
++    s32 i;
++
++    corners[0].x = -particle->width * 0.5f;
++    corners[0].z = particle->height * 0.5f;
++    corners[1].x = particle->width * 0.5f;
++    corners[1].z = particle->height * 0.5f;
++    corners[2].x = particle->width * 0.5f;
++    corners[2].z = -particle->height * 0.5f;
++    corners[3].x = -particle->width * 0.5f;
++    corners[3].z = -particle->height * 0.5f;
++    corners[0].y = corners[1].y = corners[2].y = corners[3].y = 0.0f;
++    bindParticleTexture((Gap80032038Textures*)obj->resource, particle->texture, 0, 0);
++    GXSetZMode(TRUE, 3, FALSE);
++    GXSetBlendMode(1, 4, 6, 0);
++    GXBegin(0x80, 0, 4);
++    for (i = 0; i < 4; i++) {
++        writePosition(particle->pos.x + corners[i].x, particle->pos.y + corners[i].y, particle->pos.z + corners[i].z);
++        GAP80032038_WGPIPE.u32 = particle->color;
++        writeTexCoord(lbl_800F7860[particle->uvBase + i].s, lbl_800F7860[particle->uvBase + i].t);
++    }
++    alpha = ((u8*)&particle->color)[3];
++    if (ramp->lifetime - particle->unk4A < ramp->transition) {
++        particle->width += ramp->heightStep[0];
++        particle->height = particle->width;
++        alpha += ramp->alphaStep[0];
++    } else {
++        particle->width += ramp->heightStep[1];
++        particle->height = particle->width;
++        alpha += ramp->alphaStep[1];
++    }
++    if (alpha < 0) alpha = 0;
++    if (alpha > 255) alpha = 255;
++    ((u8*)&particle->color)[3] = alpha;
++    particle->unk4A--;
++    return particle->unk4A == 0;
+ }
+ 
+ // .text:0x8002B014 size:0x3EC

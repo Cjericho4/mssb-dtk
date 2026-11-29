@@ -1,0 +1,112 @@
+diff --git a/include/Unknown/gap_80027918.h b/include/Unknown/gap_80027918.h
+index 8532e1f5..ba0175b1 100644
+--- a/include/Unknown/gap_80027918.h
++++ b/include/Unknown/gap_80027918.h
+@@ -113,7 +113,31 @@ void fn_8002A1CC(void);
+ void fn_8002A85C(void);
+ void fn_8002AC68(void);
+ void fn_8002B014(void);
+-void fn_8002B400(void);
++typedef struct Gap80027918DoubleEmitter {
++    Gap80032038Obj obj;
++    Gap80032038Chain* billboards;
++    u16 billboardCount;
++} Gap80027918DoubleEmitter;
++typedef struct Gap80027918RingParams {
++    s32 resource, texture, count, lifetime, transition;
++    f32 height[3], width[3];
++    s32 alpha[3];
++    f32 radius, startDegrees, sweepDegrees;
++    s32 floorTexture, floorCount, floorLifetime, floorTransition;
++    f32 floorSize[3];
++    s32 floorAlpha[3];
++} Gap80027918RingParams;
++typedef struct Gap80027918FloorRamp {
++    f32 heightStep[2];
++    s16 alphaStep[2];
++    s16 transition, lifetime;
++} Gap80027918FloorRamp;
++typedef struct Gap80027918BillboardRamp {
++    f32 heightStep[2], widthStep[2];
++    s16 alphaStep[2];
++    s16 transition, lifetime;
++} Gap80027918BillboardRamp;
++void fn_8002B400(Gap80027918DoubleEmitter* emitter, Gap80027918RingParams* params, Gap80027918Vec* position);
+ void fn_8002B7F8(void);
+ void fn_8002BC84(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
+ void fn_8002C2D0(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
+diff --git a/src/Unknown/gap_80027918.c b/src/Unknown/gap_80027918.c
+index 10b0920d..dcfbf199 100644
+--- a/src/Unknown/gap_80027918.c
++++ b/src/Unknown/gap_80027918.c
+@@ -1,4 +1,5 @@
+ #include "Unknown/gap_80027918.h"
++#include "stl/math.h"
+ 
+ // .text:0x80027918 size:0x50
+ void fn_80027918(void) {
+@@ -100,8 +101,62 @@ void fn_8002B014(void) {
+ }
+ 
+ // .text:0x8002B400 size:0x3F8
+-void fn_8002B400(void) {
+-    return;
++void fn_8002B400(Gap80027918DoubleEmitter* emitter, Gap80027918RingParams* params, Gap80027918Vec* position) {
++    Gap80032038Chain* particle = emitter->obj.chain;
++    s32 delay;
++    s32 i = 0;
++
++    do {
++        Gap80027918FloorRamp* ramp = (Gap80027918FloorRamp*)&particle->size;
++        u8* rgba = (u8*)&particle->color;
++        particle->uvBase = 0;
++        particle->unk4A = params->floorLifetime;
++        particle->texture = params->floorTexture;
++        particle->width = particle->height = params->floorSize[0];
++        rgba[0] = rgba[1] = rgba[2] = 255;
++        rgba[3] = params->floorAlpha[0];
++        particle->visible = 2;
++        particle->pos.x = position->x;
++        particle->pos.y = -0.1 + -position->y;
++        particle->pos.z = position->z;
++        ramp->transition = params->floorTransition;
++        ramp->lifetime = params->floorLifetime;
++        ramp->heightStep[0] = (params->floorSize[1] - params->floorSize[0]) / ramp->transition;
++        ramp->alphaStep[0] = (params->floorAlpha[1] - params->floorAlpha[0]) / ramp->transition;
++        ramp->heightStep[1] = (params->floorSize[2] - params->floorSize[1]) / (ramp->lifetime - ramp->transition);
++        ramp->alphaStep[1] = (params->floorAlpha[2] - params->floorAlpha[1]) / (ramp->lifetime - ramp->transition);
++        particle->unk48 = delay = 0;
++        particle = particle->next;
++    } while (particle != NULL);
++
++    for (particle = emitter->billboards; particle != NULL; particle = particle->next) {
++        Gap80027918BillboardRamp* ramp = (Gap80027918BillboardRamp*)&particle->size;
++        u8* rgba = (u8*)&particle->color;
++        particle->uvBase = 0;
++        particle->unk4A = params->lifetime;
++        particle->texture = params->texture;
++        particle->width = params->width[0];
++        particle->height = params->height[0];
++        rgba[0] = rgba[1] = rgba[2] = 255;
++        rgba[3] = params->alpha[0];
++        particle->visible = 1;
++        particle->pos.x = position->x + params->radius * (f32)cos(0.017453292f * params->startDegrees +
++            i * (0.017453292f * (params->sweepDegrees / params->count)));
++        particle->pos.y = -0.1 + (-position->y - particle->height * 0.5f);
++        particle->pos.z = position->z + params->radius * (f32)sin(0.017453292f * params->startDegrees +
++            i * (0.017453292f * (params->sweepDegrees / params->count)));
++        ramp->transition = params->transition;
++        ramp->lifetime = params->lifetime;
++        ramp->heightStep[0] = (params->height[1] - params->height[0]) / ramp->transition;
++        ramp->widthStep[0] = (params->width[1] - params->width[0]) / ramp->transition;
++        ramp->alphaStep[0] = (params->alpha[1] - params->alpha[0]) / ramp->transition;
++        ramp->heightStep[1] = (params->height[2] - params->height[1]) / (ramp->lifetime - ramp->transition);
++        ramp->widthStep[1] = (params->width[2] - params->width[1]) / (ramp->lifetime - ramp->transition);
++        ramp->alphaStep[1] = (params->alpha[2] - params->alpha[1]) / (ramp->lifetime - ramp->transition);
++        particle->unk48 = delay;
++        i++;
++        delay += 2;
++    }
+ }
+ 
+ // .text:0x8002B7F8 size:0x48C
