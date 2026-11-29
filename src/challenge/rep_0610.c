@@ -245,6 +245,63 @@ f32 fn_1_D71C(s32 index) {
     return 0.0f;
 }
 
+typedef struct ChallengeChoiceCell {
+    s8 active;
+    s8 flags;
+    s16 table;
+    s16 entry;
+    s16 value;
+} ChallengeChoiceCell;
+typedef struct ChallengeChoicePage {
+    s8 active;
+    u8 _pad1[0xF];
+    ChallengeChoiceCell choices[8];
+} ChallengeChoicePage;
+typedef struct ChallengeChoicePages {
+    s16 count;
+    u8 _pad2[2];
+    ChallengeChoicePage* pages;
+} ChallengeChoicePages;
+extern ChallengeChoicePages lbl_1_data_F4D4;
+
+/* Each enabled slot can take its duration from the selected animation. */
+static inline void copyChallengeChoices(ChallengeChoicePage* page) {
+    u8 model = lbl_1_bss_5F73;
+    s32 i = 8;
+    while (i--) {
+        ChallengeChoiceCell* source = &page->choices[i];
+        ChallengeAnimChoice* choice = &lbl_1_bss_3218[i];
+        if (source->active) {
+            AnimSlotTable* table = g_hugeAnimStruct.fielderStructs[model].slots[source->table];
+            s16 entry;
+            choice->table = source->table;
+            entry = source->entry;
+            choice->entry = entry;
+            choice->flags = source->flags;
+            if (source->value == -2) {
+                if (table != NULL) {
+                    choice->value = *table->entries[entry].duration;
+                } else {
+                    choice->value = 0;
+                }
+            } else {
+                choice->value = source->value;
+            }
+        } else {
+            choice->table = -1;
+            choice->flags = 0;
+            choice->value = 0;
+        }
+    }
+}
+
+static inline void loadChallengeChoicePages(void) {
+    copyChallengeChoices(lbl_1_data_F4D4.pages);
+    while (lbl_1_data_F4D4.pages[lbl_1_data_F4D4.count].active) {
+        lbl_1_data_F4D4.count++;
+    }
+}
+
 // .text:0x0000D7A4 size:0xFC
 void fn_1_D7A4(void) {
     return;
@@ -1378,6 +1435,10 @@ void fn_1_17B5C(void) {
 }
 
 // .text:0x00017D90 size:0x16C
+/* Enter the animation preview and populate its eight selection slots. */
 void fn_1_17D90(void) {
-    return;
+    fn_800AD038(lbl_80366158.unk8);
+    lbl_803CC1B8->loadingState = 0;
+    lbl_803CC1B8->aFunctionPointer = fn_1_17B5C;
+    loadChallengeChoicePages();
 }

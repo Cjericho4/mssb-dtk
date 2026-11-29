@@ -105,7 +105,8 @@ typedef struct AnimRingInfo {
 
 typedef struct AnimSlotEntry {
     s32 value; /* 0x00 */
-    u8 _pad4[8];
+    f32* duration; /* 0x04: default duration of this animation */
+    u8 _pad8[4];
 } AnimSlotEntry; /* size 0xC */
 
 typedef struct AnimSlotTable {
