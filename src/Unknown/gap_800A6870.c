@@ -13,19 +13,105 @@ s32 fn_800A6870(u8 flag, s32 value) {
 }
 
 // .text:0x800A6890 size:0x44
-void fn_800A6890(void) {
+void fn_800A6890(u32 request) {
     if (lbl_803C6CF8.running == 0) lbl_803C6CF8.state = 3;
     else OSSignalSemaphore(&lbl_803C6CF8.semaphore);
 }
 
 // .text:0x800A68D4 size:0x2C
-void fn_800A68D4(void) {
+void fn_800A68D4(u32 request) {
     OSResumeThread(&lbl_803C6CF8.thread);
 }
 
 // .text:0x800A6900 size:0x380
+s32 DVDGetDriveStatus(void);
+s32 DVDGetCommandBlockStatus(Gap800A6870CommandBlock* block);
+s32 DVDCancel(Gap800A6870CommandBlock* block);
+void DCInvalidateRange(void* address, u32 bytes);
+void SetReadParameters(Gap800A6870Source* source, void* memory, void* output, BOOL segments);
+void OSReport(const char* message, ...);
+extern const char lbl_800E7730[];
+
+static inline void postLoaderARAMRead(Gap800A6870Load* load) {
+    DCInvalidateRange((void*)load->readCursor, load->pending);
+    ARQPostRequest(&lbl_803C6CF8.requests[load->requestIndex], 2000, 1, 0, load->aramCursor,
+                   load->readCursor, (load->pending + 31) & ~31, fn_800A68D4);
+    load->requestIndex = (load->requestIndex + 1) % 4;
+    load->aramCursor += (load->pending + 31) & ~31;
+}
+
 void* fn_800A6900(void* param) {
-    return NULL;
+    Gap800A6870SleepQueue* waiters = &lbl_803C7420.waiters;
+    Gap800A6870Load* load = &lbl_803C6CF8;
+    Gap800A6870Decompressor* decoder = &gDataDecompressorValues;
+    Gap800A6870Thread* reader = &load->thread;
+    u8* stack = lbl_802EAF80.stacks[1];
+    s8 commandStatus;
+    for (;;) {
+        OSSleepThread(waiters);
+        load->unk722 = DVDGetDriveStatus();
+        load->unk_0x6CC->callback[1 + load->unk722]();
+        if (load->unk6D8 && load->state == 2 && load->timeout != 0) {
+            switch ((s32)(u8)load->unk722) {
+            case 0: load->timeout--; break;
+            default: load->timeout = load->unk6D0; break;
+            }
+        }
+        switch ((s32)load->state) {
+        case 0:
+        case 4:
+            break;
+        case 1:
+            commandStatus = DVDGetCommandBlockStatus(load->block);
+            if (!((commandStatus == 0) | (commandStatus == 10))) break;
+            load->readOffset = 0;
+            load->readCursor = load->start;
+            load->running = load->fileSize;
+            if (load->unk6D8) load->timeout = load->unk6D0;
+            DVDFastOpen(load->entryNumber, (Gap800A6870DVDFile*)load->block);
+            if (load->state3 == 0) {
+                SetReadParameters(load->source, load->memory, (void*)load->end, 1);
+            } else if (load->state3 == 3) {
+                SetReadParameters(load->source, load->memory, (void*)load->end, 2);
+                load->aramCursor = load->aramStart;
+            }
+            load->pending = load->running >= 0x8000 ? 0x8000 : load->running;
+            if (load->state3 == 3) {
+                postLoaderARAMRead(load);
+            } else {
+                DVDReadAsyncPrio(load->block, (void*)load->start, load->pending, load->fileOffset, fn_800A7A80, 2);
+            }
+            load->state = 2;
+            break;
+        case 2:
+            if (load->state3 != 0 && load->state3 != 3) break;
+            if (!decoder->active) {
+                DCFlushRangeNoSync((void*)load->end, decoder->outputSize);
+                if (load->memory != NULL) {
+                    fn_800ACF14(load->memory);
+                    load->memory = NULL;
+                }
+                load->stateWord = 1;
+            } else if (decoder->error != 0 || (load->unk6D8 && load->timeout == 0)) {
+                DVDCancel(load->block);
+                OSCancelThread(&gDataDecompressorValues.thread);
+                StartThreadForReadingFromDisk();
+                OSCancelThread(reader);
+                OSCreateThread(reader, fn_800A77A0, NULL, stack, 0x1000, 8, 1);
+                OSResumeThread(reader);
+                load->state = 1;
+                OSReport(lbl_800E7730, load->entryNumber, load->source->offset, decoder->error);
+            }
+            break;
+        case 3:
+            load->stateWord = 1;
+            if (load->memory != NULL) {
+                fn_800ACF14(load->memory);
+                load->memory = NULL;
+            }
+            break;
+        }
+    }
 }
 
 // .text:0x800A6C80 size:0x90
@@ -241,7 +327,7 @@ void* fn_800A77A0(void* param) {
 }
 
 // .text:0x800A7A80 size:0x54
-void fn_800A7A80(s32 result) {
+void fn_800A7A80(s32 result, Gap800A6870CommandBlock* block) {
     if (result == -3) {
         lbl_803C6CF8.running = 0;
         lbl_803C6CF8.pending = 0;
