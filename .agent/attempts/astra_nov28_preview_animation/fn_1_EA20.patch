@@ -1,0 +1,111 @@
+diff --git a/include/UnknownHeaders.h b/include/UnknownHeaders.h
+index 99c6d7cc..961ce7aa 100644
+--- a/include/UnknownHeaders.h
++++ b/include/UnknownHeaders.h
+@@ -103,10 +103,20 @@ typedef struct AnimRingInfo {
+     u16 count; /* 0x06 */
+ } AnimRingInfo;
+
++typedef struct AnimSlotKey {
++    f32 frame;
++    u8 _pad4[12];
++} AnimSlotKey;
++STATIC_ASSERT(sizeof(AnimSlotKey) == 0x10);
++
+ typedef struct AnimSlotEntry {
+     s32 value; /* 0x00 */
+-    f32* duration; /* 0x04: default duration of this animation */
+-    u8 _pad8[4];
++    union {
++        f32* duration; /* Frame of the first key. */
++        AnimSlotKey* keys;
++    };
++    u16 keyCount;
++    u8 _padA[2];
+ } AnimSlotEntry; /* size 0xC */
+
+ typedef struct AnimSlotTable {
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index a9564c03..02f5c492 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -460,9 +460,78 @@ void fn_1_E9F8(Rep0610Ring* ring, s32 index, s32 steps) {
+ }
+
+ // .text:0x0000EA20 size:0x2D8
++void fn_80039A4C(void);
++
++#pragma pool_data on
+ void fn_1_EA20(void) {
+-    return;
++    s32 phase = previewPlaybackPhase;
++    switch (phase) {
++    case 0: {
++        s32 i;
++        ActRelatedSub* playback = &((ActRelatedEntry*)g_hugeAnimStruct.ctrlOrBonePtr)[lbl_1_bss_5F73].sub;
++        Rep0610Slot* slot;
++        AnimSlotTable** table;
++        AnimSlotTable* data;
++        u32 entry;
++        previewPaused = 1;
++        previewFrame = 0;
++        (playback + 1)->prevFloat = 0;
++        playback->flag59 = 1;
++        previewPlaybackPhase = 1;
++        previewFrameCount = 0;
++        slot = lbl_1_bss_6940;
++        slot += lbl_1_bss_5F73;
++        table = &g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73].slots[slot->table];
++        data = *table;
++        entry = slot->entry;
++        for (i = 0; i < data->entries[entry].keyCount; i++) {
++            if (previewFrameCount < (*table)->entries[entry].keys[i].frame)
++                previewFrameCount = (*table)->entries[entry].keys[i].frame;
++        }
++        break;
++    }
++    case 1:
++        if (lbl_803C77B8.held & 0x200) {
++            previewPlaybackPhase = 0;
++            lbl_1_bss_5F71 = 1;
++        } else if (lbl_803C77B8.pressed & 1) {
++            if (--previewSelectedFrame < 0) previewSelectedFrame = previewFrameCount - 2;
++        } else if (lbl_803C77B8.pressed & 2) {
++            if (++previewSelectedFrame > previewFrameCount - 2) previewSelectedFrame = 0;
++        } else if (lbl_803C77B8.pressed & 0x100) {
++            previewPaused = 0;
++            fn_80039A4C();
++            {
++                u32 index = lbl_1_bss_5F73;
++                g_hugeAnimStruct.field277_0x3083[1] = index;
++                previewPlaybackPhase = 2;
++                g_hugeAnimStruct.AnimationStructPtrs[(u8)index] = &g_hugeAnimStruct.fielderStructs[index];
++            }
++        }
++        break;
++    default:
++        if ((u32)(phase - 2) == (u32)(previewSelectedFrame * 2))
++            g_hugeAnimStruct.field277_0x3083[0] = 1;
++        previewPlaybackPhase++;
++        if (lbl_803C77B8.held & 0x200) {
++            previewPlaybackPhase = 0;
++            g_hugeAnimStruct.field277_0x3083[0] = 0;
++        } else if (lbl_803C77B8.held & 0x100) {
++            ActRelatedSub* playback = &((ActRelatedEntry*)g_hugeAnimStruct.ctrlOrBonePtr)[lbl_1_bss_5F73].sub;
++            (playback + 1)->prevFloat = 0;
++            playback->flag59 = 1;
++            fn_80039A4C();
++            {
++                u32 index = lbl_1_bss_5F73;
++                g_hugeAnimStruct.field277_0x3083[1] = index;
++                previewPlaybackPhase = 2;
++                g_hugeAnimStruct.AnimationStructPtrs[(u8)index] = &g_hugeAnimStruct.fielderStructs[index];
++            }
++        }
++        break;
++    }
+ }
++#pragma pool_data off
+
+ // .text:0x0000ECF8 size:0x348
+ void fn_1_ECF8(void) {
