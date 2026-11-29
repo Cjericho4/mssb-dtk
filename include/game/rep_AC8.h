@@ -92,7 +92,7 @@ void fn_3_33088(void);
 void fn_3_33458(void);
 void fn_3_334EC(s32 arg0);
 void fn_3_33D9C(void);
-void fn_3_33DD0(void);
+void fn_3_33DD0(s32* chaser, s32* backup);
 void fn_3_341E8(void);
 void fn_3_34450(void);
 void fn_3_34A40(s32 idx);

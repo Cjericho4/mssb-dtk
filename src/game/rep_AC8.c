@@ -1480,13 +1480,44 @@ void fn_3_33D9C(void) {
 }
 
 // .text:0x00033DD0 size:0x418 mapped:0x80672E64
-void fn_3_33DD0(void) {
+void fn_3_33DD0(s32* chaser, s32* backup) {
     return;
 }
 
 // .text:0x000341E8 size:0x268 mapped:0x8067327C
+// Picks the fielder(s) that chase the ball and readies them; with no second chaser, sends the
+// outfielder on the ball's side (by landing angle) to back up the play.
 void fn_3_341E8(void) {
-    return;
+    s32 chaser;
+    s32 backup;
+    s32 angle;
+
+    fn_3_33DD0(&chaser, &backup);
+    g_FieldingLogic.unkB0 = chaser;
+    g_FieldingLogic.unkB2 = backup;
+    readyFielderIfValid(g_FieldingLogic.unkB0, 0x16);
+    readyFielderIfValid(g_FieldingLogic.unkB2, 0x16);
+    if (g_FieldingLogic.unkB2 >= 0) {
+        g_FieldingLogic.unk139 = 1;
+    } else {
+        angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+                           g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
+        if (g_FieldingLogic.unkB0 == 7) {
+            if (angle < 0x400) {
+                readyFielderIfValid(8, 0x18);
+                g_FieldingLogic.unkBC = 8;
+            } else {
+                readyFielderIfValid(6, 0x18);
+                g_FieldingLogic.unkBC = 6;
+            }
+        } else {
+            readyFielderIfValid(7, 0x18);
+            g_FieldingLogic.unkBC = 7;
+        }
+    }
+    fn_3_4C9C8();
+    fn_3_47778();
+    fn_3_33D9C();
 }
 
 // .text:0x00034450 size:0x5F0 mapped:0x806734E4
