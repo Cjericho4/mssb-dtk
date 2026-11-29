@@ -230,8 +230,47 @@ void fn_1_6E14(void) {
 }
 
 // .text:0x0000717C size:0x104
-void fn_1_717C(void) {
-    return;
+#include "C3/actor.h"
+#include "C3/textureArchive.h"
+/* The actor and geometry owners declare untyped stubs; both calls take their respective archive blocks. */
+void fn_800B49E4(ActLayout* layout);
+void fn_800BCE38(ActGeoPalette* geometry);
+void fn_800BD190(ActGeoPalette* geometry, TextureArchiveHeader* textures);
+void haveActLayoutPointToGeoHeader(ActLayout* layout, ActGeoPalette* geometry);
+
+/* The six offsets in the packed archive are relative to its first byte. */
+static inline u8* previewArchiveOffset(ChallengePreviewArchive* archive, u32 offset) {
+    return (u8*)archive + offset;
+}
+
+/* Load the two actors and their geometry, sharing the material table and textures. */
+void fn_1_717C(ChallengePreviewArchive* archive) {
+    ActGeoPalette* geometry;
+    ActLayout* actor;
+    TextureArchiveHeader* textures;
+    actor = (ActLayout*)previewArchiveOffset(archive, archive->actor);
+    geometry = (ActGeoPalette*)previewArchiveOffset(archive, archive->geometry);
+    textures = (TextureArchiveHeader*)previewArchiveOffset(archive, archive->textures);
+
+    fn_1_4DD8((ChallengeMaterialBlock*)previewArchiveOffset(archive, archive->materials));
+    fn_800B49E4(actor);
+    fn_800BCE38(geometry);
+    convertTextureHeader(textures);
+    lbl_1_common_bss_472B4.textures = textures->textures;
+    fn_800BD190(geometry, textures);
+    haveActLayoutPointToGeoHeader(actor, geometry);
+    lbl_1_common_bss_472B4.boneCount = actor->totalBones;
+    lbl_1_common_bss_472B4.poses[1].layout = actor;
+    lbl_1_common_bss_472B4.poses[0].layout = actor;
+
+    actor = (ActLayout*)previewArchiveOffset(archive, archive->secondaryActor);
+    geometry = (ActGeoPalette*)previewArchiveOffset(archive, archive->secondaryGeometry);
+    fn_800B49E4(actor);
+    fn_800BCE38(geometry);
+    fn_800BD190(geometry, textures);
+    haveActLayoutPointToGeoHeader(actor, geometry);
+    lbl_1_common_bss_472B4.poses[3].layout = actor;
+    lbl_1_common_bss_472B4.poses[2].layout = actor;
 }
 
 // .text:0x00007280 size:0x138
