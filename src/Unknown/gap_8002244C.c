@@ -1,4 +1,9 @@
 #include "Unknown/gap_8002244C.h"
+#include "Dolphin/gx.h"
+
+OSThread* GXGetCurrentGXThread(void);
+extern const char lbl_803CC580[6];
+extern const char lbl_800E6720[];
 /* Partial view of hugeAnimStruct (other views: UnknownHeaders.h, gap_8001196C.h); reconcile with them. */
 typedef struct Gap8002244CHugeAnim {
     u8 _pad0[0x60];
@@ -688,8 +693,39 @@ void fn_80023F0C(void) {
 }
 
 // .text:0x80024184 size:0x20C
-void gOz_GXSetTexture(void) {
-    return;
+/* Configure vertex input and TEV for a colored, textured, or combined draw. */
+void gOz_GXSetTexture(s32 mode, s32 fractionBits, s32 normals) {
+    if (OSGetCurrentThread() != GXGetCurrentGXThread())
+        OSPanic(lbl_803CC580, 0x2A2, lbl_800E6720);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    if (normals) {
+        GXSetVtxDesc(GX_VA_NRM, GX_DIRECT);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_NBT, GX_F32, 0);
+    }
+    switch (mode) {
+    case GX_MODULATE:
+    case GX_PASSCLR:
+        GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+        if (mode == GX_PASSCLR) break;
+        /* fall through */
+    case GX_REPLACE:
+        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+        if (fractionBits < 0) GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+        else GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, fractionBits);
+        break;
+    }
+    GXSetTevOrder(GX_TEVSTAGE0, mode == GX_PASSCLR ? GX_TEXCOORD_NULL : GX_TEXCOORD0,
+                  mode == GX_PASSCLR ? GX_TEXMAP_NULL : GX_TEXMAP0,
+                  mode == GX_REPLACE ? GX_COLOR_NULL : GX_COLOR0A0);
+    GXSetChanCtrl(GX_COLOR0A0, FALSE, GX_SRC_VTX, GX_SRC_VTX, 0, GX_DF_NONE, GX_AF_NONE);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3X4, GX_TG_TEX0, GX_IDENTITY, FALSE, GX_PTIDENTITY);
+    GXSetNumChans(mode != GX_REPLACE);
+    GXSetNumTexGens(mode != GX_PASSCLR);
+    GXSetNumTevStages(1);
+    GXSetTevOp(GX_TEVSTAGE0, mode);
 }
 
 // .text:0x80024390 size:0x74

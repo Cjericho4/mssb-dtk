@@ -221,7 +221,7 @@ BOOL fn_80023DFC(Gap8002244CObj* obj, Gap8002244CVector* out);
 void fn_80023E48(Gap8002244CObj* obj, Gap8002244CVector* v);
 void fn_80023EEC(Gap8002244CObj* obj, s32 a, s32 b);
 void fn_80023F0C(void);
-void gOz_GXSetTexture(void);
+void gOz_GXSetTexture(s32 mode, s32 fractionBits, s32 normals);
 void fn_80024390(f32 m[3][4], Gap8002244CProjParams* out, s32 type);
 void SetDisplayStateTexture(void);
 typedef struct Gap8002244CProjectedUV { f32 s, t; } Gap8002244CProjectedUV;
