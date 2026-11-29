@@ -385,8 +385,23 @@ void fn_800B34B4(Gap800B117CObj* obj, Gap800B117CObj* bone, Mtx matrix) {
 #pragma dont_inline off
 
 // .text:0x800B37A4 size:0x2D4
-void f_BuildBoneSkinOrientationMatrix(void) {
-    return;
+/* Build inverse bind poses for this sibling chain and its children. */
+void f_BuildBoneSkinOrientationMatrix(ActBone* bone, Mtx parent) {
+    Mtx local;
+    Mtx world;
+
+    for (; bone != NULL; bone = (ActBone*)bone->branch.Next) {
+        if (bone->inheritanceFlag == 1) {
+            CTRLBuildMatrix(&bone->orientationCtrl.control, local);
+            PSMTXConcat(parent, local, world);
+            PSMTXInverse(world, bone->orientationInvMtx);
+        } else {
+            CTRLBuildInverseMatrix(&bone->orientationCtrl.control, bone->orientationInvMtx);
+        }
+        if (bone->branch.Children != NULL) {
+            f_BuildBoneSkinOrientationMatrix((ActBone*)bone->branch.Children, world);
+        }
+    }
 }
 
 /* Draw an actor's skin and visible bone objects using the supplied lights. */
