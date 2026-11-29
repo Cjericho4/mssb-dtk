@@ -944,55 +944,15 @@ unsigned long sndUpdateListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR 
 }
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 3)
-unsigned long sndAddListenerEx(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir,
-                               SND_FVECTOR *heading, SND_FVECTOR *up, f32 front_sur, f32 back_sur,
-                               f32 soundSpeed, f32 volPosOffset, unsigned long flags,
-                               unsigned char vol, const f32 *scale)
-{
-
-    if (sndActive)
-    {
-        hwDisableIrq();
-        if ((li->next = s3dListenerRoot) != NULL)
-        {
-            s3dListenerRoot->prev = li;
-        }
-
-        li->prev = NULL;
-        s3dListenerRoot = li;
-        li->pos = *pos;
-        li->dir = *dir;
-        li->heading = *heading;
-        li->up = *up;
-        li->surroundDisFront = front_sur;
-        li->surroundDisBack = back_sur;
-        li->soundSpeed = soundSpeed;
-        li->volPosOff = volPosOffset;
-        MakeListenerMatrix(li);
-        li->flags = flags;
-        li->vol = vol / 127.f;
-        li->scale = scale != NULL ? *scale : 1.f;
-        hwEnableIrq();
-        return TRUE;
-    }
-
-    return FALSE;
-}
-
-unsigned long sndAddListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir,
-                             SND_FVECTOR *heading, SND_FVECTOR *up, f32 front_sur, f32 back_sur,
-                             f32 soundSpeed, unsigned long flags, unsigned char vol,
-                             const f32 *scale)
-{
-    return sndAddListenerEx(li, pos, dir, heading, up, front_sur, back_sur, soundSpeed, 0.f, flags,
-                            vol, scale);
-}
-
+typedef const f32 ListenerOption;
 #else
+typedef SND_ROOM ListenerOption;
+#endif
+
 unsigned long sndAddListenerEx(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir,
                                SND_FVECTOR *heading, SND_FVECTOR *up, f32 front_sur, f32 back_sur,
                                f32 soundSpeed, f32 volPosOffset, unsigned long flags,
-                               unsigned char vol, SND_ROOM *room)
+                               unsigned char vol, ListenerOption *option)
 {
 
     if (sndActive)
@@ -1016,11 +976,18 @@ unsigned long sndAddListenerEx(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *
         MakeListenerMatrix(li);
         li->flags = flags;
         li->vol = vol / 127.f;
-        li->room = room;
-        if (room != NULL)
-        {
-            AddListener2Room(room);
+#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 3)
+        if (option != NULL) {
+            li->scale = *option;
+        } else {
+            li->scale = 1.f;
         }
+#else
+        li->room = option;
+        if (option != NULL) {
+            AddListener2Room(option);
+        }
+#endif
         hwEnableIrq();
         return TRUE;
     }
@@ -1028,16 +995,15 @@ unsigned long sndAddListenerEx(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *
     return FALSE;
 }
 
+// Add a listener with a neutral scale when its optional value is absent.
 unsigned long sndAddListener(SND_LISTENER *li, SND_FVECTOR *pos, SND_FVECTOR *dir,
                              SND_FVECTOR *heading, SND_FVECTOR *up, f32 front_sur, f32 back_sur,
                              f32 soundSpeed, unsigned long flags, unsigned char vol,
-                             SND_ROOM *room)
+                             ListenerOption *option)
 {
     return sndAddListenerEx(li, pos, dir, heading, up, front_sur, back_sur, soundSpeed, 0.f, flags,
-                            vol, room);
+                            vol, option);
 }
-
-#endif
 
 // Unlink the listener while audio interrupts are disabled.
 unsigned long sndRemoveListener(SND_LISTENER *li)
