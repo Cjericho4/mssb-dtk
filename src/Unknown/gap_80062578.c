@@ -1,4 +1,5 @@
 #include "Unknown/gap_80062578.h"
+#include "stl/math.h"
 
 // .text:0x80062578 size:0x2C
 BOOL fn_80062578(void) {
@@ -318,6 +319,55 @@ s32 fn_80063010(s32 arg0, Gap80062578Scene** scene) {
     return 0;
 }
 
+static inline void buildEffectRotation(Control* control, Mtx rotation, Mtx m) {
+    f32 nRad, nSin, nCos, temp;
+    if (control->type & CTRL_ROT_QUAT) {
+        PSMTXQuat(rotation, &control->controlParams.srt.r);
+    } else if (control->type & CTRL_ROT_EULER) {
+        if (0.0f != control->controlParams.srt.r.x) {
+            nRad = 0.0174532925f * control->controlParams.srt.r.x;
+            nSin = (f32)sin(nRad);
+            nCos = (f32)cos(nRad);
+            rotation[0][0] = 1.0f;
+            rotation[0][1] = 0.0f;
+            rotation[0][2] = 0.0f;
+            rotation[0][3] = 0.0f;
+            rotation[1][0] = 0.0f;
+            rotation[1][1] = nCos;
+            rotation[1][2] = -nSin;
+            rotation[1][3] = 0.0f;
+            rotation[2][0] = 0.0f;
+            rotation[2][1] = nSin;
+            rotation[2][2] = nCos;
+            rotation[2][3] = 0.0f;
+        }
+        if (0.0f != control->controlParams.srt.r.y) {
+            nRad = 0.0174532925f * control->controlParams.srt.r.y;
+            nSin = (f32)sin(nRad);
+            nCos = (f32)cos(nRad);
+            rotation[0][0] = nCos;
+            rotation[0][1] = rotation[2][1] * nSin;
+            rotation[0][2] = rotation[2][2] * nSin;
+            rotation[2][0] = -nSin;
+            rotation[2][1] = rotation[2][1] * nCos;
+            rotation[2][2] = rotation[2][2] * nCos;
+        }
+        if (0.0f != control->controlParams.srt.r.z) {
+            nRad = 0.0174532925f * control->controlParams.srt.r.z;
+            nSin = (f32)sin(nRad);
+            nCos = (f32)cos(nRad);
+            rotation[1][0] = rotation[0][0] * nSin;
+            rotation[0][0] = rotation[0][0] * nCos;
+            temp = rotation[1][1];
+            rotation[1][1] = (rotation[0][1] * nSin) + (rotation[1][1] * nCos);
+            rotation[0][1] = (rotation[0][1] * nCos) - (temp * nSin);
+            temp = m[1][2];
+            rotation[1][2] = (rotation[0][2] * nSin) + (rotation[1][2] * nCos);
+            rotation[0][2] = (rotation[0][2] * nCos) - (temp * nSin);
+        }
+    }
+}
+
 // .text:0x80063028 size:0x384
 #pragma dont_inline on
 void fn_80063028(Gap80062578Control* control, f32 matrix[3][4], u32 flags) {
@@ -326,11 +376,49 @@ void fn_80063028(Gap80062578Control* control, f32 matrix[3][4], u32 flags) {
 #pragma dont_inline reset
 
 // .text:0x800633AC size:0x36C
-#pragma dont_inline on
-void fn_800633AC(Gap80062578Control* control, f32 matrix[3][4], u32 flags) {
-    return;
+/* Compose the effect transform with a Y reflection and optional half-turn about each axis. */
+void fn_800633AC(Gap80062578Control* source, f32 m[3][4], u32 flags) {
+    Control* control = &source->control;
+    Mtx rotation, scale, scaleAxis, inverseAxis, result, reflection, halfTurn;
+    if (control->type & CTRL_MTX) {
+        PSMTXCopy(control->controlParams.m, m);
+        return;
+    }
+    PSMTXScale(reflection, 1.0f, -1.0f, 1.0f);
+    PSMTXIdentity(halfTurn);
+    if (flags & 1) PSMTXRotRad(halfTurn, 'X', 3.1415927f);
+    if (flags & 2) PSMTXRotRad(halfTurn, 'Y', 3.1415927f);
+    if (flags & 4) PSMTXRotRad(halfTurn, 'Z', 3.1415927f);
+    PSMTXIdentity(m);
+    PSMTXIdentity(rotation);
+    PSMTXIdentity(scale);
+    PSMTXIdentity(scaleAxis);
+    PSMTXIdentity(inverseAxis);
+    PSMTXIdentity(result);
+    buildEffectRotation(control, rotation, m);
+    if (control->type & CTRL_SCALE) {
+        scale[0][0] = control->controlParams.srt.s.x;
+        scale[1][1] = control->controlParams.srt.s.y;
+        scale[2][2] = control->controlParams.srt.s.z;
+        if (control->type & CTRL_SCALE_QUAT) {
+            PSMTXQuat(scaleAxis, (Quaternion*)&control->controlParams.q);
+            PSMTXInverse(scaleAxis, inverseAxis);
+        }
+    }
+    if (control->type & CTRL_TRANS) {
+        rotation[0][3] = control->controlParams.srt.t.x;
+        rotation[1][3] = control->controlParams.srt.t.y;
+        rotation[2][3] = control->controlParams.srt.t.z;
+    }
+    PSMTXConcat(result, halfTurn, result);
+    PSMTXConcat(inverseAxis, result, result);
+    PSMTXConcat(scale, result, result);
+    PSMTXConcat(scaleAxis, result, result);
+    PSMTXConcat(rotation, result, result);
+    PSMTXConcat(result, reflection, result);
+    PSMTXConcat(reflection, result, result);
+    PSMTXCopy(result, m);
 }
-#pragma dont_inline reset
 
 // .text:0x80063718 size:0xA4
 BOOL fn_80063718(Gap80062578RenderObject* obj, Gap80062578Transform* transform, f32 matrix[3][4], f32 weight) {
