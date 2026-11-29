@@ -1,0 +1,94 @@
+"""Worker lifecycle: claim a unit, get a ready-to-build worktree, hand the branch in."""
+import os
+
+from . import claims, common
+
+MARKER = ".dh-worker.json"
+
+
+def branch_name(agent, unit):
+    return f"w/{agent}/{common.slug(unit).split('__')[-1]}"
+
+
+def link_deps(cfg, wt):
+    base = cfg["base_checkout"]
+    for rel in cfg["link_deps"]:
+        src, dst = os.path.join(base, rel), os.path.join(wt, rel)
+        if not os.path.exists(src) or os.path.lexists(dst):
+            continue
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        os.symlink(src, dst)
+
+
+def ensure_integration(cfg):
+    br = cfg["integration_branch"]
+    if not common.git(["rev-parse", "--verify", "--quiet", f"refs/heads/{br}"], cwd=cfg["base_checkout"], check=False):
+        raise common.DhError(f"integration branch '{br}' does not exist: run `dh init` first")
+    return br
+
+
+def start(cfg, state, umap, agent, unit=None, module=None):
+    ensure_integration(cfg)
+    ttl = cfg["claim_ttl_hours"]
+    if unit:
+        if unit not in umap.units:
+            raise common.DhError(f"unknown unit {unit} (see `dh units list`)")
+        info = claims.take(state, unit, agent, branch_name(agent, unit), ttl)
+    else:
+        info = claims.next_unit(state, umap, agent, lambda u: branch_name(agent, u), ttl, module)
+    unit, branch = info["unit"], info["branch"]
+    wt = os.path.join(cfg["worker_root"], branch.replace("/", "-"))
+    try:
+        if not os.path.exists(wt):
+            os.makedirs(cfg["worker_root"], exist_ok=True)
+            exists = common.git(["rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"],
+                                cwd=cfg["base_checkout"], check=False)
+            args = ["worktree", "add", "-q", wt, branch] if exists else \
+                   ["worktree", "add", "-q", "-b", branch, wt, cfg["integration_branch"]]
+            common.git(args, cwd=cfg["base_checkout"])
+        link_deps(cfg, wt)
+        common.write_json(os.path.join(wt, MARKER), {"agent": agent, "unit": unit, "branch": branch})
+        exclude = os.path.join(common.common_dir(wt), "info", "exclude")
+        os.makedirs(os.path.dirname(exclude), exist_ok=True)
+        lines = open(exclude).read().split("\n") if os.path.exists(exclude) else []
+        if MARKER not in lines:
+            with open(exclude, "a") as f:
+                f.write("\n" + MARKER + "\n")
+    except Exception:
+        claims.release(state, unit, agent)
+        raise
+    return unit, branch, wt
+
+
+def here(cwd=None):
+    root = common.repo_root(cwd)
+    info = common.read_json(os.path.join(root, MARKER))
+    if not info:
+        raise common.DhError("not inside a dh worker worktree (no .dh-worker.json); run `dh start` first")
+    info["root"] = root
+    return info
+
+
+def handin(cfg, state, cwd=None, message=None, tokens=None):
+    w = here(cwd)
+    root, branch, agent = w["root"], w["branch"], w["agent"]
+    if common.git(["status", "--porcelain", "--untracked-files=no"], cwd=root):
+        raise common.DhError("uncommitted changes: commit or discard them before hand-in")
+    integ = cfg["integration_branch"]
+    if common.git(["rev-list", "--count", f"{integ}..{branch}"], cwd=root) == "0":
+        raise common.DhError("nothing to hand in: branch has no commits beyond integration")
+    p = common.run(["git", "rebase", "-q", integ], cwd=root, check=False)
+    if p.returncode != 0:
+        common.run(["git", "rebase", "--abort"], cwd=root, check=False)
+        raise common.DhError(f"rebase onto {integ} conflicts; merge {integ} into your branch, fix, commit, retry\n{p.stdout}")
+    head = common.git(["rev-parse", "HEAD"], cwd=root)
+    item = {"branch": branch, "agent": agent, "head": head, "time": common.now(), "message": message, "tokens": tokens,
+            "units": sorted(claims.by_branch(state, branch))}
+    path = os.path.join(state, "queue", f"{int(common.now() * 1000)}-{common.slug(branch).replace('/', '_')}.json")
+    common.write_json(path, item)
+    for u in item["units"]:
+        claims.update(state, u, agent, status="handed-in", head=head)
+    rej = os.path.join(state, "rejected", common.slug(branch).replace("/", "_") + ".md")
+    if os.path.exists(rej):
+        os.remove(rej)
+    return item
