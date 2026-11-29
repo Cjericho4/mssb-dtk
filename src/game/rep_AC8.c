@@ -7255,9 +7255,239 @@ void fn_3_4F504(s32 idx) {
     }
 }
 
+// Depth zone of a field position (see fn_3_51DF0), inlined into fn_3_4FB34.
+static inline s32 fieldDepthZone(f32 x, f32 z) {
+    f32 dist;
+    f32 xSq;
+
+    if (40.0f + (x - z) > 0.0f && 40.0f + (-x - z) > 0.0f) {
+        return 0;
+    }
+    xSq = x * x;
+    if (dolsqrtf2(z * z + xSq) < 38.8f) {
+        return 1;
+    }
+    dist = dolsqrtf2((z - 18.4f) * (z - 18.4f) + xSq);
+    if (dist < 28.0f) {
+        return 1;
+    }
+    if (dist < 37.0f) {
+        return 2;
+    }
+    if (dist < 43.0f) {
+        return 3;
+    }
+    return 4;
+}
+
 // .text:0x0004FB34 size:0xD64 mapped:0x8068EBC8
+// Finds the frame at which fielder idx can get to the ball (frames from the hit), like
+// fn_3_4EFC8 but sampling the path every few frames by his reaction level, with the catch
+// height taken from the fielder, a search for the best cut-off point for outfielders who cannot
+// reach it, and the result downgraded for infielders by the depth zone of the catch point.
+// Non-matching: registers only (84 lines): idx / f are r30 / r31 for r31 / r30, the second
+// search loop has j / sample in r4 / r5 for r5 / r4, and the inlined fieldDepthZone has z / xSq /
+// distSq in f5 / f4 / f6 for f4 / f6 / f5.
 void fn_3_4FB34(s32 idx) {
-    return;
+    f32* y;
+    s32 lastArrive;
+    s32 start;
+    s32 arrive;
+    s32 bestFrame;
+    Fielder* f;
+    s32 frame;
+    s32 found;
+    s32 near;
+    s32 state;
+    s32 step;
+    s32 lead;
+    u8 level;
+    s32 zone;
+    s32 angle;
+    f32 bestY;
+    f32 limit;
+    f32 dist;
+
+    f = &g_Fielders[idx];
+    bestFrame = 0;
+    bestY = 99.0f;
+    limit = 4.5f;
+    found = 0;
+    near = 0;
+    lastArrive = 9999;
+    state = 0;
+    step = 5;
+    if (g_d_GameSettings.minigamesEnabled) {
+        step = 3;
+        lead = lbl_3_data_1C3C[0];
+    } else {
+        level = f->unk1C4;
+        if (level == 0) {
+            step = 2;
+        }
+        if (level == 1) {
+            step = 3;
+        }
+        if (level == 3) {
+            step = g_Ball.StaticRandomInt1 % 3 + 6;
+        }
+        if (level == 4) {
+            step = g_Ball.StaticRandomInt1 % 4 + 8;
+        }
+        lead = lbl_3_data_1C3C[0];
+        if (idx >= 6) {
+            limit = f->unkF4 - 0.1f;
+        }
+    }
+    start = f->unk1D2 - g_Ball.framesSinceHit;
+    if (start < 1) {
+        start = 1;
+    }
+    frame = start;
+    while (frame < 360) {
+        y = &g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y;
+        if (*y > limit) {
+            if (*y > 20.0f) {
+                frame += 10;
+                continue;
+            }
+            if (*y > 10.0f) {
+                frame += 6;
+                continue;
+            }
+            frame += 3;
+            continue;
+        }
+        arrive = start + fielderFramesToReach(f, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+                                              g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
+        if (arrive < frame - lead) {
+            if (*y < f->unkF4) {
+                state = 1;
+                break;
+            }
+            if (found && bestY < *y) {
+                frame = bestFrame;
+                state = 2;
+                break;
+            }
+            bestY = *y;
+            bestFrame = frame;
+            found = 1;
+        } else {
+            if (arrive < frame + 30) {
+                if (idx >= 2 && idx <= 5 &&
+                    g_Ball.physicsSubstruct.futureCoordsAndDist[frame].dist > 5.0f + f->unk70) {
+                    if (arrive < frame + 10) {
+                        near = 1;
+                    }
+                } else {
+                    near = 1;
+                }
+            }
+            if (found) {
+                frame = bestFrame;
+                state = 2;
+                break;
+            }
+        }
+        if (arrive > lastArrive && !found) {
+            if (f->unk1C4 <= 1 && idx >= 6 && lastArrive + 15 > frame) {
+                s32 sample;
+                s32 j;
+                s32 offset;
+
+                lastArrive -= frame;
+                offset = 0;
+                for (j = 5; j <= 70; j += 5) {
+                    sample = frame + j;
+                    arrive = start + fielderFramesToReach(f, g_Ball.physicsSubstruct.futureCoordsAndDist[sample].pos.x,
+                                                          g_Ball.physicsSubstruct.futureCoordsAndDist[sample].pos.z);
+                    if (arrive < sample) {
+                        offset = j;
+                        break;
+                    }
+                }
+                offset += 10;
+                for (j = 5; j < 30; j += 5) {
+                    sample = frame + j;
+                    arrive = start + fielderFramesToReach(f, g_Ball.physicsSubstruct.futureCoordsAndDist[sample].pos.x,
+                                                          g_Ball.physicsSubstruct.futureCoordsAndDist[sample].pos.z);
+                    sample = arrive - sample;
+                    if (lastArrive <= sample) {
+                        break;
+                    }
+                    offset = j;
+                    lastArrive = sample;
+                }
+                frame += offset;
+            }
+            state = 3;
+            break;
+        }
+        lastArrive = arrive;
+        frame += step;
+    }
+    if (frame >= 360) {
+        frame = 359;
+    }
+    f->unk186 = frame;
+    if (state == 2 && g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y < 2.0f) {
+        state = 1;
+    }
+    if (state == 3 && near == 0) {
+        state = 4;
+    }
+    f->unk1DD = state;
+    f->unk_0x1DA = 0;
+    if (state != 1 && state != 2) {
+        f->unk_0x1DA = 1;
+    }
+    dist = dolsqrtf2((g_Ball.landingSpotLocation.x - g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x) *
+                          (g_Ball.landingSpotLocation.x - g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x) +
+                      (g_Ball.landingSpotLocation.z - g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z) *
+                          (g_Ball.landingSpotLocation.z - g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z));
+    if (dist < 4.0f && state == 1) {
+        f->unk1DB = 0;
+    } else if (dist < 5.0f && state == 1 && idx >= 6) {
+        f->unk1DB = 0;
+    } else {
+        f->unk1DB = 1;
+    }
+    if (idx <= 5 && (f->unk1DD == 1 || f->unk1DD == 2)) {
+        zone = (u8)fieldDepthZone(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+                              g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
+        if (f->unk1DD == 2) {
+            if (zone >= 2) {
+                f->unk1DD = 4;
+            }
+        } else if (zone >= 4) {
+            f->unk1DD = 4;
+        }
+    }
+    if (g_Ball.howFoulTheBallWillBe != 0 && g_Ball.maxYOfHit >= 15.0f && f->unk1DB != 0) {
+        f->unk186 = g_Ball.framesUntilBallHitsGround - 3;
+        f->unk1DD = 3;
+        f->unk_0x1DA = 1;
+        f->unk1DB = 0;
+    }
+    if (!g_d_GameSettings.minigamesEnabled) {
+        if (f->unk1DB == 0) {
+            if (arrive + 15 < f->unk186) {
+                g_FieldingLogic.unk_0xF2 |= 1 << idx;
+            }
+        } else if (idx <= 5 && state == 1) {
+            angle = fn_3_9FB8C(g_Ball.physicsSubstruct.futureCoordsAndDist[f->unk186].pos.x,
+                               g_Ball.physicsSubstruct.futureCoordsAndDist[f->unk186].pos.z);
+            if (fn_3_9FCF8(angle, f->unk180) < 0x80) {
+                if (RUNNING_LOGIC_PAD->unk_0xE - 20 >
+                    f->unk186 + 20 + fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->unk186].pos.x,
+                                                g_Ball.physicsSubstruct.futureCoordsAndDist[f->unk186].pos.z,
+                                                lbl_3_data_4444[1].x, lbl_3_data_4444[1].z)) {
+                    g_FieldingLogic.unk_0xF2 |= 1 << idx;
+                }
+            }
+        }
+    }
 }
 
 // .text:0x00050898 size:0x388 mapped:0x8068F92C
@@ -7593,6 +7823,8 @@ s32 fn_3_51798(s32 idx, VecXYZ* out) {
 // .text:0x00051DF0 size:0x294 mapped:0x80690E84
 // Classifies a field position into a depth zone: 0 behind the foul lines, 1 inside the
 // infield arc or near the mound, then 2 to 4 by distance from the mound.
+/* FAKEMATCH: same body as fieldDepthZone; as a wrapper of the inline it does not match (twin
+ * problem, see the unit notes). */
 s32 fn_3_51DF0(f32 x, f32 z) {
     f32 xSq;
     f32 dist;

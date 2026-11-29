@@ -103,3 +103,48 @@ blocks), older: fn_3_596F8, fn_3_4CFB0, fn_3_58F58, fn_3_55CC4.
   4618 / 4638 / 48C4 / 48C8 / 5CDC, AnimationStruct 0x27A, g_Minigame 0x1D4C as a pointer),
   fn_3_26664 (needs g_d_GameSettings 0x8 / 0x34 / 0x3F / 0x4F and Struct_5FC4 0x18, owned by
   gap_6D4A0.h), fn_3_2FB9C (two wall rays, same float-register sensitivity as fn_3_30214).
+
+## fable-2 session (2026-11-29, second hour): 62 -> 51 unmatched
+
+Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ kept 3F124, 3E468,
+51DF0 matched after turning their bodies into inlines). Prototypes fixed from callers:
+`fn_3_3FCF0(s32 useLandingSpot)`, `fn_3_4EFC8(s32 idx, s32 arg1)`, `fn_3_4F504(s32 idx)`,
+`fn_3_334EC(s32 skipBackup)`.
+
+* **The "ball in play" family is now mostly done.** fn_3_411AC / fn_3_34450 are the same loop
+  (angle, distances, fn_3_4F504 for the catcher / fn_3_4FB34 for the rest, a `u64` mask with
+  three bits per fielder from unk1DD) followed by a dispatch on `mask & 0x3FFFF / 0x2DB6D /
+  0x12480 / 2`. Both matched on the first build.
+* **Inlines found:** `readyForLineDriveAtPitcher` (= fn_3_3F124, wrapper matches),
+  `assignBaseCovers` (= fn_3_3E468, twin problem: own body kept), `fieldDepthZone`
+  (= fn_3_51DF0, twin problem: own body kept; used by fn_3_4FB34), `fielderAngleGap`
+  (a `Fielder* f = &g_Fielders[idx]` local keeps its g_Fielders base apart from the caller's).
+* **Catch-frame trio** fn_3_4EFC8 (generic), fn_3_4F504 (catcher) and fn_3_4FB34 (per fielder,
+  3428 bytes) share one skeleton. The first two match; in them the locals' declaration order is
+  exactly the volatile register order (r5, r6, ...), all initialised by statements, not
+  declarations.
+
+### Near-misses left by this session
+
+* **fn_3_4FB34** (registers only, 84 lines, body in tree). Volatile registers all right with the
+  declaration order `y, lastArrive, start, arrive, bestFrame, frame, found, near, state, step,
+  lead` and `sample, j, offset` declared in the inner block. Wrong: (1) idx / f want r31 / r30:
+  `f` declared first gives idx r31, lead r30, step r29, f r28; `f` declared anywhere later
+  (tried after bestFrame, after step, after lead; init in the declaration or as first statement)
+  gives f r31, idx r30. (2) second search loop: `li r4, 5` (count) and `li r5, 5` (j) are swapped,
+  the first loop is right; `j < 30` for `j <= 25` changes nothing. (3) inlined fieldDepthZone
+  float registers (z f5 for f4); swapping its `dist` / `xSq` declarations or a separate `dist`
+  local in the caller changes nothing.
+* **fn_3_3F760** (registers only, 63 lines, body in tree). The target keeps the g_Ball base in r7
+  and puts `g_Ball + corner * 16` in a new register (r6 / r5); here they share one register, so
+  middle / corner are r7 / r8 for r8 / r9 and the right side's g_Fielders base is r3 for r6.
+  Tried: block-scoped locals, a `CoordAndDist*` local for the sample, one static inline per side
+  (those were not inlined at all: `bl` to a local function, reason unknown).
+
+### Not attempted, looked at
+
+* fn_3_58870 (1504): resets all nine fielders and g_FieldingLogic, about 120 stores in a fixed
+  order; needs many Fielder / FieldingLogic fields that are still padding, plus g_Minigame
+  0x18D8 / 0x18F4.. / 0x1904. Straightforward but long.
+* `RUNNING_LOGIC_PAD->unk_0xE` in rep_AC8.h is a local view because gap_9CD90.h belongs to
+  another unit and the gate's scope check rejects edits to it (issue filed).
