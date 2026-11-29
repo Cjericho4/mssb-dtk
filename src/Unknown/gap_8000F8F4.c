@@ -109,8 +109,39 @@ void fn_8000FEE8(s32 index) {
 }
 
 // .text:0x8000FF04 size:0x1A0
-u16 fn_8000FF04(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) {
-    return 0;
+/* Reserve one of the thirty active entries and initialize it from the script table. */
+s32 fn_8000FF04(s32 table, s32 index, s32 x, s32 y, s32 condition, s32 parameter, s32 flags) {
+    s32 i;
+    Gap8000F8F4Entry* entry;
+    for (i = 0; i < 30; i++) {
+        if (lbl_80366B18.entries[i].unk2A == 0) break;
+    }
+    if (i >= 30) return 0;
+    entry = &lbl_80366B18.entries[i];
+    entry->data = lbl_80366B18.tables[table]->values[index];
+    entry->unk10 = x;
+    entry->unk12 = y;
+    entry->condition = condition;
+    entry->unk2A = 2;
+    entry->_pad2C[0] = flags;
+    entry->unk8 = parameter;
+    entry->unk18 = 0;
+    entry->unk1A = 0;
+    entry->unk1C = 0;
+    entry->unk1E = 0;
+    entry->_pad2C[1] = 0;
+    entry->_pad2C[2] = 2;
+    entry->_pad2C[3] = 0;
+    entry->_pad2C[4] = 0;
+    entry->unk0 = 0;
+    entry->state = -1;
+    entry->unk31 = 0;
+    entry->unk32 = 0;
+    entry->flags34 = 0;
+    entry->_pad33 = 0;
+    entry->flags35 = 0;
+    entry->_pad36[0] = 0;
+    return i;
 }
 
 // .text:0x800100A4 size:0x3F4

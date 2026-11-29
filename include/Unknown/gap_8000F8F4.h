@@ -5,7 +5,10 @@
 typedef struct Gap8000F8F4Entry {
     u32 unk0;
     u32 data;
-    u8 _pad8[0x10];
+    s32 unk8;
+    u8 _padC[0x4];
+    s16 unk10, unk12;
+    u8 _pad14[0x4];
     /* 0x18 */ s16 unk18;
     /* 0x1A */ s16 unk1A;
     /* 0x1C */ s16 unk1C;
@@ -82,7 +85,7 @@ void fn_8000FD9C(s32 index, s32 flag, s32 state);
 void fn_8000FE08(s32 index, s32 table, s32 value);
 void fn_8000FE54(void);
 void fn_8000FEE8(s32 index);
-u16 fn_8000FF04(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
+s32 fn_8000FF04(s32 table, s32 index, s32 x, s32 y, s32 condition, s32 parameter, s32 flags);
 void fn_800100A4(void);
 void DrawText(s32 index);
 void DrawTextOnCondition(s32 condition);
