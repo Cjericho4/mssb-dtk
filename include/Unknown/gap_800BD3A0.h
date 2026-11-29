@@ -63,6 +63,8 @@ typedef struct Gap800BD3A0Entry {
     /* 0xB0 */ u8 unkB0;
     u8 _padB1[0x2F];
 } Gap800BD3A0Entry;
+struct Gap800BD3A0State;
+typedef void (*ShadowSetupHook)(void** arg, struct Gap800BD3A0State* state);
 typedef struct Gap800BD3A0State {
     /* 0x0 */ u8 drawShadows;
     u8 _pad1[3];
@@ -71,7 +73,7 @@ typedef struct Gap800BD3A0State {
     struct Gap800BD3A0Tlut* tlut; /* 0xC */
     u8 _pad10[0x4];
     /* 0x14 */ Gap800BD3A0Entry* entries;
-    /* 0x18 */ void (*unk18)(void** arg); /* optional hook run by fn_800BE09C */
+    /* 0x18 */ ShadowSetupHook unk18; /* optional hook run by fn_800BE09C */
     /* 0x1C */ Gap800BD3A0Callback callback;
     /* 0x20 */ void (*preCopy)(Gap800BD3A0EntryData* data, s32 arg); /* called before the shadow texture copy */
     u16 boundCount; /* 0x24 */
@@ -161,7 +163,7 @@ void fn_800BEC00(BOOL enable);
 void fn_800BEC30(void);
 void fn_800BF008(void);
 void fn_800BF038(void (*preCopy)(Gap800BD3A0EntryData* data, s32 arg));
-void fn_800BF048(s32 value);
+void fn_800BF048(ShadowSetupHook hook);
 void fn_800BF058(Gap800BD3A0Callback value);
 Gap800BD3A0State* fn_800BF068(void);
 /* A .skn file: three record lists whose pointers are file offsets until SKNLoadFile runs. */
