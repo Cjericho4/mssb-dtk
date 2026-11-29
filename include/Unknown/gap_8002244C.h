@@ -40,6 +40,7 @@ typedef struct Gap8002244CGameSettings {
     u8 _pad20[0x38];
 } Gap8002244CGameSettings;
 extern Gap8002244CGameSettings g_d_GameSettings;
+void* memcpy(void* destination, const void* source, u32 size);
 void fn_800A7568(void);
 void fn_800A6304(void);
 /* disc file descriptor, 16 bytes (see gap_8001E460.h DiskFileDesc) */
@@ -221,7 +222,7 @@ BOOL fn_80023D98(Gap8002244CObj* obj, Gap8002244CVector* out);
 BOOL fn_80023DFC(Gap8002244CObj* obj, Gap8002244CVector* out);
 void fn_80023E48(Gap8002244CObj* obj, Gap8002244CVector* v);
 void fn_80023EEC(Gap8002244CObj* obj, s32 a, s32 b);
-void fn_80023F0C(void);
+s32 fn_80023F0C(TextureHeader* src, TextureHeader* dst, s32 srcX, s32 srcY, s32 width, s32 height, s32 dstX, s32 dstY);
 void gOz_GXSetTexture(s32 mode, s32 fractionBits, s32 normals);
 void fn_80024390(f32 m[3][4], Gap8002244CProjParams* out, s32 type);
 void SetDisplayStateTexture(struct TextureHeader* tex, s32 map, s32 tlut);
