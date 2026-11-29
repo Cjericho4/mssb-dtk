@@ -743,14 +743,47 @@ s32 fn_3_27FF4(s32 idx) {
     return 1;
 }
 
+/* FAKEMATCH: fn_3_27FF4's body again, as an inline for fn_3_2A288. As a wrapper of this inline
+ * fn_3_27FF4 gets its ray and hit stack slots in the other order, so both copies stay. */
+static inline s32 beginWallContact(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    VecSrcDst ray;
+    CollisionStruct hit;
+    f32 len;
+
+    if ((0.0f == f->unk38 && 0.0f == f->unk3C) || f->unk19A < 0) {
+        return 0;
+    }
+    ray.src.x = f->pos[0];
+    ray.dst.y = -lbl_3_data_4930[29];
+    ray.src.y = -lbl_3_data_4930[29];
+    ray.src.z = f->pos[2];
+    ray.dst.x = f->unk38 * lbl_3_data_4930[28] + f->pos[0];
+    ray.dst.z = f->unk3C * lbl_3_data_4930[28] + f->pos[2];
+    if ((checkCollision(&ray, &hit, 0, 0) & 0x7F) != BALL_COLLISION_TYPE_WALL) {
+        return 0;
+    }
+    f->unk207 = 1;
+    FIELDER_PAD(f)->unk_0x1B4 = lbl_3_data_49DC[7];
+    f->unk128 = hit.position.x;
+    FIELDER_PAD(f)->unk_0x12C = lbl_3_data_4930[29];
+    f->unk130 = hit.position.z;
+    f->unk148 = 0.0f;
+    len = dolsqrtf2(hit.normal.x * hit.normal.x + hit.normal.z * hit.normal.z);
+    f->unk140 = hit.normal.x / len;
+    f->unk144 = hit.normal.z / len;
+    f->unk50 = 0.0f;
+    return 1;
+}
+
 // .text:0x00028224 size:0xA84 mapped:0x806672B8
-void fn_3_28224(void) {
-    return;
+s32 fn_3_28224(s32 idx) {
+    return 0;
 }
 
 // .text:0x00028CA8 size:0x14BC mapped:0x80667D3C
-void fn_3_28CA8(void) {
-    return;
+s32 fn_3_28CA8(s32 idx) {
+    return 0;
 }
 
 typedef struct Data47D0 {
@@ -783,8 +816,55 @@ BOOL fn_3_2A164(s32 idx) {
 }
 
 // .text:0x0002A288 size:0x414 mapped:0x8066931C
-void fn_3_2A288(void) {
-    return;
+// Wall interaction check for the controlled (or chasing) fielder once his reaction delay plus
+// 5 frames has passed: by wall-play type (unk_0x1CB) tries the wall catch, the wall contact or
+// the wall jump, then the generic check, and consumes the pending jump request on success.
+s32 fn_3_2A288(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    s32 rosterID = idx;
+
+    if (g_d_GameSettings.minigamesEnabled) {
+        if (idx == 0) {
+            rosterID = g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder];
+        } else {
+            rosterID = g_Minigame.players.fielderRosterIDs[idx - 2];
+        }
+    } else if (idx != g_FieldingLogic.unkB0) {
+        return 0;
+    }
+    if (f->unk1C5 != 0 && FIELDING_TARGET_PAD(g_FieldingLogic.unk8C)->unk_0x4 == 0) {
+        return 0;
+    }
+    if (g_Ball.AtBat_ContactResult == -1) {
+        return 0;
+    }
+    if (g_Ball.framesSinceHit >= f->unk1D2 + 5) {
+        if (f->unk1C5 == 0) {
+            if (FIELDER_PAD(f)->unk_0x1CB == 2) {
+                if (fn_3_28224(idx) != 0) {
+                    g_FieldingLogic.unk8C->unk2 = 0;
+                    fn_3_1682AC(g_hugeAnimStruct.AnimationStructPtrs[rosterID], 1);
+                    return 1;
+                }
+            } else if (FIELDER_PAD(f)->unk_0x1CB == 1) {
+                if (beginWallContact(idx) != 0) {
+                    g_FieldingLogic.unk8C->unk2 = 0;
+                    return 1;
+                }
+            } else if (FIELDER_PAD(f)->unk_0x1CB == 3) {
+                if (fn_3_30214(idx) != 0) {
+                    g_FieldingLogic.unk8C->unk2 = 0;
+                    fn_3_1682AC(g_hugeAnimStruct.AnimationStructPtrs[rosterID], 2);
+                    return 1;
+                }
+            }
+        }
+        if (fn_3_28CA8(idx) != 0) {
+            g_FieldingLogic.unk8C->unk2 = 0;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 // .text:0x0002A69C size:0x63C mapped:0x80669730
