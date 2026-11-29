@@ -1,4 +1,115 @@
 #include "challenge/rep_7BF0.h"
+#pragma pool_data on
+/* The bat simulation editor addresses all of its initialized tables from one base. */
+extern ChallengeScriptData lbl_1_rodata_7C40, lbl_1_rodata_7C4C, lbl_1_rodata_7C64, lbl_1_rodata_7C84;
+extern ChallengeScriptData lbl_1_rodata_7C98, lbl_1_rodata_7CAC, lbl_1_rodata_7CB8, lbl_1_rodata_7CC4;
+extern ChallengeScriptData lbl_1_rodata_7CD0, lbl_1_rodata_7CDC, lbl_1_rodata_7CE8, lbl_1_rodata_7CF4;
+extern ChallengeScriptData lbl_1_rodata_7D00, lbl_1_rodata_7D0C, lbl_1_rodata_7D18, lbl_1_rodata_7D24;
+extern ChallengeScriptData lbl_1_rodata_7D30, lbl_1_rodata_7D3C, lbl_1_rodata_7D48, lbl_1_rodata_7D54;
+extern ChallengeScriptData lbl_1_rodata_7D60, lbl_1_rodata_7D6C, lbl_1_rodata_7D78, lbl_1_rodata_7D84;
+extern ChallengeScriptData lbl_1_rodata_7D90, lbl_1_rodata_7D9C, lbl_1_rodata_7DA8, lbl_1_rodata_7DB4;
+extern ChallengeScriptData lbl_1_rodata_7DC0;
+
+ChallengeScriptGlobals lbl_1_data_11300 = {
+    {150000, 50000, 6250, 12500}, 5000, 500000, 2000000, {0, 0, 0}, {0, 0, 0}, 19, 0, 0
+};
+
+static struct {
+    s32 stiffness, damping, restitution, radiusCap, radiusCut, massCut, speedCap, omegaCap, massCoefficient;
+} batEnvironment = {
+    100000000, 100, 100, 980665, 100, 100, 1000, 314000, 0
+};
+
+static Vec batPreviewCorners[8] = {
+    {-0.5f, -0.5f, -0.5f},
+    {0.5f, -0.5f, -0.5f},
+    {0.5f, 0.5f, -0.5f},
+    {-0.5f, 0.5f, -0.5f},
+    {-0.5f, -0.5f, 0.5f},
+    {0.5f, -0.5f, 0.5f},
+    {0.5f, 0.5f, 0.5f},
+    {-0.5f, 0.5f, 0.5f},
+};
+
+static u32 batPreviewFaceColors[6] = {
+    0xFF0000FF, 0x00FF00FF, 0x0000FFFF, 0xFFFF00FF, 0xFF00FFFF, 0x00FFFFFF
+};
+
+static u32 batPreviewDisplayList[18] = {
+    0x00000000, 0x00000000, 0x80001800, 0x00010002, 0x00030004, 0x01070106,
+    0x01050100, 0x02040205, 0x02010201, 0x03050306, 0x03020302, 0x04060407,
+    0x04030403, 0x05070504, 0x05000500, 0x00000000, 0x00000000, 0x00000000,
+};
+
+static ChallengeScriptData* defaultScriptData = &lbl_1_rodata_7C40;
+ChallengeScriptData* lbl_1_data_11424[3] = {
+    &lbl_1_rodata_7C4C, &lbl_1_rodata_7C64, &lbl_1_rodata_7C84
+};
+
+static ChallengeScriptEntry firstScriptEntries[] = {
+    /* BACK TO PREV MENU */
+    {8, &lbl_1_rodata_7C98, 0, 0, 0, 0, 0, NULL, 0x100, -1, fn_1_28AE0},
+    /* BAT MENU */
+    {8, &lbl_1_rodata_7CAC, 0, 0, 0, 0, 0, NULL, 0x100, 1, fn_1_28AE0},
+    {0},
+};
+
+static ChallengeScriptEntry previewScriptEntries[] = {
+    /* MAIN MENU */
+    {8, &lbl_1_rodata_7C40, 0, 0, 0, 0, 0, NULL, 0x100, 0, fn_1_28AE0},
+    {8, NULL, 0, 0, 0, 0, 0, NULL, 0x700, 0, fn_1_289E0},
+    /* SIM NUM */
+    {0, &lbl_1_rodata_7CB8, 1, 100, 1, 10, 20, &lbl_1_data_11300.mode, 0, 0, NULL},
+    /* LENGTH */
+    {1, &lbl_1_rodata_7CC4, 0, 1000000, 1000, 100, 10000, &lbl_1_data_11300.bounds[0], 0, 0, NULL},
+    /* CENTER */
+    {1, &lbl_1_rodata_7CD0, 0, 1000000, 1000, 100, 10000, &lbl_1_data_11300.bounds[1], 0, 0, NULL},
+    /* RADIUS */
+    {1, &lbl_1_rodata_7CDC, 0, 1000000, 1000, 100, 10000, &lbl_1_data_11300.bounds[2], 0, 0, NULL},
+    /* MASS */
+    {1, &lbl_1_rodata_7CE8, 0, 1000000, 1000, 100, 10000, &lbl_1_data_11300.bounds[3], 0, 0, NULL},
+    /* FIRST POS */
+    {1, &lbl_1_rodata_7CF4, -10000000, 10000000, 1000, 100, 10000, &lbl_1_data_11300.height, 0, 0, NULL},
+    /* FIRST ROT */
+    {1, &lbl_1_rodata_7D00, -18000000, 18000000, 100000, 10000, 1000000, &lbl_1_data_11300.rotation, 0, 0, NULL},
+    /* VEL   X */
+    {1, &lbl_1_rodata_7D0C, -10000000, 10000000, 100, 1000, 10000, &lbl_1_data_11300.position[0], 0, 0, NULL},
+    /* VEL   Y */
+    {1, &lbl_1_rodata_7D18, -10000000, 10000000, 100, 1000, 10000, &lbl_1_data_11300.position[1], 0, 0, NULL},
+    /* VEL   Z */
+    {1, &lbl_1_rodata_7D24, -10000000, 10000000, 100, 1000, 10000, &lbl_1_data_11300.position[2], 0, 0, NULL},
+    /* OMEGA X */
+    {1, &lbl_1_rodata_7D30, -10000000, 10000000, 100, 1000, 10000, &lbl_1_data_11300.normal[0], 0, 0, NULL},
+    /* OMEGA Y */
+    {1, &lbl_1_rodata_7D3C, -10000000, 10000000, 100, 1000, 10000, &lbl_1_data_11300.normal[1], 0, 0, NULL},
+    /* OMEGA Z */
+    {1, &lbl_1_rodata_7D48, -10000000, 10000000, 100, 1000, 10000, &lbl_1_data_11300.normal[2], 0, 0, NULL},
+    /* AIR REG */
+    {1, &lbl_1_rodata_7D54, -10000000, 10000000, 10, 100, 1000, &lbl_1_data_11300.frame, 0, 0, NULL},
+    /* ENV K */
+    {1, &lbl_1_rodata_7D60, -100000000, 100000000, 10000, 100000, 1000000, &batEnvironment.stiffness, 0, 0, NULL},
+    /* ENV D */
+    {1, &lbl_1_rodata_7D6C, -100000000, 100000000, 100, 1000, 10000, &batEnvironment.damping, 0, 0, NULL},
+    /* ENV E */
+    {1, &lbl_1_rodata_7D78, -100000000, 100000000, 10, 100, 1000, &batEnvironment.restitution, 0, 0, NULL},
+    /* ENV MK */
+    {1, &lbl_1_rodata_7D84, 0, 100000000, 1000, 10000, 100000, &batEnvironment.massCoefficient, 0, 0, NULL},
+    /* ENV R CAP */
+    {1, &lbl_1_rodata_7D90, 0, 100000000, 1000, 10000, 100000, &batEnvironment.radiusCap, 0, 0, NULL},
+    /* ENV R CUT */
+    {1, &lbl_1_rodata_7D9C, 0, 100000000, 10, 100, 1000, &batEnvironment.radiusCut, 0, 0, NULL},
+    /* ENV M CUT */
+    {1, &lbl_1_rodata_7DA8, 0, 100000000, 1000, 10000, 100000, &batEnvironment.massCut, 0, 0, NULL},
+    /* ENV S CAP */
+    {1, &lbl_1_rodata_7DB4, 0, 100000000, 100, 1000, 10000, &batEnvironment.speedCap, 0, 0, NULL},
+    /* ENV O CAP */
+    {1, &lbl_1_rodata_7DC0, 0, 100000000, 1000, 10000, 100000, &batEnvironment.omegaCap, 0, 0, NULL},
+    {0},
+};
+
+static ChallengeScriptEntry* previewScripts[] = {firstScriptEntries, previewScriptEntries};
+
+#pragma pool_data off
 
 // .text:0x0002858C size:0x434
 /* Update free-camera orientation, translation and zoom from controller axes. */
@@ -69,14 +180,29 @@ s32 fn_1_289E0(ChallengeScript* script, u16 buttons) {
 }
 
 // .text:0x00028AE0 size:0x154
-void fn_1_28AE0(void) {
-    return;
+s32 fn_1_28AE0(ChallengeScript* script, u16 buttons) {
+    return 0;
 }
 
+#pragma pool_data on
+
 // .text:0x00028C34 size:0xB4
-void fn_1_28C34(void) {
-    return;
+/* Select the preview script, fill its optional first choice, and count the entries. */
+void fn_1_28C34(ChallengeScript* script, s32 mode, ChallengeScriptData* data) {
+    script->data = data != NULL ? data : defaultScriptData;
+    script->kind = 0x10;
+    script->state = 0;
+    script->timer = 0;
+    script->enabled = 1;
+    script->entries = previewScripts[mode];
+    if (mode == 1 && previewScriptEntries[1].data == NULL) {
+        previewScriptEntries[1].data = lbl_1_data_11424[(s8)lbl_1_data_11300.selection];
+    }
+    for (script->count = 0; script->entries[script->count].data != NULL; script->count++) {
+    }
 }
+
+#pragma pool_data off
 
 // .text:0x00028CE8 size:0x374
 void fn_1_28CE8(DrawingSceneStruct* scene) {
