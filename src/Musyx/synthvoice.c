@@ -183,6 +183,21 @@ u32 vidGetInternalId(u32 vid) {
   return 0xffffffff;
 }
 
+// Find the public ID of the voice chain that contains this internal voice.
+u32 vidGetPublicId(u32 internalId) {
+  VID_LIST* entry;
+  u32 id;
+
+  for (entry = vidRoot; entry != NULL; entry = entry->next) {
+    for (id = entry->root; id != 0xFFFFFFFF; id = synthVoice[id & 0xFF].child) {
+      if (id == internalId) {
+        return entry->vid;
+      }
+    }
+  }
+  return 0xFFFFFFFF;
+}
+
 static void voiceInitPrioSort() {
   u32 i;
 
