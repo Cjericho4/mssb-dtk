@@ -184,8 +184,73 @@ void fn_800263FC(void) {
 }
 
 // .text:0x80026998 size:0x4C0
-void fn_80026998(void) {
-    return;
+typedef struct CharacterParticle {
+    struct CharacterParticle* next;
+    ParticleParamsVec pos, velocity, acceleration;
+    u8 _pad28[0x38 - 0x28];
+    f32 width, height;
+    u8 rgba[4];
+    u8 _pad44[4];
+    s16 delay, life;
+    u8 _pad4C, texture;
+    u8 _pad4E[2];
+    f32 scaleStep;
+    s32 alphaStep;
+} CharacterParticle;
+void* memcpy(void* destination, const void* source, u32 length);
+static inline void initCharacterParticles(Gap80032038Obj* obj, ParticleSpawnParams* params) {
+    CharacterParticle* p;
+    obj->resource = params->unk0;
+    p = (CharacterParticle*)obj->chain;
+    do {
+        p->texture = params->texture;
+        p->life = params->duration;
+        p->delay = 0;
+        p->velocity.x = params->velocity.x * params->velocityScale;
+        p->velocity.y = params->velocity.y * params->velocityScale;
+        p->velocity.z = params->velocity.z * params->velocityScale;
+        p->acceleration.x = params->acceleration.x * params->accelerationScale;
+        p->acceleration.y = params->acceleration.y * params->accelerationScale;
+        p->acceleration.z = params->acceleration.z * params->accelerationScale;
+        p->width = p->height = params->unk30;
+        p->rgba[0] = params->color[0];
+        p->rgba[1] = params->color[1];
+        p->rgba[2] = params->color[2];
+        p->rgba[3] = params->startAlpha;
+        memcpy(&p->pos, &params->pos, sizeof(p->pos));
+        p->scaleStep = (params->unk34 - params->unk30) / params->duration;
+        p->alphaStep = (params->endAlpha - params->startAlpha) / params->duration;
+        p = p->next;
+    } while (p);
+}
+
+/* Spawn the character effect with ID 15 or append particles to its existing group. */
+void fn_80026998(struct ParticleSpawnParams* params) {
+    RadialParticleGroup work;
+    Gap80032038Obj* current;
+    Gap80032038Obj* obj;
+    if (params == NULL) return;
+    current = findParticleObject(15);
+    if (current) {
+        obj = takeParticleChain((Gap80032038Obj*)&work, params->count, TRUE);
+        if (obj) {
+            Gap80032038Chain* tail;
+            initCharacterParticles(obj, params);
+            tail = current->chain;
+            if (tail != NULL) {
+                while (tail->next != NULL) {
+                    tail = tail->next;
+                }
+                tail->next = obj->chain;
+            } else {
+                current->chain = obj->chain;
+            }
+            current->count += obj->count;
+        }
+    } else {
+        obj = createParticleObject(fn_800263FC, 128, 0, params->count, TRUE, 15);
+        if (obj) initCharacterParticles(obj, params);
+    }
 }
 
 // .text:0x80026E58 size:0x4A8
