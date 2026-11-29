@@ -1,4 +1,5 @@
 #include "Unknown/gap_80032038.h"
+#include "stl/mem.h"
 
 static inline Gap80032038Obj* takeParticleChain(Gap80032038Obj* obj, s32 count, BOOL exact) {
 #include "Unknown/takeParticleChain.inc"
@@ -46,8 +47,33 @@ void fn_80032064(Gap80032038Vec* position, void* secondaryEffect) {
 }
 
 // .text:0x80032284 size:0x268
-void fn_80032284(void) {
-    return;
+void fn_80032284(Gap80032038Vec* position) {
+    Gap80032038Spawn params;
+    Gap80032038Obj* obj;
+    Gap80032038Chain* particle;
+
+    memcpy(&params, &lbl_800F787C, sizeof(params));
+    params.resource = lbl_803CBD0C;
+    params.alpha = 255;
+    params.size = 500000;
+    params.sizeStep = 700000;
+    params.lifetime = 32;
+    obj = createParticleObject(fn_8002E3DC, 128, 0, 1, TRUE, 7);
+    if (obj != NULL) {
+        obj->resource = params.resource;
+        particle = obj->chain;
+        particle->pos.x = position->x;
+        particle->pos.y = position->y;
+        particle->pos.z = position->z;
+        particle->color = 0xFFFFFF00;
+        ((u8*)&particle->color)[3] = params.alpha;
+        particle->initialAlpha = params.alpha;
+        particle->lifetime = particle->unk4A = params.lifetime;
+        particle->halfLife = params.lifetime / 2;
+        particle->width = particle->height = particle->size = params.size / 100000.0f;
+        particle->sizeStep = params.sizeStep / 100000.0f;
+        particle->texture = params.texture;
+    }
 }
 
 // .text:0x800324EC size:0x3F4
