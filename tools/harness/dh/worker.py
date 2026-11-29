@@ -47,6 +47,7 @@ def start(cfg, state, umap, agent, unit=None, module=None):
                    ["worktree", "add", "-q", "-b", branch, wt, cfg["integration_branch"]]
             common.git(args, cwd=cfg["base_checkout"])
         link_deps(cfg, wt)
+        os.makedirs(os.path.join(wt, ".agent", "units"), exist_ok=True)
         common.write_json(os.path.join(wt, MARKER), {"agent": agent, "unit": unit, "branch": branch})
         exclude = os.path.join(common.common_dir(wt), "info", "exclude")
         os.makedirs(os.path.dirname(exclude), exist_ok=True)
