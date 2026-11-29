@@ -357,13 +357,8 @@ void fn_800A7DB0(void) {
     GXCopyDisp(lbl_803C7420.framebuffer, 1);
 }
 
-// .text:0x800A7E00 size:0x110
-// Sets the video mode: NTSC 480 interlaced with 16 lines of vertical overscan trimmed, then the
-// GX copy source/destination, Y scale, scissor and copy filter that go with it.
-void fn_800A7E00(void) {
-    GXAdjustForOverscan(&GXNtsc480Int, &lbl_803C7420.renderModeObj, 0, 16);
-    lbl_803C7420.renderMode = &lbl_803C7420.renderModeObj;
-    VIConfigure(&lbl_803C7420.renderModeObj);
+static inline void configureDisplayCopy(GXRenderModeObj* mode) {
+    VIConfigure(mode);
     VIFlush();
     VIWaitForRetrace();
     VIWaitForRetrace();
@@ -376,9 +371,22 @@ void fn_800A7E00(void) {
                     lbl_803C7420.renderMode->vfilter);
 }
 
+// .text:0x800A7E00 size:0x110
+// Sets the video mode: NTSC 480 interlaced with 16 lines of vertical overscan trimmed, then the
+// GX copy source/destination, Y scale, scissor and copy filter that go with it.
+void fn_800A7E00(void) {
+    GXAdjustForOverscan(&GXNtsc480Int, &lbl_803C7420.renderModeObj, 0, 16);
+    lbl_803C7420.renderMode = &lbl_803C7420.renderModeObj;
+    configureDisplayCopy(&lbl_803C7420.renderModeObj);
+}
+
 // .text:0x800A7F10 size:0x1D8
-void fn_800A7F10(void) {
-    return;
+void fn_800A7F10(BOOL resetMode) {
+    if (resetMode) {
+        fn_800A7E00();
+    } else {
+        configureDisplayCopy(lbl_803C7420.renderMode);
+    }
 }
 
 // .text:0x800A80E8 size:0x3DC
