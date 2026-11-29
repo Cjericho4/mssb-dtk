@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/GX/GXTypes.h"
+#include "Dolphin/ar.h"
 void AISetStreamVolLeft(u8 volume);
 void AISetStreamVolRight(u8 volume);
 void AISetStreamTrigger(u32 trigger);
@@ -54,10 +55,15 @@ typedef struct Gap800A6870Load {
     Gap800A6870Thread loadThread; /* 0x0, runs fn_800A6900 */
     Gap800A6870Thread thread; /* 0x318, runs fn_800A77A0 */
     Gap800A6870Semaphore semaphore; /* 0x630 */
-    u8 _pad63C[0x90];
+    ARQRequest requests[4];
+    u32 aramBufferEnd;
+    u32 aramCursor;
+    u32 aramStart;
+    u8 requestIndex;
+    u8 _pad6C9[3];
     /* 0x6CC */ struct Gap800A6870Unk8010F420* unk_0x6CC;
     /* 0x6D0 */ s32 unk6D0;
-    u8 _pad6D4[0x4];
+    u32 timeout;
     /* 0x6D8 */ u8 unk6D8;
     u8 _pad6D9[0x3];
     /* 0x6DC */ struct Gap800A6870CommandBlock* block;
@@ -88,9 +94,20 @@ typedef struct Gap800A6870Load {
 extern Gap800A6870Load lbl_803C6CF8;
 typedef struct Gap800A6870Decompressor {
     Gap800A6870Thread thread; /* 0x0 */
-    u8 _pad318[0x44];
+    u8 _pad318[8];
+    Gap800A6870Semaphore semaphore;
+    u8 _pad32C[0x10];
+    u32 outputSize;
+    u8 _pad340[0x14];
+    u32 ringEnd;
+    u8 _pad358[4];
     u8* buffer; /* 0x35C */
-    u8 _pad360[0x8];
+    u8 readyChunks;
+    u8 _pad361[3];
+    s8 error;
+    u8 compression;
+    u8 active;
+    u8 _pad367;
 } Gap800A6870Decompressor;
 extern Gap800A6870Decompressor gDataDecompressorValues;
 void OSCancelThread(Gap800A6870Thread* thread);
@@ -131,8 +148,8 @@ extern Gap800A6870CommandBlock lbl_802EF290;
 BOOL DVDStopStreamAtEndAsync(Gap800A6870CommandBlock* block, void (*callback)(s32 result, Gap800A6870CommandBlock* block));
 
 s32 fn_800A6870(u8 flag, s32 value);
-void fn_800A6890(void);
-void fn_800A68D4(void);
+void fn_800A6890(u32 request);
+void fn_800A68D4(u32 request);
 void* fn_800A6900(void* param);
 void fn_800A6C80(void);
 void fn_800A6D10(u32 count);
@@ -152,7 +169,7 @@ BOOL DVDCancelAsync(struct Gap800A6870CommandBlock* block, void (*callback)(s32 
 void ARQRemoveOwnerRequest(u32 owner);
 void fn_800A76BC(void);
 void* fn_800A77A0(void* param);
-void fn_800A7A80(s32 result);
+void fn_800A7A80(s32 result, Gap800A6870CommandBlock* block);
 void fn_800A7AD4(void);
 typedef struct Gap800A6870TexObj { u32 words[8]; } Gap800A6870TexObj;   /* GXTexObj */
 typedef struct Gap800A6870TlutObj { u32 words[3]; } Gap800A6870TlutObj; /* GXTlutObj */
@@ -291,7 +308,7 @@ typedef struct Gap800A6870LoadMemory {
     u8 _pad2030[0x10];                                 /* rest of the 0x40 bytes follows it  */
 } Gap800A6870LoadMemory;
 extern Gap800A6870LoadMemory lbl_802EAF80;
-typedef struct Gap800A6870Unk8010F420 { u8 _pad0[0x40]; } Gap800A6870Unk8010F420;
+typedef struct Gap800A6870Unk8010F420 { void (*callback[16])(void); } Gap800A6870Unk8010F420;
 extern Gap800A6870Unk8010F420 lbl_8010F420;
 void DVDInit(void);
 BOOL OSCreateThread(Gap800A6870Thread* thread, void* (*func)(void* param), void* param, void* stack,

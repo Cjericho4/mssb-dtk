@@ -13,8 +13,13 @@ challenge/rep_0010.c:
 	.text       start:0x000005EC end:0x00001538
 	.rodata     start:0x00000010 end:0x000000B0
 
+challenge/texture_preview.c:
+	.text       start:0x00001538 end:0x000016A0
+	.data       start:0x00000000 end:0x000000A8
+
 challenge/gap_1538.c:
-	.text       start:0x00001538 end:0x000019AC
+	.text       start:0x000016A0 end:0x000019AC
+	.data       start:0x000001B8 end:0x000001F0
 
 challenge/rep_00B0.c:
 	.text       start:0x000019AC end:0x00004DD8

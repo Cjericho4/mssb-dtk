@@ -28,8 +28,13 @@ void fn_1_11D0(void);
 #include "game/sta_c4.h"
 typedef struct ChallengeQuadTexture { StaC4TexDesc desc; u8 _pad1C[4]; } ChallengeQuadTexture;
 typedef struct ChallengeQuadArchive { u32 count; ChallengeQuadTexture entries[1]; } ChallengeQuadArchive;
+struct ChallengeTextureQuad;
+typedef struct Gap1538Entry {
+    u32 next;
+    void (*draw)(struct ChallengeTextureQuad*);
+} Gap1538Entry;
 typedef struct ChallengeTextureQuad {
-    u8 _pad0[8];
+    Gap1538Entry node;
     ChallengeQuadArchive* archive;
     u32 texture, mode;
     GXColor color;
