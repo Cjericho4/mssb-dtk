@@ -1713,8 +1713,69 @@ void fn_3_31C50(void) {
 }
 
 // .text:0x00032090 size:0x314 mapped:0x80671124
+/* Local view of the throw-windup table owned by rep_18E8.c (FielderThrowEntry there; the type is
+ * not in a header yet). Row 1 is for fielders with the quick-throw ability. */
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+} FielderThrowFrames;
+extern FielderThrowFrames lbl_3_data_4900[2];
+
+// Sets up a pickoff / steal play: refreshes each fielder's angle and distance from home, stops
+// the ball, and gives it to the catcher (pickOffLoc 5) or the pitcher, who throws to that base.
 void fn_3_32090(void) {
-    return;
+    s32 i;
+    s32 a;
+    BOOL quick;
+
+    for (i = 0; i < 9; i++) {
+        if (i == 1) {
+            g_Fielders[i].unk182 = 0x400;
+        } else if (g_Fielders[i].pos[0] == 0.0f) {
+            g_Fielders[i].unk182 = 0x400;
+        } else {
+            a = 2048.0f * (f32)atan2(g_Fielders[i].pos[2], g_Fielders[i].pos[0]) / 3.1415927f;
+            if (a < 0) {
+                a += 0x800;
+            }
+            g_Fielders[i].unk182 = a;
+        }
+        g_Fielders[i].unk70 = dolsqrtf2(g_Fielders[i].pos[0] * g_Fielders[i].pos[0] +
+                                        g_Fielders[i].pos[2] * g_Fielders[i].pos[2]);
+    }
+    fn_3_31C50();
+    g_Ball.physicsSubstruct.velocity.x = 0.0f;
+    g_Ball.physicsSubstruct.velocity.y = 0.0f;
+    g_Ball.physicsSubstruct.velocity.z = 0.0f;
+    g_Ball.physicsSubstruct.acceleration.x = 0.0f;
+    g_Ball.physicsSubstruct.acceleration.y = 0.0f;
+    g_Ball.physicsSubstruct.acceleration.z = 0.0f;
+    g_Ball.ballState = 1;
+    g_Ball.AtBat_ContactResult = 2;
+    g_Ball.fielderAboutToGetBall_hasBall = 0;
+    g_Ball.fielderBeingThrownTo = -1;
+    g_Ball.ballIsLooseInd_unused = 0;
+    g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 0;
+    if (g_FieldingLogic._107 == 1 || g_FieldingLogic._107 == 2) {
+        g_Ball.numberOfThrowsDuringPlay = 1;
+    }
+    if (g_Pitcher.pickOffLoc == 5) {
+        g_Ball.AtBat_Contact_BallPos.x = g_Fielders[1].pos[0];
+        g_Ball.AtBat_Contact_BallPos.y = g_Fielders[1].pos[1];
+        g_Ball.AtBat_Contact_BallPos.z = g_Fielders[1].pos[2];
+        g_Ball.fielderWBallIndex = 1;
+    } else {
+        g_Ball.AtBat_Contact_BallPos.x = g_Fielders[0].pos[0];
+        g_Ball.AtBat_Contact_BallPos.y = g_Fielders[0].pos[1];
+        g_Ball.AtBat_Contact_BallPos.z = g_Fielders[0].pos[2];
+        g_Ball.fielderWBallIndex = 0;
+        if (g_Pitcher.pickOffLoc >= 1 && g_Pitcher.pickOffLoc <= 3) {
+            g_FieldingLogic.unkC4 = g_Pitcher.pickOffLoc;
+        }
+        quick = checkFieldingStat(g_GameLogic.teamFielding, g_Fielders[0].unk178, FIELDING_ABILITY_QUICK_THROW);
+        g_Fielders[0].unk215 = lbl_3_data_4900[quick].unk2;
+    }
 }
 
 // .text:0x000323A4 size:0x450 mapped:0x80671438
