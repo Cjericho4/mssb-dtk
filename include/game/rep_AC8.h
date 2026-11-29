@@ -226,8 +226,8 @@ void fn_3_530EC(int index);
 int fn_3_53130(s32 temp);
 void fn_3_5372C(s32 fielderIdx);
 typedef struct FielderActionEntry {
-    s32 unk0;
-    s32 unk4;
+    /* 0x0 */ s32 unk0; /* value for g_FieldingLogic.unk_F8[idx] when >= 0 */
+    /* 0x4 */ void (*update)(s32 fielderIdx); /* per-frame handler of the action (fn_3_57144) */
 } FielderActionEntry; // size: 0x8
 
 typedef union {

@@ -2536,7 +2536,7 @@ void fn_3_3B370(void) {
 // .text:0x0003B764 size:0x238 mapped:0x8067A7F8
 // Decides whether the chasing fielder is about to take the ball (close enough to its next
 // position and nearer home than its limit) and, if so, clears the loose-ball state.
-void fn_3_3B764(void) {
+static inline void updateBallTaker(void) {
     Fielder* f = &g_Fielders[g_FieldingLogic.unkB0];
 
     if (g_FieldingLogic.unkC4 >= 0) {
@@ -2570,6 +2570,10 @@ void fn_3_3B764(void) {
         g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 0;
         g_Ball.fielderBeingThrownTo = -1;
     }
+}
+
+void fn_3_3B764(void) {
+    updateBallTaker();
 }
 
 // .text:0x0003B99C size:0x48 mapped:0x8067AA30
@@ -5305,8 +5309,38 @@ void fn_3_55EEC(s32 fielderIdx) {
 }
 
 // .text:0x00057144 size:0x344 mapped:0x806961D8
+// Per-frame fielder AI: runs each fielder's control and current action handler, then either
+// the CPU fielding logic or the human ball-taker check, and after frame 5 the base coverage.
 void fn_3_57144(void) {
-    return;
+    s32 i;
+
+    if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] != 0 &&
+        g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow == 20) {
+        fn_3_4197C(1);
+    }
+    if (g_FieldingLogic.unk123 != 0 && g_Ball.AtBat_ContactResult != 0) {
+        g_FieldingLogic.unk123 = 0;
+    }
+    if (g_FieldingLogic._pad124 != 0) {
+        g_FieldingLogic._pad124--;
+    }
+    fn_3_51220();
+    for (i = 0; i < 9; i++) {
+        fn_3_55EEC(i);
+        lbl_3_data_3C40.actions[g_Fielders[i].unk1D3].update(i);
+        fn_3_55CC4(i);
+    }
+    if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] != 0) {
+        fn_3_4EBC4();
+    } else {
+        updateBallTaker();
+    }
+    if (g_Ball.framesSinceHit > 5) {
+        fn_3_45E98();
+        fn_3_4BA0C();
+        fn_3_49F3C();
+    }
+    fn_3_55918();
 }
 
 // .text:0x00057488 size:0x22C mapped:0x8069651C
