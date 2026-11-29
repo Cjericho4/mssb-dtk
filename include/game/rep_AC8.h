@@ -15,13 +15,17 @@ typedef struct FielderPadView {
     /* 0x12C */ f32 unk_0x12C;
     u8 _pad130[0x17A - 0x130];
     /* 0x17A */ s16 unk_0x17A;
-    u8 _pad17C[0x1A6 - 0x17C];
+    u8 _pad17C[0x192 - 0x17C];
+    /* 0x192 */ s16 unk_0x192;
+    u8 _pad194[0x1A6 - 0x194];
     /* 0x1A6 */ s16 unk_0x1A6;
     u8 _pad1A8[0x1B4 - 0x1A8];
     /* 0x1B4 */ s16 unk_0x1B4;
     u8 _pad1B6[0x1EA - 0x1B6];
     /* 0x1EA */ u8 unk_0x1EA;
-    u8 _pad1EB[0x217 - 0x1EB];
+    u8 _pad1EB[0x200 - 0x1EB];
+    /* 0x200 */ u8 unk_0x200;
+    u8 _pad201[0x217 - 0x201];
     /* 0x217 */ u8 unk_0x217;
 } FielderPadView;
 #define FIELDER_PAD(f) ((FielderPadView*)(f))
@@ -30,10 +34,22 @@ typedef struct FielderPadView {
 typedef struct FieldingLogicPadView {
     u8 _pad0[0xDA];
     /* 0x0DA */ s16 unk_0xDA; /* frames until the fielding side may be reassigned (fn_3_39EB0) */
-    u8 _padDC[0x124 - 0xDC];
+    u8 _padDC[0xF0 - 0xDC];
+    /* 0x0F0 */ s16 unk_0xF0; /* frames since the last throw while unkC4 is set (fn_3_55918) */
+    u8 _padF2[0x124 - 0xF2];
     /* 0x124 */ u8 unk_0x124; /* frame countdown (fn_3_57144) */
+    u8 _pad125[0x12B - 0x125];
+    /* 0x12B */ u8 unk_0x12B; /* countdown while the ball holder's unk1F5 is negative */
 } FieldingLogicPadView;
 #define FIELDING_LOGIC_PAD ((FieldingLogicPadView*)&g_FieldingLogic)
+
+/* Local view of FieldingTarget (owner: include/game/UnknownHomes_Game.h), which pads 3..5. */
+typedef struct FieldingTargetPadView {
+    u8 _pad0[3];
+    /* 0x3 */ u8 unk_0x3;
+    /* 0x4 */ u8 unk_0x4;
+} FieldingTargetPadView;
+#define FIELDING_TARGET_PAD(t) ((FieldingTargetPadView*)(t))
 
 /* Local view of MiniGameStruct (owner: include/game/UnknownHomes_Game.h): 0x19D0 is used as a
  * byte flag by fn_3_2CBE0; the shared struct types it s16. */
@@ -86,7 +102,7 @@ void fn_3_2DDB4(void);
 void fn_3_2E41C(void);
 void fn_3_2E87C(void);
 void fn_3_2EA24(void);
-void fn_3_2EA88(s32 idx);
+void fn_3_2EA88(s32 slot);
 void fn_3_2EEC4(s32 idx);
 void fn_3_2F484(void);
 void fn_3_2F574(s32 fielderIdx);
@@ -226,7 +242,7 @@ void fn_3_4E638(void);
 void fn_3_4EBC4(void);
 void fn_3_4EFC8(void);
 void fn_3_4F504(void);
-void fn_3_4FB34(void);
+void fn_3_4FB34(s32 idx);
 void fn_3_50898(void);
 void fn_3_50C20(s32 fielderIdx, f32* x, f32* z);
 void fn_3_50DD8(s32 fielderIdx, f32* x, f32* z, s32 arg3);
@@ -275,6 +291,7 @@ extern VecXZ lbl_3_data_44B4[11];
 extern f32 lbl_3_data_4780[5];
 extern VecXZ lbl_3_data_18984[3];
 extern u8 lbl_3_data_48F8[];
+extern s16 lbl_3_data_4924; /* latest frames-until-landing at which a fly ball catch is still set up */
 extern s16 lbl_3_data_1C3C[2]; /* [1]: frames of head start a fielder needs on the ball */
 extern s16 lbl_3_data_49DC[44];
 extern f32 lbl_3_data_4930[43];
@@ -301,7 +318,7 @@ void fn_3_55CC4(s32 idx);
 void fn_3_55EEC(s32 fielderIdx);
 void fn_3_57144(void);
 void fn_3_57488(void);
-void fn_3_576B4(s16 idx);
+void fn_3_576B4(s32 idx);
 void fn_3_57A14(void);
 void fn_3_57BB4(void);
 void fn_3_583B8(void);
