@@ -83,6 +83,7 @@ void inpSetGlobalMIDIDirtyFlag(u8 chan, u8 midiSet, s32 flag) {
   inpGlobalMIDIDirtyFlags[midiSet][chan] |= flag;
 }
 
+// Update pitch range or the selected filter boundary on this channel and its voices.
 void inpSetRPNHi(u8 set, u8 channel, u8 value) {
   u16 rpn;  // r28
   u32 i;    // r31
@@ -99,6 +100,28 @@ void inpSetRPNHi(u8 set, u8 channel, u8 value) {
         synthVoice[i].pbUpperKeyRange = range;
         synthVoice[i].pbLowerKeyRange = range;
       }
+    }
+    break;
+  case 0x7f7d:
+    {
+    u32 frequency = (inpChannelDefaults[set][channel].lpfLowerFrqBoundary & 0x1FF) | ((u32)value << 9);
+    inpChannelDefaults[set][channel].lpfLowerFrqBoundary = frequency;
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+        synthVoice[i].lpfLowerFrqBoundary = frequency;
+      }
+    }
+    }
+    break;
+  case 0x7f7e:
+    {
+    u32 frequency = (inpChannelDefaults[set][channel].lpfUpperFrqBoundary & 0x1FF) | ((u32)value << 9);
+    inpChannelDefaults[set][channel].lpfUpperFrqBoundary = frequency;
+    for (i = 0; i < synthInfo.voiceNum; ++i) {
+      if (set == synthVoice[i].midiSet && channel == synthVoice[i].midi) {
+        synthVoice[i].lpfUpperFrqBoundary = frequency;
+      }
+    }
     }
     break;
   default:
