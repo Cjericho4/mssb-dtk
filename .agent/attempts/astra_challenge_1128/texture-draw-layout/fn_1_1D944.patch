@@ -1,0 +1,78 @@
+diff --git a/src/challenge/rep_7730.c b/src/challenge/rep_7730.c
+index d969e248..52493c2a 100644
+--- a/src/challenge/rep_7730.c
++++ b/src/challenge/rep_7730.c
+@@ -52,11 +52,6 @@ void fn_1_1D694(ChallengeTextureDraw* draw) {
+     return;
+ }
+ 
+-// .text:0x0001D944 size:0x110
+-void fn_1_1D944(void) {
+-    return;
+-}
+-
+ // .text:0x0001DA54 size:0x290
+ typedef struct ChallengeTextureEntry { StaC4TexDesc desc; u8 _pad1C[4]; } ChallengeTextureEntry;
+ STATIC_ASSERT(sizeof(ChallengeTextureEntry) == 0x20);
+@@ -67,11 +62,41 @@ typedef struct ChallengeTextureEditScene {
+     u8 _pad4[0x10];
+     ChallengeTextureFile* file;
+     ChallengeTextureArchive* texture;
+-    u16 settings[6];
++    u16 frameCount, frame, ticks, framePeriod;
++    u16 x, y;
+     u16 mode;
+     u8 _pad2A[2];
+     ChallengeTextureEntry* copy;
+ } ChallengeTextureEditScene;
++typedef union Gap800A6870PoolNode Gap800A6870PoolNode;
++void fn_800A7D4C(s32 index, Gap800A6870PoolNode* node);
++
++/* Advance the texture animation and enqueue the active draw record. */
++void fn_1_1D944(void) {
++    ChallengeTextureEditScene* scene = (ChallengeTextureEditScene*)lbl_803CC1B8;
++    ChallengeTextureDraw* draw;
++    ChallengeTextureEntry* frame;
++    if (lbl_803C77B8.held & 0x200) {
++        fn_800AD038(lbl_80366158.unk8);
++        lbl_803CC1B8->currentDrawingItem->loadingState = 1;
++        fn_800B0A14_removeQueue();
++        return;
++    }
++    if (--scene->ticks == 0) {
++        scene->ticks = scene->framePeriod;
++        scene->frame = (scene->frame + 1) % scene->frameCount;
++    }
++    frame = &scene->texture->entries[scene->mode + scene->frame];
++    draw = &lbl_1_data_107E4[lbl_803CBBC0];
++    draw->frame = frame;
++    draw->x = scene->x;
++    draw->y = scene->y;
++    draw->enabled = 1;
++    draw->tiles = lbl_1_data_107C4[0];
++    draw->copy = scene->copy;
++    fn_800A7D4C(0, (Gap800A6870PoolNode*)draw);
++}
++
+ /* Match the conversion API without importing unrelated conflicting declarations. */
+ typedef struct Gap8000B9C8Texture Gap8000B9C8Texture;
+ void convertTextureHeader(Gap8000B9C8Texture* texture);
+@@ -83,12 +108,12 @@ void fn_1_1DA54(void) {
+         scene->texture = (ChallengeTextureArchive*)((u8*)scene->file + scene->file->textureOffset);
+         convertTextureHeader((Gap8000B9C8Texture*)scene->texture);
+         scene->mode = 2;
+-        scene->settings[0] = 3;
+-        scene->settings[1] = 0;
+-        scene->settings[3] = 3;
+-        scene->settings[2] = 3;
+-        scene->settings[4] = 0;
+-        scene->settings[5] = 0;
++        scene->frameCount = 3;
++        scene->frame = 0;
++        scene->framePeriod = 3;
++        scene->ticks = 3;
++        scene->x = 0;
++        scene->y = 0;
+         scene->copy = _OSAllocFromHeap(0x20, sizeof(ChallengeTextureEntry));
+         memcpy(scene->copy, &scene->texture->entries[2], sizeof(ChallengeTextureEntry));
+         if (scene->copy->desc.tlut != NULL) {
