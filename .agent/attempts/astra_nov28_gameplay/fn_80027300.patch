@@ -1,0 +1,202 @@
+diff --git a/include/Unknown/gap_80025DDC.h b/include/Unknown/gap_80025DDC.h
+index 88cd9500..a3ece2b5 100644
+--- a/include/Unknown/gap_80025DDC.h
++++ b/include/Unknown/gap_80025DDC.h
+@@ -2,6 +2,7 @@
+ #define __UNKNOWN_gap_80025DDC_H_
+ 
+ #include "mssbTypes.h"
++#include "game/particlePool.h"
+ 
+ typedef struct ItemKeyRecord {
+     u8 _pad0[8];
+@@ -69,12 +70,33 @@ typedef struct ItemAnimationSelector {
+ } ItemAnimationSelector;
+ void fn_80025EEC(ItemAnimationSelector* selector, s32 category, s32 animation);
+ void fn_80025FFC(struct ItemAnimationArchive* archive, ItemAnimationSelector* selector);
++typedef struct RadialParticleSettings {
++    void* texture;
++    s32 textureIndex, count, speed, minLife, maxLife, minPhase, maxPhase;
++    s32 minScale, maxScale, minRate, maxRate, style, step, limit;
++    u32 color;
++} RadialParticleSettings;
++typedef struct RadialParticleGroup {
++    Gap80032038Obj pool;
++    void* userData;
++    f32 scale;
++    s16 textureIndex;
++    u8 _pad22[0x60 - 0x22];
++} RadialParticleGroup;
++typedef struct RadialParticle {
++    struct RadialParticle* next;
++    Gap80032038Vec pos;
++    f32 scale, rate, speed;
++    u32 color;
++    s16 life, initialLife, phase, step, limit;
++    u8 style;
++} RadialParticle;
+ void fn_80026130(void);
+ void fn_80026134(void);
+ void fn_800263FC(void);
+ void fn_80026998(void);
+ void fn_80026E58(void);
+-void fn_80027300(void);
++void fn_80027300(RadialParticleGroup* group, Gap80032038Vec* origin, void* userData, RadialParticleSettings* config, f32 radius);
+ void fn_80027674(void);
+ 
+ #endif // !__UNKNOWN_gap_80025DDC_H_
+diff --git a/include/Unknown/gap_80032038.h b/include/Unknown/gap_80032038.h
+index 74b8858c..69ce4720 100644
+--- a/include/Unknown/gap_80032038.h
++++ b/include/Unknown/gap_80032038.h
+@@ -2,41 +2,7 @@
+ #define __UNKNOWN_gap_80032038_H_
+ 
+ #include "mssbTypes.h"
+-typedef struct Gap80032038Vec { f32 x, y, z; } Gap80032038Vec;
+-/* One element of an object's chain (a particle / sprite record). */
+-typedef struct Gap80032038Chain {
+-    /* 0x00 */ struct Gap80032038Chain* next;
+-    /* 0x04 */ Gap80032038Vec pos;
+-    u8 _pad10[0x30];
+-    /* 0x40 */ u32 color; /* RGBA */
+-    u8 _pad44[0x4];
+-    /* 0x48 */ s16 unk48; /* depth-sorted only while <= 0 */
+-    /* 0x4A */ s16 unk4A; /* depth-sorted only while non-zero */
+-    u8 _pad4C;
+-    /* 0x4D */ u8 texture; /* index in the object's texture archive */
+-    /* 0x4E */ u8 uvBase;  /* first of its four corners in lbl_800F7860 */
+-    u8 _pad4F[0x11];
+-} Gap80032038Chain;
+-STATIC_ASSERT(sizeof(Gap80032038Chain) == 0x60);
+-extern Gap80032038Chain* lbl_803CBC74;
+-typedef struct Gap80032038Obj {
+-    /* 0x00 */ struct Gap80032038Obj* prev;
+-    /* 0x04 */ struct Gap80032038Obj* next;
+-    /* 0x08 */ u32 active;
+-    /* 0x0C */ Gap80032038Chain* chain;
+-    /* 0x10 */ u8 _pad10[0x4];
+-    /* 0x14 */ u16 unk14 : 4;
+-    /* 0x14 */ u16 count : 12;
+-    /* 0x16 */ u8 unk16;
+-    /* 0x17 */ u8 flag : 1;
+-    /* 0x17 */ u8 id : 7;
+-} Gap80032038Obj;
+-typedef struct Gap80032038ObjList {
+-    /* 0x0 */ u32 unk0;
+-    /* 0x4 */ Gap80032038Obj* next;
+-} Gap80032038ObjList;
+-extern Gap80032038ObjList lbl_803CBC84;
+-extern Gap80032038Obj* lbl_803CBC80;
++#include "game/particlePool.h"
+ extern f32 lbl_8017ED68[];
+ typedef struct Gap80032038SortEntry {
+     u32 unk0;
+diff --git a/include/game/particlePool.h b/include/game/particlePool.h
+new file mode 100644
+index 00000000..75448726
+--- /dev/null
++++ b/include/game/particlePool.h
+@@ -0,0 +1,42 @@
++#ifndef GAME_PARTICLE_POOL_H
++#define GAME_PARTICLE_POOL_H
++
++#include "mssbTypes.h"
++
++typedef struct Gap80032038Vec { f32 x, y, z; } Gap80032038Vec;
++/* One element of an object's chain (a particle / sprite record). */
++typedef struct Gap80032038Chain {
++    /* 0x00 */ struct Gap80032038Chain* next;
++    /* 0x04 */ Gap80032038Vec pos;
++    u8 _pad10[0x30];
++    /* 0x40 */ u32 color; /* RGBA */
++    u8 _pad44[0x4];
++    /* 0x48 */ s16 unk48; /* depth-sorted only while <= 0 */
++    /* 0x4A */ s16 unk4A; /* depth-sorted only while non-zero */
++    u8 _pad4C;
++    /* 0x4D */ u8 texture; /* index in the object's texture archive */
++    /* 0x4E */ u8 uvBase;  /* first of its four corners in lbl_800F7860 */
++    u8 _pad4F[0x11];
++} Gap80032038Chain;
++STATIC_ASSERT(sizeof(Gap80032038Chain) == 0x60);
++extern Gap80032038Chain* lbl_803CBC74;
++typedef struct Gap80032038Obj {
++    /* 0x00 */ struct Gap80032038Obj* prev;
++    /* 0x04 */ struct Gap80032038Obj* next;
++    /* 0x08 */ u32 active;
++    /* 0x0C */ Gap80032038Chain* chain;
++    /* 0x10 */ u8 _pad10[0x4];
++    /* 0x14 */ u16 unk14 : 4;
++    /* 0x14 */ u16 count : 12;
++    /* 0x16 */ u8 unk16;
++    /* 0x17 */ u8 flag : 1;
++    /* 0x17 */ u8 id : 7;
++} Gap80032038Obj;
++typedef struct Gap80032038ObjList {
++    /* 0x0 */ u32 unk0;
++    /* 0x4 */ Gap80032038Obj* next;
++} Gap80032038ObjList;
++extern Gap80032038ObjList lbl_803CBC84;
++extern Gap80032038Obj* lbl_803CBC80;
++
++#endif
+diff --git a/src/Unknown/gap_80025DDC.c b/src/Unknown/gap_80025DDC.c
+index 0fe4409d..a1521674 100644
+--- a/src/Unknown/gap_80025DDC.c
++++ b/src/Unknown/gap_80025DDC.c
+@@ -127,8 +127,53 @@ void fn_80026E58(void) {
+ }
+ 
+ // .text:0x80027300 size:0x374
+-void fn_80027300(void) {
+-    return;
++f64 sqrt(f64);
++s32 rand(void);
++void fn_800332B8(s32 mode, Gap80032038Vec* position, f32 yawMin, f32 yawMax, f32 pitchMin, f32 pitchMax);
++void PSVECScale(Gap80032038Vec* a, Gap80032038Vec* b, f32 scale);
++void PSVECAdd(Gap80032038Vec* a, Gap80032038Vec* b, Gap80032038Vec* out);
++
++/* Place a burst of particles in angular bands around the emitter's origin. */
++void fn_80027300(RadialParticleGroup* group, Gap80032038Vec* origin, void* userData, RadialParticleSettings* config, f32 radius) {
++    RadialParticle* p;
++    s32 lifeRange, phaseRange;
++    f32 angleStep, yaw, pitch, minScale, scaleRange, minRate, rateRange, speed;
++    *(void**)group->pool._pad10 = config->texture;
++    group->scale = 1.0f;
++    group->textureIndex = config->textureIndex;
++    group->userData = userData;
++    p = (RadialParticle*)group->pool.chain;
++    angleStep = 360.0f / (s32)(f32)sqrt((f64)config->count);
++    minScale = config->minScale / 100000.0f;
++    scaleRange = config->maxScale / 100000.0f - minScale;
++    minRate = config->minRate / 100000.0f;
++    rateRange = config->maxRate / 100000.0f - minRate;
++    speed = config->speed / 100000.0f;
++    lifeRange = config->maxLife - config->minLife;
++    phaseRange = config->maxPhase - config->minPhase;
++    yaw = pitch = -180.0f;
++    do {
++        fn_800332B8(0, &p->pos, yaw, yaw + angleStep, pitch, pitch + angleStep);
++        yaw += angleStep;
++        if (yaw >= 180.0f) {
++            pitch += angleStep;
++            yaw -= 360.0f;
++            if (pitch >= 180.0f) pitch -= 360.0f;
++        }
++        PSVECScale(&p->pos, &p->pos, radius);
++        PSVECAdd(origin, &p->pos, &p->pos);
++        p->scale = minScale + scaleRange * rand() / 32767.0f;
++        p->rate = minRate + rateRange * rand() / 32767.0f;
++        p->speed = speed;
++        p->color = config->color;
++        p->life = p->initialLife = config->minLife + (lifeRange * rand()) / 32767;
++        p->phase = config->minPhase + (phaseRange * rand()) / 32767;
++        p->style = config->style;
++        p->step = config->step;
++        p->limit = config->limit;
++        p->color = config->color;
++        p = p->next;
++    } while (p);
+ }
+ 
+ // .text:0x80027674 size:0x2A4

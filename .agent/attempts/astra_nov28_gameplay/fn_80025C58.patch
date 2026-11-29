@@ -1,0 +1,122 @@
+diff --git a/include/Unknown/gap_8002244C.h b/include/Unknown/gap_8002244C.h
+index e13764d5..05479c81 100644
+--- a/include/Unknown/gap_8002244C.h
++++ b/include/Unknown/gap_8002244C.h
+@@ -9,6 +9,7 @@
+ #include "Dolphin/mtx.h"
+ #include "Dolphin/os.h"
+ #include "C3/actor.h"
++#include "Unknown/gap_80025DDC.h"
+ 
+ 
+ 
+@@ -272,6 +273,6 @@ typedef struct Gap8002244CKeyAnimation {
+ u32 fn_80024D2C(Gap8002244CKeyAnimation* animation);
+ BOOL fn_80024DB0(Gap8002244CKeyAnimation* animation);
+ void fn_80024FA4(void);
+-void fn_80025C58(void);
++void fn_80025C58(ItemAnimationArchive* archive, Gap8002244CActorSlot* slot);
+ 
+ #endif // !__UNKNOWN_gap_8002244C_H_
+diff --git a/include/Unknown/gap_80025DDC.h b/include/Unknown/gap_80025DDC.h
+index 88cd9500..b7a1241c 100644
+--- a/include/Unknown/gap_80025DDC.h
++++ b/include/Unknown/gap_80025DDC.h
+@@ -15,7 +15,11 @@ typedef struct ItemKeyGroup {
+     ItemKeyRecord* records;
+ } ItemKeyGroup;
+ typedef struct ItemAnimationChannel {
+-    u8 _pad0[0xC];
++    u16 index;
++    u8 type;
++    u8 format;
++    u32* target;
++    u32 original;
+     u8* data;
+ } ItemAnimationChannel;
+ typedef struct ItemAnimationArchive {
+diff --git a/src/Unknown/gap_8002244C.c b/src/Unknown/gap_8002244C.c
+index a00662af..112f3860 100644
+--- a/src/Unknown/gap_8002244C.c
++++ b/src/Unknown/gap_8002244C.c
+@@ -1,4 +1,5 @@
+ #include "Unknown/gap_8002244C.h"
++#include "C3/skinning.h"
+ #include "Dolphin/gx.h"
+ 
+ OSThread* GXGetCurrentGXThread(void);
+@@ -967,6 +968,72 @@ void fn_80024FA4(void) {
+ }
+ 
+ // .text:0x80025C58 size:0x184
+-void fn_80025C58(void) {
+-    return;
++/* Point each item-animation channel at the actor array that the keys replace. */
++void fn_80025C58(ItemAnimationArchive* archive, Gap8002244CActorSlot* slot) {
++    ActGeoPalette* palette;
++    SKAccList* accumulated;
++    u32* skinTarget;
++    u32 skinSource;
++    u32* target;
++    u32 source;
++    ItemAnimationChannel* channel;
++    s32 i;
++    if (archive->channels != NULL) {
++        GameActor* actor;
++        sHdr* skin;
++        archive->owner = slot;
++        actor = slot->actor;
++        skin = (sHdr*)actor->skHeader;
++        palette = actor->pal;
++        if (skin == NULL) {
++            accumulated = NULL;
++            skinSource = (u32)accumulated;
++        } else {
++            if (skin->sk1ListArray != NULL) {
++                skinTarget = (u32*)&skin->sk1ListArray->vertSrc;
++                skinSource = *skinTarget;
++            } else if (skin->sk2ListArray != NULL) {
++                skinTarget = (u32*)&skin->sk2ListArray->vertSrc;
++                skinSource = *skinTarget;
++            } else {
++                skinTarget = NULL;
++                skinSource = 0;
++            }
++            accumulated = skin->skAccListArray;
++        }
++        channel = archive->channels;
++        for (i = 0; i < archive->channelCount; ++i, ++channel) {
++            s32 kind = channel->type & 0x7F;
++            u32 format = channel->format >> 4;
++            switch (kind) {
++            case 0:
++                target = (u32*)&accumulated[channel->index].vertSrc;
++                source = *target;
++                break;
++            case 1:
++                if (format == 6) {
++                    target = skinTarget;
++                    source = skinSource;
++                } else {
++                    target = &palette->descriptorArray[channel->index].layout->positionData->positionArray;
++                    source = *target;
++                }
++                break;
++            case 2:
++                target = &palette->descriptorArray[channel->index].layout->lightingData->normalArray;
++                source = *target;
++                break;
++            case 3:
++                target = (u32*)palette->descriptorArray[channel->index].layout->colorData;
++                source = *target;
++                break;
++            case 4: case 5: case 6: case 7:
++                target = (u32*)(palette->descriptorArray[channel->index].layout->textureData + (kind - 4) * 0x10);
++                source = *target;
++                break;
++            }
++            channel->target = target;
++            channel->original = source;
++        }
++    }
+ }
