@@ -1,0 +1,160 @@
+diff --git a/include/Unknown/gap_800BD3A0.h b/include/Unknown/gap_800BD3A0.h
+index 9c5dd268..a5654055 100644
+--- a/include/Unknown/gap_800BD3A0.h
++++ b/include/Unknown/gap_800BD3A0.h
+@@ -3,6 +3,7 @@
+ 
+ #include "mssbTypes.h"
+ #include "Dolphin/mtx.h"
++#include "Dolphin/GX/GXTexture.h"
+ typedef struct Gap800BD3A0Color {
+     u8 r, g, b, a;
+ } Gap800BD3A0Color;
+@@ -57,7 +58,11 @@ void fn_800B3F20(Gap800BD3A0ActorObj* obj);
+ void fn_800B313C(Gap800BD3A0ActorObj* obj);
+ typedef void (*Gap800BD3A0Callback)(Gap800BD3A0Model* model, Gap800BD3A0EntryData* data);
+ typedef struct Gap800BD3A0Entry {
+-    u8 _pad0[0x34];
++    /* 0x00 */ Vec eye;
++    /* 0x0C */ Vec up;
++    /* 0x18 */ Vec target;
++    /* 0x24 */ f32 unk24, unk28;
++    /* 0x2C */ f32 nearZ, farZ;
+     /* 0x34 */ Vec direction;
+     /* 0x40 */ Gap800BD3A0EntryData data;
+     /* 0xB0 */ u8 unkB0;
+@@ -67,11 +72,12 @@ struct Gap800BD3A0State;
+ typedef void (*ShadowSetupHook)(void** arg, struct Gap800BD3A0State* state);
+ typedef struct Gap800BD3A0State {
+     /* 0x0 */ u8 drawShadows;
+-    u8 _pad1[3];
++    u8 count;
++    u8 _pad2[2];
+     void** texBuffer; /* 0x04 */
+-    s32 unk_0x08;
+-    struct Gap800BD3A0Tlut* tlut; /* 0xC */
+-    u8 _pad10[0x4];
++    GXTexObj* texObjects;
++    GXTlutObj* tlut; /* 0x0C */
++    u16* palette;    /* 0x10 */
+     /* 0x14 */ Gap800BD3A0Entry* entries;
+     /* 0x18 */ ShadowSetupHook unk18; /* optional hook run by fn_800BE09C */
+     /* 0x1C */ Gap800BD3A0Callback callback;
+@@ -160,7 +166,7 @@ u8 GetDrawShadows(void);
+ void DrawShadows(u8 enable);
+ void fn_800BEBCC(u8 index, Vec direction);
+ void fn_800BEC00(BOOL enable);
+-void fn_800BEC30(void);
++void fn_800BEC30(u8 count);
+ void fn_800BF008(void);
+ void fn_800BF038(void (*preCopy)(Gap800BD3A0EntryData* data, s32 arg));
+ void fn_800BF048(ShadowSetupHook hook);
+@@ -259,6 +265,5 @@ void fn_800C07BC(void);
+ 
+ void GXInitLightAttn(Gap800BD3A0Light* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
+ 
+-void GXLoadTlut(struct Gap800BD3A0Tlut* tlut, u32 slot);
+ 
+ #endif // !__UNKNOWN_gap_800BD3A0_H_
+diff --git a/src/Unknown/gap_800BD3A0.c b/src/Unknown/gap_800BD3A0.c
+index 2b3dfad3..096d86c0 100644
+--- a/src/Unknown/gap_800BD3A0.c
++++ b/src/Unknown/gap_800BD3A0.c
+@@ -6,6 +6,7 @@
+ #include "Dolphin/GX/GXMisc.h"
+ #include "Dolphin/GX/GXTransform.h"
+ #include "Dolphin/OS/OSError.h"
++#include "Dolphin/OS/OSUtil.h"
+ 
+ // .text:0x800BD3A0 size:0xC
+ void LITInitColor(Gap800BD3A0Light* light, Gap800BD3A0Color* color) {
+@@ -62,7 +63,7 @@ void fn_800BD478(GapBD478Source* source, GapBD478Table* table) {
+                     }
+                     display = source->list->objects[j]->display;
+                     if (display != NULL) {
+-                        fn_800BC824(display, fn_800BF068()->unk_0x08);
++                        fn_800BC824(display, (s32)fn_800BF068()->texObjects);
+                     }
+                     break;
+                 }
+@@ -405,8 +406,78 @@ void fn_800BEC00(BOOL enable) {
+ }
+ 
+ // .text:0x800BEC30 size:0x3D8
+-void fn_800BEC30(void) {
+-    return;
++typedef struct ShadowHeap {
++    u32 size, start, end;
++} ShadowHeap;
++extern ShadowHeap lbl_803C7898;
++
++typedef struct RenderArena {
++    u8 _pad0[0x50];
++    u32 start, end, size;
++} RenderArena;
++extern RenderArena lbl_803C7420;
++typedef struct ShadowDirections { Vec values[4]; } ShadowDirections;
++extern const ShadowDirections lbl_800E8030;
++void fn_800AD054(s32 start, s32 end);
++void OSSetArenaLo(void* address);
++
++/* Reserve aligned shadow resources at the start of the render heap. */
++void fn_800BEC30(u8 count) {
++    ShadowDirections directions = lbl_800E8030;
++    s32 i;
++    u32 cursor = OSRoundUp32B(lbl_803C7898.start);
++    u32 textureSize;
++    u32 end = lbl_803C7898.end;
++    s32 color;
++    lbl_803009F8.texBuffer = (void**)cursor;
++    cursor = OSRoundUp32B(cursor + count * sizeof(void*));
++    textureSize = GXGetTexBufferSize(640, 480, GX_TF_I4, GX_FALSE, 0);
++    lbl_803009F8.texBuffer[0] = (void*)OSRoundUp32B(cursor);
++    cursor = OSRoundUp32B((u32)lbl_803009F8.texBuffer[0] + textureSize);
++    lbl_803009F8.texObjects = (GXTexObj*)OSRoundUp32B(cursor);
++    cursor = OSRoundUp32B((u32)lbl_803009F8.texObjects + count * sizeof(GXTexObj));
++    lbl_803009F8.tlut = (GXTlutObj*)OSRoundUp32B(cursor);
++    cursor = OSRoundUp32B((u32)lbl_803009F8.tlut + sizeof(GXTlutObj));
++    lbl_803009F8.palette = (u16*)OSRoundUp32B(cursor);
++    cursor = OSRoundUp32B((u32)lbl_803009F8.palette + 16 * sizeof(u16));
++    color = 0x11110;
++    do {
++        color -= 0x1111;
++        lbl_803009F8.palette[color & 15] = color;
++    } while (color);
++    lbl_803009F8.entries = (Gap800BD3A0Entry*)OSRoundUp32B(cursor);
++    cursor = OSRoundUp32B((u32)lbl_803009F8.entries + count * sizeof(*lbl_803009F8.entries));
++    fn_800AD054(cursor, end);
++    lbl_803C7420.start = cursor;
++    lbl_803C7420.end = end;
++    lbl_803C7420.size = OSRoundUp32B(end - cursor);
++    OSSetArenaLo((void*)end);
++    for (i = 0; i < count; i++) {
++        GXInitTexObjCI(&lbl_803009F8.texObjects[i], lbl_803009F8.texBuffer[i], 640, 480, GX_TF_C4,
++                       GX_CLAMP, GX_CLAMP, GX_FALSE, 15);
++        GXInitTlutObj(lbl_803009F8.tlut, lbl_803009F8.palette, GX_TL_IA8, 16);
++        GXInitTexObjLOD(&lbl_803009F8.texObjects[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f,
++                        GX_FALSE, GX_FALSE, GX_ANISO_1);
++        lbl_803009F8.entries[i].unk28 = 0.175f;
++        lbl_803009F8.entries[i].unk24 = 0.25f;
++        lbl_803009F8.entries[i].nearZ = 1.0f;
++        lbl_803009F8.entries[i].farZ = 512.0f;
++        lbl_803009F8.entries[i].eye.x = 100.0f;
++        lbl_803009F8.entries[i].eye.y = 100.0f;
++        lbl_803009F8.entries[i].eye.z = 100.0f;
++        lbl_803009F8.entries[i].up.x = 0.0f;
++        lbl_803009F8.entries[i].up.y = 1.0f;
++        lbl_803009F8.entries[i].up.z = 0.0f;
++        lbl_803009F8.entries[i].target.x = 0.0f;
++        lbl_803009F8.entries[i].target.y = 0.0f;
++        lbl_803009F8.entries[i].target.z = 50.0f;
++        lbl_803009F8.entries[i].direction = directions.values[i];
++    }
++    lbl_803009F8.count = count;
++    lbl_803009F8.drawShadows = 0;
++    lbl_803009F8.unk18 = NULL;
++    lbl_803009F8.callback = NULL;
++    lbl_803009F8.unk4D = 1;
+ }
+ 
+ // .text:0x800BF008 size:0x30
