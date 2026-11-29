@@ -74,7 +74,9 @@ typedef struct Rep10C0State {
     u32 unk197694;
     u8 _pad197698[4];
     s32 animationIndex; /* 0x19769C */
-    u8 _pad1976A0[0x36];
+    s32 unk_0x1976A0;
+    s32 unk_0x1976A4;
+    u8 _pad1976A8[0x2E];
     s16 unk1976D6;
     u8 _pad1976D8[0xC];
     s16 unk1976E4;
@@ -133,9 +135,13 @@ typedef struct Rep10C0State {
     s8 unk_0x197868[0x37]; /* last argument of fn_800363D8 in fn_2_31538; extent unknown */
     s8 flags19789F[0x28];
     u8 copiedFlags[20]; /* 0x1978C7 */
-    u8 _pad1978DB[0x18];
+    s8 unk_0x1978DB[0x15]; /* indexed by unk_0x1978F0 (fn_2_27824); extent unknown */
+    s8 unk_0x1978F0;
+    u8 _pad1978F1[2];
     u8 unk1978F3;
-    u8 _pad1978F4[7];
+    u8 _pad1978F4[2];
+    u8 unk_0x1978F6;
+    u8 _pad1978F7[4];
     u8 displayMode; /* 0x1978FB */
 } Rep10C0State;
 
