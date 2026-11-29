@@ -165,10 +165,12 @@ typedef struct Gap80048BECScene {
     u8 controllerMask;
 } Gap80048BECScene;
 extern Gap80048BECScene* lbl_803CBBCC;
-void fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
+typedef struct Gap80048BECPromptTask Gap80048BECPromptTask;
+Gap80048BECPromptTask* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
 void fn_8004A2BC(void);
 BOOL fn_8004A328(Gap80048BECObj* obj);
-void fn_8004A34C(void);
+typedef struct Gap80048BECPromptController Gap80048BECPromptController;
+s32 fn_8004A34C(Gap80048BECPromptController* controller, s8 a, u8 index, s8 b, u8 option);
 void fn_8004A5B8(void);
 s32 fn_8004CA6C(s32 buttons);
 void fn_8004CC18(void);
@@ -178,21 +180,24 @@ typedef struct Gap80048BECPromptResult {
     u8 _pad0[0x10];
     s16 choice;
 } Gap80048BECPromptResult;
-typedef struct Gap80048BECPromptController {
+struct Gap80048BECPromptController {
     u8 _pad0[3];
-    u8 port;
-} Gap80048BECPromptController;
-typedef struct Gap80048BECPromptTask {
+    u8 port, status;
+    u8 _pad5[0x3E - 5];
+    u8 enabled, prompt;
+    s8 argA, argB;
+};
+struct Gap80048BECPromptTask {
     u8 _pad0[0x0C];
     Gap80048BECPromptResult* parent;
     u8 _pad10[4];
     Gap80048BECPromptController* controller;
     u8 state, delay, choice, active;
-} Gap80048BECPromptTask;
+};
 typedef struct Gap80048BECPromptSettings {
     u8 _pad0[0x44];
     u8 state44, state45, interrupted, pending, active, queued;
-    s16 previous;
+    u16 previous;
     u8 kind, option, style, changesMenu;
     u16 message;
 } Gap80048BECPromptSettings;
@@ -203,6 +208,11 @@ typedef struct Gap80048BECInput {
 extern Gap80048BECPromptTask* lbl_803CC1B8;
 extern Gap80048BECInput lbl_803C77B8[4];
 extern Gap80048BECPromptSettings lbl_803C50E8;
+typedef struct Gap80048BECPromptEntry {
+    u16 message;
+    u8 task, kind, style, changesMenu;
+} Gap80048BECPromptEntry;
+extern Gap80048BECPromptEntry lbl_800FB5C0[];
 extern u8 lbl_800EFBA4[];
 void fn_8004CC4C(u8 a, u8 b, u8 c, s32 d, u16 e);
 void fn_8004D0F0(void);
