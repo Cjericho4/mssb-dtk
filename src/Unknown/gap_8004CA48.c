@@ -126,8 +126,32 @@ BOOL fn_8004D93C(BOOL special) {
 }
 
 // .text:0x8004D990 size:0x200
-void fn_8004D990(void) {
-    return;
+/* Clear the selection flags and place the first cursor on its group's starting character. */
+void fn_8004D990(u8 mode, BOOL players, u8 group) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        lbl_803C6028.cursorState[i] = 0;
+        lbl_803C6028.indices[i] = -1;
+        if (players != 0) {
+            lbl_803C6028.controllers[i] = -1;
+        } else {
+            lbl_803C6028.controllers[i] = -2;
+        }
+    }
+    for (i = 0; i < 9; i++) {
+        lbl_803C6028.rosterFlags[i] = 0;
+    }
+    lbl_803C6028.indices[0] = 0;
+    lbl_803C6028.mode = mode;
+    lbl_803C6028.unk8C = group;
+    for (i = 0; i < 4; i++) {
+        if (lbl_803C6028.indices[i] >= 0) {
+            lbl_803C6028.indices[4 + i] = lbl_800FE930[lbl_803C6028.unk8C][lbl_803C6028.indices[i]];
+        }
+    }
+    for (i = 0; i < 36; i++) {
+        lbl_803C6028.picks[i] = -1;
+    }
 }
 
 // .text:0x8004DB90 size:0x75C
