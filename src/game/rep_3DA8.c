@@ -2,6 +2,7 @@
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/gap_1658F0.h"
+#include "menus/gap_3C03C.h"
 
 // .text:0x0016230C size:0xA48 mapped:0x807A13A0
 void fn_3_16230C(void) {
@@ -236,6 +237,88 @@ void fn_3_164554(void) {
                 m->scoutFlagsAchieved += bss->unk12[j].unk2;
                 if ((s8)m->scoutFlagsAchieved > m->scoutFlagPointer->flags[difficulty][captain]) {
                     m->scoutFlagsAchieved = m->scoutFlagPointer->flags[difficulty][captain];
+                }
+            }
+        }
+    }
+}
+
+// .text:0x00162080 size:0x28C mapped:0x807A1114
+// Advances the in-game star missions of the scouting player's pitcher (when fielding) and batter
+// (when batting): mission kinds 2, 11 and 12 count events up to the mission's threshold, kind 3
+// collects one bit for a star pitch and one for a star swing; a finished mission is set to -1.
+void fn_3_162080(void) {
+    /* Non-matching (93 lines, same control flow). The target keeps `done` in r31 and reads
+       starPitchType and ChargePitchType once before the kind loop (r9, r11); u8 locals for them
+       take saved registers or add pointer temporaries. It also stores -1 with `li r0, -1`
+       (here 0xFF: the status field may be s8), reads the threshold as 0x2(slot) without a
+       second pointer, compares `cmpw id, kind`, and loads the lbl_800E8558 address first. */
+    Bss37400Item* bss = &lbl_3_common_bss_37400;
+    ChallengeTrackingStruct* m;
+    MenusLineupSlot* slot;
+    s32 i;
+    s32 kind;
+    BOOL done;
+
+    if (bss->playerIndex == g_GameLogic.teamFielding) {
+        m = &starMissionCompletionTracker.missions[lbl_800E8558[g_Pitcher.charID].baseCharID];
+        slot = lbl_80109AE8[lbl_800E8558[g_Pitcher.charID].uniqueIdx];
+        for (i = 0; i < 10; i++) {
+            if ((s8)m->inGameMissionTracker[i].starMissionStatus >= 0) {
+                done = FALSE;
+                if (slot[i].id == 3) {
+                    if (g_Pitcher.starPitchType != 0) {
+                        m->inGameMissionTracker[i].starMissionStatus |= 1;
+                        if ((s32)m->inGameMissionTracker[i].starMissionStatus == 0x11) {
+                            m->inGameMissionTracker[i].starMissionStatus = -1;
+                        }
+                    }
+                } else {
+                    for (kind = 4; kind < 13; kind++) {
+                        if (slot[i].id == kind) {
+                            switch (kind) {
+                            case 11:
+                                if (g_Pitcher.starPitchType != 0) {
+                                    m->inGameMissionTracker[i].starMissionStatus++;
+                                    if ((s8)m->inGameMissionTracker[i].starMissionStatus >= slot[i].type) {
+                                        done = TRUE;
+                                    }
+                                }
+                                break;
+                            case 12:
+                                if (g_Pitcher.ChargePitchType == 3) {
+                                    m->inGameMissionTracker[i].starMissionStatus++;
+                                    if ((s8)m->inGameMissionTracker[i].starMissionStatus >= slot[i].type) {
+                                        done = TRUE;
+                                    }
+                                }
+                                break;
+                            }
+                            if (done) {
+                                m->inGameMissionTracker[i].starMissionStatus = -1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (bss->playerIndex == g_GameLogic.teamBatting) {
+        m = &starMissionCompletionTracker.missions[lbl_800E8558[g_Batter.charID].baseCharID];
+        slot = lbl_80109AE8[lbl_800E8558[g_Batter.charID].uniqueIdx];
+        for (i = 0; i < 10; i++) {
+            if ((s8)m->inGameMissionTracker[i].starMissionStatus >= 0) {
+                if (slot[i].id == 3 && g_Ball.currentStarSwing2 != 0) {
+                    m->inGameMissionTracker[i].starMissionStatus |= 0x10;
+                    if ((s32)m->inGameMissionTracker[i].starMissionStatus == 0x11) {
+                        m->inGameMissionTracker[i].starMissionStatus = -1;
+                    }
+                }
+                if (slot[i].id == 2 && (g_GameLogic.IsStarChance == 3 || g_GameLogic.stadiumStarObtained != 0)) {
+                    m->inGameMissionTracker[i].starMissionStatus++;
+                    if ((s8)m->inGameMissionTracker[i].starMissionStatus >= slot[i].type) {
+                        m->inGameMissionTracker[i].starMissionStatus = -1;
+                    }
                 }
             }
         }
