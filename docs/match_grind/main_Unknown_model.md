@@ -26,7 +26,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80012B90 | pending | 93.39 |
 | animateModelArmsGlovesBats | pending | 92.08 |
 | fn_80014204 | pending | 80.71 |
-| fn_800145F8 | pending | 87.85 |
+| fn_800145F8 | pending | 99.70 |
 | fn_80014990 | pending | 96.76 |
 | fn_80014A18 | pending | 99.98 |
 | loadSomethingFromDiskAtBeginningOfAB1 | matched | 100.00 |
@@ -158,7 +158,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_80014A18 | pending | 99.98 |
 | fn_800196D8 | matched | 100.00 |
 | fn_8001E0D8 | matched | 100.00 |
-| fn_800145F8 | pending | 39.48 |
+| fn_800145F8 | pending | 99.70 |
 | fn_8001F8A4 | pending | 98.70 |
 | fn_80016344 | pending | 97.49 |
 | fn_8001BE50 | pending | 96.87 |
@@ -995,6 +995,15 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   remaining (108 bytes short): the first carve loop. The target emits it in the same general 8x + remainder shape as the
       others even though its trip count is the constant 1 (`li r5, 1`); ours keeps a plain one-pass loop. Plus the opening scan's
       lbl_803CB790 load placement.
+
+## fn_800145F8 [O1 re-pass] (920 bytes target, 920 ours; 87.85% -> 99.70%, unit 95.10% -> 95.28%)
+  [1] KEY: the per-slot form from fn_80018DEC: the two buffer pointers written as *(u32*)(HA(i * 0xD4) + 0x140 / 0x1A4) instead of
+      through a rec pointer -> 98.09% (a running cursor instead: 46.97, 840 bytes: the target computes size * (i * 2) per slot)
+  [2] the final 13-record loop in the same form, *(s8*)(HA(i * 0xD4) + off) for the -1 markers and *(HA(i * 0xD4) + off)
+      for the bytes, no walking pointer -> 99.70%, size exact (a per-iteration `rec = HA(i * 0xD4)`: 52.29, 1276 bytes)
+  tried, no gain: `(i * 2) * size` order (same), pool instead of the reloaded global (99.11, 916).
+  remaining: register numbering in the buffer loop's remainder copy.
+  Also in this commit: fn_80018DEC's unused `u32* table;` local removed (no codegen change).
 
 ## Findings
 - [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,

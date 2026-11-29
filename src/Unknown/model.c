@@ -3848,7 +3848,6 @@ void fn_800145F8(int mode) {
     s32 j;
     u32 t;
     s16 idx;
-    u8* rec;
     u32 maxSize = 0;
 
     if (mode == 0) {
@@ -3873,21 +3872,19 @@ void fn_800145F8(int mode) {
     pool = _OSAllocFromHeap(0x20, size * 0x1A);
     lbl_803CBC24 = pool;
     for (i = 0; i < 13; i++) {
-        u8* rec = HA(i * 0xD4);
-
-        *(u32*)(rec + 0x140) = (u32)lbl_803CBC24 + size * (i * 2);
-        *(u32*)(rec + 0x1A4) = (u32)lbl_803CBC24 + size * (i * 2 + 1);
+        *(u32*)(HA(i * 0xD4) + 0x140) = (u32)lbl_803CBC24 + size * (i * 2);
+        *(u32*)(HA(i * 0xD4) + 0x1A4) = (u32)lbl_803CBC24 + size * (i * 2 + 1);
     }
-    for (i = 0, rec = HA(0); i < 13; i++, rec += 0xD4) {
-        ((s8*)rec)[0x20F] = -1;
-        ((s8*)rec)[0x211] = -1;
-        ((s8*)rec)[0x210] = -1;
-        rec[0x20D] = 0xFF;
-        rec[0x20E] = 0xFF;
-        *(u32*)(rec + 0x208) = 0;
-        rec[0x20C] = 0;
-        rec[0x1A0] = i * 2;
-        rec[0x204] = i * 2 + 1;
+    for (i = 0; i < 13; i++) {
+        *(s8*)(HA(i * 0xD4) + 0x20F) = -1;
+        *(s8*)(HA(i * 0xD4) + 0x211) = -1;
+        *(s8*)(HA(i * 0xD4) + 0x210) = -1;
+        *(HA(i * 0xD4) + 0x20D) = 0xFF;
+        *(HA(i * 0xD4) + 0x20E) = 0xFF;
+        *(u32*)(HA(i * 0xD4) + 0x208) = 0;
+        *(HA(i * 0xD4) + 0x20C) = 0;
+        *(HA(i * 0xD4) + 0x1A0) = i * 2;
+        *(HA(i * 0xD4) + 0x204) = i * 2 + 1;
     }
 }
 
@@ -5440,7 +5437,6 @@ void fn_80018DEC(int mode) {
     u32 sizeG;
     u32 total;
     u32 cursor;
-    u32* table;
 
     if (mode == 2) {
         u8* rec = files;
