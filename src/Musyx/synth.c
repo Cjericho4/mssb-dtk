@@ -324,12 +324,16 @@ static void unblockAllAllocatedVoices(u32 vid) {
 }
 #endif
 
+// Carry the allocation source through macro, keymap, and layer starts.
 u32 synthStartSound(u16 id, u8 prio, u8 max,
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 1)
                     u32 sourceID,
 #endif
                     u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step,
                     u16 trackid, u8 vGroup, s16 prioOffset, u8 studio, u32 itd) {
+#if MUSY_VERSION < MUSY_VERSION_CHECK(2, 0, 1)
+  u32 sourceID = id;
+#endif
   prio += prioOffset;
   prio = CLAMP(prio, 0, 0xff);
 
@@ -342,32 +346,32 @@ u32 synthStartSound(u16 id, u8 prio, u8 max,
     if (vid != SND_ID_ERROR) {
       return vid;
     }
-    return macStart(id, prio, max, id, key, vol, panning, midi, midiSet, section, step, trackid, 1,
+    return macStart(id, prio, max, sourceID, key, vol, panning, midi, midiSet, section, step, trackid, 1,
                     vGroup, studio, itd);
   }
   case 0x4000: {
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(1, 5, 4)
-    u32 vid = StartKeymap(id, prio, max, id, key, vol, panning, midi, midiSet, section, step,
+    u32 vid = StartKeymap(id, prio, max, sourceID, key, vol, panning, midi, midiSet, section, step,
                           trackid, 1, vGroup, studio, itd);
     if (vid != SND_ID_ERROR) {
       unblockAllAllocatedVoices(vid);
     }
     return vid;
 #else
-    return StartKeymap(id, prio, max, id, key, vol, panning, midi, midiSet, section, step, trackid,
+    return StartKeymap(id, prio, max, sourceID, key, vol, panning, midi, midiSet, section, step, trackid,
                        1, vGroup, studio, itd);
 #endif
   }
   case 0x8000: {
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(1, 5, 4)
-    u32 vid = StartLayer(id, prio, max, id, key, vol, panning, midi, midiSet, section, step,
+    u32 vid = StartLayer(id, prio, max, sourceID, key, vol, panning, midi, midiSet, section, step,
                          trackid, 1, vGroup, studio, itd);
     if (vid != SND_ID_ERROR) {
       unblockAllAllocatedVoices(vid);
     }
     return vid;
 #else
-    return StartLayer(id, prio, max, id, key, vol, panning, midi, midiSet, section, step, trackid,
+    return StartLayer(id, prio, max, sourceID, key, vol, panning, midi, midiSet, section, step, trackid,
                       1, vGroup, studio, itd);
 #endif
   }
