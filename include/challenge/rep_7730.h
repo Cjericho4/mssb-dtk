@@ -129,7 +129,7 @@ void fn_1_21CE8(void);
 void fn_1_225B8(void);
 void fn_1_22644(void);
 void fn_1_22874(void);
-void fn_1_22DF4(void);
+void fn_1_22DF4(ChallengeLineScene* scene);
 void fn_1_22F4C(void);
 void fn_1_23098(void);
 void fn_1_23804(s32 unusedA, s32 unusedB, s32 columns, s32 rows);
