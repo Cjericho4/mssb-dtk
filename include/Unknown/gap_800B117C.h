@@ -149,7 +149,7 @@ void fn_800B2D5C(Gap800B117CObj* obj);
 void fn_800B2DD0(void);
 void fn_800B313C(GameActor* actor);
 void fn_800B34B4(Gap800B117CObj* obj, Gap800B117CObj* bone, Mtx matrix);
-void f_BuildBoneSkinOrientationMatrix(void);
+void f_BuildBoneSkinOrientationMatrix(ActBone* bone, Mtx parent);
 void fn_800B3A78(GameActor* actor, Mtx viewMtx, u8 lightCount, ...);
 void fn_800B3C04(void);
 extern Mtx lbl_80111640;
