@@ -313,8 +313,69 @@ void fn_8006AF6C(void) {
 }
 
 // .text:0x8006AF9C size:0x294
+/* Initialize the movie, service playback, and fade it out when the player presses Start. */
 void fn_8006AF9C(void) {
-    return;
+    Gap80069B08Queue* task = lbl_803CC1B8;
+    s32 bufferSize;
+    switch (task->state) {
+    case 0:
+        task->unk_0x38 = 0;
+        task->unk_0x36 = 0;
+        task->movie = _OSAllocFromHeap(32, 0x1C0);
+        memset(task->movie, 0, 0x1C0);
+        task->frameHeap = _OSAllocFromHeap(32, 0x400000);
+        fn_800ADC40(task->frameHeap, 0x400000);
+        task->state++;
+        break;
+    case 1:
+        if (fn_800ADB04(&lbl_801092C8, task->movie, 0, 0)) {
+            fn_80009018(task->movie);
+            task->state++;
+        }
+        break;
+    case 2:
+        if (fn_800ADAFC()) {
+            bufferSize = fn_800AD6BC(task->movie);
+            task->decodeBuffer = _OSAllocFromHeap(32, bufferSize);
+            fn_800AD500(task->movie, task->decodeBuffer);
+            fn_800AD95C(task->movie, 1);
+            task->state++;
+        }
+        break;
+    case 3:
+        if (lbl_803C77B8[0].pressed & 0x1000) {
+            task->state = 5;
+            break;
+        }
+    case 4:
+        if (fn_800AD780(task->movie)) {
+            fn_80009018(NULL);
+            fn_800AD9F4(task->movie);
+            fn_800ADBFC();
+            fn_800ACFB0(task->decodeBuffer);
+            fn_800ACFB0(task->frameHeap);
+            fn_800ACFB0(task->movie);
+            task->state = 0;
+            lbl_803CC1B8->active = 0;
+            lbl_803CC1B8->callback = fn_8006B668;
+            return;
+        }
+        break;
+    case 5:
+        if (++task->unk_0x38 == 30) {
+            fn_800AD830(task->movie);
+            task->state = 4;
+        }
+        break;
+    }
+    if (task->state >= 3) fn_800AD070();
+    if (task->unk_0x38) {
+        task->draws[lbl_803CBBC0].mode = 4;
+        task->draws[lbl_803CBBC0].opacity = task->unk_0x38;
+        task->draws[lbl_803CBBC0].next = NULL;
+        task->draws[lbl_803CBBC0].draw = fn_8006AC24;
+        fn_800A7D4C(14, &task->draws[lbl_803CBBC0]);
+    }
 }
 
 // .text:0x8006B230 size:0x438
