@@ -1,0 +1,39 @@
+diff --git a/include/challenge/rep_74A0.h b/include/challenge/rep_74A0.h
+index 914a74cb..f50bd3b2 100644
+--- a/include/challenge/rep_74A0.h
++++ b/include/challenge/rep_74A0.h
+@@ -86,7 +86,9 @@ typedef struct ChallengeModelGroup {
+ typedef struct ChallengeSelection {
+     u16 selected;
+     u8 group;
+-    u8 _pad3[3];
++    u8 mode;
++    u8 _pad4;
++    u8 pending;
+     u8 alpha, blue, green, red;
+     u8 _padA[0x182];
+     Mtx matrix;
+diff --git a/src/challenge/rep_74A0.c b/src/challenge/rep_74A0.c
+index 64dc7b20..3f55c8c8 100644
+--- a/src/challenge/rep_74A0.c
++++ b/src/challenge/rep_74A0.c
+@@ -599,6 +599,18 @@ void fn_1_1D470(void) {
+ }
+ 
+ // .text:0x0001D514 size:0x7C
++#include "challenge/rep_0010.h"
++void fn_800AD038(s32 heap);
++/* Start the flat-color preview with white selected and its two control flags clear. */
+ void fn_1_1D514(void) {
+-    return;
++    ChallengeSelection* selection = &lbl_1_bss_69F0;
++    fn_800AD038(lbl_80366158.unk8);
++    lbl_803CC1B8->loadingState = 0;
++    lbl_803CC1B8->aFunctionPointer = fn_1_1D470;
++    selection->alpha = 255;
++    selection->blue = 255;
++    selection->green = 255;
++    selection->red = 255;
++    selection->pending = 0;
++    selection->mode = 0;
+ }

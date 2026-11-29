@@ -1,0 +1,75 @@
+diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
+index 6680d68b..4e9cddb1 100644
+--- a/include/challenge/rep_0610.h
++++ b/include/challenge/rep_0610.h
+@@ -233,7 +233,7 @@ typedef struct ChallengeModel {
+     ChallengeModelObject** objects;
+ } ChallengeModel;
+ f32 fn_1_D71C(s32 index);
+-void fn_1_D7A4(void);
++void fn_1_D7A4(s32 pageIndex);
+ void fn_1_D8A0(void);
+ void fn_1_D9B8(void);
+ typedef struct ChallengeAnimChoice {
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index c8c2d804..c393a7c1 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -246,8 +246,55 @@ f32 fn_1_D71C(s32 index) {
+ }
+ 
+ // .text:0x0000D7A4 size:0xFC
+-void fn_1_D7A4(void) {
+-    return;
++typedef struct ChallengeChoiceCell {
++    s8 active;
++    s8 flags;
++    s16 table;
++    s16 entry;
++    s16 value;
++} ChallengeChoiceCell;
++typedef struct ChallengeChoicePage {
++    u8 header[0x10];
++    ChallengeChoiceCell choices[8];
++} ChallengeChoicePage;
++typedef struct ChallengeChoicePages {
++    s16 count;
++    u8 _pad2[2];
++    ChallengeChoicePage* pages;
++} ChallengeChoicePages;
++typedef struct ChallengeSlotTiming {
++    s32 value;
++    f32* time;
++    u8 _pad8[4];
++} ChallengeSlotTiming;
++extern ChallengeChoicePages lbl_1_data_F4D4;
++
++static inline void copyChallengeChoices(ChallengeChoicePage* page) {
++    u8 model = lbl_1_bss_5F73;
++    s32 i = 8;
++    while (i--) {
++        ChallengeChoiceCell* source = &page->choices[i];
++        ChallengeAnimChoice* choice = &lbl_1_bss_3218[i];
++        if (source->active) {
++            AnimSlotTable* table = g_hugeAnimStruct.fielderStructs[model].slots[source->table];
++            choice->table = source->table;
++            choice->entry = source->entry;
++            choice->flags = source->flags;
++            if (source->value == -2) {
++                if (table != NULL) choice->value = *((ChallengeSlotTiming*)table->entries)[source->entry].time;
++                else choice->value = 0;
++            } else {
++                choice->value = source->value;
++            }
++        } else {
++            choice->table = -1;
++            choice->flags = 0;
++            choice->value = 0;
++        }
++    }
++}
++void fn_1_D7A4(s32 pageIndex) {
++    copyChallengeChoices(&lbl_1_data_F4D4.pages[pageIndex]);
+ }
+ 
+ // .text:0x0000D8A0 size:0x118

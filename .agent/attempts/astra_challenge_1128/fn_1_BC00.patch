@@ -1,0 +1,51 @@
+diff --git a/src/challenge/rep_02A8.c b/src/challenge/rep_02A8.c
+index c661eb0f..6ab7fe0f 100644
+--- a/src/challenge/rep_02A8.c
++++ b/src/challenge/rep_02A8.c
+@@ -229,8 +229,45 @@ void fn_1_BA64(void) {
+ }
+ 
+ // .text:0x0000BC00 size:0x1D8
++extern s16 lbl_1_bss_3054;
++extern u16 lbl_1_data_17E8[];
++
++static inline SND_VOICEID playChallengeSound(u32 effect) {
++    SND_VOICEID voice = sndFXStartEx(effect, 0x7F, 0x3F, 0);
++    OSReport("sndFXReverb was %s.\n", sndFXCtrl(voice, 0x5B, fn_800211F0()) ? "succeed" : "failed");
++    return voice;
++}
++
++static inline void updateChallengeSoundBank(s16* selection, const u16* effects, s16 last) {
++    u16 pressed, held;
++    held = lbl_803C77B8.held;
++    pressed = lbl_803C77B8.pressed;
++    if (held & 0x100) {
++        u16 effect = effects[*selection / 13] + *selection % 13;
++        playChallengeSound(effect);
++    } else if (held & 0x1200) {
++        s8 i;
++        for (i = (s8)lbl_800EF808.unk390 - 1; i > 0; i--) {
++            if (!fn_800214D0()) break;
++        }
++        lbl_803CC1B8->aFunctionPointer = fn_1_A348;
++    } else if (pressed & 1) {
++        if (pressed & 0x800) {
++            *selection -= 10;
++        } else {
++            (*selection)--;
++        }
++        if (*selection < 0) *selection = last;
++    } else if (pressed & 2) {
++        s16 next = *selection + 1;
++        if (pressed & 0x800) next = *selection + 10;
++        *selection = next;
++        if (next > last) *selection = 0;
++    }
++}
++
+ void fn_1_BC00(void) {
+-    return;
++    updateChallengeSoundBank(&lbl_1_bss_3054, lbl_1_data_17E8, 181);
+ }
+ 
+ // .text:0x0000BDD8 size:0x11C

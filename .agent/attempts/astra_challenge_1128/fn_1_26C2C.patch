@@ -1,0 +1,105 @@
+diff --git a/include/challenge/rep_7920.h b/include/challenge/rep_7920.h
+index 45825b1f..cf0da653 100644
+--- a/include/challenge/rep_7920.h
++++ b/include/challenge/rep_7920.h
+@@ -16,6 +16,13 @@ typedef struct Rep7920Entry {
+ } Rep7920Entry;
+ extern Rep7920Entry lbl_1_common_bss_4C6F8[];
+ 
++typedef struct Rep7920Flags {
++    /* 0x11 */ u8 flag80 : 1;
++    /* 0x11 */ u8 mode60 : 2;
++    /* 0x11 */ u8 mode18 : 2;
++    /* 0x11 */ u8 _bits : 3;
++} Rep7920Flags;
++
+ typedef struct Rep7920Anim {
+     /* 0x00 */ f32 unk0;
+     /* 0x04 */ f32 unk4;
+@@ -24,15 +31,19 @@ typedef struct Rep7920Anim {
+     /* 0x0C */ s16 unkC;
+     /* 0x0E */ s16 unkE;
+     /* 0x10 */ u8 unk10;
+-    /* 0x11 */ u8 flag80 : 1;
+-    /* 0x11 */ u8 mode60 : 2;
+-    /* 0x11 */ u8 mode18 : 2;
+-    /* 0x11 */ u8 _bits : 3;
++    Rep7920Flags flags;
+     /* 0x12 */ u8 _pad12[2];
+     /* 0x14 */ s32 unk14;
+ } Rep7920Anim;
+ void fn_1_26B7C(Rep7920Anim* anim);
+ Rep7920Entry* fn_1_26BFC(Rep7920Source* src, s32 index);
+-void fn_1_26C2C(void);
++typedef struct Rep7920Slot {
++    Rep7920Anim anim;
++    Rep7920Entry source;
++} Rep7920Slot;
++extern Rep7920Slot lbl_1_common_bss_4BC30[];
++extern u8 lbl_1_data_108E0[];
++extern u16 lbl_1_bss_47052, lbl_1_bss_47050;
++Rep7920Anim* fn_1_26C2C(Rep7920Entry* source, s32 index);
+ 
+ #endif // !__CHALLENGE_rep_7920_H_
+diff --git a/src/challenge/rep_7920.c b/src/challenge/rep_7920.c
+index 4f61f030..e2c716f3 100644
+--- a/src/challenge/rep_7920.c
++++ b/src/challenge/rep_7920.c
+@@ -1,7 +1,8 @@
+ #include "challenge/rep_7920.h"
+ 
+ // .text:0x00026B7C size:0x80
+-void fn_1_26B7C(Rep7920Anim* anim) {
++static inline void resetChallengeAnimation(Rep7920Anim* anim) {
++    Rep7920Flags* flags = &anim->flags;
+     anim->unk0 = 0.0f;
+     anim->unk4 = 1.0f;
+     anim->unk8 = 1;
+@@ -10,15 +11,19 @@ void fn_1_26B7C(Rep7920Anim* anim) {
+     anim->unkE = -1;
+     anim->unk10 = 1;
+     anim->unk14 = 0;
+-    anim->flag80 = 1;
++    anim->flags.flag80 = 1;
+     if (anim != NULL) {
+-        anim->mode60 = 3;
++        flags->mode60 = 3;
+     }
+     if (anim != NULL) {
+-        anim->mode18 = 3;
++        flags->mode18 = 3;
+     }
+ }
+ 
++void fn_1_26B7C(Rep7920Anim* anim) {
++    resetChallengeAnimation(anim);
++}
++
+ // .text:0x00026BFC size:0x30
+ Rep7920Entry* fn_1_26BFC(Rep7920Source* src, s32 index) {
+     Rep7920Entry* entry = &lbl_1_common_bss_4C6F8[index];
+@@ -29,6 +34,22 @@ Rep7920Entry* fn_1_26BFC(Rep7920Source* src, s32 index) {
+ }
+ 
+ // .text:0x00026C2C size:0xFC
+-void fn_1_26C2C(void) {
+-    return;
++Rep7920Anim* fn_1_26C2C(Rep7920Entry* source, s32 index) {
++    Rep7920Anim* anim;
++    Rep7920Slot* dest;
++    if (source == NULL) {
++        return NULL;
++    }
++    if (lbl_1_data_108E0[0]) {
++        lbl_1_data_108E0[0] = 0;
++    }
++    anim = &lbl_1_common_bss_4BC30[index].anim;
++    resetChallengeAnimation(anim);
++    dest = &lbl_1_common_bss_4BC30[index];
++    dest->source.unk0 = source->unk0;
++    dest->source.unk2 = source->unk2;
++    dest->source.data = source->data;
++    lbl_1_bss_47052 = source->unk0;
++    lbl_1_bss_47050 = source->unk2;
++    return anim;
+ }

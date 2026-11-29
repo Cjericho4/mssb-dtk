@@ -1,0 +1,622 @@
+Challenge REL attempts verified individually against 9b2f9912. Apply one patch to a clean tree and run python3 tools/feedback_diff.py FUNCTION.
+For each difference, - is target PowerPC assembly and + is compiled PowerPC assembly. Branch comparisons use the instruction positions standardized by feedback_diff.
+
+fn_1_1644C  (14 differences)
+Line 17:
+  - beq 0x9f98
+  + beq 0x36e8
+Line 30: missing
+  - addi r4, r31, 0x38d0
+Line 33:
+  - add r4, r4, r0
+  + add r4, r31, r0
+Line 34:
+  - lbz r4, 0x44(r4)
+  + lbz r4, 0x3914(r4)
+Line 36: extra
+  + lwz r5, 0x3748(r31)
+Line 37:
+  - addi r4, r31, 0x3748
+  + li r3, 0x3
+Line 38: missing
+  - li r3, 0x3
+Line 39: missing
+  - lwz r5, 0x0(r4)
+Line 41:
+  - beq 0x9f50
+  + beq 0x369c
+Line 45:
+  - lwzu r5, 0x4(r4)
+  + addi r4, r31, 0x374c
+Line 46: extra
+  + lwz r5, 0x374c(r31)
+Line 48:
+  - beq 0x9f68
+  + beq 0x36b8
+Line 54:
+  - beq 0x9f80
+  + beq 0x36d0
+Line 60:
+  - beq 0x9f98
+  + beq 0x36e8
+
+fn_1_1D514  (24 differences)
+Line 3: missing
+  - lis r4, lbl_1_bss_69F0@ha
+Line 4: missing
+  - stw r0, 0x14(r1)
+Line 5: missing
+  - addi r3, r3, lbl_80366158@l
+Line 6:
+  - stw r31, 0xc(r1)
+  + stw r0, 0x14(r1)
+Line 7:
+  - addi r31, r4, lbl_1_bss_69F0@l
+  + addi r3, r3, lbl_80366158@l
+Line 10:
+  - lis r4, lbl_803CC1B8@ha
+  + lis r3, lbl_803CC1B8@ha
+Line 11:
+  - lis r3, fn_1_1D470@ha
+  + lis r4, fn_1_1D470@ha
+Line 12:
+  - addi r6, r4, lbl_803CC1B8@l
+  + addi r7, r3, lbl_803CC1B8@l
+Line 13:
+  - li r7, 0x0
+  + lis r3, lbl_1_bss_69F0@ha
+Line 14:
+  - lwz r5, 0x0(r6)
+  + lwz r6, 0x0(r7)
+Line 15:
+  - addi r4, r3, fn_1_1D470@l
+  + li r8, 0x0
+Line 16:
+  - li r0, 0xff
+  + addi r5, r4, fn_1_1D470@l
+Line 17: extra
+  + addi r3, r3, lbl_1_bss_69F0@l
+Line 18:
+  - sth r7, 0x10(r5)
+  + sth r8, 0x10(r6)
+Line 19: extra
+  + li r0, 0xff
+Line 20:
+  - lwz r3, 0x0(r6)
+  + lwz r4, 0x0(r7)
+Line 21:
+  - stw r4, 0x0(r3)
+  + stw r5, 0x0(r4)
+Line 22:
+  - stb r0, 0x6(r31)
+  + stb r0, 0x6(r3)
+Line 23:
+  - stb r0, 0x7(r31)
+  + stb r0, 0x7(r3)
+Line 24:
+  - stb r0, 0x8(r31)
+  + stb r0, 0x8(r3)
+Line 25:
+  - stb r0, 0x9(r31)
+  + stb r0, 0x9(r3)
+Line 26:
+  - stb r7, 0x5(r31)
+  + stb r8, 0x5(r3)
+Line 27:
+  - stb r7, 0x3(r31)
+  + stb r8, 0x3(r3)
+Line 28: missing
+  - lwz r31, 0xc(r1)
+
+fn_1_1D944  (17 differences)
+Line 37:
+  - lhz r8, 0x28(r5)
+  + lis r4, lbl_1_data_107E4@ha
+Line 38:
+  - addi r4, r3, lbl_803CBBC0@l
+  + addi r6, r3, lbl_803CBBC0@l
+Line 39:
+  - lhz r7, 0x1e(r5)
+  + lhz r7, 0x28(r5)
+Line 40:
+  - lbz r0, 0x0(r4)
+  + lbz r0, 0x0(r6)
+Line 41: extra
+  + addi r9, r4, lbl_1_data_107E4@l
+Line 42: extra
+  + lhz r4, 0x1e(r5)
+Line 43:
+  - lis r6, lbl_1_data_107E4@ha
+  + lis r3, lbl_1_data_107C4@ha
+Line 44: missing
+  - lis r3, lbl_1_data_107C4@ha
+Line 45: missing
+  - lwz r9, 0x18(r5)
+Line 47:
+  - addi r4, r6, lbl_1_data_107E4@l
+  + lwz r8, 0x18(r5)
+Line 49:
+  - add r3, r8, r7
+  + add r3, r7, r4
+Line 50:
+  - slwi r7, r3, 5
+  + slwi r4, r3, 5
+Line 52:
+  - addi r7, r7, 0x4
+  + addi r7, r4, 0x4
+Line 53: extra
+  + li r3, 0x0
+Line 54:
+  - add r4, r4, r10
+  + add r4, r9, r10
+Line 55:
+  - add r7, r9, r7
+  + add r7, r8, r7
+Line 56: missing
+  - li r3, 0x0
+
+fn_1_26C2C  (31 differences)
+Line 10:
+  - lis r6, lbl_1_common_bss_4BC30@ha
+  + lis r7, lbl_1_common_bss_4BC30@ha
+Line 12:
+  - slwi r8, r4, 5
+  + slwi r4, r4, 5
+Line 13:
+  - li r4, 0x0
+  + addi r6, r5, @16@l
+Line 14:
+  - addi r7, r5, lbl_1_rodata_7970@l
+  + addi r0, r7, lbl_1_common_bss_4BC30@l
+Line 15: missing
+  - addi r0, r6, lbl_1_common_bss_4BC30@l
+Line 16:
+  - add. r9, r0, r8
+  + add. r7, r0, r4
+Line 17: extra
+  + lfs f0, 0x0(r6)
+Line 19: missing
+  - lfs f0, 0x0(r7)
+Line 20:
+  - addi r6, r5, lbl_1_rodata_7974@l
+  + li r4, 0x0
+Line 21:
+  - li r5, 0x1
+  + addi r6, r5, @17@l
+Line 23:
+  - stfs f0, 0x0(r9)
+  + stfs f0, 0x0(r7)
+Line 24: extra
+  + li r5, 0x1
+Line 26:
+  - addi r6, r9, 0x11
+  + addi r6, r7, 0x11
+Line 27:
+  - stfs f0, 0x4(r9)
+  + stfs f0, 0x4(r7)
+Line 28:
+  - sth r5, 0x8(r9)
+  + sth r5, 0x8(r7)
+Line 29:
+  - sth r4, 0xa(r9)
+  + sth r4, 0xa(r7)
+Line 30:
+  - sth r4, 0xc(r9)
+  + sth r4, 0xc(r7)
+Line 31:
+  - sth r0, 0xe(r9)
+  + sth r0, 0xe(r7)
+Line 32:
+  - stb r5, 0x10(r9)
+  + stb r5, 0x10(r7)
+Line 33:
+  - stw r4, 0x14(r9)
+  + stw r4, 0x14(r7)
+Line 34:
+  - lbz r0, 0x11(r9)
+  + lbz r0, 0x11(r7)
+Line 36:
+  - stb r0, 0x11(r9)
+  + stb r0, 0x11(r7)
+Line 42:
+  - cmplwi r9, 0x0
+  + cmplwi r7, 0x0
+Line 48: missing
+  - lis r4, lbl_1_common_bss_4BC30@ha
+Line 49:
+  - lhz r7, 0x0(r3)
+  + lhz r0, 0x0(r3)
+Line 50: missing
+  - addi r0, r4, lbl_1_common_bss_4BC30@l
+Line 52: missing
+  - add r6, r0, r8
+Line 54:
+  - sth r7, 0x18(r6)
+  + sth r0, 0x18(r7)
+Line 56:
+  - sth r0, 0x1a(r6)
+  + sth r0, 0x1a(r7)
+Line 58:
+  - stw r0, 0x1c(r6)
+  + stw r0, 0x1c(r7)
+Line 62:
+  - mr r3, r9
+  + mr r3, r7
+
+fn_1_28118  (16 differences)
+Line 12:
+  - bge 0xc88
+  + bge 0xc84
+Line 15:
+  - b 0xc88
+  + b 0xc84
+Line 28:
+  - bne 0xc88
+  + bne 0xc84
+Line 35:
+  - lwz r8, 0x18(r30)
+  + lwz r7, 0x18(r30)
+Line 37:
+  - addi r7, r31, 0x20
+  + li r6, 0x7
+Line 38:
+  - li r6, 0x7
+  + li r5, 0x4
+Line 40: missing
+  - li r5, 0x4
+Line 42:
+  - stw r8, 0xa0(r7)
+  + stw r7, 0xc0(r31)
+Line 43: missing
+  - lwz r3, 0x0(r3)
+Line 45: extra
+  + lwz r3, 0x0(r3)
+Line 46:
+  - stw r8, 0x50(r7)
+  + stw r7, 0x70(r31)
+Line 47:
+  - stw r8, 0x20(r31)
+  + stw r7, 0x20(r31)
+Line 48:
+  - stw r6, 0x4(r7)
+  + stw r6, 0x24(r31)
+Line 49:
+  - stw r6, 0x54(r7)
+  + stw r6, 0x74(r31)
+Line 50:
+  - stw r5, 0xa4(r7)
+  + stw r5, 0xc4(r31)
+Line 51:
+  - stw r8, 0x110(r31)
+  + stw r7, 0x110(r31)
+
+fn_1_2948C  (13 differences)
+Line 11:
+  - lhz r29, 0x4(r6)
+  + lhz r31, 0x4(r6)
+Line 12:
+  - mr r31, r4
+  + mr r30, r4
+Line 13:
+  - mr r30, r5
+  + mr r29, r5
+Line 35:
+  - mr r6, r29
+  + mr r6, r31
+Line 45:
+  - rlwinm r4, r31, 0, 22, 19
+  + rlwinm r4, r30, 0, 22, 19
+Line 46:
+  - rlwinm r3, r30, 0, 22, 19
+  + rlwinm r3, r29, 0, 22, 19
+Line 47:
+  - rlwinm r0, r29, 0, 22, 19
+  + rlwinm r0, r31, 0, 22, 19
+Line 48:
+  - clrlwi r31, r4, 16
+  + clrlwi r30, r4, 16
+Line 49:
+  - clrlwi r30, r3, 16
+  + clrlwi r29, r3, 16
+Line 50:
+  - clrlwi r29, r0, 16
+  + clrlwi r31, r0, 16
+Line 71:
+  - mr r4, r31
+  + mr r4, r30
+Line 73:
+  - mr r5, r30
+  + mr r5, r29
+Line 74:
+  - mr r6, r29
+  + mr r6, r31
+
+fn_1_4A24  (20 differences)
+Line 34:
+  - lfs f2, 0x0(r31)
+  + lfs f2, 0x38(r1)
+Line 43:
+  - lfs f6, 0x0(r30)
+  + lfs f6, 0x44(r1)
+Line 90:
+  - lwz r3, 0x0(r28)
+  + lwz r3, 0x20(r1)
+Line 91:
+  - lwz r0, 0x4(r28)
+  + lwz r0, 0x24(r1)
+Line 94:
+  - lwz r0, 0x8(r28)
+  + lwz r0, 0x28(r1)
+Line 118:
+  - lfs f1, 0x0(r30)
+  + lfs f1, 0x44(r1)
+Line 121:
+  - lfs f5, 0x0(r31)
+  + lfs f5, 0x38(r1)
+Line 197:
+  - lwz r3, 0x0(r28)
+  + lwz r3, 0x20(r1)
+Line 198:
+  - lwz r0, 0x4(r28)
+  + lwz r0, 0x24(r1)
+Line 201:
+  - lwz r0, 0x8(r28)
+  + lwz r0, 0x28(r1)
+Line 204:
+  - lfs f0, 0x0(r28)
+  + lfs f0, 0x20(r1)
+Line 213:
+  - lwz r7, 0x0(r31)
+  + lwz r7, 0x38(r1)
+Line 215:
+  - lwz r6, 0x4(r31)
+  + lwz r6, 0x3c(r1)
+Line 217:
+  - lwz r5, 0x8(r31)
+  + lwz r5, 0x40(r1)
+Line 219:
+  - lwz r4, 0x0(r30)
+  + lwz r4, 0x44(r1)
+Line 220:
+  - lwz r3, 0x4(r30)
+  + lwz r3, 0x48(r1)
+Line 221:
+  - lwz r0, 0x8(r30)
+  + lwz r0, 0x4c(r1)
+Line 225:
+  - stw r4, 0x0(r31)
+  + stw r4, 0x38(r1)
+Line 226:
+  - stw r3, 0x4(r31)
+  + stw r3, 0x3c(r1)
+Line 227:
+  - stw r0, 0x8(r31)
+  + stw r0, 0x40(r1)
+
+fn_1_7280  (29 differences)
+Line 6: missing
+  - lis r5, lbl_1_data_2A8@ha
+Line 7: missing
+  - stw r31, 0x1c(r1)
+Line 8: missing
+  - addi r31, r5, lbl_1_data_2A8@l
+Line 9:
+  - stw r30, 0x18(r1)
+  + stw r31, 0x1c(r1)
+Line 13:
+  - addi r30, r4, 0x5c
+  + addi r31, r4, 0x5c
+Line 14:
+  - addi r4, r30, 0x38
+  + addi r4, r31, 0x38
+Line 17:
+  - addi r4, r31, 0x60c
+  + lis r5, lbl_1_data_2A8@ha
+Line 18:
+  - addi r5, r3, lbl_803CBBC0@l
+  + addi r4, r3, lbl_803CBBC0@l
+Line 20:
+  - lbz r0, 0x0(r5)
+  + lbz r0, 0x0(r4)
+Line 21: extra
+  + addi r4, r5, lbl_1_data_2A8@l
+Line 24: extra
+  + addi r4, r4, 0x60c
+Line 26:
+  - mr r4, r30
+  + mr r4, r31
+Line 30:
+  - addi r4, r31, 0x5fc
+  + lis r5, lbl_1_data_2A8@ha
+Line 31:
+  - addi r5, r3, lbl_803CBBC0@l
+  + addi r4, r3, lbl_803CBBC0@l
+Line 33:
+  - lbz r0, 0x0(r5)
+  + lbz r0, 0x0(r4)
+Line 34: extra
+  + addi r4, r5, lbl_1_data_2A8@l
+Line 37: extra
+  + addi r4, r4, 0x5fc
+Line 57:
+  - addi r30, r3, 0x134
+  + addi r31, r3, 0x134
+Line 58:
+  - addi r3, r30, 0x8
+  + addi r3, r31, 0x8
+Line 62:
+  - addi r4, r30, 0x38
+  + addi r4, r31, 0x38
+Line 65:
+  - mr r4, r30
+  + mr r4, r31
+Line 69:
+  - addi r4, r31, 0x5e4
+  + lis r5, lbl_1_data_2A8@ha
+Line 70:
+  - addi r5, r3, lbl_803CBBC0@l
+  + addi r4, r3, lbl_803CBBC0@l
+Line 72:
+  - lbz r0, 0x0(r5)
+  + lbz r0, 0x0(r4)
+Line 73: extra
+  + addi r4, r5, lbl_1_data_2A8@l
+Line 76: extra
+  + addi r4, r4, 0x5e4
+Line 78: missing
+  - lwz r0, 0x24(r1)
+Line 79:
+  - lwz r31, 0x1c(r1)
+  + lwz r0, 0x24(r1)
+Line 80:
+  - lwz r30, 0x18(r1)
+  + lwz r31, 0x1c(r1)
+
+fn_1_BC00  (8 differences)
+Line 6:
+  - lhz r4, 0x2(r3)
+  + lhz r5, 0x2(r3)
+Line 7:
+  - lhz r5, 0x4(r3)
+  + lhz r4, 0x4(r3)
+Line 8:
+  - rlwinm. r0, r4, 0, 23, 23
+  + rlwinm. r0, r5, 0, 23, 23
+Line 51:
+  - andi. r0, r4, 0x1200
+  + andi. r0, r5, 0x1200
+Line 73:
+  - clrlwi. r0, r5, 31
+  + clrlwi. r0, r4, 31
+Line 75:
+  - rlwinm. r0, r5, 0, 20, 20
+  + rlwinm. r0, r4, 0, 20, 20
+Line 95:
+  - rlwinm. r0, r5, 0, 30, 30
+  + rlwinm. r0, r4, 0, 30, 30
+Line 98:
+  - rlwinm. r0, r5, 0, 20, 20
+  + rlwinm. r0, r4, 0, 20, 20
+
+fn_1_BFB0  (8 differences)
+Line 6:
+  - lhz r4, 0x2(r3)
+  + lhz r5, 0x2(r3)
+Line 7:
+  - lhz r5, 0x4(r3)
+  + lhz r4, 0x4(r3)
+Line 8:
+  - rlwinm. r0, r4, 0, 23, 23
+  + rlwinm. r0, r5, 0, 23, 23
+Line 51:
+  - andi. r0, r4, 0x1200
+  + andi. r0, r5, 0x1200
+Line 73:
+  - clrlwi. r0, r5, 31
+  + clrlwi. r0, r4, 31
+Line 75:
+  - rlwinm. r0, r5, 0, 20, 20
+  + rlwinm. r0, r4, 0, 20, 20
+Line 95:
+  - rlwinm. r0, r5, 0, 30, 30
+  + rlwinm. r0, r4, 0, 30, 30
+Line 98:
+  - rlwinm. r0, r5, 0, 20, 20
+  + rlwinm. r0, r4, 0, 20, 20
+
+fn_1_D7A4  (32 differences)
+Line 10:
+  - addi r5, r5, lbl_1_bss_3218@l
+  + addi r6, r6, 0x40
+Line 11:
+  - addi r6, r6, 0x40
+  + addi r0, r3, g_hugeAnimStruct@l
+Line 12:
+  - addi r0, r3, g_hugeAnimStruct@l
+  + addi r5, r5, lbl_1_bss_3218@l
+Line 14:
+  - addi r5, r5, 0x40
+  + addi r7, r5, 0x40
+Line 15:
+  - add r7, r0, r4
+  + add r8, r0, r4
+Line 16:
+  - li r8, 0x8
+  + li r5, 0x8
+Line 17:
+  - b 0x12d8
+  + b 0x7cc
+Line 20:
+  - beq 0x12c4
+  + beq 0x7b8
+Line 22:
+  - sth r0, 0x0(r5)
+  + sth r0, 0x0(r7)
+Line 24:
+  - addi r0, r3, 0xc14
+  + addi r3, r3, 0xc14
+Line 25:
+  - lha r3, 0x14(r6)
+  + lha r0, 0x14(r6)
+Line 26:
+  - lwzx r4, r7, r0
+  + lwzx r3, r8, r3
+Line 27:
+  - sth r3, 0x2(r5)
+  + sth r0, 0x2(r7)
+Line 30:
+  - sth r0, 0x6(r5)
+  + sth r0, 0x6(r7)
+Line 33:
+  - bne 0x12bc
+  + bne 0x7b0
+Line 34:
+  - cmplwi r4, 0x0
+  + cmplwi r3, 0x0
+Line 35:
+  - beq 0x12b0
+  + beq 0x7a4
+Line 36:
+  - mulli r3, r3, 0xc
+  + lha r0, 0x14(r6)
+Line 37:
+  - lwz r4, 0x4(r4)
+  + lwz r4, 0x4(r3)
+Line 38: extra
+  + mulli r3, r0, 0xc
+Line 45:
+  - sth r0, 0x4(r5)
+  + sth r0, 0x4(r7)
+Line 46:
+  - b 0x12d8
+  + b 0x7cc
+Line 48:
+  - sth r0, 0x4(r5)
+  + sth r0, 0x4(r7)
+Line 49:
+  - b 0x12d8
+  + b 0x7cc
+Line 50:
+  - sth r0, 0x4(r5)
+  + sth r0, 0x4(r7)
+Line 51:
+  - b 0x12d8
+  + b 0x7cc
+Line 54:
+  - sth r3, 0x0(r5)
+  + sth r3, 0x0(r7)
+Line 55:
+  - sth r0, 0x6(r5)
+  + sth r0, 0x6(r7)
+Line 56:
+  - sth r0, 0x4(r5)
+  + sth r0, 0x4(r7)
+Line 57:
+  - cmpwi r8, 0x0
+  + cmpwi r5, 0x0
+Line 58:
+  - subi r8, r8, 0x1
+  + subi r5, r5, 0x1
+Line 60:
+  - subi r5, r5, 0x8
+  + subi r7, r7, 0x8
