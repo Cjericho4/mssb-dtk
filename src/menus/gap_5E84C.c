@@ -17,6 +17,8 @@ extern void fn_80035B50(s32);
 #include "UnknownHeaders.h"
 extern s16 lbl_2_data_2E80[][3];
 extern void fn_80062890(s32 value);
+/* Declared as in gap_71EC4.c. */
+extern void fn_800363D8(DrawingSceneStruct* scene, s32 index, s32 enabled, s32 value, s32 order);
 
 // .text:0x0005E84C size:0x32C
 void fn_2_5E84C(void) {
@@ -77,8 +79,35 @@ void fn_2_5F08C(void) {
 }
 
 // .text:0x0005F2A8 size:0x1B0
-void fn_2_5F2A8(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), sets it up through fn_800363D8 and shows
+// it restarted (state 2), and in state 5 hides it again after a 10-frame countdown.
+void fn_2_5F2A8(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        fn_800363D8(scene, slot->index, 1, 0x71, lbl_2_bss_1A824C->unk_0x197416);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 10;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0005F458 size:0x96C
@@ -431,9 +460,6 @@ void fn_2_61B6C(void) {
 }
 
 // .text:0x00061D90 size:0x1CC
-/* Declared as in gap_71EC4.c. */
-extern void fn_800363D8(DrawingSceneStruct* scene, s32 index, s32 enabled, s32 value, s32 order);
-
 // Slot state machine: hides the slot's object (state 0), sets it up through fn_800363D8 and shows it (state 2), and from state 5
 // plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
 void fn_2_61D90(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
