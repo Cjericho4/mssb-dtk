@@ -37,7 +37,7 @@ BOOL fn_2_24728(s32 side);
 void fn_2_24800(void);
 s16 fn_2_24E9C(void);
 void fn_2_24EB0(s16 state);
-void fn_2_24EC4(void);
+void fn_2_24EC4(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_25050(void);
 void fn_2_25200(void);
 void fn_2_253B0(DrawingSceneStruct* scene, MenusResourceSlot* slot);
