@@ -454,8 +454,65 @@ void fn_3_15B204(void) {
 }
 
 // .text:0x0015B494 size:0x17C mapped:0x8079A528
+/* DOL model-loading queries, declared as in gap_B3B70.c. */
+s32 fn_80014D4C(s16 id);
+s32 fn_8001594C(s32);
+
+// Practice start-up sequence, one step per call: reset, then wait for the fielding team's
+// models, the stadium check, the batter's model and fn_3_B3CD4 before starting play.
 void fn_3_15B494(void) {
-    return;
+    /* Non-matching: registers only, in case 3 (15 lines). The target holds the batting-side index
+       in r8, teamBatting in r4 and the roster address in r5; here they are r4, r5 and r6. The
+       plain expression, locals for the index / roster slot / team in both orders and a static
+       inline for the lookup were tried. */
+    s32 side;
+
+    switch (g_Practice.practiceState) {
+    case 0:
+        g_hugeAnimStruct.field186_0x2d77 = 0;
+        g_hugeAnimStruct.field190_0x2d7b = 0;
+        g_hugeAnimStruct.field191_0x2d7c = 0;
+        lbl_3_common_bss_32724.unk9C = 0;
+        g_Practice._1D9[0] = 0;
+        g_Practice._1C7 = 0;
+        g_hugeAnimStruct.field272_0x307d = 0;
+        fn_3_15B204();
+        fn_3_15B0D8();
+        fn_80011BE4(9);
+        fn_3_B3C94(1);
+        break;
+    case 1:
+        if (fn_8001594C(g_GameLogic.teamFielding) != 0) {
+            fn_3_B3C94(2);
+        }
+        break;
+    case 2:
+        if (fn_3_750DC() != 0) {
+            fn_3_B3C94(3);
+        }
+        break;
+    case 3:
+        side = g_GameLogic.homeTeamBattingInd_fieldingTeam;
+        if (fn_80014D4C(inMemRoster[g_GameLogic.teamBatting]
+                            [g_GameLogic.battingOrderAndPositionMapping[side][g_GameLogic.currentBatterPerTeam[side]][0]]
+                                .stats.CharID) != 0) {
+            fn_3_B3C94(4);
+        }
+        break;
+    case 4:
+        if (fn_3_B3CD4() != 0) {
+            fn_3_B3C94(7);
+        }
+        break;
+    case 7:
+        fn_3_B3B70();
+        g_GameLogic.freeFieldingPracticeInd = 1;
+        g_GameLogic.TeamStars[0] = 5;
+        g_GameLogic.TeamStars[1] = 5;
+        fn_3_5A6D4(7);
+        fn_3_B3C78(3);
+        break;
+    }
 }
 
 // .text:0x0015B610 size:0x18C mapped:0x8079A6A4
