@@ -1,0 +1,330 @@
+diff --git a/include/Unknown/gap_800528AC.h b/include/Unknown/gap_800528AC.h
+index a4e4abcd..8bb33d91 100644
+--- a/include/Unknown/gap_800528AC.h
++++ b/include/Unknown/gap_800528AC.h
+@@ -2,6 +2,8 @@
+ #define __UNKNOWN_gap_800528AC_H_
+ 
+ #include "mssbTypes.h"
++#include "game/challengeMenuData.h"
++typedef struct Gap800528ACTask Gap800528ACTask;
+ 
+ extern s32 lbl_803CBD10;
+ 
+@@ -42,6 +44,17 @@ void fn_800531D0(void);
+ void fn_80053810(void);
+ void fn_80053FE8(void);
+ void fn_800542C4(void);
++/* The per-player phase byte is the second field of each six-byte command row. */
++typedef struct RosterCursorState { u8 rows[14][6]; u8 _pad54; u8 flags[8], busy[2]; } RosterCursorState;
++extern RosterCursorState lbl_803C66B0;
++typedef struct RosterSelectionState {
++    u8 _pad0[0x36]; u8 multi;
++    s8 choice[4], group[5], previousGroup[5], values[4][4], previousValues[4][4];
++    s8 current[4], previous[4];
++} RosterSelectionState;
++extern RosterSelectionState lbl_803C5F04;
++void fn_800626EC(s32 side);
++void fn_80062674(s32 side);
+ void fn_80054910(void);
+ void fn_80054B00(void);
+ void fn_80055374(void);
+@@ -49,20 +62,26 @@ void fn_80055798(void);
+ void fn_800559EC(void);
+ void fn_80056120(void);
+ void drawStarProgressionMenu(void);
+-void someChallengeStarFunction(void);
++void someChallengeStarFunction(Gap800528ACTask* task);
+ void someChallengeStarFunction2(void);
+ void challengeCheckStarsMenuLoading(void);
+ /* Local views: the queue task, the scene object table, the scene script and the in-memory
+    roster are owned by other headers this unit does not include. */
+-typedef struct Gap800528ACTask {
++struct Gap800528ACTask {
+     /* 0x00 */ void (*callback)(void);
+     u8 _pad4[0x10];
+     /* 0x14 */ u16 index;
+-} Gap800528ACTask;
++};
+ extern Gap800528ACTask* lbl_803CC1B8;
+ typedef struct Gap800528ACObject {
+-    u8 _pad0[0x5C];
+-    /* 0x5C */ u32 unk5C;
++    u8 _pad0[0x54];
++    /* 0x54 */ u32 flags;
++    u8 _pad58[4];
++    /* 0x5C */ u32 unk5C; /* animation frame, 16.16 fixed point */
++    u8 _pad60[4];
++    u16 sequence;
++    u8 _pad66[2];
++    u8 playback;
+ } Gap800528ACObject;
+ typedef struct Gap800528ACObjectRef {
+     Gap800528ACObject* object;
+@@ -74,7 +93,9 @@ extern Gap800528ACScript lbl_80108048;
+ typedef struct Gap800528ACRosterEntry {
+     u8 _pad0[0x24];
+     /* 0x24 */ s16 charID; /* stats.CharID */
+-    u8 _pad26[0xA0 - 0x26];
++    u8 _pad26[0xB];
++    u8 characterClass;
++    u8 _pad32[0xA0-0x32];
+ } Gap800528ACRosterEntry;
+ extern Gap800528ACRosterEntry inMemRoster[2][9];
+ void fn_80034E20(Gap800528ACTask* scene, Gap800528ACScript* script);
+@@ -114,7 +135,15 @@ typedef struct Gap800528ACMenuProgress {
+     u8 selected;
+     u8 _padCF3C[0xCF70 - 0xCF3C];
+     u8 extraTask;
+-    u8 _padCF71[0xCFA2 - 0xCF71];
++    u8 _padCF71[9];
++    u8 nameText, missionText, descriptionText;
++    u8 _padCF7D[3];
++    s8 scoutGoal[9], scoutProgress[9];
++    u8 starState, starBusy, starExit;
++    s8 oldSlot, playerSlot, oldMission, mission;
++    u8 _padCF99, missionCount, _padCF9B;
++    s16 baseCharacter;
++    u8 _padCF9E[4];
+     u8 screens[1];
+ } Gap800528ACMenuProgress;
+ typedef struct Gap800528ACRosterFlags {
+@@ -123,6 +152,20 @@ typedef struct Gap800528ACRosterFlags {
+     u8 extraTaskShown;
+ } Gap800528ACRosterFlags;
+ extern Gap800528ACMenuProgress lbl_803297E0;
++typedef union RosterStaticData {
++    Gap800528ACRosterEntry stats[6][9];
++    struct { u8 _pad0[0x470E]; u8 captainFlags; };
++} RosterStaticData;
++extern RosterStaticData lbl_8034E9A0;
++extern s16 lbl_8010B3E8[];
++typedef struct RosterMenuText { u8 _pad0[0x2F]; u8 flag; u8 _pad30[8]; } RosterMenuText;
++extern RosterMenuText lbl_80366B18[];
++BOOL challengeStarRelatedInd(s32 charID, s32 mission);
++s32 challengeRelated(s32 charID);
++s32 determineIfMissionDescriptionIsShown(s32 charID);
++s32 fn_8000F988(Gap800528ACTask* task, s32 id, s32 frame, s32 table, s32 entry, s32 flags);
++void fn_8000FE08(s32 index, s32 table, s32 value);
++BOOL fn_80042DA8(Gap800528ACTask* task, s32 index, s32 time);
+ extern Gap800528ACRosterFlags lbl_80361B20;
+ void fn_8006CF6C(void);
+ void SetMenuNumber(void);
+diff --git a/include/Unknown/gap_80069B08.h b/include/Unknown/gap_80069B08.h
+index 873f106d..d310d40f 100644
+--- a/include/Unknown/gap_80069B08.h
++++ b/include/Unknown/gap_80069B08.h
+@@ -29,46 +29,7 @@ extern Gap80069B08Queue* lbl_803CC1B8;
+ void fn_800B0A14_removeQueue(void);
+ typedef struct Gap80069B08Script Gap80069B08Script;
+ Gap80069B08Queue* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
+-typedef struct Gap80069B08ScoutFlags {
+-    u8 _pad0[0x4];
+-    /* 0x04 */ s8 flags[4][6]; /* [difficulty][challengeCaptain] */
+-} Gap80069B08ScoutFlags;
+-/* Local view of ChallengeTrackingStruct / ChallengeSaveData (UnknownHomes_Game.h). The two
+-   headers declare starMissionCompletionTracker with different types, so this unit cannot
+-   include the owning one yet; missions[335] spans the 54 per-character records and the
+-   0x0AF8..0x440C area in one array. */
+-typedef struct Gap80069B08MissionPair { /* starMissionTrackingPair */
+-    /* 0x0 */ u8 status; /* top bit set = star earned (fn_8006CDC0) */
+-    /* 0x1 */ u8 shownOnPauseMenu;
+-} Gap80069B08MissionPair;
+-typedef struct Gap80069B08Mission {
+-    /* 0x00 */ Gap80069B08ScoutFlags* scoutFlags;
+-    /* 0x04 */ u8 challengeCaptain;
+-    /* 0x05 */ s8 variantClassification;
+-    /* 0x06 */ u8 scoutFlagsAchieved;
+-    u8 _pad7[0x2];
+-    /* 0x09 */ Gap80069B08MissionPair inGameMissions[10];
+-    u8 _pad1D[0x31 - 0x1D];
+-    /* 0x31 */ s8 state; /* 1 = recruited */
+-    u8 _pad32[0x2];
+-} Gap80069B08Mission;
+-typedef struct Gap80069B08Tracker {
+-    Gap80069B08Mission missions[335];
+-    u8 _pad440C[9];
+-    u8 row; /* 0x4415 challenge difficulty */
+-    u8 _pad4416[0x6];
+-    /* 0x441C */ u8 challengeCaptain;
+-    u8 _pad441D;
+-    /* 0x441E */ u8 opponentCaptain;
+-    /* 0x441F */ u8 opponentCaptainCharID;
+-    u8 _pad4420[0x2];
+-    u8 column; /* 0x4422 */
+-    u8 _pad4423[0x444D - 0x4423];
+-    /* 0x444D */ u8 newlyRecruited[NUM_CHOOSABLE_CHARACTERS]; /* set with state = 1 by fn_8006C9D8 */
+-    u8 _pad4483[0x4508 - 0x4483];
+-} Gap80069B08Tracker;
+-STATIC_ASSERT(sizeof(Gap80069B08Tracker) == 0x4508);
+-extern Gap80069B08Tracker starMissionCompletionTracker;
++#include "game/challengeMenuData.h"
+ extern f32 lbl_8010B590[][7];
+ 
+ extern Gap80069B08Callback lbl_803CBD38;
+@@ -148,28 +109,8 @@ void fn_8006C9D8(void);
+ f32 fn_8006CA9C(void);
+ extern f32 lbl_8010B4B4[][11]; /* [variant classification][stars earned 0..10] */
+ f32 starMissionMenu(s32 charID);
+-/* View of lbl_800E8558 (characterStaticIndexes, character_select.md section 1). */
+-typedef struct Gap80069B08CharIndex {
+-    u8 family;
+-    u8 baseCharID;
+-    u8 uniqueIdx;
+-    /* 0x3 */ u8 isBase;
+-    u8 isCaptain;
+-    u8 colourIdx;
+-} Gap80069B08CharIndex;
+-extern Gap80069B08CharIndex lbl_800E8558[NUM_CHOOSABLE_CHARACTERS];
+ extern s16 lbl_8010B444[][11]; /* [variant classification][stars earned 0..10] */
+ BOOL challengeStarRelatedInd(s32 charID, s32 mission);
+-/* View of lbl_8010A768 (MenusLineupSlot in menus/gap_3C03C.h): what reveals each star mission. */
+-typedef struct Gap80069B08MissionReveal {
+-    /* 0x0 */ s16 id;
+-    /* 0x2 */ s16 type;    /* 0 = shown from the start, 1 = shown after `minimum` stars at `level` or above */
+-    /* 0x4 */ s16 minimum; /* stars the character needs */
+-    /* 0x6 */ s16 level;   /* lowest challenge difficulty */
+-    u8 _pad8[2];
+-} Gap80069B08MissionReveal;
+-STATIC_ASSERT(sizeof(Gap80069B08MissionReveal) == 0xA);
+-extern Gap80069B08MissionReveal lbl_8010A768[][10]; /* [uniqueIdx][mission] */
+ void challengeDrawStarsOnMissionMenu(void);
+ s32 challengeRelated(s32 charID);
+ s32 determineIfMissionDescriptionIsShown(s32 charID);
+diff --git a/include/game/challengeMenuData.h b/include/game/challengeMenuData.h
+new file mode 100644
+index 00000000..469da12c
+--- /dev/null
++++ b/include/game/challengeMenuData.h
+@@ -0,0 +1,69 @@
++#ifndef GAME_CHALLENGE_MENU_DATA_H
++#define GAME_CHALLENGE_MENU_DATA_H
++
++#include "mssbTypes.h"
++
++typedef struct Gap80069B08ScoutFlags {
++    u8 _pad0[0x4];
++    /* 0x04 */ s8 flags[4][6]; /* [difficulty][challengeCaptain] */
++} Gap80069B08ScoutFlags;
++/* Local view of ChallengeTrackingStruct / ChallengeSaveData (UnknownHomes_Game.h). The two
++   headers declare starMissionCompletionTracker with different types, so this unit cannot
++   include the owning one yet; missions[335] spans the 54 per-character records and the
++   0x0AF8..0x440C area in one array. */
++typedef struct Gap80069B08MissionPair { /* starMissionTrackingPair */
++    /* 0x0 */ u8 status; /* top bit set = star earned (fn_8006CDC0) */
++    /* 0x1 */ u8 shownOnPauseMenu;
++} Gap80069B08MissionPair;
++typedef struct Gap80069B08Mission {
++    /* 0x00 */ Gap80069B08ScoutFlags* scoutFlags;
++    /* 0x04 */ u8 challengeCaptain;
++    /* 0x05 */ s8 variantClassification;
++    /* 0x06 */ u8 scoutFlagsAchieved;
++    u8 _pad7[0x2];
++    /* 0x09 */ Gap80069B08MissionPair inGameMissions[10];
++    u8 _pad1D[0x31 - 0x1D];
++    /* 0x31 */ s8 state; /* 1 = recruited */
++    u8 _pad32[0x2];
++} Gap80069B08Mission;
++typedef struct Gap80069B08Tracker {
++    Gap80069B08Mission missions[335];
++    u8 _pad440C[9];
++    u8 row; /* 0x4415 challenge difficulty */
++    u8 _pad4416[0x6];
++    /* 0x441C */ u8 challengeCaptain;
++    u8 _pad441D;
++    /* 0x441E */ u8 opponentCaptain;
++    /* 0x441F */ u8 opponentCaptainCharID;
++    u8 _pad4420[0x2];
++    u8 column; /* 0x4422 */
++    u8 _pad4423[0x444D - 0x4423];
++    /* 0x444D */ u8 newlyRecruited[NUM_CHOOSABLE_CHARACTERS]; /* set with state = 1 by fn_8006C9D8 */
++    u8 _pad4483[0x4508 - 0x4483];
++} Gap80069B08Tracker;
++STATIC_ASSERT(sizeof(Gap80069B08Tracker) == 0x4508);
++extern Gap80069B08Tracker starMissionCompletionTracker;
++
++/* View of lbl_800E8558 (characterStaticIndexes, character_select.md section 1). */
++typedef struct Gap80069B08CharIndex {
++    u8 family;
++    u8 baseCharID;
++    u8 uniqueIdx;
++    /* 0x3 */ u8 isBase;
++    u8 isCaptain;
++    u8 colourIdx;
++} Gap80069B08CharIndex;
++extern Gap80069B08CharIndex lbl_800E8558[NUM_CHOOSABLE_CHARACTERS];
++
++/* View of lbl_8010A768 (MenusLineupSlot in menus/gap_3C03C.h): what reveals each star mission. */
++typedef struct Gap80069B08MissionReveal {
++    /* 0x0 */ s16 id;
++    /* 0x2 */ s16 type;    /* 0 = shown from the start, 1 = shown after `minimum` stars at `level` or above */
++    /* 0x4 */ s16 minimum; /* stars the character needs */
++    /* 0x6 */ s16 level;   /* lowest challenge difficulty */
++    u8 _pad8[2];
++} Gap80069B08MissionReveal;
++STATIC_ASSERT(sizeof(Gap80069B08MissionReveal) == 0xA);
++extern Gap80069B08MissionReveal lbl_8010A768[][10]; /* [uniqueIdx][mission] */
++
++#endif
+diff --git a/src/Unknown/gap_800528AC.c b/src/Unknown/gap_800528AC.c
+index aae7fbe9..14ba3b0a 100644
+--- a/src/Unknown/gap_800528AC.c
++++ b/src/Unknown/gap_800528AC.c
+@@ -156,13 +156,55 @@ void fn_800569C8(void) {
+ }
+ 
+ // .text:0x80056AE4 size:0x48C
++static inline Gap800528ACObject* rosterSceneObject(Gap800528ACTask* task, s32 index) {
++    return lbl_80371C30[task->index + index].object;
++}
++static inline s16 starMissionText(s32 character, s32 unique, s32 mission) {
++    if (starMissionCompletionTracker.missions[character].inGameMissions[mission].shownOnPauseMenu) {
++        return lbl_8010A768[unique][mission].id;
++    } else if (challengeStarRelatedInd(character, mission)) {
++        return lbl_8010A768[unique][mission].id;
++    } else if (lbl_8010A768[unique][mission].level <= starMissionCompletionTracker.row) {
++        return 0x1C5;
++    }
++    return 0x1C6;
++}
++
+ void drawStarProgressionMenu(void) {
+     return;
+ }
+ 
+ // .text:0x80056F70 size:0x350
+-void someChallengeStarFunction(void) {
+-    return;
++/* Open the mission detail panel for the selected character. */
++void someChallengeStarFunction(Gap800528ACTask* task) {
++    s32 i;
++    u8 unique;
++    if (!lbl_803297E0.starBusy) {
++        unique = lbl_800E8558[lbl_803297E0.baseCharacter].uniqueIdx;
++        rosterSceneObject(task, 1)->playback = 4;
++        rosterSceneObject(task, 0)->playback = 4;
++        for (i = 0; i < lbl_803297E0.missionCount; ++i) {
++            rosterSceneObject(task, i + 49)->flags &= ~2;
++            rosterSceneObject(task, i + 69)->unk5C = 0;
++            rosterSceneObject(task, i + 69)->flags &= ~2;
++        }
++        rosterSceneObject(task, 35)->flags &= ~2;
++        if (challengeStarRelatedInd(lbl_803297E0.baseCharacter, lbl_803297E0.mission)) {
++            rosterSceneObject(task, 35)->flags |= 2;
++            rosterSceneObject(task, 35)->unk5C = 0;
++            rosterSceneObject(task, 35)->playback = 1;
++            rosterSceneObject(task, lbl_803297E0.mission + 49)->flags |= 2;
++            rosterSceneObject(task, lbl_803297E0.mission + 49)->unk5C = 0;
++            rosterSceneObject(task, lbl_803297E0.mission + 49)->playback = 1;
++            rosterSceneObject(task, lbl_803297E0.mission + 69)->unk5C = 0x10000;
++        }
++        fn_8000FE08(lbl_803297E0.descriptionText, 0, starMissionText(lbl_803297E0.baseCharacter, unique, lbl_803297E0.mission));
++        lbl_803297E0.starBusy = 1;
++    }
++    if (lbl_803297E0.starBusy && !!fn_80042DA8(task, 1, 10) == 1) {
++        lbl_803297E0.starBusy = 0;
++        lbl_803297E0.starState = 0;
++    }
+ }
+ 
+ // .text:0x800572C0 size:0x430
