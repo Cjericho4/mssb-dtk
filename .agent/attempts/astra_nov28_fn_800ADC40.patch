@@ -1,0 +1,183 @@
+diff --git a/include/Unknown/gap_800AD780.h b/include/Unknown/gap_800AD780.h
+index fb5acc14..389ee622 100644
+--- a/include/Unknown/gap_800AD780.h
++++ b/include/Unknown/gap_800AD780.h
+@@ -3,6 +3,8 @@
+ 
+ #include "mssbTypes.h"
+ #include "Dolphin/mtx.h"
++#include "Dolphin/OS/OSMessage.h"
++#include "Dolphin/ai.h"
+ typedef struct Gap800AD780DrawContext { u32 words[5]; } Gap800AD780DrawContext;
+ /* Draw-queue node. lbl_803C7A24 is a pool of 64; the first six are three (head, tail) pairs. */
+ typedef struct Gap800AD780QueueNode {
+@@ -55,12 +57,9 @@ typedef struct Gap800AD780Movie {
+     u8 mode; /* 0x1B9 */
+     u8 flags; /* 0x1BA */
+ } Gap800AD780Movie;
+-u64 OSGetTime(void);
+-typedef struct Gap800AD780MessageQueue Gap800AD780MessageQueue;
+-extern Gap800AD780MessageQueue lbl_802FB870;
++extern OSMessageQueue lbl_802FB870;
+ extern u8 lbl_803CC17F;
+ extern u8 lbl_803CC17C;
+-BOOL OSSendMessage(Gap800AD780MessageQueue* queue, u32 message, s32 flags);
+ typedef struct Gap800AD780Hooks {
+     u8* (*alloc)(u32 size);
+     void (*free)(u8* memory);
+@@ -117,9 +116,27 @@ extern u8 lbl_803CC181;
+ extern u8 lbl_803CC17E;
+ extern u32 lbl_803CC1A4;
+ extern u32 lbl_803CC1AC;
+-typedef struct Gap800AD780Thread { u8 _pad0[0x650]; } Gap800AD780Thread;
+-extern Gap800AD780Thread lbl_802FB220; /* movie thread and its state */
+-s32 OSResumeThread(Gap800AD780Thread* thread);
++extern OSThread lbl_802FB220; /* movie decoder */
++typedef struct Gap800AD780MovieWorkspace {
++    u8 gxAndAudioBuffers[0x1E40];
++    Mtx44 projection;
++    OSThread decodeThread;
++    OSThread audioThread;
++    OSMessage messages[8];
++    OSMessageQueue queue;
++    u8 _pad24F0[0x10];
++    u8 audioStack[0x1000];
++    u8 decodeStack[0x2000];
++} Gap800AD780MovieWorkspace;
++extern Gap800AD780MovieWorkspace lbl_802F93A0;
++extern void* lbl_803CC174;
++extern u32 lbl_803CC178;
++extern u16 lbl_803CBAE2;
++extern u16 lbl_803CBAE4;
++extern u32 lbl_803CC190;
++extern u8 lbl_803CC180;
++extern AIDCallback lbl_803CC18C;
++void fn_800E4AC8(void);
+ BOOL fn_800AD780(Gap800AD780Movie* movie);
+ void fn_800AD830(Gap800AD780Movie* movie);
+ void fn_800AD914(Gap800AD780Movie* movie);
+@@ -128,15 +145,15 @@ void fn_800AD9F4(Gap800AD780Movie* movie);
+ s32 fn_800ADAFC(void);
+ BOOL fn_800ADB04(Gap800AD780MovieSource* source, Gap800AD780Movie* movie, u8 unk1B8, u8 flag);
+ void fn_800ADBFC(void);
+-void fn_800ADC40(void);
++void fn_800ADC40(void* buffer, u32 size);
+ void fn_800ADD70(void);
+ void YUV2RGB(void);
+ void YUV2RGB_(void);
+ void fn_800AE5B8(void);
+-void fn_800AE8B8(void);
++void* fn_800AE8B8(void* arg);
+ void MovStreamThread(void);
+ BOOL fn_800AED24(void);
+-void MovDecodeThread(void);
++void* MovDecodeThread(void* arg);
+ void fn_800AF1A8(void);
+ void fn_800AF5FC(void);
+ void fn_800AF9B4(void);
+diff --git a/src/Unknown/gap_800AD780.c b/src/Unknown/gap_800AD780.c
+index fbd37a2d..536e1929 100644
+--- a/src/Unknown/gap_800AD780.c
++++ b/src/Unknown/gap_800AD780.c
+@@ -49,7 +49,7 @@ BOOL fn_800AD780(Gap800AD780Movie* movie) {
+ /* Posts message 2 to the movie thread's queue unless the movie is idle. */
+ static inline void movieRequestPause(Gap800AD780Movie* movie) {
+     if (!movieIdle(movie)) {
+-        OSSendMessage(&lbl_802FB870, 2, 0);
++        OSSendMessage(&lbl_802FB870, (OSMessage)2, 0);
+     }
+ }
+ 
+@@ -71,7 +71,7 @@ void fn_800AD95C(Gap800AD780Movie* movie, u8 mode) {
+     if (movie != NULL) {
+         if (movie->flags == 0 || movie->flags == 4) {
+             movie->mode = mode;
+-            OSSendMessage(&lbl_802FB870, 1, 0);
++            OSSendMessage(&lbl_802FB870, (OSMessage)1, 0);
+         } else if (movie->flags & 2) {
+             movie->flags = 1;
+             movie->elapsed += OSGetTime() - movie->startTime;
+@@ -86,7 +86,7 @@ void fn_800AD9F4(Gap800AD780Movie* movie) {
+         if (movie->flags & 3) {
+             movieRequestPause(movie);
+         }
+-        OSSendMessage(&lbl_802FB870, 3, 0);
++        OSSendMessage(&lbl_802FB870, (OSMessage)3, 0);
+     }
+ }
+ 
+@@ -123,7 +123,7 @@ BOOL fn_800ADB04(Gap800AD780MovieSource* source, Gap800AD780Movie* movie, u8 unk
+     if (lbl_803CC17E == 0) {
+         OSResumeThread(&lbl_802FB220);
+     }
+-    OSSendMessage(&lbl_802FB870, 0, 0);
++    OSSendMessage(&lbl_802FB870, (OSMessage)0, 0);
+     return TRUE;
+ }
+ 
+@@ -131,13 +131,40 @@ BOOL fn_800ADB04(Gap800AD780MovieSource* source, Gap800AD780Movie* movie, u8 unk
+ void fn_800ADBFC(void) {
+     if (lbl_803CC17F != 0) {
+         lbl_803CC17C = 1;
+-        OSSendMessage(&lbl_802FB870, 4, 0);
++        OSSendMessage(&lbl_802FB870, (OSMessage)4, 0);
+     }
+ }
+ 
+ // .text:0x800ADC40 size:0x130
+-void fn_800ADC40(void) {
+-    return;
++void fn_800ADC40(void* buffer, u32 size) {
++    Gap800AD780MovieWorkspace* workspace = &lbl_802F93A0;
++    if (lbl_803CC17F != 0) {
++        return;
++    }
++    lbl_803CC174 = buffer;
++    lbl_803CC178 = size;
++    if (AIGetDSPSampleRate() == 1) {
++        lbl_803CBAE2 = 240;
++        lbl_803CBAE4 = 960;
++    } else {
++        lbl_803CBAE2 = 160;
++        lbl_803CBAE4 = 640;
++    }
++    fn_800E4AC8();
++    lbl_803CC170 = NULL;
++    lbl_803CC17C = 0;
++    lbl_803CC190 = 0;
++    lbl_803CC180 = 0;
++    lbl_803CC18C = AIRegisterDMACallback(fn_800AE5B8);
++    C_MTXOrtho(workspace->projection, 0.0f, 480.0f, 0.0f, 640.0f, -0.0f, -16777216.0f);
++    OSInitMessageQueue(&workspace->queue, workspace->messages, 8);
++    OSCreateThread(&workspace->audioThread, fn_800AE8B8, NULL,
++        workspace->audioStack + sizeof(workspace->audioStack), sizeof(workspace->audioStack), 20, 1);
++    OSCreateThread(&workspace->decodeThread, MovDecodeThread, NULL,
++        workspace->decodeStack + sizeof(workspace->decodeStack), sizeof(workspace->decodeStack), 31, 1);
++    OSResumeThread(&workspace->audioThread);
++    OSResumeThread(&workspace->decodeThread);
++    lbl_803CC17F = 1;
+ }
+ 
+ // .text:0x800ADD70 size:0x1F0
+@@ -161,8 +188,8 @@ void fn_800AE5B8(void) {
+ }
+ 
+ // .text:0x800AE8B8 size:0x260
+-void fn_800AE8B8(void) {
+-    return;
++void* fn_800AE8B8(void* arg) {
++    return NULL;
+ }
+ 
+ // .text:0x800AEB18 size:0x20C
+@@ -176,8 +203,8 @@ BOOL fn_800AED24(void) {
+ }
+ 
+ // .text:0x800AED34 size:0x474
+-void MovDecodeThread(void) {
+-    return;
++void* MovDecodeThread(void* arg) {
++    return NULL;
+ }
+ 
+ // .text:0x800AF1A8 size:0x454
