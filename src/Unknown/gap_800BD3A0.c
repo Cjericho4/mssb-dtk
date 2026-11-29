@@ -213,7 +213,7 @@ void fn_800BDA94(StadiumAnimEntry* entry, Mtx viewMtx) {
 
 // .text:0x800BDC88 size:0xEC
 /* Not matched: best attempt and the remaining copy issue are in .agent/attempts/fn_800BDC88.c. */
-void fn_800BDC88(StadiumAnimTable* table, s32 slot, u16 index, struct Gap800B117CRequest* request, ANIMBank* bank, s32 actorValue) {
+void fn_800BDC88(StadiumAnimTable* table, u16 slot, u16 index, struct Gap800B117CRequest* request, ANIMBank* bank, s32 actorValue) {
 }
 
 // .text:0x800BDD74 size:0x118
