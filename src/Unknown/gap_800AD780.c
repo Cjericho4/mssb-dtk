@@ -522,8 +522,34 @@ void fn_800B05E4(s32 aramSize, u32 bufferSize) {
 }
 
 // .text:0x800B0724 size:0xD8
-void makeLookAtMatrix(void) {
-    return;
+void makeLookAtMatrix(Mtx view, Vec* eye, Vec* up, Vec* target) {
+    if (eye->x == target->x && eye->z == target->z) {
+        view[0][0] = -1.0f;
+        view[0][1] = 0.0f;
+        view[0][2] = 0.0f;
+        view[0][3] = eye->x;
+        if (eye->y - target->y <= 0.0f) {
+            view[1][0] = 0.0f;
+            view[1][1] = 0.0f;
+            view[1][2] = -1.0f;
+            view[1][3] = eye->z;
+            view[2][0] = 0.0f;
+            view[2][1] = -1.0f;
+            view[2][2] = 0.0f;
+            view[2][3] = eye->y;
+        } else {
+            view[1][0] = 0.0f;
+            view[1][1] = 0.0f;
+            view[1][2] = 1.0f;
+            view[1][3] = -eye->z;
+            view[2][0] = 0.0f;
+            view[2][1] = 1.0f;
+            view[2][2] = 0.0f;
+            view[2][3] = -eye->y;
+        }
+    } else {
+        C_MTXLookAt(view, eye, up, target);
+    }
 }
 
 // .text:0x800B07FC size:0x38
