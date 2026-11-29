@@ -49,8 +49,29 @@ void fn_80025EEC(ItemAnimationSelector* selector, s32 category, s32 animation) {
 }
 
 // .text:0x80025FFC size:0x134
-void fn_80025FFC(void) {
-    return;
+/* Bind the selected sub-item's script and make its animation tracks and categories addressable. */
+void fn_80025FFC(struct ItemAnimationArchive* archive, ItemAnimationSelector* selector) {
+    u32 i;
+    ItemPlaybackState* state;
+    if (archive == NULL || selector == NULL) return;
+    if (selector->model == NULL) return;
+    selector->playback.archive = archive;
+    selector->model->tracks = (ItemAnimationTrack**)((u8*)selector->model + (u32)selector->model->tracks);
+    selector->model->categories = (s8**)((u8*)selector->model + (u32)selector->model->categories);
+    selector->tracks = selector->model->tracks;
+    for (i = 0; i < selector->model->trackCount; ++i) {
+        selector->tracks[i] = (ItemAnimationTrack*)((u8*)selector->model + (u32)selector->tracks[i]);
+    }
+    selector->categoryTable = selector->model->categories;
+    for (i = 0; i < selector->model->categoryCount; ++i) {
+        selector->categoryTable[i] = (s8*)((u8*)selector->model + (u32)selector->categoryTable[i]);
+        selector->categories[i] = selector->categoryTable[i];
+    }
+    state = &selector->playback;
+    resetItemPlayback(state);
+    state->track = lbl_803CB7F0;
+    selector->selected = -128;
+    selector->enabled = 1;
 }
 
 // .text:0x80026130 size:0x4
