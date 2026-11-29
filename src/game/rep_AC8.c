@@ -7285,6 +7285,9 @@ static inline s32 fieldDepthZone(f32 x, f32 z) {
 // fn_3_4EFC8 but sampling the path every few frames by his reaction level, with the catch
 // height taken from the fielder, a search for the best cut-off point for outfielders who cannot
 // reach it, and the result downgraded for infielders by the depth zone of the catch point.
+// Non-matching: registers only (84 lines): idx / f are r30 / r31 for r31 / r30, the second
+// search loop has j / sample in r4 / r5 for r5 / r4, and the inlined fieldDepthZone has z / xSq /
+// distSq in f5 / f4 / f6 for f4 / f6 / f5.
 void fn_3_4FB34(s32 idx) {
     f32* y;
     s32 lastArrive;
