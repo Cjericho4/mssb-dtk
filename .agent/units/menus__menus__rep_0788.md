@@ -26,7 +26,12 @@ the next command, then a `switch (slot->state)`. Recipe and tools: `.agent/lesso
   three `fn_800363D8(scene, index, n, 0x66, digit)` calls (hundreds, tens, ones) in cases 2 and 8/17.
 * `fn_2_207FC`, `fn_2_20328` (twins, scene reset): about 100 stores into MenusSceneState, most
   fields still padding, and a `memcpy(state + 0x40EE, lbl_2_data_3F98[unk441C], 0x1FE)` that
-  overlaps `_pad40EE` + `choices[51]`; needs the struct reshaped first.
+  overlaps `_pad40EE` + `choices[51]`, followed by a 32-bit store at 0x42EC, which is inside the
+  last record of `choices` as declared (51 records of 10 bytes fit 0x40EE..0x42EC exactly, so the
+  array probably starts at 0x40EE). The header owner has to reshape this before the twins can be
+  written. The opening switch is `fn_2_20CB0(lbl_8034E9A0.players[0])` inlined (keep the
+  stand-alone body and add a static inline copy); the 20-store and 9-store runs are counted loops
+  (`copiedFlags[i] = 0` or `= state[0x15F1 + i]`, `choiceGrid[i][0] = inMemRoster[0][i]` s16 at 0x24).
 * `fn_2_338D4`: digit display with `fn_80036270` and an int-to-float store into obj->pos.x.
 * `fn_2_24800`, `fn_2_1D440`, `fn_2_20D08`: large scene drivers, not looked at.
 

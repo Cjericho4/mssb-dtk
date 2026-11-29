@@ -3420,7 +3420,6 @@ void fn_2_2F544(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
     case 1: break;
     case 2: {
         s16 others[16];
-        /* FAKEMATCH: declaration order sets the volatile registers (out, state, id, i = r5..r8). */
         MenusSceneState* state = lbl_2_bss_1A8248;
         s16* out = others;
         s16 id;
