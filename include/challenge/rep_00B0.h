@@ -8,7 +8,8 @@ void fn_1_19AC(void);
 typedef struct ChallengeBounds { f32 minX, minY, minZ, maxX, maxY, maxZ; } ChallengeBounds;
 void fn_1_1BF8(ChallengeBounds* bounds, s32 index);
 void fn_1_1DBC(s32 a, s32 b, s32 c, s32 d, u8 face);
-void fn_1_25BC(void);
+struct ChallengeCollisionMesh;
+void fn_1_25BC(struct ChallengeCollisionMesh* mesh);
 void fn_1_3E38(Vec* position, u32 index);
 void fn_1_4074(Vec* position);
 typedef struct ChallengeSegment { Vec start, end; } ChallengeSegment;
@@ -22,8 +23,7 @@ typedef struct ChallengeCollisionQuery {
     u16 hits;
     u8 _pad76[2];
 } ChallengeCollisionQuery;
-struct ChallengeCollisionMesh;
-u16 fn_1_4728(ChallengeSegment* segment, ChallengeHit* hit);
+u32 fn_1_4728(ChallengeSegment* segment, ChallengeHit* hit);
 void fn_1_4A24(ChallengeCollisionQuery* query, struct ChallengeCollisionMesh* mesh);
 
 #endif // !__CHALLENGE_rep_00B0_H_
