@@ -1053,6 +1053,18 @@ void fn_1_24778(void) {
     lbl_803CC1B8->aFunctionPointer = fn_1_246AC;
 }
 
+typedef struct ChallengeSpringScene {
+    u8 _pad0[0x14];
+    f32 floorCorrection;
+    u16 stiffness, restLength, damping;
+    u16 friction, drag, strength, mass;
+    u8 _pad26[2];
+    u16 floor;
+    u8 steps, count;
+} ChallengeSpringScene;
+extern Gap80035DD4Physics lbl_1_bss_45868;
+extern ChallengeLinePoint lbl_1_bss_43F68[];
+
 // .text:0x000247A0 size:0x11C
 void fn_1_247A0(void) {
     return;
@@ -1064,17 +1076,31 @@ void fn_1_248BC(void) {
 }
 
 // .text:0x00024A8C size:0x1C0
+/* Apply the spring editor settings and lay out a fresh chain of points. */
 void fn_1_24A8C(void) {
-    return;
+    ChallengeSpringScene* scene = (ChallengeSpringScene*)lbl_803CC1B8;
+    fn_80038E2C(&lbl_1_bss_45868);
+    lbl_1_bss_45868.restLength = scene->restLength;
+    lbl_1_bss_45868.floorCorrection = scene->floorCorrection;
+    lbl_1_bss_45868.stiffness = scene->stiffness / 64.0f;
+    lbl_1_bss_45868.damping = scene->damping / 64.0f;
+    lbl_1_bss_45868.floorFriction = scene->friction / 64.0f;
+    lbl_1_bss_45868.drag = scene->drag / 10000.0f;
+    lbl_1_bss_45868.steps = scene->steps;
+    lbl_1_bss_45868.dt = 1.0f / lbl_1_bss_45868.steps;
+    lbl_1_bss_45868.dtSq = lbl_1_bss_45868.dt * lbl_1_bss_45868.dt;
+    lbl_1_bss_45868.inverseTwoDt = 1.0f / (2.0f * lbl_1_bss_45868.dt);
+    if (lbl_803C77B8.buttons & 0x40) {
+        lbl_1_bss_45868.steps = 1;
+    }
+    {
+        f32 mass = scene->mass;
+        mass *= 0.015625f;
+        fn_80038CD0(scene->count, &lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, mass);
+    }
 }
 
 // .text:0x00024C4C size:0x418
-typedef struct ChallengeSpringScene {
-    u8 _pad0[0x1E];
-    u16 friction, drag;
-    u8 _pad22[6];
-    u16 floor;
-} ChallengeSpringScene;
 /* Accumulate gravity, drag, spring forces and floor friction for a particle chain. */
 void fn_1_24C4C(ChallengeSpringPoint* points, s32 count, Vec* impulse, f32 stiffness, f32 damping, f32 restLength, f32 timeScale) {
     Vec delta, relative, force;

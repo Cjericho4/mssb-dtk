@@ -28,6 +28,7 @@ typedef struct ChallengeLinePoint {
 } ChallengeLinePoint;
 STATIC_ASSERT(sizeof(ChallengeLinePoint) == 0x40);
 
+void fn_80038E2C(Gap80035DD4Physics* phys);
 void fn_800387B0(Gap80035DD4Physics* physics, ChallengeLinePoint* points, s32 count, Vec* impulse);
 void fn_80038B48(Gap80035DD4Physics* physics, ChallengeLinePoint* points, s32 count, Vec* impulse);
 ChallengeLinePoint* fn_80038CD0(s32 count, Gap80035DD4Physics* physics, ChallengeLinePoint* points,
