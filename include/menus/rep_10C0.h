@@ -86,11 +86,15 @@ typedef struct Rep10C0State {
     s16 unk1976FE;
     u8 _pad197700[6];
     s16 unk197706;
-    u8 _pad197708[0xC];
+    u8 _pad197708[8];
+    s16 unk_0x197710;
+    u8 _pad197712[2];
     s16 unk_0x197714;
     u8 _pad197716[0x10];
     s16 unk_0x197726;
-    u8 _pad197728[0x1E];
+    u8 _pad197728[2];
+    s16 unk_0x19772A;
+    u8 _pad19772C[0x1A];
     s16 objectCount; /* 0x197746 */
     u8 _pad197748[2];
     s16 unk19774A;
