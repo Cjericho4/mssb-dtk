@@ -14,11 +14,87 @@ static u32 adsrGetIndex(ADSR_VARS* adsr) {
 
 u32 adsrConvertTimeCents(long tc) { return 1000.f * (f32)pow(2.0, 1.2715658e-08f * tc); }
 
-/* FAKEMATCH: prevent this unmatched state-transition stub from inlining into ADSR callers. */
-#pragma dont_inline on
+// Advance to the next nonempty phase of the linear or DLS envelope.
 u32 salChangeADSRState(ADSR_VARS* adsr) {
+  u32 done = FALSE;
+
+  switch (adsr->mode) {
+  case 0:
+    switch (adsr->state) {
+    case 0:
+      if ((adsr->cnt = adsr->data.linear.aTime) != 0) {
+        adsr->state = 1;
+        adsr->currentVolume = 0;
+        adsr->currentDelta = 0x7fff0000 / adsr->data.linear.aTime;
+        break;
+      }
+      // Fall through for a zero-length attack.
+    case 1:
+      if ((adsr->cnt = adsr->data.linear.dTime) != 0) {
+        adsr->state = 2;
+        adsr->currentVolume = 0x7fff0000;
+        adsr->currentDelta = -((0x7fff0000 - (adsr->data.linear.sLevel << 16)) / adsr->data.linear.dTime);
+        break;
+      }
+      // Fall through for a zero-length decay.
+    case 2:
+      if (adsr->data.linear.sLevel != 0) {
+        adsr->state = 3;
+        adsr->currentVolume = adsr->data.linear.sLevel << 16;
+        adsr->currentDelta = 0;
+        break;
+      }
+      // Fall through when the sustain level is silent.
+    case 4:
+      adsr->currentVolume = 0;
+      done = TRUE;
+      break;
+    }
+    break;
+  case 1:
+    switch (adsr->state) {
+    case 0:
+      if ((adsr->cnt = adsr->data.dls.aTime) != 0) {
+        adsr->state = 1;
+        if (adsr->data.dls.aMode == 0) {
+          adsr->currentVolume = 0;
+          adsr->currentDelta = 0x7fff0000 / adsr->cnt;
+        } else {
+          adsr->currentIndex = 0;
+          adsr->currentVolume = 0;
+          adsr->currentDelta = (193 << 16) / adsr->cnt;
+        }
+        break;
+      }
+      // Fall through for a zero-length attack.
+    case 1:
+      adsr->cnt = (adsr->data.dls.dTime * ((u32)((193 - adsr->data.dls.sLevel) << 16) / 193)) >> 16;
+      if (adsr->cnt != 0) {
+        adsr->state = 2;
+        adsr->currentVolume = 0x7fff0000;
+        adsr->currentIndex = 193 << 16;
+        adsr->currentDelta = -(((193 - adsr->data.dls.sLevel) << 16) / adsr->cnt);
+        break;
+      }
+      // Fall through for a zero-length decay.
+    case 2:
+      if (adsr->data.dls.sLevel != 0) {
+        adsr->state = 3;
+        adsr->currentIndex = adsr->data.dls.sLevel << 16;
+        adsr->currentVolume = dspAttenuationTab[adsrGetIndex(adsr)] << 16;
+        adsr->currentDelta = 0;
+        break;
+      }
+      // Fall through when the sustain level is silent.
+    case 4:
+      adsr->currentVolume = 0;
+      done = TRUE;
+      break;
+    }
+    break;
+  }
+  return done;
 }
-#pragma dont_inline reset
 
 // Reset the envelope state and start its first ADSR phase.
 u32 adsrSetup(ADSR_VARS* adsr) {
