@@ -625,9 +625,6 @@ s32 fn_3_27FF4(s32 idx) {
     CollisionStruct hit;
     f32 len;
 
-    /* Non-matching: registers only (6 lines). The target holds pos[0] in f3 and the negated ray
-     * height in f4; this gives them swapped. Tried: plain field stores, the chained y store, dst
-     * computed from ray.src, the height in a local. */
     if ((0.0f == f->unk38 && 0.0f == f->unk3C) || f->unk19A < 0) {
         return 0;
     }
@@ -849,16 +846,15 @@ BOOL fn_3_2CBE0(s32 slot) {
     g_Minigame.minigameRelatedIndex = idx;
     f = &g_Fielders[idx];
     fn_3_55EEC(idx);
-    /* 0x19D0 is read and written as a byte here; the shared header types it s16. */
     if (g_Minigame._19BC == 1 && f->unk70 > 25.0f) {
-        *(u8*)&g_Minigame._19D0 = 1;
+        MINIGAME_PAD->unk_0x19D0 = 1;
     }
     if (fn_3_53130(idx) != 0) {
-        if (*(u8*)&g_Minigame._19D0 == 0) {
+        if (MINIGAME_PAD->unk_0x19D0 == 0) {
             return FALSE;
         }
     } else {
-        if (*(u8*)&g_Minigame._19D0 == 0) {
+        if (MINIGAME_PAD->unk_0x19D0 == 0) {
             return FALSE;
         }
         f->unk19E = fn_3_9FE6C_normalizeAngle(f->unk180 + 0x800);
@@ -1414,15 +1410,15 @@ s32 fn_3_30214(s32 idx) {
     if ((0.0f == f->unk38 && 0.0f == f->unk3C) || f->unk19A < 0) {
         return 0;
     }
-    /* Non-matching: registers only (6 lines), the same miss as its twin fn_3_27FF4: the target
-     * has pos[0] in f3 and the ray height in f4. Tried: chained and separate y stores, locals
-     * for the height and reach, locals for x / z (those take f4 / f5), an aggregate initialiser
-     * (not accepted by the compiler). Fixing one should fix both. */
+    /* Non-matching: registers only (6 lines): the target has pos[0] in f3 and the ray height in
+     * f4. Its twin fn_3_27FF4 matched with exactly this statement order (src.x, dst.y, src.y as
+     * separate statements), but there the height is `-table[29]`; here it is the literal -0.5f
+     * and every form tried (chained, separate, copied from dst.y, locals) keeps them swapped. */
     ray.src.x = f->pos[0];
-    ray.src.y = -0.5f;
+    ray.dst.y = -0.5f;
+    ray.src.y = ray.dst.y;
     ray.src.z = f->pos[2];
     ray.dst.x = f->unk38 * lbl_3_data_4930[15] + f->pos[0];
-    ray.dst.y = -0.5f;
     ray.dst.z = f->unk3C * lbl_3_data_4930[15] + f->pos[2];
     if ((checkCollision(&ray, &hit, 0, 0) & 0x7F) != BALL_COLLISION_TYPE_WALL) {
         return 0;
@@ -2485,11 +2481,10 @@ void fn_3_39EB0(void) {
         }
         return;
     }
-    /* 0xDA is a signed 16-bit countdown; the shared header still pads it. */
-    if (--*(s16*)g_FieldingLogic._padDA > 0) {
+    if (--FIELDING_LOGIC_PAD->unk_0xDA > 0) {
         ready = 0;
     } else {
-        *(s16*)g_FieldingLogic._padDA = 0;
+        FIELDING_LOGIC_PAD->unk_0xDA = 0;
     }
     if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] == 0 && (g_FieldingLogic.unk148 & 0x40)) {
         return;
@@ -5461,8 +5456,8 @@ void fn_3_57144(void) {
     if (g_FieldingLogic.unk123 != 0 && g_Ball.AtBat_ContactResult != 0) {
         g_FieldingLogic.unk123 = 0;
     }
-    if (g_FieldingLogic._pad124 != 0) {
-        g_FieldingLogic._pad124--;
+    if (FIELDING_LOGIC_PAD->unk_0x124 != 0) {
+        FIELDING_LOGIC_PAD->unk_0x124--;
     }
     fn_3_51220();
     for (i = 0; i < 9; i++) {
