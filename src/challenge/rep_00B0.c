@@ -2,14 +2,108 @@
 /* Bind the SDK display-list helpers to this game's unresolved symbol names. */
 #define __GDCurrentDL lbl_803CC0F0
 #define GDOverflowed fn_800A1B80
+#define GDInitGDLObj fn_800A1A70
+#define GDPadCurr32 fn_800A1A88
 #include "Dolphin/gd.h"
 #include "Dolphin/mtx.h"
+#include "challenge/rep_0138.h"
+#include "Dolphin/os.h"
+#include "Dolphin/OS/OSCache.h"
 extern Vec lbl_1_bss_60[8];
 
 // .text:0x000019AC size:0x24C
+typedef struct ChallengeCollisionArchive {
+    union {
+        ChallengeBounds* boxes;
+        ChallengeSegment* bounds;
+    };
+    struct ChallengeCollisionMesh* meshes[1];
+} ChallengeCollisionArchive;
+ChallengeSegment lbl_1_data_200 = {{0.21f, -3.0f, 17.26f}, {0.21f, 3.0f, 17.26f}};
+Vec lbl_1_data_218 = {0.0f, 1.0f, 0.0f};
+Vec lbl_1_data_224 = {0.0f, 0.0f, 0.0f};
+static u8 collisionDataPadding[0x10] = {0};
+static GXColor collisionColors[21] = {
+    {0x00, 0xC0, 0x00, 0xFF},
+    {0x00, 0x70, 0x00, 0xFF},
+    {0x00, 0x00, 0xC0, 0xFF},
+    {0x00, 0x00, 0x70, 0xFF},
+    {0xC0, 0x00, 0x00, 0xFF},
+    {0x70, 0x00, 0x00, 0xFF},
+    {0xC0, 0xC0, 0x00, 0xFF},
+    {0x70, 0x70, 0x00, 0xFF},
+    {0x00, 0xC0, 0xC0, 0xFF},
+    {0x00, 0x70, 0x70, 0xFF},
+    {0xC0, 0x00, 0xC0, 0xFF},
+    {0x70, 0x00, 0x70, 0xFF},
+    {0xFF, 0x00, 0x00, 0x40},
+    {0x00, 0xFF, 0x00, 0x40},
+    {0xFF, 0xFF, 0x00, 0x40},
+    {0x00, 0x00, 0xFF, 0x40},
+    {0xFF, 0x00, 0xFF, 0x40},
+    {0x00, 0xFF, 0xFF, 0x40},
+    {0xC0, 0xC0, 0x20, 0xFF},
+    {0xFF, 0xFF, 0xFF, 0xFF},
+    {0x3A, 0x6E, 0xA5, 0xFF},
+};
+static GXColor collisionClear = {0, 0, 0, 0};
+/* Build and submit the selected preview meshes and their optional bounds. */
+#pragma pool_data on
 void fn_1_19AC(void) {
-    return;
+    union { ChallengeHit hit; ChallengeSegment segment; } result;
+    ChallengePreviewState* state;
+    GDCurrentDL* list;
+    u32 size, i;
+    struct ChallengeCollisionMesh** meshes;
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetCopyClear(collisionClear, 0xFFFFFF);
+    GXSetCullMode(GX_CULL_FRONT);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_INDEX8);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetArray(GX_VA_CLR0, collisionColors, 4);
+    GXSetLineWidth(18, GX_TO_ONE);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GXSetNumChans(1);
+    GXSetNumTexGens(0);
+    GXSetNumTevStages(1);
+    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GXLoadPosMtxImm(lbl_1_common_bss_472B4.view, 0);
+    state = &lbl_1_common_bss_472B4;
+    meshes = state->collision->meshes;
+    list = &state->displayList;
+    GDInitGDLObj(list, (u8*)state->pixels, 0x80000);
+    __GDCurrentDL = list;
+    if (lbl_1_common_bss_472B4.selection < 0) {
+        for (i = 0; i < lbl_1_common_bss_472B4.meshCount; i++) {
+            fn_1_25BC(*meshes++);
+        }
+        fn_1_4290(&lbl_1_data_200);
+    } else {
+        fn_1_25BC(meshes[lbl_1_common_bss_472B4.selection]);
+        fn_1_4290(&lbl_1_data_200);
+        if (lbl_1_common_bss_472B4.showBounds) {
+            fn_1_1BF8(state->collision->boxes, lbl_1_common_bss_472B4.selection);
+        }
+    }
+    if (fn_1_4728(&lbl_1_data_200, &result.hit)) {
+        PSVECAdd(&result.hit.position, &result.hit.normal, &result.hit.normal);
+        fn_1_4290(&result.segment);
+    }
+    GDPadCurr32();
+    size = lbl_1_common_bss_472B4.displayList.pDisplayListData - list->begin;
+    DCFlushRangeNoSync(state->pixels, size);
+    lbl_1_common_bss_472B4.displayListSize = size;
+    if (size > 0x80000) {
+        OSReport("Gd Buffer overflow:%d\n", size);
+        for (;;) {}
+    }
+    GXCallDisplayList(state->pixels, size);
 }
+#pragma pool_data reset
 
 // .text:0x00001BF8 size:0x1C4
 /* Expand a bounding box into eight vertices and emit its six quad faces. */
@@ -80,7 +174,7 @@ void fn_1_1DBC(s32 a, s32 b, s32 c, s32 d, u8 face) {
 }
 
 // .text:0x000025BC size:0x187C
-void fn_1_25BC(void) {
+void fn_1_25BC(struct ChallengeCollisionMesh* mesh) {
     return;
 }
 
@@ -118,31 +212,21 @@ void fn_1_4290(ChallengeSegment* segment) {
 // .text:0x00004728 size:0x2FC
 #include <string.h>
 #include <math.h>
-typedef struct ChallengeCollisionArchive {
-    ChallengeSegment* bounds;
-    struct ChallengeCollisionMesh* meshes[1];
-} ChallengeCollisionArchive;
-typedef struct ChallengeCollisionState {
-    u8 _pad0[0x224];
-    ChallengeCollisionArchive* archive;
-    s16 count;
-} ChallengeCollisionState;
-extern ChallengeCollisionState lbl_1_common_bss_472B4;
 extern Vec lbl_1_data_218, lbl_1_data_224;
 void makeLookAtMatrix(Mtx matrix, Vec* eye, Vec* up, Vec* target);
 typedef union ChallengeVectorBits { Vec vector; u32 bits[3]; } ChallengeVectorBits;
-u16 fn_1_4728(ChallengeSegment* segment, ChallengeHit* hit) {
+u32 fn_1_4728(ChallengeSegment* segment, ChallengeHit* hit) {
     u8 rejected[256];
     ChallengeCollisionQuery query;
     ChallengeVectorBits delta[4];
     Mtx inverse;
-    ChallengeCollisionState* state = &lbl_1_common_bss_472B4;
+    ChallengePreviewState* state = &lbl_1_common_bss_472B4;
     s32 count;
     u32 noCandidates;
-    ChallengeSegment* bounds = state->archive->bounds;
+    ChallengeSegment* bounds = state->collision->bounds;
     u8* flag;
-    memset(rejected, 1, state->count);
-    count = state->count;
+    memset(rejected, 1, state->meshCount);
+    count = state->meshCount;
     flag = rejected;
     noCandidates = 1;
     do {
@@ -167,8 +251,8 @@ u16 fn_1_4728(ChallengeSegment* segment, ChallengeHit* hit) {
         u8* meshFlag;
         s32 meshCount;
         struct ChallengeCollisionMesh** mesh;
-        mesh = state->archive->meshes;
-        meshCount = state->count;
+        mesh = state->collision->meshes;
+        meshCount = state->meshCount;
         meshFlag = rejected;
         do {
             if (*meshFlag++ == 0) fn_1_4A24(&query, *mesh);

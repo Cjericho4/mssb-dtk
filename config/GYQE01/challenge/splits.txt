@@ -19,6 +19,7 @@ challenge/gap_1538.c:
 challenge/rep_00B0.c:
 	.text       start:0x000019AC end:0x00004DD8
 	.rodata     start:0x000000B0 end:0x00000138
+	.data       start:0x00000200 end:0x00000298
 	.bss        start:0x00000060 end:0x000000C0
 
 challenge/gap_4DD8.c:

@@ -1,0 +1,106 @@
+diff --git a/src/Unknown/gap_80035DD4.c b/src/Unknown/gap_80035DD4.c
+index 91cbf184..fd01283a 100644
+--- a/src/Unknown/gap_80035DD4.c
++++ b/src/Unknown/gap_80035DD4.c
+@@ -287,12 +287,97 @@ void fn_800385F0(void) {
+ }
+ 
+ // .text:0x800387B0 size:0x398
+-/* Preserve the call while the spring-force routine is incomplete. */
+-#pragma dont_inline on
++/* Accumulate gravity, spring tension, drag, and floor friction on the rope. */
+ void fn_800387B0(Gap80035DD4Physics* physics, ChallengeLinePoint* points, s32 count, Vec* impulse) {
+-    return;
++    Vec velocity, delta, friction;
++    ChallengeLinePoint* point;
++    s32 i;
++    for (point = points, i = 0; i < count; point++, i++) {
++        memset((u8*)&point->force, 0, sizeof(Vec));
++        if (!point->pinned) {
++            point->force.y = -9.80665f * point->mass;
++        }
++        if (i == count - 1) {
++            PSVECAdd(&point->force, impulse, &point->force);
++        }
++    }
++    {
++        s32 i;
++        ChallengeLinePoint* point;
++        ChallengeLinePoint* previous;
++        f32 magnitude;
++        point = points + count;
++        i = count;
++        while (--i, --point, i != 0) {
++            f32 spring, damping;
++            previous = &points[i - 1];
++            PSVECSubtract(&point->position, &previous->position, &delta);
++            PSVECSubtract(&point->velocity, &previous->velocity, &velocity);
++            magnitude = PSVECMag(&delta);
++            if (0.0f == magnitude) {
++                continue;
++            }
++            spring = physics->stiffness * (magnitude - physics->restLength);
++            damping = physics->damping * (PSVECDotProduct(&velocity, &delta) / magnitude);
++            PSVECNormalize(&delta, &delta);
++            PSVECScale(&delta, -(spring + damping), &delta);
++            if (!point->pinned) {
++                PSVECAdd(&point->force, &delta, &point->force);
++            }
++            PSVECScale(&delta, -1.0f, &delta);
++            if (!previous->pinned) {
++                PSVECAdd(&previous->force, &delta, &previous->force);
++            }
++        }
++        {
++            s32 j;
++            for (point = points, j = 0; j < count; point++, j++) {
++                f32 speed;
++                if (point->pinned) {
++                    continue;
++                }
++                memcpy(&velocity, &point->velocity, sizeof(Vec));
++                memcpy(&delta, &point->force, sizeof(Vec));
++                PSVECScale(&delta, point->invMass, &delta);
++                PSVECScale(&delta, physics->dt, &delta);
++                PSVECAdd(&velocity, &delta, &velocity);
++                memset((u8*)&friction, 0, sizeof(Vec));
++                speed = PSVECMag(&velocity);
++                if (speed) {
++                    PSVECScale(&velocity, -1.0f, &delta);
++                    PSVECNormalize(&delta, &delta);
++                    PSVECScale(&delta, physics->drag * (speed * speed), &delta);
++                    PSVECAdd(&friction, &delta, &friction);
++                }
++                if (point->position.y <= point->radius && point->force.y < 0.0f) {
++                    f32 horizontalSpeed, horizontalForce;
++                    magnitude = point->force.y * physics->floorFriction;
++                    if (magnitude < 0.0f) {
++                        magnitude = -magnitude;
++                    }
++                    memcpy(&delta, &point->force, sizeof(Vec));
++                    delta.y = 0.0f;
++                    horizontalForce = PSVECMag(&delta);
++                    velocity.y = 0.0f;
++                    horizontalSpeed = PSVECMag(&velocity);
++                    if (horizontalSpeed || horizontalForce > magnitude) {
++                        if (horizontalSpeed) {
++                            PSVECNormalize(&velocity, &delta);
++                        } else {
++                            PSVECNormalize(&delta, &delta);
++                        }
++                        PSVECScale(&delta, -magnitude, &delta);
++                        PSVECAdd(&friction, &delta, &friction);
++                    } else {
++                        PSVECScale(&point->force, -1.0f, &delta);
++                        PSVECAdd(&friction, &delta, &friction);
++                    }
++                }
++                PSVECAdd(&point->force, &friction, &point->force);
++            }
++        }
++    }
+ }
+-#pragma dont_inline reset
+ 
+ // .text:0x80038B48 size:0x188
+ /* Advance the rope with Verlet integration and resolve floor penetration. */

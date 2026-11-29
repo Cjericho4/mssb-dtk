@@ -1,0 +1,172 @@
+diff --git a/include/Unknown/gap_800AD780.h b/include/Unknown/gap_800AD780.h
+index 946dd96e..0f5fe479 100644
+--- a/include/Unknown/gap_800AD780.h
++++ b/include/Unknown/gap_800AD780.h
+@@ -58,7 +58,9 @@ typedef struct Gap800AD780MovieVideo {
+ } Gap800AD780MovieVideo;
+ typedef struct Gap800AD780Movie {
+     char signature[0x10];
+-    u8 _pad10[0x14];
++    u8 _pad10[0xC];
++    u32 frameCount;
++    u8 _pad20[4];
+     u32 frameInterval;
+     u8 _pad28[0xC];
+     u8 videoHeader[0xC];
+@@ -78,7 +80,7 @@ typedef struct Gap800AD780Movie {
+     u8* videoData;
+     u8 _pad168[0x10];
+     u64 framePosition;
+-    u8 _pad180[4];
++    u32 currentFrame;
+     u32 unk184;
+     u32 unk188;
+     u32 unk18C;
+@@ -192,8 +194,8 @@ BOOL OSReceiveMessage(Gap800AD780MessageQueue* queue, s32* message, s32 flags);
+ void* fn_800AE8B8(void* argument);
+ BOOL MovStreamThread(Gap800AD780Movie* movie);
+ BOOL fn_800AED24(void);
+-void MovDecodeThread(void);
+-void fn_800AF1A8(void);
++void* MovDecodeThread(void* argument);
++s32 fn_800AF1A8(Gap800AD780Movie* movie);
+ s32 fn_800AF5FC(Gap800AD780Movie* movie, s32 frameType, u32 frameOffset);
+ BOOL fn_800AF9B4(void* destination, u32 bytes);
+ void fn_800AFBF0(void);
+diff --git a/src/Unknown/gap_800AD780.c b/src/Unknown/gap_800AD780.c
+index 736f6748..08bbbfde 100644
+--- a/src/Unknown/gap_800AD780.c
++++ b/src/Unknown/gap_800AD780.c
+@@ -174,10 +174,26 @@ static inline void resetMoviePosition(Gap800AD780Movie* movie) {
+     movie->audioRead = movie->audioWrite = movie->audioStart;
+ }
+ 
++static inline BOOL beginMovieBlock(Gap800AD780Movie* movie) {
++    BOOL enabled;
++    if (!fn_800AF9B4(movie->frameHeader, sizeof(movie->frameHeader))) {
++        OSPanic(lbl_803CCF00, 0x355, lbl_800E7B98);
++        return FALSE;
++    }
++    if ((movie->mode & 1) && movie->audioMode == 0xFF) {
++        movie->mode &= ~1;
++    }
++    enabled = OSDisableInterrupts();
++    resetMoviePosition(movie);
++    movie->flags = 9;
++    lbl_803CC180 = 0;
++    OSRestoreInterrupts(enabled);
++    return TRUE;
++}
++
+ void* fn_800AE8B8(void* argument) {
+     Gap800AD780Movie* movie;
+     s32 message;
+-    BOOL enabled;
+     s32 i;
+     for (;;) {
+         OSReceiveMessage(&lbl_802FB870, &message, 1);
+@@ -191,18 +207,7 @@ void* fn_800AE8B8(void* argument) {
+             }
+             break;
+         case 1:
+-            if (!fn_800AF9B4(movie->frameHeader, sizeof(movie->frameHeader))) {
+-                OSPanic(lbl_803CCF00, 0x355, lbl_800E7B98);
+-                break;
+-            }
+-            if ((movie->mode & 1) && movie->audioMode == 0xFF) {
+-                movie->mode &= ~1;
+-            }
+-            enabled = OSDisableInterrupts();
+-            resetMoviePosition(movie);
+-            movie->flags = 9;
+-            lbl_803CC180 = 0;
+-            OSRestoreInterrupts(enabled);
++            beginMovieBlock(movie);
+             break;
+         case 2:
+             movie->flags = 4;
+@@ -315,13 +320,80 @@ BOOL fn_800AED24(void) {
+ }
+ 
+ // .text:0x800AED34 size:0x474
+-void MovDecodeThread(void) {
+-    return;
++s32 OSSuspendThread(Gap800AD780Thread* thread);
++
++static inline void updateMovieFrame(Gap800AD780Movie* movie) {
++    if (movie->mode & 1) {
++        movie->currentFrame = (OSTicksToMicroseconds(OSGetTime() - movie->elapsed) +
++            movie->audioPosition * 1000000 / (movie->sampleRate * 4)) / movie->frameInterval;
++    } else {
++        movie->currentFrame = OSTicksToMicroseconds(OSGetTime() - movie->elapsed) / movie->frameInterval;
++    }
++}
++
++static inline BOOL rewindMovie(Gap800AD780Movie* movie) {
++    s32 i;
++    for (i = 0; i < 6; i++) {
++        movie->planes[i].active = 0;
++    }
++    lbl_803CC1A0 = 0;
++    if (!lbl_803CC181) {
++        fn_800A6E24(movie->source, (u32)lbl_803CC174, lbl_803CC178);
++    } else {
++        fn_800AFC10();
++        lbl_803CC174 = lbl_803C7A00.block;
++    }
++    if (!fn_800AF9B4(movie, 0x44)) return FALSE;
++    return beginMovieBlock(movie);
++}
++
++void* MovDecodeThread(void* argument) {
++    Gap800AD780Movie* movie;
++    OSSuspendThread(&lbl_802FB220);
++    lbl_803CC17E = 1;
++    for (;;) {
++        if (lbl_803CC17C) break;
++        movie = lbl_803CC170;
++        if (movie == NULL || !(movie->flags & 1)) continue;
++        movie->decoding = 1;
++        switch (lbl_803CC19C = fn_800AF1A8(movie)) {
++        case 1:
++            break;
++        case 2:
++            OSPanic(lbl_803CCF00, 0x27D, lbl_800E7B98);
++            movie->flags = 4;
++            movie->decoding = 0;
++            break;
++        case 3:
++            if (movie->mode & 2) {
++                do {
++                    updateMovieFrame(movie);
++                    if (lbl_803CC17C) goto finished;
++                } while (movie->currentFrame < movie->frameCount);
++                if (!rewindMovie(movie)) {
++                    movie->flags = 4;
++                    lbl_803CC170 = NULL;
++                }
++            } else {
++                do {
++                    updateMovieFrame(movie);
++                    if (lbl_803CC17C) goto finished;
++                } while (movie->currentFrame < movie->frameCount);
++                lbl_803CC170 = NULL;
++                movie->flags = 4;
++            }
++            break;
++        }
++        movie->decoding = 0;
++    }
++finished:
++    lbl_803CC17E = 0;
++    return NULL;
+ }
+ 
+ // .text:0x800AF1A8 size:0x454
+-void fn_800AF1A8(void) {
+-    return;
++s32 fn_800AF1A8(Gap800AD780Movie* movie) {
++    return 0;
+ }
+ 
+ // .text:0x800AF5FC size:0x3B8

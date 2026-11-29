@@ -1,0 +1,49 @@
+Each patch below compiled independently against 6fa5ba67. Apply one patch and run python3 tools/feedback_diff.py FUNCTION. Each minus line is the target instruction and each plus line is the compiled instruction.
+
+fn_800387B0  (15 differences)
+Line 99:
+  - mr r28, r25
+  + mr r29, r25
+Line 100:
+  - li r29, 0x0
+  + li r27, 0x0
+Line 102:
+  - lwz r0, 0x3c(r28)
+  + lwz r0, 0x3c(r29)
+Line 106:
+  - addi r4, r28, 0x24
+  + addi r4, r29, 0x24
+Line 110:
+  - addi r4, r28, 0x30
+  + addi r4, r29, 0x30
+Line 114:
+  - lfs f1, 0x4(r28)
+  + lfs f1, 0x4(r29)
+Line 152:
+  - lfs f1, 0x10(r28)
+  + lfs f1, 0x10(r29)
+Line 153:
+  - lfs f0, 0x8(r28)
+  + lfs f0, 0x8(r29)
+Line 157:
+  - lfs f2, 0x34(r28)
+  + lfs f2, 0x34(r29)
+Line 167:
+  - addi r4, r28, 0x30
+  + addi r4, r29, 0x30
+Line 204:
+  - addi r3, r28, 0x30
+  + addi r3, r29, 0x30
+Line 211:
+  - addi r3, r28, 0x30
+  + addi r3, r29, 0x30
+Line 215:
+  - addi r28, r28, 0x40
+  + addi r29, r29, 0x40
+Line 216:
+  - addi r29, r29, 0x1
+  + addi r27, r27, 0x1
+Line 217:
+  - cmpw r29, r31
+  + cmpw r27, r31
+

@@ -1,0 +1,72 @@
+diff --git a/src/Unknown/gap_800AD780.c b/src/Unknown/gap_800AD780.c
+index 7ee48b8f..a6e804c9 100644
+--- a/src/Unknown/gap_800AD780.c
++++ b/src/Unknown/gap_800AD780.c
+@@ -158,8 +158,66 @@ void YUV2RGB_(void) {
+ }
+ 
+ // .text:0x800AE5B8 size:0x300
++extern s16 lbl_802F93E0[2][0x780];
++extern const u16 lbl_801101C0[128];
++extern u32 lbl_803CC188;
++extern u8 lbl_803CBAE0;
++extern u16 lbl_803CBAE4;
++BOOL OSEnableInterrupts(void);
++void DCFlushRange(void* address, u32 size);
++
++static inline void mixMovieAudio(s16* output, u32 bytes, u8 volume) {
++    Gap800AD780Movie* movie = lbl_803CC170;
++    s16* input;
++    u32 i;
++    if (movie == NULL || !(movie->flags & 1) || (movie->flags & 8) || !(movie->mode & 1)) {
++        return;
++    }
++    input = (s16*)movie->audioRead;
++    if ((u8*)input < movie->audioWrite &&
++        ((u8*)input + bytes > movie->audioWrite || (movie->flags & 2))) {
++        return;
++    }
++    for (i = 0; i < (bytes >> 1); i++) {
++        s16 sample;
++        u32 scaled;
++        if ((u8*)&input[i] > movie->audioEnd) {
++            input = (s16*)movie->audioStart - i;
++        }
++        sample = input[i];
++        scaled = (u32)(sample * lbl_801101C0[volume & 0x7F]) >> 15;
++        output[i] += (s16)((sample & 0x8000) + (scaled & 0x7FFF));
++    }
++    movie->audioRead += bytes;
++    movie->audioPosition += bytes;
++    movie->elapsed = OSGetTime();
++    if (movie->audioRead >= movie->audioEnd) {
++        movie->audioRead = movie->audioStart + (movie->audioRead - movie->audioEnd);
++    }
++}
++
+ void fn_800AE5B8(void) {
+-    return;
++    s16* fallback;
++    s16* current;
++    BOOL enabled;
++    lbl_803CC18C();
++    lbl_803CC188 ^= 1;
++    fallback = lbl_802F93E0[lbl_803CC188];
++    current = (s16*)(AIGetDMAStartAddr() + 0x80000000);
++    if (current != NULL) {
++        enabled = OSEnableInterrupts();
++        DCInvalidateRange(current, lbl_803CBAE4);
++        mixMovieAudio(current, lbl_803CBAE4, lbl_803CBAE0);
++        DCFlushRange(current, lbl_803CBAE4);
++        OSRestoreInterrupts(enabled);
++    } else {
++        AIInitDMA((u32)fallback, lbl_803CBAE4);
++        enabled = OSEnableInterrupts();
++        memset(fallback, 0, lbl_803CBAE4);
++        mixMovieAudio(fallback, lbl_803CBAE4, lbl_803CBAE0);
++        DCFlushRange(fallback, lbl_803CBAE4);
++        OSRestoreInterrupts(enabled);
++    }
+ }
+ 
+ // .text:0x800AE8B8 size:0x260

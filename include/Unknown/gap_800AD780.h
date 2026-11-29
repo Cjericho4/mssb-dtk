@@ -3,6 +3,8 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
+#include "Dolphin/ai.h"
+#include "Dolphin/OS/OSUtil.h"
 typedef struct Gap800AD780DrawContext { u32 words[5]; } Gap800AD780DrawContext;
 /* Draw-queue node. lbl_803C7A24 is a pool of 64; the first six are three (head, tail) pairs. */
 typedef struct Gap800AD780QueueNode {
@@ -41,7 +43,12 @@ typedef struct Gap800AD780MovieSource {
     u8 _pad0[0xC];
     /* 0x0C */ u32 unk_0xC;
 } Gap800AD780MovieSource;
-typedef struct Gap800AD780MoviePlane { u8 _pad0[0xC]; } Gap800AD780MoviePlane;
+typedef struct Gap800AD780MoviePlane {
+    u8* data;
+    u32 frame;
+    u8 active;
+    u8 _pad9[3];
+} Gap800AD780MoviePlane;
 typedef struct Gap800AD780MovieVideo {
     u32 unk0;
     u16 width;
@@ -51,19 +58,35 @@ typedef struct Gap800AD780MovieVideo {
 } Gap800AD780MovieVideo;
 typedef struct Gap800AD780Movie {
     char signature[0x10];
-    u8 _pad10[0x24];
+    u8 _pad10[0x14];
+    u32 frameInterval;
+    u8 _pad28[0xC];
     u8 videoHeader[0xC];
     u32 sampleRate;
-    u8 _pad44[0x5C];
+    u8 _pad44[0x1C];
+    u8 frameHeader[0x14];
+    u8 _pad74[0x2C];
     Gap800AD780MovieVideo video;
     u8 _padAC[0x44];
     /* 0xF0 */ Gap800AD780MovieSource* source;
     /* 0xF4 */ Gap800AD780MoviePlane planes[6];
     /* 0x13C */ Gap800AD780MoviePlane* planePtrs[6];
-    u8 _pad154[0x198 - 0x154];
-    u64 elapsed;
-    u64 startTime;
-    u8 _pad1A8[8];
+    u8* audioStart;
+    u8* audioRead;
+    u8* audioEnd;
+    u8* audioWrite;
+    u8* videoData;
+    u8 _pad168[0x10];
+    u64 framePosition;
+    u8 _pad180[4];
+    u32 unk184;
+    u32 unk188;
+    u32 unk18C;
+    u32 unk190;
+    u8 _pad194[4];
+    OSTime elapsed;
+    OSTime startTime;
+    u64 audioPosition;
     u16 width;
     u16 height;
     s16 top;
@@ -72,8 +95,9 @@ typedef struct Gap800AD780Movie {
     u8 mode; /* 0x1B9 */
     u8 flags; /* 0x1BA */
     u8 audioMode;
+    u8 decoding;
 } Gap800AD780Movie;
-u64 OSGetTime(void);
+
 typedef struct Gap800AD780MessageQueue Gap800AD780MessageQueue;
 extern Gap800AD780MessageQueue lbl_802FB870;
 extern u8 lbl_803CC17F;
@@ -153,12 +177,24 @@ void fn_800ADD70(void);
 void YUV2RGB(void);
 void YUV2RGB_(void);
 void fn_800AE5B8(void);
-void fn_800AE8B8(void);
+typedef struct Gap800AD780DisplayWaiters {
+    u8 _pad0[0x5C];
+    struct { u32 head, tail; } waiters;
+} Gap800AD780DisplayWaiters;
+extern Gap800AD780DisplayWaiters lbl_803C7420;
+extern u8 lbl_803CC180;
+extern u8 lbl_803CC182;
+extern AIDCallback lbl_803CC18C;
+extern const char lbl_800E7B98[];
+extern const char lbl_803CCF00[8];
+void OSSleepThread(void* queue);
+BOOL OSReceiveMessage(Gap800AD780MessageQueue* queue, s32* message, s32 flags);
+void* fn_800AE8B8(void* argument);
 BOOL MovStreamThread(Gap800AD780Movie* movie);
 BOOL fn_800AED24(void);
 void MovDecodeThread(void);
 void fn_800AF1A8(void);
-void fn_800AF5FC(void);
+s32 fn_800AF5FC(Gap800AD780Movie* movie, s32 frameType, u32 frameOffset);
 BOOL fn_800AF9B4(void* destination, u32 bytes);
 void fn_800AFBF0(void);
 void fn_800AFC10(void);

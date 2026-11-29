@@ -163,8 +163,80 @@ void fn_800AE5B8(void) {
 }
 
 // .text:0x800AE8B8 size:0x260
-void fn_800AE8B8(void) {
-    return;
+static inline void resetMoviePosition(Gap800AD780Movie* movie) {
+    movie->audioPosition = 0;
+    movie->elapsed = 0;
+    movie->unk184 = 0;
+    movie->unk188 = 0;
+    movie->unk190 = 0;
+    movie->unk18C = 0;
+    movie->framePosition = 0;
+    movie->audioRead = movie->audioWrite = movie->audioStart;
+}
+
+void* fn_800AE8B8(void* argument) {
+    Gap800AD780Movie* movie;
+    s32 message;
+    BOOL enabled;
+    s32 i;
+    for (;;) {
+        OSReceiveMessage(&lbl_802FB870, &message, 1);
+        movie = lbl_803CC170;
+        switch (message) {
+        case 0:
+            if (!MovStreamThread(movie)) {
+                OSSendMessage(&lbl_802FB870, 0, 1);
+            } else {
+                lbl_803CC17D = 1;
+            }
+            break;
+        case 1:
+            if (!fn_800AF9B4(movie->frameHeader, sizeof(movie->frameHeader))) {
+                OSPanic(lbl_803CCF00, 0x355, lbl_800E7B98);
+                break;
+            }
+            if ((movie->mode & 1) && movie->audioMode == 0xFF) {
+                movie->mode &= ~1;
+            }
+            enabled = OSDisableInterrupts();
+            resetMoviePosition(movie);
+            movie->flags = 9;
+            lbl_803CC180 = 0;
+            OSRestoreInterrupts(enabled);
+            break;
+        case 2:
+            movie->flags = 4;
+            while (movie->decoding) {
+                OSSleepThread(&lbl_803C7420.waiters);
+            }
+            if (!lbl_803CC181) {
+                fn_800A6C80();
+                while (lbl_803C6CF8.state != 1) {}
+            }
+            for (i = 0; i < 6; i++) {
+                movie->planes[i].active = 0;
+            }
+            resetMoviePosition(movie);
+            lbl_803CC170 = NULL;
+            if (lbl_803CC181) {
+                fn_800AFBF0();
+            }
+            break;
+        case 3:
+            lbl_803CC182 = 0;
+            lbl_803CC17D = 0;
+            break;
+        case 4:
+            lbl_803CC182 = 0;
+            AIRegisterDMACallback(lbl_803CC18C);
+            lbl_803CC18C = NULL;
+            while (lbl_803CC17E) {
+                OSSleepThread(&lbl_803C7420.waiters);
+            }
+            lbl_803CC17F = 0;
+            return NULL;
+        }
+    }
 }
 
 // .text:0x800AEB18 size:0x20C
@@ -253,20 +325,103 @@ void fn_800AF1A8(void) {
 }
 
 // .text:0x800AF5FC size:0x3B8
-void fn_800AF5FC(void) {
-    return;
+void fn_800E4FF4(Gap800AD780MovieVideo* video, u8* compressed, u8* destination);
+void fn_800E591C(Gap800AD780MovieVideo* video, u8* compressed, u8* destination, u8* previous);
+void fn_800E5940(Gap800AD780MovieVideo* video, u8* compressed, u8* destination, u8* previous, u8* next);
+
+static inline u32 moviePlaybackFrame(Gap800AD780Movie* movie) {
+    u32 frame;
+    if (movie->mode & 1) {
+        frame = movie->audioPosition ? movie->audioPosition * 1000000 / (movie->sampleRate * 4) / movie->frameInterval : 0;
+    } else {
+        frame = movie->elapsed ? OSTicksToMicroseconds(OSGetTime() - movie->elapsed) / movie->frameInterval : 0;
+    }
+    return frame;
+}
+
+s32 fn_800AF5FC(Gap800AD780Movie* movie, s32 frameType, u32 frameOffset) {
+    u32 average;
+    u32 current;
+    u32 margin;
+    u8 i;
+    u8 found;
+    Gap800AD780MoviePlane* spare;
+    if (movie->unk184 != 0) {
+        average = movie->unk188 / movie->unk184 / movie->frameInterval;
+    } else {
+        average = 0;
+    }
+    current = moviePlaybackFrame(movie);
+    margin = current != 0 ? average + 1 : 0;
+    switch (frameType) {
+    case 0x10:
+    case 0x20:
+        found = 0;
+        for (i = 2; i < 6; i++) {
+            if (movie->planePtrs[i]->active != 1 || current > movie->planePtrs[i]->frame) {
+                spare = movie->planePtrs[i];
+                movie->planePtrs[i] = movie->planePtrs[0];
+                movie->planePtrs[0] = movie->planePtrs[1];
+                movie->planePtrs[1] = spare;
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            return 2;
+        }
+        movie->planePtrs[1]->active = 0;
+        if (current + margin > frameOffset + (u32)movie->framePosition) {
+            return 3;
+        }
+        if ((u32)frameType == 0x10) {
+            fn_800E4FF4(&movie->video, movie->videoData, movie->planePtrs[1]->data);
+        } else {
+            if (!movie->planePtrs[0]->active) {
+                return 3;
+            }
+            fn_800E591C(&movie->video, movie->videoData, movie->planePtrs[1]->data, movie->planePtrs[0]->data);
+        }
+        movie->planePtrs[1]->frame = frameOffset + (u32)movie->framePosition;
+        if (movie->flags == 4) {
+            return 0;
+        }
+        movie->planePtrs[1]->active = 1;
+        break;
+    case 0x30:
+        if (!movie->planePtrs[0]->active) {
+            return 3;
+        }
+        if (!movie->planePtrs[1]->active) {
+            return 3;
+        }
+        if (current + margin > frameOffset + (u32)movie->framePosition) {
+            return 3;
+        }
+        for (i = 2; i < 6; i++) {
+            if (movie->planePtrs[i]->active != 1 || current > movie->planePtrs[i]->frame) {
+                movie->planePtrs[i]->active = 0;
+                fn_800E5940(&movie->video, movie->videoData, movie->planePtrs[i]->data,
+                    movie->planePtrs[0]->data, movie->planePtrs[1]->data);
+                movie->planePtrs[i]->frame = frameOffset + (u32)movie->framePosition;
+                if (movie->flags == 4) {
+                    return 0;
+                }
+                movie->planePtrs[i]->active = 1;
+                return 0;
+            }
+        }
+        return 2;
+    default:
+        return 1;
+    }
+    return 0;
 }
 
 // .text:0x800AF9B4 size:0x23C
-typedef struct Gap800AD780DisplayWaiters {
-    u8 _pad0[0x5C];
-    struct { u32 head, tail; } waiters;
-} Gap800AD780DisplayWaiters;
-extern Gap800AD780DisplayWaiters lbl_803C7420;
 extern u8** lbl_803CBAE8[2]; /* read cursor for each source */
 extern u8** lbl_803CBAF0[2]; /* write cursor */
 extern u32* lbl_803CBAF8[2]; /* available bytes */
-void OSSleepThread(void* queue);
 
 BOOL fn_800AF9B4(void* destination, u32 bytes) {
     u32 size;
