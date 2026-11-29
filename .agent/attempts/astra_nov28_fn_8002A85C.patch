@@ -1,0 +1,58 @@
+diff --git a/include/Unknown/gap_80027918.h b/include/Unknown/gap_80027918.h
+index bb020b1f..34227c15 100644
+--- a/include/Unknown/gap_80027918.h
++++ b/include/Unknown/gap_80027918.h
+@@ -110,7 +110,14 @@ void fn_8002955C(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Effe
+ void fn_800297F0(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
+ void fn_80029CC8(void);
+ void fn_8002A1CC(void);
+-void fn_8002A85C(void);
++typedef struct Gap80027918BillboardRamp {
++    f32 heightStep[2];
++    f32 widthStep[2];
++    s16 alphaStep[2];
++    s16 transition;
++    s16 lifetime;
++} Gap80027918BillboardRamp;
++u8 fn_8002A85C(Gap80032038Obj* obj, Gap80032038Chain* particle);
+ void fn_8002AC68(void);
+ void fn_8002B014(void);
+ void fn_8002B400(void);
+diff --git a/src/Unknown/gap_80027918.c b/src/Unknown/gap_80027918.c
+index e99dd704..f17a4ff1 100644
+--- a/src/Unknown/gap_80027918.c
++++ b/src/Unknown/gap_80027918.c
+@@ -85,8 +85,31 @@ void fn_8002A1CC(void) {
+ }
+ 
+ // .text:0x8002A85C size:0x40C
+-void fn_8002A85C(void) {
+-    return;
++u8 fn_8002A85C(Gap80032038Obj* obj, Gap80032038Chain* particle) {
++    Gap80027918BillboardRamp* ramp = (Gap80027918BillboardRamp*)&particle->size;
++    s32 alpha;
++
++    GXSetZMode(TRUE, 3, FALSE);
++    GXSetBlendMode(1, 4, 6, 0);
++    buildParticleQuad(particle->width, particle->height);
++    drawParticleQuad(particle, (Gap80032038Textures*)obj->resource);
++    alpha = ((u8*)&particle->color)[3];
++    if (ramp->lifetime - particle->unk4A < ramp->transition) {
++        particle->width += ramp->widthStep[0];
++        particle->height += ramp->heightStep[0];
++        alpha += ramp->alphaStep[0];
++        particle->pos.y -= ramp->heightStep[0] * 0.5f;
++    } else {
++        particle->width += ramp->widthStep[1];
++        particle->height += ramp->heightStep[1];
++        alpha += ramp->alphaStep[1];
++        particle->pos.y -= ramp->heightStep[1] * 0.5f;
++    }
++    if (alpha < 0) alpha = 0;
++    if (alpha > 255) alpha = 255;
++    ((u8*)&particle->color)[3] = alpha;
++    particle->unk4A--;
++    return particle->unk4A == 0;
+ }
+ 
+ // .text:0x8002AC68 size:0x3AC
