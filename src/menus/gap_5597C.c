@@ -14,6 +14,8 @@ extern void fn_80036134(DrawingSceneStruct* scene, s32 index, s32 list, s32 targ
 extern void fn_800363D8(DrawingSceneStruct* scene, s32 index, s32 enabled, s32 value, s32 order);
 extern s32 fn_8000F988(DrawingSceneStruct* scene, s32 id, u16 unk6, s32 a, s32 b, s32 flag8);
 extern void fn_8000FE08(s32 index, s32 table, s32 value);
+extern s32 fn_80036214(DrawingSceneStruct* scene, s32 index, s32 a, s32 b);
+extern s16 lbl_2_data_1FBB4[];
 
 // .text:0x0005597C size:0xC4
 s32 fn_2_5597C(void) {
@@ -230,13 +232,101 @@ void fn_2_56160(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x000563C0 size:0x2C8
-void fn_2_563C0(void) {
-    return;
+// Slot state machine for a textured slot, as fn_2_5699C but showing entry unk_0x197822 + lbl_2_data_1FBB4[unk1976FE + unk1976FA]; always clears the entry's dirty flag, sets its unk_0x30 and copies unk_0x12 into the low byte of field_0x58.
+void fn_2_563C0(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s16 entry;
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    entry = lbl_2_bss_1A824C->unk_0x197822 + lbl_2_data_1FBB4[lbl_2_bss_1A824C->unk1976FE + lbl_2_bss_1A824C->unk1976FA];
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->unk_0x12 = 0;
+        slot->unk_0x14 = fn_8000F988(scene, slot->index, slot->unk10, 2, lbl_2_data_1FBB4[0], 0);
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        fn_8000FE08(slot->unk_0x14, 2, entry);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        fn_8000FE08(slot->unk_0x14, 2, entry);
+        slot->state = 3;
+        break;
+    case 3:
+        slot->unk_0x12 += (0xFF - slot->unk_0x12) / 4;
+        slot->unk_0x12++;
+        if (slot->unk_0x12 > 0xFF) slot->unk_0x12 = 0xFF;
+        if (slot->unk_0x12 >= 0xFF) slot->state = 0x25;
+        break;
+    case 0x25:
+        fn_8000FE08(slot->unk_0x14, 2, entry);
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 6;
+        break;
+    case 6:
+        slot->unk_0x12 += -slot->unk_0x12 / 4;
+        slot->unk_0x12--;
+        if (slot->unk_0x12 < 0) slot->unk_0x12 = 0;
+        break;
+    }
+    lbl_80366B18.entries[slot->unk_0x14].unk_0x2F = 0;
+    lbl_80366B18.entries[slot->unk_0x14].unk_0x30 = 1;
+    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 = (lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 & ~0xFF) | slot->unk_0x12;
 }
 
 // .text:0x00056688 size:0x314
-void fn_2_56688(void) {
-    return;
+// Slot state machine for a textured list row, as fn_2_5699C but showing entry (unk1976FE + unkA) modulo unk_0x19772E; every frame it takes its colour (upper 24 bits of field_0x58) from fn_80036214, 0x25 for the row selected by unk1976FA and 0x26 for the others, clears the entry's dirty flag and copies unk_0x12 into the low byte.
+void fn_2_56688(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s16 entry;
+    s32 colour;
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    entry = (lbl_2_bss_1A824C->unk1976FE + slot->unkA) % lbl_2_bss_1A824C->unk_0x19772E;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->unk_0x12 = 0;
+        slot->unk_0x14 = fn_8000F988(scene, slot->index, slot->unk10, 2, 0, 1);
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        fn_8000FE08(slot->unk_0x14, 2, entry);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        fn_8000FE08(slot->unk_0x14, 2, entry);
+        slot->state = 3;
+        break;
+    case 3:
+        slot->unk_0x12 += (0xFF - slot->unk_0x12) / 4;
+        slot->unk_0x12++;
+        if (slot->unk_0x12 > 0xFF) slot->unk_0x12 = 0xFF;
+        if (slot->unk_0x12 >= 0xFF) slot->state = 0x25;
+        break;
+    case 0x25:
+        fn_8000FE08(slot->unk_0x14, 2, entry);
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 6;
+        break;
+    case 6:
+        slot->unk_0x12 += -slot->unk_0x12 / 4;
+        slot->unk_0x12--;
+        if (slot->unk_0x12 < 0) slot->unk_0x12 = 0;
+        break;
+    }
+    if (slot->unkA == lbl_2_bss_1A824C->unk1976FA) {
+        colour = fn_80036214(scene, 0x25, 0, 1);
+    } else {
+        colour = fn_80036214(scene, 0x26, 0, 0);
+    }
+    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 = (lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 & 0xFF) | (colour & ~0xFF);
+    lbl_80366B18.entries[slot->unk_0x14].unk_0x2F = 0;
+    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 = (lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x58 & ~0xFF) | slot->unk_0x12;
 }
 
 // .text:0x0005699C size:0x298

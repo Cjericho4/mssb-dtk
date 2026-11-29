@@ -110,7 +110,8 @@ typedef struct Rep10C0State {
     s16 unk_0x197726;
     s16 unk_0x197728;
     s16 unk_0x19772A;
-    u8 _pad19772C[4];
+    u8 _pad19772C[2];
+    s16 unk_0x19772E; /* entry count the fn_2_56688 slots wrap around */
     s16 unk_0x197730; /* last argument of fn_800363D8 in fn_2_2D0D4 */
     u8 _pad197732[2];
     s16 unk_0x197734; /* 0x197734..0x19773C: copies of the scene counter shown by fn_2_2EFCC */

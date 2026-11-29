@@ -52,7 +52,8 @@ struct MenusSceneScript;
 typedef struct MenusAnimEntry {
     u8 _pad0[0x2F];
     u8 unk_0x2F;
-    u8 _pad30[8];
+    u8 unk_0x30;
+    u8 _pad31[7];
 } MenusAnimEntry;
 STATIC_ASSERT(sizeof(MenusAnimEntry) == 0x38);
 
