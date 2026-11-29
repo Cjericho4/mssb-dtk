@@ -1,0 +1,32 @@
+diff --git a/include/Unknown/gap_8002244C.h b/include/Unknown/gap_8002244C.h
+--- a/include/Unknown/gap_8002244C.h
++++ b/include/Unknown/gap_8002244C.h
+@@ -230,7 +230,7 @@
+ void PSMTX44MultVec(const Mtx44 m, const Vec* src, Vec* dst);
+ void fn_800245EC(Mtx44 projection, Mtx view, Vec* vertices, Gap8002244CProjectedUV* uv, s32 count, s32 direction);
+ void fn_800246D4(void);
+-void fn_800247E4(void);
++u32 fn_800247E4(s32 x, s32 y, s32 width, s32 bytesPerPixel);
+ void challengeStarRelatedInd(void);
+ void multBottomBits_asFloat(void);
+ void byteWiseMultiply(void);
+diff --git a/src/Unknown/gap_8002244C.c b/src/Unknown/gap_8002244C.c
+--- a/src/Unknown/gap_8002244C.c
++++ b/src/Unknown/gap_8002244C.c
+@@ -911,8 +911,14 @@
+ }
+ 
+ // .text:0x800247E4 size:0x5C
+-void fn_800247E4(void) {
+-    return;
++// Returns the byte offset of a pixel in an image stored as 4-by-4 tiles.
++u32 fn_800247E4(s32 x, s32 y, s32 width, s32 bytesPerPixel) {
++    s32 tileY = y / 4;
++    s32 inY = y % 4;
++    s32 inX = x % 4;
++    s32 tileX = x / 4;
++    s32 rowWidth = tileY * 4;
++    return bytesPerPixel * (width * rowWidth + ((tileX * 16) + (inY * 4) + inX));
+ }
+ 
+ // .text:0x80024840 size:0x134

@@ -1,0 +1,7 @@
+fn_800247E4 computes a signed-coordinate pixel offset in a 4-by-4 tiled texture.
+The fourth argument is the number of bytes per pixel. The result is a byte offset.
+Native GYQE01 trials 2 and 5 tied with 24 normalized differences. Trials 1, 3 and 4 had 26.
+The patch preserves the tested source and header from trial 5. It is a partial match.
+The original comparison shows register and instruction ordering differences in the signed divisions and remainders.
+Run git apply against c2bd7b042b019ba087b890f59d4932d9c9dab06b or an equivalent source and header.
+The patch was checked against that revision using an isolated Git index. The native comparison predates that revision.
