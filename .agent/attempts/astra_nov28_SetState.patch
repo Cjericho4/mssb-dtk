@@ -1,0 +1,231 @@
+diff --git a/include/Unknown/gap_800B993C.h b/include/Unknown/gap_800B993C.h
+index ff8378a8..3af879ce 100644
+--- a/include/Unknown/gap_800B993C.h
++++ b/include/Unknown/gap_800B993C.h
+@@ -54,8 +54,9 @@ void fn_800B9AA8(s32 value);
+ void fn_800B9AB0(void);
+ void fn_800B9EA8(void);
+ void fn_800BA44C(void);
+-void Custom_SetState(void);
+-void SetState(void);
++struct GeoDisplayStateList;
++void Custom_SetState(Gap800B993CObj* obj, struct GeoDisplayStateList* state, f32 view[3][4]);
++void SetState(struct GeoDisplayStateList* state, Gap800B993CObj* obj, f32 view[3][4]);
+ /* Colour component formats (GXCompType for colours), stored in the high nibble of a quantisation byte. */
+ enum {
+     GAP800B993C_COLOR_RGB565 = 0,
+@@ -106,7 +107,7 @@ typedef struct GeoTextureData {
+ typedef struct GeoDisplayStateList {
+     /* 0x00 */ u8 id;
+     /* 0x01 */ u8 pad8;
+-    /* 0x02 */ u16 pad16;
++    /* 0x02 */ u16 textureIndex;
+     /* 0x04 */ u32 setting;
+     /* 0x08 */ u32 primitiveList;
+     /* 0x0C */ u32 listSize;
+diff --git a/include/Unknown/gap_800BD3A0.h b/include/Unknown/gap_800BD3A0.h
+index 9c5dd268..1c0d52e6 100644
+--- a/include/Unknown/gap_800BD3A0.h
++++ b/include/Unknown/gap_800BD3A0.h
+@@ -225,36 +225,7 @@ void SKN2Vecs16Norms16NoTouch(void);
+ void fn_800C02C8(void);
+ void SKNAccVecs16Norms16Iu161(void);
+ void SKNAccVecs16Norms16Iu162(void);
+-/* Namco texture archive (e.g. the texture section of a character .gpc). The 0x20-byte headers follow the
+- * u16 count directly; convertTextureHeader turns the archive-relative offsets into pointers in place. */
+-typedef struct TextureHeader {
+-    /* 0x00 */ u32 dataOffset;      /* archive-relative, becomes a pointer */
+-    /* 0x04 */ u32 clutOffset;      /* archive-relative, becomes a pointer (0 = none) */
+-    /* 0x08 */ u16 height;
+-    /* 0x0A */ u16 width;
+-    /* 0x0C */ u8 wrapS;
+-    /* 0x0D */ u8 wrapT;
+-    /* 0x0E */ u8 minFilt;
+-    /* 0x0F */ u8 magFilt;
+-    /* 0x10 */ f32 lodBias;
+-    /* 0x14 */ u8 unk14;
+-    /* 0x15 */ u8 minLOD;
+-    /* 0x16 */ u8 maxLOD;
+-    /* 0x17 */ u8 format;
+-    /* 0x18 */ u16 tlutNumEntries;
+-    /* 0x1A */ u8 tlutFmt;
+-    /* 0x1B */ u8 unk1B;
+-    /* 0x1C */ u16 texId;           /* set to the table index by convertTextureHeader */
+-    /* 0x1E */ u16 unk1E;
+-} TextureHeader; /* size 0x20 */
+-
+-typedef struct TextureArchiveHeader {
+-    /* 0x00 */ u16 count;
+-    /* 0x02 */ u16 pad;
+-    /* 0x04 */ TextureHeader textures[1];
+-} TextureArchiveHeader;
+-
+-void convertTextureHeader(TextureArchiveHeader* hdr);
++#include "C3/texture_archive.h"
+ void fn_800C07BC(void);
+ 
+ void GXInitLightAttn(Gap800BD3A0Light* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
+diff --git a/src/Unknown/gap_800B993C.c b/src/Unknown/gap_800B993C.c
+index c694cf09..8b90189e 100644
+--- a/src/Unknown/gap_800B993C.c
++++ b/src/Unknown/gap_800B993C.c
+@@ -1,5 +1,8 @@
+ #include "Unknown/gap_800B993C.h"
+ #include "string.h"
++#include "C3/texture_archive.h"
++#include "Dolphin/GX/GXTexture.h"
++#include "Dolphin/GX/GXGeometry.h"
+ 
+ // .text:0x800B993C size:0xC
+ void fn_800B993C(void) {
+@@ -84,13 +87,105 @@ void fn_800BA44C(void) {
+ }
+ 
+ // .text:0x800BA848 size:0x12E4
+-void Custom_SetState(void) {
++#pragma dont_inline on
++void Custom_SetState(Gap800B993CObj* obj, GeoDisplayStateList* state, f32 view[3][4]) {
+     return;
+ }
++#pragma dont_inline reset
+ 
+ // .text:0x800BBB2C size:0x430
+-void SetState(void) {
+-    return;
++extern u8 lbl_803CC210[8];
++extern GXTexObj lbl_803CB5FC[8];
++extern GXTlutObj lbl_803CB49C[];
++void GXLoadPosMtxImm(f32 mtx[3][4], u32 id);
++void GXLoadNrmMtxImm(f32 mtx[3][4], u32 id);
++
++static inline GXTexWrapMode textureWrap(u32 wrap) {
++    switch (wrap) {
++    case 0: return GX_CLAMP;
++    case 1: return GX_REPEAT;
++    case 2: return GX_MIRROR;
++    default: return (GXTexWrapMode)wrap;
++    }
++}
++
++void SetState(GeoDisplayStateList* state, Gap800B993CObj* obj, f32 view[3][4]) {
++    f32 matrix[3][4];
++    switch (state->id) {
++    case 1: {
++        TextureHeader* texture;
++        TextureArchiveHeader* archive;
++        u32 setting = state->setting;
++        u32 channel = (setting >> 13) & 7;
++        GXTexWrapMode wrapS, wrapT;
++        GXBool mipmap;
++        GXTexFilter minFilter, magFilter;
++        f32 minLOD, maxLOD, bias;
++        archive = (TextureArchiveHeader*)obj->textures[channel].texturePalette;
++        texture = &archive->textures[archive->textures[setting & 0x1FFF].texId];
++        lbl_803CC210[channel] = state->textureIndex;
++        wrapS = textureWrap((state->setting >> 16) & 15);
++        wrapT = textureWrap((state->setting >> 20) & 15);
++        minLOD = texture->minLOD;
++        maxLOD = texture->maxLOD;
++        mipmap = texture->minLOD != texture->maxLOD;
++        minFilter = texture->minFilt;
++        magFilter = texture->magFilt;
++        bias = texture->lodBias;
++        if (texture->clutOffset) {
++            GXInitTexObjCI(&lbl_803CB5FC[channel], (void*)texture->dataOffset, texture->width, texture->height,
++                           texture->format, wrapS, wrapT, mipmap, channel);
++            GXInitTlutObj(&lbl_803CB49C[channel], (void*)texture->clutOffset, texture->tlutFmt, texture->tlutNumEntries);
++            GXLoadTlut(&lbl_803CB49C[channel], channel);
++        } else {
++            GXInitTexObj(&lbl_803CB5FC[channel], (void*)texture->dataOffset, texture->width, texture->height,
++                         texture->format, wrapS, wrapT, mipmap);
++        }
++        GXInitTexObjLOD(&lbl_803CB5FC[channel], minFilter, magFilter, minLOD, maxLOD, bias,
++                        GX_FALSE, GX_FALSE, GX_ANISO_1);
++        GXLoadTexObj(&lbl_803CB5FC[channel], channel);
++        break;
++    }
++    case 2: {
++        GXVtxDescList desc[GX_VA_MAX_ATTR + 1];
++        u32 packed = state->setting;
++        s32 n, shift;
++        GXAttr attr;
++        GXAttrType type;
++        GXClearVtxDesc();
++        n = 0;
++        if ((type = packed & 3) != GX_NONE) {
++            desc[n].mAttr = GX_VA_PNMTXIDX;
++            desc[n++].mType = type;
++        }
++        for (attr = GX_VA_POS, shift = 2; shift < 26; attr++, shift += 2) {
++            if ((type = (packed >> shift) & 3) != GX_NONE) {
++                desc[n].mAttr = attr;
++                desc[n++].mType = type;
++            }
++        }
++        if ((type = (packed >> 26) & 3) != GX_NONE) {
++            desc[n].mAttr = GX_VA_NBT;
++            desc[n++].mType = type;
++        }
++        desc[n].mAttr = GX_VA_NULL;
++        GXSetVtxDescv(desc);
++        break;
++    }
++    case 3:
++        Custom_SetState(obj, state, view);
++        break;
++    case 4: {
++        u32 slot = 3 * (state->setting & 0xFFFF);
++        PSMTXConcat(view, lbl_803CC204[state->setting >> 16], matrix);
++        GXLoadPosMtxImm(matrix, slot);
++        if (obj->lighting) {
++            PSMTXConcat(view, ((f32 (*)[3][4])lbl_803CC208)[state->setting >> 16], matrix);
++            GXLoadNrmMtxImm(matrix, slot);
++        }
++        break;
++    }
++    }
+ }
+ 
+ // .text:0x800BBF5C size:0x168
+diff --git a/include/C3/texture_archive.h b/include/C3/texture_archive.h
+new file mode 100644
+index 00000000..e3807a4a
+--- /dev/null
++++ b/include/C3/texture_archive.h
+@@ -0,0 +1,36 @@
++#ifndef C3_TEXTURE_ARCHIVE_H
++#define C3_TEXTURE_ARCHIVE_H
++
++#include "mssbTypes.h"
++
++/* Namco texture archive (e.g. the texture section of a character .gpc). The 0x20-byte headers follow the
++ * u16 count directly; convertTextureHeader turns the archive-relative offsets into pointers in place. */
++typedef struct TextureHeader {
++    /* 0x00 */ u32 dataOffset;      /* archive-relative, becomes a pointer */
++    /* 0x04 */ u32 clutOffset;      /* archive-relative, becomes a pointer (0 = none) */
++    /* 0x08 */ u16 height;
++    /* 0x0A */ u16 width;
++    /* 0x0C */ u8 wrapS;
++    /* 0x0D */ u8 wrapT;
++    /* 0x0E */ u8 minFilt;
++    /* 0x0F */ u8 magFilt;
++    /* 0x10 */ f32 lodBias;
++    /* 0x14 */ u8 unk14;
++    /* 0x15 */ u8 minLOD;
++    /* 0x16 */ u8 maxLOD;
++    /* 0x17 */ u8 format;
++    /* 0x18 */ u16 tlutNumEntries;
++    /* 0x1A */ u8 tlutFmt;
++    /* 0x1B */ u8 unk1B;
++    /* 0x1C */ u16 texId;           /* set to the table index by convertTextureHeader */
++    /* 0x1E */ u16 unk1E;
++} TextureHeader; /* size 0x20 */
++
++typedef struct TextureArchiveHeader {
++    /* 0x00 */ u16 count;
++    /* 0x02 */ u16 pad;
++    /* 0x04 */ TextureHeader textures[1];
++} TextureArchiveHeader;
++
++void convertTextureHeader(TextureArchiveHeader* hdr);
++#endif
