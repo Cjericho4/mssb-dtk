@@ -239,8 +239,68 @@ BOOL fn_8004A328(Gap80048BECObj* obj) {
 }
 
 // .text:0x8004A34C size:0x26C
-void fn_8004A34C(void) {
-    return;
+/* Configure the selected prompt and attach its task to the initiating controller. */
+s32 fn_8004A34C(Gap80048BECPromptController* controller, s8 a, u8 index, s8 b, u8 option) {
+    Gap80048BECPromptTask* task = NULL;
+    controller->prompt = index;
+    controller->argA = a;
+    controller->argB = b;
+    controller->enabled = 1;
+    if (lbl_800FB5C0[index].kind == 10) {
+        if (lbl_803C50E8.queued) {
+            if (lbl_803C50E8.active) {
+                fn_8004CC18();
+                lbl_803C50E8.active = 0;
+                lbl_803C50E8.queued = 0;
+            } else if (lbl_803C50E8.previous != lbl_800FB5C0[index].message) {
+                lbl_803C50E8.previous = lbl_800FB5C0[index].message;
+                fn_8004CA14(0, lbl_800FB5C0[index].message);
+            }
+        } else {
+            fn_8004CC4C(lbl_800FB5C0[index].kind, 1, lbl_800FB5C0[index].style, option, lbl_800FB5C0[index].message);
+            if (lbl_800FB5C0[index].changesMenu) lbl_803C5F74.promptChanged = 1;
+            fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
+            lbl_803C50E8.active = 0;
+            lbl_803C50E8.queued = 1;
+            lbl_803C50E8.previous = lbl_800FB5C0[index].message;
+        }
+    } else {
+        if (lbl_803C50E8.queued) {
+            fn_8004CC18();
+            lbl_803C50E8.queued = 0;
+            lbl_803C50E8.active = 0;
+        }
+        lbl_803C50E8.kind = lbl_800FB5C0[index].kind;
+        lbl_803C50E8.message = lbl_800FB5C0[index].message;
+        lbl_803C50E8.style = lbl_800FB5C0[index].style;
+        lbl_803C50E8.changesMenu = lbl_800FB5C0[index].changesMenu;
+        lbl_803C50E8.option = option;
+        lbl_803C50E8.state45 = 0;
+        switch (lbl_800FB5C0[index].task) {
+        case 0:
+            task = fn_800B0A5C_insertQueue(fn_8004A9E0, 0x8000);
+            task->active = 1;
+            break;
+        case 1:
+            task = fn_800B0A5C_insertQueue(fn_8004A7D0, 0x8000);
+            task->active = 1;
+            break;
+        case 2:
+            task = fn_800B0A5C_insertQueue(fn_8004A5B8, 0x8000);
+            task->active = 1;
+            break;
+        case 3:
+            task = fn_800B0A5C_insertQueue(fn_8004A7D0, 1);
+            task->active = 0;
+            break;
+        }
+    }
+    if (task != NULL) {
+        task->controller = controller;
+        task->state = 0;
+        task->controller->status = 0;
+    }
+    return 1;
 }
 
 // .text:0x8004A5B8 size:0x218
