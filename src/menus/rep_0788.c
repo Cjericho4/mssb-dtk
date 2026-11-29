@@ -1975,12 +1975,11 @@ void fn_2_2A77C(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
         break;
     case 1: break;
     case 2: {
-        s32 stars;
-        s32 variant;
         s32 charID = lbl_800E869C[lbl_2_bss_1A824C->unk197706];
-        variant = fn_2_44F14(charID);
-        stars = fn_8006CDC0(charID);
-        fn_8000FE08(slot->unk_0x14, 0, lbl_8010B444[variant][stars] + lbl_8010B3E8[lbl_2_bss_1A824C->unk197706]);
+        s32 variant = fn_2_44F14(charID);
+        s32 stars = fn_8006CDC0(charID);
+        s32 base = lbl_8010B3E8[lbl_2_bss_1A824C->unk197706];
+        fn_8000FE08(slot->unk_0x14, 0, lbl_8010B444[variant][stars] + base);
         lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
         slot->state = 3;
         break;
@@ -3422,8 +3421,8 @@ void fn_2_2F544(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
     case 2: {
         s16 others[16];
         /* FAKEMATCH: declaration order sets the volatile registers (out, state, id, i = r5..r8). */
-        s16* out = others;
         MenusSceneState* state = lbl_2_bss_1A8248;
+        s16* out = others;
         s16 id;
         s16 i;
         for (i = 0; i < 9; i++) {
