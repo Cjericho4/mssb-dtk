@@ -68,7 +68,7 @@ void fn_1_1E28C(void);
 s16 fn_1_1E290(s16 selected, u16 held, u16 unused, u16 pressed);
 void fn_1_1E5D0(Rep7730Unk6BF4* arg0);
 void fn_1_1E8C0(s32 arg);
-void fn_1_1E90C(void);
+s16 fn_1_1E90C(s16 selected, u16 buttons, u16 held, u16 pressed);
 void fn_1_1EFF4(void);
 void fn_1_1F05C(void);
 void fn_800385F0(Rep7730Unk6BF4* camera, f32 a, f32 b, f32 c, f32 d);
