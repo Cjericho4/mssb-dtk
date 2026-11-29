@@ -183,36 +183,45 @@ size_t aramGetUserBytes(size_t addr)
   return addr - 0x500;
 }
 
+// Allocate aligned ARAM space and upload the sample directly or through the callback.
 void *aramStoreData(void *src, unsigned long len, DATA_STACK_HEAP* heap)
 {
-  unsigned long addr=0;    // r26
-  void *buffer;          // r27
-  unsigned long blkSize; // r30
-  len = (len + 31) & ~31;
+  u32 addr;
+  void *buffer;
+  unsigned long blkSize;
 
-  // addr = aramWrite;
+  len = (len + 31) & ~31;
+  if ((u32)heap->base == aramGetFirstUserAddress())
+  {
+    if ((u32)heap->cur + len > aramStream)
+      return NULL;
+  }
+  else if ((u32)heap->cur + len > (u32)heap->end)
+  {
+    return NULL;
+  }
+
+  addr = (u32)heap->cur;
   if (aramUploadCallback == NULL)
   {
-
     DCFlushRange(src, len);
-    // aramUploadData(src, aramWrite, len, 0, NULL, 0);
-    // aramWrite += len;
-    return (void *)addr;
+    aramUploadData(src, (u32)heap->cur, len, 0, NULL, 0);
+    heap->cur = (void*)((u32)heap->cur + len);
+    return (void*)addr;
   }
 
   while (len != 0)
   {
+    aramSyncTransferQueue();
     blkSize = len >= aramUploadChunkSize ? aramUploadChunkSize : len;
-    buffer = (void *)aramUploadCallback((u32)src, blkSize);
-
+    buffer = aramUploadCallback((u32)src, blkSize);
     DCFlushRange(buffer, blkSize);
-    // aramUploadData(buffer, aramWrite, blkSize, 0, NULL, 0);
+    aramUploadData(buffer, (u32)heap->cur, blkSize, 0, NULL, 0);
     len -= blkSize;
-    // aramWrite += blkSize;
-    src = (void *)((u32)src + blkSize);
+    heap->cur = (void*)((u32)heap->cur + blkSize);
+    src = (void*)((u32)src + blkSize);
   }
-
-  return (void *)addr;
+  return (void*)addr;
 }
 
 void aramRemoveData(void *aram, unsigned long len, void *aramWrite)
