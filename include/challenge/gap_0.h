@@ -7,7 +7,10 @@
 #include "challenge/gap_1538.h"
 
 void fn_1_0(ANIMBank* animBank);
-void fn_1_20(void);
+typedef struct ChallengeAssetBundle {
+    u32 texture, layout, geometry, skin, attachment;
+} ChallengeAssetBundle;
+void fn_1_20(ChallengeAssetBundle* bundle);
 void fn_1_E8(void);
 void fn_1_1B0(u32* table, s32 count);
 void fn_1_1E0(void);
