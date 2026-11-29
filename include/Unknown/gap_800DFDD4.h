@@ -14,7 +14,21 @@ void fn_800DFDD4(void);
 void fn_800E0488(void);
 void fn_800E07E8(void);
 void fn_800E0904(void);
-void fn_800E0CC8(void);
+typedef struct MovieHuffmanTree {
+    u32 _pad0;
+    u32 root;
+    s16 zero[512];
+    s16 one[512];
+} MovieHuffmanTree;
+typedef struct MovieBitReader {
+    const u8* next;
+    u8 _pad4[8];
+    u8 bits;
+    u8 mask;
+    u8 _padE[2];
+    const MovieHuffmanTree* tree;
+} MovieBitReader;
+s16 fn_800E0CC8(MovieBitReader* reader);
 void fn_800E0D60(void);
 void fn_800E10B4(void);
 void fn_800E11C8(void);
