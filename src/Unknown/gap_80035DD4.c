@@ -250,7 +250,7 @@ void fn_80037B18(Gap80035DD4Xform* xf, Gap80035DD4Vec* force) {
     Gap80035DD4Vec world;
     Gap80035DD4Vec arm;
     Gap80035DD4Vec cross;
-    PSVECScale(&xf->accel, &arm, 1.0f);
+    PSVECScale(&xf->accel, 1.0f, &arm);
     PSVECAdd(&arm, &xf->vel, &arm);
     PSMTXMultVec(xf->inv, force, &world);
     PSVECAdd(&xf->force, &world, &xf->force);
@@ -287,13 +287,48 @@ void fn_800385F0(void) {
 }
 
 // .text:0x800387B0 size:0x398
-void fn_800387B0(void) {
+/* Preserve the call while the spring-force routine is incomplete. */
+#pragma dont_inline on
+void fn_800387B0(Gap80035DD4Physics* physics, ChallengeLinePoint* points, s32 count, Vec* impulse) {
     return;
 }
+#pragma dont_inline reset
 
 // .text:0x80038B48 size:0x188
-void fn_80038B48(void) {
-    return;
+/* Advance the rope with Verlet integration and resolve floor penetration. */
+void fn_80038B48(Gap80035DD4Physics* physics, ChallengeLinePoint* points, s32 count, Vec* impulse) {
+    Vec acceleration;
+    Vec scaledImpulse;
+    ChallengeLinePoint* point;
+    s32 i, step;
+    PSVECScale(impulse, physics->dt, &scaledImpulse);
+    for (step = 0; step < physics->steps; step++) {
+        fn_800387B0(physics, points, count, &scaledImpulse);
+        for (point = points, i = 0; i < count; point++, i++) {
+            Vec displacement;
+            Vec nextPosition;
+            f32 dtSq, velocityScale;
+            PSVECScale(&point->force, point->invMass, &acceleration);
+            velocityScale = physics->inverseTwoDt;
+            dtSq = physics->dtSq;
+            PSVECScale(&point->position, 2.0f, &nextPosition);
+            PSVECSubtract(&nextPosition, &point->previousPosition, &nextPosition);
+            PSVECScale(&acceleration, dtSq, &displacement);
+            PSVECAdd(&nextPosition, &displacement, &nextPosition);
+            PSVECSubtract(&nextPosition, &point->previousPosition, &point->velocity);
+            PSVECScale(&point->velocity, velocityScale, &point->velocity);
+            memcpy(&point->previousPosition, &point->position, sizeof(Vec));
+            memcpy(&point->position, &nextPosition, sizeof(Vec));
+            if (!point->pinned) {
+                f32 depth = point->position.y - point->radius;
+                if (depth < 0.0f) {
+                    point->position.y -= depth * physics->floorCorrection;
+                    depth = point->previousPosition.y - point->radius;
+                    point->previousPosition.y -= depth * physics->floorCorrection;
+                }
+            }
+        }
+    }
 }
 
 // .text:0x80038CD0 size:0x15C
@@ -314,7 +349,7 @@ ChallengeLinePoint* fn_80038CD0(s32 count, Gap80035DD4Physics* physics, Challeng
         point->radius = radius;
         point->invMass = 1.0f / point->mass;
         point->position.x = 0.0f;
-        point->position.y = physics->unk0 * i + radius;
+        point->position.y = physics->restLength * i + radius;
         point->position.z = 0.0f;
         memcpy(&point->previousPosition, &point->position, sizeof(point->position));
         point->pinned = (i == 0);
@@ -324,16 +359,16 @@ ChallengeLinePoint* fn_80038CD0(s32 count, Gap80035DD4Physics* physics, Challeng
 
 // .text:0x80038E2C size:0x98
 void fn_80038E2C(Gap80035DD4Physics* phys) {
-    phys->unk0 = 0.8f;
-    phys->unk4 = 0.5f;
-    phys->unk8 = 100.0f;
-    phys->unkC = 5.0f;
-    phys->unk10 = 1.5f;
-    phys->unk14 = 0.001f;
+    phys->restLength = 0.8f;
+    phys->floorCorrection = 0.5f;
+    phys->stiffness = 100.0f;
+    phys->damping = 5.0f;
+    phys->floorFriction = 1.5f;
+    phys->drag = 0.001f;
     phys->steps = 8;
     phys->dt = (1.0f / phys->steps) / 60.0f;
     phys->dtSq = phys->dt * phys->dt;
-    phys->unk24 = 1.0f / (2.0f * phys->dt);
+    phys->inverseTwoDt = 1.0f / (2.0f * phys->dt);
 }
 
 // .text:0x80038EC4 size:0x44
