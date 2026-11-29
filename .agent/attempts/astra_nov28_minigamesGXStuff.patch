@@ -1,0 +1,150 @@
+diff --git a/include/Unknown/gap_80032038.h b/include/Unknown/gap_80032038.h
+index f8a75367..193acf90 100644
+--- a/include/Unknown/gap_80032038.h
++++ b/include/Unknown/gap_80032038.h
+@@ -2,7 +2,8 @@
+ #define __UNKNOWN_gap_80032038_H_
+ 
+ #include "mssbTypes.h"
+-typedef struct Gap80032038Vec { f32 x, y, z; } Gap80032038Vec;
++#include "Dolphin/gx.h"
++typedef Vec Gap80032038Vec;
+ /* One element of an object's chain (a particle / sprite record). */
+ typedef struct Gap80032038Chain {
+     /* 0x00 */ struct Gap80032038Chain* next;
+@@ -63,9 +64,7 @@ typedef struct Gap80032038SortEntry {
+ } Gap80032038SortEntry;
+ extern f32 lbl_8017FF78[3][4];
+ extern f32 lbl_8017FFE0[3][4];
+-void PSMTXCopy(f32 src[3][4], f32 dst[3][4]);
+ extern Gap80032038Vec lbl_80180010[4];
+-void PSMTXMultVec(f32 m[3][4], Gap80032038Vec* src, Gap80032038Vec* dst);
+ 
+ /* Parameters shared by the two single-sprite effect emitters. */
+ typedef struct Gap80032038Spawn {
+@@ -94,9 +93,6 @@ typedef struct Gap80032038AnimSlots {
+ } Gap80032038AnimSlots;
+ extern Gap80032038AnimSlots g_hugeAnimStruct;
+ BOOL getAnimRelatedCoordinates(s32 slot, s32 bone, Gap80032038Vec* position);
+-void PSVECSubtract(const Gap80032038Vec* a, const Gap80032038Vec* b, Gap80032038Vec* out);
+-void PSVECAdd(const Gap80032038Vec* a, const Gap80032038Vec* b, Gap80032038Vec* out);
+-void PSVECScale(const Gap80032038Vec* v, f32 scale, Gap80032038Vec* out);
+ void fn_800324EC(u16 bone, s32 first, s32 second, void* secondaryEffect);
+ void fn_800328E0(void);
+ void fn_800330CC(s32 count, u32 color, Gap80032038Vec* position, Gap80032038Vec* direction, s32 frames, s32 resource, f32 speed, f32 size);
+@@ -138,17 +134,8 @@ typedef struct Gap80032038Textures {
+     u8 _pad0[4];
+     /* 0x4 */ Gap80032038TexEntry entries[1];
+ } Gap80032038Textures;
+-typedef struct Gap80032038TexObj { u32 words[8]; } Gap80032038TexObj;   /* GXTexObj */
+-typedef struct Gap80032038TlutObj { u32 words[3]; } Gap80032038TlutObj; /* GXTlutObj */
+-void GXSetTevOrder(s32 stage, s32 coord, s32 map, s32 color);
+-void GXInitTexObj(Gap80032038TexObj* obj, void* image, u16 width, u16 height, s32 format, s32 wrapS, s32 wrapT, u8 mipmap);
+-void GXInitTexObjCI(Gap80032038TexObj* obj, void* image, u16 width, u16 height, s32 format, s32 wrapS, s32 wrapT,
+-                    u8 mipmap, u32 tlutName);
+-void GXInitTlutObj(Gap80032038TlutObj* obj, void* lut, s32 format, u16 entries);
+-void GXLoadTlut(Gap80032038TlutObj* obj, u32 tlutName);
+-void GXInitTexObjLOD(Gap80032038TexObj* obj, s32 minFilter, s32 magFilter, f32 minLod, f32 maxLod, f32 lodBias,
+-                     u8 biasClamp, u8 edgeLod, s32 maxAniso);
+-void GXLoadTexObj(Gap80032038TexObj* obj, s32 map);
++typedef GXTexObj Gap80032038TexObj;
++typedef GXTlutObj Gap80032038TlutObj;
+ void fn_80033B58(Gap80032038Textures* textures, s32 index, s32 wrapS, s32 wrapT);
+ typedef struct Gap80032038TexCoord { u16 s, t; } Gap80032038TexCoord;
+ extern Gap80032038TexCoord lbl_800F7860[7]; /* quad corner texture coordinates, 0 or 1 */
+@@ -157,10 +144,7 @@ typedef union Gap80032038WGPipe { /* PPCWGPipe */
+     u32 u32;
+ } Gap80032038WGPipe;
+ #define GAP80032038_WGPIPE (*(volatile Gap80032038WGPipe*)0xCC008000) /* GXWGFifo */
+-void GXBegin(s32 primitive, s32 format, u16 count);
+ void fn_80033CC8(Gap80032038Chain* particle, Gap80032038Textures* textures);
+-void PSMTXRotRad(f32 m[3][4], char axis, f32 radians);
+-void PSMTXConcat(f32 a[3][4], f32 b[3][4], f32 out[3][4]);
+ void fn_80033F64(f32 width, f32 height, f32 degrees);
+ void fn_8003403C(f32 width, f32 height);
+ void fn_800340F4(f32 matrix[3][4]);
+@@ -179,6 +163,11 @@ extern Gap80032038PoolSlot lbl_801F8040[GAP80032038_EMITTERS];
+ extern u8 lbl_803CBC78;
+ extern s32 lbl_803CBC7C;
+ void minigamesSetSomePointers(void);
++extern u8 lbl_800F7840[32];  /* 4 by 4 RGB565 placeholder texture */
++s32 fn_8005268C(void);
++typedef struct Gap80032038View { Mtx44 projection; } Gap80032038View;
++Gap80032038View* fn_80052734(s32 view);
++void SetFogNone(void);
+ void minigamesGXStuff(void);
+ void minigamesSetSomePointers2(void);
+ typedef struct Gap80032038Color { u8 r, g, b, a; } Gap80032038Color;
+@@ -280,7 +269,6 @@ Gap80032038Actor* fn_80034F50(Gap80032038ScriptEntry* entry);
+ extern Gap80032038Actor lbl_8039C3E0[864];
+ extern Gap80032038ActorRef lbl_80371C30[864];
+ extern u8 lbl_803C5F74[0xB4];
+-void PSMTXIdentity(f32 matrix[3][4]);
+ void fn_80011140(void);
+ void fn_800356B8(void);
+ /* One of the 20 UI resource slots (data_map.md "UI slots"). */
+diff --git a/src/Unknown/gap_80032038.c b/src/Unknown/gap_80032038.c
+index effdb1f6..e077779d 100644
+--- a/src/Unknown/gap_80032038.c
++++ b/src/Unknown/gap_80032038.c
+@@ -436,7 +436,59 @@ void minigamesSetSomePointers(void) {
+ 
+ // .text:0x8003452C size:0x39C
+ void minigamesGXStuff(void) {
+-    return;
++    Gap80032038Obj* obj;
++    Gap80032038Obj* retired;
++    GXTexObj texture;
++    BOOL finished = FALSE;
++
++    if (lbl_803CBC78) {
++        lbl_803CBC78 = FALSE;
++        obj = lbl_803CBC84.next;
++        while (obj != NULL) {
++            retired = obj;
++            obj = obj->next;
++            releaseObj(retired);
++        }
++        lbl_803CBC84.next = NULL;
++        return;
++    }
++    if (lbl_803CBC84.next == NULL) return;
++
++    GXClearVtxDesc();
++    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
++    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
++    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
++    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
++    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
++    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
++    GXSetChanCtrl(GX_COLOR0A0, FALSE, GX_SRC_VTX, GX_SRC_VTX, 0, GX_DF_NONE, GX_AF_NONE);
++    GXSetNumChans(1);
++    GXSetNumTexGens(1);
++    GXSetNumTevStages(1);
++    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3X4, GX_TG_TEX0, GX_IDENTITY, FALSE, GX_PTIDENTITY);
++    GXSetCullMode(GX_CULL_NONE);
++    GXInitTexObj(&texture, lbl_800F7840, 4, 4, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, FALSE);
++    GXInitTexObjLOD(&texture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, FALSE, FALSE, GX_ANISO_1);
++    GXLoadTexObj(&texture, GX_TEXMAP0);
++    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_RASC, GX_CC_TEXC, GX_CC_ZERO);
++    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
++    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
++    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, FALSE, GX_TEVPREV);
++    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, FALSE, GX_TEVPREV);
++    GXSetProjection(fn_80052734(fn_8005268C())->projection, GX_PERSPECTIVE);
++    GXLoadPosMtxImm(lbl_8017FFE0, GX_PNMTX0);
++    GXSetCurrentMtx(GX_PNMTX0);
++    SetFogNone();
++
++    obj = lbl_803CBC84.next;
++    while (obj != NULL) {
++        if (obj->active != 0) {
++            finished = ((BOOL (*)(Gap80032038Obj*))obj->active)(obj);
++            if (finished) retired = obj;
++        }
++        obj = obj->next;
++        if (finished) releaseObj(retired);
++    }
+ }
+ 
+ // .text:0x800348C8 size:0x304
