@@ -7255,19 +7255,18 @@ void fn_3_4F504(s32 idx) {
     }
 }
 
-// Depth zone of a field position (see fn_3_51DF0), inlined into fn_3_4FB34.
+// Depth zone of a field position (see fn_3_51DF0), inlined into fn_3_4FB34. x * x is written
+// out twice here: with fn_3_51DF0's xSq local the float registers of the inlined copy differ.
 static inline s32 fieldDepthZone(f32 x, f32 z) {
     f32 dist;
-    f32 xSq;
 
     if (40.0f + (x - z) > 0.0f && 40.0f + (-x - z) > 0.0f) {
         return 0;
     }
-    xSq = x * x;
-    if (dolsqrtf2(z * z + xSq) < 38.8f) {
+    if (dolsqrtf2(z * z + x * x) < 38.8f) {
         return 1;
     }
-    dist = dolsqrtf2((z - 18.4f) * (z - 18.4f) + xSq);
+    dist = dolsqrtf2((z - 18.4f) * (z - 18.4f) + x * x);
     if (dist < 28.0f) {
         return 1;
     }
@@ -7285,21 +7284,19 @@ static inline s32 fieldDepthZone(f32 x, f32 z) {
 // fn_3_4EFC8 but sampling the path every few frames by his reaction level, with the catch
 // height taken from the fielder, a search for the best cut-off point for outfielders who cannot
 // reach it, and the result downgraded for infielders by the depth zone of the catch point.
-// Non-matching: registers only (84 lines): idx / f are r30 / r31 for r31 / r30, the second
-// search loop has j / sample in r4 / r5 for r5 / r4, and the inlined fieldDepthZone has z / xSq /
-// distSq in f5 / f4 / f6 for f4 / f6 / f5.
+// Non-matching: registers only (55 lines), a single swap: idx / f are r30 / r31 for r31 / r30.
 void fn_3_4FB34(s32 idx) {
     f32* y;
     s32 lastArrive;
     s32 start;
     s32 arrive;
     s32 bestFrame;
-    Fielder* f;
     s32 frame;
     s32 found;
     s32 near;
     s32 state;
     s32 step;
+    Fielder* f;
     s32 lead;
     u8 level;
     s32 zone;
@@ -7395,6 +7392,8 @@ void fn_3_4FB34(s32 idx) {
                 s32 sample;
                 s32 j;
                 s32 offset;
+                s32 gain;
+                s32 k;
 
                 lastArrive -= frame;
                 offset = 0;
@@ -7408,16 +7407,16 @@ void fn_3_4FB34(s32 idx) {
                     }
                 }
                 offset += 10;
-                for (j = 5; j < 30; j += 5) {
-                    sample = frame + j;
-                    arrive = start + fielderFramesToReach(f, g_Ball.physicsSubstruct.futureCoordsAndDist[sample].pos.x,
-                                                          g_Ball.physicsSubstruct.futureCoordsAndDist[sample].pos.z);
-                    sample = arrive - sample;
-                    if (lastArrive <= sample) {
+                for (k = 5; k < 30; k += 5) {
+                    gain = frame + k;
+                    arrive = start + fielderFramesToReach(f, g_Ball.physicsSubstruct.futureCoordsAndDist[gain].pos.x,
+                                                          g_Ball.physicsSubstruct.futureCoordsAndDist[gain].pos.z);
+                    gain = arrive - gain;
+                    if (lastArrive <= gain) {
                         break;
                     }
-                    offset = j;
-                    lastArrive = sample;
+                    offset = k;
+                    lastArrive = gain;
                 }
                 frame += offset;
             }
