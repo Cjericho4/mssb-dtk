@@ -94,6 +94,8 @@ void fn_800097A0(void) {
 
 // .text:0x80009E94 size:0x178
 /* Fill the two-dimensional Bezier handles around three consecutive anchor points. */
+/* The game calls this helper separately for each neighboring segment. */
+#pragma dont_inline on
 void interpolatePointsUnknown(s32 index, Gap80008E00CurvePoint* points, u32 leading, u32 trailing) {
     Gap80008E00Vec2* prev = &points[index - 3].position;
     Gap80008E00Vec2* mid = &points[index].position;
@@ -115,6 +117,8 @@ void interpolatePointsUnknown(s32 index, Gap80008E00CurvePoint* points, u32 lead
         rightOuter->y = (7.0f * next->y + (-1.0f * prev->y + 6.0f * mid->y)) / 12.0f;
     }
 }
+
+#pragma dont_inline off
 
 // .text:0x8000A00C size:0x88
 // Evaluates the cubic Bezier curve through control points p0..p3 at t (0..1) into out.
@@ -177,8 +181,28 @@ void fn_8000A0AC(Gap80008E00Vec2* out, Gap80008E00CurveKey* from, Gap80008E00Cur
 }
 
 // .text:0x8000A1E8 size:0x204
-void interpolatePointsBezier_Vec2s(void) {
-    return;
+/* Four keys share generated handles across three adjoining cubic segments. */
+void interpolatePointsBezier_Vec2s(Gap80008E00Vec2* out, Gap80008E00KeyXY* a, Gap80008E00KeyXY* b, Gap80008E00KeyXY* c, Gap80008E00KeyXY* d, u32 segment, f32 t) {
+    Gap80008E00CurvePoint points[10];
+    points[0].position.x = a->x;
+    points[0].position.y = a->y;
+    points[3].position.x = b->x;
+    points[3].position.y = b->y;
+    points[6].position.x = c->x;
+    points[6].position.y = c->y;
+    points[9].position.x = d->x;
+    points[9].position.y = d->y;
+    if (segment == 0) {
+        interpolatePointsUnknown(3, points, 1, 0);
+        BezierInterpolate(t, out, &points[0].position, &points[1].position, &points[2].position, &points[3].position);
+    } else if (segment == 1) {
+        interpolatePointsUnknown(3, points, 1, 0);
+        interpolatePointsUnknown(6, points, 0, 1);
+        BezierInterpolate(t, out, &points[3].position, &points[4].position, &points[5].position, &points[6].position);
+    } else {
+        interpolatePointsUnknown(6, points, 0, 1);
+        BezierInterpolate(t, out, &points[6].position, &points[7].position, &points[8].position, &points[9].position);
+    }
 }
 
 // .text:0x8000A3EC size:0xB30

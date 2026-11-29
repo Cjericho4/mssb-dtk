@@ -106,7 +106,11 @@ typedef struct Gap80008E00CurvePoint {
 } Gap80008E00CurvePoint;
 void interpolatePointsUnknown(s32 index, Gap80008E00CurvePoint* points, u32 leading, u32 trailing);
 void fn_8000A0AC(Gap80008E00Vec2* out, Gap80008E00CurveKey* from, Gap80008E00CurveKey* to, f32 t);
-void interpolatePointsBezier_Vec2s(void);
+typedef struct Gap80008E00KeyXY {
+    u8 _pad0[4];
+    s16 x, y;
+} Gap80008E00KeyXY;
+void interpolatePointsBezier_Vec2s(Gap80008E00Vec2* out, Gap80008E00KeyXY* a, Gap80008E00KeyXY* b, Gap80008E00KeyXY* c, Gap80008E00KeyXY* d, u32 segment, f32 t);
 void fn_8000A3EC(void);
 void fn_8000AF1C(void);
 
