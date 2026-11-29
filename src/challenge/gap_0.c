@@ -34,8 +34,9 @@ void fn_1_20(ChallengeAssetBundle* bundle) {
 }
 
 // .text:0x000000E8 size:0xC8
-void fn_1_E8(void) {
-    return;
+/* The second preview loader uses the same bundled actor and texture layout. */
+void fn_1_E8(ChallengeAssetBundle* bundle) {
+    loadChallengeBundle(bundle);
 }
 
 // .text:0x000001B0 size:0x30
