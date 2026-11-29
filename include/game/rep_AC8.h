@@ -48,7 +48,9 @@ typedef struct FielderPadView {
     /* 0x22C */ f32 unk_0x22C;
     u8 _pad230[0x250 - 0x230];
     /* 0x250 */ s16 unk_0x250;
-    u8 _pad252[0x262 - 0x252];
+    u8 _pad252[0x258 - 0x252];
+    /* 0x258 */ u8 unk_0x258; /* catch outcome roll: 0 clean, 1 bobble, 2 / 3 drop (fn_3_26664) */
+    u8 _pad259[0x262 - 0x259];
     /* 0x262 */ u8 unk_0x262;
     u8 _pad263[0x265 - 0x263];
     /* 0x265 */ u8 unk_0x265;
@@ -113,7 +115,7 @@ s32 fn_3_258D8(s32 idx);
 void fn_3_25A68(s32 idx);
 void fn_3_25C40(s32 idx);
 void fn_3_261E8(s32 fielderIdx);
-void fn_3_26664(void);
+void fn_3_26664(s32 idx);
 void fn_3_26A74(void);
 void fn_3_27648(void);
 void fn_3_27738(s32 fielderIndex);
@@ -125,15 +127,15 @@ s32 fn_3_28224(s32 idx);
 s32 fn_3_28CA8(s32 idx);
 BOOL fn_3_2A164(s32 idx);
 s32 fn_3_2A288(s32 idx);
-void fn_3_2A69C(void);
+void fn_3_2A69C(s32 idx);
 BOOL fn_3_2ACD8(s32 fielderIdx, s32 frame);
-void fn_3_2AD68(void);
+s32 fn_3_2AD68(s32 idx);
 void fn_3_2B5C0(s32 fielderIdx);
 s32 fn_3_2B694(s32 idx);
 BOOL fn_3_2BB04(s32 fielderIdx);
 void fn_3_2C238(s32 idx, s32 type, s32 frames, u8 arg3, u8 arg4);
 void fn_3_2C2F0(s32 idx);
-void fn_3_2C698(void);
+void fn_3_2C698(s32 idx);
 BOOL fn_3_2CBE0(s32 slot);
 void fn_3_2CEF4(s32 idx);
 s32 fn_3_2D080(s32 idx);
@@ -341,6 +343,8 @@ extern f32 lbl_3_data_4B98;    /* extra speed multiplier at full charge */
 extern s16 lbl_3_data_4B9C[6]; /* charge step, charge max, press window, presses needed, wind-down frames x2 */
 extern s16 lbl_3_data_48A4[3][5]; /* [infield 0 / outfield 1][Fielder.unk1C4]: extra path frames to lead the ball by */
 extern f32 lbl_3_data_4794[10]; /* [Fielder.unk1C9]: dive reach */
+extern f32 lbl_3_data_5CDC[11]; /* [3]: bobble frames per unit of ball energy */
+extern f32 lbl_3_data_5D08[5];  /* [Fielder.unk1C9]: bobble length factor */
 extern s16 lbl_3_data_1C3C[2]; /* [1]: frames of head start a fielder needs on the ball */
 extern s16 lbl_3_data_49DC[44];
 extern f32 lbl_3_data_4930[43];
