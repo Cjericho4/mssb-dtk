@@ -2457,8 +2457,19 @@ void fn_800215F8(Gap8001E460Load* load) {
 }
 
 // .text:0x80021650 size:0xA8
-void fn_80021650(void) {
-    return;
+/* Finish a sound group load, relocate its archive, and mark the request ready. */
+void fn_80021650(s32 unused, Gap8001E460Resource* resource, Gap8001E460Load* load) {
+    s32 index = load->index;
+    lbl_800EF808.resources[index] = resource;
+    resource = lbl_800EF808.resources[index];
+    resource->project += (u32)resource;
+    resource->sdir += (u32)resource;
+    resource->pool += (u32)resource;
+    resource->end = (Gap8001E460Resource*)((u8*)resource->end + (u32)resource);
+    load->complete(load, resource, &lbl_800EF808);
+    resource = lbl_800EF808.resources[index];
+    fn_800ACF78(resource, (u32)resource->end - (u32)resource);
+    load->sub->unk10 = 1;
 }
 
 // .text:0x800216F8 size:0x60
