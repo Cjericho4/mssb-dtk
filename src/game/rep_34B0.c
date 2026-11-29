@@ -56,19 +56,43 @@ BOOL fn_3_12ED80(void) {
     return TRUE;
 }
 
+extern Vec lbl_3_data_216BC[15];
+extern f32 lbl_3_data_21770[6];
+enum { BARREL_WAITING = 2, BARREL_PENDING_EXPLOSION = 3, BARREL_EXPLODING = 4 };
+
 // .text:0x0012EE68 size:0x13C mapped:0x8076DEFC
-void fn_3_12EE68(void) {
-    return;
+// Let the barrel above `index` begin replacing it (the tail of fn_3_12F28C without the explosion).
+void fn_3_12EE68(s32 index) {
+    /* Non-matching: registers only. The target keeps index * 0x34 in r0 and the g_Minigame
+       address in r6 (here r9 and r5), which shifts the temporaries of the `% 3` tests and the
+       state byte to r4/r5. Early returns, `column`/`next` locals, declaration order and an
+       s32 state did not change it. */
+    BB_barrelStruct* barrel = &g_Minigame.barrels[index];
+
+    if (index % 3 != 2) {
+        BB_barrelStruct* above = &g_Minigame.barrels[index + 1];
+        u8 state = above->barrelState;
+        if (state != BARREL_EXPLODING &&
+            (state != BARREL_PENDING_EXPLOSION ||
+             !(above->currentPos.y - barrel->currentPos.y > 0.3 + lbl_3_data_21770[3]))) {
+            above->replacingBarrelInd = 1;
+            above->velo_bounceUpOnBlowUp = lbl_3_data_21770[4];
+            if ((index + 1) % 3 == 1) {
+                above->_28 = lbl_3_data_216BC[index].y;
+            } else {
+                u8 supported = 0;
+                supported |= (&g_Minigame.barrels[index])[-1].barrelState == BARREL_WAITING;
+                supported |= g_Minigame.barrels[index].barrelState == BARREL_WAITING;
+                above->_28 = lbl_3_data_216BC[supported].y;
+            }
+        }
+    }
 }
 
 // .text:0x0012EFA4 size:0x2E8 mapped:0x8076E038
 void fn_3_12EFA4(void) {
     return;
 }
-
-extern Vec lbl_3_data_216BC[15];
-extern f32 lbl_3_data_21770[6];
-enum { BARREL_WAITING = 2, BARREL_PENDING_EXPLOSION = 3, BARREL_EXPLODING = 4 };
 
 // .text:0x0012F28C size:0x198 mapped:0x8076E320
 // Explode a barrel after its delay and let the barrel above it begin replacing it.
