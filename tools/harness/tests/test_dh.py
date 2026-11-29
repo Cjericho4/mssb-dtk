@@ -157,6 +157,14 @@ class TestClaims(Fixture):
         with self.assertRaises(common.DhError):
             claims.next_unit(self.state, self.umap, "z", lambda u: "bz", 1.0)
 
+    def test_rank_prefers_quick_wins(self):
+        m = units.UnitMap({
+            "big": {"source": "src/big.c", "unmatched_bytes": 20000, "small_unmatched": 1, "data_sections": []},
+            "easy": {"source": "src/easy.c", "unmatched_bytes": 3000, "small_unmatched": 6, "data_sections": []},
+            "done": {"source": "src/done.c", "unmatched_bytes": 0, "small_unmatched": 0, "data_sections": []},
+        })
+        self.assertEqual(claims.rank(m, set(), set()), ["easy", "big"])
+
 
 class TestGate(Fixture):
     def test_accept(self):
@@ -251,6 +259,13 @@ class TestGate(Fixture):
         res = self.run_gate()[0]
         self.assertEqual(res["result"], "accepted", res)
         self.assertEqual(sh("git show integration:include/game/Shared.h", self.repo), "/* field a */\n/* field b */\n")
+
+    def test_worker_may_change_other_units_header(self):
+        branch, wt = self.worker("ag1", "main/Unknown/b")
+        self.commit(wt, "include/Unknown/a.h", "/* unk_0xE */\n")  # owned by unit a
+        self.handin(wt)
+        res = self.run_gate()[0]
+        self.assertEqual(res["result"], "accepted", res)
 
     def test_reject_build(self):
         branch, wt = self.worker("ag1", "main/Unknown/a")
@@ -454,9 +469,10 @@ class TestCheck(unittest.TestCase):
         from dh import check
         d = tempfile.mkdtemp()
         try:
-            seq = [(16, "registers"), (9, "registers"), (9, "registers"), (9, "schedule"), (9, "registers")]
+            seq = [(16, "registers"), (9, "registers"), (9, "registers"), (9, "schedule"), (8, "registers"),
+                   (8, "registers"), (8, "registers"), (8, "registers")]
             got = [check._strikes(d, "f", k, n, True) for n, k in seq]
-            self.assertEqual(got, [0, 0, 1, 2, 3])
+            self.assertEqual(got, [0, 0, 1, 2, 0, 1, 2, 3])
             self.assertEqual(check._strikes(d, "f", "instructions", 20, True), 0)
             self.assertEqual(check._strikes(d, "f", "registers", 20, False), 0)
         finally:

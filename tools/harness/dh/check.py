@@ -117,13 +117,15 @@ def compiler_error(log):
 
 
 def _strikes(out_dir, fn, kind, n, counted):
-    """A strike is a registers/schedule verdict that did not beat the best line count so far."""
+    """A strike is a registers/schedule verdict that did not beat the best line count so far;
+    beating it resets the count."""
     path = os.path.join(out_dir, re.sub(r"[^\w.-]", "_", fn) + ".hist")
     prev = common.read_json(path)
     if not counted:
         return prev["strikes"] if prev else 0
     if kind in STRIKE_KINDS and prev and prev["kind"] in STRIKE_KINDS:
-        cur = {"kind": kind, "best": min(n, prev["best"]), "strikes": prev["strikes"] + (n >= prev["best"])}
+        # progress (fewer lines than ever) starts the count over
+        cur = {"kind": kind, "best": min(n, prev["best"]), "strikes": prev["strikes"] + 1 if n >= prev["best"] else 0}
     else:
         cur = {"kind": kind, "best": n, "strikes": 0}
     common.write_json(path, cur)

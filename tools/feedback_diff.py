@@ -59,9 +59,20 @@ def summarize_objdiff_json(data, symbol_name):
                 
     return f"{total_mismatches} mismatches:\n" + "\n".join(mismatches)
 
+def _objdiff():
+    """objdiff from PATH, else the repo's own copy (worktrees do not have .venv/bin on PATH)."""
+    import shutil
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for cand in (shutil.which("objdiff"), os.path.join(root, ".venv", "bin", "objdiff"),
+                 os.path.join(root, "build", "tools", "objdiff-cli")):
+        if cand and os.path.exists(cand):
+            return cand
+    return "objdiff"
+
+
 def run_objdiff(unit, symbol):
     cmd = [
-        "objdiff", "diff",
+        _objdiff(), "diff",
         "--format", "json",
         "-u", unit,
         "-o", "-",
