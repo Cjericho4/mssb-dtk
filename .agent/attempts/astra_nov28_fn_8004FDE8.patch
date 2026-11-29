@@ -1,0 +1,93 @@
+fn_8004FDE8 — Resolves a character-grid cursor against another occupied cell, including the signed random sentinel; native score 93.69%.
+Base: d2ceaf17
+
+diff --git a/include/Unknown/gap_8004CA48.h b/include/Unknown/gap_8004CA48.h
+--- a/include/Unknown/gap_8004CA48.h
++++ b/include/Unknown/gap_8004CA48.h
+@@ -77,7 +77,8 @@
+ void fn_8004F964(void);
+ s32 fn_8004FD64(s32 index);
+ void fn_8004FDA0(s32 value);
+-void fn_8004FDE8(void);
++s32 fn_8004FDE8(s32 first, s32 second);
++s32 rand(void);
+ void fn_80050138(s32 arg0, s32 pick0, s32 pick1, s32 pick2, s32 pick3, s32 arg5);
+
+ #endif // !__UNKNOWN_gap_8004CA48_H_
+diff --git a/src/Unknown/gap_8004CA48.c b/src/Unknown/gap_8004CA48.c
+--- a/src/Unknown/gap_8004CA48.c
++++ b/src/Unknown/gap_8004CA48.c
+@@ -293,8 +293,69 @@
+ }
+
+ // .text:0x8004FDE8 size:0x350
+-void fn_8004FDE8(void) {
+-    return;
++/* Move a colliding cursor to one of the free neighboring cells on the 12-column grid. */
++s32 fn_8004FDE8(s32 first, s32 second) {
++    s32 occupied[36];
++    s32 candidates[8];
++    s32 count;
++    s32 i;
++    s16 current;
++    if (lbl_803C6028.indices[first] != lbl_803C6028.indices[second]) {
++        return -2;
++    }
++    for (i = 0; i < 36; i++) {
++        occupied[i] = -1;
++        if (lbl_803C6028.busy[i] != 0) occupied[i] = 0;
++        else if (lbl_803C6028.picks[i] >= 0) occupied[i] = 0;
++        else if (lbl_800FDE84[i] == 0xFF) occupied[i] = 5;
++        else {
++            s32 port;
++            for (port = 0; port < 4; port++) {
++                if (lbl_803C6028.indices[port] == i && lbl_803C6028.cursorState[port] != 0) {
++                    occupied[i] = port + 1;
++                    break;
++                }
++            }
++        }
++    }
++    current = lbl_803C6028.indices[first];
++    for (i = 0; i < 8; i++) candidates[i] = -1;
++    count = 0;
++    if (current - 13 >= 0 && occupied[current - 13] < 0) {
++        candidates[0] = current - 13;
++        count = 1;
++    }
++    if (current - 12 >= 0 && occupied[current - 12] < 0) {
++        candidates[count] = current - 12;
++        count++;
++    }
++    if (current - 11 >= 0 && occupied[current - 11] < 0) {
++        candidates[count] = current - 11;
++        count++;
++    }
++    if (current - 1 >= 0 && occupied[current - 1] < 0) {
++        candidates[count] = current - 1;
++        count++;
++    }
++    if (current + 1 < 36 && occupied[current + 1] < 0) {
++        candidates[count] = current + 1;
++        count++;
++    }
++    if (current + 11 < 36 && occupied[current + 11] < 0) {
++        candidates[count] = current + 11;
++        count++;
++    }
++    if (current + 12 < 36 && occupied[current + 12] < 0) {
++        candidates[count] = current + 12;
++        count++;
++    }
++    if (current + 13 < 36 && occupied[current + 13] < 0) {
++        candidates[count] = current + 13;
++        count++;
++    }
++    i = candidates[rand() % count];
++    lbl_803C6028.indices[second] = i;
++    return lbl_800FDE84[i];
+ }
+
+ // .text:0x80050138 size:0x5B0
+
+End of draft.
