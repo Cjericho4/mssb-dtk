@@ -941,7 +941,8 @@ config.libs = [
         [
             Object(NonMatching, "challenge/gap_0.c"),
             Object(NonMatching, "challenge/rep_0010.c"),
-            Object(NonMatching, "challenge/gap_1538.c"),
+            Object(Matching, "challenge/texture_preview.c"),
+            Object(Matching, "challenge/gap_1538.c"),
             Object(NonMatching, "challenge/rep_00B0.c"),
             Object(NonMatching, "challenge/gap_4DD8.c"),
             Object(NonMatching, "challenge/rep_0138.c"),
