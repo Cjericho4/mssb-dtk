@@ -132,7 +132,8 @@ typedef struct Gap8001196CAnim {
     /* 0x034 */ Vec position;
     u8 _pad40[0x4C - 0x40];
     /* 0x04C */ f32 unk4C;
-    u8 _pad50[0x60 - 0x50];
+    u8 _pad50[0x5C - 0x50];
+    /* 0x05C */ s32 unk5C;                   /* handed to fn_800B9948 before the actor is drawn */
     /* 0x060 */ s16 unk60;
     /* 0x062 */ s16 animID;
     /* 0x064 */ s16 nextAnim;

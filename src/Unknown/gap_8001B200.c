@@ -759,6 +759,54 @@ void fn_8001DEA4(Gap8001196CActorRecord* record, s32 view, void* camera) {
 }
 
 // .text:0x8001E0D8 size:0x388
-void fn_8001E0D8(void) {
-    return;
+// Draws every character slot whose actor record is drawable in `view`: sets the ambient colour
+// (with the slot's alpha when it is not 0xFF; alpha 0 skips the slot), moves the camera matrix to
+// the slot's position and draws the record with its lights.
+void fn_8001E0D8(Gap8001196CActorEntry* entries, s32 view, Mtx camera) {
+    Mtx mtx;
+    Gap8001B200Color ambient = lbl_800F7478[g_d_GameSettings.lightSet].ambient;
+    Gap8001196CAnim* anim;
+    Gap8001196CActorRecord* record;
+    u16 i;
+    u8 lastAlpha = 0xFF;
+    u8 alpha;
+
+    GXSetZMode(1, 3, 1);
+    GXSetCullMode(2);
+    GXSetBlendMode(1, 4, 5, 0);
+    for (i = 0; i < entries->count; i++) {
+        anim = g_hugeAnimStruct.slotPtrs[i];
+        if (anim == NULL) {
+            continue;
+        }
+        if (anim->unk25D == 2) {
+            continue;
+        }
+        record = (Gap8001196CActorRecord*)&g_hugeAnimStruct.actorEntries[anim->blockIndex].slot;
+        if (record->slot.actor == NULL) {
+            continue;
+        }
+        if (record->unk6C == 0) {
+            continue;
+        }
+        alpha = anim->unk277;
+        if (lastAlpha != alpha) {
+            lastAlpha = alpha;
+            if (0xFF - alpha != 0) {
+                ambient.a = alpha;
+                if (alpha == 0) {
+                    continue;
+                }
+                fn_800BD2CC(1, ambient);
+            } else {
+                fn_800BD2CC(1, lbl_800F7478[g_d_GameSettings.lightSet].ambient);
+            }
+        }
+        PSMTXTrans(mtx, anim->position.x, anim->position.y, anim->position.z);
+        PSMTXConcat(camera, mtx, mtx);
+        fn_800B9948(anim->unk5C);
+        lbl_803CBC18 = anim;
+        fn_8001DEA4(record, view, mtx);
+    }
+    fn_800B993C();
 }

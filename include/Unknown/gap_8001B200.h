@@ -94,6 +94,11 @@ void DOSetWorldMatrix(void* dispObj, void* matrix);
 void fn_8001DD58(Gap8001B200DrawActor* actor, s32 view, void* camera, u8 numLights, ...);
 struct Gap8001196CActorRecord;
 void fn_8001DEA4(struct Gap8001196CActorRecord* record, s32 view, void* camera);
-void fn_8001E0D8(void);
+struct Gap8001196CActorEntry;
+struct Gap8001196CAnim;
+extern struct Gap8001196CAnim* lbl_803CBC18; /* the slot being drawn */
+void fn_800B993C(void);
+void fn_800B9948(s32 value);
+void fn_8001E0D8(struct Gap8001196CActorEntry* entries, s32 view, f32 camera[3][4]);
 
 #endif // !__UNKNOWN_gap_8001B200_H_
