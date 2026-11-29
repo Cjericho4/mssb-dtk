@@ -137,7 +137,9 @@ typedef struct Rep10C0State {
     u8 copiedFlags[20]; /* 0x1978C7 */
     u8 _pad1978DB[0x18];
     u8 unk1978F3;
-    u8 _pad1978F4[7];
+    u8 _pad1978F4[2];
+    u8 unk_0x1978F6;
+    u8 _pad1978F7[4];
     u8 displayMode; /* 0x1978FB */
 } Rep10C0State;
 

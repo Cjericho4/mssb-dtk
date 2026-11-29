@@ -29,6 +29,10 @@ extern MenusSceneScript lbl_2_data_C96C;
 /* Declared as in gap_71EC4.c. */
 extern void fn_800363D8(DrawingSceneStruct* scene, s32 index, s32 enabled, s32 value, s32 order);
 
+/* Declared as in gap_80069B08.h / rep_0F60.c; those headers carry conflicting views of shared globals. */
+extern s32 determineIfMissionDescriptionIsShown(s32 charID);
+extern u8 lbl_800E869C[];
+
 // .text:0x0001D440 size:0x2ACC
 void fn_2_1D440(void) {
     return;
@@ -848,8 +852,29 @@ void fn_2_27EDC(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00028090 size:0x194
-void fn_2_28090(void) {
-    return;
+// Slot state machine: hides the object (0), on 2 or 8 queues one of two sounds by unk_0x1978F6 and shows frame 5, hides it on 5.
+void fn_2_28090(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+    case 8:
+        if (lbl_2_bss_1A824C->unk_0x1978F6 == 0) fn_800363D8(scene, slot->index, 1, 0x41, 7);
+        else fn_800363D8(scene, slot->index, 1, 0x41, 8);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 5 << 16;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00028224 size:0x138
@@ -1081,8 +1106,34 @@ void fn_2_2AA8C(void) {
 }
 
 // .text:0x0002AD30 size:0x1AC
-void fn_2_2AD30(void) {
-    return;
+// Slot state machine: hides the object (0), shows it at frame unk197706 after the mission-description check (2), and from state 5 hides it after a 9-frame countdown.
+void fn_2_2AD30(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        determineIfMissionDescriptionIsShown(lbl_800E869C[lbl_2_bss_1A824C->unk197706]);
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = lbl_2_bss_1A824C->unk197706 << 16;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 9;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            slot->state = 7;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002AEDC size:0x188
@@ -1321,8 +1372,35 @@ void fn_2_2C860(void) {
 }
 
 // .text:0x0002CA30 size:0x19C
-void fn_2_2CA30(void) {
-    return;
+// Slot state machine: hides the object (0), shows it only if copiedFlags[unkA] is 1 (2), and from state 5 hides it after a 30-frame countdown.
+void fn_2_2CA30(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        if ((s32)lbl_2_bss_1A8248->copiedFlags[slot->unkA] == 1) { /* FAKEMATCH: cast forces the signed cmpwi */
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 30;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002CBCC size:0x1D8
