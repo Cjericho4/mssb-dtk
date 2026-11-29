@@ -750,8 +750,84 @@ void fn_3_2B5C0(s32 fielderIdx) {
 }
 
 // .text:0x0002B694 size:0x470 mapped:0x8066A728
-void fn_3_2B694(void) {
-    return;
+// Dive check for a running fielder: looks through the path frames lbl_3_data_49DC[17..16] for a
+// low ball roughly ahead of him that he can reach in time with a dive (type 7 catch), sets the
+// dive landing point and which way he rolls (unk261). Returns 1 when the dive was started.
+s32 fn_3_2B694(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    FielderPadView* w = FIELDER_PAD(f);
+    f32 speed;
+    f32 dx;
+    f32 dz;
+    f32 dist;
+    f32 reach;
+    s32 frame;
+    s32 angle;
+    s32 toBall;
+    s32 toSpot;
+    s16 turn;
+
+    if (0.0f == f->unk50 || f->unk19A < 0) {
+        return 0;
+    }
+    if (g_Ball.hitWallInd != 0) {
+        return 0;
+    }
+    if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0) {
+        return 0;
+    }
+    if (g_Ball.AtBat_ContactResult == 1) {
+        if (fn_3_9FCF8(f->unk180, f->unk19A) > 0x500) {
+            return 0;
+        }
+    } else if (g_Ball.AtBat_ContactResult == 0) {
+        if (fn_3_9FCF8(f->unk180, f->unk19A) > 0x500 &&
+            1.0f + f->unk70 < g_Ball.physicsSubstruct.hitLandingSpotDistFromHome) {
+            return 0;
+        }
+    }
+    speed = f->unk58;
+    if (idx == FIELDING_ENTRY->unk_0x14) {
+        speed *= FIELDING_ENTRY->unk8;
+    }
+    for (frame = lbl_3_data_49DC[17]; frame <= lbl_3_data_49DC[16]; frame++) {
+        if (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y > w->unk_0xF8) {
+            continue;
+        }
+        dx = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - f->pos[0];
+        dz = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - f->pos[2];
+        angle = fn_3_9FB8C(dx, dz);
+        if (fn_3_9FCF8(angle, f->unk19A) > lbl_3_data_49DC[18]) {
+            continue;
+        }
+        dist = dolsqrtf2(dx * dx + dz * dz);
+        reach = dist - lbl_3_data_4794[f->unk1C9];
+        if ((s32)(reach / (speed * lbl_3_data_4930[30])) + 1 > frame) {
+            continue;
+        }
+        if (reach < f->unkE8) {
+            continue;
+        }
+        if (fn_3_B7CDC(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z) != 0) {
+            continue;
+        }
+        startFielderCatch(idx, 7, frame, 0, 0);
+        f->unk21C = dx * (reach / dist) + f->pos[0];
+        f->unk224 = dz * (reach / dist) + f->pos[2];
+        f->unk261 = 0;
+        toBall = fn_3_9FB8C(g_Ball.AtBat_Contact_BallPos.x - f->pos[0], g_Ball.AtBat_Contact_BallPos.z - f->pos[2]);
+        toSpot = fn_3_9FB8C(f->unk21C - f->pos[0], f->unk224 - f->pos[2]);
+        turn = fn_3_9FCA4(toBall, toSpot);
+        if (turn < -0x500 || turn > 0x500) {
+            f->unk261 = 3;
+        } else if (turn < -0x200) {
+            f->unk261 = 1;
+        } else if (turn > 0x200) {
+            f->unk261 = 2;
+        }
+        return 1;
+    }
+    return 0;
 }
 
 // .text:0x0002BB04 size:0x734 mapped:0x8066AB98

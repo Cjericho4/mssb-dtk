@@ -9,7 +9,8 @@ extern Fielder g_Fielders[];
 /* Local view of Fielder (owner: include/game/UnknownHomes_Game.h) for fields that the shared
  * struct still pads; fold these into Fielder and delete the view (dh issue filed). */
 typedef struct FielderPadView {
-    u8 _pad0[0xFC];
+    u8 _pad0[0xF8];
+    /* 0x0F8 */ f32 unk_0xF8;
     /* 0x0FC */ f32 unk_0xFC;
     u8 _pad100[0x12C - 0x100];
     /* 0x12C */ f32 unk_0x12C;
@@ -113,7 +114,7 @@ void fn_3_2A69C(void);
 BOOL fn_3_2ACD8(s32 fielderIdx, s32 frame);
 void fn_3_2AD68(void);
 void fn_3_2B5C0(s32 fielderIdx);
-void fn_3_2B694(void);
+s32 fn_3_2B694(s32 idx);
 BOOL fn_3_2BB04(s32 fielderIdx);
 void fn_3_2C238(s32 idx, s32 type, s32 frames, u8 arg3, u8 arg4);
 void fn_3_2C2F0(s32 idx);
@@ -324,6 +325,7 @@ extern s16 lbl_3_data_4924; /* latest frames-until-landing at which a fly ball c
 extern f32 lbl_3_data_4B98;    /* extra speed multiplier at full charge */
 extern s16 lbl_3_data_4B9C[6]; /* charge step, charge max, press window, presses needed, wind-down frames x2 */
 extern s16 lbl_3_data_48A4[3][5]; /* [infield 0 / outfield 1][Fielder.unk1C4]: extra path frames to lead the ball by */
+extern f32 lbl_3_data_4794[10]; /* [Fielder.unk1C9]: dive reach */
 extern s16 lbl_3_data_1C3C[2]; /* [1]: frames of head start a fielder needs on the ball */
 extern s16 lbl_3_data_49DC[44];
 extern f32 lbl_3_data_4930[43];
