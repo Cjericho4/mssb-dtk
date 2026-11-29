@@ -117,7 +117,7 @@ typedef struct SND_FMATRIX {
 } SND_FMATRIX;
 
 typedef struct SND_PARAMETER {
-  u8 ctrl;
+  u16 ctrl;
   union {
     u8 value7;
     u16 value14;
@@ -211,7 +211,12 @@ typedef struct SND_LISTENER {
 typedef struct SND_EMITTER {
   struct SND_EMITTER* next;
   struct SND_EMITTER* prev;
-  SND_ROOM* room;
+  union {
+    SND_PARAMETER_INFO* paraInfo;
+#if MUSY_VERSION < MUSY_VERSION_CHECK(2, 0, 3)
+    SND_ROOM* room;
+#endif
+  };
   u32 flags;
   SND_FVECTOR pos;
   SND_FVECTOR dir;
