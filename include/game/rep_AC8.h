@@ -208,7 +208,7 @@ void fn_3_3A584(s32 idx);
 void fn_3_3AAF8(s32 fielderIdx);
 void fn_3_3ABF0(s32 idx);
 void fn_3_3ACC0(s32 idx);
-void fn_3_3AE34(void);
+void fn_3_3AE34(s32 idx);
 void fn_3_3B370(s32 idx);
 void fn_3_3B764(void);
 void fn_3_3B99C(void);
