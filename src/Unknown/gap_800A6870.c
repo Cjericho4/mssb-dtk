@@ -381,8 +381,24 @@ void fn_800A7E00(void) {
 }
 
 // .text:0x800A7F10 size:0x1D8
-void fn_800A7F10(void) {
-    return;
+// Configures the video mode again: the overscan-trimmed NTSC mode of fn_800A7E00 when
+// `useDefault` is set, otherwise the render mode already stored in lbl_803C7420.
+void fn_800A7F10(BOOL useDefault) {
+    if (useDefault) {
+        fn_800A7E00();
+    } else {
+        VIConfigure(lbl_803C7420.renderMode);
+        VIFlush();
+        VIWaitForRetrace();
+        VIWaitForRetrace();
+        GXSetPixelFmt(0, 0);
+        GXSetDispCopySrc(0, 0, lbl_803C7420.renderMode->fbWidth, lbl_803C7420.renderMode->efbHeight);
+        GXSetDispCopyDst(lbl_803C7420.renderMode->fbWidth, lbl_803C7420.renderMode->xfbHeight);
+        GXSetDispCopyYScale((f32)lbl_803C7420.renderMode->xfbHeight / (f32)lbl_803C7420.renderMode->efbHeight);
+        GXSetScissor(0, 0, lbl_803C7420.renderMode->fbWidth, lbl_803C7420.renderMode->efbHeight);
+        GXSetCopyFilter(lbl_803C7420.renderMode->aa, lbl_803C7420.renderMode->sample_pattern, 1,
+                        lbl_803C7420.renderMode->vfilter);
+    }
 }
 
 // .text:0x800A80E8 size:0x3DC

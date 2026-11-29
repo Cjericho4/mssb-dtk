@@ -192,7 +192,7 @@ void GXSetDispCopyDst(u16 width, u16 height);
 u32 GXSetDispCopyYScale(f32 vertScale);
 void GXSetScissor(u32 left, u32 top, u32 width, u32 height);
 void GXSetCopyFilter(u8 useAA, u8 samplePattern[12][2], u8 doVertFilt, u8 vFilt[7]);
-void fn_800A7F10(void);
+void fn_800A7F10(BOOL useDefault);
 void initRenderMode(void);
 void fn_800A84C4(void);
 extern Gap800A6870CommandBlock lbl_802EF140; /* cancel before stepping to the previous stream */
