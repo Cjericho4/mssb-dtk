@@ -580,10 +580,6 @@ void fn_8001CCC8(void) {
 // Sets the scene lighting up as fn_8001CCC8 does and then gives the four lights to every actor
 // of the table at offset 0x6C, when there is one.
 void fn_8001CE74(void) {
-    /* Non-matching: one register only, in the auto-inlined fn_8001CCC8 (the light set index is in
-       r0, the target keeps it in r6 as the stand-alone fn_8001CCC8 does). Writing the body out,
-       split inlines for the selection / ambient / light loop and declaration orders are no
-       closer; the inlined call is what gives the target's stack slots and loop registers. */
     s32 actor;
 
     fn_8001CCC8();
