@@ -369,11 +369,51 @@ static inline void buildEffectRotation(Control* control, Mtx rotation, Mtx m) {
 }
 
 // .text:0x80063028 size:0x384
-#pragma dont_inline on
-void fn_80063028(Gap80062578Control* control, f32 matrix[3][4], u32 flags) {
-    return;
+/* Compose the effect transform with a Y reflection and optional half-turn about each axis. */
+void fn_80063028(Gap80062578Control* source, f32 m[3][4], u32 flags) {
+    Control* control = &source->control;
+    Mtx translation, rotation, scale, scaleAxis, inverseAxis, result, reflection, halfTurn;
+    if (control->type & CTRL_MTX) {
+        PSMTXCopy(control->controlParams.m, m);
+        return;
+    }
+    PSMTXScale(reflection, 1.0f, -1.0f, 1.0f);
+    PSMTXIdentity(halfTurn);
+    if (flags & 1) PSMTXRotRad(halfTurn, 'X', 3.1415927f);
+    if (flags & 2) PSMTXRotRad(halfTurn, 'Y', 3.1415927f);
+    if (flags & 4) PSMTXRotRad(halfTurn, 'Z', 3.1415927f);
+    PSMTXIdentity(m);
+    PSMTXIdentity(translation);
+    PSMTXIdentity(rotation);
+    PSMTXIdentity(scale);
+    PSMTXIdentity(scaleAxis);
+    PSMTXIdentity(inverseAxis);
+    PSMTXIdentity(result);
+    buildEffectRotation(control, rotation, m);
+    if (control->type & CTRL_SCALE) {
+        scale[0][0] = control->controlParams.srt.s.x;
+        scale[1][1] = control->controlParams.srt.s.y;
+        scale[2][2] = control->controlParams.srt.s.z;
+        if (control->type & CTRL_SCALE_QUAT) {
+            PSMTXQuat(scaleAxis, (Quaternion*)&control->controlParams.q);
+            PSMTXInverse(scaleAxis, inverseAxis);
+        }
+    }
+    if (control->type & CTRL_TRANS) {
+        translation[0][3] = control->controlParams.srt.t.x;
+        translation[1][3] = control->controlParams.srt.t.y;
+        translation[2][3] = control->controlParams.srt.t.z;
+    }
+    PSMTXConcat(result, halfTurn, result);
+    PSMTXConcat(inverseAxis, result, result);
+    PSMTXConcat(scale, result, result);
+    PSMTXConcat(scaleAxis, result, result);
+    PSMTXConcat(rotation, reflection, rotation);
+    PSMTXConcat(reflection, rotation, rotation);
+    PSMTXConcat(rotation, result, result);
+    PSMTXConcat(translation, result, result);
+    PSMTXCopy(result, m);
 }
-#pragma dont_inline reset
 
 // .text:0x800633AC size:0x36C
 /* Compose the effect transform with a Y reflection and optional half-turn about each axis. */
