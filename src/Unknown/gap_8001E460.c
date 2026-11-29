@@ -1987,8 +1987,62 @@ void fn_8001E474(void) {
 }
 
 // .text:0x8001E488 size:0x2FC
+/* Draw the tracked actors with their shifted view frustum and per-slot light list. */
 void fn_8001E488(void) {
-    return;
+    Gap8001E460ActorSlot* slot;
+    Mtx44 projection;
+    s32 i;
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetCullMode(GX_CULL_BACK);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    for (i = 0; i < g_hugeAnimStruct.actorBlock->count; i++) {
+        Gap8001E460Anim* anim = g_hugeAnimStruct.slotPtrs[i];
+        if (anim != NULL) {
+            slot = &g_hugeAnimStruct.actorBlock->slots[i];
+            if (slot->actor && slot->unk6C) {
+                f32 x = anim->position.x / 1280.0f;
+                f32 y = anim->position.y / 1280.0f;
+                struct Gap8001E460Actor* actor;
+                MtxPtr view;
+                C_MTXFrustum(projection, -0.175f + y, 0.175f + y, 0.25f + x, -0.25f + x, 1.0f, 512.0f);
+                GXSetProjection(projection, GX_PERSPECTIVE);
+                view = fn_80052734(0)->view;
+                actor = slot->actor;
+                if (slot->beforeDraw) {
+                    slot->beforeDraw(slot);
+                }
+                switch (slot->lightCount) {
+                case 0:
+                    fn_8001DD58(actor, 0, view, 0);
+                    break;
+                case 1:
+                    fn_8001DD58(actor, 0, view, 1, slot->lights[0]);
+                    break;
+                case 2:
+                    fn_8001DD58(actor, 0, view, 2, slot->lights[0], slot->lights[1]);
+                    break;
+                case 3:
+                    fn_8001DD58(actor, 0, view, 3, slot->lights[0], slot->lights[1], slot->lights[2]);
+                    break;
+                case 4:
+                    fn_8001DD58(actor, 0, view, 4, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3]);
+                    break;
+                case 5:
+                    fn_8001DD58(actor, 0, view, 5, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3], slot->lights[4]);
+                    break;
+                case 6:
+                    fn_8001DD58(actor, 0, view, 6, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3], slot->lights[4], slot->lights[5]);
+                    break;
+                case 7:
+                    fn_8001DD58(actor, 0, view, 7, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3], slot->lights[4], slot->lights[5], slot->lights[6]);
+                    break;
+                case 8:
+                    fn_8001DD58(actor, 0, view, 8, slot->lights[0], slot->lights[1], slot->lights[2], slot->lights[3], slot->lights[4], slot->lights[5], slot->lights[6], slot->lights[7]);
+                    break;
+                }
+            }
+        }
+    }
 }
 
 // .text:0x8001E784 size:0x9E8
