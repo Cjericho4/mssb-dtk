@@ -2,9 +2,12 @@
 """Find unmatched DOL functions whose target asm addresses several data objects from one
 base register (lis/addi of symbol S, then loads at offsets past S's size): the signature
 of a file-local data pool, which C can only reproduce if the data is in the same unit."""
+import os
+OUT = os.environ.get("DATASPLIT_DIR", ".scratch/datasplit")
+os.makedirs(OUT, exist_ok=True)
 import re, glob, json, collections, sys
-S = '/tmp/claude-1000/-home-plex-repos/22547d11-ab0d-4e29-96c8-9abd657982ad/scratchpad'
-matched = set(open(S + '/merged_fns.txt').read().split())
+S = OUT
+matched = {f['name'] for u in json.load(open('build/GYQE01/report.json'))['units'] for f in u.get('functions', []) if f.get('fuzzy_match_percent') == 100.0}
 syms = {}
 for line in open('config/GYQE01/symbols.txt'):
     m = re.match(r"(\S+) = (\S+):0x([0-9A-Fa-f]+);", line)
@@ -51,7 +54,7 @@ for f in glob.glob('build/GYQE01/asm/**/*.s', recursive=True):
         m = re.search(r'\*/\t\w+\s+(r\d+),', line)
         if m and m.group(1) in base and not re.search(r'@l\b', line) and not re.search(r'\*/\t(st\w+|cmp\w*)', line):
             base.pop(m.group(1), None)
-json.dump(out, open(S + '/datasplit/pooled.json', 'w'), indent=1)
+json.dump(out, open(S + '/pooled.json', 'w'), indent=1)
 by = collections.Counter(o['unit'] for o in out)
 print(len(out), 'unmatched DOL functions with pooled data access;', sum(o['size'] for o in out), 'bytes')
 for u, n in by.most_common(40):

@@ -3,6 +3,9 @@
 Owner of a symbol = the single unit whose code references it (data-only refs inherit the
 owner of the referencing data object). A unit's range runs from its first owned symbol to
 the next symbol owned by a different unit. Ranges must come out in the same order as .text."""
+import os
+OUT = os.environ.get("DATASPLIT_DIR", ".scratch/datasplit")
+os.makedirs(OUT, exist_ok=True)
 import re, glob, collections, sys, json
 SEC = sys.argv[1] if len(sys.argv) > 1 else ".rodata"
 syms = {}
@@ -78,4 +81,4 @@ for tag, a, b, ss in merged:
         last = max(last, rank[tag])
     print(f"0x{a:08X}-0x{b:08X} {len(ss):4} syms  {tag.split('/')[-1] if not tag.startswith('SHARED') else tag[:90]}{note}")
 print("order violations:", bad)
-json.dump(merged, open(f"/tmp/claude-1000/-home-plex-repos/22547d11-ab0d-4e29-96c8-9abd657982ad/scratchpad/datasplit/runs{SEC}.json", "w"))
+json.dump(merged, open(f"{OUT}/runs{SEC}.json", "w"))

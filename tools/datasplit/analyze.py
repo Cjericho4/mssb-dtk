@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Map DOL data references per split unit and check whether per-unit data ranges
 follow the same order as the units' .text (the condition for a valid dtk split)."""
+import os
+OUT = os.environ.get("DATASPLIT_DIR", ".scratch/datasplit")
+os.makedirs(OUT, exist_ok=True)
 import re, glob, os, sys, json, collections
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -97,7 +100,7 @@ for u in order:
                          hi=max(syms[s][1] + max(syms[s][2], 1) for s in ss if users[s] == {u} and data_owner(syms[s][1], sec) is None) if excl else None,
                          shared=len(shared), split_elsewhere=len(owned_elsewhere)))
 
-json.dump(dict(rows=rows, order=order), open(os.path.join(os.path.dirname(__file__), "refs.json"), "w"), indent=1)
+json.dump(dict(rows=rows, order=order), open(os.path.join(OUT, "refs.json"), "w"), indent=1)
 
 # ordering check per section: exclusive ranges of gap units in text order must be ascending & disjoint
 print("unit                          sec      refs excl  range")

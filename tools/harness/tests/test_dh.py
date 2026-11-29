@@ -66,6 +66,11 @@ class Fixture(unittest.TestCase):
         w("config/splits.txt", "x\n")
         w("matched.txt", "a0\nb0\n")
         w("fakebuild.py", FAKE_BUILD)
+        os.makedirs(os.path.join(self.repo, "tools/harness/tests"))
+        os.makedirs(os.path.join(self.repo, "tools/harness/dh"))
+        w("tools/harness/tests/__init__.py", "")
+        w("tools/harness/tests/test_ok.py", "import unittest\nclass T(unittest.TestCase):\n    def test(self):\n        pass\n")
+        w("tools/harness/dh/helper.py", "X = 1\n")
         sh("git init -q -b main && git config user.email t@t && git config user.name t && git add -A && git commit -qm init", self.repo)
         self.state = os.path.join(self.tmp, "state")
         os.environ["DH_STATE"] = self.state
@@ -165,8 +170,8 @@ class TestGate(Fixture):
         branch, wt = self.worker("ag1", "main/Unknown/a")
         self.commit(wt, "src/Unknown/a.c", "int a0_changed;\n")
         # integrator lane drops a0 from matched.txt to simulate a regression in the same hand-in
-        claims.update(self.state, "main/Unknown/a", "ag1")
         self.cfg["integrators"] = ["ag1"]
+        claims.take(self.state, "integrator", "ag1", branch, 1.0)
         self.commit(wt, "matched.txt", "b0\n")
         self.handin(wt)
         res = self.run_gate()
@@ -215,12 +220,74 @@ class TestGate(Fixture):
             self.handin(w2)
 
     def test_protected_needs_approval(self):
-        branch, wt = self.worker("ag1", "main/Unknown/a")
-        claims.take(self.state, "harness", "ag1", branch, 1.0)
+        branch, wt = self.worker("ag1", "harness")
         self.cfg["protected_paths"] = ["tools/harness/dh/gate.py"]
         self.commit(wt, "tools/harness/dh/gate.py", "# weakened\n")
         self.handin(wt)
         self.assertEqual(self.run_gate()[0]["step"], "scope")
+
+    def test_harness_fix_accepted_and_worktree_removed(self):
+        branch, wt = self.worker("ag1", "harness")
+        self.commit(wt, "tools/harness/dh/helper.py", "X = 2\n")
+        self.commit(wt, "tools/harness/tests/test_new.py", "import unittest\nclass N(unittest.TestCase):\n    def test(self):\n        pass\n")
+        self.handin(wt)
+        res = self.run_gate()[0]
+        self.assertEqual(res["result"], "accepted", res)
+        self.assertFalse(os.path.exists(wt))
+        self.assertIn("deployed harness", " ".join(res["notes"]))
+        self.assertTrue(os.path.islink(os.path.join(self.state, "deploy", "current")))
+
+    def test_failing_harness_test_rejected(self):
+        branch, wt = self.worker("ag1", "harness")
+        self.commit(wt, "tools/harness/tests/test_bad.py", "import unittest\nclass B(unittest.TestCase):\n    def test(self):\n        self.fail()\n")
+        self.handin(wt)
+        self.assertEqual(self.run_gate()[0]["step"], "harness-tests")
+
+    def test_changing_existing_test_needs_approval(self):
+        branch, wt = self.worker("ag1", "harness")
+        sh("git rm -q tools/harness/tests/test_ok.py && git commit -qm 'drop test'", wt)
+        self.handin(wt)
+        self.assertEqual(self.run_gate()[0]["step"], "scope")
+
+    def test_integrator_shared_file(self):
+        self.cfg["integrators"] = ["integ"]
+        branch, wt = self.worker("integ", "integrator")
+        self.commit(wt, "config/splits.txt", "y\n", append=True)
+        self.handin(wt)
+        self.assertEqual(self.run_gate()[0]["result"], "accepted")
+
+    def test_non_integrator_cannot_start_integrator(self):
+        with self.assertRaises(common.DhError):
+            self.worker("ag1", "integrator")
+
+    def test_external_handin(self):
+        claims.take(self.state, "main/Unknown/b", "astra", "astra", None)
+        sh("git branch astra-x integration", self.repo)
+        sh("git checkout -q astra-x && echo 'int b5;' >> src/Unknown/b.c && git commit -qam astra && git checkout -q main", self.repo)
+        worker.handin_external(self.cfg, self.state, "astra-x", "astra")
+        res = self.run_gate()[0]
+        self.assertEqual(res["result"], "accepted", res)
+        self.assertEqual(claims.get(self.state, "main/Unknown/b")["agent"], "astra")
+
+    def test_external_handin_out_of_scope(self):
+        sh("git branch astra-y integration", self.repo)
+        sh("git checkout -q astra-y && echo 'int a5;' >> src/Unknown/a.c && git commit -qam astra && git checkout -q main", self.repo)
+        worker.handin_external(self.cfg, self.state, "astra-y", "astra")
+        self.assertEqual(self.run_gate()[0]["step"], "scope")
+
+    def test_wrapper_runs_deployed_copy(self):
+        from dh import deploy
+        # deploy this real harness into the fixture state, then call the wrapper without DH_DEV
+        real = os.path.dirname(HERE)
+        os.makedirs(os.path.join(self.state, "deploy", "manual", "tools"), exist_ok=True)
+        shutil.copytree(real, os.path.join(self.state, "deploy", "manual", "tools", "harness"))
+        os.symlink("manual", os.path.join(self.state, "deploy", "current"))
+        env = dict(os.environ, DH_STATE=self.state)
+        env.pop("DH_DEV", None)
+        out = subprocess.run([os.path.join(real, "bin", "dh"), "status"], cwd=self.repo, env=env, text=True,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout
+        self.assertIn("integration integration @", out)
+        self.assertEqual(deploy.current(self.state), "manual")
 
     def test_two_gate_runs(self):
         lock = open(os.path.join(self.state, "locks", "gate.lock"), "w")

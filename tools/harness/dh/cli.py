@@ -137,7 +137,12 @@ def cmd_start(a):
 
 def cmd_handin(a):
     cfg, state = _ctx()
-    item = worker.handin(cfg, state, message=a.message, tokens=a.tokens)
+    if a.branch:
+        if not a.agent:
+            raise common.DhError("--branch needs --agent (the claim owner, e.g. astra)")
+        item = worker.handin_external(cfg, state, a.branch, a.agent, a.message)
+    else:
+        item = worker.handin(cfg, state, message=a.message, tokens=a.tokens)
     common.say(f"queued {item['branch']} at {item['head'][:8]} ({', '.join(item['units'])}); "
                f"the gate will accept or reject it; check with `dh status`")
 
@@ -167,6 +172,7 @@ def cmd_gate(a):
 
 
 def cmd_approve(a):
+    """By convention only the user runs this; it is not access-controlled."""
     cfg, state = _ctx()
     head = common.git(["rev-parse", a.branch], cwd=cfg["base_checkout"])
     with open(os.path.join(state, "approvals", head), "w") as f:
@@ -327,6 +333,8 @@ def main(argv=None):
     s = sub.add_parser("handin", help="rebase onto integration and queue this branch for the gate")
     s.add_argument("-m", "--message")
     s.add_argument("--tokens", type=int, help="tokens this session used, for metrics")
+    s.add_argument("--branch", help="queue a branch with no dh worktree as is (e.g. astra-batch2)")
+    s.add_argument("--agent", default=agent_default, help="claim owner for --branch")
     s.set_defaults(fn=cmd_handin)
 
     s = sub.add_parser("gate", help="process the hand-in queue")

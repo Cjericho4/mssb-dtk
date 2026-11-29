@@ -34,7 +34,8 @@ DEFAULT_CONFIG = {
     # agents allowed to change shared files (config, symbols, shared headers)
     "integrators": ["integrator"],
     # harness files whose changes need `dh approve` by the user before the gate accepts them
-    "protected_paths": ["tools/harness/dh/gate.py", "tools/harness/dh/units.py", "tools/harness/dh/common.py"],
+    "protected_paths": ["tools/harness/dh/gate.py", "tools/harness/dh/units.py", "tools/harness/dh/common.py",
+                        "tools/harness/dh/claims.py", "tools/harness/dh/deploy.py", "tools/harness/bin/dh"],
 }
 
 

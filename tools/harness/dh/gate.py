@@ -50,7 +50,8 @@ def baseline(cfg, state, wt):
 
 def scope_violations(cfg, state, umap, item, paths):
     agent, branch = item["agent"], item["branch"]
-    held = {u for u, i in claims.all_claims(state).items() if i.get("branch") == branch}
+    held = {u for u, i in claims.all_claims(state).items()
+            if i.get("branch") == branch or (item.get("external") and i.get("agent") == agent)}
     is_integrator = agent in cfg["integrators"]
     bad = []
     for p in paths:
@@ -61,16 +62,21 @@ def scope_violations(cfg, state, umap, item, paths):
             continue
         if kind in ("unit", "harness") and unit in held:
             continue
-        if kind in ("shared", "notes", "unit") and is_integrator:
+        if kind in ("shared", "notes", "unit") and is_integrator and "integrator" in held:
             continue
         why = {"unit": f"unit {unit} is not claimed by {branch}",
                "notes": f"notes of unit {unit}, which {branch} does not hold",
                "harness": "harness code: claim the 'harness' unit first (`dh start --unit harness`)",
                "shared": "shared file: only an integrator may change it (file a `dh request`)"}[kind]
         bad.append(f"{p}: {why}")
+    approved = os.path.exists(os.path.join(state, "approvals", item["head"]))
     for p in paths:
-        if p in cfg["protected_paths"] and not os.path.exists(os.path.join(state, "approvals", item["head"])):
+        if p in cfg["protected_paths"] and not approved:
             bad.append(f"{p}: protected harness file; needs the user's `dh approve {branch}`")
+    for p in item.get("changed_tests", []):
+        if not approved:
+            bad.append(f"{p}: existing harness test modified or deleted; needs the user's `dh approve {branch}` "
+                       "(adding new tests is fine)")
     return bad
 
 
@@ -92,7 +98,8 @@ def reject(cfg, state, wt, item, prev_head, step, detail):
 def accept(cfg, state, wt, item, new_matched, gained):
     head = common.git(["rev-parse", "HEAD"], cwd=wt)
     common.write_json(os.path.join(state, "baseline.json"), {"head": head, "matched": new_matched})
-    for u in item.get("units", []):
+    # an external branch (Astra) keeps its seeded claims: it is still working through its queue
+    for u in ([] if item.get("external") else item.get("units", [])):
         try:
             claims.release(state, u)
         except common.DhError:
@@ -142,6 +149,9 @@ def process(cfg, state, umap, wt, item):
         return reject(cfg, state, wt, item, prev, "stale", f"branch {branch} moved after hand-in "
                       f"(queued {item['head'][:8]}, now {cur_head[:8] if cur_head else 'deleted'}); hand in again")
     paths = [p for p in common.git(["diff", "--name-only", f"{prev}...{item['head']}"], cwd=wt).split("\n") if p]
+    item["changed_tests"] = [p for p in common.git(["diff", "--name-only", "--diff-filter=DMR",
+                                                    f"{prev}...{item['head']}", "--", "tools/harness/tests"],
+                                                   cwd=wt).split("\n") if p]
     bad = scope_violations(cfg, state, umap, item, paths)
     if bad:
         return reject(cfg, state, wt, item, prev, "scope", "\n".join(bad))
@@ -167,6 +177,8 @@ def process(cfg, state, umap, wt, item):
     rec = accept(cfg, state, wt, item, new, gained)
     units.refresh(state, os.path.join(wt, cfg["report_path"]), wt)
     notes = after_accept(cfg, state, harness_changed)
+    if not item.get("external"):
+        notes += worker.remove(cfg, branch)
     return {"branch": branch, "result": "accepted", "gained": gained, "notes": notes, "merged": rec["merged"]}
 
 

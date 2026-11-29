@@ -6,8 +6,29 @@ from . import claims, common
 MARKER = ".dh-worker.json"
 
 
+PSEUDO_UNITS = ("harness", "integrator")
+
+
 def branch_name(agent, unit):
-    return f"w/{agent}/{common.slug(unit).split('__')[-1]}"
+    # full module-qualified slug: same-stem units in different modules never share a branch
+    return f"w/{agent}/{common.slug(unit)}"
+
+
+def worktree_for(cfg, branch):
+    return os.path.join(cfg["worker_root"], branch.replace("/", "-"))
+
+
+def remove(cfg, branch):
+    """Remove a finished worker's worktree and branch (only worktrees dh created)."""
+    wt = worktree_for(cfg, branch)
+    out = []
+    if os.path.exists(wt):
+        p = common.run(["git", "worktree", "remove", "--force", wt], cwd=cfg["base_checkout"], check=False)
+        out.append(f"removed worktree {wt}" if p.returncode == 0 else f"could not remove {wt}: {p.stdout.strip()}")
+    p = common.run(["git", "branch", "-D", branch], cwd=cfg["base_checkout"], check=False)
+    if p.returncode == 0:
+        out.append(f"deleted branch {branch}")
+    return out
 
 
 def link_deps(cfg, wt):
@@ -31,13 +52,15 @@ def start(cfg, state, umap, agent, unit=None, module=None):
     ensure_integration(cfg)
     ttl = cfg["claim_ttl_hours"]
     if unit:
-        if unit not in umap.units:
-            raise common.DhError(f"unknown unit {unit} (see `dh units list`)")
+        if unit not in umap.units and unit not in PSEUDO_UNITS:
+            raise common.DhError(f"unknown unit {unit} (see `dh units list`; pseudo-units: {', '.join(PSEUDO_UNITS)})")
+        if unit == "integrator" and agent not in cfg["integrators"]:
+            raise common.DhError(f"{agent} is not an integrator (dh config integrators)")
         info = claims.take(state, unit, agent, branch_name(agent, unit), ttl)
     else:
         info = claims.next_unit(state, umap, agent, lambda u: branch_name(agent, u), ttl, module)
     unit, branch = info["unit"], info["branch"]
-    wt = os.path.join(cfg["worker_root"], branch.replace("/", "-"))
+    wt = worktree_for(cfg, branch)
     try:
         if not os.path.exists(wt):
             os.makedirs(cfg["worker_root"], exist_ok=True)
@@ -68,6 +91,17 @@ def here(cwd=None):
         raise common.DhError("not inside a dh worker worktree (no .dh-worker.json); run `dh start` first")
     info["root"] = root
     return info
+
+
+def handin_external(cfg, state, branch, agent, message=None):
+    """Queue a branch that has no dh worktree (e.g. Astra's), as is; the gate merges it if it can."""
+    head = common.git(["rev-parse", "--verify", f"refs/heads/{branch}"], cwd=cfg["base_checkout"])
+    item = {"branch": branch, "agent": agent, "head": head, "time": common.now(), "message": message,
+            "tokens": None, "external": True,
+            "units": sorted(u for u, i in claims.all_claims(state).items() if i.get("agent") == agent)}
+    path = os.path.join(state, "queue", f"{int(common.now() * 1000)}-{branch.replace('/', '_')}.json")
+    common.write_json(path, item)
+    return item
 
 
 def handin(cfg, state, cwd=None, message=None, tokens=None):

@@ -3,8 +3,11 @@
 is shared between gap units, unreferenced, or referenced by an earlier/later unit inside
 another unit's block is absorbed into the block it sits in. A run owned by a non-gap unit,
 or an existing split, ends the block. Prints splits.txt lines per unit and writes plan.json."""
+import os
+OUT = os.environ.get("DATASPLIT_DIR", ".scratch/datasplit")
+os.makedirs(OUT, exist_ok=True)
 import json, re, sys, collections
-S = "/tmp/claude-1000/-home-plex-repos/22547d11-ab0d-4e29-96c8-9abd657982ad/scratchpad/datasplit"
+S = OUT
 # section -> list of (lo, hi) address windows to consider
 WINDOWS = {
     ".sdata2": [(0, 1 << 32)],
