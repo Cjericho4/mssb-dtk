@@ -607,7 +607,9 @@ typedef struct FieldingLogic {
     /* 0xEA */ u8 _padEA[0xEC - 0xEA];
     /* 0xEC */ s16 unkEC;
     /* 0xEE */ s16 unkEE;
-    /* 0xF0 */ u8 _padF0[0xF6 - 0xF0];
+    /* 0xF0 */ u8 _padF0[0xF2 - 0xF0];
+    /* 0xF2 */ s16 unk_0xF2;
+    /* 0xF4 */ u8 _padF4[0xF6 - 0xF4];
     /* 0xF6 */ s16 bodyCheckStageCountdown; /* fn_3_A96FC; frame timing: stats.md section 6.1 */
     /* 0xF8 */ u8 unk_F8[9];
     /* 0x101 */ u8 unk101[5];
@@ -2426,7 +2428,7 @@ typedef struct Fielder {
     /* 0x1D7 */ u8 unk1D7;
     /* 0x1D8 */ u8 unk1D8;
     /* 0x1D9 */ u8 unk1D9;
-    /* 0x1DA */ u8 _pad1DA;
+    /* 0x1DA */ u8 unk_0x1DA;
     /* 0x1DB */ u8 unk1DB;
     /* 0x1DC */ u8 unk1DC;
     /* 0x1DD */ u8 unk1DD;
