@@ -116,7 +116,7 @@ void fn_1_78E4(void);
 void fn_1_7960(void);
 void fn_1_7E04(f32 scale);
 void C_MTXFrustum(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
-void fn_800B806C(s32 index, f32 t, f32 b, f32 l, f32 r, f32 nearZ, f32 farZ, f32 scale);
+#include "C3/frustum.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "challenge/challenge.h"
 extern u8 lbl_1_bss_C2;
