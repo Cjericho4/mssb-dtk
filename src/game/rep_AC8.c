@@ -14,6 +14,10 @@
 
 extern s16 lbl_3_bss_16C;
 
+static inline s32 angleGap(s32 a, s32 b) {
+    return __abs(a - b);
+}
+
 static inline void setFielderReadyAction(s32 idx, s32 action) {
     Fielder* f = &g_Fielders[idx];
     f->unk1D3 = action;
@@ -791,8 +795,56 @@ void fn_3_2C238(s32 idx, s32 type, s32 frames, u8 arg3, u8 arg4) {
 }
 
 // .text:0x0002C2F0 size:0x3A8 mapped:0x8066B384
-void fn_3_2C2F0(void) {
-    return;
+// Fly-ball jump check for a fielder who is not sprinting: finds, within the last 20 frames of
+// the ball's flight, where it drops below half the fielder's reach height, and flags a jump
+// (unk256) when the fielder will be within 3 to 5 units of that spot.
+void fn_3_2C2F0(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    s32 i;
+    s32 frame;
+    f32 height;
+
+    if (idx == FIELDING_ENTRY->unk_0x14) {
+        return;
+    }
+    if (g_Ball.warioWaluGarlicIsActive != 0) {
+        return;
+    }
+    if (g_Ball.AtBat_ContactResult != 0) {
+        return;
+    }
+    height = 0.5f * f->unkF4;
+    for (i = 0; i < 20; i++) {
+        frame = g_Ball.framesUntilBallHitsGround - i;
+        if (height < g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y) {
+            i--;
+            break;
+        }
+    }
+    if (i >= 20) {
+        return;
+    }
+    f->unk248 = dolsqrtf2((g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - f->pos[0]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - f->pos[0]) +
+                          (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - f->pos[2]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - f->pos[2]));
+    if (!(f->unk248 < 5.0f)) {
+        return;
+    }
+    if (FIELDER_PAD(f)->unk_0x250 == 0 && g_Ball.framesUntilBallHitsGround < 45) {
+        if (g_Ball.framesUntilBallHitsGround > 30) {
+            if (f->unk257 != 0) {
+                if (f->unk248 < 4.0f) {
+                    f->unk256 = 1;
+                }
+            } else if (f->unk248 < 3.0f) {
+                f->unk256 = 1;
+            }
+        }
+    } else {
+        f->unk256 = 1;
+    }
+    if (f->unk248 < f->unkE8) {
+        g_FieldingLogic.unk144 = 1;
+    }
 }
 
 // .text:0x0002C698 size:0x548 mapped:0x8066B72C
@@ -1919,8 +1971,76 @@ void fn_3_32090(void) {
 }
 
 // .text:0x000323A4 size:0x450 mapped:0x80671438
+// Fielder assignment for a bunt: the catcher (or the pitcher, when a runner is nearly home and
+// the catcher's catch point is not within 5 units of the plate) chases, and a corner or middle
+// infielder on the ball's side is second, chosen by who reaches the ball's path first.
 void fn_3_323A4(void) {
-    return;
+    s16 middle;
+    s16 corner;
+
+    if (FIELDER_PAD(&g_Fielders[1])->unk_0x1DA == 0) {
+        if (g_Runners[3].runnerOnFieldOrOutOrScored == 1 && g_Runners[3].runningDirectionCode == 1 &&
+            g_Runners[3].fractionalBasesRan >= 3.25f && g_Fielders[1].unk186 > 0) {
+            if (dolsqrtf2(g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1].unk186].pos.x * g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1].unk186].pos.x +
+                          g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1].unk186].pos.z * g_Ball.physicsSubstruct.futureCoordsAndDist[g_Fielders[1].unk186].pos.z) < 5.0f) {
+                g_FieldingLogic.unkB0 = 1;
+                g_FieldingLogic.unkB2 = 0;
+            } else {
+                g_FieldingLogic.unkB0 = 0;
+            }
+        } else {
+            g_FieldingLogic.unkB0 = 1;
+            g_FieldingLogic.unkB2 = 0;
+        }
+    } else {
+        g_FieldingLogic.unkB0 = 0;
+    }
+    if (g_Ball.Hit_HorizontalAngle < 0x400) {
+        do {
+            middle = g_Fielders[3].unk186;
+            corner = g_Fielders[2].unk186;
+            if (middle - 15 < corner) {
+                if (g_Fielders[0].unk186 - middle < 120) {
+                    g_FieldingLogic.unkB2 = 3;
+                    break;
+                }
+            } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[corner].pos.z < lbl_3_data_4444[1].z) {
+                if (g_Fielders[0].unk186 - corner < 80) {
+                    g_FieldingLogic.unkB2 = 2;
+                    break;
+                }
+            } else if (g_Fielders[0].unk186 - middle < 120) {
+                g_FieldingLogic.unkB2 = 3;
+                break;
+            }
+            g_FieldingLogic.unkB2 = 2;
+        } while (0);
+    } else {
+        do {
+            middle = g_Fielders[5].unk186;
+            corner = g_Fielders[4].unk186;
+            if (middle - 15 < corner) {
+                if (g_Fielders[0].unk186 - middle < 120) {
+                    g_FieldingLogic.unkB2 = 5;
+                    break;
+                }
+            } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[corner].pos.z < lbl_3_data_4444[1].z) {
+                if (!(g_Runners[2].runnerOnFieldOrOutOrScored == 1 && corner > 0) &&
+                    g_Fielders[0].unk186 - corner < 80) {
+                    g_FieldingLogic.unkB2 = 4;
+                    break;
+                }
+            } else if (g_Fielders[0].unk186 - middle < 120) {
+                g_FieldingLogic.unkB2 = 5;
+                break;
+            }
+            g_FieldingLogic.unkB2 = 4;
+        } while (0);
+    }
+    readyFielderIfValid(g_FieldingLogic.unkB0, 0x15);
+    if (g_FieldingLogic.unkB2 >= 0) {
+        readyFielderIfValid(g_FieldingLogic.unkB2, 0x16);
+    }
 }
 
 // .text:0x000327F4 size:0x1C mapped:0x80671888
@@ -1954,8 +2074,50 @@ void fn_3_329A4(void) {
 }
 
 // .text:0x00033088 size:0x3D0 mapped:0x8067211C
+// Chooses the second chaser for a ball hit to the outfield: the centre fielder (7) or the
+// corner outfielder on the ball's side, whichever can reach the ball's path and gets there
+// first; with neither able to, the one closer in angle (the corner needs a 0x60 margin).
 void fn_3_33088(void) {
-    return;
+    Fielder* fielders = g_Fielders;
+    s32 angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+                           g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
+    s32 corner = 6;
+    Fielder* c;
+    s32 centerGap;
+
+    if (angle < g_Fielders[7].unk182) {
+        corner = 8;
+    }
+    c = &g_Fielders[corner];
+    if (fielders[7].unk1DD == 1 && c->unk1DD == 1) {
+        if (fielders[7].unk1DB == 0 && c->unk1DB == 0 && fielders[7].unk186 == c->unk186) {
+            if (dolsqrtf2((g_Ball.physicsSubstruct.futureCoordsAndDist[fielders[7].unk186].pos.x - fielders[7].pos[0]) *
+                              (g_Ball.physicsSubstruct.futureCoordsAndDist[fielders[7].unk186].pos.x - fielders[7].pos[0]) +
+                          (g_Ball.physicsSubstruct.futureCoordsAndDist[fielders[7].unk186].pos.z - fielders[7].pos[2]) *
+                              (g_Ball.physicsSubstruct.futureCoordsAndDist[fielders[7].unk186].pos.z - fielders[7].pos[2])) <
+                dolsqrtf2((g_Ball.physicsSubstruct.futureCoordsAndDist[c->unk186].pos.x - c->pos[0]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[c->unk186].pos.x - c->pos[0]) +
+                          (g_Ball.physicsSubstruct.futureCoordsAndDist[c->unk186].pos.z - c->pos[2]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[c->unk186].pos.z - c->pos[2]))) {
+                g_FieldingLogic.unkB2 = 7;
+            } else {
+                g_FieldingLogic.unkB2 = corner;
+            }
+        } else if (fielders[7].unk186 <= c->unk186) {
+            g_FieldingLogic.unkB2 = 7;
+        } else {
+            g_FieldingLogic.unkB2 = corner;
+        }
+    } else if (fielders[7].unk1DD == 1) {
+        g_FieldingLogic.unkB2 = 7;
+    } else if (c->unk1DD == 1) {
+        g_FieldingLogic.unkB2 = corner;
+    } else {
+        centerGap = angleGap(angle, fielders[7].unk182);
+        if (centerGap < __abs(angle - c->unk182) + 0x60) {
+            g_FieldingLogic.unkB2 = 7;
+        } else {
+            g_FieldingLogic.unkB2 = corner;
+        }
+    }
 }
 
 // .text:0x00033458 size:0x94 mapped:0x806724EC
@@ -1996,8 +2158,147 @@ void fn_3_33D9C(void) {
 }
 
 // .text:0x00033DD0 size:0x418 mapped:0x80672E64
+// Picks the outfielder who chases a ball hit past the infield and, when the two candidates are
+// about equally placed, a second one to back him up. Outside the corner outfielders' angles the
+// corner goes alone; otherwise centre (7) and the corner on the ball's side are ranked by how
+// they can field it (0 = under the landing spot, 1 to 3 = on the path, 10 = neither).
 void fn_3_33DD0(s32* chaser, s32* backup) {
-    return;
+    Fielder* fielders = g_Fielders;
+    s32 corner = 6;
+    s32 angle;
+    Fielder* c;
+    s32 centerRank;
+    s32 cornerRank;
+    s32 close;
+    f32 gap;
+
+    *backup = -1;
+    angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+                       g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
+    if (angle > g_Fielders[6].unk182) {
+        *chaser = 6;
+        return;
+    }
+    if (angle < g_Fielders[8].unk182) {
+        *chaser = 8;
+        return;
+    }
+    if (angle < g_Fielders[7].unk182) {
+        corner = 8;
+    }
+    c = &g_Fielders[corner];
+    cornerRank = 10;
+    centerRank = 10;
+    if (fielders[7].unk1DB == 0) {
+        centerRank = 0;
+    } else if (fielders[7].unk1DD == 1) {
+        centerRank = 1;
+    } else if (fielders[7].unk1DD == 2) {
+        centerRank = 2;
+    } else if (fielders[7].unk1DD == 3) {
+        centerRank = 3;
+    }
+    if (c->unk1DB == 0) {
+        cornerRank = 0;
+    } else if (c->unk1DD == 1) {
+        cornerRank = 1;
+    } else if (c->unk1DD == 2) {
+        cornerRank = 2;
+    } else if (c->unk1DD == 3) {
+        cornerRank = 3;
+    }
+    close = 0;
+    if (g_Ball.wallAndBallIntersectionDistFromHome > 40.0f) {
+        gap = fielders[7].unk80 - c->unk80;
+        if (gap < 0.0f) {
+            gap = -gap;
+        }
+        if (gap < 10.0f) {
+            close = 1;
+        }
+    }
+    if ((centerRank == cornerRank && centerRank < 10) || close) {
+        if (centerRank == 0) {
+            if (fielders[7].unk80 <= c->unk80) {
+                *chaser = 7;
+                if (c->unk80 - fielders[7].unk80 < 10.0f) {
+                    *backup = corner;
+                }
+            } else {
+                *chaser = corner;
+                if (fielders[7].unk80 - c->unk80 < 10.0f) {
+                    *backup = 7;
+                }
+            }
+            return;
+        }
+        if (centerRank == 1) {
+            if (fielders[7].unk186 <= c->unk186) {
+                *chaser = 7;
+                if (c->unk186 - fielders[7].unk186 < 45) {
+                    *backup = corner;
+                }
+            } else {
+                *chaser = corner;
+                if (fielders[7].unk186 - c->unk186 < 45) {
+                    *backup = 7;
+                }
+            }
+            return;
+        }
+    } else if (centerRank < cornerRank) {
+        if (centerRank == 0) {
+            *chaser = 7;
+            if (cornerRank == 1 && c->unk186 - fielders[7].unk186 < 30) {
+                *backup = corner;
+            }
+            return;
+        }
+        if (centerRank == 1) {
+            *chaser = 7;
+            return;
+        }
+        if (cornerRank == 10) {
+            *chaser = 7;
+            return;
+        }
+    } else if (cornerRank < centerRank) {
+        if (cornerRank == 0) {
+            *chaser = corner;
+            if (centerRank == 1 && fielders[7].unk186 - c->unk186 < 30) {
+                *backup = 7;
+            }
+            return;
+        }
+        if (cornerRank == 1) {
+            *chaser = corner;
+            return;
+        }
+        if (centerRank == 10) {
+            *chaser = corner;
+            return;
+        }
+    }
+    if (g_Ball.landingSpotZoneAwayFromHome >= 3) {
+        gap = fielders[7].unk80 - c->unk80;
+        if (gap < 0.0f) {
+            *chaser = 7;
+            if (gap > -10.0f) {
+                *backup = corner;
+            }
+        } else {
+            *chaser = corner;
+            if (gap < 10.0f) {
+                *backup = 7;
+            }
+        }
+    } else if (angleGap(angle, fielders[7].unk182) < __abs(angle - c->unk182) + 0x40) {
+        *chaser = 7;
+        *backup = corner;
+    } else {
+        *chaser = corner;
+        *backup = 7;
+    }
 }
 
 // .text:0x000341E8 size:0x268 mapped:0x8067327C
@@ -2042,9 +2343,6 @@ void fn_3_34450(void) {
 }
 
 // .text:0x00034A40 size:0x12E8 mapped:0x80673AD4
-static inline s32 angleGap(s32 a, s32 b) {
-    return __abs(a - b);
-}
 
 void fn_3_34A40(s32 idx) {
     Fielder* f = &g_Fielders[idx];
@@ -3673,8 +3971,51 @@ void fn_3_417D4(s32 idx) {
 }
 
 // .text:0x0004197C size:0x3FC mapped:0x80680A10
+// Sends the fielder nearest to where the ball will be in 90 frames after it (action 0x12),
+// releasing any base he was covering. With arg0 == 1 a fielder already moving within 3 units
+// of that spot takes it at once. Chasers get a 5-unit preference, state-4 fielders 3 units.
 void fn_3_4197C(s32 arg0) {
-    return;
+    f32 best = 999.9f;
+    s32 bestIdx;
+    s32 i;
+    Fielder* f;
+    f32 dist;
+    f32 score;
+
+    /* Non-matching: registers only in effect (133 lines, one rename). The target keeps bestIdx
+     * in r7 and uses r0 for temporaries; here the never-initialised bestIdx takes r0. The target
+     * also loads 999.9f straight from its literal while this build goes through `addi`. Tried:
+     * three declaration orders, locals for the 90-frame position. */
+    for (i = 0; i < 9; i++) {
+        f = &g_Fielders[i];
+        dist = dolsqrtf2((g_Ball.physicsSubstruct.futureCoordsAndDist[90].pos.x - f->pos[0]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[90].pos.x - f->pos[0]) +
+                         (g_Ball.physicsSubstruct.futureCoordsAndDist[90].pos.z - f->pos[2]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[90].pos.z - f->pos[2]));
+        score = dist;
+        if (arg0 == 1 && f->unk19C != 0 && FIELDER_PAD(f)->unk_0x1E0 != 1 && FIELDER_PAD(f)->unk_0x1E0 != 2 &&
+            dist < 3.0f) {
+            readyFielderIfValid(i, 0x12);
+            fn_3_43038(i);
+            return;
+        }
+        if (g_FieldingLogic.unk_F8[i] == 4) {
+            score -= 3.0f;
+        }
+        if (g_FieldingLogic.unk_F8[i] == 1) {
+            if (best > score - 5.0f) {
+                best = score;
+                bestIdx = i;
+            }
+        } else if (best > score) {
+            bestIdx = i;
+            best = score;
+        }
+    }
+    f = &g_Fielders[bestIdx];
+    if (f->unk18C != 0) {
+        releaseFielderBase(bestIdx);
+    }
+    readyFielderIfValid(bestIdx, 0x12);
+    fn_3_43038(bestIdx);
 }
 
 // .text:0x00041D78 size:0x304 mapped:0x80680E0C
