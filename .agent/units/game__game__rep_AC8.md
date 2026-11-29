@@ -30,15 +30,14 @@ left under 1 KB are register-only near-misses and functions blocked on undeclare
 * Ray set-up for `checkCollision`: separate statements in the target's store order
   (`src.x; dst.y; src.y; src.z; dst.x; dst.z`), not `src.y = dst.y = h` (fn_3_27FF4).
 
-## Shared-header gaps (issues filed)
+## Shared-header gaps (resolved)
 
-`include/game/rep_AC8.h` has local views `FielderPadView` / `FIELDER_PAD(f)`,
-`FieldingLogicPadView` and `MinigamePadView` for fields the shared structs in
-`UnknownHomes_Game.h` still pad (Fielder 0xFC, 0x12C, 0x17A, 0x1A6, 0x1B4, 0x1EA, 0x217;
-FieldingLogic 0xDA, 0x124; MiniGameStruct 0x19D0 as a byte). The cast is not always codegen
-neutral: fn_3_2F924 only matches with `FielderPadView* w = FIELDER_PAD(f);` as a local.
-`lbl_3_data_450C` (VecXZ[9]) is declared in rep_AC8.c, because rep_540.c declares it as one VecXZ.
-`lbl_3_data_4900` uses a local `FielderThrowFrames` (the owning typedef is in rep_18E8.c).
+The local pad views (`FielderPadView`, `FieldingLogicPadView`, `FieldingLogicEntryView`,
+`FieldingTargetPadView`, `RunningLogicPadView`, `MinigamePadView`) are gone: the fields are
+`unk_0xNN` members of the real structs in `UnknownHomes_Game.h` / `gap_9CD90.h`, and plain
+`f->unk_0xNN` access matches everywhere (no view-pointer local was needed once the types were
+real). `lbl_3_data_450C` (VecXZ[9]) and `FielderThrowEntry lbl_3_data_4900[2]` are declared in
+`include/game/rep_AC8.h`.
 
 ## Stub signatures inferred from callers (bodies still empty)
 
@@ -155,5 +154,3 @@ Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ k
 * fn_3_39858 (1388): two g_FieldingLogic bases (r30 and r31, so part of it is an inline), s16
   table entries of lbl_3_data_484C converted to float with a max, a loop over lbl_3_bss_170
   with fn_3_9FCF8, then two mirrored blocks of readyFielderIfValid(.., 0x18 / 0xC / 0x15).
-* `RUNNING_LOGIC_PAD->unk_0xE` in rep_AC8.h is a local view because gap_9CD90.h belongs to
-  another unit and the gate's scope check rejects edits to it (issue filed).

@@ -8,6 +8,7 @@
 #include "game/rep_1CB8.h"
 #include "game/rep_13B8.h"
 #include "game/gap_5985C.h"
+#include "game/rep_AC8.h"
 
 
 extern f32 lbl_3_rodata_590;
@@ -562,14 +563,12 @@ void fn_3_F7B8(void) {
     return;
 }
 
-extern VecXZ lbl_3_data_450C;
-
 // .text:0x0000F9F8 size:0x1B0 mapped:0x8064EA8C
 void fn_3_F9F8(void) {
     s32 i;
-    g_Ball.AtBat_Contact_BallPos.x = lbl_3_data_450C.x;
+    g_Ball.AtBat_Contact_BallPos.x = lbl_3_data_450C[0].x;
     g_Ball.AtBat_Contact_BallPos.y = lbl_3_rodata_590;
-    g_Ball.AtBat_Contact_BallPos.z = lbl_3_data_450C.z;
+    g_Ball.AtBat_Contact_BallPos.z = lbl_3_data_450C[0].z;
     if (g_Minigame.GameMode_MiniGame == 6) {
         g_Ball.AtBat_Contact_BallPos.x = g_Ball.AtBat_Contact_BallPos.y;
         g_Ball.AtBat_Contact_BallPos.z = g_Ball.AtBat_Contact_BallPos.y;

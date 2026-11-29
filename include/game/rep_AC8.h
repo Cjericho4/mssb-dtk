@@ -6,115 +6,6 @@
 
 extern Fielder g_Fielders[];
 
-/* Local view of Fielder (owner: include/game/UnknownHomes_Game.h) for fields that the shared
- * struct still pads; fold these into Fielder and delete the view (dh issue filed). */
-typedef struct FielderPadView {
-    u8 _pad0[0x78];
-    /* 0x078 */ f32 unk_0x78;
-    u8 _pad7C[0xF8 - 0x7C];
-    /* 0x0F8 */ f32 unk_0xF8;
-    /* 0x0FC */ f32 unk_0xFC;
-    u8 _pad100[0x12C - 0x100];
-    /* 0x12C */ f32 unk_0x12C;
-    u8 _pad130[0x134 - 0x130];
-    /* 0x134 */ f32 unk_0x134;
-    /* 0x138 */ f32 unk_0x138;
-    /* 0x13C */ f32 unk_0x13C;
-    u8 _pad140[0x17A - 0x140];
-    /* 0x17A */ s16 unk_0x17A;
-    u8 _pad17C[0x188 - 0x17C];
-    /* 0x188 */ s16 unk_0x188;
-    u8 _pad18A[0x192 - 0x18A];
-    /* 0x192 */ s16 unk_0x192;
-    u8 _pad194[0x1A6 - 0x194];
-    /* 0x1A6 */ s16 unk_0x1A6;
-    u8 _pad1A8[0x1B4 - 0x1A8];
-    /* 0x1B4 */ s16 unk_0x1B4;
-    u8 _pad1B6[0x1CB - 0x1B6];
-    /* 0x1CB */ u8 unk_0x1CB;
-    u8 _pad1CC[0x1DA - 0x1CC];
-    /* 0x1DA */ u8 unk_0x1DA;
-    u8 _pad1DB[0x1E0 - 0x1DB];
-    /* 0x1E0 */ u8 unk_0x1E0;
-    u8 _pad1E1[0x1EA - 0x1E1];
-    /* 0x1EA */ u8 unk_0x1EA;
-    u8 _pad1EB[0x200 - 0x1EB];
-    /* 0x200 */ u8 unk_0x200;
-    u8 _pad201[0x20E - 0x201];
-    /* 0x20E */ u8 unk_0x20E;
-    u8 _pad20F[0x217 - 0x20F];
-    /* 0x217 */ u8 unk_0x217;
-    u8 _pad218[0x22C - 0x218];
-    /* 0x22C */ f32 unk_0x22C;
-    u8 _pad230[0x250 - 0x230];
-    /* 0x250 */ s16 unk_0x250;
-    u8 _pad252[0x258 - 0x252];
-    /* 0x258 */ u8 unk_0x258; /* catch outcome roll: 0 clean, 1 bobble, 2 / 3 drop (fn_3_26664) */
-    u8 _pad259[0x262 - 0x259];
-    /* 0x262 */ u8 unk_0x262;
-    u8 _pad263[0x265 - 0x263];
-    /* 0x265 */ u8 unk_0x265;
-} FielderPadView;
-#define FIELDER_PAD(f) ((FielderPadView*)(f))
-
-/* Local view of FieldingLogic (owner: include/game/UnknownHomes_Game.h), same reason. */
-typedef struct FieldingLogicPadView {
-    u8 _pad0[0xDA];
-    /* 0x0DA */ s16 unk_0xDA; /* frames until the fielding side may be reassigned (fn_3_39EB0) */
-    u8 _padDC[0xF0 - 0xDC];
-    /* 0x0F0 */ s16 unk_0xF0; /* frames since the last throw while unkC4 is set (fn_3_55918) */
-    u8 _padF2[0x124 - 0xF2];
-    /* 0x124 */ u8 unk_0x124; /* frame countdown (fn_3_57144) */
-    u8 _pad125[0x12B - 0x125];
-    /* 0x12B */ u8 unk_0x12B; /* countdown while the ball holder's unk1F5 is negative */
-    /* 0x12C */ u8 unk_0x12C; /* set when a throw gets past its receiver (fn_3_4E638) */
-} FieldingLogicPadView;
-#define FIELDING_LOGIC_PAD ((FieldingLogicPadView*)&g_FieldingLogic)
-
-/* Local view of RunningLogicStruct (owner: include/game/gap_9CD90.h, another unit's header),
- * which pads 0xE. */
-typedef struct RunningLogicPadView {
-    u8 _pad0[0xE];
-    /* 0xE */ s16 unk_0xE; /* frame count compared with a fielder's catch + throw-home frames */
-} RunningLogicPadView;
-#define RUNNING_LOGIC_PAD ((RunningLogicPadView*)&g_RunningLogic)
-
-/* Local view of FieldingTarget (owner: include/game/UnknownHomes_Game.h), which pads 3..5. */
-typedef struct FieldingTargetPadView {
-    u8 _pad0[3];
-    /* 0x3 */ u8 unk_0x3;
-    /* 0x4 */ u8 unk_0x4;
-} FieldingTargetPadView;
-#define FIELDING_TARGET_PAD(t) ((FieldingTargetPadView*)(t))
-
-/* Local view of FieldingLogicEntry (owner: include/game/UnknownHomes_Game.h), the fielding
- * side's sprint / charge state; the shared struct pads everything but unk8, unkC and unk1A. */
-typedef struct FieldingLogicEntryView {
-    /* 0x00 */ f32 unk_0x0;  /* unit velocity x of the fielder when the charge was released */
-    /* 0x04 */ f32 unk_0x4;  /* same, z */
-    /* 0x08 */ f32 unk8;     /* speed multiplier */
-    /* 0x0C */ s16 unkC;     /* frames since the button press, -1 idle */
-    /* 0x0E */ s16 unk_0xE;
-    /* 0x10 */ s16 unk_0x10; /* charge level */
-    /* 0x12 */ s16 unk_0x12;
-    /* 0x14 */ s16 unk_0x14; /* fielder index, -1 none */
-    /* 0x16 */ s16 unk_0x16; /* presses counted */
-    /* 0x18 */ s16 unk_0x18; /* frames left in state 3 / 4 */
-    /* 0x1A */ u8 unk1A;     /* state: 0 idle, 1 charging, 2 full, 3 / 4 winding down */
-    /* 0x1B */ u8 _pad1B;
-} FieldingLogicEntryView;
-STATIC_ASSERT(sizeof(FieldingLogicEntryView) == 0x1C);
-#define FIELDING_ENTRY ((FieldingLogicEntryView*)g_FieldingLogic.unk70)
-
-/* Local view of MiniGameStruct (owner: include/game/UnknownHomes_Game.h): 0x19D0 is used as a
- * byte flag by fn_3_2CBE0; the shared struct types it s16. */
-typedef struct MinigamePadView {
-    u8 _pad0[0x19D0];
-    /* 0x19D0 */ u8 unk_0x19D0;
-} MinigamePadView;
-#define MINIGAME_PAD ((MinigamePadView*)&g_Minigame)
-
-
 void fn_3_251E4(s32 idx);
 void fn_3_253A4(s8 arg0, s32 arg1);
 void fn_3_25648(s32 idx);
@@ -340,12 +231,21 @@ typedef union {
 extern Struct_3C40 lbl_3_data_3C40;
 extern VecXZ lbl_3_data_4290[7][2]; /* [stadium][battingTeam] */
 extern VecXZ lbl_3_data_4300[9];    /* per fielder */
+extern VecXZ lbl_3_data_450C[9];    /* per fielder; rep_540.c reads [0] */
 extern f32 lbl_3_data_4348[7][2];   /* [stadium][fieldingTeam] */
 extern VecXZ lbl_3_data_4484[6];
 extern VecXZ lbl_3_data_44B4[11];
 extern f32 lbl_3_data_4780[5];
 extern VecXZ lbl_3_data_18984[3];
 extern u8 lbl_3_data_48F8[];
+/* Throw-windup frames (Fielder.unk215); row 1 is for fielders with the quick-throw ability. */
+typedef struct FielderThrowEntry {
+    /* 0x0 */ u8 unk0;
+    /* 0x1 */ u8 unk1;
+    /* 0x2 */ u8 unk2;
+} FielderThrowEntry;
+STATIC_ASSERT(sizeof(FielderThrowEntry) == 0x3);
+extern FielderThrowEntry lbl_3_data_4900[2];
 extern s16 lbl_3_data_4924[6]; /* [0]: latest frames-until-landing at which a fly ball catch is still set up */
 extern f32 lbl_3_data_4B98;    /* extra speed multiplier at full charge */
 extern s16 lbl_3_data_4B9C[6]; /* charge step, charge max, press window, presses needed, wind-down frames x2 */
