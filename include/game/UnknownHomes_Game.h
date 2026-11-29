@@ -558,16 +558,26 @@ typedef struct _InMemPitcherType {
 typedef struct FieldingTarget {
     /* 0x00 */ s16 unk0; // sth r0, 0x0(r3)
     /* 0x02 */ u8  unk2; // stb r0, 0x2(r4)
-    /* 0x03 */ u8  _pad3[3];
+    /* 0x03 */ u8  unk_0x3;
+    /* 0x04 */ u8  unk_0x4;
+    /* 0x05 */ u8  _pad5;
 } FieldingTarget; // size: 0x6
+STATIC_ASSERT(sizeof(FieldingTarget) == 0x6);
 typedef struct FieldingLogicEntry {
-    /* 0x00 */ u8 _pad0[0x8];
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ u8 _padE[0x1A - 0xE];
-    /* 0x1A */ u8 unk1A;
+    /* 0x00 */ f32 unk_0x0;  /* unit velocity x of the fielder when the charge was released */
+    /* 0x04 */ f32 unk_0x4;  /* same, z */
+    /* 0x08 */ f32 unk8;     /* speed multiplier */
+    /* 0x0C */ s16 unkC;     /* frames since the button press, -1 idle */
+    /* 0x0E */ s16 unk_0xE;
+    /* 0x10 */ s16 unk_0x10; /* charge level */
+    /* 0x12 */ s16 unk_0x12;
+    /* 0x14 */ s16 unk_0x14; /* fielder index, -1 none */
+    /* 0x16 */ s16 unk_0x16; /* presses counted */
+    /* 0x18 */ s16 unk_0x18; /* frames left in state 3 / 4 */
+    /* 0x1A */ u8 unk1A;     /* state: 0 idle, 1 charging, 2 full, 3 / 4 winding down */
     /* 0x1B */ u8 _pad1B;
 } FieldingLogicEntry; // size: 0x1C
+STATIC_ASSERT(sizeof(FieldingLogicEntry) == 0x1C);
 typedef struct FieldingLogic {
     /* 0x00 */ FieldingLogicEntry entries[4];
     /* 0x70 */ FieldingLogicEntry* unk70;
@@ -596,7 +606,7 @@ typedef struct FieldingLogic {
     /* 0xCC */ s16 unkCC;
     /* 0xCE */ s16 unkCE;
     /* 0xD0 */ s16 unkD0[5];
-    /* 0xDA */ u8 _padDA[0xDC - 0xDA];
+    /* 0xDA */ s16 unk_0xDA; /* frames until the fielding side may be reassigned (fn_3_39EB0) */
     /* 0xDC */ s16 unkDC;
     /* 0xDE */ s16 unkDE;
     /* 0xE0 */ s16 unkE0;
@@ -607,7 +617,7 @@ typedef struct FieldingLogic {
     /* 0xEA */ u8 _padEA[0xEC - 0xEA];
     /* 0xEC */ s16 unkEC;
     /* 0xEE */ s16 unkEE;
-    /* 0xF0 */ u8 _padF0[0xF2 - 0xF0];
+    /* 0xF0 */ s16 unk_0xF0; /* frames since the last throw while unkC4 is set (fn_3_55918) */
     /* 0xF2 */ s16 unk_0xF2;
     /* 0xF4 */ u8 _padF4[0xF6 - 0xF4];
     /* 0xF6 */ s16 bodyCheckStageCountdown; /* fn_3_A96FC; frame timing: stats.md section 6.1 */
@@ -638,12 +648,15 @@ typedef struct FieldingLogic {
     /* 0x11C */ u8 unk11C;
     /* 0x11D */ u8 _pad11D[0x123 - 0x11D];
     /* 0x123 */ u8 unk123;
-    /* 0x124 */ u8 _pad124;
+    /* 0x124 */ u8 unk_0x124; /* frame countdown (fn_3_57144) */
     /* 0x125 */ s8 unk125;
     /* 0x126 */ u8 _pad126[0x128 - 0x126];
     /* 0x128 */ u8 unk128;
     /* 0x129 */ u8 unk129;
-    /* 0x12A */ u8 _pad12A[0x12E - 0x12A];
+    /* 0x12A */ u8 _pad12A;
+    /* 0x12B */ u8 unk_0x12B; /* countdown while the ball holder's unk1F5 is negative */
+    /* 0x12C */ u8 unk_0x12C; /* set when a throw gets past its receiver (fn_3_4E638) */
+    /* 0x12D */ u8 unk_0x12D;
     /* 0x12E */ u8 unk12E;
     /* 0x12F */ u8 unk12F;
     /* 0x130 */ u8 _pad130[0x133 - 0x130];
@@ -672,6 +685,7 @@ typedef struct FieldingLogic {
     /* 0x14C */ u16 unk14C;
     /* 0x14E */ u8 _pad14E[0x150 - 0x14E];
 } FieldingLogic;
+STATIC_ASSERT(sizeof(FieldingLogic) == 0x150);
 
 extern FieldingLogic g_FieldingLogic;
 
@@ -2065,7 +2079,8 @@ typedef struct _MiniGameStruct {
     /*0x19CD*/ u8 _19CD;
     /*0x19CE*/ u8 _19CE;
     /*0x19CF*/ u8 _19CF;
-    /*0x19D0*/ s16 _19D0;
+    /*0x19D0*/ u8 unk_0x19D0; /* byte flag (fn_3_2CBE0) */
+    /*0x19D1*/ u8 _pad19D1;
     /*0x19D2*/ s16 _19D2[4];
     /*0x19DA*/ s8 _19DA[4];
     /*0x19DE*/ u8 _19DE;
@@ -2308,6 +2323,7 @@ typedef struct _MiniGameStruct {
     /*0x1E22*/ u8 field_1E22[4];
     /*0x1E26*/ u8 field_1E26[6];
 } MiniGameStruct; // size: 0x1E2C
+STATIC_ASSERT(sizeof(MiniGameStruct) == 0x1E2C);
 
 extern MiniGameStruct g_Minigame;
 
@@ -2336,7 +2352,7 @@ typedef struct Fielder {
     /* 0x06C */ u8 _pad1[0x70 - 0x6C];
     /* 0x070 */ f32 unk70;
     /* 0x074 */ f32 unk74;
-    /* 0x078 */ u8 _pad78[0x7C - 0x78];
+    /* 0x078 */ f32 unk_0x78;
     /* 0x07C */ f32 unk7C;
     /* 0x080 */ f32 unk80;
     /* 0x084 */ f32 unk84[9];
@@ -2349,14 +2365,18 @@ typedef struct Fielder {
     /* 0x0E8 */ f32 unkE8;
     /* 0x0EC */ u8 _padEC[0xF4 - 0xEC];
     /* 0x0F4 */ f32 unkF4;
-    /* 0x0F8 */ u8 _padF8[0x118 - 0xF8];
+    /* 0x0F8 */ f32 unk_0xF8;
+    /* 0x0FC */ f32 unk_0xFC;
+    /* 0x100 */ u8 _pad100[0x118 - 0x100];
     /* 0x118 */ f32 unk118;
     /* 0x11C */ f32 unk11C;
     /* 0x120 */ u8 _pad120[0x128 - 0x120];
     /* 0x128 */ f32 unk128;
-    /* 0x12C */ u8 _pad12C[0x130 - 0x12C];
+    /* 0x12C */ f32 unk_0x12C;
     /* 0x130 */ f32 unk130;
-    /* 0x134 */ u8 _pad134[0x140 - 0x134];
+    /* 0x134 */ f32 unk_0x134;
+    /* 0x138 */ f32 unk_0x138;
+    /* 0x13C */ f32 unk_0x13C;
     /* 0x140 */ f32 unk140;
     /* 0x144 */ f32 unk144;
     /* 0x148 */ f32 unk148;
@@ -2371,18 +2391,19 @@ typedef struct Fielder {
     /* 0x16C */ u8 _pad16C[0x174 - 0x16C];
     /* 0x174 */ f32 unk174;
     /* 0x178 */ s16 unk178;
-    /* 0x17A */ u8 _pad17A[0x17E - 0x17A];
+    /* 0x17A */ s16 unk_0x17A;
+    /* 0x17C */ u8 _pad17C[0x17E - 0x17C];
     /* 0x17E */ s16 unk17E;
     /* 0x180 */ s16 unk180;
     /* 0x182 */ s16 unk182;
     /* 0x184 */ s16 unk184;
     /* 0x186 */ s16 unk186;
-    /* 0x188 */ u8 _pad188[0x18A - 0x188];
+    /* 0x188 */ s16 unk_0x188;
     /* 0x18A */ s16 unk18A;
     /* 0x18C */ s16 unk18C;
     /* 0x18E */ s16 unk18E;
     /* 0x190 */ s16 unk190;
-    /* 0x192 */ u8 _pad192[0x194 - 0x192];
+    /* 0x192 */ s16 unk_0x192;
     /* 0x194 */ s16 unk194;
     /* 0x196 */ s16 unk196;
     /* 0x198 */ s16 unk198;
@@ -2392,13 +2413,14 @@ typedef struct Fielder {
     /* 0x1A0 */ s16 unk1A0;
     /* 0x1A2 */ s16 unk1A2;
     /* 0x1A4 */ s16 unk1A4;
-    /* 0x1A6 */ u8 _pad1a[0x1AA - 0x1A6];
+    /* 0x1A6 */ s16 unk_0x1A6;
+    /* 0x1A8 */ u8 _pad1A8[0x1AA - 0x1A8];
     /* 0x1AA */ s16 unk1AA;
     /* 0x1AC */ s16 unk1AC;
     /* 0x1AE */ s16 unk1AE;
     /* 0x1B0 */ s16 unk1B0;
     /* 0x1B2 */ s16 unk1B2;
-    /* 0x1B4 */ u8 _pad1b[0x1B6 - 0x1B4];
+    /* 0x1B4 */ s16 unk_0x1B4;
     /* 0x1B6 */ s16 unk1B6;
     /* 0x1B8 */ s16 unk1B8;
     /* 0x1BA */ s16 unk1BA;
@@ -2413,7 +2435,7 @@ typedef struct Fielder {
     /* 0x1C8 */ u8 _pad1C8;
     /* 0x1C9 */ u8 unk1C9;
     /* 0x1CA */ u8 unk1CA;
-    /* 0x1CB */ u8 _pad1CB;
+    /* 0x1CB */ u8 unk_0x1CB;
     /* 0x1CC */ u8 unk1CC;
     /* 0x1CD */ u8 unk1CD;
     /* 0x1CE */ u8 _pad1CE;
@@ -2434,14 +2456,15 @@ typedef struct Fielder {
     /* 0x1DD */ u8 unk1DD;
     /* 0x1DE */ u8 unk1DE;
     /* 0x1DF */ u8 unk1DF;
-    /* 0x1E0 */ u8 _pad1E0[0x1E3 - 0x1E0];
+    /* 0x1E0 */ u8 unk_0x1E0;
+    /* 0x1E1 */ u8 _pad1E1[0x1E3 - 0x1E1];
     /* 0x1E3 */ u8 unk1E3;
     /* 0x1E4 */ u8 _pad3e;
     /* 0x1E5 */ u8 unk1E5;
     /* 0x1E6 */ u8 _pad1E6[0x1E8 - 0x1E6];
     /* 0x1E8 */ u8 unk1E8;
     /* 0x1E9 */ u8 unk1E9;
-    /* 0x1EA */ u8 _pad1EA;
+    /* 0x1EA */ u8 unk_0x1EA;
     /* 0x1EB */ u8 unk1EB;
     /* 0x1EC */ u8 unk1EC;
     /* 0x1ED */ u8 unk1ED;
@@ -2459,7 +2482,7 @@ typedef struct Fielder {
     /* 0x1FC */ u8 unk1FC;
     /* 0x1FD */ u8 _pad1FD[0x1FF - 0x1FD];
     /* 0x1FF */ u8 unk1FF;
-    /* 0x200 */ u8 _pad200;
+    /* 0x200 */ u8 unk_0x200;
     /* 0x201 */ u8 unk201;
     /* 0x202 */ u8 unk202;
     /* 0x203 */ u8 unk203;
@@ -2473,7 +2496,7 @@ typedef struct Fielder {
     /* 0x20B */ u8 unk20B;
     /* 0x20C */ u8 unk20C;
     /* 0x20D */ u8 unk20D;
-    /* 0x20E */ u8 _pad20E;
+    /* 0x20E */ u8 unk_0x20E;
     /* 0x20F */ u8 unk20F;
     /* 0x210 */ u8 unk210;
     /* 0x211 */ u8 unk211;
@@ -2482,7 +2505,7 @@ typedef struct Fielder {
     /* 0x214 */ u8 _pad214;
     /* 0x215 */ u8 unk215;
     /* 0x216 */ u8 unk216;
-    /* 0x217 */ u8 _pad217;
+    /* 0x217 */ u8 unk_0x217;
     /* 0x218 */ u8 unk218;
     /* 0x219 */ u8 unk219;
     /* 0x21A */ u8 _pad21A[0x21C - 0x21A];
@@ -2490,20 +2513,20 @@ typedef struct Fielder {
     /* 0x220 */ u8 _pad220[0x224 - 0x220];
     /* 0x224 */ f32 unk224;
     /* 0x228 */ f32 unk228;
-    /* 0x22C */ u8 _pad22C[0x230 - 0x22C];
+    /* 0x22C */ f32 unk_0x22C;
     /* 0x230 */ f32 unk230;
     /* 0x234 */ u8 _pad234[0x248 - 0x234];
     /* 0x248 */ f32 unk248;
     /* 0x24C */ s16 unk24C;
     /* 0x24E */ s16 unk24E;
-    /* 0x250 */ u8 _pad250[0x252 - 0x250];
+    /* 0x250 */ s16 unk_0x250;
     /* 0x252 */ u8 unk252;
     /* 0x253 */ u8 unk253;
     /* 0x254 */ u8 unk254;
     /* 0x255 */ u8 unk255;
     /* 0x256 */ u8 unk256;
     /* 0x257 */ u8 unk257;
-    /* 0x258 */ u8 _pad258;
+    /* 0x258 */ u8 unk_0x258; /* catch outcome roll: 0 clean, 1 bobble, 2 / 3 drop (fn_3_26664) */
     /* 0x259 */ u8 unk259;
     /* 0x25A */ u8 unk25A;
     /* 0x25B */ u8 unk_25B;
@@ -2513,11 +2536,13 @@ typedef struct Fielder {
     /* 0x25F */ u8 unk25F;
     /* 0x260 */ u8 unk260;
     /* 0x261 */ u8 unk261;
-    /* 0x262 */ u8 _pad262;
+    /* 0x262 */ u8 unk_0x262;
     /* 0x263 */ u8 unk263;
     /* 0x264 */ u8 unk264;
-    /* 0x265 */ u8 _pad265[0x268 - 0x265];
+    /* 0x265 */ u8 unk_0x265;
+    /* 0x266 */ u8 _pad266[0x268 - 0x266];
     } Fielder; // sizeof == 0x268
+STATIC_ASSERT(sizeof(Fielder) == 0x268);
 
 extern Fielder g_Fielders[];
 

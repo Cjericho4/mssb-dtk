@@ -11,7 +11,7 @@ typedef struct {
     s16 basesOccupied;  /* 0x02: runner bitmask, e.g. 0x1011 */
     s16 unk4;           /* 0x04 */
     s16 runnerOnBase[4]; /* 0x06: -1 when base is empty */
-    u8 _padE[0x10 - 0x0E];
+    s16 unk_0xE;        /* 0x0E: frame count compared with a fielder's catch + throw-home frames */
     u8 unk10;         /* 0x10 */
     u8 unk11;           /* 0x11 */
     u8 unk12;           /* 0x12 */
@@ -20,6 +20,7 @@ typedef struct {
     u8 unk15;           /* 0x15: cleared by fn_3_8A350 */
     u8 _pad16[0x20 - 0x16];
 } RunningLogicStruct;
+STATIC_ASSERT(sizeof(RunningLogicStruct) == 0x20);
 
 extern RunningLogicStruct g_RunningLogic;
 
