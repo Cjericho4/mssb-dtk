@@ -69,7 +69,7 @@ typedef struct Rep10C0State {
     u8 flag1972C0;
     u8 _pad1972C1[0x155];
     u8 unk_0x197416; /* last argument of fn_800363D8 in fn_2_5F2A8 */
-    u8 _pad197417;
+    u8 unk_0x197417; /* two-digit number drawn by fn_2_5F08C */
     u8 unk_0x197418;
     u8 _pad197419[0x207];
     f32 values197620[12];
