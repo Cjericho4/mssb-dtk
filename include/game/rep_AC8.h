@@ -107,7 +107,7 @@ void fn_3_35E1C(void);
 s32 fn_3_361D8(f32 x, f32 z);
 s32 fn_3_365D0(s32 arg0, s32 arg1, s32 arg2, f32 x, f32 z);
 s32 fn_3_36678(s32 arg0, s32 arg1, s32 arg2, f32 x, f32 z);
-void fn_3_37114(void);
+s32 fn_3_37114(s32 fielderA, s32 fielderB, s32 arg2, f32 x, f32 z);
 void fn_3_3740C(void);
 void fn_3_37588(void);
 void fn_3_37610(s32 frame);

@@ -12,6 +12,8 @@
 #include "game/m_sound.h"
 #include "game/rep_720.h"
 
+extern s16 lbl_3_bss_16C;
+
 static inline void setFielderReadyAction(s32 idx, s32 action) {
     Fielder* f = &g_Fielders[idx];
     f->unk1D3 = action;
@@ -1974,8 +1976,8 @@ s32 fn_3_36678(s32 arg0, s32 arg1, s32 arg2, f32 x, f32 z) {
 }
 
 // .text:0x00037114 size:0x2F8 mapped:0x806761A8
-void fn_3_37114(void) {
-    return;
+s32 fn_3_37114(s32 fielderA, s32 fielderB, s32 arg2, f32 x, f32 z) {
+    return 0;
 }
 
 // .text:0x0003740C size:0x17C mapped:0x806764A0
@@ -2160,8 +2162,48 @@ void fn_3_38790(s32 arg0, s32 arg1) {
 }
 
 // .text:0x00038D10 size:0x2E8 mapped:0x80677DA4
+// Decides which of fielders 3 and 5 takes the ball (judged at the landing spot, or where the
+// path passes their average depth) and puts the other one in action 0xC.
 void fn_3_38D10(void) {
-    return;
+    s32 taker;
+    s32 i;
+    f32 x;
+    f32 z;
+    f32 depth;
+
+    if (g_Ball.AtBat_ContactResult == 0 && (g_FieldingLogic.unkB0 == 3 || g_FieldingLogic.unkB0 == 5) &&
+        g_Fielders[g_FieldingLogic.unkB0].unk80 < g_Fielders[g_FieldingLogic.unkB0].unkE8) {
+        taker = g_FieldingLogic.unkB0;
+    } else {
+        if ((g_Fielders[3].unk1DB == 0 || g_Fielders[5].unk1DB == 0) && g_Ball.AtBat_ContactResult == 0) {
+            x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+            z = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
+        } else {
+            depth = 0.5f * (g_Fielders[3].unk70 + g_Fielders[5].unk70);
+            for (i = 1; i < 121; i += 3) {
+                if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist > depth) {
+                    break;
+                }
+            }
+            x = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
+            z = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
+        }
+        taker = fn_3_37114(3, 5, 1, x, z);
+        if (taker < 0) {
+            if (g_Ball.ballZoneAwayFromHome >= 2 && lbl_3_bss_16C > 0xA00 && lbl_3_bss_16C < 0xE00) {
+                g_FieldingLogic.unk13A = 0;
+            }
+            return;
+        }
+    }
+    if (taker == 3) {
+        fn_3_38790(3, 1);
+        readyFielderIfValid(5, 0xC);
+    } else {
+        fn_3_38790(5, 1);
+        readyFielderIfValid(3, 0xC);
+    }
+    g_FieldingLogic.unk13A = 0;
 }
 
 // .text:0x00038FF8 size:0x3B8 mapped:0x8067808C
@@ -2306,7 +2348,6 @@ void fn_3_3ABF0(s32 idx) {
 }
 
 // .text:0x0003ACC0 size:0x174 mapped:0x80679D54
-extern s16 lbl_3_bss_16C;
 
 void fn_3_3ACC0(s32 idx) {
     Fielder* f = &g_Fielders[idx];
