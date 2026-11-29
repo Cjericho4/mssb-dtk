@@ -35,6 +35,15 @@ static CHANNEL_DEFAULTS inpChannelDefaults[8][16];
 
 static CHANNEL_DEFAULTS inpFXChannelDefaults[64];
 
+static u32 inpFilterLowerFrq;
+static u32 inpFilterUpperFrq;
+
+// Set the frequency limits copied into new MIDI and FX channels.
+void inpSetLPFDefaultRange(u32 lowFrq, u32 highFrq) {
+  inpFilterLowerFrq = lowFrq;
+  inpFilterUpperFrq = highFrq;
+}
+
 inline bool32 GetGlobalFlagSet(u8 chan, u8 midiSet, s32 flag) {
   return (flag & inpGlobalMIDIDirtyFlags[midiSet][chan]) != 0;
 }
@@ -325,11 +334,14 @@ CHANNEL_DEFAULTS* inpGetChannelDefaults(u8 midi, u8 midiSet) {
   return &inpChannelDefaults[midiSet][midi];
 }
 
+// Reset a channel’s pitch bend range and low-pass filter boundaries.
 void inpResetChannelDefaults(u8 midi, u8 midiSet) {
   CHANNEL_DEFAULTS* channelDefaults; // r31
   channelDefaults =
       midiSet != 0xFF ? &inpChannelDefaults[midiSet][midi] : &inpFXChannelDefaults[midi];
   channelDefaults->pbRange = 2;
+  channelDefaults->lpfLowerFrqBoundary = inpFilterLowerFrq;
+  channelDefaults->lpfUpperFrqBoundary = inpFilterUpperFrq;
 }
 
 void inpAddCtrl(CTRL_DEST* dest, u8 ctrl, long scale, u8 comb, u32 isVar) {
@@ -586,6 +598,7 @@ void inpInit(SYNTH_VOICE* svoice) {
 
     inpResetGlobalMIDIDirtyFlags();
   }
+  inpSetLPFDefaultRange(80, 16000);
 }
 
 u8 inpTranslateExCtrl(u8 ctrl) {
