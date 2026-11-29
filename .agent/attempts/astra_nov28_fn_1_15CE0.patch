@@ -1,0 +1,83 @@
+fn_1_15CE0 — Actor and attached-model selection, playback and bounds controls on recovered BSS and initialized tables. Native match 93.94%.
+Base: e5174c66
+
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -1371,10 +1371,72 @@
+     return;
+ }
+
++extern const f32 lbl_1_rodata_7394, lbl_1_rodata_73CC, lbl_1_rodata_73D0, lbl_1_rodata_73D4, lbl_1_rodata_73D8, lbl_1_rodata_73DC, lbl_1_rodata_73E0, lbl_1_rodata_73F8, lbl_1_rodata_7480, lbl_1_rodata_7484, lbl_1_rodata_7488, lbl_1_rodata_748C, lbl_1_rodata_7490, lbl_1_rodata_7494, lbl_1_rodata_7498, lbl_1_rodata_749C;
++static inline void resetPreviewActorAndCamera(void) {
++    Mtx44 projection;
++    s32 i = 0;
++    do {
++        g_hugeAnimStruct.fielderStructs[i].unk34.x = lbl_1_rodata_7394;
++        g_hugeAnimStruct.fielderStructs[i].unk34.y = lbl_1_rodata_7394;
++        g_hugeAnimStruct.fielderStructs[i].unk34.z = lbl_1_rodata_73F8;
++        g_hugeAnimStruct.fielderStructs[i].unk40.x = lbl_1_rodata_7394;
++        g_hugeAnimStruct.fielderStructs[i].unk40.y = lbl_1_rodata_7394;
++        g_hugeAnimStruct.fielderStructs[i].unk40.z = lbl_1_rodata_7394;
++        CTRLSetTranslation(&((HugeAnimCtrlEntry*)g_hugeAnimStruct.ctrlOrBonePtr)[i].ctrl, lbl_1_rodata_7394, lbl_1_rodata_7394, lbl_1_rodata_7394);
++        CTRLSetRotation(&((HugeAnimCtrlEntry*)g_hugeAnimStruct.ctrlOrBonePtr)[i].ctrl, lbl_1_rodata_7394, lbl_1_rodata_7394, lbl_1_rodata_7394);
++    } while (++i < 1);
++    lbl_1_bss_67E0.pos.x = lbl_1_rodata_7394;
++    lbl_1_bss_67E0.pos.y = lbl_1_rodata_7480;
++    lbl_1_bss_67E0.pos.z = lbl_1_rodata_7394;
++    lbl_1_bss_67E0.target.x = lbl_1_rodata_7394;
++    lbl_1_bss_67E0.target.y = lbl_1_rodata_7394;
++    lbl_1_bss_67E0.target.z = lbl_1_rodata_73F8;
++    C_MTXFrustum(projection, lbl_1_rodata_73CC, lbl_1_rodata_73D0, lbl_1_rodata_73D4, lbl_1_rodata_73D8, lbl_1_rodata_73DC, lbl_1_rodata_73E0);
++    GXSetProjection(projection, GX_PERSPECTIVE);
++    fn_800B806C(0, lbl_1_rodata_7484, lbl_1_rodata_7488, lbl_1_rodata_748C, lbl_1_rodata_7490, lbl_1_rodata_7494, lbl_1_rodata_7498, lbl_1_rodata_749C);
++    lbl_1_bss_67E0.unk_0x114 = 0;
++    lbl_1_bss_67E0.unk_0xF8 = lbl_1_rodata_7394;
++    lbl_1_bss_67E0.unk_0xF0 = 0;
++    lbl_1_bss_67E0.unk_0xF2 = 0;
++}
++
+ // .text:0x00015CE0 size:0x3F8
++#pragma pool_data on
++/* Edit sampling, camera behavior and the bounds display in the actor preview. */
+ void fn_1_15CE0(void) {
+-    return;
+-}
++    u16 pressed = lbl_803C77B8.pressed;
++    if (pressed & 8) {
++        if (--lbl_1_bss_307C < 0) lbl_1_bss_307C = 5;
++    } else if (pressed & 4) {
++        if (++lbl_1_bss_307C >= 6) lbl_1_bss_307C = 0;
++    } else if (pressed & 1) {
++        switch (lbl_1_bss_307C) {
++        case 0: if (--previewDisplayMode >= 2) previewDisplayMode = 1; break;
++        case 1: break;
++        case 2: lbl_1_bss_67E0.useContext ^= 1; break;
++        case 3: lbl_1_data_1E18.showBounds ^= 1; break;
++        case 4: if ((s8)previewSoundChannel >= 0) previewSoundChannel--; break;
++        case 5: if (previewSampling.count > 1) previewSampling.count--; break;
++        }
++    } else if (pressed & 2) {
++        switch (lbl_1_bss_307C) {
++        case 0: if (++previewDisplayMode >= 2) previewDisplayMode = 0; break;
++        case 1: break;
++        case 2: lbl_1_bss_67E0.useContext ^= 1; break;
++        case 3: lbl_1_data_1E18.showBounds ^= 1; break;
++        case 4: if ((s8)previewSoundChannel < 1) previewSoundChannel++; break;
++        case 5: if (previewSampling.count < 16) previewSampling.count++; break;
++        }
++    } else if (pressed & 0x100) {
++        switch (lbl_1_bss_307C) {
++        case 1: resetPreviewActorAndCamera(); break;
++        }
++    } else if (pressed & 0x200) {
++        lbl_1_bss_307C = 0;
++        lbl_1_bss_5F71 = 1;
++    }
++}
++#pragma pool_data off
+
+ // .text:0x000160D8 size:0x20
+ s32 fn_1_160D8(s8 a, s8 b) {
+
+End of draft.

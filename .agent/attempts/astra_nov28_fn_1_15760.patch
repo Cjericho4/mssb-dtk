@@ -1,0 +1,213 @@
+fn_1_15760 — Selects an animation bank and entry, changes playback speed, pauses each track and steps the frame. Native match 93.71%.
+Base: e5174c66
+
+diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
+--- a/include/challenge/rep_0610.h
++++ b/include/challenge/rep_0610.h
+@@ -154,10 +154,15 @@
+ extern u8 lbl_1_bss_3214;
+ extern u8 lbl_1_bss_3215;
+ typedef struct Rep0610Items {
+-    Rep0610Linked* linked;
+-    DrawingSceneItem* item4;
+-    DrawingSceneItem* item8;
+-    u8 _padC[0x1C];
++    union {
++        struct {
++            Rep0610Linked* linked;
++            DrawingSceneItem* item4;
++            DrawingSceneItem* item8;
++            u8 _padC[0x1C];
++        };
++        struct Rep7920Anim* tracks[5];
++    };
+ } Rep0610Items;
+ extern Rep0610Items lbl_1_bss_67B8;
+
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -1367,9 +1367,179 @@
+ }
+
+ // .text:0x00015760 size:0x580
++#include "C3/anim.h"
++#include "challenge/rep_7920.h"
++extern const f32 lbl_1_rodata_73BC;
++#pragma pool_data on
++/* Select a preview animation and edit its playback speed, mode and frame. */
+ void fn_1_15760(void) {
+-    return;
+-}
++    s32 i = 0;
++    lbl_1_bss_5F73 = i;
++    if (!previewAnimationCounter) {
++        u32 pressed = lbl_803C77B8.pressed;
++        if (pressed & 8) {
++            if (--lbl_1_bss_307C < 0)
++                lbl_1_bss_307C = 7;
++        } else if (pressed & 4) {
++            if (++lbl_1_bss_307C >= 8)
++                lbl_1_bss_307C = i;
++        } else if (pressed & 1) {
++            switch (lbl_1_bss_307C) {
++            case 0: {
++                Rep0610Slot *slot = &lbl_1_bss_6940.slots[0];
++                s32 old = slot->table;
++                u8 table = old;
++                do {
++                    table = table ? table - 1 : 6;
++                } while (!lbl_1_data_2390.enabled[0][table]);
++                slot->table = table;
++                if (old != table) {
++                    previewAnimationCounter = 1;
++                    lbl_1_bss_6940.slots[0].entry = 0;
++                }
++                break;
++            }
++            case 1: {
++                Rep0610Slot *slot = &lbl_1_bss_6940.slots[0];
++                s32 old = slot->entry;
++                s32 count =
++                    g_hugeAnimStruct.fielderStructs[0].animationBanks[slot->table]->numSequences;
++                if (old)
++                    slot->entry = old - 1;
++                else
++                    slot->entry = count - 1;
++                if (old != slot->entry)
++                    previewAnimationCounter = 1;
++                break;
++            }
++            case 2:
++                if ((lbl_1_data_ABA4 -= lbl_1_rodata_7430) < lbl_1_rodata_7394)
++                    lbl_1_data_ABA4 = lbl_1_rodata_7394;
++                break;
++            case 3:
++                fn_1_1644C();
++                break;
++            case 4:
++                previewEditorOption ^= 1;
++                break;
++            case 6:
++                previewPaused ^= 1;
++                if (previewPaused) {
++                    g_hugeAnimStruct.ctrlOrBonePtr[1].unk0 = lbl_1_rodata_7394;
++                    g_hugeAnimStruct.ctrlOrBonePtr->unk8D = 1;
++                }
++                break;
++            case 5:
++                if (!lbl_1_bss_3216)
++                    lbl_1_bss_3216 = 3;
++                lbl_1_bss_3216--;
++                break;
++            }
++        } else if (pressed & 2) {
++            switch (lbl_1_bss_307C) {
++            case 0: {
++                Rep0610Slot *slot = &lbl_1_bss_6940.slots[0];
++                s32 old = slot->table;
++                u8 table = old;
++                do {
++                    if (++table == 7)
++                        table = 0;
++                } while (!lbl_1_data_2390.enabled[0][table]);
++                slot->table = table;
++                if (old != table) {
++                    previewAnimationCounter = 1;
++                    lbl_1_bss_6940.slots[0].entry = 0;
++                }
++                break;
++            }
++            case 1: {
++                Rep0610Slot *slot = &lbl_1_bss_6940.slots[0];
++                s32 old = slot->entry;
++                s32 count =
++                    g_hugeAnimStruct.fielderStructs[0].animationBanks[slot->table]->numSequences;
++                if (++slot->entry == count)
++                    slot->entry = i;
++                if (old != slot->entry)
++                    previewAnimationCounter = 1;
++                break;
++            }
++            case 2:
++                lbl_1_data_ABA4 += lbl_1_rodata_7430;
++                break;
++            case 3:
++                fn_1_1644C();
++                break;
++            case 4:
++                previewEditorOption ^= 1;
++                break;
++            case 6:
++                previewPaused ^= 1;
++                if (previewPaused) {
++                    g_hugeAnimStruct.ctrlOrBonePtr[1].unk0 = lbl_1_rodata_7394;
++                    g_hugeAnimStruct.ctrlOrBonePtr->unk8D = 1;
++                    for (; i < 5; i++)
++                        if (lbl_1_bss_67B8.tracks[i])
++                            fn_1_26B7C(lbl_1_bss_67B8.tracks[i]);
++                }
++                break;
++            case 5:
++                if (++lbl_1_bss_3216 == 3)
++                    lbl_1_bss_3216 = i;
++                break;
++            }
++        } else if (pressed & 0x1000) {
++            if (!lbl_1_bss_30BC) {
++                DrawingSceneStruct *entry;
++                lbl_1_bss_30BC = 1;
++                entry = (DrawingSceneStruct *)fn_800B0A5C_insertQueue(
++                    fn_1_CCC8, (u16)(lbl_803CC1B8->priority + 1));
++                if (lbl_1_bss_5F69) {
++                    entry->unk14 = lbl_1_bss_67B8.item4;
++                    entry->unk18 = lbl_1_data_F56C;
++                } else {
++                    entry->unk14 = lbl_1_bss_67B8.item8;
++                    entry->unk18 = lbl_1_data_F56E;
++                }
++            }
++        } else if (pressed & 0x400) {
++            switch (lbl_1_bss_307C) {
++            case 6:
++                if ((pressed & 0x400) && previewPaused)
++                    previewFrame = lbl_1_data_ABA4;
++                break;
++            }
++        } else if (pressed & 0x800) {
++            switch (lbl_1_bss_307C) {
++            case 6:
++                if ((pressed & 0x800) && previewPaused)
++                    previewFrame = -lbl_1_data_ABA4;
++                break;
++            }
++        } else if (pressed & 0x100) {
++            switch (lbl_1_bss_307C) {
++            case 6:
++                if ((pressed & 0x100) && previewPaused)
++                    previewFrame = lbl_1_rodata_73BC;
++                break;
++            case 5:
++                if (pressed & 0x100)
++                    lbl_1_bss_3214 = 1;
++                break;
++            }
++        } else if (pressed & 0x200) {
++            lbl_1_bss_307C = i;
++            lbl_1_bss_5F71 = 1;
++        }
++    }
++    {
++        ChallengeModel *model =
++            (ChallengeModel *)g_hugeAnimStruct.ctrlOrBonePtr[lbl_1_bss_5F73].unk34;
++        for (i = 0; i < model->count; i++)
++            if (model->objects[i]->animation && model->objects[i]->animation->data)
++                break;
++    }
++}
++#pragma pool_data off
+
+ // .text:0x00015CE0 size:0x3F8
+ void fn_1_15CE0(void) {
+
+End of draft.

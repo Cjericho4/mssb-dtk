@@ -1,0 +1,220 @@
+fn_1_16978 — Load actor and animation files plus each selected character's extra archive. Native match 84.28%.
+Base: e5174c66
+
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -1533,9 +1533,209 @@
+ }
+
+ // .text:0x00016978 size:0xD74
++#pragma pool_data on
++#include "C3/anim.h"
++struct PreviewActorLayout;
++struct PreviewActorGeometry;
++HugeAnimEntry68* ActorObjectInitTable(u16 count);
++void LoadActorLayout(struct PreviewActorLayout* layout);
++void convertGeometryAndSknHeader(struct PreviewActorGeometry* geometry, u8* skin);
++void haveActLayoutPointToGeoHeader(struct PreviewActorLayout* layout, struct PreviewActorGeometry* geometry);
++void fn_800BD190(struct PreviewActorGeometry* geometry, Gap8000B9C8Texture* textures);
++void fn_800BDC88(HugeAnimEntry68* table, s32 slot, u16 id, struct PreviewActorLayout* layout, ANIMBank* bank, s32 mode);
++void fn_8004B1B8(void);
++
++static inline CompressedDiskRead* previewFile(s32 slot) {
++    s32 character = lbl_1_bss_68FC.characters[lbl_1_bss_5F73];
++    return &lbl_1_data_2398.namedFiles[lbl_1_bss_3070.bankOffset + character * 19 + slot];
++}
++
++static inline void loadPreviewBank(s32 bank, s32 skip) {
++    if (lbl_1_data_2390.enabled[lbl_1_bss_5F73][bank]) {
++        g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73].animationBanks[bank] =
++            ARAMTransfer(previewFile(bank + 2), NULL, 0, NULL);
++        lbl_803CC1B8->loadingState++;
++    } else {
++        g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73].animationBanks[bank] = NULL;
++        lbl_803CC1B8->loadingState = skip;
++    }
++}
++
++static inline void finishPreviewBank(s32 bank) {
++    if (lbl_803C6CF8.allowLoad == 1) {
++        ANIMGet(g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73].animationBanks[bank]);
++        lbl_803CC1B8->loadingState++;
++    }
++}
++
++/* Load the actor model, optional animation banks and display lists for the preview. */
+ void fn_1_16978(void) {
+-    return;
+-}
++    s32 i;
++    switch (lbl_803CC1B8->loadingState) {
++    case 0:
++        lbl_1_bss_3098.index = 0;
++        ((DrawingSceneStruct*)fn_800B0A5C_insertQueue(fn_1_10560, 11))->loadingState = 0;
++        lbl_803CC1B8->loadingState++;
++        return;
++    case 1:
++        if ((u32)lbl_1_bss_3098.index != 0) {
++            fn_8004B1B8();
++            lbl_803CC1B8->loadingState++;
++        }
++        break;
++    case 2:
++        lbl_1_bss_5F73 = 0;
++        lbl_803CC1B8->loadingState = 4;
++        return;
++    case 3:
++        if (++lbl_1_bss_5F73 == 1) lbl_803CC1B8->loadingState = 27;
++        else lbl_803CC1B8->loadingState = 4;
++        return;
++    case 4:
++        g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73].aux =
++            ARAMTransfer(previewFile(lbl_1_bss_6940.slots[lbl_1_bss_5F73].modelVariant), NULL, 0, NULL);
++        lbl_803CC1B8->loadingState++;
++        return;
++    case 5:
++        if (lbl_803C6CF8.allowLoad == 1) lbl_803CC1B8->loadingState = 6;
++        break;
++    case 6:
++        loadPreviewBank(0, 8);
++        return;
++    case 7:
++        finishPreviewBank(0);
++        break;
++    case 8:
++        loadPreviewBank(1, 10);
++        return;
++    case 9:
++        finishPreviewBank(1);
++        break;
++    case 10:
++        loadPreviewBank(2, 12);
++        return;
++    case 11:
++        finishPreviewBank(2);
++        break;
++    case 12:
++        loadPreviewBank(3, 14);
++        return;
++    case 13:
++        finishPreviewBank(3);
++        break;
++    case 14:
++        loadPreviewBank(4, 18);
++        return;
++    case 15:
++        finishPreviewBank(4);
++        break;
++    case 16:
++        loadPreviewBank(5, 18);
++        return;
++    case 17:
++        finishPreviewBank(5);
++        break;
++    case 18:
++        loadPreviewBank(6, 19);
++        return;
++    case 19:
++        if (lbl_803C6CF8.allowLoad == 1) {
++            if (lbl_1_data_2390.enabled[lbl_1_bss_5F73][6])
++                ANIMGet(g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73].animationBanks[6]);
++            lbl_803CC1B8->loadingState++;
++        }
++        break;
++    case 20:
++        if (!lbl_1_bss_3070.loadAuxiliary || !g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73].aux->unk_0x10) {
++            lbl_803CC1B8->loadingState = 22;
++            return;
++        }
++        g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73].previewAux = &lbl_1_bss_6940.loader.auxiliaries[lbl_1_bss_5F73];
++        if (lbl_1_bss_68FC.characters[lbl_1_bss_5F73]) {
++            lbl_1_bss_3070.loadAuxiliary = 0;
++            lbl_803CC1B8->loadingState = 22;
++            return;
++        }
++        g_hugeAnimStruct.fielderStructs[lbl_1_bss_5F73].previewAux->resource =
++            ARAMTransfer(&previewAuxiliaryFile.transfer, NULL, 0, NULL);
++        lbl_803CC1B8->loadingState++;
++        return;
++    case 21:
++        if (lbl_803C6CF8.allowLoad == 1) lbl_803CC1B8->loadingState++;
++        break;
++    case 22: {
++        s16 extra = lbl_1_data_A978[lbl_1_bss_68FC.characters[lbl_1_bss_5F73]];
++        if (extra >= 0) {
++            lbl_1_bss_5F7C.extras[lbl_1_bss_5F73] =
++                ARAMTransfer(&previewCharacterExtras[extra].transfer, NULL, 0, NULL);
++            lbl_803CC1B8->loadingState++;
++        } else {
++            lbl_803CC1B8->loadingState = 3;
++        }
++        return;
++    }
++    case 23:
++        if (lbl_803C6CF8.allowLoad == 1) lbl_803CC1B8->loadingState = 3;
++        break;
++    case 24:
++        g_hugeAnimStruct.actLayoutPtr = ARAMTransfer(&previewActorArchiveFile.transfer, NULL, 0, NULL);
++        lbl_803CC1B8->loadingState++;
++        return;
++    case 25:
++        if (lbl_803C6CF8.allowLoad == 1) lbl_803CC1B8->loadingState++;
++        break;
++    case 26:
++        copyChallengeChoices(lbl_1_data_F4D4.pages);
++        for (i = 0; i < 80; i++) {
++            g_hugeAnimStruct.actLayoutPtr[i] = (struct ActLayout*)((u32)g_hugeAnimStruct.actLayoutPtr +
++                (u32)g_hugeAnimStruct.actLayoutPtr[i]);
++        }
++        lbl_803CC1B8->loadingState = 27;
++        return;
++    case 27:
++        lbl_1_bss_5F7C.archive = ARAMTransfer(&lbl_1_data_A940.model.transfer, NULL, 0, NULL);
++        lbl_803CC1B8->loadingState = 28;
++        return;
++    case 28:
++        if (lbl_803C6CF8.allowLoad == 1) {
++            struct PreviewActorLayout* layout = NULL;
++            struct PreviewActorGeometry* geometry = NULL;
++            lbl_1_bss_5F7C.table = ActorObjectInitTable(5);
++            for (i = 0; i < 15; i++) {
++                if (!lbl_1_bss_5F7C.archive[i]) continue;
++                lbl_1_bss_5F7C.archive[i] += (u32)lbl_1_bss_5F7C.archive;
++                switch (i) {
++                case 0: case 3: case 6: case 9: case 12:
++                    layout = (struct PreviewActorLayout*)lbl_1_bss_5F7C.archive[i];
++                    LoadActorLayout(layout);
++                    break;
++                case 1: case 4: case 7: case 10: case 13:
++                    geometry = (struct PreviewActorGeometry*)lbl_1_bss_5F7C.archive[i];
++                    convertGeometryAndSknHeader(geometry, NULL);
++                    haveActLayoutPointToGeoHeader(layout, geometry);
++                    break;
++                case 2: case 5: case 8: case 11: case 14: {
++                    Gap8000B9C8Texture* textures = (Gap8000B9C8Texture*)lbl_1_bss_5F7C.archive[i];
++                    u16 slot = i / 3;
++                    convertTextureHeader(textures);
++                    fn_800BD190(geometry, textures);
++                    fn_800BDC88(lbl_1_bss_5F7C.table, slot, slot, layout, NULL, 0);
++                    break;
++                }
++                }
++            }
++            lbl_803CC1B8->loadingState = 29;
++            return;
++        }
++        break;
++    case 29:
++        lbl_1_bss_5F73 = 0;
++        lbl_803CC1B8->loadingState = 0;
++        lbl_803CC1B8->aFunctionPointer = fn_1_168C8;
++        break;
++    }
++}
++#pragma pool_data off
+
+ // .text:0x000176EC size:0x20
+ void fn_1_176EC(void) {
+
+End of draft.
