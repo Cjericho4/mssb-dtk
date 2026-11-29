@@ -25,7 +25,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | LoadModel | pending | 98.30 |
 | fn_80012B90 | pending | 93.39 |
 | animateModelArmsGlovesBats | pending | 92.08 |
-| fn_80014204 | pending | 80.71 |
+| fn_80014204 | pending | 95.99 |
 | fn_800145F8 | pending | 99.70 |
 | fn_80014990 | pending | 96.76 |
 | fn_80014A18 | pending | 99.98 |
@@ -162,7 +162,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
 | fn_8001F8A4 | pending | 98.70 |
 | fn_80016344 | pending | 97.49 |
 | fn_8001BE50 | pending | 96.87 |
-| fn_80014204 | pending | 49.62 |
+| fn_80014204 | pending | 95.99 |
 | fn_8001BA44 | pending | 94.59 |
 | fn_80016B60 | matched | 100.00 |
 | fn_80016710 | pending | 93.55 |
@@ -1004,6 +1004,24 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   tried, no gain: `(i * 2) * size` order (same), pool instead of the reloaded global (99.11, 916).
   remaining: register numbering in the buffer loop's remainder copy.
   Also in this commit: fn_80018DEC's unused `u32* table;` local removed (no codegen change).
+
+## fn_80014204 [O1 re-pass] (1012 bytes target, 1012 ours; 80.71% -> 95.99%, unit 95.28% -> 95.54%)
+  [1] fn_800145F8's per-slot form: both buffer pointers and every marker of the reset loop written through HA(i * 0xD4) + offset,
+      the reset loop's slot bytes as i * 2 / i * 2 + 1 (the a / b counters and the walking rec pointer dropped) -> 95.99%, size
+      exact (buffer loop only: 92.62; with the a / b counters kept: 94.60)
+  note: the unit's extab section score moves 82.01 -> 78.20. The only extab change is this function's own unwind descriptor
+      (0x6808 -> 0x4008, i.e. it now saves r24..r31 like the target, `stmw r24`); our extab is in our function order, not the
+      target's, so the section score compares mismatched positions. The multiset of descriptors moves toward the target's
+      (four 0x4008 entries in the target, three now in ours). Kept.
+  remaining: register numbering / scheduling in the unrolled buffer loop, and the lbl_800EEAAC address / loop-count order at
+      the top.
+
+## Re-pass status (stopped here at the user's request)
+  done: step 1 (fn_8001E784 dedupe; fn_8001BA44 / fn_8001BE50 no gain; fn_80019C00 state 5), step 2 (fn_80018DEC), step 3 for
+      fn_800145F8, fn_80014204 and fn_80018DEC.
+  not started: step 3 for animationInitializationRunnerRelated; step 4 (scan for int-to-float conversions after calls, i.e.
+      missing prototypes); step 5 (the later small fixes on fn_8001A3FC, somethingFileHandlingLoadingRelated, fn_80017814:
+      s8 marker stores, objects[i] views, single-exit inlines, declaration order, int parameters).
 
 ## Findings
 - [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,
