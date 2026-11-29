@@ -5516,8 +5516,69 @@ void fn_3_55710(s32 idx) {
 }
 
 // .text:0x00055918 size:0x3AC mapped:0x806949AC
+// End-of-frame fielding bookkeeping: sends fielders to action 0x11 after the third out, resets
+// or parks them on a dead ball, and advances the throw and relay frame counters.
 void fn_3_55918(void) {
-    return;
+    s32 i;
+
+    if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] != 0) {
+        fn_3_41D78();
+    }
+    if (g_Strikes.outs >= 3 && g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
+        for (i = 0; i < 9; i++) {
+            if (g_Fielders[i].unk1D3 != 0x11 && (g_Ball.fielderWBallIndex != i || g_FieldingLogic.unk116 == 0) &&
+                FIELDER_PAD(&g_Fielders[i])->unk_0x200 == 0) {
+                readyFielderIfValid(i, 0x11);
+            }
+        }
+    }
+    if (g_Ball._1BDF >= 1 && g_Ball._1BDF <= 4) {
+        for (i = 0; i < 9; i++) {
+            readyFielderIfValid(i, 0);
+        }
+    } else if (g_Ball.deadBallReason != 0) {
+        for (i = 0; i < 9; i++) {
+            if ((g_Ball._1BDF >= 1 && g_Ball._1BDF <= 4) || g_Fielders[i].unk1D3 != 0xF || g_Ball.deadBallReason == 0) {
+                if (g_Fielders[i].unk1D3 != 0xC && g_Fielders[i].unk252 == 0) {
+                    readyFielderIfValid(i, 0xC);
+                }
+            }
+        }
+    }
+    if (g_FieldingLogic.unkC6 >= 0) {
+        if (g_FieldingLogic.unkC8 < 0x7FFE) {
+            g_FieldingLogic.unkC8++;
+        } else {
+            g_FieldingLogic.unkC8 = 0x7FFF;
+        }
+        if (g_FieldingLogic.unkC8 > 30) {
+            g_FieldingLogic.unkC6 = -1;
+            g_FieldingLogic.unkC8 = 0;
+        }
+    }
+    if (g_FieldingLogic.unkC4 >= 0) {
+        if (g_Ball.ballState == 2) {
+            FIELDING_LOGIC_PAD->unk_0xF0 = 0;
+        } else if (FIELDING_LOGIC_PAD->unk_0xF0 < 0x7FFE) {
+            FIELDING_LOGIC_PAD->unk_0xF0++;
+        } else {
+            FIELDING_LOGIC_PAD->unk_0xF0 = 0x7FFF;
+        }
+    } else {
+        FIELDING_LOGIC_PAD->unk_0xF0 = 0;
+    }
+    if (FIELDING_LOGIC_PAD->unk_0x12B != 0) {
+        if (g_Ball.fielderWBallIndex < 0) {
+            FIELDING_LOGIC_PAD->unk_0x12B = 0;
+        } else if (g_Fielders[g_Ball.fielderWBallIndex].unk1F5 >= 0) {
+            FIELDING_LOGIC_PAD->unk_0x12B = 0;
+        } else {
+            FIELDING_LOGIC_PAD->unk_0x12B--;
+        }
+    }
+    for (i = 0; i < 9; i++) {
+        FIELDER_PAD(&g_Fielders[i])->unk_0x192 = 15;
+    }
 }
 
 // .text:0x00055CC4 size:0x228 mapped:0x80694D58
