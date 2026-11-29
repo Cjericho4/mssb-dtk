@@ -6,8 +6,37 @@ void fn_80008E00(s32 value) {
 }
 
 // .text:0x80008E08 size:0x1C8
-void fn_80008E08(void) {
-    return;
+/* Check the reset switch and the controller reset chord after the startup debounce. */
+BOOL fn_80008E08(void) {
+    u8 loading;
+    u16 buttons;
+    switch (lbl_803C6CF8.unk722) {
+    case 0:
+        lbl_803CBBA4 = 0;
+        break;
+    case -1: case 4: case 5: case 6: case 11:
+        lbl_803CBBA0 = lbl_803C6CF8.unk722;
+        lbl_803CBBA4 = 1;
+        break;
+    }
+    loading = lbl_803CBBA4;
+    buttons = lbl_803C77B8[0];
+    if (lbl_803CBBAC != 0) {
+        if ((buttons & 0x1600) != 0x1600) {
+            if ((!lbl_80366158.resetEnabled || !lbl_80366158.chordArmed) && lbl_803CBBB4 >= 5)
+                lbl_80366158.chordArmed = 1;
+            lbl_803CBBB0 = 0;
+            lbl_803CBBB4++;
+        } else if (lbl_80366158.resetEnabled && lbl_80366158.chordArmed) {
+            lbl_803CBBB4 = 0;
+            lbl_803CBBB0++;
+        }
+        if (lbl_803CBBB0 >= 30) lbl_803CBBC1 = 1;
+    }
+    if (lbl_80366158.resetPending) return 1;
+    if ((lbl_803CBBC2[0] || lbl_803CBBC1) && !OSGetResetButtonState() &&
+        (!loading || lbl_803C6CF8.unk722 != -1) && lbl_80366158.resetEnabled) return 1;
+    return 0;
 }
 
 // .text:0x80008FD0 size:0x3C
