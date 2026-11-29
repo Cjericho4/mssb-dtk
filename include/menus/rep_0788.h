@@ -91,7 +91,7 @@ void fn_2_2B064(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot
 void fn_2_2B250(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_2B43C(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_2B654(DrawingSceneStruct* scene, MenusResourceSlot* slot);
-void fn_2_2B884(void);
+void fn_2_2B884(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_2BB34(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_2BDA4(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_2BF20(DrawingSceneStruct* scene, MenusResourceSlot* slot);

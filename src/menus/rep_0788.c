@@ -2152,7 +2152,6 @@ void fn_2_2B43C(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 
 // .text:0x0002B654 size:0x230
 // Slot state machine: hides the object (0); on 2 plays it only if the mission's lineup slot unkA exists and the character's signed value for it is negative; from state 5 hides it after a 9-frame countdown.
-/* Near-miss (4 lines): the target adds 9 to charID * 0x34 and indexes the scene state with lbzx. */
 void fn_2_2B654(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
     s32 result = fn_2_53BC8(slot);
     if ((s16)result != -1) slot->state = result;
@@ -2164,7 +2163,9 @@ void fn_2_2B654(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
     case 1: break;
     case 2:
         if (lbl_80109AE8[lbl_2_bss_1A824C->unk197706][slot->unkA].id != -1) {
-            if (lbl_2_bss_1A8248->gap3C03CObjects[lbl_800E869C[lbl_2_bss_1A824C->unk197706]].signedValues[slot->unkA][0] < 0) {
+            /* FAKEMATCH: the row-array pointer makes the compiler add the 9 before the slot index. */
+            s8 (*values)[2] = lbl_2_bss_1A8248->gap3C03CObjects[lbl_800E869C[lbl_2_bss_1A824C->unk197706]].signedValues;
+            if (values[slot->unkA][0] < 0) {
                 lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
                 lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
             } else {
@@ -2189,13 +2190,55 @@ void fn_2_2B654(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x0002B884 size:0x2B0
-void fn_2_2B884(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 or 8 plays it from frame 0 only if the mission's lineup slot unkA exists, the character's signed value for it is negative and unk_0x197710 selects it, else stops and hides it; from state 5 hides it after a 9-frame countdown.
+void fn_2_2B884(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+    case 8:
+        if (lbl_80109AE8[lbl_2_bss_1A824C->unk197706][slot->unkA].id != -1) {
+            /* FAKEMATCH: the row-array pointer makes the compiler add the 9 before the slot index. */
+            s8 (*values)[2] = lbl_2_bss_1A8248->gap3C03CObjects[lbl_800E869C[lbl_2_bss_1A824C->unk197706]].signedValues;
+            if (values[slot->unkA][0] < 0) {
+                if (lbl_2_bss_1A824C->unk_0x197710 == slot->unkA) {
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+                } else {
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+                    lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+                }
+            } else {
+                lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+                lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            }
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+        }
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 9;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002BB34 size:0x270
 // Slot state machine: hides the object (0); on 2 queues sound 0x5A (variant 1 if the mission's lineup slot unkA exists and the character's signed value for it is negative) and plays it; 5 plays it out, 6 stops it at frame 0, 7 hides it.
-/* Near-miss (4 lines): the target adds 9 to charID * 0x34 and indexes the scene state with lbzx. */
 void fn_2_2BB34(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
     s32 result = fn_2_53BC8(slot);
     if ((s16)result != -1) slot->state = result;
@@ -2207,7 +2250,9 @@ void fn_2_2BB34(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
     case 1: break;
     case 2:
         if (lbl_80109AE8[lbl_2_bss_1A824C->unk197706][slot->unkA].id != -1) {
-            if (lbl_2_bss_1A8248->gap3C03CObjects[lbl_800E869C[lbl_2_bss_1A824C->unk197706]].signedValues[slot->unkA][0] < 0) {
+            /* FAKEMATCH: the row-array pointer makes the compiler add the 9 before the slot index. */
+            s8 (*values)[2] = lbl_2_bss_1A8248->gap3C03CObjects[lbl_800E869C[lbl_2_bss_1A824C->unk197706]].signedValues;
+            if (values[slot->unkA][0] < 0) {
                 fn_800363D8(scene, slot->index, 1, 0x5A, 1);
             } else {
                 fn_800363D8(scene, slot->index, 1, 0x5A, 0);
