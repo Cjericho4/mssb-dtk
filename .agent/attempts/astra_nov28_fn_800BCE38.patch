@@ -1,0 +1,50 @@
+diff --git a/include/Unknown/gap_800B993C.h b/include/Unknown/gap_800B993C.h
+index 4bcd9b25..72f963a2 100644
+--- a/include/Unknown/gap_800B993C.h
++++ b/include/Unknown/gap_800B993C.h
+@@ -139,8 +139,8 @@ void SKNLoadFile(Gap800B993CSkin* skin, Gap800B993CGeo* geo);
+ void convertGeometryAndSknHeader(Gap800B993CGeoFile* file, Gap800B993CSkin* skin);
+ struct Gap800B993CModel;
+ void fn_800BCDBC(struct Gap800B993CModel* model);
+-void fn_800BCE38(void);
+-void fn_800BCEF8(void);
++void fn_800BCE38(GeoPaletteHdr* palette);
++void* fn_800BCEF8(GeoLayout* layout, Gap800B993CObj* obj);
+ typedef struct Gap800B993CSubEntry {
+     u8 _pad0[0xC];
+     /* 0x0C */ u32 value;
+diff --git a/src/Unknown/gap_800B993C.c b/src/Unknown/gap_800B993C.c
+index fe134854..d55c6727 100644
+--- a/src/Unknown/gap_800B993C.c
++++ b/src/Unknown/gap_800B993C.c
+@@ -294,13 +294,26 @@ void fn_800BCDBC(Gap800B993CModel* model) {
+ }
+ 
+ // .text:0x800BCE38 size:0xC0
+-void fn_800BCE38(void) {
+-    return;
++void fn_800BCE38(GeoPaletteHdr* palette) {
++    Gap800B993CObj* obj;
++    u32 i;
++
++    palette->userData = (u32)palette + palette->userData;
++    palette->descriptorArray = (u32)palette + palette->descriptorArray;
++    obj = _OSAllocFromHeap(32, palette->numDescriptors * sizeof(*obj));
++    for (i = 0; i < palette->numDescriptors; i++, obj++) {
++        GeoDescriptor* descriptors = (GeoDescriptor*)palette->descriptorArray;
++        fn_800BCEF8((GeoLayout*)((u32)palette + descriptors[i].layout), obj);
++        descriptors = (GeoDescriptor*)palette->descriptorArray;
++        descriptors[i].layout = (u32)obj;
++        descriptors = (GeoDescriptor*)palette->descriptorArray;
++        descriptors[i].name = (u32)palette + descriptors[i].name;
++    }
+ }
+ 
+ // .text:0x800BCEF8 size:0x298
+-void fn_800BCEF8(void) {
+-    return;
++void* fn_800BCEF8(GeoLayout* layout, Gap800B993CObj* obj) {
++    return NULL;
+ }
+ 
+ // .text:0x800BD190 size:0x58
