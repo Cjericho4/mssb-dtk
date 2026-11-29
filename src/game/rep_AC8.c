@@ -4450,8 +4450,30 @@ s32 fn_3_51798(s32 idx, VecXYZ* out) {
 }
 
 // .text:0x00051DF0 size:0x294 mapped:0x80690E84
-void fn_3_51DF0(void) {
-    return;
+// Classifies a field position into a depth zone: 0 behind the foul lines, 1 inside the
+// infield arc or near the mound, then 2 to 4 by distance from the mound.
+s32 fn_3_51DF0(f32 x, f32 z) {
+    f32 xSq;
+    f32 dist;
+
+    if (40.0f + (x - z) > 0.0f && 40.0f + (-x - z) > 0.0f) {
+        return 0;
+    }
+    xSq = x * x;
+    if (dolsqrtf2(z * z + xSq) < 38.8f) {
+        return 1;
+    }
+    dist = dolsqrtf2((z - 18.4f) * (z - 18.4f) + xSq);
+    if (dist < 28.0f) {
+        return 1;
+    }
+    if (dist < 37.0f) {
+        return 2;
+    }
+    if (dist < 43.0f) {
+        return 3;
+    }
+    return 4;
 }
 
 // .text:0x00052084 size:0x25C mapped:0x80691118

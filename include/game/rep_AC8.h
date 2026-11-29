@@ -214,7 +214,7 @@ void fn_3_50DD8(s32 fielderIdx, f32* x, f32* z, s32 arg3);
 void fn_3_51220(void);
 s32 fn_3_5164C(s32 idx, VecXYZ* result);
 s32 fn_3_51798(s32 idx, VecXYZ* out);
-void fn_3_51DF0(void);
+s32 fn_3_51DF0(f32 x, f32 z);
 f32 fn_3_52084(s32 idx, f32 x, f32 z);
 void fn_3_522E0(s32 idx, f32 dirX, f32 dirZ, s32 frames, f32* outX, f32* outZ, f32* outDist);
 s32 fn_3_52560(s32 fielderIdx, f32 x, f32 z);
