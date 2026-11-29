@@ -1,0 +1,103 @@
+fn_800E4B90 — Sets up six Huffman trees, initializes the bit readers and all four borders of each of the three picture planes. Only the return sequence moves the stack pointer at a different point.
+Base: 66b1966a
+
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -56,8 +56,8 @@
+ void fn_800E29DC(struct MovieDecoder* decoder, u8* dst, s32 stride, MovieBlockWindow* window, s32 columns);
+ void fn_800E2AB0(void);
+ typedef struct MoviePlaneLayout {
+-    u8 _pad0[4];
+-    const MovieBlockSample* samples;
++    MovieBlockSample* border;
++    MovieBlockSample* samples;
+     u16 columns, rows;
+     u16 borderStride, borderRows;
+     u16 sampleOffsets[4];
+@@ -71,6 +71,22 @@
+ STATIC_ASSERT(sizeof(MoviePlaneLayout) == 0x38);
+ struct MovieDecoder {
+     MoviePlaneLayout planes[3];
++    MovieHuffmanTree trees[6]; /* 0x00A8, each 0x808 bytes */
++    MovieBitReader deltas[3]; /* 0x30D8 */
++    MovieBitReader runs[3];   /* 0x3114 */
++    MovieBitReader weights[3];
++    MovieBitReader motion[2];
++    MovieBitReader motionRuns[2];
++    u8 _pad31DC[0x30];
++    MovieBitReader auxiliary[2]; /* 0x320C */
++    MovieBitReader auxiliaryRuns[2];
++    u16 basisWidth, basisHeight; /* 0x325C */
++    u8 horizontalBasis;
++    u8 basis[0x3CC6 - 0x3261];
++    s16 upperEscape, lowerEscape;
++    u8 sampleShift;
++    u8 _pad3CCB[5];
++    MovieBlockSample sampleStorage[1]; /* 0x3CD0, sized per frame */
+ };
+ typedef struct MoviePlaneState {
+     s32 offset, limit;
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -262,8 +262,60 @@
+ }
+
+ // .text:0x800E4B90 size:0x464
++/* Initialize the plane workspaces, connect their Huffman readers and mark the one-sample border. */
+ void fn_800E4B90(Gap800DFDD4Header* header, struct MovieDecoder* decoder) {
+-    return;
++    MovieBlockSample* freeSample;
++    int i;
++
++    header->decoder = decoder;
++    fn_800E07E8(header, 0, 1, 1);
++    fn_800E07E8(header, 1, header->format, header->flags);
++    fn_800E07E8(header, 2, header->format, header->flags);
++    if ((decoder->horizontalBasis = header->width >= header->height) != 0) {
++        decoder->basisWidth = 70;
++        decoder->basisHeight = 38;
++    } else {
++        decoder->basisWidth = 38;
++        decoder->basisHeight = 70;
++    }
++    decoder->motion[0].tree = decoder->motion[1].tree = &decoder->trees[3];
++    decoder->motionRuns[0].tree = decoder->motionRuns[1].tree = &decoder->trees[1];
++    decoder->deltas[0].tree = decoder->deltas[1].tree = decoder->deltas[2].tree = &decoder->trees[0];
++    decoder->runs[0].tree = decoder->runs[1].tree = decoder->runs[2].tree = &decoder->trees[1];
++    decoder->weights[0].tree = decoder->weights[1].tree = decoder->weights[2].tree = &decoder->trees[2];
++    decoder->auxiliary[0].tree = decoder->auxiliary[1].tree = &decoder->trees[4];
++    decoder->auxiliaryRuns[0].tree = decoder->auxiliaryRuns[1].tree = &decoder->trees[5];
++
++    freeSample = decoder->sampleStorage;
++    for (i = 0; i < 3; ++i) {
++        MoviePlaneLayout* p = &decoder->planes[i];
++        MovieBlockSample* edge;
++        s32 n;
++        p->border = freeSample;
++        p->samples = freeSample + p->borderStride + 1;
++        freeSample += p->borderStride * p->borderRows;
++        edge = p->border;
++        for (n = p->borderStride; n > 0; --n, ++edge) {
++            edge->sample.value = 127;
++            edge->sample.mode = 255;
++        }
++        edge = freeSample;
++        for (n = p->borderStride; n > 0; --n) {
++            --edge;
++            edge->sample.value = 127;
++            edge->sample.mode = 255;
++        }
++        edge = p->border + p->borderStride;
++        for (n = p->borderRows - 2; n > 0; --n, edge += p->borderStride) {
++            edge->sample.value = 127;
++            edge->sample.mode = 255;
++        }
++        edge = p->border + 2 * p->borderStride - 1;
++        for (n = p->borderRows - 2; n > 0; --n, edge += p->borderStride) {
++            edge->sample.value = 127;
++            edge->sample.mode = 255;
++        }
++    }
+ }
+
+ // .text:0x800E4FF4 size:0x928

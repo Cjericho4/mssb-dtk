@@ -1,0 +1,59 @@
+fn_8004AFA8 — The target itself matches including its two foot-bone effects, but this proposed inline changes the previously exact fn_8004AE18. Apply only as a draft until the independent fn_8004AE18 entry is preserved.
+Base: 66b1966a
+
+--- a/src/Unknown/gap_80048BEC.c
++++ b/src/Unknown/gap_80048BEC.c
+@@ -393,7 +393,7 @@
+ // slot is on, emits five particles from the slot's position along its facing direction, and
+ // (except for the Boos, who float) reports the foot positions flagged in unk276 to
+ // fn_8002F1AC as ids 2 * slot and 2 * slot + 1.
+-void fn_8004AE18(s32 slot) {
++static inline void emitFootstepEffects(s32 slot) {
+     Gap80048BECObj* obj = g_hugeAnimStruct.slotPtrs[slot];
+     f32 mtx[3][4];
+     Vec direction;
+@@ -422,9 +422,29 @@
+     }
+ }
+
++void fn_8004AE18(s32 slot) {
++    emitFootstepEffects(slot);
++}
++
+ // .text:0x8004AFA8 size:0x210
+-void fn_8004AFA8(void) {
+-    return;
++/* Start the surface effect and attach a second effect to each active foot bone. */
++void fn_8004AFA8(s32 slot) {
++    Gap80048BECObj* obj = g_hugeAnimStruct.slotPtrs[slot];
++    Vec foot;
++    lbl_803CB84C->unk0 = lbl_803CBD0C;
++    lbl_800FBE90[0] = lbl_803CBD0C;
++    if (obj->id == CHAR_ID_BOO || obj->id == CHAR_ID_KINGBOO) {
++        return;
++    }
++    emitFootstepEffects(slot);
++    if (obj->unk276 & 2) {
++        getAnimRelatedCoordinates(slot, 0x1E, &foot);
++        fn_8002F258(&foot, slot * 2, lbl_800FBE90);
++    }
++    if (obj->unk276 & 4) {
++        getAnimRelatedCoordinates(slot, 0x22, &foot);
++        fn_8002F258(&foot, slot * 2 + 1, lbl_800FBE90);
++    }
+ }
+
+ // .text:0x8004B1B8 size:0x8
+--- a/include/Unknown/gap_80048BEC.h
++++ b/include/Unknown/gap_80048BEC.h
+@@ -176,7 +176,9 @@
+ s32 fn_8004ACDC(BOOL clear);
+ void fn_8004ACF4(Gap80048BECObj* obj, f32 value, s32 b, s32 c);
+ s32 fn_8004AD54(u32 mode, u32 character);
+-void fn_8004AFA8(void);
++extern s32 lbl_800FBE90[5];
++void fn_8002F258(Vec* position, s32 index, s32* params);
++void fn_8004AFA8(s32 slot);
+ void fn_8004B1B8(s32 value);
+ void fn_8004B1C0(s32 index, s32 a, s32 b, s32 c);
+ extern s8 lbl_800FBDEC[0x78];

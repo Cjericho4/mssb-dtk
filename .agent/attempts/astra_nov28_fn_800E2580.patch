@@ -1,0 +1,114 @@
+fn_800E2580 — Implements the 4-by-4 literal and weighted basis block paths. Register allocation, destinations, and temporary storage differ.
+Base: 66b1966a
+
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -35,7 +35,8 @@
+ void fn_800E156C(u8* dst, s32 stride, u8 value, u8 above, u8 below, u8 left, u8 right);
+ void fn_800E1708(void);
+ void fn_800E1BB4(void);
+-void fn_800E20A0(void);
++extern u8 lbl_80328DA0[512];
++s32 fn_800E20A0(struct MovieDecoder* decoder, s32* block, u8 count, const u8* basis, s32 pitch, s32 plane);
+ void fn_800E2310(void);
+ struct MovieDecoder;
+ void fn_800E2580(struct MovieDecoder* decoder, u8* dst, s32 stride, u8 value, u8 mode, s32 plane);
+@@ -71,6 +72,22 @@
+ STATIC_ASSERT(sizeof(MoviePlaneLayout) == 0x38);
+ struct MovieDecoder {
+     MoviePlaneLayout planes[3];
++    MovieHuffmanTree trees[6]; /* 0x00A8, each 0x808 bytes */
++    MovieBitReader deltas[3]; /* 0x30D8 */
++    MovieBitReader runs[3];   /* 0x3114 */
++    MovieBitReader weights[3];
++    MovieBitReader motion[2];
++    MovieBitReader motionRuns[2];
++    struct { const u8* next; u8 _pad4[12]; } literals[3]; /* 0x31DC */
++    MovieBitReader auxiliary[2]; /* 0x320C */
++    MovieBitReader auxiliaryRuns[2];
++    u16 basisWidth, basisHeight; /* 0x325C */
++    u8 horizontalBasis;
++    u8 basis[0x3CC6 - 0x3261];
++    s16 upperEscape, lowerEscape;
++    u8 sampleShift;
++    u8 _pad3CCB[5];
++    MovieBlockSample sampleStorage[1]; /* 0x3CD0, sized per frame */
+ };
+ typedef struct MoviePlaneState {
+     s32 offset, limit;
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -103,9 +103,12 @@
+ }
+
+ // .text:0x800E20A0 size:0x270
+-void fn_800E20A0(void) {
+-    return;
+-}
++/* FAKEMATCH: retain the out-of-line basis decoder until its matching source is recovered. */
++#pragma dont_inline on
++s32 fn_800E20A0(struct MovieDecoder* decoder, s32* block, u8 count, const u8* basis, s32 pitch, s32 plane) {
++    return 0;
++}
++#pragma dont_inline reset
+
+ // .text:0x800E2310 size:0x270
+ void fn_800E2310(void) {
+@@ -115,8 +118,55 @@
+ // .text:0x800E2580 size:0x318
+ /* FAKEMATCH: retain calls until the movie block operation is recovered. */
+ #pragma dont_inline on
++/* Decode a four-by-four image block from literal bytes or a weighted basis. */
+ void fn_800E2580(struct MovieDecoder* decoder, u8* dst, s32 stride, u8 value, u8 mode, s32 plane) {
+-    return;
++    s32 block[16];
++    s32 bias;
++    s32 shift;
++    if (mode == 6) {
++        dst[0] = *decoder->literals[plane].next++;
++        dst[1] = *decoder->literals[plane].next++;
++        dst[2] = *decoder->literals[plane].next++;
++        dst[3] = *decoder->literals[plane].next++;
++        dst += stride;
++        dst[0] = *decoder->literals[plane].next++;
++        dst[1] = *decoder->literals[plane].next++;
++        dst[2] = *decoder->literals[plane].next++;
++        dst[3] = *decoder->literals[plane].next++;
++        dst += stride;
++        dst[0] = *decoder->literals[plane].next++;
++        dst[1] = *decoder->literals[plane].next++;
++        dst[2] = *decoder->literals[plane].next++;
++        dst[3] = *decoder->literals[plane].next++;
++        dst += stride;
++        dst[0] = *decoder->literals[plane].next++;
++        dst[1] = *decoder->literals[plane].next++;
++        dst[2] = *decoder->literals[plane].next++;
++        dst[3] = *decoder->literals[plane].next++;
++        return;
++    }
++    shift = decoder->sampleShift;
++    bias = ((value + 128) << shift) -
++           fn_800E20A0(decoder, block, mode, decoder->basis, decoder->basisWidth, plane);
++    dst[0] = lbl_80328DA0[(block[0] + bias) >> shift];
++    dst[1] = lbl_80328DA0[(block[1] + bias) >> shift];
++    dst[2] = lbl_80328DA0[(block[2] + bias) >> shift];
++    dst[3] = lbl_80328DA0[(block[3] + bias) >> shift];
++    dst += stride;
++    dst[0] = lbl_80328DA0[(block[4] + bias) >> shift];
++    dst[1] = lbl_80328DA0[(block[5] + bias) >> shift];
++    dst[2] = lbl_80328DA0[(block[6] + bias) >> shift];
++    dst[3] = lbl_80328DA0[(block[7] + bias) >> shift];
++    dst += stride;
++    dst[0] = lbl_80328DA0[(block[8] + bias) >> shift];
++    dst[1] = lbl_80328DA0[(block[9] + bias) >> shift];
++    dst[2] = lbl_80328DA0[(block[10] + bias) >> shift];
++    dst[3] = lbl_80328DA0[(block[11] + bias) >> shift];
++    dst += stride;
++    dst[0] = lbl_80328DA0[(block[12] + bias) >> shift];
++    dst[1] = lbl_80328DA0[(block[13] + bias) >> shift];
++    dst[2] = lbl_80328DA0[(block[14] + bias) >> shift];
++    dst[3] = lbl_80328DA0[(block[15] + bias) >> shift];
+ }
+ #pragma dont_inline off
+
+End of draft.

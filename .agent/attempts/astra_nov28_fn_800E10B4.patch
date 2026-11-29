@@ -1,0 +1,108 @@
+fn_800E10B4 — Decodes three planes of delta-coded values and signed zero runs. Stack and register allocation differ.
+Base: 66b1966a
+
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -30,7 +30,7 @@
+ } MovieBitReader;
+ s16 fn_800E0CC8(MovieBitReader* reader);
+ void fn_800E0D60(void);
+-void fn_800E10B4(void);
++void fn_800E10B4(struct MovieDecoder* decoder);
+ void fn_800E11C8(void);
+ void fn_800E156C(u8* dst, s32 stride, u8 value, u8 above, u8 below, u8 left, u8 right);
+ void fn_800E1708(void);
+@@ -57,7 +57,7 @@
+ void fn_800E2AB0(void);
+ typedef struct MoviePlaneLayout {
+     u8 _pad0[4];
+-    const MovieBlockSample* samples;
++    MovieBlockSample* samples;
+     u16 columns, rows;
+     u16 borderStride, borderRows;
+     u16 sampleOffsets[4];
+@@ -71,6 +71,12 @@
+ STATIC_ASSERT(sizeof(MoviePlaneLayout) == 0x38);
+ struct MovieDecoder {
+     MoviePlaneLayout planes[3];
++    u8 _padA8[0x30D8 - 0xA8];
++    MovieBitReader deltas[3]; /* 0x30D8 */
++    MovieBitReader runs[3]; /* 0x3114 */
++    u8 _pad3150[0x3CC6 - 0x3150];
++    s16 upperEscape;
++    s16 lowerEscape;
+ };
+ typedef struct MoviePlaneState {
+     s32 offset, limit;
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -48,6 +48,8 @@
+
+ // .text:0x800E0CC8 size:0x98
+ /* Decode one symbol by following the current bits through the movie's Huffman tree. */
++/* The sample prediction loop calls this Huffman reader out of line. */
++#pragma dont_inline on
+ s16 fn_800E0CC8(MovieBitReader* reader) {
+     const MovieHuffmanTree* tree = reader->tree;
+     s16 node = tree->root;
+@@ -68,6 +70,7 @@
+     }
+     return tree->zero[node];
+ }
++#pragma dont_inline reset
+
+ // .text:0x800E0D60 size:0x354
+ void fn_800E0D60(void) {
+@@ -75,8 +78,50 @@
+ }
+
+ // .text:0x800E10B4 size:0x114
+-void fn_800E10B4(void) {
+-    return;
++/* Restore delta-coded sample values for the three planes, predicting from the left and above. */
++void fn_800E10B4(struct MovieDecoder* decoder) {
++    s32 i;
++    for (i = 0; i < 3; ++i) {
++        MoviePlaneLayout* plane = &decoder->planes[i];
++        MovieBitReader* deltas = &decoder->deltas[i];
++        MovieBitReader* runs = &decoder->runs[i];
++        MovieBlockSample* sample = plane->samples;
++        s32 columns = plane->columns;
++        s32 rows = plane->rows;
++        s32 stride = plane->borderStride;
++        s32 remaining = 0;
++        while (rows > 0) {
++            const MovieBlockSample* above = sample - stride;
++            u8 predictor = above->sample.value;
++            s32 col = columns;
++            while (col > 0) {
++                s16 delta;
++                if (remaining == 0) {
++                    s16 upper = decoder->upperEscape;
++                    s16 lower = decoder->lowerEscape;
++                    s32 sum = 0;
++                    s16 symbol;
++                    do {
++                        symbol = fn_800E0CC8(deltas);
++                        sum += symbol;
++                    } while (symbol <= lower || symbol >= upper);
++                    delta = (s16)sum;
++                    if (delta == 0) {
++                        remaining = fn_800E0CC8(runs);
++                    }
++                } else {
++                    delta = 0;
++                    --remaining;
++                }
++                sample->sample.value = predictor + delta;
++                predictor = (u8)((sample->sample.value + 1 + (++above)->sample.value) >> 1);
++                --col;
++                ++sample;
++            }
++            sample += 2;
++            --rows;
++        }
++    }
+ }
+
+ // .text:0x800E11C8 size:0x3A4
