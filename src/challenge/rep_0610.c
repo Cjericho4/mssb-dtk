@@ -1,5 +1,6 @@
 #include <string.h>
 #include "challenge/rep_0610.h"
+#include "challenge/rep_0610_preview.inc"
 #include "challenge/rep_0610_assets.inc"
 /* Light owning header conflicts with the allocator declaration in this unit. */
 void LITAlloc(struct MenusLight** light);
