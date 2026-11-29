@@ -22,7 +22,7 @@ BOOL fn_80069B68(void) {
 
 // .text:0x80069BDC size:0x5B8
 /* Composite the full-screen transition and its lower overlay using two textures. */
-void fn_80069BDC(Gap80069B08Textures* textures, s32 image, s32 overlay, f32 opacity, f32 overlayOpacity) {
+void fn_80069BDC(Gap80069B08Textures* textures, s32 image, f32 opacity, s32 overlay, f32 overlayOpacity) {
     f32 intensity;
     GXSetDispCopySrc(0, 0, lbl_80109250.fbWidth, lbl_80109250.efbHeight);
     GXSetDispCopyDst(lbl_80109250.fbWidth, lbl_80109250.efbHeight);
@@ -237,8 +237,74 @@ void fn_8006A824(Gap80069B08Textures* textures, s32 image, f32 opacity) {
 }
 
 // .text:0x8006AC24 size:0x348
-void fn_8006AC24(void) {
-    return;
+/* Draw one frame of the selected transition. Each case sets up its own orthographic projection. */
+void fn_8006AC24(Gap80069B08Draw* draw) {
+    switch (draw->mode) {
+    case 0: {
+        Mtx model;
+        Mtx44 projection;
+        PSMTXIdentity(model);
+        C_MTXOrtho(projection, -23.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
+        GXSetProjection(projection, GX_ORTHOGRAPHIC);
+        GXLoadPosMtxImm(model, GX_PNMTX0);
+        GXSetCurrentMtx(GX_PNMTX0);
+        fn_80069BDC(draw->textures, draw->image, draw->opacity, draw->overlay, draw->overlayOpacity);
+        break;
+    }
+    case 1: {
+        Mtx model;
+        Mtx44 projection;
+        PSMTXIdentity(model);
+        C_MTXOrtho(projection, -23.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
+        GXSetProjection(projection, GX_ORTHOGRAPHIC);
+        GXLoadPosMtxImm(model, GX_PNMTX0);
+        GXSetCurrentMtx(GX_PNMTX0);
+        fn_8006A824(draw->textures, draw->image, draw->opacity);
+        break;
+    }
+    case 2: {
+        Mtx model;
+        Mtx44 projection;
+        PSMTXIdentity(model);
+        C_MTXOrtho(projection, 0.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
+        GXSetProjection(projection, GX_ORTHOGRAPHIC);
+        GXLoadPosMtxImm(model, GX_PNMTX0);
+        GXSetCurrentMtx(GX_PNMTX0);
+        fn_8006A500(draw->textures, draw->image, draw->opacity);
+        break;
+    }
+    case 3: {
+        Mtx model;
+        Mtx44 projection;
+        PSMTXIdentity(model);
+        C_MTXOrtho(projection, 0.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
+        GXSetProjection(projection, GX_ORTHOGRAPHIC);
+        GXLoadPosMtxImm(model, GX_PNMTX0);
+        GXSetCurrentMtx(GX_PNMTX0);
+        fn_8006A194(draw->textures, draw->image, draw->opacity);
+        break;
+    }
+    case 4: {
+        Mtx model;
+        Mtx44 projection;
+        PSMTXIdentity(model);
+        C_MTXOrtho(projection, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 1.0f);
+        GXSetProjection(projection, GX_ORTHOGRAPHIC);
+        GXLoadPosMtxImm(model, GX_PNMTX0);
+        GXSetCurrentMtx(GX_PNMTX0);
+        gOz_GXSetTexture(4, 0, 0);
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        GXPosition3f32(0.0f, 0.0f, -0.5f);
+        GXColor4u8(0, 0, 0, (u8)(255.0f * draw->opacity / 30.0f));
+        GXPosition3f32(640.0f, 0.0f, -0.5f);
+        GXColor4u8(0, 0, 0, (u8)(255.0f * draw->opacity / 30.0f));
+        GXPosition3f32(640.0f, 448.0f, -0.5f);
+        GXColor4u8(0, 0, 0, (u8)(255.0f * draw->opacity / 30.0f));
+        GXPosition3f32(0.0f, 448.0f, -0.5f);
+        GXColor4u8(0, 0, 0, (u8)(255.0f * draw->opacity / 30.0f));
+        break;
+    }
+    }
 }
 
 // .text:0x8006AF6C size:0x30
