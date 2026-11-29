@@ -48,38 +48,59 @@ void fn_1_18E04(ChallengeOrbit* orbit, f32 angle) {
     orbit->position.z = 0.0f;
 }
 
-// .text:0x00018EE4 size:0x2F8
-void fn_1_18EE4(ChallengeOrbit* orbit) {
-    s32 minimum = lbl_1_data_FB24.colorMinimum;
-    u32 base = (u8)minimum;
+static inline void initializeChallengeOrbit(ChallengeOrbit* orbit, ChallengeOrbitConfig* config) {
+    u8 minimum = config->colorMinimum;
+    s32 original = config->colorMinimum;
     u8 range;
     f32 sine, cosine, speed;
     f32 angle = 0.0f;
-    orbit->origin.x = (f32)(orbit->index * 2) / lbl_1_data_FB24.unk0 - 1.0f;
+    orbit->origin.x = (f32)(orbit->index * 2) / config->unk0 - 1.0f;
     orbit->origin.y = -1.0f;
     orbit->origin.z = 50.0f * ((f32)rand() / 32767.0f) + 50.0f;
     sine = sin(angle);
     cosine = cos(angle);
-    orbit->position.x = (sine * lbl_1_data_FB24.radius) / 100000.0f;
-    orbit->position.y = (cosine * lbl_1_data_FB24.radius) / 100000.0f;
+    orbit->position.x = (sine * config->radius) / 100000.0f;
+    orbit->position.y = (cosine * config->radius) / 100000.0f;
     orbit->position.z = 0;
     orbit->rotation.x = orbit->rotation.y = orbit->rotation.z = 0;
-    speed = lbl_1_data_FB24.angularSpeed / 100000.0f;
+    speed = config->angularSpeed / 100000.0f;
     orbit->angularVelocity.x = speed * ((f32)rand() / 32767.0f);
     orbit->angularVelocity.y = speed * ((f32)rand() / 32767.0f);
     orbit->angularVelocity.z = speed * ((f32)rand() / 32767.0f);
     orbit->colors[0].a = orbit->colors[1].a = 255;
-    range = 255 - minimum;
-    orbit->colors[0].g = base + rand() % range;
-    orbit->colors[0].b = base + rand() % range;
-    orbit->colors[1].r = base + rand() % range;
-    orbit->colors[1].g = base + rand() % range;
-    orbit->colors[1].b = base + rand() % range;
+    range = 255 - original;
+    orbit->colors[0].g = minimum + rand() % range;
+    orbit->colors[0].b = minimum + rand() % range;
+    orbit->colors[1].r = minimum + rand() % range;
+    orbit->colors[1].g = minimum + rand() % range;
+    orbit->colors[1].b = minimum + rand() % range;
+}
+
+// .text:0x00018EE4 size:0x2F8
+void fn_1_18EE4(ChallengeOrbit* orbit) {
+    initializeChallengeOrbit(orbit, &lbl_1_data_FB24);
 }
 
 // .text:0x000191DC size:0x3A0
-void fn_1_191DC(void) {
-    return;
+static inline void initializeChallengeOrbitPhase(ChallengeOrbit* orbit, u32 index) {
+    s32 band = lbl_1_data_FB24.unk0 / 5;
+    s32 phase = (index % 5) * band + rand() % band;
+    orbit->phase = phase * 2;
+}
+/* Seed every particle in the emitter and stagger its phase across five bands. */
+void fn_1_191DC(ChallengeOrbitEmitter* emitter) {
+    ChallengeOrbitConfig* config = &lbl_1_data_FB24;
+    ChallengeOrbit* orbit = emitter->first;
+    u32 index = 0;
+    do {
+        orbit->index = index;
+        orbit->size = config->size / 100000.0f;
+        orbit->decay = config->decay / 100000.0f;
+        initializeChallengeOrbit(orbit, config);
+        initializeChallengeOrbitPhase(orbit, index);
+        index++;
+        orbit = orbit->next;
+    } while (orbit);
 }
 
 // .text:0x0001957C size:0x3D0
