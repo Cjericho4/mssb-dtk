@@ -262,7 +262,7 @@ void fn_3_4EBC4(void);
 void fn_3_4EFC8(void);
 void fn_3_4F504(void);
 void fn_3_4FB34(s32 idx);
-void fn_3_50898(void);
+s32 fn_3_50898(s32 idx, f32* outX, f32* outZ);
 void fn_3_50C20(s32 fielderIdx, f32* x, f32* z);
 void fn_3_50DD8(s32 fielderIdx, f32* x, f32* z, s32 arg3);
 void fn_3_51220(void);
@@ -313,6 +313,7 @@ extern u8 lbl_3_data_48F8[];
 extern s16 lbl_3_data_4924; /* latest frames-until-landing at which a fly ball catch is still set up */
 extern f32 lbl_3_data_4B98;    /* extra speed multiplier at full charge */
 extern s16 lbl_3_data_4B9C[6]; /* charge step, charge max, press window, presses needed, wind-down frames x2 */
+extern s16 lbl_3_data_48A4[3][5]; /* [infield 0 / outfield 1][Fielder.unk1C4]: extra path frames to lead the ball by */
 extern s16 lbl_3_data_1C3C[2]; /* [1]: frames of head start a fielder needs on the ball */
 extern s16 lbl_3_data_49DC[44];
 extern f32 lbl_3_data_4930[43];

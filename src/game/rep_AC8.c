@@ -5274,8 +5274,63 @@ void fn_3_4FB34(s32 idx) {
 }
 
 // .text:0x00050898 size:0x388 mapped:0x8068F92C
-void fn_3_50898(void) {
-    return;
+// Finds where a fielder should go to cut the ball off: nothing if the ball's line is within
+// lbl_3_data_49DC[27] angle units of the fielder, else a spot on its own depth line, a later
+// path sample (first one beyond its z or its distance from home), or its catch frame led by a
+// per-fielder number of frames. Returns 1 when a spot was written.
+s32 fn_3_50898(s32 idx, f32* outX, f32* outZ) {
+    Fielder* f = &g_Fielders[idx];
+    s32 frame = f->unk186 - g_Ball.framesSinceHit + 1;
+    s32 angle;
+    s32 i;
+
+    angle = fn_3_9FB8C(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+                       g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
+    if (fn_3_9FCF8(angle, f->unk180) < lbl_3_data_49DC[27]) {
+        return 0;
+    }
+    /* FAKEMATCH: the goto sends Toy Field straight to the z scan without a second mode test. */
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+        goto scanByZ;
+    }
+    if (idx <= 5) {
+        if ((idx == 3 && angle > f->unk180) || (idx == 5 && angle < f->unk180)) {
+            *outX = f->unk28;
+            *outZ = f->pos[2];
+            return 1;
+        }
+        i = frame + lbl_3_data_48A4[0][f->unk1C4];
+        *outX = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
+        *outZ = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
+    } else if (idx == 7) {
+    scanByZ:
+        for (i = 60; i < 240; i += 5) {
+            if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z > f->pos[2]) {
+                break;
+            }
+        }
+        if (i >= 240) {
+            return 0;
+        }
+        *outX = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
+        *outZ = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
+    } else if ((idx == 6 && f->unk180 > angle) || (idx == 8 && f->unk180 < angle)) {
+        for (i = 60; i < 240; i += 5) {
+            if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist > f->unk70) {
+                break;
+            }
+        }
+        if (i >= 240) {
+            return 0;
+        }
+        *outX = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
+        *outZ = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
+    } else {
+        i = frame + lbl_3_data_48A4[1][f->unk1C4];
+        *outX = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
+        *outZ = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
+    }
+    return 1;
 }
 
 // .text:0x00050C20 size:0x1B8 mapped:0x8068FCB4
