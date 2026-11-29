@@ -2,6 +2,7 @@
 #define __GAME_rep_1C0_H_
 
 #include "mssbTypes.h"
+#include "game/compressed_disk_read.h"
 #include "UnknownHeaders.h"
 
 typedef struct FanObject FanObject;
@@ -28,12 +29,6 @@ extern ViewDrawCallback lbl_3_data_A10[2];
 extern void fn_80052694(s32 viewIdx);
 extern s32 fn_800527BC(void);
 
-typedef struct _CompressedDiskRead {
-    u32 OriginalSize_CompressedFlagInTopBits_;
-    u32 diskLocation;
-    u32 compressedSize;
-    u32 padding;
-} CompressedDiskRead;
 
 void* ARAMTransfer(CompressedDiskRead *compressedStruct, void *readDestination, u8 loadInfo, void *aramAddress);
 

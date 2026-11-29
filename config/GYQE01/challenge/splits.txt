@@ -33,6 +33,7 @@ challenge/gap_4DD8.c:
 challenge/rep_0138.c:
 	.text       start:0x00004E98 end:0x000085A8
 	.rodata     start:0x00000138 end:0x00000250
+	.data       start:0x000002A8 end:0x00000A8C
 	.bss        start:0x000000C0 end:0x00002FA8
 
 challenge/gap_85A8.c:

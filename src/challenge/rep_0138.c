@@ -1,9 +1,307 @@
 #include "math.h"
 #include "string.h"
 #include "challenge/rep_0138.h"
+#include "game/compressed_disk_read.h"
 #include "challenge/rep_00B0.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/GX/GXHardware.h"
+
+typedef struct ChallengeTexturePreview {
+    GXTexObj texture;
+    u8 work[0x2AA4];
+} ChallengeTexturePreview;
+
+/* Keep the original addresses of the uninitialized texture preview data. */
+#pragma cplusplus on
+#pragma pool_data on
+#pragma force_active on
+u8 lbl_1_bss_C0;
+u8 lbl_1_bss_C1;
+u8 lbl_1_bss_C2;
+s32 lbl_1_bss_C4;
+static u8 previewSettingsC8[9];
+static GXBool replaceWarpMode;
+static GXIndTexScale warpScaleT, warpScaleS;
+static u8 warpFlags;
+static u8 previewSettingsE0[0x200];
+u8 lbl_1_bss_2E0[0x200];
+ChallengeFog* lbl_1_bss_4E0;
+ChallengeTexturePreview lbl_1_bss_4E4;
+#pragma force_active reset
+#pragma pool_data off
+#pragma cplusplus off
+
+typedef struct ChallengeStadiumSetting {
+    f32 values[3];
+    u16 valuesC[2];
+} ChallengeStadiumSetting;
+
+typedef struct ChallengeStadiumPreset {
+    ChallengeFog fog[3];
+    ChallengeStadiumSetting settings[3];
+    u32 other[3];
+} ChallengeStadiumPreset;
+STATIC_ASSERT(sizeof(ChallengeStadiumPreset) == 0x60);
+
+typedef struct ChallengePreviewPass {
+    u32 priority;
+    void (*callback)(void);
+} ChallengePreviewPass;
+
+void fn_1_85A8(void);
+
+/* Stadium presets, preview passes, archive records, and texture edit settings. */
+#pragma pool_data on
+#pragma explicit_zero_data on
+#pragma force_active on
+ChallengeStadiumPreset lbl_1_data_2A8[15] = {
+    {
+        {
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+        },
+        {
+            {{40.0f, 1.0f, 1.0f}, {112, 266}},
+            {{80.0f, 1.0f, 1.0f}, {64, 448}},
+            {{80.0f, 1.0f, 1.0f}, {64, 448}},
+        },
+        {0x37f403c5, 0x0, 0x8800000},
+    },
+    {
+        {
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+        },
+        {
+            {{42.0f, 1.5f, 1.5f}, {4000, 448}},
+            {{80.0f, 1.0f, 1.0f}, {3968, 448}},
+            {{80.0f, 1.0f, 1.0f}, {3920, 448}},
+        },
+        {0x37f403c5, 0x0, 0x8400000},
+    },
+    {
+        {
+            {{255, 220, 150, 0}, 0.0f, 512.0f},
+            {{255, 220, 150, 0}, 0.0f, 512.0f},
+            {{255, 220, 150, 0}, 0.0f, 512.0f},
+        },
+        {
+            {{42.0f, 1.5f, 1.5f}, {4000, 448}},
+            {{80.0f, 1.0f, 1.0f}, {3968, 448}},
+            {{80.0f, 1.0f, 1.0f}, {3920, 448}},
+        },
+        {0x37f403c5, 0x0, 0x8750000},
+    },
+    {
+        {
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+        },
+        {
+            {{40.0f, 1.0f, 1.0f}, {2928, 448}},
+            {{80.0f, 1.0f, 1.0f}, {2880, 448}},
+            {{80.0f, 1.0f, 1.0f}, {2880, 448}},
+        },
+        {0x37f403c5, 0x0, 0x8600000},
+    },
+    {
+        {
+            {{150, 170, 220, 2}, 80.0f, 300.0f},
+            {{150, 170, 220, 2}, 80.0f, 300.0f},
+            {{150, 170, 220, 2}, 80.0f, 300.0f},
+        },
+        {
+            {{40.0f, 1.0f, 1.0f}, {2928, 448}},
+            {{80.0f, 1.0f, 1.0f}, {2880, 448}},
+            {{80.0f, 1.0f, 1.0f}, {2880, 448}},
+        },
+        {0x0, 0xffff00, 0x8600000},
+    },
+    {
+        {
+            {{170, 190, 210, 7}, 0.0f, 380.0f},
+            {{170, 190, 210, 7}, 0.0f, 380.0f},
+            {{170, 190, 210, 7}, 0.0f, 380.0f},
+        },
+        {
+            {{50.0f, 1.0f, 1.0f}, {2944, 448}},
+            {{50.0f, 1.0f, 1.0f}, {128, 448}},
+            {{50.0f, 1.0f, 1.0f}, {2944, 448}},
+        },
+        {0x392b92a6, 0x0, 0x8480000},
+    },
+    {
+        {
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+        },
+        {
+            {{40.0f, 1.0f, 1.0f}, {112, 266}},
+            {{80.0f, 1.0f, 1.0f}, {64, 448}},
+            {{80.0f, 1.0f, 1.0f}, {64, 448}},
+        },
+        {0x37f403c5, 0x0, 0x8800000},
+    },
+    {
+        {
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+        },
+        {
+            {{40.0f, 1.0f, 1.0f}, {112, 266}},
+            {{80.0f, 1.0f, 1.0f}, {64, 448}},
+            {{80.0f, 1.0f, 1.0f}, {64, 448}},
+        },
+        {0x37f403c5, 0x0, 0x8800000},
+    },
+    {
+        {
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+        },
+        {
+            {{42.0f, 1.5f, 1.5f}, {4000, 448}},
+            {{80.0f, 1.0f, 1.0f}, {3968, 448}},
+            {{80.0f, 1.0f, 1.0f}, {3920, 448}},
+        },
+        {0x37f403c5, 0x0, 0x8400000},
+    },
+    {
+        {
+            {{255, 220, 150, 0}, 0.0f, 512.0f},
+            {{255, 220, 150, 0}, 0.0f, 512.0f},
+            {{255, 220, 150, 0}, 0.0f, 512.0f},
+        },
+        {
+            {{42.0f, 1.5f, 1.5f}, {4000, 448}},
+            {{80.0f, 1.0f, 1.0f}, {3968, 448}},
+            {{80.0f, 1.0f, 1.0f}, {3920, 448}},
+        },
+        {0x37f403c5, 0x0, 0x8750000},
+    },
+    {
+        {
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+        },
+        {
+            {{40.0f, 1.0f, 1.0f}, {2928, 448}},
+            {{80.0f, 1.0f, 1.0f}, {2880, 448}},
+            {{80.0f, 1.0f, 1.0f}, {2880, 448}},
+        },
+        {0x37f403c5, 0x0, 0x8600000},
+    },
+    {
+        {
+            {{150, 170, 220, 2}, 80.0f, 300.0f},
+            {{150, 170, 220, 2}, 80.0f, 300.0f},
+            {{150, 170, 220, 2}, 80.0f, 300.0f},
+        },
+        {
+            {{40.0f, 1.0f, 1.0f}, {2928, 448}},
+            {{80.0f, 1.0f, 1.0f}, {2880, 448}},
+            {{80.0f, 1.0f, 1.0f}, {2880, 448}},
+        },
+        {0x0, 0xffff00, 0x8600000},
+    },
+    {
+        {
+            {{170, 190, 210, 7}, 0.0f, 380.0f},
+            {{170, 190, 210, 7}, 0.0f, 380.0f},
+            {{170, 190, 210, 7}, 0.0f, 380.0f},
+        },
+        {
+            {{50.0f, 1.0f, 1.0f}, {2944, 448}},
+            {{50.0f, 1.0f, 1.0f}, {128, 448}},
+            {{50.0f, 1.0f, 1.0f}, {2944, 448}},
+        },
+        {0x392b92a6, 0x0, 0x8480000},
+    },
+    {
+        {
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+        },
+        {
+            {{40.0f, 1.0f, 1.0f}, {112, 266}},
+            {{80.0f, 1.0f, 1.0f}, {64, 448}},
+            {{80.0f, 1.0f, 1.0f}, {64, 448}},
+        },
+        {0x37f403c5, 0x0, 0x8800000},
+    },
+    {
+        {
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+            {{170, 190, 210, 0}, 80.0f, 450.0f},
+        },
+        {
+            {{40.0f, 1.0f, 1.0f}, {112, 266}},
+            {{80.0f, 1.0f, 1.0f}, {64, 448}},
+            {{80.0f, 1.0f, 1.0f}, {64, 448}},
+        },
+        {0x37f403c5, 0x0, 0x8800000},
+    },
+};
+Rep0138Light* lbl_1_data_848[3] = {NULL, NULL, NULL};
+static u32 previewLightValue = 64;
+GXColor lbl_1_data_858 = {255, 128, 128, 0};
+u8 lbl_1_data_85C = 1;
+static void (*previewControls[7])(void) = {fn_1_85A8, fn_1_8368, fn_1_7FF8, fn_1_85A8, NULL, fn_1_7EF8, NULL};
+Vec lbl_1_data_87C = {0.0f, 1.0f, 0.0f};
+static u32 previewPassState = 0;
+static ChallengePreviewPass previewBackground[2] = {{0, fn_1_78E4}, {0, fn_1_78E4}};
+static u32 previewClear[2] = {0, 0xFFFFFF0A};
+static ChallengePreviewPass previewFog[2] = {{0, fn_1_786C}, {0, fn_1_786C}};
+static ChallengePreviewPass previewFinal[2] = {{0, fn_1_7848}, {0, fn_1_7848}};
+GXCullMode lbl_1_data_8C4 = GX_CULL_BACK;
+u8 lbl_1_data_8C8 = 1;
+static u32 previewStadiumCount = 7;
+static CompressedDiskRead previewAssets[21] = {
+    {0x0000040B, 0x40168A6C, 0x06CFD000, 0x000C69A8},
+    {0x0000040B, 0x401331E0, 0x06DC4000, 0x000B67C4},
+    {0x0000040B, 0x4011924C, 0x06E7A800, 0x000A5764},
+    {0x0000040B, 0x400FBAE0, 0x06F20000, 0x000BE038},
+    {0x0000040B, 0x400E5AC0, 0x06FDE800, 0x000B4FB8},
+    {0x0000040B, 0x40131200, 0x07093800, 0x000A317C},
+    {0x0000040B, 0x4011B660, 0x07137000, 0x000D0294},
+    {0x0000040B, 0x4011B660, 0x07137000, 0x000D0294},
+    {0x0000040B, 0x4011B660, 0x07137000, 0x000D0294},
+    {0x0000040B, 0x40141C60, 0x07207800, 0x000CE904},
+    {0x0000040B, 0x4013CA40, 0x072D6800, 0x000CA560},
+    {0x0000040B, 0x40141C60, 0x07207800, 0x000CE904},
+    {0x0000040B, 0x4016C138, 0x073A1000, 0x000ED41C},
+    {0x0000040B, 0x401157B8, 0x0748E800, 0x000CA83C},
+    {0x0000040B, 0x4016C138, 0x073A1000, 0x000ED41C},
+    {0x0000040B, 0x400EB1C0, 0x07559800, 0x000A3510},
+    {0x0000040B, 0x400EB1C0, 0x07559800, 0x000A3510},
+    {0x0000040B, 0x400EB1C0, 0x07559800, 0x000A3510},
+    {0x0000040B, 0x400D04E0, 0x075FD000, 0x00087390},
+    {0x0000040B, 0x400D04E0, 0x075FD000, 0x00087390},
+    {0x0000040B, 0x400D04E0, 0x075FD000, 0x00087390},
+};
+static u8 previewMipLevels = 3;
+static f32 previewMipScales[4] = {0.0625f, 0.25f, 0.5f, 1.0f};
+static f32 previewMipBias = 2.0f;
+static s32 previewMipFilter = 5;
+Vec lbl_1_data_A3C = {0.0f, 0.0f, -1.0f};
+Vec lbl_1_data_A48 = {0.0f, 0.0f, -1.0f};
+static f32 previewTransform[6] = {0.0f};
+static GXBool previewWarpEnabled = GX_TRUE;
+static GXBool signedWarpOffsets = GX_TRUE;
+static f32 warpMatrixScale = 1.0f;
+static Mtx23 warpMatrix = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f}};
+#pragma force_active reset
+#pragma explicit_zero_data off
+#pragma pool_data off
 
 // .text:0x00004E98 size:0x648
 void fn_1_4E98(void) {
@@ -24,12 +322,37 @@ void fn_1_5540(void) {
 }
 
 // .text:0x00005544 size:0x154
-void fn_1_5544(void) {
-    return;
+/* Use regular texture sampling when the preview disables indirect warping. */
+#pragma pool_data on
+void fn_1_5544(GXTevStageID stage, GXIndTexStageID indirectStage, GXIndTexMtxID matrix,
+               GXTexCoordID coords, GXTexMapID texture) {
+    u8 flags;
+    GXLoadTexObj(&lbl_1_bss_4E4.texture, texture);
+    flags = warpFlags;
+    if (flags) {
+        if (flags & 2) {
+            texture--;
+        }
+        if (flags & 4) {
+            coords--;
+        }
+        GXSetTevOrder(stage, coords, texture, GX_COLOR_NULL);
+        GXSetTevColorIn(stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn(stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    } else {
+        GXSetNumIndStages(1);
+        GXSetIndTexMtx(matrix, warpMatrix, warpMatrixScale);
+        GXSetIndTexOrder(indirectStage, coords, texture);
+        GXSetIndTexCoordScale(indirectStage, warpScaleS, warpScaleT);
+        GXSetTevIndWarp(stage, indirectStage, signedWarpOffsets, replaceWarpMode, matrix);
+    }
 }
 
+#pragma pool_data off
+
 // .text:0x00005698 size:0x28C
-extern GXTexObj lbl_1_bss_4E4;
 void C_MTXOrtho(Mtx44 matrix, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ);
 /* Draw the texture preview as a 256-pixel quad in an orthographic viewport. */
 void fn_1_5698(void) {
@@ -57,7 +380,7 @@ void fn_1_5698(void) {
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-    GXLoadTexObj(&lbl_1_bss_4E4, GX_TEXMAP0);
+    GXLoadTexObj(&lbl_1_bss_4E4.texture, GX_TEXMAP0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXWGFifo.f32 = 0.0f; GXWGFifo.f32 = 100.0f; GXWGFifo.f32 = 0.0f;
     GXWGFifo.u16 = 0; GXWGFifo.u16 = 0;
@@ -77,7 +400,6 @@ void fn_1_5924(void) {
 }
 
 // .text:0x00005AC0 size:0x590
-extern Vec lbl_1_data_A48;
 /* Build tiled spherical UV offsets with rotation restricted to the selected rectangular region. */
 void fn_1_5AC0(u16* pixels,s32 width,s32 height,f32 scale) {
     Mtx rotation;
@@ -166,6 +488,7 @@ void fn_1_6050(u16* pixels, s32 width, s32 height, f32 scale) {
 }
 
 // .text:0x00006578 size:0x14C
+#pragma pool_data on
 void fn_1_6578(GXTexObj* texture, u16* pixels, s32 width, s32 height) {
     s32 filter;
     f32* scale;
@@ -173,26 +496,27 @@ void fn_1_6578(GXTexObj* texture, u16* pixels, s32 width, s32 height) {
     s32 mipHeight = height;
     s32 offset = 0;
     s32 i;
-    ChallengeMipSettings* settings = &lbl_1_data_2A8;
-    if (settings->levels == 0) {
+    if (previewMipLevels == 0) {
         width /= 4;
         height /= 4;
         fn_1_6050(pixels, width, height, 1.0f);
         filter = 1;
     } else {
-        scale = settings->scales;
-        for (i = 0; i <= settings->levels; i++) {
+        scale = previewMipScales;
+        for (i = 0; i <= previewMipLevels; i++) {
             fn_1_6050(&pixels[offset], mipWidth, mipHeight, *scale);
             offset += mipWidth * mipHeight;
             mipWidth /= 2;
             mipHeight /= 2;
             scale++;
         }
-        filter = settings->filter;
+        filter = previewMipFilter;
     }
-    GXInitTexObj(texture, pixels, width, height, GX_TF_IA8, GX_REPEAT, GX_REPEAT, settings->levels);
-    GXInitTexObjLOD(texture, filter, GX_LINEAR, 0.0f, settings->levels, settings->bias, 0, 0, 0);
+    GXInitTexObj(texture, pixels, width, height, GX_TF_IA8, GX_REPEAT, GX_REPEAT, previewMipLevels);
+    GXInitTexObjLOD(texture, filter, GX_LINEAR, 0.0f, previewMipLevels, previewMipBias, 0, 0, 0);
 }
+
+#pragma pool_data off
 
 // .text:0x000066C4 size:0x184
 void fn_1_66C4(void) {
@@ -306,7 +630,7 @@ void fn_1_786C(void) {
 // .text:0x000078E4 size:0x7C
 void fn_1_78E4(void) {
     GXSetCopyClear(lbl_1_data_858, 0xFFFFFF);
-    if (lbl_1_bss_C4.cullNone != 0) {
+    if (lbl_1_bss_C4 != 0) {
         GXSetCullMode(GX_CULL_NONE);
     } else {
         GXSetCullMode(GX_CULL_BACK);
