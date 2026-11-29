@@ -1,0 +1,42 @@
+diff --git a/src/challenge/rep_74A0.c b/src/challenge/rep_74A0.c
+index 6c7d3e68..ec7a038c 100644
+--- a/src/challenge/rep_74A0.c
++++ b/src/challenge/rep_74A0.c
+@@ -519,8 +519,36 @@ void fn_1_1B0FC(void) {
+ }
+ 
+ // .text:0x0001B2C8 size:0x15C
++typedef struct ChallengeActorControl {
++    u8 _pad0[0x14];
++    u8 actor;
++} ChallengeActorControl;
++extern VecXYZ lbl_1_data_FB18;
++extern const f32 lbl_1_rodata_75CC;
++/* Use the sticks and triggers to move and turn the selected model. */
+ void fn_1_1B2C8(void) {
+-    return;
++    ChallengeActorControl* scene = (ChallengeActorControl*)lbl_803CC1B8;
++    AnimationStruct* actor = &g_hugeAnimStruct.fielderStructs[scene->actor];
++    f32 rz = lbl_1_data_FB18.z;
++    f32 ry = lbl_1_data_FB18.y;
++    f32 rx = lbl_1_data_FB18.x;
++    f32 z = actor->unk34.z;
++    f32 y = actor->unk34.y;
++    f32 x = actor->unk34.x;
++    x += (s8)lbl_803C77B8.axes.bytes[0] / lbl_1_rodata_75CC;
++    z += (s8)lbl_803C77B8.axes.bytes[1] / lbl_1_rodata_75CC;
++    y += (u32)lbl_803C77B8.axes.bytes[5] / lbl_1_rodata_75CC;
++    y -= (u32)lbl_803C77B8.axes.bytes[4] / lbl_1_rodata_75CC;
++    ry -= (s8)lbl_803C77B8.axes.bytes[2] / 512.0f;
++    rx -= (s8)lbl_803C77B8.axes.bytes[3] / 512.0f;
++    actor->unk34.x = x;
++    actor->unk34.y = y;
++    actor->unk34.z = z;
++    actor->unk40.x = rx;
++    actor->unk40.y = ry;
++    lbl_1_data_FB18.y = ry;
++    lbl_1_data_FB18.x = rx;
++    actor->unk40.z = rz;
+ }
+ 
+ // .text:0x0001B424 size:0x298
