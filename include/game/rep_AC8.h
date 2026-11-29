@@ -176,7 +176,7 @@ BOOL fn_3_3CB8C(s32 idx);
 void fn_3_3CCB0(s32 fielderIdx);
 void fn_3_3D304(s32 fielderIdx);
 void fn_3_3D6AC(s32 idx);
-s16 fn_3_3D7D4(s32 idx);
+s32 fn_3_3D7D4(s32 idx);
 void fn_3_3DB78(s32 fielderIdx);
 void fn_3_3E34C(s32 idx);
 void fn_3_3E468(void);

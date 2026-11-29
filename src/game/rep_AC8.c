@@ -3352,8 +3352,50 @@ finish:
 }
 
 // .text:0x0003D7D4 size:0x3A4 mapped:0x8067C868
-s16 fn_3_3D7D4(s32 idx) {
-    return 0;
+// Picks a backup spot (10 to 13) for a fielder from the side of the field it is on and which
+// base it is nearer to, moving to the neighbouring spot when another infielder holds spot 10.
+s32 fn_3_3D7D4(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    s32 spot;
+    s32 i;
+
+    if (f->pos[0] > 0.0f) {
+        if (f->unkA8[2] > f->unkA8[1]) {
+            spot = 10;
+        } else {
+            spot = 11;
+        }
+    } else if (f->unkA8[2] > f->unkA8[3]) {
+        spot = 13;
+    } else {
+        spot = 12;
+    }
+    if (spot == 10) {
+        for (i = 0; i < 6; i++) {
+            if (i != idx && g_Fielders[i].unk18C == 10) {
+                spot = 11;
+            }
+        }
+    } else if (spot == 11) {
+        for (i = 0; i < 6; i++) {
+            if (i != idx && g_Fielders[i].unk18C == 10) {
+                spot = 12;
+            }
+        }
+    } else if (spot == 12) {
+        for (i = 0; i < 6; i++) {
+            if (i != idx && g_Fielders[i].unk18C == 10) {
+                spot = 11;
+            }
+        }
+    } else if (spot == 13) {
+        for (i = 0; i < 6; i++) {
+            if (i != idx && g_Fielders[i].unk18C == 10) {
+                spot = 12;
+            }
+        }
+    }
+    return spot;
 }
 
 // .text:0x0003DB78 size:0x7D4 mapped:0x8067CC0C
