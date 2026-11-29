@@ -432,7 +432,8 @@ extern u32 lbl_803CBBF0;
 void challengeMapRelated(void);
 void fn_8001AAA4(void);
 void fn_8001AAF0(void);
-void fn_8001AB10(void);
+struct ShadowDrawSlot;
+void fn_8001AB10(struct ShadowDrawSlot* slot, Mtx camera);
 void fn_8001AF98(void);
 
 void fn_800B2C44(Gap8001196CActor* actor, u16 index, Vec* out); /* gap_800B117C.h (Gap800B117CObj) */
