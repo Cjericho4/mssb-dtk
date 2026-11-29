@@ -153,11 +153,25 @@ typedef struct Rep0610Ring {
 extern u8 lbl_1_bss_30B8;
 extern u8 lbl_1_bss_3214;
 extern u8 lbl_1_bss_3215;
-typedef struct Rep0610Items {
-    Rep0610Linked* linked;
-    DrawingSceneItem* item4;
-    DrawingSceneItem* item8;
-    u8 _padC[0x1C];
+typedef struct ChallengeSequenceTrack {
+    f32 time;
+    u8 _pad4[4];
+    u16 enabled;
+    u8 _padA[2];
+    u16 cursor;
+    u8 _padE[10];
+    u16 start;
+    u8 _pad1A[6];
+} ChallengeSequenceTrack;
+STATIC_ASSERT(sizeof(ChallengeSequenceTrack) == 0x20);
+typedef union Rep0610Items {
+    struct {
+        Rep0610Linked* linked;
+        DrawingSceneItem* item4;
+        DrawingSceneItem* item8;
+        u8 _padC[0x1C];
+    };
+    ChallengeSequenceTrack* activeTracks[6];
 } Rep0610Items;
 extern Rep0610Items lbl_1_bss_67B8;
 
@@ -232,7 +246,7 @@ typedef struct ChallengeAnimChoice {
     s16 value;
     s16 flags;
 } ChallengeAnimChoice;
-extern ChallengeAnimChoice lbl_1_bss_3218[9];
+extern ChallengeAnimChoice lbl_1_bss_3218[8];
 void fn_1_DE1C(void);
 void fn_1_DF14(void);
 void fn_1_E098(void);
