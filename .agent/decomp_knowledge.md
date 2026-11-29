@@ -622,3 +622,4 @@ registers, which the written-out body does not).
 * The animation dispatch table lbl_800FBDEC selects callback zero for IDs 0x1A, 0x1B, 0x30, 0x32, 0x33 and 0x34. Those are the six frame windows in fn_8004B284.
 * The bat preview camera at lbl_1_bss_471D8 includes the callback word at offset 0xD8. Its BSS extent ends at 0x472B4. The camera update fn_1_26D28 calls this field.
 * In fn_80049D8C the current and saved pregame option bytes are compared as signed values. MWCC emits the same sign extensions for the indexed and named fields.
+* In fn_1_1770C, keep the bounds passes, animation menu callbacks and projection commands in separate arrays. The original code indexes each array from its own base. Compare bytes and relocation targets when splitting the data.
