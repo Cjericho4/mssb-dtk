@@ -1948,7 +1948,95 @@ void fn_8001AB10(void) {
     return;
 }
 
+#include "Dolphin/GX/GXTransform.h"
+
+typedef struct ShadowView {
+    Mtx44 projection;
+    Mtx viewMtx;
+    Vec eye;
+    Vec target;
+    Vec up;
+} ShadowView;
+
+typedef struct ShadowCameraEntry {
+    Vec eye;
+    Vec up;
+    Vec target;
+    u8 _pad24[0x1c];
+    Mtx viewMtx;
+    u8 _pad70[0x70];
+} ShadowCameraEntry;
+
+s32 fn_8003A538(void);
+void DrawShadows(u8 enable);
+void fn_800BEC00(BOOL enable);
+s32 fn_8005268C(void);
+ShadowView* fn_80052734(s32 index);
+void fn_800BEBCC(u8 index, Vec direction);
+void fn_800BD1E8(s32 index);
+u8 GetDrawShadows(void);
+void fn_800BE09C(void* table, ShadowCameraEntry* entry);
+void fn_800BF058(void (*callback)(void));
+void fn_800BDFE0(void* table);
+void fn_8003A4C8(void);
+void fn_800BDEA0(void);
+void GXInvalidateTexAll(void);
+extern const f32 lbl_803CC4B8;
+extern void (*lbl_803CBBF4)(void);
+
 // .text:0x8001AF98 size:0x268
+/* Draw actor shadows with the scene camera, then restore the game's viewport. */
 void fn_8001AF98(void) {
-    return;
+    ShadowCameraEntry entry;
+    f32 projection[7];
+    f32 viewport[6];
+    Vec direction;
+    u32 left, top, width, height;
+    BOOL alternate = g_d_GameSettings.mode == 6;
+
+    if (g_hugeAnimStruct.shadowsActive && fn_8003A538() == 0) {
+        DrawShadows(g_hugeAnimStruct.drawShadows);
+    } else {
+        DrawShadows(0);
+        return;
+    }
+
+    GXGetProjectionv(projection);
+    GXGetViewportv(viewport);
+    GXGetScissor(&left, &top, &width, &height);
+    fn_800BEC00(alternate);
+    if (alternate) {
+        f32 magnitude;
+        ShadowView* view = fn_80052734(fn_8005268C());
+        PSVECSubtract(&view->eye, &view->target, &direction);
+        direction.y = 2.0f * -direction.y;
+        magnitude = PSVECMag(&direction);
+        if (magnitude != lbl_803CC4B8) {
+            PSVECNormalize(&direction, &direction);
+            fn_800BEBCC(0, direction);
+        }
+    } else {
+        fn_800BD1E8(0);
+    }
+
+    if (GetDrawShadows()) {
+        entry.eye = fn_80052734(0)->eye;
+        entry.target = fn_80052734(0)->target;
+        entry.up = fn_80052734(0)->up;
+        PSMTXCopy(fn_80052734(0)->viewMtx, entry.viewMtx);
+        fn_800BE09C(g_hugeAnimStruct.actorEntries, &entry);
+        fn_800BF058(fn_8001AB10);
+        fn_800BDFE0(g_hugeAnimStruct.actorEntries);
+        if (g_hugeAnimStruct.unk308C != NULL) g_hugeAnimStruct.unk308C();
+        if (alternate) fn_8003A4C8();
+        else fn_800BDEA0();
+    }
+    if (lbl_803CBBF4 != NULL) {
+        lbl_803CBBF4();
+        lbl_803CBBF4 = NULL;
+    }
+    GXSetScissor(left, top, width, height);
+    GXSetViewportv(viewport);
+    GXSetProjectionv(projection);
+    GXInvalidateTexAll();
 }

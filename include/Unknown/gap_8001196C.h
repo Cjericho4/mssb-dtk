@@ -326,8 +326,10 @@ typedef struct Gap8001196CAnimTable {
     /* 0x3082 */ u8 unk_0x3082;
     u8 _pad3083[2];
     /* 0x3085 */ u8 numLights;
-    u8 _pad3086[0x308C - 0x3086];
-    /* 0x308C */ void* unk308C;              /* set by fn_8001B214, cleared by fn_8001B200 */
+    u8 drawShadows;
+    u8 shadowsActive;
+    u8 _pad3088[4];
+    /* 0x308C */ void (*unk308C)(void);              /* set by fn_8001B214, cleared by fn_8001B200 */
 } Gap8001196CAnimTable;
 typedef struct Gap8001196CGameSettings {
     u8 _pad0[6];
