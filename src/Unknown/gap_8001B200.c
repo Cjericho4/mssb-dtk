@@ -714,8 +714,48 @@ void fn_8001DD58(Gap8001B200DrawActor* actor, s32 view, void* camera, u8 numLigh
 }
 
 // .text:0x8001DEA4 size:0x234
-void fn_8001DEA4(void) {
-    return;
+// Runs the record's callback, then draws its actor in `view` with the record's lights.
+void fn_8001DEA4(Gap8001196CActorRecord* record, s32 view, void* camera) {
+    Gap8001B200DrawActor* actor = (Gap8001B200DrawActor*)record->slot.actor;
+
+    if (record->slot.callback != NULL) {
+        record->slot.callback((struct Gap8001E460Object*)record);
+    }
+    switch (record->numLights) {
+        case 0:
+            fn_8001DD58(actor, view, camera, 0);
+            break;
+        case 1:
+            fn_8001DD58(actor, view, camera, 1, record->lights[0]);
+            break;
+        case 2:
+            fn_8001DD58(actor, view, camera, 2, record->lights[0], record->lights[1]);
+            break;
+        case 3:
+            fn_8001DD58(actor, view, camera, 3, record->lights[0], record->lights[1], record->lights[2]);
+            break;
+        case 4:
+            fn_8001DD58(actor, view, camera, 4, record->lights[0], record->lights[1], record->lights[2],
+                        record->lights[3]);
+            break;
+        case 5:
+            fn_8001DD58(actor, view, camera, 5, record->lights[0], record->lights[1], record->lights[2],
+                        record->lights[3], record->lights[4]);
+            break;
+        case 6:
+            fn_8001DD58(actor, view, camera, 6, record->lights[0], record->lights[1], record->lights[2],
+                        record->lights[3], record->lights[4], record->lights[5]);
+            break;
+        case 7:
+            fn_8001DD58(actor, view, camera, 7, record->lights[0], record->lights[1], record->lights[2],
+                        record->lights[3], record->lights[4], record->lights[5], record->lights[6]);
+            break;
+        case 8:
+            fn_8001DD58(actor, view, camera, 8, record->lights[0], record->lights[1], record->lights[2],
+                        record->lights[3], record->lights[4], record->lights[5], record->lights[6],
+                        record->lights[7]);
+            break;
+    }
 }
 
 // .text:0x8001E0D8 size:0x388
