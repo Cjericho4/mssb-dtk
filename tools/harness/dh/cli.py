@@ -193,7 +193,8 @@ def cmd_gate(a):
 def cmd_status(a):
     cfg, state = _ctx()
     integ = cfg["integration_branch"]
-    head = common.git(["rev-parse", "--short", integ], cwd=cfg["base_checkout"], check=False)
+    head = common.git(["rev-parse", "--short", "--verify", "--quiet", "refs/heads/" + integ],
+                      cwd=cfg["base_checkout"], check=False)
     base = common.read_json(os.path.join(state, "baseline.json")) or {}
     cl = claims.all_claims(state)
     me = a.agent
