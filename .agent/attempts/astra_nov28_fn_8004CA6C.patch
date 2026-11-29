@@ -1,0 +1,60 @@
+fn_8004CA6C — Reads A/B and horizontal movement, controls the timed response and returns the menu result. Ten native instruction differences remain.
+Base: c5005916
+
+diff --git a/include/Unknown/gap_8004CA48.h b/include/Unknown/gap_8004CA48.h
+--- a/include/Unknown/gap_8004CA48.h
++++ b/include/Unknown/gap_8004CA48.h
+@@ -47,6 +47,9 @@
+ extern Gap8004CA48State lbl_803C5F74;
+
+ void fn_8004CA48(s16 a, s16 b, s16 c, s16 d);
++extern u8 lbl_800EFBA4[];
++extern s32 lbl_803CB874, lbl_803CB878;
++u32 sndFXStartEx(u16 effect, u8 volume, u8 pan, u32 studio);
+ s32 fn_8004CA6C(s32 buttons);
+ void fn_8004CC18(void);
+ void fn_8004CC2C(void);
+diff --git a/src/Unknown/gap_8004CA48.c b/src/Unknown/gap_8004CA48.c
+--- a/src/Unknown/gap_8004CA48.c
++++ b/src/Unknown/gap_8004CA48.c
+@@ -10,7 +10,38 @@
+ }
+
+ // .text:0x8004CA6C size:0x1AC
++/* Interpret the selection buttons and automatically confirm when the idle timer expires. */
+ s32 fn_8004CA6C(s32 buttons) {
++    BOOL timedOut;
++    u16 keys;
++    if (lbl_803C5F74.mode == 4) {
++        return lbl_803C5F74.unk2 == 0 ? 3 : 4;
++    } else if (lbl_803C5F74.mode == 2) {
++        keys = (u16)buttons;
++        if (keys != 0) lbl_803CB874 = lbl_803CB878;
++        if (lbl_803CB874 > 0) --lbl_803CB874;
++        timedOut = lbl_803CB874 == 0;
++        if (timedOut) keys |= 0x100;
++        if (keys & 0x100) {
++            if (!timedOut) sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
++            if (lbl_803C5F74.unk2 == 0) return 1;
++            return 2;
++        }
++        if (keys & 0x200) {
++            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
++            if (lbl_803C5F74.unk2 == 0) {
++                lbl_803C5F74.unk2 = 1;
++            } else {
++                return 2;
++            }
++        } else if ((keys & 1) && lbl_803C5F74.unk2 == 1) {
++            lbl_803C5F74.unk2 = 0;
++            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
++        } else if ((keys & 2) && lbl_803C5F74.unk2 == 0) {
++            lbl_803C5F74.unk2 = 1;
++            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
++        }
++    }
+     return 0;
+ }
+
+
+End of draft.

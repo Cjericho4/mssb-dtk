@@ -1,0 +1,102 @@
+fn_8001F228 — Resets all 13 animation slots, the shared and per-slot bank pointers, shadow state, and the actor callback. The remaining instruction differences are in the region where the engine clears overlapping bank windows.
+Base: c5005916
+
+diff --git a/include/Unknown/gap_8001E460.h b/include/Unknown/gap_8001E460.h
+--- a/include/Unknown/gap_8001E460.h
++++ b/include/Unknown/gap_8001E460.h
+@@ -223,17 +223,37 @@
+     /* 0x34 */ Gap8001E460ActorSlot slots[1];
+ } Gap8001E460ActorBlock;
+ typedef struct Gap8001E460HugeAnim {
+-    u8 _pad0[0x60];
++    u32 word0;
++    u32 layout, geo;
++    void* resources[21];
+     /* 0x0060 */ Gap8001E460ActorBlock* actorBlock;
+-    u8 _pad64[0xC04 - 0x64];
++    void* banks[4];
++    u8 _pad74[0xC04 - 0x74];
+     /* 0x0C04 */ Gap8001E460Anim slots[13];
+     /* 0x2C50 */ Gap8001E460Anim* slotPtrs[13];
+-    u8 _pad2C84[0x2D90 - 0x2C84];
++    void* aramBlob;
++    u8* allocatedAnimBanks;
++    u8* bodyBufferPool;
++    u8 _pad2C90[0x1C];
++    u32 slotStates[16];
++    u32 bankStates[31]; /* Four overlapping 16-word windows, five words apart. */
++    u8 _pad2D68[2];
++    s8 slotOwner[13];
++    u8 _pad2D77[0x2D90 - 0x2D77];
+     /* 0x2D90 */ Gap8001E460StadiumObj* stadiumObjs; /* hugeAnimStruct.starAnimRelated */
+-    u8 _pad2D94[0x3078 - 0x2D94];
++    Gap8001E460StadiumObj* extraObjs;
++    u32 word2D98, word2D9C;
++    u8 _pad2DA0[0x3078 - 0x2DA0];
+     /* 0x3078 */ u16 unk3078;
+     /* 0x307A */ u8 mode;
++    u8 _pad307B;
++    u8 flag307C;
++    u8 _pad307D[8];
++    u8 numLights, drawShadows, shadowsActive;
++    u8 _pad3088[4];
++    void (*update)(void);
+ } Gap8001E460HugeAnim;
++void DrawShadows(u8 enable);
+ extern Gap8001E460HugeAnim g_hugeAnimStruct;
+ void C_MTXFrustum(Mtx44 matrix, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ);
+ typedef struct Gap8001E460Camera { Mtx44 projection; Mtx view; } Gap8001E460Camera;
+diff --git a/src/Unknown/gap_8001E460.c b/src/Unknown/gap_8001E460.c
+--- a/src/Unknown/gap_8001E460.c
++++ b/src/Unknown/gap_8001E460.c
+@@ -2076,8 +2076,47 @@
+ }
+
+ // .text:0x8001F228 size:0x298
++/* Clear loaded objects and assignments across the model slots, then turn off shadows. */
+ void fn_8001F228(void) {
+-    return;
++    s32 i;
++    g_hugeAnimStruct.mode = 0;
++    g_hugeAnimStruct.layout = 0;
++    g_hugeAnimStruct.geo = 0;
++    for (i = 0; i < 21; i++) {
++        g_hugeAnimStruct.resources[i] = NULL;
++    }
++    g_hugeAnimStruct.actorBlock = NULL;
++    g_hugeAnimStruct.banks[0] = NULL;
++    g_hugeAnimStruct.banks[1] = NULL;
++    g_hugeAnimStruct.banks[2] = NULL;
++    g_hugeAnimStruct.banks[3] = NULL;
++    for (i = 0; i < 13; i++) {
++        g_hugeAnimStruct.slots[i].unk25C = 0;
++        g_hugeAnimStruct.slotPtrs[i] = NULL;
++    }
++    g_hugeAnimStruct.aramBlob = NULL;
++    g_hugeAnimStruct.allocatedAnimBanks = NULL;
++    g_hugeAnimStruct.bodyBufferPool = NULL;
++    for (i = 0; i < 16; i++) {
++        s32 bank;
++        g_hugeAnimStruct.slotStates[i] = 0;
++        for (bank = 0; bank < 4; bank++) {
++            g_hugeAnimStruct.bankStates[bank * 5 + i] = 0;
++        }
++    }
++    for (i = 0; i < 13; i++) {
++        g_hugeAnimStruct.slotOwner[i] = -1;
++    }
++    g_hugeAnimStruct.stadiumObjs = NULL;
++    g_hugeAnimStruct.extraObjs = NULL;
++    g_hugeAnimStruct.word2D98 = 0;
++    g_hugeAnimStruct.word2D9C = 0;
++    g_hugeAnimStruct.flag307C = 0;
++    g_hugeAnimStruct.numLights = 0;
++    g_hugeAnimStruct.update = NULL;
++    g_hugeAnimStruct.shadowsActive = 0;
++    g_hugeAnimStruct.drawShadows = 0;
++    DrawShadows(0);
+ }
+
+ // .text:0x8001F4C0 size:0x128
+
+End of draft.
