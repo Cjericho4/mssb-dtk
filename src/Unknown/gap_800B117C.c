@@ -472,8 +472,109 @@ void fn_800B3A78(GameActor* actor, Mtx viewMtx, u8 lightCount, ...) {
 }
 
 // .text:0x800B3C04 size:0x31C
-void fn_800B3C04(void) {
-    return;
+/* Test the skinned mesh and visible bone meshes against the camera volume. */
+u8 fn_800B3C04(s32 mode, GameActor* actor, Mtx view) {
+    Vec corners[8];
+    Mtx transform;
+    Vec origin;
+    Gap800B117CCulledDisplay* display;
+    ActBone* bone;
+    u8 visibility;
+
+    visibility = 0;
+    bone = (ActBone*)actor->drawPriorityList.Head;
+    origin = lbl_800E7D28;
+
+    if (actor->skinObject != NULL) {
+        PSMTXCopy(actor->forwardMtxArray[actor->unk84], transform);
+        PSMTXMultVec(transform, &origin, &origin);
+        PSMTXConcat(view, transform, transform);
+        display = (Gap800B117CCulledDisplay*)actor->skinObject;
+        corners[0].x = 1.2f * display->x1;
+        corners[0].y = display->y1 - origin.y;
+        corners[0].z = 1.2f * display->z0;
+        corners[1].x = 1.2f * display->x0;
+        corners[1].y = display->y1 - origin.y;
+        corners[1].z = 1.2f * display->z0;
+        corners[2].x = 1.2f * display->x0;
+        corners[2].y = display->y1 - origin.y;
+        corners[2].z = 1.2f * display->z1;
+        corners[3].x = 1.2f * display->x1;
+        corners[3].y = display->y1 - origin.y;
+        corners[3].z = 1.2f * display->z1;
+        corners[4].x = 1.2f * display->x1;
+        corners[4].y = display->y0 - origin.y;
+        corners[4].z = 1.2f * display->z0;
+        corners[5].x = 1.2f * display->x0;
+        corners[5].y = display->y0 - origin.y;
+        corners[5].z = 1.2f * display->z0;
+        corners[6].x = 1.2f * display->x0;
+        corners[6].y = display->y0 - origin.y;
+        corners[6].z = 1.2f * display->z1;
+        corners[7].x = 1.2f * display->x1;
+        corners[7].y = display->y0 - origin.y;
+        corners[7].z = 1.2f * display->z1;
+        if (fn_800B7D3C(mode, corners, transform)) {
+            if (actor->unk98 & 0x24) fn_800BEA04(origin);
+            return 3;
+        }
+        corners[0].x = -2.0f;
+        corners[0].z = 2.0f;
+        corners[1].x = 2.0f;
+        corners[1].z = 2.0f;
+        corners[2].x = 2.0f;
+        corners[2].z = -2.0f;
+        corners[3].x = -2.0f;
+        corners[3].z = -2.0f;
+        corners[4].x = -2.0f;
+        corners[4].z = 2.0f;
+        corners[5].x = 2.0f;
+        corners[5].z = 2.0f;
+        corners[6].x = 2.0f;
+        corners[6].z = -2.0f;
+        corners[7].x = -2.0f;
+        corners[7].z = -2.0f;
+        if (fn_800B7D3C(mode, corners, transform)) visibility = 2;
+    }
+    for (; bone != NULL; bone = (ActBone*)bone->drawPriorityLink.Next) {
+        display = (Gap800B117CCulledDisplay*)bone->dispObj;
+        if (display != NULL) {
+            corners[0].x = display->x1;
+            corners[0].y = display->y1;
+            corners[0].z = display->z0;
+            corners[1].x = display->x0;
+            corners[1].y = display->y1;
+            corners[1].z = display->z0;
+            corners[2].x = display->x0;
+            corners[2].y = display->y1;
+            corners[2].z = display->z1;
+            corners[3].x = display->x1;
+            corners[3].y = display->y1;
+            corners[3].z = display->z1;
+            corners[4].x = display->x1;
+            corners[4].y = display->y0;
+            corners[4].z = display->z0;
+            corners[5].x = display->x0;
+            corners[5].y = display->y0;
+            corners[5].z = display->z0;
+            corners[6].x = display->x0;
+            corners[6].y = display->y0;
+            corners[6].z = display->z1;
+            corners[7].x = display->x1;
+            corners[7].y = display->y0;
+            corners[7].z = display->z1;
+            PSMTXConcat(view, display->model, transform);
+            if (fn_800B7D3C(mode, corners, transform)) {
+                if (actor->unk98 & 0x24) {
+                    PSMTXMultVec(display->model, &origin, &origin);
+                    fn_800BEA04(origin);
+                }
+                return 3;
+            }
+        }
+    }
+    if (visibility && (actor->unk98 & 4)) fn_800BEA04(origin);
+    return visibility;
 }
 
 // .text:0x800B3F20 size:0x128
