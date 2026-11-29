@@ -1050,6 +1050,13 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
       `i = 1` hoisted above the clears (98.06), the chain as `i = count = 1` (87.30), maxSize declared before i (same).
   This is the function that blocks the HA_SLOTS.flags s8 lead: its record loop does not tolerate s8 stores in any form tried.
 
+## somethingFileHandlingLoadingRelated [O1 re-pass] (95.51%, unchanged)
+  The remaining difference: the target stores the three archive pointers to sources[0] and then reloads them from memory
+  (lwz 0x2DA0 / 0x2DA4 / 0x2DA8) before the calls; ours forwards the stored values (two `mr`s, 4 bytes short).
+  tried, no gain: the stores through a (void**) / (u32*) view of sources[0] or a 3-pass loop (95.43 local, same as baseline),
+      the stores or the loads through a PMModelSource* local (same), volatile reloads (94.62, 700 bytes: the loads move up).
+  None of the step-5 levers (s8 markers, objects[i] views, single-exit inlines, declaration order, int parameters) applies here.
+
 ## Findings
 - [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,
   fn_80017098 98.15 -> 98.50, but fn_8001A3FC 98.61 -> 95.07 (its 0xFF stores do become `li -1` as in the target, yet the register
