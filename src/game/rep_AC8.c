@@ -14,6 +14,10 @@
 
 extern s16 lbl_3_bss_16C;
 
+static inline s32 angleGap(s32 a, s32 b) {
+    return __abs(a - b);
+}
+
 static inline void setFielderReadyAction(s32 idx, s32 action) {
     Fielder* f = &g_Fielders[idx];
     f->unk1D3 = action;
@@ -2002,8 +2006,50 @@ void fn_3_329A4(void) {
 }
 
 // .text:0x00033088 size:0x3D0 mapped:0x8067211C
+// Chooses the second chaser for a ball hit to the outfield: the centre fielder (7) or the
+// corner outfielder on the ball's side, whichever can reach the ball's path and gets there
+// first; with neither able to, the one closer in angle (the corner needs a 0x60 margin).
 void fn_3_33088(void) {
-    return;
+    Fielder* fielders = g_Fielders;
+    s32 angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+                           g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
+    s32 corner = 6;
+    Fielder* c;
+    s32 centerGap;
+
+    if (angle < g_Fielders[7].unk182) {
+        corner = 8;
+    }
+    c = &g_Fielders[corner];
+    if (fielders[7].unk1DD == 1 && c->unk1DD == 1) {
+        if (fielders[7].unk1DB == 0 && c->unk1DB == 0 && fielders[7].unk186 == c->unk186) {
+            if (dolsqrtf2((g_Ball.physicsSubstruct.futureCoordsAndDist[fielders[7].unk186].pos.x - fielders[7].pos[0]) *
+                              (g_Ball.physicsSubstruct.futureCoordsAndDist[fielders[7].unk186].pos.x - fielders[7].pos[0]) +
+                          (g_Ball.physicsSubstruct.futureCoordsAndDist[fielders[7].unk186].pos.z - fielders[7].pos[2]) *
+                              (g_Ball.physicsSubstruct.futureCoordsAndDist[fielders[7].unk186].pos.z - fielders[7].pos[2])) <
+                dolsqrtf2((g_Ball.physicsSubstruct.futureCoordsAndDist[c->unk186].pos.x - c->pos[0]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[c->unk186].pos.x - c->pos[0]) +
+                          (g_Ball.physicsSubstruct.futureCoordsAndDist[c->unk186].pos.z - c->pos[2]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[c->unk186].pos.z - c->pos[2]))) {
+                g_FieldingLogic.unkB2 = 7;
+            } else {
+                g_FieldingLogic.unkB2 = corner;
+            }
+        } else if (fielders[7].unk186 <= c->unk186) {
+            g_FieldingLogic.unkB2 = 7;
+        } else {
+            g_FieldingLogic.unkB2 = corner;
+        }
+    } else if (fielders[7].unk1DD == 1) {
+        g_FieldingLogic.unkB2 = 7;
+    } else if (c->unk1DD == 1) {
+        g_FieldingLogic.unkB2 = corner;
+    } else {
+        centerGap = angleGap(angle, fielders[7].unk182);
+        if (centerGap < __abs(angle - c->unk182) + 0x60) {
+            g_FieldingLogic.unkB2 = 7;
+        } else {
+            g_FieldingLogic.unkB2 = corner;
+        }
+    }
 }
 
 // .text:0x00033458 size:0x94 mapped:0x806724EC
@@ -2090,9 +2136,6 @@ void fn_3_34450(void) {
 }
 
 // .text:0x00034A40 size:0x12E8 mapped:0x80673AD4
-static inline s32 angleGap(s32 a, s32 b) {
-    return __abs(a - b);
-}
 
 void fn_3_34A40(s32 idx) {
     Fielder* f = &g_Fielders[idx];
