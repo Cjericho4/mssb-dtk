@@ -624,7 +624,6 @@ s32 fn_3_27FF4(s32 idx) {
     VecSrcDst ray;
     CollisionStruct hit;
     f32 len;
-    f32 y;
 
     /* Non-matching: registers only (6 lines). The target holds pos[0] in f3 and the negated ray
      * height in f4; this gives them swapped. Tried: plain field stores, the chained y store, dst
@@ -632,12 +631,12 @@ s32 fn_3_27FF4(s32 idx) {
     if ((0.0f == f->unk38 && 0.0f == f->unk3C) || f->unk19A < 0) {
         return 0;
     }
-    y = -lbl_3_data_4930[29];
     ray.src.x = f->pos[0];
-    ray.src.y = ray.dst.y = y;
+    ray.dst.y = -lbl_3_data_4930[29];
+    ray.src.y = -lbl_3_data_4930[29];
     ray.src.z = f->pos[2];
-    ray.dst.x = f->unk38 * lbl_3_data_4930[28] + ray.src.x;
-    ray.dst.z = f->unk3C * lbl_3_data_4930[28] + ray.src.z;
+    ray.dst.x = f->unk38 * lbl_3_data_4930[28] + f->pos[0];
+    ray.dst.z = f->unk3C * lbl_3_data_4930[28] + f->pos[2];
     if ((checkCollision(&ray, &hit, 0, 0) & 0x7F) != BALL_COLLISION_TYPE_WALL) {
         return 0;
     }
@@ -1420,9 +1419,10 @@ s32 fn_3_30214(s32 idx) {
      * for the height and reach, locals for x / z (those take f4 / f5), an aggregate initialiser
      * (not accepted by the compiler). Fixing one should fix both. */
     ray.src.x = f->pos[0];
-    ray.src.y = ray.dst.y = -0.5f;
+    ray.src.y = -0.5f;
     ray.src.z = f->pos[2];
     ray.dst.x = f->unk38 * lbl_3_data_4930[15] + f->pos[0];
+    ray.dst.y = -0.5f;
     ray.dst.z = f->unk3C * lbl_3_data_4930[15] + f->pos[2];
     if ((checkCollision(&ray, &hit, 0, 0) & 0x7F) != BALL_COLLISION_TYPE_WALL) {
         return 0;
