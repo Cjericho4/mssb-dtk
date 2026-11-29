@@ -108,6 +108,7 @@ typedef struct Gap8001E460Sound {
     /* 0x396 */ u8 soundMode;
     /* 0x397 */ u8 unk397;
     /* 0x398 */ u8 unk398;
+    /* 0x399 */ u8 fixedBank;
 } Gap8001E460Sound;
 extern Gap8001E460Sound lbl_800EF808;
 typedef struct Gap8001E460Settings {
@@ -293,11 +294,16 @@ extern Gap8001E460Entry lbl_800EF508[48];
 void fn_80022CB4(Gap8001E460Entry* entry, s32 a, s32 b, s32 c, Gap8001E460LoadCallback cb, Gap8001E460Load* load);
 void fn_800215F8(Gap8001E460Load* load);
 void fn_80021650(s32 unused, struct Gap8001E460Resource* resource, Gap8001E460Load* load);
+typedef struct Gap8001E460Decompressor { u8 _pad0[0x366]; u8 busy; } Gap8001E460Decompressor;
+extern Gap8001E460Decompressor gDataDecompressorValues;
 typedef struct Gap8001E460Task {
-    u8 _pad0[0x14];
-    /* 0x14 */ s32 unk14;
+    u8 _pad0[0xC];
+    Gap8001E460LoadSub* parent;
+    u8 _pad10[4];
+    /* 0x14 */ union { s32 unk14; s32 (*activate)(u8* progress); };
     /* 0x18 */ u8 unk18;
     /* 0x19 */ u8 unk19;
+    u8 progress;
 } Gap8001E460Task;
 typedef struct Gap8001E460QueueNode {
     /* 0x00 */ void (*callback)(void);
