@@ -100,13 +100,69 @@ void fn_8002B014(void) {
 }
 
 // .text:0x8002B400 size:0x3F8
-void fn_8002B400(void) {
+/* The original ring initializer stays out of line at this call site. */
+#pragma dont_inline on
+void fn_8002B400(Gap80027918DoubleEmitter* emitter, Gap80027918RingParams* params, Gap80027918Vec* position) {
     return;
 }
+#pragma dont_inline reset
 
 // .text:0x8002B7F8 size:0x48C
-void fn_8002B7F8(void) {
-    return;
+void fn_8002B7F8(Gap80027918Vec* position, Gap80027918RingParams* params, u8 useBillboards) {
+    Gap80032038PoolSlot floorStorage;
+    Gap80032038PoolSlot billboardStorage;
+    Gap80027918DoubleEmitter* existing;
+    Gap80027918DoubleEmitter* batch;
+    Gap80032038Obj* added;
+    Gap80032038Chain* tail;
+
+    if (g_d_GameSettings.disableEffects) return;
+    existing = (Gap80027918DoubleEmitter*)findParticleObject(14);
+    if (existing != NULL) {
+        added = takeParticleChain((Gap80032038Obj*)&floorStorage, params->floorCount, TRUE);
+        if (added == NULL) return;
+        batch = (Gap80027918DoubleEmitter*)added;
+        if (useBillboards && params->count != 0) {
+            added = takeParticleChain((Gap80032038Obj*)&billboardStorage, params->count, TRUE);
+            if (added == NULL) {
+                batch->billboards = NULL;
+                batch->billboardCount = 0;
+            } else {
+                batch->billboards = added->chain;
+                batch->billboardCount = added->count;
+            }
+        } else {
+            batch->billboards = NULL;
+            batch->billboardCount = 0;
+        }
+        fn_8002B400(batch, params, position);
+        tail = existing->obj.chain;
+        while (tail->next != NULL) tail = tail->next;
+        tail->next = batch->obj.chain;
+        existing->obj.count += params->floorCount;
+        tail = existing->billboards;
+        if (tail != NULL) {
+            while (tail->next != NULL) tail = tail->next;
+            tail->next = batch->billboards;
+        } else {
+            existing->billboards = batch->billboards;
+        }
+        existing->billboardCount += batch->billboardCount;
+    } else {
+        batch = (Gap80027918DoubleEmitter*)createParticleObject(fn_8002B014, 128, 0, params->floorCount, TRUE, 14);
+        if (batch == NULL) return;
+        batch->obj.resource = params->resource;
+        if (useBillboards) {
+            added = takeParticleChain((Gap80032038Obj*)&floorStorage, params->count, TRUE);
+            if (added == NULL) return;
+            batch->billboards = added->chain;
+            batch->billboardCount = params->count;
+        } else {
+            batch->billboards = NULL;
+            batch->billboardCount = 0;
+        }
+        fn_8002B400(batch, params, position);
+    }
 }
 
 // .text:0x8002BC84 size:0x64C
