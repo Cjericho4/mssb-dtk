@@ -638,8 +638,37 @@ void fn_2_272BC(DrawingSceneStruct* scene, Rep0788Item* item) {
 }
 
 // .text:0x000272E8 size:0x1B4
-void fn_2_272E8(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_272E8(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002749C size:0x1C4
@@ -658,8 +687,34 @@ void fn_2_27824(void) {
 }
 
 // .text:0x000279F4 size:0x188
-void fn_2_279F4(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and in state 5
+// stops and hides it after a 3-frame countdown.
+void fn_2_279F4(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 3;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00027B7C size:0x210
@@ -692,8 +747,37 @@ void fn_2_27D8C(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00027EDC size:0x1B4
-void fn_2_27EDC(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_27EDC(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00028090 size:0x194
@@ -752,8 +836,37 @@ void fn_2_284B0(void) {
 }
 
 // .text:0x00028794 size:0x1B4
-void fn_2_28794(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_28794(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00028948 size:0x3DC
@@ -831,8 +944,37 @@ void fn_2_29F18(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x0002A068 size:0x1B4
-void fn_2_2A068(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_2A068(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002A21C size:0x11C
@@ -882,13 +1024,75 @@ void fn_2_2AEDC(void) {
 }
 
 // .text:0x0002B064 size:0x1EC
-void fn_2_2B064(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0 or 10 frames pass,
+// then hides it.
+void fn_2_2B064(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->timer = 9;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0 || slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002B250 size:0x1EC
-void fn_2_2B250(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0 or 10 frames pass,
+// then hides it.
+void fn_2_2B250(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->timer = 9;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0 || slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002B43C size:0x218
@@ -980,8 +1184,37 @@ void fn_2_2C378(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x0002C4E4 size:0x1B4
-void fn_2_2C4E4(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_2C4E4(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002C698 size:0x1C8
@@ -1005,8 +1238,37 @@ void fn_2_2CBCC(void) {
 }
 
 // .text:0x0002CDA4 size:0x1B4
-void fn_2_2CDA4(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_2CDA4(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002CF58 size:0x17C
@@ -1116,8 +1378,37 @@ void fn_2_2DE78(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x0002DFC8 size:0x1B4
-void fn_2_2DFC8(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_2DFC8(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002E17C size:0x11C
@@ -1142,8 +1433,37 @@ void fn_2_2E17C(DrawingSceneStruct* scene, Rep0788Item* item) {
 }
 
 // .text:0x0002E298 size:0x1B4
-void fn_2_2E298(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_2E298(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002E44C size:0x17C
@@ -1375,8 +1695,37 @@ void fn_2_30EF8(void) {
 }
 
 // .text:0x0003109C size:0x1B4
-void fn_2_3109C(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_3109C(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00031250 size:0x134
@@ -1405,8 +1754,37 @@ void fn_2_31250(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00031384 size:0x1B4
-void fn_2_31384(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_31384(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00031538 size:0x1C0
@@ -1415,8 +1793,34 @@ void fn_2_31538(void) {
 }
 
 // .text:0x000316F8 size:0x188
-void fn_2_316F8(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and in state 5
+// stops and hides it after a 3-frame countdown.
+void fn_2_316F8(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 3;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00031880 size:0x210
@@ -1449,8 +1853,37 @@ void fn_2_31A90(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00031BE0 size:0x1B4
-void fn_2_31BE0(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_31BE0(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00031D94 size:0x1BC
@@ -1459,8 +1892,34 @@ void fn_2_31D94(void) {
 }
 
 // .text:0x00031F50 size:0x188
-void fn_2_31F50(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and in state 5
+// stops and hides it after a 3-frame countdown.
+void fn_2_31F50(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 3;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x000320D8 size:0x20C
@@ -1493,8 +1952,37 @@ void fn_2_322E4(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00032434 size:0x1B4
-void fn_2_32434(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_32434(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x000325E8 size:0x1EC
@@ -1522,8 +2010,37 @@ void fn_2_327D4(DrawingSceneStruct* scene, Rep0788Item* item) {
 }
 
 // .text:0x000328C4 size:0x1B4
-void fn_2_328C4(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_328C4(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00032A78 size:0x1EC
@@ -1551,8 +2068,37 @@ void fn_2_32C64(DrawingSceneStruct* scene, Rep0788Item* item) {
 }
 
 // .text:0x00032D54 size:0x1B4
-void fn_2_32D54(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_32D54(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00032F08 size:0x2C0
@@ -1586,8 +2132,37 @@ void fn_2_33614(DrawingSceneStruct* scene, Rep0788Item* item) {
 }
 
 // .text:0x00033720 size:0x1B4
-void fn_2_33720(void) {
-    return;
+// Slot state machine: hides the slot's object (state 0), shows it (state 2), and from state 5
+// plays it out (mode 4), stops it once the upper half of field_0x5C reaches 0, then hides it.
+void fn_2_33720(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+        slot->state = 0x25;
+        break;
+    case 5:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 4;
+        slot->state = 6;
+        break;
+    case 6:
+        if ((lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C >> 16) == 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 0;
+            slot->state = 7;
+        }
+        break;
+    case 7:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x000338D4 size:0x59C

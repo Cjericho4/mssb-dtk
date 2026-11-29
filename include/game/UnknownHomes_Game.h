@@ -897,7 +897,8 @@ typedef struct _InputStruct {
     /*0x0B*/ s8 up_down;
     /*0x0C*/ s8 rightTriggerDistance;
     /*0x0D*/ s8 leftTriggerDistance;
-    /*0x0E*/ s16 _0E; // padding
+    /*0x0E*/ u8 unk_0xE; // cleared each frame by fn_3_6D304
+    /*0x0F*/ u8 _padF;
 } InputStruct;        // size: 0x10
 
 typedef enum _PRACTICE_TYPE {

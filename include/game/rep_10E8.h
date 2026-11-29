@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-void fn_3_6CD88(void);
+void fn_3_6CD88(s32 controller);
 void fn_3_6D304(void);
 
 #endif // !__GAME_rep_10E8_H_

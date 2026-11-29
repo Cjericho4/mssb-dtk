@@ -224,6 +224,8 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_3_7D2E0 | CW hoists g_Stats.unk40 load above replay-frame stores (target reloads after); inline-helper and indexing variants didn't block it |
 | fn_3_7D39C | byte-identical twin of fn_3_7D2E0 (same target asm). A two-iteration loop over `u8 unk3F[2]` (s32 or u32 index) gets the reload-after-stores order right (29 differing lines instead of 48) but reads the port through an incremented pointer and `lha 0(in)` where the target has `lbz 0x40(stats)` and `lhax`; u8/s16 index is worse. Left as a stub |
 | fn_3_15B494 | practice start-up switch; only case 3 differs (15 lines, registers): target has the batting-side index in r8, teamBatting in r4, &inMemRoster in r5; locals in both orders and an inline lookup tried |
+| fn_3_162080 | in-game star mission progress (rep_3DA8.c); control flow matches, 93 lines differ: `done` in r31, pitcher star/charge bytes hoisted to r9/r11 before the kind loop, `li -1` store, no slot+2 pointer; see the note in the function |
+| fn_3_6D304 | pad -> g_Controls copy with analog L/R to digital; 23 lines, registers only in the copy block (zero in r3 / words in r0,r4,r3 / previous in r5 in the target); see the note in the function |
 | fn_3_12EE68 | copy of the matched tail of fn_3_12F28C; registers only (target keeps index*0x34 in r0 and &g_Minigame in r6); early returns, column/next locals, declaration order, s32 state tried |
 | fn_3_11881C | register allocation / scheduling (see git log) |
 | fn_3_1354BC | CW register allocation: uses f4 for diff1 and f1 for diff2, generating different fsubs destinations (f4/f1 vs f1/f2); li r3,0 placement also differs — unfixable |
