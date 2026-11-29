@@ -138,7 +138,7 @@ void fn_800BDA94(struct StadiumAnimEntry* entry, Mtx viewMtx);
 struct Gap800B117CRequest;
 BOOL fn_800B4048(struct GameActor** out, struct Gap800B117CRequest* request, u16 type);
 void fn_800B4724(struct GameActor* actor, s32 value);
-void fn_800BDC88(struct StadiumAnimTable* table, s32 slot, u16 index, struct Gap800B117CRequest* request, struct ANIMBank* bank, s32 actorValue);
+void fn_800BDC88(struct StadiumAnimTable* table, u16 slot, u16 index, struct Gap800B117CRequest* request, struct ANIMBank* bank, s32 actorValue);
 /* src/menus/rep_0F60.c still declares this as returning HugeAnimEntry68*; same object, reconcile with the type merge. */
 struct StadiumAnimTable* ActorObjectInitTable(u16 count);
 extern char lbl_800E7FC8[];

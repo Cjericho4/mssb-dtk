@@ -640,7 +640,7 @@ typedef struct hugeAnimStruct {
 } hugeAnimStruct; /* size: 0x3154 */
 extern hugeAnimStruct g_hugeAnimStruct;
 void fn_800BD670(HugeAnimCtrlObj* obj, s32 arg1);
-void fn_800BD548(HugeAnimSubObj34* sub, s32 count, void* a, void* b, void* c, void* d, ...);
+void fn_800BD548(HugeAnimSubObj34* sub, u8 count, ...);
 void fn_800BD8C4(HugeAnimCtrlObj* obj, s32 arg);
 extern f32 lbl_3_rodata_1414;
 
