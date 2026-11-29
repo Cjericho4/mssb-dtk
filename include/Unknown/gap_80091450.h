@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "charPipeline/structures/dolphinString.h"
+#include "charPipeline/structures/Tree.h"
 typedef struct Gap80091450Entry {
     /* 0x0 */ s32 unk0;
     u8 _pad4[0x4];
@@ -20,7 +21,5 @@ typedef struct Gap80091450Tree {
 Gap80091450Entry* TEXGet(Gap80091450Tex* tex, s32 index);
 void DSInitList(Gap80091450Tree* list, s32 start, s32 end);
 void DSInsertListObject(void);
-void DSInitTree(Gap80091450Tree* tree, s32 start, s32 end);
-void DSInsertBranchBelow(void);
 
 #endif // !__UNKNOWN_gap_80091450_H_
