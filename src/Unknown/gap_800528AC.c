@@ -314,8 +314,56 @@ void fn_8005F734(void) {
 }
 
 // .text:0x8005F9D0 size:0x2D0
-void fn_8005F9D0(void) {
-    return;
+/* Advance the lineup panels after all five transition animations finish. */
+void fn_8005F9D0(Gap800528ACTask* task, s32 side) {
+    s32 count, expected;
+    if ((u32)__cntlzw(1 - lbl_803C66B0.lineupPhase[side]) >> 5) {
+        expected = 1;
+        count = fn_80042DA8(task, side + 4, 20) != 0;
+        if (g_d_GameSettings.mode != 5) {
+            if (!g_d_GameSettings._pad8[8] && side != 0) {
+                count += fn_80042DA8(task, side, 30) != 0;
+                count += fn_80042DA8(task, side + 10, 10) != 0;
+                count += fn_80042DA8(task, side + 18, 20) != 0;
+                expected += 4;
+                count += fn_80042DA8(task, side + 20, 10) != 0;
+            } else {
+                count += fn_80042DA8(task, side, 20) != 0;
+                count += fn_80042DA8(task, side + 10, 10) != 0;
+                count += fn_80042DA8(task, side + 18, 10) != 0;
+                expected += 4;
+                count += fn_80042DA8(task, side + 20, 10) != 0;
+            }
+        } else {
+            count += fn_80042DA8(task, side, 20) != 0;
+            count += fn_80042DA8(task, side + 10, 10) != 0;
+            count += fn_80042DA8(task, 18, 10) != 0;
+            expected += 4;
+            count += fn_80042DA8(task, 20, 10) != 0;
+        }
+        if (count == expected) {
+            if (!g_d_GameSettings._pad8[8]) {
+                lbl_803297E0.phase[side] = 1;
+                if (lbl_803297E0.phase[0] && lbl_803297E0.phase[1]) {
+                } else {
+                    return;
+                }
+                {
+                    lbl_803297E0.phase[0] = lbl_803297E0.phase[1] = 0;
+                    fn_80062674(0);
+                    fn_80062674(1);
+                    lbl_803C66B0.lineupPhase[0] = 2;
+                    lbl_803C66B0.lineupPhase[1] = 2;
+                    if (g_d_GameSettings.mode == 5) {
+                        fn_800625A4(0, 0x45);
+                    }
+                }
+            } else {
+                fn_80062674(side);
+                lbl_803C66B0.lineupPhase[side] = 2;
+            }
+        }
+    }
 }
 
 // .text:0x8005FCA0 size:0x4E4
