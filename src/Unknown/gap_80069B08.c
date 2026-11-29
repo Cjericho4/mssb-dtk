@@ -21,8 +21,78 @@ BOOL fn_80069B68(void) {
 }
 
 // .text:0x80069BDC size:0x5B8
-void fn_80069BDC(void) {
-    return;
+/* Composite the full-screen transition and its lower overlay using two textures. */
+void fn_80069BDC(Gap80069B08Textures* textures, s32 image, s32 overlay, f32 opacity, f32 overlayOpacity) {
+    f32 intensity;
+    GXSetDispCopySrc(0, 0, lbl_80109250.fbWidth, lbl_80109250.efbHeight);
+    GXSetDispCopyDst(lbl_80109250.fbWidth, lbl_80109250.efbHeight);
+    GXSetDispCopyYScale( (f32) lbl_80109250.xfbHeight / (f32) lbl_80109250.efbHeight);
+    GXSetScissor(0, 0, 0x260, 0x1C0);
+    GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
+    SetDisplayStateTexture(&textures->headers[image], 0, 0);
+    SetDisplayStateTexture(&textures->headers[overlay], 1, 1);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_U16, 0);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxDesc(GX_VA_CLR1, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR1, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
+    GXSetChanCtrl(4, 0, 1, 1, 0, 0, 2);
+    GXSetChanCtrl(5, 0, 1, 1, 0, 0, 2);
+    GXSetNumChans(2);
+    GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
+    GXSetNumTexGens(1);
+    GXSetTevOrder(0, 0xFF, 0xFF, 4);
+    GXSetTevOrder(1, 0, 0, 5);
+    GXSetTevColorIn(0, 0xF, 0xF, 0xF, 0xA);
+    GXSetTevColorOp(0, 0, 0, 0, 1, 1);
+    GXSetTevAlphaIn(0, 7, 7, 7, 5);
+    GXSetTevAlphaOp(0, 0, 0, 0, 1, 1);
+    GXSetTevColorIn(1, 2, 0xA, 8, 0xF);
+    GXSetTevColorOp(1, 0, 0, 0, 1, 0);
+    GXSetTevAlphaIn(1, 4, 7, 7, 7);
+    GXSetTevAlphaOp(1, 0, 0, 0, 1, 0);
+    GXSetNumTevStages(2);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    intensity = 255.0f * opacity;
+    GXPosition3s16(0, 0, 0);
+    GXColor1u32(0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(0, 0);
+    GXPosition3s16(608, 0, 0);
+    GXColor1u32(0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(1, 0);
+    GXPosition3s16(608, 448, 0);
+    GXColor1u32(0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(1, 1);
+    GXPosition3s16(0, 448, 0);
+    GXColor1u32(0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(0, 1);
+    GXSetTevOrder(1, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR1A1);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    intensity = 255.0f * overlayOpacity;
+    GXPosition3s16(0, 359, 0);
+    GXColor1u32(0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(0, 0);
+    GXPosition3s16(608, 359, 0);
+    GXColor1u32(0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(1, 0);
+    GXPosition3s16(608, 407, 0);
+    GXColor1u32(0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(1, 1);
+    GXPosition3s16(0, 407, 0);
+    GXColor1u32(0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(0, 1);
 }
 
 // .text:0x8006A194 size:0x36C
