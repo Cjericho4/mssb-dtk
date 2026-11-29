@@ -2217,8 +2217,44 @@ void fn_8001FE00(void) {
 }
 
 // .text:0x80020048 size:0x1D0
-void calledWhenStartingMatch(void) {
-    return;
+/* Draw a match-start variant from the stadium weights, excluding the last selection. */
+s32 calledWhenStartingMatch(void) {
+    struct Choice { s16 weight, index; } choices[10];
+
+    s32 slot, count, total, pick;
+    s32 id;
+    if (!g_d_GameSettings.usedVariants) {
+        g_d_GameSettings.usedVariants |= 1;
+        return 0;
+    }
+    for (slot = 0; slot < 10; slot++) {
+        choices[slot].weight = 0;
+        choices[slot].index = -1;
+    }
+    id = 0;
+    count = 0;
+    total = 0;
+    for (; id < 17; id++) {
+        if ((lbl_800E86BC[id].stadium < 0 || g_d_GameSettings.unk9 == lbl_800E86BC[id].stadium) && lbl_8037169C.unk1B != id) {
+            if (g_d_GameSettings.usedVariants & (1 << id)) {
+                choices[count].weight = lbl_800E86BC[id].repeatWeight;
+            } else {
+                choices[count].weight = lbl_800E86BC[id].firstWeight;
+            }
+            total += choices[count].weight;
+            choices[count].index = id;
+            count++;
+        }
+    }
+    pick = rand() % total;
+    for (slot = 0; slot < count; slot++) {
+        pick -= choices[slot].weight;
+        if (pick < 0) {
+            g_d_GameSettings.usedVariants |= 1 << choices[slot].index;
+            return choices[slot].index;
+        }
+    }
+    return 0;
 }
 
 // .text:0x80020218 size:0x34
