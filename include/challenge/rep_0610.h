@@ -7,7 +7,8 @@ typedef struct Rep0610Slot {
     /* 0x00 */ u8 _pad0[0x44];
     /* 0x44 */ u8 table;
     /* 0x45 */ u8 entry;
-    /* 0x46 */ u8 _pad46[2];
+    /* 0x46 */ u8 variant;
+    u8 _pad47;
 } Rep0610Slot;
 extern Rep0610Slot lbl_1_bss_6940[];
 extern u8 lbl_1_bss_5F73;
@@ -47,8 +48,7 @@ extern Rep0610Globals80366158 lbl_80366158;
 typedef struct Rep0610Camera68FC {
     /* 0x00 */ u8 _pad0[0x10];
     /* 0x10 */ Mtx view;
-    /* 0x40 */ u8 unk40;
-    /* 0x41 */ u8 _pad41[3];
+    /* 0x40 */ union { u8 unk40; u8 characters[4]; };
 } Rep0610Camera68FC;
 extern Rep0610Camera68FC lbl_1_bss_68FC;
 void LITXForm(struct MenusLight* light, Mtx view);
@@ -87,7 +87,7 @@ void fn_80026130(s32 arg0, Rep0610UnkADC4* arg1, f32 arg2);
 void C_MTXFrustum(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
 typedef struct Rep0610Ctrl5F7C {
     /* 0x000 */ HugeAnimCtrlObj* obj;
-    /* 0x004 */ u8 _pad4[0x164];
+    /* 0x004 */ u8 _pad4[0x124];
 } Rep0610Ctrl5F7C;
 extern Rep0610Ctrl5F7C lbl_1_bss_5F7C;
 typedef struct ChallengeView {
