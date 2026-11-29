@@ -170,7 +170,7 @@ void fn_800A7BAC(u8 flag);
    the entry, bit 1 selects the unk397 pass). Gap800A6870PoolNode is the link word alone. */
 typedef struct Gap800A6870DrawNode {
     /* 0x0 */ u32 link;
-    /* 0x4 */ void (*callback)(void);
+    /* 0x4 */ void (*callback)(struct Gap800A6870DrawNode* node);
 } Gap800A6870DrawNode;
 void GXSetCurrentGXThread(void);
 u32 VIGetNextField(void);

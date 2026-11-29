@@ -299,10 +299,6 @@ void fn_800A7BAC(u8 flag) {
 // (jittered by field when field rendering) and runs the callbacks of the current pass, then
 // signals drawDone. Never returns.
 void fn_800A7C08(void) {
-    /* Non-matching: registers only (6 lines): the list walker wants r3 and the pass bit r4, here
-       swapped. Holding `link & 2` in a local fixes the registers but computes it before the
-       bit-0 test (2 lines); declaration order, nested ifs, a callback local and a for-loop form
-       do not help. */
     GXRenderModeObj* mode;
     Gap800A6870DrawNode* node;
     u32 link;
@@ -326,7 +322,7 @@ void fn_800A7C08(void) {
                 break;
             }
             if (!(link & 1) && (link & 2) == lbl_803C7420.unk397 && node->callback != NULL) {
-                node->callback();
+                node->callback(node);
             }
             node = (Gap800A6870DrawNode*)(link & ~3);
         }
