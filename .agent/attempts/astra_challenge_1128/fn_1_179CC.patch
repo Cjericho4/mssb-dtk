@@ -1,0 +1,124 @@
+diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
+index 4e9cddb1..2930a538 100644
+--- a/include/challenge/rep_0610.h
++++ b/include/challenge/rep_0610.h
+@@ -21,6 +21,25 @@ typedef struct Rep0610Items {
+ } Rep0610Items;
+ 
+ typedef struct Gap8000B9C8Texture Gap8000B9C8Texture;
++typedef struct Rep0610Unk67E0 {
++    /* 0x000 */ Mtx view;
++    union {
++        /* 0x030 */ u32 context[0x36];
++        struct { u8 _pad30dir[0x58]; Vec direction; };
++        struct {
++            u8 _pad30[0xC0];
++            /* 0x0F0 */ u16 unk_0xF0;
++            /* 0x0F2 */ u16 unk_0xF2;
++            f32 strafe;
++            /* 0x0F8 */ f32 unk_0xF8;
++            /* 0x0FC */ Vec target;
++        };
++    };
++    /* 0x108 */ Vec pos;
++    /* 0x114 */ u32 unk_0x114;
++    /* 0x118 */ u8 useContext;
++    /* 0x119 */ u8 _pad119[3];
++} Rep0610Unk67E0;
+ typedef struct ChallengeState {
+     /* 0x0000 */ u8 _pad0[0xC];
+     /* 0x000C */ s32 unkC;
+@@ -47,7 +66,7 @@ typedef struct ChallengeState {
+     /* 0x2EFC */ u32 selectedBone;
+     /* 0x2F00 */ u8 lightIndex;
+     /* 0x2F01 */ u8 unk2F01;
+-    /* 0x2F02 */ u8 _pad2F02;
++    /* 0x2F02 */ u8 controlMode;
+     /* 0x2F03 */ u8 modelIndex;
+     /* 0x2F04 */ f32 blend;
+     /* 0x2F08 */ u8 blendEnabled;
+@@ -55,6 +74,8 @@ typedef struct ChallengeState {
+     /* 0x3074 */ Gap8000B9C8Texture* extraTexture;
+     /* 0x3078 */ u8 _pad3078[0x6D0];
+     /* 0x3748 */ Rep0610Items items;
++    u8 _pad3754[0x1C];
++    /* 0x3770 */ Rep0610Unk67E0 camera;
+ } ChallengeState;
+ extern ChallengeState lbl_1_bss_3070;
+ 
+@@ -92,25 +113,7 @@ typedef struct Rep0610Camera68FC {
+ extern Rep0610Camera68FC lbl_1_bss_68FC;
+ void LITXForm(struct MenusLight* light, Mtx view);
+ #include "Dolphin/GX/GXTransform.h"
+-typedef struct Rep0610Unk67E0 {
+-    /* 0x000 */ Mtx view;
+-    union {
+-        /* 0x030 */ u32 context[0x36];
+-        struct { u8 _pad30dir[0x58]; Vec direction; };
+-        struct {
+-            u8 _pad30[0xC0];
+-            /* 0x0F0 */ u16 unk_0xF0;
+-            /* 0x0F2 */ u16 unk_0xF2;
+-            f32 strafe;
+-            /* 0x0F8 */ f32 unk_0xF8;
+-            /* 0x0FC */ Vec target;
+-        };
+-    };
+-    /* 0x108 */ Vec pos;
+-    /* 0x114 */ u32 unk_0x114;
+-    /* 0x118 */ u8 useContext;
+-    /* 0x119 */ u8 _pad119[3];
+-} Rep0610Unk67E0;
++
+ extern Rep0610Unk67E0 lbl_1_bss_67E0;
+ typedef struct Rep0610Obj1073C {
+     /* 0x00 */ u8 _pad0[0x34];
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index 2c81d86c..aa272c64 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -1435,8 +1435,43 @@ void fn_1_17954(void) {
+ }
+ 
+ // .text:0x000179CC size:0x190
++extern Vec lbl_1_data_AD0C;
++extern const f32 lbl_1_rodata_7458, lbl_1_rodata_745C;
++/* Route the controller to the camera or the selected model. */
+ void fn_1_179CC(void) {
+-    return;
++    ChallengeState* state = &lbl_1_bss_3070;
++    switch (state->controlMode) {
++    case 0:
++        fn_1_121D4(&state->camera);
++        break;
++    case 1: {
++        ChallengeAxes* axes = &lbl_803C77B8.axes;
++        f32 dx = (s8)axes->bytes[0] / lbl_1_rodata_7458;
++        f32 dz = (s8)axes->bytes[1] / lbl_1_rodata_7458;
++        f32 rise = (u32)axes->bytes[5] / lbl_1_rodata_7458;
++        f32 fall = (u32)axes->bytes[4] / lbl_1_rodata_7458;
++        f32 dyaw = (s8)axes->bytes[2] * lbl_1_rodata_745C;
++        f32 dpitch = (s8)axes->bytes[3] * lbl_1_rodata_745C;
++        AnimationStruct* actor = &g_hugeAnimStruct.fielderStructs[state->modelIndex];
++        f32 x = actor->unk34.x, y = actor->unk34.y, z = actor->unk34.z;
++        f32 pitch = lbl_1_data_AD0C.x, yaw = lbl_1_data_AD0C.y, roll = lbl_1_data_AD0C.z;
++        x += dx;
++        y += rise;
++        y -= fall;
++        z += dz;
++        pitch -= dpitch;
++        yaw -= dyaw;
++        actor->unk34.x = x;
++        actor->unk34.y = y;
++        actor->unk34.z = z;
++        actor->unk40.x = pitch;
++        actor->unk40.y = yaw;
++        lbl_1_data_AD0C.y = yaw;
++        lbl_1_data_AD0C.x = pitch;
++        actor->unk40.z = roll;
++        break;
++    }
++    }
+ }
+ 
+ // .text:0x00017B5C size:0x234
