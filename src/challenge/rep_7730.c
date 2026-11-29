@@ -1032,20 +1032,9 @@ void fn_1_225B8(void) {
 }
 
 // .text:0x00022644 size:0x230
-void fn_1_22644(void) {
-    return;
-}
-
-// .text:0x00022874 size:0x580
-void fn_1_22874(void) {
-    return;
-}
-
-// .text:0x00022DF4 size:0x158
-/* Initial point mass and extent are 0.01 and 20. */
-extern const f32 lbl_1_rodata_77F8, lbl_1_rodata_7854;
+extern const f32 lbl_1_rodata_77D8, lbl_1_rodata_77E4, lbl_1_rodata_77F8, lbl_1_rodata_7804, lbl_1_rodata_7854, lbl_1_rodata_7858, lbl_1_rodata_785C, lbl_1_rodata_7860, lbl_1_rodata_7864, lbl_1_rodata_7868;
 #pragma pool_data on
-void fn_1_22DF4(ChallengeLineScene* scene) {
+static inline void setRopeDefaults(ChallengeLineScene* scene) {
     scene->mass = lbl_1_rodata_77F8;
     scene->extent = lbl_1_rodata_7854;
     scene->selected = 0;
@@ -1056,6 +1045,35 @@ void fn_1_22DF4(ChallengeLineScene* scene) {
     scene->showCurve = 0;
     fn_80038E2C(&lbl_1_bss_6FB8);
     initializePreviewRope(scene);
+}
+
+/* Set up the camera and the ten-point rope preview. */
+void fn_1_22644(void) {
+    ChallengeLineScene* scene = (ChallengeLineScene*)lbl_803CC1B8;
+    fn_800AD038(lbl_80366158.unk8);
+    scene->selected = 0;
+    setRopeDefaults((ChallengeLineScene*)lbl_803CC1B8);
+    lbl_1_bss_43EE0.eye.x = lbl_1_rodata_77D8;
+    lbl_1_bss_43EE0.eye.y = lbl_1_rodata_77D8;
+    lbl_1_bss_43EE0.eye.z = lbl_1_rodata_7804;
+    lbl_1_bss_43EE0.target.x = lbl_1_rodata_77D8;
+    lbl_1_bss_43EE0.target.y = lbl_1_rodata_77D8;
+    lbl_1_bss_43EE0.target.z = lbl_1_rodata_77D8;
+    C_MTXFrustum(lbl_1_bss_47010, lbl_1_rodata_7858, lbl_1_rodata_785C, lbl_1_rodata_7860, lbl_1_rodata_7864, lbl_1_rodata_77E4, lbl_1_rodata_7868);
+    lbl_803CC1B8->aFunctionPointer = fn_1_225B8;
+}
+#pragma pool_data off
+
+// .text:0x00022874 size:0x580
+void fn_1_22874(void) {
+    return;
+}
+
+// .text:0x00022DF4 size:0x158
+/* Initialize the point mass, extent, and drawing controls for a new rope. */
+#pragma pool_data on
+void fn_1_22DF4(ChallengeLineScene* scene) {
+    setRopeDefaults(scene);
 }
 #pragma pool_data off
 
