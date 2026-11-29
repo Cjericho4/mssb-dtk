@@ -600,3 +600,10 @@ Near-misses of this pass: fn_800AD500 (one temp register), fn_80035838 (pooled s
 register off, the light set index in r0 instead of r6; that form does give the target's swapped
 stack slots for the by-value colours, the base pointer without its `mr` copy and the loop
 registers, which the written-out body does not).
+
+### November 28, 2026
+
+* The HVQM4 decoder in `gap_800DFDD4` reproduces the retail Huffman reader and workspace sizing with GC/1.2.5n. GC/2.6 schedules their loads differently (`fn_800E0CC8`, `fn_800E4B1C`).
+* GX display-list writes use the SDK's per-write overflow checks. Express the coordinate scale word with the width or height first and the register number last (`fn_800A246C`).
+* The two inverse-bind-pose routines use the same recursive traversal. Removing the empty stub's no-inline pragma lets MW expand the child calls to retail depth (`BuildBoneSkinOrientationMatrix`).
+* The queued Boo fade uses a signed word for the key-table row. Its immediate sibling uses a halfword. Both reuse the same frame interpolation (`fn_800521B0`, `fn_8005240C`).
