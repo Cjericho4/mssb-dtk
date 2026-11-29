@@ -616,3 +616,7 @@ registers, which the written-out body does not).
   move the test outside the loop and unroll both outcomes (fn_8004D990 and fn_8004EEF4).
 * Restrict data pooling to the original table's unit and scope. In the challenge bat controller
   fn_1_28C34 this retains the original .data layout, including the table's 59 relocations.
+* Use a signed 32-bit temporary for a wrapped signed-byte cursor when the comparison and subtraction both consume the extended value (starMenuCursor).
+* The four pad roles passed to fn_80050FE8 are compared as full signed registers. The DOL prototype with 32-bit arguments reproduces all four comparisons.
+* In challengeMapMaybe, bind one actor pointer per loop iteration before resetting its fields. This keeps the zero, one and minus-one loads in the original loop body.
+* The animation dispatch table lbl_800FBDEC selects callback zero for IDs 0x1A, 0x1B, 0x30, 0x32, 0x33 and 0x34. Those are the six frame windows in fn_8004B284.
