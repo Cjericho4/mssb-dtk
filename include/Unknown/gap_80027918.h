@@ -129,7 +129,7 @@ void fn_8002ECA0(void);
 BOOL fn_8002F1AC(Gap80027918Vec* v, s32 id);
 void fn_8002F258(void);
 void fn_8002F5F4(void);
-void fn_8002F9FC(void);
+BOOL fn_8002F9FC(Gap80032038Obj* obj);
 void fn_8002FDB8(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec* target, Gap80027918EffectParams* params);
 void fn_80030470(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec* target, Gap80027918EffectParams* params, s32 id);
 void fn_80030720(void);

@@ -23,7 +23,8 @@ typedef struct Gap80032038Chain {
     u8 _pad4C;
     /* 0x4D */ u8 texture; /* index in the object's texture archive */
     /* 0x4E */ u8 uvBase;  /* first of its four corners in lbl_800F7860 */
-    u8 _pad4F[0x11];
+    /* 0x4F */ u8 subtractive;
+    u8 _pad50[0x10];
 } Gap80032038Chain;
 STATIC_ASSERT(sizeof(Gap80032038Chain) == 0x60);
 extern Gap80032038Chain* lbl_803CBC74;

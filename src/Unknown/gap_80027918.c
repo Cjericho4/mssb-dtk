@@ -275,8 +275,22 @@ void fn_8002F5F4(void) {
 }
 
 // .text:0x8002F9FC size:0x3BC
-void fn_8002F9FC(void) {
-    return;
+BOOL fn_8002F9FC(Gap80032038Obj* obj) {
+    Gap80032038Chain* particle = obj->chain;
+
+    GXSetZMode(TRUE, 3, FALSE);
+    do {
+        buildParticleQuad(particle->width, particle->height);
+        if (particle->subtractive) {
+            GXSetBlendMode(3, 1, 1, 0);
+        } else {
+            GXSetBlendMode(1, 4, 1, 0);
+        }
+        drawParticleQuad(particle, (Gap80032038Textures*)obj->resource);
+        particle = particle->next;
+    } while (particle != NULL);
+    GXSetZMode(TRUE, 3, TRUE);
+    return TRUE;
 }
 
 // .text:0x8002FDB8 size:0x6B8
