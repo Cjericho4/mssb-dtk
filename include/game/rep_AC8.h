@@ -71,6 +71,14 @@ typedef struct FieldingLogicPadView {
 } FieldingLogicPadView;
 #define FIELDING_LOGIC_PAD ((FieldingLogicPadView*)&g_FieldingLogic)
 
+/* Local view of RunningLogicStruct (owner: include/game/gap_9CD90.h, another unit's header),
+ * which pads 0xE. */
+typedef struct RunningLogicPadView {
+    u8 _pad0[0xE];
+    /* 0xE */ s16 unk_0xE; /* frame count compared with a fielder's catch + throw-home frames */
+} RunningLogicPadView;
+#define RUNNING_LOGIC_PAD ((RunningLogicPadView*)&g_RunningLogic)
+
 /* Local view of FieldingTarget (owner: include/game/UnknownHomes_Game.h), which pads 3..5. */
 typedef struct FieldingTargetPadView {
     u8 _pad0[3];
