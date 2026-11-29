@@ -2,11 +2,15 @@
 #define __UNKNOWN_gap_80069B08_H_
 
 #include "mssbTypes.h"
-typedef struct Gap80069B08RenderMode Gap80069B08RenderMode;
+#include "Dolphin/gx.h"
+#include "game/textureHeader.h"
+typedef GXRenderModeObj Gap80069B08RenderMode;
+typedef struct Gap80069B08Textures { u16 count; u16 pad; TextureHeader headers[1]; } Gap80069B08Textures;
+void SetDisplayStateTexture(TextureHeader* texture, s32 map, s32 palette);
 extern Gap80069B08RenderMode lbl_80109250;
 extern Gap80069B08RenderMode lbl_8010928C;
 extern Gap80069B08RenderMode* lbl_803CBD34;
-void VIConfigure(Gap80069B08RenderMode* mode);
+
 void VIFlush(void);
 void VIWaitForRetrace(void);
 typedef void (*Gap80069B08Callback)(s32 a, s32 b, s32 c);
@@ -93,10 +97,10 @@ extern Gap80069B08Queue* lbl_803CBD30;
 BOOL fn_80035838(char* name, s32 id);
 void fn_80034E20(Gap80069B08Queue* scene, Gap80069B08Script* script);
 BOOL fn_80069B68(void);
-void fn_80069BDC(void);
-void fn_8006A194(void);
-void fn_8006A500(void);
-void fn_8006A824(void);
+void fn_80069BDC(Gap80069B08Textures* textures, s32 image, s32 overlay, f32 opacity, f32 overlayOpacity);
+void fn_8006A194(Gap80069B08Textures* textures, s32 image, f32 opacity);
+void fn_8006A500(Gap80069B08Textures* textures, s32 image, f32 opacity);
+void fn_8006A824(Gap80069B08Textures* textures, s32 image, f32 opacity);
 void fn_8006AC24(void);
 void fn_8006AF6C(void);
 void fn_8006AF9C(void);

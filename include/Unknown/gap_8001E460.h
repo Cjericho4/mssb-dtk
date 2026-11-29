@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_8001E460_H_
 
 #include "mssbTypes.h"
+#include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
 void sndMasterVolume(u8 volume, u16 time, u8 music, u8 effects);
@@ -120,8 +121,12 @@ typedef struct Gap8001E460Settings {
 } Gap8001E460Settings;
 extern Gap8001E460Settings lbl_800E8754;
 void fn_800ACD44(void);
+typedef struct Gap8001E460Variant { s8 stadium, firstWeight, repeatWeight; } Gap8001E460Variant;
+extern Gap8001E460Variant lbl_800E86BC[17];
+int rand(void);
 typedef struct Gap8001E460GameSettings {
-    u8 _pad0[0x9];
+    u32 usedVariants;
+    u8 _pad4[5];
     /* 0x09 */ u8 unk9;
     u8 _padA[0x4E];
 } Gap8001E460GameSettings;
@@ -242,8 +247,14 @@ void fn_8001DD58(struct Gap8001E460Actor* actor, s32 view, void* camera, u8 ligh
 void fn_800B2D5C(struct Gap8001E460Actor* actor);
 void fn_8001FC4C(Gap8001E460Anim* anim);
 void fn_8001FDD4(struct Gap8001E460Object* obj);
-void fn_8001FE00(void);
-void calledWhenStartingMatch(void);
+struct Gap8001E460QueueNode;
+void fn_8001FE00(struct Gap8001E460QueueNode* task);
+extern f32 lbl_803CBBDC, lbl_803CBBE0;
+void fn_8000FE08(s32 index, s32 table, s32 value);
+void fn_800B2160(u8 enable);
+typedef struct Gap8001E460Vertex { Vec position; u32 color; u16 u, v; } Gap8001E460Vertex;
+void DrawSprite_TexObj(Gap8001E460Vertex* vertices, void* texture);
+s32 calledWhenStartingMatch(void);
 BOOL fn_80020218(void);
 void fn_8002024C(void);
 typedef struct Gap8001E460TexArchive {
@@ -395,7 +406,7 @@ extern Gap8001E460ResourceState lbl_8037169C;
 typedef struct Gap8001E460Stage {
     u8 _pad0[0x54];
     /* 0x54 */ u32 flags;
-    u8 _pad58[4];
+    u32 color;
     /* 0x5C */ u32 unk5C;
     u8 _pad60[8];
     /* 0x68 */ u8 unk68;

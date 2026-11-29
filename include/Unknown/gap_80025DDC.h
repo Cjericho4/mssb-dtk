@@ -2,6 +2,8 @@
 #define __UNKNOWN_gap_80025DDC_H_
 
 #include "mssbTypes.h"
+#include "game/particleParams.h"
+#include "Unknown/particlePool.h"
 
 typedef struct ItemKeyRecord {
     u8 _pad0[8];
@@ -69,13 +71,34 @@ typedef struct ItemAnimationSelector {
 } ItemAnimationSelector;
 void fn_80025EEC(ItemAnimationSelector* selector, s32 category, s32 animation);
 void fn_80025FFC(struct ItemAnimationArchive* archive, ItemAnimationSelector* selector);
+typedef struct RadialParticleSettings {
+    void* texture;
+    s32 textureIndex, count, speed, minLife, maxLife, minPhase, maxPhase;
+    s32 minScale, maxScale, minRate, maxRate, style, step, limit;
+    u32 color;
+} RadialParticleSettings;
+typedef struct RadialParticleGroup {
+    Gap80032038Obj pool;
+    void* userData;
+    f32 scale;
+    s16 textureIndex;
+    u8 _pad22[0x60 - 0x22];
+} RadialParticleGroup;
+typedef struct RadialParticle {
+    struct RadialParticle* next;
+    Gap80032038Vec pos;
+    f32 scale, rate, speed;
+    u32 color;
+    s16 life, initialLife, phase, step, limit;
+    u8 style;
+} RadialParticle;
 void fn_80026130(void);
 struct Vec;
 void fn_80026134(s32 slot, struct Vec* target);
 void fn_800263FC(void);
-void fn_80026998(void);
+void fn_80026998(struct ParticleSpawnParams* params);
 void fn_80026E58(void);
-void fn_80027300(void);
-void fn_80027674(void);
+void fn_80027300(RadialParticleGroup* group, Gap80032038Vec* origin, void* userData, RadialParticleSettings* config, f32 radius);
+void fn_80027674(Gap80032038Vec* origin, void* userData, RadialParticleSettings* config, u8 id, f32 radius);
 
 #endif // !__UNKNOWN_gap_80025DDC_H_

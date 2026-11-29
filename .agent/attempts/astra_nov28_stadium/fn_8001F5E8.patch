@@ -1,0 +1,140 @@
+diff --git a/include/Unknown/gap_8001E460.h b/include/Unknown/gap_8001E460.h
+index 79380128..1cc46a9b 100644
+--- a/include/Unknown/gap_8001E460.h
++++ b/include/Unknown/gap_8001E460.h
+@@ -2,6 +2,7 @@
+ #define __UNKNOWN_gap_8001E460_H_
+ 
+ #include "mssbTypes.h"
++#include "C3/control.h"
+ #include "Dolphin/mtx.h"
+ #include "Dolphin/gx.h"
+ #include "Dolphin/mtx.h"
+@@ -216,7 +217,9 @@ typedef struct Gap8001E460ActorSlot {
+     /* 0x00 */ struct Gap8001E460Actor* actor;
+     u8 _pad4[4];
+     void (*beforeDraw)(struct Gap8001E460ActorSlot*);
+-    u8 _padC[0x6C - 0xC];
++    u8 _padC[4];
++    Control control;
++    u8 _pad4C[0x6C - 0x4C];
+     /* 0x6C */ u8 unk6C;
+     u8 lightCount;
+     u8 _pad6E[2];
+@@ -227,23 +230,59 @@ typedef struct Gap8001E460ActorBlock {
+     u8 _pad2[0x34 - 0x2];
+     /* 0x34 */ Gap8001E460ActorSlot slots[1];
+ } Gap8001E460ActorBlock;
++typedef struct Gap8001E460AssetOffsets { u32 layout, geometry, textures; } Gap8001E460AssetOffsets;
++struct Gap8001E460Layout; struct Gap8001E460Geometry; struct Gap8001E460TexArchive;
++typedef struct Gap8001E460Model {
++    struct Gap8001E460Layout* layout;
++    struct Gap8001E460Geometry* geometry;
++    struct Gap8001E460TexArchive* textures;
++} Gap8001E460Model;
+ typedef struct Gap8001E460HugeAnim {
+-    u8 _pad0[0x60];
++    u32 word0;
++    u32 word4, word8;
++    void* resources[21];
+     /* 0x0060 */ Gap8001E460ActorBlock* actorBlock;
+-    u8 _pad64[0xC04 - 0x64];
++    union { void* banks[4]; struct { Gap8001E460ActorBlock *stadiumBlock, *extraBlock; void* _pad6C[2]; }; };
++    u8 _pad74[0xAC - 0x74];
++    void* lights[4];
++    u8 _padBC[0xC04 - 0xBC];
+     /* 0x0C04 */ Gap8001E460Anim slots[13];
+     /* 0x2C50 */ Gap8001E460Anim* slotPtrs[13];
+-    u8 _pad2C84[0x2D90 - 0x2C84];
++    u32 word2C84, word2C88, word2C8C;
++    u8 _pad2C90[0x1C];
++    u32 slotStates[16];
++    u32 bankStates[31]; /* Four overlapping 16-word windows, five words apart. */
++    u8 _pad2D68[2];
++    s8 slotAssignments[13];
++    u8 _pad2D77[0x2D90 - 0x2D77];
+     /* 0x2D90 */ Gap8001E460StadiumObj* stadiumObjs; /* hugeAnimStruct.starAnimRelated */
+-    u8 _pad2D94[0x3078 - 0x2D94];
++    Gap8001E460StadiumObj* extraObjs;
++    u32 word2D98;
++    union { u32 word2D9C; Gap8001E460AssetOffsets* extraArchive; };
++    Gap8001E460Model extraModel;
++    u8 _pad2DAC[0x3078 - 0x2DAC];
+     /* 0x3078 */ u16 unk3078;
+     /* 0x307A */ u8 mode;
++    u8 _pad307B;
++    u8 flag307C;
++    u8 _pad307D[8];
++    u8 flag3085, flag3086, flag3087;
++    u8 _pad3088[4];
++    u32 word308C;
+ } Gap8001E460HugeAnim;
++void DrawShadows(u8 enable);
+ extern Gap8001E460HugeAnim g_hugeAnimStruct;
+ void C_MTXFrustum(Mtx44 matrix, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ);
+ typedef struct Gap8001E460Camera { Mtx44 projection; Mtx view; } Gap8001E460Camera;
+ Gap8001E460Camera* fn_80052734(s32 camera);
+ void fn_8001DD58(struct Gap8001E460Actor* actor, s32 view, void* camera, u8 lightCount, ...);
++void LoadActorLayout(struct Gap8001E460Layout* layout);
++void convertGeometryAndSknHeader(struct Gap8001E460Geometry* geometry, u32 binding);
++void haveActLayoutPointToGeoHeader(struct Gap8001E460Layout* layout, struct Gap8001E460Geometry* geometry);
++void fn_800BD190(struct Gap8001E460Geometry* geometry, struct Gap8001E460TexArchive* textures);
++Gap8001E460ActorBlock* ActorObjectInitTable(u16 count);
++void fn_800BDC88(Gap8001E460ActorBlock* block, s32 slot, u16 actor, struct Gap8001E460Layout* layout, void* bank, s32 flags);
++void fn_800BD548(Gap8001E460ActorSlot* slot, u8 count, ...);
+ void fn_800B2D5C(struct Gap8001E460Actor* actor);
+ void fn_8001FC4C(Gap8001E460Anim* anim);
+ void fn_8001FDD4(struct Gap8001E460Object* obj);
+diff --git a/src/Unknown/gap_8001E460.c b/src/Unknown/gap_8001E460.c
+index e8edbfb0..c7d6ace3 100644
+--- a/src/Unknown/gap_8001E460.c
++++ b/src/Unknown/gap_8001E460.c
+@@ -2129,8 +2129,47 @@ void challengeMapMaybe(void) {
+ }
+ 
+ // .text:0x8001F5E8 size:0x2BC
++/* Relocate the actor, geometry and textures, then initialize thirty extra stadium objects. */
+ void fn_8001F5E8(void) {
+-    return;
++    struct Gap8001E460Geometry* geometry;
++    Gap8001E460TexArchive* textures;
++    struct Gap8001E460Layout* layout;
++    s32 i;
++    s32 slot;
++    s32 count;
++    g_hugeAnimStruct.unk3078 = 30;
++    count = g_hugeAnimStruct.unk3078;
++    ((volatile Gap8001E460Model*)&g_hugeAnimStruct.extraModel)->layout = (struct Gap8001E460Layout*)((u8*)g_hugeAnimStruct.extraArchive + g_hugeAnimStruct.extraArchive->layout);
++    ((volatile Gap8001E460Model*)&g_hugeAnimStruct.extraModel)->geometry = (struct Gap8001E460Geometry*)((u8*)g_hugeAnimStruct.extraArchive + g_hugeAnimStruct.extraArchive->geometry);
++    ((volatile Gap8001E460Model*)&g_hugeAnimStruct.extraModel)->textures = (Gap8001E460TexArchive*)((u8*)g_hugeAnimStruct.extraArchive + g_hugeAnimStruct.extraArchive->textures);
++    layout = *(struct Gap8001E460Layout* volatile*)&g_hugeAnimStruct.extraModel.layout;
++    geometry = *(struct Gap8001E460Geometry* volatile*)&g_hugeAnimStruct.extraModel.geometry;
++    textures = *(Gap8001E460TexArchive* volatile*)&g_hugeAnimStruct.extraModel.textures;
++    LoadActorLayout(layout);
++    convertGeometryAndSknHeader(geometry, 0);
++    haveActLayoutPointToGeoHeader(layout, geometry);
++    convertTextureHeader(textures);
++    fn_800BD190(geometry, textures);
++    g_hugeAnimStruct.extraBlock = ActorObjectInitTable(30);
++    slot = 0;
++    do {
++        fn_800BDC88(g_hugeAnimStruct.extraBlock, (u16)slot, (u16)slot, g_hugeAnimStruct.extraModel.layout, NULL, 0);
++        fn_800BD548(&g_hugeAnimStruct.extraBlock->slots[slot], 4, g_hugeAnimStruct.lights[0], g_hugeAnimStruct.lights[1], g_hugeAnimStruct.lights[2], g_hugeAnimStruct.lights[3]);
++        CTRLSetTranslation(&g_hugeAnimStruct.extraBlock->slots[slot].control, 0.0f, 0.0f, 0.0f);
++        CTRLSetRotation(&g_hugeAnimStruct.extraBlock->slots[slot].control, 0.0f, 0.0f, 0.0f);
++        slot++;
++    } while (slot < 30);
++    g_hugeAnimStruct.extraObjs = _OSAllocFromHeap(32, count * sizeof(Gap8001E460StadiumObj));
++    for (i = 0; i < count; i++) {
++        g_hugeAnimStruct.extraObjs[i].pos.x = 0.0f;
++        g_hugeAnimStruct.extraObjs[i].pos.y = 0.0f;
++        g_hugeAnimStruct.extraObjs[i].pos.z = 0.0f;
++        g_hugeAnimStruct.extraObjs[i].rot.x = 0.0f;
++        g_hugeAnimStruct.extraObjs[i].rot.y = 0.0f;
++        g_hugeAnimStruct.extraObjs[i].rot.z = 0.0f;
++        g_hugeAnimStruct.extraObjs[i].visible = 0;
++        g_hugeAnimStruct.extraObjs[i].func = NULL;
++    }
+ }
+ 
+ // .text:0x8001F8A4 size:0x3A8

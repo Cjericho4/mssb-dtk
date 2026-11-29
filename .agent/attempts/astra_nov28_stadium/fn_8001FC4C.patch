@@ -1,0 +1,46 @@
+diff --git a/src/Unknown/gap_8001E460.c b/src/Unknown/gap_8001E460.c
+index e8edbfb0..3daa49d6 100644
+--- a/src/Unknown/gap_8001E460.c
++++ b/src/Unknown/gap_8001E460.c
+@@ -2143,22 +2143,24 @@ void fn_8001F8A4(void) {
+ // actor bones of every left/right bone-id pair the character has: the common list plus an extra
+ // list for the Shy Guys, Birdo, the Paratroopas and Paragoomba.
+ void fn_8001FC4C(Gap8001E460Anim* anim) {
+-    /* Non-matching: registers only. The original reaches the lists from the unit's data anchor
+-       in r4, loaded at entry; with the tables declared extern the anchor lands in r8. */
+-    Gap8001E460Data* data = &lbl_800EE800;
++    /* Mirror the shared bone pairs before applying the character-specific map. */
++    Gap8001E460Data* data;
+     Gap8001E460BonePair* list;
+     Gap8001E460BonePair* extra;
+     Gap8001E460BonePair* pair;
++    s32 index;
+     s32 i;
+     u16 a;
+     u16 b;
+ 
++    data = &lbl_800EE800;
+     for (i = 0; i < 120; i++) {
+         anim->mirrorBones[i] = i;
+     }
+-    list = data->mirrorCommon;
+-    pair = list;
++    list = &data->mirrorCommon[0];
+     i = 0;
++    pair = list;
++    index = 0;
+     do {
+         a = anim->boneIndices[pair->a];
+         b = anim->boneIndices[pair->b];
+@@ -2166,9 +2168,9 @@ void fn_8001FC4C(Gap8001E460Anim* anim) {
+             anim->mirrorBones[a] = b;
+             anim->mirrorBones[b] = a;
+         }
+-        i++;
++        index++;
+         pair++;
+-    } while (list[i].a != 0xFFFF);
++    } while (data->mirrorCommon[(u16)index].a != 0xFFFF);
+     switch (anim->charID) {
+     case CHAR_ID_PARATROOPA_RED:
+     case CHAR_ID_PARATROOPA_GREEN:

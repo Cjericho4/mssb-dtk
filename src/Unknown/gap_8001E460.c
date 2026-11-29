@@ -2212,13 +2212,95 @@ void fn_8001FDD4(Gap8001E460Object* obj) {
 }
 
 // .text:0x8001FE00 size:0x248
-void fn_8001FE00(void) {
-    return;
+/* Fade in the match-start card, transform its four corners, and submit its textured quad. */
+void fn_8001FE00(Gap8001E460QueueNode* task) {
+    Gap8001E460Vertex vertices[4];
+    struct { Vec pos; f32 pad; } corners[4];
+    Mtx translation, matrix;
+    Gap8001E460Stage* stage;
+    f32 scale, right, left, bottom;
+    s32 alpha;
+    extern const f32 lbl_803CC538;
+    if (lbl_8037169C.textureStep >= 2) {
+        if (lbl_8037169C.state == 13) {
+            lbl_8037169C.unk1A = lbl_8037169C.unkE;
+        } else {
+            alpha = lbl_8037169C.unk1A + 16;
+            if (alpha > 255) { alpha = 255; }
+            lbl_8037169C.unk1A = alpha;
+        }
+        stage = lbl_80371C30[task->index + 4].stage;
+        stage->color = lbl_8037169C.unk1A | (stage->color & 0xFFFFFF00);
+        fn_8000FE08(task->unk1C, 0, lbl_8037169C.textureIndex + 0x92);
+        fn_800B2160(1);
+        PSMTXTrans(translation, -320.0f, -224.0f, 0.0f);
+        scale = lbl_803CBBE0 / lbl_803CBBDC;
+        left = lbl_803CC538;
+        right = 640.0f + left;
+        bottom = 256.0f + left;
+        corners[0].pos.x = left;
+        corners[0].pos.y = left;
+        corners[1].pos.x = right; corners[1].pos.y = left;
+        corners[2].pos.x = left; corners[2].pos.y = bottom;
+        corners[3].pos.x = right; corners[3].pos.y = bottom;
+        corners[0].pos.z = corners[1].pos.z = corners[2].pos.z = corners[3].pos.z = left;
+        PSMTXScale(matrix, scale, scale, 1.0f);
+        PSMTXConcat(matrix, translation, matrix);
+        PSMTXMultVec(matrix, &corners[0].pos, &corners[0].pos);
+        PSMTXMultVec(matrix, &corners[1].pos, &corners[1].pos);
+        PSMTXMultVec(matrix, &corners[2].pos, &corners[2].pos);
+        PSMTXMultVec(matrix, &corners[3].pos, &corners[3].pos);
+        vertices[0].position.x = corners[0].pos.x; vertices[0].position.y = corners[0].pos.y;
+        vertices[1].position.x = corners[2].pos.x; vertices[1].position.y = corners[2].pos.y;
+        vertices[2].position.x = corners[3].pos.x; vertices[2].position.y = corners[3].pos.y;
+        vertices[3].position.x = corners[1].pos.x; vertices[3].position.y = corners[1].pos.y;
+        vertices[0].position.z = vertices[1].position.z = vertices[2].position.z = vertices[3].position.z = -lbl_803CBBE0;
+        vertices[0].color = vertices[1].color = vertices[2].color = vertices[3].color = (s32)lbl_8037169C.unk1A - 256;
+        vertices[0].u = vertices[1].u = 0; vertices[2].u = vertices[3].u = 1024;
+        vertices[0].v = vertices[3].v = 0; vertices[1].v = vertices[2].v = 1024;
+        DrawSprite_TexObj(vertices, lbl_8037169C.unk4);
+    }
 }
 
 // .text:0x80020048 size:0x1D0
-void calledWhenStartingMatch(void) {
-    return;
+/* Draw a match-start variant from the stadium weights, excluding the last selection. */
+s32 calledWhenStartingMatch(void) {
+    struct Choice { s16 weight, index; } choices[10];
+
+    s32 slot, count, total, pick;
+    s32 id;
+    if (!g_d_GameSettings.usedVariants) {
+        g_d_GameSettings.usedVariants |= 1;
+        return 0;
+    }
+    for (slot = 0; slot < 10; slot++) {
+        choices[slot].weight = 0;
+        choices[slot].index = -1;
+    }
+    id = 0;
+    count = 0;
+    total = 0;
+    for (; id < 17; id++) {
+        if ((lbl_800E86BC[id].stadium < 0 || g_d_GameSettings.unk9 == lbl_800E86BC[id].stadium) && lbl_8037169C.unk1B != id) {
+            if (g_d_GameSettings.usedVariants & (1 << id)) {
+                choices[count].weight = lbl_800E86BC[id].repeatWeight;
+            } else {
+                choices[count].weight = lbl_800E86BC[id].firstWeight;
+            }
+            total += choices[count].weight;
+            choices[count].index = id;
+            count++;
+        }
+    }
+    pick = rand() % total;
+    for (slot = 0; slot < count; slot++) {
+        pick -= choices[slot].weight;
+        if (pick < 0) {
+            g_d_GameSettings.usedVariants |= 1 << choices[slot].index;
+            return choices[slot].index;
+        }
+    }
+    return 0;
 }
 
 // .text:0x80020218 size:0x34
