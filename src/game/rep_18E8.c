@@ -718,13 +718,6 @@ void fn_3_A9984(s32 fielderIdx) {
 }
 
 // .text:0x000A9C74 size:0xAC mapped:0x806E8D08
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-} FielderThrowEntry;
-extern FielderThrowEntry lbl_3_data_4900[];
-
 void fn_3_A9C74(s32 fielderIdx) {
     Fielder* f = &g_Fielders[fielderIdx];
     BOOL quick = checkFieldingStat(g_GameLogic.teamFielding, f->unk178, FIELDING_ABILITY_QUICK_THROW);
