@@ -1,4 +1,5 @@
 #include "Unknown/gap_800B993C.h"
+#include "string.h"
 
 // .text:0x800B993C size:0xC
 void fn_800B993C(void) {
@@ -298,8 +299,67 @@ void fn_800BCE38(void) {
 }
 
 // .text:0x800BCEF8 size:0x298
-void fn_800BCEF8(void) {
-    return;
+void* fn_800BCEF8(GeoLayout* layout, Gap800B993CObj* obj) {
+    void* skinPositions = NULL;
+    s32 i;
+    if (layout->positionData) {
+        obj->positions = (GeoRelocArray*)((u32)layout + layout->positionData);
+        obj->positions->array = (u32)layout + obj->positions->array;
+        if (obj->positions->compCount == 6) {
+            skinPositions = (void*)obj->positions->array;
+        }
+    } else {
+        obj->positions = NULL;
+    }
+    if (layout->colorData) {
+        obj->colors = (GeoRelocArray*)((u32)layout + layout->colorData);
+        obj->colors->array = (u32)layout + obj->colors->array;
+    } else {
+        obj->colors = NULL;
+    }
+    if (layout->textureData && layout->numTextureChannels) {
+        obj->textures = (GeoTextureData*)_OSAllocFromHeap(32, layout->numTextureChannels * sizeof(*obj->textures));
+        obj->textureCount = layout->numTextureChannels;
+        for (i = 0; i < layout->numTextureChannels; i++) {
+            obj->textures[i] = *(GeoTextureData*)((u32)&((GeoTextureData*)layout->textureData)[i] + (u32)layout);
+            obj->textures[i].textureCoordArray = (u32)layout + obj->textures[i].textureCoordArray;
+        }
+    } else {
+        obj->textures = NULL;
+        obj->textureCount = 0;
+    }
+    if (layout->lightingData) {
+        obj->lighting = (GeoLightingData*)((u32)layout + layout->lightingData);
+        obj->lighting->normals.array = (u32)layout + obj->lighting->normals.array;
+    } else {
+        obj->lighting = NULL;
+    }
+    if (layout->displayData) {
+        obj->display = (GeoDisplayData*)((u32)layout + layout->displayData);
+        obj->display->primitiveBank = (u32)layout + obj->display->primitiveBank;
+        obj->display->displayStateList = (u32)layout + obj->display->displayStateList;
+        for (i = 0; i < obj->display->numStateEntries; i++) {
+            GeoDisplayStateList* states = (GeoDisplayStateList*)obj->display->displayStateList;
+            if (states[i].primitiveList) {
+                states[i].primitiveList = (u32)layout + states[i].primitiveList;
+            }
+        }
+    } else {
+        obj->display = NULL;
+    }
+    obj->layoutFlags = layout->flags;
+    obj->enabled = 1;
+    obj->unk17 = 0;
+    obj->render = fn_800BA44C;
+    obj->unk4C = 0;
+    obj->unk50 = 0;
+    memcpy(&obj->bounds[0][1], &layout->bounds[0][1], sizeof(f32));
+    memcpy(&obj->bounds[0][0], &layout->bounds[0][0], sizeof(f32));
+    memcpy(&obj->bounds[1][1], &layout->bounds[1][1], sizeof(f32));
+    memcpy(&obj->bounds[1][0], &layout->bounds[1][0], sizeof(f32));
+    memcpy(&obj->bounds[2][1], &layout->bounds[2][1], sizeof(f32));
+    memcpy(&obj->bounds[2][0], &layout->bounds[2][0], sizeof(f32));
+    return skinPositions;
 }
 
 // .text:0x800BD190 size:0x58
