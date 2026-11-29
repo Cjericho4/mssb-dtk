@@ -958,9 +958,22 @@ void fn_1_22874(void) {
 }
 
 // .text:0x00022DF4 size:0x158
-void fn_1_22DF4(void) {
-    return;
+/* Initial point mass and extent are 0.01 and 20. */
+extern const f32 lbl_1_rodata_77F8, lbl_1_rodata_7854;
+#pragma pool_data on
+void fn_1_22DF4(ChallengeLineScene* scene) {
+    scene->mass = lbl_1_rodata_77F8;
+    scene->extent = lbl_1_rodata_7854;
+    scene->selected = 0;
+    scene->steps = 10;
+    scene->count = 10;
+    scene->showFlat = 1;
+    scene->pinEnd = 0;
+    scene->showCurve = 0;
+    fn_80038E2C(&lbl_1_bss_6FB8);
+    initializePreviewRope(scene);
 }
+#pragma pool_data off
 
 // .text:0x00022F4C size:0x14C
 void fn_1_22F4C(void) {
