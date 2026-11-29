@@ -285,7 +285,7 @@ void fn_1_1125C(void);
 void fn_1_116EC(struct TextureHeader* tex);
 void fn_1_11714(ChallengeView* view);
 void fn_1_11C98(void);
-void fn_1_11D00(void);
+void fn_1_11D00(Rep0610Unk67E0* camera);
 void fn_1_11F08(Rep0610Unk67E0* camera);
 void fn_1_121D4(Rep0610Unk67E0* camera);
 void fn_1_126CC(void);
