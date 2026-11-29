@@ -1,0 +1,24 @@
+Each patch is an independent work-in-progress candidate. Apply it to its listed Git revision.
+The GYQE01 build and assembly comparison succeeded for each entry. No candidate lost an existing exact function.
+The percentage is the objdiff score. The difference count is the number of lines reported by feedback_diff.py.
+
+fn_80066EAC | 0.80% to 94.56% | 64 differences | 815709ddfaad
+Sorts the nine teammates by high chemistry and writes the order back. The original sort also reads a tenth local byte that the routine does not initialize. Differences remain in register allocation and sorting.
+
+fn_800678CC | 0.79% to 95.98% | 12 differences | b8ab30f64b4e
+Scores a captain and group across the challenge level. The original still uses different register allocation and arithmetic.
+
+fn_80067C48 | 0.50% to 86.48% | 128 differences | 3082d2aaacfd
+Ranks 54 characters by chemistry in descending order. Differences remain in index extension and live registers.
+
+fn_800675C4 | 0.52% to 79.85% | 165 differences | 3082d2aaacfd
+Checks two four-member captain combinations while recognizing nine character variant families. Differences remain in table addressing and register allocation.
+
+fn_80067264 | 0.46% to 73.09% | 127 differences | 3082d2aaacfd
+Counts player classes for each side, resolves the highest class for a supported captain, and checks the threshold. The original leaves a register unset for unrecognized captain IDs. The candidate describes the supported IDs.
+
+fn_80067F70 | 0.30% to 91.86% | 104 differences | 3082d2aaacfd
+Selects a top-20 available character by chemistry, marks the variants unavailable, and fills the starting lineup and field slots. The helper call matches. Selection and slot indexing still differ.
+
+fn_8006BE00 | 0.62% to 96.72% | 29 differences | 3082d2aaacfd
+Loads presentation textures and sound resources, then selects the event sequence. Directory and scene field address calculations differ.

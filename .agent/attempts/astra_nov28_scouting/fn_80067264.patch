@@ -1,0 +1,69 @@
+diff --git a/include/Unknown/gap_80064754.h b/include/Unknown/gap_80064754.h
+index c4709288..413f0d9b 100644
+--- a/include/Unknown/gap_80064754.h
++++ b/include/Unknown/gap_80064754.h
+@@ -2,8 +2,12 @@
+ #define __UNKNOWN_gap_80064754_H_
+ 
+ #include "mssbTypes.h"
++typedef struct Gap80064754ClassData { u8 _pad0[0x31]; u8 classID; u8 _pad32[0xA0-0x32]; } Gap80064754ClassData;
++extern u8 lbl_80108ED0[12];
++extern u8 lbl_8010902C[12];
+ typedef struct Gap80064754Stats {
+-    u8 _pad0[0x46E0];
++    Gap80064754ClassData roster[6][9];
++    u8 _pad21C0[0x46E0-0x21C0];
+     /* 0x46E0 */ s32 unk_0x46E0[2]; /* per side: value excluded from fn_800670A0's average */
+     u8 _pad46E8[0x10];
+     /* 0x46F8 */ u8 option0, option1;
+@@ -38,7 +42,7 @@ typedef struct Gap80064754Lineups {
+ extern Gap80064754Lineups lbl_803C6724;
+ void fn_800670A0(u8 side);
+ void fn_800671FC(void);
+-void fn_80067264(void);
++u8 fn_80067264(s32 side, s32 character);
+ void fn_800675C4(void);
+ void fn_800678CC(s32 player);
+ 
+diff --git a/src/Unknown/gap_80064754.c b/src/Unknown/gap_80064754.c
+index 00769887..b9e3278d 100644
+--- a/src/Unknown/gap_80064754.c
++++ b/src/Unknown/gap_80064754.c
+@@ -235,8 +235,35 @@ void fn_800671FC(void) {
+ }
+ 
+ // .text:0x80067264 size:0x360
+-void fn_80067264(void) {
+-    return;
++/* Award level three when the captain's class uniquely leads the nine-player lineup. */
++u8 fn_80067264(s32 side, s32 character) {
++    s32 classes[2][9];
++    s32 counts[4];
++    s32 i, captainClass;
++    s32* list = classes[side];
++    const s8* lineup = lbl_803C6724.unk_0x2[side];
++    counts[0] = 0; counts[1] = 0; counts[2] = 0; counts[3] = 0;
++    i = 0;
++    do {
++        s32 id = *lineup++;
++        *list = 0;
++        *list++ = lbl_8034E9A0.roster[id / 9][id % 9].classID;
++        i++;
++    } while (i < 9);
++    for (i = 0; i < 12; i++) {
++        if (character == lbl_80108ED0[i]) {
++            captainClass = lbl_8010902C[i];
++            break;
++        }
++    }
++    for (i = 0; i < 9; i++) counts[classes[side][i]]++;
++    for (i = 0; i < 4; i++) {
++        if (counts[captainClass] <= counts[i] && captainClass != i) return 0;
++    }
++    for (i = 0; i < 4; i++) {
++        if (counts[i] >= 3 && captainClass == i) return 3;
++    }
++    return 0;
+ }
+ 
+ // .text:0x800675C4 size:0x308

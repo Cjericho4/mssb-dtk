@@ -1,0 +1,63 @@
+diff --git a/include/Unknown/gap_80064754.h b/include/Unknown/gap_80064754.h
+index c4709288..d1c540cf 100644
+--- a/include/Unknown/gap_80064754.h
++++ b/include/Unknown/gap_80064754.h
+@@ -9,7 +9,14 @@ typedef struct Gap80064754Stats {
+     /* 0x46F8 */ u8 option0, option1;
+     u8 _pad46FA[0x15];
+     /* 0x470F */ u8 rating[2];      /* per side: 0..5 from fn_800670A0 */
++    u8 _pad4711[0x47F9-0x4711];
++    s8 teammates[2][9][9];
+ } Gap80064754Stats;
++typedef struct Gap80064754RosterEntry {
++    u8 _pad0[0x24]; s16 id; u8 _pad26[0x15]; u8 chemistry[54]; u8 _pad71[0x2F];
++} Gap80064754RosterEntry;
++extern Gap80064754RosterEntry inMemRoster[2][9];
++void* memcpy(void* dst, const void* src, u32 size);
+ extern Gap80064754Stats lbl_8034E9A0;
+ typedef struct Gap80064754Settings { u8 _pad0[0x9]; /* 0x9 */ u8 stadium; u8 _padA[4]; u8 side; u8 _padF; u8 mode; u8 _pad11[0x3F]; u8 option50, option51; } Gap80064754Settings;
+ typedef struct Gap80064754Mode { u8 mode; u8 _pad1[2]; u8 option; u8 _pad4[0x24]; } Gap80064754Mode;
+diff --git a/src/Unknown/gap_80064754.c b/src/Unknown/gap_80064754.c
+index 00769887..0ee11e7b 100644
+--- a/src/Unknown/gap_80064754.c
++++ b/src/Unknown/gap_80064754.c
+@@ -184,8 +184,38 @@ void characterSelectScreen(s32 player) {
+ }
+ 
+ // .text:0x80066EAC size:0x1F4
++/* Build each player's list of high-chemistry teammates. */
+ void fn_80066EAC(s32 side) {
+-    return;
++    s32 first, next;
++    Gap80064754RosterEntry* member;
++    Gap80064754RosterEntry* roster;
++    s8 teammates[10];
++    s32 player;
++    member = inMemRoster[(u8)side];
++    roster = member;
++    for (player = 0; player < 9; player++) {
++        for (first = 0; first < 9; first++) {
++            s16 id = roster[first].id;
++            u8 chemistry = member->chemistry[id];
++            if (chemistry < 90 || chemistry == 100) {
++                teammates[first] = -1;
++            } else {
++                teammates[first] = id;
++            }
++        }
++        /* The retail sort compares ten bytes and writes back the first nine. */
++        for (first = 0; first < 9; first++) {
++            for (next = 0; next < 10; next++) {
++                if (teammates[first] > teammates[next]) {
++                    s8 temp = teammates[first];
++                    teammates[first] = teammates[next];
++                    teammates[next] = temp;
++                }
++            }
++        }
++        memcpy(lbl_8034E9A0.teammates[(u8)side][player], teammates, 9);
++        member++;
++    }
+ }
+ 
+ // .text:0x800670A0 size:0x15C
