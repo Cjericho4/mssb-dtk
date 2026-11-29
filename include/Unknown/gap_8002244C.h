@@ -143,7 +143,8 @@ void BuildBoneSkinOrientationMatrix(ActBone* root, Mtx m);
 void DOSetWorldMatrix(ActDisplayObj* obj, Mtx m);
 struct Gap8001196CActorEntry;
 struct Gap8001196CActLayout;
-void fn_800238E0(struct Gap8001196CActorEntry* entries, s32 index, s32 actorID, struct Gap8001196CActLayout* layout);
+typedef struct Gap8002244CSubItemTable Gap8002244CSubItemTable;
+void fn_800238E0(Gap8002244CSubItemTable* table, u16 index, u16 actorID, ActLayout* layout);
 /* per-slot actor record living at +0x34 of each 0x90 HugeAnimEntry68 (UnknownHeaders.h) */
 struct Gap8002244CSlotAux;
 typedef struct Gap8002244CActorSlot {
@@ -174,6 +175,11 @@ typedef struct Gap8002244CActorSlot {
     /* 0x88 */ u32 unk88;
     /* 0x8C */ u32 unk8C;
 } Gap8002244CActorSlot;
+struct Gap8002244CSubItemTable {
+    u8 _pad0[0x34];
+    Gap8002244CActorSlot slots[1];
+};
+extern u32 lbl_803CBC58;
 extern ActMemBlock* volatile lbl_8017EBB0[20]; /* per-slot actor memory blocks; volatile matches the original codegen */
 extern u32 lbl_803CBC5C;                     /* size of one actor memory block */
 void fn_800B4724(GameActor* actor, s32 skHeader);
