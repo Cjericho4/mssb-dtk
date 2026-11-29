@@ -78,7 +78,7 @@ void fn_2_28948(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_28D24(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_28EA0(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_2926C(DrawingSceneStruct* scene, MenusResourceSlot* slot);
-void fn_2_29884(void);
+void fn_2_29884(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_29F18(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_2A068(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_2A21C(DrawingSceneStruct* scene, Rep0788Item* item);
