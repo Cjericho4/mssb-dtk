@@ -139,8 +139,17 @@ void fn_800B27A4(s32 index) {
 }
 
 // .text:0x800B27DC size:0x78
-void fn_800B27DC(void) {
-    return;
+// Stores the GPU projection type and six matrix coefficients for the active render state.
+void fn_800B27DC(f32 matrix[3][4], s32 type) {
+    Gap800B117CFlags* state = lbl_803CBB34;
+    s32 column = type == 1 ? 3 : 2;
+    state->projection[0] = type;
+    state->projection[1] = matrix[0][0];
+    state->projection[2] = matrix[0][column];
+    state->projection[3] = matrix[1][1];
+    state->projection[4] = matrix[1][column];
+    state->projection[5] = matrix[2][2];
+    state->projection[6] = matrix[2][3];
 }
 
 // .text:0x800B2854 size:0x274

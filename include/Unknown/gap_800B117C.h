@@ -71,7 +71,9 @@ typedef struct Gap800B117CObj {
     /* 0x134 */ u16 unk134;
 } Gap800B117CObj;
 typedef struct Gap800B117CFlags {
-    u8 _pad0[0x78];
+    u8 _pad0[0x30];
+    /* 0x30 */ f32 projection[7]; /* GX projection vector */
+    u8 _pad4C[0x78 - 0x4C];
     u32 renderMode;
     /* 0x7C */ u32 savedRenderMode;
     u8 _pad80[0xA];
@@ -114,7 +116,7 @@ void fn_800B2240(void);
 void fn_800B24D4(s32 index);
 void fn_800B251C(void);
 void fn_800B27A4(s32 index);
-void fn_800B27DC(void);
+void fn_800B27DC(f32 matrix[3][4], s32 type);
 void fn_800B2854(void);
 typedef struct Gap800B117CDisplay Gap800B117CDisplay;
 typedef struct Gap800B117CDisplayRef { Gap800B117CDisplay* display; u32 unk4; } Gap800B117CDisplayRef;
