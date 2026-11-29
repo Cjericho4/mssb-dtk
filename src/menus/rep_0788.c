@@ -1362,8 +1362,37 @@ void fn_2_2C4E4(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x0002C698 size:0x1C8
-void fn_2_2C698(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 shows and plays it with sound 0x6C only if copiedFlags[unkA] is 1; from state 5 hides it after a 30-frame countdown.
+void fn_2_2C698(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        if ((s32)lbl_2_bss_1A8248->copiedFlags[slot->unkA] == 1) { /* FAKEMATCH: cast forces the signed cmpwi */
+            fn_800363D8(scene, slot->index, 1, 0x6C, slot->unkA);
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x68 = 1;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 30;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x0002C860 size:0x1D0
