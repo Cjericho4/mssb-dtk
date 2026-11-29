@@ -26,8 +26,46 @@ void fn_80069BDC(void) {
 }
 
 // .text:0x8006A194 size:0x36C
-void fn_8006A194(void) {
-    return;
+/* Draw the fixed-position, single-channel transition quad. */
+void fn_8006A194(Gap80069B08Textures* textures, s32 image, f32 opacity) {
+    f32 intensity;
+    GXSetDispCopySrc(0, 0, lbl_80109250.fbWidth, lbl_80109250.efbHeight);
+    GXSetDispCopyDst(lbl_80109250.fbWidth, lbl_80109250.efbHeight);
+    GXSetDispCopyYScale( (f32) lbl_80109250.xfbHeight / (f32) lbl_80109250.efbHeight);
+    GXSetScissor(0, 0, 0x260, 0x1C0);
+    GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
+    SetDisplayStateTexture(&textures->headers[image], 0, 0);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_U16, 0);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U8, 0);
+    GXSetChanCtrl(4, 0, 1, 1, 0, 0, 2);
+    GXSetNumChans(1);
+    GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
+    GXSetNumTexGens(1);
+    GXSetTevOrder(0, 0, 0, 4);
+    GXSetTevColorIn(0, 0xA, 0xF, 0xF, 0xF);
+    GXSetTevColorOp(0, 0, 0, 0, 1, 0);
+    GXSetTevAlphaIn(0, 4, 7, 7, 7);
+    GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
+    GXSetNumTevStages(1);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    intensity = 255.0f * opacity;
+    GXPosition3s16(189, 150, 0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(0, 0);
+    GXPosition3s16(421, 150, 0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(1, 0);
+    GXPosition3s16(421, 262, 0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(1, 1);
+    GXPosition3s16(189, 262, 0);
+    GXColor4u8((u8)intensity, (u8)intensity, (u8)intensity, 255);
+    GXTexCoord2u8(0, 1);
 }
 
 // .text:0x8006A500 size:0x324
