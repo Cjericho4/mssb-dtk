@@ -162,7 +162,6 @@ void fn_8003819C(void);
 f32 (*fn_800383BC(Gap80035DD4Xform* xf))[4];
 void fn_80038418(void* unk18, Gap80035DD4Vec* pos, Gap80035DD4Quat* quat, Gap80035DD4Vec* outPos, Gap80035DD4Quat* outQuat);
 void fn_800385F0(void);
-void fn_80038E2C(Gap80035DD4Physics* phys);
 void fn_80038EC4(Gap80035DD4Request* request, Gap80035DD4Actor** actor, u8 count);
 void fn_80038F08(Gap80035DD4Request* request, Gap80035DD4Actor* actor, u32 count);
 void fn_80039310(void);
