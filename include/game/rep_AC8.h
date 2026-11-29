@@ -15,7 +15,9 @@ typedef struct FielderPadView {
     /* 0x12C */ f32 unk_0x12C;
     u8 _pad130[0x17A - 0x130];
     /* 0x17A */ s16 unk_0x17A;
-    u8 _pad17C[0x192 - 0x17C];
+    u8 _pad17C[0x188 - 0x17C];
+    /* 0x188 */ s16 unk_0x188;
+    u8 _pad18A[0x192 - 0x18A];
     /* 0x192 */ s16 unk_0x192;
     u8 _pad194[0x1A6 - 0x194];
     /* 0x1A6 */ s16 unk_0x1A6;
@@ -25,7 +27,9 @@ typedef struct FielderPadView {
     /* 0x1EA */ u8 unk_0x1EA;
     u8 _pad1EB[0x200 - 0x1EB];
     /* 0x200 */ u8 unk_0x200;
-    u8 _pad201[0x217 - 0x201];
+    u8 _pad201[0x20E - 0x201];
+    /* 0x20E */ u8 unk_0x20E;
+    u8 _pad20F[0x217 - 0x20F];
     /* 0x217 */ u8 unk_0x217;
 } FielderPadView;
 #define FIELDER_PAD(f) ((FielderPadView*)(f))
@@ -50,6 +54,25 @@ typedef struct FieldingTargetPadView {
     /* 0x4 */ u8 unk_0x4;
 } FieldingTargetPadView;
 #define FIELDING_TARGET_PAD(t) ((FieldingTargetPadView*)(t))
+
+/* Local view of FieldingLogicEntry (owner: include/game/UnknownHomes_Game.h), the fielding
+ * side's sprint / charge state; the shared struct pads everything but unk8, unkC and unk1A. */
+typedef struct FieldingLogicEntryView {
+    /* 0x00 */ f32 unk_0x0;  /* unit velocity x of the fielder when the charge was released */
+    /* 0x04 */ f32 unk_0x4;  /* same, z */
+    /* 0x08 */ f32 unk8;     /* speed multiplier */
+    /* 0x0C */ s16 unkC;     /* frames since the button press, -1 idle */
+    /* 0x0E */ s16 unk_0xE;
+    /* 0x10 */ s16 unk_0x10; /* charge level */
+    /* 0x12 */ s16 unk_0x12;
+    /* 0x14 */ s16 unk_0x14; /* fielder index, -1 none */
+    /* 0x16 */ s16 unk_0x16; /* presses counted */
+    /* 0x18 */ s16 unk_0x18; /* frames left in state 3 / 4 */
+    /* 0x1A */ u8 unk1A;     /* state: 0 idle, 1 charging, 2 full, 3 / 4 winding down */
+    /* 0x1B */ u8 _pad1B;
+} FieldingLogicEntryView;
+STATIC_ASSERT(sizeof(FieldingLogicEntryView) == 0x1C);
+#define FIELDING_ENTRY ((FieldingLogicEntryView*)g_FieldingLogic.unk70)
 
 /* Local view of MiniGameStruct (owner: include/game/UnknownHomes_Game.h): 0x19D0 is used as a
  * byte flag by fn_3_2CBE0; the shared struct types it s16. */
@@ -162,7 +185,7 @@ void fn_3_3AAF8(s32 fielderIdx);
 void fn_3_3ABF0(s32 idx);
 void fn_3_3ACC0(s32 idx);
 void fn_3_3AE34(void);
-void fn_3_3B370(void);
+void fn_3_3B370(s32 idx);
 void fn_3_3B764(void);
 void fn_3_3B99C(void);
 void fn_3_3B9E4(void);
@@ -176,7 +199,7 @@ BOOL fn_3_3CB8C(s32 idx);
 void fn_3_3CCB0(s32 fielderIdx);
 void fn_3_3D304(s32 fielderIdx);
 void fn_3_3D6AC(s32 idx);
-s16 fn_3_3D7D4(s32 idx);
+s32 fn_3_3D7D4(s32 idx);
 void fn_3_3DB78(s32 fielderIdx);
 void fn_3_3E34C(s32 idx);
 void fn_3_3E468(void);
@@ -243,9 +266,9 @@ void fn_3_4EBC4(void);
 void fn_3_4EFC8(void);
 void fn_3_4F504(void);
 void fn_3_4FB34(s32 idx);
-void fn_3_50898(void);
+s32 fn_3_50898(s32 idx, f32* outX, f32* outZ);
 void fn_3_50C20(s32 fielderIdx, f32* x, f32* z);
-void fn_3_50DD8(s32 fielderIdx, f32* x, f32* z, s32 arg3);
+s32 fn_3_50DD8(s32 fielderIdx, f32* x, f32* z, s32 arg3);
 void fn_3_51220(void);
 s32 fn_3_5164C(s32 idx, VecXYZ* result);
 s32 fn_3_51798(s32 idx, VecXYZ* out);
@@ -292,6 +315,9 @@ extern f32 lbl_3_data_4780[5];
 extern VecXZ lbl_3_data_18984[3];
 extern u8 lbl_3_data_48F8[];
 extern s16 lbl_3_data_4924; /* latest frames-until-landing at which a fly ball catch is still set up */
+extern f32 lbl_3_data_4B98;    /* extra speed multiplier at full charge */
+extern s16 lbl_3_data_4B9C[6]; /* charge step, charge max, press window, presses needed, wind-down frames x2 */
+extern s16 lbl_3_data_48A4[3][5]; /* [infield 0 / outfield 1][Fielder.unk1C4]: extra path frames to lead the ball by */
 extern s16 lbl_3_data_1C3C[2]; /* [1]: frames of head start a fielder needs on the ball */
 extern s16 lbl_3_data_49DC[44];
 extern f32 lbl_3_data_4930[43];

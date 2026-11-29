@@ -2481,8 +2481,84 @@ void fn_3_38FF8(void) {
 }
 
 // .text:0x000393B0 size:0x4A8 mapped:0x80678444
+// Reassignment check once the ball is down: lets the corner infielder (2 or 4) cut off a slow
+// ball in front of the middle infielder, hands the play to the backing-up outfielder when the
+// ball gets past the chaser, or re-picks a fielder for a slow loose ball out of reach.
 void fn_3_393B0(void) {
-    return;
+    Fielder* f = &g_Fielders[g_FieldingLogic.unkB0];
+    s32 i;
+    s32 taker;
+    f32 x;
+    f32 z;
+    f32 limit;
+
+    /* Non-matching (about 45 differing lines, all in the two cut-off blocks; the rest lines up).
+     * The target keeps the g_Fielders base in r5 for the [2] / [4] accesses, holds the loop limit
+     * in f0 and reloads unk70 for the `> 1.0f + distance` test; here the limit stays in f2 and is
+     * reused, and the unk180 read re-forms the base. Tried: direct field in the loop, a `limit`
+     * local, the scan as a static inline taking the limit. */
+    if (g_Ball.framesSinceHit < 60) {
+        if (g_FieldingLogic.unkB0 == 3) {
+            limit = g_Fielders[2].unk70;
+            for (i = 2; i < 30; i += 2) {
+                if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist > limit) {
+                    break;
+                }
+            }
+            if (i < 30 && g_Ball.ballAngleFromHome > g_Fielders[2].unk180 && g_Ball.ballAngleFromHome < f->unk180 &&
+                g_Fielders[2].unk70 > 1.0f + g_Ball.ballDistanceFromHome &&
+                fn_3_36678(2, 3, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z) == 2) {
+                fn_3_38790(2, 0);
+                return;
+            }
+        } else if (g_FieldingLogic.unkB0 == 5) {
+            limit = g_Fielders[4].unk70;
+            for (i = 2; i < 30; i += 2) {
+                if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist > limit) {
+                    break;
+                }
+            }
+            if (i < 30 && g_Ball.ballAngleFromHome < g_Fielders[4].unk180 && g_Ball.ballAngleFromHome > f->unk180 &&
+                g_Fielders[4].unk70 > 1.0f + g_Ball.ballDistanceFromHome &&
+                fn_3_36678(4, 5, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z) == 4) {
+                fn_3_38790(4, 0);
+                return;
+            }
+        }
+    }
+    if (g_FieldingLogic.unkB2 >= 0) {
+        if (g_FieldingLogic.unkB0 > 5) {
+            return;
+        }
+        if (g_FieldingLogic.unkB2 < 6) {
+            return;
+        }
+        taker = -1;
+        x = g_Ball.physicsSubstruct.futureCoordsAndDist[30].pos.x;
+        z = g_Ball.physicsSubstruct.futureCoordsAndDist[30].pos.z;
+        if (g_Ball.ballVelocity < 0.2f || g_Ball.ballState == 3) {
+            if (g_Ball.ballVelocity < 0.1f && g_Ball.ballState == 0 && g_Ball.ballZoneAwayFromHome <= 1 &&
+                f->unk70 > g_Ball.ballDistanceFromHome && f->unk7C < 5.0f) {
+                readyFielderIfValid(g_FieldingLogic.unkB2, 0xC);
+                g_FieldingLogic.unkB2 = -1;
+            }
+            taker = fn_3_36678(g_FieldingLogic.unkB0, g_FieldingLogic.unkB2, 0, x, z);
+        } else if (3.0f + f->unk70 < g_Ball.ballDistanceFromHome) {
+            taker = fn_3_36678(g_FieldingLogic.unkB0, g_FieldingLogic.unkB2, 0, x, z);
+        }
+        if (g_FieldingLogic.unkB2 != taker) {
+            return;
+        }
+    } else {
+        if (g_Ball.AtBat_ContactResult == 1 || g_Ball.AtBat_ContactResult == -1 || g_Ball.ballState == 3) {
+            if (g_Ball.ballVelocity < 0.25f && g_Fielders[g_FieldingLogic.unkB0].unk74 > 8.0f) {
+                fn_3_37610(30);
+            }
+        }
+        return;
+    }
+    fn_3_38790(g_FieldingLogic.unkB2, 1);
+    g_FieldingLogic.unkB2 = -1;
 }
 
 // .text:0x00039858 size:0x56C mapped:0x806788EC
@@ -2772,8 +2848,63 @@ void fn_3_3AE34(void) {
 }
 
 // .text:0x0003B370 size:0x3F4 mapped:0x8067A404
-void fn_3_3B370(void) {
-    return;
+// Action handler for a fielder under manual control: steers it with the stick (unless the
+// stick is locked), drops the chase once the ball is thrown or dead, and frees its base when
+// it has moved more than 3 units away from it.
+void fn_3_3B370(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    s32 stick;
+
+    if (g_Minigame.GameMode_MiniGame != 5 && g_Minigame.GameMode_MiniGame != 6 && g_Ball.framesSinceHit <= 0) {
+        return;
+    }
+    switch (fn_3_53130(idx)) {
+    case 1:
+        break;
+    case 2:
+        return;
+    default:
+        stick = lbl_3_bss_170[0];
+        if (g_FieldingLogic.unk10E != 0) {
+            stick = -1;
+        }
+        f->unk19E = stick;
+        if (g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam] == 0 && stick >= 0 && f->unk1A0 > 10) {
+            g_FieldingLogic.unkCC = -1;
+        }
+        if (stick >= 0 && g_FieldingLogic.unk70->unk1A != 3 && g_FieldingLogic.unk70->unk1A != 4) {
+            if (g_FieldingLogic.unk14A & 0x200) {
+                g_FieldingLogic.unk70->unkC = 0;
+            }
+            if (ACTIVE_TUTORIAL && g_Practice.practice_fielding_enableSprinting != 0) {
+                g_FieldingLogic.unk70->unkC = 0;
+            }
+        }
+        fn_3_3A584(idx);
+        break;
+    }
+    if (g_Minigame.GameMode_MiniGame == 5 || g_Minigame.GameMode_MiniGame == 6) {
+        return;
+    }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+        return;
+    }
+    if (g_Ball.ballState != 0 && g_Ball.ballState != 3) {
+        if (f->unk18C == 6) {
+            readyFielderIfValid(idx, 0xB);
+        } else {
+            readyFielderIfValid(idx, 0xC);
+        }
+        if (idx <= 5) {
+            f->unk1D5 = 3;
+        } else {
+            f->unk1D5 = 2;
+        }
+        g_FieldingLogic.unkB0 = -1;
+    }
+    if (f->unk18C >= 0 && f->unk18C <= 3 && f->unkA8[f->unk18C] > 3.0f) {
+        releaseFielderBase(idx);
+    }
 }
 
 // .text:0x0003B764 size:0x238 mapped:0x8067A7F8
@@ -3221,8 +3352,50 @@ finish:
 }
 
 // .text:0x0003D7D4 size:0x3A4 mapped:0x8067C868
-s16 fn_3_3D7D4(s32 idx) {
-    return 0;
+// Picks a backup spot (10 to 13) for a fielder from the side of the field it is on and which
+// base it is nearer to, moving to the neighbouring spot when another infielder holds spot 10.
+s32 fn_3_3D7D4(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    s32 spot;
+    s32 i;
+
+    if (f->pos[0] > 0.0f) {
+        if (f->unkA8[2] > f->unkA8[1]) {
+            spot = 10;
+        } else {
+            spot = 11;
+        }
+    } else if (f->unkA8[2] > f->unkA8[3]) {
+        spot = 13;
+    } else {
+        spot = 12;
+    }
+    if (spot == 10) {
+        for (i = 0; i < 6; i++) {
+            if (i != idx && g_Fielders[i].unk18C == 10) {
+                spot = 11;
+            }
+        }
+    } else if (spot == 11) {
+        for (i = 0; i < 6; i++) {
+            if (i != idx && g_Fielders[i].unk18C == 10) {
+                spot = 12;
+            }
+        }
+    } else if (spot == 12) {
+        for (i = 0; i < 6; i++) {
+            if (i != idx && g_Fielders[i].unk18C == 10) {
+                spot = 11;
+            }
+        }
+    } else if (spot == 13) {
+        for (i = 0; i < 6; i++) {
+            if (i != idx && g_Fielders[i].unk18C == 10) {
+                spot = 12;
+            }
+        }
+    }
+    return spot;
 }
 
 // .text:0x0003DB78 size:0x7D4 mapped:0x8067CC0C
@@ -5101,8 +5274,63 @@ void fn_3_4FB34(s32 idx) {
 }
 
 // .text:0x00050898 size:0x388 mapped:0x8068F92C
-void fn_3_50898(void) {
-    return;
+// Finds where a fielder should go to cut the ball off: nothing if the ball's line is within
+// lbl_3_data_49DC[27] angle units of the fielder, else a spot on its own depth line, a later
+// path sample (first one beyond its z or its distance from home), or its catch frame led by a
+// per-fielder number of frames. Returns 1 when a spot was written.
+s32 fn_3_50898(s32 idx, f32* outX, f32* outZ) {
+    Fielder* f = &g_Fielders[idx];
+    s32 frame = f->unk186 - g_Ball.framesSinceHit + 1;
+    s32 angle;
+    s32 i;
+
+    angle = fn_3_9FB8C(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+                       g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
+    if (fn_3_9FCF8(angle, f->unk180) < lbl_3_data_49DC[27]) {
+        return 0;
+    }
+    /* FAKEMATCH: the goto sends Toy Field straight to the z scan without a second mode test. */
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+        goto scanByZ;
+    }
+    if (idx <= 5) {
+        if ((idx == 3 && angle > f->unk180) || (idx == 5 && angle < f->unk180)) {
+            *outX = f->unk28;
+            *outZ = f->pos[2];
+            return 1;
+        }
+        i = frame + lbl_3_data_48A4[0][f->unk1C4];
+        *outX = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
+        *outZ = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
+    } else if (idx == 7) {
+    scanByZ:
+        for (i = 60; i < 240; i += 5) {
+            if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z > f->pos[2]) {
+                break;
+            }
+        }
+        if (i >= 240) {
+            return 0;
+        }
+        *outX = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
+        *outZ = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
+    } else if ((idx == 6 && f->unk180 > angle) || (idx == 8 && f->unk180 < angle)) {
+        for (i = 60; i < 240; i += 5) {
+            if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist > f->unk70) {
+                break;
+            }
+        }
+        if (i >= 240) {
+            return 0;
+        }
+        *outX = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
+        *outZ = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
+    } else {
+        i = frame + lbl_3_data_48A4[1][f->unk1C4];
+        *outX = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
+        *outZ = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
+    }
+    return 1;
 }
 
 // .text:0x00050C20 size:0x1B8 mapped:0x8068FCB4
@@ -5148,13 +5376,173 @@ void fn_3_50C20(s32 fielderIdx, f32* x, f32* z) {
 }
 
 // .text:0x00050DD8 size:0x448 mapped:0x8068FE6C
-void fn_3_50DD8(s32 fielderIdx, f32* x, f32* z, s32 arg3) {
-    return;
+// Cut-off run for fielders 3 and 5 to 8. arg3 == 0 starts it: remembers the wanted spot and, if
+// it is far enough away, replaces it with the cut-off spot from fn_3_50898. Later calls first
+// hold the fielder's current target, then blend toward the remembered spot over 30 frames.
+s32 fn_3_50DD8(s32 fielderIdx, f32* x, f32* z, s32 arg3) {
+    Fielder* f = &g_Fielders[fielderIdx];
+    FielderPadView* w = FIELDER_PAD(f);
+    f32 stepX;
+    f32 stepZ;
+    f32 scale;
+
+    if (g_d_GameSettings.minigamesEnabled) {
+        return 0;
+    }
+    if (fielderIdx == 0 || fielderIdx == 1 || fielderIdx == 2 || fielderIdx == 4) {
+        return 0;
+    }
+    if (g_Ball.someCollisionInd != 0) {
+        f->unk18A = 0;
+        return 0;
+    }
+    if (arg3 == 0) {
+        f->unk28 = *x;
+        f->unk2C = *z;
+        if (dolsqrtf2((f->pos[0] - f->unk28) * (f->pos[0] - f->unk28) +
+                      (f->pos[2] - f->unk2C) * (f->pos[2] - f->unk2C)) < lbl_3_data_4930[31]) {
+            return 0;
+        }
+        if (fn_3_50898(fielderIdx, &stepX, &stepZ) != 0) {
+            *x = stepX;
+            *z = stepZ;
+        }
+        f->unk18A = 1;
+        w->unk_0x188 = 30;
+    } else if (w->unk_0x20E == 0) {
+        if (f->unk18A > lbl_3_data_48A4[2][f->unk1C4]) {
+            w->unk_0x20E = 1;
+        } else if (dolsqrtf2((f->unk20 - f->pos[0]) * (f->unk20 - f->pos[0]) +
+                             (f->unk24 - f->pos[2]) * (f->unk24 - f->pos[2])) < lbl_3_data_4930[32]) {
+            w->unk_0x20E = 1;
+        }
+        *x = f->unk20;
+        *z = f->unk24;
+    } else {
+        stepX = f->unk28 - f->unk20;
+        stepZ = f->unk2C - f->unk24;
+        w->unk_0x188--;
+        if (w->unk_0x188 <= 0) {
+            *x = f->unk28;
+            *z = f->unk2C;
+            f->unk18A = 0;
+        } else {
+            scale = 1.0f / w->unk_0x188;
+            stepX *= scale;
+            stepZ *= scale;
+            *x = f->unk20 + stepX;
+            *z = f->unk24 + stepZ;
+        }
+    }
+    return 1;
 }
 
 // .text:0x00051220 size:0x42C mapped:0x806902B4
+// Speed multiplier for a sprint charge level: 1 at no charge, 1 + lbl_3_data_4B98 at the maximum.
+static inline f32 chargeSpeed(s32 level, s32 max) {
+    f32 ratio = (f32)level / (f32)max;
+
+    return ratio * lbl_3_data_4B98 + 1.0f;
+}
+
+// Per-frame update of the fielding side's sprint charge: counts button presses to start it,
+// builds the charge up to its maximum, and winds the speed multiplier back down to 1.
 void fn_3_51220(void) {
-    return;
+    Fielder* f;
+
+    if (FIELDING_ENTRY->unk1A != 0) {
+        if (FIELDING_ENTRY->unkC < 0x7FFE) {
+            FIELDING_ENTRY->unkC++;
+        } else {
+            FIELDING_ENTRY->unkC = 0x7FFF;
+        }
+        if (FIELDING_ENTRY->unk_0xE < 0x7FFE) {
+            FIELDING_ENTRY->unk_0xE++;
+        } else {
+            FIELDING_ENTRY->unk_0xE = 0x7FFF;
+        }
+        FIELDING_ENTRY->unk_0x12++;
+        if (FIELDING_ENTRY->unk1A == 4 || FIELDING_ENTRY->unk1A == 3) {
+            FIELDING_ENTRY->unk_0x18--;
+            if (FIELDING_ENTRY->unk_0x18 == 0) {
+                FIELDING_ENTRY->unk1A = 0;
+                FIELDING_ENTRY->unkC = -1;
+                FIELDING_ENTRY->unk_0xE = -1;
+                FIELDING_ENTRY->unk_0x14 = -1;
+                FIELDING_ENTRY->unk8 = 1.0f;
+            } else {
+                FIELDING_ENTRY->unk8 = (FIELDING_ENTRY->unk8 - 1.0f) * (1.0f - 1.0f / FIELDING_ENTRY->unk_0x18);
+                FIELDING_ENTRY->unk8 += 1.0f;
+            }
+            return;
+        }
+        if (FIELDING_ENTRY->unkC == 1) {
+            FIELDING_ENTRY->unk_0x16++;
+            FIELDING_ENTRY->unk_0x10 += lbl_3_data_4B9C[0];
+            if (FIELDING_ENTRY->unk_0x10 >= lbl_3_data_4B9C[1]) {
+                FIELDING_ENTRY->unk_0x10 = lbl_3_data_4B9C[1];
+                FIELDING_ENTRY->unk1A = 2;
+                if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE || g_Practice.practiceType_2 == 2 ||
+                    g_Practice.practiceLevel == 2) {
+                    g_Practice._1CB = 1;
+                }
+            }
+        } else if (FIELDING_ENTRY->unkC >= lbl_3_data_4B9C[2]) {
+            f = &g_Fielders[FIELDING_ENTRY->unk_0x14];
+            if (f->unk19E == -1) {
+                FIELDING_ENTRY->unk1A = 4;
+                FIELDING_ENTRY->unk_0x18 = lbl_3_data_4B9C[4];
+                FIELDING_ENTRY->unk_0x0 = f->unk38;
+                FIELDING_ENTRY->unk_0x4 = f->unk3C;
+            } else {
+                FIELDING_ENTRY->unk1A = 3;
+                FIELDING_ENTRY->unk_0x18 = lbl_3_data_4B9C[5];
+            }
+            return;
+        }
+        FIELDING_ENTRY->unk8 = chargeSpeed(FIELDING_ENTRY->unk_0x10, lbl_3_data_4B9C[1]);
+        return;
+    }
+    if (FIELDING_ENTRY->unkC < 0) {
+        return;
+    }
+    if (FIELDING_ENTRY->unk_0xE < 0) {
+        FIELDING_ENTRY->unk_0xE = 0;
+        FIELDING_ENTRY->unk_0x10 = 0;
+        FIELDING_ENTRY->unk_0x14 = -1;
+        FIELDING_ENTRY->unk_0x16 = 0;
+    }
+    if (FIELDING_ENTRY->unkC < 0x7FFE) {
+        FIELDING_ENTRY->unkC++;
+    } else {
+        FIELDING_ENTRY->unkC = 0x7FFF;
+    }
+    if (FIELDING_ENTRY->unk_0xE < 0x7FFE) {
+        FIELDING_ENTRY->unk_0xE++;
+    } else {
+        FIELDING_ENTRY->unk_0xE = 0x7FFF;
+    }
+    if (FIELDING_ENTRY->unkC >= lbl_3_data_4B9C[2]) {
+        FIELDING_ENTRY->unkC = -1;
+        FIELDING_ENTRY->unk_0xE = -1;
+        FIELDING_ENTRY->unk_0x14 = -1;
+        return;
+    }
+    if (FIELDING_ENTRY->unkC == 1) {
+        FIELDING_ENTRY->unk_0x16++;
+    }
+    if (FIELDING_ENTRY->unk_0x16 >= lbl_3_data_4B9C[3]) {
+        if (g_d_GameSettings.minigamesEnabled) {
+            FIELDING_ENTRY->unk_0x14 = g_Minigame.minigameRelatedIndex;
+        } else {
+            FIELDING_ENTRY->unk_0x14 = g_FieldingLogic.unkB0;
+        }
+        FIELDING_ENTRY->unk_0x12 = 0;
+        FIELDING_ENTRY->unk1A = 1;
+        FIELDING_ENTRY->unk8 = 1.0f;
+        FIELDING_ENTRY->unkC = -1;
+        FIELDING_ENTRY->unk_0x10 = lbl_3_data_4B9C[0];
+    }
 }
 
 // .text:0x0005164C size:0x14C mapped:0x806906E0
