@@ -47,7 +47,7 @@ diff --git a/include/challenge/rep_0610_preview_sequences.inc b/include/challeng
 diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
 --- a/src/challenge/rep_0610.c
 +++ b/src/challenge/rep_0610.c
-@@ -1,8 +1,10 @@
+@@ -1,10 +1,12 @@
  #include <string.h>
  #include "challenge/rep_0610.h"
 +#pragma pool_data on
@@ -58,7 +58,9 @@ diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
  #include "challenge/rep_0610_preview_sequences.inc"
 +#pragma pool_data off
  
-@@ -107,9 +109,116 @@
+ STATIC_ASSERT(sizeof(AnimationStruct) == 0x27C);
+ STATIC_ASSERT(sizeof(HugeAnimEntry68) == 0x90);
+@@ -112,9 +114,116 @@
  
  
  // .text:0x0000C5AC size:0x434
@@ -177,7 +179,7 @@ diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
  
  // .text:0x0000C9E0 size:0x1BC
  /* Render the challenge camera endpoints and its direction and normal vectors. */
-@@ -135,7 +244,7 @@
+@@ -140,7 +249,7 @@
      GXWGFifo.f32 = 0.0f;
      GXWGFifo.f32 = 0.0f;
      GXWGFifo.u32 = 0xFF;
@@ -186,7 +188,7 @@ diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
      GXWGFifo.f32 = endpoint.x;
      GXWGFifo.f32 = endpoint.y;
      GXWGFifo.f32 = endpoint.z;
-@@ -144,7 +253,7 @@
+@@ -149,7 +258,7 @@
      GXWGFifo.f32 = 0.0f;
      GXWGFifo.f32 = 0.0f;
      GXWGFifo.u32 = 0xFFFFFFFF;
