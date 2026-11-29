@@ -1,0 +1,36 @@
+diff --git a/include/Unknown/gap_800DFDD4.h b/include/Unknown/gap_800DFDD4.h
+index b6191ca8..420b20bb 100644
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -11,6 +11,8 @@ typedef struct Gap800DFDD4Header {
+ } Gap800DFDD4Header;
+ 
+ void fn_800DFDD4(void);
++extern u8 lbl_80328DA0[512];
++extern s32 lbl_80328FA0[528];
+ void fn_800E0488(void);
+ void fn_800E07E8(Gap800DFDD4Header* header, s32 index, u8 horizontal, u8 vertical);
+ void fn_800E0904(void);
+diff --git a/src/Unknown/gap_800DFDD4.c b/src/Unknown/gap_800DFDD4.c
+index a161d7b7..e74e3c75 100644
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -7,7 +7,17 @@ void fn_800DFDD4(void) {
+ 
+ // .text:0x800E0488 size:0x360
+ void fn_800E0488(void) {
+-    return;
++    s32 i;
++    u8* sample = lbl_80328DA0;
++    for (i = -128; i < 384; i++, sample++) {
++        *sample = i < 0 ? 0 : i > 255 ? 255 : i;
++    }
++    lbl_80328FA0[0] = 0;
++    for (i = 1; i < 16; i++) lbl_80328FA0[i] = 16 * (4096 / (16 * i));
++    lbl_80328FA0[16] = 0;
++    { s32* reciprocal = lbl_80328FA0 + 16;
++      for (i = 1; i < 512; i++) reciprocal[i] = 4096 / i;
++    }
+ }
+ 
+ // .text:0x800E07E8 size:0x11C
