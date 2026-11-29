@@ -1,59 +1,54 @@
 diff --git a/include/challenge/rep_02A8.h b/include/challenge/rep_02A8.h
-index 4e28d01c..72b8a776 100644
+index 1fb83776..2b779840 100644
 --- a/include/challenge/rep_02A8.h
 +++ b/include/challenge/rep_02A8.h
-@@ -37,8 +37,18 @@ s32 fn_1_A880(void);
- s32 fn_1_A8B4(void);
- s32 fn_1_A908(void);
- void fn_1_A95C(void);
-+typedef struct ChallengeSoundListener {
-+    u8 _pad0[0xC]; Vec position; f32 positionOffset;
-+    Vec direction, heading, right, up; Mtx transform;
-+    f32 front, back, speed, volume; u8 _pad8C[4];
-+} ChallengeSoundListener;
-+typedef struct ChallengeSoundEmitter {
-+    u8 _pad0[0x10]; Vec position, direction;
-+    f32 maxDistance, maxVolume; u8 _pad30[0x20];
-+} ChallengeSoundEmitter;
- typedef struct ChallengeSoundState {
--    u8 _pad0[0xE0];
-+    ChallengeSoundListener listener;
-+    ChallengeSoundEmitter emitter;
-     u8 pending;
- } ChallengeSoundState;
- extern ChallengeSoundState lbl_1_common_bss_49994;
-@@ -56,4 +66,26 @@ void fn_1_BFB0(void);
+@@ -60,4 +60,41 @@ void fn_1_BFB0(void);
  extern u8 lbl_1_bss_2FDD;
  void fn_1_C188(void);
  
-+typedef struct ChallengeSoundPreview {
-+    u8 _pad0[0x12]; s16 soundIndex; u8 listenerSelection, emitterSelection;
-+    u8 _pad16[2]; f32 emitterValues[7], listenerValues[13];
-+} ChallengeSoundPreview;
 +typedef struct ChallengeEmitterConfig {
-+    f32 maxDistance, minVolume, maxVolume, volumePush; u16 effect; u8 _pad12[2];
++    f32 maxDistance;
++    f32 minVolume;
++    f32 maxVolume;
++    f32 volumePush;
++    u16 effect;
 +} ChallengeEmitterConfig;
++
 +typedef struct ChallengeListenerConfig {
-+    f32 front, back, speed; u8 volume; u8 _padD[3];
++    f32 front;
++    f32 back;
++    f32 speed;
++    u8 volume;
 +} ChallengeListenerConfig;
-+STATIC_ASSERT(sizeof(ChallengeSoundListener) == 0x90);
-+STATIC_ASSERT(sizeof(ChallengeSoundEmitter) == 0x50);
-+extern ChallengeSoundPreview lbl_1_bss_2FD8;
++
 +extern ChallengeEmitterConfig lbl_1_common_bss_49980;
 +extern ChallengeListenerConfig lbl_1_common_bss_49970;
 +extern u16 lbl_1_data_188C[];
-+void sndRemoveListener(ChallengeSoundListener*);
-+void sndRemoveEmitter(ChallengeSoundEmitter*);
-+void sndAddEmitter(ChallengeSoundEmitter*, Vec*, Vec*, u32, u16, s32, s32, SND_ROOM*, f32, f32);
-+void sndAddListener(ChallengeSoundListener*, Vec*, Vec*, Vec*, Vec*, u32, u8, SND_ROOM*, f32, f32, f32);
-+void sndUpdateListener(ChallengeSoundListener*, Vec*, Vec*, Vec*, Vec*, u32, SND_ROOM*);
-+void sndUpdateEmitter(ChallengeSoundEmitter*, Vec*, Vec*, u8, SND_ROOM*);
++
++u32 sndRemoveListener(SND_LISTENER* listener);
++u32 sndRemoveEmitter(SND_EMITTER* emitter);
++u32 sndAddEmitter(SND_EMITTER* emitter, SND_FVECTOR* position, SND_FVECTOR* direction,
++                  f32 maxDistance, f32 compression, u32 flags, u16 effect, u8 maxVolume,
++                  u8 minVolume, SND_ROOM* room);
++#if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 3)
++typedef const f32 ChallengeListenerOption;
++#else
++typedef SND_ROOM ChallengeListenerOption;
++#endif
++u32 sndAddListener(SND_LISTENER* listener, SND_FVECTOR* position, SND_FVECTOR* direction,
++                   SND_FVECTOR* heading, SND_FVECTOR* up, f32 front, f32 back, f32 speed,
++                   u32 flags, u8 volume, ChallengeListenerOption* option);
++u32 sndUpdateListener(SND_LISTENER* listener, SND_FVECTOR* position, SND_FVECTOR* direction,
++                      SND_FVECTOR* heading, SND_FVECTOR* up, u8 volume, SND_ROOM* room);
++bool32 sndUpdateEmitter(SND_EMITTER* emitter, SND_FVECTOR* position, SND_FVECTOR* direction,
++                        u8 volume, SND_ROOM* room);
++
  #endif // !__CHALLENGE_rep_02A8_H_
 diff --git a/src/challenge/rep_02A8.c b/src/challenge/rep_02A8.c
-index c661eb0f..e2325094 100644
+index 23e76b14..632695a4 100644
 --- a/src/challenge/rep_02A8.c
 +++ b/src/challenge/rep_02A8.c
-@@ -131,8 +131,326 @@ s32 fn_1_A908(void) {
+@@ -159,10 +159,265 @@ s32 fn_1_A908(void) {
  }
  
  // .text:0x0000A95C size:0xB48
@@ -63,321 +58,260 @@ index c661eb0f..e2325094 100644
 +extern f32 lbl_1_rodata_5F4;
 +extern f32 lbl_1_rodata_5F8;
 +extern f32 lbl_1_rodata_5FC;
-+extern f64 lbl_1_rodata_600, lbl_1_rodata_608;
-+/* Spatial sound test controls; preserve the original duplicate Y controls. */
++extern f64 lbl_1_rodata_600, lbl_1_rodata_608; /* Position step 0.1, volume step 10. */
++#pragma pool_data on
++/* The two direction controls at indices 3 and 4 both edit Y in the original viewer. */
  void fn_1_A95C(void) {
 -    return;
-+    s16 temp_r3_5;
-+    s16 temp_r3_6;
-+    s32 var_r6;
-+    s32 var_r7;
-+    s8 var_r31;
-+    u16 temp_r29;
-+    u8 temp_r3;
-+    u8 temp_r3_2;
-+    u8 temp_r3_3;
-+    u8 temp_r3_4;
-+    f32 *temp_r5;
-+    f32 *temp_r6;
++    u16 buttons = lbl_803C77B8.buttons;
++    u16 held = lbl_803C77B8.held;
++    u16 pressed = lbl_803C77B8.pressed;
++    s8 remaining;
++    s32 i;
 +
-+    if (lbl_803C77B8.held & 0x100) {
-+        temp_r29 = lbl_1_data_188C[lbl_1_bss_2FD8.soundIndex];
-+        if ((u8) lbl_1_common_bss_49994.pending != 0) {
++    if (held & 0x100) {
++        u16 effect;
++        effect = lbl_1_data_188C[spatialSoundIndex];
++        if (lbl_1_common_bss_49994.pending != 0) {
 +            sndRemoveListener(&lbl_1_common_bss_49994.listener);
 +            sndRemoveEmitter(&lbl_1_common_bss_49994.emitter);
 +        }
-+        lbl_1_common_bss_49980.effect = temp_r29;
-+        lbl_1_common_bss_49980.maxVolume = (f32) lbl_1_rodata_5E8;
-+        lbl_1_common_bss_49980.volumePush = (f32) lbl_1_rodata_5EC;
-+        lbl_1_common_bss_49980.minVolume = (f32) lbl_1_rodata_5EC;
-+        lbl_1_common_bss_49980.maxDistance = (f32) lbl_1_rodata_5F0;
-+        sndAddEmitter(&lbl_1_common_bss_49994.emitter, &lbl_1_common_bss_49994.emitter.position, &lbl_1_common_bss_49994.emitter.direction, 1, temp_r29, (s32) lbl_1_rodata_5E8, (s32) lbl_1_rodata_5EC, 0, lbl_1_rodata_5F0, lbl_1_rodata_5EC);
-+        lbl_1_common_bss_49970.front = (f32) lbl_1_rodata_5F0;
-+        lbl_1_common_bss_49970.back = (f32) lbl_1_rodata_5F4;
++        lbl_1_common_bss_49980.effect = effect;
++        lbl_1_common_bss_49980.maxVolume = lbl_1_rodata_5E8;
++        lbl_1_common_bss_49980.volumePush = lbl_1_rodata_5EC;
++        lbl_1_common_bss_49980.minVolume = lbl_1_rodata_5EC;
++        lbl_1_common_bss_49980.maxDistance = lbl_1_rodata_5F0;
++        sndAddEmitter(&lbl_1_common_bss_49994.emitter, &lbl_1_common_bss_49994.emitter.pos,
++                      &lbl_1_common_bss_49994.emitter.dir, lbl_1_rodata_5F0, lbl_1_rodata_5EC,
++                      SND_EMITTER_CONTINOUS, effect, lbl_1_rodata_5E8, lbl_1_rodata_5EC, NULL);
++        lbl_1_common_bss_49970.front = lbl_1_rodata_5F0;
++        lbl_1_common_bss_49970.back = lbl_1_rodata_5F4;
 +        lbl_1_common_bss_49970.volume = 0x7F;
-+        lbl_1_common_bss_49970.speed = (f32) lbl_1_rodata_5F8;
-+        lbl_1_common_bss_49994.listener.heading.x = (f32) lbl_1_rodata_5EC;
-+        lbl_1_common_bss_49994.listener.heading.y = (f32) lbl_1_rodata_5EC;
-+        lbl_1_common_bss_49994.listener.heading.z = (f32) lbl_1_rodata_5FC;
-+        lbl_1_common_bss_49994.listener.up.x = (f32) lbl_1_rodata_5EC;
-+        lbl_1_common_bss_49994.listener.up.y = (f32) lbl_1_rodata_5F8;
-+        lbl_1_common_bss_49994.listener.up.z = (f32) lbl_1_rodata_5EC;
-+        sndAddListener(&lbl_1_common_bss_49994.listener, &lbl_1_common_bss_49994.listener.position, &lbl_1_common_bss_49994.listener.direction, &lbl_1_common_bss_49994.listener.heading, &lbl_1_common_bss_49994.listener.up, 0, 0x7F, 0, lbl_1_rodata_5F0, lbl_1_rodata_5F4, lbl_1_rodata_5F8);
-+        lbl_1_common_bss_49994.pending = 1U;
-+    } else if (lbl_803C77B8.held & 0x1200) {
-+        lbl_1_common_bss_49994.pending = 0U;
-+        var_r31 = (s8) lbl_800EF808.unk390 - 1;
-+loop_8:
-+        if (var_r31 > 0) {
-+            if (fn_800214D0() != 0) {
-+                var_r31 -= 1;
-+                goto loop_8;
++        lbl_1_common_bss_49970.speed = lbl_1_rodata_5F8;
++        lbl_1_common_bss_49994.listener.heading.x = lbl_1_rodata_5EC;
++        lbl_1_common_bss_49994.listener.heading.y = lbl_1_rodata_5EC;
++        lbl_1_common_bss_49994.listener.heading.z = lbl_1_rodata_5FC;
++        lbl_1_common_bss_49994.listener.up.x = lbl_1_rodata_5EC;
++        lbl_1_common_bss_49994.listener.up.y = lbl_1_rodata_5F8;
++        lbl_1_common_bss_49994.listener.up.z = lbl_1_rodata_5EC;
++        sndAddListener(&lbl_1_common_bss_49994.listener, &lbl_1_common_bss_49994.listener.pos,
++                       &lbl_1_common_bss_49994.listener.dir, &lbl_1_common_bss_49994.listener.heading,
++                       &lbl_1_common_bss_49994.listener.up, lbl_1_rodata_5F0, lbl_1_rodata_5F4,
++                       lbl_1_rodata_5F8, SND_LISTENER_DEFAULT, 127, NULL);
++        lbl_1_common_bss_49994.pending = 1;
++    } else if (held & 0x1200) {
++        lbl_1_common_bss_49994.pending = 0;
++        for (remaining = (s8)lbl_800EF808.unk390 - 1; remaining > 0; --remaining) {
++            if (!fn_800214D0()) {
++                break;
 +            }
 +        }
 +        lbl_803CC1B8->aFunctionPointer = fn_1_A348;
-+    } else if (lbl_803C77B8.buttons & 0x800) {
-+        if (lbl_803C77B8.pressed & 1) {
-+            if ((u32) (s8) lbl_1_bss_2FD8.listenerSelection <= 0xCU) {
-+                switch ((s8) lbl_1_bss_2FD8.listenerSelection) { /* switch 1 */
-+                case 0:                             /* switch 1 */
-+                    lbl_1_common_bss_49994.listener.position.x = (f32) ((f64) lbl_1_common_bss_49994.listener.position.x - lbl_1_rodata_600);
-+                    break;
-+                case 1:                             /* switch 1 */
-+                    lbl_1_common_bss_49994.listener.position.y = (f32) ((f64) lbl_1_common_bss_49994.listener.position.y - lbl_1_rodata_600);
-+                    break;
-+                case 2:                             /* switch 1 */
-+                    lbl_1_common_bss_49994.listener.position.z = (f32) ((f64) lbl_1_common_bss_49994.listener.position.z - lbl_1_rodata_600);
-+                    break;
-+                case 3:                             /* switch 1 */
-+                    lbl_1_common_bss_49994.listener.direction.y = (f32) ((f64) lbl_1_common_bss_49994.listener.direction.y - lbl_1_rodata_600);
-+                    break;
-+                case 4:                             /* switch 1 */
-+                    lbl_1_common_bss_49994.listener.direction.y = (f32) ((f64) lbl_1_common_bss_49994.listener.direction.y - lbl_1_rodata_600);
-+                    break;
-+                case 5:                             /* switch 1 */
-+                    lbl_1_common_bss_49994.listener.direction.z = (f32) ((f64) lbl_1_common_bss_49994.listener.direction.z - lbl_1_rodata_600);
-+                    break;
-+                case 6:                             /* switch 1 */
-+                    lbl_1_common_bss_49994.listener.heading.x = (f32) ((f64) lbl_1_common_bss_49994.listener.heading.x - lbl_1_rodata_600);
-+                    break;
-+                case 7:                             /* switch 1 */
-+                    lbl_1_common_bss_49994.listener.heading.y = (f32) ((f64) lbl_1_common_bss_49994.listener.heading.y - lbl_1_rodata_600);
-+                    break;
-+                case 8:                             /* switch 1 */
-+                    lbl_1_common_bss_49994.listener.heading.z = (f32) ((f64) lbl_1_common_bss_49994.listener.heading.z - lbl_1_rodata_600);
-+                    break;
-+                case 9:                             /* switch 1 */
-+                    lbl_1_common_bss_49994.listener.up.x = (f32) ((f64) lbl_1_common_bss_49994.listener.up.x - lbl_1_rodata_600);
-+                    break;
-+                case 10:                            /* switch 1 */
-+                    lbl_1_common_bss_49994.listener.up.y = (f32) ((f64) lbl_1_common_bss_49994.listener.up.y - lbl_1_rodata_600);
-+                    break;
-+                case 11:                            /* switch 1 */
-+                    lbl_1_common_bss_49994.listener.up.z = (f32) ((f64) lbl_1_common_bss_49994.listener.up.z - lbl_1_rodata_600);
-+                    break;
-+                case 12:                            /* switch 1 */
-+                    lbl_1_common_bss_49994.listener.volume = (f32) ((f64) lbl_1_common_bss_49994.listener.volume - lbl_1_rodata_608);
-+                    break;
-+                }
++    } else if (buttons & 0x800) {
++        if (pressed & 1) {
++            switch ((s8)listenerSelection) {
++            case 0:
++                lbl_1_common_bss_49994.listener.pos.x -= lbl_1_rodata_600;
++                break;
++            case 1:
++                lbl_1_common_bss_49994.listener.pos.y -= lbl_1_rodata_600;
++                break;
++            case 2:
++                lbl_1_common_bss_49994.listener.pos.z -= lbl_1_rodata_600;
++                break;
++            case 3:
++                lbl_1_common_bss_49994.listener.dir.y -= lbl_1_rodata_600;
++                break;
++            case 4:
++                lbl_1_common_bss_49994.listener.dir.y -= lbl_1_rodata_600;
++                break;
++            case 5:
++                lbl_1_common_bss_49994.listener.dir.z -= lbl_1_rodata_600;
++                break;
++            case 6:
++                lbl_1_common_bss_49994.listener.heading.x -= lbl_1_rodata_600;
++                break;
++            case 7:
++                lbl_1_common_bss_49994.listener.heading.y -= lbl_1_rodata_600;
++                break;
++            case 8:
++                lbl_1_common_bss_49994.listener.heading.z -= lbl_1_rodata_600;
++                break;
++            case 9:
++                lbl_1_common_bss_49994.listener.up.x -= lbl_1_rodata_600;
++                break;
++            case 10:
++                lbl_1_common_bss_49994.listener.up.y -= lbl_1_rodata_600;
++                break;
++            case 11:
++                lbl_1_common_bss_49994.listener.up.z -= lbl_1_rodata_600;
++                break;
++            case 12:
++                lbl_1_common_bss_49994.listener.vol -= lbl_1_rodata_608;
++                break;
 +            }
-+        } else if (lbl_803C77B8.pressed & 2) {
-+            if ((u32) (s8) lbl_1_bss_2FD8.listenerSelection <= 0xCU) {
-+                switch ((s8) lbl_1_bss_2FD8.listenerSelection) { /* switch 2 */
-+                case 0:                             /* switch 2 */
-+                    lbl_1_common_bss_49994.listener.position.x = (f32) ((f64) lbl_1_common_bss_49994.listener.position.x + lbl_1_rodata_600);
-+                    break;
-+                case 1:                             /* switch 2 */
-+                    lbl_1_common_bss_49994.listener.position.y = (f32) ((f64) lbl_1_common_bss_49994.listener.position.y + lbl_1_rodata_600);
-+                    break;
-+                case 2:                             /* switch 2 */
-+                    lbl_1_common_bss_49994.listener.position.z = (f32) ((f64) lbl_1_common_bss_49994.listener.position.z + lbl_1_rodata_600);
-+                    break;
-+                case 3:                             /* switch 2 */
-+                    lbl_1_common_bss_49994.listener.direction.y = (f32) ((f64) lbl_1_common_bss_49994.listener.direction.y + lbl_1_rodata_600);
-+                    break;
-+                case 4:                             /* switch 2 */
-+                    lbl_1_common_bss_49994.listener.direction.y = (f32) ((f64) lbl_1_common_bss_49994.listener.direction.y + lbl_1_rodata_600);
-+                    break;
-+                case 5:                             /* switch 2 */
-+                    lbl_1_common_bss_49994.listener.direction.z = (f32) ((f64) lbl_1_common_bss_49994.listener.direction.z + lbl_1_rodata_600);
-+                    break;
-+                case 6:                             /* switch 2 */
-+                    lbl_1_common_bss_49994.listener.heading.x = (f32) ((f64) lbl_1_common_bss_49994.listener.heading.x + lbl_1_rodata_600);
-+                    break;
-+                case 7:                             /* switch 2 */
-+                    lbl_1_common_bss_49994.listener.heading.y = (f32) ((f64) lbl_1_common_bss_49994.listener.heading.y + lbl_1_rodata_600);
-+                    break;
-+                case 8:                             /* switch 2 */
-+                    lbl_1_common_bss_49994.listener.heading.z = (f32) ((f64) lbl_1_common_bss_49994.listener.heading.z + lbl_1_rodata_600);
-+                    break;
-+                case 9:                             /* switch 2 */
-+                    lbl_1_common_bss_49994.listener.up.x = (f32) ((f64) lbl_1_common_bss_49994.listener.up.x + lbl_1_rodata_600);
-+                    break;
-+                case 10:                            /* switch 2 */
-+                    lbl_1_common_bss_49994.listener.up.y = (f32) ((f64) lbl_1_common_bss_49994.listener.up.y + lbl_1_rodata_600);
-+                    break;
-+                case 11:                            /* switch 2 */
-+                    lbl_1_common_bss_49994.listener.up.z = (f32) ((f64) lbl_1_common_bss_49994.listener.up.z + lbl_1_rodata_600);
-+                    break;
-+                case 12:                            /* switch 2 */
-+                    lbl_1_common_bss_49994.listener.volume = (f32) ((f64) lbl_1_common_bss_49994.listener.volume + lbl_1_rodata_608);
-+                    break;
-+                }
++        } else if (pressed & 2) {
++            switch ((s8)listenerSelection) {
++            case 0:
++                lbl_1_common_bss_49994.listener.pos.x += lbl_1_rodata_600;
++                break;
++            case 1:
++                lbl_1_common_bss_49994.listener.pos.y += lbl_1_rodata_600;
++                break;
++            case 2:
++                lbl_1_common_bss_49994.listener.pos.z += lbl_1_rodata_600;
++                break;
++            case 3:
++                lbl_1_common_bss_49994.listener.dir.y += lbl_1_rodata_600;
++                break;
++            case 4:
++                lbl_1_common_bss_49994.listener.dir.y += lbl_1_rodata_600;
++                break;
++            case 5:
++                lbl_1_common_bss_49994.listener.dir.z += lbl_1_rodata_600;
++                break;
++            case 6:
++                lbl_1_common_bss_49994.listener.heading.x += lbl_1_rodata_600;
++                break;
++            case 7:
++                lbl_1_common_bss_49994.listener.heading.y += lbl_1_rodata_600;
++                break;
++            case 8:
++                lbl_1_common_bss_49994.listener.heading.z += lbl_1_rodata_600;
++                break;
++            case 9:
++                lbl_1_common_bss_49994.listener.up.x += lbl_1_rodata_600;
++                break;
++            case 10:
++                lbl_1_common_bss_49994.listener.up.y += lbl_1_rodata_600;
++                break;
++            case 11:
++                lbl_1_common_bss_49994.listener.up.z += lbl_1_rodata_600;
++                break;
++            case 12:
++                lbl_1_common_bss_49994.listener.vol += lbl_1_rodata_608;
++                break;
 +            }
-+        } else if (lbl_803C77B8.pressed & 8) {
-+            temp_r3 = lbl_1_bss_2FD8.listenerSelection - 1;
-+            lbl_1_bss_2FD8.listenerSelection = temp_r3;
-+            if ((s8) temp_r3 < 0) {
-+                lbl_1_bss_2FD8.listenerSelection = 0xCU;
++        } else if (pressed & 8) {
++            listenerSelection--;
++            if ((s8)listenerSelection < 0) {
++                listenerSelection = 0xCU;
 +            }
-+        } else if (lbl_803C77B8.pressed & 4) {
-+            temp_r3_2 = lbl_1_bss_2FD8.listenerSelection + 1;
-+            lbl_1_bss_2FD8.listenerSelection = temp_r3_2;
-+            if ((s8) temp_r3_2 == 0xD) {
-+                lbl_1_bss_2FD8.listenerSelection = 0U;
++        } else if (pressed & 4) {
++            listenerSelection++;
++            if ((s8)listenerSelection == 0xD) {
++                listenerSelection = 0;
 +            }
 +        }
-+    } else if (lbl_803C77B8.buttons & 0x400) {
-+        if (lbl_803C77B8.pressed & 1) {
-+            if ((u32) (s8) lbl_1_bss_2FD8.emitterSelection <= 6U) {
-+                switch ((s8) lbl_1_bss_2FD8.emitterSelection) { /* switch 3 */
-+                case 0:                             /* switch 3 */
-+                    lbl_1_common_bss_49994.emitter.position.x = (f32) ((f64) lbl_1_common_bss_49994.emitter.position.x - lbl_1_rodata_600);
-+                    break;
-+                case 1:                             /* switch 3 */
-+                    lbl_1_common_bss_49994.emitter.position.y = (f32) ((f64) lbl_1_common_bss_49994.emitter.position.y - lbl_1_rodata_600);
-+                    break;
-+                case 2:                             /* switch 3 */
-+                    lbl_1_common_bss_49994.emitter.position.z = (f32) ((f64) lbl_1_common_bss_49994.emitter.position.z - lbl_1_rodata_600);
-+                    break;
-+                case 3:                             /* switch 3 */
-+                    lbl_1_common_bss_49994.emitter.direction.y = (f32) ((f64) lbl_1_common_bss_49994.emitter.direction.y - lbl_1_rodata_600);
-+                    break;
-+                case 4:                             /* switch 3 */
-+                    lbl_1_common_bss_49994.emitter.direction.y = (f32) ((f64) lbl_1_common_bss_49994.emitter.direction.y - lbl_1_rodata_600);
-+                    break;
-+                case 5:                             /* switch 3 */
-+                    lbl_1_common_bss_49994.emitter.direction.z = (f32) ((f64) lbl_1_common_bss_49994.emitter.direction.z - lbl_1_rodata_600);
-+                    break;
-+                case 6:                             /* switch 3 */
-+                    lbl_1_common_bss_49994.emitter.maxVolume = (f32) ((f64) lbl_1_common_bss_49994.emitter.maxVolume - lbl_1_rodata_608);
-+                    break;
-+                }
++    } else if (buttons & 0x400) {
++        if (pressed & 1) {
++            switch ((s8)emitterSelection) {
++            case 0:
++                lbl_1_common_bss_49994.emitter.pos.x -= lbl_1_rodata_600;
++                break;
++            case 1:
++                lbl_1_common_bss_49994.emitter.pos.y -= lbl_1_rodata_600;
++                break;
++            case 2:
++                lbl_1_common_bss_49994.emitter.pos.z -= lbl_1_rodata_600;
++                break;
++            case 3:
++                lbl_1_common_bss_49994.emitter.dir.y -= lbl_1_rodata_600;
++                break;
++            case 4:
++                lbl_1_common_bss_49994.emitter.dir.y -= lbl_1_rodata_600;
++                break;
++            case 5:
++                lbl_1_common_bss_49994.emitter.dir.z -= lbl_1_rodata_600;
++                break;
++            case 6:
++                lbl_1_common_bss_49994.emitter.maxVol -= lbl_1_rodata_608;
++                break;
 +            }
-+        } else if (lbl_803C77B8.pressed & 2) {
-+            if ((u32) (s8) lbl_1_bss_2FD8.emitterSelection <= 6U) {
-+                switch ((s8) lbl_1_bss_2FD8.emitterSelection) { /* switch 4 */
-+                case 0:                             /* switch 4 */
-+                    lbl_1_common_bss_49994.emitter.position.x = (f32) ((f64) lbl_1_common_bss_49994.emitter.position.x + lbl_1_rodata_600);
-+                    break;
-+                case 1:                             /* switch 4 */
-+                    lbl_1_common_bss_49994.emitter.position.y = (f32) ((f64) lbl_1_common_bss_49994.emitter.position.y + lbl_1_rodata_600);
-+                    break;
-+                case 2:                             /* switch 4 */
-+                    lbl_1_common_bss_49994.emitter.position.z = (f32) ((f64) lbl_1_common_bss_49994.emitter.position.z + lbl_1_rodata_600);
-+                    break;
-+                case 3:                             /* switch 4 */
-+                    lbl_1_common_bss_49994.emitter.direction.y = (f32) ((f64) lbl_1_common_bss_49994.emitter.direction.y + lbl_1_rodata_600);
-+                    break;
-+                case 4:                             /* switch 4 */
-+                    lbl_1_common_bss_49994.emitter.direction.y = (f32) ((f64) lbl_1_common_bss_49994.emitter.direction.y + lbl_1_rodata_600);
-+                    break;
-+                case 5:                             /* switch 4 */
-+                    lbl_1_common_bss_49994.emitter.direction.z = (f32) ((f64) lbl_1_common_bss_49994.emitter.direction.z + lbl_1_rodata_600);
-+                    break;
-+                case 6:                             /* switch 4 */
-+                    lbl_1_common_bss_49994.emitter.maxVolume = (f32) ((f64) lbl_1_common_bss_49994.emitter.maxVolume + lbl_1_rodata_608);
-+                    break;
-+                }
++        } else if (pressed & 2) {
++            switch ((s8)emitterSelection) {
++            case 0:
++                lbl_1_common_bss_49994.emitter.pos.x += lbl_1_rodata_600;
++                break;
++            case 1:
++                lbl_1_common_bss_49994.emitter.pos.y += lbl_1_rodata_600;
++                break;
++            case 2:
++                lbl_1_common_bss_49994.emitter.pos.z += lbl_1_rodata_600;
++                break;
++            case 3:
++                lbl_1_common_bss_49994.emitter.dir.y += lbl_1_rodata_600;
++                break;
++            case 4:
++                lbl_1_common_bss_49994.emitter.dir.y += lbl_1_rodata_600;
++                break;
++            case 5:
++                lbl_1_common_bss_49994.emitter.dir.z += lbl_1_rodata_600;
++                break;
++            case 6:
++                lbl_1_common_bss_49994.emitter.maxVol += lbl_1_rodata_608;
++                break;
 +            }
-+        } else if (lbl_803C77B8.pressed & 8) {
-+            temp_r3_3 = lbl_1_bss_2FD8.emitterSelection - 1;
-+            lbl_1_bss_2FD8.emitterSelection = temp_r3_3;
-+            if ((s8) temp_r3_3 < 0) {
-+                lbl_1_bss_2FD8.emitterSelection = 6U;
++        } else if (pressed & 8) {
++            emitterSelection--;
++            if ((s8)emitterSelection < 0) {
++                emitterSelection = 6;
 +            }
-+        } else if (lbl_803C77B8.pressed & 4) {
-+            temp_r3_4 = lbl_1_bss_2FD8.emitterSelection + 1;
-+            lbl_1_bss_2FD8.emitterSelection = temp_r3_4;
-+            if ((s8) temp_r3_4 == 7) {
-+                lbl_1_bss_2FD8.emitterSelection = 0U;
++        } else if (pressed & 4) {
++            emitterSelection++;
++            if ((s8)emitterSelection == 7) {
++                emitterSelection = 0;
 +            }
 +        }
-+    } else if (lbl_803C77B8.pressed & 1) {
-+        temp_r3_5 = lbl_1_bss_2FD8.soundIndex - 1;
-+        lbl_1_bss_2FD8.soundIndex = temp_r3_5;
-+        if (temp_r3_5 < 0) {
-+            lbl_1_bss_2FD8.soundIndex = 1;
++    } else if (pressed & 1) {
++        if (--spatialSoundIndex < 0) {
++            spatialSoundIndex = 1;
 +        }
-+    } else if (lbl_803C77B8.pressed & 2) {
-+        temp_r3_6 = lbl_1_bss_2FD8.soundIndex + 1;
-+        lbl_1_bss_2FD8.soundIndex = temp_r3_6;
-+        if (temp_r3_6 > 2) {
-+            lbl_1_bss_2FD8.soundIndex = 0;
++    } else if (pressed & 2) {
++        if (++spatialSoundIndex > 2) {
++            spatialSoundIndex = 0;
 +        }
 +    }
-+    if ((u8) lbl_1_common_bss_49994.pending != 0) {
-+        sndUpdateListener(&lbl_1_common_bss_49994.listener, &lbl_1_common_bss_49994.listener.position, &lbl_1_common_bss_49994.listener.direction, &lbl_1_common_bss_49994.listener.heading, &lbl_1_common_bss_49994.listener.up, 0x80, 0);
-+        sndUpdateEmitter(&lbl_1_common_bss_49994.emitter, &lbl_1_common_bss_49994.emitter.position, &lbl_1_common_bss_49994.emitter.direction, 0x80, 0);
++    if (lbl_1_common_bss_49994.pending != 0) {
++        sndUpdateListener(&lbl_1_common_bss_49994.listener, &lbl_1_common_bss_49994.listener.pos,
++                          &lbl_1_common_bss_49994.listener.dir, &lbl_1_common_bss_49994.listener.heading,
++                          &lbl_1_common_bss_49994.listener.up, 128, NULL);
++        sndUpdateEmitter(&lbl_1_common_bss_49994.emitter, &lbl_1_common_bss_49994.emitter.pos,
++                         &lbl_1_common_bss_49994.emitter.dir, 128, NULL);
 +    }
-+    temp_r5 = lbl_1_bss_2FD8.listenerValues;
-+    var_r6 = 0;
-+    do {
-+        if ((u32) (s8) lbl_1_bss_2FD8.listenerSelection <= 0xCU) {
-+            switch ((s8) lbl_1_bss_2FD8.listenerSelection) {    /* switch 5 */
-+            case 0:                                 /* switch 5 */
-+                lbl_1_bss_2FD8.listenerValues[0] = (f32) lbl_1_common_bss_49994.listener.position.x;
-+                break;
-+            case 1:                                 /* switch 5 */
-+                temp_r5[1] = (f32) lbl_1_common_bss_49994.listener.position.y;
-+                break;
-+            case 2:                                 /* switch 5 */
-+                temp_r5[2] = (f32) lbl_1_common_bss_49994.listener.position.z;
-+                break;
-+            case 3:                                 /* switch 5 */
-+                temp_r5[3] = (f32) lbl_1_common_bss_49994.listener.direction.y;
-+                break;
-+            case 4:                                 /* switch 5 */
-+                temp_r5[4] = (f32) lbl_1_common_bss_49994.listener.direction.y;
-+                break;
-+            case 5:                                 /* switch 5 */
-+                temp_r5[5] = (f32) lbl_1_common_bss_49994.listener.direction.z;
-+                break;
-+            case 6:                                 /* switch 5 */
-+                temp_r5[6] = (f32) lbl_1_common_bss_49994.listener.heading.x;
-+                break;
-+            case 7:                                 /* switch 5 */
-+                temp_r5[7] = (f32) lbl_1_common_bss_49994.listener.heading.y;
-+                break;
-+            case 8:                                 /* switch 5 */
-+                temp_r5[8] = (f32) lbl_1_common_bss_49994.listener.heading.z;
-+                break;
-+            case 9:                                 /* switch 5 */
-+                temp_r5[9] = (f32) lbl_1_common_bss_49994.listener.up.x;
-+                break;
-+            case 10:                                /* switch 5 */
-+                temp_r5[10] = (f32) lbl_1_common_bss_49994.listener.up.y;
-+                break;
-+            case 11:                                /* switch 5 */
-+                temp_r5[11] = (f32) lbl_1_common_bss_49994.listener.up.z;
-+                break;
-+            case 12:                                /* switch 5 */
-+                temp_r5[12] = (f32) lbl_1_common_bss_49994.listener.volume;
-+                break;
-+            }
++    /* Retail refreshes the selected display value on every iteration. */
++    for (i = 0; i < 13; ++i) {
++        switch ((s8)listenerSelection) {
++        case 0: listenerValues[0] = lbl_1_common_bss_49994.listener.pos.x; break;
++        case 1: listenerValues[1] = lbl_1_common_bss_49994.listener.pos.y; break;
++        case 2: listenerValues[2] = lbl_1_common_bss_49994.listener.pos.z; break;
++        case 3: listenerValues[3] = lbl_1_common_bss_49994.listener.dir.y; break;
++        case 4: listenerValues[4] = lbl_1_common_bss_49994.listener.dir.y; break;
++        case 5: listenerValues[5] = lbl_1_common_bss_49994.listener.dir.z; break;
++        case 6: listenerValues[6] = lbl_1_common_bss_49994.listener.heading.x; break;
++        case 7: listenerValues[7] = lbl_1_common_bss_49994.listener.heading.y; break;
++        case 8: listenerValues[8] = lbl_1_common_bss_49994.listener.heading.z; break;
++        case 9: listenerValues[9] = lbl_1_common_bss_49994.listener.up.x; break;
++        case 10: listenerValues[10] = lbl_1_common_bss_49994.listener.up.y; break;
++        case 11: listenerValues[11] = lbl_1_common_bss_49994.listener.up.z; break;
++        case 12: listenerValues[12] = lbl_1_common_bss_49994.listener.vol; break;
 +        }
-+        var_r6 += 1;
-+    } while (var_r6 < 0xD);
-+    temp_r6 = lbl_1_bss_2FD8.emitterValues;
-+    var_r7 = 0;
-+    do {
-+        if ((u32) (s8) lbl_1_bss_2FD8.emitterSelection <= 6U) {
-+            switch ((s8) lbl_1_bss_2FD8.emitterSelection) {    /* switch 6 */
-+            case 0:                                 /* switch 6 */
-+                lbl_1_bss_2FD8.emitterValues[0] = (f32) lbl_1_common_bss_49994.emitter.position.x;
-+                break;
-+            case 1:                                 /* switch 6 */
-+                temp_r6[1] = (f32) lbl_1_common_bss_49994.emitter.position.y;
-+                break;
-+            case 2:                                 /* switch 6 */
-+                temp_r6[2] = (f32) lbl_1_common_bss_49994.emitter.position.z;
-+                break;
-+            case 3:                                 /* switch 6 */
-+                temp_r6[3] = (f32) lbl_1_common_bss_49994.emitter.direction.y;
-+                break;
-+            case 4:                                 /* switch 6 */
-+                temp_r6[4] = (f32) lbl_1_common_bss_49994.emitter.direction.y;
-+                break;
-+            case 5:                                 /* switch 6 */
-+                temp_r6[5] = (f32) lbl_1_common_bss_49994.emitter.direction.z;
-+                break;
-+            case 6:                                 /* switch 6 */
-+                temp_r6[6] = (f32) lbl_1_common_bss_49994.emitter.maxVolume;
-+                break;
-+            }
++    }
++    for (i = 0; i < 7; ++i) {
++        switch ((s8)emitterSelection) {
++        case 0: emitterValues[0] = lbl_1_common_bss_49994.emitter.pos.x; break;
++        case 1: emitterValues[1] = lbl_1_common_bss_49994.emitter.pos.y; break;
++        case 2: emitterValues[2] = lbl_1_common_bss_49994.emitter.pos.z; break;
++        case 3: emitterValues[3] = lbl_1_common_bss_49994.emitter.dir.y; break;
++        case 4: emitterValues[4] = lbl_1_common_bss_49994.emitter.dir.y; break;
++        case 5: emitterValues[5] = lbl_1_common_bss_49994.emitter.dir.z; break;
++        case 6: emitterValues[6] = lbl_1_common_bss_49994.emitter.maxVol; break;
 +        }
-+        var_r7 += 1;
-+    } while (var_r7 < 7);
++    }
  }
  
++#pragma pool_data off
++
  // .text:0x0000B4A4 size:0x114
+ void fn_1_B4A4(void) {
+     DrawingSceneStruct* scene = lbl_803CC1B8;
