@@ -244,7 +244,7 @@ void convertTextureHeader(Gap8001E460TexArchive* textures);
 BOOL fn_80020278(s32 index);
 BOOL fn_80020388(void);
 void fn_800203E0(u8 request, s8 unk14);
-void changeScene(void);
+void changeScene(s32 scene, s32 transition);
 void fn_8002059C(void);
 void fn_80020624(void);
 void fn_800206FC(void);
