@@ -338,7 +338,7 @@ extern VecXZ lbl_3_data_44B4[11];
 extern f32 lbl_3_data_4780[5];
 extern VecXZ lbl_3_data_18984[3];
 extern u8 lbl_3_data_48F8[];
-extern s16 lbl_3_data_4924; /* latest frames-until-landing at which a fly ball catch is still set up */
+extern s16 lbl_3_data_4924[6]; /* [0]: latest frames-until-landing at which a fly ball catch is still set up */
 extern f32 lbl_3_data_4B98;    /* extra speed multiplier at full charge */
 extern s16 lbl_3_data_4B9C[6]; /* charge step, charge max, press window, presses needed, wind-down frames x2 */
 extern s16 lbl_3_data_48A4[3][5]; /* [infield 0 / outfield 1][Fielder.unk1C4]: extra path frames to lead the ball by */

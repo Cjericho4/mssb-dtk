@@ -536,6 +536,8 @@ void fn_3_261E8(s32 fielderIdx) {
             steps = f->unk25C;
             f->unk228 = (f->unk128 - f->pos[0]) / steps;
             f->unk230 = (f->unk130 - f->pos[2]) / steps;
+            /* FAKEMATCH: three statements (here and below) load the target height before unk148;
+             * as one expression unk148 is loaded first. */
             rise = FIELDER_PAD(f)->unk_0x12C;
             rise -= f->unk148;
             rise /= steps;
@@ -923,6 +925,7 @@ void fn_3_2B5C0(s32 fielderIdx) {
 // dive landing point and which way he rolls (unk261). Returns 1 when the dive was started.
 s32 fn_3_2B694(s32 idx) {
     Fielder* f = &g_Fielders[idx];
+    /* FAKEMATCH: view local; the cast per access keeps the address of 0xF8 in a register. */
     FielderPadView* w = FIELDER_PAD(f);
     f32 speed;
     f32 dx;
@@ -1097,10 +1100,12 @@ void fn_3_2C2F0(s32 idx) {
 // rolls the catch outcome and sets the bobble length (unk1EE, frames) from the ball's energy.
 void fn_3_2C698(s32 idx) {
     Fielder* f = &g_Fielders[idx];
+    /* FAKEMATCH: view local; with the cast per access the address of 0x258 stays in a register. */
     FielderPadView* w = FIELDER_PAD(f);
     s32 rosterID = idx;
 
-    if (g_GameLogic.secondaryGameMode == 7 || g_GameLogic.secondaryGameMode == 8) {
+    if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PIRANHA_PANIC ||
+        g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_STAR_DASH) {
         return;
     }
     if (g_d_GameSettings.minigamesEnabled) {
@@ -1113,16 +1118,16 @@ void fn_3_2C698(s32 idx) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_Minigame.TF_ballDespawnedInd) {
         return;
     }
-    if (g_GameLogic.secondaryGameMode <= 1 ||
-        (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceType_2 == 2) ||
+    if (g_GameLogic.secondaryGameMode <= SECONDARY_GAME_MODE_TOY_FIELD ||
+        (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING) ||
         g_GameLogic.freeFieldingPracticeInd != 0) {
-        if (g_GameLogic.gameStatus != 2) {
+        if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
             return;
         }
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && idx >= 1) {
-        if (g_Practice.practiceType_2 == 0 || g_Practice.practiceType_2 == 1 || g_Practice.practiceLevel == 4 ||
-            g_Practice.practiceLevel == 5) {
+        if (g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING || g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING ||
+            g_Practice.practiceLevel == 4 || g_Practice.practiceLevel == 5) {
             return;
         }
     }
@@ -1177,7 +1182,8 @@ void fn_3_2C698(s32 idx) {
     if (g_Ball.pauseBallMovementWhenInPlant != 0) {
         return;
     }
-    if ((g_Ball.collisionCode & 0x7F) == 7 || (g_Ball.collisionCode & 0x7F) == 8) {
+    if ((g_Ball.collisionCode & 0x7F) == BALL_COLLISION_TYPE_PIT_WALL ||
+        (g_Ball.collisionCode & 0x7F) == BALL_COLLISION_TYPE_PIT) {
         return;
     }
     w->unk_0x258 = 0;
@@ -1197,6 +1203,8 @@ void fn_3_2C698(s32 idx) {
     }
     if (fn_3_2BB04(idx) == 0 && fn_3_2B694(idx) == 0) {
         if (g_FieldingLogic.unk8C->unk2 != 0) {
+            /* FAKEMATCH: `else { return; }` rather than `if (!...) return;` leaves the target's
+             * unreachable `b` after this block. */
             if (fn_3_2A288(idx) != 0) {
                 FIELDING_TARGET_PAD(g_FieldingLogic.unk8C)->unk_0x4 = 0;
             } else {
@@ -1595,7 +1603,7 @@ void fn_3_2EA88(s32 slot) {
     g_FieldingLogic.unk148 = 0;
     g_FieldingLogic.unk14A = 0;
     g_FieldingLogic.unk14C = 0;
-    if (g_Minigame.GameMode_MiniGame == 5) {
+    if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC) {
         if (f->unk1D3 == 0 || f->unk1D3 == 9) {
             readyFielderIfValid(idx, 0xF);
         }
@@ -1730,7 +1738,7 @@ void fn_3_2F7D4(s32 idx) {
 // frames, hold, sink back to the ground, then recover. Timers are in frames.
 void fn_3_2F924(s32 idx) {
     Fielder* f = &g_Fielders[idx];
-    /* View of the same fielder for fields the shared struct pads; a local is needed, the
+    /* FAKEMATCH: view of the same fielder for fields the shared struct pads; a local is needed, the
      * cast repeated per access makes the compiler keep the address of 0x1B4 in a register. */
     FielderPadView* w = FIELDER_PAD(f);
     f32 dx;
@@ -2374,6 +2382,7 @@ void fn_3_323A4(void) {
     } else {
         g_FieldingLogic.unkB0 = 0;
     }
+    /* FAKEMATCH: do { } while (0) with breaks gives each side one shared default store. */
     if (g_Ball.Hit_HorizontalAngle < 0x400) {
         do {
             middle = g_Fielders[3].unk186;
@@ -2522,6 +2531,7 @@ void fn_3_329A4(void) {
 // corner outfielder on the ball's side, whichever can reach the ball's path and gets there
 // first; with neither able to, the one closer in angle (the corner needs a 0x60 margin).
 void fn_3_33088(void) {
+    /* FAKEMATCH: base pointer local, gives the target's saved register for fielders[7]. */
     Fielder* fielders = g_Fielders;
     s32 angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                            g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
@@ -2555,6 +2565,7 @@ void fn_3_33088(void) {
     } else if (c->unk1DD == 1) {
         g_FieldingLogic.unkB2 = corner;
     } else {
+        /* FAKEMATCH: first gap through the inline, second written out (temporary registers). */
         centerGap = angleGap(angle, fielders[7].unk182);
         if (centerGap < __abs(angle - c->unk182) + 0x60) {
             g_FieldingLogic.unkB2 = 7;
@@ -2607,6 +2618,7 @@ void fn_3_33D9C(void) {
 // corner goes alone; otherwise centre (7) and the corner on the ball's side are ranked by how
 // they can field it (0 = under the landing spot, 1 to 3 = on the path, 10 = neither).
 void fn_3_33DD0(s32* chaser, s32* backup) {
+    /* FAKEMATCH: base pointer local, as in fn_3_33088. */
     Fielder* fielders = g_Fielders;
     s32 corner = 6;
     s32 angle;
@@ -2736,6 +2748,7 @@ void fn_3_33DD0(s32* chaser, s32* backup) {
                 *backup = 7;
             }
         }
+    /* FAKEMATCH: inline gap against written-out gap, as in fn_3_33088. */
     } else if (angleGap(angle, fielders[7].unk182) < __abs(angle - c->unk182) + 0x40) {
         *chaser = 7;
         *backup = corner;
@@ -2991,8 +3004,10 @@ s32 fn_3_36678(s32 arg0, s32 arg1, s32 arg2, f32 x, f32 z) {
 static inline s32 angleFromFielder(Fielder* f, f32 x, f32 z) {
     f32 dz = z - f->pos[2];
     f32 dx = x - f->pos[0];
-    f32 dist = dolsqrtf2(dx * dx + dz * dz);
+    f32 dist;
 
+    /* FAKEMATCH: the result is not used, but the target still has the compare this leaves. */
+    dist = dolsqrtf2(dx * dx + dz * dz);
     return fn_3_9FB8C(dx, dz);
 }
 
@@ -3849,7 +3864,8 @@ void fn_3_3AE34(s32 idx) {
 void fn_3_3B370(s32 idx) {
     Fielder* f = &g_Fielders[idx];
 
-    if (g_Minigame.GameMode_MiniGame != 5 && g_Minigame.GameMode_MiniGame != 6 && g_Ball.framesSinceHit <= 0) {
+    if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_PIRANHA_PANIC && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_STAR_DASH &&
+        g_Ball.framesSinceHit <= 0) {
         return;
     }
     switch (fn_3_53130(idx)) {
@@ -3862,7 +3878,7 @@ void fn_3_3B370(s32 idx) {
         fn_3_3A584(idx);
         break;
     }
-    if (g_Minigame.GameMode_MiniGame == 5 || g_Minigame.GameMode_MiniGame == 6) {
+    if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC || g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
         return;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -3965,7 +3981,7 @@ void fn_3_3B9E4(void) {
     g_FieldingLogic.unk148 = inputs->buttonInput;
     g_FieldingLogic.unk14A = inputs->newButtonInput;
     g_FieldingLogic.unk14C = inputs->_08;
-    if (g_Minigame.GameMode_MiniGame != 5 && (g_FieldingLogic.unk14A & 0x100)) {
+    if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_PIRANHA_PANIC && (g_FieldingLogic.unk14A & 0x100)) {
         g_FieldingLogic.unk8C->unk2 = 2;
         g_FieldingLogic.unk8C->unk0 = lbl_3_bss_170[0];
     }
@@ -6575,6 +6591,7 @@ void fn_3_50C20(s32 fielderIdx, f32* x, f32* z) {
 // hold the fielder's current target, then blend toward the remembered spot over 30 frames.
 s32 fn_3_50DD8(s32 fielderIdx, f32* x, f32* z, s32 arg3) {
     Fielder* f = &g_Fielders[fielderIdx];
+    /* FAKEMATCH: view local for the padded 0x188 / 0x20E fields, as in fn_3_2F924. */
     FielderPadView* w = FIELDER_PAD(f);
     f32 stepX;
     f32 stepZ;
@@ -6676,7 +6693,7 @@ void fn_3_51220(void) {
             if (FIELDING_ENTRY->unk_0x10 >= lbl_3_data_4B9C[1]) {
                 FIELDING_ENTRY->unk_0x10 = lbl_3_data_4B9C[1];
                 FIELDING_ENTRY->unk1A = 2;
-                if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE || g_Practice.practiceType_2 == 2 ||
+                if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE || g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING ||
                     g_Practice.practiceLevel == 2) {
                     g_Practice._1CB = 1;
                 }
@@ -7363,12 +7380,13 @@ void fn_3_576B4(s32 idx) {
     }
     FIELDING_TARGET_PAD(g_FieldingLogic.unk8C)->unk_0x3 = 0;
     if (g_Ball.AtBat_ContactResult == 0 && g_Ball.maxYOfHit > 5.0f) {
-        if (g_Ball.framesUntilBallHitsGround >= lbl_3_data_4924) {
+        if (g_Ball.framesUntilBallHitsGround >= lbl_3_data_4924[0]) {
             return;
         }
         if (g_Ball.framesUntilBallHitsGround <= 20) {
             return;
         }
+        /* FAKEMATCH: the product in its own statement keeps `fmuls; fsubs` (no fmsubs). */
         reach = f->unk50 * (g_Ball.framesUntilBallHitsGround - 1);
         if (reach - 1.0f > f->unk80) {
             return;
