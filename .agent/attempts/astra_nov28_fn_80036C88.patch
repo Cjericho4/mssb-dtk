@@ -1,0 +1,58 @@
+diff --git a/include/Unknown/gap_80035DD4.h b/include/Unknown/gap_80035DD4.h
+index 3ea9a1b7..2d93f450 100644
+--- a/include/Unknown/gap_80035DD4.h
++++ b/include/Unknown/gap_80035DD4.h
+@@ -116,7 +116,7 @@ void fn_8003664C(void);
+ void fn_80036824(void);
+ void fn_800369DC(f32 zoom);
+ void fn_80036A3C(void);
+-void fn_80036C88(void);
++BOOL fn_80036C88(const s32 requested[23], s32 sizes[23]);
+ void fn_80037054(void);
+ void fn_8003731C(void);
+ void fn_80037768(void);
+diff --git a/src/Unknown/gap_80035DD4.c b/src/Unknown/gap_80035DD4.c
+index 49603b48..5fafb96f 100644
+--- a/src/Unknown/gap_80035DD4.c
++++ b/src/Unknown/gap_80035DD4.c
+@@ -172,8 +172,38 @@ void fn_80036A3C(void) {
+ }
+ 
+ // .text:0x80036C88 size:0x3CC
+-void fn_80036C88(void) {
+-    return;
++BOOL fn_80036C88(const s32 requested[23], s32 sizes[23]) {
++    s32 i, smallest, total = 0;
++    s32 balance;
++    memcpy(sizes, requested, 23 * sizeof(*sizes));
++    for (i = 0; i < 23; i++) total += requested[i];
++    balance = 0x22800 - total;
++    if (balance < 0) {
++        s32 excess = -balance, amount;
++        do {
++            s32 minimum = 0x7FFFFFFF;
++            for (i = 0; i < 23; i++) {
++                if (sizes[i] != 0 && minimum >= sizes[i]) {
++                    smallest = i;
++                    minimum = sizes[i];
++                }
++            }
++            amount = sizes[smallest];
++            if (excess <= amount) amount = excess;
++            excess -= amount;
++            sizes[smallest] -= amount;
++        } while (excess > 0 && amount != 0);
++        if (excess) {
++            for (i = 0; i < 23; i++) sizes[i] = 0x1800;
++        }
++        return TRUE;
++    }
++    if (balance) {
++        s32 share = (balance / 23 / 32) * 32;
++        for (i = 0; i < 23; i++) sizes[i] += share;
++        sizes[0] += balance - share * 23;
++    }
++    return FALSE;
+ }
+ 
+ // .text:0x80037054 size:0x2C8
