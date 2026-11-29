@@ -1057,6 +1057,18 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
       the stores or the loads through a PMModelSource* local (same), volatile reloads (94.62, 700 bytes: the loads move up).
   None of the step-5 levers (s8 markers, objects[i] views, single-exit inlines, declaration order, int parameters) applies here.
 
+## fn_80017814 [O1 re-pass, step 5] (95.48%, unchanged after the step-4 prototype fix)
+  Remaining: prologue scheduling (the target loads rec+8 before computing the entry pointer, so every register after it is
+  renumbered) and the bone-map loop's i*4 counter (target `mr r4, r5` copy of i's 0; ours a fresh `li r4, 0`).
+  tried, no gain: header declared before entry, entry assigned after the header load, the entry in byte-offset form (all 95.44
+      local, same as baseline); the bone array indexed as (*(u16***)(actor + 0x18))[i] or through actor->boneArray (same);
+      boneCount as s32 (same), u16 i (93.65), the count read in the loop condition (92.88), boneCount read after the memset (94.16).
+
+## Re-pass summary (2026-11, steps 1-5 done)
+  gains: fn_80019C00 99.51 -> 99.55, fn_80018DEC 80.11 -> 90.37, fn_800145F8 87.85 -> 99.70, fn_80014204 80.71 -> 95.99,
+      animationInitializationRunnerRelated 84.68 -> 85.10, fn_80017814 92.88 -> 95.48 (missing prototype), fn_8001A3FC
+      98.61 -> 98.62. No change: fn_8001E784 (dedupe only), fn_8001BA44, fn_8001BE50, somethingFileHandlingLoadingRelated.
+
 ## Findings
 - [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,
   fn_80017098 98.15 -> 98.50, but fn_8001A3FC 98.61 -> 95.07 (its 0xFF stores do become `li -1` as in the target, yet the register
