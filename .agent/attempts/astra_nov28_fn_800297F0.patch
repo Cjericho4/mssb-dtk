@@ -1,0 +1,117 @@
+diff --git a/include/Unknown/gap_80027918.h b/include/Unknown/gap_80027918.h
+index 8140df74..059101b4 100644
+--- a/include/Unknown/gap_80027918.h
++++ b/include/Unknown/gap_80027918.h
+@@ -108,6 +108,24 @@ typedef struct Gap80027918EffectParams {
+     s32 count;
+ } Gap80027918EffectParams;
+ void fn_8002955C(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
++typedef struct Gap80027918SprayParams {
++    Gap80027918EffectParams common;
++    s32 lifeMin, lifeMax, speedMin, speedMax, spinMin, spinMax;
++    s32 sizeMin, sizeMax, gravity;
++    s32 color, style, fadeDuration, blend;
++    s32 azimuthMin, azimuthMax, elevationMin, elevationMax;
++    s32 mode;
++} Gap80027918SprayParams;
++typedef struct Gap80027918SprayParticle {
++    struct Gap80027918SprayParticle* next;
++    Gap80027918Vec position, velocity, acceleration;
++    f32 angle, angleStep, size;
++    u32 color;
++    s16 delay, lifetime;
++    u8 texture, style, fadeDuration, fadeStep, alpha, blend, mode;
++} Gap80027918SprayParticle;
++void fn_800332B8(Gap80027918Vec* axis, Gap80027918Vec* out, f32 minElevation, f32 maxElevation, f32 minAzimuth, f32 maxAzimuth);
++void PSVECScale(const Gap80027918Vec* v, f32 scale, Gap80027918Vec* out);
+ void fn_800297F0(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
+ void fn_80029CC8(void);
+ void fn_8002A1CC(void);
+diff --git a/src/Unknown/gap_80027918.c b/src/Unknown/gap_80027918.c
+index ec69ba81..27a6eae4 100644
+--- a/src/Unknown/gap_80027918.c
++++ b/src/Unknown/gap_80027918.c
+@@ -1,4 +1,6 @@
+ #include "Unknown/gap_80027918.h"
++#include "stl/math.h"
++#include "stl/stdlib.h"
+ 
+ // .text:0x80027918 size:0x50
+ void fn_80027918(void) {
+@@ -71,7 +73,75 @@ void fn_8002955C(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Effe
+ 
+ // .text:0x800297F0 size:0x4D8
+ void fn_800297F0(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params) {
+-    return;
++    Gap80027918SprayParams* spray = (Gap80027918SprayParams*)params;
++    Gap80027918SprayParticle* particle;
++    f32 elevation, azimuth, elevationSpan, azimuthSpan;
++    f32 speedMin, speedRange, spinMin, spinRange, sizeMin, sizeRange;
++    f32 gravity;
++    f32 maxSpeed, maxSpin, maxSize;
++    s32 lifeRange;
++    u8 alpha;
++    s32 fadeStep;
++
++    obj->resource = params->resource;
++    lifeRange = spray->lifeMax - spray->lifeMin;
++    particle = (Gap80027918SprayParticle*)obj->chain;
++    spinMin = (spray->spinMin / 100000.0f) / 360.0f;
++    maxSpin = (spray->spinMax / 100000.0f) / 360.0f;
++    speedMin = spray->speedMin / 100000.0f;
++    maxSpeed = spray->speedMax / 100000.0f;
++    sizeMin = spray->sizeMin / 100000.0f;
++    maxSize = spray->sizeMax / 100000.0f;
++    gravity = spray->gravity / 100000.0f;
++
++    speedRange = maxSpeed - speedMin;
++    sizeRange = maxSize - sizeMin;
++    spinRange = maxSpin - spinMin;
++    if (axis != NULL) {
++        azimuth = spray->azimuthMin / 100000.0f;
++        azimuthSpan = (spray->azimuthMax - spray->azimuthMin) / 100000.0f;
++        elevation = spray->elevationMin / 100000.0f;
++        elevationSpan = (spray->elevationMax - spray->elevationMin) / 100000.0f;
++    } else {
++        elevation = azimuth = -180.0f;
++        elevationSpan = azimuthSpan = 360.0f / (s32)(f32)sqrt(params->count);
++    }
++    alpha = spray->color;
++    fadeStep = spray->fadeDuration ? (alpha + (spray->fadeDuration - 1)) / spray->fadeDuration : 0;
++    do {
++        f32 maxAzimuth;
++        particle->texture = params->texture;
++        particle->delay = 0;
++        particle->lifetime = spray->lifeMin + lifeRange * rand() / 32767;
++        particle->size = sizeMin + sizeRange * rand() / 32767.0f;
++        particle->position.x = position->x;
++        particle->position.y = position->y - particle->size * 0.5f;
++        particle->position.z = position->z;
++        maxAzimuth = azimuth + azimuthSpan;
++        fn_800332B8(axis, &particle->velocity, elevation, elevation + elevationSpan, azimuth, maxAzimuth);
++        if (axis == NULL) {
++            elevation += elevationSpan;
++            if (elevation >= 180.0f) {
++                azimuth += azimuthSpan;
++                elevation -= 360.0f;
++                if (azimuth >= 180.0f) azimuth -= 360.0f;
++            }
++        } else {
++            azimuth = -maxAzimuth;
++        }
++        PSVECScale(&particle->velocity, speedMin + speedRange * rand() / 32767.0f, &particle->velocity);
++        particle->acceleration.x = particle->acceleration.z = 0.0f;
++        particle->acceleration.y = gravity;
++        particle->angle = particle->angleStep = spinMin + spinRange * rand() / 32767.0f;
++        particle->color = spray->color;
++        particle->alpha = alpha;
++        particle->style = spray->style;
++        particle->fadeDuration = spray->fadeDuration;
++        particle->fadeStep = fadeStep;
++        particle->blend = spray->blend;
++        particle->mode = spray->mode;
++        particle = particle->next;
++    } while (particle != NULL);
+ }
+ 
+ // .text:0x80029CC8 size:0x504
