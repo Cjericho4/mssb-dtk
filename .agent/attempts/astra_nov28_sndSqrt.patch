@@ -1,0 +1,28 @@
+diff --git a/src/Musyx/snd_service.c b/src/Musyx/snd_service.c
+index 0030b4ba..8c547eec 100644
+--- a/src/Musyx/snd_service.c
++++ b/src/Musyx/snd_service.c
+@@ -120,11 +120,21 @@ void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp) {
+   return NULL;
+ }
+ 
++// Refine the Gekko reciprocal-square-root estimate three times.
++#pragma push
++#pragma fp_contract on
+ f32 sndSqrt(f32 v)
+ {
+-  return dolsqrtf(v);
++  f64 estimate = __frsqrte(v);
++  if (v == 0.f) {
++    return v;
++  }
++  estimate = (estimate * 0.5) * (3.0 - v * (estimate * estimate));
++  estimate = (estimate * 0.5) * (3.0 - v * (estimate * estimate));
++  estimate = (estimate * 0.5) * (3.0 - v * (estimate * estimate));
++  return v * estimate;
+ }
+-
++#pragma pop
+ 
+ void sndConvertMs(u32* time) { *time = *time * 256; }
+ 
