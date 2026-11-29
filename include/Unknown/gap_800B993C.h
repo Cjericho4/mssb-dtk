@@ -38,7 +38,7 @@ typedef struct Gap800B993CFog {
     Gap800B993CColor color;
 } Gap800B993CFog;
 extern Gap800B993CFog lbl_80111700;
-void SetFog(void);
+void SetFog(u32 type, Gap800B993CColor color, f32 start, f32 end, f32 nearZ, f32 farZ);
 void SetFogNoneAgain(void);
 void fn_800B9A9C(s32 a, f32 b);
 void fn_800B9AA8(s32 value);

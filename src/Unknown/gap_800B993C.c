@@ -33,8 +33,15 @@ void SetFogNone(void) {
 }
 
 // .text:0x800B99C4 size:0x6C
-void SetFog(void) {
-    return;
+// Caches the fog settings and applies them to the graphics processor.
+void SetFog(u32 type, Gap800B993CColor color, f32 start, f32 end, f32 nearZ, f32 farZ) {
+    lbl_80111700.type = type;
+    lbl_80111700.start = start;
+    lbl_80111700.end = end;
+    lbl_80111700.nearZ = nearZ;
+    lbl_80111700.farZ = farZ;
+    lbl_80111700.color = color;
+    GXSetFog(lbl_80111700.type, lbl_80111700.start, lbl_80111700.end, lbl_80111700.nearZ, lbl_80111700.farZ, lbl_80111700.color);
 }
 
 // .text:0x800B9A30 size:0x6C
