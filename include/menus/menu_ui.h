@@ -39,6 +39,8 @@ typedef struct MenuUiSpriteBank {
     u16 flags;
     /* Disk offset becomes a pointer during bank relocation. */
     union { u32 sequencesOffset; MenuUiSequenceTable* sequences; };
+    /* +0x0C is relocated only in the zero-flags bank format. */
+    union { u32 extraOffset; void* extraData; };
 } MenuUiSpriteBank;
 typedef struct MenuUiSequenceTable {
     u32 count;
