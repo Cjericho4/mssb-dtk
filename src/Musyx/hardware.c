@@ -546,12 +546,12 @@ static u32 convert_length(u32 len, u8 type)
   return len;
 }
 
-void hwSaveSample(void *header, void *data)
+void hwSaveSample(void *header, void *data, DATA_STACK_HEAP *heap)
 {
   u32 len = ((u32 *)*((u32 *)header))[1] & 0xFFFFFF;
   u8 type = ((u32 *)*((u32 *)header))[1] >> 0x18;
   len = convert_length(len, type);
-  *((u32 *)data) = (u32)aramStoreData((void *)*((u32 *)data), len);
+  *((u32 *)data) = (u32)aramStoreData((void *)*((u32 *)data), len, heap);
 }
 
 void hwSetSaveSampleCallback(ARAMUploadCallback callback, unsigned long chunckSize) { aramSetUploadCallback(callback, chunckSize); }

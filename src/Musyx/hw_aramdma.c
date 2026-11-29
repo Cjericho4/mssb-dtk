@@ -183,7 +183,7 @@ size_t aramGetUserBytes(size_t addr)
   return addr - 0x500;
 }
 
-void *aramStoreData(void *src, unsigned long len)
+void *aramStoreData(void *src, unsigned long len, DATA_STACK_HEAP* heap)
 {
   unsigned long addr=0;    // r26
   void *buffer;          // r27
