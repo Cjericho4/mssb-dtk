@@ -2481,8 +2481,84 @@ void fn_3_38FF8(void) {
 }
 
 // .text:0x000393B0 size:0x4A8 mapped:0x80678444
+// Reassignment check once the ball is down: lets the corner infielder (2 or 4) cut off a slow
+// ball in front of the middle infielder, hands the play to the backing-up outfielder when the
+// ball gets past the chaser, or re-picks a fielder for a slow loose ball out of reach.
 void fn_3_393B0(void) {
-    return;
+    Fielder* f = &g_Fielders[g_FieldingLogic.unkB0];
+    s32 i;
+    s32 taker;
+    f32 x;
+    f32 z;
+    f32 limit;
+
+    /* Non-matching (about 45 differing lines, all in the two cut-off blocks; the rest lines up).
+     * The target keeps the g_Fielders base in r5 for the [2] / [4] accesses, holds the loop limit
+     * in f0 and reloads unk70 for the `> 1.0f + distance` test; here the limit stays in f2 and is
+     * reused, and the unk180 read re-forms the base. Tried: direct field in the loop, a `limit`
+     * local, the scan as a static inline taking the limit. */
+    if (g_Ball.framesSinceHit < 60) {
+        if (g_FieldingLogic.unkB0 == 3) {
+            limit = g_Fielders[2].unk70;
+            for (i = 2; i < 30; i += 2) {
+                if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist > limit) {
+                    break;
+                }
+            }
+            if (i < 30 && g_Ball.ballAngleFromHome > g_Fielders[2].unk180 && g_Ball.ballAngleFromHome < f->unk180 &&
+                g_Fielders[2].unk70 > 1.0f + g_Ball.ballDistanceFromHome &&
+                fn_3_36678(2, 3, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z) == 2) {
+                fn_3_38790(2, 0);
+                return;
+            }
+        } else if (g_FieldingLogic.unkB0 == 5) {
+            limit = g_Fielders[4].unk70;
+            for (i = 2; i < 30; i += 2) {
+                if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist > limit) {
+                    break;
+                }
+            }
+            if (i < 30 && g_Ball.ballAngleFromHome < g_Fielders[4].unk180 && g_Ball.ballAngleFromHome > f->unk180 &&
+                g_Fielders[4].unk70 > 1.0f + g_Ball.ballDistanceFromHome &&
+                fn_3_36678(4, 5, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z) == 4) {
+                fn_3_38790(4, 0);
+                return;
+            }
+        }
+    }
+    if (g_FieldingLogic.unkB2 >= 0) {
+        if (g_FieldingLogic.unkB0 > 5) {
+            return;
+        }
+        if (g_FieldingLogic.unkB2 < 6) {
+            return;
+        }
+        taker = -1;
+        x = g_Ball.physicsSubstruct.futureCoordsAndDist[30].pos.x;
+        z = g_Ball.physicsSubstruct.futureCoordsAndDist[30].pos.z;
+        if (g_Ball.ballVelocity < 0.2f || g_Ball.ballState == 3) {
+            if (g_Ball.ballVelocity < 0.1f && g_Ball.ballState == 0 && g_Ball.ballZoneAwayFromHome <= 1 &&
+                f->unk70 > g_Ball.ballDistanceFromHome && f->unk7C < 5.0f) {
+                readyFielderIfValid(g_FieldingLogic.unkB2, 0xC);
+                g_FieldingLogic.unkB2 = -1;
+            }
+            taker = fn_3_36678(g_FieldingLogic.unkB0, g_FieldingLogic.unkB2, 0, x, z);
+        } else if (3.0f + f->unk70 < g_Ball.ballDistanceFromHome) {
+            taker = fn_3_36678(g_FieldingLogic.unkB0, g_FieldingLogic.unkB2, 0, x, z);
+        }
+        if (g_FieldingLogic.unkB2 != taker) {
+            return;
+        }
+    } else {
+        if (g_Ball.AtBat_ContactResult == 1 || g_Ball.AtBat_ContactResult == -1 || g_Ball.ballState == 3) {
+            if (g_Ball.ballVelocity < 0.25f && g_Fielders[g_FieldingLogic.unkB0].unk74 > 8.0f) {
+                fn_3_37610(30);
+            }
+        }
+        return;
+    }
+    fn_3_38790(g_FieldingLogic.unkB2, 1);
+    g_FieldingLogic.unkB2 = -1;
 }
 
 // .text:0x00039858 size:0x56C mapped:0x806788EC
