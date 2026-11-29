@@ -1,0 +1,198 @@
+diff --git a/include/Unknown/gap_80032038.h b/include/Unknown/gap_80032038.h
+index da68d259..c1997762 100644
+--- a/include/Unknown/gap_80032038.h
++++ b/include/Unknown/gap_80032038.h
+@@ -2,6 +2,7 @@
+ #define __UNKNOWN_gap_80032038_H_
+ 
+ #include "mssbTypes.h"
++#include "menus/menu_ui.h"
+ #include "Unknown/particleDraw.h"
+ extern f32 lbl_8017ED68[];
+ typedef struct Gap80032038SortEntry {
+@@ -110,12 +111,30 @@ typedef struct Gap80032038SpriteList {
+ extern Gap80032038SpriteList* lbl_803CBC9C;
+ s32 fn_80034BCC(Gap80032038SpriteSource* source);
+ void fn_80035168(void);
++extern f32 lbl_800F78E0[4][3][4], lbl_801F8640[4][4], lbl_801F8680[4][4];
++extern s32 lbl_803CB814, lbl_803CBC98;
++extern f32 lbl_803CBBE0;
++extern u8 lbl_803CBBE4;
++typedef struct Gap80032038View { f32 projection[4][4], view[3][4]; } Gap80032038View;
++Gap80032038View* fn_80052734(s32 index);
++void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
++void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
++u32 PSMTXInverse(f32 m[3][4], f32 inv[3][4]);
++s32 fn_8000A094(s32 callback);
++void fn_800B24D4(s32 index);
++void fn_800B27DC(f32 projection[4][4], s32 type);
++void fn_800B21A8(s32 mode);
++BOOL fn_800B216C(u8 a, u32 b, u8 c);
++void fn_8000CC4C(MenuUiSpriteBank* bank, MenuUiFrameList* list, void* value, u32 offset, u32 size);
++u8 fn_8000D838(u32* frame, MenuUiSpriteBank* bank, u16 sequence, f32 matrix[3][4], s32 mode,
++                u32 texture, u32* result, void* textures);
++void DrawTextOnCondition(s32 condition);
+ typedef struct Gap80032038Actor {
+     /* 0x00 */ struct Gap80032038Actor* unk0; /* parent */
+     /* 0x04 */ struct Gap80032038Actor* unk4; /* next child of the same parent */
+     /* 0x08 */ struct Gap80032038Actor* unk8; /* most recently added child */
+     /* 0x0C */ f32 matrix[3][4];
+-    u8 _pad3C[0xC];
++    f32 drawX, drawY, drawZ;
+     /* 0x48 */ f32 x;
+     /* 0x4C */ f32 y;
+     /* 0x50 */ f32 z;
+@@ -127,18 +146,19 @@ typedef struct Gap80032038Actor {
+     /* 0x66 */ u8 slot; /* index of the entry's resource in lbl_8023D6C0 */
+     /* 0x67 */ u8 unk67;
+     /* 0x68 */ u8 drawMode;
+-    u8 _pad69[0x3];
++    u8 result, _pad6A[2];
+     /* 0x6C */ f32 scale;
+     /* 0x70 */ u8 playMode;
+     /* 0x71 */ u8 unk71;
+     /* 0x72 */ s16 unk72;
+     /* 0x74 */ u32 texture;
+-    u8 _pad78[0x30];
++    f32 parentMatrix[3][4];
+     /* 0xA8 */ u8 unkA8;
+     u8 _padA9[0x3];
+     /* 0xAC */ u16 unkAC[10]; /* 0xFFFF when created */
+ } Gap80032038Actor;
+ STATIC_ASSERT(sizeof(Gap80032038Actor) == 0xC0);
++void fn_8000F534(Gap80032038Actor* actor, s32 active);
+ /* One entry of a scene script (MenusSceneScript in menus/menu_ui.h); type 3 ends the list. */
+ typedef struct Gap80032038ScriptEntry {
+     /* 0x00 */ u16 type;
+diff --git a/src/Unknown/gap_80032038.c b/src/Unknown/gap_80032038.c
+index e0a9e5b5..4b567ad0 100644
+--- a/src/Unknown/gap_80032038.c
++++ b/src/Unknown/gap_80032038.c
+@@ -1,5 +1,6 @@
+ #include "Unknown/gap_80032038.h"
+ #include "stl/mem.h"
++#include "menus/gap_0.h"
+ #include "stl/math.h"
+ 
+ // .text:0x80032038 size:0x2C
+@@ -532,7 +533,119 @@ Gap80032038Actor* fn_80034F50(Gap80032038ScriptEntry* entry) {
+ 
+ // .text:0x80035168 size:0x550
+ void fn_80035168(void) {
+-    return;
++    Gap80032038Actor* actor;
++    s32 i, j, layer;
++    f32 (*base)[4];
++    f32 scratch[3][4], matrix[3][4];
++    u32 texture, result;
++
++    if (lbl_803C77B8.controllers[0].buttons & 0x1000) {
++        if (lbl_803C77B8.controllers[3].held & 1) {
++            if (lbl_803CB814 > lbl_803CBC98) lbl_803CB814--;
++        } else if ((lbl_803C77B8.controllers[3].held & 2) && lbl_803CB814 < GAP80032038_ACTOR_REF_COUNT) {
++            lbl_803CB814++;
++        }
++        if (lbl_803C77B8.controllers[3].held & 4) {
++            if (lbl_803CBC98 > 0) lbl_803CBC98--;
++        } else if ((lbl_803C77B8.controllers[3].held & 8) && lbl_803CBC98 < lbl_803CB814) {
++            lbl_803CBC98++;
++        }
++    }
++    fn_8000A094((s32)fn_80034BCC);
++    for (i = lbl_803CBC98, actor = &lbl_8039C3E0[i]; i < lbl_803CB814; i++, actor++) {
++        MenuUiSpriteBank* bank;
++        if (!actor->flags) continue;
++        if (!(actor->flags & 2)) {
++            if (actor->flags & 4) fn_8000F534(actor, 0);
++            continue;
++        }
++        if (actor->unk0 != NULL && !actor->unkA8) {
++            if (actor->flags & 4) fn_8000F534(actor, 0);
++            continue;
++        }
++        fn_800B24D4(actor->unk67);
++        if (actor->playMode) {
++            fn_800B27DC(lbl_801F8640, 0);
++            base = lbl_800F78E0[0];
++            fn_800B21A8(actor->unk71);
++        } else {
++            fn_800B27DC(lbl_801F8680, 0);
++            if (actor->unk67 == 21) {
++                base = lbl_800F78E0[3];
++                lbl_803CBBE0 = 256.5f;
++                fn_800B216C(1, 3, 0);
++            } else {
++                if (actor->unk67 >= 15 && actor->unk67 <= 22) {
++                    base = lbl_800F78E0[1];
++                    lbl_803CBBE0 = 511.0f;
++                } else {
++                    base = lbl_800F78E0[2];
++                    lbl_803CBBE0 = 2.0f;
++                }
++                fn_800B21A8(actor->unk71);
++            }
++        }
++        actor->drawX = actor->x;
++        actor->drawY = actor->y;
++        actor->drawZ = actor->z;
++        if (actor->playMode) {
++            PSMTXScale(actor->matrix, -actor->scale, actor->scale, 1.0f);
++            PSMTXInverse(fn_80052734(0)->view, scratch);
++            scratch[0][3] = scratch[1][3] = scratch[2][3] = 0.0f;
++            PSMTXConcat(scratch, actor->matrix, actor->matrix);
++            PSMTXTrans(scratch, actor->drawX, actor->drawY, actor->drawZ);
++            PSMTXConcat(scratch, actor->matrix, actor->matrix);
++            PSMTXConcat(fn_80052734(0)->view, actor->matrix, actor->matrix);
++            actor->texture = actor->textureOverride;
++        } else {
++            if (actor->unk0 == NULL) {
++                actor->drawX -= ((MenuUiSpriteBank*)lbl_803C4BE0[actor->slot].layout)->width >> 1;
++                actor->drawY -= ((MenuUiSpriteBank*)lbl_803C4BE0[actor->slot].layout)->height >> 1;
++                actor->texture = actor->textureOverride;
++                PSMTXIdentity(actor->parentMatrix);
++            }
++            actor->drawZ = 0.0f;
++            PSMTXTrans(actor->matrix, actor->drawX, actor->drawY, 0.0f);
++            PSMTXConcat(actor->parentMatrix, actor->matrix, actor->matrix);
++        }
++        texture = actor->texture;
++        lbl_803CBBE4 = actor->playMode;
++        for (j = 0; j < 10; j++) {
++            if (actor->unkAC[j] != 0xFFFF) {
++                MenuUiFrameList* list;
++                bank = lbl_803C4BE0[actor->slot].layout;
++                list = bank->sequences->sequences[actor->sequence]->lists[j];
++                fn_8000CC4C(bank, list, &actor->unkAC[j], 6, sizeof(u16));
++            }
++        }
++        if (actor->unk0 == NULL) PSMTXConcat(base, actor->matrix, matrix);
++        else PSMTXCopy(actor->matrix, matrix);
++        lbl_803CBC9C = (Gap80032038SpriteList*)actor;
++        if (!(actor->flags & 4)) {
++            Gap80032038UiSlot* slot = &lbl_803C4BE0[actor->slot];
++            actor->result = fn_8000D838(&actor->unk5C, slot->layout, actor->sequence, matrix, 0, texture,
++                                        &result, slot->textures);
++        }
++        actor->unkA8 = 0;
++        if (actor->drawMode == 1) {
++            switch (actor->result) {
++            case 0: actor->unk5C += actor->unk60; break;
++            case 1: actor->unk5C = 0; break;
++            case 2: case 3: break;
++            default: actor->unk5C += actor->unk60; break;
++            }
++        } else if (actor->drawMode == 4) {
++            if (actor->unk5C > actor->unk60) actor->unk5C -= actor->unk60;
++            else actor->unk5C = 0;
++        }
++        if (actor->flags & 4) fn_8000F534(actor, 1);
++    }
++    for (layer = 1; layer < 9; layer++) {
++        fn_800B24D4(layer);
++        fn_800B21A8(0);
++        DrawTextOnCondition(layer);
++    }
++    fn_800B24D4(2);
+ }
+ 
+ // .text:0x800356B8 size:0x98
