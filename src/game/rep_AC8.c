@@ -514,13 +514,96 @@ void fn_3_25A68(s32 idx) {
 }
 
 // .text:0x00025C40 size:0x5A8 mapped:0x80664CD4
-void fn_3_25C40(void) {
+void fn_3_25C40(s32 idx) {
     return;
 }
 
 // .text:0x000261E8 size:0x47C mapped:0x8066527C
+// Moves a fielder through a catch motion: sets the per-frame step toward the catch point (wall
+// catches use the wall point and its height, dives and jumps the landing point over the frames
+// left), applies it (fielders with the magical-catch ability use fn_3_25C40 instead), and stops
+// him at obstacles.
 void fn_3_261E8(s32 fielderIdx) {
-    return;
+    Fielder* f = &g_Fielders[fielderIdx];
+    s32 frames = f->unk24C;
+    VecXYZ out;
+    f32 steps;
+    f32 rise;
+    s32 blocked;
+
+    if (f->unk252 == 4) {
+        if (f->unk25C != 0) {
+            steps = f->unk25C;
+            f->unk228 = (f->unk128 - f->pos[0]) / steps;
+            f->unk230 = (f->unk130 - f->pos[2]) / steps;
+            rise = FIELDER_PAD(f)->unk_0x12C;
+            rise -= f->unk148;
+            rise /= steps;
+            f->unk148 += rise;
+            f->unk25C--;
+            if (f->unk25C == 0) {
+                fn_3_90220(FIELDER_PAD(f)->unk_0x17A, 0);
+            }
+        } else {
+            steps = frames;
+            f->unk228 = (FIELDER_PAD(f)->unk_0x134 - f->pos[0]) / steps;
+            f->unk230 = (FIELDER_PAD(f)->unk_0x13C - f->pos[2]) / steps;
+            rise = FIELDER_PAD(f)->unk_0x138;
+            rise -= f->unk148;
+            rise /= steps;
+            f->unk164 = rise;
+            f->unk148 += rise;
+        }
+    } else if (f->unk24E <= 1) {
+        f->unk228 = 0.0f;
+        FIELDER_PAD(f)->unk_0x22C = 0.0f;
+        f->unk230 = 0.0f;
+        if (f->unk252 == 3 || f->unk252 == 7 || f->unk252 == 8) {
+            if (checkFieldingStat(g_GameLogic.teamFielding, f->unk178, FIELDING_ABILITY_MAGICAL_CATCH) && f->unk252 == 3 && f->unk_25B == 0) {
+                f->unk228 = 0.0f;
+                f->unk230 = 0.0f;
+            } else {
+                out.x = f->unk21C - f->pos[0];
+                out.z = f->unk224 - f->pos[2];
+                f->unk228 = out.x / f->unk24C;
+                f->unk230 = out.z / f->unk24C;
+                if (f->unk252 == 7 || f->unk252 == 8) {
+                    FIELDER_PAD(f)->unk_0x262 = lbl_3_data_49DC[21];
+                }
+            }
+        }
+    }
+    if (checkFieldingStat(g_GameLogic.teamFielding, f->unk178, FIELDING_ABILITY_MAGICAL_CATCH) || FIELDER_PAD(f)->unk_0x265 != 0) {
+        if (f->unk_25B == 0) {
+            fn_3_25C40(fielderIdx);
+        }
+    } else {
+        f->pos[0] += f->unk228;
+        f->pos[1] += FIELDER_PAD(f)->unk_0x22C;
+        f->pos[2] += f->unk230;
+        f->unk30 = f->unk228;
+        f->unk34 = f->unk230;
+        f->unk50 = dolsqrtf2(f->unk30 * f->unk30 + f->unk34 * f->unk34);
+    }
+    blocked = fn_3_51798(fielderIdx, &out);
+    if (blocked == 1) {
+        f->unk_25B = 1;
+        g_Ball.catchAnimationTotalFrames = 0;
+    }
+    if (blocked != 0) {
+        f->pos[0] = f->unkD4;
+        f->pos[2] = f->unkD8;
+        f->unk50 = 0.0f;
+        f->unk30 = 0.0f;
+        f->unk34 = 0.0f;
+    }
+    if (f->unk50 > 0.0f) {
+        f->unk38 = f->unk30 / f->unk50;
+        f->unk3C = f->unk34 / f->unk50;
+    } else {
+        f->unk3C = 0.0f;
+        f->unk38 = 0.0f;
+    }
 }
 
 // .text:0x00026664 size:0x410 mapped:0x806656F8
@@ -660,14 +743,47 @@ s32 fn_3_27FF4(s32 idx) {
     return 1;
 }
 
+/* FAKEMATCH: fn_3_27FF4's body again, as an inline for fn_3_2A288. As a wrapper of this inline
+ * fn_3_27FF4 gets its ray and hit stack slots in the other order, so both copies stay. */
+static inline s32 beginWallContact(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    VecSrcDst ray;
+    CollisionStruct hit;
+    f32 len;
+
+    if ((0.0f == f->unk38 && 0.0f == f->unk3C) || f->unk19A < 0) {
+        return 0;
+    }
+    ray.src.x = f->pos[0];
+    ray.dst.y = -lbl_3_data_4930[29];
+    ray.src.y = -lbl_3_data_4930[29];
+    ray.src.z = f->pos[2];
+    ray.dst.x = f->unk38 * lbl_3_data_4930[28] + f->pos[0];
+    ray.dst.z = f->unk3C * lbl_3_data_4930[28] + f->pos[2];
+    if ((checkCollision(&ray, &hit, 0, 0) & 0x7F) != BALL_COLLISION_TYPE_WALL) {
+        return 0;
+    }
+    f->unk207 = 1;
+    FIELDER_PAD(f)->unk_0x1B4 = lbl_3_data_49DC[7];
+    f->unk128 = hit.position.x;
+    FIELDER_PAD(f)->unk_0x12C = lbl_3_data_4930[29];
+    f->unk130 = hit.position.z;
+    f->unk148 = 0.0f;
+    len = dolsqrtf2(hit.normal.x * hit.normal.x + hit.normal.z * hit.normal.z);
+    f->unk140 = hit.normal.x / len;
+    f->unk144 = hit.normal.z / len;
+    f->unk50 = 0.0f;
+    return 1;
+}
+
 // .text:0x00028224 size:0xA84 mapped:0x806672B8
-void fn_3_28224(void) {
-    return;
+s32 fn_3_28224(s32 idx) {
+    return 0;
 }
 
 // .text:0x00028CA8 size:0x14BC mapped:0x80667D3C
-void fn_3_28CA8(void) {
-    return;
+s32 fn_3_28CA8(s32 idx) {
+    return 0;
 }
 
 typedef struct Data47D0 {
@@ -700,8 +816,55 @@ BOOL fn_3_2A164(s32 idx) {
 }
 
 // .text:0x0002A288 size:0x414 mapped:0x8066931C
-void fn_3_2A288(void) {
-    return;
+// Wall interaction check for the controlled (or chasing) fielder once his reaction delay plus
+// 5 frames has passed: by wall-play type (unk_0x1CB) tries the wall catch, the wall contact or
+// the wall jump, then the generic check, and consumes the pending jump request on success.
+s32 fn_3_2A288(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    s32 rosterID = idx;
+
+    if (g_d_GameSettings.minigamesEnabled) {
+        if (idx == 0) {
+            rosterID = g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder];
+        } else {
+            rosterID = g_Minigame.players.fielderRosterIDs[idx - 2];
+        }
+    } else if (idx != g_FieldingLogic.unkB0) {
+        return 0;
+    }
+    if (f->unk1C5 != 0 && FIELDING_TARGET_PAD(g_FieldingLogic.unk8C)->unk_0x4 == 0) {
+        return 0;
+    }
+    if (g_Ball.AtBat_ContactResult == -1) {
+        return 0;
+    }
+    if (g_Ball.framesSinceHit >= f->unk1D2 + 5) {
+        if (f->unk1C5 == 0) {
+            if (FIELDER_PAD(f)->unk_0x1CB == 2) {
+                if (fn_3_28224(idx) != 0) {
+                    g_FieldingLogic.unk8C->unk2 = 0;
+                    fn_3_1682AC(g_hugeAnimStruct.AnimationStructPtrs[rosterID], 1);
+                    return 1;
+                }
+            } else if (FIELDER_PAD(f)->unk_0x1CB == 1) {
+                if (beginWallContact(idx) != 0) {
+                    g_FieldingLogic.unk8C->unk2 = 0;
+                    return 1;
+                }
+            } else if (FIELDER_PAD(f)->unk_0x1CB == 3) {
+                if (fn_3_30214(idx) != 0) {
+                    g_FieldingLogic.unk8C->unk2 = 0;
+                    fn_3_1682AC(g_hugeAnimStruct.AnimationStructPtrs[rosterID], 2);
+                    return 1;
+                }
+            }
+        }
+        if (fn_3_28CA8(idx) != 0) {
+            g_FieldingLogic.unk8C->unk2 = 0;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 // .text:0x0002A69C size:0x63C mapped:0x80669730
@@ -2619,8 +2782,91 @@ s32 fn_3_36678(s32 arg0, s32 arg1, s32 arg2, f32 x, f32 z) {
 }
 
 // .text:0x00037114 size:0x2F8 mapped:0x806761A8
+// Angle from a fielder to a point. The distance is computed and not used, as in the target.
+static inline s32 angleFromFielder(Fielder* f, f32 x, f32 z) {
+    f32 dz = z - f->pos[2];
+    f32 dx = x - f->pos[0];
+    f32 dist = dolsqrtf2(dx * dx + dz * dz);
+
+    return fn_3_9FB8C(dx, dz);
+}
+
+// Lets the stick choose between two fielders for a ball at (x, z): the one whose direction to
+// the ball lies in the same window as the stick angle (both in the window: the smaller angle).
+// With arg2 set the windows are 0x580..0xA80 / outside 0x280..0xD80 and no match returns -1;
+// otherwise 0x400..0xC00, falling back to which fielder's direction is nearer the stick.
 s32 fn_3_37114(s32 fielderA, s32 fielderB, s32 arg2, f32 x, f32 z) {
-    return 0;
+    s32 stick = lbl_3_bss_16C;
+    Fielder* a = &g_Fielders[fielderA];
+    Fielder* b = &g_Fielders[fielderB];
+    s32 angleB;
+    s32 angleA;
+    s32 gapA;
+    s32 gapB;
+
+    /* Non-matching: registers only (34 lines, one permutation). The target has the second fielder
+     * pointer and then angleA in r29, the stick angle (later gapA) in r28 and angleB in r27; here
+     * angleA takes r29, the pointer and angleB r28, the stick r27. Three declaration orders gave
+     * the same allocation. Control flow, the unused distance and the gotos all line up. */
+    if (stick < 0) {
+        return -1;
+    }
+    angleA = angleFromFielder(a, x, z);
+    angleB = angleFromFielder(b, x, z);
+    if (arg2 != 0) {
+        if (stick >= 0x580 && stick < 0xA80) {
+            if (angleA >= 0x580 && angleA < 0xA80 && angleB >= 0x580 && angleB < 0xA80) {
+                goto smaller;
+            }
+            if (angleA >= 0x580 && angleA < 0xA80) {
+                return fielderA;
+            }
+            if (angleB >= 0x580 && angleB < 0xA80) {
+                return fielderB;
+            }
+        } else if (stick <= 0x280 && stick >= 0xD80) {
+            if ((angleA < 0x280 || angleA >= 0xD80) && (angleB < 0x280 || angleB >= 0xD80)) {
+                goto smaller;
+            }
+            if (angleA < 0x280 || angleA >= 0xD80) {
+                return fielderA;
+            }
+            if (angleB < 0x280 || angleB >= 0xD80) {
+                return fielderB;
+            }
+        }
+    } else if (stick >= 0x400 && stick < 0xC00) {
+        if (!(angleA >= 0x400 && angleA < 0xC00 && angleB >= 0x400 && angleB < 0xC00)) {
+            if (angleA >= 0x400 && angleA < 0xC00) {
+                return fielderA;
+            }
+            if (angleB >= 0x400 && angleB < 0xC00) {
+                return fielderB;
+            }
+        }
+    } else if (!((angleA < 0x400 || angleA >= 0xC00) && (angleB < 0x400 || angleB >= 0xC00))) {
+        if (angleA < 0x400 || angleA >= 0xC00) {
+            return fielderA;
+        }
+        if (angleB < 0x400 || angleB >= 0xC00) {
+            return fielderB;
+        }
+    }
+    if (arg2 != 0) {
+        return -1;
+    }
+    gapA = fn_3_9FCF8(lbl_3_bss_16C, angleA);
+    gapB = fn_3_9FCF8(lbl_3_bss_16C, angleB);
+    if (__abs(gapA - gapB) > 0x100) {
+        if (gapA > 0x400) {
+            return gapB > 0x400 ? -1 : fielderB;
+        }
+        if (gapB > 0x400) {
+            return gapA > 0x400 ? -1 : fielderA;
+        }
+    }
+smaller:
+    return angleA < angleB ? fielderA : fielderB;
 }
 
 // .text:0x0003740C size:0x17C mapped:0x806764A0
