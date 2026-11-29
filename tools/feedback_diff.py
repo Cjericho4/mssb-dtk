@@ -138,6 +138,25 @@ def get_opcode(inst):
             return op.get("mnemonic", ""), op.get("opcode", 0)
     return "", 0
 
+def instruction_args(instruction, symbol, sym_base, inst_index):
+    parts = instruction.get("parts", [])
+    reloc = instruction.get("relocation", {})
+    # Split objects can relocate the loop back edge to the function's global label.
+    # MWCC can encode that same jump as a local branch with no relocation.
+    if (
+        reloc.get("type_name") in ("R_PPC_REL14", "R_PPC_REL24")
+        and int(reloc.get("addend", 0)) == 0
+        and instruction.get("branch_dest") is not None
+        and int(instruction["branch_dest"]) == sym_base
+        and instruction.get("formatted", "").split()[-1:] == [symbol]
+    ):
+        parts = [
+            {"arg": {"branch_dest": sym_base}} if p.get("arg", {}).get("reloc") else p
+            for p in parts
+        ]
+    return get_normalized_args(parts, sym_base, inst_index)
+
+
 def analyze_diff(left_sym, right_sym):
     if not left_sym:
         return "Target symbol not found in original object."
@@ -180,11 +199,8 @@ def analyze_diff(left_sym, right_sym):
             l_mnemonic, l_opcode = get_opcode(l)
             r_mnemonic, r_opcode = get_opcode(r)
 
-            l_parts = l.get("parts", [])
-            r_parts = r.get("parts", [])
-
-            l_args = get_normalized_args(l_parts, l_base, i)
-            r_args = get_normalized_args(r_parts, r_base, i)
+            l_args = instruction_args(l, left_sym["name"], l_base, i)
+            r_args = instruction_args(r, right_sym["name"], r_base, i)
 
             if l_mnemonic != r_mnemonic:
                 feedback.append(f"Line {i}: Mismatch")
