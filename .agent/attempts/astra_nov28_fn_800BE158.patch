@@ -1,0 +1,105 @@
+diff --git a/include/Unknown/gap_800BD3A0.h b/include/Unknown/gap_800BD3A0.h
+index 9c5dd268..4adaff95 100644
+--- a/include/Unknown/gap_800BD3A0.h
++++ b/include/Unknown/gap_800BD3A0.h
+@@ -24,7 +24,8 @@ typedef struct Gap800BD3A0Light {
+ } Gap800BD3A0Light;
+ Gap800BD3A0Light* _OSAllocFromHeap(s32 heap, u32 size);
+ typedef struct Gap800BD3A0EntryData {
+-    u8 _pad0[0x70];
++    Mtx view;
++    Mtx44 projection;
+ } Gap800BD3A0EntryData;
+ typedef struct Gap800BD3A0Actor {
+     u8 _pad0[0x98];
+@@ -57,11 +58,14 @@ void fn_800B3F20(Gap800BD3A0ActorObj* obj);
+ void fn_800B313C(Gap800BD3A0ActorObj* obj);
+ typedef void (*Gap800BD3A0Callback)(Gap800BD3A0Model* model, Gap800BD3A0EntryData* data);
+ typedef struct Gap800BD3A0Entry {
+-    u8 _pad0[0x34];
++    /* 0x00 */ Vec eye;
++    /* 0x0C */ Vec up;
++    /* 0x18 */ Vec target;
++    /* 0x24 */ f32 unk24, unk28;
++    /* 0x2C */ f32 nearZ, farZ;
+     /* 0x34 */ Vec direction;
+     /* 0x40 */ Gap800BD3A0EntryData data;
+-    /* 0xB0 */ u8 unkB0;
+-    u8 _padB1[0x2F];
++    /* 0xB0 */ Mtx lightProjection;
+ } Gap800BD3A0Entry;
+ struct Gap800BD3A0State;
+ typedef void (*ShadowSetupHook)(void** arg, struct Gap800BD3A0State* state);
+diff --git a/src/Unknown/gap_800BD3A0.c b/src/Unknown/gap_800BD3A0.c
+index 2b3dfad3..f1e1e3cc 100644
+--- a/src/Unknown/gap_800BD3A0.c
++++ b/src/Unknown/gap_800BD3A0.c
+@@ -337,8 +337,57 @@ void fn_800BE09C(void* arg, Gap800BD3A0Entry* entry) {
+ }
+ 
+ // .text:0x800BE158 size:0x340
+-void fn_800BE158(Gap800BD3A0Entry* entries, Gap800BD3A0Entry* entry) {
+-    return;
++extern f32 lbl_803CBB68;
++extern const f32 lbl_803CD0B4, lbl_803CD0B0;
++
++/* Choose a shadow-camera extent from the caster bounds and project the light onto the ground. */
++void fn_800BE158(Gap800BD3A0Entry* shadow, Gap800BD3A0Entry* camera) {
++    f32 distance, eyeOffset, radius;
++    Vec ground;
++    radius = camera->eye.y / (camera->eye.y - camera->target.y);
++    PSVECSubtract(&camera->target, &camera->eye, &ground);
++    PSVECScale(&ground, radius, &ground);
++    distance = PSVECMag(&ground);
++    PSVECAdd(&camera->eye, &ground, &ground);
++    eyeOffset = 100.0f;
++    if (lbl_803009F8.boundCount) {
++        f32 xSpan = __abs((int)(lbl_803009F8.maxX - lbl_803009F8.minX));
++        f32 zSpan = __abs((int)(lbl_803009F8.maxZ - lbl_803009F8.minZ));
++        radius = (xSpan >= zSpan ? xSpan : zSpan) / 1.4f;
++        if (radius < 15.0f) {
++            radius = 15.0f;
++        }
++        shadow->target.x = (lbl_803009F8.minX + lbl_803009F8.maxX) * 0.5f;
++        shadow->target.y = 0.0f;
++        shadow->target.z = (lbl_803009F8.minZ + lbl_803009F8.maxZ) * 0.5f;
++    } else {
++        shadow->target.x = 0.0f;
++        shadow->target.y = 0.0f;
++        shadow->target.z = 0.0f;
++        radius = 10.0f;
++    }
++    if (radius < lbl_803CBB68 || distance > 23.0f) {
++        C_MTXOrtho(shadow->data.projection, -radius, radius, radius, -radius, shadow->nearZ, shadow->farZ);
++        GXSetProjection(shadow->data.projection, GX_ORTHOGRAPHIC);
++        C_MTXLightOrtho(shadow->lightProjection, radius, -radius, radius, -radius, 0.5f, 0.5f, 0.5f, 0.5f);
++    } else {
++        eyeOffset = 2.5f * (camera->eye.y - 2.0f);
++        if (eyeOffset > -20.0f) {
++            eyeOffset = -20.0f;
++        }
++        shadow->target.x = ground.x;
++        shadow->target.y = 0.0f;
++        shadow->target.z = ground.z;
++        eyeOffset *= lbl_803CD0B0;
++        C_MTXOrtho(shadow->data.projection, -lbl_803CD0B4, lbl_803CD0B4, lbl_803CD0B4, -lbl_803CD0B4, shadow->nearZ, shadow->farZ);
++        GXSetProjection(shadow->data.projection, GX_ORTHOGRAPHIC);
++        C_MTXLightOrtho(shadow->lightProjection, lbl_803CD0B4, -lbl_803CD0B4, lbl_803CD0B4, -lbl_803CD0B4, 0.5f, 0.5f, 0.5f, 0.5f);
++    }
++    PSVECScale(&shadow->direction, eyeOffset, &ground);
++    PSVECAdd(&shadow->target, &ground, &shadow->eye);
++    shadow->up.y = lbl_803009F8.unk4D;
++    C_MTXLookAt(shadow->data.view, &shadow->eye, &shadow->up, &shadow->target);
++    PSMTXConcat(shadow->lightProjection, shadow->data.view, shadow->lightProjection);
+ }
+ 
+ // .text:0x800BE498 size:0x56C
+@@ -374,7 +423,7 @@ void fn_800BEB3C(void) {
+ 
+ // .text:0x800BEB80 size:0x20
+ u8* fn_800BEB80(u8 index) {
+-    return &lbl_803009F8.entries[index].unkB0;
++    return (u8*)lbl_803009F8.entries[index].lightProjection;
+ }
+ 
+ // .text:0x800BEBA0 size:0x10
