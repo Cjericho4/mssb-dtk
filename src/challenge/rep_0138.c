@@ -2,6 +2,7 @@
 #include "string.h"
 #include "challenge/rep_0138.h"
 #include "game/compressed_disk_read.h"
+#include "game/material_callback.h"
 #include "challenge/rep_00B0.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/GX/GXHardware.h"
@@ -550,9 +551,99 @@ void fn_1_6848(void) {
 }
 
 // .text:0x00006E14 size:0x368
-void fn_1_6E14(void) {
-    return;
+union Gap800A6870PoolNode;
+void fn_800A7D4C(s32 queue, union Gap800A6870PoolNode* node);
+extern u8 lbl_803CBBC0;
+
+static inline void queueChallengePreview(ChallengePreviewPass* tasks, u32 index) {
+    fn_800A7D4C(0, (union Gap800A6870PoolNode*)&tasks[index]);
 }
+/* Queue the two model poses with their view matrices and fog passes. */
+#pragma pool_data on
+static inline void queueModelPreview(void) {
+    ChallengePreviewState* state = &lbl_1_common_bss_472B4;
+    ChallengeModelPose* pose = &state->primary[lbl_803CBBC0];
+    PSMTXCopy(state->view, pose->view);
+    queueChallengePreview(previewBeginPass, lbl_803CBBC0);
+    fn_800A7D4C(0, (union Gap800A6870PoolNode*)pose);
+    queueChallengePreview(previewFogPass, lbl_803CBBC0);
+    pose = &state->secondary[lbl_803CBBC0];
+    PSMTXRotRad(pose->transform, 'Y', 0.0000958738f * state->angle);
+    PSMTXCopy(state->view, pose->view);
+    fn_800A7D4C(0, (union Gap800A6870PoolNode*)pose);
+    queueChallengePreview(previewRestorePass, lbl_803CBBC0);
+}
+#pragma pool_data off
+
+void fn_1_196C(void);
+
+/* Queue the model preview and apply the selected preview-menu action. */
+#pragma pool_data on
+void fn_1_6E14(void) {
+    fn_1_7960();
+    if (lbl_1_common_bss_472B4.showMeshes == 0) {
+        queueModelPreview();
+    } else {
+        fn_1_196C();
+    }
+    if (lbl_803C77B8.held & 0x1000) {
+        SetFogNoneAgain();
+        lbl_803CC1B8->aFunctionPointer = fn_1_66C4;
+    } else if (lbl_803C77B8.held & 0x200) {
+        lbl_1_common_bss_472B4.runAction = 0;
+        lbl_1_common_bss_472B4.showMeshes = 0;
+        lbl_1_common_bss_472B4.menuOpen ^= 1;
+        lbl_1_common_bss_472B4.selection = -1;
+    }
+    if (lbl_1_common_bss_472B4.menuOpen) {
+        switch (lbl_803C77B8.pressed) {
+        case 8:
+            if (--lbl_1_common_bss_472B4.menuIndex < 0) lbl_1_common_bss_472B4.menuIndex = 7;
+            break;
+        case 4:
+            if (++lbl_1_common_bss_472B4.menuIndex >= 8) lbl_1_common_bss_472B4.menuIndex = 0;
+            break;
+        case 0x100:
+            /* The eight entries have distinct targets in the menu jump table. */
+            switch (lbl_1_common_bss_472B4.menuIndex) {
+            case 0:
+                lbl_1_common_bss_472B4.runAction = 1;
+                lbl_1_common_bss_472B4.menuOpen = 0;
+                break;
+            case 1:
+                lbl_1_common_bss_472B4.selection = -1;
+                lbl_1_common_bss_472B4.runAction = 1;
+                lbl_1_common_bss_472B4.menuOpen = 0;
+                break;
+            case 2:
+                lbl_1_common_bss_472B4.runAction = 1;
+                lbl_1_common_bss_472B4.menuOpen = 0;
+                break;
+            case 3:
+                lbl_1_common_bss_472B4.runAction = 1;
+                lbl_1_common_bss_472B4.menuOpen = 0;
+                break;
+            case 4: lbl_1_common_bss_472B4.active ^= 1; break;
+            case 5:
+                lbl_1_common_bss_472B4.runAction = 1;
+                lbl_1_common_bss_472B4.menuOpen = 0;
+                break;
+            case 6: lbl_1_bss_C0 ^= 1; break;
+            case 7: lbl_1_bss_C1 ^= 1; break;
+            }
+            break;
+        }
+    }
+    if (lbl_1_common_bss_472B4.runAction) {
+        previewControls[lbl_1_common_bss_472B4.menuIndex]();
+    }
+    if (lbl_1_bss_C0) {
+        fn_800B996C(fn_1_5544);
+    } else {
+        fn_800B996C(NULL);
+    }
+}
+#pragma pool_data off
 
 // .text:0x0000717C size:0x104
 #include "C3/actor.h"
@@ -599,27 +690,9 @@ void fn_1_717C(ChallengePreviewArchive* archive) {
 }
 
 // .text:0x00007280 size:0x138
-union Gap800A6870PoolNode;
-void fn_800A7D4C(s32 queue, union Gap800A6870PoolNode* node);
-extern u8 lbl_803CBBC0;
-
-static inline void queueChallengePreview(ChallengePreviewPass* tasks, u32 index) {
-    fn_800A7D4C(0, (union Gap800A6870PoolNode*)&tasks[index]);
-}
-/* Queue the two model poses with their view matrices and fog passes. */
 #pragma pool_data on
 void fn_1_7280(void) {
-    ChallengePreviewState* state = &lbl_1_common_bss_472B4;
-    ChallengeModelPose* pose = &state->primary[lbl_803CBBC0];
-    PSMTXCopy(state->view, pose->view);
-    queueChallengePreview(previewBeginPass, lbl_803CBBC0);
-    fn_800A7D4C(0, (union Gap800A6870PoolNode*)pose);
-    queueChallengePreview(previewFogPass, lbl_803CBBC0);
-    pose = &state->secondary[lbl_803CBBC0];
-    PSMTXRotRad(pose->transform, 'Y', 0.0000958738f * state->angle);
-    PSMTXCopy(state->view, pose->view);
-    fn_800A7D4C(0, (union Gap800A6870PoolNode*)pose);
-    queueChallengePreview(previewRestorePass, lbl_803CBBC0);
+    queueModelPreview();
 }
 #pragma pool_data off
 

@@ -69,9 +69,11 @@ typedef struct ChallengePreviewState {
     s16 selection;
     s8 mode;
     s8 option;
-    u8 _pad232[2];
+    u8 menuOpen;
+    s8 menuIndex;
     u8 active;
-    u8 _pad235[3];
+    s8 runAction;
+    u8 _pad236[2];
     s8 showMeshes;
     s8 showBounds;
     u16 angle;
