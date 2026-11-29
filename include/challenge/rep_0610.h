@@ -126,16 +126,25 @@ extern Rep0610UnkADC4 lbl_1_data_ADC4;
 void fn_80026134(s32 arg0, Vec* arg1);
 void fn_80026130(s32 arg0, Rep0610UnkADC4* arg1, f32 arg2);
 void C_MTXFrustum(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
-extern s16 lbl_1_data_A978[0x6E];
 typedef struct Rep0610Ctrl5F7C {
     /* 0x000 */ HugeAnimCtrlObj* obj;
     /* 0x004 */ u8 _pad4[0x838];
 } Rep0610Ctrl5F7C;
 extern Rep0610Ctrl5F7C lbl_1_bss_5F7C;
-typedef struct Rep0610Obj12F18 {
-    /* 0x00 */ u8 _pad0[8];
-    /* 0x08 */ Mtx mtx;
-} Rep0610Obj12F18;
+typedef struct ChallengeView {
+    u32 linkFlags;
+    void (*draw)(struct ChallengeView* view);
+    Mtx matrix;
+} ChallengeView;
+STATIC_ASSERT(sizeof(ChallengeView) == 0x38);
+
+typedef struct ChallengeCharacterPreviewTable {
+    s16 characterIDs[54];
+    ChallengeView bounds[2];
+} ChallengeCharacterPreviewTable;
+STATIC_ASSERT(sizeof(ChallengeCharacterPreviewTable) == 0xDC);
+extern ChallengeCharacterPreviewTable lbl_1_data_A978;
+extern ChallengeView lbl_1_data_AA54[2], lbl_1_data_AAC4[2], lbl_1_data_AB34[2];
 extern u8 lbl_1_bss_3216;
 extern u8 lbl_1_bss_5F78;
 extern f32 lbl_1_bss_5F74;
@@ -170,13 +179,8 @@ extern u8 lbl_1_bss_3215;
 extern s32 lbl_1_bss_3098;
 extern Rep0610Linked* lbl_1_bss_67B8;
 
-void fn_1_C5AC(void);
-struct ChallengeView;
-void fn_1_C9E0(struct ChallengeView* view);
-typedef struct ChallengeView {
-    u32 header[2];
-    Mtx matrix;
-} ChallengeView;
+void fn_1_C5AC(ChallengeView* view);
+void fn_1_C9E0(ChallengeView* view);
 typedef struct ChallengeViewState {
     Vec origin;
     Vec target;
@@ -279,11 +283,28 @@ void fn_1_1073C(Rep0610Obj1073C* obj);
 void fn_1_107B8(void);
 void fn_1_10AA4(Rep0610Obj* obj, f32 value);
 void fn_1_10ACC(Mtx matrix, Vec* position, void* unused, f32 size, GXColor* color);
-extern u8 lbl_1_data_ABA8;
+typedef struct ChallengePreviewCommand {
+    u32 linkFlags;
+    void (*draw)(struct ChallengePreviewCommand* command);
+} ChallengePreviewCommand;
+STATIC_ASSERT(sizeof(ChallengePreviewCommand) == 8);
+
+typedef struct ChallengeAnimationMenu {
+    u8 enabled;
+    u8 _pad1[3];
+    const char* labels[2];
+    void (*callbacks[18])(void);
+    char cameraLabel[64];
+    char modelLabel[64];
+    ChallengePreviewCommand projection[2];
+    f32 valueE4;
+} ChallengeAnimationMenu;
+STATIC_ASSERT(sizeof(ChallengeAnimationMenu) == 0xE8);
+extern ChallengeAnimationMenu lbl_1_data_ABA8;
 void fn_800B2C88(ChallengeModel* model, u16 index, Mtx matrix);
-void fn_1_10CEC(Rep0610Obj12F18* object);
+void fn_1_10CEC(ChallengeView* object);
 void fn_1_10E2C(Mtx matrix, Mtx view, u32 x, u32 y, u32 z);
-void fn_1_1125C(void);
+void fn_1_1125C(ChallengeView* view);
 void fn_1_116EC(struct TextureHeader* tex);
 void fn_1_11714(ChallengeView* view);
 void fn_1_11C98(void);
@@ -293,7 +314,7 @@ void fn_1_121D4(Rep0610Unk67E0* camera);
 void fn_1_126CC(void);
 void fn_1_12820(HugeAnimEntry68* entry, Mtx mtx);
 void fn_1_129D0(void);
-void fn_1_12F18(Rep0610Obj12F18* obj);
+void fn_1_12F18(ChallengeView* obj);
 void fn_1_12F8C(void);
 void fn_1_131E4(void);
 void fn_1_1347C(void);
@@ -324,7 +345,7 @@ void fn_1_168C8(void);
 void fn_1_16978(void);
 void fn_1_176EC(void);
 void fn_1_1770C(void);
-void fn_1_17954(void);
+void fn_1_17954(ChallengePreviewCommand* command);
 void fn_1_179CC(void);
 void fn_1_17B5C(void);
 void fn_1_17D90(void);
