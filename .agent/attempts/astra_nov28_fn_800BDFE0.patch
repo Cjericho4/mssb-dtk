@@ -1,0 +1,28 @@
+diff --git a/src/Unknown/gap_800BD3A0.c b/src/Unknown/gap_800BD3A0.c
+index 9cbf5df8..194454e4 100644
+--- a/src/Unknown/gap_800BD3A0.c
++++ b/src/Unknown/gap_800BD3A0.c
+@@ -300,14 +300,12 @@ void fn_800BDF70(Gap800BD3A0Model* model) {
+ // Shadow pass over an actor table: when shadows are on and a callback is installed, calls it
+ // for every enabled actor whose flags (GameActor +0x98) have one of 0x24 and one of 0x12 set.
+ void fn_800BDFE0(StadiumAnimTable* table) {
+-    /* Non-matching: registers only (the loop counter and the table pointer want r28 and r29). */
+     StadiumAnimTable* row;
+     s32 i;
+ 
+     if (lbl_803009F8.drawShadows && lbl_803009F8.callback != NULL) {
+-        /* FAKEMATCH: walk the table base by one entry, as fn_800BD670 does. */
+-        row = table;
+         for (i = 0; i < table->count; i++) {
++            row = (StadiumAnimTable*)((StadiumAnimEntry*)table + i);
+             if (row->entries[0].enabled) {
+                 u8 flags = row->entries[0].anim.actor->unk98;
+ 
+@@ -315,7 +313,6 @@ void fn_800BDFE0(StadiumAnimTable* table) {
+                     lbl_803009F8.callback((Gap800BD3A0Model*)&row->entries[0].anim, &lbl_803009F8.entries->data);
+                 }
+             }
+-            row = (StadiumAnimTable*)((StadiumAnimEntry*)row + 1);
+         }
+     }
+ }
