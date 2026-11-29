@@ -546,8 +546,22 @@ void LoadActorLayout(void) {
 }
 
 // .text:0x800B49E4 size:0x60
-void fn_800B49E4(void) {
-    return;
+// Relocates the packed actor header and each bone's rest-pose control.
+void fn_800B49E4(ActLayout* layout) {
+    struct ActorFile {
+        ActLayout header;
+        ActBoneLayout bones[1];
+    };
+    s32 i;
+    u32 base = (u32)layout;
+    layout->hierarchyOffset = base + layout->hierarchyOffset;
+    layout->hierarchyRoot = (ActBoneLayout*)(base + (u32)layout->hierarchyRoot);
+    layout->geoPalettePtr = (ActGeoPalette*)(base + (u32)layout->geoPalettePtr);
+    layout->userData = base + layout->userData;
+    for (i = 0; i < layout->totalBones; i++) {
+        ActBoneLayout* bone = &((struct ActorFile*)layout)->bones[i];
+        bone->orientationCtrl = (ControlExt*)(base + (u32)bone->orientationCtrl);
+    }
 }
 
 static inline f32 getAnimationTime(ANIMPipe* pipe) {

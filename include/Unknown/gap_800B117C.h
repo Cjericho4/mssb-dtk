@@ -160,7 +160,7 @@ void fn_800B4724(Gap800B117CObj* obj, s32 value);
 void fn_800B472C(void);
 void haveActLayoutPointToGeoHeader(Gap800B117CObj* obj, s32 value);
 void LoadActorLayout(void);
-void fn_800B49E4(void);
+void fn_800B49E4(ActLayout* layout);
 f32 fn_800B4A44(GameActor* actor, u16 index);
 f32 fn_800B4A94(GameActor* actor);
 void fn_800B4AFC(GameActor* actor, u8 loop);
