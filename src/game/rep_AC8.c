@@ -4336,8 +4336,49 @@ void fn_3_3F124(void) {
 }
 
 // .text:0x0003F24C size:0x514 mapped:0x8067E2E0
+// Readies the fielders (action 3) for a ball put in play on the ground, from its horizontal
+// angle (mirrored for a ball hit backwards) and how deep it lands: the catcher straight ahead,
+// otherwise the infielders on that side, moving outward as the landing spot gets deeper.
 void fn_3_3F24C(void) {
-    return;
+    s16 vertical = g_Ball.Hit_VerticalAngle;
+    s16 angle = g_Ball.Hit_HorizontalAngle;
+
+    if (vertical >= 0x400 && vertical <= 0xC00) {
+        angle += 0x800;
+        if (angle > 0x1000) {
+            angle -= 0x1000;
+        }
+    }
+    if (angle > 0xA00 && angle < 0xE00) {
+        readyFielderIfValid(1, 3);
+    } else if (angle >= 0xE00 || angle < 0x200) {
+        if (vertical > 0x800) {
+            readyFielderIfValid(2, 3);
+        } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 10.0f) {
+            readyFielderIfValid(1, 3);
+            readyFielderIfValid(2, 3);
+        } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 20.0f) {
+            readyFielderIfValid(2, 3);
+            readyFielderIfValid(3, 3);
+        } else {
+            readyFielderIfValid(3, 3);
+            readyFielderIfValid(8, 3);
+        }
+    } else if (vertical > 0x800) {
+        readyFielderIfValid(4, 3);
+    } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 10.0f) {
+        readyFielderIfValid(1, 3);
+        readyFielderIfValid(4, 3);
+    } else if (g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z < 20.0f) {
+        readyFielderIfValid(4, 3);
+        readyFielderIfValid(5, 3);
+    } else {
+        readyFielderIfValid(5, 3);
+        readyFielderIfValid(6, 3);
+    }
+    fn_3_4C9C8();
+    fn_3_47778();
+    fn_3_4A124();
 }
 
 // .text:0x0003F760 size:0x590 mapped:0x8067E7F4
