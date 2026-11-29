@@ -125,10 +125,6 @@ typedef struct Gap8001E460GameSettings {
     u8 _padA[0x4E];
 } Gap8001E460GameSettings;
 extern Gap8001E460GameSettings g_d_GameSettings;
-typedef union Gap8001E460Entry {
-    u8 _pad0[0x10];
-    DiskFileDesc desc; /* common UI resource descriptor (res table, data_map.md) */
-} Gap8001E460Entry;
 extern Gap8001E460Entry lbl_800EEFD0[62];
 extern u8 lbl_803CB7CC[8];
 s32 fn_80035838(Gap8001E460Entry* entry, s32 arg1);
