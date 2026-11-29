@@ -10,6 +10,7 @@
 #include "game/gap_167CC4.h"
 #include "game/rep_540.h"
 #include "game/m_sound.h"
+#include "game/rep_720.h"
 
 static inline void setFielderReadyAction(s32 idx, s32 action) {
     Fielder* f = &g_Fielders[idx];
@@ -310,6 +311,40 @@ static inline void beginFielderCatchAnim(s32 idx) {
     }
 }
 
+static inline void startFielderCatch(s32 idx, s32 type, s32 frames, u8 arg3, u8 arg4) {
+    Fielder* f = &g_Fielders[idx];
+
+    f->unk24C = frames;
+    f->unk24E = 0;
+    f->unk252 = type;
+    f->unk253 = 0;
+    f->unk254 = 0;
+    f->unk255 = arg4;
+    f->unk_25B = arg3;
+    f->unk259 = 0;
+    f->unk25C = 0;
+    f->unk25D = 0;
+    f->unk25E = 0;
+    f->unk25F = 0;
+    f->unk264 = 0;
+    f->unk260 = 0;
+    if (type == 7) {
+        f->unk260 = 1;
+    }
+    if (frames < g_Ball.framesUntilBallHitsGround) {
+        f->unk264 = 1;
+    }
+    switch (type) {
+    case 3:
+        f->unk259 = 2;
+        break;
+    case 4:
+        f->unk259 = 3;
+        break;
+    }
+    g_Ball.catchAnimationTotalFrames = 0;
+}
+
 // .text:0x000251E4 size:0x1C0 mapped:0x80664278
 void fn_3_251E4(s32 idx) {
     Fielder* f = &g_Fielders[idx];
@@ -546,8 +581,37 @@ void fn_3_27860(void) {
 }
 
 // .text:0x00027D68 size:0x28C mapped:0x80666DFC
-void fn_3_27D68(void) {
-    return;
+// Looks up to 10 frames ahead for a ball-path sample this fielder can reach while standing
+// (in reach, between its low and high catch heights); if found, starts catch type 5 timed to it.
+s32 fn_3_27D68(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    f32 low = FIELDER_PAD(f)->unk_0xFC + f->unk148;
+    f32 high = 1.0f + (f->unkF4 + f->unk148);
+    s32 i;
+
+    for (i = 1; i < 11; i++) {
+        if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist < f->unk70 && g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > low && g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < high &&
+            dolsqrtf2((f->pos[0] - g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x) * (f->pos[0] - g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x) +
+                      (f->pos[2] - g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z) * (f->pos[2] - g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z)) < f->unkE8) {
+            /* FAKEMATCH: the goto puts the catch setup after the loop's `return 0`, as in the
+             * target; written inside the loop it is emitted before the loop tail. */
+            goto reachable;
+        }
+    }
+    return 0;
+
+reachable:
+    if (g_Ball.physicsSubstruct.futureCoordsAndDist[i + 1].dist < f->unk70) {
+        i -= 2;
+    } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[i + 2].dist < f->unk70) {
+        i -= 1;
+    }
+    if (i < 0) {
+        i = 0;
+    }
+    startFielderCatch(idx, 5, i, 0, 0);
+    fn_3_1AE44(3, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
+    return 1;
 }
 
 // .text:0x00027FF4 size:0x230 mapped:0x80667088
@@ -608,40 +672,6 @@ typedef struct Data47D0 {
 extern Data47D0 lbl_3_data_47D0[6];
 
 // .text:0x0002A164 size:0x124 mapped:0x806691F8
-static inline void startFielderCatch(s32 idx, s32 type, s32 frames, u8 arg3, u8 arg4) {
-    Fielder* f = &g_Fielders[idx];
-
-    f->unk24C = frames;
-    f->unk24E = 0;
-    f->unk252 = type;
-    f->unk253 = 0;
-    f->unk254 = 0;
-    f->unk255 = arg4;
-    f->unk_25B = arg3;
-    f->unk259 = 0;
-    f->unk25C = 0;
-    f->unk25D = 0;
-    f->unk25E = 0;
-    f->unk25F = 0;
-    f->unk264 = 0;
-    f->unk260 = 0;
-    if (type == 7) {
-        f->unk260 = 1;
-    }
-    if (frames < g_Ball.framesUntilBallHitsGround) {
-        f->unk264 = 1;
-    }
-    switch (type) {
-    case 3:
-        f->unk259 = 2;
-        break;
-    case 4:
-        f->unk259 = 3;
-        break;
-    }
-    g_Ball.catchAnimationTotalFrames = 0;
-}
-
 BOOL fn_3_2A164(s32 idx) {
     Fielder* f = &g_Fielders[idx];
 
