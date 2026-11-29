@@ -11,7 +11,7 @@ typedef struct ChallengeAssetBundle {
     u32 texture, layout, geometry, skin, attachment;
 } ChallengeAssetBundle;
 void fn_1_20(ChallengeAssetBundle* bundle);
-void fn_1_E8(void);
+void fn_1_E8(ChallengeAssetBundle* bundle);
 void fn_1_1B0(u32* table, s32 count);
 void fn_1_1E0(void);
 void fn_1_568(void);
