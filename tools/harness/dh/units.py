@@ -14,12 +14,11 @@ from . import common
 
 # writable by any claimed worker: per-unit notes are checked separately (own unit only)
 FREE_GLOBS = [
-    ".agent/lessons/*", ".agent/requests/*", ".agent/attempts/*", ".agent/harness/issues/*",
+    ".agent/lessons/*", ".agent/attempts/*",
     "queue.log", "working_progress.md",
 ]
 UNIT_NOTES = re.compile(r"^\.agent/units/(.+)\.md$")
 HARNESS_PREFIX = "tools/harness/"
-HARNESS_UNIT = "harness"
 SRC_EXT = (".c", ".cpp", ".cp", ".s")
 
 
@@ -43,10 +42,8 @@ class UnitMap:
             self.by_stem.setdefault((d, stem), name)
 
     def unit_of(self, path):
-        """Return (kind, unit): kind is 'unit', 'notes', 'free', 'harness' or 'shared'."""
+        """Return (kind, unit): kind is 'unit', 'notes', 'free' or 'shared'."""
         path = path.replace(os.sep, "/")
-        if path.startswith(HARNESS_PREFIX):
-            return "harness", HARNESS_UNIT
         m = UNIT_NOTES.match(path)
         if m:
             return "notes", common.unslug(m.group(1))

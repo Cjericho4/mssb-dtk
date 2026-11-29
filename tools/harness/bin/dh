@@ -1,11 +1,4 @@
 #!/bin/sh
-# dh wrapper. Runs the DEPLOYED harness (<git common dir>/dh/deploy/current) so a branch that
-# changes the harness never judges itself. DH_DEV=1 runs the copy next to this script instead.
-COMMON="$(git rev-parse --git-common-dir 2>/dev/null)" || { echo "dh: not in a git repo" >&2; exit 1; }
-STATE="${DH_STATE:-$(cd "$COMMON" && pwd)/dh}"
-if [ -z "$DH_DEV" ] && [ -d "$STATE/deploy/current/tools/harness/dh" ]; then
-  H="$STATE/deploy/current/tools/harness"
-else
-  H="$(cd "$(dirname "$0")/.." && pwd)"
-fi
+# dh: decomp harness for parallel agents. Runs the copy next to this script.
+H="$(cd "$(dirname "$0")/.." && pwd)"
 PYTHONPATH="$H${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m dh "$@"

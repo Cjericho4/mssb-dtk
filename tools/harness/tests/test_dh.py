@@ -119,7 +119,7 @@ class TestUnits(Fixture):
         self.assertEqual(m.unit_of("src/Unknown/a.c"), ("unit", "main/Unknown/a"))
         self.assertEqual(m.unit_of("include/Unknown/a.h"), ("unit", "main/Unknown/a"))
         self.assertEqual(m.unit_of("config/splits.txt")[0], "shared")
-        self.assertEqual(m.unit_of("tools/harness/dh/gate.py")[0], "harness")
+        self.assertEqual(m.unit_of("tools/harness/dh/gate.py")[0], "shared")
         self.assertEqual(m.unit_of(".agent/units/main__Unknown__a.md"), ("notes", "main/Unknown/a"))
         self.assertEqual(m.unit_of("queue.log")[0], "free")
 
@@ -222,42 +222,39 @@ class TestGate(Fixture):
         with self.assertRaises(common.DhError):
             self.handin(w2)
 
-    def test_protected_needs_approval(self):
-        branch, wt = self.worker("ag1", "harness")
-        self.cfg["protected_paths"] = ["tools/harness/dh/gate.py"]
-        self.commit(wt, "tools/harness/dh/gate.py", "# weakened\n")
-        self.handin(wt)
-        self.assertEqual(self.run_gate()[0]["step"], "scope")
-
-    def test_harness_fix_accepted_and_worktree_removed(self):
-        branch, wt = self.worker("ag1", "harness")
-        self.commit(wt, "tools/harness/dh/helper.py", "X = 2\n")
-        self.commit(wt, "tools/harness/tests/test_new.py", "import unittest\nclass N(unittest.TestCase):\n    def test(self):\n        pass\n")
-        self.handin(wt)
-        res = self.run_gate()[0]
-        self.assertEqual(res["result"], "accepted", res)
-        self.assertFalse(os.path.exists(wt))
-        self.assertTrue(any(n.startswith("deployed=") for n in res["notes"]))
-        self.assertTrue(os.path.islink(os.path.join(self.state, "deploy", "current")))
-
-    def test_failing_harness_test_rejected(self):
-        branch, wt = self.worker("ag1", "harness")
-        self.commit(wt, "tools/harness/tests/test_bad.py", "import unittest\nclass B(unittest.TestCase):\n    def test(self):\n        self.fail()\n")
-        self.handin(wt)
-        self.assertEqual(self.run_gate()[0]["step"], "harness-tests")
-
-    def test_changing_existing_test_needs_approval(self):
-        branch, wt = self.worker("ag1", "harness")
-        sh("git rm -q tools/harness/tests/test_ok.py && git commit -qm 'drop test'", wt)
-        self.handin(wt)
-        self.assertEqual(self.run_gate()[0]["step"], "scope")
-
     def test_integrator_shared_file(self):
         self.cfg["integrators"] = ["integ"]
         branch, wt = self.worker("integ", "integrator")
         self.commit(wt, "config/splits.txt", "y\n", append=True)
         self.handin(wt)
         self.assertEqual(self.run_gate()[0]["result"], "accepted")
+
+    def test_harness_change_by_worker_rejected(self):
+        branch, wt = self.worker("ag1", "main/Unknown/a")
+        self.commit(wt, "tools/harness/dh/helper.py", "X = 2\n")
+        self.handin(wt)
+        self.assertEqual(self.run_gate()[0]["step"], "scope")
+
+    def test_integrator_harness_change_runs_tests(self):
+        self.cfg["integrators"] = ["integ"]
+        branch, wt = self.worker("integ", "integrator")
+        self.commit(wt, "tools/harness/tests/test_bad.py", "import unittest\nclass B(unittest.TestCase):\n    def test(self):\n        self.fail()\n")
+        self.handin(wt)
+        self.assertEqual(self.run_gate()[0]["step"], "harness-tests")
+        sh("git rm -q tools/harness/tests/test_bad.py && git commit -qm fix", wt)
+        self.handin(wt)
+        res = self.run_gate()[0]
+        self.assertEqual(res["result"], "accepted", res)
+        self.assertFalse(os.path.exists(wt))
+
+    def test_expired_claim_taken_over_wins(self):
+        branch, wt = self.worker("ag1", "main/Unknown/a")
+        self.commit(wt, "src/Unknown/a.c", "int a1;\n", append=True)
+        self.handin(wt)
+        claims.update(self.state, "main/Unknown/a", "ag1", expires=0)  # expired while queued
+        claims.take(self.state, "main/Unknown/a", "ag2", "w/ag2/x", 1.0)
+        self.assertEqual(self.run_gate()[0]["step"], "scope")  # ag1 lost the unit; its work is not merged
+        self.assertEqual(claims.get(self.state, "main/Unknown/a")["agent"], "ag2")
 
     def test_non_integrator_cannot_start_integrator(self):
         with self.assertRaises(common.DhError):
@@ -271,20 +268,6 @@ class TestGate(Fixture):
         res = self.run_gate()[0]
         self.assertEqual(res["result"], "accepted", res)
         self.assertEqual(claims.get(self.state, "main/Unknown/b")["agent"], "astra")
-
-    def test_wrapper_runs_deployed_copy(self):
-        from dh import deploy
-        # deploy this real harness into the fixture state, then call the wrapper without DH_DEV
-        real = os.path.dirname(HERE)
-        os.makedirs(os.path.join(self.state, "deploy", "manual", "tools"), exist_ok=True)
-        shutil.copytree(real, os.path.join(self.state, "deploy", "manual", "tools", "harness"))
-        os.symlink("manual", os.path.join(self.state, "deploy", "current"))
-        env = dict(os.environ, DH_STATE=self.state)
-        env.pop("DH_DEV", None)
-        out = subprocess.run([os.path.join(real, "bin", "dh"), "status"], cwd=self.repo, env=env, text=True,
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout
-        self.assertIn("status integration=", out)
-        self.assertEqual(deploy.current(self.state), "manual")
 
     def test_two_gate_runs(self):
         lock = open(os.path.join(self.state, "locks", "gate.lock"), "w")
@@ -342,22 +325,20 @@ class TestContract(Fixture):
         self.assertIn("COMPLETED a", log)
         self.assertIn("COMPLETED b", log)
 
-    def test_update_branch_needs_ancestor(self):
-        self.cfg["update_branch"] = "main"
-        sh("echo extra > extra.txt && git add extra.txt && git commit -qm 'main only'", self.repo)
-        branch, wt = self.worker("ag1", "main/Unknown/a")
-        self.commit(wt, "src/Unknown/a.c", "int a1;\n", append=True)
-        self.handin(wt)
-        res = self.run_gate()[0]
-        self.assertIn("update_skipped=main_has_commits_not_in_integration", res["notes"])
-        self.assertIn("main only", sh("git log -1 --format=%s main", self.repo))
-
     def test_one_line_outputs_and_exit_codes(self):
         os.environ["DH_AGENT"] = "ag1"
         try:
             code, out = self.cli("start", "--agent", "ag1", "--unit", "main/Unknown/a")
             self.assertEqual((code, len(out)), (0, 1), out)
             wt = dict(kv.split("=", 1) for kv in out[0].split()[1:])["worktree"]
+            claims.update(self.state, "main/Unknown/a", "ag1", expires=common.now() + 60)
+            old = os.getcwd()
+            os.chdir(wt)
+            try:
+                self.cli("check", "a0", "--skip-build")  # renews the claim as a side effect
+            finally:
+                os.chdir(old)
+            self.assertGreater(claims.get(self.state, "main/Unknown/a")["expires"], common.now() + 3600)
             code, out = self.cli("start", "--agent", "ag2", "--unit", "main/Unknown/a")
             self.assertEqual((code, len(out)), (4, 1), out)
             self.commit(wt, "src/Unknown/a.c", "BROKEN\n", append=True)

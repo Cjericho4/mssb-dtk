@@ -11,7 +11,7 @@ import os
 import re
 import sys
 
-from . import check, claims, common, deploy, gate, units, worker
+from . import check, claims, common, gate, units, worker
 
 E = common.emit
 
@@ -38,8 +38,7 @@ def cmd_init(a):
         common.git(["branch", br, a.base], cwd=base)
         created = 1
     common.save_config(cfg)
-    dep = deploy.deploy(cfg, state, a.harness_ref) if a.harness_ref else deploy.current(state)
-    E("init", integration=common.git(["rev-parse", "--short", br], cwd=base), created=created, deployed=dep, state=state)
+    E("init", integration=common.git(["rev-parse", "--short", br], cwd=base), created=created, state=state)
 
 
 def cmd_config(a):
@@ -57,11 +56,6 @@ def cmd_config(a):
             cfg[a.key] = a.value
         common.save_config(cfg)
     E("config", key=a.key, value=json.dumps(cfg[a.key]))
-
-
-def cmd_deploy(a):
-    cfg, state = _ctx()
-    E("deploy", deployed=deploy.deploy(cfg, state, a.ref or cfg["integration_branch"]))
 
 
 # ---------- units ----------
@@ -109,9 +103,6 @@ def cmd_claim(a):
     if a.action == "take":
         i = claims.take(state, a.unit, a.agent, a.branch or worker.branch_name(a.agent, a.unit), cfg["claim_ttl_hours"])
         E("claim", unit=a.unit, agent=i["agent"], taken=1)
-    elif a.action == "renew":
-        claims.renew(state, a.unit, a.agent, cfg["claim_ttl_hours"])
-        E("claim", unit=a.unit, renewed=1)
     elif a.action == "release":
         claims.release(state, a.unit, None if a.force else a.agent)
         E("claim", unit=a.unit, released=1)
@@ -153,6 +144,7 @@ def cmd_handin(a):
             raise common.DhError("--branch needs --agent (the claim owner, e.g. astra)")
         item = worker.handin_external(cfg, state, a.branch, a.agent, a.message)
     else:
+        _renew_here(cfg, state)
         item = worker.handin(cfg, state, message=a.message, tokens=a.tokens)
     if not a.wait:
         E("handin", branch=item["branch"], head=item["head"][:8], queued=1)
@@ -164,17 +156,22 @@ def cmd_handin(a):
     return _result_line(res[0], "handin")
 
 
-def cmd_renew(a):
-    cfg, state = _ctx()
-    w = worker.here()
-    mine = claims.by_branch(state, w["branch"])
-    for u in mine:
-        claims.renew(state, u, w["agent"], cfg["claim_ttl_hours"])
-    E("renew", units=len(mine))
+def _renew_here(cfg, state):
+    """Keep this worktree's claims alive; called by check and handin, so agents never renew by hand."""
+    try:
+        w = worker.here()
+    except common.DhError:
+        return
+    for u in claims.by_branch(state, w["branch"]):
+        try:
+            claims.renew(state, u, w["agent"], cfg["claim_ttl_hours"])
+        except common.DhError:
+            pass
 
 
 def cmd_check(a):
     cfg, state = _ctx()
+    _renew_here(cfg, state)
     r = check.run(cfg, state, a.function, common.repo_root(), skip_build=a.skip_build)
     E("check", **r)
     return {"match": 0, "diff": common.EXIT["diff"], "build-error": common.EXIT["build-error"]}.get(r["result"], 1)
@@ -192,15 +189,6 @@ def cmd_gate(a):
     return 0 if all(r["result"] in ("accepted", "rejected") for r in res) else max(codes)
 
 
-def cmd_approve(a):
-    """By convention only the user runs this; it is not access-controlled."""
-    cfg, state = _ctx()
-    head = common.git(["rev-parse", a.branch], cwd=cfg["base_checkout"])
-    with open(os.path.join(state, "approvals", head), "w") as f:
-        f.write(f"approved {a.branch} {common.stamp()}\n")
-    E("approve", branch=a.branch, head=head[:8])
-
-
 # ---------- status ----------
 def cmd_status(a):
     cfg, state = _ctx()
@@ -213,9 +201,9 @@ def cmd_status(a):
     rej = sorted(os.listdir(os.path.join(state, "rejected")))
     my_rej = [r for r in rej if me and r.startswith(f"w_{me}_")]
     E("status", integration=head or "missing", matched=len(base.get("matched", {})) or None,
-      deployed=deploy.current(state), queue=len(os.listdir(os.path.join(state, "queue"))),
+      queue=len(os.listdir(os.path.join(state, "queue"))),
       rejected=len(rej), claims=len(cl), astra_claims=sum(1 for i in cl.values() if i["agent"] == "astra"),
-      issues=len(_items(state, "issues", "open")), requests=len(_items(state, "requests", "open")),
+      issues=len(_items(state, "issues", "open")),
       mine=",".join(mine) if me else None,
       my_rejections=",".join(os.path.join(state, "rejected", r) for r in my_rej) if me else None)
     if a.all:
@@ -225,7 +213,7 @@ def cmd_status(a):
             E("rejected", report=os.path.join(state, "rejected", r))
 
 
-# ---------- feedback: issues (harness problems) and requests (shared-file changes) ----------
+# ---------- feedback: issues (harness problems, shared-file changes the integrator should make) ----------
 def _items(state, kind, status=None):
     out = []
     d = os.path.join(state, kind)
@@ -268,10 +256,6 @@ def _feedback(a, kind):
 
 def cmd_issue(a):
     _feedback(a, "issues")
-
-
-def cmd_request(a):
-    _feedback(a, "requests")
 
 
 # ---------- blocking and Astra ----------
@@ -324,19 +308,16 @@ def main(argv=None):
 
     s = add("init", cmd_init, "create the integration branch and config")
     s.add_argument("--base", default="main")
-    s.add_argument("--harness-ref", default=None, help="deploy the harness from this ref")
     s = add("config", cmd_config, "show or set config")
     s.add_argument("key", nargs="?")
     s.add_argument("value", nargs="?")
-    s = add("deploy", cmd_deploy, "deploy the harness from a ref (default: integration)")
-    s.add_argument("ref", nargs="?")
     s = add("units", cmd_units, "unit map: refresh | check | list | of PATH...")
     s.add_argument("action", choices=["refresh", "check", "list", "of"])
     s.add_argument("paths", nargs="*")
     s.add_argument("--report")
     s.add_argument("--top", type=int, default=10)
-    s = add("claim", cmd_claim, "take | renew | release | list")
-    s.add_argument("action", choices=["take", "renew", "release", "list"])
+    s = add("claim", cmd_claim, "take | release | list")
+    s.add_argument("action", choices=["take", "release", "list"])
     s.add_argument("unit", nargs="?")
     s.add_argument("--agent", default=agent_default)
     s.add_argument("--branch")
@@ -345,7 +326,6 @@ def main(argv=None):
     s.add_argument("--agent", default=agent_default, required=not agent_default)
     s.add_argument("--unit")
     s.add_argument("--module", choices=["main", "game", "menus", "challenge"])
-    add("renew", cmd_renew, "renew this worktree's claims")
     s = add("check", cmd_check, "build and diff one function: one verdict line, detail in a file")
     s.add_argument("function")
     s.add_argument("--skip-build", action="store_true")
@@ -357,19 +337,15 @@ def main(argv=None):
     s.add_argument("--agent", default=agent_default, help="claim owner for --branch")
     s = add("gate", cmd_gate, "process the hand-in queue")
     s.add_argument("--wait", action="store_true", help="wait for the lock instead of exiting busy")
-    s = add("approve", cmd_approve, "(user) approve protected harness changes on a branch")
-    s.add_argument("branch")
     s = add("status", cmd_status, "one-line summary (--all lists claims and rejections)")
     s.add_argument("--agent", default=agent_default)
     s.add_argument("--all", action="store_true")
-    for name, fn, what in (("issue", cmd_issue, "a problem with the harness itself"),
-                           ("request", cmd_request, "a change to a shared file, for the integrator")):
-        s = add(name, fn, f"new | list | show | close: {what}")
-        s.add_argument("action", choices=["new", "list", "show", "close"])
-        s.add_argument("title", nargs="?", default="")
-        s.add_argument("-b", "--body")
-        s.add_argument("--agent", default=agent_default or "unknown")
-        s.add_argument("--all", action="store_true")
+    s = add("issue", cmd_issue, "new | list | show | close: harness problems and shared-file changes for the integrator")
+    s.add_argument("action", choices=["new", "list", "show", "close"])
+    s.add_argument("title", nargs="?", default="")
+    s.add_argument("-b", "--body")
+    s.add_argument("--agent", default=agent_default or "unknown")
+    s.add_argument("--all", action="store_true")
     s = add("block", cmd_block, "mark a unit blocked (skipped by `start`)")
     s.add_argument("unit")
     s.add_argument("reason", nargs="?")

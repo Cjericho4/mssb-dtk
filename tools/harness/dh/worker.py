@@ -6,7 +6,7 @@ from . import claims, common
 MARKER = ".dh-worker.json"
 
 
-PSEUDO_UNITS = ("harness", "integrator")
+PSEUDO_UNITS = ("integrator",)
 
 
 def branch_name(agent, unit):

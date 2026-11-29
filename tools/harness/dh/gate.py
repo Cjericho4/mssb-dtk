@@ -1,7 +1,7 @@
 """The merge gate: the only thing that moves the integration branch.
 
 Each queued hand-in is verified on a DETACHED HEAD in the gate's own worktree: scope check,
-merge, harness self-tests when the harness changed, build (which includes the SHA-1 check), and
+merge, harness self-tests when the harness changed (integrator only), build (which includes the SHA-1 check), and
 no function that matched before may stop matching. Only on a pass does `git update-ref` move
 integration, so nobody ever branches from, rebases onto, or baselines against an unverified
 merge, even if the gate is killed mid-build.
@@ -55,14 +55,7 @@ def baseline(cfg, state, wt):
 
 def scope_violations(cfg, state, umap, item, paths):
     agent, branch = item["agent"], item["branch"]
-    approved = os.path.exists(os.path.join(state, "approvals", item["head"]))
     bad = []
-    for p in paths:
-        if p in cfg["protected_paths"] and not approved:
-            bad.append(f"{p}: protected harness file; needs the user's `dh approve {branch}`")
-    for p in item.get("changed_tests", []):
-        if not approved:
-            bad.append(f"{p}: existing harness test modified or deleted; needs `dh approve {branch}` (new tests are fine)")
     if item.get("external"):
         # an external runner (Astra) is trusted on scope; build and no-lost-match still apply
         return bad
@@ -72,14 +65,14 @@ def scope_violations(cfg, state, umap, item, paths):
         kind, unit = umap.unit_of(p)
         if kind == "free":
             continue
-        if kind in ("notes", "unit", "harness") and unit in held:
+        if kind in ("notes", "unit") and unit in held:
             continue
         if kind in ("shared", "notes", "unit") and is_integrator:
             continue
         why = {"unit": f"unit {unit} is not claimed by {branch}",
                "notes": f"notes of unit {unit}, which {branch} does not hold",
-               "harness": "harness code: `dh start --unit harness` first",
-               "shared": "shared file: only an integrator may change it (`dh request new`)"}[kind]
+               "shared": "shared file (config, shared header, harness): only the integrator changes it; "
+                         "file `dh issue new` and use a local type view meanwhile"}[kind]
         bad.append(f"{p}: {why}")
     return bad
 
@@ -109,7 +102,7 @@ def accept(cfg, state, wt, item, prev, new_matched, gained, shared_touched):
     # an external branch (Astra) keeps its seeded claims: it is still working through its queue
     for u in ([] if item.get("external") else item.get("units", [])):
         try:
-            claims.release(state, u)
+            claims.release(state, u, item["agent"])  # never someone who took it over after expiry
         except common.DhError:
             pass
     rec = dict(item, merged=head, gained=gained, accepted=common.now(), shared_touched=shared_touched)
@@ -124,33 +117,6 @@ def accept(cfg, state, wt, item, prev, new_matched, gained, shared_touched):
     return rec
 
 
-def after_accept(cfg, state, harness_changed):
-    out = []
-    if harness_changed:
-        from . import deploy
-        out.append("deployed=" + deploy.deploy(cfg, state, cfg["integration_branch"]))
-    target = cfg.get("update_branch")
-    if target:
-        base = cfg["base_checkout"]
-        integ = cfg["integration_branch"]
-        if common.run(["git", "merge-base", "--is-ancestor", target, integ], cwd=base, check=False).returncode != 0:
-            out.append(f"update_skipped={target}_has_commits_not_in_{integ}")
-            return out
-        cur = common.git(["rev-parse", "--abbrev-ref", "HEAD"], cwd=base)
-        if cur == target:
-            if common.git(["status", "--porcelain", "--untracked-files=no"], cwd=base):
-                out.append(f"update_skipped={target}_dirty")
-                return out
-            common.run(["git", "merge", "--ff-only", "-q", integ], cwd=base, check=False)
-        else:
-            common.run(["git", "update-ref", "refs/heads/" + target, integ], cwd=base, check=False)
-        out.append(f"updated={target}")
-        if cfg.get("push_remote"):
-            p = common.run(["git", "push", "-q", cfg["push_remote"], target], cwd=base, check=False)
-            out.append(f"pushed={cfg['push_remote']}" if p.returncode == 0 else "push=failed")
-    return out
-
-
 def process(cfg, state, umap, wt, item):
     prev = common.git(["rev-parse", _integ_ref(cfg)], cwd=wt)
     common.git(["checkout", "-q", "--detach", prev], cwd=wt)
@@ -161,8 +127,6 @@ def process(cfg, state, umap, wt, item):
         return reject(cfg, state, wt, item, prev, "stale", f"branch {branch} moved after hand-in "
                       f"(queued {item['head'][:8]}, now {cur_head[:8] if cur_head else 'deleted'}); hand in again")
     paths = [p for p in common.git(["diff", "--name-only", f"{prev}...{item['head']}"], cwd=wt).split("\n") if p]
-    item["changed_tests"] = [p for p in common.git(["diff", "--name-only", "--diff-filter=DMR", f"{prev}...{item['head']}",
-                                                    "--", "tools/harness/tests"], cwd=wt).split("\n") if p]
     bad = scope_violations(cfg, state, umap, item, paths)
     if bad:
         return reject(cfg, state, wt, item, prev, "scope", "\n".join(bad))
@@ -190,9 +154,7 @@ def process(cfg, state, umap, wt, item):
     shared = [x for x in paths if umap.unit_of(x)[0] == "shared"]
     rec = accept(cfg, state, wt, item, prev, new, gained, shared)
     units.refresh(state, os.path.join(wt, cfg["report_path"]), wt)
-    notes = after_accept(cfg, state, harness_changed)
-    if not item.get("external"):
-        notes += ["cleanup=" + ";".join(worker.remove(cfg, branch)).replace(" ", "_")]
+    notes = [] if item.get("external") else ["cleanup=" + ";".join(worker.remove(cfg, branch)).replace(" ", "_")]
     return {"branch": branch, "result": "accepted", "gained": gained, "notes": notes, "merged": rec["merged"]}
 
 

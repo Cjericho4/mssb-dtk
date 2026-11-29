@@ -28,15 +28,8 @@ DEFAULT_CONFIG = {
     "max_agents": 4,
     # "seeded": Astra's units are claimed for it from its queue; "cooperative": Astra calls dh itself
     "astra_mode": "seeded",
-    # after an accepted hand-in, fast-forward this branch in base_checkout if it is clean (null = off)
-    "update_branch": None,
-    # after an accepted hand-in, push update_branch to this remote (null = off)
-    "push_remote": None,
     # agents allowed to change shared files (config, symbols, shared headers)
     "integrators": ["integrator"],
-    # harness files whose changes need `dh approve` by the user before the gate accepts them
-    "protected_paths": ["tools/harness/dh/gate.py", "tools/harness/dh/units.py", "tools/harness/dh/common.py",
-                        "tools/harness/dh/claims.py", "tools/harness/dh/deploy.py", "tools/harness/bin/dh"],
 }
 
 
@@ -74,7 +67,7 @@ def common_dir(cwd=None):
 
 def state_dir(cwd=None):
     d = os.environ.get("DH_STATE") or os.path.join(common_dir(cwd), "dh")
-    for sub in ("claims", "queue", "rejected", "accepted", "issues", "requests", "approvals", "locks"):
+    for sub in ("claims", "queue", "rejected", "accepted", "issues", "locks"):
         os.makedirs(os.path.join(d, sub), exist_ok=True)
     return d
 
