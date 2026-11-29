@@ -1,6 +1,7 @@
 #include "Unknown/gap_800B117C.h"
 #include "stdarg.h"
 #include "Dolphin/GX/GXGeometry.h"
+#include "Dolphin/GX/GXPixel.h"
 
 void DOVARender(void* obj, Mtx viewMtx, u8 lightCount, va_list* args);
 void DOVARenderSkin(void* obj, Mtx viewMtx, Mtx* skinMatrices, Mtx* inverseMatrices, u8 lightCount, va_list* args);
@@ -726,8 +727,60 @@ void fn_800B4724(Gap800B117CObj* obj, s32 value) {
 }
 
 // .text:0x800B472C size:0x1DC
-void fn_800B472C(void) {
-    return;
+/* Draw visible layout geometry with the material flags stored on each bone. */
+void fn_800B472C(Gap800B117CSceneModel* model) {
+    Vec corners[8];
+    Mtx transform;
+    MtxPtr world = model->world;
+    MtxPtr view = model->view;
+    s32 i;
+    Gap800B117CSceneLayout* layout = model->layout;
+    Gap800B117CCulledDisplay* display;
+    ActGeoPalette* palette = layout->header.geoPalettePtr;
+
+    for (i = 0; i < layout->header.totalBones; ++i) {
+        ActBoneLayout* bone = &layout->bones[i];
+        if (bone->geoFileID != 0xFFFF) {
+            display = (Gap800B117CCulledDisplay*)palette->descriptorArray[bone->geoFileID].layout;
+            CTRLBuildMatrix(&bone->orientationCtrl->control, display->model);
+            PSMTXConcat(world, display->model, display->model);
+            PSMTXConcat(view, display->model, transform);
+            corners[0].x = display->x1;
+            corners[0].y = display->y1;
+            corners[0].z = display->z0;
+            corners[1].x = display->x0;
+            corners[1].y = display->y1;
+            corners[1].z = display->z0;
+            corners[2].x = display->x0;
+            corners[2].y = display->y1;
+            corners[2].z = display->z1;
+            corners[3].x = display->x1;
+            corners[3].y = display->y1;
+            corners[3].z = display->z1;
+            corners[4].x = display->x1;
+            corners[4].y = display->y0;
+            corners[4].z = display->z0;
+            corners[5].x = display->x0;
+            corners[5].y = display->y0;
+            corners[5].z = display->z0;
+            corners[6].x = display->x0;
+            corners[6].y = display->y0;
+            corners[6].z = display->z1;
+            corners[7].x = display->x1;
+            corners[7].y = display->y0;
+            corners[7].z = display->z1;
+            if (fn_800B7D3C(0, corners, transform)) {
+                if (bone->pad16 & 1) GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
+                else GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+                switch (bone->pad16 & 6) {
+                case 2: GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR); break;
+                case 4: GXSetBlendMode(GX_BM_BLEND, GX_BL_DSTCOL, GX_BL_ZERO, GX_LO_CLEAR); break;
+                default: GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR); break;
+                }
+                DOVARender(display, view, 0, NULL);
+            }
+        }
+    }
 }
 
 // .text:0x800B4908 size:0x8

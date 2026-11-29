@@ -174,7 +174,17 @@ void fn_800B4084(ActBone* parent, ActBoneLayout* layout, GameActor* actor, u16* 
 void fn_800B4278(GameActor* actor);
 u32 fn_800B43A0(Gap800B117CRequest* request);
 void fn_800B4724(Gap800B117CObj* obj, s32 value);
-void fn_800B472C(void);
+typedef struct Gap800B117CSceneLayout {
+    ActLayout header;
+    ActBoneLayout bones[1];
+} Gap800B117CSceneLayout;
+typedef struct Gap800B117CSceneModel {
+    u8 _pad0[8];
+    Mtx world;
+    Mtx view;
+    Gap800B117CSceneLayout* layout;
+} Gap800B117CSceneModel;
+void fn_800B472C(Gap800B117CSceneModel* model);
 void haveActLayoutPointToGeoHeader(Gap800B117CObj* obj, s32 value);
 void LoadActorLayout(void);
 void fn_800B49E4(void);
