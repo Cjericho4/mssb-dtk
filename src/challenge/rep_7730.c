@@ -316,17 +316,21 @@ void fn_1_1E5D0(Rep7730Unk6BF4* camera) {
 }
 
 // .text:0x0001E8C0 size:0x4C
-void fn_1_1E8C0(s32 arg) {
+static inline void drawSelectedPreview(s32 arg) {
     lbl_1_data_1066C[((ChallengeScene*)lbl_803CC1B8)->mode28]((s16)(arg - 8));
 }
 
+void fn_1_1E8C0(s32 arg) {
+    drawSelectedPreview(arg);
+}
+
 // .text:0x0001E90C size:0x6E8
-void fn_1_1E90C(void) {
-    return;
+s16 fn_1_1E90C(s16 selected, u16 buttons, u16 held, u16 pressed) {
+    return selected;
 }
 
 // .text:0x0001EFF4 size:0x68
-void fn_1_1EFF4(void) {
+static inline void drawPhysicsPreview(void) {
     fn_1_272DC(&lbl_1_bss_6D48, 0);
     fn_1_AF4(0x14, 0x14, 1.0f);
     if (((ChallengeScene*)lbl_803CC1B8)->flags2C & 2) {
@@ -334,10 +338,49 @@ void fn_1_1EFF4(void) {
     }
 }
 
-// .text:0x0001F05C size:0x1E0
-void fn_1_1F05C(void) {
-    return;
+void fn_1_1EFF4(void) {
+    drawPhysicsPreview();
 }
+
+// .text:0x0001F05C size:0x1E0
+void fn_80037BAC(Rep7730Unk6BF4* camera);
+
+#pragma pool_data on
+void fn_1_1F05C(void) {
+    if (((ChallengeScene*)lbl_803CC1B8)->flags2C & 1) {
+        lbl_803CC1B8->loadingState =
+            fn_1_1E90C(lbl_803CC1B8->loadingState, lbl_803C77B8.buttons, lbl_803C77B8.held, lbl_803C77B8.pressed);
+    } else {
+        fn_1_26D28(&lbl_1_bss_6D48, lbl_803C77B8.buttons, lbl_803C77B8.held, lbl_803C77B8.pressed, &lbl_803C77B8.axes);
+    }
+    if (lbl_803C77B8.held & 0x200) {
+        if (((ChallengeScene*)lbl_803CC1B8)->flags2C & 1)
+            lbl_803CC1B8->aFunctionPointer = fn_1_24778;
+        else
+            ((ChallengeScene*)lbl_803CC1B8)->flags2C ^= 1;
+    } else if (lbl_803C77B8.held & 0x1000) {
+        ((ChallengeScene*)lbl_803CC1B8)->flags2C ^= 1;
+    }
+    fn_1_27330(&lbl_1_bss_6D48);
+    switch (((ChallengeScene*)lbl_803CC1B8)->mode28) {
+    case 0:
+        if (((ChallengeScene*)lbl_803CC1B8)->flags2C & 4) {
+            Vec position;
+            ((ChallengeScene*)lbl_803CC1B8)->flags2C ^= 4;
+            position.x = lbl_1_bss_6BE4.value4;
+            position.y = lbl_1_bss_6BE4.value8;
+            position.z = lbl_1_bss_6BE4.valueC;
+            fn_80037B18(&lbl_1_bss_6BF4, &position, lbl_1_bss_6BE4.value0);
+        }
+        fn_80037BAC(&lbl_1_bss_6BF4);
+        break;
+    }
+    if (((ChallengeScene*)lbl_803CC1B8)->flags2C & 1) {
+        drawSelectedPreview(lbl_803CC1B8->loadingState);
+    }
+    drawPhysicsPreview();
+}
+#pragma pool_data off
 
 // .text:0x0001F23C size:0x9C
 void fn_1_1F23C(Rep7730Unk6BF4* camera) {
