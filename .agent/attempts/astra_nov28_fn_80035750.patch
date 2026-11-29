@@ -1,0 +1,26 @@
+diff --git a/src/Unknown/gap_80032038.c b/src/Unknown/gap_80032038.c
+index e0a9e5b5..f7100cb1 100644
+--- a/src/Unknown/gap_80032038.c
++++ b/src/Unknown/gap_80032038.c
+@@ -572,6 +572,7 @@ void fn_80035750(void* file, void* textures, s32 resourceID) {
+     Gap80032038SlotStrings* strings = &lbl_800E68A8;
+     s8 slot = freeUiSlot();
+     Gap80032038UiSlot* entry;
++    void** layout;
+ 
+     if (slot == -1) {
+         OSReport(strings->report, slot);
+@@ -580,10 +581,11 @@ void fn_80035750(void* file, void* textures, s32 resourceID) {
+     entry = &lbl_803C4BE0[slot];
+     entry->file = file;
+     entry->textures = textures;
+-    entry->layout = file;
++    layout = &entry->layout;
++    *layout = file;
+     lbl_8023D6C0[slot] = resourceID;
+     convertTextureHeader(entry->textures);
+-    fn_8000B9C8(entry->layout);
++    fn_8000B9C8(*layout);
+ }
+ 
+ // .text:0x80035838 size:0x1C8
