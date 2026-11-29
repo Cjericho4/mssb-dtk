@@ -8,8 +8,7 @@ void AISetStreamVolRight(u8 volume);
 void AISetStreamTrigger(u32 trigger);
 extern u32 lbl_803CC138;
 struct Gap800A6870DVDFile;
-extern struct Gap800A6870DVDFile lbl_802EF200;
-BOOL DVDGetStreamPlayAddrAsync(struct Gap800A6870DVDFile* file, void (*callback)(void));
+
 typedef union Gap800A6870PoolNode {
     u32 next;
     struct { u32 pointer : 30; u32 flags : 2; };
@@ -119,6 +118,10 @@ extern Gap800A6870Stream* lbl_803CC14C;
 void AIRegisterStreamCallback(void (*callback)(u32 trigger));
 void AIResetStreamSampleCount(void);
 typedef struct Gap800A6870CommandBlock Gap800A6870CommandBlock;
+extern Gap800A6870CommandBlock lbl_802EF200;
+extern Gap800A6870CommandBlock lbl_802EF230;
+BOOL DVDGetStreamPlayAddrAsync(Gap800A6870CommandBlock* block, void (*callback)(s32 result, Gap800A6870CommandBlock* block));
+BOOL DVDGetStreamErrorStatusAsync(Gap800A6870CommandBlock* block, void (*callback)(s32 result, Gap800A6870CommandBlock* block));
 extern Gap800A6870CommandBlock lbl_802EF260;
 extern Gap800A6870CommandBlock lbl_802EF290;
 BOOL DVDStopStreamAtEndAsync(Gap800A6870CommandBlock* block, void (*callback)(s32 result, Gap800A6870CommandBlock* block));
@@ -221,10 +224,10 @@ void fn_800A9034(void);
 void fn_800A908C(void);
 void fn_800A90E4(void);
 void fn_800A9168(u32 trigger);
-void fn_800A91B0(void);
+void fn_800A91B0(s32 address, Gap800A6870CommandBlock* block);
 void fn_800A93AC(void);
 void fn_800A9424(void);
-void fn_800A94A8(u8 flag);
+void fn_800A94A8(s32 status, Gap800A6870CommandBlock* block);
 void fn_800A94C4(void);
 void fn_800A9520(void);
 

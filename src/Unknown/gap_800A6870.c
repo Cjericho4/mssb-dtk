@@ -845,8 +845,61 @@ void fn_800A9168(u32 trigger) {
 }
 
 // .text:0x800A91B0 size:0x1FC
-void fn_800A91B0(void) {
-    return;
+static inline void stopMovieStream(void) {
+    AISetStreamVolLeft(0);
+    AISetStreamVolRight(0);
+    AISetStreamPlayState(0);
+}
+
+static inline void prepareMovieStream(void) {
+    stopMovieStream();
+    DVDPrepareStreamAsync(&lbl_803CC154->file, 0, 0, fn_800A9424);
+}
+
+void fn_800A91B0(s32 address, Gap800A6870CommandBlock* block) {
+    Gap800A6870Stream* stream;
+    u32 event;
+    *(volatile s32*)&lbl_803CC13C = address;
+    if (*(volatile u32*)&lbl_803CC12C != 0) {
+        lbl_803CC12C = 0;
+        stream = lbl_803CC154;
+        if (stream != NULL && stream->callback != NULL && (event = stream->flags & 0x10) != 0) {
+            stream->callback(event);
+        }
+        lbl_803CC148 = 3;
+        switch (*(volatile s32*)&lbl_803CC140) {
+        case 0:
+            if (lbl_803CC154 != NULL) {
+                if (lbl_803CC154->next != NULL) {
+                    lbl_803CC154 = lbl_803CC154->next;
+                    prepareMovieStream();
+                } else {
+                    lbl_803CC154 = lbl_803CC150;
+                    stopMovieStream();
+                    lbl_803CC148 = 0;
+                }
+            }
+            break;
+        case 1:
+            if (lbl_803CC154 != NULL) {
+                if (lbl_803CC154->next != NULL) {
+                    lbl_803CC154 = lbl_803CC154->next;
+                    prepareMovieStream();
+                } else {
+                    lbl_803CC154 = lbl_803CC150;
+                    prepareMovieStream();
+                }
+            }
+            break;
+        case 2:
+            if (lbl_803CC154 != NULL) {
+                prepareMovieStream();
+            }
+            break;
+        }
+    } else {
+        DVDGetStreamErrorStatusAsync(&lbl_802EF230, fn_800A94A8);
+    }
 }
 
 // .text:0x800A93AC size:0x78
@@ -880,8 +933,8 @@ void fn_800A9424(void) {
 }
 
 // .text:0x800A94A8 size:0x1C
-void fn_800A94A8(u8 flag) {
-    if (!flag) {
+void fn_800A94A8(s32 status, Gap800A6870CommandBlock* block) {
+    if ((u8)status == 0) {
         lbl_803CC12C = 1;
         lbl_803CC13C = 0;
     }
