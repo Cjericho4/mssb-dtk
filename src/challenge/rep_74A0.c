@@ -109,12 +109,100 @@ s32 fn_1_19D1C(u32 flags) {
 }
 
 // .text:0x00019D60 size:0x48C
-void fn_1_19D60(ChallengeRenderModel* model, s32 mode) {
-    return;
+static inline s32 previewComponentSize(u8 format) {
+    switch (format) {
+    case 0: case 1: return 1;
+    case 2: case 3: return 2;
+    case 4: return 4;
+    default: return 0;
+    }
+}
+/* Draw a model with the selected flat color while retaining its vertex layout. */
+void fn_1_19D60(ChallengeRenderModel* model, MtxPtr view) {
+    GXVtxDescList descriptors[27];
+    Mtx transform;
+    GXColor color;
+    DisplayStateList* state;
+    s32 i;
+    color.r = lbl_1_bss_69F0.red;
+    color.g = lbl_1_bss_69F0.green;
+    color.b = lbl_1_bss_69F0.blue;
+    color.a = lbl_1_bss_69F0.alpha;
+    GXSetChanMatColor(4, color);
+    GXSetNumChans(1);
+    GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
+    GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(0, 255, 255, 4);
+    GXSetTevColorIn(0, 10, 15, 15, 15);
+    GXSetTevColorOp(0, 0, 0, 0, 1, 0);
+    GXSetTevAlphaIn(0, 5, 7, 7, 7);
+    GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
+    PSMTXConcat(view, model->transform, transform);
+    GXLoadPosMtxImm(transform, 0);
+    GXSetCurrentMtx(0);
+    GXSetArray(9, model->positions->positionArray,
+               model->positions->compCount * previewComponentSize(model->positions->quantizeInfo >> 4));
+    GXSetVtxAttrFmt(0, 9, 1, model->positions->quantizeInfo >> 4, model->positions->quantizeInfo & 15);
+    if (model->texcoords) {
+        for (i = 0; i < model->textureCount; i++) {
+            GXSetArray(i + 13, model->texcoords[i].textureCoordArray,
+                       model->texcoords[i].compCount * previewComponentSize(model->texcoords[i].quantizeInfo >> 4));
+            GXSetVtxAttrFmt(0, i + 13, 1, model->texcoords[i].quantizeInfo >> 4, model->texcoords[i].quantizeInfo & 15);
+            GXSetTexCoordGen2(i, 1, i + 4, 60, 0, 125);
+        }
+    }
+    {
+        s32 j;
+        for (state = model->display->displayStateList, j = 0; j < model->display->numStateEntries; state++, j++) {
+            switch (state->id) {
+            case 1: break;
+            case 2: {
+                s32 count;
+                s32 attr;
+                s32 shift;
+                u32 type;
+                GXClearVtxDesc();
+                count = 0;
+                type = state->setting & 3;
+                if (type) {
+                    descriptors[count].mAttr = 0;
+                    descriptors[count].mType = type;
+                    count++;
+                }
+                for (attr = 9, shift = 2; attr < 21; attr++, shift += 2) {
+                    type = (state->setting >> shift) & 3;
+                    if (type) {
+                        descriptors[count].mAttr = attr;
+                        descriptors[count].mType = type;
+                        count++;
+                    }
+                }
+                type = (state->setting >> 26) & 3;
+                if (type) {
+                    descriptors[count].mAttr = attr;
+                    descriptors[count].mType = type;
+                    count++;
+                }
+                descriptors[count].mAttr = 255;
+                GXSetVtxDescv(descriptors);
+                break;
+            }
+            /* Texture callbacks and matrix loads do nothing in the flat-color pass.
+               FAKEMATCH: keeping both cases reproduces its dispatch table. */
+            case 3:
+            case 4:
+                break;
+            }
+            if (state->primitiveList) {
+                GXCallDisplayList(state->primitiveList, state->listSize);
+            }
+        }
+    }
 }
 
 // .text:0x0001A1EC size:0xA4
-void fn_1_1A1EC(ChallengeRenderTask* task, s32 mode) {
+void fn_1_1A1EC(ChallengeRenderTask* task, MtxPtr view) {
     ChallengeRenderObject* object = task->object;
     if (task->callback != 0) {
         task->callback(task);
@@ -122,19 +210,19 @@ void fn_1_1A1EC(ChallengeRenderTask* task, s32 mode) {
     if (object->model != 0) {
         fn_800B2D5C(object);
         GXInvalidateVtxCache();
-        fn_1_19D60(object->model, mode);
+        fn_1_19D60(object->model, view);
     } else {
         for (object = object->children; object != 0; object = object->next) {
             if (object->model != 0) {
                 DOSetWorldMatrix(object->model, object->world);
             }
-            fn_1_19D60(object->model, mode);
+            fn_1_19D60(object->model, view);
         }
     }
 }
 
 // .text:0x0001A290 size:0x124
-static inline void drawChallengeTask(HugeAnimEntry68* entry, s32 mode) {
+static inline void drawChallengeTask(HugeAnimEntry68* entry, MtxPtr view) {
     ChallengeRenderTask* task = (ChallengeRenderTask*)&entry->unk34;
     ChallengeRenderObject* object = task->object;
     if (object != 0 && entry[1].unk10 != 0) {
@@ -144,25 +232,25 @@ static inline void drawChallengeTask(HugeAnimEntry68* entry, s32 mode) {
     if (object->model != 0) {
         fn_800B2D5C(object);
         GXInvalidateVtxCache();
-        fn_1_19D60(object->model, mode);
+        fn_1_19D60(object->model, view);
     } else {
         for (object = object->children; object != 0; object = object->next) {
             if (object->model != 0) {
                 DOSetWorldMatrix(object->model, object->world);
             }
-            fn_1_19D60(object->model, mode);
+            fn_1_19D60(object->model, view);
         }
     }
     }
 }
 
-void fn_1_1A290(HugeAnimEntry68* entries, s32 mode) {
+void fn_1_1A290(HugeAnimEntry68* entries, MtxPtr view) {
     u16 i;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetCullMode(GX_CULL_BACK);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     for (i = 0; i < entries->count; i++) {
-        drawChallengeTask(&entries[i], mode);
+        drawChallengeTask(&entries[i], view);
     }
 }
 
