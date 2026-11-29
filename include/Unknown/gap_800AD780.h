@@ -42,18 +42,36 @@ typedef struct Gap800AD780MovieSource {
     /* 0x0C */ u32 unk_0xC;
 } Gap800AD780MovieSource;
 typedef struct Gap800AD780MoviePlane { u8 _pad0[0xC]; } Gap800AD780MoviePlane;
+typedef struct Gap800AD780MovieVideo {
+    u32 unk0;
+    u16 width;
+    u16 height;
+    u8 format;
+    u8 flags;
+} Gap800AD780MovieVideo;
 typedef struct Gap800AD780Movie {
-    u8 _pad0[0xF0];
+    char signature[0x10];
+    u8 _pad10[0x24];
+    u8 videoHeader[0xC];
+    u32 sampleRate;
+    u8 _pad44[0x5C];
+    Gap800AD780MovieVideo video;
+    u8 _padAC[0x44];
     /* 0xF0 */ Gap800AD780MovieSource* source;
     /* 0xF4 */ Gap800AD780MoviePlane planes[6];
     /* 0x13C */ Gap800AD780MoviePlane* planePtrs[6];
     u8 _pad154[0x198 - 0x154];
     u64 elapsed;
     u64 startTime;
-    u8 _pad1A8[0x10];
+    u8 _pad1A8[8];
+    u16 width;
+    u16 height;
+    s16 top;
+    s16 left;
     u8 unk_0x1B8;
     u8 mode; /* 0x1B9 */
     u8 flags; /* 0x1BA */
+    u8 audioMode;
 } Gap800AD780Movie;
 u64 OSGetTime(void);
 typedef struct Gap800AD780MessageQueue Gap800AD780MessageQueue;
@@ -134,12 +152,12 @@ void YUV2RGB(void);
 void YUV2RGB_(void);
 void fn_800AE5B8(void);
 void fn_800AE8B8(void);
-void MovStreamThread(void);
+BOOL MovStreamThread(Gap800AD780Movie* movie);
 BOOL fn_800AED24(void);
 void MovDecodeThread(void);
 void fn_800AF1A8(void);
 void fn_800AF5FC(void);
-void fn_800AF9B4(void);
+BOOL fn_800AF9B4(void* destination, u32 bytes);
 void fn_800AFBF0(void);
 void fn_800AFC10(void);
 void fn_800AFD4C(void);
