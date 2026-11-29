@@ -7,6 +7,7 @@ integration, so nobody ever branches from, rebases onto, or baselines against an
 merge, even if the gate is killed mid-build.
 """
 import fcntl
+import fnmatch
 import os
 import sys
 
@@ -69,10 +70,12 @@ def scope_violations(cfg, state, umap, item, paths):
             continue
         if kind in ("shared", "notes", "unit") and is_integrator:
             continue
+        if kind == "shared" and any(fnmatch.fnmatch(p, g) for g in cfg["worker_shared_globs"]):
+            continue  # shared headers: the build and no-lost-match check verify every unit that uses them
         why = {"unit": f"unit {unit} is not claimed by {branch}",
                "notes": f"notes of unit {unit}, which {branch} does not hold",
-               "shared": "shared file (config, shared header, harness): only the integrator changes it; "
-                         "file `dh issue new` and use a local type view meanwhile"}[kind]
+               "shared": "shared file (config, symbols, configure.py, harness): only the integrator changes it; "
+                         "file `dh issue new`"}[kind]
         bad.append(f"{p}: {why}")
     return bad
 
@@ -99,10 +102,12 @@ def accept(cfg, state, wt, item, prev, new_matched, gained, shared_touched):
     # the only place integration moves; fails if anything else moved it meanwhile
     common.git(["update-ref", _integ_ref(cfg), head, prev], cwd=wt)
     common.write_json(os.path.join(state, "baseline.json"), {"head": head, "matched": new_matched})
-    # an external branch (Astra) keeps its seeded claims: it is still working through its queue
+    # the worker keeps its claim and worktree and carries on (`dh done` ends it); an external
+    # branch (Astra) keeps its seeded claims as they were
     for u in ([] if item.get("external") else item.get("units", [])):
-        try:
-            claims.release(state, u, item["agent"])  # never someone who took it over after expiry
+        try:  # agent guard: never touch a claim someone took over after expiry
+            claims.update(state, u, item["agent"], status="working",
+                          expires=common.now() + cfg["claim_ttl_hours"] * 3600)
         except common.DhError:
             pass
     rec = dict(item, merged=head, gained=gained, accepted=common.now(), shared_touched=shared_touched)
@@ -154,8 +159,8 @@ def process(cfg, state, umap, wt, item):
     shared = [x for x in paths if umap.unit_of(x)[0] == "shared"]
     rec = accept(cfg, state, wt, item, prev, new, gained, shared)
     units.refresh(state, os.path.join(wt, cfg["report_path"]), wt)
-    notes = [] if item.get("external") else ["cleanup=" + ";".join(worker.remove(cfg, branch)).replace(" ", "_")]
-    return {"branch": branch, "result": "accepted", "gained": gained, "notes": notes, "merged": rec["merged"]}
+    return {"branch": branch, "result": "accepted", "gained": gained, "merged": rec["merged"],
+            "external": bool(item.get("external"))}
 
 
 def run(cfg, state, wait=False, only=None):

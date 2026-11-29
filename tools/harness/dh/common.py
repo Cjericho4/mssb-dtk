@@ -28,8 +28,10 @@ DEFAULT_CONFIG = {
     "max_agents": 4,
     # "seeded": Astra's units are claimed for it from its queue; "cooperative": Astra calls dh itself
     "astra_mode": "seeded",
-    # agents allowed to change shared files (config, symbols, shared headers)
+    # agents allowed to change every shared file (config, symbols, configure.py, the harness)
     "integrators": ["integrator"],
+    # shared files any claimed worker may change; the gate's build and no-lost-match check cover them
+    "worker_shared_globs": ["include/*.h", "src/*.h"],
 }
 
 
@@ -56,13 +58,23 @@ def git(args, cwd=None, check=True):
 
 
 def repo_root(cwd=None):
-    return git(["rev-parse", "--show-toplevel"], cwd=cwd)
+    return git(["rev-parse", "--show-toplevel"], cwd=cwd or _cwd())
+
+
+def _cwd():
+    try:
+        return os.getcwd()
+    except FileNotFoundError:  # the worktree this shell was in has been removed
+        here = os.path.dirname(os.path.abspath(__file__))
+        os.chdir(here)
+        return here
 
 
 def common_dir(cwd=None):
+    cwd = cwd or _cwd()
     d = git(["rev-parse", "--git-common-dir"], cwd=cwd)
     # git prints it relative to the directory it ran in
-    return os.path.realpath(os.path.join(cwd or os.getcwd(), d))
+    return os.path.realpath(os.path.join(cwd, d))
 
 
 def state_dir(cwd=None):

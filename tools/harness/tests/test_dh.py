@@ -166,8 +166,33 @@ class TestGate(Fixture):
         self.handin(wt)
         res = self.run_gate()
         self.assertEqual(res[0]["result"], "accepted", res)
-        self.assertEqual(claims.all_claims(self.state), {})
         self.assertIn("a.c", sh("git show --stat integration", self.repo))
+        # the worker keeps its claim and worktree, catches up and hands in only new work
+        self.assertEqual(claims.get(self.state, "main/Unknown/a")["status"], "working")
+        self.assertTrue(os.path.exists(wt))
+        self.assertTrue(worker.catch_up(self.cfg, cwd=wt))
+        self.assertEqual(sh("git rev-parse HEAD", wt), sh("git rev-parse integration", self.repo))
+        self.commit(wt, "src/Unknown/a.c", "int a2;\n", append=True)
+        item = self.handin(wt)
+        self.assertEqual(sh(f"git rev-list --count integration..{item['head']}", wt).strip(), "1")
+        self.assertEqual(self.run_gate()[0]["result"], "accepted")
+        # done: refuses with unhanded-in work, then releases and removes
+        self.commit(wt, "src/Unknown/a.c", "int a3;\n", append=True)
+        with self.assertRaises(common.DhError):
+            worker.done(self.cfg, self.state, cwd=wt)
+        released, kept = worker.done(self.cfg, self.state, force=True, cwd=wt)
+        self.assertEqual((released, kept), (["main/Unknown/a"], True))
+        self.assertEqual(claims.all_claims(self.state), {})
+        self.assertFalse(os.path.exists(wt))
+
+    def test_done_after_accept(self):
+        branch, wt = self.worker("ag1", "main/Unknown/a")
+        self.commit(wt, "src/Unknown/a.c", "int a1;\n", append=True)
+        self.handin(wt)
+        self.assertEqual(self.run_gate()[0]["result"], "accepted")
+        released, kept = worker.done(self.cfg, self.state, cwd=wt)
+        self.assertEqual((released, kept), (["main/Unknown/a"], False))
+        self.assertEqual(sh(f"git branch --list {branch}", self.repo).strip(), "")
 
     def test_reject_lost_match(self):
         branch, wt = self.worker("ag1", "main/Unknown/a")
@@ -195,6 +220,38 @@ class TestGate(Fixture):
         self.handin(wt)
         self.assertEqual(self.run_gate()[0]["step"], "scope")
 
+    def test_worker_may_change_shared_header(self):
+        os.makedirs(os.path.join(self.repo, "include/game"))
+        open(os.path.join(self.repo, "include/game/Shared.h"), "w").write("/* pad */\n")
+        sh("git add -A && git commit -qm hdr && git branch -f integration main", self.repo)
+        branch, wt = self.worker("ag1", "main/Unknown/a")
+        self.commit(wt, "include/game/Shared.h", "/* field */\n")
+        self.handin(wt)
+        res = self.run_gate()[0]
+        self.assertEqual(res["result"], "accepted", res)
+
+    def test_header_conflict_resolved_by_merge(self):
+        os.makedirs(os.path.join(self.repo, "include/game"))
+        open(os.path.join(self.repo, "include/game/Shared.h"), "w").write("/* pad */\n")
+        sh("git add -A && git commit -qm hdr && git branch -f integration main", self.repo)
+        b1, w1 = self.worker("ag1", "main/Unknown/a")
+        b2, w2 = self.worker("ag2", "main/Unknown/b")
+        self.commit(w1, "include/game/Shared.h", "/* field a */\n")
+        self.commit(w2, "include/game/Shared.h", "/* field b */\n")
+        self.commit(w2, "src/Unknown/b.c", "int b1;\n", append=True)
+        self.handin(w1)
+        self.assertEqual(self.run_gate()[0]["result"], "accepted")
+        with self.assertRaises(common.DhError):
+            self.handin(w2)
+        # what the README tells the agent to do: merge integration, keep both, commit, hand in
+        subprocess.run("git merge -q integration", cwd=w2, shell=True)
+        open(os.path.join(w2, "include/game/Shared.h"), "w").write("/* field a */\n/* field b */\n")
+        sh("git add -A && git commit -qm 'merge integration'", w2)
+        self.handin(w2)
+        res = self.run_gate()[0]
+        self.assertEqual(res["result"], "accepted", res)
+        self.assertEqual(sh("git show integration:include/game/Shared.h", self.repo), "/* field a */\n/* field b */\n")
+
     def test_reject_build(self):
         branch, wt = self.worker("ag1", "main/Unknown/a")
         self.commit(wt, "src/Unknown/a.c", "BROKEN\n", append=True)
@@ -215,6 +272,7 @@ class TestGate(Fixture):
         self.commit(w1, "src/Unknown/a.c", "int x1;\n")
         self.handin(w1)
         self.assertEqual(self.run_gate()[0]["result"], "accepted")
+        worker.done(self.cfg, self.state, cwd=w1)
         # a second agent that branched earlier from old integration on the same unit
         b2, w2 = self.worker("ag2", "main/Unknown/a")
         sh("git reset -q --hard main", w2)
@@ -245,7 +303,7 @@ class TestGate(Fixture):
         self.handin(wt)
         res = self.run_gate()[0]
         self.assertEqual(res["result"], "accepted", res)
-        self.assertFalse(os.path.exists(wt))
+        self.assertEqual(claims.get(self.state, "integrator")["status"], "working")
 
     def test_expired_claim_taken_over_wins(self):
         branch, wt = self.worker("ag1", "main/Unknown/a")
@@ -373,6 +431,44 @@ class TestCheck(unittest.TestCase):
         self.assertEqual(check.classify(other)[0:2], ("diff", 2))
         self.assertNotEqual(check.classify(other)[2], "registers")
         self.assertEqual(check.classify("MATCH! Standardized assembly is identical."), ("match", 0, None))
+
+    def test_classify_rows(self):
+        from dh import check
+        regs = [("lha r9, 0xb0(r6)", "lha r8, 0xb0(r6)"), ("mr r9, r3", "mr r8, r3"), ("li r3, 0x1", "li r3, 0x1"),
+                ("blt 0x2481c", "blt 0x16178"), ("bne cr1, 0x24a0c", "bne cr1, 0x16368")]
+        self.assertEqual(check.classify_rows(regs)[1], "registers")
+        self.assertEqual(len(check.classify_rows(regs)[0]), 2)
+        sched = [("", "add r5, r3, r10"), ("lfs f5, x@l(r4)", "lfs f5, x@l(r4)"), ("add r4, r3, r10", ""),
+                 ("slwi r5, r3, 4", "slwi r4, r3, 4")]
+        self.assertEqual(check.classify_rows(sched)[1], "schedule")
+        labels = [("lis r6, lbl_3_rodata_B94@ha", "lis r6, @1205@ha")]
+        self.assertEqual(check.classify_rows(labels), ([], None))
+        self.assertEqual(check.classify_rows([("lfs f1, lbl_3_rodata_B98@l(r5)", "lfs f2, @1207@l(r4)")])[1],
+                         "registers")
+        wrong = [("lfs f1, lbl_3_rodata_B94@l(r5)", "lfs f1, lbl_3_rodata_B98@l(r5)")]
+        self.assertEqual(check.classify_rows(wrong)[1], "instructions")
+        other = [("li r3, 0x1", "li r3, 0x2")]
+        self.assertEqual(check.classify_rows(other)[1], "instructions")
+
+    def test_strikes_count_only_without_progress(self):
+        from dh import check
+        d = tempfile.mkdtemp()
+        try:
+            seq = [(16, "registers"), (9, "registers"), (9, "registers"), (9, "schedule"), (9, "registers")]
+            got = [check._strikes(d, "f", k, n, True) for n, k in seq]
+            self.assertEqual(got, [0, 0, 1, 2, 3])
+            self.assertEqual(check._strikes(d, "f", "instructions", 20, True), 0)
+            self.assertEqual(check._strikes(d, "f", "registers", 20, False), 0)
+        finally:
+            shutil.rmtree(d)
+
+    def test_compiler_error(self):
+        from dh import check
+        log = ("FAILED: [code=2] build/GYQE01/src/game/rep_AC8.o\n### mwcceppc.exe Compiler:\n"
+               "#    File: src/game/rep_AC8.c\n# ---------------------------\n#    1990:     foo();\n"
+               "#   Error:     ^^^\n#   function has no prototype\n")
+        self.assertEqual(check.compiler_error(log), "src/game/rep_AC8.c:1990 function has no prototype")
+        self.assertEqual(check.compiler_error("FAILED: [code=1] build/x.o\nboom\n"), "FAILED build/x.o")
 
 
 if __name__ == "__main__":

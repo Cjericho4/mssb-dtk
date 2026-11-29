@@ -66,6 +66,8 @@ def cmd_units(a):
         m = units.refresh(state, rp, common.repo_root())
         E("units", units=len(m.units), report=rp)
         return
+    if a.action == "funcs":
+        return _unit_funcs(a, cfg, state)
     m = units.load(state)
     if a.action == "check":
         owned, shared, coll = units.check(m, common.repo_root())
@@ -84,6 +86,42 @@ def cmd_units(a):
             u = m.units[n]
             E("unit", unit=n, unmatched_bytes=u["unmatched_bytes"], unmatched=u["unmatched"],
               data_split=int(bool(u["data_sections"])))
+
+
+def _unit_funcs(a, cfg, state):
+    """One line per function of a unit, smallest unmatched first, from the freshest report."""
+    try:
+        w = worker.here()
+        root, unit = w["root"], a.paths[0] if a.paths else w["unit"]
+    except common.DhError:
+        if not a.paths:
+            raise common.DhError("unit required outside a worker worktree: dh units funcs <unit>")
+        root, unit = cfg["base_checkout"], a.paths[0]
+    candidates = [os.path.join(root, cfg["report_path"]), os.path.join(cfg["gate_worktree"], cfg["report_path"]),
+                  os.path.join(cfg["base_checkout"], cfg["report_path"])]
+    report = next((p for p in candidates if os.path.exists(p)), None)
+    if not report:
+        raise common.DhError("no report.json yet: run `dh check <any function>` once to build")
+    with open(report) as f:
+        rep = json.load(f)
+    u = next((x for x in rep.get("units", []) if x["name"] == unit), None)
+    if u is None:
+        raise common.DhError(f"unit {unit} not in {report}")
+    adir = os.path.join(root, ".agent", "attempts")
+    attempts = os.listdir(adir) if os.path.isdir(adir) else []
+    fns = sorted(u.get("functions", []), key=lambda f: int(f.get("size", 0)))
+    shown = 0
+    for f in fns:
+        pct = f.get("fuzzy_match_percent", 0)
+        if pct >= 100.0 and not a.all:
+            continue
+        name = f["name"]
+        att = next((x for x in attempts if name in x), None)
+        E("func", name=name, size=int(f.get("size", 0)), fuzzy=round(pct, 1),
+          attempt=os.path.join(".agent/attempts", att) if att else None)
+        shown += 1
+    if not shown:
+        E("func", unit=unit, unmatched=0)
 
 
 # ---------- claims and workers ----------
@@ -128,7 +166,7 @@ def cmd_start(a):
 def _result_line(r, cmd):
     if r["result"] == "accepted":
         E(cmd, branch=r["branch"], result="accepted", gained=len(r["gained"]), merged=r["merged"][:8],
-          **{n.split("=", 1)[0]: n.split("=", 1)[1] for n in r.get("notes", []) if "=" in n})
+          caught_up=r.get("caught_up"))
         return 0
     if r["result"] == "rejected":
         E(cmd, branch=r["branch"], result="rejected", step=r["step"], why=r.get("why"), report=r["report"])
@@ -153,7 +191,16 @@ def cmd_handin(a):
     if not res:
         E("handin", branch=item["branch"], head=item["head"][:8], queued=1, result="processed-elsewhere")
         return 0
-    return _result_line(res[0], "handin")
+    r = res[0]
+    if r["result"] == "accepted" and not a.branch:
+        r["caught_up"] = int(worker.catch_up(cfg))  # keep working here; the next hand-in sends only new commits
+    return _result_line(r, "handin")
+
+
+def cmd_done(a):
+    cfg, state = _ctx()
+    released, kept = worker.done(cfg, state, force=a.force)
+    E("done", released=",".join(released) or None, branch_kept=int(kept), cd=cfg["base_checkout"])
 
 
 def _renew_here(cfg, state):
@@ -241,7 +288,7 @@ def _feedback(a, kind):
         body = a.body or (sys.stdin.read() if not sys.stdin.isatty() else "")
         with open(os.path.join(d, ident + ".md"), "w") as f:
             f.write(f"# {a.title}\n\nstatus: open\nauthor: {a.agent}\ntime: {common.stamp()}\n\n{body.strip()}\n")
-        E(noun, id=ident, opened=1)
+        E(noun, id=ident, status="open")
     elif a.action == "list":
         for ident, st, title in _items(state, kind, None if a.all else "open"):
             E(noun, id=ident, status=st, title=title)
@@ -312,11 +359,12 @@ def main(argv=None):
     s = add("config", cmd_config, "show or set config")
     s.add_argument("key", nargs="?")
     s.add_argument("value", nargs="?")
-    s = add("units", cmd_units, "unit map: refresh | check | list | of PATH...")
-    s.add_argument("action", choices=["refresh", "check", "list", "of"])
+    s = add("units", cmd_units, "unit map: refresh | check | list | of PATH... | funcs [UNIT]")
+    s.add_argument("action", choices=["refresh", "check", "list", "of", "funcs"])
     s.add_argument("paths", nargs="*")
     s.add_argument("--report")
     s.add_argument("--top", type=int, default=10)
+    s.add_argument("--all", action="store_true", help="funcs: include matched functions")
     s = add("claim", cmd_claim, "take | release | list")
     s.add_argument("action", choices=["take", "release", "list"])
     s.add_argument("unit", nargs="?")
@@ -332,10 +380,12 @@ def main(argv=None):
     s.add_argument("--skip-build", action="store_true")
     s = add("handin", cmd_handin, "rebase onto integration and queue this branch for the gate")
     s.add_argument("-m", "--message")
-    s.add_argument("--tokens", type=int, help="tokens this session used, for metrics")
+    s.add_argument("--tokens", type=int, help="optional: tokens used, for metrics, if you know them")
     s.add_argument("--wait", action="store_true", help="run the gate now and print its verdict")
     s.add_argument("--branch", help="queue a branch with no dh worktree as is (e.g. astra-batch2)")
     s.add_argument("--agent", default=agent_default, help="claim owner for --branch")
+    s = add("done", cmd_done, "finish: release this worktree's claim, remove worktree and branch")
+    s.add_argument("--force", action="store_true", help="also with unhanded-in commits (the branch is kept)")
     s = add("gate", cmd_gate, "process the hand-in queue")
     s.add_argument("--wait", action="store_true", help="wait for the lock instead of exiting busy")
     s = add("status", cmd_status, "one-line summary (--all lists claims and rejections)")

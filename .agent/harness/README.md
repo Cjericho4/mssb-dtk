@@ -17,35 +17,51 @@ check line counts, so a change that makes output chattier fails them.
 ## The loop
 
 1. `dh start` claims the best open unit (or `--unit main/Unknown/gap_800A97D0`, `--module game`)
-   and prints a ready-to-build worktree. Work only there.
-2. A unit is one source file plus its own headers and `.inc` files. Change only those, your
-   unit's notes `.agent/units/<unit with / as __>.md`, `.agent/lessons/`, `.agent/attempts/`,
-   `queue.log` and `working_progress.md`.
-3. Match with `dh check <function>`: one verdict line, `result=match` or
-   `result=diff lines=6 kind=registers detail=<file>`. Read the detail file only when you need
-   the lines; `--skip-build` re-reads the last build. `kind=registers` three times in a row means
-   stop: record it as a near-miss and move on. `check` also keeps your claim alive.
+   and prints a ready-to-build worktree. Work only there. `dh units funcs` lists its unmatched
+   functions, smallest first, with any saved attempt in `.agent/attempts/`.
+2. A unit is one source file plus its own headers and `.inc` files. Change those, any header under
+   `include/` or `src/` (see below), your unit's notes `.agent/units/<unit with / as __>.md`,
+   `.agent/lessons/`, `.agent/attempts/`, `queue.log` and `working_progress.md`.
+3. Match with `dh check <function>`: one verdict line, `result=match`, `result=build-error
+   error="src/game/x.c:1990 function has no prototype"`, or `result=diff lines=6 kind=registers
+   strikes=1 detail=<file>`. The detail file starts with only the differing lines, target | yours.
+   `kind` is `registers` (same instructions, other registers), `schedule` (same instructions, other
+   order), `labels` (only pool-label names differ: a data split is missing) or `instructions`.
+   A strike is a registers/schedule verdict that did not beat your best line count; at 3 the line
+   says `advice=near-miss`: record it in your notes and move on. `--skip-build` re-reads the last
+   build and never counts a strike. `check` also keeps your claim alive.
 4. Commit as usual (`matched fn_X`, no trailers).
-5. `dh handin --wait --tokens N` rebases onto `integration`, runs the gate and prints its verdict:
-   `result=accepted gained=N`, or `result=rejected step=build why=... report=<file>` (exit 2).
-   The gate merges only if it builds, passes the SHA-1 check and loses no matched function.
-6. Rejected? Fix on your branch and hand in again; your claim stays yours. Hand in before your
-   session ends: `dh start` shows the next owner any branch you left, and a claim lapses after
-   2 hours without a `check` or `handin`.
+5. `dh handin --wait` rebases onto `integration`, runs the gate and prints its verdict:
+   `result=accepted gained=N caught_up=1`, or `result=rejected step=build why=... report=<file>`
+   (exit 2). The gate merges only if it builds, passes the SHA-1 check and loses no matched
+   function. After an accept you keep your claim and worktree (fast-forwarded to integration, so
+   the build stays warm): carry on and hand in again whenever you have new matches.
+6. Rejected? Fix on your branch and hand in again; your claim stays yours.
+7. Finished with the unit: hand in, then `dh done` (releases the claim, removes the worktree and
+   branch, prints `cd=<main checkout>`: your shell's directory is gone, go there). `dh done --force`
+   keeps unmerged commits on the branch for the next owner, whom `dh start` points at it. A claim
+   also lapses after 2 hours without a `check` or `handin`.
+
+`--tokens N` on `handin` is optional; pass it only if you know your usage.
 
 ## When you need something outside your unit
 
-- **A shared file** (splits, symbols, configure.py, UnknownHeaders.h, UnknownHomes_Game.h, a
-  header with no single owner, the harness itself): `dh issue new "<what and why>" -b "<functions
-  it unblocks>"`. Use a local view of the type in your unit meanwhile, with a comment naming the
-  owning struct.
-- **Another unit:** hand in what you have, then `dh start --unit` it if it is free.
+- **A shared header** (`UnknownHomes_Game.h`, `UnknownHeaders.h`, any header under `include/` or
+  `src/`): edit it on your branch. Keep the change minimal (turn `_padNN` into `unk_0xNN` fields,
+  add a prototype or a missing type), never rename or retype fields other code uses. The gate's
+  build and no-lost-match check covers every unit that includes it. If another agent changed the
+  same lines first, `handin` stops with a rebase conflict: merge `integration` into your branch,
+  keep both changes, commit, hand in.
+- **Config, symbols, splits, configure.py, the harness:** `dh issue new "<what and why>" -b
+  "<functions it unblocks>"`. The integrator makes those changes.
+- **Another unit:** hand in what you have, `dh done`, then `dh start --unit` it if it is free.
 - **Blocked** (hand-written asm, needs a data split): say so in your unit notes and `dh issue new`.
 
 ## Improving the harness
 
 File `dh issue new "<problem>" -b "<command, output, idea>"` whenever the harness wasted your
-time, gave a wrong answer or blocked legitimate work. Short and concrete beats complete. Every
+time, gave a wrong answer or blocked legitimate work. Short and concrete beats complete. You may
+`dh issue close <id> -b "withdrawn: <why>"` an issue you filed yourself. Every
 agent sees the open count in `dh status`. Harness changes are made by the integrator or the
 user, with a test in `tools/harness/tests/`; the gate runs those tests on any harness change.
 
@@ -74,5 +90,5 @@ claims after a merge.
 
 - `dh status` (one line), `dh status --all` (every claim and rejection).
 - `dh gate`: process queued hand-ins now (agents normally run it themselves with `--wait`).
-- `dh config`: `max_agents`, `claim_ttl_hours`, `integrators`, paths.
+- `dh config`: `max_agents`, `claim_ttl_hours`, `integrators`, `worker_shared_globs`, paths.
 - Moving `main` and pushing stay manual: `git -C <main checkout> merge --ff-only integration`.
