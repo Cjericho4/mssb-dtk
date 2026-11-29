@@ -607,3 +607,12 @@ registers, which the written-out body does not).
 * GX display-list writes use the SDK's per-write overflow checks. Express the coordinate scale word with the width or height first and the register number last (`fn_800A246C`).
 * The two inverse-bind-pose routines use the same recursive traversal. Removing the empty stub's no-inline pragma lets MW expand the child calls to retail depth (`BuildBoneSkinOrientationMatrix`).
 * The queued Boo fade uses a signed word for the key-table row. Its immediate sibling uses a halfword. Both reuse the same frame interpolation (`fn_800521B0`, `fn_8005240C`).
+
+* An unused register at a call can be a missing argument. Passing the second decoder workspace to
+  fn_800E4B90 reproduces the allocation layout in fn_800AD500. The callee writes through that pointer.
+* A confirmed or canceled menu message uses an unsigned 16-bit ID. Declaring that field as u16 gives
+  the expected lhz when fn_8004A9E0 passes the ID to the next prompt.
+* For each controller's initial cursor, an explicit if/else inside the four-entry loop lets MWCC
+  move the test outside the loop and unroll both outcomes (fn_8004D990 and fn_8004EEF4).
+* Restrict data pooling to the original table's unit and scope. In the challenge bat controller
+  fn_1_28C34 this retains the original .data layout, including the table's 59 relocations.
