@@ -1,0 +1,84 @@
+diff --git a/include/Unknown/gap_8003AE54.h b/include/Unknown/gap_8003AE54.h
+index 002179bb..3ceddf38 100644
+--- a/include/Unknown/gap_8003AE54.h
++++ b/include/Unknown/gap_8003AE54.h
+@@ -83,6 +83,28 @@ typedef struct Gap8003AE54CardState {
+ } Gap8003AE54CardState;
+ extern Gap8003AE54CardState lbl_803C50E8;
+ s32 fn_80041074(Gap8003AE54Save* save, s32 unused, u32 mask);
+-void fn_80041150(void);
++typedef struct Gap8003AE54SavedOptions {
++    u8 records[0x36], practice[0x10], occupied[3], _pad91[3];
++    u8 mode, sound, flags, roster[0xF7], _pad18E[2], scores[0x454];
++    u8 setting, sideA[6], sideB[6], _pad5F1[3];
++    s32 optionWord;
++} Gap8003AE54SavedOptions;
++STATIC_ASSERT(sizeof(Gap8003AE54SavedOptions) == 0x5B0);
++typedef struct Gap8003AE54Profiles {
++    u8 challenge[3][0x4508], records[0x36], practice[0x10], occupied[3];
++} Gap8003AE54Profiles;
++typedef struct Gap8003AE54Settings {
++    s32 optionWord;
++    u8 _pad4[0xE], setting, _pad13, sideA[6], sideB[6];
++} Gap8003AE54Settings;
++typedef struct Gap8003AE54Flags { u8 _pad0[0x1F], flags; } Gap8003AE54Flags;
++typedef struct Gap8003AE54Audio { u8 _pad0[0x398], sound; } Gap8003AE54Audio;
++extern Gap8003AE54Profiles lbl_80354768;
++extern Gap8003AE54Settings g_d_GameSettings;
++extern Gap8003AE54Flags lbl_80366158;
++extern Gap8003AE54Audio lbl_800EF808;
++extern u8 lbl_80361B20[0xF7], lbl_803616CC[0x454], starMissionCompletionTracker[0x4508];
++void fn_8002128C(u8 mode);
++void fn_80041150(u8 sections, u8 selectedSlot);
+ 
+ #endif // !__UNKNOWN_gap_8003AE54_H_
+diff --git a/src/Unknown/gap_8003AE54.c b/src/Unknown/gap_8003AE54.c
+index c58d1df8..f90fd7a0 100644
+--- a/src/Unknown/gap_8003AE54.c
++++ b/src/Unknown/gap_8003AE54.c
+@@ -1,4 +1,5 @@
+ #include "Unknown/gap_8003AE54.h"
++#include "stl/mem.h"
+ 
+ // .text:0x8003AE54 size:0x8
+ u8 fn_8003AE54(void) {
+@@ -169,6 +170,37 @@ s32 fn_80041074(Gap8003AE54Save* save, s32 unused, u32 mask) {
+ }
+ 
+ // .text:0x80041150 size:0x1F8
+-void fn_80041150(void) {
+-    return;
++void fn_80041150(u8 sections, u8 selectedSlot) {
++    Gap8003AE54Save* card = (Gap8003AE54Save*)&lbl_802D4B00;
++    Gap8003AE54SavedOptions* options = (Gap8003AE54SavedOptions*)card->data;
++    Gap8003AE54SaveBlock* blocks = card->blocks;
++    u8* occupied = options->occupied;
++    u8* records = options->records;
++    u8* practice = options->practice;
++    s32 i;
++    if (sections & 5) {
++        fn_8002128C(options->mode);
++        lbl_80366158.flags = options->flags;
++        lbl_800EF808.sound = options->sound;
++        memcpy(lbl_80361B20, options->roster, sizeof(options->roster));
++        memcpy(lbl_803616CC, options->scores, sizeof(options->scores));
++        g_d_GameSettings.setting = options->setting;
++        memcpy(g_d_GameSettings.sideA, options->sideA, 6);
++        memcpy(g_d_GameSettings.sideB, options->sideB, 6);
++        g_d_GameSettings.optionWord = options->optionWord;
++        memcpy(lbl_80354768.records, records, sizeof(options->records));
++        memcpy(lbl_80354768.practice, practice, sizeof(options->practice));
++    }
++    if (sections & 2) {
++        if (selectedSlot != 3) {
++            u8* data = lbl_80354768.challenge[selectedSlot];
++            memcpy(data, blocks[selectedSlot].data, 0x4508);
++            memcpy(starMissionCompletionTracker, data, 0x4508);
++        } else {
++            for (i = 0; i < 3; i++) memcpy(lbl_80354768.challenge[i], blocks[i].data, 0x4508);
++            memcpy(lbl_80354768.occupied, occupied, sizeof(options->occupied));
++            memcpy(lbl_80354768.records, records, sizeof(options->records));
++            memcpy(lbl_80354768.practice, practice, sizeof(options->practice));
++        }
++    }
+ }

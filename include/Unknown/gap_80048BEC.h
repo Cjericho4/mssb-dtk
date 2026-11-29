@@ -146,11 +146,11 @@ typedef struct Gap80048BECSettings {
     u8 _padA[0x4E];
 } Gap80048BECSettings;
 extern Gap80048BECSettings g_d_GameSettings;
-typedef struct Gap80048BECQuad {
-    u8 a;
-    u8 b;
-    u8 c;
-    u8 d;
+typedef union Gap80048BECQuad {
+    struct {
+        u8 a, b, c, d;
+    };
+    s8 value[4];
 } Gap80048BECQuad;
 typedef struct Gap80048BECState {
     u8 _pad0[0x2C];
@@ -160,16 +160,19 @@ typedef struct Gap80048BECState {
     /* 0x32 */ u8 unk32;
     u8 _pad33[3];
     /* 0x36 */ u8 enabled;
-    u8 _pad37[0x4];
+    u8 direction[4];
     /* 0x3B */ u8 groupA[5];
     /* 0x40 */ u8 groupB[5];
     /* 0x45 */ Gap80048BECQuad quadsA[4];
     /* 0x55 */ Gap80048BECQuad quadsB[4];
-    u8 _pad65[0xB];
+    s8 selected[4];
+    s8 previous[4];
+    u8 _pad6D[3];
 } Gap80048BECState;
 extern Gap80048BECState lbl_803C5F04;
 void fn_80049D3C(void);
-void fn_80049D8C(void);
+void sndFXRelated(s32 id);
+void fn_80049D8C(u8 direction, u8 port);
 void fn_8004A0FC(void);
 extern char lbl_800FB5B0[];
 BOOL fn_80035838(char* name, s32 id);

@@ -1,0 +1,220 @@
+fn_80048820 — Debug menu navigation, scroll bounds and value steps. Introduces the shared Challenge script types for the native-compiling draft; remaining differences are allocation and scheduling.
+Base: d2ceaf17
+
+diff --git a/include/Unknown/debug_menu.h b/include/Unknown/debug_menu.h
+new file mode 100644
+--- /dev/null
++++ b/include/Unknown/debug_menu.h
+@@ -0,0 +1,30 @@
++#ifndef UNKNOWN_DEBUG_MENU_H
++#define UNKNOWN_DEBUG_MENU_H
++
++#include "mssbTypes.h"
++
++typedef struct ChallengeScriptData ChallengeScriptData;
++struct ChallengeScript;
++typedef struct ChallengeScriptEntry {
++    u32 unk0;
++    ChallengeScriptData* data;
++    s32 minimum, maximum;
++    s32 steps[3]; /* normal, fine and coarse change */
++    s32* value;
++    u32 buttons;
++    s32 target;
++    s32 (*select)(struct ChallengeScript* script, u16 buttons);
++} ChallengeScriptEntry;
++typedef struct ChallengeScript {
++    union { ChallengeScriptData* data; const char* name; };
++    s32 count;
++    s32 kind; /* maximum visible entries */
++    s32 state; /* first visible entry */
++    s32 timer; /* selected entry */
++    s32 enabled; /* wrap selections at either end */
++    ChallengeScriptEntry* entries;
++} ChallengeScript;
++
++s32 fn_80048820(ChallengeScript* menu, u16 buttons, u16 held, u16 pressed, u8 axis);
++
++#endif
+diff --git a/include/Unknown/gap_80042D38.h b/include/Unknown/gap_80042D38.h
+--- a/include/Unknown/gap_80042D38.h
++++ b/include/Unknown/gap_80042D38.h
+@@ -56,6 +56,6 @@
+ } Gap80042D38Busy;
+ extern Gap80042D38Busy lbl_803C66B0;
+ void fn_80048764(void);
+-void fn_80048820(void);
++#include "Unknown/debug_menu.h"
+
+ #endif // !__UNKNOWN_gap_80042D38_H_
+diff --git a/include/challenge/challenge.h b/include/challenge/challenge.h
+--- a/include/challenge/challenge.h
++++ b/include/challenge/challenge.h
+@@ -14,27 +14,7 @@
+ } Gap9EA0State;
+ extern Gap9EA0State lbl_1_common_bss_49A78;
+
+-typedef struct ChallengeScriptData ChallengeScriptData;
+-struct ChallengeScript;
+-typedef struct ChallengeScriptEntry {
+-    u32 unk0;
+-    ChallengeScriptData* data;
+-    s32 minimum, maximum;
+-    s32 step, fineStep, coarseStep;
+-    s32* value;
+-    u32 buttons;
+-    s32 target;
+-    s32 (*select)(struct ChallengeScript* script, u16 buttons);
+-} ChallengeScriptEntry;
+-typedef struct ChallengeScript {
+-    ChallengeScriptData* data;
+-    s32 count;
+-    s32 kind;
+-    s32 state;
+-    s32 timer;
+-    s32 enabled;
+-    ChallengeScriptEntry* entries;
+-} ChallengeScript;
++#include "Unknown/debug_menu.h"
+
+ typedef struct ChallengeAxes {
+     u8 bytes[6];
+diff --git a/src/Unknown/gap_80042D38.c b/src/Unknown/gap_80042D38.c
+--- a/src/Unknown/gap_80042D38.c
++++ b/src/Unknown/gap_80042D38.c
+@@ -107,6 +107,106 @@
+ }
+
+ // .text:0x80048820 size:0x3CC
+-void fn_80048820(void) {
+-    return;
+-}
++/* Scroll the debug menu, edit the current value at the selected speed, and dispatch its button action. */
++s32 fn_80048820(ChallengeScript* menu, u16 buttons, u16 held, u16 pressed, u8 axis) {
++    ChallengeScriptEntry* entry;
++    s32 speed;
++    s32 visible;
++    s32 delta;
++    if (axis >= 145) speed = 2;
++    else if (axis >= 80) speed = 1;
++    else speed = 0;
++    visible = menu->count < menu->kind ? menu->count : menu->kind;
++    if (pressed & 8) {
++        menu->timer--;
++        if (menu->enabled) {
++            if (menu->timer < 0) {
++                menu->timer += menu->count;
++                menu->state = menu->count - visible;
++            }
++            if (menu->timer < menu->state) menu->state = menu->timer;
++        } else {
++            if (menu->timer < 0) menu->timer = 0;
++            if (menu->timer < menu->state) menu->state = menu->timer;
++        }
++    } else if (pressed & 4) {
++        menu->timer++;
++        if (menu->enabled) {
++            if (menu->timer >= menu->count) {
++                menu->timer -= menu->count;
++                menu->state = 0;
++            }
++            while (menu->timer - menu->state >= visible) menu->state++;
++        } else {
++            if (menu->timer >= menu->count) menu->timer = menu->count - 1;
++            while (menu->timer - menu->state >= visible) menu->state++;
++        }
++    } else if (pressed & 1) {
++        entry = &menu->entries[menu->timer];
++        delta = -entry->steps[speed];
++        if (entry->value != NULL) {
++            switch ((s32)entry->unk0) {
++            case 2:
++                delta += *(s8*)entry->value;
++                if (delta < entry->minimum) delta = entry->minimum;
++                *(s8*)entry->value = delta;
++                break;
++            case 3: case 4: case 5:
++                delta += *(u8*)entry->value;
++                if (delta < entry->minimum) delta = entry->minimum;
++                *(u8*)entry->value = delta;
++                break;
++            case 6: case 7: case 8:
++                break;
++            default:
++                delta += *entry->value;
++                if (delta < entry->minimum) delta = entry->minimum;
++                *entry->value = delta;
++                break;
++            }
++        }
++    } else if (pressed & 2) {
++        entry = &menu->entries[menu->timer];
++        delta = entry->steps[speed];
++        if (entry->value != NULL) {
++            switch ((s32)entry->unk0) {
++            case 2:
++                delta += *(s8*)entry->value;
++                if (delta > entry->maximum) delta = entry->maximum;
++                *(s8*)entry->value = delta;
++                break;
++            case 3: case 4: case 5:
++                delta += *(u8*)entry->value;
++                if (delta > entry->maximum) delta = entry->maximum;
++                *(u8*)entry->value = delta;
++                break;
++            case 6: case 7: case 8:
++                break;
++            default:
++                delta += *entry->value;
++                if (delta > entry->maximum) delta = entry->maximum;
++                *entry->value = delta;
++                break;
++            }
++        }
++    }
++    entry = &menu->entries[menu->timer];
++    if (entry->select != NULL) {
++        if (entry->value != NULL) {
++            if (pressed & entry->buttons) return entry->select(menu, pressed);
++        } else {
++            switch ((s32)entry->unk0) {
++            case 6:
++                if (buttons & entry->buttons) return entry->select(menu, buttons);
++                break;
++            case 7:
++                if (held & entry->buttons) return entry->select(menu, held);
++                break;
++            case 8:
++                if (pressed & entry->buttons) return entry->select(menu, pressed);
++                break;
++            }
++        }
++    }
++    return 0;
++}
+diff --git a/src/challenge/rep_7A28.c b/src/challenge/rep_7A28.c
+--- a/src/challenge/rep_7A28.c
++++ b/src/challenge/rep_7A28.c
+@@ -31,11 +31,7 @@
+     lbl_1_data_109F8 = value;
+ }
+
+-typedef struct ChallengeEffectEditor {
+-    const char* name;
+-    s32 count, kind, state, timer, enabled;
+-    ChallengeScriptEntry* entries;
+-} ChallengeEffectEditor;
++typedef ChallengeScript ChallengeEffectEditor;
+ typedef struct ChallengeEffectScene {
+     u8 _pad0[0x1C];
+     ChallengeEffectEditor* editor;
+@@ -77,7 +73,6 @@
+ }
+
+ // .text:0x000276CC size:0x404
+-void fn_80048820(ChallengeEffectEditor* editor, u16 buttons, u16 held, u16 pressed, u8 axis);
+ /* Select effect presets and edit playback scale, length and script parameters. */
+ void fn_1_276CC(void) {
+     void (**presets)(void) = lbl_1_data_108E8;
+
+End of draft.

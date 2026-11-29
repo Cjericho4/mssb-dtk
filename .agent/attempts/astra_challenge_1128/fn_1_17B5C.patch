@@ -1,0 +1,123 @@
+diff --git a/include/challenge/rep_0610.h b/include/challenge/rep_0610.h
+index 2f3547cc..8b8d9deb 100644
+--- a/include/challenge/rep_0610.h
++++ b/include/challenge/rep_0610.h
+@@ -7,7 +7,8 @@ typedef struct Rep0610Slot {
+     /* 0x00 */ u8 _pad0[0x44];
+     /* 0x44 */ u8 table;
+     /* 0x45 */ u8 entry;
+-    /* 0x46 */ u8 _pad46[2];
++    /* 0x46 */ u8 variant;
++    u8 _pad47;
+ } Rep0610Slot;
+ extern Rep0610Slot lbl_1_bss_6940[];
+ extern u8 lbl_1_bss_5F73;
+@@ -21,6 +22,12 @@ typedef struct Rep0610Items {
+ } Rep0610Items;
+ 
+ typedef struct Gap8000B9C8Texture Gap8000B9C8Texture;
++typedef struct Rep0610Camera68FC {
++    /* 0x00 */ u8 _pad0[0x10];
++    /* 0x10 */ Mtx view;
++    /* 0x40 */ union { u8 unk40; u8 characters[4]; };
++} Rep0610Camera68FC;
++
+ typedef struct ChallengeState {
+     /* 0x0000 */ u8 _pad0[0xC];
+     /* 0x000C */ s32 unkC;
+@@ -41,8 +48,10 @@ typedef struct ChallengeState {
+     /* 0x01A4 */ u8 phase;
+     /* 0x01A5 */ u8 enabled;
+     /* 0x01A6 */ u8 mode;
+-    /* 0x01A7 */ u8 _pad1A7[0x2D4B];
+-    /* 0x2EF2 */ u8 channel;
++    /* 0x01A7 */ u8 _pad1A7[0x2EEC - 0x1A7];
++    /* 0x2EEC */ s32 previewFrame;
++    /* 0x2EF0 */ s16 previewMode;
++    /* 0x2EF2 */ union { u8 channel; s8 selectedChannel; };
+     /* 0x2EF3 */ u8 _pad2EF3[6];
+     /* 0x2EF9 */ u8 unk2EF9;
+     /* 0x2EFA */ u8 _pad2EFA[2];
+@@ -53,10 +62,15 @@ typedef struct ChallengeState {
+     /* 0x2F03 */ u8 modelIndex;
+     /* 0x2F04 */ f32 blend;
+     /* 0x2F08 */ u8 blendEnabled;
+-    u8 _pad2F09[0x16B];
++    u8 _pad2F09[0x3034 - 0x2F09];
++    /* 0x3034 */ u8 availableCharacters[54];
++    u8 _pad306A[0x3074 - 0x306A];
+     /* 0x3074 */ Gap8000B9C8Texture* extraTexture;
+     /* 0x3078 */ u8 _pad3078[0x6D0];
+     /* 0x3748 */ Rep0610Items items;
++    u8 _pad3754[0x388C - 0x3754];
++    /* 0x388C */ Rep0610Camera68FC camera;
++    /* 0x38D0 */ Rep0610Slot slots[2];
+ } ChallengeState;
+ extern ChallengeState lbl_1_bss_3070;
+ 
+@@ -85,12 +99,6 @@ typedef struct Rep0610Globals80366158 {
+ } Rep0610Globals80366158;
+ extern Rep0610Globals80366158 lbl_80366158;
+ 
+-typedef struct Rep0610Camera68FC {
+-    /* 0x00 */ u8 _pad0[0x10];
+-    /* 0x10 */ Mtx view;
+-    /* 0x40 */ u8 unk40;
+-    /* 0x41 */ u8 _pad41[3];
+-} Rep0610Camera68FC;
+ extern Rep0610Camera68FC lbl_1_bss_68FC;
+ void LITXForm(struct MenusLight* light, Mtx view);
+ #include "Dolphin/GX/GXTransform.h"
+diff --git a/src/challenge/rep_0610.c b/src/challenge/rep_0610.c
+index d7e0c5d7..cdbb6857 100644
+--- a/src/challenge/rep_0610.c
++++ b/src/challenge/rep_0610.c
+@@ -1484,8 +1484,47 @@ void fn_1_179CC(void) {
+ }
+ 
+ // .text:0x00017B5C size:0x234
++extern u8 lbl_1_data_2390[8];
++void fn_80052D70(void);
++
+ void fn_1_17B5C(void) {
+-    return;
++    ChallengeState* state = &lbl_1_bss_3070;
++    s32 i;
++    u8 first;
++    state->selectedChannel = -1;
++    state->previewMode = 4;
++    for (i = 0; i < 54; i++) {
++        state->availableCharacters[i] = lbl_1_data_A978[i] != -1;
++    }
++    first = 0;
++    if (lbl_1_data_2390[0] == 0) {
++        first = 1;
++        if (lbl_1_data_2390[1] == 0) {
++            first = 2;
++            if (lbl_1_data_2390[2] == 0) {
++                first = 3;
++                if (lbl_1_data_2390[3] == 0) {
++                    first = 4;
++                    if (lbl_1_data_2390[4] == 0) {
++                        first = 5;
++                        if (lbl_1_data_2390[5] == 0) {
++                            first = 6;
++                            if (lbl_1_data_2390[6] == 0) {
++                                first = 7;
++                            }
++                        }
++                    }
++                }
++            }
++        }
++    }
++    state->camera.unk40 = 0;
++    state->slots[0].table = first;
++    state->slots[0].entry = 0;
++    state->slots[0].variant = 0;
++    state->previewFrame = 0;
++    lbl_803CC1B8->aFunctionPointer = fn_1_176EC;
++    fn_80052D70();
+ }
+ 
+ // .text:0x00017D90 size:0x16C

@@ -1,0 +1,172 @@
+possiblyTransferDataBetweenDifferentRels — Initialize settings for both controllers, restore stored choices, and apply mission-specific rules. The compiler unrolls the two-controller copies. Native score 76.08%.
+Base: c506fee3
+
+diff --git a/include/Unknown/gap_80048BEC.h b/include/Unknown/gap_80048BEC.h
+--- a/include/Unknown/gap_80048BEC.h
++++ b/include/Unknown/gap_80048BEC.h
+@@ -112,6 +112,31 @@
+ void startGameRelated(void);
+ void fn_80049220(u8 player);
+ void fn_800494CC(u8 player);
++typedef struct Gap80048BECStoredPad {
++    u8 _pad0[2], c, b, d, _pad5, a;
++} Gap80048BECStoredPad;
++typedef struct Gap80048BECPrefs {
++    u8 option0, _pad1[3], option4, option5, option6;
++    Gap80048BECStoredPad pads[4];
++    u8 _pad23[0x60-0x23];
++} Gap80048BECPrefs;
++extern Gap80048BECPrefs lbl_800E8754;
++typedef struct Gap80048BECSelections {
++    u8 current[4], previous[4], _pad8[4];
++} Gap80048BECSelections;
++extern Gap80048BECSelections lbl_803C5EF8;
++typedef struct Gap80048BECMission {
++    u8 _pad0[0x16C2];
++    s16 event;
++    u8 _pad16C4[0x441D - 0x16C4];
++    u8 first, _pad441E, second;
++} Gap80048BECMission;
++extern Gap80048BECMission starMissionCompletionTracker;
++extern u8 lbl_8010B600[][3];
++typedef struct Gap80048BECOptionsSave {
++    u8 _pad0[0x4704], optionsReady;
++} Gap80048BECOptionsSave;
++extern Gap80048BECOptionsSave lbl_8034E9A0;
+ void possiblyTransferDataBetweenDifferentRels(void);
+ typedef struct Gap80048BECState66B0 {
+     u8 _pad0[0x55];
+@@ -139,11 +164,16 @@
+ void fn_800625A4(s32 index, s32 command);
+ void fn_80049C80(void);
+ typedef struct Gap80048BECSettings {
+-    u8 _pad0[0x7];
++    u8 _pad0[6];
++    u8 gameMode;
+     /* 0x07 */ u8 mode;
+     u8 _pad8;
+     /* 0x09 */ u8 unk9; /* stadium, for fn_8004AD54 */
+-    u8 _padA[0x4E];
++    u8 _padA[4], optionE;
++    u8 _padF[0x37 - 0xF], missionIndex;
++    u8 _pad38[0x50 - 0x38];
++    u8 controllers[4];
++    u8 _pad54[4];
+ } Gap80048BECSettings;
+ extern Gap80048BECSettings g_d_GameSettings;
+ typedef union Gap80048BECQuad {
+diff --git a/src/Unknown/gap_80048BEC.c b/src/Unknown/gap_80048BEC.c
+--- a/src/Unknown/gap_80048BEC.c
++++ b/src/Unknown/gap_80048BEC.c
+@@ -106,8 +106,108 @@
+ // .text:0x80049878 size:0x408
+ /* FAKEMATCH: kept out of line while it is an empty stub, so its callers still call it. */
+ #pragma dont_inline on
++/* Initialize both controller panels from the stored preferences and apply the current mission's rules. */
+ void possiblyTransferDataBetweenDifferentRels(void) {
+-    return;
++    s32 i;
++    for (i = 0; i < 4; i++) {
++        lbl_803C5EF8.current[i] = 0;
++        lbl_803C5EF8.previous[i] = 0;
++    }
++    lbl_803C5F04._pad2E[0] = 0;
++    if (!lbl_8034E9A0.optionsReady) {
++        lbl_803C5F04.groupA[0] = 0;
++        lbl_803C5F04.groupB[0] = 0;
++        lbl_803C5F04.groupA[1] = 1;
++        lbl_803C5F04.groupA[2] = 1;
++        lbl_803C5F04.groupA[3] = 2;
++        lbl_803C5F04.groupA[4] = 0;
++        lbl_803C5F04.groupB[1] = 1;
++        lbl_803C5F04.groupB[2] = 1;
++        lbl_803C5F04.groupB[3] = 2;
++        lbl_803C5F04.groupB[4] = 0;
++        for (i = 0; i < 4; i++) {
++            lbl_803C5F04.quadsA[i].a = 0;
++            lbl_803C5F04.quadsA[i].b = 0;
++            lbl_803C5F04.quadsA[i].c = 0;
++            lbl_803C5F04.quadsA[i].d = 1;
++            lbl_803C5F04.quadsB[i].a = 0;
++            lbl_803C5F04.quadsB[i].b = 0;
++            lbl_803C5F04.quadsB[i].c = 0;
++            lbl_803C5F04.quadsB[i].d = 1;
++        }
++        lbl_8034E9A0.optionsReady = 1;
++    } else {
++        for (i = 0; i < 2; i++) {
++            u8 controller = g_d_GameSettings.controllers[i];
++            if (controller < 4) {
++                lbl_803C5F04.quadsA[i].a = lbl_800E8754.pads[controller].a;
++                lbl_803C5F04.quadsA[i].b = lbl_800E8754.pads[controller].b;
++                lbl_803C5F04.quadsA[i].c = lbl_800E8754.pads[controller].c;
++                lbl_803C5F04.quadsA[i].d = lbl_800E8754.pads[controller].d;
++            } else {
++                lbl_803C5F04.quadsA[i].a = lbl_800E8754.pads[i].a;
++                lbl_803C5F04.quadsA[i].b = lbl_800E8754.pads[i].b;
++                lbl_803C5F04.quadsA[i].c = lbl_800E8754.pads[i].c;
++                lbl_803C5F04.quadsA[i].d = lbl_800E8754.pads[i].d;
++            }
++        }
++        lbl_803C5F04.groupA[1] = g_d_GameSettings.optionE;
++        lbl_803C5F04.groupA[2] = lbl_800E8754.option4;
++        lbl_803C5F04.groupA[3] = lbl_800E8754.option0 >> 1;
++        if (lbl_800E8754.option5 == 10) {
++            lbl_803C5F04.groupA[4] = 1;
++        } else {
++            lbl_803C5F04.groupA[4] = 0;
++        }
++        lbl_800E8754.option6 = 0;
++    }
++    if (g_d_GameSettings.mode == 5) {
++        for (i = 0; i < 2; i++) {
++            u8 controller = g_d_GameSettings.controllers[i];
++            if (controller < 4) {
++                lbl_803C5F04.quadsA[i].a = lbl_800E8754.pads[controller].a;
++                lbl_803C5F04.quadsA[i].b = lbl_800E8754.pads[controller].b;
++                lbl_803C5F04.quadsA[i].c = lbl_800E8754.pads[controller].c;
++                lbl_803C5F04.quadsA[i].d = lbl_800E8754.pads[controller].d;
++            } else {
++                lbl_803C5F04.quadsA[i].a = lbl_800E8754.pads[i].a;
++                lbl_803C5F04.quadsA[i].b = lbl_800E8754.pads[i].b;
++                lbl_803C5F04.quadsA[i].c = lbl_800E8754.pads[i].c;
++                lbl_803C5F04.quadsA[i].d = lbl_800E8754.pads[i].d;
++            }
++        }
++        lbl_803C5F04.groupA[1] = 0;
++        lbl_803C5F04.groupA[4] = 1;
++        lbl_803C5F04.groupA[2] = 1;
++        lbl_803C5F04.groupA[1] = 0;
++        lbl_803C5F04.groupB[1] = 0;
++        lbl_803C5F04.groupB[4] = 1;
++        lbl_803C5F04.groupA[4] = 1;
++        if (starMissionCompletionTracker.first != 9) {
++            if (starMissionCompletionTracker.second == 9) {
++                lbl_803C5F04.groupA[3] = lbl_8010B600[g_d_GameSettings.missionIndex][1] >> 1;
++            } else if (starMissionCompletionTracker.second != 9 && starMissionCompletionTracker.first != 9) {
++                lbl_803C5F04.groupA[3] = lbl_8010B600[g_d_GameSettings.missionIndex][0] >> 1;
++            }
++        } else if (starMissionCompletionTracker.event == 0x2A) {
++            lbl_803C5F04.groupA[3] = lbl_8010B600[g_d_GameSettings.missionIndex][1] >> 1;
++        } else {
++            lbl_803C5F04.groupA[3] = lbl_8010B600[g_d_GameSettings.missionIndex][0] >> 1;
++        }
++    }
++    if (g_d_GameSettings.gameMode == 2) {
++        lbl_803C5F04.enabled = 1;
++        for (i = 0; i < 4; i++) {
++            lbl_803C5F04.previous[i] = 0;
++            lbl_803C5F04.selected[i] = 0;
++        }
++        lbl_803C5F04.step = 3;
++    } else {
++        lbl_803C5F04.previous[0] = 0;
++        lbl_803C5F04.selected[0] = 0;
++        lbl_803C5F04.enabled = 0;
++        lbl_803C5F04.step = 1;
++    }
+ }
+ #pragma dont_inline reset
+
+
+End of draft.

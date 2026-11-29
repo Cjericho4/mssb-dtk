@@ -25,8 +25,8 @@ void fn_800B9950(u32 flags, f32 a, f32 b) {
 }
 
 // .text:0x800B996C size:0x8
-void fn_800B996C(s32 value) {
-    lbl_803CC1F4 = value;
+void fn_800B996C(MaterialTevCallback callback) {
+    lbl_803CC1F4 = callback;
 }
 
 // .text:0x800B9974 size:0x50

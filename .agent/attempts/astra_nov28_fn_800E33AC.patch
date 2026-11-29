@@ -1,0 +1,119 @@
+diff --git a/include/Unknown/gap_800DFDD4.h b/include/Unknown/gap_800DFDD4.h
+index b6191ca8..073dfeea 100644
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -71,13 +71,31 @@ typedef struct MoviePlaneLayout {
+ STATIC_ASSERT(sizeof(MoviePlaneLayout) == 0x38);
+ struct MovieDecoder {
+     MoviePlaneLayout planes[3];
++    MovieHuffmanTree trees[6]; /* 0x00A8, each 0x808 bytes */
++    MovieBitReader deltas[3]; /* 0x30D8 */
++    MovieBitReader runs[3];   /* 0x3114 */
++    MovieBitReader weights[3];
++    MovieBitReader motion[2];
++    MovieBitReader motionRuns[2];
++    struct { const u8* next; u8 _pad4[12]; } literals[3];
++    MovieBitReader auxiliary[2]; /* 0x320C */
++    MovieBitReader auxiliaryRuns[2];
++    u16 basisWidth, basisHeight; /* 0x325C */
++    u8 horizontalBasis;
++    u8 basis[0x3CC6 - 0x3261];
++    s16 upperEscape, lowerEscape;
++    u8 sampleShift;
++    u8 residualShift, motionPrecision[2];
++    u8 _pad3CCE[2];
++    MovieBlockSample sampleStorage[1]; /* 0x3CD0, sized per frame */
+ };
+ typedef struct MoviePlaneState {
+     s32 offset, limit;
+     const MovieBlockSample* rangeStart;
+     const MovieBlockSample* rangeEnd;
+     u8* current;
+-    u8 _pad14[8];
++    u8* output;
++    u8* reference;
+     u8* previous;
+     u8* next;
+     u16 blockWidth;
+@@ -87,7 +105,7 @@ typedef struct MoviePlaneState {
+ void fn_800E2B8C(const MoviePlaneLayout* layout, MoviePlaneState* plane, u8* current, u8* previous, u8* next);
+ void fn_800E2C18(void);
+ void fn_800E32E8(void);
+-void fn_800E33AC(void);
++void fn_800E33AC(struct MovieDecoder* decoder, MoviePlaneState* states, s32 skip, s32 frameType);
+ void fn_800E3860(void);
+ void fn_800E3E3C(void);
+ void fn_800E40E4(void);
+diff --git a/src/Unknown/gap_800DFDD4.c b/src/Unknown/gap_800DFDD4.c
+index a161d7b7..ede0f819 100644
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -209,8 +209,66 @@ void fn_800E32E8(void) {
+ }
+ 
+ // .text:0x800E33AC size:0x4B4
+-void fn_800E33AC(void) {
+-    return;
++void fn_800E33AC(struct MovieDecoder* decoder, MoviePlaneState* states, s32 skip, s32 frameType) {
++    MovieBlockSample* y = (MovieBlockSample*)states[0].rangeStart;
++    MovieBlockSample* u;
++    MovieBlockSample* v;
++    const u16* offsets;
++    s32 count, j, i;
++    MovieBitReader *modes, *runs;
++    u8 flags = (frameType << 5) | (skip << 4);
++    if (skip == 1) {
++        for (i = 0; i < 3; i++) {
++            MovieBlockSample* samples = (MovieBlockSample*)states[i].rangeStart;
++            offsets = decoder->planes[i].sampleOffsets;
++            count = decoder->planes[i].count;
++            for (j = 0; j < count; j++) samples[*offsets++].sample.mode = flags;
++        }
++        return;
++    }
++    offsets = decoder->planes[0].sampleOffsets;
++    count = decoder->planes[0].count;
++    modes = &decoder->motion[0];
++    runs = &decoder->motionRuns[0];
++    for (j = 0; j < count; j++) {
++        u16 at = *offsets++;
++        if (states[0].offset == 0) {
++            s16 mode = fn_800E0CC8(modes);
++            if (mode == 0) {
++                y[at].sample.mode = flags;
++                states[0].offset = fn_800E0CC8(runs);
++            } else {
++                y[at].sample.mode = flags | mode;
++            }
++        } else {
++            y[at].sample.mode = flags;
++            states[0].offset--;
++        }
++    }
++    offsets = decoder->planes[1].sampleOffsets;
++    count = decoder->planes[1].count;
++    u = (MovieBlockSample*)states[1].rangeStart;
++    v = (MovieBlockSample*)states[2].rangeStart;
++    modes = &decoder->motion[1];
++    runs = &decoder->motionRuns[1];
++    for (j = 0; j < count; j++) {
++        u16 at = *offsets++;
++        if (states[1].offset == 0) {
++            s16 mode = fn_800E0CC8(modes);
++            if (mode == 0) {
++                u[at].sample.mode = flags;
++                v[at].sample.mode = flags;
++                states[1].offset = fn_800E0CC8(runs);
++            } else {
++                u[at].sample.mode = flags | (mode & 15);
++                v[at].sample.mode = flags | ((mode >> 4) & 15);
++            }
++        } else {
++            u[at].sample.mode = flags;
++            v[at].sample.mode = flags;
++            states[1].offset--;
++        }
++    }
+ }
+ 
+ // .text:0x800E3860 size:0x5DC

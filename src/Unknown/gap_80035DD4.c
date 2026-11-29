@@ -1,4 +1,5 @@
 #include "Unknown/gap_80035DD4.h"
+#include "stl/math.h"
 
 // .text:0x80035DD4 size:0xFC
 // Index of the slot holding resource `resourceID` in lbl_8023D6C0, or -1 if none does.
@@ -168,7 +169,28 @@ void fn_800369DC(f32 zoom) {
 
 // .text:0x80036A3C size:0x24C
 void fn_80036A3C(void) {
-    return;
+    s32 orders[23];
+    s32 i;
+    C_MTXFrustum(lbl_801F8680, -0.175f, 0.175f, -0.25f, 0.25f, 1.0f, 512.0f);
+    for (i = 0; i < 23; i++) {
+        switch (i) {
+        case 12: orders[i] = 9; break;
+        case 11: orders[i] = 10; break;
+        case 10: case 13: case 14: orders[i] = 11; break;
+        case 0: orders[i] = 13; break;
+        default: orders[i] = 12; break;
+        }
+    }
+    fn_800B2854(lbl_801F86C0, 0x45000, lbl_801F8680, 0, 23, orders, 0);
+    fn_800B27A4(10);
+    for (i = 13; i < 23; i++) fn_800B0D38(i, 2);
+    for (i = 0; i < GAP80035DD4_RESOURCE_SLOT_COUNT; i++) lbl_8023D6C0[i] = -1;
+    lbl_803CBBE4 = 0;
+    lbl_803CBBE0 = 2.0f;
+    lbl_803CBBDC = 1280.0f;
+    memset((u8*)lbl_8039C3E0, 0, GAP80035DD4_RESOURCE_SLOT_COUNT * sizeof(*lbl_8039C3E0));
+    lbl_80366188.first = 0;
+    lbl_80366188.second = 0;
 }
 
 // .text:0x80036C88 size:0x3CC
@@ -182,8 +204,74 @@ void fn_80037054(void) {
 }
 
 // .text:0x8003731C size:0x44C
-void fn_8003731C(void) {
-    return;
+/* Accumulate the ground-contact force and torque at each end of the rod. */
+s32 fn_8003731C(Gap80035DD4Xform* body, const Gap80035DD4Contact* contact) {
+    Vec worldPoints[2], localPoints[2];
+    Vec contactVelocity, force, friction, previousForce;
+    union { Vec vector; f32 components[3]; } torque;
+    Vec surfaceOffset;
+    f32 spring = contact->spring / 100000.0f;
+    f32 damping = contact->damping / 100000.0f;
+    f32 maxForce = contact->maxForce / 100000.0f;
+    f32 minForce = contact->minForce / 100000.0f;
+    f32 minTorque = contact->minTorque / 100000.0f;
+    f32 maxPenetration = contact->maxPenetration / 100000.0f;
+    f32 frictionScale = contact->friction / 100000.0f;
+    f32 magnitude;
+    s32 i;
+    memcpy(&previousForce, &body->worldForce, sizeof(Vec));
+    memset(&body->worldForce, 0, sizeof(Vec));
+    memset(&body->force, 0, sizeof(Vec));
+    memset(&body->torque, 0, sizeof(Vec));
+    surfaceOffset.x = surfaceOffset.z = 0.0f;
+    surfaceOffset.y = -body->radius;
+    PSMTXMultVec(body->inv, &surfaceOffset, &surfaceOffset);
+    PSVECScale(&body->velocity, -body->damping, &force);
+    PSVECAdd(&body->worldForce, &force, &body->worldForce);
+    PSVECScale(&body->angularVelocity, -body->damping, &torque.vector);
+    torque.components[body->freeAxis] = 0.0f;
+    PSVECAdd(&body->torque, &torque.vector, &body->torque);
+    for (i = 2; i--;) {
+        PSVECAdd(i == 1 ? &body->endpoints[1] : &body->endpoints[0], &surfaceOffset, &localPoints[i]);
+        PSMTXMultVec(body->result, &localPoints[i], &worldPoints[i]);
+        memset(&force, 0, sizeof(Vec));
+        force.y = -worldPoints[i].y;
+        if (force.y >= 0.0f) {
+            if (maxPenetration && force.y > maxPenetration) {
+                force.y = maxPenetration;
+            }
+            PSVECCrossProduct(&localPoints[i], &body->angularVelocity, &contactVelocity);
+            PSMTXMultVec(body->rot, &contactVelocity, &contactVelocity);
+            PSVECAdd(&body->velocity, &contactVelocity, &contactVelocity);
+            force.y = spring * force.y + damping * -contactVelocity.y;
+            magnitude = FABS(force.y);
+            if (maxForce && magnitude > maxForce) {
+                force.y = maxForce * (force.y / magnitude);
+            } else if (magnitude < minForce) {
+                continue;
+            }
+            if (frictionScale) {
+                friction.x = -contactVelocity.x;
+                friction.y = 0.0f;
+                friction.z = -contactVelocity.z;
+                PSVECScale(&friction, frictionScale, &friction);
+                force.x += friction.x;
+                force.z += friction.z;
+            }
+            PSVECAdd(&body->worldForce, &force, &body->worldForce);
+            PSMTXMultVec(body->inv, &force, &force);
+            PSVECCrossProduct(&localPoints[i], &force, &torque.vector);
+            PSVECAdd(&body->torque, &torque.vector, &body->torque);
+        }
+    }
+    force.x = 0.0f;
+    force.y = -9.80665f * body->mass;
+    force.z = 0.0f;
+    PSVECAdd(&body->worldForce, &force, &body->worldForce);
+    if (PSVECMag(&body->torque) < minTorque) {
+        memset(&body->torque, 0, sizeof(Vec));
+    }
+    return 0;
 }
 
 // .text:0x80037768 size:0x1FC
@@ -250,8 +338,8 @@ void fn_80037B18(Gap80035DD4Xform* xf, Gap80035DD4Vec* force) {
     Gap80035DD4Vec world;
     Gap80035DD4Vec arm;
     Gap80035DD4Vec cross;
-    PSVECScale(&xf->accel, 1.0f, &arm);
-    PSVECAdd(&arm, &xf->vel, &arm);
+    PSVECScale(&xf->span, 1.0f, &arm);
+    PSVECAdd(&arm, &xf->endpoints[1], &arm);
     PSMTXMultVec(xf->inv, force, &world);
     PSVECAdd(&xf->force, &world, &xf->force);
     PSVECCrossProduct(&arm, &world, &cross);
@@ -264,8 +352,45 @@ void fn_80037BAC(void) {
 }
 
 // .text:0x8003819C size:0x220
-void fn_8003819C(void) {
-    return;
+/* Distribute the rod's weight and damping over eleven sample points. */
+void fn_8003819C(Gap80035DD4Xform* body) {
+    Vec arm;
+    Vec force;
+    Vec velocity;
+    Vec weight;
+    Vec torque;
+    s32 i;
+    force.x = 0.0f;
+    force.y = 9.80665f * body->mass;
+    force.z = 0.0f;
+    PSMTXMultVec(body->inv, &force, &force);
+    PSVECAdd(&body->force, &force, &body->force);
+    for (i = 0; i <= 10; i++) {
+        PSVECScale(&body->span, (f32)i / 10.0f, &arm);
+        PSVECAdd(&body->endpoints[1], &arm, &arm);
+        PSVECCrossProduct(&body->angularVelocity, &arm, &velocity);
+        PSVECAdd(&velocity, &body->localVelocity, &velocity);
+        PSVECScale(&velocity, body->damping, &force);
+        if (body->weightedStart && body->weightedEnd) {
+            weight.x = 0.0f;
+            weight.y = -9.80665f * body->mass / 20.0f;
+            weight.z = 0.0f;
+            if (i > 0 && i < 10) {
+                weight.y *= 2.0f;
+            }
+            PSMTXMultVec(body->inv, &weight, &weight);
+            PSVECAdd(&force, &weight, &force);
+        } else if ((body->weightedStart && i == 0) || (body->weightedEnd && i == 10)) {
+            weight.x = 0.0f;
+            weight.y = -9.80665f * body->mass;
+            weight.z = 0.0f;
+            PSMTXMultVec(body->inv, &weight, &weight);
+            PSVECAdd(&force, &weight, &force);
+        }
+        PSVECAdd(&body->force, &force, &body->force);
+        PSVECCrossProduct(&arm, &force, &torque);
+        PSVECAdd(&body->torque, &torque, &body->torque);
+    }
 }
 
 // .text:0x800383BC size:0x5C

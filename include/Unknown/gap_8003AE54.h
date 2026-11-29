@@ -24,16 +24,17 @@ typedef struct Gap8003AE54Task {
     /* 0x19 */ u8 unk19;
     /* 0x1A */ u8 unk1A;
     /* 0x1B */ u8 unk1B;
-    u8 _pad1C;
+    u8 result;
     /* 0x1D */ u8 unk1D;
-    u8 _pad1E;
+    u8 ready;
     /* 0x1F */ u8 unk1F;
     /* 0x20 */ u8 unk20;
     /* 0x21 */ u8 unk21;
 } Gap8003AE54Task;
 Gap8003AE54Task* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
 typedef struct Gap8003AE54Counter {
-    u8 _pad0[0x10];
+    u8 _pad0[0xC];
+    struct Gap8003AE54Counter* parent;
     /* 0x10 */ s16 unk10;
 } Gap8003AE54Counter;
 extern Gap8003AE54Counter* lbl_803CC1B8[2];
@@ -46,6 +47,7 @@ typedef union Gap8003AE54Words {
         s32 unk0;
         s32 unk4;
     } pairs[4]; /* one pair per task unk17 value */
+    u64 transfer[4];
 } Gap8003AE54Words;
 extern Gap8003AE54Words lbl_802D4AE0;
 
@@ -78,11 +80,24 @@ typedef struct Gap8003AE54Save {
 u16 fn_800ABB14(u8* data, s32 size);
 s32 fn_80040FE0(Gap8003AE54Save* save);
 typedef struct Gap8003AE54CardState {
-    u8 _pad0[0x54];
+    u8 _pad0[0x45], choice, _pad46[0xE];
     /* 0x54 */ u32 badBlocks; /* bit 0 header, bits 1..3 the challenge slots whose checksum failed */
 } Gap8003AE54CardState;
 extern Gap8003AE54CardState lbl_803C50E8;
 s32 fn_80041074(Gap8003AE54Save* save, s32 unused, u32 mask);
+/* Local view of the memory-card ports in gap_800A97D0.h. */
+typedef struct Gap8003AE54CardPorts {
+    struct { u8 _pad0[8]; s32 result; u8 _padC[0x1C]; } port[2];
+    s32 lastResult;
+    u8 status;
+} Gap8003AE54CardPorts;
+extern Gap8003AE54CardPorts lbl_803C7838;
+void fn_8000FE54(Gap8003AE54Counter* task);
+void fn_800B0A14_removeQueue(void);
+void fn_8004A34C(Gap8003AE54CardState* ui, u8 context, u8 message, s32 a, s32 b);
+u16 fn_8004157C(void);
+void fn_800415A0(u16 delay);
+void fn_800A9E34(u8 channel, u8 slot, u64 transfer);
 void fn_80041150(void);
 
 #endif // !__UNKNOWN_gap_8003AE54_H_

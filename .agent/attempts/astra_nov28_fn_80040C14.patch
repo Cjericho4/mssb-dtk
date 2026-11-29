@@ -1,0 +1,94 @@
+diff --git a/include/Unknown/gap_8003AE54.h b/include/Unknown/gap_8003AE54.h
+index 3f2d9d35..5d807c34 100644
+--- a/include/Unknown/gap_8003AE54.h
++++ b/include/Unknown/gap_8003AE54.h
+@@ -98,6 +98,16 @@ void fn_8004A34C(Gap8003AE54CardState* ui, u8 context, u8 message, s32 a, s32 b)
+ u16 fn_8004157C(void);
+ void fn_800415A0(u16 delay);
+ void fn_800A9E34(u8 channel, u8 slot, u64 transfer);
++typedef struct Gap8003AE54LoadParams {
++    const char* name;
++    Gap8003AE54Save* buffer;
++    s32 size;
++    u8 channel, slot, mode, _padF;
++    s32 (*validate)(Gap8003AE54Save*, s32, u32);
++    u32 sections, read;
++} Gap8003AE54LoadParams;
++extern char lbl_800E6910[];
++void fn_800AA930(Gap8003AE54LoadParams* params, u64 transfer);
+ void fn_80041150(void);
+ 
+ #endif // !__UNKNOWN_gap_8003AE54_H_
+diff --git a/src/Unknown/gap_8003AE54.c b/src/Unknown/gap_8003AE54.c
+index 35e83f84..4ebbea25 100644
+--- a/src/Unknown/gap_8003AE54.c
++++ b/src/Unknown/gap_8003AE54.c
+@@ -190,8 +190,67 @@ void fn_8004053C(void) {
+ }
+ 
+ // .text:0x80040C14 size:0x3CC
++static inline u32 requestedCardBlocks(u8 sections, u8 slot) {
++    u32 mask = 0;
++    if ((sections & 7) == 7) mask = 15;
++    else if (sections & 2) {
++        if (slot == 3) mask = 3;
++        else mask = 1 << (slot + 1);
++    }
++    return mask;
++}
++
+ void fn_80040C14(void) {
+-    return;
++    Gap8003AE54Task* task = (Gap8003AE54Task*)lbl_803CC1B8[0];
++    Gap8003AE54LoadParams load;
++    Gap8003AE54Save* save = (Gap8003AE54Save*)&lbl_802D4B00;
++    s32 i;
++    switch (cardPortStatus(lbl_803C7838.port[task->unk17].result)) {
++    case 0: case 4: task->unk1D = 1; break;
++    }
++    switch (task->unk14) {
++    case 0:
++        task->unk1D = 0;
++        load.channel = task->unk17;
++        load.slot = task->unk18;
++        load.buffer = save;
++        load.size = 0x10000;
++        load.name = lbl_800E6910;
++        load.mode = 0;
++        load.validate = fn_80041074;
++        load.sections = requestedCardBlocks(task->unk1B, task->unk20);
++        load.read = 1;
++        fn_800AA930(&load, lbl_802D4AE0.transfer[task->unk17]);
++        task->unk14++;
++        break;
++    case 1:
++        if (!lbl_803CC1B8[0]->unk10) break;
++        if (task->unk1D) task->result = 9;
++        else switch (lbl_803C7838.status) {
++        case 17: {
++            u32 mask = requestedCardBlocks(task->unk1B, task->unk20), errors = 0;
++            for (i = 0; i < 4; i++) {
++                u32 bit = 1 << i;
++                if (mask & bit) {
++                    if (i == 0) {
++                        if (save->unk46 != 0x5B4) errors |= bit;
++                    } else if (save->blocks[i-1].unk2 != 0x450C) errors |= bit;
++                }
++            }
++            if (errors == 0) task->result = 1;
++            else task->result = 4;
++            break;
++        }
++        case 0: task->result = 9; break;
++        case 16: task->result = 8; break;
++        case 11: task->result = 4; break;
++        case 3: task->result = 5; break;
++        default: task->result = 2; break;
++        }
++        task->unk14 = 2;
++        break;
++    case 2: finishCardTask(task->result); break;
++    }
+ }
+ 
+ // .text:0x80040FE0 size:0x94

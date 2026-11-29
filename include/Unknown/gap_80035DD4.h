@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_80035DD4_H_
 
 #include "mssbTypes.h"
+#include "stl/mem.h"
 #include "game/line_physics.h"
 #include "menus/menu_ui.h"
 typedef struct Gap80035DD4Request Gap80035DD4Request;
@@ -55,20 +56,27 @@ typedef union Gap80035DD4Query {
 } Gap80035DD4Query;
 u32 fn_8000CEF0(MenuUiSpriteBank* data, s32 sequence, s32 list, s32 frame, Gap80035DD4Query* out);
 typedef struct Gap80035DD4Xform {
-    u8 _pad0[0xC];
-    /* 0x0C */ Gap80035DD4Vec vel;
-    /* 0x18 */ Gap80035DD4Vec accel;
-    u8 _pad24[0x34];
+    /* 0x00 */ Vec endpoints[2];
+    /* 0x18 */ Vec span;
+    /* 0x24 */ f32 mass, inverseMass, radius;
+    /* 0x30 */ Vec inertia, inverseInertia;
+    /* 0x48 */ f32 stepLength;
+    /* 0x4C */ s32 steps;
+    /* 0x50 */ f32 damping, restitution;
     /* 0x58 */ f32 result[3][4];
     /* 0x88 */ f32 rot[3][4];
     /* 0xB8 */ f32 inv[3][4];
     /* 0xE8 */ f32 x, y, z;
     /* 0xF4 */ Gap80035DD4Quat quat;
-    u8 _pad104[0xC];
+    /* 0x104 */ Vec worldForce;
     /* 0x110 */ Gap80035DD4Vec force;
-    u8 _pad11C[0x18];
+    /* 0x11C */ Vec velocity, localVelocity;
     /* 0x134 */ Gap80035DD4Vec torque;
+    /* 0x140 */ Vec angularVelocity;
+    /* 0x14C */ u8 weightedEnd, weightedStart, freeAxis, _pad14F;
+    /* 0x150 */ f32 dt;
 } Gap80035DD4Xform;
+STATIC_ASSERT(sizeof(Gap80035DD4Xform) == 0x154);
 void PSMTXMultVec(f32 m[3][4], Gap80035DD4Vec* src, Gap80035DD4Vec* dst);
 void PSMTXQuat(f32 m[3][4], Gap80035DD4Quat* q);
 u32 PSMTXInverse(f32 src[3][4], f32 inv[3][4]);
@@ -79,7 +87,6 @@ extern u8 lbl_803CBCA2[6];
 extern u8 lbl_803CBCA1;
 extern s16 lbl_803CB818;
 extern s32 lbl_803CB820;
-u8* memset(u8* memory, s32 value, u32 size);
 extern f32 lbl_801F8640[4][4];
 void C_MTXFrustum(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
 void fn_800B0A14_removeQueue(void);
@@ -101,10 +108,21 @@ void fn_8003656C(Gap80035DD4Task* task, s32 pane, s32 layer, s32 sequence, s32 f
 void fn_8003664C(void);
 void fn_80036824(void);
 void fn_800369DC(f32 zoom);
+extern f32 lbl_801F8680[4][4], lbl_803CBBE0, lbl_803CBBDC;
+extern u8 lbl_801F86C0[], lbl_803CBBE4;
+typedef struct Gap80035DD4LayerCounts { u8 _pad0[0x84]; u32 first, second; } Gap80035DD4LayerCounts;
+extern Gap80035DD4LayerCounts lbl_80366188;
+void fn_800B2854(void* memory, s32 size, f32 projection[4][4], s32 type, s32 count, s32* orders, s32 flags);
+void fn_800B27A4(s32 index);
+void fn_800B0D38(s32 index, s32 mode);
 void fn_80036A3C(void);
 void fn_80036C88(void);
 void fn_80037054(void);
-void fn_8003731C(void);
+typedef struct Gap80035DD4Contact {
+    s32 spring, damping, _unk08, maxForce, minForce, minTorque;
+    s32 maxPenetration, maxAngularSpeed, friction;
+} Gap80035DD4Contact;
+s32 fn_8003731C(Gap80035DD4Xform* body, const Gap80035DD4Contact* contact);
 void fn_80037768(void);
 void fn_80037964(void);
 void fn_80037984(void);
@@ -150,7 +168,6 @@ typedef struct Gap80035DD4HugeAnim {
 } Gap80035DD4HugeAnim; /* view of hugeAnimStruct (UnknownHeaders.h) */
 extern Gap80035DD4SlotTask* lbl_803CC1B8; /* the queue task being run */
 void PSMTXCopy(f32 src[3][4], f32 dst[3][4]);
-void* memcpy(void* dst, const void* src, unsigned long n);
 void C_QUATMtx(Gap80035DD4Quat* out, f32 m[3][4]);
 BOOL getAnimRelatedCoordinates(s32 slot, s32 bone, Gap80035DD4Vec* out);
 u32 fn_80024D2C(struct Gap80035DD4KeyAnimation* animation);
@@ -158,7 +175,7 @@ extern Gap80035DD4HugeAnim g_hugeAnimStruct;
 void fn_80037AA0(void* unk18, s32 slotKind, s32 unk14, s32 unk3C, struct Gap80035DD4KeyAnimation* unk1C);
 void fn_80037B18(Gap80035DD4Xform* xf, Gap80035DD4Vec* force);
 void fn_80037BAC(void);
-void fn_8003819C(void);
+void fn_8003819C(Gap80035DD4Xform* body);
 f32 (*fn_800383BC(Gap80035DD4Xform* xf))[4];
 void fn_80038418(void* unk18, Gap80035DD4Vec* pos, Gap80035DD4Quat* quat, Gap80035DD4Vec* outPos, Gap80035DD4Quat* outQuat);
 void fn_800385F0(void);

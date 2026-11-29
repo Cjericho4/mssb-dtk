@@ -1,0 +1,73 @@
+fn_8004BAEC — Petey and Monty attachment and hand selection. Four repeated hand flag transfers explain the eight remaining instruction differences.
+Base: d2ceaf17
+
+diff --git a/include/Unknown/gap_80048BEC.h b/include/Unknown/gap_80048BEC.h
+--- a/include/Unknown/gap_80048BEC.h
++++ b/include/Unknown/gap_80048BEC.h
+@@ -256,7 +256,7 @@
+ void fn_8004B6EC(Gap80048BECObj* obj, struct Gap80048BECActor** actor);
+ s32 fn_8004B7B4(Gap80048BECObj* obj, struct Gap80048BECActor** actor);
+ void fn_8004B7F4(Gap80048BECObj* obj, struct Gap80048BECActor** model);
+-void fn_8004BAEC(void);
++void fn_8004BAEC(Gap80048BECObj* obj, struct Gap80048BECActor** model);
+ void fn_8001D180(s32 slotKind, s32 item, s32 attach); /* gap_8001B200.h */
+ void fn_800B2B74(struct Gap80048BECActor* actor, u16 boneIndex);
+ s32 fn_8004BD6C(Gap80048BECObj* obj, struct Gap80048BECActor** actor);
+diff --git a/src/Unknown/gap_80048BEC.c b/src/Unknown/gap_80048BEC.c
+--- a/src/Unknown/gap_80048BEC.c
++++ b/src/Unknown/gap_80048BEC.c
+@@ -762,8 +762,50 @@
+ }
+
+ // .text:0x8004BAEC size:0x280
+-void fn_8004BAEC(void) {
+-    return;
++/* Update the hand attachments for the two character cases dispatched by fn_80011468. */
++void fn_8004BAEC(Gap80048BECObj* obj, struct Gap80048BECActor** model) {
++    s32 pair;
++    s32 first;
++    Gap80048BECKeyAnimation* animations[2];
++    u16 items[2];
++    if (obj == NULL) return;
++    fn_8001D180(obj->slotKind, 0, 0);
++    fn_8001D180(obj->slotKind, 1, 0);
++    /* fn_80011468 calls this handler only for Petey and Monty. */
++    switch (obj->id) {
++    case CHAR_ID_PETEY: pair = 0; break;
++    case CHAR_ID_MONTY: pair = 3; break;
++    }
++    if ((obj->animation >= 0x69 && obj->animation < 0x75) || obj->animation == -1) {
++        fn_8001D180(obj->slotKind, lbl_800FC388[pair][0], 0);
++        fn_8001D180(obj->slotKind, lbl_800FC388[pair][1], 0);
++        return;
++    }
++    if (obj->handBank != NULL) {
++        if (g_d_GameSettings.mode == 6 || g_d_GameSettings.mode == 7) {
++            if (obj->batting) first = obj->battingHand == 0;
++            else first = obj->fieldingHand == 0;
++        } else {
++            if (obj->slotKind >= 9) first = obj->battingHand == 0;
++            else first = obj->fieldingHand == 0;
++        }
++        animations[first] = obj->handBank->channels[0].state.enabled
++            ? (Gap80048BECKeyAnimation*)&obj->handBank->channels[0] : NULL;
++        animations[!first] = obj->handBank->channels[1].state.enabled
++            ? (Gap80048BECKeyAnimation*)&obj->handBank->channels[1] : NULL;
++        items[first] = lbl_800FC388[pair][0];
++        items[!first] = lbl_800FC388[pair][1];
++        for (pair = 0; pair < 2; pair++) {
++            u32 flags;
++            if (animations[pair] != NULL) flags = fn_80024D2C(animations[pair]);
++            else flags = 0;
++            if ((flags & 0x20000000) && (obj->fielding || obj->batting)) {
++                fn_8001D180(obj->slotKind, items[pair], 1);
++            } else {
++                fn_8001D180(obj->slotKind, items[pair], 0);
++            }
++        }
++    }
+ }
+
+ // .text:0x8004BD6C size:0x144
+
+End of draft.

@@ -1,0 +1,92 @@
+diff --git a/include/Unknown/gap_8000B9C8.h b/include/Unknown/gap_8000B9C8.h
+index 3ef72ff6..20637872 100644
+--- a/include/Unknown/gap_8000B9C8.h
++++ b/include/Unknown/gap_8000B9C8.h
+@@ -39,13 +39,18 @@ extern u8 lbl_803CBBC0;
+ extern u8 lbl_803CB760[8];
+ void fn_800A7D4C(s32 index, Gap8000B9C8PoolNode* node);
+ 
++/* Each recursive sprite sequence appends a four-byte path entry. */
++typedef struct MenuUiRenderPath {
++    s16 sequence;
++    s16 layer;
++} MenuUiRenderPath;
+ void fn_8000B9C8(MenuUiSpriteBank* bank);
+-void fn_8000BA3C(void);
+-void fn_8000C194(void);
++s32 fn_8000BA3C(u32* frame, MenuUiSpriteBank* bank, s32 sequence, Mtx transform, s32 mode, u32 color, u16** frameData, MenuUiRenderPath* path);
++s32 fn_8000C194(u32* frame, MenuUiSpriteBank* bank, s32 sequence, Mtx transform, s32 mode, u32 color, u16** frameData, void* textures);
+ void fn_8000CC4C(MenuUiSpriteBank* bank, MenuUiFrameList* list, void* value, u32 offset, u32 size);
+ u32 fn_8000CEF0(MenuUiSpriteBank* data, s32 sequence, s32 list, s32 frame, Gap80035DD4Query* out);
+-void fn_8000D164(void);
+-void fn_8000D838(void);
++s32 fn_8000D164(u32* frame, MenuUiSpriteBank* bank, s32 sequence, Mtx transform, s32 mode, u32 color, u16** frameData, void* textures);
++s32 fn_8000D838(u32* frame, MenuUiSpriteBank* bank, s32 sequence, Mtx transform, s32 mode, u32 color, u16** frameData, void* textures);
+ void fn_8000D8A4(void);
+ void fn_8000DC9C(void);
+ void fn_8000E030(void);
+diff --git a/src/Unknown/gap_8000B9C8.c b/src/Unknown/gap_8000B9C8.c
+index b74fa919..2b8e75b4 100644
+--- a/src/Unknown/gap_8000B9C8.c
++++ b/src/Unknown/gap_8000B9C8.c
+@@ -28,14 +28,20 @@ void fn_8000B9C8(MenuUiSpriteBank* bank) {
+ }
+ 
+ // .text:0x8000BA3C size:0x758
+-void fn_8000BA3C(void) {
+-    return;
++/* FAKEMATCH: keep the call to this unresolved renderer visible to the compiler. */
++#pragma dont_inline on
++s32 fn_8000BA3C(u32* frame, MenuUiSpriteBank* bank, s32 sequence, Mtx transform, s32 mode, u32 color, u16** frameData, MenuUiRenderPath* path) {
++    return 0;
+ }
++#pragma dont_inline reset
+ 
+ // .text:0x8000C194 size:0xAB8
+-void fn_8000C194(void) {
+-    return;
++/* FAKEMATCH: keep the call to this unresolved renderer visible to the compiler. */
++#pragma dont_inline on
++s32 fn_8000C194(u32* frame, MenuUiSpriteBank* bank, s32 sequence, Mtx transform, s32 mode, u32 color, u16** frameData, void* textures) {
++    return 0;
+ }
++#pragma dont_inline reset
+ 
+ // .text:0x8000CC4C size:0x2A4
+ void fn_8000CC4C(MenuUiSpriteBank* bank, MenuUiFrameList* list, void* value, u32 offset, u32 size) {
+@@ -146,13 +152,31 @@ u32 fn_8000CEF0(MenuUiSpriteBank* data, s32 sequence, s32 list, s32 frame, Gap80
+ }
+ 
+ // .text:0x8000D164 size:0x6D4
+-void fn_8000D164(void) {
+-    return;
++/* FAKEMATCH: keep the call to this unresolved renderer visible to the compiler. */
++#pragma dont_inline on
++s32 fn_8000D164(u32* frame, MenuUiSpriteBank* bank, s32 sequence, Mtx transform, s32 mode, u32 color, u16** frameData, void* textures) {
++    return 0;
+ }
++#pragma dont_inline reset
+ 
+ // .text:0x8000D838 size:0x6C
+-void fn_8000D838(void) {
+-    return;
++/* Choose the sprite renderer for this bank and initialize the nested sequence path. */
++s32 fn_8000D838(u32* frame, MenuUiSpriteBank* bank, s32 sequence, Mtx transform, s32 mode, u32 color, u16** frameData, void* textures) {
++    MenuUiRenderPath path[30];
++    MenuUiSequence* selected;
++    u32 recordOffset;
++    if (bank->flags == 0) {
++        return fn_8000D164(frame, bank, sequence, transform, mode, color, frameData, textures);
++    }
++    /* Each record address is based at the start of the whole sequence table. */
++    recordOffset = sequence * sizeof(selected) + 2 * sizeof(u32);
++    selected = *(MenuUiSequence**)(recordOffset + (u32)bank->sequences);
++    if (selected->flagsAndListCount & 0x80000000) {
++        path[0].sequence = -1;
++        path[0].layer = 0;
++        return fn_8000BA3C(frame, bank, sequence, transform, mode, color, frameData, &path[1]);
++    }
++    return fn_8000C194(frame, bank, sequence, transform, mode, color, frameData, textures);
+ }
+ 
+ // .text:0x8000D8A4 size:0x3F8

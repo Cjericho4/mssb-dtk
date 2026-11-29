@@ -13,43 +13,32 @@ typedef struct Rep0138Model {
 extern GXCullMode lbl_1_data_8C4;
 #include "Dolphin/mtx.h"
 typedef struct Rep0138Light Rep0138Light;
-extern Rep0138Light* lbl_1_data_848[4];
+extern Rep0138Light* lbl_1_data_848[3];
 void LITXForm(Rep0138Light* light, Mtx view);
 #include "Dolphin/GX/GXFrameBuffer.h"
 #include "Dolphin/GX/GXTev.h"
+#include "Dolphin/GX/GXTexture.h"
 
-typedef struct Rep0138UnkC4 {
-    /* 0x000 */ s32 cullNone;
-    /* 0x004 */ u8 _pad4[0x218];
-} Rep0138UnkC4;
-extern Rep0138UnkC4 lbl_1_bss_C4;
+extern s32 lbl_1_bss_C4; /* disable face culling when set */
 extern GXColor lbl_1_data_858;
 void SetFogNoneAgain(void);
 
 void fn_1_4E98(void);
 void fn_1_54E0(Mtx view);
 void fn_1_5540(void);
-void fn_1_5544(void);
+void fn_1_5544(GXTevStageID stage, GXIndTexStageID indirectStage, GXIndTexMtxID matrix,
+               GXTexCoordID coords, GXTexMapID texture);
 void fn_1_5698(void);
 void fn_1_5924(void);
 void fn_1_5AC0(u16* pixels,s32 width,s32 height,f32 scale);
 void fn_1_6050(u16* pixels, s32 width, s32 height, f32 scale);
-#include "Dolphin/GX/GXTexture.h"
-typedef struct ChallengeMipSettings {
-    u8 _pad0[0x778];
-    u8 levels;
-    u8 _pad779[3];
-    f32 scales[4];
-    f32 bias;
-    s32 filter;
-} ChallengeMipSettings;
-extern ChallengeMipSettings lbl_1_data_2A8;
+
 void fn_1_6578(GXTexObj* texture, u16* pixels, s32 width, s32 height);
 typedef struct ChallengeModelPose {
     u32 flags;
     void (*draw)(Rep0138Model*);
     Mtx transform;
-    u8 _pad38[0x30];
+    Mtx view;
     struct ActLayout* layout;
 } ChallengeModelPose;
 #include "challenge/gap_4DD8.h"
@@ -60,7 +49,10 @@ typedef struct ChallengePreviewState {
     u8 _pad32[0x1A];
     Vec position;
     struct TextureHeader* textures;
-    ChallengeModelPose poses[4];
+    union {
+        ChallengeModelPose poses[4];
+        struct { ChallengeModelPose primary[2], secondary[2]; };
+    };
     GDCurrentDL displayList;
     u16* pixels;
     u32 displayListSize;
@@ -77,12 +69,14 @@ typedef struct ChallengePreviewState {
     s16 selection;
     s8 mode;
     s8 option;
-    u8 _pad232[2];
+    u8 menuOpen;
+    s8 menuIndex;
     u8 active;
-    u8 _pad235[3];
+    s8 runAction;
+    u8 _pad236[2];
     s8 showMeshes;
     s8 showBounds;
-    u8 _pad23A[2];
+    u16 angle;
     s8 fogSelection;
     u8 _pad23D[3];
 } ChallengePreviewState;
@@ -122,7 +116,7 @@ void fn_1_78E4(void);
 void fn_1_7960(void);
 void fn_1_7E04(f32 scale);
 void C_MTXFrustum(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
-void fn_800B806C(s32 index, f32 t, f32 b, f32 l, f32 r, f32 nearZ, f32 farZ, f32 scale);
+#include "C3/frustum.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "challenge/challenge.h"
 extern u8 lbl_1_bss_C2;

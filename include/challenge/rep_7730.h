@@ -68,7 +68,7 @@ void fn_1_1E28C(void);
 s16 fn_1_1E290(s16 selected, u16 held, u16 unused, u16 pressed);
 void fn_1_1E5D0(Rep7730Unk6BF4* arg0);
 void fn_1_1E8C0(s32 arg);
-void fn_1_1E90C(void);
+s16 fn_1_1E90C(s16 selected, u16 buttons, u16 held, u16 pressed);
 void fn_1_1EFF4(void);
 void fn_1_1F05C(void);
 void fn_800385F0(Rep7730Unk6BF4* camera, f32 a, f32 b, f32 c, f32 d);
@@ -106,28 +106,31 @@ typedef struct ChallengeTextureStages {
 void fn_1_20640(ChallengeTextureStages* stages, u32* indices);
 void fn_1_207D4(void);
 void fn_1_20890(void);
-void fn_1_20950(void);
+#include "game/line_physics.h"
+void fn_1_20950(ChallengeLinePoint* points, s32 count, Mtx view);
 void fn_1_20BD8(void);
 void fn_1_20DC8(void);
 void fn_1_20E00(DrawingSceneStruct* scene);
 void fn_1_20F8C(void);
 #include "Dolphin/GX/GXFifo.h"
 void fn_1_21040(void);
-void fn_1_21180(void);
 typedef struct ChallengeLineScene {
-    u8 _pad0[0x21];
-    u8 count;
+    u8 _pad0[0x18];
+    f32 mass, extent;
+    u8 steps, count;
     u8 showFlat;
-    u8 _pad23;
+    u8 pinEnd;
     u8 showCurve;
+    u8 selected;
 } ChallengeLineScene;
+void fn_1_21180(ChallengeLineScene* scene);
 void fn_1_21298(ChallengeLineScene* scene);
 void fn_1_21408(void);
 void fn_1_21CE8(void);
 void fn_1_225B8(void);
 void fn_1_22644(void);
 void fn_1_22874(void);
-void fn_1_22DF4(void);
+void fn_1_22DF4(ChallengeLineScene* scene);
 void fn_1_22F4C(void);
 void fn_1_23098(void);
 void fn_1_23804(s32 unusedA, s32 unusedB, s32 columns, s32 rows);

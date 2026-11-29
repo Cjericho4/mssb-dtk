@@ -1,0 +1,131 @@
+challengeStarMenu — Move between the nine lineup slots and the mission's star cells, including both focus levels and their sound cues. Only two register assignments in the rightward cell-wrap case differ (nine instructions); native score 99.86%.
+Base: 27383804
+
+diff --git a/src/Unknown/gap_80042D38.c b/src/Unknown/gap_80042D38.c
+--- a/src/Unknown/gap_80042D38.c
++++ b/src/Unknown/gap_80042D38.c
+@@ -29,8 +29,121 @@
+ }
+
+ // .text:0x80042DE8 size:0x5A4
++/* Move through the challenge lineup and its star grid and handle the confirmation buttons. */
+ void challengeStarMenu(void) {
+-    return;
++    StarMenuInput input;
++    u8 singleRow = 0;
++    memset(&input, 0, sizeof(input));
++    if (lbl_803297E0.challengeEvent != 0) return;
++    input.held = lbl_803297E0.input[lbl_8034E9A0.port].held;
++    input.pressed = lbl_803297E0.input[lbl_8034E9A0.port].pressed;
++    input.directions = lbl_803297E0.input[lbl_8034E9A0.port].directions;
++    if (starMissionCompletionTracker[lbl_803297E0.mission].layout == 3) singleRow = 1;
++    if (input.directions & 8) {
++        if (lbl_803297E0.pickingStar) {
++            if (!singleRow) {
++                lbl_803297E0.oldCell = lbl_803297E0.cell;
++                lbl_803297E0.cell -= ((s32)((u32)lbl_803297E0.cellCount >> 1));
++                if (lbl_803297E0.cell < 0) lbl_803297E0.cell += lbl_803297E0.cellCount;
++                if (lbl_803297E0.oldCell != lbl_803297E0.cell) {
++                    lbl_803297E0.challengeEvent = 4;
++                    sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
++                }
++            }
++        } else {
++            lbl_803297E0.oldSlot = lbl_803297E0.slot;
++            lbl_803297E0.slot--;
++            if (lbl_803297E0.slot < 0) lbl_803297E0.slot = 8;
++            if (lbl_803297E0.oldSlot != lbl_803297E0.slot) {
++                lbl_803297E0.challengeEvent = 3;
++                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
++            }
++        }
++    } else if (input.directions & 4) {
++        if (lbl_803297E0.pickingStar) {
++            if (!singleRow) {
++                lbl_803297E0.oldCell = lbl_803297E0.cell;
++                lbl_803297E0.cell += ((s32)((u32)lbl_803297E0.cellCount >> 1));
++                {
++                        s32 next = lbl_803297E0.cell;
++                        if (next >= lbl_803297E0.cellCount) lbl_803297E0.cell = next - lbl_803297E0.cellCount;
++                    }
++                if (lbl_803297E0.oldCell != lbl_803297E0.cell) {
++                    lbl_803297E0.challengeEvent = 4;
++                    sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
++                }
++            }
++        } else {
++            lbl_803297E0.oldSlot = lbl_803297E0.slot;
++            lbl_803297E0.slot++;
++            if (lbl_803297E0.slot == 9) lbl_803297E0.slot = 0;
++            if (lbl_803297E0.oldSlot != lbl_803297E0.slot) {
++                lbl_803297E0.challengeEvent = 3;
++                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
++            }
++        }
++    } else if (input.directions & 1) {
++        if (lbl_803297E0.pickingStar) {
++            if (!singleRow) {
++                lbl_803297E0.oldCell = lbl_803297E0.cell;
++                lbl_803297E0.cell--;
++                if (lbl_803297E0.cell < 0 && lbl_803297E0.cell < ((s32)((u32)lbl_803297E0.cellCount >> 1))) {
++                    lbl_803297E0.cell = ((s32)((u32)lbl_803297E0.cellCount >> 1)) - 1;
++                } else if (lbl_803297E0.cell < ((s32)((u32)lbl_803297E0.cellCount >> 1)) && lbl_803297E0.cell >= ((s32)((u32)lbl_803297E0.cellCount >> 1)) - 1) {
++                    lbl_803297E0.cell = lbl_803297E0.cellCount - 1;
++                }
++            } else {
++                lbl_803297E0.oldCell = lbl_803297E0.cell;
++                lbl_803297E0.cell--;
++                if (lbl_803297E0.cell < 0) lbl_803297E0.cell = lbl_803297E0.cellCount - 1;
++            }
++            if (lbl_803297E0.oldCell != lbl_803297E0.cell) {
++                lbl_803297E0.challengeEvent = 4;
++                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
++            }
++        }
++    } else if (input.directions & 2) {
++        if (lbl_803297E0.pickingStar) {
++            if (!singleRow) {
++                lbl_803297E0.oldCell = lbl_803297E0.cell;
++                lbl_803297E0.cell++;
++                if (lbl_803297E0.cell > ((s32)((u32)lbl_803297E0.cellCount >> 1)) - 1 && lbl_803297E0.cell <= ((s32)((u32)lbl_803297E0.cellCount >> 1))) {
++                    lbl_803297E0.cell = 0;
++                } else if (lbl_803297E0.cell > lbl_803297E0.cellCount - 1 && lbl_803297E0.cell >= ((s32)((u32)lbl_803297E0.cellCount >> 1))) {
++                    lbl_803297E0.cell = ((s32)((u32)lbl_803297E0.cellCount >> 1));
++                }
++            } else {
++                lbl_803297E0.oldCell = lbl_803297E0.cell;
++                lbl_803297E0.cell++;
++                if (lbl_803297E0.cell == lbl_803297E0.cellCount) lbl_803297E0.cell = 0;
++            }
++            if (lbl_803297E0.oldCell != lbl_803297E0.cell) {
++                lbl_803297E0.challengeEvent = 4;
++                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
++            }
++        }
++    } else if (input.pressed & 0x100) {
++        if (!lbl_803297E0.pickingStar) {
++            lbl_803297E0.pickingStar ^= 1;
++            lbl_803297E0.challengeEvent = 5;
++            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
++        }
++    } else if (input.pressed & 0x200) {
++        if (!lbl_803297E0.pickingStar) {
++            lbl_803297E0.challengeEvent = 2;
++            lbl_803297E0.oldCell = 0;
++            lbl_803297E0.cell = 0;
++            lbl_803297E0.oldSlot = 0;
++            lbl_803297E0.slot = 0;
++            lbl_803297E0.selection = 10;
++        } else {
++            lbl_803297E0.pickingStar ^= 1;
++            lbl_803297E0.oldCell = 0;
++            lbl_803297E0.cell = 0;
++            lbl_803297E0.challengeEvent = 6;
++        }
++        sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
++    }
+ }
+
+ // .text:0x8004338C size:0x4F4
+
+End of draft.

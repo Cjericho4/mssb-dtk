@@ -1,0 +1,123 @@
+diff --git a/include/Unknown/gap_80027918.h b/include/Unknown/gap_80027918.h
+index 8140df74..9236221a 100644
+--- a/include/Unknown/gap_80027918.h
++++ b/include/Unknown/gap_80027918.h
+@@ -111,14 +111,14 @@ void fn_8002955C(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Effe
+ void fn_800297F0(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params);
+ void fn_80029CC8(void);
+ void fn_8002A1CC(void);
+-void fn_8002A85C(void);
+-void fn_8002AC68(void);
+-void fn_8002B014(void);
++u8 fn_8002A85C(Gap80032038Obj* obj, Gap80032038Chain* particle);
++u8 fn_8002AC68(Gap80032038Obj* obj, Gap80032038Chain* particle);
+ typedef struct Gap80027918DoubleEmitter {
+     Gap80032038Obj obj;
+     Gap80032038Chain* billboards;
+     u16 billboardCount;
+ } Gap80027918DoubleEmitter;
++BOOL fn_8002B014(Gap80027918DoubleEmitter* emitter);
+ typedef struct Gap80027918RingParams {
+     s32 resource, texture, count, lifetime, transition;
+     f32 height[3], width[3];
+diff --git a/src/Unknown/gap_80027918.c b/src/Unknown/gap_80027918.c
+index ec69ba81..fc817839 100644
+--- a/src/Unknown/gap_80027918.c
++++ b/src/Unknown/gap_80027918.c
+@@ -85,20 +85,82 @@ void fn_8002A1CC(void) {
+ }
+ 
+ // .text:0x8002A85C size:0x40C
+-void fn_8002A85C(void) {
+-    return;
++/* The sprite draw routine stays out of line here. */
++#pragma dont_inline on
++u8 fn_8002A85C(Gap80032038Obj* obj, Gap80032038Chain* particle) {
++    return 0;
+ }
++#pragma dont_inline reset
+ 
+ // .text:0x8002AC68 size:0x3AC
+-void fn_8002AC68(void) {
+-    return;
++/* The sprite draw routine stays out of line here. */
++#pragma dont_inline on
++u8 fn_8002AC68(Gap80032038Obj* obj, Gap80032038Chain* particle) {
++    return 0;
+ }
++#pragma dont_inline reset
+ 
+ // .text:0x8002B014 size:0x3EC
+-void fn_8002B014(void) {
++static inline void drawRingChain(Gap80027918DoubleEmitter* emitter, BOOL floor, s32* alive) {
++    Gap80032038Chain* particle;
++    Gap80032038Chain** head = floor ? &emitter->obj.chain : &emitter->billboards;
++    Gap80032038Chain** next;
++    Gap80032038Chain* retired = NULL;
++    Gap80032038Chain* last = NULL;
++    s32 count = floor ? emitter->obj.count : emitter->billboardCount;
++
++    if (!count) return;
++    particle = (Gap80032038Chain*)fn_80031F34((Gap80027918Item*)*head, count);
++    *head = particle;
++    next = head;
++    do {
++        if (particle->unk4A != 0) {
++            if (particle->unk48 <= 0) {
++                if (floor ? fn_8002AC68(&emitter->obj, particle) : fn_8002A85C(&emitter->obj, particle)) {
++                    *next = particle->next;
++                    if (last != NULL) last->next = particle;
++                    else retired = particle;
++                    last = particle;
++                    particle->next = NULL;
++                    if (floor) emitter->obj.count--;
++                    else emitter->billboardCount--;
++                } else {
++                    next = &particle->next;
++                    (*alive)++;
++                }
++            } else {
++                particle->unk48--;
++                next = &particle->next;
++                (*alive)++;
++            }
++        }
++        particle = *next;
++    } while (particle != NULL);
++
++    if (retired != NULL) {
++        particle = retired;
++        do {
++            particle->visible = 0;
++            particle->unk48 = 0;
++            particle = particle->next;
++        } while (particle != NULL);
++        last = retired;
++        while (last != NULL && last->next != NULL) last = last->next;
++        if (last != NULL) {
++            last->next = lbl_803CBC74;
++            lbl_803CBC74 = retired;
++        }
++    }
+     return;
+ }
+ 
++BOOL fn_8002B014(Gap80027918DoubleEmitter* emitter) {
++    s32 alive = 0;
++    drawRingChain(emitter, TRUE, &alive);
++    drawRingChain(emitter, FALSE, &alive);
++    return alive == 0;
++}
++
+ // .text:0x8002B400 size:0x3F8
+ /* The original ring initializer stays out of line at this call site. */
+ #pragma dont_inline on
+@@ -149,7 +211,7 @@ void fn_8002B7F8(Gap80027918Vec* position, Gap80027918RingParams* params, u8 use
+         }
+         existing->billboardCount += batch->billboardCount;
+     } else {
+-        batch = (Gap80027918DoubleEmitter*)createParticleObject(fn_8002B014, 128, 0, params->floorCount, TRUE, 14);
++        batch = (Gap80027918DoubleEmitter*)createParticleObject((void (*)(void))fn_8002B014, 128, 0, params->floorCount, TRUE, 14);
+         if (batch == NULL) return;
+         batch->obj.resource = params->resource;
+         if (useBillboards) {

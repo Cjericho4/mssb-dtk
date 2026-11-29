@@ -4,10 +4,47 @@
 #include "Dolphin/ppcarch.h"
 #include "stl/string.h"
 #include "game/line_physics.h"
-extern ChallengeLinePoint lbl_1_bss_6FE0[];
 extern u32 lbl_1_data_104DC[6];
-extern GXTexObj lbl_1_bss_6EA4[];
-extern GXTlutObj lbl_1_bss_6E44[];
+
+typedef struct ChallengeWaveCamera {
+    Mtx view;
+    u16 pitch, yaw;
+    f32 strafe, forward;
+    Vec target, eye;
+    u8 _pad54[0x34];
+} ChallengeWaveCamera;
+/* C tentative definitions are emitted in first-use order by MWCC.
+ * Keep the original BSS addresses by emitting these objects at their definitions. */
+#pragma cplusplus on
+#pragma pool_data on
+#pragma force_active on
+
+u32 lbl_1_bss_6BD8;
+u32 lbl_1_bss_6BDC;
+struct StadiumAnimTable* lbl_1_bss_6BE0;
+Rep7730Values lbl_1_bss_6BE4;
+Rep7730Unk6BF4 lbl_1_bss_6BF4;
+Rep7978Camera lbl_1_bss_6D48;
+static u32 previewPaletteNames[8];
+GXTlutObj lbl_1_bss_6E44[8];
+GXTexObj lbl_1_bss_6EA4[8];
+struct Gap800BD3A0Light* lbl_1_bss_6FA4;
+static Vec ropeEndPosition;
+static u32 ropeEndPadding;
+Gap80035DD4Physics lbl_1_bss_6FB8;
+ChallengeLinePoint lbl_1_bss_6FE0[20];
+f32 lbl_1_bss_74E0[128];
+f32 lbl_1_bss_76E0[8192];
+Vec lbl_1_bss_F6E0[160][112];
+ChallengeWaveCamera lbl_1_bss_43EE0;
+ChallengeLinePoint lbl_1_bss_43F68[100];
+Gap80035DD4Physics lbl_1_bss_45868;
+static u8 springWorkspace[0x1780];
+Mtx44 lbl_1_bss_47010;
+
+#pragma force_active reset
+#pragma pool_data off
+#pragma cplusplus off
 
 // .text:0x0001D694 size:0x2B0
 void fn_1_1D694(void) {
@@ -279,17 +316,21 @@ void fn_1_1E5D0(Rep7730Unk6BF4* camera) {
 }
 
 // .text:0x0001E8C0 size:0x4C
-void fn_1_1E8C0(s32 arg) {
+static inline void drawSelectedPreview(s32 arg) {
     lbl_1_data_1066C[((ChallengeScene*)lbl_803CC1B8)->mode28]((s16)(arg - 8));
 }
 
+void fn_1_1E8C0(s32 arg) {
+    drawSelectedPreview(arg);
+}
+
 // .text:0x0001E90C size:0x6E8
-void fn_1_1E90C(void) {
-    return;
+s16 fn_1_1E90C(s16 selected, u16 buttons, u16 held, u16 pressed) {
+    return selected;
 }
 
 // .text:0x0001EFF4 size:0x68
-void fn_1_1EFF4(void) {
+static inline void drawPhysicsPreview(void) {
     fn_1_272DC(&lbl_1_bss_6D48, 0);
     fn_1_AF4(0x14, 0x14, 1.0f);
     if (((ChallengeScene*)lbl_803CC1B8)->flags2C & 2) {
@@ -297,10 +338,49 @@ void fn_1_1EFF4(void) {
     }
 }
 
-// .text:0x0001F05C size:0x1E0
-void fn_1_1F05C(void) {
-    return;
+void fn_1_1EFF4(void) {
+    drawPhysicsPreview();
 }
+
+// .text:0x0001F05C size:0x1E0
+void fn_80037BAC(Rep7730Unk6BF4* camera);
+
+#pragma pool_data on
+void fn_1_1F05C(void) {
+    if (((ChallengeScene*)lbl_803CC1B8)->flags2C & 1) {
+        lbl_803CC1B8->loadingState =
+            fn_1_1E90C(lbl_803CC1B8->loadingState, lbl_803C77B8.buttons, lbl_803C77B8.held, lbl_803C77B8.pressed);
+    } else {
+        fn_1_26D28(&lbl_1_bss_6D48, lbl_803C77B8.buttons, lbl_803C77B8.held, lbl_803C77B8.pressed, &lbl_803C77B8.axes);
+    }
+    if (lbl_803C77B8.held & 0x200) {
+        if (((ChallengeScene*)lbl_803CC1B8)->flags2C & 1)
+            lbl_803CC1B8->aFunctionPointer = fn_1_24778;
+        else
+            ((ChallengeScene*)lbl_803CC1B8)->flags2C ^= 1;
+    } else if (lbl_803C77B8.held & 0x1000) {
+        ((ChallengeScene*)lbl_803CC1B8)->flags2C ^= 1;
+    }
+    fn_1_27330(&lbl_1_bss_6D48);
+    switch (((ChallengeScene*)lbl_803CC1B8)->mode28) {
+    case 0:
+        if (((ChallengeScene*)lbl_803CC1B8)->flags2C & 4) {
+            Vec position;
+            ((ChallengeScene*)lbl_803CC1B8)->flags2C ^= 4;
+            position.x = lbl_1_bss_6BE4.value4;
+            position.y = lbl_1_bss_6BE4.value8;
+            position.z = lbl_1_bss_6BE4.valueC;
+            fn_80037B18(&lbl_1_bss_6BF4, &position, lbl_1_bss_6BE4.value0);
+        }
+        fn_80037BAC(&lbl_1_bss_6BF4);
+        break;
+    }
+    if (((ChallengeScene*)lbl_803CC1B8)->flags2C & 1) {
+        drawSelectedPreview(lbl_803CC1B8->loadingState);
+    }
+    drawPhysicsPreview();
+}
+#pragma pool_data off
 
 // .text:0x0001F23C size:0x9C
 void fn_1_1F23C(Rep7730Unk6BF4* camera) {
@@ -463,13 +543,6 @@ typedef struct ChallengeTextureLoadScene {
     u8 _pad1C[5];
     u8 phase;
 } ChallengeTextureLoadScene;
-typedef struct ChallengeTexturePool {
-    u8 _pad0[0x24C];
-    u32 names[8];
-    GXTlutObj palettes[8];
-    GXTexObj textures[8];
-} ChallengeTexturePool;
-extern ChallengeTexturePool lbl_1_bss_6BD8;
 extern CompressedDiskRead lbl_1_data_10518;
 static inline u8 initializePreviewTexture(StaC4TexDesc* desc, GXTexObj* texture, GXTlutObj* palette, u32 paletteName) {
     GXBool mipmap = desc->minLOD != desc->maxLOD;
@@ -492,8 +565,8 @@ typedef struct ChallengeTextureIndices {
 extern const ChallengeTextureIndices lbl_1_rodata_77B4;
 
 /* Initialize the eight preview texture layers and their palettes. */
+#pragma pool_data on
 void fn_1_2004C(void) {
-    ChallengeTexturePool* pool = &lbl_1_bss_6BD8;
     u32 indices[9];
     u32* names;
     u32* index;
@@ -523,10 +596,10 @@ void fn_1_2004C(void) {
         }
         scene->texture = (ChallengeTextureArchive*)((u8*)scene->file + scene->file->textureOffset);
         convertTextureHeader((Gap8000B9C8Texture*)scene->texture);
-        names = pool->names;
+        names = previewPaletteNames;
         index = indices;
-        textures = pool->textures;
-        palettes = pool->palettes;
+        textures = lbl_1_bss_6EA4;
+        palettes = lbl_1_bss_6E44;
         for (i = 0; i < 8; i++) {
             *names = i;
             if (initializePreviewTexture(&scene->texture->entries[*index].desc, textures, palettes, i)) {
@@ -542,6 +615,8 @@ void fn_1_2004C(void) {
         break;
     }
 }
+
+#pragma pool_data off
 
 // .text:0x000202A4 size:0x168
 void fn_1_202A4(void) {
@@ -660,19 +735,58 @@ void fn_1_20890(void) {
 }
 
 // .text:0x00020950 size:0x288
-void fn_1_20950(void) {
-    return;
-}
-
 #include "game/rep_1D58.h"
+#include "stl/math.h"
+extern Vec lbl_1_data_104D0;
+struct Gap800BD3A0Instance;
+void fn_800BDA24(struct Gap800BD3A0Instance* instance);
+
+/* Place one model on each rope segment and alternate the twist of adjacent links. */
+void fn_1_20950(ChallengeLinePoint* points, s32 count, Mtx view) {
+    Mtx world;
+    Vec direction, axis;
+    Quaternion rotation, alignment;
+    StadiumAnimEntry* entry;
+    s32 i = 20;
+    while (i--) {
+        entry = &lbl_1_bss_6BE0->entries[i];
+        entry->enabled = i < count;
+        if (i < count) {
+            f32 angle;
+            PSVECSubtract(&points[i + 1].position, &points[i].position, &direction);
+            PSVECScale(&direction, 0.5f, &axis);
+            PSVECAdd(&points[i].position, &axis, &axis);
+            CTRLSetTranslation(&entry->anim.worldControl.control, axis.x, -axis.y, axis.z);
+            if (PSVECMag(&direction)) {
+                PSVECNormalize(&direction, &direction);
+                direction.y = -direction.y;
+                axis.x = 1.0f;
+                axis.y = 0.0f;
+                axis.z = 0.0f;
+                C_QUATRotAxisRad(&rotation, &axis, (3.1415925f * (2.5 + (i & 1))) / 6.0);
+                angle = acos(PSVECDotProduct(&direction, &axis));
+                PSVECCrossProduct(&axis, &direction, &axis);
+                if (PSVECMag(&axis)) {
+                    C_QUATRotAxisRad(&alignment, &axis, angle);
+                    PSQUATMultiply(&alignment, &rotation, &rotation);
+                }
+                CTRLSetQuat(&entry->anim.worldControl.control, rotation.x, rotation.y, rotation.z, rotation.w);
+            }
+            CTRLSetScale(&entry->anim.worldControl.control, lbl_1_data_104D0.x, lbl_1_data_104D0.y, lbl_1_data_104D0.z);
+            fn_800BDA24((struct Gap800BD3A0Instance*)&entry->anim);
+        }
+        PSMTXTrans(world, 0.0f, 0.0f, 0.0f);
+        PSMTXConcat(view, world, world);
+        entry->anim.actor->unk98 |= 3;
+    }
+    fn_800BD670((HugeAnimCtrlObj*)lbl_1_bss_6BE0, (s32)view);
+}
 
 typedef struct ChallengeCurveArchive {
     u32 layoutOffset;
     u32 geometryOffset;
 } ChallengeCurveArchive;
 typedef struct Gap800BD3A0Color { u8 r, g, b, a; } Gap800BD3A0Color;
-extern struct Gap800BD3A0Light* lbl_1_bss_6FA4;
-extern StadiumAnimTable* lbl_1_bss_6BE0;
 void LITAlloc(struct Gap800BD3A0Light** light);
 void LITInitAttn(struct Gap800BD3A0Light* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
 void LITInitPos(struct Gap800BD3A0Light* light, f32 x, f32 y, f32 z);
@@ -815,9 +929,35 @@ void fn_1_21040(void) {
 }
 
 // .text:0x00021180 size:0x118
-void fn_1_21180(void) {
-    return;
+/* One, the 60 Hz update rate, two, and the 0.2 rope radius. */
+extern const f32 lbl_1_rodata_77E4, lbl_1_rodata_784C, lbl_1_rodata_780C, lbl_1_rodata_7810;
+static inline void setLinePhysicsSteps(Gap80035DD4Physics* physics, s32 steps) {
+    physics->steps = steps;
+    physics->dt = (lbl_1_rodata_77E4 / physics->steps) / lbl_1_rodata_784C;
+    physics->dtSq = physics->dt * physics->dt;
+    physics->inverseTwoDt = lbl_1_rodata_77E4 / (lbl_1_rodata_780C * physics->dt);
+    if (lbl_803C77B8.buttons & 0x400) {
+        physics->steps = 1;
+    }
 }
+
+#pragma pool_data on
+static inline void initializePreviewRope(ChallengeLineScene* scene) {
+    s32 last;
+    setLinePhysicsSteps(&lbl_1_bss_6FB8, scene->steps);
+    fn_80038CD0(scene->count, &lbl_1_bss_6FB8, lbl_1_bss_6FE0, lbl_1_rodata_7810, scene->mass);
+    last = scene->count - 1;
+    ropeEndPosition.x = lbl_1_bss_6FE0[last].position.x;
+    ropeEndPosition.y = lbl_1_bss_6FE0[last].position.y;
+    ropeEndPosition.z = lbl_1_bss_6FE0[last].position.z;
+    lbl_1_bss_6FE0[last].pinned = scene->pinEnd;
+}
+
+void fn_1_21180(ChallengeLineScene* scene) {
+    initializePreviewRope(scene);
+}
+
+#pragma pool_data off
 
 // .text:0x00021298 size:0x170
 /* FAKEMATCH: inline curve emission keeps the loop counter live in its incoming register. */
@@ -902,9 +1042,22 @@ void fn_1_22874(void) {
 }
 
 // .text:0x00022DF4 size:0x158
-void fn_1_22DF4(void) {
-    return;
+/* Initial point mass and extent are 0.01 and 20. */
+extern const f32 lbl_1_rodata_77F8, lbl_1_rodata_7854;
+#pragma pool_data on
+void fn_1_22DF4(ChallengeLineScene* scene) {
+    scene->mass = lbl_1_rodata_77F8;
+    scene->extent = lbl_1_rodata_7854;
+    scene->selected = 0;
+    scene->steps = 10;
+    scene->count = 10;
+    scene->showFlat = 1;
+    scene->pinEnd = 0;
+    scene->showCurve = 0;
+    fn_80038E2C(&lbl_1_bss_6FB8);
+    initializePreviewRope(scene);
 }
+#pragma pool_data off
 
 // .text:0x00022F4C size:0x14C
 void fn_1_22F4C(void) {
@@ -916,14 +1069,6 @@ void fn_1_23098(void) {
     return;
 }
 
-typedef struct ChallengeWaveCamera {
-    Mtx view;
-    u16 pitch, yaw;
-    f32 strafe, forward;
-    Vec target, eye;
-} ChallengeWaveCamera;
-extern ChallengeWaveCamera lbl_1_bss_43EE0;
-extern Vec lbl_1_bss_F6E0[][112];
 // .text:0x00023804 size:0x2D4
 void fn_1_23804(s32 unusedA, s32 unusedB, s32 columns, s32 rows) {
     s32 j;
@@ -988,9 +1133,6 @@ typedef struct ChallengeWaveScene {
     u8 _pad26;
     u8 red, green, blue, option, active, phase;
 } ChallengeWaveScene;
-extern ChallengeWaveCamera lbl_1_bss_43EE0;
-extern f32 lbl_1_bss_74E0[128];
-extern f32 lbl_1_bss_76E0[8192];
 /* Initialize the wave-preview camera, cosine table, and randomly seeded surface. */
 void fn_1_24410(void) {
     ChallengeWaveScene* scene = (ChallengeWaveScene*)lbl_803CC1B8;
@@ -1062,8 +1204,6 @@ typedef struct ChallengeSpringScene {
     u16 floor;
     u8 steps, count;
 } ChallengeSpringScene;
-extern Gap80035DD4Physics lbl_1_bss_45868;
-extern ChallengeLinePoint lbl_1_bss_43F68[];
 
 // .text:0x000247A0 size:0x11C
 /* Apply the stick input to the end mass of the spring chain. */

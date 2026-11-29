@@ -1,0 +1,240 @@
+fn_800494CC — Read either assigned controller, open settings, and start or leave the game. Native score 97.89%.
+Base: c506fee3
+
+diff --git a/include/Unknown/gap_80048BEC.h b/include/Unknown/gap_80048BEC.h
+--- a/include/Unknown/gap_80048BEC.h
++++ b/include/Unknown/gap_80048BEC.h
+@@ -3,6 +3,7 @@
+
+ #include "mssbTypes.h"
+ #include "C3/control.h"
++#include "Unknown/scene_transition.h"
+ struct Gap80048BECObj;
+ typedef union Gap80048BECCallback {
+     void (*integer)(s32 a, s32 b, s32 c);
+@@ -110,7 +111,22 @@
+ s32 fn_80048E00(s32 which, s32 value);
+ s32 fn_80048EA8(s32 index);
+ void startGameRelated(void);
++typedef struct Gap80048BECPadInput {
++    u16 held, pressed, directions;
++} Gap80048BECPadInput;
++typedef struct Gap80048BECPadState {
++    u8 _pad0[0x46F8];
++    s8 assigned[4];
++    u8 _pad46FC[0x472C - 0x46FC];
++    Gap80048BECPadInput input[4];
++    u8 _pad4744[0x48B0 - 0x4744];
++    u8 challengeReady;
++} Gap80048BECPadState;
++extern Gap80048BECPadState lbl_8034E9A0;
+ void fn_80049220(u8 player);
++extern s32 lbl_803CBCF0;
++void fn_80062A74(void);
++BOOL fn_80021410(void);
+ void fn_800494CC(u8 player);
+ void possiblyTransferDataBetweenDifferentRels(void);
+ typedef struct Gap80048BECState66B0 {
+@@ -119,6 +135,7 @@
+     /* 0x56 */ u8 unk56;
+     u8 _pad57[6];
+     /* 0x5D */ u8 unk5D; /* player 0's pending command (Gap80062578Status.busy[0]) */
++    u8 unk5E;
+ } Gap80048BECState66B0;
+ extern Gap80048BECState66B0 lbl_803C66B0;
+ typedef struct Gap80048BECState169C {
+@@ -139,11 +156,14 @@
+ void fn_800625A4(s32 index, s32 command);
+ void fn_80049C80(void);
+ typedef struct Gap80048BECSettings {
+-    u8 _pad0[0x7];
++    u8 _pad0[6];
++    u8 gameMode;
+     /* 0x07 */ u8 mode;
+     u8 _pad8;
+     /* 0x09 */ u8 unk9; /* stadium, for fn_8004AD54 */
+-    u8 _padA[0x4E];
++    u8 _padA[0x50 - 0xA];
++    u8 controllers[4];
++    u8 _pad54[4];
+ } Gap80048BECSettings;
+ extern Gap80048BECSettings g_d_GameSettings;
+ typedef union Gap80048BECQuad {
+@@ -158,7 +178,7 @@
+     u8 _pad2E[2];
+     /* 0x30 */ u16 step;  /* fn_8004A1BC state: 0..5 */
+     /* 0x32 */ u8 unk32;
+-    u8 _pad33[3];
++    u8 _pad33, confirmed, transitionFlag;
+     /* 0x36 */ u8 enabled;
+     u8 direction[4];
+     /* 0x3B */ u8 groupA[5];
+diff --git a/include/Unknown/gap_800528AC.h b/include/Unknown/gap_800528AC.h
+--- a/include/Unknown/gap_800528AC.h
++++ b/include/Unknown/gap_800528AC.h
+@@ -159,21 +159,7 @@
+
+ /* Local views of the screen-transition state and table (MenusSceneTransition and
+    MenusTransitionConfig in menus/gap_71EC4.h) and of the game settings. */
+-typedef struct Gap800528ACTransition {
+-    /* 0x00 */ u8 id;
+-    u8 _pad1[0x7];
+-    /* 0x08 */ u8 next;
+-    /* 0x09 */ u8 previous;
+-    u8 _padA[0x1E];
+-} Gap800528ACTransition; /* 0x28 */
+-extern Gap800528ACTransition lbl_8034E978;
+-typedef struct Gap800528ACTransitionEntry {
+-    u8 _pad0[0x8];
+-    /* 0x8 */ u16 next;
+-    u8 _padA[0x6];
+-} Gap800528ACTransitionEntry;
+-STATIC_ASSERT(sizeof(Gap800528ACTransitionEntry) == 0x10);
+-extern Gap800528ACTransitionEntry lbl_800FEF70[];
++#include "Unknown/scene_transition.h"
+ typedef struct Gap800528ACGameSettings {
+     u8 _pad0[0x6];
+     /* 0x06 */ u8 unk_0x06;
+diff --git a/include/Unknown/scene_transition.h b/include/Unknown/scene_transition.h
+new file mode 100644
+--- /dev/null
++++ b/include/Unknown/scene_transition.h
+@@ -0,0 +1,22 @@
++#ifndef GAME_SCENE_TRANSITION_H
++#define GAME_SCENE_TRANSITION_H
++
++#include "mssbTypes.h"
++
++typedef struct Gap800528ACTransition {
++    /* 0x00 */ u8 id;
++    u8 _pad1[0x7];
++    /* 0x08 */ u8 next;
++    /* 0x09 */ u8 previous;
++    u8 _padA[0x1E];
++} Gap800528ACTransition; /* 0x28 */
++extern Gap800528ACTransition lbl_8034E978;
++typedef struct Gap800528ACTransitionEntry {
++    u8 _pad0[0x8];
++    /* 0x8 */ u16 next;
++    u8 _padA[0x6];
++} Gap800528ACTransitionEntry;
++STATIC_ASSERT(sizeof(Gap800528ACTransitionEntry) == 0x10);
++extern Gap800528ACTransitionEntry lbl_800FEF70[];
++
++#endif
+diff --git a/src/Unknown/gap_80048BEC.c b/src/Unknown/gap_80048BEC.c
+--- a/src/Unknown/gap_80048BEC.c
++++ b/src/Unknown/gap_80048BEC.c
+@@ -98,8 +98,109 @@
+ }
+
+ // .text:0x800494CC size:0x3AC
++/* Handle the shared pregame menu, including opening the options panel and returning to the game. */
+ void fn_800494CC(u8 player) {
+-    return;
++    s32 selection, count;
++    s8 port;
++    u8 found = 0;
++    u16 directions, pressed;
++    if (lbl_803C66B0.unk5D || lbl_803C66B0.unk5E) {
++        return;
++    }
++    port = lbl_8034E9A0.assigned[player];
++    if (g_d_GameSettings.controllers[0] == port) found = 1;
++    if (g_d_GameSettings.controllers[1] == port) found = 1;
++    lbl_8034E9A0.assigned[player] = port;
++    if (!found) {
++        return;
++    }
++    directions = lbl_8034E9A0.input[player].directions;
++    pressed = lbl_8034E9A0.input[player].pressed;
++    if ((directions & 8) || (directions & 4)) {
++        if (g_d_GameSettings.mode != 5) {
++            lbl_803C5F04.previous[0] = lbl_803C5F04.selected[0];
++            selection = lbl_803C5F04.previous[0];
++            if (!lbl_803C5F04.enabled) {
++                count = 5;
++            } else if (g_d_GameSettings.mode != 6) {
++                count = 4;
++            } else {
++                count = 2;
++            }
++            if (directions & 8) {
++                selection--;
++                if (selection < 0) {
++                    if (!lbl_803C5F04.enabled) {
++                        selection = 4;
++                    } else {
++                        selection = 3;
++                    }
++                }
++                fn_800625A4(0, 0x30);
++                sndFXRelated(8);
++            } else if (directions & 4) {
++                selection++;
++                if (selection == count) {
++                    selection = 0;
++                }
++                fn_800625A4(0, 0x30);
++                sndFXRelated(4);
++            }
++            lbl_803C5F04.selected[0] = selection;
++        }
++    } else if (directions & 1) {
++        fn_80049D8C(0, 0);
++    } else if (directions & 2) {
++        fn_80049D8C(1, 0);
++    } else if (pressed & 0x20) {
++        if (g_d_GameSettings.gameMode != 2) {
++            lbl_803C5F04.enabled = 1;
++            lbl_803C5F04.step = 3;
++            lbl_803C5F04.previous[0] = lbl_803C5F04.selected[0];
++            lbl_803C5F04.selected[0] = 0;
++            if (g_d_GameSettings.mode == 5) {
++                lbl_8034E978.id = 21;
++                lbl_8034E978.previous = lbl_8034E978.next;
++                lbl_8034E978.next = lbl_800FEF70[21].next;
++            } else {
++                lbl_8034E978.id = 7;
++                lbl_8034E978.previous = lbl_8034E978.next;
++                lbl_8034E978.next = lbl_800FEF70[7].next;
++            }
++            fn_800625A4(0, 0x2B);
++            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
++        }
++    } else if (pressed & 0x100) {
++        if (lbl_803C5F04.selected[0] == 0) {
++            if (g_d_GameSettings.mode != 5) {
++                fn_800625A4(0, 0x31);
++                lbl_803C5F04.transitionFlag = 0;
++            } else {
++                lbl_8034E9A0.challengeReady = 1;
++                lbl_803C5EE0[0x15] = 1;
++                fn_80062A74();
++                fn_80021410();
++                lbl_803C5F04.transitionFlag = 1;
++            }
++            changeScene(0xF, 6);
++            lbl_803C5F04.step = 5;
++            lbl_803C5F04.confirmed = 1;
++            sndFXRelated(0x100);
++        }
++    } else if (pressed & 0x200) {
++        if (lbl_803C5F04.selected[0] != 0) {
++            lbl_803C5F04.previous[0] = lbl_803C5F04.selected[0];
++            lbl_803C5F04.selected[0] = 0;
++            fn_800625A4(0, 0x30);
++        } else {
++            lbl_803CBCF0 = 0;
++            fn_800625A4(0, 0x2A);
++            lbl_803C5F04.step = 5;
++            lbl_803C5F04.confirmed = 0;
++            lbl_803C5F04.transitionFlag = 1;
++        }
++        sndFXRelated(0x200);
++    }
+ }
+ #pragma dont_inline reset
+
+
+End of draft.

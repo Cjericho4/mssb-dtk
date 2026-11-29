@@ -1,0 +1,115 @@
+diff --git a/include/Unknown/gap_800DFDD4.h b/include/Unknown/gap_800DFDD4.h
+index b6191ca8..63d7e153 100644
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -29,7 +29,7 @@ typedef struct MovieBitReader {
+     const MovieHuffmanTree* tree;
+ } MovieBitReader;
+ s16 fn_800E0CC8(MovieBitReader* reader);
+-void fn_800E0D60(void);
++void fn_800E0D60(struct MovieDecoder* decoder);
+ void fn_800E10B4(void);
+ void fn_800E11C8(void);
+ void fn_800E156C(u8* dst, s32 stride, u8 value, u8 above, u8 below, u8 left, u8 right);
+@@ -71,6 +71,22 @@ typedef struct MoviePlaneLayout {
+ STATIC_ASSERT(sizeof(MoviePlaneLayout) == 0x38);
+ struct MovieDecoder {
+     MoviePlaneLayout planes[3];
++    MovieHuffmanTree trees[6]; /* 0x00A8, each 0x808 bytes */
++    MovieBitReader deltas[3]; /* 0x30D8 */
++    MovieBitReader runs[3];   /* 0x3114 */
++    MovieBitReader weights[3];
++    MovieBitReader motion[2];
++    MovieBitReader motionRuns[2];
++    u8 _pad31DC[0x30];
++    MovieBitReader auxiliary[2]; /* 0x320C */
++    MovieBitReader auxiliaryRuns[2];
++    u16 basisWidth, basisHeight; /* 0x325C */
++    u8 horizontalBasis;
++    u8 basis[0x3CC6 - 0x3261];
++    s16 upperEscape, lowerEscape;
++    u8 sampleShift;
++    u8 _pad3CCB[5];
++    MovieBlockSample sampleStorage[1]; /* 0x3CD0, sized per frame */
+ };
+ typedef struct MoviePlaneState {
+     s32 offset, limit;
+diff --git a/src/Unknown/gap_800DFDD4.c b/src/Unknown/gap_800DFDD4.c
+index a161d7b7..2ee84ca8 100644
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -70,8 +70,72 @@ s16 fn_800E0CC8(MovieBitReader* reader) {
+ }
+ 
+ // .text:0x800E0D60 size:0x354
+-void fn_800E0D60(void) {
+-    return;
++static inline s16 readMovieSymbol(MovieBitReader* reader) {
++    const MovieHuffmanTree* tree = reader->tree;
++    s16 node = tree->root;
++
++    while (node >= 256) {
++        u8 bit;
++        if (reader->mask == 0) {
++            reader->bits = *reader->next++;
++            reader->mask = 0x80;
++        }
++        bit = reader->bits & reader->mask;
++        reader->mask >>= 1;
++        if (bit) {
++            node = tree->one[node];
++        } else {
++            node = tree->zero[node];
++        }
++    }
++    return tree->zero[node];
++}
++
++void fn_800E0D60(struct MovieDecoder* decoder) {
++    MovieBlockSample* y = (MovieBlockSample*)decoder->planes[0].samples;
++    MovieBlockSample* u;
++    MovieBlockSample* v;
++    MovieBitReader* modes = &decoder->motion[0];
++    MovieBitReader* runs = &decoder->motionRuns[0];
++    s16 run = 0;
++    s32 columns = decoder->planes[0].columns, rows = decoder->planes[0].rows;
++    s32 x;
++    for (; rows > 0; rows--) {
++        for (x = columns; x > 0; x--) {
++            if (run == 0) {
++                s16 mode = readMovieSymbol(modes);
++                if (mode == 0) run = readMovieSymbol(runs);
++                (y++)->sample.mode = mode;
++            } else {
++                (y++)->sample.mode = 0;
++                run--;
++            }
++        }
++        y += 2;
++    }
++    u = (MovieBlockSample*)decoder->planes[1].samples;
++    v = (MovieBlockSample*)decoder->planes[2].samples;
++    modes = &decoder->motion[1];
++    runs = &decoder->motionRuns[1];
++    columns = decoder->planes[1].columns;
++    rows = decoder->planes[1].rows;
++    run = 0;
++    for (; rows > 0; rows--) {
++        for (x = columns; x > 0; x--) {
++            if (run == 0) {
++                s16 mode = readMovieSymbol(modes);
++                if (mode == 0) run = readMovieSymbol(runs);
++                (u++)->sample.mode = mode & 15;
++                (v++)->sample.mode = (mode >> 4) & 15;
++            } else {
++                (u++)->sample.mode = 0;
++                run--;
++                (v++)->sample.mode = 0;
++            }
++        }
++        u += 2;
++        v += 2;
++    }
+ }
+ 
+ // .text:0x800E10B4 size:0x114

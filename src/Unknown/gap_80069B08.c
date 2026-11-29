@@ -22,15 +22,15 @@ BOOL fn_80069B68(void) {
 
 // .text:0x80069BDC size:0x5B8
 /* Composite the full-screen transition and its lower overlay using two textures. */
-void fn_80069BDC(Gap80069B08Textures* textures, s32 image, s32 overlay, f32 opacity, f32 overlayOpacity) {
+void fn_80069BDC(Gap80069B08Textures* textures, s32 image, f32 opacity, s32 overlay, f32 overlayOpacity) {
     f32 intensity;
     GXSetDispCopySrc(0, 0, lbl_80109250.fbWidth, lbl_80109250.efbHeight);
     GXSetDispCopyDst(lbl_80109250.fbWidth, lbl_80109250.efbHeight);
     GXSetDispCopyYScale( (f32) lbl_80109250.xfbHeight / (f32) lbl_80109250.efbHeight);
     GXSetScissor(0, 0, 0x260, 0x1C0);
     GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
-    SetDisplayStateTexture(&textures->headers[image], 0, 0);
-    SetDisplayStateTexture(&textures->headers[overlay], 1, 1);
+    SetDisplayStateTexture(&textures->textures[image], 0, 0);
+    SetDisplayStateTexture(&textures->textures[overlay], 1, 1);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_U16, 0);
@@ -104,7 +104,7 @@ void fn_8006A194(Gap80069B08Textures* textures, s32 image, f32 opacity) {
     GXSetDispCopyYScale( (f32) lbl_80109250.xfbHeight / (f32) lbl_80109250.efbHeight);
     GXSetScissor(0, 0, 0x260, 0x1C0);
     GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
-    SetDisplayStateTexture(&textures->headers[image], 0, 0);
+    SetDisplayStateTexture(&textures->textures[image], 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_U16, 0);
@@ -148,7 +148,7 @@ void fn_8006A500(Gap80069B08Textures* textures, s32 image, f32 opacity) {
     GXSetDispCopyYScale( (f32) lbl_80109250.xfbHeight / (f32) lbl_80109250.efbHeight);
     GXSetScissor(0, 0, 0x260, 0x1C0);
     GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
-    SetDisplayStateTexture(&textures->headers[image], 0, 0);
+    SetDisplayStateTexture(&textures->textures[image], 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_U16, 0);
@@ -163,8 +163,8 @@ void fn_8006A500(Gap80069B08Textures* textures, s32 image, f32 opacity) {
     GXSetTevOrder(0, 0, 0, 4);
     GXSetTevOp(0, 0);
     GXSetNumTevStages(1);
-    halfWidth = (u32)textures->headers[image].width >> 1;
-    halfHeight = (u32)textures->headers[image].height >> 1;
+    halfWidth = (u32)textures->textures[image].width >> 1;
+    halfHeight = (u32)textures->textures[image].height >> 1;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     intensity = 255.0f * opacity;
     GXPosition3s16(304 - halfWidth, 224 - halfHeight, 0);
@@ -190,7 +190,7 @@ void fn_8006A824(Gap80069B08Textures* textures, s32 image, f32 opacity) {
     GXSetDispCopyYScale( (f32) lbl_80109250.xfbHeight / (f32) lbl_80109250.efbHeight);
     GXSetScissor(0, 0, 0x260, 0x1C0);
     GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
-    SetDisplayStateTexture(&textures->headers[image], 0, 0);
+    SetDisplayStateTexture(&textures->textures[image], 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_U16, 0);
@@ -237,8 +237,74 @@ void fn_8006A824(Gap80069B08Textures* textures, s32 image, f32 opacity) {
 }
 
 // .text:0x8006AC24 size:0x348
-void fn_8006AC24(void) {
-    return;
+/* Draw one frame of the selected transition. Each case sets up its own orthographic projection. */
+void fn_8006AC24(Gap80069B08Draw* draw) {
+    switch (draw->mode) {
+    case 0: {
+        Mtx model;
+        Mtx44 projection;
+        PSMTXIdentity(model);
+        C_MTXOrtho(projection, -23.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
+        GXSetProjection(projection, GX_ORTHOGRAPHIC);
+        GXLoadPosMtxImm(model, GX_PNMTX0);
+        GXSetCurrentMtx(GX_PNMTX0);
+        fn_80069BDC(draw->textures, draw->image, draw->opacity, draw->overlay, draw->overlayOpacity);
+        break;
+    }
+    case 1: {
+        Mtx model;
+        Mtx44 projection;
+        PSMTXIdentity(model);
+        C_MTXOrtho(projection, -23.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
+        GXSetProjection(projection, GX_ORTHOGRAPHIC);
+        GXLoadPosMtxImm(model, GX_PNMTX0);
+        GXSetCurrentMtx(GX_PNMTX0);
+        fn_8006A824(draw->textures, draw->image, draw->opacity);
+        break;
+    }
+    case 2: {
+        Mtx model;
+        Mtx44 projection;
+        PSMTXIdentity(model);
+        C_MTXOrtho(projection, 0.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
+        GXSetProjection(projection, GX_ORTHOGRAPHIC);
+        GXLoadPosMtxImm(model, GX_PNMTX0);
+        GXSetCurrentMtx(GX_PNMTX0);
+        fn_8006A500(draw->textures, draw->image, draw->opacity);
+        break;
+    }
+    case 3: {
+        Mtx model;
+        Mtx44 projection;
+        PSMTXIdentity(model);
+        C_MTXOrtho(projection, 0.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
+        GXSetProjection(projection, GX_ORTHOGRAPHIC);
+        GXLoadPosMtxImm(model, GX_PNMTX0);
+        GXSetCurrentMtx(GX_PNMTX0);
+        fn_8006A194(draw->textures, draw->image, draw->opacity);
+        break;
+    }
+    case 4: {
+        Mtx model;
+        Mtx44 projection;
+        PSMTXIdentity(model);
+        C_MTXOrtho(projection, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 1.0f);
+        GXSetProjection(projection, GX_ORTHOGRAPHIC);
+        GXLoadPosMtxImm(model, GX_PNMTX0);
+        GXSetCurrentMtx(GX_PNMTX0);
+        gOz_GXSetTexture(4, 0, 0);
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        GXPosition3f32(0.0f, 0.0f, -0.5f);
+        GXColor4u8(0, 0, 0, (u8)(255.0f * draw->opacity / 30.0f));
+        GXPosition3f32(640.0f, 0.0f, -0.5f);
+        GXColor4u8(0, 0, 0, (u8)(255.0f * draw->opacity / 30.0f));
+        GXPosition3f32(640.0f, 448.0f, -0.5f);
+        GXColor4u8(0, 0, 0, (u8)(255.0f * draw->opacity / 30.0f));
+        GXPosition3f32(0.0f, 448.0f, -0.5f);
+        GXColor4u8(0, 0, 0, (u8)(255.0f * draw->opacity / 30.0f));
+        break;
+    }
+    }
 }
 
 // .text:0x8006AF6C size:0x30
@@ -247,13 +313,162 @@ void fn_8006AF6C(void) {
 }
 
 // .text:0x8006AF9C size:0x294
+/* Initialize the movie, service playback, and fade it out when the player presses Start. */
 void fn_8006AF9C(void) {
-    return;
+    Gap80069B08Queue* task = lbl_803CC1B8;
+    s32 bufferSize;
+    switch (task->state) {
+    case 0:
+        task->unk_0x38 = 0;
+        task->unk_0x36 = 0;
+        task->movie = _OSAllocFromHeap(32, 0x1C0);
+        memset(task->movie, 0, 0x1C0);
+        task->frameHeap = _OSAllocFromHeap(32, 0x400000);
+        fn_800ADC40(task->frameHeap, 0x400000);
+        task->state++;
+        break;
+    case 1:
+        if (fn_800ADB04(&lbl_801092C8, task->movie, 0, 0)) {
+            fn_80009018(task->movie);
+            task->state++;
+        }
+        break;
+    case 2:
+        if (fn_800ADAFC()) {
+            bufferSize = fn_800AD6BC(task->movie);
+            task->decodeBuffer = _OSAllocFromHeap(32, bufferSize);
+            fn_800AD500(task->movie, task->decodeBuffer);
+            fn_800AD95C(task->movie, 1);
+            task->state++;
+        }
+        break;
+    case 3:
+        if (lbl_803C77B8[0].pressed & 0x1000) {
+            task->state = 5;
+            break;
+        }
+    case 4:
+        if (fn_800AD780(task->movie)) {
+            fn_80009018(NULL);
+            fn_800AD9F4(task->movie);
+            fn_800ADBFC();
+            fn_800ACFB0(task->decodeBuffer);
+            fn_800ACFB0(task->frameHeap);
+            fn_800ACFB0(task->movie);
+            task->state = 0;
+            lbl_803CC1B8->active = 0;
+            lbl_803CC1B8->callback = fn_8006B668;
+            return;
+        }
+        break;
+    case 5:
+        if (++task->unk_0x38 == 30) {
+            fn_800AD830(task->movie);
+            task->state = 4;
+        }
+        break;
+    }
+    if (task->state >= 3) fn_800AD070();
+    if (task->unk_0x38) {
+        task->draws[lbl_803CBBC0].mode = 4;
+        task->draws[lbl_803CBBC0].opacity = task->unk_0x38;
+        task->draws[lbl_803CBBC0].next = NULL;
+        task->draws[lbl_803CBBC0].draw = fn_8006AC24;
+        fn_800A7D4C(14, &task->draws[lbl_803CBBC0]);
+    }
 }
 
 // .text:0x8006B230 size:0x438
+/* Drive the opening menu's sprite and sound transitions, including Start and the timed attract sequence. */
 void fn_8006B230(void) {
-    return;
+    Gap80069B08Queue* task = lbl_803CC1B8;
+    Gap80069B08Queue* parent = task->parent;
+    s32 controller;
+    switch (parent->state) {
+    case 1:
+        if (parent->unk_0x36) {
+            parent->unk_0x36 = 0;
+            changeScene(1, 6);
+            lbl_80371C30[task->slot].obj->flags |= 2;
+            lbl_80371C30[task->slot + 1].obj->unk5C = 0;
+            lbl_80371C30[task->slot + 2].obj->unk5C = 0;
+            lbl_80371C30[task->slot + 1].obj->flags |= 2;
+            lbl_80371C30[task->slot + 2].obj->flags |= 2;
+            lbl_80371C30[task->slot + 1].obj->visible = 0;
+            lbl_80371C30[task->slot + 2].obj->visible = 0;
+            return;
+        }
+        if (lbl_8037169C.ready) {
+            lbl_80371C30[task->slot + 1].obj->visible = 1;
+            lbl_80371C30[task->slot + 2].obj->visible = 1;
+            parent->soundFade = 8;
+            parent->voice = sndFXStartEx(0x318, 110, 255, 0);
+            parent->unk_0x36 = 300;
+            parent->state++;
+        }
+        break;
+    case 2:
+        if ((lbl_80371C30[task->slot + 2].obj->unk5C >> 16) == 100) parent->state++;
+        break;
+    case 3:
+        if (lbl_803C77B8[0].last & 0x1100) {
+            for (controller = 0; controller < 4; controller++) {
+                if (lbl_803C77B8[controller].last & 0x1100) {
+                    lbl_80366158.controller = controller;
+                    break;
+                }
+            }
+            parent->state = 4;
+            sndFXStartEx(0x1B8, lbl_800EFBA4.volume, 63, 0);
+        } else if (sndFXCheck(parent->voice) == (u32)-1) {
+            if (lbl_803CB8D8 != 0) { parent->state = 6; } else { parent->state = 5; }
+            lbl_803CB8D8 ^= 1;
+        }
+        if (parent->state != 3) {
+            lbl_80371C30[task->slot + 1].obj->visible = 0;
+            lbl_80371C30[task->slot + 2].obj->visible = 0;
+            lbl_80371C30[task->slot].obj->unk5C = 0;
+            lbl_80371C30[task->slot].obj->visible = 1;
+        }
+        break;
+    case 4:
+    case 5:
+    case 6:
+        if (sndFXCheck(parent->voice) != (u32)-1) {
+            if (parent->soundFade > 0 && sndFXCtrl(parent->voice, 7, --parent->soundFade * 110 / 8)) return;
+            if (parent->soundFade >= 0) {
+                parent->soundFade = -1;
+                sndFXKeyOff(parent->voice);
+            }
+        }
+        if (lbl_80371C30[task->slot].obj->unk5C >> 16 == 20) {
+            fn_80034CEC(task);
+            switch (parent->state) {
+            case 4:
+                fn_800214D0(); fn_8002149C(47);
+                fn_800ACF14(parent->textureFile);
+                fn_80035CA4(22);
+                fn_800ACF14(parent->sequence);
+                fn_800ACF14(parent->draws);
+                parent->active = 2;
+                break;
+            case 5:
+                parent->active = 1;
+                break;
+            case 6:
+                fn_800214D0(); fn_8002149C(47);
+                fn_800214D0(); fn_8002149C(37);
+                fn_800ACF14(parent->textureFile);
+                fn_80035CA4(22);
+                fn_800ACF14(parent->sequence);
+                fn_800ACF14(parent->draws);
+                parent->active = 3;
+                break;
+            }
+            fn_800B0A14_removeQueue();
+        }
+        break;
+    }
 }
 
 // .text:0x8006B668 size:0x124
@@ -292,13 +507,129 @@ void fn_8006B668(void) {
 }
 
 // .text:0x8006B78C size:0x3D4
+/* Cycle through three timed opening cards and hand the scene to the movie player. */
 void fn_8006B78C(void) {
-    return;
+    Gap80069B08Queue* task = lbl_803CC1B8;
+    BOOL update = TRUE;
+    s16 state = task->state;
+    switch (state) {
+    case 0:
+        fn_8000900C();
+        lbl_80366158.allowInput = 1;
+    case 3:
+    case 6:
+        if (++task->unk_0x38 == 30) { task->unk_0x36 = 60; task->state++; }
+        break;
+    case 1:
+    case 4:
+    case 7:
+        if (task->unk_0x36) { task->unk_0x36--; } else { task->state++; }
+        break;
+    case 8:
+        update = FALSE;
+    case 2:
+    case 5:
+        if (task->unk_0x38) {
+            update = TRUE;
+            task->unk_0x38--;
+        } else if (state != 8 || (s32)(u8)lbl_803C6CF8.complete == 1) {
+            task->state++;
+        }
+        break;
+    }
+    if (update) fn_80022B68();
+    state = task->state;
+    if (state == 9) {
+        task->unk_0x36 = 0;
+        task->state = 0;
+        fn_80008E00(fn_800A7F10);
+        lbl_803CC1B8->callback = fn_8006AF9C;
+        return;
+    }
+    switch ((s32)state) {
+    case 6:
+    case 7:
+    case 8:
+        task->draws[lbl_803CBBC0].mode = 3;
+        task->draws[lbl_803CBBC0].textures = *task->textureFile;
+        task->draws[lbl_803CBBC0].image = 0;
+        task->draws[lbl_803CBBC0].opacity = task->unk_0x38 / 30.0f;
+        task->draws[lbl_803CBBC0].next = NULL;
+        task->draws[lbl_803CBBC0].draw = fn_8006AC24;
+        fn_800A7D4C(0, &task->draws[lbl_803CBBC0]);
+        break;
+    case 3:
+    case 4:
+    case 5:
+        task->draws[lbl_803CBBC0].mode = 2;
+        task->draws[lbl_803CBBC0].textures = *task->textureFile;
+        task->draws[lbl_803CBBC0].image = 2;
+        task->draws[lbl_803CBBC0].opacity = task->unk_0x38 / 30.0f;
+        task->draws[lbl_803CBBC0].next = NULL;
+        task->draws[lbl_803CBBC0].draw = fn_8006AC24;
+        fn_800A7D4C(0, &task->draws[lbl_803CBBC0]);
+        break;
+    case 0:
+    case 1:
+    case 2:
+        task->draws[lbl_803CBBC0].mode = 1;
+        task->draws[lbl_803CBBC0].textures = *task->textureFile;
+        task->draws[lbl_803CBBC0].image = 1;
+        task->draws[lbl_803CBBC0].opacity = task->unk_0x38 / 30.0f;
+        task->draws[lbl_803CBBC0].next = NULL;
+        task->draws[lbl_803CBBC0].draw = fn_8006AC24;
+        fn_800A7D4C(0, &task->draws[lbl_803CBBC0]);
+        break;
+    }
 }
 
 // .text:0x8006BB60 size:0x2A0
+/* Fade the two opening textures in and out, then advance to the next presentation. */
 void fn_8006BB60(void) {
-    return;
+    Gap80069B08Queue* task = lbl_803CC1B8;
+    fn_80022B68();
+    switch (task->state) {
+    case 0:
+        if (++task->unk_0x38 == 30) {
+            task->unk_0x36 = 90;
+            task->state++;
+        }
+        break;
+    case 1:
+        if (!task->unk_0x36--) {
+            fn_8000900C();
+            lbl_80366158.allowInput = 1;
+            task->unk_0x36 = 3480;
+            task->state++;
+        }
+        break;
+    case 2:
+    case 3:
+        if (task->state == 2 && ++task->overlayAlpha == 30) {
+            task->state = 3;
+        } else if (task->state == 3 && --task->overlayAlpha == 0) {
+            task->state = 2;
+        }
+        if (--task->unk_0x36 == 0 || lbl_803C77B8[0].buttons) {
+            task->state = 4;
+        }
+        break;
+    case 4:
+        if (--task->unk_0x38 == 0) {
+            task->state = 0;
+            lbl_803CC1B8->callback = fn_8006B78C;
+        }
+        break;
+    }
+    task->draws[lbl_803CBBC0].mode = 0;
+    task->draws[lbl_803CBBC0].textures = *task->textureFile;
+    task->draws[lbl_803CBBC0].image = 6;
+    task->draws[lbl_803CBBC0].opacity = task->unk_0x38 / 30.0f;
+    task->draws[lbl_803CBBC0].overlay = 7;
+    task->draws[lbl_803CBBC0].overlayOpacity = (task->overlayAlpha / 30.0f) * task->unk_0x38 / 30.0f;
+    task->draws[lbl_803CBBC0].next = NULL;
+    task->draws[lbl_803CBBC0].draw = fn_8006AC24;
+    fn_800A7D4C(0, &task->draws[lbl_803CBBC0]);
 }
 
 // .text:0x8006BE00 size:0x288

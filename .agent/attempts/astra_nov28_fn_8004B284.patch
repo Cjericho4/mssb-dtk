@@ -1,0 +1,182 @@
+fn_8004B284 — Six per-character animation windows select the bone and effect for each surface. The draft returns early for unsupported animation IDs; the original dispatcher selects the six supported IDs. Native score 90.77%.
+Base: c506fee3
+
+diff --git a/include/Unknown/gap_80048BEC.h b/include/Unknown/gap_80048BEC.h
+--- a/include/Unknown/gap_80048BEC.h
++++ b/include/Unknown/gap_80048BEC.h
+@@ -252,7 +252,7 @@
+ extern s8 lbl_800FBDEC[0x78];
+ void fn_8004B208(s32 a, s32 index, s32 c);
+ void fn_8004B270(void);
+-void fn_8004B284(void);
++void fn_8004B284(Gap80048BECObj* obj, f32 frame, s32 animation, s32 colorIndex);
+ u32 fn_80024D2C(Gap80048BECKeyAnimation* animation);
+ void fn_800B2BE4(struct Gap80048BECActor* actor, u16 index);
+ s32 fn_800B2BA8(struct Gap80048BECActor* actor, u16 index, struct Gap80048BECActor* other, u16 otherIndex);
+@@ -307,7 +307,39 @@
+ extern s32 lbl_803CBCF8; /* first frame of Mario's event window */
+ extern s32 lbl_803CB850; /* last frame of Mario's event window (45) */
+ extern s16 lbl_800FBD80[NUM_CHOOSABLE_CHARACTERS]; /* exact-frame event per charID (stats.md section 7) */
+-extern Gap80048BECRGB lbl_800FC0FC[];
++typedef struct Gap80048BECStreakParams {
++    s32 resource;
++    u8 _pad4[0x50];
++} Gap80048BECStreakParams;
++typedef struct Gap80048BECSurfaceEffects {
++    Gap80048BECEffectParams clouds[3];
++    Gap80048BECStreakParams streaks[3];
++} Gap80048BECSurfaceEffects;
++typedef struct Gap80048BECSurfacePalette {
++    Gap80048BECRGB colors[13];
++    u8 _pad27;
++    u16 bones[32][7];
++} Gap80048BECSurfacePalette;
++extern Gap80048BECSurfaceEffects lbl_800FBF10;
++extern Gap80048BECSurfacePalette lbl_800FC0FC;
++struct Gap80032038Vec;
++struct Gap80027918EffectParams;
++void fn_8002955C(struct Gap80032038Vec*, struct Gap80032038Vec*, struct Gap80027918EffectParams*);
++s32 fn_800698F8(s32 charID);
++f64 sin(f64 angle);
++f64 cos(f64 angle);
++extern s16 lbl_800FB798[NUM_CHOOSABLE_CHARACTERS];
++extern s16 lbl_800FB804[NUM_CHOOSABLE_CHARACTERS];
++extern s16 lbl_800FB870[NUM_CHOOSABLE_CHARACTERS];
++extern s16 lbl_800FB8DC[NUM_CHOOSABLE_CHARACTERS];
++extern s16 lbl_800FB948[NUM_CHOOSABLE_CHARACTERS];
++extern s16 lbl_800FB9B4[NUM_CHOOSABLE_CHARACTERS];
++extern s16 lbl_800FBA20[NUM_CHOOSABLE_CHARACTERS];
++extern s16 lbl_800FBA8C[NUM_CHOOSABLE_CHARACTERS];
++extern s16 lbl_800FBAF8[NUM_CHOOSABLE_CHARACTERS];
++extern s16 lbl_800FBB64[NUM_CHOOSABLE_CHARACTERS];
++extern s16 lbl_800FBBD0[NUM_CHOOSABLE_CHARACTERS];
++extern s16 lbl_800FBC3C[NUM_CHOOSABLE_CHARACTERS];
+ /* View of hugeAnimStruct's slot pointers (UnknownHeaders.h). */
+ typedef struct Gap80048BECHugeAnim {
+     u8 _pad0[0x2C50];
+diff --git a/src/Unknown/gap_80048BEC.c b/src/Unknown/gap_80048BEC.c
+--- a/src/Unknown/gap_80048BEC.c
++++ b/src/Unknown/gap_80048BEC.c
+@@ -705,9 +705,9 @@
+
+     /* FAKEMATCH: the (u32) << 24 >> n forms give the target's clrlslwi for green and blue (as in
+        fn_8004C19C); the row is looked up once per component in the target too. */
+-    lbl_800FBEA4.color = (lbl_800FC0FC[fn_8004AD54(g_d_GameSettings.unk9, obj->unk275)].r << 24) |
+-                         (((u32)lbl_800FC0FC[fn_8004AD54(g_d_GameSettings.unk9, obj->unk275)].g << 24) >> 8) |
+-                         (((u32)lbl_800FC0FC[fn_8004AD54(g_d_GameSettings.unk9, obj->unk275)].b << 24) >> 16);
++    lbl_800FBEA4.color = (lbl_800FC0FC.colors[fn_8004AD54(g_d_GameSettings.unk9, obj->unk275)].r << 24) |
++                         (((u32)lbl_800FC0FC.colors[fn_8004AD54(g_d_GameSettings.unk9, obj->unk275)].g << 24) >> 8) |
++                         (((u32)lbl_800FC0FC.colors[fn_8004AD54(g_d_GameSettings.unk9, obj->unk275)].b << 24) >> 16);
+     direction.x = 0.0f;
+     direction.y = 0.0f;
+     direction.z = 1.0f;
+@@ -759,8 +759,85 @@
+ }
+
+ // .text:0x8004B284 size:0x468
+-void fn_8004B284(void) {
+-    return;
++/* Spawn the surface effect at the animation's attachment bone while its frame window is active. */
++void fn_8004B284(Gap80048BECObj* obj, f32 frame, s32 animation, s32 colorIndex) {
++    Gap80048BECSurfaceEffects* surface = &lbl_800FBF10;
++    Vec position, direction;
++    Gap80048BECEffectParams* cloud = NULL;
++    Gap80048BECStreakParams* streak = NULL;
++    s32 boneSlot;
++    f32 afterStart, beforeEnd;
++
++    if (lbl_80366158.mode == 1) {
++        return;
++    }
++    switch (animation) {
++    case 0x32:
++        beforeEnd = lbl_800FB804[obj->id] - frame;
++        afterStart = frame - lbl_800FB798[obj->id];
++        boneSlot = 0;
++        break;
++    case 0x33:
++        beforeEnd = lbl_800FB8DC[obj->id] - frame;
++        afterStart = frame - lbl_800FB870[obj->id];
++        boneSlot = 1;
++        break;
++    case 0x34:
++        beforeEnd = lbl_800FB9B4[obj->id] - frame;
++        afterStart = frame - lbl_800FB948[obj->id];
++        boneSlot = 2;
++        break;
++    case 0x1A:
++        beforeEnd = lbl_800FBA8C[obj->id] - frame;
++        afterStart = frame - lbl_800FBA20[obj->id];
++        boneSlot = 4;
++        break;
++    case 0x1B:
++        beforeEnd = lbl_800FBB64[obj->id] - frame;
++        afterStart = frame - lbl_800FBAF8[obj->id];
++        boneSlot = 5;
++        break;
++    case 0x30:
++        beforeEnd = lbl_800FBC3C[obj->id] - frame;
++        afterStart = frame - lbl_800FBBD0[obj->id];
++        boneSlot = 6;
++        break;
++    default:
++        return;
++    }
++    if (afterStart < 0.0f || !(beforeEnd >= 0.0f)) {
++        return;
++    }
++    direction.x = -sin(obj->rotation.y);
++    direction.z = -cos(obj->rotation.y);
++    direction.y = 0.0f;
++    if (!getAnimRelatedCoordinates(obj->slotKind, lbl_800FC0FC.bones[fn_800698F8(obj->id)][boneSlot], &position)) {
++        memcpy(&position, &obj->position, sizeof(position));
++    }
++    switch (animation) {
++    case 0x32: case 0x33: case 0x34: cloud = &surface->clouds[0]; break;
++    case 0x1A: case 0x1B: cloud = &surface->clouds[1]; break;
++    case 0x30: cloud = &surface->clouds[2]; break;
++    }
++    switch (animation) {
++    case 0x32: case 0x33: case 0x34: streak = &surface->streaks[0]; break;
++    case 0x1A: case 0x1B: streak = &surface->streaks[1]; break;
++    case 0x30: streak = &surface->streaks[2]; break;
++    }
++    cloud->unk0 = lbl_803CBD0C;
++    cloud->color = (lbl_800FC0FC.colors[colorIndex].r << 24) |
++                   (((u32)lbl_800FC0FC.colors[colorIndex].g << 24) >> 8) |
++                   (lbl_800FC0FC.colors[colorIndex].b << 8);
++    streak->resource = lbl_803CBD0C;
++    switch (colorIndex) {
++    case 1: case 3: case 7:
++        fn_8002955C((struct Gap80032038Vec*)&position, (struct Gap80032038Vec*)&direction,
++                    (struct Gap80027918EffectParams*)streak);
++        /* fall through */
++    case 0: case 2: case 5: case 6: case 8: case 10: case 11: case 12:
++        fn_80030D88(&position, &direction, cloud, 5);
++        break;
++    }
+ }
+
+ // .text:0x8004B6EC size:0xC8
+@@ -983,7 +1060,7 @@
+ // .text:0x8004C510 size:0xE8
+ // Animation event handler: on frame 0 hands over to fn_80062D94; on the character's event
+ // frame (lbl_800FBD80[charID]) spawns the shared effect at the actor's bone-4 position on
+-// the ground (y = 0) in colour lbl_800FC0FC[colorIndex].
++// the ground (y = 0) in colour lbl_800FC0FC.colors[colorIndex].
+ void fn_8004C510(Gap80048BECObj* obj, s32 unused, s32 colorIndex, f32 frame) {
+     Gap80048BECVec pos;
+
+@@ -998,8 +1075,8 @@
+         fn_8001B728(obj->slotKind, 4, &pos);
+         pos.y = 0.0f;
+         lbl_803CB860->unk0 = lbl_803CBD0C;
+-        lbl_803CB860->color = (lbl_800FC0FC[colorIndex].r << 24) | (((u32)lbl_800FC0FC[colorIndex].g << 24) >> 8) |
+-                              (lbl_800FC0FC[colorIndex].b << 8);
++        lbl_803CB860->color = (lbl_800FC0FC.colors[colorIndex].r << 24) | (((u32)lbl_800FC0FC.colors[colorIndex].g << 24) >> 8) |
++                              (lbl_800FC0FC.colors[colorIndex].b << 8);
+         fn_80031CA4((Gap80048BECEffectTarget*)&pos, lbl_803CB860);
+     }
+ }
+
+End of draft.

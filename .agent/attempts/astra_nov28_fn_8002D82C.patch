@@ -1,0 +1,107 @@
+diff --git a/include/Unknown/gap_80027918.h b/include/Unknown/gap_80027918.h
+index 8140df74..e60a69b8 100644
+--- a/include/Unknown/gap_80027918.h
++++ b/include/Unknown/gap_80027918.h
+@@ -135,7 +135,28 @@ void fn_8002C2D0(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Effe
+ void fn_8002C56C(void);
+ void fn_8002CDD0(Gap80027918Vec* v);
+ void fn_8002CE4C(void);
+-void fn_8002D82C(void);
++typedef struct Gap80027918BurstParticle {
++    struct Gap80027918BurstParticle* next;
++    f32 position[3], velocity[3], acceleration[3], force[3];
++    f32 mass, width, height;
++    u8 rgba[4];
++    s8 colorStep[4];
++    s16 delay, lifetime;
++    u8 type, texture, uvBase, uvOrder;
++    u8 _pad50[0x10];
++} Gap80027918BurstParticle;
++STATIC_ASSERT(sizeof(Gap80027918BurstParticle) == 0x60);
++typedef struct Gap80027918BurstEmitter {
++    Gap80032038Obj obj;
++    u8 _pad18[0x18];
++    s32 fadeFrames;
++} Gap80027918BurstEmitter;
++typedef struct Gap80027918FloatUV { f32 s, t; } Gap80027918FloatUV;
++extern Gap80027918FloatUV lbl_800F78C0[4];
++void PSMTXIdentity(f32 matrix[3][4]);
++void GXLoadPosMtxImm(f32 matrix[3][4], u32 index);
++void GXSetCullMode(s32 mode);
++BOOL fn_8002D82C(Gap80027918BurstEmitter* emitter);
+ void fn_8002DC68(Gap80027918Vec* v);
+ void fn_8002DCE4(void);
+ BOOL fn_8002E3DC(Gap80032038Obj* obj);
+diff --git a/src/Unknown/gap_80027918.c b/src/Unknown/gap_80027918.c
+index ec69ba81..7d56cb71 100644
+--- a/src/Unknown/gap_80027918.c
++++ b/src/Unknown/gap_80027918.c
+@@ -223,8 +223,66 @@ void fn_8002CE4C(void) {
+ }
+ 
+ // .text:0x8002D82C size:0x43C
+-void fn_8002D82C(void) {
+-    return;
++static inline void writeBurstCorner(Gap80027918BurstParticle* particle, f32 x, f32 y, f32 z, Gap80027918FloatUV* table, s32 corner) {
++    Gap80027918FloatUV* uv;
++    writePosition(x, y, z);
++    GAP80032038_WGPIPE.u32 = *(u32*)particle->rgba;
++    uv = &table[(particle->uvOrder >> (2 * corner)) & 3];
++    writeTexCoord(uv->s, uv->t);
++}
++
++static inline void advanceBurstColor(Gap80027918BurstParticle* particle, s32 channel) {
++    s32 color = particle->rgba[channel] + particle->colorStep[channel];
++    if (color < 0) color = 0;
++    else if (color > 255) color = 255;
++    particle->rgba[channel] = color;
++}
++
++BOOL fn_8002D82C(Gap80027918BurstEmitter* emitter) {
++    f32 identity[3][4];
++    Gap80027918Vec center;
++    Gap80027918BurstParticle* particle = (Gap80027918BurstParticle*)emitter->obj.chain;
++    Gap80027918FloatUV* table = lbl_800F78C0;
++    s32 alive = 0;
++    s32 i;
++
++    bindParticleTexture((Gap80032038Textures*)emitter->obj.resource, particle->texture, 0, 0);
++    PSMTXIdentity(identity);
++    GXLoadPosMtxImm(identity, 0);
++    GXSetCullMode(0);
++    GXSetZMode(TRUE, 7, FALSE);
++    GXSetBlendMode(1, 4, 1, 0);
++    do {
++        if (particle->lifetime != 0) {
++            alive++;
++            if (particle->delay != 0) {
++                particle->delay -= lbl_80366158.mode == 0;
++            } else {
++                PSMTXMultVec(lbl_8017FFE0, (Gap80027918Vec*)particle->position, &center);
++                GXBegin(0x80, 0, 4);
++                writeBurstCorner(particle, center.x - particle->width, center.y - particle->height, center.z, table, 0);
++                writeBurstCorner(particle, center.x + particle->height, center.y - particle->width, center.z, table, 1);
++                writeBurstCorner(particle, center.x + particle->width, center.y + particle->height, center.z, table, 2);
++                writeBurstCorner(particle, center.x - particle->height, center.y + particle->width, center.z, table, 3);
++                if (lbl_80366158.mode == 0) {
++                    particle->lifetime--;
++                    for (i = 0; i < 3; i++) {
++                        advanceBurstColor(particle, i);
++                        particle->acceleration[i] = particle->force[i] / particle->mass;
++                        particle->velocity[i] += particle->acceleration[i];
++                        particle->position[i] += particle->velocity[i];
++                    }
++                    advanceBurstColor(particle, i);
++                    if (particle->lifetime <= emitter->fadeFrames && particle->colorStep[3] == 0) {
++                        particle->colorStep[3] = -256 / particle->lifetime;
++                    }
++                }
++            }
++        }
++        particle = particle->next;
++    } while (particle != NULL);
++    GXLoadPosMtxImm(lbl_8017FFE0, 0);
++    return alive == 0;
+ }
+ 
+ // .text:0x8002DC68 size:0x7C

@@ -1,0 +1,166 @@
+fn_8004E2EC — Create the six-slot group-selection scene and its shared cursor overlays. Native score 90.71%.
+Base: c506fee3
+
+diff --git a/include/Unknown/gap_8004CA48.h b/include/Unknown/gap_8004CA48.h
+--- a/include/Unknown/gap_8004CA48.h
++++ b/include/Unknown/gap_8004CA48.h
+@@ -2,6 +2,16 @@
+ #define __UNKNOWN_gap_8004CA48_H_
+
+ #include "mssbTypes.h"
++#include "Unknown/menu_grid.h"
++
++typedef struct MenuSelectionTables {
++    u8 _pad0[0x1BA4];
++    MenusSceneScript groupScript[25];
++    u8 orders[2][6];
++    u8 frames[2][6];
++} MenuSelectionTables;
++extern MenuSelectionTables lbl_800FCA60;
++extern u16 lbl_803CB870[2];
+ typedef struct Gap8004CA48Selection {
+     u8 _pad0[0x18];
+     s16 indices[8];
+@@ -18,6 +28,8 @@
+     u8 mode;
+     u8 _pad8E;
+     /* 0x8F */ u8 unk8F;
++    u8 _pad90[2];
++    u8 state92;
+ } Gap8004CA48Selection;
+ extern Gap8004CA48Selection lbl_803C6028;
+ extern u8 lbl_800FDE84[];
+diff --git a/include/Unknown/gap_800506E8.h b/include/Unknown/gap_800506E8.h
+--- a/include/Unknown/gap_800506E8.h
++++ b/include/Unknown/gap_800506E8.h
+@@ -2,33 +2,7 @@
+ #define __UNKNOWN_gap_800506E8_H_
+
+ #include "mssbTypes.h"
+-#include "menus/menu_ui.h"
+-
+-typedef struct MenuGridScene {
+-    void (*update)(void);
+-    u8 _pad4[0x10];
+-    u16 paneBase;
+-    u8 _pad16[6];
+-    s16 state; /* 0x1C */
+-} MenuGridScene;
+-typedef struct MenuGridPane {
+-    u8 _pad0[0x54];
+-    u32 flags;
+-    u32 textureOverride;
+-    u32 frame;
+-    u8 _pad60[4];
+-    u16 sequence;
+-    u8 _pad66[2];
+-    u8 playMode;
+-    u8 _pad69[9];
+-    u16 order;
+-} MenuGridPane;
+-typedef struct MenuGridPaneEntry {
+-    MenuGridPane* pane;
+-    u32 owner;
+-} MenuGridPaneEntry;
+-extern MenuGridPaneEntry lbl_80371C30[];
+-extern MenuGridScene* lbl_803CC1B8;
++#include "Unknown/menu_grid.h"
+ extern MenusSceneScript lbl_800FCA60[160];
+ extern u8 lbl_800FDE60[36];
+ extern u8 lbl_800E854C[12];
+@@ -44,8 +18,6 @@
+     u8 characterFlags[54];
+ } MenuGridChallengeFlags;
+ extern MenuGridChallengeFlags starMissionCompletionTracker;
+-void fn_80034E20(MenuGridScene* scene, MenusSceneScript* script);
+-void fn_800363D8(MenuGridScene* scene, s32 pane, s32 field, s32 sourcePane, s32 frame);
+ typedef struct Gap800506E8Actor {
+     u8 _pad0[0x62];
+     /* 0x62 */ s16 animID;
+diff --git a/include/Unknown/menu_grid.h b/include/Unknown/menu_grid.h
+new file mode 100644
+--- /dev/null
++++ b/include/Unknown/menu_grid.h
+@@ -0,0 +1,35 @@
++#ifndef UNKNOWN_MENU_GRID_H
++#define UNKNOWN_MENU_GRID_H
++
++#include "menus/menu_ui.h"
++
++typedef struct MenuGridScene {
++    void (*update)(void);
++    u8 _pad4[0x10];
++    u16 paneBase;
++    u8 _pad16[2];
++    s16 phase, timer;
++    s16 state; /* 0x1C */
++} MenuGridScene;
++typedef struct MenuGridPane {
++    u8 _pad0[0x54];
++    u32 flags;
++    u32 textureOverride;
++    u32 frame;
++    u8 _pad60[4];
++    u16 sequence;
++    u8 _pad66[2];
++    u8 playMode;
++    u8 _pad69[9];
++    u16 order;
++} MenuGridPane;
++typedef struct MenuGridPaneEntry {
++    MenuGridPane* pane;
++    u32 owner;
++} MenuGridPaneEntry;
++extern MenuGridPaneEntry lbl_80371C30[];
++extern MenuGridScene* lbl_803CC1B8;
++void fn_80034E20(MenuGridScene* scene, MenusSceneScript* script);
++void fn_800363D8(MenuGridScene* scene, s32 pane, s32 field, s32 sourcePane, s32 frame);
++
++#endif
+diff --git a/src/Unknown/gap_8004CA48.c b/src/Unknown/gap_8004CA48.c
+--- a/src/Unknown/gap_8004CA48.c
++++ b/src/Unknown/gap_8004CA48.c
+@@ -160,8 +160,40 @@
+ }
+
+ // .text:0x8004E2EC size:0x218
++/* Build the group-selection scene and configure its six character slots and cursor overlays. */
+ void fn_8004E2EC(void) {
+-    return;
++    MenuSelectionTables* tables = &lbl_800FCA60;
++    s32 group = lbl_803C6028.unk8C;
++    MenuGridScene* scene = lbl_803CC1B8;
++    MenusSceneScript* script = tables->groupScript;
++    const u8* frames;
++    const u8* orders;
++    s32 i;
++    script[2].sequence = lbl_803CB870[group];
++    fn_80034E20(scene, script);
++    frames = &tables->frames[0][0] + group * 6;
++    orders = &tables->orders[0][0] + group * 6;
++    for (i = 0; i < 6; i++, orders++, frames++) {
++        if (i != 5 || group != 0) {
++            fn_800363D8(scene, i + 11, 1, 25, *frames);
++            lbl_80371C30[scene->paneBase + (i + 11)].pane->order = *orders;
++            lbl_80371C30[scene->paneBase + (i + 17)].pane->flags &= ~2;
++            lbl_80371C30[scene->paneBase + (i + 17)].pane->order = *orders;
++            fn_800363D8(scene, i + 17, 1, 26, lbl_803C6028.mode);
++            lbl_80371C30[scene->paneBase + (i + 3)].pane->order = *orders;
++        }
++    }
++    lbl_80371C30[scene->paneBase + (10)].pane->frame = (u32)lbl_803C6028.mode << 16;
++    fn_800363D8(scene, 23, 1, 26, lbl_803C6028.mode);
++    if (group == 0) {
++        lbl_80371C30[scene->paneBase + (8)].pane->flags &= ~2;
++        lbl_80371C30[scene->paneBase + (16)].pane->flags &= ~2;
++        lbl_80371C30[scene->paneBase + (22)].pane->flags &= ~2;
++    }
++    lbl_803C6028.transition = 0;
++    lbl_803C6028.state92 = 0;
++    scene->state = 0;
++    lbl_803CC1B8->update = fn_8004DB90;
+ }
+
+ // .text:0x8004E504 size:0xB0
+
+End of draft.

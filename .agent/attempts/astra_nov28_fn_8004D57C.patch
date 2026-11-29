@@ -1,0 +1,93 @@
+fn_8004D57C — Moves the group cursor, handles the random wheel and applies the group colors; native score 99.67%.
+Base: d2ceaf17
+
+diff --git a/include/Unknown/gap_8004CA48.h b/include/Unknown/gap_8004CA48.h
+--- a/include/Unknown/gap_8004CA48.h
++++ b/include/Unknown/gap_8004CA48.h
+@@ -56,7 +56,11 @@
+ extern u8 lbl_800FE930[][6];
+ void fn_8004D460(s32 convert, s32 value);
+ void fn_8004D4F0(s8 value, s32 charIndex, s32 enable);
+-void fn_8004D57C(void);
++s16 fn_8004D57C(s32 port, u16 pressed, u16 directions);
++s32 rand(void);
++u32 sndFXStartEx(u16 effect, u8 volume, u8 pan, u32 studio);
++extern u8 lbl_800EFBA4[];
++extern u8 lbl_800FE93C[][5];
+ BOOL fn_8004D93C(BOOL special);
+ void fn_8004D990(u8 mode, BOOL players, u8 group);
+ void fn_8004DB90(void);
+diff --git a/src/Unknown/gap_8004CA48.c b/src/Unknown/gap_8004CA48.c
+--- a/src/Unknown/gap_8004CA48.c
++++ b/src/Unknown/gap_8004CA48.c
+@@ -108,8 +108,66 @@
+ }
+
+ // .text:0x8004D57C size:0x3C0
+-void fn_8004D57C(void) {
+-    return;
++/* Move the group cursor, roll a random selection, or cycle the selected character's color. */
++s16 fn_8004D57C(s32 port, u16 pressed, u16 directions) {
++    s32 occupied[36];
++    s32 i;
++    s32 count = 5;
++    if (lbl_803C6028.unk8C != 0) count = 6;
++    lbl_803C6028.cursorState[0] = 3;
++    for (i = 0; i < 36; i++) occupied[i] = -1;
++    if (lbl_803C6028.controllers[0] >= 0) {
++        if (--lbl_803C6028.controllers[0] & 1) {
++            s32 choice = rand() % count;
++            for (i = 0; i < 12; i++) {
++                if (occupied[i] < 0) {
++                    if (choice == 0) {
++                        lbl_803C6028.indices[0] = i;
++                        break;
++                    } else {
++                        choice--;
++                    }
++                }
++            }
++        }
++    } else if ((pressed & 0x20) && lbl_803C6028.controllers[0] == -1) {
++        lbl_803C6028.controllers[0] = 30;
++    } else if (directions & 2) {
++        /* FAKEMATCH: the cursor is stored and read back after every step. */
++        volatile s16* cursor = &lbl_803C6028.indices[0];
++        do {
++            s32 current = *cursor;
++            if (current == count - 1) *cursor = 0;
++            else *cursor = current + 1;
++        } while (occupied[*cursor] >= 0);
++        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
++    } else if (directions & 1) {
++        /* FAKEMATCH: the cursor is stored and read back after every step. */
++        volatile s16* cursor = &lbl_803C6028.indices[0];
++        do {
++            s32 current = *cursor;
++            if (current == 0) *cursor = count - 1;
++            else *cursor = current - 1;
++        } while (occupied[*cursor] >= 0);
++        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
++    }
++    lbl_803C6028.indices[4] = lbl_800FE930[lbl_803C6028.unk8C][lbl_803C6028.indices[0]];
++    if (pressed & 0x40) {
++        for (i = 0; i < 9; i++) {
++            if (lbl_803C6028.indices[4] == lbl_800FE93C[i][0]) {
++                lbl_803C6028.rosterFlags[i]++;
++                if (lbl_803C6028.rosterFlags[i] >= 5) lbl_803C6028.rosterFlags[i] = 0;
++                else if (lbl_800FE93C[i][lbl_803C6028.rosterFlags[i]] == 0xFF) lbl_803C6028.rosterFlags[i] = 0;
++                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
++            }
++        }
++    }
++    for (i = 0; i < 9; i++) {
++        if (lbl_803C6028.indices[4] == lbl_800FE93C[i][0]) {
++            lbl_803C6028.indices[4] = lbl_800FE93C[i][lbl_803C6028.rosterFlags[i]];
++        }
++    }
++    return lbl_803C6028.indices[4];
+ }
+
+ // .text:0x8004D93C size:0x54
+
+End of draft.

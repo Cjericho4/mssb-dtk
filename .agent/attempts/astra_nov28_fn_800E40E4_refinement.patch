@@ -1,0 +1,67 @@
+diff --git a/include/Unknown/gap_800DFDD4.h b/include/Unknown/gap_800DFDD4.h
+index b6191ca8..e71706ac 100644
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -77,7 +77,8 @@ typedef struct MoviePlaneState {
+     const MovieBlockSample* rangeStart;
+     const MovieBlockSample* rangeEnd;
+     u8* current;
+-    u8 _pad14[8];
++    u8* output;
++    u8 _pad18[4];
+     u8* previous;
+     u8* next;
+     u16 blockWidth;
+@@ -90,7 +91,7 @@ void fn_800E32E8(void);
+ void fn_800E33AC(void);
+ void fn_800E3860(void);
+ void fn_800E3E3C(void);
+-void fn_800E40E4(void);
++void fn_800E40E4(struct MovieDecoder* decoder, MoviePlaneState* state);
+ void fn_800E423C(void);
+ void fn_800E46D4(void);
+ void fn_800E4AC8(void);
+diff --git a/src/Unknown/gap_800DFDD4.c b/src/Unknown/gap_800DFDD4.c
+index a161d7b7..d35cc234 100644
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -224,8 +224,37 @@ void fn_800E3E3C(void) {
+ }
+ 
+ // .text:0x800E40E4 size:0x158
+-void fn_800E40E4(void) {
+-    return;
++/* Decode each active block in a three-plane prediction group. */
++void fn_800E40E4(struct MovieDecoder* decoder, MoviePlaneState* state) {
++    s32 i;
++    const MoviePlaneLayout* plane = decoder->planes;
++    for (i = 0; i < 3; ++i, ++state, ++plane) {
++        const MovieBlockSample* samples = state->rangeStart;
++        const u16* offsets = plane->sampleOffsets;
++        const s32* pixels = plane->pixelOffsets;
++        u16 stride = plane->stride;
++        u16 row = plane->borderStride;
++        u8 count = plane->count;
++        s32 j;
++        for (j = 0; j < count; ++j) {
++            u16 at = *offsets++;
++            u8* dst = state->output + *pixels++;
++            const MovieBlockSample* sample = samples + at;
++            u8 value = sample->sample.value;
++            u8 mode = sample->sample.mode & 15;
++            if (mode == 0) {
++                const MovieBlockSample* top = &samples[at - row];
++                u8 above = (top->sample.mode & 0x77) ? value : top->sample.value;
++                u8 left = (sample[-1].sample.mode & 0x77) ? value : sample[-1].sample.value;
++                u8 right = (sample[1].sample.mode & 0x77) ? value : sample[1].sample.value;
++                const MovieBlockSample* bottom = &samples[at + row];
++                u8 below = (bottom->sample.mode & 0x77) ? value : bottom->sample.value;
++                fn_800E156C(dst, stride, value, above, below, left, right);
++            } else {
++                fn_800E2580(decoder, dst, stride, value, mode, i);
++            }
++        }
++    }
+ }
+ 
+ // .text:0x800E423C size:0x498

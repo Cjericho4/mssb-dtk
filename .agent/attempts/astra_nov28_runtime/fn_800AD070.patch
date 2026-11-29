@@ -1,0 +1,172 @@
+diff --git a/include/Unknown/gap_800A97D0.h b/include/Unknown/gap_800A97D0.h
+index 2d51269c..de814d14 100644
+--- a/include/Unknown/gap_800A97D0.h
++++ b/include/Unknown/gap_800A97D0.h
+@@ -265,14 +265,19 @@ void fn_800AD070(void);
+ /* Views of the movie record (Gap800AD780Movie) and the disc loader state. */
+ typedef struct Gap800A97D0MoviePlane { /* Gap800AD780MoviePlane */
+     /* 0x0 */ u8* volatile data;
+-    u8 _pad4[0x8];
++    u32 frame;
++    u8 active;
++    u8 _pad9[3];
+ } Gap800A97D0MoviePlane;
+ typedef struct Gap800A97D0Movie {
+-    u8 _pad0[0x28];
++    u8 _pad0[0x24];
++    u32 frameInterval;
+     /* 0x028 */ u32 unk28; /* a buffer size */
+     u8 _pad2C[0x4];
+     /* 0x030 */ u32 unk30; /* a buffer size */
+-    u8 _pad34[0x6C];
++    u8 _pad34[0xC];
++    u32 sampleRate;
++    u8 _pad44[0x5C];
+     /* 0x0A0 */ Gap800DFDD4Header video;
+     u8 _padAC[0x24];
+     /* 0x0D0 */ u8* unkD0; /* read buffer cursors */
+@@ -291,9 +296,15 @@ typedef struct Gap800A97D0Movie {
+     /* 0x168 */ u8* volatile unk168; /* unk30 bytes */
+     /* 0x16C */ u8* volatile textures[2]; /* frame textures */
+     /* 0x174 */ s32 unk174;
+-    u8 _pad178[0x40];
++    u8 _pad178[8];
++    u32 frame;
++    u8 _pad184[0x14];
++    s64 elapsed;
++    s64 startTime;
++    u64 audioPosition;
++    u8 _pad1B0[8];
+     /* 0x1B8 */ u8 unk1B8; /* log2 of the texel size less one */
+-    u8 _pad1B9;
++    u8 mode;
+     /* 0x1BA */ u8 flags;
+ } Gap800A97D0Movie;
+ extern u16 lbl_803CBAE4; /* block size the read buffers are rounded up to */
+diff --git a/src/Unknown/gap_800A97D0.c b/src/Unknown/gap_800A97D0.c
+index 97ee72c2..64ecf588 100644
+--- a/src/Unknown/gap_800A97D0.c
++++ b/src/Unknown/gap_800A97D0.c
+@@ -1444,8 +1444,121 @@ void fn_800AD054(s32 start, s32 end) {
+ }
+ 
+ // .text:0x800AD070 size:0x420
++#include "Dolphin/OS/OSUtil.h"
++
++extern Gap800A97D0Movie* lbl_803CC170;
++extern u8 lbl_803CC17F;
++extern u8 lbl_803CC182;
++extern void (*lbl_803CC190)(u32 frame);
++extern s32 lbl_803CC198;
++typedef struct MovieDrawNode { u32 link; void (*draw)(void*); } MovieDrawNode;
++extern MovieDrawNode lbl_801112E0[2];
++typedef void (*MovieFrameConverter)(u8* plane, u8* texture, u16 width, u16 height);
++extern MovieFrameConverter lbl_803CBB08[2];
++struct Gap800AD780MessageQueue;
++extern struct Gap800AD780MessageQueue lbl_802FB870;
++BOOL OSSendMessage(struct Gap800AD780MessageQueue* queue, u32 message, s32 flags);
++void fn_800A7D4C(s32 index, MovieDrawNode* node);
++
++static inline u32 movieStatus(Gap800A97D0Movie* movie) {
++    if (movie == NULL) {
++        return 0xC0000000;
++    }
++    if (movie->flags & 4) {
++        return 4;
++    }
++    switch (lbl_803C6CF8.error) {
++    case 0:
++        break;
++    case -1:
++        return 0xA0000000;
++    default:
++        return lbl_803C6CF8.error | 0x80000000;
++    }
++    if (movie->flags & 2) {
++        return movie->flags & 0x12;
++    }
++    if (movie->flags & 1) {
++        return 1;
++    }
++    return 0;
++}
++
++static inline void resumeMovie(Gap800A97D0Movie* movie, u8 mode) {
++    if (movie != NULL) {
++        if (movie->flags == 0 || movie->flags == 4) {
++            movie->mode = mode;
++            OSSendMessage(&lbl_802FB870, 1, 0);
++        } else if (movie->flags & 2) {
++            movie->flags = 1;
++            movie->elapsed += OSGetTime() - movie->startTime;
++        }
++    }
++}
++
+ void fn_800AD070(void) {
+-    return;
++    Gap800A97D0Movie* movie;
++    Gap800A97D0MoviePlane* plane;
++    u8 i;
++    u32 state;
++    OSTime ticks;
++
++    if (!lbl_803CC17F) return;
++    movie = lbl_803CC170;
++    if (movie == NULL) return;
++    if (!(movie->mode & 1) && !(movie->flags & 0x10) && (s32)(u8)lbl_803C6CF8.error == 5) {
++        if (movie->flags & 1) {
++            movie->flags = 2;
++            movie->startTime = OSGetTime();
++        }
++        movie->flags |= 0x10;
++    }
++    state = movieStatus(movie);
++    if (state == 0x12 || state == 0x80000003) {
++        resumeMovie(movie, movie->mode);
++    }
++    if (movie->flags & 1) {
++        if (movie->flags & 8) {
++            for (i = 0; i < 6; i++) {
++                if (movie->planes[i].active != 1) goto draw;
++            }
++            if (movie->mode & 1) movie->audioPosition = 0;
++            else movie->elapsed = OSGetTime();
++            movie->flags = 1;
++        }
++        ticks = OSGetTime() - movie->elapsed;
++        if (movie->mode & 1) {
++            movie->frame = (movie->audioPosition * 1000000 / (movie->sampleRate * 4) +
++                            OSTicksToMicroseconds(ticks)) / movie->frameInterval;
++        } else {
++            movie->frame = OSTicksToMicroseconds(ticks) / movie->frameInterval;
++        }
++        for (i = 0, plane = movie->planes; i < 6; i++, plane++) {
++            if (plane->active == 1 && movie->frame == plane->frame) {
++                u16 width, height;
++                u8* texture;
++                u8* source;
++                plane->active = 2;
++                width = movie->video.width;
++                height = movie->video.height;
++                movie->unk174 ^= 1;
++                source = plane->data;
++                texture = movie->textures[movie->unk174];
++                lbl_803CBB08[movie->unk1B8](source, texture, width, height);
++                GXInitTexObj(&lbl_803C78A4, texture, width, height, lbl_803CBAD8[movie->unk1B8], 0, 0, 0);
++                lbl_803CC182 = 1;
++            }
++        }
++    }
++draw:
++    if (lbl_803CC182) {
++        if (lbl_803CC190 != NULL) {
++            lbl_803CC190(movie->frame);
++        } else {
++            fn_800A7D4C(0, &lbl_801112E0[lbl_803CC198]);
++            lbl_803CC198 ^= 1;
++        }
++    }
+ }
+ 
+ // .text:0x800AD490 size:0x70

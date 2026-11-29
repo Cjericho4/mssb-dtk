@@ -1,0 +1,34 @@
+fn_80031F34 — Sort the chain of particles by view-space depth. The unsigned countdown allocates the correct retail stack frame; register order still differs. Native score 94.75%.
+Base: c506fee3
+
+diff --git a/src/Unknown/gap_80027918.c b/src/Unknown/gap_80027918.c
+--- a/src/Unknown/gap_80027918.c
++++ b/src/Unknown/gap_80027918.c
+@@ -471,20 +471,16 @@
+ // fn_80032038): builds a table of the items, sorts it, relinks the chain in table order and
+ // returns the new head. The chain is left alone when count is 0.
+ Gap80027918Item* fn_80031F34(Gap80027918Item* head, s32 count) {
+-    /* Non-matching: registers only. The target keeps `count` (r25) and the countdown copy (r26)
+-       in separate registers and reuses head's register for the table cursor; here the copies
+-       are coalesced (one register fewer, smaller frame). A result variable, a counted-down
+-       parameter, other declaration orders and an inline body do not change that. */
+     Gap80027918Vec viewPos;
++    s32 used = 0;
++    Gap80027918Item* item;
++    Gap80027918SortEntry* entry;
+     Gap80027918SortEntry* entries;
+-    Gap80027918SortEntry* entry;
+-    Gap80027918Item* item;
+-    s32 used = 0;
+-    s32 left = count;
++    u32 left = count;
+
+     if (count != 0) {
+         /* twice the table: the second half is the sort's work space */
+-        entries = _OSAllocFromHeap(0x20, count * (2 * sizeof(Gap80027918SortEntry)));
++        entries = _OSAllocFromHeap(0x20, (u32)(count * (s32)(2 * sizeof(Gap80027918SortEntry))));
+         entry = entries;
+         for (item = head; item != NULL; item = item->next) {
+             if (used >= count) {
+
+End of draft.

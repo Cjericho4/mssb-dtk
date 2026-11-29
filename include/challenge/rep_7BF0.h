@@ -14,13 +14,12 @@ void fn_800AD038(s32 arg0);
 void fn_800A97D0(s32 arg0, s32 arg1);
 void fn_1_AF4(s32 arg0, s32 arg1, f32 arg2);
 
-typedef struct Rep7BF0Unk471BC {
-    /* 0x00 */ u8 _pad0[0x1C];
-} Rep7BF0Unk471BC;
-extern Rep7BF0Unk471BC lbl_1_bss_471BC;
+STATIC_ASSERT(sizeof(ChallengeScript) == 0x1C);
+extern ChallengeScript lbl_1_bss_471BC;
 typedef struct Rep7BF0View471D8 {
     union {
         Rep7978Camera camera;
+        u8 storage[0x154];
         struct {
             u8 _pad0[0x50];
             f32 frame;
@@ -36,8 +35,10 @@ typedef struct Rep7BF0View471D8 {
         };
     };
 } Rep7BF0View471D8;
-extern Rep7BF0View471D8 lbl_1_bss_471D8;
-void fn_80048BEC(Rep7BF0Unk471BC* arg0, s32 arg1, s32 arg2);
+STATIC_ASSERT(sizeof(Rep7BF0View471D8) == 0x154);
+extern Rep7BF0View471D8 lbl_1_bss_47068;
+extern Rep7978Camera lbl_1_bss_471D8;
+void fn_80048BEC(ChallengeScript* arg0, s32 arg1, s32 arg2);
 
 void fn_1_2858C(Rep7978Camera* camera, u16 buttons, u16 held, u16 pressed, ChallengeAxes* axes);
 void fn_1_289C0(Rep7978Camera* camera);

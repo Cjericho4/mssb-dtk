@@ -1,0 +1,124 @@
+diff --git a/include/Unknown/gap_800DFDD4.h b/include/Unknown/gap_800DFDD4.h
+index b6191ca8..c775bca0 100644
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -71,13 +71,31 @@ typedef struct MoviePlaneLayout {
+ STATIC_ASSERT(sizeof(MoviePlaneLayout) == 0x38);
+ struct MovieDecoder {
+     MoviePlaneLayout planes[3];
++    MovieHuffmanTree trees[6]; /* 0x00A8, each 0x808 bytes */
++    MovieBitReader deltas[3]; /* 0x30D8 */
++    MovieBitReader runs[3];   /* 0x3114 */
++    MovieBitReader weights[3];
++    MovieBitReader motion[2];
++    MovieBitReader motionRuns[2];
++    struct { const u8* next; u8 _pad4[12]; } literals[3];
++    MovieBitReader auxiliary[2]; /* 0x320C */
++    MovieBitReader auxiliaryRuns[2];
++    u16 basisWidth, basisHeight; /* 0x325C */
++    u8 horizontalBasis;
++    u8 basis[0x3CC6 - 0x3261];
++    s16 upperEscape, lowerEscape;
++    u8 sampleShift;
++    u8 residualShift, motionPrecision[2];
++    u8 _pad3CCE[2];
++    MovieBlockSample sampleStorage[1]; /* 0x3CD0, sized per frame */
+ };
+ typedef struct MoviePlaneState {
+     s32 offset, limit;
+     const MovieBlockSample* rangeStart;
+     const MovieBlockSample* rangeEnd;
+     u8* current;
+-    u8 _pad14[8];
++    u8* output;
++    u8* reference;
+     u8* previous;
+     u8* next;
+     u16 blockWidth;
+@@ -85,11 +103,11 @@ typedef struct MoviePlaneState {
+     s32 blockStride, sampleStep, rowStep;
+ } MoviePlaneState;
+ void fn_800E2B8C(const MoviePlaneLayout* layout, MoviePlaneState* plane, u8* current, u8* previous, u8* next);
+-void fn_800E2C18(void);
++void fn_800E2C18(u8* dst, s32 dstStride, const u8* src, s32 srcStride, s32 halfX, s32 halfY);
+ void fn_800E32E8(void);
+ void fn_800E33AC(void);
+-void fn_800E3860(void);
+-void fn_800E3E3C(void);
++void fn_800E3860(struct MovieDecoder* decoder, u8* dst, const u8* src, s32 stride, u8 mode, const u8* basis, s32 pitch, s32 plane, s32 halfX, s32 halfY);
++void fn_800E3E3C(struct MovieDecoder* decoder, MoviePlaneState* states, s32 x, s32 y);
+ void fn_800E40E4(void);
+ void fn_800E423C(void);
+ void fn_800E46D4(void);
+diff --git a/src/Unknown/gap_800DFDD4.c b/src/Unknown/gap_800DFDD4.c
+index a161d7b7..fadca446 100644
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -199,9 +199,12 @@ void fn_800E2B8C(const MoviePlaneLayout* layout, MoviePlaneState* plane, u8* cur
+ }
+ 
+ // .text:0x800E2C18 size:0x6D0
+-void fn_800E2C18(void) {
++/* Keep this decoder step out of line until its implementation is recovered. */
++#pragma dont_inline on
++void fn_800E2C18(u8* dst, s32 dstStride, const u8* src, s32 srcStride, s32 halfX, s32 halfY) {
+     return;
+ }
++#pragma dont_inline reset
+ 
+ // .text:0x800E32E8 size:0xC4
+ void fn_800E32E8(void) {
+@@ -214,13 +217,50 @@ void fn_800E33AC(void) {
+ }
+ 
+ // .text:0x800E3860 size:0x5DC
+-void fn_800E3860(void) {
++/* Keep this decoder step out of line until its implementation is recovered. */
++#pragma dont_inline on
++void fn_800E3860(struct MovieDecoder* decoder, u8* dst, const u8* src, s32 stride, u8 mode, const u8* basis, s32 pitch, s32 plane, s32 halfX, s32 halfY) {
+     return;
+ }
++#pragma dont_inline reset
+ 
+ // .text:0x800E3E3C size:0x2A8
+-void fn_800E3E3C(void) {
+-    return;
++void fn_800E3E3C(struct MovieDecoder* decoder, MoviePlaneState* states, s32 x, s32 y) {
++    MoviePlaneLayout* p = decoder->planes;
++    MoviePlaneState* state = states;
++    s32 halfX = x & 1, halfY = y & 1;
++    const u8* basis = states[0].reference + (x >> 1) + ((y >> 1) - 16) * p->stride - 32;
++    s32 i, j, row;
++    const u8** literal;
++    for (i = 0; i < 3; i++, p++, state++) {
++        const u16* samples = p->sampleOffsets;
++        const s32* pixels = p->pixelOffsets;
++        const u8* ref = state->reference + (x >> (p->hShift + 1)) +
++                        (y >> (p->vShift + 1)) * p->stride;
++        s32 count = p->count;
++        literal = &decoder->literals[i].next;
++        for (j = 0; j < count; j++) {
++            u16 sample = *samples++;
++            s32 at = *pixels++;
++            u8* dst = state->output + at;
++            u32 mode = state->rangeStart[sample].sample.mode & 15;
++            if (mode == 6) {
++                s32 stride = p->stride;
++                for (row = 0; row < 4; row++) {
++                    dst[0] = *(*literal)++;
++                    dst[1] = *(*literal)++;
++                    dst[2] = *(*literal)++;
++                    dst[3] = *(*literal)++;
++                    dst += stride;
++                }
++            } else if (mode == 0) {
++                fn_800E2C18(dst, p->stride, ref + at, p->stride, halfX, halfY);
++            } else {
++                fn_800E3860(decoder, dst, ref + at, p->stride, mode, basis,
++                            decoder->planes[0].stride, i, halfX, halfY);
++            }
++        }
++    }
+ }
+ 
+ // .text:0x800E40E4 size:0x158

@@ -148,8 +148,109 @@ void fn_80049D3C(void) {
 #pragma dont_inline reset
 
 // .text:0x80049D8C size:0x370
-void fn_80049D8C(void) {
-    return;
+/* Adjust the selected pregame option and play its sound when the value changes. */
+void fn_80049D8C(u8 direction, u8 port) {
+    s32 index;
+    s32 limit = 0;
+    lbl_803C5F04.previous[port] = lbl_803C5F04.selected[port];
+    index = lbl_803C5F04.selected[port];
+    if (index == 0 && !lbl_803C5F04.enabled) {
+        return;
+    }
+    lbl_803C5F04.direction[port] = direction;
+    if (direction == 0) {
+        if (!lbl_803C5F04.enabled) {
+            if (index == 2 || index == 4) goto increment;
+decrement:
+            lbl_803C5F04.groupB[index] = lbl_803C5F04.groupA[index];
+            lbl_803C5F04.groupA[index]--;
+            switch (index) {
+            case 3: limit = 5; break;
+            case 1: case 2: case 4: limit = 2; break;
+            }
+            if ((s8)lbl_803C5F04.groupA[index] < 0) {
+                lbl_803C5F04.groupA[index] = limit - 1;
+            }
+            if ((s8)lbl_803C5F04.groupB[index] != (s8)lbl_803C5F04.groupA[index]) {
+                fn_800625A4(port, 0x30);
+                sndFXRelated(2);
+            }
+        } else {
+            lbl_803C5F04.quadsB[port].value[index] = lbl_803C5F04.quadsA[port].value[index];
+            switch (index) {
+            case 0:
+                if ((s8)lbl_803C5F04.quadsA[port].a != 0) {
+                    lbl_803C5F04.quadsA[port].a = 0;
+                }
+                break;
+            case 1:
+                if ((s8)lbl_803C5F04.quadsA[port].b != 0) {
+                    lbl_803C5F04.quadsA[port].b = 0;
+                }
+                break;
+            case 2:
+                if ((s8)lbl_803C5F04.quadsA[port].c != 0) {
+                    lbl_803C5F04.quadsA[port].c = 0;
+                }
+                break;
+            case 3:
+                if ((s8)lbl_803C5F04.quadsA[port].d == 0) {
+                    lbl_803C5F04.quadsA[port].d = 1;
+                }
+                break;
+            }
+            if (lbl_803C5F04.quadsB[port].value[index] != lbl_803C5F04.quadsA[port].value[index]) {
+                fn_800625A4(port, 0x30);
+                sndFXRelated(2);
+            }
+        }
+    } else {
+        if (!lbl_803C5F04.enabled) {
+            if (index == 2 || index == 4) goto decrement;
+increment:
+            lbl_803C5F04.groupB[index] = lbl_803C5F04.groupA[index];
+            lbl_803C5F04.groupA[index]++;
+            switch (index) {
+            case 3: limit = 5; break;
+            case 1: case 2: case 4: limit = 2; break;
+            }
+            if ((s8)lbl_803C5F04.groupA[index] == limit) {
+                lbl_803C5F04.groupA[index] = 0;
+            }
+            if ((s8)lbl_803C5F04.groupB[index] != (s8)lbl_803C5F04.groupA[index]) {
+                fn_800625A4(port, 0x30);
+                sndFXRelated(2);
+            }
+        } else {
+            lbl_803C5F04.quadsB[port].value[index] = lbl_803C5F04.quadsA[port].value[index];
+            switch (index) {
+            case 0:
+                if ((s8)lbl_803C5F04.quadsA[port].a == 0) {
+                    lbl_803C5F04.quadsA[port].a = 1;
+                }
+                break;
+            case 1:
+                if ((s8)lbl_803C5F04.quadsA[port].b == 0) {
+                    lbl_803C5F04.quadsA[port].b = 1;
+                }
+                break;
+            case 2:
+                if ((s8)lbl_803C5F04.quadsA[port].c == 0) {
+                    lbl_803C5F04.quadsA[port].c = 1;
+                }
+                break;
+            case 3:
+                if ((s8)lbl_803C5F04.quadsA[port].d != 0) {
+                    lbl_803C5F04.quadsA[port].d = 0;
+                }
+                break;
+            }
+            if (lbl_803C5F04.quadsB[port].value[index] != lbl_803C5F04.quadsA[port].value[index]) {
+                fn_800625A4(port, 0x30);
+                sndFXRelated(2);
+            }
+        }
+    }
 }
 
 // .text:0x8004A0FC size:0xC0
@@ -728,15 +829,15 @@ void fn_8004B7F4(Gap80048BECObj* obj, struct Gap80048BECActor** model) {
         }
     } else if (g_d_GameSettings.mode == 7) {
         s32 battingSide = obj->battingHand == 0;
-            first = battingSide;
+        first = battingSide;
         fn_8001D180(obj->slotKind, !battingSide, 0);
     } else if (obj->slotKind >= 9) {
         s32 battingSide = obj->battingHand == 0;
-            first = battingSide;
+        first = battingSide;
         fn_8001D180(obj->slotKind, !battingSide, 0);
     } else {
         s32 fieldingSide = obj->fieldingHand == 0;
-            first = fieldingSide;
+        first = fieldingSide;
         fn_8001D180(obj->slotKind, !fieldingSide, 1);
     }
     fn_8001D180(obj->slotKind, first, 0);
