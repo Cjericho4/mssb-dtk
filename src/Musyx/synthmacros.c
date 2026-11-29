@@ -947,6 +947,11 @@ static void mcmdFilterSwitchSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   SelectSource(svoice, &svoice->inpFilterSwitch, cstep, 0x40, 0x2000);
 }
 
+// Select the MIDI source for the voice's filter parameter.
+static void mcmdFilterParameterSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
+  SelectSource(svoice, &svoice->inpFilterParameter, cstep, 0x800, 0x4000);
+}
+
 static void mcmdAuxAFXSelect(SYNTH_VOICE* svoice, MSTEP* cstep) {
   u32 i;                                                                     // r31
   static u64 mask[4] = {0x100000000, 0x200000000, 0x400000000, 0x800000000}; // size: 0x20
@@ -1497,6 +1502,9 @@ static void macHandleActive(SYNTH_VOICE* svoice) {
       break;
     case 0x5e:
       mcmdFilterSwitchSelect(svoice, &cstep);
+      break;
+    case 0x5f:
+      mcmdFilterParameterSelect(svoice, &cstep);
       break;
     case 0x60:
       mcmdVarCalculation(svoice, &cstep, 0);
