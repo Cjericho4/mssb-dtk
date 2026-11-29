@@ -69,8 +69,25 @@ void fn_80011CA8(void) {
 }
 
 // .text:0x800126EC size:0x10C
-void fn_800126EC(void) {
-    return;
+/* Bind the chosen actor, geometry, optional skin and sub-item model from a relocated archive. */
+void fn_800126EC(Gap8001196CStadiumObj* obj, struct Gap8001196CTexArchive* texture, u8* parts) {
+    struct Gap8001196CActLayout* layout;
+    struct Gap8001196CGeoFile* geo;
+    Gap8001196CActorSlot* actorSlot;
+    actorSlot = &g_hugeAnimStruct.subItemActorEntries[obj->index0].slot;
+    layout = (struct Gap8001196CActLayout*)((u32*)obj->buf)[parts[0]];
+    geo = (struct Gap8001196CGeoFile*)((u32*)obj->buf)[parts[1]];
+    LoadActorLayout(layout);
+    convertGeometryAndSknHeader(geo, NULL);
+    haveActLayoutPointToGeoHeader(layout, geo);
+    fn_800BD190(geo, texture);
+    fn_800238E0(g_hugeAnimStruct.subItemActorEntries, obj->index0, obj->index0, layout);
+    if (((Gap8001196CRootHeader*)obj->buf)->geo != 0) {
+        fn_80025DDC((u8*)((u32*)obj->buf)[parts[2]]);
+        fn_80025C58((u8*)((u32*)obj->buf)[parts[2]], actorSlot);
+    }
+    obj->unk4 = (u8*)((u32*)obj->buf)[parts[3]];
+    fn_80025FFC((u8*)((u32*)obj->buf)[parts[2]], &obj->unk4);
 }
 
 // .text:0x800127F8 size:0x398
