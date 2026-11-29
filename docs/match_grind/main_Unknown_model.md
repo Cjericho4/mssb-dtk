@@ -47,7 +47,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80017D28 | matched | 100.00 |
 | fn_80017DBC | matched | 100.00 |
 | setupAnimationModelMemory | pending | 85.74 |
-| animationInitializationRunnerRelated | pending | 84.68 |
+| animationInitializationRunnerRelated | pending | 85.10 |
 | fn_800188C0 | matched | 100.00 |
 | fn_800189B8 | matched | 100.00 |
 | fn_800189E4 | matched | 100.00 |
@@ -1022,6 +1022,14 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   not started: step 3 for animationInitializationRunnerRelated; step 4 (scan for int-to-float conversions after calls, i.e.
       missing prototypes); step 5 (the later small fixes on fn_8001A3FC, somethingFileHandlingLoadingRelated, fn_80017814:
       s8 marker stores, objects[i] views, single-exit inlines, declaration order, int parameters).
+
+## animationInitializationRunnerRelated [O1 re-pass] (1616 bytes target, 1648 ours; 84.68% -> 85.10%, unit 95.54% -> 95.55%)
+  The carving was already a running cursor (`base += bUp / aUp`).
+  [1] the nine-slot carve written per slot as *(u32*)((u8*)&hugeAnimStruct + slot * OBJECT_SLOT_STRIDE + 0xC0C) -> 85.10% (1648)
+  tried, worse: the 13-slot clear in the same per-slot form (78.05 alone, 80.70 with [1], 1580 / 1612 bytes), the slot counter
+      as int / u32 with [1] (82.36).
+  remaining (32 bytes over): the target fully unrolls the nine-slot carve and splits the 13-slot clear into 12 straight
+      stores plus a remainder loop (see the first entry).
 
 ## Findings
 - [O1] HA_SLOTS.flags as s8 (tried, reverted): fn_8001196C 99.98 -> 100, fn_80011BE4 99.98 -> 100, fn_80011A60 98.98 -> 99.00,

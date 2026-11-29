@@ -1308,7 +1308,7 @@ void animationInitializationRunnerRelated(int mode) {
         HUGE_U32(0x2C8C) = base;
         HUGE_U32(0x2D64) = size;
         for (slot = 0; slot < 9; slot++) {
-            HUGE_U32(0xC0C + slot * OBJECT_SLOT_STRIDE) = base;
+            *(u32*)((u8*)&hugeAnimStruct + slot * OBJECT_SLOT_STRIDE + 0xC0C) = base;
             base += bUp;
         }
         HUGE_U32(0x2268) = base;
