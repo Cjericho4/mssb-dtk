@@ -356,7 +356,7 @@ void fn_1_E098(void) {
 
 // .text:0x0000E8D4 size:0x124
 void fn_1_E8D4(void) {
-    return;
+    loadChallengeChoicePages();
 }
 
 // .text:0x0000E9F8 size:0x28
