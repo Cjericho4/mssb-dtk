@@ -1,0 +1,33 @@
+fn_800684A4 — Selects unique random pitchers; register and loop placement differ.
+Base: 80623771
+
+--- a/include/Unknown/gap_80067AC8.h
++++ b/include/Unknown/gap_80067AC8.h
+@@ -26,6 +26,10 @@
+ u8 fn_80067B40(u8 side, u8 charID, u8 value);
+ void fn_80067C48(void);
+ void fn_80067F70(s32 player);
++/* The retail draw can also select byte 12, the first byte labeled lbl_80108ED0. */
++extern u8 lbl_80108EC4[];
++/* The declaring roster header has a conflicting view of lbl_8034E9A0. */
++s32 randRange(s32 low, s32 high);
+ void fn_800684A4(void);
+ extern u8 lbl_803CBD1C; /* fade-in in progress */
+ extern u8 lbl_803CBD1D; /* frames since the last volume step */
+--- a/src/Unknown/gap_80067AC8.c
++++ b/src/Unknown/gap_80067AC8.c
+@@ -56,8 +56,13 @@
+ }
+
+ // .text:0x800684A4 size:0x70
++/* Draw a different starting pitcher for each side from the roster selection table. */
+ void fn_800684A4(void) {
+-    return;
++    Gap80067AC8Stats* stats = &lbl_8034E9A0;
++    stats->selected[0] = lbl_80108EC4[randRange(0, 12)];
++    do {
++        stats->selected[1] = lbl_80108EC4[randRange(0, 12)];
++    } while (stats->selected[0] == stats->selected[1]);
+ }
+
+ // .text:0x80068514 size:0x118

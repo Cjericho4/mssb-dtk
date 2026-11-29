@@ -1,0 +1,40 @@
+fn_800A1BB0 — Builds and writes the blend-mode GPU command. The packing expression and register allocation differ.
+Base: 80623771
+
+--- a/include/Unknown/gap_800A1A70.h
++++ b/include/Unknown/gap_800A1A70.h
+@@ -2,6 +2,7 @@
+ #define __UNKNOWN_gap_800A1A70_H_
+
+ #include "mssbTypes.h"
++#include "Dolphin/GX/GXEnum.h"
+ /* The SDK's GDLObj: a display list being written. */
+ typedef struct Gap800A1A70Range {
+     /* 0x0 */ u8* start;
+@@ -13,7 +14,7 @@
+ void fn_800A1A70(Gap800A1A70Range* range, u8* start, u32 length);
+ void fn_800A1A88(void);
+ void fn_800A1B80(void);
+-void fn_800A1BB0(void);
++void fn_800A1BB0(GXBlendMode mode, GXBlendFactor src, GXBlendFactor dst, GXLogicOp op);
+ void fn_800A1E3C(u32 comp0, u8 ref0, u32 op, u32 comp1, u8 ref1);
+ void fn_800A1F40(void);
+ extern u8 lbl_803CBAA8[8]; /* BP register id per texture map for the image attributes */
+--- a/src/Unknown/gap_800A1A70.c
++++ b/src/Unknown/gap_800A1A70.c
+@@ -52,8 +52,13 @@
+ #pragma dont_inline reset
+
+ // .text:0x800A1BB0 size:0x28C
+-void fn_800A1BB0(void) {
+-    return;
++/* Write the GX blend mode, blend factors and logic operation. */
++void fn_800A1BB0(GXBlendMode mode, GXBlendFactor src, GXBlendFactor dst, GXLogicOp op) {
++    gdWriteU8(0x61);
++    gdWriteU32(0xFE00FFE3);
++    gdWriteU8(0x61);
++    gdWriteU32((mode == GX_BM_BLEND || mode == GX_BM_SUBTRACT) | ((mode == GX_BM_LOGIC) << 1) |
++               (dst << 5) | (src << 8) | ((mode == GX_BM_SUBTRACT) << 11) | (op << 12) | 0x41000000);
+ }
+
+ // .text:0x800A1E3C size:0x104
