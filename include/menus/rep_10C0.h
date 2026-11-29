@@ -82,7 +82,9 @@ typedef struct Rep10C0State {
     u32 unk_0x1976A8; /* handle from fn_80062890(13) in fn_2_26C70 */
     u8 _pad1976AC[0x2A];
     s16 unk1976D6;
-    u8 _pad1976D8[0xC];
+    u8 _pad1976D8[6];
+    s16 unk_0x1976DE; /* direction of the fn_2_331C8 slot: 0 plays forward to frame 5 */
+    u8 _pad1976E0[4];
     s16 unk1976E4;
     u8 _pad1976E6[0x14];
     s16 unk1976FA;

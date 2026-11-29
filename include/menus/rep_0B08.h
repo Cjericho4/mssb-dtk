@@ -125,7 +125,7 @@ typedef struct MenusSceneState {
     u8 unk4448;
     u8 _pad4449[2];
     s8 unk_0x444B;
-    u8 _pad444C;
+    s8 unk_0x444C;
     u8 resetFlags[3][54]; /* 0x444D */
     u8 _pad44EF[3];
     u8 unk44F2;
