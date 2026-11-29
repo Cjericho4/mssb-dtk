@@ -3,6 +3,7 @@
 #include "challenge/rep_0610_preview.inc"
 #include "challenge/rep_0610_assets.inc"
 #include "challenge/rep_0610_preview_setup.inc"
+#include "challenge/rep_0610_preview_parameters.inc"
 /* Light owning header conflicts with the allocator declaration in this unit. */
 void LITAlloc(struct MenusLight** light);
 void LITInitAttn(struct MenusLight* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
@@ -57,7 +58,6 @@ struct MenusAnimationAux { u8 _pad0[0x10]; u32 unk_0x10; };
 void fn_800B806C(s32 index, f32 t, f32 b, f32 l, f32 r, f32 nearZ, f32 farZ, f32 scale);
 /* Texture owning header has conflicting actor views with this unit. */
 void convertTextureHeader(Gap8000B9C8Texture* texture);
-extern CompressedDiskRead lbl_1_data_ADE0;
 
 
 // .text:0x0000C5AC size:0x434
@@ -696,7 +696,7 @@ void fn_1_10560(void) {
     ChallengeState* state = &lbl_1_bss_3070;
     switch (lbl_803CC1B8->loadingState) {
     case 0:
-        state->unk_0x24 = (u32)ARAMTransfer(&lbl_1_data_ADE0, 0, 0, 0);
+        state->unk_0x24 = (u32)ARAMTransfer(&lbl_1_data_ADE0.texture, 0, 0, 0);
         lbl_803CC1B8->loadingState = 1;
         break;
     case 1:
@@ -850,9 +850,6 @@ void fn_1_116EC(struct TextureHeader* tex) {
 
 // .text:0x00011714 size:0x584
 typedef struct ChallengeProjectedUV { f32 s,t; } ChallengeProjectedUV;
-extern Vec lbl_1_data_AD30[8];
-extern u8 lbl_1_data_AD90[6][4];
-extern u32 lbl_1_data_ADA8[6];
 /* Owning headers still expose stubs or incompatible texture return types. */
 void fn_800245EC(Mtx44 projection,Mtx view,Vec* vertices,ChallengeProjectedUV* uv,s32 count,s32 mode);
 struct TextureHeader* fn_80039AB4(void);
@@ -942,7 +939,6 @@ void fn_1_11C98(void) {
 }
 
 void makeLookAtMatrix(Mtx matrix, Vec* eye, Vec* up, Vec* target);
-extern Vec lbl_1_data_AD24;
 
 static inline void updatePreviewTargetTransform(Rep0610Unk67E0* camera, Mtx pitch, Mtx yaw, Mtx rotation, Vec* angles, Vec* offset) {
     if (!(lbl_803C77B8.buttons & 0x10)) {
@@ -982,7 +978,6 @@ typedef struct ChallengeCameraOutput {
 } ChallengeCameraOutput;
 /* Camera owning header contains incompatible scene declarations. */
 ChallengeCameraOutput* fn_80052768(s32 index);
-extern Vec lbl_1_data_AD18;
 void fn_1_11F08(Rep0610Unk67E0* camera) {
     Mtx pitch, yaw, rotation;
     Vec angles;
