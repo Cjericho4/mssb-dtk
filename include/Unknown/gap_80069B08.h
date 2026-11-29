@@ -100,7 +100,7 @@ BOOL fn_80069B68(void);
 void fn_80069BDC(void);
 void fn_8006A194(Gap80069B08Textures* textures, s32 image, f32 opacity);
 void fn_8006A500(void);
-void fn_8006A824(void);
+void fn_8006A824(Gap80069B08Textures* textures, s32 image, f32 opacity);
 void fn_8006AC24(void);
 void fn_8006AF6C(void);
 void fn_8006AF9C(void);
