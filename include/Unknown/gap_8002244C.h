@@ -4,6 +4,7 @@
 #define LOAD_QUEUE_SIZE 18 /* ring of pending ARAM/disc loads (recs, flag1C8 write / flag1C9 read) */
 
 #include "mssbTypes.h"
+#include "game/textureHeader.h"
 
 #include "Dolphin/mtx.h"
 #include "Dolphin/os.h"
@@ -223,7 +224,7 @@ void fn_80023EEC(Gap8002244CObj* obj, s32 a, s32 b);
 void fn_80023F0C(void);
 void gOz_GXSetTexture(s32 mode, s32 fractionBits, s32 normals);
 void fn_80024390(f32 m[3][4], Gap8002244CProjParams* out, s32 type);
-void SetDisplayStateTexture(void);
+void SetDisplayStateTexture(struct TextureHeader* tex, s32 map, s32 tlut);
 typedef struct Gap8002244CProjectedUV { f32 s, t; } Gap8002244CProjectedUV;
 void PSMTX44MultVec(const Mtx44 m, const Vec* src, Vec* dst);
 void fn_800245EC(Mtx44 projection, Mtx view, Vec* vertices, Gap8002244CProjectedUV* uv, s32 count, s32 direction);

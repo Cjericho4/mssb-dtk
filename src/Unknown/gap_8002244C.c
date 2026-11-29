@@ -728,8 +728,47 @@ void fn_80024390(f32 m[3][4], Gap8002244CProjParams* out, s32 type) {
 }
 
 // .text:0x80024404 size:0x1E8
-void SetDisplayStateTexture(void) {
-    return;
+extern TextureHeader lbl_800F7700;
+
+/* Load the image and its optional palette. Non-power-of-two dimensions require clamping. */
+void SetDisplayStateTexture(struct TextureHeader* tex, s32 map, s32 tlut) {
+    GXTexObj texture;
+    GXTlutObj palette;
+    GXTexWrapMode wrapS, wrapT;
+    if (OSGetCurrentThread() != GXGetCurrentGXThread()) OSPanic(lbl_803CC580, 0x23E, lbl_800E6720);
+    if (!tex) tex = &lbl_800F7700;
+    wrapS = tex->wrapS;
+    if (wrapS != GX_CLAMP) {
+        u32 bits = 0;
+        u16 width = tex->width;
+        while (width) {
+            bits += width & 1;
+            width >>= 1;
+        }
+        if (bits > 1) wrapS = GX_CLAMP;
+    }
+    wrapT = tex->wrapT;
+    if (wrapT != GX_CLAMP) {
+        u16 height = tex->height;
+        u32 bits = 0;
+        while (height) {
+            bits += height & 1;
+            height >>= 1;
+        }
+        if (bits > 1) wrapT = GX_CLAMP;
+    }
+    if (tex->clutOffset) {
+        GXInitTexObjCI(&texture, (void*)tex->dataOffset, tex->width, tex->height, tex->format,
+                       wrapS, wrapT, tex->minLOD != tex->maxLOD, tlut);
+        GXInitTlutObj(&palette, (void*)tex->clutOffset, tex->tlutFmt, tex->tlutNumEntries);
+        GXLoadTlut(&palette, tlut);
+    } else {
+        GXInitTexObj(&texture, (void*)tex->dataOffset, tex->width, tex->height, tex->format,
+                     wrapS, wrapT, tex->minLOD != tex->maxLOD);
+    }
+    GXInitTexObjLOD(&texture, tex->minFilt, tex->magFilt, tex->minLOD, tex->maxLOD, tex->lodBias,
+                    FALSE, FALSE, GX_ANISO_1);
+    GXLoadTexObj(&texture, map);
 }
 
 // .text:0x800245EC size:0xE8
