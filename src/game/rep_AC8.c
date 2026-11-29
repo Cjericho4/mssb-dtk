@@ -2848,8 +2848,63 @@ void fn_3_3AE34(void) {
 }
 
 // .text:0x0003B370 size:0x3F4 mapped:0x8067A404
-void fn_3_3B370(void) {
-    return;
+// Action handler for a fielder under manual control: steers it with the stick (unless the
+// stick is locked), drops the chase once the ball is thrown or dead, and frees its base when
+// it has moved more than 3 units away from it.
+void fn_3_3B370(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    s32 stick;
+
+    if (g_Minigame.GameMode_MiniGame != 5 && g_Minigame.GameMode_MiniGame != 6 && g_Ball.framesSinceHit <= 0) {
+        return;
+    }
+    switch (fn_3_53130(idx)) {
+    case 1:
+        break;
+    case 2:
+        return;
+    default:
+        stick = lbl_3_bss_170[0];
+        if (g_FieldingLogic.unk10E != 0) {
+            stick = -1;
+        }
+        f->unk19E = stick;
+        if (g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam] == 0 && stick >= 0 && f->unk1A0 > 10) {
+            g_FieldingLogic.unkCC = -1;
+        }
+        if (stick >= 0 && g_FieldingLogic.unk70->unk1A != 3 && g_FieldingLogic.unk70->unk1A != 4) {
+            if (g_FieldingLogic.unk14A & 0x200) {
+                g_FieldingLogic.unk70->unkC = 0;
+            }
+            if (ACTIVE_TUTORIAL && g_Practice.practice_fielding_enableSprinting != 0) {
+                g_FieldingLogic.unk70->unkC = 0;
+            }
+        }
+        fn_3_3A584(idx);
+        break;
+    }
+    if (g_Minigame.GameMode_MiniGame == 5 || g_Minigame.GameMode_MiniGame == 6) {
+        return;
+    }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+        return;
+    }
+    if (g_Ball.ballState != 0 && g_Ball.ballState != 3) {
+        if (f->unk18C == 6) {
+            readyFielderIfValid(idx, 0xB);
+        } else {
+            readyFielderIfValid(idx, 0xC);
+        }
+        if (idx <= 5) {
+            f->unk1D5 = 3;
+        } else {
+            f->unk1D5 = 2;
+        }
+        g_FieldingLogic.unkB0 = -1;
+    }
+    if (f->unk18C >= 0 && f->unk18C <= 3 && f->unkA8[f->unk18C] > 3.0f) {
+        releaseFielderBase(idx);
+    }
 }
 
 // .text:0x0003B764 size:0x238 mapped:0x8067A7F8
