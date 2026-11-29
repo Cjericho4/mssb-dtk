@@ -1212,7 +1212,8 @@ typedef struct CommonBss_32724 {
 extern CommonBss_32724 lbl_3_common_bss_32724;
 
 typedef struct {
-    u8 _pad0[0xCF4E];
+    u8 _pad0[0xCF18];
+    u8 unk_0xCF18[54]; /* per charID; tested by the menus gap_5E84C mission slots (fn_2_65850) */
     u8 practiceCompleted[4][4]; /* 0xCF4E */
     u8 _padCF5E[0x6];
 } SaveData_80354768; /* size: 0xCF64 */

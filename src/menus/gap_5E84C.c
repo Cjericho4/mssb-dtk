@@ -1437,8 +1437,36 @@ void fn_2_65648(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00065850 size:0x1B0
-void fn_2_65850(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 shows it only while the save's unk_0xCF18 entry of mission character unk10 is 0; from state 5 hides it after a 40-frame countdown.
+void fn_2_65850(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    SaveData_80354768* save = &lbl_80354768;
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        if ((s32)save->unk_0xCF18[lbl_800E869C[slot->unk10]] != 0) { /* FAKEMATCH: cast forces the signed cmpwi */
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        }
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 40;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00065A00 size:0x284
@@ -1486,13 +1514,72 @@ void fn_2_65A00(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
 }
 
 // .text:0x00065C84 size:0x1CC
-void fn_2_65C84(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 shows it at frame 3 only if the save's unk_0xCF18 entry of mission character unk10 is 1; from state 5 hides it after a 40-frame countdown.
+void fn_2_65C84(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    SaveData_80354768* save = &lbl_80354768;
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        if ((s32)save->unk_0xCF18[lbl_800E869C[slot->unk10]] == 1) { /* FAKEMATCH: cast forces the signed cmpwi */
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 3 << 16;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 40;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00065E50 size:0x1E8
-void fn_2_65E50(void) {
-    return;
+// Slot state machine: hides the object (0); on 2 queues sound 0x43 for unk10 and shows frame 0 if the save's unk_0xCF18 entry of that mission character is 1, else frame 1; from state 5 hides it after a 40-frame countdown.
+void fn_2_65E50(DrawingSceneStruct* scene, MenusResourceSlot* slot) {
+    SaveData_80354768* save = &lbl_80354768;
+    s32 result = fn_2_53BC8(slot);
+    if ((s16)result != -1) slot->state = result;
+    switch (slot->state) {
+    case 0:
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        slot->state = 0x26;
+        break;
+    case 1: break;
+    case 2:
+        fn_800363D8(scene, slot->index, 1, 0x43, slot->unk10);
+        if ((s32)save->unk_0xCF18[lbl_800E869C[slot->unk10]] == 1) { /* FAKEMATCH: cast forces the signed cmpwi */
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 0;
+        } else {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->field_0x5C = 1 << 16;
+        }
+        lbl_80371C30[scene->unkIndex + slot->index].obj->flags |= 2;
+        slot->state = 0x25;
+        break;
+    case 5:
+        slot->timer = 40;
+        slot->state = 6;
+        break;
+    case 6:
+        if (slot->timer-- <= 0) {
+            lbl_80371C30[scene->unkIndex + slot->index].obj->flags &= ~2;
+        }
+        break;
+    case 0x25: break;
+    }
 }
 
 // .text:0x00066038 size:0x150
