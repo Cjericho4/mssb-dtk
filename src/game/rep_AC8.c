@@ -9,6 +9,8 @@
 #include "game/gap_AC9F8.h"
 #include "game/gap_167CC4.h"
 #include "game/rep_540.h"
+#include "game/m_sound.h"
+#include "game/rep_720.h"
 
 static inline void setFielderReadyAction(s32 idx, s32 action) {
     Fielder* f = &g_Fielders[idx];
@@ -309,6 +311,40 @@ static inline void beginFielderCatchAnim(s32 idx) {
     }
 }
 
+static inline void startFielderCatch(s32 idx, s32 type, s32 frames, u8 arg3, u8 arg4) {
+    Fielder* f = &g_Fielders[idx];
+
+    f->unk24C = frames;
+    f->unk24E = 0;
+    f->unk252 = type;
+    f->unk253 = 0;
+    f->unk254 = 0;
+    f->unk255 = arg4;
+    f->unk_25B = arg3;
+    f->unk259 = 0;
+    f->unk25C = 0;
+    f->unk25D = 0;
+    f->unk25E = 0;
+    f->unk25F = 0;
+    f->unk264 = 0;
+    f->unk260 = 0;
+    if (type == 7) {
+        f->unk260 = 1;
+    }
+    if (frames < g_Ball.framesUntilBallHitsGround) {
+        f->unk264 = 1;
+    }
+    switch (type) {
+    case 3:
+        f->unk259 = 2;
+        break;
+    case 4:
+        f->unk259 = 3;
+        break;
+    }
+    g_Ball.catchAnimationTotalFrames = 0;
+}
+
 // .text:0x000251E4 size:0x1C0 mapped:0x80664278
 void fn_3_251E4(s32 idx) {
     Fielder* f = &g_Fielders[idx];
@@ -545,8 +581,37 @@ void fn_3_27860(void) {
 }
 
 // .text:0x00027D68 size:0x28C mapped:0x80666DFC
-void fn_3_27D68(void) {
-    return;
+// Looks up to 10 frames ahead for a ball-path sample this fielder can reach while standing
+// (in reach, between its low and high catch heights); if found, starts catch type 5 timed to it.
+s32 fn_3_27D68(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    f32 low = FIELDER_PAD(f)->unk_0xFC + f->unk148;
+    f32 high = 1.0f + (f->unkF4 + f->unk148);
+    s32 i;
+
+    for (i = 1; i < 11; i++) {
+        if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].dist < f->unk70 && g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > low && g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < high &&
+            dolsqrtf2((f->pos[0] - g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x) * (f->pos[0] - g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x) +
+                      (f->pos[2] - g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z) * (f->pos[2] - g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z)) < f->unkE8) {
+            /* FAKEMATCH: the goto puts the catch setup after the loop's `return 0`, as in the
+             * target; written inside the loop it is emitted before the loop tail. */
+            goto reachable;
+        }
+    }
+    return 0;
+
+reachable:
+    if (g_Ball.physicsSubstruct.futureCoordsAndDist[i + 1].dist < f->unk70) {
+        i -= 2;
+    } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[i + 2].dist < f->unk70) {
+        i -= 1;
+    }
+    if (i < 0) {
+        i = 0;
+    }
+    startFielderCatch(idx, 5, i, 0, 0);
+    fn_3_1AE44(3, 0, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
+    return 1;
 }
 
 // .text:0x00027FF4 size:0x230 mapped:0x80667088
@@ -607,40 +672,6 @@ typedef struct Data47D0 {
 extern Data47D0 lbl_3_data_47D0[6];
 
 // .text:0x0002A164 size:0x124 mapped:0x806691F8
-static inline void startFielderCatch(s32 idx, s32 type, s32 frames, u8 arg3, u8 arg4) {
-    Fielder* f = &g_Fielders[idx];
-
-    f->unk24C = frames;
-    f->unk24E = 0;
-    f->unk252 = type;
-    f->unk253 = 0;
-    f->unk254 = 0;
-    f->unk255 = arg4;
-    f->unk_25B = arg3;
-    f->unk259 = 0;
-    f->unk25C = 0;
-    f->unk25D = 0;
-    f->unk25E = 0;
-    f->unk25F = 0;
-    f->unk264 = 0;
-    f->unk260 = 0;
-    if (type == 7) {
-        f->unk260 = 1;
-    }
-    if (frames < g_Ball.framesUntilBallHitsGround) {
-        f->unk264 = 1;
-    }
-    switch (type) {
-    case 3:
-        f->unk259 = 2;
-        break;
-    case 4:
-        f->unk259 = 3;
-        break;
-    }
-    g_Ball.catchAnimationTotalFrames = 0;
-}
-
 BOOL fn_3_2A164(s32 idx) {
     Fielder* f = &g_Fielders[idx];
 
@@ -778,8 +809,60 @@ void fn_3_2CEF4(s32 idx) {
 }
 
 // .text:0x0002D080 size:0x288 mapped:0x8066C114
-void fn_3_2D080(void) {
-    return;
+// Scans the ball's predicted path (3 frames at a time once it is low enough) for the frame at
+// which this fielder can be under it in time, preferring the lowest reachable point.
+s32 fn_3_2D080(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    f32 bestY = 99.0f;
+    s32 prevFrames = 9999;
+    s32 bestFrame = 0;
+    s32 found = 0;
+    s32 lead = lbl_3_data_1C3C[1];
+    s32 i;
+    s32 frames;
+
+    /* Non-matching: registers only (r4 / r5). The target has the fielder pointer in r4 and the
+     * address of the sample's y in r5; this gives them swapped. Tried: fielder declared first or
+     * last, an explicit y pointer, direct g_Fielders[idx] accesses, the loop in a static inline. */
+    i = 0;
+    while (i < 360) {
+        if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > 4.5f) {
+            if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > 20.0f) {
+                i += 10;
+            } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y > 10.0f) {
+                i += 5;
+            } else {
+                i += 2;
+            }
+        } else {
+            frames = fielderFramesToReach(f, g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x,
+                                          g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z);
+            if (frames < i - lead) {
+                if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < f->unkF4) {
+                    break;
+                }
+                if (found && bestY < g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y) {
+                    i = bestFrame;
+                    break;
+                }
+                bestY = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y;
+                bestFrame = i;
+                found = 1;
+            } else if (found) {
+                i = bestFrame;
+                break;
+            }
+            if (frames > prevFrames && !found) {
+                break;
+            }
+            prevFrames = frames;
+            i += 3;
+        }
+    }
+    if (i >= 360) {
+        i = 359;
+    }
+    return i;
 }
 
 // .text:0x0002D308 size:0x174 mapped:0x8066C39C
@@ -974,8 +1057,43 @@ void fn_3_2F484(void) {
 }
 
 // .text:0x0002F574 size:0x260 mapped:0x8066E608
+// Advances a fielder's catch hop by one frame: decays the vertical speed, slides the fielder
+// along its hop velocity unless that is blocked, and ends the hop when its frames run out.
 void fn_3_2F574(s32 fielderIdx) {
-    return;
+    Fielder* f = &g_Fielders[fielderIdx];
+    s32 type = f->unk1CC;
+    VecXYZ out;
+
+    f->unk204++;
+    f->unk164 -= lbl_3_data_4884[type].unk4;
+    if (f->unk1AE >= f->unk1B0 && f->unk164 < 0.0f) {
+        f->unk164 = 0.0f;
+    }
+    f->unk15C += f->unk164;
+    f->unk1AE--;
+    if (0.0f != f->unk160 || 0.0f != f->unk168) {
+        f->unk30 = f->unk160;
+        f->unk34 = f->unk168;
+        f->unk50 = dolsqrtf2(f->unk30 * f->unk30 + f->unk34 * f->unk34);
+        if (fn_3_51798(fielderIdx, &out) != 0) {
+            f->unk160 = 0.0f;
+            f->unk168 = 0.0f;
+            f->unk30 = 0.0f;
+            f->unk34 = 0.0f;
+            f->unk50 = 0.0f;
+        } else {
+            f->pos[0] += f->unk30;
+            f->pos[2] += f->unk34;
+        }
+    }
+    f->prevPos[0] = f->pos[0];
+    f->prevPos[2] = f->pos[2];
+    f->unk1F0 = 1;
+    if (f->unk1AE <= 0) {
+        f->unk203 = 0;
+        f->unk15C = 0.0f;
+        f->unk1A0 = 0;
+    }
 }
 
 // .text:0x0002F7D4 size:0x150 mapped:0x8066E868
@@ -1010,8 +1128,68 @@ void fn_3_2F7D4(s32 idx) {
 }
 
 // .text:0x0002F924 size:0x278 mapped:0x8066E9B8
-void fn_3_2F924(void) {
-    return;
+// Steps a fielder's wall-contact sequence: glide to the contact point over the remaining
+// frames, hold, sink back to the ground, then recover. Timers are in frames.
+void fn_3_2F924(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    /* View of the same fielder for fields the shared struct pads; a local is needed, the
+     * cast repeated per access makes the compiler keep the address of 0x1B4 in a register. */
+    FielderPadView* w = FIELDER_PAD(f);
+    f32 dx;
+    f32 dz;
+    f32 dy;
+    f32 step;
+
+    if (f->unk207 == 1) {
+        dx = f->unk128 - f->pos[0];
+        dz = f->unk130 - f->pos[2];
+        dy = w->unk_0x12C - f->unk148;
+        if (w->unk_0x1B4 > 1) {
+            step = 1.0f / w->unk_0x1B4;
+        } else {
+            step = 1.0f;
+        }
+        dx *= step;
+        dz *= step;
+        dy *= step;
+        f->unk30 = dx;
+        f->unk34 = dz;
+        f->pos[0] += f->unk30;
+        f->pos[2] += f->unk34;
+        f->unk148 += dy;
+        w->unk_0x1B4--;
+        if (w->unk_0x1B4 == 0) {
+            f->unk207 = 2;
+            w->unk_0x1B4 = lbl_3_data_49DC[8];
+            if (g_d_GameSettings.minigamesEnabled) {
+                if (g_Minigame.players.battingHandedness[f->unk20D] == 0) {
+                    fn_3_6C854(g_Minigame.players.characterIndex[f->unk20D], 2);
+                }
+            } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
+                fn_3_6C854(g_GameLogic.teamFielding, 2);
+            }
+            fn_3_90220(w->unk_0x17A, 0xB);
+        }
+    } else if (f->unk207 == 2) {
+        w->unk_0x1B4--;
+        if (w->unk_0x1B4 == 0) {
+            f->unk207 = 3;
+            w->unk_0x1B4 = lbl_3_data_49DC[9];
+        }
+    } else if (f->unk207 == 3) {
+        f->unk148 -= f->unk148 / w->unk_0x1B4;
+        w->unk_0x1B4--;
+        if (w->unk_0x1B4 == 0) {
+            f->unk148 = 0.0f;
+            f->unk207 = 4;
+            w->unk_0x1B4 = lbl_3_data_49DC[10];
+        }
+    } else if (f->unk207 == 4) {
+        w->unk_0x1B4--;
+        if (w->unk_0x1B4 == 0) {
+            f->unk207 = 0;
+        }
+    }
 }
 
 // .text:0x0002FB9C size:0x390 mapped:0x8066EC30
@@ -1123,8 +1301,52 @@ BOOL fn_3_30564(s32 idx) {
 }
 
 // .text:0x0003061C size:0x29C mapped:0x8066F6B0
+/* Nine per-fielder marks. Declared here, not in rep_AC8.h: rep_540.c includes that header and
+ * declares the same table as a single VecXZ (type conflict to reconcile, dh issue filed). */
+extern VecXZ lbl_3_data_450C[9];
+
+// Between-innings walk: places each fielder at the dugout spot once, then moves it at 0.25
+// per frame toward its per-fielder mark after a random delay of up to 30 frames.
 void fn_3_3061C(void) {
-    return;
+    s32 i;
+    Fielder* f;
+    f32 dx;
+    f32 dz;
+    f32 dist;
+    f32 stepX;
+    f32 stepZ;
+
+    for (i = 0; i < 9; i++) {
+        f = &g_Fielders[i];
+        if (f->unk1F1 == 0) {
+            f->unk1F1 = 1;
+            f->pos[0] = lbl_3_data_4290[g_d_GameSettings.StadiumID][g_GameLogic.awayTeamBattingInd_battingTeam ^ 1].x;
+            f->pos[1] = 0.0f;
+            f->pos[2] = lbl_3_data_4290[g_d_GameSettings.StadiumID][g_GameLogic.awayTeamBattingInd_battingTeam ^ 1].z;
+            f->prevPos[0] = lbl_3_data_450C[i].x;
+            f->prevPos[2] = lbl_3_data_450C[i].z;
+            FIELDER_PAD(f)->unk_0x1A6 = RandomInt_Game(30);
+        }
+        dx = f->prevPos[0] - f->pos[0];
+        dz = f->prevPos[2] - f->pos[2];
+        dist = dolsqrtf2(dx * dx + dz * dz);
+        if (dist < 0.3f || FIELDER_PAD(f)->unk_0x1A6 > g_GameLogic.FrameCountOfCurrentPitch) {
+            f->unk30 = 0.0f;
+            f->unk34 = 0.0f;
+            f->unk50 = 0.0f;
+        } else {
+            stepX = 0.25f * (dx / dist) - 0.01f;
+            stepZ = 0.25f * (dz / dist) - 0.01f;
+            f->unk30 = stepX;
+            f->pos[0] += f->unk30;
+            f->unk34 = stepZ;
+            f->pos[2] += f->unk34;
+            f->unk50 = 0.25f;
+        }
+    }
+    fn_3_313B0();
+    g_FieldingLogic.unk118 = 0;
+    g_Ball.framesSinceHit = 100;
 }
 
 // .text:0x000308B8 size:0x1A0 mapped:0x8066F94C
@@ -1445,13 +1667,44 @@ void fn_3_33D9C(void) {
 }
 
 // .text:0x00033DD0 size:0x418 mapped:0x80672E64
-void fn_3_33DD0(void) {
+void fn_3_33DD0(s32* chaser, s32* backup) {
     return;
 }
 
 // .text:0x000341E8 size:0x268 mapped:0x8067327C
+// Picks the fielder(s) that chase the ball and readies them; with no second chaser, sends the
+// outfielder on the ball's side (by landing angle) to back up the play.
 void fn_3_341E8(void) {
-    return;
+    s32 chaser;
+    s32 backup;
+    s32 angle;
+
+    fn_3_33DD0(&chaser, &backup);
+    g_FieldingLogic.unkB0 = chaser;
+    g_FieldingLogic.unkB2 = backup;
+    readyFielderIfValid(g_FieldingLogic.unkB0, 0x16);
+    readyFielderIfValid(g_FieldingLogic.unkB2, 0x16);
+    if (g_FieldingLogic.unkB2 >= 0) {
+        g_FieldingLogic.unk139 = 1;
+    } else {
+        angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+                           g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
+        if (g_FieldingLogic.unkB0 == 7) {
+            if (angle < 0x400) {
+                readyFielderIfValid(8, 0x18);
+                g_FieldingLogic.unkBC = 8;
+            } else {
+                readyFielderIfValid(6, 0x18);
+                g_FieldingLogic.unkBC = 6;
+            }
+        } else {
+            readyFielderIfValid(7, 0x18);
+            g_FieldingLogic.unkBC = 7;
+        }
+    }
+    fn_3_4C9C8();
+    fn_3_47778();
+    fn_3_33D9C();
 }
 
 // .text:0x00034450 size:0x5F0 mapped:0x806734E4
@@ -1641,8 +1894,8 @@ void fn_3_35E1C(void) {
 }
 
 // .text:0x000361D8 size:0x3F8 mapped:0x8067526C
-void fn_3_361D8(void) {
-    return;
+s32 fn_3_361D8(f32 x, f32 z) {
+    return 0;
 }
 
 // .text:0x000365D0 size:0xA8 mapped:0x80675664
@@ -1713,8 +1966,40 @@ void fn_3_37588(void) {
 }
 
 // .text:0x00037610 size:0x2A4 mapped:0x806766A4
-void fn_3_37610(s32 arg0) {
-    return;
+// Chooses who takes a ball arriving at the given path frame: the nearest free fielder within
+// 5 units (counting 0.05 per frame of a busy fielder's remaining recovery), else the fielder
+// picked by position; a chaser already within 8 units keeps the play.
+void fn_3_37610(s32 frame) {
+    s32 best = -1;
+    f32 bestDist = 1000.0f;
+    s32 i;
+    Fielder* f;
+
+    for (i = 0; i < 9; i++) {
+        f = &g_Fielders[i];
+        if (f->unk74 < 5.0f && f->unk20F == 0 && f->unk74 < bestDist) {
+            if (f->unk210 != 0 && 0.05f * f->unk1C0 + f->unk74 > bestDist) {
+                continue;
+            }
+            bestDist = f->unk74;
+            best = i;
+        }
+    }
+    if (best >= 0 && !(g_Fielders[best].unk74 < 5.0f) &&
+        dolsqrtf2((g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - g_Fielders[best].pos[0]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x - g_Fielders[best].pos[0]) +
+                  (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - g_Fielders[best].pos[2]) * (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z - g_Fielders[best].pos[2])) > 5.0f) {
+        best = -1;
+    }
+    if (best >= 0 && best != g_FieldingLogic.unkB0 && g_FieldingLogic.unkB0 >= 0 &&
+        g_Fielders[g_FieldingLogic.unkB0].unk74 < 8.0f && g_Fielders[g_FieldingLogic.unkB0].unk20F == 0) {
+        best = -1;
+    }
+    if (best >= 0) {
+        i = best;
+    } else {
+        i = fn_3_361D8(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
+    }
+    fn_3_38790(i, 0);
 }
 
 // .text:0x000378B4 size:0x74C mapped:0x80676948
@@ -1723,8 +2008,66 @@ s32 fn_3_378B4(void) {
 }
 
 // .text:0x00038000 size:0x234 mapped:0x80677094
+// Assigns the fielder for a ball hit toward the outfield from its angle around home: the corner
+// outfielder on that side, or whoever is positioned for the ball's path a little ahead
+// (further ahead and with less depth margin the faster the ball travels).
 void fn_3_38000(void) {
-    return;
+    s32 angle = g_Ball.ballAngleFromHome;
+    f32 margin = 5.0f;
+    s32 frame = 30;
+    s32 corner = 0;
+    s32 fielder;
+    f32 excess;
+    f32 depth;
+
+    if (angle >= 0x800) {
+        fielder = 1;
+    } else {
+        if (angle < 0x300 && (angle < g_Fielders[2].unk180 || fn_3_9FCF8(angle, g_Fielders[3].unk180) >= 0x100)) {
+            corner = 8;
+            depth = g_Fielders[2].unk70;
+        } else if (angle > 0x500 &&
+                   (angle >= g_Fielders[4].unk180 || fn_3_9FCF8(angle, g_Fielders[5].unk180) >= 0x100)) {
+            corner = 6;
+            depth = g_Fielders[4].unk70;
+        } else if (angle < g_Fielders[3].unk180) {
+            if (g_Fielders[3].unk70 >= g_Fielders[2].unk70) {
+                depth = g_Fielders[3].unk70;
+            } else {
+                depth = g_Fielders[2].unk70;
+            }
+        } else if (angle >= g_Fielders[5].unk180) {
+            if (g_Fielders[5].unk70 >= g_Fielders[4].unk70) {
+                depth = g_Fielders[5].unk70;
+            } else {
+                depth = g_Fielders[4].unk70;
+            }
+        } else {
+            if (g_Fielders[3].unk70 >= g_Fielders[5].unk70) {
+                depth = g_Fielders[3].unk70;
+            } else {
+                depth = g_Fielders[5].unk70;
+            }
+        }
+        if (g_Ball.ballVelocity > 0.3f) {
+            excess = g_Ball.ballVelocity - 0.3f;
+            margin -= 10.0f * excess;
+            frame = 30 + (s32)(100.0f * excess);
+        }
+        if (depth + margin > g_Ball.ballDistanceFromHome) {
+            fielder = fn_3_378B4();
+        } else {
+            fielder = fn_3_361D8(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+                                 g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
+            if (corner == 8 && fielder == 3) {
+                fielder = 8;
+            }
+            if (corner == 6 && fielder == 5) {
+                fielder = 6;
+            }
+        }
+    }
+    fn_3_38790(fielder, 0);
 }
 
 // .text:0x00038234 size:0xD0 mapped:0x806772C8
@@ -4241,8 +4584,30 @@ s32 fn_3_51798(s32 idx, VecXYZ* out) {
 }
 
 // .text:0x00051DF0 size:0x294 mapped:0x80690E84
-void fn_3_51DF0(void) {
-    return;
+// Classifies a field position into a depth zone: 0 behind the foul lines, 1 inside the
+// infield arc or near the mound, then 2 to 4 by distance from the mound.
+s32 fn_3_51DF0(f32 x, f32 z) {
+    f32 xSq;
+    f32 dist;
+
+    if (40.0f + (x - z) > 0.0f && 40.0f + (-x - z) > 0.0f) {
+        return 0;
+    }
+    xSq = x * x;
+    if (dolsqrtf2(z * z + xSq) < 38.8f) {
+        return 1;
+    }
+    dist = dolsqrtf2((z - 18.4f) * (z - 18.4f) + xSq);
+    if (dist < 28.0f) {
+        return 1;
+    }
+    if (dist < 37.0f) {
+        return 2;
+    }
+    if (dist < 43.0f) {
+        return 3;
+    }
+    return 4;
 }
 
 // .text:0x00052084 size:0x25C mapped:0x80691118
@@ -4269,8 +4634,45 @@ f32 fn_3_52084(s32 idx, f32 x, f32 z) {
 }
 
 // .text:0x000522E0 size:0x280 mapped:0x80691374
-void fn_3_522E0(void) {
-    return;
+// Predicts where a fielder running along (dirX, dirZ) will be after the given number of
+// frames, ramping its speed up to top speed first; also returns the distance covered.
+void fn_3_522E0(s32 idx, f32 dirX, f32 dirZ, s32 frames, f32* outX, f32* outZ, f32* outDist) {
+    Fielder* f = &g_Fielders[idx];
+    f32 total = 0.0f;
+    f32 speed = f->unk50;
+    f32 unitX;
+    f32 unitZ;
+    f32 len;
+    s32 i;
+    s16 angle;
+
+    if (0.0f == dirX && 0.0f == dirZ) {
+        *outX = f->pos[0];
+        *outZ = f->pos[2];
+        *outDist = total;
+        return;
+    }
+    len = dolsqrtf2(dirX * dirX + dirZ * dirZ);
+    unitX = dirX / len;
+    unitZ = dirZ / len;
+    /* A fielder already moving that has to turn more than 0x2A8 angle units starts from rest. */
+    angle = fn_3_9FB8C(unitX, unitZ);
+    if (!(f->unk50 < 0.05f) && f->unk19A >= 0 && fn_3_9FCF8(angle, f->unk19A) > 0x2A8) {
+        speed = 0.0f;
+    }
+    for (i = 0; i <= f->unk1D1; i++) {
+        speed += f->unk5C;
+        if (speed > f->unk58) {
+            total += f->unk58;
+            break;
+        }
+        total += speed;
+    }
+    frames -= i + 1;
+    total += f->unk58 * frames;
+    *outDist = total;
+    *outX = unitX * total + f->pos[0];
+    *outZ = unitZ * total + f->pos[2];
 }
 
 // .text:0x00052560 size:0x17C mapped:0x806915F4
