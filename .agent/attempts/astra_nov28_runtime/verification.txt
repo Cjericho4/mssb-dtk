@@ -1,0 +1,15 @@
+Each patch is an independent work-in-progress candidate. Apply it to its listed Git revision.
+The GYQE01 build and assembly comparison succeeded for each entry. No candidate lost an existing exact function.
+The percentage is the objdiff score. The difference count is the number of lines reported by feedback_diff.py.
+
+fn_800ABF44 | 0.27% to 99.54% | 80 differences | 1c45b39d9e07
+Implements all eleven memory-card write states, including checksum, file creation, synchronous and asynchronous writing, progress, card metadata, and caller status. The checksum loop still folds its read-only table base and uses different scratch registers.
+
+fn_800AD070 | 0.38% to 98.43% | 7 differences | 1c45b39d9e07
+Schedules movie frames using audio and video clocks, chooses ready planes, alternates frame textures, and dispatches the draw callback. The audio-time quotient uses a different pair of nonvolatile registers across the clock conversion.
+
+main | 0.29% to 97.70% | 19 differences | 1c45b39d9e07
+Sets up the retail game systems, handles the frame loop and draw synchronization, and selects the hardware reset after stopping the four controller motors. Some live registers are exchanged across the frame loop and during the final reset calculation.
+
+fn_8000FA9C | 0.57% to 80.20% | 173 differences | 1c45b39d9e07
+Measures the widest menu-text line. Handles embedded glyphs, alternate font metrics, numeric substitutions, and signed per-character tracking. Introduces explicit font and spacing views on each text entry. Remaining differences include loop-register selection, metric-table addressing, and control dispatch.

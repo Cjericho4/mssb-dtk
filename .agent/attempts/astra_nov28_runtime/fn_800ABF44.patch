@@ -1,0 +1,234 @@
+diff --git a/include/Unknown/gap_800A97D0.h b/include/Unknown/gap_800A97D0.h
+index 2d51269c..63688b04 100644
+--- a/include/Unknown/gap_800A97D0.h
++++ b/include/Unknown/gap_800A97D0.h
+@@ -146,7 +146,8 @@ typedef struct Gap800A97D0FileInfo { /* CARDFileInfo */
+ } Gap800A97D0FileInfo;
+ typedef struct Gap800A97D0CardStat { /* CARDStat */
+     /* 0x00 */ char fileName[32];
+-    u8 _pad20[0x10];
++    u32 length;
++    u8 _pad24[0xC];
+     /* 0x30 */ u32 iconAddr; /* 0xFFFFFFFF = none */
+     u8 _pad34[0x4];
+     /* 0x38 */ u32 commentAddr; /* 0xFFFFFFFF = none */
+@@ -202,11 +203,12 @@ typedef struct Gap800A97D0SaveTask {
+     u8 _pad0[0xC];
+     /* 0x0C */ Gap800A97D0Queue* parent;
+     /* 0x10 */ s16 unk10; /* set to 0 / 1 / 2 by the task it queued */
+-    u8 _pad12[0x16];
++    u8 _pad12[2];
++    Gap800A97D0FileInfo fileInfo;
+     /* 0x28 */ s32 state;
+     /* 0x2C */ Gap800A97D0SaveFile* buffer;
+     /* 0x30 */ s32 size;
+-    u8 _pad34[0x4];
++    s32 fileNo;
+     /* 0x38 */ u8 chan;
+     /* 0x39 */ u8 slot;
+     /* 0x3A */ u8 unk_0x3A;
+@@ -247,6 +249,16 @@ s32 CARDRead(Gap800A97D0FileInfo* fileInfo, void* buffer, s32 length, s32 offset
+ s32 CARDReadAsync(Gap800A97D0FileInfo* fileInfo, void* buffer, s32 length, s32 offset,
+                   void (*callback)(s32 chan, s32 result));
+ void fn_800ABBD0(void);
++extern u8 lbl_802EF2F0[0x40];
++extern void* lbl_803CC164;
++s32 CARDCreate(s32 chan, const char* name, u32 length, Gap800A97D0FileInfo* file);
++s32 CARDCreateAsync(s32 chan, const char* name, u32 length, Gap800A97D0FileInfo* file, void (*callback)(s32, s32));
++s32 CARDWrite(Gap800A97D0FileInfo* file, void* data, s32 length, s32 offset);
++s32 CARDWriteAsync(Gap800A97D0FileInfo* file, void* data, s32 length, s32 offset, void (*callback)(s32, s32));
++s32 CARDSetStatus(s32 chan, s32 fileNo, Gap800A97D0CardStat* stat);
++s32 CARDSetStatusAsync(s32 chan, s32 fileNo, Gap800A97D0CardStat* stat, void (*callback)(s32, s32));
++s32 CARDSetAttributes(s32 chan, s32 fileNo, u8 attributes);
++s32 CARDSetAttributesAsync(s32 chan, s32 fileNo, u8 attributes, void (*callback)(s32, s32));
+ void fn_800ABF44(void);
+ void fn_800AC508(void);
+ s32 fn_800ACC6C(s32 kind, s32 size, s32 extra);
+diff --git a/src/Unknown/gap_800A97D0.c b/src/Unknown/gap_800A97D0.c
+index 97ee72c2..5cd074af 100644
+--- a/src/Unknown/gap_800A97D0.c
++++ b/src/Unknown/gap_800A97D0.c
+@@ -1237,8 +1237,182 @@ void fn_800ABBD0(void) {
+ }
+ 
+ // .text:0x800ABF44 size:0x5C4
++/* Original card diagnostics are addressed relative to the checksum table. */
++typedef struct Gap800A97D0CardConstants {
++    u16 checksum[256];
++    char filenameError[0x1C];
++    char _pad21C[0x74];
++    char sizeOver[0x1C];
++} Gap800A97D0CardConstants;
++
++extern const char lbl_803CCEE0[8];
++static inline u16 writeChecksum(s32 count, u8* data, Gap800A97D0CardConstants* constants) {
++    u16 crc = 0xFFFF;
++    u16* table = constants->checksum;
++    while (--count >= 0) crc = (crc << 8) ^ table[(crc >> 8) ^ *data++];
++    return ~crc;
++}
++
++static inline BOOL setWriteAttributes(u8 chan, s32 fileNo, u8 attributes, u8 slot) {
++    s32 result;
++    if ((s32)slot == 1) {
++        result = CARDSetAttributesAsync(chan, fileNo, attributes, NULL);
++        if (result == CARD_RESULT_BUSY) return TRUE;
++    } else {
++        result = CARDSetAttributes(chan, fileNo, attributes);
++    }
++    fn_800ACD64(result);
++    return FALSE;
++}
++
+ void fn_800ABF44(void) {
+-    return;
++    Gap800A97D0CardConstants* constants = (Gap800A97D0CardConstants*)lbl_800E7800;
++    Gap800A97D0Queue* task = lbl_803CC1B8;
++    Gap800A97D0SaveTask* parent = (Gap800A97D0SaveTask*)task->parent;
++    Gap800A97D0CardStat* stat = &lbl_802EF330;
++    Gap800A97D0SaveFile* file;
++    s32 result;
++    s32 length;
++    char name[33];
++
++    if (lbl_803C7838.cards[parent->chan].result == CARD_RESULT_NOCARD) task->request.state = 10;
++    switch (task->request.state) {
++    case 0:
++        file = parent->buffer;
++        memcpy(file, lbl_802EF2F0, sizeof(lbl_802EF2F0));
++        if (!(lbl_803CC160 & 1)) {
++            file->header.checksum = writeChecksum(parent->size - sizeof(file->header), parent->buffer->data, constants);
++        }
++        memcpy(lbl_803CC164, parent->buffer, parent->size);
++        if (stat->commentAddr + parent->size > stat->length) {
++            OSPanic(lbl_803CCEE0, 0x3A4, constants->sizeOver);
++        }
++        strncpy(name, stat->fileName, 32);
++        name[32] = '\0';
++        if (strlen(name) >= 32) OSPanic(lbl_803CCEE0, 0x3AA, constants->filenameError);
++        switch (result = CARDOpen(parent->chan, stat->fileName, &parent->fileInfo)) {
++        case CARD_RESULT_NOFILE: task->request.state++; break;
++        case 0: task->request.state += 3; break;
++        default: fn_800ACD64(result); task->request.state = 10; break;
++        }
++        break;
++    case 1:
++        if (parent->slot == 1) {
++            result = CARDCreateAsync(parent->chan, stat->fileName, stat->length, &parent->fileInfo, NULL);
++            if (result < 0) {
++                fn_800ACD64(result);
++                CARDClose(&parent->fileInfo);
++                task->request.state = 10;
++            } else {
++                task->request.state++;
++            }
++        } else {
++            result = CARDCreate(parent->chan, stat->fileName, stat->length, &parent->fileInfo);
++            if (result < 0) {
++                fn_800ACD64(result);
++                CARDClose(&parent->fileInfo);
++                task->request.state = 10;
++            } else {
++                task->request.state += 2;
++            }
++        }
++        break;
++    case 2:
++        fn_800ACD64(CARDGetResultCode(parent->chan));
++        switch (lbl_803C7838.unk54) {
++        case GAP800A97D0_STATUS_BUSY: break;
++        case GAP800A97D0_STATUS_READY: task->request.state++; break;
++        case GAP800A97D0_STATUS_WRONG_CARD:
++        default: CARDClose(&parent->fileInfo); task->request.state = 10; break;
++        }
++        break;
++    case 3:
++        lbl_803CC168 = CARDGetXferredBytes(parent->chan);
++        parent->fileNo = parent->fileInfo.fileNo;
++        if (parent->slot == 1) {
++            result = CARDWriteAsync(&parent->fileInfo, lbl_803CC16C, stat->length, 0, NULL);
++            if (result < 0) {
++                fn_800ACD64(result);
++                CARDClose(&parent->fileInfo);
++                task->request.state = 10;
++            } else {
++                task->request.state++;
++            }
++        } else {
++            result = CARDWrite(&parent->fileInfo, lbl_803CC16C, stat->length, 0);
++            CARDClose(&parent->fileInfo);
++            if (result < 0) {
++                fn_800ACD64(result);
++                task->request.state = 10;
++            } else {
++                task->request.state += 2;
++            }
++        }
++        break;
++    case 4:
++        length = stat->length;
++        lbl_803C7838.xferredBytes = CARDGetXferredBytes(parent->chan) - lbl_803CC168;
++        lbl_803C7838.progress = (lbl_803C7838.xferredBytes * 100) / length;
++        if (lbl_803C7838.progress > 100) lbl_803C7838.progress = 100;
++        fn_800ACD64(CARDGetResultCode(parent->chan));
++        switch (lbl_803C7838.unk54) {
++        case GAP800A97D0_STATUS_BUSY: break;
++        case GAP800A97D0_STATUS_READY: CARDClose(&parent->fileInfo); task->request.state++; break;
++        case GAP800A97D0_STATUS_WRONG_CARD:
++        default: CARDClose(&parent->fileInfo); task->request.state = 10; break;
++        }
++        break;
++    case 5:
++        if (parent->slot == 1) {
++            result = CARDSetStatusAsync(parent->chan, parent->fileNo, stat, NULL);
++            if (result < 0) {
++                fn_800ACD64(result);
++                task->request.state = 10;
++            } else {
++                task->request.state++;
++            }
++        } else {
++            result = CARDSetStatus(parent->chan, parent->fileNo, stat);
++            if (result < 0) {
++                fn_800ACD64(result);
++                task->request.state = 10;
++            } else {
++                task->request.state += 2;
++            }
++        }
++        break;
++    case 6:
++        fn_800ACD64(CARDGetResultCode(parent->chan));
++        switch (lbl_803C7838.unk54) {
++        case GAP800A97D0_STATUS_BUSY: break;
++        case GAP800A97D0_STATUS_READY: task->request.state++; break;
++        case GAP800A97D0_STATUS_WRONG_CARD:
++        default: task->request.state = 10; break;
++        }
++        break;
++    case 7:
++        if (!setWriteAttributes(parent->chan, parent->fileNo, parent->unk_0x3A, parent->slot)) {
++            task->request.state++;
++        }
++        break;
++    case 8:
++        fn_800ACD64(CARDGetResultCode(parent->chan));
++        switch (lbl_803C7838.unk54) {
++        case GAP800A97D0_STATUS_BUSY: break;
++        case GAP800A97D0_STATUS_READY: task->request.state = 9; break;
++        case GAP800A97D0_STATUS_WRONG_CARD:
++        default: task->request.state = 10; break;
++        }
++        break;
++    case 9:
++        lbl_803CC1B8->parent->unk10 = 1;
++        fn_800B0A14_removeQueue();
++        break;
++    case 10:
++        lbl_803CC1B8->parent->unk10 = 2;
++        fn_800B0A14_removeQueue();
++        break;
++    }
+ }
+ 
+ // .text:0x800AC508 size:0x764
