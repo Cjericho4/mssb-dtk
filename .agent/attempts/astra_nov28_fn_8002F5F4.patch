@@ -1,0 +1,78 @@
+diff --git a/include/Unknown/gap_80027918.h b/include/Unknown/gap_80027918.h
+index 8532e1f5..1218a35d 100644
+--- a/include/Unknown/gap_80027918.h
++++ b/include/Unknown/gap_80027918.h
+@@ -136,7 +136,15 @@ typedef struct Gap80027918TrailState {
+     s32 id, alpha, lifetime;
+ } Gap80027918TrailState;
+ void fn_8002F258(Gap80027918Vec* position, s32 id, Gap80027918TrailParams* params);
+-void fn_8002F5F4(void);
++typedef struct Gap80027918BeamParams {
++    s32 resource, texture, count, taperCount;
++    s32 width, tipWidth, length, startOffset;
++    u32 intensity;
++    s32 textures[1];
++} Gap80027918BeamParams;
++void PSVECScale(const Gap80027918Vec* v, f32 scale, Gap80027918Vec* out);
++void PSVECAdd(const Gap80027918Vec* a, const Gap80027918Vec* b, Gap80027918Vec* out);
++void fn_8002F5F4(Gap80027918Vec* position, Gap80027918Vec* direction, Gap80027918BeamParams* params);
+ BOOL fn_8002F9FC(Gap80032038Obj* obj);
+ void fn_8002FDB8(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec* target, Gap80027918EffectParams* params);
+ void fn_80030470(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918Vec* target, Gap80027918EffectParams* params, s32 id);
+diff --git a/src/Unknown/gap_80027918.c b/src/Unknown/gap_80027918.c
+index 10b0920d..d738e709 100644
+--- a/src/Unknown/gap_80027918.c
++++ b/src/Unknown/gap_80027918.c
+@@ -312,8 +312,50 @@ void fn_8002F258(Gap80027918Vec* position, s32 id, Gap80027918TrailParams* param
+ }
+ 
+ // .text:0x8002F5F4 size:0x408
+-void fn_8002F5F4(void) {
+-    return;
++void fn_8002F5F4(Gap80027918Vec* position, Gap80027918Vec* direction, Gap80027918BeamParams* params) {
++    Gap80027918Vec point;
++    Gap80032038Obj* obj;
++    Gap80032038Chain* particle;
++    f32 length = params->length / 100000.0f;
++    f32 start = -params->startOffset * length / (params->count - 1);
++    f32 end = start + length;
++    f32 width;
++    s32 i = 0;
++
++    obj = createParticleObject((void (*)(void))fn_8002F9FC, 128, 0, params->count * 2, TRUE, 8);
++    if (obj != NULL) {
++        obj->resource = params->resource;
++        particle = obj->chain;
++        do {
++            PSVECScale(direction, start + i * (end - start) / (params->count - 1), &point);
++            PSVECAdd(position, &point, &point);
++            particle->pos.x = point.x;
++            particle->pos.y = point.y;
++            particle->pos.z = point.z;
++            if (i >= params->count - params->taperCount) {
++                f32 tip = params->tipWidth / 100000.0f;
++                width = tip + (params->width / 100000.0f - tip) * (params->count - i - 1) / params->taperCount;
++            } else {
++                width = params->width / 100000.0f;
++            }
++            particle->width = particle->height = width;
++            particle->color = (params->intensity << 24) | (params->intensity << 16) | (params->intensity << 8) | 255;
++            particle->texture = params->texture;
++            particle->uvBase = 0;
++            particle->subtractive = TRUE;
++            particle = particle->next;
++            particle->pos.x = point.x;
++            particle->pos.y = point.y;
++            particle->pos.z = point.z;
++            particle->width = particle->height = width;
++            particle->color = (params->intensity << 24) | (params->intensity << 16) | (params->intensity << 8) | 255;
++            particle->texture = params->textures[i];
++            particle->uvBase = 0;
++            particle->subtractive = FALSE;
++            particle = particle->next;
++            i++;
++        } while (particle != NULL);
++    }
+ }
+ 
+ // .text:0x8002F9FC size:0x3BC
