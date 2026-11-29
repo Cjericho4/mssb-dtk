@@ -67,13 +67,14 @@ typedef struct Gap80032038Spawn {
 } Gap80032038Spawn;
 STATIC_ASSERT(sizeof(Gap80032038Spawn) == 0x44);
 extern Gap80032038Spawn lbl_800F787C;
+void fn_8002E3DC(void);
 void fn_8002E828(void);
 void fn_8002A1CC(Gap80032038Vec* position, void* effect);
 extern s32 lbl_803CBD0C;
 
 s32 fn_80032038(Gap80032038SortEntry* a, Gap80032038SortEntry* b);
 void fn_80032064(Gap80032038Vec* position, void* secondaryEffect);
-void fn_80032284(void);
+void fn_80032284(Gap80032038Vec* position);
 void fn_800324EC(void);
 void fn_800328E0(void);
 void fn_800330CC(void);
