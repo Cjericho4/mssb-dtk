@@ -31,9 +31,45 @@ void fn_80052968(void) {
     return;
 }
 
+/* Both roster transitions install the same two camera views. */
+static inline void setupRosterCameras(void) {
+    s32 i;
+    Gap800528ACCamera* camera;
+    lbl_803CB880 = 1;
+    camera = lbl_803C639C;
+    for (i = 0; i < 2; i++, camera++) {
+        f32 scale;
+        camera->eye.x = 0.0f;
+        camera->eye.y = -1.0f;
+        camera->eye.z = -5.0f;
+        camera->target.x = 0.0f;
+        camera->target.y = -1.0f;
+        camera->target.z = -4.0f;
+        camera->up.x = 0.0f;
+        camera->up.y = 1.0f;
+        camera->up.z = 0.0f;
+        camera->zoom = 1.0f;
+        scale = 1.0f / *(volatile f32*)&camera->zoom;
+        C_MTXFrustum(camera->projection, -0.175f * scale, 0.175f * scale, 0.25f * scale, -0.25f * scale, 1.0f, 512.0f);
+        fn_800B806C(0, -240.0f * scale, 240.0f * scale, -320.0f * scale, 320.0f * scale, -512.0f, -1.0f, 1280.0f);
+    }
+    lbl_803C60BC.target.x = 0.0f;
+    lbl_803C60BC.target.y = -1.0f;
+    lbl_803C60BC.target.z = 0.0f;
+    lbl_803C60BC.direction.x = 0.0f;
+    lbl_803C60BC.direction.y = -1.0f;
+    lbl_803C60BC.direction.z = 1.0f;
+    lbl_803C60BC.rotation.x = -3.1415927f;
+    lbl_803C60BC.rotation.y = 0.0f;
+    lbl_803C60BC.rotation.z = 0.0f;
+    lbl_803C60BC.active = 1;
+    lbl_803C60BC.mode = 0;
+    lbl_803CBD10 = 0;
+}
+
 // .text:0x80052D70 size:0x228
 void fn_80052D70(void) {
-    return;
+    setupRosterCameras();
 }
 
 // .text:0x80052F98 size:0x238

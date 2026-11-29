@@ -15,13 +15,27 @@ typedef struct Gap800528ACVec {
 typedef struct Gap800528ACCamera {
     /* 0x00 */ f32 projection[4][4];
     /* 0x40 */ f32 view[3][4];
-    u8 _pad70[0x38];
+    Gap800528ACVec eye, target, up;
+    u8 _pad94[0x10];
+    /* FAKEMATCH: the camera setup re-reads zoom immediately after setting it. */
+    f32 zoom;
 } Gap800528ACCamera;
 extern Gap800528ACCamera lbl_803C639C[4];
 void PSMTXMultVec(f32 matrix[3][4], Gap800528ACVec* src, Gap800528ACVec* dst);
 void PSMTX44MultVec(f32 matrix[4][4], Gap800528ACVec* src, Gap800528ACVec* dst);
 void fn_800528C0(s16* screenX, s16* screenY, f32 x, f32 y, f32 z);
 void fn_80052968(void);
+typedef struct Gap800528ACCameraRig {
+    Gap800528ACVec target, direction;
+    u8 _pad18[0xC];
+    Gap800528ACVec rotation;
+    u8 _pad30[0xC];
+    u8 active, mode;
+} Gap800528ACCameraRig;
+extern Gap800528ACCameraRig lbl_803C60BC;
+extern u32 lbl_803CB880;
+void C_MTXFrustum(f32 matrix[4][4], f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ);
+void fn_800B806C(s32 index, f32 top, f32 bottom, f32 left, f32 right, f32 nearZ, f32 farZ, f32 scale);
 void fn_80052D70(void);
 void possiblyTransitionBlackScreen(void);
 void fn_800531D0(void);
