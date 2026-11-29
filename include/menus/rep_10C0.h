@@ -23,7 +23,8 @@ typedef struct MenusPanelState {
     s32 unk1B04;
     u8 _pad1B08[0x84];
     s32 unk1B8C;
-    u8 _pad1B90[0xE];
+    s32 unk_0x1B90;
+    u8 _pad1B94[0xA];
     union {
         struct {
             s16 unk1B9E;
@@ -45,7 +46,9 @@ typedef struct MenusPanelState {
     s16 commandCounters[4]; /* 0x1E68 */
     s16 unk1E70;
     s16 unk1E72;
-    u8 _pad1E74[0x18];
+    s16 unk_0x1E74; /* animation entry made by fn_2_27660 */
+    s16 unk_0x1E76; /* animation entry made by fn_2_2749C */
+    u8 _pad1E78[0x14];
     u8 mode;
     u8 _pad1E8D[3];
 } MenusPanelState;
@@ -98,7 +101,7 @@ typedef struct Rep10C0State {
     s16 objectCount; /* 0x197746 */
     u8 _pad197748[2];
     s16 unk19774A;
-    u8 _pad19774C[2];
+    s16 unk_0x19774C;
     s16 unk_0x19774E; /* cleared when fn_2_24EC4 shows its object */
     u8 _pad197750[2];
     s16 unk197752;

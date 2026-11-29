@@ -30,7 +30,9 @@ typedef struct MenusResourceSlot {
     s16 bank; /* 0x0C */
     s16 index; /* 0x0E */
     s16 unk10;
-    u8 _pad12[6];
+    s16 unk_0x12; /* low byte of the object's field_0x58 */
+    s16 unk_0x14; /* animation entry from fn_8000F988 */
+    u8 _pad16[2];
 } MenusResourceSlot;
 
 typedef struct MenusResourceBank {
@@ -46,8 +48,19 @@ extern MenusResourceState* lbl_2_bss_1A8230;
 struct DrawingSceneStruct;
 struct MenusSceneScript;
 
+/* Menus view of one 0x38-byte animation entry (Gap8000F8F4Entry in Unknown/gap_8000F8F4.h). */
+typedef struct MenusAnimEntry {
+    u8 _pad0[0x2F];
+    u8 unk_0x2F;
+    u8 _pad30[8];
+} MenusAnimEntry;
+STATIC_ASSERT(sizeof(MenusAnimEntry) == 0x38);
+
 typedef struct MenusResourceTables {
-    u8 _pad0[0x798];
+    union {
+        u8 _pad0[0x798];
+        MenusAnimEntry entries[34];
+    };
     union {
         u32* tables[3];
         struct MenusSceneArchive* archives[3];
