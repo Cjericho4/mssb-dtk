@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_80035DD4_H_
 
 #include "mssbTypes.h"
+#include "game/line_physics.h"
 #include "menus/menu_ui.h"
 typedef struct Gap80035DD4Request Gap80035DD4Request;
 typedef struct Gap80035DD4Actor Gap80035DD4Actor;
@@ -82,18 +83,6 @@ extern u8 lbl_803CBCA1;
 extern s16 lbl_803CB818;
 extern s32 lbl_803CB820;
 u8* memset(u8* memory, s32 value, u32 size);
-typedef struct Gap80035DD4Physics {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 dt;
-    /* 0x1C */ f32 dtSq;
-    /* 0x20 */ s32 steps;
-    /* 0x24 */ f32 unk24;
-} Gap80035DD4Physics;
 extern f32 lbl_801F8640[4][4];
 void C_MTXFrustum(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
 void fn_800B0A14_removeQueue(void);
@@ -178,7 +167,6 @@ void fn_80038418(void* unk18, Gap80035DD4Vec* pos, Gap80035DD4Quat* quat, Gap800
 void fn_800385F0(void);
 void fn_800387B0(void);
 void fn_80038B48(void);
-void fn_80038CD0(void);
 void fn_80038E2C(Gap80035DD4Physics* phys);
 void fn_80038EC4(Gap80035DD4Request* request, Gap80035DD4Actor** actor, u8 count);
 void fn_80038F08(Gap80035DD4Request* request, Gap80035DD4Actor* actor, u32 count);
