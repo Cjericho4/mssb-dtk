@@ -1,0 +1,129 @@
+Each patch below compiled independently against 6ead15e7. Apply one patch and run python3 tools/feedback_diff.py FUNCTION. Each minus line is the target instruction and each plus line is the compiled instruction.
+
+fn_1_25C68  (28 differences)
+Line 102:
+  - lfd f6, lbl_1_rodata_77F0@l(r4)
+  + lfd f4, @770@l(r4)
+Line 112:
+  - fsubs f0, f0, f6
+  + fsubs f0, f0, f4
+Line 127:
+  - lfs f3, 0x0(r6)
+  + lfs f6, 0x0(r6)
+Line 131:
+  - fsubs f4, f0, f6
+  + fsubs f3, f0, f4
+Line 134:
+  - fmuls f4, f4, f5
+  + fmuls f3, f3, f5
+Line 136:
+  - stfs f4, 0x8(r9)
+  + stfs f3, 0x8(r9)
+Line 139:
+  - lfd f4, 0x48(r1)
+  + lfd f3, 0x48(r1)
+Line 140:
+  - fsubs f4, f4, f6
+  + fsubs f3, f3, f4
+Line 141:
+  - fmuls f4, f4, f5
+  + fmuls f3, f3, f5
+Line 142:
+  - stfs f4, 0xc(r9)
+  + stfs f3, 0xc(r9)
+Line 145:
+  - lfd f4, 0x50(r1)
+  + lfd f3, 0x50(r1)
+Line 146:
+  - fsubs f4, f4, f6
+  + fsubs f3, f3, f4
+Line 147:
+  - fmuls f4, f4, f5
+  + fmuls f3, f3, f5
+Line 148:
+  - stfs f4, 0x10(r9)
+  + stfs f3, 0x10(r9)
+Line 151:
+  - lfd f4, 0x58(r1)
+  + lfd f3, 0x58(r1)
+Line 152:
+  - fsubs f4, f4, f6
+  + fsubs f3, f3, f4
+Line 153:
+  - fdivs f1, f4, f1
+  + fdivs f1, f3, f1
+Line 161:
+  - fdivs f1, f3, f1
+  + fdivs f1, f6, f1
+Line 165:
+  - fdivs f0, f3, f0
+  + fdivs f0, f6, f0
+Line 176: missing
+  - lis r5, lbl_1_rodata_7808@ha
+Line 177: missing
+  - lfd f2, lbl_1_rodata_77F0@l(r4)
+Line 178:
+  - addi r6, r5, lbl_1_rodata_7808@l
+  + addi r7, r3, @1211@l
+Line 179: extra
+  + lfd f2, @770@l(r4)
+Line 180: extra
+  + lis r3, lbl_1_rodata_7808@ha
+Line 182:
+  - subi r4, r31, 0x1370
+  + addi r6, r3, lbl_1_rodata_7808@l
+Line 183:
+  - lfs f0, lbl_1_rodata_78C4@l(r3)
+  + lfs f0, 0x0(r7)
+Line 184:
+  - subi r5, r31, 0x2c70
+  + subi r4, r31, 0x1370
+Line 186: extra
+  + subi r5, r31, 0x2c70
+
+fn_1_22874  (15 differences)
+Line 15:
+  - xoris r5, r0, 0x8000
+  + xoris r11, r0, 0x8000
+Line 18:
+  - stw r5, 0xc(r1)
+  + stw r11, 0xc(r1)
+Line 19:
+  - addi r7, r3, lbl_1_rodata_7818@l
+  + addi r5, r3, @850@l
+Line 20:
+  - lis r9, lbl_1_rodata_786C@ha
+  + lis r7, lbl_1_rodata_786C@ha
+Line 24:
+  - lfd f5, 0x0(r7)
+  + lfd f5, 0x0(r5)
+Line 26:
+  - addi r7, r9, lbl_1_rodata_786C@l
+  + addi r5, r7, lbl_1_rodata_786C@l
+Line 28:
+  - addi r4, r3, lbl_1_rodata_77FC@l
+  + addi r7, r3, lbl_1_rodata_77FC@l
+Line 29:
+  - stw r5, 0x14(r1)
+  + stw r11, 0x14(r1)
+Line 31:
+  - lfs f2, 0x0(r7)
+  + lfs f2, 0x0(r5)
+Line 32:
+  - lis r11, lbl_803C77B8@ha
+  + lis r5, lbl_803C77B8@ha
+Line 34:
+  - lis r7, lbl_1_bss_6FB8@ha
+  + lis r4, lbl_1_bss_6FB8@ha
+Line 38:
+  - stw r5, 0x1c(r1)
+  + stw r11, 0x1c(r1)
+Line 39:
+  - addi r5, r11, lbl_803C77B8@l
+  + addi r5, r5, lbl_803C77B8@l
+Line 43:
+  - lfs f3, 0x0(r4)
+  + lfs f3, 0x0(r7)
+Line 44:
+  - addi r4, r7, lbl_1_bss_6FB8@l
+  + addi r4, r4, lbl_1_bss_6FB8@l
