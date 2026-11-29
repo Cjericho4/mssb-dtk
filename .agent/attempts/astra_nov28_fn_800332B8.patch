@@ -1,0 +1,133 @@
+diff --git a/include/Unknown/gap_80032038.h b/include/Unknown/gap_80032038.h
+index a44b71d6..4a0a9ba6 100644
+--- a/include/Unknown/gap_80032038.h
++++ b/include/Unknown/gap_80032038.h
+@@ -2,7 +2,8 @@
+ #define __UNKNOWN_gap_80032038_H_
+ 
+ #include "mssbTypes.h"
+-typedef struct Gap80032038Vec { f32 x, y, z; } Gap80032038Vec;
++#include "Dolphin/mtx.h"
++typedef Vec Gap80032038Vec;
+ /* One element of an object's chain (a particle / sprite record). */
+ typedef struct Gap80032038Chain {
+     /* 0x00 */ struct Gap80032038Chain* next;
+@@ -63,9 +64,7 @@ typedef struct Gap80032038SortEntry {
+ } Gap80032038SortEntry;
+ extern f32 lbl_8017FF78[3][4];
+ extern f32 lbl_8017FFE0[3][4];
+-void PSMTXCopy(f32 src[3][4], f32 dst[3][4]);
+ extern Gap80032038Vec lbl_80180010[4];
+-void PSMTXMultVec(f32 m[3][4], Gap80032038Vec* src, Gap80032038Vec* dst);
+ 
+ /* Parameters shared by the two single-sprite effect emitters. */
+ typedef struct Gap80032038Spawn {
+@@ -90,7 +89,8 @@ void fn_80032284(Gap80032038Vec* position);
+ void fn_800324EC(void);
+ void fn_800328E0(void);
+ void fn_800330CC(s32 count, u32 color, Gap80032038Vec* position, Gap80032038Vec* direction, s32 frames, s32 resource, f32 speed, f32 size);
+-void fn_800332B8(void);
++extern const Gap80032038Vec lbl_800E6778; /* unit X axis */
++void fn_800332B8(Gap80032038Vec* axis, Gap80032038Vec* out, f32 minElevation, f32 maxElevation, f32 minAzimuth, f32 maxAzimuth);
+ f32 fn_800335BC(s32 angle);
+ f32 fn_800335EC(s32 angle);
+ void fn_80033620(Gap80032038Obj* obj);
+@@ -149,8 +149,6 @@ typedef union Gap80032038WGPipe { /* PPCWGPipe */
+ #define GAP80032038_WGPIPE (*(volatile Gap80032038WGPipe*)0xCC008000) /* GXWGFifo */
+ void GXBegin(s32 primitive, s32 format, u16 count);
+ void fn_80033CC8(Gap80032038Chain* particle, Gap80032038Textures* textures);
+-void PSMTXRotRad(f32 m[3][4], char axis, f32 radians);
+-void PSMTXConcat(f32 a[3][4], f32 b[3][4], f32 out[3][4]);
+ void fn_80033F64(f32 width, f32 height, f32 degrees);
+ void fn_8003403C(f32 width, f32 height);
+ void fn_800340F4(f32 matrix[3][4]);
+@@ -258,7 +256,6 @@ Gap80032038Actor* fn_80034F50(Gap80032038ScriptEntry* entry);
+ extern Gap80032038Actor lbl_8039C3E0[864];
+ extern Gap80032038ActorRef lbl_80371C30[864];
+ extern u8 lbl_803C5F74[0xB4];
+-void PSMTXIdentity(f32 matrix[3][4]);
+ void fn_80011140(void);
+ void fn_800356B8(void);
+ /* One of the 20 UI resource slots (data_map.md "UI slots"). */
+diff --git a/src/Unknown/gap_80032038.c b/src/Unknown/gap_80032038.c
+index a3b52e55..38661aa9 100644
+--- a/src/Unknown/gap_80032038.c
++++ b/src/Unknown/gap_80032038.c
+@@ -1,5 +1,7 @@
+ #include "Unknown/gap_80032038.h"
+ #include "stl/mem.h"
++#include "stl/math.h"
++#include "stl/stdlib.h"
+ 
+ static inline Gap80032038Obj* takeParticleChain(Gap80032038Obj* obj, s32 count, BOOL exact) {
+ #include "Unknown/takeParticleChain.inc"
+@@ -104,22 +106,61 @@ void fn_800330CC(s32 count, u32 color, Gap80032038Vec* position, Gap80032038Vec*
+ }
+ 
+ // .text:0x800332B8 size:0x304
+-void fn_800332B8(void) {
+-    return;
++static inline f32 particleCos(s32 angle) {
++    s32 index = __abs(angle) & 0x7FF;
++    if (index >= 0x401) index = 0x800 - index;
++    return lbl_8017ED68[index];
++}
++
++static inline s32 particleAngle(f32 low, f32 high) {
++    s32 angle = (s32)(2048.0f * (low / 360.0f) + 0.5f);
++    if (high != low) {
++        return angle + rand() % (s32)(2048.0f * ((high - low) / 360.0f) + 0.5f);
++    }
++    return angle;
++}
++
++void fn_800332B8(Gap80032038Vec* axis, Gap80032038Vec* out, f32 minElevation, f32 maxElevation, f32 minAzimuth, f32 maxAzimuth) {
++    Mtx rotation;
++    Gap80032038Vec cross;
++    Gap80032038Vec reference = lbl_800E6778;
++    Gap80032038Vec savedAxis;
++    Quaternion quaternion;
++    s32 angle;
++
++    if (axis != NULL) {
++        memcpy(&savedAxis, axis, sizeof(savedAxis));
++        axis = &savedAxis;
++    }
++
++    angle = particleAngle(minElevation, maxElevation);
++    out->x = particleCos(angle < 0 ? -angle : angle);
++    out->y = particleCos(angle + 0x600);
++    angle = particleAngle(minAzimuth, maxAzimuth);
++    out->z = out->x * particleCos(angle + 0x600);
++    out->x *= particleCos(angle < 0 ? -angle : angle);
++
++    if (axis != NULL && PSVECMag(axis) != 0.0f) {
++        quaternion.w = acos(PSVECDotProduct(&reference, axis));
++        PSVECCrossProduct(&reference, axis, &cross);
++        if (PSVECMag(&cross) != 0.0f) {
++            C_QUATRotAxisRad(&quaternion, &cross, quaternion.w);
++            PSMTXQuat(rotation, &quaternion);
++            PSMTXMultVec(rotation, out, out);
++        } else {
++            PSVECScale(out, PSVECMag(axis), out);
++        }
++    }
+ }
+ 
+ // .text:0x800335BC size:0x30
+ f32 fn_800335BC(s32 angle) {
+-    s32 index = __abs(angle) & 0x7FF;
+-    if (index >= 0x401) index = 0x800 - index;
+-    return lbl_8017ED68[index];
++    return particleCos(angle);
+ }
+ 
+ // .text:0x800335EC size:0x34
+ f32 fn_800335EC(s32 angle) {
+-    s32 index = __abs(angle + 0x600) & 0x7FF;
+-    if (index >= 0x401) index = 0x800 - index;
+-    return lbl_8017ED68[index];
++    return particleCos(angle + 0x600);
+ }
+ 
+ // .text:0x80033620 size:0x174
