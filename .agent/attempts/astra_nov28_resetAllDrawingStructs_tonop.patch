@@ -1,0 +1,31 @@
+diff --git a/src/Unknown/gap_800AD780.c b/src/Unknown/gap_800AD780.c
+index 736f6748..62c4f4d1 100644
+--- a/src/Unknown/gap_800AD780.c
++++ b/src/Unknown/gap_800AD780.c
+@@ -1030,12 +1030,7 @@ void fn_800B0A5C_insertQueue(void) {
+ 
+ // .text:0x800B0B2C size:0xBC
+ // Same reset as resetAllDrawingStructs, then points all six draw-script nodes' callbacks at nop_function.
+-void resetAllDrawingStructs_tonop(void) {
+-    /* Non-matching: registers / ordering only. The target loads the pair pointer straight into r5
+-       with the count right after it and builds the last loop's pointer in r0 then copies it
+-       (addi r0; mr r4, r0); this source puts that copy on the first loop instead, as
+-       resetAllDrawingStructs wants. Init order, separate pointer/counter variables, a shared base
+-       pointer, an inline for the last loop and for/while forms (which unroll) do not move it. */
++static inline void resetDrawQueues(void) {
+     s32 count;
+     Gap800AD780QueueNode* node;
+     node = lbl_803C7A24;
+@@ -1062,6 +1057,12 @@ void resetAllDrawingStructs_tonop(void) {
+     lbl_803CC1B2 = 0;
+     lbl_803CC1B0 = 0;
+     lbl_803CC1B4 = 5;
++}
++
++void resetAllDrawingStructs_tonop(void) {
++    s32 count;
++    Gap800AD780QueueNode* node;
++    resetDrawQueues();
+     node = lbl_803C7A24;
+     count = GAP800AD780_DRAW_SCRIPT_COUNT * 2;
+     do {
