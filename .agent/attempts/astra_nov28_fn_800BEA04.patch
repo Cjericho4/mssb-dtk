@@ -1,0 +1,32 @@
+diff --git a/src/Unknown/gap_800BD3A0.c b/src/Unknown/gap_800BD3A0.c
+index 2b3dfad3..89f8f239 100644
+--- a/src/Unknown/gap_800BD3A0.c
++++ b/src/Unknown/gap_800BD3A0.c
+@@ -347,19 +347,15 @@ void fn_800BE498(Gap800BD3A0EntryData* data, f32 width, f32 height, f32 unk, f32
+ }
+ 
+ // .text:0x800BEA04 size:0x138
+-// Adds a point to the shadow bounds: grows the min / max box, adds the point to the running sum
+-// and counts it.
++/* Extend the shadow bounds and accumulate a point for the centroid. */
+ void fn_800BEA04(Vec* point) {
+-    /* Non-matching: same instructions, different schedule. The target forms the state address
+-       again for every bound (alternating r6 / r5) and stores each bound after the next one's
+-       loads; here one address serves all six. Min / max inlines (with the state read at the call
+-       or inside), a value temporary, a re-assigned state pointer and if / else do not change it. */
+-    lbl_803009F8.minX = (lbl_803009F8.minX <= point->x) ? lbl_803009F8.minX : point->x;
+-    lbl_803009F8.maxX = (lbl_803009F8.maxX >= point->x) ? lbl_803009F8.maxX : point->x;
+-    lbl_803009F8.minY = (lbl_803009F8.minY <= point->y) ? lbl_803009F8.minY : point->y;
+-    lbl_803009F8.maxY = (lbl_803009F8.maxY >= point->y) ? lbl_803009F8.maxY : point->y;
+-    lbl_803009F8.minZ = (lbl_803009F8.minZ <= point->z) ? lbl_803009F8.minZ : point->z;
+-    lbl_803009F8.maxZ = (lbl_803009F8.maxZ >= point->z) ? lbl_803009F8.maxZ : point->z;
++    Gap800BD3A0State* state = &lbl_803009F8;
++    state->minX = state->minX <= point->x ? state->minX : point->x;
++    state->maxX = state->maxX >= point->x ? state->maxX : point->x;
++    state->minY = state->minY <= point->y ? state->minY : point->y;
++    state->maxY = state->maxY >= point->y ? state->maxY : point->y;
++    state->minZ = state->minZ <= point->z ? state->minZ : point->z;
++    state->maxZ = state->maxZ >= point->z ? state->maxZ : point->z;
+     PSVECAdd((Vec*)&lbl_803009F8.x, point, (Vec*)&lbl_803009F8.x);
+     lbl_803009F8.boundCount++;
+ }
