@@ -768,7 +768,7 @@ void fn_1_10458(void) {
 void fn_1_10560(void) {
     switch (lbl_803CC1B8->loadingState) {
     case 0:
-        previewArchive = (u32)ARAMTransfer(&lbl_1_data_ADE0.texture, 0, 0, 0);
+        previewArchive = (u32)ARAMTransfer(&lbl_1_data_ADE0, 0, 0, 0);
         lbl_803CC1B8->loadingState = 1;
         break;
     case 1:
