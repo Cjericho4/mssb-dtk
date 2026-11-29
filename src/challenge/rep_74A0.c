@@ -7,7 +7,8 @@ void fn_800B806C(s32 index, f32 t, f32 b, f32 l, f32 r, f32 nearZ, f32 farZ, f32
 #include "Dolphin/GX/GXTransform.h"
 typedef struct ChallengeProjectionState {
     Mtx view;
-    u8 _pad30[0xC];
+    u16 pitch, yaw;
+    f32 strafe, forward;
     Vec position;
     Vec direction;
     u8 _pad54[8];
@@ -18,8 +19,8 @@ typedef struct ChallengeProjectionState {
 #pragma force_active on
 u16 lbl_1_bss_69F0;
 static u8 previewBoneGroup;
-static u8 previewBoneMode;
-static u8 previewWork69F4;
+static u8 previewOrbitEnabled;
+static u8 previewFogEnabled;
 u8 lbl_1_bss_69F5;
 static u8 previewBoneAlpha;
 static u8 previewBoneBlue;
@@ -713,6 +714,6 @@ void fn_1_1D514(void) {
     previewBoneGreen = 255;
     previewBoneRed = 255;
     lbl_1_bss_69F5 = 0;
-    previewBoneMode = 0;
+    previewOrbitEnabled = 0;
 }
 #pragma pool_data off
