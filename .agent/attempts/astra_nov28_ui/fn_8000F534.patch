@@ -1,0 +1,173 @@
+diff --git a/include/Unknown/gap_8000B9C8.h b/include/Unknown/gap_8000B9C8.h
+index 1b0dae0e..fbd3505f 100644
+--- a/include/Unknown/gap_8000B9C8.h
++++ b/include/Unknown/gap_8000B9C8.h
+@@ -14,7 +14,6 @@ typedef struct MenuUiCornerStyle {
+     struct { s32 x, y; } offsets[4];
+     u32 colors[4];
+ } MenuUiCornerStyle;
+-typedef union Gap80035DD4Query Gap80035DD4Query;
+ u8* memset(u8* memory, s32 value, u32 size);
+ u8* memcpy(u8* dst, const u8* src, u32 size);
+ typedef struct Gap8000B9C8Direction { f32 sine, cosine; } Gap8000B9C8Direction;
+@@ -24,8 +23,24 @@ typedef struct Gap8000B9C8Texture Gap8000B9C8Texture;
+ extern Gap8000B9C8Texture lbl_800E9920;
+ extern Gap8000B9C8Texture* lbl_803CBBE8;
+ void convertTextureHeader(Gap8000B9C8Texture* texture);
++typedef struct MenuUiTextSprite {
++    u8 _pad0[0x54];
++    u32 flags, color;
++    u8 _pad5C[8];
++    u16 sequence;
++    u8 bank;
++} MenuUiTextSprite;
++typedef struct MenuUiScriptSlot { MenuUiTextSprite* sprite; u16 entry, frame; } MenuUiScriptSlot;
++typedef struct MenuUiScriptEntry {
++    u8 _pad0[8]; u32 color, overlayColor;
++    union { struct { s16 x, y; }; struct { s16 smallX, smallY; }; };
++    s16 overlayX, overlayY;
++    u8 _pad18[0x12]; u8 active, condition, font, _pad2D[0xB];
++} MenuUiScriptEntry;
+ typedef struct Gap8000B9C8LightState {
+-    u8 _pad0[0x7FE];
++    MenuUiScriptEntry entries[30];
++    MenuUiScriptSlot slots[30];
++    u8 _pad780[0x7E];
+     /* 0x7FE */ u8 mask;
+     u8 _pad7FF;
+ } Gap8000B9C8LightState;
+@@ -75,6 +90,8 @@ void fn_8000F150(void);
+ void fn_8000F3E8(s32 type);
+ void somethingSetTexturePointer(void);
+ void fn_8000F4B8(s32 a, s32 b, s32 c, s32 d);
+-void fn_8000F534(void);
++u32 byteWiseMultiply(u32 a, u32 b);
++u32 multBottomBits_asFloat(u32 a, u32 b);
++void fn_8000F534(MenuUiTextSprite* sprite, s32 visible);
+ 
+ #endif // !__UNKNOWN_gap_8000B9C8_H_
+diff --git a/include/Unknown/gap_80035DD4.h b/include/Unknown/gap_80035DD4.h
+index 3ea9a1b7..218052a5 100644
+--- a/include/Unknown/gap_80035DD4.h
++++ b/include/Unknown/gap_80035DD4.h
+@@ -37,21 +37,6 @@ typedef struct Gap80035DD4Slot {
+     u32 unk4;
+ } Gap80035DD4Slot;
+ extern Gap80035DD4Slot lbl_80371C30[];
+-typedef struct Gap80035DD4Model {
+-    u8 _pad0[0x38];
+-    /* 0x38 */ MenuUiSpriteBank* data;
+-} Gap80035DD4Model;
+-extern Gap80035DD4Model lbl_803C4BE0[20];
+-typedef union Gap80035DD4Query {
+-    struct {
+-        u8 _pad0[0x14];
+-        s16 x, y;
+-        u8 _pad18[4];
+-        s32 result;
+-        u8 _pad20[0x30];
+-    };
+-    MenuUiFrame frame;
+-} Gap80035DD4Query;
+ u32 fn_8000CEF0(MenuUiSpriteBank* data, s32 sequence, s32 list, s32 frame, Gap80035DD4Query* out);
+ typedef struct Gap80035DD4Xform {
+     u8 _pad0[0xC];
+diff --git a/include/menus/menu_ui.h b/include/menus/menu_ui.h
+index 823b6288..4e91a99f 100644
+--- a/include/menus/menu_ui.h
++++ b/include/menus/menu_ui.h
+@@ -90,4 +90,20 @@ struct MenuUiFrameList {
+     u16 fullRecordBytes;
+     MenuUiRecord records[1];
+ };
++typedef struct Gap80035DD4Model {
++    u8 _pad0[0x38];
++    /* 0x38 */ MenuUiSpriteBank* data;
++} Gap80035DD4Model;
++extern Gap80035DD4Model lbl_803C4BE0[20];
++typedef union Gap80035DD4Query {
++    struct {
++        u8 _pad0[0x14];
++        s16 x, y;
++        u8 _pad18[4];
++        s32 result;
++        u8 _pad20[0x30];
++    };
++    struct { u8 _padHeight[0xC]; s16 fontHeight; };
++    MenuUiFrame frame;
++} Gap80035DD4Query;
+ #endif
+diff --git a/src/Unknown/gap_8000B9C8.c b/src/Unknown/gap_8000B9C8.c
+index 7d2918e3..1a8969c7 100644
+--- a/src/Unknown/gap_8000B9C8.c
++++ b/src/Unknown/gap_8000B9C8.c
+@@ -309,6 +309,67 @@ void fn_8000F4B8(s32 a, s32 b, s32 c, s32 d) {
+ }
+ 
+ // .text:0x8000F534 size:0x3C0
+-void fn_8000F534(void) {
+-    return;
++/* Bind the text entry to the current animation frame and its optional overlay layer. */
++void fn_8000F534(MenuUiTextSprite* sprite, s32 visible) {
++    Gap80035DD4Query frame, base;
++    MenuUiSpriteBank** bank;
++    u16 sequence;
++    MenuUiScriptSlot* slot;
++    u32 color;
++    s32 i, height, small = 0;
++    s16 x, y;
++    for (i = 0; i < 30; i++) {
++        if (sprite == lbl_80366B18.slots[i].sprite) break;
++    }
++    if (i >= 30) return;
++    slot = &lbl_80366B18.slots[i];
++    if (!visible) {
++        lbl_80366B18.entries[slot->entry].active = 1;
++        return;
++    }
++    lbl_80366B18.entries[slot->entry].active = 2;
++    sequence = sprite->sequence;
++    bank = &lbl_803C4BE0[sprite->bank].data;
++    fn_8000CEF0(*bank, sequence, 0, slot->frame, &frame);
++    x = frame.x;
++    y = frame.y;
++    if (sprite->flags & 8) color = byteWiseMultiply(frame.result, sprite->color);
++    else color = multBottomBits_asFloat(frame.result, sprite->color);
++    lbl_80366B18.entries[slot->entry].color = color;
++    height = (frame.fontHeight * 256) / 1024;
++    if (height == 16) {
++        small = 1;
++        lbl_80366B18.entries[slot->entry].font = 2;
++    } else if (height == 18) {
++        lbl_80366B18.entries[slot->entry].font = 1;
++    } else if (height == 22) {
++        lbl_80366B18.entries[slot->entry].font = 0;
++    } else {
++        fn_8000CEF0(*bank, frame.frame.textureIndex, 0, 0, &base);
++        height = (base.fontHeight * 256) / 1024;
++        if (height < 17) {
++            small = 1;
++            lbl_80366B18.entries[slot->entry].font = 2;
++        } else if (height < 20) {
++            lbl_80366B18.entries[slot->entry].font = 1;
++        } else {
++            lbl_80366B18.entries[slot->entry].font = 0;
++        }
++    }
++    if (small) {
++        MenuUiScriptEntry* entry = &lbl_80366B18.entries[slot->entry];
++        entry->smallX = x;
++        entry->smallY = y;
++    } else {
++        MenuUiScriptEntry* entry = &lbl_80366B18.entries[slot->entry];
++        entry->x = x;
++        entry->y = y;
++    }
++    if (fn_8000CEF0(*bank, sequence, 1, slot->frame, &frame)) {
++        lbl_80366B18.entries[slot->entry].overlayColor = multBottomBits_asFloat(frame.result, sprite->color);
++        lbl_80366B18.entries[slot->entry].overlayX = frame.x - lbl_80366B18.entries[slot->entry].x;
++        lbl_80366B18.entries[slot->entry].overlayY = frame.y - lbl_80366B18.entries[slot->entry].y;
++    } else {
++        lbl_80366B18.entries[slot->entry].overlayColor = 0;
++    }
+ }

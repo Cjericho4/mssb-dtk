@@ -233,7 +233,7 @@ typedef struct ChallengeModel {
     ChallengeModelObject** objects;
 } ChallengeModel;
 f32 fn_1_D71C(s32 index);
-void fn_1_D7A4(void);
+void fn_1_D7A4(s32 pageIndex);
 void fn_1_D8A0(void);
 void fn_1_D9B8(void);
 typedef struct ChallengeAnimChoice {

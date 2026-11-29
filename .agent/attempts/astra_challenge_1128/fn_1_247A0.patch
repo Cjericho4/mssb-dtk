@@ -1,0 +1,34 @@
+diff --git a/src/challenge/rep_7730.c b/src/challenge/rep_7730.c
+index 6ac97a05..d9bbbcaf 100644
+--- a/src/challenge/rep_7730.c
++++ b/src/challenge/rep_7730.c
+@@ -1054,8 +1054,28 @@ void fn_1_24778(void) {
+ }
+ 
+ // .text:0x000247A0 size:0x11C
++typedef struct ChallengeSpringInput {
++    u8 _pad0[0x22];
++    u16 strength;
++    u8 _pad24[7];
++    u8 count;
++} ChallengeSpringInput;
++extern Gap80035DD4Physics lbl_1_bss_45868;
++extern ChallengeLinePoint lbl_1_bss_43F68[];
++void fn_80038B48(Gap80035DD4Physics* physics, ChallengeLinePoint* points, s32 count, Vec* impulse);
++
++/* Apply the controller impulse to the spring chain, scaled by the endpoint mass. */
+ void fn_1_247A0(void) {
+-    return;
++    ChallengeSpringInput* scene = (ChallengeSpringInput*)lbl_803CC1B8;
++    ChallengeAxes* axes = &lbl_803C77B8.axes;
++    Vec force;
++    u8 count = scene->count;
++    f32 mass = lbl_1_bss_43F68[count - 1].mass;
++    u16 strength = scene->strength;
++    force.x = strength * ((s8)axes->bytes[0] * mass);
++    force.y = strength * ((s8)axes->bytes[3] * mass);
++    force.z = strength * ((s8)axes->bytes[1] * mass);
++    fn_80038B48(&lbl_1_bss_45868, lbl_1_bss_43F68, count, &force);
+ }
+ 
+ // .text:0x000248BC size:0x1D0

@@ -299,10 +299,6 @@ void fn_800A7BAC(u8 flag) {
 // (jittered by field when field rendering) and runs the callbacks of the current pass, then
 // signals drawDone. Never returns.
 void fn_800A7C08(void) {
-    /* Non-matching: registers only (6 lines): the list walker wants r3 and the pass bit r4, here
-       swapped. Holding `link & 2` in a local fixes the registers but computes it before the
-       bit-0 test (2 lines); declaration order, nested ifs, a callback local and a for-loop form
-       do not help. */
     GXRenderModeObj* mode;
     Gap800A6870DrawNode* node;
     u32 link;
@@ -326,7 +322,7 @@ void fn_800A7C08(void) {
                 break;
             }
             if (!(link & 1) && (link & 2) == lbl_803C7420.unk397 && node->callback != NULL) {
-                node->callback();
+                node->callback(node);
             }
             node = (Gap800A6870DrawNode*)(link & ~3);
         }
@@ -361,13 +357,8 @@ void fn_800A7DB0(void) {
     GXCopyDisp(lbl_803C7420.framebuffer, 1);
 }
 
-// .text:0x800A7E00 size:0x110
-// Sets the video mode: NTSC 480 interlaced with 16 lines of vertical overscan trimmed, then the
-// GX copy source/destination, Y scale, scissor and copy filter that go with it.
-void fn_800A7E00(void) {
-    GXAdjustForOverscan(&GXNtsc480Int, &lbl_803C7420.renderModeObj, 0, 16);
-    lbl_803C7420.renderMode = &lbl_803C7420.renderModeObj;
-    VIConfigure(&lbl_803C7420.renderModeObj);
+static inline void configureDisplayCopy(GXRenderModeObj* mode) {
+    VIConfigure(mode);
     VIFlush();
     VIWaitForRetrace();
     VIWaitForRetrace();
@@ -380,9 +371,22 @@ void fn_800A7E00(void) {
                     lbl_803C7420.renderMode->vfilter);
 }
 
+// .text:0x800A7E00 size:0x110
+// Sets the video mode: NTSC 480 interlaced with 16 lines of vertical overscan trimmed, then the
+// GX copy source/destination, Y scale, scissor and copy filter that go with it.
+void fn_800A7E00(void) {
+    GXAdjustForOverscan(&GXNtsc480Int, &lbl_803C7420.renderModeObj, 0, 16);
+    lbl_803C7420.renderMode = &lbl_803C7420.renderModeObj;
+    configureDisplayCopy(&lbl_803C7420.renderModeObj);
+}
+
 // .text:0x800A7F10 size:0x1D8
-void fn_800A7F10(void) {
-    return;
+void fn_800A7F10(BOOL resetMode) {
+    if (resetMode) {
+        fn_800A7E00();
+    } else {
+        configureDisplayCopy(lbl_803C7420.renderMode);
+    }
 }
 
 // .text:0x800A80E8 size:0x3DC
@@ -849,8 +853,61 @@ void fn_800A9168(u32 trigger) {
 }
 
 // .text:0x800A91B0 size:0x1FC
-void fn_800A91B0(void) {
-    return;
+static inline void stopMovieStream(void) {
+    AISetStreamVolLeft(0);
+    AISetStreamVolRight(0);
+    AISetStreamPlayState(0);
+}
+
+static inline void prepareMovieStream(void) {
+    stopMovieStream();
+    DVDPrepareStreamAsync(&lbl_803CC154->file, 0, 0, fn_800A9424);
+}
+
+void fn_800A91B0(s32 address, Gap800A6870CommandBlock* block) {
+    Gap800A6870Stream* stream;
+    u32 event;
+    *(volatile s32*)&lbl_803CC13C = address;
+    if (*(volatile u32*)&lbl_803CC12C != 0) {
+        lbl_803CC12C = 0;
+        stream = lbl_803CC154;
+        if (stream != NULL && stream->callback != NULL && (event = stream->flags & 0x10) != 0) {
+            stream->callback(event);
+        }
+        lbl_803CC148 = 3;
+        switch (*(volatile s32*)&lbl_803CC140) {
+        case 0:
+            if (lbl_803CC154 != NULL) {
+                if (lbl_803CC154->next != NULL) {
+                    lbl_803CC154 = lbl_803CC154->next;
+                    prepareMovieStream();
+                } else {
+                    lbl_803CC154 = lbl_803CC150;
+                    stopMovieStream();
+                    lbl_803CC148 = 0;
+                }
+            }
+            break;
+        case 1:
+            if (lbl_803CC154 != NULL) {
+                if (lbl_803CC154->next != NULL) {
+                    lbl_803CC154 = lbl_803CC154->next;
+                    prepareMovieStream();
+                } else {
+                    lbl_803CC154 = lbl_803CC150;
+                    prepareMovieStream();
+                }
+            }
+            break;
+        case 2:
+            if (lbl_803CC154 != NULL) {
+                prepareMovieStream();
+            }
+            break;
+        }
+    } else {
+        DVDGetStreamErrorStatusAsync(&lbl_802EF230, fn_800A94A8);
+    }
 }
 
 // .text:0x800A93AC size:0x78
@@ -884,8 +941,8 @@ void fn_800A9424(void) {
 }
 
 // .text:0x800A94A8 size:0x1C
-void fn_800A94A8(u8 flag) {
-    if (!flag) {
+void fn_800A94A8(s32 status, Gap800A6870CommandBlock* block) {
+    if ((u8)status == 0) {
         lbl_803CC12C = 1;
         lbl_803CC13C = 0;
     }

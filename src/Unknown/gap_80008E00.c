@@ -6,8 +6,37 @@ void fn_80008E00(s32 value) {
 }
 
 // .text:0x80008E08 size:0x1C8
-void fn_80008E08(void) {
-    return;
+/* Check the reset switch and the controller reset chord after the startup debounce. */
+BOOL fn_80008E08(void) {
+    u8 loading;
+    u16 buttons;
+    switch (lbl_803C6CF8.unk722) {
+    case 0:
+        lbl_803CBBA4 = 0;
+        break;
+    case -1: case 4: case 5: case 6: case 11:
+        lbl_803CBBA0 = lbl_803C6CF8.unk722;
+        lbl_803CBBA4 = 1;
+        break;
+    }
+    loading = lbl_803CBBA4;
+    buttons = lbl_803C77B8[0];
+    if (lbl_803CBBAC != 0) {
+        if ((buttons & 0x1600) != 0x1600) {
+            if ((!lbl_80366158.resetEnabled || !lbl_80366158.chordArmed) && lbl_803CBBB4 >= 5)
+                lbl_80366158.chordArmed = 1;
+            lbl_803CBBB0 = 0;
+            lbl_803CBBB4++;
+        } else if (lbl_80366158.resetEnabled && lbl_80366158.chordArmed) {
+            lbl_803CBBB4 = 0;
+            lbl_803CBBB0++;
+        }
+        if (lbl_803CBBB0 >= 30) lbl_803CBBC1 = 1;
+    }
+    if (lbl_80366158.resetPending) return 1;
+    if ((lbl_803CBBC2[0] || lbl_803CBBC1) && !OSGetResetButtonState() &&
+        (!loading || lbl_803C6CF8.unk722 != -1) && lbl_80366158.resetEnabled) return 1;
+    return 0;
 }
 
 // .text:0x80008FD0 size:0x3C
@@ -94,6 +123,8 @@ void fn_800097A0(void) {
 
 // .text:0x80009E94 size:0x178
 /* Fill the two-dimensional Bezier handles around three consecutive anchor points. */
+/* The game calls this helper separately for each neighboring segment. */
+#pragma dont_inline on
 void interpolatePointsUnknown(s32 index, Gap80008E00CurvePoint* points, u32 leading, u32 trailing) {
     Gap80008E00Vec2* prev = &points[index - 3].position;
     Gap80008E00Vec2* mid = &points[index].position;
@@ -115,6 +146,8 @@ void interpolatePointsUnknown(s32 index, Gap80008E00CurvePoint* points, u32 lead
         rightOuter->y = (7.0f * next->y + (-1.0f * prev->y + 6.0f * mid->y)) / 12.0f;
     }
 }
+
+#pragma dont_inline off
 
 // .text:0x8000A00C size:0x88
 // Evaluates the cubic Bezier curve through control points p0..p3 at t (0..1) into out.
@@ -177,8 +210,28 @@ void fn_8000A0AC(Gap80008E00Vec2* out, Gap80008E00CurveKey* from, Gap80008E00Cur
 }
 
 // .text:0x8000A1E8 size:0x204
-void interpolatePointsBezier_Vec2s(void) {
-    return;
+/* Four keys share generated handles across three adjoining cubic segments. */
+void interpolatePointsBezier_Vec2s(Gap80008E00Vec2* out, Gap80008E00KeyXY* a, Gap80008E00KeyXY* b, Gap80008E00KeyXY* c, Gap80008E00KeyXY* d, u32 segment, f32 t) {
+    Gap80008E00CurvePoint points[10];
+    points[0].position.x = a->x;
+    points[0].position.y = a->y;
+    points[3].position.x = b->x;
+    points[3].position.y = b->y;
+    points[6].position.x = c->x;
+    points[6].position.y = c->y;
+    points[9].position.x = d->x;
+    points[9].position.y = d->y;
+    if (segment == 0) {
+        interpolatePointsUnknown(3, points, 1, 0);
+        BezierInterpolate(t, out, &points[0].position, &points[1].position, &points[2].position, &points[3].position);
+    } else if (segment == 1) {
+        interpolatePointsUnknown(3, points, 1, 0);
+        interpolatePointsUnknown(6, points, 0, 1);
+        BezierInterpolate(t, out, &points[3].position, &points[4].position, &points[5].position, &points[6].position);
+    } else {
+        interpolatePointsUnknown(6, points, 0, 1);
+        BezierInterpolate(t, out, &points[6].position, &points[7].position, &points[8].position, &points[9].position);
+    }
 }
 
 // .text:0x8000A3EC size:0xB30

@@ -1,0 +1,57 @@
+fn_800527C4 — Projects the point reflected below Y=0 and compares all six clip planes. The camera predicate matches; the compiler schedules the three initial vector writes differently.
+Base: 66b1966a
+
+--- a/include/Unknown/gap_800506E8.h
++++ b/include/Unknown/gap_800506E8.h
+@@ -3,6 +3,8 @@
+
+ #include "mssbTypes.h"
+ #include "menus/menu_ui.h"
++#include "Dolphin/mtx.h"
++void PSMTX44MultVec(const Mtx44 m, const Vec* src, Vec* dst);
+
+ typedef struct MenuGridScene {
+     void (*update)(void);
+@@ -75,7 +77,8 @@
+ Gap800506E8Task* fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
+ typedef struct Gap800506E8Camera {
+     /* 0x00 */ f32 projection[4][4];
+-    u8 _pad40[0x68];
++    /* 0x40 */ f32 view[3][4];
++    u8 _pad70[0x38];
+ } Gap800506E8Camera;
+ typedef struct Gap800506E8Cameras {
+     Gap800506E8Camera slots[2];
+@@ -131,6 +134,6 @@
+ Gap800506E8Camera* fn_80052768(s32 index);
+ void fn_80052798(s32 value);
+ s32 fn_800527BC(void);
+-void fn_800527C4(void);
++BOOL fn_800527C4(const Vec* point);
+
+ #endif // !__UNKNOWN_gap_800506E8_H_
+--- a/src/Unknown/gap_800506E8.c
++++ b/src/Unknown/gap_800506E8.c
+@@ -1,4 +1,5 @@
+ #include "Unknown/gap_800506E8.h"
++#include <math.h>
+
+ // .text:0x800506E8 size:0x78
+ void fn_800506E8(s8 value, s32 index, BOOL set) {
+@@ -290,6 +291,13 @@
+ }
+
+ // .text:0x800527C4 size:0xE8
+-void fn_800527C4(void) {
+-    return;
+-}
++BOOL fn_800527C4(const Vec* point) {
++    Vec projected;
++
++    projected.x = point->x;
++    projected.y = (f32)-fabs(point->y);
++    projected.z = point->z;
++    PSMTXMultVec(lbl_803C639C.slots[0].view, &projected, &projected);
++    PSMTX44MultVec(lbl_803C639C.slots[0].projection, &projected, &projected);
++    return !(((projected.z < -1.0f) | ((projected.z > 0.0f) | ((projected.y < -1.0f) | ((projected.y > 1.0f) | ((projected.x > 1.0f) | (projected.x < -1.0f)))))));
++}

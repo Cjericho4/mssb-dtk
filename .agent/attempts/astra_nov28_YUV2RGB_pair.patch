@@ -1,0 +1,179 @@
+diff --git a/include/Unknown/gap_800AD780.h b/include/Unknown/gap_800AD780.h
+index fb5acc14..b6f4bbe7 100644
+--- a/include/Unknown/gap_800AD780.h
++++ b/include/Unknown/gap_800AD780.h
+@@ -130,8 +130,8 @@ BOOL fn_800ADB04(Gap800AD780MovieSource* source, Gap800AD780Movie* movie, u8 unk
+ void fn_800ADBFC(void);
+ void fn_800ADC40(void);
+ void fn_800ADD70(void);
+-void YUV2RGB(void);
+-void YUV2RGB_(void);
++void YUV2RGB(const u8* source, u32* target, s32 width, s32 height);
++void YUV2RGB_(const u8* source, u32* target, s32 width, s32 height);
+ void fn_800AE5B8(void);
+ void fn_800AE8B8(void);
+ void MovStreamThread(void);
+diff --git a/src/Unknown/gap_800AD780.c b/src/Unknown/gap_800AD780.c
+index fbd37a2d..9bd3d065 100644
+--- a/src/Unknown/gap_800AD780.c
++++ b/src/Unknown/gap_800AD780.c
+@@ -145,14 +145,155 @@ void fn_800ADD70(void) {
+     return;
+ }
+ 
++/* The five signed tables share one saturation lookup. Four luma samples
++   share each pair of chroma samples in the planar 4:2:0 source. */
++typedef struct Gap800AD780YuvTables {
++    s16 y[256];
++    s16 redV[256];
++    s16 greenV[256];
++    s16 greenU[256];
++    s16 blueU[256];
++    u8 clamp[1536];
++} Gap800AD780YuvTables;
++extern const Gap800AD780YuvTables lbl_801102C0;
++void PPCSync(void);
++
++static inline void checkMoviePixels(const u8* source, const u32* target) {
++    if (source == NULL) {
++        OSReport("YUV->RGB Conv SrcAddr is NULL!!\n");
++        for (;;) {}
++    }
++    if (target == NULL) {
++        OSReport("YUV->RGB Conv DstAddr is NULL!!\n");
++        for (;;) {}
++    }
++}
++
++static inline void moviePairRGBA8(u32* out, const u8* y, s32 red, s32 green, s32 blue) {
++    s32 first = lbl_801102C0.y[y[0]];
++    s32 second = lbl_801102C0.y[y[1]];
++    out[0] = 0xFF00FF00 | ((u32)lbl_801102C0.clamp[first + red] << 16) | lbl_801102C0.clamp[second + red];
++    out[8] = ((u32)lbl_801102C0.clamp[first + green] << 24) | ((u32)lbl_801102C0.clamp[first + blue] << 16) |
++             ((u32)lbl_801102C0.clamp[second + green] << 8) | lbl_801102C0.clamp[second + blue];
++}
++
+ // .text:0x800ADF60 size:0x338
+-void YUV2RGB(void) {
+-    return;
++void YUV2RGB(const u8* source, u32* target, s32 width, s32 height) {
++    const u8* upper;
++    const u8* lower;
++    const u8* chromaU;
++    const u8* chromaV;
++    s32 remaining;
++    u8 row;
++    u32* tile;
++    checkMoviePixels(source, target);
++    upper = source;
++    lower = upper + width;
++    chromaU = source + width * height;
++    chromaV = chromaU + (width >> 1) * (height >> 1);
++    do {
++        u32* strip = target;
++        row = 0;
++        do {
++            tile = strip;
++            remaining = width;
++            do {
++                {
++                    s32 red = lbl_801102C0.redV[chromaV[0]];
++                    s32 green = lbl_801102C0.greenV[chromaV[0]] + lbl_801102C0.greenU[chromaU[0]];
++                    s32 blue = lbl_801102C0.blueU[chromaU[0]];
++                    moviePairRGBA8(tile + row, upper, red, green, blue);
++                    moviePairRGBA8(tile + row + 2, lower, red, green, blue);
++                }
++                {
++                    s32 red = lbl_801102C0.redV[chromaV[1]];
++                    s32 green = lbl_801102C0.greenV[chromaV[1]] + lbl_801102C0.greenU[chromaU[1]];
++                    s32 blue = lbl_801102C0.blueU[chromaU[1]];
++                    moviePairRGBA8(tile + row + 1, upper + 2, red, green, blue);
++                    moviePairRGBA8(tile + row + 3, lower + 2, red, green, blue);
++                }
++                if (row == 4) {
++                    __dcbf(0, (u32)tile);
++                    __dcbf(0, (u32)(tile + 8));
++                }
++                upper += 4;
++                lower += 4;
++                chromaU += 2;
++                chromaV += 2;
++                tile += 16;
++                remaining -= 4;
++            } while (remaining > 0);
++            upper = lower;
++            lower += width;
++            row += 4;
++        } while (row <= 4);
++        target = tile;
++        height -= 4;
++    } while (height > 0);
++    PPCSync();
++}
++
++static inline void moviePair565(u32* out, const u8* y, s32 red, s32 green, s32 blue) {
++    const u8* first = &lbl_801102C0.clamp[lbl_801102C0.y[y[0]]];
++    const u8* second = &lbl_801102C0.clamp[lbl_801102C0.y[y[1]]];
++    u32 left = ((first[red] & 0xF8) << 8) | ((first[green] & 0xFC) << 3) | (first[blue] >> 3);
++    u32 right = ((second[red] & 0xF8) << 8) | ((second[green] & 0xFC) << 3) | (second[blue] >> 3);
++    out[0] = (left << 16) | right;
+ }
+ 
+ // .text:0x800AE298 size:0x320
+-void YUV2RGB_(void) {
+-    return;
++void YUV2RGB_(const u8* source, u32* target, s32 width, s32 height) {
++    const u8* upper;
++    const u8* lower;
++    const u8* chromaU;
++    const u8* chromaV;
++    s32 remaining;
++    u8 row;
++    u32* tile;
++    checkMoviePixels(source, target);
++    upper = source;
++    lower = upper + width;
++    chromaU = source + width * height;
++    chromaV = chromaU + (width >> 1) * (height >> 1);
++    do {
++        u32* strip = target;
++        row = 0;
++        do {
++            tile = strip;
++            remaining = width;
++            do {
++                {
++                    s32 red = lbl_801102C0.redV[chromaV[0]];
++                    s32 green = lbl_801102C0.greenV[chromaV[0]] + lbl_801102C0.greenU[chromaU[0]];
++                    s32 blue = lbl_801102C0.blueU[chromaU[0]];
++                    moviePair565(tile + row, upper, red, green, blue);
++                    moviePair565(tile + row + 2, lower, red, green, blue);
++                }
++                {
++                    s32 red = lbl_801102C0.redV[chromaV[1]];
++                    s32 green = lbl_801102C0.greenV[chromaV[1]] + lbl_801102C0.greenU[chromaU[1]];
++                    s32 blue = lbl_801102C0.blueU[chromaU[1]];
++                    moviePair565(tile + row + 1, upper + 2, red, green, blue);
++                    moviePair565(tile + row + 3, lower + 2, red, green, blue);
++                }
++                if (row == 4) {
++                    __dcbf(0, (u32)tile);
++                }
++                upper += 4;
++                lower += 4;
++                chromaU += 2;
++                chromaV += 2;
++                tile += 8;
++                remaining -= 4;
++            } while (remaining > 0);
++            upper = lower;
++            lower += width;
++            row += 4;
++        } while (row <= 4);
++        target = tile;
++        height -= 4;
++    } while (height > 0);
++    PPCSync();
+ }
+ 
+ // .text:0x800AE5B8 size:0x300

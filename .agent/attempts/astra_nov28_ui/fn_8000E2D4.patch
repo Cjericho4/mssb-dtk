@@ -1,0 +1,108 @@
+diff --git a/include/Unknown/gap_8000B9C8.h b/include/Unknown/gap_8000B9C8.h
+index 1b0dae0e..047d34ca 100644
+--- a/include/Unknown/gap_8000B9C8.h
++++ b/include/Unknown/gap_8000B9C8.h
+@@ -46,10 +46,26 @@ void fn_8000CC4C(MenuUiSpriteBank* bank, MenuUiFrameList* list, void* value, u32
+ u32 fn_8000CEF0(MenuUiSpriteBank* data, s32 sequence, s32 list, s32 frame, Gap80035DD4Query* out);
+ void fn_8000D164(void);
+ void fn_8000D838(void);
++typedef struct MenuUiRadialFrame {
++    u8 _pad0[0x14];
++    s16 pivotX, pivotY, depth, baseDepth;
++    u8 _pad1C[9];
++    u8 flags25;
++    u8 _pad26[3];
++    u8 flags29;
++} MenuUiRadialFrame;
++typedef struct MenuUiRadialStyle {
++    u8 _pad0[0x20];
++    u32 centerColor, rimColor;
++    u8 _pad28[8];
++    f32 radius;
++    u16 segments;
++    u8 visibleSegments;
++} MenuUiRadialStyle;
+ void fn_8000D8A4(void);
+ void fn_8000DC9C(void);
+ void fn_8000E030(void);
+-void fn_8000E2D4(void);
++void fn_8000E2D4(MenuUiRadialFrame* frame, const Mtx matrix, MenuUiRadialStyle* style);
+ void fn_8000E764(f32 angle, Gap8000B9C8Direction* direction);
+ typedef struct MenuUiDrawVertex {
+     Vec pos;
+@@ -67,6 +83,9 @@ typedef struct MenuUiDrawState {
+ } MenuUiDrawState;
+ typedef struct MenuUiSpriteAttrs { u8 type, flags; u16 texture; } MenuUiSpriteAttrs;
+ extern MenuUiDrawState lbl_80366188;
++void DrawNullSprite(MenuUiDrawVertex* vertices, u32 count);
++void fn_800B12DC(MenuUiDrawVertex* vertices, s32 count);
++void fn_800B13C0(Vec* positions, u32* colors, s32 count);
+ void fn_8000E7BC(MenuUiSpriteAttrs* sprite, const Mtx matrix, MenuUiCornerStyle* style, u32 colorMode);
+ void SetSpriteRect(void);
+ void fn_8000EC0C(void);
+diff --git a/src/Unknown/gap_8000B9C8.c b/src/Unknown/gap_8000B9C8.c
+index 7d2918e3..cac30dea 100644
+--- a/src/Unknown/gap_8000B9C8.c
++++ b/src/Unknown/gap_8000B9C8.c
+@@ -149,8 +149,59 @@ void fn_8000E030(void) {
+ }
+ 
+ // .text:0x8000E2D4 size:0x490
+-void fn_8000E2D4(void) {
+-    return;
++/* Reconstruct the projected endpoints of a colored radial fan. */
++void fn_8000E2D4(MenuUiRadialFrame* frame, const Mtx matrix, MenuUiRadialStyle* style) {
++    Vec points[257];
++    u32 colors[257];
++    Vec* dest;
++    u32* color;
++    f32 x, y;
++    /* Retail reads f26 and f27 on entry; its only caller does not set them.
++     * Their runtime values have no portable C representation. */
++    f32 centerW, rimW;
++    s32 i, step;
++    u16 count;
++    s16 angle = 0;
++    if (((frame->flags25 >> 7) & 1) && !style->visibleSegments) return;
++    for (i = 0; i < 257; ++i) {
++        points[i].x = 0.0f;
++        points[i].y = 0.0f;
++        points[i].z = 0.0f;
++    }
++    colors[0] = style->centerColor;
++    x = 128 - frame->pivotX;
++    y = 128 - frame->pivotY;
++    points[0].x = (s32)(matrix[0][3] * centerW + (matrix[0][0] * x + matrix[0][1] * y));
++    points[0].y = (s32)(matrix[1][3] * centerW + (matrix[1][0] * x + matrix[1][1] * y));
++    points[0].z = (s32)(matrix[2][3] * centerW + (matrix[2][0] * x + matrix[2][1] * y));
++    colors[1] = style->rimColor;
++    points[1].x = (s32)(matrix[0][3] * rimW + (matrix[0][0] * (128.0f + x) + matrix[0][1] * (128.0f + y)));
++    points[1].y = (s32)(matrix[1][3] * rimW + (matrix[1][0] * (128.0f + x) + matrix[1][1] * (128.0f + y)));
++    points[1].z = (s32)(matrix[2][3] * rimW + (matrix[2][0] * (128.0f + x) + matrix[2][1] * (128.0f + y)));
++    step = 65536 / style->segments;
++    count = style->segments;
++    if (count != style->visibleSegments) count = style->visibleSegments + 1;
++    dest = &points[count];
++    color = &colors[count];
++    do {
++        f32 radians, tx, ty;
++        angle -= step;
++        radians = 0.000095873802f * angle;
++        ty = 128.0f * (f32)sin(radians) + y;
++        tx = 128.0f * (f32)cos(radians) + x;
++        (*dest).x = (s32)(matrix[0][3] * rimW + (matrix[0][0] * tx + matrix[0][1] * ty));
++        (*dest).y = (s32)(matrix[1][3] * rimW + (matrix[1][0] * tx + matrix[1][1] * ty));
++        (*dest).z = (s32)(matrix[2][3] * rimW + (matrix[2][0] * tx + matrix[2][1] * ty));
++        dest--;
++        *color-- = style->rimColor;
++    } while (--count);
++    if (style->segments == style->visibleSegments) {
++        points[style->visibleSegments + 1].x = points[1].x;
++        points[style->visibleSegments + 1].y = points[1].y;
++        points[style->visibleSegments + 1].z = points[1].z;
++        colors[style->visibleSegments + 1] = style->rimColor;
++    }
++    fn_800B13C0(points, colors, style->visibleSegments + 2);
+ }
+ 
+ // .text:0x8000E764 size:0x58

@@ -3,6 +3,17 @@
 
 #include "mssbTypes.h"
 #include "menus/menu_ui.h"
+#include "Dolphin/mtx.h"
+typedef struct MenuUiXY { f32 x, y; } MenuUiXY;
+typedef struct MenuUiPoint { Vec pos; f32 pad; } MenuUiPoint;
+typedef union MenuUiTransformQuad {
+    MenuUiXY input[4];
+    MenuUiPoint output[4];
+} MenuUiTransformQuad;
+typedef struct MenuUiCornerStyle {
+    struct { s32 x, y; } offsets[4];
+    u32 colors[4];
+} MenuUiCornerStyle;
 typedef union Gap80035DD4Query Gap80035DD4Query;
 u8* memset(u8* memory, s32 value, u32 size);
 u8* memcpy(u8* dst, const u8* src, u32 size);
@@ -40,10 +51,26 @@ void fn_8000DC9C(void);
 void fn_8000E030(void);
 void fn_8000E2D4(void);
 void fn_8000E764(f32 angle, Gap8000B9C8Direction* direction);
-void fn_8000E7BC(void);
+typedef struct MenuUiDrawVertex {
+    Vec pos;
+    u32 color;
+    u16 s, t;
+} MenuUiDrawVertex;
+typedef struct MenuUiDrawState {
+    MenuUiDrawVertex vertices[4];
+    u8 _pad50[0x20];
+    Gap8000B9C8Texture* archive;
+    u8 _pad74[4];
+    void* source;
+    u16 colorMode;
+    u8 mode;
+} MenuUiDrawState;
+typedef struct MenuUiSpriteAttrs { u8 type, flags; u16 texture; } MenuUiSpriteAttrs;
+extern MenuUiDrawState lbl_80366188;
+void fn_8000E7BC(MenuUiSpriteAttrs* sprite, const Mtx matrix, MenuUiCornerStyle* style, u32 colorMode);
 void SetSpriteRect(void);
 void fn_8000EC0C(void);
-void AddVec2iToQuad(void);
+void AddVec2iToQuad(MenuUiTransformQuad* quad, const Mtx matrix, MenuUiCornerStyle* style);
 void fn_8000F150(void);
 void fn_8000F3E8(s32 type);
 void somethingSetTexturePointer(void);

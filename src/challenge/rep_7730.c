@@ -3,12 +3,7 @@
 #include "Dolphin/OS/OSCache.h"
 #include "Dolphin/ppcarch.h"
 #include "stl/string.h"
-typedef struct ChallengeLinePoint {
-    u8 _pad0[0xC];
-    Vec position;
-    u8 _pad18[0x28];
-} ChallengeLinePoint;
-STATIC_ASSERT(sizeof(ChallengeLinePoint) == 0x40);
+#include "game/line_physics.h"
 extern ChallengeLinePoint lbl_1_bss_6FE0[];
 extern u32 lbl_1_data_104DC[6];
 extern GXTexObj lbl_1_bss_6EA4[];
@@ -460,8 +455,92 @@ void fn_1_1FD78(ChallengeRenderSettings* settings) {
 }
 
 // .text:0x0002004C size:0x258
+typedef struct ChallengeTextureLoadScene {
+    void (*callback)(void);
+    u8 _pad4[0x10];
+    ChallengeTextureArchive* texture;
+    ChallengeTextureFile* file;
+    u8 _pad1C[5];
+    u8 phase;
+} ChallengeTextureLoadScene;
+typedef struct ChallengeTexturePool {
+    u8 _pad0[0x24C];
+    u32 names[8];
+    GXTlutObj palettes[8];
+    GXTexObj textures[8];
+} ChallengeTexturePool;
+extern ChallengeTexturePool lbl_1_bss_6BD8;
+extern CompressedDiskRead lbl_1_data_10518;
+static inline u8 initializePreviewTexture(StaC4TexDesc* desc, GXTexObj* texture, GXTlutObj* palette, u32 paletteName) {
+    GXBool mipmap = desc->minLOD != desc->maxLOD;
+    if (desc->tlut != NULL) {
+        GXInitTexObjCI(texture, desc->image, desc->width, desc->height, desc->format,
+                      desc->wrapS, desc->wrapT, mipmap, paletteName);
+        GXInitTlutObj(palette, desc->tlut, desc->tlutFormat, desc->tlutEntries);
+    } else {
+        GXInitTexObj(texture, desc->image, desc->width, desc->height, desc->format,
+                     desc->wrapS, desc->wrapT, mipmap);
+    }
+    GXInitTexObjLOD(texture, desc->minFilter, desc->magFilter, desc->minLOD, desc->maxLOD,
+                    desc->lodBias, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    return desc->tlut != NULL;
+}
+
+typedef struct ChallengeTextureIndices {
+    u32 values[9];
+} ChallengeTextureIndices;
+extern const ChallengeTextureIndices lbl_1_rodata_77B4;
+
+/* Initialize the eight preview texture layers and their palettes. */
 void fn_1_2004C(void) {
-    return;
+    ChallengeTexturePool* pool = &lbl_1_bss_6BD8;
+    u32 indices[9];
+    u32* names;
+    u32* index;
+    GXTexObj* textures;
+    GXTlutObj* palettes;
+    u32 i;
+    ChallengeTextureLoadScene* scene = (ChallengeTextureLoadScene*)lbl_803CC1B8;
+    /* FAKEMATCH: individual copies preserve the original load order. The
+     * table holds nine indices, although the preview draws only eight. */
+    indices[0] = lbl_1_rodata_77B4.values[0];
+    indices[1] = lbl_1_rodata_77B4.values[1];
+    indices[2] = lbl_1_rodata_77B4.values[2];
+    indices[3] = lbl_1_rodata_77B4.values[3];
+    indices[4] = lbl_1_rodata_77B4.values[4];
+    indices[5] = lbl_1_rodata_77B4.values[5];
+    indices[6] = lbl_1_rodata_77B4.values[6];
+    indices[7] = lbl_1_rodata_77B4.values[7];
+    indices[8] = lbl_1_rodata_77B4.values[8];
+    switch (scene->phase) {
+    case 0:
+        scene->file = ARAMTransfer(&lbl_1_data_10518, 0, 0, 0);
+        scene->phase++;
+        break;
+    case 1:
+        if (lbl_803C6CF8.allowLoad != 1) {
+            break;
+        }
+        scene->texture = (ChallengeTextureArchive*)((u8*)scene->file + scene->file->textureOffset);
+        convertTextureHeader((Gap8000B9C8Texture*)scene->texture);
+        names = pool->names;
+        index = indices;
+        textures = pool->textures;
+        palettes = pool->palettes;
+        for (i = 0; i < 8; i++) {
+            *names = i;
+            if (initializePreviewTexture(&scene->texture->entries[*index].desc, textures, palettes, i)) {
+                *names |= 0x80000000;
+            }
+            names++;
+            index++;
+            textures++;
+            palettes++;
+        }
+        scene->phase = 0;
+        lbl_803CC1B8->aFunctionPointer = fn_1_202A4;
+        break;
+    }
 }
 
 // .text:0x000202A4 size:0x168
@@ -518,18 +597,7 @@ void fn_1_2040C(void) {
 // .text:0x0002051C size:0x124
 /* Initialize a texture and optional palette with the archive's filtering and mipmap settings. */
 u8 fn_1_2051C(StaC4TexDesc* desc, GXTexObj* texture, GXTlutObj* palette, u32 paletteName) {
-    GXBool mipmap = desc->minLOD != desc->maxLOD;
-    if (desc->tlut != NULL) {
-        GXInitTexObjCI(texture, desc->image, desc->width, desc->height, desc->format,
-                      desc->wrapS, desc->wrapT, mipmap, paletteName);
-        GXInitTlutObj(palette, desc->tlut, desc->tlutFormat, desc->tlutEntries);
-    } else {
-        GXInitTexObj(texture, desc->image, desc->width, desc->height, desc->format,
-                     desc->wrapS, desc->wrapT, mipmap);
-    }
-    GXInitTexObjLOD(texture, desc->minFilter, desc->magFilter, desc->minLOD, desc->maxLOD,
-                    desc->lodBias, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    return desc->tlut != NULL;
+    return initializePreviewTexture(desc, texture, palette, paletteName);
 }
 
 // .text:0x00020640 size:0x194

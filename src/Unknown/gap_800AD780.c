@@ -1,4 +1,6 @@
 #include "Unknown/gap_800AD780.h"
+#include "stl/string.h"
+#include "Dolphin/ai.h"
 
 // .text:0x800AD780 size:0xB0
 /* Movie state word: 0xC0000000 for no movie, 4 when flag 4 is set, the disc error
@@ -166,8 +168,73 @@ void fn_800AE8B8(void) {
 }
 
 // .text:0x800AEB18 size:0x20C
-void MovStreamThread(void) {
-    return;
+typedef struct Gap800AD780MovieMessages {
+    char nullSource[0x24];
+    char nullTarget[0x24];
+    char decodeError[0x2C];
+    char streamError[0x2C];
+    char version[0xC];
+    char invalidVersion[0x30];
+    char invalidRate[0x40];
+    char noWorkspace[0x44];
+} Gap800AD780MovieMessages;
+extern const Gap800AD780MovieMessages lbl_800E7B50;
+extern const char lbl_803CCF00[8];
+extern u32 lbl_803CC1A0;
+extern void* lbl_803CC174;
+extern u32 lbl_803CC178;
+void fn_800A6E24(Gap800AD780MovieSource* source, u32 buffer, s32 size);
+void fn_800E4AE8(Gap800AD780MovieVideo* video, u8* header);
+u32 fn_800E4B1C(Gap800AD780MovieVideo* video);
+
+BOOL MovStreamThread(Gap800AD780Movie* movie) {
+    const Gap800AD780MovieMessages* messages = &lbl_800E7B50;
+    u32 i;
+    lbl_803CC1A0 = 0;
+    fn_800A6E24(movie->source, (u32)lbl_803CC174, lbl_803CC178);
+    if (lbl_803CC181 != 0) {
+        fn_800B05E4(-1, 0x10000);
+        lbl_803CC174 = lbl_803C7A00.block;
+        lbl_803CC178 = lbl_803C7A00.size;
+    }
+    if (!fn_800AF9B4(movie, 0x44)) {
+        OSPanic(lbl_803CCF00, 0x2ED, messages->streamError);
+        return FALSE;
+    }
+    if (strncmp(messages->version, movie->signature, strlen(messages->version)) != 0) {
+        for (i = 0; i != 0x44; ++i) {}
+        OSPanic(lbl_803CCF00, 0x300, messages->invalidVersion);
+        return FALSE;
+    }
+    movie->audioMode = 0xFF;
+    if (movie->sampleRate != 0) {
+        if (movie->sampleRate == 48042) {
+            if (AIGetDSPSampleRate() != 1) {
+                OSPanic(lbl_803CCF00, 0x30B, messages->invalidRate);
+                return FALSE;
+            }
+            movie->audioMode = 1;
+        } else if (movie->sampleRate == 32028) {
+            if (AIGetDSPSampleRate() != 0) {
+                OSPanic(lbl_803CCF00, 0x313, messages->invalidRate);
+                return FALSE;
+            }
+            movie->audioMode = 0;
+        } else {
+            OSPanic(lbl_803CCF00, 0x31A, messages->invalidRate);
+            return FALSE;
+        }
+    }
+    fn_800E4AE8(&movie->video, movie->videoHeader);
+    if (fn_800E4B1C(&movie->video) == 0) {
+        OSPanic(lbl_803CCF00, 0x324, messages->noWorkspace);
+        return FALSE;
+    }
+    movie->width = movie->video.width;
+    movie->height = movie->video.height;
+    movie->top = (480 - movie->height) >> 1;
+    movie->left = (640 - movie->width) >> 1;
+    return TRUE;
 }
 
 // .text:0x800AED24 size:0x10
@@ -191,8 +258,86 @@ void fn_800AF5FC(void) {
 }
 
 // .text:0x800AF9B4 size:0x23C
-void fn_800AF9B4(void) {
-    return;
+typedef struct Gap800AD780DisplayWaiters {
+    u8 _pad0[0x5C];
+    struct { u32 head, tail; } waiters;
+} Gap800AD780DisplayWaiters;
+extern Gap800AD780DisplayWaiters lbl_803C7420;
+extern u8** lbl_803CBAE8[2]; /* read cursor for each source */
+extern u8** lbl_803CBAF0[2]; /* write cursor */
+extern u32* lbl_803CBAF8[2]; /* available bytes */
+void OSSleepThread(void* queue);
+
+BOOL fn_800AF9B4(void* destination, u32 bytes) {
+    u32 size;
+    u8* first;
+    u8* second;
+    u8* read;
+    u8* write;
+    u32 offset;
+    s32 freeBytes;
+    s32 remaining;
+    BOOL enabled;
+    if (lbl_803CC1A0 + bytes > lbl_803CC1A4) {
+        return FALSE;
+    }
+    while (*lbl_803CBAF8[lbl_803CC181] < bytes) {
+        if (!fn_800AFFB0() && lbl_803CC181) {
+            fn_800AFD4C();
+        } else if (!lbl_803CC181) {
+            OSSleepThread(&lbl_803C7420.waiters);
+        }
+        if (lbl_803CC17C) {
+            return FALSE;
+        }
+        if (lbl_803CC170 != NULL && lbl_803CC170->flags == 4) {
+            return FALSE;
+        }
+    }
+    enabled = OSDisableInterrupts();
+    offset = lbl_803CC1A0 & 31;
+    read = *lbl_803CBAE8[lbl_803CC181];
+    write = *lbl_803CBAF0[lbl_803CC181];
+    if (read < write) {
+        first = read + offset;
+        size = write - first;
+        second = NULL;
+    } else {
+        first = read + offset;
+        second = lbl_803CC174;
+        size = (u8*)lbl_803CC174 + lbl_803CC178 - first;
+    }
+    OSRestoreInterrupts(enabled);
+    if (bytes < size) {
+        memcpy(destination, first, bytes);
+    } else {
+        memcpy(destination, first, size);
+        memcpy((u8*)destination + size, second, bytes - size);
+    }
+    size = ((lbl_803CC1A0 + bytes) & ~31) - (lbl_803CC1A0 & ~31);
+    if (size != 0) {
+        if (lbl_803CC181) {
+            fn_800AFFC0(size);
+        } else {
+            fn_800A6D10(size);
+        }
+        if (lbl_803CC181) {
+            freeBytes = lbl_803C7A00.size - lbl_803C7A00.remaining;
+            remaining = lbl_803CC1AC - lbl_803C79D4.totalRead;
+            if (freeBytes > 0) {
+                if (remaining > freeBytes) {
+                    fn_800B0008(freeBytes & ~31);
+                } else if (lbl_803CC1AC > lbl_803C79D4.totalRead) {
+                    fn_800B0008(remaining);
+                }
+            }
+            if (lbl_803C79D4.totalWritten < lbl_803CC1AC) {
+                fn_800B0134(size);
+            }
+        }
+    }
+    lbl_803CC1A0 += bytes;
+    return TRUE;
 }
 
 // .text:0x800AFBF0 size:0x20
@@ -203,7 +348,7 @@ void fn_800AFBF0(void) {
 // Pulls `size` bytes (rounded up to 32) from the stream ring into the lbl_803C7A00 buffer at
 // its fill position, in two pieces when they wrap past the end, and waits for each transfer.
 // Bytes read past the stream's length (lbl_803CC1AC) are zeroed. Does nothing once full.
-static inline BOOL ringFill(u32 size) {
+static inline BOOL ringFill(u32 size, Gap800AD780State* transfer) {
     Gap800AD780Ring* ring = &lbl_803C7A00;
     u32 firstSize;
     u32 secondSize;
@@ -224,7 +369,7 @@ static inline BOOL ringFill(u32 size) {
         secondSize = 0;
     }
     fn_800B0230((u8*)ring->unk14, firstSize);
-    state = &lbl_803C79D4;
+    state = transfer;
     while (state->busy != 0) {
     }
     if (secondSize != 0) {
@@ -259,16 +404,81 @@ void fn_800AFC10(void) {
     ring->cursor = (u32)ring->block;
     ring->remaining = 0;
     ring->consumed = 0;
-    ringFill(ring->size);
+    ringFill(ring->size, &lbl_803C79D4);
+}
+
+static inline Gap800AD780State* feedStreamRing(u32 size) {
+    Gap800AD780State* transfer;
+    BOOL enabled;
+    u32 firstSize;
+    u32 secondSize;
+    u32 first;
+    u32 second;
+    u32 cursor;
+    u32 start;
+
+    while (lbl_803C6CF8.filled < size) {
+    }
+    enabled = OSDisableInterrupts();
+    cursor = lbl_803C6CF8.readCursor;
+    start = lbl_803C7A00.start;
+    if (cursor + size < start + lbl_803C7A00.length) {
+        first = cursor;
+        firstSize = size;
+        second = 0;
+        secondSize = 0;
+    } else {
+        firstSize = start + lbl_803C7A00.length - cursor;
+        first = cursor;
+        second = start;
+        secondSize = size - firstSize;
+    }
+    OSRestoreInterrupts(enabled);
+    if (size >= firstSize) {
+        fn_800B03F4((u8*)first, size);
+    } else {
+        fn_800B03F4((u8*)first, firstSize);
+        while (lbl_803C79D4.busy != 0) {
+        }
+        fn_800B03F4((u8*)second, secondSize);
+    }
+    transfer = &lbl_803C79D4;
+    while (transfer->busy != 0) {
+    }
+    if (size != 0) {
+        fn_800A6D10(size);
+    }
+    return transfer;
 }
 
 // .text:0x800AFD4C size:0x264
-void fn_800AFD4C(void) {
-    return;
+BOOL fn_800AFD4C(void) {
+    Gap800AD780State* state = &lbl_803C79D4;
+    Gap800AD780State* transfer;
+    u32 size;
+    if (state->unk28) {
+        return TRUE;
+    }
+    if (state->size > state->totalWritten + 0x4000) {
+        size = 0x4000;
+    } else {
+        size = state->size - state->totalWritten;
+    }
+    transfer = feedStreamRing(size);
+    if (lbl_803C79D4.totalWritten >= state->size) {
+        ringFill(lbl_803C7A00.size, transfer);
+        (void)lbl_803C79D4.totalWritten;
+        fn_800A6C80();
+        while (lbl_803C6CF8.state != 1) {
+        }
+        state->unk28 = 1;
+        return TRUE;
+    }
+    return TRUE;
 }
 
 // .text:0x800AFFB0 size:0x10
-u8 fn_800AFFB0(void) {
+BOOL fn_800AFFB0(void) {
     return lbl_803C79D4.unk28;
 }
 
@@ -522,8 +732,34 @@ void fn_800B05E4(s32 aramSize, u32 bufferSize) {
 }
 
 // .text:0x800B0724 size:0xD8
-void makeLookAtMatrix(void) {
-    return;
+void makeLookAtMatrix(Mtx view, Vec* eye, Vec* up, Vec* target) {
+    if (eye->x == target->x && eye->z == target->z) {
+        view[0][0] = -1.0f;
+        view[0][1] = 0.0f;
+        view[0][2] = 0.0f;
+        view[0][3] = eye->x;
+        if (eye->y - target->y <= 0.0f) {
+            view[1][0] = 0.0f;
+            view[1][1] = 0.0f;
+            view[1][2] = -1.0f;
+            view[1][3] = eye->z;
+            view[2][0] = 0.0f;
+            view[2][1] = -1.0f;
+            view[2][2] = 0.0f;
+            view[2][3] = eye->y;
+        } else {
+            view[1][0] = 0.0f;
+            view[1][1] = 0.0f;
+            view[1][2] = 1.0f;
+            view[1][3] = -eye->z;
+            view[2][0] = 0.0f;
+            view[2][1] = 1.0f;
+            view[2][2] = 0.0f;
+            view[2][3] = -eye->y;
+        }
+    } else {
+        C_MTXLookAt(view, eye, up, target);
+    }
 }
 
 // .text:0x800B07FC size:0x38

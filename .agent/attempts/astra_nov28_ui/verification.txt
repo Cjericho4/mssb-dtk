@@ -1,0 +1,40 @@
+Each patch is an independent work-in-progress candidate. Apply it to its listed Git revision.
+The GYQE01 build and assembly comparison succeeded for each entry. No candidate lost an existing exact function.
+The percentage is the objdiff score. The difference count is the number of lines reported by feedback_diff.py.
+
+fn_8000CC4C | 0.59% to 90.11% | 84 differences | a0e6793a9940
+Patches the same byte interval across every full, word-delta and byte-range animation frame. The remaining differences concern sparse cursor allocation and scheduling.
+
+fn_8000CEF0 | 86.04% to 89.14% | 57 differences | ee8397940440
+Expands an animation frame from its template and packed deltas. The revised sequence lookup uses the original offset calculation. The iterators still differ.
+
+fn_8000F150 | 0.60% to 88.84% | 36 differences | d50fe55f45d3
+Draws a centered indexed display list using the menu texture archive, projection and vertex arrays. The compiler rematerializes the shared display asset base.
+
+fn_8000E030 | 0.59% to 94.75% | 36 differences | ee8397940440
+Builds a projected solid triangle fan with center and rim colors, a partial arc, and closure for a full circle. Local registers and scheduling differ.
+
+fn_8000FA9C | 0.57% to 79.07% | 172 differences | 30071db4112b
+Measures the widest line in a font script, accounting for nested text substitution, symbols, glyph advances, and control codes. Operand allocation and control-flow scheduling differ.
+
+SetSpriteRect | 0.51% to 95.52% | 24 differences | a0e6793a9940
+Builds a flipped sprite quad from its frame texture and UV coordinates in 1/1024 units. Initial coordinate computations and bit tests still differ.
+
+fn_8000EC0C | 0.51% to 95.55% | 24 differences | a0e6793a9940
+Builds a flipped, normalized-coordinate textured quad and records its source object. Initial coordinate computations and bit tests still differ.
+
+fn_8000DC9C | 0.44% to 74.76% | 179 differences | ee8397940440
+Builds a colored annular strip in the plane of the sprite. Arc loops, scratch pointer allocation, and scheduling differ.
+
+fn_8000D8A4 | 0.39% to 77.18% | 185 differences | ee8397940440
+Builds a colored annular strip using the additional frame depth. Arc loops, scratch pointer allocation, and scheduling differ.
+
+fn_8000F534 | 0.42% to 98.25% | 42 differences | ee8397940440
+Binds an animated sprite’s main and overlay colors, font, and offsets to an existing text slot. Some record references and register allocations still differ.
+
+fn_8000E2D4 | 0.34% to 20.66% | 384 differences | ee8397940440
+Exploratory only. Recovers the radial point and color fan, but the original consumes incoming f26 and f27 before initializing them. Its only direct caller does not supply ordinary floating-point arguments. The two uninitialized scalars in this draft document the unresolved contract.
+
+main | 0.29% to 88.31% | 55 differences | ee8397940440
+Reconstructs the boot and frame loop, disk-state transition, render synchronization and reset path. The compiled loop and shutdown order still differ; do not rely on this draft for runtime behavior.
+

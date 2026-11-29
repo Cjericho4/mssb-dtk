@@ -182,8 +182,45 @@ void fn_8000E764(f32 angle, Gap8000B9C8Direction* direction) {
 }
 
 // .text:0x8000E7BC size:0x144
-void fn_8000E7BC(void) {
-    return;
+/* Prepare an untextured 256-unit quad and select its per-corner colors. */
+void fn_8000E7BC(MenuUiSpriteAttrs* sprite, const Mtx matrix, MenuUiCornerStyle* style, u32 colorMode) {
+    MenuUiTransformQuad quad;
+    MenuUiDrawState* state;
+    quad.input[0].x = 0.0f;
+    quad.input[0].y = 0.0f;
+    quad.input[3].x = 256.0f;
+    quad.input[3].y = 256.0f;
+    quad.input[1].x = 256.0f;
+    quad.input[1].y = 0.0f;
+    quad.input[2].x = 0.0f;
+    quad.input[2].y = 256.0f;
+    AddVec2iToQuad(&quad, matrix, style);
+    state = &lbl_80366188;
+    state->mode = 0;
+    state->source = sprite;
+    state->vertices[0].color = style->colors[0];
+    state->vertices[0].pos.x = quad.output[0].pos.x;
+    state->vertices[0].pos.y = quad.output[0].pos.y;
+    state->vertices[0].pos.z = quad.output[0].pos.z;
+    state->vertices[1].pos.x = quad.output[1].pos.x;
+    state->vertices[1].pos.y = quad.output[1].pos.y;
+    state->vertices[1].pos.z = quad.output[1].pos.z;
+    state->vertices[2].pos.x = quad.output[3].pos.x;
+    state->vertices[2].pos.y = quad.output[3].pos.y;
+    state->vertices[2].pos.z = quad.output[3].pos.z;
+    state->vertices[3].pos.x = quad.output[2].pos.x;
+    state->vertices[3].pos.y = quad.output[2].pos.y;
+    state->vertices[3].pos.z = quad.output[2].pos.z;
+    state->colorMode = ((sprite->flags >> 4) & 1) | (colorMode | ((sprite->type & 15) == 2));
+    if (state->colorMode) {
+        state->vertices[1].color = style->colors[3];
+        state->vertices[2].color = style->colors[2];
+        state->vertices[3].color = style->colors[1];
+    } else {
+        state->vertices[1].color = state->vertices[0].color;
+        state->vertices[2].color = state->vertices[0].color;
+        state->vertices[3].color = state->vertices[0].color;
+    }
 }
 
 // .text:0x8000E900 size:0x30C
@@ -197,8 +234,49 @@ void fn_8000EC0C(void) {
 }
 
 // .text:0x8000EF1C size:0x234
-void AddVec2iToQuad(void) {
-    return;
+/* Expand four offset 2D corners in place to four matrix-transformed 3D points. */
+void AddVec2iToQuad(MenuUiTransformQuad* quad, const Mtx matrix, MenuUiCornerStyle* style) {
+    Mtx local;
+    MenuUiTransformQuad* output = quad;
+    MenuUiPoint corners[4];
+    s32 x0 = style->offsets[0].x;
+    s32 y0 = style->offsets[0].y;
+    s32 x1 = style->offsets[1].x;
+    s32 y1 = style->offsets[1].y;
+    s32 x2 = style->offsets[2].x;
+    s32 y2 = style->offsets[2].y;
+    s32 x3 = style->offsets[3].x;
+    s32 y3 = style->offsets[3].y;
+
+    corners[0].pos.x = quad->input[0].x + x0;
+    corners[0].pos.y = quad->input[0].y + y0;
+    corners[0].pos.z = 0.0f;
+    corners[1].pos.x = quad->input[1].x + x1;
+    corners[1].pos.y = quad->input[1].y + y1;
+    corners[1].pos.z = 0.0f;
+    corners[2].pos.x = quad->input[2].x + x2;
+    corners[2].pos.y = quad->input[2].y + y2;
+    corners[2].pos.z = 0.0f;
+    corners[3].pos.x = quad->input[3].x + x3;
+    corners[3].pos.y = quad->input[3].y + y3;
+    corners[3].pos.z = 0.0f;
+    PSMTXCopy(matrix, local);
+    PSMTXMultVec(local, &corners[0].pos, &corners[0].pos);
+    PSMTXMultVec(local, &corners[1].pos, &corners[1].pos);
+    PSMTXMultVec(local, &corners[2].pos, &corners[2].pos);
+    PSMTXMultVec(local, &corners[3].pos, &corners[3].pos);
+    output->output[0].pos.x = corners[0].pos.x;
+    output->output[0].pos.y = corners[0].pos.y;
+    output->output[1].pos.x = corners[1].pos.x;
+    output->output[1].pos.y = corners[1].pos.y;
+    output->output[2].pos.x = corners[2].pos.x;
+    output->output[2].pos.y = corners[2].pos.y;
+    output->output[3].pos.x = corners[3].pos.x;
+    output->output[3].pos.y = corners[3].pos.y;
+    output->output[0].pos.z = corners[0].pos.z;
+    output->output[1].pos.z = corners[1].pos.z;
+    output->output[2].pos.z = corners[2].pos.z;
+    output->output[3].pos.z = corners[3].pos.z;
 }
 
 // .text:0x8000F150 size:0x298

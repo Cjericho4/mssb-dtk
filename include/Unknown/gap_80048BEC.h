@@ -13,6 +13,8 @@ struct Gap80048BECActor;
 typedef struct Gap80048BECMenu {
     u8 _pad0[0x16];
     u16 id;
+    u8 _pad18[6];
+    u8 promptChanged;
 } Gap80048BECMenu;
 extern Gap80048BECMenu lbl_803C5F74;
 void fn_8000FE08(u16 id, s32 a, s32 b);
@@ -159,6 +161,8 @@ void fn_8004A1BC(void);
 typedef struct Gap80048BECScene {
     u8 _pad0[0x4];
     /* 0x4 */ u16 step;
+    u8 _pad6[0xA];
+    u8 controllerMask;
 } Gap80048BECScene;
 extern Gap80048BECScene* lbl_803CBBCC;
 void fn_800B0A5C_insertQueue(void (*callback)(void), u16 priority);
@@ -166,7 +170,44 @@ void fn_8004A2BC(void);
 BOOL fn_8004A328(Gap80048BECObj* obj);
 void fn_8004A34C(void);
 void fn_8004A5B8(void);
+s32 fn_8004CA6C(s32 buttons);
+void fn_8004CC18(void);
+void fn_8004CC2C(void);
 void fn_8004A7D0(void);
+typedef struct Gap80048BECPromptResult {
+    u8 _pad0[0x10];
+    s16 choice;
+} Gap80048BECPromptResult;
+typedef struct Gap80048BECPromptController {
+    u8 _pad0[3];
+    u8 port;
+} Gap80048BECPromptController;
+typedef struct Gap80048BECPromptTask {
+    u8 _pad0[0x0C];
+    Gap80048BECPromptResult* parent;
+    u8 _pad10[4];
+    Gap80048BECPromptController* controller;
+    u8 state, delay, choice, active;
+} Gap80048BECPromptTask;
+typedef struct Gap80048BECPromptSettings {
+    u8 _pad0[0x44];
+    u8 state44, state45, interrupted, pending, active, queued;
+    s16 previous;
+    u8 kind, option, style, changesMenu;
+    u16 message;
+} Gap80048BECPromptSettings;
+typedef struct Gap80048BECInput {
+    u16 held, pressed;
+    u8 _pad4[0x1C];
+} Gap80048BECInput;
+extern Gap80048BECPromptTask* lbl_803CC1B8;
+extern Gap80048BECInput lbl_803C77B8[4];
+extern Gap80048BECPromptSettings lbl_803C50E8;
+extern u8 lbl_800EFBA4[];
+void fn_8004CC4C(u8 a, u8 b, u8 c, s32 d, u16 e);
+void fn_8004D0F0(void);
+void fn_800B0A14_removeQueue(void);
+u32 sndFXStartEx(u16 effect, u8 volume, u8 pan, u32 studio);
 void fn_8004A9E0(void);
 void Set_803cb848(s32 value);
 s32 fn_8004ABE0(void);

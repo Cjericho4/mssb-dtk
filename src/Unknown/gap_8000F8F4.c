@@ -109,13 +109,116 @@ void fn_8000FEE8(s32 index) {
 }
 
 // .text:0x8000FF04 size:0x1A0
-u16 fn_8000FF04(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) {
-    return 0;
+/* Reserve one of the thirty active entries and initialize it from the script table. */
+s32 fn_8000FF04(s32 table, s32 index, s32 x, s32 y, s32 condition, s32 parameter, s32 flags) {
+    s32 i;
+    Gap8000F8F4Entry* entry;
+    for (i = 0; i < 30; i++) {
+        if (lbl_80366B18.entries[i].unk2A == 0) break;
+    }
+    if (i >= 30) return 0;
+    entry = &lbl_80366B18.entries[i];
+    entry->data = lbl_80366B18.tables[table]->values[index];
+    entry->unk10 = x;
+    entry->unk12 = y;
+    entry->condition = condition;
+    entry->unk2A = 2;
+    entry->_pad2C[0] = flags;
+    entry->unk8 = parameter;
+    entry->unk18 = 0;
+    entry->unk1A = 0;
+    entry->unk1C = 0;
+    entry->unk1E = 0;
+    entry->_pad2C[1] = 0;
+    entry->_pad2C[2] = 2;
+    entry->_pad2C[3] = 0;
+    entry->_pad2C[4] = 0;
+    entry->unk0 = 0;
+    entry->state = -1;
+    entry->unk31 = 0;
+    entry->unk32 = 0;
+    entry->flags34 = 0;
+    entry->_pad33 = 0;
+    entry->flags35 = 0;
+    entry->_pad36[0] = 0;
+    return i;
 }
 
 // .text:0x800100A4 size:0x3F4
-void fn_800100A4(void) {
-    return;
+/* Transform a glyph quad and select its font atlas or standalone icon texture. */
+void fn_800100A4(s32 x, s32 y, u16 s, u16 t, u16 width, u32 color, s32 font, Gap8000F8F4Mtx* parent) {
+    MenuGlyphVertex vertices[4];
+    Gap8000F8F4Mtx trans, model;
+    MenuGlyphCorner corners[4];
+    s32 height = 22;
+    fn_800B2160(1);
+    if (font >= 10) { height = 20; width = 28; }
+    else if (font == 3) height = 22;
+    else if (font == 2) height = 18;
+    else if (font == 1) height = 18;
+    if (parent) {
+        PSMTXTrans(&trans, x, y, 0.0f);
+        PSMTXConcat(parent, &trans, &model);
+    } else {
+        PSMTXTrans(&trans, x - 320, y - 224, 0.0f);
+    }
+    corners[0].pos.x = 0.0f;
+    corners[0].pos.y = 0.0f;
+    corners[1].pos.x = corners[0].pos.x + width;
+    corners[1].pos.y = corners[0].pos.y;
+    corners[2].pos.x = corners[0].pos.x;
+    corners[2].pos.y = corners[0].pos.y + height;
+    corners[3].pos.x = corners[1].pos.x;
+    corners[3].pos.y = corners[2].pos.y;
+    corners[0].pos.z = corners[1].pos.z = corners[2].pos.z = corners[3].pos.z = 0.0f;
+    if (!parent) {
+        f32 scale = lbl_803CBBE0 / lbl_803CBBDC;
+        PSMTXScale(&model, scale, scale, 1.0f);
+        PSMTXConcat(&model, &trans, &model);
+    }
+    PSMTXMultVec(&model, &corners[0].pos, &corners[0].pos);
+    PSMTXMultVec(&model, &corners[1].pos, &corners[1].pos);
+    PSMTXMultVec(&model, &corners[2].pos, &corners[2].pos);
+    PSMTXMultVec(&model, &corners[3].pos, &corners[3].pos);
+    vertices[0].pos.x = corners[0].pos.x;
+    vertices[0].pos.y = corners[0].pos.y;
+    vertices[1].pos.x = corners[2].pos.x;
+    vertices[1].pos.y = corners[2].pos.y;
+    vertices[2].pos.x = corners[3].pos.x;
+    vertices[2].pos.y = corners[3].pos.y;
+    vertices[3].pos.x = corners[1].pos.x;
+    vertices[3].pos.y = corners[1].pos.y;
+    if (parent) {
+        vertices[0].pos.z = corners[0].pos.z;
+        vertices[1].pos.z = corners[2].pos.z;
+        vertices[2].pos.z = corners[3].pos.z;
+        vertices[3].pos.z = corners[1].pos.z;
+    } else {
+        vertices[0].pos.z = vertices[1].pos.z = vertices[2].pos.z = vertices[3].pos.z = -lbl_803CBBE0;
+    }
+    vertices[0].color = vertices[1].color = vertices[2].color = vertices[3].color = color;
+    if (font < 10) {
+        s *= lbl_80366B18.unk7FC;
+        t *= lbl_80366B18.unk7FD;
+        width *= lbl_80366B18.unk7FC;
+        height *= lbl_80366B18.unk7FD;
+    }
+    vertices[0].s = vertices[1].s = s;
+    vertices[2].s = vertices[3].s = s + width;
+    vertices[0].t = vertices[3].t = t;
+    vertices[1].t = vertices[2].t = t + height;
+    if (font >= 10) {
+        vertices[0].s = vertices[1].s = 0;
+        vertices[2].s = vertices[3].s = 1024;
+        vertices[0].t = vertices[3].t = 0;
+        vertices[1].t = vertices[2].t = 1024;
+        DrawSprite_TexObj(vertices, lbl_80366B18.lastEntries[font - 10]);
+        return;
+    }
+    if (font == 3) fn_800B1314(vertices, lbl_80366B18.setEntries[3], 1024, 1024);
+    else if (font == 2) fn_800B1314(vertices, lbl_80366B18.setEntries[2], 1024, 1024);
+    else if (font == 1) fn_800B1314(vertices, lbl_80366B18.setEntries[1], 1024, 1024);
+    else fn_800B1314(vertices, lbl_80366B18.setEntries[0], 1024, 1024);
 }
 
 // .text:0x80010498 size:0xA94

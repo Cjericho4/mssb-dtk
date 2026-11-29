@@ -1,0 +1,79 @@
+diff --git a/src/challenge/rep_7730.c b/src/challenge/rep_7730.c
+index 6ac97a05..5dfdca48 100644
+--- a/src/challenge/rep_7730.c
++++ b/src/challenge/rep_7730.c
+@@ -303,6 +303,16 @@ void fn_1_1F05C(void) {
+ }
+ 
+ // .text:0x0001F23C size:0x9C
++typedef struct ChallengePreviewGlobals {
++    u8 _pad0[0xC];
++    Rep7730Values offsets;
++    Rep7730Unk6BF4 simulation;
++    Rep7978Camera camera;
++    u32 names[8];
++    GXTlutObj palettes[8];
++    GXTexObj textures[8];
++} ChallengePreviewGlobals;
++extern ChallengePreviewGlobals lbl_1_bss_6BD8;
+ void fn_1_1F23C(Rep7730Unk6BF4* camera) {
+     fn_800385F0(&lbl_1_bss_6BF4, ((ChallengeScene*)lbl_803CC1B8)->parameters[0], ((ChallengeScene*)lbl_803CC1B8)->parameters[1], ((ChallengeScene*)lbl_803CC1B8)->parameters[2], ((ChallengeScene*)lbl_803CC1B8)->parameters[3]);
+     camera->angle = -((ChallengeScene*)lbl_803CC1B8)->parameters[4];
+@@ -312,8 +322,33 @@ void fn_1_1F23C(Rep7730Unk6BF4* camera) {
+ }
+ 
+ // .text:0x0001F2D8 size:0x140
++/* Reset the simulation, camera, and the four offsets in the dynamics preview. */
++extern const f32 lbl_1_rodata_780C, lbl_1_rodata_7810, lbl_1_rodata_77E4, lbl_1_rodata_77D8;
+ void fn_1_1F2D8(void) {
+-    return;
++    ChallengePreviewGlobals* preview = &lbl_1_bss_6BD8;
++    Rep7730Unk6BF4* simulation = &preview->simulation;
++    Rep7730Values* offsets = &preview->offsets;
++    fn_1_273D8(&preview->camera);
++    lbl_803CC1B8->aFunctionPointer = fn_1_1F05C;
++    ((ChallengeScene*)lbl_803CC1B8)->flags2C = 0;
++    ((ChallengeScene*)lbl_803CC1B8)->mode28 = 0;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[0] = lbl_1_rodata_780C;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[1] = lbl_1_rodata_7810;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[2] = lbl_1_rodata_7810;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[3] = lbl_1_rodata_77E4;
++    ((ChallengeScene*)lbl_803CC1B8)->parameters[4] = lbl_1_rodata_77E4;
++    fn_800385F0(simulation, ((ChallengeScene*)lbl_803CC1B8)->parameters[0],
++                ((ChallengeScene*)lbl_803CC1B8)->parameters[1], ((ChallengeScene*)lbl_803CC1B8)->parameters[2],
++                ((ChallengeScene*)lbl_803CC1B8)->parameters[3]);
++    simulation->angle = -((ChallengeScene*)lbl_803CC1B8)->parameters[4];
++    simulation->time += lbl_1_rodata_780C;
++    ((ChallengeScene*)lbl_803CC1B8)->flags2C &= ~2;
++    ((ChallengeScene*)lbl_803CC1B8)->flags2C |= 2;
++    lbl_803CC1B8->loadingState = 0;
++    offsets->value0 = 0.0f;
++    offsets->value4 = 0.0f;
++    offsets->value8 = 0.0f;
++    offsets->valueC = 0.0f;
+ }
+ 
+ // .text:0x0001F418 size:0x200
+@@ -463,13 +498,6 @@ typedef struct ChallengeTextureLoadScene {
+     u8 _pad1C[5];
+     u8 phase;
+ } ChallengeTextureLoadScene;
+-typedef struct ChallengeTexturePool {
+-    u8 _pad0[0x24C];
+-    u32 names[8];
+-    GXTlutObj palettes[8];
+-    GXTexObj textures[8];
+-} ChallengeTexturePool;
+-extern ChallengeTexturePool lbl_1_bss_6BD8;
+ extern CompressedDiskRead lbl_1_data_10518;
+ static inline u8 initializePreviewTexture(StaC4TexDesc* desc, GXTexObj* texture, GXTlutObj* palette, u32 paletteName) {
+     GXBool mipmap = desc->minLOD != desc->maxLOD;
+@@ -493,7 +521,7 @@ extern const ChallengeTextureIndices lbl_1_rodata_77B4;
+ 
+ /* Initialize the eight preview texture layers and their palettes. */
+ void fn_1_2004C(void) {
+-    ChallengeTexturePool* pool = &lbl_1_bss_6BD8;
++    ChallengePreviewGlobals* pool = &lbl_1_bss_6BD8;
+     u32 indices[9];
+     u32* names;
+     u32* index;

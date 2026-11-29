@@ -1,0 +1,103 @@
+diff --git a/include/Unknown/gap_8000B9C8.h b/include/Unknown/gap_8000B9C8.h
+index 1b0dae0e..0e6ff286 100644
+--- a/include/Unknown/gap_8000B9C8.h
++++ b/include/Unknown/gap_8000B9C8.h
+@@ -46,9 +46,25 @@ void fn_8000CC4C(MenuUiSpriteBank* bank, MenuUiFrameList* list, void* value, u32
+ u32 fn_8000CEF0(MenuUiSpriteBank* data, s32 sequence, s32 list, s32 frame, Gap80035DD4Query* out);
+ void fn_8000D164(void);
+ void fn_8000D838(void);
++typedef struct MenuUiRadialFrame {
++    u8 _pad0[0x14];
++    s16 pivotX, pivotY, depth, baseDepth;
++    u8 _pad1C[9];
++    u8 flags25;
++    u8 _pad26[3];
++    u8 flags29;
++} MenuUiRadialFrame;
++typedef struct MenuUiRadialStyle {
++    u8 _pad0[0x20];
++    u32 centerColor, rimColor;
++    u8 _pad28[8];
++    f32 radius;
++    u16 segments;
++    u8 visibleSegments;
++} MenuUiRadialStyle;
+ void fn_8000D8A4(void);
+ void fn_8000DC9C(void);
+-void fn_8000E030(void);
++void fn_8000E030(MenuUiRadialFrame* frame, const Mtx matrix, MenuUiRadialStyle* style);
+ void fn_8000E2D4(void);
+ void fn_8000E764(f32 angle, Gap8000B9C8Direction* direction);
+ typedef struct MenuUiDrawVertex {
+@@ -67,6 +83,9 @@ typedef struct MenuUiDrawState {
+ } MenuUiDrawState;
+ typedef struct MenuUiSpriteAttrs { u8 type, flags; u16 texture; } MenuUiSpriteAttrs;
+ extern MenuUiDrawState lbl_80366188;
++void DrawNullSprite(MenuUiDrawVertex* vertices, u32 count);
++void fn_800B12DC(MenuUiDrawVertex* vertices, s32 count);
++void fn_800B13C0(Vec* positions, u32* colors, s32 count);
+ void fn_8000E7BC(MenuUiSpriteAttrs* sprite, const Mtx matrix, MenuUiCornerStyle* style, u32 colorMode);
+ void SetSpriteRect(void);
+ void fn_8000EC0C(void);
+diff --git a/src/Unknown/gap_8000B9C8.c b/src/Unknown/gap_8000B9C8.c
+index 7d2918e3..5c389ac4 100644
+--- a/src/Unknown/gap_8000B9C8.c
++++ b/src/Unknown/gap_8000B9C8.c
+@@ -144,8 +144,55 @@ void fn_8000DC9C(void) {
+ }
+ 
+ // .text:0x8000E030 size:0x2A4
+-void fn_8000E030(void) {
+-    return;
++/* Project a center vertex and a clockwise arc into a colored triangle fan. */
++void fn_8000E030(MenuUiRadialFrame* frame, const Mtx matrix, MenuUiRadialStyle* style) {
++    MenuUiDrawVertex vertices[259];
++    Vec center, point;
++    u32 remaining;
++    s32 count, step;
++    s16 angle;
++    MenuUiDrawVertex* vertex;
++    if (((frame->flags29 >> 7) & 1) && !style->visibleSegments) return;
++    center.x = 128.0f;
++    center.y = 128.0f;
++    center.z = frame->baseDepth;
++    PSMTXMultVec(matrix, &center, &vertices[0].pos);
++    point.x = 128.0f + center.x;
++    point.y = center.y;
++    vertices[0].color = style->centerColor;
++    point.z = frame->depth + frame->baseDepth;
++    PSMTXMultVec(matrix, &point, &vertices[1].pos);
++    vertices[1].color = style->rimColor;
++    if (style->visibleSegments) {
++        remaining = style->visibleSegments;
++        count = style->visibleSegments + 2;
++    } else {
++        count = style->segments + 2;
++        remaining = style->segments - 1;
++    }
++    step = 65536 / style->segments;
++    vertex = &vertices[2];
++    angle = 0;
++    do {
++        f32 radians, sine, cosine;
++        angle -= step;
++        radians = 0.000095873802f * angle;
++        sine = (f32)sin(radians);
++        cosine = (f32)cos(radians);
++        point.x = 128.0f * cosine + center.x;
++        point.y = 128.0f * sine + center.y;
++        point.z = frame->baseDepth;
++        PSMTXMultVec(matrix, &point, &vertex->pos);
++        vertex->color = style->rimColor;
++        vertex++;
++    } while (--remaining);
++    if (!style->visibleSegments) {
++        vertices[style->segments + 1].pos.x = vertices[1].pos.x;
++        vertices[style->segments + 1].pos.y = vertices[1].pos.y;
++        vertices[style->segments + 1].pos.z = vertices[1].pos.z;
++        vertices[style->segments + 1].color = style->rimColor;
++    }
++    fn_800B12DC(vertices, count);
+ }
+ 
+ // .text:0x8000E2D4 size:0x490

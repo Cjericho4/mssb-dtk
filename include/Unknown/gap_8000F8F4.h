@@ -5,7 +5,10 @@
 typedef struct Gap8000F8F4Entry {
     u32 unk0;
     u32 data;
-    u8 _pad8[0x10];
+    s32 unk8;
+    u8 _padC[0x4];
+    s16 unk10, unk12;
+    u8 _pad14[0x4];
     /* 0x18 */ s16 unk18;
     /* 0x1A */ s16 unk1A;
     /* 0x1C */ s16 unk1C;
@@ -82,8 +85,19 @@ void fn_8000FD9C(s32 index, s32 flag, s32 state);
 void fn_8000FE08(s32 index, s32 table, s32 value);
 void fn_8000FE54(void);
 void fn_8000FEE8(s32 index);
-u16 fn_8000FF04(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
-void fn_800100A4(void);
+s32 fn_8000FF04(s32 table, s32 index, s32 x, s32 y, s32 condition, s32 parameter, s32 flags);
+typedef struct Gap8000F8F4Mtx Gap8000F8F4Mtx;
+typedef struct MenuGlyphPoint { f32 x, y, z; } MenuGlyphPoint;
+typedef struct MenuGlyphCorner { MenuGlyphPoint pos; f32 pad; } MenuGlyphCorner;
+typedef struct MenuGlyphVertex { MenuGlyphPoint pos; u32 color; u16 s, t; } MenuGlyphVertex;
+void fn_800B2160(u8 value);
+void PSMTXTrans(Gap8000F8F4Mtx* matrix, f32 x, f32 y, f32 z);
+void PSMTXScale(Gap8000F8F4Mtx* matrix, f32 x, f32 y, f32 z);
+void PSMTXMultVec(Gap8000F8F4Mtx* matrix, MenuGlyphPoint* in, MenuGlyphPoint* out);
+void fn_800B1314(MenuGlyphVertex* vertices, Gap8000F8F4TexEntry* texture, u32 height, u32 width);
+void DrawSprite_TexObj(MenuGlyphVertex* vertices, Gap8000F8F4TexEntry* texture);
+extern f32 lbl_803CBBE0, lbl_803CBBDC;
+void fn_800100A4(s32 x, s32 y, u16 s, u16 t, u16 width, u32 color, s32 font, Gap8000F8F4Mtx* parent);
 void DrawText(s32 index);
 void DrawTextOnCondition(s32 condition);
 extern u16 lbl_80366218[]; /* copy of the text file's first u16 list, without its 0x4001 end mark */
@@ -98,9 +112,9 @@ typedef struct MenuPointerArchive {
 void fn_800111B4(MenuPointerArchive* archive);
 void fn_80011468(void);
 s32 fn_80011570(void);
-typedef struct Gap8000F8F4Mtx {
+struct Gap8000F8F4Mtx {
     f32 m[3][4];
-} Gap8000F8F4Mtx;
+};
 extern Gap8000F8F4Mtx lbl_800E6630;
 void PSMTXConcat(Gap8000F8F4Mtx* a, Gap8000F8F4Mtx* b, Gap8000F8F4Mtx* out);
 void fn_80011640(Gap8000F8F4Mtx* src, Gap8000F8F4Mtx* dst);

@@ -1,0 +1,170 @@
+diff --git a/include/Unknown/gap_8000B9C8.h b/include/Unknown/gap_8000B9C8.h
+index 225e5ddc..df2ddd42 100644
+--- a/include/Unknown/gap_8000B9C8.h
++++ b/include/Unknown/gap_8000B9C8.h
+@@ -3,13 +3,30 @@
+ 
+ #include "mssbTypes.h"
+ #include "menus/menu_ui.h"
++#include "Dolphin/mtx.h"
++typedef struct MenuUiXY { f32 x, y; } MenuUiXY;
++typedef struct MenuUiPoint { Vec pos; f32 pad; } MenuUiPoint;
++typedef union MenuUiTransformQuad {
++    MenuUiXY input[4];
++    MenuUiPoint output[4];
++} MenuUiTransformQuad;
++typedef struct MenuUiCornerStyle {
++    struct { s32 x, y; } offsets[4];
++    u32 colors[4];
++} MenuUiCornerStyle;
+ typedef union Gap80035DD4Query Gap80035DD4Query;
+ u8* memset(u8* memory, s32 value, u32 size);
+ u8* memcpy(u8* dst, const u8* src, u32 size);
+ typedef struct Gap8000B9C8Direction { f32 sine, cosine; } Gap8000B9C8Direction;
+ f64 sin(f64 angle);
+ f64 cos(f64 angle);
+-typedef struct Gap8000B9C8Texture Gap8000B9C8Texture;
++#include "game/textureHeader.h"
++typedef struct Gap8000B9C8Texture {
++    u32 header;
++    TextureHeader textures[1];
++} Gap8000B9C8Texture;
++typedef struct MenuUiSpriteRectKey { u8 _pad0[6]; u16 texture; u8 flags; } MenuUiSpriteRectKey;
++extern TextureHeader* lbl_803CBBD8;
+ extern Gap8000B9C8Texture lbl_800E9920;
+ extern Gap8000B9C8Texture* lbl_803CBBE8;
+ void convertTextureHeader(Gap8000B9C8Texture* texture);
+@@ -40,10 +57,26 @@ void fn_8000DC9C(void);
+ void fn_8000E030(void);
+ void fn_8000E2D4(void);
+ void fn_8000E764(f32 angle, Gap8000B9C8Direction* direction);
++typedef struct MenuUiDrawVertex {
++    Vec pos;
++    u32 color;
++    u16 s, t;
++} MenuUiDrawVertex;
++typedef struct MenuUiDrawState {
++    MenuUiDrawVertex vertices[4];
++    u8 _pad50[0x20];
++    Gap8000B9C8Texture* archive;
++    u8 _pad74[4];
++    void* source;
++    u16 colorMode;
++    u8 mode;
++} MenuUiDrawState;
++typedef struct MenuUiSpriteAttrs { u8 type, flags; u16 texture; } MenuUiSpriteAttrs;
++extern MenuUiDrawState lbl_80366188;
+ void fn_8000E7BC(void);
+ void SetSpriteRect(void);
+-void fn_8000EC0C(void);
+-void AddVec2iToQuad(void);
++void fn_8000EC0C(MenuUiSpriteAttrs* sprite, Gap8000B9C8Texture* archive, const Mtx matrix, MenuUiCornerStyle* style, u32 colorMode);
++void AddVec2iToQuad(MenuUiTransformQuad* quad, const Mtx matrix, MenuUiCornerStyle* style);
+ void fn_8000F150(void);
+ void fn_8000F3E8(s32 type);
+ void somethingSetTexturePointer(void);
+diff --git a/src/Unknown/gap_8000B9C8.c b/src/Unknown/gap_8000B9C8.c
+index 87d9a2ec..d1d90bee 100644
+--- a/src/Unknown/gap_8000B9C8.c
++++ b/src/Unknown/gap_8000B9C8.c
+@@ -170,12 +170,97 @@ void SetSpriteRect(void) {
+ }
+ 
+ // .text:0x8000EC0C size:0x310
+-void fn_8000EC0C(void) {
+-    return;
++/* Build the four vertices of a textured sprite using its flip flags. */
++void fn_8000EC0C(MenuUiSpriteAttrs* sprite, Gap8000B9C8Texture* archive, const Mtx matrix, MenuUiCornerStyle* style, u32 colorMode) {
++    MenuUiTransformQuad quad;
++    TextureHeader* tex;
++    f32 width, height;
++    u32 flipX;
++    tex = &archive->textures[archive->textures[sprite->texture].texId];
++    quad.input[0].x = 0.0f;
++    quad.input[0].y = quad.input[0].x;
++    lbl_803CBBD8 = tex;
++    quad.input[1].y = 0.0f;
++    quad.input[2].x = 0.0f;
++    width = tex->width;
++    quad.input[1].x = quad.input[3].x = width + quad.input[0].x;
++    height = tex->height;
++    quad.input[2].y = quad.input[3].y = height + quad.input[0].y;
++    AddVec2iToQuad(&quad, matrix, style);
++    lbl_80366188.mode = 0;
++    lbl_80366188.source = sprite;
++    lbl_80366188.vertices[0].color = style->colors[0];
++    lbl_80366188.vertices[1].color = style->colors[1];
++    lbl_80366188.vertices[2].color = style->colors[2];
++    lbl_80366188.vertices[3].color = style->colors[3];
++    flipX = (sprite->flags >> 7) & 1;
++    if (flipX && ((sprite->flags >> 6) & 1)) {
++        lbl_80366188.vertices[0].pos.x = quad.output[3].pos.x;
++        lbl_80366188.vertices[0].pos.y = quad.output[3].pos.y;
++        lbl_80366188.vertices[0].pos.z = quad.output[3].pos.z;
++        lbl_80366188.vertices[1].pos.x = quad.output[1].pos.x;
++        lbl_80366188.vertices[1].pos.y = quad.output[1].pos.y;
++        lbl_80366188.vertices[1].pos.z = quad.output[1].pos.z;
++        lbl_80366188.vertices[2].pos.x = quad.output[0].pos.x;
++        lbl_80366188.vertices[2].pos.y = quad.output[0].pos.y;
++        lbl_80366188.vertices[2].pos.z = quad.output[0].pos.z;
++        lbl_80366188.vertices[3].pos.x = quad.output[2].pos.x;
++        lbl_80366188.vertices[3].pos.y = quad.output[2].pos.y;
++        lbl_80366188.vertices[3].pos.z = quad.output[2].pos.z;
++    } else if (flipX) {
++        lbl_80366188.vertices[0].pos.x = quad.output[1].pos.x;
++        lbl_80366188.vertices[0].pos.y = quad.output[1].pos.y;
++        lbl_80366188.vertices[0].pos.z = quad.output[1].pos.z;
++        lbl_80366188.vertices[1].pos.x = quad.output[3].pos.x;
++        lbl_80366188.vertices[1].pos.y = quad.output[3].pos.y;
++        lbl_80366188.vertices[1].pos.z = quad.output[3].pos.z;
++        lbl_80366188.vertices[2].pos.x = quad.output[2].pos.x;
++        lbl_80366188.vertices[2].pos.y = quad.output[2].pos.y;
++        lbl_80366188.vertices[2].pos.z = quad.output[2].pos.z;
++        lbl_80366188.vertices[3].pos.x = quad.output[0].pos.x;
++        lbl_80366188.vertices[3].pos.y = quad.output[0].pos.y;
++        lbl_80366188.vertices[3].pos.z = quad.output[0].pos.z;
++    } else if ((sprite->flags >> 6) & 1) {
++        lbl_80366188.vertices[0].pos.x = quad.output[2].pos.x;
++        lbl_80366188.vertices[0].pos.y = quad.output[2].pos.y;
++        lbl_80366188.vertices[0].pos.z = quad.output[2].pos.z;
++        lbl_80366188.vertices[1].pos.x = quad.output[0].pos.x;
++        lbl_80366188.vertices[1].pos.y = quad.output[0].pos.y;
++        lbl_80366188.vertices[1].pos.z = quad.output[0].pos.z;
++        lbl_80366188.vertices[2].pos.x = quad.output[1].pos.x;
++        lbl_80366188.vertices[2].pos.y = quad.output[1].pos.y;
++        lbl_80366188.vertices[2].pos.z = quad.output[1].pos.z;
++        lbl_80366188.vertices[3].pos.x = quad.output[3].pos.x;
++        lbl_80366188.vertices[3].pos.y = quad.output[3].pos.y;
++        lbl_80366188.vertices[3].pos.z = quad.output[3].pos.z;
++    } else {
++        lbl_80366188.vertices[0].pos.x = quad.output[0].pos.x;
++        lbl_80366188.vertices[0].pos.y = quad.output[0].pos.y;
++        lbl_80366188.vertices[0].pos.z = quad.output[0].pos.z;
++        lbl_80366188.vertices[1].pos.x = quad.output[2].pos.x;
++        lbl_80366188.vertices[1].pos.y = quad.output[2].pos.y;
++        lbl_80366188.vertices[1].pos.z = quad.output[2].pos.z;
++        lbl_80366188.vertices[2].pos.x = quad.output[3].pos.x;
++        lbl_80366188.vertices[2].pos.y = quad.output[3].pos.y;
++        lbl_80366188.vertices[2].pos.z = quad.output[3].pos.z;
++        lbl_80366188.vertices[3].pos.x = quad.output[1].pos.x;
++        lbl_80366188.vertices[3].pos.y = quad.output[1].pos.y;
++        lbl_80366188.vertices[3].pos.z = quad.output[1].pos.z;
++    }
++    lbl_80366188.vertices[0].s = 0;
++    lbl_80366188.vertices[0].t = 0;
++    lbl_80366188.vertices[1].s = 0;
++    lbl_80366188.vertices[1].t = 1;
++    lbl_80366188.vertices[2].s = 1;
++    lbl_80366188.vertices[2].t = 1;
++    lbl_80366188.vertices[3].s = 1;
++    lbl_80366188.vertices[3].t = 0;
++    lbl_80366188.archive = archive;
++    lbl_80366188.colorMode = colorMode | ((sprite->flags >> 4) & 1);
+ }
+ 
+ // .text:0x8000EF1C size:0x234
+-void AddVec2iToQuad(void) {
++void AddVec2iToQuad(MenuUiTransformQuad* quad, const Mtx matrix, MenuUiCornerStyle* style) {
+     return;
+ }
+ 

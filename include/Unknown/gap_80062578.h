@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_80062578_H_
 
 #include "mssbTypes.h"
+#include "C3/control.h"
 typedef struct Gap80062578Settings { u8 _pad0[0x10]; u8 mode; } Gap80062578Settings;
 extern Gap80062578Settings g_d_GameSettings;
 extern u16 lbl_80108E38[];
@@ -144,7 +145,7 @@ typedef struct Gap80062578RenderGroup {
 s32 fn_80062ED4(s32 unused, Gap80062578RenderGroup** group);
 
 s32 fn_80063010(s32 arg0, Gap80062578Scene** scene);
-typedef struct Gap80062578Control { u8 _pad0[0x44]; } Gap80062578Control;
+typedef ControlExt Gap80062578Control;
 typedef struct Gap80062578Transform { u8 _pad0[0x60]; Gap80062578Control current, target; } Gap80062578Transform;
 extern u32 lbl_803CB890;
 void fn_800B84AC(Gap80062578Control* dst, Gap80062578Control* a, Gap80062578Control* b, f32 weight);
@@ -172,7 +173,7 @@ extern Gap80062578SlotTable lbl_802E4BC0;
 u8* memset(u8* memory, s32 value, u32 size);
 void fn_80063958(s8 index);
 void fn_800639BC(void);
-typedef struct Gap80062578Vec { f32 x, y, z; } Gap80062578Vec;
+typedef Vec Gap80062578Vec;
 /* Emitter parameter block (0x70 bytes); lbl_80108D48 is the template fn_80064430 scales. */
 typedef struct Gap80062578Emitter {
     /* 0x00 */ s32 unk0;
@@ -190,7 +191,7 @@ void* memcpy(void* dst, const void* src, unsigned long n);
 /* gap_80027918 owns this; arguments from fn_80064430's call. */
 void fn_8002B7F8(Gap80062578Vec* position, Gap80062578Emitter* emitter, s32 type);
 void fn_80064430(Gap80062578Vec* position, s32 type, f32 scaleA, f32 scaleB);
-f32 PSVECMag(Gap80062578Vec* v);
+/* PSVECMag is declared by Dolphin/mtx.h. */
 void fn_80064344(Gap80062578Vec* position, Gap80062578Vec* velocity);
 #include "Unknown/minigame_records.h"
 typedef struct MinigameRecordSeed {

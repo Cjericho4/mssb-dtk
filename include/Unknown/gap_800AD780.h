@@ -2,6 +2,7 @@
 #define __UNKNOWN_gap_800AD780_H_
 
 #include "mssbTypes.h"
+#include "Dolphin/mtx.h"
 typedef struct Gap800AD780DrawContext { u32 words[5]; } Gap800AD780DrawContext;
 /* Draw-queue node. lbl_803C7A24 is a pool of 64; the first six are three (head, tail) pairs. */
 typedef struct Gap800AD780QueueNode {
@@ -41,18 +42,36 @@ typedef struct Gap800AD780MovieSource {
     /* 0x0C */ u32 unk_0xC;
 } Gap800AD780MovieSource;
 typedef struct Gap800AD780MoviePlane { u8 _pad0[0xC]; } Gap800AD780MoviePlane;
+typedef struct Gap800AD780MovieVideo {
+    u32 unk0;
+    u16 width;
+    u16 height;
+    u8 format;
+    u8 flags;
+} Gap800AD780MovieVideo;
 typedef struct Gap800AD780Movie {
-    u8 _pad0[0xF0];
+    char signature[0x10];
+    u8 _pad10[0x24];
+    u8 videoHeader[0xC];
+    u32 sampleRate;
+    u8 _pad44[0x5C];
+    Gap800AD780MovieVideo video;
+    u8 _padAC[0x44];
     /* 0xF0 */ Gap800AD780MovieSource* source;
     /* 0xF4 */ Gap800AD780MoviePlane planes[6];
     /* 0x13C */ Gap800AD780MoviePlane* planePtrs[6];
     u8 _pad154[0x198 - 0x154];
     u64 elapsed;
     u64 startTime;
-    u8 _pad1A8[0x10];
+    u8 _pad1A8[8];
+    u16 width;
+    u16 height;
+    s16 top;
+    s16 left;
     u8 unk_0x1B8;
     u8 mode; /* 0x1B9 */
     u8 flags; /* 0x1BA */
+    u8 audioMode;
 } Gap800AD780Movie;
 u64 OSGetTime(void);
 typedef struct Gap800AD780MessageQueue Gap800AD780MessageQueue;
@@ -107,7 +126,9 @@ typedef struct Gap800AD780LoadStatus {
     /* 0x708 */ u32 readCursor; /* next loaded byte to hand out */
     /* 0x70C */ u32 size;       /* loader ring buffer size */
     /* 0x710 */ u32 filled;     /* loaded bytes not yet consumed */
-    u8 _pad714[0x722 - 0x714];
+    u8 _pad714;
+    volatile s8 state; /* 0x715 */
+    u8 _pad716[0x722 - 0x716];
     /* 0x722 */ s8 error; /* 0 none, -1 retry, other values fatal */
 } Gap800AD780LoadStatus;
 extern Gap800AD780LoadStatus lbl_803C6CF8; /* view of the disc loader state */
@@ -133,16 +154,17 @@ void YUV2RGB(void);
 void YUV2RGB_(void);
 void fn_800AE5B8(void);
 void fn_800AE8B8(void);
-void MovStreamThread(void);
+BOOL MovStreamThread(Gap800AD780Movie* movie);
 BOOL fn_800AED24(void);
 void MovDecodeThread(void);
 void fn_800AF1A8(void);
 void fn_800AF5FC(void);
-void fn_800AF9B4(void);
+BOOL fn_800AF9B4(void* destination, u32 bytes);
 void fn_800AFBF0(void);
 void fn_800AFC10(void);
-void fn_800AFD4C(void);
-u8 fn_800AFFB0(void);
+BOOL fn_800AFD4C(void);
+void fn_800A6C80(void);
+BOOL fn_800AFFB0(void);
 void fn_800AFFC0(u32 count);
 BOOL fn_800B0008(u32 size);
 BOOL fn_800B0134(u32 size);
@@ -173,7 +195,7 @@ void ARQSetChunkSize(u32 size);
 void ARQFlushQueue(void);
 struct Gap800A97D0Block* _OSAllocFromHeap(s32 alignment, u32 size);
 void fn_800B05E4(s32 aramSize, u32 bufferSize);
-void makeLookAtMatrix(void);
+void makeLookAtMatrix(Mtx view, Vec* eye, Vec* up, Vec* target);
 void soundQuit(void);
 /* MusyX set-up values (sndInit arguments); lbl_801112F0 holds the defaults. */
 typedef struct Gap800AD780SndConfig {
