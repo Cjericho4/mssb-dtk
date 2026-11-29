@@ -338,36 +338,40 @@ bool32 dataRemoveSDir(struct SDIR_DATA *sdir)
   return FALSE;
 }
 
+// Reuse an active sample, or upload the current directory's copy on first use.
 bool32 dataAddSampleReference(u16 sid, DATA_STACK_HEAP* heap)
 {
-  u32 i;                 // r29
-  SAMPLE_HEADER *header; // r1+0xC
-  SDIR_DATA *data;       // r30
-  SDIR_DATA *sdir;       // r31
+  u32 i;
+  SAMPLE_HEADER* header;
+  SDIR_DATA* sample = NULL;
+  SDIR_DATA* entry;
+  SDIR_TAB* directory;
 
-  data = NULL;
-  sdir = NULL;
   for (i = 0; i < dataSmpSDirNum; ++i)
   {
-    for (data = dataSmpSDirs[i].data; data->id != 0xFFFF; ++data)
+    for (entry = dataSmpSDirs[i].data; entry->id != 0xFFFF; ++entry)
     {
-      if (data->id == sid && data->ref_cnt != 0xFFFF)
+      if (entry->id == sid)
       {
-        sdir = data;
-        goto done;
+        if (entry->ref_cnt != 0)
+        {
+          ++entry->ref_cnt;
+          return TRUE;
+        }
+        if (dataCurrentSDir == dataSmpSDirs[i].data)
+        {
+          sample = entry;
+          directory = &dataSmpSDirs[i];
+        }
+        break;
       }
     }
   }
-done:
 
-  if (sdir->ref_cnt == 0)
-  {
-    sdir->addr = (void *)(sdir->offset + (s32)dataSmpSDirs[i].base);
-    header = &sdir->header;
-    hwSaveSample(&header, &sdir->addr);
-  }
-
-  sdir->ref_cnt = 1;
+  sample->addr = (void*)(sample->offset + (u32)directory->base);
+  header = &sample->header;
+  hwSaveSample(&header, &sample->addr, heap);
+  sample->ref_cnt = 1;
   return TRUE;
 }
 
