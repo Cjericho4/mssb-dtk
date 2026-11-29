@@ -132,7 +132,7 @@ void fn_2_306D8(void);
 void fn_2_30894(void);
 void fn_2_30C4C(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_30D80(DrawingSceneStruct* scene, MenusResourceSlot* slot);
-void fn_2_30EF8(void);
+void fn_2_30EF8(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_3109C(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
 void fn_2_31250(DrawingSceneStruct* scene, MenusResourceSlot* slot);
 void fn_2_31384(struct DrawingSceneStruct* scene, struct MenusResourceSlot* slot);
