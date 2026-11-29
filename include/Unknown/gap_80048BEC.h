@@ -170,6 +170,9 @@ void fn_8004A2BC(void);
 BOOL fn_8004A328(Gap80048BECObj* obj);
 void fn_8004A34C(void);
 void fn_8004A5B8(void);
+s32 fn_8004CA6C(s32 buttons);
+void fn_8004CC18(void);
+void fn_8004CC2C(void);
 void fn_8004A7D0(void);
 typedef struct Gap80048BECPromptResult {
     u8 _pad0[0x10];
@@ -184,7 +187,7 @@ typedef struct Gap80048BECPromptTask {
     Gap80048BECPromptResult* parent;
     u8 _pad10[4];
     Gap80048BECPromptController* controller;
-    u8 state, delay, choice;
+    u8 state, delay, choice, active;
 } Gap80048BECPromptTask;
 typedef struct Gap80048BECPromptSettings {
     u8 _pad0[0x44];

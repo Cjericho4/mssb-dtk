@@ -249,8 +249,56 @@ void fn_8004A5B8(void) {
 }
 
 // .text:0x8004A7D0 size:0x210
+/* Drive a menu selection task and publish its result when it leaves the draw queue. */
 void fn_8004A7D0(void) {
-    return;
+    Gap80048BECPromptTask* task = lbl_803CC1B8;
+    u8 port = task->controller->port;
+    u16 pressed = lbl_803C77B8[port].pressed;
+    lbl_803CBBCC->controllerMask |= 1 << port;
+    switch (task->state) {
+    case 0:
+        lbl_803C50E8.state44 = 0;
+        lbl_803C50E8.state45 = 0;
+        lbl_803C50E8.interrupted = 0;
+        ++task->state;
+        break;
+    case 1:
+        fn_8004CC4C(lbl_803C50E8.kind, 1, lbl_803C50E8.style, lbl_803C50E8.option, lbl_803C50E8.message);
+        if (lbl_803C50E8.changesMenu) lbl_803C5F74.promptChanged = 1;
+        fn_800B0A5C_insertQueue(fn_8004D0F0, 0x3000);
+        ++task->state;
+        break;
+    case 2:
+        if (lbl_803C50E8.interrupted) {
+            fn_8004CC18();
+            lbl_803C50E8.interrupted = 0;
+            task->choice = 0;
+            task->state = 3;
+            break;
+        }
+        switch (fn_8004CA6C(pressed)) {
+        case 0: task->choice = 0; break;
+        case 1: fn_8004CC2C(); break;
+        case 3: task->choice = 2; task->state = 5; break;
+        case 2: fn_8004CC2C(); break;
+        case 4: task->choice = 4; task->state = 5; break;
+        }
+        break;
+    case 3:
+        task->state = 4;
+        break;
+    case 4:
+        task->delay = 100;
+        ++task->state;
+        break;
+    case 5:
+        lbl_803C50E8.state44 = 1;
+        lbl_803C50E8.state45 = task->choice;
+        fn_800B0A14_removeQueue();
+        task->active = 0;
+        task->state = 0;
+        break;
+    }
 }
 
 // .text:0x8004A9E0 size:0x1F8
