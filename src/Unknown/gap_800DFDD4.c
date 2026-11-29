@@ -104,8 +104,26 @@ void fn_800E2AB0(void) {
 }
 
 // .text:0x800E2B8C size:0x8C
-void fn_800E2B8C(void) {
-    return;
+/* Initialize the sampling state and frame-buffer pointers for all three image planes. */
+void fn_800E2B8C(const MoviePlaneLayout* layout, MoviePlaneState* plane, u8* current, u8* previous, u8* next) {
+    s32 i;
+    for (i = 0; i < 3; i++, layout++, plane++) {
+        u32 size;
+        plane->offset = 0;
+        plane->limit = 127;
+        plane->current = current;
+        plane->previous = previous;
+        plane->next = next;
+        plane->rangeEnd = plane->rangeStart = layout->initialRange;
+        plane->blockWidth = 8 >> layout->hShift;
+        plane->blockStride = (8 >> layout->vShift) * layout->stride;
+        plane->sampleStep = layout->sampleStep;
+        plane->rowStep = layout->width * layout->rowScale;
+        size = layout->size;
+        current += size;
+        previous += size;
+        next += size;
+    }
 }
 
 // .text:0x800E2C18 size:0x6D0
