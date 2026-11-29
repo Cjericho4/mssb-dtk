@@ -728,15 +728,15 @@ void fn_8004B7F4(Gap80048BECObj* obj, struct Gap80048BECActor** model) {
         }
     } else if (g_d_GameSettings.mode == 7) {
         s32 battingSide = obj->battingHand == 0;
-            first = battingSide;
+        first = battingSide;
         fn_8001D180(obj->slotKind, !battingSide, 0);
     } else if (obj->slotKind >= 9) {
         s32 battingSide = obj->battingHand == 0;
-            first = battingSide;
+        first = battingSide;
         fn_8001D180(obj->slotKind, !battingSide, 0);
     } else {
         s32 fieldingSide = obj->fieldingHand == 0;
-            first = fieldingSide;
+        first = fieldingSide;
         fn_8001D180(obj->slotKind, !fieldingSide, 1);
     }
     fn_8001D180(obj->slotKind, first, 0);
