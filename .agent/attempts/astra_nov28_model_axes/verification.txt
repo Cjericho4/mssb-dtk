@@ -1,0 +1,9 @@
+Each patch is an independent work-in-progress candidate. Apply it to its listed Git revision.
+The GYQE01 build and assembly comparison succeeded for each entry. No candidate lost an existing exact function.
+The percentage is the objdiff score. The difference count is the number of lines reported by feedback_diff.py.
+
+fn_1_1A850 | 0.29% to 95.35% | 216 differences | 37ca25ada9e2
+Draws the selected bone direction and local axes as 22 GX line vertices. All 66 float components map to their seven original constant addresses. The retail code changes to narrowed color registers after vertex seven. That group and the color-register allocation are still different. The two new native builds scored 68.82111% and 95.351906%. The historical variant has 201 normalized differences versus 216 for this distinct constant-loading variant; both remain available.
+
+fn_1_1857C | 0.18% to 99.94% | 19 differences | 37ca25ada9e2
+Sorts by depth, draws the preview quads, advances their positions and rotations, bounces them at the side edges and respawns them after they reach the upper bound. Sharing the matched orbit initializer reduced the historical 32 differences to 19: fifteen conversion-temporary stack offsets and the same speed register in four instructions. The two native builds scored 99.9359% and 99.89011%.

@@ -1,0 +1,220 @@
+diff --git a/include/challenge/gap_17EFC.h b/include/challenge/gap_17EFC.h
+index 89536a27..a23115cc 100644
+--- a/include/challenge/gap_17EFC.h
++++ b/include/challenge/gap_17EFC.h
+@@ -20,9 +20,9 @@ typedef struct Gap17EFCEntry {
+
+ s32 fn_1_17EFC(Gap17EFCEntry* a, Gap17EFCEntry* b);
+ ChallengeSortNode* fn_1_17F28(ChallengeSortNode* head, s32 count);
+-Gap17EFCEntry* _OSAllocFromHeap(s32 alignment, u32 size);
++void* _OSAllocFromHeap(s32 alignment, u32 size);
+ void fn_800246D4(s32 (*compare)(Gap17EFCEntry*, Gap17EFCEntry*), Gap17EFCEntry* first, Gap17EFCEntry* last, s32 size, s32 count);
+-void fn_800ACFB0(Gap17EFCEntry* allocation);
++void fn_800ACFB0(void* allocation);
+ #include "Dolphin/mtx.h"
+ #include "Dolphin/GX/GXTransform.h"
+ typedef struct ChallengeRenderCamera {
+diff --git a/include/challenge/rep_74A0.h b/include/challenge/rep_74A0.h
+index 70d71349..d14e8875 100644
+--- a/include/challenge/rep_74A0.h
++++ b/include/challenge/rep_74A0.h
+@@ -27,7 +27,8 @@ typedef struct ChallengeQuadPreview {
+     u32 frontColor, backColor;
+ } ChallengeQuadPreview;
+ void fn_1_182C0(ChallengeQuadPreview* preview);
+-void fn_1_1857C(void);
++typedef struct ChallengeOrbitList ChallengeOrbitList;
++s32 fn_1_1857C(ChallengeOrbitList* list);
+ typedef struct ChallengeOrbit {
+     union { u32 header; struct ChallengeOrbit* next; };
+     Vec origin;
+@@ -40,6 +41,13 @@ typedef struct ChallengeOrbit {
+     s16 phase;
+     s16 index;
+ } ChallengeOrbit;
++struct ChallengeOrbitList {
++    u8 _pad0[0xC];
++    ChallengeOrbit* head;
++    u8 _pad10[4];
++    u16 count;
++};
++
+ typedef struct ChallengeOrbitConfig {
+     s32 unk0;
+     s32 radius;
+diff --git a/src/challenge/rep_74A0.c b/src/challenge/rep_74A0.c
+index 6c7d3e68..df607176 100644
+--- a/src/challenge/rep_74A0.c
++++ b/src/challenge/rep_74A0.c
+@@ -1,3 +1,5 @@
++#include <string.h>
++#include "challenge/gap_17EFC.h"
+ #include "challenge/rep_74A0.h"
+ #include "Dolphin/gx.h"
+ #include "Dolphin/GX/GXHardware.h"
+@@ -70,22 +72,6 @@ void fn_1_182C0(ChallengeQuadPreview* preview) {
+ }
+
+ // .text:0x0001857C size:0x888
+-void fn_1_1857C(void) {
+-    return;
+-}
+-
+-// .text:0x00018E04 size:0xE0
+-void fn_1_18E04(ChallengeOrbit* orbit, f32 angle) {
+-    f32 sine;
+-    f32 cosine;
+-    f32 radians = 0.017453292f * angle;
+-    sine = (f32)sin(radians);
+-    cosine = (f32)cos(radians);
+-    orbit->position.x = (sine * lbl_1_data_FB24.radius) / 100000.0f;
+-    orbit->position.y = (cosine * lbl_1_data_FB24.radius) / 100000.0f;
+-    orbit->position.z = 0.0f;
+-}
+-
+ static inline void initializeChallengeOrbit(ChallengeOrbit* orbit, ChallengeOrbitConfig* config) {
+     u8 minimum = config->colorMinimum;
+     s32 original = config->colorMinimum;
+@@ -114,6 +100,133 @@ static inline void initializeChallengeOrbit(ChallengeOrbit* orbit, ChallengeOrbi
+     orbit->colors[1].b = minimum + rand() % range;
+ }
+
++static inline ChallengeSortNode* sortOrbit1857C(ChallengeSortNode* head, s32 count) {
++    Gap17EFCEntry* allocation = _OSAllocFromHeap(0x20, count * sizeof(Gap17EFCEntry));
++    Gap17EFCEntry* entry = allocation;
++    ChallengeSortNode* node = head;
++    while (node != 0) {
++        entry->node = node;
++        entry->sortKey = node->sortKey;
++        entry++;
++        node = node->next;
++    }
++    fn_800246D4(fn_1_17EFC, allocation, allocation, sizeof(Gap17EFCEntry), count);
++    head = allocation->node;
++    entry = allocation;
++    while (--count != 0) {
++        entry->node->next = entry[1].node;
++        entry++;
++    }
++    entry->node->next = 0;
++    fn_800ACFB0(allocation);
++    return head;
++}
++
++static inline void restoreOrbit1857C(void) {
++    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
++    GXClearVtxDesc();
++    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
++    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
++    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
++    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
++    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
++    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
++    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
++    GXSetNumChans(1);
++    GXSetNumTexGens(1);
++    GXSetNumTevStages(1);
++    GXSetCullMode(GX_CULL_NONE);
++    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_RASC, GX_CC_TEXC, GX_CC_ZERO);
++    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
++    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
++    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
++    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
++    GXLoadPosMtxImm(fn_80052768(0)->view, GX_PNMTX0);
++    GXSetCurrentMtx(GX_PNMTX0);
++    GXSetProjection(fn_80052768(0)->projection, GX_PERSPECTIVE);
++}
++
++static inline void setupOrbit1857C(void) {
++    GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
++    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
++    GXClearVtxDesc();
++    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
++    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
++    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
++    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
++    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
++    GXSetNumChans(1);
++    GXSetNumTexGens(0);
++    GXSetNumTevStages(1);
++    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
++    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_RASA);
++    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
++    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
++    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
++    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
++}
++
++static inline void rotateOrbit1857C(ChallengeOrbit* orbit, f32 angle) {
++    f32 sine;
++    f32 cosine;
++    f32 radians = 0.017453292f * angle;
++    sine = (f32)sin(radians);
++    cosine = (f32)cos(radians);
++    orbit->position.x = (sine * lbl_1_data_FB24.radius) / 100000.0f;
++    orbit->position.y = (cosine * lbl_1_data_FB24.radius) / 100000.0f;
++    orbit->position.z = 0.0f;
++}
++
++s32 fn_1_1857C(ChallengeOrbitList* list) {
++    Vec up={0,1,0}, direction;
++    ChallengeOrbit* orbit;
++    setupOrbit1857C();
++    orbit=(ChallengeOrbit*)sortOrbit1857C((ChallengeSortNode*)list->head,list->count&0xFFF);
++    list->head=orbit;
++    do {
++        if(orbit->phase<=0) {
++            fn_1_182C0((ChallengeQuadPreview*)orbit);
++            PSVECAdd(&orbit->position,&orbit->origin,&orbit->origin);
++            PSVECAdd(&orbit->angularVelocity,&orbit->rotation,&orbit->rotation);
++            { f32 x=orbit->origin.x;
++            f64 magnitude=fabs(x);
++            if(magnitude>1.0) {
++                orbit->origin.x=(f64)magnitude/(f64)x;
++                orbit->position.x*=-1.0f;
++            } else if(rand()%5==0) {
++                f32 angle, delta;
++                memcpy(&direction,&orbit->position,sizeof(Vec));
++                PSVECNormalize(&direction,&direction);
++                angle=57.29578f*(f32)acos(PSVECDotProduct(&up,&direction));
++                if(direction.x<0) angle*=-1.0f;
++                delta=20.0*(2.0*((f32)rand()/32767.0f-.5));
++                if(fabs(angle+delta)>20.0) angle=20.0*(fabs(angle)/angle);
++                else angle+=delta;
++                rotateOrbit1857C(orbit,angle);
++            }
++            }
++            if(orbit->origin.y>1.0f) initializeChallengeOrbit(orbit, &lbl_1_data_FB24);
++        } else orbit->phase--;
++        orbit=orbit->next;
++    } while(orbit);
++    restoreOrbit1857C();
++    return 0;
++}
++
++// .text:0x00018E04 size:0xE0
++void fn_1_18E04(ChallengeOrbit* orbit, f32 angle) {
++    f32 sine;
++    f32 cosine;
++    f32 radians = 0.017453292f * angle;
++    sine = (f32)sin(radians);
++    cosine = (f32)cos(radians);
++    orbit->position.x = (sine * lbl_1_data_FB24.radius) / 100000.0f;
++    orbit->position.y = (cosine * lbl_1_data_FB24.radius) / 100000.0f;
++    orbit->position.z = 0.0f;
++}
++
++
++
+ // .text:0x00018EE4 size:0x2F8
+ void fn_1_18EE4(ChallengeOrbit* orbit) {
+     initializeChallengeOrbit(orbit, &lbl_1_data_FB24);
+@@ -147,7 +260,7 @@ void fn_1_191DC(ChallengeOrbitEmitter* emitter) {
+ // .text:0x0001957C size:0x3D0
+ static inline void createChallengeOrbitEmitter(void) {
+     ChallengeOrbitEmitter* emitter = (ChallengeOrbitEmitter*)
+-        fn_80033A24(fn_1_1857C, 0, 0, lbl_1_data_FB24.unk0, 1, 128);
++        fn_80033A24((void (*)(void))fn_1_1857C, 0, 0, lbl_1_data_FB24.unk0, 1, 128);
+     if (emitter != NULL) {
+         ChallengeOrbitConfig* config = &lbl_1_data_FB24;
+         ChallengeOrbit* orbit = emitter->first;
