@@ -1,0 +1,12 @@
+Each patch is an independent work-in-progress candidate. Apply it to its listed Git revision.
+The GYQE01 build and assembly comparison succeeded for each entry. No candidate lost an existing exact function.
+The percentage is the objdiff score. The difference count is the number of lines reported by feedback_diff.py.
+
+fn_8001F5E8 | 0.57% to 98.86% | 2 differences | ff0365f83f9a
+Relocates the three model resources, constructs thirty stadium actors with four lights, and clears the extra object records. One register initialization copies zero from the loop index in the original. The candidate loads immediate zero.
+
+fn_8001F8A4 | 0.43% to 99.25% | 12 differences | ff0365f83f9a
+Binds 24 stadium models and instantiates 25 actors. Model 11 reuses the texture bank of model 10. Actor startup, model index extension, and a zero register copy differ.
+
+fn_8001FC4C | 92.50% to 95.40% | 36 differences | 096d90f95cf0
+Maps the shared mirrored bone pairs, then applies the character-specific pairs. The common-pair loop still uses different registers and indexing instructions.
