@@ -11,6 +11,7 @@ static u32 snd_used_studios;
 static u8 snd_base_studio;
 static u8 snd_max_studios;
 static u8 s3dUseMaxVoices;
+extern u8 lbl_803CC37F; // Sum contributions from multiple listeners when set.
 
 static void UpdateRoomDistances()
 {
@@ -1409,17 +1410,17 @@ void sndGet3DParameters(SND_3DINFO *info, SND_FVECTOR *pos, SND_FVECTOR *dir, f3
     hwEnableIrq();
 }
 
+// Initialize the emitter and listener lists, studio limits, and mixing modes.
 void s3dInit(u32 flags)
 {
     s3dEmitterRoot = 0;
     s3dListenerRoot = 0;
-    s3dRoomRoot = 0;
-    s3dDoorRoot = 0;
     snd_used_studios = 0;
     snd_base_studio = 1;
     snd_max_studios = 3;
     s3dCallCnt = 0;
     s3dUseMaxVoices = ((flags & 2) != 0);
+    lbl_803CC37F = ((flags & 4) != 0);
 }
 
 void s3dExit() {}
