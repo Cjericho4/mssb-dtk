@@ -593,10 +593,11 @@ static void EmitterShutdown(SND_EMITTER *em)
     }
 }
 
+// Update the emitter transform and clamp its volume interval.
 bool32 sndUpdateEmitter(SND_EMITTER *em, SND_FVECTOR *pos, SND_FVECTOR *dir, u8 maxVol,
                       SND_ROOM *room)
 {
-    u32 id; // r29
+    (void)room;
 
     if (sndActive)
     {
@@ -610,27 +611,6 @@ bool32 sndUpdateEmitter(SND_EMITTER *em, SND_FVECTOR *pos, SND_FVECTOR *dir, u8 
             em->minVol = em->maxVol;
         }
 
-        if (em->room != room)
-        {
-            if (em->vid != -1)
-            {
-                if (room->studio != 0xFF)
-                {
-                    if ((id = vidGetInternalId(em->vid)) != -1)
-                    {
-                        hwChangeStudio(id & 0xFF, room->studio);
-                    }
-                }
-                else
-                {
-                    synthSendKeyOff(em->vid);
-                    em->flags |= 0x80000;
-                    em->vid = -1;
-                }
-            }
-
-            em->room = room;
-        }
         hwEnableIrq();
         return TRUE;
     }
