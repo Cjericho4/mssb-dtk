@@ -1,0 +1,86 @@
+diff --git a/include/Unknown/gap_80035DD4.h b/include/Unknown/gap_80035DD4.h
+index 3ea9a1b7..0d2c9591 100644
+--- a/include/Unknown/gap_80035DD4.h
++++ b/include/Unknown/gap_80035DD4.h
+@@ -12,7 +12,9 @@ typedef struct Gap80035DD4Entry {
+     /* 0x54 */ s32 unk54;
+     u8 _pad58[0x4];
+     /* 0x5C */ u32 unk5C;
+-    u8 _pad60[0x8];
++    u8 _pad60[4];
++    u16 sequence;
++    u8 _pad66[2];
+     /* 0x68 */ u8 unk68;
+     u8 _pad69[0x57];
+ } Gap80035DD4Entry;
+@@ -100,10 +102,20 @@ void fn_800B0A14_removeQueue(void);
+ 
+ #define GAP80035DD4_RESOURCE_SLOT_COUNT 864
+ extern s16 lbl_8023D6C0[GAP80035DD4_RESOURCE_SLOT_COUNT]; /* resource id held by each slot, -1 = free */
++/* This scene format uses fixed 0x50-byte records rather than variable-size UI keyframes. */
++typedef struct Gap80035DD4SceneFrame {
++    u16 type, frame;
++    u8 visible, flags;
++    u16 texture;
++    u8 payload[0x48];
++} Gap80035DD4SceneFrame;
++STATIC_ASSERT(sizeof(Gap80035DD4SceneFrame) == 0x50);
++extern const char lbl_800E68C4[], lbl_800E68E8[];
++void OSPanic(const char* file, s32 line, const char* message, ...);
+ s32 fn_80035DD4(s32 resourceID);
+ void fn_80035ED0(s32 index);
+ void fn_80035EEC(s32 value, s32 index);
+-void fn_80035F20(void);
++Gap80035DD4SceneFrame* fn_80035F20(s32 resource, s32 actor, u16 frame, s16 wantedLayer);
+ void fn_80036134(Gap80035DD4Task* task, s32 index, s32 list, s32 target);
+ s32 fn_80036214(Gap80035DD4Task* task, s32 index, s32 a, s32 b);
+ void fn_80036270(Gap80035DD4Task* task, s32 index, s32 a, s32 b, s16* x, s16* y);
+diff --git a/src/Unknown/gap_80035DD4.c b/src/Unknown/gap_80035DD4.c
+index 49603b48..1aeeea72 100644
+--- a/src/Unknown/gap_80035DD4.c
++++ b/src/Unknown/gap_80035DD4.c
+@@ -27,8 +27,42 @@ void fn_80035EEC(s32 value, s32 index) {
+ }
+ 
+ // .text:0x80035F20 size:0x214
+-void fn_80035F20(void) {
+-    return;
++Gap80035DD4SceneFrame* fn_80035F20(s32 resource, s32 actor, u16 frame, s16 wantedLayer) {
++    s32 slot = fn_80035DD4(resource);
++    MenuUiSequence* sequence;
++    MenuUiFrameList** lists;
++    MenuUiFrameList* list;
++    Gap80035DD4SceneFrame* p;
++    u32 layer, remaining;
++
++    if (slot == -1) OSPanic(lbl_800E68C4, 0x31C, lbl_800E68E8);
++    sequence = lbl_803C4BE0[slot].data->sequences->sequences[lbl_8039C3E0[actor].sequence];
++    layer = sequence->flagsAndListCount - 1;
++    lists = sequence->lists + layer;
++    if (wantedLayer == -1) {
++        list = *lists;
++        remaining = list->count;
++        p = (Gap80035DD4SceneFrame*)(list + 0) + remaining;
++        p = (Gap80035DD4SceneFrame*)((u8*)p + sizeof(u32));
++        do { --p; } while (--remaining != 0);
++        return p + frame;
++    }
++    do {
++        list = *lists--;
++        remaining = list->count;
++        p = (Gap80035DD4SceneFrame*)(list + 0) + remaining;
++        p = (Gap80035DD4SceneFrame*)((u8*)p + sizeof(u32));
++        while (layer != (u32)wantedLayer) {
++            --p;
++            if (--remaining == 0) break;
++        }
++        if (remaining != 0) break;
++    } while (--layer != 0);
++    while (remaining != 0) {
++        --remaining;
++        --p;
++    }
++    return p;
+ }
+ 
+ // .text:0x80036134 size:0xE0
