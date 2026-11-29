@@ -2,7 +2,9 @@
 // Target keeps the loop's strength-reduced pointers in r4..r7 and the locals above them (f r8,
 // ballHolder r9, base r10, holder r11); this form gives ballHolder r5, base r6, f r7, holder r8
 // and the loop pointers in r11, r12, r31, r30. Statement vs declaration initialisers made no
-// difference. Untried: the loop as a static inline, explicit pointer locals declared first.
+// difference; `s32` holder / ballHolder plus a separate `homeHolder` local (the target compares
+// them with plain cmpwi, so they probably are s32) moved ballHolder to r0 and got no closer.
+// Untried: the loop as a static inline.
 // Lets a fielder take over a base from its current coverer: any of the four bases he is within
 // 1 unit of or 2 units nearer to than its holder (the pitcher only 5 units nearer to first or
 // third while a slow ball lies close to home on that side), else home when he is within 5 units
