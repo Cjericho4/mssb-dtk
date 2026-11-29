@@ -43,7 +43,18 @@ typedef struct Gap8004CA48State {
 extern Gap8004CA48State lbl_803C5F74;
 
 void fn_8004CA48(s16 a, s16 b, s16 c, s16 d);
-s32 fn_8004CA6C(s32 buttons);
+extern s32 lbl_803CB874; /* idle countdown of the prompt */
+extern s32 lbl_803CB878; /* its reload value */
+/* View of SoundConfig (UnknownHeaders.h, which this unit does not include). */
+typedef struct Gap8004CA48SoundConfig {
+    u8 menuVolume;    /* 0x0 */
+    u8 confirmVolume; /* 0x1 */
+    u8 alertVolume;   /* 0x2 */
+    u8 _pad3[0xD];
+} Gap8004CA48SoundConfig;
+extern Gap8004CA48SoundConfig lbl_800EFBA4;
+u32 sndFXStartEx(u16 effect, u8 volume, u8 pan, u32 studio);
+s32 fn_8004CA6C(u16 buttons);
 void fn_8004CC18(void);
 void fn_8004CC2C(void);
 void fn_8004CC4C(u8 a, u8 b, u8 c, s32 d, u16 e);

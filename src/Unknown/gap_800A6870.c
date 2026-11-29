@@ -390,8 +390,86 @@ void fn_800A7F10(BOOL resetMode) {
 }
 
 // .text:0x800A80E8 size:0x3DC
-void initRenderMode(void) {
-    return;
+// Starts the draw thread, picks the render mode (`mode`, or the TV format's default trimmed by
+// `overscan` lines), carves the framebuffer, the GX FIFO (`fifoSize` bytes) and the heap out of
+// the arena, and sets up VI and GX for the first frame.
+void initRenderMode(GXRenderModeObj* mode, u32 fifoSize, u32 overscan) {
+    u8* arenaLo;
+    u8* arenaHi;
+    u8* memory;
+    u32 size;
+    GXColor clearColor;
+
+    lbl_803C7420.period = 0;
+    lbl_803C7420.counter = 0;
+    OSCreateThread(&lbl_803C7420.drawThread, (void* (*)(void*))fn_800A7C08, NULL, lbl_802ED140 + sizeof(lbl_802ED140),
+                   sizeof(lbl_802ED140), 12, 1);
+    OSInitThreadQueue(&lbl_803C7420.queue380);
+    OSInitSemaphore(&lbl_803C7420.drawDone, 0);
+    OSResumeThread(&lbl_803C7420.drawThread);
+    OSInitThreadQueue(&lbl_803C7420.waiters);
+    VIInit();
+    if (mode != NULL) {
+        lbl_803C7420.renderMode = mode;
+    } else {
+        switch (VIGetTvFormat()) {
+            case 0:
+                lbl_803C7420.renderMode = &GXNtsc480IntDf;
+                break;
+            case 1:
+                lbl_803C7420.renderMode = &GXPal528IntDf;
+                break;
+            case 2:
+                lbl_803C7420.renderMode = &GXMpal480IntDf;
+                break;
+            default:
+                OSPanic(lbl_800E77C8, 0x60, lbl_800E77D4);
+                break;
+        }
+        GXAdjustForOverscan(lbl_803C7420.renderMode, &lbl_803C7420.renderModeObj, 0, (u16)overscan);
+        lbl_803C7420.renderMode = &lbl_803C7420.renderModeObj;
+    }
+    arenaLo = OSGetArenaLo();
+    arenaHi = OSGetArenaHi();
+    size = (u16)((lbl_803C7420.renderMode->fbWidth + 15) & ~15) * lbl_803C7420.renderMode->xfbHeight * 2;
+    lbl_803C7420.framebuffer = (u8*)(((u32)arenaLo + 0x1F) & ~0x1F);
+    memory = (u8*)(((u32)lbl_803C7420.framebuffer + size + 0x1F) & ~0x1F);
+    lbl_803C7420.fifoBase = memory;
+    lbl_803C7420.fifo = GXInit(memory, fifoSize);
+    memory += fifoSize;
+    fn_800AD054((s32)memory, (s32)arenaHi);
+    lbl_803C7420.heapStart = memory;
+    lbl_803C7420.heapEnd = arenaHi;
+    lbl_803C7420.heapSize = (arenaHi - memory + 0x1F) & ~0x1F;
+    OSSetArenaLo(arenaHi);
+    VIConfigure(lbl_803C7420.renderMode);
+    VISetPreRetraceCallback((void (*)(u32))fn_800A84C4);
+    if (lbl_803C7420.renderMode->aa) {
+        GXSetPixelFmt(2, 0);
+    } else {
+        GXSetPixelFmt(0, 0);
+    }
+    GXSetDispCopySrc(0, 0, lbl_803C7420.renderMode->fbWidth, lbl_803C7420.renderMode->efbHeight);
+    GXSetDispCopyDst(lbl_803C7420.renderMode->fbWidth, lbl_803C7420.renderMode->xfbHeight);
+    GXSetDispCopyYScale((f32)lbl_803C7420.renderMode->xfbHeight / (f32)lbl_803C7420.renderMode->efbHeight);
+    GXSetCopyFilter(lbl_803C7420.renderMode->aa, lbl_803C7420.renderMode->sample_pattern, 1,
+                    lbl_803C7420.renderMode->vfilter);
+    GXSetDispCopyGamma(0);
+    GXCopyDisp(lbl_803C7420.framebuffer, 1);
+    VISetNextFrameBuffer(lbl_803C7420.framebuffer);
+    VIFlush();
+    VIWaitForRetrace();
+    if (lbl_803C7420.renderMode->viTVmode & 1) {
+        VIWaitForRetrace();
+    }
+    GXSetScissorBoxOffset(0, 0);
+    GXSetScissor(0, 0, lbl_803C7420.renderMode->fbWidth, lbl_803C7420.renderMode->efbHeight);
+    GXSetViewport(0.0f, 0.0f, (f32)lbl_803C7420.renderMode->fbWidth, (f32)lbl_803C7420.renderMode->xfbHeight, 0.0f,
+                  1.0f);
+    clearColor = lbl_803CBAD0;
+    GXSetCopyClear(clearColor, 0xFFFFFF);
+    GXSetBlendMode(1, 4, 5, 0);
+    VISetBlack(0);
 }
 
 // .text:0x800A84C4 size:0x54
