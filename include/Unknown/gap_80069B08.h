@@ -25,7 +25,7 @@ extern Gap80069B08RenderMode* lbl_803CBD34;
 void VIFlush(void);
 void VIWaitForRetrace(void);
 typedef void (*Gap80069B08Callback)(s32 a, s32 b, s32 c);
-typedef struct Gap80069B08Game { u8 _pad0[0x20]; u8 allowInput; u8 _pad21[7]; u8 mode; u8 _pad29; u8 unk2A; } Gap80069B08Game;
+typedef struct Gap80069B08Game { u8 _pad0[0x20]; u8 allowInput; u8 _pad21[6]; u8 controller; u8 mode; u8 _pad29; u8 unk2A; } Gap80069B08Game;
 extern Gap80069B08Game lbl_80366158;
 typedef struct TransitionSequenceAssets { void* data; void* index; } TransitionSequenceAssets;
 struct Gap800AD780Movie;
@@ -100,7 +100,7 @@ typedef struct Gap80069B08SlotObj {
     u8 _pad0[0x54];
     /* 0x54 */ u32 flags;
     u8 _pad58[0x4];
-    /* 0x5C */ u32 unk5C;
+    /* 0x5C */ u32 unk5C; u8 _pad60[8]; u8 visible;
 } Gap80069B08SlotObj;
 typedef struct Gap80069B08Slot {
     /* 0x0 */ Gap80069B08SlotObj* obj;
@@ -138,6 +138,17 @@ void fn_800ACFB0(void* allocation);
 void fn_800AD830(struct Gap800AD780Movie* movie);
 void fn_800AD070(void);
 void fn_8006AF9C(void);
+typedef struct TransitionVolume { u8 _pad0; u8 volume; u8 _pad2[0xE]; } TransitionVolume;
+extern TransitionVolume lbl_800EFBA4;
+extern s32 lbl_803CB8D8;
+u32 sndFXStartEx(u16 sound, u8 volume, u8 pan, u32 studio);
+u32 sndFXCheck(u32 voice);
+u32 sndFXCtrl(u32 voice, u8 controller, u8 value);
+void sndFXKeyOff(u32 voice);
+s32 fn_800214D0(void);
+void fn_8002149C(s32 index);
+void fn_800ACF14(void* resource);
+void fn_80035CA4(s32 id);
 void fn_8006B230(void);
 /* View of lbl_803716B8 (Gap8002244CFlags in gap_8002244C.h). */
 typedef struct Gap80069B08Flags {
@@ -151,6 +162,22 @@ typedef struct TransitionInput { u16 buttons, last, pressed; u8 _pad6[26]; } Tra
 extern TransitionInput lbl_803C77B8[4];
 typedef struct TransitionLoad { u8 _pad0[0x715]; u8 complete; } TransitionLoad;
 extern TransitionLoad lbl_803C6CF8;
+typedef struct TransitionDiscAsset { u32 offset, flags, words[2]; } TransitionDiscAsset;
+typedef struct TransitionLoadRequest { s32 index; void* callback; Gap80069B08Queue* owner; } TransitionLoadRequest;
+typedef struct TransitionAssets {
+    u8 modes[0x88];
+    TransitionDiscAsset textures, sequence;
+    u8 _padA8[0xC0];
+    TransitionLoadRequest soundRequest;
+} TransitionAssets;
+typedef struct TransitionFlags { u8 _pad0[0x12]; u8 ready, changing; } TransitionFlags;
+extern TransitionFlags lbl_8037169C;
+extern GXColor lbl_803CB8DC;
+void* fn_800ACF34(u32 alignment, u32 size);
+void* ARAMTransfer(TransitionDiscAsset* asset, void* dest, s32 mode, void* address);
+void fn_80035750(void* file, void* textures, s32 id);
+void fn_800215F8(TransitionLoadRequest* load);
+void convertTextureHeader(Gap80069B08Textures* textures);
 void fn_800A7D4C(s32 priority, Gap80069B08Draw* draw);
 void fn_8000900C(void);
 void fn_80008E00(void (*callback)(void));

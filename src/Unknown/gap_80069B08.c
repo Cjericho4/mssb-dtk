@@ -379,8 +379,96 @@ void fn_8006AF9C(void) {
 }
 
 // .text:0x8006B230 size:0x438
+/* Drive the opening menu's sprite and sound transitions, including Start and the timed attract sequence. */
 void fn_8006B230(void) {
-    return;
+    Gap80069B08Queue* task = lbl_803CC1B8;
+    Gap80069B08Queue* parent = task->parent;
+    s32 controller;
+    switch (parent->state) {
+    case 1:
+        if (parent->unk_0x36) {
+            parent->unk_0x36 = 0;
+            changeScene(1, 6);
+            lbl_80371C30[task->slot].obj->flags |= 2;
+            lbl_80371C30[task->slot + 1].obj->unk5C = 0;
+            lbl_80371C30[task->slot + 2].obj->unk5C = 0;
+            lbl_80371C30[task->slot + 1].obj->flags |= 2;
+            lbl_80371C30[task->slot + 2].obj->flags |= 2;
+            lbl_80371C30[task->slot + 1].obj->visible = 0;
+            lbl_80371C30[task->slot + 2].obj->visible = 0;
+            return;
+        }
+        if (lbl_8037169C.ready) {
+            lbl_80371C30[task->slot + 1].obj->visible = 1;
+            lbl_80371C30[task->slot + 2].obj->visible = 1;
+            parent->soundFade = 8;
+            parent->voice = sndFXStartEx(0x318, 110, 255, 0);
+            parent->unk_0x36 = 300;
+            parent->state++;
+        }
+        break;
+    case 2:
+        if ((lbl_80371C30[task->slot + 2].obj->unk5C >> 16) == 100) parent->state++;
+        break;
+    case 3:
+        if (lbl_803C77B8[0].last & 0x1100) {
+            for (controller = 0; controller < 4; controller++) {
+                if (lbl_803C77B8[controller].last & 0x1100) {
+                    lbl_80366158.controller = controller;
+                    break;
+                }
+            }
+            parent->state = 4;
+            sndFXStartEx(0x1B8, lbl_800EFBA4.volume, 63, 0);
+        } else if (sndFXCheck(parent->voice) == (u32)-1) {
+            if (lbl_803CB8D8 != 0) { parent->state = 6; } else { parent->state = 5; }
+            lbl_803CB8D8 ^= 1;
+        }
+        if (parent->state != 3) {
+            lbl_80371C30[task->slot + 1].obj->visible = 0;
+            lbl_80371C30[task->slot + 2].obj->visible = 0;
+            lbl_80371C30[task->slot].obj->unk5C = 0;
+            lbl_80371C30[task->slot].obj->visible = 1;
+        }
+        break;
+    case 4:
+    case 5:
+    case 6:
+        if (sndFXCheck(parent->voice) != (u32)-1) {
+            if (parent->soundFade > 0 && sndFXCtrl(parent->voice, 7, --parent->soundFade * 110 / 8)) return;
+            if (parent->soundFade >= 0) {
+                parent->soundFade = -1;
+                sndFXKeyOff(parent->voice);
+            }
+        }
+        if (lbl_80371C30[task->slot].obj->unk5C >> 16 == 20) {
+            fn_80034CEC(task);
+            switch (parent->state) {
+            case 4:
+                fn_800214D0(); fn_8002149C(47);
+                fn_800ACF14(parent->textureFile);
+                fn_80035CA4(22);
+                fn_800ACF14(parent->sequence);
+                fn_800ACF14(parent->draws);
+                parent->active = 2;
+                break;
+            case 5:
+                parent->active = 1;
+                break;
+            case 6:
+                fn_800214D0(); fn_8002149C(47);
+                fn_800214D0(); fn_8002149C(37);
+                fn_800ACF14(parent->textureFile);
+                fn_80035CA4(22);
+                fn_800ACF14(parent->sequence);
+                fn_800ACF14(parent->draws);
+                parent->active = 3;
+                break;
+            }
+            fn_800B0A14_removeQueue();
+        }
+        break;
+    }
 }
 
 // .text:0x8006B668 size:0x124
