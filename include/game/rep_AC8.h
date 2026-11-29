@@ -26,6 +26,23 @@ typedef struct FielderPadView {
 } FielderPadView;
 #define FIELDER_PAD(f) ((FielderPadView*)(f))
 
+/* Local view of FieldingLogic (owner: include/game/UnknownHomes_Game.h), same reason. */
+typedef struct FieldingLogicPadView {
+    u8 _pad0[0xDA];
+    /* 0x0DA */ s16 unk_0xDA; /* frames until the fielding side may be reassigned (fn_3_39EB0) */
+    u8 _padDC[0x124 - 0xDC];
+    /* 0x124 */ u8 unk_0x124; /* frame countdown (fn_3_57144) */
+} FieldingLogicPadView;
+#define FIELDING_LOGIC_PAD ((FieldingLogicPadView*)&g_FieldingLogic)
+
+/* Local view of MiniGameStruct (owner: include/game/UnknownHomes_Game.h): 0x19D0 is used as a
+ * byte flag by fn_3_2CBE0; the shared struct types it s16. */
+typedef struct MinigamePadView {
+    u8 _pad0[0x19D0];
+    /* 0x19D0 */ u8 unk_0x19D0;
+} MinigamePadView;
+#define MINIGAME_PAD ((MinigamePadView*)&g_Minigame)
+
 
 void fn_3_251E4(s32 idx);
 void fn_3_253A4(s8 arg0, s32 arg1);
@@ -78,7 +95,7 @@ void fn_3_2F924(s32 idx);
 void fn_3_2FB9C(s32 idx);
 void fn_3_2FF2C(s32 idx);
 void fn_3_300B8(s32 idx);
-void fn_3_30214(void);
+s32 fn_3_30214(s32 idx);
 BOOL fn_3_30564(s32 idx);
 void fn_3_3061C(void);
 void fn_3_308B8(s32 fielderIdx, f32 x, f32 z);
