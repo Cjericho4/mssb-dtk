@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 extern f32 (*lbl_803CC204)[3][4];
 extern u16* lbl_803CC208;
-extern s32 lbl_803CC21C;
+extern u32 lbl_803CC21C;
 extern f32 lbl_803CC218;
 extern f32 lbl_803CC1F8;
 extern f32 lbl_803CC1FC;
@@ -33,7 +33,8 @@ typedef struct Gap800B993CObj {
     /* 0x54 */ f32 bounds[3][2];
 } Gap800B993CObj;
 
-extern s32 lbl_803CC1F0;
+struct Gap800B993CLight;
+extern struct Gap800B993CLight* lbl_803CC1F0;
 extern s32 lbl_803CC1F4;
 extern s32 lbl_803CC200;
 extern s32 lbl_803CC20C;
@@ -51,10 +52,12 @@ typedef struct Gap800B993CFog {
 extern Gap800B993CFog lbl_80111700;
 void SetFog(u32 type, Gap800B993CColor color, f32 start, f32 end, f32 nearZ, f32 farZ);
 void SetFogNoneAgain(void);
-void fn_800B9A9C(s32 a, f32 b);
-void fn_800B9AA8(s32 value);
+void fn_800B9A9C(u32 a, f32 b);
+void fn_800B9AA8(struct Gap800B993CLight* value);
 void fn_800B9AB0(void);
-void fn_800B9EA8(void);
+struct GeoDisplayStateList;
+s32 fn_800B9EA8(u32 mode, Gap800B993CObj* obj, struct GeoDisplayStateList* state, u32* stage,
+                u32* coord, u32* map, u32* channel, f32 view[3][4]);
 void fn_800BA44C(s32 mode, Gap800B993CObj* obj, f32 view[3][4], u8* numStages, u8* numTextures);
 void Custom_SetState(void);
 void SetState(void);
@@ -107,8 +110,8 @@ typedef struct GeoTextureData {
 
 typedef struct GeoDisplayStateList {
     /* 0x00 */ u8 id;
-    /* 0x01 */ u8 pad8;
-    /* 0x02 */ u16 pad16;
+    /* 0x01 */ u8 materialSetting;
+    /* 0x02 */ u16 textureSetting;
     /* 0x04 */ u32 setting;
     /* 0x08 */ u32 primitiveList;
     /* 0x0C */ u32 listSize;

@@ -61,13 +61,13 @@ void SetFogNoneAgain(void) {
 }
 
 // .text:0x800B9A9C size:0xC
-void fn_800B9A9C(s32 a, f32 b) {
+void fn_800B9A9C(u32 a, f32 b) {
     lbl_803CC21C = a;
     lbl_803CC218 = b;
 }
 
 // .text:0x800B9AA8 size:0x8
-void fn_800B9AA8(s32 value) {
+void fn_800B9AA8(Gap800B993CLight* value) {
     lbl_803CC1F0 = value;
 }
 
@@ -77,14 +77,128 @@ void fn_800B9AB0(void) {
 }
 
 // .text:0x800B9EA8 size:0x5A4
-void fn_800B9EA8(void) {
-    return;
+extern u32 lbl_803CBB58;
+extern const Gap800B993CVec lbl_800E7E78;
+void PSMTXMultVecSR(f32 mtx[3][4], const Gap800B993CVec* in, Gap800B993CVec* out);
+f32 PSVECDotProduct(const Gap800B993CVec* a, const Gap800B993CVec* b);
+f32 PSVECMag(const Gap800B993CVec* v);
+void PSVECNormalize(const Gap800B993CVec* in, Gap800B993CVec* out);
+void PSVECCrossProduct(const Gap800B993CVec* a, const Gap800B993CVec* b, Gap800B993CVec* out);
+void PSMTXRotAxisRad(f32 mtx[3][4], const Gap800B993CVec* axis, f32 angle);
+void PSMTXScale(f32 mtx[3][4], f32 x, f32 y, f32 z);
+void PSMTXTrans(f32 mtx[3][4], f32 x, f32 y, f32 z);
+void GXLoadTexMtxImm(const f32 mtx[3][4], u32 id, GXTexMtxType type);
+
+s32 fn_800B9EA8(u32 mode, Gap800B993CObj* obj, GeoDisplayStateList* state, u32* stage,
+                u32* coord, u32* map, u32* channel, f32 view[3][4]) {
+    f32 modelView[3][4], scratch[3][4], translate[3][4], normal[3][4], offset[3][4];
+    Gap800B993CVec direction, axis;
+    Gap800B993CVec forward = lbl_800E7E78;
+    GXColor konst;
+    GXTexGenSrc source = GX_TG_NRM;
+    GXTevColorArg color;
+    GXTevAlphaArg alpha;
+    GXTevColorArg factor;
+    f32 dot, scale;
+    if (!lbl_803CBB58) {
+        return -1;
+    }
+    if (obj == NULL || obj->lighting == NULL || lbl_803CC1F0 == NULL || state == NULL) {
+        return -1;
+    }
+    PSMTXIdentity(normal);
+    PSMTXIdentity(offset);
+    PSMTXConcat(view, obj->worldMatrix, modelView);
+    PSMTXInverse(modelView, scratch);
+    PSMTXTranspose(scratch, modelView);
+    PSMTXMultVecSR(view, &lbl_803CC1F0->direction, &direction);
+    dot = PSVECDotProduct(&direction, &forward);
+    if (dot == -1.0f) {
+        PSMTXScale(normal, 0.0f, 0.0f, 0.0f);
+        PSMTXScale(offset, 0.0f, 0.0f, 0.0f);
+    } else {
+        direction.x = -direction.x;
+        direction.y = -direction.y;
+        direction.z = -direction.z;
+        if (PSVECMag(&direction) == 0.0f) {
+            return -1;
+        }
+        PSVECNormalize(&direction, &direction);
+        if (dot == 1.0f) {
+            PSMTXIdentity(scratch);
+        } else {
+            PSVECCrossProduct(&direction, &forward, &axis);
+            if (PSVECMag(&axis) == 0.0f) {
+                PSMTXIdentity(scratch);
+            } else {
+                PSMTXRotAxisRad(scratch, &axis, (f32)acos(PSVECDotProduct(&forward, &direction)));
+            }
+        }
+        PSMTXConcat(scratch, modelView, normal);
+        scale = lbl_803CC21C ? lbl_803CC218 : (f32)(state->materialSetting & 127) / 100.0f;
+        scale = 0.5f * (0.5f - scale) + 0.75f;
+        PSMTXScale(scratch, scale, -scale, 0.0f);
+        PSMTXTrans(translate, 0.5f, 0.5f, 1.0f);
+        PSMTXConcat(translate, scratch, offset);
+    }
+    if (mode == 5) {
+        *channel = GX_COLOR0A0;
+        color = GX_CC_RASC;
+        alpha = GX_CA_RASA;
+    } else {
+        *channel = GX_COLOR_NULL;
+        color = GX_CC_CPREV;
+        alpha = GX_CA_APREV;
+    }
+    if (obj->layoutFlags) {
+        konst.r = konst.g = konst.b = konst.a = obj->layoutFlags;
+        factor = GX_CC_KONST;
+        GXSetTevKColor(GX_KCOLOR0, konst);
+        GXSetTevKColorSel(*stage, GX_TEV_KCSEL_K0);
+    } else {
+        factor = GX_CC_APREV;
+    }
+    if (obj->lighting->normals.compCount == 2) {
+        source = GX_TG_BINRM;
+    }
+    GXLoadTexMtxImm(normal, GX_TEXMTX0 + *map * 3, GX_MTX3x4);
+    GXLoadTexMtxImm(offset, GX_PTTEXMTX0 + *map * 3, GX_MTX3x4);
+    if (state->textureSetting == 0) {
+        GXSetTexCoordGen2(*coord, GX_TG_MTX2X4, source, GX_TEXMTX0 + *map * 3, GX_TRUE, GX_PTTEXMTX0 + *map * 3);
+        GXSetTevOrder(*stage, *coord, *map, *channel);
+        GXSetTevColorIn(*stage, GX_CC_ZERO, GX_CC_TEXC, factor, color);
+        GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn(*stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, alpha);
+        GXSetTevAlphaOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        (*stage)++;
+        (*coord)++;
+        (*map)++;
+    } else {
+        u32 nextMap = *map + 1;
+        GXSetTexCoordGen2(*coord, GX_TG_MTX3X4, GX_TG_TEX0 + nextMap, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+        GXSetTevOrder(*stage, *coord, nextMap, GX_COLOR0A0);
+        GXSetTevColorIn(*stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+        GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
+        GXSetTevAlphaIn(*stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
+        GXSetTevAlphaOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
+        (*stage)++;
+        (*coord)++;
+        GXSetTexCoordGen2(*coord, GX_TG_MTX2X4, source, GX_TEXMTX0 + *map * 3, GX_TRUE, GX_PTTEXMTX0 + *map * 3);
+        GXSetTevOrder(*stage, *coord, *map, GX_COLOR_NULL);
+        GXSetTevColorIn(*stage, color, GX_CC_TEXC, GX_CC_C0, GX_CC_ZERO);
+        GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn(*stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, alpha);
+        GXSetTevAlphaOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        (*stage)++;
+        (*coord)++;
+        *map += 2;
+    }
+    return 0;
 }
 
 // .text:0x800BA44C size:0x3FC
 extern char lbl_800E7E84[], lbl_800E7EE4[];
 extern const f32 lbl_803CD038;
-void GXLoadTexMtxImm(const f32 mtx[3][4], u32 id, GXTexMtxType type);
 
 /* Default user TEV modes: add, subtract, or angular environment mapping. */
 void fn_800BA44C(s32 mode, Gap800B993CObj* obj, f32 view[3][4], u8* numStages, u8* numTextures) {
