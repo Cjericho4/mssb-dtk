@@ -53,18 +53,25 @@ typedef struct ChallengeModelPose {
     struct ActLayout* layout;
 } ChallengeModelPose;
 #include "challenge/gap_4DD8.h"
+#include "Dolphin/gd.h"
 typedef struct ChallengePreviewState {
-    u8 _pad0[0x30];
+    Mtx view;
     u16 flags;
     u8 _pad32[0x1A];
     Vec position;
     struct TextureHeader* textures;
     ChallengeModelPose poses[4];
-    u8 _pad20C[0x10];
+    GDCurrentDL displayList;
     u16* pixels;
-    u8 _pad220[4];
-    ChallengeMaterialRef* materials;
-    s16 lastMaterialIndex;
+    u32 displayListSize;
+    union {
+        ChallengeMaterialRef* materials;
+        struct ChallengeCollisionArchive* collision;
+    };
+    union {
+        s16 lastMaterialIndex;
+        s16 meshCount;
+    };
     u16 boneCount;
     u8 _pad22C[2];
     s16 selection;
@@ -72,7 +79,10 @@ typedef struct ChallengePreviewState {
     s8 option;
     u8 _pad232[2];
     u8 active;
-    u8 _pad235[7];
+    u8 _pad235[3];
+    s8 showMeshes;
+    s8 showBounds;
+    u8 _pad23A[2];
     s8 fogSelection;
     u8 _pad23D[3];
 } ChallengePreviewState;
