@@ -4,6 +4,7 @@
 #include "challenge/rep_0610_assets.inc"
 #include "challenge/rep_0610_preview_setup.inc"
 #include "challenge/rep_0610_preview_parameters.inc"
+#include "challenge/rep_0610_preview_sequences.inc"
 
 /* The preview editors share uninitialized storage in this order in the REL. */
 #pragma cplusplus on
@@ -81,7 +82,6 @@ void LITInitColor(struct MenusLight* light, GXColor* color);
 #include "Dolphin/GX/GXTev.h"
 #include "Dolphin/GX/GXGeometry.h"
 #include "Dolphin/GX/GXFifo.h"
-extern f32 lbl_1_data_F570;
 void fn_1_F2C(s32 mode, s32 arg1, s32 arg2);
 #include "game/rep_1C0.h"
 #include "Dolphin/OS/OSUtil.h"
@@ -95,25 +95,6 @@ typedef struct ChallengeMovingEffect {
     u8 initialize;
     u8 paired;
 } ChallengeMovingEffect;
-typedef struct ChallengeEffectSettings {
-    s32 selection;
-    s32 mode;
-    s32 _unk8[3];
-    s32 forwardVelocity;
-    s32 forwardAcceleration;
-    s32 _unk1C;
-} ChallengeEffectSettings;
-/* The menu indexes both the effect parameters and its adjacent motion settings. */
-typedef union ChallengeEffectEditor {
-    s32 fields[26];
-    struct {
-        ChallengeCopyValues values;
-        s32 _params[14];
-        ChallengeEffectSettings motion;
-    };
-} ChallengeEffectEditor;
-extern ChallengeEffectEditor lbl_1_data_F10C;
-extern ChallengeEffectSettings* lbl_1_data_F174[2];
 /* Effect owning header still exposes stub or incompatible vector signatures. */
 void fn_8002F258(VecXYZ* position, s32 effect, ChallengeEffectSettings* settings);
 s32 fn_8002F1AC(VecXYZ* position, s32 effect);
@@ -154,7 +135,7 @@ void fn_1_C9E0(ChallengeView* view) {
     GXWGFifo.f32 = 0.0f;
     GXWGFifo.f32 = 0.0f;
     GXWGFifo.u32 = 0xFF;
-    PSVECScale(&lbl_1_bss_30C0.direction, lbl_1_data_F570, &endpoint);
+    PSVECScale(&lbl_1_bss_30C0.direction, lbl_1_data_F570.scale, &endpoint);
     GXWGFifo.f32 = endpoint.x;
     GXWGFifo.f32 = endpoint.y;
     GXWGFifo.f32 = endpoint.z;
@@ -163,7 +144,7 @@ void fn_1_C9E0(ChallengeView* view) {
     GXWGFifo.f32 = 0.0f;
     GXWGFifo.f32 = 0.0f;
     GXWGFifo.u32 = 0xFFFFFFFF;
-    PSVECScale(&lbl_1_bss_30C0.normal, lbl_1_data_F570, &endpoint);
+    PSVECScale(&lbl_1_bss_30C0.normal, lbl_1_data_F570.scale, &endpoint);
     GXWGFifo.f32 = endpoint.x;
     GXWGFifo.f32 = endpoint.y;
     GXWGFifo.f32 = endpoint.z;
@@ -304,7 +285,7 @@ void fn_1_D6B4(void) {
 }
 
 // .text:0x0000D6E4 size:0x38
-s32 fn_1_D6E4(void) {
+const char* fn_1_D6E4(void) {
     switch (lbl_1_bss_3216) {
     case 0:
     case 1:
@@ -330,25 +311,6 @@ f32 fn_1_D71C(s32 index) {
     }
     return 0.0f;
 }
-
-typedef struct ChallengeChoiceCell {
-    s8 active;
-    s8 flags;
-    s16 table;
-    s16 entry;
-    s16 value;
-} ChallengeChoiceCell;
-typedef struct ChallengeChoicePage {
-    s8 active;
-    u8 _pad1[0xF];
-    ChallengeChoiceCell choices[8];
-} ChallengeChoicePage;
-typedef struct ChallengeChoicePages {
-    s16 count;
-    u8 _pad2[2];
-    ChallengeChoicePage* pages;
-} ChallengeChoicePages;
-extern ChallengeChoicePages lbl_1_data_F4D4;
 
 /* Each enabled slot can take its duration from the selected animation. */
 static inline void copyChallengeChoice(ChallengeChoiceCell* source, ChallengeAnimChoice* choice, u8 model) {
@@ -387,7 +349,7 @@ static inline void copyChallengeChoices(ChallengeChoicePage* page) {
 
 static inline void loadChallengeChoicePages(void) {
     copyChallengeChoices(lbl_1_data_F4D4.pages);
-    while (lbl_1_data_F4D4.pages[lbl_1_data_F4D4.count].active) {
+    while (lbl_1_data_F4D4.pages[lbl_1_data_F4D4.count].label[0]) {
         lbl_1_data_F4D4.count++;
     }
 }
@@ -482,8 +444,8 @@ void fn_1_F040(void) {
     Vec pos = lbl_1_rodata_7344;
 
     if (lbl_803C77B8.pressed & 0x100) {
-        lbl_1_data_F2A0 = lbl_1_bss_3098.index;
-        fn_8002955C(&pos, 0, &lbl_1_data_F2A0);
+        lbl_1_data_F2A0[0] = lbl_1_bss_3098.index;
+        fn_8002955C(&pos, 0, lbl_1_data_F2A0);
     } else if (lbl_803C77B8.pressed & 0x200) {
         lbl_1_bss_307C = 0;
         lbl_1_bss_5F71 = 10;
@@ -494,7 +456,7 @@ void fn_1_F040(void) {
 // .text:0x0000F0D0 size:0x108
 #pragma pool_data on
 void fn_1_F0D0(void) {
-    fn_1_F798(lbl_1_data_F278[previewEffectPage]->base.values, (u8*)&lbl_1_data_F284, sizeof(ChallengeCopyValues));
+    fn_1_F798(lbl_1_data_F278[previewEffectPage]->base.values, lbl_1_data_F284.fields, sizeof(ChallengeCopyValues));
     if (lbl_803C77B8.pressed & 0x1000) {
         previewEffectPage = (previewEffectPage + 1) % 3;
     } else if (lbl_803C77B8.buttons & 0x100) {
@@ -542,7 +504,7 @@ void fn_1_F1D8(void) {
 void fn_1_F2F8(void) {
     if (lbl_803C77B8.pressed & 0x100) {
         lbl_80108B90 = lbl_1_bss_3098.index;
-        fn_800324EC(lbl_1_data_F17C, 0, -1, &lbl_80108B90);
+        fn_800324EC(lbl_1_data_F17C[0], 0, -1, &lbl_80108B90);
     } else if (lbl_803C77B8.pressed & 0x200) {
         lbl_80108B90 = 0;
         lbl_1_bss_307C = 0;
@@ -557,7 +519,7 @@ extern const f32 lbl_1_rodata_7394, lbl_1_rodata_73A4, lbl_1_rodata_73F8, lbl_1_
 /* Launch a moving effect or a pair attached to the selected model. */
 #pragma pool_data on
 void fn_1_F37C(void) {
-    fn_1_F798(lbl_1_data_F10C.fields, (u8*)&lbl_1_data_F0A8, 18);
+    fn_1_F798(lbl_1_data_F10C.fields, lbl_1_data_F0A8, 18);
     if (lbl_803C77B8.pressed & 0x1100) {
         ChallengeMovingEffect* scene;
         s32 selection = lbl_1_bss_3098.index;
@@ -630,10 +592,10 @@ void fn_1_F50C(void) {
 // .text:0x0000F6E4 size:0xB4
 #pragma pool_data on
 void fn_1_F6E4(void) {
-    Rep0610Triple* dst = &lbl_1_data_F0BC;
+    Rep0610Triple* dst = &lbl_1_data_F0BC.values.base;
     Vec pos = {0.0f, 0.0f, 10.0f};
 
-    fn_1_F798(dst->values, (u8*)&lbl_1_data_F0A8, sizeof(Rep0610Triple));
+    fn_1_F798(dst->values, lbl_1_data_F0A8, sizeof(Rep0610Triple));
     if (lbl_803C77B8.pressed & 0x100) {
         dst->values[0] = lbl_1_bss_3098.index;
         fn_80031CA4(&pos, dst);
