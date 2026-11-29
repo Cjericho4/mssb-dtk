@@ -49,12 +49,28 @@ void fn_80028F48(void) {
 }
 
 // .text:0x8002955C size:0x294
-void fn_8002955C(void) {
-    return;
+void fn_8002955C(Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params) {
+    Gap80032038PoolSlot temporary;
+    Gap80032038Obj* existing;
+    Gap80032038Obj* obj;
+
+    existing = findParticleObject(12);
+    if (existing != NULL) {
+        obj = takeParticleChain((Gap80032038Obj*)&temporary, params->count, TRUE);
+        if (obj != NULL) {
+            fn_800297F0(obj, position, axis, params);
+            appendParticleChain(existing, obj);
+        }
+    } else {
+        obj = createParticleObject(fn_80028F48, 128, 0, params->count, TRUE, 12);
+        if (obj != NULL) {
+            fn_800297F0(obj, position, axis, params);
+        }
+    }
 }
 
 // .text:0x800297F0 size:0x4D8
-void fn_800297F0(void) {
+void fn_800297F0(Gap80032038Obj* obj, Gap80027918Vec* position, Gap80027918Vec* axis, Gap80027918EffectParams* params) {
     return;
 }
 

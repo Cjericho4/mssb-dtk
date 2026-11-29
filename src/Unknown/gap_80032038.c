@@ -2,15 +2,6 @@
 #include "stl/mem.h"
 #include "stl/math.h"
 
-static inline Gap80032038Obj* takeParticleChain(Gap80032038Obj* obj, s32 count, BOOL exact) {
-#include "Unknown/takeParticleChain.inc"
-}
-
-static inline Gap80032038Obj* createParticleObject(void (*callback)(void), u8 priority, s32 unk14, s32 count, BOOL exact, u8 id) {
-    Gap80032038Obj* obj = takeParticleChain(lbl_803CBC80, count, exact);
-#include "Unknown/createParticleObject.inc"
-}
-
 // .text:0x80032038 size:0x2C
 s32 fn_80032038(Gap80032038SortEntry* a, Gap80032038SortEntry* b) {
     if (a->key > b->key) return 1;

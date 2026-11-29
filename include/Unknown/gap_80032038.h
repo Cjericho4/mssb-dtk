@@ -2,60 +2,7 @@
 #define __UNKNOWN_gap_80032038_H_
 
 #include "mssbTypes.h"
-typedef struct Gap80032038Vec { f32 x, y, z; } Gap80032038Vec;
-/* One element of an object's chain (a particle / sprite record). */
-typedef struct Gap80032038Chain {
-    /* 0x00 */ struct Gap80032038Chain* next;
-    /* 0x04 */ Gap80032038Vec pos;
-    /* 0x10 */ f32 size;
-    /* 0x14 */ f32 sizeStep;
-    /* 0x18 */ s32 initialAlpha;
-    /* 0x1C */ s32 lifetime;
-    /* 0x20 */ s32 halfLife;
-    u8 _pad24[0x14];
-    /* 0x38 */ f32 width;
-    /* 0x3C */ f32 height;
-    /* 0x40 */ u32 color; /* RGBA */
-    u8 _pad44[0x4];
-    /* 0x48 */ s16 unk48; /* depth-sorted only while <= 0 */
-    /* 0x4A */ s16 unk4A; /* depth-sorted only while non-zero */
-    u8 _pad4C;
-    /* 0x4D */ u8 texture; /* index in the object's texture archive */
-    /* 0x4E */ u8 uvBase;  /* first of its four corners in lbl_800F7860 */
-    u8 _pad4F[0x11];
-} Gap80032038Chain;
-STATIC_ASSERT(sizeof(Gap80032038Chain) == 0x60);
-extern Gap80032038Chain* lbl_803CBC74;
-typedef struct Gap80032038Obj {
-    /* 0x00 */ struct Gap80032038Obj* prev;
-    /* 0x04 */ struct Gap80032038Obj* next;
-    /* 0x08 */ u32 active;
-    /* 0x0C */ Gap80032038Chain* chain;
-    /* 0x10 */ s32 resource;
-    /* 0x14 */ u16 unk14 : 4;
-    /* 0x14 */ u16 count : 12;
-    /* 0x16 */ u8 unk16;
-    /* 0x17 */ u8 flag : 1;
-    /* 0x17 */ u8 id : 7;
-} Gap80032038Obj;
-/* Extra fields of an emitter running fn_800328E0. */
-typedef struct Gap80032038Emitter {
-    Gap80032038Obj obj;
-    Gap80032038Vec position;
-    Gap80032038Vec direction;
-    f32 speed;
-    s32 frames;
-    f32 gravity;
-    f32 drag;
-    u32 color;
-    f32 size;
-} Gap80032038Emitter;
-typedef struct Gap80032038ObjList {
-    /* 0x0 */ u32 unk0;
-    /* 0x4 */ Gap80032038Obj* next;
-} Gap80032038ObjList;
-extern Gap80032038ObjList lbl_803CBC84;
-extern Gap80032038Obj* lbl_803CBC80;
+#include "Unknown/particlePool.h"
 extern f32 lbl_8017ED68[];
 typedef struct Gap80032038SortEntry {
     u32 unk0;
@@ -169,11 +116,6 @@ void fn_8003414C(void);
 #define GAP80032038_PARTICLES 5120
 #define GAP80032038_EMITTERS 16
 #define GAP80032038_COS_VALUES 1025
-typedef struct Gap80032038PoolSlot {
-    Gap80032038Obj obj;
-    u8 _pad18[0x48];
-} Gap80032038PoolSlot;
-STATIC_ASSERT(sizeof(Gap80032038PoolSlot) == 0x60);
 extern Gap80032038Chain lbl_80180040[GAP80032038_PARTICLES];
 extern Gap80032038PoolSlot lbl_801F8040[GAP80032038_EMITTERS];
 extern u8 lbl_803CBC78;
