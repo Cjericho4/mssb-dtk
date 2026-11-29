@@ -74,6 +74,7 @@ The toolchain consists of:
 - `tools/put_stub.py <src.c> <function> <header.h|-> "<prototype>" < body` replace an empty stub and its `(void)` prototype.
 - `tools/untried.sh [module] [max-size]` unmatched functions nobody has attempted, by size.
 - `tools/roster_scan.py [--tables] [--refs] [--derived]` phase-6 scanner (per-character tables, uses of 54, table references).
+- `.agent/harness/README.md` **read first when other agents may be running**: `tools/harness/bin/dh` claims a source file per agent (`dh start`), gives one-line build+diff verdicts (`dh check <fn>`), and merges through a gate (`dh handin --wait`).
 - `.agent/HANDOFF.md` current state and the fast match loop; read it when picking the project up.
 - `.agent/workflows/parallel_batch.md` how to run a 100-function batch with 4 parallel worktree agents and merge it.
 - `.agent/attempts/` best non-matching attempts (indexed in working_progress.md's Almost Matched table).

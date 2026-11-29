@@ -4,6 +4,12 @@ These instructions apply to Codex and other sessions that honor `AGENTS.md`.
 They supplement the project documentation; for conflicts, these safety and
 budget rules take precedence over older agent workflows in this checkout.
 
+## Working in parallel with other agents
+
+Before decomp work, read `.agent/harness/README.md`. Claim a source file with
+`tools/harness/bin/dh start` (set a unique `DH_AGENT`), check functions with `dh check`, and hand
+in with `dh handin --wait`. Do not edit files outside your claimed unit; file `dh issue new` instead.
+
 ## Environment and data boundaries
 
 - Work from this checkout on the Plex host. Use the project virtual environment:
