@@ -34,5 +34,23 @@
   "from": 97.885,
   "to": 98.526,
   "desc": "order table,slotDir,head,slot,z"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:fv+gs+gv",
+  "unit": "main/Unknown/File_0x80039aa8",
+  "function": "fn_80039AC0",
+  "from": 98.757,
+  "to": 99.027,
+  "desc": "order quad,grid,pt,color,mode,i,c,halfH,r,j,halfW,x1,y0,x0,y1"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:fv+gs+gv",
+  "unit": "main/Unknown/File_0x80039aa8",
+  "function": "fn_80039AC0",
+  "from": 99.027,
+  "to": 99.251,
+  "desc": "order pt,r,mode,c,color,i,j"
  }
 ]
