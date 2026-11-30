@@ -44,10 +44,21 @@ typedef struct HVQM4Tree {
     /* 0x408 */ s16 right[0x200];
 } HVQM4Tree;
 
+// A byte stream cut out of the picture data (ptr is the read position).
+typedef struct HVQM4Stream {
+    /* 0x00 */ u8* ptr;
+    /* 0x04 */ u8* start;
+    /* 0x08 */ u32 size;
+    /* 0x0C */ u8 _0C;
+    /* 0x0D */ u8 mask;
+    /* 0x0E */ u8 _0E[2];
+} HVQM4Stream; // size 0x10
+
 // MSB-first bit reader over the compressed stream plus its Huffman tree.
 typedef struct HVQM4Reader {
     /* 0x00 */ u8* ptr;
-    /* 0x04 */ u8 _04[8];
+    /* 0x04 */ u8* start;
+    /* 0x08 */ u32 size;
     /* 0x0C */ u8 cur;
     /* 0x0D */ u8 mask;
     /* 0x0E */ u8 _0E[2];
@@ -59,7 +70,7 @@ typedef struct HVQM4Work {
     /* 0x0000 */ HVQM4Plane plane[3];
     /* 0x00A8 */ HVQM4Tree trees[6];   // 0x808 bytes each, shared by groups of readers
     /* 0x30D8 */ HVQM4Reader reader[13];
-    /* 0x31DC */ u8* cursor[3][4]; // byte cursors for the block-code streams (16 bytes apart)
+    /* 0x31DC */ HVQM4Stream stream[3]; // raw byte streams for the block codes
     /* 0x320C */ HVQM4Reader mvReader[2]; // motion vector x / y streams
     /* 0x3234 */ HVQM4Reader tagReader[2]; // block-tag mode / run streams
     /* 0x325C */ u16 blockW;
@@ -118,11 +129,12 @@ typedef struct HVQM4PlaneCursor {
 
 extern void fn_800E2C18(u8* dst, s32 dstStride, u8* src, s32 srcStride, s32 xFrac, s32 yFrac);
 extern void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, s32 base, s32 blockStride, s32 k, s32 xFrac, s32 yFrac);
-extern s32 lbl_800E82D8[]; // 2x3 mode transition table
+// Mode transition table (2 x 3), indexed [bit * 3 + state].
+const s32 lbl_800E82D8[6] = { 1, 2, 0, 2, 0, 1 };
 extern s32 lbl_80328FA0[];
 
-extern s32 lbl_803CC3F8; // sign-extend leaf values
-extern s32 lbl_803CC3FC; // leaf value shift
+s32 lbl_803CC3FC; // leaf value shift
+s32 lbl_803CC3F8; // sign-extend leaf values
 
 // Decoder-wide lookup tables (0x80328DA0, .bss of another unit): saturate table at +0x000,
 // 16-step reciprocal table at +0x200 and 1/n table at +0x240.
@@ -161,6 +173,122 @@ extern u8 lbl_80328DA0[];
         }                                           \
         (out) = _tree->left[_node];                 \
     } while (0)
+
+// IMA ADPCM tables (HVQM4 stores its audio as 4-bit IMA ADPCM): step index adjustment and the
+// 89-entry step size table.
+s32 lbl_80117FE0[16] = { -1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8 };
+s32 lbl_80118020[89] = {
+    7,     8,     9,     10,    11,    12,    13,    14,    16,    17,    19,    21,    23,    25,
+    28,    31,    34,    37,    41,    45,    50,    55,    60,    66,    73,    80,    88,    97,
+    107,   118,   130,   143,   157,   173,   190,   209,   230,   253,   279,   307,   337,   371,
+    408,   449,   494,   544,   598,   658,   724,   796,   876,   963,   1060,  1166,  1282,  1411,
+    1552,  1707,  1878,  2066,  2272,  2499,  2749,  3024,  3327,  3660,  4026,  4428,  4871,  5358,
+    5894,  6484,  7132,  7845,  8630,  9493,  10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350,
+    22385, 24623, 27086, 29794, 32767,
+};
+
+// Per-channel decoder state (0x18 bytes).
+typedef struct HVQM4AudioState {
+    /* 0x00 */ u8* src;
+    /* 0x04 */ s16* dst;
+    /* 0x08 */ s16 sample;
+    /* 0x0A */ u8 phase;      // 1 = next nibble is the high one
+    /* 0x0B */ u8 index;
+    /* 0x0C */ u8 _0C[4];
+    /* 0x10 */ s16* ringStart;
+    /* 0x14 */ s16* ringEnd;
+} HVQM4AudioState;
+
+// Decodes `count` IMA ADPCM frames for `channels` channels into `dst` (a ring buffer);
+// mode 1 first reads the per-channel initial sample / step index header.
+void fn_800DFDD4(u8* src, s16* dst, u8 channels, u32 mode, u32 count, HVQM4AudioState* state) {
+    s32 diff[2];
+    s32 step[2];
+    s32 sample[2];
+    s32 index[2];
+    s32 high;
+    s32 i;
+
+    if (src == NULL) {
+        return;
+    }
+    if (mode == 1) {
+        for (i = 0; i < channels; i++) {
+            state[i].sample = (src[0] << 8) | (src[1] & 0x80);
+            state[i].index = src[1] & 0x7F;
+            src += 2;
+        }
+        for (i = channels - 1; i >= 0; i--) {
+            *dst++ = state[i].sample;
+            if (state[i].ringEnd != NULL && dst > state[i].ringEnd) {
+                dst = state[i].ringStart;
+            }
+        }
+        count--;
+    }
+    high = 1;
+    for (i = 0; i < channels; i++) {
+        sample[i] = state[i].sample;
+        index[i] = state[i].index;
+    }
+    do {
+        for (i = 0; i < channels; i++) {
+            s32 nibble;
+
+            if (high != 0) {
+                nibble = *src >> 4;
+            } else {
+                nibble = *src++ & 0xF;
+            }
+            step[i] = lbl_80118020[index[i]];
+            diff[i] = step[i] >> 3;
+            if (nibble & 1) {
+                diff[i] += step[i] >> 2;
+            }
+            if (nibble & 2) {
+                diff[i] += step[i] >> 1;
+            }
+            if (nibble & 4) {
+                diff[i] += step[i];
+            }
+            if (nibble & 8) {
+                diff[i] = -diff[i];
+            }
+            sample[i] += diff[i];
+            if (sample[i] > 0x7FFF) {
+                sample[i] = 0x7FFF;
+            } else if (sample[i] < -0x8000) {
+                sample[i] = -0x8000;
+            }
+            index[i] += lbl_80117FE0[nibble];
+            if (index[i] < 0) {
+                index[i] = 0;
+            } else if (index[i] > 0x58) {
+                index[i] = 0x58;
+            }
+            high ^= 1;
+        }
+        for (i = channels - 1; i >= 0; i--) {
+            if (channels == 2) {
+                *dst++ = sample[i];
+            } else {
+                dst[0] = sample[i];
+                dst[1] = sample[i];
+                dst += 2;
+            }
+            if (state[i].ringEnd != NULL && dst >= state[i].ringEnd) {
+                dst = state[i].ringStart;
+            }
+        }
+    } while (--count != 0);
+    for (i = 0; i < channels; i++) {
+        state[i].src = src;
+        state[i].phase = high;
+        state[i].dst = dst;
+        state[i].sample = sample[i];
+        state[i].index = index[i];
+    }
+}
 
 // Builds the saturation and reciprocal lookup tables.
 void fn_800E0488(void) {
@@ -512,7 +640,7 @@ void fn_800E156C(u8* dst, s32 stride, u8 base, u8 up, u8 down, u8 left, u8 right
 // Decodes one 4x4 motion-compensated block: reads a 16-bit block code, fetches the 16
 // reference pixels it addresses into `out`, and returns the scaled residual weight.
 s32 fn_800E1708(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
-    u8** cursor = &w->cursor[k][0];
+    u8** cursor = &w->stream[k].ptr;
     u16 code;
     u8* src;
     s32 colStep;
@@ -563,7 +691,7 @@ s32 fn_800E1708(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
 
 // Chroma variant of fn_800E1BB4: the reference samples are the high nibble of each byte.
 s32 fn_800E1BB4(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
-    u8** cursor = &w->cursor[k][0];
+    u8** cursor = &w->stream[k].ptr;
     u16 code;
     u8* src;
     s32 colStep;
@@ -669,7 +797,7 @@ void fn_800E2580(HVQM4Work* w, u8* dst, s32 stride, u8 base, u8 mode, s32 k) {
     s32 j;
 
     if (mode == 6) {
-        u8** cursor = &w->cursor[k][0];
+        u8** cursor = &w->stream[k].ptr;
 
         for (j = 0; j < 4; j++) {
             for (i = 0; i < 4; i++) {
@@ -1009,7 +1137,7 @@ void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
         u16* index = &plane->_10;
         s32* offset = &plane->_18;
         u8* src = cursor->ref + (y >> (plane->vShift + 1)) * plane->width + (x >> (plane->hShift + 1));
-        u8** stream = &w->cursor[i][0];
+        u8** stream = &w->stream[i].ptr;
         s32 j;
 
         for (j = 0; j < plane->scale; j++) {
@@ -1376,4 +1504,112 @@ void fn_800E4B90(HVQM4Seq* seq, HVQM4Work* buf) {
             row += plane->stride * 2;
         }
     }
+}
+
+static inline u32 readBE32(const u8* p) {
+    return (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
+}
+
+// Points `stream` at the data block stored at the given picture offset (size 0 = absent).
+#define SETUP_STREAM(stream, data, base, index)                \
+    do {                                                        \
+        u8* _block = (data) + (base) + readBE32((data) + 8 + (index) * 4); \
+        (stream)->size = readBE32(_block);                      \
+        if ((stream)->size != 0) {                              \
+            (stream)->start = _block + 4;                       \
+            (stream)->ptr = _block + 4;                         \
+        } else {                                                \
+            (stream)->start = NULL;                             \
+            (stream)->ptr = NULL;                               \
+        }                                                       \
+        (stream)->mask = 0;                                     \
+    } while (0)
+
+// Reads the Huffman tree of `reader` (empty when the stream is absent).
+#define READ_TREE(reader, signExtend, shiftBits)                \
+    do {                                                        \
+        HVQM4Tree* _t = (reader)->tree;                         \
+        lbl_803CC3F8 = (signExtend);                            \
+        lbl_803CC3FC = (shiftBits);                             \
+        _t->count = 0x100;                                      \
+        if ((reader)->size != 0) {                              \
+            _t->root = (s16)fn_800E0904(_t, (reader));          \
+        } else {                                                \
+            _t->root = 0;                                       \
+        }                                                       \
+    } while (0)
+
+// HVQM4DecodeIpic: decodes an intra picture into `out` (Y, U, V planes back to back).
+void fn_800E4FF4(HVQM4Seq* seq, u8* data, u8* out) {
+    HVQM4Work* w = seq->work;
+    s32 i;
+
+    w->shift = data[1];
+    SETUP_STREAM(&w->reader[9], data, 0x48, 0);
+    SETUP_STREAM(&w->reader[11], data, 0x48, 1);
+    SETUP_STREAM(&w->reader[10], data, 0x48, 2);
+    SETUP_STREAM(&w->reader[12], data, 0x48, 3);
+    SETUP_STREAM(&w->reader[0], data, 0x48, 4);
+    SETUP_STREAM(&w->reader[6], data, 0x48, 5);
+    SETUP_STREAM(&w->stream[0], data, 0x48, 6);
+    SETUP_STREAM(&w->reader[1], data, 0x48, 7);
+    SETUP_STREAM(&w->reader[7], data, 0x48, 8);
+    SETUP_STREAM(&w->stream[1], data, 0x48, 9);
+    SETUP_STREAM(&w->reader[2], data, 0x48, 10);
+    SETUP_STREAM(&w->reader[8], data, 0x48, 11);
+    SETUP_STREAM(&w->stream[2], data, 0x48, 12);
+    SETUP_STREAM(&w->reader[3], data, 0x48, 13);
+    SETUP_STREAM(&w->reader[4], data, 0x48, 14);
+    SETUP_STREAM(&w->reader[5], data, 0x48, 15);
+    READ_TREE(&w->reader[9], 0, 0);
+    READ_TREE(&w->reader[11], 0, 0);
+    READ_TREE(&w->reader[0], 1, data[0]);
+    READ_TREE(&w->reader[6], 0, 2);
+    w->escapeLow = 0x7F << data[0];
+    w->escapeHigh = -0x80 << data[0];
+    fn_800E0D60(w);
+    fn_800E10B4(w);
+    fn_800E11C8(w, (data[4] << 8) | data[5], (data[6] << 8) | data[7]);
+    for (i = 0; i < 3; i++) {
+        fn_800E2AB0(w, i, out);
+        out += w->plane[i].pixels;
+    }
+}
+
+// HVQM4DecodeBpic: decodes a bidirectionally predicted picture from two references.
+void fn_800E5940(HVQM4Seq* seq, u8* data, u8* outY, u8* outU, u8* outV) {
+    HVQM4Work* w = seq->work;
+
+    w->shift = data[1];
+    w->shift2 = data[0];
+    w->mvShiftX[0] = data[2];
+    w->mvShiftY[0] = data[3];
+    w->mvShiftX[1] = data[4];
+    w->mvShiftY[1] = data[5];
+    SETUP_STREAM(&w->reader[9], data, 0x4C, 0);
+    SETUP_STREAM(&w->reader[11], data, 0x4C, 1);
+    SETUP_STREAM(&w->reader[10], data, 0x4C, 2);
+    SETUP_STREAM(&w->reader[12], data, 0x4C, 3);
+    SETUP_STREAM(&w->reader[0], data, 0x4C, 4);
+    SETUP_STREAM(&w->reader[6], data, 0x4C, 5);
+    SETUP_STREAM(&w->stream[0], data, 0x4C, 6);
+    SETUP_STREAM(&w->reader[1], data, 0x4C, 7);
+    SETUP_STREAM(&w->reader[7], data, 0x4C, 8);
+    SETUP_STREAM(&w->stream[1], data, 0x4C, 9);
+    SETUP_STREAM(&w->reader[2], data, 0x4C, 10);
+    SETUP_STREAM(&w->reader[8], data, 0x4C, 11);
+    SETUP_STREAM(&w->stream[2], data, 0x4C, 12);
+    SETUP_STREAM(&w->mvReader[0], data, 0x4C, 13);
+    SETUP_STREAM(&w->mvReader[1], data, 0x4C, 14);
+    SETUP_STREAM(&w->tagReader[1], data, 0x4C, 15);
+    SETUP_STREAM(&w->tagReader[0], data, 0x4C, 16);
+    READ_TREE(&w->reader[9], 0, 0);
+    READ_TREE(&w->reader[11], 0, 0);
+    READ_TREE(&w->reader[0], 1, data[0]);
+    READ_TREE(&w->reader[6], 0, 2);
+    READ_TREE(&w->mvReader[0], 1, 0);
+    READ_TREE(&w->tagReader[1], 0, 0);
+    w->escapeLow = 0x7F << data[0];
+    w->escapeHigh = -0x80 << data[0];
+    fn_800E46D4(seq, outY, outU, outV);
 }
