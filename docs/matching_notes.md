@@ -6489,3 +6489,7 @@ Independent full-entry execution passed 21296 bounded fixtures and 1962916 instr
 ## `return x != -1` as BOOL is the subfic/addi/or/srwi 31 idiom
 
 First seen: `Unknown/File_0x80062764.c` (fn_80062794, 2026-11). A function returning `sndFXCheck(voice) != SND_ID_ERROR` (an unsigned compare against 0xFFFFFFFF) compiles to `subfic r4,r3,-1; addi r0,r3,1; or r0,r4,r0; srwi r3,r0,31` after the call. If the target shows that four-instruction run after a call and returns the result, write the comparison against the error sentinel directly and return it as `BOOL`; no temp or ternary is needed.
+
+## Uninitialised `.sbss` globals are laid out in REVERSE declaration order
+
+First seen: `Unknown/File_0x8006c3f0.c` (2026-11). objdiff scores every function 100% even when two adjacent `.sbss` words are swapped (it matches per symbol), but the Matching flip fails the sha1 check on main.dol. For `.sbss` words at 0x803CBD38 and 0x803CBD3C, declaring them in address order put the first at +4; declaring the higher address first fixed it. When a flip fails the sha check with all functions at 100%, compare the unit's section symbol offsets (`dtk elf info <obj>`) against symbols.txt.
