@@ -12,17 +12,93 @@
 #include "Unknown/File_0x800a7568.h"
 #include "Unknown/dvdsys.h"
 #include "static/UnknownHomes_Static.h"
+#include "game/match_setup/match_loading.h"
 
 // 0x800211F0-0x80021AA0: the sound-setup translation unit, one unit by its .data
 // order (docs/splits.md, 2026-11-21): the former File_0x80021308.c,
 // File_0x80021410.c and File_0x800219b4.c plus unowned functions that have no
 // C yet.
 
-extern SND_HOOKS lbl_803CB7D8;
-extern u8 lbl_80118740[0x40000];
-extern void* lbl_803CBC40;
-extern u32 lbl_800EFBC0[10];
-extern u8 audioFileTable[];
+void* fn_800213F8(u32 size);
+void fn_800213F4(void* addr);
+
+MatchFileDescriptor audioFileTable[48] = {
+    {0, 0x2B060, 0x07742000, 0x2B060},
+    {0, 0x415EA0, 0x0776D800, 0x415EA0},
+    {0, 0x103340, 0x07B83800, 0x103340},
+    {0, 0x29D520, 0x07C87000, 0x29D520},
+    {0, 0x1364E0, 0x07F24800, 0x1364E0},
+    {0, 0x2BB40, 0x0805B000, 0x2BB40},
+    {0, 0x28800, 0x08087000, 0x28800},
+    {0, 0x3DC00, 0x080AF800, 0x3DC00},
+    {0, 0x39DC0, 0x080ED800, 0x39DC0},
+    {0, 0x22260, 0x08127800, 0x22260},
+    {0, 0x1B180, 0x0814A000, 0x1B180},
+    {0, 0x21140, 0x08165800, 0x21140},
+    {0, 0x2E080, 0x08187000, 0x2E080},
+    {0, 0x29500, 0x081B5800, 0x29500},
+    {0, 0x2FEA0, 0x081DF000, 0x2FEA0},
+    {0, 0x2D360, 0x0820F000, 0x2D360},
+    {0, 0x39DC0, 0x0823C800, 0x39DC0},
+    {0, 0xF760, 0x08276800, 0xF760},
+    {0, 0x23EA0, 0x08286000, 0x23EA0},
+    {0, 0x26600, 0x082AA000, 0x26600},
+    {0, 0x1D8C0, 0x082D0800, 0x1D8C0},
+    {0, 0x21DE0, 0x082EE800, 0x21DE0},
+    {0, 0x35100, 0x08310800, 0x35100},
+    {0, 0x16F40, 0x08346000, 0x16F40},
+    {0, 0x246A0, 0x0835D000, 0x246A0},
+    {0, 0x13240, 0x08381800, 0x13240},
+    {0, 0x2CB20, 0x08395000, 0x2CB20},
+    {0, 0x20BE0, 0x083C2000, 0x20BE0},
+    {0, 0x1D020, 0x083E3000, 0x1D020},
+    {0, 0x190E0, 0x08400800, 0x190E0},
+    {0, 0x26280, 0x0841A000, 0x26280},
+    {0, 0x217A0, 0x08440800, 0x217A0},
+    {0, 0x1A000, 0x08462000, 0x1A000},
+    {0, 0x291C0, 0x0847C000, 0x291C0},
+    {0, 0x16BA0, 0x084A5800, 0x16BA0},
+    {0, 0x1A500, 0x084BC800, 0x1A500},
+    {0, 0x1A060, 0x084D7000, 0x1A060},
+    {0, 0x334600, 0x084F1800, 0x334600},
+    {0, 0x1B65E0, 0x08826000, 0x1B65E0},
+    {0, 0x47F20, 0x089DC800, 0x47F20},
+    {0, 0x353E0, 0x08A24800, 0x353E0},
+    {0, 0x20FA0, 0x08A5A000, 0x20FA0},
+    {0, 0x444E0, 0x08A7B000, 0x444E0},
+    {0, 0x145C0, 0x08ABF800, 0x145C0},
+    {0, 0x44CA0, 0x08AD4000, 0x44CA0},
+    {0, 0x10F6A0, 0x08B19000, 0x10F6A0},
+    {0, 0x1622E0, 0x08C28800, 0x1622E0},
+    {0, 0xEBF80, 0x08D8B000, 0xEBF80},
+};
+
+AudioFileDescriptors audioFileDescriptors = {
+    {0},
+    {0},
+    {0},
+    {0},
+    0,
+    0x7F,
+    0x7F,
+    {0x7F, 0x7F, 0x7F},
+    OS_SOUND_MODE_STEREO,
+    1,
+    TRUE,
+};
+
+u8 lbl_800EFBA4[0x10] = {0x46, 0x6E, 0x6E, 0x6E, 0x7F, 0x7F, 0x64, 0x64, 0x5A, 0x50, 0x64, 0x6E, 0x50};
+
+SndConfig lbl_800EFBB4 = {64, 48, 16, 1, 1, 0x800000};
+
+u32 lbl_800EFBC0[10] = {200000, 10000, 50000, 100000, 0, 80000, 127, 0, 120, 0};
+
+SND_HOOKS lbl_803CB7D8 = {fn_800213F8, fn_800213F4};
+
+u8 lbl_8015C740[0x21BE0];
+u8 lbl_80158740[0x4000];
+u8 lbl_80118740[0x40000];
+void* lbl_803CBC40;
 
 /* Header of a loaded audio group file: four offsets (relocated to pointers once loaded)
  * that sndPushGroup takes. */
@@ -99,11 +175,14 @@ void soundOrMusicRelated(void) {
                                  sndAuxCallbackChorus, &audioFileDescriptors.chorus, 0xFF, 0);
 }
 
-void fn_800213F4(void) {
+void fn_800213F4(void* addr) {
 }
 
-void fn_800213F8(u32 size) {
-    lbl_803CBC40 = (u8*)lbl_803CBC40 + ((size + 0x1F) & ~0x1F);
+void* fn_800213F8(u32 size) {
+    void* block = lbl_803CBC40;
+
+    lbl_803CBC40 = (u8*)block + ((size + 0x1F) & ~0x1F);
+    return block;
 }
 
 static inline BOOL popSoundGroup(void) {
@@ -154,12 +233,13 @@ void fn_80021650(void* src, void* dest, AudioGroupRequest* request);
 
 void fn_800215F8(AudioGroupRequest* request) {
     *(u16*)(request->status + 0x10) = 0;
-    fn_80022CB4(audioFileTable + request->fileIndex * 16, NULL, 1, 0, (void (*)(void*, void*, void*))fn_80021650, request);
+    fn_80022CB4(&audioFileTable[request->fileIndex], NULL, 1, 0, (void (*)(void*, void*, void*))fn_80021650, request);
 }
 
 void fn_80021650(void* src, void* dest, AudioGroupRequest* request) {
-    AudioGroupHeader** slot = (AudioGroupHeader**)&audioFileDescriptors.files[request->fileIndex];
+    AudioGroupHeader** slot = (AudioGroupHeader**)audioFileDescriptors.files;
 
+    slot += request->fileIndex;
     *++slot = dest;
     relocateAudioGroup(*slot);
     request->onLoaded(request);
@@ -182,17 +262,18 @@ void audioFileLoaderTask(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* it = (u8*)item;
     AudioGroupHeader* header;
+    AudioGroupHeader** slot;
 
     switch (it[0x18]) {
     case 0:
         if (it[0x19] == 1) {
             if (audioFileDescriptors._399[0] != 0) {
-                audioFileDescriptors.files[it[0x19] + 1] = ARAMTransfer(audioFileTable + it[0x19] * 16, 0, 3, 0xB44000);
+                audioFileDescriptors.files[it[0x19] + 1] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 3, 0xB44000);
             } else {
-                audioFileDescriptors.files[it[0x19] + 1] = ARAMTransfer(audioFileTable + it[0x19] * 16, 0, 1, 0);
+                audioFileDescriptors.files[it[0x19] + 1] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 1, 0);
             }
         } else {
-            audioFileDescriptors.files[it[0x19] + 1] = ARAMTransfer(audioFileTable + it[0x19] * 16, 0, 1, 0);
+            audioFileDescriptors.files[it[0x19] + 1] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 1, 0);
         }
         it[0x18] = 1;
         break;
@@ -210,8 +291,8 @@ void audioFileLoaderTask(void) {
         /* fall through */
     case 2:
         if ((*(s32 (**)(u8*))(it + 0x14))(it + 0x1A) == 0) {
-            header = audioFileDescriptors.files[it[0x19] + 1];
-            fn_800ACF78(header, (u8*)header->samples - (u8*)header);
+            slot = (AudioGroupHeader**)&audioFileDescriptors.files[it[0x19]];
+            fn_800ACF78(slot[1], (u8*)slot[1]->samples - (u8*)slot[1]);
             *(u16*)((u8*)item->currentDrawingItem + 0x10) = 1;
             removeCurrentDrawingItem();
         }
@@ -227,9 +308,6 @@ void fn_80021980(AudioGroupHeader* header) {
     relocateAudioGroup(header);
 }
 
-extern u8 lbl_80158740[0x4000];
-extern u8 lbl_8015C740[0x21BE0];
-extern u8 lbl_800EFBB4[0xC];
 
 void f_initSound(void) {
     u8 mode;
@@ -239,7 +317,7 @@ void f_initSound(void) {
     lbl_80158740[1] = 'N';
     lbl_80158740[2] = 'D';
     lbl_80158740[3] = '@';
-    initSound((SndConfig*)lbl_800EFBB4, NULL, lbl_8015C740, sizeof(lbl_8015C740));
+    initSound(&lbl_800EFBB4, NULL, lbl_8015C740, sizeof(lbl_8015C740));
     jukeboxStop();
     fn_800A648C();
     mode = OSGetSoundMode();
