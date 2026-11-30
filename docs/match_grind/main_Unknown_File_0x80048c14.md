@@ -1,13 +1,13 @@
 # main/Unknown/File_0x80048c14
 
-Status: in progress (first pass done; all six functions drafted)
+Status: in progress (second pass stopped by request after fn_80048C1C; fn_80048C28 still pending)
 
 Unit: 0% -> 95.64%.  .data, .bss, .sdata matched 100%; .sbss padded with a second word (see open questions).
 
 | Function | Target / ours size | Before | After | Status |
 |---|---|---|---|---|
 | fn_80048C14 | 8 / 8 | 0 | 100.00 | matched |
-| fn_80048C1C | 12 / 12 | 0 | 66.67 | pending |
+| fn_80048C1C | 12 / 12 | 0 | 100 | matched |
 | fn_80048C28 | 292 / 292 | 0 | 91.29 | pending |
 | fn_80048D4C | 180 / 180 | 0 | 100.00 | matched |
 | fn_80048E00 | 168 / 168 | 0 | 100.00 | matched |
@@ -28,6 +28,10 @@ What it is: the GX performance-counter overlay (debug; rep_0138 calls fn_80048C2
   next fn_80048C28: target uses a compare-and-decrement loop (`cmpwi r5,0; subi r5; subi r3; bne`) while ours becomes a ctr loop (mtctr/bdnz, lwzu); also r7/r31 register split for the GXReadPixMetric args.
   next fn_80048C1C: target keeps `lwz r0; cmplwi r0,0; blr`; ours emits `lwz` only with volatile (cmplwi disappears). Possibly a returned condition/inline from a larger function.
 - readability pass: done for the five matched functions (GXPerf0/GXPerf1/GX_VC_ALL enums and table initialisers named, METRIC_* constants).
+
+- [O2] fn_80048C1C (66.67%: target `lwz; cmplwi; blr`): an empty `if (x != 0) {}` / `if (x) {}`, a discarded ternary, `while (x) break;` all 66.67; returning the comparison 11.67; a non-volatile read in the if 33.33; `if (lbl_803CBCE8[0] == 0) { return; }` with nothing after it -> 100% (kept; same behaviour: one volatile read, no effect -- the body after the guard was presumably compiled out).
+  readability pass: done.
+- next (resume here): fn_80048C28 (91.29%), not attempted this session; see the S1 notes above (counted-down min/max loop compiled as ctr loop in ours; GXReadPixMetric argument registers).
 
 ## Open questions
 - lbl_803CBCE8 is 8 bytes in the target (sbss) but only one word is used; modelled as `volatile u32[2]`.
