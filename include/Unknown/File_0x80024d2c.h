@@ -5,7 +5,8 @@
 
 typedef struct ActorBindSubTarget {
     /* 0x00 */ u32 value;
-    /* 0x04 */ u8 unk04[0xC];
+    /* 0x04 */ u16 size;
+    /* 0x06 */ u8 unk06[0xA];
 } ActorBindSubTarget; // size 0x10
 
 typedef struct ActorBindTargets {
@@ -23,7 +24,8 @@ typedef struct ActorBindEntry {
 typedef struct ActorBindNode {
     /* 0x00 */ u8 unk00[0x30];
     /* 0x30 */ u32 value;
-    /* 0x34 */ u8 unk34[0x10];
+    /* 0x34 */ u8 unk34[0xE];
+    /* 0x42 */ u16 size;
 } ActorBindNode; // size 0x44
 
 typedef struct ActorBindExtra {
@@ -124,8 +126,8 @@ typedef struct ActRelatedCtl {
     /*0x00*/ f32 f00;
     /*0x04*/ f32 f04;
     /*0x08*/ s16 s08;
-    /*0x0A*/ s16 s0A;
-    /*0x0C*/ s16 s0C;
+    /*0x0A*/ u16 s0A;
+    /*0x0C*/ u16 s0C;
     /*0x0E*/ s16 s0E;
     /*0x10*/ u8 b10;
     /*0x11*/ u8 flagHi : 1;
@@ -148,6 +150,64 @@ typedef struct ActRelatedEffect {
     /*0x58*/ s8 cur;
     /*0x59*/ u8 flag59;
 } ActRelatedEffect;
+
+/* One keyframe of an ActRelatedDesc track: 12-bit time, flags, blend weight
+ * (0..255) and the key data slot to use. */
+typedef struct ActRelatedKey {
+    /* 0x00 */ u16 hasWeight : 1;
+    /* 0x00 */ u16 hold : 1;
+    /* 0x00 */ u16 override : 1;
+    /* 0x00 */ u16 unk0 : 1;
+    /* 0x00 */ u16 time : 12;
+    /* 0x02 */ u8 weight;
+    /* 0x03 */ u8 slot;
+} ActRelatedKey;
+
+/* A run of elements [start, start + count) in a morph target buffer; a list
+ * ends at count == 0. */
+typedef struct ActMorphSpan {
+    /* 0x00 */ u16 start;
+    /* 0x02 */ u16 count;
+} ActMorphSpan;
+
+/* One morph record: per-key source data for the spans it covers. */
+typedef struct ActMorphRecord {
+    /* 0x00 */ u8 unk00[4];
+    /* 0x04 */ u8 id;
+    /* 0x05 */ u8 gated : 1;
+    /* 0x05 */ u8 kind : 7;
+    /* 0x06 */ u8 comps;        // components per element
+    /* 0x07 */ u8 elemSize;     // bytes per component
+    /* 0x08 */ ActMorphSpan* spans;
+    /* 0x0C */ void* keyData[1]; // one source buffer per key slot
+} ActMorphRecord;
+
+typedef struct ActMorphGroup {
+    /* 0x00 */ u16 unk00;
+    /* 0x02 */ u16 recordCount;
+    /* 0x04 */ u32 recordStride;
+    /* 0x08 */ ActMorphRecord* records;
+} ActMorphGroup; // size 0xC
+
+/* Destination of a record: the actor's vertex/normal/colour/... buffer. */
+typedef struct ActMorphEntry {
+    /* 0x00 */ u16 index;
+    /* 0x02 */ u8 select : 1;   // which of buf[] is written
+    /* 0x02 */ u8 kind : 7;     // 0 node, 1 a, 2 d, 3 b, 4..7 c[kind - 4]
+    /* 0x03 */ u8 hi : 4;
+    /* 0x03 */ u8 lo : 4;
+    /* 0x04 */ u8 unk04[4];
+    /* 0x08 */ void* buf[2];
+} ActMorphEntry; // size 0x10
+
+typedef struct ActMorphSet {
+    /* 0x00 */ u16 unk00;
+    /* 0x02 */ u16 groupCount;
+    /* 0x04 */ u16 entryCount;
+    /* 0x06 */ u16 unk06;
+    /* 0x08 */ ActMorphGroup* groups;
+    /* 0x0C */ ActMorphEntry* entries;
+} ActMorphSet;
 
 void adjustInternalPointers(void* file);
 void actorRelated(void* effect, int arg1, int arg2);
