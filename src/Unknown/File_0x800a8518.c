@@ -39,19 +39,19 @@ enum {
     JUKEBOX_STATE_BUSY,
 };
 
-u32 lbl_803CC128;
-u32 lbl_803CC12C;
-u32 lbl_803CC130;
-u8 lbl_803CC134;
-u8 lbl_803CC135;
-u32 lbl_803CC138;
-s32 lbl_803CC13C;
-u32 lbl_803CC140;
-volatile u32 lbl_803CC144;
-volatile u32 lbl_803CC148;
-LoadFileNode* lbl_803CC14C;
-LoadFileNode* jukeboxQueueHead;
 LoadFileNode* lbl_803CC154;
+LoadFileNode* jukeboxQueueHead;
+LoadFileNode* lbl_803CC14C;
+volatile u32 lbl_803CC148;
+volatile u32 lbl_803CC144;
+volatile u32 lbl_803CC140;
+volatile s32 lbl_803CC13C;
+u32 lbl_803CC138;
+u8 lbl_803CC135;
+u8 lbl_803CC134;
+u32 lbl_803CC130;
+volatile u32 lbl_803CC12C;
+u32 lbl_803CC128;
 extern DVDCommandBlock lbl_802EF140;
 extern DVDCommandBlock lbl_802EF170;
 extern DVDCommandBlock lbl_802EF1A0;
@@ -154,8 +154,8 @@ u16 fn_800A8864(void) {
 }
 
 void fn_800A8878(u8 left, u8 right) {
-    lbl_803CC135 = left;
-    lbl_803CC134 = right;
+    *(volatile u8*)&lbl_803CC135 = left;
+    *(volatile u8*)&lbl_803CC134 = right;
     if (lbl_803CC148 == JUKEBOX_STATE_PLAYING) {
         AISetStreamVolLeft(left);
         AISetStreamVolRight(right);
@@ -177,10 +177,7 @@ u32 fn_800A88D0(void) {
 void fn_800A88D8(u32 cmd) {
     LoadFileNode* node;
 
-    if (lbl_803CC148 == cmd) {
-        return;
-    }
-    if (lbl_803CC148 == JUKEBOX_STATE_BUSY) {
+    if (lbl_803CC148 == cmd || lbl_803CC148 == JUKEBOX_STATE_BUSY) {
         return;
     }
     switch (cmd) {
@@ -372,8 +369,8 @@ s32 LoadFile(char** path, LoadFileNode* node, u32 flags, LoadFileCallback callba
 }
 
 s32 fn_800A8E30(char** path, LoadFileNode* node, u32 flags, LoadFileCallback callback) {
-    s32 savedEntryNum;
     BOOL startStream = FALSE;
+    s32 savedEntryNum;
     BOOL enabled;
 
     savedEntryNum = lbl_803C6CF8.entryNum;
@@ -419,7 +416,7 @@ s32 fn_800A8E30(char** path, LoadFileNode* node, u32 flags, LoadFileCallback cal
 
 void jukeboxStop(void) {
     lbl_803CC148 = JUKEBOX_STATE_STOPPED;
-    lbl_803CC140 = 0;
+    lbl_803CC140 = JUKEBOX_MODE_STOP_AT_END;
     lbl_803CC13C = 0;
     lbl_803CC138 = 0x2EE0;
     lbl_803CC135 = 0xFF;
@@ -513,7 +510,7 @@ void fn_800A91B0(s32 result, DVDCommandBlock* block) {
         }
         lbl_803CC148 = JUKEBOX_STATE_BUSY;
         switch (lbl_803CC140) {
-        case 0:
+        case JUKEBOX_MODE_STOP_AT_END:
             node = lbl_803CC154;
             if (node != NULL) {
                 if (node->next != NULL) {
@@ -531,7 +528,7 @@ void fn_800A91B0(s32 result, DVDCommandBlock* block) {
                 }
             }
             break;
-        case 1:
+        case JUKEBOX_MODE_LOOP_LIST:
             node = lbl_803CC154;
             if (node != NULL) {
                 if (node->next != NULL) {
@@ -549,7 +546,7 @@ void fn_800A91B0(s32 result, DVDCommandBlock* block) {
                 }
             }
             break;
-        case 2:
+        case JUKEBOX_MODE_REPEAT_TRACK:
             if (lbl_803CC154 != NULL) {
                 AISetStreamVolLeft(0);
                 AISetStreamVolRight(0);
