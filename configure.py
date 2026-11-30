@@ -692,7 +692,7 @@ config.libs = [
             Object(Matching, "Unknown/File_0x80062578.c"),
             Object(NonMatching, "Unknown/File_0x800625a4.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/File_0x80062674.c"),
-            Object(NonMatching, "Unknown/File_0x80062764.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "Unknown/File_0x80062764.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/File_0x8006295c.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "Unknown/File_0x80062be4.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "Unknown/File_0x80063028.c", extra_cflags=["-cpp_exceptions on"]),
