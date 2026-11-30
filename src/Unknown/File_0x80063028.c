@@ -33,6 +33,52 @@ typedef struct BoneXform {
 
 /* Composes `out` from the bone, optionally pre-rotating by PI about the axes in `flipAxes`
  * (bit 0 X, bit 1 Y, bit 2 Z). The translation lives in a matrix of its own. */
+static inline void eulerToMatrix(Mtx m, Vec* euler, Mtx out) {
+    f32 angle;
+    f32 s;
+    f32 c;
+
+    if (0.0f != euler->x) {
+        angle = DEG_TO_RAD * euler->x;
+        s = (f32)sin(angle);
+        c = (f32)cos(angle);
+        m[0][0] = 1.0f;
+        m[0][1] = 0.0f;
+        m[0][2] = 0.0f;
+        m[0][3] = 0.0f;
+        m[1][0] = 0.0f;
+        m[1][1] = c;
+        m[1][2] = -s;
+        m[1][3] = 0.0f;
+        m[2][0] = 0.0f;
+        m[2][1] = s;
+        m[2][2] = c;
+        m[2][3] = 0.0f;
+    }
+    if (0.0f != euler->y) {
+        angle = DEG_TO_RAD * euler->y;
+        s = (f32)sin(angle);
+        c = (f32)cos(angle);
+        m[0][0] = c;
+        m[0][1] = m[2][1] * s;
+        m[0][2] = m[2][2] * s;
+        m[2][0] = -s;
+        m[2][1] = m[2][1] * c;
+        m[2][2] = m[2][2] * c;
+    }
+    if (0.0f != euler->z) {
+        angle = DEG_TO_RAD * euler->z;
+        s = (f32)sin(angle);
+        c = (f32)cos(angle);
+        m[1][0] = m[0][0] * s;
+        m[0][0] = m[0][0] * c;
+        m[1][1] = m[0][1] * s + m[1][1] * c;
+        m[0][1] = m[0][1] * c - m[1][1] * s;
+        m[1][2] = m[0][2] * s + m[1][2] * c;
+        m[0][2] = m[0][2] * c - out[1][2] * s;
+    }
+}
+
 void fn_80063028(BoneXform* bone, Mtx out, u32 flipAxes) {
     Mtx transM;
     Mtx rotM;
@@ -42,9 +88,6 @@ void fn_80063028(BoneXform* bone, Mtx out, u32 flipAxes) {
     Mtx acc;
     Mtx mirror;
     Mtx flip;
-    f32 angle;
-    f32 s;
-    f32 c;
 
     if (bone->flags & BONE_MATRIX) {
         PSMTXCopy(bone->u.matrix, out);
@@ -72,45 +115,7 @@ void fn_80063028(BoneXform* bone, Mtx out, u32 flipAxes) {
     if (bone->flags & BONE_QUAT) {
         PSMTXQuat(rotM, &bone->u.parts.rot.quat);
     } else if (bone->flags & BONE_EULER) {
-        if (0.0f != bone->u.parts.rot.euler.x) {
-            angle = DEG_TO_RAD * bone->u.parts.rot.euler.x;
-            s = (f32)sin(angle);
-            c = (f32)cos(angle);
-            rotM[0][1] = 0.0f;
-            rotM[0][0] = 1.0f;
-            rotM[0][2] = 0.0f;
-            rotM[0][3] = 0.0f;
-            rotM[1][0] = 0.0f;
-            rotM[1][1] = c;
-            rotM[1][2] = -s;
-            rotM[1][3] = 0.0f;
-            rotM[2][0] = 0.0f;
-            rotM[2][1] = s;
-            rotM[2][2] = c;
-            rotM[2][3] = 0.0f;
-        }
-        if (0.0f != bone->u.parts.rot.euler.y) {
-            angle = DEG_TO_RAD * bone->u.parts.rot.euler.y;
-            s = (f32)sin(angle);
-            c = (f32)cos(angle);
-            rotM[0][0] = c;
-            rotM[0][1] = rotM[2][1] * s;
-            rotM[0][2] = rotM[2][2] * s;
-            rotM[2][0] = -s;
-            rotM[2][1] = rotM[2][1] * c;
-            rotM[2][2] = rotM[2][2] * c;
-        }
-        if (0.0f != bone->u.parts.rot.euler.z) {
-            angle = DEG_TO_RAD * bone->u.parts.rot.euler.z;
-            s = (f32)sin(angle);
-            c = (f32)cos(angle);
-            rotM[1][0] = rotM[0][0] * s;
-            rotM[0][0] = rotM[0][0] * c;
-            rotM[1][1] = rotM[0][1] * s + rotM[1][1] * c;
-            rotM[0][1] = rotM[0][1] * c - rotM[1][1] * s;
-            rotM[1][2] = rotM[0][2] * s + rotM[1][2] * c;
-            rotM[0][2] = rotM[0][2] * c - out[1][2] * s;
-        }
+        eulerToMatrix(rotM, &bone->u.parts.rot.euler, out);
     }
 
     if (bone->flags & BONE_SCALE) {
@@ -147,9 +152,6 @@ void fn_800633AC(BoneXform* bone, Mtx out, u32 flipAxes) {
     Mtx acc;
     Mtx mirror;
     Mtx flip;
-    f32 angle;
-    f32 s;
-    f32 c;
 
     if (bone->flags & BONE_MATRIX) {
         PSMTXCopy(bone->u.matrix, out);
@@ -176,45 +178,7 @@ void fn_800633AC(BoneXform* bone, Mtx out, u32 flipAxes) {
     if (bone->flags & BONE_QUAT) {
         PSMTXQuat(rotM, &bone->u.parts.rot.quat);
     } else if (bone->flags & BONE_EULER) {
-        if (0.0f != bone->u.parts.rot.euler.x) {
-            angle = DEG_TO_RAD * bone->u.parts.rot.euler.x;
-            s = (f32)sin(angle);
-            c = (f32)cos(angle);
-            rotM[0][1] = 0.0f;
-            rotM[0][0] = 1.0f;
-            rotM[0][2] = 0.0f;
-            rotM[0][3] = 0.0f;
-            rotM[1][0] = 0.0f;
-            rotM[1][1] = c;
-            rotM[1][2] = -s;
-            rotM[1][3] = 0.0f;
-            rotM[2][0] = 0.0f;
-            rotM[2][1] = s;
-            rotM[2][2] = c;
-            rotM[2][3] = 0.0f;
-        }
-        if (0.0f != bone->u.parts.rot.euler.y) {
-            angle = DEG_TO_RAD * bone->u.parts.rot.euler.y;
-            s = (f32)sin(angle);
-            c = (f32)cos(angle);
-            rotM[0][0] = c;
-            rotM[0][1] = rotM[2][1] * s;
-            rotM[0][2] = rotM[2][2] * s;
-            rotM[2][0] = -s;
-            rotM[2][1] = rotM[2][1] * c;
-            rotM[2][2] = rotM[2][2] * c;
-        }
-        if (0.0f != bone->u.parts.rot.euler.z) {
-            angle = DEG_TO_RAD * bone->u.parts.rot.euler.z;
-            s = (f32)sin(angle);
-            c = (f32)cos(angle);
-            rotM[1][0] = rotM[0][0] * s;
-            rotM[0][0] = rotM[0][0] * c;
-            rotM[1][1] = rotM[0][1] * s + rotM[1][1] * c;
-            rotM[0][1] = rotM[0][1] * c - rotM[1][1] * s;
-            rotM[1][2] = rotM[0][2] * s + rotM[1][2] * c;
-            rotM[0][2] = rotM[0][2] * c - out[1][2] * s;
-        }
+        eulerToMatrix(rotM, &bone->u.parts.rot.euler, out);
     }
 
     if (bone->flags & BONE_SCALE) {

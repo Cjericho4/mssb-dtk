@@ -25,5 +25,14 @@
   "from": 99.706,
   "to": 100.0,
   "desc": "order sp,cy,yaw,pitch,reach"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:fv+gs",
+  "unit": "main/Unknown/File_0x8003a37c",
+  "function": "fn_8003A550",
+  "from": 97.885,
+  "to": 98.526,
+  "desc": "order table,slotDir,head,slot,z"
  }
 ]
