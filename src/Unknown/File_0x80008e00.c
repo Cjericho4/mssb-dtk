@@ -1,20 +1,12 @@
 #include "Unknown/File_0x80008fd0.h"
 #include "Unknown/File_0x80009180.h"
 #include "Unknown/graphic.h"
+#include "Unknown/File_0x800b0a14.h"
+#include "Unknown/File_0x80035168.h"
 
 // 0x80008E00-0x800096DC: one translation unit by its .sbss (docs/splits.md,
 // 2026-11-21): main, the former File_0x80008fd0.c (PostRetraceCallback) and
 // the unowned fn_80008E00 ... fn_80009144, which have no C yet.
-
-extern s32 OSGetResetButtonState(void);
-extern s32 lbl_803CBBAC;
-extern u8 lbl_803CBBC2;
-
-void PostRetraceCallback(u32 retraceCount) {
-    if (OSGetResetButtonState() && lbl_803CBBAC != 0) {
-        lbl_803CBBC2 = 1;
-    }
-}
 
 extern void fn_800BEC30(s32 a);
 extern void somethingSetTexturePointer(void);
@@ -48,7 +40,6 @@ extern void fn_8001E784(void);
 extern void fn_800A9520(void);
 extern s32 fn_80021188(void (*fn)(void));
 extern s32 fn_800211BC(void (*fn)(void));
-extern void fn_80008E08(void);
 extern u32 fn_800AD490(void *p);
 extern void fn_800AD914(void *p);
 extern void fn_800AD95C(void *p, u8 b);
@@ -86,6 +77,113 @@ extern s32 lbl_803CBBB0;
 extern void *lbl_803CBBBC;
 extern void (*lbl_803CBBB8)(void);
 extern u32 lbl_803CD300;
+
+extern s32 OSGetResetButtonState(void);
+extern s32 lbl_803CBBAC;
+extern u8 lbl_803CBBC2;
+
+extern void fn_8001D2D4(void);
+
+void fn_80008E00(void (*callback)(void)) {
+    lbl_803CBBB8 = callback;
+}
+
+// Latches the selected-scene mode (lbl_803CBBA0/lbl_803CBBA4) from the scene id.
+static inline void updateSceneMode(void) {
+    s8 v = lbl_803C6CF8[0x722];
+
+    switch (v) {
+    case 0:
+        lbl_803CBBA4 = 0;
+        break;
+    case -1:
+    case 4:
+    case 5:
+    case 6:
+    case 11:
+        lbl_803CBBA0 = v;
+        lbl_803CBBA4 = 1;
+        break;
+    }
+}
+
+// Mode update plus the reset-combo counters; returns nonzero when main should leave its loop.
+s32 fn_80008E08(void) {
+    u8 cur;
+
+    updateSceneMode();
+    cur = lbl_803CBBA4;
+    if (lbl_803CBBAC != 0) {
+        if ((*(u16*)AtBat_ButtonInput1 & 0x1600) != 0x1600) {
+            if (lbl_80366158[0x20] == 0 || lbl_80366158[0x23] == 0) {
+                if (lbl_803CBBB4 >= 5) {
+                    lbl_80366158[0x23] = 1;
+                }
+            }
+            lbl_803CBBB0 = 0;
+            lbl_803CBBB4 = lbl_803CBBB4 + 1;
+        } else {
+            if (lbl_80366158[0x20] != 0 && lbl_80366158[0x23] != 0) {
+                lbl_803CBBB4 = 0;
+                lbl_803CBBB0 = lbl_803CBBB0 + 1;
+            }
+        }
+        if ((u32)lbl_803CBBB0 >= 0x1E) {
+            lbl_803CBBC1 = 1;
+        }
+    }
+
+    if (lbl_80366158[0x21] != 0) {
+        return 1;
+    }
+    if (lbl_803CBBC2 != 0 || lbl_803CBBC1 != 0) {
+        if (OSGetResetButtonState() == 0 && !(cur != 0 && (s8)lbl_803C6CF8[0x722] == -1)) {
+            if (lbl_80366158[0x20] != 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+
+void PostRetraceCallback(u32 retraceCount) {
+    if (OSGetResetButtonState() && lbl_803CBBAC != 0) {
+        lbl_803CBBC2 = 1;
+    }
+}
+
+void fn_8000900C(void) {
+    lbl_803CBBAC = 1;
+}
+
+void* fn_80009018(void* p) {
+    void* old = lbl_803CBBBC;
+
+    lbl_803CBBBC = p;
+    return old;
+}
+
+u8 fn_80009028(void) {
+    updateSceneMode();
+    return lbl_803CBBA4;
+}
+
+void fn_80009094(void) {
+    maybeProcessUIUpdates();
+}
+
+void fn_800090B4(void) {
+    updateSceneMode();
+    if (lbl_803CBBA4 != 1) {
+        fn_8001D2D4();
+    }
+}
+
+void fn_80009144(void) {
+    insertGraphicDrawingFunction(fn_800090B4, 0x6000);
+    insertGraphicDrawingFunction(fn_80009094, 0x7000);
+}
 
 void main(void) {
     u32 mode = 0;
@@ -140,21 +238,15 @@ void main(void) {
         fn_800A9520();
         fn_800A7D7C((DrawCallbackNode *)(lbl_801181A0 + (drawStadiumRelated << 6)), 0x10);
 
-        v = (s8)lbl_803C6CF8[0x722];
-        if (v == 0) {
-            lbl_803CBBA4 = 0;
-        } else if (v == -1 || v == 4 || v == 5 || v == 6 || v == 11) {
-            lbl_803CBBA0 = v;
-            lbl_803CBBA4 = 1;
-        }
+        updateSceneMode();
 
         cur = lbl_803CBBA4;
         if (mode != cur) {
             if (cur == 0) {
-                ret = fn_80021188(fn_80008E08);
+                ret = fn_80021188((void (*)(void))fn_80008E08);
                 lbl_803CBBA8 = 0;
             } else {
-                ret = fn_800211BC(fn_80008E08);
+                ret = fn_800211BC((void (*)(void))fn_80008E08);
                 lbl_803CBBA8 = 1;
             }
             if (ret != 0) {
@@ -208,12 +300,7 @@ void main(void) {
         v = lbl_803CBBAC;
         lbl_803CBBB8 = NULL;
         if (v != 0) {
-            if ((*(u16 *)AtBat_ButtonInput1 & 0x1600) == 0x1600) {
-                if (lbl_80366158[0x20] != 0 && lbl_80366158[0x23] != 0) {
-                    lbl_803CBBB4 = 0;
-                    lbl_803CBBB0 = lbl_803CBBB0 + 1;
-                }
-            } else {
+            if ((*(u16 *)AtBat_ButtonInput1 & 0x1600) != 0x1600) {
                 if (lbl_80366158[0x20] == 0 || lbl_80366158[0x23] == 0) {
                     if (lbl_803CBBB4 >= 5) {
                         lbl_80366158[0x23] = 1;
@@ -221,6 +308,11 @@ void main(void) {
                 }
                 lbl_803CBBB0 = 0;
                 lbl_803CBBB4 = lbl_803CBBB4 + 1;
+            } else {
+                if (lbl_80366158[0x20] != 0 && lbl_80366158[0x23] != 0) {
+                    lbl_803CBBB4 = 0;
+                    lbl_803CBBB0 = lbl_803CBBB0 + 1;
+                }
             }
             if ((u32)lbl_803CBBB0 >= 0x1E) {
                 lbl_803CBBC1 = 1;
