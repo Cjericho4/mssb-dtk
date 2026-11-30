@@ -3630,7 +3630,7 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 1;
             continue;
         case 96:
-            if (lbl_8037169C._12[1] != 0) {
+            if (lbl_8037169C.covered != 0) {
                 ctx->_0000 += 1;
             }
             break;

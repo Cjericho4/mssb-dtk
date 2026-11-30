@@ -1850,7 +1850,7 @@ void cssLoadingScreenRelated(void) {
 
 // .text:0x000086EC size:0x94 mapped:0x80647780
 void fn_2_86EC(void) {
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_8037169C._12[0] == 0) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_8037169C.done == 0) {
         challenge_setTransitionScreenCharacterPortrait(10, (s8)lbl_2_data_3CE0[g_Challenge.opponentCaptain]);
     }
     cssLoadingScreenRelated();
@@ -4533,7 +4533,7 @@ void teamSelectScreenMain(void) {
         fn_2_86EC();
         break;
     case 2:
-        if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? lbl_8037169C._12[0] : 1) != 0) {
+        if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? lbl_8037169C.done : 1) != 0) {
             characterSelectScreenControlable();
         }
         break;

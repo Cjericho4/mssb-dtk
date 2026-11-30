@@ -1074,7 +1074,7 @@ void fn_2_52690(void) {
         break;
     }
     case 10:
-        if (B33(0x19) != 1 && lbl_8037169C._12[1] != 0) {
+        if (B33(0x19) != 1 && lbl_8037169C.covered != 0) {
             lbl_2_bss_9E08 = 0xB;
         }
         break;
@@ -1114,7 +1114,7 @@ void fn_2_52690(void) {
         fn_2_52690_finish();
         break;
     case 14:
-        if (B33(0x19) != 1 && lbl_8037169C._12[1] != 0) {
+        if (B33(0x19) != 1 && lbl_8037169C.covered != 0) {
             lbl_2_bss_9E08 = 0xD;
         }
         break;
