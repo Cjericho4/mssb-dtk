@@ -154,7 +154,7 @@ void PostRetraceCallback(u32 retraceCount) {
 }
 
 void fn_8000900C(void) {
-    lbl_803CBBAC = 1;
+    lbl_803CBBAC = TRUE;
 }
 
 void* fn_80009018(void* p) {
