@@ -12,9 +12,9 @@ typedef struct ParticleBurstParams {
     /* 0x08 */ s32 count;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
-    /* 0x14 */ u8 unk14[0x2C];
+    /* 0x14 */ s32 unk14[11];
     /* 0x40 */ u32 color;       // RGBA
-    /* 0x44 */ u8 _44[0xC];
+    /* 0x44 */ s32 _44[3];
 } ParticleBurstParams; // size 0x50
 
 extern ParticleBurstParams* lbl_803CB860;

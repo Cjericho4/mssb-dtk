@@ -16,9 +16,7 @@
 #include "Dolphin/GX/GXPixel.h"
 
 // .text 0x80069B68-0x8006C0D0: one translation unit by its literal pool (docs/splits.md,
-// 2026-11-20). The title / boot-sequence scenes. Only the small functions have C yet;
-// fn_80069BDC, fn_8006A194, fn_8006A500, fn_8006A824, fn_8006AC24, fn_8006AF9C, fn_8006B230,
-// fn_8006B78C, fn_8006BB60 and fn_8006BE00 link from the original asm.
+// 2026-11-20). The title / boot-sequence scenes.
 
 extern u8 titleScreenTexturesFileDescriptor[];
 extern UIRecordDescriptor lbl_80109378[];
@@ -37,11 +35,11 @@ void fn_8000900C(void);
 void fn_80008E00(void (*func)(void));
 void fn_800A7F10(void);
 void fn_8006AC24(void* rec);
-void fn_80069BDC(u32 a, u32 b, u32 c, f32 alphaA, f32 alphaB);
-void fn_80069BDC(u32 a, u32 b, u32 c, f32 alphaA, f32 alphaB) {
+void fn_80069BDC(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB);
+void fn_80069BDC(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB) {
     const struct _GXRenderModeObj* rm = &lbl_80109250;
-    u8 ca;
-    u8 cb;
+    f32 ca;
+    f32 cb;
 
     GXSetDispCopySrc(0, 0, ((u16*)rm)[2], ((u16*)rm)[3]);
     GXSetDispCopyDst(((u16*)rm)[2], ((u16*)rm)[3]);
@@ -76,7 +74,7 @@ void fn_80069BDC(u32 a, u32 b, u32 c, f32 alphaA, f32 alphaB) {
     GXSetTevAlphaOp(1, 0, 0, 0, 1, 0);
     GXSetNumTevStages(2);
     GXBegin(0x80, 0, 4);
-    ca = (u8)(255.0f * alphaA);
+    ca = 255.0f * alphaA;
     GXPosition3s16(0, 0, 0);
     GXColor1u32(0);
     GXColor4u8(ca, ca, ca, 0xFF);
@@ -95,7 +93,7 @@ void fn_80069BDC(u32 a, u32 b, u32 c, f32 alphaA, f32 alphaB) {
     GXTexCoord2s8(0, 1);
     GXSetTevOrder(1, 0, 1, 5);
     GXBegin(0x80, 0, 4);
-    cb = (u8)(255.0f * alphaB);
+    cb = 255.0f * alphaB;
     GXPosition3s16(0, 0x167, 0);
     GXColor1u32(0);
     GXColor4u8(cb, cb, cb, 0xFF);
@@ -122,7 +120,7 @@ void* _OSAllocFromHeap(s32 alignment, s32 size);
 void fn_800ADC40(void* a, void* b);
 BOOL fn_800ADB04(void* src, void* dec, u8 a, u8 b);
 void fn_80009018(void* arg);
-u8 fn_800ADAFC(void);
+BOOL fn_800ADAFC(void);
 u32 fn_800AD6BC(void* dec);
 void fn_800AD500(void* dec, u8* base);
 void fn_800AD95C(void* dec, u8 flag);
@@ -218,7 +216,7 @@ void fn_8006C088(BOOL widescreen) {
 
 void fn_8006A194(u32 a, u32 b, f32 alpha) {
     const struct _GXRenderModeObj* rm = &lbl_80109250;
-    u8 c;
+    f32 c;
 
     GXSetDispCopySrc(0, 0, ((u16*)rm)[2], ((u16*)rm)[3]);
     GXSetDispCopyDst(((u16*)rm)[2], ((u16*)rm)[3]);
@@ -244,7 +242,7 @@ void fn_8006A194(u32 a, u32 b, f32 alpha) {
     GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
     GXSetNumTevStages(1);
     GXBegin(0x80, 0, 4);
-    c = (u8)(255.0f * alpha);
+    c = 255.0f * alpha;
     GXPosition3s16(0xBD, 0x96, 0);
     GXColor4u8(c, c, c, 0xFF);
     GXTexCoord2s8(0, 0);
@@ -261,17 +259,16 @@ void fn_8006A194(u32 a, u32 b, f32 alpha) {
 
 void fn_8006A500(u32 a, u32 b, f32 alpha) {
     const struct _GXRenderModeObj* rm = &lbl_80109250;
-    u8* tex = (u8*)(a + b * 0x20);
     s32 halfW;
     s32 halfH;
-    u8 c;
+    f32 c;
 
     GXSetDispCopySrc(0, 0, ((u16*)rm)[2], ((u16*)rm)[3]);
     GXSetDispCopyDst(((u16*)rm)[2], ((u16*)rm)[3]);
     GXSetDispCopyYScale((f32)((u16*)rm)[4] / (f32)((u16*)rm)[3]);
     GXSetScissor(0, 0, 0x260, 0x1C0);
     GXSetViewport(0.0f, 0.0f, 608.0f, 448.0f, -1.0f, 1.0f);
-    SetDisplayStateTexture((TextureBody*)(tex + 4), 0, 0);
+    SetDisplayStateTexture((TextureBody*)((u8*)a + b * 0x20 + 4), 0, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
     GXSetVtxAttrFmt(0, 9, 1, 2, 0);
@@ -286,10 +283,10 @@ void fn_8006A500(u32 a, u32 b, f32 alpha) {
     GXSetTevOrder(0, 0, 0, 4);
     GXSetTevOp(0, 0);
     GXSetNumTevStages(1);
-    halfW = *(u16*)(tex + 0xE) >> 1;
-    halfH = *(u16*)(tex + 0xC) >> 1;
+    halfW = (u32)*(u16*)(a + b * 0x20 + 0xE) >> 1;
+    halfH = (u32)*(u16*)(a + b * 0x20 + 0xC) >> 1;
     GXBegin(0x80, 0, 4);
-    c = (u8)(255.0f * alpha);
+    c = 255.0f * alpha;
     GXPosition3s16(0x130 - halfW, 0xE0 - halfH, 0);
     GXColor4u8(c, c, c, 0xFF);
     GXTexCoord2s8(0, 0);
@@ -306,7 +303,7 @@ void fn_8006A500(u32 a, u32 b, f32 alpha) {
 
 void fn_8006A824(u32 a, u32 b, f32 alpha) {
     const struct _GXRenderModeObj* rm = &lbl_80109250;
-    u8 c;
+    f32 c;
 
     GXSetDispCopySrc(0, 0, ((u16*)rm)[2], ((u16*)rm)[3]);
     GXSetDispCopyDst(((u16*)rm)[2], ((u16*)rm)[3]);
@@ -340,7 +337,7 @@ void fn_8006A824(u32 a, u32 b, f32 alpha) {
     GXSetTevAlphaOp(1, 0, 0, 0, 1, 0);
     GXSetNumTevStages(2);
     GXBegin(0x80, 0, 4);
-    c = (u8)(220.0f * alpha);
+    c = 220.0f * alpha;
     GXPosition3s16(0x75, 0x9A, 0);
     GXColor1u32(0);
     GXColor4u8(c, 0, 0, 0xFF);
@@ -359,10 +356,25 @@ void fn_8006A824(u32 a, u32 b, f32 alpha) {
     GXTexCoord2s8(0, 1);
 }
 
+// One queued draw for fn_8006AC24, which picks the routine by mode.
+typedef struct BootFadeRecord {
+    /* 0x00 */ u32 unk0;
+    /* 0x04 */ void (*draw)(void*);
+    /* 0x08 */ s32 mode;
+    /* 0x0C */ u32 texA;
+    /* 0x10 */ u32 texB;
+    /* 0x14 */ u32 texC;
+    /* 0x18 */ f32 alphaA;
+    /* 0x1C */ f32 alphaB;
+} BootFadeRecord;
+
+// The scene item keeps one record per drawStadiumRelated slot at +0x18.
+#define BOOT_FADE_REC(it) (*(BootFadeRecord**)((it) + 0x18) + drawStadiumRelated)
+
 #define BOOT_ORTHO(t, b, l, r, n, f)       \
     do {                                   \
-        Mtx44 proj;                        \
         Mtx ident;                         \
+        Mtx44 proj;                        \
         PSMTXIdentity(ident);              \
         C_MTXOrtho(proj, t, b, l, r, n, f); \
         GXSetProjection(proj, 1);          \
@@ -376,7 +388,7 @@ void fn_8006AC24(void* recArg) {
     switch (*(s32*)(rec + 8)) {
     case 0:
         BOOT_ORTHO(-23.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
-        fn_80069BDC(*(u32*)(rec + 0xC), *(u32*)(rec + 0x10), *(u32*)(rec + 0x14), *(f32*)(rec + 0x18), *(f32*)(rec + 0x1C));
+        fn_80069BDC(*(u32*)(rec + 0xC), *(u32*)(rec + 0x10), *(f32*)(rec + 0x18), *(u32*)(rec + 0x14), *(f32*)(rec + 0x1C));
         break;
     case 1:
         BOOT_ORTHO(-23.0f, 448.0f, 0.0f, 608.0f, -100.0f, 100.0f);
@@ -409,7 +421,6 @@ void fn_8006AC24(void* recArg) {
 void fn_8006AF9C(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* it = (u8*)item;
-    u8* rec;
     s16 state = *(s16*)(it + 0x34);
 
     switch (state) {
@@ -430,7 +441,8 @@ void fn_8006AF9C(void) {
         break;
     case 2:
         if (fn_800ADAFC()) {
-            *(void**)(it + 0x24) = _OSAllocFromHeap(0x20, fn_800AD6BC(*(void**)(it + 0x1C)));
+            u32 size = fn_800AD6BC(*(void**)(it + 0x1C));
+            *(void**)(it + 0x24) = _OSAllocFromHeap(0x20, size);
             fn_800AD500(*(void**)(it + 0x1C), *(u8**)(it + 0x24));
             fn_800AD95C(*(void**)(it + 0x1C), 1);
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
@@ -456,8 +468,7 @@ void fn_8006AF9C(void) {
         }
         break;
     case 5:
-        it[0x38]++;
-        if (it[0x38] == 0x1E) {
+        if (++it[0x38] == 0x1E) {
             fn_800AD830(*(void**)(it + 0x1C));
             *(s16*)(it + 0x34) = 4;
         }
@@ -468,12 +479,11 @@ void fn_8006AF9C(void) {
         fn_800AD070();
     }
     if (it[0x38] != 0) {
-        rec = *(u8**)(it + 0x18) + drawStadiumRelated * 0x20;
-        *(s32*)(rec + 8) = 4;
-        *(f32*)(rec + 0x18) = (f32)it[0x38];
-        *(u32*)rec = 0;
-        *(void**)(rec + 4) = fn_8006AC24;
-        fn_800A7D4C(0xE, rec);
+        BOOT_FADE_REC(it)->mode = 4;
+        BOOT_FADE_REC(it)->alphaA = (f32)it[0x38];
+        BOOT_FADE_REC(it)->unk0 = 0;
+        BOOT_FADE_REC(it)->draw = fn_8006AC24;
+        fn_800A7D4C(0xE, BOOT_FADE_REC(it));
     }
 }
 
@@ -608,8 +618,7 @@ void fn_8006B78C(void) {
         lbl_80366158[0x20] = 1;
     case 3:
     case 6:
-        it[0x38]++;
-        if (it[0x38] == 0x1E) {
+        if (++it[0x38] == 0x1E) {
             *(s16*)(it + 0x36) = 0x3C;
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
         }
@@ -667,8 +676,7 @@ void fn_8006BB60(void) {
     fn_80022B68();
     switch (*(s16*)(it + 0x34)) {
     case 0:
-        it[0x38]++;
-        if (it[0x38] == 0x1E) {
+        if (++it[0x38] == 0x1E) {
             *(u16*)(it + 0x36) = 0x5A;
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
         }

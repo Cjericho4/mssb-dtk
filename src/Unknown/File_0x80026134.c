@@ -10,7 +10,7 @@
 // 0x80026134-0x800263FC: one translation unit by its own literal pool (docs/splits.md,
 // 2026-11-21): aims one bone of an animation object at a point (head look-at).
 
-extern Vec lbl_800E6768;
+const Vec lbl_800E6768 = {0.0f, 0.0f, 1.0f};
 extern void fn_800B2DD0(Actor* actor, sBone* bone);
 
 // Turns the bone selected by the animation object's bone slot (+0x174) toward `target`,
@@ -45,7 +45,7 @@ void fn_80026134(s32 index, Vec* target) {
     }
     actor = entry->actor;
     slot = *(u16*)(data + 0x174);
-    if ((u16)slot == 0xFFFF) {
+    if (slot == 0xFFFF) {
         return;
     }
 
@@ -65,7 +65,7 @@ void fn_80026134(s32 index, Vec* target) {
     if (angle > 1.256637f) {
         angle = 1.256637f;
     }
-    angle *= 0.5f;
+    angle /= 2.0f;
     q.x = axis.x * sin(angle);
     q.y = 0.0f;
     q.z = 0.0f;
@@ -81,7 +81,7 @@ void fn_80026134(s32 index, Vec* target) {
     if (angle > 0.94247776f) {
         angle = 0.94247776f;
     }
-    half = angle * 0.5f;
+    half = angle / 2.0f;
     s = sin(half);
     c = cos(half);
     t.x = axis.x * s;

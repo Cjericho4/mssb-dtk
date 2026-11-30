@@ -104,7 +104,7 @@ UIRecordDescriptor lbl_800EF470[2] = {
 u32 lbl_800EF4B0[6] = {0, 1, 2, 3, 4, 5};
 
 u16 lbl_803CB7C8[2] = {0x15, 0x09};
-extern u8 lbl_803CB7CC[8];
+__declspec(section ".sdata") u8 lbl_803CB7CC[12] = {0, 1, 2, 3, 4, 5, 6};
 
 #define ITEM_U16(item, off) (*(u16*)((u8*)(item) + (off)))
 #define ITEM_FRAME(item) ITEM_U16(item, 0x18)
@@ -444,7 +444,7 @@ void fn_800206FC(void) {
         lbl_8037169C.done = FALSE;
         REC(item, 2)->flags |= UI_FLAG_VISIBLE;
         for (i = 2; i <= 13; i++) {
-            setIndicatorSlotState(item, 2, i, 0x13, lbl_800EF4B0[(u8)lbl_8037169C.transitionPortraitCharID]);
+            setIndicatorSlotState(item, 2, i, 0x13, lbl_800EF4B0[*(u8*)&lbl_8037169C.transitionPortraitCharID]);
         }
     } else {
         REC(item, 2)->flags &= ~UI_FLAG_VISIBLE;

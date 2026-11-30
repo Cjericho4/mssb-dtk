@@ -1,15 +1,15 @@
 # main/Unknown/File_0x8003a37c
 
-Status: in progress (first pass done; all functions drafted)
+Status: complete (2026-11-30). Flipped to Object(Matching); sha1 check 4 files OK.
 
-Unit: 72.35% -> 97.63%.  Ten functions were already drafted at 100%; five stubs are new.
+Unit: 72.35% -> 97.63% (first pass) -> 100% (second pass).  Sections .text/.data/.sdata/.sbss/.sdata2 100%; .bss 50% only because TexSlotTable is 0xD3C bytes and dtk sized lbl_802D3D80 0xD40 (alignment pad; the link is sha1-exact).
 
 | Function | Target / ours size | Before | After | Status |
 |---|---|---|---|---|
-| fn_8003A37C | 332 / 332 | 0 | 99.70 | pending |
+| fn_8003A37C | 332 / 332 | 0 | 100 | matched |
 | fn_8003A4C8 | 112 / 112 | 0 | 100.00 | matched |
 | fn_8003A538 / fn_8003A540 / updateFunctionPtr | 8 each | 100 | 100 | matched |
-| fn_8003A550 | 312 / 312 | 0 | 79.14 | pending |
+| fn_8003A550 | 312 / 312 | 0 | 100 | matched |
 | fn_8003A688 / A6B0 / A848 / A85C / A8A0 / AC90 / GXTexObjRelated | -- | 100 | 100 | matched |
 | fn_8003AE54 | 8 / 8 | 0 | 100.00 | matched |
 | fn_8003AE5C | 8 / 8 | 0 | 100.00 | matched |
@@ -28,6 +28,10 @@ What it is: the shadow pass.
   next fn_8003A37C: r4/r5 swapped for the stwu address (GetUITexture result store) only.
 - readability pass: done for fn_8003A4C8, fn_8003AE54/AE5C, fn_8003A37C (GX enums, GX_TRUE/FALSE, TextureBody initialiser uses GX_CLAMP/GX_LINEAR/GX_TF_RGB565). Literals 640/448 are the EFB size, left numeric.
 
+- [O2] fn_8003A37C: the r4/r5 "swap" was the argument order -- SetDisplayStateTexture(texture, texMap, tlutName) takes *texMap second and 0 third; ours passed them reversed -> 100% (a real source bug, not register allocation).
+- [O2] fn_8003A550 (79.14%): ShadowSlot moved into File_0x8003a688.h and TexSlotTable.unk000 became `ShadowSlot slots[SHADOW_SLOT_COUNT]` (same 0xA00 bytes; stadium_draw.c unchanged). Steps: a table pointer for D38/A00 + slot pointer + global for the rest 89.19; a separate `Vec* slotDir` 97.88; match_sweep --perm declaration order 98.53; no slot pointer (table->slots[head].x) and `z = -side.z; side.z = side.x; side.x = z;` 99.29; no slotDir local either -> 100%; and then every access through `lbl_802D3D80.` with no table pointer at all -> 100% (kept; simplest form). Losers: slot pointer for the swap 82.78, slot pointer for the tail stores 79.13, `0.0f - z` / x-temp swaps 98.5, a scale-row pointer 96.91, s32 idx via the table 92.50, index stored last 90.90.
+- [O2] data: lbl_800F7AC0 (the IA8 TLUT) moved above lbl_800F7AE0 so .data is in address order (it was 50%); lbl_802D3D80 (TexSlotTable), lbl_803CB828 u8[3] = {0} and lbl_803CB82C = -0.001f, and the four .sbss objects (reverse order) defined in C.
+- readability pass: done (no new names; -0.001f is the shadow y offset, left as a literal value of an unnamed global).
+
 ## Open questions
-- lbl_803CB82C (-0.001f, .sdata) and lbl_803CB828 (rgb bytes) are still extern in this file; the .sdata data matches through the original object.
 - fn_8003A550's flag is declared `int` in scene_effects.c (u8 here); the arg is only truncated.

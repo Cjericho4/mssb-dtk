@@ -93,7 +93,9 @@ void fn_80048C14(s32 enable) {
 }
 
 void fn_80048C1C(void) {
-    lbl_803CBCE8[0] != 0;
+    if (lbl_803CBCE8[0] == 0) {
+        return;
+    }
 }
 
 void fn_80048C28(void) {

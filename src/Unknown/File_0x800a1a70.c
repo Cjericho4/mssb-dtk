@@ -27,8 +27,8 @@ u8 lbl_803CBAA8[8] = {0x88, 0x89, 0x8A, 0x8B, 0xA8, 0xA9, 0xAA, 0xAB};
 u8 lbl_803CBAB0[8] = {0x94, 0x95, 0x96, 0x97, 0xB4, 0xB5, 0xB6, 0xB7};
 u8 lbl_803CBAB8[8] = {0x98, 0x99, 0x9A, 0x9B, 0xB8, 0xB9, 0xBA, 0xBB};
 
-GDCurrentDL* __GDCurrentDL;
 GDOverflowCallback overflowcb;
+GDCurrentDL* __GDCurrentDL;
 
 #define SET_REG_FIELD(reg, size, shift, val) \
     ((reg) = ((u32)(reg) & ~(((1 << (size)) - 1) << (shift))) | ((u32)(val) << (shift)))
@@ -70,20 +70,16 @@ void GDSetBlendMode(s32 type, u32 src, u32 dst, u32 op) {
     GDWriteBPCmd(((type == 1 || type == 3) | ((type == 2) << 1) | (dst << 5) | (src << 8) | ((type == 3) << 11) | (op << 12)) | 0x41000000);
 }
 
-void GDSetAlphaCompare(u32 comp0, u32 ref0, u32 op, u32 comp1, u32 ref1) {
-    GDWriteBPCmd(((u8)ref1 << 8) | (u8)ref0 | (comp0 << 16) | (comp1 << 19) | (op << 22) | 0xF3000000);
+void GDSetAlphaCompare(u32 comp0, u8 ref0, u32 op, u32 comp1, u8 ref1) {
+    GDWriteBPCmd((u32)ref0 << 0 | (u32)ref1 << 8 | (u32)comp0 << 16 | (u32)comp1 << 19 | (u32)op << 22 | (u32)0xF3 << 24);
 }
 
 void GDSetTexLookupMode(s32 id, u32 wrapS, u32 wrapT, u32 minFilt, u32 magFilt, f32 minLod, f32 maxLod, f32 lodBias,
                         u8 biasClamp, u8 edgeLod, u32 maxAniso) {
-    u32 reg = (lbl_803CBA98[id] << 24) |
-              (((u8)biasClamp << 21) |
-               ((maxAniso << 19) |
-                (((u8)(32.0f * lodBias) << 9) |
-                 (((edgeLod == 0) << 8) | ((lbl_8010F158[minFilt] << 5) | (((magFilt == 1) << 4) | (wrapS | (wrapT << 2))))))));
-
-    GDWriteBPCmd(reg);
-    GDWriteBPCmd((lbl_803CBAA0[id] << 24) | ((u8)(16.0f * maxLod) << 8) | (u8)(16.0f * minLod));
+    GDWriteBPCmd((u32)wrapS << 0 | (u32)wrapT << 2 | (u32)(magFilt == GX_LINEAR) << 4 | (u32)lbl_8010F158[minFilt] << 5 |
+                 (u32)!edgeLod << 8 | (u32)(u8)(s8)(lodBias * 32.0f) << 9 | (u32)maxAniso << 19 | (u32)biasClamp << 21 |
+                 (u32)lbl_803CBA98[id] << 24);
+    GDWriteBPCmd((u32)(u8)(minLod * 16.0f) << 0 | (u32)(u8)(maxLod * 16.0f) << 8 | (u32)lbl_803CBAA0[id] << 24);
 }
 
 void GDSetTexImgAttr(s32 id, u16 width, u16 height, u32 format) {
@@ -104,17 +100,17 @@ void GDSetTexTlut(s32 id, u32 tmemAddr, u32 format) {
     GDWriteBPCmd(reg);
 }
 
-void GDSetTexCoordScale2(s32 coord, u32 sSize, u32 sBias, u32 sWrap, u32 tSize, u32 tBias, u32 tWrap) {
+void GDSetTexCoordScale2(s32 coord, u16 sSize, u8 sBias, u8 sWrap, u16 tSize, u8 tBias, u8 tWrap) {
     GDWriteBPCmd(0xFE03FFFF);
-    GDWriteBPCmd(((0x30 + coord * 2) << 24) | (((u8)sWrap << 17) | (((u16)sSize - 1) | ((u8)sBias << 16))));
-    GDWriteBPCmd(((0x31 + coord * 2) << 24) | (((u8)tWrap << 17) | (((u16)tSize - 1) | ((u8)tBias << 16))));
+    GDWriteBPCmd((u32)(sSize - 1) | (u32)sBias << 16 | (u32)sWrap << 17 | (u32)(0x30 + coord * 2) << 24);
+    GDWriteBPCmd((u32)(tSize - 1) | (u32)tBias << 16 | (u32)tWrap << 17 | (u32)(0x31 + coord * 2) << 24);
 }
 
 void GDLoadTlut(u32 tlutPtr, u32 tmemAddr, u32 count) {
     GDWriteBPCmd(0xFEFFFF00);
     GDWriteBPCmd(0x0F000000);
     GDWriteBPCmd(0x64000000 | ((tlutPtr - 0x80000000) >> 5));
-    GDWriteBPCmd(0x65000000 | ((tmemAddr - 0x80000) >> 9) | (count << 10));
+    GDWriteBPCmd(((tmemAddr - 0x80000) >> 9) | (count << 10) | 0x65000000);
     GDWriteBPCmd(0xFEFFFF00);
     GDWriteBPCmd(0x0F000000);
 }
