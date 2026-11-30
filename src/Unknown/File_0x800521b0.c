@@ -1,4 +1,105 @@
 #include "mssbTypes.h"
+#include "Unknown/File_0x800b0a14.h"
+#include "C3/actor/actorAnim.h"
 
 // .text 0x800521B0-0x80052634: one translation unit by its literal pool (docs/splits.md,
-// 2026-11-20). No function has C yet; the unit links from the original asm.
+// 2026-11-20): the actor fade-alpha updater (fn_8005240C) and the drawing-item task that
+// calls it (fn_800521B0).
+
+/* Per-animation fade keyframes: four frame numbers each (-1 = unused). */
+s16 lbl_800FEB08[5][4] = {
+    {-1, -1, 30, 64},
+    {-1, -1, 0, 30},
+    {0, 15, 55, 85},
+    {-1, -1, 0, 60},
+    {36, 52, 0x7FFF, 0x7FFF},
+};
+
+/* The part of an animation entry the fade reads. */
+typedef struct FadeEntry {
+    /* 0x00 */ void* handle;
+    /* 0x04 */ u8 _04[0x55];
+    /* 0x59 */ u8 hasFrame;
+    /* 0x5A */ u8 _5A[2];
+    /* 0x5C */ f32 frame;
+} FadeEntry;
+
+/* Sets the actor's alpha (byte +0x277) from the animation entry's current frame. */
+static inline void updateActorFade(u8* obj, FadeEntry* entry) {
+    f32 frame;
+    u16 idx;
+    s16* t;
+    s32 i;
+    s32 alpha;
+
+    if (entry->hasFrame) {
+        frame = entry->frame;
+    } else {
+        frame = fn_800B4C40(entry->handle);
+    }
+
+    switch (*(s16*)(obj + 0x62)) {
+    case 0x67:
+        if ((s32)obj[0x252] == 0xE) {
+            idx = 0;
+        } else {
+            idx = 1;
+        }
+        break;
+    case 0x47:
+        idx = 2;
+        break;
+    case 0x48:
+        idx = 3;
+        break;
+    case 0x60:
+        idx = 4;
+        break;
+    default:
+        obj[0x277] = 0xFF;
+        return;
+    }
+
+    t = lbl_800FEB08[idx];
+    if (t != NULL) {
+        for (i = 0; i < 4; i++) {
+            if (frame < t[i]) {
+                switch (i) {
+                case 0:
+                    alpha = 0xFF;
+                    break;
+                case 1:
+                    alpha = (s32)(255.0f * (t[i] - frame) / (f32)(t[i] - t[i - 1]));
+                    break;
+                case 2:
+                    alpha = 0;
+                    break;
+                case 3:
+                    alpha = (s32)(255.0f * (frame - t[i - 1]) / (f32)(t[i] - t[i - 1]));
+                    break;
+                default:
+                    continue;
+                }
+                obj[0x277] = alpha;
+                return;
+            }
+        }
+    }
+    obj[0x277] = 0xFF;
+}
+
+void fn_800521B0(void) {
+    DrawingSceneStruct* item = currentDrawingItem;
+    u8* obj = *(u8**)((u8*)item + 0x18);
+    FadeEntry* entry = *(FadeEntry**)((u8*)item + 0x14);
+
+    if (obj[0x25C] != 0 && (s8)obj[0x252] == (s8)((u8*)item)[0x1C]) {
+        updateActorFade(obj, entry);
+    } else {
+        removeCurrentDrawingItem();
+    }
+}
+
+void fn_8005240C(u8* obj, FadeEntry* entry) {
+    updateActorFade(obj, entry);
+}
