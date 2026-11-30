@@ -6485,3 +6485,11 @@ rep_0788 rises from 30.789602% to 31.829292%, with 75 exact functions, up from 7
 Recovered fn_2_262D0 to 99.59916%, raising rep_0788 from 31.829292% to 32.84331% while preserving all 75 exact functions. The callback selects an element through the existing difficulty/progress predicate, starts a signed timer, wraps animation frame 160 to 65, and completes at frame 180. The repeated predicate in its other transition is retained because it appears in the original, even though both branches write the same values.
 
 Independent full-entry execution passed 21296 bounded fixtures and 1962916 instructions, covering all 256 difficulty values, signed timer/return boundaries, frame limits and callback replacements, with identical calls, observable memory and ordered stores. All 149 earlier function bodies retain their instructions; existing switch-table contents and address references remain equivalent after the new 38-entry table shifts two tables. All prior data entries, rodata and score floors remain intact. Full build, four hashes and shared/private instruction comparison pass. Remaining differences concern two global-pointer register assignments.
+
+## `return x != -1` as BOOL is the subfic/addi/or/srwi 31 idiom
+
+First seen: `Unknown/File_0x80062764.c` (fn_80062794, 2026-11). A function returning `sndFXCheck(voice) != SND_ID_ERROR` (an unsigned compare against 0xFFFFFFFF) compiles to `subfic r4,r3,-1; addi r0,r3,1; or r0,r4,r0; srwi r3,r0,31` after the call. If the target shows that four-instruction run after a call and returns the result, write the comparison against the error sentinel directly and return it as `BOOL`; no temp or ternary is needed.
+
+## Uninitialised `.sbss` globals are laid out in REVERSE declaration order
+
+First seen: `Unknown/File_0x8006c3f0.c` (2026-11). objdiff scores every function 100% even when two adjacent `.sbss` words are swapped (it matches per symbol), but the Matching flip fails the sha1 check on main.dol. For `.sbss` words at 0x803CBD38 and 0x803CBD3C, declaring them in address order put the first at +4; declaring the higher address first fixed it. When a flip fails the sha check with all functions at 100%, compare the unit's section symbol offsets (`dtk elf info <obj>`) against symbols.txt.

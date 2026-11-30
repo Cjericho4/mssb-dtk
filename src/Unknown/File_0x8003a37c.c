@@ -3,14 +3,57 @@
 #include "Unknown/sub.h"
 #include "Dolphin/mtx.h"
 #include "string.h"
+#include "Unknown/File_0x80039aa8.h"
+#include "Unknown/File_0x800bde8c.h"
+#include "C3/geoPalette/geoPalette.h"
 
 // 0x8003A37C-0x8003AE64: one translation unit by its .sbss/.sdata/.data order
-// (docs/splits.md, 2026-11-21): the former File_0x8003a538.c and
-// File_0x8003a688.c plus the unowned fn_8003A37C, fn_8003A4C8, fn_8003A550,
-// fn_8003AE54 and fn_8003AE5C, which have no C yet.
+// (docs/splits.md, 2026-11-21): the shadow-texture capture/overlay pass
+// (fn_8003A37C/fn_8003A4C8/fn_8003A550/fn_8003AE54/fn_8003AE5C) and the display-object
+// state setup (fn_8003A538 onwards).
 
 extern void (*lbl_803CBCA8)(void);
 extern s32 lbl_803CBCB0;
+extern u8 lbl_803CBCB4;
+extern f32 lbl_803CB82C;
+
+extern void fn_800BEB3C(void);
+
+// 0x800F7AE0: the 640x480 RGB565 texture the shadow pass copies the frame into.
+TextureBody lbl_800F7AE0 = {
+    NULL, NULL, 0x1E0, 0x280, GX_CLAMP, GX_CLAMP, GX_LINEAR, GX_LINEAR, 0.0f, 0, 0, 0, GX_TF_RGB565,
+};
+
+// Appends the capture texture as one more TEV stage of the shadow display list.
+void fn_8003A37C(Mtx texMtx, int* tevStage, int* texCoord, int* texMap, u8* texGens, u8* mtxIndex) {
+    lbl_800F7AE0.pixels = GetUITexture();
+    SetDisplayStateTexture(&lbl_800F7AE0, 0, *texMap);
+    GXSetTevOrder(*tevStage, *texCoord, *texMap, GX_COLOR0A0);
+    GXSetTevColorIn(*tevStage, GX_CC_ZERO, GX_CC_TEXC, GX_CC_TEXA, GX_CC_CPREV);
+    GXSetTevColorOp(*tevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(*tevStage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+    GXSetTevAlphaOp(*tevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTexCoordGen2(*texCoord, GX_TG_MTX3X4, GX_TG_POS, GX_TEXMTX0 + *mtxIndex * 3, GX_FALSE,
+                      GX_PTIDENTITY);
+    GXLoadTexMtxImm(texMtx, GX_TEXMTX0 + *mtxIndex * 3, GX_MTX3x4);
+    (*texGens)++;
+    (*mtxIndex)++;
+    (*tevStage)++;
+    (*texCoord)++;
+    (*texMap)++;
+}
+
+// Copies the frame into the shadow texture and registers fn_8003A37C as the shadow overlay.
+void fn_8003A4C8(void) {
+    if (GetDrawShadows()) {
+        GXSetTexCopySrc(0, 0, 640, 448);
+        GXSetTexCopyDst(640, 448, GX_TF_RGB565, GX_FALSE);
+        GXCopyTex(GetUITexture(), GX_TRUE);
+        GXPixModeSync();
+        fn_800BEB3C();
+        fn_800BD1E8((UnkShadowCallback)fn_8003A37C);
+    }
+}
 
 s32 fn_8003A538(void) {
     return lbl_803CBCB0;
@@ -24,10 +67,47 @@ void updateFunctionPtr(void (*func)(void)) {
     lbl_803CBCA8 = func;
 }
 
+typedef struct ShadowSlot {
+    /* 0x00 */ Vec pos;
+    /* 0x0C */ Vec dir;
+    /* 0x18 */ Vec side;
+    /* 0x24 */ u8 alpha;
+    /* 0x25 */ u8 index;
+    /* 0x26 */ u8 flag;
+    /* 0x27 */ u8 _27;
+} ShadowSlot; // size 0x28
+
+#define SHADOW_SLOT_COUNT 64
+
+// Queues one shadow blob at `pos` stretched along `dir`, drawn with texture `idx`'s scale.
+void fn_8003A550(int idx, Vec* pos, Vec* dir, u8 flag) {
+    ShadowSlot* slots = (ShadowSlot*)lbl_802D3D80.unk000;
+    int head = lbl_802D3D80.unkA00;
+
+    if (lbl_802D3D80.unkD38 != 0) {
+        slots[head].index = idx;
+        slots[head].pos = *pos;
+        PSVECNormalize(dir, &slots[head].dir);
+        PSVECScale(&slots[head].dir, lbl_802D3D80.texScale[idx][0], &slots[head].side);
+        {
+            f32 x = slots[head].side.x;
+
+            slots[head].side.x = -slots[head].side.z;
+            slots[head].side.z = x;
+        }
+        PSVECScale(&slots[head].dir, lbl_802D3D80.texScale[idx][1], &slots[head].dir);
+        slots[head].dir.y = lbl_803CB82C;
+        slots[head].alpha = 0xFF;
+        slots[head].flag = flag;
+        head = (head + 1) % SHADOW_SLOT_COUNT;
+        lbl_802D3D80.unkA00 = head;
+        lbl_802D3D80.unkA02 = (lbl_802D3D80.unkA02 + (lbl_802D3D80.unkA02 == (u16)head)) % SHADOW_SLOT_COUNT;
+    }
+}
+
 extern GXTexObj lbl_803C50B0;
 extern GXTlutObj lbl_803C50DC;
 extern u8 lbl_803CBCAC;
-extern u8 lbl_803CBCB4;
 extern u8 lbl_803CB828[3];
 
 u16 lbl_800F7AC0[16] = {
@@ -190,4 +270,12 @@ void GXTexObjRelated(TextureRecord* texture) {
     GXInitTexObjLOD(&lbl_803C50B0, texture->minFilter, texture->magFilter, texture->minLOD, texture->maxLOD,
                     texture->lodBias, GX_FALSE, GX_FALSE, GX_ANISO_1);
     lbl_803CBCAC = TRUE;
+}
+
+u8 fn_8003AE54(void) {
+    return lbl_803CBCB4;
+}
+
+void fn_8003AE5C(u8 value) {
+    lbl_803CBCB4 = value;
 }

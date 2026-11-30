@@ -25,7 +25,8 @@
 // for why the full-size type is not used.
 extern struct {
     /* 0x0000 */ controllerInputStruct playerInputs[4];
-    /* 0x0018 */ u8 _0018[0xCF38 - 0x18];
+    /* 0x0018 */ u8 swapSlots[2][2];
+    /* 0x001C */ u8 _001C[0xCF38 - 0x1C];
     /* 0xCF38 */ E(u16, TEAM_MANAGEMENT_PROCESS) teamManagementProcessID;
     /* 0xCF3A */ s8 teamThatPaused;
     /* 0xCF3B */ u8 playerWhoPaused;
@@ -79,7 +80,14 @@ extern GameSetUpStep gameSetUpStep;
 
 extern u8 superstarUnlocked[0x130];
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_803CBCC8;
+u8 lbl_803CBCC8;
+u8 lbl_803CBCC9;
+u8 lbl_803CBCCC[4];
+u8 lbl_803CBCD0[8];
+extern CharacterStats lbl_803C5144[];
+u8 lbl_802E4B00[2][9] __attribute__((aligned(4)));
+u8 lbl_802E4B14[2][9] __attribute__((aligned(4)));
+extern s8 lineUpInfoStruct[2][9][4];
 extern CharacterStats inMemRoster[2][9];
 
 u8 fn_800471F4(u8 charSelected, u8 team);
@@ -534,6 +542,104 @@ void teamManagement_takeInputs(s32 playerIndex) {
 
 extern menuControlStruct* menuControlVariables;
 
+/* CharacterStats copy as the original emitted it: member by member. */
+#define COPY_ROSTER_ENTRY(d, s) \
+    do { \
+        memcpy((d), (s), 0x1E); \
+        *(s16 *)((d) + 0x24) = *(s16 *)((s) + 0x24); \
+        *((d) + 0x26) = *((s) + 0x26); \
+        *((d) + 0x27) = *((s) + 0x27); \
+        memcpy((d) + 0x28, (s) + 0x28, 2); \
+        memcpy((d) + 0x2A, (s) + 0x2A, 2); \
+        *((d) + 0x2C) = *((s) + 0x2C); \
+        *((d) + 0x2D) = *((s) + 0x2D); \
+        *((d) + 0x2E) = *((s) + 0x2E); \
+        *((d) + 0x2F) = *((s) + 0x2F); \
+        *((d) + 0x30) = *((s) + 0x30); \
+        *((d) + 0x31) = *((s) + 0x31); \
+        *((d) + 0x32) = *((s) + 0x32); \
+        *((d) + 0x33) = *((s) + 0x33); \
+        *((d) + 0x34) = *((s) + 0x34); \
+        memcpy((d) + 0x35, (s) + 0x35, 2); \
+        *(u32 *)((d) + 0x20) = *(u32 *)((s) + 0x20); \
+        memcpy((d) + 0x37, (s) + 0x37, 4); \
+        memcpy((d) + 0x3B, (s) + 0x3B, 0x36); \
+        *((d) + 0x71) = *((s) + 0x71); \
+        *(u16 *)((d) + 0x74) = *(u16 *)((s) + 0x74); \
+        *(u16 *)((d) + 0x76) = *(u16 *)((s) + 0x76); \
+        *(u16 *)((d) + 0x78) = *(u16 *)((s) + 0x78); \
+        *(u16 *)((d) + 0x7A) = *(u16 *)((s) + 0x7A); \
+        *(u16 *)((d) + 0x7C) = *(u16 *)((s) + 0x7C); \
+        *(u16 *)((d) + 0x7E) = *(u16 *)((s) + 0x7E); \
+        *(u16 *)((d) + 0x80) = *(u16 *)((s) + 0x80); \
+        *(u16 *)((d) + 0x82) = *(u16 *)((s) + 0x82); \
+        *(u16 *)((d) + 0x84) = *(u16 *)((s) + 0x84); \
+        *(u16 *)((d) + 0x86) = *(u16 *)((s) + 0x86); \
+        *(u16 *)((d) + 0x88) = *(u16 *)((s) + 0x88); \
+        *(u16 *)((d) + 0x8A) = *(u16 *)((s) + 0x8A); \
+        *(u16 *)((d) + 0x8C) = *(u16 *)((s) + 0x8C); \
+        *(u16 *)((d) + 0x8E) = *(u16 *)((s) + 0x8E); \
+        *(u16 *)((d) + 0x90) = *(u16 *)((s) + 0x90); \
+        *(u16 *)((d) + 0x92) = *(u16 *)((s) + 0x92); \
+        *(u16 *)((d) + 0x94) = *(u16 *)((s) + 0x94); \
+        *(u16 *)((d) + 0x96) = *(u16 *)((s) + 0x96); \
+        *(u16 *)((d) + 0x98) = *(u16 *)((s) + 0x98); \
+        *(u16 *)((d) + 0x9A) = *(u16 *)((s) + 0x9A); \
+        *(u16 *)((d) + 0x9C) = *(u16 *)((s) + 0x9C); \
+    } while (0)
+
+u8 fn_800471F4(u8 charSelected, u8 team) {
+    s32 i;
+    u8 *src;
+    u8 *slot;
+    u8 *cur;
+    u8 old;
+
+    if (charSelected == 0) {
+        for (i = 0; i < 9; i++) {
+            if (g_TeamManagement.teamManagement_cursorPos[team] - 1 == i) {
+                lbl_803CBCCC[team] = i;
+                src = (u8 *)&inMemRoster[team][lbl_803CBCCC[team]];
+                COPY_ROSTER_ENTRY((u8 *)&lbl_803C5144[team], src);
+                lbl_803CBCD0[team * 4 + 2] = lineUpInfoStruct[team][lbl_803CBCCC[team]][2];
+                memcpy(lbl_802E4B14[team], Static_Stats_Tables.highChemTeammates[team][lbl_803CBCCC[team]], 9);
+                memcpy(lbl_802E4B00[team], Static_Stats_Tables.charIsStarred[team], 9);
+            }
+        }
+    } else {
+        for (i = 0; i < 9; i++) {
+            if (g_TeamManagement.teamManagement_cursorPos[team] - 1 == i) {
+                if (g_TeamManagement.rosterView[team] == 0) {
+                    slot = (u8 *)&inMemRoster[team][lbl_803CBCCC[team]];
+                    cur = (u8 *)&inMemRoster[team][i];
+                    COPY_ROSTER_ENTRY(slot, cur);
+                    lineUpInfoStruct[team][lbl_803CBCCC[team]][2] = lineUpInfoStruct[team][i][2];
+                    memcpy(Static_Stats_Tables.highChemTeammates[team][lbl_803CBCCC[team]],
+                           Static_Stats_Tables.highChemTeammates[team][i], 9);
+                    COPY_ROSTER_ENTRY(cur, (u8 *)&lbl_803C5144[team]);
+                    old = lbl_802E4B14[team][i];
+                    lbl_802E4B14[team][i] = lbl_802E4B14[team][lbl_803CBCCC[team]];
+                    lineUpInfoStruct[team][i][2] = lbl_803CBCD0[team * 4 + 2];
+                    lbl_802E4B14[team][lbl_803CBCCC[team]] = old;
+                    memcpy(Static_Stats_Tables.highChemTeammates[team][i], lbl_802E4B14[team], 9);
+                    old = lbl_802E4B00[team][i];
+                    lbl_802E4B00[team][i] = lbl_802E4B00[team][lbl_803CBCCC[team]];
+                    lbl_802E4B00[team][lbl_803CBCCC[team]] = old;
+                    memcpy(Static_Stats_Tables.charIsStarred[team], lbl_802E4B00[team], 9);
+                    g_TeamManagement.swapSlots[team][0] = lbl_803CBCCC[team];
+                    g_TeamManagement.swapSlots[team][1] = i;
+                } else {
+                    lineUpInfoStruct[team][lbl_803CBCCC[team]][2] = lineUpInfoStruct[team][i][2];
+                    g_TeamManagement.swapSlots[team][0] = lbl_803CBCCC[team];
+                    g_TeamManagement.swapSlots[team][1] = i;
+                    lineUpInfoStruct[team][i][2] = lbl_803CBCD0[team * 4 + 2];
+                }
+            }
+        }
+    }
+    return lbl_803CBCCC[team];
+}
+
 /* File_0x80047ce0.c used the full TeamManagementState_s. */
 #define g_TeamManagement (*(TeamManagementState_s*)&g_TeamManagement)
 
@@ -653,10 +759,8 @@ void initTeamManagementScreen(void) {
  * declaration at the top of this file. */
 
 extern u8 menuNumber[0x28];
-extern u8 lbl_803CBCC9;
 extern u8 lbl_803CBD24[0xC];
 extern menuControlStruct *menuControlVariables;
-extern s8 lineUpInfoStruct[2][9][4];
 extern void teamManagement_takeInputs(s32 player);
 extern void fn_8004D0F0(void);
 

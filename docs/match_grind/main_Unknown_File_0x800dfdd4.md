@@ -1,0 +1,67 @@
+# main/Unknown/File_0x800dfdd4
+
+Status: in progress (first pass done; all 33 functions drafted)
+
+Unit: 0% -> 64.04%.  .data (IMA tables), .rodata (mode transition table) and .sbss are 100%.
+
+Compiler: this unit is built with `mw_version="GC/1.2.5n"` (configure.py), like File_0x800a1a70 -- the small-frame prologue
+(`mflr; stw r0,4(r1); stwu r1,-N(r1)`) identifies the old compiler. Switching to it took the unit from ~49% to ~64%.
+
+What it is: Hudson's HVQM4 movie decoder (version string "HVQM4 1.3"), called only from Unknown/movie.c: video is
+decoded plane by plane (Huffman trees + 4x4 block modes, motion compensation), audio is 4-bit IMA ADPCM
+(lbl_80117FE0 = index adjust table, lbl_80118020 = 89-entry step table). The entry points match the shape of the public
+HVQM4 decoder API (InitDecoder / InitSeqObj / BuffSize / SetBuffer / DecodeIpic / DecodePpic / DecodeBpic); the names below
+are proposals from that shape and the movie.c call pattern -- not verified against the library source.
+
+| Function | Target / ours size | Before | After | Status | Role |
+|---|---|---|---|---|---|
+| fn_800DFDD4 | 1716 / 1716 | 0 | 85.70 | pending | IMA ADPCM audio decode (header mode + nibble loop, ring buffer output) |
+| fn_800E0488 | 864 / 864 | 0 | 87.87 | pending | builds the saturation table and 1/n reciprocal tables |
+| fn_800E07E8 | 284 / 284 | 0 | 79.55 | pending | initialises one plane record from the sequence header |
+| fn_800E0904 | 964 / 964 | 0 | 80.89 | pending | reads a Huffman tree from the bit stream (recursive) |
+| fn_800E0CC8 | 152 / 152 | 0 | 86.26 | pending | decodes one Huffman symbol |
+| fn_800E0D60 | 852 / 852 | 0 | 77.58 | pending | decodes the run-length coded flat planes |
+| fn_800E10B4 | 276 / 276 | 0 | 60.33 | pending | decodes the DC planes (delta + escape sums + zero runs) |
+| fn_800E11C8 | 932 / 932 | 0 | 93.40 | pending | fetches a block of plane 0 with edge mirroring |
+| fn_800E156C | 412 / 412 | 0 | 12.25 | pending | 4x4 block from a base level and four edge samples |
+| fn_800E1708 | 1196 / 1196 | 0 | 47.69 | pending | luma 4x4 motion block fetch + weight |
+| fn_800E1BB4 | 1260 / 1260 | 0 | 46.20 | pending | chroma 4x4 motion block fetch + weight |
+| fn_800E20A0 | 624 / 624 | 0 | 87.19 | pending | accumulates weighted luma blocks |
+| fn_800E2310 | 624 / 624 | 0 | 87.19 | pending | accumulates weighted chroma blocks |
+| fn_800E2580 | 792 / 792 | 0 | 62.60 | pending | reconstructs a 4x4 block (raw or weighted) |
+| fn_800E2898 | 324 / 324 | 0 | 96.91 | pending | one 4x4 block of a plane by mode code |
+| fn_800E29DC | 212 / 212 | 0 | 97.92 | pending | one row of blocks |
+| fn_800E2AB0 | 220 / 220 | 0 | 75.05 | pending | one whole plane of blocks |
+| fn_800E2B8C | 140 / 140 | 0 | 94.29 | pending | sets up the three plane cursors |
+| fn_800E2C18 | 1744 / 1744 | 0 | 45.54 | pending | half-pel 4x4 motion compensation |
+| fn_800E32E8 | 196 / 196 | 0 | 58.18 | pending | motion-compensates a macroblock in all planes |
+| fn_800E33AC | 1204 / 1204 | 0 | 66.89 | pending | reads the per-block mode tags |
+| fn_800E3860 | 1500 / 1500 | 0 | 45.13 | pending | predicted luma block with DC + contrast corrections |
+| fn_800E3E3C | 680 / 680 | 0 | 55.54 | pending | predicted-picture block decode |
+| fn_800E40E4 | 344 / 344 | 0 | 79.48 | pending | intra block reconstruction per plane |
+| fn_800E423C | 1176 / 1176 | 0 | 24.94 | pending | picture tag / DC decode loop |
+| fn_800E46D4 | 1012 / 1012 | 0 | 81.51 | pending | predicted picture loop (motion vectors) |
+| fn_800E4AC8 | 32 / 32 | 0 | 100.00 | matched | HVQM4InitDecoder (proposed name) |
+| fn_800E4AE8 | 52 / 52 | 0 | 100.00 | matched | HVQM4InitSeqObj (proposed name) |
+| fn_800E4B1C | 116 / 116 | 0 | 69.79 | pending | HVQM4BuffSize (proposed name) |
+| fn_800E4B90 | 1124 / 1124 | 0 | 97.97 | pending | HVQM4SetBuffer (proposed name) |
+| fn_800E4FF4 | 2344 / 2344 | 0 | 49.96 | pending | HVQM4DecodeIpic (proposed name) |
+| fn_800E591C | 36 / 36 | 0 | 100.00 | matched | HVQM4DecodePpic (proposed name) |
+| fn_800E5940 | 2544 / 2544 | 0 | 51.67 | pending | HVQM4DecodeBpic (proposed name) |
+
+## Log
+- [S1] switched the unit to GC/1.2.5n: prologues and the sraw/li idiom for `mask >>= 1` now match (49% -> 64%).
+- [S1] bit reads are the READ_BIT macro (a `static inline` readBit was not inlined at -inline auto); the shift goes through a local `_one = 1` to get `li; sraw`.
+- [S1] Huffman decode is inlined (HUFF_DECODE) in fn_800E0D60 / fn_800E1708 but called in fn_800E10B4 / fn_800E3860: fn_800E0CC8 is wrapped in `#pragma dont_inline`.
+- [S1] counted loops are plain `for` loops over 16 / 4 elements; the compiler unrolls them like the target in most places.
+  next (pending rows): scheduling / register allocation only for the 80-98% rows. The low rows are structural:
+  fn_800E156C (12%: the target factors the 2*base terms differently; my vertical/horizontal ramp form is semantically identical),
+  fn_800E423C (25%: uninitialised-variable paths and loop nesting differ), fn_800E1708/1BB4 (47%: the pixel min/max loop reloads from out[] after each store),
+  fn_800E2C18 and fn_800E3860 (45%).
+- The functions are not in address order in the .c (fn_800E33AC, fn_800E3860, fn_800E3E3C, fn_800E423C, fn_800E4FF4 were inserted as discovered); reorder by address before any Matching flip.
+- readability pass: done for the 100% rows (nothing to replace: no enums for these values); the structs HVQM4Seq / Work / Plane / Reader / Stream / Tree / BlockCtx / PlaneCursor / AudioState document the layouts.
+
+## Open questions
+- Proposed names (not applied; symbols.txt untouched): fn_800E4AC8 HVQM4InitDecoder, fn_800E4AE8 HVQM4InitSeqObj, fn_800E4B1C HVQM4BuffSize, fn_800E4B90 HVQM4SetBuffer, fn_800E4FF4 HVQM4DecodeIpic, fn_800E591C HVQM4DecodePpic, fn_800E5940 HVQM4DecodeBpic, fn_800DFDD4 an IMA ADPCM audio decoder.
+- movie.h declares fn_800DFDD4 as (void*, void*, u8, u32, u32, void*); ours is (u8*, s16*, u8, u32, u32, HVQM4AudioState*), compatible at the ABI level.
+- fn_800E4B1C: the target uses srawi/addze for `/ 4` of the u16 width/height; ours emits srwi because the fields are unsigned.
