@@ -705,7 +705,7 @@ config.libs = [
             Object(Matching, "Unknown/File_0x8006c3f0.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "Unknown/File_0x800a1a70.c", mw_version="GC/1.2.5n"),
             Object(NonMatching, "Unknown/File_0x800bd548.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "Unknown/File_0x800dfdd4.c"),
+            Object(NonMatching, "Unknown/File_0x800dfdd4.c", mw_version="GC/1.2.5n"),
             Object(NonMatching, "challenge/challenge_progress.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "Unknown/dvdsys.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/File_0x800a7544.c", extra_cflags=["-cpp_exceptions on"]),
