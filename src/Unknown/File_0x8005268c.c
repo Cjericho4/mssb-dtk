@@ -77,6 +77,27 @@ BOOL isWorldPosOnScreen(Vec* pos) {
     return !(v.x > 1.0f | v.x < -1.0f | v.y > 1.0f | v.y < -1.0f | v.z > 0.0f | v.z < -1.0f);
 }
 
+void fn_800528AC(fn_800528AC_parameter callback) {
+    lbl_803CBD10 = (s32)callback;
+}
+
+void fn_800528B4(void) {
+    lbl_803CBD10 = 0;
+}
+
+// Projects a world position through the main camera to 640x448 screen coordinates.
+void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY) {
+    Vec v;
+
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    PSMTXMultVec(cameras[0].view, &v, &v);
+    PSMTX44MultVec(cameras[0].proj, &v, &v);
+    *outX = (s16)(v.x * 320.0f + 320.0f);
+    *outY = (s16)(-v.y * 224.0f + 224.0f);
+}
+
 void graphics_relatedToVsScreen(void) {
     camera_803c639c_s* cam;
     Mtx* view;
@@ -146,6 +167,42 @@ void graphics_relatedToVsScreen(void) {
 
     memcpy(&cameras[2], cameras, 0x150);
     fn_800369DC(cameras[0].zoom);
+}
+
+void fn_80052D70(void) {
+    int i;
+
+    scissorMode = 1;
+    for (i = 0; i < 2; i++) {
+        camera_803c639c_s* cam = &cameras[i];
+        f32 inv;
+
+        cam->eye.x = 0.0f;
+        cam->eye.y = -1.0f;
+        cam->eye.z = -5.0f;
+        cam->target.x = 0.0f;
+        cam->target.y = -1.0f;
+        cam->target.z = -4.0f;
+        cam->Up.x = 0.0f;
+        cam->Up.y = 1.0f;
+        cam->Up.z = 0.0f;
+        cam->zoom = 1.0f;
+        inv = 1.0f / cam->zoom;
+        C_MTXFrustum(cam->proj, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
+        fn_800B806C(0, -240.0f * inv, 240.0f * inv, -320.0f * inv, 320.0f * inv, -512.0f, -1.0f, 1280.0f);
+    }
+    lbl_803C60BC._00 = 0.0f;
+    lbl_803C60BC._04 = -1.0f;
+    lbl_803C60BC._08 = 0.0f;
+    lbl_803C60BC._0C = 0.0f;
+    lbl_803C60BC._10 = -1.0f;
+    lbl_803C60BC._14 = 1.0f;
+    lbl_803C60BC._24 = lbl_803CC8CC;
+    lbl_803C60BC._28 = 0.0f;
+    lbl_803C60BC._2C = 0.0f;
+    lbl_803C60BC._3C = 1;
+    lbl_803C60BC._3D = 0;
+    lbl_803CBD10 = 0;
 }
 
 void possiblyTransitionBlackScreen(void) {

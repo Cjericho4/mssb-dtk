@@ -2,7 +2,7 @@
 
 Status: in progress (first pass done; all functions drafted)
 
-Unit: 72.35% -> 97.17%.  Ten functions were already drafted at 100%; five stubs are new.
+Unit: 72.35% -> 97.63%.  Ten functions were already drafted at 100%; five stubs are new.
 
 | Function | Target / ours size | Before | After | Status |
 |---|---|---|---|---|
