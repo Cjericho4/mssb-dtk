@@ -9,17 +9,22 @@ diskReadRelated 92.9, setIndicatorSlotState 99.0) were not touched.
 |---|---|---|
 | fn_80034BCC, fn_800356B8, fn_80035B50, fn_80035DD4, fn_80035ED0, fn_80035EEC, fn_80036214, fn_800369DC | matched | 100 |
 | removeGraphicsElementFromScene, unregisterObjectByID, load_Icon | matched | 100 |
-| fn_80036270 | pending | 99.94 |
-| fn_80036824 | pending | 98.55 |
-| fn_800362F0 | pending | 94.83 |
+| fn_80036134, fn_80036270, fn_800362F0, fn_80036824, fn_80036A3C | matched | 100 |
+| setIndicatorSlotState | pending | 99.04 |
+| fn_8003656C | pending | 98.84 |
+| maybeProcessUIUpdates | pending | 98.56 |
+| diskReadRelated | pending | 95.54 |
+| fn_80035750 | pending | 95.43 |
+| addGraphicsElementToScene | pending | 94.61 |
 | fn_80035A00 | pending | 91.30 |
 | fn_80035F20 | pending | 90.89 |
-| fn_80036A3C | pending | 88.29 |
-| fn_8003664C | pending | 88.08 |
-| fn_80035750 | pending | 88.02 |
-| fn_80036134 | pending | 86.38 |
-| fn_8003656C | pending | 81.16 |
-| addGraphicsElementToScene / allocateGraphicsSlot / maybeProcessUIUpdates / diskReadRelated / setIndicatorSlotState | pending (earlier drafts) | 94.6 / 85.4 / 84.2 / 92.9 / 99.0 |
+| fn_8003664C | pending | 90.28 |
+| allocateGraphicsSlot | pending | 85.43 |
+
+Sections after [O2] session 1: .text 96.74% (unit), .rodata 100%, .sdata2 100% (was 77.59%).
+
+readability pass: done for the five new 100% functions (fn_80036A3C's render-pass table values 9..0xD and the
+fn_8000CEF0 frame numbers stay literal: no enum exists for them).
 
 ## Findings
 - fn_80034BCC: callback registered via fn_8000A094; copies the parent's matrix into the first-child record whose parent element/anchorSub
@@ -39,3 +44,53 @@ diskReadRelated 92.9, setIndicatorSlotState 99.0) were not touched.
 [S1] fn_8003656C: mirroring setIndicatorSlotState (element/handle*4+8/sub) -> 81.2; inlining handle*4+8 -> 79.9 (reverted).
   next: register order around the layout pointer reload (r31 slot pointer).
 [S1] fn_80035A00: loop with inline find; store order (buffer, textures, tag, layout) copied from the asm; 91.3%.
+
+## [O2] session 1 (Opus second pass)
+File-level:
+- .sdata2 77.59 -> 100: `#define SQRT2_LINKAGE static` (drops the weak dolsqrtf2 _half/_three statics) and the extern
+  lbl_803CC6E8..F8 floats replaced by literals 0.0f/256.5f/511.0f/2.0f/1.0f, whose first-use order reproduces the pool.
+- LayoutFrameInfo (include/Unknown/File_0x800363d8.h) gained x/y at +0x14/+0x16 and color at +0x1C (text.c's
+  TextLayoutFrame already had them). fn_80036270/36134 were reading +0x1C/+0x1E for x/y: wrong field.
+- UIRecord (include/Unknown/File_0x80034e20.h): unkC[0x3C] split into unkC[0x30] (the local matrix) + Vec trans at +0x3C.
+  Only spani_default touches UIRecord.unkC; every other unit's report entry is unchanged.
+fn_80036270 99.94 -> 100: x/y are LayoutFrameInfo +0x14/+0x16 (not +0x1C/+0x1E).
+fn_80036134 86.38 -> 100: same field fix, plus both values loaded into s16 locals before the two float stores.
+fn_800362F0 94.83 -> 100 (sweep): loop counter `int i` -> `s32 i`. With `s32` MWCC keeps the vestigial
+  `li r0,0; cmpwi r0,10; bgelr` guard in front of the fully unrolled loop; with `int` it drops it.
+fn_80036824 98.55 -> 99.45 -> 100: `n = *(u32*)elem; n--;` (split decrement), then sweep --perm declaration order
+  slot,n,partPtr,rec,elem,part,cnt.
+fn_80036A3C 88.29 -> 100: the render-pass table is a switch, cases in the target's block order
+  (12, 11, 10/13/14, 0, default); ascending case order 99.16, all-cases 95.08, if-chain 88.29. The two trailing stores
+  are u32 (stw) at lbl_80366188+0x84/+0x88.
+maybeProcessUIUpdates 84.17 -> 98.56:
+  [1] the 3D/2D projection test and lbl_803CBBE4 read byte +0x70 (unk69[7]), not playMode (+0x68) -> fixed
+  [2] the two hidden-record exits are separate ifs, each with its own TEXT callback (target duplicates the block)
+  [3] frame advance is switch(unk69[0]) {case 0: += rate; case 1: = 0; case 2/3: none; default: += rate}
+  [4] no slot/trans locals: textureContainerSlots[rec->textureSlot] re-indexed at each use; texture override uses the
+      setIndicatorSlotState idiom (sub = part + 4; size arg (sub+6)-sub)
+  [5] trans through a (Vec*) cast of unkC hoisted rec+0x40/+0x44 into saved regs; a real Vec field fixes it (size =)
+  [6] `(f32)(s32)((u32)w >> 1)` gives the target's srwi (plain `w >> 1` gives srawi)
+  [7] mtxB[2][3], [1][3], [0][3] stored in that order
+  [8] baseMtx via a local `Mtx* mtxTable = lbl_800F78E0` (gives r-base + addi per branch); direct &lbl[n] hoists all
+      four addresses; `lbl + n` 94.45; MtxPtr/u8* spellings no change
+  [9] rec = &menuGraphicsStructures[uiDrawLoopStart] before i = ..., and `rec++, i++` -> 98.56
+  remaining: mtxTable lands in r29 not r31 (target computes it before the stmw); j-loop part lookup registers
+  (same idiom problem as setIndicatorSlotState).
+fn_8003656C 81.16 -> 98.84: `layout` local captured in the first call's argument (fn_8000CEF0(layout = ...)), the element
+  table re-read through textureContainerSlots[slotIndex] and passed layout to fn_8000CC4C (98.57), then sweep "reverse
+  all declarations" 98.84. Tried: handle*4+8 inlined (95.45), SpaniElementTable/SpaniPartList struct indexing (90.45/91.16),
+  sweep --perm (no gain). Remaining: target computes handle*4+8 into r4 (the argument), we put it in handle's saved reg.
+setIndicatorSlotState 99.04 (no change): same handle*4+8 register problem. Tried: inline expression (96.63),
+  array indexing (86.25), temp local (84.13), separate `lay` local (96.63), reusing part/sub/slotIndex as the temp
+  (99.04/99.04/74.69), three static-inline helper shapes (84.13/96.63/96.63), sweep incl. --perm (no gain).
+fn_8003664C 88.08 -> 90.28: partSel param s16 -> s32 (target never sign-extends it; rep_0250 declares it s32), sweep
+  --perm order + `u32 n`. Tried: swapped addition order (89.05), array indexing (89.05), UIRecord* temp (90.03), index
+  temp (same), slot pointer temp (89.90). Remaining: target evaluates menuGraphicsStructures[handle] before the
+  container slot and keeps handle in r28 / slot in r29.
+fn_80035750 88.02 -> 95.43 (sweep): `s8 slot` -> `int slot`.
+diskReadRelated 92.91 -> 95.54 (sweep): for -> do/while over TEXTURE_SLOT_COUNT, `+= 1`.
+allocateGraphicsSlot 85.43: target stores each descriptor field right after loading it (no load hoisting); ours
+  batches the loads. Tried: menuGraphicsStructures[i].field instead of rec (73.80), sweep incl. --perm (no gain).
+  next: something makes the target assume desc may alias rec (an inline helper taking rec, or the tag search as an
+  inline function).
+fn_80035A00, addGraphicsElementToScene, fn_80035F20: sweep incl. --perm, no gain.

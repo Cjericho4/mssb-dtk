@@ -27,6 +27,96 @@
   "desc": "order sp,cy,yaw,pitch,reach"
  },
  {
+  "rule": "decl",
+  "bucket": "REG:g_vs+gs+gv",
+  "unit": "main/Unknown/spani_default",
+  "function": "fn_8003656C",
+  "from": 98.571,
+  "to": 98.839,
+  "desc": "reverse all declarations"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/spani_default",
+  "function": "fn_800362F0",
+  "from": 94.828,
+  "to": 100.0,
+  "desc": "L1: `int i;` int -> s32"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:gv",
+  "unit": "main/Unknown/spani_default",
+  "function": "fn_80036824",
+  "from": 99.455,
+  "to": 100.0,
+  "desc": "order slot,n,partPtr,rec,elem,part,cnt"
+ },
+ {
+  "rule": "perm",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/spani_default",
+  "function": "fn_8003664C",
+  "from": 87.864,
+  "to": 88.458,
+  "desc": "order n,part,cnt,slot,partPtr,elem,rec"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/spani_default",
+  "function": "fn_8003664C",
+  "from": 88.458,
+  "to": 88.924,
+  "desc": "L1: `s32 n;` s32 -> u32"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/spani_default",
+  "function": "fn_8003664C",
+  "from": 89.39,
+  "to": 90.068,
+  "desc": "order rec,n,partPtr,elem,part,slot,cnt"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/spani_default",
+  "function": "maybeProcessUIUpdates",
+  "from": 97.794,
+  "to": 97.882,
+  "desc": "order mtxTable,rec,i,j,k,held,mtxB,rgba,result,sub,baseMtx,scale,arg6,mtxA,part"
+ },
+ {
+  "rule": "type",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/spani_default",
+  "function": "fn_80035750",
+  "from": 87.845,
+  "to": 95.345,
+  "desc": "L2: `s8 slot;` s8 -> int"
+ },
+ {
+  "rule": "compound",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/spani_default",
+  "function": "diskReadRelated",
+  "from": 92.439,
+  "to": 94.193,
+  "desc": "L30: diskReadState = diskReadS... + ... -> +="
+ },
+ {
+  "rule": "loop",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/spani_default",
+  "function": "diskReadRelated",
+  "from": 94.193,
+  "to": 95.07,
+  "desc": "L15: for (i = 0; i < TEXTURE_SLO...; ...) -> do/while"
+ },
+ {
   "rule": "perm",
   "bucket": "REG:fv+gs",
   "unit": "main/Unknown/File_0x8003a37c",

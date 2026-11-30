@@ -25,7 +25,8 @@ typedef struct UIRecord {
     /* 0x00 */ struct UIRecord* parent;     // 0 = top level
     /* 0x04 */ struct UIRecord* next;       // next sibling in the parent's child list
     /* 0x08 */ struct UIRecord* firstChild;
-    /* 0x0C */ u8 unkC[0x3C];               // element specific (text records: u16 glyphs[0x24])
+    /* 0x0C */ u8 unkC[0x30];               // element specific (text records: u16 glyphs[0x24]); the local matrix
+    /* 0x3C */ Vec trans;                   // translation used to build the local matrix
     /* 0x48 */ Vec pos;                     // offset in the parent's space
     /* 0x54 */ u32 flags;                   // 0 = free; bit 1 = visible; bit 2 = text record
     /* 0x58 */ u32 rgba;                    // multiplier on the layout's vertex colours
