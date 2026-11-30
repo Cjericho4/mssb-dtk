@@ -99,19 +99,16 @@ void* returnTexture(void) {
 void fn_80039AC0(void) {
     SpriteVertex quad[4];
     f32 grid[9][9][2];
-    f32* pt;
-    u32 color;
+    s32 r;
     s32 mode;
+    s32 c;
+    u32 color;
     s32 i;
     s32 j;
-    s32 r;
-    s32 c;
-    u16 y0;
-    u16 y1;
-    u16 x0;
     u16 x1;
-    f32 halfW;
-    f32 halfH;
+    u16 y0;
+    u16 x0;
+    u16 y1;
 
     if (lbl_803C5090.flags & UI_BLUR_TINT) {
         color = (*(u32*)&lbl_803C5090.red & 0xFFFFFF00) | lbl_803C5090.alpha;
@@ -128,21 +125,24 @@ void fn_80039AC0(void) {
 
     if (lbl_803C5090.flags & UI_BLUR_JITTER) {
         for (i = 0; i <= 8; i++) {
-            pt = grid[i][0];
-            for (j = 0; j <= 8; j++, pt += 2) {
-                f32 w = (640.0f * lbl_803C5090.scale) / 1280.0f;
-                f32 h = (448.0f * lbl_803C5090.scale) / 1280.0f;
+            for (j = 0; j <= 8; j++) {
+                f32* pt = grid[i][j];
+                f32 w;
+                f32 h;
+                f32 rnd;
 
-                pt[0] = -w * 0.5f + w * (f32)j * 0.125f;
-                pt[1] = -h * 0.5f + h * (f32)i * 0.125f;
-                pt[0] += lbl_803C5090.scale *
-                         (lbl_803C5090.jitterX * 0.5f - lbl_803C5090.jitterX * ((f32)(rand() & 0xFF) / 255.0f)) / 1280.0f;
-                if ((j == 0 && pt[0] > 0.0f) || (j == 8 && pt[0] < 0.0f)) {
+                w = (640.0f * lbl_803C5090.scale) / 1280.0f;
+                pt[0] = -w / 2.0f + w * (f32)j / 8.0f;
+                h = (448.0f * lbl_803C5090.scale) / 1280.0f;
+                pt[1] = -h / 2.0f + h * (f32)i / 8.0f;
+                rnd = (f32)(rand() & 0xFF) / 255.0f;
+                pt[0] += lbl_803C5090.scale * (lbl_803C5090.jitterX / 2.0f - lbl_803C5090.jitterX * rnd) / 1280.0f;
+                if ((j == 0 && pt[0] > 0.0f) || (8 - j == 0 && pt[0] < 0.0f)) {
                     pt[0] *= -1.0f;
                 }
-                pt[1] += lbl_803C5090.scale *
-                         (lbl_803C5090.jitterY * 0.5f - lbl_803C5090.jitterY * ((f32)(rand() & 0xFF) / 255.0f)) / 1280.0f;
-                if ((i == 0 && pt[1] > 0.0f) || (i == 8 && pt[1] < 0.0f)) {
+                rnd = (f32)(rand() & 0xFF) / 255.0f;
+                pt[1] += lbl_803C5090.scale * (lbl_803C5090.jitterY / 2.0f - lbl_803C5090.jitterY * rnd) / 1280.0f;
+                if ((i == 0 && pt[1] > 0.0f) || (8 - i == 0 && pt[1] < 0.0f)) {
                     pt[1] *= -1.0f;
                 }
             }
@@ -191,28 +191,29 @@ void fn_80039AC0(void) {
     } else {
         f32 w = (640.0f * lbl_803C5090.scale) / 1280.0f;
         f32 h = (448.0f * lbl_803C5090.scale) / 1280.0f;
-        u16 tMax = (lbl_803C5090.textureHeight << 10) / 448;
+        f32 halfW;
+        f32 halfH;
 
-        halfW = w * 0.5f;
-        halfH = -h * 0.5f;
-        quad[0].pos.x = -w * 0.5f;
+        halfW = w / 2.0f;
+        halfH = -h / 2.0f;
+        quad[0].pos.x = -w / 2.0f;
         quad[0].pos.y = halfH;
         quad[0].pos.z = -lbl_803C5090.scale;
         quad[0].color = color;
         quad[0].s = 0;
         quad[0].t = 0;
-        quad[1].pos.x = -w * 0.5f;
+        quad[1].pos.x = -w / 2.0f;
         quad[1].pos.y = halfH + (f32)lbl_803C5090.textureHeight * lbl_803C5090.scale / 1280.0f;
         quad[1].pos.z = -lbl_803C5090.scale;
         quad[1].color = color;
         quad[1].s = 0;
-        quad[1].t = tMax;
+        quad[1].t = (lbl_803C5090.textureHeight << 10) / 448;
         quad[2].pos.x = halfW;
         quad[2].pos.y = quad[1].pos.y;
         quad[2].pos.z = -lbl_803C5090.scale;
         quad[2].color = color;
         quad[2].s = 0x400;
-        quad[2].t = tMax;
+        quad[2].t = (lbl_803C5090.textureHeight << 10) / 448;
         quad[3].pos.x = halfW;
         quad[3].pos.y = halfH;
         quad[3].pos.z = -lbl_803C5090.scale;
