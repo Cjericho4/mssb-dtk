@@ -15,7 +15,7 @@ s16 lbl_80109410[8] = { 999, 9999, 9999, 9999, 99, 999, 999, 0 };
 s16 lbl_803CB8E0[4] = { 999, 600, 200, 0 };
 s16 lbl_803CB8E8[4] = { 15, 0, 0, 0 };
 
-// Converts raw stat `i` through its cap and scale factor, clamped to 999.
+// Converts raw stat `id` through its cap and scale factor, clamped to 999.
 static inline s16 scaledStat(u8* rec, u8 id) {
     s16 raw = ((s16*)rec)[id - 1];
     s16 value;
@@ -31,28 +31,23 @@ static inline s16 scaledStat(u8* rec, u8 id) {
 }
 
 u8 fn_8006C100(s16 value) {
-    s16* threshold = lbl_80109400;
     u32 i;
 
     i = 0;
     do {
-        if (value >= *threshold) {
+        if (value >= lbl_80109400[i]) {
             return i;
         }
-        threshold++;
         i++;
     } while (i < 7);
     return 6;
 }
 
 static inline int sumStats(s16* stats) {
-    u32 i;
-    s16* p;
-    int total;
+    int total = 0;
+    s16* p = stats;
+    u32 i = 0;
 
-    total = 0;
-    p = stats;
-    i = 0;
     do {
         i++;
         total += *p;
@@ -66,34 +61,53 @@ static inline int sumStats(s16* stats) {
     return total;
 }
 
-int fn_8006C13C(u8* rec) {
-    s16 stats[8];
+static inline void fillStats(s16* dst, u8* rec) {
+    u32 i;
     s16 level;
     s16 count;
-    u32 i;
 
     i = 0;
     do {
         u8 id = rec[0xC + i];
 
-        stats[id - 1] = scaledStat(rec, id);
+        dst[id - 1] = scaledStat(rec, id);
         i++;
     } while (i < STAT_COUNT);
     level = lbl_803CB8E0[rec[0x12]];
     if (level > STAT_CAP) {
         level = STAT_CAP;
     }
-    stats[6] = level;
+    dst[6] = level;
     count = rec[0x13] * lbl_803CB8E8[0];
     if (count > STAT_CAP) {
         count = STAT_CAP;
     }
-    stats[7] = count;
+    dst[7] = count;
+}
+
+int fn_8006C13C(u8* rec) {
+    s16 stats[8];
+
+    fillStats(stats, rec);
     return sumStats(stats);
 }
 
 int fn_8006C268(s16* stats) {
-    return sumStats(stats);
+    int total = 0;
+    s16* p = stats;
+    u32 i = 0;
+
+    do {
+        i++;
+        total += *p;
+        p++;
+    } while (i < STAT_COUNT);
+    total += stats[6];
+    total += stats[7];
+    if ((s16)total > TOTAL_CAP) {
+        total = TOTAL_CAP;
+    }
+    return total;
 }
 
 void fn_8006C2B4(s16* dst, u8* rec) {

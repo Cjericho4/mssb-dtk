@@ -115,5 +115,14 @@
   "from": 94.193,
   "to": 95.07,
   "desc": "L15: for (i = 0; i < TEXTURE_SLO...; ...) -> do/while"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:fv+gs",
+  "unit": "main/Unknown/File_0x8003a37c",
+  "function": "fn_8003A550",
+  "from": 97.885,
+  "to": 98.526,
+  "desc": "order table,slotDir,head,slot,z"
  }
 ]

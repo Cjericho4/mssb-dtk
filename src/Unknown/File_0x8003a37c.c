@@ -12,10 +12,21 @@
 // (fn_8003A37C/fn_8003A4C8/fn_8003A550/fn_8003AE54/fn_8003AE5C) and the display-object
 // state setup (fn_8003A538 onwards).
 
-extern void (*lbl_803CBCA8)(void);
-extern s32 lbl_803CBCB0;
-extern u8 lbl_803CBCB4;
-extern f32 lbl_803CB82C;
+TexSlotTable lbl_802D3D80;
+
+u8 lbl_803CB828[3] = {0, 0, 0};
+f32 lbl_803CB82C = -0.001f;
+
+u8 lbl_803CBCB4;
+s32 lbl_803CBCB0;
+u8 lbl_803CBCAC;
+void (*lbl_803CBCA8)(void);
+
+u16 lbl_800F7AC0[16] = {
+    0x0000, 0x11FF, 0x22FF, 0x33FF, 0x44FF, 0x55FF, 0xFFFF, 0xFFFF,
+    0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+};
+
 
 extern void fn_800BEB3C(void);
 
@@ -27,7 +38,7 @@ TextureBody lbl_800F7AE0 = {
 // Appends the capture texture as one more TEV stage of the shadow display list.
 void fn_8003A37C(Mtx texMtx, int* tevStage, int* texCoord, int* texMap, u8* texGens, u8* mtxIndex) {
     lbl_800F7AE0.pixels = GetUITexture();
-    SetDisplayStateTexture(&lbl_800F7AE0, 0, *texMap);
+    SetDisplayStateTexture(&lbl_800F7AE0, *texMap, 0);
     GXSetTevOrder(*tevStage, *texCoord, *texMap, GX_COLOR0A0);
     GXSetTevColorIn(*tevStage, GX_CC_ZERO, GX_CC_TEXC, GX_CC_TEXA, GX_CC_CPREV);
     GXSetTevColorOp(*tevStage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
@@ -67,53 +78,31 @@ void updateFunctionPtr(void (*func)(void)) {
     lbl_803CBCA8 = func;
 }
 
-typedef struct ShadowSlot {
-    /* 0x00 */ Vec pos;
-    /* 0x0C */ Vec dir;
-    /* 0x18 */ Vec side;
-    /* 0x24 */ u8 alpha;
-    /* 0x25 */ u8 index;
-    /* 0x26 */ u8 flag;
-    /* 0x27 */ u8 _27;
-} ShadowSlot; // size 0x28
-
-#define SHADOW_SLOT_COUNT 64
-
 // Queues one shadow blob at `pos` stretched along `dir`, drawn with texture `idx`'s scale.
 void fn_8003A550(int idx, Vec* pos, Vec* dir, u8 flag) {
-    ShadowSlot* slots = (ShadowSlot*)lbl_802D3D80.unk000;
     int head = lbl_802D3D80.unkA00;
+    f32 z;
 
     if (lbl_802D3D80.unkD38 != 0) {
-        slots[head].index = idx;
-        slots[head].pos = *pos;
-        PSVECNormalize(dir, &slots[head].dir);
-        PSVECScale(&slots[head].dir, lbl_802D3D80.texScale[idx][0], &slots[head].side);
-        {
-            f32 x = slots[head].side.x;
-
-            slots[head].side.x = -slots[head].side.z;
-            slots[head].side.z = x;
-        }
-        PSVECScale(&slots[head].dir, lbl_802D3D80.texScale[idx][1], &slots[head].dir);
-        slots[head].dir.y = lbl_803CB82C;
-        slots[head].alpha = 0xFF;
-        slots[head].flag = flag;
+        lbl_802D3D80.slots[head].index = idx;
+        lbl_802D3D80.slots[head].pos = *pos;
+        PSVECNormalize(dir, &lbl_802D3D80.slots[head].dir);
+        PSVECScale(&lbl_802D3D80.slots[head].dir, lbl_802D3D80.texScale[idx][0], &lbl_802D3D80.slots[head].side);
+        z = -lbl_802D3D80.slots[head].side.z;
+        lbl_802D3D80.slots[head].side.z = lbl_802D3D80.slots[head].side.x;
+        lbl_802D3D80.slots[head].side.x = z;
+        PSVECScale(&lbl_802D3D80.slots[head].dir, lbl_802D3D80.texScale[idx][1], &lbl_802D3D80.slots[head].dir);
+        lbl_802D3D80.slots[head].dir.y = lbl_803CB82C;
+        lbl_802D3D80.slots[head].alpha = 0xFF;
+        lbl_802D3D80.slots[head].flag = flag;
         head = (head + 1) % SHADOW_SLOT_COUNT;
         lbl_802D3D80.unkA00 = head;
-        lbl_802D3D80.unkA02 = (lbl_802D3D80.unkA02 + (lbl_802D3D80.unkA02 == (u16)head)) % SHADOW_SLOT_COUNT;
+        lbl_802D3D80.unkA02 = (lbl_802D3D80.unkA02 + ((u16)head == lbl_802D3D80.unkA02)) % SHADOW_SLOT_COUNT;
     }
 }
 
 extern GXTexObj lbl_803C50B0;
 extern GXTlutObj lbl_803C50DC;
-extern u8 lbl_803CBCAC;
-extern u8 lbl_803CB828[3];
-
-u16 lbl_800F7AC0[16] = {
-    0x0000, 0x11FF, 0x22FF, 0x33FF, 0x44FF, 0x55FF, 0xFFFF, 0xFFFF,
-    0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
-};
 
 void fn_8003A688(int slot, f32 scaleS, f32 scaleT) {
     lbl_802D3D80.texScale[slot][0] = scaleS / 2;
