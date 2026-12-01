@@ -949,12 +949,25 @@ static inline void allocateMinigameActors(u16 count) {
 
 // .text:0x0011B75C size:0x448 mapped:0x8075A7F0
 void fn_3_11B75C(void) {
-    return;
+    allocateMinigameActors(244);
+    initMinigameActors(0, 0, 130, 0, 0);
+    initMinigameActors(17, 130, 3, lbl_3_common_bss_32724.unk78, lbl_3_common_bss_32724.unk60);
+    initMinigameActors(18, 133, 50, 0, 0);
+    initMinigameActors(13, 183, 50, 0, 0);
+    initMinigameActors(19, 233, 7, 0, 0);
+    initMinigameActors(20, 240, 4, 0, 0);
 }
 
 // .text:0x0011BBA4 size:0x488 mapped:0x8075AC38
 void fn_3_11BBA4(void) {
-    return;
+    allocateMinigameActors(238);
+    initMinigameActors(0, 0, 130, 0, 0);
+    initMinigameActors(21, 130, 100, 0, 0);
+    initMinigameActors(22, 230, 1, 0, 0);
+    initMinigameActors(23, 231, 1, 0, 0);
+    initMinigameActors(24, 232, 1, 0, 0);
+    initMinigameActors(25, 233, 4, 0, 0);
+    initMinigameActors(26, 237, 1, 0, 0);
 }
 
 // .text:0x0011C02C size:0x2A0 mapped:0x8075B0C0

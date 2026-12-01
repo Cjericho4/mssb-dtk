@@ -1135,7 +1135,8 @@ typedef struct CommonBss_32724 {
     /* 0x04 */ u8 _pad4[0x0C];
     /* 0x10 */ CommonBss32724Timer timer10;
     /* 0x30 */ s32 unk30;
-    /* 0x34 */ u8 _pad34[0x64 - 0x34];
+    /* 0x34 */ u8 _pad34[0x60 - 0x34];
+    /* 0x60 */ s32 unk60;
     /* 0x64 */ s32 unk64;
     /* 0x68 */ u8 _pad68[4];
     /* 0x6C */ s32 field6C;      // From fn_3_14D6D4
