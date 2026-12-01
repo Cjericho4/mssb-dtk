@@ -3887,7 +3887,121 @@ void fn_3_3A234(s32 idx) {
 
 // .text:0x0003A584 size:0x574 mapped:0x80679618
 void fn_3_3A584(s32 idx) {
-    return;
+    Fielder* f = &g_Fielders[idx];
+    s32 rosterID = idx;
+    s32 blocked = 0;
+    s32 direction, collision;
+    f32 speed;
+    VecXYZ hit;
+
+    if (g_d_GameSettings.minigamesEnabled) {
+        if (idx == 0) {
+            rosterID = g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder];
+        } else {
+            rosterID = g_Minigame.players.fielderRosterIDs[idx - 2];
+        }
+    }
+    if (f->unk252 != 0) {
+        fn_3_261E8(idx);
+        f->unk1A2 = 0;
+        goto finish;
+    }
+    direction = f->unk19E;
+    if (tryBeginFielderCatch(idx)) {
+        goto finish;
+    }
+    if (g_FieldingLogic.unk70->unk1A == 4 && g_FieldingLogic.unk70->unk_0x14 == idx) {
+        f->unk50 = g_FieldingLogic.unk70->unk8 * f->unk58;
+        f->unk30 = g_FieldingLogic.unk70->unk_0x0 * f->unk50;
+        f->unk34 = g_FieldingLogic.unk70->unk_0x4 * f->unk50;
+    } else {
+        if (direction < 0) {
+            if (g_FieldingLogic.unk70->unk_0x14 == idx) {
+                f->unk50 = g_FieldingLogic.unk70->unk8 * f->unk58;
+                if (f->unk1A2 < 0x7FFE) {
+                    f->unk1A2++;
+                } else {
+                    f->unk1A2 = 0x7FFF;
+                }
+            } else {
+                if (f->unk1B6 != 0) {
+                    f->unk50 = f->unk54;
+                } else {
+                    f->unk50 = 0.0f;
+                }
+                if (!(f->unk50 > 0.0f)) {
+                    f->unk1E3 = 1;
+                    goto finish;
+                }
+            }
+        } else {
+            if (f->unk1A2 < 0x7FFE) {
+                f->unk1A2++;
+            } else {
+                f->unk1A2 = 0x7FFF;
+            }
+            if (g_Ball.fielderWBallIndex == idx && f->unk1A2 <= lbl_3_data_49DC[0]) {
+                f->unk50 = 0.0f;
+                f->unk1E3 = 1;
+            } else {
+                f->unk64 = shortAngleToRad_Capped(direction);
+                if (f->unk1E3 == 4 || f->unk1E3 == 1) {
+                    f32* history = (f32*)f->_padBC;
+                    history[0] = f->unk64;
+                    history[1] = f->unk64;
+                    history[2] = f->unk64;
+                    history[3] = f->unk64;
+                    history[4] = f->unk64;
+                }
+                fn_3_3A234(idx);
+                f->unk1E3 = 0;
+                f->_pad3e = 0;
+            }
+            if (!(f->unk50 > 0.0f)) {
+                goto finish;
+            }
+        }
+        speed = f->unk50;
+        if (g_Ball.fielderWBallIndex == idx && checkFieldingStat(g_GameLogic.teamFielding, f->unk178, FIELDING_ABILITY_BALL_DASH)) {
+            speed *= lbl_3_data_46F0;
+            g_hugeAnimStruct.AnimationStructPtrs[rosterID]->_rest27A[0] = 1;
+            if (f->unk1A0 == 1) {
+                fn_3_1682AC(g_hugeAnimStruct.AnimationStructPtrs[rosterID], 11);
+            }
+        }
+        f->unk30 = speed * (f32)cos(f->unk64);
+        f->unk34 = speed * (f32)sin(f->unk64);
+    }
+    collision = fn_3_51798(idx, &hit);
+    if (collision == 1) {
+        blocked = 1;
+        f->unk50 = 0.0f;
+        f->unk30 = 0.0f;
+        f->unk34 = 0.0f;
+    } else if (collision == 2) {
+        if (hit.x > 55.0f || hit.x < -55.0f) {
+            f->unk50 = 0.0f;
+        } else {
+            f->unk30 = 0.0f;
+            f->unk34 = 0.0f;
+            f->pos[0] = hit.x;
+            f->pos[2] = hit.z;
+        }
+        blocked = 1;
+    } else {
+        f->pos[0] += f->unk30;
+        f->pos[2] += f->unk34;
+    }
+    if (blocked) {
+        g_FieldingLogic.unk70->unk_0xE = 0;
+        g_FieldingLogic.unk70->unk_0x10 = 0;
+        g_FieldingLogic.unk70->unk_0x14 = -1;
+        g_FieldingLogic.unk70->unk_0x16 = 0;
+    }
+finish:
+    f->prevPos[0] = f->pos[0];
+    f->prevPos[2] = f->pos[2];
+    f->unk1F0 = 1;
 }
 
 // .text:0x0003AAF8 size:0xF8 mapped:0x80679B8C

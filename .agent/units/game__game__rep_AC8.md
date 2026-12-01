@@ -154,3 +154,16 @@ Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ k
 * fn_3_39858 (1388): two g_FieldingLogic bases (r30 and r31, so part of it is an inline), s16
   table entries of lbl_3_data_484C converted to float with a max, a loop over lbl_3_bss_170
   with fn_3_9FCF8, then two mirrored blocks of readyFielderIfValid(.., 0x18 / 0xC / 0x15).
+
+## Fielding movement and catch offsets (2026-12-01)
+
+- Ball Dash uses the active fielding team and the fielder's roster slot. Its
+  multiplier is 1.5 (lbl_3_data_46F0). fn_3_3A234 applies it to acceleration's
+  output; fn_3_3A584 also applies it to planar movement speed while carrying the
+  ball. The movement path looks up the model slot separately for the visual effect.
+- fn_3_25C40 handles the moving ball display anchor for Magical Catch. The two
+  initial anchors use different pairs of shorts in the 16-byte per-character row at
+  lbl_3_data_79B4. Follow-up frames resolve bones 0x4E/0x4F by handedness, or
+  0x42 for the override. The tested candidate in .agent/attempts/fn_3_25C40.patch
+  is 12 lines from retail, all in the final interpolation float-register/scheduling
+  sequence. Its first two distance/table blocks match. Refinement limit reached.
