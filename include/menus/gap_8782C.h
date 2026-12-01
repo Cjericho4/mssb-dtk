@@ -14,7 +14,10 @@ typedef struct MenusRosterTransition {
     u8 _padD;
     u8 pending;
     s8 unkF;
-    u8 _pad10[7];
+    u8 _pad10[2];
+    u16 dialogState; /* 0x12 */
+    u8 dialogPage; /* 0x14 */
+    u8 _pad15[2];
     u8 unk17;
     u8 unk18;
     u8 unk19;
@@ -56,7 +59,9 @@ typedef struct MenusGameChoiceState {
         s32 selectionWords[8]; /* captain cursor at word 4 + controller port */
     };
     s32 gridPick[2]; /* 0x20 per side: charID the select-grid cursor starts on (fn_2_7DDC) */
-    u8 _pad28[0x1C];
+    u8 _pad28[8];
+    s32 rosterPosition[2]; /* 0x30 on-team grid position by side */
+    u8 _pad38[0xC];
     s32 option; /* 0x44 */
     u8 _pad48[4];
     s32 confirmationCursor; /* 0x4C */

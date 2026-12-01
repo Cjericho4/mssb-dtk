@@ -1,4 +1,6 @@
 #include "menus/gap_4B1AC.h"
+#include "menus/gap_1254.h"
+#include "game/gap_B3B70.h"
 #include "menus/rep_0438.h"
 #include "menus/rep_0B08.h"
 #include "menus/rep_08E8.h"
@@ -34,6 +36,7 @@ extern void fn_800AD054(u32 high, u32 low);
 extern s16 lbl_2_data_373C[CHALLENGE_PURCHASE_COUNT];
 extern s16 lbl_2_data_3ED4[];
 extern s16 lbl_2_data_3EC8[];
+
 
 extern MenusMenuBuffer lbl_2_bss_5600;
 extern MenusMenuBuffer* lbl_2_data_1E99C[];
@@ -122,23 +125,42 @@ void fn_2_4C3EC(void) {
 
 // .text:0x0004C6A8 size:0x174
 /* Rebuild challenge purchase flags from the menu's saved and current selections. */
+#define RESTORE_CHALLENGE_PURCHASES() do { \
+    GameInitVariables* purchaseSettings = &g_d_GameSettings; \
+    s32 i; \
+    for (i = 0; i < CHALLENGE_PURCHASE_COUNT; i++) purchaseSettings->challengePurchaseFlags[i] = 0; \
+    for (i = 0; i < CHALLENGE_PURCHASE_COUNT; i++) { \
+        if (lbl_2_data_373C[i] == 0 && (s8)lbl_2_bss_1A8248->copiedFlags[i] != 0) { \
+            purchaseSettings->challengePurchaseFlags[i] = 1; \
+        } \
+    } \
+    if (lbl_2_bss_1A8248->unk_0x444B != -1) { \
+        purchaseSettings->challengePurchaseFlags[lbl_2_bss_1A8248->unk_0x444B] = 1; \
+    } \
+} while (0)
+
 void fn_2_4C6A8(void) {
-    GameInitVariables* settings = &g_d_GameSettings;
-    s32 i;
-    for (i = 0; i < CHALLENGE_PURCHASE_COUNT; i++) settings->challengePurchaseFlags[i] = 0;
-    for (i = 0; i < CHALLENGE_PURCHASE_COUNT; i++) {
-        if (lbl_2_data_373C[i] == 0 && (s8)lbl_2_bss_1A8248->copiedFlags[i] != 0) {
-            settings->challengePurchaseFlags[i] = 1;
-        }
-    }
-    if (lbl_2_bss_1A8248->unk_0x444B != -1) {
-        settings->challengePurchaseFlags[lbl_2_bss_1A8248->unk_0x444B] = 1;
-    }
+    RESTORE_CHALLENGE_PURCHASES();
 }
+
+/* Scene setup inlines the same purchase reset. */
+static inline void restoreChallengePurchases(void) {
+    RESTORE_CHALLENGE_PURCHASES();
+}
+
+#undef RESTORE_CHALLENGE_PURCHASES
 
 // .text:0x0004C81C size:0x1A8
 void fn_2_4C81C(void) {
-    return;
+    GameInitVariables* settings = &g_d_GameSettings;
+    settings->GameModeSelected = GAME_TYPE_TOY_FIELD;
+    settings->exhibitionMatchInd = 0;
+    settings->_36 = lbl_2_bss_1A8248->challengeCaptainID;
+    settings->bJMatchInd = 0;
+    settings->home_AwaySetting = 0;
+    settings->challengeDifficulty = lbl_2_bss_1A8248->unk4415;
+    settings->bJMatchRelated = lbl_2_bss_1A8248->unk4418;
+    restoreChallengePurchases();
 }
 
 // .text:0x0004C9C4 size:0x1D0
@@ -148,12 +170,27 @@ void fn_2_4C9C4(void) {
 
 // .text:0x0004CB94 size:0x19C
 void fn_2_4CB94(void) {
-    return;
+    GameInitVariables* settings = &g_d_GameSettings;
+    settings->GameModeSelected = GAME_TYPE_TOY_FIELD;
+    settings->exhibitionMatchInd = 0;
+    settings->_36 = lbl_2_bss_1A8248->challengeCaptainID;
+    settings->bJMatchInd = 1;
+    settings->bJMatchRelated = lbl_2_bss_1A8248->unk4418;
+    restoreChallengePurchases();
 }
 
 // .text:0x0004CD30 size:0x1B0
 void fn_2_4CD30(void) {
-    return;
+    GameInitVariables* settings = &g_d_GameSettings;
+    settings->GameModeSelected = GAME_TYPE_MINIGAMES;
+    settings->exhibitionMatchInd = 0;
+    settings->_33 = 6;
+    settings->_35 = 0;
+    settings->_36 = lbl_2_bss_1A8248->challengeCaptainID;
+    settings->challengeDifficulty = lbl_2_bss_1A8248->unk4415;
+    settings->bJMatchInd = 1;
+    settings->bJMatchRelated = lbl_2_bss_1A8248->unk4418;
+    restoreChallengePurchases();
 }
 
 // .text:0x0004CEE0 size:0x2B4
@@ -553,7 +590,21 @@ void fn_2_515DC(u8 mode) {
 
 // .text:0x0005163C size:0x254
 void fn_2_5163C(void) {
-    return;
+    CharacterStats* source;
+    s32 slot;
+    s32 charID;
+    lbl_8034E9A0.players[0] = starMissionCompletionTracker.challengeCaptainID;
+    for (slot = 0; slot < 9; slot++) {
+        lbl_803C6724.teams[0][slot] = starMissionCompletionTracker.lineup[slot].charID;
+        charID = lbl_803C6724.teams[0][slot];
+        source = (CharacterStats*)&lbl_8034E9A0.stats[charID / 9][charID % 9];
+        COPY_STATS_ROW(inMemRoster[0][slot], *source);
+        lbl_80354720[0][slot].unk1 = slot;
+        lbl_80354720[0][slot].unk0 = slot;
+        lbl_80354720[0][slot].unk2 = lbl_803C6724.order[0][slot] =
+            starMissionCompletionTracker.lineup[slot].order;
+    }
+    fn_800678CC(0);
 }
 
 // .text:0x00051890 size:0x160
