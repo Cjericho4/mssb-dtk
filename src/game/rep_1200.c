@@ -471,8 +471,70 @@ void fn_3_70B94(void) {
 }
 
 // .text:0x00070EF4 size:0x354 mapped:0x806AFF88
+typedef struct {
+    s16 _0;
+    s16 minCurve;
+    s16 maxCurve;
+    s16 _6[4];
+} PitchCurvePreset;
+extern PitchCurvePreset lbl_3_data_5D6C[];
+extern f32 lbl_3_data_5E78[2];
+s32 fn_3_20CEC(f32 rate);
+
 void fn_3_70EF4(void) {
-    return;
+    InputStruct* in = &g_Controls[g_GameLogic.teams[g_GameLogic.teamFielding]];
+    PitchCurvePreset* preset = &lbl_3_data_5D6C[g_Pitcher.specialPitchTypeCode];
+    s32 direction = 0;
+    f32 maxVelocity, response, delta;
+
+    g_Pitcher.pitchCurveVeloV1 = 0.0f;
+    g_Pitcher._60 = 0.0f;
+    if (g_Pitcher.cancelParabolicAdjustmentInd) {
+        return;
+    }
+    if (g_Pitcher.calced_curve == 0) {
+        return;
+    }
+    maxVelocity = 0.00005f * LinearInterpolateToNewRange(g_Pitcher.calced_curve, 1.0f, 100.0f,
+        preset->minCurve, preset->maxCurve);
+    if (g_Pitcher.AIInd) {
+        direction = fn_3_20CEC(maxVelocity);
+    } else {
+        if (ACTIVE_TUTORIAL) {
+            in = &g_Practice.inputs[g_GameLogic.teamFielding];
+        } else if (fn_3_107DB4(g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder])) {
+            in = &g_Minigame._1D7C[g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder]];
+        } else if (g_d_GameSettings.minigamesEnabled) {
+            in = &g_Controls[g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder]];
+        }
+        if (in->buttonInput & PAD_BUTTON_LEFT) {
+            direction = -1;
+        } else if (in->buttonInput & PAD_BUTTON_RIGHT) {
+            direction = 1;
+        }
+    }
+    response = LinearInterpolateToNewRange(g_Pitcher.calced_curveControl, 1.0f, 100.0f,
+        lbl_3_data_5E78[0], lbl_3_data_5E78[1]);
+    if (response < 1.0f) response = 1.0f;
+    if (direction == 0) {
+        delta = maxVelocity / response;
+        if (g_Pitcher.pitchCurveVeloV2 < 0.0f) {
+            g_Pitcher.pitchCurveVeloV2 += delta;
+            if (g_Pitcher.pitchCurveVeloV2 > 0.0f) g_Pitcher.pitchCurveVeloV2 = 0.0f;
+        } else {
+            g_Pitcher.pitchCurveVeloV2 -= delta;
+            if (g_Pitcher.pitchCurveVeloV2 < 0.0f) g_Pitcher.pitchCurveVeloV2 = 0.0f;
+        }
+    } else {
+        g_Pitcher.pitchCurveVeloV2 += (maxVelocity * (f32)direction) / response;
+        if (direction < 0) {
+            if (g_Pitcher.pitchCurveVeloV2 < -maxVelocity) g_Pitcher.pitchCurveVeloV2 = -maxVelocity;
+        } else {
+            if (g_Pitcher.pitchCurveVeloV2 > maxVelocity) g_Pitcher.pitchCurveVeloV2 = maxVelocity;
+        }
+    }
+    g_Pitcher.pitchCurveVeloV1 = g_Pitcher.pitchCurveVeloV2;
+    if (direction) g_Pitcher.anyCurveInput = 1;
 }
 
 // .text:0x00071248 size:0x1520 mapped:0x806B02DC
