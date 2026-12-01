@@ -1084,7 +1084,7 @@ void fn_2_45FDC(void) {
 }
 
 // .text:0x000460EC size:0x4
-void fn_2_460EC(s32 team) {
+void fn_2_460EC(void) {
     return;
 }
 
