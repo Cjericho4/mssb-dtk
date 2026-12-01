@@ -381,9 +381,18 @@ void fn_3_7FED4(VecXYZ* out, f32 dist, f32 t) {
     out->y = 0.0f;
 }
 
+extern VecXZ lbl_3_data_4A34[4];
+
 // .text:0x0007FFD0 size:0x58 mapped:0x806BF064
-void fn_3_7FFD0(void) {
-    return;
+void fn_3_7FFD0(VecXYZ* out, s32 start, s32 end, f32 fraction) {
+    VecXZ delta;
+    delta.x = lbl_3_data_4A34[end].x - lbl_3_data_4A34[start].x;
+    delta.z = lbl_3_data_4A34[end].z - lbl_3_data_4A34[start].z;
+    delta.x *= fraction;
+    delta.z *= fraction;
+    out->x = delta.x + lbl_3_data_4A34[start].x;
+    out->z = delta.z + lbl_3_data_4A34[start].z;
+    out->y = 0.0f;
 }
 
 // .text:0x00080028 size:0x109C mapped:0x806BF0BC
@@ -391,7 +400,6 @@ void fn_3_80028(s32 idx) {
     return;
 }
 
-extern VecXZ lbl_3_data_4A34[4];
 extern VecXYZ lbl_3_data_4B58[4];
 
 // .text:0x000810C4 size:0xCC mapped:0x806C0158
