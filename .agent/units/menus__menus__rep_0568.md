@@ -1,0 +1,5 @@
+# Captain model previews
+
+- The menu picks the preview character separately for each side. fn_2_18748 reads the Exhibition 12-captain table or the current Challenge page of six. It sends the resulting character ID to the preview loader.
+- fn_2_17C88 and fn_2_17ED8 choose the preview model buffer size from the decompressed lengths of menu_char_a entries. They use the character ID at +0x24 of the 0xA0-byte stat row and stop before row index 53. They round the maximum up to 32 bytes and reserve one buffer per simultaneous preview. fn_2_17AB8 separately sizes the companion buffer from its first descriptor.
+- fn_2_18148 loads menu_char_a[preview character ID] into the actor buffer. The saved C draft differs by nine final scheduler/register lines. fn_2_16F0C has a typed 0xD4-byte-slot draft with 23 lines remaining. Leave these for allocation/scheduler work.
