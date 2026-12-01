@@ -6,8 +6,35 @@
 #include "Dolphin/GX/GXTransform.h"
 
 // .text:0x00014BB4 size:0x268 mapped:0x80653C48
-void fn_3_14BB4(void) {
-    return;
+static inline f64 applyShakeSign(f64 amount, f64 sign) {
+    return amount * sign;
+}
+
+void fn_3_14BB4(CameraView* view) {
+    Mtx inverse;
+    Vec offset;
+    f64 sign;
+
+    if ((u32)lbl_3_bss_44 == 0) {
+        lbl_3_bss_44 = 0;
+        fn_800528AC(NULL);
+        return;
+    }
+    sign = -((rand() % 2) * 2) + 1;
+    offset.x = applyShakeSign(0.02 * ((f32)rand() / 32767.0f) + 0.02, sign);
+    sign = -((rand() % 2) * 2) + 1;
+    offset.y = applyShakeSign(0.05 * ((f32)rand() / 32767.0f) + 0.05, sign);
+    rand();
+    offset.z = lbl_3_rodata_788 * (-((rand() % 2) * 2) + 1);
+    PSMTXInverse(view->viewMtx, inverse);
+    PSMTXMultVecSR(inverse, &offset, &offset);
+    view->pos.x += offset.x;
+    view->pos.y += offset.y;
+    view->pos.z += offset.z;
+    view->target.x += offset.x;
+    view->target.y += offset.y;
+    view->target.z += offset.z;
+    lbl_3_bss_44--;
 }
 
 // .text:0x00014E1C size:0x34 mapped:0x80653EB0
@@ -30,7 +57,7 @@ void fn_3_14E1C(void) {
 // .text:0x00014E50 size:0x34 mapped:0x80653EE4
 // One register is STWU instead of STW
 void fn_3_14E50(void) {
-    void (*callback)(void) = fn_3_14BB4; // Anchors to r3
+    void (*callback)(void) = (void (*)(void))fn_3_14BB4; // Anchors to r3
     s32 *bssPtr = &lbl_3_bss_44;        // Anchors to r4
 
     // stw r0, lbl_3_bss_44@l(r4)

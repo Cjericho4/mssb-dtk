@@ -8,7 +8,8 @@
 
 
 
-void fn_3_14BB4(void);
+struct CameraView;
+void fn_3_14BB4(struct CameraView* view);
 void fn_3_14E1C(void);
 void fn_3_14E50(void);
 void fn_3_14E84(void);
