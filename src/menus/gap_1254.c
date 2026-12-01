@@ -7,6 +7,7 @@
 #include "menus/gap_0.h"
 #include "menus/gap_D08.h"
 #include "menus/gap_16870.h"
+#include "menus/gap_194BC.h"
 #include "menus/gap_71EC4.h"
 #include "menus/gap_8782C.h"
 #include "menus/rep_0438.h"
@@ -39,6 +40,7 @@ extern void fn_8004CC2C(void);
 extern void fn_8004D0F0(void);
 extern u8 lbl_2_bss_3A8[NUM_CHOOSABLE_CHARACTERS]; /* per-charID handedness byte (challenge save): bit 0 stance, bits 1.. arm */
 extern u32 lbl_803CB750;
+extern u8 lbl_803CB8D0[8];
 extern s16 lbl_2_data_E64[2][9];
 extern s16 lbl_2_data_E88[2][9];
 extern LineUpEntry lbl_80353B98[2][9];
@@ -1628,7 +1630,34 @@ s32 fn_2_8794(s32 mode, s32 index) {
 
 // .text:0x000087A8 size:0x194
 void fn_2_87A8(void) {
-    return;
+    s32 previous = lbl_2_bss_F410.confirmationCursor;
+    s32 controller;
+    if (lbl_803C66B0.unk55 != 0 || lbl_803C66B0.unk56 != 0) return;
+
+    controller = lbl_8034E9A0.controllerIndices[0];
+    if (lbl_803C77B8.controllers[controller].held & PAD_BUTTON_UP) {
+        if (--lbl_2_bss_F410.confirmationCursor < 0) lbl_2_bss_F410.confirmationCursor = 3;
+        if (previous != lbl_2_bss_F410.confirmationCursor) fn_800625A4(0, 0x20);
+        fn_2_1C34(PAD_BUTTON_UP);
+    } else if (lbl_803C77B8.controllers[controller].held & PAD_BUTTON_DOWN) {
+        if (++lbl_2_bss_F410.confirmationCursor == 4) lbl_2_bss_F410.confirmationCursor = 0;
+        if (previous != lbl_2_bss_F410.confirmationCursor) fn_800625A4(0, 0x20);
+        fn_2_1C34(PAD_BUTTON_DOWN);
+    } else if (lbl_803C77B8.controllers[controller].pressed & PAD_BUTTON_B) {
+        lbl_2_bss_F468.confirmationState = 2;
+        lbl_2_bss_F468.confirmationOpened = 0;
+        lbl_2_bss_F468.confirmationChoice = 1;
+        lbl_803C5EA4.unkE = 1;
+        fn_800625A4(1, 0x1F);
+        fn_2_1C34(PAD_BUTTON_B);
+    } else if (lbl_803C77B8.controllers[controller].pressed & PAD_BUTTON_A) {
+        lbl_800E8754.option = lbl_803CB8D0[previous];
+        fn_800625A4(0, 0x21);
+        lbl_2_bss_F468.confirmationState = 2;
+        lbl_2_bss_F468.confirmationOpened = 0;
+        lbl_2_bss_F468.confirmationChoice = 0;
+        fn_2_1C34(PAD_BUTTON_A);
+    }
 }
 
 // .text:0x0000893C size:0x4
