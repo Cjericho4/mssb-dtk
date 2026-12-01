@@ -9,19 +9,23 @@ typedef struct MenusRosterTransition {
     u16 state;
     u8 _pad4;
     u8 mode;
-    u8 _pad6;
+    u8 loadedTeam; /* 0x06 */
     u8 flags[6]; /* 0x07 */
-    u8 _padD;
+    u8 nextSaveSlot; /* 0x0D */
     u8 pending;
     s8 unkF;
     u8 _pad10[2];
     u16 dialogState; /* 0x12 */
     u8 dialogPage; /* 0x14 */
-    u8 _pad15[2];
+    u8 requestedAction; /* 0x15 */
+    u8 _pad16;
     u8 unk17;
     u8 unk18;
     u8 unk19;
-    u8 _pad1A[8];
+    u8 _pad1A[2];
+    s32 previousDialogChoice;
+    u8 _pad20;
+    u8 inputLocked;
     u8 command;
 } MenusRosterTransition;
 extern MenusRosterTransition lbl_2_bss_33FBCC;
