@@ -6,6 +6,8 @@
 #include "menus/rep_08E8.h"
 #include "menus/gap_1B1BC.h"
 #include "string.h"
+#include "musyx/musyx.h"
+#include "Dolphin/pad.h"
 #include "Dolphin/GX/GXPixel.h"
 #include "menus/rep_10C0.h"
 #include "UnknownHeaders.h"
@@ -13,6 +15,8 @@
 #include "game/rep_3448.h"
 
 #include "menus/gap_8E6A4.h"
+extern u8 lbl_2_data_2E64[];
+extern u8 lbl_2_data_3CC0[];
 extern CompressedDiskRead lbl_2_data_1FF94;
 extern CompressedDiskRead lbl_2_data_1FF84;
 extern void fn_800111B4(struct MenusSceneArchive* archive);
@@ -27,9 +31,11 @@ extern s32 fn_80035838(CompressedDiskRead* list, s32 count);
 #include "menus/gap_8782C.h"
 
 extern void fn_80035B50(s32 arg0);
+extern void fn_80041150(s32 mode, s32 saveSlot);
 extern void starMissionRelated2(void);
 #include "menus/gap_71EC4.h"
 #include "menus/gap_D08.h"
+extern s32 fn_8004A34C(MenusQueueState* prompt, s8 context, u8 message, s8 arg, u8 option);
 extern void fn_80053FE8(void);
 extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void fn_800AD054(u32 high, u32 low);
@@ -195,12 +201,55 @@ void fn_2_4CD30(void) {
 
 // .text:0x0004CEE0 size:0x2B4
 void fn_2_4CEE0(void) {
-    return;
+    GameInitVariables* settings = &g_d_GameSettings;
+    u8 stadium;
+    settings->exhibitionMatchInd = 0;
+    settings->bJMatchInd = 1;
+    settings->home_AwaySetting = rand() % 2;
+    settings->bJMatchRelated = lbl_2_bss_1A8248->unk4418;
+    settings->challengeDifficulty = lbl_2_bss_1A8248->unk4415;
+    restoreChallengePurchases();
+    stadium = lbl_2_bss_1A8248->choices[lbl_2_bss_1A8248->rep0B08Objects[0].unkB2].id;
+    if (stadium >= 6) {
+        if (lbl_2_bss_1A8248->rep0B08Objects[0].unkB0 == 3) {
+            if (stadium == 0) { settings->StadiumID = 0; settings->miniGameStadiumIndicator = 0; }
+            else if (stadium == 1) { settings->StadiumID = 1; settings->miniGameStadiumIndicator = 0; }
+            else { settings->StadiumID = 4; settings->miniGameStadiumIndicator = 0; }
+        } else {
+            if (stadium == 2) { settings->StadiumID = 2; settings->miniGameStadiumIndicator = 0; }
+            else if (stadium == 3) { settings->StadiumID = 3; settings->miniGameStadiumIndicator = 0; }
+            else { settings->StadiumID = 5; settings->miniGameStadiumIndicator = 0; }
+        }
+    } else {
+        settings->miniGameStadiumIndicator = 0;
+        settings->StadiumID = lbl_2_data_3CC0[stadium];
+    }
 }
 
 // .text:0x0004D194 size:0x1E4
 void fn_2_4D194(void) {
     return;
+}
+
+static inline void snapshotScoutFlags(void) {
+    s32 i;
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        Gap3C03CObj* obj = &lbl_2_bss_1A8248->gap3C03CObjects[i];
+        obj->previous = obj->current;
+    }
+}
+
+static inline void snapshotChallengeMissions(void) {
+    s32 j;
+    s32 i;
+    snapshotScoutFlags();
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        Gap3C03CObj* obj = &lbl_2_bss_1A8248->gap3C03CObjects[i];
+        for (j = 0; j < 10; j++) {
+            obj->previousValues[j][0] = obj->currentValues[j][0];
+            obj->previousValues[j][1] = obj->currentValues[j][1];
+        }
+    }
 }
 
 // .text:0x0004D378 size:0x304
@@ -210,17 +259,26 @@ void fn_2_4D378(void) {
 
 // .text:0x0004D67C size:0x2E4
 void fn_2_4D67C(void) {
-    return;
+    s32 selection;
+    lbl_2_bss_1A824C->unk197843 = -1;
+    selection = fn_2_68690(0);
+    lbl_2_bss_1A8248->unk441E = selection;
+    lbl_2_bss_1A8248->unk4420 = selection - 2;
+    snapshotChallengeMissions();
 }
 
 // .text:0x0004D960 size:0x2C4
 void fn_2_4D960(void) {
-    return;
+    lbl_2_bss_1A824C->unk197843 = -1;
+    lbl_2_bss_1A8248->unk441E = 1;
+    snapshotChallengeMissions();
 }
 
 // .text:0x0004DC24 size:0x2C4
 void fn_2_4DC24(void) {
-    return;
+    lbl_2_bss_1A824C->unk197843 = -1;
+    lbl_2_bss_1A8248->unk441E = 1;
+    snapshotChallengeMissions();
 }
 
 // .text:0x0004DEE8 size:0x2D8
@@ -666,7 +724,84 @@ void fn_2_51A1C(void) {
 
 // .text:0x00051C58 size:0x44C
 void fn_2_51C58(void) {
-    return;
+    MenusGameChoiceState* menu = &lbl_2_bss_F410;
+    s32 choice = menu->rosterMode;
+    s32 slot = menu->selection;
+    MenusPlayerInput input;
+    memset(&input, 0, sizeof(input));
+    input.unk0 = lbl_8034E9A0.input[0].unk0;
+    input.unk2 = lbl_8034E9A0.input[0].unk2;
+    input.buttons = lbl_8034E9A0.input[0].buttons;
+    if (lbl_2_bss_33FBCC.inputLocked) input.unk0 = input.unk2 = input.buttons = 0;
+    if (input.unk2 & PAD_BUTTON_A) {
+        switch (choice) {
+        case 0:
+            lbl_2_bss_33FBCC.unk17 = 0x4A;
+            memset(((MenusSavedRosters*)&lbl_80354768)->rosters[lbl_8034E9A0.unk4754].resetRegion, 0, 0xB10);
+            memcpy(&starMissionCompletionTracker, &((MenusSavedRosters*)&lbl_80354768)->rosters[lbl_8034E9A0.unk4754], sizeof(MenusSavedRoster));
+            lbl_80361B20.mode = slot;
+            lbl_2_bss_33FBCC.loadedTeam = 0;
+            lbl_2_bss_33FBCC.state = 2;
+            break;
+        case 1:
+            fn_80041150(2, lbl_8034E9A0.unk4754);
+            lbl_2_bss_33FBCC.unk17 = 0x4A;
+            lbl_2_bss_33FBCC.command = 0x52;
+            lbl_8034E978.unk26 = 1;
+            fn_2_5163C();
+            lbl_80361B20.mode = slot;
+            lbl_2_bss_33FBCC.loadedTeam = 1;
+            lbl_2_bss_33FBCC.pending = 1;
+            lbl_2_bss_9E08 = 10;
+            break;
+        case 2: {
+            MenusSavedRoster* record = ((MenusSavedRosters*)&lbl_80354768)->rosters;
+            record += lbl_8034E9A0.unk4754;
+            if (record->alternate) {
+                fn_8004A34C(&lbl_803C50E8, 0, 0x38, 0, 0);
+            } else {
+                fn_8004A34C(&lbl_803C50E8, 0, 0x37, 0, 0);
+            }
+            lbl_80361B20.mode = slot;
+            lbl_2_bss_33FBCC.loadedTeam = 0;
+            lbl_2_bss_9E08 = 16;
+            break;
+        }
+        case 3:
+            lbl_2_bss_33FBCC.unkF = lbl_8034E9A0.unk4754;
+            lbl_2_bss_33FBCC.requestedAction = 3;
+            memcpy(&starMissionCompletionTracker, &((MenusSavedRosters*)&lbl_80354768)->rosters[lbl_2_bss_33FBCC.unkF], sizeof(MenusSavedRoster));
+            lbl_803C50E8.rosterAction = 5;
+            if ((s32)++menu->selection == 3) menu->selection = 0;
+            lbl_2_bss_33FBCC.nextSaveSlot = menu->selection;
+            lbl_2_bss_33FBCC.unk17 = 0x4D;
+            lbl_2_bss_33FBCC.state = 3;
+            break;
+        case 4:
+            lbl_2_bss_33FBCC.unkF = lbl_8034E9A0.unk4754;
+            lbl_2_bss_33FBCC.requestedAction = 4;
+            lbl_2_bss_33FBCC.state = 4;
+            break;
+        case 5:
+            lbl_2_bss_33FBCC.state = 3;
+            break;
+        }
+        sndFXStartEx(0x1B8, lbl_800EFBA4.confirmVolume, 0x3F, 0);
+    } else if (input.unk2 & PAD_BUTTON_B) {
+        sndFXStartEx(0x1B9, lbl_800EFBA4.alertVolume, 0x3F, 0);
+        lbl_2_bss_33FBCC.state = 3;
+    } else if (input.buttons & PAD_BUTTON_UP) {
+        lbl_2_bss_33FBCC.previousDialogChoice = choice;
+        do { if (--choice < 0) choice = 5; } while (lbl_2_bss_33FBCC.flags[choice] == 0);
+        lbl_2_bss_33FBCC.command = 0x53;
+        sndFXStartEx(0x1B7, lbl_800EFBA4.menuVolume, 0x3F, 0);
+    } else if (input.buttons & PAD_BUTTON_DOWN) {
+        lbl_2_bss_33FBCC.previousDialogChoice = choice;
+        do { if (++choice == 6) choice = 0; } while (lbl_2_bss_33FBCC.flags[choice] == 0);
+        lbl_2_bss_33FBCC.command = 0x53;
+        sndFXStartEx(0x1B7, lbl_800EFBA4.menuVolume, 0x3F, 0);
+    }
+    menu->rosterMode = choice;
 }
 
 // .text:0x000520A4 size:0xF4

@@ -11,12 +11,21 @@ typedef struct MenusResourceLoads {
 extern MenusResourceLoads lbl_2_data_12EA8;
 
 typedef struct MenusSavedRoster {
-    u8 _pad0[0x1606];
-    s8 enabled;
-    u8 _pad1607[0x2E14];
+    union {
+        struct {
+            u8 _pad0[0x1606];
+            s8 enabled;
+            u8 _pad1607[0x2E14];
+        };
+        struct {
+            u8 _padBeforeReset[0xAF8];
+            u8 resetRegion[0xB10];
+        };
+    };
     u8 alternate; /* 0x441B */
     u8 _pad441C[0xEC];
 } MenusSavedRoster;
+STATIC_ASSERT(sizeof(MenusSavedRoster) == 0x4508);
 typedef struct MenusSavedRosters {
     MenusSavedRoster rosters[3];
 } MenusSavedRosters;
