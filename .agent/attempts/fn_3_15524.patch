@@ -1,0 +1,138 @@
+diff --git a/src/game/rep_720.c b/src/game/rep_720.c
+index 28a011bd..549ffe2c 100644
+--- a/src/game/rep_720.c
++++ b/src/game/rep_720.c
+@@ -86,18 +86,22 @@ void fn_3_14E84(void) {
+ }
+ 
+ // .text:0x00014EC0 size:0x28 mapped:0x80653F54
+-void fn_3_14EC0(void) {
++static inline void trackStrikeCount(void) {
+     if (g_pCamera->unk_A50 == -1) {
+         g_pCamera->unk_A50 = g_Strikes.unk_C;
+     }
+ }
+ 
++void fn_3_14EC0(void) {
++    trackStrikeCount();
++}
++
+ // .text:0x00014EE8 size:0x3C mapped:0x80653F7C
+ 
+ /**
+  * @address 00014EE8
+  */
+-void fn_3_14EE8(void) {
++static inline void trackHitAngle(void) {
+     /* lbz r0, 0x91(r3) -> cmplwi r0, 0x1 -> bnelr */
+     if (g_Batter.contactMadeInd != 1) {
+         return;
+@@ -113,9 +117,13 @@ void fn_3_14EE8(void) {
+     g_pCamera->unkAA6 = g_Ball.Hit_HorizontalAngle;
+ }
+ 
++void fn_3_14EE8(void) {
++    trackHitAngle();
++}
++
+ // .text:0x00014F24 size:0x44 mapped:0x80653FB8
+ 
+-void fn_3_14F24(void) {
++static inline void trackReplaySequence(void) {
+     // lha r0, 0x2(r3) -> cmpwi r0, 0x24 -> bltlr
+     if (lbl_3_common_bss_32A94.unk2 < 0x24) {
+         return;
+@@ -135,8 +143,12 @@ void fn_3_14F24(void) {
+     g_pCamera->unkA9C = (s16)g_Stats.unk24;
+ }
+ 
++void fn_3_14F24(void) {
++    trackReplaySequence();
++}
++
+ // .text:0x00014F68 size:0x60 mapped:0x80653FFC
+-void fn_3_14F68(void) {
++static inline void trackTaggedFielder(void) {
+     if (g_FieldingLogic.unk133 != 2) return;
+     if (g_pCamera->unkAC4 != 0) return;
+     g_pCamera->unkAC4 = g_FieldingLogic.unk114;
+@@ -144,12 +156,16 @@ void fn_3_14F68(void) {
+     g_pCamera->unkA98 = (s16)g_Stats.unk24;
+ }
+ 
++void fn_3_14F68(void) {
++    trackTaggedFielder();
++}
++
+ // .text:0x00014FC8 size:0x3C mapped:0x8065405C
+ 
+ /**
+  * @address 00014FC8
+  */
+-void fn_3_14FC8(void) {
++static inline void trackReplayEvent(void) {
+     /* lis r3, lbl@ha -> addi r3, r3, lbl@l -> lha r0, 0x4(r3) */
+     /* cmpwi r0, 0xe -> bnelr */
+     if (lbl_3_common_bss_32A94.unk4 != 0xE) {
+@@ -167,8 +183,12 @@ void fn_3_14FC8(void) {
+     g_pCamera->unkA96 = (s16)g_Stats.unk24;
+ }
+ 
++void fn_3_14FC8(void) {
++    trackReplayEvent();
++}
++
+ // .text:0x00015004 size:0xBC mapped:0x80654098
+-void fn_3_15004(void) {
++static inline void trackScoredRunners(void) {
+     u32 i;
+ 
+     for (i = 0; i < 4; i++) {
+@@ -180,8 +200,12 @@ void fn_3_15004(void) {
+     }
+ }
+ 
++void fn_3_15004(void) {
++    trackScoredRunners();
++}
++
+ // .text:0x000150C0 size:0x84 mapped:0x80654154
+-void fn_3_150C0(void) {
++static inline void trackThirdBase(void) {
+     s32 i;
+ 
+     for (i = 0; i < 4; i++) {
+@@ -191,6 +215,10 @@ void fn_3_150C0(void) {
+     }
+ }
+ 
++void fn_3_150C0(void) {
++    trackThirdBase();
++}
++
+ // .text:0x00015144 size:0xDC mapped:0x806541D8
+ #define REPLAY_RUNNER_INACTIVE(i) (g_Runners[i].runnerOnFieldOrOutOrScored != 1 && g_Runners[i].runnerOnFieldOrOutOrScored != 2 && \
+             g_Runners[i].runnerOnFieldOrOutOrScored != 4)
+@@ -376,7 +404,21 @@ void fn_3_154C4(s32 arg) {
+ 
+ // .text:0x00015524 size:0x574 mapped:0x806545B8
+ void fn_3_15524(void) {
+-    return;
++    trackPitchRelease(1);
++    trackSwingStart(1);
++    trackBatContact(1);
++    trackHitDuration(1);
++    trackDeadBall(1);
++    trackHeldBall(1);
++    trackFieldingFlag(1);
++    trackRunnerAdvance(1);
++    trackThirdBase();
++    trackScoredRunners();
++    trackReplayEvent();
++    trackTaggedFielder();
++    trackReplaySequence();
++    trackHitAngle();
++    trackStrikeCount();
+ }
+ 
+ // .text:0x00015A98 size:0x290 mapped:0x80654B2C

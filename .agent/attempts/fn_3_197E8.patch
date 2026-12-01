@@ -1,0 +1,112 @@
+diff --git a/include/game/rep_720.h b/include/game/rep_720.h
+index 7226eea2..8cfda0b1 100644
+--- a/include/game/rep_720.h
++++ b/include/game/rep_720.h
+@@ -94,7 +94,11 @@ typedef struct {
+     f32 unk10;
+     f32 unk14;
+     f32 unk18;
+-    u8 _pad[0x30 - 0x1C];
++    f32 looseFar;
++    f32 heldNear;
++    f32 heldFar;
++    f32 nearDistance;
++    f32 farDistance;
+ } Data1348Entry;
+ 
+ extern Data1348Entry lbl_3_data_1348[];
+diff --git a/src/game/rep_720.c b/src/game/rep_720.c
+index 28a011bd..8fe70c47 100644
+--- a/src/game/rep_720.c
++++ b/src/game/rep_720.c
+@@ -1068,7 +1068,7 @@ void fn_3_195BC(void) {
+ }
+ 
+ // .text:0x00019770 size:0x78 mapped:0x80658804
+-void fn_3_19770(void) {
++static inline void loadTrackingPreset(void) {
+     Data1348Entry* entry;
+     Camera* cam;
+     cam = g_pCamera;
+@@ -1086,9 +1086,80 @@ void fn_3_19770(void) {
+     cam->unk11A = 1;
+ }
+ 
++void fn_3_19770(void) {
++    loadTrackingPreset();
++}
++
+ // .text:0x000197E8 size:0x354 mapped:0x8065887C
++static inline void updateTrackingDistance(void) {
++    Camera* cam = g_pCamera;
++    Data1348Entry* preset = &lbl_3_data_1348[cam->unk11C];
++    f32 dx, dz;
++    f32 xSquared, zSquared;
++    f32 distance, fraction;
++    f32 nearValue, farValue;
++
++    dx = cam->unkF0 - cam->unkE4;
++    dz = cam->unkF8 - cam->unkEC;
++    xSquared = dx * dx;
++    zSquared = dz * dz;
++    distance = dolsqrtf2(xSquared + zSquared);
++    if (distance < preset->nearDistance) {
++        distance = preset->nearDistance;
++    }
++    if (distance > preset->farDistance) {
++        distance = preset->farDistance;
++    }
++    distance -= preset->nearDistance;
++    fraction = distance / (preset->farDistance - preset->nearDistance);
++    if (g_Ball.fielderWBallIndex >= 0) {
++        nearValue = preset->heldNear;
++        farValue = preset->heldFar;
++    } else {
++        nearValue = preset->unk18;
++        farValue = preset->looseFar;
++    }
++    farValue -= nearValue;
++    farValue = fraction * farValue + nearValue;
++    if (g_pCamera->unk11A == 1) {
++        cam->unk114 = farValue;
++    } else {
++        nearValue = farValue - cam->unk114;
++        nearValue *= 0.1f;
++        cam->unk114 += nearValue;
++    }
++}
++
+ void fn_3_197E8(void) {
+-    return;
++    Camera* cam = g_pCamera;
++    if (cam->unk118 < 0x7FFE) {
++        cam->unk118++;
++    } else {
++        cam->unk118 = 0x7FFF;
++    }
++    if (g_pCamera->unk11A < 0x7FFE) {
++        g_pCamera->unk11A++;
++    } else {
++        g_pCamera->unk11A = 0x7FFF;
++    }
++    fn_3_18FF8();
++    if (g_pCamera->unk11A == 1) {
++        loadTrackingPreset();
++    }
++    if (g_pCamera->unk118 > 5) {
++        fn_3_195BC();
++        updateTrackingDistance();
++    }
++    g_pCamera->unk2890 = g_pCamera->unk2840;
++    g_pCamera->unk2894 = g_pCamera->unk2844;
++    g_pCamera->unk2898 = g_pCamera->unk2848;
++    g_pCamera->unk2840 = cam->unkE4;
++    g_pCamera->unk2844 = cam->unkE8;
++    g_pCamera->unk2848 = cam->unkEC;
++    g_pCamera->unk284C = cam->unkF0;
++    g_pCamera->unk2850 = cam->unkF4;
++    g_pCamera->unk2854 = cam->unkF8;
++    g_pCamera->unk2878 = cam->unk114;
+ }
+ 
+ 

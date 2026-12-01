@@ -1,0 +1,8 @@
+# Gameplay camera
+
+- The replay camera stores its eye at `Camera + 0x2840` and its focal point at `+0x284C`. `fn_3_1AEB8` identifies the transition eye at `+0x281C`, field of view at `+0x2834`, and duration at `+0x283A`. Compare the existing shared `Camera` padding before adding named fields there.
+- `fn_3_14BB4` receives a `CameraView*`. Its random sign uses a double for X/Y. The third component consumes two random draws even though its scale is zero.
+- `fn_3_15A98` is the constant-zero specialization of the replay tracking helpers. For `fn_3_15524`, use constant one and the additional event helpers through `fn_3_14EC0`. Its saved draft differs around the three consecutive base-running loops. `fn_3_15004` must retain its existing match when factoring those loops.
+- `fn_3_195BC` averages ten X/Y/Z positions from the ball coordinate history. Clamp each Y sample to at least one before taking the mean. The final smoothing and store order agree with retail in the saved draft. The loop still allocates the axis index, rolling base pointer and sum pointer differently.
+- `fn_3_193E8` clamps horizontal distance to offsets `0x28` and `0x2C` in the preset. It interpolates between the two loose-ball or held-ball settings according to the signed fielder index. Its saved draft differs in the floating-point clamp and subsequent register choices.
+- `fn_3_197E8` inlines `fn_3_19770` and the distance logic above around a call to `fn_3_195BC`. Its best draft differs in five instructions: f1 and f2 are exchanged for the interpolation fraction and near zoom value. The standalone preset loader still matches with the shared inline.
