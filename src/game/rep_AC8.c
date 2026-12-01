@@ -3798,7 +3798,79 @@ void fn_3_38D10(void) {
 
 // .text:0x00038FF8 size:0x3B8 mapped:0x8067808C
 void fn_3_38FF8(void) {
+    Fielder* current = &g_Fielders[g_FieldingLogic.unkB0];
+    s32 frame, selected;
+    f32 depth = current->unk70;
+    for (frame = 1; frame < 61; frame += 3) {
+        if (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].dist > depth) {
+            break;
+        }
+    }
+    if (g_FieldingLogic.unkB0 != 1) {
+        if (frame <= 1) {
+            goto switchFielder;
+        }
+        if (current->unk7C < 2.5f) {
+            if (lbl_3_bss_16C >= 0) {
+                s32 ballAngle = fn_3_9FB8C(g_Ball.AtBat_Contact_BallPos.x - current->pos[0], g_Ball.AtBat_Contact_BallPos.z - current->pos[2]);
+                if (fn_3_9FCF8(lbl_3_bss_16C, ballAngle) < 0x100) {
+                    goto keepFielder;
+                }
+            }
+            if (g_FieldingLogic.unkB0 >= 2 && g_FieldingLogic.unkB0 <= 5 &&
+                (g_Ball.hitClassification2 == 2 || g_Ball.hitClassification2 == 3)) {
+                goto keepFielder;
+            }
+        }
+    }
+    if (g_Fielders[g_FieldingLogic.unkB0].unk1DB == 0 || g_Fielders[g_FieldingLogic.unkB2].unk1DB == 0) {
+        selected = fn_3_36678(g_FieldingLogic.unkB0, g_FieldingLogic.unkB2, 3,
+                              g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z);
+    } else {
+        selected = fn_3_36678(g_FieldingLogic.unkB0, g_FieldingLogic.unkB2, 3,
+                              g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
+    }
+    if (selected >= 0) {
+        if (selected == g_FieldingLogic.unkB2) {
+            goto switchFielder;
+        }
+        if (selected == g_FieldingLogic.unkB0) {
+            goto keepFielder;
+        }
+    }
+    if (g_Ball.framesSinceHit > 90) {
+        if (g_Ball.framesSinceBallHitGroundOrWasCaught >= 0) {
+            goto keepFielder;
+        }
+        if (g_Fielders[g_FieldingLogic.unkB0].unk80 <= g_Fielders[g_FieldingLogic.unkB2].unk80) {
+            goto keepFielder;
+        }
+        goto switchFielder;
+    }
     return;
+keepFielder:
+    g_FieldingLogic.unk139 = 0;
+    if (g_FieldingLogic.unkB0 != 0) {
+        goto advance;
+    }
+    return;
+switchFielder:
+    if (g_FieldingLogic.unk13A && (g_FieldingLogic.unkB2 == 3 || g_FieldingLogic.unkB2 == 5)) {
+        fn_3_38D10();
+        if (g_FieldingLogic.unk13A) {
+            if (g_Ball.ballDistanceFromHome - 3.0f > g_Fielders[g_FieldingLogic.unkB0].unk70) {
+                fn_3_38790(g_FieldingLogic.unkB2, 1);
+                goto advance;
+            }
+            return;
+        }
+    } else {
+        fn_3_38790(g_FieldingLogic.unkB2, 1);
+    }
+advance:
+    g_FieldingLogic.unkB2 = g_FieldingLogic.unkB4;
+    g_FieldingLogic.unkB4 = -1;
+    g_FieldingLogic.unk139 = 0;
 }
 
 // .text:0x000393B0 size:0x4A8 mapped:0x80678444

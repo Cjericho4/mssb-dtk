@@ -178,3 +178,11 @@ Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ k
   row's weight (roster +0x32, copied by setFielderValues to fielder +0x1C9).
   Values 0..4 index collision radii 0.6, 0.7, 0.8, 0.9, 1.0 field units.
   It uses their sum for contact and their relative radii to separate the players.
+
+- fn_3_4A408 chooses the 30- or 60-frame ball position for pursuit by comparing
+  the fielder's reaction delay and speed with time remaining. For an outfielder
+  it can project the 60-frame point outward toward 60 field units.
+- fn_3_38FF8 samples the ball path every third frame to choose whether to change
+  the active fielder. A stick angle within 0x100 of the direction to the ball
+  can keep the current close-range fielder. Split the late 90-frame comparison
+  into separate branches to reproduce the original branch direction.
