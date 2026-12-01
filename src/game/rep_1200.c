@@ -2,6 +2,9 @@
 #include "game/rep_1188.h"
 #include "game/rep_540.h"
 #include "game/rep_8C8.h"
+#include "game/rep_940.h"
+#include "game/rep_31F0.h"
+#include "game/gap_157DB8.h"
 #include "game/rep_720.h"
 #include "UnknownHeaders.h"
 #include "header_rep_data.h"
@@ -803,7 +806,82 @@ void fn_3_74AC4(void) {
 
 // .text:0x00074D0C size:0x384 mapped:0x806B3DA0
 void fn_3_74D0C(void) {
-    return;
+    InputStruct* in = &g_Controls[g_GameLogic.teams[g_GameLogic.teamFielding]];
+    g_Ball.AtBat_Contact_BallPos.x = g_Pitcher.ballCurrentPosition.x;
+    g_Ball.AtBat_Contact_BallPos.y = g_Pitcher.ballCurrentPosition.y;
+    g_Ball.AtBat_Contact_BallPos.z = g_Pitcher.ballCurrentPosition.z;
+    if (g_GameLogic.frameCountdownAtBeginningOfAtBatLockout != 0) {
+        g_Pitcher.currentStateFrameCounter = 0;
+        return;
+    }
+    if (g_Batter.beginningOfABAnimationOccuring) {
+        g_Pitcher.currentStateFrameCounter = 0;
+        return;
+    }
+    if (g_UnkSound_32718._07 == 12) {
+        g_Pitcher.currentStateFrameCounter = 0;
+        return;
+    }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD &&
+        g_Minigame.toyfield_waitFor_CoinsX2_AnimationToEnd) {
+        g_Pitcher.currentStateFrameCounter = 0;
+        return;
+    }
+    if (g_hugeAnimStruct.maybe_loadingBatterModel_State) return;
+    if (g_hugeAnimStruct.maybe_relatedToLoadingBatter) return;
+    if (g_hugeAnimStruct.maybe_relatedToLoadingBatter2) return;
+    if (!g_d_GameSettings.exhibitionMatchInd && lbl_3_common_bss_32724.unk_B3) return;
+    if (g_Pitcher.pitchDeliveryAnimationPlaying) {
+        g_Pitcher.currentStateFrameCounter = 0;
+        return;
+    }
+    if (g_GameLogic.secondaryGameMode == 13 && !g_Practice.hitVariablesSetIndicator) return;
+    if (g_GameLogic.secondaryGameMode == 14 && !g_Practice._1EC) return;
+    if (g_d_GameSettings.minigamesEnabled) {
+        if (g_Minigame.GameMode_MiniGame == 1) {
+            fn_3_1118B4();
+            return;
+        }
+        if (g_Minigame.GameMode_MiniGame == 3) {
+            fn_3_1118B4();
+            return;
+        }
+        in = &g_Controls[g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder]];
+        if (fn_3_107DB4(g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder])) {
+            in = &g_Minigame._1D7C[g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder]];
+        }
+        if (g_Pitcher.AIInd) {
+            fn_3_215AC();
+            return;
+        }
+    } else {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == 4) {
+            fn_3_15AD94();
+            return;
+        }
+        if (ACTIVE_TUTORIAL) {
+            in = &g_Practice.inputs[g_GameLogic.teamFielding];
+        }
+        if (fn_3_6F748()) return;
+        if (g_Pitcher.AIInd) {
+            fn_3_215AC();
+            return;
+        }
+    }
+    fn_3_74AC4();
+    if (in->newButtonInput & PAD_BUTTON_A) {
+        if (!g_d_GameSettings.minigamesEnabled && (in->buttonInput & PAD_TRIGGER_R)) {
+            g_Pitcher.starPitchInd = 1;
+        }
+        if (!g_Pitcher.starPitchInd && (in->buttonInput & PAD_BUTTON_DOWN)) {
+            g_Pitcher.TypeOfPitch = 2;
+        } else {
+            g_Pitcher.framesAHeldForChargePitches = 1;
+        }
+        g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_WINDUP;
+        g_Pitcher.currentStateFrameCounter = 0;
+        g_Stats.unk38 = 1;
+    }
 }
 
 // .text:0x00075090 size:0x34 mapped:0x806B4124
