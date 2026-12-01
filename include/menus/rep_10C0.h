@@ -178,7 +178,8 @@ typedef struct Rep10C0State {
     u8 copiedFlags[20]; /* 0x1978C7 */
     s8 unk_0x1978DB[0x15]; /* indexed by unk_0x1978F0 (fn_2_27824); extent unknown */
     s8 unk_0x1978F0;
-    u8 _pad1978F1[2];
+    u8 facingReaction; /* 0x1978F1 set from actor variant, state, and relative heading */
+    u8 _pad1978F2;
     u8 unk1978F3;
     u8 _pad1978F4[2];
     u8 unk_0x1978F6;

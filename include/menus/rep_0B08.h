@@ -73,7 +73,10 @@ typedef struct Rep0B08Obj {
     s8 unkCC;
     s8 unkCD;
     u8 unkCE;
-    u8 unkCF;
+    union {
+        u8 unkCF;
+        s8 contactState; /* 0xCF set to -1 on a waypoint mismatch */
+    };
     u8 unkD0;
     u8 _padD1[3];
     void (*callback)(struct Rep0B08Obj*); /* 0xD4 */
@@ -136,7 +139,7 @@ typedef struct MenusSceneState {
     };
     u8 _pad44EF[3];
     u8 unk44F2;
-    u8 _pad44F3;
+    u8 unk44F3; /* disables the object-one contact response */
     s8 unk44F4;
     u8 _pad44F5[2];
     u8 unk44F7;
@@ -219,8 +222,8 @@ void fn_2_6C190(Rep0B08Obj* obj);
 void fn_2_6C28C(Rep0B08Obj* obj);
 void fn_2_6C2C4(void);
 void fn_2_6C2E8(Rep0B08Obj* obj);
-void fn_2_6C348(void);
-void fn_2_6C5E0(void);
+void fn_2_6C348(Rep0B08Obj* obj);
+void fn_2_6C5E0(Rep0B08Obj* obj);
 void fn_2_6C938(Rep0B08Obj* obj);
 void fn_2_6C970(Rep0B08Obj* obj);
 void fn_2_6C97C(Rep0B08Obj* obj);
@@ -247,23 +250,23 @@ void fn_2_6D754(Rep0B08Obj* obj);
 void fn_2_6D840(Rep0B08Obj* obj);
 void fn_2_6D878(Rep0B08Obj* obj);
 void fn_2_6D968(Rep0B08Obj* obj);
-void fn_2_6DB30(void);
-void fn_2_6DE54(void);
+void fn_2_6DB30(Rep0B08Obj* obj);
+void fn_2_6DE54(Rep0B08Obj* obj);
 void fn_2_6E1D0(void);
 void fn_2_6E848(Rep0B08Obj* obj);
 void fn_2_6E880(Rep0B08Obj* obj);
 void fn_2_6E88C(Rep0B08Obj* obj);
-void fn_2_6EA74(void);
-void fn_2_6ED30(void);
+void fn_2_6EA74(Rep0B08Obj* obj);
+void fn_2_6ED30(Rep0B08Obj* obj);
 void fn_2_6F104(void);
 void fn_2_6F6F4(Rep0B08Obj* obj);
 void fn_2_6F72C(Rep0B08Obj* obj);
 void fn_2_6F78C(Rep0B08Obj* obj);
-void fn_2_6F88C(void);
+void fn_2_6F88C(Rep0B08Obj* obj);
 void fn_2_6FB0C(void);
 void fn_2_6FE34(Rep0B08Obj* obj);
-void fn_2_6FE6C(void);
-void fn_2_70110(void);
+void fn_2_6FE6C(Rep0B08Obj* obj);
+void fn_2_70110(Rep0B08Obj* obj);
 void fn_2_7045C(Rep0B08Obj* obj);
 void fn_2_70494(Rep0B08Obj* obj);
 void fn_2_704A0(Rep0B08Obj* obj);
@@ -275,6 +278,6 @@ void fn_2_71098(void);
 void fn_2_71A38(Rep0B08Obj* obj);
 void fn_2_71A70(Rep0B08Obj* obj);
 void fn_2_71B80(Rep0B08Obj* obj);
-void fn_2_71C6C(void);
+void fn_2_71C6C(Rep0B08Obj* obj);
 
 #endif // !__MENUS_rep_0B08_H_
