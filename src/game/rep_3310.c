@@ -598,13 +598,53 @@ void fn_3_1189C8(s32 idx, s32 type, s32 base, s32 count, u8 flag) {
 }
 
 // .text:0x00118B18 size:0x7A0 mapped:0x80757BAC
-void fn_3_118B18(void) {
+void fn_3_118B18(s32 index) {
     return;
 }
 
+typedef struct ProgressScaleTiming {
+    u8 _pad0[0xC];
+    s16 transitionFrames;
+} ProgressScaleTiming;
+
+extern ProgressScaleTiming lbl_3_data_21E68;
+extern f32 lbl_3_data_22678[4];
+extern f32 lbl_3_data_22688[3];
+
 // .text:0x001192B8 size:0x1B0 mapped:0x8075834C
 void fn_3_1192B8(void) {
-    return;
+    Rep3310Entry2D94* actor;
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        MinigameProgressItem* item = &g_Minigame.progressItems[i];
+        actor = (Rep3310Entry2D94*)&g_hugeAnimStruct.entries_2D94[i + 130];
+        actor->visible = 0;
+        if (item->field_0x2A != 0) {
+            actor->visible = 1;
+            actor->pos.x = item->pos.x;
+            actor->pos.y = -item->pos.y;
+            actor->pos.z = item->pos.z;
+            if (item->field_0x2A != 3) {
+                fn_8001D0D0(i + 130, lbl_3_data_22678[item->field_0x2B]);
+            } else {
+                f32 fraction = (f32)item->field_0x1A / lbl_3_data_21E68.transitionFrames;
+                f32* scales = &lbl_3_data_22678[item->field_0x2B];
+                fn_8001D0D0(i + 130, (1.0f - fraction) * scales[0] + scales[2] * fraction);
+            }
+            if (item->field_0x2B == 0) {
+                actor->rot.y = item->rotationY;
+                actor->rot.x = 0.0f;
+                actor->rot.z = 0.0f;
+            } else {
+                actor->rot.y = lbl_3_data_22688[i];
+            }
+            if (item->field_0x2A == 4 && item->field_0x1C <= 0 && (item->field_0x1A & 1)) {
+                actor->visible = 0;
+            }
+            actor->func = fn_3_11897C;
+            fn_3_118B18(i);
+        }
+    }
 }
 
 // .text:0x00119468 size:0x44 mapped:0x807584FC
