@@ -1202,7 +1202,56 @@ void fn_3_1AEB8(void) {
 
 // .text:0x0001B17C size:0x1F4 mapped:0x8065A210
 void fn_3_1B17C(void) {
-    return;
+    typedef struct {
+        f32 speedScale;
+        f32 maxZoom;
+        f32 airborneMax;
+        f32 minHeight;
+        f32 heightRange;
+        f32 heightScale;
+        f32 heldZoom;
+    } BallZoomSettings;
+    extern BallZoomSettings lbl_3_data_132C;
+    Camera* cam = g_pCamera;
+    s32 trackHeight = 0;
+    f32 zoom, height, heightZoom, delta;
+
+    if (cam->unk_E2 != 0) {
+        return;
+    }
+    if (g_Ball.ballState == 1) {
+        zoom = lbl_3_data_132C.heldZoom;
+    } else {
+        zoom = g_Ball.ballVelocity * lbl_3_data_132C.speedScale + 1.0f;
+        if (zoom > lbl_3_data_132C.maxZoom) {
+            zoom = lbl_3_data_132C.maxZoom;
+        }
+        if ((g_Ball.ballState == 2 || g_Ball.ballState == 3) && zoom > lbl_3_data_132C.airborneMax) {
+            zoom = lbl_3_data_132C.airborneMax;
+        }
+        height = g_Ball.AtBat_Contact_BallPos.y - lbl_3_data_132C.minHeight;
+        if (height < 0.0f) height = 0.0f;
+        if (height > lbl_3_data_132C.heightRange) height = lbl_3_data_132C.heightRange;
+        heightZoom = height * lbl_3_data_132C.heightScale + 1.0f;
+        if (heightZoom >= zoom) {
+            zoom = heightZoom;
+            trackHeight = 1;
+        }
+    }
+    delta = zoom - cam->unk_D0;
+    if (zoom == 1.0f && cam->unk_D0 > 1.0f && cam->unk_D0 < 1.2f && delta < -0.002f) {
+        delta = 0.01f * (1.0f - cam->unk_D0);
+    }
+    if (zoom == 0.9f && cam->unk_D0 > 0.9f && cam->unk_D0 < 1.0f && delta < -0.002f) {
+        delta = 0.01f * (0.9f - cam->unk_D0);
+    }
+    if (delta > 0.02f) delta = 0.02f;
+    if (trackHeight) {
+        if (delta < -0.001f) delta = -0.001f;
+    } else {
+        if (delta < -0.003f) delta = -0.003f;
+    }
+    cam->unk_D0 += delta;
 }
 
 // .text:0x0001B370 size:0x6A8 mapped:0x8065A404
