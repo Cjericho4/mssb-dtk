@@ -1,10 +1,10 @@
-/* Best pass: four display differences including the branch label, with the same comparisons. */
+// 5 diff lines: r0/r5 swap and relocation on loop branch to the function entry.
+#include "mssbTypes.h"
 BOOL fn_2_145C(const u16* first, const u16* second) {
-    u32 left, right;
+    u32 code;
     do {
-        left = *first++;
-        right = *second++;
-        if (left != right) return FALSE;
-    } while (right != 0x4000);
+        code = *first++;
+        if (code != *second++) return FALSE;
+    } while (code != 0x4000);
     return TRUE;
 }
