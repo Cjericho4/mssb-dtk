@@ -35,7 +35,7 @@ s32 fn_8001594C(s32 team);
 
 typedef struct {
     u8 _pad0[2];
-    u8 bodyType;     /* 0x2 */
+    u8 uniqueIdx;     /* 0x2 */
     u8 _pad3[3];
 } CharacterBodyInfo; /* size: 0x6 */
 extern CharacterBodyInfo lbl_800E8558[];
@@ -136,16 +136,6 @@ void fn_3_6B674(void) {
     }
 }
 
-static inline void unloadEmptyBaseRunners(void) {
-    s32 i;
-
-    for (i = 1; i < 4; i++) {
-        if (g_RunningLogic.runnerOnBase[i] == -1) {
-            fn_80011BE4(i + 9);
-        }
-    }
-}
-
 // .text:0x0006B870 size:0x1F4
 void fn_3_6B870(void) {
     s32 i;
@@ -157,9 +147,17 @@ void fn_3_6B870(void) {
             }
         }
     } else if (g_GameLogic.gameStatus == 0xA) {
-        unloadEmptyBaseRunners();
+        for (i = 1; i < 4; i++) {
+            if (g_RunningLogic.runnerOnBase[i] == -1) {
+                fn_80011BE4(i + 9);
+            }
+        }
     } else {
-        unloadEmptyBaseRunners();
+        for (i = 1; i < 4; i++) {
+            if (g_RunningLogic.runnerOnBase[i] == -1) {
+                fn_80011BE4(i + 9);
+            }
+        }
         if (g_d_GameSettings.GameModeSelected != 2 || g_GameLogic.secondaryGameMode != 0xF) {
             fn_80011BE4(9);
         }
@@ -220,8 +218,8 @@ s32 fn_3_6BA64(void) {
 
 // .text:0x0006BD6C size:0x138
 s32 fn_3_6BD6C(void) {
-    s32 team;
-    s32 i;
+    s32 i, team;
+    CharacterStats* slot;
 
     if (lbl_3_common_bss_32724.unk9B == 0) {
         fn_8001196C();
@@ -233,13 +231,14 @@ s32 fn_3_6BD6C(void) {
             g_hugeAnimStruct.field191_0x2d7c = 1;
             for (team = 0; team < 2; team++) {
                 for (i = 0; i < 9; i++) {
-                    if (lbl_800E8558[inMemRoster[team][i].stats.CharID].bodyType == 0x19) {
-                        inMemRoster[team][i].stats.FieldingArm = 0;
-                        inMemRoster[team][i].stats.BattingStance = 1;
+                    slot = &inMemRoster[team][i];
+                    if (lbl_800E8558[slot->stats.CharID].uniqueIdx == 0x19) {
+                        slot->stats.FieldingArm = 0;
+                        slot->stats.BattingStance = 1;
                     }
                 }
             }
         }
     }
-    return fn_8001594C(g_GameLogic.teamFielding) != 0;
+    return !!fn_8001594C(g_GameLogic.teamFielding);
 }
