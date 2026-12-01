@@ -14,7 +14,14 @@ typedef struct MenusPlayerInput {
 typedef struct MenusCharacterStats {
     u8 _pad0[0x31];
     u8 unk_0x31; /* StatTable._31 (challenge recruitment flag); frame of the slot in fn_2_2C1A8 */
-    u8 _pad32[5];
+    union {
+        u8 _pad32[5];
+        struct {
+            u8 _pad32_33[2];
+            u8 captainStar; /* 0x34 CaptainStarHitPitch in the gameplay stat row */
+            u8 _pad35_36[2];
+        };
+    };
     u8 battingDisplay; /* 0x37 menu ratings, 1..10 */
     u8 pitchingDisplay; /* 0x38 */
     u8 runningDisplay; /* 0x39 */
