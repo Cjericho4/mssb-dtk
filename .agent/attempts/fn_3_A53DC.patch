@@ -1,0 +1,139 @@
+diff --git a/include/game/rep_18E8.h b/include/game/rep_18E8.h
+index a979a847..f854a973 100644
+--- a/include/game/rep_18E8.h
++++ b/include/game/rep_18E8.h
+@@ -32,7 +32,7 @@ void fn_3_A41E8(s32 arg0);
+ s32 fn_3_A46A0(s32 idx);
+ void fn_3_A4A10(void);
+ void fn_3_A4F50(void);
+-void fn_3_A53DC(void);
++void fn_3_A53DC(s32 runnerIdx);
+ void fn_3_A5704(void);
+ void fn_3_A5B4C(void);
+ extern s32 lbl_3_bss_1828[];
+@@ -60,7 +60,7 @@ void fn_3_A9C74(s32 fielderIdx);
+ void fn_3_A9D20(void);
+ void fn_3_AAA3C(s32 fielderIdx);
+ BOOL fn_3_AABF8(void);
+-void fn_3_AAC84(void);
++void fn_3_AAC84(f32* x, f32* z);
+ void fn_3_AAFF0(void);
+ void fn_3_AB554(void);
+ void fn_3_AB5B0(void);
+diff --git a/src/game/rep_18E8.c b/src/game/rep_18E8.c
+index db35967a..95ea9635 100644
+--- a/src/game/rep_18E8.c
++++ b/src/game/rep_18E8.c
+@@ -4,6 +4,7 @@
+ #include "UnknownHeaders.h"
+ #include "header_rep_data.h"
+ #include <math.h>
++#include "game/gap_9CD90.h"
+ 
+ /* Fielder::_pad120 holds horizontal velocity for the ongoing impact. */
+ typedef union {
+@@ -458,9 +459,64 @@ void fn_3_A4F50(void) {
+     return;
+ }
+ 
++typedef struct {
++    u8 _pad[0x30];
++    s32 action[4];
++    s32 target[4];
++    s32 frameDifference[4];
++} RunnerDecisionState;
++extern RunnerDecisionState lbl_3_bss_17F8;
++extern s16 lbl_3_data_1C40;
++extern f32 lbl_3_rodata_1960, lbl_3_rodata_1968, lbl_3_rodata_1970;
++
++static inline s32 estimateThrowFrames(f32 x, f32 z) {
++    Fielder* fielder = &g_Fielders[g_Ball.fielderWBallIndex];
++    f32 dx, dz, speed;
++    f32 denominator;
++    f32 zSquared, xSquared;
++    f32 distance;
++    s32 frames;
++
++    speed = (f32)fielder->unk1CD / 200.0f;
++    dx = x - fielder->pos[0];
++    dz = z - fielder->pos[2];
++    xSquared = dx * dx;
++    zSquared = dz * dz;
++    distance = dolsqrtf2(xSquared + zSquared);
++    denominator = (0.0f == speed) ? 1.0f : speed;
++    if (distance > 60.0f) {
++        frames = (s32)(lbl_3_rodata_1960 * distance / denominator);
++    } else if (distance > 30.0f) {
++        frames = (s32)(distance / denominator);
++    } else {
++        frames = (s32)(lbl_3_rodata_1968 * distance / denominator);
++    }
++    if (distance > 80.0f) {
++        frames = (s32)(frames * lbl_3_rodata_1970) + 30;
++    } else if (distance > 70.0f) {
++        frames = (s32)(frames * lbl_3_rodata_1960) + 30;
++    }
++    return frames;
++}
++
+ // .text:0x000A53DC size:0x328 mapped:0x806E4470
+-void fn_3_A53DC(void) {
+-    return;
++void fn_3_A53DC(s32 runnerIdx) {
++    Fielder* fielder = &g_Fielders[g_Ball.fielderWBallIndex];
++    InMemRunnerType* runner = &g_Runners[runnerIdx];
++    RunnerDecisionState* state = &lbl_3_bss_17F8;
++    s32* action = state->action;
++    s32* target = state->target;
++    s32* frameDifference = state->frameDifference;
++    s32 frames;
++
++    if (runnerIdx == 3 && runner->baseStandingOn == 3 && g_RunningLogic.unk0 == 0x1000 &&
++        g_Ball.ballZoneAwayFromHome >= 4 && g_Ball.AtBat_ContactResult == 3) {
++        frames = estimateThrowFrames(lbl_3_data_4444[0].x, lbl_3_data_4444[0].z);
++        frames = fielder->unk_0x192 + frames + lbl_3_data_1C40;
++        action[runnerIdx] = 0;
++        target[runnerIdx] = -1;
++        frameDifference[runnerIdx] = frames - runner->framesToNextBase;
++    }
+ }
+ 
+ // .text:0x000A5704 size:0x448 mapped:0x806E4798
+@@ -486,7 +542,7 @@ void fn_3_A67E8(s32 index) {
+ 
+ extern u8 lbl_3_data_4744[24];
+ 
+-extern f32 lbl_3_rodata_1A30, lbl_3_rodata_1970, lbl_3_rodata_19EC, lbl_3_rodata_1A34;
++extern f32 lbl_3_rodata_1A30, lbl_3_rodata_19EC, lbl_3_rodata_1A34;
+ 
+ // .text:0x000A6810 size:0x2AC mapped:0x806E58A4
+ s32 fn_3_A6810(f32 x0, f32 z0, f32 x1, f32 z1) {
+@@ -952,8 +1008,26 @@ BOOL fn_3_AABF8(void) {
+ }
+ 
+ // .text:0x000AAC84 size:0x36C mapped:0x806E9D18
+-void fn_3_AAC84(void) {
+-    return;
++void fn_3_AAC84(f32* x, f32* z) {
++    s32 target = g_FieldingLogic.unkD0[4];
++    if (target < 0) {
++        *x = lbl_3_data_4444[4].x;
++        *z = lbl_3_data_4444[4].z;
++        g_Ball.ballIsLooseInd_unused = 1;
++        g_Ball.fielderBeingThrownTo = -1;
++    } else {
++        s32 frames = estimateThrowFrames(g_Fielders[target].pos[0], g_Fielders[target].pos[2]) - 10;
++        Fielder* fielder = &g_Fielders[target];
++
++        if (fielder->unk17E < frames) {
++            *x = fielder->prevPos[0];
++            *z = fielder->prevPos[2];
++        } else {
++            *x = frames * fielder->unk30 + fielder->pos[0];
++            *z = frames * fielder->unk34 + fielder->pos[2];
++        }
++        g_Ball.fielderBeingThrownTo = target;
++    }
+ }
+ 
+ // .text:0x000AAFF0 size:0x564 mapped:0x806EA084
