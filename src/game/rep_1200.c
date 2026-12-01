@@ -1,5 +1,7 @@
 #include "game/rep_1200.h"
 #include "game/rep_1188.h"
+#include "game/rep_540.h"
+#include "game/rep_720.h"
 #include "UnknownHeaders.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -50,8 +52,73 @@ void fn_3_6FA28(void) {
 }
 
 // .text:0x0006FB98 size:0x208 mapped:0x806AEC2C
+typedef struct {
+    f32 _0;
+    f32 drag;
+    f32 _8;
+    f32 bounceFactorFast;
+    f32 bounceFactorSlow;
+} BounceParams;
+extern BounceParams lbl_3_data_4388[];
+
+static inline f32 pitchBounceDrag(f32 velocity, f32 factor, f32 drag) {
+    return drag - velocity * factor;
+}
+
+static inline void bouncePitchOffGround(void) {
+    s32 stadium;
+    f32 velY;
+    if (g_Ball.AtBat_Contact_BallPos.y < g_Ball.groundYForBounces) {
+        stadium = g_d_GameSettings.StadiumID;
+        velY = g_Ball.physicsSubstruct.velocity.y;
+        g_Ball.physicsSubstruct.velocity.y = velY * pitchBounceDrag(velY, 0.5f, lbl_3_data_4388[stadium].drag);
+        g_Ball.physicsSubstruct.velocity.y = -g_Ball.physicsSubstruct.velocity.y;
+        if (g_Ball.physicsSubstruct.velocity.y < 0.01f) {
+            g_Ball.physicsSubstruct.velocity.x *= lbl_3_data_4388[stadium].bounceFactorSlow;
+            g_Ball.physicsSubstruct.velocity.z *= lbl_3_data_4388[stadium].bounceFactorSlow;
+        } else {
+            g_Ball.physicsSubstruct.velocity.x *= lbl_3_data_4388[stadium].bounceFactorFast;
+            g_Ball.physicsSubstruct.velocity.z *= lbl_3_data_4388[stadium].bounceFactorFast;
+        }
+        g_Ball.AtBat_Contact_BallPos.y = g_Ball.groundYForBounces;
+    }
+}
+
 void fn_3_6FB98(void) {
-    return;
+
+    if (g_Ball.pitchHangtimeCounter < 0x7FFE) {
+        g_Ball.pitchHangtimeCounter++;
+    } else {
+        g_Ball.pitchHangtimeCounter = 0x7FFF;
+    }
+    if (g_Pitcher.pitchTotalTimeCounter < 0x7FFE) {
+        g_Pitcher.pitchTotalTimeCounter++;
+    } else {
+        g_Pitcher.pitchTotalTimeCounter = 0x7FFF;
+    }
+    g_Ball.pastCoordinates[0].x = g_Ball.AtBat_Contact_BallPos.x;
+    g_Ball.pastCoordinates[0].y = g_Ball.AtBat_Contact_BallPos.y;
+    g_Ball.pastCoordinates[0].z = g_Ball.AtBat_Contact_BallPos.z;
+    g_Ball.physicsSubstruct.velocity.y = g_Ball.physicsSubstruct.velocity.y - g_Ball.physicsSubstruct.gravity;
+    fn_3_DBD0();
+    g_Ball.AtBat_Contact_BallPos.x += g_Ball.physicsSubstruct.velocity.x;
+    g_Ball.AtBat_Contact_BallPos.y += g_Ball.physicsSubstruct.velocity.y;
+    g_Ball.AtBat_Contact_BallPos.z += g_Ball.physicsSubstruct.velocity.z;
+    bouncePitchOffGround();
+    if (g_Pitcher.currentStateFrameCounter == 10) {
+        fn_3_59918(11, 0);
+        g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
+        g_Pitcher.currentStateFrameCounter = 0;
+        if (g_GameLogic.IsStarChance == 1) {
+            if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < 5) {
+                g_GameLogic.TeamStars[g_GameLogic.teamBatting]++;
+                if (g_Stats.unk36 == 0) {
+                    playSoundEffect(0x19D);
+                }
+            }
+            g_GameLogic.IsStarChance = 3;
+        }
+    }
 }
 
 // .text:0x0006FDA0 size:0x224 mapped:0x806AEE34
