@@ -130,9 +130,33 @@ void fn_2_95F3C(DrawingSceneStruct* scene) {
     }
 }
 
+static inline void setMenuPaneOpaque(DrawingSceneStruct* scene, s32 index) {
+    Struct_80371C30_Inner* obj = lbl_80371C30[scene->unkIndex + index].obj;
+    obj->field_0x58 = (obj->field_0x58 & ~0xFFU) | 0xFF;
+}
+
 // .text:0x00095FE0 size:0x138
-void fn_2_95FE0(void) {
-    return;
+void fn_2_95FE0(DrawingSceneStruct* scene) {
+    MenusInputFlags* input = &lbl_803C66B0;
+    s32 completed, total, i;
+    if ((u32)__cntlzw(1 - input->state4F) >> 5) {
+        completed = 0;
+        total = 0;
+        total++;
+        completed = !!fn_80042DA8(scene, 0, 15);
+        for (i = 0; i < 3; i++) {
+            if (i != lbl_2_bss_1033C.selected) {
+                total++;
+                completed += !!fn_80042DA8(scene, i + 6, 15);
+            }
+        }
+        if (completed == total) {
+            changeScene(1, 6);
+            for (i = 0; i < 3; i++) setMenuPaneOpaque(scene, i + 6);
+            fn_80062674(0);
+            input->state4F = 2;
+        }
+    }
 }
 
 // .text:0x00096118 size:0x580
