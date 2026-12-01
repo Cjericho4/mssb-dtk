@@ -2569,9 +2569,90 @@ void fn_3_155288(void) {
     pitchingMachinePitching(0x1B);
 }
 
+static inline void initBallEffectNode(ListNode_14B9F0* node) {
+    struct { Control ctrl; u8 _pad[8]; } control;
+    Mtx m;
+    Vec v;
+    Vec base;
+    f32 y;
+    f32 x;
+    f32 z;
+    f64 ay;
+
+    x = 57.29578f * shortAngleToRad(g_Ball.matchFramesAndBallAngle.ballSpinAngle.yaw);
+    y = 57.29578f * shortAngleToRad(g_Ball.matchFramesAndBallAngle.ballSpinAngle.pitch);
+    z = 57.29578f * shortAngleToRad(g_Ball.matchFramesAndBallAngle.ballSpinAngle.roll);
+    node->field_0x4A = lbl_3_data_26BC0.field_0x18;
+    control.ctrl.type = 0;
+    CTRLSetRotation(&control.ctrl, x, y, z);
+    CTRLBuildMatrix(&control.ctrl, m);
+    if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
+        base = lbl_3_data_26BB4;
+    } else {
+        PSVECScale(&lbl_3_data_26BB4, 1.5f, &base);
+    }
+    v.x = base.x + 1.5 * ((rand() % 40 - 20) / 100.0);
+    v.y = base.y;
+    v.z = base.z + 1.5 * ((rand() % 40 - 20) / 100.0);
+    PSMTXMultVec(m, &v, &v);
+    v.x += g_Ball.AtBat_Contact_BallPos.x;
+    ay = __fabs(g_Ball.AtBat_Contact_BallPos.y);
+    v.y = v.y - ay;
+    v.z += g_Ball.AtBat_Contact_BallPos.z;
+    node->offset.x = v.x;
+    node->offset.y = v.y;
+    node->offset.z = v.z;
+    node->scaleY = node->scaleX = (f32)lbl_3_data_26BC0.scale;
+    node->color[3] = lbl_3_data_26BC0.alpha;
+}
+
 // .text:0x001552AC size:0x738 mapped:0x80794340
-void fn_3_1552AC(void) {
-    return;
+s32 fn_3_1552AC(struct Struct_800339F0_Result* effects) {
+    ListNode_14B9F0* node;
+    if (lbl_80366158._28 != 0) {
+        return 0;
+    }
+    fn_80033620((Struct_14C79C_Arg*)effects);
+    node = effects->listHead;
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
+    do {
+        if (node->field_0x48 != 0) {
+            node->field_0x48--;
+            if (node->field_0x48 == 0) {
+                initBallEffectNode(node);
+            }
+        } else if (node->field_0x4A != 0) {
+            fn_8003403C(node->scaleX, node->scaleY);
+            fn_80033CC8(node, effects->field_0x10);
+            if (lbl_3_data_26BC0.field_0x18 / node->field_0x4A < 2) {
+                s32 alpha = node->color[3];
+                alpha += lbl_3_data_26BC0.maxAlpha / (lbl_3_data_26BC0.field_0x18 / 2);
+                if (alpha > lbl_3_data_26BC0.maxAlpha) {
+                    alpha = lbl_3_data_26BC0.maxAlpha;
+                }
+                node->color[3] = alpha;
+                node->scaleX += ((lbl_3_data_26BC0.scaleDelta / 100000.0f) / (lbl_3_data_26BC0.field_0x18 / 2));
+                node->scaleY = node->scaleX;
+            } else {
+                s32 alpha = node->color[3];
+                alpha -= lbl_3_data_26BC0.maxAlpha / (lbl_3_data_26BC0.field_0x18 / 2);
+                if (alpha < lbl_3_data_26BC0.alpha) {
+                    alpha = lbl_3_data_26BC0.alpha;
+                }
+                node->color[3] = alpha;
+                node->scaleX -= ((lbl_3_data_26BC0.scaleDelta / 100000.0f) / (lbl_3_data_26BC0.field_0x18 / 2));
+                node->scaleY = node->scaleX;
+            }
+            node->color[0] = node->color[1] = node->color[2] = (s32)(255.0f * (node->color[3] / 255.0f));
+            node->field_0x4A--;
+        }
+        if (node->field_0x4A == 0 && node->field_0x48 <= 0) {
+            initBallEffectNode(node);
+        }
+        node = node->next;
+    } while (node != NULL);
+    return 0;
 }
 
 // .text:0x001559E4 size:0x244 mapped:0x80794A78
@@ -2711,7 +2792,7 @@ static inline void initBallRotatedEffects(struct Struct_800339F0_Result* obj) {
 }
 void fn_3_155F08(void) {
     struct Struct_800339F0_Result* obj;
-    obj = (struct Struct_800339F0_Result*)fn_80033A24(fn_3_1552AC, 0x80, 0, lbl_3_data_26BC0.unk4, 1, 0x1B);
+    obj = (struct Struct_800339F0_Result*)fn_80033A24((void (*)(void))fn_3_1552AC, 0x80, 0, lbl_3_data_26BC0.unk4, 1, 0x1B);
     if (obj != NULL) initBallRotatedEffects(obj);
 }
 
@@ -2719,7 +2800,7 @@ void fn_3_155F08(void) {
 void fn_3_156218(void) {
     struct Struct_800339F0_Result* obj;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.GameMode_MiniGame == 1) {
-        obj = (struct Struct_800339F0_Result*)fn_80033A24(fn_3_1552AC, 0x80, 0, lbl_3_data_26BC0.unk4, 1, 0x1B);
+        obj = (struct Struct_800339F0_Result*)fn_80033A24((void (*)(void))fn_3_1552AC, 0x80, 0, lbl_3_data_26BC0.unk4, 1, 0x1B);
         if (obj != NULL) initBallRotatedEffects(obj);
     }
 }

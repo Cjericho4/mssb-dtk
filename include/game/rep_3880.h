@@ -287,7 +287,7 @@ void fn_3_154C7C(s16 sourceId, Vec* position, Vec* rotation);
 void fn_3_15521C(s16 sourceId, Vec* position, Vec* rotation);
 void fn_3_155264(void);
 void fn_3_155288(void);
-void fn_3_1552AC(void);
+s32 fn_3_1552AC(struct Struct_800339F0_Result* effects);
 void fn_3_1559E4(ListNode_14B9F0* node, Vec* pos, Vec* rot);
 void fn_3_155C28(struct Struct_800339F0_Result* obj);
 void fn_3_155F08(void);
