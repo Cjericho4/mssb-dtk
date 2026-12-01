@@ -42,7 +42,10 @@ typedef struct Menus1254State {
     u8 _pad28[6];
     u8 unk2E;
     s8 teamIndices[2];
-    u8 _pad31[5];
+    u8 _pad31[2];
+    u8 confirmationState;  /* 0x33 open, read input, then apply the roster confirmation */
+    u8 confirmationOpened; /* 0x34 */
+    u8 confirmationChoice; /* 0x35 zero accepts, one returns to roster editing */
     u8 unk36;       /* 0x36 scene-transition timer/mode set to 0x1E when the roster screen is left */
     u8 flags37[4];  /* 0x37 per side: pick in progress (cleared by fn_2_4970) */
     u8 reservedOtherPick[2]; /* 0x3B temporarily reserve other side's hovered char during auto-fill */

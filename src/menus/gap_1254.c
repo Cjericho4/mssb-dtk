@@ -1230,7 +1230,39 @@ void fn_2_61A0(void) {
 
 // .text:0x00006484 size:0x184
 void fn_2_6484(void) {
-    return;
+    switch (lbl_2_bss_F468.confirmationState) {
+    case 0:
+        if (lbl_803C66B0.flags5D[0] == 0 || lbl_803C66B0.flags5D[1] == 0) {
+            if (lbl_2_bss_F468.confirmationOpened == 0) {
+                fn_800625A4(0, 0x1E);
+                lbl_2_bss_F468.confirmationOpened = 1;
+            }
+            lbl_2_bss_F468.confirmationState = 1;
+        }
+        break;
+    case 1:
+        if (lbl_803C66B0.flags5D[0] == 0 || lbl_803C66B0.flags5D[1] == 0) {
+            fn_2_87A8();
+        }
+        break;
+    case 2:
+        if (lbl_803C66B0.flags5D[0] == 0 || lbl_803C66B0.flags5D[1] == 0) {
+            lbl_8034E9A0.unk472A = 1;
+            if (lbl_2_bss_F468.confirmationChoice == 0) {
+                lbl_2_bss_F468.unk2E = 0;
+                lbl_2_bss_100B4 = 1;
+                lbl_803CBBCC->state = 8;
+                fn_800625A4(0, 0x13);
+                fn_800625A4(1, 0x13);
+            } else {
+                fn_800625A4(1, 0x12);
+                lbl_803CBBCC->state = 2;
+            }
+            lbl_2_bss_F468.confirmationChoice = 0;
+            lbl_2_bss_F468.confirmationState = 0;
+        }
+        break;
+    }
 }
 
 // .text:0x00006608 size:0x17C
