@@ -383,7 +383,52 @@ void fn_3_E3044(void) {
 
 // .text:0x000E3284 size:0x3E4 mapped:0x80722318
 u8 fn_3_E3284(CastleRotObj* obj) {
-    return 0;
+    Mtx world, bone;
+    Vec origin = {0.0f, 0.0f, 0.0f}, down = {0.0f, -1.0f, 0.0f};
+    Vec cross, facing, launch;
+    f32 radius, angle;
+    CastleObjDef* def;
+
+    PSMTXCopy(obj->anim->actor->boneArray[16]->forwardMtx, bone);
+    CTRLBuildMatrix(&obj->control, world);
+    PSMTXConcat(world, bone, world);
+    PSMTXMultVec(world, &origin, &origin);
+    origin.y *= -1.0f;
+    radius = 2.2f * obj->scale;
+    if ((f32)fabs(fn_3_9EFD0(g_Ball.coordinateHistory, &g_Ball.AtBat_Contact_BallPos, (VecXYZ*)&origin, NULL)) <= radius) {
+        obj->unkC4 = 3;
+        fn_3_E25D0_inline((castleThwompObj*)obj, 7);
+        obj->unkCA = 1;
+        fn_3_6620();
+        def = &lbl_3_data_18ED0.defs[obj->rotIdx];
+        {
+            f32 minAngle = def->minAngle;
+            obj->launchAngle = minAngle + fn_3_B7F70((u32)(10.0f * def->angleRange)) / 10.0;
+        }
+        g_Ball.physicsSubstruct.velocity.x = g_Ball.physicsSubstruct.velocity.y = g_Ball.physicsSubstruct.velocity.z = 0.0f;
+        facing.x = sin(-(0.017453292f * obj->curRotation));
+        facing.y = 0.0f;
+        facing.z = -(f32)cos(-(0.017453292f * obj->curRotation));
+        launch.x = sin(0.017453292f * obj->launchAngle);
+        launch.y = 0.0f;
+        launch.z = -(f32)cos(0.017453292f * obj->launchAngle);
+        PSVECNormalize(&facing, &facing);
+        PSVECNormalize(&launch, &launch);
+        {
+            f32 unsignedAngle = acos(PSVECDotProduct(&facing, &launch));
+            angle = unsignedAngle;
+            if (unsignedAngle != lbl_3_rodata_2A5C) {
+                PSVECCrossProduct(&facing, &launch, &cross);
+                if (!(PSVECDotProduct(&cross, &down) > 0.0f)) {
+                    angle *= -1.0f;
+                }
+            }
+        }
+        obj->rotSpeed = -(57.29578f * (angle / 60.0f));
+        playCastleSound(0);
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // .text:0x000E3668 size:0xFC mapped:0x807226FC

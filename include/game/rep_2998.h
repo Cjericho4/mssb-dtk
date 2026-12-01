@@ -77,7 +77,12 @@ typedef struct {
 typedef struct {
     VecXYZ pos;      /* 0x00 */
     f32 rot;         /* 0x0C */
-    u8 _pad10[0xC];
+    u8 kind;
+    u8 _pad11;
+    u8 group;
+    u8 _pad13;
+    f32 minAngle;
+    f32 angleRange;
 } CastleObjDef; /* size: 0x1C */
 
 typedef union {
