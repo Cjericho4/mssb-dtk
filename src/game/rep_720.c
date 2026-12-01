@@ -192,16 +192,19 @@ void fn_3_150C0(void) {
 }
 
 // .text:0x00015144 size:0xDC mapped:0x806541D8
+#define REPLAY_RUNNER_INACTIVE(i) (g_Runners[i].runnerOnFieldOrOutOrScored != 1 && g_Runners[i].runnerOnFieldOrOutOrScored != 2 && \
+            g_Runners[i].runnerOnFieldOrOutOrScored != 4)
+#define REPLAY_RUNNER_CROSSED_BASE(i) (g_Runners[i].groundVelocity[0] > 0.0f && \
+            (s32)g_Runners[i].fractionalBasesRan > (s32)g_Runners[i].fractionalBasesRan_stored)
+
 void fn_3_15144(s32 arg0) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (g_Runners[i].runnerOnFieldOrOutOrScored != 1 && g_Runners[i].runnerOnFieldOrOutOrScored != 2 &&
-            g_Runners[i].runnerOnFieldOrOutOrScored != 4) {
+        if (REPLAY_RUNNER_INACTIVE(i)) {
             return;
         }
-        if (g_Runners[i].groundVelocity[0] > 0.0f &&
-            (s32)g_Runners[i].fractionalBasesRan > (s32)g_Runners[i].fractionalBasesRan_stored) {
+        if (REPLAY_RUNNER_CROSSED_BASE(i)) {
             if (arg0 == 0) {
                 g_pCamera->unkABB[i] = 1;
             } else if (g_pCamera->unkABB[i] == 0) {
@@ -211,8 +214,28 @@ void fn_3_15144(s32 arg0) {
     }
 }
 
+static inline void trackRunnerAdvance(s32 arg0) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (REPLAY_RUNNER_INACTIVE(i)) {
+            return;
+        }
+        if (REPLAY_RUNNER_CROSSED_BASE(i)) {
+            if (arg0 == 0) {
+                g_pCamera->unkABB[i] = 1;
+            } else if (g_pCamera->unkABB[i] == 0) {
+                g_pCamera->unkA84[i] = g_Stats.unk24;
+            }
+        }
+    }
+}
+
+#undef REPLAY_RUNNER_INACTIVE
+#undef REPLAY_RUNNER_CROSSED_BASE
+
 // .text:0x00015220 size:0x5C mapped:0x806542B4
-void fn_3_15220(s32 arg0) {
+static inline void trackFieldingFlag(s32 arg0) {
     if (g_FieldingLogic.unk13F == 0) {
         return;
     }
@@ -226,8 +249,12 @@ void fn_3_15220(s32 arg0) {
     g_pCamera->unkA82 = g_Stats.unk24;
 }
 
+void fn_3_15220(s32 arg0) {
+    trackFieldingFlag(arg0);
+}
+
 // .text:0x0001527C size:0x6C mapped:0x80654310
-void fn_3_1527C(s32 arg0) {
+static inline void trackHeldBall(s32 arg0) {
     if (g_Ball.ballState != 1) {
         return;
     }
@@ -241,8 +268,12 @@ void fn_3_1527C(s32 arg0) {
     }
 }
 
+void fn_3_1527C(s32 arg0) {
+    trackHeldBall(arg0);
+}
+
 // .text:0x000152E8 size:0x94 mapped:0x8065437C
-void fn_3_152E8(s32 arg0) {
+static inline void trackDeadBall(s32 arg0) {
     if (g_Ball.deadBallReason != 0) {
         g_pCamera->unkAB8 = 1;
         g_pCamera->unkAC6 = g_Ball.deadBallReason;
@@ -260,8 +291,12 @@ void fn_3_152E8(s32 arg0) {
     }
 }
 
+void fn_3_152E8(s32 arg0) {
+    trackDeadBall(arg0);
+}
+
 // .text:0x0001537C size:0x74 mapped:0x80654410
-void fn_3_1537C(s32 arg0) {
+static inline void trackHitDuration(s32 arg0) {
     s16* temp_r4;
 
     if (g_Batter.hitTrajectory != 0) {
@@ -282,8 +317,12 @@ void fn_3_1537C(s32 arg0) {
     }
 }
 
+void fn_3_1537C(s32 arg0) {
+    trackHitDuration(arg0);
+}
+
 // .text:0x000153F0 size:0x68 mapped:0x80654484
-void fn_3_153F0(s32 arg0) {
+static inline void trackBatContact(s32 arg0) {
     if ((u8)g_Batter.swingInd == 0) return;
     if ((u8)g_Batter.contactMadeInd != 1) return;
     if (arg0 == 0) {
@@ -295,8 +334,12 @@ void fn_3_153F0(s32 arg0) {
     }
 }
 
+void fn_3_153F0(s32 arg0) {
+    trackBatContact(arg0);
+}
+
 // .text:0x00015458 size:0x6C mapped:0x806544EC
-void fn_3_15458(s32 arg0) {
+static inline void trackSwingStart(s32 arg0) {
     if (g_Batter.swingInd == 0) {
         return;
     }
@@ -312,8 +355,12 @@ void fn_3_15458(s32 arg0) {
     }
 }
 
+void fn_3_15458(s32 arg0) {
+    trackSwingStart(arg0);
+}
+
 // .text:0x000154C4 size:0x60 mapped:0x80654558
-void fn_3_154C4(s32 arg) {
+static inline void trackPitchRelease(s32 arg) {
     if (g_Pitcher.windupCountdownUntilBallReleased != 1) return;
     if (arg == 0) {
         g_pCamera->unkAB4 = 1;
@@ -323,6 +370,10 @@ void fn_3_154C4(s32 arg) {
     g_pCamera->unkA74 = (s16)g_Stats.unk24;
 }
 
+void fn_3_154C4(s32 arg) {
+    trackPitchRelease(arg);
+}
+
 // .text:0x00015524 size:0x574 mapped:0x806545B8
 void fn_3_15524(void) {
     return;
@@ -330,7 +381,14 @@ void fn_3_15524(void) {
 
 // .text:0x00015A98 size:0x290 mapped:0x80654B2C
 void fn_3_15A98(void) {
-    return;
+    trackPitchRelease(0);
+    trackSwingStart(0);
+    trackBatContact(0);
+    trackHitDuration(0);
+    trackDeadBall(0);
+    trackHeldBall(0);
+    trackFieldingFlag(0);
+    trackRunnerAdvance(0);
 }
 
 // .text:0x00015D28 size:0x3C mapped:0x80654DBC
