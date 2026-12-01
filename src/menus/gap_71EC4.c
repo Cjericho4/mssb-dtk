@@ -631,8 +631,28 @@ void fn_2_7609C(s32 unused, u8 mode, u8 flag) {
 }
 
 // .text:0x000760CC size:0x240
-void fn_2_760CC(void) {
-    return;
+void fn_2_760CC(DrawingSceneStruct* scene) {
+    extern u8 lbl_2_data_2B3A4[];
+    s32 current, previous, currentStar, previousStar;
+    current = lbl_800FE930[lbl_80361B20.challengeCaptainPage][lbl_2_bss_F410.selections[0]];
+    previous = lbl_800FE930[lbl_80361B20.challengeCaptainPage][lbl_803C6724.captainTableIndex[0]];
+    /* Both previews use CaptainStarHitPitch at offset 0x34 of the 0xA0-byte row. */
+    currentStar = lbl_8034E9A0.stats[current / 9][current % 9]._pad32[2];
+    previousStar = lbl_8034E9A0.stats[previous / 9][previous % 9]._pad32[2];
+    menuPane(scene, 0x82)->field_0x5C = lbl_2_data_2B3A4[currentStar] << 16;
+    fn_800363D8(scene, 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
+    fn_800363D8(scene, 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
+    menuPane(scene, 0x7E)->field_0x5C = lbl_2_data_2B3A4[currentStar] << 16;
+    menuPane(scene, 0x80)->field_0x5C = 0;
+    menuPane(scene, 0x89)->field_0x5C = 0;
+    menuPane(scene, 0x8B)->field_0x5C = 0xA0000;
+    menuPane(scene, 0x78)->field_0x5C = 0;
+    menuPane(scene, 0x7C)->field_0x5C = 0;
+    menuPane(scene, 0x80)->field_0x68 = 1;
+    menuPane(scene, 0x89)->field_0x68 = 1;
+    menuPane(scene, 0x8B)->field_0x68 = 4;
+    menuPane(scene, 0x78)->field_0x68 = 1;
+    menuPane(scene, 0x7C)->field_0x68 = 1;
 }
 
 // .text:0x0007630C size:0x340
