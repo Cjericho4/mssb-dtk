@@ -5,3 +5,5 @@ The effects list created by fn_3_154C7C stores the source position and rotation 
 fn_3_14D2C0 copies the translation column of a barrel actor bone matrix into the effect offset. Its saved candidate has one remaining index-addressing instruction. fn_3_14E894 still favors the older nine-line candidate.
 
 fn_3_1542F4 draws live particles and restarts them when their delay or lifetime expires. It converts stored radians to degrees before it writes the lifetime and constructs the rotation matrix. Distinct branch-local alpha variables reproduce both halves of its fade.
+
+fn_3_1552AC drives the equivalent effect from the ball position and its three spin angles. Its scale rise and fall use one third of the attachment effect step. The effect callbacks and both list paths match the retail object together.
