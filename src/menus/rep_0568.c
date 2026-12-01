@@ -1,5 +1,10 @@
 #include "menus/rep_0568.h"
 #include "menus/gap_D08.h"
+#include "menus/gap_8782C.h"
+#include "menus/rep_04B0.h"
+extern u8 lbl_800FE5D4[0x350];
+extern u8 lbl_800FE930[][6];
+extern u8 lbl_2_bss_100B4[2];
 #include "game/rep_3448.h"
 #include "menus/rep_0438.h"
 #include "UnknownHeaders.h"
@@ -90,7 +95,7 @@ void fn_2_17ED8(void) {
 }
 
 // .text:0x00018148 size:0x250
-void fn_2_18148(void) {
+void fn_2_18148(MenusAnimationTask* task) {
     return;
 }
 
@@ -122,7 +127,42 @@ s32 fn_2_18650(s32 index) {
 
 // .text:0x00018748 size:0x1A4
 void fn_2_18748(void) {
-    return;
+    MenusAnimationTask* task = (MenusAnimationTask*)lbl_803CC1B8;
+    s32 i;
+    switch (task->state) {
+    case 0:
+        for (i = 0; i < lbl_2_bss_100B8.count; i++) {
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+                task->captains[i] = lbl_800FE930[lbl_80361B20.challengeCaptainPage][lbl_2_bss_F410.selections[task->side]];
+            } else {
+                task->captains[i] = lbl_800FE5D4[lbl_2_bss_F410.selections[task->side]];
+            }
+            if (task->side == 2) task->side = 0;
+        }
+        task->queue.unk10 = 0;
+        task->stage = 0;
+        task->state++;
+    case 1:
+        fn_2_18148(task);
+        if (lbl_2_bss_100B8.active[4] != 0) {
+            lbl_2_bss_100B8.active[4] = 0;
+            lbl_2_bss_100B8.flags32[0] = 0;
+            task->stage = 0;
+            task->queue.unk10 = 0;
+            task->side++;
+            if (task->side >= lbl_2_bss_100B8.count) {
+                task->side = 0;
+                task->state = 0;
+                lbl_2_bss_100B8.active[5] = 1;
+                fn_800B0A14_removeQueue();
+            } else task->state = 0;
+        } else if (lbl_2_bss_100B4[0] != 0) {
+            task->side = 0;
+            task->state = 0;
+            fn_800B0A14_removeQueue();
+        }
+        break;
+    }
 }
 
 // .text:0x000188EC size:0x6D0
@@ -155,7 +195,28 @@ void fn_2_190B8(Rep0568Obj* obj) {
 
 // .text:0x000190DC size:0x148
 void fn_2_190DC(HugeAnimEntry68* entries, Mtx matrix) {
-    return;
+    MenusRenderList* list = (MenusRenderList*)entries;
+    u16 i;
+    MenusRenderAnimation* entry;
+    for (i=0;i<list->count;i++) {
+        HugeAnimEntry2D94* actor = &g_hugeAnimStruct.entries_2D94[i];
+        if (actor != NULL) {
+            entry=&list->entries[i];
+            if(entry->animation.obj != NULL) {
+                if(entry->animation.unk8C) ACTSetAnimation(entry->animation.obj,entry->animation.unk38_s32,0,*(u16*)&entry->animation.unk42,lbl_2_rodata_5B8,entry->blend);
+                if(entry->animation.flag59) fn_800B4CA0(entry->animation.obj,entry->time);
+                if(entry->animation.flag5a) fn_800B4C04(entry->animation.obj,entry->animation.float54);
+                if(entry->animation.flag5b&2) fn_800B4AFC(entry->animation.obj,entry->animation.flag5b&1);
+                Set_FUN_800b2b6c(entry->animation.obj,entry->mode);
+                if(entry->visible) fn_800BDA24(entry);
+                entry->animation.obj->animFlags=1;
+                entry->animation.unk8C=0;
+                entry->animation.flag59=0;
+                entry->animation.flag5a=0;
+                entry->animation.flag5b &=1;
+            }
+        }
+    }
 }
 
 // .text:0x00019224 size:0x158

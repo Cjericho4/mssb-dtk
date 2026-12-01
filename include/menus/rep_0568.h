@@ -24,9 +24,14 @@ typedef struct MenusRenderList {
 typedef union MenusAnimationTask {
     QueueEntry queue;
     struct {
-        u8 _pad0[0x1C];
+        u8 _pad0[0x18];
+        u8 captains[4];
         u8 current;
         u8 state;
+        u8 side;
+        u8 _pad1f;
+        u8 enabled;
+        u8 stage;
     };
 } MenusAnimationTask;
 extern MenusAnimationTask* lbl_2_bss_1224;
@@ -57,7 +62,8 @@ typedef struct Rep0568State {
     u8 count;
     u8 selectionFlags[2];
     u8 flags30[2];
-    u8 _pad32[0xE];
+    u8 flags32[2];
+    u8 _pad34[0xC];
     union {
         u8 flags[13];
         struct {
@@ -89,7 +95,7 @@ void fn_2_17648(void);
 void fn_2_17AB8(void);
 void fn_2_17C88(void);
 void fn_2_17ED8(void);
-void fn_2_18148(void);
+void fn_2_18148(MenusAnimationTask* task);
 void fn_2_18398(void);
 s32 fn_2_18650(s32 index);
 void fn_2_18748(void);
