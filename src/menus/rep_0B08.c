@@ -7,6 +7,7 @@
 
 extern Rep0B08AnimationConfig lbl_2_data_3C84[];
 extern Vec lbl_2_data_2EA4[];
+extern Rep1028Config lbl_2_data_3198[];
 extern Vec lbl_2_data_2A340;
 extern f32 lbl_2_bss_A170;
 extern s16 lbl_2_data_3D30[][4];
@@ -416,8 +417,19 @@ void fn_2_692D0(void) {
 }
 
 // .text:0x00069554 size:0x180
-void fn_2_69554(void) {
-    return;
+s32 fn_2_69554(s32 index, f32 x, f32 z) {
+    Rep0B08Obj* obj = &lbl_2_bss_1A8248->rep0B08Objects[index];
+    f32 distance, xSquared, zSquared, speed;
+    u32 delay;
+    if (x == obj->position.x && z == obj->position.z) return 1;
+    x -= obj->position.x;
+    xSquared = x * x;
+    z -= obj->position.z;
+    zSquared = z * z;
+    distance = dolsqrtf2(xSquared + zSquared);
+    delay = (u32)obj->unkB7 >> 1;
+    speed = obj->unk40;
+    return delay + (s32)(distance / (speed == 0.0f ? 1.0f : speed));
 }
 
 // .text:0x000696D4 size:0x3C
@@ -431,8 +443,34 @@ void fn_2_696D4(s32 index) {
 }
 
 // .text:0x00069710 size:0x1DC
-void fn_2_69710(void) {
-    return;
+void fn_2_69710(s32 index) {
+    Rep0B08Obj* obj = &lbl_2_bss_1A8248->rep0B08Objects[index];
+    if (obj->fixedDirection == 0) {
+        s16 facing = fn_2_4A2C4(obj->angle);
+        s16 direction = fn_2_4A2C4(obj->unk30);
+        s16 delta = fn_2_4A150(facing - direction);
+        if (delta < 0x200) obj->motionDirection = 0;
+        else if (delta < 0x600) obj->motionDirection = 3;
+        else if (delta < 0xA00) obj->motionDirection = 1;
+        else if (delta < 0xE00) obj->motionDirection = 2;
+        else obj->motionDirection = 0;
+        if (obj->unkBC != 1) {
+            if (obj->motionDirection == 1) obj->motionDirection = 5;
+            else obj->motionDirection = 4;
+        }
+    }
+    if (obj->motionDirection == 4 || obj->motionDirection == 5) obj->unk38 += 0.5f * obj->unk44;
+    else obj->unk38 += obj->unk44;
+    if (!obj->unkC1 && obj->wasMoving && !obj->unkA0) obj->unkA0 = 30;
+    if (obj->unkC1) {
+        if (obj->unk38 > obj->unk40) obj->unk38 = obj->unk40;
+        obj->unkA0 = 0;
+    } else if (obj->unkA0) {
+        if (obj->unk38 >= obj->unk40) obj->unk38 = obj->unk40;
+        else obj->unkA0 = 0;
+    } else if (obj->unk38 > 0.12f) {
+        obj->unk38 = 0.12f;
+    }
 }
 
 // .text:0x000698EC size:0xE8
@@ -450,19 +488,25 @@ void fn_2_69E1C(s32 index) {
     return;
 }
 
+static inline void setMenuDestination(s32 index, f32 x, f32 z) {
+    Rep0B08Obj* obj = &lbl_2_bss_1A8248->rep0B08Objects[index];
+    f32 dx, dz;
+    obj->previousPosition.x = x;
+    obj->previousPosition.z = z;
+    dx = x - obj->position.x;
+    dz = z - obj->position.z;
+    if (dx == 0.0f && dz == 0.0f) {
+        obj->unk38 = 0.0f;
+        obj->unk50 = 0.0f;
+    } else {
+        obj->unk50 = dolsqrtf2(dx * dx + dz * dz);
+    }
+    obj->unkBB = 1;
+}
+
 // .text:0x0006A450 size:0x158
 void fn_2_6A450(s32 index, f32 x, f32 z) {
-    Rep0B08Obj* obj=&lbl_2_bss_1A8248->rep0B08Objects[index];
-    f32 dx, dz;
-    obj->previousPosition.x=x;
-    obj->previousPosition.z=z;
-    dx=x-obj->position.x;
-    dz=z-obj->position.z;
-    if(dx==0.0f && dz==0.0f) {
-        obj->unk38=0.0f;
-        obj->unk50=0.0f;
-    } else obj->unk50=dolsqrtf2(dx*dx+dz*dz);
-    obj->unkBB=1;
+    setMenuDestination(index, x, z);
 }
 
 // .text:0x0006A5A8 size:0x80
@@ -706,8 +750,21 @@ void fn_2_6B120(void) {
 }
 
 // .text:0x0006B238 size:0x28C
-void fn_2_6B238(void) {
-    return;
+void fn_2_6B238(Rep0B08Obj* obj) {
+    s32 index = obj->index;
+    setMenuObjectActive(index, 1);
+    obj->unkBA = 14;
+    obj->unkD0 = 1;
+    obj->bouncePhase = 0.0f;
+    obj->position.y = 0.0f;
+    if (lbl_2_bss_1A8248->rep0B08Objects[index].unkB0 == 0x30) {
+        memcpy(&obj->destination, &lbl_2_data_2EA4[50], sizeof(Vec));
+    } else {
+        memcpy(&obj->destination, &lbl_2_data_2EA4[18], sizeof(Vec));
+    }
+    setMenuDestination(index, obj->destination.x, obj->destination.z);
+    menuChangeAnimation(index, 8);
+    obj->state = 1;
 }
 
 // .text:0x0006B4C4 size:0x38
@@ -726,8 +783,26 @@ void fn_2_6B620(void) {
 }
 
 // .text:0x0006B744 size:0x2D4
-void fn_2_6B744(void) {
-    return;
+void fn_2_6B744(Rep0B08Obj* obj) {
+    Vec pos;
+    s32 index = obj->index;
+    setMenuObjectActive(index, 1);
+    obj->unkBA = 12;
+    obj->unkD0 = 1;
+    obj->bouncePhase = 0.0f;
+    obj->position.y = 0.0f;
+    if (lbl_2_bss_1A8248->rep0B08Objects[index].unkB0 == 0x30) {
+        memcpy(&pos, &lbl_2_data_3198[25].position, sizeof(Vec));
+        PSVECScale(&pos, 0.5f, &pos);
+        memcpy(&obj->destination, &pos, sizeof(Vec));
+    } else {
+        memcpy(&pos, &lbl_2_data_3198[26].position, sizeof(Vec));
+        PSVECScale(&pos, 0.5f, &pos);
+        memcpy(&obj->destination, &pos, sizeof(Vec));
+    }
+    setMenuDestination(index, obj->destination.x, obj->destination.z);
+    menuChangeAnimation(index, 8);
+    obj->state = 1;
 }
 
 // .text:0x0006BA18 size:0x38
@@ -940,8 +1015,27 @@ void fn_2_6C97C(Rep0B08Obj* obj) {
 }
 
 // .text:0x0006C988 size:0x1F0
-void fn_2_6C988(void) {
-    return;
+void fn_2_6C988(Rep0B08Obj* obj) {
+    Mtx rotation;
+    Vec midpointOffset;
+    Vec offset;
+    MenusSceneState* scene;
+    setMenuObjectActive(obj->index, 1);
+    scene = lbl_2_bss_1A8248;
+    PSVECSubtract(&lbl_2_data_2EA4[scene->rep0B08Objects[0].unkB0], &lbl_2_data_2EA4[scene->rep0B08Objects[0].unkAE], &midpointOffset);
+    PSVECScale(&midpointOffset, 0.5f, &midpointOffset);
+    PSMTXRotRad(rotation, 'Y', scene->rep0B08Objects[0].angle);
+    offset.y = offset.x = 0.0f;
+    offset.z = -1.2f;
+    PSMTXMultVec(rotation, &offset, &offset);
+    PSVECAdd(&midpointOffset, &offset, &midpointOffset);
+    memcpy(&obj->position, &lbl_2_data_2EA4[lbl_2_bss_1A8248->rep0B08Objects[0].unkAE], sizeof(Vec));
+    PSVECAdd(&obj->position, &midpointOffset, &obj->position);
+    menuChangeAnimation(obj->index, 1);
+    obj->angle = (f32)atan2(-(scene->rep0B08Objects[0].position.x - obj->position.x),
+                            -(scene->rep0B08Objects[0].position.z - obj->position.z));
+    fn_2_46C88(obj->index, 0);
+    obj->state = 1;
 }
 
 // .text:0x0006CB78 size:0x38
@@ -977,8 +1071,15 @@ void fn_2_6CCB8(Rep0B08Obj* obj) {
 }
 
 // .text:0x0006CDD4 size:0x26C
-void fn_2_6CDD4(void) {
-    return;
+void fn_2_6CDD4(Rep0B08Obj* obj) {
+    s32 index = obj->index;
+    setMenuObjectActive(obj->index, 1);
+    memcpy(&obj->destination, &lbl_2_data_2EA4[lbl_2_bss_1A8248->rep0B08Objects[0].unkB0], sizeof(Vec));
+    setMenuDestination(index, obj->destination.x, obj->destination.z);
+    obj->unkBA = 12;
+    fn_2_69E1C(index);
+    menuChangeAnimation(index, 0);
+    obj->state = 1;
 }
 
 // .text:0x0006D040 size:0x38
@@ -1107,8 +1208,28 @@ void fn_2_6D878(Rep0B08Obj* obj) {
 }
 
 // .text:0x0006D968 size:0x1C8
-void fn_2_6D968(void) {
-    return;
+void fn_2_6D968(Rep0B08Obj* obj) {
+    f32 difference;
+    s32 index = obj->index;
+    obj->angle = (f32)atan2(-(lbl_2_bss_1A8248->rep0B08Objects[0].position.x - obj->position.x),
+                            -(lbl_2_bss_1A8248->rep0B08Objects[0].position.z - obj->position.z));
+    difference = fn_2_4A18C(obj->unk34 - obj->angle);
+    if ((difference < 0.02 && difference > 0.0f) || (difference > -0.02 && difference < 0.0f)) {
+        obj->state = 4;
+    } else if (difference < 0.0f) {
+        obj->unk34 += 0.05235988f;
+    } else {
+        obj->unk34 -= 0.05235988f;
+    }
+    obj->angle = obj->unk34;
+    if (lbl_2_bss_1A8248->rep0B08Objects[0].unkCD == 0) {
+        obj->countdown = 120;
+        menuChangeAnimation(index, 1);
+        obj->unkBA = 9;
+        obj->unk50 = 0.0f;
+        obj->unk38 = 0.0f;
+        obj->state = 2;
+    }
 }
 
 // .text:0x0006DB30 size:0x324
@@ -1137,8 +1258,27 @@ void fn_2_6E880(Rep0B08Obj* obj) {
 }
 
 // .text:0x0006E88C size:0x1E8
-void fn_2_6E88C(void) {
-    return;
+void fn_2_6E88C(Rep0B08Obj* obj) {
+    f32 difference, magnitude, step;
+    obj->angle = (f32)atan2(-(lbl_2_bss_1A8248->rep0B08Objects[0].position.x - obj->position.x),
+                            -(lbl_2_bss_1A8248->rep0B08Objects[0].position.z - obj->position.z));
+    difference = fn_2_4A18C(obj->unk34 - obj->angle);
+    magnitude = (f32)fabs(difference);
+    if (magnitude > 2.268928f) step = 1.5707964f;
+    else if (magnitude > 1.5707964f) step = 0.69813174f;
+    else if (magnitude > 0.69813174f) step = 0.34906587f;
+    else if (magnitude > 0.34906587f) step = 0.17453294f;
+    else if (magnitude > 0.17453294f) step = 0.08726647f;
+    else if (magnitude > 0.08726647f) step = 0.034906585f;
+    else if (magnitude > 0.034906585f) step = 0.017453292f;
+    else if (magnitude > 0.017453292f) step = 0.008726646f;
+    /* Retail leaves the step untouched at exactly one degree. */
+    else if (magnitude < 0.017453292f) step = 0.0034906587f;
+    if (!((difference < 0.02 && difference > 0.0f) || (difference > -0.02 && difference < 0.0f))) {
+        if (difference < 0.0f) obj->unk34 += step;
+        else obj->unk34 -= step;
+    }
+    obj->angle = obj->unk34;
 }
 
 // .text:0x0006EA74 size:0x2BC

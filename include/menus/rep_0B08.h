@@ -30,21 +30,23 @@ typedef struct Rep0B08Obj {
     u8 _pad54[0x18];
     f32 unk6C;
     f32 unk70;
-    u8 _pad74[0xC];
+    Vec destination; /* 0x74 */
     s32 index;
     s32 animationIndex; /* 0x84 */
     f32 unk88;
     f32 unk8C;
-    u8 _pad90[4];
+    f32 bouncePhase; /* 0x90 sine phase for vertical menu-object motion */
     /* 0x94 */ s16 state;
     s16 unk96;
     s16 unk98;
-    u8 _pad9A[6];
+    u8 _pad9A[2];
+    s16 fixedDirection; /* 0x9C */
+    u8 _pad9E[2];
     s16 unkA0;
     /* 0xA2 */ s16 countdown;
     u8 _padA4[8];
     s16 unkAC;
-    u8 _padAE[2];
+    s16 unkAE; /* 0xAE index of the starting position */
     s16 unkB0;
     s16 unkB2;
     s16 unkB4;
@@ -55,10 +57,12 @@ typedef struct Rep0B08Obj {
     u8 unkBA;
     u8 unkBB;
     u8 unkBC;
-    u8 _padBD[3];
+    u8 _padBD;
+    u8 motionDirection; /* 0xBE */
+    u8 _padBF;
     u8 unkC0;
     u8 unkC1;
-    u8 _padC2;
+    u8 wasMoving; /* 0xC2 */
     u8 variant; /* 0xC3 */
     u8 unkC4;
     u8 unkC5;
@@ -166,9 +170,9 @@ void fn_2_68F24(s32 index, s32 animation);
 void fn_2_68FBC(s32 index, s32 animation);
 void fn_2_69070(void);
 void fn_2_692D0(void);
-void fn_2_69554(void);
+s32 fn_2_69554(s32 index, f32 x, f32 z);
 void fn_2_696D4(s32 index);
-void fn_2_69710(void);
+void fn_2_69710(s32 index);
 void fn_2_698EC(void);
 void fn_2_699D4(void);
 void fn_2_69E1C(s32 index);
@@ -189,11 +193,11 @@ BOOL fn_2_6AF9C(s32 index);
 s32 fn_2_6AFD4(s32 index);
 void fn_2_6B024(void);
 void fn_2_6B120(void);
-void fn_2_6B238(void);
+void fn_2_6B238(Rep0B08Obj* obj);
 void fn_2_6B4C4(Rep0B08Obj* obj);
 void fn_2_6B4FC(void);
 void fn_2_6B620(void);
-void fn_2_6B744(void);
+void fn_2_6B744(Rep0B08Obj* obj);
 void fn_2_6BA18(Rep0B08Obj* obj);
 void fn_2_6BA50(Rep0B08Obj* obj);
 void fn_2_6BAAC(Rep0B08Obj* obj);
@@ -220,11 +224,11 @@ void fn_2_6C5E0(void);
 void fn_2_6C938(Rep0B08Obj* obj);
 void fn_2_6C970(Rep0B08Obj* obj);
 void fn_2_6C97C(Rep0B08Obj* obj);
-void fn_2_6C988(void);
+void fn_2_6C988(Rep0B08Obj* obj);
 void fn_2_6CB78(Rep0B08Obj* obj);
 void fn_2_6CBB0(Rep0B08Obj* obj);
 void fn_2_6CCB8(Rep0B08Obj* obj);
-void fn_2_6CDD4(void);
+void fn_2_6CDD4(Rep0B08Obj* obj);
 void fn_2_6D040(Rep0B08Obj* obj);
 void fn_2_6D078(Rep0B08Obj* obj);
 void fn_2_6D088(Rep0B08Obj* obj);
@@ -242,13 +246,13 @@ void fn_2_6D748(Rep0B08Obj* obj);
 void fn_2_6D754(Rep0B08Obj* obj);
 void fn_2_6D840(Rep0B08Obj* obj);
 void fn_2_6D878(Rep0B08Obj* obj);
-void fn_2_6D968(void);
+void fn_2_6D968(Rep0B08Obj* obj);
 void fn_2_6DB30(void);
 void fn_2_6DE54(void);
 void fn_2_6E1D0(void);
 void fn_2_6E848(Rep0B08Obj* obj);
 void fn_2_6E880(Rep0B08Obj* obj);
-void fn_2_6E88C(void);
+void fn_2_6E88C(Rep0B08Obj* obj);
 void fn_2_6EA74(void);
 void fn_2_6ED30(void);
 void fn_2_6F104(void);
