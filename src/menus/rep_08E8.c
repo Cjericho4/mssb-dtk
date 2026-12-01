@@ -1,12 +1,22 @@
 #include "menus/rep_08E8.h"
 #include "game/rep_1E08.h"
 #include "math.h"
+#include "Dolphin/gx.h"
 #include "string.h"
 #include "UnknownHeaders.h"
 #include "menus/rep_0B08.h"
 #include "menus/rep_10C0.h"
 #include "menus/gap_3C03C.h"
 #include "menus/gap_4B1AC.h"
+#include "menus/rep_0F60.h"
+#include "menus/gap_0.h"
+#include "menus/gap_1B1BC.h"
+
+extern u32 fn_80062890(s32 index);
+extern f32 lbl_2_bss_55BC;
+extern Vec lbl_2_data_13304;
+extern Vec lbl_2_data_13310;
+extern MenusAnimationResource lbl_2_data_12EC0[];
 
 extern f32 lbl_2_bss_55B8;
 extern Vec lbl_2_data_132EC;
@@ -16,6 +26,11 @@ static inline f32 menuMovementAngle(f32 x, f32 y) {
     if (0.0f == x && 0.0f == y) return 0.0f;
     return (f32)atan2(y, x);
 }
+
+extern s32 lbl_2_data_38B8;
+extern s32 lbl_2_data_3840[][3];
+extern s32 lbl_2_data_387C[][3];
+extern f32 lbl_2_data_3804[][3];
 
 extern u32 lbl_803CBD0C;
 extern MenusEffectState* lbl_2_data_13374[];
@@ -42,11 +57,15 @@ BOOL fn_2_46D00(void) {
 }
 
 // .text:0x00046D34 size:0x60
-void fn_2_46D34(s32 amount) {
+static inline void updateChallengeCoins(s32 amount) {
     lbl_2_bss_1A8248->previousCounter = lbl_2_bss_1A8248->counter;
     lbl_2_bss_1A8248->counter += amount;
     if (lbl_2_bss_1A8248->counter > 999) lbl_2_bss_1A8248->counter = 999;
     if (lbl_2_bss_1A8248->counter < 0) lbl_2_bss_1A8248->counter = 0;
+}
+
+void fn_2_46D34(s32 amount) {
+    updateChallengeCoins(amount);
 }
 
 // .text:0x00046D94 size:0x530
@@ -89,7 +108,23 @@ void fn_2_4777C(void) {
 
 // .text:0x000477C0 size:0x134
 void fn_2_477C0(void) {
-    return;
+    u32 maxSize = 0;
+    s32 i;
+    s32 entry;
+    u8* buffer;
+    for (i = 0; i < 54; i++) {
+        u32 size;
+        entry = i * 19;
+        size = (lbl_2_data_12EC0 + entry)->size & 0x0FFFFFFF;
+        if (maxSize < size) maxSize = size;
+    }
+    maxSize = (maxSize + 31) & ~31u;
+    buffer = _OSAllocFromHeap(32, maxSize * 4);
+    g_hugeAnimStruct.modelDataPtr = buffer;
+    for (i = 0; i < 4; i++) {
+        g_hugeAnimStruct.fielderStructs[i].aux = (struct MenusAnimationAux*)buffer;
+        buffer += maxSize;
+    }
 }
 
 // .text:0x000478F4 size:0x208
@@ -131,7 +166,35 @@ void fn_2_481F4(void) {
 
 // .text:0x000487A0 size:0x23C
 void fn_2_487A0(void) {
-    return;
+    s32 i;
+    GXLoadPosMtxImm(fn_80052768(0)->mtx, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXSetColorUpdate(GX_TRUE);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetNumTevStages(1);
+    GXSetNumChans(1);
+    GXSetNumTexGens(0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetChanCtrl(GX_COLOR0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_ALPHA0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
+    for (i = -24; i < 25; i++) {
+        f32 offset = (f32)i;
+        GXBegin(GX_LINES, GX_VTXFMT0, 4);
+        GXPosition3f32(-24.0f, 0.0f, offset);
+        GXColor4u8(0, 255, 0, 200);
+        GXPosition3f32(24.0f, 0.0f, offset);
+        GXColor4u8(0, 255, 0, 200);
+        GXPosition3f32(offset, 0.0f, -24.0f);
+        GXColor4u8(0, 255, 0, 200);
+        GXPosition3f32(offset, 0.0f, 24.0f);
+        GXColor4u8(0, 255, 0, 200);
+    }
 }
 
 // .text:0x000489DC size:0x40
@@ -141,7 +204,25 @@ void fn_2_489DC(void) {
 
 // .text:0x00048A1C size:0x1C4
 void fn_2_48A1C(void) {
-    return;
+    Vec position;
+    Vec delta;
+    AnimationStruct* actor = &g_hugeAnimStruct.fielderStructs[lbl_2_bss_1A824C->animationIndex];
+    memcpy(&position, &actor->unk34, sizeof(Vec));
+    PSVECSubtract(&position, &lbl_2_data_13310, &delta);
+    delta.x *= -1.0f;
+    delta.z *= -1.0f;
+    position.x += lbl_803C77B8.controllers[lbl_2_bss_1A824C->inputIndex].stickX / 768.0f;
+    position.z += lbl_803C77B8.controllers[lbl_2_bss_1A824C->inputIndex].stickY / 768.0f;
+    if (0.0f != delta.x || 0.0f != delta.z) {
+        lbl_2_bss_55BC = menuMovementAngle(delta.z, delta.x);
+    }
+    memcpy(&lbl_2_data_13310, &actor->unk34, sizeof(Vec));
+    actor->unk34.x = position.x;
+    actor->unk34.y = position.y;
+    actor->unk34.z = position.z;
+    actor->unk40.x = lbl_2_data_13304.x;
+    actor->unk40.y = lbl_2_bss_55BC;
+    actor->unk40.z = lbl_2_data_13304.z;
 }
 
 // .text:0x00048BE0 size:0x128
@@ -321,9 +402,76 @@ void fn_2_4A340(void) {
     return;
 }
 
+static inline void finishChallengeResult(void) {
+    lbl_2_bss_1A824C->displayedResult[2] = 10000;
+    lbl_2_bss_1A824C->displayedResult[3] = lbl_2_bss_1A824C->unk197798;
+}
+
 // .text:0x0004A6E8 size:0x434
 void fn_2_4A6E8(void) {
-    return;
+    if (lbl_2_bss_1A823C->state == 3) {
+        if (lbl_2_bss_1A824C->unk197843 == 0) {
+            lbl_2_bss_1A824C->displayedResult[0] = lbl_2_bss_1A824C->resultComponents[0];
+            lbl_2_bss_1A824C->displayedResult[1] = lbl_2_bss_1A824C->resultComponents[2];
+            finishChallengeResult();
+        } else if (lbl_2_bss_1A824C->unk197843 == 1) {
+            lbl_2_bss_1A824C->displayedResult[0] = lbl_2_bss_1A824C->resultComponents[1];
+            lbl_2_bss_1A824C->displayedResult[1] = lbl_2_bss_1A824C->resultComponents[3];
+            finishChallengeResult();
+        } else {
+            lbl_2_bss_1A824C->displayedResult[0] = lbl_2_bss_1A824C->unk197796;
+            lbl_2_bss_1A824C->displayedResult[1] = 10000;
+            finishChallengeResult();
+        }
+    } else if (lbl_2_bss_1A823C->state == 5) {
+        if (lbl_2_bss_1A824C->unk197843 == 0) {
+            lbl_2_bss_1A824C->displayedResult[0] = lbl_2_bss_1A824C->resultBaseCoins;
+            lbl_2_bss_1A824C->displayedResult[1] = lbl_2_bss_1A824C->resultBonusCoins;
+            finishChallengeResult();
+            lbl_2_bss_1A824C->unk_0x1976A8 = fn_80062890(14);
+        } else if (lbl_2_bss_1A824C->unk197843 == 1) {
+            lbl_2_bss_1A824C->displayedResult[0] = lbl_2_bss_1A824C->resultOtherCoins;
+            lbl_2_bss_1A824C->displayedResult[1] = 10000;
+            finishChallengeResult();
+            lbl_2_bss_1A824C->unk_0x1976A8 = fn_80062890(15);
+        } else {
+            lbl_2_bss_1A824C->displayedResult[0] = lbl_2_bss_1A824C->unk197796;
+            lbl_2_bss_1A824C->displayedResult[1] = 10000;
+            finishChallengeResult();
+            lbl_2_bss_1A824C->unk_0x1976A8 = fn_80062890(15);
+        }
+    } else if (lbl_2_bss_1A823C->state == 4) {
+        if (lbl_2_bss_1A824C->unk197843 == 0) {
+            lbl_2_bss_1A824C->displayedResult[0] = lbl_2_bss_1A824C->unk197778;
+            lbl_2_bss_1A824C->displayedResult[1] = 10000;
+            finishChallengeResult();
+        } else if (lbl_2_bss_1A824C->unk197843 == 1) {
+            lbl_2_bss_1A824C->displayedResult[0] = lbl_2_bss_1A824C->unk19777A;
+            lbl_2_bss_1A824C->displayedResult[1] = 10000;
+            finishChallengeResult();
+        } else {
+            lbl_2_bss_1A824C->displayedResult[0] = lbl_2_bss_1A824C->unk197796;
+            lbl_2_bss_1A824C->displayedResult[1] = 10000;
+            finishChallengeResult();
+        }
+    } else {
+        if (lbl_2_bss_1A824C->unk197843 == 0) {
+            lbl_2_bss_1A824C->displayedResult[0] = lbl_2_bss_1A824C->resultMinigameCoins;
+            lbl_2_bss_1A824C->displayedResult[1] = 10000;
+            finishChallengeResult();
+            lbl_2_bss_1A824C->unk_0x1976A8 = fn_80062890(14);
+        } else if (lbl_2_bss_1A824C->unk197843 == 1) {
+            lbl_2_bss_1A824C->displayedResult[0] = lbl_2_bss_1A824C->resultMinigameOtherCoins;
+            lbl_2_bss_1A824C->displayedResult[1] = 10000;
+            finishChallengeResult();
+            lbl_2_bss_1A824C->unk_0x1976A8 = fn_80062890(15);
+        } else {
+            lbl_2_bss_1A824C->displayedResult[0] = lbl_2_bss_1A824C->unk197796;
+            lbl_2_bss_1A824C->displayedResult[1] = 10000;
+            finishChallengeResult();
+            lbl_2_bss_1A824C->unk_0x1976A8 = fn_80062890(15);
+        }
+    }
 }
 
 // .text:0x0004AB1C size:0x1DC
@@ -333,10 +481,53 @@ void fn_2_4AB1C(void) {
 
 // .text:0x0004ACF8 size:0x1EC
 void fn_2_4ACF8(void) {
-    return;
+    GameInitVariables* settings = &g_d_GameSettings;
+    fn_2_4B2D0();
+    if (lbl_2_bss_1A824C->unk197843 == 0) {
+        updateChallengeCoins(settings->challengeMinigame_baseCoinsEarned);
+        lbl_2_bss_1A824C->resultMinigameCoins = settings->challengeMinigame_baseCoinsEarned;
+        lbl_2_bss_1A824C->unk197798 = settings->challengeMinigame_baseCoinsEarned;
+    } else if (lbl_2_bss_1A824C->unk197843 == 1) {
+        updateChallengeCoins(lbl_2_data_38B8);
+        lbl_2_bss_1A824C->resultMinigameOtherCoins = lbl_2_data_38B8;
+        lbl_2_bss_1A824C->unk197798 = lbl_2_data_38B8;
+    } else if (lbl_2_bss_1A824C->unk197843 == 2) {
+        lbl_2_bss_1A824C->unk197796 = 0;
+        lbl_2_bss_1A824C->unk197798 = 0;
+    }
+    if (lbl_2_bss_1A8248->minigameAttempts > 0) lbl_2_bss_1A8248->minigameAttempts--;
+    if (lbl_2_bss_1A824C->unk197843 == 0 && !lbl_2_bss_1A8248->minigameCleared) {
+        lbl_2_bss_1A8248->minigameCleared = 1;
+    }
 }
 
 // .text:0x0004AEE4 size:0x2C8
 void fn_2_4AEE4(void) {
-    return;
+    GameInitVariables* settings = &g_d_GameSettings;
+    s32 coins;
+    fn_2_4B2D0();
+    if (lbl_2_bss_1A824C->unk197843 == 0) {
+        lbl_2_bss_1A824C->resultBaseCoins = lbl_2_data_3840[lbl_2_bss_1A8248->unk4420][settings->_3A];
+        lbl_2_bss_1A824C->resultBonusCoins = settings->_20[settings->_35][0] *
+            lbl_2_data_3804[lbl_2_bss_1A8248->unk4420][settings->_3A];
+        coins = lbl_2_bss_1A824C->resultBaseCoins + lbl_2_bss_1A824C->resultBonusCoins;
+        updateChallengeCoins(coins);
+        lbl_2_bss_1A824C->resultWinCoins = coins;
+        lbl_2_bss_1A824C->unk197798 = coins;
+    } else if (lbl_2_bss_1A824C->unk197843 == 1) {
+        coins = lbl_2_data_387C[lbl_2_bss_1A8248->unk4420][settings->_3A];
+        updateChallengeCoins(coins);
+        lbl_2_bss_1A824C->resultOtherCoins = coins;
+        lbl_2_bss_1A824C->unk197798 = coins;
+    } else if (lbl_2_bss_1A824C->unk197843 == 2) {
+        lbl_2_bss_1A824C->unk197796 = 0;
+        lbl_2_bss_1A824C->unk197798 = 0;
+    }
+    if (lbl_2_bss_1A8248->stageAttempts[lbl_2_bss_1A8248->unk4420] > 0) {
+        lbl_2_bss_1A8248->stageAttempts[lbl_2_bss_1A8248->unk4420]--;
+    }
+    if (lbl_2_bss_1A824C->unk197843 == 0 && !(lbl_2_bss_1A8248->choiceMask & (1 << lbl_2_bss_1A8248->unk4420))) {
+        lbl_2_bss_1A8248->unk4423++;
+        lbl_2_bss_1A8248->choiceMask |= 1 << lbl_2_bss_1A8248->unk4420;
+    }
 }

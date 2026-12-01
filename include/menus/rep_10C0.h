@@ -130,10 +130,18 @@ typedef struct Rep10C0State {
     s16 unk197752;
     s16 unk197754;
     s16 animations[4]; /* 0x197756; extent unknown */
-    u8 _pad19775E[0x1A];
+    u8 _pad19775E[8];
+    s16 displayedResult[4]; /* 0x197766 */
+    s16 resultComponents[5]; /* 0x19776E */
     s16 unk197778;
     s16 unk19777A;
-    u8 _pad19777C[0x1A];
+    s16 resultBaseCoins; /* 0x19777C */
+    s16 resultBonusCoins;
+    s16 resultWinCoins;
+    s16 resultOtherCoins;
+    u8 _pad197784[0xE];
+    s16 resultMinigameCoins; /* 0x197792 */
+    s16 resultMinigameOtherCoins;
     s16 unk197796;
     s16 unk197798;
     u8 _pad19779A[8];
