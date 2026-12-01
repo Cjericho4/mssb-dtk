@@ -1,4 +1,7 @@
 #include "game/rep_1E08.h"
+#include "game/rep_21F8.h"
+#include "Dolphin/GX/GXFifo.h"
+#include "Dolphin/GX/GXGeometry.h"
 #include <math.h>
 #include "game/rep_2390.h"
 #include "game/rep_3C28.h"
@@ -583,13 +586,103 @@ s32 fn_3_BF878(void) {
 }
 
 // .text:0x000BF8F8 size:0x244 mapped:0x806FE98C
-void fn_3_BF8F8(void) {
-    return;
+struct Gap80032038Textures;
+void fn_80033B58(struct Gap80032038Textures* textures, s32 index, s32 wrapS, s32 wrapT);
+typedef struct Rep1E08TexCoord {
+    u16 s, t;
+} Rep1E08TexCoord;
+extern Rep1E08TexCoord lbl_800F7860[];
+
+typedef union Rep1E08Sprite {
+    Rep21F8Anim animation;
+    struct {
+        f32 x, y, width, height;
+        u16 archiveIndex, textureIndex;
+    } quad;
+} Rep1E08Sprite;
+
+struct Rep1E08SpriteGroup {
+    Rep1E08Sprite* sprites;
+    struct Gap80032038Textures** textures;
+    s32 count;
+    u8 _padC[4];
+    f32 duration;
+    f32 time;
+};
+
+void fn_3_BF8F8(struct Rep1E08SpriteGroup* group, Mtx view, Vec* position, Rep1E08SpriteEvaluator evaluate) {
+    Mtx transform;
+    Mtx inverse;
+    Vec corners[4];
+    Vec point;
+    u8 opacity;
+    s32 i;
+    s32 j;
+
+    if (evaluate == NULL) {
+        evaluate = fn_3_BFB3C;
+    }
+    PSMTXInverse(view, inverse);
+    inverse[0][3] = 0.0f;
+    inverse[1][3] = 0.0f;
+    inverse[2][3] = 0.0f;
+    memset(corners, 0, sizeof(corners));
+    for (i = 0; i < group->count; i++) {
+        opacity = 255.0f * evaluate(&group->sprites[i].animation, group->duration, transform, group->time);
+        if (opacity != 0) {
+            corners[0].x = group->sprites[i].quad.x;
+            corners[0].y = group->sprites[i].quad.y;
+            corners[1].x = group->sprites[i].quad.x + group->sprites[i].quad.width;
+            corners[1].y = corners[0].y;
+            corners[2].x = corners[1].x;
+            corners[2].y = group->sprites[i].quad.y + group->sprites[i].quad.height;
+            corners[3].x = corners[0].x;
+            corners[3].y = corners[2].y;
+            PSMTXConcat(inverse, transform, transform);
+            fn_80033B58(group->textures[group->sprites[i].quad.archiveIndex], group->sprites[i].quad.textureIndex, 0, 0);
+            GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+            for (j = 0; j < 4; j++) {
+                PSMTXMultVec(transform, &corners[j], &point);
+                GXPosition3f32(position->x + point.x, position->y + point.y, position->z + point.z);
+                GXColor1u32(0xFFFFFF00 | opacity);
+                GXTexCoord2f32(lbl_800F7860[j].s, lbl_800F7860[j].t);
+            }
+        }
+    }
 }
 
 // .text:0x000BFB3C size:0x268 mapped:0x806FEBD0
-void fn_3_BFB3C(void) {
-    return;
+static inline f32 sampleSpriteTrack(Rep21F8Anim* animation, s32 track, s32 frame, f32 time, f32 fallback) {
+    if (animation->tracks[track] != NULL) {
+        return fn_3_BFDA4(animation->tracks[track], animation->counts[track], frame,
+                          animation->cur[track], &animation->cur[track], time);
+    }
+    return fallback;
+}
+
+f32 fn_3_BFB3C(Rep21F8Anim* animation, s32 frame, Mtx transform, f32 time) {
+    Mtx local;
+    f32 angle;
+    PSMTXIdentity(transform);
+    PSMTXIdentity(local);
+    transform[0][0] = sampleSpriteTrack(animation, 0, frame, time, 1.0f);
+    transform[1][1] = sampleSpriteTrack(animation, 1, frame, time, 1.0f);
+    angle = sampleSpriteTrack(animation, 6, frame, time, 0.0f);
+    if (angle != lbl_3_rodata_1E68) {
+        PSMTXRotRad(local, 'Z', angle);
+        PSMTXConcat(local, transform, transform);
+    }
+    angle = sampleSpriteTrack(animation, 5, frame, time, 0.0f);
+    if (angle != lbl_3_rodata_1E68) {
+        PSMTXRotRad(local, 'Y', angle);
+        PSMTXConcat(local, transform, transform);
+    }
+    PSMTXIdentity(local);
+    local[0][3] = sampleSpriteTrack(animation, 2, frame, time, 0.0f);
+    local[1][3] = sampleSpriteTrack(animation, 3, frame, time, 0.0f);
+    local[2][3] = sampleSpriteTrack(animation, 4, frame, time, 0.0f);
+    PSMTXConcat(local, transform, transform);
+    return sampleSpriteTrack(animation, 7, frame, time, 1.0f);
 }
 
 // .text:0x000BFDA4 size:0x390 mapped:0x806FEE38
