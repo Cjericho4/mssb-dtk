@@ -9,7 +9,7 @@
 enum { MENUS_ROSTER_SLOT_EMPTY = NUM_CHOOSABLE_CHARACTERS };
 
 typedef struct MenusTeamSelections {
-    u8 _pad0[2];
+    u8 captainTableIndex[2]; /* 0x00 per-side index into the captain table for the star preview (fn_2_73994). */
     union {
         struct { s8 first[9]; s8 second[9]; };
         s8 teams[2][9];
