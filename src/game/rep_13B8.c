@@ -262,8 +262,52 @@ void fn_3_7ECFC(s32 runnerIdx) {
 }
 
 // .text:0x0007F2D8 size:0x1BC mapped:0x806BE36C
-void fn_3_7F2D8(void) {
-    return;
+s32 fn_3_7F2D8(void) {
+    InMemRunnerType* batter = &g_Runners[0];
+    if (batter->actionCode == 0 && batter->overrun1st_doneChecking == 0) {
+        if (batter->overRun1BStage != 0) {
+            return 1;
+        }
+        if (g_Ball.AtBat_ContactResult != 3) {
+            if (batter->fractionalBasesRan < 0.5f) {
+                goto overrun;
+            }
+            if (g_Ball.AtBat_ContactResult == 0 && g_Runners[1].runnerOnFieldOrOutOrScored == 1) {
+                if (g_Runners[1].baseStandingOn == 1 ||
+                    (g_Ball.landingSpotZoneAwayFromHome <= 2 && g_Runners[1].fractionalBasesRan < 1.5f)) {
+                    goto overrun;
+                }
+            }
+            if (g_Ball.AtBat_ContactResult != 0 || !(g_Ball.maxYOfHit > 15.0f)) {
+                if (g_Ball.ballZoneAwayFromHome <= 1 ||
+                    (g_Ball.ballZoneAwayFromHome <= 2 && g_Ball.ballVelocity < 0.2f)) {
+                    goto overrun;
+                }
+                if (g_Ball.fielderWBallIndex >= 0 && g_Ball.ballDistanceFromBase[1] < 25.0f) {
+                    goto overrun;
+                }
+                if (g_Ball.fielderWBallIndex == 8 && batter->fractionalBasesRan <= 0.75f) {
+                    goto overrun;
+                }
+                if (g_FieldingLogic.unkC4 == 1 && g_Ball.ballState == 2 &&
+                    batter->framesToNextBase + 30 > g_Ball.framesUntilThrowReachesDest) {
+                    goto overrun;
+                }
+            }
+            batter->overrun1st_doneChecking = 1;
+        }
+    }
+    if (batter->baseRoundingState == 1) {
+        batter->baseRoundingState = 0;
+    }
+    return 0;
+
+overrun:
+    batter->baseRoundingState = 1;
+    if (batter->fractionalBasesRan > 0.8f) {
+        batter->overRun1BStage = 1;
+    }
+    return 1;
 }
 
 // .text:0x0007F494 size:0x530 mapped:0x806BE528
