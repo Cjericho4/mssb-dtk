@@ -710,7 +710,7 @@ void fn_3_26664(s32 idx) {
 }
 
 // .text:0x00026A74 size:0xBD4 mapped:0x80665B08
-void fn_3_26A74(void) {
+void fn_3_26A74(s32 idx) {
     return;
 }
 
@@ -736,7 +736,7 @@ void fn_3_27738(s32 fielderIndex) {
 }
 
 // .text:0x00027764 size:0xFC mapped:0x806667F8
-void fn_3_27764(s32 idx) {
+static inline void endFielderCatch(s32 idx) {
     Fielder* f = &g_Fielders[idx];
 
     if (g_d_GameSettings.GameModeSelected != 6 && idx != g_FieldingLogic.unkB0 && idx != -1) {
@@ -768,9 +768,70 @@ void fn_3_27764(s32 idx) {
     }
 }
 
+void fn_3_27764(s32 idx) {
+    endFielderCatch(idx);
+}
+
+static inline void notifyCatchController(Fielder* f) {
+    if (g_d_GameSettings.minigamesEnabled) {
+        if (g_Minigame.players.battingHandedness[f->unk20D] == 0) {
+            fn_3_6C854(g_Minigame.players.characterIndex[f->unk20D], 0);
+        }
+    } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
+        fn_3_6C854(g_GameLogic.teamFielding, 0);
+    }
+}
+
 // .text:0x00027860 size:0x508 mapped:0x806668F4
-void fn_3_27860(void) {
-    return;
+void fn_3_27860(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    f32 dx, dz, xSquared, zSquared;
+    f->unk24C--;
+    f->unk24E++;
+    if (f->unk_25B != 0) {
+        if (f->unk24C <= 0) {
+            f->unk252 = 0;
+        }
+        return;
+    }
+    if (g_Ball.fielderWBallIndex >= 0) {
+        endFielderCatch(idx);
+        return;
+    }
+    if (g_Ball.deadBallReason != 0) {
+        endFielderCatch(idx);
+        return;
+    }
+    if (f->unk24C > 0) {
+        if (f->unk264 != 0) {
+            dx = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x - f->pos[0];
+            dz = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z - f->pos[2];
+            xSquared = dx * dx;
+            zSquared = dz * dz;
+            if (dolsqrtf2(xSquared + zSquared) < 5.0f) {
+                g_FieldingLogic.unk144 = 1;
+            }
+        }
+        return;
+    }
+    g_FieldingLogic.unk70->unk1A = 0;
+    g_FieldingLogic.unk70->unk_0x14 = -1;
+    g_FieldingLogic.unk70->unkC = -1;
+    g_FieldingLogic.unk70->unk_0xE = -1;
+    if (g_Ball.currentStarSwing == 1 || g_Ball.currentStarSwing == 2) {
+        f->unk_0x258 = 4;
+        fn_3_4DC14(idx);
+        return;
+    }
+    if (f->unk_0x258 == 2 || f->unk_0x258 == 3) {
+        fn_3_4DC14(idx);
+        notifyCatchController(f);
+    } else {
+        fn_3_26A74(idx);
+        if (f->unk_0x258 == 0 || f->unk_0x258 == 1) {
+            notifyCatchController(f);
+        }
+    }
 }
 
 // .text:0x00027D68 size:0x28C mapped:0x80666DFC
@@ -7264,7 +7325,7 @@ BOOL fn_3_4DB84(s32 i) {
 }
 
 // .text:0x0004DC14 size:0x5A8 mapped:0x8068CCA8
-void fn_3_4DC14(void) {
+void fn_3_4DC14(s32 idx) {
     return;
 }
 
