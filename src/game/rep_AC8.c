@@ -11,11 +11,18 @@
 #include "game/rep_540.h"
 #include "game/m_sound.h"
 #include "game/rep_720.h"
+#include "game/gap_6D4A0.h"
 
 extern s16 lbl_3_bss_16C;
 extern f32 lbl_3_data_46F0;
 extern f32 lbl_3_data_46F4;
 extern f32 lbl_3_data_21A14[];
+extern u8 lbl_3_data_4714[2][4][6];
+
+typedef struct {
+    u8 _pad0[0x18];
+    f32 catchChanceMultiplier;
+} CatchChanceView;
 
 typedef struct {
     u8 _pad0000[0x1D4C];
@@ -618,7 +625,79 @@ void fn_3_261E8(s32 fielderIdx) {
 
 // .text:0x00026664 size:0x410 mapped:0x806656F8
 void fn_3_26664(s32 idx) {
-    return;
+    Fielder* f = &g_Fielders[idx];
+    s32 rosterID = idx;
+    s32 mode;
+    s32 chance;
+
+    f->unk_0x258 = 0;
+    if (g_d_GameSettings.minigamesEnabled) {
+        if (idx == 0) {
+            rosterID = g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder];
+        } else {
+            rosterID = g_Minigame.players.fielderRosterIDs[idx - 2];
+        }
+    }
+    if (ACTIVE_TUTORIAL) {
+        return;
+    }
+    if (g_Ball.numFieldersWhoHandledBallDuringPlay != 0 || g_Ball.hitWallInd != 0 || g_Ball.framesOnGroundUntilPickedUp >= 5) {
+        return;
+    }
+    if (checkFieldingStat(g_GameLogic.teamFielding, f->unk178, FIELDING_ABILITY_SUPER_CATCH)) {
+        fn_3_1682AC(g_hugeAnimStruct.AnimationStructPtrs[rosterID], 10);
+        playSoundEffect(0x1A8);
+        return;
+    }
+    mode = 0;
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+        mode = 1;
+    }
+    if (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy) {
+        if (f->unk259 != 0) {
+            chance = lbl_3_data_4714[mode][f->_pad1C8][5];
+        } else if (f->unk260 != 0) {
+            chance = lbl_3_data_4714[mode][f->_pad1C8][4];
+        } else if (f->unk254 == 0) {
+            chance = lbl_3_data_4714[mode][f->_pad1C8][3];
+        } else {
+            chance = lbl_3_data_4714[mode][f->_pad1C8][4];
+        }
+        if (idx == 0) {
+            chance *= 2;
+        }
+        chance *= 10;
+        if (g_d_GameSettings.exhibitionMatchInd == 0 && g_d_GameSettings.humanTeamNumber == g_GameLogic.teamFielding &&
+            ((s8)g_d_GameSettings.challengePurchaseFlags[3] != 0 || (s8)g_d_GameSettings.challengePurchaseFlags[19] != 0)) {
+            chance *= ((CatchChanceView*)&lbl_3_data_5FC4)->catchChanceMultiplier;
+        }
+        if (RandomInt_Game(1000) < chance) {
+            f->unk_0x258 = 3;
+        } else {
+            f->unk_0x258 = 1;
+        }
+    } else {
+        if (f->unk259 != 0) {
+            chance = lbl_3_data_4714[mode][f->_pad1C8][2];
+        } else if (f->unk260 != 0) {
+            chance = lbl_3_data_4714[mode][f->_pad1C8][1];
+        } else if (f->unk254 == 0) {
+            chance = lbl_3_data_4714[mode][f->_pad1C8][0];
+        } else {
+            chance = lbl_3_data_4714[mode][f->_pad1C8][1];
+        }
+        chance *= 10;
+        if (g_d_GameSettings.exhibitionMatchInd == 0 && g_d_GameSettings.humanTeamNumber == g_GameLogic.teamFielding &&
+            ((s8)g_d_GameSettings.challengePurchaseFlags[3] != 0 || (s8)g_d_GameSettings.challengePurchaseFlags[19] != 0)) {
+            chance *= ((CatchChanceView*)&lbl_3_data_5FC4)->catchChanceMultiplier;
+        }
+        if (RandomInt_Game(1000) < chance) {
+            f->unk_0x258 = 2;
+        } else {
+            f->unk_0x258 = 0;
+        }
+    }
+    g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
 }
 
 // .text:0x00026A74 size:0xBD4 mapped:0x80665B08
