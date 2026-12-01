@@ -29,6 +29,11 @@ typedef struct {
     f32* speedMultiplier;
 } StarDashSpeedView;
 
+typedef struct {
+    u8 _pad0000[0x1C9A];
+    u8 fielders[4];
+} PiranhaFielderView;
+
 static inline s32 angleGap(s32 a, s32 b) {
     return __abs(a - b);
 }
@@ -504,7 +509,7 @@ s32 fn_3_258D8(s32 idx) {
 }
 
 // .text:0x00025A68 size:0x1D8 mapped:0x80664AFC
-void fn_3_25A68(s32 idx) {
+static inline void slideAfterCatch(s32 idx) {
     Fielder* f = &g_Fielders[idx];
     VecXYZ out;
 
@@ -526,6 +531,10 @@ void fn_3_25A68(s32 idx) {
     f->prevPos[0] = f->pos[0];
     f->prevPos[2] = f->pos[2];
     f->unk1F0 = 1;
+}
+
+void fn_3_25A68(s32 idx) {
+    slideAfterCatch(idx);
 }
 
 // .text:0x00025C40 size:0x5A8 mapped:0x80664CD4
@@ -8224,8 +8233,118 @@ void fn_3_530EC(int index) {
 }
 
 // .text:0x00053130 size:0x5FC mapped:0x806921C4
-int fn_3_53130(s32 temp) {
-    return;
+int fn_3_53130(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    AnimationStruct* anim = g_hugeAnimStruct.AnimationStructPtrs[9];
+    s32 minigameSlot;
+
+    if (g_d_GameSettings.minigamesEnabled) {
+        minigameSlot = g_Minigame.players.fielderRosterIDs[idx - 2];
+        anim = g_hugeAnimStruct.AnimationStructPtrs[minigameSlot];
+    }
+    if (f->unk1D3 == 0xC && anim != NULL && anim->animID >= 0x11 && anim->animID <= 0x1C) {
+        return 2;
+    }
+    if (f->unk20F != 0) {
+        fn_3_25648(idx);
+        return 2;
+    }
+    if (f->unk210 != 0) {
+        fn_3_251E4(idx);
+        return 2;
+    }
+    if (f->unk211 != 0) {
+        fn_3_A96FC(idx);
+        return 2;
+    }
+    if (f->unk252 == 0 && f->unk_25B != 0) {
+        if (f->unk25A == 2 && f->unk1ED != 0) {
+            return 2;
+        }
+        f->unk_25B = 0;
+    } else if (f->unk25A == 2 && f->unk1ED != 0) {
+        return 2;
+    }
+    if (f->unk252 == 0 && f->unk_0x262 != 0) {
+        slideAfterCatch(idx);
+        return 2;
+    }
+    if (g_Ball._1BDF != 0) {
+        return 2;
+    }
+    if (f->unk25E >= 3) {
+        if (f->unk25E == 3) {
+            f->unk150 *= lbl_3_data_4930[14];
+            f->unk158 *= lbl_3_data_4930[14];
+            f->pos[0] += f->unk150;
+            f->pos[2] += f->unk158;
+            f->prevPos[0] = f->pos[0];
+            f->prevPos[2] = f->pos[2];
+            f->unk1F0 = 1;
+        } else if (f->unk25E == 4) {
+            f->unk50 = 0.0f;
+            f->unk25F--;
+            if (f->unk25F == 0) {
+                f->unk25E = 0;
+            }
+        }
+        return 1;
+    }
+    if (f->unk205 != 0) {
+        f->unk206 = 0;
+        if (f->unk205 == 1) {
+            f32 dx = (f->unk128 - f->pos[0]) / f->unk1B2;
+            f32 dz = (f->unk130 - f->pos[2]) / f->unk1B2;
+            f->pos[0] += dx;
+            f->pos[2] += dz;
+            f->unk154 -= lbl_3_data_4930[18];
+            f->unk148 += f->unk154;
+            if (f->unk148 < 0.0f) {
+                f->unk148 = 0.0f;
+            }
+            f->unk1B2--;
+            if (f->unk1B2 <= 0) {
+                f->unk205 = 2;
+            }
+        } else if (f->unk205 == 2) {
+            fn_3_2FB9C(idx);
+            f->unk1B2 = 0;
+        } else if (f->unk205 >= 3) {
+            fn_3_2FF2C(idx);
+            goto wallUpdateDone;
+        }
+        f->unk30 = f->pos[0] - f->unkD4;
+        f->unk34 = f->pos[2] - f->unkD8;
+wallUpdateDone:
+        return 1;
+    }
+    if (f->unk207 != 0) {
+        fn_3_2F924(idx);
+        return 1;
+    }
+    if (f->unk203 != 0) {
+        fn_3_2F574(idx);
+        return 1;
+    }
+    if (f->unk1EE != 0) {
+        return 2;
+    }
+    if (f->unk1EF != 0) {
+        return 2;
+    }
+    if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC) {
+        if (((PiranhaFielderView*)&g_Minigame)->fielders[minigameSlot] != 0) {
+            return 2;
+        }
+    } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
+        if (g_Minigame.starDashStunType[minigameSlot] == 1 || g_Minigame.starDashStunType[minigameSlot] == 2) {
+            return 2;
+        }
+    }
+    if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC || g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
+        return 0;
+    }
+    return f->unk1D2 > g_Ball.framesSinceHit;
 }
 
 // .text:0x0005372C size:0x7BC mapped:0x806927C0
