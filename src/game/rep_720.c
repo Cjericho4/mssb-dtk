@@ -1002,9 +1002,83 @@ void fn_3_19B3C(s32 arg0, f32* out) {
     }
 }
 
+typedef struct {
+    s16 values[5];
+    u8 flags;
+    u8 padding;
+} CameraSequence;
+extern CameraSequence lbl_3_data_1134[42];
+
+static inline void selectCameraSequence(s16 sequence) {
+    CameraSequence* seq;
+    seq = &lbl_3_data_1134[sequence];
+    *(s16*)g_pCamera->_pad2 = sequence;
+    g_pCamera->unk4[0] = seq->values[0];
+    g_pCamera->unk4[1] = seq->values[1];
+    g_pCamera->unk4[2] = seq->values[2];
+    g_pCamera->unk4[3] = seq->values[3];
+    g_pCamera->unk4[4] = seq->values[4];
+    if (seq->values[4] == 0) {
+        g_pCamera->unk12 = 2;
+        g_pCamera->_pad13[2] = 0;
+    } else {
+        g_pCamera->unk12 = 3;
+        g_pCamera->_pad13[2] = seq->flags;
+    }
+}
+
 // .text:0x00019CB0 size:0x2F4 mapped:0x80658D44
-void fn_3_19CB0(void) {
-    return;
+void fn_3_19CB0(s16 sequence) {
+    f32 cosB;
+    f32 dist;
+    f32 angA;
+    f32 sinA;
+    f32 angB;
+    f32 sinB;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+
+    Data3A40Entry* e;
+
+    selectCameraSequence(sequence);
+    e = &lbl_3_data_A40[g_pCamera->unk4[0]];
+    g_pCamera->unk2858 = e->unk0;
+    g_pCamera->unk285C = e->unk4;
+    g_pCamera->unk2860 = e->unk8;
+    g_pCamera->unk289C = e->unk10[0];
+    g_pCamera->unk289E = e->unk10[1];
+    g_pCamera->unk2878 = e->unkC;
+    g_pCamera->unk287C = 0.0f;
+    g_pCamera->unk2880 = 0.0f;
+    g_pCamera->unk4[5] = 0;
+    g_pCamera->unk4[6] = 0;
+    g_pCamera->_pad13[0] = 0;
+    g_pCamera->_pad13[1] = 0;
+    angA = shortAngleToRad_Capped(g_pCamera->unk289E);
+    dist = 20.0f * (f32)cos(angA);
+    sinA = sin(angA);
+    angB = shortAngleToRad_Capped(g_pCamera->unk289C);
+    cosB = cos(angB);
+    sinB = sin(angB);
+    dx = cosB * dist;
+    dy = 20.0f * sinA;
+    dz = sinB * dist;
+    g_pCamera->unk2890 = g_pCamera->unk2840;
+    g_pCamera->unk2894 = g_pCamera->unk2844;
+    g_pCamera->unk2898 = g_pCamera->unk2848;
+    g_pCamera->unk2858 += cosB * g_pCamera->unk287C;
+    g_pCamera->unk2860 += sinB * g_pCamera->unk287C;
+    g_pCamera->unk2858 += sinB * g_pCamera->unk2880;
+    g_pCamera->unk2860 -= cosB * g_pCamera->unk2880;
+    g_pCamera->unk284C = dx + g_pCamera->unk2858;
+    g_pCamera->unk2850 = dy + g_pCamera->unk285C;
+    g_pCamera->unk2854 = dz + g_pCamera->unk2860;
+    g_pCamera->unk2840 = g_pCamera->unk2858;
+    g_pCamera->unk2844 = g_pCamera->unk285C;
+    g_pCamera->unk2848 = g_pCamera->unk2860;
+    g_pCamera->unk287C = 0.0f;
+    g_pCamera->unk2880 = 0.0f;
 }
 
 // .text:0x00019FA4 size:0xEA0 mapped:0x80659038
