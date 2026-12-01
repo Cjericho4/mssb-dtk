@@ -40,6 +40,8 @@ extern u8 lbl_2_bss_3A8[NUM_CHOOSABLE_CHARACTERS]; /* per-charID handedness byte
 extern u32 lbl_803CB750;
 extern s16 lbl_2_data_E88[2][9];
 extern LineUpEntry lbl_80353B98[2][9];
+extern CharacterStats lbl_2_bss_E8CC[2][9];
+extern LineUpEntry lbl_2_bss_DCE8[2][9];
 /* gap_80064754.h cannot be included here because its shared-global views conflict. */
 extern void fn_800670A0(u8 side);
 
@@ -1597,8 +1599,36 @@ void fn_2_95D8(void) {
 }
 
 // .text:0x00009ACC size:0x4A4
-void fn_2_9ACC(void) {
-    return;
+/* Restore saved lineup entries for one controller's team, or both teams in one-pad mode. */
+void fn_2_9ACC(u16 team) {
+    s32 slot;
+    s32 side;
+
+    if (g_d_GameSettings._10 == 1) {
+        for (slot = 0; slot < 9; slot++) {
+            if (lbl_2_bss_100B8.flags30[team] != 0) {
+                copyStatsRow(&inMemRoster[team][slot], &lbl_2_bss_E8CC[team][slot]);
+                inMemRoster[team][slot].stats.CharID = lbl_8034E9A0.players[team];
+                lbl_80354720[team][slot].unk0 = lbl_2_bss_DCE8[team][slot].unk0;
+                lbl_80354720[team][slot].unk1 = lbl_2_bss_DCE8[team][slot].unk1;
+                lbl_80354720[team][slot].unk2 = lbl_2_bss_DCE8[team][slot].unk2;
+                lbl_80354720[team][slot]._pad3 = lbl_2_bss_DCE8[team][slot]._pad3;
+            }
+        }
+    } else {
+        for (side = 0; side < 2; side++) {
+            for (slot = 0; slot < 9; slot++) {
+                if (lbl_2_bss_100B8.flags30[side] != 0) {
+                    copyStatsRow(&inMemRoster[side][slot], &lbl_2_bss_E8CC[side][slot]);
+                    inMemRoster[side][slot].stats.CharID = lbl_8034E9A0.players[side];
+                    lbl_80354720[side][slot].unk0 = lbl_2_bss_DCE8[side][slot].unk0;
+                    lbl_80354720[side][slot].unk1 = lbl_2_bss_DCE8[side][slot].unk1;
+                    lbl_80354720[side][slot].unk2 = lbl_2_bss_DCE8[side][slot].unk2;
+                    lbl_80354720[side][slot]._pad3 = lbl_2_bss_DCE8[side][slot]._pad3;
+                }
+            }
+        }
+    }
 }
 
 // .text:0x00009F70 size:0xD0
