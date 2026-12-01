@@ -983,8 +983,32 @@ void fn_2_7DAB8(DrawingSceneStruct* scene, s32 side) {
 }
 
 // .text:0x0007E194 size:0x1EC
-void fn_2_7E194(void) {
-    return;
+void fn_2_7E194(DrawingSceneStruct* scene, s32 side) {
+    s32 ready, total, i;
+    s8 captainPosition;
+    if ((u32)__cntlzw(1 - lbl_803C66B0.flags[side]) >> 5) {
+        ready = 0;
+        total = 0;
+        total++;
+        ready += !!fn_80042DA8(scene, side + 0x1C, 10);
+        total++;
+        ready += !!fn_80042DA8(scene, side + 0x6A, 10);
+        total++;
+        ready += !!fn_80042DA8(scene, side + 0x89, 5);
+        if (g_d_GameSettings._10 == 0 && side == 0) {
+            /* Retail assumes the opposing captain is in one of its nine slots. */
+            for (i = 0; i < 9; i++) {
+                if (lbl_803C6724.teams[1][i] == lbl_8034E9A0.players[1])
+                    captainPosition = lbl_803C6724.order[1][i];
+            }
+            total++;
+            ready += !!fn_80042DA8(scene, captainPosition + 0x3D, 20);
+        }
+        if (ready == total) {
+            fn_80062674(side);
+            lbl_803C66B0.flags[side] = 2;
+        }
+    }
 }
 
 // .text:0x0007E380 size:0x4E0
@@ -1500,5 +1524,44 @@ s32 fn_2_85310(u16 held, u16 pressed, u16 directions) {
 
 // .text:0x000854B0 size:0x18C
 void fn_2_854B0(void) {
-    return;
+    extern void fn_8004CA08(s32 frames);
+    extern void fn_8004C9FC(void);
+    extern void fn_80023CF4(BOOL progressive);
+    extern s32 fn_8004A34C(MenusQueueState* prompt, s8 context, u8 message, s8 arg, u8 option);
+    u16 next;
+    switch (lbl_803CBBCC->state) {
+    case 0:
+        fn_8004CA08(600);
+        fn_8004A34C(&lbl_803C50E8, 0, 0x4A, 0, 0);
+        lbl_803CBBCC->state = 2;
+        break;
+    case 2:
+        switch (lbl_803C50E8.state45) {
+        case 2:
+        case 4:
+            fn_8004C9FC();
+            fn_80023CF4(lbl_803C50E8.state45 == 2);
+            next = 4;
+            if (lbl_803C50E8.state45 == 2) next = 3;
+            lbl_803CBBCC->state = next;
+            break;
+        }
+        break;
+    case 3:
+        fn_8004A34C(&lbl_803C50E8, 0, 0x4B, 0, 0);
+        lbl_803CBBCC->state = 6;
+        break;
+    case 4:
+        fn_8004A34C(&lbl_803C50E8, 0, 0x4C, 0, 0);
+        lbl_803CBBCC->state = 6;
+        break;
+    case 6:
+        switch (lbl_803C50E8.state45) {
+        case 2:
+            fn_2_11A0(1);
+            fn_8004CA08(-1);
+            break;
+        }
+        break;
+    }
 }

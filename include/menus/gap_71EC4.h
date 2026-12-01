@@ -82,7 +82,9 @@ extern MenusSceneFlags lbl_803C5EA4;
 
 typedef struct MenusQueueState {
     u8 active;
-    u8 _pad1[0x46];
+    u8 _pad1[0x44];
+    u8 state45; /* 0x45 prompt result (Gap80048BECPromptSettings) */
+    u8 _pad46;
     u8 pending;
 } MenusQueueState;
 extern MenusQueueState lbl_803C50E8;
@@ -197,7 +199,7 @@ void fn_2_7AE3C(void);
 void fn_2_7BFF8(void);
 void fn_2_7D85C(void);
 void fn_2_7DAB8(struct DrawingSceneStruct* scene, s32 side);
-void fn_2_7E194(void);
+void fn_2_7E194(struct DrawingSceneStruct* scene, s32 side);
 void fn_2_7E380(void);
 void fn_2_7E860(struct DrawingSceneStruct* scene, s32 index);
 void fn_2_7E974(void);
