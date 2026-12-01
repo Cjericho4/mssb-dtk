@@ -119,7 +119,7 @@ typedef struct MenusSceneState {
     u8 unk4426;
     u8 _pad4427;
     u8 choiceMask; /* 0x4428 */
-    u8 _pad4429;
+    u8 minigameCleared; /* 0x4429 */
     u8 unk442A;
     u8 unk442B;
     u8 _pad442C[3];
@@ -143,6 +143,8 @@ typedef struct MenusSceneState {
     s8 unk44F4;
     u8 _pad44F5[2];
     u8 unk44F7;
+    s8 stageAttempts[5]; /* 0x44F8 */
+    s8 minigameAttempts; /* 0x44FD */
 } MenusSceneState;
 
 extern MenusSceneState* lbl_2_bss_1A8248;
