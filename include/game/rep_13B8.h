@@ -43,7 +43,7 @@ void fn_3_84AD0(void);
 void fn_3_85074(void);
 void fn_3_85744(s32 idx);
 void fn_3_85840(void);
-void fn_3_85A70(void);
+s32 fn_3_85A70(s32 index);
 void fn_3_85C44(s32 runnerIdx, s32 arg1);
 void fn_3_85CB0(void);
 void fn_3_85EF4(s32 runnerIdx, s32 arg1);

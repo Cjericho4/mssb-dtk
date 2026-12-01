@@ -760,8 +760,62 @@ void fn_3_85840(void) {
 }
 
 // .text:0x00085A70 size:0x1D4 mapped:0x806C4B04
-void fn_3_85A70(void) {
-    return;
+s32 fn_3_85A70(s32 index) {
+    InMemRunnerType* runner = &g_Runners[index];
+    s32 fielderToNext;
+    s32 fielderToCurrent;
+    s32 runnerToNext;
+    s32 runnerToCurrent;
+    s32 target;
+    s32 nextBase;
+    s32 currentBase;
+
+    if (g_FieldingLogic.unkCC == 9 && g_FieldingLogic.unkDE != index) {
+        return -2;
+    }
+    if (runner->baseStandingOn >= 0) {
+        return -2;
+    }
+    nextBase = runner->nextBase;
+    currentBase = runner->currentBase;
+    if (nextBase == g_FieldingLogic.unkDC &&
+        (g_FieldingLogic.unkCC == currentBase || g_FieldingLogic.unkCC == 9)) {
+        return -1;
+    }
+    if (currentBase == g_FieldingLogic.unkDC &&
+        (g_FieldingLogic.unkCC == nextBase || g_FieldingLogic.unkCC == 9)) {
+        return 1;
+    }
+
+    fielderToNext = fn_3_52560(g_Ball.fielderWBallIndex, lbl_3_data_4444[nextBase].x,
+                               lbl_3_data_4444[nextBase].z);
+    fielderToCurrent = fn_3_52560(g_Ball.fielderWBallIndex, lbl_3_data_4444[currentBase].x,
+                                  lbl_3_data_4444[currentBase].z);
+    runnerToNext = runner->framesToNextBase;
+    runnerToCurrent = runner->framesToPreviousBase;
+    if (g_FieldingLogic.unkCC == 9) {
+        if (runner->runningDirectionCode == 1 || runner->runningDirectionCode == 2) {
+            if (runnerToNext < fielderToNext) {
+                return 1;
+            }
+            return -1;
+        }
+        return runnerToCurrent < fielderToCurrent ? -1 : 1;
+    }
+    if (runner->distanceFromBall > 20.0f) {
+        return -2;
+    }
+    target = runner->currentBase;
+    if (runner->runningDirectionCode == 1 || runner->runningDirectionCode == 2) {
+        target = runner->nextBase;
+    }
+    if (target != g_FieldingLogic.unkCC) {
+        return -2;
+    }
+    if (runner->runningDirectionCode == 1) {
+        return runnerToNext <= fielderToNext ? 1 : -1;
+    }
+    return runnerToCurrent <= fielderToCurrent ? -1 : 1;
 }
 
 // .text:0x00085C44 size:0x6C mapped:0x806C4CD8
@@ -1054,7 +1108,33 @@ void fn_3_87AE8(void) {
 
 // .text:0x00087CC8 size:0x1B8 mapped:0x806C6D5C
 void fn_3_87CC8(void) {
-    return;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        InMemRunnerType* runner = &g_Runners[i];
+        f32 angle;
+        if (runner->runnerOnFieldOrOutOrScored == 0) {
+            continue;
+        }
+        atan2(-runner->velocity.x, -runner->velocity.y);
+        if (g_Minigame._1B15[g_Minigame._18FC[i]] == 1) {
+            angle = fn_3_9FEA8(3.1415927f + atan2(-runner->velocity.x, -runner->velocity.z));
+        } else if (runner->runningDirectionCode != 0 && runner->runningDirectionCode != 2) {
+            if (0.0f == runner->velocity.x && 0.0f == runner->velocity.z) {
+                angle = (f32)atan2(-runner->velocityStored.x, -runner->velocityStored.z);
+                if (runner->turningAroundInd == 1 && runner->runningDirectionCode == 1 && runner->acceleration > 0.0f) {
+                    angle = fn_3_9FEA8(3.1415927f + angle);
+                }
+            } else {
+                angle = (f32)atan2(-runner->velocity.x, -runner->velocity.z);
+            }
+        } else if (0.0f == runner->percentTowardsNextBase) {
+            angle = lbl_3_data_4B58[runner->currentBase].z;
+        } else {
+            angle = lbl_3_data_4B58[runner->currentBase].x;
+        }
+        runner->runningAngle = angle;
+        runner->angleToBall = angle;
+    }
 }
 
 // .text:0x00087E80 size:0x3A8 mapped:0x806C6F14
