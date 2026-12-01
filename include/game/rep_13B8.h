@@ -21,7 +21,7 @@ s32 fn_3_7FA78(s32 idx);
 void fn_3_7FD90(s32 idx);
 void fn_3_7FEA8(s32 runnerIdx, s32 direction);
 void fn_3_7FED4(VecXYZ* out, f32 dist, f32 t);
-void fn_3_7FFD0(void);
+void fn_3_7FFD0(VecXYZ* out, s32 start, s32 end, f32 fraction);
 void fn_3_80028(s32 idx);
 void fn_3_810C4(s32 runner, s32 base);
 void fn_3_81190(s32 idx);
