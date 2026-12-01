@@ -1,15 +1,16 @@
-// Seven feedback differences: r29/r30 tile walker and destination-X allocation swapped.
 #include "challenge/gap_1D590.h"
+#include "Unknown/gap_8002244C.h"
+
 extern u8 lbl_803CBBC0;
 
 // .text:0x0001D590 size:0x104
-// Copy selected tiles into a cleared image, then publish it to the GPU cache.
-void fn_1_1D590(ChallengeTileImage* source, ChallengeTileImage* destination, u8* tiles, s32 tileWidth, s32 tileHeight) {
+void fn_1_1D590(TextureHeader* source, TextureHeader* destination, const u8* tiles, s32 tileWidth, s32 tileHeight) {
     s32 row;
     s32 column;
     s32 rows;
     s32 columns;
-    memset(destination->pixels, 0, destination->width * destination->height);
+
+    memset((u8*)destination->dataOffset, 0, destination->width * destination->height);
     rows = destination->height / tileHeight;
     columns = destination->width / tileWidth;
     for (row = 0; row < rows; row++) {
@@ -21,5 +22,5 @@ void fn_1_1D590(ChallengeTileImage* source, ChallengeTileImage* destination, u8*
             }
         }
     }
-    DCStoreRange(destination->pixels, destination->width * destination->height);
+    DCStoreRange((void*)destination->dataOffset, destination->width * destination->height);
 }
