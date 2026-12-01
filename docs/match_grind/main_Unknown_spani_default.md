@@ -118,3 +118,12 @@ fn_80035A00, addGraphicsElementToScene, fn_80035F20: sweep incl. --perm, no gain
   `UIRecordDescriptor*` gives. Prototypes in File_0x80034f50.h / File_0x80034e20.h and the four callers' casts
   (text_82CF0, text_71EC4, text_8782C, File_0x8004c9fc) dropped the const; those units' reports are unchanged.
 - fn_8003664C 90.07 -> 98.69: the same element-offset-first form as fn_80035F20. Remaining: volatile register numbering.
+- data: every .data/.bss/.sdata/.sbss object is now defined in C (sections all 100%): lbl_800F78E0 = 4 Mtx (identity, then
+  diag n/1280 with z offset -n for n = 511, 2, 256.5, written as `n / 1280.0f` constant expressions, byte-exact), the two
+  Mtx44 frustums lbl_801F8640/8680, the 0x45000 pool lbl_801F86C0, textureContainerTags as s16[0x360] (TEXTURE_TAG_COUNT in
+  File_0x80034e20.h; the 0x360 scan bound and uiDrawLoopEnd = 0x360 agree with symbols.txt's 0x6C0 size),
+  lbl_803CB810 = -1, uiDrawLoopEnd = 0x360 and the five .sbss objects (reverse order).
+  .bss ORDER: MWCC's .bss order depended on where the definitions sit relative to the functions that use them (measured
+  for every position: tags came first unless the definitions are placed after the last user of textureContainerTags and
+  before fn_800369DC). They are defined just before fn_800369DC, with externs at the top for the earlier users; that
+  gives the target order 8640, 8680, 86C0, tags.

@@ -22,7 +22,33 @@ typedef struct UIAnchorQuery {
     /* 0x6C */ s16* key; // {parent element index, anchorSub}
 } UIAnchorQuery;
 
-extern UIRecord* lbl_803CBC9C;
+extern Mtx44 lbl_801F8640;
+extern Mtx44 lbl_801F8680;
+extern u8 lbl_801F86C0[0x45000];
+
+/* 2D projection matrices: identity, then x/y/z scaled by n / 1280 and z offset by -n, for n = 511, 2 and 256.5. */
+Mtx lbl_800F78E0[4] = {
+    { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } },
+    { { 511.0f / 1280.0f, 0.0f, 0.0f, 0.0f },
+      { 0.0f, 511.0f / 1280.0f, 0.0f, 0.0f },
+      { 0.0f, 0.0f, 511.0f / 1280.0f, -511.0f } },
+    { { 2.0f / 1280.0f, 0.0f, 0.0f, 0.0f },
+      { 0.0f, 2.0f / 1280.0f, 0.0f, 0.0f },
+      { 0.0f, 0.0f, 2.0f / 1280.0f, -2.0f } },
+    { { 256.5f / 1280.0f, 0.0f, 0.0f, 0.0f },
+      { 0.0f, 256.5f / 1280.0f, 0.0f, 0.0f },
+      { 0.0f, 0.0f, 256.5f / 1280.0f, -256.5f } },
+};
+
+
+s32 lbl_803CB810 = -1;
+u32 uiDrawLoopEnd = TEXTURE_TAG_COUNT;
+
+UIRecord* lbl_803CBC9C;
+u32 uiDrawLoopStart;
+void* lbl_803CBC94;
+u8 lbl_803CBC91;
+u8 diskReadState;
 
 int fn_80034BCC(UIAnchorQuery* query) {
     UIRecord* child;
@@ -165,10 +191,6 @@ UIRecord* allocateGraphicsSlot(UIRecordDescriptor* desc) {
     return NULL;
 }
 
-extern Mtx lbl_800F78E0[4];
-extern u8 lbl_801F8640[0x40];
-extern u8 lbl_801F8680[0x40];
-extern UIRecord* lbl_803CBC9C;
 extern f32 lbl_803CBBE0;
 extern u8 lbl_803CBBE4;
 
@@ -739,7 +761,12 @@ u16 fn_80036824(int id, int handle, u16 index) {
 }
 
 extern u8 lbl_80366188[];
-extern u8 lbl_801F86C0[];
+
+/* .bss of this unit; defined here so MWCC emits them in address order. */
+Mtx44 lbl_801F8640;
+Mtx44 lbl_801F8680;
+u8 lbl_801F86C0[0x45000];
+s16 textureContainerTags[TEXTURE_TAG_COUNT];
 
 void fn_800369DC(f32 scale) {
     f32 inv;

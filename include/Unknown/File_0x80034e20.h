@@ -117,9 +117,10 @@ typedef struct TextureContainerSlot {
 } TextureContainerSlot; // size 0x3C
 
 #define TEXTURE_SLOT_COUNT 0x14
+#define TEXTURE_TAG_COUNT 0x360
 
 extern UIRecord menuGraphicsStructures[UI_RECORD_COUNT];        // 0x8039C3E0
-extern s16 textureContainerTags[TEXTURE_SLOT_COUNT];             // 0x8023D6C0, -1 = free
+extern s16 textureContainerTags[TEXTURE_TAG_COUNT];             // 0x8023D6C0, -1 = free
 extern TextureContainerSlot textureContainerSlots[TEXTURE_SLOT_COUNT]; // 0x803C4BE0
 
 /* maybeProcessUIUpdates draws pool records [uiDrawLoopStart, uiDrawLoopEnd)
