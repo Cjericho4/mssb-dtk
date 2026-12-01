@@ -1,0 +1,73 @@
+diff --git a/include/game/rep_720.h b/include/game/rep_720.h
+index 1e8d095d..97306411 100644
+--- a/include/game/rep_720.h
++++ b/include/game/rep_720.h
+@@ -93,7 +93,11 @@ typedef struct {
+     f32 unk10;
+     f32 unk14;
+     f32 unk18;
+-    u8 _pad[0x30 - 0x1C];
++    f32 looseFar;
++    f32 heldNear;
++    f32 heldFar;
++    f32 nearDistance;
++    f32 farDistance;
+ } Data1348Entry;
+ 
+ extern Data1348Entry lbl_3_data_1348[];
+diff --git a/src/game/rep_720.c b/src/game/rep_720.c
+index ad32ee0e..eadbb4a9 100644
+--- a/src/game/rep_720.c
++++ b/src/game/rep_720.c
+@@ -972,9 +972,50 @@ void fn_3_18FF8(void) {
+     return;
+ }
+ 
++extern f32 lbl_3_rodata_7E8;
++
++static inline f32 cameraDistanceFraction(f32 distance, Data1348Entry* preset) {
++    if (distance < preset->nearDistance) {
++        distance = preset->nearDistance;
++    }
++    if (distance > preset->farDistance) {
++        distance = preset->farDistance;
++    }
++    return (distance - preset->nearDistance) / (preset->farDistance - preset->nearDistance);
++}
++
+ // .text:0x000193E8 size:0x1D4 mapped:0x8065847C
+ void fn_3_193E8(void) {
+-    return;
++    Camera* cam = g_pCamera;
++    Data1348Entry* preset = &lbl_3_data_1348[cam->unk11C];
++    f32 dx, dz;
++    f32 xSquared, zSquared;
++    f32 distance, fraction;
++    f32 nearValue, farValue;
++    f32 value;
++
++    dx = cam->unkF0 - cam->unkE4;
++    dz = cam->unkF8 - cam->unkEC;
++    xSquared = dx * dx;
++    zSquared = dz * dz;
++    distance = dolsqrtf2(xSquared + zSquared);
++    fraction = cameraDistanceFraction(distance, preset);
++    if (g_Ball.fielderWBallIndex >= 0) {
++        nearValue = preset->heldNear;
++        farValue = preset->heldFar;
++    } else {
++        nearValue = preset->unk18;
++        farValue = preset->looseFar;
++    }
++    farValue -= nearValue;
++    value = fraction * farValue + nearValue;
++    if (g_pCamera->unk11A == 1) {
++        cam->unk114 = value;
++    } else {
++        value -= cam->unk114;
++        value *= lbl_3_rodata_7E8;
++        cam->unk114 += value;
++    }
+ }
+ 
+ // .text:0x000195BC size:0x1B4 mapped:0x80658650

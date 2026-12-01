@@ -1,0 +1,49 @@
+diff --git a/src/game/rep_720.c b/src/game/rep_720.c
+index ad32ee0e..107cbd79 100644
+--- a/src/game/rep_720.c
++++ b/src/game/rep_720.c
+@@ -979,7 +979,43 @@ void fn_3_193E8(void) {
+ 
+ // .text:0x000195BC size:0x1B4 mapped:0x80658650
+ void fn_3_195BC(void) {
+-    return;
++    /* Camera::_padFC is its three-component ball tracking target. */
++    typedef union {
++        Camera camera;
++        struct { u8 _pad[0xFC]; VecXYZ target; } tracking;
++    } BallCamera;
++    BallCamera* cam;
++    f32 average[3];
++    s32 axis, frame;
++
++    average[0] = average[1] = average[2] = 0.0f;
++    cam = (BallCamera*)g_pCamera;
++    for (axis = 0; axis < 3; axis++) {
++        for (frame = 0; frame < 10; frame++) {
++            if (axis == 1 && ((InMemBallType*)((f32*)&g_Ball + axis))->coordinateHistory[frame].x < 1.0f) {
++                average[axis] += 1.0f;
++            } else {
++                average[axis] += ((InMemBallType*)((f32*)&g_Ball + axis))->coordinateHistory[frame].x;
++            }
++        }
++        average[axis] *= 0.1f;
++    }
++    cam->tracking.target.x = average[0];
++    cam->tracking.target.y = 0.85f * average[1];
++    cam->tracking.target.z = average[2];
++
++    if (g_pCamera->unk11A == 1) {
++        cam->camera.unkF0 = cam->tracking.target.x;
++        cam->camera.unkF4 = cam->tracking.target.y;
++        cam->camera.unkF8 = cam->tracking.target.z;
++    } else {
++        average[0] = 0.2f * (cam->tracking.target.x - cam->camera.unkF0);
++        average[1] = 0.2f * (cam->tracking.target.y - cam->camera.unkF4);
++        average[2] = 0.2f * (cam->tracking.target.z - cam->camera.unkF8);
++        cam->camera.unkF0 += average[0];
++        cam->camera.unkF4 += average[1];
++        cam->camera.unkF8 += average[2];
++    }
+ }
+ 
+ // .text:0x00019770 size:0x78 mapped:0x80658804
