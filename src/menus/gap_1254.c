@@ -2163,7 +2163,18 @@ void fn_2_11698(void) {
 
 // .text:0x00011EA8 size:0x228
 void fn_2_11EA8(void) {
-    return;
+    CharacterStats* src;
+    s32 slot;
+    s32 charID;
+
+    for (slot = 0; slot < 9; slot++) {
+        charID = lbl_803C6724.teams[0][slot];
+        src = (CharacterStats*)&lbl_8034E9A0.stats[charID / 9][charID % 9];
+        copyStatsRow(&inMemRoster[0][slot], src);
+        lbl_80354720[0][slot].unk2 = slot;
+        lbl_80354720[0][slot].unk1 = slot;
+        lbl_80354720[0][slot].unk0 = slot;
+    }
 }
 
 /* Reset character-select input state and start the next scene transition. */
