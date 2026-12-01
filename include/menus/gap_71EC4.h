@@ -12,7 +12,9 @@ typedef struct MenusInputFlags {
             u8 state;
             u8 _pad8[5];
             u8 flags[4];
-            u8 _pad11[0x20];
+            u8 _pad11[0x1A];
+            u8 optionState; /* 0x2B option prompt animation and input state */
+            u8 _pad2C[5];
             u8 unk31;
             u8 _pad32[0x1D];
             u8 state4F;
@@ -225,18 +227,18 @@ void fn_2_82EC0(void);
 void fn_2_834F0(void);
 void fn_2_836A4(void);
 void fn_2_83744(struct DrawingSceneStruct* scene);
-void fn_2_837D8(void);
-void fn_2_83974(void);
+void fn_2_837D8(struct DrawingSceneStruct* scene);
+void fn_2_83974(struct DrawingSceneStruct* scene);
 void fn_2_83B34(void);
-void fn_2_84194(void);
-void fn_2_84388(void);
+void fn_2_84194(struct DrawingSceneStruct* scene);
+void fn_2_84388(struct DrawingSceneStruct* scene);
 void fn_2_845A8(void);
 void fn_2_84FA8(void);
 void fn_2_85108(void);
 void fn_2_8515C(void);
 void fn_2_85160(void);
 void fn_2_851A8(void);
-void fn_2_85310(void);
+s32 fn_2_85310(u16 held, u16 pressed, u16 directions);
 void fn_2_854B0(void);
 
 #endif // !__MENUS_gap_71EC4_H_

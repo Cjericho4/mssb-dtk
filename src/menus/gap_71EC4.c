@@ -16,6 +16,7 @@ extern MenusSceneScript lbl_2_data_2B4DC;
 extern MenusSceneScript lbl_2_data_2AADC;
 extern MenusSceneScript lbl_2_data_2D33C;
 extern s32 lbl_2_bss_A840;
+extern s8 lbl_2_data_2E2EC[]; /* -1 closes the option prompt */
 #include "menus/gap_8782C.h"
 #include "game/rep_3448.h"
 #include "static/UnknownHomes_Static.h"
@@ -1247,13 +1248,61 @@ void fn_2_83744(DrawingSceneStruct* scene) {
 }
 
 // .text:0x000837D8 size:0x19C
-void fn_2_837D8(void) {
-    return;
+void fn_2_837D8(DrawingSceneStruct* scene) {
+    MenusInputFlags* input = &lbl_803C66B0;
+    s32 ready, option;
+    if ((u32)__cntlzw(input->optionState) >> 5) {
+        menuPane(scene, 0)->field_0x68 = 4;
+        menuPane(scene, 1)->field_0x5C = 0;
+        menuPane(scene, 1)->field_0x68 = 0;
+        menuPane(scene, 2)->field_0x68 = 1;
+        menuPane(scene, 5)->field_0x68 = 1;
+        menuPane(scene, 3)->field_0x68 = 1;
+        menuPane(scene, 4)->field_0x5C = 0x280000;
+        menuPane(scene, 4)->field_0x68 = 4;
+        fn_800626EC(0);
+        input->optionState = 1;
+    }
+    if (input->optionState == 1) {
+        ready = !!fn_80042DA8(scene, 0, 10);
+        ready += !!fn_80042DA8(scene, 4, 20);
+        if (ready == 2) {
+            option = lbl_2_bss_F410.option;
+            if (lbl_80361B20.unkF5 == 0 && option != 0) option--;
+            lbl_2_data_2E2EC[0] = option;
+            fn_80062674(0);
+            input->optionState = 2;
+        }
+    }
 }
 
 // .text:0x00083974 size:0x1C0
-void fn_2_83974(void) {
-    return;
+void fn_2_83974(DrawingSceneStruct* scene) {
+    MenusInputFlags* input = &lbl_803C66B0;
+    s32 ready;
+    if ((u32)__cntlzw(input->optionState) >> 5) {
+        menuPane(scene, 0)->field_0x5C = 0xA0000;
+        menuPane(scene, 1)->field_0x5C = 0;
+        menuPane(scene, 0)->field_0x68 = 1;
+        menuPane(scene, 1)->field_0x68 = 0;
+        menuPane(scene, 2)->field_0x68 = 4;
+        menuPane(scene, 3)->field_0x68 = 4;
+        menuPane(scene, 5)->field_0x68 = 4;
+        menuPane(scene, 4)->field_0x68 = 1;
+        fn_800626EC(0);
+        input->optionState = 1;
+    }
+    if (input->optionState == 1) {
+        ready = !!fn_80042DA8(scene, 0, 20);
+        ready += !!fn_80042DA8(scene, 2, 0);
+        ready += !!fn_80042DA8(scene, 5, 0);
+        ready += !!fn_80042DA8(scene, 3, 0);
+        if (ready == 4) {
+            lbl_2_data_2E2EC[0] = lbl_2_bss_F410.option;
+            fn_80062674(0);
+            input->optionState = 2;
+        }
+    }
 }
 
 // .text:0x00083B34 size:0x660
@@ -1262,13 +1311,72 @@ void fn_2_83B34(void) {
 }
 
 // .text:0x00084194 size:0x1F4
-void fn_2_84194(void) {
-    return;
+void fn_2_84194(DrawingSceneStruct* scene) {
+    MenusInputFlags* input = &lbl_803C66B0;
+    s32 ready;
+    if ((u32)__cntlzw(input->optionState) >> 5) {
+        menuPane(scene, 0)->field_0x5C = 0xA0000;
+        menuPane(scene, 1)->field_0x5C = 0xA0000;
+        menuPane(scene, 0)->field_0x68 = 4;
+        menuPane(scene, 1)->field_0x68 = 4;
+        menuPane(scene, 2)->field_0x68 = 4;
+        menuPane(scene, 3)->field_0x68 = 4;
+        menuPane(scene, 5)->field_0x68 = 4;
+        menuPane(scene, 4)->field_0x68 = 4;
+        fn_800626EC(0);
+        input->optionState = 1;
+    }
+    if (input->optionState == 1) {
+        ready = !!fn_80042DA8(scene, 0, 0);
+        ready += !!fn_80042DA8(scene, 1, 0);
+        ready += !!fn_80042DA8(scene, 2, 0);
+        ready += !!fn_80042DA8(scene, 3, 0);
+        ready += !!fn_80042DA8(scene, 5, 0);
+        if (ready == 5) {
+            lbl_2_data_2E2EC[0] = lbl_2_bss_F410.option;
+            fn_80062674(0);
+            input->optionState = 2;
+            lbl_2_data_2E2EC[0] = -1;
+            fn_80034CEC((u32)scene);
+            fn_800B0A14_removeQueue();
+        }
+    }
 }
 
 // .text:0x00084388 size:0x220
-void fn_2_84388(void) {
-    return;
+void fn_2_84388(DrawingSceneStruct* scene) {
+    MenusInputFlags* input = &lbl_803C66B0;
+    s32 ready, option, i, pane;
+    if ((u32)__cntlzw(input->optionState) >> 5) {
+        menuPane(scene, 0)->field_0x5C = 0;
+        menuPane(scene, 0)->field_0x68 = 1;
+        option = lbl_2_bss_F410.option;
+        menuPane(scene, 4)->field_0x5C = 0;
+        menuPane(scene, 4)->field_0x68 = 1;
+        for (i = 6; i < 12; i++) {
+            pane = scene->unkIndex;
+            pane += i;
+            lbl_80371C30[pane].obj->field_0x58 = (lbl_80371C30[pane].obj->field_0x58 & ~0xFF) | 0xFF;
+        }
+        pane = scene->unkIndex;
+        pane += option;
+        pane += 6;
+        lbl_80371C30[pane].obj->field_0x5C = 0x10000;
+        option = scene->unkIndex + option;
+        option += 6;
+        lbl_80371C30[option].obj->field_0x68 = 1;
+        fn_800626EC(0);
+        input->optionState = 1;
+    }
+    if (input->optionState == 1) {
+        ready = !!fn_80042DA8(scene, 0, 10);
+        ready += !!fn_80042DA8(scene, 4, 20);
+        if (ready == 2) {
+            lbl_2_data_2E2EC[0] = lbl_2_bss_F410.option;
+            fn_80062674(0);
+            input->optionState = 2;
+        }
+    }
 }
 
 // .text:0x000845A8 size:0xA00
@@ -1358,8 +1466,36 @@ void fn_2_851A8(void) {
 }
 
 // .text:0x00085310 size:0x1A0
-void fn_2_85310(void) {
-    return;
+s32 fn_2_85310(u16 held, u16 pressed, u16 directions) {
+    /* Local view of MenusGameChoiceState while this prompt owns F410. */
+    typedef struct ChoicePrompt { s32 choice; s32 idleFrames; } ChoicePrompt;
+    s32 done = 0;
+    if (directions & 3) {
+        sndFXStartEx(0x1B7, lbl_800EFBA4.menuVolume, 63, 0);
+        if ((s32)lbl_2_bss_F410.unk0 == 1) fn_800625A4(0, 1);
+        else fn_800625A4(0, 2);
+        lbl_2_bss_F410.unk0 ^= 1;
+    } else if (pressed & 0x100) {
+        sndFXStartEx(0x1B8, lbl_800EFBA4.confirmVolume, 63, 0);
+        fn_800625A4(0, 3);
+        done = 1;
+    } else if (pressed & 0x200) {
+        sndFXStartEx(0x1B9, lbl_800EFBA4.alertVolume, 63, 0);
+        if ((s32)lbl_2_bss_F410.unk0 == 1) {
+            fn_800625A4(0, 3);
+            done = 1;
+        } else {
+            fn_800625A4(0, 2);
+            lbl_2_bss_F410.unk0 = 1;
+        }
+    }
+    if (held | pressed | directions) {
+        ((ChoicePrompt*)&lbl_2_bss_F410)->idleFrames = 600;
+    } else if (--((ChoicePrompt*)&lbl_2_bss_F410)->idleFrames == 0) {
+        fn_800625A4(0, 3);
+        done = 1;
+    }
+    return done;
 }
 
 // .text:0x000854B0 size:0x18C
