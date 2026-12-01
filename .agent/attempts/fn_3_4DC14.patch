@@ -1,0 +1,174 @@
+diff --git a/src/game/rep_AC8.c b/src/game/rep_AC8.c
+index 10c8042d..b70495e9 100644
+--- a/src/game/rep_AC8.c
++++ b/src/game/rep_AC8.c
+@@ -12,12 +12,16 @@
+ #include "game/m_sound.h"
+ #include "game/rep_720.h"
+ #include "game/gap_6D4A0.h"
++#include "game/game_batter.h"
+ 
+ extern s16 lbl_3_bss_16C;
+ extern f32 lbl_3_data_46F0;
+ extern f32 lbl_3_data_46F4;
+ extern f32 lbl_3_data_21A14[];
+ extern u8 lbl_3_data_4714[2][4][6];
++extern s16 lbl_3_data_4638[4];
++extern f32 lbl_3_data_48C4;
++extern s16 lbl_3_data_48C8[2][12];
+ 
+ typedef struct {
+     u8 _pad0[0x18];
+@@ -471,7 +475,7 @@ void fn_3_25648(s32 idx) {
+ }
+ 
+ // .text:0x00025844 size:0x94 mapped:0x806648D8
+-void fn_3_25844(s32 fielderIdx, s32 arg1) {
++static inline void startFielderRecoil(s32 fielderIdx, s32 arg1) {
+     Fielder* f = &g_Fielders[fielderIdx];
+ 
+     if (f->unk20F == 0) {
+@@ -487,6 +491,10 @@ void fn_3_25844(s32 fielderIdx, s32 arg1) {
+     }
+ }
+ 
++void fn_3_25844(s32 fielderIdx, s32 arg1) {
++    startFielderRecoil(fielderIdx, arg1);
++}
++
+ // .text:0x000258D8 size:0x190 mapped:0x8066496C
+ // Starts the catch hop requested through the fielding target (unk2), unless the fielder is
+ // locked (unk25A). Returns 1 when the hop started.
+@@ -7326,7 +7334,131 @@ BOOL fn_3_4DB84(s32 i) {
+ 
+ // .text:0x0004DC14 size:0x5A8 mapped:0x8068CCA8
+ void fn_3_4DC14(s32 idx) {
+-    return;
++    Fielder* f = &g_Fielders[idx];
++    s32 buddy = -1;
++    s32 chemistry = 0;
++    s32 i, baseAngle, elevation, slow, toy, angle, jitter;
++    f32 speed, verticalSpeed;
++    VecXYZ velocity;
++    f32 horizontal;
++
++    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
++        horizontal = lbl_3_data_4618.chemBobbleMults[0];
++        if (g_Ball.ballZoneAwayFromHome >= 3) {
++            horizontal = lbl_3_data_4618.chemBobbleMults[1];
++        }
++        for (i = 0; i < 9; i++) {
++            if (i != idx && fn_3_6D658(g_GameLogic.teamFielding, f->unk_0x17A, g_Fielders[i].unk_0x17A) >= lbl_3_data_4638[2] &&
++                f->unk84[i] < horizontal && f->unk84[i] < 999.9f) {
++                buddy = i;
++                horizontal = f->unk84[i];
++            }
++        }
++        if (buddy >= 0) {
++            chemistry = f->unk259 ? 2 : 1;
++            playSoundEffect(0x1AB);
++        }
++    }
++    speed = g_Ball.ballVelocity;
++    slow = 0;
++    toy = 0;
++    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
++        toy = 1;
++    }
++    if (speed < lbl_3_data_48C4) {
++        slow = 1;
++    }
++    if (speed > 0.5f) {
++        speed = 0.5f;
++    }
++    if (g_Ball.hardHitIndicator != 0) {
++        verticalSpeed = speed * lbl_3_data_5CDC[chemistry + 8];
++    } else {
++        verticalSpeed = speed * lbl_3_data_5CDC[chemistry + 5];
++    }
++    baseAngle = fn_3_9FD28(g_Ball.ballTravelAngle + 0x800);
++    if (chemistry) {
++        angle = fn_3_9FB8C(g_Fielders[buddy].pos[0] - f->pos[0], g_Fielders[buddy].pos[2] - f->pos[2]);
++        jitter = RandomInt_Game(0x200);
++        jitter = angle + jitter;
++        angle = jitter - 0x100;
++        if (chemistry == 1) {
++            elevation = RandomInt_Game(0x100) + 0x100;
++        } else {
++            elevation = RandomInt_Game(0x100) + 0x200;
++        }
++    } else if (f->unk254 == 0) {
++        elevation = RandomInt_Game_Range(lbl_3_data_48C8[toy][0], lbl_3_data_48C8[toy][1]);
++        jitter = RandomInt_Game_Range(lbl_3_data_48C8[toy][2], lbl_3_data_48C8[toy][3]);
++        angle = fn_3_9FD28(jitter + baseAngle);
++    } else if (!slow) {
++        elevation = RandomInt_Game_Range(lbl_3_data_48C8[toy][4], lbl_3_data_48C8[toy][5]);
++        jitter = RandomInt_Game_Range(lbl_3_data_48C8[toy][6], lbl_3_data_48C8[toy][7]);
++        if (f->unk254 == 1) {
++            jitter = -jitter;
++        }
++        angle = fn_3_9FD28(jitter + baseAngle);
++    } else {
++        elevation = RandomInt_Game_Range(lbl_3_data_48C8[toy][8], lbl_3_data_48C8[toy][9]);
++        jitter = RandomInt_Game_Range(lbl_3_data_48C8[toy][10], lbl_3_data_48C8[toy][11]);
++        if (f->unk254 == 1) {
++            jitter = -jitter;
++        }
++        angle = fn_3_9FD28(jitter + baseAngle);
++    }
++    fn_3_9F9C8(elevation, &horizontal, &velocity.y);
++    velocity.y *= verticalSpeed;
++    fn_3_9F9C8(angle, &velocity.x, &velocity.z);
++    horizontal *= speed;
++    velocity.x *= horizontal;
++    velocity.z *= horizontal;
++    g_Ball.physicsSubstruct.velocity.x = velocity.x;
++    g_Ball.physicsSubstruct.velocity.y = velocity.y;
++    g_Ball.physicsSubstruct.velocity.z = velocity.z;
++    g_Ball.physicsSubstruct.acceleration.x = 0.0f;
++    g_Ball.physicsSubstruct.acceleration.y = 0.0f;
++    g_Ball.physicsSubstruct.acceleration.z = 0.0f;
++    if (f->unk_0x258 == 4) {
++        startFielderRecoil(idx, 0);
++    } else {
++        f->unk1EE = (s32)(g_Ball.ballEnergy * lbl_3_data_5CDC[4]);
++    }
++    f->unk252 = 0;
++    f->unk256 = 0;
++    g_FieldingLogic.unk_13B = 1;
++    g_Ball.ballState = 3;
++    g_Ball.fielderAboutToGetBall_hasBall = -1;
++    g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
++    g_Ball.warioWaluGarlicIsActive = 0;
++    g_Ball.ballIsRollingIndicator = 0;
++    if (g_Ball.numFieldersWhoHandledBallDuringPlay < 0xFE) {
++        g_Ball.numFieldersWhoHandledBallDuringPlay++;
++    } else {
++        g_Ball.numFieldersWhoHandledBallDuringPlay = 0xFF;
++    }
++    if (g_Ball.fielderWithBallIndexStored < 0) {
++        g_Ball.fielderWithBallIndexStored = idx;
++    }
++    if (g_Ball.numFieldersWhoHandledBallDuringPlay == 1) {
++        if (fn_3_B7E10(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.z)) {
++            g_Ball.bobbleLocation_1fair_2foul = 2;
++            if (g_Ball.ballInitialHitDoneInd == 0 && g_Ball.framesOnGroundUntilPickedUp != 0) {
++                fn_3_A0F0();
++            }
++        } else {
++            g_Ball.bobbleLocation_1fair_2foul = 1;
++            if (g_Ball.ballInitialHitDoneInd == 0) {
++                g_Ball.ballInitialHitDoneInd = 1;
++            }
++        }
++    }
++    if (chemistry) {
++        fn_3_90220(f->unk_0x17A, 0);
++    } else if (f->unk_0x258 != 4) {
++        fn_3_90220(f->unk_0x17A, 0xA);
++    }
++    playSoundEffect(0x16F);
++    g_Ball.currentStarSwing = 0;
+ }
+ 
+ // .text:0x0004E1BC size:0x47C mapped:0x8068D250
