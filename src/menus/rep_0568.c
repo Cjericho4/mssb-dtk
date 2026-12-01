@@ -1,7 +1,24 @@
 #include "menus/rep_0568.h"
+#include "Unknown/disk_file_desc.h"
+typedef struct MenuPreviewBuffer {
+    u8* buffer;
+    u8 _pad4[0x5C];
+    s8 current;
+    s8 pending;
+    u8 _pad62[2];
+} MenuPreviewBuffer;
+extern DiskFileDesc* lbl_2_data_2780[];
+extern DiskFileDesc lbl_2_data_241C[54];
+extern u8* lbl_2_bss_122C;
+extern MenuPreviewBuffer lbl_2_bss_101AC[4];
+extern void fn_80014204(s32 count);
+extern void* fn_80023AA4(void);
+extern void fn_80023B04(s32 mode);
 #include "menus/gap_D08.h"
 #include "menus/gap_8782C.h"
 #include "menus/rep_04B0.h"
+#include "menus/gap_71EC4.h"
+extern void* ARAMTransfer(DiskFileDesc* desc, void* dest, s32 mode, void* address);
 extern u8 lbl_800FE5D4[0x350];
 extern u8 lbl_800FE930[][6];
 extern u8 lbl_2_bss_100B4[2];
@@ -65,12 +82,12 @@ void fn_2_16DA8(void) {
 }
 
 // .text:0x00016F0C size:0x6C
-void fn_2_16F0C(void) {
+void fn_2_16F0C(u8 index) {
     return;
 }
 
 // .text:0x00016F78 size:0x6D0
-void fn_2_16F78(void) {
+void fn_2_16F78(s32 index) {
     return;
 }
 
@@ -81,17 +98,52 @@ void fn_2_17648(void) {
 
 // .text:0x00017AB8 size:0x1D0
 void fn_2_17AB8(void) {
-    return;
+    s32 stride = ((lbl_2_data_2780[0]->sizeFlags & 0x0FFFFFFF) + 31) & ~31;
+    s32 i;
+    lbl_2_bss_122C = _OSAllocFromHeap(32, stride * lbl_2_bss_100B8.count);
+    for (i = 0; i < lbl_2_bss_100B8.count; i++) {
+        lbl_2_bss_101AC[i].buffer = lbl_2_bss_122C + stride * i;
+        lbl_2_bss_101AC[i].pending = -1;
+        lbl_2_bss_101AC[i].current = -1;
+    }
+}
+
+/* MWCC emits different register setup for the exported and inlined copies. */
+#define ALLOCATE_CAPTAIN_PREVIEW_MODELS() { \
+    s32 page, slot; \
+    u32 maxSize = 0; \
+    u32 stride; \
+    for (page = 0; page < 12; page++) { \
+        for (slot = 0; slot < 9; slot++) { \
+            u32 modelSize; \
+            if (page * 9 + slot == 53) goto ready; \
+            modelSize = lbl_2_data_241C[lbl_8034E9A0.stats[page][slot].characterID].sizeFlags & 0x0FFFFFFF; \
+            if (maxSize < modelSize) maxSize = modelSize; \
+        } \
+    } \
+ready: \
+    stride = (maxSize + 31) & ~31; \
+    g_hugeAnimStruct.modelDataPtr = _OSAllocFromHeap(32, stride * lbl_2_bss_100B8.count); \
+    for (slot = 0; slot < lbl_2_bss_100B8.count; slot++) { \
+        g_hugeAnimStruct.fielderStructs[slot].aux = (MenusAnimationAux*)((u8*)g_hugeAnimStruct.modelDataPtr + stride * slot); \
+    } \
+}
+static inline void allocateCaptainPreviewModels(void) {
+    ALLOCATE_CAPTAIN_PREVIEW_MODELS()
 }
 
 // .text:0x00017C88 size:0x250
 void fn_2_17C88(void) {
-    return;
+    ALLOCATE_CAPTAIN_PREVIEW_MODELS()
 }
+
 
 // .text:0x00017ED8 size:0x270
 void fn_2_17ED8(void) {
-    return;
+    allocateCaptainPreviewModels();
+    fn_80014204(lbl_2_bss_100B8.count);
+    g_hugeAnimStruct.field35_0x13c = fn_80023AA4();
+    fn_80023B04(4);
 }
 
 // .text:0x00018148 size:0x250
