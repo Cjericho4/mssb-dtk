@@ -181,8 +181,65 @@ void fn_3_70280(void) {
 }
 
 // .text:0x000703EC size:0x294 mapped:0x806AF480
+void fn_3_1DD48(void);
+
+static inline void awardPitchStar(s32 team) {
+    if (g_GameLogic.TeamStars[team] < 5) {
+        g_GameLogic.TeamStars[team]++;
+        if (g_Stats.unk36 == 0) {
+            playSoundEffect(0x19D);
+        }
+    }
+}
+
 void fn_3_703EC(void) {
-    return;
+    s16 swingFrame = g_Batter.framesSinceStartOfSwing;
+    if (swingFrame > 0 && swingFrame < swingSoundFrame[0][1] && g_Batter._95 == 0) {
+        return;
+    }
+    g_Pitcher.miniGameRelated = 1;
+    if (g_Pitcher.strikeInd) {
+        g_Strikes.strikes++;
+        if (g_Strikes.strikes >= 3) {
+            g_Pitcher.strikeOutOrWalk = 1;
+            g_Pitcher.framesSinceAtBatEnded = 0;
+            g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
+            g_Pitcher.currentStateFrameCounter = 0;
+            fn_3_59918(0x10, 0);
+            if (g_GameLogic.IsStarChance == 1) {
+                if (!(g_Scores.highscore >= g_Scores.threshold && g_Scores.unkAD && g_Strikes.outs >= 2 &&
+                      g_Scores.team[g_GameLogic.awayTeamBattingInd_battingTeam].score >
+                      g_Scores.team[g_GameLogic.homeTeamBattingInd_fieldingTeam].score) &&
+                    !(g_Scores.highscore >= g_Scores._padAB && g_Scores.unkAD && g_Strikes.outs >= 2)) {
+                    awardPitchStar(g_GameLogic.teamFielding);
+                }
+                g_GameLogic.IsStarChance = 2;
+            }
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+                g_Minigame._19C6 = g_Minigame.minigamePlayerSelectedOrder;
+            }
+        } else {
+            fn_3_59918(8, 0);
+        }
+    } else {
+        g_Strikes.balls++;
+        if (g_Strikes.balls >= 4) {
+            g_Pitcher.strikeOutOrWalk = 2;
+            g_Pitcher.framesSinceAtBatEnded = 0;
+            g_Pitcher.pitcherActionState = PITCHER_ACTION_STATE_HIT;
+            g_Pitcher.currentStateFrameCounter = 0;
+            fn_3_59918(10, 0);
+            if (g_GameLogic.IsStarChance == 1) {
+                awardPitchStar(g_GameLogic.teamBatting);
+                g_GameLogic.IsStarChance = 3;
+            }
+        } else {
+            fn_3_59918(9, 0);
+        }
+    }
+    /* The stat tracker reads its mode from r3. Its shared declaration omits the argument. */
+    ((void (*)(s32))fn_3_7A154)(0);
+    fn_3_1DD48();
 }
 
 // .text:0x00070680 size:0x38 mapped:0x806AF714
