@@ -7377,8 +7377,120 @@ void fn_3_4E638(void) {
 }
 
 // .text:0x0004EBC4 size:0x404 mapped:0x8068DC58
+static inline s32 anotherFielderReady(void) {
+    s32 i;
+    s32 otherReady = 0;
+    for (i = 0; i < 9; i++) {
+        if (g_FieldingLogic.unk_F8[i] == 1) {
+            Fielder* f = &g_Fielders[i];
+            if (f->unk1DD == 0) {
+                otherReady = 1;
+                break;
+            }
+            if (f->unk1DB == 0) {
+                otherReady = 1;
+                break;
+            }
+            if (f->unk1DC == 0 || f->unk1DC == 1) {
+                otherReady = 1;
+                break;
+            }
+        }
+    }
+    return otherReady;
+}
+
 void fn_3_4EBC4(void) {
-    return;
+    s32 best = -1;
+    s32 arrival;
+    s16 bestFrames = 9999;
+    s16 nextFrames = 9999;
+    s32 stayInfield = 0;
+    s32 i;
+    s16 thrownFrames;
+
+    if (g_FieldingLogic.unkC4 >= 0) {
+        g_Ball.fielderAboutToGetBall_hasBall = -1;
+        return;
+    }
+    if (g_Ball.fielderAboutToGetBall_hasBall >= 0) {
+        return;
+    }
+    thrownFrames = g_Ball.matchFramesAndBallAngle.framesAfterReceivingThrow;
+    if (thrownFrames > 0 && thrownFrames < 25) {
+        return;
+    }
+    arrival = -1;
+    if (g_Ball.ballZoneAwayFromHome <= 1 && g_Ball.maxYOfHit <= 3.0f) {
+        stayInfield = 1;
+    }
+    for (i = 0; i < 9; i++) {
+        Fielder* f;
+        if (g_FieldingLogic.unk_F8[i] != 1) {
+            continue;
+        }
+        f = &g_Fielders[i];
+        if (f->unk17E == -1 && g_Ball.fielderAboutToGetBall_hasBall == i) {
+            g_Ball.fielderAboutToGetBall_hasBall = -1;
+            continue;
+        }
+        if (f->unk1DD == 1 && i <= 5 && f->unk80 > 5.0f) {
+            stayInfield = 1;
+            continue;
+        }
+        if (i >= 6 && stayInfield) {
+            break;
+        }
+        arrival = f->unk17E;
+        if (f->unk17E >= 0) {
+            if (f->unk19C != 0) {
+                arrival = f->unk17E + 60;
+            } else if (f->unk1ED != 0) {
+                arrival = f->unk17E + 60;
+            }
+            if (i == 0 && f->unk1DD == 1 && f->unk80 > f->unk70) {
+                arrival += 30;
+            }
+            if (arrival < bestFrames) {
+                best = i;
+                bestFrames = arrival;
+            } else if (arrival < nextFrames) {
+                nextFrames = arrival;
+            }
+        }
+    }
+    if (best >= 0) {
+        if (g_Fielders[best].unk1DD == 1 && bestFrames < 60) {
+            if (bestFrames + 60 < nextFrames) {
+                g_Ball.fielderAboutToGetBall_hasBall = best;
+            }
+            if (bestFrames < 30) {
+                g_Ball.fielderAboutToGetBall_hasBall = best;
+            }
+            if (g_Ball.AtBat_ContactResult == 0) {
+                if (g_Fielders[best].unk1DB == 0) {
+                    g_Ball.fielderAboutToGetBall_hasBall = best;
+                } else if (arrival == best) {
+                    g_Ball.fielderAboutToGetBall_hasBall = best;
+                }
+            } else {
+                g_Ball.fielderAboutToGetBall_hasBall = best;
+            }
+        }
+        if (g_Fielders[best].unk1DC == 4 && bestFrames < 60) {
+            g_Ball.fielderAboutToGetBall_hasBall = best;
+        }
+        if (g_Fielders[best].unk1DC == 2 && bestFrames < 30) {
+            if (!anotherFielderReady()) {
+                g_Ball.fielderAboutToGetBall_hasBall = best;
+            }
+        }
+    }
+    if (g_Ball.fielderAboutToGetBall_hasBall >= 0) {
+        g_Ball.ballIsLooseInd_unused = 0;
+        g_Ball.looseBall_codeForHowLongUntilSomeoneWillGetIt = 0;
+        g_Ball.fielderBeingThrownTo = -1;
+    }
 }
 
 // .text:0x0004EFC8 size:0x53C mapped:0x8068E05C
