@@ -25,10 +25,11 @@ extern MenusLightMatrixState lbl_2_bss_10164;
 
 typedef struct MenusSceneAsset MenusSceneAsset;
 
-void fn_2_14574(void);
+struct MenusPlayerInput;
+void fn_2_14574(const struct MenusPlayerInput* input);
 void fn_2_14790(void);
-void fn_2_14BB8(void);
-void fn_2_14CA0(void);
+void fn_2_14BB8(u8 index, s32 state);
+void fn_2_14CA0(u8 side, const struct MenusPlayerInput* input);
 void fn_2_14FB8(s32 index);
 void fn_2_150D0(u8 index);
 s32 fn_2_15104(s32 previous, s32 current, u8 index, u8 value);
