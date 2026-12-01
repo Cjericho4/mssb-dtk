@@ -49,7 +49,8 @@ typedef struct MenusGameChoiceState {
     s32 gridPick[2]; /* 0x20 per side: charID the select-grid cursor starts on (fn_2_7DDC) */
     u8 _pad28[0x1C];
     s32 option; /* 0x44 */
-    u8 _pad48[8];
+    u8 _pad48[4];
+    s32 confirmationCursor; /* 0x4C */
     u32 selection;
     s32 rosterMode; /* 0x54 */
 } MenusGameChoiceState;
