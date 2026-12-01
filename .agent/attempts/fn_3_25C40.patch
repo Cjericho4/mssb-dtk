@@ -1,0 +1,99 @@
+diff --git a/src/game/rep_AC8.c b/src/game/rep_AC8.c
+index a0e9c31f..be8c57ce 100644
+--- a/src/game/rep_AC8.c
++++ b/src/game/rep_AC8.c
+@@ -16,6 +16,7 @@ extern s16 lbl_3_bss_16C;
+ extern f32 lbl_3_data_46F0;
+ extern f32 lbl_3_data_46F4;
+ extern f32 lbl_3_data_21A14[];
++extern s16 lbl_3_data_79B4[55][8];
+ 
+ typedef struct {
+     u8 _pad0000[0x1D4C];
+@@ -523,7 +524,85 @@ void fn_3_25A68(s32 idx) {
+ 
+ // .text:0x00025C40 size:0x5A8 mapped:0x80664CD4
+ void fn_3_25C40(s32 idx) {
+-    return;
++    Fielder* f = &g_Fielders[idx];
++    s32 rosterID = idx;
++    VecXYZ anchor;
++    f32 dx, dz, distance, reach, ratio;
++    f32 tx, ty, tz;
++
++    if (g_d_GameSettings.minigamesEnabled) {
++        if (idx == 0) {
++            rosterID = g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder];
++        } else {
++            rosterID = g_Minigame.players.fielderRosterIDs[idx - 2];
++        }
++    }
++    if (g_Ball.catchAnimationTotalFrames == 0) {
++        if (f->unk252 == 3) {
++            if (f->unk24C > lbl_3_data_49DC[26]) {
++                return;
++            }
++            dx = f->unk21C - f->pos[0];
++            dz = f->unk224 - f->pos[2];
++            distance = dolsqrtf2(dx * dx + dz * dz);
++            reach = 0.01f * lbl_3_data_79B4[f->unk_0x17A][4] / distance;
++            tx = dx * reach;
++            tz = dz * reach;
++            ty = 0.01f * lbl_3_data_79B4[f->unk_0x17A][7];
++            g_Ball.diveCatchLocationOffset.x = f->pos[0] + tx;
++            g_Ball.diveCatchLocationOffset.z = f->pos[2] + tz;
++            g_Ball.diveCatchLocationOffset.y = ty;
++        } else {
++            if (f->unk24C > lbl_3_data_49DC[24]) {
++                return;
++            }
++            dx = f->unk21C - f->pos[0];
++            dz = f->unk224 - f->pos[2];
++            distance = dolsqrtf2(dx * dx + dz * dz);
++            reach = 0.01f * lbl_3_data_79B4[f->unk_0x17A][0] / distance;
++            tx = dx * reach;
++            tz = dz * reach;
++            g_Ball.diveCatchLocationOffset.x = f->pos[0] + tx;
++            g_Ball.diveCatchLocationOffset.z = f->pos[2] + tz;
++            g_Ball.diveCatchLocationOffset.y = 0.01f * lbl_3_data_79B4[f->unk_0x17A][2];
++        }
++        g_Ball.fielderActionCatchCoords.x = g_Ball.AtBat_Contact_BallPos.x;
++        g_Ball.fielderActionCatchCoords.y = g_Ball.AtBat_Contact_BallPos.y;
++        g_Ball.fielderActionCatchCoords.z = g_Ball.AtBat_Contact_BallPos.z;
++        g_Ball.catchAnimationTotalFrames = f->unk24C;
++        if (f->unk_0x265 == 0 && f->unk252 == 3) {
++            f->unk24C = lbl_3_data_49DC[37];
++            g_Ball.catchAnimationTotalFrames = lbl_3_data_49DC[37];
++        }
++        g_Batter.invisibleBallForPeachStarHit = 0;
++    } else {
++        if (f->unk_0x265) {
++            getAnimRelatedCoordinates(rosterID, 0x42, &anchor);
++            anchor.y = -anchor.y;
++        } else if (f->unk252 == 3) {
++            anchor.x = g_Ball.diveCatchLocationOffset.x;
++            anchor.y = g_Ball.diveCatchLocationOffset.y;
++            anchor.z = g_Ball.diveCatchLocationOffset.z;
++        } else if (f->unk1C7 == 0) {
++            getAnimRelatedCoordinates(rosterID, 0x4F, &anchor);
++        } else {
++            getAnimRelatedCoordinates(rosterID, 0x4E, &anchor);
++        }
++        ratio = (f32)f->unk24C / g_Ball.catchAnimationTotalFrames;
++        tx = g_Ball.AtBat_Contact_BallPos.x - anchor.x;
++        ty = g_Ball.AtBat_Contact_BallPos.y - anchor.y;
++        tz = g_Ball.AtBat_Contact_BallPos.z - anchor.z;
++        dx = tx * ratio;
++        reach = ty * ratio;
++        dz = tz * ratio;
++        g_Ball.fielderActionCatchCoords.x = anchor.x + dx;
++        g_Ball.fielderActionCatchCoords.y = anchor.y + reach;
++        g_Ball.fielderActionCatchCoords.z = anchor.z + dz;
++        if (f->unk24C == 1) {
++            g_Ball.catchAnimationTotalFrames = 0;
++        }
++        g_Ball.fielderActionOccuring = 1;
++    }
+ }
+ 
+ // .text:0x000261E8 size:0x47C mapped:0x8066527C
