@@ -1891,7 +1891,38 @@ void fn_2_A6E0(void) {
 
 // .text:0x0000ABC0 size:0x328
 void fn_2_ABC0(u8 side) {
-    return;
+    u8 order[NUM_CHOOSABLE_CHARACTERS];
+    u8 chemistry[NUM_CHOOSABLE_CHARACTERS];
+    s32 i;
+    s32 j;
+    s32 captain = lbl_8034E9A0.players[side];
+    s32 statSlot = captain % 9;
+    s32 statPage = captain / 9;
+    u8 best;
+    u8 oldCharacter;
+    u8 oldValue;
+
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        chemistry[i] = lbl_8034E9A0.stats[statPage][statSlot].chemistry[i];
+        order[i] = i;
+    }
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        best = chemistry[i];
+        for (j = i + 1; j < NUM_CHOOSABLE_CHARACTERS; j++) {
+            if (best < chemistry[j]) {
+                best = chemistry[j];
+                oldValue = chemistry[i];
+                oldCharacter = order[i];
+                chemistry[i] = chemistry[j];
+                order[i] = order[j];
+                chemistry[j] = oldValue;
+                order[j] = oldCharacter;
+            }
+        }
+    }
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        lbl_8034E9A0.rankedByChemistry[side][i] = order[i];
+    }
 }
 
 // .text:0x0000AEE8 size:0x43C
