@@ -15,6 +15,7 @@
 /* DOL functions and data owned by Unknown/gap_8*.h.  Those headers can't be included here yet: each
  * declares its own struct view of shared globals (lbl_803297E0, lbl_80361B20, ...), which clash.
  * Declarations agree with the owning headers except the two conflicts documented below. */
+extern u8 lbl_80108EC4[12]; /* Captain character IDs in preset order. */
 extern s16 lbl_80108EDC[][5];                                    /* gap_80067AC8.h */
 extern s16 fn_80067AC8(s16 key, s8 column);                      /* gap_80067AC8.h */
 extern u8 fn_80067B40(u8 side, u8 charID, u8 value);
@@ -1379,7 +1380,35 @@ void fn_2_6884(void) {
 
 // .text:0x00006AF4 size:0x248
 void fn_2_6AF4(void) {
-    return;
+    s32 character;
+    s32 i;
+    u8 roster;
+    u8 page;
+    u8 index;
+    s32 slot;
+    s8 opponent = starMissionCompletionTracker.opponentCaptainCharID;
+
+    for (i = 0; i < 12; i++) {
+        if (opponent == lbl_80108EC4[i]) {
+            roster = i;
+            break;
+        }
+    }
+    for (slot = 0; slot < 9; slot++) {
+        character = lbl_8034E9A0.savedRosters[roster].variants[0].characterIDs[slot];
+        page = character / 9;
+        index = character % 9;
+        lbl_803C6724.teams[1][slot] = lbl_8034E9A0.stats[page][index].characterID;
+        lbl_803C6724.unk4A[1][slot] = 1;
+        lbl_80354720[1][slot].unk1 = lbl_80354720[1][slot].unk2 = lbl_80354720[1][slot].unk0 = slot;
+    }
+    lbl_8034E9A0.players[0] = starMissionCompletionTracker.challengeCaptainID;
+    lbl_8034E9A0.players[1] = (s8)starMissionCompletionTracker.opponentCaptainCharID;
+    for (slot = 0; slot < 9; slot++) {
+        if (starMissionCompletionTracker.missions[lbl_803C6724.teams[1][slot]]._31 == 1) {
+            lbl_803C6724.teams[1][slot] = MENUS_ROSTER_SLOT_EMPTY;
+        }
+    }
 }
 
 // .text:0x00006D3C size:0x7C8
