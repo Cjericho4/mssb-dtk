@@ -102,7 +102,7 @@ void fn_3_39858(void);
 void fn_3_39DC4(void);
 void fn_3_39EB0(void);
 void fn_3_3A1FC(s32 index);
-void fn_3_3A234(void);
+void fn_3_3A234(s32 idx);
 void fn_3_3A584(s32 idx);
 void fn_3_3AAF8(s32 fielderIdx);
 void fn_3_3ABF0(s32 idx);

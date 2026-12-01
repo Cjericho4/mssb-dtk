@@ -13,6 +13,14 @@
 #include "game/rep_720.h"
 
 extern s16 lbl_3_bss_16C;
+extern f32 lbl_3_data_46F0;
+extern f32 lbl_3_data_46F4;
+extern f32 lbl_3_data_21A14[];
+
+typedef struct {
+    u8 _pad0000[0x1D4C];
+    f32* speedMultiplier;
+} StarDashSpeedView;
 
 static inline s32 angleGap(s32 a, s32 b) {
     return __abs(a - b);
@@ -3810,8 +3818,71 @@ void fn_3_3A1FC(s32 index) {
 }
 
 // .text:0x0003A234 size:0x350 mapped:0x806792C8
-void fn_3_3A234(void) {
-    return;
+void fn_3_3A234(s32 idx) {
+    Fielder* f = &g_Fielders[idx];
+    s32 rosterID = idx;
+    f32 maxSpeed = f->unk58;
+    s32 i;
+
+    if (g_d_GameSettings.minigamesEnabled) {
+        if (idx == 0) {
+            rosterID = g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder];
+        } else {
+            rosterID = g_Minigame.players.fielderRosterIDs[idx - 2];
+        }
+    }
+    if (f->unk1A0 == 0) {
+        s32 targetAngle = radToShortAngle(f->unk64);
+        s32 facingAngle = radToShortAngle(f->unk48);
+        s32 angle = fn_3_9FE6C_normalizeAngle(targetAngle - facingAngle);
+        if (angle < 0x200) {
+            f->_pad1F3[0] = 0;
+        } else if (angle < 0x600) {
+            f->_pad1F3[0] = 3;
+        } else if (angle < 0xA00) {
+            f->_pad1F3[0] = 1;
+        } else if (angle < 0xE00) {
+            f->_pad1F3[0] = 2;
+        } else {
+            f->_pad1F3[0] = 0;
+        }
+        if (f->unk1E3 != 1) {
+            if (f->_pad1F3[0] == 1) {
+                f->_pad1F3[0] = 5;
+            } else {
+                f->_pad1F3[0] = 4;
+            }
+        }
+    }
+    if (f->_pad1F3[0] == 4 || f->_pad1F3[0] == 5) {
+        f->unk50 += 0.5f * f->unk5C;
+    } else {
+        f->unk50 += f->unk5C;
+    }
+    for (i = 0; i < f->unk_0x217; i++) {
+        maxSpeed *= lbl_3_data_46F4;
+    }
+    if (f->unk50 > maxSpeed) {
+        f->unk50 = maxSpeed;
+    }
+    if (g_FieldingLogic.unk70->unk_0x14 == idx) {
+        f->unk50 = g_FieldingLogic.unk70->unk8 * maxSpeed;
+    }
+    if (g_Ball.fielderWBallIndex == idx && checkFieldingStat(g_GameLogic.teamFielding, f->unk178, FIELDING_ABILITY_BALL_DASH)) {
+        f->unk50 *= lbl_3_data_46F0;
+        g_hugeAnimStruct.AnimationStructPtrs[rosterID]->_rest27A[0] = 1;
+        if (f->unk1A0 == 1) {
+            fn_3_1682AC(g_hugeAnimStruct.AnimationStructPtrs[rosterID], 11);
+        }
+    }
+    if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
+        if ((s8)g_Minigame._1D6D == f->unk20D) {
+            f->unk50 *= lbl_3_data_21A14[6];
+        }
+        if (g_Minigame.playerIDWithPowerup[0] == f->unk20D) {
+            f->unk50 *= *((StarDashSpeedView*)&g_Minigame)->speedMultiplier;
+        }
+    }
 }
 
 // .text:0x0003A584 size:0x574 mapped:0x80679618
