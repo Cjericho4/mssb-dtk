@@ -44,6 +44,7 @@ extern LineUpEntry lbl_80353B98[2][9];
 extern CharacterStats lbl_2_bss_E8CC[2][9];
 extern LineUpEntry lbl_2_bss_DCE8[2][9];
 extern s16 lbl_2_bss_3E4[2][9];
+extern s8 lbl_2_bss_3E0[4]; /* Opponent option flags; fn_2_A6E0 scans all four. */
 /* gap_80064754.h cannot be included here because its shared-global views conflict. */
 extern void fn_800670A0(u8 side);
 
@@ -1851,8 +1852,41 @@ BOOL fn_2_A62C(void) {
 }
 
 // .text:0x0000A6E0 size:0x4E0
+static inline s32 teamsOverlap(BOOL skipEmpty) {
+    s32 first;
+    s32 second;
+
+    for (first = 0; first < 9; first++) {
+        s32 character = lbl_803C6724.teams[0][first];
+        for (second = 0; second < 9; second++) {
+            if (character == lbl_803C6724.teams[1][second] &&
+                (!skipEmpty || character != 0xFF)) return 1;
+        }
+    }
+    return 0;
+}
+
 void fn_2_A6E0(void) {
-    return;
+    s32 option;
+    u8 unavailable = 0;
+
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) return;
+    if (lbl_2_bss_100B8.selectionFlags[0] != 0 && g_d_GameSettings._10 == 0) {
+        lbl_2_bss_3E0[1] = !teamsOverlap(FALSE);
+        lbl_2_bss_3E0[2] = !teamsOverlap(FALSE);
+        if (lbl_2_bss_3E0[1] == 0 && lbl_2_bss_3E0[2] == 0) lbl_2_bss_3E0[0] = -1;
+    } else {
+        for (option = 1; option < 3; option++) {
+            if (!teamsOverlap(TRUE)) lbl_2_bss_3E0[option - 1] = 1;
+            else lbl_2_bss_3E0[option - 1] = 0;
+            if (!teamsOverlap(TRUE)) lbl_2_bss_3E0[option + 1] = 1;
+            else lbl_2_bss_3E0[option + 1] = 0;
+        }
+        for (option = 0; option < 4; option++) {
+            if (lbl_2_bss_3E0[option] == 0) unavailable++;
+        }
+        if (unavailable == 4) lbl_2_bss_3E0[0] = -1;
+    }
 }
 
 // .text:0x0000ABC0 size:0x328
@@ -1893,8 +1927,6 @@ void fn_2_B508(void) {
 }
 
 // .text:0x0000B66C size:0x2B4
-extern s8 lbl_2_bss_3E0[]; /* Opponent option flags; entries 0 through 2 are read here. */
-
 static inline s8 pickOpponentOption(void) {
     s32 choice;
 
