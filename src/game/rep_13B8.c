@@ -755,8 +755,59 @@ void fn_3_85744(s32 idx) {
 }
 
 // .text:0x00085840 size:0x230 mapped:0x806C48D4
-void fn_3_85840(void) {
-    return;
+s32 fn_3_85840(s32 index, s32 playState, const s32* directions) {
+    InMemRunnerType* runner = &g_Runners[index];
+    s32 i;
+    s32 nextBase = runner->nextBase;
+    if (nextBase == 0) {
+        return 0;
+    }
+    for (i = index + 1; i < 4; i++) {
+        InMemRunnerType* ahead = &g_Runners[i];
+        if (ahead->runnerOnFieldOrOutOrScored != 1) {
+            continue;
+        }
+        if (ahead->currentBase == runner->currentBase) {
+            if (ahead->baseRoundingState == 2 && ahead->overrunBaseStage == 3) {
+                return 1;
+            }
+            if (ahead->runningDirectionCode == 3) {
+                return 1;
+            }
+            if (ahead->runningDirectionCode == 2 && ahead->fractionalBasesRan - runner->fractionalBasesRan < 0.7f) {
+                return 2;
+            }
+            if (g_Ball.ballState != 0) {
+                return 1;
+            }
+            if (index == 0 && g_Ball.AtBat_ContactResult == 0 && runner->fractionalBasesRan > 1.0f &&
+                playState <= 3 && ahead->fractionalBasesRan < runner->fractionalBasesRan) {
+                return 2;
+            }
+        }
+        if (ahead->currentBase != runner->nextBase) {
+            continue;
+        }
+        if (g_Ball.AtBat_ContactResult == 0) {
+            if (g_Ball.hitClassification2 <= 4 && ahead->percentTowardsNextBase < 0.5f) {
+                if (runner->forceOutCd == 1 && playState > 3) {
+                    return 0;
+                }
+                if (ahead->runningDirectionCode == 3 || ahead->runningDirectionCode == 2) {
+                    return 1;
+                }
+            }
+        } else if (ahead->percentTowardsNextBase < 0.5f && directions[i] <= 0) {
+            if (ahead->runningDirectionCode == 2 || ahead->runningDirectionCode == 3 ||
+                (ahead->runningDirectionCode == 1 && ahead->nextDirectionBeingProcessed == 3)) {
+                return 1;
+            }
+            if (ahead->baseRoundingState == 2 && ahead->overrunBaseStage >= 2) {
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 
 // .text:0x00085A70 size:0x1D4 mapped:0x806C4B04
@@ -818,25 +869,61 @@ s32 fn_3_85A70(s32 index) {
     return runnerToCurrent <= fielderToCurrent ? -1 : 1;
 }
 
-// .text:0x00085C44 size:0x6C mapped:0x806C4CD8
-void fn_3_85C44(s32 runnerIdx, s32 arg1) {
+static inline void setRunnerDirection(s32 runnerIdx, s32 direction) {
     InMemRunnerType *runner = &g_Runners[runnerIdx];
     if (runner->baseRoundingState == 1 && runner->overRun1BStage >= 2) {
-        if (arg1 != 1) {
+        if (direction != 1) {
             return;
         }
     }
-    if (arg1 == -1) {
+    if (direction == -1) {
         if (runner->startingBase_baseAchieved == runner->baseStandingOn) {
-            arg1 = 0;
+            direction = 0;
         }
     }
-    fn_3_85EF4(runnerIdx, arg1);
+    fn_3_85EF4(runnerIdx, direction);
 }
+
+// .text:0x00085C44 size:0x6C mapped:0x806C4CD8
+void fn_3_85C44(s32 runnerIdx, s32 direction) {
+    setRunnerDirection(runnerIdx, direction);
+}
+
+extern s16 lbl_3_data_4B90[4];
 
 // .text:0x00085CB0 size:0x244 mapped:0x806C4D44
 void fn_3_85CB0(void) {
-    return;
+    s32 i;
+
+    if (g_Ball.pitchHangtimeCounter <= 30 && g_Pitcher.pitcherActionState == 2) {
+        if (g_Strikes.outs == 2 && g_Strikes.unk_20 == 0x23) {
+            for (i = 1; i <= 3; i++) {
+                if (g_Runners[i].runnerOnFieldOrOutOrScored == 0) {
+                    return;
+                }
+                if (g_Pitcher.pitchTotalTimeCounter >= g_AiLogic.batterAIStealingStartFrame) {
+                    setRunnerDirection(i, 1);
+                }
+            }
+        } else if (g_AiLogic.batterAIStealIndicator != 0) {
+            for (i = 1; i <= 2; i++) {
+                InMemRunnerType* runner = &g_Runners[i];
+                if (g_Pitcher.pitchTotalTimeCounter >= g_AiLogic.batterAIStealingStartFrame) {
+                    if (runner->stealingStatus == 0) {
+                        if (g_AiLogic.batterAIStealingStartFrame < lbl_3_data_4B90[2]) {
+                            runner->stealingStatus = 3;
+                        } else {
+                            runner->stealingStatus = 2;
+                        }
+                        runner->leadOffStatus = 0;
+                    }
+                    setRunnerDirection(i, 1);
+                }
+            }
+        } else if (g_AiLogic._74 == 2 && g_Pitcher.pitchTotalTimeCounter >= g_AiLogic.batterAIStealingStartFrame) {
+            setRunnerDirection(3, 1);
+        }
+    }
 }
 
 // .text:0x00085EF4 size:0x158 mapped:0x806C4F88
