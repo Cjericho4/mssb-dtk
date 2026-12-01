@@ -2218,7 +2218,44 @@ void fn_2_F200(u8 side) {
 
 // .text:0x0000FAA0 size:0x214
 void fn_2_FAA0(u8 side) {
-    return;
+    s32 captain = lbl_8034E9A0.players[side];
+    s32 slot;
+    s16 character;
+    s32 family;
+    s32 colour;
+
+    for (slot = 0; slot < 9; slot++) {
+        if (lbl_803C6724.teams[side][slot] == -1 ||
+            lbl_803C6724.teams[side][slot] == MENUS_ROSTER_SLOT_EMPTY) {
+            do {
+                character = randRange(0, NUM_CHOOSABLE_CHARACTERS - 1);
+            } while (lbl_8034E9A0.charTaken[character] != 0);
+            fn_80067B40(side, character, 1);
+
+            for (family = 0; family < 9; family++) {
+                for (colour = 0; colour < 5; colour++) {
+                    if (character == lbl_80108EDC[family][colour]) {
+                        for (colour = 1; colour < 5; colour++) {
+                            lbl_8034E9A0.charTaken[lbl_80108EDC[family][colour]] = 1;
+                        }
+                        character = lbl_80108EDC[family][0];
+                        goto found;
+                    }
+                }
+            }
+found:
+            if (g_d_GameSettings._10 == 0 && side != 0) {
+                if (lbl_8034E9A0.controllerIndices[0] == 0) fn_800506E8(1, character, 1);
+                else fn_800506E8(1, character, 1);
+            } else {
+                fn_800506E8(lbl_8034E9A0.controllerIndices[side], character, 1);
+            }
+            lbl_803C6724.teams[side][slot] = character;
+            lbl_8034E9A0.charTaken[character] = 1;
+            lbl_803C6724.selectionFlags[side][slot] =
+                lbl_8034E9A0.stats[character / 9][character % 9].chemistry[captain];
+        }
+    }
 }
 
 // .text:0x0000FCB4 size:0x614
