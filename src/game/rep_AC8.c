@@ -1893,7 +1893,86 @@ void fn_3_2F924(s32 idx) {
 
 // .text:0x0002FB9C size:0x390 mapped:0x8066EC30
 void fn_3_2FB9C(s32 idx) {
-    return;
+    Fielder* f = &g_Fielders[idx];
+    f32 height = f->unk148;
+    s32 moved = 0;
+    s32 direction;
+    f32 nextAngle;
+    VecSrcDst ray;
+    CollisionStruct hit;
+    f32 x, z, length;
+    f32 outerRadius, innerRadius;
+
+    if (g_Ball.ballState == 1 || g_Ball.ballState == 2) {
+        f->unk205 = 3;
+        return;
+    }
+    if (g_FieldingLogic.unk14A & 0x100) {
+        f->unk205 = 3;
+        return;
+    }
+    if (g_FieldingLogic.unk148 & 8) {
+        height += lbl_3_data_4930[25];
+        direction = 1;
+    } else if (g_FieldingLogic.unk148 & 4) {
+        height -= lbl_3_data_4930[25];
+        direction = 2;
+    } else {
+        goto alongWall;
+    }
+    if (height <= 0.0f) {
+        f->unk205 = 3;
+        return;
+    }
+    ray.dst.y = -(height + f->unkF4);
+    ray.src.y = -(height + f->unkF4);
+    ray.src.x = 5.0f * f->unk140 + f->pos[0];
+    ray.src.z = 5.0f * f->unk144 + f->pos[2];
+    ray.dst.x = f->pos[0] - 5.0f * f->unk140;
+    ray.dst.z = f->pos[2] - 5.0f * f->unk144;
+    if ((checkCollision(&ray, &hit, 0, 0) & 0x7F) == BALL_COLLISION_TYPE_WALL) {
+        f->unk148 = height;
+        f->unk206 = direction;
+        moved = 1;
+        goto alongWall;
+    } else {
+        return;
+    }
+alongWall:
+    if (g_FieldingLogic.unk148 & 2) {
+        nextAngle = *((f32*)f->_pad1) - lbl_3_data_4930[26];
+        direction = 3;
+    } else if (g_FieldingLogic.unk148 & 1) {
+        nextAngle = *((f32*)f->_pad1) + lbl_3_data_4930[26];
+        direction = 4;
+    } else {
+        goto updateNormal;
+    }
+    getComponentsFromRad(nextAngle, &x, &z);
+    innerRadius = f->unk70 - 5.0f;
+    outerRadius = 5.0f + f->unk70;
+    ray.src.x = x * innerRadius;
+    ray.src.z = z * innerRadius;
+    ray.dst.x = x * outerRadius;
+    ray.dst.z = z * outerRadius;
+    ray.dst.y = -(f->unk148 + f->unk_0xF8);
+    ray.src.y = -(f->unk148 + f->unk_0xF8);
+    if ((checkCollision(&ray, &hit, 0, 0) & 0x7F) == BALL_COLLISION_TYPE_WALL) {
+        f->pos[0] = hit.position.x;
+        f->pos[2] = hit.position.z;
+        if (direction) {
+            f->unk206 = direction;
+        }
+        moved = 1;
+    } else {
+        moved = 0;
+    }
+updateNormal:
+    if (moved) {
+        length = dolsqrtf2(hit.normal.x * hit.normal.x + hit.normal.z * hit.normal.z);
+        f->unk140 = hit.normal.x / length;
+        f->unk144 = hit.normal.z / length;
+    }
 }
 
 // .text:0x0002FF2C size:0x18C mapped:0x8066EFC0
