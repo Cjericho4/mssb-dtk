@@ -42,6 +42,7 @@ extern s16 lbl_2_data_E88[2][9];
 extern LineUpEntry lbl_80353B98[2][9];
 extern CharacterStats lbl_2_bss_E8CC[2][9];
 extern LineUpEntry lbl_2_bss_DCE8[2][9];
+extern s16 lbl_2_bss_3E4[2][9];
 /* gap_80064754.h cannot be included here because its shared-global views conflict. */
 extern void fn_800670A0(u8 side);
 
@@ -1589,8 +1590,56 @@ void fn_2_8940(void) {
 }
 
 // .text:0x00008CF8 size:0x8E0
-void fn_2_8CF8(void) {
-    return;
+void fn_2_8CF8(u16 team) {
+    s32 side;
+    s32 slot;
+
+    if (lbl_2_bss_100B8.flags30[team] != 0) {
+        if (g_d_GameSettings._10 != 1) {
+            for (side = 0; side < 2; side++) {
+                for (slot = 0; slot < 9; slot++) {
+                    copyStatsRow(&lbl_2_bss_E8CC[side][slot], &inMemRoster[side][slot]);
+                    lbl_2_bss_DCE8[side][slot].unk0 = lbl_80354720[side][slot].unk0;
+                    lbl_2_bss_DCE8[side][slot].unk1 = lbl_80354720[side][slot].unk1;
+                    lbl_2_bss_DCE8[side][slot].unk2 = lbl_80354720[side][slot].unk2;
+                    lbl_2_bss_DCE8[side][slot]._pad3 = lbl_80354720[side][slot]._pad3;
+                    lbl_2_bss_3E4[side][slot] = inMemRoster[side][slot].stats.CharID;
+                }
+            }
+        } else {
+            for (slot = 0; slot < 9; slot++) {
+                copyStatsRow(&lbl_2_bss_E8CC[team][slot], &inMemRoster[team][slot]);
+                lbl_2_bss_DCE8[team][slot].unk0 = lbl_80354720[team][slot].unk0;
+                lbl_2_bss_DCE8[team][slot].unk1 = lbl_80354720[team][slot].unk1;
+                lbl_2_bss_DCE8[team][slot].unk2 = lbl_80354720[team][slot].unk2;
+                lbl_2_bss_DCE8[team][slot]._pad3 = lbl_80354720[team][slot]._pad3;
+                lbl_2_bss_3E4[team][slot] = inMemRoster[team][slot].stats.CharID;
+            }
+        }
+        fn_2_9ACC(team);
+    } else {
+        if (g_d_GameSettings._10 != 1) {
+            for (side = 0; side < 2; side++) {
+                for (slot = 0; slot < 9; slot++) {
+                    copyStatsRow(&inMemRoster[side][slot], &lbl_2_bss_E8CC[side][slot]);
+                    lbl_80354720[side][slot].unk0 = lbl_2_bss_DCE8[side][slot].unk0;
+                    lbl_80354720[side][slot].unk1 = lbl_2_bss_DCE8[side][slot].unk1;
+                    lbl_80354720[side][slot].unk2 = lbl_2_bss_DCE8[side][slot].unk2;
+                    lbl_80354720[side][slot]._pad3 = lbl_2_bss_DCE8[side][slot]._pad3;
+                    inMemRoster[side][slot].stats.CharID = lbl_2_bss_3E4[side][slot];
+                }
+            }
+        } else {
+            for (slot = 0; slot < 9; slot++) {
+                copyStatsRow(&inMemRoster[team][slot], &lbl_2_bss_E8CC[team][slot]);
+                lbl_80354720[team][slot].unk0 = lbl_2_bss_DCE8[team][slot].unk0;
+                lbl_80354720[team][slot].unk1 = lbl_2_bss_DCE8[team][slot].unk1;
+                lbl_80354720[team][slot].unk2 = lbl_2_bss_DCE8[team][slot].unk2;
+                lbl_80354720[team][slot]._pad3 = lbl_2_bss_DCE8[team][slot]._pad3;
+                inMemRoster[team][slot].stats.CharID = lbl_2_bss_3E4[team][slot];
+            }
+        }
+    }
 }
 
 // .text:0x000095D8 size:0x4F4
