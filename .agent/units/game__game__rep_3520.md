@@ -1,0 +1,8 @@
+# Wall Ball
+
+- `fn_3_1360BC` releases coins at a struck fielder. Spawning searches the first 50 coin slots. It uses the fielder's release height at offset 0x16C. The launch tune at `lbl_3_data_219B8+0x40` holds minimum and maximum horizontal speed and vertical lift. The loss is capped at the player's current points.
+- `fn_3_13AFE4` advances the turn-end state, plays the end sound, and changes scene when the countdown reaches seven. At zero it records the result, clears 100 coin flags, and clears the four player flags.
+- `fn_3_135A64` detects a player near any of four active beam segments. It checks the approach angle, uses the fielder's byte at 0x1C9 to select a radius, drops coins, and sets the player stun to 3. The saved draft has 33 register differences. Preserve separate references to the start and end arrays and the signed extension of the heading.
+- `fn_3_13A724`, `fn_3_13A89C`, and `fn_3_13AA78` share one inlined arc initializer. The saved draft matches the random midpoint height, end position, and turn timing. The target retains the XZ squared-length comparison before an unconditional random direction. Duplicating the RNG call across both arms retains the comparison but emits a second branch/call. The draft is in `.agent/attempts/fn_3_13A724.c`.
+- `fn_3_13ACB4` reflects the two arc endpoints about a moving wall's normal and recalculates their midpoint. The draft still needs floating-point allocation and scheduling.
+- `fn_3_135600` already has the correct math. Explicit pointer locals in either declaration order left the same r5/r6 swap for the center and minigame addresses. Leave the baseline implementation in place.

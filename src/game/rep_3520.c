@@ -464,8 +464,48 @@ void fn_3_136048(void) {
 }
 
 // .text:0x001360BC size:0x164 mapped:0x80775150
-void fn_3_1360BC(void) {
-    return;
+typedef struct {
+    u8 _pad0[0x40];
+    f32 minSpeed, maxSpeed, lift;
+} Rep3520CoinLaunch;
+
+extern s16 lbl_3_data_21B20[];
+
+void fn_3_1360BC(s32 player) {
+    Fielder* fielder = &g_Fielders[g_Minigame.minigameFielderIndex[player]];
+    s32 requested;
+    s32 i, emitted;
+    ((u8*)g_Minigame.targetPointsArray)[player] = 1;
+    requested = lbl_3_data_21B20[3];
+    if (g_Minigame.miniGameCurrentPoints[player] < requested) {
+        requested = g_Minigame.miniGameCurrentPoints[player];
+    }
+    if (requested != 0) {
+        i = 0;
+        emitted = 0;
+        for (; i < 50; i++) {
+            if (!g_Minigame.wallBall_coinsVisibleInd[i]) {
+                f32 speed;
+                g_Minigame.wallBall_coinCoordinates[i].x = fielder->pos[0];
+                g_Minigame.wallBall_coinCoordinates[i].y = fielder->pos[1];
+                g_Minigame.wallBall_coinCoordinates[i].z = fielder->pos[2];
+                g_Minigame.wallBall_coinCoordinates[i].y = *(f32*)fielder->_pad16C;
+                g_Minigame.wallBall_coinVelocity[i].y = ((Rep3520CoinLaunch*)&lbl_3_data_219B8)->lift;
+                fn_3_9F9C8(fn_3_9EE24(0x1000), &g_Minigame.wallBall_coinVelocity[i].x, &g_Minigame.wallBall_coinVelocity[i].z);
+                speed = RandomF32_Game_Range(((Rep3520CoinLaunch*)&lbl_3_data_219B8)->minSpeed, ((Rep3520CoinLaunch*)&lbl_3_data_219B8)->maxSpeed);
+                g_Minigame.wallBall_coinVelocity[i].x *= speed;
+                g_Minigame.wallBall_coinVelocity[i].z *= speed;
+                g_Minigame.wallBall_coinsVisibleInd[i] = 1;
+                g_Minigame.wallBall_coinsVisibleFrameCounter[i] = 0;
+                g_Minigame._1D6C++;
+                if (++emitted >= requested) {
+                    break;
+                }
+            }
+        }
+        fn_3_90064(0x2E8);
+        g_Minigame.miniGameCurrentPoints[player] -= requested;
+    }
 }
 
 // .text:0x00136220 size:0x66C mapped:0x807752B4
@@ -916,8 +956,7 @@ extern void fn_3_157570(void);
 extern void fn_3_DE4FC(void);
 extern void fn_80011578(void);
 
-void fn_3_13AE1C(void) {
-    u32 i;
+static inline void recordWallBallOutcome(void) {
     fn_3_DE4FC();
     if (g_Minigame.soloMinigameDifficulty <= 2 && g_Minigame.multiPlayerInd == 0) {
         if (g_Minigame.players._18E8[(s8)g_Minigame._1908] == 1 &&
@@ -929,6 +968,26 @@ void fn_3_13AE1C(void) {
     }
     fn_3_5A6D4(14);
     fn_80011578();
+}
+
+/* The reset loops are inlined at this call depth in the turn countdown. */
+static inline void finishWallBallTurn(void) {
+    u32 i;
+    recordWallBallOutcome();
+    for (i = 0; i < 100; i++) {
+        g_Minigame.wallBall_coinsVisibleInd[i] = 0;
+    }
+    g_Minigame._1D50 = 30;
+    g_Minigame._1D6C = 0;
+    for (i = 0; i < 4; i++) {
+        g_Minigame.unkBB0[i].unk3D = 0;
+    }
+    g_Minigame._CCE[0] = 0;
+}
+
+void fn_3_13AE1C(void) {
+    u32 i;
+    recordWallBallOutcome();
     for (i = 0; i < 100; i++) {
         g_Minigame.wallBall_coinsVisibleInd[i] = 0;
     }
@@ -941,8 +1000,27 @@ void fn_3_13AE1C(void) {
 }
 
 // .text:0x0013AFE4 size:0x2A0 mapped:0x8077A078
+void fn_3_14E894(void);
 void fn_3_13AFE4(void) {
-    return;
+    if (g_Minigame.turnOverStatus == 0) {
+        if (g_Minigame._17C4 == 0) {
+            g_Minigame.turnOverStatus = 1;
+            fn_3_10F550(3, 0);
+            sndFXStartEx(0x1BE, lbl_800EFBA4.unk7, 0x3F, 0);
+        }
+    } else {
+        if (g_Minigame.turnOverStatus == 1) {
+            g_Minigame.turnOverStatus = 2;
+            g_GameLogic.CountdownUntilFade = lbl_3_data_21B20[0];
+            fn_3_14E894();
+        }
+        if (--g_GameLogic.CountdownUntilFade == 7) {
+            changeScene(3, 6);
+        }
+        if (g_GameLogic.CountdownUntilFade <= 0) {
+            finishWallBallTurn();
+        }
+    }
 }
 
 // .text:0x0013B284 size:0x740 mapped:0x8077A318
