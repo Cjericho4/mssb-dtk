@@ -1744,29 +1744,33 @@ void fn_2_A040(s32 group, s32 choice, u8 team, u8 slot) {
 
 // .text:0x0000A1A0 size:0xE8
 /* The default pick is Mario. Retail restarts the same search when he is already taken. */
-static inline void assignDefaultRosterPick(u8 slot, u8 team) {
-    s32 i;
-    s32 side;
-    s32 character;
-
-retry:
-    if (lbl_8034E9A0.charTaken[CHAR_ID_MARIO] != 0) goto retry;
-    for (i = 0; i < slot; i++) {
-        for (side = 0; side < 2; side++) {
-            if (g_d_GameSettings._10 == 0 && lbl_2_bss_100B8.selectionFlags[0] != 0) {
-                character = lbl_803C6724.teams[side][i];
-            } else {
-                character = lbl_803C6724.teams[team][i];
-            }
-            if (character == CHAR_ID_MARIO) goto retry;
-        }
-    }
+/* MWCC emits a standalone copy and an inline copy. Keep their shared body in one place. */
+#define ASSIGN_DEFAULT_ROSTER_PICK(slot, team) \
+    s32 i; \
+    s32 side; \
+    s32 character; \
+retry: \
+    if (lbl_8034E9A0.charTaken[CHAR_ID_MARIO] != 0) goto retry; \
+    for (i = 0; i < slot; i++) { \
+        for (side = 0; side < 2; side++) { \
+            if (g_d_GameSettings._10 == 0 && lbl_2_bss_100B8.selectionFlags[0] != 0) { \
+                character = lbl_803C6724.teams[side][i]; \
+            } else { \
+                character = lbl_803C6724.teams[team][i]; \
+            } \
+            if (character == CHAR_ID_MARIO) goto retry; \
+        } \
+    } \
     lbl_803C6724.teams[team][slot] = CHAR_ID_MARIO;
+
+static inline void assignDefaultRosterPick(u8 slot, u8 team) {
+    ASSIGN_DEFAULT_ROSTER_PICK(slot, team);
 }
 
 void fn_2_A1A0(u8 slot, u8 team) {
-    assignDefaultRosterPick(slot, team);
+    ASSIGN_DEFAULT_ROSTER_PICK(slot, team);
 }
+#undef ASSIGN_DEFAULT_ROSTER_PICK
 
 // .text:0x0000A288 size:0x284
 void fn_2_A288(void) {
