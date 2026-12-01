@@ -76,7 +76,8 @@ typedef struct Menus1254State {
 extern Menus1254State lbl_2_bss_F468;
 
 typedef struct MenusSystemState {
-    u8 _pad0[0xCF5F];
+    u8 _pad0[0xCF5D];
+    u8 captainPickerOpen[2]; /* 0xCF5D */
     u8 mode;
 } MenusSystemState;
 extern MenusSystemState lbl_803297E0;
@@ -91,6 +92,8 @@ typedef struct MenusGridState {
     s8 slots[0x24];  /* 0x28 per grid cell (lbl_800FDE84): controller index that picked it, or -1 (fn_800506E8) */
     u8 _pad4C[0x28];
     u8 unk74[4];     /* 0x74 per controller index: 1 for the second side's pad when one pad drives both sides */
+    u8 _pad78[7];
+    s8 randomTimer[4]; /* 0x7F as in Gap800506E8State */
 } MenusGridState;
 extern MenusGridState lbl_803C6028;
 extern u8 lbl_800FDE84[36]; /* exhibition select-grid cells: base charID per cell, 0xFF = empty */

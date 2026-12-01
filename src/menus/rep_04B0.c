@@ -1,6 +1,9 @@
 #include "menus/rep_04B0.h"
 #include "menus/rep_0438.h"
 #include "Dolphin/pad.h"
+#include "musyx/musyx.h"
+#include "menus/gap_71EC4.h"
+extern void fn_800625A4(s32 index, s32 command);
 #include "menus/gap_1254.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/rep_08E8.h"
@@ -165,12 +168,12 @@ s32 fn_2_15104(s32 previous, s32 current, u8 index, u8 value) {
 }
 
 // .text:0x000151BC size:0x450
-void fn_2_151BC(void) {
+void fn_2_151BC(u8 side) {
     return;
 }
 
 // .text:0x0001560C size:0x484
-void fn_2_1560C(void) {
+void fn_2_1560C(u8 side) {
     return;
 }
 
@@ -187,8 +190,54 @@ void fn_2_15A90(s32* value, u8 index, s32 maximum) {
 }
 
 // .text:0x00015AFC size:0x384
-void fn_2_15AFC(void) {
-    return;
+void fn_2_15AFC(s32 pad, u16 buttons, u16 pressed, u16 held) {
+    s8 controllers[2];
+    s32 character;
+    s32 i;
+    if (lbl_8034E9A0.controllerIndices[pad] == -1) return;
+
+    if (lbl_803297E0.captainPickerOpen[lbl_803C66B0.padSide[pad]]) {
+        if (g_d_GameSettings._10 == 0 && lbl_803C66B0.padSide[0] == 1) {
+            controllers[lbl_803C66B0.padSide[pad]] = lbl_803C66B0.padSide[0];
+        } else {
+            controllers[lbl_803C66B0.padSide[pad]] = lbl_8034E9A0.controllerIndices[lbl_803C66B0.padSide[pad]];
+        }
+        if ((u32)lbl_803C6028.randomTimer[controllers[lbl_803C66B0.padSide[pad]]] >> 31) {
+            if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+                character = fn_8004E62C(controllers[lbl_803C66B0.padSide[pad]], buttons, pressed, held);
+                for (i = 0; i < 12; i++) {
+                    if (lbl_800FE5D4[i] == character) {
+                        character = i;
+                        break;
+                    }
+                }
+                lbl_2_bss_F410.selections[lbl_803C66B0.padSide[pad]] = character;
+                fn_800625A4(lbl_803C66B0.padSide[pad], 3);
+            } else {
+                lbl_2_bss_F410.selections[0] = challengeCaptainIndex(fn_8004D57C(buttons, pressed, held));
+                fn_2_12238();
+                lbl_803CBBC4.unk0 = 3;
+            }
+            lbl_803297E0.captainPickerOpen[lbl_803C66B0.padSide[pad]] = 0;
+        }
+    } else if (lbl_803297E0.captainPickerOpen[lbl_803C66B0.padSide[pad]] == 0) {
+        if (pressed & PAD_BUTTON_A) {
+            if ((u8)fn_2_35D0(lbl_803C66B0.padSide[pad]) == 0) fn_2_1560C(lbl_803C66B0.padSide[pad]);
+        } else if (pressed & PAD_BUTTON_B) {
+            if ((u8)fn_2_35D0(lbl_803C66B0.padSide[pad]) == 0) fn_2_151BC(lbl_803C66B0.padSide[pad]);
+        } else if (pressed & PAD_TRIGGER_R) {
+            if ((u8)fn_2_35D0(lbl_803C66B0.padSide[pad]) == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+                lbl_803297E0.captainPickerOpen[lbl_803C66B0.padSide[pad]] = 1;
+            }
+        } else if (pressed & PAD_TRIGGER_Z) {
+            if ((u8)fn_2_35D0(lbl_803C66B0.padSide[pad]) == 0 && lbl_2_bss_100B8.actionFlags[lbl_803C66B0.padSide[pad]] == 0) {
+                lbl_2_bss_F468.flags45[lbl_803C66B0.padSide[pad]] = 1;
+                lbl_2_bss_F468.unk4B[lbl_803C66B0.padSide[pad]] = 1;
+                lbl_2_bss_F468.unk47[lbl_803C66B0.padSide[pad]] = 0;
+                sndFXStartEx(0x1BF, lbl_800EFBA4.unk8, 0x3F, 0);
+            }
+        }
+    }
 }
 
 // .text:0x00015E80 size:0x59C
