@@ -426,8 +426,48 @@ void fn_3_70AEC(void) {
 }
 
 // .text:0x00070B94 size:0x360 mapped:0x806AFC28
+extern s16 lbl_3_data_5F7C[];
+extern f32 lbl_3_data_5E98[];
+
+static inline f32 scaleBounceFrames(f32 frames, f32 scale) {
+    return frames * scale;
+}
+
 void fn_3_70B94(void) {
-    return;
+    f32 t;
+    if (g_Pitcher.starPitchType == 9 || g_Pitcher.starPitchType == 10) {
+        if (g_Pitcher.eggBallBounceNumber == 0) {
+            t = (f32)g_Ball.pitchHangtimeCounter - (f32)g_Pitcher.frameWhenUnhittable * lbl_3_rodata_1250;
+            g_Pitcher.pitchY_parabolicAdjustment = g_Pitcher.verticalOffsetParabolaMidpoint -
+                (t * (g_Pitcher.verticalGlobalParabolicVelo * t)) / 10000.0f;
+        } else if (g_Pitcher.eggBallBounceNumber == 1 || g_Pitcher.eggBallBounceNumber == 2) {
+            if (g_Pitcher.framesSinceFirstEggBounce == 1) {
+                if (g_Pitcher.eggBallBounceNumber == 1) {
+                    g_Pitcher.ballBouncePeakZ = (s16)scaleBounceFrames((f32)fn_3_70768(&t, FALSE, g_Pitcher.eggBallBounceZLoc), 0.5f);
+                    g_Pitcher.verticalGlobalParabolicVelo = ((s32 (*)(s32, s32, s32, s32, s32))LERPToNewRange_Float)(g_Pitcher.pitchSpeed,
+                        lbl_3_data_5F7C[4], lbl_3_data_5F7C[5], lbl_3_data_5F7C[6], lbl_3_data_5F7C[7]);
+                    t = g_Pitcher.ballBouncePeakZ;
+                    g_Pitcher.verticalOffsetParabolaMidpoint = (t * (g_Pitcher.verticalGlobalParabolicVelo * t)) / 10000.0f;
+                } else {
+                    g_Pitcher.ballBouncePeakZ = g_Pitcher.framesUntilBallReachesBatterZ;
+                    g_Pitcher.verticalOffsetParabolaMidpoint = 0.3f + lbl_3_data_5E98[4];
+                    t = (f32)g_Pitcher.ballBouncePeakZ;
+                    g_Pitcher.verticalGlobalParabolicVelo = (10000.0f * g_Pitcher.verticalOffsetParabolaMidpoint) / (t * t);
+                }
+            }
+            t = (f32)g_Pitcher.framesSinceFirstEggBounce - (f32)g_Pitcher.ballBouncePeakZ;
+            g_Pitcher.pitchY_parabolicAdjustment = g_Pitcher.verticalOffsetParabolaMidpoint -
+                (t * (g_Pitcher.verticalGlobalParabolicVelo * t)) / 10000.0f;
+        } else {
+            g_Pitcher.pitchY_parabolicAdjustment = 0.0f;
+        }
+    } else if (g_Pitcher.cancelParabolicAdjustmentInd) {
+        g_Pitcher.pitchY_parabolicAdjustment = 0.0f;
+    } else {
+        t = (f32)g_Ball.pitchHangtimeCounter - (f32)g_Pitcher.frameWhenUnhittable * lbl_3_rodata_1250;
+        g_Pitcher.pitchY_parabolicAdjustment = g_Pitcher.verticalOffsetParabolaMidpoint -
+            (t * (g_Pitcher.verticalGlobalParabolicVelo * t)) / 10000.0f;
+    }
 }
 
 // .text:0x00070EF4 size:0x354 mapped:0x806AFF88
