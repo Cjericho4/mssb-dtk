@@ -6980,8 +6980,48 @@ void fn_3_4A124(void) {
 }
 
 // .text:0x0004A408 size:0x5A4 mapped:0x8068949C
-void fn_3_4A408(s32 fielderIdx, f32* x, f32* z) {
-    return;
+void fn_3_4A408(s32 idx, f32* x, f32* z) {
+    Fielder* f = &g_Fielders[idx];
+    if (g_Ball.AtBat_ContactResult == 0) {
+        s32 frame = g_Ball.framesUntilBallHitsGround + 30;
+        if (fielderFramesToReach(f, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z) < g_Ball.framesUntilBallHitsGround + 30) {
+            *x = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x;
+            *z = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
+        } else {
+            *x = g_Ball.physicsSubstruct.futureCoordsAndDist[g_Ball.framesUntilBallHitsGround + 60].pos.x;
+            *z = g_Ball.physicsSubstruct.futureCoordsAndDist[g_Ball.framesUntilBallHitsGround + 60].pos.z;
+        }
+        return;
+    }
+    if (fn_3_9CE0(f->pos[0], f->pos[2]) < 1.0f) {
+        if (idx != -1) {
+            setFielderReadyAction(idx, 0xC);
+        }
+        f->unk1D5 = 3;
+        return;
+    }
+    if (idx >= 6) {
+        f32 bx = g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.x;
+        f32 bz = g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.z;
+        f32 xSquare = bx * bx;
+        f32 zSquare = bz * bz;
+        f32 margin = 60.0f - dolsqrtf2(xSquare + zSquare);
+        if (margin > 0.0f) {
+            f32 dx = g_Ball.ballVelocityPercent.x * margin;
+            f32 dz = g_Ball.ballVelocityPercent.z * margin;
+            *x = dx + g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.x;
+            *z = dz + g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.z;
+            return;
+        }
+    }
+    if (fielderFramesToReach(f, g_Ball.physicsSubstruct.futureCoordsAndDist[30].pos.x,
+                             g_Ball.physicsSubstruct.futureCoordsAndDist[30].pos.z) < 30) {
+        *x = g_Ball.physicsSubstruct.futureCoordsAndDist[30].pos.x;
+        *z = g_Ball.physicsSubstruct.futureCoordsAndDist[30].pos.z;
+    } else {
+        *x = g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.x;
+        *z = g_Ball.physicsSubstruct.futureCoordsAndDist[60].pos.z;
+    }
 }
 
 // .text:0x0004A9AC size:0x77C mapped:0x80689A40
