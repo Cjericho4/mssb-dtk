@@ -485,9 +485,14 @@ typedef struct _InMemPitcherType {
     /*0x120*/ s16 currentStateFrameCounter;
     /*0x122*/ s16 frameWhenUnhittable;
     /*0x124*/ s16 _122;
-    /*0x126*/ s16 windupCountdownUntilBallReleased;
-    /*0x128*/ s16 pitchWindUpCountDown;
-    /*0x12A*/ s16 curvePitchWindupFrames;
+    union {
+        struct {
+            /*0x126*/ s16 windupCountdownUntilBallReleased;
+            /*0x128*/ s16 pitchWindUpCountDown;
+            /*0x12A*/ s16 curvePitchWindupFrames;
+        };
+        /*0x126*/ s16 windupFramesByPitchType[3];
+    };
     /*0x12C*/ s16 _12C;
     /*0x12E*/ s16 pickOffLoc; // 4noThrow/5Steal;
     /*0x130*/ s16 framesSinceAtBatEnded;
