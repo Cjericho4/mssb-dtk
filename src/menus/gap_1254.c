@@ -149,8 +149,28 @@ done:
 }
 
 // .text:0x000014F8 size:0x5C
+static inline s32 nextMenuRandom(void) {
+    lbl_803CB750 = lbl_803CB750 * 0x5D588B65 + 1;
+    return lbl_803CB750 >> 16;
+}
+
+/* Select an inclusive random roster index with either endpoint first. */
 s32 fn_2_14F8(s32 first, s32 second) {
-    return first;
+    s32 min;
+    s32 value;
+    s32 count;
+    if (first == second) return first;
+    if (first <= second) {
+        min = first;
+    } else {
+        min = second;
+        second = first;
+    }
+    value = nextMenuRandom();
+    count = second - min + 1;
+    value %= count;
+    value += min;
+    return value;
 }
 
 /* Advance and return the menu random-number generator state. */
