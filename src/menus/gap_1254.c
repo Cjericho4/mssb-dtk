@@ -1893,8 +1893,51 @@ void fn_2_B508(void) {
 }
 
 // .text:0x0000B66C size:0x2B4
+extern s8 lbl_2_bss_3E0[]; /* Opponent option flags; entries 0 through 2 are read here. */
+
+static inline s8 pickOpponentOption(void) {
+    s32 choice;
+
+    if (lbl_2_bss_3E0[0] != -1) {
+        do {
+            choice = fn_2_14F8(1, 2);
+        } while (lbl_2_bss_3E0[choice] == 0);
+        return choice;
+    }
+    return -1;
+}
+
+static inline void prepareRosterSlot(u8 slot, u8 side) {
+    if (lbl_803C6724.teams[side][slot] != -1 && lbl_803C6724.teams[side][slot] != MENUS_ROSTER_SLOT_EMPTY) {
+        inMemRoster[side][slot].stats.CharID = lbl_803C6724.teams[side][slot];
+        lbl_80354720[side][slot].unk0 = lbl_80354720[side][slot].unk1 = slot;
+    } else {
+        assignDefaultRosterPick(slot, side);
+    }
+    markSlotTaken(slot, side);
+}
+
 void fn_2_B66C(void) {
-    return;
+    s32 slot;
+    s8 choice;
+    fn_2_A6E0();
+    choice = pickOpponentOption();
+    if (choice != -1) {
+        switch (choice) {
+        case 0:
+            lbl_2_bss_F468.options[1] = 1;
+            break;
+        case 1:
+            lbl_2_bss_F468.options[1] = 2;
+            break;
+        }
+    } else {
+        lbl_2_bss_F468.options[1] = 3;
+    }
+    fn_2_ABC0(1);
+    for (slot = 0; slot < 9; slot++) {
+        prepareRosterSlot(slot, 1);
+    }
 }
 
 // .text:0x0000B920 size:0x670
@@ -1961,13 +2004,7 @@ void fn_2_C7DC(void) {
 
 // .text:0x0000CA60 size:0x25C
 void fn_2_CA60(u8 slot, u8 side) {
-    if (lbl_803C6724.teams[side][slot] != -1 && lbl_803C6724.teams[side][slot] != MENUS_ROSTER_SLOT_EMPTY) {
-        inMemRoster[side][slot].stats.CharID = lbl_803C6724.teams[side][slot];
-        lbl_80354720[side][slot].unk0 = lbl_80354720[side][slot].unk1 = slot;
-    } else {
-        assignDefaultRosterPick(slot, side);
-    }
-    markSlotTaken(slot, side);
+    prepareRosterSlot(slot, side);
 }
 
 /* Open the roster screen and run its follow-up initialization. */
