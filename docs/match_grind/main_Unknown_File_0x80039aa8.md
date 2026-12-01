@@ -1,6 +1,6 @@
 # main/Unknown/File_0x80039aa8
 
-Status: all functions 100% (2026-11-30), NOT flipped: blocked on the UITexture / lbl_802706FE symbol split (see Open questions). Stays NonMatching until symbols.txt is fixed.
+Status: complete (2026-12-01). Flipped to Matching after symbols.txt merged lbl_802706FE into UITexture (one 0x96000-byte buffer).
 
 Unit: 1.06% -> 96.23% (first pass) -> 100% code (second pass).  Sections: .text 100%, .data 100%, .sdata2 100%, .bss 16.9% (see Open questions: the target's label split of the 0x96000-byte UITexture buffer, not a real mismatch).
 
