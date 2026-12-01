@@ -13,11 +13,11 @@ diskReadRelated 92.9, setIndicatorSlotState 99.0) were not touched.
 | setIndicatorSlotState | pending | 99.04 |
 | fn_8003656C | pending | 98.84 |
 | maybeProcessUIUpdates | pending | 98.56 |
-| diskReadRelated | pending | 95.54 |
-| fn_80035750 | pending | 95.43 |
+| diskReadRelated | matched | 100 |
+| fn_80035750 | matched | 100 |
 | addGraphicsElementToScene | pending | 94.61 |
-| fn_80035A00 | pending | 91.30 |
-| fn_80035F20 | pending | 90.89 |
+| fn_80035A00 | matched | 100 |
+| fn_80035F20 | pending | 98.31 |
 | fn_8003664C | pending | 90.28 |
 | allocateGraphicsSlot | pending | 85.43 |
 
@@ -94,3 +94,21 @@ allocateGraphicsSlot 85.43: target stores each descriptor field right after load
   next: something makes the target assume desc may alias rec (an inline helper taking rec, or the tag search as an
   inline function).
 fn_80035A00, addGraphicsElementToScene, fn_80035F20: sweep incl. --perm, no gain.
+
+## [O2] session 2
+- fn_80035750 95.34 -> 100: the free-slot scan is a `static inline s8 findEmptyTextureContainerSlot(void)` (while(1) with the
+  i >= count exit returning -1; the s8 return gives the single extsb at the merge) -> 98.88; the tag store moved before the
+  three slot stores -> 99.91 (the remaining row in objdiff is the panic string reloc lbl_800E68A8+0x2c, bytes identical; the
+  report scores the function 100).
+- diskReadRelated 95.07 -> 100: same inline for the slot search (97.01); case 1 through `cur` with `buf = cur->buffer` read
+  once (98.37) and a `void **layout = &cur->layout` pointer kept for the fn_8000B9C8 argument (99.69); `cur` formed as
+  `cur = textureContainerSlots; cur += lbl_803CBC91;` (99.96 objdiff / 100 report). Losers: array-indexed stores with a
+  buf local 95.09, `((u32 *)buf)[i]` 94.38, `+` / index local / u8 cast spellings of cur 99.69, (s8) index 98.82.
+- fn_80035A00 91.24 -> 100: the tag store first (tag, buffer, textures, layout; all 24 orders measured, 99.29), and the
+  id-range test is unsigned, `(u32)id > 1` with a signed loop counter (u32 id makes the loop compare unsigned too).
+  A switch with case 0/1 96.85.
+- fn_80035F20 90.66 -> 98.31: the element offset computed first (`elem = (u8*)(elementIndex * 4 + 8)` then the lookup
+  through it; the plain nested expression 91.83, a separate offset/element local 87.73/90.66, a UIRecord* at the top 86.91);
+  n is u32 (target cmplw); the not-found exit falls into the found tail (no `return rec;` before `found:`, cnt is 0 there,
+  so the tail loop does nothing: same behaviour) -> 532 bytes. Remaining: callee-saved numbering (target handle r28 / slot
+  r29) and the volatile registers of the element lookup. sweep --perm: no gain.
