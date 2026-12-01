@@ -1325,9 +1325,55 @@ void fn_2_6784(void) {
     return;
 }
 
+static inline s8 otherRosterColour(s32 character) {
+    s32 family = -1;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 9; i++) {
+        for (j = 0; j < 5; j++) {
+            if (character == lbl_80108EDC[i][j]) {
+                family = i;
+                goto found;
+            }
+        }
+    }
+found:
+    if (family == -1) return family;
+    for (i = 0; i < 9; i++) {
+        s32 slotCharacter = inMemRoster[0][i].stats.CharID;
+        for (j = 0; j < 5; j++) {
+            if (slotCharacter == lbl_80108EDC[family][j] &&
+                slotCharacter != character) return family;
+        }
+    }
+    return -1;
+}
+
 // .text:0x00006884 size:0x270
 void fn_2_6884(void) {
-    return;
+    s32 slot;
+    s32 colour;
+    s8 family;
+    u8 character;
+
+    for (slot = 0; slot < 9; slot++) {
+        lbl_803C6724.teams[0][slot] = starMissionCompletionTracker.lineup[slot].charID;
+        lbl_803C6724.unk4A[0][slot] = 1;
+        lbl_80354720[0][slot].unk1 = starMissionCompletionTracker.lineup[slot].slot;
+        lbl_80354720[0][slot].unk0 = slot;
+        lbl_80354720[0][slot].unk2 = slot;
+        character = starMissionCompletionTracker.lineup[slot].charID;
+        lbl_8034E9A0.charTaken[character] = 1;
+        family = otherRosterColour(character);
+        if (family != -1) {
+            for (colour = 0; colour < 5; colour++) {
+                if (lbl_80108EDC[family][colour] != -1) {
+                    lbl_8034E9A0.charTaken[lbl_80108EDC[family][colour]] = 1;
+                }
+            }
+        }
+    }
 }
 
 // .text:0x00006AF4 size:0x248
@@ -1883,31 +1929,6 @@ done:
 }
 
 // .text:0x0000C484 size:0x214
-static inline s8 otherRosterColour(s32 character) {
-    s32 family = -1;
-    s32 i;
-    s32 j;
-
-    for (i = 0; i < 9; i++) {
-        for (j = 0; j < 5; j++) {
-            if (character == lbl_80108EDC[i][j]) {
-                family = i;
-                goto found;
-            }
-        }
-    }
-found:
-    if (family == -1) return family;
-    for (i = 0; i < 9; i++) {
-        s32 slotCharacter = inMemRoster[0][i].stats.CharID;
-        for (j = 0; j < 5; j++) {
-            if (slotCharacter == lbl_80108EDC[family][j] &&
-                slotCharacter != character) return family;
-        }
-    }
-    return -1;
-}
-
 void fn_2_C484(u8 side, s16 charID) {
     s32 character;
 
