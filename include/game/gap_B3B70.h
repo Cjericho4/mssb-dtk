@@ -18,7 +18,10 @@ typedef struct LineUpEntry {
     s8 unk0;
     s8 unk1;
     s8 unk2;
-    u8 _pad3;
+    union {
+        u8 _pad3;
+        s8 slotState; /* 0x03 initialized to 1 for an active slot or -1 for an empty slot */
+    };
 } LineUpEntry; /* size: 0x4 */
 extern LineUpEntry lbl_80354720[2][9];
 void fn_80011BE4(s32 slot);

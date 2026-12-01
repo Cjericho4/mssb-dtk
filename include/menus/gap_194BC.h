@@ -8,6 +8,10 @@
 typedef struct MenusControllerState {
     u8 _pad0[0x1F];
     u8 unk1F;
+    u8 _pad20[7];
+    u8 unk27;
+    u8 _pad28;
+    u8 unk29;
 } MenusControllerState;
 
 typedef struct MenusRuntimePreferences {

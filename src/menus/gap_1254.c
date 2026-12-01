@@ -187,14 +187,78 @@ u32 fn_2_1554(void) {
     return lbl_803CB750 = lbl_803CB750 * 0x5D588B65 + 1;
 }
 
+static inline void applyMainMenuMode(void) {
+    switch (lbl_2_bss_F410.unk0) {
+    case 0:
+        lbl_8034E9A0.unk4708 = 0;
+        g_d_GameSettings.GameModeSelected = GAME_TYPE_EXHIBITION_GAME;
+        break;
+    case 1:
+        lbl_8034E9A0.unk4708 = 1;
+        g_d_GameSettings.GameModeSelected = GAME_TYPE_CHALLENGE;
+        break;
+    case 3:
+        lbl_8034E9A0.unk4708 = 3;
+        g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
+        changeScene(4, 6);
+        break;
+    case 2:
+        lbl_8034E9A0.unk4708 = 2;
+        g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
+        changeScene(4, 6);
+        break;
+    case 4:
+        lbl_8034E9A0.unk4708 = 4;
+        g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
+        g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
+        g_d_GameSettings.miniGameStadiumIndicator = 2;
+        changeScene(4, 6);
+        break;
+    case 6: lbl_8034E9A0.unk4708 = 6; break;
+    case 5: lbl_8034E9A0.unk4708 = 5; break;
+    }
+    lbl_803CBBCC->state = 5;
+    fn_800625A4(0, 0x58);
+}
+
+static inline void readMainMenuInput(void) {
+    MenusPlayerInput in;
+
+    memset(&in, 0, sizeof(in));
+    in.unk0 = lbl_8034E9A0.input[0].unk0;
+    in.unk2 = lbl_8034E9A0.input[0].unk2;
+    in.buttons = lbl_8034E9A0.input[0].buttons;
+    if (lbl_803C66B0.unk55 != 0) return;
+
+    if (in.unk2 & PAD_BUTTON_A) {
+        applyMainMenuMode();
+        lbl_80366158.unk27 = 0;
+        sndFXStartEx(0x1B8, lbl_800EFBA4.confirmVolume, 0x3F, 0);
+    } else if (in.unk2 & PAD_BUTTON_B) {
+        lbl_80366158.unk29 = 2;
+        lbl_8034E9A0.unk472A = 0;
+        lbl_803CBBCC->state = 6;
+        sndFXStartEx(0x1B9, lbl_800EFBA4.alertVolume, 0x3F, 0);
+    } else if ((in.buttons & PAD_BUTTON_UP) || (in.buttons & PAD_BUTTON_DOWN)) {
+        lbl_2_bss_F410.previousMainMode = lbl_2_bss_F410.mainMode;
+        if (lbl_8034E9A0.input[0].buttons & PAD_BUTTON_UP) {
+            if (--lbl_2_bss_F410.mainMode < 0) lbl_2_bss_F410.mainMode = 6;
+        } else if (lbl_8034E9A0.input[0].buttons & PAD_BUTTON_DOWN) {
+            if (++lbl_2_bss_F410.mainMode == 7) lbl_2_bss_F410.mainMode = 0;
+        }
+        fn_800625A4(0, 0x56);
+        sndFXStartEx(0x1B7, lbl_800EFBA4.menuVolume, 0x3F, 0);
+    }
+}
+
 // .text:0x00001578 size:0x288
 void fn_2_1578(void) {
-    return;
+    readMainMenuInput();
 }
 
 // .text:0x00001800 size:0x288
 void fn_2_1800(void) {
-    return;
+    readMainMenuInput();
 }
 
 /* Build the controller list with controller 0 first, padding disconnected slots with -1. */
@@ -278,37 +342,7 @@ void fn_2_1DC4(void) {
 // .text:0x00001DC8 size:0x168
 /* Apply the chosen main-menu game mode and request the next scene. */
 void fn_2_1DC8(void) {
-    switch (lbl_2_bss_F410.unk0) {
-    case 0:
-        lbl_8034E9A0.unk4708 = 0;
-        g_d_GameSettings.GameModeSelected = GAME_TYPE_EXHIBITION_GAME;
-        break;
-    case 1:
-        lbl_8034E9A0.unk4708 = 1;
-        g_d_GameSettings.GameModeSelected = GAME_TYPE_CHALLENGE;
-        break;
-    case 3:
-        lbl_8034E9A0.unk4708 = 3;
-        g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
-        changeScene(4, 6);
-        break;
-    case 2:
-        lbl_8034E9A0.unk4708 = 2;
-        g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-        changeScene(4, 6);
-        break;
-    case 4:
-        lbl_8034E9A0.unk4708 = 4;
-        g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
-        g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
-        g_d_GameSettings.miniGameStadiumIndicator = 2;
-        changeScene(4, 6);
-        break;
-    case 6: lbl_8034E9A0.unk4708 = 6; break;
-    case 5: lbl_8034E9A0.unk4708 = 5; break;
-    }
-    lbl_803CBBCC->state = 5;
-    fn_800625A4(0, 0x58);
+    applyMainMenuMode();
 }
 
 // .text:0x00001F30 size:0x8B0
@@ -2031,7 +2065,30 @@ void fn_2_AEE8(void) {
 
 // .text:0x0000B324 size:0x1E4
 void fn_2_B324(void) {
-    return;
+    s32 slot;
+
+    for (slot = 0; slot < 9; slot++) {
+        lbl_80354720[0][slot].unk0 = lbl_80354720[1][slot].unk0 = slot;
+        lbl_80353B98[0][slot].unk0 = lbl_80353B98[1][slot].unk0 = slot;
+        lbl_80354720[0][slot].unk1 = lbl_80354720[1][slot].unk1 = slot;
+        lbl_80353B98[0][slot].unk1 = lbl_80353B98[1][slot].unk1 = slot;
+        lbl_80354720[0][slot].unk2 = lbl_80354720[1][slot].unk2 = slot;
+        lbl_80353B98[0][slot].unk2 = lbl_80353B98[1][slot].unk2 = slot;
+        lbl_80354720[0][slot].slotState = lbl_80354720[1][slot].slotState = 1;
+        inMemRoster[0][slot].stats.CharID = lbl_8034E9A0.players[0] + slot;
+        inMemRoster[1][slot].stats.CharID = lbl_8034E9A0.players[1] + slot;
+    }
+    for (; slot < 9; slot++) {
+        lbl_80354720[0][slot].unk0 = lbl_80354720[1][slot].unk0 = slot;
+        lbl_80353B98[0][slot].unk0 = lbl_80353B98[1][slot].unk0 = slot;
+        lbl_80354720[0][slot].unk1 = lbl_80354720[1][slot].unk1 = -1;
+        lbl_80353B98[0][slot].unk1 = lbl_80353B98[1][slot].unk1 = -1;
+        lbl_80354720[0][slot].unk2 = lbl_80354720[1][slot].unk2 = -1;
+        lbl_80353B98[0][slot].unk2 = lbl_80353B98[1][slot].unk2 = -1;
+        lbl_80354720[0][slot].slotState = lbl_80354720[1][slot].slotState = -1;
+        inMemRoster[0][slot].stats.CharID = 0;
+        inMemRoster[1][slot].stats.CharID = 0;
+    }
 }
 
 // .text:0x0000B508 size:0x164
