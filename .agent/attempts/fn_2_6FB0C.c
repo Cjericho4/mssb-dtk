@@ -1,28 +1,24 @@
-/* Candidate: shared animation configuration pointer reduces the diff to 41 lines. */
+/* Five source forms tried. Nine register assignments differ in the activation prologue. */
+static inline void setMenuContactAnimation(s32 index, Rep0B08AnimationConfig* configs) {
+    Rep0B08Obj* active = &lbl_2_bss_1A8248->rep0B08Objects[index];
+    if (lbl_2_bss_1A824C->animations[active->index] != 1) {
+        fn_2_8CD58(active->index, configs[1].animation, configs[1].flag, 1, configs[1].time, 0, 0);
+        lbl_2_bss_1A824C->animations[active->index] = 1;
+    }
+}
+
 void fn_2_6FB0C(Rep0B08Obj* obj) {
     Rep0B08AnimationConfig* configs = lbl_2_data_3C84;
     s32 index = obj->index;
     s32 leader = lbl_2_bss_1A8248->rep0B08Objects[0].index;
-    setMenuObjectActive(index, 1);
-    {
-        Rep0B08Obj* active = &lbl_2_bss_1A8248->rep0B08Objects[obj->index];
-        if (lbl_2_bss_1A824C->animations[active->index] != 1) {
-            fn_2_8CD58(active->index, configs[1].animation, configs[1].flag, 1, configs[1].time, 0, 0);
-            lbl_2_bss_1A824C->animations[active->index] = 1;
-        }
-    }
+    setMenuObjectActive(obj->index, 1);
+    setMenuContactAnimation(obj->index, configs);
     obj->unk34 = obj->angle;
     if (index >= 2 && index <= 6) {
         s32 action = lbl_2_bss_1A8248->rep0B08Objects[0].unkCD;
         s32 partner = lbl_2_bss_1A8248->rep0B08Objects[0].unkCC;
         if (action == 1 && partner == index) {
-            {
-                Rep0B08Obj* active = &lbl_2_bss_1A8248->rep0B08Objects[index];
-                if (lbl_2_bss_1A824C->animations[active->index] != 1) {
-                    fn_2_8CD58(active->index, configs[1].animation, configs[1].flag, 1, configs[1].time, 0, 0);
-                    lbl_2_bss_1A824C->animations[active->index] = 1;
-                }
-            }
+            setMenuContactAnimation(index, configs);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->state = 2;
@@ -31,13 +27,7 @@ void fn_2_6FB0C(Rep0B08Obj* obj) {
     }
     if ((u8)menuObjectsTouch(index, leader)) {
         if (index == 1) {
-            {
-                Rep0B08Obj* active = &lbl_2_bss_1A8248->rep0B08Objects[index];
-                if (lbl_2_bss_1A824C->animations[active->index] != 1) {
-                    fn_2_8CD58(active->index, configs[1].animation, configs[1].flag, 1, configs[1].time, 0, 0);
-                    lbl_2_bss_1A824C->animations[active->index] = 1;
-                }
-            }
+            setMenuContactAnimation(index, configs);
             obj->unkC4 = 2;
             obj->unkCB = 0;
             obj->state = 2;

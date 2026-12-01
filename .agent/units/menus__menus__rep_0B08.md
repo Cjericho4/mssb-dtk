@@ -13,4 +13,4 @@ The menu uses a stricter overlap test for contact than its nearby-object search.
 - `fn_2_6F88C`, `fn_2_6EA74`, `fn_2_6DB30`, `fn_2_6DE54`, and `fn_2_6ED30` respond to an assigned contact or test a leader against the active actor. They use different arrival states and timers. The last function rolls a 10 percent chance of waiting 60 to 239 ticks at a waypoint.
 - `fn_2_6FE6C` and `fn_2_70110` check actors one through six. A facing reaction at +0x1978F1 depends on the contacted actor's variant and relative heading. The angle threshold is 90 degrees.
 - `fn_2_6C348`, `fn_2_6C5E0`, and `fn_2_71C6C` reuse the same destination setter. The first two use the ninth ready flag to choose a route.
-- The candidate for `fn_2_6FB0C` is in `.agent/attempts/`. Keeping the animation configuration pointer live across three calls reduced the difference to 41 lines. It is outside the build.
+- The candidate for `fn_2_6FB0C` is in `.agent/attempts/`. Keeping the animation configuration pointer live across three calls reduced the difference to nine register assignments in the object-activation prologue after five attempts. It is outside the build.
