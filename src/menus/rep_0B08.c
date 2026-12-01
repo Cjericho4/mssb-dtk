@@ -2,6 +2,7 @@
 #include "menus/rep_10C0.h"
 #include "menus/rep_0F60.h"
 #include "menus/gap_0.h"
+#include "menus/gap_92394.h"
 #include "UnknownHeaders.h"
 #include "string.h"
 
@@ -17,6 +18,7 @@ extern f32 lbl_2_data_3F0C[];
 extern f32 lbl_2_data_3F2C[];
 extern f32 lbl_2_data_3F5C;
 extern s32 lbl_2_data_3C5C[];
+extern s16* lbl_2_data_3C2C[];
 extern s32 lbl_2_data_3C40[];
 #include "math.h"
 #include "menus/rep_08E8.h"
@@ -321,6 +323,24 @@ BOOL fn_2_68B54(s32 firstIndex, s32 secondIndex) {
     } else {
         a = lbl_2_data_3F0C[firstIndex];
         b = lbl_2_data_3EF4[lbl_2_bss_1A8248->unk441C] + lbl_2_data_3F2C[lbl_2_bss_1A8248->unk441C];
+    }
+    if (distance < a + b && first->unkC0 != 0 && second->unkC0 != 0) return TRUE;
+    return FALSE;
+}
+
+/* Contact radius excludes the extra margin used by menuObjectsOverlap. */
+static inline BOOL menuObjectsTouch(s32 firstIndex, s32 secondIndex) {
+    Rep0B08Obj* first = &lbl_2_bss_1A8248->rep0B08Objects[firstIndex];
+    Rep0B08Obj* second = &lbl_2_bss_1A8248->rep0B08Objects[secondIndex];
+    f32 a;
+    f32 b;
+    f32 distance = PSVECDistance(&first->position, &second->position);
+    if (firstIndex == 0) {
+        a = lbl_2_data_3EF4[lbl_2_bss_1A8248->unk441C];
+        b = lbl_2_data_3F0C[secondIndex];
+    } else {
+        a = lbl_2_data_3F0C[firstIndex];
+        b = lbl_2_data_3EF4[lbl_2_bss_1A8248->unk441C];
     }
     if (distance < a + b && first->unkC0 != 0 && second->unkC0 != 0) return TRUE;
     return FALSE;
@@ -990,13 +1010,52 @@ void fn_2_6C2E8(Rep0B08Obj* obj) {
 }
 
 // .text:0x0006C348 size:0x298
-void fn_2_6C348(void) {
-    return;
+void fn_2_6C348(Rep0B08Obj* obj) {
+    s32 index = obj->index;
+    fn_2_69E1C(index);
+    if (obj->unk50 <= 0.0f) {
+        if (lbl_2_bss_1A8248->readyFlags[8] == 1) {
+            obj->unkBA = 4;
+            obj->unkC4 = 1;
+            obj->state = 3;
+        } else {
+            memcpy(&obj->destination, &lbl_2_data_2EA4[42], sizeof(Vec));
+            setMenuDestination(index, 0.2f + obj->destination.x, 0.5f + obj->destination.z);
+            menuChangeAnimation(index, 0);
+            obj->state = 2;
+        }
+    }
 }
 
 // .text:0x0006C5E0 size:0x358
-void fn_2_6C5E0(void) {
-    return;
+void fn_2_6C5E0(Rep0B08Obj* obj) {
+    s32 index = obj->index;
+    s32 first;
+    Vec marker;
+    setMenuObjectActive(obj->index, 1);
+    obj->unkBA = 11;
+    if (lbl_2_bss_1A8248->readyFlags[8] == 1) {
+        memcpy(&obj->destination, &lbl_2_data_2EA4[40], sizeof(Vec));
+        first = 1;
+    } else if (obj->position.x > lbl_2_data_2EA4[40].x && obj->position.z > lbl_2_data_2EA4[40].z) {
+        memcpy(&obj->destination, &lbl_2_data_2EA4[42], sizeof(Vec));
+        first = 0;
+    } else {
+        memcpy(&obj->destination, &lbl_2_data_2EA4[40], sizeof(Vec));
+        first = 1;
+    }
+    setMenuDestination(index, obj->destination.x, obj->destination.z);
+    menuChangeAnimation(index, 0);
+    if (lbl_2_bss_1A824C->unk197843 == 0) {
+        marker.x = 2.0f * obj->position.x;
+        marker.y = 2.0f * (0.3f + obj->position.y);
+        marker.z = 2.0f * obj->position.z;
+        fn_2_9033C(28, &marker, 0.0f);
+        fn_2_92654(28, 10);
+        fn_2_8F73C(28, 1);
+    }
+    if (first == 1) obj->state = 1;
+    else obj->state = 2;
 }
 
 // .text:0x0006C938 size:0x38
@@ -1233,13 +1292,90 @@ void fn_2_6D968(Rep0B08Obj* obj) {
 }
 
 // .text:0x0006DB30 size:0x324
-void fn_2_6DB30(void) {
-    return;
+void fn_2_6DB30(Rep0B08Obj* obj) {
+    s32 index = obj->index;
+    s32 leader = lbl_2_bss_1A8248->rep0B08Objects[0].index;
+    fn_2_69E1C(index);
+    if (index >= 2 && index <= 6) {
+        s32 action, partner;
+        /* Retail explicitly retains index 2 before testing the assigned contact. */
+        if (index == 2) index = 2;
+        action = lbl_2_bss_1A8248->rep0B08Objects[0].unkCD;
+        partner = lbl_2_bss_1A8248->rep0B08Objects[0].unkCC;
+        if (action == 1 && partner == index) {
+            menuChangeAnimation(index, 1);
+            obj->unkC4 = 2;
+            obj->unkCB = 0;
+            obj->state = 4;
+            return;
+        }
+    }
+    if ((u8)menuObjectsTouch(index, leader)) {
+        if (index == 1) {
+            menuChangeAnimation(index, 1);
+            obj->unkC4 = 2;
+            obj->unkCB = 0;
+            obj->state = 4;
+            return;
+        } else if (index >= 2 && index <= 6) {
+            if (lbl_2_bss_1A8248->rep0B08Objects[index].unkB2 == *lbl_2_data_3C2C[index - 2]) {
+                obj->unkCB = 0;
+                obj->countdown = 120;
+                obj->contactState = 0;
+            } else {
+                obj->unkCB = 0;
+                obj->contactState = -1;
+                obj->state = 0;
+            }
+        }
+    } else {
+        obj->unkCB = -1;
+    }
+    if (obj->countdown-- == 0) obj->state = 0;
 }
 
 // .text:0x0006DE54 size:0x37C
-void fn_2_6DE54(void) {
-    return;
+void fn_2_6DE54(Rep0B08Obj* obj) {
+    s32 index = obj->index;
+    s32 leader = lbl_2_bss_1A8248->rep0B08Objects[0].index;
+    fn_2_69E1C(index);
+    if (index >= 2 && index <= 6) {
+        s32 action, partner;
+        action = lbl_2_bss_1A8248->rep0B08Objects[0].unkCD;
+        partner = lbl_2_bss_1A8248->rep0B08Objects[0].unkCC;
+        if (action == 1 && partner == index) {
+            menuChangeAnimation(index, 1);
+            obj->unkC4 = 2;
+            obj->unkCB = 0;
+            obj->state = 4;
+            return;
+        }
+    }
+    if ((u8)menuObjectsTouch(index, leader)) {
+        if (index == 1) {
+            menuChangeAnimation(index, 1);
+            obj->unkC4 = 2;
+            obj->unkCB = 0;
+            obj->state = 3;
+            return;
+        } else if (index >= 2 && index <= 6) {
+            obj->unkCB = 0;
+            obj->contactState = -1;
+            obj->state = 0;
+        }
+    } else {
+        obj->unkCB = -1;
+    }
+    if (obj->unk50 <= 0.0f) {
+        obj->unkAE = obj->unkB2;
+        obj->unkB2 = obj->unkB0;
+        obj->countdown = 120;
+        menuChangeAnimation(index, 1);
+        obj->unkBA = 9;
+        obj->unk50 = 0.0f;
+        obj->unk38 = 0.0f;
+        obj->state = 2;
+    }
 }
 
 // .text:0x0006E1D0 size:0x678
@@ -1282,13 +1418,80 @@ void fn_2_6E88C(Rep0B08Obj* obj) {
 }
 
 // .text:0x0006EA74 size:0x2BC
-void fn_2_6EA74(void) {
-    return;
+void fn_2_6EA74(Rep0B08Obj* obj) {
+    s32 index = obj->index;
+    s32 leader = lbl_2_bss_1A8248->rep0B08Objects[0].index;
+    if (index >= 2 && index <= 6) {
+        s32 partner = lbl_2_bss_1A8248->rep0B08Objects[0].unkCC;
+        s32 action = lbl_2_bss_1A8248->rep0B08Objects[0].unkCD;
+        if (action == 1 && partner == index) {
+            menuChangeAnimation(index, 1);
+            obj->unkC4 = 2;
+            obj->unkCB = 0;
+            obj->state = 3;
+            return;
+        }
+    }
+    if ((u8)menuObjectsTouch(index, leader)) {
+        if (index == 1 && lbl_2_bss_1A8248->unk44F3 == 0) {
+            menuChangeAnimation(index, 1);
+            obj->unkC4 = 2;
+            obj->unkCB = 0;
+            obj->state = 3;
+            return;
+        } else if (index >= 2 && index <= 6) {
+            obj->unkCB = 0;
+        } else {
+            obj->unkCB = -1;
+        }
+    } else {
+        obj->unkCB = -1;
+    }
+    if (obj->countdown-- == 0) obj->state = 0;
 }
 
 // .text:0x0006ED30 size:0x3D4
-void fn_2_6ED30(void) {
-    return;
+void fn_2_6ED30(Rep0B08Obj* obj) {
+    s32 index = obj->index;
+    s32 leader = lbl_2_bss_1A8248->rep0B08Objects[0].index;
+    fn_2_69E1C(index);
+    if (index >= 2 && index <= 6) {
+        s32 action = lbl_2_bss_1A8248->rep0B08Objects[0].unkCD;
+        s32 partner = lbl_2_bss_1A8248->rep0B08Objects[0].unkCC;
+        if (action == 1 && partner == index) {
+            menuChangeAnimation(index, 1);
+            obj->unkC4 = 2;
+            obj->unkCB = 0;
+            obj->state = 3;
+            return;
+        }
+    }
+    if ((u8)menuObjectsTouch(index, leader)) {
+        if (index == 1 && lbl_2_bss_1A8248->unk44F3 == 0) {
+            menuChangeAnimation(index, 1);
+            obj->unkC4 = 2;
+            obj->unkCB = 0;
+            obj->state = 3;
+            return;
+        } else if (index >= 2 && index <= 6) {
+            obj->unkCB = 0;
+        } else {
+            obj->unkCB = -1;
+        }
+    } else {
+        obj->unkCB = -1;
+    }
+    if (obj->unk50 <= 0.0f) {
+        obj->unkAE = obj->unkB2;
+        obj->unkB2 = obj->unkB0;
+        if (rand() % 100 < 10) {
+            menuChangeAnimation(index, 1);
+            obj->countdown = rand() % 180 + 60;
+            obj->state = 2;
+        } else {
+            obj->state = 0;
+        }
+    }
 }
 
 // .text:0x0006F104 size:0x5F0
@@ -1324,8 +1527,32 @@ void fn_2_6F78C(Rep0B08Obj* obj) {
 }
 
 // .text:0x0006F88C size:0x280
-void fn_2_6F88C(void) {
-    return;
+void fn_2_6F88C(Rep0B08Obj* obj) {
+    s32 index = obj->index;
+    s32 leader = lbl_2_bss_1A8248->rep0B08Objects[0].index;
+    if (index >= 2 && index <= 6) {
+        s32 partner = lbl_2_bss_1A8248->rep0B08Objects[0].unkCC;
+        s32 action = lbl_2_bss_1A8248->rep0B08Objects[0].unkCD;
+        if (action == 1 && partner == index) {
+            menuChangeAnimation(index, 1);
+            obj->unkC4 = 2;
+            obj->unkCB = 0;
+            obj->state = 2;
+            return;
+        }
+    }
+    if ((u8)menuObjectsTouch(index, leader)) {
+        if (index == 1) {
+            menuChangeAnimation(index, 1);
+            obj->unkC4 = 2;
+            obj->unkCB = 0;
+            obj->state = 2;
+        } else if (index >= 2 && index <= 6) {
+            obj->unkCB = 0;
+        }
+    } else {
+        obj->unkCB = -1;
+    }
 }
 
 // .text:0x0006FB0C size:0x328
@@ -1338,14 +1565,78 @@ void fn_2_6FE34(Rep0B08Obj* obj) {
     lbl_2_data_2A210[obj->state](obj);
 }
 
+static inline void setMenuFacingReaction(Rep0B08Obj* obj, s32 index) {
+    if (obj->unkCD == 1) {
+        Rep0B08Obj* target = &lbl_2_bss_1A8248->rep0B08Objects[(s8)obj->unkCE];
+        Rep0B08Obj* actor = &lbl_2_bss_1A8248->rep0B08Objects[index];
+        f32 bearing = (f32)atan2(-(actor->position.x - target->position.x), -(actor->position.z - target->position.z));
+        f32 difference = fn_2_4A18C(target->angle) - bearing;
+        if (target->variant == 7 && (obj->state == 0 || obj->state == 1)) {
+            if ((f32)fabs(difference) < 1.5707964f) lbl_2_bss_1A824C->facingReaction = 0;
+            else lbl_2_bss_1A824C->facingReaction = 2;
+        } else {
+            lbl_2_bss_1A824C->facingReaction = 1;
+        }
+    }
+}
+
 // .text:0x0006FE6C size:0x2A4
-void fn_2_6FE6C(void) {
-    return;
+void fn_2_6FE6C(Rep0B08Obj* obj) {
+    s32 index = obj->index;
+    s32 other;
+    setMenuFacingReaction(obj, index);
+    for (other = 1; other < 7; other++) {
+        s32 touching = (u8)menuObjectsTouch(index, other);
+        if (touching && other == 1 && lbl_2_bss_1A8248->unk44F3 == 0) {
+            Rep0B08Obj* actor;
+            obj->unkC4 = 2;
+            obj->unkCB = other;
+            actor = &lbl_2_bss_1A8248->rep0B08Objects[index];
+            actor->variant = 3;
+            actor->state = 0;
+            return;
+        }
+        if (touching && other >= 2 && other <= 6) {
+            Rep0B08Obj* actor;
+            obj->unkCB = other;
+            actor = &lbl_2_bss_1A8248->rep0B08Objects[index];
+            actor->variant = 4;
+            actor->state = 0;
+            return;
+        }
+        obj->unkCB = -1;
+    }
 }
 
 // .text:0x00070110 size:0x34C
-void fn_2_70110(void) {
-    return;
+void fn_2_70110(Rep0B08Obj* obj) {
+    s32 index = obj->index;
+    s32 other;
+    setMenuObjectActive(obj->index, 1);
+    menuChangeAnimation(obj->index, 1);
+    setMenuFacingReaction(obj, index);
+    for (other = 1; other < 7; other++) {
+        s32 touching = (u8)menuObjectsTouch(index, other);
+        if (touching && other == 1 && lbl_2_bss_1A8248->unk44F3 == 0) {
+            Rep0B08Obj* actor;
+            obj->unkC4 = 2;
+            obj->unkCB = other;
+            actor = &lbl_2_bss_1A8248->rep0B08Objects[index];
+            actor->variant = 3;
+            actor->state = 0;
+            return;
+        }
+        if (touching && other >= 2 && other <= 6) {
+            Rep0B08Obj* actor;
+            obj->unkCB = other;
+            actor = &lbl_2_bss_1A8248->rep0B08Objects[index];
+            actor->variant = 4;
+            actor->state = 0;
+            return;
+        }
+        obj->unkCB = -1;
+    }
+    obj->state = 1;
 }
 
 // .text:0x0007045C size:0x38
@@ -1421,6 +1712,12 @@ void fn_2_71B80(Rep0B08Obj* obj) {
 }
 
 // .text:0x00071C6C size:0x258
-void fn_2_71C6C(void) {
-    return;
+void fn_2_71C6C(Rep0B08Obj* obj) {
+    s32 index = obj->index;
+    setMenuObjectActive(obj->index, 1);
+    memcpy(&obj->destination, &lbl_2_data_2EA4[lbl_2_bss_1A8248->rep0B08Objects[0].unkB0], sizeof(Vec));
+    setMenuDestination(index, obj->destination.x, obj->destination.z);
+    obj->unkBA = 13;
+    menuChangeAnimation(index, 0);
+    obj->state = 1;
 }
