@@ -1,0 +1,5 @@
+## Minigame effects
+
+The effects list created by fn_3_154C7C stores the source position and rotation pointers in each particle. The first particle uses them to build a transform and sample an offset. fn_3_1549F0 applies that initialization to an existing list. Both use the same inline initializer. The standalone node initializer places its two local vectors in the opposite stack order, so its body is separate.
+
+fn_3_14D2C0 copies the translation column of a barrel actor bone matrix into the effect offset. Its saved candidate has one remaining index-addressing instruction. fn_3_14E894 still favors the older nine-line candidate.

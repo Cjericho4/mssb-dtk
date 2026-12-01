@@ -13,6 +13,10 @@ typedef struct ListNode_14B9F0 {
     union {
         Vec velocity;               // 0x10
         struct {
+            Vec* sourcePosition;
+            Vec* sourceRotation;
+        };
+        struct {
             u8 _pad10[0x8];
             s16 field_0x18;         // 0x18
             u8 _pad1A[0x2];         // 0x1A
@@ -278,9 +282,9 @@ void fn_3_1541C4(s32 arg0, s32 arg1, Vec* arg2);
 void fn_3_154214(void);
 void fn_3_154238(s16 arg0);
 void fn_3_1542F4(void);
-void fn_3_1549F0(void);
-void fn_3_154C7C(u32 unknown);
-void fn_3_15521C(u32 unused, u32 param_2, u32 param_3);
+void fn_3_1549F0(struct Struct_800339F0_Result* effects, s16 sourceId, Vec* position, Vec* rotation);
+void fn_3_154C7C(s16 sourceId, Vec* position, Vec* rotation);
+void fn_3_15521C(s16 sourceId, Vec* position, Vec* rotation);
 void fn_3_155264(void);
 void fn_3_155288(void);
 void fn_3_1552AC(void);
