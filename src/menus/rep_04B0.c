@@ -1,5 +1,6 @@
 #include "menus/rep_04B0.h"
 #include "menus/rep_0438.h"
+#include "Dolphin/pad.h"
 #include "menus/gap_1254.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/rep_08E8.h"
@@ -8,6 +9,8 @@
 extern void C_MTXFrustum(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
 extern void fn_800B806C(s32 index, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f, f32 scale);
 extern Vec lbl_2_data_20EC;
+extern f32 lbl_2_data_20F8[];
+extern void QueueCharacterAnimation(s32 slot, s32 animation, u8 flags261, u8 flags264, s16 frames, u8 flags267, s32 flags26B);
 
 extern void LITXForm(MenusLight* light, Mtx matrix);
 
@@ -17,10 +20,46 @@ extern void fn_8001CCC8(void);
 #include "menus/gap_16870.h"
 #include "menus/gap_8782C.h"
 extern u8 lbl_80108EC4[];
+extern u8 lbl_800FE5D4[0x350];
+extern u8 lbl_800FE930[][6];
+extern void fn_8004E504(s32 convert, s32 a, s32 b, s32 c, s32 d);
+extern s32 fn_8004E62C(s32 controller, u16 buttons, u16 pressed, u16 held);
+extern s32 fn_8004D57C(u16 buttons, u16 pressed, u16 held);
 
 // .text:0x00014574 size:0x21C
-void fn_2_14574(void) {
-    return;
+void fn_2_14574(const MenusPlayerInput* input) {
+    f32 value;
+    if (input->buttons & PAD_BUTTON_UP) {
+        if (input->unk0 & PAD_BUTTON_B) lbl_2_bss_1010C.position.x += 0.1f;
+        else if (input->unk0 & PAD_BUTTON_A) lbl_2_bss_1010C.position.y += 1.0f;
+        else if (input->unk0 & PAD_BUTTON_X) lbl_2_bss_1010C.position.z += 0.1f;
+    } else if (input->buttons & PAD_BUTTON_DOWN) {
+        if (input->unk0 & PAD_BUTTON_B) lbl_2_bss_1010C.position.x -= 0.1f;
+        else if (input->unk0 & PAD_BUTTON_A) lbl_2_bss_1010C.position.y -= 0.1f;
+        else if (input->unk0 & PAD_BUTTON_X) lbl_2_bss_1010C.position.z -= 0.1f;
+    } else if (input->buttons & PAD_BUTTON_LEFT) {
+        if (input->unk0 & PAD_BUTTON_B) {
+            value = 320.0f + lbl_2_data_20F8[0];
+            value -= 0.1;
+            lbl_2_data_20F8[0] = value - 320.0f;
+        }
+        else if (input->unk0 & PAD_BUTTON_A) {
+            value = 320.0f + lbl_2_data_20F8[1];
+            value -= 0.1;
+            lbl_2_data_20F8[1] = value - 320.0f;
+        }
+    } else if (input->buttons & PAD_BUTTON_RIGHT) {
+        if (input->unk0 & PAD_BUTTON_B) {
+            value = 320.0f + lbl_2_data_20F8[0];
+            value += 0.1;
+            lbl_2_data_20F8[0] = value - 320.0f;
+        }
+        else if (input->unk0 & PAD_BUTTON_A) {
+            value = 320.0f + lbl_2_data_20F8[1];
+            value += 0.1;
+            lbl_2_data_20F8[1] = value - 320.0f;
+        }
+    }
 }
 
 // .text:0x00014790 size:0x428
@@ -29,13 +68,63 @@ void fn_2_14790(void) {
 }
 
 // .text:0x00014BB8 size:0xE8
-void fn_2_14BB8(void) {
-    return;
+void fn_2_14BB8(u8 index, s32 state) {
+    switch (state) {
+    case 0: {
+        s32 actor = index;
+        AnimateCharacter(actor, 0x6A, 0, 1, 1, 0, 0, -1);
+        QueueCharacterAnimation(actor, 0x6B, 1, 1, 0, 0, -1);
+        lbl_2_bss_100B8.flags[index] = 0;
+        break;
+    }
+    case 1:
+        AnimateCharacter(index, 0x69, 1, 1, 1, 0, 0, -1);
+        lbl_2_bss_100B8.flags[index] = 1;
+        break;
+    }
 }
 
 // .text:0x00014CA0 size:0x318
-void fn_2_14CA0(void) {
-    return;
+static inline s32 challengeCaptainIndex(s32 character) {
+    s32 i;
+    for (i = 0; i < 6; i++) {
+        if (character == lbl_800FE930[lbl_80361B20.challengeCaptainPage][i]) {
+            character = i;
+            break;
+        }
+    }
+    return character;
+}
+
+void fn_2_14CA0(u8 side, const MenusPlayerInput* input) {
+    s32 i;
+    s32 character;
+    s32 controller;
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+        if (g_d_GameSettings._10 == 0 && side != 0) {
+            controller = lbl_8034E9A0.controllerIndices[0] == 0;
+            lbl_803C6028.unk74[controller] = 1;
+        } else {
+            controller = lbl_8034E9A0.controllerIndices[side];
+            lbl_803C6028.unk74[controller] = 0;
+        }
+        switch (controller) {
+        case 0: fn_8004E504(0, lbl_2_bss_F410.selections[side], -1, -1, -1); break;
+        case 1: fn_8004E504(0, -1, lbl_2_bss_F410.selections[side], -1, -1); break;
+        case 2: fn_8004E504(0, -1, -1, lbl_2_bss_F410.selections[side], -1); break;
+        case 3: fn_8004E504(0, -1, -1, -1, lbl_2_bss_F410.selections[side]); break;
+        }
+        character = fn_8004E62C(controller, input->unk0, input->unk2, input->buttons);
+        for (i = 0; i < 12; i++) {
+            if (lbl_800FE5D4[i] == character) {
+                character = i;
+                break;
+            }
+        }
+        lbl_2_bss_F410.selections[side] = character;
+    } else {
+        lbl_2_bss_F410.selections[0] = challengeCaptainIndex(fn_8004D57C(input->unk0, input->unk2, input->buttons));
+    }
 }
 
 // .text:0x00014FB8 size:0x118
