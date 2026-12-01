@@ -701,9 +701,34 @@ void fn_3_16900(void) {
 
 
 
+static inline void followHitDirection(f32* directionX, f32* directionZ) {
+    f32 x, z;
+    f32 distance;
+
+    if (g_pCamera->unk2844 > 2.0f) {
+        g_pCamera->unk2844 *= 0.995f;
+    }
+    fn_3_9F9C8(g_Ball.Hit_HorizontalAngle, directionX, directionZ);
+    x = g_pCamera->unk2840;
+    z = g_pCamera->unk2848;
+    x *= x;
+    z *= z;
+    distance = -dolsqrtf2(x + z);
+    *directionX *= distance;
+    *directionZ *= distance;
+    x = *directionX - g_pCamera->unk2840;
+    z = *directionZ - g_pCamera->unk2848;
+    x *= 0.005f;
+    z *= 0.005f;
+    g_pCamera->unk2840 += x;
+    g_pCamera->unk2848 += z;
+}
+
 // .text:0x00016BA0 size:0x1CC mapped:0x80655C34
 void fn_3_16BA0(void) {
-    return;
+    f32 directionX;
+    f32 directionZ;
+    followHitDirection(&directionX, &directionZ);
 }
 
 // .text:0x00016D6C size:0x198 mapped:0x80655E00
@@ -713,7 +738,18 @@ void fn_3_16D6C(void) {
 
 // .text:0x00016F04 size:0x20C mapped:0x80655F98
 void fn_3_16F04(void) {
-    return;
+    f32 directionZ;
+    f32 directionX;
+    if (g_GameLogic.bOD_framesInLiveBallScene < 0) {
+        g_GameLogic.bOD_framesInLiveBallScene = 0;
+    }
+    if (g_GameLogic.bOD_framesInLiveBallScene < 0x7FFE) {
+        g_GameLogic.bOD_framesInLiveBallScene++;
+    } else {
+        g_GameLogic.bOD_framesInLiveBallScene = 0x7FFF;
+    }
+    fn_3_16D6C();
+    followHitDirection(&directionX, &directionZ);
 }
 
 // .text:0x00017110 size:0x20C mapped:0x806561A4
