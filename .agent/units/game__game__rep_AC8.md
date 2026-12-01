@@ -167,3 +167,14 @@ Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ k
   0x42 for the override. The tested candidate in .agent/attempts/fn_3_25C40.patch
   is 12 lines from retail, all in the final interpolation float-register/scheduling
   sequence. Its first two distance/table blocks match. Refinement limit reached.
+
+- Super Catch (fn_3_26664) bypasses the bobble/drop roll entirely. End-of-catch
+  fn_3_27860 uses that roll to choose a secured catch or a deflection.
+- The complementary deflection routine fn_3_4DC14 uses a minimum chemistry
+  score of 90 and a teammate distance under 15 or 20, depending on hit zone.
+  .agent/attempts/fn_3_4DC14.patch has the tested candidate; only the destination
+  register in the two-instruction randomized horizontal angle differs.
+- The fielder-to-fielder collision resolver fn_3_53F48 reads the live character
+  row's weight (roster +0x32, copied by setFielderValues to fielder +0x1C9).
+  Values 0..4 index collision radii 0.6, 0.7, 0.8, 0.9, 1.0 field units.
+  It uses their sum for contact and their relative radii to separate the players.

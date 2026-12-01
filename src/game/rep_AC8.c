@@ -12,12 +12,14 @@
 #include "game/m_sound.h"
 #include "game/rep_720.h"
 #include "game/gap_6D4A0.h"
+#include "game/rep_3520.h"
 
 extern s16 lbl_3_bss_16C;
 extern f32 lbl_3_data_46F0;
 extern f32 lbl_3_data_46F4;
 extern f32 lbl_3_data_21A14[];
 extern u8 lbl_3_data_4714[2][4][6];
+extern f32 lbl_3_data_476C[5];
 
 typedef struct {
     u8 _pad0[0x18];
@@ -33,6 +35,11 @@ typedef struct {
     u8 _pad0000[0x1C9A];
     u8 fielders[4];
 } PiranhaFielderView;
+
+typedef struct {
+    u8 _pad0[0x1CB8];
+    VecXYZ displacement[4];
+} StarDashContactView;
 
 static inline s32 angleGap(s32 a, s32 b) {
     return __abs(a - b);
@@ -8621,7 +8628,83 @@ void fn_3_53EE8(s32 idx) {
 
 // .text:0x00053F48 size:0x570 mapped:0x80692FDC
 void fn_3_53F48(void) {
-    return;
+    s32 i, j;
+    VecXYZ hit;
+    for (i = 0; i < 8; i++) {
+        Fielder* a = &g_Fielders[i];
+        if (a->unk178 < 0) {
+            continue;
+        }
+        for (j = i + 1; j < 9; j++) {
+            Fielder* b = &g_Fielders[j];
+            f32 dx, dz;
+            f32 centerX, centerZ, normalX, normalZ;
+            f32 xSquare, zSquare, distance, radius, fraction;
+            if (b->unk178 < 0) {
+                continue;
+            }
+            dx = b->pos[0] - a->pos[0];
+            dz = b->pos[2] - a->pos[2];
+            xSquare = dx * dx;
+            zSquare = dz * dz;
+            distance = dolsqrtf2(xSquare + zSquare);
+            radius = lbl_3_data_476C[a->unk1C9] + lbl_3_data_476C[b->unk1C9];
+            if (!(distance < radius)) {
+                continue;
+            }
+            fraction = lbl_3_data_476C[a->unk1C9] / radius;
+            centerX = a->pos[0] + fraction * (b->pos[0] - a->pos[0]);
+            centerZ = a->pos[2] + fraction * (b->pos[2] - a->pos[2]);
+            normalX = centerX - a->pos[0];
+            normalZ = centerZ - a->pos[2];
+            distance = dolsqrtf2(normalX * normalX + normalZ * normalZ);
+            if (!(distance > 0.0f)) {
+                continue;
+            }
+            normalX /= distance;
+            normalZ /= distance;
+            if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
+                s32 first = g_Minigame.players.fielderRosterIDs[i - 2];
+                s32 second = g_Minigame.players.fielderRosterIDs[j - 2];
+                if (g_Minigame.starDashStunType[first] != 0 || g_Minigame.starDashStunType[second] != 0) {
+                    continue;
+                }
+                if (first == (s8)g_Minigame._1D6D) {
+                    g_Minigame.starDashStunType[second] = 1;
+                    ((StarDashContactView*)&g_Minigame)->displacement[second].x = b->pos[0] - a->pos[0];
+                    ((StarDashContactView*)&g_Minigame)->displacement[second].z = b->pos[2] - a->pos[2];
+                    fn_3_13A048(first, second);
+                    continue;
+                } else if (second == (s8)g_Minigame._1D6D) {
+                    g_Minigame.starDashStunType[first] = 1;
+                    ((StarDashContactView*)&g_Minigame)->displacement[first].x = a->pos[0] - b->pos[0];
+                    ((StarDashContactView*)&g_Minigame)->displacement[first].z = a->pos[2] - b->pos[2];
+                    fn_3_13A048(second, first);
+                    continue;
+                }
+            }
+            if (a->unk50 <= 0.0f) {
+                b->pos[0] = a->pos[0] + normalX * (lbl_3_data_476C[a->unk1C9] + lbl_3_data_476C[b->unk1C9]);
+                b->pos[2] = a->pos[2] + normalZ * (lbl_3_data_476C[a->unk1C9] + lbl_3_data_476C[b->unk1C9]);
+            } else if (b->unk50 <= 0.0f) {
+                a->pos[0] = b->pos[0] - normalX * (lbl_3_data_476C[a->unk1C9] + lbl_3_data_476C[b->unk1C9]);
+                a->pos[2] = b->pos[2] - normalZ * (lbl_3_data_476C[a->unk1C9] + lbl_3_data_476C[b->unk1C9]);
+            } else {
+                a->pos[0] = centerX - normalX * lbl_3_data_476C[a->unk1C9];
+                a->pos[2] = centerZ - normalZ * lbl_3_data_476C[a->unk1C9];
+                b->pos[0] = centerX + normalX * lbl_3_data_476C[b->unk1C9];
+                b->pos[2] = centerZ + normalZ * lbl_3_data_476C[b->unk1C9];
+            }
+            if (fn_3_51798(i, &hit) != 0) {
+                a->pos[0] = a->unkD4;
+                a->pos[2] = a->unkD8;
+            }
+            if (fn_3_51798(j, &hit) != 0) {
+                b->pos[0] = b->unkD4;
+                b->pos[2] = b->unkD8;
+            }
+        }
+    }
 }
 
 // .text:0x000544B8 size:0x448 mapped:0x8069354C
