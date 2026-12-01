@@ -38,8 +38,32 @@ s32 fn_3_A1D04(void) {
 }
 
 // .text:0x000A1DA0 size:0x19C mapped:0x806E0E34
-void fn_3_A1DA0(void) {
-    return;
+BOOL fn_3_A1DA0(void) {
+    Fielder* fielder = &g_Fielders[g_Ball.fielderWBallIndex];
+
+    if (fielder->unk70 > 80.0f - 0.1f * (100 - fielder->_pad1CE)) {
+        return FALSE;
+    }
+    if (!(g_Runners[3].runnerOnFieldOrOutOrScored == 1 && g_Runners[3].fractionalBasesRan < 3.15f &&
+          (g_Runners[3].runningDirectionCode == 2 || g_Runners[3].runningDirectionCode == 1)) &&
+        !(g_Runners[2].runnerOnFieldOrOutOrScored == 1 && g_Runners[2].fractionalBasesRan > 2.85f &&
+          g_Runners[2].fractionalBasesRan <= 3.15f && g_Runners[3].runningDirectionCode == 1 &&
+          g_Runners[2].tagUpInd == 0)) {
+        return FALSE;
+    }
+    if (g_Runners[1].runnerOnFieldOrOutOrScored == 1) {
+        if (g_Runners[1].tagUpInd != 0) {
+            if (g_Runners[1].fractionalBasesRan > 1.5f) {
+                return FALSE;
+            }
+        } else if (g_Runners[1].forceOutCd == 1 && g_Runners[1].fractionalBasesRan <= 0.7f) {
+            return FALSE;
+        }
+    }
+    g_FieldingLogic.unkC4 = 0;
+    g_FieldingLogic.unkCC = -1;
+    g_FieldingLogic.unkDE = -1;
+    return TRUE;
 }
 
 typedef struct {

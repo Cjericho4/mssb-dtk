@@ -5,7 +5,7 @@
 
 void fn_3_A009C(void);
 s32 fn_3_A1D04(void);
-void fn_3_A1DA0(void);
+BOOL fn_3_A1DA0(void);
 s32 fn_3_A1F3C(void);
 s32 fn_3_A2048(void);
 s32 fn_3_A222C(void);
