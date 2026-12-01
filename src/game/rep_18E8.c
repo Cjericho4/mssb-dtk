@@ -1,4 +1,5 @@
 #include "game/rep_18E8.h"
+#include "game/rep_D0.h"
 #include "game/rep_AC8.h"
 #include "game/rep_1838.h"
 #include "UnknownHeaders.h"
@@ -807,8 +808,83 @@ void fn_3_A89D4(void) {
 }
 
 // .text:0x000A9354 size:0x3A8 mapped:0x806E83E8
-void fn_3_A9354(void) {
-    return;
+extern s16 lbl_3_data_4860[][3];
+
+void fn_3_A9354(s32 fielderIdx, s32 mode) {
+    Fielder* f = &g_Fielders[fielderIdx];
+    VecSrcDst ray;
+    CollisionStruct hit;
+    f32 dirX, dirZ, speed;
+    s32 angle;
+    u32 surface;
+    s32 i;
+
+    if (g_Ball.fielderWBallIndex != fielderIdx) {
+        return;
+    }
+    g_Ball.AtBat_Contact_BallPos.x = f->pos[0] + g_Ball.offsetWhilePickedUpHistory[0].x;
+    g_Ball.AtBat_Contact_BallPos.y = f->pos[1] + g_Ball.offsetWhilePickedUpHistory[0].y;
+    g_Ball.AtBat_Contact_BallPos.z = f->pos[2] + g_Ball.offsetWhilePickedUpHistory[0].z;
+    ray.src.x = g_Ball.AtBat_Contact_BallPos.x;
+    ray.src.y = -10.0f;
+    ray.src.z = g_Ball.AtBat_Contact_BallPos.z;
+    ray.dst.x = g_Ball.AtBat_Contact_BallPos.x;
+    ray.dst.y = 5.0f;
+    ray.dst.z = g_Ball.AtBat_Contact_BallPos.z;
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        surface = checkCollision(&ray, &hit, 2, FALSE);
+    } else {
+        surface = checkCollision(&ray, &hit, 1, FALSE);
+    }
+    surface &= 0x7F;
+    if (surface != BALL_COLLISION_TYPE_GRASS && surface != BALL_COLLISION_TYPE_DIRT &&
+        (u32)(surface - BALL_COLLISION_TYPE_ROUGH_TERRAIN) > 1) {
+        g_Ball.AtBat_Contact_BallPos.x = f->pos[0];
+        g_Ball.AtBat_Contact_BallPos.y = f->pos[1];
+        g_Ball.AtBat_Contact_BallPos.z = f->pos[2];
+        g_Ball.AtBat_Contact_BallPos.y = g_Ball.offsetWhilePickedUpHistory[0].y;
+    }
+    if (g_Ball.AtBat_Contact_BallPos.y < 0.5f) {
+        g_Ball.AtBat_Contact_BallPos.y = 0.5f;
+    }
+    if (mode == 0) {
+        angle = RandomInt_Game_Range(lbl_3_data_4860[f->_pad214][0], lbl_3_data_4860[f->_pad214][1]);
+    } else if (mode == 1) {
+        angle = f->unk1C2;
+    } else {
+        angle = fn_3_9FE6C_normalizeAngle(g_Ball.ballAngleFromHome + 0x800);
+    }
+    fn_3_9F9C8(angle, &dirX, &dirZ);
+    g_Ball.physicsSubstruct.velocity.y = 0.0001f * RandomInt_Game(300) + 0.02f;
+    speed = 0.0001f * RandomInt_Game(200) + 0.05f;
+    g_Ball.physicsSubstruct.velocity.x = dirX * speed;
+    g_Ball.physicsSubstruct.velocity.z = dirZ * speed;
+    g_Ball.framesSinceThrowStarted = 0;
+    g_Ball.ballState = 3;
+    g_Ball.fielderWBallIndex = -1;
+    g_Ball.baseBallAndFielderAreOn = -1;
+    g_Ball.ballIsLooseInd_unused = 0;
+    g_Ball.fielderAboutToGetBall_hasBall = -1;
+    g_Ball.thrownBallHasHitGround = 0;
+    g_Ball.matchFramesAndBallAngle.framesSinceLastThrow = g_Ball.timeSinceBallPickedUp;
+    g_Ball.timeSinceBallPickedUp = -1;
+    g_Ball.ballIsRollingIndicator = 0;
+    g_Ball.groundRuleDoubleInd = 0;
+    g_FieldingLogic.unk_0x124 = 0;
+    g_FieldingLogic.unk125 = -1;
+    g_FieldingLogic._pad12A = 0;
+    for (i = 0; i < 4; i++) {
+        InMemRunnerType* r = &g_Runners[i];
+        if (r->runnerOnFieldOrOutOrScored == 1) {
+            if (r->tagUpInd == 2) {
+                r->baseReachedAtTimeOfThrow = r->startingBase_baseAchieved;
+            } else {
+                r->baseReachedAtTimeOfThrow = r->currentBase;
+            }
+        } else {
+            r->baseReachedAtTimeOfThrow = -1;
+        }
+    }
 }
 
 // .text:0x000A96FC size:0x288 mapped:0x806E8790

@@ -53,7 +53,7 @@ void fn_3_A8338(s32 fielderIdx);
 void fn_3_A8478(void);
 void fn_3_A85C8(void);
 void fn_3_A89D4(void);
-void fn_3_A9354(void);
+void fn_3_A9354(s32 fielderIdx, s32 mode);
 void fn_3_A96FC(s32 fielderIdx);
 void fn_3_A9984(s32 fielderIdx);
 void fn_3_A9C74(s32 fielderIdx);
