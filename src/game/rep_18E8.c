@@ -675,7 +675,49 @@ void fn_3_A7EF8(void) {
 
 // .text:0x000A8074 size:0x2C4 mapped:0x806E7108
 void fn_3_A8074(s32 fielderIdx) {
-    return;
+    Fielder* fielder = &g_Fielders[fielderIdx];
+    s16 fromBase = g_FieldingLogic.unkDC;
+    s16 toBase;
+    s32 runnerBase = -1;
+    BOOL forward = FALSE;
+    s32 selected = -1;
+    s32 change;
+    s32 i;
+
+    if (fromBase < 0) {
+        g_FieldingLogic.unkDE = -1;
+        return;
+    }
+    toBase = g_FieldingLogic.unkCC;
+    change = toBase - fromBase;
+    if (change == 1 || change == -3) {
+        runnerBase = fromBase;
+    } else if (change == -1 || change == 3) {
+        runnerBase = toBase;
+    }
+    if (runnerBase >= 0) {
+        if (toBase > fromBase || (toBase == 0 && fromBase == 3)) {
+            forward = TRUE;
+        }
+        if (forward) {
+            for (i = 0; i < 4; i++) {
+                if (g_Runners[i].runnerOnFieldOrOutOrScored == 1 && runnerBase == g_Runners[i].currentBase &&
+                    g_Runners[i].baseStandingOn < 0 && fielder->unkA8[toBase] > g_Runners[i].distToNextBase) {
+                    selected = i;
+                    break;
+                }
+            }
+        } else {
+            for (i = 3; i >= 0; i--) {
+                if (g_Runners[i].runnerOnFieldOrOutOrScored == 1 && runnerBase == g_Runners[i].currentBase &&
+                    g_Runners[i].baseStandingOn < 0 && fielder->unkA8[toBase] > g_Runners[i].distToCurrentBase) {
+                    selected = i;
+                    break;
+                }
+            }
+        }
+    }
+    g_FieldingLogic.unkDE = selected;
 }
 
 // .text:0x000A8338 size:0x140 mapped:0x806E73CC
