@@ -1,0 +1,86 @@
+diff --git a/include/menus/rep_04B0.h b/include/menus/rep_04B0.h
+index 8ea2c999..e70fbb55 100644
+--- a/include/menus/rep_04B0.h
++++ b/include/menus/rep_04B0.h
+@@ -6,9 +6,9 @@
+ 
+ typedef struct MenusProjectionState {
+     union { u8 _pad0[0x30]; Mtx matrix; };
+-    s16 state;
+-    s16 step;
+-    u8 _pad34[4];
++    union { s16 state; u16 pitchAngle; };
++    union { s16 step; u16 yawAngle; };
++    f32 lateralOffset;
+     f32 value;
+     Vec target;
+     Vec position;
+diff --git a/src/menus/rep_04B0.c b/src/menus/rep_04B0.c
+index cb041ba8..e93e4ba9 100644
+--- a/src/menus/rep_04B0.c
++++ b/src/menus/rep_04B0.c
+@@ -1,4 +1,16 @@
+ #include "menus/rep_04B0.h"
++#include "game/rep_1E08.h"
++extern void fn_80052D70(void);
++extern void fn_80052968(void);
++extern void makeLookAtMatrix(Mtx view, Vec* eye, Vec* up, Vec* target);
++typedef struct MenusDebugCameraPreset {
++    u8 _pad0[0x418];
++    Vec eye;
++    Vec target;
++    Vec up;
++} MenusDebugCameraPreset;
++extern MenusDebugCameraPreset lbl_2_data_19E8;
++
+ #include "menus/rep_0438.h"
+ #include "Dolphin/pad.h"
+ #include "musyx/musyx.h"
+@@ -279,7 +291,46 @@ void fn_2_1641C(void) {
+ 
+ // .text:0x00016460 size:0x204
+ void fn_2_16460(void) {
+-    return;
++    Mtx xRotation;
++    Mtx yRotation;
++    Mtx rotation;
++    Vec angles;
++    Vec forward = { 0.0f, 0.0f, 100.0f };
++    f32 cosY;
++    f32 sinY;
++    Fn52768Result* camera;
++    MenusDebugCameraPreset* preset = &lbl_2_data_19E8;
++    Vec* eye;
++    Vec* target;
++
++    angles.x = lbl_2_bss_1010C.pitchAngle;
++    angles.y = lbl_2_bss_1010C.yawAngle;
++    angles.z = 0.0f;
++    PSVECScale(&angles, 0.0000958738f, &angles);
++    PSMTXRotRad(xRotation, 'X', angles.x);
++    PSMTXRotRad(yRotation, 'Y', angles.y);
++    sinY = yRotation[0][2];
++    cosY = yRotation[0][0];
++    PSMTXConcat(yRotation, xRotation, rotation);
++    PSMTXMultVec(rotation, &forward, &lbl_2_bss_1010C.target);
++    lbl_2_bss_1010C.position.x += lbl_2_bss_1010C.value * sinY - lbl_2_bss_1010C.lateralOffset * cosY;
++    lbl_2_bss_1010C.position.z += lbl_2_bss_1010C.value * cosY + lbl_2_bss_1010C.lateralOffset * sinY;
++    lbl_2_bss_1010C.target.x += lbl_2_bss_1010C.position.x;
++    lbl_2_bss_1010C.target.y += lbl_2_bss_1010C.position.y;
++    lbl_2_bss_1010C.target.z += lbl_2_bss_1010C.position.z;
++    fn_80052D70();
++    camera = fn_80052768(0);
++    eye = &preset->eye;
++    target = &preset->target;
++    camera->eye.x = eye->x;
++    camera->eye.y = eye->y;
++    camera->eye.z = eye->z;
++    camera->target.x = target->x;
++    camera->target.y = target->y;
++    camera->target.z = target->z;
++    fn_80052968();
++    makeLookAtMatrix(lbl_2_bss_1010C.matrix, &lbl_2_bss_1010C.position,
++                     &preset->up, &lbl_2_bss_1010C.target);
+ }
+ 
+ // .text:0x00016664 size:0x68
