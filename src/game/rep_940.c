@@ -2,6 +2,22 @@
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 
+#include "game/gap_9CD90.h"
+#include "game/gap_1658F0.h"
+#include "game/rep_1838.h"
+
+extern u8 lbl_3_data_1880[8];
+extern u8 lbl_3_data_1888[2][4][4];
+extern u8 lbl_3_data_18A8[3][4];
+extern u8 lbl_3_data_18B4[4][4];
+extern u8 lbl_3_data_18C4[5][4];
+extern s8 lbl_3_data_18D8[];
+extern u8 lbl_3_data_18DC[4];
+extern u8 lbl_3_data_18E0[4][4];
+extern f32 lbl_3_data_18F0[7];
+extern u8 lbl_3_data_1924[4][4];
+extern s16 lbl_3_data_1934[4];
+
 static const f32 lbl_3_rodata_990 = 0.0f;
 
 // .text:0x00020CEC size:0x164 mapped:0x8065FD80
@@ -81,12 +97,112 @@ void fn_3_20EEC(void) {
 
 // .text:0x00020FB0 size:0x2F0 mapped:0x80660044
 void fn_3_20FB0(void) {
-    return;
+    s32 zone;
+    s32 tries;
+    s32 choice;
+    s32 i;
+    s32 threshold;
+    if (g_AiLogic.aiPitchCurveType == 0) {
+        g_AiLogic.aiPitchCurveType = 3;
+        if (g_AiLogic.pitcherAIPitchDownTheMiddleInd) {
+            g_AiLogic.aiPitchCurveType = 1;
+        }
+    }
+    if (g_AiLogic.aiPitchCurveType == 1) {
+        g_AiLogic.aiPitchCurveEndingX = lbl_3_rodata_990;
+    } else if (g_AiLogic.aiPitchCurveType == 2) {
+        g_AiLogic.aiPitchCurveEndingX = 0.01f * RandomInt_Game_Range(-10, 10);
+    } else if (g_AiLogic.aiPitchCurveType == 3) {
+        tries = 0;
+        if (RandomInt_Game(100) < lbl_3_data_18DC[g_AiLogic._49]) {
+            for (;;) {
+                zone = g_AiLogic.aIMoundLocationIndex + RandomInt_Game(3);
+                if (g_AiLogic.aIPitchDesiredEndingLocIndex != zone || tries >= 2) {
+                    break;
+                }
+                tries++;
+            }
+        } else {
+            for (;;) {
+                choice = RandomInt_Game(4);
+                for (i = 0; i < 7; i++) {
+                    if (i == g_AiLogic.aIMoundLocationIndex || i == g_AiLogic.aIMoundLocationIndex + 1 || i == g_AiLogic.aIMoundLocationIndex + 2) {
+                        continue;
+                    }
+                    if (choice == 0) {
+                        break;
+                    }
+                    choice--;
+                }
+                zone = i;
+                if (g_AiLogic.aIPitchDesiredEndingLocIndex != zone || tries >= 2) {
+                    break;
+                }
+                tries++;
+            }
+        }
+        g_AiLogic.aIPitchDesiredEndingLocIndex = zone;
+        g_AiLogic.aiPitchCurveEndingX = lbl_3_data_18F0[zone];
+    }
+    g_AiLogic.pitchAIDelayCurveStart = 0;
+    threshold = lbl_3_data_18E0[g_Pitcher.charClass][g_AiLogic._49];
+    if (threshold < RandomInt_Game(100)) {
+        g_AiLogic.pitchAIDelayCurveStart = 1;
+    }
 }
 
 // .text:0x000212A0 size:0x30C mapped:0x80660334
 void fn_3_212A0(void) {
-    return;
+    s32 chance;
+    s32 useStar;
+    u8 stars;
+    g_AiLogic.aIPitchType = 0;
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
+        return;
+    }
+    if (!g_d_GameSettings.minigamesEnabled && (stars = g_GameLogic.TeamStars[g_GameLogic.teamFielding]) != 0) {
+        useStar = 0;
+        /* The retail comparison uses the addresses of the two team records. */
+        if (g_Scores.highscore >= g_Scores.threshold &&
+            &g_Scores.team[g_GameLogic.awayTeamBattingInd_battingTeam] > &g_Scores.team[g_GameLogic.homeTeamBattingInd_fieldingTeam] &&
+            g_Strikes.outs >= 2) {
+            useStar = 1;
+        } else if (g_Scores.highscore >= g_Scores._padAB && g_Scores.unkAD && g_Strikes.outs >= 2) {
+            useStar = 1;
+        } else if (g_RunningLogic.basesOccupied == 0x101 || g_RunningLogic.basesOccupied == 0x1101 || g_RunningLogic.basesOccupied == 0x1111) {
+            useStar = 1;
+        }
+        if (useStar) {
+            chance = lbl_3_data_18C4[stars - 1][g_AiLogic._49];
+            if (g_AiLogic.nStarPitchesThrownThisAB != 0) {
+                chance += lbl_3_data_18D8[0];
+            } else if (g_Strikes.strikes != 0) {
+                chance += g_Strikes.strikes * lbl_3_data_18D8[1];
+            }
+            if (RandomInt_Game(100) < chance) {
+                g_AiLogic.aIPitchType = 2;
+                g_Pitcher.starPitchInd = 1;
+                return;
+            }
+        }
+    }
+    if (g_RunningLogic.unk0 == 1 || g_RunningLogic.unk0 == 0x1101 || g_RunningLogic.unk0 == 0x1111 || g_RunningLogic.unk0 == 0x1001) {
+        chance = lbl_3_data_1888[0][g_Pitcher.charClass][g_AiLogic._49];
+    } else {
+        chance = lbl_3_data_1888[1][g_Pitcher.charClass][g_AiLogic._49];
+    }
+    if (RandomInt_Game(100) < chance) {
+        g_AiLogic.aIPitchType = 1;
+        if (RandomInt_Game(100) < lbl_3_data_18B4[g_Pitcher.charClass][g_AiLogic._49]) {
+            g_AiLogic.aIPitchType = 3;
+            g_Pitcher.TypeOfPitch = 2;
+        } else {
+            chance = lbl_3_data_18A8[g_Strikes.strikes][g_AiLogic._49];
+            if (RandomInt_Game(100) < chance) {
+                g_AiLogic.aIPerfectCharge = 1;
+            }
+        }
+    }
 }
 
 // .text:0x000215AC size:0x1BC mapped:0x80660640
@@ -96,7 +212,48 @@ void fn_3_215AC(void) {
 
 // .text:0x00021768 size:0x238 mapped:0x806607FC
 void fn_3_21768(void) {
-    return;
+    s32 chance;
+    g_AiLogic.pitcherAIPitchDownTheMiddleInd = 0;
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
+        if (g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING) {
+            g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
+        } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING) {
+            g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
+        } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) {
+            g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
+        } else if (g_Practice.practiceLevel == 4) {
+            g_AiLogic.pitcherAIPitchDownTheMiddleInd = 1;
+        }
+    }
+    if (g_AiLogic.pitcherAIPitchDownTheMiddleInd) {
+        g_AiLogic.aiPitchCurveEndingX = lbl_3_rodata_990;
+    }
+    g_AiLogic._49 = lbl_3_data_1880[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.awayTeamBattingInd_battingTeam]];
+    if (g_AiLogic.pitcherAIPitchDownTheMiddleInd) {
+        g_AiLogic.AIFrameToBeginPitch = lbl_3_data_1934[2];
+    } else {
+        g_AiLogic.AIFrameToBeginPitch = RandomInt_Game_Range(lbl_3_data_1934[0], lbl_3_data_1934[1]);
+    }
+    if (!g_d_GameSettings.exhibitionMatchInd && lbl_3_common_bss_37400.unk46 && g_Pitcher.nPitchesThisAB == 0) {
+        g_AiLogic.AIFrameToBeginPitch = lbl_3_data_1934[1] + 60;
+    }
+    if (!g_AiLogic.pitcherAIPitchDownTheMiddleInd) {
+        g_AiLogic.aIPitcherPickOffInd = 0;
+        if (g_RunningLogic.basesOccupied != 1 && g_RunningLogic.basesOccupied != 0x1111) {
+            if (g_AiLogic.always0_AIPickoffRelated) {
+                chance = 5;
+            } else {
+                chance = lbl_3_data_1924[g_Pitcher.charClass][g_AiLogic._49];
+            }
+            if (RandomInt_Game(100) < chance) {
+                g_AiLogic.aIPitcherPickOffInd = 1;
+            }
+        }
+    }
+    g_AiLogic.aiPitchCurveType = 0;
+    g_AiLogic.aiPitchDirectionInput = 0;
+    g_AiLogic.pitchAIDelayCurveStart = 0;
+    g_AiLogic.aIPerfectCharge = 0;
 }
 
 // .text:0x000219A0 size:0x2C mapped:0x80660A34
