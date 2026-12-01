@@ -923,6 +923,30 @@ void fn_3_11AC6C(void) {
     return;
 }
 
+void fn_800BDC88(HugeAnimEntry68* entries, u16 a, u16 b, s32 c, s32 d, s32 e);
+extern HugeAnimEntry68* ActorObjectInitTable(u16 count);
+extern void fn_80025C58(u8* data, HugeAnimSubObj34* actor);
+
+extern f32 lbl_3_rodata_33AC;
+
+static inline void initMinigameActors(s32 resource, s32 start, s32 count, s32 mode, s32 flags) {
+    s32 index;
+    for (index = start; index < start + count; index++) {
+        fn_800BDC88(g_hugeAnimStruct.entries_68, index, index, g_hugeAnimStruct.slots_2DA0[resource].unk0, mode, flags);
+        fn_800BD548(&((HugeAnimCtrlEntry*)g_hugeAnimStruct.entries_68)[index].sub34, 4,
+                    g_hugeAnimStruct.menuLights[0], g_hugeAnimStruct.menuLights[1],
+                    g_hugeAnimStruct.menuLights[2], g_hugeAnimStruct.menuLights[3]);
+        CTRLSetTranslation(&((HugeAnimCtrlEntry*)g_hugeAnimStruct.entries_68)[index].ctrl, lbl_3_rodata_33AC, lbl_3_rodata_33AC, lbl_3_rodata_33AC);
+        CTRLSetRotation(&((HugeAnimCtrlEntry*)g_hugeAnimStruct.entries_68)[index].ctrl, lbl_3_rodata_33AC, lbl_3_rodata_33AC, lbl_3_rodata_33AC);
+    }
+}
+
+static inline void allocateMinigameActors(u16 count) {
+    g_hugeAnimStruct.field268_0x3078 = count;
+    g_hugeAnimStruct.entries_2D94 = _OSAllocFromHeap(0x20, g_hugeAnimStruct.field268_0x3078 * sizeof(HugeAnimEntry2D94));
+    g_hugeAnimStruct.entries_68 = ActorObjectInitTable(g_hugeAnimStruct.field268_0x3078);
+}
+
 // .text:0x0011B75C size:0x448 mapped:0x8075A7F0
 void fn_3_11B75C(void) {
     return;
@@ -935,7 +959,11 @@ void fn_3_11BBA4(void) {
 
 // .text:0x0011C02C size:0x2A0 mapped:0x8075B0C0
 void fn_3_11C02C(void) {
-    return;
+    allocateMinigameActors(167);
+    initMinigameActors(0, 0, 130, 0, 0);
+    initMinigameActors(11, 130, 35, 0, 0);
+    initMinigameActors(12, 165, 1, 0, 0);
+    initMinigameActors(26, 166, 1, 0, 0);
 }
 
 // .text:0x0011C2CC size:0x32C mapped:0x8075B360
@@ -950,7 +978,12 @@ void fn_3_11C5F8(void) {
 
 // .text:0x0011CD00 size:0x204 mapped:0x8075BD94
 void fn_3_11CD00(void) {
-    return;
+    allocateMinigameActors(3);
+    initMinigameActors(13, 0, 1, 0, 0);
+    initMinigameActors(14, 1, 1, 0, 0);
+    initMinigameActors(15, 2, 1, 0, 0);
+    lbl_3_common_bss_32724.timer10.unk4 = lbl_3_rodata_33E4;
+    fn_80025C58(lbl_3_common_bss_32724.animationData, &((HugeAnimCtrlEntry*)g_hugeAnimStruct.entries_68)[2].sub34);
 }
 
 // .text:0x0011CF04 size:0x80 mapped:0x8075BF98
@@ -1062,8 +1095,6 @@ void fn_3_11D1B0(void) {
         ((StadiumObjEntry*)g_hugeAnimStruct.entries_2D94)[i].func = NULL;
     }
 }
-
-void fn_800BDC88(HugeAnimEntry68* entries, u16 a, u16 b, s32 c, s32 d, s32 e);
 
 // .text:0x0011D2C8 size:0xE4 mapped:0x8075C35C
 void fn_3_11D2C8(s32 slot, s32 start, s32 count, s32 arg3, s32 arg4) {
