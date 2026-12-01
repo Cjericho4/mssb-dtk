@@ -86,6 +86,8 @@ typedef struct MenusQueueState {
     u8 state45; /* 0x45 prompt result (Gap80048BECPromptSettings) */
     u8 _pad46;
     u8 pending;
+    u8 _pad48[0xA];
+    u8 rosterAction; /* 0x52 */
 } MenusQueueState;
 extern MenusQueueState lbl_803C50E8;
 

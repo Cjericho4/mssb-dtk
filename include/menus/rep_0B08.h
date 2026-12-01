@@ -107,7 +107,7 @@ typedef struct MenusSceneState {
     u8 _pad4419[2];
     u8 unk441B;
     u8 unk441C;
-    u8 _pad441D;
+    u8 challengeCaptainID; /* 0x441D */
     u8 unk441E;
     u8 _pad441F;
     u8 unk4420;
