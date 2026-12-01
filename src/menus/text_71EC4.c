@@ -353,7 +353,7 @@ void fn_2_73758(void) {
     MenuScene *scene = (MenuScene *)node;
     int i;
 
-    addGraphicsElementToScene(node, (const UIRecordDescriptor *)lbl_2_data_2AF4C);
+    addGraphicsElementToScene(node, (UIRecordDescriptor *)lbl_2_data_2AF4C);
     for (i = 0; i < 8; i++) {
         *(u32 *)(GFX_RECORD(scene->firstHandle + 4 + i) + 0x5C) = ((s8)cursorPositions[3 + i]) << 16;
     }

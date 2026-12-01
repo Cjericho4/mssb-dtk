@@ -67,11 +67,11 @@ void removeGraphicsElementFromScene(DrawingSceneStruct* node) {
     }
 }
 
-void addGraphicsElementToScene(DrawingSceneStruct* node, const UIRecordDescriptor* descriptors) {
+void addGraphicsElementToScene(DrawingSceneStruct* node, UIRecordDescriptor* descriptors) {
     MenuScene* scene = (MenuScene*)node;
     GraphicsArrayEntry* first;
     int count = 0;
-    const UIRecordDescriptor* desc;
+    UIRecordDescriptor* desc;
     int i;
     s32 j;
 
@@ -110,7 +110,7 @@ void addGraphicsElementToScene(DrawingSceneStruct* node, const UIRecordDescripto
 }
 
 
-UIRecord* allocateGraphicsSlot(const UIRecordDescriptor* desc) {
+UIRecord* allocateGraphicsSlot(UIRecordDescriptor* desc) {
     UIRecord* rec;
     s32 i;
     s32 slot;
@@ -687,7 +687,8 @@ void fn_8003664C(int id, int handle, u16 value, s32 partSel) {
     if (slot == -1) {
         OSPanic("spani_default.c", 0x15E, "It is a number not registered. \n");
     }
-    elem = *(u8**)(*(u8**)((u8*)textureContainerSlots[slot].layout + 8) + menuGraphicsStructures[handle].elementIndex * 4 + 8);
+    elem = (u8*)(menuGraphicsStructures[handle].elementIndex * 4 + 8);
+    elem = *(u8**)(*(u8**)((u8*)textureContainerSlots[slot].layout + 8) + (u32)elem);
     n = *(u32*)elem - 1;
     partPtr = (u32*)(elem + n * 4 + 8);
     do {

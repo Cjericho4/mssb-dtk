@@ -137,6 +137,6 @@ typedef struct MenuScene {
 
 /* Builds the descriptor list's records on `node` (a DrawingSceneStruct whose
  * firstHandle/handleCount span in graphicsRelatedArray receives them). */
-void addGraphicsElementToScene(DrawingSceneStruct* node, const UIRecordDescriptor* descriptors);
+void addGraphicsElementToScene(DrawingSceneStruct* node, UIRecordDescriptor* descriptors);
 
 #endif // !__UNKNOWN_FILE_0X80034E20_H_

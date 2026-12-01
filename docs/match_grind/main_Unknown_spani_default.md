@@ -15,11 +15,11 @@ diskReadRelated 92.9, setIndicatorSlotState 99.0) were not touched.
 | maybeProcessUIUpdates | pending | 98.56 |
 | diskReadRelated | matched | 100 |
 | fn_80035750 | matched | 100 |
-| addGraphicsElementToScene | pending | 94.61 |
+| addGraphicsElementToScene | matched | 100 |
 | fn_80035A00 | matched | 100 |
 | fn_80035F20 | pending | 98.31 |
-| fn_8003664C | pending | 90.28 |
-| allocateGraphicsSlot | pending | 85.43 |
+| fn_8003664C | pending | 98.69 |
+| allocateGraphicsSlot | matched | 100 |
 
 Sections after [O2] session 1: .text 96.74% (unit), .rodata 100%, .sdata2 100% (was 77.59%).
 
@@ -112,3 +112,9 @@ fn_80035A00, addGraphicsElementToScene, fn_80035F20: sweep incl. --perm, no gain
   n is u32 (target cmplw); the not-found exit falls into the found tail (no `return rec;` before `found:`, cnt is 0 there,
   so the tail loop does nothing: same behaviour) -> 532 bytes. Remaining: callee-saved numbering (target handle r28 / slot
   r29) and the volatile registers of the element lookup. sweep --perm: no gain.
+- allocateGraphicsSlot 85.43 -> 100 and addGraphicsElementToScene 94.61 -> 100: the descriptor pointer must NOT be
+  `const`. With `const UIRecordDescriptor*` MWCC assumes the descriptor cannot alias the record it writes and batches /
+  hoists the descriptor loads above the stores; the target reloads after each store, which is what a plain
+  `UIRecordDescriptor*` gives. Prototypes in File_0x80034f50.h / File_0x80034e20.h and the four callers' casts
+  (text_82CF0, text_71EC4, text_8782C, File_0x8004c9fc) dropped the const; those units' reports are unchanged.
+- fn_8003664C 90.07 -> 98.69: the same element-offset-first form as fn_80035F20. Remaining: volatile register numbering.
