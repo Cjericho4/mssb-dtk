@@ -1,6 +1,7 @@
 #include "game/rep_1200.h"
 #include "game/rep_1188.h"
 #include "game/rep_540.h"
+#include "game/rep_8C8.h"
 #include "game/rep_720.h"
 #include "UnknownHeaders.h"
 #include "header_rep_data.h"
@@ -22,7 +23,7 @@ extern f32 lbl_3_data_5F5C[8];
 extern f32 lbl_3_data_2138C[4];
 
 // .text:0x0006F6CC size:0x7C mapped:0x806AE760
-s32 fn_3_6F6CC(void) {
+static inline s32 pickOffAdvancingRunner(void) {
     f32 limit;
     InMemRunnerType* runner;
     s32 i;
@@ -41,9 +42,62 @@ s32 fn_3_6F6CC(void) {
     return 0;
 }
 
+s32 fn_3_6F6CC(void) {
+    return pickOffAdvancingRunner();
+}
+
 // .text:0x0006F748 size:0x2E0 mapped:0x806AE7DC
-void fn_3_6F748(void) {
-    return;
+static inline void countPickoffAttempt(void) {
+    if (g_Pitcher.nPickoffAttempts < 0xFE) {
+        g_Pitcher.nPickoffAttempts++;
+    } else {
+        g_Pitcher.nPickoffAttempts = 0xFF;
+    }
+}
+
+BOOL fn_3_6F748(void) {
+    InputStruct* in = &g_Controls[g_GameLogic.teams[g_GameLogic.teamFielding]];
+
+    if (g_Pitcher.AIInd) {
+        if (!fn_3_20B30()) {
+            return FALSE;
+        }
+    } else {
+        if (ACTIVE_TUTORIAL) {
+            in = &g_Practice.inputs[g_GameLogic.teamFielding];
+        } else if (fn_3_107DB4(g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder])) {
+            in = &g_Minigame._1D7C[g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder]];
+        } else if (g_d_GameSettings.minigamesEnabled && g_Minigame.minigamePlayerSelectedOrder >= 0) {
+            in = &g_Controls[g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder]];
+        }
+        if (g_GameLogic.FrameCountOfCurrentPitch < 90) {
+            return FALSE;
+        }
+        if (g_RunningLogic.unk10 <= 1) {
+            return FALSE;
+        }
+        if (pickOffAdvancingRunner()) {
+            countPickoffAttempt();
+            return TRUE;
+        }
+        if (!(in->newButtonInput & PAD_BUTTON_B)) {
+            goto noPickoff;
+        }
+        g_Pitcher.pickOffLoc = 4;
+        if (in->buttonInput & PAD_BUTTON_LEFT) {
+            if (g_Runners[3].runnerOnFieldOrOutOrScored) g_Pitcher.pickOffLoc = 3;
+        } else if (in->buttonInput & PAD_BUTTON_UP) {
+            if (g_Runners[2].runnerOnFieldOrOutOrScored) g_Pitcher.pickOffLoc = 2;
+        } else if (in->buttonInput & PAD_BUTTON_RIGHT) {
+            if (g_Runners[1].runnerOnFieldOrOutOrScored) g_Pitcher.pickOffLoc = 1;
+        }
+    }
+    fn_3_5C69C(0);
+    countPickoffAttempt();
+    return TRUE;
+
+noPickoff:
+    return FALSE;
 }
 
 // .text:0x0006FA28 size:0x170 mapped:0x806AEABC
