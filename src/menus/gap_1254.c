@@ -2658,7 +2658,7 @@ BOOL fn_2_112F4(DrawingSceneStruct* scene, s32 offset, s32 index, u16* ids, u16 
 }
 
 // .text:0x00011340 size:0x358
-void fn_2_11340(void) {
+void fn_2_11340(u8 pad) {
     return;
 }
 

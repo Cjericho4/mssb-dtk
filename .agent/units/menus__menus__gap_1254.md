@@ -9,3 +9,5 @@
 - `fn_2_BF90` copies nine characters from the opponent captain's saved preset and prepares each fielding slot. The candidate matches both roster loops. The 21 differences are in the captain table lookup before the copy.
 - `fn_2_145C` compares two encoded menu strings until a mismatch or the 0x4000 terminator. The candidate has four display differences, including the loop label.
 - `fn_2_EAE0` advances a taken grid selection and skips the other side's pick. Its controller loop has an unconditional back edge in the retail assembly. Remaining differences include controller addressing and the register-save prologue.
+
+- fn_2_61A0 finalizes the two nine-slot lineups before changing scenes. Its draft differs at the zero used for the slot flags. fn_2_110B0 dispatches nine roster screens. Its draft differs at the signed lookup for the Challenge opponent and its local jump-table label. fn_2_11340 handles controller eligibility, random stadium selection, and the stadium confirmation sound. Its draft differs mostly in registers through input decoding.

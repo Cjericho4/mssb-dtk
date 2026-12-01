@@ -79,6 +79,8 @@ typedef struct MenusSystemState {
     u8 _pad0[0xCF5D];
     u8 captainPickerOpen[2]; /* 0xCF5D */
     u8 mode;
+    u8 _padCF60[0x41];
+    u8 unkCFA1;
 } MenusSystemState;
 extern MenusSystemState lbl_803297E0;
 
@@ -201,7 +203,7 @@ void fn_2_102C8(u8 side);
 void fn_2_104FC(u16 pad);
 void fn_2_110B0(void);
 BOOL fn_2_112F4(DrawingSceneStruct* scene, s32 offset, s32 index, u16* ids, u16 value);
-void fn_2_11340(void);
+void fn_2_11340(u8 pad);
 void fn_2_11698(void);
 void fn_2_11EA8(void);
 void fn_2_120D0(void);
