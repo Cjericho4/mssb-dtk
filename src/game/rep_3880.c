@@ -2376,34 +2376,39 @@ void fn_3_154238(s16 arg0) {
     }
 }
 
-// .text:0x001542F4 size:0x6FC mapped:0x80793388
-void fn_3_1542F4(void) {
-    return;
-}
 
-// .text:0x001549F0 size:0x28C mapped:0x80793A84
+
 typedef struct {
     s32 unk0;
     s32 unk4;
     s32 scale;        // 0x08
-    u8 _padC[0x4];
+    s32 scaleDelta;   // 0x0C
     s32 alpha;        // 0x10
-    u8 _pad14[0x4];
+    s32 maxAlpha;     // 0x14
     s32 field_0x18;   // 0x18
 } Struct_26BC0;
 extern Vec lbl_3_data_26BB4;
 extern Struct_26BC0 lbl_3_data_26BC0;
 
-static inline void initRotatedEffectNode(ListNode_14B9F0* node, Vec* pos, Vec* rot) {
+static inline void initRotatedEffectNode(ListNode_14B9F0* node, Vec* pos, Vec* rot, s32 radians) {
     struct { Control ctrl; u8 _pad[8]; } control;
     Mtx m;
     Vec v;
     Vec base;
     f64 ay;
 
-    node->field_0x4A = lbl_3_data_26BC0.field_0x18;
-    control.ctrl.type = 0;
-    CTRLSetRotation(&control.ctrl, rot->x, rot->y, rot->z);
+    if (radians) {
+        f32 x = 57.29578f * rot->x;
+        f32 y = 57.29578f * rot->y;
+        f32 z = 57.29578f * rot->z;
+        node->field_0x4A = lbl_3_data_26BC0.field_0x18;
+        control.ctrl.type = 0;
+        CTRLSetRotation(&control.ctrl, x, y, z);
+    } else {
+        node->field_0x4A = lbl_3_data_26BC0.field_0x18;
+        control.ctrl.type = 0;
+        CTRLSetRotation(&control.ctrl, rot->x, rot->y, rot->z);
+    }
     CTRLBuildMatrix(&control.ctrl, m);
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
         base = lbl_3_data_26BB4;
@@ -2425,6 +2430,57 @@ static inline void initRotatedEffectNode(ListNode_14B9F0* node, Vec* pos, Vec* r
     node->color[3] = lbl_3_data_26BC0.alpha;
 }
 
+// .text:0x001542F4 size:0x6FC mapped:0x80793388
+s32 fn_3_1542F4(struct Struct_800339F0_Result* effects) {
+    ListNode_14B9F0* node;
+    if (lbl_80366158._28 != 0) {
+        return 0;
+    }
+    if (effects->listHead == NULL) {
+        return 0;
+    }
+    node = effects->listHead = fn_80031F34(effects->listHead, effects->count);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
+    do {
+        if (node->field_0x48 != 0) {
+            node->field_0x48--;
+            if (node->field_0x48 == 0) {
+                initRotatedEffectNode(node, node->sourcePosition, node->sourceRotation, 1);
+            }
+        } else if (node->field_0x4A != 0) {
+            fn_8003403C(node->scaleX, node->scaleY);
+            fn_80033CC8(node, effects->field_0x10);
+            if (lbl_3_data_26BC0.field_0x18 / node->field_0x4A < 2) {
+                s32 alpha = node->color[3];
+                alpha += lbl_3_data_26BC0.maxAlpha / (lbl_3_data_26BC0.field_0x18 / 2);
+                if (alpha > lbl_3_data_26BC0.maxAlpha) {
+                    alpha = lbl_3_data_26BC0.maxAlpha;
+                }
+                node->color[3] = alpha;
+                node->scaleX += 3.0f * ((lbl_3_data_26BC0.scaleDelta / 100000.0f) / (lbl_3_data_26BC0.field_0x18 / 2));
+                node->scaleY = node->scaleX;
+            } else {
+                s32 alpha = node->color[3];
+                alpha -= lbl_3_data_26BC0.maxAlpha / (lbl_3_data_26BC0.field_0x18 / 2);
+                if (alpha < lbl_3_data_26BC0.alpha) {
+                    alpha = lbl_3_data_26BC0.alpha;
+                }
+                node->color[3] = alpha;
+                node->scaleX -= 3.0f * ((lbl_3_data_26BC0.scaleDelta / 100000.0f) / (lbl_3_data_26BC0.field_0x18 / 2));
+                node->scaleY = node->scaleX;
+            }
+            node->color[0] = node->color[1] = node->color[2] = (s32)(255.0f * (node->color[3] / 255.0f));
+            node->field_0x4A--;
+        }
+        if (node->field_0x4A == 0 && node->field_0x48 <= 0) {
+            initRotatedEffectNode(node, node->sourcePosition, node->sourceRotation, 1);
+        }
+        node = node->next;
+    } while (node != NULL);
+    return 0;
+}
+
 static inline void initRotatedEffectMember(ListNode_14B9F0* node, s16 sourceId, Vec* position, Vec* rotation, u8 index) {
     node->field_0x18 = sourceId;
     node->sourcePosition = position;
@@ -2433,7 +2489,7 @@ static inline void initRotatedEffectMember(ListNode_14B9F0* node, s16 sourceId, 
     node->field_0x4D = lbl_3_data_26BC0.unk0;
     node->field_0x4E = 0;
     if (node->field_0x48 == 0) {
-        initRotatedEffectNode(node, position, rotation);
+        initRotatedEffectNode(node, position, rotation, 0);
     }
 }
 
@@ -2447,6 +2503,7 @@ static inline void initRotatedEffectList(struct Struct_800339F0_Result* effects,
     } while (node != NULL);
 }
 
+// .text:0x001549F0 size:0x28C mapped:0x80793A84
 void fn_3_1549F0(struct Struct_800339F0_Result* effects, s16 sourceId, Vec* position, Vec* rotation) {
     ListNode_14B9F0* node = effects->listHead;
     u32 i = 0;
@@ -2481,7 +2538,7 @@ void fn_3_154C7C(s16 sourceId, Vec* position, Vec* rotation) {
         }
         existing->count += effects->count;
     } else {
-        effects = (struct Struct_800339F0_Result*)fn_80033A24(fn_3_1542F4, 0x80, 0, lbl_3_data_26BC0.unk4, 1, 0x27);
+        effects = (struct Struct_800339F0_Result*)fn_80033A24((void (*)(void))fn_3_1542F4, 0x80, 0, lbl_3_data_26BC0.unk4, 1, 0x27);
         if (effects != NULL) {
             initRotatedEffectList(effects, sourceId, position, rotation);
         }

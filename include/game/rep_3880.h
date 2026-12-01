@@ -281,7 +281,7 @@ void fn_3_1540E4(s32 arg0, s32 arg1, Vec* arg2);
 void fn_3_1541C4(s32 arg0, s32 arg1, Vec* arg2);
 void fn_3_154214(void);
 void fn_3_154238(s16 arg0);
-void fn_3_1542F4(void);
+s32 fn_3_1542F4(struct Struct_800339F0_Result* effects);
 void fn_3_1549F0(struct Struct_800339F0_Result* effects, s16 sourceId, Vec* position, Vec* rotation);
 void fn_3_154C7C(s16 sourceId, Vec* position, Vec* rotation);
 void fn_3_15521C(s16 sourceId, Vec* position, Vec* rotation);
