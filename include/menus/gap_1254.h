@@ -145,7 +145,7 @@ void fn_2_5184(u8 side);
 void fn_2_52CC(void);
 void fn_2_5444(u8 side);
 s32 fn_2_57E8(s32 unused, s32 value);
-void fn_2_57F0(void);
+void fn_2_57F0(u8 side, s32 unused, u16 press, u16 repeat);
 void fn_2_5F80(void);
 void fn_2_6098(u8 index);
 s32 fn_2_60D4(u8 index);
