@@ -10,15 +10,14 @@ extern s16 lbl_3_bss_9952;
 extern s32 lbl_3_data_17000[];
 extern CompressedDiskRead lbl_3_data_11380;
 extern f32 lbl_3_rodata_1E64;
-extern f32 lbl_3_rodata_1E84;
-extern f32 lbl_3_rodata_1E68;
+extern const f32 lbl_3_rodata_1E84;
+extern const f32 lbl_3_rodata_1E68;
 extern f32 lbl_3_rodata_1EC0;
 extern f32 lbl_3_rodata_1EC4;
 extern f64 lbl_3_rodata_1ED0;
 
 typedef struct Data170D8 {
-    u8 _pad[4];
-    s32 unk4;
+    s32 count, unk4, spin, width, height, minColor;
 } Data170D8;
 extern Data170D8 lbl_3_data_170D8;
 typedef struct Lbl80366158_1E08 {
@@ -117,8 +116,10 @@ void fn_800A7D4C(s32 arg0, BdcArrayElement* elem);
 void fn_3_BA538(void);
 void fn_3_BA7F4(void);
 void fn_3_BB07C(BssTransRotData* arg0, f32 f1);
-void fn_3_BB15C(void);
-void fn_3_BB454(void);
+struct Rep1E08QuadParticle;
+void fn_3_BB15C(struct Rep1E08QuadParticle* node);
+struct Rep1E08QuadEffect;
+void fn_3_BB454(struct Rep1E08QuadEffect* effect);
 void fn_3_BB7F4(void);
 void fn_3_BBBC4(void);
 void fn_3_BBF94(void);

@@ -7,3 +7,5 @@ The key sampler `fn_3_BFDA4` has a full candidate in `.agent/attempts/fn_3_BFDA4
 `fn_3_BA538` draws a quad from both sides using separate colors. Its saved candidate has two reversed multiplication operands in the translation computation. The measured 0x100-byte frame needs the padded control record.
 
 The saved fn_3_BC2DC candidate updates the per-actor foot flags from bones 0x1E and 0x22 using a per-character threshold in lbl_3_data_17000. Fielders use the active controller state and runners use their mash percentage. Only register allocation in the fielding loops differs.
+
+Both constructors `fn_3_BB7F4` and `fn_3_BBBC4` create a type 0x19 effect. Each linked-list element has its own width, height, spin, front/back colors and staggered start time. `fn_3_BB15C` resets these per-particle values. `fn_3_BB454` initializes the full list. The constant angle passed to sin/cos shares its read-only zero with velocity and rotation. Qualify the zero and one pool symbols const to retain their original scheduling.

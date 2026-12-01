@@ -49,23 +49,100 @@ void fn_3_BB07C(BssTransRotData* arg0, f32 f1) {
 }
 
 // .text:0x000BB15C size:0x2F8 mapped:0x806FA1F0
-void fn_3_BB15C(void) {
-    return;
+typedef struct Rep1E08QuadParticle {
+    struct Rep1E08QuadParticle* next;
+    Vec position;
+    Vec velocity;
+    Vec rotation;
+    Vec spin;
+    u8 _pad34[4];
+    f32 width, height;
+    GXColor front, back;
+    s16 delay, index;
+} Rep1E08QuadParticle;
+
+typedef struct Rep1E08QuadEffect {
+    u8 _pad0[0xC];
+    Rep1E08QuadParticle* head;
+} Rep1E08QuadEffect;
+
+static inline void resetQuadParticle(Rep1E08QuadParticle* node) {
+    u8 base = lbl_3_data_170D8.minColor;
+    u8 range = 255 - lbl_3_data_170D8.minColor;
+    f32 sinAngle, cosAngle, spin;
+    node->position.x = (f32)(node->index * 2) / lbl_3_data_170D8.count - lbl_3_rodata_1E84;
+    node->position.y = -1.0f;
+    node->position.z = 50.0f * ((f32)rand() / 32767.0f) + 50.0f;
+    sinAngle = sin(lbl_3_rodata_1E68);
+    cosAngle = cos(lbl_3_rodata_1E68);
+    node->velocity.x = sinAngle * (f32)lbl_3_data_170D8.unk4 / 100000.0f;
+    node->velocity.y = cosAngle * (f32)lbl_3_data_170D8.unk4 / 100000.0f;
+    node->velocity.z = lbl_3_rodata_1E68;
+    node->rotation.x = node->rotation.y = node->rotation.z = lbl_3_rodata_1E68;
+    spin = (f32)lbl_3_data_170D8.spin / 100000.0f;
+    node->spin.x = spin * ((f32)rand() / 32767.0f);
+    node->spin.y = spin * ((f32)rand() / 32767.0f);
+    node->spin.z = spin * ((f32)rand() / 32767.0f);
+    node->front.a = node->back.a = 255;
+    node->front.g = base + rand() % range;
+    node->front.b = base + rand() % range;
+    node->back.r = base + rand() % range;
+    node->back.g = base + rand() % range;
+    node->back.b = base + rand() % range;
+}
+
+void fn_3_BB15C(Rep1E08QuadParticle* node) {
+    resetQuadParticle(node);
 }
 
 // .text:0x000BB454 size:0x3A0 mapped:0x806FA4E8
-void fn_3_BB454(void) {
-    return;
+static inline void initQuadEffect(Rep1E08QuadEffect* effect) {
+    Rep1E08QuadParticle* node = effect->head;
+    u32 i = 0;
+    do {
+        s32 groupSize;
+        node->index = i;
+        node->width = (f32)lbl_3_data_170D8.width / 100000.0f;
+        node->height = (f32)lbl_3_data_170D8.height / 100000.0f;
+        resetQuadParticle(node);
+        groupSize = lbl_3_data_170D8.count / 5;
+        node->delay = ((i % 5) * groupSize + rand() % groupSize) * 2;
+        i++;
+        node = node->next;
+    } while (node != NULL);
+}
+
+void fn_3_BB454(Rep1E08QuadEffect* effect) {
+    Rep1E08QuadParticle* node = effect->head;
+    u32 i = 0;
+    do {
+        s32 groupSize;
+        node->index = i;
+        node->width = (f32)lbl_3_data_170D8.width / 100000.0f;
+        node->height = (f32)lbl_3_data_170D8.height / 100000.0f;
+        resetQuadParticle(node);
+        groupSize = lbl_3_data_170D8.count / 5;
+        node->delay = ((i % 5) * groupSize + rand() % groupSize) * 2;
+        i++;
+        node = node->next;
+    } while (node != NULL);
 }
 
 // .text:0x000BB7F4 size:0x3D0 mapped:0x806FA888
+static inline void spawnQuadEffect(void) {
+    Rep1E08QuadEffect* effect = (Rep1E08QuadEffect*)fn_80033A24(fn_3_BA7F4, 0x80, 0, lbl_3_data_170D8.count, 1, 0x19);
+    if (effect != NULL) {
+        initQuadEffect(effect);
+    }
+}
+
 void fn_3_BB7F4(void) {
-    return;
+    spawnQuadEffect();
 }
 
 // .text:0x000BBBC4 size:0x3D0 mapped:0x806FAC58
 void fn_3_BBBC4(void) {
-    return;
+    spawnQuadEffect();
 }
 
 // .text:0x000BBF94 size:0x290 mapped:0x806FB028
