@@ -168,7 +168,7 @@ void fn_2_75B58(void);
 void fn_2_75BE4(struct DrawingSceneStruct* scene, s32 side);
 void fn_2_76098(void);
 void fn_2_7609C(s32 unused, u8 mode, u8 flag);
-void fn_2_760CC(void);
+void fn_2_760CC(struct DrawingSceneStruct* scene);
 void fn_2_7630C(void);
 void fn_2_7664C(void);
 void fn_2_76650(void);
