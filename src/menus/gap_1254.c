@@ -1142,8 +1142,29 @@ void fn_2_4970(u8 side, s32 captainID) {
 }
 
 // .text:0x00005184 size:0x148
-void fn_2_5184(void) {
-    return;
+void fn_2_5184(u8 side) {
+    s32 slot;
+
+    lbl_2_bss_F468.flags3D[side] = 0;
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) return;
+    if (lbl_2_bss_F468.flags37[side] == 0) {
+        fn_2_102C8(side);
+        lbl_2_bss_F468.cursor[side] = 9;
+    } else {
+        for (slot = 0; slot < 9; slot++) {
+            if (lbl_8034E9A0.players[side] != lbl_803C6724.teams[side][slot]) {
+                lbl_8034E9A0.charTaken[lbl_803C6724.teams[side][slot]] = 0;
+                fn_800506E8(lbl_8034E9A0.controllerIndices[side], lbl_803C6724.teams[side][slot], 0);
+                fn_80067B40(side, lbl_803C6724.teams[side][slot], 0);
+                lbl_803C6724.teams[side][slot] = -1;
+                lbl_803C6724.unk4A[side][slot] = 0;
+                lbl_803C6724.selectionFlags[side][slot] = 0;
+            }
+        }
+        lbl_2_bss_F468.flags37[side] = 0;
+        lbl_2_bss_F468.flags43[side] = 1;
+        fn_800625A4(side, 0x19);
+    }
 }
 
 // .text:0x000052CC size:0x178

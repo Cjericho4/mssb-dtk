@@ -5,3 +5,7 @@
 - `fn_2_86EC` is a near miss. The saved attempt has the correct instructions; the immediate request ID and the captain/table address loads are scheduled differently. The DOL callee takes a signed byte, and the menu overlay sign-extends the table byte before the call.
 - `fn_2_C7DC` has a candidate in `.agent/attempts/`. The 33 remaining differences are in the captain/default field-map stores, two duplicate checks, and the noncaptain register allocation.
 - `fn_2_A288` filters saved roster variants against the opposing captain. The best candidate has 34 register differences and no instruction changes. Keep the signed comparison to the saved-preset sentinel 0xFF. The character-select sentinel is 54.
+- `fn_2_6784` seeds Mario, then draws eight nonduplicate teammates from the pool at `0x80109038`. Issue `20261201T001645-verify-the-second-cpu-teammate-pool-at-0` records the remaining DOL data-boundary question.
+- `fn_2_BF90` copies nine characters from the opponent captain's saved preset and prepares each fielding slot. The candidate matches both roster loops. The 21 differences are in the captain table lookup before the copy.
+- `fn_2_145C` compares two encoded menu strings until a mismatch or the 0x4000 terminator. The candidate has four display differences, including the loop label.
+- `fn_2_EAE0` advances a taken grid selection and skips the other side's pick. Its controller loop has an unconditional back edge in the retail assembly. Remaining differences include controller addressing and the register-save prologue.

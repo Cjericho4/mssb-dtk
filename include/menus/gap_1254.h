@@ -136,7 +136,7 @@ void fn_2_348C(void);
 s32 fn_2_35D0(u8 index);
 void fn_2_3624(u8 pad);
 void fn_2_4970(u8 side, s32 captainID);
-void fn_2_5184(void);
+void fn_2_5184(u8 side);
 void fn_2_52CC(void);
 void fn_2_5444(u8 side);
 s32 fn_2_57E8(s32 unused, s32 value);
