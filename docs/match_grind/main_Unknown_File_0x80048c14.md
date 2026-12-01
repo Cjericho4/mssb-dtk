@@ -1,14 +1,14 @@
 # main/Unknown/File_0x80048c14
 
-Status: in progress (second pass stopped by request after fn_80048C1C; fn_80048C28 still pending)
+Status: complete (2026-12-01). Flipped to Object(Matching); sha1 check 4 files OK.
 
-Unit: 0% -> 95.64%.  .data, .bss, .sdata matched 100%; .sbss padded with a second word (see open questions).
+Unit: 0% -> 95.64% (first pass) -> 100% (second pass).  .text/.data/.bss/.sdata 100%; .sbss 50% (lbl_803CBCE8 is one u32; dtk sized it 8 by the gap; link is sha1-exact).
 
 | Function | Target / ours size | Before | After | Status |
 |---|---|---|---|---|
 | fn_80048C14 | 8 / 8 | 0 | 100.00 | matched |
 | fn_80048C1C | 12 / 12 | 0 | 100 | matched |
-| fn_80048C28 | 292 / 292 | 0 | 91.29 | pending |
+| fn_80048C28 | 292 / 292 | 0 | 100 | matched |
 | fn_80048D4C | 180 / 180 | 0 | 100.00 | matched |
 | fn_80048E00 | 168 / 168 | 0 | 100.00 | matched |
 | fn_80048EA8 | 16 / 16 | 0 | 100.00 | matched |
@@ -31,8 +31,10 @@ What it is: the GX performance-counter overlay (debug; rep_0138 calls fn_80048C2
 
 - [O2] fn_80048C1C (66.67%: target `lwz; cmplwi; blr`): an empty `if (x != 0) {}` / `if (x) {}`, a discarded ternary, `while (x) break;` all 66.67; returning the comparison 11.67; a non-volatile read in the if 33.33; `if (lbl_803CBCE8[0] == 0) { return; }` with nothing after it -> 100% (kept; same behaviour: one volatile read, no effect -- the body after the guard was presumably compiled out).
   readability pass: done.
-- next (resume here): fn_80048C28 (91.29%), not attempted this session; see the S1 notes above (counted-down min/max loop compiled as ctr loop in ours; GXReadPixMetric argument registers).
+- [O2] fn_80048C28 (88.41% at the start of this pass, 280 bytes: our pointer loop became a ctr loop). `--p` 88.41; `while (i--)` / for-loop forms 88.41; the decrement in the condition `while (p--, i-- != 0)` 98.97; indexing by the counter (`while (i-- != 0)` with min[i] / max[i] / cur[i]) -> 100% (kept, written with the named fields; a `p = &cur[i]` pointer form is also 100%).
+- [O2] lbl_803CBCE8 is now a plain `volatile u32` (was modelled as u32[2] to fill dtk's 8-byte size); every function stays 100% and the link is sha1-exact, so the second word is padding.
+- readability pass: done (named min/max/cur fields).
 
 ## Open questions
-- lbl_803CBCE8 is 8 bytes in the target (sbss) but only one word is used; modelled as `volatile u32[2]`.
+- lbl_803CBCE8: symbols.txt says size 0x8 but it is one u32 (padding after it); a size fix to 0x4 would make .sbss 100%.
 - GXReadGP1Metric prototype comes from Dolphin/gx.h (it compiled, so it exists).
