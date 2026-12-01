@@ -10,15 +10,15 @@ diskReadRelated 92.9, setIndicatorSlotState 99.0) were not touched.
 | fn_80034BCC, fn_800356B8, fn_80035B50, fn_80035DD4, fn_80035ED0, fn_80035EEC, fn_80036214, fn_800369DC | matched | 100 |
 | removeGraphicsElementFromScene, unregisterObjectByID, load_Icon | matched | 100 |
 | fn_80036134, fn_80036270, fn_800362F0, fn_80036824, fn_80036A3C | matched | 100 |
-| setIndicatorSlotState | pending | 99.04 |
-| fn_8003656C | pending | 98.84 |
-| maybeProcessUIUpdates | pending | 98.56 |
+| setIndicatorSlotState | exhausted | 99.04 |
+| fn_8003656C | exhausted | 98.84 |
+| maybeProcessUIUpdates | exhausted | 98.56 |
 | diskReadRelated | matched | 100 |
 | fn_80035750 | matched | 100 |
 | addGraphicsElementToScene | matched | 100 |
 | fn_80035A00 | matched | 100 |
-| fn_80035F20 | pending | 98.31 |
-| fn_8003664C | pending | 98.69 |
+| fn_80035F20 | exhausted | 98.31 |
+| fn_8003664C | exhausted | 98.69 |
 | allocateGraphicsSlot | matched | 100 |
 
 Sections after [O2] session 1: .text 96.74% (unit), .rodata 100%, .sdata2 100% (was 77.59%).
@@ -127,3 +127,11 @@ fn_80035A00, addGraphicsElementToScene, fn_80035F20: sweep incl. --perm, no gain
   for every position: tags came first unless the definitions are placed after the last user of textureContainerTags and
   before fn_800369DC). They are defined just before fn_800369DC, with externs at the top for the earlier users; that
   gives the target order 8640, 8680, 86C0, tags.
+- setIndicatorSlotState / fn_8003656C (99.04 / 98.84): the `handle = handle * 4 + 8` reassignment is what puts the offset in
+  handle's saved register; computing it into a temporary (`part = (u8*)(handle * 4 + 8)` or sub) leaves only volatile
+  register numbering (offset r4 / table r6 in the target) but scores the same. Also tried this pass: both offsets as
+  temporaries (90.77), offset added on the left (99.04), all-left nesting (86.25 / 90.45), `((u8**)(row + 8))[handle]`
+  (84.13 / 91.16). Status: exhausted.
+- maybeProcessUIUpdates (98.56): sweep --perm over mtxTable, rec, i, j, k, baseMtx (120 orders) -> no gain. The target
+  forms the table address straight into r31 in the prologue; ours copies it (`mr r29, r4`). Status: exhausted for now.
+- fn_80035F20 / fn_8003664C (98.31 / 98.69): only register numbering left (see above). Status: exhausted for now.
