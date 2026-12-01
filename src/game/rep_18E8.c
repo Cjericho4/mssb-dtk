@@ -484,9 +484,34 @@ void fn_3_A67E8(s32 index) {
     lbl_3_bss_1828[index] = -1;
 }
 
+extern u8 lbl_3_data_4744[24];
+
+extern f32 lbl_3_rodata_1A30, lbl_3_rodata_1970, lbl_3_rodata_19EC, lbl_3_rodata_1A34;
+
 // .text:0x000A6810 size:0x2AC mapped:0x806E58A4
 s32 fn_3_A6810(f32 x0, f32 z0, f32 x1, f32 z1) {
-    return 0;
+    f32 dz, dx, speed;
+    f32 zSquared, xSquared;
+    f32 distance;
+    s32 frames;
+
+    speed = (f32)lbl_3_data_4744[10] / 400.0f;
+    dx = x1 - x0;
+    dz = z1 - z0;
+    xSquared = dx * dx;
+    zSquared = dz * dz;
+    distance = dolsqrtf2(xSquared + zSquared);
+    frames = (s32)(distance / (0.0f == speed ? 1.0f : speed));
+    if (distance > 80.0f) {
+        frames = (s32)(frames * lbl_3_rodata_1A30) + 30;
+    } else if (distance > 70.0f) {
+        frames = (s32)(frames * lbl_3_rodata_1970) + 30;
+    } else if (distance > 60.0f) {
+        frames = (s32)(frames * lbl_3_rodata_19EC) + 30;
+    } else if (distance > 50.0f) {
+        frames = (s32)(frames * lbl_3_rodata_1A34);
+    }
+    return frames;
 }
 
 // .text:0x000A6ABC size:0x28C mapped:0x806E5B50
