@@ -1141,7 +1141,63 @@ void fn_3_1AE44(u8 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4) {
 
 // .text:0x0001AEB8 size:0x2C4 mapped:0x80659F4C
 void fn_3_1AEB8(void) {
-    return;
+    typedef struct {
+        f32 minDistance;
+        f32 maxDistance;
+        f32 fieldOfView;
+        s16 duration;
+        u8 _pad[2];
+    } CameraDistancePreset;
+    extern CameraDistancePreset lbl_3_data_16C4[];
+    /* Local view of the transition fields in Camera. */
+    typedef union {
+        Camera camera;
+        struct {
+            u8 _pad[0x281C];
+            VecXYZ eye;
+            VecXYZ focus;
+            f32 fieldOfView;
+            s16 elapsed;
+            s16 duration;
+        } transition;
+    } TransitionCamera;
+    CameraDistancePreset* preset = &lbl_3_data_16C4[g_pCamera->unk283F];
+    f32 dx, dy, dz, distance, scale;
+
+    if (g_pCamera->unk283C > 0) {
+        g_pCamera->unk283C--;
+        return;
+    }
+    if (g_pCamera->unk2838 == 0) {
+        dx = g_pCamera->unk284C - g_pCamera->unk2840;
+        dy = g_pCamera->unk2850 - g_pCamera->unk2844;
+        dz = g_pCamera->unk2854 - g_pCamera->unk2848;
+        distance = dolsqrtf2(dx * dx + dy * dy + dz * dz);
+        scale = RandomF32_UNK_Range(preset->minDistance, preset->maxDistance) / distance;
+        dx *= scale;
+        dy *= scale;
+        dz *= scale;
+        ((TransitionCamera*)g_pCamera)->transition.eye.x = g_pCamera->unk2828 - dx;
+        ((TransitionCamera*)g_pCamera)->transition.eye.y = g_pCamera->unk282C - dy;
+        ((TransitionCamera*)g_pCamera)->transition.eye.z = g_pCamera->unk2830 - dz;
+        ((TransitionCamera*)g_pCamera)->transition.fieldOfView = preset->fieldOfView;
+        ((TransitionCamera*)g_pCamera)->transition.duration = preset->duration;
+    }
+    if (g_pCamera->unk2838 < 0x7FFE) {
+        g_pCamera->unk2838++;
+    } else {
+        g_pCamera->unk2838 = 0x7FFF;
+    }
+    g_pCamera->unk284C = g_pCamera->unk2828;
+    g_pCamera->unk2850 = g_pCamera->unk282C;
+    g_pCamera->unk2854 = g_pCamera->unk2830;
+    g_pCamera->unk2840 = ((TransitionCamera*)g_pCamera)->transition.eye.x;
+    g_pCamera->unk2844 = ((TransitionCamera*)g_pCamera)->transition.eye.y;
+    g_pCamera->unk2848 = ((TransitionCamera*)g_pCamera)->transition.eye.z;
+    g_pCamera->unk2878 = ((TransitionCamera*)g_pCamera)->transition.fieldOfView;
+    if (g_pCamera->unk2838 > ((TransitionCamera*)g_pCamera)->transition.duration) {
+        g_pCamera->unk283E = 0;
+    }
 }
 
 // .text:0x0001B17C size:0x1F4 mapped:0x8065A210
