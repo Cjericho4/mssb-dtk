@@ -175,37 +175,24 @@ void fn_3_11741C(s32 index) {
 
 // .text:0x00117494 size:0xF4 mapped:0x80756528
 void fn_3_117494(void) {
-    Rep3310Entry2D94Ext* entry;
-    s16 temp0;
-    f32 temp1;
-    f32 temp2;
-    f32 temp3;
-    MiniGameStruct* minigame;
-
-    minigame = &g_Minigame;
-    entry = (Rep3310Entry2D94Ext*)g_hugeAnimStruct.entries_2D94;
-    entry->field_0x252E = 0;
-    entry->field_0xFEE = 0;
-    entry->field_0x2508 = NULL;
-
-    if ((u8)minigame->_CCE[0] != 0) {
-        temp0 = minigame->_CCC;
-        if ((temp0 > 0x3C) || ((temp0 & 1) != 0)) {
-            entry->field_0x252E = 1;
-            entry->field_0x2508 = fn_3_11741C;
-            temp1 = minigame->_CB0;
-            entry->field_0x250C = temp1;
-            entry->field_0x2510 = -minigame->_CB4;
-            temp2 = minigame->_CB8;
-            entry->field_0x2514 = temp2;
-            fn_8001D0D0(0xED, 2.5f);
-            entry->field_0xFEE = 1;
-            temp3 = -0.05f;
-            entry->field_0xFCC = temp1;
-            entry->field_0xFD0 = temp3;
-            entry->field_0xFD4 = temp2;
-            fn_8001D0D0(0x65, 12.5f);
-        }
+    StadiumObjEntry* actors;
+    MiniGameStruct* minigame = &g_Minigame;
+    actors = (StadiumObjEntry*)g_hugeAnimStruct.entries_2D94;
+    actors[237].visible = 0;
+    actors[101].visible = 0;
+    actors[237].func = NULL;
+    if ((u8)minigame->_CCE[0] != 0 && (minigame->_CCC > 60 || minigame->_CCC % 2 != 0)) {
+        actors[237].visible = 1;
+        actors[237].func = fn_3_11741C;
+        actors[237].pos.x = minigame->_CB0;
+        actors[237].pos.y = -minigame->_CB4;
+        actors[237].pos.z = minigame->_CB8;
+        fn_8001D0D0(237, 2.5f);
+        actors[101].visible = 1;
+        actors[101].pos.x = minigame->_CB0;
+        actors[101].pos.y = -0.05f;
+        actors[101].pos.z = minigame->_CB8;
+        fn_8001D0D0(101, 12.5f);
     }
 }
 
@@ -416,7 +403,48 @@ void fn_3_1180A4(void) {
 
 // .text:0x00118164 size:0x1F4 mapped:0x807571F8
 void fn_3_118164(void) {
-    return;
+    Rep3310Entry2D94* coin;
+    Rep3310Entry2D94* shadow;
+    s32 i;
+    s32 coinId;
+    for (i = 0; i < 100; i++) {
+        coinId = i + 130;
+        coin = (Rep3310Entry2D94*)&g_hugeAnimStruct.entries_2D94[coinId];
+        coin->visible = 0;
+        shadow = (Rep3310Entry2D94*)&g_hugeAnimStruct.entries_2D94[i];
+        shadow->visible = 0;
+        if (g_Minigame.wallBall_coinsVisibleInd[i] == 1 || g_Minigame.wallBall_coinsVisibleInd[i] == 3) {
+            coin->visible = 1;
+            coin->pos.x = g_Minigame.wallBall_coinCoordinates[i].x;
+            coin->pos.y = -g_Minigame.wallBall_coinCoordinates[i].y;
+            coin->pos.z = g_Minigame.wallBall_coinCoordinates[i].z;
+            coin->rot.x = 0.0f;
+            coin->rot.z = 0.0f;
+            fn_8001D0D0(coinId, 2.0f);
+            if (g_Minigame.wallBall_coinsVisibleFrameCounter[i] <= 1) {
+                coin->rot.y = RandomF32_Game_Range(-3.1415927f, 3.1415927f);
+            } else if (g_Minigame.wallBall_coinsVisibleInd[i] == 1) {
+                coin->rot.y = fn_3_9FEA8(0.05f + coin->rot.y);
+            } else {
+                coin->rot.y = fn_3_9FEA8(10.0f + coin->rot.y);
+            }
+            shadow->visible = 1;
+            shadow->func = NULL;
+            shadow->pos.x = g_Minigame.wallBall_coinCoordinates[i].x;
+            shadow->pos.y = -0.05f;
+            shadow->pos.z = g_Minigame.wallBall_coinCoordinates[i].z;
+            fn_8001D0D0(i, 5.0f);
+            if (g_Minigame.wallBall_coinsVisibleFrameCounter[i] > lbl_3_data_21A04.coinLifetime - 180 &&
+                g_Minigame.wallBall_coinsVisibleInd[i] == 1 && (g_d_GameSettings.FrameCountWhileNotAtMainMenu & 1)) {
+                coin->visible = 0;
+                shadow->visible = 0;
+            }
+            if (g_Minigame.wallBall_coinsVisibleInd[i] == 3 && (g_d_GameSettings.FrameCountWhileNotAtMainMenu & 1)) {
+                coin->visible = 0;
+                shadow->visible = 0;
+            }
+        }
+    }
 }
 
 // .text:0x00118358 size:0xA4 mapped:0x807573EC

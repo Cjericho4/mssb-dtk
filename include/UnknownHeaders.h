@@ -1368,7 +1368,9 @@ extern void fn_800ACFB0(void*);
 extern void fn_80035CA4(s32 arg);
 extern void fn_800BCDBC(void* ptr);
 typedef struct {
-    u8 _00[14];
+    u8 _00[6];
+    s16 coinLifetime;
+    u8 _08[6];
     s16 unkE;
 } Data21A04; // size: 0x10
 extern Data21A04 lbl_3_data_21A04;
