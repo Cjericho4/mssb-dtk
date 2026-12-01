@@ -1,3 +1,4 @@
+#include "string.h"
 #include "menus/gap_0.h"
 #include "menus/gap_194BC.h"
 #include "Dolphin/GX/GXFrameBuffer.h"
@@ -67,7 +68,7 @@ void fn_2_19778(void) {
 }
 
 // .text:0x000197AC size:0x558
-void fn_2_197AC(void) {
+void fn_2_197AC(u8 pad) {
     return;
 }
 
@@ -76,9 +77,57 @@ void fn_2_19D04(void) {
     return;
 }
 
+/* Arrays cleared by the menu teardown within g_hugeAnimStruct. */
+typedef struct MenuSceneResourceSlots {
+    void* root;
+    u8 _pad4[4];
+    void* firstOwner;
+    void* firstSlots[21];
+    void* animationOwners[7];
+    u8 _pad7C[0xAC - 0x7C];
+    void* lights[4];
+    void* secondSlots[21];
+    void* secondOwner;
+    u8 _pad114[0x2CAC - 0x114];
+    void* animationBanks[16];
+    u8 _pad2CEC[0x2DA0 - 0x2CEC];
+    void* loadedSlots[180];
+} MenuSceneResourceSlots;
+#define MENU_SCENE_RESOURCES (*(MenuSceneResourceSlots*)&g_hugeAnimStruct)
+
 // .text:0x00019F2C size:0x288
 void fn_2_19F2C(void) {
-    return;
+    s32 i;
+    MenuSceneResourceSlots* retained;
+    MENU_SCENE_RESOURCES.root = NULL;
+    g_hugeAnimStruct.ActorPointer = NULL;
+    for (i = 0; i < 180; i++) MENU_SCENE_RESOURCES.loadedSlots[i] = NULL;
+    MENU_SCENE_RESOURCES.firstOwner = NULL;
+    for (i = 0; i < 21; i++) MENU_SCENE_RESOURCES.firstSlots[i] = NULL;
+    MENU_SCENE_RESOURCES.animationOwners[0] = NULL;
+    MENU_SCENE_RESOURCES.animationOwners[1] = NULL;
+    MENU_SCENE_RESOURCES.animationOwners[2] = NULL;
+    MENU_SCENE_RESOURCES.animationOwners[3] = NULL;
+    MENU_SCENE_RESOURCES.animationOwners[4] = NULL;
+    MENU_SCENE_RESOURCES.animationOwners[5] = NULL;
+    MENU_SCENE_RESOURCES.animationOwners[6] = NULL;
+    MENU_SCENE_RESOURCES.lights[0] = NULL;
+    MENU_SCENE_RESOURCES.lights[1] = NULL;
+    MENU_SCENE_RESOURCES.lights[2] = NULL;
+    MENU_SCENE_RESOURCES.lights[3] = NULL;
+    for (i = 0; i < 21; i++) MENU_SCENE_RESOURCES.secondSlots[i] = NULL;
+    retained = (MenuSceneResourceSlots*)&g_hugeAnimStruct;
+    retained->secondOwner = NULL;
+    for (i = 0; i < 13; i++) memset(&g_hugeAnimStruct.fielderStructs[i], 0, sizeof(AnimationStruct));
+    g_hugeAnimStruct.actLayoutPtr = NULL;
+    g_hugeAnimStruct.animBankPtr = NULL;
+    g_hugeAnimStruct.modelDataPtr = NULL;
+    for (i = 0; i < 16; i++) retained->animationBanks[i] = NULL;
+    g_hugeAnimStruct.starAnimRelated = NULL;
+    g_hugeAnimStruct.entries_2D94 = NULL;
+    g_hugeAnimStruct.field213_0x2d98 = 0;
+    g_hugeAnimStruct.funcPtr = NULL;
+    g_hugeAnimStruct.funcPtr2 = NULL;
 }
 
 // .text:0x0001A1B4 size:0xF8
