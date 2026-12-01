@@ -1896,7 +1896,48 @@ void fn_2_ABC0(u8 side) {
 
 // .text:0x0000AEE8 size:0x43C
 void fn_2_AEE8(void) {
-    return;
+    u8 order[2][NUM_CHOOSABLE_CHARACTERS];
+    u8 chemistry[NUM_CHOOSABLE_CHARACTERS];
+    s32 side;
+    s32 i;
+    s32 j;
+    s32 captain;
+    s32 statPage;
+    u8 best;
+    u8 oldCharacter;
+    u8 oldValue;
+    s32 statSlot;
+
+    for (side = 0; side < 2; side++) {
+        for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) order[side][i] = i;
+    }
+    for (side = 0; side < 2; side++) {
+        captain = lbl_8034E9A0.players[side];
+        statPage = captain / 9;
+        statSlot = captain % 9;
+        for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+            chemistry[i] = lbl_8034E9A0.stats[statPage][statSlot].chemistry[i];
+        }
+        for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+            best = chemistry[i];
+            for (j = i + 1; j < NUM_CHOOSABLE_CHARACTERS; j++) {
+                if (best < chemistry[j]) {
+                    best = chemistry[j];
+                    oldValue = chemistry[i];
+                    oldCharacter = order[side][i];
+                    chemistry[i] = chemistry[j];
+                    order[side][i] = order[side][j];
+                    chemistry[j] = oldValue;
+                    order[side][j] = oldCharacter;
+                }
+            }
+        }
+    }
+    for (side = 0; side < 2; side++) {
+        for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+            lbl_8034E9A0.rankedByChemistry[side][i] = order[side][i];
+        }
+    }
 }
 
 // .text:0x0000B324 size:0x1E4

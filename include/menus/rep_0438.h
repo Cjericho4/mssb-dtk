@@ -64,7 +64,8 @@ typedef struct MenusSaveState {
     u8 unk4755;
     u8 unk4756;
     u8 charTaken[54]; /* 0x4757 charsOnCharacterGridSelected: per-charID taken/unavailable flag on the select grid */
-    u8 _pad478D[0x10E];
+    u8 rankedByChemistry[2][54]; /* 0x478D character IDs sorted by chemistry for each captain */
+    u8 _pad47F9[0xA2];
     u8 resetData[0x12]; /* 0x489B */
     u8 unk48AD;
     u8 _pad48AE;
