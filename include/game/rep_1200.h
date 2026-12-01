@@ -5,7 +5,7 @@
 #include "game/UnknownHomes_Game.h"
 
 s32 fn_3_6F6CC(void);
-void fn_3_6F748(void);
+BOOL fn_3_6F748(void);
 void fn_3_6FA28(void);
 void fn_3_6FB98(void);
 void fn_3_6FDA0(void);
