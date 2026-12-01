@@ -68,7 +68,7 @@ typedef struct Rep0568State {
             u8 unk4C;
         };
     };
-    u8 _pad4D;
+    u8 debugCharacter; /* 0x4D selected character on the debug roster page */
     u8 unk4E;
     u8 unk4F;
     u8 unk50;

@@ -43,13 +43,18 @@ typedef struct MenusRosterState {
 
 typedef struct MenusGameChoiceState {
     union {
-        u32 unk0;
-        s32 mainMode; /* 0x00 seven entries */
+        struct {
+            union {
+                u32 unk0;
+                s32 mainMode; /* 0x00 seven entries */
+            };
+            s32 previousMainMode; /* 0x04 */
+            u8 _pad8[8];
+            s32 selections[2];
+            u8 _pad18[8];
+        };
+        s32 selectionWords[8]; /* captain cursor at word 4 + controller port */
     };
-    s32 previousMainMode; /* 0x04 */
-    u8 _pad8[8];
-    s32 selections[2];
-    u8 _pad18[8];
     s32 gridPick[2]; /* 0x20 per side: charID the select-grid cursor starts on (fn_2_7DDC) */
     u8 _pad28[0x1C];
     s32 option; /* 0x44 */
