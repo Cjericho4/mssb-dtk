@@ -1858,8 +1858,48 @@ done:
 }
 
 // .text:0x0000C484 size:0x214
-void fn_2_C484(void) {
-    return;
+static inline s8 otherRosterColour(s32 character) {
+    s32 family = -1;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 9; i++) {
+        for (j = 0; j < 5; j++) {
+            if (character == lbl_80108EDC[i][j]) {
+                family = i;
+                goto found;
+            }
+        }
+    }
+found:
+    if (family == -1) return family;
+    for (i = 0; i < 9; i++) {
+        s32 slotCharacter = inMemRoster[0][i].stats.CharID;
+        for (j = 0; j < 5; j++) {
+            if (slotCharacter == lbl_80108EDC[family][j] &&
+                slotCharacter != character) return family;
+        }
+    }
+    return -1;
+}
+
+void fn_2_C484(u8 side, s16 charID) {
+    s32 character;
+
+    for (character = 0; character < NUM_CHOOSABLE_CHARACTERS; character++) {
+        if (character == charID) {
+            lbl_8034E9A0.charTaken[character] = 0;
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+                if (otherRosterColour(character) == -1) {
+                    fn_800506E8(side, character, 0);
+                }
+            } else {
+                fn_800506E8(side, character, 0);
+                fn_80067B40(side, character, 0);
+            }
+            break;
+        }
+    }
 }
 
 // .text:0x0000C698 size:0x144
