@@ -1759,7 +1759,10 @@ typedef struct {
 } MinigameTeamEntry; // size 9
 
 typedef struct MinigameProgressItem {
-    u8 _pad0[0x1A];     // 0x00
+    VecXYZ pos;         // 0x00
+    u8 _padC[4];        // 0x0C
+    f32 rotationY;      // 0x10
+    u8 _pad14[6];       // 0x14
     s16 field_0x1A;     // 0x1A
     s16 field_0x1C;     // 0x1C
     u8 _pad1E[0xA];     // 0x1E to 0x27
