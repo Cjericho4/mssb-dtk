@@ -4,6 +4,8 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 
+extern s16 lbl_3_data_460C[6];
+extern u8 lbl_3_data_1890C[4];
 extern f32 lbl_3_data_4BC4[10];
 extern f32 lbl_3_data_4BEC[22];
 extern s16 lbl_3_data_4C54[12];
@@ -133,8 +135,68 @@ void setFielderValues(s32 rosterID, s32 fielderIndex) {
 }
 
 // .text:0x0006EBB4 size:0x368 mapped:0x806ADC48
-void fn_3_6EBB4(s32 arg0) {
-    return;
+void fn_3_6EBB4(s32 rosterID) {
+    CharacterStats* row = &inMemRoster[g_GameLogic.teamFielding][rosterID];
+    ChallengeTrackingStruct* missions = starMissionCompletionTracker.missions;
+    s32 i;
+    if (rosterID < 0) {
+        g_Pitcher.rosterID = 0;
+        g_Pitcher.charID = 0;
+        g_Pitcher.handedness = 0;
+        g_Pitcher.curveBallSpeed = lbl_3_data_460C[0];
+        g_Pitcher.fastBallSpeed = lbl_3_data_460C[1];
+        g_Pitcher.cursedBallStat = lbl_3_data_460C[2];
+        g_Pitcher.curveControlStat = lbl_3_data_460C[3];
+        g_Pitcher.curveStat = lbl_3_data_460C[4];
+        g_Pitcher.captainStarPitch = lbl_3_data_460C[5];
+        return;
+    }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
+        if (g_Practice.practiceType_2 == 0 || g_Practice.practiceType_2 == 1 ||
+            g_Practice.practiceType_2 == 2 || g_Practice.practiceType_2 == 3) {
+            row = &inMemRoster[g_GameLogic.teamFielding][g_Minigame.minigamePlayerSelectedOrder];
+            rosterID = 0;
+        }
+    } else if (g_d_GameSettings.minigamesEnabled) {
+        rosterID = g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder];
+        row = &inMemRoster[0][rosterID];
+    }
+    g_Pitcher.rosterID = rosterID;
+    g_Pitcher.charID = (u8)row->stats.CharID;
+    g_Pitcher.handedness = row->stats.FieldingArm;
+    g_Pitcher.curveBallSpeed = row->stats.CurveBallSpeed;
+    g_Pitcher.fastBallSpeed = row->stats.FastBallSpeed;
+    g_Pitcher.cursedBallStat = row->stats.cursedBall;
+    g_Pitcher.curveControlStat = row->stats.curveControl;
+    g_Pitcher.curveStat = row->stats.Curve;
+    g_Pitcher.charClass = row->stats.CharacterClass;
+    g_Pitcher.aiLevel = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.awayTeamBattingInd_battingTeam];
+    if (!g_d_GameSettings.exhibitionMatchInd) {
+        g_Pitcher.scoutFlagRelated = -1;
+        for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+            if (g_Pitcher.charID == i && missions[i].variantClassification <= 3) {
+                g_Pitcher.scoutFlagRelated = i;
+                break;
+            }
+        }
+    }
+    if (g_d_GameSettings.minigamesEnabled) {
+        s8 id;
+        g_Pitcher.captainStarPitch = 0;
+        g_Pitcher.nonCaptainStarPitch = 0;
+        if (g_Minigame.battingHandedness[rosterID] <= 1) {
+            g_Pitcher.handedness = 0;
+        } else {
+            g_Pitcher.handedness = 1;
+        }
+        id = g_Minigame.players.characterIndex[rosterID];
+        if (g_Minigame.players.battingHandedness[id]) {
+            g_Pitcher.aiLevel = lbl_3_data_1890C[g_Minigame.players.aIStrength[id]];
+        }
+    } else {
+        g_Pitcher.captainStarPitch = row->stats.CaptainStarHitPitch;
+        g_Pitcher.nonCaptainStarPitch = row->stats.NonCaptainStarPitch;
+    }
 }
 
 // .text:0x0006EF1C size:0x5CC mapped:0x806ADFB0
