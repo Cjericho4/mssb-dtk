@@ -53,19 +53,19 @@ struct CastleRotObj;
 void fn_3_E2034(struct CastleRotObj* obj);
 void fn_3_E2118(s32 idx);
 void fn_3_E22A4(Arg_E22A4 *arg0);
-void fn_3_E2324(void);
+void fn_3_E2324(struct CastleRotObj* obj);
 void fn_3_E25D0(castleThwompObj* arg, u32 idx);
-void fn_3_E266C(void);
+void fn_3_E266C(struct CastleRotObj* obj);
 BOOL fn_3_E28DC(castleThwompObj* obj);
 BOOL fn_3_E29B4(castleThwompObj* obj);
-u8 fn_3_E2B70(struct CastleRotObj* obj);
+BOOL fn_3_E2B70(struct CastleRotObj* obj);
 void fn_3_E2E78(struct CastleRotObj* obj);
 void fn_3_E2F4C(struct CastleRotObj* obj);
 void fn_3_E3044(void);
 u8 fn_3_E3284(struct CastleRotObj* obj);
 void fn_3_E3668(struct CastleRotObj* obj);
 void fn_3_E3764(struct CastleRotObj* obj);
-void fn_3_E3914(void);
+void fn_3_E3914(struct CastleRotObj* obj);
 void fn_3_E3B88(void);
 void fn_3_E4554(castleThwompObj *arg);
 extern s32 lbl_3_bss_AE18[];
@@ -96,20 +96,24 @@ typedef struct CastleRotObj {
     u8 rotIdx;           /* 0x9C */
     u8 _pad9D[3];
     VecXYZ pos;          /* 0xA0 */
-    u8 _padAC[4];
+    struct ANIMBank* animBank;
     f32 curRotation;     /* 0xB0 */
     f32 scale;           /* 0xB4 */
     f32 animTime;        /* 0xB8 */
-    u8 _padBC[0xC4 - 0xBC];
+    f32 launchAngle;
+    f32 rotSpeed;
     u8 unkC4;            /* 0xC4 */
     u8 shrinkTimer;      /* 0xC5 */
     u8 shrinkFrames;     /* 0xC6 */
-    u8 _padC7;
+    u8 unkC7;
     u8 unkC8;            /* 0xC8 */
+    u8 unkC9;
+    u8 unkCA;
+    u8 animIndex;
 } CastleRotObj;
 
 extern CastleRotData lbl_3_data_18ED0;
-extern f32 lbl_3_rodata_2A5C;
+extern const f32 lbl_3_rodata_2A5C;
 
 void fn_3_E45F0(CastleRotObj *arg0);
 void fn_3_E4658(CastleRotObj* obj);

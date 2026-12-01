@@ -1,4 +1,5 @@
 #include "game/rep_2998.h"
+#include "game/rep_1838.h"
 #include "game/rep_23E8.h"
 #include "UnknownHeaders.h"
 #include "header_rep_data.h"
@@ -144,11 +145,6 @@ void fn_3_E22A4(Arg_E22A4 *arg0) {
 }
 
 // .text:0x000E2324 size:0x2AC mapped:0x807213B8
-void fn_3_E2324(void) {
-    return;
-}
-
-// .text:0x000E25D0 size:0x9C mapped:0x80721664
 static inline void fn_3_E25D0_inline(castleThwompObj* arg, u32 idx) {
     arg->unkAC = lbl_3_bss_AE18[idx];
     fn_3_B97DC((ActorAnimState*)arg->actPtr, (ANIMBank*)arg->unkAC);
@@ -160,40 +156,142 @@ static inline void fn_3_E25D0_inline(castleThwompObj* arg, u32 idx) {
     arg->field37_0xcb = idx;
 }
 
+static inline void playCastleSound(s32 sound) {
+    u32 stadium = g_d_GameSettings.StadiumID;
+    u8 vol, pan;
+    SND_VOICEID voice;
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        vol = lbl_3_data_84B8[0][sound].vol;
+    } else {
+        vol = lbl_3_data_8404[stadium][sound].vol;
+    }
+    voice = sndFXStartEx(lbl_3_data_81DC[stadium] + sound, vol, 0x3F, 0);
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        pan = lbl_3_data_84B8[0][sound].pan;
+    } else {
+        pan = lbl_3_data_8404[stadium][sound].pan;
+    }
+    sndFXCtrl(voice, 0x5B, pan);
+}
+
+typedef struct { u8 fielders[7]; } CastleFielderOrder;
+extern const CastleFielderOrder lbl_3_rodata_2A28;
+extern const Vec lbl_3_rodata_2A30;
+
+void fn_3_E2324(CastleRotObj* obj) {
+    Mtx bone, world;
+    Vec fielderPos, delta, direction;
+    Vec origin;
+    CastleFielderOrder order;
+    f32 radius;
+    u32 i;
+    order = lbl_3_rodata_2A28;
+    origin = lbl_3_rodata_2A30;
+    if (obj->unkCA != 0) {
+        return;
+    }
+    PSMTXCopy(obj->anim->actor->boneArray[16]->forwardMtx, bone);
+    CTRLBuildMatrix(&obj->control, world);
+    PSMTXConcat(world, bone, world);
+    PSMTXMultVec(world, &origin, &origin);
+    origin.y *= -1.0f;
+    radius = 2.2f * obj->scale;
+    for (i = 0; i < 7; i++) {
+        Fielder* fielder = &g_Fielders[order.fielders[i]];
+        if (fielder->unk210 == 0) {
+            fielderPos.x = fielder->pos[0];
+            fielderPos.y = 1.5f;
+            fielderPos.z = fielder->pos[2];
+            PSVECSubtract(&origin, &fielderPos, &delta);
+            direction.x = delta.x;
+            direction.y = 0.0f;
+            direction.z = delta.z;
+            PSVECNormalize(&direction, &direction);
+            if (PSVECMag(&delta) <= radius) {
+                ((void (*)(u8, s32))fn_3_253A4)(order.fielders[i], fn_3_9FB8C(direction.x, direction.z));
+                if ((s32)obj->animIndex != 8 && obj->unkCA == 0) {
+                    fn_3_E25D0_inline((castleThwompObj*)obj, 9);
+                    obj->unkC4 = 5;
+                }
+                playCastleSound(4);
+            }
+        }
+    }
+}
+
+// .text:0x000E25D0 size:0x9C mapped:0x80721664
 void fn_3_E25D0(castleThwompObj* arg, u32 idx) {
     fn_3_E25D0_inline(arg, idx);
 }
 
 // .text:0x000E266C size:0x270 mapped:0x80721700
-void fn_3_E266C(void) {
-    return;
+f32 fn_800B4C40(GameActor* actor);
+void fn_3_E266C(CastleRotObj* obj) {
+    ActorAnimState* anim = obj->anim;
+    if (obj->animBank != NULL) {
+        if (!(anim->loopFlags & 1) && !((f32 (*)(GameActor*))fn_800B4A94)(anim->actor)) {
+            switch ((s8)obj->animIndex) {
+            case 1:
+                if (obj->unkC4 == 5 || obj->unkC4 == 0) {
+                    fn_3_E25D0_inline((castleThwompObj*)obj, 0);
+                    break;
+                }
+                /* Fall through to the alternate idle animation. */
+            case 4:
+            case 5:
+                if (obj->unkC8 == 0) {
+                    fn_3_E25D0_inline((castleThwompObj*)obj, 2);
+                } else {
+                    fn_3_E25D0_inline((castleThwompObj*)obj, 3);
+                }
+                break;
+            case 7:
+                obj->curRotation = -obj->launchAngle;
+                fn_3_E25D0_inline((castleThwompObj*)obj, 8);
+                CTRLSetRotation(&obj->control, 0.0f, obj->curRotation, 0.0f);
+                break;
+            case 8:
+                fn_3_E25D0_inline((castleThwompObj*)obj, 9);
+                obj->unkC4 = 5;
+                break;
+            case 6:
+            default:
+                fn_3_E25D0_inline((castleThwompObj*)obj, 0);
+                break;
+            }
+        }
+        AnimateActorBones(anim->actor);
+        obj->animTime = fn_800B4C40(anim->actor);
+    }
 }
 
 // .text:0x000E28DC size:0xD8 mapped:0x80721970
-BOOL fn_3_E28DC(castleThwompObj* obj) {
-    VecXYZ pos;
-    Vec diff;
+static inline BOOL castleStationaryBallReaction(castleThwompObj* obj, VecXYZ* pos, Vec* diff) {
 
-    pos = obj->position;
-    PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, (Vec*)&pos, &diff);
-    diff.y = 0.0f;
-    if (2.5 >= PSVECMag(&diff)) {
+    *pos = obj->position;
+    PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, (Vec*)pos, diff);
+    diff->y = 0.0f;
+    if (2.5 >= PSVECMag(diff)) {
         fn_3_E25D0_inline(obj, 6);
         return TRUE;
     }
     return FALSE;
 }
 
-// .text:0x000E29B4 size:0x1BC mapped:0x80721A48
-BOOL fn_3_E29B4(castleThwompObj* obj) {
-    static const f32 sSpeeds[3] = {0.8f, 1.0f, 1.2f};
+BOOL fn_3_E28DC(castleThwompObj* obj) {
     VecXYZ pos;
     Vec diff;
+    return castleStationaryBallReaction(obj, &pos, &diff);
+}
 
-    pos = obj->position;
-    PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, (Vec*)&pos, &diff);
-    diff.y = 0.0f;
-    if (5.5 * obj->rotation.x > PSVECMag(&diff)) {
+// .text:0x000E29B4 size:0x1BC mapped:0x80721A48
+static inline BOOL castleMovingBallReaction(castleThwompObj* obj, VecXYZ* pos, Vec* diff) {
+    extern const f32 lbl_3_rodata_29F8[3];
+
+    *pos = obj->position;
+    PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, (Vec*)pos, diff);
+    diff->y = 0.0f;
+    if (5.5 * obj->rotation.x > PSVECMag(diff)) {
         if (g_Ball.AtBat_Contact_BallPos.y >= 1.5 * obj->rotation.x && g_Ball.AtBat_Contact_BallPos.y <= 8.5 * obj->rotation.x) {
             if (g_Ball.AtBat_Contact_BallPos.y < 5.0 * obj->rotation.x) {
                 fn_3_E25D0_inline(obj, 4);
@@ -203,7 +301,7 @@ BOOL fn_3_E29B4(castleThwompObj* obj) {
             {
                 s16 i = fn_3_B7F70(3);
                 ActorAnimState* st = (ActorAnimState*)obj->actPtr;
-                st->speed = sSpeeds[i];
+                st->speed = lbl_3_rodata_29F8[i];
                 st->setSpeed = 1;
             }
             fn_800B4C04(((ActorAnimState*)obj->actPtr)->actor, ((ActorAnimState*)obj->actPtr)->speed);
@@ -213,9 +311,37 @@ BOOL fn_3_E29B4(castleThwompObj* obj) {
     return FALSE;
 }
 
+BOOL fn_3_E29B4(castleThwompObj* obj) {
+    VecXYZ pos;
+    Vec diff;
+    return castleMovingBallReaction(obj, &pos, &diff);
+}
+
 // .text:0x000E2B70 size:0x308 mapped:0x80721C04
-u8 fn_3_E2B70(CastleRotObj* obj) {
-    return 0;
+BOOL fn_3_E2B70(CastleRotObj* obj) {
+    Vec delta;
+    if (g_Ball.AtBat_ContactResult >= 2) {
+        return FALSE;
+    }
+    if (obj->unkC8 != 0) {
+        return FALSE;
+    }
+    if (g_Ball.deadBallReason == 1 || g_Ball.deadBallReason == 3) {
+        return FALSE;
+    }
+    if ((s8)obj->animIndex >= 4 && (s8)obj->animIndex <= 6) {
+        return TRUE;
+    }
+    PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, (Vec*)g_Ball.coordinateHistory, &delta);
+    if (0.0f != PSVECMag(&delta)) {
+        Vec diff;
+        VecXYZ pos;
+        return castleMovingBallReaction((castleThwompObj*)obj, &pos, &diff);
+    } else {
+        Vec diff;
+        VecXYZ pos;
+        return castleStationaryBallReaction((castleThwompObj*)obj, &pos, &diff);
+    }
 }
 
 // .text:0x000E2E78 size:0xD4 mapped:0x80721F0C
@@ -262,7 +388,7 @@ u8 fn_3_E3284(CastleRotObj* obj) {
 
 // .text:0x000E3668 size:0xFC mapped:0x807226FC
 void fn_3_E3668(CastleRotObj* obj) {
-    if (fn_3_E2B70(obj)) {
+    if ((u8)fn_3_E2B70(obj)) {
         fn_3_E3284(obj);
     } else {
         Vec fwd = {0.0f, 0.0f, -1.0f};
@@ -289,7 +415,7 @@ void fn_3_E3764(CastleRotObj* obj) {
     CTRLSetScale(&obj->control, obj->scale, obj->scale, obj->scale);
     obj->pos.y = -(1.2 * obj->scale);
     CTRLSetTranslation(&obj->control, obj->pos.x, -obj->pos.y, obj->pos.z);
-    if (fn_3_E2B70(obj)) {
+    if ((u8)fn_3_E2B70(obj)) {
         if (fn_3_E3284(obj)) {
             return;
         }
@@ -315,8 +441,32 @@ void fn_3_E3764(CastleRotObj* obj) {
 }
 
 // .text:0x000E3914 size:0x274 mapped:0x807229A8
-void fn_3_E3914(void) {
-    return;
+extern const u8 lbl_3_rodata_29F4[];
+void fn_3_E3914(CastleRotObj* obj) {
+    VecXYZ center;
+    Vec diff;
+
+    if (obj->unkC7 == 0 && g_Ball.AtBat_ContactResult < 2 && !(g_Ball.AtBat_Contact_BallPos.y > 11.0)) {
+        center = obj->pos;
+        center.y += 1.4;
+        PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, (Vec*)&center, &diff);
+        diff.y = 0.0f;
+        if (PSVECMag(&diff) <= 12.5 &&
+            !((g_Ball.currentStarSwing2 == 12) | ((g_Ball.currentStarSwing2 == 11) |
+              ((g_Ball.currentStarSwing2 == 3) | (g_Ball.currentStarSwing2 == 4))))) {
+            obj->unkC4 = 1;
+            fn_3_E25D0_inline((castleThwompObj*)obj, 1);
+            if (obj->unkC9 == 0) {
+                obj->unkC8 = fn_3_B7F70(100) / 70;
+            } else {
+                obj->unkC8 = 0;
+            }
+            obj->shrinkTimer = 0;
+            obj->shrinkFrames = lbl_3_rodata_29F4[fn_3_B7F70(3)];
+            obj->unkC7 = 1;
+            playCastleSound(3);
+        }
+    }
 }
 
 // .text:0x000E3B88 size:0x9CC mapped:0x80722C1C
