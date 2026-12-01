@@ -3,6 +3,9 @@
 #include "Dolphin/pad.h"
 #include "musyx/musyx.h"
 #include "menus/gap_71EC4.h"
+#include "menus/gap_D08.h"
+#include "menus/gap_0.h"
+#include "menus/gap_13BA4.h"
 extern void fn_800625A4(s32 index, s32 command);
 #include "menus/gap_1254.h"
 #include "static/UnknownHomes_Static.h"
@@ -23,9 +26,12 @@ extern void fn_8001CCC8(void);
 #include "menus/gap_16870.h"
 #include "menus/gap_8782C.h"
 extern u8 lbl_80108EC4[];
+extern u8 lbl_2_bss_100B4;
 extern u8 lbl_800FE5D4[0x350];
 extern u8 lbl_800FE930[][6];
 extern void fn_8004E504(s32 convert, s32 a, s32 b, s32 c, s32 d);
+extern void fn_8004D4F0(s32 controller, s32 character, s32 enabled);
+extern void fn_8004E5B4(s32 controller, s32 character, s32 enabled);
 extern s32 fn_8004E62C(s32 controller, u16 buttons, u16 pressed, u16 held);
 extern s32 fn_8004D57C(u16 buttons, u16 pressed, u16 held);
 
@@ -65,13 +71,35 @@ void fn_2_14574(const MenusPlayerInput* input) {
     }
 }
 
+static inline s32 updateCaptainHold(s32 previous, s32 current, u8 index, u8 value) {
+    if (current != previous) {
+        lbl_2_bss_100B8.holdTimers[index] = 1;
+    } else if (lbl_2_bss_100B8.holdTimers[index] != 0) {
+        if (++lbl_2_bss_100B8.holdTimers[index] >= 15) {
+            lbl_2_bss_100B8.active[index] = 1;
+            lbl_2_bss_100B8.holdTimers[index] = 0;
+            fn_2_16A48(index, value);
+        }
+    }
+    return lbl_2_bss_100B8.holdTimers[index];
+}
+
+static inline void assignCaptainCursor(s32 side, s32 controller) {
+    switch (controller) {
+    case 0: fn_8004E504(0, lbl_2_bss_F410.selections[side], -1, -1, -1); break;
+    case 1: fn_8004E504(0, -1, lbl_2_bss_F410.selections[side], -1, -1); break;
+    case 2: fn_8004E504(0, -1, -1, lbl_2_bss_F410.selections[side], -1); break;
+    case 3: fn_8004E504(0, -1, -1, -1, lbl_2_bss_F410.selections[side]); break;
+    }
+}
+
 // .text:0x00014790 size:0x428
 void fn_2_14790(void) {
     return;
 }
 
 // .text:0x00014BB8 size:0xE8
-void fn_2_14BB8(u8 index, s32 state) {
+static inline void animateCaptainPreview(u8 index, s32 state) {
     switch (state) {
     case 0: {
         s32 actor = index;
@@ -87,7 +115,13 @@ void fn_2_14BB8(u8 index, s32 state) {
     }
 }
 
+void fn_2_14BB8(u8 index, s32 state) {
+    animateCaptainPreview(index, state);
+}
+
 // .text:0x00014CA0 size:0x318
+
+
 static inline s32 challengeCaptainIndex(s32 character) {
     s32 i;
     for (i = 0; i < 6; i++) {
@@ -111,12 +145,7 @@ void fn_2_14CA0(u8 side, const MenusPlayerInput* input) {
             controller = lbl_8034E9A0.controllerIndices[side];
             lbl_803C6028.unk74[controller] = 0;
         }
-        switch (controller) {
-        case 0: fn_8004E504(0, lbl_2_bss_F410.selections[side], -1, -1, -1); break;
-        case 1: fn_8004E504(0, -1, lbl_2_bss_F410.selections[side], -1, -1); break;
-        case 2: fn_8004E504(0, -1, -1, lbl_2_bss_F410.selections[side], -1); break;
-        case 3: fn_8004E504(0, -1, -1, -1, lbl_2_bss_F410.selections[side]); break;
-        }
+        assignCaptainCursor(side, controller);
         character = fn_8004E62C(controller, input->unk0, input->unk2, input->buttons);
         for (i = 0; i < 12; i++) {
             if (lbl_800FE5D4[i] == character) {
@@ -154,17 +183,10 @@ void fn_2_150D0(u8 index) {
 }
 
 // .text:0x00015104 size:0xB8
+
+
 s32 fn_2_15104(s32 previous, s32 current, u8 index, u8 value) {
-    if (current != previous) {
-        lbl_2_bss_100B8.holdTimers[index] = 1;
-    } else if (lbl_2_bss_100B8.holdTimers[index] != 0) {
-        if (++lbl_2_bss_100B8.holdTimers[index] >= 15) {
-            lbl_2_bss_100B8.active[index] = 1;
-            lbl_2_bss_100B8.holdTimers[index] = 0;
-            fn_2_16A48(index, value);
-        }
-    }
-    return (u32)__cntlzw(lbl_2_bss_100B8.holdTimers[index]) >> 5;
+    return (u32)__cntlzw(updateCaptainHold(previous, current, index, value)) >> 5;
 }
 
 // .text:0x000151BC size:0x450
@@ -241,7 +263,7 @@ void fn_2_15AFC(s32 pad, u16 buttons, u16 pressed, u16 held) {
 }
 
 // .text:0x00015E80 size:0x59C
-void fn_2_15E80(void) {
+void fn_2_15E80(u8 pad) {
     return;
 }
 

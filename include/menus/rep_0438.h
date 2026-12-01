@@ -53,13 +53,20 @@ typedef struct MenusSaveState {
     u32 alternateTimeHigh;
     u32 alternateTimeLow;
     s8 controllerIndices[4];
-    u8 unk46FC;
-    s8 unk46FD;
-    s8 unk46FE;
-    s8 unk46FF;
+    union {
+        struct {
+            u8 unk46FC;
+            s8 unk46FD;
+            s8 unk46FE;
+            s8 unk46FF;
+        };
+        s8 controllerFlags[4]; /* 0x46FC indexed by the controller port */
+    };
     u8 _pad4700;
     u8 unk4701;
-    u8 _pad4702[6];
+    u8 _pad4702[2];
+    u8 unk4704; /* cleared when a second controller joins captain selection */
+    u8 _pad4705[3];
     u8 unk4708;
     u8 _pad4709[2];
     u8 captainPresetIndex[2]; /* 0x470B one preset per selected captain */

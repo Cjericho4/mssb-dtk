@@ -37,7 +37,7 @@ void fn_2_151BC(u8 side);
 void fn_2_1560C(u8 side);
 void fn_2_15A90(s32* value, u8 index, s32 maximum);
 void fn_2_15AFC(s32 pad, u16 buttons, u16 pressed, u16 held);
-void fn_2_15E80(void);
+void fn_2_15E80(u8 pad);
 void fn_2_1641C(void);
 void fn_2_16460(void);
 void fn_2_16664(void);
