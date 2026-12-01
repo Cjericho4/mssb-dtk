@@ -38,6 +38,7 @@ extern void fn_8004CC2C(void);
 extern void fn_8004D0F0(void);
 extern u8 lbl_2_bss_3A8[NUM_CHOOSABLE_CHARACTERS]; /* per-charID handedness byte (challenge save): bit 0 stance, bits 1.. arm */
 extern u32 lbl_803CB750;
+extern s16 lbl_2_data_E64[2][9];
 extern s16 lbl_2_data_E88[2][9];
 extern LineUpEntry lbl_80353B98[2][9];
 extern CharacterStats lbl_2_bss_E8CC[2][9];
@@ -344,8 +345,28 @@ void fn_2_2BB8(void) {
 }
 
 // .text:0x00002D1C size:0x2A4
+/* Load the Wario versus DK default squads and the chemistry of each captain's nine picks. */
 void fn_2_2D1C(void) {
-    return;
+    s32 side;
+    s32 slot;
+
+    lbl_8034E9A0.players[0] = CHAR_ID_WARIO;
+    lbl_8034E9A0.players[1] = CHAR_ID_DK;
+    for (side = 0; side < 2; side++) {
+        for (slot = 0; slot < 9; slot++) {
+            lbl_803C6724.teams[side][slot] = lbl_2_data_E64[side][slot];
+            lbl_803C6724.selectionFlags[side][slot] =
+                lbl_8034E9A0.stats[lbl_2_data_E64[side][slot] / 9][lbl_2_data_E64[side][slot] % 9]
+                    .chemistry[lbl_8034E9A0.players[side]];
+        }
+    }
+    for (side = 0; side < 2; side++) {
+        for (slot = 0; slot < 9; slot++) {
+            lbl_80354720[side][slot].unk2 = slot;
+            lbl_80354720[side][slot].unk1 = slot;
+            lbl_80354720[side][slot].unk0 = slot;
+        }
+    }
 }
 
 /*
