@@ -11,3 +11,5 @@ The GYQE01 Cloner at df297cff leaves this byte on the donor. DK in Blue Toad slo
 The full typed 664-byte setup is in `.agent/attempts/fn_3_67620.patch`. It reproduces the trail texture selection, fade setup and history setup. The remaining 43 lines reflect register and addressing choices when emitting the two GPU strips.
 
 The landing marker (`fn_3_692E0`) checks fielding preferences for the fielding team. Practice can enable the ordinary marker directly. The marker hides on dead balls, low hits, garlic effects and certain star swings. Its size depends on the estimated frames until landing. These conditions do not use a per-character ID.
+
+The complete trail drawing callback `fn_3_67C34` binds the texture selected during setup. With a texture it modulates vertex color and uses additive blending. With no texture it renders vertex color with ordinary alpha blending. The two GPU strips each provide separate positions, colors and UVs.
