@@ -189,3 +189,5 @@ Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ k
 
 - `fn_3_5372C` tests the fielder’s distance to the base against `lbl_3_data_4780[weight]`. It grants a base touch and can transfer coverage to a ball carrier. It clears the touch beyond the row’s radius plus 0.4 units with possession or plus 0.8 units without it. Weight comes from the assigned roster player via `setFielderValues`.
 - The two-argument `fn_3_A9354` now matches retail. `.agent/attempts/fn_3_253A4.patch` applies its caller and moves the existing catch cleanup inline. All instructions match except two independent instructions exchanged when setting the initial impact timer. Five source candidates tested.
+
+- `fn_3_2BB04` predicts a normal catch from the fielder’s movement vector and upcoming ball positions. Its directional branch uses +0xE8 for reach and +0xF4 for maximum height. The alternate branch uses +0xEC for reach. Below +0xFC, between +0xFC and +0xF8, and above +0xF8 select three different catch heights. Model-derived reach therefore changes whether a player reaches the ball and which catch plays.
