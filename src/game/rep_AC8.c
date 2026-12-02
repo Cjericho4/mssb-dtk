@@ -1165,8 +1165,120 @@ s32 fn_3_2B694(s32 idx) {
 }
 
 // .text:0x0002BB04 size:0x734 mapped:0x8066AB98
+/* Fielder fields used to predict the next glove contact. */
+typedef union {
+    Fielder fielder;
+    struct {
+        u8 _pad000[0x40];
+        VecXZ velocity;
+        u8 _pad048[0xEC - 0x48];
+        f32 pickupRadius;
+        f32 sideCatchThreshold;
+        u8 _pad0F4[0x240 - 0xF4];
+        VecXZ ballDirection;
+    } contact;
+} PredictedCatch;
+
+extern f32 lbl_3_rodata_B20;
+
 BOOL fn_3_2BB04(s32 fielderIdx) {
+    Fielder* f = &g_Fielders[fielderIdx];
+    PredictedCatch* predicted = (PredictedCatch*)f;
+    f32 vx = predicted->contact.velocity.x;
+    f32 vz = predicted->contact.velocity.z;
+    f32 magnitude;
+    f32 dx, dz;
+    BOOL checkDirection = TRUE;
+    BOOL hasAngle = FALSE;
+    s32 i;
+    s32 impactAngle;
+    VecXYZ points[4];
+
+    magnitude = dolsqrtf2(vx * vx + vz * vz);
+    if (magnitude != lbl_3_rodata_B20) {
+        vx = 0.1f * (vx / magnitude);
+        vz = 0.1f * (vz / magnitude);
+    }
+    if (g_Ball.ballState == 3 || g_Ball.hitWallInd != 0 || fielderIdx == 1) {
+        checkDirection = FALSE;
+    }
+    if (g_Ball.framesOnGroundUntilPickedUp != 0) {
+        if (g_Ball.hitClassification1 == 2) {
+            if (g_Ball.ballVelocity < 0.1f) {
+                checkDirection = FALSE;
+            }
+        } else if (g_Ball.ballVelocity < 0.05f) {
+            checkDirection = FALSE;
+        }
+    }
+    if (checkDirection) {
+        for (i = 1; i < lbl_3_data_49DC[11]; i++) {
+            if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < f->unkF4) {
+                dx = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x - (i * vx + f->pos[0]);
+                dz = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z - (i * vz + f->pos[2]);
+                if (dolsqrtf2(dx * dx + dz * dz) < f->unkE8) {
+                    s32 incoming = fn_3_9FE6C_normalizeAngle(g_Ball.ballTravelAngle + 0x800);
+                    s32 fromFielder = fn_3_9FB8C(dx, dz);
+                    impactAngle = fn_3_9FCA4(incoming, fromFielder);
+                    hasAngle = TRUE;
+                    if (impactAngle <= 0x400 && impactAngle >= -0x400) {
+                        goto catchBall;
+                    }
+                }
+            }
+        }
+    } else {
+        for (i = 1; i < lbl_3_data_49DC[11]; i++) {
+            if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < f->unkF4) {
+                dx = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x - (i * vx + f->pos[0]);
+                dz = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z - (i * vz + f->pos[2]);
+                if (dolsqrtf2(dx * dx + dz * dz) < predicted->contact.pickupRadius) {
+                    goto catchBall;
+                }
+            }
+        }
+    }
     return FALSE;
+
+catchBall:
+    startFielderCatch(fielderIdx, 1, i, 0, checkDirection);
+    if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < f->unk_0xFC) {
+        f->unk253 = 0;
+    } else if (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y < f->unk_0xF8) {
+        f->unk253 = 1;
+    } else {
+        f->unk253 = 2;
+    }
+    if (checkDirection && hasAngle) {
+        f32 x = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x;
+        f32 z = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z;
+        points[0].x = f->pos[0];
+        points[0].y = f->pos[1];
+        points[0].z = f->pos[2];
+        points[1].x = 0.0f;
+        points[1].y = 0.0f;
+        points[1].z = 0.0f;
+        points[2].x = x;
+        points[2].z = z;
+        points[2].y = 0.0f;
+        if (fn_3_9EFD0(points, &points[1], &points[2], &points[3]) > predicted->contact.sideCatchThreshold) {
+            if (impactAngle > 0) {
+                f->unk254 = 2;
+            } else if (impactAngle <= 0) {
+                f->unk254 = 1;
+            }
+        }
+    }
+    dx = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x - g_Ball.AtBat_Contact_BallPos.x;
+    dz = g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z - g_Ball.AtBat_Contact_BallPos.z;
+    if (0.0f == dx && 0.0f == dz) {
+        predicted->contact.ballDirection.x = g_Ball.AtBat_Contact_BallPos.x;
+        predicted->contact.ballDirection.z = g_Ball.AtBat_Contact_BallPos.z;
+    } else {
+        predicted->contact.ballDirection.x = dx;
+        predicted->contact.ballDirection.z = dz;
+    }
+    return TRUE;
 }
 
 // .text:0x0002C238 size:0xB8 mapped:0x8066B2CC
