@@ -1,4 +1,5 @@
 #include "menus/gap_3C03C.h"
+extern s16 lbl_2_data_36EC[20];
 #include "menus/gap_0.h"
 #include "menus/gap_94854.h"
 extern void fn_80062890(s32 value);
@@ -793,7 +794,18 @@ void fn_2_42474(void) {
 
 // .text:0x00042490 size:0x1A8
 void fn_2_42490(void) {
-    return;
+    s32 i;
+    s32 count;
+    for (i = 0; i < 20; i++) {
+        lbl_2_bss_1A824C->unk_0x1978DB[i] = 0;
+    }
+    count = 0;
+    for (i = 0; i < 20; i++) {
+        if ((s8)lbl_2_bss_1A824C->copiedFlags[i] == 0 && (s8)lbl_2_bss_1A8248->copiedFlags[i] == 1 && lbl_2_data_36EC[i] == 1) {
+            lbl_2_bss_1A824C->unk_0x1978DB[count++] = i;
+        }
+    }
+    lbl_2_bss_1A824C->unk_0x1978DB[20] = count;
 }
 
 // .text:0x00042638 size:0xD0
@@ -873,7 +885,27 @@ void fn_2_439D0(void) {
 
 // .text:0x00043E8C size:0x188
 void fn_2_43E8C(void) {
-    return;
+    u8* team;
+    s32 i;
+    s32 j;
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        MenusLineupChoice* choice = &lbl_800E8558[i];
+        if (choice->isBase == 1) {
+            Gap3C03CObj* obj = &lbl_2_bss_1A8248->gap3C03CObjects[i];
+            if (obj->unk31 == 1) {
+                team = &choice->uniqueIdx;
+                for (j = 0; j < 10; j++) {
+                    MenusLineupSlot* slot = &lbl_80109AE8[*team][j];
+                    s32 id = slot->id;
+                    s32 level = slot->level;
+                    if (id != -1 && obj->signedValues[j][0] == 0 && id == 59 && lbl_2_bss_1A824C->unk1978F4 == 1 && lbl_2_bss_1A8248->unk4415 >= level) {
+                        obj->signedValues[j][0] = -2;
+                    }
+                }
+            }
+        }
+    }
+    lbl_2_bss_1A824C->unk1978F4 = 0;
 }
 
 // .text:0x00044014 size:0x170
@@ -988,7 +1020,19 @@ void fn_2_44F64(void) {
 
 // .text:0x000450E4 size:0x120
 void fn_2_450E4(void) {
-    return;
+    s32 base;
+    s32 i;
+    s32 j;
+    for (i = 0; i < lbl_2_bss_1A824C->newStarCharacterCount; i++) {
+        base = lbl_2_bss_1A824C->unk_0x197868[i];
+        lbl_2_bss_1A8248->rosterFlags[base] = 1;
+        for (j = 0; j < NUM_CHOOSABLE_CHARACTERS; j++) {
+            s32 rosterBase = lbl_800E8558[j].baseCharID;
+            if (rosterBase == base) {
+                lbl_2_bss_1A8248->rosterFlags[j] = 1;
+            }
+        }
+    }
 }
 
 // .text:0x00045204 size:0x150
