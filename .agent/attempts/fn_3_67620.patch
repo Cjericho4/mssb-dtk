@@ -1,0 +1,119 @@
+--- a/include/game/rep_EA0.h
++++ b/include/game/rep_EA0.h
+@@ -5,9 +5,17 @@
+ #include "UnknownHeaders.h"
+ 
+ typedef struct {
+-    u8 _pad0[0xC];          // 0x00-0x0B
+-    s32 unkC;               // 0x0C
+-    u8 _padC[0x14A4 - 0x10]; // 0x10-0x14A3
++    u8 _pad0[4];
++    struct Elem6750CSub* texture;
++    s32 fadeFrames;
++    s32 unkC;
++    u8 _pad10[0xE60 - 0x10];
++    u8 reverseList[0x180];
++    u8 forwardList[0x180];
++    VecXYZ trailPoints[60];
++    u8 history[0x1C]; /* Gap8002244CObj ring buffer */
++    u8 _pad144C[0x14A0 - 0x144C];
++    s32 effect;
+     f32 unk14A4;            // 0x14A4
+     f32 unk14A8;            // 0x14A8
+ } Bss200Struct;
+@@ -39,7 +47,7 @@
+ 
+ void fn_3_6750C(Elem6750C* elems);
+ void fn_3_675B8(u16 arg0);
+-void fn_3_67620(void);
++void fn_3_67620(s32 effect, u16 duration);
+ void fn_3_678B8(void);
+ void fn_3_67A48(void);
+ void fn_3_67C34(void);
+--- a/src/game/rep_EA0.c
++++ b/src/game/rep_EA0.c
+@@ -35,8 +35,82 @@
+ }
+ 
+ // .text:0x00067620 size:0x298 mapped:0x806A66B4
+-void fn_3_67620(void) {
+-    return;
++#include "Dolphin/OS/OSCache.h"
++#include <mem.h>
++
++struct Gap8002244CObj;
++void fn_80023EEC(struct Gap8002244CObj* obj, s32 points, s32 capacity);
++extern u8 lbl_3_data_6940[];
++
++void fn_3_67620(s32 effect, u16 duration) {
++    Bss200Struct* trail = &lbl_3_bss_200;
++    u8* start;
++    u8* out;
++    u8* reversed;
++    s32 i;
++    s32 even = 2;
++    s32 odd = 3;
++
++    trail->effect = effect;
++    if (effect == 10) {
++        lbl_3_data_6880[effect].ptr = &((Elem6750C*)lbl_3_common_bss_35154.unk4)
++                                           [33 + lbl_3_data_6940[g_Pitcher.charID]].sub;
++    } else if (effect == 11) {
++        lbl_3_data_6880[effect].ptr = &((Elem6750C*)lbl_3_common_bss_35154.unk4)
++                                           [33 + lbl_3_data_6940[g_Batter.charID]].sub;
++    }
++    trail->unk14A8 = 255.0f;
++    if (duration == 0) {
++        trail->unkC = -1;
++        trail->unk14A4 = 0.0f;
++    } else if (lbl_3_data_6880[effect].ptr != NULL) {
++        trail->unkC = duration - 8;
++        trail->fadeFrames = 8;
++        trail->unk14A4 = 31.875f;
++    } else {
++        trail->unkC = 0;
++        trail->fadeFrames = duration;
++        trail->unk14A4 = 255.0f / (s32)duration;
++    }
++    trail->texture = lbl_3_data_6880[effect].ptr;
++    fn_80023EEC((struct Gap8002244CObj*)trail->history, (s32)trail->trailPoints, lbl_3_data_6880[effect].unkC);
++
++    start = trail->forwardList;
++    out = start;
++    *out++ = 0x98;
++    *out++ = 0;
++    *out++ = 120;
++    *out++ = 0;
++    *out++ = 0;
++    *out++ = 2;
++    *out++ = 1;
++    *out++ = 0;
++    *out++ = 3;
++    i = 1;
++    do {
++        *out++ = even;
++        even += 2;
++        *out++ = i;
++        *out++ = 6 - (i & 1) * 2;
++        *out++ = odd;
++        odd += 2;
++        *out++ = i;
++        *out++ = 7 - (i & 1) * 2;
++        i++;
++    } while (i < 60);
++    DCStoreRangeNoSync(start, out - start);
++    start = trail->forwardList;
++    memcpy(trail->reverseList, start, 3);
++    out = start + 3;
++    reversed = trail->reverseList + 363;
++    i = 119;
++    do {
++        reversed -= 3;
++        memcpy(reversed, out, 3);
++        out += 3;
++    } while (i-- != 0);
++    DCStoreRangeNoSync(trail->reverseList, 363);
++    lbl_3_common_bss_32724.flagCC = 1;
+ }
+ 
+ // .text:0x000678B8 size:0x190 mapped:0x806A694C
