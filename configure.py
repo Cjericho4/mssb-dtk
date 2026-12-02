@@ -725,7 +725,7 @@ config.libs = [
             Object(Matching, "game/rep_10.c"),
             Object(NonMatching, "game/gap_464.c"),
             Object(NonMatching, "game/rep_60.c"),
-            Object(NonMatching, "game/rep_D0.c"),
+            Object(Matching, "game/rep_D0.c"),
             Object(NonMatching, "game/rep_140.c"),
             Object(NonMatching, "game/rep_1C0.c"),
             Object(NonMatching, "game/rep_540.c"),
