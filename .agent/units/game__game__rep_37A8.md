@@ -5,3 +5,5 @@ The original fn_3_14471C selects an attachment for the active fielder. The check
 Separately validated 73360 against animated body matrices from Cloner outputs. For regular and charged pitcher clips (bank 5 sequences 3 and 1) at raw sample times 0, 3, 7 and 10, the native resolver produced 384 discrepancies in 768 cases. Remapping the comparison fixed all of them. The bank data and sampled skeleton are from the finished games; these are instruction and matrix checks.
 
 The saved combined patch reconstructs Wall Ball launch (62 differing lines) and its stance input/update (56). The two remaining candidates are not credited as matches.
+
+Regression vectors are saved in .agent/attempts/fn_3_14471C.cloner-receipt.json. The receipt includes the four disc layouts and before/after coordinates from the rested and animated models. Wall Ball handles arm strength differently from Exhibition. In 576 original-code launches the fixed-geometry result was identical and nonzero for arm values 100, 150, 200, 220 and 255. This included the unmodified authored 220 from both finished test discs. A Wall Ball playtest alone cannot detect the Exhibition arm-220 failure.
