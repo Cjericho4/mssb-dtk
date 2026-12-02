@@ -1,0 +1,8 @@
+
+## Toy Field and Minigames voice banks
+
+`fn_3_90DD8` skips duplicate base character IDs before requesting sound file 5 + unique(baseCharID). Its callback `fn_3_90F48` registers the group for unique(rawCharID) using the resource pointer for that file. `fn_3_90CB0` removes a shared family's bank once, in reverse roster order, using the roster slot's raw ID. Both load and cleanup now match retail.
+
+Cloner df297cffeccc, one DK on Blue Toad slot 29. In Toy Field (6) and Minigames (7), with Source UI, the game asks for sound.18 as stock Toad base 13, then its callback asks for DK group 25 using sound.7's pointer. With no stock DK already loaded that pointer is null. The registration function reads fields through that pointer. If stock DK is loaded before slot 29, its bank is present and masks the missing request. With Donor UI, the same slot requests sound.18 and registers group 14 with its resident pointer. Stock Toad first also hides the clone because the loader deduplicates by base. These paths are distinct from the normal 18-player Exhibition loader.
+
+Reproduction: build two otherwise identical DK/29 clones with `--ui source` and `--ui donor`. Replay the original REL loader and its callback against each finished disc's actual DOL lookup. Observe the request ID and the pointer sent for registration; simulate successful file delivery only for requested IDs. Test [29,0,1,3], [29,30,31,32], [30,29,31,32], [2,29,0,1] and [29,30,2,0] in both modes. The controlled loader probe did not play audio. A fix must deduplicate, request, register and release by the same effective bank (resolve from the selected slot); keep the common-bank case for ordinary color variants.
