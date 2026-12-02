@@ -6,6 +6,8 @@ extern void (*lbl_2_data_2A1E8[])(Rep0B08Obj*);
 #include "UnknownHeaders.h"
 #include "musyx/musyx.h"
 #include "menus/gap_D08.h"
+#include "menus/gap_16870.h"
+#include "menus/rep_0568.h"
 #include "menus/rep_10C0.h"
 #include "menus/rep_0438.h"
 
@@ -680,8 +682,39 @@ void fn_2_760CC(DrawingSceneStruct* scene) {
 }
 
 // .text:0x0007630C size:0x340
-void fn_2_7630C(void) {
-    return;
+void fn_2_7630C(struct DrawingSceneStruct* scene, u8 pad) {
+    extern u8 lbl_2_data_2B3A4[];
+    u8 side;
+    s32 current, previous, currentStar, previousStar;
+    if (g_d_GameSettings._10 == 0) {
+        side = lbl_803C66B0.padSide[0];
+    } else {
+        side = lbl_803C66B0.padSide[pad];
+    }
+    current = lbl_800FE5D4[lbl_2_bss_F410.selections[side]];
+    previous = lbl_800FE5D4[lbl_803C6724.captainTableIndex[side]];
+    currentStar = lbl_8034E9A0.stats[current / 9][current % 9].captainStar;
+    previousStar = lbl_8034E9A0.stats[previous / 9][previous % 9].captainStar;
+    lineupSidePane(scene, side, 0x82)->field_0x5C = lbl_2_data_2B3A4[currentStar] << 16;
+    lineupSidePane(scene, side, 0x85)->field_0x5C = 10 << 16;
+    lineupSidePane(scene, side, 0x87)->field_0x5C = 10 << 16;
+    lineupSidePane(scene, side, 0x85)->field_0x68 = 0;
+    lineupSidePane(scene, side, 0x87)->field_0x68 = 0;
+    fn_800363D8(scene, side + 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
+    fn_800363D8(scene, side + 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
+    lineupSidePane(scene, side, 0x7E)->field_0x5C = lbl_2_data_2B3A4[currentStar] << 16;
+    lineupSidePane(scene, side, 0x1A)->flags |= 2;
+    lineupSidePane(scene, side, 0x1A)->field_0x68 = 1;
+    lineupSidePane(scene, side, 0x80)->field_0x5C = 0;
+    lineupSidePane(scene, side, 0x89)->field_0x5C = 0;
+    lineupSidePane(scene, side, 0x8B)->field_0x5C = 10 << 16;
+    lineupSidePane(scene, side, 0x78)->field_0x5C = 0;
+    lineupSidePane(scene, side, 0x7C)->field_0x5C = 0;
+    lineupSidePane(scene, side, 0x80)->field_0x68 = 1;
+    lineupSidePane(scene, side, 0x89)->field_0x68 = 1;
+    lineupSidePane(scene, side, 0x8B)->field_0x68 = 4;
+    lineupSidePane(scene, side, 0x78)->field_0x68 = 1;
+    lineupSidePane(scene, side, 0x7C)->field_0x68 = 1;
 }
 
 // .text:0x0007664C size:0x4
@@ -869,8 +902,41 @@ void fn_2_7912C(void) {
 }
 
 // .text:0x00079394 size:0x2A0
-void fn_2_79394(void) {
-    return;
+void fn_2_79394(struct DrawingSceneStruct* scene, s32 side) {
+    s32 ready, total;
+    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
+        if (lbl_2_bss_F468.cursor[side] == 9) {
+            lineupSidePane(scene, side, 0x95)->field_0x5C = 0;
+            lineupSidePane(scene, side, 0x95)->field_0x68 = 1;
+            lineupSidePane(scene, side, 0x91)->field_0x5C = 10 << 16;
+            lineupSidePane(scene, side, 0x91)->field_0x68 = 4;
+        } else if (lbl_2_bss_F468.cursor[side] == 10) {
+            lineupSidePane(scene, side, 0x95)->field_0x5C = 10 << 16;
+            lineupSidePane(scene, side, 0x95)->field_0x68 = 4;
+            lineupSidePane(scene, side, 0x91)->field_0x5C = 0;
+            lineupSidePane(scene, side, 0x91)->field_0x68 = 1;
+        }
+        fn_800626EC(side);
+        lbl_803C66B0.flags[side] = 1;
+    }
+    if (lbl_803C66B0.flags[side] == 1) {
+        ready = 0;
+        total = 0;
+        if (lbl_2_bss_F468.cursor[side] == 9) {
+            ready = (lineupSidePane(scene, side, 0x95)->field_0x5C >> 16) >= 10;
+            ready += (lineupSidePane(scene, side, 0x91)->field_0x5C >> 16) == 0;
+            total = 2;
+        } else if (lbl_2_bss_F468.cursor[side] == 10) {
+            ready = (lineupSidePane(scene, side, 0x95)->field_0x5C >> 16) == 0;
+            ready += (lineupSidePane(scene, side, 0x91)->field_0x5C >> 16) >= 10;
+            total = 2;
+        }
+        if (ready == total) {
+            lbl_2_bss_F468.prevCursor[side] = lbl_2_bss_F468.cursor[side];
+            fn_80062674(side);
+            lbl_803C66B0.flags[side] = 2;
+        }
+    }
 }
 
 // .text:0x00079634 size:0x54
@@ -1264,13 +1330,67 @@ void fn_2_7FAFC(void) {
 }
 
 // .text:0x000800B0 size:0x23C
-void fn_2_800B0(void) {
-    return;
+void fn_2_800B0(struct DrawingSceneStruct* scene, s32 side) {
+    s32 ready;
+    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
+        lbl_80371C30[scene->unkIndex + side].obj->field_0x5C = 20 << 16;
+        lineupSidePane(scene, side, 0x2)->field_0x5C = 20 << 16;
+        lbl_80371C30[scene->unkIndex + side].obj->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x2)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x80)->field_0x5C = 20 << 16;
+        lineupSidePane(scene, side, 0x80)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x78)->field_0x5C = 20 << 16;
+        lineupSidePane(scene, side, 0x78)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x7C)->field_0x5C = 20 << 16;
+        lineupSidePane(scene, side, 0x7C)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x97)->unk64 = 0x77;
+        lineupSidePane(scene, side, 0x97)->field_0x5C = 0;
+        lineupSidePane(scene, side, 0x97)->flags &= ~2;
+        lineupSidePane(scene, side, 0xB0)->flags &= ~2;
+        fn_800626EC(side);
+        lbl_803C66B0.flags[side] = 1;
+    }
+    if (lbl_803C66B0.flags[side] == 1) {
+        ready = !!fn_80042DA8(scene, side, 30);
+        ready += !!fn_80042DA8(scene, side + 2, 30);
+        if (ready == 2) {
+            fn_80062674(side);
+            lbl_803C66B0.flags[side] = 2;
+        }
+    }
 }
 
 // .text:0x000802EC size:0x214
-void fn_2_802EC(void) {
-    return;
+void fn_2_802EC(struct DrawingSceneStruct* scene) {
+    s32 ready;
+    if ((u32)__cntlzw(lbl_803C66B0.flags[1]) >> 5) {
+        menuPane(scene, 0x81)->flags |= 2;
+        menuPane(scene, 0x81)->field_0x5C = 0;
+        menuPane(scene, 0x81)->field_0x68 = 1;
+        menuPane(scene, 0x84)->flags &= ~2;
+        menuPane(scene, 0x84)->field_0x68 = 0;
+        menuPane(scene, 0x7D)->field_0x5C = 0;
+        menuPane(scene, 0x7D)->field_0x68 = 1;
+        menuPane(scene, 0x98)->flags |= 2;
+        menuPane(scene, 0x86)->field_0x5C = 0;
+        menuPane(scene, 0x86)->field_0x68 = 1;
+        menuPane(scene, 0x8A)->field_0x5C = 0;
+        menuPane(scene, 0x8A)->field_0x68 = 1;
+        fn_2_7630C(scene, 1);
+        fn_2_74F40(scene, 1);
+        fn_800626EC(1);
+        lbl_803C66B0.flags[1] = 1;
+    }
+    if (lbl_803C66B0.flags[1] == 1) {
+        ready = !!fn_80042DA8(scene, 0x81, 20);
+        ready += !!fn_80042DA8(scene, 0x7D, 20);
+        ready += !!fn_80042DA8(scene, 0x86, 10);
+        ready += !!fn_80042DA8(scene, 0x8A, 5);
+        if (ready == 4) {
+            fn_80062674(1);
+            lbl_803C66B0.flags[1] = 2;
+        }
+    }
 }
 
 // .text:0x00080500 size:0xDC
@@ -1291,8 +1411,38 @@ void fn_2_80500(DrawingSceneStruct* scene, s32 index) {
 }
 
 // .text:0x000805DC size:0x250
-void fn_2_805DC(void) {
-    return;
+void fn_2_805DC(struct DrawingSceneStruct* scene, s32 side) {
+    s32 ready;
+    u8 controllerFrame;
+    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
+        menuPane(scene, 0x81)->flags &= ~2;
+        menuPane(scene, 0x84)->flags |= 2;
+        menuPane(scene, 0x84)->field_0x68 = 1;
+        menuPane(scene, 0x98)->flags &= ~2;
+        menuPane(scene, 0x86)->field_0x5C = 10 << 16;
+        menuPane(scene, 0x86)->field_0x68 = 4;
+        menuPane(scene, 0x8A)->field_0x5C = 5 << 16;
+        menuPane(scene, 0x8A)->field_0x68 = 4;
+        menuPane(scene, 0x79)->field_0x5C = 20 << 16;
+        menuPane(scene, 0x79)->field_0x68 = 4;
+        menuPane(scene, 0x7D)->field_0x5C = 20 << 16;
+        menuPane(scene, 0x7D)->field_0x68 = 4;
+        controllerFrame = !lbl_8034E9A0.controllerIndices[0];
+        menuPane(scene, 0x7B)->field_0x5C = controllerFrame << 16;
+        menuPane(scene, 0x19)->field_0x5C = (controllerFrame + 4) << 16;
+        fn_800626EC(side);
+        lbl_803C66B0.flags[side] = 1;
+    }
+    if (lbl_803C66B0.flags[side] == 1) {
+        ready = !!fn_80042DA8(scene, 0x86, 0);
+        ready += !!fn_80042DA8(scene, 0x8A, 0);
+        if (ready == 2) {
+            if (g_d_GameSettings._10 == 1 && lbl_2_bss_100B8.actionFlags[0] == 0) fn_2_16A74(1, 0);
+            fn_80062674(side);
+            lbl_803C66B0.flags[side] = 2;
+            g_d_GameSettings._10 = 0;
+        }
+    }
 }
 
 // .text:0x0008082C size:0xAC
@@ -1327,8 +1477,28 @@ void fn_2_80B5C(DrawingSceneStruct* scene, s32 index) {
 }
 
 // .text:0x00080C2C size:0x1E0
-void fn_2_80C2C(void) {
-    return;
+void fn_2_80C2C(struct DrawingSceneStruct* scene, s32 side) {
+    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
+        if (lbl_803C66B0.disabled[side] != 0) {
+            fn_80062674(side);
+            lbl_803C66B0.flags5D[side] = 2;
+        }
+        lbl_80371C30[scene->unkIndex + side].obj->field_0x5C = 20 << 16;
+        lineupSidePane(scene, side, 0x2)->field_0x5C = 20 << 16;
+        lbl_80371C30[scene->unkIndex + side].obj->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x2)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x4)->field_0x5C = 30 << 16;
+        lineupSidePane(scene, side, 0x4)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x89)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x80)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x78)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x7C)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x97)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0xAC)->field_0x68 = 4;
+        (&lbl_80371C30[scene->unkIndex])[0x84].obj->flags &= ~2;
+        fn_800626EC(side);
+        lbl_803C66B0.flags[side] = 1;
+    }
 }
 
 // .text:0x00080E0C size:0x150
