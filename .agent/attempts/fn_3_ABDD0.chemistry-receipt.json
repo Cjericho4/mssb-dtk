@@ -1,0 +1,280 @@
+{
+  "cloner_revision": "df297cff",
+  "game": "GYQE01",
+  "source": "DK (2) cloned to 29 and 30; source stats copied",
+  "procedure": "Execute native fn_3_ABDD0 from 0xABDE8 through chemistry call and branches; execute native fn_3_6D658 and DOL LERPToNewRange_Float; control the RandomInt_Game result (0/99). Test two field arrangements and whether receiver covers the requested base.",
+  "clone_cases": 112,
+  "retail_controls": 40,
+  "high_chemistry_threshold": 90,
+  "poor_chemistry_below": 20,
+  "rng_lerp_outputs": [
+    20,
+    20
+  ],
+  "samples": [
+    {
+      "thrower": 29,
+      "receiver": 30,
+      "covered": false,
+      "rng": 0,
+      "chemistry": 50,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 29,
+      "receiver": 30,
+      "covered": false,
+      "rng": 99,
+      "chemistry": 50,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 29,
+      "receiver": 30,
+      "covered": true,
+      "rng": 0,
+      "chemistry": 50,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 29,
+      "receiver": 30,
+      "covered": true,
+      "rng": 99,
+      "chemistry": 50,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 29,
+      "receiver": 3,
+      "covered": false,
+      "rng": 0,
+      "chemistry": 99,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 29,
+      "receiver": 3,
+      "covered": false,
+      "rng": 99,
+      "chemistry": 99,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 29,
+      "receiver": 3,
+      "covered": true,
+      "rng": 0,
+      "chemistry": 99,
+      "good_throw_flag": 1,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 29,
+      "receiver": 3,
+      "covered": true,
+      "rng": 99,
+      "chemistry": 99,
+      "good_throw_flag": 1,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 3,
+      "receiver": 29,
+      "covered": false,
+      "rng": 0,
+      "chemistry": 99,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 3,
+      "receiver": 29,
+      "covered": false,
+      "rng": 99,
+      "chemistry": 99,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 3,
+      "receiver": 29,
+      "covered": true,
+      "rng": 0,
+      "chemistry": 99,
+      "good_throw_flag": 1,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 3,
+      "receiver": 29,
+      "covered": true,
+      "rng": 99,
+      "chemistry": 99,
+      "good_throw_flag": 1,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 30,
+      "receiver": 4,
+      "covered": false,
+      "rng": 0,
+      "chemistry": 22,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 30,
+      "receiver": 4,
+      "covered": false,
+      "rng": 99,
+      "chemistry": 22,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 30,
+      "receiver": 4,
+      "covered": true,
+      "rng": 0,
+      "chemistry": 22,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 30,
+      "receiver": 4,
+      "covered": true,
+      "rng": 99,
+      "chemistry": 22,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 4,
+      "receiver": 30,
+      "covered": false,
+      "rng": 0,
+      "chemistry": 22,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 4,
+      "receiver": 30,
+      "covered": false,
+      "rng": 99,
+      "chemistry": 22,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 4,
+      "receiver": 30,
+      "covered": true,
+      "rng": 0,
+      "chemistry": 22,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 4,
+      "receiver": 30,
+      "covered": true,
+      "rng": 99,
+      "chemistry": 22,
+      "good_throw_flag": 0,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 31,
+      "receiver": 9,
+      "covered": true,
+      "rng": 0,
+      "chemistry": 9,
+      "good_throw_flag": 0,
+      "rng_called": true,
+      "bad_throw_flag": 1
+    },
+    {
+      "thrower": 31,
+      "receiver": 9,
+      "covered": true,
+      "rng": 99,
+      "chemistry": 9,
+      "good_throw_flag": 0,
+      "rng_called": true,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 31,
+      "receiver": 38,
+      "covered": true,
+      "rng": 0,
+      "chemistry": 5,
+      "good_throw_flag": 0,
+      "rng_called": true,
+      "bad_throw_flag": 1
+    },
+    {
+      "thrower": 31,
+      "receiver": 38,
+      "covered": true,
+      "rng": 99,
+      "chemistry": 5,
+      "good_throw_flag": 0,
+      "rng_called": true,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 31,
+      "receiver": 5,
+      "covered": true,
+      "rng": 0,
+      "chemistry": 97,
+      "good_throw_flag": 1,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    },
+    {
+      "thrower": 31,
+      "receiver": 5,
+      "covered": true,
+      "rng": 99,
+      "chemistry": 97,
+      "good_throw_flag": 1,
+      "rng_called": false,
+      "bad_throw_flag": 0
+    }
+  ],
+  "second_source": "Peach (4) in Green Toad slot 31",
+  "second_clone_cases": 56,
+  "second_retail_controls": 56,
+  "poor_chemistry_cases": 32
+}
