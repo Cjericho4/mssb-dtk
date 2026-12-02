@@ -1,0 +1,94 @@
+--- a/src/game/rep_1F58.c
++++ b/src/game/rep_1F58.c
+@@ -4,6 +4,7 @@
+ #include "Dolphin/GX/GXTexture.h"
+ #include "Dolphin/gx.h"
+ #include <string.h>
++#include "Dolphin/OS/OSCache.h"
+
+ extern GXTexObj lbl_3_bss_9D20;
+ extern u8 lbl_3_bss_9D40[0x40];
+@@ -229,8 +230,82 @@
+ }
+
+ // .text:0x000C1004 size:0x1C8 mapped:0x80700098
++
++typedef struct {
++    /* 0x00 */ u8 _pad0[0x14];
++    /* 0x14 */ u8 charIndex;
++    /* 0x15 */ u8 alpha;
++    /* 0x16 */ u8 timer;
++} RepC1004Obj;
++
++typedef struct {
++    u8 r, g, b;
++} RepC1004Color;
++
++
++extern RepC1004Color lbl_3_data_17258[2];
++
++
++extern const f32 lbl_3_rodata_1FC0;
+ void fn_3_C1004(void) {
+-    return;
++    s32 j;
++    u8* second;
++    s32 offset;
++    RepC1004Obj* obj;
++    AnimationStruct* anim;
++    u8 g;
++    u8 b;
++    s32 sfx;
++
++    obj = (RepC1004Obj*)lbl_803CC1B8;
++    anim = g_hugeAnimStruct.AnimationStructPtrs[obj->charIndex];
++
++    j = 1;
++    do {
++        if (obj->charIndex == lbl_3_data_17260[j].charIndex) {
++            break;
++        }
++    } while (j-- != 0);
++    if (j < 0) {
++        return;
++    }
++    if (--obj->timer == 0) {
++        if (anim != NULL) {
++            anim->funcPtr_0x5c = NULL;
++        }
++        lbl_3_data_17260[j].charIndex = -1;
++        fn_800B0A14_removeQueue();
++    }
++    {
++        u8* first;
++        u8* row;
++        s32 gbOffset;
++        u8* gb;
++        second = lbl_3_bss_9D40 + 1;
++        offset = j * 16;
++        first = lbl_3_bss_9D40 + offset;
++        first[0] = obj->alpha * obj->timer / 10;
++        second[offset] = lbl_3_data_17258[j].r;
++        b = lbl_3_data_17258[j].b;
++        g = lbl_3_data_17258[j].g;
++        ((u16*)first)[1] = ((u16*)first)[0];
++        ((u32*)first)[1] = ((u32*)first)[0];
++        memcpy(lbl_3_bss_9D40 + (offset + 8), &lbl_3_bss_9D40[offset], 8);
++        gbOffset = offset + 32;
++        gb = lbl_3_bss_9D40 + gbOffset;
++        row = (u8*)(offset + (u32)lbl_3_bss_9D40);
++        gb[0] = g;
++        second[gbOffset] = b;
++        *(u16*)(row + 34) = ((u16*)gb)[0];
++        *(u32*)(row + 36) = ((u32*)gb)[0];
++        memcpy((u8*)((offset + 40) + (u32)lbl_3_bss_9D40), &lbl_3_bss_9D40[gbOffset], 8);
++        DCStoreRange(lbl_3_bss_9D40, sizeof(lbl_3_bss_9D40));
++    }
++    sfx = 0x18;
++    if (j != 0) {
++        sfx = 0x17;
++    }
++    fn_80027918(sfx, obj->timer / lbl_3_rodata_1FC0);
+ }
+
+ // .text:0x000C11CC size:0x178 mapped:0x80700260
