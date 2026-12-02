@@ -373,8 +373,29 @@ void fn_2_74564(DrawingSceneStruct* scene) {
 }
 
 // .text:0x0007463C size:0x1C0
-void fn_2_7463C(void) {
-    return;
+void fn_2_7463C(struct DrawingSceneStruct* scene) {
+    s32 selected = lbl_2_bss_F410.unk0;
+    s32 i;
+    if ((u32)__cntlzw(lbl_803C66B0.state) >> 5) {
+        for (i = 0; i < 7; i++) {
+            if (selected == i) {
+                lbl_80371C30[i + (scene->unkIndex + 3)].obj->flags |= 2;
+                lbl_80371C30[i + (scene->unkIndex + 3)].obj->field_0x5C = 0;
+                lbl_80371C30[i + (scene->unkIndex + 3)].obj->field_0x68 = 1;
+                lbl_80371C30[i + (scene->unkIndex + 24)].obj->field_0x5C = 0;
+                lbl_80371C30[i + (scene->unkIndex + 24)].obj->field_0x68 = 1;
+            } else {
+                lbl_80371C30[i + (scene->unkIndex + 24)].obj->field_0x5C = 0;
+                lbl_80371C30[i + (scene->unkIndex + 24)].obj->field_0x68 = 0;
+                lbl_80371C30[i + (scene->unkIndex + 3)].obj->flags &= ~2;
+            }
+        }
+        if (lbl_8037169C._10 != 0) changeScene(1, 6);
+        lbl_80371C30[scene->unkIndex + 32].obj->field_0x5C = 0;
+        lbl_80371C30[scene->unkIndex + 32].obj->field_0x68 = 1;
+        fn_800626EC(0);
+        lbl_803C66B0.state = 1;
+    }
 }
 
 // .text:0x000747FC size:0x4DC
@@ -847,8 +868,29 @@ void fn_2_79764(void) {
 }
 
 // .text:0x00079930 size:0x1F4
-void fn_2_79930(void) {
-    return;
+void fn_2_79930(struct DrawingSceneStruct* scene, s32 side) {
+    s32 i;
+    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
+        for (i = 0; i < 9; i++) {
+            s32 pos = lbl_803C6724.order[side][i];
+            s32 ch = lbl_803C6724.teams[side][i];
+            lbl_80371C30[side * 9 + (pos + (scene->unkIndex + 0x34))].obj->flags |= 2;
+            lbl_80371C30[side * 9 + (pos + (scene->unkIndex + 0x34))].obj->field_0x5C = 0;
+            lbl_80371C30[side * 9 + (pos + (scene->unkIndex + 0x34))].obj->field_0x68 = 1;
+            lbl_80371C30[side * 9 + (pos + (scene->unkIndex + 0x58))].obj->field_0x5C = ch << 16;
+        }
+        fn_2_75BE4(scene, side);
+        if (lbl_2_bss_F468.cursor[side] == 9) {
+            lbl_80371C30[side + (scene->unkIndex + 0x93)].obj->field_0x5C = 0;
+            lbl_80371C30[side + (scene->unkIndex + 0x93)].obj->field_0x68 = 1;
+            lbl_80371C30[side + (scene->unkIndex + 0x95)].obj->field_0x5C = 0;
+            lbl_80371C30[side + (scene->unkIndex + 0x95)].obj->field_0x68 = 1;
+            lbl_80371C30[side + (scene->unkIndex + 0x91)].obj->field_0x5C = 10 << 16;
+            lbl_80371C30[side + (scene->unkIndex + 0x91)].obj->field_0x68 = 4;
+        }
+        fn_800626EC(side);
+        lbl_803C66B0.flags[side] = 1;
+    }
 }
 
 // .text:0x00079B24 size:0x1D4
