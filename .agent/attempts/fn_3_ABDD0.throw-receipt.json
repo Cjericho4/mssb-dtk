@@ -1,0 +1,357 @@
+{
+  "location": "GYQE01 game.rel .text+0xABDE8..0xABE64, at the start of fn_3_ABDD0",
+  "cloner_revision": "df297cff",
+  "method": "Executed retail PowerPC instructions against the hand offsets produced in fn_3_B940.held-ball-receipt.json. Checked world-space ball XYZ and reset of all three saved hand offsets. Matrices use deterministic translations for each real bone ID.",
+  "fielder_xyz": [
+    18,
+    1,
+    30
+  ],
+  "lods": [
+    0,
+    1
+  ],
+  "field_positions": [
+    0,
+    5
+  ],
+  "cases": 112,
+  "groups": [
+    {
+      "fixture": "GYQE01",
+      "slot": 2,
+      "effective_model": null,
+      "correct_hand_route": true,
+      "correct_render_route": true,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            19.25,
+            4.0,
+            32.0
+          ]
+        ],
+        "1": [
+          [
+            19.19,
+            4.0,
+            32.0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "GYQE01",
+      "slot": 33,
+      "effective_model": null,
+      "correct_hand_route": true,
+      "correct_render_route": true,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            19.79,
+            4.0,
+            32.0
+          ]
+        ],
+        "1": [
+          [
+            19.78,
+            4.0,
+            32.0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "fix-dk34-donor",
+      "slot": 34,
+      "effective_model": 2,
+      "correct_hand_route": false,
+      "correct_render_route": true,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "1": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "fix-dk34-donor",
+      "slot": 34,
+      "effective_model": 2,
+      "correct_hand_route": true,
+      "correct_render_route": false,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            19.25,
+            4.0,
+            32.0
+          ]
+        ],
+        "1": [
+          [
+            19.19,
+            4.0,
+            32.0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "fix-dk34-donor",
+      "slot": 34,
+      "effective_model": 2,
+      "correct_hand_route": true,
+      "correct_render_route": true,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            19.25,
+            4.0,
+            32.0
+          ]
+        ],
+        "1": [
+          [
+            19.19,
+            4.0,
+            32.0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "fix-dk34-donor",
+      "slot": 34,
+      "effective_model": null,
+      "correct_hand_route": true,
+      "correct_render_route": true,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "1": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "fix-dk34-source",
+      "slot": 34,
+      "effective_model": 2,
+      "correct_hand_route": false,
+      "correct_render_route": true,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "1": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "fix-dk34-source",
+      "slot": 34,
+      "effective_model": 2,
+      "correct_hand_route": true,
+      "correct_render_route": false,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            19.25,
+            4.0,
+            32.0
+          ]
+        ],
+        "1": [
+          [
+            19.19,
+            4.0,
+            32.0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "fix-dk34-source",
+      "slot": 34,
+      "effective_model": 2,
+      "correct_hand_route": true,
+      "correct_render_route": true,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            19.25,
+            4.0,
+            32.0
+          ]
+        ],
+        "1": [
+          [
+            19.19,
+            4.0,
+            32.0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "fix-dk34-source",
+      "slot": 34,
+      "effective_model": null,
+      "correct_hand_route": true,
+      "correct_render_route": true,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "1": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "fix-magi31-source",
+      "slot": 31,
+      "effective_model": 33,
+      "correct_hand_route": false,
+      "correct_render_route": true,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            19.25,
+            4.0,
+            32.0
+          ]
+        ],
+        "1": [
+          [
+            19.19,
+            4.0,
+            32.0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "fix-magi31-source",
+      "slot": 31,
+      "effective_model": 33,
+      "correct_hand_route": true,
+      "correct_render_route": false,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            19.79,
+            4.0,
+            32.0
+          ]
+        ],
+        "1": [
+          [
+            19.78,
+            4.0,
+            32.0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "fix-magi31-source",
+      "slot": 31,
+      "effective_model": 33,
+      "correct_hand_route": true,
+      "correct_render_route": true,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            19.79,
+            4.0,
+            32.0
+          ]
+        ],
+        "1": [
+          [
+            19.78,
+            4.0,
+            32.0
+          ]
+        ]
+      }
+    },
+    {
+      "fixture": "fix-magi31-source",
+      "slot": 31,
+      "effective_model": null,
+      "correct_hand_route": true,
+      "correct_render_route": true,
+      "cases": 8,
+      "by_arm": {
+        "0": [
+          [
+            19.25,
+            4.0,
+            32.0
+          ]
+        ],
+        "1": [
+          [
+            19.19,
+            4.0,
+            32.0
+          ]
+        ]
+      }
+    }
+  ]
+}
