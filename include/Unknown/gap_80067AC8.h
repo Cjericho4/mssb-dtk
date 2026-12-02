@@ -24,7 +24,7 @@ void fn_80021518(s32 id, u32 sound);
 extern s16 lbl_80108EDC[][5];
 s16 fn_80067AC8(s16 key, s8 column);
 u8 fn_80067B40(u8 side, u8 charID, u8 value);
-void fn_80067C48(void);
+void fn_80067C48(u8 side);
 void fn_80067F70(s32 player);
 void fn_800684A4(void);
 extern u8 lbl_803CBD1C; /* fade-in in progress */
@@ -76,8 +76,14 @@ extern Gap80067AC8LoadStatus lbl_803C6CF8;
 u32 ARAMTransfer(char* name, s32 a, s32 b, s32 c);
 void fn_800111B4(u32 aramAddr);
 BOOL fn_800697B0(void);
+typedef struct Gap80067AC8Chemistry {
+    u8 _pad0[0x3B];
+    u8 chemistry[54];
+    u8 _pad71[0xA0 - 0x71];
+} Gap80067AC8Chemistry;
 typedef struct Gap80067AC8Stats {
-    u8 _pad0[0x46E0]; s32 selected[2];
+    Gap80067AC8Chemistry stats[6][9];
+    u8 _pad21C0[0x46E0 - 0x21C0]; s32 selected[2];
     u8 _pad46E8[0x21]; u8 indices[2];
     u8 _pad470B[0x4757 - 0x470B];
     /* 0x4757 */ u8 charsOnCharacterGridSelected[54]; /* per-charID "taken" flag on the roster grid */
