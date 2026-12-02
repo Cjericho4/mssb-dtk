@@ -1359,8 +1359,13 @@ void fn_2_7EE7C(DrawingSceneStruct* scene, s32 index) {
 }
 
 // .text:0x0007EF68 size:0xC8
-void fn_2_7EF68(void) {
-    return;
+void fn_2_7EF68(struct DrawingSceneStruct* scene, s32 side) {
+    s32 i;
+    for (i = 0; i < 9; i++) {
+        if (i == lbl_2_bss_F468.cursor[side]) {
+            lbl_80371C30[side * 9 + (i + (scene->unkIndex + 0x22))].obj->flags |= 2;
+        }
+    }
 }
 
 // .text:0x0007F030 size:0x28C
@@ -1454,8 +1459,69 @@ void fn_2_7F8BC(struct DrawingSceneStruct* scene, s32 side) {
 }
 
 // .text:0x0007FAFC size:0x5B4
-void fn_2_7FAFC(void) {
-    return;
+void fn_2_7FAFC(struct DrawingSceneStruct* scene, s32 side) {
+    extern u8 lbl_2_data_2B3A4[];
+    extern struct _ChallengeSaveData starMissionCompletionTracker;
+    s32 current, previous, previousStar, currentStar, ready;
+    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
+        menuPane(scene, side)->field_0x5C = 30 << 16;
+        lineupSidePane(scene, side, 2)->field_0x5C = 30 << 16;
+        menuPane(scene, side)->field_0x68 = 4;
+        lineupSidePane(scene, side, 2)->field_0x68 = 4;
+        lineupSidePane(scene, side, 4)->unk64 = 80;
+        lineupSidePane(scene, side, 4)->field_0x5C = 0;
+        lineupSidePane(scene, side, 4)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x85)->field_0x5C = 20 << 16;
+        lineupSidePane(scene, side, 0x85)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x89)->field_0x5C = 10 << 16;
+        lineupSidePane(scene, side, 0x89)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x82)->flags |= 2;
+        lineupSidePane(scene, side, 0x7A)->flags |= 2;
+        if (g_d_GameSettings._10 == 0 && side != 0) {
+            if (lbl_8034E9A0.controllerIndices[0] == 0) lineupSidePane(scene, side, 0x7A)->field_0x5C = 1 << 16;
+            else lineupSidePane(scene, side, 0x7A)->field_0x5C = 0;
+        } else {
+            lineupSidePane(scene, side, 0x7A)->field_0x5C = lbl_8034E9A0.controllerIndices[side] << 16;
+        }
+        if (g_d_GameSettings.GameModeSelected != 5) {
+            current = lbl_800FE5D4[lbl_2_bss_F410.selections[side]];
+            previous = lbl_800FE5D4[lbl_803C6724.captainTableIndex[side]];
+        } else if (side) {
+            current = previous = ((s8*)&starMissionCompletionTracker)[0x441F];
+        } else {
+            current = previous = ((MenusSceneState*)&starMissionCompletionTracker)->challengeCaptainID;
+        }
+        currentStar = lbl_8034E9A0.stats[current / 9][current % 9].captainStar;
+        previousStar = lbl_8034E9A0.stats[previous / 9][previous % 9].captainStar;
+        lineupSidePane(scene, side, 0x82)->field_0x5C = lbl_2_data_2B3A4[currentStar] << 16;
+        lineupSidePane(scene, side, 0x7E)->field_0x5C = lbl_2_data_2B3A4[currentStar] << 16;
+        fn_800363D8(scene, side + 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
+        fn_800363D8(scene, side + 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
+        lineupSidePane(scene, side, 0x80)->field_0x5C = 0;
+        lineupSidePane(scene, side, 0x80)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x78)->field_0x5C = 0;
+        lineupSidePane(scene, side, 0x78)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x7C)->field_0x5C = 0;
+        lineupSidePane(scene, side, 0x7C)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x97)->unk64 = 120;
+        lineupSidePane(scene, side, 0x97)->field_0x5C = 0;
+        lineupSidePane(scene, side, 0x97)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x99)->unk64 = 121;
+        fn_2_74F40(scene, side);
+        lineupSidePane(scene, side, 0xAC)->field_0x68 = 4;
+        fn_800626EC(side);
+        lbl_803C66B0.flags[side] = 1;
+    }
+    if (lbl_803C66B0.flags[side] == 1) {
+        ready = !!fn_80042DA8(scene, side, 20);
+        ready += !!fn_80042DA8(scene, side + 2, 20);
+        ready += !!fn_80042DA8(scene, side + 0x85, 10);
+        ready += !!fn_80042DA8(scene, side + 0x89, 5);
+        if (ready == 4) {
+            fn_80062674(side);
+            lbl_803C66B0.flags[side] = 2;
+        }
+    }
 }
 
 // .text:0x000800B0 size:0x23C
