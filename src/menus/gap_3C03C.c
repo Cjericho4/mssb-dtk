@@ -2,6 +2,7 @@
 extern s16 lbl_2_data_36EC[20];
 #include "menus/gap_0.h"
 #include "menus/gap_94854.h"
+#include "menus/gap_92394.h"
 extern void fn_80062890(s32 value);
 #include "menus/rep_0B08.h"
 #include "menus/rep_10C0.h"
@@ -16,6 +17,7 @@ extern CompressedDiskRead lbl_2_data_12298;
 extern void fn_800111B4(struct MenusSceneArchive* archive);
 
 extern MenusChoiceConfig lbl_801094E4[];
+extern Rep1028Config lbl_2_data_3198[];
 extern MenusMenuBuffer lbl_2_bss_15B8;
 extern MenusMenuBuffer* lbl_2_data_12CE8[];
 extern MenusMenuBuffer* lbl_2_data_12C0C[];
@@ -531,7 +533,42 @@ void fn_2_3F188(void) {
 
 // .text:0x0003F29C size:0x1B0
 void fn_2_3F29C(void) {
-    return;
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+    switch ((s8)scene->field15_0x28) {
+    case 0:
+        lbl_2_bss_1A8234->flags[6][17] = 1;
+        scene->unkIndex = 10;
+        scene->field15_0x28 = 1;
+        break;
+    case 1:
+        if ((*(s16*)&scene->unkIndex)-- == 0) {
+            lbl_2_bss_1A8248->readyFlags[8] = 0;
+            fn_2_92654(8, 0);
+            fn_2_90428(9);
+            fn_2_92654(9, 11);
+            fn_2_46C2C(0, &lbl_2_data_3198[9].position);
+            lbl_2_bss_1A8248->_pad4419[1] = 0;
+            lbl_2_bss_1A8248->choices[41].unk4 = 0;
+            fn_80062890(5);
+            scene->unkIndex = 80;
+            scene->field15_0x28 = 2;
+        }
+        break;
+    case 2:
+        if (*(s16*)&scene->unkIndex == 70) fn_2_46C2C(0, &lbl_2_data_3198[9].position);
+        if ((*(s16*)&scene->unkIndex)-- == 0) scene->field15_0x28 = 3;
+        break;
+    case 3:
+        scene->currentDrawingItem->loadingState = 1;
+        fn_800B0A14_removeQueue();
+        scene->field15_0x28 = 0;
+        break;
+    }
+    if (lbl_2_bss_1A824C->unk19783F == 1) {
+        lbl_803CC1B8->currentDrawingItem->loadingState = 1;
+        fn_800B0A14_removeQueue();
+        scene->field15_0x28 = 0;
+    }
 }
 
 // .text:0x0003F44C size:0x110
@@ -605,12 +642,70 @@ void fn_2_3FDE0(void) {
 
 // .text:0x0004041C size:0x198
 void fn_2_4041C(void) {
-    return;
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+    switch ((s8)scene->field15_0x28) {
+    case 0:
+        if (!fn_2_45938(lbl_2_bss_1A8248->rep0B08Objects[0].unkB2)) {
+            scene->unkIndex = 180;
+            lbl_2_bss_1A8248->choices[lbl_2_bss_1A8248->rep0B08Objects[0].unkB2].state = 2;
+            lbl_2_bss_1A824C->selectedChoice = lbl_2_bss_1A8248->choices[lbl_2_bss_1A8248->rep0B08Objects[0].unkB2].choice;
+            lbl_2_bss_1A8234->flags[6][25] = 1;
+            fn_80062890(3);
+            scene->field15_0x28 = 1;
+        } else {
+            scene->field15_0x28 = 2;
+        }
+        break;
+    case 1:
+        if ((*(s16*)&scene->unkIndex)-- == 0) scene->field15_0x28 = 2;
+        break;
+    case 2:
+        lbl_2_bss_1A8248->choices[lbl_2_bss_1A8248->rep0B08Objects[0].unkB2].state = 3;
+        lbl_803CC1B8->currentDrawingItem->loadingState = 1;
+        fn_800B0A14_removeQueue();
+        scene->field15_0x28 = 0;
+        break;
+    }
+    if (lbl_2_bss_1A824C->unk19783F == 1) {
+        lbl_803CC1B8->currentDrawingItem->loadingState = 1;
+        fn_800B0A14_removeQueue();
+        scene->field15_0x28 = 0;
+    }
 }
 
 // .text:0x000405B4 size:0x1D8
 void fn_2_405B4(void) {
-    return;
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+    switch ((s8)scene->field15_0x28) {
+    case 0:
+        if (!fn_2_45938(lbl_2_bss_1A8248->rep0B08Objects[0].unkB2)) {
+            scene->unkIndex = 180;
+            lbl_2_bss_1A8248->choices[lbl_2_bss_1A8248->rep0B08Objects[0].unkB2].state = 2;
+            lbl_2_bss_1A824C->selectedChoice = lbl_2_bss_1A8248->choices[lbl_2_bss_1A8248->rep0B08Objects[0].unkB2].choice;
+            fn_2_90428(lbl_2_bss_1A824C->selectedChoice + 10);
+            fn_2_90428(lbl_2_bss_1A824C->selectedChoice + 16);
+            fn_2_92654(lbl_2_bss_1A824C->selectedChoice + 10, 12);
+            lbl_2_bss_1A8234->flags[6][25] = 1;
+            scene->field15_0x28 = 1;
+        } else {
+            scene->field15_0x28 = 2;
+        }
+        break;
+    case 1:
+        if (*(s16*)&scene->unkIndex == 150) fn_80062890(65);
+        if ((*(s16*)&scene->unkIndex)-- == 0) scene->field15_0x28 = 2;
+        break;
+    case 2:
+        scene->currentDrawingItem->loadingState = 1;
+        fn_800B0A14_removeQueue();
+        scene->field15_0x28 = 0;
+        break;
+    }
+    if (lbl_2_bss_1A824C->unk19783F == 1) {
+        lbl_803CC1B8->currentDrawingItem->loadingState = 1;
+        fn_800B0A14_removeQueue();
+        scene->field15_0x28 = 0;
+    }
 }
 
 // .text:0x0004078C size:0x130
