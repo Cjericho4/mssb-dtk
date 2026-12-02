@@ -1,4 +1,5 @@
 #include "game/rep_140.h"
+#include "Dolphin/vec.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 
@@ -58,9 +59,13 @@ static inline f32 interpolateCurve(f32* xs, f32* ys, f32* ds, s32 n, f32 x) {
 
 // .text:0x000019B0 size:0x174 mapped:0x80640A44
 // Evaluate the X and Z components of a spline using their shared time keys.
-void fn_3_19B0(VecXZ* out, f32* valuesX, f32* valuesZ, f32* times, f32* curvesX, f32* curvesZ, s32 count, f32 time) {
+static inline void interpolatePoint(VecXZ* out, f32* valuesX, f32* valuesZ, f32* times, f32* curvesX, f32* curvesZ, s32 count, f32 time) {
     out->x = interpolateCurve(times, valuesX, curvesX, count, time);
     out->z = interpolateCurve(times, valuesZ, curvesZ, count, time);
+}
+
+void fn_3_19B0(VecXZ* out, f32* valuesX, f32* valuesZ, f32* times, f32* curvesX, f32* curvesZ, s32 count, f32 time) {
+    interpolatePoint(out, valuesX, valuesZ, times, curvesX, curvesZ, count, time);
 }
 
 // .text:0x00001B24 size:0xABC mapped:0x80640BB8
@@ -78,13 +83,27 @@ void running_roundBasePosition(VecXZ* out, VecXZ* points, s32 count, f32 t) {
         valuesZ[i] = points[i].z;
     }
     fn_3_1B24(valuesX, valuesZ, times, curvesX, curvesZ, count);
-    out->x = interpolateCurve(times, valuesX, curvesX, count, t);
-    out->z = interpolateCurve(times, valuesZ, curvesZ, count, t);
+    interpolatePoint(out, valuesX, valuesZ, times, curvesX, curvesZ, count, t);
 }
 
 // .text:0x000028E4 size:0x488 mapped:0x80641978
-void fn_3_28E4(void) {
-    return;
+void fn_3_28E4(Vec* out, Vec* points, s32 count, f32 t) {
+    f32 valuesX[17], valuesY[17], valuesZ[17], times[17], curvesX[17], curvesOther[17];
+    VecXZ point;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        valuesX[i] = points[i].x;
+        valuesY[i] = points[i].y;
+        valuesZ[i] = points[i].z;
+    }
+    fn_3_1B24(valuesX, valuesY, times, curvesX, curvesOther, count);
+    interpolatePoint(&point, valuesX, valuesY, times, curvesX, curvesOther, count, t);
+    out->x = point.x;
+    out->y = point.z;
+    fn_3_1B24(valuesX, valuesZ, times, curvesX, curvesOther, count);
+    interpolatePoint(&point, valuesX, valuesZ, times, curvesX, curvesOther, count, t);
+    out->z = point.z;
 }
 
 // .text:0x00002D6C size:0x3A0 mapped:0x80641E00
