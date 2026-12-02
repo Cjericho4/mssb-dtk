@@ -1,4 +1,5 @@
 #include "game/rep_D0.h"
+#include <math.h>
 #include "header_rep_data.h"
 #include "Dolphin/stl.h"
 #include "game/UnknownHomes_Game.h"
@@ -54,10 +55,69 @@ BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStru
     return;
 }
 
+extern Vec lbl_3_data_1F8;
+extern Vec lbl_3_data_204;
+void makeLookAtMatrix(Mtx view, Vec* eye, Vec* up, Vec* target);
+
+typedef union CollisionAxisBits {
+    Vec vector;
+    u32 bits[3];
+} CollisionAxisBits;
+
 // .text:0x00000DF0 size:0x2F0 mapped:0x8063FE84
 BALL_COLLISION_TYPE didCollideWithBoundingBoxes(VecSrcDst* inVec, CollisionStruct* outCollision, CollisionBox* boxes,
-                                                int boxCount) {
-    return;
+                                                s16 boxCount) {
+    u8 rejected[256];
+    TriangleCollisionStruct query;
+    CollisionAxisBits delta[4];
+    Mtx inverse;
+    s32 meshCount = boxCount;
+    s32 count;
+    u32 noCandidates;
+    AABB_Box* bounds = boxes->boundingBox;
+    u8* flag;
+
+    memset(rejected, 1, meshCount);
+    count = meshCount;
+    flag = rejected;
+    noCandidates = 1;
+    do {
+        PSVECSubtract(&inVec->src, &bounds->a, &delta[0].vector);
+        PSVECSubtract(&bounds->b, &inVec->src, &delta[1].vector);
+        PSVECSubtract(&inVec->dst, &bounds->a, &delta[2].vector);
+        PSVECSubtract(&bounds->b, &inVec->dst, &delta[3].vector);
+        if (!(((delta[0].bits[0] & delta[2].bits[0]) | (delta[1].bits[0] & delta[3].bits[0])) & 0x80000000) &&
+            !(((delta[0].bits[1] & delta[2].bits[1]) | (delta[1].bits[1] & delta[3].bits[1])) & 0x80000000) &&
+            !(((delta[0].bits[2] & delta[2].bits[2]) | (delta[1].bits[2] & delta[3].bits[2])) & 0x80000000)) {
+            *flag = 0;
+            noCandidates = 0;
+        }
+        bounds++;
+        flag++;
+    } while (--count);
+    if (noCandidates) return BALL_COLLISION_TYPE_NONE;
+
+    makeLookAtMatrix(query.mtx1, &inVec->src, &lbl_3_data_1F8, &inVec->dst);
+    query.collisionDistance = query.distance = dolsqrtf2(PSVECSquareDistance(&inVec->dst, &inVec->src));
+    query.collisionType = BALL_COLLISION_TYPE_NONE;
+    {
+        u8* meshFlag = rejected;
+        TriangleGroup** mesh = boxes->meshes;
+        do {
+            if (*meshFlag++ == 0) checkTriangleCollisions(&query, *mesh);
+            mesh++;
+        } while (--meshCount);
+    }
+    if (query.collisionType) {
+        PSMTXInverse(query.mtx1, inverse);
+        lbl_3_data_204.z = -query.collisionDistance;
+        PSMTXMultVec(inverse, &lbl_3_data_204, &outCollision->position);
+        PSMTXTranspose(query.mtx1, inverse);
+        PSMTXMultVec(inverse, &query.normal, &outCollision->normal);
+        PSVECNormalize(&outCollision->normal, &outCollision->normal);
+        return query.collisionType;
+    }
+    return BALL_COLLISION_TYPE_NONE;
 }
 
 // .text:0x000010E0 size:0x3C4 mapped:0x80640174

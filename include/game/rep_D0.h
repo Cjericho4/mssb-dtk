@@ -21,6 +21,7 @@ typedef struct _AABB_Box {
 
 typedef struct _CollisionBox {
     AABB_Box* boundingBox;
+    struct _TriangleGroup* meshes[];
 } CollisionBox;
 
 typedef struct _StadiumTexEntry {
@@ -91,7 +92,7 @@ BALL_COLLISION_TYPE fn_3_8D4(VecSrcDst* inVec, CollisionStruct* outCollision);
 BALL_COLLISION_TYPE checkCollision(VecSrcDst* inVec, CollisionStruct* outCollision, int collisionCheckType, BOOL useBallCoords);
 BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStruct* outCollision, u32* v);
 BALL_COLLISION_TYPE didCollideWithBoundingBoxes(VecSrcDst* inVec, CollisionStruct* outCollision, CollisionBox* boxes,
-                                                int boxCount);
+                                                s16 boxCount);
 bool checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGroup* TriangleGroup);
 
 #endif // !__GAME_rep_D0_H_
