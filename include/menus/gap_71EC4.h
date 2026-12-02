@@ -221,7 +221,7 @@ void fn_2_808D8(void);
 void fn_2_80B5C(struct DrawingSceneStruct* scene, s32 index);
 void fn_2_80C2C(struct DrawingSceneStruct* scene, s32 side);
 void fn_2_80E0C(struct DrawingSceneStruct* scene, s32 side);
-void fn_2_80F5C(void);
+void fn_2_80F5C(struct DrawingSceneStruct* scene, s32 side);
 void fn_2_81628(void);
 void fn_2_8279C(void);
 void fn_2_82CF0(void);

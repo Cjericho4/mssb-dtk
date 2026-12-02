@@ -1785,8 +1785,77 @@ void fn_2_80E0C(struct DrawingSceneStruct* scene, s32 side) {
 }
 
 // .text:0x00080F5C size:0x6CC
-void fn_2_80F5C(void) {
-    return;
+void fn_2_80F5C(struct DrawingSceneStruct* scene, s32 side) {
+    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
+        menuPane(scene, side)->unk64 = 71;
+        lineupSidePane(scene, side, 2)->unk64 = 71;
+        lineupSidePane(scene, side, 4)->unk64 = 80;
+        menuPane(scene, side)->field_0x5C = 0;
+        lineupSidePane(scene, side, 2)->field_0x5C = 0;
+        menuPane(scene, side)->field_0x68 = 1;
+        lineupSidePane(scene, side, 2)->field_0x68 = 1;
+        lineupSidePane(scene, side, 4)->field_0x5C = 0;
+        lineupSidePane(scene, side, 4)->field_0x68 = 1;
+        (&lbl_80371C30[scene->unkIndex])[6].obj->field_0x68 = 1;
+        (&lbl_80371C30[scene->unkIndex])[8].obj->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x12)->flags &= ~2;
+        lineupSidePane(scene, side, 0x0C)->flags &= ~2;
+        lineupSidePane(scene, side, 0x99)->unk64 = 121;
+        if (side && lbl_2_bss_100B8.actionFlags[0] == 0 && g_d_GameSettings._10 == 0) {
+            lineupSidePane(scene, side, 0x80)->flags &= ~2;
+            lineupSidePane(scene, side, 0x7A)->field_0x68 = 0;
+            lineupSidePane(scene, side, 0x97)->flags &= ~2;
+            (&lbl_80371C30[0x84])[scene->unkIndex].obj->flags |= 2;
+            (&lbl_80371C30[0x84])[scene->unkIndex].obj->field_0x68 = 1;
+        } else {
+            if (g_d_GameSettings.GameModeSelected == 5) {
+                (&lbl_80371C30[scene->unkIndex])[0x84].obj->flags &= ~2;
+                (&lbl_80371C30[scene->unkIndex])[0x98].obj->flags &= ~2;
+                (&lbl_80371C30[scene->unkIndex])[0xAD].obj->flags &= ~2;
+            } else if (side && lbl_803C5EA4.unk5) {
+                menuPane(scene, side)->unk64 = 71;
+                lineupSidePane(scene, side, 2)->unk64 = 71;
+                lineupSidePane(scene, side, 4)->unk64 = 80;
+                menuPane(scene, side)->field_0x5C = 20 << 16;
+                lineupSidePane(scene, side, 2)->field_0x5C = 20 << 16;
+                menuPane(scene, side)->field_0x68 = 1;
+                lineupSidePane(scene, side, 2)->field_0x68 = 1;
+                lineupSidePane(scene, side, 4)->field_0x68 = 1;
+                (&lbl_80371C30[scene->unkIndex])[0x84].obj->flags &= ~2;
+                lineupSidePane(scene, side, 0x97)->flags |= 2;
+                lineupSidePane(scene, side, 0x97)->field_0x5C = 0;
+                lineupSidePane(scene, side, 0x97)->field_0x68 = 1;
+                lineupSidePane(scene, side, 0x7A)->field_0x5C = lbl_8034E9A0.controllerIndices[1] << 16;
+                (&lbl_80371C30[scene->unkIndex])[0x19].obj->field_0x5C = lbl_8034E9A0.controllerIndices[1] << 16;
+                lineupSidePane(scene, side, 0x1A)->flags |= 2;
+                lineupSidePane(scene, side, 0x1A)->field_0x68 = 1;
+                if (lbl_803C66B0.flags5D[0] == 4 && lbl_803C66B0.flags[0] == 1) {
+                    fn_80062674(0);
+                    lbl_803C66B0.flags[0] = 2;
+                }
+            }
+            fn_2_7630C(scene, side);
+            lineupSidePane(scene, side, 0x80)->flags |= 2;
+            lineupSidePane(scene, side, 0x80)->field_0x5C = 0;
+            lineupSidePane(scene, side, 0x80)->field_0x68 = 1;
+            lineupSidePane(scene, side, 0x85)->field_0x5C = 0;
+            lineupSidePane(scene, side, 0x87)->field_0x5C = 0;
+            lineupSidePane(scene, side, 0x85)->field_0x68 = 1;
+            lineupSidePane(scene, side, 0x87)->field_0x68 = 1;
+            lineupSidePane(scene, side, 0x89)->field_0x5C = 0;
+            lineupSidePane(scene, side, 0x8B)->field_0x5C = 5 << 16;
+            lineupSidePane(scene, side, 0x89)->field_0x68 = 1;
+            lineupSidePane(scene, side, 0x8B)->field_0x68 = 1;
+            lineupSidePane(scene, side, 0x78)->field_0x5C = 0;
+            lineupSidePane(scene, side, 0x78)->field_0x68 = 1;
+            lineupSidePane(scene, side, 0x7C)->field_0x5C = 0;
+            lineupSidePane(scene, side, 0x7C)->field_0x68 = 1;
+            fn_2_74F40(scene, side);
+        }
+        lineupSidePane(scene, side, 0xAC)->flags &= ~2;
+        fn_800626EC(side);
+        lbl_803C66B0.flags[side] = 1;
+    }
 }
 
 // .text:0x00081628 size:0x1174
