@@ -5,7 +5,10 @@
 #include "game/gap_9CD90.h"
 #include "game/gap_1658F0.h"
 #include "game/rep_1838.h"
+#include "game/rep_1200.h"
+#include "game/rep_720.h"
 
+extern u8 lbl_3_data_190C[][6];
 extern u8 lbl_3_data_1880[8];
 extern u8 lbl_3_data_1888[2][4][4];
 extern u8 lbl_3_data_18A8[3][4];
@@ -65,6 +68,32 @@ s32 fn_3_20CEC(f32 rate) {
 
 extern f32 lbl_3_data_4474[4];
 // .text:0x00020E50 size:0x9C mapped:0x8065FEE4
+/* The CPU update inlines this movement; the standalone copy uses a different register layout. */
+static inline void approachPitchLocation(void) {
+    f32 diff;
+
+    if (g_Pitcher.currentStateFrameCounter < 30) {
+        return;
+    }
+    if (g_AiLogic.aIMoundLocationX == g_Pitcher.pitcher.x) {
+        return;
+    }
+    diff = g_AiLogic.aIMoundLocationX - g_Pitcher.pitcher.x;
+    if (diff > 0.0f) {
+        if (diff <= lbl_3_data_4474[2]) {
+            g_Pitcher.pitcher.x = g_AiLogic.aIMoundLocationX;
+        } else {
+            g_Pitcher.pitcher.x += lbl_3_data_4474[2];
+        }
+    } else {
+        if (diff >= -lbl_3_data_4474[2]) {
+            g_Pitcher.pitcher.x = g_AiLogic.aIMoundLocationX;
+        } else {
+            g_Pitcher.pitcher.x -= lbl_3_data_4474[2];
+        }
+    }
+}
+
 void fn_3_20E50(void) {
     f32 diff;
 
@@ -91,8 +120,45 @@ void fn_3_20E50(void) {
 }
 
 // .text:0x00020EEC size:0xC4 mapped:0x8065FF80
+/* The position picker also has a separately compiled entry point below. */
+static inline void chooseMoundLocation(void) {
+    s32 pick;
+    f32 left, right, step, index;
+
+    if (g_AiLogic.pitcherAIPitchDownTheMiddleInd != 0) {
+        g_AiLogic.aIMoundLocationX = 0.0f;
+    } else {
+        pick = fn_3_9E5A0(lbl_3_data_190C[g_Pitcher.charClass], 6);
+        if (pick != 5) {
+            left = lbl_3_data_4474[0];
+            g_AiLogic.aIMoundLocationIndex = pick;
+            right = lbl_3_data_4474[1];
+            index = (f32)pick;
+            step = right + -left;
+            step /= 5.0f;
+            g_AiLogic.aIMoundLocationX = step * index + left;
+        }
+    }
+}
+
 void fn_3_20EEC(void) {
-    return;
+    s32 pick;
+    f32 left, right, step, index;
+
+    if (g_AiLogic.pitcherAIPitchDownTheMiddleInd != 0) {
+        g_AiLogic.aIMoundLocationX = 0.0f;
+    } else {
+        pick = fn_3_9E5A0(lbl_3_data_190C[g_Pitcher.charClass], 6);
+        if (pick != 5) {
+            left = lbl_3_data_4474[0];
+            g_AiLogic.aIMoundLocationIndex = pick;
+            right = lbl_3_data_4474[1];
+            index = (f32)pick;
+            step = right + -left;
+            step /= 5.0f;
+            g_AiLogic.aIMoundLocationX = step * index + left;
+        }
+    }
 }
 
 // .text:0x00020FB0 size:0x2F0 mapped:0x80660044
@@ -207,7 +273,16 @@ void fn_3_212A0(void) {
 
 // .text:0x000215AC size:0x1BC mapped:0x80660640
 void fn_3_215AC(void) {
-    return;
+    if (g_Pitcher.currentStateFrameCounter == 1) {
+        chooseMoundLocation();
+    }
+    approachPitchLocation();
+    if (g_Pitcher.currentStateFrameCounter >= g_AiLogic.AIFrameToBeginPitch && g_Batter.beginningOfABAnimationOccuring == 0) {
+        fn_3_212A0();
+        fn_3_20FB0();
+        fn_3_750C4(2);
+        g_Stats.unk38 = 1;
+    }
 }
 
 // .text:0x00021768 size:0x238 mapped:0x806607FC
