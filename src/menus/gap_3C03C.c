@@ -1,4 +1,5 @@
 #include "menus/gap_3C03C.h"
+extern s32 fn_8006CDC0(s32 charID);
 extern s16 lbl_2_data_36EC[20];
 #include "menus/gap_0.h"
 #include "menus/gap_94854.h"
@@ -1073,6 +1074,24 @@ void fn_2_44504(void) {
 }
 
 // .text:0x00044E2C size:0xE8
+static inline s32 countCharacterMissions(s32 index) {
+    MenusLineupChoice* choice = &lbl_800E8558[index];
+    if (choice->isBase == 1) {
+        u8 team;
+        MenusLineupSlot* slot;
+        s32 count = 0;
+        s32 i;
+        team = choice->uniqueIdx;
+        slot = lbl_80109AE8[team];
+        for (i = 0; i < 10; i++, slot++) {
+            if (slot->id != -1) count++;
+        }
+        choice->uniqueIdx = team;
+        return count;
+    }
+    return 0;
+}
+
 s32 fn_2_44E2C(s32 index) {
     MenusLineupChoice* choice = &lbl_800E8558[index];
     if (choice->isBase == 1) {
@@ -1132,7 +1151,14 @@ void fn_2_450E4(void) {
 
 // .text:0x00045204 size:0x150
 void fn_2_45204(void) {
-    return;
+    s32 i;
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        s32 earned = fn_8006CDC0(i);
+        s32 possible = countCharacterMissions(i);
+        if (earned == possible && possible != 0 && lbl_2_bss_1A8248->rosterFlags[i] == 0) {
+            lbl_2_bss_1A8248->resetFlags[1][i] = 1;
+        }
+    }
 }
 
 // .text:0x00045354 size:0x194
