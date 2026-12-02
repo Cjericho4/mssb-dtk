@@ -1,4 +1,5 @@
 #include "game/gap_1E154.h"
+#include "game/gap_B3B70.h"
 #include "game/gap_AC9F8.h"
 #include "game/gap_9CD90.h"
 #include "game/rep_1838.h"
@@ -15,7 +16,19 @@ void fn_3_1E154(void) {
 
 // .text:0x0001E178 size:0x1B0 mapped:0x8065D20C
 void fn_3_1E178(void) {
-    return;
+    s32 side, slot;
+    fn_3_20AB0();
+    for (slot = 0; slot < 10; slot++) {
+        lbl_3_common_bss_34C90.savedLineup[g_GameLogic.homeTeamBattingInd_fieldingTeam][slot][0] =
+            g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][slot][0];
+        lbl_3_common_bss_34C90.savedLineup[g_GameLogic.homeTeamBattingInd_fieldingTeam][slot][1] =
+            g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][slot][1];
+    }
+    for (side = 0; side < TEAMS_PER_GAME; side++) {
+        for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
+            lbl_3_common_bss_34C90.savedSlotState[side][slot] = lbl_80354720[side][slot].slotState;
+        }
+    }
 }
 
 // .text:0x0001E328 size:0xC4 mapped:0x8065D3BC
