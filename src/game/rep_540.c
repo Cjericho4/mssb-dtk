@@ -360,8 +360,7 @@ void fn_3_A198(void) {
     return;
 }
 
-// .text:0x0000A83C size:0x134 mapped:0x806498D0
-void fn_3_A83C(void) {
+static inline void shiftBallHistory(void) {
     s32 i;
     for (i = 59; i > 0; i--) {
         g_Ball.coordinateHistory[i].x = g_Ball.coordinateHistory[i - 1].x;
@@ -387,6 +386,11 @@ void fn_3_A83C(void) {
         g_Ball.warioStarHitCoords[3].y = g_Ball.warioStarHitCoords[0].y;
         g_Ball.warioStarHitCoords[3].z = g_Ball.warioStarHitCoords[0].z;
     }
+}
+
+// .text:0x0000A83C size:0x134 mapped:0x806498D0
+void fn_3_A83C(void) {
+    shiftBallHistory();
 }
 
 // .text:0x0000A970 size:0xAD0 mapped:0x80649A04
@@ -484,7 +488,47 @@ void fn_3_C034(void) {
 
 // .text:0x0000C9F4 size:0x434 mapped:0x8064BA88
 void fn_3_C9F4(void) {
-    return;
+    s32 i;
+    s16 idx;
+    if (g_Ball.framesSinceHit < 0x7ffe) {
+        g_Ball.framesSinceHit++;
+    } else {
+        g_Ball.framesSinceHit = 0x7fff;
+    }
+    if (g_Ball.timeSinceBallPickedUp < 0x7ffe) {
+        g_Ball.timeSinceBallPickedUp++;
+    } else {
+        g_Ball.timeSinceBallPickedUp = 0x7fff;
+    }
+    if (g_Ball.framesSinceBallHitGroundOrWasCaught == -1) {
+        g_Ball.framesSinceBallHitGroundOrWasCaught = 1;
+    } else if (g_Ball.framesSinceBallHitGroundOrWasCaught < 0x7ffe) {
+        g_Ball.framesSinceBallHitGroundOrWasCaught++;
+    } else {
+        g_Ball.framesSinceBallHitGroundOrWasCaught = 0x7fff;
+    }
+    shiftBallHistory();
+    if ((idx = g_Ball.fielderWBallIndex) >= 0) {
+        g_Ball.AtBat_Contact_BallPos.x = g_Fielders[idx].pos[0];
+        g_Ball.AtBat_Contact_BallPos.y = g_Fielders[idx].pos[1];
+        g_Ball.AtBat_Contact_BallPos.z = g_Fielders[idx].pos[2];
+        g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x = g_Ball.AtBat_Contact_BallPos.x;
+        g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z = g_Ball.AtBat_Contact_BallPos.z;
+    }
+    g_Ball.ballDistanceFromHome = dolsqrtf2(g_Ball.AtBat_Contact_BallPos.x * g_Ball.AtBat_Contact_BallPos.x +
+                                            g_Ball.AtBat_Contact_BallPos.z * g_Ball.AtBat_Contact_BallPos.z);
+    for (i = 0; i < 360; i++) {
+        g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.x = g_Ball.AtBat_Contact_BallPos.x;
+        g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y = g_Ball.AtBat_Contact_BallPos.y;
+        g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.z = g_Ball.AtBat_Contact_BallPos.z;
+    }
+    g_Ball.ballOnMoundInd = 0;
+    g_Ball.framesSinceLastBounce = -1;
+    if (g_Ball.currentStarSwing != 0) {
+        g_Ball.currentStarSwing = 0;
+        g_Batter.invisibleBallForPeachStarHit = 0;
+        g_Ball.warioWaluGarlicIsActive = 0;
+    }
 }
 
 // .text:0x0000CE28 size:0xBC4 mapped:0x8064BEBC

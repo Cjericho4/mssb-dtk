@@ -1,0 +1,80 @@
+--- a/src/game/rep_540.c
++++ b/src/game/rep_540.c
+@@ -1,4 +1,5 @@
+ #include "game/rep_540.h"
++#include "menus/gap_3C03C.h"
+ #include "stl/math.h"
+ #include "game/gap_9CD90.h"
+ #include "header_rep_data.h"
+@@ -401,7 +402,70 @@
+ 
+ // .text:0x0000B940 size:0x27C mapped:0x8064A9D4
+ void fn_3_B940(void) {
+-    return;
++    s32 idx = g_Ball.fielderWBallIndex;
++    s32 slot = idx;
++    Fielder* f;
++    BOOL wand = FALSE;
++    VecXYZ hand;
++    s32 i;
++
++    if (idx < 0) {
++        return;
++    }
++    f = &g_Fielders[idx];
++    if (g_d_GameSettings.minigamesEnabled) {
++        slot = g_Minigame.players.characterIndex[g_Minigame.players.fielderRosterIDs[idx - 2]];
++    }
++    if (f->unk_0x17A == 17 && g_FieldingLogic.unk109) {
++        getAnimRelatedCoordinates(slot, 66, &hand);
++    } else if (f->unk_0x17A == 38) {
++        getAnimRelatedCoordinates(slot, 9, &hand);
++    } else if (lbl_800E8558[f->unk_0x17A].baseCharID == 33) {
++        if (f->unk1C7 == 0) {
++            getAnimRelatedCoordinates(slot, 79, &hand);
++        } else {
++            getAnimRelatedCoordinates(slot, 78, &hand);
++        }
++        wand = TRUE;
++    } else if (f->unk1C7 == 0) {
++        getAnimRelatedCoordinates(slot, 25, &hand);
++    } else {
++        getAnimRelatedCoordinates(slot, 19, &hand);
++    }
++
++    if (wand) {
++        if (g_Ball.timeSinceBallPickedUp <= 1) {
++            f32 x = hand.x - f->pos[0];
++            f32 y = -hand.y - f->pos[1];
++            f32 z = hand.z - f->pos[2];
++            for (i = 0; i < 4; i++) {
++                g_Ball.offsetWhilePickedUpHistory[i].x = x;
++                g_Ball.offsetWhilePickedUpHistory[i].y = y;
++                g_Ball.offsetWhilePickedUpHistory[i].z = z;
++            }
++        } else {
++            for (i = 3; i > 1; i--) {
++                g_Ball.offsetWhilePickedUpHistory[i].x = g_Ball.offsetWhilePickedUpHistory[i-1].x;
++                g_Ball.offsetWhilePickedUpHistory[i].y = g_Ball.offsetWhilePickedUpHistory[i-1].y;
++                g_Ball.offsetWhilePickedUpHistory[i].z = g_Ball.offsetWhilePickedUpHistory[i-1].z;
++            }
++            {
++                f32 oldX = g_Ball.offsetWhilePickedUpHistory[0].x;
++                f32 oldY = g_Ball.offsetWhilePickedUpHistory[0].y;
++                f32 oldZ = g_Ball.offsetWhilePickedUpHistory[0].z;
++                g_Ball.offsetWhilePickedUpHistory[1].x = oldX;
++                g_Ball.offsetWhilePickedUpHistory[1].y = oldY;
++                g_Ball.offsetWhilePickedUpHistory[1].z = oldZ;
++            }
++            g_Ball.offsetWhilePickedUpHistory[0].x = hand.x - f->pos[0];
++            g_Ball.offsetWhilePickedUpHistory[0].y = -hand.y - f->pos[1];
++            g_Ball.offsetWhilePickedUpHistory[0].z = hand.z - f->pos[2];
++        }
++    } else {
++        g_Ball.offsetWhilePickedUpHistory[0].x = hand.x - f->pos[0];
++        g_Ball.offsetWhilePickedUpHistory[0].y = -hand.y - f->pos[1];
++        g_Ball.offsetWhilePickedUpHistory[0].z = hand.z - f->pos[2];
++    }
+ }
+ 
+ // .text:0x0000BBBC size:0x98 mapped:0x8064AC50
