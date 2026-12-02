@@ -1,0 +1,2511 @@
+{
+  "format_version": 1,
+  "game": "GYQE01",
+  "cloner_commit": "e59aaa6348b76676bf44fc8098ab3549aa93f925",
+  "pitch_selector": "game.rel .text+0x73360",
+  "wall_ball_selector": "game.rel .text+0x144764",
+  "retail_logic": "Petey uses attachment 9. Other models use 25 for right-hand throws and 19 for left-hand throws.",
+  "fixture_slots": {
+    "petey-source.iso / petey-donor.iso": {
+      "29": 38,
+      "30": 38,
+      "31": 2
+    },
+    "dkinto-petey-source.iso / dkinto-petey-donor.iso": {
+      "38": 2,
+      "31": 2
+    }
+  },
+  "method": "Run the original PPC selector, DOL attachment resolver and coordinate stores. Use the finished model hierarchy, replace SDK matrix-vector multiply with affine arithmetic, place the actor at (18,1,30). In the comparison run, change only the ID presented to the Petey comparison. Samples below are high-detail at actor index 0 for Wall Ball. Arrays contain attachment tag, position, then velocity when applicable.",
+  "totals": {
+    "pitch_rest": {
+      "cases": 96,
+      "source_differences": 48,
+      "after_source_mapping": 0
+    },
+    "pitch_animated": {
+      "cases": 768,
+      "source_differences": 384,
+      "after_source_mapping": 0
+    },
+    "wall_ball_rest": {
+      "cases": 384,
+      "source_differences": 192,
+      "after_source_mapping": 0
+    }
+  },
+  "pitch_rest": [
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 2,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ]
+      ]
+    },
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 2,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ]
+      ]
+    },
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 38,
+      "source_slot": 38,
+      "hand": 0,
+      "as_built": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ]
+      ]
+    },
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 38,
+      "source_slot": 38,
+      "hand": 1,
+      "as_built": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.7698,
+          -0.11,
+          29.9867
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.215,
+          -0.11,
+          29.9867
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.7698,
+          -0.11,
+          29.9867
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.215,
+          -0.11,
+          29.9867
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.7698,
+          -0.11,
+          29.9867
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.215,
+          -0.11,
+          29.9867
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.7698,
+          -0.11,
+          29.9867
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.215,
+          -0.11,
+          29.9867
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        9,
+        [
+          18.0,
+          1.8229,
+          29.5592
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        9,
+        [
+          18.0,
+          1.8229,
+          29.5592
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        9,
+        [
+          18.0,
+          1.8229,
+          29.5592
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        9,
+        [
+          18.0,
+          1.8229,
+          29.5592
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ]
+      ]
+    }
+  ],
+  "pitch_sampled_frame_7": [
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 2,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          16.9429,
+          0.6169,
+          31.112
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.9429,
+          0.6169,
+          31.112
+        ]
+      ]
+    },
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 2,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          17.9632,
+          0.5389,
+          29.0681
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          17.9632,
+          0.5389,
+          29.0681
+        ]
+      ]
+    },
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 2,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          16.8386,
+          0.6018,
+          30.9459
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.8386,
+          0.6018,
+          30.9459
+        ]
+      ]
+    },
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 2,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          18.0602,
+          0.4018,
+          29.0369
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          18.0602,
+          0.4018,
+          29.0369
+        ]
+      ]
+    },
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 38,
+      "source_slot": 38,
+      "hand": 0,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        9,
+        [
+          18.0639,
+          0.5496,
+          30.4934
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          18.0639,
+          0.5496,
+          30.4934
+        ]
+      ]
+    },
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 38,
+      "source_slot": 38,
+      "hand": 1,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        9,
+        [
+          18.0639,
+          0.5496,
+          30.4934
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          18.0639,
+          0.5496,
+          30.4934
+        ]
+      ]
+    },
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 38,
+      "source_slot": 38,
+      "hand": 0,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        9,
+        [
+          17.9418,
+          0.6195,
+          30.5566
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9418,
+          0.6195,
+          30.5566
+        ]
+      ]
+    },
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 38,
+      "source_slot": 38,
+      "hand": 1,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        9,
+        [
+          17.9418,
+          0.6195,
+          30.5566
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9418,
+          0.6195,
+          30.5566
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 0,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          17.3506,
+          -0.3538,
+          31.2863
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          18.0639,
+          0.5496,
+          30.4934
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 1,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          17.4399,
+          0.8336,
+          29.4215
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          18.0639,
+          0.5496,
+          30.4934
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 0,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          17.0262,
+          -0.2768,
+          31.1498
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9418,
+          0.6195,
+          30.5566
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 1,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          17.7891,
+          0.6986,
+          29.2337
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9418,
+          0.6195,
+          30.5566
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 0,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          17.3506,
+          -0.3538,
+          31.2863
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          18.0639,
+          0.5496,
+          30.4934
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 1,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          17.4399,
+          0.8336,
+          29.4215
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          18.0639,
+          0.5496,
+          30.4934
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 0,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          17.0262,
+          -0.2768,
+          31.1498
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9418,
+          0.6195,
+          30.5566
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 1,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          17.7891,
+          0.6986,
+          29.2337
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9418,
+          0.6195,
+          30.5566
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          16.9429,
+          0.6169,
+          31.112
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.9429,
+          0.6169,
+          31.112
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          17.9632,
+          0.5389,
+          29.0681
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          17.9632,
+          0.5389,
+          29.0681
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          16.8386,
+          0.6018,
+          30.9459
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.8386,
+          0.6018,
+          30.9459
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          18.0602,
+          0.4018,
+          29.0369
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          18.0602,
+          0.4018,
+          29.0369
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 0,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          17.3506,
+          -0.3538,
+          31.2863
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          18.0639,
+          0.5496,
+          30.4934
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 1,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          17.4399,
+          0.8336,
+          29.4215
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          18.0639,
+          0.5496,
+          30.4934
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 0,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          17.0262,
+          -0.2768,
+          31.1498
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9418,
+          0.6195,
+          30.5566
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 1,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          17.7891,
+          0.6986,
+          29.2337
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9418,
+          0.6195,
+          30.5566
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 0,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          17.3506,
+          -0.3538,
+          31.2863
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          18.0639,
+          0.5496,
+          30.4934
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 1,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          17.4399,
+          0.8336,
+          29.4215
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          18.0639,
+          0.5496,
+          30.4934
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 0,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          17.0262,
+          -0.2768,
+          31.1498
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9418,
+          0.6195,
+          30.5566
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 1,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          17.7891,
+          0.6986,
+          29.2337
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9418,
+          0.6195,
+          30.5566
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          16.9429,
+          0.6169,
+          31.112
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.9429,
+          0.6169,
+          31.112
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          17.9632,
+          0.5389,
+          29.0681
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          17.9632,
+          0.5389,
+          29.0681
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          16.8386,
+          0.6018,
+          30.9459
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.8386,
+          0.6018,
+          30.9459
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          18.0602,
+          0.4018,
+          29.0369
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          18.0602,
+          0.4018,
+          29.0369
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        9,
+        [
+          17.3865,
+          1.2532,
+          30.0774
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.9429,
+          0.6169,
+          31.112
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        9,
+        [
+          17.3865,
+          1.2532,
+          30.0774
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          17.9632,
+          0.5389,
+          29.0681
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        9,
+        [
+          17.4057,
+          1.193,
+          29.9654
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.8386,
+          0.6018,
+          30.9459
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        9,
+        [
+          17.4057,
+          1.193,
+          29.9654
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          18.0602,
+          0.4018,
+          29.0369
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          16.9429,
+          0.6169,
+          31.112
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.9429,
+          0.6169,
+          31.112
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          17.9632,
+          0.5389,
+          29.0681
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          17.9632,
+          0.5389,
+          29.0681
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          16.8386,
+          0.6018,
+          30.9459
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.8386,
+          0.6018,
+          30.9459
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          18.0602,
+          0.4018,
+          29.0369
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          18.0602,
+          0.4018,
+          29.0369
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        9,
+        [
+          17.3865,
+          1.2532,
+          30.0774
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.9429,
+          0.6169,
+          31.112
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        9,
+        [
+          17.3865,
+          1.2532,
+          30.0774
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          17.9632,
+          0.5389,
+          29.0681
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        9,
+        [
+          17.4057,
+          1.193,
+          29.9654
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.8386,
+          0.6018,
+          30.9459
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        9,
+        [
+          17.4057,
+          1.193,
+          29.9654
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          18.0602,
+          0.4018,
+          29.0369
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          16.9429,
+          0.6169,
+          31.112
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.9429,
+          0.6169,
+          31.112
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 1,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          17.9632,
+          0.5389,
+          29.0681
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          17.9632,
+          0.5389,
+          29.0681
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        25,
+        [
+          16.8386,
+          0.6018,
+          30.9459
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.8386,
+          0.6018,
+          30.9459
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "sequence": 3,
+      "sample_time": 7,
+      "as_built": [
+        19,
+        [
+          18.0602,
+          0.4018,
+          29.0369
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          18.0602,
+          0.4018,
+          29.0369
+        ]
+      ]
+    }
+  ],
+  "wall_ball_rest": [
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 2,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.5343,
+          0.1007,
+          -0.3991
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.5343,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    },
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 2,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.4371,
+          0.1007,
+          -0.3991
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.4371,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    },
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 38,
+      "source_slot": 38,
+      "hand": 0,
+      "as_built": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ],
+        [
+          0.5669,
+          0.1448,
+          -0.4689
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ],
+        [
+          0.5669,
+          0.1448,
+          -0.4689
+        ]
+      ]
+    },
+    {
+      "fixture": "GYQE01",
+      "physical_slot": 38,
+      "source_slot": 38,
+      "hand": 1,
+      "as_built": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ],
+        [
+          0.5669,
+          0.1448,
+          -0.4689
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ],
+        [
+          0.5669,
+          0.1448,
+          -0.4689
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.7698,
+          -0.11,
+          29.9867
+        ],
+        [
+          0.6077,
+          0.1703,
+          -0.4662
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ],
+        [
+          0.5669,
+          0.1448,
+          -0.4689
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.215,
+          -0.11,
+          29.9867
+        ],
+        [
+          0.5262,
+          0.1703,
+          -0.4662
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ],
+        [
+          0.5669,
+          0.1448,
+          -0.4689
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.7698,
+          -0.11,
+          29.9867
+        ],
+        [
+          0.6077,
+          0.1703,
+          -0.4662
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ],
+        [
+          0.5669,
+          0.1448,
+          -0.4689
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.215,
+          -0.11,
+          29.9867
+        ],
+        [
+          0.5262,
+          0.1703,
+          -0.4662
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ],
+        [
+          0.5669,
+          0.1448,
+          -0.4689
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.5343,
+          0.1007,
+          -0.3991
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.5343,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.4371,
+          0.1007,
+          -0.3991
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.4371,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.7698,
+          -0.11,
+          29.9867
+        ],
+        [
+          0.6077,
+          0.1703,
+          -0.4662
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ],
+        [
+          0.5669,
+          0.1448,
+          -0.4689
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 29,
+      "source_slot": 38,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.215,
+          -0.11,
+          29.9867
+        ],
+        [
+          0.5262,
+          0.1703,
+          -0.4662
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ],
+        [
+          0.5669,
+          0.1448,
+          -0.4689
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.7698,
+          -0.11,
+          29.9867
+        ],
+        [
+          0.6077,
+          0.1703,
+          -0.4662
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ],
+        [
+          0.5669,
+          0.1448,
+          -0.4689
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 30,
+      "source_slot": 38,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.215,
+          -0.11,
+          29.9867
+        ],
+        [
+          0.5262,
+          0.1703,
+          -0.4662
+        ]
+      ],
+      "with_source_lookup": [
+        9,
+        [
+          17.9924,
+          0.6555,
+          30.067
+        ],
+        [
+          0.5669,
+          0.1448,
+          -0.4689
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.5343,
+          0.1007,
+          -0.3991
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.5343,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    },
+    {
+      "fixture": "petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.4371,
+          0.1007,
+          -0.3991
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.4371,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        9,
+        [
+          18.0,
+          1.8229,
+          29.5592
+        ],
+        [
+          0.4857,
+          0.0908,
+          -0.3874
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.5343,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        9,
+        [
+          18.0,
+          1.8229,
+          29.5592
+        ],
+        [
+          0.4857,
+          0.0908,
+          -0.3874
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.4371,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.5343,
+          0.1007,
+          -0.3991
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.5343,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-source.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.4371,
+          0.1007,
+          -0.3991
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.4371,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        9,
+        [
+          18.0,
+          1.8229,
+          29.5592
+        ],
+        [
+          0.4857,
+          0.0908,
+          -0.3874
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.5343,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 38,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        9,
+        [
+          18.0,
+          1.8229,
+          29.5592
+        ],
+        [
+          0.4857,
+          0.0908,
+          -0.3874
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.4371,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 0,
+      "as_built": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.5343,
+          0.1007,
+          -0.3991
+        ]
+      ],
+      "with_source_lookup": [
+        25,
+        [
+          16.2982,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.5343,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    },
+    {
+      "fixture": "dkinto-petey-donor.iso",
+      "physical_slot": 31,
+      "source_slot": 2,
+      "hand": 1,
+      "as_built": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.4371,
+          0.1007,
+          -0.3991
+        ]
+      ],
+      "with_source_lookup": [
+        19,
+        [
+          19.7018,
+          1.4755,
+          29.9679
+        ],
+        [
+          0.4371,
+          0.1007,
+          -0.3991
+        ]
+      ]
+    }
+  ],
+  "wall_ball_arm_comparison": {
+    "native_calls": 576,
+    "base": {
+      "clone_source": 2,
+      "slot": 29,
+      "original_stat_on_test_discs": 220
+    },
+    "samples": [
+      0,
+      38,
+      70,
+      99,
+      100,
+      150,
+      200,
+      220,
+      255
+    ],
+    "result": "At all tested fixed poses, arms 100, 150, 200, 220 and 255 gave identical nonzero normal Wall Ball velocity. At the right hand high-detail pose the velocity is (0.6234,0.1175,-0.4656) for all five. Exhibition ordinary throwing uses a different conversion, and arm 220 gives zero velocity there."
+  }
+}
