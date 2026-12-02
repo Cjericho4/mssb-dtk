@@ -1,0 +1,135 @@
+--- a/src/game/rep_AC8.c
++++ b/src/game/rep_AC8.c
+@@ -425,9 +425,80 @@
+     }
+ }
+ 
++static inline void endFielderCatch(s32 idx) {
++    Fielder* f = &g_Fielders[idx];
++
++    if (g_d_GameSettings.GameModeSelected != 6 && idx != g_FieldingLogic.unkB0 && idx != -1) {
++        f->unk1D3 = 0xC;
++        if (lbl_3_data_3C40.unk60 >= 0) {
++            g_FieldingLogic.unk_F8[idx] = lbl_3_data_3C40.unk60;
++        }
++        f->unk1D5 = 0;
++        f->unk1D6 = 0;
++        f->unk1A4 = 0;
++        f->unk1AC = 0;
++        f->unk1FF = 0;
++    }
++    f->unk252 = 0;
++    f->unk50 = 0.0f;
++    f->unk194 = 0;
++    f->unk1E9 = 0;
++    f->unk1DF = 0;
++    f->unk205 = 0;
++    f->unk25E = 0;
++    if (f->unk1E8 != 0) {
++        f->unk1E8 = 2;
++    }
++    if (g_Ball.fielderWBallIndex >= 0 && g_Ball.catchAnimationTotalFrames != 0) {
++        g_Ball.catchAnimationTotalFrames = 0;
++        g_Ball.AtBat_Contact_BallPos.x = g_Ball.fielderActionCatchCoords.x;
++        g_Ball.AtBat_Contact_BallPos.y = g_Ball.fielderActionCatchCoords.y;
++        g_Ball.AtBat_Contact_BallPos.z = g_Ball.fielderActionCatchCoords.z;
++    }
++}
++
+ // .text:0x000253A4 size:0x2A4 mapped:0x80664438
+-void fn_3_253A4(s8 arg0, s32 arg1) {
+-    return;
++BOOL fn_3_253A4(s32 idx, s32 angle) {
++    Fielder* f = &g_Fielders[idx];
++    s16 duration;
++
++    if (f->unk207 != 0 || f->unk205 != 0 || f->unk25E != 0) {
++        return FALSE;
++    }
++    f->unk1C2 = angle;
++    f->unk210 = 1;
++    duration = lbl_3_data_49DC[33];
++    f->unk1BE = 0;
++    f->unk1C0 = duration;
++    f->unk174 = lbl_3_data_4930[34];
++    if (f->unk252 == 4 || f->unk252 == 5) {
++        f->unk174 = 0.0f;
++    }
++    if (f->unk207 != 0) {
++        f->unk174 = 0.0f;
++    }
++    if (g_d_GameSettings.minigamesEnabled) {
++        if (g_Minigame.players.battingHandedness[f->unk20D] == 0) {
++            fn_3_6C854(g_Minigame.players.characterIndex[f->unk20D], 2);
++        }
++    } else if (g_GameLogic._13E[g_GameLogic.teamFielding] == 0) {
++        fn_3_6C854(g_GameLogic.teamFielding, 2);
++    }
++    fn_3_90220(f->unk_0x17A, 0xA);
++    if (g_Ball.fielderWBallIndex == idx) {
++        fn_3_A9354(idx, 1);
++        g_FieldingLogic.unk_13B = 1;
++        g_FieldingLogic.unk111 = 0;
++    }
++    if (f->unk252 != 0) {
++        endFielderCatch(idx);
++    }
++    f->unk_0x262 = 0;
++    f->unk203 = 0;
++    f->unk20F = 0;
++    f->unk1EE = 0;
++    g_Ball.catchAnimationTotalFrames = 0;
++    return TRUE;
+ }
+ 
+ // .text:0x00025648 size:0x1FC mapped:0x806646DC
+@@ -743,38 +814,6 @@
+ }
+ 
+ // .text:0x00027764 size:0xFC mapped:0x806667F8
+-static inline void endFielderCatch(s32 idx) {
+-    Fielder* f = &g_Fielders[idx];
+-
+-    if (g_d_GameSettings.GameModeSelected != 6 && idx != g_FieldingLogic.unkB0 && idx != -1) {
+-        f->unk1D3 = 0xC;
+-        if (lbl_3_data_3C40.unk60 >= 0) {
+-            g_FieldingLogic.unk_F8[idx] = lbl_3_data_3C40.unk60;
+-        }
+-        f->unk1D5 = 0;
+-        f->unk1D6 = 0;
+-        f->unk1A4 = 0;
+-        f->unk1AC = 0;
+-        f->unk1FF = 0;
+-    }
+-    f->unk252 = 0;
+-    f->unk50 = 0.0f;
+-    f->unk194 = 0;
+-    f->unk1E9 = 0;
+-    f->unk1DF = 0;
+-    f->unk205 = 0;
+-    f->unk25E = 0;
+-    if (f->unk1E8 != 0) {
+-        f->unk1E8 = 2;
+-    }
+-    if (g_Ball.fielderWBallIndex >= 0 && g_Ball.catchAnimationTotalFrames != 0) {
+-        g_Ball.catchAnimationTotalFrames = 0;
+-        g_Ball.AtBat_Contact_BallPos.x = g_Ball.fielderActionCatchCoords.x;
+-        g_Ball.AtBat_Contact_BallPos.y = g_Ball.fielderActionCatchCoords.y;
+-        g_Ball.AtBat_Contact_BallPos.z = g_Ball.fielderActionCatchCoords.z;
+-    }
+-}
+-
+ void fn_3_27764(s32 idx) {
+     endFielderCatch(idx);
+ }
+--- a/include/game/rep_AC8.h
++++ b/include/game/rep_AC8.h
+@@ -7,7 +7,7 @@
+ extern Fielder g_Fielders[];
+ 
+ void fn_3_251E4(s32 idx);
+-void fn_3_253A4(s8 arg0, s32 arg1);
++BOOL fn_3_253A4(s32 idx, s32 angle);
+ void fn_3_25648(s32 idx);
+ void fn_3_25844(s32 fielderIdx, s32 arg1);
+ s32 fn_3_258D8(s32 idx);

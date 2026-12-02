@@ -8720,7 +8720,71 @@ wallUpdateDone:
 
 // .text:0x0005372C size:0x7BC mapped:0x806927C0
 void fn_3_5372C(s32 fielderIdx) {
-    return;
+    Fielder* f = &g_Fielders[fielderIdx];
+    s32 i;
+    s16 base = f->unk18C;
+    f32 distance;
+    f32 dx, dz, dx2, dz2;
+
+    if (base >= 0 && base <= 3) {
+        dx = lbl_3_data_4444[base].x - f->pos[0];
+        dz = lbl_3_data_4444[base].z - f->pos[2];
+        dx2 = dx * dx;
+        dz2 = dz * dz;
+        distance = dolsqrtf2(dx2 + dz2);
+        if (lbl_3_data_4780[f->unk1C9] > distance) {
+            g_FieldingLogic.unk101[f->unk18C] = 1;
+            f->unk1F5 = f->unk18C;
+            if (fielderIdx == 0 && f->unk1D8 == 1) {
+                f->unk1D8 = 0;
+            }
+        }
+        if (g_Ball.fielderWBallIndex == fielderIdx && g_FieldingLogic.unkD0[f->unk18C] != fielderIdx &&
+            g_FieldingLogic.unkD0[f->unk18C] >= 0 && g_FieldingLogic.unk101[f->unk18C] != 0) {
+            releaseFielderBase(fielderIdx);
+        }
+    } else if (g_Ball.fielderWBallIndex == fielderIdx) {
+        for (i = 0; i < 4; i++) {
+            dx = lbl_3_data_4444[i].x - f->pos[0];
+            dz = lbl_3_data_4444[i].z - f->pos[2];
+            dx2 = dx * dx;
+            dz2 = dz * dz;
+            distance = dolsqrtf2(dx2 + dz2);
+            if (lbl_3_data_4780[f->unk1C9] > distance) {
+                releaseFielderBase(g_FieldingLogic.unkD0[i]);
+                f->unk18C = i;
+                g_FieldingLogic.unkD0[i] = fielderIdx;
+                f->unk1D7 = 1;
+                g_FieldingLogic.unk101[i] = 1;
+                break;
+            }
+        }
+    }
+    if (f->unk1F5 >= 0) {
+        dx = lbl_3_data_4444[f->unk1F5].x - f->pos[0];
+        dz = lbl_3_data_4444[f->unk1F5].z - f->pos[2];
+        dx2 = dx * dx;
+        dz2 = dz * dz;
+        distance = dolsqrtf2(dx2 + dz2);
+        if (g_Ball.fielderWBallIndex == fielderIdx) {
+            if (0.4f + lbl_3_data_4780[f->unk1C9] < distance) {
+                f->unk1F5 = -1;
+            }
+        } else if (0.8f + lbl_3_data_4780[f->unk1C9] < distance) {
+            f->unk1F5 = -1;
+        }
+    }
+    if (f->unk203 != 0) {
+        f->unk1F5 = -1;
+    }
+    if (f->unk1F5 < 0) {
+        for (i = 0; i < 4; i++) {
+            if (g_FieldingLogic.unkD0[i] == fielderIdx) {
+                g_FieldingLogic.unk101[i] = 0;
+                break;
+            }
+        }
+    }
 }
 
 // .text:0x00053EE8 size:0x60 mapped:0x80692F7C
