@@ -1,21 +1,21 @@
 # main/Unknown/File_0x80008e00
 
-Status: in progress (first pass done; every function drafted)
+Status: complete (2026-12-02). Flipped to Object(Matching); sha1 check 4 files OK.
 
-Unit: 53.19% -> 93.43%.  main and PostRetraceCallback were already drafted; the eight stubbed functions are new.
+Unit: 53.19% -> 93.43% (first pass) -> 100% (second pass). .text/.bss 100%; .sbss 97.6% and .sbss2 50% only because dtk sized lbl_803CBBC2 (u8 + pad) and lbl_803CD300 (u32 + pad) by the gap.  main and PostRetraceCallback were already drafted; the eight stubbed functions are new.
 
 | Function | Target / ours size | Before | After | Status |
 |---|---|---|---|---|
 | fn_80008E00 | 8 / 8 | 0 | 100.00 | matched |
-| fn_80008E08 | 456 / 456 | 0 | 95.26 | pending |
+| fn_80008E08 | 456 / 456 | 0 | 100 | matched |
 | PostRetraceCallback | 60 / 60 | 100 | 100.00 | matched |
 | fn_8000900C | 12 / 12 | 0 | 100.00 | matched |
 | fn_80009018 | 16 / 16 | 0 | 100.00 | matched |
-| fn_80009028 | 108 / 108 | 0 | 94.81 | pending |
+| fn_80009028 | 108 / 108 | 0 | 100 | matched |
 | fn_80009094 | 32 / 32 | 0 | 100.00 | matched |
-| fn_800090B4 | 144 / 144 | 0 | 96.11 | pending |
+| fn_800090B4 | 144 / 144 | 0 | 100 | matched |
 | fn_80009144 | 60 / 60 | 0 | 100.00 | matched |
-| main | 1372 / 1372 | 83.56 | 91.52 | pending |
+| main | 1372 / 1372 | 83.56 | 100 | matched |
 
 What it is: game entry and per-frame loop helpers.
 - fn_80008E00(cb): sets lbl_803CBBB8 (post-frame callback run with the screen blanked).
@@ -31,6 +31,27 @@ What it is: game entry and per-frame loop helpers.
   next fn_80009028/fn_800090B4/fn_80008E08: target does `lbz r3; extsb r0,r3` and stores `extsb r3,r3` later (value kept unextended in r3); ours extends in place.
   next main: register numbering (r24 vs r25 for `mode`, base pointers r27..r31 ordering); the lbl_803CBBBC decoder block branch order (target tests cur first via `cmpwi r26,0` then ==1).
 - readability pass: done for the matched functions (nothing to replace: no scene-id or draw priority enums known).
+
+## [O2] session 1 (2026-12-02)
+- fn_80009028 / fn_800090B4 -> 100 (and fn_80008E08 95.26 -> 96.49): lbl_803C6CF8 declared as an s8 array. With it u8
+  and an (s8) cast (or an s8 / u8 / int local, an s8 or int parameter to the inline, volatile reads) MWCC extends the
+  scene id once; with the array itself s8 it re-extends at the store (`extsb r3,r3`) exactly as the target does.
+  updateSceneMode now switches on lbl_803C6CF8[0x722] directly and stores it again.
+- fn_80008E08 -> 100: the button word read into `u16 held` before the reset-enable test (the target loads it before
+  the branch; same value).
+- main 91.31 -> 100:
+  [1] the frame-end reset check is the same code as fn_80008E08: a `static inline s32 resetRequested(u8 cur)` used
+      by both (`} while (!resetRequested(cur));`) -> 95.23
+  [2] the movie-decoder block: cur != 0 -> stop path first, else-if cur == 0 -> restart path, both tests on
+      `(s32)cur` (target cmpwi; cmplwi elsewhere) -> 97.84
+  [3] OSResetSystem's code argument with fn_80023D3C() called inline in the expression -> 99.66
+  [4] the decoder status in its own `u32 status` (the fn_80021188 result stays `s32 ret`: cmpwi vs cmplwi) -> 99.84
+  [5] the semaphore address in a `void* sem` local declared first -> 100 (sweep --perm over the other locals: no gain)
+- data: lbl_801181A0[0x80], all twelve .sbss objects (reverse order; drawStadiumRelated, menuControlVariables and
+  lbl_803CBBC4 are owned here), and lbl_803CD300 as `__declspec(section ".sdata2") const u32` (MWCC rejects
+  ".sbss2" by name; an uninitialised const in .sdata2 lands in .sbss2).
+- readability pass: done (RESET_COMBO for the START|X|B mask; Dolphin/pad.h cannot be included next to this file's
+  local OS prototypes, so the value is spelled out with a comment).
 
 ## Open questions
 - main is passed fn_80008E08 as `void (*)(void)` but it returns int (cast needed).
