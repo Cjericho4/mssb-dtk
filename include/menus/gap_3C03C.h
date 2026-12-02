@@ -145,7 +145,7 @@ void fn_2_45BA4(void);
 void fn_2_45D38(void);
 void fn_2_45E48(void);
 void fn_2_45FDC(void);
-void fn_2_460EC(void);
+void fn_2_460EC(s32 team);
 void fn_2_460F0(void);
 void fn_2_460F4(void);
 void fn_2_460F8(void);
