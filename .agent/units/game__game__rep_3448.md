@@ -1,0 +1,9 @@
+# Minigame display and player portraits
+
+The four-player scripts at game.rel .data+0x24E04 and +0x240A4 select logical resource 1 and sequence 0x83 for panes 17 through 20. The complete fn_3_11F02C draft sets the frame from inMemRoster[0][i].stats.CharID. These are raw roster IDs. The upcoming batters at +0xF224 (panes 5–7, fn_3_91D1C), baserunners at +0xBFEC (panes 5–8, fn_3_9669C) and minigame at +0x900C (panes 9–11, fn_3_EA340) have the same script sequence and resource. Each script entry is 32 bytes. Read its sequence at +2 and its logical resource byte at +0x14. fn_80034F50 binds the entry to the draw object.
+
+In a clean GYQE01, inspect_menu_ui.py resolves the common graphics resource through DATAMAP 15 (descriptor 0x800E8BF8, ZZZZ+0x1A9FE800). Sequence 0x83 maps frame i to texture 153+i: 54 CI8 headers at 52 × 60 with 48 distinct pixel/palette pairs. These panes use the 52 × 60 graphics, separate from the 50 × 50 character cards. Cloner origin/main df297cf patches the former in patch_menu_art. Logical resource 1 in the pane command is not DATAMAP file 1.
+
+fn_3_11F508, fn_3_11F778 and fn_3_11FA58 select the Barrel Batter overlay orientation from batterHand. They show a bomb penalty, the barrel count, and points awarded, respectively. Declare the display table pointer before the scene pointer to recover the original register allocation. Their early exit is the same inlined predicate used by fn_3_12536C.
+
+The complete fn_3_11F02C draft is in .agent/attempts/fn_3_11F02C.c. Its remaining differences include scene/roster register allocation, loop initialization scheduling and a redundant clear after fn_3_107CD0. That producer currently returns u8; the retail HUD caller consumes all of r3. Place the constant first in table indexes (17 + scene->unkIndex + i). Keep the flag clearing loop as a do/while to retain its compiled loop.
