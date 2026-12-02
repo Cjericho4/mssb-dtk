@@ -18,6 +18,7 @@ extern CompressedDiskRead lbl_2_data_12298;
 extern void fn_800111B4(struct MenusSceneArchive* archive);
 
 extern MenusChoiceConfig lbl_801094E4[];
+extern u8 lbl_2_data_3CC8[];
 extern Rep1028Config lbl_2_data_3198[];
 extern MenusMenuBuffer lbl_2_bss_15B8;
 extern MenusMenuBuffer* lbl_2_data_12CE8[];
@@ -128,7 +129,44 @@ void fn_2_3D878(void) {
 
 // .text:0x0003DAB8 size:0x1A8
 void fn_2_3DAB8(void) {
-    return;
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+    GameInitVariables* settings = &g_d_GameSettings;
+    switch ((s8)scene->field15_0x28) {
+    case 0: {
+        u8* unlocked = (u8*)settings + lbl_2_data_3CC8[lbl_2_bss_1A8248->unk441C];
+        /* GameInitVariables.charUnlocked starts at 0x1A. */
+        if (*(unlocked += 0x1A) == 0) {
+            *unlocked = 1;
+            lbl_2_bss_1A8234->flags[1][3] = 1;
+            scene->unkIndex = 16;
+            fn_80062890(56);
+            scene->field15_0x28 = 1;
+        } else {
+            scene->field15_0x28 = 3;
+        }
+        break;
+    }
+    case 1:
+        if ((*(s16*)&scene->unkIndex)-- == 0) scene->field15_0x28 = 2;
+        break;
+    case 2:
+        if (lbl_803C77B8.controllers[lbl_2_bss_1A824C->inputIndex].pressed & 0x300) {
+            lbl_2_bss_1A8234->flags[8][3] = 1;
+            scene->unkIndex = 16;
+            scene->field15_0x28 = 3;
+        }
+        break;
+    case 3:
+        scene->currentDrawingItem->loadingState = 1;
+        fn_800B0A14_removeQueue();
+        scene->field15_0x28 = 0;
+        break;
+    }
+    if (lbl_2_bss_1A824C->unk19783F == 1) {
+        lbl_803CC1B8->currentDrawingItem->loadingState = 1;
+        fn_800B0A14_removeQueue();
+        scene->field15_0x28 = 0;
+    }
 }
 
 // .text:0x0003DC60 size:0x164
