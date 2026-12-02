@@ -47,6 +47,7 @@ extern s16 lbl_2_data_3EC8[];
 extern MenusQueueState lbl_2_bss_33FB4C;
 extern s32 fn_8004CA6C(s32 buttons);
 extern void fn_8004CC2C(void);
+extern u8 lbl_803CB8F0[6];
 extern MenusMenuBuffer lbl_2_bss_5600;
 extern MenusMenuBuffer* lbl_2_data_1E99C[];
 extern s16 lbl_2_bss_9E08;
@@ -286,12 +287,30 @@ void fn_2_4DC24(void) {
 
 // .text:0x0004DEE8 size:0x2D8
 void fn_2_4DEE8(void) {
-    return;
+    lbl_2_bss_1A824C->unk197843 = -1;
+    lbl_2_bss_1A8248->unk441E = 1;
+    lbl_2_bss_1A8248->opponentCaptainID = CHAR_ID_BOWSERJR;
+    lbl_2_bss_1A8248->unk444A = 0;
+    snapshotChallengeMissions();
 }
 
 // .text:0x0004E1C0 size:0x5E4
 void fn_2_4E1C0(void) {
-    return;
+    if ((s8)lbl_2_bss_1A8248->unk44EF == 0) {
+        lbl_2_bss_1A824C->unk197843 = -1;
+        lbl_2_bss_1A8248->unk441E = lbl_2_bss_1A8248->choices[lbl_2_bss_1A8248->rep0B08Objects[0].unkB2].choice;
+        lbl_2_bss_1A8248->opponentCaptainID = lbl_803CB8F0[lbl_2_bss_1A8248->unk441E];
+        fn_2_4C3EC();
+        lbl_2_bss_1A8248->unk444A = 0;
+        snapshotChallengeMissions();
+    } else {
+        lbl_2_bss_1A824C->unk197843 = -1;
+        lbl_2_bss_1A8248->unk441E = 0;
+        lbl_2_bss_1A8248->opponentCaptainID = CHAR_ID_MARIO;
+        fn_2_4C3EC();
+        lbl_2_bss_1A8248->unk444A = 0;
+        snapshotChallengeMissions();
+    }
 }
 
 // .text:0x0004E7A4 size:0x48
