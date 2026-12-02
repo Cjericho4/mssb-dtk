@@ -183,19 +183,8 @@ void fn_3_9DBE4(void) {
     lbl_3_common_bss_32A94.unk8A = 0;
 }
 
-// .text:0x0009DC18 size:0x460 mapped:0x806DCCAC
-void fn_3_9DC18(u8* arr, u32 count, s32 arg2) {
-    return;
-}
-
-// .text:0x0009E078 size:0x2F0 mapped:0x806DD10C
-void fn_3_9E078(s32* order, u8 count, s32 arg2) {
-    return;
-}
-
-static inline int randomIntInline(int max) {
+static inline int gameRandomWithMagnitude(int original, int absmax) {
     int ret;
-    int absmax = ABS(max);
 
     if (absmax <= 1) {
         return 0;
@@ -214,10 +203,75 @@ static inline int randomIntInline(int max) {
 
     ret = g_Ball.StaticRandomInt1 % absmax;
     ret = ABS(ret);
-    if (max < 0) {
+    if (original < 0) {
         return -ret;
     } else {
         return ret;
+    }
+}
+static inline s32 randomIntInline(s32 max) {
+    return gameRandomWithMagnitude(max, ABS(max));
+}
+
+static inline s32 shuffleGameRandom(s32 max) {
+    s32 original = max;
+    if (max < 0) {
+        max = -max;
+    }
+    return gameRandomWithMagnitude(original, max);
+}
+
+static inline s32 rosterRandomInline(s32 maximum) {
+    s32 original = maximum;
+    s32 n;
+    s32 value;
+    if (maximum < 0) {
+        maximum = -maximum;
+    }
+    n = maximum;
+    if (n <= 1) {
+        return 0;
+    }
+    g_UnkSimulation_31AC0.randomSeed =
+        g_UnkSimulation_31AC0.randomSeed + g_d_GameSettings.FrameCountWhileNotAtMainMenu +
+        (g_d_GameSettings.FrameCountWhileNotAtMainMenu >> 1) - g_Ball.StaticRandomInt1 +
+        (u8) g_Ball.StaticRandomInt2 + g_UnkSimulation_31AC0.randomSeed / n;
+    value = g_UnkSimulation_31AC0.randomSeed % n;
+    value = ABS(value);
+    return original < 0 ? -value : value;
+}
+
+// .text:0x0009DC18 size:0x460 mapped:0x806DCCAC
+void fn_3_9DC18(u8* arr, u32 count, s32 gameRandom) {
+    return;
+}
+
+// .text:0x0009E078 size:0x2F0 mapped:0x806DD10C
+void fn_3_9E078(s32* order, s32 count, s32 gameRandom) {
+    s32 original[20];
+    s32 used[20];
+    s32 i, j, pick;
+
+    for (i = 0; i < count; i++) {
+        original[i] = order[i];
+        used[i] = 0;
+    }
+    for (i = count - 1; i >= 0; i--) {
+        if (gameRandom) {
+            pick = shuffleGameRandom(i + 1);
+        } else {
+            pick = rosterRandomInline(i + 1);
+        }
+        for (j = 0; j < count; j++) {
+            if (!used[j]) {
+                if (pick == 0) {
+                    order[i] = original[j];
+                    used[j] = 1;
+                    break;
+                }
+                pick--;
+            }
+        }
     }
 }
 
