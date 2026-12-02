@@ -59,8 +59,67 @@ void fn_3_6A400(void) {
 }
 
 // .text:0x0006A414 size:0x428 mapped:0x806A94A8
+static inline void startStarBallEffect(BOOL batter) {
+    fn_3_BD6AC(batter, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+}
+
+static inline void advanceStarBallEffect(void) {
+    ((void (*)(f32, f32, f32, s32))fn_3_BD504)(g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z, g_Ball.framesSinceHit >= 1);
+}
+
+static inline void stopStarBallEffect(void) {
+    fn_3_BD4F0();
+    lbl_3_common_bss_32724.field_0xCA = 0;
+}
+
 void fn_3_6A414(void) {
-    return;
+    s32 star;
+    if (g_Pitcher.pitchTotalTimeCounter <= 0) {
+        if (lbl_3_common_bss_32724.field_0xCA != 0) stopStarBallEffect();
+        return;
+    }
+    if (g_Pitcher.starPitchType != 0 || g_Pitcher.nonCaptainStarPitchTriggeredType != 0) {
+        fn_3_CB1B0(0, g_Pitcher.starPitchType, g_Pitcher.windupFramesByPitchType[0]);
+    }
+    if (g_Ball.pitchHangtimeCounter == 1) {
+        startStarBallEffect(FALSE);
+        star = g_Pitcher.starPitchType;
+        switch (star) {
+        case 1: case 2: lbl_3_common_bss_32724.field_0xCA = 1; break;
+        case 11: case 12: lbl_3_common_bss_32724.field_0xCA = 2; break;
+        case 9: case 10: lbl_3_common_bss_32724.field_0xCA = 3; break;
+        case 7: case 8: lbl_3_common_bss_32724.field_0xCA = 4; break;
+        }
+        return;
+    }
+    if (lbl_3_common_bss_32724.field_0xCA == 1) {
+        advanceStarBallEffect();
+        if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == 0) && g_Ball.currentStarSwing != 1 && g_Ball.currentStarSwing != 2) {
+            stopStarBallEffect();
+            return;
+        }
+    }
+    if (lbl_3_common_bss_32724.field_0xCA == 3) {
+        advanceStarBallEffect();
+        if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == 0) && g_Ball.currentStarSwing != 9 && g_Ball.currentStarSwing != 10) {
+            stopStarBallEffect();
+            return;
+        }
+    }
+    if (g_Ball.framesSinceHit == 1) {
+        star = g_Ball.currentStarSwing;
+        switch (star) {
+        case 1: case 2: startStarBallEffect(TRUE); lbl_3_common_bss_32724.field_0xCA = 1; break;
+        case 11: case 12: startStarBallEffect(TRUE); break;
+        case 9: case 10: startStarBallEffect(TRUE); lbl_3_common_bss_32724.field_0xCA = 3; break;
+        case 7: case 8: startStarBallEffect(TRUE); lbl_3_common_bss_32724.field_0xCA = 4; break;
+        case 3: case 4: startStarBallEffect(TRUE); lbl_3_common_bss_32724.field_0xCA = 5; break;
+        }
+    }
+    if (lbl_3_common_bss_32724.field_0xCA != 0) {
+        advanceStarBallEffect();
+        if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == 0) && !g_Ball.currentStarSwing) stopStarBallEffect();
+    }
 }
 
 // .text:0x0006A83C size:0x174 mapped:0x806A98D0
