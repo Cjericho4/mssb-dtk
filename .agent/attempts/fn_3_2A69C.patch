@@ -1,0 +1,115 @@
+--- a/src/game/rep_AC8.c
++++ b/src/game/rep_AC8.c
+@@ -1039,8 +1039,99 @@
+ }
+ 
+ // .text:0x0002A69C size:0x63C mapped:0x80669730
+-void fn_3_2A69C(s32 idx) {
+-    return;
++/* Fielder fields used while reaching for a throw at a base. */
++typedef union {
++    Fielder fielder;
++    struct {
++        u8 _pad00[0x1A8];
++        s16 unk1A8;
++        u8 _pad1AA[0x234 - 0x1AA];
++        f32 targetX;
++        f32 targetY;
++        f32 targetZ;
++    } receiver;
++} ReceiverCatch;
++
++BOOL fn_3_2A69C(s32 idx) {
++    s32 base = g_FieldingLogic.unkC4;
++    Fielder* f = &g_Fielders[idx];
++    f32 dx, dz, distance, remaining, reach, step;
++    s32 ballAngle, targetAngle;
++    s16 turn;
++    s32 frames;
++
++    if ((s16)base < 0 || base > 3) {
++        return FALSE;
++    }
++    if (idx != g_Ball.fielderBeingThrownTo) {
++        return FALSE;
++    }
++    if (g_Ball.framesSinceThrowStarted <= 3) {
++        return FALSE;
++    }
++    if (((ReceiverCatch*)f)->receiver.unk1A8 != 0) {
++        return FALSE;
++    }
++    if (f->unk252 == 2) {
++        return FALSE;
++    }
++    if (fn_3_9CE0(lbl_3_data_4444[base].x, lbl_3_data_4444[base].z) < f->unkE8) {
++        if (f->unk1F5 == base) {
++            return FALSE;
++        }
++        frames = g_Ball.framesUntilThrowReachesDest;
++        if (frames > lbl_3_data_49DC[19]) {
++            return FALSE;
++        }
++        if (frames < lbl_3_data_49DC[20]) {
++            return FALSE;
++        }
++        reach = 1.2f * f->unk58 * frames;
++        remaining = f->unkA8[base] - lbl_3_data_47D0[f->unk1CA].unkC;
++        if (remaining - reach > 3.0f) {
++            return FALSE;
++        }
++        if (remaining < reach) {
++            startFielderCatch(idx, 8, frames, 0, 0);
++            ((ReceiverCatch*)f)->receiver.targetX = g_Ball.physicsSubstruct.futureCoordsAndDist[g_Ball.framesUntilThrowReachesDest].pos.x;
++            ((ReceiverCatch*)f)->receiver.targetY = g_Ball.physicsSubstruct.futureCoordsAndDist[g_Ball.framesUntilThrowReachesDest].pos.y;
++            ((ReceiverCatch*)f)->receiver.targetZ = g_Ball.physicsSubstruct.futureCoordsAndDist[g_Ball.framesUntilThrowReachesDest].pos.z;
++            dx = ((ReceiverCatch*)f)->receiver.targetX - f->pos[0];
++            dz = ((ReceiverCatch*)f)->receiver.targetZ - f->pos[2];
++            distance = dolsqrtf2(dx * dx + dz * dz);
++            remaining = distance - lbl_3_data_47D0[f->unk1CA].unkC;
++            if (remaining / g_Ball.framesUntilThrowReachesDest < 0.07f) {
++                f->unk21C = ((ReceiverCatch*)f)->receiver.targetX;
++                f->unk224 = ((ReceiverCatch*)f)->receiver.targetZ;
++            } else {
++                step = remaining / distance;
++                f->unk21C = dx * step + f->pos[0];
++                f->unk224 = dz * step + f->pos[2];
++            }
++        } else {
++            startFielderCatch(idx, 8, frames, 1, 0);
++            dx = lbl_3_data_4444[base].x - f->pos[0];
++            dz = lbl_3_data_4444[base].z - f->pos[2];
++            distance = dolsqrtf2(dx * dx + dz * dz);
++            dx = 1.1f * (f->unk58 * (dx / distance));
++            dz = 1.1f * (f->unk58 * (dz / distance));
++            f->unk21C = dx * g_Ball.framesUntilThrowReachesDest + f->pos[0];
++            f->unk224 = dz * g_Ball.framesUntilThrowReachesDest + f->pos[2];
++        }
++        f->unk261 = 0;
++        ballAngle = fn_3_9FB8C(g_Ball.AtBat_Contact_BallPos.x - f->pos[0], g_Ball.AtBat_Contact_BallPos.z - f->pos[2]);
++        targetAngle = fn_3_9FB8C(f->unk21C - f->pos[0], f->unk224 - f->pos[2]);
++        turn = fn_3_9FCA4(ballAngle, targetAngle);
++        if (turn < -0x500 || turn > 0x500) {
++            f->unk261 = 3;
++        } else if (turn < -0x200) {
++            f->unk261 = 1;
++        } else if (turn > 0x200) {
++            f->unk261 = 2;
++        }
++        return TRUE;
++    }
++    return FALSE;
+ }
+ 
+ // .text:0x0002ACD8 size:0x90 mapped:0x80669D6C
+--- a/include/game/rep_AC8.h
++++ b/include/game/rep_AC8.h
+@@ -26,7 +26,7 @@
+ s32 fn_3_28CA8(s32 idx);
+ BOOL fn_3_2A164(s32 idx);
+ s32 fn_3_2A288(s32 idx);
+-void fn_3_2A69C(s32 idx);
++BOOL fn_3_2A69C(s32 idx);
+ BOOL fn_3_2ACD8(s32 fielderIdx, s32 frame);
+ s32 fn_3_2AD68(s32 idx);
+ void fn_3_2B5C0(s32 fielderIdx);
