@@ -1,0 +1,300 @@
+diff --git a/include/menus/rep_0568.h b/include/menus/rep_0568.h
+index 6b1ee5c5..869998eb 100644
+--- a/include/menus/rep_0568.h
++++ b/include/menus/rep_0568.h
+@@ -86,7 +86,7 @@ extern Rep0568State lbl_2_bss_100B8;
+ 
+ void fn_800B9AA8(u32 context);
+ 
+-void fn_2_16A98(void);
++void fn_2_16A98(s32 slot, s32 motion, u8 loop, u8 flags, s16 frame, u8 unused, u8 blendFrames);
+ void fn_2_16CE0(void);
+ void fn_2_16D38(void);
+ void fn_2_16DA8(void);
+diff --git a/src/menus/rep_0568.c b/src/menus/rep_0568.c
+index 61d31ff8..7fd4df7e 100644
+--- a/src/menus/rep_0568.c
++++ b/src/menus/rep_0568.c
+@@ -32,8 +32,7 @@ extern u8 lbl_2_bss_100B4[2];
+ extern void C_MTXFrustum(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f);
+ extern void fn_800BDA94(AnimLevel1** anim, Mtx matrix);
+ 
+-extern f32 lbl_2_rodata_5B8;
+-extern void ACTSetAnimation(AnimLevel1* actor, s32 bank, s32 sequence, u16 number, f32 blend, f32 time);
++extern const f32 lbl_2_rodata_5B8;
+ extern void fn_800B4CA0(AnimLevel1* actor, f32 time);
+ extern void fn_800B4C04(AnimLevel1* actor, f32 speed);
+ extern void fn_800B4AFC(AnimLevel1* actor, u8 loop);
+@@ -41,7 +40,7 @@ extern void Set_FUN_800b2b6c(AnimLevel1* actor, s32 mode);
+ extern void fn_800BDA24(MenusRenderAnimation* entry);
+ 
+ // .text:0x00016A98 size:0x248
+-void fn_2_16A98(void) {
++void fn_2_16A98(s32 slot, s32 motion, u8 loop, u8 flags, s16 frame, u8 unused, u8 blendFrames) {
+     return;
+ }
+ 
+@@ -87,13 +86,243 @@ void fn_2_16F0C(u8 index) {
+ }
+ 
+ // .text:0x00016F78 size:0x6D0
++#include "C3/actor.h"
++#include "Unknown/gap_80025DDC.h"
++
++struct MenusAnimationAux {
++    void* parts[15];
++};
++
++typedef struct PreviewAttachment {
++    void* data;
++    u8 _pad04[0x10];
++    f32 scale;
++    u8 _pad18[0x48];
++    u8 index;
++    u8 _pad61[3];
++} PreviewAttachment;
++
++typedef struct PreviewAttachmentPair {
++    PreviewAttachment hand[2];
++    void* texture;
++    u8 enabled;
++    u8 flags;
++    u8 _padCE;
++    s8 character;
++    s8 active;
++    s8 previous;
++    u8 _padD2[2];
++} PreviewAttachmentPair;
++
++typedef struct PreviewAttachmentPool {
++    u8 _pad0[0x140];
++    PreviewAttachmentPair pairs[4];
++} PreviewAttachmentPool;
++
++extern u8 lbl_2_data_278C[8];
++extern VecXYZ lbl_2_data_20F8[];
++extern const f32 lbl_2_rodata_5D0;
++void convertTextureHeader(void* texture);
++void LoadActorLayout(ActLayout* layout);
++void convertGeometryAndSknHeader(ActGeoPalette* geo, void* skin);
++void haveActLayoutPointToGeoHeader(ActLayout* layout, ActGeoPalette* geo);
++void fn_800BD190(ActGeoPalette* geo, void* texture);
++void fn_8002399C(AnimLevel1** handle, u16 slot, u16 actor, ActLayout* layout, ANIMBank* bank, void* skin);
++void fn_800B2C08(GameActor* actor, u16 bone);
++void fn_800B2B74(GameActor* actor, u16 bone);
++void fn_800B2B54(GameActor* actor, u16 bone, u8 value);
++s32 fn_800B2BA8(GameActor* actor, u16 bone, GameActor* other, u16 otherBone);
++void fn_8001FC4C(AnimationStruct* actor);
++void fn_800126EC(PreviewAttachment* hand, void* texture, u8* fields);
++void fn_8001D180(s32 slot, s32 key, s32 on);
++void fn_80014990(s32 slot, void* model, void* data);
++void fn_80025C58(void* model, AnimLevel1** handle);
++void fn_800638B4(AnimationStruct* actor, AnimLevel1** handle);
++void fn_8004B7B4(AnimationStruct* actor, AnimLevel1** handle);
++
++static inline void holdPreviewTranslation(AnimLevel1** handle, s32 bone) {
++    if (bone != 0xFFFF) {
++        fn_800B2BA8((GameActor*)*handle, bone, NULL, 0);
++        ((GameActor*)*handle)->boneArray[(u16)bone]->holdTranslation = 1;
++    }
++}
++
+ void fn_2_16F78(s32 index) {
+-    return;
++    AnimationStruct* a = &g_hugeAnimStruct.fielderStructs[(u8)index];
++    void* texture;
++    AnimLevel1** handle;
++    s32 first, second;
++    BOOL isSpecial;
++    s32 i;
++    MenusAnimationAux* original;
++    ActLayout* layout;
++    ActGeoPalette* geometry;
++    void* skin;
++    ANIMBank* bank;
++    MenusRenderAnimation* entry;
++    PreviewAttachmentPair* pair;
++    u16 count, id;
++    ItemAnimationArchive* archive;
++    void* data;
++    VecXYZ* initial;
++    s32 bone;
++    s8 character;
++
++    a->blockIndex = index;
++    original = a->aux;
++    for (i = 0; i < 15; i++) {
++        if (!a->aux->parts[i]) break;
++        a->aux->parts[i] = (u8*)original + (u32)original->parts[i];
++    }
++    texture = a->aux->parts[0];
++    layout = a->aux->parts[1];
++    geometry = a->aux->parts[2];
++    skin = a->aux->parts[3];
++    convertTextureHeader(texture);
++    LoadActorLayout(layout);
++    convertGeometryAndSknHeader(geometry, skin);
++    haveActLayoutPointToGeoHeader(layout, geometry);
++    fn_800BD190(geometry, texture);
++    bank = a->animationBanks[5] = a->aux->parts[4];
++    ANIMGet(a->animationBanks[5]);
++    handle = fn_800111D8(a);
++    fn_8002399C(handle, (u8)index, (u8)index, layout, bank, skin);
++
++    entry = (MenusRenderAnimation*)&g_hugeAnimStruct.ctrlOrBonePtr[(u8)index].unk34;
++    bank = a->animationBanks[5];
++    entry->animation.unk38_s32 = (s32)bank;
++    entry->animation.unk42 = 0;
++    entry->time = lbl_2_rodata_5B8;
++    entry->animation.unk8C = 1;
++    entry->animation.flag59 = bank != NULL;
++    entry->animation.flag5a = bank != NULL;
++    entry->blend = lbl_2_rodata_5B8;
++    count = ((GameActor*)g_hugeAnimStruct.ctrlOrBonePtr[(u8)index].unk34)->totalBones;
++    memset(a->boneIndices, 0xFF, 0x64);
++    for (i = 0; i < count; i++) {
++        id = ((GameActor*)g_hugeAnimStruct.ctrlOrBonePtr[(u8)index].unk34)->boneArray[i]->boneID;
++        if (id != 0xFFFF) a->boneIndices[id] = i;
++    }
++    fn_800BD548((HugeAnimSubObj34*)&g_hugeAnimStruct.ctrlOrBonePtr[(u8)index].unk34, 4,
++        g_hugeAnimStruct.menuLights[0], g_hugeAnimStruct.menuLights[1], g_hugeAnimStruct.menuLights[2], g_hugeAnimStruct.menuLights[3]);
++    a->unk40.x = a->unk40.y = a->unk40.z = lbl_2_rodata_5B8;
++    CTRLSetTranslation(&((HugeAnimCtrlEntry*)g_hugeAnimStruct.ctrlOrBonePtr)[(u8)index].ctrl,
++        lbl_2_rodata_5B8, lbl_2_rodata_5B8, lbl_2_rodata_5B8);
++    {
++        Control* control = &((HugeAnimCtrlEntry*)g_hugeAnimStruct.ctrlOrBonePtr)[(u8)index].ctrl;
++        f32 zero = lbl_2_rodata_5B8;
++        CTRLSetRotation(control, zero, zero, zero);
++    }
++    entry = (MenusRenderAnimation*)&g_hugeAnimStruct.ctrlOrBonePtr[(u8)index].unk34;
++    entry->animation.float54 = lbl_2_rodata_5D0;
++    entry->animation.flag5a = 1;
++    id = g_hugeAnimStruct.AnimationStructPtrs[(u8)index] ? g_hugeAnimStruct.AnimationStructPtrs[(u8)index]->boneIndices[4] : 0xFFFF;
++    fn_800B2C08((GameActor*)g_hugeAnimStruct.ctrlOrBonePtr[(u8)index].unk34, id);
++    fn_8001FC4C(g_hugeAnimStruct.AnimationStructPtrs[(u8)index]);
++    initial = &lbl_2_data_20F8[(u8)index];
++    a->unk34.x = initial->x;
++    a->unk34.y = initial->y;
++    a->unk34.z = initial->z;
++    a->previewScale = lbl_2_rodata_5D0;
++    a->unk_25D = 0;
++    *(void(**)(Rep0568Obj*))g_hugeAnimStruct.ctrlOrBonePtr[(u8)index]._pad3C = fn_2_190B8;
++    *(AnimLevel1**)a->_pad0 = *handle;
++    id = a->boneIndices[19];
++    fn_800B2B74((GameActor*)*handle, id);
++    {
++        u16 wrist = a->boneIndices[25];
++        GameActor* actor = (GameActor*)*handle;
++        fn_800B2B74(actor, wrist);
++    }
++    if ((s32)a->boneIndices[3] != 0xFFFF) fn_800B2B54(*(GameActor**)a->_pad0, a->boneIndices[3], 13);
++    bone = a->boneIndices[3];
++    holdPreviewTranslation(handle, bone);
++    bone = a->boneIndices[2];
++    holdPreviewTranslation(handle, bone);
++    bone = a->boneIndices[1];
++    holdPreviewTranslation(handle, bone);
++    if ((s32)a->boneIndices[36] != 0xFFFF) fn_800B2BA8((GameActor*)*handle, a->boneIndices[36], NULL, 0);
++    bone = a->boneIndices[46];
++    holdPreviewTranslation(handle, bone);
++
++    pair = &((PreviewAttachmentPool*)&g_hugeAnimStruct)->pairs[a->blockIndex];
++    if (a->aux->parts[5]) {
++        a->_unknown30 = &((PreviewAttachmentPool*)&g_hugeAnimStruct)->pairs[(u8)index];
++        pair->hand[0].data = a->aux;
++        fn_800126EC(&pair->hand[0], texture, lbl_2_data_278C);
++        pair->hand[1].data = a->aux;
++        fn_800126EC(&pair->hand[1], texture, &lbl_2_data_278C[4]);
++    }
++    character = a->unk252;
++    isSpecial = FALSE;
++    if (character == CHAR_ID_MONTY || character == CHAR_ID_PETEY ||
++        character == CHAR_ID_GOOMBA || character == CHAR_ID_PARAGOOMBA) isSpecial = TRUE;
++    /* FAKEMATCH: retail normalizes this flag before testing it. */
++    if (((-(u32)isSpecial | (u32)isSpecial) >> 31) != 0) {
++        switch (character) {
++        case CHAR_ID_MONTY: first = 4; second = 5; break;
++        case CHAR_ID_PETEY: first = 2; second = 3; break;
++        case CHAR_ID_GOOMBA: case CHAR_ID_PARAGOOMBA: first = 6; second = 7; break;
++        }
++    } else {
++        first = 1; second = 0;
++    }
++    fn_8001D180((u8)index, first, 1);
++    fn_8001D180((u8)index, second, 1);
++    archive = a->aux->parts[13];
++    if (archive) {
++        data = a->aux->parts[14];
++        if (data) {
++            fn_80025DDC(archive);
++            fn_80014990((u8)index, archive, data);
++            fn_80025C58(archive, handle);
++        }
++    }
++    ((PreviewAttachmentPair*)a->_unknown30)->enabled = 1;
++    ((PreviewAttachmentPair*)a->_unknown30)->hand[0].scale = ((PreviewAttachmentPair*)a->_unknown30)->hand[1].scale = lbl_2_rodata_5D0;
++    switch (a->unk252) {
++    case CHAR_ID_DK: fn_800638B4(a, handle); break;
++    case CHAR_ID_BOWSERJR: a->_rest25C = 1; fn_8004B7B4(a, handle); break;
++    }
++    fn_2_16A98((u8)index, 0, 1, 0, 0, 0, 0);
+ }
+ 
+ // .text:0x00017648 size:0x470
++extern DiskFileDesc* lbl_2_data_277C;
++extern u8* lbl_2_bss_1228;
++
+ void fn_2_17648(void) {
+-    return;
++    s32 page, slot, item;
++    u32 maxSize = 0;
++    u32 stride;
++    s32 count;
++    for (page = 0; page < 12; page++) {
++        for (slot = 0; slot < 9; slot++) {
++            if (page * 9 + slot == 53 || slot != 0) goto allocate;
++            for (item = 0; item < 6; item++) {
++                u32 need = lbl_2_data_277C[lbl_8034E9A0.stats[page][slot].characterID + item].sizeFlags & 0x0FFFFFFF;
++                if (maxSize < need) maxSize = need;
++            }
++        }
++    }
++allocate:
++    stride = (maxSize + 31) & ~31;
++    lbl_2_bss_1228 = _OSAllocFromHeap(32, stride * lbl_2_bss_100B8.count * 2);
++    count = lbl_2_bss_100B8.count;
++    for (slot = 0; slot < count; slot++) {
++        ((PreviewAttachmentPool*)&g_hugeAnimStruct)->pairs[slot].hand[0].data = lbl_2_bss_1228 + stride * (slot * 2);
++        ((PreviewAttachmentPool*)&g_hugeAnimStruct)->pairs[slot].hand[1].data = lbl_2_bss_1228 + stride * (slot * 2 + 1);
++    }
++    for (slot = 0; slot < lbl_2_bss_100B8.count; slot++) {
++        ((PreviewAttachmentPool*)&g_hugeAnimStruct)->pairs[slot].character = -1;
++        ((PreviewAttachmentPool*)&g_hugeAnimStruct)->pairs[slot].previous = -1;
++        ((PreviewAttachmentPool*)&g_hugeAnimStruct)->pairs[slot].active = -1;
++        ((PreviewAttachmentPool*)&g_hugeAnimStruct)->pairs[slot].flags = 0xFF;
++        ((PreviewAttachmentPool*)&g_hugeAnimStruct)->pairs[slot].texture = NULL;
++        ((PreviewAttachmentPool*)&g_hugeAnimStruct)->pairs[slot].enabled = 0;
++        ((PreviewAttachmentPool*)&g_hugeAnimStruct)->pairs[slot].hand[0].index = slot * 2;
++        ((PreviewAttachmentPool*)&g_hugeAnimStruct)->pairs[slot].hand[1].index = slot * 2 + 1;
++    }
+ }
+ 
+ // .text:0x00017AB8 size:0x1D0
+@@ -255,7 +484,7 @@ void fn_2_190DC(HugeAnimEntry68* entries, Mtx matrix) {
+         if (actor != NULL) {
+             entry=&list->entries[i];
+             if(entry->animation.obj != NULL) {
+-                if(entry->animation.unk8C) ACTSetAnimation(entry->animation.obj,entry->animation.unk38_s32,0,*(u16*)&entry->animation.unk42,lbl_2_rodata_5B8,entry->blend);
++                if(entry->animation.unk8C) ACTSetAnimation((GameActor*)entry->animation.obj,(ANIMBank*)entry->animation.unk38_s32,NULL,*(u16*)&entry->animation.unk42,lbl_2_rodata_5B8,entry->blend);
+                 if(entry->animation.flag59) fn_800B4CA0(entry->animation.obj,entry->time);
+                 if(entry->animation.flag5a) fn_800B4C04(entry->animation.obj,entry->animation.float54);
+                 if(entry->animation.flag5b&2) fn_800B4AFC(entry->animation.obj,entry->animation.flag5b&1);
+@@ -280,7 +509,7 @@ void fn_2_19224(MenusRenderList* list) {
+         if (actor != NULL && actor->unk_25D != 0) {
+             entry=&list->entries[i];
+             if(entry->animation.obj != NULL) {
+-                if(entry->animation.unk8C) ACTSetAnimation(entry->animation.obj,entry->animation.unk38_s32,0,*(u16*)&entry->animation.unk42,lbl_2_rodata_5B8,entry->blend);
++                if(entry->animation.unk8C) ACTSetAnimation((GameActor*)entry->animation.obj,(ANIMBank*)entry->animation.unk38_s32,NULL,*(u16*)&entry->animation.unk42,lbl_2_rodata_5B8,entry->blend);
+                 if(entry->animation.flag59) fn_800B4CA0(entry->animation.obj,entry->time);
+                 if(entry->animation.flag5a) fn_800B4C04(entry->animation.obj,entry->animation.float54);
+                 if(entry->animation.flag5b&2) fn_800B4AFC(entry->animation.obj,entry->animation.flag5b&1);
