@@ -186,3 +186,6 @@ Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ k
   the active fielder. A stick angle within 0x100 of the direction to the ball
   can keep the current close-range fielder. Split the late 90-frame comparison
   into separate branches to reproduce the original branch direction.
+
+- `fn_3_5372C` tests the fielder’s distance to the base against `lbl_3_data_4780[weight]`. It grants a base touch and can transfer coverage to a ball carrier. It clears the touch beyond the row’s radius plus 0.4 units with possession or plus 0.8 units without it. Weight comes from the assigned roster player via `setFielderValues`.
+- The two-argument `fn_3_A9354` now matches retail. `.agent/attempts/fn_3_253A4.patch` applies its caller and moves the existing catch cleanup inline. All instructions match except two independent instructions exchanged when setting the initial impact timer. Five source candidates tested.
