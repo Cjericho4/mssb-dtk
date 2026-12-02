@@ -904,8 +904,69 @@ void fn_2_7836C(void) {
 }
 
 // .text:0x00078AC0 size:0x4B8
-void fn_2_78AC0(void) {
-    return;
+void fn_2_78AC0(struct DrawingSceneStruct* scene, s32 side) {
+    s32 i, ready;
+    s8 held, slot, cursor;
+    s32 total;
+    held = lbl_2_bss_F468.unk61[side];
+    cursor = lbl_2_bss_F468.cursor[side];
+    if (held != -1) {
+        for (i = 0; i < 9; i++) {
+            if (lbl_803C6724.order[side][i] == held) slot = i;
+        }
+    }
+    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
+        lineupSidePane(scene, side, 0x0A)->field_0x5C = 15 << 16;
+        lineupSidePane(scene, side, 0x0A)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x1E)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x93)->unk64 = 9;
+        lineupSidePane(scene, side, 0x89)->field_0x5C = 0;
+        lineupSidePane(scene, side, 0x89)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x8D)->field_0x5C = 20 << 16;
+        lineupSidePane(scene, side, 0x8D)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x6A)->field_0x68 = 1;
+        if (g_d_GameSettings.GameModeSelected != 5) lineupSidePane(scene, side, 0x8F)->unk64 = 7;
+        if (held != -1 && held != cursor) {
+            lbl_80371C30[side * 9 + (held + (scene->unkIndex + 0x46))].obj->field_0x68 = 4;
+            if (lbl_803C6724.teams[side][slot] != -1 && lbl_803C6724.teams[side][slot] != 54) {
+                lbl_80371C30[side * 9 + (held + (scene->unkIndex + 0x34))].obj->field_0x5C = 10 << 16;
+                lbl_80371C30[side * 9 + (held + (scene->unkIndex + 0x34))].obj->field_0x68 = 1;
+            }
+        }
+        fn_800626EC(side);
+        lbl_803C66B0.flags[side] = 1;
+    }
+    if (lbl_803C66B0.flags[side] == 1) {
+        ready = 0;
+        total = 0;
+        total++;
+        ready += !!fn_80042DA8(scene, side + 0x89, 5);
+        total++;
+        ready += !!fn_80042DA8(scene, side + 0x6A, 10);
+        if (held != -1 && lbl_2_bss_F468.unk56 == 0 && held != cursor &&
+            lbl_803C6724.teams[side][slot] != -1 && lbl_803C6724.teams[side][slot] != 54) {
+            total++;
+            ready += !!fn_80042DA8(scene, side * 9 + (held + 0x34), 20);
+        }
+        if (ready == total) {
+            lbl_2_bss_F468.unk61[side] = -1;
+            fn_80062674(side);
+            lbl_803C66B0.flags[side] = 2;
+            if (lbl_2_bss_F468.unk65[side]) {
+                if (g_d_GameSettings.GameModeSelected == 5) {
+                    fn_800625A4(0, 0x13);
+                    fn_800625A4(1, 0x13);
+                } else if (g_d_GameSettings._10 == 0) {
+                    fn_800625A4(side, 0x11);
+                } else {
+                    fn_800625A4(side, 0x11);
+                }
+                lbl_2_bss_F468.unk65[side] = 0;
+            } else if (lbl_2_bss_F468.unk56) {
+                fn_800625A4(side, 0x0B);
+            }
+        }
+    }
 }
 
 // .text:0x00078F78 size:0x1B4
@@ -1697,8 +1758,30 @@ void fn_2_80C2C(struct DrawingSceneStruct* scene, s32 side) {
 }
 
 // .text:0x00080E0C size:0x150
-void fn_2_80E0C(void) {
-    return;
+void fn_2_80E0C(struct DrawingSceneStruct* scene, s32 side) {
+    s32 ready, total;
+    if ((u32)__cntlzw(1 - lbl_803C66B0.flags[side]) >> 5) {
+        ready = 0;
+        total = 0;
+        total++;
+        ready += !!fn_80042DA8(scene, side, 20);
+        total++;
+        ready += !!fn_80042DA8(scene, side + 2, 20);
+        if (side == 0 || lbl_2_bss_100B8.actionFlags[0] != 0 || g_d_GameSettings._10 != 0) {
+            total++;
+            ready += !!fn_80042DA8(scene, side + 0x85, 10);
+            total++;
+            ready += !!fn_80042DA8(scene, side + 0x87, 10);
+            total++;
+            ready += !!fn_80042DA8(scene, side + 0x89, 5);
+            total++;
+            ready += !!fn_80042DA8(scene, side + 0x8B, 10);
+        }
+        if (ready == total) {
+            fn_80062674(side);
+            lbl_803C66B0.flags[side] = 2;
+        }
+    }
 }
 
 // .text:0x00080F5C size:0x6CC
