@@ -1,0 +1,106 @@
+--- a/include/game/rep_EA0.h
++++ b/include/game/rep_EA0.h
+@@ -5,9 +5,19 @@
+ #include "UnknownHeaders.h"
+ 
+ typedef struct {
+-    u8 _pad0[0xC];          // 0x00-0x0B
+-    s32 unkC;               // 0x0C
+-    u8 _padC[0x14A4 - 0x10]; // 0x10-0x14A3
++    u8 _pad0[8];
++    s32 count;
++    u8 _padC[0x10];
++} TrailPointHistory;
++
++typedef struct {
++    u8 _pad0[8];
++    s32 fadeFrames;
++    s32 unkC;
++    u8 _pad10[0x1430 - 0x10];
++    TrailPointHistory history;
++    u8 _pad144C[0x14A0 - 0x144C];
++    s32 effect;
+     f32 unk14A4;            // 0x14A4
+     f32 unk14A8;            // 0x14A8
+ } Bss200Struct;
+--- a/src/game/rep_EA0.c
++++ b/src/game/rep_EA0.c
+@@ -45,8 +45,77 @@
+ }
+ 
+ // .text:0x00067A48 size:0x1EC mapped:0x806A6ADC
++#include "game/rep_1E08.h"
++#include <mem.h>
++
++typedef struct {
++    u8 _pad0[0x14];
++    VecXYZ* override;
++    VecXYZ direction;
++} TrailDrawTask;
++
++extern u8 lbl_803CBBC0;
++extern u8 lbl_3_data_69A0[][16];
++BOOL fn_80023D4C(void* history, VecXYZ* out);
++void fn_80023E48(void* history, VecXYZ* point);
++
+ void fn_3_67A48(void) {
+-    return;
++    Bss200Struct* trail = &lbl_3_bss_200;
++    VecXYZ point;
++    VecXYZ last;
++    TrailDrawTask* task;
++    BOOL changed;
++    TrailPointHistory* history;
++
++    if (!(trail->unk14A8 > 0.0f)) {
++        return;
++    }
++    if (!lbl_80366158._28) {
++        changed = TRUE;
++        if (g_Ball.fielderActionOccuring) {
++            point.x = g_Ball.fielderActionCatchCoords.x;
++            point.y = -g_Ball.fielderActionCatchCoords.y;
++            point.z = g_Ball.fielderActionCatchCoords.z;
++        } else {
++            point.x = g_Ball.AtBat_Contact_BallPos.x;
++            point.y = -g_Ball.AtBat_Contact_BallPos.y;
++            point.z = g_Ball.AtBat_Contact_BallPos.z;
++        }
++        history = &trail->history;
++        if (history->count) {
++            fn_80023D4C(history, &last);
++            if (memcmp(&point, &last, sizeof(point)) == 0) {
++                changed = FALSE;
++            }
++        }
++        if (changed) {
++            fn_80023E48(&trail->history, &point);
++        }
++    }
++    history = &trail->history;
++    if (history->count >= 2) {
++        task = (TrailDrawTask*)fn_800B0A5C_insertQueue(fn_3_678B8, 1000);
++        if (trail->effect == 6 || trail->effect == 7) {
++            task->override = &task->direction;
++            task->direction.x = 1.0f;
++            task->direction.y = 0.0f;
++            task->direction.z = 0.0f;
++        } else {
++            task->override = NULL;
++        }
++        fn_800A7D4C(0, (BdcArrayElement*)lbl_3_data_69A0[lbl_803CBBC0]);
++        if (!lbl_80366158._28) {
++            if (trail->unkC != 0) {
++                trail->unkC -= trail->unkC > 0;
++                return;
++            }
++            if (--trail->fadeFrames != 0) {
++                trail->unk14A8 -= trail->unk14A4;
++            } else {
++                trail->unk14A8 = 0.0f;
++            }
++        }
++    }
+ }
+ 
+ // .text:0x00067C34 size:0x2BC mapped:0x806A6CC8
