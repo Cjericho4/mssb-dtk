@@ -53,7 +53,7 @@ void fn_3_F8BA8(StaC4AnimObj* obj);
 void fn_3_F8D00(void);
 void fn_3_F8E20(void);
 void fn_3_F9088(VecXYZ* pos, s32 idx);
-void fn_3_F9164(void);
+void fn_3_F9164(StadiumObjectElem* elem);
 void fn_3_F92FC(void);
 void fn_3_F934C(void);
 typedef struct StaC4QueueObj {
