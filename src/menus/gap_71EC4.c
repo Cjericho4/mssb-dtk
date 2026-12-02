@@ -45,6 +45,17 @@ static inline Struct_80371C30_Inner* lineupSidePane(DrawingSceneStruct* scene, s
     return lbl_80371C30[side + (scene->unkIndex + offset)].obj;
 }
 
+static inline void drawRosterRating(DrawingSceneStruct* scene, s32 side, s32 rating, u8 stat) {
+    s32 texture;
+    lineupSidePane(scene, side, 0x97)->flags |= 2;
+    lineupSidePane(scene, side, 0x97)->field_0x5C = 0;
+    lineupSidePane(scene, side, 0x97)->field_0x68 = 1;
+    lbl_80371C30[((scene->unkIndex + 0x9B) + stat) + side * 4].obj->field_0x5C = (rating - 1) << 16;
+    texture = fn_80036214(scene, 0xAB, 0, (rating + 1) / 2 - 1);
+    lbl_80371C30[((scene->unkIndex + 0xA3) + stat) + side * 4].obj->field_0x5C = (rating - 1) << 16;
+    lbl_80371C30[((scene->unkIndex + 0xA3) + stat) + side * 4].obj->field_0x58 = texture;
+}
+
 static inline void menuSetTransition(u8 mode) {
     lbl_8034E978.state = mode;
     lbl_8034E978.previous = lbl_8034E978.current;
@@ -510,8 +521,8 @@ s32 fn_2_74DB8(s32 value) {
 }
 
 // .text:0x00074E14 size:0x12C
-void fn_2_74E14(void) {
-    return;
+void fn_2_74E14(struct DrawingSceneStruct* scene, s32 side, s32 rating, u8 stat) {
+    drawRosterRating(scene, side, rating, stat);
 }
 
 // .text:0x00074F40 size:0xC18
