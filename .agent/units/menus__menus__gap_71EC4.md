@@ -36,3 +36,18 @@ The detailed roster card (`fn_2_76DF0`) obtains a specialty label from DOL `fn_8
 `fn_2_78AC0` completes a held lineup-position transition. It searches the side’s position map for the picked-up field position before reading the corresponding roster ID. A valid character at a distinct position adds one portrait-animation wait. This step clears the held-position sentinel after the animation. `fn_2_80E0C` waits for two or six panel animations according to side, opponent input state, and controller mode.
 
 `fn_2_80F5C` sets up the per-side captain panel, then calls `fn_2_7630C` to select the captain art and `fn_2_74F40` to draw the displayed ratings. One-controller Exhibition can use its alternate side panel; Challenge explicitly suppresses the Exhibition opponent panes.
+
+### Exhibition rating bars in a four-DK Cloner build
+
+The captain picker and Select Teammates read four menu-rating bytes from the selected character's own 0xA0-byte parameter row. The bytes at +0x37, +0x38, +0x39 and +0x3A encode Batting, Pitching, Running and Fielding, respectively. The screen lists Fielding before Running. The foreground panes 0x9B–0x9E and their backing panes 0xA3–0xA6 use zero-based frames for each rating. The game does not calculate the four ratings from the selected gameplay parameters.
+
+The current Cloner core (df297cffeccc, source DK 2, copy_stats and ui_source on) built four clones in a private GYQE01 ISO with SHA-256 09ea276d15b64c260c4d4808413a329419cd21073bfc44f389038d5c56533b3f. Each clone received the same value in four gameplay fields: slap_power, fastball_speed, speed and throwing_arm. The following values are decoded game ratings in table order.
+
+| Slot | Value in each gameplay field | Explicit menu ratings | Visible ratings in both screens |
+| --- | ---: | --- | --- |
+| 29 | 10 | none | 8, 7, 4, 4 |
+| 30 | 200 | none | 8, 7, 4, 4 |
+| 31 | 10 | 1, 3, 7, 9 | 1, 3, 7, 9 |
+| 32 | 200 | 10, 8, 4, 2 | 10, 8, 4, 2 |
+
+A Dolphin 2503 Exhibition replay injected each donor ID into one selectable captain-grid cell before selection. For Select Teammates it moved the cursor from Clear to the existing first player. Retail code loaded that character through the lineup position and resolved the four ratings. The probes inspected both visible pane sets after fn_2_74F40 ran. The test did not write to the stats, bars or renderers. All eight observations matched the finished ISO rows. The Cloner can label these fields as separate display ratings and retain manual values when a player edits gameplay parameters.
