@@ -164,7 +164,7 @@ void fn_2_747FC(void);
 void fn_2_74CD8(void);
 void fn_2_74D8C(void);
 s32 fn_2_74DB8(s32 value);
-void fn_2_74E14(void);
+void fn_2_74E14(struct DrawingSceneStruct* scene, s32 side, s32 rating, u8 stat);
 void fn_2_74F40(struct DrawingSceneStruct* scene, s32 index);
 void fn_2_75B58(void);
 void fn_2_75BE4(struct DrawingSceneStruct* scene, s32 side);
