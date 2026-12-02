@@ -28,7 +28,7 @@ s32 fn_3_90B14(u8 charID, s32 altCharID);
 void fn_800216F8(u8 fileID, s32 (*callback)(void));
 s32 fn_3_90C14(s32 charID);
 void fn_3_90CB0(void);
-void fn_3_90DD8(void);
+s32 fn_3_90DD8(void);
 s32 fn_3_90F48(void);
 s32 fn_3_91064(void);
 s32 fn_3_910AC(void);

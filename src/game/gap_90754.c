@@ -201,8 +201,39 @@ void fn_3_90CB0(void) {
 }
 
 // .text:0x00090DD8 size:0x170 mapped:0x806CFE6C
-void fn_3_90DD8(void) {
-    return;
+s32 fn_3_90DD8(void) {
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+    s32 player = lbl_3_common_bss_34C58._2C >> 1;
+    s32 base, i;
+    if (lbl_3_common_bss_34C58._2C == 0 || lbl_3_common_bss_34C58._2C == 2 ||
+        lbl_3_common_bss_34C58._2C == 4 || lbl_3_common_bss_34C58._2C == 6) {
+        if (g_Minigame.players.characterIndex[player] < 0) {
+            lbl_3_common_bss_34C58._2C += 2;
+            return 0;
+        }
+        base = lbl_800E8558[g_Minigame.players._18D0[player]].baseCharID;
+        if (player != 0) {
+            for (i = 0; i < player; i++) {
+                if (base == lbl_800E8558[g_Minigame.players._18D0[i]].baseCharID) {
+                    lbl_3_common_bss_34C58._2C += 2;
+                    if (lbl_3_common_bss_34C58._2C >= 8) {
+                        g_Minigame._19AB = 1;
+                        return 1;
+                    }
+                    return 0;
+                }
+            }
+        }
+        base = fn_800698F8(base);
+        fn_800216F8((u8)(base + 5), fn_3_90F48);
+        lbl_3_common_bss_34C58._2C++;
+    } else if (scene->loadingState != 0) {
+        if (++lbl_3_common_bss_34C58._2C >= 8) {
+            g_Minigame._19AB = 1;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 // .text:0x00090F48 size:0x11C mapped:0x806CFFDC
