@@ -241,9 +241,112 @@ void fn_3_685F0(void) {
 }
 
 // .text:0x00068BB4 size:0x548 mapped:0x806A7C48
+#include "game/rep_1838.h"
+#include "game/rep_1E08.h"
+
+#define BALL_SPIN g_Ball.matchFramesAndBallAngle.ballSpinAngle
+
 void fn_3_68BB4(void) {
-    return;
+    if ((lbl_80366158._28 == 0) || (lbl_3_common_bss_32724.flagCB == 7) || (lbl_3_common_bss_32724.flagCB == 8)) {
+        if (g_GameLogic.gameStatus == 1) {
+            if (g_Minigame.GameMode_MiniGame == 1) {
+                if (g_Pitcher.pitcherActionState == 3) {
+                    BALL_SPIN.yaw += 50;
+                } else {
+                    BALL_SPIN.yaw = 0;
+                }
+                BALL_SPIN.pitch = 0;
+                BALL_SPIN.roll = 0;
+            } else {
+                if (lbl_3_common_bss_32724.flagCB == 9 || lbl_3_common_bss_32724.flagCB == 10) {
+                    BALL_SPIN.roll = 0;
+                    BALL_SPIN.yaw += 300;
+                    BALL_SPIN.pitch += 100;
+                } else if (lbl_3_common_bss_32724.flagCB == 7 || lbl_3_common_bss_32724.flagCB == 8) {
+                    if (g_Pitcher.bulletPitchStageCode == 1) {
+                        BALL_SPIN.yaw = radToShortAngle(3.1415927f + (6.2831855f - g_Pitcher.bulletPitchLoopAngleRadians));
+                    } else {
+                        BALL_SPIN.yaw = 0;
+                    }
+                    BALL_SPIN.pitch = 0;
+                    BALL_SPIN.roll = 0;
+                } else if (lbl_3_common_bss_32724.flagCB == 5 || lbl_3_common_bss_32724.flagCB == 6) {
+                    BALL_SPIN.yaw = 0;
+                    BALL_SPIN.roll = 0;
+                    if (g_Pitcher.handedness != 0) {
+                        BALL_SPIN.pitch += 200;
+                    } else {
+                        BALL_SPIN.pitch -= 200;
+                    }
+                } else if (lbl_3_common_bss_32724.flagCB == 11 || lbl_3_common_bss_32724.flagCB == 12) {
+                    BALL_SPIN.yaw = 0;
+                    BALL_SPIN.pitch = 0;
+                    BALL_SPIN.roll = 0;
+                } else {
+                    BALL_SPIN.yaw -= 600;
+                    BALL_SPIN.pitch = 0;
+                    BALL_SPIN.roll = 0;
+                }
+            }
+        } else if (g_GameLogic.gameStatus == 2) {
+            if (g_Minigame.GameMode_MiniGame == 1) {
+                if (g_Ball.AtBat_ContactResult == 0) {
+                    BALL_SPIN.yaw += (s32) (400.0f * g_Ball.ballVelocity);
+                } else {
+                    BALL_SPIN.yaw -= (s32) (400.0f * g_Ball.ballVelocity);
+                }
+                BALL_SPIN.pitch = 0;
+                BALL_SPIN.roll = 0;
+            } else if (g_Ball.fielderWBallIndex >= 0) {
+                BALL_SPIN.roll = 0;
+                BALL_SPIN.pitch = 0;
+                BALL_SPIN.yaw = 0;
+            } else {
+                if (lbl_3_common_bss_32724.flagCB == 9 || lbl_3_common_bss_32724.flagCB == 10) {
+                    BALL_SPIN.pitch = -(g_Ball.ballTravelAngle - 0x400);
+                    BALL_SPIN.yaw += (s32) (200.0f * g_Ball.ballVelocity);
+                    BALL_SPIN.roll = 0;
+                } else if (lbl_3_common_bss_32724.flagCB == 7 || lbl_3_common_bss_32724.flagCB == 8) {
+                    BALL_SPIN.pitch = fn_3_9FE6C_normalizeAngle(0xC00 - g_Ball.Hit_HorizontalAngle);
+                    BALL_SPIN.yaw = 0;
+                    BALL_SPIN.roll = 0;
+                } else if (lbl_3_common_bss_32724.flagCB == 5 || lbl_3_common_bss_32724.flagCB == 6) {
+                    BALL_SPIN.yaw = 0;
+                    BALL_SPIN.roll = 0;
+                    if (g_Batter.batterHand != 0) {
+                        BALL_SPIN.pitch -= 200;
+                    } else {
+                        BALL_SPIN.pitch += 200;
+                    }
+                } else if (lbl_3_common_bss_32724.flagCB == 11 || lbl_3_common_bss_32724.flagCB == 12) {
+                    BALL_SPIN.yaw = 0;
+                    BALL_SPIN.pitch = 0;
+                    BALL_SPIN.roll = 0;
+                } else {
+                    BALL_SPIN.roll = 0;
+                    BALL_SPIN.pitch = (s16) (0x800 - g_Ball.ballTravelAngle);
+                    if (g_Ball.AtBat_ContactResult == 0) {
+                        BALL_SPIN.yaw += (s32) (400.0f * g_Ball.ballVelocity);
+                    } else if ((g_Ball.ballState == 2) && (g_Ball.thrownBallHasHitGround == 0)) {
+                        BALL_SPIN.yaw += (s32) (800.0f * g_Ball.ballVelocity);
+                    } else {
+                        s32 rotation = (s32) (400.0f * g_Ball.ballVelocity);
+                        BALL_SPIN.yaw -= rotation;
+                    }
+                }
+            }
+        } else {
+            BALL_SPIN.roll = 0;
+            BALL_SPIN.pitch = 0;
+            BALL_SPIN.yaw = 0;
+        }
+        BALL_SPIN.yaw = fn_3_9FE6C_normalizeAngle(BALL_SPIN.yaw);
+        BALL_SPIN.pitch = fn_3_9FE6C_normalizeAngle(BALL_SPIN.pitch);
+        BALL_SPIN.roll = fn_3_9FE6C_normalizeAngle(BALL_SPIN.roll);
+    }
 }
+
+#undef BALL_SPIN
 
 // .text:0x000690FC size:0x70 mapped:0x806A8190
 void fn_3_690FC(void) {

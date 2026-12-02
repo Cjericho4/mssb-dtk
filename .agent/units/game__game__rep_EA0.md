@@ -17,3 +17,5 @@ The complete trail drawing callback `fn_3_67C34` binds the texture selected duri
 The 492-byte trail-update candidate in `.agent/attempts/fn_3_67A48.patch` differs on three lines. Both remaining loads use the parent +0x1438; retail first takes the history subobject address at +0x1430 and reads +8. Per distinct point, this code samples the fielder action’s saved catch position when active, otherwise the ball position; draw jobs require two history entries.
 
 The complete effect dispatcher (`fn_3_685F0`) chooses modes 8 and 9 for favorable and adverse chemistry throws. It calls `fn_3_168FA0` for the target and then the throwing fielder. It assigns 90 frames to either throw effect. A separate path handles modes 10 and 11 for character-specific star trails.
+
+`fn_3_68BB4` calculates the rendered ball’s three rotation angles. Its 5/6 ball-effect models spin in opposite directions depending on the current pitcher or batter’s handedness. The other model branches use pitch stage, ball velocity, contact result or bounce state; this function has no character-indexed table.
