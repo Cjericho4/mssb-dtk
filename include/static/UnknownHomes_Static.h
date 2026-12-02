@@ -52,6 +52,7 @@ typedef struct _GameInitVariables {
             /*0x4F*/ u8 _4F;
         };
         /*0x3C*/ u8 challengePurchaseFlags[CHALLENGE_PURCHASE_COUNT];
+        s8 signedPurchaseFlags[CHALLENGE_PURCHASE_COUNT];
     };
     /*0x50*/ u8 PlayerPorts[2];
     /*0x52*/ u8 _52;

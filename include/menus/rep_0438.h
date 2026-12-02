@@ -68,7 +68,10 @@ typedef struct MenusSaveState {
     u8 unk4704; /* cleared when a second controller joins captain selection */
     u8 _pad4705[3];
     u8 unk4708;
-    u8 _pad4709[2];
+    union {
+        u8 _pad4709[2];
+        u8 captainRosterSlot[2]; /* 0x4709 */
+    };
     u8 captainPresetIndex[2]; /* 0x470B one preset per selected captain */
     u8 captainBanner[2]; /* 0x470D */
     s8 chemistryStars[2]; /* 0x470F average nonzero chemistry excluding captain, quantized 0..5 */

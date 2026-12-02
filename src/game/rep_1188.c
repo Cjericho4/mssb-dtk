@@ -3,6 +3,10 @@
 
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
+#include "game/gap_B3B70.h"
+#include "menus/rep_0438.h"
+
+extern f32 lbl_3_data_5FC4[];
 
 extern f32 lbl_3_data_4640[2][22];
 extern s16 lbl_3_data_79B4[][8];
@@ -20,7 +24,7 @@ extern f32 lbl_3_rodata_11DC;
 extern f32 lbl_3_rodata_11E0;
 
 // .text:0x0006D6D4 size:0x290 mapped:0x806AC768
-void fn_3_6D6D4(s32 runnerIndex) {
+static inline void setRunnerVelocity(s32 runnerIndex) {
     InMemRunnerType* runner = &g_Runners[runnerIndex];
     u32 bucket = runner->speed / 10;
     s32 lower = bucket * 10;
@@ -47,9 +51,48 @@ void fn_3_6D6D4(s32 runnerIndex) {
     runner->FramesUntilNotSprinting = (u8)lbl_3_data_4C54[7];
 }
 
+void fn_3_6D6D4(s32 runnerIndex) {
+    setRunnerVelocity(runnerIndex);
+}
+
 // .text:0x0006D964 size:0x4FC mapped:0x806AC9F8
 void fn_3_6D964(s32 rosterIdx, s32 runnerIdx) {
-    return;
+    CharacterStats* row = &inMemRoster[g_GameLogic.teamBatting][rosterIdx];
+    InMemRunnerType* runner = &g_Runners[runnerIdx];
+    ChallengeTrackingStruct* missions = starMissionCompletionTracker.missions;
+    s32 i;
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
+        if (g_Practice.practiceType_2 == 0 || g_Practice.practiceType_2 == 1 ||
+            g_Practice.practiceType_2 == 2 || g_Practice.practiceType_2 == 3) {
+            row = &inMemRoster[g_GameLogic.teamBatting][rosterIdx];
+        }
+    } else if (g_d_GameSettings.minigamesEnabled) {
+        row = &inMemRoster[0][rosterIdx];
+    }
+    runner->rosterID = rosterIdx;
+    runner->charID = row->stats.CharID;
+    runner->speed = row->stats.Speed;
+    runner->weight = row->stats.Weight;
+    runner->delayBeforeStartingToRun = lbl_3_data_775C[0];
+    runner->aIStrength0Special3Weak = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+    runner->characterClass = row->stats.CharacterClass;
+    if (runner->speed > 200) runner->speed = 200;
+    if (!g_d_GameSettings.exhibitionMatchInd) {
+        runner->unused_starMissionCharID = -1;
+        for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+            if (runner->charID == i && missions[i].variantClassification <= 3) {
+                runner->unused_starMissionCharID = i;
+                break;
+            }
+        }
+    }
+    if (g_d_GameSettings.minigamesEnabled) {
+        s8 id = g_Minigame.players.characterIndex[rosterIdx];
+        if (g_Minigame.players.battingHandedness[id]) {
+            runner->aIStrength0Special3Weak = lbl_3_data_1890C[g_Minigame.players.aIStrength[id]];
+        }
+    }
+    setRunnerVelocity(runnerIdx);
 }
 
 // .text:0x0006DE60 size:0x374 mapped:0x806ACEF4
@@ -326,7 +369,79 @@ void fn_3_6EBB4(s32 rosterID) {
     }
 }
 
+#define CHALLENGE_PLAYER_STATS(slot) (inMemRoster[g_d_GameSettings.humanTeamNumber][(slot)].stats)
+#define APPLY_CAPTAIN_PURCHASE(slot, captain, flag)                              \
+    do {                                                                         \
+        if (CHALLENGE_PLAYER_STATS(slot).CharID == CHAR_ID_##captain) {           \
+            if (g_d_GameSettings.signedPurchaseFlags[flag] != 0) {                \
+                CHALLENGE_PLAYER_STATS(slot).CaptainStarHitPitch =               \
+                    CAPTAIN_STAR_TYPE_##captain;                                 \
+            } else {                                                             \
+                CHALLENGE_PLAYER_STATS(slot).CaptainStarHitPitch =               \
+                    CAPTAIN_STAR_TYPE_NONE;                                      \
+            }                                                                    \
+        }                                                                        \
+    } while (0)
+
 // .text:0x0006EF1C size:0x5CC mapped:0x806ADFB0
 void fn_3_6EF1C(void) {
-    return;
+    s32 side, i;
+    for (side = 0; side < 2; side++) {
+        s32 team = side ^ g_GameLogic.homeTeamInd;
+        g_GameLogic.lineups[team].pitcher.fieldPosition = 0;
+        for (i = 0; i < 9; i++) {
+            LineUpEntry* entry = &lbl_80354720[side][i];
+            if (entry->battingOrder == 9) {
+                g_GameLogic.lineups[team].pitcher.rosterSlot = entry->rosterSlot;
+            } else {
+                s32 battingIndex = entry->battingOrder;
+                g_GameLogic.lineups[team].batters[battingIndex].rosterSlot = entry->rosterSlot;
+                g_GameLogic.lineups[team].batters[battingIndex].fieldPosition = entry->fieldPosition;
+                if (entry->fieldPosition == 0) {
+                    g_GameLogic.lineups[team].pitcher.rosterSlot = entry->rosterSlot;
+                }
+            }
+        }
+    }
+    g_GameLogic.Team_CaptainRosterLoc[0] = lbl_8034E9A0.captainRosterSlot[0];
+    g_GameLogic.Team_CaptainRosterLoc[1] = lbl_8034E9A0.captainRosterSlot[1];
+    if (!g_d_GameSettings.exhibitionMatchInd) {
+        for (i = 0; i < 9; i++) {
+            if (g_d_GameSettings.signedPurchaseFlags[0] != 0 || g_d_GameSettings.signedPurchaseFlags[19] != 0) {
+                CHALLENGE_PLAYER_STATS(i).SlapContactSize *= lbl_3_data_5FC4[0];
+                CHALLENGE_PLAYER_STATS(i).ChargeContactSize *= lbl_3_data_5FC4[0];
+            }
+            if (g_d_GameSettings.signedPurchaseFlags[1] != 0 || g_d_GameSettings.signedPurchaseFlags[19] != 0) {
+                CHALLENGE_PLAYER_STATS(i).SlapHitPower *= lbl_3_data_5FC4[2];
+                CHALLENGE_PLAYER_STATS(i).ChargeHitPower *= lbl_3_data_5FC4[2];
+            }
+            /* Retail tests the pitching purchase twice here. */
+            if (g_d_GameSettings.signedPurchaseFlags[2] != 0 || g_d_GameSettings.signedPurchaseFlags[2] != 0) {
+                CHALLENGE_PLAYER_STATS(i).CurveBallSpeed += (u8)lbl_3_data_5FC4[4];
+                CHALLENGE_PLAYER_STATS(i).FastBallSpeed += (u8)lbl_3_data_5FC4[4];
+                CHALLENGE_PLAYER_STATS(i).Curve *= lbl_3_data_5FC4[5];
+            }
+            if (g_d_GameSettings.signedPurchaseFlags[3] != 0 || g_d_GameSettings.signedPurchaseFlags[19] != 0) {
+                CHALLENGE_PLAYER_STATS(i).ThrowingArm *= lbl_3_data_5FC4[7];
+            }
+            if (g_d_GameSettings.signedPurchaseFlags[4] != 0 || g_d_GameSettings.signedPurchaseFlags[19] != 0) {
+                CHALLENGE_PLAYER_STATS(i).Speed *= lbl_3_data_5FC4[8];
+            }
+            APPLY_CAPTAIN_PURCHASE(i, MARIO, 6);
+            APPLY_CAPTAIN_PURCHASE(i, LUIGI, 7);
+            APPLY_CAPTAIN_PURCHASE(i, DK, 14);
+            APPLY_CAPTAIN_PURCHASE(i, DIDDY, 15);
+            APPLY_CAPTAIN_PURCHASE(i, PEACH, 8);
+            APPLY_CAPTAIN_PURCHASE(i, DAISY, 9);
+            APPLY_CAPTAIN_PURCHASE(i, YOSHI, 12);
+            APPLY_CAPTAIN_PURCHASE(i, BIRDO, 13);
+            APPLY_CAPTAIN_PURCHASE(i, WARIO, 10);
+            APPLY_CAPTAIN_PURCHASE(i, WALUIGI, 11);
+            APPLY_CAPTAIN_PURCHASE(i, BOWSER, 16);
+            APPLY_CAPTAIN_PURCHASE(i, BOWSERJR, 17);
+        }
+    }
 }
+
+#undef APPLY_CAPTAIN_PURCHASE
+#undef CHALLENGE_PLAYER_STATS

@@ -1210,6 +1210,16 @@ typedef struct _LogoInfoStruct {
     int captain;  // unsure
 } LogoInfoStruct; // size: 0xC
 
+typedef struct RosterPosition {
+    s32 rosterSlot;
+    s32 fieldPosition;
+} RosterPosition;
+
+typedef struct GameLineup {
+    RosterPosition pitcher;
+    RosterPosition batters[9];
+} GameLineup;
+
 typedef struct _GameControlsStruct {
     /*0x000*/ s32 homeTeamInd;
     /*0x004*/ int teamBatting;
@@ -1220,7 +1230,10 @@ typedef struct _GameControlsStruct {
     /*0x01C*/ s32 _1C;
     /*0x020*/ s32 _20;
     /*0x024*/ LogoInfoStruct logo[2];
-    /*0x03C*/ int battingOrderAndPositionMapping[2][10][2]; // first Pair Is Pitcher
+    /*0x03C*/ union {
+        int battingOrderAndPositionMapping[2][10][2];
+        GameLineup lineups[2];
+    };
     /*0x0DC*/ int currentBatterPerTeam[2];
     /*0x0E4*/ u32 runnerAIInd[2];
     /*0x0EC*/ u32 teams[2]; // vague name, unsure
