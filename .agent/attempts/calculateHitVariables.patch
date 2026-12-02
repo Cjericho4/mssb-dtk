@@ -1,0 +1,231 @@
+--- a/src/game/game_batter.c
++++ b/src/game/game_batter.c
+@@ -9,6 +9,8 @@
+ #include "game/rep_8C8.h"
+ #include "game/rep_1F58.h"
+ #include "game/gap_9CD90.h"
++#include "game/gap_5985C.h"
++#include "game/rep_13B8.h"
+ #include "musyx/musyx.h"
+ 
+ int lbl_3_bss_34;
+@@ -22,7 +24,7 @@
+ #define FRAME_COUNT_BUNT_LATE_RETREAT (FRAME_COUNT_BEGIN_RETREATING + 12)
+ 
+ // UNUSED .text:0x000108F8 size:0x188 mapped:0x8064f98c
+-static void calculateBuntVerticalAngle_unused(void);
++
+ 
+ static inline void updateBatterBeforeSwing(void) {
+     f32* p = lbl_3_data_4C88;
+@@ -845,6 +847,87 @@
+ }
+ 
+ // .text:0x00012554 size:0x760 mapped:0x806515e8
++static inline void updateBuntVerticalAngle(void) {
++    // TODO this needs better variable names, probably better function name too
++    int rng, ang0High, ang0Low, ang1High, ang1Low, contactLow, contactHigh, contact;
++    rng = 0;
++    if (g_Ball.StaticRandomInt1 % 2) {
++        rng = 1;
++    }
++
++    contact = g_Batter.contactType;
++    ang0Low = buntVerticalAngles[contact][0][rng][0];
++    ang0High = buntVerticalAngles[contact][0][rng][1];
++    ang1Low = buntVerticalAngles[contact][1][rng][0];
++    ang1High = buntVerticalAngles[contact][1][rng][1];
++
++    contactLow = ang0Low + ((g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP] * (ang1Low - ang0Low)) / 100);
++    contactHigh = ang0High + ((g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP] * (ang1High - ang0High)) / 100);
++
++    g_Ball.Hit_VerticalAngle = contactLow + (g_Ball.StaticRandomInt1 % (contactHigh - contactLow));
++
++    if (ACTIVE_TUTORIAL) {
++        g_Ball.Hit_VerticalAngle = g_Practice.practice_hitVerticalAngle;
++    }
++
++    if (g_Ball.Hit_VerticalAngle > SANG_ANG_90) {
++        g_Ball.Hit_VerticalAngle = SANG_ANG_180 - g_Ball.Hit_VerticalAngle;
++        g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(SANG_ANG_180 + g_Ball.Hit_HorizontalAngle);
++    } else if (g_Ball.Hit_VerticalAngle < -SANG_ANG_90) {
++        g_Ball.Hit_VerticalAngle = SANG_ANG_360 + g_Ball.Hit_VerticalAngle;
++        g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(SANG_ANG_180 + g_Ball.Hit_HorizontalAngle);
++    } else if (g_Ball.Hit_VerticalAngle < 0) {
++        g_Ball.Hit_VerticalAngle = SANG_ANG_360 + g_Ball.Hit_VerticalAngle;
++    }
++}
++
++static inline void updateBuntHorizontalPower(void) {
++    s32 min_power = buntPower[g_Batter.contactType][0];
++    s32 max_power = buntPower[g_Batter.contactType][1];
++
++    s32 diff = max_power - min_power;
++
++    s32 horizontal_power = g_Ball.StaticRandomInt1 % diff;
++    horizontal_power += min_power;
++    g_Ball.Hit_HorizontalPower = horizontal_power;
++
++    if (ACTIVE_TUTORIAL) {
++        g_Ball.Hit_HorizontalPower = g_Practice.practice_hitHorizontalPower;
++    }
++}
++
++static inline void applyCaptainStarHit(u8 selected) {
++    InMemBallType* ball = &g_Ball;
++    u8 starType = (s8)selected;
++    ball->currentStarSwing = selected;
++    ball->currentStarSwing2 = selected;
++    ball->inAirOrBefore2ndBounceOrLowBallEnergy = false;
++    if (starType == CAPTAIN_STAR_TYPE_DK || starType == CAPTAIN_STAR_TYPE_DIDDY) {
++        g_Ball.matchFramesAndBallAngle.bananaHitStartFrame =
++            g_Ball.hangtimeOfHit * g_hitFloats.DKStarHangtimePercentStart;
++        g_Ball.matchFramesAndBallAngle.bananaHitEndFrame = g_Ball.hangtimeOfHit * g_hitFloats.DKStarHangtimePercentEnd;
++        g_Ball.directionOfBananaHit = g_Batter.batterHand;
++    }
++
++    else if (starType == CAPTAIN_STAR_TYPE_WARIO || starType == CAPTAIN_STAR_TYPE_WALUIGI) {
++        g_Ball.warioWaluStarHitDirection = RandomInt_Game(2);
++        g_Ball.unused_garlicHitRelated.x = 0.f;
++        g_Ball.matchFramesAndBallAngle.garlicHitFramesUntilHitGroundForSplit =
++            g_hitShorts.framesBeforeGroundWhenGarlicSplits;
++    }
++
++    else if (starType == CAPTAIN_STAR_TYPE_BOWSER || starType == CAPTAIN_STAR_TYPE_BOWSERJR) {
++        g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = true;
++        g_Ball.hardHitIndicator = true;
++        g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower * g_hitFloats.bulletStarEnergyMultiplier;
++
++    }
++
++    else if (starType == CAPTAIN_STAR_TYPE_PEACH || starType == CAPTAIN_STAR_TYPE_DAISY) {
++        g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = true;
++    }
++}
++
+ void calculateHitVariables(void) {
+     if (g_Batter.isStarSwing) {
+         if (g_Batter.isBunting) {
+@@ -909,8 +992,8 @@
+         g_Batter.captainStarSwingActivated = CAPTAIN_STAR_TYPE_NONE;
+     } else if (g_Batter.isBunting) {
+         calculateBuntHorizontalAngle();
+-        calculateBuntVerticalAngle_unused();
+-        calculateBuntHorizontalPower();
++        updateBuntVerticalAngle();
++        updateBuntHorizontalPower();
+         g_Ball.maybeBuntInd = 1;
+         g_Batter.captainStarSwingActivated = CAPTAIN_STAR_TYPE_NONE;
+         lbl_3_common_bss_34C58._2B = 1;
+@@ -929,6 +1012,20 @@
+         lbl_3_common_bss_34C58._2B = 1;
+     }
+     calculateBallVelocityAcceleration();
++    if (g_Batter.captainStarSwingActivated) {
++        applyCaptainStarHit(g_Batter.captainStarSwingActivated);
++    }
++    fn_3_5ED98();
++    if (g_Batter.batterHand == BATTING_HAND_RIGHT) {
++        g_Ball.AtBat_Contact_BallPos.x = g_Batter.hitContactPos.x;
++    } else {
++        g_Ball.AtBat_Contact_BallPos.x = -g_Batter.hitContactPos.x;
++    }
++    g_Ball.AtBat_Contact_BallPos.y = g_Batter.hitContactPos.y;
++    g_Ball.AtBat_Contact_BallPos.z = g_Batter.hitContactPos.z;
++    fn_3_EE4C();
++    fn_3_8911C();
++    fn_3_88F98();
+ }
+ 
+ // UNUSED .text:0x000124DC size:0x78 mapped:0x80650f64
+@@ -1390,54 +1487,11 @@
+ }
+ 
+ // UNUSED .text:0x000108F8 size:0x188 mapped:0x8064f98c
+-static void calculateBuntVerticalAngle_unused(void) {
+-    // TODO this needs better variable names, probably better function name too
+-    int rng, ang0Low, ang0High, ang1Low, ang1High, contactLow, contactHigh, contact;
+-    rng = 0;
+-    if (g_Ball.StaticRandomInt1 % 2) {
+-        rng = 1;
+-    }
+-
+-    contact = g_Batter.contactType;
+-    ang0Low = buntVerticalAngles[contact][0][rng][0];
+-    ang0High = buntVerticalAngles[contact][0][rng][1];
+-    ang1Low = buntVerticalAngles[contact][1][rng][0];
+-    ang1High = buntVerticalAngles[contact][1][rng][1];
+-
+-    contactLow = ang0Low + ((g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP] * (ang1Low - ang0Low)) / 100);
+-    contactHigh = ang0High + ((g_Batter.contactSize_raw[BAT_CONTACT_TYPE_SLAP] * (ang1High - ang0High)) / 100);
+-    
+-    g_Ball.Hit_VerticalAngle = contactLow + (g_Ball.StaticRandomInt1 % (contactHigh - contactLow));
+-
+-    if (ACTIVE_TUTORIAL) {
+-        g_Ball.Hit_VerticalAngle = g_Practice.practice_hitVerticalAngle;
+-    }
+-
+-    if (g_Ball.Hit_VerticalAngle > SANG_ANG_90) {
+-        g_Ball.Hit_VerticalAngle = SANG_ANG_180 - g_Ball.Hit_VerticalAngle;
+-        g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(SANG_ANG_180 + g_Ball.Hit_HorizontalAngle);
+-    } else if (g_Ball.Hit_VerticalAngle < -SANG_ANG_90) {
+-        g_Ball.Hit_VerticalAngle = SANG_ANG_360 + g_Ball.Hit_VerticalAngle;
+-        g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(SANG_ANG_180 + g_Ball.Hit_HorizontalAngle);
+-    } else if (g_Ball.Hit_VerticalAngle < 0) {
+-        g_Ball.Hit_VerticalAngle = SANG_ANG_360 + g_Ball.Hit_VerticalAngle;
+-    }
+-}
++
+ 
+ // .text:0x0001087C size:0x7C mapped:0x8064f910
+ void calculateBuntHorizontalPower(void) {
+-    s32 min_power = buntPower[g_Batter.contactType][0];
+-    s32 max_power = buntPower[g_Batter.contactType][1];
+-
+-    s32 diff = max_power - min_power;
+-
+-    s32 horizontal_power = g_Ball.StaticRandomInt1 % diff;
+-    horizontal_power += min_power;
+-    g_Ball.Hit_HorizontalPower = horizontal_power;
+-
+-    if (ACTIVE_TUTORIAL) {
+-        g_Ball.Hit_HorizontalPower = g_Practice.practice_hitHorizontalPower;
+-    }
++    updateBuntHorizontalPower();
+ }
+ 
+ // .text:0x00010470 size:0x40C mapped:0x8064f504
+@@ -1543,31 +1597,5 @@
+ 
+ // UNUSED .text:0x000102C8 size:0x1A8 mapped:0x8064f35c
+ void starHitSetting_unused(void) {
+-    E(u8, CAPTAIN_STAR_TYPE) starType = (s8)g_Batter.captainStarSwingActivated;
+-    g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = false;
+-    g_Ball.currentStarSwing2 = g_Ball.currentStarSwing = starType;
+-    if (starType == CAPTAIN_STAR_TYPE_DK || starType == CAPTAIN_STAR_TYPE_DIDDY) {
+-        g_Ball.matchFramesAndBallAngle.bananaHitStartFrame =
+-            g_Ball.hangtimeOfHit * g_hitFloats.DKStarHangtimePercentStart;
+-        g_Ball.matchFramesAndBallAngle.bananaHitEndFrame = g_Ball.hangtimeOfHit * g_hitFloats.DKStarHangtimePercentEnd;
+-        g_Ball.directionOfBananaHit = g_Batter.batterHand;
+-    }
+-
+-    else if (starType == CAPTAIN_STAR_TYPE_WARIO || starType == CAPTAIN_STAR_TYPE_WALUIGI) {
+-        g_Ball.warioWaluStarHitDirection = RandomInt_Game(2);
+-        g_Ball.unused_garlicHitRelated.x = 0.f;
+-        g_Ball.matchFramesAndBallAngle.garlicHitFramesUntilHitGroundForSplit =
+-            g_hitShorts.framesBeforeGroundWhenGarlicSplits;
+-    }
+-
+-    else if (starType == CAPTAIN_STAR_TYPE_BOWSER || starType == CAPTAIN_STAR_TYPE_BOWSERJR) {
+-        g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = true;
+-        g_Ball.hardHitIndicator = true;
+-        g_Ball.ballEnergy = g_Ball.Hit_HorizontalPower * g_hitFloats.bulletStarEnergyMultiplier;
+-
+-    }
+-
+-    else if (starType == CAPTAIN_STAR_TYPE_PEACH || starType == CAPTAIN_STAR_TYPE_DAISY) {
+-        g_Ball.autoFielderAvoidDropSpotForPeachesStarHit = true;
+-    }
+-}
++    applyCaptainStarHit(g_Batter.captainStarSwingActivated);
++}

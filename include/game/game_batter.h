@@ -5,6 +5,16 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 
+extern s16 lbl_3_data_51CC[2][5][5][2];
+extern s16 lbl_3_data_5294[2][5][5][2];
+extern s16 lbl_3_data_535C[12][5][2];
+extern s16 lbl_3_data_544C[3][5][2];
+extern s16 lbl_3_data_54EC[2][3];
+extern s16 lbl_3_data_54F8[2][2];
+extern u8 lbl_3_data_5500[3][2][2][5][5];
+extern u8 lbl_3_data_562C[3][2][2][5][5];
+extern u8 lbl_3_data_5758[5][5];
+
 // probably in data
 extern f32 lbl_3_data_4C88[3];
 

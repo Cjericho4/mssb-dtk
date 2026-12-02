@@ -8,6 +8,7 @@
 #include "game/rep_1188.h"
 #include "game/rep_8C8.h"
 #include "game/rep_1F58.h"
+#include "game/gap_9CD90.h"
 #include "musyx/musyx.h"
 
 int lbl_3_bss_34;
@@ -23,9 +24,62 @@ int lbl_3_bss_34;
 // UNUSED .text:0x000108F8 size:0x188 mapped:0x8064f98c
 static void calculateBuntVerticalAngle_unused(void);
 
+static inline void updateBatterBeforeSwing(void) {
+    f32* p = lbl_3_data_4C88;
+
+    if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE) {
+        if (g_Batter.swingInd) {
+            g_Batter.chargeStatus = CHARGE_SWING_STAGE_SWING;
+        } else {
+            if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_CHARGEUP) {
+
+                g_Batter.chargeFrames++;
+                g_Batter.chargeDown = 0.f;
+                if (g_Batter.chargeFrames >= g_Batter.frameFullyCharged) {
+                    if (g_Batter.chargeFrames <= g_Batter.frameChargeDownBegins) {
+                        g_Batter.chargeDown = 1.f;
+                    } else {
+                        int d1 = (g_Batter.chargeFrames - g_Batter.frameChargeDownBegins);
+                        if (d1 > g_hitShorts.frameChargeDownEnds) {
+                            g_Batter.chargeDown = 0.f;
+                        } else {
+                            int d2 = g_hitShorts.frameChargeDownEnds - g_Batter.frameChargeDownBegins;
+
+                            g_Batter.chargeDown = 1.f - (f32)d1 / (f32)(d2);
+                            if (g_Batter.chargeDown < 0.f) {
+                                g_Batter.chargeDown = 0.f;
+                            }
+                        }
+                    }
+                    g_Batter.isFullyCharged = true;
+                }
+
+                if (g_Pitcher.pitcherActionState >= 4) {
+                    g_Batter.chargeStatus = CHARGE_SWING_STAGE_RELEASE;
+                }
+            }
+            g_Batter.chargeUp = (f32)g_Batter.chargeFrames / (f32)g_Batter.frameFullyCharged;
+            if (g_Batter.chargeUp > 1.f) {
+                g_Batter.chargeUp = 1.f;
+            }
+        }
+    }
+    if (g_Batter.missedBuntStatus == 1) {
+        g_Batter.missedBuntStatus = 2;
+    }
+
+    g_Batter.batPosition.x = g_Batter.batPosition2.x - p[2];
+    g_Batter.batPosition.y = g_Batter.batPosition2.y;
+    g_Batter.batPosition.z = g_Batter.batPosition2.z;
+    if (g_Batter.buntStatus) {
+        ifBunt();
+    } else {
+        ifSwing();
+    }
+}
+
 // .text:0x00014858 size:0x35C mapped:0x806538ec
 void atBat_batter(void) {
-    f32* p;
     if (minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(
             g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID])) {
         g_Batter.aiControlledInd = false;
@@ -53,7 +107,7 @@ void atBat_batter(void) {
         } else {
             batterHumanControlled();
         }
-        batterPreSwing_unused();
+        updateBatterBeforeSwing();
         g_Runners[0].position.x = g_Batter.batterPos.x;
         g_Runners[0].position.z = g_Batter.batterPos.z;
     }
@@ -477,57 +531,7 @@ void batterInBoxMovement(void) {
 
 // UNUSED .text:0x0001379C size:0x204 mapped:0x80652830
 void batterPreSwing_unused(void) {
-    f32* p = lbl_3_data_4C88;
-
-    if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE) {
-        if (g_Batter.swingInd) {
-            g_Batter.chargeStatus = CHARGE_SWING_STAGE_SWING;
-        } else {
-            if (g_Batter.chargeStatus == CHARGE_SWING_STAGE_CHARGEUP) {
-
-                g_Batter.chargeFrames++;
-                g_Batter.chargeDown = 0.f;
-                if (g_Batter.chargeFrames >= g_Batter.frameFullyCharged) {
-                    if (g_Batter.chargeFrames <= g_Batter.frameChargeDownBegins) {
-                        g_Batter.chargeDown = 1.f;
-                    } else {
-                        int d1 = (g_Batter.chargeFrames - g_Batter.frameChargeDownBegins);
-                        if (d1 > g_hitShorts.frameChargeDownEnds) {
-                            g_Batter.chargeDown = 0.f;
-                        } else {
-                            int d2 = g_hitShorts.frameChargeDownEnds - g_Batter.frameChargeDownBegins;
-
-                            g_Batter.chargeDown = 1.f - (f32)d1 / (f32)(d2);
-                            if (g_Batter.chargeDown < 0.f) {
-                                g_Batter.chargeDown = 0.f;
-                            }
-                        }
-                    }
-                    g_Batter.isFullyCharged = true;
-                }
-
-                if (g_Pitcher.pitcherActionState >= 4) {
-                    g_Batter.chargeStatus = CHARGE_SWING_STAGE_RELEASE;
-                }
-            }
-            g_Batter.chargeUp = (f32)g_Batter.chargeFrames / (f32)g_Batter.frameFullyCharged;
-            if (g_Batter.chargeUp > 1.f) {
-                g_Batter.chargeUp = 1.f;
-            }
-        }
-    }
-    if (g_Batter.missedBuntStatus == 1) {
-        g_Batter.missedBuntStatus = 2;
-    }
-
-    g_Batter.batPosition.x = g_Batter.batPosition2.x - p[2];
-    g_Batter.batPosition.y = g_Batter.batPosition2.y;
-    g_Batter.batPosition.z = g_Batter.batPosition2.z;
-    if (g_Batter.buntStatus) {
-        ifBunt();
-    } else {
-        ifSwing();
-    }
+    updateBatterBeforeSwing();
 }
 
 // UNUSED .text:0x00013614 size:0x188 mapped:0x806526a8
@@ -1034,6 +1038,146 @@ void calculateBallHorizontalAngleHit(void) {
 
 // .text:0x00011468 size:0x734 mapped:0x806504fc
 void calculateVerticalAngle(void) {
+    s32 lower, upper, angle, i, category, sound;
+    InputStruct* inputs = &g_Controls[g_GameLogic.teams[g_GameLogic.teamBatting]];
+    s32 swing = g_Batter.hitGeneralType;
+    s32 forcedRange = 0;
+    s32 direction = 0;
+    s32 trajectory, mask;
+    u8 weights[5];
+
+    if (ACTIVE_TUTORIAL) {
+        inputs = &g_Practice.inputs[g_GameLogic.teamBatting];
+    } else if (minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(
+                   g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID])) {
+        inputs = &g_Minigame._1D7C[g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID]];
+    } else if (g_d_GameSettings.minigamesEnabled) {
+        inputs = &g_Controls[g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID]];
+    }
+
+    if (g_Batter.captainStarSwingActivated) {
+        lower = lbl_3_data_535C[g_Batter.captainStarSwingActivated - 1][g_Batter.contactType][0];
+        upper = lbl_3_data_535C[g_Batter.captainStarSwingActivated - 1][g_Batter.contactType][1];
+    } else if (g_Batter.moonShotInd) {
+        lower = lbl_3_data_51CC[1][g_Batter.contactType][2][0];
+        upper = lbl_3_data_51CC[1][g_Batter.contactType][2][1];
+    } else if (g_Batter.nonCaptainStarSwingActivated) {
+        lower = lbl_3_data_544C[g_Batter.nonCaptainStarSwingActivated - 1][g_Batter.contactType][0];
+        upper = lbl_3_data_544C[g_Batter.nonCaptainStarSwingActivated - 1][g_Batter.contactType][1];
+    } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
+        s32 choice = 0;
+        if (inputs->buttonInput & INPUT_BUTTON_UP) choice = 2;
+        else if (inputs->buttonInput & INPUT_BUTTON_DOWN) choice = 1;
+        if (g_Batter.contactType >= HIT_CONTACT_TYPE_RIGHT_NICE && g_Batter.contactType <= HIT_CONTACT_TYPE_LEFT_NICE) {
+            angle = lbl_3_data_54EC[0][choice];
+        } else {
+            angle = lbl_3_data_54EC[1][choice];
+        }
+        goto setAngle;
+    } else {
+        if (!g_Batter.aiControlledInd) {
+            if (inputs->buttonInput & INPUT_BUTTON_UP) direction = 1;
+            else if (inputs->buttonInput & INPUT_BUTTON_DOWN) direction = 2;
+        } else if (g_AiLogic.batterAIUpDownInput == 0) {
+            direction = 2;
+        } else if (g_AiLogic.batterAIUpDownInput == 2) {
+            direction = 1;
+        }
+
+        trajectory = g_Batter.trajectoryHighLow;
+        if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
+            for (i = 0; i < 5; i++) {
+                weights[i] = lbl_3_data_5758[g_Batter.contactType][i];
+            }
+        } else {
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+                for (i = 0; i < 5; i++) {
+                    weights[i] = lbl_3_data_562C[trajectory][swing][g_Batter.easyBatting][g_Batter.contactType][i];
+                }
+            } else {
+                for (i = 0; i < 5; i++) {
+                    weights[i] = lbl_3_data_5500[trajectory][swing][g_Batter.easyBatting][g_Batter.contactType][i];
+                }
+            }
+            mask = lbl_3_data_5B34[g_Batter.hitType][3 - g_Batter.easyBatting];
+            sound = lbl_3_data_5B34[g_Batter.hitType][4];
+            if ((u32)mask & 0x0F000000) {
+                forcedRange = 1;
+                if (((u32)mask & 0x0F000000) == 0x02000000) {
+                    if (direction == 2) {
+                        forcedRange = 0;
+                        sound = 2;
+                    }
+                } else if (((u32)mask & 0x0F000000) == 0x03000000) {
+                    if (direction == 1) {
+                        forcedRange = 0;
+                        sound = 2;
+                    }
+                }
+            } else if (mask & 0xF) {
+                forcedRange = 2;
+                if ((mask & 0xF) == 2) {
+                    if (direction == 2) {
+                        forcedRange = 0;
+                        sound = 2;
+                    }
+                } else if ((mask & 0xF) == 3) {
+                    if (direction == 1) {
+                        forcedRange = 0;
+                        sound = 2;
+                    }
+                }
+            }
+            if (sound == 1) g_UnkSound_32718._08 = 2;
+            else if (sound == 2) g_UnkSound_32718._08 = 3;
+            if (!forcedRange) {
+                for (i = 0; i < 5; i++) {
+                    if (!(mask & (0xf << (6 - (i + 1))))) weights[i] = 0;
+                }
+                if (direction == 2) {
+                    weights[4] += weights[0];
+                    weights[0] = 0;
+                } else if (direction == 1) {
+                    weights[0] += weights[3] + weights[4];
+                    weights[3] = weights[4] = 0;
+                }
+            }
+        }
+        if (forcedRange) {
+            lower = lbl_3_data_54F8[forcedRange - 1][0];
+            upper = lbl_3_data_54F8[forcedRange - 1][1];
+        } else {
+            category = fn_3_9E5A0(weights, 5);
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+                lower = lbl_3_data_5294[swing][g_Batter.contactType][category][0];
+                upper = lbl_3_data_5294[swing][g_Batter.contactType][category][1];
+            } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
+                lower = lbl_3_data_5488[g_Batter.contactType][category][0];
+                upper = lbl_3_data_5488[g_Batter.contactType][category][1];
+            } else {
+                lower = lbl_3_data_51CC[swing][g_Batter.contactType][category][0];
+                upper = lbl_3_data_51CC[swing][g_Batter.contactType][category][1];
+            }
+        }
+    }
+    angle = lower + g_Ball.StaticRandomInt1 % (upper - lower);
+
+setAngle:
+    if (ACTIVE_TUTORIAL) {
+        g_Ball.Hit_VerticalAngle = g_Practice.practice_hitVerticalAngle;
+    } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE ||
+               g_Practice.practiceType_2 != PRACTICE_TYPE_FIELDING) {
+        g_Ball.Hit_VerticalAngle = angle;
+    }
+    if (g_Ball.Hit_VerticalAngle > SANG_ANG_90) {
+        g_Ball.Hit_VerticalAngle = SANG_ANG_180 - g_Ball.Hit_VerticalAngle;
+        g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(g_Ball.Hit_HorizontalAngle + SANG_ANG_180);
+    } else if (g_Ball.Hit_VerticalAngle < -SANG_ANG_90) {
+        g_Ball.Hit_VerticalAngle += SANG_ANG_360;
+        g_Ball.Hit_HorizontalAngle = fn_3_9FE6C_normalizeAngle(g_Ball.Hit_HorizontalAngle + SANG_ANG_180);
+    } else if (g_Ball.Hit_VerticalAngle < 0) {
+        g_Ball.Hit_VerticalAngle += SANG_ANG_360;
+    }
 }
 
 // .text:0x00010D00 size:0x768 mapped:0x8064fd94
