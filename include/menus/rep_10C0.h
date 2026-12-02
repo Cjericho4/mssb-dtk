@@ -190,7 +190,8 @@ typedef struct Rep10C0State {
     u8 facingReaction; /* 0x1978F1 set from actor variant, state, and relative heading */
     u8 _pad1978F2;
     u8 unk1978F3;
-    u8 _pad1978F4[2];
+    u8 unk1978F4;
+    u8 _pad1978F5;
     u8 unk_0x1978F6;
     u8 _pad1978F7[4];
     u8 displayMode; /* 0x1978FB */
