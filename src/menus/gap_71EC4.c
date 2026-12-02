@@ -335,8 +335,25 @@ s32 fn_2_73B94(s32 value) {
 }
 
 // .text:0x00073BF0 size:0xCC
-void fn_2_73BF0(void) {
-    return;
+/* Choose the transition frame when moving between the seven menu entries. */
+s32 fn_2_73BF0(s32 value) {
+    extern s32 lbl_2_bss_A840;
+    s32 frame;
+
+    if (lbl_2_bss_A840 == 0 && value == 6) {
+        if (lbl_8034E9A0.unk4752) frame = 54;
+        else frame = 54;
+    } else if (lbl_2_bss_A840 == 6 && value == 0) {
+        if (lbl_8034E9A0.unk4752) frame = 8;
+        else frame = 0;
+    } else if (lbl_2_bss_A840 <= value) {
+        if (lbl_8034E9A0.unk4752) frame = 23;
+        else frame = 15;
+    } else if (lbl_2_bss_A840 > value) {
+        if (lbl_8034E9A0.unk4752) frame = 38;
+        else frame = 30;
+    }
+    return frame;
 }
 
 // .text:0x00073CBC size:0x240
@@ -1055,8 +1072,14 @@ void fn_2_79634(s32 unused, s32 index) {
 }
 
 // .text:0x00079688 size:0xDC
-void fn_2_79688(void) {
-    return;
+void fn_2_79688(struct DrawingSceneStruct* scene, s32 side) {
+    s32 slot;
+    if (lbl_803C66B0.flags[side]) return;
+    for (slot = 0; slot < 9; slot++) {
+        lbl_80371C30[side * 9 + (scene->unkIndex + 0x46 + slot)].obj->field_0x68 = 4;
+    }
+    lineupSidePane(scene, side, 0x95)->field_0x5C = 10 << 16;
+    lineupSidePane(scene, side, 0x95)->field_0x68 = 1;
 }
 
 // .text:0x00079764 size:0x1CC
