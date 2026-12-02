@@ -26,6 +26,86 @@ void fn_3_35F0(void) {
     }
 }
 
+#include "C3/actor.h"
+#include "C3/unktypes.h"
+#include <stdarg.h>
+s32 fn_800B7D3C(s32 mode, Vec* corners, Mtx transform);
+void DOVARender(void*, Mtx, u8, va_list*);
+typedef struct Gap800B117CCulledDisplay {
+    u8 _pad0[0x18];
+    Mtx model;
+    u8 _pad48[0xC];
+    f32 x0, x1, y0, y1, z0, z1;
+} Gap800B117CCulledDisplay;
+typedef struct Gap800B117CSceneLayout {
+    ActLayout header;
+    ActBoneLayout bones[1];
+} Gap800B117CSceneLayout;
+typedef struct Gap800B117CSceneModel {
+    u8 _pad0[8];
+    Mtx world;
+    Mtx view;
+    Gap800B117CSceneLayout* layout;
+} Gap800B117CSceneModel;
+struct Rep1C0SceneModel {
+    Gap800B117CSceneModel scene;
+    s32 visibilityMode; /* 0x6C */
+};
+void fn_3_3638(struct Rep1C0SceneModel* model) {
+    Vec corners[8];
+    Mtx transform;
+    MtxPtr world = model->scene.world;
+    MtxPtr view = model->scene.view;
+    s32 i;
+    Gap800B117CSceneLayout* layout = model->scene.layout;
+    Gap800B117CCulledDisplay* display;
+    ActGeoPalette* palette = layout->header.geoPalettePtr;
+
+    for (i = 0; i < layout->header.totalBones; ++i) {
+        ActBoneLayout* bone = &layout->bones[i];
+        if (bone->geoFileID != 0xFFFF) {
+            display = (Gap800B117CCulledDisplay*)palette->descriptorArray[bone->geoFileID].layout;
+            CTRLBuildMatrix(&bone->orientationCtrl->control, display->model);
+            PSMTXConcat(world, display->model, display->model);
+            PSMTXConcat(view, display->model, transform);
+            corners[0].x = display->x1;
+            corners[0].y = display->y1;
+            corners[0].z = display->z0;
+            corners[1].x = display->x0;
+            corners[1].y = display->y1;
+            corners[1].z = display->z0;
+            corners[2].x = display->x0;
+            corners[2].y = display->y1;
+            corners[2].z = display->z1;
+            corners[3].x = display->x1;
+            corners[3].y = display->y1;
+            corners[3].z = display->z1;
+            corners[4].x = display->x1;
+            corners[4].y = display->y0;
+            corners[4].z = display->z0;
+            corners[5].x = display->x0;
+            corners[5].y = display->y0;
+            corners[5].z = display->z0;
+            corners[6].x = display->x0;
+            corners[6].y = display->y0;
+            corners[6].z = display->z1;
+            corners[7].x = display->x1;
+            corners[7].y = display->y0;
+            corners[7].z = display->z1;
+            if (fn_800B7D3C(model->visibilityMode, corners, transform)) {
+                if (bone->pad16 & 1) GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
+                else GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+                switch (bone->pad16 & 6) {
+                case 2: GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR); break;
+                case 4: GXSetBlendMode(GX_BM_BLEND, GX_BL_DSTCOL, GX_BL_ZERO, GX_LO_CLEAR); break;
+                default: GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR); break;
+                }
+                DOVARender(display, view, 0, NULL);
+            }
+        }
+    }
+}
+
 // .text:0x00003818 size:0xD0 mapped:0x806428AC
 void fn_3_3818(void) {
     s32 i;
