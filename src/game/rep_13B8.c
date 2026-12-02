@@ -780,7 +780,49 @@ void fn_3_82F80(s32 idx, s16* outBack, s16* outFwd) {
 
 // .text:0x0008307C size:0x370 mapped:0x806C2110
 void fn_3_8307C(s32 idx) {
-    return;
+    InMemRunnerType* r = &g_Runners[idx];
+    s32 current, next;
+    f32 dx, dz, x2, z2, back, forward;
+
+    if (r->runningToDugoutInd == 1 && r->runningToDugoutStage) {
+        return;
+    }
+    if (g_Pitcher.pitcherActionState == 6) {
+        return;
+    }
+    current = (s32)r->fractionalBasesRan;
+    next = (current + 1) % 4;
+    r->currentBaseCoordinates.y = 0.0f;
+    r->nextBaseCoordinates.y = 0.0f;
+    if (g_GameLogic.secondaryGameMode == 6) {
+        r->currentBaseCoordinates.x = lbl_3_data_4A34[current].x;
+        r->currentBaseCoordinates.z = lbl_3_data_4A34[current].z;
+    } else if (current + 1 == 1) {
+        r->currentBaseCoordinates.x = g_Batter.batterPos.x;
+        r->currentBaseCoordinates.z = g_Batter.batterPos.z;
+    } else {
+        r->currentBaseCoordinates.x = lbl_3_data_4A34[current].x;
+        r->currentBaseCoordinates.z = lbl_3_data_4A34[current].z;
+    }
+    r->nextBaseCoordinates.x = lbl_3_data_4A34[next].x;
+    r->nextBaseCoordinates.z = lbl_3_data_4A34[next].z;
+    dx = r->currentBaseCoordinates.x - r->position.x;
+    dz = r->currentBaseCoordinates.z - r->position.z;
+    x2 = dx * dx;
+    z2 = dz * dz;
+    back = dolsqrtf2(x2 + z2);
+    dx = r->nextBaseCoordinates.x - r->position.x;
+    dz = r->nextBaseCoordinates.z - r->position.z;
+    x2 = dx * dx;
+    z2 = dz * dz;
+    forward = dolsqrtf2(x2 + z2);
+    r->calculatedLengthOfCurrentBaseline = back + forward;
+    r->fractionOfCalculatedBaselineRan = back / (back + forward);
+    r->distToCurrentBase = back;
+    r->distToNextBase = forward;
+    r->currentBase = current;
+    r->nextBase = next;
+    fn_3_82F80(idx, &r->framesToPreviousBase, &r->framesToNextBase);
 }
 
 // .text:0x000833EC size:0x1C4 mapped:0x806C2480

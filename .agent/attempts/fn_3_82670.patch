@@ -1,0 +1,249 @@
+--- a/src/game/rep_13B8.c
++++ b/src/game/rep_13B8.c
+@@ -1,4 +1,6 @@
+ #include "game/rep_13B8.h"
++#include "game/m_sound.h"
++#include "game/substitution_state.h"
+ #include "stl/math.h"
+ #include "game/gap_1658F0.h"
+ #include "game/rep_AC8.h"
+@@ -91,6 +93,9 @@
+ typedef struct {
+     u8 _pad0[0x1C];
+     f32 runnerVelocityScale;
++    u8 _pad20[0x20];
++    f32 speedPerPoint;
++    f32 maxSpeedMultiplier;
+ } RunnerSpeedData;
+ extern RunnerSpeedData lbl_3_data_218BC;
+ 
+@@ -719,9 +724,228 @@
+     }
+ }
+ 
++extern f32 lbl_3_data_2191C[];
++extern f32 lbl_3_data_4B88[];
++
+ // .text:0x00082670 size:0x910 mapped:0x806C1704
+ void fn_3_82670(s32 idx) {
+-    return;
++    InMemRunnerType* r = &g_Runners[idx];
++    s32 previousTurn = r->turnaroundCode;
++    s32 capDirection, fixed;
++    f32 cap, inverseLength, multiplier;
++
++    if (lbl_3_common_bss_34C90.field_0x1D5) {
++        return;
++    }
++    r->groundVelocity[3] = r->groundVelocity[2];
++    r->groundVelocity[2] = r->groundVelocity[1];
++    r->groundVelocity[1] = r->groundVelocity[0];
++    if (g_GameLogic.secondaryGameMode != 6) {
++        if (idx == 0 && r->delayBeforeStartingToRun > g_Ball.framesSinceHit) {
++            return;
++        }
++        if (r->batterStayInBattersBoxReason == 3) {
++            r->acceleration = 0.0f;
++            return;
++        }
++    }
++    if (r->actionCode) {
++        fn_3_823B4(idx);
++        goto updateDistance;
++    }
++    if (r->overRun1BStage && fn_3_81EAC(idx)) {
++        return;
++    }
++    if (r->overrunBaseStage && fn_3_81BC8(idx)) {
++        return;
++    }
++    if (r->leadOffStatus == 1) {
++        if (r->leadoffDurationFrames < 0x7FFE) {
++            r->leadoffDurationFrames++;
++        } else {
++            r->leadoffDurationFrames = 0x7FFF;
++        }
++        if (r->leadOffTotalFrameCountDown <= 0) {
++            r->leadOffStatus = 2;
++            r->percentRanPerFrame_slideAdj = 0.0f;
++        } else {
++            multiplier = r->leadoffDistancePercent + r->slidingAdjustment_backwards;
++            multiplier -= r->percentTowardsNextBase;
++            multiplier /= r->leadOffTotalFrameCountDown;
++            r->percentRanPerFrame_slideAdj = multiplier;
++            r->percentTowardsNextBase += multiplier;
++            r->fractionalBasesRan = r->startingBase_baseAchieved + r->percentTowardsNextBase;
++            r->leadOffTotalFrameCountDown--;
++        }
++        goto updateBase;
++    }
++    if (r->slideHomeFrames_CountDown) {
++        return;
++    }
++    if (r->fractionalBasesRan >= 4.0f) {
++        return;
++    }
++    r->acceleration = 0.0f;
++    r->turnaroundCode = 0;
++    if (r->framesSinceLastDirectionChange < 0x7FFE) {
++        r->framesSinceLastDirectionChange++;
++    } else {
++        r->framesSinceLastDirectionChange = 0x7FFF;
++    }
++    if (r->nextDirectionBeingProcessed == 1) {
++        if (r->runningDirectionCode == 3) {
++            r->acceleration = r->baseAccelerationWhileChaingingDirection * r->accelerationStaminaEffectWhileChangingDirection;
++        } else {
++            r->acceleration = r->baseAcceleration * r->accelerationStaminaEffect;
++        }
++    } else if (r->nextDirectionBeingProcessed == 2) {
++        if (r->runningDirectionCode == 1) {
++            r->acceleration = -(r->baseAccelerationWhileChaingingDirection * r->accelerationStaminaEffectWhileChangingDirection);
++        } else if (r->runningDirectionCode == 3) {
++            r->acceleration = r->baseAccelerationWhileChaingingDirection * r->accelerationStaminaEffectWhileChangingDirection;
++        } else if (r->runningDirectionCode == 2) {
++            r->groundVelocity[0] = 0.0f;
++        }
++    } else if (r->nextDirectionBeingProcessed == 3) {
++        if (r->runningDirectionCode == 1) {
++            r->acceleration = -(r->baseAccelerationWhileChaingingDirection * r->accelerationStaminaEffectWhileChangingDirection);
++        } else {
++            r->acceleration = -(r->baseAcceleration * r->accelerationStaminaEffect);
++        }
++    } else {
++        if (r->runningDirectionCode == 1) {
++            r->acceleration = r->baseAcceleration * r->accelerationStaminaEffect;
++        } else if (r->runningDirectionCode == 3) {
++            r->acceleration = -(r->baseAcceleration * r->accelerationStaminaEffect);
++        } else if (r->runningDirectionCode == 2) {
++            r->groundVelocity[0] = 0.0f;
++        }
++    }
++    if (g_GameLogic.secondaryGameMode == 6) {
++        multiplier = lbl_3_data_218BC.speedPerPoint * g_Minigame.miniGameCurrentPoints[r->miniGamePlayerNum] + 1.0f;
++        if (multiplier > lbl_3_data_218BC.maxSpeedMultiplier) {
++            multiplier = lbl_3_data_218BC.maxSpeedMultiplier;
++        }
++        if (g_Minigame.playerIDWithPowerup[0] == idx) {
++            multiplier *= lbl_3_data_2191C[1];
++        }
++        cap = multiplier * (r->maximumBaseVelocity * r->staminaMult);
++    } else if (r->stealingStatus) {
++        cap = lbl_3_data_4B88[1] * (r->maximumBaseVelocity * r->staminaMult);
++    } else {
++        cap = lbl_3_data_4B88[0] * (r->maximumBaseVelocity * r->staminaMult);
++    }
++    capDirection = 0;
++    r->groundVelocity[0] += r->acceleration;
++    if (r->groundVelocity[0] > cap) {
++        r->groundVelocity[0] = cap;
++        capDirection = 1;
++    }
++    if (r->groundVelocity[0] < -cap) {
++        r->groundVelocity[0] = -cap;
++        capDirection = -1;
++    }
++    if (capDirection) {
++        if (r->newButtonThisFrame_forMashPurposes) {
++            r->framesSinceLastMash = r->FramesUntilNotSprinting;
++            r->mashPercent += r->percentAddedPerMash;
++            if (r->mashPercent > 1.0f) {
++                r->mashPercent = 1.0f;
++            }
++        } else if (r->framesSinceLastMash) {
++            r->framesSinceLastMash--;
++        } else {
++            r->mashPercent -= r->stamina_MashPercentTakenAwayPerFrame;
++            if (r->mashPercent < 0.0f) {
++                r->mashPercent = 0.0f;
++            }
++        }
++        r->mashVeloAdjustment = r->mashPercent * r->maxMashVeloAdjustment;
++        if (capDirection == 1 && r->acceleration > 0.0f) {
++            r->groundVelocity[0] += r->mashVeloAdjustment;
++        } else if (r->acceleration < 0.0f) {
++            r->groundVelocity[0] -= r->mashVeloAdjustment;
++        }
++    } else {
++        r->mashPercent = 0.0f;
++        r->framesSinceLastMash = 0;
++    }
++    if (r->nextDirectionBeingProcessed == 1) {
++        if (r->groundVelocity[0] >= 0.0f) {
++            if (r->runningDirectionCode != 1) {
++                r->runnerDirectionCode_stored = r->runningDirectionCode;
++            }
++            r->runningDirectionCode = 1;
++            r->nextDirectionBeingProcessed = 0;
++            r->framesSinceLastDirectionChange = 0;
++            if (previousTurn == 2 || r->groundVelocity[1] < 0.0f || r->groundVelocity[2] < 0.0f || r->groundVelocity[3] < 0.0f) {
++                r->turningAroundInd = 1;
++                playSoundEffect(0x174);
++            } else {
++                r->turningAroundInd = 0;
++            }
++            r->leadOffStatus = 0;
++        } else {
++            r->turnaroundCode = 2;
++        }
++    } else if (r->nextDirectionBeingProcessed == 2) {
++        if ((r->runningDirectionCode == 1 && r->groundVelocity[0] < 0.0f) ||
++            (r->runningDirectionCode == 3 && r->groundVelocity[0] > 0.0f) || r->groundVelocity[0] == 0.0f) {
++            if (r->runningDirectionCode != 2) {
++                r->runningDirectionCode = 2;
++                r->framesSinceLastDirectionChange = 0;
++            }
++            r->nextDirectionBeingProcessed = 0;
++            r->groundVelocity[0] = 0.0f;
++            r->turningAroundInd = 0;
++        } else {
++            r->turnaroundCode = 1;
++        }
++    } else if (r->nextDirectionBeingProcessed == 3) {
++        if (r->groundVelocity[0] <= 0.0f) {
++            if (r->runningDirectionCode != 3) {
++                r->runnerDirectionCode_stored = r->runningDirectionCode;
++            }
++            r->runningDirectionCode = 3;
++            r->nextDirectionBeingProcessed = 0;
++            r->framesSinceLastDirectionChange = 0;
++            if (previousTurn == 2 || r->groundVelocity[1] > 0.0f || r->groundVelocity[2] > 0.0f || r->groundVelocity[3] > 0.0f) {
++                r->turningAroundInd = 1;
++                playSoundEffect(0x174);
++            } else {
++                r->turningAroundInd = 0;
++            }
++        } else {
++            r->turnaroundCode = 2;
++        }
++    }
++    if (r->runningDirectionCode == 1) {
++        r->baseRunningTowards = r->nextBase;
++    } else if (r->runningDirectionCode == 3) {
++        if (r->baseStandingOn >= 0 && r->startingBase_baseAchieved == r->baseStandingOn && r->tagUpInd == 2) {
++            r->baseRunningTowards = (r->currentBase + 3) & 3;
++        } else {
++            r->baseRunningTowards = r->currentBase;
++        }
++    }
++    inverseLength = 1.0f / r->calculatedLengthOfCurrentBaseline;
++    r->percentRanPerFrame_slideAdj = r->groundVelocity[0] * inverseLength;
++    r->velocityPercent_stamAdj = inverseLength * (r->maximumBaseVelocity * r->staminaMult);
++    r->accelerationPercent_stamAdj = inverseLength * (r->baseAcceleration * r->accelerationStaminaEffect);
++updateDistance:
++    if (r->percentRanPerFrame_slideAdj != 0.0f) {
++        multiplier = r->fractionalBasesRan + r->percentRanPerFrame_slideAdj;
++        fixed = (s32)(10000.0f * multiplier);
++        multiplier = fixed / 10000.0f;
++        r->fractionalBasesRan = multiplier;
++        r->percentTowardsNextBase = (fixed % 10000) / 10000.0f;
++    }
++updateBase:
++    r->percentFromCurrentBase_slideAdj = r->percentTowardsNextBase - r->slidingAdjustment_backwards;
++    r->percentTowardsNextBase_slideAdj = 1.0f - r->percentTowardsNextBase - r->slidingAdjustment_forwards;
++    if (r->overRun1BStage) {
++        fn_3_81EAC(idx);
++    }
+ }
+ 
+ // .text:0x00082F80 size:0xFC mapped:0x806C2014
