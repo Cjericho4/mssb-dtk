@@ -215,7 +215,7 @@ void fn_3_B8574(void) {
 /**
  * @address 000B85A8
  */
-u32 fn_3_B85A8(s32 index, u32* outPtr) {
+u32 fn_3_B85A8(s32 index, u32** outIDs) {
     /* Anchoring: slwi for index happens before the addi for the global base. 
        We use element 0 of the global array. */
     UnknownStruct_350E4* bss = &lbl_3_common_bss_350E4[0];
@@ -227,7 +227,7 @@ u32 fn_3_B85A8(s32 index, u32* outPtr) {
      * slwi r3, r3, 2     -> Multiply loaded u16 by 4
      * add r3, r6, r3     -> Offset unk44 by that value
      */
-    *outPtr = (u32)&bss->unk44[bss->unk40[index]];
+    *outIDs = &bss->unk44[bss->unk40[index]];
 
     /* * Matches:
      * lwz r3, 0x3c(r7)   -> Load pointer unk3C
@@ -238,14 +238,14 @@ u32 fn_3_B85A8(s32 index, u32* outPtr) {
 
 // .text:0x000B85DC size:0x7C mapped:0x806F7670
 
-void fn_3_B85DC(s32 index, void* dest, void* src2, void* src) {
+void fn_3_B85DC(s32 index, Vec* min, Vec* max) {
     UnknownStruct_350E4* base = &lbl_3_common_bss_350E4[0];
     u32 offset1 = index * 0x18;
     u32 offset2 = (index << 1) + 1;
     offset2 *= 0x0C;
     
-    memcpy(dest, (u8*)base->unk48 + offset1, 0x0C);
-    memcpy(src2, (u8*)base->unk48 + offset2, 0x0C);
+    memcpy(min, (u8*)base->unk48 + offset1, sizeof(*min));
+    memcpy(max, (u8*)base->unk48 + offset2, sizeof(*max));
 }
 
 // .text:0x000B8658 size:0x24 mapped:0x806F76EC
