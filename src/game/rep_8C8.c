@@ -6,6 +6,15 @@
 #include "game/gap_AC9F8.h"
 #include "game/gap_E587C.h"
 
+extern u8 lbl_3_data_193C[8];
+extern u8 lbl_3_data_1944[3][4][6];
+extern u8 lbl_3_data_198C[4][5][2];
+extern u8 lbl_3_data_19B4[4][4];
+extern u8 lbl_3_data_1A14[4][3];
+extern u8 lbl_3_data_1A20[4];
+extern u8 lbl_3_data_1C08[][2];
+extern u8 lbl_3_data_1C0C[];
+extern u8 lbl_3_data_1C10[][4];
 extern u8 lbl_3_data_1B50[4][2][9];
 extern u8 lbl_3_data_1B98[4][4];
 extern u8 lbl_3_data_1BA8[4];
@@ -43,44 +52,59 @@ extern u8 lbl_3_data_1A3C[4];
 extern u8 lbl_3_data_1ABC[2][4][4];
 
 // .text:0x0001E4B8 size:0x26C mapped:0x8065D54C
-void fn_3_1E4B8(void) {
-    s32 difficulty;
-    s32 pitch;
-    s32 runner;
-    f32 chance;
-    g_AiLogic.batterAIStealIndicator = 0;
-    if (RandomInt_Game(100) < lbl_3_data_1C90[difficulty = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamBattingInd_fieldingTeam]]) {
-        g_AiLogic.batterAIStealingStartFrame = lbl_3_data_4B90[2] - 1;
-    } else {
-        g_AiLogic.batterAIStealingStartFrame = lbl_3_data_4B90[3] - 1;
-    }
-    pitch = g_Pitcher.nPitchesThisAB;
-    if (pitch > 2) {
-        pitch = 2;
-    }
-    if (g_RunningLogic.basesOccupied & 0x100) {
-        if (g_RunningLogic.basesOccupied & 0x1000) {
-            return;
-        }
-        chance = lbl_3_data_1C98[1][difficulty][pitch][g_Runners[2].characterClass];
-        runner = 2;
-    } else if (g_RunningLogic.basesOccupied & 0x10) {
-        chance = lbl_3_data_1C98[1][difficulty][pitch][g_Runners[1].characterClass];
-        runner = 1;
-    } else {
-        return;
-    }
-    chance *= lbl_3_data_1D10[g_Batter.characterClass];
-    if (g_Strikes.balls == 3) {
-        chance *= lbl_3_data_1D10[4];
-    }
-    if (g_Runners[runner].speed >= 50) {
-        chance *= lbl_3_data_1D10[5] * ((g_Runners[runner].speed - 50) / 10) + 1.0f;
-    }
-    if (RandomInt_Game(100) < (s32)chance) {
-        g_AiLogic.batterAIStealIndicator = 1;
-    }
+#define CHOOSE_STEAL() do { \
+    s32 difficulty; \
+    s32 roll; \
+    s32 occupied; \
+    s32 pitch; \
+    s32 runner; \
+    f32 chance; \
+    g_AiLogic.batterAIStealIndicator = 0; \
+    roll = RandomInt_Game(100); \
+    difficulty = g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamBattingInd_fieldingTeam]; \
+    if (roll < lbl_3_data_1C90[difficulty]) { \
+        g_AiLogic.batterAIStealingStartFrame = lbl_3_data_4B90[2] - 1; \
+    } else { \
+        g_AiLogic.batterAIStealingStartFrame = lbl_3_data_4B90[3] - 1; \
+    } \
+    pitch = g_Pitcher.nPitchesThisAB; \
+    if (pitch > 2) { \
+        pitch = 2; \
+    } \
+    occupied = g_RunningLogic.basesOccupied; \
+    if (occupied & 0x100) { \
+        if (occupied & 0x1000) { \
+            return; \
+        } \
+        chance = lbl_3_data_1C98[1][difficulty][pitch][g_Runners[2].characterClass]; \
+        runner = 2; \
+    } else if (occupied & 0x10) { \
+        chance = lbl_3_data_1C98[1][difficulty][pitch][g_Runners[1].characterClass]; \
+        runner = 1; \
+    } else { \
+        return; \
+    } \
+    chance *= lbl_3_data_1D10[g_Batter.characterClass]; \
+    if (g_Strikes.balls == 3) { \
+        chance *= lbl_3_data_1D10[4]; \
+    } \
+    if (g_Runners[runner].speed >= 50) { \
+        chance *= lbl_3_data_1D10[5] * ((g_Runners[runner].speed - 50) / 10) + 1.0f; \
+    } \
+    if (RandomInt_Game(100) < (s32)chance) { \
+        g_AiLogic.batterAIStealIndicator = 1; \
+    } \
+} while (0)
+
+static inline void chooseSteal(void) {
+    CHOOSE_STEAL();
 }
+
+void fn_3_1E4B8(void) {
+    CHOOSE_STEAL();
+}
+
+#undef CHOOSE_STEAL
 
 // .text:0x0001E724 size:0xD0 mapped:0x8065D7B8
 static inline BOOL shouldShowStandardBunt(void) {
@@ -636,7 +660,7 @@ void fn_3_20064(void) {
 }
 
 // .text:0x00020188 size:0x9C mapped:0x8065F21C
-void fn_3_20188(void) {
+static inline void guessPitchType(void) {
     if (g_AiLogic.lastPitchType != 0xFF &&
         RandomInt_Game(100) < lbl_3_data_1AAC[g_AiLogic.aIBatterDifficulty]) {
         g_AiLogic.batterAIPitchGuessed = g_AiLogic.lastPitchType;
@@ -645,9 +669,121 @@ void fn_3_20188(void) {
     }
 }
 
+void fn_3_20188(void) {
+    guessPitchType();
+}
+
+static inline void resetBatterDecisions(AIStruct* ai, f32 zero) {
+    ai->batterAIBoxPosXVelo = zero;
+    ai->batterAIBoxPosZVelo = zero;
+    ai->batterAISwingInd = 0;
+    ai->someNotAISwingInd = 0;
+    ai->aISwingDecisionRelated_noSwingOverride = 0;
+    ai->aIBatterTrackingCode = 0;
+    ai->batterAISwingEarly1OrLate2 = 0;
+}
+
 // .text:0x00020224 size:0x83C mapped:0x8065F2B8
 void fn_3_20224(void) {
-    return;
+    s32 situation, phase, roll;
+    s32 bunting;
+    s32 low, high;
+    s32 offset;
+    if (!g_Batter.aiControlledInd) {
+        goto reset;
+    }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceType_2 != PRACTICE_TYPE_FREEPLAY) {
+        g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch = BAT_CONTACT_TYPE_SLAP;
+        g_AiLogic.batterAIInd9PrincessStarHit = 1;
+        g_AiLogic.batterAIInd10_relatedToBoxPosPrePitch = 3;
+        goto reset;
+    }
+    g_AiLogic.aIBatterDifficulty = lbl_3_data_193C[g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.homeTeamBattingInd_fieldingTeam]];
+    g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch = BAT_CONTACT_TYPE_SLAP;
+    if (!g_d_GameSettings.minigamesEnabled && !g_GameLogic.freeFieldingPracticeInd) {
+        if (g_AiLogic.batterAIABStrat < 0) {
+            g_AiLogic.batterAIABStrat = 0;
+            if (g_GameLogic.TeamStars[g_GameLogic.teamBatting]) {
+                situation = -1;
+                if (g_Scores.highscore >= g_Scores.threshold && g_Strikes.outs == 2 && g_Scores.unkA6 != 0) {
+                    situation = 0;
+                } else if ((g_RunningLogic.unk0 & 0x1000) || g_RunningLogic.unk10 >= 3) {
+                    situation = 1;
+                } else if (g_Scores.unkAC >= 2 && g_Scores.unkA6 <= 1 && !g_AiLogic.starRelated[g_GameLogic.homeTeamBattingInd_fieldingTeam]) {
+                    situation = 2;
+                }
+                if (situation >= 0 && RandomInt_Game(100) < lbl_3_data_1944[situation][g_AiLogic.aIBatterDifficulty][g_GameLogic.TeamStars[g_GameLogic.teamBatting]]) {
+                    g_AiLogic.batterAIABStrat = 1;
+                }
+            }
+        }
+        if (g_AiLogic.batterAIABStrat != 0) {
+            roll = RandomInt_Game(100);
+            if (g_Pitcher.nPitchesThisAB == 0) {
+                phase = 0;
+            } else if (g_Pitcher.nPitchesThisAB >= 6) {
+                phase = 4;
+            } else if (g_Strikes.strikes == 0) {
+                phase = 1;
+            } else if (g_Strikes.strikes == 1) {
+                phase = 2;
+            } else {
+                phase = 3;
+            }
+            if (roll < lbl_3_data_198C[g_AiLogic.aIBatterDifficulty][phase][0]) {
+                g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch = BAT_CONTACT_TYPE_STAR;
+            } else if (roll - lbl_3_data_198C[g_AiLogic.aIBatterDifficulty][phase][0] < lbl_3_data_198C[g_AiLogic.aIBatterDifficulty][phase][1]) {
+                g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch = BAT_CONTACT_TYPE_SLAP;
+            } else {
+                g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch = BAT_CONTACT_TYPE_BUNT;
+            }
+        }
+    }
+    if (g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch == BAT_CONTACT_TYPE_STAR) {
+        g_Batter.isStarSwing = 1;
+    } else {
+        g_Batter.isStarSwing = 0;
+    }
+    if (g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch == BAT_CONTACT_TYPE_SLAP) {
+        g_AiLogic._70 = 0;
+        if (RandomInt_Game(100) < lbl_3_data_19B4[g_Batter.characterClass][g_AiLogic.aIBatterDifficulty]) {
+            g_AiLogic.batterAIPotentialSwingTypeForCurrentPitch = BAT_CONTACT_TYPE_CHARGE;
+            if (g_AiLogic.lastPitchFramesUntilPitchGetsToBatter && RandomInt_Game(100) < lbl_3_data_19C4[g_AiLogic.aIBatterDifficulty]) {
+                g_AiLogic._70 = 1;
+            }
+        }
+    }
+    if (g_AiLogic.batterAIBuntPossibility) {
+        g_AiLogic.batterAIBuntPossibility = 0;
+        g_AiLogic.batterAIBuntInd = 0;
+        if (g_Scores.unkA6 <= 2 && g_Scores.unkAC >= 2 && g_Strikes.outs <= 1 &&
+            (g_RunningLogic.basesOccupied == 0x11 || g_RunningLogic.basesOccupied == 0x111) &&
+            RandomInt_Game(100) < lbl_3_data_1C10[g_Batter.characterClass][g_AiLogic.aIBatterDifficulty]) g_AiLogic.batterAIBuntInd = 1;
+    }
+    chooseSteal();
+    bunting = 0;
+    if (g_AiLogic.batterAIBuntInd == 1) {
+        bunting = 1;
+    }
+    low = lbl_3_data_1C08[bunting][0];
+    high = lbl_3_data_1C08[bunting][1];
+    offset = (s32)((high - low) * g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.homeTeamBattingInd_fieldingTeam]);
+    g_AiLogic.batterAIZPosition = offset + low;
+    low = lbl_3_data_1C0C[0];
+    high = lbl_3_data_1C0C[1];
+    offset = (s32)((high - low) * g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.homeTeamBattingInd_fieldingTeam]);
+    g_AiLogic.batterAIInd8_FrameBtwn10And16 = low + offset;
+    g_AiLogic.batterAIInd9PrincessStarHit = fn_3_9E5A0(lbl_3_data_1A14[g_Batter.characterClass], 3);
+    g_AiLogic.batterAIInd10_relatedToBoxPosPrePitch = 0;
+    if (RandomInt_Game(100) < lbl_3_data_1A20[g_AiLogic.aIBatterDifficulty]) {
+        g_AiLogic.batterAIInd10_relatedToBoxPosPrePitch = 3;
+    }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+        g_AiLogic.batterAIInd10_relatedToBoxPosPrePitch = 3;
+    }
+    guessPitchType();
+reset:
+    resetBatterDecisions(&g_AiLogic, 0.0f);
 }
 
 // .text:0x00020A60 size:0x50 mapped:0x8065FAF4
