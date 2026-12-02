@@ -998,7 +998,17 @@ void fn_2_45204(void) {
 
 // .text:0x00045354 size:0x194
 void fn_2_45354(void) {
-    return;
+    s32 i;
+    lbl_2_bss_1A824C->newStarCharacterCount = 0;
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        lbl_2_bss_1A824C->unk_0x197868[i] = -1;
+    }
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        if (lbl_2_bss_1A8248->signedResetFlags[1][i] == 1) {
+            lbl_2_bss_1A824C->unk_0x197868[lbl_2_bss_1A824C->newStarCharacterCount] = i;
+            lbl_2_bss_1A824C->newStarCharacterCount++;
+        }
+    }
 }
 
 // .text:0x000454E8 size:0x328
@@ -1057,7 +1067,15 @@ BOOL fn_2_45A84(void) {
 
 // .text:0x00045BA4 size:0x194
 void fn_2_45BA4(void) {
-    return;
+    s32 j;
+    s32 i;
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        Gap3C03CObj* obj = &lbl_2_bss_1A8248->gap3C03CObjects[i];
+        for (j = 0; j < 10; j++) {
+            obj->currentValues[j][0] = obj->previousValues[j][0];
+            obj->currentValues[j][1] = obj->previousValues[j][1];
+        }
+    }
 }
 
 // .text:0x00045D38 size:0x110
@@ -1071,7 +1089,15 @@ void fn_2_45D38(void) {
 
 // .text:0x00045E48 size:0x194
 void fn_2_45E48(void) {
-    return;
+    s32 j;
+    s32 i;
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        Gap3C03CObj* obj = &lbl_2_bss_1A8248->gap3C03CObjects[i];
+        for (j = 0; j < 10; j++) {
+            obj->previousValues[j][0] = obj->currentValues[j][0];
+            obj->previousValues[j][1] = obj->currentValues[j][1];
+        }
+    }
 }
 
 // .text:0x00045FDC size:0x110
