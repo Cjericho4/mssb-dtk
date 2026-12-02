@@ -2371,11 +2371,24 @@ typedef struct Fielder {
     /* 0x0D8 */ f32 unkD8;
     /* 0x0DC */ u8 _padDC[0xE8 - 0xDC];
     /* 0x0E8 */ f32 unkE8;
-    /* 0x0EC */ u8 _padEC[0xF4 - 0xEC];
+    /* 0x0EC */ union {
+        u8 _padEC[0xF4 - 0xEC];
+        struct {
+            f32 unkEC;
+            f32 unkF0;
+        };
+    };
     /* 0x0F4 */ f32 unkF4;
     /* 0x0F8 */ f32 unk_0xF8;
     /* 0x0FC */ f32 unk_0xFC;
-    /* 0x100 */ u8 _pad100[0x118 - 0x100];
+    /* 0x100 */ union {
+        u8 _pad100[0x118 - 0x100];
+        struct {
+            f32 unk100;
+            f32 unk104;
+            f32 unk108;
+        };
+    };
     /* 0x118 */ f32 unk118;
     /* 0x11C */ f32 unk11C;
     /* 0x120 */ u8 _pad120[0x128 - 0x120];
@@ -2396,11 +2409,17 @@ typedef struct Fielder {
     /* 0x160 */ f32 unk160;
     /* 0x164 */ f32 unk164;
     /* 0x168 */ f32 unk168;
-    /* 0x16C */ u8 _pad16C[0x174 - 0x16C];
+    /* 0x16C */ union {
+        u8 _pad16C[0x174 - 0x16C];
+        f32 unk16C;
+    };
     /* 0x174 */ f32 unk174;
     /* 0x178 */ s16 unk178;
     /* 0x17A */ s16 unk_0x17A;
-    /* 0x17C */ u8 _pad17C[0x17E - 0x17C];
+    /* 0x17C */ union {
+        u8 _pad17C[0x17E - 0x17C];
+        s16 scoutCharacter;
+    };
     /* 0x17E */ s16 unk17E;
     /* 0x180 */ s16 unk180;
     /* 0x182 */ s16 unk182;
@@ -2440,15 +2459,24 @@ typedef struct Fielder {
     /* 0x1C5 */ u8 unk1C5;
     /* 0x1C6 */ u8 _pad1C6;
     /* 0x1C7 */ u8 unk1C7;
-    /* 0x1C8 */ u8 _pad1C8;
+    /* 0x1C8 */ union {
+        u8 _pad1C8;
+        u8 characterClass;
+    };
     /* 0x1C9 */ u8 unk1C9;
     /* 0x1CA */ u8 unk1CA;
     /* 0x1CB */ u8 unk_0x1CB;
     /* 0x1CC */ u8 unk1CC;
     /* 0x1CD */ u8 unk1CD;
-    /* 0x1CE */ u8 _pad1CE;
+    /* 0x1CE */ union {
+        u8 _pad1CE;
+        u8 throwingArm;
+    };
     /* 0x1CF */ u8 unk1CF;
-    /* 0x1D0 */ u8 _pad1D0;
+    /* 0x1D0 */ union {
+        u8 _pad1D0;
+        u8 speed;
+    };
     /* 0x1D1 */ u8 unk1D1;
     /* 0x1D2 */ u8 unk1D2;
     /* 0x1D3 */ u8 unk1D3;
