@@ -51,3 +51,5 @@ The current Cloner core (df297cffeccc, source DK 2, copy_stats and ui_source on)
 | 32 | 200 | 10, 8, 4, 2 | 10, 8, 4, 2 |
 
 A Dolphin 2503 Exhibition replay injected each donor ID into one selectable captain-grid cell before selection. For Select Teammates it moved the cursor from Clear to the existing first player. Retail code loaded that character through the lineup position and resolved the four ratings. The probes inspected both visible pane sets after fn_2_74F40 ran. The test did not write to the stats, bars or renderers. All eight observations matched the finished ISO rows. The Cloner can label these fields as separate display ratings and retain manual values when a player edits gameplay parameters.
+
+The matched team-chemistry refresh (fn_2_75BE4) averages the nonzero selection flags for up to eight teammates, excluding the captain by raw character ID. It displays one star at 1–14, two at 15–34, three at 35–54, four at 55–69 and five at 70 or higher. Two clones that use different roster IDs are distinct for this exclusion, even when both use the same source model.

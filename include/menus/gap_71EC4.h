@@ -204,7 +204,7 @@ void fn_2_7DAB8(struct DrawingSceneStruct* scene, s32 side);
 void fn_2_7E194(struct DrawingSceneStruct* scene, s32 side);
 void fn_2_7E380(struct DrawingSceneStruct* scene, s32 side);
 void fn_2_7E860(struct DrawingSceneStruct* scene, s32 index);
-void fn_2_7E974(void);
+void fn_2_7E974(struct DrawingSceneStruct* scene, s32 side);
 void fn_2_7EE7C(struct DrawingSceneStruct* scene, s32 index);
 void fn_2_7EF68(struct DrawingSceneStruct* scene, s32 side);
 void fn_2_7F030(void);
