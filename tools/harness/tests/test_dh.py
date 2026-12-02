@@ -365,6 +365,53 @@ class TestContract(Fixture):
             code = cli.main(list(argv))
         return code, buf.getvalue().strip().splitlines()
 
+    def test_units_use_verified_integration_and_keep_worker_candidates(self):
+        import json
+        _, wt = self.worker("integrator", "integrator")
+        self.commit(wt, "matched.txt", "a1\n", append=True)
+        self.handin(wt)
+        self.assertEqual(self.run_gate()[0]["result"], "accepted")
+
+        # Main was built before a1 matched. The live gate may already contain another
+        # candidate's report, even after a rejected candidate has been reset to integration.
+        with open(os.path.join(self.cfg["gate_worktree"], self.cfg["report_path"]), "w") as f:
+            json.dump({"units": []}, f)
+        def remaining(*unit):
+            code, rows = self.cli("units", "funcs", *unit)
+            self.assertEqual(code, 0, rows)
+            return [row.split("name=")[1].split()[0] for row in rows]
+
+        self.assertEqual(remaining("main/Unknown/a"), ["a2"])
+        code, rows = self.cli("units", "refresh")
+        self.assertEqual(code, 0, rows)
+        self.assertEqual(units.load(self.state).units["main/Unknown/a"]["unmatched"], 1)
+        _, w = self.worker("agent", "main/Unknown/a")
+        os.chdir(w)
+        self.assertEqual(remaining(), ["a2"])  # unbuilt worker
+        report = os.path.join(w, self.cfg["report_path"])
+        os.makedirs(os.path.dirname(report), exist_ok=True)
+        with open(report, "w") as f:
+            json.dump({"units": [{"name": "main/Unknown/a", "functions": [
+                {"name": "worker_only", "size": 20, "fuzzy_match_percent": 13}]}]}, f)
+        self.assertEqual(remaining(), ["worker_only"])
+
+    def test_default_refresh_bootstraps_old_state_from_integration(self):
+        _, wt = self.worker("integrator", "integrator")
+        self.commit(wt, "matched.txt", "a1\n", append=True)
+        self.handin(wt)
+        self.assertEqual(self.run_gate()[0]["result"], "accepted")
+        os.unlink(os.path.join(self.state, "integration-report.json"))
+        code, rows = self.cli("units", "funcs", "main/Unknown/a")
+        self.assertNotEqual(code, 0, rows)
+        self.assertIn("units refresh", str(rows))
+        code, rows = self.cli("units", "refresh")
+        self.assertEqual(code, 0, rows)
+        self.assertEqual(units.load(self.state).units["main/Unknown/a"]["unmatched"], 1)
+        code, rows = self.cli("units", "funcs", "main/Unknown/a")
+        self.assertEqual(code, 0, rows)
+        self.assertEqual(len(rows), 1)
+        self.assertIn("name=a2 ", rows[0])
+
     def test_integration_unmoved_during_build(self):
         prev = sh("git rev-parse integration", self.repo).strip()
         branch, wt = self.worker("ag1", "main/Unknown/a")

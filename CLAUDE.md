@@ -193,7 +193,11 @@ Follow the iterative decompilation workflow:
 
 ### Find easy functions to decompile
 
-Use `python3 tools/score_functions.py` to find small, simple unmatched functions. Start with the smallest ones as they are typically easiest to match.
+In a shared harness session, `dh start` prints a suggested function and its packet path.
+Open that packet before drafting. To pick another function, open the packet on its
+`dh units funcs` row. If a queue supplies a name, use `dh packet <function_name>` to find its packet.
+
+For work outside the harness, use `python3 tools/score_functions.py` to find small, simple unmatched functions. Start with the smallest ones as they are typically easiest to match.
 
 ### Decompile a directory of functions
 

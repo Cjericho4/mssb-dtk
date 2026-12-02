@@ -8,7 +8,9 @@ budget rules take precedence over older agent workflows in this checkout.
 
 Before decomp work, read `.agent/harness/README.md`. Claim a source file with
 `tools/harness/bin/dh start` (set a unique `DH_AGENT`), check functions with `dh check`, and hand
-in with `dh handin --wait`. Do not edit files outside your claimed unit; file `dh issue new` instead.
+in with `dh handin --wait`. Open the `packet` path for the suggested function.
+Use `dh units funcs` inside the worker to select another function and read its packet.
+Do not edit files outside your claimed unit; file `dh issue new` instead.
 
 ## Environment and data boundaries
 
@@ -33,10 +35,11 @@ in with `dh handin --wait`. Do not edit files outside your claimed unit; file `d
 
 1. Check `git status --short --branch`; do not overwrite or discard existing
    user changes.
-2. Read `working_progress.md` and `queue.log`. `queue.log` is the function queue
+2. For harness work, use the function list from your claimed unit. For a legacy batch,
+   read `working_progress.md` and `queue.log`. `queue.log` is the function queue
    source of truth; reconcile stale progress notes before selecting work.
-3. Work on one function per task. Prefer small, unmatched candidates identified
-   by `tools/score_functions.py`; skip entries already marked completed or
+3. Work on one function per task. Choose an unmatched function from `dh units funcs`.
+   For legacy batches, use `tools/score_functions.py` and skip entries already marked completed or
    nonmatching unless the user specifically asks to revisit them.
 4. Read `CLAUDE.md` (tools, struct rules, compiler patterns) and
    `.agent/decomp_knowledge.md` before decompiling.

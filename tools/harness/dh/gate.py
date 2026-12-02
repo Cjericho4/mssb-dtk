@@ -7,6 +7,7 @@ integration, so nobody ever branches from, rebases onto, or baselines against an
 merge, even if the gate is killed mid-build.
 """
 import fcntl
+import json
 import fnmatch
 import os
 import sys
@@ -39,17 +40,66 @@ def build(cfg, wt, log_path):
     return p.returncode == 0, p.stdout or ""
 
 
+def _report_snapshot(state):
+    return os.path.join(state, "integration-report.json")
+
+
+def _publish_report(cfg, state, wt, head):
+    with open(os.path.join(wt, cfg["report_path"])) as f:
+        report = json.load(f)
+    report["dh_integration_head"] = head
+    common.write_json(_report_snapshot(state), report)
+
+
+def verified_report(cfg, state):
+    """Read an atomic snapshot of a build approved for the current integration head."""
+    def read_current():
+        head = common.git(["rev-parse", _integ_ref(cfg)], cwd=cfg["base_checkout"])
+        report = common.read_json(_report_snapshot(state))
+        if report and report.get("dh_integration_head") == head:
+            return report
+
+    report = read_current()
+    if report is None:
+        # The gate moves the ref immediately before publishing its snapshot.
+        with open(os.path.join(state, "locks", "gate.lock"), "a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_SH)
+            report = read_current()
+    if report is None:
+        raise common.DhError("no verified report for current integration; run dh units refresh")
+    return report
+
+
+def refresh_units(cfg, state):
+    """Bootstrap older installations and serialize refresh with in-flight gate builds."""
+    with open(os.path.join(state, "locks", "gate.lock"), "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        wt = ensure_worktree(cfg)
+        baseline(cfg, state, wt)
+        # Sole-include ownership also needs a source checkout of the verified revision.
+        head = common.git(["rev-parse", _integ_ref(cfg)], cwd=wt)
+        common.git(["checkout", "-q", "--detach", head], cwd=wt)
+        path = _report_snapshot(state)
+        return units.refresh(state, path, wt), path
+
+
 def baseline(cfg, state, wt):
     """Matched set of the current integration head, building it if not cached."""
     head = common.git(["rev-parse", _integ_ref(cfg)], cwd=wt)
     cached = common.read_json(os.path.join(state, "baseline.json"))
-    if cached and cached.get("head") == head:
-        return cached
+    same_head = cached and cached.get("head") == head
+    if same_head:
+        report = common.read_json(_report_snapshot(state))
+        if report and report.get("dh_integration_head") == head:
+            return cached
     common.git(["reset", "-q", "--hard", head], cwd=wt)
     ok, out = build(cfg, wt, os.path.join(state, "baseline-build.log"))
     if not ok:
         raise common.DhError(f"integration head {head[:8]} does not build; fix integration first\n{common.first_error(out)}")
     data = {"head": head, "matched": units.matched_keys(os.path.join(wt, cfg["report_path"]))}
+    if same_head and set(cached["matched"]) != set(data["matched"]):
+        raise common.DhError(f"rebuilt {head[:8]} differs from the recorded baseline")
+    _publish_report(cfg, state, wt, head)
     common.write_json(os.path.join(state, "baseline.json"), data)
     return data
 
@@ -101,6 +151,7 @@ def accept(cfg, state, wt, item, prev, new_matched, gained, shared_touched):
     head = common.git(["rev-parse", "HEAD"], cwd=wt)
     # the only place integration moves; fails if anything else moved it meanwhile
     common.git(["update-ref", _integ_ref(cfg), head, prev], cwd=wt)
+    _publish_report(cfg, state, wt, head)
     common.write_json(os.path.join(state, "baseline.json"), {"head": head, "matched": new_matched})
     # the worker keeps its claim and worktree and carries on (`dh done` ends it); an external
     # branch (Astra) keeps its seeded claims as they were

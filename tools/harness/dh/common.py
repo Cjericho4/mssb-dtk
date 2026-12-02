@@ -22,6 +22,7 @@ DEFAULT_CONFIG = {
     # build command run in the gate/worker worktree; must exit 0 only if the build and SHA-1 check pass
     "build_cmd": ["sh", "-c", "export PATH=$PWD/.venv/bin:$PATH && python3 configure.py >/dev/null && ninja"],
     "report_path": "build/GYQE01/report.json",
+    "packet_index": "packet-library/current/packet-index.json",  # relative to shared dh state
     # untracked paths linked from base_checkout into each new worktree
     "link_deps": [".venv", "orig/GYQE01/files", "orig/GYQE01/sys", "build/compilers", "build/tools"],
     "claim_ttl_hours": 2.0,
