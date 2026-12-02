@@ -167,6 +167,84 @@ void fn_3_AD164(s32 arg0) {
     }
 }
 
+#include "game/rep_1200.h"
+#include "game/gap_6B4C8.h"
+extern u8 lbl_800E8754[];
+extern void fn_80035B50(s32);
+extern void fn_3_FBD70(void);
+extern void fn_3_FBD58(void);
+/* gap_8001B200.h has a conflicting getAnimRelatedCoordinates declaration. */
+s32 fn_8001C588(s16 characterId);
+
+/* The standalone copy uses a different register schedule. */
+static inline void applyLineupPositions(void) {
+    s32 i;
+    s32 j;
+    s32 pitcher = g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0];
+
+    for (i = 0; i < 9; i++) {
+        for (j = 1; j < 10; j++) {
+            if (i == g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][j][0]) {
+                if (g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][j][1] !=
+                    lbl_3_common_bss_34C90.field_0x242[i]) {
+                    lbl_3_common_bss_34C90.field_0x260 = 1;
+                }
+                g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][j][1] =
+                    lbl_3_common_bss_34C90.field_0x242[i];
+                if (lbl_3_common_bss_34C90.field_0x242[i] == 0) {
+                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0] = i;
+                    if (pitcher != g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0]) {
+                        g_GameLogic.playOverInd = 1;
+                    }
+                }
+            }
+        }
+    }
+    fn_3_596F8();
+    fn_3_6EBB4(g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0]);
+}
+
+static inline void advanceLineupSubstitutions(void) {
+    if (lbl_3_common_bss_34C90.unk254 >= 0) {
+        if (lbl_3_common_bss_34C90.unk25C == lbl_3_common_bss_34C90.unk254) {
+            lbl_3_common_bss_34C90.unk254 = -1;
+            return;
+        }
+        if (lbl_3_common_bss_34C90.unk258 < 0) {
+            lbl_3_common_bss_34C90.unk258 = lbl_3_common_bss_34C90.unk254;
+            lbl_3_common_bss_32724.unk9C = 0;
+            g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0] =
+                lbl_80354720[lbl_3_common_bss_34C90.field_0x00][lbl_3_common_bss_34C90.unk254].unk0;
+            fn_3_750DC();
+            return;
+        }
+        if (fn_3_750DC()) {
+            s32 completed = lbl_3_common_bss_34C90.unk258;
+            lbl_3_common_bss_34C90.unk254 = -1;
+            lbl_3_common_bss_34C90.unk25C = completed;
+            lbl_3_common_bss_34C90.unk258 = -1;
+        }
+    } else if (lbl_3_common_bss_34C90.unk256 >= 0) {
+        if (lbl_3_common_bss_34C90.unk25E == lbl_3_common_bss_34C90.unk25A) {
+            lbl_3_common_bss_34C90.unk256 = -1;
+            lbl_3_common_bss_34C90.unk25A = -1;
+            return;
+        }
+        if (lbl_3_common_bss_34C90.unk25A < 0) {
+            lbl_3_common_bss_34C90.unk25A = lbl_3_common_bss_34C90.unk256;
+            lbl_803CBC3C.unk3 = 0;
+            return;
+        }
+        if (fn_8001C588(inMemRoster[lbl_3_common_bss_34C90.field_0x00]
+                [lbl_80354720[lbl_3_common_bss_34C90.field_0x00][lbl_3_common_bss_34C90.unk256].unk0].stats.CharID)) {
+            s32 completed = lbl_3_common_bss_34C90.unk25A;
+            lbl_3_common_bss_34C90.unk256 = -1;
+            lbl_3_common_bss_34C90.unk25E = completed;
+            lbl_3_common_bss_34C90.unk25A = -1;
+        }
+    }
+}
+
 // .text:0x000AD2A0 size:0x11C mapped:0x806EC334
 void fn_3_AD2A0(void) {
     s32 i;
@@ -260,7 +338,57 @@ void fn_3_AD8CC(void) {
 
 // .text:0x000ADA3C size:0x4A0 mapped:0x806ECAD0
 void fn_3_ADA3C(void) {
-    return;
+    Bss34C90Item* state = &lbl_3_common_bss_34C90;
+    s32 i;
+
+    if (state->field_0x1D2 == 0) {
+        fn_80035B50(0x13);
+        applyLineupPositions();
+        lbl_3_common_bss_32724.unk9B = 0;
+        state->field_0x1D2++;
+    } else if (state->field_0x1D2 == 1) {
+        if (state->field_0x260 == 0) {
+            state->field_0x1D2++;
+        } else if (fn_3_6BD6C()) {
+            state->field_0x1D2++;
+        }
+    } else if (state->field_0x1D2 == 2) {
+        advanceLineupSubstitutions();
+        if (state->unk254 >= 0 || lbl_3_common_bss_34C90.unk258 >= 0 ||
+            lbl_3_common_bss_34C90.unk256 >= 0 || lbl_3_common_bss_34C90.unk25A >= 0) {
+            return;
+        }
+        state->field_0x1D2++;
+    } else {
+        fn_3_753E8(1);
+        setBatterContactConstants();
+        fn_3_FBD70();
+        fn_3_FBD58();
+        g_hugeAnimStruct.renderStadiumFlag = 1;
+        g_GameLogic.pre_PostMiniGameInd = 1;
+        for (i = 0; i < 2; i++) {
+            if (g_GameLogic._13E[i] == 0) {
+                if (lbl_800E8754[g_GameLogic.teams[i] * 7 + 9] != 0) {
+                    g_GameLogic.battingAIInd[g_GameLogic.homeTeamInd ^ i] = 1;
+                } else {
+                    g_GameLogic.battingAIInd[g_GameLogic.homeTeamInd ^ i] = 0;
+                }
+                if (lbl_800E8754[g_GameLogic.teams[i] * 7 + 10] != 0) {
+                    g_GameLogic.teamAIInd[g_GameLogic.homeTeamInd ^ i] = 1;
+                    g_GameLogic.autoFielding[g_GameLogic.homeTeamInd ^ i] = 1;
+                } else {
+                    g_GameLogic.teamAIInd[g_GameLogic.homeTeamInd ^ i] = 0;
+                    g_GameLogic.autoFielding[g_GameLogic.homeTeamInd ^ i] = 0;
+                }
+            }
+        }
+        changeScene(1, 6);
+        if (g_GameLogic.playOverInd) {
+            fn_3_5A6D4(0x16);
+        } else {
+            fn_3_5A6D4(0);
+        }
+    }
 }
 
 // .text:0x000ADEDC size:0x458 mapped:0x806ECF70
@@ -274,11 +402,6 @@ void fn_3_AE334(void) {
 }
 
 // .text:0x000AE770 size:0x190 mapped:0x806ED804
-extern u8 lbl_800E8754[];
-extern void fn_80035B50(s32);
-extern void fn_3_FBD70(void);
-extern void fn_3_FBD58(void);
-
 void fn_3_AE770(void) {
     s32 i;
     if (lbl_3_common_bss_34C90.field_0x0C <= 1) {
@@ -421,50 +544,10 @@ void fn_3_AF10C(void) {
     }
 }
 
-/* gap_8001B200.h has a conflicting getAnimRelatedCoordinates declaration. */
-s32 fn_8001C588(s16 characterId);
-
 // .text:0x000AF428 size:0x17C mapped:0x806EE4BC
 // Advance pending pitcher and batter substitutions once their resources are ready.
 void fn_3_AF428(void) {
-    if (lbl_3_common_bss_34C90.unk254 >= 0) {
-        if (lbl_3_common_bss_34C90.unk25C == lbl_3_common_bss_34C90.unk254) {
-            lbl_3_common_bss_34C90.unk254 = -1;
-            return;
-        }
-        if (lbl_3_common_bss_34C90.unk258 < 0) {
-            lbl_3_common_bss_34C90.unk258 = lbl_3_common_bss_34C90.unk254;
-            lbl_3_common_bss_32724.unk9C = 0;
-            g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0] =
-                lbl_80354720[lbl_3_common_bss_34C90.field_0x00][lbl_3_common_bss_34C90.unk254].unk0;
-            fn_3_750DC();
-            return;
-        }
-        if (fn_3_750DC()) {
-            s32 completed = lbl_3_common_bss_34C90.unk258;
-            lbl_3_common_bss_34C90.unk254 = -1;
-            lbl_3_common_bss_34C90.unk25C = completed;
-            lbl_3_common_bss_34C90.unk258 = -1;
-        }
-    } else if (lbl_3_common_bss_34C90.unk256 >= 0) {
-        if (lbl_3_common_bss_34C90.unk25E == lbl_3_common_bss_34C90.unk25A) {
-            lbl_3_common_bss_34C90.unk256 = -1;
-            lbl_3_common_bss_34C90.unk25A = -1;
-            return;
-        }
-        if (lbl_3_common_bss_34C90.unk25A < 0) {
-            lbl_3_common_bss_34C90.unk25A = lbl_3_common_bss_34C90.unk256;
-            lbl_803CBC3C.unk3 = 0;
-            return;
-        }
-        if (fn_8001C588(inMemRoster[lbl_3_common_bss_34C90.field_0x00]
-                [lbl_80354720[lbl_3_common_bss_34C90.field_0x00][lbl_3_common_bss_34C90.unk256].unk0].stats.CharID)) {
-            s32 completed = lbl_3_common_bss_34C90.unk25A;
-            lbl_3_common_bss_34C90.unk256 = -1;
-            lbl_3_common_bss_34C90.unk25E = completed;
-            lbl_3_common_bss_34C90.unk25A = -1;
-        }
-    }
+    advanceLineupSubstitutions();
 }
 
 // .text:0x000AF5A4 size:0x4C0 mapped:0x806EE638
