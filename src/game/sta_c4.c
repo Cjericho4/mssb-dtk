@@ -10,6 +10,7 @@
 #include "game/rep_3448.h"
 #include "game/sta_c2.h"
 #include "C3/unktypes.h"
+#include "musyx/musyx.h"
 
 extern GXTexObj lbl_3_bss_B640;
 extern BALL_COLLISION_TYPE (*lbl_3_data_1BA88[])(u32, BALL_COLLISION_TYPE, CollisionStruct*);
@@ -202,8 +203,50 @@ void fn_3_F9088(VecXYZ* pos, s32 idx) {
 }
 
 // .text:0x000F9164 size:0x198 mapped:0x807381F8
-void fn_3_F9164(void) {
-    return;
+extern VecXYZ lbl_3_bss_B5D8[6];
+extern u8 lbl_3_bss_B620[8];
+
+static inline void playFieldSound(s32 sound) {
+    u32 stadium = g_d_GameSettings.StadiumID;
+    u8 vol, pan;
+    SND_VOICEID voice;
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        vol = lbl_3_data_84B8[0][sound].vol;
+    } else {
+        vol = lbl_3_data_8404[stadium][sound].vol;
+    }
+    voice = sndFXStartEx(lbl_3_data_81DC[stadium] + sound, vol, 0x3F, 0);
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        pan = lbl_3_data_84B8[0][sound].pan;
+    } else {
+        pan = lbl_3_data_8404[stadium][sound].pan;
+    }
+    sndFXCtrl(voice, 0x5B, pan);
+}
+
+void fn_3_F9164(StadiumObjectElem* elem) {
+    s32 slot;
+    s32 sfx;
+
+    switch (elem->unkA2) {
+    case 0:
+        sfx = 2;
+        slot = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy;
+        break;
+    case 1:
+        sfx = 1;
+        slot = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy + 2;
+        break;
+    case 2:
+        sfx = 0;
+        slot = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy + 4;
+        break;
+    }
+    playFieldSound(sfx);
+    lbl_3_bss_B620[slot] = 1;
+    lbl_3_bss_B5D8[slot].x = g_Ball.AtBat_Contact_BallPos.x;
+    lbl_3_bss_B5D8[slot].y = -g_Ball.AtBat_Contact_BallPos.y;
+    lbl_3_bss_B5D8[slot].z = g_Ball.AtBat_Contact_BallPos.z;
 }
 
 // .text:0x000F92FC size:0x50 mapped:0x80738390
