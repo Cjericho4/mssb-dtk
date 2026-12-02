@@ -1073,8 +1073,17 @@ void fn_3_14CECC(void) {
 }
 
 // .text:0x0014D2C0 size:0x58 mapped:0x8078C354
-void fn_3_14D2C0(void) {
-    return;
+static inline AnimLevel1* barrelEffectActor(s32 slot) {
+    AnimLevel1** model = &g_hugeAnimStruct.entries_68[slot].unk34;
+    return *model;
+}
+
+void fn_3_14D2C0(ListNode_14B9F0* node) {
+    AnimLevel1* model = barrelEffectActor(node->field_0x45 + 16);
+    AnimObjMtxHolder* bone = ((AnimObjMtxHolder**)model->unk18)[node->unk46];
+    node->offset.x = bone->mtxEC[0][3];
+    node->offset.y = bone->mtxEC[1][3];
+    node->offset.z = bone->mtxEC[2][3];
 }
 
 // .text:0x0014D318 size:0x134 mapped:0x8078C3AC
