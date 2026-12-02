@@ -59,3 +59,9 @@ The matched team-chemistry refresh (fn_2_75BE4) averages the nonzero selection f
 The draft patches in `.agent/attempts/roster3_20261202/` apply to `4ec5e240b3503a39a2974043fbda38971418d4e6`. Each filename identifies a source unit. Some units use fields declared in the header-only patches. To recover the complete working set in a clean, appropriately claimed worktree at the recorded revision, run `git apply --unidiff-zero .agent/attempts/roster3_20261202/*.patch`. A temporary index reproduced all 12 working files byte for byte before hand-in. These are partial reconstructions. They do not count as accepted matches.
 
 The closest menu candidates include the nine-player lineup confirmation fn_2_5444, the chemistry completion check fn_2_75B58, the roster panel initializer fn_2_8279C and the stadium/option selector fn_2_834F0. The chemistry completion check exhausted its register-allocation refinements; its best draft differs in four operands. The remaining game HUD drafts include fn_3_94BC4 and fn_3_93688. See the live verification above before interpreting the status bars in fn_2_74F40.
+
+### Lineup readiness
+
+The saved fn_2_79764 draft checks all nine roster panes at frame 20 and the selected side's chemistry stars at frame 30. It advances the side to phase 2 only when both groups are ready. Use `side * count + (slot + firstPane)` inside both calls. This groups the index arithmetic the way MWCC expects. An inline star check with an explicit five-pane base and copied zero counters reproduces every target instruction. Eleven aligned rows still use different registers for the star count, base, slot and accumulators.
+
+The fn_2_834F0 draft uses a signed difference between the option limit and an option in the range 0–3. Only one comparison differs. The C emits a subtract with condition codes where retail compares the two values directly.
