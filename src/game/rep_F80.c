@@ -1,4 +1,6 @@
 #include "game/rep_F80.h"
+#include "game/rep_1838.h"
+#include "static/UnknownHomes_Static.h"
 #include "game/rep_1E08.h"
 #include "game/rep_E08.h"
 #include "header_rep_data.h"
@@ -18,7 +20,7 @@ void fn_3_6A2A4(s8 arg1) {
 }
 
 // .text:0x0006A300 size:0x100 mapped:0x806A9394
-void fn_3_6A300(void) {
+static inline void updateBatterStarModel(void) {
     AnimationStruct* anim;
     StadiumObjEntry* entry;
 
@@ -45,6 +47,10 @@ void fn_3_6A300(void) {
     entry->rot.x = anim->unk40.x;
     entry->rot.y = -anim->unk40.y;
     entry->rot.z = anim->unk40.z;
+}
+
+void fn_3_6A300(void) {
+    updateBatterStarModel();
 }
 
 // .text:0x0006A400 size:0x14 mapped:0x806A9494
@@ -101,17 +107,47 @@ void fn_3_6A83C(void) {
 
 
 // .text:0x0006A9B0 size:0xE8 mapped:0x806A9A44
+extern const f32 lbl_3_rodata_FD8;
+void fn_3_C1770(s32 actor);
+void fn_3_C11CC(s32 actor, s32 stop);
+/* The retail call evaluates its floating arguments before the full-charge flag. */
+void fn_3_C1344(s32 actor, f32 up, f32 down, BOOL full);
+
+static inline void updateBatterCharge(void) {
+    s32 charIdx;
+    CommonBss_32724* bss;
+
+    if (g_d_GameSettings.minigamesEnabled) {
+        charIdx = g_Minigame.players.characterIndex[g_Minigame.rosterID];
+    } else {
+        charIdx = 9;
+    }
+    if (g_Batter.chargeStatus == 1) {
+        if (g_Batter.chargeFrames == 1) {
+            fn_3_C1770(charIdx);
+            lbl_3_common_bss_32724.field_0xC9 = 1;
+        } else {
+            f32 up = lbl_3_rodata_FD8 * g_Batter.chargeUp;
+            f32 down = lbl_3_rodata_FD8 * g_Batter.chargeDown;
+            fn_3_C1344(charIdx, up, down, up >= lbl_3_rodata_FD8);
+        }
+    } else {
+        bss = &lbl_3_common_bss_32724;
+        if (bss->field_0xC9 != 0) {
+            fn_3_C11CC(charIdx, 1);
+            bss->field_0xC9 = 0;
+        }
+    }
+}
+
 void fn_3_6A9B0(void) {
-    return;
+    updateBatterCharge();
 }
 
 // .text:0x0006AA98 size:0x98 mapped:0x806A9B2C
-void fn_3_6AA98(void) {
+static inline void updateBatterContactState(void) {
     u8 state;
 
-    if (g_Batter.charID == 2 || g_Batter.charID == 3 || g_Batter.charID == 6) {
-        return;
-    }
     state = lbl_3_common_bss_32220.field_0x0a;
     if (state == 0) {
         return;
@@ -125,6 +161,13 @@ void fn_3_6AA98(void) {
     }
 }
 
+void fn_3_6AA98(void) {
+    if (g_Batter.charID == 2 || g_Batter.charID == 3 || g_Batter.charID == 6) {
+        return;
+    }
+    updateBatterContactState();
+}
+
 // .text:0x0006AB30 size:0x28 mapped:0x806A9BC4
 void fn_3_6AB30(void) {
     fn_3_BF1AC();
@@ -133,6 +176,28 @@ void fn_3_6AB30(void) {
 }
 
 // .text:0x0006AB58 size:0x368 mapped:0x806A9BEC
+extern f32 lbl_3_common_bss_3223C[];
 void fn_3_6AB58(void) {
-    return;
+    Camera* camera = (Camera*)&g_Camera;
+    s32 effect;
+    lbl_3_common_bss_3223C[1] = game_atan2(camera->unk2854 - camera->unk2848, camera->unk284C - camera->unk2840);
+    if (g_Batter.charID != 2 && g_Batter.charID != 3 && g_Batter.charID != 6) {
+        updateBatterContactState();
+    }
+    updateBatterCharge();
+    fn_3_6A83C();
+    fn_3_6A414();
+    updateBatterStarModel();
+    if (g_Ball.framesSinceHit == 0 && !(lbl_3_common_bss_35154.bitfield & 3)) {
+        if (g_Batter.captainStarSwingActivated || g_Batter.didNonCaptainStarSwingConnect) effect = 4;
+        else if (g_Batter.hitGeneralType == 3) effect = 0;
+        else if (g_Batter.displayContactSprite) effect = 3;
+        else if (g_Batter.contactType == 2) effect = 2;
+        else effect = 1;
+        if (!g_Batter.batterHand) {
+            fn_3_BE174(effect, g_Batter.hitContactPos.x, -g_Batter.hitContactPos.y, g_Batter.hitContactPos.z);
+        } else {
+            fn_3_BE174(effect, -g_Batter.hitContactPos.x, -g_Batter.hitContactPos.y, g_Batter.hitContactPos.z);
+        }
+    }
 }
