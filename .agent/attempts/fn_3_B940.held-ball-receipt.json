@@ -1,0 +1,227 @@
+{
+  "cloner_main": "df297cffeccc38b3b94c86f28a1f721bed026041",
+  "emulator": "Isolated PPC Unicorn, original game/DOL and actor skeletons; controlled grass collision, random seed, bone transforms and far-field fielder position",
+  "sda2": "0x803d4400",
+  "translation": "54-byte raw roster slot to model-source index, on the two specified reads only",
+  "read_sites": [
+    "game.rel .text+0xB9B4",
+    "game.rel .text+0x69D3C"
+  ],
+  "drop_routine": "game.rel .text+0xA9354",
+  "cases": 112,
+  "full_source_comparisons": 24,
+  "body_lods": [
+    0,
+    1
+  ],
+  "fielder_positions": [
+    0,
+    5
+  ],
+  "fielding_arms": [
+    0,
+    1
+  ],
+  "fielder_xyz": [
+    18,
+    1,
+    30
+  ],
+  "results": [
+    {
+      "fixture": "fix-dk34-source",
+      "source": 2,
+      "donor": 34,
+      "corrected_comparisons": 8,
+      "example_arm": 0,
+      "examples": {
+        "unmodified": {
+          "bone": 79,
+          "drop": [
+            0.0,
+            0.5,
+            0.0
+          ],
+          "separate_ball_visible": true,
+          "draw_xyz": [
+            0.0,
+            -0.0,
+            0.0
+          ]
+        },
+        "both": {
+          "bone": 25,
+          "drop": [
+            19.25,
+            4.0,
+            32.0
+          ],
+          "separate_ball_visible": false,
+          "draw_xyz": [
+            18.0,
+            -1.0,
+            30.0
+          ]
+        },
+        "hand_only": {
+          "bone": 25,
+          "drop": [
+            19.25,
+            4.0,
+            32.0
+          ],
+          "separate_ball_visible": true,
+          "draw_xyz": [
+            18.0,
+            -1.0,
+            30.0
+          ]
+        },
+        "render_only": {
+          "bone": 79,
+          "drop": [
+            0.0,
+            0.5,
+            0.0
+          ],
+          "separate_ball_visible": false,
+          "draw_xyz": [
+            18.0,
+            -1.0,
+            30.0
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "fix-dk34-donor",
+      "source": 2,
+      "donor": 34,
+      "corrected_comparisons": 8,
+      "example_arm": 0,
+      "examples": {
+        "unmodified": {
+          "bone": 79,
+          "drop": [
+            0.0,
+            0.5,
+            0.0
+          ],
+          "separate_ball_visible": true,
+          "draw_xyz": [
+            0.0,
+            -0.0,
+            0.0
+          ]
+        },
+        "both": {
+          "bone": 25,
+          "drop": [
+            19.25,
+            4.0,
+            32.0
+          ],
+          "separate_ball_visible": false,
+          "draw_xyz": [
+            18.0,
+            -1.0,
+            30.0
+          ]
+        },
+        "hand_only": {
+          "bone": 25,
+          "drop": [
+            19.25,
+            4.0,
+            32.0
+          ],
+          "separate_ball_visible": true,
+          "draw_xyz": [
+            18.0,
+            -1.0,
+            30.0
+          ]
+        },
+        "render_only": {
+          "bone": 79,
+          "drop": [
+            0.0,
+            0.5,
+            0.0
+          ],
+          "separate_ball_visible": false,
+          "draw_xyz": [
+            18.0,
+            -1.0,
+            30.0
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "fix-magi31-source",
+      "source": 33,
+      "donor": 31,
+      "corrected_comparisons": 8,
+      "example_arm": 0,
+      "examples": {
+        "unmodified": {
+          "bone": 25,
+          "drop": [
+            19.25,
+            4.0,
+            32.0
+          ],
+          "separate_ball_visible": false,
+          "draw_xyz": [
+            18.0,
+            -1.0,
+            30.0
+          ]
+        },
+        "both": {
+          "bone": 79,
+          "drop": [
+            19.79,
+            4.0,
+            32.0
+          ],
+          "separate_ball_visible": true,
+          "draw_xyz": [
+            19.79,
+            -4.0,
+            32.0
+          ]
+        },
+        "hand_only": {
+          "bone": 79,
+          "drop": [
+            19.79,
+            4.0,
+            32.0
+          ],
+          "separate_ball_visible": false,
+          "draw_xyz": [
+            18.0,
+            -1.0,
+            30.0
+          ]
+        },
+        "render_only": {
+          "bone": 25,
+          "drop": [
+            19.25,
+            4.0,
+            32.0
+          ],
+          "separate_ball_visible": true,
+          "draw_xyz": [
+            18.0,
+            -1.0,
+            30.0
+          ]
+        }
+      }
+    }
+  ]
+}

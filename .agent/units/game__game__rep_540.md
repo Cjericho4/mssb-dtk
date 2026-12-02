@@ -6,3 +6,13 @@
 - `.agent/attempts/fn_3_B940.patch` reconstructs all branches. Six scheduled loads/stores differ in the last Magikoopa offset-history move. The per-function attempt cap was reached.
 
 - `fn_3_C9F4` updates possession timers, ball history and all 360 forecast positions. While a fielder holds the ball, this function sets the logical ball position to that fielder’s position. The render path separately adds the attachment history for a Magikoopa in `fn_3_697CC`.
+
+### Correcting both the hand lookup and the visible ball
+
+The replay supplied model-source IDs through a private 54-byte donor-to-model table at two raw-ID reads. It left the six-byte DOL identity table unchanged.
+
+- In `fn_3_B940` replace the raw model selection at game.rel .text+0xB9B4. This read selects the bone before the four-frame attachment update.
+- In `fn_3_697CC` route the corresponding read at game.rel .text+0x69D3C. A possessed ball on a Magikoopa uses the average of the previous three attachment positions and enables the separate ball sprite. Ordinary held balls leave that sprite hidden.
+- The two corrections together restored stock source behavior in all 24 corrected clone cases. Both fielding arms, detail levels and positions matched on the selected bone, all four history vectors, loose-ball coordinates, render visibility and render coordinates. Single-site controls demonstrated that both changes matter. With the hand fix alone, DK no longer dropped the ball at field origin but still showed a separate ball object. With the render fix alone, the drop still went to field origin.
+
+The 112-case isolated instruction replay used the game and DOL from regenerated, verified Cloner outputs. Source and donor UI choices were tested for DK on Red Magikoopa. A Blue Magikoopa on Green Toad provided a reverse control. The conditional reads were substituted in emulator memory. The compact receipt is `.agent/attempts/fn_3_B940.held-ball-receipt.json`.
