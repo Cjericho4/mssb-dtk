@@ -1,5 +1,6 @@
 #include "game/gap_90754.h"
 #include "game/gap_97144.h"
+#include "menus/gap_3C03C.h"
 
 static inline s32 getLoadStadiumID(void) {
     if (g_d_GameSettings.GameModeSelected == 6) {
@@ -165,7 +166,38 @@ s32 fn_3_90C14(s32 charID) {
 
 // .text:0x00090CB0 size:0x128 mapped:0x806CFD44
 void fn_3_90CB0(void) {
-    return;
+    s32 slot, player, earlier;
+    BOOL duplicate;
+    s32 bank;
+
+    if (!g_Minigame._19AB) {
+        return;
+    }
+    for (slot = 3; slot >= 0; slot--) {
+        for (player = 0; player < 4; player++) {
+            if (g_Minigame.players.characterIndex[player] == slot) {
+                duplicate = FALSE;
+                for (earlier = 0; earlier < player; earlier++) {
+                    if (lbl_800E8558[g_Minigame.players._18D0[player]].baseCharID ==
+                        lbl_800E8558[g_Minigame.players._18D0[earlier]].baseCharID) {
+                        duplicate = TRUE;
+                        break;
+                    }
+                }
+                if (!duplicate) {
+                    break;
+                }
+            }
+        }
+        if (player < 4) {
+            bank = fn_800698F8(inMemRoster[0][slot].stats.CharID) + 5;
+            if (lbl_800EF808.files[bank] != NULL) {
+                fn_800214D0();
+                fn_800ACFB0(lbl_800EF808.files[bank]);
+                lbl_800EF808.files[bank] = NULL;
+            }
+        }
+    }
 }
 
 // .text:0x00090DD8 size:0x170 mapped:0x806CFE6C
