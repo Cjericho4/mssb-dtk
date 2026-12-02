@@ -2,6 +2,7 @@
 #define __GAME_rep_E08_H_
 
 #include "mssbTypes.h"
+#include "game/UnknownHomes_Game.h"
 
 typedef struct {
     u8 _pad0[0x02];
@@ -39,17 +40,19 @@ typedef struct {
     f32 position[3]; /* 0x10 */
     u8 _pad1C[0x28 - 0x1C];
     f32 unk28; // Offset 0x28
-    u8 _pad2C[0x38 - 0x2C];
+    VecXYZ bonePosition; /* 0x2C */
     s16 unk38; // Offset 0x38
     s16 unk3A; // Offset 0x3A
     u8 _pad3C[0x40 - 0x3C];
     u8 unk40; // Offset 0x40
     u8 unk41; // Offset 0x41
-    u8 _pad42;
+    u8 tracksBone;
     u8 unk43; // Offset 0x43
-    u8 _pad44;
+    u8 bodyCheckActive; /* 0x44 */
     u8 unk45; // Offset 0x45
-    u8 _pad46[0x4A - 0x46];
+    u8 _pad46[2];
+    u8 hasBonePosition; /* 0x48 */
+    u8 _pad49;
     s16 unk4A; // Offset 0x4A
     u8 unk4C; // Offset 0x4C
     u8 unk4D; // Offset 0x4D
@@ -67,7 +70,7 @@ void fn_3_60804(s32 index, s32 arg1);
 struct AnimationStruct;
 void fn_3_60A98(s32 index, struct AnimationStruct* current);
 BOOL fn_3_60D80(s32 index);
-void fn_3_60E90(void);
+BOOL fn_3_60E90(s32 index);
 BOOL fn_3_61148(s32 index);
 void fn_3_61228(void);
 void fn_3_61544(void);
