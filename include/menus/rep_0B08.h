@@ -109,7 +109,7 @@ typedef struct MenusSceneState {
     u8 unk441C;
     u8 challengeCaptainID; /* 0x441D */
     u8 unk441E;
-    u8 _pad441F;
+    u8 opponentCaptainID; /* 0x441F */
     u8 unk4420;
     u8 _pad4421;
     u8 unk4422;
@@ -130,14 +130,16 @@ typedef struct MenusSceneState {
     u8 unk_0x4446;
     u8 _pad4447;
     u8 unk4448;
-    u8 _pad4449[2];
+    u8 _pad4449;
+    u8 unk444A;
     s8 unk_0x444B;
     s8 unk_0x444C;
     union {
         u8 resetFlags[3][54]; /* 0x444D */
         s8 signedResetFlags[3][54]; /* read sign-extended in rep_0788.c (fn_2_28EA0) */
     };
-    u8 _pad44EF[3];
+    u8 unk44EF;
+    u8 _pad44F0[2];
     u8 unk44F2;
     u8 unk44F3; /* disables the object-one contact response */
     s8 unk44F4;
