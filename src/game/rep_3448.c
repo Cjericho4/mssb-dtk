@@ -11,6 +11,30 @@ void fn_3_11EC28(void) {
     return;
 }
 
+static inline u32 rep3448ShouldClose(void) {
+    u8 status;
+
+    if (lbl_3_common_bss_32724.someStatusInd != 0 || lbl_3_common_bss_32724.unk_B7 != 0) {
+        return TRUE;
+    }
+    status = g_GameLogic.gameStatus;
+    if (status == 0xF) {
+        return TRUE;
+    }
+    if (g_Minigame.pauseInd != 0) {
+        if (lbl_3_common_bss_34C90.field_0x1D2 == 7 || lbl_3_common_bss_34C90.field_0x1D2 == 9) {
+            return TRUE;
+        }
+        if (lbl_3_common_bss_34C90.field_0x1D2 == 0xD) {
+            return TRUE;
+        }
+    }
+    if (status == 0xE && g_GameLogic.FrameCountOfCurrentPitch == 0) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
 // .text:0x0011F02C size:0x454 mapped:0x8075E0C0
 void fn_3_11F02C(void) {
     return;
@@ -67,18 +91,137 @@ void fn_3_11F4B4(s32 arg1, s32 arg2) {
 }
 
 // .text:0x0011F508 size:0x270 mapped:0x8075E59C
+extern u8 lbl_3_data_24DA4[];
+extern u8 lbl_3_data_21798[];
+
 void fn_3_11F508(void) {
-    return;
+    Entry_80371C30* display;
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+    u32 number;
+
+    if (rep3448ShouldClose()) {
+        fn_80034CEC((u32)scene);
+        fn_800B0A14_removeQueue();
+        return;
+    }
+    switch (scene->eventID) {
+    case 0:
+        fn_80034E20(scene, lbl_3_data_24DA4);
+        scene->eventID = 1;
+        break;
+    case 1:
+        lbl_80371C30[scene->unkIndex].obj->field_0x5C = !g_Batter.batterHand << 16;
+        display = &lbl_80371C30[1];
+        display[scene->unkIndex].obj->field_0x68 = 0;
+        display[scene->unkIndex].obj->field_0x5C = 0;
+        if (g_GameLogic.gameStatus == 2 && g_Minigame.barrelBatter_scoreCalculatedInd && g_Minigame.bB_bombBarrelHitInd != 0) {
+            number = lbl_3_data_21798[6];
+            if (number > 9) {
+                number = 9;
+            }
+            fn_800363D8(scene, 1, 2, 0x12F, number % 10);
+            display[scene->unkIndex].obj->field_0x68 = 1;
+            scene->eventID = 2;
+        }
+        break;
+    case 2:
+        if (lbl_80371C30[scene->unkIndex + 1].obj->field_0x69 == 2 && g_GameLogic.gameStatus != 2) {
+            scene->eventID = 1;
+        }
+        break;
+    }
 }
 
 // .text:0x0011F778 size:0x2E0 mapped:0x8075E80C
+extern u8 lbl_3_data_24D44[];
+
 void fn_3_11F778(void) {
-    return;
+    Entry_80371C30* display;
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+    u32 number;
+
+    if (rep3448ShouldClose()) {
+        fn_80034CEC((u32)scene);
+        fn_800B0A14_removeQueue();
+        return;
+    }
+    switch (scene->eventID) {
+    case 0:
+        fn_80034E20(scene, lbl_3_data_24D44);
+        scene->eventID = 1;
+        break;
+    case 1:
+        lbl_80371C30[scene->unkIndex].obj->field_0x5C = !g_Batter.batterHand << 16;
+        display = &lbl_80371C30[1];
+        display[scene->unkIndex].obj->field_0x68 = 0;
+        display[scene->unkIndex].obj->field_0x5C = 0;
+        if (g_GameLogic.gameStatus == 2 && g_Minigame.barrelBatter_scoreCalculatedInd && g_Minigame.barrelBatter_barrelsHit >= 2) {
+            number = g_Minigame.barrelBatter_barrelsHit;
+            if (number > 99) {
+                number = 99;
+            }
+            if (number < 10) {
+                display[scene->unkIndex].obj->unk64 = 0x12A;
+            } else {
+                display[scene->unkIndex].obj->unk64 = 0x129;
+            }
+            fn_800363D8(scene, 1, 5, 0x12C, (number % 100) / 10);
+            fn_800363D8(scene, 1, 4, 0x12C, number % 10);
+            display[scene->unkIndex].obj->field_0x68 = 1;
+            scene->eventID = 2;
+        }
+        break;
+    case 2:
+        if (lbl_80371C30[scene->unkIndex + 1].obj->field_0x69 == 2 && g_GameLogic.gameStatus != 2) {
+            scene->eventID = 1;
+        }
+        break;
+    }
 }
 
 // .text:0x0011FA58 size:0x358 mapped:0x8075EAEC
+extern u8 lbl_3_data_24CE4[];
+
 void fn_3_11FA58(void) {
-    return;
+    Entry_80371C30* display;
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+    u32 number;
+
+    if (rep3448ShouldClose()) {
+        fn_80034CEC((u32)scene);
+        fn_800B0A14_removeQueue();
+        return;
+    }
+    switch (scene->eventID) {
+    case 0:
+        fn_80034E20(scene, lbl_3_data_24CE4);
+        scene->eventID = 1;
+        break;
+    case 1:
+        lbl_80371C30[scene->unkIndex].obj->field_0x5C = !g_Batter.batterHand << 16;
+        display = &lbl_80371C30[1];
+        display[scene->unkIndex].obj->field_0x68 = 0;
+        display[scene->unkIndex].obj->field_0x5C = 0;
+        if (g_GameLogic.gameStatus == 2 && g_Minigame.barrelBatter_scoreCalculatedInd && g_Minigame.targetPointsArray[0] > 0) {
+            number = g_Minigame.targetPointsArray[0];
+            g_Minigame.targetPointsArray[0] = 0;
+            if (number > 9999) {
+                number = 9999;
+            }
+            fn_800363D8(scene, 1, 4, 0x11B, number >= 1000 ? (number % 10000) / 1000 : 10);
+            fn_800363D8(scene, 1, 3, 0x11B, number >= 100 ? (number % 1000) / 100 : 10);
+            fn_800363D8(scene, 1, 2, 0x11B, number >= 10 ? (number % 100) / 10 : 10);
+            fn_800363D8(scene, 1, 1, 0x11B, number % 10);
+            display[scene->unkIndex].obj->field_0x68 = 1;
+            scene->eventID = 2;
+        }
+        break;
+    case 2:
+        if (lbl_80371C30[scene->unkIndex + 1].obj->field_0x69 == 2 && g_GameLogic.gameStatus != 2) {
+            scene->eventID = 1;
+        }
+        break;
+    }
 }
 
 // .text:0x0011FDB0 size:0x4BC mapped:0x8075EE44
@@ -179,27 +322,7 @@ void fn_3_124CE0(void) {
 
 // .text:0x0012536C size:0xB8 mapped:0x80764400
 BOOL fn_3_12536C(void) {
-    u8 status;
-
-    if (lbl_3_common_bss_32724.someStatusInd != 0 || lbl_3_common_bss_32724.unk_B7 != 0) {
-        return TRUE;
-    }
-    status = g_GameLogic.gameStatus;
-    if (status == 0xF) {
-        return TRUE;
-    }
-    if (g_Minigame.pauseInd != 0) {
-        if (lbl_3_common_bss_34C90.field_0x1D2 == 7 || lbl_3_common_bss_34C90.field_0x1D2 == 9) {
-            return TRUE;
-        }
-        if (lbl_3_common_bss_34C90.field_0x1D2 == 0xD) {
-            return TRUE;
-        }
-    }
-    if (status == 0xE && g_GameLogic.FrameCountOfCurrentPitch == 0) {
-        return TRUE;
-    }
-    return FALSE;
+    return rep3448ShouldClose();
 }
 
 // .text:0x00125424 size:0x5C mapped:0x807644B8
