@@ -148,9 +148,6 @@ void fn_3_6A9B0(void) {
 static inline void updateBatterContactState(void) {
     u8 state;
 
-    if (g_Batter.charID == 2 || g_Batter.charID == 3 || g_Batter.charID == 6) {
-        return;
-    }
     state = lbl_3_common_bss_32220.field_0x0a;
     if (state == 0) {
         return;
@@ -165,6 +162,9 @@ static inline void updateBatterContactState(void) {
 }
 
 void fn_3_6AA98(void) {
+    if (g_Batter.charID == 2 || g_Batter.charID == 3 || g_Batter.charID == 6) {
+        return;
+    }
     updateBatterContactState();
 }
 
@@ -181,7 +181,9 @@ void fn_3_6AB58(void) {
     Camera* camera = (Camera*)&g_Camera;
     s32 effect;
     lbl_3_common_bss_3223C[1] = game_atan2(camera->unk2854 - camera->unk2848, camera->unk284C - camera->unk2840);
-    updateBatterContactState();
+    if (g_Batter.charID != 2 && g_Batter.charID != 3 && g_Batter.charID != 6) {
+        updateBatterContactState();
+    }
     updateBatterCharge();
     fn_3_6A83C();
     fn_3_6A414();
