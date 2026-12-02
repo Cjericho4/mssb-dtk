@@ -1484,7 +1484,10 @@ typedef struct _CharacterStats {
         /*0x000*/ StatTable stats;
         struct {
             u8 _statBytes[0x3B];
-            /*0x03B*/ ChemistryTable chemistry;
+            /*0x03B*/ union {
+                ChemistryTable chemistry;
+                u8 chemistryByCharacter[NUM_CHOOSABLE_CHARACTERS];
+            };
             /*0x071*/ u8 BytesAfterChemistry[3]; /* [0] copied, never read, 0 in retail; [1..2] padding */
             /*0x074*/ u16 UnusedShorts[21];        /* copied, never read, 0 in retail */
             /*0x09E*/ u8 _pad9E[2];
