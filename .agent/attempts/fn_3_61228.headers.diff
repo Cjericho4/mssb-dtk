@@ -1,0 +1,26 @@
+--- a/include/game/rep_E08.h
++++ b/include/game/rep_E08.h
+@@ -52 +52,3 @@
+-    u8 _pad46[0x4A - 0x46];
++    u8 unk46;
++    u8 unk47;
++    u8 _pad48[2];
+@@ -58 +60 @@
+-    u8 _pad50;
++    u8 unk50;
+@@ -72 +74 @@
+-void fn_3_61228(void);
++BOOL fn_3_61228(s32 index);
+--- a/include/UnknownHeaders.h
++++ b/include/UnknownHeaders.h
+@@ -139 +139 @@
+-    u8 _rest6A[2];
++    union { u8 _rest6A[2]; s16 elapsedFrames; }; /* 0x6A */
+--- a/include/game/UnknownHomes_Game.h
++++ b/include/game/UnknownHomes_Game.h
+@@ -2774 +2774 @@
+-    /* 0x0C */ u8 _padC[0x2];
++    /* 0x0C */ union { u8 _padC[0x2]; s16 fielderIndex; };
+@@ -2776 +2776 @@
+-    /* 0x0F */ u8 _padF;
++    /* 0x0F */ union { u8 _padF; u8 clip; };
