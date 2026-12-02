@@ -278,8 +278,15 @@ void fn_2_73028(void) {
 }
 
 // .text:0x0007302C size:0x60
-void fn_2_7302C(void) {
-    return;
+/* Find the active character on this Challenge captain page. */
+s32 fn_2_7302C(void) {
+    s32 i;
+    for (i = 0; i < (lbl_80361B20.challengeCaptainPage ? 6 : 5); i++) {
+        if (lbl_8034E9A0.players[0] == lbl_800FE930[lbl_80361B20.challengeCaptainPage][i]) {
+            break;
+        }
+    }
+    return i;
 }
 
 // .text:0x0007308C size:0x6CC
