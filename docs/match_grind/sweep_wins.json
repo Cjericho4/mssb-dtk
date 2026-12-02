@@ -142,5 +142,23 @@
   "from": 99.027,
   "to": 99.251,
   "desc": "order pt,r,mode,c,color,i,j"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800639bc",
+  "function": "fn_800639BC",
+  "from": 96.187,
+  "to": 97.074,
+  "desc": "L1: `s32 fielderIndex = index;` s32 -> int"
+ },
+ {
+  "rule": "perm",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800639bc",
+  "function": "fn_800639BC",
+  "from": 97.074,
+  "to": 97.418,
+  "desc": "order fielderIndex,splash,ret,obj,i"
  }
 ]
