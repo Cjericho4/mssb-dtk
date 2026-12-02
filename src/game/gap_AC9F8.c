@@ -1,4 +1,5 @@
 #include "game/gap_AC9F8.h"
+#include "game/rep_720.h"
 #include "game/gap_B3B70.h"
 #include "game/gap_1E154.h"
 #include "game/rep_540.h"
@@ -320,8 +321,7 @@ void fn_3_AEC50(void) {
     return;
 }
 
-// .text:0x000AEFF8 size:0x114 mapped:0x806EE08C
-void fn_3_AEFF8(void) {
+static inline void initLineupSelections(void) {
     s32 i;
 
     lbl_3_common_bss_34C90.unk254 = -1;
@@ -338,9 +338,73 @@ void fn_3_AEFF8(void) {
     }
 }
 
+// .text:0x000AEFF8 size:0x114 mapped:0x806EE08C
+void fn_3_AEFF8(void) {
+    initLineupSelections();
+}
+
+extern CompressedDiskRead lbl_3_data_F538[];
+s32 fn_80035838(CompressedDiskRead* list, s32 count);
+
 // .text:0x000AF10C size:0x31C mapped:0x806EE1A0
 void fn_3_AF10C(void) {
-    return;
+    Bss34C90Item* state = &lbl_3_common_bss_34C90;
+    if (state->field_0x0C <= 1) {
+        if (state->field_0x1D8 == 0) {
+            state->field_0x00 = g_GameLogic.teamFielding;
+            if (g_GameLogic.lineupCounter131[g_GameLogic.teamFielding] < 0xFE) {
+                g_GameLogic.lineupCounter131[g_GameLogic.teamFielding]++;
+            } else {
+                g_GameLogic.lineupCounter131[g_GameLogic.teamFielding] = 0xFF;
+            }
+            if (g_GameLogic.lineupCounter133[g_GameLogic.teamFielding] < 0xFE) {
+                g_GameLogic.lineupCounter133[g_GameLogic.teamFielding]++;
+            } else {
+                g_GameLogic.lineupCounter133[g_GameLogic.teamFielding] = 0xFF;
+            }
+        } else {
+            state->field_0x00 = g_GameLogic.teamBatting;
+            if (g_GameLogic.lineupCounter131[g_GameLogic.teamBatting] < 0xFE) {
+                g_GameLogic.lineupCounter131[g_GameLogic.teamBatting]++;
+            } else {
+                g_GameLogic.lineupCounter131[g_GameLogic.teamBatting] = 0xFF;
+            }
+            if (g_GameLogic.lineupCounter133[g_GameLogic.teamBatting] < 0xFE) {
+                g_GameLogic.lineupCounter133[g_GameLogic.teamBatting]++;
+            } else {
+                g_GameLogic.lineupCounter133[g_GameLogic.teamBatting] = 0xFF;
+            }
+        }
+        initLineupSelections();
+        lbl_3_common_bss_34C90.field_0x1DA = 0;
+        lbl_3_common_bss_34C90.field_0x206 = 13;
+        lbl_3_common_bss_34C90.menuFlag = 0;
+        lbl_3_common_bss_34C90._pad207[0] = 0;
+        lbl_3_common_bss_34C90._pad207[1] = 0;
+        if (g_GameLogic._13E[lbl_3_common_bss_34C90.field_0x00]) {
+            lbl_3_common_bss_34C90.menuFlag = 1;
+        }
+        lbl_3_common_bss_34C90._pad5[0] = 0;
+        lbl_3_common_bss_34C90._pad5[1] = 0;
+        if (g_GameLogic.playBatterWalkupAnimation) {
+            g_GameLogic.playBatterWalkupAnimation = 2;
+        }
+        fn_3_15F94();
+    } else if (fn_80035838(&lbl_3_data_F538[2], 0x13)) {
+        if (lbl_3_common_bss_34C90.field_0x1D8 == 0) {
+            lbl_3_common_bss_34C90.field_0x1D1 = 2;
+            lbl_3_common_bss_34C90.field_0x1D2 = 0;
+            state->field_0x0C = 0;
+            lbl_3_common_bss_34C90.field_0x0E = 0;
+            lbl_3_common_bss_34C90.field_0x10 = 0;
+        } else {
+            lbl_3_common_bss_34C90.field_0x1D1 = 9;
+            lbl_3_common_bss_34C90.field_0x1D2 = 0;
+            state->field_0x0C = 0;
+            lbl_3_common_bss_34C90.field_0x0E = 0;
+            lbl_3_common_bss_34C90.field_0x10 = 0;
+        }
+    }
 }
 
 /* gap_8001B200.h has a conflicting getAnimRelatedCoordinates declaration. */
@@ -1302,7 +1366,6 @@ void fn_3_B27A4(void) {
 }
 
 extern CompressedDiskRead lbl_3_data_10598[];
-s32 fn_80035838(CompressedDiskRead* list, s32 count);
 void fn_80035B50(s32 arg0);
 
 // .text:0x000B28A8 size:0x1F8 mapped:0x806F193C
