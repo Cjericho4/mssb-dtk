@@ -1,0 +1,247 @@
+diff --git a/src/game/gap_AC9F8.c b/src/game/gap_AC9F8.c
+index f7c6d77b..2dc92401 100644
+--- a/src/game/gap_AC9F8.c
++++ b/src/game/gap_AC9F8.c
+@@ -396,9 +396,133 @@ void fn_3_ADEDC(void) {
+     return;
+ }
+ 
++typedef struct {
++    u8 count;
++    u8 commands[7];
++} LineupMenuCommands;
++
++extern LineupMenuCommands lbl_3_data_F918[2][2];
++extern s8 lbl_3_data_6104[8];
++void fn_800203E0();
++void fn_8004CC18(void);
++s32 fn_3_5B380(s32 input);
++
++static inline void setLineupMenuPage(Bss34C90Item* state, u8 page) {
++    state->field_0x1D1 = page;
++    state->field_0x1D2 = 0;
++    state->field_0x0C = 0;
++    state->field_0x0E = 0;
++    state->field_0x10 = 0;
++}
++
+ // .text:0x000AE334 size:0x43C mapped:0x806ED3C8
+ void fn_3_AE334(void) {
+-    return;
++    Bss34C90Item* state;
++    s32 challenge = 0;
++    s32 i;
++
++    if (!g_d_GameSettings.exhibitionMatchInd) {
++        challenge = 1;
++    }
++    state = &lbl_3_common_bss_34C90;
++    switch (state->field_0x1D2) {
++    case 0:
++        for (i = 0; i < 9; i++) {
++            state->field_0x242[i] =
++                lbl_80354720[state->field_0x00][i].unk2;
++        }
++        state->field_0x1D2 = 1;
++        lbl_3_common_bss_34C90.field_0x12 = 0;
++        lbl_3_common_bss_34C90.field_0x260 = 0;
++        if (lbl_3_common_bss_34C58._2A != 0) {
++            lbl_3_common_bss_34C58._2A = 2;
++            lbl_3_common_bss_34C58._24 = 120;
++        }
++        break;
++    case 1:
++        if (state->field_0x12 > 20) {
++            state->field_0x1D2 = 2;
++        }
++        break;
++    case 2:
++        fn_3_ADEDC();
++        lbl_3_common_bss_34C90.field_0x12 = 0;
++        break;
++    case 3:
++        if (state->field_0x12 == 1) {
++            changeScene(3, 6);
++            lbl_3_common_bss_34C58._2A = 1;
++            lbl_3_common_bss_34C58._24 = 5;
++        }
++        if (lbl_8037169C._13) {
++            state->field_0x1D2 = 4;
++        }
++        break;
++    case 4:
++        switch ((s32) lbl_3_data_F918[challenge][0].commands[state->field_0x1DA_s8]) {
++        case 0:
++            setLineupMenuPage(state, 3);
++            break;
++        }
++        lbl_3_common_bss_34C90.field_0x1D9 = 2;
++        break;
++    case 5:
++        if (state->field_0x12 > 20) {
++            state->field_0x1D2 = 6;
++        }
++        break;
++    case 6:
++        switch (lbl_3_data_F918[challenge][0].commands[state->field_0x1DA_s8]) {
++        case 3:
++            setLineupMenuPage(state, 4);
++            break;
++        case 5:
++            state->_pad21E[2] = 1;
++            setLineupMenuPage(state, 6);
++            break;
++        case 4:
++            setLineupMenuPage(state, 5);
++            break;
++        case 1:
++            setLineupMenuPage(state, 7);
++            break;
++        case 2:
++            setLineupMenuPage(state, 8);
++            break;
++        }
++        break;
++    case 7:
++        switch (fn_3_5B380(state->field_0x06)) {
++        case 1:
++            g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
++            state->field_0x1D2 = 8;
++            break;
++        case 2:
++            state->field_0x1D2 = 2;
++            break;
++        }
++        break;
++    case 8:
++        if (g_GameLogic.FrameCountOfCurrentAtBat_Copy > 45) {
++            if (!g_d_GameSettings.exhibitionMatchInd) {
++                if (g_d_GameSettings.bJMatchInd == 1) {
++                    fn_800203E0(12, lbl_3_data_6104[starMissionCompletionTracker.challengeCaptain]);
++                } else {
++                    fn_800203E0(12, lbl_3_data_6104[starMissionCompletionTracker.opponentCaptain]);
++                }
++            } else {
++                changeScene(4, 6);
++            }
++        }
++        if (lbl_8037169C._13) {
++            g_GameLogic.framesOfExitingToMenu = 1;
++            lbl_3_common_bss_34C90.field_0x1D9 = 2;
++            g_d_GameSettings.miniGameLevels[0] = 1;
++            fn_80035B50(0x13);
++            fn_8004CC18();
++        }
++        break;
++    }
+ }
+ 
+ // .text:0x000AE770 size:0x190 mapped:0x806ED804
+@@ -441,7 +565,106 @@ void fn_3_AE900(void) {
+ 
+ // .text:0x000AEC50 size:0x3A8 mapped:0x806EDCE4
+ void fn_3_AEC50(void) {
+-    return;
++    Bss34C90Item* state;
++    s32 challenge = 0;
++
++    if (!g_d_GameSettings.exhibitionMatchInd) {
++        challenge = 1;
++    }
++    state = &lbl_3_common_bss_34C90;
++    switch (state->field_0x1D2) {
++    case 0:
++        state->field_0x12 = 0;
++        state->field_0x1D2 = 1;
++        if (lbl_3_common_bss_34C58._2A != 0) {
++            lbl_3_common_bss_34C58._2A = 2;
++            lbl_3_common_bss_34C58._24 = 120;
++        }
++        break;
++    case 1:
++        if (state->field_0x12 > 20) {
++            state->field_0x1D2 = 2;
++        }
++        break;
++    case 2:
++        fn_3_AE900();
++        lbl_3_common_bss_34C90.field_0x12 = 0;
++        break;
++    case 3:
++        if (state->field_0x12 == 1) {
++            changeScene(3, 6);
++            lbl_3_common_bss_34C58._2A = 1;
++            lbl_3_common_bss_34C58._24 = 5;
++        }
++        if (lbl_8037169C._13) {
++            state->field_0x1D2 = 4;
++        }
++        break;
++    case 4:
++        switch ((s32) lbl_3_data_F918[challenge][1].commands[state->field_0x1DA_s8]) {
++        case 0:
++            setLineupMenuPage(state, 10);
++            break;
++        }
++        lbl_3_common_bss_34C90.field_0x1D9 = 2;
++        break;
++    case 5:
++        if (state->field_0x12 > 20) {
++            state->field_0x1D2 = 6;
++        }
++        break;
++    case 6:
++        switch (lbl_3_data_F918[challenge][1].commands[state->field_0x1DA_s8]) {
++        case 3:
++            setLineupMenuPage(state, 11);
++            break;
++        case 5:
++            state->_pad21E[2] = 0;
++            setLineupMenuPage(state, 13);
++            break;
++        case 4:
++            setLineupMenuPage(state, 12);
++            break;
++        case 1:
++            setLineupMenuPage(state, 14);
++            break;
++        case 2:
++            setLineupMenuPage(state, 15);
++            break;
++        }
++        break;
++    case 7:
++        switch (fn_3_5B380(state->field_0x06)) {
++        case 1:
++            g_GameLogic.FrameCountOfCurrentAtBat_Copy = 0;
++            state->field_0x1D2 = 8;
++            break;
++        case 2:
++            state->field_0x1D2 = 2;
++            break;
++        }
++        break;
++    case 8:
++        if (g_GameLogic.FrameCountOfCurrentAtBat_Copy > 45) {
++            if (!g_d_GameSettings.exhibitionMatchInd) {
++                if (g_d_GameSettings.bJMatchInd == 1) {
++                    fn_800203E0(12, lbl_3_data_6104[starMissionCompletionTracker.challengeCaptain]);
++                } else {
++                    fn_800203E0(12, lbl_3_data_6104[starMissionCompletionTracker.opponentCaptain]);
++                }
++            } else {
++                changeScene(4, 6);
++            }
++        }
++        if (lbl_8037169C._13) {
++            g_GameLogic.framesOfExitingToMenu = 1;
++            lbl_3_common_bss_34C90.field_0x1D9 = 2;
++            g_d_GameSettings.miniGameLevels[0] = 1;
++            fn_80035B50(0x13);
++            fn_8004CC18();
++        }
++        break;
++    }
+ }
+ 
+ /* Keep the inlined retail copy separate. Wrapping the exported routine changes its register allocation. */
