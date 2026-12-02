@@ -1,6 +1,8 @@
 #include "game/rep_E08.h"
 #include "UnknownHeaders.h"
 #include "header_rep_data.h"
+#include "game/rep_1CB8.h"
+#include "stl/math.h"
 #include "game/rep_1838.h"
 
 void QueueCharacterAnimation(int character, int animation, u8 arg2, u8 arg3, s16 arg4, u8 flip, int arg6);
@@ -30,8 +32,56 @@ void fn_3_60804(s32 index, s32 arg1) {
 }
 
 // .text:0x00060A98 size:0x2E8 mapped:0x8069FB2C
-void fn_3_60A98(void) {
-    return;
+extern s16 lbl_3_data_7F10[NUM_CHOOSABLE_CHARACTERS];
+extern f32 lbl_3_data_476C[5];
+void fn_8001B5EC(s32 slot, s32 rootOnly);
+
+void fn_3_60A98(s32 index, AnimationStruct* current) {
+    AnimationStruct_31EAC* anim = &g_UnkAnimation_31EAC[index];
+    Fielder* fielder = &g_Fielders[index];
+    s32 slot = index;
+    s32 animID = current->animID;
+    f32 x, z, distance, deltaX, deltaZ, scale;
+
+    if (current == NULL) {
+        return;
+    }
+    if (fielder->unkA8[0] < 60.0f && !fn_3_B7E10(fielder->pos[0], fielder->pos[2])) {
+        return;
+    }
+    deltaX = fielder->pos[0] - anim->position[0];
+    deltaZ = fielder->pos[2] - anim->position[2];
+    distance = dolsqrtf2(deltaX * deltaX + deltaZ * deltaZ);
+    if (distance <= 0.0f) {
+        return;
+    }
+    x = deltaX / distance;
+    z = deltaZ / distance;
+    if (animID == 0x1A || animID == 0x1B) {
+        scale = 0.01f * (lbl_3_data_7F10[fielder->unk_0x17A] + 30) * charSizeMultipliers[fielder->unk_0x17A][0];
+        x *= scale;
+        z *= scale;
+    } else {
+        scale = lbl_3_data_476C[fielder->unk1C9];
+        x *= scale;
+        z *= scale;
+    }
+    x += fielder->pos[0];
+    z += fielder->pos[2];
+    if (fn_3_B7CDC(x, z)) {
+        fn_3_60804(index, 0);
+        if (g_d_GameSettings.minigamesEnabled) {
+            if (index == 0) {
+                slot = g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.minigamePlayerSelectedOrder];
+            } else {
+                slot = g_Minigame.players.fielderRosterIDs[index - 2];
+            }
+        }
+        fn_8001B5EC(slot, 0);
+        fielder->pos[0] = fielder->unkD4;
+        fielder->pos[2] = fielder->unkD8;
+        fielder->_pad1FB = 0;
+    }
 }
 
 // .text:0x00060D80 size:0x110 mapped:0x8069FE14
