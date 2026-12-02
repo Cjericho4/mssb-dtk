@@ -181,8 +181,36 @@ void Squad(Quaternion *q0, Quaternion *a, Quaternion *b, Quaternion *q1, Quatern
 #pragma dont_inline on
 // .text:0x800B560C size:0x79C
 // Decodes `count` quantized values (type: 0 u8, 1 s8, 2 u16, 3 s16, 4 f32) into floats, times `scale`.
+/* Float key values are already in model space. Only integer formats use the scale. */
 void GetData(u8 type, void* src, f32* dst, u8 count, f32 scale) {
-    return;
+    u8 i;
+    switch ((s32)type) {
+    case 0:
+        for (i = 0; i < count; i++) {
+            dst[i] = scale * ((const u8*)src)[i];
+        }
+        break;
+    case 1:
+        for (i = 0; i < count; i++) {
+            dst[i] = scale * ((const s8*)src)[i];
+        }
+        break;
+    case 2:
+        for (i = 0; i < count; i++) {
+            dst[i] = scale * ((const u16*)src)[i];
+        }
+        break;
+    case 3:
+        for (i = 0; i < count; i++) {
+            dst[i] = scale * ((const s16*)src)[i];
+        }
+        break;
+    case 4:
+        for (i = 0; i < count; i++) {
+            dst[i] = ((const f32*)src)[i];
+        }
+        break;
+    }
 }
 
 // .text:0x800B5DA8 size:0x634
