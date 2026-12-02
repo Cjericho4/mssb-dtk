@@ -86,8 +86,8 @@ typedef struct StadiumModel {
 
 void fn_3_B8464(Mtx m, struct StadiumModel* model);
 void fn_3_B8574(void);
-u32 fn_3_B85A8(s32 index, u32* outPtr);
-void fn_3_B85DC(s32 index, void* dest, void* src2, void* src);
+u32 fn_3_B85A8(s32 index, u32** outIDs);
+void fn_3_B85DC(s32 index, Vec* min, Vec* max);
 s32 fn_3_B8658(f32*, f32*);
 void fn_3_B867C(void);
 void fn_3_B8828(void);
