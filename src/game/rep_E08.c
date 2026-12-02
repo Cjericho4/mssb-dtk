@@ -554,6 +554,31 @@ void fn_3_63A38(void) {
     }
 }
 
+/* The two dispatchers inline this loop. Wrapping fn_3_63A38 changes its register allocation. */
+static inline void updateRunnerTracks(void) {
+    s32 i;
+    InMemRunnerType* runner;
+    RunnerTrackEntry* entry;
+
+    for (i = 0; i < 4; i++) {
+        runner = &g_Runners[i];
+        entry = &lbl_3_common_bss_321A0[i];
+        entry->prevState = entry->state;
+        if (g_d_GameSettings.minigamesEnabled && g_Minigame._18FC[i] < 0) {
+            continue;
+        }
+        if (runner->runnerOnFieldOrOutOrScored == 0) {
+            entry->state = 0;
+        } else {
+            entry->state = 3;
+            entry->groundVelocity = runner->groundVelocity[0];
+            entry->directionCode = runner->runningDirectionCode;
+            fn_3_63874(i);
+            fn_3_631AC(i);
+        }
+    }
+}
+
 // .text:0x00063AF8 size:0x10E4 mapped:0x806A2B8C
 void fn_3_63AF8(void) {
     return;
@@ -608,14 +633,142 @@ void fn_3_65FE0(void) {
     }
 }
 
+/* The standalone fn_3_65FE0 and the inlined copies allocate the slot and counter differently. */
+static inline void updateMinigameActors(void) {
+    AnimationStruct* anim;
+
+    s32 flip;
+    s32 i;
+    s32 chr;
+
+    for (i = 0; i < 4; i++) {
+        chr = i;
+        anim = g_hugeAnimStruct.AnimationStructPtrs[i];
+        flip = 0;
+        if (g_d_GameSettings.GameModeSelected == 2) {
+            chr = 9;
+            anim = g_hugeAnimStruct.AnimationStructPtrs[9];
+        }
+        if (anim == NULL) {
+            continue;
+        }
+
+        if (g_Minigame.teamEntries[i]._4 == 0 || g_Minigame.teamEntries[i]._4 == 2) {
+            flip = 1;
+        }
+        if (g_Minigame.teamEntries[i].fieldB < 0) {
+            AnimateCharacter(chr, 0x69, 1, 1, 1, 0, flip, 0);
+        } else if ((s8)g_Minigame.teamEntries[i]._1 != 0) {
+            if (anim->animID == 0x69) {
+                AnimateCharacter(chr, 0x6A, 0, 1, 1, 0, flip, 0);
+                QueueCharacterAnimation(chr, 0x6B, 1, 1, 0, flip, -1);
+            }
+        } else {
+            AnimateCharacter(chr, 0x69, 1, 1, 1, 0, flip, 0);
+        }
+        if (g_d_GameSettings.GameModeSelected == 2) {
+            break;
+        }
+    }
+}
+
 // .text:0x00066140 size:0x3BC mapped:0x806A51D4
+extern u8 lbl_803CBC3C;
+
 void fn_3_66140(void) {
-    return;
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        g_UnkAnimation_31EAC[i].hasBonePosition = 0;
+    }
+    if (g_Minigame._19A9 || g_GameLogic.gameStatus == 0x22 ||
+        g_GameLogic.gameStatus == 0x26 || g_GameLogic.gameStatus == 0x27) {
+        fn_3_657E4();
+        return;
+    }
+    if (g_GameLogic.gameStatus >= 0x1B && g_GameLogic.gameStatus <= 0x29) {
+        updateMinigameActors();
+        return;
+    }
+    if (((u8)(g_GameLogic.gameStatus - 3) <= 4 ||
+         g_GameLogic.secondaryGameMode == 10 || g_GameLogic.secondaryGameMode == 18 ||
+         g_GameLogic.secondaryGameMode == 15) &&
+        (g_Minigame.GameMode_MiniGame != 2 || g_GameLogic.gameStatus != 7)) {
+        for (i = 0; i < 4; i++) {
+            AnimateCharacter(i, 2, 1, 1, 0, 0, 0, 0);
+        }
+        return;
+    }
+    if (lbl_803CBC3C == 0) {
+        if (lbl_3_common_bss_32234.unk1) {
+            fn_3_6714C(0);
+            lbl_3_common_bss_32234.unk1 = 0;
+            return;
+        }
+        if (g_GameLogic.minigameLastTurnSuccessInd && g_Ball.totalFramesAtPlay == 0) {
+            if (g_Minigame.GameMode_MiniGame == 2 && g_Minigame.soloMinigameDifficulty == 3) {
+                lbl_3_common_bss_32234.unk0 = 0;
+            } else {
+                fn_3_6714C(0);
+                return;
+            }
+        } else {
+            lbl_3_common_bss_32234.unk0 = 0;
+        }
+        fn_3_64BDC();
+        fn_3_63AF8();
+        fn_3_62E70();
+        updateRunnerTracks();
+    }
 }
 
 // .text:0x000664FC size:0x3C0 mapped:0x806A5590
+#include "game/gap_219CC.h"
+#include "game/rep_A00.h"
+
 void fn_3_664FC(void) {
-    return;
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        g_UnkAnimation_31EAC[i].hasBonePosition = 0;
+    }
+    if (g_GameLogic.gameStatus == 11 || (u8)(g_GameLogic.gameStatus - 3) <= 2 ||
+        g_GameLogic.secondaryGameMode == 10 || g_GameLogic.secondaryGameMode == 18 ||
+        (g_d_GameSettings.GameModeSelected == 2 && g_Practice.tutorialState == 0)) {
+        if (g_d_GameSettings.GameModeSelected == 2 && g_GameLogic.secondaryGameMode == 10 &&
+            g_Practice.practiceType_1 == 6) {
+            updateMinigameActors();
+        } else {
+            for (i = 0; i < 13; i++) {
+                AnimateCharacter(i, 2, 1, 1, 0, 0, 0, 0);
+            }
+        }
+        return;
+    }
+    if (g_GameLogic.gameStatus == 14) {
+        if (g_GameLogic._125 > 2) {
+            fn_3_657E4();
+        }
+        return;
+    }
+    if (lbl_3_common_bss_1323C->unk25C) {
+        spinWait();
+        return;
+    }
+    if (lbl_3_common_bss_32234.unk1) {
+        fn_3_6714C(0);
+        lbl_3_common_bss_32234.unk1 = 0;
+        return;
+    }
+    if (g_GameLogic.minigameLastTurnSuccessInd && g_Ball.totalFramesAtPlay == 0) {
+        fn_3_6714C(0);
+        return;
+    }
+    lbl_3_common_bss_32234.unk0 = 0;
+    fn_3_64BDC();
+    fn_3_63AF8();
+    fn_3_62E70();
+    updateRunnerTracks();
 }
 
 // .text:0x000668BC size:0x874 mapped:0x806A5950
