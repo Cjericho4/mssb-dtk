@@ -1,0 +1,57 @@
+--- a/src/game/rep_3E58.c
++++ b/src/game/rep_3E58.c
+@@ -3,6 +3,7 @@
+ #include "header_rep_data.h"
+ #include "UnknownHeaders.h"
+ #include "stl/mem.h"
++#include "stl/math.h"
+ #include "game/particle_spawn.h"
+ #include "game/gap_167CC4.h"
+ 
+@@ -187,7 +188,45 @@
+ 
+ // .text:0x00167178 size:0x358 mapped:0x807A620C
+ void fn_3_167178(void) {
+-    return;
++    EffectTask* task = (EffectTask*)lbl_803CC1B8;
++    ParticleSpawnParams params;
++    Mtx inverseView;
++    VecXYZ pos = {0.0f, 0.0f, 0.0f};
++    Vec dir;
++    f32 angle, speed;
++    u32 i;
++
++    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.unk_479 != 0) {
++        fn_800B0A14_removeQueue();
++        return;
++    }
++    if (g_GameLogic.gameStatus != 2) {
++        fn_800B0A14_removeQueue();
++        return;
++    }
++    fn_8001B728(task->owner->unk254, 4, &pos);
++    PSMTXInverse(fn_80052768(0)->mtx, inverseView);
++    memcpy(&params, &lbl_3_data_28508, sizeof(params));
++    memcpy(&params.pos, &pos, sizeof(pos));
++    params.unk0 = lbl_803CBD0C;
++    params.unk34 = params.unk30;
++    for (i = 0; i < 20; i++) {
++        angle = 18.0 * i;
++        angle += 9.0 * (2.0 * ((f32)rand() / 32767.0f - 0.5));
++        angle *= 0.017453292f;
++        dir.x = cos(angle);
++        dir.y = sin(angle);
++        dir.z = 0.0f;
++        PSMTXMultVecSR(inverseView, &dir, &dir);
++        speed = 0.1f + 0.03f * (2.0 * ((f32)rand() / 32767.0f - 0.5));
++        memcpy(&params.velocity, &dir, sizeof(dir));
++        params.velocityScale = speed;
++        params.color[0] = rand() % 256;
++        params.color[1] = rand() % 256;
++        params.color[2] = rand() % 256;
++        fn_80026998(&params);
++    }
++    fn_800B0A14_removeQueue();
+ }
+ 
+ // .text:0x001674D0 size:0x3D8 mapped:0x807A6564
