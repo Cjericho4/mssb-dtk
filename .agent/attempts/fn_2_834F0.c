@@ -1,4 +1,5 @@
-/* Start the Challenge option scene. Best difference: the loop compares its signed option counter and the unsigned limit in the reverse order with an equivalent branch. */
+/* The option comparison differs by one instruction: cmpw r0,r29 vs subf. r0,r29,r0.
+ * The bounded difference has the same sign and feeds the same branch. */
 void fn_2_834F0(void) {
     extern MenusSceneScript lbl_2_data_2E02C;
     DrawingSceneStruct* scene;
@@ -6,7 +7,7 @@ void fn_2_834F0(void) {
     fn_80034E20(scene = lbl_803CC1B8, &lbl_2_data_2E02C);
     option = 0;
     do {
-        if (lbl_2_bss_F468._pad57[0] < option) {
+        if (lbl_2_bss_F468._pad57[0] - option < 0) {
             fn_800363D8(scene, option + 3, 1, 0x6B, 4);
         } else {
             fn_800363D8(scene, option + 3, 1, 0x6B, option);
