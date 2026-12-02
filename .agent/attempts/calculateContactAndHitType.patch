@@ -1,0 +1,141 @@
+--- a/src/game/game_batter.c
++++ b/src/game/game_batter.c
+@@ -952,8 +952,104 @@
+ }
+ 
+ // .text:0x00011ED0 size:0x60C mapped:0x80650f64
++static inline f32 fractionInContactRange(f32 contact, f32 lower, f32 upper) {
++    return (contact - lower) / (upper - lower);
++}
++
++static inline f32 descendingContactQuality(f32 contact, f32 lower, f32 upper) {
++    f32 distance = contact - lower;
++    f32 span = upper - lower;
++    return 1.f - distance / span;
++}
++
+ void calculateContactAndHitType(void) {
+-
++    f32 contact = g_Batter.contactSize_capped[BAT_CONTACT_TYPE_SLAP];
++    f32 charge = g_Batter.chargeUp;
++    f32 ranges[2][4];
++    f32 offset, absolute;
++    s32 i, endpoint;
++    s32 grade;
++    if (g_Batter.captainStarSwingActivated) {
++        contact = 100.f;
++        charge = 0.f;
++    }
++    if (g_Batter.isBunting) {
++        contact = g_Batter.buntingContactSize;
++    } else if (charge > 0.f) {
++        contact = g_Batter.contactSize_capped[BAT_CONTACT_TYPE_CHARGE];
++    } else if (g_Batter.chemLinksOnBase) {
++        contact *= lbl_3_data_4618.chemMult[g_Batter.chemLinksOnBase - 1];
++    }
++    for (endpoint = 0; endpoint < 2; endpoint++) {
++        for (i = 0; i < 4; i++) {
++            ranges[endpoint][i] = ballContactArray[g_Batter.trimmedBat][g_Batter.hitGeneralType]
++                [g_Batter.easyBatting][endpoint][i];
++        }
++    }
++    offset = g_Batter.hitContactPos.x - g_Batter.batPosition2.x;
++    if (g_Batter.batterHand != BATTING_HAND_RIGHT) offset = -offset;
++    if (offset < 0.f) {
++        absolute = 100.f - 100.f * (offset / BatterHitbox[g_Batter.charID].HorizontalRangeNear);
++    } else {
++        absolute = 100.f + 100.f * (offset / BatterHitbox[g_Batter.charID].HorizontalRangeFar);
++    }
++    if (absolute < 0.f) absolute = 0.f;
++    if (absolute > 200.f) absolute = 200.f;
++    g_Batter.contactQualityAbsolute = absolute;
++    for (i = 0; i < 4; i++) {
++        f32 difference = ranges[1][i] - ranges[0][i];
++        f32 minimum = ranges[0][i];
++        g_Batter.contactThresholds[i] = minimum + difference * (contact / 100.f);
++    }
++    for (i = 0; i < 4; i++) {
++        if (g_Batter.contactThresholds[i] > g_Batter.contactQualityAbsolute) break;
++    }
++    g_Batter.contactType = i;
++    switch (g_Batter.contactType) {
++        case HIT_CONTACT_TYPE_RIGHT_SOUR:
++            g_Batter.contactQuality = g_Batter.contactQualityAbsolute / g_Batter.rightNiceThreshold;
++            break;
++        case HIT_CONTACT_TYPE_RIGHT_NICE:
++            g_Batter.contactQuality = fractionInContactRange(g_Batter.contactQualityAbsolute, g_Batter.rightNiceThreshold, g_Batter.rightPerfectThreshold);
++            break;
++        case HIT_CONTACT_TYPE_PERFECT:
++            if (g_Batter.contactQualityAbsolute < 100.f) {
++                g_Batter.contactQuality = fractionInContactRange(g_Batter.contactQualityAbsolute, g_Batter.rightPerfectThreshold, g_Batter.leftPerfectThreshold);
++            } else {
++                g_Batter.contactQuality = descendingContactQuality(g_Batter.contactQualityAbsolute, g_Batter.rightPerfectThreshold, g_Batter.leftPerfectThreshold);
++            }
++            if (ContactPerfectThresholds[g_Batter.hitGeneralType][0] <= g_Batter.contactQualityAbsolute &&
++                ContactPerfectThresholds[g_Batter.hitGeneralType][1] >= g_Batter.contactQualityAbsolute) {
++                g_Batter.displayContactSprite = 1;
++            }
++            break;
++        case HIT_CONTACT_TYPE_LEFT_NICE:
++            g_Batter.contactQuality = descendingContactQuality(g_Batter.contactQualityAbsolute, g_Batter.leftPerfectThreshold, g_Batter.leftNiceThreshold);
++            break;
++        default:
++            g_Batter.contactQuality = descendingContactQuality(g_Batter.contactQualityAbsolute, g_Batter.leftNiceThreshold, 200.f);
++            break;
++    }
++    if (g_Batter.moonShotInd) {
++        if (g_Batter.contactType != HIT_CONTACT_TYPE_PERFECT) g_Batter.moonShotInd = 0;
++        else g_Batter.captainStarSwingActivated = CAPTAIN_STAR_TYPE_NONE;
++    }
++    if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_SLAP || g_Batter.hitGeneralType == BAT_CONTACT_TYPE_CHARGE) {
++        grade = 0;
++        if (g_Batter.contactType == HIT_CONTACT_TYPE_PERFECT) grade = 2;
++        else if (g_Batter.contactType == HIT_CONTACT_TYPE_RIGHT_NICE || g_Batter.contactType == HIT_CONTACT_TYPE_LEFT_NICE) grade = 1;
++        if (g_Pitcher.starPitchType) g_Batter.hitType = 18;
++        if (g_Pitcher.ChargePitchType == 3) {
++            if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_SLAP) g_Batter.hitType = 12 + grade;
++            else g_Batter.hitType = 15 + grade;
++        } else if (g_Pitcher.TypeOfPitch == 0) {
++            if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_SLAP) g_Batter.hitType = grade;
++            else g_Batter.hitType = 3 + grade;
++        } else {
++            if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_SLAP) g_Batter.hitType = 6 + grade;
++            else g_Batter.hitType = 9 + grade;
++        }
++    }
+ }
+ 
+ 
+--- a/include/game/game_batter.h
++++ b/include/game/game_batter.h
+@@ -14,6 +14,8 @@
+ extern u8 lbl_3_data_5500[3][2][2][5][5];
+ extern u8 lbl_3_data_562C[3][2][2][5][5];
+ extern u8 lbl_3_data_5758[5][5];
++extern u8 ballContactArray[2][5][2][2][4];
++extern f32 ContactPerfectThresholds[3][3];
+ 
+ // probably in data
+ extern f32 lbl_3_data_4C88[3];
+--- a/include/game/UnknownHomes_Game.h
++++ b/include/game/UnknownHomes_Game.h
+@@ -32,10 +32,15 @@
+     /*0x08*/ VecXYZ batPosition; // with x offset
+     /*0x14*/ u8 _14[0x10];
+     /*0x24*/ VecXYZ hitContactPos;
+-    /*0x30*/ f32 rightNiceThreshold;
+-    /*0x34*/ f32 rightPerfectThreshold;
+-    /*0x38*/ f32 leftPerfectThreshold;
+-    /*0x3C*/ f32 leftNiceThreshold;
++    union {
++        struct {
++            /*0x30*/ f32 rightNiceThreshold;
++            /*0x34*/ f32 rightPerfectThreshold;
++            /*0x38*/ f32 leftPerfectThreshold;
++            /*0x3C*/ f32 leftNiceThreshold;
++        };
++        f32 contactThresholds[4];
++    };
+     /*0x40*/ f32 contactQualityAbsolute;
+     /*0x44*/ f32 contactQuality;
+     /*0x48*/ f32 predictedPitchXWhenBallReachesBatter;
