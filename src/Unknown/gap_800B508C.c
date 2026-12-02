@@ -158,11 +158,12 @@ static inline void hermiteAnimationVector(volatile f32* result, const f32* from,
     f32 cube = square * time;
     f32 difference = 2.0f * cube - 3.0f * square;
     /* FAKEMATCH: coefficient declaration order preserves the retail float register allocation. */
-    f32 nextTangentWeight = -square + cube;
-    f32 nextWeight = -difference;
-    f32 currentWeight = 1.0f + difference;
-    f32 currentTangentWeight = -(2.0f * square - time);
+    f32 nextTangentWeight, currentTangentWeight, nextWeight, currentWeight;
     s32 axis;
+    nextTangentWeight = -square + cube;
+    nextWeight = -difference;
+    currentWeight = 1.0f + difference;
+    currentTangentWeight = -(2.0f * square - time);
     currentTangentWeight = cube + currentTangentWeight;
     for (axis = 0; axis < 3; axis++) {
         result[axis] = nextTangentWeight * incoming[axis] + (currentTangentWeight * outgoing[axis] + (currentWeight * from[axis] + nextWeight * to[axis]));
@@ -252,22 +253,18 @@ void DoTranslationAnimation(ANIMPipe* pipe, KeyFrame* current, KeyFrame* next) {
     time = animationKeyTime(pipe, current, next);
     offset = 0;
     if (pipe->currentTrack->animType & ANIM_TYPE_SCALE) {
-        scaleMode = ((s32)pipe->currentTrack->interpolationType >> 2) & 3;
+        scaleMode = (u8)(pipe->currentTrack->interpolationType >> 2) & 3;
         if (scaleMode == 2) offset = vectorSize * 2;
         if (scaleMode == 3) offset = vectorSize * 2 + sizeof(AnimationEase);
     }
     if (pipe->currentTrack->animType & ANIM_TYPE_ROT_QUAT) {
-        rotationMode = ((s32)pipe->currentTrack->interpolationType >> 4) & 7;
+        rotationMode = (u8)(pipe->currentTrack->interpolationType >> 4) & 7;
         if (rotationMode == 4) offset += sizeof(AnimationQuatAux) - sizeof(AnimationEase);
         if (rotationMode == 5) offset += sizeof(AnimationQuatAux);
     } else if (pipe->currentTrack->animType & ANIM_TYPE_ROT_EULER) {
-        rotationMode = ((s32)pipe->currentTrack->interpolationType >> 4) & 7;
+        rotationMode = (u8)(pipe->currentTrack->interpolationType >> 4) & 7;
         if (rotationMode == 2) offset += vectorSize * 2;
-        /* FAKEMATCH: keep the tangent-stride and ease increments separate. */
-        if (rotationMode == 3) {
-            offset += vectorSize * 2;
-            offset += sizeof(AnimationEase);
-        }
+        if (rotationMode == 3) offset += vectorSize * 2 + sizeof(AnimationEase);
     }
     switch (pipe->currentTrack->interpolationType & 3) {
     case 0:
