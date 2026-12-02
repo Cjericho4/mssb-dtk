@@ -630,10 +630,9 @@ void fn_3_10BE7C(void) {
     return;
 }
 
-// .text:0x0010C450 size:0x13C mapped:0x8074B4E4
 extern u8 lbl_800E86F0[12];
 
-void fn_3_10C450(s32 slot, s32 charID) {
+static inline void loadMinigameStats(s32 slot, s32 charID) {
     CharacterStats* stats = &inMemRoster[0][slot];
 
     memcpy(stats, &lbl_8034E9A0[charID], sizeof(CharacterStats));
@@ -653,9 +652,36 @@ void fn_3_10C450(s32 slot, s32 charID) {
     }
 }
 
+// .text:0x0010C450 size:0x13C mapped:0x8074B4E4
+void fn_3_10C450(s32 slot, s32 charID) {
+    loadMinigameStats(slot, charID);
+}
+
 // .text:0x0010C58C size:0x218 mapped:0x8074B620
 void fn_3_10C58C(void) {
-    return;
+    MiniGameStruct* game = &g_Minigame;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        game->players.characterIndex[i] = -1;
+        game->players.battingHandedness[i] = 0;
+        game->players._18D0[i] = 0xFF;
+    }
+    game->miniGameNumberOfParticipants = 0;
+    game->_1907 = 0;
+    fn_3_10BE7C();
+    for (i = 0; i < 4; i++) {
+        if (g_Minigame._19DA[i] >= 0) {
+            g_Minigame.players.characterIndex[game->miniGameNumberOfParticipants] = i;
+            g_Minigame.players.battingHandedness[game->miniGameNumberOfParticipants] = g_Minigame._19DA[i];
+            if (g_Minigame.players.battingHandedness[game->miniGameNumberOfParticipants] == 0) {
+                game->_1907++;
+            }
+            loadMinigameStats(i, g_Minigame.teamEntries[i].fieldA);
+            g_Minigame.players._18D0[game->miniGameNumberOfParticipants] = inMemRoster[0][i].stats.CharID;
+            game->miniGameNumberOfParticipants++;
+        }
+    }
 }
 
 // .text:0x0010C7A4 size:0x78 mapped:0x8074B838
