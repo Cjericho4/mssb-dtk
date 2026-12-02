@@ -329,8 +329,45 @@ void fn_2_73BF0(void) {
 }
 
 // .text:0x00073CBC size:0x240
-void fn_2_73CBC(void) {
-    return;
+void fn_2_73CBC(struct DrawingSceneStruct* scene) {
+    extern s32 lbl_2_bss_A844;
+    s32 frame, i, ready, total;
+    s32 mode = lbl_2_bss_F410.mainMode;
+    if ((u32)__cntlzw(1 - lbl_803C66B0.state) >> 5) {
+        ready = 0;
+        total = 0;
+        if (lbl_8034E9A0._pad474C[5] == 0) {
+            for (i = 0; i < 7; i++) {
+                if (lbl_2_bss_A840 == 0 && mode == 6) frame = 45;
+                else if (lbl_2_bss_A840 == 6 && mode == 0) frame = 14;
+                else if (lbl_2_bss_A840 <= mode) frame = 29;
+                else if (lbl_2_bss_A840 > mode) frame = 44;
+                if (lbl_2_bss_F410.mainMode == i) {
+                    total++;
+                    ready += !!fn_80042DA8(scene, i + 3, frame);
+                }
+                if (lbl_2_bss_A840 == 0 && mode == 6 && i == lbl_2_bss_A840) {
+                    total++;
+                    ready += !!fn_80042DA8(scene, i + 3, 0);
+                } else if (lbl_2_bss_A840 == 6 && mode == 0 && i == lbl_2_bss_A840) {
+                    total++;
+                    ready += !!fn_80042DA8(scene, i + 3, 54);
+                }
+            }
+            total++;
+            ready += !!fn_80042DA8(scene, mode + 0x11, 14);
+            total++;
+            ready += !!fn_80042DA8(scene, 0x20, 10);
+        }
+        if (ready == total) {
+            if (lbl_8034E9A0._pad474C[5]) lbl_2_bss_A844 = lbl_2_bss_A840;
+            lbl_2_bss_A840 = mode;
+            lbl_8034E9A0.unk4752 = 0;
+            if (lbl_8034E9A0._pad474C[5] == 0) fn_80062674(0);
+            lbl_803C66B0.state = 2;
+            fn_800625A4(0, 0x57);
+        }
+    }
 }
 
 // .text:0x00073EFC size:0x5CC

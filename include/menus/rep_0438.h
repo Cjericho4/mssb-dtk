@@ -83,7 +83,9 @@ typedef struct MenusSaveState {
     MenusPlayerInput input[4];
     u8 _pad4744[4];
     struct DrawingSceneStruct* scene; /* 0x4748 */
-    u8 _pad474C[8];
+    u8 _pad474C[6];
+    u8 unk4752;
+    u8 _pad4753;
     u8 unk4754;
     u8 unk4755;
     u8 unk4756;

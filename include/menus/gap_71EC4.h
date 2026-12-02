@@ -154,7 +154,7 @@ void fn_2_73994(void);
 s32 fn_2_73B54(s32 value);
 s32 fn_2_73B94(s32 value);
 void fn_2_73BF0(void);
-void fn_2_73CBC(void);
+void fn_2_73CBC(struct DrawingSceneStruct* scene);
 void fn_2_73EFC(void);
 void fn_2_744C8(void);
 void fn_2_74518(void);
