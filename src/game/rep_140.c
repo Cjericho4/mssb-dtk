@@ -64,13 +64,22 @@ void fn_3_19B0(VecXZ* out, f32* valuesX, f32* valuesZ, f32* times, f32* curvesX,
 }
 
 // .text:0x00001B24 size:0xABC mapped:0x80640BB8
-void fn_3_1B24(void) {
+void fn_3_1B24(f32* valuesX, f32* valuesZ, f32* times, f32* curvesX, f32* curvesZ, s32 count) {
     return;
 }
 
 // .text:0x000025E0 size:0x304 mapped:0x80641674
-void running_roundBasePosition(struct _VecXZ* out, struct _VecXZ* points, s32 count, f32 t) {
-    return;
+void running_roundBasePosition(VecXZ* out, VecXZ* points, s32 count, f32 t) {
+    f32 valuesX[17], valuesZ[17], times[17], curvesX[17], curvesZ[17];
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        valuesX[i] = points[i].x;
+        valuesZ[i] = points[i].z;
+    }
+    fn_3_1B24(valuesX, valuesZ, times, curvesX, curvesZ, count);
+    out->x = interpolateCurve(times, valuesX, curvesX, count, t);
+    out->z = interpolateCurve(times, valuesZ, curvesZ, count, t);
 }
 
 // .text:0x000028E4 size:0x488 mapped:0x80641978
