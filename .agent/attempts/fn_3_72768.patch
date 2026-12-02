@@ -1,0 +1,97 @@
+diff --git a/src/game/rep_1200.c b/src/game/rep_1200.c
+index 6d69c864..583bfab4 100644
+--- a/src/game/rep_1200.c
++++ b/src/game/rep_1200.c
+@@ -485,6 +485,7 @@ typedef struct {
+     s16 _6[4];
+ } PitchCurvePreset;
+ extern PitchCurvePreset lbl_3_data_5D6C[];
++extern u8 lbl_3_data_5F50[][5];
+ extern f32 lbl_3_data_5E78[2];
+ s32 fn_3_20CEC(f32 rate);
+ 
+@@ -551,7 +552,83 @@ void fn_3_71248(void) {
+ 
+ // .text:0x00072768 size:0x540 mapped:0x806B17FC
+ void fn_3_72768(void) {
+-    return;
++    InputStruct* in = &g_Controls[g_GameLogic.teams[g_GameLogic.teamFielding]];
++    PitchCurvePreset* preset;
++    f32 z, dz, vz, distance, halfTime;
++    f32 startX, startY;
++    s32 frame;
++    if (g_d_GameSettings.GameModeSelected == 2 && g_Practice.instructionNumber >= 0) {
++        in = &g_Practice.inputs[g_GameLogic.teamFielding];
++    } else if (fn_3_107DB4(g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder])) {
++        in = &g_Minigame._1D7C[g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder]];
++    } else if (g_d_GameSettings.minigamesEnabled && g_Minigame.minigamePlayerSelectedOrder >= 0) {
++        in = &g_Controls[g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder]];
++    }
++
++    frame = 1;
++    z = g_Pitcher.ballCurrentPosition.z;
++    preset = &lbl_3_data_5D6C[g_Pitcher.specialPitchTypeCode];
++    g_Pitcher.ballVelocity.z = -((f32)g_Pitcher.pitchSpeed / g_Pitcher.pitchSpeedScaler);
++    vz = g_Pitcher.ballVelocity.z;
++    dz = vz;
++    distance = z - g_Pitcher.frontOfPlateZ;
++    startX = g_Pitcher.pitchStartingPosition_AIMaxCurve - g_Pitcher.ballCurrentPosition.x;
++    startY = g_Pitcher.eggBallBounceYHeight - g_Pitcher.ballCurrentPosition.y;
++    g_Pitcher.moundZ = 18.44f;
++    g_Pitcher.pitchZ_whenAirResistanceStarts = 18.44f * (100 - preset->_6[1]) / 100.0f;
++    g_Pitcher.ballVelocity.x = -(startX * vz / distance);
++    g_Pitcher.ballVelocity.y = -(startY * vz / distance);
++    g_Pitcher.airResistance_veloAdj = 0.001f * preset->_6[0];
++    for (; frame < 0xFFFF; frame++) {
++        if (z <= g_Pitcher.moundZ && g_Pitcher.pitchInAirInd == 0) {
++            g_Pitcher.pitchInAirInd = frame;
++        }
++        if (z <= g_Pitcher.pitchZ_whenAirResistanceStarts) {
++            f32 adjusted;
++            if (g_Pitcher.frameBallCanStartBeingControlled == 0) {
++                g_Pitcher.frameBallCanStartBeingControlled = frame;
++            }
++            adjusted = dz - dz * g_Pitcher.airResistance_veloAdj;
++            if (adjusted < -0.05f) {
++                dz = adjusted;
++            }
++        }
++        dz *= g_Pitcher.decelerationFactor;
++        z += dz;
++        if (z <= g_Pitcher.frontOfPlateZ) {
++            g_Pitcher.frameWhenUnhittable = frame;
++            break;
++        }
++    }
++    g_Pitcher.verticalGlobalParabolicVelo = preset->_6[2];
++    if (g_Pitcher.starPitchType == 9 || g_Pitcher.starPitchType == 10) {
++        g_Pitcher.verticalGlobalParabolicVelo = RandomInt_Game_Range(lbl_3_data_5F7C[2], lbl_3_data_5F7C[3]);
++    }
++    halfTime = (f32)g_Pitcher.frameWhenUnhittable * lbl_3_rodata_1250;
++    g_Pitcher.verticalOffsetParabolaMidpoint = (halfTime * (g_Pitcher.verticalGlobalParabolicVelo * halfTime)) / 10000.0f;
++    g_Pitcher.horizontalGlobalParabolicVelo = preset->_6[3];
++    if (g_Pitcher.handedness != 0) {
++        g_Pitcher.horizontalGlobalParabolicVelo = -g_Pitcher.horizontalGlobalParabolicVelo;
++    }
++    halfTime = (f32)g_Pitcher.frameWhenUnhittable * lbl_3_rodata_1250;
++    g_Pitcher.horizontalOffsetParabolaMidpoint = (halfTime * (g_Pitcher.horizontalGlobalParabolicVelo * halfTime)) / 10000.0f;
++    if (g_Pitcher.starPitchType == 3 || g_Pitcher.starPitchType == 4) {
++        if (g_Pitcher.AIInd) {
++            g_Pitcher.warioWaluStarPitchRightLeft = RandomInt_Game(2);
++        } else if (in->buttonInput & PAD_BUTTON_RIGHT) {
++            g_Pitcher.warioWaluStarPitchRightLeft = 0;
++        } else if (in->buttonInput & PAD_BUTTON_LEFT) {
++            g_Pitcher.warioWaluStarPitchRightLeft = 1;
++        } else {
++            g_Pitcher.warioWaluStarPitchRightLeft = RandomInt_Game(2);
++        }
++    }
++    if (g_Pitcher.starPitchType == 7 || g_Pitcher.starPitchType == 8) {
++        s32 index = g_Pitcher.starPitchType - 7;
++        g_Pitcher.bulletPitchLoopFrames = RandomInt_Game_Range(lbl_3_data_5F50[index][0], lbl_3_data_5F50[index][1]);
++        g_Pitcher.bulletPitchLoopStartingFrame = RandomInt_Game_Range(lbl_3_data_5F50[index][2], lbl_3_data_5F50[index][3]);
++        g_Pitcher.frameWhenUnhittable += g_Pitcher.bulletPitchLoopFrames;
++    }
+ }
+ 
+ // .text:0x00072CA8 size:0x464 mapped:0x806B1D3C
