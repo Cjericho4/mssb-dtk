@@ -11,7 +11,7 @@ import os
 import re
 import sys
 
-from . import check, claims, common, gate, units, worker
+from . import check, claims, common, gate, packet, units, worker
 
 E = common.emit
 
@@ -62,8 +62,11 @@ def cmd_config(a):
 def cmd_units(a):
     cfg, state = _ctx()
     if a.action == "refresh":
-        rp = a.report or os.path.join(cfg["base_checkout"], cfg["report_path"])
-        m = units.refresh(state, rp, common.repo_root())
+        if a.report:
+            rp = a.report
+            m = units.refresh(state, rp, common.repo_root())
+        else:
+            m, rp = gate.refresh_units(cfg, state)
         E("units", units=len(m.units), report=rp)
         return
     if a.action == "funcs":
@@ -92,24 +95,21 @@ def _unit_funcs(a, cfg, state):
     """One line per function of a unit, smallest unmatched first, from the freshest report."""
     try:
         w = worker.here()
-        root, unit = w["root"], a.paths[0] if a.paths else w["unit"]
     except common.DhError:
-        if not a.paths:
-            raise common.DhError("unit required outside a worker worktree: dh units funcs <unit>")
-        root, unit = cfg["base_checkout"], a.paths[0]
-    candidates = [os.path.join(root, cfg["report_path"]), os.path.join(cfg["gate_worktree"], cfg["report_path"]),
-                  os.path.join(cfg["base_checkout"], cfg["report_path"])]
-    report = next((p for p in candidates if os.path.exists(p)), None)
-    if not report:
-        raise common.DhError("no report.json yet: run `dh check <any function>` once to build")
-    with open(report) as f:
-        rep = json.load(f)
+        w = None
+    if not w and not a.paths:
+        raise common.DhError("unit required outside a worker worktree: dh units funcs <unit>")
+    root = w["root"] if w else cfg["base_checkout"]
+    unit = a.paths[0] if a.paths else w["unit"]
+    rep, origin = packet.read_report(cfg, state, w["root"] if w else None)
     u = next((x for x in rep.get("units", []) if x["name"] == unit), None)
     if u is None:
-        raise common.DhError(f"unit {unit} not in {report}")
+        raise common.DhError(f"unit {unit} missing from {origin} report")
+    head = None if w else rep["dh_integration_head"]
+    pickup = packet.Pickup.open(cfg, state, root, head, rep, origin, u)
     adir = os.path.join(root, ".agent", "attempts")
     attempts = os.listdir(adir) if os.path.isdir(adir) else []
-    fns = sorted(u.get("functions", []), key=lambda f: int(f.get("size", 0)))
+    fns = packet.ordered_functions(u)
     shown = 0
     for f in fns:
         pct = f.get("fuzzy_match_percent", 0)
@@ -118,7 +118,8 @@ def _unit_funcs(a, cfg, state):
         name = f["name"]
         att = next((x for x in attempts if name in x), None)
         E("func", name=name, size=int(f.get("size", 0)), fuzzy=round(pct, 1),
-          attempt=os.path.join(".agent/attempts", att) if att else None)
+          attempt=os.path.join(".agent/attempts", att) if att else None,
+          **(pickup.fields(name) if pct < 100 else {}))
         shown += 1
     if not shown:
         E("func", unit=unit, unmatched=0)
@@ -158,9 +159,24 @@ def cmd_start(a):
     u = m.units.get(unit, {})
     notes = os.path.join(wt, ".agent", "units", common.slug(unit) + ".md")
     prior = worker.prior_work(cfg, state, unit)
+    recommendation = {}
+    if unit in m.units:
+        # A failed optional lookup must not turn a successful claim into an error.
+        try:
+            rep, origin = packet.read_report(cfg, state, wt)
+            target = next((x for x in rep.get("units", []) if x["name"] == unit), None)
+            if target is not None:
+                first = next((fn for fn in packet.ordered_functions(target)
+                              if fn.get("fuzzy_match_percent", 0) < 100), None)
+                if first:
+                    pickup = packet.Pickup.open(cfg, state, wt, None, rep, origin, target)
+                    recommendation = {"suggested": first["name"], **pickup.fields(first["name"])}
+        except (common.DhError, OSError, TypeError, ValueError, KeyError):
+            pass
     E("start", unit=unit, branch=branch, worktree=wt, source=u.get("source"), unmatched=u.get("unmatched"),
       unmatched_bytes=u.get("unmatched_bytes"), notes=notes if os.path.exists(notes) else "none",
-      prior=";".join(f"{b}:{n}commits:{r or 'no-report'}" for b, n, r in prior if b != branch) or None)
+      prior=";".join(f"{b}:{n}commits:{r or 'no-report'}" for b, n, r in prior if b != branch) or None,
+      **recommendation)
 
 
 def _result_line(r, cmd):
@@ -354,6 +370,10 @@ def main(argv=None):
         s.set_defaults(fn=fn)
         return s
 
+    s = add("packet", packet.command, "locate a frozen function packet in a study index")
+    s.add_argument("function")
+    s.add_argument("--unit", help="unit to search (defaults to the current worker's unit)")
+    s.add_argument("--index", help="packet index JSON path (defaults to the shared packet library)")
     s = add("init", cmd_init, "create the integration branch and config")
     s.add_argument("--base", default="main")
     s = add("config", cmd_config, "show or set config")

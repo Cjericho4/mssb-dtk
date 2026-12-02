@@ -14,6 +14,29 @@ Branch on the exit code, not the text: 0 ok, 1 error, 2 rejected, 3 busy or noth
 4 conflict (unit claimed, no open unit), 5 function differs, 6 build error. The fixture tests
 check line counts, so a change that makes output chattier fails them.
 
+## Read a function packet
+
+Open the `packet` path printed by `dh start` or `dh units funcs`. The `suggested` field
+on `start` is the smallest unmatched function in that unit. A worker may select another function
+from the list. `--all` also lists matched functions.
+
+A `research` packet contains evidence gathered at its snapshot commit. If
+`packet_freshness=different-commit`, verify the relevant instructions and types in your checkout.
+A `unit-report` packet lists current functions, module addresses and scores for one unit.
+Search for the name printed on your function row. The fallback uses the worker's build report
+when available and the verified integration report otherwise.
+
+`dh packet FUNCTION` opens the same lookup by name. Its output includes the path.
+Use `--unit MODULE/UNIT` to resolve an ambiguous name. Use `--index FILE` or `DH_PACKET_INDEX`
+to inspect a particular research archive.
+
+The default research index is `<git common dir>/dh/packet-library/current/packet-index.json`.
+To publish a research export, run `python3 tools/harness/publish_packets.py /path/to/packet-index.json`
+from a checkout on Plex. The publisher copies the packets, drafts and referenced evidence into
+shared storage. It switches the current index after all files are ready. The `packet_index` setting can
+point to another location. Relative settings use the shared harness state directory. The harness
+stores fallback packets under `pickup-packets/` in that directory.
+
 ## The loop
 
 1. `dh start` claims the best open unit (or `--unit main/Unknown/gap_800A97D0`, `--module game`)
