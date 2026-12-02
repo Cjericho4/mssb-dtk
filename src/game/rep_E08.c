@@ -446,7 +446,11 @@ extern RunnerTimingEntry lbl_3_data_7870[];
 
 typedef struct {
     f32 groundVelocity; // 0x00
-    u8 _pad04[0x17];
+    u8 _pad04[0x0C];
+    s16 unk10;
+    u8 _pad12[4];
+    s16 unk16;
+    u8 unk18, unk19, _pad1A;
     u8 state;           // 0x1B
     u8 prevState;       // 0x1C
     u8 directionCode;   // 0x1D
@@ -784,6 +788,84 @@ void fn_3_67130(void) {
 }
 
 // .text:0x0006714C size:0x394 mapped:0x806A61E0
-void fn_3_6714C(s32 arg0) {
-    return;
+void fn_8001C528(void);
+
+/* g_UnkThrowing_31ACC begins with four per-actor throw records. */
+typedef struct {
+    u8 _pad00[0xE];
+    u8 type;
+    u8 _pad0F[5];
+} ThrowAnimationTrack;
+
+extern f32 lbl_3_rodata_E58;
+void fn_3_6714C(s32 skipBatterAndPitcher) {
+    s32 i, slot;
+
+    fn_8001C528();
+    lbl_3_common_bss_32230.state = 0;
+    lbl_3_common_bss_32220.field_0x06 = 0;
+    lbl_3_common_bss_32220.field_0x09 = 0;
+    lbl_3_common_bss_32220.field_0x00 = 0;
+    lbl_3_common_bss_32220.field_0x0a = 0;
+    lbl_3_common_bss_32220.field_0x0D = 0;
+    for (i = 0; i < 4; i++) {
+        ((ThrowAnimationTrack*)&g_UnkThrowing_31ACC)[i].type = 0;
+    }
+    for (i = 0; i < 9; i++) {
+        AnimationStruct_31EAC* state = &g_UnkAnimation_31EAC[i];
+        AnimationStruct* anim;
+        slot = i;
+        if (g_d_GameSettings.minigamesEnabled) {
+            for (slot = 0; slot < 4; slot++) {
+                if (g_Minigame.minigameFielderIndex[slot] == i) {
+                    break;
+                }
+            }
+            if (slot >= 4) {
+                continue;
+            }
+        }
+        anim = g_hugeAnimStruct.AnimationStructPtrs[slot];
+        state->unk38 = 0;
+        state->unk3A = 0;
+        state->tracksBone = 0;
+        state->unk43 = 0;
+        state->bodyCheckActive = 0;
+        state->_pad46[0] = 0;
+        state->_pad46[1] = 0;
+        state->unk4C = 0;
+        state->unk4F = 0;
+        state->_pad50 = 0;
+        state->unk51 = 0;
+        state->unk00 = lbl_3_rodata_E58;
+        /* Retail repeats the null check in the nested attachment predicate. */
+        if (anim != NULL && (anim == NULL || anim->_unknown30 == NULL)) {
+            fn_3_60804(i, 0);
+        }
+    }
+    if (!g_hugeAnimStruct.field272_0x307d) {
+        for (i = 0; i < 4; i++) {
+            if (!g_d_GameSettings.minigamesEnabled || (i == 0 && g_Minigame.rosterID >= 0) ||
+                g_Minigame._18FC[i] >= 0) {
+                lbl_3_common_bss_321A0[i].unk10 = -1;
+                lbl_3_common_bss_321A0[i].unk18 = 0;
+                lbl_3_common_bss_321A0[i].unk19 = 0;
+                lbl_3_common_bss_321A0[i].unk16 = 0;
+            }
+        }
+    }
+    lbl_3_common_bss_32220.field_0x08 = 0;
+    lbl_3_common_bss_32220.field_0x0B = 0;
+    lbl_3_common_bss_32220.field_0x04 = 0;
+    if (skipBatterAndPitcher == 0) {
+        lbl_3_common_bss_32234.unk0 = 1;
+        fn_3_64BDC();
+        fn_3_63AF8();
+    }
+    if (g_d_GameSettings.minigamesEnabled) {
+        fn_3_62E70();
+        return;
+    }
+    fn_3_62E70();
+    updateRunnerTracks();
 }

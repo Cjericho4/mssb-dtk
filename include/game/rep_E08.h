@@ -5,22 +5,26 @@
 #include "game/UnknownHomes_Game.h"
 
 typedef struct {
-    u8 _pad0[0x02];
+    s16 field_0x00;
     s16 field_0x02; // 0x02
     u16 field_0x04; // 0x04
-    u8 _pad1[0x02];
+    s16 field_0x06;
     u8 field_0x08;  // 0x08
-    u8 _pad2[0x01];
+    u8 field_0x09;
     u8 field_0x0a;  // 0x0a
     u8 field_0x0B;  // 0x0b
-    u8 _pad3[0x04];
+    u8 _pad0C;
+    u8 field_0x0D;
+    u8 _pad0E[2];
 } Struct_32220; // size: 0x10
 
 extern Struct_32220 lbl_3_common_bss_32220;
 
 typedef struct {
-    u8 unk0; // 0x00
-    u8 unk1; // 0x01
+    union {
+        s16 state;
+        struct { u8 unk0, unk1; };
+    };
     u8 unk2; // 0x02
     u8 unk3; // 0x03
 } Struct_32230; // size: 0x04
@@ -36,7 +40,8 @@ typedef struct {
 extern Struct_32234 lbl_3_common_bss_32234;
 
 typedef struct {
-    u8 _pad0[0x10];
+    f32 unk00;
+    u8 _pad04[0x0C];
     f32 position[3]; /* 0x10 */
     u8 _pad1C[0x28 - 0x1C];
     f32 unk28; // Offset 0x28
