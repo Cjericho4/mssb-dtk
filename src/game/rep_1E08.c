@@ -287,7 +287,7 @@ void fn_3_BD4F0(void) {
 }
 
 // .text:0x000BD504 size:0x1A8 mapped:0x806FC598
-void fn_3_BD504(s32 flag, f32 f1, f32 f2, f32 f3) {
+void fn_3_BD504(f32 f1, f32 f2, f32 f3, s32 flag) {
     // Check if lbl_80366158.unk28 == 0 (byte at offset 0x28)
     if (lbl_80366158._28 == 0) {
         // Copy 3 floats (12 bytes) from unk_440 to unk_464 area
