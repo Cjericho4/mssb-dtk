@@ -1,8 +1,8 @@
 diff --git a/include/game/rep_1E08.h b/include/game/rep_1E08.h
-index 2b63753c..a49a53cb 100644
+index 2b63753c..9f3ea58d 100644
 --- a/include/game/rep_1E08.h
 +++ b/include/game/rep_1E08.h
-@@ -73,7 +73,12 @@ void fn_8006C43C(s32 arg);
+@@ -73,7 +73,13 @@ void fn_8006C43C(s32 arg);
  
  typedef struct {
      u8 arr0[8];     /* 0x00 - indexed by StadiumID */
@@ -11,7 +11,8 @@ index 2b63753c..a49a53cb 100644
 +        u8 arr8[24];
 +        u8 colors[8][3];
 +    };
-+    VecXZ dimensions[55]; /* 0x20, also labeled lbl_3_data_111C8 */
++    VecXZ dimensions[NUM_CHOOSABLE_CHARACTERS]; /* 0x20: 54 character footprint extents */
++    u8 resourceCommands[6];                    /* 0x1D0: read by fn_3_B9D68 */
 +
  } Data111A8;
  extern Data111A8 lbl_3_data_111A8;
