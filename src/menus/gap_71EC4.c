@@ -1145,11 +1145,12 @@ void fn_2_7F714(void) {
  * mini portrait (common resource 1, sequence 0x83, frame = charID), refreshes
  * chemistry and name/stat previews, then waits for animation completion.
  * order[] maps the visible cursor position back to the underlying team slot. */
-void fn_2_7F8BC(DrawingSceneStruct* scene, s32 side) {
+void fn_2_7F8BC(struct DrawingSceneStruct* scene, s32 side) {
     s8 slot;
     s32 i;
     s8 cursor;
-    if (lbl_803C66B0.flags[side] == 0) {
+    s32 ch;
+    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
         cursor = lbl_2_bss_F468.cursor[side];
         for (i = 0; i < 9; i++) {
             if (lbl_803C6724.order[side][i] == cursor) {
@@ -1157,11 +1158,12 @@ void fn_2_7F8BC(DrawingSceneStruct* scene, s32 side) {
                 break;
             }
         }
-        lbl_80371C30[scene->unkIndex + cursor + side * 9 + 0x34].obj->flags |= 2;
-        lbl_80371C30[scene->unkIndex + cursor + side * 9 + 0x34].obj->field_0x5C = 0;
-        lbl_80371C30[scene->unkIndex + cursor + side * 9 + 0x34].obj->field_0x68 = 1;
-        lbl_80371C30[scene->unkIndex + cursor + side * 9 + 0x58].obj->field_0x5C =
-            lbl_803C6724.teams[side][slot] << 16;
+        ch = lbl_803C6724.teams[side][slot];
+        lbl_80371C30[side * 9 + (cursor + (scene->unkIndex + 0x34))].obj->flags |= 2;
+        lbl_80371C30[side * 9 + (cursor + (scene->unkIndex + 0x34))].obj->field_0x5C = 0;
+        lbl_80371C30[side * 9 + (cursor + (scene->unkIndex + 0x34))].obj->field_0x68 = 1;
+        lbl_80371C30[side * 9 + (cursor + (scene->unkIndex + 0x58))].obj->field_0x5C =
+            ch << 16;
         fn_2_75BE4(scene, side);
         fn_2_74F40(scene, side);
         fn_800626EC(side);
