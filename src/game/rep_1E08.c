@@ -27,8 +27,49 @@ void fn_3_160814(void);
 #include "game/rep_3AE8.h"
 
 // .text:0x000BA538 size:0x2BC mapped:0x806F95CC
-void fn_3_BA538(void) {
-    return;
+/* Used by the following quad routine as its up vector. */
+#pragma force_active on
+static const Vec quadUp = { 0.0f, 1.0f, 0.0f };
+#pragma force_active reset
+static inline void emitPreviewQuad(Vec* vertices, u32* color) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        GXPosition3f32(vertices[i].x, vertices[i].y, vertices[i].z);
+        GXColor1u32(*color);
+    }
+}
+void fn_3_BA538(Rep1E08QuadPreview* preview) {
+    ControlExt control;
+    Vec vertices[4];
+    Mtx transform;
+    Mtx44 projection;
+    f32 halfWidth = preview->width / 2.0f;
+    f32 halfHeight = preview->height / 2.0f;
+    control.control.type = 0;
+    vertices[0].x = -halfWidth;
+    vertices[0].y = -halfHeight;
+    vertices[1].x = halfWidth;
+    vertices[1].y = -halfHeight;
+    vertices[2].x = halfWidth;
+    vertices[2].y = halfHeight;
+    vertices[3].x = -halfWidth;
+    vertices[3].y = halfHeight;
+    vertices[0].z = vertices[1].z = vertices[2].z = vertices[3].z = 0;
+    CTRLSetRotation(&control.control, preview->rotation.x, preview->rotation.y, preview->rotation.z);
+    CTRLSetTranslation(&control.control, (0.5f * preview->x) / 2.0f * preview->scale,
+                       (0.35f * preview->y) / 2.0f * preview->scale, -1.5f);
+    CTRLBuildMatrix(&control.control, transform);
+    GXLoadPosMtxImm(transform, 0);
+    GXSetCurrentMtx(0);
+    C_MTXOrtho(projection, -0.175f * preview->scale, 0.175f * preview->scale,
+               0.25f * preview->scale, -0.25f * preview->scale, 1.0f, 512.0f);
+    GXSetProjection(projection, GX_ORTHOGRAPHIC);
+    GXSetCullMode(GX_CULL_BACK);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    emitPreviewQuad(vertices, &preview->frontColor);
+    GXSetCullMode(GX_CULL_FRONT);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    emitPreviewQuad(vertices, &preview->backColor);
 }
 
 // .text:0x000BA7F4 size:0x888 mapped:0x806F9888

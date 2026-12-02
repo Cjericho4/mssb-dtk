@@ -113,7 +113,16 @@ typedef struct {
 Fn52768Result* fn_80052768(s32 arg0);
 void fn_800A7D4C(s32 arg0, BdcArrayElement* elem);
 
-void fn_3_BA538(void);
+typedef struct Rep1E08QuadPreview {
+    u8 _pad0[4];
+    f32 x, y, scale;
+    u8 _pad10[0xC];
+    Vec rotation;
+    u8 _pad28[0x10];
+    f32 width, height;
+    u32 frontColor, backColor;
+} Rep1E08QuadPreview;
+void fn_3_BA538(Rep1E08QuadPreview* preview);
 void fn_3_BA7F4(void);
 void fn_3_BB07C(BssTransRotData* arg0, f32 f1);
 struct Rep1E08QuadParticle;
