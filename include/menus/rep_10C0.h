@@ -168,7 +168,8 @@ typedef struct Rep10C0State {
     u8 unk197845;
     u8 _pad197846[3];
     u8 unk197849;
-    u8 _pad19784A[0xB];
+    u8 _pad19784A[0xA];
+    s8 selectedChoice; /* 0x197854 */
     u8 cameraEnabled; /* 0x197855 */
     u8 unk197856;
     s8 unk_0x197857; /* slot unkA that plays in fn_2_25524 */
