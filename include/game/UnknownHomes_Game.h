@@ -1274,9 +1274,17 @@ typedef struct _GameControlsStruct {
     /*0x12E*/ u8 hudLoadingRelated; // unsure
     /*0x12F*/ u8 _12F;
     /*0x130*/ E(u8, WIN_TYPE) winType;
-    /*0x131*/ u8 _131;
-    /*0x132*/ u8 _132;
-    artificial_padding(0x132, 0x135, u8);
+    union {
+        struct {
+            /*0x131*/ u8 _131;
+            /*0x132*/ u8 _132;
+            artificial_padding(0x132, 0x135, u8);
+        };
+        struct {
+            u8 lineupCounter131[2]; /* 0x131, per team */
+            u8 lineupCounter133[2]; /* 0x133, per team */
+        };
+    };
     /*0x135*/ u8 _135;
     /*0x136*/ u8 _136;
     /*0x137*/ u8 playOverFadeOutStarted;
