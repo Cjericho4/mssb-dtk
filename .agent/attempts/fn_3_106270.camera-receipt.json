@@ -1,0 +1,61 @@
+{
+  "routine": "game.rel .text+0x106270",
+  "data": "game.rel .data+0x3B4C, 54 big-endian u32",
+  "cloner_main": "df297cffeccc38b3b94c86f28a1f721bed026041",
+  "environment": "PPC Unicorn with real loaded body rest matrices and DOL coordinate lookup; affine SDK multiply, memcpy and memset implemented by the replay",
+  "baseline_cases": 48,
+  "corrected_cases": 16,
+  "actor_slots": [
+    0,
+    5,
+    9,
+    12
+  ],
+  "body_lods": [
+    0,
+    1
+  ],
+  "actor_position": [
+    18,
+    1,
+    30
+  ],
+  "results": [
+    {
+      "source": 9,
+      "donor": 29,
+      "source_row_hex": "0000004e",
+      "donor_row_hex": "00000009",
+      "corrected_cases": 8,
+      "source_fielder_focus": [
+        18.0,
+        2.9451,
+        28.6836
+      ],
+      "donor_fielder_focus": [
+        18.0,
+        2.3852,
+        29.1114
+      ],
+      "max_focus_error": 0.7046
+    },
+    {
+      "source": 38,
+      "donor": 31,
+      "source_row_hex": "00000034",
+      "donor_row_hex": "00000009",
+      "corrected_cases": 8,
+      "source_fielder_focus": [
+        17.9924,
+        2.3888,
+        30.3209
+      ],
+      "donor_fielder_focus": [
+        17.9924,
+        1.6555,
+        30.067
+      ],
+      "max_focus_error": 0.776
+    }
+  ]
+}

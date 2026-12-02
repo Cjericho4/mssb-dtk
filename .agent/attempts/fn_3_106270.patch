@@ -1,0 +1,173 @@
+diff --git a/include/game/rep_3090.h b/include/game/rep_3090.h
+index ffd24e6a..54aaeb8a 100644
+--- a/include/game/rep_3090.h
++++ b/include/game/rep_3090.h
+@@ -34,18 +34,33 @@ typedef struct Struct_DE94_Inner {
+     /* 0x0B8 */ VecXYZ cameraPositionOffset;
+     /* 0x0C4 */ VecXYZ cameraBoundsNear;
+     /* 0x0D0 */ VecXYZ cameraBoundsFar;
+-    /* 0x0DC */ u8 _pad2d_tail[0x118 - 0x0DC];
++    /* 0x0DC */ VecXYZ lastFocus;
++    /* 0x0E8 */ VecXYZ cachedAnchor;
++    /* 0x0F4 */ u8 _padF4[0x118 - 0x0F4];
+     /* 0x118 */ u32 field_0x118;   // 0x118
+     /* 0x11C */ u32 field_0x11C;   // 0x11C (Replaced _pad3)
+     /* 0x120 */ u8 _pad3[0x04];    // (Adjusted padding)
+     /* 0x124 */ u32 field_0x124;
+-    /* 0x128 */ u8 _pad4[0x883];
++    /* 0x128 */ u8 _pad4[0x938 - 0x128];
++    /* 0x938 */ s32 targetBone;
++    /* 0x93C */ s32 previousBone;
++    /* 0x940 */ s16 targetMode;
++    /* 0x942 */ s16 previousMode;
++    /* 0x944 */ u8 _pad944[2];
++    /* 0x946 */ s16 targetActor;
++    /* 0x948 */ s16 previousActor;
++    /* 0x94A */ u8 _pad94A[2];
++    /* 0x94C */ s16 offsetIndex;
++    /* 0x94E */ s16 previousCharacter;
++    /* 0x950 */ s16 trackingFrames;
++    /* 0x952 */ u8 _pad952[0x9AB - 0x952];
+     /* 0x9AB */ u8 field_0x9AB;
+     /* 0x9AC */ u8 field_0x9AC;
+     /* 0x9AD */ u8 _pad5[0x04];
+     /* 0x9B1 */ u8 field_0x9B1;    // 0x9B1 (Corrected from 0x9B6)
+     /* 0x9B2 */ u8 _pad6[0x4];     // Remaining space to field_0x9B6
+     /* 0x9B6 */ u8 field_0x9B6;
++    /* 0x9B7 */ u8 updateAnchor;
+ } Struct_DE94_Inner;
+ 
+ extern Struct_DE94_Inner* lbl_3_common_bss_DE94;
+@@ -145,7 +160,7 @@ void fn_3_105E00(s16 x, s16 y, s32 w, s32 h);
+ void fn_3_106014(f32 x, f32 y, f32 z);
+ void fn_3_1060D8(void);
+ BOOL fn_3_10617C(s32 animIdx, s32 bone, VecXYZ* out);
+-void fn_3_106270(void);
++void fn_3_106270(VecXYZ* out);
+ u32 fn_3_10698C(u32* list);
+ void* fn_3_1069B0(void* base, s32 index);
+ void fn_3_1069C0(void);
+diff --git a/src/game/rep_3090.c b/src/game/rep_3090.c
+index f02c9fc0..ad89b68a 100644
+--- a/src/game/rep_3090.c
++++ b/src/game/rep_3090.c
+@@ -1,4 +1,5 @@
+ #include "game/rep_3090.h"
++#include "game/rep_720.h"
+ #include "UnknownHeaders.h"
+ #include "header_rep_data.h"
+ #include "stl/mem.h"
+@@ -628,9 +629,111 @@ BOOL fn_3_10617C(s32 animIdx, s32 bone, VecXYZ* out) {
+     return TRUE;
+ }
+ 
++extern s32 lbl_3_data_3B4C[NUM_CHOOSABLE_CHARACTERS];
++extern VecXYZ lbl_3_data_1DB00[];
++extern f32 lbl_3_rodata_3110;
++
++static inline void cacheCameraAnchor(VecXYZ* anchor) {
++    if (lbl_3_common_bss_DE94->trackingFrames < 1) {
++        memcpy(&lbl_3_common_bss_DE94->cachedAnchor, anchor, sizeof(*anchor));
++        lbl_3_common_bss_DE94->trackingFrames++;
++    } else {
++        memcpy(anchor, &lbl_3_common_bss_DE94->cachedAnchor, sizeof(*anchor));
++        if (lbl_3_common_bss_DE94->trackingFrames < 3) {
++            lbl_3_common_bss_DE94->trackingFrames++;
++        }
++    }
++}
++
++static inline void lookupCameraAnchor(s16 actor, VecXYZ* anchor) {
++    memset(anchor, 0, sizeof(*anchor));
++    if (!getAnimRelatedCoordinates(actor, lbl_3_common_bss_DE94->targetBone, anchor)) {
++        memset(anchor, 0, sizeof(*anchor));
++        getAnimRelatedCoordinates(actor, 4, anchor);
++    }
++}
++
+ // .text:0x00106270 size:0x71C mapped:0x80745304
+-void fn_3_106270(void) {
+-    return;
++void fn_3_106270(VecXYZ* out) {
++    VecXYZ point;
++    Stats* stats = &g_Stats;
++    s16 idx = lbl_3_common_bss_DE94->targetActor;
++    if (idx < 9 && idx >= 0) {
++        memcpy(out, g_Fielders[idx].pos, sizeof(*out));
++        if (g_Fielders[idx].unk178 != -1) {
++            if (g_hugeAnimStruct.AnimationStructPtrs[idx] != NULL) {
++                if (stats->unk36 != 0 && stats->_pad3A[2] == 7) {
++                    memset(out, 0, sizeof(*out));
++                    getAnimRelatedCoordinates(idx, 4, out);
++                }
++                if (lbl_3_common_bss_DE94->targetBone == -1) {
++                        lbl_3_common_bss_DE94->targetBone = lbl_3_data_3B4C[g_Fielders[idx].unk_0x17A];
++                        lbl_3_common_bss_DE94->trackingFrames = 0;
++                    }
++                lookupCameraAnchor(idx, &point);
++                if (!lbl_3_common_bss_DE94->updateAnchor) {
++                    if (lbl_3_common_bss_DE94->targetBone != lbl_3_common_bss_DE94->previousBone ||
++                            lbl_3_common_bss_DE94->previousActor != lbl_3_common_bss_DE94->targetActor ||
++                            lbl_3_common_bss_DE94->previousMode != lbl_3_common_bss_DE94->targetMode ||
++                            lbl_3_common_bss_DE94->previousCharacter != g_Fielders[idx].unk_0x17A) {
++                            lbl_3_common_bss_DE94->trackingFrames = 0;
++                        }
++                    cacheCameraAnchor(&point);
++                } else {
++                    memcpy(&lbl_3_common_bss_DE94->cachedAnchor, &point, sizeof(point));
++                }
++                if (stats->unk36 != 0 && stats->_pad3A[2] == 7) {
++                    out->y = lbl_3_rodata_3110 * out->y + *(f32*)((u8*)g_Fielders + idx * (s32)sizeof(Fielder) + 0xC) +
++                             lbl_3_data_1DB00[lbl_3_common_bss_DE94->offsetIndex].y;
++                    out->x += lbl_3_data_1DB00[lbl_3_common_bss_DE94->offsetIndex].x;
++                    out->z += lbl_3_data_1DB00[lbl_3_common_bss_DE94->offsetIndex].z;
++                } else {
++                    out->y = lbl_3_rodata_3110 * point.y + *(f32*)((u8*)g_Fielders + idx * (s32)sizeof(Fielder) + 0xC) +
++                             lbl_3_data_1DB00[lbl_3_common_bss_DE94->offsetIndex].y;
++                    out->x = point.x + lbl_3_data_1DB00[lbl_3_common_bss_DE94->offsetIndex].x;
++                    out->z = point.z + lbl_3_data_1DB00[lbl_3_common_bss_DE94->offsetIndex].z;
++                }
++            }
++        } else {
++            memcpy(&lbl_3_common_bss_DE94->lastFocus, &out, sizeof(VecXYZ));
++        }
++        lbl_3_common_bss_DE94->previousCharacter = g_Fielders[idx].unk_0x17A;
++    } else if (idx < 13 && idx >= 0) {
++        InMemRunnerType* runner = &g_Runners[idx - 9];
++        memcpy(out, runner, sizeof(*out));
++        if (runner->rosterID != -1) {
++            if (g_hugeAnimStruct.AnimationStructPtrs[idx] != NULL) {
++                if (lbl_3_common_bss_DE94->targetBone == -1) {
++                        lbl_3_common_bss_DE94->targetBone = lbl_3_data_3B4C[runner->charID];
++                        lbl_3_common_bss_DE94->trackingFrames = 0;
++                    }
++                lookupCameraAnchor(idx, &point);
++                point.x -= runner->position.x;
++                point.y -= runner->position.y;
++                point.z -= runner->position.z;
++                if (lbl_3_common_bss_DE94->targetBone != lbl_3_common_bss_DE94->previousBone ||
++                        lbl_3_common_bss_DE94->previousActor != lbl_3_common_bss_DE94->targetActor ||
++                        lbl_3_common_bss_DE94->previousMode != lbl_3_common_bss_DE94->targetMode ||
++                        lbl_3_common_bss_DE94->previousCharacter != runner->charID) {
++                        lbl_3_common_bss_DE94->trackingFrames = 0;
++                    }
++                cacheCameraAnchor(&point);
++                out->y = lbl_3_rodata_3110 * point.y + out->y + lbl_3_data_1DB00[lbl_3_common_bss_DE94->offsetIndex].y;
++                out->x = out->x + point.x + lbl_3_data_1DB00[lbl_3_common_bss_DE94->offsetIndex].x;
++                out->z = out->z + point.z + lbl_3_data_1DB00[lbl_3_common_bss_DE94->offsetIndex].z;
++            }
++            lbl_3_common_bss_DE94->previousCharacter = runner->charID;
++        }
++        memcpy(&lbl_3_common_bss_DE94->lastFocus, &out, sizeof(VecXYZ));
++    } else if (idx == 13) {
++        memcpy(out, &g_Ball, sizeof(VecXYZ));
++        memcpy(&lbl_3_common_bss_DE94->lastFocus, &g_Ball, sizeof(VecXYZ));
++    } else if (idx == 14) {
++        memcpy(out, out, sizeof(VecXYZ));
++        memcpy(&lbl_3_common_bss_DE94->lastFocus, out, sizeof(VecXYZ));
++    } else if (idx == 15) {
++        memcpy(out, &lbl_3_common_bss_DE94->lastFocus, sizeof(VecXYZ));
++    }
+ }
+ 
+ // .text:0x0010698C size:0x24 mapped:0x80745A20
