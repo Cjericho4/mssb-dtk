@@ -2758,7 +2758,7 @@ extern u32 playSoundEffect(int);
 
 typedef struct UnkSimulation31AC0 {
     /* 0x0 */ u32 randomSeed;
-    u8 _pad4;
+    /* 0x4 */ union { u8 _pad4; u8 assetLoadStep; };
     u8 unk5;
     u8 unk6;
     u8 unk7;

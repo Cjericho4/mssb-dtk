@@ -1,4 +1,7 @@
 #include "game/gap_5985C.h"
+#include "game/rep_60.h"
+#include "game/gap_B3B70.h"
+#include "game/gap_1665E4.h"
 #include "game/rep_13B8.h"
 #include "game/rep_A00.h"
 #include "game/rep_1188.h"
@@ -207,9 +210,115 @@ s32 fn_3_59BCC(s32 arg0) {
     return 0;
 }
 
+extern CompressedDiskRead lbl_3_data_3D80[];
+extern CompressedDiskRead lbl_3_data_3D70;
+void fn_8001CE74(void);
+void fn_8001A3FC(s32 mode);
+void fn_80019A60(void);
+void fn_3_106DFC(void);
+s32 fn_3_106E50(void);
+s32 fn_80035838(CompressedDiskRead* entry, s32 slot);
+
 // .text:0x00059C2C size:0x314 mapped:0x80698CC0
 void fn_3_59C2C(void) {
-    return;
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+
+    switch (g_UnkSimulation_31AC0.assetLoadStep) {
+    case 0:
+        scene->loadingState = 0;
+        fn_800216F8(3, fn_3_91064);
+        g_UnkSimulation_31AC0.assetLoadStep++;
+        break;
+    case 1:
+        if (scene->loadingState != 0) {
+            scene->loadingState = 0;
+            g_UnkSimulation_31AC0.assetLoadStep++;
+        }
+        break;
+    case 2:
+        fn_800216F8(g_d_GameSettings.StadiumID + 0x27, fn_3_90798);
+        g_UnkSimulation_31AC0.assetLoadStep++;
+        break;
+    case 3:
+        if (scene->loadingState != 0) {
+            scene->loadingState = 0;
+            g_UnkSimulation_31AC0.assetLoadStep++;
+        }
+        break;
+    case 4:
+        lbl_3_data_228.unk10 = 0;
+        fn_800B0A5C_insertQueue(manageLoadingState, 0);
+        g_UnkSimulation_31AC0.assetLoadStep++;
+        break;
+    case 5:
+        if (lbl_3_data_228.unk10 == 1) {
+            g_UnkSimulation_31AC0.assetLoadStep++;
+        }
+        break;
+    case 6:
+        if (fn_80035838(&lbl_3_data_3D80[0], 2)) {
+            g_UnkSimulation_31AC0.assetLoadStep++;
+        }
+        break;
+    case 7:
+        if (fn_80035838(&lbl_3_data_3D80[14], 11)) {
+            g_UnkSimulation_31AC0.assetLoadStep++;
+        }
+        break;
+    case 8:
+        if (fn_80035838(&lbl_3_data_3D80[29], 9)) {
+            g_UnkSimulation_31AC0.assetLoadStep++;
+        }
+        break;
+    case 9:
+        lbl_3_common_bss_34C58._00 = (u32)ARAMTransfer(&lbl_3_data_3D70, NULL, 0, NULL);
+        g_UnkSimulation_31AC0.assetLoadStep++;
+        break;
+    case 10:
+        if (lbl_803C6CF8.allowLoad == 1) {
+            fn_3_906FC();
+            lbl_3_common_bss_34C58._2C = 0;
+            g_UnkSimulation_31AC0.assetLoadStep++;
+        }
+        break;
+    case 11:
+        if (fn_3_90928()) {
+            lbl_3_common_bss_34C58._2C = 0;
+            g_UnkSimulation_31AC0.assetLoadStep++;
+        }
+        break;
+    case 12:
+        fn_8001CE74();
+        fn_3_B42A8();
+        fn_8001A3FC(2);
+        g_hugeAnimStruct.field192_0x2d7d = 0;
+        fn_80019A60();
+        g_UnkSimulation_31AC0.assetLoadStep++;
+        break;
+    case 13:
+        if (g_hugeAnimStruct.field192_0x2d7d != 0) {
+            g_UnkSimulation_31AC0.assetLoadStep++;
+        }
+        break;
+    case 14:
+        if (fn_3_1665E4()) {
+            g_UnkSimulation_31AC0.assetLoadStep++;
+        }
+        break;
+    case 15:
+        fn_3_106E50();
+        g_UnkSimulation_31AC0.assetLoadStep++;
+        break;
+    case 16:
+        if (lbl_803C6CF8.allowLoad == 1) {
+            fn_3_106DFC();
+            g_UnkSimulation_31AC0.assetLoadStep++;
+        }
+        break;
+    default:
+        scene->aFunctionPointer = fn_3_5AE0C;
+        break;
+    }
 }
 
 // .text:0x00059F40 size:0x34C mapped:0x80698FD4
