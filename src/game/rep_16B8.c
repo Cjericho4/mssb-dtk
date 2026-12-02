@@ -19,6 +19,7 @@ extern int lbl_3_data_EC1C;
 extern int lbl_3_data_E75C;
 extern int lbl_3_data_F224;
 extern u16 lbl_3_data_F344[6];
+void fn_8003649C(DrawingSceneStruct* scene, s32 pane, s32 layer, s32 sequence, s32 frame);
 void fn_800363D8(DrawingSceneStruct* scene, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern u8 lbl_3_data_F430[12][2];
 extern u8 lbl_3_data_F200[0x24];
@@ -226,6 +227,23 @@ void fn_3_93544(void) {
     lbl_803CC1B8->aFunctionPointer = fn_3_933CC;
 }
 
+static inline void setTeamScoreDigits(DrawingSceneStruct* scene, s32 team, s32 pane, s32 layer) {
+    s32 score;
+    if (g_Scores.team[team].score >= 10) {
+        if ((score = g_Scores.team[team].score) >= 99) score = 99;
+        lbl_80371C30[scene->unkIndex + pane].obj->flags &= ~2;
+        lbl_80371C30[scene->unkIndex + (pane + 1)].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + (pane + 2)].obj->flags |= 2;
+        fn_8003649C(scene, pane + 1, layer + 1, 0xF6, score / 10);
+        fn_8003649C(scene, pane + 2, layer + 2, 0xF6, score % 10);
+    } else {
+        lbl_80371C30[scene->unkIndex + pane].obj->flags |= 2;
+        lbl_80371C30[scene->unkIndex + (pane + 1)].obj->flags &= ~2;
+        lbl_80371C30[scene->unkIndex + (pane + 2)].obj->flags &= ~2;
+        fn_8003649C(scene, pane, layer, 0xF6, g_Scores.team[team].score);
+    }
+}
+
 // .text:0x00093688 size:0x2D8 mapped:0x806D271C
 void fn_3_93688(void) {
     return;
@@ -233,7 +251,31 @@ void fn_3_93688(void) {
 
 // .text:0x00093960 size:0x3FC mapped:0x806D29F4
 void fn_3_93960(void) {
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+    u8 status;
+    if (lbl_3_common_bss_32724._pad3a[1] == 2) {
+        lbl_3_common_bss_32724._pad3a[1] = 1;
+        scene->unk18 = 0;
+    }
+    if (scene->unk18 < 0xFFFE) {
+        scene->unk18++;
+    } else {
+        scene->unk18 = 0xFFFF;
+    }
+    if (lbl_3_common_bss_32724.someStatusInd != 0) goto remove;
+    status = g_GameLogic.gameStatus;
+    if (status == 3 && g_GameLogic._125 == 9) goto remove;
+    if (status == 9 && g_GameLogic._125 == 4) goto remove;
+    if (status == 5 && (g_GameLogic._125 == 10 || g_GameLogic._125 == 11)) goto remove;
+    if ((g_UnkSound_32718._07 == 7 || g_UnkSound_32718._07 == 20) && scene->unk18 > 30) goto remove;
+    if (status == 8 || status == 6 || (status == 2 && scene->unk18 > 90)) goto remove;
+    setTeamScoreDigits(scene, 0, 4, 1);
+    setTeamScoreDigits(scene, 1, 7, 4);
     return;
+remove:
+    lbl_3_common_bss_32724._pad3a[1] = 0;
+    fn_80034CEC((u32)scene);
+    fn_800B0A14_removeQueue();
 }
 
 // .text:0x00093D5C size:0x3E0 mapped:0x806D2DF0
