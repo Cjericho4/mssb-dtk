@@ -1,4 +1,5 @@
 #include "game/rep_3E58.h"
+#include "game/rep_1E08.h"
 #include "header_rep_data.h"
 #include "UnknownHeaders.h"
 #include "stl/mem.h"
@@ -66,7 +67,51 @@ void fn_3_16696C(void) {
 
 // .text:0x0016699C size:0x294 mapped:0x807A5A30
 void fn_3_16699C(void) {
-    return;
+    ParticleSpawnParams params;
+    Mtx inverseView;
+    Vec offset;
+    VecXYZ center;
+    StadiumObjEntry* anchor;
+
+    memset(&offset, 0, sizeof(offset));
+    memcpy(&params, &lbl_3_data_28508, sizeof(params));
+    params.unk0 = lbl_803CBD0C;
+    offset.x = 2.0f * ((f32)rand() / 32767.0f - 0.5f);
+    offset.y = 0.5f * (2.0f * ((f32)rand() / 32767.0f - 0.5f));
+    PSMTXInverse(fn_80052768(0)->mtx, inverseView);
+    PSMTXMultVecSR(inverseView, &offset, &offset);
+    switch (g_Ball.currentStarSwing) {
+    case 5:
+        anchor = &g_hugeAnimStruct.starAnimRelated[7];
+        break;
+    case 6:
+        anchor = &g_hugeAnimStruct.starAnimRelated[7];
+        break;
+    case 7:
+        anchor = &g_hugeAnimStruct.starAnimRelated[10];
+        break;
+    case 8:
+        anchor = &g_hugeAnimStruct.starAnimRelated[11];
+        break;
+    case 9:
+        anchor = &g_hugeAnimStruct.starAnimRelated[8];
+        break;
+    case 10:
+        anchor = &g_hugeAnimStruct.starAnimRelated[9];
+        break;
+    default:
+        anchor = &g_hugeAnimStruct.starAnimRelated[0];
+        break;
+    }
+    memcpy(&center, &anchor->pos, sizeof(center));
+    offset.x += center.x;
+    offset.y += center.y;
+    offset.z += center.z;
+    memcpy(&params.pos, &offset, sizeof(offset));
+    params.color[0] = rand() % 256;
+    params.color[1] = rand() % 256;
+    params.color[2] = rand() % 256;
+    fn_80026998(&params);
 }
 
 
