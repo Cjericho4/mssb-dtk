@@ -1,4 +1,5 @@
 #include "game/rep_D0.h"
+#include "UnknownHeaders.h"
 #include <math.h>
 #include "header_rep_data.h"
 #include "Dolphin/stl.h"
@@ -50,19 +51,85 @@ done:
     return ret;
 }
 
-// .text:0x00000A6C size:0x384 mapped:0x8063FB00
-BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStruct* outCollision, u32* v) {
-    return;
-}
-
 extern Vec lbl_3_data_1F8;
 extern Vec lbl_3_data_204;
+extern Vec lbl_3_data_210;
+extern Vec lbl_3_data_21C;
 void makeLookAtMatrix(Mtx view, Vec* eye, Vec* up, Vec* target);
 
 typedef union CollisionAxisBits {
     Vec vector;
     u32 bits[3];
 } CollisionAxisBits;
+
+/* Both endpoints outside the same face rule out a collision on this axis. */
+#define OUTSIDE_BOX_AXIS(d, i) \
+    ((((d)[0].bits[i] & (d)[2].bits[i]) | ((d)[1].bits[i] & (d)[3].bits[i])) & 0x80000000u)
+
+// .text:0x00000A6C size:0x384 mapped:0x8063FB00
+BALL_COLLISION_TYPE checkStatiumHazardCollisions(VecSrcDst* inVec, CollisionStruct* outCollision, u32* hitObjectID) {
+    u8 rejected[256];
+    TriangleCollisionStruct query;
+    CollisionAxisBits delta[4];
+    Mtx inverse, view;
+    Vec min, max;
+    u32* hazardIDs;
+    UnknownStruct_350E4* state = lbl_3_common_bss_350E4;
+    u32 group;
+    u32 noCandidates;
+    u8* flag;
+
+    memset(rejected, 1, state->unk64);
+    group = state->unk64;
+    flag = rejected;
+    noCandidates = 1;
+    while (group--) {
+        fn_3_B85DC(group, &min, &max);
+        PSVECSubtract(&inVec->src, &min, &delta[0].vector);
+        PSVECSubtract(&max, &inVec->src, &delta[1].vector);
+        PSVECSubtract(&inVec->dst, &min, &delta[2].vector);
+        PSVECSubtract(&max, &inVec->dst, &delta[3].vector);
+        if (!OUTSIDE_BOX_AXIS(delta, 0) && !OUTSIDE_BOX_AXIS(delta, 1) && !OUTSIDE_BOX_AXIS(delta, 2)) {
+            *flag = 0;
+            noCandidates = 0;
+        }
+        flag++;
+    }
+    if (noCandidates) return BALL_COLLISION_TYPE_NONE;
+
+    makeLookAtMatrix(view, &inVec->src, &lbl_3_data_210, &inVec->dst);
+    query.collisionDistance = query.distance = dolsqrtf2(PSVECSquareDistance(&inVec->dst, &inVec->src));
+    query.collisionType = BALL_COLLISION_TYPE_NONE;
+    {
+        u8* meshFlag = rejected;
+        u32 groupIndex = state->unk64;
+        while (groupIndex--) {
+            if (*meshFlag++ == 0) {
+                u32 n = fn_3_B85A8(groupIndex, &hazardIDs);
+                while (n--) {
+                    StadiumModel* model = fn_3_B91C8(g_d_GameSettings.StadiumID, hazardIDs[n], query.mtx1);
+                    if (model != NULL) {
+                        PSMTXConcat(view, query.mtx1, query.mtx1);
+                        if (checkTriangleCollisions(&query, (TriangleGroup*)model->prims)) {
+                            *hitObjectID = hazardIDs[n];
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (query.collisionType) {
+        PSMTXCopy(view, query.mtx1);
+        PSMTXInverse(query.mtx1, inverse);
+        lbl_3_data_21C.z = -query.collisionDistance;
+        PSMTXMultVec(inverse, &lbl_3_data_21C, &outCollision->position);
+        PSMTXTranspose(query.mtx1, inverse);
+        PSMTXMultVec(inverse, &query.normal, &outCollision->normal);
+        PSVECNormalize(&outCollision->normal, &outCollision->normal);
+        return query.collisionType;
+    }
+    return BALL_COLLISION_TYPE_NONE;
+}
 
 // .text:0x00000DF0 size:0x2F0 mapped:0x8063FE84
 BALL_COLLISION_TYPE didCollideWithBoundingBoxes(VecSrcDst* inVec, CollisionStruct* outCollision, CollisionBox* boxes,
@@ -86,9 +153,7 @@ BALL_COLLISION_TYPE didCollideWithBoundingBoxes(VecSrcDst* inVec, CollisionStruc
         PSVECSubtract(&bounds->b, &inVec->src, &delta[1].vector);
         PSVECSubtract(&inVec->dst, &bounds->a, &delta[2].vector);
         PSVECSubtract(&bounds->b, &inVec->dst, &delta[3].vector);
-        if (!(((delta[0].bits[0] & delta[2].bits[0]) | (delta[1].bits[0] & delta[3].bits[0])) & 0x80000000) &&
-            !(((delta[0].bits[1] & delta[2].bits[1]) | (delta[1].bits[1] & delta[3].bits[1])) & 0x80000000) &&
-            !(((delta[0].bits[2] & delta[2].bits[2]) | (delta[1].bits[2] & delta[3].bits[2])) & 0x80000000)) {
+        if (!OUTSIDE_BOX_AXIS(delta, 0) && !OUTSIDE_BOX_AXIS(delta, 1) && !OUTSIDE_BOX_AXIS(delta, 2)) {
             *flag = 0;
             noCandidates = 0;
         }
@@ -121,7 +186,7 @@ BALL_COLLISION_TYPE didCollideWithBoundingBoxes(VecSrcDst* inVec, CollisionStruc
 }
 
 // .text:0x000010E0 size:0x3C4 mapped:0x80640174
-bool checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGroup* _triangleGroup) {
+BOOL checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGroup* _triangleGroup) {
 #define O_GROUP ((TriangleGroup*)_triangleGroup)
 #define O_TRI ((CollisionTriangle*)_triangleGroup)
 
@@ -131,7 +196,7 @@ bool checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGro
     u32 didVecPassTriangle;
     u32 isBackwardsTriangle;
 
-    bool ret = false;
+    BOOL ret = false;
     f32 d;
     while (true) {
         bool isList;
