@@ -1,5 +1,6 @@
 #include "game/rep_140.h"
 #include "Dolphin/vec.h"
+#include "Unknown/gap_8002244C.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 
@@ -107,12 +108,62 @@ void fn_3_28E4(Vec* out, Vec* points, s32 count, f32 t) {
 }
 
 // .text:0x00002D6C size:0x3A0 mapped:0x80641E00
-void fn_3_2D6C(void) {
-    return;
+void fn_3_2D6C(Vec* out, Gap8002244CObj* points, s32 sampleCount) {
+    f32 times[2][17], curvesX[2][17], curvesOther[2][17];
+    f32 x[17], y[17], z[17];
+    Gap8002244CVector input;
+    VecXZ point;
+    s32 i;
+    s32 count;
+    f32* px;
+    f32* py;
+    f32* pz;
+
+    if (points != NULL) {
+        count = points->unk8;
+        fn_80023DFC(points, &input);
+        px = x;
+        py = y;
+        pz = z;
+        do {
+            *px++ = input.x;
+            *py++ = input.y;
+            *pz++ = input.z;
+        } while (fn_80023D98(points, &input));
+        fn_3_1B24(x, y, times[0], curvesX[0], curvesOther[0], count);
+        fn_3_1B24(x, z, times[1], curvesX[1], curvesOther[1], count);
+        for (i = 0; i < sampleCount; i++) {
+            f32 t = (f32)i / (sampleCount - 1);
+            interpolatePoint(&point, x, y, times[0], curvesX[0], curvesOther[0], count, t);
+            out[i].x = point.x;
+            out[i].y = point.z;
+            interpolatePoint(&point, x, z, times[1], curvesX[1], curvesOther[1], count, t);
+            out[i].z = point.z;
+        }
+    }
 }
 
 // .text:0x0000310C size:0x4C8 mapped:0x806421A0
-void fn_3_310C(void) {
-    return;
+void fn_3_310C(Vec* out, Vec* points, s32 count, s32 sampleCount) {
+    f32 times[2][17], curvesX[2][17], curvesOther[2][17];
+    f32 x[17], y[17], z[17];
+    VecXZ point;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        x[i] = points[i].x;
+        y[i] = points[i].y;
+        z[i] = points[i].z;
+    }
+    fn_3_1B24(x, y, times[0], curvesX[0], curvesOther[0], count);
+    fn_3_1B24(x, z, times[1], curvesX[1], curvesOther[1], count);
+    for (i = 0; i < sampleCount; i++) {
+        f32 t = (f32)i / (sampleCount - 1);
+        interpolatePoint(&point, x, y, times[0], curvesX[0], curvesOther[0], count, t);
+        out[i].x = point.x;
+        out[i].y = point.z;
+        interpolatePoint(&point, x, z, times[1], curvesX[1], curvesOther[1], count, t);
+        out[i].z = point.z;
+    }
 }
 
