@@ -39,3 +39,13 @@ The typed candidate is in `.agent/attempts/fn_3_61544.patch`. After four checks 
 ## fn_3_62E70: fielder animation dispatch
 
 The common animation tick reads handedness for all nine fielders from the fielding team and that fielder’s roster index. It dispatches animations by field state and checks holder/receiver by field index. The body-check recovery path preserves scale and handedness. The complete 828-byte candidate is in `.agent/attempts/fn_3_62E70.patch`. Its five checks ended at four different assembly lines. The original sign-extends the copied possession value again before multiplying by the fielder stride.
+
+## Runner waiting and pitcher recovery in clones
+
+The runner dispatcher chooses clip 0x39 (ready) for stock Green/Red Koopa and 0x38 (wait) for other regular-game runners who stand on base. The test at game.rel .text+0x633A0 uses uniqueIdx (byte 2 of the DOL identity row). The Cloner also uses this byte for menu identity. With Donor UI, Green Koopa in Blue Toad slot 29 selects 0x38. DK in Red Koopa slot 42 selects 0x39. These source animation banks have different bone channel values on 23 and 19 bones respectively across five sampled frames. The minigame control selected 0x39 for both.
+
+Two pitcher recovery paths (`fn_3_64BDC` .text+0x65264 and +0x654A0) combine raw actor ID checks with uniqueIdx 23 for the Hammer Bro family. Hammer Bro in Blue Toad slot 29 with Donor UI queued 0x49/0x4A instead of 0x3F. Regular and charge recovery requested 0x41/0x43 instead of 0x3F, with 22 differing bones in five sampled frames. The 0x49 versus 0x3F pair had no differences among its common sampled channels. Compare the requested clips and their contents separately.
+
+A Waluigi clone in the same slot selected 0x4A instead of 0x49 for one pitcher wait variation under **both** UI modes. The raw-ID check at .text+0x6526C bypasses the menu identity row. The two Waluigi clips differed on 23 bones across the same five frames. A separate positive-result branch at .text+0x6563C reads uniqueIdx 11 and passes a final animation flag of 0 instead of -1; Donor UI changed that flag. The displayed result animation was not captured.
+
+These comparisons executed game instructions in eight generated discs and stock controls. The model-ID fix at the individual gameplay reads restored all 72 clone test cases to the source's requests and kept the stored UI identity intact. Use a menu-independent model map for these reads. The receipt lists the controls, deviations, and per-clip bone comparisons in `.agent/attempts/fn_3_64BDC.animation-identity.json`.

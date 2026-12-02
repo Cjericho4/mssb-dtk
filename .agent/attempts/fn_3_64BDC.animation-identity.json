@@ -1,0 +1,769 @@
+{
+  "game": "GYQE01",
+  "cloner_core_tree": "9a739e737bd4cd2095f764e7ea38e95bb4bc530c",
+  "scope": "Test original PowerPC bytes from four extracted patched games in both UI modes and the retail controls. Run the full runner dispatcher from entry through animation call and the native pitcher animation selection branches independently with controlled inputs. Observe AnimateCharacter and QueueCharacterAnimation arguments; rendered frames are not evaluated. Source routing substitutes model ID just after each native ID load, retaining the original on-disk menu identity.",
+  "animation_bank_comparisons": [
+    {
+      "game": "clip-koopa-donor",
+      "scene": "runner",
+      "raw_requested_clip": 56,
+      "source_clip": 57,
+      "bank_index": 3,
+      "confirmed_source_bank_sha256": "ef1f4933de81f589613cab21b7ba857c2c688550bcc1a4d7080cf86bd6cc3206",
+      "actor_bones": 38,
+      "distinct_affected_bones": 23,
+      "sample": [
+        {
+          "frame": 0,
+          "common_bones_with_different_channels": 22
+        },
+        {
+          "frame": 1,
+          "common_bones_with_different_channels": 22
+        },
+        {
+          "frame": 3,
+          "common_bones_with_different_channels": 22
+        },
+        {
+          "frame": 7,
+          "common_bones_with_different_channels": 23
+        },
+        {
+          "frame": 10,
+          "common_bones_with_different_channels": 22
+        }
+      ]
+    },
+    {
+      "game": "clip-dk-koopa-donor",
+      "scene": "runner",
+      "raw_requested_clip": 57,
+      "source_clip": 56,
+      "bank_index": 3,
+      "confirmed_source_bank_sha256": "1ff272ba0c3f77caf991757bc120e29e290f79cecae14f8c41293080f599181c",
+      "actor_bones": 39,
+      "distinct_affected_bones": 19,
+      "sample": [
+        {
+          "frame": 0,
+          "common_bones_with_different_channels": 14
+        },
+        {
+          "frame": 1,
+          "common_bones_with_different_channels": 19
+        },
+        {
+          "frame": 3,
+          "common_bones_with_different_channels": 19
+        },
+        {
+          "frame": 7,
+          "common_bones_with_different_channels": 19
+        },
+        {
+          "frame": 10,
+          "common_bones_with_different_channels": 19
+        }
+      ]
+    },
+    {
+      "game": "clip-hammer-donor",
+      "scene": "pitch-queue",
+      "raw_requested_clip": 73,
+      "source_clip": 63,
+      "bank_index": 5,
+      "confirmed_source_bank_sha256": "f6d131e119b47867cc542598b5b276412f3e794e789e8dee70df24c315b7582e",
+      "actor_bones": 36,
+      "distinct_affected_bones": 0,
+      "sample": [
+        {
+          "frame": 0,
+          "common_bones_with_different_channels": 0
+        },
+        {
+          "frame": 1,
+          "common_bones_with_different_channels": 0
+        },
+        {
+          "frame": 3,
+          "common_bones_with_different_channels": 0
+        },
+        {
+          "frame": 7,
+          "common_bones_with_different_channels": 0
+        },
+        {
+          "frame": 10,
+          "common_bones_with_different_channels": 0
+        }
+      ]
+    },
+    {
+      "game": "clip-hammer-donor",
+      "scene": "pitch-queue",
+      "raw_requested_clip": 74,
+      "source_clip": 63,
+      "bank_index": 5,
+      "confirmed_source_bank_sha256": "f6d131e119b47867cc542598b5b276412f3e794e789e8dee70df24c315b7582e",
+      "actor_bones": 36,
+      "distinct_affected_bones": 23,
+      "sample": [
+        {
+          "frame": 0,
+          "common_bones_with_different_channels": 21
+        },
+        {
+          "frame": 1,
+          "common_bones_with_different_channels": 21
+        },
+        {
+          "frame": 3,
+          "common_bones_with_different_channels": 22
+        },
+        {
+          "frame": 7,
+          "common_bones_with_different_channels": 22
+        },
+        {
+          "frame": 10,
+          "common_bones_with_different_channels": 22
+        }
+      ]
+    },
+    {
+      "game": "clip-hammer-donor",
+      "scene": "pitch-recover",
+      "raw_requested_clip": 65,
+      "source_clip": 63,
+      "bank_index": 5,
+      "confirmed_source_bank_sha256": "f6d131e119b47867cc542598b5b276412f3e794e789e8dee70df24c315b7582e",
+      "actor_bones": 36,
+      "distinct_affected_bones": 22,
+      "sample": [
+        {
+          "frame": 0,
+          "common_bones_with_different_channels": 2
+        },
+        {
+          "frame": 1,
+          "common_bones_with_different_channels": 15
+        },
+        {
+          "frame": 3,
+          "common_bones_with_different_channels": 16
+        },
+        {
+          "frame": 7,
+          "common_bones_with_different_channels": 20
+        },
+        {
+          "frame": 10,
+          "common_bones_with_different_channels": 20
+        }
+      ]
+    },
+    {
+      "game": "clip-hammer-donor",
+      "scene": "pitch-recover",
+      "raw_requested_clip": 67,
+      "source_clip": 63,
+      "bank_index": 5,
+      "confirmed_source_bank_sha256": "f6d131e119b47867cc542598b5b276412f3e794e789e8dee70df24c315b7582e",
+      "actor_bones": 36,
+      "distinct_affected_bones": 22,
+      "sample": [
+        {
+          "frame": 0,
+          "common_bones_with_different_channels": 2
+        },
+        {
+          "frame": 1,
+          "common_bones_with_different_channels": 15
+        },
+        {
+          "frame": 3,
+          "common_bones_with_different_channels": 16
+        },
+        {
+          "frame": 7,
+          "common_bones_with_different_channels": 20
+        },
+        {
+          "frame": 10,
+          "common_bones_with_different_channels": 20
+        }
+      ]
+    },
+    {
+      "game": "clip-waluigi-source",
+      "scene": "pitch-queue",
+      "raw_requested_clip": 74,
+      "source_clip": 73,
+      "bank_index": 5,
+      "confirmed_source_bank_sha256": "2c24c0c83fe3b96a30541f4b342cdb9818e60ae79b377fff6ba227a647eee943",
+      "actor_bones": 35,
+      "distinct_affected_bones": 23,
+      "sample": [
+        {
+          "frame": 0,
+          "common_bones_with_different_channels": 21
+        },
+        {
+          "frame": 1,
+          "common_bones_with_different_channels": 21
+        },
+        {
+          "frame": 3,
+          "common_bones_with_different_channels": 22
+        },
+        {
+          "frame": 7,
+          "common_bones_with_different_channels": 22
+        },
+        {
+          "frame": 10,
+          "common_bones_with_different_channels": 22
+        }
+      ]
+    },
+    {
+      "game": "clip-waluigi-donor",
+      "scene": "pitch-queue",
+      "raw_requested_clip": 74,
+      "source_clip": 73,
+      "bank_index": 5,
+      "confirmed_source_bank_sha256": "2c24c0c83fe3b96a30541f4b342cdb9818e60ae79b377fff6ba227a647eee943",
+      "actor_bones": 35,
+      "distinct_affected_bones": 23,
+      "sample": [
+        {
+          "frame": 0,
+          "common_bones_with_different_channels": 21
+        },
+        {
+          "frame": 1,
+          "common_bones_with_different_channels": 21
+        },
+        {
+          "frame": 3,
+          "common_bones_with_different_channels": 22
+        },
+        {
+          "frame": 7,
+          "common_bones_with_different_channels": 22
+        },
+        {
+          "frame": 10,
+          "common_bones_with_different_channels": 22
+        }
+      ]
+    }
+  ],
+  "tested_cases": 198,
+  "groups": {
+    "GYQE01:actual": {
+      "cases": 54,
+      "vs_model_source_mismatches": 0
+    },
+    "clip-koopa-source:actual": {
+      "cases": 9,
+      "vs_model_source_mismatches": 0
+    },
+    "clip-koopa-source:model-at-read": {
+      "cases": 9,
+      "vs_model_source_mismatches": 0
+    },
+    "clip-koopa-donor:actual": {
+      "cases": 9,
+      "vs_model_source_mismatches": 2
+    },
+    "clip-koopa-donor:model-at-read": {
+      "cases": 9,
+      "vs_model_source_mismatches": 0
+    },
+    "clip-dk-koopa-source:actual": {
+      "cases": 9,
+      "vs_model_source_mismatches": 0
+    },
+    "clip-dk-koopa-source:model-at-read": {
+      "cases": 9,
+      "vs_model_source_mismatches": 0
+    },
+    "clip-dk-koopa-donor:actual": {
+      "cases": 9,
+      "vs_model_source_mismatches": 2
+    },
+    "clip-dk-koopa-donor:model-at-read": {
+      "cases": 9,
+      "vs_model_source_mismatches": 0
+    },
+    "clip-hammer-source:actual": {
+      "cases": 9,
+      "vs_model_source_mismatches": 0
+    },
+    "clip-hammer-source:model-at-read": {
+      "cases": 9,
+      "vs_model_source_mismatches": 0
+    },
+    "clip-hammer-donor:actual": {
+      "cases": 9,
+      "vs_model_source_mismatches": 4
+    },
+    "clip-hammer-donor:model-at-read": {
+      "cases": 9,
+      "vs_model_source_mismatches": 0
+    },
+    "clip-waluigi-source:actual": {
+      "cases": 9,
+      "vs_model_source_mismatches": 1
+    },
+    "clip-waluigi-source:model-at-read": {
+      "cases": 9,
+      "vs_model_source_mismatches": 0
+    },
+    "clip-waluigi-donor:actual": {
+      "cases": 9,
+      "vs_model_source_mismatches": 2
+    },
+    "clip-waluigi-donor:model-at-read": {
+      "cases": 9,
+      "vs_model_source_mismatches": 0
+    }
+  },
+  "deviations": [
+    {
+      "game": "clip-koopa-donor",
+      "scene": "runner",
+      "variation": 0,
+      "slot": 29,
+      "source": 12,
+      "routing": "actual",
+      "unique_id": 13,
+      "calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            9,
+            56,
+            1,
+            1,
+            1,
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "matches_source": false,
+      "stock_calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            9,
+            57,
+            1,
+            1,
+            1,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "game": "clip-koopa-donor",
+      "scene": "runner",
+      "variation": 1,
+      "slot": 29,
+      "source": 12,
+      "routing": "actual",
+      "unique_id": 13,
+      "calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            10,
+            56,
+            1,
+            1,
+            1,
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "matches_source": false,
+      "stock_calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            10,
+            57,
+            1,
+            1,
+            1,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "game": "clip-dk-koopa-donor",
+      "scene": "runner",
+      "variation": 0,
+      "slot": 42,
+      "source": 2,
+      "routing": "actual",
+      "unique_id": 12,
+      "calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            9,
+            57,
+            1,
+            1,
+            1,
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "matches_source": false,
+      "stock_calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            9,
+            56,
+            1,
+            1,
+            1,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "game": "clip-dk-koopa-donor",
+      "scene": "runner",
+      "variation": 1,
+      "slot": 42,
+      "source": 2,
+      "routing": "actual",
+      "unique_id": 12,
+      "calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            10,
+            57,
+            1,
+            1,
+            1,
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "matches_source": false,
+      "stock_calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            10,
+            56,
+            1,
+            1,
+            1,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "game": "clip-hammer-donor",
+      "scene": "pitch-queue",
+      "variation": 0,
+      "slot": 29,
+      "source": 27,
+      "routing": "actual",
+      "unique_id": 13,
+      "calls": [
+        {
+          "call": "QueueCharacterAnimation",
+          "args": [
+            0,
+            73,
+            1,
+            1,
+            0,
+            1,
+            -1
+          ]
+        }
+      ],
+      "matches_source": false,
+      "stock_calls": [
+        {
+          "call": "QueueCharacterAnimation",
+          "args": [
+            0,
+            63,
+            1,
+            1,
+            0,
+            1,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "game": "clip-hammer-donor",
+      "scene": "pitch-queue",
+      "variation": 1,
+      "slot": 29,
+      "source": 27,
+      "routing": "actual",
+      "unique_id": 13,
+      "calls": [
+        {
+          "call": "QueueCharacterAnimation",
+          "args": [
+            0,
+            74,
+            1,
+            1,
+            0,
+            1,
+            -1
+          ]
+        }
+      ],
+      "matches_source": false,
+      "stock_calls": [
+        {
+          "call": "QueueCharacterAnimation",
+          "args": [
+            0,
+            63,
+            1,
+            1,
+            0,
+            1,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "game": "clip-hammer-donor",
+      "scene": "pitch-recover",
+      "variation": 0,
+      "slot": 29,
+      "source": 27,
+      "routing": "actual",
+      "unique_id": 13,
+      "calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            0,
+            65,
+            0,
+            2,
+            1,
+            0,
+            1,
+            12
+          ]
+        }
+      ],
+      "matches_source": false,
+      "stock_calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            0,
+            63,
+            1,
+            2,
+            1,
+            0,
+            1,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "game": "clip-hammer-donor",
+      "scene": "pitch-recover",
+      "variation": 1,
+      "slot": 29,
+      "source": 27,
+      "routing": "actual",
+      "unique_id": 13,
+      "calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            0,
+            67,
+            0,
+            2,
+            1,
+            0,
+            1,
+            12
+          ]
+        }
+      ],
+      "matches_source": false,
+      "stock_calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            0,
+            63,
+            1,
+            2,
+            1,
+            0,
+            1,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "game": "clip-waluigi-source",
+      "scene": "pitch-queue",
+      "variation": 1,
+      "slot": 29,
+      "source": 11,
+      "routing": "actual",
+      "unique_id": 11,
+      "calls": [
+        {
+          "call": "QueueCharacterAnimation",
+          "args": [
+            0,
+            74,
+            1,
+            1,
+            0,
+            1,
+            -1
+          ]
+        }
+      ],
+      "matches_source": false,
+      "stock_calls": [
+        {
+          "call": "QueueCharacterAnimation",
+          "args": [
+            0,
+            73,
+            1,
+            1,
+            0,
+            1,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "game": "clip-waluigi-donor",
+      "scene": "pitch-queue",
+      "variation": 1,
+      "slot": 29,
+      "source": 11,
+      "routing": "actual",
+      "unique_id": 13,
+      "calls": [
+        {
+          "call": "QueueCharacterAnimation",
+          "args": [
+            0,
+            74,
+            1,
+            1,
+            0,
+            1,
+            -1
+          ]
+        }
+      ],
+      "matches_source": false,
+      "stock_calls": [
+        {
+          "call": "QueueCharacterAnimation",
+          "args": [
+            0,
+            73,
+            1,
+            1,
+            0,
+            1,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "game": "clip-waluigi-donor",
+      "scene": "pitch-result",
+      "variation": 0,
+      "slot": 29,
+      "source": 11,
+      "routing": "actual",
+      "unique_id": 13,
+      "calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            0,
+            68,
+            0,
+            1,
+            1,
+            0,
+            1,
+            -1
+          ]
+        }
+      ],
+      "matches_source": false,
+      "stock_calls": [
+        {
+          "call": "AnimateCharacter",
+          "args": [
+            0,
+            68,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "pose_comparison": "For each differing clip, compare real 30 Hz ANIM channel samples on bone IDs present in the high-detail body. Values rounded to 5 decimal places. The bank hash must equal the source stock bank. This samples the model animation data; it does not capture the composited emulator display."
+}
