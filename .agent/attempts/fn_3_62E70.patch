@@ -1,0 +1,126 @@
+diff --git a/include/game/UnknownHomes_Game.h b/include/game/UnknownHomes_Game.h
+index 9acae43e..449fa280 100644
+--- a/include/game/UnknownHomes_Game.h
++++ b/include/game/UnknownHomes_Game.h
+@@ -2774,7 +2774,7 @@ extern UnkSimulation31AC0 g_UnkSimulation_31AC0;
+ 
+ typedef struct UnkThrowing31ACC {
+     /* 0x00 */ VecXYZ throwDest;
+-    /* 0x0C */ u8 _padC[0x2];
++    /* 0x0C */ union { u8 _padC[2]; s16 fielderIndex; };
+     /* 0x0E */ u8 throwType;
+     /* 0x0F */ u8 _padF;
+     /* 0x10 */ u8 unk10;
+diff --git a/include/game/rep_E08.h b/include/game/rep_E08.h
+index da4bbc84..db4aeca5 100644
+--- a/include/game/rep_E08.h
++++ b/include/game/rep_E08.h
+@@ -36,7 +36,10 @@ typedef struct {
+ extern Struct_32234 lbl_3_common_bss_32234;
+ 
+ typedef struct {
+-    u8 _pad0[0x10];
++    union {
++        u8 _pad0[0x10];
++        struct { f32 motion50; u8 _pad04[0xC]; };
++    };
+     f32 position[3]; /* 0x10 */
+     u8 _pad1C[0x28 - 0x1C];
+     f32 unk28; // Offset 0x28
+@@ -74,7 +77,7 @@ BOOL fn_3_60E90(s32 index);
+ BOOL fn_3_61148(s32 index);
+ void fn_3_61228(void);
+ void fn_3_61544(void);
+-void fn_3_61B64(void);
++void fn_3_61B64(s32 index);
+ void fn_3_62904(void);
+ void fn_3_62B50(void);
+ void fn_3_62CA8(s32 index);
+diff --git a/src/game/rep_E08.c b/src/game/rep_E08.c
+index fb1a73fc..a6a1572b 100644
+--- a/src/game/rep_E08.c
++++ b/src/game/rep_E08.c
+@@ -259,7 +259,7 @@ void fn_3_61544(void) {
+ }
+ 
+ // .text:0x00061B64 size:0xDA0 mapped:0x806A0BF8
+-void fn_3_61B64(void) {
++void fn_3_61B64(s32 index) {
+     return;
+ }
+ 
+@@ -427,9 +427,73 @@ void fn_3_62E28(void) {
+     AnimateCharacter(1, 0x3D, 1, 1, 1, 0, g_Fielders[1].unk1C7, 0);
+ }
+ 
++extern f32 lbl_3_rodata_E94;
++
+ // .text:0x00062E70 size:0x33C mapped:0x806A1F04
+ void fn_3_62E70(void) {
+-    return;
++    s32 i;
++    s32 j;
++    s32 holder;
++    AnimationStruct* anim;
++    Fielder* f;
++    AnimationStruct_31EAC* state;
++
++    holder = g_Ball.fielderWBallIndex;
++    if ((g_UnkThrowing_31ACC.fielderIndex = (s16)holder) >= 0 && g_Fielders[(s16)holder].unk203) {
++        g_UnkThrowing_31ACC.fielderIndex = -1;
++    }
++    if (g_Minigame.GameMode_MiniGame == 0) {
++        fn_3_62B50();
++        fn_3_62904();
++    }
++    for (i = 0; i < 9; i++) {
++        f = &g_Fielders[i];
++        state = &g_UnkAnimation_31EAC[i];
++        state->unk40 = f->unk1C7;
++        if (g_d_GameSettings.minigamesEnabled) {
++            for (j = 0; j < 4; j++) {
++                if (g_Minigame.minigameFielderIndex[j] == i) break;
++            }
++            if (j >= 4) continue;
++        }
++        if (g_Minigame.GameMode_MiniGame == 2 && (s8)f->unk20D == g_Minigame.minigamePlayerSelectedOrder &&
++            !g_Minigame.wallBallRotatePitchersInd) continue;
++        if (i == 0 && (g_GameLogic.gameStatus == 1 || g_GameLogic.gameStatus == 0 ||
++                       (g_GameLogic.gameStatus == 2 && g_FieldingLogic._pad117) ||
++                       g_GameLogic.gameStatus == 11 || g_GameLogic.gameStatus == 22)) continue;
++        if (i == 1 && (g_GameLogic.gameStatus == 1 || g_GameLogic.gameStatus == 0 || g_GameLogic.gameStatus == 11)) {
++            AnimateCharacter(1, 0x3D, 1, 1, 1, 0, g_Fielders[1].unk1C7, 0);
++            continue;
++        }
++        anim = g_hugeAnimStruct.AnimationStructPtrs[i];
++        state->motion50 = f->unk50;
++        state->unk45 = 0;
++        if (state->unk4C == 0) {
++            state->unk4C = f->unk252;
++            state->unk4A = f->unk24C;
++            if (f->unk252 == 1 || f->unk252 == 2) {
++                state->unk4E = f->unk253;
++            }
++            if (state->unk4C != 0) state->unk4D = state->unk4C;
++        }
++        if (anim != NULL && anim->animID == 0x24) {
++            state->unk4C = 0;
++            state->unk4F = 0;
++        }
++        state->unk3A = state->unk38;
++        state->unk38 = 0;
++        state->unk41 = 0;
++        if (f->unk1E5 == 2) {
++            state->unk41 = 1;
++        } else if (f->unk1E5 == 3) {
++            state->unk41 = 2;
++        }
++        if (f->unk256 != 0 && g_Ball.AtBat_ContactResult == 0 && f->unk248 < f->unkE8 &&
++            g_Ball.framesUntilBallHitsGround < 120 && g_Ball.maxYOfHit > lbl_3_rodata_E94 && g_FieldingLogic.unk144) {
++            state->unk45 = 1;
++        }
++        fn_3_61B64(i);
++    }
+ }
+ 
+ // .text:0x000631AC size:0x6C8 mapped:0x806A2240

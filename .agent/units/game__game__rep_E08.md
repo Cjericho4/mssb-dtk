@@ -29,3 +29,13 @@ This field boundary probe normalizes ground movement from the animation state to
 The fielding animation handoff samples bone ID 4 in world space. When tracking ends, X/Z become the fielder’s new position. When tracking starts, a new sample can become the model position and the saved ground position. The model decides how persistent bone ID 4 maps to its loaded bone table.
 
 The fielding body-check clip start is game.rel .data+0x7E34[character ID][0] for clips 0x21 and 0x23. For state 8 the move starts only when row[1] is at least the fielding body-check countdown. Origin/main already copies these two bytes from the animation source. State 8 may then queue clips 0x24 and 0x25.
+
+## fn_3_61544: catch animation and ability checks
+
+The previous catch clip can hand off to clip 0x1A during a defined time window after the ball is picked up. When the current clip is 0x1B, the code checks fielding abilities 7, 8 and 9 (Magical Catch, Tongue Catch and Suction). Any one prevents this ordinary animation transition. It obtains the actual fielding team and the fielder’s saved roster index +0x178 before each check. It does not use the fielder’s raw character ID here.
+
+The typed candidate is in `.agent/attempts/fn_3_61544.patch`. After four checks the 1,568-byte function differs on 21 lines. Most differences concern grouping of related catch data within the .data pool +0x65F0: the original forms subobject addresses at +0x40, +0x54 and +0x6C. The current C uses combined offsets. The original .data range ends exactly at the present start of the unit's assigned data, +0x6660.
+
+## fn_3_62E70: fielder animation dispatch
+
+The common animation tick reads handedness for all nine fielders from the fielding team and that fielder’s roster index. It dispatches animations by field state and checks holder/receiver by field index. The body-check recovery path preserves scale and handedness. The complete 828-byte candidate is in `.agent/attempts/fn_3_62E70.patch`. Its five checks ended at four different assembly lines. The original sign-extends the copied possession value again before multiplying by the fielder stride.
