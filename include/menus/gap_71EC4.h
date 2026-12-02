@@ -146,7 +146,7 @@ void fn_2_72D60(struct DrawingSceneStruct* scene);
 void fn_2_72DDC(struct DrawingSceneStruct* scene);
 void fn_2_72E54(void);
 void fn_2_73028(void);
-void fn_2_7302C(void);
+s32 fn_2_7302C(void);
 void fn_2_7308C(void);
 void fn_2_73758(void);
 void fn_2_738C8(void);
