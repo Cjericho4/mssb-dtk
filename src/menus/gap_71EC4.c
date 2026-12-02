@@ -1226,8 +1226,56 @@ void fn_2_7E194(DrawingSceneStruct* scene, s32 side) {
 }
 
 // .text:0x0007E380 size:0x4E0
-void fn_2_7E380(void) {
-    return;
+void fn_2_7E380(struct DrawingSceneStruct* scene, s32 side) {
+    s32 i;
+    s8 captainPosition;
+    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
+        lineupSidePane(scene, side, 0x0C)->flags |= 2;
+        lineupSidePane(scene, side, 0x12)->flags |= 2;
+        lineupSidePane(scene, side, 0x0C)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x0E)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x12)->field_0x5C = 10 << 16;
+        lineupSidePane(scene, side, 0x12)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0xB6)->flags |= 2;
+        lineupSidePane(scene, side, 0x1C)->field_0x5C = 20 << 16;
+        lineupSidePane(scene, side, 0x1C)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x6A)->field_0x5C = 30 << 16;
+        lineupSidePane(scene, side, 0x6A)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x93)->field_0x5C = 0;
+        lineupSidePane(scene, side, 0x93)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x95)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x8F)->field_0x5C = 0;
+        lineupSidePane(scene, side, 0x8F)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x89)->field_0x5C = 10 << 16;
+        lineupSidePane(scene, side, 0x89)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x97)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0xAC)->field_0x68 = 1;
+        if (g_d_GameSettings._10 == 0 && side == 0) {
+            for (i = 0; i < 9; i++) {
+                if (lbl_803C6724.teams[1][i] == lbl_8034E9A0.players[1]) captainPosition = lbl_803C6724.order[1][i];
+            }
+            for (i = 0; i < 9; i++) {
+                if (side == 0) {
+                    if (i != captainPosition) {
+                        lineupSidePane(scene, i, 0x4F)->flags &= ~2;
+                    } else {
+                        lineupSidePane(scene, captainPosition, 0x3D)->field_0x68 = 1;
+                        lineupSidePane(scene, captainPosition, 0x4F)->field_0x68 = 4;
+                        lineupSidePane(scene, captainPosition, 0x4F)->flags |= 2;
+                    }
+                }
+                lbl_80371C30[i + (scene->unkIndex + 0x22) + 9].obj->flags &= ~2;
+            }
+            menuPane(scene, 0x94)->field_0x68 = 4;
+            menuPane(scene, 0x96)->field_0x68 = 4;
+            menuPane(scene, 0x90)->field_0x68 = 4;
+            menuPane(scene, 0x92)->field_0x68 = 4;
+            menuPane(scene, 0x98)->flags &= ~2;
+            menuPane(scene, 0xAD)->flags &= ~2;
+        }
+        fn_800626EC(side);
+        lbl_803C66B0.flags[side] = 1;
+    }
 }
 
 // .text:0x0007E860 size:0x114
@@ -1284,8 +1332,52 @@ void fn_2_7F030(void) {
 }
 
 // .text:0x0007F2BC size:0x458
-void fn_2_7F2BC(void) {
-    return;
+void fn_2_7F2BC(struct DrawingSceneStruct* scene, s32 side) {
+    s32 i, previousSlot, slot, position, previous;
+    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
+        position = lbl_2_bss_F468.cursor[side];
+        previous = lbl_2_bss_F468.prevCursor[side];
+        for (i = 0; i < 9; i++) {
+            if (lbl_803C6724.order[side][i] == position) slot = i;
+            if (lbl_803C6724.order[side][i] == previous) previousSlot = i;
+        }
+        if (position != 9 && position != 10) {
+            if (lbl_803C6724.teams[side][slot] != -1 && lbl_803C6724.teams[side][slot] != 54) {
+                lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x34))].obj->field_0x5C = 0;
+                lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x34))].obj->field_0x68 = 1;
+            }
+            lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x46))].obj->field_0x5C = 0;
+            lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x46))].obj->field_0x68 = 1;
+            lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x22))].obj->flags |= 2;
+        }
+        if (previous != 9 && previous != 10) {
+            if (lbl_2_bss_F468.prevCursor[side] != lbl_2_bss_F468.cursor[side]) {
+                lbl_80371C30[side * 9 + (previous + (scene->unkIndex + 0x46))].obj->field_0x5C = 15 << 16;
+                lbl_80371C30[side * 9 + (previous + (scene->unkIndex + 0x46))].obj->field_0x68 = 4;
+                if (lbl_8034E9A0.players[side] == lbl_803C6724.teams[side][previousSlot]) {
+                    lbl_80371C30[side * 9 + (previous + (scene->unkIndex + 0x34))].obj->field_0x68 = 1;
+                } else {
+                    lbl_80371C30[side * 9 + (previous + (scene->unkIndex + 0x34))].obj->field_0x68 = 4;
+                }
+            }
+            lbl_80371C30[side * 9 + (previous + (scene->unkIndex + 0x22))].obj->flags &= ~2;
+        }
+        fn_2_75BE4(scene, side);
+        fn_2_74F40(scene, side);
+        if ((lineupSidePane(scene, side, 0x93)->field_0x5C >> 16) == 10 &&
+            lbl_8034E9A0.players[side] != lbl_803C6724.teams[side][previousSlot]) {
+            lineupSidePane(scene, side, 0x93)->field_0x5C = 10 << 16;
+            lineupSidePane(scene, side, 0x93)->field_0x68 = 4;
+            lineupSidePane(scene, side, 0x95)->field_0x5C = 10 << 16;
+            lineupSidePane(scene, side, 0x95)->field_0x68 = 4;
+        } else if ((lineupSidePane(scene, side, 0x8F)->field_0x5C >> 16) == 10 && position == 10) {
+            lineupSidePane(scene, side, 0x91)->field_0x5C = 10 << 16;
+            lineupSidePane(scene, side, 0x91)->field_0x68 = 4;
+        }
+        if (position == previous) lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x34))].obj->field_0x68 = 4;
+        fn_800626EC(side);
+        lbl_803C66B0.flags[side] = 1;
+    }
 }
 
 // .text:0x0007F714 size:0x1A8

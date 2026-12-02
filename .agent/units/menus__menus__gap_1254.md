@@ -13,3 +13,5 @@
 - fn_2_61A0 finalizes the two nine-slot lineups before changing scenes. Its draft differs at the zero used for the slot flags. fn_2_110B0 dispatches nine roster screens. Its draft differs at the signed lookup for the Challenge opponent and its local jump-table label. fn_2_11340 handles controller eligibility, random stadium selection, and the stadium confirmation sound. Its draft differs mostly in registers through input decoding.
 
 `fn_2_61A0` gates the lineup menu transition on input readiness, then resets both nine-slot human-pick arrays before changing screens. Its calls to the four-byte DOL stub `fn_80021AC0` pass the side and non-captain slot (1–8). A fresh inner loop index reproduces the separate zero and compare in the final cleanup loop.
+
+In the manual colour cycle, family index four wraps straight to index zero via `setTeamSlot`. Other advances first scan both team rosters for the candidate. The retail Toad family is 13, 29, 30, 31, 32. Shy Guy is 16, 44, 45, 46, 47. The 32-to-13 and 47-to-16 transitions bypass that duplicate check. A tournament planner should validate both final lineups independently of the in-game manual cycle.
