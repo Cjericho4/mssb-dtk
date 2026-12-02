@@ -107,7 +107,7 @@ void fn_3_B9524(void);
 struct _GXTexObj;
 u8* fn_3_B9534(s32 width, s32 height, struct _GXTexObj* texObj);
 void fn_3_B95EC(void);
-void fn_3_B97C8(struct StadiumObject*);
+void fn_3_B97C8(void (*callback)(void));
 struct Gap800BD3A0Light;
 typedef struct ActorAnimState {
     GameActor* actor;    /* 0x00 */
