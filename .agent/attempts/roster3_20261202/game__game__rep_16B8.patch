@@ -1,0 +1,188 @@
+diff --git a/include/game/rep_16B8.h b/include/game/rep_16B8.h
+index 76f3a5743ba5d8165abd3d72b0ffca15a96a9ca7..cfd6b68d8cf649935827a8d5d0e522f89a9c8c8d 100644
+--- a/include/game/rep_16B8.h
++++ b/include/game/rep_16B8.h
+@@ -19 +19 @@ void fn_3_93544(void);
+-void fn_3_93688(void);
++void fn_3_93688(struct DrawingSceneStruct* scene);
+diff --git a/src/game/rep_16B8.c b/src/game/rep_16B8.c
+index 2de526b593144885676a6ef506c210f921cafd10..9226a8e481218dc6e5fd29d595e2eb51f46fd897 100644
+--- a/src/game/rep_16B8.c
++++ b/src/game/rep_16B8.c
+@@ -17,0 +18 @@ extern int lbl_3_data_8D88;
++extern int lbl_3_data_EABC;
+@@ -229,0 +231,4 @@ void fn_3_93544(void) {
++static inline Struct_80371C30_Inner* resultAwardPane(DrawingSceneStruct* scene, s32 row, s32 star) {
++    return lbl_80371C30[row + (scene->unkIndex + star)].obj;
++}
++
+@@ -230,0 +236 @@ static inline void setTeamScoreDigits(DrawingSceneStruct* scene, s32 team, s32 p
++    s16 raw = g_Scores.team[team].score;
+@@ -232,2 +238,3 @@ static inline void setTeamScoreDigits(DrawingSceneStruct* scene, s32 team, s32 p
+-    if (g_Scores.team[team].score >= 10) {
+-        if ((score = g_Scores.team[team].score) >= 99) score = 99;
++    if (raw >= 10) {
++        score = raw;
++        if (raw >= 99) score = 99;
+@@ -248,2 +255,3 @@ static inline void setTeamScoreDigits(DrawingSceneStruct* scene, s32 team, s32 p
+-void fn_3_93688(void) {
+-    return;
++void fn_3_93688(DrawingSceneStruct* scene) {
++    setTeamScoreDigits(scene, 0, 4, 1);
++    setTeamScoreDigits(scene, 1, 7, 4);
+@@ -283 +291,17 @@ void fn_3_93D5C(void) {
+-    return;
++    DrawingSceneStruct* scene;
++    fn_80034E20(scene = lbl_803CC1B8, &lbl_3_data_EABC);
++    (&lbl_80371C30[2])[scene->unkIndex].obj->unk64 = lbl_3_data_F430[g_GameLogic.logo[0].captain][1];
++    (&lbl_80371C30[3])[scene->unkIndex].obj->unk64 = lbl_3_data_F430[g_GameLogic.logo[1].captain][1];
++    (&lbl_80371C30[2])[scene->unkIndex].obj->field_0x5C = g_GameLogic.logo[0].variationID << 16;
++    (&lbl_80371C30[3])[scene->unkIndex].obj->field_0x5C = g_GameLogic.logo[1].variationID << 16;
++    (&lbl_80371C30[4])[scene->unkIndex].obj->field_0x5C = 0 << 16;
++    (&lbl_80371C30[5])[scene->unkIndex].obj->field_0x5C = 1 << 16;
++    (&lbl_80371C30[6])[scene->unkIndex].obj->field_0x5C = 2 << 16;
++    (&lbl_80371C30[7])[scene->unkIndex].obj->field_0x5C = 3 << 16;
++    (&lbl_80371C30[8])[scene->unkIndex].obj->field_0x5C = 4 << 16;
++    (&lbl_80371C30[9])[scene->unkIndex].obj->field_0x5C = 5 << 16;
++    setTeamScoreDigits(scene, 0, 4, 1);
++    setTeamScoreDigits(scene, 1, 7, 4);
++    lbl_3_common_bss_32724._pad3a[1] = 1;
++    scene->unk18 = 0;
++    lbl_803CC1B8->aFunctionPointer = fn_3_93960;
+@@ -408,0 +433,26 @@ void fn_3_9497C(void) {
++    extern u8 lbl_3_data_E758[];
++    DrawingSceneStruct* scene = lbl_803CC1B8;
++    s32 i, j;
++    if (lbl_3_common_bss_32724.someStatusInd) goto remove;
++    if (g_UnkSound_32718._07 == 0 || g_GameLogic.gameStatus == 1) {
++        lbl_80371C30[scene->unkIndex].obj->field_0x68 = 1;
++        (&lbl_80371C30[scene->unkIndex])[2].obj->field_0x68 = 1;
++        (&lbl_80371C30[scene->unkIndex])[3].obj->field_0x68 = 1;
++        (&lbl_80371C30[scene->unkIndex])[4].obj->field_0x68 = 1;
++        (&lbl_80371C30[scene->unkIndex])[5].obj->field_0x68 = 1;
++    }
++    if (scene->eventID == 2) {
++        if (lbl_3_common_bss_32724.unk_B4 == 0) goto remove;
++    } else if (scene->eventID != 0) {
++        if (g_GameLogic.gameStatus != 0x16) goto remove;
++    } else if (lbl_3_common_bss_32724.unk_B3 == 0) {
++        goto remove;
++    }
++    if (scene->eventID != 2) {
++        for (i = 0; i < scene->unk1a_u16; i++) {
++            for (j = 1; j <= 5; j++) {
++                if ((lbl_80371C30[lbl_3_data_E758[i] + (j + scene->unkIndex)].obj->field_0x5C >> 16) > 40)
++                    lbl_80371C30[lbl_3_data_E758[i] + (j + scene->unkIndex)].obj->field_0x5C = 60 << 16;
++            }
++        }
++    }
+@@ -409,0 +460,3 @@ void fn_3_9497C(void) {
++remove:
++    fn_80034CEC((u32)scene);
++    fn_800B0A14_removeQueue();
+@@ -414 +467,45 @@ void fn_3_94BC4(void) {
+-    return;
++    extern int lbl_3_data_E378;
++    extern u8 lbl_3_data_E758[];
++    DrawingSceneStruct* scene = lbl_803CC1B8;
++    s32 i, j;
++    s32 visible;
++    if (lbl_3_common_bss_32724.unk_B4) scene->eventID = 2;
++    else if (g_GameLogic.gameStatus == 0x16) scene->eventID = 1;
++    else scene->eventID = 0;
++    fn_80034E20(scene, &lbl_3_data_E378);
++    i = 0;
++    visible = i;
++    for (; i < 9; i++) {
++        s32 state = (s8)lbl_3_common_bss_37400.unk12[i].unk3;
++        if (state) {
++            s32 start = lbl_3_data_E758[visible];
++            lbl_80371C30[scene->unkIndex + start].obj->field_0x5C = (s8)lbl_3_common_bss_37400.unk12[i].unk4 << 16;
++            for (j = 0; j < 5; j++) {
++                s32 base = start + (j + 1);
++                if (j >= (s8)lbl_3_common_bss_37400.unk12[i].unk1) {
++                    lbl_80371C30[scene->unkIndex + base].obj->flags &= ~2;
++                } else {
++                    s32 extra;
++                    s8 complete;
++                    lbl_80371C30[scene->unkIndex + base].obj->flags |= 2;
++                    lbl_80371C30[scene->unkIndex + base].obj->field_0x68 = 0;
++                    lbl_80371C30[scene->unkIndex + base].obj->field_0x5C = 0;
++                    if (j < (complete = (s8)lbl_3_common_bss_37400.unk12[i].unk0)) {
++                        lbl_80371C30[scene->unkIndex + base].obj->field_0x5C = 1 << 16;
++                    } else if (j < (extra = (s8)lbl_3_common_bss_37400.unk12[i].unk2) + complete) {
++                        if (scene->eventID == 2) lbl_80371C30[scene->unkIndex + base].obj->field_0x5C = 40 << 16;
++                        else lbl_80371C30[scene->unkIndex + base].obj->field_0x5C = 60 << 16;
++                        lbl_80371C30[scene->unkIndex + base].obj->field_0x68 = 1;
++                    }
++                }
++            }
++            visible++;
++        }
++    }
++    if (visible < 0) {
++        fn_800B0A14_removeQueue();
++    } else {
++        lbl_80371C30[scene->unkIndex + 1].obj->field_0x5C = (visible - 1) << 16;
++        scene->unk1a_u16 = visible;
++        lbl_803CC1B8->aFunctionPointer = fn_3_9497C;
++    }
+@@ -572 +669,57 @@ void fn_3_95620(void) {
+-    return;
++    extern const f32 lbl_3_rodata_1718;
++    DrawingSceneStruct* scene = lbl_803CC1B8;
++    s32 y, x;
++    s16 fielder;
++    Fielder* actor;
++    if (lbl_3_common_bss_32724.someStatusInd != 0) {
++        fn_80034CEC((u32)scene);
++        fn_800B0A14_removeQueue();
++        return;
++    }
++    if (g_d_GameSettings.GameModeSelected == 2) {
++        u8 mode = g_GameLogic.secondaryGameMode;
++        if (mode == 13 || (u8)(mode - 14) <= 1 || mode == 16) {
++            if (g_Practice._186) {
++                lbl_80371C30[scene->unkIndex].obj->flags &= ~2;
++                return;
++            }
++        } else {
++            lbl_80371C30[scene->unkIndex].obj->flags &= ~2;
++            return;
++        }
++    }
++    if (g_Stats.unk36) {
++        lbl_80371C30[scene->unkIndex].obj->flags &= ~2;
++        return;
++    }
++    if (g_GameLogic.gameStatus != 2) {
++        lbl_80371C30[scene->unkIndex].obj->flags &= ~2;
++        return;
++    }
++    if (g_GameLogic.sceneID == 1) {
++        lbl_80371C30[scene->unkIndex].obj->flags &= ~2;
++        return;
++    }
++    if (g_GameLogic._13E[g_GameLogic.teamFielding]) {
++        lbl_80371C30[scene->unkIndex].obj->flags &= ~2;
++        return;
++    }
++    if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] && g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam]) {
++        lbl_80371C30[scene->unkIndex].obj->flags &= ~2;
++        return;
++    }
++    if (g_FieldingLogic.unk139) {
++        lbl_80371C30[scene->unkIndex].obj->flags &= ~2;
++        return;
++    }
++    fielder = g_FieldingLogic.unkB0;
++    if (fielder < 0) {
++        lbl_80371C30[scene->unkIndex].obj->flags &= ~2;
++        return;
++    }
++    actor = &g_Fielders[fielder];
++    lbl_80371C30[scene->unkIndex].obj->flags |= 2;
++    fn_3_1650C(&x, &y, 0, actor->pos[0], lbl_3_rodata_1718 - *(f32*)actor->_pad_mid, actor->pos[2]);
++    lbl_80371C30[scene->unkIndex].obj->pos.x = x;
++    lbl_80371C30[scene->unkIndex].obj->pos.y = y;
++    lbl_80371C30[scene->unkIndex].obj->field_0x58 = (lbl_80371C30[scene->unkIndex].obj->field_0x58 & 0xFF) | 0xFFFFFF00;

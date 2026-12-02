@@ -1,0 +1,1180 @@
+diff --git a/include/menus/gap_71EC4.h b/include/menus/gap_71EC4.h
+index 9908b1d9ad3b64bf5f6dd6dfaddf1f9d5cc59f60..4ee8a876cc15663c02774867b34ec92cf6b06d1f 100644
+--- a/include/menus/gap_71EC4.h
++++ b/include/menus/gap_71EC4.h
+@@ -143 +143 @@ void fn_2_72A58(void);
+-void fn_2_72A88(void);
++void fn_2_72A88(struct DrawingSceneStruct* scene);
+@@ -147 +147 @@ void fn_2_72DDC(struct DrawingSceneStruct* scene);
+-void fn_2_72E54(void);
++void fn_2_72E54(struct DrawingSceneStruct* scene);
+@@ -149 +149 @@ void fn_2_73028(void);
+-void fn_2_7302C(void);
++s32 fn_2_7302C(void);
+@@ -156 +156 @@ s32 fn_2_73B94(s32 value);
+-void fn_2_73BF0(void);
++s32 fn_2_73BF0(s32 value);
+@@ -169 +169 @@ void fn_2_74F40(struct DrawingSceneStruct* scene, s32 index);
+-void fn_2_75B58(void);
++u8 fn_2_75B58(struct DrawingSceneStruct* scene, s32 side);
+@@ -176,4 +176,4 @@ void fn_2_7664C(void);
+-void fn_2_76650(void);
+-void fn_2_76874(struct DrawingSceneStruct* scene, s32 side);
+-void fn_2_76DF0(struct DrawingSceneStruct* scene, s32 side);
+-void fn_2_776A0(struct DrawingSceneStruct* scene, s32 side);
++void fn_2_76650(struct DrawingSceneStruct* scene, u8 side, u32 abilities);
++void fn_2_76874(struct DrawingSceneStruct* scene, u8 pad);
++void fn_2_76DF0(struct DrawingSceneStruct* scene, u8 side);
++void fn_2_776A0(struct DrawingSceneStruct* scene, s32 pad);
+@@ -181 +181 @@ void fn_2_78034(s32 unused, s32 index);
+-void fn_2_7805C(void);
++void fn_2_7805C(struct DrawingSceneStruct* scene, s32 side);
+@@ -185 +185 @@ void fn_2_78F78(struct DrawingSceneStruct* scene, s32 side);
+-void fn_2_7912C(void);
++void fn_2_7912C(struct DrawingSceneStruct* scene, s32 side);
+@@ -188,2 +188,2 @@ void fn_2_79634(s32 unused, s32 index);
+-void fn_2_79688(void);
+-void fn_2_79764(void);
++void fn_2_79688(struct DrawingSceneStruct* scene, s32 side);
++void fn_2_79764(struct DrawingSceneStruct* scene, s32 side);
+@@ -191,4 +191,4 @@ void fn_2_79930(struct DrawingSceneStruct* scene, s32 side);
+-void fn_2_79B24(void);
+-void fn_2_79CF8(void);
+-void fn_2_79FAC(void);
+-void fn_2_7A194(void);
++void fn_2_79B24(struct DrawingSceneStruct* scene, s32 player);
++void fn_2_79CF8(struct DrawingSceneStruct* scene, s32 side);
++void fn_2_79FAC(struct DrawingSceneStruct* scene, s32 side);
++void fn_2_7A194(struct DrawingSceneStruct* scene, s32 side);
+@@ -199 +199 @@ void fn_2_7A9D8(struct DrawingSceneStruct* scene, s32 side);
+-void fn_2_7AC64(void);
++void fn_2_7AC64(struct DrawingSceneStruct* scene, s32 side);
+@@ -210 +210 @@ void fn_2_7EF68(struct DrawingSceneStruct* scene, s32 side);
+-void fn_2_7F030(void);
++void fn_2_7F030(struct DrawingSceneStruct* scene, s32 side);
+@@ -212 +212 @@ void fn_2_7F2BC(struct DrawingSceneStruct* scene, s32 side);
+-void fn_2_7F714(void);
++void fn_2_7F714(struct DrawingSceneStruct* scene, s32 side);
+@@ -220 +220 @@ void fn_2_8082C(struct DrawingSceneStruct* scene, s32 index);
+-void fn_2_808D8(void);
++void fn_2_808D8(struct DrawingSceneStruct* scene, s32 side);
+diff --git a/src/menus/gap_71EC4.c b/src/menus/gap_71EC4.c
+index bfdd9598a98fc909e38efca51dd9def980c005ba..9924adefde6b951c9a9360d27221d3296c87b122 100644
+--- a/src/menus/gap_71EC4.c
++++ b/src/menus/gap_71EC4.c
+@@ -47,0 +48,27 @@ static inline Struct_80371C30_Inner* lineupSidePane(DrawingSceneStruct* scene, s
++static inline Struct_80371C30_Inner* lineupSlotPane(DrawingSceneStruct* scene, s32 slot, s32 side, s32 offset) {
++    s32 pane = scene->unkIndex + slot;
++    pane += side * 9;
++    pane += offset;
++    return lbl_80371C30[pane].obj;
++}
++
++static inline BOOL teamChemistryPanesReady(DrawingSceneStruct* scene, s32 side) {
++    s32 total, ready, i, offset, stars;
++    ready = 0;
++    total = ready;
++    offset = side * 5;
++    stars = (u8)lbl_8034E9A0.chemistryStars[side];
++    for (i = 0; i < stars; i++) {
++        total++;
++        ready += !!fn_80042DA8(scene, offset + (i + 0x6E), 30);
++    }
++    return ready == total;
++}
++
++static inline Struct_80371C30_Inner* chemistryStarPane(DrawingSceneStruct* scene, s32 side, s32 star) {
++    s32 pane = scene->unkIndex + star;
++    pane += side * 5;
++    pane += 0x6E;
++    return lbl_80371C30[pane].obj;
++}
++
+@@ -227,2 +254,24 @@ void fn_2_72A58(void) {
+-void fn_2_72A88(void) {
+-    return;
++void fn_2_72A88(struct DrawingSceneStruct* scene) {
++    extern u8 lbl_80108EC4[];
++    extern u8 lbl_2_data_2AF08[];
++    u32 charID;
++    u8* candidate;
++    s32 captain = -1;
++    s32 i;
++    if ((u32)__cntlzw(lbl_803CBBC4.unk2) >> 5) {
++        charID = lbl_800FE930[lbl_80361B20.challengeCaptainPage][lbl_2_bss_F410.selections[0]];
++        candidate = lbl_80108EC4;
++        for (i = 0; i < 6; i++, candidate++) {
++            if (*candidate == charID) {
++                captain = i;
++                break;
++            }
++        }
++        menuPane(scene, 2)->field_0x5C = lbl_2_data_2AF08[captain] << 18;
++        menuPane(scene, 3)->field_0x5C = lbl_2_data_2AF08[captain] << 18;
++        for (i = 1; i < 9; i++) {
++            lineupSidePane(scene, i, 3)->field_0x5C = lbl_803C6724.teams[0][i] << 16;
++        }
++        lbl_803CBBC4.unk2 = 1;
++        lbl_803CBBC4.unk3 = 1;
++    }
+@@ -271,2 +320,29 @@ void fn_2_72DDC(DrawingSceneStruct* scene) {
+-void fn_2_72E54(void) {
+-    return;
++void fn_2_72E54(struct DrawingSceneStruct* scene) {
++    extern u8 lbl_80108EC4[];
++    extern u8 lbl_2_data_2AF08[];
++    u32 charID;
++    u8* candidate;
++    s32 captain = -1;
++    s32 i;
++    if ((u32)__cntlzw(lbl_803CBBC4.unk2) >> 5) {
++        menuPane(scene, 0)->field_0x5C = 0;
++        menuPane(scene, 0)->field_0x68 = 1;
++        menuPane(scene, 1)->field_0x5C = 0;
++        menuPane(scene, 1)->field_0x68 = 1;
++        charID = lbl_800FE930[lbl_80361B20.challengeCaptainPage][lbl_2_bss_F410.selections[0]];
++        candidate = lbl_80108EC4;
++        for (i = 0; i < 6; i++, candidate++) {
++            if (*candidate == charID) {
++                captain = i;
++                break;
++            }
++        }
++        menuPane(scene, 2)->field_0x5C = lbl_2_data_2AF08[captain] << 18;
++        charID = lbl_800FE5D4[lbl_2_bss_F410.selections[0]];
++        candidate = lbl_80108EC4;
++        for (i = 0; i < 6; i++, candidate++) {
++            if (*candidate == charID) break;
++        }
++        lbl_803CBBC4.unk2 = 1;
++        lbl_803CBBC4.unk3 = 1;
++    }
+@@ -281,2 +357,13 @@ void fn_2_73028(void) {
+-void fn_2_7302C(void) {
+-    return;
++s32 fn_2_7302C(void) {
++    s32 page = lbl_80361B20.challengeCaptainPage;
++    u8* captains = lbl_800FE930[page];
++    s32 character = lbl_8034E9A0.players[0];
++    s32 count = 5 + (page != 0);
++    s32 i;
++    i = 0;
++    while (i < count) {
++        if (character == *captains) break;
++        captains++;
++        i++;
++    }
++    return i;
+@@ -338,2 +425,18 @@ s32 fn_2_73B94(s32 value) {
+-void fn_2_73BF0(void) {
+-    return;
++s32 fn_2_73BF0(s32 value) {
++    extern s32 lbl_2_bss_A840;
++    if (lbl_2_bss_A840 == 0 && value == 6) {
++        if (lbl_8034E9A0.unk4752) return 0x36;
++        return 0x36;
++    }
++    if (lbl_2_bss_A840 == 6 && value == 0) {
++        if (lbl_8034E9A0.unk4752) return 8;
++        return 0;
++    }
++    if (lbl_2_bss_A840 <= value) {
++        if (lbl_8034E9A0.unk4752) return 0x17;
++        return 0xF;
++    }
++    if (lbl_2_bss_A840 > value) {
++        if (lbl_8034E9A0.unk4752) return 0x26;
++        return 0x1E;
++    }
+@@ -535,7 +638,4 @@ void fn_2_74E14(struct DrawingSceneStruct* scene, s32 side, s32 rating, u8 stat)
+-void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
+-    s32 charID;
+-    s32 i;
+-    s32 pitching, running, batting, fielding;
+-    s32 colour;
+-    u32 texture;
+-    MenusCharacterStats* stats;
++void fn_2_74F40(struct DrawingSceneStruct* scene, s32 index) {
++    s32 pitching, batting, running, fielding, charID;
++    s32 i, group, member;
++    s8 colour;
+@@ -547,34 +647,11 @@ void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
+-        stats = &lbl_8034E9A0.stats[charID / 9][charID % 9];
+-        pitching = stats->pitchingDisplay;
+-        running = stats->runningDisplay;
+-        batting = stats->battingDisplay;
+-        fielding = stats->fieldingDisplay;
+-            lbl_80371C30[scene->unkIndex + index + 0x97].obj->flags |= 2;
+-            lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x5C = 0;
+-            lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x68 = 1;
+-            lbl_80371C30[scene->unkIndex + index * 4 + 0x9C].obj->field_0x5C = (pitching - 1) << 16;
+-            texture = fn_80036214(scene, 0xAB, 0, (pitching + 1) / 2 - 1);
+-            lbl_80371C30[scene->unkIndex + index * 4 + 0x9C + 8].obj->field_0x5C = (pitching - 1) << 16;
+-            lbl_80371C30[scene->unkIndex + index * 4 + 0x9C + 8].obj->field_0x58 = texture;
+-            lbl_80371C30[scene->unkIndex + index + 0x97].obj->flags |= 2;
+-            lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x5C = 0;
+-            lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x68 = 1;
+-            lbl_80371C30[scene->unkIndex + index * 4 + 0x9E].obj->field_0x5C = (running - 1) << 16;
+-            texture = fn_80036214(scene, 0xAB, 0, (running + 1) / 2 - 1);
+-            lbl_80371C30[scene->unkIndex + index * 4 + 0x9E + 8].obj->field_0x5C = (running - 1) << 16;
+-            lbl_80371C30[scene->unkIndex + index * 4 + 0x9E + 8].obj->field_0x58 = texture;
+-            lbl_80371C30[scene->unkIndex + index + 0x97].obj->flags |= 2;
+-            lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x5C = 0;
+-            lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x68 = 1;
+-            lbl_80371C30[scene->unkIndex + index * 4 + 0x9B].obj->field_0x5C = (batting - 1) << 16;
+-            texture = fn_80036214(scene, 0xAB, 0, (batting + 1) / 2 - 1);
+-            lbl_80371C30[scene->unkIndex + index * 4 + 0x9B + 8].obj->field_0x5C = (batting - 1) << 16;
+-            lbl_80371C30[scene->unkIndex + index * 4 + 0x9B + 8].obj->field_0x58 = texture;
+-            lbl_80371C30[scene->unkIndex + index + 0x97].obj->flags |= 2;
+-            lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x5C = 0;
+-            lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x68 = 1;
+-            lbl_80371C30[scene->unkIndex + index * 4 + 0x9D].obj->field_0x5C = (fielding - 1) << 16;
+-            texture = fn_80036214(scene, 0xAB, 0, (fielding + 1) / 2 - 1);
+-            lbl_80371C30[scene->unkIndex + index * 4 + 0x9D + 8].obj->field_0x5C = (fielding - 1) << 16;
+-            lbl_80371C30[scene->unkIndex + index * 4 + 0x9D + 8].obj->field_0x58 = texture;
+-        lbl_80371C30[scene->unkIndex + index + 0xAE].obj->flags &= ~2;
++        group = charID / 9;
++        member = charID % 9;
++        pitching = lbl_8034E9A0.stats[group][member].pitchingDisplay;
++        batting = lbl_8034E9A0.stats[group][member].battingDisplay;
++        running = lbl_8034E9A0.stats[group][member].runningDisplay;
++        fielding = lbl_8034E9A0.stats[group][member].fieldingDisplay;
++        drawRosterRating(scene, index, pitching, 1);
++        drawRosterRating(scene, index, running, 3);
++        drawRosterRating(scene, index, batting, 0);
++        drawRosterRating(scene, index, fielding, 2);
++        lineupSidePane(scene, index, 0xAE)->flags &= ~2;
+@@ -585 +662 @@ void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
+-        lbl_80371C30[scene->unkIndex + index + 0xB2].obj->flags &= ~2;
++        lineupSidePane(scene, index, 0xB2)->flags &= ~2;
+@@ -586,0 +664 @@ void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
++        s8 position = lbl_2_bss_F468.cursor[index];
+@@ -588 +666 @@ void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
+-            if (lbl_803C6724.order[index][i] == (s8)lbl_2_bss_F468.cursor[index])
++            if (lbl_803C6724.order[index][i] == position)
+@@ -593,3 +671,3 @@ void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
+-        lbl_80371C30[scene->unkIndex + index + 0xB2].obj->flags |= 2;
+-        lbl_80371C30[scene->unkIndex + index + 0xB2].obj->field_0x5C = 0;
+-        lbl_80371C30[scene->unkIndex + index + 0xB2].obj->field_0x68 = 1;
++        lineupSidePane(scene, index, 0xB2)->flags |= 2;
++        lineupSidePane(scene, index, 0xB2)->field_0x5C = 0;
++        lineupSidePane(scene, index, 0xB2)->field_0x68 = 1;
+@@ -605,2 +683,2 @@ void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
+-        lbl_80371C30[scene->unkIndex + index + 0xAE].obj->flags |= 2;
+-        lbl_80371C30[scene->unkIndex + index + 0xAE].obj->field_0x5C = colour << 16;
++        lineupSidePane(scene, index, 0xAE)->flags |= 2;
++        lineupSidePane(scene, index, 0xAE)->field_0x5C = colour << 16;
+@@ -608 +686 @@ void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
+-        lbl_80371C30[scene->unkIndex + index + 0xB2].obj->flags &= ~2;
++        lineupSidePane(scene, index, 0xB2)->flags &= ~2;
+@@ -610,2 +688,2 @@ void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
+-            lbl_80371C30[scene->unkIndex + index + 0xAE].obj->flags |= 2;
+-            lbl_80371C30[scene->unkIndex + index + 0xAE].obj->field_0x5C = 0;
++            lineupSidePane(scene, index, 0xAE)->flags |= 2;
++            lineupSidePane(scene, index, 0xAE)->field_0x5C = 0;
+@@ -614 +692 @@ void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
+-    lbl_80371C30[scene->unkIndex + index + 0xAC].obj->flags |= 2;
++    lineupSidePane(scene, index, 0xAC)->flags |= 2;
+@@ -616,9 +694,10 @@ void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
+-        stats = &lbl_8034E9A0.stats[charID / 9][charID % 9];
+-        pitching = stats->pitchingDisplay;
+-        running = stats->runningDisplay;
+-        batting = stats->battingDisplay;
+-        fielding = stats->fieldingDisplay;
+-        lbl_80371C30[scene->unkIndex + index + 0xB0].obj->flags |= 2;
+-        lbl_80371C30[scene->unkIndex + index + 0xB0].obj->field_0x5C = charID << 16;
+-        lbl_80371C30[scene->unkIndex + index + 0xAC].obj->field_0x5C = 0;
+-        lbl_80371C30[scene->unkIndex + index + 0xAC].obj->field_0x68 = 1;
++        group = charID / 9;
++        member = charID % 9;
++        pitching = lbl_8034E9A0.stats[group][member].pitchingDisplay;
++        batting = lbl_8034E9A0.stats[group][member].battingDisplay;
++        running = lbl_8034E9A0.stats[group][member].runningDisplay;
++        fielding = lbl_8034E9A0.stats[group][member].fieldingDisplay;
++        lineupSidePane(scene, index, 0xB0)->flags |= 2;
++        lineupSidePane(scene, index, 0xB0)->field_0x5C = charID << 16;
++        lineupSidePane(scene, index, 0xAC)->field_0x5C = 0;
++        lineupSidePane(scene, index, 0xAC)->field_0x68 = 1;
+@@ -626,2 +705,2 @@ void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
+-        lbl_80371C30[scene->unkIndex + index + 0xB0].obj->flags &= ~2;
+-        lbl_80371C30[scene->unkIndex + index + 0x97].obj->flags &= ~2;
++        lineupSidePane(scene, index, 0xB0)->flags &= ~2;
++        lineupSidePane(scene, index, 0x97)->flags &= ~2;
+@@ -630,28 +709,4 @@ void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
+-        lbl_80371C30[scene->unkIndex + index + 0x97].obj->flags |= 2;
+-        lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x5C = 0;
+-        lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x68 = 1;
+-        lbl_80371C30[scene->unkIndex + index * 4 + 0x9C].obj->field_0x5C = (pitching - 1) << 16;
+-        texture = fn_80036214(scene, 0xAB, 0, (pitching + 1) / 2 - 1);
+-        lbl_80371C30[scene->unkIndex + index * 4 + 0x9C + 8].obj->field_0x5C = (pitching - 1) << 16;
+-        lbl_80371C30[scene->unkIndex + index * 4 + 0x9C + 8].obj->field_0x58 = texture;
+-        lbl_80371C30[scene->unkIndex + index + 0x97].obj->flags |= 2;
+-        lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x5C = 0;
+-        lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x68 = 1;
+-        lbl_80371C30[scene->unkIndex + index * 4 + 0x9E].obj->field_0x5C = (running - 1) << 16;
+-        texture = fn_80036214(scene, 0xAB, 0, (running + 1) / 2 - 1);
+-        lbl_80371C30[scene->unkIndex + index * 4 + 0x9E + 8].obj->field_0x5C = (running - 1) << 16;
+-        lbl_80371C30[scene->unkIndex + index * 4 + 0x9E + 8].obj->field_0x58 = texture;
+-        lbl_80371C30[scene->unkIndex + index + 0x97].obj->flags |= 2;
+-        lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x5C = 0;
+-        lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x68 = 1;
+-        lbl_80371C30[scene->unkIndex + index * 4 + 0x9B].obj->field_0x5C = (batting - 1) << 16;
+-        texture = fn_80036214(scene, 0xAB, 0, (batting + 1) / 2 - 1);
+-        lbl_80371C30[scene->unkIndex + index * 4 + 0x9B + 8].obj->field_0x5C = (batting - 1) << 16;
+-        lbl_80371C30[scene->unkIndex + index * 4 + 0x9B + 8].obj->field_0x58 = texture;
+-        lbl_80371C30[scene->unkIndex + index + 0x97].obj->flags |= 2;
+-        lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x5C = 0;
+-        lbl_80371C30[scene->unkIndex + index + 0x97].obj->field_0x68 = 1;
+-        lbl_80371C30[scene->unkIndex + index * 4 + 0x9D].obj->field_0x5C = (fielding - 1) << 16;
+-        texture = fn_80036214(scene, 0xAB, 0, (fielding + 1) / 2 - 1);
+-        lbl_80371C30[scene->unkIndex + index * 4 + 0x9D + 8].obj->field_0x5C = (fielding - 1) << 16;
+-        lbl_80371C30[scene->unkIndex + index * 4 + 0x9D + 8].obj->field_0x58 = texture;
++    drawRosterRating(scene, index, pitching, 1);
++    drawRosterRating(scene, index, running, 3);
++    drawRosterRating(scene, index, batting, 0);
++    drawRosterRating(scene, index, fielding, 2);
+@@ -661,2 +716,13 @@ void fn_2_74F40(DrawingSceneStruct* scene, s32 index) {
+-void fn_2_75B58(void) {
+-    return;
++u8 fn_2_75B58(struct DrawingSceneStruct* scene, s32 side) {
++    s32 offset;
++    s32 i, ready, total;
++    u8 stars;
++    ready = 0;
++    total = 0;
++    offset = side * 5;
++    stars = (u8)lbl_8034E9A0.chemistryStars[side];
++    for (i = 0; i < stars; i++) {
++        total++;
++        ready += !!fn_80042DA8(scene, offset + (i + 0x6E), 30);
++    }
++    return ready == total;
+@@ -772 +838 @@ void fn_2_7664C(void) {
+-void fn_2_76650(void) {
++void fn_2_76650(struct DrawingSceneStruct* scene, u8 side, u32 abilities) {
+@@ -777,2 +843,75 @@ void fn_2_76650(void) {
+-void fn_2_76874(DrawingSceneStruct* scene, s32 side) {
+-    return;
++void fn_2_76874(struct DrawingSceneStruct* scene, u8 pad) {
++    extern struct _ChallengeSaveData starMissionCompletionTracker;
++    extern s32 translateStarPitchHitIndex(u8 id);
++    extern u8 translateStarSwing(u8 id);
++    extern u8 translateStarPitch(u8 id);
++    s32 side = pad;
++    s32 id, slot;
++    s8 group, member, unlock;
++    u8 captain, swing, pitch;
++    if (lbl_2_bss_F468.unk49[side] == 0) {
++        lineupSidePane(scene, side, 0xE0)->flags &= ~2;
++        lineupSidePane(scene, side, 0xE0)->field_0x68 = 0;
++        lineupSidePane(scene, side, 0xB6)->field_0x68 = 4;
++        lineupSidePane(scene, side, 0xC6)->field_0x68 = 4;
++        if (lbl_803CBBCC->selection == 9) {
++            if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
++                id = lbl_800FE5D4[lbl_2_bss_F410.selections[side]];
++            } else {
++                id = lbl_800FE930[lbl_80361B20.challengeCaptainPage][lbl_2_bss_F410.selections[side]];
++            }
++        } else {
++            if (!lbl_2_bss_F468.flags41[side]) {
++                for (slot = 0; slot < 9; slot++) {
++                    if (lbl_803C6724.order[side][slot] == lbl_2_bss_F468.cursor[side]) break;
++                }
++                id = lbl_803C6724.teams[side][slot];
++            } else {
++                id = lbl_2_bss_F410.gridPick[side];
++                if (id == -1) {
++                    lbl_2_bss_F468.unk49[side] = 0;
++                    return;
++                }
++            }
++        }
++        lbl_2_bss_F468.detailCharID[side] = id;
++        group = id / 9;
++        member = id % 9;
++        captain = lbl_8034E9A0.stats[group][member].captainStar;
++        if (captain == 0) {
++            swing = lbl_8034E9A0.stats[group][member].starSwing + 11;
++            pitch = lbl_8034E9A0.stats[group][member].starPitch + 11;
++        } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
++            swing = pitch = captain - 1;
++        } else {
++            unlock = translateStarPitchHitIndex(captain - 1);
++            if (unlock != -1 && ((s8*)&starMissionCompletionTracker)[0x15F1 + unlock] == 0 &&
++                lbl_803CBBCC->selection == 9) {
++                swing = lbl_8034E9A0.stats[group][member].starSwing + 11;
++                pitch = lbl_8034E9A0.stats[group][member].starPitch + 11;
++            } else if (unlock != -1 && ((s8*)&starMissionCompletionTracker)[0x43C2 + unlock] == 0 &&
++                       lbl_803CBBCC->selection == 10) {
++                swing = lbl_8034E9A0.stats[group][member].starSwing + 11;
++                pitch = lbl_8034E9A0.stats[group][member].starPitch + 11;
++            } else {
++                swing = pitch = captain - 1;
++            }
++        }
++        swing = translateStarSwing(swing);
++        pitch = translateStarPitch(pitch);
++        lineupSidePane(scene, side, 0xE6)->unk64 = swing;
++        lineupSidePane(scene, side, 0xE6)->field_0x5C = 0;
++        lineupSidePane(scene, side, 0xE6)->field_0x68 = 1;
++        lineupSidePane(scene, side, 0xE8)->unk64 = pitch;
++        lineupSidePane(scene, side, 0xE8)->field_0x5C = 0;
++        lineupSidePane(scene, side, 0xE8)->field_0x68 = 1;
++        lineupSidePane(scene, side, 0xEA)->flags |= 2;
++        lineupSidePane(scene, side, 0xEA)->field_0x68 = 1;
++        lineupSidePane(scene, side, 0xE2)->field_0x68 = 1;
++        lbl_2_bss_F468.unk49[side] = 1;
++    }
++    if (lbl_803CBBCC->selection == 10 && lbl_2_bss_F468.flags41[side] &&
++        lbl_2_bss_F468.detailCharID[side] != lbl_2_bss_F410.gridPick[pad]) {
++        fn_2_74F40(scene, pad);
++        lbl_2_bss_F468.unk49[side] = 0;
++    }
+@@ -782,2 +921,114 @@ void fn_2_76874(DrawingSceneStruct* scene, s32 side) {
+-void fn_2_76DF0(DrawingSceneStruct* scene, s32 side) {
+-    return;
++void fn_2_76DF0(struct DrawingSceneStruct* scene, u8 side) {
++    extern s32 fn_80064918(s16 charID);
++    s32 id, slot, specialty;
++    s32 pushPull, highLow;
++    u32 abilities;
++    u8 battingHand;
++    MenusCharacterStats* stats;
++    if (lbl_2_bss_F468.unk49[side] == 0) {
++        if (lbl_803CBBCC->selection == 9) {
++            if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
++                id = lbl_800FE5D4[lbl_2_bss_F410.selections[side]];
++            } else {
++                id = lbl_800FE930[lbl_80361B20.challengeCaptainPage][lbl_2_bss_F410.selections[side]];
++            }
++        } else {
++            if (!lbl_2_bss_F468.flags41[side]) {
++                for (slot = 0; slot < 9; slot++) {
++                    if (lbl_803C6724.order[side][slot] == lbl_2_bss_F468.cursor[side]) break;
++                }
++                id = lbl_803C6724.teams[side][slot];
++            } else {
++                id = lbl_2_bss_F410.gridPick[side];
++                if (id == -1) {
++                    lbl_2_bss_F468.unk49[side] = 0;
++                    return;
++                }
++            }
++            lbl_2_bss_F468.detailCharID[side] = id;
++        }
++        stats = &lbl_8034E9A0.stats[(s8)(id / 9)][(s8)(id % 9)];
++        abilities = stats->fieldingAbilities;
++        pushPull = stats->pushPullTrajectory;
++        highLow = stats->highLowTrajectory;
++        battingHand = stats->battingHand;
++        lineupSidePane(scene, side, 0xB4)->field_0x68 = 1;
++        lineupSidePane(scene, side, 0xCA)->field_0x5C = id << 16;
++        specialty = fn_80064918(id);
++        lineupSidePane(scene, side, 0xCC)->field_0x5C = specialty << 16;
++        lineupSidePane(scene, side, 0xC6)->field_0x5C = 0;
++        lineupSidePane(scene, side, 0xDE)->field_0x5C = id << 16;
++        fn_2_76650(scene, side, abilities);
++        lineupSidePane(scene, side, 0xD2)->field_0x5C = 0 << 16;
++        lineupSidePane(scene, side, 0xD4)->field_0x5C = 1 << 16;
++        lineupSidePane(scene, side, 0xD6)->field_0x5C = 2 << 16;
++        lineupSidePane(scene, side, 0xD8)->field_0x5C = 3 << 16;
++        lineupSidePane(scene, side, 0xDA)->field_0x5C = 4 << 16;
++        lineupSidePane(scene, side, 0xDC)->field_0x5C = 5 << 16;
++        lineupSidePane(scene, side, 0xBA)->field_0x5C = 0;
++        lineupSidePane(scene, side, 0xBC)->field_0x5C = 0;
++        lineupSidePane(scene, side, 0xBE)->field_0x5C = 0;
++        lineupSidePane(scene, side, 0xC0)->field_0x5C = 0;
++        lineupSidePane(scene, side, 0xC2)->field_0x5C = 0;
++        lineupSidePane(scene, side, 0xC4)->field_0x5C = 0;
++        switch (pushPull) {
++        case 0:
++            lineupSidePane(scene, side, 0xBA)->field_0x68 = 1;
++            lineupSidePane(scene, side, 0xBC)->field_0x68 = 0;
++            lineupSidePane(scene, side, 0xBE)->field_0x68 = 0;
++            break;
++        case 1:
++            if (battingHand == 0) {
++                lineupSidePane(scene, side, 0xBA)->field_0x68 = 0;
++                lineupSidePane(scene, side, 0xBC)->field_0x68 = 1;
++                lineupSidePane(scene, side, 0xBE)->field_0x68 = 0;
++            } else {
++                lineupSidePane(scene, side, 0xBA)->field_0x68 = 0;
++                lineupSidePane(scene, side, 0xBC)->field_0x68 = 0;
++                lineupSidePane(scene, side, 0xBE)->field_0x68 = 1;
++            }
++            break;
++        case 2:
++            if (battingHand == 0) {
++                lineupSidePane(scene, side, 0xBA)->field_0x68 = 0;
++                lineupSidePane(scene, side, 0xBC)->field_0x68 = 0;
++                lineupSidePane(scene, side, 0xBE)->field_0x68 = 1;
++            } else {
++                lineupSidePane(scene, side, 0xBA)->field_0x68 = 0;
++                lineupSidePane(scene, side, 0xBC)->field_0x68 = 1;
++                lineupSidePane(scene, side, 0xBE)->field_0x68 = 0;
++            }
++            break;
++        }
++        switch (highLow) {
++        case 0:
++            lineupSidePane(scene, side, 0xC0)->field_0x68 = 1;
++            lineupSidePane(scene, side, 0xC2)->field_0x68 = 0;
++            lineupSidePane(scene, side, 0xC4)->field_0x68 = 0;
++            break;
++        case 1:
++            lineupSidePane(scene, side, 0xC0)->field_0x68 = 0;
++            lineupSidePane(scene, side, 0xC2)->field_0x68 = 1;
++            lineupSidePane(scene, side, 0xC4)->field_0x68 = 0;
++            break;
++        case 2:
++            lineupSidePane(scene, side, 0xC0)->field_0x68 = 0;
++            lineupSidePane(scene, side, 0xC2)->field_0x68 = 0;
++            lineupSidePane(scene, side, 0xC4)->field_0x68 = 1;
++            break;
++        }
++        lineupSidePane(scene, side, 0xE0)->flags |= 2;
++        lineupSidePane(scene, side, 0xE0)->field_0x68 = 1;
++        lineupSidePane(scene, side, 0xB6)->field_0x68 = 1;
++        lineupSidePane(scene, side, 0xC6)->field_0x5C = 0;
++        lineupSidePane(scene, side, 0xC6)->field_0x68 = 1;
++        lineupSidePane(scene, side, 0xEA)->flags &= ~2;
++        lineupSidePane(scene, side, 0xEA)->field_0x68 = 0;
++        lineupSidePane(scene, side, 0xE2)->field_0x68 = 4;
++        lbl_2_bss_F468.unk49[side] = 1;
++    }
++    if (lbl_803CBBCC->selection == 10 && lbl_2_bss_F468.flags41[side] &&
++        lbl_2_bss_F468.detailCharID[side] != lbl_2_bss_F410.gridPick[side]) {
++        fn_2_74F40(scene, side);
++        lbl_2_bss_F468.unk49[side] = 0;
++    }
+@@ -792 +1043 @@ void fn_2_76DF0(DrawingSceneStruct* scene, s32 side) {
+-void fn_2_776A0(DrawingSceneStruct* scene, s32 pad) {
++void fn_2_776A0(struct DrawingSceneStruct* scene, s32 pad) {
+@@ -821 +1072 @@ void fn_2_776A0(DrawingSceneStruct* scene, s32 pad) {
+-                if (i != captainCursor) menuPane(scene, side * 9 + i + 0x34)->field_0x68 = 4;
++                if (i != captainCursor) lbl_80371C30[side * 9 + (i + (scene->unkIndex + 0x34))].obj->field_0x68 = 4;
+@@ -823 +1074 @@ void fn_2_776A0(DrawingSceneStruct* scene, s32 pad) {
+-            menuPane(scene, side * 9 + captainCursor + 0x34)->field_0x68 = 1;
++            lbl_80371C30[side * 9 + (captainCursor + (scene->unkIndex + 0x34))].obj->field_0x68 = 1;
+@@ -825 +1076 @@ void fn_2_776A0(DrawingSceneStruct* scene, s32 pad) {
+-            menuPane(scene, side + 0x91)->field_0x68 = 1;
++            lineupSidePane(scene, side, 0x91)->field_0x68 = 1;
+@@ -827,3 +1078,3 @@ void fn_2_776A0(DrawingSceneStruct* scene, s32 pad) {
+-                menuPane(scene, side + 0x93)->field_0x68 = 4;
+-                menuPane(scene, pad + 0x95)->field_0x5C = 0xA0000;
+-                menuPane(scene, side + 0x95)->field_0x68 = 4;
++                lineupSidePane(scene, side, 0x93)->field_0x68 = 4;
++                lineupSidePane(scene, pad, 0x95)->field_0x5C = 0xA0000;
++                lineupSidePane(scene, side, 0x95)->field_0x68 = 4;
+@@ -831 +1082 @@ void fn_2_776A0(DrawingSceneStruct* scene, s32 pad) {
+-                menuPane(scene, side + 0x93)->field_0x68 = 4;
++                lineupSidePane(scene, side, 0x93)->field_0x68 = 4;
+@@ -833,3 +1084,3 @@ void fn_2_776A0(DrawingSceneStruct* scene, s32 pad) {
+-                menuPane(scene, side * 9 + lbl_2_bss_F468.prevCursor[side] + 0x46)->field_0x5C = 0xF0000;
+-                menuPane(scene, side * 9 + lbl_2_bss_F468.prevCursor[side] + 0x46)->field_0x68 = 4;
+-                menuPane(scene, side + 0x93)->field_0x68 = 4;
++                lbl_80371C30[side * 9 + (lbl_2_bss_F468.prevCursor[side] + (scene->unkIndex + 0x46))].obj->field_0x5C = 0xF0000;
++                lbl_80371C30[side * 9 + (lbl_2_bss_F468.prevCursor[side] + (scene->unkIndex + 0x46))].obj->field_0x68 = 4;
++                lineupSidePane(scene, side, 0x93)->field_0x68 = 4;
+@@ -838,3 +1089,3 @@ void fn_2_776A0(DrawingSceneStruct* scene, s32 pad) {
+-                menuPane(scene, side + 0x97)->flags &= ~2;
+-                menuPane(scene, side + 0xAC)->flags &= ~2;
+-                menuPane(scene, side * 9 + i + 0x22)->flags &= ~2;
++                lineupSidePane(scene, side, 0x97)->flags &= ~2;
++                lineupSidePane(scene, side, 0xAC)->flags &= ~2;
++                lbl_80371C30[side * 9 + (i + (scene->unkIndex + 0x22))].obj->flags &= ~2;
+@@ -850 +1101 @@ void fn_2_776A0(DrawingSceneStruct* scene, s32 pad) {
+-            menuPane(scene, side * 9 + lbl_2_bss_F468.cursor[side] + 0x58)->field_0x5C =
++            lbl_80371C30[side * 9 + (lbl_2_bss_F468.cursor[side] + (scene->unkIndex + 0x58))].obj->field_0x5C =
+@@ -876,5 +1127,5 @@ void fn_2_776A0(DrawingSceneStruct* scene, s32 pad) {
+-                if ((menuPane(scene, side + 0xB4)->field_0x5C >> 16) > 5)
+-                    menuPane(scene, side + 0xB4)->field_0x5C = 0x50000;
+-                menuPane(scene, side + 0xB4)->field_0x68 = 4;
+-                menuPane(scene, side + 0xB6)->field_0x68 = 4;
+-                menuPane(scene, side + 0xC6)->field_0x68 = 4;
++                if ((lineupSidePane(scene, side, 0xB4)->field_0x5C >> 16) > 5)
++                    lineupSidePane(scene, side, 0xB4)->field_0x5C = 0x50000;
++                lineupSidePane(scene, side, 0xB4)->field_0x68 = 4;
++                lineupSidePane(scene, side, 0xB6)->field_0x68 = 4;
++                lineupSidePane(scene, side, 0xC6)->field_0x68 = 4;
+@@ -886,4 +1137,4 @@ void fn_2_776A0(DrawingSceneStruct* scene, s32 pad) {
+-                if ((menuPane(scene, side + 0xB4)->field_0x5C >> 16) > 5)
+-                    menuPane(scene, side + 0xB4)->field_0x5C = 0x50000;
+-                menuPane(scene, side + 0xB4)->field_0x68 = 4;
+-                menuPane(scene, side + 0xE2)->field_0x68 = 4;
++                if ((lineupSidePane(scene, side, 0xB4)->field_0x5C >> 16) > 5)
++                    lineupSidePane(scene, side, 0xB4)->field_0x5C = 0x50000;
++                lineupSidePane(scene, side, 0xB4)->field_0x68 = 4;
++                lineupSidePane(scene, side, 0xE2)->field_0x68 = 4;
+@@ -906,2 +1157,36 @@ void fn_2_78034(s32 unused, s32 index) {
+-void fn_2_7805C(void) {
+-    return;
++void fn_2_7805C(struct DrawingSceneStruct* scene, s32 side) {
++    s8 position = lbl_2_bss_F468.unk61[side];
++    s32 i, total, ready;
++    s8 slot;
++    for (i = 0; i < 9; i++) {
++        if (lbl_803C6724.order[side][i] == position) slot = i;
++    }
++    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
++        if (position != lbl_2_bss_F468.cursor[side]) {
++            lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x46))].obj->field_0x68 = 4;
++            if (lbl_803C6724.teams[side][slot] != -1 && lbl_803C6724.teams[side][slot] != 54) {
++                lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x34))].obj->field_0x68 = 1;
++            }
++        }
++        if (lbl_2_bss_F468.flags37[side]) {
++            lineupSidePane(scene, side, 0x93)->unk64 = 9;
++            lineupSidePane(scene, side, 0x93)->field_0x5C = 10 << 16;
++            lineupSidePane(scene, side, 0x93)->field_0x68 = 0;
++        }
++        fn_800626EC(side);
++        lbl_803C66B0.flags[side] = 1;
++    }
++    if (lbl_803C66B0.flags[side] == 1) {
++        ready = total = 0;
++        if (lbl_2_bss_F468.unk61[side] != lbl_2_bss_F468.cursor[side] &&
++            lbl_803C6724.teams[side][slot] != -1 && lbl_803C6724.teams[side][slot] != 54) {
++            total = 1;
++            ready = !!fn_80042DA8(scene, side * 9 + (position + 0x34), 20);
++        }
++        if (ready == total) {
++            lbl_2_bss_F468.unk5F[side] = 0;
++            lbl_2_bss_F468.unk61[side] = -1;
++            fn_80062674(side);
++            lbl_803C66B0.flags[side] = 2;
++        }
++    }
+@@ -1007,2 +1292,37 @@ void fn_2_78F78(struct DrawingSceneStruct* scene, s32 side) {
+-void fn_2_7912C(void) {
+-    return;
++void fn_2_7912C(struct DrawingSceneStruct* scene, s32 side) {
++    s32 ready, total, slot;
++    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
++        if (lbl_803C66B0.unk0 == 2) {
++            for (slot = 1; slot < 9; slot++) {
++                s32 position = lbl_803C6724.order[side][slot];
++                s32 ch = lbl_803C6724.teams[side][position];
++                if (ch != CHAR_ID_NONE && ch != NUM_CHOOSABLE_CHARACTERS) {
++                    lbl_80371C30[side * 9 + (slot + (scene->unkIndex + 0x34))].obj->field_0x68 = 4;
++                }
++            }
++            fn_2_75BE4(scene, side);
++        }
++        fn_800626EC(side);
++        lbl_803C66B0.flags[side] = 1;
++    }
++    if (lbl_803C66B0.flags[side] == 1) {
++        ready = 0;
++        total = 0;
++        for (slot = 1; slot < 9; slot++) {
++            s32 position = lbl_803C6724.order[side][slot];
++            s32 ch = lbl_803C6724.teams[side][position];
++            if (ch != CHAR_ID_NONE && ch != NUM_CHOOSABLE_CHARACTERS) {
++                total++;
++                ready += !!fn_80042DA8(scene, side * 9 + (slot + 0x34), 0);
++            }
++        }
++        if (lbl_803C66B0.unk0 == 2 && !teamChemistryPanesReady(scene, side)) return;
++        if (ready == total) {
++            fn_80062674(side);
++            lbl_803C66B0.flags[side] = 2;
++            if (lbl_2_bss_F468.flags43[side] != 0) {
++                fn_2_102C8(side);
++                lbl_2_bss_F468.flags43[side] = 0;
++            }
++        }
++    }
+@@ -1058,2 +1378,8 @@ void fn_2_79634(s32 unused, s32 index) {
+-void fn_2_79688(void) {
+-    return;
++void fn_2_79688(struct DrawingSceneStruct* scene, s32 side) {
++    s32 slot;
++    if (lbl_803C66B0.flags[side]) return;
++    for (slot = 0; slot < 9; slot++) {
++        lbl_80371C30[side * 9 + (0x46 + (slot + scene->unkIndex))].obj->field_0x68 = 4;
++    }
++    lbl_80371C30[side + (scene->unkIndex + 0x95)].obj->field_0x5C = 0xA0000;
++    lbl_80371C30[side + (scene->unkIndex + 0x95)].obj->field_0x68 = 1;
+@@ -1063,2 +1389,25 @@ void fn_2_79688(void) {
+-void fn_2_79764(void) {
+-    return;
++void fn_2_79764(struct DrawingSceneStruct* scene, s32 side) {
++    s32 ready, total;
++    s32 slot;
++    s32 readyStars, totalStars, stars;
++    if ((u32)__cntlzw(1 - lbl_803C66B0.flags[side]) >> 5) {
++        ready = 0;
++        total = 0;
++        for (slot = 0; slot < 9; slot++) {
++            total++;
++            ready += !!fn_80042DA8(scene, slot + (side * 9 + 0x34), 20);
++        }
++        totalStars = readyStars = 0;
++        stars = (u8)lbl_8034E9A0.chemistryStars[side];
++        for (slot = readyStars; slot < stars; slot++) {
++            totalStars++;
++            readyStars += !!fn_80042DA8(scene, slot + (side * 5 + 0x6E), 30);
++        }
++        if (readyStars == totalStars && ready == total) {
++            for (slot = 0; slot < 9; slot++) {
++                if ((s8)lbl_803C6724.unk4A[side][slot] == 0) lbl_803C6724.unk4A[side][slot] = 1;
++            }
++            fn_80062674(side);
++            lbl_803C66B0.flags[side] = 2;
++        }
++    }
+@@ -1094,2 +1443,28 @@ void fn_2_79930(struct DrawingSceneStruct* scene, s32 side) {
+-void fn_2_79B24(void) {
+-    return;
++void fn_2_79B24(struct DrawingSceneStruct* scene, s32 player) {
++    s32 ready, total;
++    s32 i;
++    s32 slot;
++    s8 cursor;
++    s32 ch;
++    s32 side = player;
++    u8* phase;
++    if ((u32)__cntlzw(1 - *(phase = &lbl_803C66B0.flags[side])) >> 5) {
++        cursor = lbl_2_bss_F468.cursor[side];
++        ready = 0;
++        total = 0;
++        for (i = 0; i < 9; i++) {
++            if (cursor == lbl_803C6724.order[side][i]) {
++                slot = i;
++                break;
++            }
++        }
++        ch = lbl_803C6724.teams[side][slot];
++        if (ch != CHAR_ID_NONE) {
++            total++;
++            ready += !!fn_80042DA8(scene, side * 9 + (cursor + 0x34), 10);
++        }
++        if (ready == total) {
++            fn_80062674(side);
++            *phase = 2;
++        }
++    }
+@@ -1099,2 +1474,30 @@ void fn_2_79B24(void) {
+-void fn_2_79CF8(void) {
+-    return;
++void fn_2_79CF8(struct DrawingSceneStruct* scene, s32 side) {
++    s8 slot;
++    s32 i;
++    s8 cursor;
++    s8 previous;
++    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
++        cursor = lbl_2_bss_F468.cursor[side];
++        previous = lbl_2_bss_F468.prevCursor[side];
++        for (i = 0; i < 9; i++) {
++            if (cursor == lbl_803C6724.order[side][i]) {
++                slot = i;
++                break;
++            }
++        }
++        if (previous == 9) {
++            lbl_80371C30[side + (scene->unkIndex + 0x95)].obj->field_0x5C = 10 << 16;
++            lbl_80371C30[side + (scene->unkIndex + 0x95)].obj->field_0x68 = 4;
++        } else if (previous == 10) {
++            lbl_80371C30[side + (scene->unkIndex + 0x91)].obj->field_0x5C = 10 << 16;
++            lbl_80371C30[side + (scene->unkIndex + 0x91)].obj->field_0x68 = 4;
++        }
++        lbl_80371C30[side * 9 + (cursor + (scene->unkIndex + 0x46))].obj->field_0x5C = 0;
++        lbl_80371C30[side * 9 + (cursor + (scene->unkIndex + 0x46))].obj->field_0x68 = 1;
++        if (lbl_803C6724.teams[side][slot] != CHAR_ID_NONE) {
++            lbl_80371C30[side * 9 + (cursor + (scene->unkIndex + 0x34))].obj->field_0x5C = 20 << 16;
++            lbl_80371C30[side * 9 + (cursor + (scene->unkIndex + 0x34))].obj->field_0x68 = 4;
++        }
++        fn_800626EC(side);
++        lbl_803C66B0.flags[side] = 1;
++    }
+@@ -1104,2 +1507,27 @@ void fn_2_79CF8(void) {
+-void fn_2_79FAC(void) {
+-    return;
++void fn_2_79FAC(struct DrawingSceneStruct* scene, s32 side) {
++    s32 ready, total;
++    s32 i;
++    s8 slot;
++    s32 cursor;
++    s32 ch;
++    u8* phase;
++    if ((u32)__cntlzw(1 - *(phase = &lbl_803C66B0.flags[side])) >> 5) {
++        cursor = lbl_2_bss_F468.prevCursor[side];
++        ready = 0;
++        total = 0;
++        for (i = 0; i < 9; i++) {
++            if (lbl_803C6724.order[side][i] == cursor) {
++                slot = i;
++                break;
++            }
++        }
++        ch = lbl_803C6724.teams[side][slot];
++        if (ch != CHAR_ID_NONE && ch != NUM_CHOOSABLE_CHARACTERS && cursor < 9) {
++            total++;
++            ready += !!fn_80042DA8(scene, side * 9 + (cursor + 0x34), 20);
++        }
++        if (ready == total) {
++            fn_80062674(side);
++            *phase = 2;
++        }
++    }
+@@ -1109,2 +1537,31 @@ void fn_2_79FAC(void) {
+-void fn_2_7A194(void) {
+-    return;
++void fn_2_7A194(struct DrawingSceneStruct* scene, s32 side) {
++    s8 slot;
++    s32 i;
++    s32 cursor;
++    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
++        cursor = lbl_2_bss_F468.prevCursor[side];
++        for (i = 0; i < 9; i++) {
++            if (lbl_803C6724.order[side][i] == cursor) {
++                slot = i;
++                break;
++            }
++        }
++        lbl_80371C30[side + (scene->unkIndex + 0x93)].obj->field_0x5C = 0;
++            lbl_80371C30[side + (scene->unkIndex + 0x93)].obj->field_0x68 = 1;
++        lbl_80371C30[side + (scene->unkIndex + 0x95)].obj->field_0x5C = 0;
++        lbl_80371C30[side + (scene->unkIndex + 0x95)].obj->field_0x68 = 1;
++        if (cursor == 10) {
++            lbl_80371C30[side + (scene->unkIndex + 0x91)].obj->field_0x5C = 10 << 16;
++            lbl_80371C30[side + (scene->unkIndex + 0x91)].obj->field_0x68 = 4;
++        } else if (cursor != 9) {
++            lbl_80371C30[side * 9 + (cursor + (scene->unkIndex + 0x46))].obj->field_0x5C = 15 << 16;
++            lbl_80371C30[side * 9 + (cursor + (scene->unkIndex + 0x46))].obj->field_0x68 = 4;
++            if (lbl_803C6724.teams[side][slot] != CHAR_ID_NONE &&
++                lbl_803C6724.teams[side][slot] != NUM_CHOOSABLE_CHARACTERS) {
++                lbl_80371C30[side * 9 + (cursor + (scene->unkIndex + 0x34))].obj->field_0x5C = 10 << 16;
++            lbl_80371C30[side * 9 + (cursor + (scene->unkIndex + 0x34))].obj->field_0x68 = 1;
++            }
++        }
++        fn_800626EC(side);
++        lbl_803C66B0.flags[side] = 1;
++    }
+@@ -1210,2 +1667,22 @@ void fn_2_7A9D8(struct DrawingSceneStruct* scene, s32 side) {
+-void fn_2_7AC64(void) {
+-    return;
++void fn_2_7AC64(struct DrawingSceneStruct* scene, s32 side) {
++    s32 ready, total;
++    if ((u32)__cntlzw(1 - lbl_803C66B0.flags[side]) >> 5) {
++        ready = !!fn_80042DA8(scene, side, 20);
++        ready += !!fn_80042DA8(scene, side + 2, 20);
++        ready += !!fn_80042DA8(scene, side + 0x1C, 10);
++        total = 4;
++        ready += !!fn_80042DA8(scene, side + 0x6A, 10);
++        if (g_d_GameSettings.GameModeSelected == 5) {
++            ready += !!fn_80042DA8(scene, side + 0x89, 5);
++            total = 6;
++            ready += !!fn_80042DA8(scene, side + 0x85, 10);
++        }
++        if (teamChemistryPanesReady(scene, side) && ready == total) {
++            fn_80062674(side);
++            if (lbl_803CBBCC->previousSelection == 11 && side == 0 && g_d_GameSettings._10 == 0) {
++                fn_800625A4(0, 0x11);
++            } else {
++                lbl_803C66B0.flags[side] = 2;
++            }
++        }
++    }
+@@ -1234,37 +1711,8 @@ void fn_2_7D85C(void) {
+-void fn_2_7DAB8(DrawingSceneStruct* scene, s32 side) {
+-    s32 current;
+-    s32 previous;
+-    s32 currentSlot;
+-    s32 previousSlot;
+-    s32 heldSlot;
+-    s32 held;
+-    s32 i;
+-    s32 base = side * 9;
+-    if (lbl_803C66B0.flags[side] != 0) return;
+-    current = lbl_2_bss_F468.cursor[side];
+-    previous = lbl_2_bss_F468.prevCursor[side];
+-    for (i = 0; i < 9; i++) {
+-        if (lbl_803C6724.order[side][i] == current) currentSlot = i;
+-        if (lbl_803C6724.order[side][i] == previous) previousSlot = i;
+-    }
+-    if (previous != 9 && previous != 10 && previous < 9) {
+-        if (previous != lbl_2_bss_F468.unk61[side]) {
+-            menuPane(scene, base + previous + 0x46)->field_0x5C = 0xF0000;
+-            menuPane(scene, base + previous + 0x46)->field_0x68 = 4;
+-            if (lbl_803C6724.teams[side][previousSlot] != -1 && lbl_803C6724.teams[side][previousSlot] != 54) {
+-                menuPane(scene, base + previous + 0x34)->field_0x5C = 0xA0000;
+-                menuPane(scene, base + previous + 0x34)->field_0x68 = 1;
+-            }
+-        }
+-        menuPane(scene, base + previous + 0x22)->flags &= ~2;
+-    }
+-    if (current != 9 && current != 10 && current < 9 && current != lbl_2_bss_F468.unk61[side]) {
+-        menuPane(scene, base + current + 0x46)->field_0x5C = 0;
+-        menuPane(scene, base + current + 0x46)->field_0x68 = 1;
+-        if (lbl_803C6724.teams[side][currentSlot] != -1 && lbl_803C6724.teams[side][currentSlot] != 54) {
+-            menuPane(scene, base + current + 0x34)->field_0x5C = 0x140000;
+-            menuPane(scene, base + current + 0x34)->field_0x68 = 4;
+-        }
+-        if (lbl_2_bss_F468.flags41[side] == 0) {
+-            menuPane(scene, base + current + 0x22)->flags |= 2;
+-            menuPane(scene, base + current + 0x22)->field_0x68 = 1;
++void fn_2_7DAB8(struct DrawingSceneStruct* scene, s32 side) {
++    s32 i, slot, previousSlot, position, previous, heldSlot;
++    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
++        previous = lbl_2_bss_F468.prevCursor[side];
++        position = lbl_2_bss_F468.cursor[side];
++        for (i = 0; i < 9; i++) {
++            if (lbl_803C6724.order[side][i] == position) slot = i;
++            if (lbl_803C6724.order[side][i] == previous) previousSlot = i;
+@@ -1272,8 +1720,10 @@ void fn_2_7DAB8(DrawingSceneStruct* scene, s32 side) {
+-    }
+-    fn_2_74F40(scene, side);
+-    if (current == 9) menuPane(scene, side + 0x95)->field_0x68 = 1;
+-    else if (current == 10) menuPane(scene, side + 0x91)->field_0x68 = 1;
+-    else {
+-        if ((menuPane(scene, side + 0x95)->field_0x5C >> 16) > 10) {
+-            menuPane(scene, side + 0x95)->field_0x5C = 0xA0000;
+-            menuPane(scene, side + 0x95)->field_0x68 = 4;
++        if (previous != 9 && previous != 10 && previous < 9) {
++            if (previous != lbl_2_bss_F468.unk61[side]) {
++                lbl_80371C30[side * 9 + (previous + (scene->unkIndex + 0x46))].obj->field_0x5C = 15 << 16;
++                lbl_80371C30[side * 9 + (previous + (scene->unkIndex + 0x46))].obj->field_0x68 = 4;
++                if (lbl_803C6724.teams[side][previousSlot] != -1 && lbl_803C6724.teams[side][previousSlot] != 54) {
++                    lbl_80371C30[side * 9 + (previous + (scene->unkIndex + 0x34))].obj->field_0x5C = 10 << 16;
++                    lbl_80371C30[side * 9 + (previous + (scene->unkIndex + 0x34))].obj->field_0x68 = 1;
++                }
++            }
++            lbl_80371C30[side * 9 + (previous + (scene->unkIndex + 0x22))].obj->flags &= ~2;
+@@ -1281,3 +1731,11 @@ void fn_2_7DAB8(DrawingSceneStruct* scene, s32 side) {
+-        if ((menuPane(scene, side + 0x91)->field_0x5C >> 16) > 10 || previous == 10) {
+-            menuPane(scene, side + 0x91)->field_0x5C = 0xA0000;
+-            menuPane(scene, side + 0x91)->field_0x68 = 4;
++        if (position != 9 && position != 10 && position < 9 && position != lbl_2_bss_F468.unk61[side]) {
++            lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x46))].obj->field_0x5C = 0;
++            lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x46))].obj->field_0x68 = 1;
++            if (lbl_803C6724.teams[side][slot] != -1 && lbl_803C6724.teams[side][slot] != 54) {
++                lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x34))].obj->field_0x5C = 20 << 16;
++                lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x34))].obj->field_0x68 = 4;
++            }
++            if (lbl_2_bss_F468.flags41[side] == 0) {
++                lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x22))].obj->flags |= 2;
++                lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x22))].obj->field_0x68 = 1;
++            }
+@@ -1285,6 +1743,9 @@ void fn_2_7DAB8(DrawingSceneStruct* scene, s32 side) {
+-    }
+-    if (lbl_2_bss_F468.unk5F[side]) {
+-        held = lbl_2_bss_F468.unk61[side];
+-        if (previous == held || current == held) {
+-            for (i = 0; i < 9; i++) {
+-                if (lbl_803C6724.order[side][i] == held) heldSlot = i;
++        fn_2_74F40(scene, side);
++        if (position == 9) {
++            lineupSidePane(scene, side, 0x95)->field_0x68 = 1;
++        } else if (position == 10) {
++            lineupSidePane(scene, side, 0x91)->field_0x68 = 1;
++        } else {
++            if ((lineupSidePane(scene, side, 0x95)->field_0x5C >> 16) > 10) {
++                lineupSidePane(scene, side, 0x95)->field_0x5C = 10 << 16;
++                lineupSidePane(scene, side, 0x95)->field_0x68 = 4;
+@@ -1292,4 +1753,3 @@ void fn_2_7DAB8(DrawingSceneStruct* scene, s32 side) {
+-            lbl_2_bss_F468.unk61[side] = held;
+-            if (lbl_803C6724.teams[side][heldSlot] != -1 && lbl_803C6724.teams[side][heldSlot] != 54) {
+-                menuPane(scene, base + held + 0x34)->field_0x5C = 0xA0000;
+-                menuPane(scene, base + held + 0x34)->field_0x68 = 0;
++            if ((lineupSidePane(scene, side, 0x91)->field_0x5C >> 16) > 10 || previous == 10) {
++                lineupSidePane(scene, side, 0x91)->field_0x5C = 10 << 16;
++                lineupSidePane(scene, side, 0x91)->field_0x68 = 4;
+@@ -1297,4 +1757,22 @@ void fn_2_7DAB8(DrawingSceneStruct* scene, s32 side) {
+-            menuPane(scene, base + held + 0x46)->field_0x5C = 0xF0000;
+-            menuPane(scene, base + held + 0x46)->field_0x68 = 0;
+-            if (current == held) menuPane(scene, base + held + 0x22)->flags |= 2;
+-        } else menuPane(scene, base + held + 0x22)->flags &= ~2;
++        }
++        if (lbl_2_bss_F468.unk5F[side]) {
++            if (previous == lbl_2_bss_F468.unk61[side] || position == lbl_2_bss_F468.unk61[side]) {
++                s8 *heldPosition = &lbl_2_bss_F468.unk61[side];
++                s8 held = *heldPosition;
++                for (i = 0; i < 9; i++) {
++                    if (lbl_803C6724.order[side][i] == held) heldSlot = i;
++                }
++                *heldPosition = held;
++                if (lbl_803C6724.teams[side][heldSlot] != -1 && lbl_803C6724.teams[side][heldSlot] != 54) {
++                    lbl_80371C30[side * 9 + (lbl_2_bss_F468.unk61[side] + (scene->unkIndex + 0x34))].obj->field_0x5C = 10 << 16;
++                    lbl_80371C30[side * 9 + (lbl_2_bss_F468.unk61[side] + (scene->unkIndex + 0x34))].obj->field_0x68 = 0;
++                }
++                lbl_80371C30[side * 9 + (lbl_2_bss_F468.unk61[side] + (scene->unkIndex + 0x46))].obj->field_0x5C = 15 << 16;
++                lbl_80371C30[side * 9 + (lbl_2_bss_F468.unk61[side] + (scene->unkIndex + 0x46))].obj->field_0x68 = 0;
++                if (position == lbl_2_bss_F468.unk61[side]) lbl_80371C30[side * 9 + (lbl_2_bss_F468.unk61[side] + (scene->unkIndex + 0x22))].obj->flags |= 2;
++            } else {
++                lbl_80371C30[side * 9 + (lbl_2_bss_F468.unk61[side] + (scene->unkIndex + 0x22))].obj->flags &= ~2;
++            }
++        }
++        fn_800626EC(side);
++        lbl_803C66B0.flags[side] = 1;
+@@ -1302,2 +1779,0 @@ void fn_2_7DAB8(DrawingSceneStruct* scene, s32 side) {
+-    fn_800626EC(side);
+-    lbl_803C66B0.flags[side] = 1;
+@@ -1486,2 +1962,27 @@ void fn_2_7EF68(struct DrawingSceneStruct* scene, s32 side) {
+-void fn_2_7F030(void) {
+-    return;
++void fn_2_7F030(struct DrawingSceneStruct* scene, s32 side) {
++    s32 ready, total, slot, previousSlot, i;
++    s32 position = lbl_2_bss_F468.cursor[side];
++    s32 previous = lbl_2_bss_F468.prevCursor[side];
++    if ((u32)__cntlzw(1 - lbl_803C66B0.flags[side]) >> 5) {
++        ready = total = 0;
++        for (i = 0; i < 9; i++) {
++            if (lbl_803C6724.order[side][i] == position) slot = i;
++            if (lbl_803C6724.order[side][i] == previous) previousSlot = i;
++        }
++        if (position == previous) {
++            total++;
++            ready += !!fn_80042DA8(scene, 0x34 + (position + side * 9), 0);
++        } else if (lbl_803C6724.teams[side][slot] != -1 && lbl_803C6724.teams[side][slot] != 54) {
++            total++;
++            ready += !!fn_80042DA8(scene, 0x34 + (position + side * 9), 10);
++        }
++        if (lbl_8034E9A0.players[side] == lbl_803C6724.teams[side][previousSlot]) {
++            total++;
++            ready += !!fn_80042DA8(scene, 0x34 + (previous + side * 9), 20);
++        }
++        if (teamChemistryPanesReady(scene, side) && ready == total) {
++            if (position == previous) lbl_80371C30[side * 9 + (position + (scene->unkIndex + 0x34))].obj->flags &= ~2;
++            fn_80062674(side);
++            lbl_803C66B0.flags[side] = 2;
++        }
++    }
+@@ -1540,2 +2041,25 @@ void fn_2_7F2BC(struct DrawingSceneStruct* scene, s32 side) {
+-void fn_2_7F714(void) {
+-    return;
++void fn_2_7F714(struct DrawingSceneStruct* scene, s32 side) {
++    s8 cursor;
++    s32 i;
++    s32 ready;
++    s32 total;
++    s32 slotReady;
++    s32 stars;
++    if (lbl_803C66B0.flags[side] == 1) {
++        cursor = lbl_2_bss_F468.cursor[side];
++        for (i = 0; i < 9; i++) {
++            if (lbl_803C6724.order[side][i] == cursor) break;
++        }
++        slotReady = !!fn_80042DA8(scene, cursor + side * 9 + 0x34, 10);
++        ready = 0;
++        total = 0;
++        stars = (u8)lbl_8034E9A0.chemistryStars[side];
++        for (i = 0; i < stars; i++) {
++            total++;
++            ready += !!fn_80042DA8(scene, i + side * 5 + 0x6E, 30);
++        }
++        if (ready == total && slotReady == 1) {
++            fn_80062674(side);
++            fn_2_CCE0(side);
++        }
++    }
+@@ -1770,2 +2294,11 @@ void fn_2_8082C(DrawingSceneStruct* scene, s32 index) {
+-void fn_2_808D8(void) {
+-    return;
++void fn_2_808D8(struct DrawingSceneStruct* scene, s32 side) {
++    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
++        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
++            fn_2_7630C(scene, side);
++        } else {
++            fn_2_760CC(scene);
++        }
++        fn_2_74F40(scene, side);
++        fn_800626EC(side);
++        lbl_803C66B0.flags[side] = 1;
++    }
+@@ -1921 +2454,60 @@ void fn_2_8279C(void) {
+-    return;
++    extern MenusSceneScript lbl_2_data_2B59C;
++    extern u8 lbl_2_data_2B3A4[];
++    extern struct _ChallengeSaveData starMissionCompletionTracker;
++    s8 port;
++    DrawingSceneStruct* scene;
++    s32 side, i, id, star, frame, other;
++    const u8* captainStars;
++    scene = lbl_803CC1B8;
++    fn_80034E20(lbl_8034E9A0.rosterDetailScene = scene, &lbl_2_data_2B59C);
++    for (side = 0; side < 2; side++) {
++        if (g_d_GameSettings._10 == 0 && side != 0) {
++            if (g_d_GameSettings._10 == 0) {
++                if (lbl_8034E9A0.controllerIndices[0] == 0) port = 1;
++                else port = 0;
++            }
++            lineupSidePane(scene, side, 0x7A)->field_0x5C = port << 16;
++            lineupSidePane(scene, side, 0x18)->field_0x5C = (port + 4) << 16;
++        } else {
++            lineupSidePane(scene, side, 0x7A)->field_0x5C = lbl_8034E9A0.controllerIndices[side] << 16;
++            other = 0;
++            if (g_d_GameSettings._10 == 0 && side != 0) other = 1;
++            if (other) {
++                s32 index = (s8)(u8)lbl_8034E9A0.controllerIndices[side];
++                if (index == -1) frame = !!side + 4;
++                else frame = index + 4;
++            } else frame = lbl_8034E9A0.controllerIndices[side];
++            lineupSidePane(scene, side, 0x18)->field_0x5C = frame << 16;
++        }
++        lineupSidePane(scene, side, 0x1A)->flags &= ~2;
++        lineupSidePane(scene, side, 0xB2)->flags &= ~2;
++    }
++    if (g_d_GameSettings.GameModeSelected == 5) {
++        menuPane(scene, 0x98)->flags &= ~2;
++        captainStars = &lbl_8034E9A0.stats[0][0].captainStar;
++        id = ((MenusSceneState*)&starMissionCompletionTracker)->challengeCaptainID;
++        star = captainStars[((s16)id / 9) * 0x5A0 + ((s16)id % 9) * 0xA0];
++        fn_800363D8(scene, 0x89, 1, 3, lbl_2_data_2B3A4[star]);
++        fn_800363D8(scene, 0x8B, 1, 3, lbl_2_data_2B3A4[star]);
++        id = (s8)((MenusSceneState*)&starMissionCompletionTracker)->opponentCaptainID;
++        star = captainStars[(id / 9) * 0x5A0 + (id % 9) * 0xA0];
++        fn_800363D8(scene, 0x8A, 1, 3, lbl_2_data_2B3A4[star]);
++        fn_800363D8(scene, 0x8C, 1, 3, lbl_2_data_2B3A4[star]);
++    }
++    for (side = 0; side < 2; side++) {
++        for (i = 0; i < 5; i++) {
++            lbl_80371C30[side * 5 + (i + (scene->unkIndex + 0x6E))].obj->field_0x5C = 0;
++            lbl_80371C30[side * 5 + (i + (scene->unkIndex + 0x6E))].obj->field_0x68 = 0;
++        }
++    }
++    menuPane(scene, 0x1C)->flags &= ~2;
++    menuPane(scene, 0x1D)->flags &= ~2;
++    menuPane(scene, 0x1E)->flags &= ~2;
++    menuPane(scene, 0x1F)->flags &= ~2;
++    menuPane(scene, 0x84)->flags &= ~2;
++    menuPane(scene, 0xAE)->flags &= ~2;
++    menuPane(scene, 0xAF)->flags &= ~2;
++    lbl_8034E9A0._pad48B2 = 0;
++    lbl_8034E9A0.unk48B1 = 0;
++    *(u16*)&lbl_8034E9A0.charTaken[9] = 0;
++    lbl_803CC1B8->unk_00 = fn_2_81628;
+@@ -1969 +2561,31 @@ void fn_2_834F0(void) {
+-    return;
++    extern MenusSceneScript lbl_2_data_2E02C;
++    DrawingSceneStruct* scene;
++    s32 option;
++    fn_80034E20(scene = lbl_803CC1B8, &lbl_2_data_2E02C);
++    option = 0;
++    do {
++        s32 available = lbl_2_bss_F468._pad57[0];
++        if (available >= option) goto availableOption;
++        {
++            fn_800363D8(scene, option + 3, 1, 0x6B, 4);
++        }
++        goto nextOption;
++    availableOption:
++        fn_800363D8(scene, option + 3, 1, 0x6B, option);
++    nextOption:
++        option++;
++    } while (option < 4);
++    menuPane(scene, 12)->field_0x5C = 0;
++    if (lbl_80361B20.challengeCaptainPage != 0) {
++        menuPane(scene, 1)->unk64 = 34;
++        menuPane(scene, 11)->field_0x5C = 0x40000;
++    } else {
++        menuPane(scene, 1)->unk64 = 33;
++        menuPane(scene, 11)->field_0x5C = 0;
++    }
++    if (lbl_80361B20.options[0] != 0) {
++        menuPane(scene, 9)->flags |= 2;
++        menuPane(scene, 9)->field_0x68 = 1;
++        fn_800363D8(scene, 9, 1, 0x27, 0);
++    }
++    lbl_803CC1B8->unk_00 = fn_2_82EC0;

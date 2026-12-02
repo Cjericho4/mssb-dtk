@@ -1,0 +1,42 @@
+diff --git a/include/menus/rep_0438.h b/include/menus/rep_0438.h
+index d76563f0fd14fae638ccd1f02e92cf69bb24c40f..988e90f31693e376787d4f115545c4c02276fae9 100644
+--- a/include/menus/rep_0438.h
++++ b/include/menus/rep_0438.h
+@@ -15 +15,7 @@ typedef struct MenusCharacterStats {
+-    u8 _pad0[0x24];
++    union {
++        u8 _pad0[0x24];
++        struct {
++            u8 _pad00_1F[0x20];
++            u32 fieldingAbilities;
++        };
++    };
+@@ -17 +23,9 @@ typedef struct MenusCharacterStats {
+-    u8 _pad26[0xB];
++    union {
++        u8 _pad26[0xB];
++        struct {
++            u8 throwingHand, battingHand;
++            u8 _pad28_2C[5];
++            u8 pushPullTrajectory, highLowTrajectory;
++            u8 _pad2F_30[2];
++        };
++    };
+@@ -24 +38,4 @@ typedef struct MenusCharacterStats {
+-            u8 _pad35_36[2];
++            union {
++                u8 _pad35_36[2];
++                struct { u8 starSwing, starPitch; };
++            };
+@@ -86,3 +103,8 @@ typedef struct MenusSaveState {
+-    u8 _pad474C[6];
+-    u8 unk4752;
+-    u8 _pad4753;
++    union {
++        struct {
++            u8 _pad474C[6];
++            u8 unk4752;
++            u8 _pad4753;
++        };
++        struct DrawingSceneStruct* rosterDetailScene; /* 0x474C */
++    };

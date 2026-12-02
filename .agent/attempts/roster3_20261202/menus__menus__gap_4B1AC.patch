@@ -1,0 +1,136 @@
+diff --git a/include/menus/gap_4B1AC.h b/include/menus/gap_4B1AC.h
+index c31154ff725847976683be407294309f621db049..49a86077e608342dd8b98dd672f09b0c41e3afbd 100644
+--- a/include/menus/gap_4B1AC.h
++++ b/include/menus/gap_4B1AC.h
+@@ -156 +156 @@ void fn_2_509A4(void);
+-void fn_2_50B0C(void);
++void fn_2_50B0C(s16 page, s16 mode);
+@@ -175 +175 @@ void fn_2_513E4(void);
+-void fn_2_513E8(void);
++s32 fn_2_513E8(u16* text, u16 font);
+@@ -177 +177 @@ void fn_2_5146C(void);
+-void fn_2_51470(void);
++s32 fn_2_51470(s32 message, u16 font);
+diff --git a/src/menus/gap_4B1AC.c b/src/menus/gap_4B1AC.c
+index 80bcf3e4aac2a2e6cb7a58f83c48b539252e3e9b..eb959b5caba064acfb0fb0c9fdeaf3cc39a256ee 100644
+--- a/src/menus/gap_4B1AC.c
++++ b/src/menus/gap_4B1AC.c
+@@ -49,0 +50 @@ extern void fn_8004CC2C(void);
++extern u16 lbl_2_data_1F3A0[];
+@@ -50,0 +52 @@ extern u8 lbl_803CB8F0[6];
++extern MenusResourceEntry lbl_2_data_205D4[];
+@@ -235 +237,18 @@ void fn_2_4D194(void) {
+-    return;
++    GameInitVariables* settings = &g_d_GameSettings;
++    MenusSceneState* scene = lbl_2_bss_1A8248;
++    s32 mode;
++    settings->exhibitionMatchInd = 0;
++    settings->bJMatchInd = 0;
++    settings->miniGameStadiumIndicator = 0;
++    settings->challengeDifficulty = scene->unk4415;
++    mode = scene->unk44EF;
++    if (mode == 1) {
++        settings->home_AwaySetting = 0;
++        settings->StadiumID = 1;
++    } else {
++        u8 stadium = lbl_2_data_3CC0[scene->unk441E];
++        settings->home_AwaySetting = 0;
++        settings->StadiumID = stadium;
++    }
++    settings->bJMatchRelated = lbl_2_bss_1A8248->unk4418;
++    restoreChallengePurchases();
+@@ -261 +280,7 @@ void fn_2_4D378(void) {
+-    return;
++    s32 choice;
++    lbl_2_bss_1A824C->unk197843 = -1;
++    choice = lbl_2_bss_1A8248->rep0B08Objects[0].unkB2;
++    lbl_2_bss_1A8248->unk441E = lbl_2_bss_1A8248->choices[choice].choice;
++    lbl_2_bss_1A8248->opponentCaptainID = lbl_803CB8F0[lbl_2_bss_1A8248->unk441E];
++    fn_2_4C3EC();
++    snapshotChallengeMissions();
+@@ -479,2 +504,13 @@ void fn_2_509A4(void) {
+-void fn_2_50B0C(void) {
+-    return;
++void fn_2_50B0C(s16 page, s16 mode) {
++    lbl_2_bss_1A824C->panel.unk1BA8 = 0;
++    lbl_2_bss_1A824C->panel.unk1BA6 = 0;
++    lbl_2_bss_1A824C->panel.unk1BAA = page;
++    lbl_2_bss_1A824C->panel.unk1B08 = mode;
++    lbl_2_bss_1A824C->panel.unk1B04 = mode;
++    lbl_2_bss_1A824C->panel.unk1BA0 = 0;
++    lbl_2_bss_1A824C->panel.unk1B9E = 0;
++    lbl_2_bss_1A824C->panel.unk1E72 = 0;
++    lbl_2_bss_1A824C->panel.unk1E70 = 0;
++    memcpy(&lbl_2_bss_5600, lbl_2_data_1E99C[lbl_2_bss_1A824C->panel.unk1BAA], sizeof(MenusMenuBuffer));
++    lbl_2_bss_1A824C->panel.textBuffer = &lbl_2_bss_5600;
++    fn_2_4EB9C();
+@@ -637,2 +673,17 @@ void fn_2_513E4(void) {
+-void fn_2_513E8(void) {
+-    return;
++s32 fn_2_513E8(u16* text, u16 font) {
++    u16 code;
++    u16 width = 0;
++    for (;;) {
++        code = *text++;
++        if (code & 0x4000) {
++            switch (code & 0x3FFF) {
++            case 2: width += (u32)lbl_2_data_1F3A0[font] >> 1; break;
++            case 3: width += lbl_2_data_1F3A0[font]; break;
++            default: goto done;
++            }
++        } else {
++            width += (code & 0x8000) ? lbl_2_data_1F3A0[font] : (u16)((u32)lbl_2_data_1F3A0[font] >> 1);
++        }
++    }
++done:
++    return width;
+@@ -647,2 +698,20 @@ void fn_2_5146C(void) {
+-void fn_2_51470(void) {
+-    return;
++s32 fn_2_51470(s32 message, u16 font) {
++    u16 code;
++    u16 width = 0;
++    u16* text;
++    if (font == 0) text = (u16*)menuStringTable()[message];
++    else text = (u16*)menuStringTable()[message];
++    for (;;) {
++        code = *text++;
++        if (code & 0x4000) {
++            switch (code & 0x3FFF) {
++            case 2: width += (u32)lbl_2_data_1F3A0[font] >> 1; break;
++            case 3: width += lbl_2_data_1F3A0[font]; break;
++            default: goto done;
++            }
++        } else {
++            width += (code & 0x8000) ? lbl_2_data_1F3A0[font] : (u16)((u32)lbl_2_data_1F3A0[font] >> 1);
++        }
++    }
++done:
++    return width;
+@@ -1149 +1218,25 @@ void fn_2_54890(void) {
+-    return;
++    MenusResourceEntry* entry;
++    s32 count;
++    QueueEntry* task;
++    lbl_8034E978.state = 0x5C;
++    lbl_8034E978.previous = lbl_8034E978.current;
++    lbl_8034E978.current = lbl_800FEF70.entries[0x5C].next;
++    fn_800B0A5C_insertQueue(fn_80053FE8, 0);
++    task = fn_800B0A5C_insertQueue(fn_2_5389C, 0);
++    entry = lbl_2_data_205D4;
++    task->unk1C = 0;
++    task->unk1E = 0;
++    for (count = 43; count > 0; count--, entry++) {
++        MenusResourceSlot* slot = &lbl_2_bss_1A8234->banks[entry->bank].slots[entry->index];
++        slot->callback = entry->callback;
++        slot->unk8 = entry->index;
++        slot->unkA = entry->unk6;
++        slot->bank = entry->bank;
++        slot->index = entry->unkA;
++        slot->unk10 = entry->unkC;
++    }
++    lbl_2_bss_1A8234->flags[0][0] = 1;
++    lbl_2_bss_1A8234->flags[0][1] = 1;
++    lbl_2_bss_1A8234->flags[0][2] = 1;
++    lbl_2_bss_1A8234->flags[0][3] = 1;
++    lbl_2_bss_1A8234->flags[0][6] = 1;

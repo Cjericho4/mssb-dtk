@@ -1,0 +1,198 @@
+diff --git a/include/menus/gap_1254.h b/include/menus/gap_1254.h
+index db8be6bea86bd96b675994f5263f5dd6a955a31d..2f728037506ac93de193545182ea24f235e5bf31 100644
+--- a/include/menus/gap_1254.h
++++ b/include/menus/gap_1254.h
+@@ -61 +61,4 @@ typedef struct Menus1254State {
+-    u8 _pad4D[2];
++    union {
++        u8 _pad4D[2];
++        u8 detailCharID[2]; /* 0x4D character displayed by the roster detail panel */
++    };
+@@ -148 +151 @@ s32 fn_2_57E8(s32 unused, s32 value);
+-void fn_2_57F0(u8 side, s32 unused, u16 press, u16 repeat);
++void fn_2_57F0(u8 side, u16 unused, u16 press, u16 repeat);
+@@ -193 +196 @@ void fn_2_CCE0(u8 side);
+-void fn_2_CE44(void);
++void fn_2_CE44(s32 side);
+@@ -198 +201 @@ void fn_2_EC54(s32 side);
+-void fn_2_ED94(void);
++s32 fn_2_ED94(u8 side, u16 buttons, u16 pressed, u16 repeat);
+diff --git a/src/menus/gap_1254.c b/src/menus/gap_1254.c
+index 81e81d63e72cc8943c44494d37d9ca0515125650..718880658f523c4f7cd909db5f36e15acc669148 100644
+--- a/src/menus/gap_1254.c
++++ b/src/menus/gap_1254.c
+@@ -52,0 +53,2 @@ extern void fn_800670A0(u8 side);
++/* This REL caller sign-extends the value before passing it to the DOL. */
++extern void fn_800203E0(u8 request, s8 value);
+@@ -58,0 +61,2 @@ extern void fn_80021AC0(s32 side, s32 slot);
++extern s8 lbl_2_data_3CE0[8];
++extern u8 lbl_2_data_130C[];
+@@ -1206 +1209,0 @@ void fn_2_5444(u8 side) {
+-    s32 cell;
+@@ -1210 +1213,2 @@ void fn_2_5444(u8 side) {
+-            starMissionCompletionTracker.lineup[n].charID = lbl_803C6724.teams[0][n];
++            starMissionCompletionTracker.lineup[n].charID =
++                inMemRoster[0][n].stats.CharID = lbl_803C6724.teams[0][n];
+@@ -1212,3 +1216,2 @@ void fn_2_5444(u8 side) {
+-            starMissionCompletionTracker.lineup[n].order = lbl_803C6724.order[0][n];
+-            inMemRoster[0][n].stats.CharID = lbl_803C6724.teams[0][n];
+-            lbl_80354720[0][n].unk2 = lbl_803C6724.order[0][n];
++            starMissionCompletionTracker.lineup[n].order =
++                lbl_80354720[0][n].unk2 = lbl_803C6724.order[0][n];
+@@ -1236,3 +1239,5 @@ void fn_2_5444(u8 side) {
+-            for (cell = 0; cell < 32; cell++) {
+-                if (lbl_8034E9A0.charTaken[lbl_800FDE84[cell]] == 0) {
+-                    lbl_2_bss_F410.gridPick[1] = lbl_800FDE84[cell];
++            u8* cell = lbl_800FDE84;
++            for (n = 0; n < 32; cell++, n++) {
++                s32 gridChar = *cell;
++                if (lbl_8034E9A0.charTaken[gridChar] == 0) {
++                    lbl_2_bss_F410.gridPick[1] = lbl_800FDE84[n];
+@@ -1267 +1272 @@ s32 fn_2_57E8(s32 unused, s32 value) {
+-void fn_2_57F0(u8 side, s32 unused, u16 press, u16 repeat) {
++void fn_2_57F0(u8 side, u16 unused, u16 press, u16 repeat) {
+@@ -2530 +2535 @@ void fn_2_CCE0(u8 side) {
+-void fn_2_CE44(void) {
++void fn_2_CE44(s32 side) {
+@@ -2785,0 +2791,28 @@ void fn_2_EC54(s32 side) {
++extern s32 fn_80050760(s32 port, u16 buttons, u16 pressed, u16 repeat, s32 unused);
++static inline void moveRosterPopup(u8 side, u16 buttons) {
++    if (lbl_2_bss_F468.unk47[side] == 0 && (buttons & PAD_BUTTON_RIGHT)) {
++        lbl_2_bss_F468.unk47[side] = 1;
++        lbl_2_bss_F468.unk49[side] = 0;
++        sndFXStartEx(0x1B7, lbl_800EFBA4.menuVolume, 0x3F, 0);
++    } else if (lbl_2_bss_F468.unk47[side] == 1 && (buttons & PAD_BUTTON_LEFT)) {
++        lbl_2_bss_F468.unk47[side] = 0;
++        lbl_2_bss_F468.unk49[side] = 0;
++        sndFXStartEx(0x1B7, lbl_800EFBA4.menuVolume, 0x3F, 0);
++    }
++}
++
++static inline void readRosterGrid(u8 side, u16 buttons, u16 pressed, u16 repeat) {
++    s32 port;
++    if (g_d_GameSettings._10 == 0 && side != 0) {
++        s8 other = !lbl_8034E9A0.controllerIndices[0];
++        lbl_803C6028.unk74[other] = 1;
++        lbl_2_bss_F410.gridPick[side] = fn_80050760(other, buttons, pressed, repeat, 0);
++        return;
++    }
++    if (lbl_8034E9A0.controllerFlags[lbl_8034E9A0.controllerIndices[side]] == 0)
++        port = lbl_8034E9A0.controllerIndices[side];
++    else
++        port = !lbl_8034E9A0.controllerIndices[0];
++    lbl_2_bss_F410.gridPick[side] = fn_80050760(port, buttons, pressed, repeat, 0);
++}
++
+@@ -2787,2 +2820,40 @@ void fn_2_EC54(s32 side) {
+-void fn_2_ED94(void) {
+-    return;
++s32 fn_2_ED94(u8 side, u16 buttons, u16 pressed, u16 repeat) {
++    s32 index = side;
++    if (lbl_2_bss_F468.flags41[index] == 0) {
++        if ((buttons & PAD_BUTTON_UP) || (buttons & PAD_BUTTON_DOWN) ||
++            (buttons & PAD_BUTTON_LEFT) || (buttons & PAD_BUTTON_RIGHT)) {
++            if (lbl_2_bss_F468.flags45[side]) {
++                moveRosterPopup(side, buttons);
++                buttons = pressed = repeat = 0;
++            }
++            if (lbl_2_bss_F468.flags59[side]) buttons = pressed = repeat = 0;
++            fn_2_57F0(side, buttons, pressed, repeat);
++            return 1;
++        }
++    } else {
++        if (lbl_2_bss_F468.flags59[side]) {
++            lbl_2_bss_F468.flags41[side] = 0;
++            fn_800625A4(side, 0xD);
++            return 1;
++        }
++        if (lbl_2_bss_F468.cursor[index] != 9) {
++            lbl_2_bss_F468.previousGridPick[index] = lbl_2_bss_F410.gridPick[side];
++            if (lbl_2_bss_F468.flags45[side]) {
++                moveRosterPopup(side, buttons);
++                readRosterGrid(side, 0, 0, 0);
++            } else {
++                readRosterGrid(side, buttons, pressed, repeat);
++            }
++        }
++    }
++    if (pressed & PAD_BUTTON_A) {
++        if ((u8)closePopup(side)) return 1;
++        fn_2_DFAC(side);
++        return 1;
++    }
++    if (pressed & PAD_BUTTON_B) {
++        if ((u8)closePopup(side)) return 1;
++        fn_2_CE44(side);
++        return 1;
++    }
++    return 0;
+@@ -2849 +2919,0 @@ void fn_2_102C8(u8 side) {
+-    s32 other;
+@@ -2851,0 +2922,2 @@ void fn_2_102C8(u8 side) {
++    s32 other;
++    s32 team = side;
+@@ -2853 +2925 @@ void fn_2_102C8(u8 side) {
+-        if (lbl_803C6724.teams[side][i] == CHAR_ID_NONE || lbl_803C6724.teams[side][i] == NUM_CHOOSABLE_CHARACTERS) empty++;
++        if (lbl_803C6724.teams[team][i] == CHAR_ID_NONE || lbl_803C6724.teams[team][i] == NUM_CHOOSABLE_CHARACTERS) empty++;
+@@ -2855 +2927 @@ void fn_2_102C8(u8 side) {
+-    other = side ^ 1;
++    other = team ^ 1;
+@@ -2859 +2931 @@ void fn_2_102C8(u8 side) {
+-            lbl_2_bss_F468.reservedOtherPick[side] = 1;
++            lbl_2_bss_F468.reservedOtherPick[team] = 1;
+@@ -2876 +2948 @@ void fn_2_102C8(u8 side) {
+-        lbl_2_bss_F468.flags37[side] = 1;
++        lbl_2_bss_F468.flags37[team] = 1;
+@@ -2878 +2950 @@ void fn_2_102C8(u8 side) {
+-        lbl_2_bss_F468.cursor[side] = 9;
++        lbl_2_bss_F468.cursor[team] = 9;
+@@ -2881,2 +2953,2 @@ void fn_2_102C8(u8 side) {
+-    if (lbl_2_bss_F468.reservedOtherPick[side] != 0) {
+-        lbl_2_bss_F468.reservedOtherPick[side] = 0;
++    if (lbl_2_bss_F468.reservedOtherPick[team] != 0) {
++        lbl_2_bss_F468.reservedOtherPick[team] = 0;
+@@ -2894 +2966,43 @@ void fn_2_110B0(void) {
+-    return;
++    switch (lbl_803CBBCC->state) {
++    case 0:
++        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE || lbl_803CBBCC->previousSelection != 9) {
++            lbl_803CBBCC->state = 5;
++        } else {
++            lbl_803297E0.unkCFA1 = 0;
++            lbl_803CBBCC->state = 1;
++        }
++        break;
++    case 1:
++        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_8037169C._12 == 0) {
++            fn_800203E0(10, lbl_2_data_3CE0[starMissionCompletionTracker.opponentCaptain]);
++        }
++        fn_2_7DDC();
++        fn_2_7504();
++        lbl_2_bss_F468.unk56 = 0;
++        lbl_803CBBCC->state = 2;
++        break;
++    case 2:
++        if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? lbl_8037169C._12 : 1) != 0) fn_2_6608();
++        break;
++    case 3:
++        if ((s8)lbl_2_bss_F468.unk36 < 0 && lbl_803C66B0.flags5D[0] == 0 && lbl_803C66B0.flags5D[1] == 0) {
++            fn_2_72630();
++            lbl_2_bss_F468.confirmationState = 0;
++            lbl_803CBBCC->state = 4;
++        } else lbl_2_bss_F468.unk36--;
++        break;
++    case 4: fn_2_6484(); break;
++    case 5: fn_2_6D3C(); break;
++    case 6: fn_2_323C(); break;
++    case 7:
++        if ((s8)lbl_2_bss_F468.unk36 < 0) {
++            fn_800625A4(0, 0x13);
++            fn_800625A4(1, 0x13);
++            lbl_2_bss_F468.unk4F = 0;
++            lbl_2_bss_F468.unk2E = 0;
++            lbl_2_bss_100B4 = 1;
++            lbl_803CBBCC->state = 8;
++        } else lbl_2_bss_F468.unk36--;
++        break;
++    case 8: fn_2_61A0(); break;
++    }
