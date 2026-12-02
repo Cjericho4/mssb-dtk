@@ -288,8 +288,34 @@ void fn_3_F976C(void) {
 }
 
 // .text:0x000F99F0 size:0x1AC mapped:0x80738A84
-void fn_3_F99F0(void) {
-    return;
+static inline void playImpactForSurface(u8 surface) {
+    s32 slot;
+    s32 sfx;
+
+    switch (surface) {
+    case 0:
+        sfx = 2;
+        slot = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy;
+        break;
+    case 1:
+        sfx = 1;
+        slot = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy + 2;
+        break;
+    case 2:
+        sfx = 0;
+        slot = g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy + 4;
+        break;
+    }
+    playFieldSound(sfx);
+    lbl_3_bss_B620[slot] = 1;
+    lbl_3_bss_B5D8[slot].x = g_Ball.AtBat_Contact_BallPos.x;
+    lbl_3_bss_B5D8[slot].y = -g_Ball.AtBat_Contact_BallPos.y;
+    lbl_3_bss_B5D8[slot].z = g_Ball.AtBat_Contact_BallPos.z;
+}
+
+void fn_3_F99F0(s32 idx) {
+    u8* surface = &lbl_3_common_bss_350E4[0].src[idx].unkA2;
+    playImpactForSurface(*surface);
 }
 
 // .text:0x000F9B9C size:0x1F8 mapped:0x80738C30
