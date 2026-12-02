@@ -64,7 +64,7 @@ static inline void startStarBallEffect(BOOL batter) {
 }
 
 static inline void advanceStarBallEffect(void) {
-    ((void (*)(f32, f32, f32, s32))fn_3_BD504)(g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z, g_Ball.framesSinceHit >= 1);
+    fn_3_BD504(g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z, g_Ball.framesSinceHit >= 1);
 }
 
 static inline void stopStarBallEffect(void) {
