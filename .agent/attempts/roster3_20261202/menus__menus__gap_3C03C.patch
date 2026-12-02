@@ -1,0 +1,146 @@
+diff --git a/include/menus/gap_3C03C.h b/include/menus/gap_3C03C.h
+index 25dd86f175187b63e62d45994a216bef1a686d24..ba4e983f7ee024050d684793aa072fe5f194c65f 100644
+--- a/include/menus/gap_3C03C.h
++++ b/include/menus/gap_3C03C.h
+@@ -51 +51 @@ typedef struct MenusLineupSlot {
+-    u8 _pad8[2];
++    s16 target; /* criterion-specific threshold */
+diff --git a/src/menus/gap_3C03C.c b/src/menus/gap_3C03C.c
+index 0fa36af675cc27eb5ce60530211d838ce4279feb..f4b06d4326266918cfaca3bf137def4719b40566 100644
+--- a/src/menus/gap_3C03C.c
++++ b/src/menus/gap_3C03C.c
+@@ -992 +992,27 @@ void fn_2_42FC8(void) {
+-    return;
++    s32 j;
++    s32 i;
++    u8* team;
++    MenusLineupChoice* choice = lbl_800E8558;
++    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++, choice++) {
++        if (choice->isBase == 1) {
++            Gap3C03CObj* obj = &lbl_2_bss_1A8248->gap3C03CObjects[i];
++            if (obj->unk31 == 1) {
++                MenusLineupSlot* slot;
++                team = &choice->uniqueIdx;
++                for (j = 0; j < 10; j++) {
++                    s32 level;
++                    s32 minimum;
++                    s32 id = lbl_80109AE8[*team][j].id;
++                    s32 type;
++                    slot = &lbl_8010A768[*team][j];
++                    type = slot->type;
++                    minimum = slot->minimum;
++                    level = slot->level;
++                    if (type != -1 && obj->signedValues[j][1] == 0 && type == 1 && fn_8006CDC0(i) >= minimum && lbl_2_bss_1A8248->unk4415 >= level) {
++                        obj->signedValues[j][1] = 1;
++                    }
++                    if (id != -1 && obj->signedValues[j][0] < 0) obj->signedValues[j][1] = 1;
++                }
++            }
++        }
++    }
+@@ -1002 +1028,27 @@ void fn_2_432EC(void) {
+-    return;
++    s32 j;
++    s32 i;
++    u8* team;
++    MenusLineupChoice* choice = lbl_800E8558;
++    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++, choice++) {
++        if (choice->isBase == 1) {
++            Gap3C03CObj* obj = &lbl_2_bss_1A8248->gap3C03CObjects[i];
++            if (obj->unk31 == 1) {
++                MenusLineupSlot* slot;
++                team = &choice->uniqueIdx;
++                for (j = 0; j < 10; j++) {
++                    s32 level;
++                    s32 minimum;
++                    s32 id = lbl_80109AE8[*team][j].id;
++                    s32 type;
++                    slot = &lbl_8010A768[*team][j];
++                    type = slot->type;
++                    minimum = slot->minimum;
++                    level = slot->level;
++                    if (id != -1 && obj->signedValues[j][0] < 0) obj->signedValues[j][1] = 1;
++                    if (type == 1 && fn_8006CDC0(i) >= minimum && lbl_2_bss_1A8248->unk4415 >= level) {
++                        obj->signedValues[j][1] = 1;
++                    }
++                }
++            }
++        }
++    }
+@@ -1007 +1059,22 @@ void fn_2_43404(void) {
+-    return;
++    u8* team;
++    s32 i;
++    s32 j;
++    MenusLineupChoice* choice = lbl_800E8558;
++    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++, choice++) {
++        if (choice->isBase == 1) {
++            Gap3C03CObj* obj = &lbl_2_bss_1A8248->gap3C03CObjects[i];
++            if (obj->unk31 == 1) {
++                team = &choice->uniqueIdx;
++                for (j = 0; j < 10; j++) {
++                    MenusLineupSlot* slot = &lbl_80109AE8[*team][j];
++                    s32 id = slot->id;
++                    s32 criterion = slot->type;
++                    s32 level = slot->level;
++                    s32 target = slot->target;
++                    if (id != -1 && obj->signedValues[j][0] == 0 && id == 70 && lbl_2_bss_1A8248->unk441C == criterion && lbl_2_bss_1A8248->counter >= target * 100 && lbl_2_bss_1A8248->unk4415 >= level) {
++                        obj->signedValues[j][0] = -2;
++                    }
++                }
++            }
++        }
++    }
+@@ -1047 +1120,21 @@ void fn_2_44014(void) {
+-    return;
++    u8* team;
++    s32 i;
++    s32 j;
++    MenusLineupChoice* choice = lbl_800E8558;
++    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++, choice++) {
++        if (choice->isBase == 1) {
++            Gap3C03CObj* obj = &lbl_2_bss_1A8248->gap3C03CObjects[i];
++            if (obj->unk31 == 1) {
++                team = &choice->uniqueIdx;
++                for (j = 0; j < 10; j++) {
++                    MenusLineupSlot* slot = &lbl_80109AE8[*team][j];
++                    s32 id = slot->id;
++                    s32 criterion = slot->type;
++                    s32 level = slot->level;
++                    if (id != -1 && obj->signedValues[j][0] == 0 && id == 58 && (s8)lbl_2_bss_1A8248->copiedFlags[criterion] == 1 && lbl_2_bss_1A8248->unk4415 >= level) {
++                        obj->signedValues[j][0] = -2;
++                    }
++                }
++            }
++        }
++    }
+@@ -1348 +1441,28 @@ void fn_2_466AC(void) {
+-    return;
++    u8* team;
++    s32 i;
++    s32 j;
++    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
++        Gap3C03CObj* obj = &lbl_2_bss_1A8248->gap3C03CObjects[i];
++        team = &lbl_800E8558[i].uniqueIdx;
++        for (j = 0; j < 10; j++) {
++            s32 level;
++            s32 minimum;
++            s32 id = lbl_80109AE8[*team][j].id;
++            MenusLineupSlot* slot = &lbl_8010A768[*team][j];
++            s32 type = slot->type;
++            minimum = slot->minimum;
++            level = slot->level;
++            if (type == 0) obj->signedValues[j][1] = 1;
++            if (type == 1) {
++                if (fn_8006CDC0(i) >= minimum && lbl_2_bss_1A8248->unk4415 >= level) {
++                    obj->signedValues[j][1] = 1;
++                } else {
++                    obj->signedValues[j][1] = 0;
++                }
++            }
++            if (type == 19 && lbl_2_bss_1A8248->unk441C == minimum && lbl_2_bss_1A8248->unk4415 >= level) {
++                obj->signedValues[j][1] = 1;
++            }
++            if (id != -1 && obj->signedValues[j][0] < 0) obj->signedValues[j][1] = 1;
++        }
++    }

@@ -1,0 +1,8 @@
+diff --git a/include/menus/rep_10C0.h b/include/menus/rep_10C0.h
+index ef19701d3bda6ffef05dccce83598f54e2f6dcaf..6f7cdc0f96d284f12a445a8990541f36beb1b3f9 100644
+--- a/include/menus/rep_10C0.h
++++ b/include/menus/rep_10C0.h
+@@ -24 +24,2 @@ typedef struct MenusPanelState {
+-    u8 _pad1B08[0x84];
++    s32 unk1B08;
++    u8 _pad1B0C[0x80];
