@@ -17,7 +17,13 @@ typedef struct {
         s16 cur;
         s16 orig;
     } battingOrder[2][10][2]; /* 0x14 */
-    u8 _pad2[0x1D0 - 0xB4]; /* 0xB4 */
+    union {
+        u8 _pad2[0x1D0 - 0xB4];
+        struct {
+            u8 _padBeforeSavedLineup[0x168 - 0xB4];
+            s16 savedLineup[2][10][2]; /* 0x168, roster slot and field position */
+        };
+    };
     u8 field_0x1D0;      /* 0x1D0 */
     u8 field_0x1D1;      /* 0x1D1 */
     u8 field_0x1D2;      /* 0x1D2 */
@@ -40,7 +46,13 @@ typedef struct {
     };
     u8 menuTeamFlag[2]; /* 0x204 */
     s8 field_0x206;      /* 0x206 */
-    u8 _pad207[0x15];    /* 0x207 */
+    union {
+        u8 _pad207[0x15];
+        struct {
+            u8 _padBeforeSavedSlotState[3];
+            s8 savedSlotState[2][9]; /* 0x20A */
+        };
+    };
     u8 field_0x21C;      /* 0x21C */
     u8 field_0x21D;      /* 0x21D */
     u8 _pad21E[0x3];     /* 0x21E */
