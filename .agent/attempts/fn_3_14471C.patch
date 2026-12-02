@@ -1,0 +1,150 @@
+diff --git a/include/game/rep_37A8.h b/include/game/rep_37A8.h
+index 4e2efe3e..615c1b4f 100644
+--- a/include/game/rep_37A8.h
++++ b/include/game/rep_37A8.h
+@@ -24,8 +24,8 @@ void fn_3_143FAC(s32 arg0);
+ void fn_3_14402C(s32 idx);
+ void fn_3_14423C(void);
+ void fn_3_14443C(void);
+-void fn_3_14471C(void);
+-void fn_3_144ADC(void);
++void fn_3_14471C(s32 player);
++void fn_3_144ADC(s32 player);
+ void fn_3_144CB8(void);
+ void fn_3_1453BC(s32 idx);
+ void fn_3_145AD0(s32 idx);
+diff --git a/src/game/rep_37A8.c b/src/game/rep_37A8.c
+index b922b4d7..48e7da80 100644
+--- a/src/game/rep_37A8.c
++++ b/src/game/rep_37A8.c
+@@ -1,4 +1,5 @@
+ #include "game/rep_37A8.h"
++#include "game/rep_1188.h"
+ #include "game/UnknownHomes_Game.h"
+ #include "header_rep_data.h"
+ #include "Dolphin/os.h"
+@@ -17,6 +18,18 @@ extern s32 lbl_3_bss_B7E4;
+ extern u8 lbl_3_bss_B800[0x20][2];
+ extern s8 lbl_3_data_266A4;
+ 
++typedef struct WallBallCountdown {
++    u8 _pad0[0x20];
++    s16 stanceFrames;
++    s16 countdown;
++    u8 _pad24[0xA];
++    s16 lobFrames;
++} WallBallCountdown;
++extern WallBallCountdown lbl_3_data_21E68;
++extern u8 lbl_3_data_21E1C[];
++extern f32 lbl_3_data_21E24[];
++extern f32 lbl_3_data_21D2C[2];
++
+ 
+ typedef struct {
+     s16 min;
+@@ -201,13 +214,88 @@ void fn_3_14443C(void) {
+ }
+ 
+ // .text:0x0014471C size:0x3C0 mapped:0x807837B0
+-void fn_3_14471C(void) {
+-    return;
++void fn_3_14471C(s32 player) {
++    VecXYZ delta;
++    s32 actor = g_Minigame.players.characterIndex[player];
++    s32 index = g_Minigame._1C8E[player];
++    Fielder* fielder = &g_Fielders[g_Minigame.minigameFielderIndex[player]];
++    const VecXYZ* target;
++    f32 distance, scale;
++    s32 frames;
++
++    if (fielder->unk_0x17A == CHAR_ID_PETEY) {
++        getAnimRelatedCoordinates(actor, 9, &delta);
++    } else if (fielder->unk1C7 == 0) {
++        getAnimRelatedCoordinates(actor, 25, &delta);
++    } else {
++        getAnimRelatedCoordinates(actor, 19, &delta);
++    }
++    target = (const VecXYZ*)&fielder->_pad100[0xC];
++    g_Minigame.wallBall_coinCoordinates[index].x = delta.x;
++    g_Minigame.wallBall_coinCoordinates[index].y = -delta.y;
++    g_Minigame.wallBall_coinCoordinates[index].z = delta.z;
++    delta.x = target->x - g_Minigame.wallBall_coinCoordinates[index].x;
++    delta.y = target->y - g_Minigame.wallBall_coinCoordinates[index].y;
++    delta.z = target->z - g_Minigame.wallBall_coinCoordinates[index].z;
++    if (g_Minigame.wallBall_coinsVisibleInd[index] == 4) {
++        if (g_Minigame._1B84[index] != 5) {
++            distance = dolsqrtf2(delta.x * delta.x + delta.z * delta.z);
++            if (player == 0 || player == 3) scale = lbl_3_data_21E24[8] / distance;
++            else scale = lbl_3_data_21E24[9] / distance;
++            g_Minigame.wallBall_coinVelocity[index].x = delta.x * scale;
++            g_Minigame.wallBall_coinVelocity[index].z = delta.z * scale;
++            g_Minigame.wallBall_coinVelocity[index].y = lbl_3_data_21E24[10];
++        } else {
++            frames = lbl_3_data_21E68.lobFrames + 10;
++            g_Minigame.wallBall_coinVelocity[index].x = delta.x / (f32)frames;
++            g_Minigame.wallBall_coinVelocity[index].z = delta.z / (f32)frames;
++            g_Minigame.wallBall_coinVelocity[index].y = -lbl_3_data_21E24[11] * (f32)frames * 0.5f;
++        }
++        g_Minigame.wallBall_coinsVisibleInd[index] = 6;
++    } else {
++        scale = LERPToNewRange_Float(fielder->throwingArm, 0, 100, lbl_3_data_21E1C[0], lbl_3_data_21E1C[1]);
++        g_Minigame.wallBall_coinVelocity[index].x = delta.x / scale;
++        g_Minigame.wallBall_coinVelocity[index].y = delta.y / scale;
++        g_Minigame.wallBall_coinVelocity[index].z = delta.z / scale;
++        g_Minigame.wallBall_coinsVisibleInd[index] = 5;
++    }
++    g_Minigame.wallBall_coinsVisibleFrameCounter[index] = 0;
++    if (g_Minigame._1B84[index] == 5) fn_3_90064(0x308);
+ }
+ 
+ // .text:0x00144ADC size:0x1DC mapped:0x80783B70
+-void fn_3_144ADC(void) {
+-    return;
++void fn_3_144ADC(s32 player) {
++    s8 actor = g_Minigame.players.characterIndex[player];
++    Fielder* f = &g_Fielders[g_Minigame.minigameFielderIndex[player]];
++    s16* timer;
++    InputStruct* in = &g_Controls[actor];
++    if (g_Minigame.players.battingHandedness[player]) {
++        in = &g_Minigame._1D7C[actor];
++    }
++    if (g_Minigame._1B34[8 + player] < 0x7FFE) (g_Minigame._1B34[8 + player])++;
++    else g_Minigame._1B34[8 + player] = 0x7FFF;
++    switch (g_Minigame._1CA5[player]) {
++    case 1:
++        *(f32*)f->_pad_mid = (lbl_3_data_21D2C[0] - lbl_3_data_21D2C[1]) * ((f32)g_Minigame._1B34[8 + player] / lbl_3_data_21E68.stanceFrames) + lbl_3_data_21D2C[1];
++        if (g_Minigame._1B34[8 + player] >= lbl_3_data_21E68.stanceFrames) {
++            g_Minigame._1CA5[player] = 2;
++            g_Minigame._1B34[8 + player] = 0;
++        }
++        break;
++    case 2:
++        if (!(in->buttonInput & 4)) {
++            g_Minigame._1CA5[player] = 3;
++            g_Minigame._1B34[8 + player] = 0;
++        }
++        break;
++    case 3:
++        *(f32*)f->_pad_mid = (lbl_3_data_21D2C[1] - lbl_3_data_21D2C[0]) * ((f32)g_Minigame._1B34[8 + player] / lbl_3_data_21E68.stanceFrames) + lbl_3_data_21D2C[0];
++        if (g_Minigame._1B34[8 + player] >= lbl_3_data_21E68.stanceFrames) {
++            g_Minigame._1CA5[player] = 0;
++            g_Minigame._1B34[8 + player] = 0;
++        }
++        break;
++    }
+ }
+ 
+ // .text:0x00144CB8 size:0x704 mapped:0x80783D4C
+@@ -295,11 +383,7 @@ void fn_3_145FF4(void) {
+ }
+ 
+ // .text:0x001461A4 size:0x264 mapped:0x80785238
+-typedef struct WallBallCountdown {
+-    u8 _pad0[0x22];
+-    s16 countdown; // 0x22
+-} WallBallCountdown;
+-extern WallBallCountdown lbl_3_data_21E68;
++
+ 
+ void fn_3_1461A4(void) {
+     u32 i;
