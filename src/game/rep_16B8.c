@@ -6,6 +6,8 @@
 #include "game/rep_720.h"
 #include "game/gap_1658F0.h"
 
+extern int lbl_3_data_BFEC;
+extern int lbl_3_data_8D88;
 extern int lbl_3_data_EC1C;
 extern int lbl_3_data_E75C;
 extern int lbl_3_data_F224;
@@ -480,7 +482,40 @@ void fn_3_959BC(void) {
 
 // .text:0x0009669C size:0x278 mapped:0x806D5730
 void fn_3_9669C(void) {
-    return;
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+    s32 i;
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        fn_80034E20(scene, &lbl_3_data_8D88);
+        for (i = 1; i < 4; i++) {
+            if (g_Minigame._1914[i] != 0) {
+                lbl_80371C30[i + (scene->unkIndex + 1)].obj->flags |= 2;
+                lbl_80371C30[i + (scene->unkIndex + 1)].obj->field_0x68 = 0;
+                (&scene->eventID)[i] = i;
+            } else {
+                (&scene->eventID)[i] = 9;
+            }
+            lbl_80371C30[i + (scene->unkIndex + 1)].obj->field_0x5C = (i - 1) << 16;
+        }
+        if (g_Minigame._19A2 != 0) {
+            (&lbl_80371C30[scene->unkIndex])[5].obj->flags |= 2;
+        }
+    } else {
+        fn_80034E20(scene, &lbl_3_data_BFEC);
+        for (i = 0; i < 3; i++) {
+            lbl_80371C30[scene->unkIndex + (i + 9)].obj->field_0x5C = i << 16;
+        }
+        for (i = 0; i < 4; i++) {
+            s16 charID = g_Runners[i].charID;
+            if (charID >= 0) {
+                lbl_80371C30[scene->unkIndex + (i + 5)].obj->field_0x5C = charID << 16;
+            }
+        }
+    }
+    lbl_3_common_bss_32724.unk_C7 = 1;
+    scene->unk18 = 0;
+    scene->unk1a_u16 = 0;
+    scene->eventID = 0;
+    lbl_803CC1B8->aFunctionPointer = fn_3_959BC;
 }
 
 // .text:0x00096914 size:0x78 mapped:0x806D59A8
