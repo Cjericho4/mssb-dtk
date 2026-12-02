@@ -1,3 +1,4 @@
+#include "header_rep_data.h"
 #include "challenge/rep_00B0.h"
 /* Bind the SDK display-list helpers to this game's unresolved symbol names. */
 #define __GDCurrentDL lbl_803CC0F0
@@ -272,6 +273,103 @@ u32 fn_1_4728(ChallengeSegment* segment, ChallengeHit* hit) {
 }
 
 // .text:0x00004A24 size:0x3B4
+typedef struct ChallengeCollisionVertex {
+    Vec position;
+    u16 id;
+    u8 _padE[2];
+} ChallengeCollisionVertex;
+struct ChallengeCollisionMesh {
+    u8 flags, strip;
+    u16 count;
+    ChallengeCollisionVertex vertices[1];
+};
 void fn_1_4A24(ChallengeCollisionQuery* query, struct ChallengeCollisionMesh* mesh) {
-    return;
+#define O_GROUP ((struct ChallengeCollisionMesh*)mesh)
+#define O_TRI ((ChallengeCollisionVertex*)mesh)
+
+    Vec tri[3];
+    Vec dist[3];
+    u32 remainingTriangles;
+    u32 didVecPassTriangle;
+    u32 isBackwardsTriangle;
+
+
+    f32 d;
+    while (true) {
+        bool isList;
+        remainingTriangles = O_GROUP->count;
+        if (remainingTriangles == 0)
+            break;
+
+        isList = O_GROUP->strip;
+        O_TRI = O_GROUP->vertices;
+        if (!isList) {
+            // Three vertices describe one triangle.
+            do {
+                MTXMultVec(query->view, &O_TRI[0].position, &tri[00]);
+                MTXMultVec(query->view, &O_TRI[1].position, &tri[01]);
+                MTXMultVec(query->view, &O_TRI[2].position, &tri[02]);
+                didVecPassTriangle = tri[00].x * tri[01].y - tri[01].x * tri[00].y >= 0;
+                didVecPassTriangle &= tri[01].x * tri[02].y - tri[02].x * tri[01].y >= 0;
+                didVecPassTriangle &= tri[02].x * tri[00].y - tri[00].x * tri[02].y >= 0;
+                if (didVecPassTriangle) {
+                    VECSubtract(&tri[01], &tri[00], &dist[0]);
+                    VECSubtract(&tri[02], &tri[01], &dist[1]);
+                    VECCrossProduct(&dist[0], &dist[1], &dist[2]);
+                    d = -VECDotProduct(&dist[2], &tri[00]) / dist[2].z;
+                    if (d >= 0.f && query->nearest > d) {
+                        query->nearest = d;
+
+                        query->hits = O_TRI[2].id;
+                        query->normal = dist[2];
+                    }
+                }
+                O_TRI += 3;
+            } while (--remainingTriangles);
+        } else {
+            // the first 3 verts describe a triangle, after that each new vert replaces the oldest vert to make a
+            // triangle fan
+            isBackwardsTriangle = false;
+            MTXMultVec(query->view, &O_TRI[0].position, &tri[00]);
+            MTXMultVec(query->view, &O_TRI[1].position, &tri[01]);
+            O_TRI += 2;
+            do {
+                MTXMultVec(query->view, &O_TRI->position, &tri[02]);
+                dist[0].x = tri[00].x * tri[01].y - tri[01].x * tri[00].y;
+                dist[0].y = tri[01].x * tri[02].y - tri[02].x * tri[01].y;
+                dist[0].z = tri[02].x * tri[00].y - tri[00].x * tri[02].y;
+
+                if (isBackwardsTriangle) {
+                    didVecPassTriangle = dist[0].x <= 0.f & dist[0].y <= 0.f & dist[0].z <= 0.f;
+                } else {
+                    didVecPassTriangle = dist[0].x >= 0.f & dist[0].y >= 0.f & dist[0].z >= 0.f;
+                }
+
+                if (didVecPassTriangle) {
+                    VECSubtract(&tri[01], &tri[00], &dist[0]);
+                    VECSubtract(&tri[02], &tri[01], &dist[1]);
+                    VECCrossProduct(&dist[0], &dist[1], &dist[2]);
+                    d = -VECDotProduct(&dist[2], &tri[00]) / dist[2].z;
+                    if (d >= 0.f && query->nearest > d) {
+                        query->nearest = d;
+                        query->hits = O_TRI[0].id;
+                        if (!isBackwardsTriangle) {
+                            query->normal = dist[2];
+                        } else {
+                            query->normal.x = -dist[2].x;
+                            query->normal.y = -dist[2].y;
+                            query->normal.z = -dist[2].z;
+                        }
+
+                    }
+                }
+                tri[00] = tri[01];
+                tri[01] = *&tri[02];
+                isBackwardsTriangle ^= 1;
+                O_TRI++;
+            } while (--remainingTriangles);
+        }
+    }
+
+
 }
