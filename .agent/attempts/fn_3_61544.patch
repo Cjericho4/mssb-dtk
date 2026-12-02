@@ -1,0 +1,200 @@
+diff --git a/include/game/rep_E08.h b/include/game/rep_E08.h
+index da4bbc84..5e72bebf 100644
+--- a/include/game/rep_E08.h
++++ b/include/game/rep_E08.h
+@@ -50,7 +50,8 @@ typedef struct {
+     u8 unk43; // Offset 0x43
+     u8 bodyCheckActive; /* 0x44 */
+     u8 unk45; // Offset 0x45
+-    u8 _pad46[2];
++    u8 catchClip;
++    u8 catchFlag;
+     u8 hasBonePosition; /* 0x48 */
+     u8 _pad49;
+     s16 unk4A; // Offset 0x4A
+@@ -58,7 +59,7 @@ typedef struct {
+     u8 unk4D; // Offset 0x4D
+     u8 unk4E; // Offset 0x4E
+     u8 unk4F; // Offset 0x4F
+-    u8 _pad50;
++    u8 catchFrames;
+     u8 unk51; // Offset 0x51
+     u8 _pad52[0x54 - 0x52]; // Total size 0x54
+ } AnimationStruct_31EAC;
+@@ -73,7 +74,7 @@ BOOL fn_3_60D80(s32 index);
+ BOOL fn_3_60E90(s32 index);
+ BOOL fn_3_61148(s32 index);
+ void fn_3_61228(void);
+-void fn_3_61544(void);
++BOOL fn_3_61544(s32 index);
+ void fn_3_61B64(void);
+ void fn_3_62904(void);
+ void fn_3_62B50(void);
+diff --git a/src/game/rep_E08.c b/src/game/rep_E08.c
+index fb1a73fc..b7174a4a 100644
+--- a/src/game/rep_E08.c
++++ b/src/game/rep_E08.c
+@@ -253,9 +253,161 @@ void fn_3_61228(void) {
+     return;
+ }
+ 
++typedef struct {
++    u8 _00[0x10];
++    u8 frame10;
++    u8 _11[0x40 - 0x11];
++    u8 pickUpWindow[2];
++    u8 _42[0x54 - 0x42];
++    s16 clip[3][3];
++    u8 _66[2];
++    u8 holdFrames;
++    u8 _69[3];
++    s16 startFrame[2];
++} CatchAnimationData;
++
++extern CatchAnimationData lbl_3_data_65F0;
++extern u8 lbl_3_data_7F0C;
++void fn_8004AE18(s32 slot);
++
+ // .text:0x00061544 size:0x620 mapped:0x806A05D8
+-void fn_3_61544(void) {
+-    return;
++BOOL fn_3_61544(s32 index) {
++    CatchAnimationData* data = &lbl_3_data_65F0;
++    s32 clip = -1;
++    s32 slot = index;
++    Fielder* f = &g_Fielders[index];
++    AnimationStruct* anim;
++    AnimationStruct_31EAC* state = &g_UnkAnimation_31EAC[index];
++    s32 frame = 0;
++
++    if (g_d_GameSettings.minigamesEnabled) {
++        if (index == 0) {
++            slot = g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.minigamePlayerSelectedOrder];
++        } else {
++            slot = g_Minigame.players.fielderRosterIDs[index - 2];
++        }
++    }
++    anim = g_hugeAnimStruct.AnimationStructPtrs[slot];
++    if (state->unk43) {
++        return FALSE;
++    }
++    if (!state->unk4F) {
++        if (f->unk20F) return FALSE;
++        if (f->unk210) return FALSE;
++        if (f->unk207) return FALSE;
++        if (!state->unk4C) goto noCatch;
++        state->unk4A--;
++        if (state->unk4C == 1 || state->unk4C == 2) {
++            if (state->unk4A <= data->startFrame[0]) {
++                if (f->unk254 == 0) {
++                    clip = (&data->clip[0][0] + state->unk4E)[0];
++                } else if ((f->unk254 == 1 && f->unk1C7 == 0) || (f->unk254 == 2 && f->unk1C7 != 0)) {
++                    clip = (&data->clip[0][0] + state->unk4E)[3];
++                } else {
++                    clip = (&data->clip[0][0] + state->unk4E)[6];
++                }
++                frame = data->startFrame[0] - state->unk4A;
++            }
++        } else if (state->unk4C == 7 || state->unk4C == 8) {
++            s32 reachClip;
++            if (f->unk261 == 1) {
++                if (state->unk40) {
++                    reachClip = 14;
++                } else {
++                    reachClip = 13;
++                }
++            } else if (f->unk261 == 2) {
++                if (state->unk40) {
++                    reachClip = 13;
++                } else {
++                    reachClip = 14;
++                }
++            } else {
++                reachClip = 12;
++            }
++            AnimateCharacter(slot, reachClip, 1, 1, 0, 0, state->unk40, -1);
++            state->catchClip = reachClip;
++            state->unk4F = 1;
++            return TRUE;
++        } else if (state->unk4C == 3) {
++            if (state->unk4A <= data->startFrame[1]) {
++                frame = data->startFrame[1] - state->unk4A;
++                clip = 0x1B;
++            }
++        } else if (state->unk4C == 4) {
++            AnimateCharacter(slot, 0x26, 0, 1, 0, (s16)(lbl_3_data_7F0C - f->unk25C), state->unk40, -1);
++            state->catchClip = 0x26;
++            state->unk4F = 1;
++            return TRUE;
++        } else if (state->unk4C == 5) {
++            clip = 0x29;
++            frame = data->frame10 - state->unk4A;
++        }
++        if (clip >= 0 && frame >= 0) {
++            AnimateCharacter(slot, clip, 0, 1, 0, (s16)frame, state->unk40, -1);
++            state->catchClip = clip;
++            state->unk4F = 1;
++            state->catchFrames = data->holdFrames;
++            return TRUE;
++        }
++        goto noCatch;
++    }
++    if (!f->unk20F) {
++        if (f->unk_0x200) {
++            anim->_pad26E[1] = 1;
++            if (g_d_GameSettings.minigamesEnabled) fn_8004AE18(f->unk20D);
++            else fn_8004AE18(index);
++        }
++        if (state->catchFrames) state->catchFrames--;
++        state->unk4A--;
++        if (state->catchClip == 0x26) {
++            if (f->unk25C == 1) {
++                AnimateCharacter(slot, 0x28, 0, 1, 0, 0, state->unk40, 0);
++            }
++            if (f->unk25E != 4) return TRUE;
++            goto complete;
++        } else {
++            if (state->unk4A == 1 && !(f->unk_0x258 == 1 && f->unk252 == 1) &&
++                state->unk4C != 7 && state->unk4C != 8 && anim->animID != 0x29) {
++                if (f->unk_0x258 == 3 && state->unk4C != 3) {
++                    AnimateCharacter(slot, 0x1C, 0, 1, 1, 0, state->unk40, 10);
++                    fn_3_60804(index, 1);
++                } else {
++                    fn_3_60804(index, 1);
++                }
++            }
++            if (anim->animID == 0x1B && g_Ball.timeSinceBallPickedUp >= data->pickUpWindow[0] &&
++                g_Ball.timeSinceBallPickedUp <= data->pickUpWindow[1] &&
++                !checkFieldingStat(g_GameLogic.teamFielding, f->unk178, FIELDING_ABILITY_MAGICAL_CATCH) &&
++                !checkFieldingStat(g_GameLogic.teamFielding, f->unk178, FIELDING_ABILITY_TONGUE_CATCH) &&
++                !checkFieldingStat(g_GameLogic.teamFielding, f->unk178, FIELDING_ABILITY_SUCTION) &&
++                (g_FieldingLogic.unkC4 >= 0 || g_FieldingLogic.unkC6 >= 0) && state->tracksBone) {
++                AnimateCharacter(slot, 0x1A, 0, 1, 1, 0, state->unk40, -1);
++                fn_3_60804(index, 1);
++            }
++            if (state->unk4C == 7 || state->unk4C == 8) {
++                if (!f->unk_0x262 && !f->unk252 && !f->unk1EE) {
++                    AnimateCharacter(slot, 0, 0, 1, 1, 0, state->unk40, -1);
++                } else {
++                    return TRUE;
++                }
++            } else {
++                if (anim->unk68 > 1) goto stillActive;
++            }
++        }
++    }
++complete:
++    state->unk4C = 0;
++    state->unk4F = 0;
++    state->catchFlag = 0;
++    state->catchClip = 0;
++    state->catchFrames = 0;
++    fn_3_60804(index, 0);
++    return FALSE;
++stillActive:
++    return TRUE;
++noCatch:
++    return FALSE;
+ }
+ 
+ // .text:0x00061B64 size:0xDA0 mapped:0x806A0BF8
