@@ -1,0 +1,251 @@
+{
+  "cloner_revision": "df297cff",
+  "game": "GYQE01",
+  "table": "game.rel .data+0x6940; unsigned byte indexed by raw pitcher or batter ID; only first 54 bytes describe characters.",
+  "checks": "Executed original game effect dispatcher, texture choice, and SetDisplayStateTexture call with on-disc table for each generated game. Set up noncaptain star-hit/halo flags and a controlled runtime texture-bank base. Model-source workaround changed a single table byte in the test image in memory. Decoded the selected textures from each on-disc game archive to compare actual RGBA texels. The full on-screen compositing was not captured.",
+  "cases": [
+    {
+      "game": "GYQE01",
+      "slot": 2,
+      "source": 2,
+      "role": "pitcher",
+      "one_byte_override": false,
+      "effect_mode": 10,
+      "retail_table_byte": 0,
+      "selected_byte": 0,
+      "bound_texture_index": 33,
+      "duration": 45
+    },
+    {
+      "game": "GYQE01",
+      "slot": 29,
+      "source": 2,
+      "role": "pitcher",
+      "one_byte_override": false,
+      "effect_mode": 10,
+      "retail_table_byte": 1,
+      "selected_byte": 1,
+      "bound_texture_index": 34,
+      "duration": 45
+    },
+    {
+      "game": "trail-dk",
+      "slot": 29,
+      "source": 2,
+      "role": "pitcher",
+      "one_byte_override": false,
+      "effect_mode": 10,
+      "retail_table_byte": 1,
+      "selected_byte": 1,
+      "bound_texture_index": 34,
+      "duration": 45
+    },
+    {
+      "game": "trail-dk",
+      "slot": 29,
+      "source": 2,
+      "role": "pitcher",
+      "one_byte_override": true,
+      "effect_mode": 10,
+      "retail_table_byte": 1,
+      "selected_byte": 0,
+      "bound_texture_index": 33,
+      "duration": 45
+    },
+    {
+      "game": "GYQE01",
+      "slot": 2,
+      "source": 2,
+      "role": "batter",
+      "one_byte_override": false,
+      "effect_mode": 11,
+      "retail_table_byte": 0,
+      "selected_byte": 0,
+      "bound_texture_index": 33,
+      "duration": 90
+    },
+    {
+      "game": "GYQE01",
+      "slot": 29,
+      "source": 2,
+      "role": "batter",
+      "one_byte_override": false,
+      "effect_mode": 11,
+      "retail_table_byte": 1,
+      "selected_byte": 1,
+      "bound_texture_index": 34,
+      "duration": 90
+    },
+    {
+      "game": "trail-dk",
+      "slot": 29,
+      "source": 2,
+      "role": "batter",
+      "one_byte_override": false,
+      "effect_mode": 11,
+      "retail_table_byte": 1,
+      "selected_byte": 1,
+      "bound_texture_index": 34,
+      "duration": 90
+    },
+    {
+      "game": "trail-dk",
+      "slot": 29,
+      "source": 2,
+      "role": "batter",
+      "one_byte_override": true,
+      "effect_mode": 11,
+      "retail_table_byte": 1,
+      "selected_byte": 0,
+      "bound_texture_index": 33,
+      "duration": 90
+    },
+    {
+      "game": "GYQE01",
+      "slot": 40,
+      "source": 40,
+      "role": "pitcher",
+      "one_byte_override": false,
+      "effect_mode": 10,
+      "retail_table_byte": 6,
+      "selected_byte": 6,
+      "bound_texture_index": 39,
+      "duration": 45
+    },
+    {
+      "game": "GYQE01",
+      "slot": 31,
+      "source": 40,
+      "role": "pitcher",
+      "one_byte_override": false,
+      "effect_mode": 10,
+      "retail_table_byte": 3,
+      "selected_byte": 3,
+      "bound_texture_index": 36,
+      "duration": 45
+    },
+    {
+      "game": "trail-goomba",
+      "slot": 31,
+      "source": 40,
+      "role": "pitcher",
+      "one_byte_override": false,
+      "effect_mode": 10,
+      "retail_table_byte": 3,
+      "selected_byte": 3,
+      "bound_texture_index": 36,
+      "duration": 45
+    },
+    {
+      "game": "trail-goomba",
+      "slot": 31,
+      "source": 40,
+      "role": "pitcher",
+      "one_byte_override": true,
+      "effect_mode": 10,
+      "retail_table_byte": 3,
+      "selected_byte": 6,
+      "bound_texture_index": 39,
+      "duration": 45
+    },
+    {
+      "game": "GYQE01",
+      "slot": 40,
+      "source": 40,
+      "role": "batter",
+      "one_byte_override": false,
+      "effect_mode": 11,
+      "retail_table_byte": 6,
+      "selected_byte": 6,
+      "bound_texture_index": 39,
+      "duration": 90
+    },
+    {
+      "game": "GYQE01",
+      "slot": 31,
+      "source": 40,
+      "role": "batter",
+      "one_byte_override": false,
+      "effect_mode": 11,
+      "retail_table_byte": 3,
+      "selected_byte": 3,
+      "bound_texture_index": 36,
+      "duration": 90
+    },
+    {
+      "game": "trail-goomba",
+      "slot": 31,
+      "source": 40,
+      "role": "batter",
+      "one_byte_override": false,
+      "effect_mode": 11,
+      "retail_table_byte": 3,
+      "selected_byte": 3,
+      "bound_texture_index": 36,
+      "duration": 90
+    },
+    {
+      "game": "trail-goomba",
+      "slot": 31,
+      "source": 40,
+      "role": "batter",
+      "one_byte_override": true,
+      "effect_mode": 11,
+      "retail_table_byte": 3,
+      "selected_byte": 6,
+      "bound_texture_index": 39,
+      "duration": 90
+    }
+  ],
+  "archive": "Game asset referenced by game.rel .data+0x11380; archive 0 has 42 texture headers. Both generated games have the same four decoded 64x64 CI4 textures as retail.",
+  "decoded_textures": {
+    "33": {
+      "texels": 4096,
+      "decoded_rgba_sha256": "e7f57ddf7eb96e8dd1706ad05fc5b8dec54ecdb19a877854d109148f261ee9b9",
+      "mean_rgb_weighted_by_alpha": [
+        223.2,
+        90.3,
+        76.6
+      ]
+    },
+    "34": {
+      "texels": 4096,
+      "decoded_rgba_sha256": "a6e95efd43504a8f196817b8d716782a150be30fd360fb96d756c22950a15eac",
+      "mean_rgb_weighted_by_alpha": [
+        76.2,
+        149.6,
+        223.1
+      ]
+    },
+    "36": {
+      "texels": 4096,
+      "decoded_rgba_sha256": "8629d7b3928f8572b19e3737c7ed6b8b3183e2222579ba5d891e21f89bb8c845",
+      "mean_rgb_weighted_by_alpha": [
+        77.0,
+        223.0,
+        86.1
+      ]
+    },
+    "39": {
+      "texels": 4096,
+      "decoded_rgba_sha256": "4da80b3d183870274e42b1bb69cae54480f7b61db4d7c5690e37a43090a89910",
+      "mean_rgb_weighted_by_alpha": [
+        186.7,
+        143.9,
+        118.9
+      ]
+    }
+  },
+  "source_vs_donor": [
+    {
+      "source_index": 33,
+      "donor_index": 34,
+      "different_rgba_texels": 3689
+    },
+    {
+      "source_index": 39,
+      "donor_index": 36,
+      "different_rgba_texels": 3708
+    }
+  ]
+}
