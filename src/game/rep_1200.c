@@ -1,4 +1,6 @@
 #include "game/rep_1200.h"
+#include "game/gap_7976C.h"
+#include "musyx/musyx.h"
 #include "game/rep_1188.h"
 #include "game/rep_540.h"
 #include "game/rep_8C8.h"
@@ -12,6 +14,9 @@
 #include "static/UnknownHomes_Static.h"
 
 extern f32 lbl_3_rodata_1250;
+extern VecXYZ lbl_3_data_21380;
+extern u8 lbl_3_data_5F44[];
+extern u32 lbl_3_bss_172C;
 extern void fn_3_5C69C(s32 arg0);
 void fn_3_89864(s32 idx, s32 delta);
 void fn_3_155288(void);
@@ -561,7 +566,119 @@ void fn_3_72CA8(void) {
 
 // .text:0x0007310C size:0x49C mapped:0x806B21A0
 void fn_3_7310C(void) {
-    return;
+    VecXYZ release;
+    s32 actor;
+    u8 preset;
+
+    if (g_Pitcher.starPitchInd) {
+        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE || g_Practice.practiceLevel == 7) {
+            if (g_Pitcher.nonCaptainStarPitchTriggeredType) {
+                if (g_GameLogic.TeamStars[g_GameLogic.teamFielding] >= starPowerCosts.regularStarCost) {
+                    g_GameLogic.TeamStars[g_GameLogic.teamFielding] -= starPowerCosts.regularStarCost;
+                } else {
+                    g_GameLogic.TeamStars[g_GameLogic.teamFielding] = 0;
+                }
+            } else if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] != g_Pitcher.rosterID &&
+                       g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
+                if (g_GameLogic.TeamStars[g_GameLogic.teamFielding] >= starPowerCosts.nonCaptain_CaptainStarCost) {
+                    g_GameLogic.TeamStars[g_GameLogic.teamFielding] -= starPowerCosts.nonCaptain_CaptainStarCost;
+                } else {
+                    g_GameLogic.TeamStars[g_GameLogic.teamFielding] = 0;
+                }
+            } else if (g_GameLogic.TeamStars[g_GameLogic.teamFielding] >= starPowerCosts.captainStarCost) {
+                g_GameLogic.TeamStars[g_GameLogic.teamFielding] -= starPowerCosts.captainStarCost;
+            } else {
+                g_GameLogic.TeamStars[g_GameLogic.teamFielding] = 0;
+            }
+        }
+        g_AiLogic.nStarPitchesThrownThisAB++;
+    }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
+        if (g_Minigame.miniGameTurnCounter < 254) {
+            g_Minigame.miniGameTurnCounter++;
+        } else {
+            g_Minigame.miniGameTurnCounter = 255;
+        }
+        if (g_Minigame.bB_pitchesRemainingInTurn) {
+            g_Minigame.bB_pitchesRemainingInTurn--;
+        }
+    }
+
+    actor = 0;
+    if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY ||
+        g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER ||
+        (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == 4)) {
+        release.x = lbl_3_data_21380.x;
+        release.y = lbl_3_data_21380.y;
+        release.z = lbl_3_data_21380.z;
+        release.y = -release.y;
+    } else {
+        if (g_d_GameSettings.minigamesEnabled) {
+            actor = g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder];
+        }
+        if (g_Pitcher.charID == CHAR_ID_PETEY) {
+            getAnimRelatedCoordinates(actor, 9, &release);
+        } else if (g_Pitcher.handedness == 0) {
+            getAnimRelatedCoordinates(actor, 25, &release);
+        } else {
+            getAnimRelatedCoordinates(actor, 19, &release);
+        }
+    }
+    g_Pitcher.pitchRelease.x = g_Pitcher.ballCurrentPosition.x = release.x;
+    g_Pitcher.pitchRelease.y = g_Pitcher.ballCurrentPosition.y = -release.y;
+    g_Pitcher.pitchRelease.z = g_Pitcher.ballCurrentPosition.z = release.z;
+
+    if (g_Pitcher.nonCaptainStarPitchTriggeredType) {
+        g_Pitcher.TypeOfPitch = 0;
+    } else if (g_Pitcher.starPitchType) {
+        preset = g_Pitcher.starPitchType + 3;
+        g_Pitcher.specialPitchTypeCode = preset;
+        g_Pitcher.TypeOfPitch = lbl_3_data_5F44[preset - 4];
+    } else if (g_Pitcher.TypeOfPitch == 2) {
+        g_Pitcher.specialPitchTypeCode = 3;
+    } else {
+        g_Pitcher.specialPitchTypeCode = 1;
+        if (g_Pitcher.ChargePitchType >= 1) {
+            g_Pitcher.TypeOfPitch = 1;
+        } else {
+            g_Pitcher.TypeOfPitch = 0;
+        }
+    }
+    fn_3_72CA8();
+    fn_3_72768();
+    g_Ball.framesSinceHit = -1;
+    g_Ball.pitchHangtimeCounter = 0;
+    g_Ball.postPitchResultCounter = -1;
+    g_Ball.fielderWBallIndex = -1;
+    g_Ball.AtBat_ContactResult = 0;
+    g_Ball.ballState = 0;
+    g_Pitcher.pitchCurveVeloV1 = 0.0f;
+    g_Pitcher._60 = 0.0f;
+    g_Pitcher.pitchCurveVeloV2 = 0.0f;
+    g_Pitcher._68 = 0.0f;
+    g_Pitcher.cancelParabolicAdjustmentInd = 0;
+    g_Pitcher.strikeZoneProcessNumber = 0;
+    g_Pitcher.nPickoffAttempts = 0;
+    g_Pitcher._10C[1] = 0.0f;
+    g_Pitcher._10C[2] = 0.0f;
+    g_Minigame._1911 = 0;
+    sndFXKeyOff(lbl_3_bss_172C);
+    fn_3_20064();
+    if (g_Pitcher.nPitchesThisAB < 254) {
+        g_Pitcher.nPitchesThisAB++;
+    } else {
+        g_Pitcher.nPitchesThisAB = 255;
+    }
+    fn_3_71248();
+    fn_3_7AB34();
+    if (!g_Pitcher.AIInd && (g_Pitcher.ChargePitchType == 3 ||
+        g_Pitcher.nonCaptainStarPitchTriggeredType || g_Pitcher.starPitchType)) {
+        if (g_d_GameSettings.minigamesEnabled) {
+            fn_3_6C854(g_Minigame.players.characterIndex[g_Minigame.minigamePlayerSelectedOrder], 2);
+        } else {
+            fn_3_6C854(g_GameLogic.teamFielding, 2);
+        }
+    }
 }
 
 // .text:0x000735A8 size:0x124 mapped:0x806B263C
