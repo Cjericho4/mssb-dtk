@@ -29,8 +29,28 @@ f32 fn_3_14A4(f32* xs, f32* ys, f32* ds, s32 n, f32 x) {
 }
 
 // .text:0x0000155C size:0x454 mapped:0x806405F0
-void fn_3_155C(void) {
-    return;
+void fn_3_155C(f32* times, f32* values, f32* curve, s32 count) {
+    f32 interval[17];
+    f32 slope[17];
+    s32 i;
+
+    curve[0] = 0.0f;
+    curve[count - 1] = 0.0f;
+    for (i = 0; i < count - 1; i++) {
+        interval[i] = times[i + 1] - times[i];
+        slope[i + 1] = (values[i + 1] - values[i]) / interval[i];
+    }
+    curve[1] = slope[2] - slope[1] - interval[0] * curve[0];
+    slope[1] = 2.0f * (times[2] - times[0]);
+    for (i = 1; i < count - 2; i++) {
+        f32 ratio = interval[i] / slope[i];
+        curve[i + 1] = slope[i + 2] - slope[i + 1] - ratio * curve[i];
+        slope[i + 1] = 2.0f * (times[i + 2] - times[i]) - ratio * interval[i];
+    }
+    curve[count - 2] -= interval[count - 2] * curve[count - 1];
+    for (i = count - 2; i > 0; i--) {
+        curve[i] = (curve[i] - interval[i] * curve[i + 1]) / slope[i];
+    }
 }
 
 // Evaluate one spline component at the requested time.
