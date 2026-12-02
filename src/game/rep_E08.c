@@ -838,7 +838,7 @@ void fn_3_6714C(s32 skipBatterAndPitcher) {
         state->_pad50 = 0;
         state->unk51 = 0;
         state->unk00 = lbl_3_rodata_E58;
-        /* Retail repeats the null check in the nested attachment predicate. */
+        /* Retail repeats the null check before testing the actor pointer at +0x30. */
         if (anim != NULL && (anim == NULL || anim->_unknown30 == NULL)) {
             fn_3_60804(i, 0);
         }
