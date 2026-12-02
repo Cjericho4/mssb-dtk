@@ -654,15 +654,14 @@ void fn_2_75B58(void) {
 // .text:0x00075BE4 size:0x4B4
 /* Refresh the five team-chemistry stars after a pick. Average only nonzero
  * selectionFlags for non-captains; this does not load portraits or names. */
-void fn_2_75BE4(DrawingSceneStruct* scene, s32 side) {
-    s32 sum = 0;
-    s32 count = 0;
-    s32 average = 0;
-    s8 stars = 0;
-    s32 i;
+void fn_2_75BE4(struct DrawingSceneStruct* scene, s32 side) {
+    s32 i, sum, average, count, stars;
+    sum = 0;
+    average = 0;
+    count = 0;
+    stars = 0;
     for (i = 0; i < 9; i++) {
-        if (lbl_803C6724.selectionFlags[side][i] != 0 &&
-            lbl_803C6724.teams[side][i] != lbl_8034E9A0.players[side]) {
+        if (lbl_803C6724.selectionFlags[side][i] && lbl_803C6724.teams[side][i] != lbl_8034E9A0.players[side]) {
             sum += lbl_803C6724.selectionFlags[side][i];
             count++;
         }
@@ -675,12 +674,11 @@ void fn_2_75BE4(DrawingSceneStruct* scene, s32 side) {
     else if (average <= 14 && average > 0) stars = 1;
     lbl_8034E9A0.chemistryStars[side] = stars;
     for (i = 0; i < 5; i++) {
-        if ((menuPane(scene, side * 5 + i + 0x6E)->field_0x5C >> 16) == 30)
-            menuPane(scene, side * 5 + i + 0x6E)->field_0x68 = 1;
+        if ((lbl_80371C30[((scene->unkIndex + 0x6E) + i) + side * 5].obj->field_0x5C >> 16) == 30) lbl_80371C30[((scene->unkIndex + 0x6E) + i) + side * 5].obj->field_0x68 = 1;
     }
     for (i = 0; i < stars; i++) {
-        menuPane(scene, side * 5 + i + 0x6E)->field_0x5C = 0;
-        menuPane(scene, side * 5 + i + 0x6E)->field_0x68 = 1;
+        lbl_80371C30[((scene->unkIndex + 0x6E) + i) + side * 5].obj->field_0x5C = 0;
+        lbl_80371C30[((scene->unkIndex + 0x6E) + i) + side * 5].obj->field_0x68 = 1;
     }
 }
 
@@ -1393,8 +1391,52 @@ void fn_2_7E860(DrawingSceneStruct* scene, s32 index) {
 }
 
 // .text:0x0007E974 size:0x508
-void fn_2_7E974(void) {
-    return;
+void fn_2_7E974(struct DrawingSceneStruct* scene, s32 side) {
+    s32 other;
+    s32 i;
+    if ((u32)__cntlzw(lbl_803C66B0.flags[side]) >> 5) {
+        lineupSidePane(scene, side, 0x0C)->flags |= 2;
+        lineupSidePane(scene, side, 0x12)->flags |= 2;
+        lineupSidePane(scene, side, 0x0C)->field_0x5C = 0;
+        lineupSidePane(scene, side, 0x0C)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x0E)->field_0x5C = 0;
+        lineupSidePane(scene, side, 0x0E)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x10)->field_0x5C = lbl_8034E9A0.captainBanner[side] << 16;
+        lineupSidePane(scene, side, 0x12)->field_0x5C = 0;
+        lineupSidePane(scene, side, 0x12)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x14)->field_0x5C = lbl_8034E9A0.captainBanner[side] << 16;
+        lineupSidePane(scene, side, 0xB6)->flags &= ~2;
+        lineupSidePane(scene, side, 0x1C)->field_0x5C = 10 << 16;
+        lineupSidePane(scene, side, 0x1C)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x6A)->field_0x5C = 10 << 16;
+        lineupSidePane(scene, side, 0x6A)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x93)->field_0x5C = 10 << 16;
+        lineupSidePane(scene, side, 0x93)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x8F)->field_0x5C = 10 << 16;
+        lineupSidePane(scene, side, 0x8F)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0x89)->field_0x5C = 5 << 16;
+        lineupSidePane(scene, side, 0x89)->field_0x68 = 1;
+        lineupSidePane(scene, side, 0x97)->field_0x68 = 4;
+        lineupSidePane(scene, side, 0xAC)->field_0x68 = 4;
+        if (g_d_GameSettings._10 == 0) {
+            other = ((u32)__cntlzw(lbl_8034E9A0.controllerIndices[0])) >> 5;
+            if (lbl_2_bss_F468.flags37[1]) menuPane(scene, 0x98)->field_0x68 = 4;
+        }
+        if (g_d_GameSettings._10 == 0 && lbl_2_bss_F468.flags37[0] && side == 0) {
+            for (i = 0; i < 9; i++) {
+                lbl_80371C30[(scene->unkIndex + 0x4F) + i].obj->flags |= 2;
+                lbl_80371C30[(scene->unkIndex + 0x4F) + i].obj->unk64 = (s8)other + 0x11;
+                lbl_80371C30[(scene->unkIndex + 0x4F) + i].obj->field_0x5C = 0;
+                lbl_80371C30[(scene->unkIndex + 0x4F) + i].obj->field_0x68 = 0;
+            }
+            other = (s8)other;
+            lineupSidePane(scene, other, 0x8F)->field_0x68 = 1;
+            lineupSidePane(scene, other, 0x91)->field_0x5C = 0;
+            lineupSidePane(scene, other, 0x91)->field_0x68 = 1;
+        }
+        fn_800626EC(side);
+        lbl_803C66B0.flags[side] = 1;
+    }
 }
 
 // .text:0x0007EE7C size:0xEC
