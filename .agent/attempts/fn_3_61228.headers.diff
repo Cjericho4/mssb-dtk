@@ -1,14 +1,13 @@
 --- a/include/game/rep_E08.h
 +++ b/include/game/rep_E08.h
-@@ -52 +52,3 @@
--    u8 _pad46[0x4A - 0x46];
+@@ -53 +53,2 @@
+-    u8 _pad46[2];
 +    u8 unk46;
 +    u8 unk47;
-+    u8 _pad48[2];
-@@ -58 +60 @@
+@@ -61 +62 @@
 -    u8 _pad50;
 +    u8 unk50;
-@@ -72 +74 @@
+@@ -75 +76 @@
 -void fn_3_61228(void);
 +BOOL fn_3_61228(s32 index);
 --- a/include/UnknownHeaders.h

@@ -2,6 +2,7 @@
 #include "UnknownHeaders.h"
 #include "header_rep_data.h"
 #include "game/rep_1CB8.h"
+#include "game/m_sound.h"
 #include "stl/math.h"
 #include "game/rep_1838.h"
 
@@ -27,8 +28,56 @@ void fn_3_60768(void) {
 }
 
 // .text:0x00060804 size:0x294 mapped:0x8069F898
-void fn_3_60804(s32 index, s32 arg1) {
-    return;
+void fn_8001B4D8(s32 slot, s32 apply);
+
+void fn_3_60804(s32 index, s32 enabled) {
+    AnimationStruct_31EAC* state = &g_UnkAnimation_31EAC[index];
+    Fielder* fielder = &g_Fielders[index];
+    AnimationStruct* anim;
+    VecXYZ world;
+    f32 dz, dx;
+
+    if (g_d_GameSettings.minigamesEnabled) {
+        if (index == 0) {
+            index = g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.minigamePlayerSelectedOrder];
+        } else {
+            index = g_Minigame.players.fielderRosterIDs[index - 2];
+        }
+    }
+    anim = g_hugeAnimStruct.AnimationStructPtrs[index];
+    if (anim == NULL) {
+        return;
+    }
+    if (enabled == 0) {
+        if (state->tracksBone == 1) {
+            state->tracksBone = 0;
+            getAnimRelatedCoordinates(index, 4, &state->bonePosition);
+            fielder->unk30 = state->bonePosition.x - fielder->pos[0];
+            fielder->unk34 = state->bonePosition.z - fielder->pos[2];
+            dx = fielder->unk30;
+            dz = fielder->unk34;
+            dx *= dx;
+            dz *= dz;
+            fielder->unk50 = dolsqrtf2(dx + dz);
+            fielder->pos[0] = state->bonePosition.x;
+            fielder->pos[2] = state->bonePosition.z;
+            state->hasBonePosition = 1;
+        }
+    } else if (state->tracksBone == 0) {
+        fn_8001B4D8(index, enabled);
+        if (state->hasBonePosition == 1) {
+            state->position[0] = state->bonePosition.x;
+            state->position[2] = state->bonePosition.z;
+        } else {
+            state->position[0] = anim->unk34.x;
+            state->position[2] = anim->unk34.z;
+        }
+        state->tracksBone = 1;
+    } else {
+        getAnimRelatedCoordinates(index, 4, &world);
+        state->position[0] = anim->unk34.x = world.x;
+        state->position[2] = anim->unk34.z = world.z;
+    }
 }
 
 // .text:0x00060A98 size:0x2E8 mapped:0x8069FB2C
@@ -108,8 +157,67 @@ BOOL fn_3_60D80(s32 index) {
 }
 
 // .text:0x00060E90 size:0x2B8 mapped:0x8069FF24
-void fn_3_60E90(void) {
-    return;
+extern u8 lbl_3_data_7E34[NUM_CHOOSABLE_CHARACTERS][4];
+
+BOOL fn_3_60E90(s32 index) {
+    s32 slot = index;
+    AnimationStruct_31EAC* state = &g_UnkAnimation_31EAC[index];
+    AnimationStruct* anim;
+    Fielder* fielder = &g_Fielders[index];
+    s32 clip;
+
+    if (g_d_GameSettings.minigamesEnabled) {
+        if (index == 0) {
+            slot = g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.minigamePlayerSelectedOrder];
+        } else {
+            slot = g_Minigame.players.fielderRosterIDs[index - 2];
+        }
+    }
+    anim = g_hugeAnimStruct.AnimationStructPtrs[slot];
+    clip = anim->animID;
+    if (state->unk51 != 9 && g_Ball.fielderWBallIndex != index) {
+        state->bodyCheckActive = 0;
+        return FALSE;
+    }
+    if (state->unk51 == 9) {
+        return TRUE;
+    }
+    if (state->bodyCheckActive != 0 && g_UnkThrowing_31ACC.unk10 == 0) {
+        if (state->unk51 == 8 && fielder->unk212 == 3) {
+            if (clip != 0x24) {
+                fn_3_90220(fielder->unk_0x17A, 10);
+            }
+            state->unk51 = 9;
+            AnimateCharacter(slot, 0x24, 0, 1, 0, 0, state->unk40, 0);
+            QueueCharacterAnimation(slot, 0x25, 0, 1, 0, state->unk40, 0);
+            fn_3_60804(index, 0);
+            return TRUE;
+        }
+        if (anim->unk68 <= 0) {
+            state->bodyCheckActive = 0;
+            state->unk51 = 0;
+            fn_3_60804(index, 0);
+            return FALSE;
+        }
+        return TRUE;
+    }
+    if (state->unk51 != 0 && state->unk51 != 4) {
+        if (state->unk51 == 8) {
+            if (lbl_3_data_7E34[anim->unk252][1] - g_FieldingLogic.bodyCheckStageCountdown < 0) {
+                goto inactive;
+            }
+            AnimateCharacter(slot, 0x23, 0, 1, 1, lbl_3_data_7E34[anim->unk252][0], state->unk40, -1);
+            state->bodyCheckActive = 1;
+        } else {
+            AnimateCharacter(slot, 0x21, 0, 1, 0, lbl_3_data_7E34[anim->unk252][0], state->unk40, -1);
+            state->bodyCheckActive = 1;
+        }
+        fn_3_60804(index, 0);
+        return TRUE;
+    }
+inactive:
+    state->bodyCheckActive = 0;
+    return FALSE;
 }
 
 // .text:0x00061148 size:0xE0 mapped:0x806A01DC

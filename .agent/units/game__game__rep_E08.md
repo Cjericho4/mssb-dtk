@@ -6,7 +6,7 @@ This dispatches the four runners’ animation tracks. A normal runner uses model
 
 In action state 8, stage 1, first action frame, game.rel .data+0x7760 has 54 rows of five bytes. The frame passed to `AnimateCharacter` is a signed halfword. Body checks (action codes 2 and 3) use clip 0x33. A forward slide to a non-home base uses 0x32. Both start at `row[2] - runner->actionFrames_countDown`. The remaining back/home case uses clip 0x34 and `row[4] - runner->actionFrames_countDown`.
 
-The original GYQE01 REL has DK (ID 2) [16,22,51,25,51], green Toad (29) and slot 30 [16,22,44,25,44], and Goomba (40) [16,22,49,25,49]. ID 38 has different forward and backward frames (40 and 52). Across 54 rows, 0/1/3 are fixed at 16/22/25. Independent readers `fn_3_7F494` and `fn_3_823B4` use 0/1 for action windows and 3 for recovery. Only 2 and 4 feed these animation frame offsets.
+The original GYQE01 REL has DK (ID 2) [16,22,51,25,51], Blue Toad (29) and Yellow Toad (30) [16,22,44,25,44], and Goomba (40) [16,22,49,25,49]. Petey (ID 38) has different forward and backward frames (40 and 52). Across 54 rows, 0/1/3 are fixed at 16/22/25. Independent readers `fn_3_7F494` and `fn_3_823B4` use 0/1 for action windows and 3 for recovery. Only 2 and 4 feed these animation frame offsets.
 
 Cloner origin/main `df297cf`, `tools/clonemaker/core/src/clone.rs`, copies other timing rows but omits 0x7760. A DK in slot 29 retains slide frames 44/44 instead of 51/51. Apply bytes 2 and 4 from the effective animation source in gameplay patch mode; preserve action-window/recovery bytes. Use ID 38 as a regression for independently selected offsets, as well as an ordinary DK clone. This describes the retail data and binary behavior; a cloned in-game slide has not been tested here.
 
@@ -23,3 +23,9 @@ The complete candidate reached one reversed pair of source registers on the comm
 ## fn_3_60A98
 
 This field boundary probe normalizes ground movement from the animation state to the fielder. For clips 0x1A and 0x1B, the probe distance is `0.01f * (game.rel .data+0x7F10[rawCharID] + 30) * charSizeMultipliers[rawCharID][0]`. Other clips use the fielder-class row at .data+0x476C. The Cloner already copies the 0x7F10 row from the body source. The model slot is remapped in minigames before its bone transforms are reset.
+
+## fn_3_60804 and fn_3_60E90
+
+The fielding animation handoff samples bone ID 4 in world space. When tracking ends, X/Z become the fielder’s new position. When tracking starts, a new sample can become the model position and the saved ground position. The model decides how persistent bone ID 4 maps to its loaded bone table.
+
+The fielding body-check clip start is game.rel .data+0x7E34[character ID][0] for clips 0x21 and 0x23. For state 8 the move starts only when row[1] is at least the fielding body-check countdown. Origin/main already copies these two bytes from the animation source. State 8 may then queue clips 0x24 and 0x25.
