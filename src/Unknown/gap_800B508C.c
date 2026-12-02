@@ -130,18 +130,22 @@ static inline void slerpAnimation(Quaternion* from, Quaternion* to, Quaternion* 
 
 // Evaluates one axis while preserving the authored Bezier polynomial association.
 static inline f32 bezierAnimationAxis(f32 from, f32 to, f32 outgoing, f32 incoming, f32 tripleTime, f32 inverseTime, f32 tripleSquare, f32 cube) {
-    return inverseTime * (tripleSquare * (incoming + to) + inverseTime * (inverseTime * from + tripleTime * (outgoing + from))) + cube * to;
+    f32 last = cube * to;
+    f32 first = inverseTime * from + tripleTime * (outgoing + from);
+    f32 second = tripleSquare * (incoming + to) + inverseTime * first;
+    return last + inverseTime * second;
 }
 
 // Samples cubic Bezier control offsets for a three-component animation channel.
 /* FAKEMATCH: volatile output preserves the retail stack scratch stores. */
 static inline void bezierAnimationVector(volatile f32* result, const f32* from, const f32* to, const f32* outgoing, const f32* incoming, f32 time) {
-    f32 square = time * time;
-    f32 tripleTime = 3.0f * time;
-    f32 cube = time * square;
-    f32 inverseTime = 1.0f - time;
-    f32 tripleSquare = 3.0f * square;
     s32 axis;
+    f32 tripleTime, cube, tripleSquare, inverseTime;
+    f32 square = time * time;
+    cube = time * square;
+    inverseTime = 1.0f - time;
+    tripleTime = 3.0f * time;
+    tripleSquare = 3.0f * square;
     for (axis = 0; axis < 3; axis++) {
         result[axis] = bezierAnimationAxis(from[axis], to[axis], outgoing[axis], incoming[axis], tripleTime, inverseTime, tripleSquare, cube);
     }
@@ -180,8 +184,7 @@ void Squad(Quaternion *q0, Quaternion *a, Quaternion *b, Quaternion *q1, Quatern
 
 #pragma dont_inline on
 // .text:0x800B560C size:0x79C
-// Decodes `count` quantized values (type: 0 u8, 1 s8, 2 u16, 3 s16, 4 f32) into floats, times `scale`.
-/* Float key values are already in model space. Only integer formats use the scale. */
+// Decodes unsigned and signed integer key samples with the supplied scale. Float samples pass through.
 void GetData(u8 type, void* src, f32* dst, u8 count, f32 scale) {
     u8 i;
     switch ((s32)type) {
