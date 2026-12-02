@@ -51,10 +51,10 @@ done:
     return ret;
 }
 
-extern Vec lbl_3_data_1F8;
-extern Vec lbl_3_data_204;
-extern Vec lbl_3_data_210;
-extern Vec lbl_3_data_21C;
+Vec lbl_3_data_1F8 = {0.0f, 1.0f, 0.0f};
+Vec lbl_3_data_204 = {0.0f, 0.0f, 0.0f};
+Vec lbl_3_data_210 = {0.0f, 1.0f, 0.0f};
+Vec lbl_3_data_21C = {0.0f, 0.0f, 0.0f};
 void makeLookAtMatrix(Mtx view, Vec* eye, Vec* up, Vec* target);
 
 typedef union CollisionAxisBits {
