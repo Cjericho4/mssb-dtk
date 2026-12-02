@@ -35,7 +35,7 @@ void fn_3_675B8(u16 arg0) {
 }
 
 // .text:0x00067620 size:0x298 mapped:0x806A66B4
-void fn_3_67620(void) {
+void fn_3_67620(s32 effect, u16 duration) {
     return;
 }
 
@@ -125,8 +125,119 @@ void fn_3_67EF0(void) {
 }
 
 // .text:0x000685F0 size:0x5C4 mapped:0x806A7684
+#include "game/substitution_state.h"
+#include "game/rep_3F60.h"
+
+extern f32 lbl_3_bss_16A8;
+
+static inline void stopBallTrail(void) {
+    lbl_3_common_bss_32724.flagCC = 0;
+    lbl_3_bss_16A8 = 0.0f;
+}
+
 void fn_3_685F0(void) {
-    return;
+    if (g_Minigame.GameMode_MiniGame == 4 || g_Minigame.GameMode_MiniGame == 5 ||
+        g_Minigame.GameMode_MiniGame == 6) {
+        return;
+    }
+    if (g_d_GameSettings.GameModeSelected == 2) {
+        if (g_GameLogic.secondaryGameMode == 10) {
+            stopBallTrail();
+            return;
+        }
+        if (g_Practice.tutorialState == 2) {
+            stopBallTrail();
+            return;
+        }
+        if (g_Practice._19F && (lbl_3_common_bss_34C90.field_0x1D2 == 7 ||
+            lbl_3_common_bss_34C90.field_0x1D2 == 9 || lbl_3_common_bss_34C90.field_0x1D2 == 11)) {
+            stopBallTrail();
+            return;
+        }
+    }
+    if (g_Ball.pitchHangtimeCounter == 1) {
+        if (g_Pitcher.starPitchType != 0) {
+            if (g_Pitcher.starPitchType == 5 || g_Pitcher.starPitchType == 6) {
+                fn_3_67620(5, 45);
+            } else if (g_Pitcher.starPitchType == 9 || g_Pitcher.starPitchType == 10) {
+                fn_3_67620(6, 120);
+            } else {
+                stopBallTrail();
+            }
+        } else if (g_Pitcher.starPitchType == 0 && g_Pitcher.ballHaloTrainInd_unused) {
+            fn_3_67620(10, 45);
+        } else {
+            if (g_Pitcher.ChargePitchType == 3) {
+                fn_3_67620(2, 45);
+            } else if (g_Pitcher.ChargePitchType != 0) {
+                fn_3_67620(1, 45);
+            } else {
+                fn_3_67620(1, 45);
+            }
+        }
+    } else if (g_Ball.pitchHangtimeCounter >= 1 && g_Ball.framesSinceHit <= 0) {
+        if (lbl_3_common_bss_32724.flagCC && g_Pitcher.pitcherActionState == 4) {
+            stopBallTrail();
+        }
+    } else if (g_Ball.framesSinceHit == 1) {
+        stopBallTrail();
+    } else if (g_Ball.framesSinceHit == 2) {
+        if (g_Minigame.GameMode_MiniGame == 1) {
+            if (g_Ball.bODQualifyingHitInd) {
+                fn_3_67620(3, 180);
+            } else {
+                stopBallTrail();
+            }
+        } else {
+            if (g_Ball.currentStarSwing) {
+                if (g_Ball.currentStarSwing == 5 || g_Ball.currentStarSwing == 6) {
+                    fn_3_67620(5, 90);
+                } else if (g_Ball.currentStarSwing == 9 || g_Ball.currentStarSwing == 10) {
+                    fn_3_67620(7, 180);
+                } else {
+                    stopBallTrail();
+                }
+            } else if (!g_Batter.captainStarSwingActivated && g_Batter.didNonCaptainStarSwingConnect) {
+                fn_3_67620(11, 90);
+            } else if (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy) {
+                fn_3_67620(4, 90);
+            } else {
+                fn_3_67620(3, 90);
+            }
+        }
+    } else if (g_Ball.framesSinceHit > 0) {
+        if (lbl_3_common_bss_32724.flagCC) {
+            if (g_GameLogic.gameStatus != 2) {
+                stopBallTrail();
+            }
+            if (g_Minigame.GameMode_MiniGame == 3) {
+                if (g_Minigame.barrelBatter_scoreCalculatedInd) {
+                    stopBallTrail();
+                }
+            } else if (!g_Ball.timeSinceBallPickedUp) {
+                stopBallTrail();
+            } else if (g_Ball.numFieldersWhoHandledBallDuringPlay == 1 && !g_Ball.numberOfThrowsDuringPlay) {
+                stopBallTrail();
+            } else if (0.0f == g_Ball.ballVelocity) {
+                stopBallTrail();
+            }
+        }
+        if (g_Ball.framesSinceThrowStarted == 1) {
+            if (g_FieldingLogic.chemistryThrowState) {
+                fn_3_168FA0(g_Ball.fielderBeingThrownTo, FALSE);
+                fn_3_168FA0(g_Ball.throwingFielder, FALSE);
+                fn_3_67620(8, 90);
+            } else if (g_Ball.IsAntichemistryThrow) {
+                fn_3_168FA0(g_Ball.fielderBeingThrownTo, TRUE);
+                fn_3_168FA0(g_Ball.throwingFielder, TRUE);
+                fn_3_67620(9, 90);
+            } else if (g_FieldingLogic._pad140[0]) {
+                fn_3_67620(2, 90);
+            } else if (g_FieldingLogic._pad13D || g_FieldingLogic.unk106 == 1) {
+                fn_3_67620(1, 90);
+            }
+        }
+    }
 }
 
 // .text:0x00068BB4 size:0x548 mapped:0x806A7C48
