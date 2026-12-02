@@ -15,3 +15,5 @@ The landing marker (`fn_3_692E0`) checks fielding preferences for the fielding t
 The complete trail drawing callback `fn_3_67C34` binds the texture selected during setup. With a texture it modulates vertex color and uses additive blending. With no texture it renders vertex color with ordinary alpha blending. The two GPU strips each provide separate positions, colors and UVs.
 
 The 492-byte trail-update candidate in `.agent/attempts/fn_3_67A48.patch` differs on three lines. Both remaining loads use the parent +0x1438; retail first takes the history subobject address at +0x1430 and reads +8. Per distinct point, this code samples the fielder action’s saved catch position when active, otherwise the ball position; draw jobs require two history entries.
+
+The complete effect dispatcher (`fn_3_685F0`) chooses modes 8 and 9 for favorable and adverse chemistry throws. It calls `fn_3_168FA0` for the target and then the throwing fielder. It assigns 90 frames to either throw effect. A separate path handles modes 10 and 11 for character-specific star trails.
