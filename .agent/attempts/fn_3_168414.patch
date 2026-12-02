@@ -1,0 +1,290 @@
+diff --git a/include/game/rep_3F60.h b/include/game/rep_3F60.h
+index 0bed6335..2cb0e72a 100644
+--- a/include/game/rep_3F60.h
++++ b/include/game/rep_3F60.h
+@@ -4,12 +4,13 @@
+ #include "mssbTypes.h"
+
+ struct AnimationStruct;
++struct ThrowEffectDraw;
+
+
+-void fn_3_168414(void);
++void fn_3_168414(struct ThrowEffectDraw* item);
+ void fn_3_168704(void);
+ void fn_3_16892C(struct AnimationStruct* anim, s16 arg1, f32 frame);
+-void fn_3_168A6C(void);
++void fn_3_168A6C(struct ThrowEffectDraw* item);
+ void fn_3_168CD8(struct AnimationStruct* anim, s16 arg1, f32 frame);
+ void fn_3_168DFC(void);
+ void fn_3_168FA0(s32 idx, BOOL flag);
+diff --git a/src/game/rep_3F60.c b/src/game/rep_3F60.c
+index 2d6c0831..13a668dd 100644
+--- a/src/game/rep_3F60.c
++++ b/src/game/rep_3F60.c
+@@ -8,7 +8,7 @@ typedef struct Rep3F60QueueObj {
+     /* 0x00 */ u8 _pad0[0x14];
+     /* 0x14 */ VecXYZ pos;
+     /* 0x20 */ f32 unk20;
+-    /* 0x24 */ s16 unk24;
++    /* 0x24 */ u16 unk24;
+     /* 0x26 */ s16 unk26;
+     /* 0x28 */ u8 unk28;
+     /* 0x29 */ u8 animIdx;
+@@ -22,14 +22,168 @@ extern u8 lbl_3_data_28914[0xA];
+ extern u16 lbl_3_data_2891E;
+ extern u16 lbl_3_data_28920;
+
++#include "C3/actor.h"
++#include "game/rep_1E08.h"
++
++typedef struct ThrowEffectDraw {
++    u32 sortKey;
++    void (*draw)(struct ThrowEffectDraw*);
++    VecXYZ pos;
++    f32 scale;
++    u32 frame;
++    u8 model;
++    u8 offset;
++    u8 clip;
++    u8 secondClip;
++} ThrowEffectDraw;
++
++typedef struct ThrowEffectData {
++    s32 heightOffset[54];
++    s32 settings[18];
++    ThrowEffectDraw draws[9][2];
++    u8 used[12];
++    u8 tracking[10];
++    u16 bone[3];
++} ThrowEffectData;
++
++extern ThrowEffectData lbl_3_data_285A8;
++
++typedef struct ThrowEffectClip {
++    u8 _pad00[0x20];
++    CommonBss32724Timer timer;
++    s32 animation;
++    u8 _pad44[0x5c - 0x44];
++} ThrowEffectClip;
++
++typedef struct ThrowEffectPose {
++    ActRelatedSub animation;
++    f32 time;
++    f32 blend;
++} ThrowEffectPose;
++
++extern const f32 lbl_3_rodata_3FB0, lbl_3_rodata_3FB4, lbl_3_rodata_3FB8, lbl_3_rodata_3FD0;
++s32 fn_8005268C(void);
++u32 fn_80024DB0(CommonBss32724Timer* timer);
++void fn_80024FA4(AnimLevel1** actor, s32 clip, CommonBss32724Timer* timer, s32 flags);
++void fn_800B4CA0(AnimLevel1* actor, f32 frame);
++void fn_800B4C04(AnimLevel1* actor, f32 scale);
++void fn_800BDA24(AnimLevel1** actor);
++void fn_800BDA94(AnimLevel1** actor, Mtx transform);
++
++static inline void effectTranslation(Mtx transform, s32 index) {
++    s32* offset = &lbl_3_data_28680[index * 3];
++    s32 x = offset[1], y = offset[2], z = offset[3];
++    PSMTXTrans(transform, (f32)x / 100000.0f, (f32)y / 100000.0f, (f32)z / 100000.0f);
++}
++
++static inline void startEffectPose(AnimLevel1** actor, ThrowEffectDraw* item, u32 frameOffset) {
++    ThrowEffectPose* pose = (ThrowEffectPose*)actor;
++    (*actor)->unk99 = 1;
++    ACTSetAnimation((GameActor*)*actor, (ANIMBank*)pose->animation.unk38_s32, NULL,
++        *(u16*)&pose->animation.unk42, lbl_3_rodata_3FB4, pose->blend);
++    fn_800B4CA0(*actor, (f32)(item->frame + frameOffset));
++    fn_800B4C04(*actor, lbl_3_rodata_3FB8);
++    fn_800BDA24(actor);
++}
++
+ // .text:0x00168414 size:0x2F0 mapped:0x807A74A8
+-void fn_3_168414(void) {
+-    return;
++void fn_3_168414(ThrowEffectDraw* item) {
++    ActBone* bone;
++    Mtx transform, inverse;
++    s32 animations[2];
++    CommonBss32724Timer* timers[2];
++    s32 i;
++    AnimLevel1** actor;
++    MtxPtr view;
++    s32 first = item->clip * 0x5c;
++    u8 model = item->model;
++    s32 second = item->secondClip * 0x5c;
++    u32 base = (u32)&lbl_3_common_bss_35154;
++    u8* animIds = (u8*)&lbl_3_common_bss_35154.unk40;
++    animations[0] = *(s32*)(animIds + first);
++    animations[1] = *(s32*)(animIds + second);
++    {
++        u8* firstSlot = (u8*)(base + first);
++        u8* secondSlot = (u8*)(base + second);
++        timers[0] = (CommonBss32724Timer*)(firstSlot + 0x20);
++        timers[1] = (CommonBss32724Timer*)(secondSlot + 0x20);
++    }
++    actor = &lbl_3_common_bss_35154.unk10[model].unk34;
++    view = fn_80052734(fn_8005268C())->viewMtx;
++    effectTranslation(transform, item->offset);
++    PSMTXScaleApply(transform, transform, item->scale, item->scale, item->scale);
++    PSMTXTransApply(transform, transform, item->pos.x, item->pos.y, item->pos.z);
++    PSMTXConcat(view, transform, transform);
++    for (i = 0; i < 2; i++) {
++        CommonBss32724Timer* timer = timers[i];
++        timer->unk0 = lbl_3_rodata_3FB4;
++        timer->unkC = 0;
++        timer->unk4 = item->frame;
++        fn_80024DB0(timer);
++        fn_80024FA4(actor, animations[i], timers[i], -1);
++    }
++    startEffectPose(actor, item, 15);
++    for (i = 0; i < ((GameActor*)*actor)->totalBones; i++) {
++        switch (i) {
++        case 1: case 2: case 3: case 4: {
++            bone = ((GameActor*)*actor)->boneArray[i];
++            PSMTXConcat(view, bone->forwardMtx, inverse);
++            PSMTXInverse(inverse, inverse);
++            inverse[0][3] = inverse[1][3] = inverse[2][3] = lbl_3_rodata_3FB4;
++            PSMTXConcat(bone->forwardMtx, inverse, bone->forwardMtx);
++            break;
++        }
++        }
++    }
++    (*actor)->animFlags = 0xff;
++    fn_800BDA94(actor, transform);
+ }
+
+ // .text:0x00168704 size:0x228 mapped:0x807A7798
+ void fn_3_168704(void) {
+-    return;
++    Rep3F60QueueObj* q = (Rep3F60QueueObj*)lbl_803CC1B8;
++    ThrowEffectData* data = &lbl_3_data_285A8;
++    ThrowEffectDraw* item;
++    AnimationStruct* anim;
++
++    u8* used = (u8*)((u32)data + 0x360);
++    u8* tracking = (u8*)((u32)data + 0x36c);
++    ThrowEffectDraw (*draws)[2] = (ThrowEffectDraw(*)[2])((u32)data + 0x120);
++    s32 idx;
++
++    if (g_d_GameSettings._55 || lbl_3_common_bss_35154.unk_479) {
++        fn_800B0A14_removeQueue();
++        return;
++    }
++    if (used[q->animIdx]) {
++        if (lbl_80366158._28) {
++            tracking[q->animIdx] &= ~1;
++        }
++        fn_800B0A14_removeQueue();
++        return;
++    }
++    if (!(tracking[q->animIdx] & 2)) {
++        tracking[q->animIdx] &= ~1;
++        fn_800B0A14_removeQueue();
++        return;
++    }
++    used[q->animIdx] = 1;
++    idx = q->animIdx;
++    item = &draws[idx][lbl_803CBBC0];
++    item->draw = fn_3_168414;
++    anim = g_hugeAnimStruct.AnimationStructPtrs[idx];
++    item->frame = q->unk24;
++    getAnimRelatedCoordinates(q->animIdx, data->bone[2], &item->pos);
++    item->pos.y += data->heightOffset[(s8)anim->unk252] / 100000.0f;
++    item->scale = data->settings[13] / 100000.0f;
++    item->model = q->unk28;
++    item->clip = q->unk2B;
++    item->secondClip = q->unk2C;
++    item->offset = q->unk2A;
++    if (!lbl_80366158._28)
++        q->unk24++;
++    fn_800A7D4C(0, (BdcArrayElement*)item);
++    q->unk24 %= 60;
+ }
+
+ // .text:0x0016892C size:0x140 mapped:0x807A79C0
+@@ -55,8 +209,39 @@ void fn_3_16892C(AnimationStruct* anim, s16 arg1, f32 frame) {
+ }
+
+ // .text:0x00168A6C size:0x26C mapped:0x807A7B00
+-void fn_3_168A6C(void) {
+-    return;
++void fn_3_168A6C(ThrowEffectDraw* item) {
++    Mtx transform, inverse;
++    s32 animation;
++    CommonBss32724Timer* timer;
++    AnimLevel1** actor;
++    MtxPtr view;
++    u8 model = item->model;
++    u32 offset = item->clip * 0x5c;
++    u32 base = (u32)&lbl_3_common_bss_35154;
++    {
++        CommonBss_35154* slot = (CommonBss_35154*)(base + offset);
++        animation = slot->unk40;
++        timer = &slot->timer20;
++    }
++    actor = &lbl_3_common_bss_35154.unk10[model].unk34;
++    view = fn_80052734(fn_8005268C())->viewMtx;
++    effectTranslation(transform, item->offset);
++    PSMTXInverse(view, inverse);
++    inverse[0][3] = inverse[1][3] = inverse[2][3] = lbl_3_rodata_3FB4;
++    PSMTXConcat(inverse, transform, transform);
++    PSMTXScaleApply(transform, transform, item->scale, item->scale, item->scale);
++    PSMTXRotRad(inverse, 'Y', lbl_3_rodata_3FD0);
++    PSMTXConcat(inverse, transform, transform);
++    PSMTXTransApply(transform, transform, item->pos.x, item->pos.y, item->pos.z);
++    PSMTXConcat(view, transform, transform);
++    timer->unk0 = lbl_3_rodata_3FB4;
++    timer->unkC = 0;
++    timer->unk4 = item->frame;
++    fn_80024DB0(timer);
++    fn_80024FA4(actor, animation, timer, -1);
++    startEffectPose(actor, item, 0);
++    (*actor)->animFlags = 0xff;
++    fn_800BDA94(actor, transform);
+ }
+
+ // .text:0x00168CD8 size:0x124 mapped:0x807A7D6C
+@@ -78,7 +263,41 @@ void fn_3_168CD8(AnimationStruct* anim, s16 arg1, f32 frame) {
+
+ // .text:0x00168DFC size:0x1A4 mapped:0x807A7E90
+ void fn_3_168DFC(void) {
+-    return;
++    Rep3F60QueueObj* q = (Rep3F60QueueObj*)lbl_803CC1B8;
++    ThrowEffectData* data = &lbl_3_data_285A8;
++    ThrowEffectDraw* item;
++    AnimationStruct* anim;
++
++    u8* used = (u8*)((u32)data + 0x360);
++    ThrowEffectDraw (*draws)[2] = (ThrowEffectDraw(*)[2])((u32)data + 0x120);
++    s32 idx;
++
++    if (g_d_GameSettings._55 || lbl_3_common_bss_35154.unk_479) {
++        fn_800B0A14_removeQueue();
++        return;
++    }
++    if (used[q->animIdx]) {
++        fn_800B0A14_removeQueue();
++        return;
++    }
++    used[q->animIdx] = 1;
++    idx = q->animIdx;
++    item = &draws[idx][lbl_803CBBC0];
++    item->draw = fn_3_168A6C;
++    anim = g_hugeAnimStruct.AnimationStructPtrs[idx];
++    item->frame = q->unk24;
++    item->pos.x = q->pos.x;
++    item->pos.y = q->pos.y + data->heightOffset[(s8)anim->unk252] / 100000.0f;
++    item->pos.z = q->pos.z;
++    item->scale = q->unk20;
++    item->model = q->unk28;
++    item->clip = q->unk2B;
++    item->offset = q->unk2A;
++    if (!lbl_80366158._28)
++        q->unk24++;
++    fn_800A7D4C(0, (BdcArrayElement*)item);
++    if (q->unk24 >= ((ThrowEffectClip*)&lbl_3_common_bss_35154)[q->unk2B].timer.unk18)
++        fn_800B0A14_removeQueue();
+ }
+
+ // .text:0x00168FA0 size:0x120 mapped:0x807A8034
