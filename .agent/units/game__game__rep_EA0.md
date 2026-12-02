@@ -13,3 +13,5 @@ The full typed 664-byte setup is in `.agent/attempts/fn_3_67620.patch`. It repro
 The landing marker (`fn_3_692E0`) checks fielding preferences for the fielding team. Practice can enable the ordinary marker directly. The marker hides on dead balls, low hits, garlic effects and certain star swings. Its size depends on the estimated frames until landing. These conditions do not use a per-character ID.
 
 The complete trail drawing callback `fn_3_67C34` binds the texture selected during setup. With a texture it modulates vertex color and uses additive blending. With no texture it renders vertex color with ordinary alpha blending. The two GPU strips each provide separate positions, colors and UVs.
+
+The 492-byte trail-update candidate in `.agent/attempts/fn_3_67A48.patch` differs on three lines. Both remaining loads use the parent +0x1438; retail first takes the history subobject address at +0x1430 and reads +8. Per distinct point, this code samples the fielder action’s saved catch position when active, otherwise the ball position; draw jobs require two history entries.
