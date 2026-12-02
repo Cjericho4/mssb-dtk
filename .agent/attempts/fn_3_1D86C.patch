@@ -1,0 +1,94 @@
+diff --git a/src/game/gap_1D86C.c b/src/game/gap_1D86C.c
+index 596ec3dc..93e7e7fd 100644
+--- a/src/game/gap_1D86C.c
++++ b/src/game/gap_1D86C.c
+@@ -1,11 +1,89 @@
+ #include "game/gap_1D86C.h"
++#include "game/gap_6D4A0.h"
++#include "game/rep_1838.h"
+ #include "game/gap_9CD90.h"
+ #include "game/gap_AC9F8.h"
+ #include "game/UnknownHomes_Game.h"
+ 
++extern s16 lbl_3_data_5EDC[];
++
+ // .text:0x0001D86C size:0x2F0 mapped:0x8065C900
+ BOOL fn_3_1D86C(void) {
++    struct Candidate {
++        s32 slot;
++        BOOL otherClass;
++    } candidates[PLAYERS_PER_TEAM];
++    struct Candidate* first;
++    struct Candidate* next;
++    s32 count;
++    s32 team = g_GameLogic.teamFielding;
++    s32 current = lbl_3_common_bss_34C90.battingOrder[team][0][0].cur;
++    s32 replacement, position;
++    s32 preferred, pick, i, currentClass;
++
++    if (fn_3_6D564(team, current, 0) >= lbl_3_data_5EDC[3]) {
++        return FALSE;
++    }
++    first = candidates;
++    i = 0;
++    next = first;
++    count = 0;
++    for (; i < PLAYERS_PER_TEAM; i++) {
++        if (fn_3_6D564(g_GameLogic.teamFielding, i, 0) >= lbl_3_data_5EDC[3]) {
++            next->slot = i;
++            next++;
++            count++;
++        }
++    }
++    if (count == 0) {
++        return FALSE;
++    }
++    currentClass = inMemRoster[team][current].stats.CharacterClass;
++    preferred = 0;
++    next = first;
++    for (i = 0; i < count; i++, next++) {
++        next->otherClass = FALSE;
++        if (currentClass != inMemRoster[team][next->slot].stats.CharacterClass) {
++            next->otherClass = TRUE;
++            preferred++;
++        }
++    }
++    if (preferred != 0) {
++        pick = fn_3_9EE24(preferred);
++        for (i = 0; i < count; i++, first++) {
++            if (first->otherClass) {
++                if (pick == 0) {
++                    replacement = candidates[i].slot;
++                    goto apply;
++                }
++                pick--;
++            }
++        }
++    }
++    pick = fn_3_9EE24(count);
++    for (i = 0; i < count; i++) {
++        if (pick == 0) {
++            replacement = candidates[i].slot;
++            goto apply;
++        }
++        pick--;
++    }
+     return FALSE;
++
++apply:
++    for (i = 1; i <= PLAYERS_PER_TEAM; i++) {
++        if (replacement == lbl_3_common_bss_34C90.battingOrder[team][i][0].cur) {
++            position = lbl_3_common_bss_34C90.battingOrder[team][i][1].cur;
++            lbl_3_common_bss_34C90.battingOrder[team][i][1].orig = 0;
++            lbl_3_common_bss_34C90.battingOrder[team][0][0].orig = replacement;
++        }
++    }
++    for (i = 1; i <= PLAYERS_PER_TEAM; i++) {
++        if (current == lbl_3_common_bss_34C90.battingOrder[team][i][0].cur) {
++            lbl_3_common_bss_34C90.battingOrder[team][i][1].orig = position;
++        }
++    }
++    return TRUE;
+ }
+ 
+ // .text:0x0001DB5C size:0xD4 mapped:0x8065CBF0
