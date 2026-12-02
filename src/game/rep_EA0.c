@@ -1,6 +1,7 @@
 #include "game/rep_EA0.h"
 #include "header_rep_data.h"
 #include "game/rep_720.h"
+void fn_8001D148(s32 index, f32 x, f32 y, f32 z);
 
 // .text:0x0006750C size:0xAC mapped:0x806A65A0
 void fn_3_6750C(Elem6750C* elems) {
@@ -139,8 +140,47 @@ void fn_3_692E0(void) {
 }
 
 // .text:0x000695F8 size:0x1D4 mapped:0x806A868C
-void fn_3_695F8(void) {
-    return;
+extern f32 lbl_3_data_6830[2];
+extern f32 lbl_3_rodata_F24;
+
+void fn_3_695F8(BOOL show) {
+    StadiumObjEntry* objects = g_hugeAnimStruct.starAnimRelated;
+    s32 collision;
+
+    objects[1].visible = 0;
+    objects[1].pos.x = g_Ball.AtBat_Contact_BallPos.x;
+    objects[1].pos.y = -g_Ball.physicsSubstruct.twoFrameLookback[1] - 0.04f;
+    objects[1].pos.z = g_Ball.AtBat_Contact_BallPos.z;
+    if (g_Ball.warioWaluGarlicIsActive) {
+        if (g_Ball.framesSinceHit & 1) {
+            objects[1].pos.x = g_Ball.warioStarHitCoords[2].x;
+            objects[1].pos.z = g_Ball.warioStarHitCoords[2].z;
+        }
+    } else if (g_Pitcher.warioWaluStarAnimationStage == 1 && (g_Pitcher.pitchTotalTimeCounter & 1)) {
+        objects[1].pos.x = g_Pitcher.ballCurrentPosition.x + g_Pitcher.pitchX_parabolicAdjustment -
+                           g_Pitcher.starPitchPositionAdjustment.x;
+    }
+    if (g_Ball.fielderActionOccuring) {
+        objects[1].pos.x = g_Ball.fielderActionCatchCoords.x;
+        objects[1].pos.y = -g_Ball.fielderActionCatchCoords.y;
+        objects[1].pos.z = g_Ball.fielderActionCatchCoords.z;
+    }
+    if (g_Ball.hitNoteBlockInd) {
+        objects[1].pos.x = lbl_3_common_bss_350E4[0].ballPos.x;
+        objects[1].pos.z = lbl_3_common_bss_350E4[0].ballPos.z;
+    }
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        fn_8001D148(1, lbl_3_data_6830[1], lbl_3_rodata_F24, lbl_3_data_6830[1]);
+    } else {
+        fn_8001D148(1, lbl_3_data_6830[0], lbl_3_rodata_F24, lbl_3_data_6830[0]);
+    }
+    if (show) {
+        collision = g_Ball.collisionCode & 0x7f;
+        if (collision == 1 || collision == 6 || (u32)(collision - 9) <= 1 ||
+            (collision >= 0x70 && collision < 0x79)) {
+            objects[1].visible = 1;
+        }
+    }
 }
 
 // .text:0x000697CC size:0x994 mapped:0x806A8860
