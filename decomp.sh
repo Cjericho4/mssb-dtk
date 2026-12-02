@@ -14,8 +14,7 @@ fi
 FUNC=$1
 
 if [ $M2C -eq 1 ]; then
-    python3 tools/m2c_helper.py "$FUNC"
-    exit 0
+    exec python3 tools/m2c_helper.py "$FUNC"
 fi
 
 # Run the helper to find the source and ASM

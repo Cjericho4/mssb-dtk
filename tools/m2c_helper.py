@@ -4,6 +4,7 @@ import os
 import sys
 import subprocess
 import argparse
+import re
 import tempfile
 from pathlib import Path
 
@@ -14,12 +15,40 @@ sys.path.append(str(script_dir))
 
 import decomp_helper
 import decompctx
+from normalize_cror import normalize_cror
+from m2c_switches import load_tables, prepare_switch_packet
+
+def m2c_entrypoint(checkout):
+    """Use the local installation or the primary worktree's copy of the pinned gitlink."""
+    tool = Path("tools/m2c_repo")
+    local = checkout / tool / "m2c.py"
+    if local.is_file():
+        return local
+
+    def git(cwd, *args):
+        result = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True)
+        return result.stdout if result.returncode == 0 else b""
+
+    worktrees = git(checkout, "worktree", "list", "--porcelain", "-z")
+    primary = worktrees.split(b"\0", 1)[0]
+    entry = git(checkout, "ls-tree", "HEAD", "--", tool.as_posix()).split()
+    if primary.startswith(b"worktree ") and entry[:2] == [b"160000", b"commit"]:
+        shared = Path(os.fsdecode(primary[len(b"worktree "):])) / tool
+        if (shared / "m2c.py").is_file() and git(shared, "rev-parse", "HEAD").strip() == entry[2]:
+            return shared / "m2c.py"
+    raise RuntimeError("m2c is unavailable at the pinned revision. Run tools/setup_dev_tools.sh in the primary worktree.")
+
 
 def main():
     parser = argparse.ArgumentParser(description='m2c Decompilation Wrapper')
     parser.add_argument('function', help='Function name to decompile')
     parser.add_argument('--target', default='ppc-mwcc-c', help='m2c target (default: ppc-mwcc-c)')
     args = parser.parse_args()
+
+    try:
+        m2c = m2c_entrypoint(root_dir)
+    except RuntimeError as error:
+        parser.exit(1, f"{error}\n")
 
     # 1. Find the assembly for the function using decomp_helper logic
     config_base = root_dir / "config/GYQE01"
@@ -86,6 +115,20 @@ def main():
     if not asm_content:
         print(f"Error: Could not extract ASM for {args.function}", file=sys.stderr)
         sys.exit(1)
+
+    if args.target == "ppc-mwcc-c" and re.search(r"\bbctr\s*$", asm_content, re.M):
+        # Require an explicit configured function size before materializing switch targets.
+        symbols_path = config_base / module / "symbols.txt"
+        definition = re.search(
+            r"^" + re.escape(args.function) + r"\s*=.*\btype:function\s+size:(0x[\da-fA-F]+)\b",
+            symbols_path.read_text(), re.M,
+        )
+        if definition:
+            build = root_dir / "build/GYQE01"
+            tables = load_tables(build, module or "main")
+            packet = prepare_switch_packet(asm_content, args.function, addr, int(definition[1], 16), tables)
+            if packet:
+                asm_content = packet[0]
 
     # 3. Generate context using decompctx
     with tempfile.NamedTemporaryFile(mode='w', suffix='.c', delete=False) as ctx_file:
@@ -163,13 +206,14 @@ def main():
 
         # 4. Run m2c
         with tempfile.NamedTemporaryFile(mode='w', suffix='.s', delete=False) as asm_temp:
-            asm_temp.write(asm_content)
+            asm_temp.write(normalize_cror(asm_content) if args.target == "ppc-mwcc-c" else asm_content)
             asm_temp_path = asm_temp.name
 
         try:
             cmd = [
-                "python3",
-                str(root_dir / "tools/m2c_repo/m2c.py"),
+                sys.executable,
+                str(m2c),
+                "--no-cache",  # The context path is unique to this invocation.
                 "--target", args.target,
                 "--context", ctx_path,
                 "--function", args.function,
