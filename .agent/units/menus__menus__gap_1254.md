@@ -11,3 +11,5 @@
 - `fn_2_EAE0` advances a taken grid selection and skips the other side's pick. Its controller loop has an unconditional back edge in the retail assembly. Remaining differences include controller addressing and the register-save prologue.
 
 - fn_2_61A0 finalizes the two nine-slot lineups before changing scenes. Its draft differs at the zero used for the slot flags. fn_2_110B0 dispatches nine roster screens. Its draft differs at the signed lookup for the Challenge opponent and its local jump-table label. fn_2_11340 handles controller eligibility, random stadium selection, and the stadium confirmation sound. Its draft differs mostly in registers through input decoding.
+
+`fn_2_61A0` gates the lineup menu transition on input readiness, then resets both nine-slot human-pick arrays before changing screens. Its calls to the four-byte DOL stub `fn_80021AC0` pass the side and non-captain slot (1–8). A fresh inner loop index reproduces the separate zero and compare in the final cleanup loop.
