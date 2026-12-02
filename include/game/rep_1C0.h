@@ -7,6 +7,9 @@
 
 typedef struct FanObject FanObject;
 /* Per-view draw callback, called with the view matrix. */
+struct Rep1C0SceneModel;
+void fn_3_3638(struct Rep1C0SceneModel* model);
+
 typedef void (*ViewDrawCallback)(Mtx viewMtx, s32 arg1, s32 arg2);
 
 /* Table of self-relative offsets that are converted to pointers in place. */
