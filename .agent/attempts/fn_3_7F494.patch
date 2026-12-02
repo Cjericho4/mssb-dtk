@@ -1,0 +1,163 @@
+--- a/src/game/rep_13B8.c
++++ b/src/game/rep_13B8.c
+@@ -1,4 +1,7 @@
+ #include "game/rep_13B8.h"
++#include "game/rep_720.h"
++#include "game/m_sound.h"
++#include "game/gap_167CC4.h"
+ #include "stl/math.h"
+ #include "game/gap_1658F0.h"
+ #include "game/rep_AC8.h"
+@@ -11,6 +14,8 @@
+ #include "game/gap_5985C.h"
+ #include "game/gap_106DFC.h"
+ #include "game/rep_1188.h"
++
++void fn_3_161588(s32 event, s16 rosterID);
+ 
+ extern f32 lbl_3_rodata_1498;
+ 
+@@ -311,10 +316,115 @@
+ }
+ 
+ // .text:0x0007F494 size:0x530 mapped:0x806BE528
++extern s16 lbl_3_data_4C54[12];
++extern f32 lbl_3_data_4C44[4];
+ extern u8 lbl_3_data_7760[][5];
++extern u8 lbl_3_data_4BA8[5][5];
+ 
+ s32 fn_3_7F494(s32 runnerIdx) {
+-    return 0;
++    InMemRunnerType* r = &g_Runners[runnerIdx];
++    BOOL bodyCheckWindow = FALSE;
++    s32 frames, offset, chance;
++    Fielder* defender;
++    s32 runnerWeight, defenderWeight;
++
++    if (g_GameLogic.secondaryGameMode == 6) {
++        return FALSE;
++    }
++    if (r->runnerOnFieldOrOutOrScored != 1 && r->runnerOnFieldOrOutOrScored != 2) {
++        return FALSE;
++    }
++    if (r->baseStandingOn >= 0) {
++        return FALSE;
++    }
++    if (!((r->runningDirectionCode == 1 && r->percentRanPerFrame_slideAdj > 0.0f) ||
++          (r->runningDirectionCode == 3 && r->percentRanPerFrame_slideAdj < 0.0f))) {
++        return FALSE;
++    }
++    if (r->actionCode != 0) {
++        return TRUE;
++    }
++    if (r->baseRoundingState == 2) {
++        return FALSE;
++    }
++    if (r->nextBase == 1) {
++        return FALSE;
++    }
++    if (r->runningDirectionCode == 3) {
++        if (r->tagUpInd == 2 && r->currentBase != r->startingBase_baseAchieved) {
++            return FALSE;
++        }
++        if (r->forceOutCd == 1 && g_Ball.AtBat_ContactResult != 0) {
++            return FALSE;
++        }
++    }
++    frames = (s32)(r->runningDirectionCode == 1 ? r->percentTowardsNextBase_slideAdj / r->percentRanPerFrame_slideAdj :
++                   r->percentFromCurrentBase_slideAdj / -r->percentRanPerFrame_slideAdj) + 1;
++    if (g_Ball.ballState == 2) {
++        if (g_FieldingLogic.unkC4 == r->baseRunningTowards) {
++            offset = g_Ball.framesUntilThrowReachesDest + 6 - frames;
++            if (offset >= lbl_3_data_4C54[1] && offset <= lbl_3_data_4C54[2]) {
++                bodyCheckWindow = TRUE;
++            }
++        }
++    } else if (g_Ball.ballState == 1) {
++        offset = 6 - g_Ball.timeSinceBallPickedUp - frames;
++        if (offset >= lbl_3_data_4C54[1] && offset <= lbl_3_data_4C54[2]) {
++            bodyCheckWindow = TRUE;
++        }
++    }
++    if (frames < lbl_3_data_7760[r->charID][0] || frames > lbl_3_data_7760[r->charID][1]) {
++        return FALSE;
++    }
++    r->actionCode = 1;
++    r->actionFrames_countUp = 0;
++    r->actionFrames_countDown = frames;
++    r->actionStage = 1;
++    if (r->runningDirectionCode == 1) {
++        r->actionInForwardDirectionInd = 1;
++        if (bodyCheckWindow && r->forceOutCd == 0 && r->mashPercent >= lbl_3_data_4C44[0] &&
++            checkFieldingStat(g_GameLogic.teamBatting, r->rosterID, FIELDING_ABILITY_BODY_CHECK) &&
++            g_FieldingLogic.unk101[r->baseRunningTowards] != 0 &&
++            ((g_Ball.fielderWBallIndex >= 0 && g_Ball.fielderWBallIndex == g_FieldingLogic.unkD0[r->baseRunningTowards] &&
++              g_Ball.timeSinceBallPickedUp <= 9) ||
++             (g_FieldingLogic.unkC4 == r->baseRunningTowards && g_Ball.framesUntilThrowReachesDest < 15))) {
++            defender = &g_Fielders[g_FieldingLogic.unkD0[r->baseRunningTowards]];
++            runnerWeight = r->weight;
++            defenderWeight = defender->unk1C9;
++            chance = lbl_3_data_4BA8[runnerWeight][defenderWeight];
++            defender->unk211 = 1;
++            defender->_pad214 = r->baseRunningTowards;
++            if (RandomInt_Game(100) < chance) {
++                r->actionCode = 2;
++                if (!g_d_GameSettings.exhibitionMatchInd && lbl_3_common_bss_37400.playerIndex == g_GameLogic.teamBatting) {
++                    fn_3_161588(12, r->rosterID);
++                }
++            } else {
++                r->actionCode = 3;
++                if (g_GameLogic._13E[g_GameLogic.teamBatting] == 0) {
++                    fn_3_6C854(g_GameLogic.teamBatting, 2);
++                }
++            }
++            fn_3_1682AC(g_hugeAnimStruct.AnimationStructPtrs[runnerIdx + 9], 12);
++            fn_3_90220(r->charID, 0xA);
++            playSoundEffect(0x19C);
++            fn_3_1AE44(4, 0, lbl_3_data_4444[r->baseRunningTowards].x, 0.0f, lbl_3_data_4444[r->baseRunningTowards].z);
++        }
++    } else {
++        r->actionInForwardDirectionInd = 0;
++    }
++    if (r->forceOutCd == 1 && r->baseRunningTowards != r->startingBase_baseAchieved) {
++        r->forceOutType_unsed = 1;
++    }
++    if (r->tagUpInd == 2 && r->baseRunningTowards == r->startingBase_baseAchieved) {
++        r->forceOutType_unsed = 2;
++    }
++    if (g_Pitcher.strikeOutOrWalk == 2 &&
++        (r->furthestBaseForcedToGoToOnWalk > r->currentBase ||
++         (r->forcedToAdvanceInd != 0 && r->currentBase == r->startingBase_baseAchieved))) {
++        r->forceOutType_unsed = 3;
++    }
++    return TRUE;
+ }
+ 
+ // .text:0x0007F9C4 size:0xB4 mapped:0x806BEA58
+@@ -343,8 +453,6 @@
+ s32 fn_3_7FA78(s32 idx) {
+     return 0;
+ }
+-
+-extern s16 lbl_3_data_4C54[12];
+ 
+ // .text:0x0007FD90 size:0x118 mapped:0x806BEE24
+ void fn_3_7FD90(s32 idx) {
+@@ -1240,8 +1348,6 @@
+     return;
+ }
+ 
+-void fn_3_161588(s32 event, s16 rosterID);
+-
+ // .text:0x000870AC size:0x110 mapped:0x806C6140
+ void fn_3_870AC(void) {
+     InMemRunnerType* r;
+@@ -1263,8 +1369,6 @@
+         }
+     }
+ }
+-
+-extern f32 lbl_3_data_4C44[4];
+ 
+ // .text:0x000871BC size:0x110 mapped:0x806C6250
+ void fn_3_871BC(void) {

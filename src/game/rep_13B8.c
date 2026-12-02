@@ -311,6 +311,8 @@ overrun:
 }
 
 // .text:0x0007F494 size:0x530 mapped:0x806BE528
+extern u8 lbl_3_data_7760[][5];
+
 s32 fn_3_7F494(s32 runnerIdx) {
     return 0;
 }
@@ -446,6 +448,26 @@ void fn_3_80028(s32 idx) {
 
 extern VecXYZ lbl_3_data_4B58[4];
 
+/* Retail inlines the base reset in several running states. The standalone copy
+ * has different register allocation when it calls an inline wrapper. */
+static inline void setRunnerAtBase(s32 runner, s32 base) {
+    InMemRunnerType* r = &g_Runners[runner];
+    s32 next = (base + 1) & 3;
+
+    if (g_GameLogic.secondaryGameMode == 6) {
+        r->runningAngle = lbl_3_data_4B58[base].z;
+        r->percentTowardsNextBase = 0.0f;
+    } else {
+        r->percentTowardsNextBase = r->slidingAdjustment_backwards;
+    }
+    r->fractionalBasesRan = r->percentTowardsNextBase + base;
+    r->baseStandingOn = base;
+    r->currentBaseCoordinates.x = lbl_3_data_4A34[base].x;
+    r->currentBaseCoordinates.z = lbl_3_data_4A34[base].z;
+    r->nextBaseCoordinates.x = lbl_3_data_4A34[next].x;
+    r->nextBaseCoordinates.z = lbl_3_data_4A34[next].z;
+}
+
 // .text:0x000810C4 size:0xCC mapped:0x806C0158
 void fn_3_810C4(s32 runner, s32 base) {
     InMemRunnerType* r = &g_Runners[runner];
@@ -471,7 +493,6 @@ void fn_3_81190(s32 idx) {
 }
 
 // .text:0x00081AB8 size:0x34 mapped:0x806C0B4C
-
 
 void fn_3_81AB8(s32 index) {
     /* Anchoring r4: The compiler generates mulli and add to calculate the array 
@@ -513,18 +534,189 @@ void fn_3_81AEC(s32 idx) {
 }
 
 // .text:0x00081BC8 size:0x2E4 mapped:0x806C0C5C
-void fn_3_81BC8(void) {
-    return;
+extern f32 lbl_3_data_4B44;
+extern s16 lbl_3_data_4B48[2];
+
+BOOL fn_3_81BC8(s32 idx) {
+    InMemRunnerType* r = &g_Runners[idx];
+
+    f32 fraction;
+
+    if (r->runningDirectionDesired == 1) {
+        r->nextDirectionBeingProcessed = 1;
+        r->overrunBaseStage = 0;
+        return FALSE;
+    }
+    if (r->overrunBaseStage == 1) {
+        r->overrunBaseStage = 2;
+        r->overrunBaseFrames_countUp = 0;
+        r->overrunBaseFrames_countDown = lbl_3_data_4B48[0];
+        r->runningDirectionCode = 5;
+        fraction = (f32)((r->overrunBaseFrames_countDown + 1) * (r->overrunBaseFrames_countDown / 2));
+        fraction = lbl_3_data_4B44 / fraction;
+        r->overrun1B_someDistConst_proportionPerFrame = fraction;
+    }
+    if (r->overrunBaseStage == 2) {
+        r->overrunBaseFrames_countUp++;
+        r->overrunBaseFrames_countDown--;
+        if (r->overrunBaseFrames_countDown < 0) {
+            r->overrunBaseStage = 3;
+            r->overrunBaseFrames_countUp = 0;
+            r->overrunBaseFrames_countDown = lbl_3_data_4B48[1];
+            r->overrun1B_someDistConst_proportionPerFrame =
+                (r->slidingAdjustment_backwards - r->percentTowardsNextBase) / r->overrunBaseFrames_countDown;
+        } else {
+            r->percentRanPerFrame_slideAdj = r->overrun1B_someDistConst_proportionPerFrame * r->overrunBaseFrames_countDown;
+        }
+    }
+    if (r->overrunBaseStage == 3) {
+        r->overrunBaseFrames_countUp++;
+        r->overrunBaseFrames_countDown--;
+        if (r->overrunBaseFrames_countDown < 0) {
+            r->overrunBaseStage = 0;
+            r->runningDirectionCode = 2;
+            r->nextDirectionBeingProcessed = 2;
+            r->groundVelocity[0] = 0.0f;
+            r->percentRanPerFrame_slideAdj = 0.0f;
+            r->roundingStrengthPercent = 0.0f;
+            setRunnerAtBase(idx, r->currentBase);
+        } else {
+            r->percentRanPerFrame_slideAdj = r->overrun1B_someDistConst_proportionPerFrame;
+            r->offsetFromNormalRunningPathInd = 0;
+        }
+    }
+    r->fractionalBasesRan += r->percentRanPerFrame_slideAdj;
+    r->percentTowardsNextBase += r->percentRanPerFrame_slideAdj;
+    r->percentFromCurrentBase_slideAdj = r->percentTowardsNextBase - r->slidingAdjustment_backwards;
+    r->percentTowardsNextBase_slideAdj = 1.0f - r->percentTowardsNextBase - r->slidingAdjustment_forwards;
+    return TRUE;
 }
 
 // .text:0x00081EAC size:0x508 mapped:0x806C0F40
-void fn_3_81EAC(void) {
-    return;
+extern s16 lbl_3_data_4B40[];
+
+BOOL fn_3_81EAC(s32 idx) {
+    InMemRunnerType* r = &g_Runners[idx];
+    f32 dx, dz, x2, z2, first, second, proportion;
+
+    if (r->fractionalBasesRan < 1.0f) {
+        return FALSE;
+    }
+    if (r->nextDirectionBeingProcessed == 1) {
+        r->overRun1BStage = 0;
+        r->runningDirectionCode = 2;
+        r->overrunning1BIndicator = 1;
+        dx = lbl_3_data_4A34[1].x - r->position.x;
+        dz = lbl_3_data_4A34[1].z - r->position.z;
+        x2 = dx * dx;
+        z2 = dz * dz;
+        first = dolsqrtf2(x2 + z2);
+        dx = lbl_3_data_4A34[2].x - r->position.x;
+        dz = lbl_3_data_4A34[2].z - r->position.z;
+        x2 = dx * dx;
+        z2 = dz * dz;
+        second = dolsqrtf2(x2 + z2);
+        proportion = (s32)(10000.0f * (first / (first + second))) / 10000.0f;
+        r->percentTowardsNextBase = proportion;
+        r->fractionalBasesRan = 1.0f + proportion;
+        r->fractionalBasesRan_stored = r->fractionalBasesRan;
+        r->percentTowardsNextBase_stored = r->percentTowardsNextBase;
+        r->groundVelocity[0] = 0.0f;
+        r->percentRanPerFrame_slideAdj = 0.0f;
+        r->percentFromCurrentBase_slideAdj = r->percentTowardsNextBase - r->slidingAdjustment_backwards;
+        r->percentTowardsNextBase_slideAdj = 1.0f - r->percentTowardsNextBase - r->slidingAdjustment_forwards;
+        return TRUE;
+    }
+    if (r->overRun1BStage == 1) {
+        r->overRun1BStage = 2;
+        r->overrunBaseFrames_countUp = 0;
+        r->overrunBaseFrames_countDown = lbl_3_data_4B40[0];
+        r->runningDirectionCode = 4;
+        r->overrun1B_someDistConst_proportionPerFrame = 1.0f /
+            ((r->overrunBaseFrames_countDown + 1) * (r->overrunBaseFrames_countDown / 2));
+        r->overrun1B_somePositionControl = 0.0f;
+    }
+    if (r->overRun1BStage == 2) {
+        r->overrunBaseFrames_countUp++;
+        r->overrunBaseFrames_countDown--;
+        if (r->overrunBaseFrames_countDown == 0) {
+            r->overRun1BStage = 3;
+            r->overrunBaseFrames_countUp = 0;
+            r->overrunBaseFrames_countDown = lbl_3_data_4B40[1];
+        } else {
+            r->overrun1B_somePositionControl += r->overrun1B_someDistConst_proportionPerFrame * r->overrunBaseFrames_countDown;
+        }
+    }
+    if (r->overRun1BStage == 3) {
+        r->overrunBaseFrames_countUp++;
+        r->overrunBaseFrames_countDown--;
+        if (r->overrunBaseFrames_countDown == 0) {
+            r->runningDirectionCode = 2;
+            r->overRun1BStage = 0;
+            setRunnerAtBase(idx, 1);
+            return TRUE;
+        }
+    }
+    return TRUE;
 }
 
 // .text:0x000823B4 size:0x2BC mapped:0x806C1448
-void fn_3_823B4(void) {
-    return;
+void fn_3_823B4(s32 idx) {
+    InMemRunnerType* r = &g_Runners[idx];
+    f32 remaining;
+    s16 frames;
+
+    r->actionFrames_countUp++;
+    r->actionFrames_countDown--;
+    if (r->actionStage == 1) {
+        if (r->actionInForwardDirectionInd) {
+            remaining = (1.0f - r->slidingAdjustment_forwards) - r->percentTowardsNextBase;
+            frames = r->actionFrames_countDown;
+            if (frames <= 0) {
+                r->percentRanPerFrame_slideAdj = 0.03f + remaining;
+            } else {
+                r->percentRanPerFrame_slideAdj = remaining / (frames + 1);
+            }
+        } else {
+            remaining = r->percentTowardsNextBase - r->slidingAdjustment_backwards;
+            frames = r->actionFrames_countDown;
+            if (frames <= 0) {
+                r->percentRanPerFrame_slideAdj = -remaining - 0.03f;
+            } else {
+                r->percentRanPerFrame_slideAdj = -remaining / (frames + 1);
+            }
+        }
+        if (r->actionFrames_countDown <= 0) {
+            r->actionFrames_countUp = 0;
+            r->actionFrames_countDown = lbl_3_data_7760[r->charID][3];
+            r->actionStage = 2;
+            r->percentRanPerFrame_slideAdj = 0.0f;
+            r->fractionalBasesRan = r->baseRunningTowards;
+            r->percentTowardsNextBase = 0.0f;
+            if (r->baseRunningTowards == 0) {
+                r->fractionalBasesRan = 4.0f;
+            }
+            if (r->runnerOnFieldOrOutOrScored == 2) {
+                r->actionStage = 3;
+            }
+        }
+    } else if (r->actionStage == 2) {
+        r->groundVelocity[0] = 0.0f;
+        r->percentRanPerFrame_slideAdj = 0.0f;
+        if (r->actionFrames_countDown <= 0) {
+            r->actionCode = 0;
+            r->actionStage = 0;
+            if (r->baseStandingOn >= 0) {
+                r->runningDirectionCode = 2;
+                r->nextDirectionBeingProcessed = 2;
+                r->groundVelocity[0] = 0.0f;
+                r->percentRanPerFrame_slideAdj = 0.0f;
+                r->roundingStrengthPercent = 0.0f;
+                setRunnerAtBase(idx, r->baseStandingOn);
+                r->framesSinceLastDirectionChange = 1;
+            }
+        }
+    }
 }
 
 // .text:0x00082670 size:0x910 mapped:0x806C1704
@@ -1190,8 +1382,6 @@ void fn_3_87AE8(void) {
     g_Runners[3].velocity.y = g_Runners[3].position.y - g_Runners[3].positionStored.y;
     g_Runners[3].velocity.z = g_Runners[3].position.z - g_Runners[3].positionStored.z;
 }
-
-
 
 // .text:0x00087CC8 size:0x1B8 mapped:0x806C6D5C
 void fn_3_87CC8(void) {
