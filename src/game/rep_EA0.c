@@ -50,8 +50,73 @@ void fn_3_67A48(void) {
 }
 
 // .text:0x00067C34 size:0x2BC mapped:0x806A6CC8
-void fn_3_67C34(void) {
-    return;
+#include "Dolphin/gx.h"
+#include "game/textureHeader.h"
+
+typedef struct BallTrailStrip {
+    void* list;
+    u32 length;
+    VecXYZ* positions;
+    void* uvs;
+    void* colors;
+} BallTrailStrip;
+
+struct BallTrailDraw {
+    u8 _pad0[8];
+    BallTrailStrip* strips[2];
+};
+
+extern TextureHeader* lbl_3_bss_204;
+void fn_80052694(s32 camera);
+void SetDisplayStateTexture(TextureHeader* texture, s32 map, s32 palette);
+
+void fn_3_67C34(void* object) {
+    struct BallTrailDraw* draw = object;
+    Mtx identity = {{1.0f, 0.0f, 0.0f, 0.0f},
+                    {0.0f, 1.0f, 0.0f, 0.0f},
+                    {0.0f, 0.0f, 1.0f, 0.0f}};
+    s32 i;
+
+    fn_80052694(0);
+    GXLoadPosMtxImm(identity, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
+    GXSetVtxDesc(GX_VA_CLR0, GX_INDEX8);
+    GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, 14);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3X4, GX_TG_TEXCOORD0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXSetNumIndStages(0);
+    GXSetTevDirect(GX_TEVSTAGE0);
+    if (lbl_3_bss_204 != NULL) {
+        lbl_3_bss_204->wrapT = 0;
+        SetDisplayStateTexture(lbl_3_bss_204, 0, 0);
+    }
+    if (lbl_3_bss_204 != NULL) {
+        GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
+    } else {
+        GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    }
+    GXSetZCompLoc(GX_FALSE);
+    GXInvalidateVtxCache();
+    for (i = 0; i < 2; i++) {
+        GXSetArray(GX_VA_POS, draw->strips[i]->positions, sizeof(VecXYZ));
+        GXSetArray(GX_VA_CLR0, draw->strips[i]->colors, 4);
+        GXSetArray(GX_VA_TEX0, draw->strips[i]->uvs, 4);
+        GXCallDisplayList(draw->strips[i]->list, draw->strips[i]->length);
+    }
 }
 
 // .text:0x00067EF0 size:0x700 mapped:0x806A6F84

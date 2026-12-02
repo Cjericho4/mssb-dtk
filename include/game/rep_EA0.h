@@ -42,7 +42,7 @@ void fn_3_675B8(u16 arg0);
 void fn_3_67620(void);
 void fn_3_678B8(void);
 void fn_3_67A48(void);
-void fn_3_67C34(void);
+void fn_3_67C34(void* object);
 void fn_3_67EF0(void);
 void fn_3_685F0(void);
 void fn_3_68BB4(void);
