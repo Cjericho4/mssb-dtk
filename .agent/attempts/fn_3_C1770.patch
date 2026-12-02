@@ -1,0 +1,58 @@
+diff --git a/src/game/rep_1F58.c b/src/game/rep_1F58.c
+index 563a7696..ebc2b838 100644
+--- a/src/game/rep_1F58.c
++++ b/src/game/rep_1F58.c
+@@ -226,6 +226,51 @@ void fn_3_C1344(s32 arg0, BOOL arg1, f32 arg2, f32 arg3) {
+ }
+
+ // .text:0x000C1770 size:0x1C0 mapped:0x80700804
+-void fn_3_C1770(int arg0) {
+-    return;
++typedef struct ChargeEffectSlot {
++    s16 actorIndex;
++    s16 countdown;
++    VecXYZ target;
++    VecXYZ origin;
++    f32 phase;
++} ChargeEffectSlot;
++
++typedef struct ChargeEffectData {
++    u8 _pad0[0x18];
++    ChargeEffectSlot slots[2];
++    u8 _pad58[0x0c];
++    s32 config;
++    u8 _pad68[0x3c];
++    s32 characterOffset[54][2];
++} ChargeEffectData;
++
++extern ChargeEffectData lbl_3_data_17248;
++extern const f32 lbl_3_rodata_1FD4;
++
++void fn_3_C1770(int actorIndex) {
++    AnimationStruct* actor = g_hugeAnimStruct.AnimationStructPtrs[actorIndex];
++    s32 slot;
++    ChargeEffectSlot* effect;
++    s32 sound;
++    if (actor != NULL) {
++        slot = 1;
++        do {
++            if (lbl_3_data_17248.slots[slot].actorIndex == -1) break;
++        } while (slot-- != 0);
++        if (slot >= 0) {
++            lbl_3_data_17248.config = lbl_3_common_bss_35154.unk4;
++            effect = &lbl_3_data_17248.slots[slot];
++            effect->actorIndex = actorIndex;
++            effect->origin.x = actor->unk34.x;
++            effect->origin.z = actor->unk34.z;
++            effect->origin.y = -((f32)lbl_3_data_17248.characterOffset[actor->unk252][0] / lbl_3_rodata_1FD4);
++            memcpy(&effect->target, &effect->origin, sizeof(VecXYZ));
++            lbl_3_data_17248.slots[slot].countdown = 0;
++            sound = 0x18;
++            if (slot != 0) sound = 0x17;
++            fn_80027918(sound, 0.0f);
++            GXInitTexObj(&lbl_3_bss_9D20, lbl_3_bss_9D40, 4, 4, 6, 0, 0, 0);
++            GXInitTexObjLOD(&lbl_3_bss_9D20, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
++            lbl_3_common_bss_35154.unk_473[4 + slot] = 0;
++        }
++    }
+ }
