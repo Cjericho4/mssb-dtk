@@ -1,0 +1,244 @@
+diff --git a/include/game/rep_3CE0.h b/include/game/rep_3CE0.h
+index df717d73..b1898864 100644
+--- a/include/game/rep_3CE0.h
++++ b/include/game/rep_3CE0.h
+@@ -3,7 +3,8 @@
+
+ #include "mssbTypes.h"
+
+-void fn_3_15FB84(void);
+-void fn_3_15FF28(void);
++void fn_3_15FB84(s32 count, ...);
++struct FadeDraw;
++void fn_3_15FF28(struct FadeDraw* draw);
+
+ #endif // !__GAME_rep_3CE0_H_
+diff --git a/src/game/rep_3CE0.c b/src/game/rep_3CE0.c
+index 4ea9a99f..86932d4b 100644
+--- a/src/game/rep_3CE0.c
++++ b/src/game/rep_3CE0.c
+@@ -1,12 +1,220 @@
+ #include "game/rep_3CE0.h"
+ #include "header_rep_data.h"
+
++#include "UnknownHeaders.h"
++#include "stdarg.h"
++#include <string.h>
++#include "Dolphin/gx.h"
++#include "Dolphin/mtx.h"
++
++typedef struct FadeEntry {
++    VecXYZ offsetPosition;
++    VecXYZ actorPosition;
++    f32 upperWidth;
++    f32 lowerWidth;
++    u32 upperColor, lowerColor;
++    s32 active;
++} FadeEntry;
++
++typedef struct FadeDraw {
++    u32 header;
++    void (*draw)(struct FadeDraw* draw);
++    FadeEntry entries[4];
++    void* texture;
++    s32 fade;
++    s32 count;
++} FadeDraw;
++
++typedef struct FadeStyle {
++    s32 dx, dy;
++    u32 upperColor, lowerColor;
++} FadeStyle;
++
++typedef struct FadeSettings {
++    s32 unk0, unk4;
++    FadeStyle single[1], doubleStyle[2], multiple[3];
++    s32 drop;
++} FadeSettings;
++
++typedef struct FadeResources {
++    s32 widths[3][2];
++    u8 sizeClass[54];
++    u8 _4e[2];
++    FadeSettings settings;
++    FadeDraw draws[2];
++    Mtx44 projection;
++    u8 _284[0x2a0 - 0x284];
++    u8 maskList[0x20];
++    Vec maskPositions[4];
++} FadeResources;
++
++extern FadeResources lbl_3_data_27EC0;
++extern u8 lbl_803CBBC0;
++extern const f32 lbl_3_rodata_3D30;
++void fn_800A7D4C(s32 list, void* draw);
++
+ // .text:0x0015FB84 size:0x3A4 mapped:0x8079EC18
+-void fn_3_15FB84(void) {
+-    return;
++void fn_3_15FB84(s32 count, ...) {
++    va_list args;
++    s32 each[4];
++    u32 base = (u32)&lbl_3_data_27EC0;
++    FadeResources* data = (FadeResources*)base;
++    FadeStyle* style;
++    FadeSettings* settings = (FadeSettings*)(base + 0x50);
++    FadeDraw* draws = (FadeDraw*)(base + 0xbc);
++    FadeDraw* draw = &draws[lbl_803CBBC0];
++    FadeEntry* out;
++    f32 drop = -(settings->drop / 100000.0f);
++    s32 i, filled;
++    draw->count = count;
++    draw->texture = (u8*)lbl_3_common_bss_35154.unk4 + 0x344;
++    draw->fade = lbl_3_common_bss_35154.unk_468;
++    memset(each, 0, sizeof(each));
++    va_start(args, count);
++    for (i = 0; i < count; i++)
++        each[va_arg(args, s32)]++;
++    va_end(args);
++    draws = (FadeDraw*)(base + 0xbc);
++    out = draws[lbl_803CBBC0].entries;
++    filled = 0;
++    for (i = 0; i < 4; i++) {
++        AnimationStruct* actor = g_hugeAnimStruct.AnimationStructPtrs[i];
++        if (actor == NULL)
++            continue;
++        switch (each[i]) {
++        case 0: break;
++        case 3: default: style = settings->multiple; break;
++        case 1: style = settings->single; break;
++        case 2: style = settings->doubleStyle; break;
++        }
++        while (each[i]--) {
++            s32 dx = style->dx, dy = style->dy;
++            u32 upperColor = style->upperColor, lowerColor = style->lowerColor;
++            style++;
++            out->active = 1;
++            filled++;
++            out->offsetPosition.x = actor->unk34.x + dx / 100000.0f;
++            out->offsetPosition.y = drop + (actor->unk34.y + dy / 100000.0f);
++            out->offsetPosition.z = actor->unk34.z;
++            out->actorPosition.x = actor->unk34.x;
++            out->actorPosition.y = actor->unk34.y;
++            out->actorPosition.z = actor->unk34.z;
++            out->upperWidth = data->widths[data->sizeClass[(s8)actor->unk252]][0] / 100000.0f;
++            out->lowerWidth = data->widths[data->sizeClass[(s8)actor->unk252]][1] / 100000.0f;
++            out->upperColor = upperColor;
++            out->lowerColor = lowerColor;
++            out++;
++        }
++    }
++    for (; filled < 4; filled++, out++)
++        out->active = 0;
++    fn_800A7D4C(11, &draws[lbl_803CBBC0]);
+ }
+
++extern f32 lbl_3_rodata_3D40, lbl_3_rodata_3D44, lbl_3_rodata_3D48, lbl_3_rodata_3D4C;
++s32 fn_8005268C(void);
++void fn_80052694(s32 camera);
++void gOz_GXSetTexture(s32 mode, s32 fractionBits, s32 normals);
++void SetDisplayStateTexture(void* texture, s32 map, s32 tlut);
++
++#define FADE_DEPTH_MASK(base) do { \
++    Mtx maskIdentity; \
++    GXSetProjection((MtxPtr)(base + 0x244), GX_ORTHOGRAPHIC); \
++    PSMTXIdentity(maskIdentity); \
++    GXLoadPosMtxImm(maskIdentity, GX_PNMTX0); \
++    GXSetCurrentMtx(GX_PNMTX0); \
++    GXSetColorUpdate(GX_FALSE); \
++    GXSetAlphaUpdate(GX_FALSE); \
++    GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE); \
++    gOz_GXSetTexture(4, 0, 0); \
++    GXClearVtxDesc(); \
++    GXSetVtxDesc(GX_VA_POS, GX_INDEX8); \
++    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0); \
++    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT); \
++    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA4, 0); \
++    GXSetArray(GX_VA_POS, (void*)(base + 0x2c0), 12); \
++    GXCallDisplayList((void*)(base + 0x2a0), 0x20); \
++    GXSetColorUpdate(GX_TRUE); \
++    GXSetAlphaUpdate(GX_TRUE); \
++} while (0)
++
++#define FADE_VERTEX(x, y, z, color, u, v) \
++    do { \
++        GXWGFifo.f32 = (x); GXWGFifo.f32 = (y); GXWGFifo.f32 = (z); \
++        GXColor1u32(color); GXTexCoord2u16(u, v); \
++    } while (0)
++
+ // .text:0x0015FF28 size:0x650 mapped:0x8079EFBC
+-void fn_3_15FF28(void) {
+-    return;
++void fn_3_15FF28(FadeDraw* arg) {
++    u32 base = (u32)&lbl_3_data_27EC0;
++    Mtx identity;
++    Vec point, side;
++    CameraView* camera;
++    s32 i;
++    FadeDraw* draw = arg;
++    s32 view;
++    GXSetCullMode(GX_CULL_NONE);
++    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
++    PSMTXIdentity(identity);
++    GXSetZCompLoc(GX_FALSE);
++    FADE_DEPTH_MASK(base);
++    view = fn_8005268C();
++    camera = fn_80052734(view);
++    fn_80052694(view);
++    gOz_GXSetTexture(0, 0, 0);
++    if (lbl_3_common_bss_35154.unk_472 && lbl_3_common_bss_35154.unk_471) {
++        GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
++        GXLoadPosMtxImm(identity, GX_PNMTX0);
++        SetDisplayStateTexture(NULL, 0, 0);
++        for (i = 0; i < draw->count; i++) {
++            if (!draw->entries[i].active)
++                continue;
++            PSMTXMultVec(camera->viewMtx, (Vec*)&draw->entries[i].offsetPosition, &point);
++            GXBegin(GX_QUADS, GX_VTXFMT0, 4);
++            FADE_VERTEX(point.x - draw->entries[i].upperWidth, point.y, point.z, draw->entries[i].upperColor, 0, 0);
++            FADE_VERTEX(point.x + draw->entries[i].upperWidth, point.y, point.z, draw->entries[i].upperColor, 1, 0);
++            PSMTXMultVec(camera->viewMtx, (Vec*)&draw->entries[i].actorPosition, &point);
++            side.x = point.x;
++            side.y = 0.0f;
++            side.z = point.z;
++            if (PSVECMag(&side)) {
++                PSVECNormalize(&side, &side);
++                PSVECScale(&side, draw->entries[i].lowerWidth, &side);
++            } else {
++                side.x = draw->entries[i].lowerWidth;
++                side.z = 0.0f;
++            }
++            FADE_VERTEX(point.x - side.z, point.y, point.z + side.x, draw->entries[i].lowerColor, 1, 1);
++            FADE_VERTEX(point.x + side.z, point.y, point.z - side.x, draw->entries[i].lowerColor, 0, 1);
++        }
++        GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
++        GXLoadPosMtxImm(camera->viewMtx, GX_PNMTX0);
++        SetDisplayStateTexture(draw->texture, 0, 0);
++        for (i = 0; i < draw->count; i++) {
++            if (!draw->entries[i].active)
++                continue;
++            GXBegin(GX_QUADS, GX_VTXFMT0, 4);
++            GXPosition3f32(draw->entries[i].actorPosition.x - draw->entries[i].lowerWidth, draw->entries[i].actorPosition.y, draw->entries[i].actorPosition.z - draw->entries[i].lowerWidth);
++            GXColor1u32(draw->entries[i].lowerColor);
++            GXTexCoord2u16(0, 0);
++            GXPosition3f32(draw->entries[i].actorPosition.x + draw->entries[i].lowerWidth, draw->entries[i].actorPosition.y, draw->entries[i].actorPosition.z - draw->entries[i].lowerWidth);
++            GXColor1u32(draw->entries[i].lowerColor);
++            GXTexCoord2u16(1, 0);
++            GXPosition3f32(draw->entries[i].actorPosition.x + draw->entries[i].lowerWidth, draw->entries[i].actorPosition.y, draw->entries[i].actorPosition.z + draw->entries[i].lowerWidth);
++            GXColor1u32(draw->entries[i].lowerColor);
++            GXTexCoord2u16(1, 1);
++            GXPosition3f32(draw->entries[i].actorPosition.x - draw->entries[i].lowerWidth, draw->entries[i].actorPosition.y, draw->entries[i].actorPosition.z + draw->entries[i].lowerWidth);
++            GXColor1u32(draw->entries[i].lowerColor);
++            GXTexCoord2u16(0, 1);
++        }
++    }
++    GXSetProjection((MtxPtr)(base + 0x244), GX_ORTHOGRAPHIC);
++    GXLoadPosMtxImm(identity, GX_PNMTX0);
++    SetDisplayStateTexture(NULL, 0, 0);
++    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
++    FADE_VERTEX(0.0f, 0.0f, -16777215.0f, draw->fade, 0, 0);
++    FADE_VERTEX(640.0f, 0.0f, -16777215.0f, draw->fade, 1, 0);
++    FADE_VERTEX(640.0f, 448.0f, -16777215.0f, draw->fade, 1, 1);
++    FADE_VERTEX(0.0f, 448.0f, -16777215.0f, draw->fade, 0, 1);
++    FADE_DEPTH_MASK(base);
+ }
