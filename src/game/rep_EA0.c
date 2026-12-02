@@ -135,8 +135,77 @@ void fn_3_69184(void) {
 }
 
 // .text:0x000692E0 size:0x318 mapped:0x806A8374
+extern u8 lbl_800E8754[];
+extern f32 lbl_3_data_6840[2];
+
 void fn_3_692E0(void) {
-    return;
+    VecSrcDst ray;
+    CollisionStruct hit;
+    StadiumObjEntry* marker;
+    s32 id;
+    u32 surface;
+    f32 rotation;
+    f32 spin;
+    f32 scale;
+
+    g_hugeAnimStruct.starAnimRelated[2].visible = 0;
+    g_hugeAnimStruct.starAnimRelated[3].visible = 0;
+    if (g_Stats.unk36 || g_d_GameSettings.GameModeSelected == 6 ||
+        g_Minigame.GameMode_MiniGame != 0 || g_Ball.pauseBallMovementWhenInPlant ||
+        g_Ball.frameCountdownAfterLeavingPlant) {
+        return;
+    }
+    if (g_Ball.deadBallReason) {
+        return;
+    }
+    if (g_d_GameSettings.GameModeSelected != 2 &&
+        !lbl_800E8754[g_GameLogic.teams[g_GameLogic.teamFielding] * 7 + 11]) {
+        return;
+    }
+    if (g_GameLogic.sceneID != 2 || g_FieldingLogic._107 || g_Ball.AtBat_ContactResult ||
+        g_Ball.maxYOfHit < 2.0f || g_Ball.currentStarSwing2 == 11 || g_Ball.currentStarSwing2 == 12) {
+        return;
+    }
+    if (g_Ball.warioWaluGarlicIsActive) {
+        return;
+    }
+    if (g_FieldingLogic.unk144) {
+        if (g_d_GameSettings.GameModeSelected == 2 &&
+            (g_Practice.practiceType_2 == 1 || g_Practice.practiceLevel == 4)) {
+            id = 2;
+        } else {
+            id = 3;
+        }
+    } else {
+        id = 2;
+    }
+    marker = &g_hugeAnimStruct.starAnimRelated[id];
+    marker->visible = 1;
+    ray.src.x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+    ray.src.y = -1.0f;
+    ray.src.z = g_Ball.physicsSubstruct.hitLandingSpotDistFromHome;
+    ray.dst.x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+    ray.dst.y = 1.0f;
+    ray.dst.z = g_Ball.physicsSubstruct.hitLandingSpotDistFromHome;
+    surface = checkCollision(&ray, &hit, 0, FALSE);
+    if (surface == 1 || surface == 6 || (u32)(surface - 9) <= 1 || surface == 50) {
+        marker->pos.y = hit.position.y - 0.06f;
+    } else {
+        marker->pos.y = -0.06f;
+    }
+    marker->pos.x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+    marker->pos.z = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
+    rotation = marker->rot.y;
+    spin = 30.0f - g_Ball.AtBat_Contact_BallPos.y;
+    if (spin < 1.0f) {
+        spin = 1.0f;
+    }
+    spin *= 0.003f;
+    spin = rotation + spin;
+    marker->rot.y = fn_3_9FEA8(spin);
+    scale = LinearInterpolateToNewRange(g_Ball.framesUntilBallHitsGround, 0.0f, 120.0f,
+                                        lbl_3_data_6840[0], lbl_3_data_6840[1]);
+    fn_8001D148(id, scale, scale, scale);
 }
 
 // .text:0x000695F8 size:0x1D4 mapped:0x806A868C
