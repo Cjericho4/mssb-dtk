@@ -15,9 +15,9 @@ void fn_3_B3CAC(u8 arg0);
 s32 fn_3_B3CD4(void);
 void fn_3_B3FE8(void);
 typedef struct LineUpEntry {
-    s8 unk0;
-    s8 unk1;
-    s8 unk2;
+    union { s8 unk0; s8 rosterSlot; };
+    union { s8 unk1; s8 battingOrder; };
+    union { s8 unk2; s8 fieldPosition; };
     union {
         u8 _pad3;
         s8 slotState; /* 0x03 initialized to 1 for an active slot or -1 for an empty slot */

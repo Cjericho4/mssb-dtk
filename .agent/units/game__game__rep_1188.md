@@ -1,0 +1,7 @@
+# Roster and actor setup
+
+- `fn_3_6EF1C` reads nine four-byte entries per side. Each entry has a roster slot, batting order, and field position. The side index is XORed with the home-team indicator. Field position 0 sets the pitcher. A batting-order value of 9 writes only the pitcher slot. The two captain slots come from menu save state at offsets 0x4709 and 0x470A.
+- In non-exhibition games, the same routine applies shop purchases to the human team's nine stat rows. The captain star override compares the row's gameplay character ID against the twelve retail captains. A DK row uses purchase 14. Retail checks the pitching purchase twice, even when the all-stat flag is set.
+- `setFielderValues` reads Magical Catch from the active fielding team's **roster slot**. Bit 7 sets the value at fielder offset 0x1CA to 5. Otherwise that value is the player's weight. The placement index chooses the destination fielder.
+- Fielding geometry uses the stat row's **character ID**. The game reads the 16-byte row at game.rel .data+0x79B4, a signed halfword at .data+0x7F10, and the first float in charSizeMultipliers. The row after the 54 characters at .data+0x7D14 supplies shared minimums. Preserve it when copying a clone's row.
+- Pitcher setup reads the fielding side's selected stat row. Runner setup reads the batting side's selected stat row and caps speed at 200 before applying the movement curves. Practice and minigames have separate selection rules.
