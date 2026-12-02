@@ -1,0 +1,51 @@
+diff --git a/src/game/gap_9CD90.c b/src/game/gap_9CD90.c
+index 319c95a6..c86a817d 100644
+--- a/src/game/gap_9CD90.c
++++ b/src/game/gap_9CD90.c
+@@ -241,9 +241,45 @@ static inline s32 rosterRandomInline(s32 maximum) {
+     return original < 0 ? -value : value;
+ }
+ 
++static inline void shuffleRoster(s32* order, s32 count, s32 gameRandom) {
++    s32 original[20];
++    s32 used[20];
++    s32 i, j, pick;
++
++    for (i = 0; i < count; i++) {
++        original[i] = order[i];
++        used[i] = 0;
++    }
++    for (i = count - 1; i >= 0; i--) {
++        if (gameRandom) {
++            pick = shuffleGameRandom(i + 1);
++        } else {
++            pick = rosterRandomInline(i + 1);
++        }
++        for (j = 0; j < count; j++) {
++            if (!used[j]) {
++                if (pick == 0) {
++                    order[i] = original[j];
++                    used[j] = 1;
++                    break;
++                }
++                pick--;
++            }
++        }
++    }
++}
++
+ // .text:0x0009DC18 size:0x460 mapped:0x806DCCAC
+ void fn_3_9DC18(u8* arr, u32 count, s32 gameRandom) {
+-    return;
++    s32 order[10];
++    u32 i;
++    for (i = 0; i < count; i++) {
++        order[i] = arr[i];
++    }
++    shuffleRoster(order, count, gameRandom);
++    for (i = 0; i < count; i++) {
++        arr[i] = order[i];
++    }
+ }
+ 
+ // .text:0x0009E078 size:0x2F0 mapped:0x806DD10C
