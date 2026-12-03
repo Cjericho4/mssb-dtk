@@ -95,7 +95,8 @@ void* fn_80021ADC(s32 slot, void* dest) {
         return NULL;
     }
     if (dest == NULL) {
-        dest = _OSAllocFromHeap(0x20, AramCharacterFiles[slot + 0x1E6]._4 & 0x0FFFFFFF);
+        MatchFileDescriptor* file = &AramCharacterFiles[slot + 0x1E6];
+        dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
     }
     if (lbl_803716B8.flags1EA & 8) {
         ARAMTransfer(&AramCharacterFiles[slot + 0x1E6], (s32)dest, 3, lbl_803716B8.tables[3][slot]);
@@ -110,10 +111,11 @@ void* fn_80021BBC(s32 slot, void* dest) {
         return NULL;
     }
     if (dest == NULL) {
-        dest = _OSAllocFromHeap(0x20, AramCharacterFiles[slot + 0x1E6]._4 & 0x0FFFFFFF);
+        MatchFileDescriptor* file = &AramCharacterFiles[slot + 0x1B0];
+        dest = _OSAllocFromHeap(0x20, file->_4 & 0x0FFFFFFF);
     }
     if (lbl_803716B8.flags1EA & 2) {
-        ARAMTransfer(&AramCharacterFiles[slot + 0x1E6], (s32)dest, 3, lbl_803716B8.tables[2][slot]);
+        ARAMTransfer(&AramCharacterFiles[slot + 0x1B0], (s32)dest, 3, lbl_803716B8.tables[2][slot]);
     } else {
         ARAMTransfer(&CharacterFiles[slot * 0x13 + 0xF], (s32)dest, 0, 0);
     }
@@ -121,15 +123,11 @@ void* fn_80021BBC(s32 slot, void* dest) {
 }
 
 void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest) {
-    MatchFileDescriptor* aramFiles = (MatchFileDescriptor*)(StadiumFiles + 0x150);
-    MatchFileDescriptor* discFiles = (MatchFileDescriptor*)(StadiumFiles + 0x61B0);
+    u8* data = StadiumFiles;
+    HandItemQueue* q;
     s8 handIdx;
     s32 aramA;
     s32 aramB;
-    HandItemQueue* q;
-    HandItemLoad* slot;
-    s8 head;
-    s8 next;
 
     if (charSlot < 0 || charSlot >= 0x36) {
         return NULL;
@@ -138,57 +136,36 @@ void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest) {
         return NULL;
     }
 
-    handIdx = (s8)StadiumFiles[0x7854 + charSlot];
-    aramA = charSlot * 7 + (s8)StadiumFiles[0x783C + handIdx * 12 + part * 2];
-    aramB = charSlot * 7 + (s8)StadiumFiles[0x783C + handIdx * 12 + part * 2 + 1];
+    handIdx = (s8)data[0x7854 + charSlot];
+    aramA = charSlot * 7 + (s8)data[0x783C + handIdx * 12 + part * 2];
+    aramB = charSlot * 7 + (s8)data[0x783C + handIdx * 12 + part * 2 + 1];
 
     if (dest == NULL) {
-        dest = _OSAllocFromHeap(0x20, alignedSize(aramFiles[aramA + 0x36]._4) + alignedSize(aramFiles[aramB + 0x36]._4));
+        dest = _OSAllocFromHeap(0x20, alignedSize(((MatchFileDescriptor*)(data + 0x150))[aramA + 0x36]._4) +
+                                          alignedSize(((MatchFileDescriptor*)(data + 0x150))[aramB + 0x36]._4));
     }
 
-    q = &lbl_803716B8;
-    if (q->flags1EA & 2) {
-        head = q->head;
-        next = (head + 1) % 18;
-        if (next != q->tail && (dest != NULL || fn_8002244C != NULL)) {
-            q->busy = 1;
-            slot = &q->ring[head];
-            slot->src = &aramFiles[aramA + 0x36];
-            slot->dest = dest;
-            slot->kind = 3;
-            slot->param = q->tables[1][aramA];
-            slot->callback = fn_8002244C;
-            slot->key = (aramA << 16) | aramB;
-            q->head = next;
-        }
+    if (lbl_803716B8.flags1EA & 2) {
+        queueHandItemLoad(&((MatchFileDescriptor*)(data + 0x150))[aramA + 0x36], dest, 3, lbl_803716B8.tables[1][aramA],
+                          fn_8002244C, (aramA << 16) | aramB);
     } else {
-        head = q->head;
-        next = (head + 1) % 18;
-        if (next != q->tail && (dest != NULL || fn_80022620 != NULL)) {
-            q->busy = 1;
-            slot = &q->ring[head];
-            slot->src = &discFiles[charSlot * 6 + part];
-            slot->dest = dest;
-            slot->kind = 0;
-            slot->param = 0;
-            slot->callback = fn_80022620;
-            slot->key = 0;
-            q->head = next;
-        }
+        queueHandItemLoad(&((MatchFileDescriptor*)(data + 0x61B0))[charSlot * 6 + part], dest, 0, 0, fn_80022620, 0);
     }
 
-    q->unk1E8 = 1;
+    lbl_803716B8.unk1E8 = 1;
     insertGraphicDrawingFunction(maybe_somethingAnimRelated, 0);
 
+    q = &lbl_803716B8;
     if (q->busy != 0 && lbl_803C6CF8.cancel.bytes[1] == 1) {
         if (q->current.callback != NULL) {
             q->current.callback(q->current.src, q->current.dest, q->current.key);
         }
+        q = &lbl_803716B8;
         if (q->tail != q->head) {
-            slot = &q->ring[q->tail];
+            HandItemLoad* slot = &q->ring[q->tail];
             slot->dest = ARAMTransfer(slot->src, (s32)slot->dest, slot->kind, slot->param);
             q->current = *slot;
-            q->tail = (q->tail + 1) % 18;
+            q->tail = (q->tail + 1) % QUEUE_LEN;
         } else {
             q->current.callback = NULL;
             q->busy = 0;
@@ -247,13 +224,13 @@ void* fn_8002204C(s32 index, void* dest) {
 }
 
 void fn_8002244C(void* src, void* dest, u32 key) {
-    MatchFileDescriptor* files = AramCharacterFiles;
-    u32 size = alignedSize(files[((s32)key >> 16) + 0x36]._4);
+    MatchFileDescriptor* file = &AramCharacterFiles[((s32)key >> 16) + 0x36];
+    u32 size = alignedSize(file->_4);
     u32 idx = key & 0xFFFF;
 
     ((u32*)dest)[3] = size;
-    dest = (u8*)dest + size;
-    queueHandItemLoad(&files[idx + 0x36], dest, 3, lbl_803716B8.tables[1][idx], fn_80022620, 0);
+    dest = (void*)(size + (u32)dest);
+    queueHandItemLoad(&AramCharacterFiles[idx + 0x36], dest, 3, lbl_803716B8.tables[1][idx], fn_80022620, 0);
 }
 
 void fn_8002254C(void* src, void* dest, u32 key) {
@@ -340,25 +317,24 @@ void fn_800227A0(void* src, void* dest, u32 key) {
 }
 
 void fn_800227E4(void) {
-    HandItemQueue* q = &lbl_803716B8;
-    u8* cursor;
-    MatchFileDescriptor* file;
-    s32 k;
+    s32 n;
     s32 j;
+    s32 k;
+    u8* cursor;
 
-    q->base = fn_800A6418(0x4D6600);
+    lbl_803716B8.base = fn_800A6418(0x4D6600);
     cursor = lbl_8017E320;
-    file = AramCharacterFiles;
-    q->unk1E9 = 1;
+    n = 0;
+    lbl_803716B8.unk1E9 = 1;
     for (k = 0; k < 4; k++) {
-        q->tables[k] = (u32*)cursor;
+        lbl_803716B8.tables[k] = (u32*)cursor;
         cursor += lbl_803CB7E0[k] * 4;
         for (j = 0; j < lbl_803CB7E0[k]; j++) {
-            q->tables[k][j] = (u32)q->base + file->_8;
-            file++;
+            lbl_803716B8.tables[k][j] = (u32)lbl_803716B8.base + AramCharacterFiles[n]._8;
+            n++;
         }
     }
-    queueHandItemLoad(lbl_800F1D68, q->base, 2, 0, fn_800227A0, 0);
+    queueHandItemLoad(lbl_800F1D68, lbl_803716B8.base, 2, 0, fn_800227A0, 0);
 }
 
 void fn_800229CC(void) {
@@ -378,9 +354,12 @@ void fn_80022B14(void) {
     HandItemQueue* q;
 
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        void* active;
+
         q = &lbl_803716B8;
-        if (q->active != NULL) {
-            q->spare = q->active;
+        active = q->active;
+        if (active != NULL) {
+            q->spare = active;
             q->active = NULL;
         }
         removeCurrentDrawingItem();
@@ -402,7 +381,7 @@ s32 fn_80022A24(s32 file, s32 variant) {
             q->active = (void*)fn_800A6354(0xF0000 - 0x2BC0);
         }
     }
-    q->spare = NULL;
+    lbl_803716B8.spare = NULL;
     ARAMTransfer(&((MatchFileDescriptor*)StadiumFiles)[file * 3 + variant], (s32)q->active, 2, 0);
     insertGraphicDrawingFunction(fn_80022B14, (u16)(currentDrawingItem->priority + 1));
     return 1;
@@ -416,10 +395,7 @@ BOOL fn_80022CB4(void* src, void* dest, s32 kind, u32 param, HandItemCallback ca
     HandItemLoad* slot;
     s8 next = (lbl_803716B8.head + 1) % QUEUE_LEN;
 
-    if (next == lbl_803716B8.tail) {
-        return FALSE;
-    }
-    if (dest == NULL && callback == NULL) {
+    if (next == lbl_803716B8.tail || (dest == NULL && callback == NULL)) {
         return FALSE;
     }
     lbl_803716B8.busy = 1;
