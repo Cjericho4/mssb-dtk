@@ -205,5 +205,14 @@
   "from": 91.335,
   "to": 91.555,
   "desc": "L14: `s32 next;` s32 -> u32"
+ },
+ {
+  "rule": "perm",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c5f8",
+  "function": "fn_8004C5F8",
+  "from": 95.233,
+  "to": 95.7,
+  "desc": "order dir,pos,burst,aux,side"
  }
 ]
