@@ -86,23 +86,22 @@ GXPerf1 lbl_800FB554[GX_PERF1_COUNT] = {
 GXMetricStats lbl_802E4B28;
 s32 lbl_803CB838 = 1;
 __declspec(section ".sdata") s32 lbl_803CB83C[3] = { 0, 0, 0 };
-volatile u32 lbl_803CBCE8[2];
+volatile u32 lbl_803CBCE8;
 
 void fn_80048C14(s32 enable) {
-    lbl_803CBCE8[0] = enable;
+    lbl_803CBCE8 = enable;
 }
 
 void fn_80048C1C(void) {
-    if (lbl_803CBCE8[0] == 0) {
+    if (lbl_803CBCE8 == 0) {
         return;
     }
 }
 
 void fn_80048C28(void) {
-    u32* p;
     int i;
 
-    if (lbl_803CBCE8[0] != 0) {
+    if (lbl_803CBCE8 != 0) {
         GXSetDrawSync(0xABCD);
         while (GXReadDrawSync() != 0xABCD) {
         }
@@ -116,21 +115,19 @@ void fn_80048C28(void) {
             lbl_803CB838 = METRIC_RESET_FRAMES;
         }
         i = METRIC_COUNT;
-        p = &lbl_802E4B28.cur[METRIC_COUNT];
         while (i-- != 0) {
-            p--;
-            if (p[METRIC_COUNT] > *p) {
-                p[METRIC_COUNT] = *p;
+            if (lbl_802E4B28.min[i] > lbl_802E4B28.cur[i]) {
+                lbl_802E4B28.min[i] = lbl_802E4B28.cur[i];
             }
-            if (p[METRIC_COUNT * 2] < *p) {
-                p[METRIC_COUNT * 2] = *p;
+            if (lbl_802E4B28.max[i] < lbl_802E4B28.cur[i]) {
+                lbl_802E4B28.max[i] = lbl_802E4B28.cur[i];
             }
         }
     }
 }
 
 void fn_80048D4C(void) {
-    if (lbl_803CBCE8[0] != 0) {
+    if (lbl_803CBCE8 != 0) {
         GXSetGPMetric(lbl_800FB4C8[lbl_803CB83C[0]], lbl_800FB554[lbl_803CB83C[1]]);
         GXClearGPMetric();
         if (lbl_800FB4C8[lbl_803CB83C[0]] == GX_PERF0_CLOCKS) {

@@ -6493,3 +6493,21 @@ First seen: `Unknown/File_0x80062764.c` (fn_80062794, 2026-11). A function retur
 ## Uninitialised `.sbss` globals are laid out in REVERSE declaration order
 
 First seen: `Unknown/File_0x8006c3f0.c` (2026-11). objdiff scores every function 100% even when two adjacent `.sbss` words are swapped (it matches per symbol), but the Matching flip fails the sha1 check on main.dol. For `.sbss` words at 0x803CBD38 and 0x803CBD3C, declaring them in address order put the first at +4; declaring the higher address first fixed it. When a flip fails the sha check with all functions at 100%, compare the unit's section symbol offsets (`dtk elf info <obj>`) against symbols.txt.
+
+## MWCC section-base addressing needs three objects (2026-12-02)
+
+When a function references objects defined in the same TU's `.data`, MWCC (GC/2.6, -O4,p) forms one base register
+from the section symbol (`lis/addi rN, ...data.0`) and reaches every object as `addi rX, rN, off` -- but only when
+the function touches at least three distinct objects there; with two it emits a named `lis/addi` per use (measured on
+small test files). A target that shows `addi r4, r31, 0xC` / `addi r4, r31, 0x18` style addressing therefore means
+the original had separate objects at those offsets, even when dtk merged them into one label: File_0x80069b68
+(file descriptors + audio request) and File_0x800639bc (two id lists + effect template) both matched once the
+objects were split in C. The same section-base form also explains `addi rX, base, off; lwz 4(rX)` instead of a
+folded `lwz off+4(base)`.
+
+## `const` on a pointer parameter changes aliasing (2026-12-02)
+
+MWCC treats data reached through a `const T*` as unable to alias stores made elsewhere in the function and hoists or
+batches its loads; the target reloading after each store means the parameter was a plain `T*`. spani_default's
+allocateGraphicsSlot (85% -> 100%) and addGraphicsElementToScene (94.6% -> 100%) only matched once
+`const UIRecordDescriptor*` became `UIRecordDescriptor*`.

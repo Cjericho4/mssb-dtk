@@ -284,7 +284,7 @@ void fn_8004D0F0(void) {
     }
 
     lbl_803C5F74.unk00 = 1;
-    addGraphicsElementToScene(item, (const UIRecordDescriptor *)(data + 0x1F0C));
+    addGraphicsElementToScene(item, (UIRecordDescriptor *)(data + 0x1F0C));
     if (lbl_803C5F74.unk04 == 0) {
         CSS_TEXT_SCENE_RECORD(0)->flags &= ~UI_FLAG_VISIBLE;
     }
@@ -1126,7 +1126,7 @@ void fn_8004F964(void) {
     s32 i;
     s32 j;
 
-    addGraphicsElementToScene(item, (const UIRecordDescriptor *)(data + 0x14E8));
+    addGraphicsElementToScene(item, (UIRecordDescriptor *)(data + 0x14E8));
     if (CHAR_SELECT_BYTE(0x90) != 0) {
         CSS_CAPTAIN_RECORD(2)->frame = 55 << 16;
         CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_BACKWARD;
@@ -1857,7 +1857,7 @@ void fn_80051D00(void) {
         return;
     }
 
-    addGraphicsElementToScene(item, (const UIRecordDescriptor *)data);
+    addGraphicsElementToScene(item, (UIRecordDescriptor *)data);
     if (CHAR_SELECT_BYTE(0x8F) == 1) {
         CSS_CAPTAIN_RECORD(2)->elementIndex = 0x14;
     }

@@ -1,5 +1,6 @@
 #include <string.h>
 #include "mssbTypes.h"
+#include "game/match_setup/match_loading.h"
 #include "Dolphin/vi.h"
 #include "Unknown/spani_default.h"
 #include "Unknown/File_0x800b0a14.h"
@@ -14,19 +15,64 @@
 #include "Dolphin/GX/GXFrameBuffer.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "Dolphin/GX/GXPixel.h"
+#include "Unknown/File_0x800a7568.h"
 
 // .text 0x80069B68-0x8006C0D0: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20). The title / boot-sequence scenes.
 
-extern u8 titleScreenTexturesFileDescriptor[];
-extern UIRecordDescriptor lbl_80109378[];
-extern UIRecordDescriptor lbl_801092F8[];
 extern u8 lbl_80366158[0x30];
 extern u8 lbl_803716B8[];
-extern DrawingSceneStruct* lbl_803CBD30;
-extern struct _GXRenderModeObj lbl_80109250;
-extern struct _GXRenderModeObj lbl_8010928C;
-extern const struct _GXRenderModeObj* lbl_803CBD34;
+
+/* Audio group load request (the layout fn_800215F8 takes). */
+typedef struct BootAudioRequest {
+    /* 0x0 */ s32 fileIndex;
+    /* 0x4 */ void (*onLoaded)(struct BootAudioRequest*);
+    /* 0x8 */ void* status;
+} BootAudioRequest;
+
+void fn_80069A68(BootAudioRequest* request);
+
+/* 608x448 render modes: interlaced double-field and progressive. */
+struct _GXRenderModeObj lbl_80109250 = {
+    VI_TVMODE_NTSC_INT, 608, 448, 448, 27, 16, 666, 448, VI_XFBMODE_DF, GX_FALSE, GX_FALSE,
+    6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+    8, 8, 10, 12, 10, 8, 8,
+};
+
+struct _GXRenderModeObj lbl_8010928C = {
+    VI_TVMODE_NTSC_PROG, 608, 448, 448, 27, 16, 666, 448, VI_XFBMODE_SF, GX_FALSE, GX_FALSE,
+    6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+    0, 0, 21, 22, 21, 0, 0,
+};
+
+MatchFileDescriptor BootSequenceFiles[1] = {
+    { 0, 0x05233458, 0x00012000, 0x05233458 },
+};
+
+/* The logo texture file (loaded by fn_8006BE00). */
+MatchFileDescriptor lbl_801092D8 = { 0x40B, 0x40078660, 0x06C7B000, 0x0001AF54 };
+
+MatchFileDescriptor titleScreenTexturesFileDescriptor = { 0x40B, 0x4006C850, 0x06C96000, 0x0002C884 };
+
+UIRecordDescriptor lbl_801092F8[4] = {
+    { 0, 1, { 0 }, 0xFFFFFFFF, 2, 20, UI_NO_PARENT, 0x16, { 0 }, 1, 0 },
+    { 0, 0, { 0 }, 0xFFFFFFFF, 3, 20, 0, 0x16, { 0 }, 1, 1 },
+    { 0, 2, { 0 }, 0xFFFFFFFF, 3, 2, 0, 0x16, { 0 }, 1, 1 },
+    { UI_DESC_END },
+};
+
+UIRecordDescriptor lbl_80109378[2] = {
+    { 0, 3, { 0 }, 0xFFFFFFFF, 3, 1, UI_NO_PARENT, 0x16, { 0 }, 0, 0 },
+    { UI_DESC_END },
+};
+
+BootAudioRequest lbl_801093B8 = { 0x2F, fn_80069A68, NULL };
+
+s32 lbl_803CB8D8 = TRUE;
+GXColor lbl_803CB8DC = { 0, 0, 0, 0 };
+
+const struct _GXRenderModeObj* lbl_803CBD34;
+DrawingSceneStruct* lbl_803CBD30;
 
 void fn_80069B08(void);
 void fn_8006B230(void);
@@ -36,6 +82,91 @@ void fn_80008E00(void (*func)(void));
 void fn_800A7F10(void);
 void fn_8006AC24(void* rec);
 void fn_80069BDC(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB);
+
+void fn_8006A194(u32 a, u32 b, f32 alpha);
+void fn_8006A500(u32 a, u32 b, f32 alpha);
+void fn_8006A824(u32 a, u32 b, f32 alpha);
+void fn_800A7D4C(s32 arg0, void* arg1);
+void* _OSAllocFromHeap(s32 alignment, s32 size);
+void fn_800ADC40(void* a, void* b);
+BOOL fn_800ADB04(void* src, void* dec, u8 a, u8 b);
+void fn_80009018(void* arg);
+BOOL fn_800ADAFC(void);
+u32 fn_800AD6BC(void* dec);
+void fn_800AD500(void* dec, u8* base);
+void fn_800AD95C(void* dec, u8 flag);
+BOOL fn_800AD780(void* dec);
+void fn_800AD9F4(void* dec);
+void fn_800ADBFC(void);
+void fn_800AD830(void* dec);
+void fn_800AD070(void);
+void fn_800ACFB0(void* block);
+void fn_8006B668(void);
+void fn_8006AF9C(void);
+void fn_800214D0(void);
+void fn_8002149C(s32 arg);
+void unkLoadingCleanupRelated(void* arg);
+extern u8 lbl_8037169C[];
+extern u8 lbl_800EFBA4[];
+void* allocateAlignedMemoryBlock(s32 align, s32 size);
+void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
+void fn_800215F8(void* arg);
+void fn_80035750(void* buffer, void* textures, s32 id);
+void convertTextureHeader(void* tex);
+void fn_8006B78C(void);
+void fn_8006BB60(void);
+void fn_8006C088(BOOL widescreen);
+extern u8 drawStadiumRelated;
+
+// One queued draw for fn_8006AC24, which picks the routine by mode.
+typedef struct BootFadeRecord {
+    /* 0x00 */ u32 unk0;
+    /* 0x04 */ void (*draw)(void*);
+    /* 0x08 */ s32 mode;
+    /* 0x0C */ u32 texA;
+    /* 0x10 */ u32 texB;
+    /* 0x14 */ u32 texC;
+    /* 0x18 */ f32 alphaA;
+    /* 0x1C */ f32 alphaB;
+} BootFadeRecord;
+
+// The scene item keeps one record per drawStadiumRelated slot at +0x18.
+#define BOOT_FADE_REC(it) (*(BootFadeRecord**)((it) + 0x18) + drawStadiumRelated)
+
+#define BOOT_ORTHO(t, b, l, r, n, f)       \
+    do {                                   \
+        Mtx ident;                         \
+        Mtx44 proj;                        \
+        PSMTXIdentity(ident);              \
+        C_MTXOrtho(proj, t, b, l, r, n, f); \
+        GXSetProjection(proj, 1);          \
+        GXLoadPosMtxImm(ident, 0);         \
+        GXSetCurrentMtx(0);                \
+    } while (0)
+
+#define BOOT_REC(n) ((UIRecord*)graphicsRelatedArray[((MenuScene*)item)->firstHandle + (n)].object)
+
+#define BOOT_FADE_SETUP(m, extra)                                  \
+    do {                                                           \
+        BOOT_FADE_REC(it)->mode = (m);                             \
+        BOOT_FADE_REC(it)->texA = **(u32**)(it + 0x14);            \
+        BOOT_FADE_REC(it)->texB = (extra);                         \
+        BOOT_FADE_REC(it)->alphaA = (f32)it[0x38] / 30.0f;         \
+        BOOT_FADE_REC(it)->unk0 = 0;                               \
+        BOOT_FADE_REC(it)->draw = fn_8006AC24;                     \
+        fn_800A7D4C(0, BOOT_FADE_REC(it));                         \
+    } while (0)
+
+BOOL fn_80069B68(void) {
+    if (diskReadRelated(&titleScreenTexturesFileDescriptor, 0x16)) {
+        lbl_803CBD30 = insertGraphicDrawingFunction(fn_80069B08, currentDrawingItem->priority);
+        addGraphicsElementToScene(lbl_803CBD30, lbl_80109378);
+        lbl_80366158[0x2A] = 0;
+        return TRUE;
+    }
+    return FALSE;
+}
+
 void fn_80069BDC(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB) {
     const struct _GXRenderModeObj* rm = &lbl_80109250;
     f32 ca;
@@ -110,108 +241,6 @@ void fn_80069BDC(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB) {
     GXColor1u32(0);
     GXColor4u8(cb, cb, cb, 0xFF);
     GXTexCoord2s8(0, 1);
-}
-
-void fn_8006A194(u32 a, u32 b, f32 alpha);
-void fn_8006A500(u32 a, u32 b, f32 alpha);
-void fn_8006A824(u32 a, u32 b, f32 alpha);
-void fn_800A7D4C(s32 arg0, void* arg1);
-void* _OSAllocFromHeap(s32 alignment, s32 size);
-void fn_800ADC40(void* a, void* b);
-BOOL fn_800ADB04(void* src, void* dec, u8 a, u8 b);
-void fn_80009018(void* arg);
-BOOL fn_800ADAFC(void);
-u32 fn_800AD6BC(void* dec);
-void fn_800AD500(void* dec, u8* base);
-void fn_800AD95C(void* dec, u8 flag);
-BOOL fn_800AD780(void* dec);
-void fn_800AD9F4(void* dec);
-void fn_800ADBFC(void);
-void fn_800AD830(void* dec);
-void fn_800AD070(void);
-void fn_800ACFB0(void* block);
-void fn_8006B668(void);
-void fn_8006AF9C(void);
-void fn_800214D0(void);
-void fn_8002149C(s32 arg);
-void unkLoadingCleanupRelated(void* arg);
-extern u8 lbl_8037169C[];
-extern s32 lbl_803CB8D8;
-extern u8 lbl_800EFBA4[];
-extern u32 lbl_803CB8DC;
-void* allocateAlignedMemoryBlock(s32 align, s32 size);
-void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
-void fn_800215F8(void* arg);
-void fn_80035750(void* buffer, void* textures, s32 id);
-void convertTextureHeader(void* tex);
-void fn_8006B78C(void);
-void fn_8006BB60(void);
-void fn_8006C088(BOOL widescreen);
-extern u8 BootSequenceFiles[];
-extern u8 drawStadiumRelated;
-extern u8 lbl_803C6CF8[];
-
-BOOL fn_80069B68(void) {
-    if (diskReadRelated(titleScreenTexturesFileDescriptor, 0x16)) {
-        lbl_803CBD30 = insertGraphicDrawingFunction(fn_80069B08, currentDrawingItem->priority);
-        addGraphicsElementToScene(lbl_803CBD30, lbl_80109378);
-        lbl_80366158[0x2A] = 0;
-        return TRUE;
-    }
-    return FALSE;
-}
-
-void fn_8006AF6C(void) {
-    if (((u8*)currentDrawingItem)[0x3B] == 0) {
-        removeCurrentDrawingItem();
-    }
-}
-
-void fn_8006B668(void) {
-    DrawingSceneStruct* item = currentDrawingItem;
-    DrawingSceneStruct* node;
-
-    if (lbl_803716B8[0x1E9] == 0 && *(s16*)((u8*)item + 0x34) != 6) {
-        fn_80022B68();
-    }
-
-    switch (*(s16*)((u8*)item + 0x34)) {
-    case 0:
-        if (item->state != 0) {
-            node = insertGraphicDrawingFunction(fn_8006B230, currentDrawingItem->priority);
-            addGraphicsElementToScene(node, lbl_801092F8);
-            changeScene(3, 0);
-            ((u8*)item)[0x38] = 0;
-            *(s16*)((u8*)item + 0x36) = 1;
-            *(s16*)((u8*)item + 0x34) = *(s16*)((u8*)item + 0x34) + 1;
-        }
-        break;
-    case 5:
-        if (((u8*)currentDrawingItem)[0x3B] != 0) {
-            *(s16*)((u8*)item + 0x34) = 0;
-            currentDrawingItem->func = fn_8006AF9C;
-        }
-        break;
-    case 4:
-    case 6:
-        if (((u8*)currentDrawingItem)[0x3B] != 0) {
-            *(s16*)((u8*)item + 0x34) = 0;
-            currentDrawingItem->func = fn_8006AF6C;
-        }
-        break;
-    }
-}
-
-void fn_8006C088(BOOL widescreen) {
-    if (widescreen) {
-        lbl_803CBD34 = &lbl_8010928C;
-    } else {
-        lbl_803CBD34 = &lbl_80109250;
-    }
-    VIConfigure(lbl_803CBD34);
-    VIFlush();
-    VIWaitForRetrace();
-    VIWaitForRetrace();
 }
 
 void fn_8006A194(u32 a, u32 b, f32 alpha) {
@@ -356,32 +385,6 @@ void fn_8006A824(u32 a, u32 b, f32 alpha) {
     GXTexCoord2s8(0, 1);
 }
 
-// One queued draw for fn_8006AC24, which picks the routine by mode.
-typedef struct BootFadeRecord {
-    /* 0x00 */ u32 unk0;
-    /* 0x04 */ void (*draw)(void*);
-    /* 0x08 */ s32 mode;
-    /* 0x0C */ u32 texA;
-    /* 0x10 */ u32 texB;
-    /* 0x14 */ u32 texC;
-    /* 0x18 */ f32 alphaA;
-    /* 0x1C */ f32 alphaB;
-} BootFadeRecord;
-
-// The scene item keeps one record per drawStadiumRelated slot at +0x18.
-#define BOOT_FADE_REC(it) (*(BootFadeRecord**)((it) + 0x18) + drawStadiumRelated)
-
-#define BOOT_ORTHO(t, b, l, r, n, f)       \
-    do {                                   \
-        Mtx ident;                         \
-        Mtx44 proj;                        \
-        PSMTXIdentity(ident);              \
-        C_MTXOrtho(proj, t, b, l, r, n, f); \
-        GXSetProjection(proj, 1);          \
-        GXLoadPosMtxImm(ident, 0);         \
-        GXSetCurrentMtx(0);                \
-    } while (0)
-
 void fn_8006AC24(void* recArg) {
     u8* rec = (u8*)recArg;
 
@@ -415,6 +418,12 @@ void fn_8006AC24(void* recArg) {
         GXPosition3f32(0.0f, 448.0f, -0.5f);
         GXColor4u8(0, 0, 0, (u8)(255.0f * *(f32*)(rec + 0x18) / 30.0f));
         break;
+    }
+}
+
+void fn_8006AF6C(void) {
+    if (((u8*)currentDrawingItem)[0x3B] == 0) {
+        removeCurrentDrawingItem();
     }
 }
 
@@ -487,8 +496,6 @@ void fn_8006AF9C(void) {
     }
 }
 
-#define BOOT_REC(n) ((UIRecord*)graphicsRelatedArray[((MenuScene*)item)->firstHandle + (n)].object)
-
 void fn_8006B230(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* parent = (u8*)item->currentDrawingItem;
@@ -532,7 +539,7 @@ void fn_8006B230(void) {
             }
             *(s16*)(parent + 0x34) = 4;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-        } else if ((s32)sndFXCheck(*(u32*)(parent + 0x30)) == -1) {
+        } else if (sndFXCheck(*(u32*)(parent + 0x30)) == SND_ID_ERROR) {
             if (lbl_803CB8D8 != 0) {
                 *(s16*)(parent + 0x34) = 6;
             } else {
@@ -550,24 +557,20 @@ void fn_8006B230(void) {
     case 4:
     case 5:
     case 6:
-        if ((s32)sndFXCheck(*(u32*)(parent + 0x30)) != -1) {
-            if ((s8)parent[0x3C] > 0) {
-                parent[0x3C] = parent[0x3C] - 1;
-                if (sndFXCtrl(*(u32*)(parent + 0x30), 7, (u8)(((s8)parent[0x3C] * 0x6E) / 8)) != 0) {
+        if (sndFXCheck(*(u32*)(parent + 0x30)) != SND_ID_ERROR) {
+            if (((s8*)parent)[0x3C] > 0) {
+                if (sndFXCtrl(*(u32*)(parent + 0x30), 7, (u8)((--((s8*)parent)[0x3C] * 0x6E) / 8)) != 0) {
                     break;
                 }
             }
-            if ((s8)parent[0x3C] >= 0) {
-                parent[0x3C] = -1;
+            if (((s8*)parent)[0x3C] >= 0) {
+                ((s8*)parent)[0x3C] = -1;
                 sndFXKeyOff(*(u32*)(parent + 0x30));
             }
         }
         if ((BOOT_REC(0)->frame >> 16) == 0x14) {
             removeGraphicsElementFromScene(item);
             switch (*(s16*)(parent + 0x34)) {
-            case 5:
-                parent[0x3B] = 1;
-                break;
             case 4:
                 fn_800214D0();
                 fn_8002149C(0x2F);
@@ -576,6 +579,9 @@ void fn_8006B230(void) {
                 unkLoadingCleanupRelated(*(void**)(parent + 0x28));
                 unkLoadingCleanupRelated(*(void**)(parent + 0x18));
                 parent[0x3B] = 2;
+                break;
+            case 5:
+                parent[0x3B] = 1;
                 break;
             case 6:
                 fn_800214D0();
@@ -595,16 +601,40 @@ void fn_8006B230(void) {
     }
 }
 
-#define BOOT_FADE_SETUP(mode, extra)                                              \
-    do {                                                                          \
-        *(s32*)(*(u8**)(it + 0x18) + drawStadiumRelated * 0x20 + 8) = (mode);     \
-        *(u32*)(*(u8**)(it + 0x18) + drawStadiumRelated * 0x20 + 0xC) = **(u32**)(it + 0x14); \
-        *(s32*)(*(u8**)(it + 0x18) + drawStadiumRelated * 0x20 + 0x10) = (extra); \
-        *(f32*)(*(u8**)(it + 0x18) + drawStadiumRelated * 0x20 + 0x18) = (f32)it[0x38] / 30.0f; \
-        *(u32*)(*(u8**)(it + 0x18) + drawStadiumRelated * 0x20) = 0;              \
-        *(void**)(*(u8**)(it + 0x18) + drawStadiumRelated * 0x20 + 4) = fn_8006AC24; \
-        fn_800A7D4C(0, *(u8**)(it + 0x18) + drawStadiumRelated * 0x20);           \
-    } while (0)
+void fn_8006B668(void) {
+    DrawingSceneStruct* item = currentDrawingItem;
+    DrawingSceneStruct* node;
+
+    if (lbl_803716B8[0x1E9] == 0 && *(s16*)((u8*)item + 0x34) != 6) {
+        fn_80022B68();
+    }
+
+    switch (*(s16*)((u8*)item + 0x34)) {
+    case 0:
+        if (item->state != 0) {
+            node = insertGraphicDrawingFunction(fn_8006B230, currentDrawingItem->priority);
+            addGraphicsElementToScene(node, lbl_801092F8);
+            changeScene(3, 0);
+            ((u8*)item)[0x38] = 0;
+            *(s16*)((u8*)item + 0x36) = 1;
+            *(s16*)((u8*)item + 0x34) = *(s16*)((u8*)item + 0x34) + 1;
+        }
+        break;
+    case 5:
+        if (((u8*)currentDrawingItem)[0x3B] != 0) {
+            *(s16*)((u8*)item + 0x34) = 0;
+            currentDrawingItem->func = fn_8006AF9C;
+        }
+        break;
+    case 4:
+    case 6:
+        if (((u8*)currentDrawingItem)[0x3B] != 0) {
+            *(s16*)((u8*)item + 0x34) = 0;
+            currentDrawingItem->func = fn_8006AF6C;
+        }
+        break;
+    }
+}
 
 void fn_8006B78C(void) {
     DrawingSceneStruct* item = currentDrawingItem;
@@ -620,7 +650,7 @@ void fn_8006B78C(void) {
     case 6:
         if (++it[0x38] == 0x1E) {
             *(s16*)(it + 0x36) = 0x3C;
-            *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
+            (*(s16*)(it + 0x34))++;
         }
         break;
     case 1:
@@ -629,7 +659,7 @@ void fn_8006B78C(void) {
         if (*(u16*)(it + 0x36) != 0) {
             *(u16*)(it + 0x36) = *(u16*)(it + 0x36) - 1;
         } else {
-            *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
+            (*(s16*)(it + 0x34))++;
         }
         break;
     case 8:
@@ -639,12 +669,8 @@ void fn_8006B78C(void) {
         if (it[0x38] != 0) {
             it[0x38]--;
             flag = TRUE;
-        } else if (state == 8) {
-            if (lbl_803C6CF8[0x715] == 1) {
-                *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
-            }
-        } else {
-            *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
+        } else if (state != 8 || lbl_803C6CF8.cancel.bytes[1] == 1) {
+            (*(s16*)(it + 0x34))++;
         }
         break;
     }
@@ -657,21 +683,30 @@ void fn_8006B78C(void) {
         *(s16*)(it + 0x34) = 0;
         fn_80008E00(fn_800A7F10);
         currentDrawingItem->func = fn_8006AF9C;
-    } else if (*(s16*)(it + 0x34) >= 6) {
-        if (*(s16*)(it + 0x34) < 9) {
+    } else {
+        switch (*(s16*)(it + 0x34)) {
+        case 6:
+        case 7:
+        case 8:
             BOOT_FADE_SETUP(3, 0);
+            break;
+        case 3:
+        case 4:
+        case 5:
+            BOOT_FADE_SETUP(2, 2);
+            break;
+        case 0:
+        case 1:
+        case 2:
+            BOOT_FADE_SETUP(1, 1);
+            break;
         }
-    } else if (*(s16*)(it + 0x34) >= 3) {
-        BOOT_FADE_SETUP(2, 2);
-    } else if (*(s16*)(it + 0x34) >= 0) {
-        BOOT_FADE_SETUP(1, 1);
     }
 }
 
 void fn_8006BB60(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* it = (u8*)item;
-    u8* rec;
 
     fn_80022B68();
     switch (*(s16*)(it + 0x34)) {
@@ -691,74 +726,59 @@ void fn_8006BB60(void) {
         break;
     case 2:
     case 3:
-        if (*(s16*)(it + 0x34) == 2) {
-            it[0x39]++;
-            if (it[0x39] == 0x1E) {
-                *(s16*)(it + 0x34) = 3;
-            }
+        if (*(s16*)(it + 0x34) == 2 && ++it[0x39] == 0x1E) {
+            *(s16*)(it + 0x34) = 3;
+        } else if (*(s16*)(it + 0x34) == 3 && --it[0x39] == 0) {
+            *(s16*)(it + 0x34) = 2;
         }
-        if (*(s16*)(it + 0x34) == 3) {
-            it[0x39]--;
-            if (it[0x39] == 0) {
-                *(s16*)(it + 0x34) = 2;
-            }
-        }
-        *(u16*)(it + 0x36) = *(u16*)(it + 0x36) - 1;
-        if (*(u16*)(it + 0x36) == 0 || *(u16*)&AtBat_ButtonInput1 != 0) {
+        if (--*(u16*)(it + 0x36) == 0 || *(u16*)&AtBat_ButtonInput1 != 0) {
             *(s16*)(it + 0x34) = 4;
         }
         break;
     case 4:
-        it[0x38]--;
-        if (it[0x38] == 0) {
+        if (--it[0x38] == 0) {
             *(s16*)(it + 0x34) = 0;
             currentDrawingItem->func = fn_8006B78C;
         }
         break;
     }
 
-    rec = *(u8**)(it + 0x18) + drawStadiumRelated * 0x20;
-    *(s32*)(rec + 8) = 0;
-    *(u32*)(*(u8**)(it + 0x18) + drawStadiumRelated * 0x20 + 0xC) = **(u32**)(it + 0x14);
-    *(s32*)(*(u8**)(it + 0x18) + drawStadiumRelated * 0x20 + 0x10) = 6;
-    *(f32*)(*(u8**)(it + 0x18) + drawStadiumRelated * 0x20 + 0x18) = (f32)it[0x38] / 30.0f;
-    *(s32*)(*(u8**)(it + 0x18) + drawStadiumRelated * 0x20 + 0x14) = 7;
-    *(f32*)(*(u8**)(it + 0x18) + drawStadiumRelated * 0x20 + 0x1C) = ((f32)it[0x39] / 30.0f) * (f32)it[0x38] / 30.0f;
-    *(u32*)(*(u8**)(it + 0x18) + drawStadiumRelated * 0x20) = 0;
-    *(void**)(*(u8**)(it + 0x18) + drawStadiumRelated * 0x20 + 4) = fn_8006AC24;
-    fn_800A7D4C(0, *(u8**)(it + 0x18) + drawStadiumRelated * 0x20);
+    BOOT_FADE_REC(it)->mode = 0;
+    BOOT_FADE_REC(it)->texA = **(u32**)(it + 0x14);
+    BOOT_FADE_REC(it)->texB = 6;
+    BOOT_FADE_REC(it)->alphaA = (f32)it[0x38] / 30.0f;
+    BOOT_FADE_REC(it)->texC = 7;
+    BOOT_FADE_REC(it)->alphaB = ((f32)it[0x39] / 30.0f) * (f32)it[0x38] / 30.0f;
+    BOOT_FADE_REC(it)->unk0 = 0;
+    BOOT_FADE_REC(it)->draw = fn_8006AC24;
+    fn_800A7D4C(0, BOOT_FADE_REC(it));
 }
 
 void fn_8006BE00(void) {
-    u8* d = (u8*)&lbl_80109250;
     DrawingSceneStruct* item = currentDrawingItem;
     u8* it = (u8*)item;
     u8* p;
-    GXColor clear;
 
     switch (*(s16*)(it + 0x34)) {
     case 0:
-        it[0x3A] = lbl_8037169C[0x13];
-        if (lbl_8037169C[0x13] != 0) {
+        if ((it[0x3A] = lbl_8037169C[0x13]) != 0) {
             changeScene(1, 6);
         }
-        *(u32*)&clear = lbl_803CB8DC;
-        GXSetCopyClear(clear, 0xFFFFFF);
+        GXSetCopyClear(lbl_803CB8DC, 0xFFFFFF);
         *(u16*)(it + 0x36) = 0;
         *(void**)(it + 0x18) = allocateAlignedMemoryBlock(0x20, 0x40);
-        *(void**)(it + 0x28) = allocateAlignedMemoryBlock(0x20, *(u32*)(d + 0x98 + 4) & 0x0FFFFFFF);
-        ARAMTransfer(d + 0x98, *(s32*)(it + 0x28), 0, 0);
+        *(void**)(it + 0x28) = allocateAlignedMemoryBlock(0x20, titleScreenTexturesFileDescriptor._4 & 0x0FFFFFFF);
+        ARAMTransfer(&titleScreenTexturesFileDescriptor, *(s32*)(it + 0x28), 0, 0);
         *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
-        break;
     case 1:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
             p = *(u8**)(it + 0x28);
             *(u32*)p = *(u32*)p + (u32)p;
             p = *(u8**)(it + 0x28);
             *(u32*)(p + 4) = *(u32*)(p + 4) + (u32)p;
             fn_80035750(*(void**)(*(u8**)(it + 0x28) + 4), *(void**)*(u8**)(it + 0x28), 0x16);
-            *(void**)(it + 0x14) = allocateAlignedMemoryBlock(0x20, *(u32*)(d + 0x88 + 4) & 0x0FFFFFFF);
-            ARAMTransfer(d + 0x88, *(s32*)(it + 0x14), 0, 0);
+            *(void**)(it + 0x14) = allocateAlignedMemoryBlock(0x20, lbl_801092D8._4 & 0x0FFFFFFF);
+            ARAMTransfer(&lbl_801092D8, *(s32*)(it + 0x14), 0, 0);
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
         }
         break;
@@ -770,14 +790,14 @@ void fn_8006BE00(void) {
         if (it[0x3A] != 0 && lbl_8037169C[0x12] == 0) {
             break;
         }
-        if (lbl_803C6CF8[0x715] != 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] != 1) {
             break;
         }
         if (lbl_80366158[0x29] == 0 || lbl_80366158[0x29] == 1) {
             fn_80008E00((void (*)(void))fn_8006C088);
         }
-        *(void**)(d + 0x168 + 8) = currentDrawingItem;
-        fn_800215F8(d + 0x168);
+        lbl_801093B8.status = currentDrawingItem;
+        fn_800215F8(&lbl_801093B8);
         p = *(u8**)(it + 0x14);
         *(u32*)p = *(u32*)p + (u32)p;
         convertTextureHeader(*(void**)*(u8**)(it + 0x14));
@@ -799,3 +819,14 @@ void fn_8006BE00(void) {
     }
 }
 
+void fn_8006C088(BOOL widescreen) {
+    if (widescreen) {
+        lbl_803CBD34 = &lbl_8010928C;
+    } else {
+        lbl_803CBD34 = &lbl_80109250;
+    }
+    VIConfigure(lbl_803CBD34);
+    VIFlush();
+    VIWaitForRetrace();
+    VIWaitForRetrace();
+}

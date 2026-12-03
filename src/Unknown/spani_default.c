@@ -22,7 +22,33 @@ typedef struct UIAnchorQuery {
     /* 0x6C */ s16* key; // {parent element index, anchorSub}
 } UIAnchorQuery;
 
-extern UIRecord* lbl_803CBC9C;
+extern Mtx44 lbl_801F8640;
+extern Mtx44 lbl_801F8680;
+extern u8 lbl_801F86C0[0x45000];
+
+/* 2D projection matrices: identity, then x/y/z scaled by n / 1280 and z offset by -n, for n = 511, 2 and 256.5. */
+Mtx lbl_800F78E0[4] = {
+    { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } },
+    { { 511.0f / 1280.0f, 0.0f, 0.0f, 0.0f },
+      { 0.0f, 511.0f / 1280.0f, 0.0f, 0.0f },
+      { 0.0f, 0.0f, 511.0f / 1280.0f, -511.0f } },
+    { { 2.0f / 1280.0f, 0.0f, 0.0f, 0.0f },
+      { 0.0f, 2.0f / 1280.0f, 0.0f, 0.0f },
+      { 0.0f, 0.0f, 2.0f / 1280.0f, -2.0f } },
+    { { 256.5f / 1280.0f, 0.0f, 0.0f, 0.0f },
+      { 0.0f, 256.5f / 1280.0f, 0.0f, 0.0f },
+      { 0.0f, 0.0f, 256.5f / 1280.0f, -256.5f } },
+};
+
+
+s32 lbl_803CB810 = -1;
+u32 uiDrawLoopEnd = TEXTURE_TAG_COUNT;
+
+UIRecord* lbl_803CBC9C;
+u32 uiDrawLoopStart;
+void* lbl_803CBC94;
+u8 lbl_803CBC91;
+u8 diskReadState;
 
 int fn_80034BCC(UIAnchorQuery* query) {
     UIRecord* child;
@@ -67,11 +93,11 @@ void removeGraphicsElementFromScene(DrawingSceneStruct* node) {
     }
 }
 
-void addGraphicsElementToScene(DrawingSceneStruct* node, const UIRecordDescriptor* descriptors) {
+void addGraphicsElementToScene(DrawingSceneStruct* node, UIRecordDescriptor* descriptors) {
     MenuScene* scene = (MenuScene*)node;
     GraphicsArrayEntry* first;
     int count = 0;
-    const UIRecordDescriptor* desc;
+    UIRecordDescriptor* desc;
     int i;
     s32 j;
 
@@ -110,7 +136,7 @@ void addGraphicsElementToScene(DrawingSceneStruct* node, const UIRecordDescripto
 }
 
 
-UIRecord* allocateGraphicsSlot(const UIRecordDescriptor* desc) {
+UIRecord* allocateGraphicsSlot(UIRecordDescriptor* desc) {
     UIRecord* rec;
     s32 i;
     s32 slot;
@@ -165,10 +191,6 @@ UIRecord* allocateGraphicsSlot(const UIRecordDescriptor* desc) {
     return NULL;
 }
 
-extern Mtx lbl_800F78E0[4];
-extern u8 lbl_801F8640[0x40];
-extern u8 lbl_801F8680[0x40];
-extern UIRecord* lbl_803CBC9C;
 extern f32 lbl_803CBBE0;
 extern u8 lbl_803CBBE4;
 
@@ -372,38 +394,38 @@ void fn_800356B8(void) {
     lbl_803C5F74.unk00 = 0;
 }
 
-void fn_80035750(void* buffer, TextureHeader* textures, s32 id) {
+static inline s8 findEmptyTextureContainerSlot(void) {
     u8 i;
-    int slot;
 
     i = 0;
     while (1) {
         if (textureContainerSlots[i].buffer == NULL) {
-            slot = (s8)i;
-            break;
+            return i;
         }
         i++;
         if (i >= TEXTURE_SLOT_COUNT) {
-            slot = -1;
-            break;
+            return -1;
         }
     }
+}
+
+void fn_80035750(void* buffer, TextureHeader* textures, s32 id) {
+    int slot = findEmptyTextureContainerSlot();
+
     if (slot == -1) {
         OSReport(" SabNo = %d not to add  \n", slot);
         OSPanic("spani_default.c", 0x49C, "gasSpani No Empty \n");
     }
+    textureContainerTags[slot] = id;
     textureContainerSlots[slot].buffer = buffer;
     textureContainerSlots[slot].textures = textures;
     textureContainerSlots[slot].layout = buffer;
-    textureContainerTags[slot] = id;
     convertTextureHeader(textureContainerSlots[slot].textures);
     fn_8000B9C8(textureContainerSlots[slot].layout);
 }
 
 s32 diskReadRelated(void *arg0, s32 arg1) {
     u8 loaded = 0;
-    u8 i;
-    s8 slot;
 
     if (diskReadState == 2) {
         diskReadState = 0;
@@ -413,16 +435,7 @@ s32 diskReadRelated(void *arg0, s32 arg1) {
 
     switch (diskReadState) {
     case 0:
-        slot = -1;
-        i = 0;
-        do {
-            if (textureContainerSlots[i].buffer == NULL) {
-                slot = (s8)i;
-                break;
-            }
-            i++;
-        } while (i < TEXTURE_SLOT_COUNT);
-        lbl_803CBC91 = slot;
+        lbl_803CBC91 = findEmptyTextureContainerSlot();
         if (lbl_803CBC91 == -1) {
             OSReport(" SabNo = %d not to add  \n", lbl_803CBC91);
             OSPanic("spani_default.c", 0x45A, "gasSpani No Empty \n");
@@ -435,11 +448,17 @@ s32 diskReadRelated(void *arg0, s32 arg1) {
         break;
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            TextureContainerSlot *cur = &textureContainerSlots[lbl_803CBC91];
-            cur->textures = (TextureHeader *)((u8 *)cur->buffer + *(u32 *)cur->buffer);
-            cur->layout = (u8 *)cur->buffer + *((u32 *)cur->buffer + 1);
+            TextureContainerSlot *cur = textureContainerSlots;
+            u8 *buf;
+            void **layout;
+
+            cur += lbl_803CBC91;
+            buf = cur->buffer;
+            layout = &cur->layout;
+            cur->textures = (TextureHeader *)(buf + *(u32 *)buf);
+            *layout = buf + *((u32 *)buf + 1);
             convertTextureHeader(cur->textures);
-            fn_8000B9C8(cur->layout);
+            fn_8000B9C8(*layout);
             loaded = 1;
             diskReadState = diskReadState + 1;
         }
@@ -466,12 +485,12 @@ void fn_80035A00(void) {
     int slot;
 
     for (id = 0; id < 0x19; id++) {
-        if (id > 1) {
+        if ((u32)id > 1) {
             slot = findTextureContainerSlot(id);
             if (slot != -1) {
+                textureContainerTags[slot] = -1;
                 textureContainerSlots[slot].buffer = NULL;
                 textureContainerSlots[slot].textures = NULL;
-                textureContainerTags[slot] = -1;
                 textureContainerSlots[slot].layout = NULL;
                 PSMTXIdentity(textureContainerSlots[slot].mtx);
             }
@@ -534,13 +553,14 @@ u8* fn_80035F20(int id, int handle, u16 index, s16 partSel) {
     u32* partPtr;
     u8* part;
     u8* rec;
-    s32 n;
+    u32 n;
     s32 cnt;
 
     if (slot == -1) {
         OSPanic("spani_default.c", 0x31C, "It is a number not registered. \n");
     }
-    elem = *(u8**)(*(u8**)((u8*)textureContainerSlots[slot].layout + 8) + menuGraphicsStructures[handle].elementIndex * 4 + 8);
+    elem = (u8*)(menuGraphicsStructures[handle].elementIndex * 4 + 8);
+    elem = *(u8**)(*(u8**)((u8*)textureContainerSlots[slot].layout + 8) + (u32)elem);
     n = *(u32*)elem - 1;
     partPtr = (u32*)(elem + n * 4 + 8);
     if (partSel == -1) {
@@ -564,7 +584,6 @@ u8* fn_80035F20(int id, int handle, u16 index, s16 partSel) {
             rec -= 0x50;
         } while (--cnt != 0);
     } while (--n != 0);
-    return rec;
 found:
     if (cnt != 0) {
         do {
@@ -690,7 +709,8 @@ void fn_8003664C(int id, int handle, u16 value, s32 partSel) {
     if (slot == -1) {
         OSPanic("spani_default.c", 0x15E, "It is a number not registered. \n");
     }
-    elem = *(u8**)(*(u8**)((u8*)textureContainerSlots[slot].layout + 8) + menuGraphicsStructures[handle].elementIndex * 4 + 8);
+    elem = (u8*)(menuGraphicsStructures[handle].elementIndex * 4 + 8);
+    elem = *(u8**)(*(u8**)((u8*)textureContainerSlots[slot].layout + 8) + (u32)elem);
     n = *(u32*)elem - 1;
     partPtr = (u32*)(elem + n * 4 + 8);
     do {
@@ -741,7 +761,12 @@ u16 fn_80036824(int id, int handle, u16 index) {
 }
 
 extern u8 lbl_80366188[];
-extern u8 lbl_801F86C0[];
+
+/* .bss of this unit; defined here so MWCC emits them in address order. */
+Mtx44 lbl_801F8640;
+Mtx44 lbl_801F8680;
+u8 lbl_801F86C0[0x45000];
+s16 textureContainerTags[TEXTURE_TAG_COUNT];
 
 void fn_800369DC(f32 scale) {
     f32 inv;

@@ -4,6 +4,10 @@
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/File_0x80035168.h"
 
+/* START | X | B (PAD_BUTTON_*; Dolphin/pad.h clashes with the local OS prototypes here): holding
+ * all three for 30 frames requests a reset. */
+#define RESET_COMBO 0x1600
+
 // 0x80008E00-0x800096DC: one translation unit by its .sbss (docs/splits.md,
 // 2026-11-21): main, the former File_0x80008fd0.c (PostRetraceCallback) and
 // the unowned fn_80008E00 ... fn_80009144, which have no C yet.
@@ -62,25 +66,32 @@ extern void PADControlMotor(s32 chan, u32 command);
 extern void OSResetSystem(s32 reset, u32 code, s32 doForceMenu);
 extern s32 DVDCheckDisk(void);
 
-extern u8 drawStadiumRelated;
 extern u8 AtBat_ButtonInput1[0x80];
-extern u8 lbl_801181A0[0x80];
 extern u8 lbl_803C7420[0x398];
-extern u8 lbl_803C6CF8[0x708];
+extern s8 lbl_803C6CF8[0x708];
 extern u8 lbl_80366158[0x30];
-extern u8 lbl_803CBBC1;
-extern u8 lbl_803CBBA4;
-extern u8 lbl_803CBBB4;
-extern s32 lbl_803CBBA0;
-extern s32 lbl_803CBBA8;
-extern s32 lbl_803CBBB0;
-extern void *lbl_803CBBBC;
-extern void (*lbl_803CBBB8)(void);
-extern u32 lbl_803CD300;
-
 extern s32 OSGetResetButtonState(void);
-extern s32 lbl_803CBBAC;
-extern u8 lbl_803CBBC2;
+
+/* The two per-frame draw-callback lists (0x40 each), indexed by drawStadiumRelated. */
+u8 lbl_801181A0[0x80];
+
+/* .sbss, declared in reverse address order (MWCC emits .sbss last-declared first). */
+void* menuControlVariables;
+u8 lbl_803CBBC4[8];
+u8 lbl_803CBBC2;
+u8 lbl_803CBBC1;
+u8 drawStadiumRelated;
+void* lbl_803CBBBC;
+void (*lbl_803CBBB8)(void);
+u8 lbl_803CBBB4;
+s32 lbl_803CBBB0;
+s32 lbl_803CBBAC;
+s32 lbl_803CBBA8;
+u8 lbl_803CBBA4;
+s32 lbl_803CBBA0;
+
+/* All-zero clear colour (black) used when shadows are drawn. */
+__declspec(section ".sdata2") const u32 lbl_803CD300;
 
 extern void fn_8001D2D4(void);
 
@@ -90,9 +101,7 @@ void fn_80008E00(void (*callback)(void)) {
 
 // Latches the selected-scene mode (lbl_803CBBA0/lbl_803CBBA4) from the scene id.
 static inline void updateSceneMode(void) {
-    s8 v = lbl_803C6CF8[0x722];
-
-    switch (v) {
+    switch (lbl_803C6CF8[0x722]) {
     case 0:
         lbl_803CBBA4 = 0;
         break;
@@ -101,20 +110,19 @@ static inline void updateSceneMode(void) {
     case 5:
     case 6:
     case 11:
-        lbl_803CBBA0 = v;
+        lbl_803CBBA0 = lbl_803C6CF8[0x722];
         lbl_803CBBA4 = 1;
         break;
     }
 }
 
 // Mode update plus the reset-combo counters; returns nonzero when main should leave its loop.
-s32 fn_80008E08(void) {
-    u8 cur;
+static inline s32 resetRequested(u8 cur) {
+    u16 held;
 
-    updateSceneMode();
-    cur = lbl_803CBBA4;
+    held = *(u16*)AtBat_ButtonInput1;
     if (lbl_803CBBAC != 0) {
-        if ((*(u16*)AtBat_ButtonInput1 & 0x1600) != 0x1600) {
+        if ((held & RESET_COMBO) != RESET_COMBO) {
             if (lbl_80366158[0x20] == 0 || lbl_80366158[0x23] == 0) {
                 if (lbl_803CBBB4 >= 5) {
                     lbl_80366158[0x23] = 1;
@@ -137,13 +145,18 @@ s32 fn_80008E08(void) {
         return 1;
     }
     if (lbl_803CBBC2 != 0 || lbl_803CBBC1 != 0) {
-        if (OSGetResetButtonState() == 0 && !(cur != 0 && (s8)lbl_803C6CF8[0x722] == -1)) {
+        if (OSGetResetButtonState() == 0 && !(cur != 0 && lbl_803C6CF8[0x722] == -1)) {
             if (lbl_80366158[0x20] != 0) {
                 return 1;
             }
         }
     }
     return 0;
+}
+
+s32 fn_80008E08(void) {
+    updateSceneMode();
+    return resetRequested(lbl_803CBBA4);
 }
 
 
@@ -186,10 +199,10 @@ void fn_80009144(void) {
 }
 
 void main(void) {
+    void* sem;
     u32 mode = 0;
     s32 ret;
-    s32 done;
-    s32 v;
+    u32 status;
     u16 token;
     u8 cur;
 
@@ -222,13 +235,14 @@ void main(void) {
     fn_80052188();
     fn_80064534();
 
+    sem = lbl_803C7420 + 0x388;
     do {
         if (mode == 0) {
             fn_8001F16C();
             fn_8001AF98();
         }
         fn_800A7BAC(1);
-        OSWaitSemaphore(lbl_803C7420 + 0x388);
+        OSWaitSemaphore(sem);
         GXSetCurrentGXThread();
         if (mode == 0) {
             fn_8001E784();
@@ -256,13 +270,11 @@ void main(void) {
         mode = cur;
 
         if (lbl_803CBBBC != NULL) {
-            ret = fn_800AD490(lbl_803CBBBC);
-            if (cur == 0) {
-                if (fn_800AD490(lbl_803CBBBC) == 2) {
-                    fn_800AD95C(lbl_803CBBBC, ((u8 *)lbl_803CBBBC)[0x1B9]);
-                }
-            } else if (ret == 1 || (ret & 0x80000000) != 0) {
+            status = fn_800AD490(lbl_803CBBBC);
+            if ((s32)cur != 0 && (status == 1 || (status & 0x80000000) != 0)) {
                 fn_800AD914(lbl_803CBBBC);
+            } else if ((s32)cur == 0 && fn_800AD490(lbl_803CBBBC) == 2) {
+                fn_800AD95C(lbl_803CBBBC, ((u8 *)lbl_803CBBBC)[0x1B9]);
             }
         }
 
@@ -273,7 +285,7 @@ void main(void) {
             fn_800B251C();
         }
 
-        OSWaitSemaphore(lbl_803C7420 + 0x388);
+        OSWaitSemaphore(sem);
         GXSetCurrentGXThread();
         fn_8003A090();
         while (*(volatile u8 *)(lbl_803C7420 + 0x396) != 0) {
@@ -297,38 +309,8 @@ void main(void) {
             VIWaitForRetrace();
         }
 
-        v = lbl_803CBBAC;
         lbl_803CBBB8 = NULL;
-        if (v != 0) {
-            if ((*(u16 *)AtBat_ButtonInput1 & 0x1600) != 0x1600) {
-                if (lbl_80366158[0x20] == 0 || lbl_80366158[0x23] == 0) {
-                    if (lbl_803CBBB4 >= 5) {
-                        lbl_80366158[0x23] = 1;
-                    }
-                }
-                lbl_803CBBB0 = 0;
-                lbl_803CBBB4 = lbl_803CBBB4 + 1;
-            } else {
-                if (lbl_80366158[0x20] != 0 && lbl_80366158[0x23] != 0) {
-                    lbl_803CBBB4 = 0;
-                    lbl_803CBBB0 = lbl_803CBBB0 + 1;
-                }
-            }
-            if ((u32)lbl_803CBBB0 >= 0x1E) {
-                lbl_803CBBC1 = 1;
-            }
-        }
-
-        done = 0;
-        if (lbl_80366158[0x21] != 0) {
-            done = 1;
-        } else if (lbl_803CBBC2 != 0 || lbl_803CBBC1 != 0) {
-            if (OSGetResetButtonState() == 0 &&
-                !(cur != 0 && (s8)lbl_803C6CF8[0x722] == -1)) {
-                done = lbl_80366158[0x20] != 0;
-            }
-        }
-    } while (done == 0);
+    } while (!resetRequested(cur));
 
     DVDDumpWaitingQueue();
     GXSetCurrentGXThread();
@@ -362,7 +344,6 @@ void main(void) {
         PADControlMotor(1, 2);
         PADControlMotor(2, 2);
         PADControlMotor(3, 2);
-        ret = fn_80023D3C();
-        OSResetSystem(mode, ((ret != 0) ? 2 : 0) | 1, 0);
+        OSResetSystem(mode, (fn_80023D3C() ? 2 : 0) | 1, 0);
     }
 }

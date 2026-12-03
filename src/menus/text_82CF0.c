@@ -230,7 +230,7 @@ void stadiumScreenAnimations_maybe(void) {
     s8 icon;
     DrawingSceneStruct *node;
 
-    addGraphicsElementToScene(node = currentDrawingItem, (const UIRecordDescriptor *)lbl_2_data_2DC8C);
+    addGraphicsElementToScene(node = currentDrawingItem, (UIRecordDescriptor *)lbl_2_data_2DC8C);
     for (i = 0; i < 6; i++) {
         if (superstarUnlocked[0xF5] == 0 && lbl_2_data_2DC84[i] == 1) {
             icon = 6;
@@ -704,7 +704,7 @@ void fn_2_834F0(void) {
     TextScene *scene = (TextScene *)node;
     s32 i;
 
-    addGraphicsElementToScene(node, (const UIRecordDescriptor *)lbl_2_data_2E02C);
+    addGraphicsElementToScene(node, (UIRecordDescriptor *)lbl_2_data_2E02C);
     for (i = 0; i < 4; i++) {
         if (cssWork.challengeStadiumMaxCursor < i) {
             load_Icon(node, i + 3, 1, 0x6B, 4);
@@ -859,7 +859,7 @@ void fn_2_82DE8(void) {
     ((u8 *)&Static_Stats_Tables)[0x48AF] = 0;
     g_MatchInfo.unk37 = 0;
     g_MatchInfo.unk38 = 0;
-    addGraphicsElementToScene(currentDrawingItem, (const UIRecordDescriptor *)lbl_2_data_2B4DC);
+    addGraphicsElementToScene(currentDrawingItem, (UIRecordDescriptor *)lbl_2_data_2B4DC);
     currentDrawingItem->func = fn_2_82CF0;
 }
 

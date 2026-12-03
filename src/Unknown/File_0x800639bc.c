@@ -13,10 +13,8 @@
 
 /* .data: two 12-entry lists of animation ids (last two of each are padding),
  * then the effect template. */
-s8 lbl_80108D30[0x18] = {
-    -1, 7, 8, 13, 15, 28, 29, 30, 31, 32, 0, 0,
-    -1, 7, 8, 13, 15, 28, 29, 30, 31, 32, 0, 0,
-};
+s8 lbl_80108D30[12] = { -1, 7, 8, 13, 15, 28, 29, 30, 31, 32, 0, 0 };
+s8 lbl_80108D3C[12] = { -1, 7, 8, 13, 15, 28, 29, 30, 31, 32, 0, 0 };
 
 EffectSpawnParams lbl_80108D48 = {
     NULL,
@@ -39,7 +37,7 @@ f32 lbl_803CB8B0 = 0.25f;
 f32 lbl_803CB8B4 = 0.35f;
 f32 lbl_803CB8B8 = 0.1f;
 s8 lbl_803CB8BC[8] = {-1, 2, 9, 10, 11, 0, 0, 0};
-s8 lbl_803CB8C4[4] = {-1, 0, 0, 0};
+s8 lbl_803CB8C4[1] = {-1};
 s8 lbl_803CB8C8[8] = {-1, 14, 37, 0, 0, 0, 0, 0};
 
 /* Per-fielder water-splash state: last sampled foot positions, a spawn
@@ -54,35 +52,34 @@ typedef struct {
 
 extern FielderSplash lbl_802E4BC0[];
 
-static inline void spawnPuff(s8* tbl, Vec* pos, int count, f32 size, f32 height) {
-    EffectSpawnParams params;
-
-    memcpy(&params, (u8*)tbl + 0x18, sizeof(params));
-    params.texture = lbl_803CBD0C;
-    params.unk14[0] *= height;
-    params.unk14[1] *= height;
-    params.unk14[2] *= height;
-    params.unk14[3] *= height;
-    params.unk14[4] *= height;
-    params.unk14[5] *= height;
-    params.unk38 *= height;
-    params.unk54[0] *= size;
-    params.unk54[1] *= size;
-    params.unk54[2] *= size;
-    fn_8002B7F8(pos, &params, count);
-}
+#define spawnPuff(pos, count, size, height)              \
+    do {                                                 \
+        EffectSpawnParams params;                        \
+        memcpy(&params, &lbl_80108D48, sizeof(params));  \
+        params.texture = lbl_803CBD0C;                   \
+        params.unk14[0] *= (height);                     \
+        params.unk14[1] *= (height);                     \
+        params.unk14[2] *= (height);                     \
+        params.unk14[3] *= (height);                     \
+        params.unk14[4] *= (height);                     \
+        params.unk14[5] *= (height);                     \
+        params.unk38 *= (height);                        \
+        params.unk54[0] *= (size);                       \
+        params.unk54[1] *= (size);                       \
+        params.unk54[2] *= (size);                       \
+        fn_8002B7F8((pos), &params, (count));            \
+    } while (0)
 
 u8 fn_800639BC(s8 index, Vec* currentPos, Vec* prevFramePos) {
-    s32 fielderIndex = index;
-    u8* obj = hugeAnimStruct.objects[fielderIndex];
+    int fielderIndex = index;
     FielderSplash* splash = &lbl_802E4BC0[fielderIndex];
     u8 ret = 0;
+    u8* obj = hugeAnimStruct.objects[fielderIndex];
     f32 sizeScale;
     f32 heightScale;
     f32 threshold;
     Vec diff;
     Vec offset;
-    s8* tbl = lbl_80108D30;
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -103,28 +100,24 @@ u8 fn_800639BC(s8 index, Vec* currentPos, Vec* prevFramePos) {
         }
     }
     for (i = 0; i < 10; i++) {
-        if ((s8)obj[0x252] == tbl[i]) {
+        if ((s8)obj[0x252] == lbl_80108D30[i]) {
             sizeScale = lbl_803CB8A0;
             heightScale = lbl_803CB8AC;
         }
     }
 
     PSVECSubtract(currentPos, prevFramePos, &diff);
-    if (PSVECMag(&diff) == 0.0f) {
+    if (!PSVECMag(&diff)) {
         if (splash->counter == 0) {
-            offset.x = 0.0f;
-            offset.y = 0.0f;
-            offset.z = 0.0f;
+            offset.x = offset.y = offset.z = 0.0f;
             if (getAnimationCollisionOffset(fielderIndex, 0x23, &offset)) {
                 offset.y = 0.0f;
-                spawnPuff(tbl, &offset, 0, sizeScale, 0.0f);
+                spawnPuff(&offset, 0, sizeScale, 0.0f);
             }
-            offset.x = 0.0f;
-            offset.y = 0.0f;
-            offset.z = 0.0f;
+            offset.x = offset.y = offset.z = 0.0f;
             if (getAnimationCollisionOffset(fielderIndex, 0x1F, &offset)) {
                 offset.y = 0.0f;
-                spawnPuff(tbl, &offset, 0, sizeScale, 0.0f);
+                spawnPuff(&offset, 0, sizeScale, 0.0f);
             }
             ret = 1;
             splash->counter++;
@@ -133,59 +126,50 @@ u8 fn_800639BC(s8 index, Vec* currentPos, Vec* prevFramePos) {
         } else {
             splash->counter++;
         }
-        return ret;
-    }
-
-    if ((s8)obj[0x252] == 0xD || ((s8)obj[0x252] >= 0x1D && (s8)obj[0x252] <= 0x20)) {
+    } else if ((s8)obj[0x252] == 0xD || ((s8)obj[0x252] >= 0x1D && (s8)obj[0x252] <= 0x20)) {
         threshold = lbl_803CB8B0;
-        if ((s8)obj[0x252] == lbl_803CB8C4[0]) {
-            threshold = lbl_803CB8B4;
+        for (i = 0; i < 1; i++) {
+            if ((s8)obj[0x252] == lbl_803CB8C4[i]) {
+                threshold = lbl_803CB8B4;
+            }
         }
         for (i = 0; i < 10; i++) {
-            if ((s8)obj[0x252] == tbl[0xC + i]) {
+            if ((s8)obj[0x252] == lbl_80108D3C[i]) {
                 threshold = lbl_803CB8B8;
             }
         }
         splash->counter = 0;
-        offset.x = 0.0f;
-        offset.y = 0.0f;
-        offset.z = 0.0f;
+        offset.x = offset.y = offset.z = 0.0f;
         if (getAnimationCollisionOffset(fielderIndex, 0x23, &offset)) {
             if (offset.y >= -threshold && splash->footA.y < -threshold) {
                 offset.y = 0.0f;
-                spawnPuff(tbl, &offset, 1, sizeScale, heightScale);
+                spawnPuff(&offset, 1, sizeScale, heightScale);
                 ret = 3;
             }
             splash->footA = offset;
         }
-        offset.x = 0.0f;
-        offset.y = 0.0f;
-        offset.z = 0.0f;
+        offset.x = offset.y = offset.z = 0.0f;
         if (getAnimationCollisionOffset(fielderIndex, 0x1F, &offset)) {
             if (offset.y >= -threshold && splash->footB.y < -threshold) {
                 offset.y = 0.0f;
-                spawnPuff(tbl, &offset, 1, sizeScale, heightScale);
+                spawnPuff(&offset, 1, sizeScale, heightScale);
                 ret = 3;
             }
             splash->footB = offset;
         }
     } else {
-        offset.x = 0.0f;
-        offset.y = 0.0f;
-        offset.z = 0.0f;
+        offset.x = offset.y = offset.z = 0.0f;
         if ((splash->flags & 4) && !(obj[0x276] & 4)) {
             getAnimationCollisionOffset(fielderIndex, 0x23, &offset);
             offset.y = 0.0f;
-            spawnPuff(tbl, &offset, 1, sizeScale, heightScale);
+            spawnPuff(&offset, 1, sizeScale, heightScale);
             ret = 3;
         }
-        offset.x = 0.0f;
-        offset.y = 0.0f;
-        offset.z = 0.0f;
+        offset.x = offset.y = offset.z = 0.0f;
         if ((splash->flags & 2) && !(obj[0x276] & 2)) {
             getAnimationCollisionOffset(fielderIndex, 0x1F, &offset);
             offset.y = 0.0f;
-            spawnPuff(tbl, &offset, 1, sizeScale, heightScale);
+            spawnPuff(&offset, 1, sizeScale, heightScale);
             ret = 3;
         }
         splash->flags = obj[0x276];

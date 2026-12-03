@@ -402,7 +402,7 @@ void fn_2_8A008(DrawingSceneStruct *node) {
 // .text:0x00089F70 size:0x98 mapped:0x806C9004
 void fn_2_89F70(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
-    const UIRecordDescriptor *desc;
+    UIRecordDescriptor *desc;
 
     switch (lbl_2_bss_33FBCC[5]) {
     case 0:
