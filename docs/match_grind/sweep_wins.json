@@ -259,5 +259,86 @@
   "from": 99.113,
   "to": 99.157,
   "desc": "swap declarations `u8 *cc;` / `u8 *dd;`"
+ },
+ {
+  "rule": "invert",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "captainSelect_processCursorMovement_getCharID",
+  "from": 83.137,
+  "to": 83.629,
+  "desc": "L124: invert if (CHAR_SELECT_BYTE(0x83 + i) < 5) / else"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "captainSelect_processCursorMovement_getCharID",
+  "from": 83.629,
+  "to": 84.11,
+  "desc": "L9: `s32 other;` s32 -> u32"
+ },
+ {
+  "rule": "perm",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "fn_8004E2EC",
+  "from": 90.299,
+  "to": 90.784,
+  "desc": "order mode,icons,anchors,i,item"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "fn_8004F964",
+  "from": 93.879,
+  "to": 94.465,
+  "desc": "reverse all declarations"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "charGrid_moveCursor",
+  "from": 85.16,
+  "to": 86.293,
+  "desc": "L9: `s32 base;` s32 -> int"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "fn_8004DB90",
+  "from": 87.463,
+  "to": 87.771,
+  "desc": "L4: `s32 frame;` s32 -> u32"
+ },
+ {
+  "rule": "invert",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "fn_8004F10C",
+  "from": 87.419,
+  "to": 87.433,
+  "desc": "L117: invert if ((CSS_CAPTAIN_RECORD(r23)->f...) / else"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "fn_8005138C",
+  "from": 88.35,
+  "to": 88.367,
+  "desc": "L4: `s32 frame;` s32 -> u32"
+ },
+ {
+  "rule": "perm",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "fn_8004F964",
+  "from": 94.465,
+  "to": 94.484,
+  "desc": "order anchors,i,icons,item,j,data"
  }
 ]
