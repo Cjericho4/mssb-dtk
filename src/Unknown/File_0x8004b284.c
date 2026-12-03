@@ -9,18 +9,63 @@
 // 0x8004B284-0x8004B6EC: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the stadium-coloured foot/impact effect spawner for one actor.
 
-typedef struct ImpactEffectData {
-    /* 0x000 */ ParticleBurstParams burst[3];
-    /* 0x0F0 */ struct {
-        u32 texture;
-        u8 _04[0x50];
-    } aux[3];
-    /* 0x1EC */ u8 colors[13][3];
-    /* 0x213 */ u8 _213;
-    /* 0x214 */ u16 nodes[]; // [character][7]
-} ImpactEffectData;
+/* Second effect record of each impact kind (only its texture is patched here). */
+typedef struct ImpactAuxParams {
+    /* 0x00 */ void* texture;
+    /* 0x04 */ s32 params[20];
+} ImpactAuxParams; // size 0x54
 
-extern ImpactEffectData lbl_800FBF10;
+/* Burst and second-effect records of the three impact kinds: 0x32..0x34, 0x1A/0x1B and 0x30. */
+ParticleBurstParams lbl_800FBF10 = { NULL, 4, 2, 80000, 30000, { 78000, 50, 5, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } };
+ParticleBurstParams lbl_800FBF60 = { NULL, 4, 2, 80000, 30000, { 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } };
+ParticleBurstParams lbl_800FBFB0 = { NULL, 4, 2, 80000, 30000, { 78000, 60, 10, 109000, 101000, 0, 40, 12800000, 8000000, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } };
+ImpactAuxParams lbl_800FC000 = { NULL, { 29, 15, 20, 30, 13000, 15000, -3000000, 3000000, 50000, 60000, 0, -1, 5, 10, 0, 0, 3000000, 0, 4500000, 1 } };
+ImpactAuxParams lbl_800FC054 = { NULL, { 29, 15, 20, 30, 13000, 15000, -3000000, 3000000, 50000, 60000, 0, -1, 5, 10, 0, 0, 3000000, 0, 4500000, 1 } };
+ImpactAuxParams lbl_800FC0A8 = { NULL, { 29, 15, 20, 30, 13000, 15000, -3000000, 3000000, 50000, 60000, 0, -1, 5, 10, 0, 0, 3000000, 0, 4500000, 1 } };
+
+/* Effect colours (RGB) by stadium surface (stadiumCollisionRelated). */
+u8 lbl_800FC0FC[13][3] = {
+    { 255, 182, 100 }, { 255, 204, 147 }, { 220, 170, 136 }, { 255, 204, 147 }, { 220, 170, 136 },
+    { 128, 128, 128 }, { 255, 204, 147 }, { 255, 204, 147 }, { 152, 134, 109 }, { 152, 134, 109 },
+    { 255, 226, 172 }, { 255, 232, 151 }, { 200, 210, 220 },
+};
+
+/* Animation node of the effect, by character and window slot (0..2 and 4..6). */
+u16 lbl_800FC124[32][7] = {
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+    { 34, 4, 34, 4, 4, 4, 34 },
+};
+
 extern s16 lbl_800FB798[];
 extern s16 lbl_800FB804[];
 extern s16 lbl_800FB870[];
@@ -48,7 +93,7 @@ void fn_8004B284(u8* obj, int kind, int colorIndex, f32 frame) {
     s32 idx;
     ParticleBurstParams* burst;
     u32* aux;
-    ImpactEffectData* d = &lbl_800FBF10;
+    s32 ch;
 
     if (lbl_80366158._28 == 1) {
         return;
@@ -88,71 +133,67 @@ void fn_8004B284(u8* obj, int kind, int colorIndex, f32 frame) {
         break;
     }
 
-    if (lo < 0.0f) {
-        return;
-    }
-    if (hi < 0.0f) {
+    if (lo < 0.0f || hi < 0.0f) {
         return;
     }
     dir.x = (f32)-sin(*(f32*)(obj + 0x44));
-    dir.y = 0.0f;
     dir.z = (f32)-cos(*(f32*)(obj + 0x44));
-    if (!getAnimRelatedCoordinates((s8)obj[0x254], d->nodes[findCharacterID((s8)obj[0x252]) * 7 + idx], (struct _VecXYZ*)&pos)) {
+    dir.y = 0.0f;
+    ch = findCharacterID(((s8*)obj)[0x252]);
+    if (!getAnimRelatedCoordinates(((s8*)obj)[0x254], lbl_800FC124[ch][idx], (struct _VecXYZ*)&pos)) {
         memcpy(&pos, obj + 0x34, sizeof(Vec));
     }
 
     burst = NULL;
     switch (kind) {
-    case 0x30:
-        burst = &d->burst[2];
-        break;
     case 0x32:
     case 0x33:
     case 0x34:
-        burst = &d->burst[0];
+        burst = &lbl_800FBF10;
         break;
     case 0x1A:
     case 0x1B:
-        burst = &d->burst[1];
+        burst = &lbl_800FBF60;
+        break;
+    case 0x30:
+        burst = &lbl_800FBFB0;
         break;
     }
     aux = NULL;
     switch (kind) {
-    case 0x30:
-        aux = &d->aux[2].texture;
-        break;
     case 0x32:
     case 0x33:
     case 0x34:
-        aux = &d->aux[0].texture;
+        aux = (u32*)&lbl_800FC000.texture;
         break;
     case 0x1A:
     case 0x1B:
-        aux = &d->aux[1].texture;
+        aux = (u32*)&lbl_800FC054.texture;
+        break;
+    case 0x30:
+        aux = (u32*)&lbl_800FC0A8.texture;
         break;
     }
 
     burst->texture = lbl_803CBD0C;
-    burst->color = ((u8)d->colors[colorIndex][0] << 24) | ((u8)d->colors[colorIndex][1] << 16) |
-                   ((u8)d->colors[colorIndex][2] << 8);
+    burst->color = ((u8)lbl_800FC0FC[colorIndex][0] << 24) | ((u8)lbl_800FC0FC[colorIndex][1] << 16) |
+                   ((u8)lbl_800FC0FC[colorIndex][2] << 8);
     *aux = (u32)lbl_803CBD0C;
-    if (colorIndex <= 12) {
-        switch (colorIndex) {
-        case 1:
-        case 3:
-        case 7:
-            fn_8002955C(&pos, &dir);
-            /* fall through */
-        case 0:
-        case 2:
-        case 5:
-        case 6:
-        case 8:
-        case 10:
-        case 11:
-        case 12:
-            fn_80030D88(&pos, &dir, burst, 5);
-            break;
-        }
+    switch (colorIndex) {
+    case 1:
+    case 3:
+    case 7:
+        fn_8002955C(&pos, &dir);
+        /* fall through */
+    case 0:
+    case 2:
+    case 5:
+    case 6:
+    case 8:
+    case 10:
+    case 11:
+    case 12:
+        fn_80030D88(&pos, &dir, burst, 5);
+        break;
     }
 }
