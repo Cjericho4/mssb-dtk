@@ -214,5 +214,50 @@
   "from": 95.233,
   "to": 95.7,
   "desc": "order dir,pos,burst,aux,side"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:gv",
+  "unit": "main/Unknown/File_0x8000a0ac",
+  "function": "fn_8000A0AC",
+  "from": 99.367,
+  "to": 99.62,
+  "desc": "order pts,p2,p1"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8000a0ac",
+  "function": "fn_8000A3EC",
+  "from": 96.721,
+  "to": 96.728,
+  "desc": "swap declarations `s32 i;` / `s32 k;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8000a0ac",
+  "function": "fn_8000A3EC",
+  "from": 96.728,
+  "to": 96.763,
+  "desc": "move `u8 *dd;` first"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/File_0x8000a0ac",
+  "function": "fn_8000AF1C",
+  "from": 98.171,
+  "to": 98.318,
+  "desc": "order inv,angle,sx,sy,tx,ty"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/File_0x8000a0ac",
+  "function": "fn_8000AF1C",
+  "from": 99.113,
+  "to": 99.157,
+  "desc": "swap declarations `u8 *cc;` / `u8 *dd;`"
  }
 ]
