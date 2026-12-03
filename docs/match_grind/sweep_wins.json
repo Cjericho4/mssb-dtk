@@ -160,5 +160,50 @@
   "from": 97.074,
   "to": 97.418,
   "desc": "order fielderIndex,splash,ret,obj,i"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:gv",
+  "unit": "main/Unknown/File_0x80024d2c",
+  "function": "fn_80024DB0",
+  "from": 99.32,
+  "to": 100.0,
+  "desc": "order ctl,atRest,desc,keys,oldIdx,done"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:gv",
+  "unit": "main/Unknown/File_0x80024d2c",
+  "function": "adjustInternalPointers",
+  "from": 99.044,
+  "to": 100.0,
+  "desc": "order sub,seq,i,j,f,k"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x80024d2c",
+  "function": "fn_80024FA4",
+  "from": 90.56,
+  "to": 91.18,
+  "desc": "L13: `u32 count;` u32 -> s32"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x80024d2c",
+  "function": "fn_80024FA4",
+  "from": 91.18,
+  "to": 91.335,
+  "desc": "L32: `s32 j;` s32 -> u32"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x80024d2c",
+  "function": "fn_80024FA4",
+  "from": 91.335,
+  "to": 91.555,
+  "desc": "L14: `s32 next;` s32 -> u32"
  }
 ]

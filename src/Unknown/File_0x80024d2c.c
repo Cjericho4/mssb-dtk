@@ -82,11 +82,6 @@ static inline void bindTracks(ActorBindFile* file, ActorBindActor* actor) {
 #define ACT_DESC(ctl) ((ActRelatedDesc*)((u8*)(ctl) + 0x18 + (ctl)->s0A * 8))
 
 s32 lbl_803CBC68[2];
-extern f32 lbl_803CC5B0;
-extern f32 lbl_803CC5B4;
-extern f32 lbl_803CC5B8;
-extern f32 lbl_803CC5BC;
-extern f32 lbl_803CC5C0;
 extern u8 drawStadiumRelated;
 
 static inline int ctlMidActive(ActRelatedCtl* ctl) {
@@ -109,9 +104,8 @@ u32 getHandTrackFlags(void* p) {
     s32 i = desc->h02;
 
     while (i-- != 0) {
-        ActRelatedKey* keys = (ActRelatedKey*)desc->ptr04;
-        if ((f32)keys[i].time <= ctl->f00) {
-            return ((u32*)keys)[i] & 0xF0000000;
+        if ((f32)((ActRelatedKey*)desc->ptr04)[i].time <= ctl->f00) {
+            return ((u32*)desc->ptr04)[i] & 0xF0000000;
         }
     }
     return 0;
@@ -119,11 +113,11 @@ u32 getHandTrackFlags(void* p) {
 
 s32 fn_80024DB0(void* p) {
     ActRelatedCtl* ctl = p;
+    u32 atRest;
     ActRelatedDesc* desc = ACT_DESC(ctl);
     ActRelatedKey* keys;
     u16 oldIdx;
     s32 done;
-    u32 atRest;
 
     if (ctl->s0E == 0) {
         return 0;
@@ -131,7 +125,7 @@ s32 fn_80024DB0(void* p) {
     if (!ctl->flagHi) {
         return 0;
     }
-    atRest = lbl_803CC5B0 == ctl->f00;
+    atRest = 0.0f == ctl->f00;
     oldIdx = ctl->s0C;
     ctl->f00 = ctl->f00 + ctl->f04;
     if (ctl != NULL) {
@@ -178,8 +172,8 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     u32 extraVal;
     u8 hold = 0;
     u32 idx;
-    u32 count;
-    s32 next;
+    s32 count;
+    u32 next;
     s32 mode;
     s32 slotA;
     s32 slotB;
@@ -197,7 +191,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     s32 e;
     s32 off;
     s32 k;
-    s32 j;
+    u32 j;
     ActMorphGroup* grp;
     ActMorphRecord* rec;
     ActMorphEntry* ent;
@@ -248,7 +242,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     next = idx + 1;
     t0 = (f32)keys[idx].time;
     if (next == count) {
-        t1 = lbl_803CC5B0;
+        t1 = 0.0f;
         hold = 1;
     } else {
         t1 = (f32)keys[next].time;
@@ -262,14 +256,14 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
         f32 f;
 
         if (keys[idx].hasWeight) {
-            wA = lbl_803CC5B4 - (f32)keys[idx].weight / lbl_803CC5B8;
+            wA = 1.0f - (f32)keys[idx].weight / 100.0f;
         } else {
-            wA = lbl_803CC5B0;
+            wA = 0.0f;
         }
         if (keys[next].hasWeight) {
-            wB = (f32)keys[idx + 1].weight / lbl_803CC5B8;
+            wB = (f32)keys[idx + 1].weight / 100.0f;
         } else {
-            wB = lbl_803CC5B4;
+            wB = 1.0f;
         }
         f = ctl->f00;
         if (f == t0) {
@@ -282,11 +276,15 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
             mode = 2;
             w = (f - t0) / (t1 - t0) * (wB - wA) + wA;
         }
-        if (lbl_803CC5B4 != w && lbl_803CC5B0 != w) {
+        if (1.0f != w && 0.0f != w) {
             mode = 2;
         }
-        wA24 = (s32)(lbl_803CC5BC * (lbl_803CC5B4 - w));
-        wA16 = (s32)(lbl_803CC5C0 * (lbl_803CC5B4 - w));
+        {
+            f32 one = 1.0f;
+
+            wA24 = (s32)(16777216.0f * (one - w));
+            wA16 = (s32)(65536.0f * (one - w));
+        }
         wB24 = 0x1000000 - wA24;
         wB16 = 0x10000 - wA16;
     }
@@ -303,7 +301,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     } else {
         slotB = keys[idx + 1].slot;
     }
-    wi = lbl_803CC5B4 - w;
+    wi = 1.0f - w;
 
     groupOff = 0;
     for (g = 0; g < set->groupCount; g++) {
@@ -459,8 +457,6 @@ void ACTActorRelated(void* file, void* actor) {
     bindTracks(file, actor);
 }
 
-extern f32 lbl_803CC5B0;
-extern f32 lbl_803CC5D0;
 extern u8 lbl_803CB7E8[8];
 u32 lbl_803CB7F0 = 0x00640002;
 u32 lbl_803CB7F4 = (u32)lbl_803CB7E8;
@@ -470,8 +466,8 @@ static void initActRelatedCtl(ActRelatedCtl* ctl) {
     f32 defaultB;
 
     if (ctl != NULL) {
-        defaultA = lbl_803CC5B0;
-        defaultB = lbl_803CC5D0;
+        defaultA = 0.0f;
+        defaultB = 0.5f;
         ctl->f00 = defaultA;
         ctl->f04 = defaultB;
         ctl->s08 = 1;
@@ -484,11 +480,11 @@ static void initActRelatedCtl(ActRelatedCtl* ctl) {
 }
 
 void adjustInternalPointers(void* file) {
-    RelocFile* f = file;
-    RelocSeq* seq;
     RelocSub* sub;
+    RelocSeq* seq;
     s32 i;
     s32 j;
+    RelocFile* f = file;
     s32 k;
 
     f->_10 = 0;
@@ -521,26 +517,23 @@ void adjustInternalPointers(void* file) {
 
 void actorRelated(void* effect, int arg1, int arg2) {
     ActRelatedEffect* act = effect;
-    ActRelatedCtl* ctl;
-    u8* seqTable;
-    s8 v;
-    s8 cur;
+    ActRelatedCtl* ctl = (ActRelatedCtl*)((u8*)effect + 0xC);
+    s8 cur = act->cur;
+    u8 id = act->seqTables[arg1][arg2];
     s32 x;
-    s32 t;
 
-    cur = act->cur;
-    seqTable = act->seqTables[arg1];
-    v = (s8)seqTable[arg2];
-    if (cur != -0x80 && v == cur) {
+    if (cur != -0x80 && (s8)id == cur) {
         return;
     }
+    x = (s8)id ^ -1;
+    {
+        s32 t = x >> 1;
 
-    ctl = (ActRelatedCtl*)((u8*)effect + 0xC);
-    x = ~v;
-    t = (x >> 1) - (x & v);
-    ctl->flagHi = (t & 0x8000) != 0;
+        t -= x & (s8)id;
+        ctl->flagHi = t < 0;
+    }
     if (ctl->flagHi) {
-        ActRelatedDesc* desc = (ActRelatedDesc*)act->arr1[v];
+        ActRelatedDesc* desc = (ActRelatedDesc*)act->arr1[(s8)id];
         ctl->s0A = 0;
         ctl->w18.h.hi = desc->h00;
         ctl->w18.h.lo = desc->h02;
@@ -557,12 +550,11 @@ void actorRelated(void* effect, int arg1, int arg2) {
     if (ctl != NULL) {
         ctl->flagLow = 3;
     }
-    act->cur = (s8)seqTable[arg2];
+    act->cur = id;
 }
 
 void actRelated(void* file, void* effect) {
     ActRelatedEffect* act = effect;
-    ActRelatedHeader* hdr;
     ActRelatedCtl* ctl;
     s32 i;
     s32 k;
@@ -578,16 +570,15 @@ void actRelated(void* file, void* effect) {
     }
 
     act->file = file;
-    hdr = act->header;
-    hdr->ptr04 = (u32)hdr + hdr->ptr04;
-    hdr->ptr08 = (u32)hdr + hdr->ptr08;
-    act->arr1 = (u32*)hdr->ptr04;
-    for (i = 0; i < hdr->count0; i++) {
-        act->arr1[i] = (u32)hdr + act->arr1[i];
+    act->header->ptr04 = (u32)act->header + act->header->ptr04;
+    act->header->ptr08 = (u32)act->header + act->header->ptr08;
+    act->arr1 = (u32*)act->header->ptr04;
+    for (i = 0; i < act->header->count0; i++) {
+        act->arr1[i] = (u32)act->header + act->arr1[i];
     }
-    act->arr2 = (u32*)hdr->ptr08;
-    for (k = 0; k < hdr->count2; k++) {
-        act->arr2[k] = (u32)hdr + act->arr2[k];
+    act->arr2 = (u32*)act->header->ptr08;
+    for (k = 0; k < act->header->count2; k++) {
+        act->arr2[k] = (u32)act->header + act->arr2[k];
         act->seqTables[k] = (u8*)act->arr2[k];
     }
 
