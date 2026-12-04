@@ -468,17 +468,18 @@ void fn_800E10B4(HVQM4Work* w) {
         HVQM4Reader* deltaReader = &w->reader[k];
         HVQM4Reader* runReader = &w->reader[k + 3];
         u8* dst = plane->data;
-        s16 rows = plane->rows;
-        s16 run = 0;
+        s32 rows = plane->rows;
+        s32 cols = plane->cols;
+        s32 stride2 = plane->stride * 2;
+        s32 run = 0;
 
         while (rows > 0) {
-            u8* prev = dst - plane->stride * 2;
-            u8 pred = *prev;
-            s16 cols = plane->cols;
+            u8* prev = dst - stride2;
+            s32 pred = *prev;
+            s32 n = cols;
 
-            while (cols > 0) {
+            while (n > 0) {
                 s16 delta;
-                u8 next;
 
                 if (run == 0) {
                     s16 lo = w->escapeLow;
@@ -499,10 +500,8 @@ void fn_800E10B4(HVQM4Work* w) {
                     run--;
                 }
                 *dst = pred + delta;
-                prev += 2;
-                next = *prev;
-                pred = (next + (u8)(pred + delta) + 1) >> 1;
-                cols--;
+                pred = (*(prev += 2) + (u8)(pred + delta) + 1) >> 1;
+                n--;
                 dst += 2;
             }
             dst += 4;
@@ -816,27 +815,53 @@ s32 fn_800E2310(HVQM4Work* w, s32* out, u8 count, s32 base, s32 stride, s32 k) {
 void fn_800E2580(HVQM4Work* w, u8* dst, s32 stride, u8 base, u8 mode, s32 k) {
     s32 sums[16];
     u8* tbl = lbl_80328DA0;
-    s32 i;
-    s32 j;
 
     if (mode == 6) {
         u8** cursor = &w->stream[k].ptr;
+        u8* d = dst + stride;
 
-        for (j = 0; j < 4; j++) {
-            for (i = 0; i < 4; i++) {
-                dst[j * stride + i] = *(*cursor)++;
-            }
-        }
+        dst[0] = *(*cursor)++;
+        dst[1] = *(*cursor)++;
+        dst[2] = *(*cursor)++;
+        dst[3] = *(*cursor)++;
+        d[0] = *(*cursor)++;
+        d[1] = *(*cursor)++;
+        d[2] = *(*cursor)++;
+        d[3] = *(*cursor)++;
+        d += stride;
+        d[0] = *(*cursor)++;
+        d[1] = *(*cursor)++;
+        d[2] = *(*cursor)++;
+        d[3] = *(*cursor)++;
+        d += stride;
+        d[0] = *(*cursor)++;
+        d[1] = *(*cursor)++;
+        d[2] = *(*cursor)++;
+        d[3] = *(*cursor)++;
     } else {
-        s32 bias = fn_800E20A0(w, sums, mode, (s32)w->block, w->blockW, k);
         u8 shift = w->shift;
+        s32 bias = fn_800E20A0(w, sums, mode, (s32)w->block, w->blockW, k);
 
         bias = ((base + 0x80) << shift) - bias;
-        for (j = 0; j < 4; j++) {
-            for (i = 0; i < 4; i++) {
-                dst[j * stride + i] = tbl[(sums[j * 4 + i] + bias) >> shift];
-            }
-        }
+        dst[0] = tbl[(sums[0] + bias) >> shift];
+        dst[1] = tbl[(sums[1] + bias) >> shift];
+        dst[2] = tbl[(sums[2] + bias) >> shift];
+        dst[3] = tbl[(sums[3] + bias) >> shift];
+        dst += stride;
+        dst[0] = tbl[(sums[4] + bias) >> shift];
+        dst[1] = tbl[(sums[5] + bias) >> shift];
+        dst[2] = tbl[(sums[6] + bias) >> shift];
+        dst[3] = tbl[(sums[7] + bias) >> shift];
+        dst += stride;
+        dst[0] = tbl[(sums[8] + bias) >> shift];
+        dst[1] = tbl[(sums[9] + bias) >> shift];
+        dst[2] = tbl[(sums[10] + bias) >> shift];
+        dst[3] = tbl[(sums[11] + bias) >> shift];
+        dst += stride;
+        dst[0] = tbl[(sums[12] + bias) >> shift];
+        dst[1] = tbl[(sums[13] + bias) >> shift];
+        dst[2] = tbl[(sums[14] + bias) >> shift];
+        dst[3] = tbl[(sums[15] + bias) >> shift];
     }
 }
 
@@ -1071,10 +1096,11 @@ void fn_800E32E8(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
     for (i = 0; i < 3; i++) {
         HVQM4Plane* plane = &w->plane[i];
         s32* offset = &plane->_18;
-        u8* src = cursor->ref + (y >> (plane->vShift + 1)) * plane->width + (x >> (plane->hShift + 1));
-        u32 j;
+        u8* src = cursor->ref + (x >> (plane->hShift + 1)) + (y >> (plane->vShift + 1)) * plane->width;
+        u8 scale = plane->scale;
+        s32 j;
 
-        for (j = 0; j < plane->scale; j++) {
+        for (j = 0; j < scale; j++) {
             fn_800E2C18(cursor->dstBuf + *offset, plane->width, src + *offset, plane->width, xFrac, yFrac);
             offset++;
         }
