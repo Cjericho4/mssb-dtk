@@ -376,5 +376,23 @@
   "from": 91.396,
   "to": 91.504,
   "desc": "order n,len,prev,i,damp,spring"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800542c4",
+  "function": "fn_80054910",
+  "from": 77.839,
+  "to": 81.548,
+  "desc": "L2: `s8 other;` s8 -> int"
+ },
+ {
+  "rule": "invert",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800542c4",
+  "function": "fn_80054910",
+  "from": 81.548,
+  "to": 81.919,
+  "desc": "L13: invert if (((u8 *)&gameSettings)[0x36]...) / else"
  }
 ]
