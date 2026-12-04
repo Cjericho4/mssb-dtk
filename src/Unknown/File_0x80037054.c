@@ -14,6 +14,36 @@
 // fn_80037054, fn_8003731C, fn_80037768, fn_80037BAC, fn_8003819C, fn_800387B0,
 // fn_80038F08 and fn_80039310 have no C yet; they link from the original asm.
 
+#define RF32(p, off) (*(f32*)((u8*)(p) + (off)))
+#define RU32(p, off) (*(u32*)((u8*)(p) + (off)))
+
+/* Rigid-body simulation record (fn_800385F0 initialises it); fields not named yet keep their offsets. */
+typedef struct RigidBody {
+    /* 0x000 */ f32 v00[3];
+    /* 0x00C */ f32 v0C[3];
+    /* 0x018 */ f32 v18[3];
+    /* 0x024 */ u8 _024[0x58 - 0x24];
+    /* 0x058 */ Mtx local;
+    /* 0x088 */ Mtx rot;
+    /* 0x0B8 */ Mtx invRot;
+    /* 0x0E8 */ f32 pos[3];
+    /* 0x0F4 */ Quaternion quat;
+    /* 0x104 */ f32 v104[3];
+    /* 0x110 */ f32 v110[3];
+    /* 0x11C */ f32 v11C[3];
+    /* 0x128 */ f32 v128[3];
+    /* 0x134 */ f32 v134[3];
+    /* 0x140 */ f32 angVel[3];
+    /* 0x14C */ u8 flag14C;
+    /* 0x14D */ u8 flag14D;
+    /* 0x14E */ u8 _14E[2];
+    /* 0x150 */ f32 step; // current substep length (copied from 0x48 by fn_80037054)
+} RigidBody; // size 0x154
+
+#define RB(p) ((RigidBody*)(p))
+
+void fn_8003819C(RigidBody* obj);
+
 extern u8 lbl_800F79A0[];
 extern u8 lbl_800F79B8[];
 extern s16 lbl_803CB818;
@@ -21,37 +51,31 @@ extern s32 lbl_803CB820;
 extern u8 lbl_803CBCA1;
 extern u8 lbl_803CBCA2;
 
-s32 fn_8003731C(void* obj, s32* params);
-void fn_8003819C(void* obj);
-void fn_80038418(void* obj, f32* pos, Quaternion* orient, f32* outPos, Quaternion* outQuat);
+s32 fn_8003731C(RigidBody* obj, s32* params);
+void fn_80038418(RigidBody* obj, f32* pos, Quaternion* orient, f32* outPos, Quaternion* outQuat);
 void fn_80038F08(void* actors, void* node, u8 slot);
 void fn_80039310(void* state, f32 a, f32 b);
 extern f32 lbl_803CB81C;
 extern f32 lbl_803CB824;
 extern u8 lbl_803CBCA0;
 
-#define RF32(p, off) (*(f32*)((u8*)(p) + (off)))
-#define RU32(p, off) (*(u32*)((u8*)(p) + (off)))
 
-void fn_80037964(void) {
-    removeCurrentDrawingItem();
-}
 
-s32 fn_80037054(void* obj, void* ctx) {
-    u8 state[0x154];
-    Quaternion q;
-    Vec a;
+s32 fn_80037054(RigidBody* obj, void* ctx) {
     Vec b;
-    Vec h;
-    f32 timeLeft;
     f32 maxSpin;
+    Vec a;
+    Vec h;
     f32 mag;
+    Quaternion q;
+    f32 timeLeft;
+    u8 state[0x154];
 
     RF32(obj, 0x150) = RF32(obj, 0x48);
-    memcpy(state, obj, 0x154);
     timeLeft = 1.0f / 60.0f;
+    memcpy(state, obj, 0x154);
     do {
-        fn_8003731C(state, (s32*)ctx);
+        fn_8003731C((RigidBody*)state, (s32*)ctx);
         PSVECScale((Vec*)(state + 0x104), RF32(state, 0x28) * RF32(state, 0x150), &a);
         PSVECAdd((Vec*)(state + 0x11C), &a, (Vec*)(state + 0x11C));
         PSVECScale((Vec*)(state + 0x11C), RF32(state, 0x150), &b);
@@ -62,12 +86,12 @@ s32 fn_80037054(void* obj, void* ctx) {
         h.z = RF32(state, 0x38) * RF32(state, 0x148);
         PSVECCrossProduct((Vec*)(state + 0x140), &h, &h);
         PSVECSubtract((Vec*)(state + 0x134), &h, &h);
-        h.x = RF32(state, 0x3C) * h.x;
-        h.y = RF32(state, 0x40) * h.y;
-        h.z = RF32(state, 0x44) * h.z;
+        h.x = h.x * RF32(state, 0x3C);
+        h.y = h.y * RF32(state, 0x40);
+        h.z = h.z * RF32(state, 0x44);
         PSVECScale(&h, RF32(state, 0x150), &h);
         PSVECAdd((Vec*)(state + 0x140), &h, (Vec*)(state + 0x140));
-        if (maxSpin != 0.0f) {
+        if (maxSpin) {
             mag = PSVECMag((Vec*)(state + 0x140));
             if (mag > maxSpin) {
                 PSVECScale((Vec*)(state + 0x140), maxSpin / mag, (Vec*)(state + 0x140));
@@ -88,15 +112,15 @@ s32 fn_80037054(void* obj, void* ctx) {
     return 0;
 }
 
-s32 fn_8003731C(void* obj, s32* params) {
-    Vec saved;
-    Vec a;
-    Vec w;
+s32 fn_8003731C(RigidBody* obj, s32* params) {
+    Vec q[2];
+    Vec p[2];
     Vec c;
     Vec t;
     Vec sv;
-    Vec p[3];
-    Vec q[3];
+    Vec saved;
+    Vec w;
+    Vec a;
     f32 k0 = params[0] / 100000.0f;
     f32 k1 = params[1] / 100000.0f;
     f32 k3 = params[3] / 100000.0f;
@@ -105,85 +129,85 @@ s32 fn_8003731C(void* obj, s32* params) {
     f32 k6 = params[6] / 100000.0f;
     f32 k8 = params[8] / 100000.0f;
     f32 ty;
+    f32 mag;
     s32 k;
 
-    memcpy(&saved, (u8*)obj + 0x104, 12);
-    memset((u8*)obj + 0x104, 0, 12);
-    memset((u8*)obj + 0x110, 0, 12);
-    memset((u8*)obj + 0x134, 0, 12);
+    memcpy(&saved, obj->v104, 12);
+    memset(obj->v104, 0, 12);
+    memset(obj->v110, 0, 12);
+    memset(obj->v134, 0, 12);
     a.z = 0.0f;
     a.x = 0.0f;
     a.y = -RF32(obj, 0x2C);
-    PSMTXMultVec((f32(*)[4])((u8*)obj + 0xB8), &a, &a);
-    PSVECScale((Vec*)((u8*)obj + 0x11C), -RF32(obj, 0x50), &t);
-    PSVECAdd((Vec*)((u8*)obj + 0x104), &t, (Vec*)((u8*)obj + 0x104));
-    PSVECScale((Vec*)((u8*)obj + 0x140), -RF32(obj, 0x50), &w);
+    PSMTXMultVec(obj->invRot, &a, &a);
+    PSVECScale((Vec*)obj->v11C, -RF32(obj, 0x50), &t);
+    PSVECAdd((Vec*)obj->v104, &t, (Vec*)obj->v104);
+    PSVECScale((Vec*)obj->angVel, -RF32(obj, 0x50), &w);
     ((f32*)&w)[((u8*)obj)[0x14E]] = 0.0f;
-    PSVECAdd((Vec*)((u8*)obj + 0x134), &w, (Vec*)((u8*)obj + 0x134));
+    PSVECAdd((Vec*)obj->v134, &w, (Vec*)obj->v134);
 
-    for (k = 2; k >= 0; k--) {
-        PSVECAdd(k == 1 ? (Vec*)((u8*)obj + 0xC) : (Vec*)obj, &a, &p[k]);
-        PSMTXMultVec((f32(*)[4])((u8*)obj + 0x58), &p[k], &q[k]);
+    k = 2;
+    while (k-- != 0) {
+        PSVECAdd(k == 1 ? (Vec*)obj->v0C : (Vec*)obj->v00, &a, &p[k]);
+        PSMTXMultVec(obj->local, &p[k], &q[k]);
         memset(&t, 0, 12);
         t.y = -q[k].y;
-        if (t.y < 0.0f) {
-            continue;
+        if (t.y >= 0.0f) {
+            if (k6 && t.y > k6) {
+                t.y = k6;
+            }
+            PSVECCrossProduct(&p[k], (Vec*)obj->angVel, &c);
+            PSMTXMultVec(obj->rot, &c, &c);
+            PSVECAdd((Vec*)obj->v11C, &c, &c);
+            ty = k0 * t.y + k1 * -c.y;
+            t.y = ty;
+            mag = fabs(ty);
+            if (k3 && mag > k3) {
+                t.y = k3 * (ty / mag);
+            } else if (mag < k4) {
+                continue;
+            }
+            if (k8) {
+                sv.x = -c.x;
+                sv.y = 0.0f;
+                sv.z = -c.z;
+                PSVECScale(&sv, k8, &sv);
+                t.x = t.x + sv.x;
+                t.z = t.z + sv.z;
+            }
+            PSVECAdd((Vec*)obj->v104, &t, (Vec*)obj->v104);
+            PSMTXMultVec(obj->invRot, &t, &t);
+            PSVECCrossProduct(&p[k], &t, &w);
+            PSVECAdd((Vec*)obj->v134, &w, (Vec*)obj->v134);
         }
-        if (k6 != 0.0f && t.y > k6) {
-            t.y = k6;
-        }
-        PSVECCrossProduct(&p[k], (Vec*)((u8*)obj + 0x140), &c);
-        PSMTXMultVec((f32(*)[4])((u8*)obj + 0x88), &c, &c);
-        PSVECAdd((Vec*)((u8*)obj + 0x11C), &c, &c);
-        ty = k0 * t.y + k1 * -c.y;
-        t.y = ty;
-        if (k3 != 0.0f && fabs(ty) > k3) {
-            t.y = k3 * (ty / fabs(ty));
-        } else if (fabs(ty) < k4) {
-            continue;
-        }
-        if (k8 != 0.0f) {
-            sv.x = -c.x;
-            sv.y = 0.0f;
-            sv.z = -c.z;
-            PSVECScale(&sv, k8, &sv);
-            t.x = t.x + sv.x;
-            t.z = t.z + sv.z;
-        }
-        PSVECAdd((Vec*)((u8*)obj + 0x104), &t, (Vec*)((u8*)obj + 0x104));
-        PSMTXMultVec((f32(*)[4])((u8*)obj + 0xB8), &t, &t);
-        PSVECCrossProduct(&p[k], &t, &w);
-        PSVECAdd((Vec*)((u8*)obj + 0x134), &w, (Vec*)((u8*)obj + 0x134));
     }
 
     t.x = 0.0f;
-    t.z = 0.0f;
     t.y = -9.80665f * RF32(obj, 0x24);
-    PSVECAdd((Vec*)((u8*)obj + 0x104), &t, (Vec*)((u8*)obj + 0x104));
-    if (PSVECMag((Vec*)((u8*)obj + 0x134)) < k5) {
-        memset((u8*)obj + 0x134, 0, 12);
+    t.z = 0.0f;
+    PSVECAdd((Vec*)obj->v104, &t, (Vec*)obj->v104);
+    if (PSVECMag((Vec*)obj->v134) < k5) {
+        memset(obj->v134, 0, 12);
     }
     return 0;
 }
 
-void fn_80037768(void* obj, u8 mode, s32 substeps, f32 a, f32 b, f32 c, f32 d) {
+void fn_80037768(RigidBody* obj, s32 mode, s32 substeps, f32 length, f32 center, f32 radius, f32 mass) {
+    ((u8*)obj)[0x14E] = mode;
     RF32(obj, 0xC) = 0.0f;
     RF32(obj, 0x10) = 0.0f;
     RF32(obj, 0x14) = 0.0f;
-    ((u8*)obj)[0x14E] = mode;
-    RF32(obj, 0xC + mode * 4) = -a * b;
+    RF32(obj, 0xC + mode * 4) = -length * center;
     RF32(obj, 0x0) = 0.0f;
     RF32(obj, 0x4) = 0.0f;
     RF32(obj, 0x8) = 0.0f;
-    RF32(obj, mode * 4) = a + RF32(obj, 0xC + mode * 4);
-    PSVECSubtract((Vec*)obj, (Vec*)((u8*)obj + 0xC), (Vec*)((u8*)obj + 0x18));
-    RF32(obj, 0x24) = d;
-    RF32(obj, 0x28) = 1.0f / d;
-    RF32(obj, 0x2C) = c;
-    RF32(obj, 0x38) = d * (a * a / 12.0f + c * c * 0.25f);
-    RF32(obj, 0x34) = RF32(obj, 0x38);
-    RF32(obj, 0x30) = RF32(obj, 0x38);
-    RF32(obj, 0x30 + mode * 4) = c * (d * c) * 0.5f;
+    RF32(obj, mode * 4) = length + RF32(obj, 0xC + mode * 4);
+    PSVECSubtract((Vec*)obj, (Vec*)obj->v0C, (Vec*)obj->v18);
+    RF32(obj, 0x24) = mass;
+    RF32(obj, 0x28) = 1.0f / mass;
+    RF32(obj, 0x2C) = radius;
+    RF32(obj, 0x30) = RF32(obj, 0x34) = RF32(obj, 0x38) = mass * (radius * radius / 4.0f + length * length / 12.0f);
+    RF32(obj, 0x30 + mode * 4) = radius * (mass * radius) / 2.0f;
     RF32(obj, 0x3C) = 1.0f / RF32(obj, 0x30);
     RF32(obj, 0x40) = 1.0f / RF32(obj, 0x34);
     RF32(obj, 0x44) = 1.0f / RF32(obj, 0x38);
@@ -191,9 +215,9 @@ void fn_80037768(void* obj, u8 mode, s32 substeps, f32 a, f32 b, f32 c, f32 d) {
     RF32(obj, 0x48) = (1.0f / 60.0f) / (f32)(s32)RU32(obj, 0x4C);
     RF32(obj, 0x50) = 0.0f;
     RF32(obj, 0x54) = 0.5f;
-    PSMTXIdentity((f32(*)[4])((u8*)obj + 0x88));
-    PSMTXIdentity((f32(*)[4])((u8*)obj + 0xB8));
-    PSMTXIdentity((f32(*)[4])((u8*)obj + 0x58));
+    PSMTXIdentity(obj->rot);
+    PSMTXIdentity(obj->invRot);
+    PSMTXIdentity(obj->local);
     RF32(obj, 0xF0) = 0.0f;
     RF32(obj, 0xEC) = 0.0f;
     RF32(obj, 0xE8) = 0.0f;
@@ -220,14 +244,18 @@ void fn_80037768(void* obj, u8 mode, s32 substeps, f32 a, f32 b, f32 c, f32 d) {
     ((u8*)obj)[0x14C] = 0;
 }
 
+void fn_80037964(void) {
+    removeCurrentDrawingItem();
+}
+
 void fn_80037984(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* obj;
     u8* node;
     u32 index;
     Mtx mtx;
-    Quaternion quat;
     Vec pos;
+    Quaternion quat;
 
     obj = (u8*)hugeAnimStruct.objects[((u8*)item)[0x3E]];
     node = (u8*)*(u32*)((u8*)hugeAnimStruct.actorTables[0] + (s8)obj[0x255] * 0x90 + 0x34);
@@ -237,9 +265,9 @@ void fn_80037984(void) {
         index = 0xFFFF;
     }
     PSMTXCopy((f32(*)[4])*(u32*)(*(u32*)(*(u32*)(node + 0x18) + (u16)index * 4) + 0xEC), mtx);
-    mtx[0][3] = 0.0f;
-    mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
+    mtx[1][3] = 0.0f;
+    mtx[0][3] = 0.0f;
     C_QUATMtx(&quat, mtx);
     getAnimRelatedCoordinates(((u8*)item)[0x3E], *(u16*)((u8*)item + 0x3C), (struct _VecXYZ*)&pos);
     if (getHandTrackFlags((void*)RU32(item, 0x1C)) & 0x10000000) {
@@ -264,192 +292,448 @@ void fn_80037AA0(void* a, int index, void* b, u16 c, void* d) {
     }
 }
 
-void fn_80037B18(void* obj, Mtx mtx) {
-    Vec cross;
-    Vec v;
+void fn_80037B18(RigidBody* obj, Vec* force) {
     Vec w;
+    Vec v;
+    Vec cross;
 
-    PSVECScale((Vec*)((u8*)obj + 0x18), 1.0f, &v);
-    PSVECAdd(&v, (Vec*)((u8*)obj + 0xC), &v);
-    PSMTXMultVec(mtx, (Vec*)((u8*)obj + 0xB8), &w);
-    PSVECAdd((Vec*)((u8*)obj + 0x110), &w, (Vec*)((u8*)obj + 0x110));
+    PSVECScale((Vec*)obj->v18, 1.0f, &v);
+    PSVECAdd(&v, (Vec*)obj->v0C, &v);
+    PSMTXMultVec(obj->invRot, force, &w);
+    PSVECAdd((Vec*)obj->v110, &w, (Vec*)obj->v110);
     PSVECCrossProduct(&v, &w, &cross);
-    PSVECAdd((Vec*)((u8*)obj + 0x134), &cross, (Vec*)((u8*)obj + 0x134));
+    PSVECAdd((Vec*)obj->v134, &cross, (Vec*)obj->v134);
 }
 
 s32 fn_80037BAC(void* objArg) {
-    u8* obj = (u8*)objArg;
-    u8 st[0x150];
-    Quaternion q;
+    RigidBody* obj = (RigidBody*)objArg;
+    RigidBody stBuf;
+    RigidBody* st = &stBuf;
+    Vec P[2];
     Vec t;
-    Vec h;
+    Vec n;
     Vec c1;
     Vec c2;
-    Vec n;
-    Vec cp;
     Vec pv;
-    Vec P0;
-    Vec P1;
+    Quaternion q;
     Vec* pt[2];
     s32 flag[2];
     f32 timeLeft = RF32(obj, 0x48);
-    f32 dt;
-    f32 lim;
     f32 denom;
     s32 j;
 
     memcpy(st, obj, 0x150);
-    pt[0] = (Vec*)(st + 0xC);
-    pt[1] = (Vec*)st;
-    PSMTXMultVec((f32(*)[4])(st + 0x58), (Vec*)(st + 0xC), &P1);
-    PSMTXMultVec((f32(*)[4])(st + 0x58), (Vec*)st, &P0);
-    dt = RF32(st, 0x48);
+    pt[0] = (Vec*)st->v0C;
+    pt[1] = (Vec*)st->v00;
+    PSMTXMultVec(st->local, (Vec*)st->v0C, &P[0]);
+    PSMTXMultVec(st->local, (Vec*)st->v00, &P[1]);
+    st->step = RF32(st, 0x48);
     do {
-        PSMTXMultVec((f32(*)[4])(st + 0xB8), (Vec*)(st + 0x11C), (Vec*)(st + 0x128));
-        fn_8003819C(st);
-        PSVECScale((Vec*)(st + 0x110), RF32(st, 0x28) * dt, &t);
-        PSMTXMultVec((f32(*)[4])(st + 0x88), &t, &t);
-        PSVECAdd((Vec*)(st + 0x11C), &t, (Vec*)(st + 0x11C));
-        PSVECScale((Vec*)(st + 0x11C), dt, &t);
-        PSVECAdd((Vec*)(st + 0xE8), &t, (Vec*)(st + 0xE8));
-        h.x = RF32(st, 0x30) * RF32(st, 0x140);
-        h.y = RF32(st, 0x34) * RF32(st, 0x144);
-        h.z = RF32(st, 0x38) * RF32(st, 0x148);
-        PSVECCrossProduct((Vec*)(st + 0x140), &h, &h);
-        PSVECSubtract((Vec*)(st + 0x134), &h, &h);
-        PSVECScale(&h, dt, &h);
-        RF32(st, 0x140) = h.x * RF32(st, 0x3C) + RF32(st, 0x140);
-        RF32(st, 0x144) = h.y * RF32(st, 0x40) + RF32(st, 0x144);
-        RF32(st, 0x148) = h.z * RF32(st, 0x44) + RF32(st, 0x148);
-        PSVECScale((Vec*)(st + 0x140), dt, (Vec*)&q);
+        PSMTXMultVec(st->invRot, (Vec*)st->v11C, (Vec*)st->v128);
+        fn_8003819C((RigidBody*)st);
+        PSVECScale((Vec*)st->v110, RF32(st, 0x28) * st->step, &t);
+        PSMTXMultVec(st->rot, &t, &t);
+        PSVECAdd((Vec*)st->v11C, &t, (Vec*)st->v11C);
+        PSVECScale((Vec*)st->v11C, st->step, &t);
+        PSVECAdd((Vec*)st->pos, &t, (Vec*)st->pos);
+        t.x = RF32(st, 0x30) * RF32(st, 0x140);
+        t.y = RF32(st, 0x34) * RF32(st, 0x144);
+        t.z = RF32(st, 0x38) * RF32(st, 0x148);
+        PSVECCrossProduct((Vec*)st->angVel, &t, &t);
+        PSVECSubtract((Vec*)st->v134, &t, &t);
+        PSVECScale(&t, st->step, &t);
+        RF32(st, 0x140) = t.x * RF32(st, 0x3C) + RF32(st, 0x140);
+        RF32(st, 0x144) = t.y * RF32(st, 0x40) + RF32(st, 0x144);
+        RF32(st, 0x148) = t.z * RF32(st, 0x44) + RF32(st, 0x148);
+        PSVECScale((Vec*)st->angVel, st->step, (Vec*)&q);
         q.w = 0.0f;
-        PSQUATMultiply((Quaternion*)(st + 0xF4), &q, &q);
-        PSQUATScale(&q, 0.5f * dt, &q);
-        PSQUATAdd((Quaternion*)(st + 0xF4), &q, &q);
-        if (q.x != 0.0f || q.y != 0.0f || q.z != 0.0f || q.w != 0.0f) {
-            PSQUATNormalize(&q, (Quaternion*)(st + 0xF4));
+        PSQUATMultiply(&st->quat, &q, &q);
+        PSQUATScale(&q, 0.5f * st->step, &q);
+        PSQUATAdd(&st->quat, &q, &q);
+        if (q.x || q.y || q.z || q.w) {
+            PSQUATNormalize(&q, &st->quat);
         } else {
-            memcpy(st + 0xF4, &q, 16);
+            memcpy(&st->quat, &q, 16);
         }
-        RF32(st, 0x134) = 0.0f;
-        RF32(st, 0x138) = 0.0f;
         RF32(st, 0x13C) = 0.0f;
-        RF32(st, 0x110) = 0.0f;
-        RF32(st, 0x114) = 0.0f;
+        RF32(st, 0x138) = 0.0f;
+        RF32(st, 0x134) = 0.0f;
         RF32(st, 0x118) = 0.0f;
-        PSMTXQuat((f32(*)[4])(st + 0x88), (Quaternion*)(st + 0xF4));
-        PSMTXInverse((f32(*)[4])(st + 0x88), (f32(*)[4])(st + 0xB8));
-        PSMTXTransApply((f32(*)[4])(st + 0x88), (f32(*)[4])(st + 0x58), RF32(st, 0xE8), RF32(st, 0xEC), RF32(st, 0xF0));
-        PSMTXMultVec((f32(*)[4])(st + 0x58), (Vec*)(st + 0xC), &P1);
-        PSMTXMultVec((f32(*)[4])(st + 0x58), (Vec*)st, &P0);
-        lim = RF32(st, 0x2C);
-        flag[0] = (P1.y < -lim) ? 0 : (P1.y > lim ? -1 : 1);
-        flag[1] = (P0.y < -lim) ? 0 : (P0.y > lim ? -1 : 1);
+        RF32(st, 0x114) = 0.0f;
+        RF32(st, 0x110) = 0.0f;
+        PSMTXQuat(st->rot, &st->quat);
+        PSMTXInverse(st->rot, st->invRot);
+        PSMTXTransApply(st->rot, st->local, RF32(st, 0xE8), RF32(st, 0xEC), RF32(st, 0xF0));
+        PSMTXMultVec(st->local, (Vec*)st->v0C, &P[0]);
+        PSMTXMultVec(st->local, (Vec*)st->v00, &P[1]);
+        flag[0] = (P[0].y < -RF32(st, 0x2C)) ? 0 : (P[0].y > RF32(st, 0x2C) ? -1 : 1);
+        flag[1] = (P[1].y < -RF32(st, 0x2C)) ? 0 : (P[1].y > RF32(st, 0x2C) ? -1 : 1);
         if (flag[0] == 0) {
-            st[0x14D] = 0;
-        } else if (st[0x14D] != 0) {
+            st->flag14D = 0;
+        } else if (st->flag14D != 0) {
             flag[0] = 0;
         }
         if (flag[1] == 0) {
-            st[0x14C] = 0;
-        } else if (st[0x14C] != 0) {
+            st->flag14C = 0;
+        } else if (st->flag14C != 0) {
             flag[1] = 0;
         }
-        if (flag[0] == -1 || flag[1] == -1) {
-            memcpy(st, obj, 0x150);
-            dt = dt * 0.5f;
-            continue;
-        }
-        PSMTXMultVec((f32(*)[4])(st + 0xB8), (Vec*)(st + 0x11C), (Vec*)(st + 0x128));
-        memcpy(&c1, st + 0x128, 12);
-        memcpy(&c2, st + 0x140, 12);
-        n.x = 0.0f;
-        n.y = 1.0f;
-        n.z = 0.0f;
-        PSMTXMultVec((f32(*)[4])(st + 0xB8), &n, &n);
-        for (j = 1; j >= 0; j--) {
-            if (flag[j] != 0) {
-                PSVECCrossProduct(&c2, pt[j], &cp);
-                PSVECAdd(&c1, &cp, &cp);
-                PSMTXMultVec((f32(*)[4])(st + 0x88), &cp, &pv);
-                if (pv.y > 0.0f) {
-                    PSVECCrossProduct(pt[j], &n, &pv);
-                    pv.x = pv.x * RF32(st, 0x3C);
-                    pv.y = pv.y * RF32(st, 0x40);
-                    pv.z = pv.z * RF32(st, 0x44);
-                    PSVECCrossProduct(&pv, pt[j], &pv);
-                    denom = RF32(st, 0x28) + PSVECDotProduct(&n, &pv);
-                    PSVECScale(&n, (1.0f + RF32(st, 0x54)) * -PSVECDotProduct(&cp, &n) / denom, &cp);
-                    PSVECScale(&cp, RF32(st, 0x28), &pv);
-                    PSVECAdd((Vec*)(st + 0x128), &pv, (Vec*)(st + 0x128));
-                    PSVECCrossProduct(pt[j], &cp, &cp);
-                    cp.x = cp.x * RF32(st, 0x3C);
-                    cp.y = cp.y * RF32(st, 0x40);
-                    cp.z = cp.z * RF32(st, 0x44);
-                    PSVECAdd((Vec*)(st + 0x140), &cp, (Vec*)(st + 0x140));
-                    if (j != 0) {
-                        st[0x14C] = 1;
-                    } else {
-                        st[0x14D] = 1;
+        if (flag[0] != -1 && flag[1] != -1) {
+            PSMTXMultVec(st->invRot, (Vec*)st->v11C, (Vec*)st->v128);
+            memcpy(&c1, st->v128, 12);
+            memcpy(&c2, st->angVel, 12);
+            n.x = 0.0f;
+            n.y = 1.0f;
+            n.z = 0.0f;
+            PSMTXMultVec(st->invRot, &n, &n);
+            j = 1;
+            do {
+                if (flag[j] != 0) {
+                    PSVECCrossProduct(&c2, pt[j], &t);
+                    PSVECAdd(&c1, &t, &t);
+                    PSMTXMultVec(st->rot, &t, &pv);
+                    if (pv.y > 0.0f) {
+                        PSVECCrossProduct(pt[j], &n, &pv);
+                        pv.x = pv.x * RF32(st, 0x3C);
+                        pv.y = pv.y * RF32(st, 0x40);
+                        pv.z = pv.z * RF32(st, 0x44);
+                        PSVECCrossProduct(&pv, pt[j], &pv);
+                        denom = RF32(st, 0x28) + PSVECDotProduct(&n, &pv);
+                        PSVECScale(&n, (1.0f + RF32(st, 0x54)) * -PSVECDotProduct(&t, &n) / denom, &t);
+                        PSVECScale(&t, RF32(st, 0x28), &pv);
+                        PSVECAdd((Vec*)st->v128, &pv, (Vec*)st->v128);
+                        PSVECCrossProduct(pt[j], &t, &t);
+                        t.x = t.x * RF32(st, 0x3C);
+                        t.y = t.y * RF32(st, 0x40);
+                        t.z = t.z * RF32(st, 0x44);
+                        PSVECAdd((Vec*)st->angVel, &t, (Vec*)st->angVel);
+                        if (j != 0) {
+                            st->flag14C = 1;
+                        } else {
+                            st->flag14D = 1;
+                        }
                     }
                 }
+            } while (j-- != 0);
+            PSMTXMultVec(st->rot, (Vec*)st->v128, (Vec*)st->v11C);
+            timeLeft -= st->step;
+            if (st->step < timeLeft) {
+                st->step = timeLeft;
             }
+            memcpy(obj, st, 0x150);
+        } else {
+            memcpy(st, obj, 0x150);
+            st->step *= 0.5f;
         }
-        PSMTXMultVec((f32(*)[4])(st + 0x88), (Vec*)(st + 0x128), (Vec*)(st + 0x11C));
-        timeLeft -= dt;
-        if (dt < timeLeft) {
-            dt = timeLeft;
-        }
-        memcpy(obj, st, 0x150);
     } while (timeLeft > 0.0f);
     return 0;
 }
 
-void fn_8003819C(void* obj) {
-    Vec x;
-    Vec g;
-    Vec c;
+void fn_8003819C(RigidBody* obj) {
     Vec p;
     Vec v;
+    Vec c;
+    Vec g;
+    Vec x;
     s32 i;
 
     v.x = 0.0f;
-    v.z = 0.0f;
     v.y = 9.80665f * RF32(obj, 0x24);
-    PSMTXMultVec((f32(*)[4])((u8*)obj + 0xB8), &v, &v);
-    PSVECAdd((Vec*)((u8*)obj + 0x110), &v, (Vec*)((u8*)obj + 0x110));
+    v.z = 0.0f;
+    PSMTXMultVec(obj->invRot, &v, &v);
+    PSVECAdd((Vec*)obj->v110, &v, (Vec*)obj->v110);
     for (i = 0; i <= 10; i++) {
-        PSVECScale((Vec*)((u8*)obj + 0x18), (f32)i / 10.0f, &p);
-        PSVECAdd((Vec*)((u8*)obj + 0xC), &p, &p);
-        PSVECCrossProduct((Vec*)((u8*)obj + 0x140), &p, &c);
-        PSVECAdd(&c, (Vec*)((u8*)obj + 0x128), &c);
+        PSVECScale((Vec*)obj->v18, (f32)i / 10.0f, &p);
+        PSVECAdd((Vec*)obj->v0C, &p, &p);
+        PSVECCrossProduct((Vec*)obj->angVel, &p, &c);
+        PSVECAdd(&c, (Vec*)obj->v128, &c);
         PSVECScale(&c, RF32(obj, 0x50), &v);
         if (((u8*)obj)[0x14D] != 0 && ((u8*)obj)[0x14C] != 0) {
             g.x = 0.0f;
-            g.z = 0.0f;
             g.y = -9.80665f * RF32(obj, 0x24) / 20.0f;
+            g.z = 0.0f;
             if (i > 0 && i < 10) {
                 g.y *= 2.0f;
             }
-            PSMTXMultVec((f32(*)[4])((u8*)obj + 0xB8), &g, &g);
+            PSMTXMultVec(obj->invRot, &g, &g);
             PSVECAdd(&v, &g, &v);
         } else if ((((u8*)obj)[0x14D] != 0 && i == 0) || (((u8*)obj)[0x14C] != 0 && i == 10)) {
             g.x = 0.0f;
-            g.z = 0.0f;
             g.y = -9.80665f * RF32(obj, 0x24);
-            PSMTXMultVec((f32(*)[4])((u8*)obj + 0xB8), &g, &g);
+            g.z = 0.0f;
+            PSMTXMultVec(obj->invRot, &g, &g);
             PSVECAdd(&v, &g, &v);
         }
-        PSVECAdd((Vec*)((u8*)obj + 0x110), &v, (Vec*)((u8*)obj + 0x110));
+        PSVECAdd((Vec*)obj->v110, &v, (Vec*)obj->v110);
         PSVECCrossProduct(&p, &v, &x);
-        PSVECAdd((Vec*)((u8*)obj + 0x134), &x, (Vec*)((u8*)obj + 0x134));
+        PSVECAdd((Vec*)obj->v134, &x, (Vec*)obj->v134);
     }
 }
 
-void fn_800383BC(void* obj) {
-    PSMTXQuat((f32(*)[4])((u8*)obj + 0x88), (Quaternion*)((u8*)obj + 0xF4));
-    PSMTXInverse((f32(*)[4])((u8*)obj + 0x88), (f32(*)[4])((u8*)obj + 0xB8));
-    PSMTXTransApply((f32(*)[4])((u8*)obj + 0x88), (f32(*)[4])((u8*)obj + 0x58), RF32(obj, 0xE8), RF32(obj, 0xEC), RF32(obj, 0xF0));
+typedef struct RigidBodyFrame {
+    /* 0x00 */ u8 _00[0x58];
+    /* 0x58 */ Mtx local;
+    /* 0x88 */ Mtx rot;
+    /* 0xB8 */ Mtx invRot;
+    /* 0xE8 */ f32 pos[3];
+    /* 0xF4 */ Quaternion quat;
+} RigidBodyFrame;
+
+f32 (*fn_800383BC(RigidBodyFrame* obj))[4] {
+    PSMTXQuat(obj->rot, &obj->quat);
+    PSMTXInverse(obj->rot, obj->invRot);
+    PSMTXTransApply(obj->rot, obj->local, obj->pos[0], obj->pos[1], obj->pos[2]);
+    return obj->local;
+}
+
+void fn_80038418(RigidBody* obj, f32* pos, Quaternion* orient, f32* outPos, Quaternion* outQuat) {
+    Quaternion q;
+    Mtx m1;
+    Mtx m2;
+    Vec v;
+    f32 w;
+    f32 s;
+
+    v.x = -RF32(obj, 0xC);
+    v.y = -RF32(obj, 0x10);
+    v.z = -RF32(obj, 0x14);
+    PSMTXQuat(obj->rot, orient);
+    PSMTXInverse(obj->rot, obj->invRot);
+    PSMTXTransApply(obj->rot, obj->local, pos[0], pos[1], pos[2]);
+    PSMTXMultVec(obj->local, &v, (Vec*)obj->pos);
+    memcpy(&obj->quat, orient, 16);
+    PSMTXQuat(m1, outQuat);
+    PSMTXTransApply(m1, m2, outPos[0], outPos[1], outPos[2]);
+    PSMTXMultVec(m2, &v, &v);
+    PSVECSubtract((Vec*)obj->pos, &v, &v);
+    PSVECScale(&v, 60.0f, (Vec*)obj->v11C);
+    PSMTXMultVec(obj->invRot, (Vec*)obj->v11C, (Vec*)obj->v128);
+    memset((u8*)obj + 0x11C, 0, 12);
+    memset((u8*)obj + 0x128, 0, 12);
+    PSMTXQuat(m2, orient);
+    PSMTXQuat(m1, outQuat);
+    PSMTXInverse(m1, m1);
+    PSMTXConcat(m2, m1, m2);
+    C_QUATMtx(&q, m2);
+    q.w = acos(q.w);
+    w = 60.0f * (2.0f * q.w);
+    q.w = sin(q.w);
+    if (q.w != 0.0f) {
+        PSVECScale((Vec*)&q, w / q.w, (Vec*)obj->angVel);
+    } else {
+        RF32(obj, 0x140) = w;
+        RF32(obj, 0x144) = 0.0f;
+        RF32(obj, 0x148) = 0.0f;
+    }
+}
+
+void fn_800385F0(RigidBody* obj, f32 length, f32 center, f32 radius, f32 mass) {
+    RF32(obj, 0xC) = 0.0f;
+    RF32(obj, 0x10) = -length * center;
+    RF32(obj, 0x14) = 0.0f;
+    RF32(obj, 0x0) = 0.0f;
+    RF32(obj, 0x4) = length + RF32(obj, 0x10);
+    RF32(obj, 0x8) = 0.0f;
+    PSVECSubtract((Vec*)obj, (Vec*)obj->v0C, (Vec*)obj->v18);
+    RF32(obj, 0x24) = mass;
+    RF32(obj, 0x28) = 1.0f / mass;
+    RF32(obj, 0x2C) = radius;
+    RF32(obj, 0x30) = RF32(obj, 0x38) = mass * (radius * radius / 4.0f + length * length / 12.0f);
+    RF32(obj, 0x34) = radius * (mass * radius) / 2.0f;
+    RF32(obj, 0x3C) = RF32(obj, 0x44) = 1.0f / RF32(obj, 0x30);
+    RF32(obj, 0x40) = 1.0f / RF32(obj, 0x34);
+    RU32(obj, 0x4C) = 1;
+    RF32(obj, 0x48) = (1.0f / 60.0f) / (f32)(s32)RU32(obj, 0x4C);
+    RF32(obj, 0x50) = 0.0f;
+    RF32(obj, 0x54) = 0.5f;
+    PSMTXIdentity(obj->rot);
+    PSMTXIdentity(obj->local);
+    RF32(obj, 0xF0) = 0.0f;
+    RF32(obj, 0xEC) = 0.0f;
+    RF32(obj, 0xE8) = 0.0f;
+    RF32(obj, 0xFC) = 0.0f;
+    RF32(obj, 0xF8) = 0.0f;
+    RF32(obj, 0xF4) = 0.0f;
+    RF32(obj, 0x100) = 1.0f;
+    RF32(obj, 0x118) = 0.0f;
+    RF32(obj, 0x114) = 0.0f;
+    RF32(obj, 0x110) = 0.0f;
+    RF32(obj, 0x124) = 0.0f;
+    RF32(obj, 0x120) = 0.0f;
+    RF32(obj, 0x11C) = 0.0f;
+    RF32(obj, 0x130) = 0.0f;
+    RF32(obj, 0x12C) = 0.0f;
+    RF32(obj, 0x128) = 0.0f;
+    RF32(obj, 0x13C) = 0.0f;
+    RF32(obj, 0x138) = 0.0f;
+    RF32(obj, 0x134) = 0.0f;
+    RF32(obj, 0x148) = 0.0f;
+    RF32(obj, 0x144) = 0.0f;
+    RF32(obj, 0x140) = 0.0f;
+    ((u8*)obj)[0x14D] = 0;
+    ((u8*)obj)[0x14C] = 0;
+}
+
+void fn_800387B0(void* obj, void* nodes, s32 count, Vec* extra) {
+    Vec dv;
+    Vec d;
+    Vec f;
+    u8* n;
+    f32 len;
+    u8* prev;
+    s32 i;
+    f32 damp;
+    f32 mag;
+    f32 m2;
+    f32 friction;
+    f32 spring;
+
+    n = (u8*)nodes;
+    for (i = 0; i < count; i++) {
+        memset(n + 0x30, 0, 12);
+        if (RU32(n, 0x3C) == 0) {
+            RF32(n, 0x34) = -9.80665f * RF32(n, 0x0);
+        }
+        if (i == count - 1) {
+            PSVECAdd((Vec*)(n + 0x30), extra, (Vec*)(n + 0x30));
+        }
+        n += 0x40;
+    }
+
+    i = count;
+    while (--i != 0) {
+        n = (u8*)nodes + i * 0x40;
+        prev = (u8*)nodes + (i - 1) * 0x40;
+        PSVECSubtract((Vec*)(n + 0xC), (Vec*)(prev + 0xC), &d);
+        PSVECSubtract((Vec*)(n + 0x24), (Vec*)(prev + 0x24), &dv);
+        len = PSVECMag(&d);
+        if (len != 0.0f) {
+            spring = RF32(obj, 0x8) * (len - RF32(obj, 0x0));
+            damp = RF32(obj, 0xC) * (PSVECDotProduct(&dv, &d) / len);
+            PSVECNormalize(&d, &d);
+            PSVECScale(&d, -(spring + damp), &d);
+            if (RU32(n, 0x3C) == 0) {
+                PSVECAdd((Vec*)(n + 0x30), &d, (Vec*)(n + 0x30));
+            }
+            PSVECScale(&d, -1.0f, &d);
+            if (RU32(prev, 0x3C) == 0) {
+                PSVECAdd((Vec*)(prev + 0x30), &d, (Vec*)(prev + 0x30));
+            }
+        }
+    }
+
+    n = (u8*)nodes;
+    for (i = 0; i < count; i++) {
+        if (RU32(n, 0x3C) == 0) {
+            memcpy(&dv, n + 0x24, 12);
+            memcpy(&d, n + 0x30, 12);
+            PSVECScale(&d, RF32(n, 0x4), &d);
+            PSVECScale(&d, RF32(obj, 0x18), &d);
+            PSVECAdd(&dv, &d, &dv);
+            memset(&f, 0, 12);
+            mag = PSVECMag(&dv);
+            if (mag) {
+                PSVECScale(&dv, -1.0f, &d);
+                PSVECNormalize(&d, &d);
+                PSVECScale(&d, RF32(obj, 0x14) * (mag * mag), &d);
+                PSVECAdd(&f, &d, &f);
+            }
+            if (RF32(n, 0x10) <= RF32(n, 0x8)) {
+                if (RF32(n, 0x34) < 0.0f) {
+                    friction = RF32(n, 0x34) * RF32(obj, 0x10);
+                    if (friction < 0.0f) {
+                        friction = -friction;
+                    }
+                    memcpy(&d, n + 0x30, 12);
+                    d.y = 0.0f;
+                    mag = PSVECMag(&d);
+                    dv.y = 0.0f;
+                    m2 = PSVECMag(&dv);
+                    if (m2 || mag > friction) {
+                        if (m2) {
+                            PSVECNormalize(&dv, &d);
+                        } else {
+                            PSVECNormalize(&d, &d);
+                        }
+                        PSVECScale(&d, -friction, &d);
+                        PSVECAdd(&f, &d, &f);
+                    } else {
+                        PSVECScale((Vec*)(n + 0x30), -1.0f, &d);
+                        PSVECAdd(&f, &d, &f);
+                    }
+                }
+            }
+            PSVECAdd((Vec*)(n + 0x30), &f, (Vec*)(n + 0x30));
+        }
+        n += 0x40;
+    }
+}
+
+void fn_80038B48(void* obj, void* nodes, s32 count, Vec* wind) {
+    Vec t;
+    Vec w;
+    Vec u;
+    Vec p;
+    u8* n;
+    f32 gravityStep;
+    f32 damping;
+    s32 j;
+    s32 it;
+
+    PSVECScale(wind, RF32(obj, 0x18), &w);
+    for (it = 0; it < (s32)RU32(obj, 0x20); it++) {
+        fn_800387B0(obj, nodes, count, &w);
+        n = (u8*)nodes;
+        for (j = 0; j < count; j++) {
+            PSVECScale((Vec*)(n + 0x30), RF32(n, 0x4), &t);
+            damping = RF32(obj, 0x24);
+            gravityStep = RF32(obj, 0x1C);
+            PSVECScale((Vec*)(n + 0xC), 2.0f, &p);
+            PSVECSubtract(&p, (Vec*)(n + 0x18), &p);
+            PSVECScale(&t, gravityStep, &u);
+            PSVECAdd(&p, &u, &p);
+            PSVECSubtract(&p, (Vec*)(n + 0x18), (Vec*)(n + 0x24));
+            PSVECScale((Vec*)(n + 0x24), damping, (Vec*)(n + 0x24));
+            memcpy(n + 0x18, n + 0xC, 12);
+            memcpy(n + 0xC, &p, 12);
+            if (RU32(n, 0x3C) == 0) {
+                f32 pen = RF32(n, 0x10) - RF32(n, 0x8);
+                if (pen < 0.0f) {
+                    RF32(n, 0x10) = RF32(n, 0x10) - pen * RF32(obj, 0x4);
+                    RF32(n, 0x1C) = RF32(n, 0x1C) - (RF32(n, 0x1C) - RF32(n, 0x8)) * RF32(obj, 0x4);
+                }
+            }
+            n += 0x40;
+        }
+    }
+}
+
+void* fn_80038CD0(s32 count, f32* spacing, void* buf, f32 y, f32 mass) {
+    u8* node;
+    f32 massMid;
+    s32 i;
+
+    memset(buf, 0, count * 0x40);
+    massMid = 2.0f * mass;
+    node = (u8*)buf;
+    for (i = 0; i < count; i++) {
+        if (i == 0) {
+            RF32(node, 0x0) = mass;
+        } else if (i == count - 1) {
+            RF32(node, 0x0) = mass;
+        } else {
+            RF32(node, 0x0) = massMid;
+        }
+        RF32(node, 0x8) = y;
+        RF32(node, 0x4) = 1.0f / RF32(node, 0x0);
+        RF32(node, 0xC) = 0.0f;
+        RF32(node, 0x10) = spacing[0] * (f32)i + y;
+        RF32(node, 0x14) = 0.0f;
+        memcpy(node + 0x18, node + 0xC, 12);
+        RU32(node, 0x3C) = (i == 0);
+        node += 0x40;
+    }
+    return buf;
 }
 
 void fn_80038E2C(void* obj) {
@@ -463,6 +747,13 @@ void fn_80038E2C(void* obj) {
     RF32(obj, 0x18) = 1.0f / (s32)RU32(obj, 0x20) / 60.0f;
     RF32(obj, 0x1C) = RF32(obj, 0x18) * RF32(obj, 0x18);
     RF32(obj, 0x24) = 1.0f / (2.0f * RF32(obj, 0x18));
+}
+
+void fn_80038EC4(void* a, void* b, s32 c) {
+    if (*(s32*)(lbl_800F79B8 + 0x78) < 0) {
+        *(s32*)(lbl_800F79B8 + 0x78) = 0;
+    }
+    fn_80038F08(a, *(void**)b, (u8)c);
 }
 
 #define TRACK_ACTOR(actors, node, idx) \
@@ -555,273 +846,6 @@ void fn_80038F08(void* actors, void* node, u8 slot) {
     }
 }
 
-void fn_80038EC4(void* a, void* b, s32 c) {
-    if (*(s32*)(lbl_800F79B8 + 0x78) < 0) {
-        *(s32*)(lbl_800F79B8 + 0x78) = 0;
-    }
-    fn_80038F08(a, *(void**)b, (u8)c);
-}
-
-void fn_80039A4C(void) {
-    *(s32*)(lbl_800F79B8 + 0x78) = -1;
-    lbl_803CBCA2 = 0;
-    memset(lbl_800F79A0, 0, 12);
-    lbl_803CB818 = -1;
-    lbl_803CB820 = -1;
-    lbl_803CBCA1 = 0;
-}
-
-void fn_80038418(void* obj, f32* pos, Quaternion* orient, f32* outPos, Quaternion* outQuat) {
-    Quaternion q;
-    Mtx m1;
-    Mtx m2;
-    Vec v;
-    f32 w;
-    f32 s;
-
-    v.x = -RF32(obj, 0xC);
-    v.y = -RF32(obj, 0x10);
-    v.z = -RF32(obj, 0x14);
-    PSMTXQuat((f32(*)[4])((u8*)obj + 0x88), orient);
-    PSMTXInverse((f32(*)[4])((u8*)obj + 0x88), (f32(*)[4])((u8*)obj + 0xB8));
-    PSMTXTransApply((f32(*)[4])((u8*)obj + 0x88), (f32(*)[4])((u8*)obj + 0x58), pos[0], pos[1], pos[2]);
-    PSMTXMultVec((f32(*)[4])((u8*)obj + 0x58), &v, (Vec*)((u8*)obj + 0xE8));
-    memcpy((u8*)obj + 0xF4, orient, 16);
-    PSMTXQuat(m1, outQuat);
-    PSMTXTransApply(m1, m2, outPos[0], outPos[1], outPos[2]);
-    PSMTXMultVec(m2, &v, &v);
-    PSVECSubtract((Vec*)((u8*)obj + 0xE8), &v, &v);
-    PSVECScale(&v, 60.0f, (Vec*)((u8*)obj + 0x11C));
-    PSMTXMultVec((f32(*)[4])((u8*)obj + 0xB8), (Vec*)((u8*)obj + 0x11C), (Vec*)((u8*)obj + 0x128));
-    memset((u8*)obj + 0x11C, 0, 12);
-    memset((u8*)obj + 0x128, 0, 12);
-    PSMTXQuat(m2, orient);
-    PSMTXQuat(m1, outQuat);
-    PSMTXInverse(m1, m1);
-    PSMTXConcat(m2, m1, m2);
-    C_QUATMtx(&q, m2);
-    q.w = acos(q.w);
-    w = 60.0f * (2.0f * q.w);
-    q.w = sin(q.w);
-    if (q.w != 0.0f) {
-        PSVECScale((Vec*)&q, w / q.w, (Vec*)((u8*)obj + 0x140));
-    } else {
-        RF32(obj, 0x140) = w;
-        RF32(obj, 0x144) = 0.0f;
-        RF32(obj, 0x148) = 0.0f;
-    }
-}
-
-void fn_800385F0(void* obj, f32 a, f32 b, f32 c, f32 d) {
-    RF32(obj, 0xC) = 0.0f;
-    RF32(obj, 0x10) = -a * b;
-    RF32(obj, 0x14) = 0.0f;
-    RF32(obj, 0x0) = 0.0f;
-    RF32(obj, 0x4) = a + RF32(obj, 0x10);
-    RF32(obj, 0x8) = 0.0f;
-    PSVECSubtract((Vec*)obj, (Vec*)((u8*)obj + 0xC), (Vec*)((u8*)obj + 0x18));
-    RF32(obj, 0x24) = d;
-    RF32(obj, 0x28) = 1.0f / d;
-    RF32(obj, 0x2C) = c;
-    RF32(obj, 0x38) = d * (a * a / 12.0f + c * c * 0.25f);
-    RF32(obj, 0x30) = RF32(obj, 0x38);
-    RF32(obj, 0x34) = c * (d * c) * 0.5f;
-    RF32(obj, 0x3C) = 1.0f / RF32(obj, 0x30);
-    RF32(obj, 0x44) = RF32(obj, 0x3C);
-    RF32(obj, 0x40) = 1.0f / RF32(obj, 0x34);
-    RU32(obj, 0x4C) = 1;
-    RF32(obj, 0x48) = (1.0f / 60.0f) / (f32)(s32)RU32(obj, 0x4C);
-    RF32(obj, 0x50) = 0.0f;
-    RF32(obj, 0x54) = 0.5f;
-    PSMTXIdentity((f32(*)[4])((u8*)obj + 0x88));
-    PSMTXIdentity((f32(*)[4])((u8*)obj + 0x58));
-    RF32(obj, 0xF0) = 0.0f;
-    RF32(obj, 0xEC) = 0.0f;
-    RF32(obj, 0xE8) = 0.0f;
-    RF32(obj, 0xFC) = 0.0f;
-    RF32(obj, 0xF8) = 0.0f;
-    RF32(obj, 0xF4) = 0.0f;
-    RF32(obj, 0x100) = 1.0f;
-    RF32(obj, 0x118) = 0.0f;
-    RF32(obj, 0x114) = 0.0f;
-    RF32(obj, 0x110) = 0.0f;
-    RF32(obj, 0x124) = 0.0f;
-    RF32(obj, 0x120) = 0.0f;
-    RF32(obj, 0x11C) = 0.0f;
-    RF32(obj, 0x130) = 0.0f;
-    RF32(obj, 0x12C) = 0.0f;
-    RF32(obj, 0x128) = 0.0f;
-    RF32(obj, 0x13C) = 0.0f;
-    RF32(obj, 0x138) = 0.0f;
-    RF32(obj, 0x134) = 0.0f;
-    RF32(obj, 0x148) = 0.0f;
-    RF32(obj, 0x144) = 0.0f;
-    RF32(obj, 0x140) = 0.0f;
-    ((u8*)obj)[0x14D] = 0;
-    ((u8*)obj)[0x14C] = 0;
-}
-
-void fn_800387B0(void* obj, void* nodes, s32 count, Vec* extra) {
-    Vec f;
-    Vec d;
-    Vec dv;
-    u8* n;
-    u8* prev;
-    f32 len;
-    f32 spring;
-    f32 damp;
-    f32 mag;
-    f32 m2;
-    f32 friction;
-    s32 i;
-
-    n = (u8*)nodes;
-    for (i = 0; i < count; i++) {
-        memset(n + 0x30, 0, 12);
-        if (RU32(n, 0x3C) == 0) {
-            RF32(n, 0x34) = -9.80665f * RF32(n, 0x0);
-        }
-        if (i == count - 1) {
-            PSVECAdd((Vec*)(n + 0x30), extra, (Vec*)(n + 0x30));
-        }
-        n += 0x40;
-    }
-
-    n = (u8*)nodes + count * 0x40;
-    i = count;
-    do {
-        prev = (u8*)nodes + (i - 1) * 0x40;
-        PSVECSubtract((Vec*)(n + 0xC), (Vec*)(prev + 0xC), &d);
-        PSVECSubtract((Vec*)(n + 0x24), (Vec*)(prev + 0x24), &dv);
-        len = PSVECMag(&d);
-        if (len != 0.0f) {
-            spring = RF32(obj, 0x8) * (len - RF32(obj, 0x0));
-            damp = RF32(obj, 0xC) * (PSVECDotProduct(&dv, &d) / len);
-            PSVECNormalize(&d, &d);
-            PSVECScale(&d, -(spring + damp), &d);
-            if (RU32(n, 0x3C) == 0) {
-                PSVECAdd((Vec*)(n + 0x30), &d, (Vec*)(n + 0x30));
-            }
-            PSVECScale(&d, -1.0f, &d);
-            if (RU32(prev, 0x3C) == 0) {
-                PSVECAdd((Vec*)(prev + 0x30), &d, (Vec*)(prev + 0x30));
-            }
-        }
-        n -= 0x40;
-    } while (--i != 0);
-
-    n = (u8*)nodes;
-    for (i = 0; i < count; i++) {
-        if (RU32(n, 0x3C) == 0) {
-            memcpy(&dv, n + 0x24, 12);
-            memcpy(&d, n + 0x30, 12);
-            PSVECScale(&d, RF32(n, 0x4), &d);
-            PSVECScale(&d, RF32(obj, 0x18), &d);
-            PSVECAdd(&dv, &d, &dv);
-            memset(&f, 0, 12);
-            mag = PSVECMag(&dv);
-            if (mag != 0.0f) {
-                PSVECScale(&dv, -1.0f, &d);
-                PSVECNormalize(&d, &d);
-                PSVECScale(&d, RF32(obj, 0x14) * (mag * mag), &d);
-                PSVECAdd(&f, &d, &f);
-            }
-            if (RF32(n, 0x10) <= RF32(n, 0x8)) {
-                if (RF32(n, 0x34) < 0.0f) {
-                    friction = RF32(n, 0x34) * RF32(obj, 0x10);
-                    if (friction < 0.0f) {
-                        friction = -friction;
-                    }
-                    memcpy(&d, n + 0x30, 12);
-                    d.y = 0.0f;
-                    mag = PSVECMag(&d);
-                    dv.y = 0.0f;
-                    m2 = PSVECMag(&dv);
-                    if (m2 == 0.0f && mag <= friction) {
-                        PSVECScale((Vec*)(n + 0x30), -1.0f, &d);
-                        PSVECAdd(&f, &d, &f);
-                    } else {
-                        if (m2 != 0.0f) {
-                            PSVECNormalize(&dv, &d);
-                        } else {
-                            PSVECNormalize(&d, &d);
-                        }
-                        PSVECScale(&d, -friction, &d);
-                        PSVECAdd(&f, &d, &f);
-                    }
-                }
-            }
-            PSVECAdd((Vec*)(n + 0x30), &f, (Vec*)(n + 0x30));
-        }
-        n += 0x40;
-    }
-}
-
-void fn_80038B48(void* obj, void* nodes, s32 count, Vec* wind) {
-    Vec w;
-    Vec p;
-    Vec u;
-    Vec t;
-    u8* n;
-    f32 damping;
-    f32 gravityStep;
-    s32 it;
-    s32 j;
-
-    PSVECScale(wind, RF32(obj, 0x18), &w);
-    for (it = 0; it < (s32)RU32(obj, 0x20); it++) {
-        fn_800387B0(obj, nodes, count, &w);
-        n = (u8*)nodes;
-        for (j = 0; j < count; j++) {
-            PSVECScale((Vec*)(n + 0x30), RF32(n, 0x4), &t);
-            damping = RF32(obj, 0x24);
-            gravityStep = RF32(obj, 0x1C);
-            PSVECScale((Vec*)(n + 0xC), 2.0f, &p);
-            PSVECSubtract(&p, (Vec*)(n + 0x18), &p);
-            PSVECScale(&t, gravityStep, &u);
-            PSVECAdd(&p, &u, &p);
-            PSVECSubtract(&p, (Vec*)(n + 0x18), (Vec*)(n + 0x24));
-            PSVECScale((Vec*)(n + 0x24), damping, (Vec*)(n + 0x24));
-            memcpy(n + 0x18, n + 0xC, 12);
-            memcpy(n + 0xC, &p, 12);
-            if (RU32(n, 0x3C) == 0) {
-                f32 pen = RF32(n, 0x10) - RF32(n, 0x8);
-                if (pen < 0.0f) {
-                    RF32(n, 0x10) = RF32(n, 0x10) - pen * RF32(obj, 0x4);
-                    RF32(n, 0x1C) = RF32(n, 0x1C) - (RF32(n, 0x1C) - RF32(n, 0x8)) * RF32(obj, 0x4);
-                }
-            }
-            n += 0x40;
-        }
-    }
-}
-
-void* fn_80038CD0(u8 count, f32* spacing, void* buf, f32 y, f32 mass) {
-    u8* node = (u8*)buf;
-    f32 massMid = 2.0f * mass;
-    s32 i;
-
-    memset(buf, 0, count * 0x40);
-    for (i = 0; i < count; i++) {
-        if (i == 0) {
-            RF32(node, 0x0) = mass;
-        } else if (i == count - 1) {
-            RF32(node, 0x0) = mass;
-        } else {
-            RF32(node, 0x0) = massMid;
-        }
-        RF32(node, 0x8) = y;
-        RF32(node, 0x4) = 1.0f / RF32(node, 0x0);
-        RF32(node, 0xC) = 0.0f;
-        RF32(node, 0x10) = spacing[0] * (f32)i + y;
-        RF32(node, 0x14) = 0.0f;
-        memcpy(node + 0x18, node + 0xC, 12);
-        RU32(node, 0x3C) = (i == 0);
-        node += 0x40;
-    }
-    return buf;
-}
-
 void fn_80039310(void* obj, f32 ground, f32 restLimit) {
     u8* S = (u8*)obj;
     Quaternion qr;
@@ -849,6 +873,8 @@ void fn_80039310(void* obj, f32 ground, f32 restLimit) {
     f32 ke;
     f32 denom;
     f32 ang;
+    f32 sinHalf;
+    f32 cosHalf;
     s32 i;
     s32 j;
 
@@ -927,9 +953,9 @@ void fn_80039310(void* obj, f32 ground, f32 restLimit) {
             PSVECCrossProduct(&wp, &p2, &wp);
             denom = 0.2962963f + PSVECDotProduct(&wp, &nrm);
             n.y = n.y / denom;
-            RF32(S, 0x40) = RF32(S, 0x40) + n.y / 3.375f;
             n.x = n.x * -0.1f;
             n.z = n.z * -0.1f;
+            RF32(S, 0x40) = RF32(S, 0x40) + n.y / 3.375f;
             RF32(S, 0x3C) = RF32(S, 0x3C) + n.x;
             RF32(S, 0x44) = RF32(S, 0x44) + n.z;
             PSMTXTranspose((f32(*)[4])S, rot);
@@ -969,16 +995,27 @@ void fn_80039310(void* obj, f32 ground, f32 restLimit) {
         PSMTXMultVec((f32(*)[4])S, (Vec*)(S + 0x54), &a);
         PSMTXMultVec((f32(*)[4])S, (Vec*)(S + 0x60), &b);
         PSVECSubtract(&a, &b, &a);
-        half = 0.5f * sin(a.y / PSVECMag(&a));
+        half = 0.5f * (f32)sin(a.y / PSVECMag(&a));
+        sinHalf = sin(half);
+        cosHalf = cos(half);
         up.x = 0.0f;
         up.y = -1.0f;
         up.z = 0.0f;
         PSVECCrossProduct(&up, &a, &a);
-        PSVECScale(&a, sin(half) / PSVECMag(&a), (Vec*)&qv);
-        qv.w = cos(half);
+        PSVECScale(&a, sinHalf / PSVECMag(&a), (Vec*)&qv);
+        qv.w = cosHalf;
         PSMTXQuat(rot, &qv);
         PSMTXConcat(rot, (f32(*)[4])S, rot);
         PSMTXCopy(rot, (f32(*)[4])S);
     }
+}
+
+void fn_80039A4C(void) {
+    *(s32*)(lbl_800F79B8 + 0x78) = -1;
+    lbl_803CBCA2 = 0;
+    memset(lbl_800F79A0, 0, 12);
+    lbl_803CB818 = -1;
+    lbl_803CB820 = -1;
+    lbl_803CBCA1 = 0;
 }
 

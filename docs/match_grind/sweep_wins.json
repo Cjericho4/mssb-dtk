@@ -358,5 +358,23 @@
   "from": 96.049,
   "to": 96.377,
   "desc": "L14: for (j = 0; j < lbl_803CB7E...; ...) -> do/while"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:fs+gs+stack",
+  "unit": "main/Unknown/File_0x80037054",
+  "function": "fn_80037054",
+  "from": 99.64,
+  "to": 99.865,
+  "desc": "order b,maxSpin,a,h,mag,q,timeLeft,state"
+ },
+ {
+  "rule": "perm",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x80037054",
+  "function": "fn_800387B0",
+  "from": 91.396,
+  "to": 91.504,
+  "desc": "order n,len,prev,i,damp,spring"
  }
 ]
