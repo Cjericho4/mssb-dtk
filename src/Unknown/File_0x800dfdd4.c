@@ -200,7 +200,7 @@ typedef struct HVQM4AudioState {
 
 // Decodes `count` IMA ADPCM frames for `channels` channels into `dst` (a ring buffer);
 // mode 1 first reads the per-channel initial sample / step index header.
-void fn_800DFDD4(u8* src, s16* dst, u8 channels, u32 mode, u32 count, HVQM4AudioState* state) {
+void fn_800DFDD4(u8* src, s16* dst, s32 channels, u32 mode, u32 count, HVQM4AudioState* state) {
     s32 diff[2];
     s32 step[2];
     s32 sample[2];
@@ -213,8 +213,10 @@ void fn_800DFDD4(u8* src, s16* dst, u8 channels, u32 mode, u32 count, HVQM4Audio
     }
     if (mode == 1) {
         for (i = 0; i < channels; i++) {
-            state[i].sample = (src[0] << 8) | (src[1] & 0x80);
-            state[i].index = src[1] & 0x7F;
+            u8 lo = src[1];
+
+            state[i].sample = (lo & 0x80) | (src[0] << 8);
+            state[i].index = lo & 0x7F;
             src += 2;
         }
         for (i = channels - 1; i >= 0; i--) {
