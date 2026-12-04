@@ -81,6 +81,18 @@ are proposals from that shape and the movie.c call pattern -- not verified again
   i.e. lbl_80328DA0 and lbl_80328FA0 were defined in this TU. The .bss range 0x80328DA0-0x803297E0 is not in this unit's
   split (proposal below); expressing it through casts on lbl_80328DA0 scored lower, so the draft stays.
 
+- [S2] GC/1.2.5 does not inline `static inline` here, so readBE32 was a real call in the decode entry points:
+  READ_BE32 is a macro now. SETUP_STREAM takes a `blocks = data + 0x48 / 0x4C` local, tests `size == 0` first and
+  chains `ptr = start = ...`; READ_TREE copies the reader into a local first (fn_800E4FF4 50 -> 97.8,
+  fn_800E5940 52 -> 97.2). Left: the first SETUP folds `blocks` into displacements.
+- [S2] old-compiler idioms that keep the stored value instead of reloading it: `a = (b = x) + k` (fn_800E07E8 -> 100),
+  single ternary stores for hShift / vShift, `ctx.lower = (ctx.code = ctx.upper = data) + ...` (fn_800E2AB0 81).
+- [S2] fn_800E40E4: scale hoisted into a local, mode as u8, the down neighbour fetched after left / right (97.4;
+  register numbering left).
+- [S2] fn_800E156C rewritten with the target's intermediate terms (up - down, left - right, up + left - 2b, ... and
+  mid +- their sum / difference); semantically the same ramps, 12 -> 29%. The target interleaves these with the loads;
+  the order here is still the source order.
+
 ## Open questions
 - Split proposal (not applied): add `.bss start:0x80328DA0 end:0x803297E0` to Unknown/File_0x800dfdd4.c (lbl_80328DA0
   clamp table 0x200 + lbl_80328FA0 reciprocal tables 0x840), then define both in C.
