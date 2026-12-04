@@ -69,8 +69,47 @@ typedef struct _StadiumLightParams {
     GXColor ambient;
 } StadiumLightParams;
 
-extern u8 highLevelSimulationFlag[4];
 struct HandModelEntry;
+struct ModelSlotBlock;
+
+__declspec(section ".rodata") Mtx identityMtx = {
+    { 1.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 1.0714285f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 1.0f, 0.0f },
+};
+__declspec(section ".rodata") Mtx lbl_800E6630 = {
+    { 1.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.93333334f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 1.0f, 0.0f },
+};
+
+u8 lbl_80118220[0x520];
+
+/* .sbss is laid out in reverse declaration order. */
+u8 highLevelSimulationFlag[4];
+u8 lbl_803CBC34[8];
+void* lbl_803CBC30;
+u8 lbl_803CBC2C;
+s32 lbl_803CBC28;
+void* lbl_803CBC24;
+u8* lbl_803CBC20;
+u8* lbl_803CBC1C;
+u32 lbl_803CBC18;
+u8 lbl_803CBC15;
+u8 lbl_803CBC14;
+struct ModelSlotBlock* lbl_803CBC10;
+u8 lbl_803CBC0C;
+u32 lbl_803CBC08;
+u8 lbl_803CBC04;
+u32 lbl_803CBC00;
+u8 lbl_803CBBFD;
+u8 lbl_803CBBFC;
+u8 lbl_803CBBFB;
+u8 lbl_803CBBFA;
+u8 lbl_803CBBF9;
+u8 lbl_803CBBF8;
+void (*lbl_803CBBF4)(void);
+s32 lbl_803CBBF0;
 
 /* The one declaration of the animation/model state block; each former unit's
  * narrower view of it is a typedef plus a #define over this object. */
@@ -84,11 +123,8 @@ typedef struct HugeAnimStruct {
 } HugeAnimStruct;
 extern HugeAnimStruct hugeAnimStruct;
 extern StadiumLightParams inputParams[14];
-extern s16 lbl_800EEAAC[0x36];
 extern StadiumLightInput lbl_80367318[4];
 extern u8 lbl_803716B8[0x578];
-extern void* lbl_803CB790;
-extern u8 lbl_803CB7C4[4];
 
 /* initShortsHandleCompressedDiskReads addresses its tables as offsets from the
  * start of this unit's .data, which begins at lbl_800EE800, so the objects ahead
@@ -135,6 +171,50 @@ static u16 lbl_800EE9B0[][2] = {
     {0x46, 0x4C}, {SHORT_TABLE_END, 0},
 };
 
+u16 lbl_800EE9CC[70] = {
+    0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8, 0x9,
+    0xE, 0xF, 0xD, 0xC, 0xB, 0xA, 0x16, 0x17, 0x18, 0x19,
+    0x1A, 0x1B, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x20, 0x21,
+    0x22, 0x23, 0x1C, 0x1D, 0x1E, 0x1F, 0x24, 0x26, 0x25, 0x28,
+    0x27, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x31,
+    0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B,
+    0x3D, 0x3C, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+};
+
+u8 lbl_800EEA58[0x54] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, 14,
+    15, 16, 17, 18, 19, 20, 21, 22, 23, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
+    1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0,
+    1, 1, 0, 0,
+};
+
+s16 lbl_800EEAAC[0x36] = {
+    0x0, 0x6, 0xC, 0x12, 0x18, 0x1E, 0x24, 0x2A, 0x30,
+    0x36, 0x3C, 0x42, 0x48, 0x4E, 0x54, 0x5A, 0x60, 0x66,
+    0x6C, 0x72, 0x78, 0x7E, 0x84, 0x8A, 0x90, 0x96, 0x9C,
+    0xA2, 0xA8, 0xAE, 0xB4, 0xBA, 0xC0, 0xC6, 0xCC, 0xD2,
+    0xD8, 0xDE, 0xE4, 0xEA, 0xF0, 0xF6, 0xFC, 0x102, 0x108,
+    0x10E, 0x114, 0x11A, 0x120, 0x126, 0x12C, 0x132, 0x138, 0x13E,
+};
+
+s16 lbl_800EEB18[0x36] = {
+    0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8,
+    0x9, 0xA, 0xB, 0xC, 0xD, -1, 0xE, -1, 0xF,
+    0x10, 0x11, 0x12, 0x13, 0x13, 0x13, 0x14, 0x14, 0x14,
+    0x15, 0x16, 0xD, 0xD, 0xD, 0xD, 0x17, 0x17, 0x17,
+    0x17, -1, -1, 0x19, 0x1A, 0x1B, 0xC, 0x12, -1,
+    -1, -1, -1, 0x1C, 0x1C, 0x1C, 0x1C, 0x15, 0x15,
+};
+
+extern MatchFileDescriptor CharacterFiles[];
+extern MatchFileDescriptor HandPoseEventSetFiles[];
+extern MatchFileDescriptor CharacterHandFiles[];
+
+void* lbl_803CB790 = CharacterFiles;
+void* lbl_803CB794 = HandPoseEventSetFiles;
+
 static u16 lbl_803CB798[][2] = {
     {0x4A, 0x4B}, {SHORT_TABLE_END, 0},
 };
@@ -142,6 +222,15 @@ static u16 lbl_803CB798[][2] = {
 static u16 lbl_803CB7A0[][2] = {
     {0x2F, 0x34}, {SHORT_TABLE_END, 0},
 };
+
+void* lbl_803CB7A8 = CharacterHandFiles;
+void (*lbl_803CB7AC[2])(Mtx view, int flag, u32 pass) = { NULL, NULL };
+u8 handAttachBoneIDs[8] = { 0x13, 0x19, 0x14, 0x1A, 0x4A, 0x4B, 0x3C, 0x3D };
+f32 lbl_803CB7BC = 2.0f;
+u8 lbl_803CB7C0 = 0x20;
+u8 lbl_803CB7C1 = 0xFF;
+u8 lbl_803CB7C2 = 1;
+u8 lbl_803CB7C4[4] = { 0, 1, 2, 3 };
 
 #define MODEL_ENTRY_SIZE 0x90
 #define NO_BONE          0xFFFF
@@ -220,9 +309,6 @@ extern u8 handAttachBoneIDs[8];
 
 extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
 
-ModelSlotBlock* lbl_803CBC10;
-u8 lbl_803CBC14;
-u8 lbl_803CBC15;
 
 BOOL LoadModel(void* objPtr) {
     ModelObject* obj = objPtr;
@@ -791,12 +877,11 @@ BOOL loadBatterModelFromDisk(int index) {
 typedef u8 hugeAnimStruct_view_8001594c[0x3154];
 #define hugeAnimStruct (*(hugeAnimStruct_view_8001594c*)&hugeAnimStruct)
 extern u8 lineUpInfoStruct[];
-extern u8 lbl_80118220[0x520];
 extern s16 lbl_800EEB18[];
 typedef u8 lbl_803C6CF8_view_8001594c[0x708];
 #define lbl_803C6CF8 (*(lbl_803C6CF8_view_8001594c*)&lbl_803C6CF8)
 extern u8 lbl_803CB7C2;
-extern u8 lbl_803CBC34[3];
+extern u8 lbl_803CBC34[8];
 extern u8 lbl_803CBC2C;
 extern u8 lbl_803CBBF8;
 extern u8 lbl_803CBBF9;
@@ -6170,8 +6255,6 @@ void fn_8001FDD4(u8* obj) {
     }
 }
 
-extern Mtx identityMtx;
-extern Mtx lbl_800E6630;
 extern f32 lbl_803CC4B8;
 extern u8 destAnimStructs[0x204C];
 void fn_8001BE50(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);

@@ -1330,3 +1330,27 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
   Needed: the local `used[6] = {0,...}` initialiser (the target loads it from lbl_803CD308/30C) and writing the six copies out explicitly (BANK_DESC_AT macro) -- a loop was 1256 bytes.
   next: 512 bytes short: the asm keeps the six descriptor pointers live in saved registers / stack slots and expands the 4-way write-back with per-case stores through those pointers; the hand-node link block is
   also two separate non-inlined-looking copies. Candidates: inline copyBankDesc (static inline) and write the used/spare loop with six explicit blocks.
+
+## [O3] session (2026-12-04): data defined in C (no function reordering)
+
+Sections (report): .data 23.05 -> 45.09, .rodata 52.48 -> 100, .sdata 29.09 -> 100, .sbss 9.38 -> 100, .bss -> 100;
+.sdata2 77.88 and extab 78.20 unchanged. fn_8001A3FC 98.62 -> 98.71; no other function moved.
+- .data: lbl_800EE9CC u16[70] (62 ids then 8 zeros; no code reference in the target), lbl_800EEA58 u8[0x54] (dtk's
+  size: 25 set ids, then per-character-looking 0/1 bytes; whether that is one table or two is not provable),
+  lbl_800EEAAC s16[0x36], lbl_800EEB18 s16[0x36] (-1 = no file), defined after lbl_800EE9B0. The rest of .data is
+  the jump tables, which follow function definition order; matching them needs the address-order reorder that is
+  parked, so left.
+- .rodata: identityMtx and lbl_800E6630 are defined at the top of the file, ahead of LoadModel's strings. Note the
+  values: they are scale matrices (y = 1.0714285 = 15/14 and 0.93333334 = 14/15), not identities; the name
+  identityMtx is wrong but was left (no renames this round). Defined `const` they move to .rodata but
+  fn_80011640 / 800116DC / 800117CC / 800118AC drop 100 -> 85-88 (const lets MWCC hoist the copy loads), so they are
+  plain `Mtx` placed with `__declspec(section ".rodata")`.
+- .sdata: lbl_803CB790 = CharacterFiles, lbl_803CB794 = HandPoseEventSetFiles, lbl_803CB7A8 = CharacterHandFiles
+  (all three are relocations in the target), lbl_803CB7AC[2] NULL draw callbacks, handAttachBoneIDs
+  {0x13,0x19,0x14,0x1A,0x4A,0x4B,0x3C,0x3D}, lbl_803CB7BC 2.0f, lbl_803CB7C0 0x20, 7C1 0xFF, 7C2 1, lbl_803CB7C4
+  {0,1,2,3}; defined around the existing lbl_803CB798 / 7A0 statics in address order.
+- .sbss (0x50) and .bss (lbl_80118220[0x520]): all 24 .sbss objects declared once near the top in reverse address
+  order (the old lbl_803CBC10/14/15 definitions moved there). lbl_803CBC34 is u8[8] (code writes [0..4]);
+  highLevelSimulationFlag is u8[4] (loadFielderActors reads [3]) -> symbols.txt size 0x1 -> 0x4.
+- .sbss2 (6 bytes) is a compiler-generated zero initializer for a local in fn_80011CA8 (ours @4496); not data to
+  define.
