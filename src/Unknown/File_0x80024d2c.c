@@ -530,7 +530,7 @@ void actorRelated(void* effect, int arg1, int arg2) {
         s32 t = x >> 1;
 
         t -= x & (s8)id;
-        ctl->flagHi = t < 0;
+        ctl->flagHi = t < 0; /* i.e. (s8)id >= 0; spelled this way to match */
     }
     if (ctl->flagHi) {
         ActRelatedDesc* desc = (ActRelatedDesc*)act->arr1[(s8)id];
