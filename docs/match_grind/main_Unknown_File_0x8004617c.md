@@ -64,3 +64,12 @@ lbl_802E4B14 / lbl_802E4B00 entries) and publishes the two slots in g_TeamManage
   (the target gives the source row r14).
 - Enum-shaped, no enum exists: exitMenu results 0-4, pauseMenuSelection case 6 (no TEAM_MANAGEMENT_PROCESS value),
   menuControlVariables->currentScreen 4/0xA/0xC/0xD, changeScene(0xF, 6), unregisterObjectByID ids.
+
+## [O3] session (2026-12-04): data sections
+- .bss 50 -> 100: lbl_802E4B00 / lbl_802E4B14 are u8[2][9] (18 bytes, 4-aligned); symbols.txt sizes 0x14 -> 0x12
+  (the 2 bytes after each are alignment). Our object still places lbl_802E4B14 at offset 0 and lbl_802E4B00 at 0x14
+  (the target has them the other way round) whichever order they are declared in; objdiff matches .bss by name, but
+  this has to be solved before a flip (the code references lbl_802E4B14 first in both objects).
+- .sbss: the four objects are now declared in reverse address order, so ours lays them out at the target's
+  addresses (it was reversed before; objdiff scored it 100 by name either way).
+- No function moved.

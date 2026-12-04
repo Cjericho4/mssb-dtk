@@ -80,10 +80,11 @@ extern GameSetUpStep gameSetUpStep;
 
 extern u8 superstarUnlocked[0x130];
 extern u8 lbl_800EFBA4[0x10];
-u8 lbl_803CBCC8;
-u8 lbl_803CBCC9;
-u8 lbl_803CBCCC[4];
+/* .sbss is laid out in reverse declaration order. */
 u8 lbl_803CBCD0[8];
+u8 lbl_803CBCCC[4];
+u8 lbl_803CBCC9;
+u8 lbl_803CBCC8;
 extern CharacterStats lbl_803C5144[];
 u8 lbl_802E4B00[2][9] __attribute__((aligned(4)));
 u8 lbl_802E4B14[2][9] __attribute__((aligned(4)));
