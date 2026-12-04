@@ -58,7 +58,7 @@ are proposals from that shape and the movie.c call pattern -- not verified again
   fn_800E156C (12%: the target factors the 2*base terms differently; my vertical/horizontal ramp form is semantically identical),
   fn_800E423C (25%: uninitialised-variable paths and loop nesting differ), fn_800E1708/1BB4 (47%: the pixel min/max loop reloads from out[] after each store),
   fn_800E2C18 and fn_800E3860 (45%).
-- The functions are not in address order in the .c (fn_800E33AC, fn_800E3860, fn_800E3E3C, fn_800E423C, fn_800E4FF4 were inserted as discovered); reorder by address before any Matching flip.
+- [S2] functions put in address order (fn_800E40E4 before fn_800E423C; fn_800E46D4 before the API entry points; fn_800E4B90 / fn_800E4FF4 before fn_800E591C); the report is unchanged by the move.
 - readability pass: done for the 100% rows (nothing to replace: no enums for these values); the structs HVQM4Seq / Work / Plane / Reader / Stream / Tree / BlockCtx / PlaneCursor / AudioState document the layouts.
 
 ## Open questions

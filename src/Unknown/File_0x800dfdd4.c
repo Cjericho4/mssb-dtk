@@ -1165,6 +1165,43 @@ void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
     }
 }
 
+// Reconstructs the intra blocks of every plane from their codes.
+void fn_800E40E4(HVQM4Work* w, HVQM4PlaneCursor* cursor) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        HVQM4Plane* plane = &w->plane[i];
+        u8* data = cursor->data;
+        s32 width = plane->width;
+        s32 stride = plane->stride;
+        u16* index = &plane->_10;
+        s32* offset = &plane->_18;
+        s32 j;
+
+        for (j = 0; j < plane->scale; j++) {
+            s32 idx = *index++;
+            u8* code = data + idx * 2;
+            u8 base = code[0];
+            u8* dst = cursor->dstBuf + *offset++;
+            s32 mode = code[1] & 0xF;
+
+            if (mode == 0) {
+                u8* up = data + (idx - stride) * 2;
+                u8* down = data + (idx + stride) * 2;
+                u8 upV = ((up[1] & 0x77) != 0) ? base : up[0];
+                u8 leftV = ((code[-1] & 0x77) != 0) ? base : code[-2];
+                u8 rightV = ((code[3] & 0x77) != 0) ? base : code[2];
+                u8 downV = ((down[1] & 0x77) != 0) ? base : down[0];
+
+                fn_800E156C(dst, width, base, upV, downV, leftV, rightV);
+            } else {
+                fn_800E2580(w, dst, width, base, mode, i);
+            }
+        }
+        cursor++;
+    }
+}
+
 // Decodes an intra picture: walks the macroblocks, decoding block tags (per-run mode changes)
 // and the DC values of the three planes.
 void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
@@ -1273,66 +1310,6 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
     }
 }
 
-// Reconstructs the intra blocks of every plane from their codes.
-void fn_800E40E4(HVQM4Work* w, HVQM4PlaneCursor* cursor) {
-    s32 i;
-
-    for (i = 0; i < 3; i++) {
-        HVQM4Plane* plane = &w->plane[i];
-        u8* data = cursor->data;
-        s32 width = plane->width;
-        s32 stride = plane->stride;
-        u16* index = &plane->_10;
-        s32* offset = &plane->_18;
-        s32 j;
-
-        for (j = 0; j < plane->scale; j++) {
-            s32 idx = *index++;
-            u8* code = data + idx * 2;
-            u8 base = code[0];
-            u8* dst = cursor->dstBuf + *offset++;
-            s32 mode = code[1] & 0xF;
-
-            if (mode == 0) {
-                u8* up = data + (idx - stride) * 2;
-                u8* down = data + (idx + stride) * 2;
-                u8 upV = ((up[1] & 0x77) != 0) ? base : up[0];
-                u8 leftV = ((code[-1] & 0x77) != 0) ? base : code[-2];
-                u8 rightV = ((code[3] & 0x77) != 0) ? base : code[2];
-                u8 downV = ((down[1] & 0x77) != 0) ? base : down[0];
-
-                fn_800E156C(dst, width, base, upV, downV, leftV, rightV);
-            } else {
-                fn_800E2580(w, dst, width, base, mode, i);
-            }
-        }
-        cursor++;
-    }
-}
-
-// HVQM4InitDecoder: builds the global lookup tables.
-void fn_800E4AC8(void) {
-    fn_800E0488();
-}
-
-// HVQM4InitSeqObj: reads width, height and sampling factors from the 6-byte stream header.
-void fn_800E4AE8(HVQM4Seq* seq, u8* header) {
-    seq->width = (header[0] << 8) | header[1];
-    seq->height = (header[2] << 8) | header[3];
-    seq->hSampling = header[4];
-    seq->vSampling = header[5];
-}
-
-// HVQM4BuffSize: bytes of work buffer the sequence needs.
-u32 fn_800E4B1C(HVQM4Seq* seq) {
-    s32 w4 = seq->width / 4;
-    s32 h4 = seq->height / 4;
-    s32 cw = (seq->hSampling == 2) ? w4 / 2 : w4;
-    s32 ch = (seq->vSampling == 2) ? h4 / 2 : h4;
-
-    return (((w4 + 2) * (h4 + 2) + (cw + 2) * (ch + 2) * 2) * 2) + 0x3CD0;
-}
-
 // Reads one motion-vector component delta (Huffman value plus extra low bits) and wraps it.
 #define READ_MV(reader, shiftBits, out)                                    \
     do {                                                                    \
@@ -1428,11 +1405,27 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
     }
 }
 
-extern void fn_800E5940(HVQM4Seq* seq, u8* data, u8* a, u8* b, u8* c);
+// HVQM4InitDecoder: builds the global lookup tables.
+void fn_800E4AC8(void) {
+    fn_800E0488();
+}
 
-// HVQM4DecodePpic: a predicted picture is a B picture decode with the same reference twice.
-void fn_800E591C(HVQM4Seq* seq, u8* data, u8* ref, u8* out) {
-    fn_800E5940(seq, data, ref, out, ref);
+// HVQM4InitSeqObj: reads width, height and sampling factors from the 6-byte stream header.
+void fn_800E4AE8(HVQM4Seq* seq, u8* header) {
+    seq->width = (header[0] << 8) | header[1];
+    seq->height = (header[2] << 8) | header[3];
+    seq->hSampling = header[4];
+    seq->vSampling = header[5];
+}
+
+// HVQM4BuffSize: bytes of work buffer the sequence needs.
+u32 fn_800E4B1C(HVQM4Seq* seq) {
+    s32 w4 = seq->width / 4;
+    s32 h4 = seq->height / 4;
+    s32 cw = (seq->hSampling == 2) ? w4 / 2 : w4;
+    s32 ch = (seq->vSampling == 2) ? h4 / 2 : h4;
+
+    return (((w4 + 2) * (h4 + 2) + (cw + 2) * (ch + 2) * 2) * 2) + 0x3CD0;
 }
 
 // HVQM4SetBuffer: lays the work buffer out (planes, Huffman trees, guard borders).
@@ -1574,6 +1567,13 @@ void fn_800E4FF4(HVQM4Seq* seq, u8* data, u8* out) {
         fn_800E2AB0(w, i, out);
         out += w->plane[i].pixels;
     }
+}
+
+extern void fn_800E5940(HVQM4Seq* seq, u8* data, u8* a, u8* b, u8* c);
+
+// HVQM4DecodePpic: a predicted picture is a B picture decode with the same reference twice.
+void fn_800E591C(HVQM4Seq* seq, u8* data, u8* ref, u8* out) {
+    fn_800E5940(seq, data, ref, out, ref);
 }
 
 // HVQM4DecodeBpic: decodes a bidirectionally predicted picture from two references.
