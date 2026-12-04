@@ -27,6 +27,82 @@ typedef struct FadeEntry {
 /* Sets the actor's alpha (byte +0x277) from the animation entry's current frame. */
 static inline void updateActorFade(u8* obj, FadeEntry* entry) {
     f32 frame;
+    s32 idx;
+    s16* t;
+    s32 i;
+    s32 alpha;
+
+    if (entry->hasFrame) {
+        frame = entry->frame;
+    } else {
+        frame = fn_800B4C40(entry->handle);
+    }
+
+    switch (*(s16*)(obj + 0x62)) {
+    case 0x67:
+        if ((s32)obj[0x252] == 0xE) {
+            idx = 0;
+        } else {
+            idx = 1;
+        }
+        break;
+    case 0x47:
+        idx = 2;
+        break;
+    case 0x48:
+        idx = 3;
+        break;
+    case 0x60:
+        idx = 4;
+        break;
+    default:
+        obj[0x277] = 0xFF;
+        return;
+    }
+
+    t = lbl_800FEB08[idx];
+    if (t != NULL) {
+        for (i = 0; i < 4; i++) {
+            if (frame < t[i]) {
+                switch (i) {
+                case 2:
+                    alpha = 0;
+                    goto done;
+                case 3:
+                    alpha = (s32)(255.0f * (frame - lbl_800FEB08[idx][i - 1]) /
+                                  (f32)(t[i] - lbl_800FEB08[idx][i - 1]));
+                    goto done;
+                case 0:
+                    alpha = 0xFF;
+                    goto done;
+                case 1:
+                    alpha = (s32)(255.0f * (t[i] - frame) / (f32)(t[i] - lbl_800FEB08[idx][i - 1]));
+                    goto done;
+                }
+            }
+        }
+    }
+    alpha = 0xFF;
+done:
+    obj[0x277] = alpha;
+}
+
+void fn_800521B0(void) {
+    DrawingSceneStruct* item = currentDrawingItem;
+    u8* obj = *(u8**)((u8*)item + 0x18);
+    FadeEntry* entry = *(FadeEntry**)((u8*)item + 0x14);
+
+    if (obj[0x25C] == 0 || (s8)obj[0x252] != (s8)((u8*)item)[0x1C]) {
+        removeCurrentDrawingItem();
+        return;
+    }
+    updateActorFade(obj, entry);
+}
+
+/* updateActorFade with a u16 row index: the game carries two copies of this
+ * body, and fn_8005240C's masks the index where the task's does not. */
+static inline void updateActorFadeU16(u8* obj, FadeEntry* entry) {
+    f32 frame;
     u16 idx;
     s16* t;
     s32 i;
@@ -65,41 +141,28 @@ static inline void updateActorFade(u8* obj, FadeEntry* entry) {
         for (i = 0; i < 4; i++) {
             if (frame < t[i]) {
                 switch (i) {
-                case 0:
-                    alpha = 0xFF;
-                    break;
-                case 1:
-                    alpha = (s32)(255.0f * (t[i] - frame) / (f32)(t[i] - t[i - 1]));
-                    break;
                 case 2:
                     alpha = 0;
-                    break;
+                    goto done;
                 case 3:
-                    alpha = (s32)(255.0f * (frame - t[i - 1]) / (f32)(t[i] - t[i - 1]));
-                    break;
-                default:
-                    continue;
+                    alpha = (s32)(255.0f * (frame - lbl_800FEB08[idx][i - 1]) /
+                                  (f32)(t[i] - lbl_800FEB08[idx][i - 1]));
+                    goto done;
+                case 0:
+                    alpha = 0xFF;
+                    goto done;
+                case 1:
+                    alpha = (s32)(255.0f * (t[i] - frame) / (f32)(t[i] - lbl_800FEB08[idx][i - 1]));
+                    goto done;
                 }
-                obj[0x277] = alpha;
-                return;
             }
         }
     }
-    obj[0x277] = 0xFF;
-}
-
-void fn_800521B0(void) {
-    DrawingSceneStruct* item = currentDrawingItem;
-    u8* obj = *(u8**)((u8*)item + 0x18);
-    FadeEntry* entry = *(FadeEntry**)((u8*)item + 0x14);
-
-    if (obj[0x25C] != 0 && (s8)obj[0x252] == (s8)((u8*)item)[0x1C]) {
-        updateActorFade(obj, entry);
-    } else {
-        removeCurrentDrawingItem();
-    }
+    alpha = 0xFF;
+done:
+    obj[0x277] = alpha;
 }
 
 void fn_8005240C(u8* obj, FadeEntry* entry) {
-    updateActorFade(obj, entry);
+    updateActorFadeU16(obj, entry);
 }
