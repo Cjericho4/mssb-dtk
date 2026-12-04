@@ -3,10 +3,10 @@
 #include "musyx/synth.h"
 #include "musyx/synth_dbtab.h"
 
-static u8 DebugMacroSteps = 0;
+static u8 DebugMacroSteps;
 
-static SYNTH_VOICE* macActiveMacroRoot = NULL;
-static SYNTH_VOICE* macTimeQueueRoot = NULL;
+static SYNTH_VOICE* macActiveMacroRoot;
+static SYNTH_VOICE* macTimeQueueRoot;
 static u64 macRealTime;
 
 static void TimeQueueAdd(SYNTH_VOICE* svoice);
