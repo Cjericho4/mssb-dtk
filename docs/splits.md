@@ -1917,6 +1917,39 @@ Not included, with the reason:
 Result: main-DOL code in `auto_*` units 87 functions / 27,512 bytes -> 77 /
 23,696. Ten functions moved, every function keeps its score.
 
+### Batch 2: the menus REL entry, `menus/text_00000.c`
+
+`.text 0x0-0x110` of the menus REL (`fn_2_0`, `fn_2_3C`, `_epilog`, `_prolog`)
+was `auto_00_00000000_text`. It becomes `menus/text_00000.c` (`NonMatching`
+stub), with `.rodata 0x0-0x10` and `.data 0x0-0xC8`; `text_00110.c`'s `.data`
+now starts at `0xC8`.
+
+- **`.data`.** `lbl_2_data_0` (0xC0) is read only by `_prolog`, and
+  `lbl_2_data_C0` only by `_prolog` and `fn_2_3C`. The next object,
+  `rosterFileDescriptorMenus` (`0xC8`), is read only by `fn_2_554`
+  (`text_00110.c`), and is followed by `text_00110`'s two jump tables
+  (`0xD8`, `0x100`); a TU's jump tables come after its other data, so `0xC8`
+  is `text_00110`'s first object and the entry code's data ends there.
+- **`.rodata`.** `0x0-0x10` (`lbl_2_rodata_0`, unreferenced) sits before the
+  first `repHeaderData` copy (`rep_0010.c`, `0x10-0x60`). The game REL has the
+  same layout inside one unit: `game_rel_entry.c` owns `.rodata 0x0-0x60`, the
+  weak `dolsqrtf` statics followed by its header. So the menus entry code,
+  this block and `rep_0010.c`'s header are one TU, as in the game REL (and as
+  `debug/rep_0010.c`, which owns the debug REL's entry code, shows). It stays a
+  separate unit because `rep_0010.c` is `Matching` and the four functions have
+  no C; merging them is the next step once they do.
+- **Not claimed.** `.bss 0x0-0x4` (unreferenced) and `lbl_2_bss_4` (read by
+  `text_00110.c`'s `bPressOnStadSelectScreen`, `fn_2_328`, `fn_2_554`). Menus
+  `.data` units start at `4 mod 8` in many places (dtk warns about seventeen),
+  so the 8-alignment rule of the main DOL does not apply in this REL, and
+  nothing says whether the word at `0x0` is the entry TU's or `text_00110`'s.
+- **`0x13BA4-0x14574`** (the captain-select debug-menu code) stays unowned for
+  the reason given on 2026-10-21: no `.rodata` header is free for it, so it is
+  the tail of `teamselect.c` or the head of `captain_select.c`, and its only
+  data is the shared `.bss` `capSelectState`.
+
+Four functions moved; every function keeps its score.
+
 ## The options / settings gap in the menus REL (2026-10-21)
 
 `.text` `0x194BC-0x1A4C8` (13 functions, `auto_00_000194BC_text`) sat between
