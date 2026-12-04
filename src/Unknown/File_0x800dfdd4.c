@@ -120,7 +120,7 @@ typedef struct HVQM4PlaneCursor {
     /* 0x18 */ u8* ref;      // reference picture for this plane
     /* 0x1C */ u8* outU;
     /* 0x20 */ u8* outV;
-    /* 0x24 */ s16 blockStep;
+    /* 0x24 */ u16 blockStep;
     /* 0x26 */ u8 _26[2];
     /* 0x28 */ s32 rowStep;
     /* 0x2C */ s32 hScale;
@@ -530,39 +530,39 @@ void fn_800E11C8(HVQM4Work* w, s32 x, s32 y) {
     s32 cols = plane->cols;
     s32 rows = plane->rows;
     s32 copyW;
-    s32 mirrorW;
-    s32 padW;
-    s32 copyH;
     s32 mirrorH;
-    s32 padH;
-    u8* dst;
     u8* prev;
     s32 i;
+    s32 padH;
+    s32 copyH;
+    u8* dst;
+    s32 mirrorW;
+    s32 padW;
     s32 j;
 
-    if (cols >= w->blockW) {
-        copyW = w->blockW;
-        padW = 0;
-        mirrorW = 0;
-    } else {
+    if (cols < w->blockW) {
         copyW = cols;
         mirrorW = w->blockW - cols;
         if (mirrorW > cols) {
             mirrorW = cols;
         }
         padW = w->blockW - (cols + mirrorW);
-    }
-    if (rows >= w->blockH) {
-        copyH = w->blockH;
-        padH = 0;
-        mirrorH = 0;
     } else {
+        copyW = w->blockW;
+        padW = 0;
+        mirrorW = 0;
+    }
+    if (rows < w->blockH) {
         copyH = rows;
         mirrorH = w->blockH - rows;
         if (mirrorH > rows) {
             mirrorH = rows;
         }
         padH = w->blockH - (rows + mirrorH);
+    } else {
+        copyH = w->blockH;
+        padH = 0;
+        mirrorH = 0;
     }
 
     dst = w->block;
@@ -648,7 +648,7 @@ s32 fn_800E1708(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
     u8 max;
     s16 v;
     s32 i;
-    s32 j;
+    u32 j;
 
     *cursor = *cursor + 1;
     code = (cursor[0][-1] << 8);
@@ -698,7 +698,7 @@ s32 fn_800E1BB4(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
     u8 min;
     u8 max;
     s16 v;
-    s32 i;
+    u32 i;
     s32 j;
 
     *cursor = *cursor + 1;
@@ -741,38 +741,32 @@ s32 fn_800E1BB4(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
 
 // Accumulates `count` weighted 4x4 blocks (luma) into out[16]; returns the sum / 16.
 s32 fn_800E20A0(HVQM4Work* w, s32* out, u8 count, s32 base, s32 stride, s32 k) {
-    s32 acc = 0;
+    s32 weight;
+    u32 i;
     u8 block[16];
-    s32 sum;
-    s32 i;
+    s32 acc = 0;
 
-    for (i = 0; i < 16; i++) {
-        out[i] = 0;
-    }
+    out[0] = out[1] = out[2] = out[3] = out[4] = out[5] = out[6] = out[7] = out[8] = out[9] = out[10] = out[11] =
+        out[12] = out[13] = out[14] = out[15] = 0;
     while (count-- != 0) {
-        s32 weight = fn_800E1708(w, block, &acc, base, stride, k);
+        weight = fn_800E1708(w, block, &acc, base, stride, k);
 
         for (i = 0; i < 16; i++) {
             out[i] += weight * block[i];
         }
     }
-    sum = 0;
-    for (i = 0; i < 16; i++) {
-        sum += out[i];
-    }
-    return sum >> 4;
+    return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] +
+            out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
 }
 
 // Accumulates `count` weighted 4x4 blocks (chroma) into out[16]; returns the sum / 16.
 s32 fn_800E2310(HVQM4Work* w, s32* out, u8 count, s32 base, s32 stride, s32 k) {
     s32 acc = 0;
     u8 block[16];
-    s32 sum;
-    s32 i;
+    u32 i;
 
-    for (i = 0; i < 16; i++) {
-        out[i] = 0;
-    }
+    out[0] = out[1] = out[2] = out[3] = out[4] = out[5] = out[6] = out[7] = out[8] = out[9] = out[10] = out[11] =
+        out[12] = out[13] = out[14] = out[15] = 0;
     while (count-- != 0) {
         s32 weight = fn_800E1BB4(w, block, &acc, base, stride, k);
 
@@ -780,11 +774,8 @@ s32 fn_800E2310(HVQM4Work* w, s32* out, u8 count, s32 base, s32 stride, s32 k) {
             out[i] += weight * block[i];
         }
     }
-    sum = 0;
-    for (i = 0; i < 16; i++) {
-        sum += out[i];
-    }
-    return sum >> 4;
+    return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] +
+            out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
 }
 
 // Reconstructs a 4x4 luma block: mode 6 copies raw bytes from the stream, otherwise the
@@ -919,8 +910,7 @@ void fn_800E2B8C(HVQM4Work* w, HVQM4PlaneCursor* cursor, u8* outY, u8* outU, u8*
         cursor->outY = outY;
         cursor->outU = outU;
         cursor->outV = outV;
-        cursor->data = plane->data;
-        cursor->data2 = plane->data;
+        cursor->data2 = cursor->data = plane->data;
         cursor->blockStep = 8 >> plane->hShift;
         cursor->rowStep = (8 >> plane->vShift) * plane->width;
         cursor->hScale = plane->hScale;
@@ -975,7 +965,7 @@ void fn_800E32E8(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
         HVQM4Plane* plane = &w->plane[i];
         s32* offset = &plane->_18;
         u8* src = cursor->ref + (y >> (plane->vShift + 1)) * plane->width + (x >> (plane->hShift + 1));
-        s32 j;
+        u32 j;
 
         for (j = 0; j < plane->scale; j++) {
             fn_800E2C18(cursor->dstBuf + *offset, plane->width, src + *offset, plane->width, xFrac, yFrac);

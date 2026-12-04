@@ -71,7 +71,19 @@ are proposals from that shape and the movie.c call pattern -- not verified again
   assignments in the target's store order.
 - [S2] fn_800E0904: the target frame is 8 bytes larger (0x30 vs 0x28); leaf-computation rewrites did not reproduce it.
 
+- [S2] fully unrolled 16-step loops: with an `s32` counter GC/1.2.5 keeps a `cmpwi i,16; bge` guard in front of the
+  unrolled body; the target has none, which a `u32` counter reproduces (fn_800E20A0 / 2310 87.2 -> 98.8, together with
+  the chained `out[0] = ... = out[15] = 0` clear -- the target stores out[15] first -- and the summed expression).
+  Remaining there: the target frame is 0x10 smaller (block at sp+0x24, not +0x30).
+- [S2] fn_800E2B8C: `data2 = data = plane->data` and PlaneCursor.blockStep is u16 (sth without extsh; also lifts 423C/46D4).
+- [S2] fn_800E11C8: the clamp ifs test `cols < blockW` first; declaration order from a sampled search (99.0).
+- [S2] fn_800E0488: the target addresses the reciprocal tables as lbl_80328DA0 + 0x200 / + 0x240 from one base register,
+  i.e. lbl_80328DA0 and lbl_80328FA0 were defined in this TU. The .bss range 0x80328DA0-0x803297E0 is not in this unit's
+  split (proposal below); expressing it through casts on lbl_80328DA0 scored lower, so the draft stays.
+
 ## Open questions
+- Split proposal (not applied): add `.bss start:0x80328DA0 end:0x803297E0` to Unknown/File_0x800dfdd4.c (lbl_80328DA0
+  clamp table 0x200 + lbl_80328FA0 reciprocal tables 0x840), then define both in C.
 - Proposed names (not applied; symbols.txt untouched): fn_800E4AC8 HVQM4InitDecoder, fn_800E4AE8 HVQM4InitSeqObj, fn_800E4B1C HVQM4BuffSize, fn_800E4B90 HVQM4SetBuffer, fn_800E4FF4 HVQM4DecodeIpic, fn_800E591C HVQM4DecodePpic, fn_800E5940 HVQM4DecodeBpic, fn_800DFDD4 an IMA ADPCM audio decoder.
 - movie.h declares fn_800DFDD4 as (void*, void*, u8, u32, u32, void*); ours is (u8*, s16*, u8, u32, u32, HVQM4AudioState*), compatible at the ABI level.
 - fn_800E4B1C: the target uses srawi/addze for `/ 4` of the u16 width/height; ours emits srwi because the fields are unsigned.
