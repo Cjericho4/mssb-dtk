@@ -6,15 +6,20 @@
 // 0x8004C5F8-0x8004C9FC: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the stadium-coloured landing/slide effect spawner for one actor.
 
-typedef struct SlideEffectData {
-    /* 0x000 */ ParticleBurstParams burst[3];
-    /* 0x0F0 */ struct {
-        u32 texture;
-        u8 _04[0x50];
-    } aux[3];
-} SlideEffectData;
+/* Second effect record of a slide (only its texture is patched here). */
+typedef struct SlideAuxParams {
+    /* 0x00 */ void* texture;
+    /* 0x04 */ s32 params[20];
+} SlideAuxParams; // size 0x54
 
-extern SlideEffectData lbl_800FC890;
+/* Burst records: [0] the plain landing, [1] the slide, [2] the first frame of a slide (obj+0x27A set). */
+ParticleBurstParams lbl_800FC890 = { NULL, 4, 4, 40000, 10000, { 10000, 60, 15, 110000, 102000, 0, 40, 12800000, 1000000, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } };
+ParticleBurstParams lbl_800FC8E0 = { NULL, 4, 7, 64999, 10000, { 10000, 60, 15, 110000, 101000, 0, 40, 12800000, 3000000, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } };
+ParticleBurstParams lbl_800FC930 = { NULL, 4, 3, 64999, 0, { 10000, 30, 5, 129999, 104999, 0, 60, 12800000, 6000000, 0, 0 }, 0xFFFFFF00, { 0, 75000, 0 } };
+/* Second-effect records for the plain landing and the slide. */
+SlideAuxParams lbl_800FC980 = { NULL, { 29, 10, 10, 12, 15000, 20000, -3000000, 3000000, 35000, 40000, 500, -1, 5, 10, 0, 0, 3000000, 0, 4500000, 1 } };
+SlideAuxParams lbl_800FC9D4 = { NULL, { 29, 15, 10, 20, 20000, 21000, -3000000, 3000000, 40000, 45000, 500, -1, 5, 10, 0, 1000000, 3000000, 1000000, 4500000, 1 } };
+
 extern u8 lbl_800FC0FC[][3];
 extern u8 drawStadiumRelated;
 extern struct {
@@ -35,10 +40,9 @@ extern void fn_80030D88(Vec* pos, Vec* vec, void* params, s32 count);
 void fn_8004C5F8(u8* obj, int unused, u32 colorIndex) {
     Vec dir;
     Vec pos;
-    int side;
-    SlideEffectData* d = &lbl_800FC890;
     ParticleBurstParams* burst;
     u32* aux;
+    int side;
 
     if (lbl_80366158._28 == 1) {
         return;
@@ -54,31 +58,28 @@ void fn_8004C5F8(u8* obj, int unused, u32 colorIndex) {
     case 3:
     case 7:
         if (side) {
-            aux = &d->aux[1].texture;
-            burst = &d->burst[1];
-            if (obj[0x27A] != 0) {
-                burst = &d->burst[2];
-            }
+            aux = (u32*)&lbl_800FC9D4.texture;
+            burst = obj[0x27A] != 0 ? &lbl_800FC930 : &lbl_800FC8E0;
             burst->texture = lbl_803CBD0C;
             burst->color = SLIDE_COLOR(colorIndex);
         } else {
-            aux = &d->aux[0].texture;
+            aux = (u32*)&lbl_800FC980.texture;
         }
         *aux = (u32)lbl_803CBD0C;
         if (side && obj[0x27A] != 0) {
             obj[0x27A] = 0;
             if (drawStadiumRelated != 0) {
-                getAnimRelatedCoordinates((s8)obj[0x254], 0x1E, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x1E, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 fn_80030D88(&pos, &dir, burst, 5);
             } else {
-                getAnimRelatedCoordinates((s8)obj[0x254], 0x22, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x22, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 fn_80030D88(&pos, &dir, burst, 5);
             }
         }
         if ((obj[0x276] & 0xA) == 2) {
-            getAnimRelatedCoordinates((s8)obj[0x254], 0x1E, (struct _VecXYZ*)&pos);
+            getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x1E, (struct _VecXYZ*)&pos);
             pos.y = 0.0f;
             if (side && obj[0x27A] == 0) {
                 fn_80030D88(&pos, &dir, burst, 5);
@@ -86,7 +87,7 @@ void fn_8004C5F8(u8* obj, int unused, u32 colorIndex) {
             fn_8002955C(&pos, &dir, aux);
         }
         if ((obj[0x276] & 0x14) == 4) {
-            getAnimRelatedCoordinates((s8)obj[0x254], 0x22, (struct _VecXYZ*)&pos);
+            getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x22, (struct _VecXYZ*)&pos);
             pos.y = 0.0f;
             if (side && obj[0x27A] == 0) {
                 fn_80030D88(&pos, &dir, burst, 5);
@@ -106,31 +107,33 @@ void fn_8004C5F8(u8* obj, int unused, u32 colorIndex) {
     case 11:
     case 12:
         if (!side) {
-            burst = &d->burst[0];
+            burst = &lbl_800FC890;
         } else if (obj[0x27A] != 0) {
-            burst = &d->burst[2];
+            burst = &lbl_800FC930;
         } else {
-            burst = &d->burst[1];
+            burst = &lbl_800FC8E0;
         }
         burst->texture = lbl_803CBD0C;
         burst->color = SLIDE_COLOR(colorIndex);
         if (side && obj[0x27A] != 0) {
             obj[0x27A] = 0;
             if (drawStadiumRelated != 0) {
-                getAnimRelatedCoordinates((s8)obj[0x254], 0x1E, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x1E, (struct _VecXYZ*)&pos);
+                pos.y = 0.0f;
+                fn_80030D88(&pos, &dir, burst, 5);
             } else {
-                getAnimRelatedCoordinates((s8)obj[0x254], 0x22, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x22, (struct _VecXYZ*)&pos);
+                pos.y = 0.0f;
+                fn_80030D88(&pos, &dir, burst, 5);
             }
-            pos.y = 0.0f;
-            fn_80030D88(&pos, &dir, burst, 5);
         } else {
             if ((obj[0x276] & 0xA) == 2) {
-                getAnimRelatedCoordinates((s8)obj[0x254], 0x1E, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x1E, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 fn_80030D88(&pos, &dir, burst, 5);
             }
             if ((obj[0x276] & 0x14) == 4) {
-                getAnimRelatedCoordinates((s8)obj[0x254], 0x22, (struct _VecXYZ*)&pos);
+                getAnimRelatedCoordinates(((s8*)obj)[0x254], 0x22, (struct _VecXYZ*)&pos);
                 pos.y = 0.0f;
                 fn_80030D88(&pos, &dir, burst, 5);
             }

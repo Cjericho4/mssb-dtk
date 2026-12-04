@@ -1,5 +1,7 @@
 # main/Unknown/File_0x80037054  [S1] (rope / chain / rigid-body simulation TU, hugeAnimStruct objects)
 
+Status: in progress (second pass [O2] 2026-12-04: unit 84.65 -> 96.80; 11/20 at 100; not flipped)
+
 Baseline: empty source, 0%. After [S1] (2nd session): .text 84.65%, .sdata2 86.4%; ALL 20 functions drafted, every size equal
 to the target. Uses the canonical HugeAnimStruct (include/HugeAnimStruct.h). Link ok.
 
@@ -48,3 +50,56 @@ next (all): register allocation / stack layout of the Vec locals; none were grou
   force pass; fn_80039310 is a box tipping simulation (RK4 gyroscopic, two corner probes, settles when energy <= restLimit).
   fn_80038F08 is the 3-state (copy / measure velocity / run fn_80039310) hand-bone capture machine at lbl_800F79B8+0x78.
 - All of this uses raw offsets via RF32/RU32; the object layout is in the first-session findings above.
+
+## [O2] session (2026-12-03/04): unit 84.65 -> 96.80 (report)
+
+| function | before | after | size ours/target |
+|---|---|---|---|
+| fn_8003731C | 77.78 | 100 | 1100/1100 |
+| fn_8003819C | 71.32 | 100 | 544/544 |
+| fn_800383BC | 75.43 | 100 | 92/92 |
+| fn_800385F0 | 98.02 | 100 | 448/448 |
+| fn_80038CD0 | 75.49 | 100 | 348/348 |
+| fn_80037B18 | 99.59 | 100 | 148/148 |
+| fn_80037054 | 95.93 | 99.87 | 712/712 |
+| fn_80037768 | 88.72 | 99.84 | 508/508 |
+| fn_80038B48 | 99.09 | 99.80 | 392/392 |
+| fn_80038418 | 74.42 | 99.73 | 472/472 |
+| fn_80037BAC | 73.36 | 99.39 | 1516/1520 |
+| fn_800387B0 | 91.00 | 99.28 | 920/920 |
+| fn_80037984 | 95.94 | 96.06 | 284/284 |
+| fn_80039310 | 84.16 | 90.64 | 1840/1852 |
+| fn_80038F08 | 86.21 | 86.21 (unchanged) | 1068/1032 |
+
+Behaviour fixes (the drafts did not do what the game does):
+- fn_8003731C probes two contact points (k = 1, 0; `k = 2; while (k-- != 0)`), not three; the draft's k = 2 pass
+  repeated point 0. Vec p[2] / q[2].
+- fn_800387B0's spring pass pairs node i with i - 1 for i = count-1 .. 1 (`i = count; while (--i != 0)`); the draft
+  started at node[count] (one past the end).
+- fn_80037B18 is (body, force vector): `PSMTXMultVec(invRot, force, &w)`; the draft passed the matrix and the
+  body+0xB8 vector the other way round (rep_7730 calls it with a Vec).
+
+What worked:
+- Functions put in address order (the literal pool and extab follow it): fixes .sdata2 order (86 -> 98).
+- RigidBody struct (fields at 0x00..0x150, size 0x154) and typed `RigidBody*` parameters: member addresses
+  (obj->rot, (Vec*)obj->v110) are recomputed per call like the target; `void*` + casts were CSE'd into saved regs.
+  fn_80037BAC copies into `RigidBody stBuf; RigidBody* st = &stBuf;` and its substep length is st->step (0x150),
+  two probe points are `Vec P[2]`, the reject path is the else branch.
+- Literal forms: `/ 2.0f`, `/ 4.0f` (not * 0.5f / * 0.25f) and `c*c/4 + a*a/12` order; chained stores for the inertia
+  diagonal; `if (x)` vs `!= 0.0f` picks the fcmpu operand order (both used, per site); x, y, z store order for
+  vectors with a computed y; local declaration order reproduces the stack layout (reverse of declaration).
+- fn_80039310: `half = 0.5f * (f32)sin(...)`, sin/cos of half into f32 locals before the cross product (removes a
+  double 0.5 literal); -0.1 scalings before the 3.375 division (pool order).
+- Names: fn_80037768 / fn_800385F0 parameters (length, center, radius, mass, substeps) from rep_7BF0's prototype.
+
+Tried and not kept:
+- Defining the unit .data in C (lbl_800F79A0 Vec[2] + lbl_800F79B8 capture state, both reproduced byte-exact):
+  .data matches but fn_80038F08 drops (86.21 -> 85.99) because the target reaches 79B8 as lbl_800F79A0 + 0x18 off
+  one base and ours names both; a single merged object fixes 38F08's base but breaks fn_80039A4C / fn_80038EC4
+  which name lbl_800F79B8. Left extern. The values are recorded here for later:
+  79A0 = 6 x 0.0f; 79B8 = identity Mtx, Vec 0, Vec 0, (0,-0.89597,0), (0,-0.89597,0), (0,0.89597,0),
+  (0.23933218, 0.02711064, 0.23933218), s32 0, 0x19, 0x24, 0.
+- fn_80037984: TrackActorEntry / TrackObject structs for the 0x90 table and the 0x162 bone table (no change).
+
+Remaining: fn_80038F08 (data base, see above), fn_80039310 (stack layout, an extra saved GPR), fn_80037984
+(indexed loads), register-order residues in the 99% functions.

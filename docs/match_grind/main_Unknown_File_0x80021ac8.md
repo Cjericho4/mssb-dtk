@@ -1,6 +1,6 @@
 # main/Unknown/File_0x80021ac8
 
-Status: in progress (first pass done; every function drafted)
+Status: in progress (second pass [O2] 2026-12-03: unit 85.85 -> 91.17; 13/17 at 100; not flipped)
 
 Unit: 20.84% -> 85.85%.  Sections: .text 84.6%, .bss 100% (lbl_8017E320 defined), .sdata 100% (lbl_803CB7E0 defined), .data 0% (30864 B of file-descriptor tables, not defined in C).
 
@@ -46,3 +46,43 @@ What the file is: the character / stadium / hand-item file loader on top of the 
 - Names are placeholders (all functions keep fn_ names; evidence for names: ADC = hand pose event sets via HandPoseEventSetFiles, BBC = CharacterFiles, 204C = StadiumFiles ids -> two ARAM files).
 - .data (0x800EFBE8..0x800F7478, StadiumFiles / AramCharacterFiles / CharacterFiles / CharacterHandFiles / HandPoseEventSetFiles / handItemPatterns ...) is left to asm; unit .data is 0%.
 - readability pass: constants like kind 0/2/3 (disc / ARAM-staging / ARAM) and the 0x36 / 0x1D slot counts have no enum yet; left as literals.
+
+## [O2] session (2026-12-03): unit 85.85 -> 91.17 (report)
+
+| Function | Before | After | Size ours/target |
+|---|---|---|---|
+| fn_80021ADC | 95.61 | 100 | 224/224 |
+| fn_80021BBC | 95.74 | 100 | 232/232 |
+| fn_8002244C | 78.44 | 100 | 256/256 |
+| fn_80022A24 | 85.83 | 100 | 240/240 |
+| fn_80022B14 | 98.33 | 100 | 84/84 |
+| fn_80022CB4 | 94.88 | 100 | 164/164 |
+| fn_800227E4 | 84.54 | 97.66 | 488/488 |
+| loadCharacterHandItem | 68.76 | 76.76 | 920/936 |
+| fn_8002204C | 80.75 | 80.75 (unchanged) | 1012/1024 |
+| fn_800227A0 | 98.82 | 98.82 (unchanged) | 68/68 |
+
+- fn_80021BBC: the draft read the character descriptor at AramCharacterFiles[slot + 0x1E6] (the hand-pose one);
+  the game uses slot + 0x1B0 in both the size and the transfer. Fixed (behaviour change, not a score choice).
+- ADC / BBC: the size comes through a local `MatchFileDescriptor* file = &AramCharacterFiles[slot + N]` (the
+  target does not fold N * 16 + 4 into the load offset).
+- fn_8002244C: same `file` local, and `dest = (void*)(size + (u32)dest)`.
+- fn_80022CB4: one combined early return `next == tail || (dest == NULL && callback == NULL)`.
+- fn_80022A24: `lbl_803716B8.spare = NULL` through the global (the target rematerialises the address there).
+- fn_80022B14: active pointer read into a local first.
+- fn_800227E4: global accesses (no q local, the target rematerialises after the call) and one running descriptor
+  index n across the four tables -> 96 (objdiff); perm sweep reordered locals. Not kept: the sweep's do/while for the
+  inner loop (not equivalent when a count is 0).
+  remaining: cursor / j register swap.
+- loadCharacterHandItem: rewritten over the queueHandItemLoad inline with a `u8* data = StadiumFiles` base.
+- fn_8002204C: a `data` base / global-access rewrite scored higher in objdiff (79.8) but lower in the report
+  (80.38 < 80.75), so the draft was kept.
+
+Key finding for the rest of this file (fn_8002204C, loadCharacterHandItem): the target reaches StadiumFiles,
+AramCharacterFiles (+0x150), CharacterFiles (+0x2190), CharacterHandFiles (+0x61B0), lbl_800F73B8 (+0x77D0),
+handItemPatterns (+0x783C) and handItemPatternBySlot (+0x7854) as `addi rX, r31, off` from one base register: the
+section-base addressing MWCC uses only for objects defined in the same TU (docs/matching_notes.md). Both functions
+need the unit's .data (0x800EFBE8..0x800F7478, about 30 KB of file descriptors with string pointers) defined in C
+before they can match. A struct overlay or a `u8*` base does not reproduce it (MWCC folds the offsets).
+- fn_800227A0: zero-store vs flags-load register order only; sweep found nothing.
+- readability: kind 0/2/3 and the 0x1D / 0x36 counts still have no enum.

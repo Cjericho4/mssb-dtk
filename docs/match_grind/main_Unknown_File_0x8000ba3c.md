@@ -22,6 +22,55 @@ After [S1]: .text 61.89%, extab 95.8%; all 15 functions drafted (sizes equal for
 | fn_8000EC0C | pending | 87.15 |
 | AddVec2iToQuad | pending | 56.50 (was 40.9) |
 
+## Session 2 (Opus): .text 61.89% -> 68.27%
+
+| function | before | after | ours/target size |
+|---|---|---|---|
+| fn_8000E030 | 92.77 | 100 | 676/676 |
+| fn_8000E764 | 90.91 | 100 | 88/88 |
+| fn_8000E7BC | 99.75 | 100 | 324/324 |
+| AddVec2iToQuad | 56.50 | 100 | 564/564 |
+| SetSpriteRect | 87.32 | 99.38 | 780/780 |
+| fn_8000EC0C | 87.15 | 99.39 | 784/784 |
+| fn_8000CC4C | 78.40 | 94.94 | 676/676 |
+| fn_8000DC9C | 74.09 | 76.66 | 1068/916 |
+| fn_8000D8A4 | 76.43 | 78.66 | 1168/1016 |
+| fn_8000CEF0 | 56.90 | 63.22 | 768/628 |
+| updateHUDRelatedUI | 41.52 | 49.13 | 2788/2744 |
+| updateMenuOrBackgroundUI, triggerDefaultHUDAction, fn_8000E2D4, handleUIAction | unchanged | | |
+
+What changed:
+- `#pragma opt_unroll_loops off` for the file. The target leaves constant-count loops rolled: triggerDefaultHUDAction's
+  4-colour loop and fn_8000E2D4's 257-entry clear are `mtctr` loops in the target. Variable-count loops (fn_8000D8A4 /
+  DC9C vertex fill, fn_8000CEF0 case 2) are still unrolled by 2 / 8 here and are not unrolled in the target; no pragma
+  tried (opt_unroll_instr_count, opt_vectorize_loops, opt_loop_invariants, opt_strength_reduction) stops that.
+- The .sdata2 pool is literals again (1.0f, 1280.0f, 1/1280, -1.0f, 0.0f, 256.0f, 128.0f instead of extern
+  lbl_803CC458..484). The pool now matches the target's order. SetSpriteRect / fn_8000EC0C need `x + w` with `x` a
+  0.0f local: the target adds the zero, which a literal `0.0f +` folds away.
+- Flag bytes read as bitfields (SpriteFlagByte: b80, b40): the target extracts them with extrwi/rlwinm 25,31,31.
+- SetSpriteRect / EC0C: the sprite buffer accessed through `SPRITE_RECT_BUF` (no local; the target re-materialises
+  lbl_80366188 in every branch). The quad is built x/y first, then quad[6] = quad[2] and quad[7] = quad[5].
+- fn_8000E030: `s16 angle; angle -= step;` with the angle-to-radians product in its own float, sin then cos. verts[259]
+  (the frame is 0x10 larger than 258 entries allow). center is declared before p. Same angle form in D8A4 / DC9C.
+- fn_8000E764 takes `(f32 angle, f32* out)`: the parameter copies follow the parameter order. File_0x8000a0ac's two
+  calls were updated; its object code is unchanged.
+- AddVec2iToQuad: **behaviour fix**, z is 0.0f, not 1.0f. The eight vec2i words are read into locals first, as the
+  target does; x/y are written back before the z column.
+- fn_8000CC4C: case 0 falls through into case 1's memcpy. Cases 2 and 3 take `start = offset - 4` and
+  `end = start + size` locals. The record walk is `advanceUIRecord` (separate case 2 / case 3 bodies, result
+  initialised to rec), an inline the target expands in CC4C and CEF0.
+- fn_8000CEF0: **behaviour fix**, the walk runs `remaining - 1` times (`while (--remaining != 0)`), not `remaining`.
+  Case 3 advances `val` before `idx`.
+- triggerDefaultHUDAction and the other unchanged drafts were left as they were.
+
+Left:
+- SetSpriteRect / EC0C: the target forms `base + idx*0x20` and then loads +0x20. This file folds the +0x20 into the
+  index; casts, struct views and `<< 5` did not change it.
+- D8A4 / DC9C / CEF0: unrolled variable-count loops (see above). E2D4: register order of the 3x matrix rows; the
+  zero-fill `for` loop matched the target but lowered the function score, so the do-while form stays.
+- The big three (updateHUDRelatedUI, updateMenuOrBackgroundUI, triggerDefaultHUDAction) need structural rewrites: e.g.
+  updateMenuOrBackgroundUI's keyframe search walks backwards with `lhzu -12`.
+
 ## Findings
 - fn_8000CC4C(layout, part, src, off, size) WRITES src bytes into a part's keyframe data (types 0/1 direct, 2 sparse words,
   3 block list); fn_8000CEF0(layout, element, part, frame, out) READS frame `frame` of a part into `out` (inverse).

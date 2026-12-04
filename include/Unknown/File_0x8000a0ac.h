@@ -7,6 +7,6 @@
 
 void fn_8000A0AC(void *out, f32 t, u8 *a, u8 *b);
 u32 fn_8000A3EC(Mtx dest, Mtx outBuf, u8 *c, u8 *d, void *ctx, f32 t, f32 s);
-void interpolatePointsBezier_Vec2s(void *dst, const s16 *p0, const s16 *p1, const s16 *p2, const s16 *p3, s32 mode, f32 t);
+void interpolatePointsBezier_Vec2s(void *dst, s16 *p0, s16 *p1, s16 *p2, s16 *p3, u32 mode, f32 t);
 
 #endif // !__UNKNOWN_FILE_0X8000A0AC_H_

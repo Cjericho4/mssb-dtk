@@ -78,11 +78,11 @@ BOOL isWorldPosOnScreen(Vec* pos) {
 }
 
 void fn_800528AC(fn_800528AC_parameter callback) {
-    lbl_803CBD10 = (s32)callback;
+    lbl_803CBD10 = callback;
 }
 
 void fn_800528B4(void) {
-    lbl_803CBD10 = 0;
+    lbl_803CBD10 = NULL;
 }
 
 // Projects a world position through the main camera to 640x448 screen coordinates.
@@ -94,87 +94,62 @@ void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY) {
     v.z = z;
     PSMTXMultVec(cameras[0].view, &v, &v);
     PSMTX44MultVec(cameras[0].proj, &v, &v);
-    *outX = (s16)(v.x * 320.0f + 320.0f);
-    *outY = (s16)(-v.y * 224.0f + 224.0f);
+    {
+        f32 halfWidth = 320.0f;
+        f32 halfHeight = 224.0f;
+
+        *outX = (s16)(v.x * halfWidth + halfWidth);
+        *outY = (s16)(-v.y * halfHeight + halfHeight);
+    }
 }
 
+#define CAM_LOOK(n)                                                                              \
+    do {                                                                                         \
+        if (lbl_803CBD10 != NULL) {                                                              \
+            ((fn_800528AC_parameter)lbl_803CBD10)(&cameras[n]);                                  \
+        }                                                                                        \
+        makeLookAtMatrix(cameras[n].view, &cameras[n].eye, &cameras[n].Up, &cameras[n].target); \
+    } while (0)
+
+#define CAM_PROJECT(n, slot, t, b, l, r)                                                          \
+    do {                                                                                         \
+        scale = 1.0f / cameras[n].zoom;                                                          \
+        C_MTXFrustum(cameras[n].proj, -0.175f * scale, 0.175f * scale, (t) * scale, (b) * scale, \
+                     1.0f, 512.0f);                                                              \
+        fn_800B806C(slot, -240.0f * scale, 240.0f * scale, (l) * scale, (r) * scale, -512.0f,     \
+                    -1.0f, 1280.0f);                                                             \
+    } while (0)
+
 void graphics_relatedToVsScreen(void) {
-    camera_803c639c_s* cam;
-    Mtx* view;
     f32 scale;
 
     if (scissorMode == 1) {
-        cam = &cameras[0];
-        if (lbl_803CBD10 != 0) {
-            ((fn_800528AC_parameter)lbl_803CBD10)(cam);
-        }
-        view = &cam->view;
-        makeLookAtMatrix(*view, &cam->eye, &cam->Up, &cam->target);
-
-        scale = lbl_803CC87C / cam->zoom;
-        C_MTXFrustum(cam->proj, lbl_803CC888 * scale, lbl_803CC88C * scale, lbl_803CC874 * scale,
-                     lbl_803CC890 * scale, lbl_803CC87C, lbl_803CC894);
-        fn_800B806C(0, lbl_803CC898 * scale, lbl_803CC89C * scale, lbl_803CC8A0 * scale,
-                    lbl_803CC880 * scale, lbl_803CC8A4, lbl_803CC878, lbl_803CC8A8);
-        fn_80011640(*view, *view);
-
-        scale = lbl_803CC87C / cam->zoom;
-        C_MTXFrustum(cam->proj, lbl_803CC888 * scale, lbl_803CC88C * scale, lbl_803CC874 * scale,
-                     lbl_803CC890 * scale, lbl_803CC87C, lbl_803CC894);
-        fn_800B806C(0, lbl_803CC898 * scale, lbl_803CC89C * scale, lbl_803CC8A0 * scale,
-                    lbl_803CC880 * scale, lbl_803CC8A4, lbl_803CC878, lbl_803CC8A8);
+        CAM_LOOK(0);
+        CAM_PROJECT(0, 0, 0.25f, -0.25f, -320.0f, 320.0f);
+        fn_80011640(cameras[0].view, cameras[0].view);
+        CAM_PROJECT(0, 0, 0.25f, -0.25f, -320.0f, 320.0f);
     } else if (scissorMode == 2) {
-        cam = &cameras[1];
-        if (lbl_803CBD10 != 0) {
-            ((fn_800528AC_parameter)lbl_803CBD10)(cam);
-        }
-        view = &cam->view;
-        makeLookAtMatrix(*view, &cam->eye, &cam->Up, &cam->target);
-
-        scale = lbl_803CC87C / cam->zoom;
-        C_MTXFrustum(cam->proj, lbl_803CC888 * scale, lbl_803CC88C * scale, lbl_803CC874 * scale,
-                     lbl_803CC890 * scale, lbl_803CC87C, lbl_803CC894);
-        fn_800B806C(0, lbl_803CC898 * scale, lbl_803CC89C * scale, lbl_803CC8A0 * scale,
-                    lbl_803CC880 * scale, lbl_803CC8A4, lbl_803CC878, lbl_803CC8A8);
-        fn_80011640(*view, *view);
-
-        scale = lbl_803CC87C / cam->zoom;
-        C_MTXFrustum(cam->proj, lbl_803CC888 * scale, lbl_803CC88C * scale, lbl_803CC8AC * scale,
-                     lbl_803CC8B0 * scale, lbl_803CC87C, lbl_803CC894);
-        fn_800B806C(1, lbl_803CC898 * scale, lbl_803CC89C * scale, lbl_803CC8B4 * scale,
-                    lbl_803CC8B8 * scale, lbl_803CC8A4, lbl_803CC878, lbl_803CC8A8);
-
-        cam = &cameras[0];
-        if (lbl_803CBD10 != 0) {
-            ((fn_800528AC_parameter)lbl_803CBD10)(cam);
-        }
-        view = &cam->view;
-        makeLookAtMatrix(*view, &cam->eye, &cam->Up, &cam->target);
-
-        scale = lbl_803CC87C / cam->zoom;
-        C_MTXFrustum(cam->proj, lbl_803CC888 * scale, lbl_803CC88C * scale, lbl_803CC874 * scale,
-                     lbl_803CC890 * scale, lbl_803CC87C, lbl_803CC894);
-        fn_800B806C(0, lbl_803CC898 * scale, lbl_803CC89C * scale, lbl_803CC8A0 * scale,
-                    lbl_803CC880 * scale, lbl_803CC8A4, lbl_803CC878, lbl_803CC8A8);
-        fn_80011640(*view, *view);
-
-        scale = lbl_803CC87C / cam->zoom;
-        C_MTXFrustum(cam->proj, lbl_803CC888 * scale, lbl_803CC88C * scale, lbl_803CC8BC * scale,
-                     lbl_803CC8C0 * scale, lbl_803CC87C, lbl_803CC894);
-        fn_800B806C(0, lbl_803CC898 * scale, lbl_803CC89C * scale, lbl_803CC8B4 * scale,
-                    lbl_803CC8B8 * scale, lbl_803CC8A4, lbl_803CC878, lbl_803CC8A8);
+        CAM_LOOK(1);
+        CAM_PROJECT(1, 0, 0.25f, -0.25f, -320.0f, 320.0f);
+        fn_80011640(cameras[1].view, cameras[1].view);
+        CAM_PROJECT(1, 1, 0.375f, -0.125f, -160.0f, 160.0f);
+        CAM_LOOK(0);
+        CAM_PROJECT(0, 0, 0.25f, -0.25f, -320.0f, 320.0f);
+        fn_80011640(cameras[0].view, cameras[0].view);
+        CAM_PROJECT(0, 0, 0.125f, -0.375f, -160.0f, 160.0f);
     }
 
     memcpy(&cameras[2], cameras, 0x150);
     fn_800369DC(cameras[0].zoom);
 }
 
-void fn_80052D70(void) {
+static inline void resetCameras(void) {
     int i;
+    camera_803c639c_s* cam;
 
     scissorMode = 1;
-    for (i = 0; i < 2; i++) {
-        camera_803c639c_s* cam = &cameras[i];
+    cam = cameras;
+    for (i = 0; i < 2; i++, cam++) {
         f32 inv;
 
         cam->eye.x = 0.0f;
@@ -197,63 +172,19 @@ void fn_80052D70(void) {
     lbl_803C60BC._0C = 0.0f;
     lbl_803C60BC._10 = -1.0f;
     lbl_803C60BC._14 = 1.0f;
-    lbl_803C60BC._24 = lbl_803CC8CC;
+    lbl_803C60BC._24 = -3.1415927f;
     lbl_803C60BC._28 = 0.0f;
     lbl_803C60BC._2C = 0.0f;
     lbl_803C60BC._3C = 1;
     lbl_803C60BC._3D = 0;
-    lbl_803CBD10 = 0;
+    lbl_803CBD10 = NULL;
+}
+
+void fn_80052D70(void) {
+    resetCameras();
 }
 
 void possiblyTransitionBlackScreen(void) {
-    camera_803c639c_s* cam;
-    s32 i;
-    f32 scale;
-    f32 c870 = lbl_803CC870;
-    f32 c878 = lbl_803CC878;
-    f32 c87C = lbl_803CC87C;
-    f32 c880 = lbl_803CC880;
-    f32 c888 = lbl_803CC888;
-    f32 c88C = lbl_803CC88C;
-    f32 c890 = lbl_803CC890;
-    f32 c898 = lbl_803CC898;
-    f32 c89C = lbl_803CC89C;
-    f32 c8A0 = lbl_803CC8A0;
-    f32 c874 = lbl_803CC874;
-    f32 c8C4 = lbl_803CC8C4;
-    f32 c8C8 = lbl_803CC8C8;
-
-    scissorMode = 1;
-    cam = cameras;
-    for (i = 0; i < 2; i++, cam++) {
-        cam->eye.x = c870;
-        cam->eye.y = c878;
-        cam->eye.z = c8C4;
-        cam->target.x = c870;
-        cam->target.y = c878;
-        cam->target.z = c8C8;
-        cam->Up.x = c870;
-        cam->Up.y = c87C;
-        cam->Up.z = c870;
-        cam->zoom = c87C;
-        scale = c87C / cam->zoom;
-        C_MTXFrustum(cam->proj, c888 * scale, c88C * scale, c874 * scale, c890 * scale, c87C,
-                     lbl_803CC894);
-        fn_800B806C(0, c898 * scale, c89C * scale, c8A0 * scale, c880 * scale, lbl_803CC8A4,
-                    lbl_803CC878, lbl_803CC8A8);
-    }
-
-    lbl_803C60BC._00 = c870;
-    lbl_803C60BC._04 = c878;
-    lbl_803C60BC._08 = c870;
-    lbl_803C60BC._0C = c870;
-    lbl_803C60BC._10 = c878;
-    lbl_803C60BC._14 = c87C;
-    lbl_803C60BC._24 = lbl_803CC8CC;
-    lbl_803C60BC._28 = c870;
-    lbl_803C60BC._2C = c870;
-    lbl_803C60BC._3C = 1;
-    lbl_803C60BC._3D = 0;
-    lbl_803CBD10 = 0;
+    resetCameras();
     currentDrawingItem->func = graphics_relatedToVsScreen;
 }

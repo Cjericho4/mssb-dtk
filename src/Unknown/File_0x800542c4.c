@@ -219,30 +219,29 @@ void fn_800542C4(u8 a, u8 b, MenuScene *scene) {
 }
 
 void fn_80054910(MenuScene *scene, int port) {
-    u8 *gs = (u8 *)&gameSettings;
-    s32 sel;
-    s32 other;
-    s32 valueA;
-    s32 valueB;
+    s8 sel;
+    int other;
+    s8 valueA;
+    s8 valueB;
     BOOL result;
     BOOL expected;
 
     if (STEP_IS(gameSetUpStep.stepFlags[8][port], SET_UP_STEP_PLAYING)) {
-        sel = (s8)gs[port + 0x65];
-        other = (s8)gs[port + 0x69];
+        sel = ((u8 *)&gameSettings)[port + 0x65];
+        other = (s8)((u8 *)&gameSettings)[port + 0x69];
         if (sel != 0) {
-            if (gs[0x36] == 0) {
-                valueA = gs[sel + 0x3B];
-                valueB = gs[other + 0x40];
+            if (((u8 *)&gameSettings)[0x36] == 0) {
+                valueA = ((u8 *)&gameSettings)[sel + 0x3B];
+                valueB = ((u8 *)&gameSettings)[other + 0x40];
             } else {
-                valueA = (gs + port * 4)[sel + 0x45];
-                valueB = (gs + port * 4)[other + 0x55];
+                valueA = ((u8 *)&gameSettings + port * 4)[sel + 0x45];
+                valueB = ((u8 *)&gameSettings + port * 4)[other + 0x55];
             }
         }
         result = FALSE;
         expected = FALSE;
         if (other == sel && (s8)valueA != (s8)valueB) {
-            if (gs[0x36] == 0 && sel != 0) {
+            if (((u8 *)&gameSettings)[0x36] == 0 && sel != 0) {
                 if (sel == 1) {
                     if ((s8)valueA != 0) {
                         expected = TRUE;
@@ -252,8 +251,8 @@ void fn_80054910(MenuScene *scene, int port) {
                         result = maybeCheckAndResetGrapicsElement(scene, 0x1A, 0x19) != FALSE;
                     }
                 }
-            } else if (gs[0x36] == 1) {
-                if (gs[port + 0x37] == 0) {
+            } else if (((u8 *)&gameSettings)[0x36] == 1) {
+                if (((u8 *)&gameSettings)[port + 0x37] == 0) {
                     expected = TRUE;
                     result = maybeCheckAndResetGrapicsElement(scene, sel + port * 4 + 0x33, 0) != FALSE;
                 } else {
@@ -477,11 +476,11 @@ void fn_80055374(MenuScene *scene, int port) {
 
 #pragma dont_inline on
 void fn_80055798(MenuScene *scene, int port) {
-    u8 *gs = (u8 *)&gameSettings;
+    s32 i;
 
     if (STEP_IS(gameSetUpStep.stepFlags[8][port], SET_UP_STEP_START)) {
-        if (gs[0x36] == 0) {
-            if (gs[0x3C] == 1) {
+        if (GS[0x36] == 0) {
+            if ((s8)GS[0x3C] == 1) {
                 MENU_REC(scene, 26)->playMode = UI_PLAY_FORWARD;
             } else {
                 MENU_REC(scene, 26)->frame = 30 << 16;
@@ -491,10 +490,10 @@ void fn_80055798(MenuScene *scene, int port) {
             MENU_REC(scene, 11)->playMode = UI_PLAY_FORWARD;
             MENU_REC(scene, 27)->playMode = UI_PLAY_FORWARD;
             MENU_REC(scene, 28)->playMode = UI_PLAY_FORWARD;
-            MENU_REC(scene, 0x20)->playMode = UI_PLAY_FORWARD;
-            MENU_REC(scene, 0x21)->playMode = UI_PLAY_FORWARD;
-            MENU_REC(scene, 0x22)->playMode = UI_PLAY_FORWARD;
-            if (*(u8 *)((u8 *)&g_d_GameSettings + 6) != 2 && g_d_GameSettings.GameModeSelected == 5) {
+            for (i = 0; i < 3; i++) {
+                MENU_REC(scene, i + 0x20)->playMode = UI_PLAY_FORWARD;
+            }
+            if (*(u8 *)((u8 *)&g_d_GameSettings + 6) != 2 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 MENU_REC(scene, 87)->frame = 30 << 16;
                 MENU_REC(scene, 87)->playMode = UI_PLAY_BACKWARD;
             }

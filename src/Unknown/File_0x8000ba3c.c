@@ -6,11 +6,12 @@
 #include "Unknown/File_0x800363d8.h"
 #include <math.h>
 
+#pragma opt_unroll_loops off
+
 /* The UI sprite buffer the handlers fill: updateHUDRelatedUI reads it as a
  * HUDSprite, SetSpriteRect as a SpriteRectBuf, the others as raw bytes. */
 extern u8 lbl_80366188[];
 extern u32 lbl_803CBBD8;
-extern f32 lbl_803CC458;
 
 void fn_8000A0AC(void* out, f32 t, u8* a, u8* b);
 u32 fn_8000A3EC(Mtx a, Mtx b, u8* c, u8* d, void* ctx, f32 t, f32 s);
@@ -199,7 +200,7 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
     cur = buf[buf[1][4] != 0 ? 1 : 0];
 
     if (buf[0][4] != 0) {
-        f32 t = lbl_803CC458;
+        f32 t = 1.0f;
         u32 a = *(u16*)(buf[0] + 2);
         u32 b = *(u16*)(cur + 2);
         u32 num = frameVal - (a << 16);
@@ -301,12 +302,6 @@ typedef struct HUDSprite {
 } HUDSprite; // size 0x90
 
 extern Mtx lbl_800E65D0;
-extern f32 lbl_803CC470;
-extern f32 lbl_803CC474;
-extern f32 lbl_803CC478;
-extern f32 lbl_803CC47C;
-extern f32 lbl_803CC480;
-extern f32 lbl_803CC484;
 
 void fn_8000E030(u8* sprite, Mtx a, Mtx b);
 void fn_8000E030(u8* sprite, Mtx a, Mtx b);
@@ -491,7 +486,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
 
             if (bufs[0][4] != 0) {
                 u8* rec = bufs[1][4] != 0 ? bufs[1] : bufs[0];
-                f32 t = lbl_803CC458;
+                f32 t = 1.0f;
                 u32 k0 = *(u16*)&bufs[0][2];
                 u32 diff = frameVal - (k0 << 16);
                 u32 span = ((u32)*(u16*)(rec + 2) - k0) << 16;
@@ -513,7 +508,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
 
                 if ((bufs[0][8] & 1) != 0) {
                     f32 s = scale;
-                    f32 d = -s / lbl_803CC470;
+                    f32 d = -s / 1280.0f;
 
                     memcpy(mtxC, lbl_800E65D0, sizeof(Mtx));
                     mtxC[0][0] = d;
@@ -522,10 +517,10 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                     mtxC[2][3] = s;
                     PSMTXInverse(mtxC, mtxC);
                     PSMTXConcat(mtxC, mtxA, mtxA);
-                    mtxC[0][0] = lbl_803CC474;
-                    mtxC[1][1] = lbl_803CC474;
-                    mtxC[2][2] = lbl_803CC474;
-                    mtxC[2][3] = lbl_803CC478;
+                    mtxC[0][0] = 0.00078125f;
+                    mtxC[1][1] = 0.00078125f;
+                    mtxC[2][2] = 0.00078125f;
+                    mtxC[2][3] = -1.0f;
                     PSMTXConcat(mtxC, mtxA, mtxA);
                 }
 
@@ -576,8 +571,8 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
 
             switch (bufs[0][4]) {
             case 1: {
-                f32 a = lbl_803CC47C;
-                f32 b = lbl_803CC480;
+                f32 a = 0.0f;
+                f32 b = 256.0f;
                 HUDSprite* spr = (HUDSprite*)lbl_80366188;
 
                 vtx[0] = a;
@@ -630,14 +625,14 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                     spr->w4C = *(u32*)((u8*)mtxB + 0x24);
                     spr->s50 = *(s16*)&bufs[0][0x10];
                     spr->s52 = *(s16*)&bufs[0][0x12];
-                    spr->v40 = lbl_803CC484;
+                    spr->v40 = 128.0f;
                     spr->v44 = f184;
                     spr->b54 = (u8)h188;
                     spr->b55 = b18a;
                     local18 = spr->callback(spr);
                 }
                 if (local18 != 0) {
-                    if (lbl_803CC47C == f184) {
+                    if (0.0f == f184) {
                         fn_8000E030(bufs[0], mtxA, mtxB);
                     } else {
                         fn_8000D8A4(bufs[0], mtxA, mtxB);
@@ -675,50 +670,73 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
     return retVal;
 }
 
-void fn_8000CC4C(UILayout* layout, u8* part, u8* src, u32 offset, u32 size) {
-    u8* rec = part + 4;
-    u8* idx;
-    u8* val;
-    u8* blk;
-    u32 slotWords;
-    u32 word;
-    u32 len;
-    u32 n;
-    s32 i;
-    s32 k;
+/* Steps past one keyframe record: size class 0 is the part's sub size in
+ * words, 1 the layout's slot count, 2 and 3 the record's own word count. */
+static inline u8* advanceUIRecord(u8* rec, u32 subWords, u32 slotWords) {
+    u8* next = rec;
 
+    switch (*(u16*)rec & 0x7FFF) {
+    case 0:
+        next = rec + subWords * 4;
+        break;
+    case 1:
+        next = rec + slotWords * 4;
+        break;
+    case 2:
+        next = rec + *(u16*)(rec + 6) * 4;
+        break;
+    case 3:
+        next = rec + *(u16*)(rec + 6) * 4;
+        break;
+    }
+    return next;
+}
+
+void fn_8000CC4C(UILayout* layout, u8* part, u8* src, u32 offset, u32 size) {
+    u8* blk;
+    u32 word;
+    u8* rec;
+    u8* val;
+    s32 i;
+    u8* idx;
+    u32 len;
+    s32 k;
+    u32 n;
+
+    rec = part + 4;
     for (i = 0; i < *(u16*)part; i++) {
         switch (*(u16*)rec & 0x7FFF) {
         case 0:
             if (*(u16*)(part + 2) < offset + size && *(u16*)(part + 2) - offset == 0) {
                 break;
             }
-            memcpy(rec + offset, src, size);
-            break;
         case 1:
             memcpy(rec + offset, src, size);
             break;
-        case 2:
+        case 2: {
+            u32 start = offset - 4;
+            u32 end = start + size;
+
             idx = rec;
             val = rec + (((*(u16*)(rec + 4) + 1) << 1) & ~3) + 8;
             for (k = 0; k < *(u16*)(rec + 4); k++) {
                 word = *(u16*)(idx + 8) * 4;
-                if (word >= offset - 4 + size) {
+                if (word >= end) {
                     break;
                 }
-                if (word + 4 > offset - 4) {
-                    n = word + 4 - (offset - 4);
+                if (word + 4 > start) {
+                    n = word + 4 - start;
                     if (n < 4) {
                         if (n > size) {
                             n = size;
                         }
                         memcpy(val + 4 - n, src, n);
                     } else {
-                        n = offset - 4 + size - word;
+                        n = end - word;
                         if (n < 4) {
                             memcpy(val, src + size + 4 - n, n);
                         } else {
-                            memcpy(val, src + word - (offset - 4), 4);
+                            memcpy(val, src + word - start, 4);
                         }
                     }
                 }
@@ -726,27 +744,31 @@ void fn_8000CC4C(UILayout* layout, u8* part, u8* src, u32 offset, u32 size) {
                 val += 4;
             }
             break;
-        case 3:
+        }
+        case 3: {
+            u32 start = offset - 4;
+            u32 end = start + size;
+
             idx = rec;
             blk = rec + *(u16*)(rec + 4) * 4 + 8;
             for (k = 0; k < *(u16*)(rec + 4); k++) {
                 word = *(u16*)(idx + 8);
                 len = *(u16*)(idx + 10);
-                if (word >= offset - 4 + size) {
+                if (word >= end) {
                     break;
                 }
-                if (word + len > offset - 4) {
-                    n = offset - 4 - word;
+                if (word + len > start) {
+                    n = start - word;
                     if (n < len) {
                         n = len - n;
                         if (n > size) {
                             n = size;
                         }
-                        memcpy(blk + (offset - 4 - word), src, n);
-                    } else if (offset - 4 + size < word + len) {
-                        memcpy(blk, src + word - (offset - 4), offset - 4 + size - word);
+                        memcpy(blk + (start - word), src, n);
+                    } else if (end < word + len) {
+                        memcpy(blk, src + word - start, end - word);
                     } else {
-                        memcpy(blk, src + word - (offset - 4), len);
+                        memcpy(blk, src + word - start, len);
                     }
                 }
                 blk += len;
@@ -754,7 +776,8 @@ void fn_8000CC4C(UILayout* layout, u8* part, u8* src, u32 offset, u32 size) {
             }
             break;
         }
-        rec = skipUIRecord(rec, part, layout->unk0[5]);
+        }
+        rec = advanceUIRecord(rec, (u32)*(u16*)(part + 2) >> 2, layout->unk0[5]);
     }
 }
 
@@ -768,10 +791,9 @@ u32 fn_8000CEF0(void* layoutArg, u32 elementIndex, u32 partIndex, int frame, Lay
     u8* val;
     u8* base;
     u32 slotWords;
-    u32 words;
     u8* cur;
     s32 remaining;
-    u32 n;
+    s32 n;
 
     if (partIndex >= (*(u32*)elem & 0x7FFFFFFF) - 1) {
         return 0;
@@ -783,27 +805,9 @@ u32 fn_8000CEF0(void* layoutArg, u32 elementIndex, u32 partIndex, int frame, Lay
     }
 
     cur = part + 4;
-    do {
-        rec = cur;
-        words = *(u16*)(part + 2) >> 2;
-        switch (*(u16*)rec & 0x7FFF) {
-        case 0:
-            cur = rec + words * 4;
-            break;
-        case 1:
-            cur = rec + layout->unk0[5] * 4;
-            break;
-        case 2:
-            cur = rec + *(u16*)(rec + 6) * 4;
-            break;
-        case 3:
-            cur = rec + *(u16*)(rec + 6) * 4;
-            break;
-        default:
-            cur = rec;
-            break;
-        }
-    } while (--remaining != 0);
+    while (--remaining != 0) {
+        cur = advanceUIRecord(cur, (u32)*(u16*)(part + 2) >> 2, layout->unk0[5]);
+    }
     rec = cur;
 
     slotWords = layout->unk0[5];
@@ -839,8 +843,8 @@ u32 fn_8000CEF0(void* layoutArg, u32 elementIndex, u32 partIndex, int frame, Lay
         val = rec + n * 4 + 8;
         while (n-- != 0) {
             memcpy(base + *(u16*)idx, val, *(u16*)(idx + 2));
+            val += *(u16*)(idx + 2);
             idx += 4;
-            val += *(u16*)(idx - 2);
         }
         break;
     }
@@ -974,7 +978,7 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
                     u32 nextKey = last->key;
                     u32 cur = frameVal - (curKey << 16);
                     u32 span = (nextKey - curKey) << 16;
-                    f32 t = lbl_803CC458;
+                    f32 t = 1.0f;
                     s32 hi;
                     s32 lo;
                     u32* colors = block.colors;
@@ -1039,7 +1043,7 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
                             memcpy(sprite, mtxA, 0x30);
                             *(u32*)(sprite + 0x48) = colors[0];
                             *(u32*)(sprite + 0x4c) = colors[1];
-                            *(f32*)(sprite + 0x40) = lbl_803CC484;
+                            *(f32*)(sprite + 0x40) = 128.0f;
                             *(s16*)(sprite + 0x50) = rec->x;
                             *(f32*)(sprite + 0x44) = block.extraF;
                             *(s16*)(sprite + 0x52) = rec->y;
@@ -1048,7 +1052,7 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
                             drawRet = (*(SpriteCallback*)(sprite + 0x84))(sprite);
                         }
                         if (drawRet != 0) {
-                            if (lbl_803CC47C == block.extraF) {
+                            if (0.0f == block.extraF) {
                                 fn_8000E2D4(rec, mtxA, &block);
                             } else {
                                 fn_8000DC9C(rec, mtxA, &block);
@@ -1113,6 +1117,15 @@ typedef struct SpriteRectBuf {
 } SpriteRectBuf;
 
 
+/* A flag byte read as bits (sprite +8, record flags): 0x80 and 0x40 pick the
+ * vertex order. */
+typedef struct SpriteFlagByte {
+    u8 b80 : 1;
+    u8 b40 : 1;
+    u8 b20 : 1;
+    u8 rest : 5;
+} SpriteFlagByte;
+
 static void SetVertexPos(SpriteVertex* vtx, const f32* corner) {
     vtx->pos[0] = corner[0];
     vtx->pos[1] = corner[1];
@@ -1134,15 +1147,16 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
     u32 colorB;
     f32 zOffset;
     s32 segments;
-    s32 columns;
+    u32 columns;
     s32 step;
-    s32 angle;
+    s16 angle;
     s32 j;
     s32 k;
     f32 sn;
+    f32 f;
     f32 cs;
 
-    if (sprite[0x29] & 0x80) {
+    if (((SpriteFlagByte*)(sprite + 0x29))->b80) {
         if (block[0x36] == 0) {
             return;
         }
@@ -1177,17 +1191,19 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
         }
     }
 
-    segments = block[0x36];
-    if (segments == 0) {
+    if (block[0x36] != 0) {
+        segments = block[0x36];
+    } else {
         segments = *(u16*)(block + 0x34) - 1;
     }
     step = 0x10000 / *(u16*)(block + 0x34);
     angle = 0;
     j = 1;
     do {
-        angle = (s16)(angle - step);
-        sn = sin(angle * 0.0000958738f);
-        cs = cos(angle * 0.0000958738f);
+        angle -= step;
+        f = angle * 0.0000958738f;
+        sn = sin(f);
+        cs = cos(f);
         for (k = 0; k < 2; k++) {
             p.x = cs * v[k] + 128.0f;
             p.y = sn * v[k] + 128.0f;
@@ -1206,7 +1222,7 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
         j++;
     } while (--segments != 0);
 
-    if (!(sprite[0x29] & 0x80)) {
+    if (!((SpriteFlagByte*)(sprite + 0x29))->b80) {
         arrA[*(u16*)(block + 0x34)].x = arrA[0].x;
         arrB[*(u16*)(block + 0x34)].x = arrB[0].x;
         arrA[*(u16*)(block + 0x34)].y = arrA[0].y;
@@ -1215,7 +1231,7 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
         arrB[*(u16*)(block + 0x34)].z = arrB[0].z;
     }
 
-    if (sprite[0x29] & 0x80) {
+    if (((SpriteFlagByte*)(sprite + 0x29))->b80) {
         columns = (block[0x36] + 1) * 2;
     } else {
         columns = (*(u16*)(block + 0x34) + 1) * 2;
@@ -1246,15 +1262,16 @@ void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
     u32 colorA;
     u32 colorB;
     s32 segments;
-    s32 columns;
+    u32 columns;
     s32 step;
-    s32 angle;
+    s16 angle;
     s32 j;
     s32 k;
     f32 sn;
+    f32 f;
     f32 cs;
 
-    if (((u8*)rec)[0x25] & 0x80) {
+    if (((SpriteFlagByte*)((u8*)rec + 0x25))->b80) {
         if (block[0x36] == 0) {
             return;
         }
@@ -1289,17 +1306,19 @@ void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
         }
     }
 
-    segments = block[0x36];
-    if (segments == 0) {
+    if (block[0x36] != 0) {
+        segments = block[0x36];
+    } else {
         segments = *(u16*)(block + 0x34) - 1;
     }
     step = 0x10000 / *(u16*)(block + 0x34);
     angle = 0;
     j = 1;
     do {
-        angle = (s16)(angle - step);
-        sn = sin(angle * 0.0000958738f);
-        cs = cos(angle * 0.0000958738f);
+        angle -= step;
+        f = angle * 0.0000958738f;
+        sn = sin(f);
+        cs = cos(f);
         for (k = 0; k < 2; k++) {
             p.x = cs * v[k] + 128.0f;
             p.y = sn * v[k] + 128.0f;
@@ -1318,7 +1337,7 @@ void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
         j++;
     } while (--segments != 0);
 
-    if (!(((u8*)rec)[0x25] & 0x80)) {
+    if (!((SpriteFlagByte*)((u8*)rec + 0x25))->b80) {
         arrA[*(u16*)(block + 0x34)].x = arrA[0].x;
         arrB[*(u16*)(block + 0x34)].x = arrB[0].x;
         arrA[*(u16*)(block + 0x34)].y = arrA[0].y;
@@ -1327,7 +1346,7 @@ void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
         arrB[*(u16*)(block + 0x34)].z = arrB[0].z;
     }
 
-    if (((u8*)rec)[0x25] & 0x80) {
+    if (((SpriteFlagByte*)((u8*)rec + 0x25))->b80) {
         columns = (block[0x36] + 1) * 2;
     } else {
         columns = (*(u16*)(block + 0x34) + 1) * 2;
@@ -1346,20 +1365,21 @@ void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
 }
 
 void fn_8000E030(u8* rec, Mtx mtx, Mtx blockMtx) {
-    u8* block = (u8*)blockMtx;
-    Vec p;
+    UIDrawBlock* block = (UIDrawBlock*)blockMtx;
     Vec center;
-    SpriteVertex verts[258];
+    Vec p;
+    SpriteVertex verts[259];
+    s32 j;
+    s16 angle;
+    s32 step;
     s32 segments;
     s32 count;
-    s32 step;
-    s32 angle;
-    s32 j;
     f32 sn;
+    f32 f;
     f32 cs;
 
-    if (rec[0x29] & 0x80) {
-        if (block[0x36] == 0) {
+    if (((SpriteFlagByte*)(rec + 0x29))->b80) {
+        if (block->extraB == 0) {
             return;
         }
     }
@@ -1368,40 +1388,41 @@ void fn_8000E030(u8* rec, Mtx mtx, Mtx blockMtx) {
     center.y = 128.0f;
     center.z = *(s16*)(rec + 0x1A);
     PSMTXMultVec(mtx, &center, (Vec*)&verts[0]);
+    verts[0].color = block->colors[0];
     p.x = 128.0f + center.x;
     p.y = center.y;
-    verts[0].color = *(u32*)(block + 0x20);
     p.z = *(s16*)(rec + 0x18) + *(s16*)(rec + 0x1A);
     PSMTXMultVec(mtx, &p, (Vec*)&verts[1]);
-    verts[1].color = *(u32*)(block + 0x24);
+    verts[1].color = block->colors[1];
 
-    if (block[0x36] != 0) {
-        segments = block[0x36];
+    if (block->extraB != 0) {
+        segments = block->extraB;
         count = segments + 2;
     } else {
-        count = *(u16*)(block + 0x34) + 2;
-        segments = *(u16*)(block + 0x34) - 1;
+        count = block->extraH + 2;
+        segments = block->extraH - 1;
     }
-    step = 0x10000 / *(u16*)(block + 0x34);
+    step = 0x10000 / block->extraH;
     angle = 0;
     j = 2;
     do {
-        angle = (s16)(angle - step);
-        sn = sin(angle * 0.0000958738f);
-        cs = cos(angle * 0.0000958738f);
+        angle -= step;
+        f = angle * 0.0000958738f;
+        sn = sin(f);
+        cs = cos(f);
         p.x = 128.0f * cs + center.x;
         p.y = 128.0f * sn + center.y;
         p.z = *(s16*)(rec + 0x1A);
         PSMTXMultVec(mtx, &p, (Vec*)&verts[j]);
-        verts[j].color = *(u32*)(block + 0x24);
+        verts[j].color = block->colors[1];
         j++;
     } while (--segments != 0);
 
-    if (block[0x36] == 0) {
-        verts[*(u16*)(block + 0x34) + 1].pos[0] = verts[1].pos[0];
-        verts[*(u16*)(block + 0x34) + 1].pos[1] = verts[1].pos[1];
-        verts[*(u16*)(block + 0x34) + 1].pos[2] = verts[1].pos[2];
-        verts[*(u16*)(block + 0x34) + 1].color = *(u32*)(block + 0x24);
+    if (block->extraB == 0) {
+        verts[block->extraH + 1].pos[0] = verts[1].pos[0];
+        verts[block->extraH + 1].pos[1] = verts[1].pos[1];
+        verts[block->extraH + 1].pos[2] = verts[1].pos[2];
+        verts[block->extraH + 1].color = block->colors[1];
     }
     fn_800B12DC(verts, count);
 }
@@ -1489,7 +1510,7 @@ void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
     fn_800B13C0(pts, colors, block[0x36] + 2);
 }
 
-void fn_8000E764(f32* out, f32 angle) {
+void fn_8000E764(f32 angle, f32* out) {
     out[0] = sin(angle);
     out[1] = cos(angle);
 }
@@ -1498,7 +1519,6 @@ void fn_8000E7BC(UIAnimRecord* rec, void* mtxA, void* block, u32 flagBits) {
     f32 quad[16];
     s32* vec2i = (s32*)block;
     SpriteRectBuf* buf;
-    u16 flags;
 
     quad[0] = 0.0f;
     quad[1] = 0.0f;
@@ -1518,9 +1538,8 @@ void fn_8000E7BC(UIAnimRecord* rec, void* mtxA, void* block, u32 flagBits) {
     SetVertexPos(&buf->verts[1], &quad[4]);
     SetVertexPos(&buf->verts[2], &quad[12]);
     SetVertexPos(&buf->verts[3], &quad[8]);
-    flags = ((rec->flags >> 4) & 1) | (flagBits | ((rec->kind & 0xF) == 2));
-    buf->flags = flags;
-    if (flags != 0) {
+    buf->flags = ((rec->flags >> 4) & 1) | (flagBits | ((rec->kind & 0xF) == 2));
+    if (buf->flags != 0) {
         buf->verts[1].color = vec2i[11];
         buf->verts[2].color = vec2i[10];
         buf->verts[3].color = vec2i[9];
@@ -1531,157 +1550,162 @@ void fn_8000E7BC(UIAnimRecord* rec, void* mtxA, void* block, u32 flagBits) {
     }
 }
 
+#define SPRITE_RECT_BUF ((SpriteRectBuf*)lbl_80366188)
+
 void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u16 flagBits) {
     f32 quad[16];
     u8* entry;
     u8* rect;
-    f32 sizeX;
-    f32 sizeY;
-    SpriteRectBuf* buf;
+    f32 x;
+    f32 y;
 
     entry = base + *(u16*)(sprite + 6) * 0x20;
     rect = base + *(u16*)(entry + 0x20) * 0x20 + 4;
     lbl_803CBBD8 = (u32)rect;
 
-    quad[0] = 0.0f;
-    quad[1] = 0.0f;
-    sizeX = 0.0f + (f32)*(u16*)(rect + 0xA);
-    quad[3] = 0.0f;
-    quad[4] = 0.0f;
-    quad[2] = sizeX;
-    quad[6] = sizeX;
-    sizeY = 0.0f + (f32)*(u16*)(rect + 8);
-    quad[5] = sizeY;
-    quad[7] = sizeY;
+    x = 0.0f;
+    y = 0.0f;
+    quad[0] = x;
+    quad[1] = y;
+    quad[2] = x + (f32)*(u16*)(rect + 0xA);
+    quad[3] = y;
+    quad[4] = x;
+    quad[5] = y + (f32)*(u16*)(rect + 8);
+    quad[6] = quad[2];
+    quad[7] = quad[5];
 
     AddVec2iToQuad(quad, mtx, vec2i);
 
-    buf = (SpriteRectBuf*)lbl_80366188;
-    buf->unk7e = 0;
-    buf->verts[0].color = vec2i[8];
-    buf->verts[1].color = vec2i[9];
-    buf->verts[2].color = vec2i[10];
-    buf->verts[3].color = vec2i[11];
-    if ((sprite[8] & 0x80) && (sprite[8] & 0x40)) {
-        SetVertexPos(&buf->verts[0], &quad[12]);
-        SetVertexPos(&buf->verts[1], &quad[4]);
-        SetVertexPos(&buf->verts[2], &quad[0]);
-        SetVertexPos(&buf->verts[3], &quad[8]);
-    } else if (sprite[8] & 0x80) {
-        SetVertexPos(&buf->verts[0], &quad[4]);
-        SetVertexPos(&buf->verts[1], &quad[12]);
-        SetVertexPos(&buf->verts[2], &quad[8]);
-        SetVertexPos(&buf->verts[3], &quad[0]);
-    } else if (sprite[8] & 0x40) {
-        SetVertexPos(&buf->verts[0], &quad[8]);
-        SetVertexPos(&buf->verts[1], &quad[0]);
-        SetVertexPos(&buf->verts[2], &quad[4]);
-        SetVertexPos(&buf->verts[3], &quad[12]);
+    SPRITE_RECT_BUF->unk7e = 0;
+    SPRITE_RECT_BUF->verts[0].color = vec2i[8];
+    SPRITE_RECT_BUF->verts[1].color = vec2i[9];
+    SPRITE_RECT_BUF->verts[2].color = vec2i[10];
+    SPRITE_RECT_BUF->verts[3].color = vec2i[11];
+    if (((SpriteFlagByte*)(sprite + 8))->b80 && ((SpriteFlagByte*)(sprite + 8))->b40) {
+        SetVertexPos(&SPRITE_RECT_BUF->verts[0], &quad[12]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[1], &quad[4]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[2], &quad[0]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[3], &quad[8]);
+    } else if (((SpriteFlagByte*)(sprite + 8))->b80) {
+        SetVertexPos(&SPRITE_RECT_BUF->verts[0], &quad[4]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[1], &quad[12]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[2], &quad[8]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[3], &quad[0]);
+    } else if (((SpriteFlagByte*)(sprite + 8))->b40) {
+        SetVertexPos(&SPRITE_RECT_BUF->verts[0], &quad[8]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[1], &quad[0]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[2], &quad[4]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[3], &quad[12]);
     } else {
-        SetVertexPos(&buf->verts[0], &quad[0]);
-        SetVertexPos(&buf->verts[1], &quad[8]);
-        SetVertexPos(&buf->verts[2], &quad[12]);
-        SetVertexPos(&buf->verts[3], &quad[4]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[0], &quad[0]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[1], &quad[8]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[2], &quad[12]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[3], &quad[4]);
     }
 
-    buf->verts[0].u = 0;
-    buf->verts[0].v = 0;
-    buf->verts[1].u = 0;
-    buf->verts[1].v = 0x400;
-    buf->verts[2].u = 0x400;
-    buf->verts[2].v = 0x400;
-    buf->verts[3].u = 0x400;
-    buf->verts[3].v = 0;
+    SPRITE_RECT_BUF->verts[0].u = 0;
+    SPRITE_RECT_BUF->verts[0].v = 0;
+    SPRITE_RECT_BUF->verts[1].u = 0;
+    SPRITE_RECT_BUF->verts[1].v = 0x400;
+    SPRITE_RECT_BUF->verts[2].u = 0x400;
+    SPRITE_RECT_BUF->verts[2].v = 0x400;
+    SPRITE_RECT_BUF->verts[3].u = 0x400;
+    SPRITE_RECT_BUF->verts[3].v = 0;
 
-    buf->base = base;
-    buf->flags = flagBits | ((sprite[8] >> 5) & 1);
+    SPRITE_RECT_BUF->base = base;
+    SPRITE_RECT_BUF->flags = flagBits | ((sprite[8] >> 5) & 1);
 }
 
 void fn_8000EC0C(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* blockArg, u32 flagBits) {
     u8* base = (u8*)textures;
-    s32* vec2i = (s32*)blockArg;
     f32 quad[16];
     u8* entry;
     u8* rect;
-    f32 sizeX;
-    f32 sizeY;
-    SpriteRectBuf* buf;
+    f32 x;
+    f32 y;
 
     entry = base + *(u16*)((u8*)rec + 2) * 0x20;
     rect = base + *(u16*)(entry + 0x20) * 0x20 + 4;
     lbl_803CBBD8 = (u32)rect;
 
-    quad[0] = 0.0f;
-    quad[1] = 0.0f;
-    sizeX = 0.0f + (f32)*(u16*)(rect + 0xA);
-    quad[3] = 0.0f;
-    quad[4] = 0.0f;
-    quad[2] = sizeX;
-    quad[6] = sizeX;
-    sizeY = 0.0f + (f32)*(u16*)(rect + 8);
-    quad[5] = sizeY;
-    quad[7] = sizeY;
+    x = 0.0f;
+    y = 0.0f;
+    quad[0] = x;
+    quad[1] = y;
+    quad[2] = x + (f32)*(u16*)(rect + 0xA);
+    quad[3] = y;
+    quad[4] = x;
+    quad[5] = y + (f32)*(u16*)(rect + 8);
+    quad[6] = quad[2];
+    quad[7] = quad[5];
 
-    AddVec2iToQuad(quad, (f32(*)[4])mtxA, vec2i);
+    AddVec2iToQuad(quad, (f32(*)[4])mtxA, (s32*)blockArg);
 
-    buf = (SpriteRectBuf*)lbl_80366188;
-    buf->unk7e = 0;
-    *(UIAnimRecord**)(buf->unk74 + 4) = rec;
-    buf->verts[0].color = vec2i[8];
-    buf->verts[1].color = vec2i[9];
-    buf->verts[2].color = vec2i[10];
-    buf->verts[3].color = vec2i[11];
-    if ((rec->flags & 0x80) && (rec->flags & 0x40)) {
-        SetVertexPos(&buf->verts[0], &quad[12]);
-        SetVertexPos(&buf->verts[1], &quad[4]);
-        SetVertexPos(&buf->verts[2], &quad[0]);
-        SetVertexPos(&buf->verts[3], &quad[8]);
-    } else if (rec->flags & 0x80) {
-        SetVertexPos(&buf->verts[0], &quad[4]);
-        SetVertexPos(&buf->verts[1], &quad[12]);
-        SetVertexPos(&buf->verts[2], &quad[8]);
-        SetVertexPos(&buf->verts[3], &quad[0]);
-    } else if (rec->flags & 0x40) {
-        SetVertexPos(&buf->verts[0], &quad[8]);
-        SetVertexPos(&buf->verts[1], &quad[0]);
-        SetVertexPos(&buf->verts[2], &quad[4]);
-        SetVertexPos(&buf->verts[3], &quad[12]);
+    SPRITE_RECT_BUF->unk7e = 0;
+    *(UIAnimRecord**)(SPRITE_RECT_BUF->unk74 + 4) = rec;
+    SPRITE_RECT_BUF->verts[0].color = ((s32*)blockArg)[8];
+    SPRITE_RECT_BUF->verts[1].color = ((s32*)blockArg)[9];
+    SPRITE_RECT_BUF->verts[2].color = ((s32*)blockArg)[10];
+    SPRITE_RECT_BUF->verts[3].color = ((s32*)blockArg)[11];
+    if (((SpriteFlagByte*)&rec->flags)->b80 && ((SpriteFlagByte*)&rec->flags)->b40) {
+        SetVertexPos(&SPRITE_RECT_BUF->verts[0], &quad[12]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[1], &quad[4]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[2], &quad[0]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[3], &quad[8]);
+    } else if (((SpriteFlagByte*)&rec->flags)->b80) {
+        SetVertexPos(&SPRITE_RECT_BUF->verts[0], &quad[4]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[1], &quad[12]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[2], &quad[8]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[3], &quad[0]);
+    } else if (((SpriteFlagByte*)&rec->flags)->b40) {
+        SetVertexPos(&SPRITE_RECT_BUF->verts[0], &quad[8]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[1], &quad[0]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[2], &quad[4]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[3], &quad[12]);
     } else {
-        SetVertexPos(&buf->verts[0], &quad[0]);
-        SetVertexPos(&buf->verts[1], &quad[8]);
-        SetVertexPos(&buf->verts[2], &quad[12]);
-        SetVertexPos(&buf->verts[3], &quad[4]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[0], &quad[0]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[1], &quad[8]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[2], &quad[12]);
+        SetVertexPos(&SPRITE_RECT_BUF->verts[3], &quad[4]);
     }
 
-    buf->verts[0].u = 0;
-    buf->verts[0].v = 0;
-    buf->verts[1].u = 0;
-    buf->verts[1].v = 1;
-    buf->verts[2].u = 1;
-    buf->verts[2].v = 1;
-    buf->verts[3].u = 1;
-    buf->verts[3].v = 0;
+    SPRITE_RECT_BUF->verts[0].u = 0;
+    SPRITE_RECT_BUF->verts[0].v = 0;
+    SPRITE_RECT_BUF->verts[1].u = 0;
+    SPRITE_RECT_BUF->verts[1].v = 1;
+    SPRITE_RECT_BUF->verts[2].u = 1;
+    SPRITE_RECT_BUF->verts[2].v = 1;
+    SPRITE_RECT_BUF->verts[3].u = 1;
+    SPRITE_RECT_BUF->verts[3].v = 0;
 
-    buf->base = base;
-    buf->flags = flagBits | ((rec->flags >> 4) & 1);
+    SPRITE_RECT_BUF->base = base;
+    SPRITE_RECT_BUF->flags = flagBits | ((rec->flags >> 4) & 1);
 }
 
 void AddVec2iToQuad(f32* quad, Mtx mtx, s32* vec2i) {
     Mtx m;
     f32 pts[4][4];
+    s32 v0 = vec2i[0];
+    s32 v1 = vec2i[1];
+    s32 v2 = vec2i[2];
+    s32 v3 = vec2i[3];
+    s32 v4 = vec2i[4];
+    s32 v5 = vec2i[5];
+    s32 v6 = vec2i[6];
+    s32 v7 = vec2i[7];
 
-    pts[0][0] = quad[0] + (f32)vec2i[0];
-    pts[0][1] = quad[1] + (f32)vec2i[1];
-    pts[0][2] = 1.0f;
-    pts[1][0] = quad[2] + (f32)vec2i[2];
-    pts[1][1] = quad[3] + (f32)vec2i[3];
-    pts[1][2] = 1.0f;
-    pts[2][0] = quad[4] + (f32)vec2i[4];
-    pts[2][1] = quad[5] + (f32)vec2i[5];
-    pts[2][2] = 1.0f;
-    pts[3][0] = quad[6] + (f32)vec2i[6];
-    pts[3][1] = quad[7] + (f32)vec2i[7];
-    pts[3][2] = 1.0f;
+    pts[0][0] = quad[0] + (f32)v0;
+    pts[0][1] = quad[1] + (f32)v1;
+    pts[0][2] = 0.0f;
+    pts[1][0] = quad[2] + (f32)v2;
+    pts[1][1] = quad[3] + (f32)v3;
+    pts[1][2] = 0.0f;
+    pts[2][0] = quad[4] + (f32)v4;
+    pts[2][1] = quad[5] + (f32)v5;
+    pts[2][2] = 0.0f;
+    pts[3][0] = quad[6] + (f32)v6;
+    pts[3][1] = quad[7] + (f32)v7;
+    pts[3][2] = 0.0f;
 
     PSMTXCopy(mtx, m);
     PSMTXMultVec(m, (Vec*)pts[0], (Vec*)pts[0]);
@@ -1691,14 +1715,14 @@ void AddVec2iToQuad(f32* quad, Mtx mtx, s32* vec2i) {
 
     quad[0] = pts[0][0];
     quad[1] = pts[0][1];
-    quad[2] = pts[0][2];
     quad[4] = pts[1][0];
     quad[5] = pts[1][1];
-    quad[6] = pts[1][2];
     quad[8] = pts[2][0];
     quad[9] = pts[2][1];
-    quad[10] = pts[2][2];
     quad[12] = pts[3][0];
     quad[13] = pts[3][1];
+    quad[2] = pts[0][2];
+    quad[6] = pts[1][2];
+    quad[10] = pts[2][2];
     quad[14] = pts[3][2];
 }

@@ -94,19 +94,25 @@ void fn_80040C14(void);
 void fn_80041150(u32 a, u32 b);
 void fn_8003AE64(u32 task);
 u8 fn_8003AE70(s32 which);
-#define MCARD_STATUS_FROM_PROBE(probe, status)    \
-    do {                                          \
-        if ((probe) == -1) {                      \
-            (status) = 0xF;                       \
-        } else if ((probe) >= 0) {                \
-            (status) = ((probe) < 1) ? 0x11 : -1; \
-        } else if ((probe) == -3) {               \
-            (status) = 0;                         \
-        } else if ((probe) > -3) {                \
-            (status) = 4;                         \
-        } else {                                  \
-            (status) = -1;                        \
-        }                                         \
+#define MCARD_STATUS_FROM_PROBE(probe, status) \
+    do {                                       \
+        switch (probe) {                       \
+        case 0:                                \
+            (status) = 0x11;                   \
+            break;                             \
+        case -1:                               \
+            (status) = 0xF;                    \
+            break;                             \
+        case -3:                               \
+            (status) = 0;                      \
+            break;                             \
+        case -2:                               \
+            (status) = 4;                      \
+            break;                             \
+        default:                               \
+            (status) = -1;                     \
+            break;                             \
+        }                                      \
     } while (0)
 
 void fn_8003AE64(u32 task) {
@@ -143,21 +149,31 @@ void fn_8003AECC(void) {
     u8 sSlot;
 
     probe = mcardState.chan[node->chan].probeResult;
-    if (probe == -1) {
+    switch (probe) {
+    case 0:
+        status = 0x11;
+        break;
+    case -1:
         status = 0xF;
-    } else if (probe >= 0) {
-        status = (probe < 1) ? 0x11 : -1;
-    } else if (probe == -3) {
+        break;
+    case -3:
         status = 0;
-    } else if (probe > -3) {
+        break;
+    case -2:
         status = 4;
-    } else {
+        break;
+    default:
         status = -1;
+        break;
     }
-    if (status == 4 || status == 0x11) {
+    switch (status) {
+    case 4:
+    case 0x11:
         node->flag1E = 1;
-    } else if (status == 0) {
+        break;
+    case 0:
         node->flag1D = 1;
+        break;
     }
 
     switch (node->step) {
@@ -351,21 +367,31 @@ void fn_8003B5B0(void) {
     u32 bits;
 
     probe = mcardState.chan[node->chan].probeResult;
-    if (probe == -1) {
+    switch (probe) {
+    case 0:
+        status = 0x11;
+        break;
+    case -1:
         status = 0xF;
-    } else if (probe >= 0) {
-        status = (probe < 1) ? 0x11 : -1;
-    } else if (probe == -3) {
+        break;
+    case -3:
         status = 0;
-    } else if (probe > -3) {
+        break;
+    case -2:
         status = 4;
-    } else {
+        break;
+    default:
         status = -1;
+        break;
     }
-    if (status == 4 || status == 0x11) {
+    switch (status) {
+    case 4:
+    case 0x11:
         node->flag1E = 1;
-    } else if (status == 0) {
+        break;
+    case 0:
         node->flag1D = 1;
+        break;
     }
 
     switch (node->step) {
@@ -454,7 +480,7 @@ void fn_8003B5B0(void) {
         req.attr = 4;
         req.callback = fn_80040FE0;
         bits = 0;
-        if ((node->mode1B & 7) == 7) {
+        if ((node->mode1B & 7u) == 7) {
             bits = 0xF;
         } else if (node->mode1B & 2) {
             if (node->idx20 == 3) {
@@ -546,21 +572,31 @@ void fn_8003BB90(void) {
     s32 status;
 
     probe = mcardState.chan[node->chan].probeResult;
-    if (probe == -1) {
+    switch (probe) {
+    case 0:
+        status = 0x11;
+        break;
+    case -1:
         status = 0xF;
-    } else if (probe >= 0) {
-        status = (probe < 1) ? 0x11 : -1;
-    } else if (probe == -3) {
+        break;
+    case -3:
         status = 0;
-    } else if (probe > -3) {
+        break;
+    case -2:
         status = 4;
-    } else {
+        break;
+    default:
         status = -1;
+        break;
     }
-    if (status == 4 || status == 0x11) {
+    switch (status) {
+    case 4:
+    case 0x11:
         node->flag1E = 1;
-    } else if (status == 0) {
+        break;
+    case 0:
         node->flag1D = 1;
+        break;
     }
 
     switch (node->step) {
@@ -710,21 +746,31 @@ void sceneDrawingLogic(void) {
 
     /* Map the memory-card probe result of this node's channel to a status code. */
     probe = mcardState.chan[node->chan].probeResult;
-    if (probe == -1) {
+    switch (probe) {
+    case 0:
+        status = 0x11;
+        break;
+    case -1:
         status = 0xF;
-    } else if (probe >= 0) {
-        status = (probe < 1) ? 0x11 : -1;
-    } else if (probe == -3) {
+        break;
+    case -3:
         status = 0;
-    } else if (probe > -3) {
+        break;
+    case -2:
         status = 4;
-    } else {
+        break;
+    default:
         status = -1;
+        break;
     }
-    if (status == 4 || status == 0x11) {
+    switch (status) {
+    case 4:
+    case 0x11:
         node->flag1E = 1;
-    } else if (status == 0) {
+        break;
+    case 0:
         node->flag1D = 1;
+        break;
     }
 
     switch (node->step) {
@@ -1709,10 +1755,14 @@ void fn_8003E8D8(void) {
 
     probe = mcardState.chan[node->chan].probeResult;
     MCARD_STATUS_FROM_PROBE(probe, status);
-    if (status == 4 || status == 0x11) {
+    switch (status) {
+    case 4:
+    case 0x11:
         node->flag1E = 1;
-    } else if (status == 0) {
+        break;
+    case 0:
         node->flag1D = 1;
+        break;
     }
 
     switch (node->step) {
@@ -1982,8 +2032,6 @@ void startMemoryCardCheck(void) {
     item->flag1D = 0;
     item->_21 = 0;
     ((SceneNode*)currentDrawingItem)->state = 0;
-    lbl_802D4AE0[3] = 0;
-    lbl_802D4AE0[2] = 0;
     lbl_802D4AE0[1] = 0;
     lbl_802D4AE0[0] = 0;
 }
@@ -2031,10 +2079,14 @@ void fn_8003F2B8(void) {
 
     probe = mcardState.chan[node->chan].probeResult;
     MCARD_STATUS_FROM_PROBE(probe, status);
-    if (status == 4 || status == 0x11) {
+    switch (status) {
+    case 4:
+    case 0x11:
         node->flag1E = 1;
-    } else if (status == 0) {
+        break;
+    case 0:
         node->flag1D = 1;
+        break;
     }
 
     switch (node->step) {
@@ -2572,7 +2624,7 @@ void fn_8004053C(void) {
     SceneNode* newNode;
     s32 probe;
     s32 status;
-    s32 msg = 0;
+    u8 msg = 0;
     u8 savedSlot;
     u8 saved16;
     u8 savedChan;
@@ -2580,21 +2632,31 @@ void fn_8004053C(void) {
     u8 saved1A;
 
     probe = mcardState.chan[node->chan].probeResult;
-    if (probe == -1) {
+    switch (probe) {
+    case 0:
+        status = 0x11;
+        break;
+    case -1:
         status = 0xF;
-    } else if (probe >= 0) {
-        status = (probe < 1) ? 0x11 : -1;
-    } else if (probe == -3) {
+        break;
+    case -3:
         status = 0;
-    } else if (probe > -3) {
+        break;
+    case -2:
         status = 4;
-    } else {
+        break;
+    default:
         status = -1;
+        break;
     }
-    if (status == 4 || status == 0x11) {
+    switch (status) {
+    case 4:
+    case 0x11:
         node->flag1E = 1;
-    } else if (status == 0) {
+        break;
+    case 0:
         node->flag1D = 1;
+        break;
     }
 
     switch (node->step) {
@@ -2681,10 +2743,10 @@ void fn_8004053C(void) {
     case 7:
         switch (mcardState.status) {
         case 1:
-            msg = (u8)(node->mode1A != 0 ? 0x15 : 6);
+            msg = (u8)(node->mode1A == 0 ? 6 : 0x15);
             break;
         case 2:
-            msg = (u8)(node->mode1A != 0 ? 0x14 : 5);
+            msg = (u8)(node->mode1A == 0 ? 5 : 0x14);
             break;
         case 3:
             msg = 0x42;
@@ -2806,14 +2868,20 @@ void fn_8004053C(void) {
             node->result1C = 0xD;
             break;
         case 2:
-        case 5:
-        case 9:
             node->step = 0xE;
             node->result1C = 0xA;
             break;
         case 8:
             node->step = 0xE;
             node->result1C = 7;
+            break;
+        case 5:
+            node->step = 0xE;
+            node->result1C = 0xA;
+            break;
+        case 9:
+            node->step = 0xE;
+            node->result1C = 0xA;
             break;
         case 7:
             node->step = 0;
@@ -2844,19 +2912,28 @@ void fn_80040C14(void) {
     u16 value;
 
     probe = mcardState.chan[node->chan].probeResult;
-    if (probe == -1) {
+    switch (probe) {
+    case 0:
+        status = 0x11;
+        break;
+    case -1:
         status = 0xF;
-    } else if (probe >= 0) {
-        status = (probe < 1) ? 0x11 : -1;
-    } else if (probe == -3) {
+        break;
+    case -3:
         status = 0;
-    } else if (probe > -3) {
+        break;
+    case -2:
         status = 4;
-    } else {
+        break;
+    default:
         status = -1;
+        break;
     }
-    if (status == 4 || status == 0) {
+    switch (status) {
+    case 0:
+    case 4:
         node->flag1D = 1;
+        break;
     }
 
     switch (node->step) {
@@ -2870,7 +2947,7 @@ void fn_80040C14(void) {
         req.attr = 0;
         req.callback = fn_80041074;
         bits = 0;
-        if ((node->mode1B & 7) == 7) {
+        if ((node->mode1B & 7u) == 7) {
             bits = 0xF;
         } else if (node->mode1B & 2) {
             if (node->idx20 == 3) {
@@ -2892,7 +2969,7 @@ void fn_80040C14(void) {
                 switch (mcardState.status) {
                 case 0x11:
                     bits = 0;
-                    if ((node->mode1B & 7) == 7) {
+                    if ((node->mode1B & 7u) == 7) {
                         bits = 0xF;
                     } else if (node->mode1B & 2) {
                         if (node->idx20 == 3) {

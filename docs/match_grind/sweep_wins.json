@@ -160,5 +160,239 @@
   "from": 97.074,
   "to": 97.418,
   "desc": "order fielderIndex,splash,ret,obj,i"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:gv",
+  "unit": "main/Unknown/File_0x80024d2c",
+  "function": "fn_80024DB0",
+  "from": 99.32,
+  "to": 100.0,
+  "desc": "order ctl,atRest,desc,keys,oldIdx,done"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:gv",
+  "unit": "main/Unknown/File_0x80024d2c",
+  "function": "adjustInternalPointers",
+  "from": 99.044,
+  "to": 100.0,
+  "desc": "order sub,seq,i,j,f,k"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x80024d2c",
+  "function": "fn_80024FA4",
+  "from": 90.56,
+  "to": 91.18,
+  "desc": "L13: `u32 count;` u32 -> s32"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x80024d2c",
+  "function": "fn_80024FA4",
+  "from": 91.18,
+  "to": 91.335,
+  "desc": "L32: `s32 j;` s32 -> u32"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x80024d2c",
+  "function": "fn_80024FA4",
+  "from": 91.335,
+  "to": 91.555,
+  "desc": "L14: `s32 next;` s32 -> u32"
+ },
+ {
+  "rule": "perm",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c5f8",
+  "function": "fn_8004C5F8",
+  "from": 95.233,
+  "to": 95.7,
+  "desc": "order dir,pos,burst,aux,side"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:gv",
+  "unit": "main/Unknown/File_0x8000a0ac",
+  "function": "fn_8000A0AC",
+  "from": 99.367,
+  "to": 99.62,
+  "desc": "order pts,p2,p1"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8000a0ac",
+  "function": "fn_8000A3EC",
+  "from": 96.721,
+  "to": 96.728,
+  "desc": "swap declarations `s32 i;` / `s32 k;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8000a0ac",
+  "function": "fn_8000A3EC",
+  "from": 96.728,
+  "to": 96.763,
+  "desc": "move `u8 *dd;` first"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/File_0x8000a0ac",
+  "function": "fn_8000AF1C",
+  "from": 98.171,
+  "to": 98.318,
+  "desc": "order inv,angle,sx,sy,tx,ty"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/File_0x8000a0ac",
+  "function": "fn_8000AF1C",
+  "from": 99.113,
+  "to": 99.157,
+  "desc": "swap declarations `u8 *cc;` / `u8 *dd;`"
+ },
+ {
+  "rule": "invert",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "captainSelect_processCursorMovement_getCharID",
+  "from": 83.137,
+  "to": 83.629,
+  "desc": "L124: invert if (CHAR_SELECT_BYTE(0x83 + i) < 5) / else"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "captainSelect_processCursorMovement_getCharID",
+  "from": 83.629,
+  "to": 84.11,
+  "desc": "L9: `s32 other;` s32 -> u32"
+ },
+ {
+  "rule": "perm",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "fn_8004E2EC",
+  "from": 90.299,
+  "to": 90.784,
+  "desc": "order mode,icons,anchors,i,item"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "fn_8004F964",
+  "from": 93.879,
+  "to": 94.465,
+  "desc": "reverse all declarations"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "charGrid_moveCursor",
+  "from": 85.16,
+  "to": 86.293,
+  "desc": "L9: `s32 base;` s32 -> int"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "fn_8004DB90",
+  "from": 87.463,
+  "to": 87.771,
+  "desc": "L4: `s32 frame;` s32 -> u32"
+ },
+ {
+  "rule": "invert",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "fn_8004F10C",
+  "from": 87.419,
+  "to": 87.433,
+  "desc": "L117: invert if ((CSS_CAPTAIN_RECORD(r23)->f...) / else"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "fn_8005138C",
+  "from": 88.35,
+  "to": 88.367,
+  "desc": "L4: `s32 frame;` s32 -> u32"
+ },
+ {
+  "rule": "perm",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "fn_8004F964",
+  "from": 94.465,
+  "to": 94.484,
+  "desc": "order anchors,i,icons,item,j,data"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/File_0x80021ac8",
+  "function": "fn_800227E4",
+  "from": 95.598,
+  "to": 96.049,
+  "desc": "order n,j,k,cursor"
+ },
+ {
+  "rule": "loop",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/File_0x80021ac8",
+  "function": "fn_800227E4",
+  "from": 96.049,
+  "to": 96.377,
+  "desc": "L14: for (j = 0; j < lbl_803CB7E...; ...) -> do/while"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:fs+gs+stack",
+  "unit": "main/Unknown/File_0x80037054",
+  "function": "fn_80037054",
+  "from": 99.64,
+  "to": 99.865,
+  "desc": "order b,maxSpin,a,h,mag,q,timeLeft,state"
+ },
+ {
+  "rule": "perm",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x80037054",
+  "function": "fn_800387B0",
+  "from": 91.396,
+  "to": 91.504,
+  "desc": "order n,len,prev,i,damp,spring"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800542c4",
+  "function": "fn_80054910",
+  "from": 77.839,
+  "to": 81.548,
+  "desc": "L2: `s8 other;` s8 -> int"
+ },
+ {
+  "rule": "invert",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800542c4",
+  "function": "fn_80054910",
+  "from": 81.548,
+  "to": 81.919,
+  "desc": "L13: invert if (((u8 *)&gameSettings)[0x36]...) / else"
  }
 ]
