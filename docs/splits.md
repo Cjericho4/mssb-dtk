@@ -1865,6 +1865,154 @@ tables, not their readers' statics.
   `fn_80058644` ... `fn_80058E0C`, `fn_8004A328` ... `fn_8004A9E0`: globals
   only, no evidence either way.
 
+## 2026-12-04 round 3
+
+A third pass over the 87 main-DOL functions (27,512 bytes) still in `auto_*`
+units, with the evidence rules of the two earlier rounds plus one more: a
+function that reaches three or more of a TU's objects through one base
+register shares that TU (MWCC only knows the relative layout of objects it
+defines). The cross-reference was rebuilt from the split asm: every
+function's `@ha`/`@l`/`@sda21` references, branch targets and base-register
+offsets, every object's pointers, and the owner of each address in
+`splits.txt`. Gap functions keep no C: each new unit is a `NonMatching` stub
+that links from the original asm. Every check is "build `ok`, `4 files OK`,
+every function of the previous report present with the same or a higher
+score".
+
+The base-register scan finds nothing new for the gaps: the only gap function
+with a multi-object base is `fn_800A6890`/`fn_800A77A0` on `lbl_803C6CF8`,
+which `dvdsys.c`, `movie.c` and four other units reach the same way, so it is
+one large struct, not one TU's objects.
+
+### Batch 1: four new main-DOL units
+
+| unit | sections | evidence |
+|---|---|---|
+| `Unknown/File_0x8001fe00.c` | `.text 0x8001FE00-0x80020048` (`fn_8001FE00`), `extab 0x800059D0-0x800059D8`, `extabindex 0x80007218-0x80007224`, `.sdata2 0x803CC530-0x803CC548` | its own six-literal pool, read by nothing else, sits exactly between `model.c`'s pool (ends `0x803CC530`) and the sound unit's (`0x803CC548`); `File_0x80020048` and `File_0x80020278` have no pool. It repeats `0.0f`/`1.0f` of `model.c`'s pool (2026-11-20), so `model.c` ends at `0x8001FE00`. Whether `calledWhenStartingMatch` (`File_0x80020048`, after it) is in the same TU is open: the two share only the `.bss` word `lbl_8037169C`. |
+| `Unknown/File_0x8004a328.c` | `.text 0x8004A328-0x8004ABD8` (`fn_8004A328`, `fn_8004A34C`, `fn_8004A5B8`, `fn_8004A7D0`, `fn_8004A9E0`), `extab 0x800060A0-0x800060C0`, `extabindex 0x80007C50-0x80007C80`, `.data 0x800FB5C0-0x800FB798` | `.data lbl_800FB5C0` (0x1D8, 8-aligned) is read only by `fn_8004A34C` and sits between `skyPanoramaFileDescriptor` (`0x800FB5B0`, read by `gameSettingsRelated` of `File_0x8004a1bc`) and `File_0x8004abd8`'s `.data` (`0x800FB798`). `fn_8004A34C` opens the memory-card message box on `cardCheck` (sets the state byte `+0x3E` to 1) and registers `fn_8004A5B8`, `fn_8004A7D0` and `fn_8004A9E0` as its draw callbacks; nothing else references those three. `fn_8004A328` is the box's acknowledge step: called with `cardCheck` by `fn_8003F2B8`, it tests the same `+0x3E` byte and sets it to 2. The struct protocol, not a call, ties it to the unit; it has no data of its own. |
+| `Unknown/File_0x800a7ad8.c` | `.text 0x800A7AD8-0x800A7BAC` (`fn_800A7AD8`), `extab 0x80006688-0x80006690`, `extabindex 0x8000852C-0x80008538`, `.data 0x8010F460-0x80110080`, `.sdata2 0x803CCEC8-0x803CCED0` | `fn_800A7AD8` is the only reader of `.data lbl_8010F460` (0xC00) and `lbl_80110060`, which follow `File_0x800a76bc`'s `lbl_8010F420`, and of the pool word `0x803CCEC8` (`0.0f`), between `File_0x800a1a70`'s pool and `graphic.c`'s. `graphic.c`'s pool holds `0.0f` again, so it is not `graphic.c` (as noted on 2026-10-14). Its `.bss` (`lbl_802ECFC0`, read only by it, between `initializeDVDSystem`'s `lbl_802EAF80` and `initRenderMode`'s `lbl_802ED140`) is in the right per-TU slot but cannot be claimed: dtk reports a link-order cycle through `File_0x800a6304`/`File_0x800a64e0`, which own `.bss` in the late `0x803C6xxx` block. |
+| `Unknown/File_0x800a9520.c` | `.text 0x800A9520-0x800A983C` (`fn_800A9520`, `fn_800A97D0`, `fn_800A97EC`), `extab 0x80006758-0x80006760`, `extabindex 0x80008664-0x80008670`, `.data 0x80110080-0x80110090` | `.data lbl_80110080` (0x10, 8-aligned) sits between `File_0x800a7ad8`'s `.data` and `mcard.c`'s jump tables. Its readers are these three (`PADRead`/`PADClamp`/rumble code) and `PrepFilesToBeLoaded`, whose own `.data` slot is at `0x800E8EE8`, far earlier; `graphic.c`, the jukebox and `initInputDevices` (the units between the two `.data` neighbours) do not read it. |
+
+Not included, with the reason:
+
+- `fn_800A94C4` (`PADRecalibrate` of the unplugged pads, reads only the common
+  `AtBat_ButtonInput1`) is either the jukebox's tail or this PAD unit's head;
+  nothing but the API it calls picks one. `initInputDevices`
+  (`File_0x800a983c`, `PADInit`, `Matching`) may also belong to the PAD unit and
+  is left alone.
+- `fn_800A77A0`, `fn_800A7A80`, `fn_800A7AD4` and `fn_800A7BAC` have no data of
+  their own. `fn_800A77A0` is the second DVD thread that `initializeDVDSystem`
+  and `manageFileReadingProcess` start; `fn_800A7AD4` (`blr`) fills
+  `File_0x800a76bc`'s handler table `lbl_8010F420`. A pointer to a function is
+  no proof of a shared TU, so both stay unowned.
+- `File_0x8004beb0`'s `.data` should start at `0x800FC398`, not `0x800FC488`:
+  the three 0x50-byte `ParticleBurstParams` at `0x800FC398`/`3E8`/`438` are
+  referenced only by its own pointer table `lbl_800FC488`. The unit is
+  `Matching` and declares them `extern`, so they stay unowned until its source
+  defines them. `specialBatAttachSlots` (`0x800FC388`) then sits in the slot of
+  a TU between `File_0x8004b284` and `File_0x8004beb0`; both its readers
+  (`processCharacterStateBasedOnGameMode`, `updateSpecialBatAttach`) are in that
+  window, but a named table proves nothing about which of them defines it.
+
+Result: main-DOL code in `auto_*` units 87 functions / 27,512 bytes -> 77 /
+23,696. Ten functions moved, every function keeps its score.
+
+### Batch 2: the menus REL entry, `menus/text_00000.c`
+
+`.text 0x0-0x110` of the menus REL (`fn_2_0`, `fn_2_3C`, `_epilog`, `_prolog`)
+was `auto_00_00000000_text`. It becomes `menus/text_00000.c` (`NonMatching`
+stub), with `.rodata 0x0-0x10` and `.data 0x0-0xC8`; `text_00110.c`'s `.data`
+now starts at `0xC8`.
+
+- **`.data`.** `lbl_2_data_0` (0xC0) is read only by `_prolog`, and
+  `lbl_2_data_C0` only by `_prolog` and `fn_2_3C`. The next object,
+  `rosterFileDescriptorMenus` (`0xC8`), is read only by `fn_2_554`
+  (`text_00110.c`), and is followed by `text_00110`'s two jump tables
+  (`0xD8`, `0x100`); a TU's jump tables come after its other data, so `0xC8`
+  is `text_00110`'s first object and the entry code's data ends there.
+- **`.rodata`.** `0x0-0x10` (`lbl_2_rodata_0`, unreferenced) sits before the
+  first `repHeaderData` copy (`rep_0010.c`, `0x10-0x60`). The game REL has the
+  same layout inside one unit: `game_rel_entry.c` owns `.rodata 0x0-0x60`, the
+  weak `dolsqrtf` statics followed by its header. So the menus entry code,
+  this block and `rep_0010.c`'s header are one TU, as in the game REL (and as
+  `debug/rep_0010.c`, which owns the debug REL's entry code, shows). It stays a
+  separate unit because `rep_0010.c` is `Matching` and the four functions have
+  no C; merging them is the next step once they do.
+- **Not claimed.** `.bss 0x0-0x4` (unreferenced) and `lbl_2_bss_4` (read by
+  `text_00110.c`'s `bPressOnStadSelectScreen`, `fn_2_328`, `fn_2_554`). Menus
+  `.data` units start at `4 mod 8` in many places (dtk warns about seventeen),
+  so the 8-alignment rule of the main DOL does not apply in this REL, and
+  nothing says whether the word at `0x0` is the entry TU's or `text_00110`'s.
+- **`0x13BA4-0x14574`** (the captain-select debug-menu code) stays unowned for
+  the reason given on 2026-10-21: no `.rodata` header is free for it, so it is
+  the tail of `teamselect.c` or the head of `captain_select.c`, and its only
+  data is the shared `.bss` `capSelectState`.
+
+Four functions moved; every function keeps its score.
+
+### What is left, and why (2026-12-04)
+
+77 main-DOL functions (23,696 bytes) and the six menus functions at
+`0x13BA4` stay in `auto_*` units. None of the main-DOL ones reads an
+anonymous literal, a `.rodata` object or a `.data`/`.sdata` object of its
+own; what they touch is common `.bss` (`hugeAnimStruct`, `g_TeamManagement`,
+`cardCheck`, `lbl_803C6CF8`, ...) or named globals, which say nothing about
+TU membership. One more test came up empty: with `-inline auto` (not
+deferred), MWCC inlines a small leaf into later callers in its own TU, and
+no established game unit `bl`s an earlier leaf of 0x40 bytes or less (the
+hits are `File_0x800a1a70`, built with another compiler, and asm units), but
+no gap function is such a leaf with a later caller next to it. Per range:
+
+- `fn_80011000` ... `fn_80011358`, `fn_80023D4C` ... `fn_80023F0C`,
+  `fn_80048820`/`fn_80048BEC`, `fn_80049D3C`, `fn_8004A0FC`, `fn_80052188`,
+  `fn_80052634`, `fn_80057CAC`, `fn_80058644` ... `fn_80058E0C`,
+  `fn_80062948`, `fn_80062F38`/`fn_80063010`, `fn_80064534`,
+  `fn_8006C0D0`, `fn_8006C398`, `fn_8006C488`, `fn_8006CEBC`/`fn_8006CF6C`,
+  `fn_800BD478`, `fn_800C07BC`, `fn_8000B9C8`, `fn_80036C88`,
+  `fn_80020218`/`fn_8002024C`, `fn_80021188`/`fn_800211BC`,
+  `fn_80021AA0`/`fn_80021AC0`/`fn_80021AC4`: no data of their own; callers
+  only. `fn_80064534` reads four unowned `.data` objects
+  (`lbl_800E869C`, `lbl_800E88C4`, `lbl_800E8A2C`, `lbl_800E8A68`), but they
+  sit in the first `.data` block, before `File_0x800096dc`'s, so they belong
+  to a TU linked before `0x800096DC` and are `extern` here.
+- `0x80040FE0-0x8004207C`: `.sbss lbl_803CBCC0`, read only by the
+  counter getter/setter `fn_8004157C`/`fn_800415A0`, is theirs and comes right
+  after `File_0x8003ae64`'s `.sbss`, but that fits both "tail of
+  `File_0x8003ae64`" and "a TU of its own". `fn_8004153C` writes the three
+  `.sbss` words at `0x803CBC48`, whose slot is far earlier (after the sound
+  unit's), so they are globals of another TU.
+- `fn_80063718`, `fn_800637BC`, `fn_800637D4`, `fn_800637DC`, `fn_800638B4`,
+  `fn_800638CC`: `.sdata lbl_803CB890`, read only by `fn_80063718`, sits after
+  `File_0x8006295c`'s `.sdata` (`menuMusicStartVolume` and the byte after it,
+  which that `Matching` unit does not claim) and before `File_0x800639bc`'s,
+  which fits this gap or the tail of `File_0x80063028`. The worker/wrapper
+  pairs (`fn_80062F38`/`fn_80063010`, `fn_80063718`/`fn_800637BC`,
+  `fn_800637DC`/`fn_800638B4`) share a template, not data.
+- `fn_8004B6EC`, `fn_8004B7B4`, `updateSpecialBatAttach`,
+  `initSpecialHandBones`: see batch 1 (`specialBatAttachSlots`).
+- `fn_800531D0`, `fn_80053810`, `fn_80053FE8`: `lbl_800FEB30` (read only by
+  `fn_80053FE8`) and `lbl_800FEF70` (shared with the menus REL and four other
+  units) are both addressed by their own symbols, so the base-register rule
+  does not apply; head of `File_0x800542c4` or tail of `File_0x8005268c`, as on
+  2026-11-21.
+- `fn_80069A68`, `fn_80069AD4`, `fn_80069B08`: `File_0x80069b68`'s own `.data`
+  object `lbl_801093B8` (reached off that unit's `lbl_80109250` base by
+  `fn_8006BE00`) holds a pointer to `fn_80069A68`, and `fn_80069B68` calls
+  `fn_80069B08`, which calls `fn_80069AD4`. Taking them would also take
+  `endDemo` (`File_0x80069a98`, `Matching`) between them, and a function
+  pointer or a call proves no shared TU, so they stay out.
+- `fn_800A6870`, `fn_800A6890`, `fn_800A68D4`, `fn_800A750C`,
+  `fn_800A77A0`, `fn_800A7A80`, `fn_800A7AD4`, `fn_800A7BAC`, `fn_800A84C4`,
+  `fn_800A94C4`: only the shared `lbl_803C6CF8`/`lbl_803C7420` structs and
+  `AtBat_ButtonInput1`; see batch 1.
+- `fn_80023AA4`: it and `initActorArray` each fill one of `objinit.c`'s two
+  `.bss` pools (`0x8017EB40`, `0x8017EBB0`) that `objinit.c`'s
+  `fn_800238E0`/`characterAndBallDisplayRelated` allocate from, and
+  `actorSize` (written by `initActorArray`) is packed with `objinit.c`'s
+  `.sbss` word `0x803CBC58` (read only by `fn_800238E0`). Strong hints that
+  `0x80022DAC-0x80023B90` is one TU, but each object is also reachable as a
+  global, and `File_0x80023b04` is `Matching`.
+
 ## The options / settings gap in the menus REL (2026-10-21)
 
 `.text` `0x194BC-0x1A4C8` (13 functions, `auto_00_000194BC_text`) sat between
