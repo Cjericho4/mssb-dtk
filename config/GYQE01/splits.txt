@@ -1321,13 +1321,13 @@ Unknown/File_0x800a76bc.c:
 	extab       start:0x80006670 end:0x80006678
 	extabindex  start:0x80008508 end:0x80008514
 	.text       start:0x800A76BC end:0x800A77A0
-	.data       start:0x8010F420 end:0x8010F460
+	.data       start:0x8010F420 end:0x8010F454
 
 Unknown/File_0x800a7ad8.c:
 	extab       start:0x80006688 end:0x80006690
 	extabindex  start:0x8000852C end:0x80008538
 	.text       start:0x800A7AD8 end:0x800A7BAC
-	.data       start:0x8010F460 end:0x80110080
+	.data       start:0x8010F460 end:0x80110080 align:32
 	.sdata2     start:0x803CCEC8 end:0x803CCED0
 
 Unknown/graphic.c:
