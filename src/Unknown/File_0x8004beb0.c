@@ -44,18 +44,15 @@ void fn_8004BEB0(u8* obj, f32 frame) {
     if (lbl_80366158._28 == 1) {
         return;
     }
-    character = (s8)obj[0x252];
-    if (frame < (f32)lbl_800FBCA8[character]) {
-        return;
-    }
-    if (frame > (f32)lbl_800FBD14[character]) {
+    character = ((s8*)obj)[0x252];
+    if (frame < (f32)lbl_800FBCA8[character] || frame > (f32)lbl_800FBD14[character]) {
         return;
     }
     offset.x = (f32)lbl_800FC494.offset[character].x / 100000.0f;
-    entry = &lbl_800FC494.offset[(s8)obj[0x252]];
+    entry = &lbl_800FC494.offset[((s8*)obj)[0x252]];
     offset.y = (f32)entry->y / 100000.0f;
     offset.z = (f32)entry->z / 100000.0f;
-    getAnimationCollisionOffset((s8)obj[0x254], 4, &offset);
+    getAnimationCollisionOffset(((s8*)obj)[0x254], 4, &offset);
     ctrl.type = 0;
     CTRLSetRotation(&ctrl, *(f32*)(obj + 0x40), *(f32*)(obj + 0x44), *(f32*)(obj + 0x48));
     CTRLBuildMatrix(&ctrl, m);
