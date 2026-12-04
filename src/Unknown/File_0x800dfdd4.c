@@ -150,10 +150,9 @@ extern u8 lbl_80328DA0[];
 #define READ_BIT(r, out)                  \
     do {                                  \
         u8 _bit;                          \
-        int _one = 1;                     \
         FILL_BYTE(r)                      \
         _bit = (r)->cur & (r)->mask;      \
-        (r)->mask = (r)->mask >> _one;    \
+        (r)->mask >>= 1;                  \
         (out) = (_bit != 0);              \
     } while (0)
 
@@ -836,7 +835,6 @@ void fn_800E2898(HVQM4Work* w, u8* dst, s32 stride, HVQM4BlockCtx* ctx) {
     } else if (ctx->mode == 8) {
         u8 fill = ctx->base;
         u8* row = dst + stride;
-        u8* row2;
 
         dst[3] = fill;
         dst[2] = fill;
@@ -846,16 +844,16 @@ void fn_800E2898(HVQM4Work* w, u8* dst, s32 stride, HVQM4BlockCtx* ctx) {
         row[2] = fill;
         row[1] = fill;
         row[0] = fill;
-        row2 = row + stride;
-        row2[3] = fill;
-        row2[2] = fill;
-        row2[1] = fill;
-        row2[0] = fill;
-        row2 += stride;
-        row2[3] = fill;
-        row2[2] = fill;
-        row2[1] = fill;
-        row2[0] = fill;
+        row += stride;
+        row[3] = fill;
+        row[2] = fill;
+        row[1] = fill;
+        row[0] = fill;
+        row += stride;
+        row[3] = fill;
+        row[2] = fill;
+        row[1] = fill;
+        row[0] = fill;
         ctx->last = fill;
     } else {
         fn_800E2580(w, dst, stride, ctx->base, ctx->mode, ctx->k);
@@ -873,8 +871,7 @@ void fn_800E29DC(HVQM4Work* w, u8* dst, s32 stride, HVQM4BlockCtx* ctx, s32 coun
     ctx->last = *ctx->code;
     while (n > 0) {
         *(u16*)&ctx->base = *(u16*)&ctx->nextBase;
-        ctx->code += 2;
-        *(u16*)&ctx->nextBase = *(u16*)ctx->code;
+        *(u16*)&ctx->nextBase = *(u16*)(ctx->code += 2);
         fn_800E2898(w, dst, stride, ctx);
         dst += 4;
         n--;
@@ -1420,10 +1417,15 @@ void fn_800E4AE8(HVQM4Seq* seq, u8* header) {
 
 // HVQM4BuffSize: bytes of work buffer the sequence needs.
 u32 fn_800E4B1C(HVQM4Seq* seq) {
-    s32 w4 = seq->width / 4;
-    s32 h4 = seq->height / 4;
-    s32 cw = (seq->hSampling == 2) ? w4 / 2 : w4;
-    s32 ch = (seq->vSampling == 2) ? h4 / 2 : h4;
+    s32 w4;
+    s32 h4;
+    s32 cw;
+    s32 ch;
+
+    w4 = seq->width / 4;
+    cw = (seq->hSampling == 2) ? w4 >> 1 : w4;
+    h4 = seq->height / 4;
+    ch = (seq->vSampling == 2) ? h4 >> 1 : h4;
 
     return (((w4 + 2) * (h4 + 2) + (cw + 2) * (ch + 2) * 2) * 2) + 0x3CD0;
 }
@@ -1438,31 +1440,20 @@ void fn_800E4B90(HVQM4Seq* seq, HVQM4Work* buf) {
     fn_800E07E8(seq, 0, 1, 1);
     fn_800E07E8(seq, 1, seq->hSampling, seq->vSampling);
     fn_800E07E8(seq, 2, seq->hSampling, seq->vSampling);
-    buf->landscape = seq->width >= seq->height;
-    if (buf->landscape) {
+    if ((buf->landscape = seq->width >= seq->height) != 0) {
         buf->blockW = 0x46;
         buf->blockH = 0x26;
     } else {
         buf->blockW = 0x26;
         buf->blockH = 0x46;
     }
-    buf->reader[0].tree = &buf->trees[0];
-    buf->reader[1].tree = &buf->trees[0];
-    buf->reader[2].tree = &buf->trees[0];
-    buf->reader[3].tree = &buf->trees[1];
-    buf->reader[4].tree = &buf->trees[1];
-    buf->reader[5].tree = &buf->trees[1];
-    buf->reader[6].tree = &buf->trees[2];
-    buf->reader[7].tree = &buf->trees[2];
-    buf->reader[8].tree = &buf->trees[2];
-    buf->reader[9].tree = &buf->trees[3];
-    buf->reader[10].tree = &buf->trees[3];
-    buf->reader[11].tree = &buf->trees[1];
-    buf->reader[12].tree = &buf->trees[1];
-    buf->mvReader[0].tree = &buf->trees[4];
-    buf->mvReader[1].tree = &buf->trees[4];
-    buf->tagReader[0].tree = &buf->trees[5];
-    buf->tagReader[1].tree = &buf->trees[5];
+    buf->reader[9].tree = buf->reader[10].tree = &buf->trees[3];
+    buf->reader[11].tree = buf->reader[12].tree = &buf->trees[1];
+    buf->reader[0].tree = buf->reader[1].tree = buf->reader[2].tree = &buf->trees[0];
+    buf->reader[3].tree = buf->reader[4].tree = buf->reader[5].tree = &buf->trees[1];
+    buf->reader[6].tree = buf->reader[7].tree = buf->reader[8].tree = &buf->trees[2];
+    buf->mvReader[0].tree = buf->mvReader[1].tree = &buf->trees[4];
+    buf->tagReader[0].tree = buf->tagReader[1].tree = &buf->trees[5];
 
     p = (u8*)buf + sizeof(HVQM4Work);
     for (i = 0; i < 3; i++) {

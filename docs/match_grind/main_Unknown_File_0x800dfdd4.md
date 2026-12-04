@@ -61,6 +61,16 @@ are proposals from that shape and the movie.c call pattern -- not verified again
 - [S2] functions put in address order (fn_800E40E4 before fn_800E423C; fn_800E46D4 before the API entry points; fn_800E4B90 / fn_800E4FF4 before fn_800E591C); the report is unchanged by the move.
 - readability pass: done for the 100% rows (nothing to replace: no enums for these values); the structs HVQM4Seq / Work / Plane / Reader / Stream / Tree / BlockCtx / PlaneCursor / AudioState document the layouts.
 
+- [S2 Opus] compiler GC/1.2.5n -> GC/1.2.5: the plain 1.2.5 epilogue (`mtlr` before `addi r1`) is what the target has
+  (fn_800E4B90 97.3 -> 100, fn_800E0904 -> 99.8); GC/1.0 / 1.1 score the same, 1.1p1 is worse, 1.3.x does not build the file.
+- [S2] READ_BIT is `cur & mask` then `mask >>= 1` (no `_one` local): the li/sraw idiom comes from the compiler for the
+  plain shift. Lifted fn_800E0904, 0CC8 (100), 0D60, 33AC, 1708, 1BB4, 46D4.
+- [S2] fn_800E29DC: `*(u16*)(ctx->code += 2)` (the old compiler reuses the stored value instead of reloading);
+  fn_800E2898: one `row` pointer stepped by stride; fn_800E4B1C: each quarter size computed next to its sampling test,
+  `>> 1` for the half (non-negative); fn_800E4B90: `if ((buf->landscape = ...) != 0)` and chained reader tree
+  assignments in the target's store order.
+- [S2] fn_800E0904: the target frame is 8 bytes larger (0x30 vs 0x28); leaf-computation rewrites did not reproduce it.
+
 ## Open questions
 - Proposed names (not applied; symbols.txt untouched): fn_800E4AC8 HVQM4InitDecoder, fn_800E4AE8 HVQM4InitSeqObj, fn_800E4B1C HVQM4BuffSize, fn_800E4B90 HVQM4SetBuffer, fn_800E4FF4 HVQM4DecodeIpic, fn_800E591C HVQM4DecodePpic, fn_800E5940 HVQM4DecodeBpic, fn_800DFDD4 an IMA ADPCM audio decoder.
 - movie.h declares fn_800DFDD4 as (void*, void*, u8, u32, u32, void*); ours is (u8*, s16*, u8, u32, u32, HVQM4AudioState*), compatible at the ABI level.
