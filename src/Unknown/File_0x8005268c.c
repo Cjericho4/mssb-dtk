@@ -13,6 +13,12 @@
 #include "Dolphin/stl.h"
 #include "Unknown/File_0x800b0a14.h"
 
+int scissorMode = 1;
+
+/* .sbss is laid out in reverse declaration order. */
+int currentMode;
+void* lbl_803CBD10;
+
 u32 returnsCurrentMode(void) {
     return currentMode;
 }
