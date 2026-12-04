@@ -6,6 +6,12 @@ mw_comment_version: 8
 symbols: config/GYQE01/symbols.txt
 splits: config/GYQE01/splits.txt
 
+# The text engine's display lists (text/text.c) start with a GX draw opcode
+# and vertex count that read as pointers into .text/.init.
+block_relocations:
+- source: 0x800ECF40
+  end: 0x800EE5E0
+
 modules:
 - object: orig/GYQE01/files/game.rel
   hash: 24a9d049c5620aa1dbc76aad7d3ed89ac06e01ac
