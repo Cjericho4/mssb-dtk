@@ -102,6 +102,15 @@ are proposals from that shape and the movie.c call pattern -- not verified again
     the target is a strength-reduced unrolled loop (row 1's s0 is a copy of row 0's s1), which makes one fewer live
     register; here the xy case needs r31 and a stack frame.
 
+- [S2] fn_800E2580 / fn_800E3E3C: the mode-6 raw copies are written out row by row (row pointer = dst + stride, then
+  += stride); fn_800E2580's weighted path steps dst itself. 62.6 -> 98.4 / 55.5 -> 81.
+- [S2] fn_800E3860: mean is one summed expression; the diff / min / max pass is unrolled with
+  `if ((diff[n] = pred[n] - mean) < min)` (declare max before min for the target's registers); shift and the escape
+  bounds are loaded into locals before the decode loops; the reciprocal is `((s32*)(tbl + 0x240))[max - min]`
+  (= lbl_80328FA0[0x10 + ...]); `dc + contrast * diff + acc` and the final store loop walks rows. 45 -> 92.9.
+- [S2] fn_800E10B4: rows / cols / run / pred are ints (lhz + cmpwi in the target), stride * 2 hoisted per plane. 60 -> 70.
+- [S2] fn_800E32E8: scale hoisted, src = ref + (x >> ...) + (y >> ...) * width. 60 -> 71.
+
 ## Open questions
 - Split proposal (not applied): add `.bss start:0x80328DA0 end:0x803297E0` to Unknown/File_0x800dfdd4.c (lbl_80328DA0
   clamp table 0x200 + lbl_80328FA0 reciprocal tables 0x840), then define both in C.

@@ -1189,58 +1189,143 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, s32 base
     u8* tbl = lbl_80328DA0;
     s32 weighted;
     s32 mean;
-    s32 min;
     s32 max;
+    s32 min;
     s32 dc;
     s32 contrast;
-    s32 i;
+    u8 shift;
+    u32 i;
 
     weighted = fn_800E2310(w, acc, count - 1, base, blockStride, k);
     fn_800E2C18(pred, 4, ref, stride, xFrac, yFrac);
-    mean = 0;
-    for (i = 0; i < 16; i++) {
-        mean += pred[i];
+    mean = (pred[0] + pred[1] + pred[2] + pred[3] + pred[4] + pred[5] + pred[6] + pred[7] + pred[8] + pred[9] +
+            pred[10] + pred[11] + pred[12] + pred[13] + pred[14] + pred[15] + 8) >> 4;
+    min = max = diff[0] = pred[0] - mean;
+    if ((diff[1] = pred[1] - mean) < min) {
+        min = diff[1];
     }
-    mean = (mean + 8) >> 4;
-    for (i = 0; i < 16; i++) {
-        diff[i] = pred[i] - mean;
+    if (diff[1] > max) {
+        max = diff[1];
     }
-    min = diff[0];
-    max = diff[0];
-    for (i = 1; i < 16; i++) {
-        if (diff[i] < min) {
-            min = diff[i];
-        }
-        if (diff[i] > max) {
-            max = diff[i];
-        }
+    if ((diff[2] = pred[2] - mean) < min) {
+        min = diff[2];
+    }
+    if (diff[2] > max) {
+        max = diff[2];
+    }
+    if ((diff[3] = pred[3] - mean) < min) {
+        min = diff[3];
+    }
+    if (diff[3] > max) {
+        max = diff[3];
+    }
+    if ((diff[4] = pred[4] - mean) < min) {
+        min = diff[4];
+    }
+    if (diff[4] > max) {
+        max = diff[4];
+    }
+    if ((diff[5] = pred[5] - mean) < min) {
+        min = diff[5];
+    }
+    if (diff[5] > max) {
+        max = diff[5];
+    }
+    if ((diff[6] = pred[6] - mean) < min) {
+        min = diff[6];
+    }
+    if (diff[6] > max) {
+        max = diff[6];
+    }
+    if ((diff[7] = pred[7] - mean) < min) {
+        min = diff[7];
+    }
+    if (diff[7] > max) {
+        max = diff[7];
+    }
+    if ((diff[8] = pred[8] - mean) < min) {
+        min = diff[8];
+    }
+    if (diff[8] > max) {
+        max = diff[8];
+    }
+    if ((diff[9] = pred[9] - mean) < min) {
+        min = diff[9];
+    }
+    if (diff[9] > max) {
+        max = diff[9];
+    }
+    if ((diff[10] = pred[10] - mean) < min) {
+        min = diff[10];
+    }
+    if (diff[10] > max) {
+        max = diff[10];
+    }
+    if ((diff[11] = pred[11] - mean) < min) {
+        min = diff[11];
+    }
+    if (diff[11] > max) {
+        max = diff[11];
+    }
+    if ((diff[12] = pred[12] - mean) < min) {
+        min = diff[12];
+    }
+    if (diff[12] > max) {
+        max = diff[12];
+    }
+    if ((diff[13] = pred[13] - mean) < min) {
+        min = diff[13];
+    }
+    if (diff[13] > max) {
+        max = diff[13];
+    }
+    if ((diff[14] = pred[14] - mean) < min) {
+        min = diff[14];
+    }
+    if (diff[14] > max) {
+        max = diff[14];
+    }
+    if ((diff[15] = pred[15] - mean) < min) {
+        min = diff[15];
+    }
+    if (diff[15] > max) {
+        max = diff[15];
     }
     reader = &w->reader[k];
+    shift = w->shift;
     {
+        s16 lo = w->escapeLow;
+        s16 hi = w->escapeHigh;
         s16 v;
         s32 sum = 0;
 
         do {
             v = fn_800E0CC8(reader);
             sum += v;
-        } while (w->escapeHigh >= v || v >= w->escapeLow);
-        dc = ((sum >> w->shift2) << w->shift) - weighted;
+        } while (hi >= v || v >= lo);
+        dc = ((sum >> w->shift2) << shift) - weighted;
     }
     {
+        s16 lo = w->escapeLow;
+        s16 hi = w->escapeHigh;
         s16 v;
         s32 sum = 0;
 
         do {
             v = fn_800E0CC8(reader);
             sum += v;
-        } while (w->escapeHigh >= v || v >= w->escapeLow);
-        contrast = *(s32*)(tbl + 0x240 + (max - min) * 4) * (sum >> w->shift2);
+        } while (hi >= v || v >= lo);
+        contrast = ((s32*)(tbl + 0x240))[max - min] * (sum >> w->shift2);
     }
     for (i = 0; i < 16; i++) {
-        acc[i] = dc + acc[i] + contrast * diff[i];
+        acc[i] = dc + contrast * diff[i] + acc[i];
     }
-    for (i = 0; i < 16; i++) {
-        dst[(i >> 2) * stride + (i & 3)] = tbl[pred[i] + (acc[i] >> w->shift) + 0x80];
+    for (i = 0; i < 16; i += 4) {
+        dst[0] = tbl[pred[i] + (acc[i] >> shift) + 0x80];
+        dst[1] = tbl[pred[i + 1] + (acc[i + 1] >> shift) + 0x80];
+        dst[2] = tbl[pred[i + 2] + (acc[i + 2] >> shift) + 0x80];
+        dst[3] = tbl[pred[i + 3] + (acc[i + 3] >> shift) + 0x80];
+        dst += stride;
     }
 }
 
@@ -1256,25 +1341,39 @@ void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
         HVQM4Plane* plane = &w->plane[i];
         u16* index = &plane->_10;
         s32* offset = &plane->_18;
-        u8* src = cursor->ref + (y >> (plane->vShift + 1)) * plane->width + (x >> (plane->hShift + 1));
+        u8* src = cursor->ref + (x >> (plane->hShift + 1)) + (y >> (plane->vShift + 1)) * plane->width;
+        u8 scale = plane->scale;
         u8** stream = &w->stream[i].ptr;
         s32 j;
 
-        for (j = 0; j < plane->scale; j++) {
+        for (j = 0; j < scale; j++) {
             s32 idx = *index++;
             s32 off = *offset++;
             u8* dst = cursor->dstBuf + off;
-            s32 mode = cursor->data[idx * 2 + 1] & 0xF;
+            u8 mode = cursor->data[idx * 2 + 1] & 0xF;
 
             if (mode == 6) {
-                s32 r;
-                s32 c;
+                u8* row;
 
-                for (r = 0; r < 4; r++) {
-                    for (c = 0; c < 4; c++) {
-                        dst[r * plane->width + c] = *(*stream)++;
-                    }
-                }
+                dst[0] = *(*stream)++;
+                dst[1] = *(*stream)++;
+                dst[2] = *(*stream)++;
+                dst[3] = *(*stream)++;
+                row = dst + plane->width;
+                row[0] = *(*stream)++;
+                row[1] = *(*stream)++;
+                row[2] = *(*stream)++;
+                row[3] = *(*stream)++;
+                row += plane->width;
+                row[0] = *(*stream)++;
+                row[1] = *(*stream)++;
+                row[2] = *(*stream)++;
+                row[3] = *(*stream)++;
+                row += plane->width;
+                row[0] = *(*stream)++;
+                row[1] = *(*stream)++;
+                row[2] = *(*stream)++;
+                row[3] = *(*stream)++;
             } else if (mode == 0) {
                 fn_800E2C18(dst, plane->width, src + off, plane->width, xFrac, yFrac);
             } else {
