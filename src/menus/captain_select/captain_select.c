@@ -54,7 +54,7 @@ extern float lbl_2_data_20F8[];
 extern s8 charSelectStruct[0x94];
 extern u8 superstarUnlocked[0x130];
 extern u8 challengeCaptainCharIDArray[0xC];
-extern u8 mapCaptainCursorPositionToCharID[0x350];
+extern u8 mapCaptainCursorPositionToCharID[12];
 
 int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16 processedInput);
 int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHeldInput, u16 newInput, u16 processedInput);

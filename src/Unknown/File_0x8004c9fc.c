@@ -31,22 +31,344 @@
 
 extern Unk803C5F74 lbl_803C5F74;
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_800FCA60[];
-extern u8 lbl_800FE924[];
-extern u8 lbl_800FE5C8[];
 extern u8 superstarUnlocked[];
-extern u8 lbl_800FDE60[CHAR_SELECT_GRID_SLOTS];
 extern u8 lbl_800E854C[12];
-extern s32 lbl_803CB874;
-extern s32 lbl_803CB878;
-extern u16 lbl_800FEAAC[][3];
-extern u16 lbl_803CB870[2];
 s32 fn_80036214(void *scene, s32 a, s32 b, s32 c);
 extern u8 lbl_80366158[0x30];
-extern u8 challengeCaptainCharIDArray[0xC];
-extern u8 variantCharIDs[0x170];
-extern u8 mapCaptainCursorPositionToCharID[0x350];
-extern u8 characterIconsOnCSS[0x744];
+
+UIRecordDescriptor lbl_800FCA60[160] = {
+    { 0, 6, { 0 }, 0xFFFFFFFF, 2, 7, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 15, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 19, { 0 }, 0xFFFFFFFF, 1, 7, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 35 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 32 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 29 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 26 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 23 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 20 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 17 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 14 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 11 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 8 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 5 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 2 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 34 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 31 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 28 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 25 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 22 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 19 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 16 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 13 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 10 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 7 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 4 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 1 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 33 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 30 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 27 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 24 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 21 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 18 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 15 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 12 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 9 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 6 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 3 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 23, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 23, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 23, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 23, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 22, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 22, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 22, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 22, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 35 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 32 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 29 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 26 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 23 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 20 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 17 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 14 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 11 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 8 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 5 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 2 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 34 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 31 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 28 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 25 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 22 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 19 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 16 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 13 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 10 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 7 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 4 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 1 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 33 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 30 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 27 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 24 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 21 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 18 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 15 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 12 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 9 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 6 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 3 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 35 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 32 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 29 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 26 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 23 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 20 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 17 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 14 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 11 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 8 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 5 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 2 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 34 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 31 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 28 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 25 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 22 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 19 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 16 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 13 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 10 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 7 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 4 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 1 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 33 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 30 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 27 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 24 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 21 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 18 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 15 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 12 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 9 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 6 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 3 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 3, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+};
+u8 lbl_800FDE60[CHAR_SELECT_GRID_SLOTS] = {
+    35, 32, 29, 26, 23, 20, 17, 14, 11, 8, 5, 2,
+    34, 31, 28, 25, 22, 19, 16, 13, 10, 7, 4, 1,
+    33, 30, 27, 24, 21, 18, 15, 12, 9, 6, 3, 0,
+};
+u8 characterIconsOnCSS[CHAR_SELECT_GRID_SLOTS] = {
+    0x00, 0x01, 0xFF, 0x04, 0x0B, 0xFF, 0xFF, 0x06, 0x03, 0xFF, 0x02, 0x09,
+    0x05, 0x11, 0x0D, 0x27, 0x0E, 0x1C, 0x07, 0x08, 0x0F, 0x25, 0x0A, 0x13,
+    0x10, 0x28, 0x0C, 0x14, 0x21, 0x30, 0x12, 0x29, 0x18, 0x15, 0x26, 0x1B,
+};
+s16 lbl_800FDEA8[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
+u8 lbl_800FDEB8[12 * 12] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+    1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+    2, 1, 3, 0, 4, 5, 6, 7, 8, 9, 10, 11,
+    3, 2, 4, 1, 5, 0, 6, 7, 8, 9, 10, 11,
+    4, 3, 5, 2, 6, 1, 7, 0, 8, 9, 10, 11,
+    5, 4, 6, 3, 7, 2, 8, 1, 9, 0, 10, 11,
+    6, 5, 7, 4, 8, 3, 9, 2, 10, 1, 11, 0,
+    7, 6, 8, 5, 9, 4, 10, 3, 11, 2, 1, 0,
+    8, 7, 9, 6, 10, 5, 11, 4, 3, 2, 1, 0,
+    9, 8, 10, 7, 11, 6, 5, 4, 3, 2, 1, 0,
+    10, 9, 11, 8, 7, 6, 5, 4, 3, 2, 1, 0,
+    11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
+};
+UIRecordDescriptor lbl_800FDF48[52] = {
+    { 0, 6, { 0 }, 0xFFFFFFFF, 2, 6, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 15, { 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 9, { 0 }, 0xFFFFFFFF, 1, 6, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 14, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 14, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 14, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 14, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 13, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 13, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 13, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 13, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 1, 6, 2, 9, { 0 }, 1, 0 },
+    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+};
+u8 lbl_800FE5C8[12] = {
+    11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
+};
+u8 mapCaptainCursorPositionToCharID[12] = {
+    0x00, 0x01, 0x04, 0x06, 0x02, 0x09, 0x05, 0x11, 0x0B, 0x03, 0x0A, 0x13,
+};
+u8 lbl_800FE5E0[6 * 6] = {
+    0, 1, 2, 3, 4, 5,
+    1, 0, 2, 3, 4, 5,
+    2, 1, 3, 0, 4, 5,
+    3, 2, 4, 1, 5, 0,
+    4, 3, 5, 2, 1, 0,
+    5, 4, 3, 2, 1, 0,
+};
+UIRecordDescriptor lbl_800FE604[25] = {
+    { 0, 6, { 0 }, 0xFFFFFFFF, 2, 6, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 16, { 0 }, 0xFFFFFFFF, 1, 7, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 9, { 0 }, 0xFFFFFFFF, 1, 7, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 14, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 13, { 0 }, 0xFFFFFFFF, 0, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 0, 6, 2, 9, { 0 }, 1, 0 },
+    { 0, 12, { 0 }, 0xFFFFFFFF, 1, 7, 2, 9, { 0 }, 1, 0 },
+    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+};
+u8 lbl_800FE924[12] = {
+    4, 3, 2, 1, 0, 0,
+    5, 4, 3, 2, 1, 0,
+};
+u8 challengeCaptainCharIDArray[12] = {
+    0x00, 0x04, 0x0A, 0x06, 0x02, 0x36,
+    0x00, 0x04, 0x0A, 0x06, 0x02, 0x09,
+};
+u8 variantCharIDs[9 * 5] = {
+    0x0C, 0x2A, 0xFF, 0xFF, 0xFF,
+    0x10, 0x2C, 0x2D, 0x2E, 0x2F,
+    0x14, 0x2B, 0xFF, 0xFF, 0xFF,
+    0x0D, 0x1D, 0x1E, 0x1F, 0x20,
+    0x15, 0x16, 0x17, 0xFF, 0xFF,
+    0x18, 0x19, 0x1A, 0xFF, 0xFF,
+    0x1B, 0x34, 0x35, 0xFF, 0xFF,
+    0x21, 0x22, 0x23, 0x24, 0xFF,
+    0x30, 0x31, 0x32, 0x33, 0xFF,
+};
+UIRecordDescriptor lbl_800FE96C[10] = {
+    { 0, 209, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, 223, { 0 }, 0xFFFFFFFF, 1, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, 195, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
+    { 0, 226, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
+    { 0, 202, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
+    { 0, 204, { 0 }, 0xFFFFFFFF, 1, 2, 1, 1, { 0 }, 1, 0 },
+    { 0, 211, { 0 }, 0xFFFFFFFF, 0, 2, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, 188, { 0 }, 0xFFFFFFFF, 1, 2, 6, 1, { 0 }, 1, 0 },
+    { 1, 212, { 0 }, 0xFFFFFFFF, 0, 2, 1, 1, { 0 }, 1, 0 },
+    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+};
+u16 lbl_800FEAAC[11][3] = {
+    { 0xDC, 0xC7, 0x0 },
+    { 0xDC, 0xC7, 0x0 },
+    { 0xDB, 0xC6, 0x1 },
+    { 0xDB, 0xC6, 0x1 },
+    { 0xE1, 0xC5, 0x2 },
+    { 0xDF, 0xC3, 0x3 },
+    { 0xDD, 0xC8, 0x4 },
+    { 0xE0, 0xC4, 0x3 },
+    { 0xDE, 0xC9, 0x6 },
+    { 0xE0, 0xC4, 0x3 },
+    { 0xE0, 0xC4, 0x3 },
+};
+u8 lbl_800FEAF0[11 * 2] = {
+    2, 3, 0, 1, 2, 3, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1,
+};
+
+u16 lbl_803CB870[2] = { 0xB, 0xA };
+s32 lbl_803CB874 = -1;
+s32 lbl_803CB878 = -1;
 
 void fn_8004C9FC(void) {
     lbl_803CB874 = lbl_803CB878;
@@ -271,14 +593,11 @@ remove:
     lbl_80366158[0x20] = 1;
 }
 
-#define CSS_TEXT_LAYOUT_ELEMENTS elements
-#define CSS_TEXT_LAYOUT_ANCHORS  anchors
+#define CSS_TEXT_LAYOUT_ELEMENTS lbl_800FEAAC
+#define CSS_TEXT_LAYOUT_ANCHORS  lbl_800FEAF0
 
 void fn_8004D0F0(void) {
-    u8 *data = lbl_800FCA60;
     DrawingSceneStruct *item = currentDrawingItem;
-    u16 (*elements)[3];
-    u8 *anchors;
 
     if (lbl_803C5F74.unk00 != 0) {
         removeCurrentDrawingItem();
@@ -286,13 +605,11 @@ void fn_8004D0F0(void) {
     }
 
     lbl_803C5F74.unk00 = 1;
-    addGraphicsElementToScene(item, (UIRecordDescriptor *)(data + 0x1F0C));
+    addGraphicsElementToScene(item, lbl_800FE96C);
     if (lbl_803C5F74.unk04 == 0) {
         CSS_TEXT_SCENE_RECORD(0)->flags &= ~UI_FLAG_VISIBLE;
     }
 
-    elements = (u16(*)[3])(data + 0x204C);
-    anchors = data + 0x2090;
     CSS_TEXT_SCENE_RECORD(1)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[lbl_803C5F74.unk01][0];
     CSS_TEXT_SCENE_RECORD(2)->elementIndex = CSS_TEXT_LAYOUT_ELEMENTS[lbl_803C5F74.unk01][1];
     CSS_TEXT_SCENE_RECORD(8)->frame = CSS_TEXT_LAYOUT_ELEMENTS[lbl_803C5F74.unk01][2] << 16;
@@ -328,7 +645,7 @@ void fn_8004D0F0(void) {
 
     if (lbl_803C5F74.unk1D != 0) {
         sndFXStartEx(0x1C2, lbl_800EFBA4[11], 0x3F, SND_STUDIO_DEFAULT);
-    } else if (lbl_803C5F74.unk01 == 0 || (lbl_803C5F74.unk01 >= 1 && lbl_803C5F74.unk01 <= 5) ||
+    } else if (lbl_803C5F74.unk01 == 0 || (u8)(lbl_803C5F74.unk01 - 1) <= 4 ||
                lbl_803C5F74.unk01 == 6) {
         sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, SND_STUDIO_DEFAULT);
     }
@@ -656,29 +973,23 @@ remove:
 }
 
 void fn_8004E2EC(void) {
-    u8 *data = lbl_800FCA60;
-    UIRecordDescriptor *descriptors = (UIRecordDescriptor *)(data + 0x1BA4);
-    s32 mode = CHAR_SELECT_BYTE(0x8C);
-    u8 *icons;
-    u8 *anchors;
-    s32 i;
     DrawingSceneStruct *item;
+    s32 mode = CHAR_SELECT_BYTE(0x8C);
+    s32 i;
 
     item = currentDrawingItem;
-    descriptors[2].elementIndex = lbl_803CB870[mode];
-    addGraphicsElementToScene(item, descriptors);
-    icons = data + 0x1ED0 + mode * 6;
-    anchors = data + 0x1EC4 + mode * 6;
+    lbl_800FE604[2].elementIndex = lbl_803CB870[mode];
+    addGraphicsElementToScene(item, lbl_800FE604);
     for (i = 0; i < 6; i++) {
         if (i == 5 && mode == 0) {
             continue;
         }
-        load_Icon(item, 11 + i, 1, 0x19, icons[i]);
-        CSS_CAPTAIN_RECORD(11 + i)->anchorSub = anchors[i];
+        load_Icon(item, 11 + i, 1, 0x19, (challengeCaptainCharIDArray + mode * 6)[i]);
+        CSS_CAPTAIN_RECORD(11 + i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
         CSS_CAPTAIN_RECORD(17 + i)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_CAPTAIN_RECORD(17 + i)->anchorSub = anchors[i];
+        CSS_CAPTAIN_RECORD(17 + i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
         load_Icon(item, 17 + i, 1, 0x1A, CHAR_SELECT_BYTE(0x8D));
-        CSS_CAPTAIN_RECORD(3 + i)->anchorSub = anchors[i];
+        CSS_CAPTAIN_RECORD(3 + i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
     }
     CSS_CAPTAIN_RECORD(10)->frame = CHAR_SELECT_BYTE(0x8D) << 16;
     load_Icon(item, 23, 1, 0x1A, CHAR_SELECT_BYTE(0x8D));
@@ -737,12 +1048,11 @@ void add_or_RemoveCharToATeam(int team, int charID, BOOL add) {
 }
 
 
-#define CSS_CAPTAIN_ICON_TABLE (data + 0x1B74)
-#define CSS_CAPTAIN_NAV_TABLE  (data + 0x1B80)
-#define CSS_VARIANT_TABLE      (data + 0x1EDC)
+#define CSS_CAPTAIN_ICON_TABLE mapCaptainCursorPositionToCharID
+#define CSS_CAPTAIN_NAV_TABLE  lbl_800FE5E0
+#define CSS_VARIANT_TABLE      variantCharIDs
 
 int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHeldInput, u16 newInput, u16 processedInput) {
-    u8 *data = lbl_800FCA60;
     s32 slotClaim[12];
     s32 freeSlots;
     s32 i;
@@ -750,7 +1060,7 @@ int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHel
     s32 cur;
     s32 base;
     s32 idx;
-    u32 other;
+    s32 other;
     s32 rnd;
     s32 n;
     u8 *row;
@@ -1122,9 +1432,8 @@ void fn_8004F964(void) {
     u8 *icons;
     DrawingSceneStruct *item = currentDrawingItem;
     s32 j;
-    u8 *data = lbl_800FCA60;
 
-    addGraphicsElementToScene(item, (UIRecordDescriptor *)(data + 0x14E8));
+    addGraphicsElementToScene(item, lbl_800FDF48);
     if (CHAR_SELECT_BYTE(0x90) != 0) {
         CSS_CAPTAIN_RECORD(2)->frame = 55 << 16;
         CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_BACKWARD;
@@ -1137,8 +1446,8 @@ void fn_8004F964(void) {
         CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_FORWARD;
     }
 
-    icons = data + 0x1B74;
-    anchors = data + 0x1B68;
+    icons = mapCaptainCursorPositionToCharID;
+    anchors = lbl_800FE5C8;
     for (i = 0; i < 12; i++) {
         load_Icon(item, 23 + i, 1, 0x19, icons[i]);
         CSS_CAPTAIN_RECORD(i + 23)->anchorSub = anchors[i];
@@ -1408,17 +1717,16 @@ void addOrRemoveCharacterToTeam(int team, int charID, BOOL add) {
 #define CSS_S8(off) (((s8 *)&charSelectStruct)[off])
 #define CSS_S16(off) (*(s16 *)&CSS_U8(off))
 
-#define CSS_ICON_TABLE (lbl_800FCA60 + 0x1424)
+#define CSS_ICON_TABLE characterIconsOnCSS
 
 #define CSS_CURSOR_SFX() sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0)
 
 /* 12 x 12 neighbour table, indexed [column][k] */
-#define CSS_NAV_TABLE (lbl_800FCA60 + 0x1458)
+#define CSS_NAV_TABLE lbl_800FDEB8
 /* 9 rows of 5 bytes: key character, then per-step sequence */
-#define CSS_CHAR_TABLE (lbl_800FCA60 + 0x1EDC)
+#define CSS_CHAR_TABLE variantCharIDs
 
 s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) {
-    u8 *data = lbl_800FCA60;
     s32 slotState[CHAR_SELECT_GRID_SLOTS];
     s32 unclaimed;
     s32 i;
@@ -1443,7 +1751,7 @@ s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) 
         } else if (charSelectStruct.slotTeam[i] >= 0 && CSS_S8(0x7F + port) >= 0) {
             slotState[i] = 0;
             unclaimed--;
-        } else if ((data + 0x1424)[i] == 0xFF) {
+        } else if (characterIconsOnCSS[i] == 0xFF) {
             slotState[i] = 5;
             unclaimed--;
         } else if (mode != 1) {
@@ -1506,7 +1814,7 @@ s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) 
     } else if (flags3 & 4) {
         cur = charSelectStruct.cursorPos[port];
         base = ((cur / 12 + 1) % 3) * 12;
-        navRow = (data + 0x1458) + (cur % 12) * 12;
+        navRow = lbl_800FDEB8 + (cur % 12) * 12;
         for (k = 0; k < 12; k++) {
             if (slotState[base + navRow[k]] < 0) {
                 break;
@@ -1523,7 +1831,7 @@ s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) 
             base = 2;
         }
         base *= 12;
-        navRow = (data + 0x1458) + (cur % 12) * 12;
+        navRow = lbl_800FDEB8 + (cur % 12) * 12;
         for (k = 0; k < 12; k++) {
             if (slotState[base + navRow[k]] < 0) {
                 break;
@@ -1543,11 +1851,11 @@ s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) 
         return -1;
     }
 
-    CSS_S16(0x20 + port * 2) = (data + 0x1424)[cur];
+    CSS_S16(0x20 + port * 2) = characterIconsOnCSS[cur];
 
     if (flags2 & 0x40) {
         for (j = 0; j < 9; j++) {
-            charRow = (data + 0x1EDC) + 5 * j;
+            charRow = variantCharIDs + 5 * j;
             if (CSS_S16(0x20 + port * 2) == charRow[0]) {
                 CSS_U8(0x83 + j) += 1;
                 if (CSS_U8(0x83 + j) >= 5) {
@@ -1561,7 +1869,7 @@ s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) 
     }
 
     for (j = 0; j < 9; j++) {
-        charRow = (data + 0x1EDC) + 5 * j;
+        charRow = variantCharIDs + 5 * j;
         if (CSS_S16(0x20 + port * 2) == charRow[0]) {
             CSS_S16(0x20 + port * 2) = charRow[CSS_U8(0x83 + j)];
         }
@@ -1830,7 +2138,7 @@ remove:
 }
 
 void fn_80051D00(void) {
-    u8 *data = lbl_800FCA60;
+    u8 *data = (u8 *)lbl_800FCA60;
     DrawingSceneStruct *item = currentDrawingItem;
     u8 *icons;
     u8 *anchors;

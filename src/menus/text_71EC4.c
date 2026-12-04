@@ -27,7 +27,7 @@ extern u8 Static_Stats_Tables[];
 extern u8 challengeCaptainCharIDArray[][6];
 extern u8 captainIDOrderedOnCapSS[6];
 extern u8 lbl_2_data_2AF08[];
-extern u8 mapCaptainCursorPositionToCharID[0x350];
+extern u8 mapCaptainCursorPositionToCharID[12];
 extern u8 cursorPositions[];
 extern u8 lbl_2_data_2AF4C[];
 extern u8 lbl_803CBCD8[8];
