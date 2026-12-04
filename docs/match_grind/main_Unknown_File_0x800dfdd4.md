@@ -15,39 +15,39 @@ are proposals from that shape and the movie.c call pattern -- not verified again
 
 | Function | Target / ours size | Before (S1) | After (S2) | Status | Role |
 |---|---|---|---|---|---|
-| fn_800DFDD4 | 1716 / 1716 | 0 | 91.23 | pending | IMA ADPCM audio decode (header mode + nibble loop, ring buffer output) |
-| fn_800E0488 | 864 / 864 | 0 | 87.87 | pending | builds the saturation table and 1/n reciprocal tables |
-| fn_800E07E8 | 284 / 284 | 0 | 100.0 | matched | initialises one plane record from the sequence header |
-| fn_800E0904 | 964 / 964 | 0 | 99.83 | pending | reads a Huffman tree from the bit stream (recursive) |
-| fn_800E0CC8 | 152 / 152 | 0 | 100.0 | matched | decodes one Huffman symbol |
-| fn_800E0D60 | 852 / 852 | 0 | 82.89 | pending | decodes the run-length coded flat planes |
-| fn_800E10B4 | 276 / 276 | 0 | 70.04 | pending | decodes the DC planes (delta + escape sums + zero runs) |
-| fn_800E11C8 | 932 / 932 | 0 | 99.0 | pending | fetches a block of plane 0 with edge mirroring |
-| fn_800E156C | 412 / 412 | 0 | 29.18 | pending | 4x4 block from a base level and four edge samples |
-| fn_800E1708 | 1196 / 1196 | 0 | 93.55 | pending | luma 4x4 motion block fetch + weight |
-| fn_800E1BB4 | 1260 / 1260 | 0 | 93.78 | pending | chroma 4x4 motion block fetch + weight |
-| fn_800E20A0 | 624 / 624 | 0 | 98.82 | pending | accumulates weighted luma blocks |
-| fn_800E2310 | 624 / 624 | 0 | 98.82 | pending | accumulates weighted chroma blocks |
-| fn_800E2580 | 792 / 792 | 0 | 98.36 | pending | reconstructs a 4x4 block (raw or weighted) |
-| fn_800E2898 | 324 / 324 | 0 | 100.0 | matched | one 4x4 block of a plane by mode code |
-| fn_800E29DC | 212 / 212 | 0 | 100.0 | matched | one row of blocks |
-| fn_800E2AB0 | 220 / 220 | 0 | 81.24 | pending | one whole plane of blocks |
-| fn_800E2B8C | 140 / 140 | 0 | 100.0 | matched | sets up the three plane cursors |
-| fn_800E2C18 | 1744 / 1744 | 0 | 94.28 | pending | half-pel 4x4 motion compensation |
-| fn_800E32E8 | 196 / 196 | 0 | 70.8 | pending | motion-compensates a macroblock in all planes |
-| fn_800E33AC | 1204 / 1204 | 0 | 72.5 | pending | reads the per-block mode tags |
-| fn_800E3860 | 1500 / 1500 | 0 | 92.88 | pending | predicted luma block with DC + contrast corrections |
-| fn_800E3E3C | 680 / 680 | 0 | 81.03 | pending | predicted-picture block decode |
-| fn_800E40E4 | 344 / 344 | 0 | 97.38 | pending | intra block reconstruction per plane |
-| fn_800E423C | 1176 / 1176 | 0 | 25.8 | pending | picture tag / DC decode loop |
-| fn_800E46D4 | 1012 / 1012 | 0 | 83.74 | pending | predicted picture loop (motion vectors) |
-| fn_800E4AC8 | 32 / 32 | 0 | 100.0 | matched | HVQM4InitDecoder (proposed name) |
-| fn_800E4AE8 | 52 / 52 | 0 | 100.0 | matched | HVQM4InitSeqObj (proposed name) |
-| fn_800E4B1C | 116 / 116 | 0 | 100.0 | matched | HVQM4BuffSize (proposed name) |
-| fn_800E4B90 | 1124 / 1124 | 0 | 100.0 | matched | HVQM4SetBuffer (proposed name) |
-| fn_800E4FF4 | 2344 / 2344 | 0 | 97.84 | pending | HVQM4DecodeIpic (proposed name) |
-| fn_800E591C | 36 / 36 | 0 | 100.0 | matched | HVQM4DecodePpic (proposed name) |
-| fn_800E5940 | 2544 / 2544 | 0 | 97.19 | pending | HVQM4DecodeBpic (proposed name) |
+| fn_800DFDD4 | 1716 / 1716 | 85.7 | 91.23 | pending | IMA ADPCM audio decode (header mode + nibble loop, ring buffer output) |
+| fn_800E0488 | 864 / 864 | 87.87 | 87.87 | pending | builds the saturation table and 1/n reciprocal tables |
+| fn_800E07E8 | 284 / 284 | 79.55 | 100.0 | matched | initialises one plane record from the sequence header |
+| fn_800E0904 | 964 / 964 | 80.89 | 99.83 | pending | reads a Huffman tree from the bit stream (recursive) |
+| fn_800E0CC8 | 152 / 152 | 86.26 | 100.0 | matched | decodes one Huffman symbol |
+| fn_800E0D60 | 852 / 852 | 77.58 | 82.89 | pending | decodes the run-length coded flat planes |
+| fn_800E10B4 | 276 / 276 | 60.33 | 70.04 | pending | decodes the DC planes (delta + escape sums + zero runs) |
+| fn_800E11C8 | 932 / 932 | 93.4 | 99.0 | pending | fetches a block of plane 0 with edge mirroring |
+| fn_800E156C | 412 / 412 | 12.25 | 29.18 | pending | 4x4 block from a base level and four edge samples |
+| fn_800E1708 | 1196 / 1196 | 47.69 | 93.55 | pending | luma 4x4 motion block fetch + weight |
+| fn_800E1BB4 | 1260 / 1260 | 46.2 | 93.78 | pending | chroma 4x4 motion block fetch + weight |
+| fn_800E20A0 | 624 / 624 | 87.19 | 98.82 | pending | accumulates weighted luma blocks |
+| fn_800E2310 | 624 / 624 | 87.19 | 98.82 | pending | accumulates weighted chroma blocks |
+| fn_800E2580 | 792 / 792 | 62.6 | 98.36 | pending | reconstructs a 4x4 block (raw or weighted) |
+| fn_800E2898 | 324 / 324 | 96.91 | 100.0 | matched | one 4x4 block of a plane by mode code |
+| fn_800E29DC | 212 / 212 | 97.92 | 100.0 | matched | one row of blocks |
+| fn_800E2AB0 | 220 / 220 | 75.05 | 81.24 | pending | one whole plane of blocks |
+| fn_800E2B8C | 140 / 140 | 94.29 | 100.0 | matched | sets up the three plane cursors |
+| fn_800E2C18 | 1744 / 1744 | 45.54 | 94.28 | pending | half-pel 4x4 motion compensation |
+| fn_800E32E8 | 196 / 196 | 58.18 | 70.8 | pending | motion-compensates a macroblock in all planes |
+| fn_800E33AC | 1204 / 1204 | 66.89 | 72.5 | pending | reads the per-block mode tags |
+| fn_800E3860 | 1500 / 1500 | 45.13 | 92.88 | pending | predicted luma block with DC + contrast corrections |
+| fn_800E3E3C | 680 / 680 | 55.54 | 81.03 | pending | predicted-picture block decode |
+| fn_800E40E4 | 344 / 344 | 79.48 | 97.38 | pending | intra block reconstruction per plane |
+| fn_800E423C | 1176 / 1176 | 24.94 | 25.8 | pending | picture tag / DC decode loop |
+| fn_800E46D4 | 1012 / 1012 | 81.51 | 83.74 | pending | predicted picture loop (motion vectors) |
+| fn_800E4AC8 | 32 / 32 | 100.0 | 100.0 | matched | HVQM4InitDecoder (proposed name) |
+| fn_800E4AE8 | 52 / 52 | 100.0 | 100.0 | matched | HVQM4InitSeqObj (proposed name) |
+| fn_800E4B1C | 116 / 116 | 69.79 | 100.0 | matched | HVQM4BuffSize (proposed name) |
+| fn_800E4B90 | 1124 / 1124 | 97.97 | 100.0 | matched | HVQM4SetBuffer (proposed name) |
+| fn_800E4FF4 | 2344 / 2344 | 49.96 | 97.84 | pending | HVQM4DecodeIpic (proposed name) |
+| fn_800E591C | 36 / 36 | 100.0 | 100.0 | matched | HVQM4DecodePpic (proposed name) |
+| fn_800E5940 | 2544 / 2544 | 51.67 | 97.19 | pending | HVQM4DecodeBpic (proposed name) |
 
 ## Log
 - [S1] switched the unit to GC/1.2.5n: prologues and the sraw/li idiom for `mask >>= 1` now match (49% -> 64%).
