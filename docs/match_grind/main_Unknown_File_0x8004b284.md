@@ -33,5 +33,9 @@ Skips entirely when lbl_80366158[0x28] == 1.
 - symbols.txt split proposal (not done): lbl_800FBF10 0x1EC -> 0x50 plus objects at 0x800FBF60, 0x800FBFB0 (0x50),
   0x800FC000, 0x800FC054, 0x800FC0A8 (0x54); lbl_800FC0FC 0x1E8 -> 0x27 (+pad) plus a 0x1C0 object at 0x800FC124.
 
+- [O3 bonus, 2026-12-04] `((s8 *)obj)[0x252]` in the twelve window-table indexes (instead of `(s8)obj[0x252]`):
+  no change (99.73, same code). The node lookup already uses the form. Reverted; the remaining diff is still
+  the r5/r6 swap between aux and colorIndex * 3.
+
 ## Open questions
 - Names: kind numbers are animation ids (no enum); ImpactEffectData is inferred.
