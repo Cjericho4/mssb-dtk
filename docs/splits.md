@@ -1950,6 +1950,69 @@ now starts at `0xC8`.
 
 Four functions moved; every function keeps its score.
 
+### What is left, and why (2026-12-04)
+
+77 main-DOL functions (23,696 bytes) and the six menus functions at
+`0x13BA4` stay in `auto_*` units. None of the main-DOL ones reads an
+anonymous literal, a `.rodata` object or a `.data`/`.sdata` object of its
+own; what they touch is common `.bss` (`hugeAnimStruct`, `g_TeamManagement`,
+`cardCheck`, `lbl_803C6CF8`, ...) or named globals, which say nothing about
+TU membership. One more test came up empty: with `-inline auto` (not
+deferred), MWCC inlines a small leaf into later callers in its own TU, and
+no established game unit `bl`s an earlier leaf of 0x40 bytes or less (the
+hits are `File_0x800a1a70`, built with another compiler, and asm units), but
+no gap function is such a leaf with a later caller next to it. Per range:
+
+- `fn_80011000` ... `fn_80011358`, `fn_80023D4C` ... `fn_80023F0C`,
+  `fn_80048820`/`fn_80048BEC`, `fn_80049D3C`, `fn_8004A0FC`, `fn_80052188`,
+  `fn_80052634`, `fn_80057CAC`, `fn_80058644` ... `fn_80058E0C`,
+  `fn_80062948`, `fn_80062F38`/`fn_80063010`, `fn_80064534`,
+  `fn_8006C0D0`, `fn_8006C398`, `fn_8006C488`, `fn_8006CEBC`/`fn_8006CF6C`,
+  `fn_800BD478`, `fn_800C07BC`, `fn_8000B9C8`, `fn_80036C88`,
+  `fn_80020218`/`fn_8002024C`, `fn_80021188`/`fn_800211BC`,
+  `fn_80021AA0`/`fn_80021AC0`/`fn_80021AC4`: no data of their own; callers
+  only. `fn_80064534` reads four unowned `.data` objects
+  (`lbl_800E869C`, `lbl_800E88C4`, `lbl_800E8A2C`, `lbl_800E8A68`), but they
+  sit in the first `.data` block, before `File_0x800096dc`'s, so they belong
+  to a TU linked before `0x800096DC` and are `extern` here.
+- `0x80040FE0-0x8004207C`: `.sbss lbl_803CBCC0`, read only by the
+  counter getter/setter `fn_8004157C`/`fn_800415A0`, is theirs and comes right
+  after `File_0x8003ae64`'s `.sbss`, but that fits both "tail of
+  `File_0x8003ae64`" and "a TU of its own". `fn_8004153C` writes the three
+  `.sbss` words at `0x803CBC48`, whose slot is far earlier (after the sound
+  unit's), so they are globals of another TU.
+- `fn_80063718`, `fn_800637BC`, `fn_800637D4`, `fn_800637DC`, `fn_800638B4`,
+  `fn_800638CC`: `.sdata lbl_803CB890`, read only by `fn_80063718`, sits after
+  `File_0x8006295c`'s `.sdata` (`menuMusicStartVolume` and the byte after it,
+  which that `Matching` unit does not claim) and before `File_0x800639bc`'s,
+  which fits this gap or the tail of `File_0x80063028`. The worker/wrapper
+  pairs (`fn_80062F38`/`fn_80063010`, `fn_80063718`/`fn_800637BC`,
+  `fn_800637DC`/`fn_800638B4`) share a template, not data.
+- `fn_8004B6EC`, `fn_8004B7B4`, `updateSpecialBatAttach`,
+  `initSpecialHandBones`: see batch 1 (`specialBatAttachSlots`).
+- `fn_800531D0`, `fn_80053810`, `fn_80053FE8`: `lbl_800FEB30` (read only by
+  `fn_80053FE8`) and `lbl_800FEF70` (shared with the menus REL and four other
+  units) are both addressed by their own symbols, so the base-register rule
+  does not apply; head of `File_0x800542c4` or tail of `File_0x8005268c`, as on
+  2026-11-21.
+- `fn_80069A68`, `fn_80069AD4`, `fn_80069B08`: `File_0x80069b68`'s own `.data`
+  object `lbl_801093B8` (reached off that unit's `lbl_80109250` base by
+  `fn_8006BE00`) holds a pointer to `fn_80069A68`, and `fn_80069B68` calls
+  `fn_80069B08`, which calls `fn_80069AD4`. Taking them would also take
+  `endDemo` (`File_0x80069a98`, `Matching`) between them, and a function
+  pointer or a call proves no shared TU, so they stay out.
+- `fn_800A6870`, `fn_800A6890`, `fn_800A68D4`, `fn_800A750C`,
+  `fn_800A77A0`, `fn_800A7A80`, `fn_800A7AD4`, `fn_800A7BAC`, `fn_800A84C4`,
+  `fn_800A94C4`: only the shared `lbl_803C6CF8`/`lbl_803C7420` structs and
+  `AtBat_ButtonInput1`; see batch 1.
+- `fn_80023AA4`: it and `initActorArray` each fill one of `objinit.c`'s two
+  `.bss` pools (`0x8017EB40`, `0x8017EBB0`) that `objinit.c`'s
+  `fn_800238E0`/`characterAndBallDisplayRelated` allocate from, and
+  `actorSize` (written by `initActorArray`) is packed with `objinit.c`'s
+  `.sbss` word `0x803CBC58` (read only by `fn_800238E0`). Strong hints that
+  `0x80022DAC-0x80023B90` is one TU, but each object is also reachable as a
+  global, and `File_0x80023b04` is `Matching`.
+
 ## The options / settings gap in the menus REL (2026-10-21)
 
 `.text` `0x194BC-0x1A4C8` (13 functions, `auto_00_000194BC_text`) sat between
