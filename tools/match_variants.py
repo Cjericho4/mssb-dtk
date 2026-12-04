@@ -77,10 +77,11 @@ def main():
     ap.add_argument("src", help="path under src/ without .c, e.g. game/minigame/piranha_panic")
     ap.add_argument("regex", help="functions whose scores to print")
     ap.add_argument("spec", help="JSON file with 'old' and 'variants'")
+    ap.add_argument("--module", help="objdiff unit prefix when it is not the first src folder (main DOL units: main)")
     args = ap.parse_args()
 
     rel = args.src.removeprefix("src/").removesuffix(".c")
-    module = rel.split("/")[0]  # objdiff unit names repeat the module folder: game/game/...
+    module = args.module or rel.split("/")[0]  # objdiff unit names repeat the module folder: game/game/...
     path = REPO / "src" / f"{rel}.c"
     spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
 

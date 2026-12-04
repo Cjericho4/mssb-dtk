@@ -1,6 +1,6 @@
 # main/Unknown/File_0x80021ac8
 
-Status: in progress (second pass [O2] 2026-12-03: unit 85.85 -> 91.17; 13/17 at 100; not flipped)
+Status: in progress ([O3] 2026-12-04: .data defined in C; unit 91.17 -> 99.98; 16/17 at 100, fn_800227A0 98.82 exhausted; not flipped)
 
 Unit: 20.84% -> 85.85%.  Sections: .text 84.6%, .bss 100% (lbl_8017E320 defined), .sdata 100% (lbl_803CB7E0 defined), .data 0% (30864 B of file-descriptor tables, not defined in C).
 
@@ -86,3 +86,37 @@ need the unit's .data (0x800EFBE8..0x800F7478, about 30 KB of file descriptors w
 before they can match. A struct overlay or a `u8*` base does not reproduce it (MWCC folds the offsets).
 - fn_800227A0: zero-store vs flags-load register order only; sweep found nothing.
 - readability: kind 0/2/3 and the 0x1D / 0x36 counts still have no enum.
+
+## [O3] session (2026-12-04): .data defined in C
+
+- .data 0x800EFBE8..0x800F7478 now defined in C from the target bytes (no relocations in the target .data: the
+  descriptors are plain numbers, no string pointers). Objects in address order: StadiumFiles[21],
+  AramCharacterFiles[515] (0x36 + 0x17A + 0x36 + 0x1D, the lbl_803CB7E0 counts), lbl_800F1D68 (one descriptor, the
+  table file), CharacterFiles[1026] (0x36 x 0x13), CharacterHandFiles[324] (0x36 x 6), HandPoseEventSetFiles[30],
+  lbl_800F73B8[0x36][2] (s8 pairs of AramCharacterFiles indices, -1 = none), handItemPatterns[2][6][2],
+  handItemPatternBySlot[0x36].
+- The advanceAramQueue inline (and its AramQueue view) moved above loadCharacterHandItem: both loaders end with it.
+- loadCharacterHandItem 76.76 -> 100 (matched). What worked: real objects (section-base addressing), the queue tail
+  as `advanceAramQueue()`, `MatchFileDescriptor* fileA/fileB` locals for the size, and `charSlot = charSlot * 6 + part`
+  (the target reuses charSlot's register for the index; a separate `idx` local was 99.96).
+- fn_8002204C 80.75 -> 100 (matched). What worked: real objects, `advanceAramQueue()` tail, a `file` pointer local for
+  the size, and `s32 a, b` (the target sign-extends both pair bytes at load; `s8` locals were 97.95).
+- fn_800227E4 97.66 -> 100 (matched). `for (j = 0; j < lbl_803CB7E0[k]; j++, n++)` (n advanced in the loop step,
+  after j; `n++` in the body 96.05, `[n++]` 80.76, `n++, j++` 96.05, `n++` first in the body 97.85) plus
+  `unk1E9 = 1` before `cursor = lbl_8017E320` / `n = 0` (the original order 98.18; three of the six orders give 100).
+- fn_800227A0 98.82 -> exhausted: global access, q-after-store, `x = x | n` and a `u8*` flags pointer all 98.82
+  (plus the [O2] sweep). Only the zero constant / flags load register pair differs.
+- symbols.txt: handItemPatternBySlot size 0x3C -> 0x36 (the C object has 0x36 entries, one per character slot,
+  indexed by charSlot < 0x36; the trailing 6 zero bytes are the alignment of the next TU's 8-aligned .data at
+  0x800F7478). With it .data scores 100.
+- Sections after: .text 99.98, .data 100, .bss 100, .sdata 100.
+- readability pass (loadCharacterHandItem, fn_8002204C, fn_800227E4): done. The slot count 0x36, the per-character
+  file counts 0x13 / 6 / 7 and the queue kinds 0/2/3 still have no enum; left as literals.
+
+| Function | Status | Pct (report) |
+|---|---|---|
+| loadCharacterHandItem | matched | 100 |
+| fn_8002204C | matched | 100 |
+| fn_800227E4 | matched | 100 |
+| fn_800227A0 | exhausted | 98.82 |
+| all other 13 | matched | 100 |
