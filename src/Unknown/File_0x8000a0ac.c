@@ -2,7 +2,7 @@
 #include "Unknown/File_0x80009e94.h"
 #include "Dolphin/mtx.h"
 
-void fn_8000E764(f32 *out, f32 angle);
+void fn_8000E764(f32 angle, f32 *out);
 
 /* One flag byte of a UI keyframe record, MSB first (the game tests these as single-bit fields). */
 typedef struct UIFlagByte {
@@ -242,10 +242,10 @@ u32 fn_8000AF1C(Mtx dest, u8 *out, u8 *c, u8 *d, u8 *block, f32 *ctx, f32 t) {
         angle *= 360.0f;
         if (UI_FLAGS(c, 1)->bit1 != UI_FLAGS(d, 1)->bit1) {
             angle *= 0.5f;
-            fn_8000E764(sc, 1.5707964f * t);
+            fn_8000E764(1.5707964f * t, sc);
             qc = sc[UI_FLAGS(c, 1)->bit1];
             qd = sc[UI_FLAGS(d, 1)->bit1];
-            fn_8000E764(sc, 0.017453292f * angle);
+            fn_8000E764(0.017453292f * angle, sc);
             quat.x = 0.0f;
             quat.y = qc * sc[0];
             quat.z = qd * sc[0];
