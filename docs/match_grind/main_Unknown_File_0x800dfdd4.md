@@ -93,6 +93,15 @@ are proposals from that shape and the movie.c call pattern -- not verified again
   mid +- their sum / difference); semantically the same ramps, 12 -> 29%. The target interleaves these with the loads;
   the order here is still the source order.
 
+- [S2] GC/1.2.5 will not fully unroll the nested 4x4 loops the target unrolls (whatever counter types / pointer forms
+  were tried), so the 4x4 bodies are written out:
+  - fn_800E1708 / 1BB4: pixel 0 seeds `max = min = out[0] = ...`, then MINMAX_PIX for pixels 1..15 with the row / column
+    pointer steps of the target; `if ((out[n] = v) > max)` keeps the stored byte for the first compare and reloads
+    for the assignment and the min test, as the target does. The two code bytes are `*w->stream[k].ptr++`. 49 -> 93.5.
+  - fn_800E2C18: the four half-pel cases spelled out row by row (s0 / s1 / d row pointers). 45.5 -> 94.3. Left:
+    the target is a strength-reduced unrolled loop (row 1's s0 is a copy of row 0's s1), which makes one fewer live
+    register; here the xy case needs r31 and a stack frame.
+
 ## Open questions
 - Split proposal (not applied): add `.bss start:0x80328DA0 end:0x803297E0` to Unknown/File_0x800dfdd4.c (lbl_80328DA0
   clamp table 0x200 + lbl_80328FA0 reciprocal tables 0x840), then define both in C.

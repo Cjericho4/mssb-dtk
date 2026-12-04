@@ -636,8 +636,16 @@ void fn_800E156C(u8* dst, s32 stride, u8 base, u8 up, u8 down, u8 left, u8 right
 
 // Decodes one 4x4 motion-compensated block: reads a 16-bit block code, fetches the 16
 // reference pixels it addresses into `out`, and returns the scaled residual weight.
+// One pixel of a 4x4 motion block: store it and widen the block's min / max.
+#define MINMAX_PIX(n, val)           \
+    if ((out[n] = (val)) > max) {    \
+        max = out[n];                \
+    }                                \
+    if (out[n] < min) {              \
+        min = out[n];                \
+    }
+
 s32 fn_800E1708(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
-    u8** cursor = &w->stream[k].ptr;
     u16 code;
     u8* src;
     s32 colStep;
@@ -645,13 +653,9 @@ s32 fn_800E1708(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
     u8 min;
     u8 max;
     s16 v;
-    s32 i;
-    u32 j;
 
-    *cursor = *cursor + 1;
-    code = (cursor[0][-1] << 8);
-    code |= *(*cursor)++;
-    code = code;
+    code = *w->stream[k].ptr++ << 8;
+    code |= *w->stream[k].ptr++;
     if (w->landscape != 0) {
         src = (u8*)(base + ((code >> 6) & 0x1F) * stride + (code & 0x3F));
         colStep = 1 << ((code >> 11) & 1);
@@ -661,22 +665,40 @@ s32 fn_800E1708(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
         colStep = 1 << ((code >> 12) & 1);
         rowStep = stride << ((code >> 11) & 1);
     }
-    max = *src;
-    min = *src;
-    for (j = 0; j < 4; j++) {
-        u8* p = src;
+    {
+        u8* p;
 
-        for (i = 0; i < 4; i++) {
-            out[j * 4 + i] = *p;
-            if (out[j * 4 + i] > max) {
-                max = out[j * 4 + i];
-            }
-            if (out[j * 4 + i] < min) {
-                min = out[j * 4 + i];
-            }
-            p += colStep;
-        }
+        max = min = out[0] = *src;
+        p = src + colStep;
+        MINMAX_PIX(1, *p)
+        p += colStep;
+        MINMAX_PIX(2, *p)
+        p += colStep;
+        MINMAX_PIX(3, *p)
         src += rowStep;
+        MINMAX_PIX(4, *src)
+        p = src + colStep;
+        MINMAX_PIX(5, *p)
+        p += colStep;
+        MINMAX_PIX(6, *p)
+        p += colStep;
+        MINMAX_PIX(7, *p)
+        src += rowStep;
+        MINMAX_PIX(8, *src)
+        p = src + colStep;
+        MINMAX_PIX(9, *p)
+        p += colStep;
+        MINMAX_PIX(10, *p)
+        p += colStep;
+        MINMAX_PIX(11, *p)
+        src += rowStep;
+        MINMAX_PIX(12, *src)
+        p = src + colStep;
+        MINMAX_PIX(13, *p)
+        p += colStep;
+        MINMAX_PIX(14, *p)
+        p += colStep;
+        MINMAX_PIX(15, *p)
     }
     HUFF_DECODE((&w->reader[6 + k]), v);
     *acc += v;
@@ -688,7 +710,6 @@ s32 fn_800E1708(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
 
 // Chroma variant of fn_800E1BB4: the reference samples are the high nibble of each byte.
 s32 fn_800E1BB4(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
-    u8** cursor = &w->stream[k].ptr;
     u16 code;
     u8* src;
     s32 colStep;
@@ -696,13 +717,9 @@ s32 fn_800E1BB4(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
     u8 min;
     u8 max;
     s16 v;
-    u32 i;
-    s32 j;
 
-    *cursor = *cursor + 1;
-    code = (cursor[0][-1] << 8);
-    code |= *(*cursor)++;
-    code = code;
+    code = *w->stream[k].ptr++ << 8;
+    code |= *w->stream[k].ptr++;
     if (w->landscape != 0) {
         src = (u8*)(base + ((code >> 6) & 0x1F) * stride + (code & 0x3F));
         colStep = 1 << ((code >> 11) & 1);
@@ -712,22 +729,40 @@ s32 fn_800E1BB4(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
         colStep = 1 << ((code >> 12) & 1);
         rowStep = stride << ((code >> 11) & 1);
     }
-    max = (*src >> 4) & 0xF;
-    min = (*src >> 4) & 0xF;
-    for (j = 0; j < 4; j++) {
-        u8* p = src;
+    {
+        u8* p;
 
-        for (i = 0; i < 4; i++) {
-            out[j * 4 + i] = (*p >> 4) & 0xF;
-            if (out[j * 4 + i] > max) {
-                max = out[j * 4 + i];
-            }
-            if (out[j * 4 + i] < min) {
-                min = out[j * 4 + i];
-            }
-            p += colStep;
-        }
+        max = min = out[0] = (*src >> 4) & 0xF;
+        p = src + colStep;
+        MINMAX_PIX(1, (*p >> 4) & 0xF)
+        p += colStep;
+        MINMAX_PIX(2, (*p >> 4) & 0xF)
+        p += colStep;
+        MINMAX_PIX(3, (*p >> 4) & 0xF)
         src += rowStep;
+        MINMAX_PIX(4, (*src >> 4) & 0xF)
+        p = src + colStep;
+        MINMAX_PIX(5, (*p >> 4) & 0xF)
+        p += colStep;
+        MINMAX_PIX(6, (*p >> 4) & 0xF)
+        p += colStep;
+        MINMAX_PIX(7, (*p >> 4) & 0xF)
+        src += rowStep;
+        MINMAX_PIX(8, (*src >> 4) & 0xF)
+        p = src + colStep;
+        MINMAX_PIX(9, (*p >> 4) & 0xF)
+        p += colStep;
+        MINMAX_PIX(10, (*p >> 4) & 0xF)
+        p += colStep;
+        MINMAX_PIX(11, (*p >> 4) & 0xF)
+        src += rowStep;
+        MINMAX_PIX(12, (*src >> 4) & 0xF)
+        p = src + colStep;
+        MINMAX_PIX(13, (*p >> 4) & 0xF)
+        p += colStep;
+        MINMAX_PIX(14, (*p >> 4) & 0xF)
+        p += colStep;
+        MINMAX_PIX(15, (*p >> 4) & 0xF)
     }
     HUFF_DECODE((&w->reader[6 + k]), v);
     *acc += v;
@@ -920,34 +955,110 @@ void fn_800E2B8C(HVQM4Work* w, HVQM4PlaneCursor* cursor, u8* outY, u8* outU, u8*
 
 // Half-pel motion compensation of a 4x4 block: copy, horizontal, vertical or bilinear average.
 void fn_800E2C18(u8* dst, s32 dstStride, u8* src, s32 srcStride, s32 xFrac, s32 yFrac) {
-    s32 i;
-    s32 j;
+    u8* s0;
+    u8* s1;
+    u8* d;
 
     if (xFrac == 0 && yFrac == 0) {
-        for (j = 0; j < 4; j++) {
-            for (i = 0; i < 4; i++) {
-                dst[j * dstStride + i] = src[j * srcStride + i];
-            }
-        }
+        dst[0] = src[0];
+        dst[1] = src[1];
+        dst[2] = src[2];
+        dst[3] = src[3];
+        s0 = src + srcStride;
+        d = dst + dstStride;
+        d[0] = s0[0];
+        d[1] = s0[1];
+        d[2] = s0[2];
+        d[3] = s0[3];
+        s0 += srcStride;
+        d += dstStride;
+        d[0] = s0[0];
+        d[1] = s0[1];
+        d[2] = s0[2];
+        d[3] = s0[3];
+        s0 += srcStride;
+        d += dstStride;
+        d[0] = s0[0];
+        d[1] = s0[1];
+        d[2] = s0[2];
+        d[3] = s0[3];
     } else if (xFrac != 0 && yFrac == 0) {
-        for (j = 0; j < 4; j++) {
-            for (i = 0; i < 4; i++) {
-                dst[j * dstStride + i] = (src[j * srcStride + i] + src[j * srcStride + i + 1] + 1) >> 1;
-            }
-        }
+        dst[0] = (src[0] + src[1] + 1) >> 1;
+        dst[1] = (src[1] + src[2] + 1) >> 1;
+        dst[2] = (src[2] + src[3] + 1) >> 1;
+        dst[3] = (src[3] + src[4] + 1) >> 1;
+        s0 = src + srcStride;
+        d = dst + dstStride;
+        d[0] = (s0[0] + s0[1] + 1) >> 1;
+        d[1] = (s0[1] + s0[2] + 1) >> 1;
+        d[2] = (s0[2] + s0[3] + 1) >> 1;
+        d[3] = (s0[3] + s0[4] + 1) >> 1;
+        s0 += srcStride;
+        d += dstStride;
+        d[0] = (s0[0] + s0[1] + 1) >> 1;
+        d[1] = (s0[1] + s0[2] + 1) >> 1;
+        d[2] = (s0[2] + s0[3] + 1) >> 1;
+        d[3] = (s0[3] + s0[4] + 1) >> 1;
+        s0 += srcStride;
+        d += dstStride;
+        d[0] = (s0[0] + s0[1] + 1) >> 1;
+        d[1] = (s0[1] + s0[2] + 1) >> 1;
+        d[2] = (s0[2] + s0[3] + 1) >> 1;
+        d[3] = (s0[3] + s0[4] + 1) >> 1;
     } else if (xFrac == 0 && yFrac != 0) {
-        for (j = 0; j < 4; j++) {
-            for (i = 0; i < 4; i++) {
-                dst[j * dstStride + i] = (src[j * srcStride + i] + src[(j + 1) * srcStride + i] + 1) >> 1;
-            }
-        }
-    } else {
-        for (j = 0; j < 4; j++) {
-            for (i = 0; i < 4; i++) {
-                dst[j * dstStride + i] = (src[j * srcStride + i] + src[j * srcStride + i + 1] +
-                                          src[(j + 1) * srcStride + i] + src[(j + 1) * srcStride + i + 1] + 2) >> 2;
-            }
-        }
+        s1 = src + srcStride;
+        dst[0] = (src[0] + s1[0] + 1) >> 1;
+        dst[1] = (src[1] + s1[1] + 1) >> 1;
+        dst[2] = (src[2] + s1[2] + 1) >> 1;
+        dst[3] = (src[3] + s1[3] + 1) >> 1;
+        s0 = src + srcStride;
+        s1 = s0 + srcStride;
+        d = dst + dstStride;
+        d[0] = (s0[0] + s1[0] + 1) >> 1;
+        d[1] = (s0[1] + s1[1] + 1) >> 1;
+        d[2] = (s0[2] + s1[2] + 1) >> 1;
+        d[3] = (s0[3] + s1[3] + 1) >> 1;
+        s0 += srcStride;
+        s1 += srcStride;
+        d += dstStride;
+        d[0] = (s0[0] + s1[0] + 1) >> 1;
+        d[1] = (s0[1] + s1[1] + 1) >> 1;
+        d[2] = (s0[2] + s1[2] + 1) >> 1;
+        d[3] = (s0[3] + s1[3] + 1) >> 1;
+        s0 += srcStride;
+        s1 += srcStride;
+        d += dstStride;
+        d[0] = (s0[0] + s1[0] + 1) >> 1;
+        d[1] = (s0[1] + s1[1] + 1) >> 1;
+        d[2] = (s0[2] + s1[2] + 1) >> 1;
+        d[3] = (s0[3] + s1[3] + 1) >> 1;
+    } else if (xFrac != 0 && yFrac != 0) {
+        s1 = src + srcStride;
+        dst[0] = (src[0] + src[1] + s1[0] + s1[1] + 2) >> 2;
+        dst[1] = (src[1] + src[2] + s1[1] + s1[2] + 2) >> 2;
+        dst[2] = (src[2] + src[3] + s1[2] + s1[3] + 2) >> 2;
+        dst[3] = (src[3] + src[4] + s1[3] + s1[4] + 2) >> 2;
+        s0 = src + srcStride;
+        s1 = s0 + srcStride;
+        d = dst + dstStride;
+        d[0] = (s0[0] + s0[1] + s1[0] + s1[1] + 2) >> 2;
+        d[1] = (s0[1] + s0[2] + s1[1] + s1[2] + 2) >> 2;
+        d[2] = (s0[2] + s0[3] + s1[2] + s1[3] + 2) >> 2;
+        d[3] = (s0[3] + s0[4] + s1[3] + s1[4] + 2) >> 2;
+        s0 += srcStride;
+        s1 += srcStride;
+        d += dstStride;
+        d[0] = (s0[0] + s0[1] + s1[0] + s1[1] + 2) >> 2;
+        d[1] = (s0[1] + s0[2] + s1[1] + s1[2] + 2) >> 2;
+        d[2] = (s0[2] + s0[3] + s1[2] + s1[3] + 2) >> 2;
+        d[3] = (s0[3] + s0[4] + s1[3] + s1[4] + 2) >> 2;
+        s0 += srcStride;
+        s1 += srcStride;
+        d += dstStride;
+        d[0] = (s0[0] + s0[1] + s1[0] + s1[1] + 2) >> 2;
+        d[1] = (s0[1] + s0[2] + s1[1] + s1[2] + 2) >> 2;
+        d[2] = (s0[2] + s0[3] + s1[2] + s1[3] + 2) >> 2;
+        d[3] = (s0[3] + s0[4] + s1[3] + s1[4] + 2) >> 2;
     }
 }
 
