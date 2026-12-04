@@ -1913,6 +1913,9 @@ Not included, with the reason:
   a TU between `File_0x8004b284` and `File_0x8004beb0`; both its readers
   (`processCharacterStateBasedOnGameMode`, `updateSpecialBatAttach`) are in that
   window, but a named table proves nothing about which of them defines it.
+  (2026-12-04: done. The three objects are defined in `File_0x8004beb0.c` and
+  its `.data` now starts at `0x800FC398`; `auto_08_800FC388_data` holds only
+  `specialBatAttachSlots`.)
 
 Result: main-DOL code in `auto_*` units 87 functions / 27,512 bytes -> 77 /
 23,696. Ten functions moved, every function keeps its score.

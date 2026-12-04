@@ -28,3 +28,9 @@ What it is: sibling of fn_8004B284 (impact effect): fn_8004BEB0(obj, frame) skip
 ## Open questions
 - lbl_800FC494 is 163 words of zeros (modelled as 54 EffectOffset entries plus one pad word), forced into .data with __declspec(section).
 - fn_8004BEB0 has no caller by name; likely reached through a function-pointer table.
+
+## [O3] session (2026-12-04): .data extended to 0x800FC398
+- The three 0x50-byte ParticleBurstParams lbl_800FC398 / lbl_800FC3E8 / lbl_800FC438 (read only through this unit's
+  pointer table lbl_800FC488) are now defined in C from the target bytes (no relocations; texture NULL, filled at run
+  time) and the split's .data starts at 0x800FC398 (was 0x800FC488). .data 664 -> 904 bytes at 100%, sha1 check OK,
+  fn_8004BEB0 still 100. auto_08_800FC388_data keeps only specialBatAttachSlots.
