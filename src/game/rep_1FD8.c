@@ -231,14 +231,21 @@ void fn_3_C2974(void) {
     lbl_3_bss_9D82 = TRUE;
 }
 
-typedef struct C298CObj {
+/* Dust-emitter view of struct Struct_800339F0_Result (rep_3880.h): this emitter kind keeps its position by value
+ * at 0x18, where the other kinds keep a Vec* (field_0x18) and an owner pointer (field_0x20). */
+typedef struct DustEmitter {
     u8 _pad0[0x8];
-    u32 unk8; /* 0x08 */
-} C298CObj;
+    u32 unk8;                 /* 0x08 */
+    StaC2Particle* particles; /* 0x0C */
+    s32 unk_0x10;             /* 0x10 */
+    u8 _pad14[0x18 - 0x14];
+    Vec origin;               /* 0x18 */
+    u8 unk_0x24;              /* 0x24: emitter number */
+} DustEmitter;
 
 typedef struct C298CScene {
     u8 _pad0[0x14];
-    C298CObj* objs[6]; /* 0x14 */
+    DustEmitter* objs[6]; /* 0x14 */
 } C298CScene;
 
 // .text:0x000C298C size:0x114 mapped:0x80701A20
@@ -256,7 +263,7 @@ void fn_3_C298C(void) {
     }
     for (i = 0; i < 6; i++) {
         if (scene->objs[i] == NULL || scene->objs[i]->unk8 == 0) {
-            scene->objs[i] = (C298CObj*)fn_80033A24((void (*)())fn_3_C30F0, 0x80, 0, 0x15, 1, 0);
+            scene->objs[i] = (DustEmitter*)fn_80033A24((void (*)(void))fn_3_C30F0, 0x80, 0, 0x15, 1, 0);
             if (scene->objs[i] != NULL) {
                 fn_3_C366C(scene->objs[i], i);
             }
@@ -331,15 +338,8 @@ void fn_80033620(void* emitter);
 #pragma auto_inline on /* FAKEMATCH: fn_3_C2C80 and fn_3_C2EDC are emitted and also inlined into fn_3_C30F0 */
 extern const u8 lbl_3_rodata_2028[3]; /* particle base colour (r, g, b) */
 
-/* Dust-emitter view of struct Struct_800339F0_Result (rep_3880.h): this emitter kind keeps its position by value
- * at 0x18, where the other kinds keep a Vec* (field_0x18) and an owner pointer (field_0x20). */
-typedef struct DustEmitter {
-    u8 _pad0[0xC];
-    StaC2Particle* particles; /* 0x0C */
-    s32 unk_0x10;             /* 0x10 */
-    u8 _pad14[0x18 - 0x14];
-    Vec origin;               /* 0x18 */
-} DustEmitter;
+extern const Vec lbl_3_rodata_202C[6]; /* dust emitter positions */
+extern s32 lbl_3_bss_9F0C;
 
 // Spawns a dust particle at the emitter: random horizontal direction, random size and growth, 72 to 95 frames of life.
 void fn_3_C2C80(StaC2Particle* p, DustEmitter* emitter) {
@@ -421,15 +421,45 @@ BOOL fn_3_C30F0(DustEmitter* emitter) {
 #pragma auto_inline reset
 
 // .text:0x000C366C size:0x35C mapped:0x80702700
-void fn_3_C366C(void *arg0, u8 arg1) {
-    return;
+// Sets up dust emitter number idx at its fixed stadium position and spawns its particles 4 frames apart.
+void fn_3_C366C(DustEmitter* emitter, u8 idx) {
+    s16 delay = 0;
+    StaC2Particle* p = emitter->particles;
+    f32 angle;
+
+    emitter->unk_0x10 = lbl_3_bss_9F0C;
+    emitter->origin = lbl_3_rodata_202C[idx];
+    emitter->unk_0x24 = idx;
+    for (; p != NULL; p = p->next) {
+        angle = 0.017453292f * (rand() % 360);
+        p->vel.x = 0.01 * (f32)cos(angle);
+        p->vel.z = 0.01 * (f32)sin(angle);
+        p->vel.y = 0.08f;
+        p->unk48 = delay;
+        p->unk1C = 0.5f;
+        p->unk1C += ((u32)rand() % 2500) / 1000.0;
+        p->unk38 = p->unk1C;
+        p->unk3C = 2.0 * p->unk1C;
+        p->unk20 = (rand() % 101) / 100.0;
+        p->pos.x = emitter->origin.x;
+        p->pos.y = emitter->origin.y;
+        p->pos.z = emitter->origin.z;
+        p->unk40[0] = lbl_3_rodata_2028[0];
+        p->unk40[1] = lbl_3_rodata_2028[1];
+        p->unk40[2] = lbl_3_rodata_2028[2];
+        p->unk43 = p->unk24 = 255.0f;
+        p->unk4F = p->unk4A = rand() % 24 + 72;
+        p->unk4D = 0x1D;
+        p->unk4E = 0;
+        delay += 4;
+    }
 }
 
 // .text:0x000C39C8 size:0x70 mapped:0x80702A5C
 void fn_3_C39C8(void) {
     u32 i = 0;
     do {
-        void *obj = (void *)fn_80033A24((void (*)(void))fn_3_C30F0, 0x80, 0, 0x15, 1, 0);
+        DustEmitter* obj = (DustEmitter*)fn_80033A24((void (*)(void))fn_3_C30F0, 0x80, 0, 0x15, 1, 0);
         if (obj != 0) {
             fn_3_C366C(obj, (u8)i);
         }
@@ -468,11 +498,6 @@ void fn_3_C3A38(CameraView* cam) {
     }
 }
 
-// .text:0x000C3C2C size:0x268 mapped:0x80702CC0
-void fn_3_C3C2C(void) {
-    return;
-}
-
 typedef struct {
     u8 _pad0[0x14];
     u16 baseIdx; /* 0x14 */
@@ -483,8 +508,64 @@ typedef struct {
     u8 _pad4[0xB8];
 } Bss9E50;
 
+/* FAKEMATCH: view of this file's statics from the first one, for functions that address several from one base register. */
+typedef struct {
+    u8 _pad0[0x67];
+    u8 unk_0x67;        /* 0x67: lbl_3_bss_9DE7 */
+    VecXYZ sfxPos[8];   /* 0x68: lbl_3_bss_9DE8 */
+    u8 sfxState[8];     /* 0xC8: lbl_3_bss_9E48 */
+    Bss9E50 unk_0xD0;   /* 0xD0: lbl_3_bss_9E50 */
+} Rep1FD8Bss;
+
+extern Rep1FD8Bss lbl_3_bss_9D80;
 extern Bss9E50 lbl_3_bss_9E50;
 extern void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY);
+
+// Moves marker sprite idx of the group to the screen position of a world point.
+/* FAKEMATCH: inline copy of fn_3_C3E94 taking the group by address; fn_3_C3E94 itself only matches with its own body. */
+static inline void setMarkerScreenPos(Bss9E50* group, Vec* pos, s32 idx) {
+    s16 sx;
+    s16 sy;
+
+    fn_800528C0(pos->x, pos->y, pos->z, &sx, &sy);
+    lbl_80371C30[group->obj->baseIdx + idx].obj->pos.x = sx;
+    lbl_80371C30[group->obj->baseIdx + idx].obj->pos.y = sy;
+    lbl_80371C30[group->obj->baseIdx + idx].obj->pos.z = 0.0f;
+}
+
+// .text:0x000C3C2C size:0x268 mapped:0x80702CC0
+// Task: shows each pending ball-contact marker at its screen position, hides it when its animation ends, and removes itself when flagged.
+void fn_3_C3C2C(void) {
+    Rep1FD8Bss* bss = &lbl_3_bss_9D80;
+    u8* state = bss->sfxState;
+    VecXYZ* pos = bss->sfxPos;
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+    s32 i;
+
+    for (i = 0; i < 8; i++, state++, pos++) {
+        switch (*state) {
+        case 1:
+            setMarkerScreenPos(&bss->unk_0xD0, (Vec*)pos, i);
+            lbl_80371C30[scene->unkIndex + i].obj->field_0x5C = 0;
+            lbl_80371C30[scene->unkIndex + i].obj->flags |= 2;
+            *state = 2;
+            break;
+        case 2:
+            setMarkerScreenPos(&bss->unk_0xD0, (Vec*)pos, i);
+            /* FAKEMATCH: only the explicit cntlzw form gives subfic; cntlzw; srwi. (same as fn_3_CE954) */
+            if ((u32)__cntlzw(2 - lbl_80371C30[scene->unkIndex + i].obj->field_0x69) >> 5) {
+                lbl_80371C30[scene->unkIndex + i].obj->flags &= ~2;
+                *state = 0;
+            }
+            break;
+        }
+    }
+    if (bss->unk_0x67 != 0) {
+        fn_800B0A14_removeQueue();
+        fn_80034CEC((u32)bss->unk_0xD0.obj);
+        bss->unk_0x67 = 0;
+    }
+}
 
 // .text:0x000C3E94 size:0xDC mapped:0x80702F28
 void fn_3_C3E94(Vec* pos, s32 idx) {
@@ -636,7 +717,7 @@ void fn_3_C414C(s32 idx) {
 // .text:0x000C42A4 size:0x1A8 mapped:0x80703338
 typedef struct {
     Vec pos;     /* 0x00 */
-    u8 _padC[0x10 - 0xC];
+    f32 unk_0xC; /* 0x0C: facing, degrees */
     u8 unk_0x10; /* 0x10: 7 = not drawn */
     u8 _pad11;
     u8 unk_0x12; /* 0x12: draw group */
@@ -644,6 +725,7 @@ typedef struct {
 } RepC42A4Entry; /* size 0x14 */
 
 extern RepC42A4Entry lbl_3_data_17704[10];
+extern RepC42A4Entry lbl_3_data_17514[10];
 extern u8 lbl_3_bss_9DE0;
 
 // Queues the draw batches of the five groups of lbl_3_data_17704 objects, each drawn in place and again with its y translation scaled by -100.
@@ -798,6 +880,7 @@ void fn_3_C4F00(void) {
 typedef struct C5CE0Arg {
     u8 _pad0[0x9C];
     Vec pos; /* 0x9C */
+    u8 unk_0xA8; /* 0xA8: index in its position table */
 } C5CE0Arg;
 
 // .text:0x000C5304 size:0x1CC mapped:0x80704398
@@ -1074,8 +1157,34 @@ BOOL fn_3_C75B8(struct Struct_800339F0_Result* obj) {
 }
 
 // .text:0x000C77AC size:0x260 mapped:0x80706840
-void fn_3_C77AC(void) {
-    return;
+// Sets up a 12-way burst of particles around a lbl_3_data_17514 object: one every 30 degrees from its facing, released a few at a time over 30 frames.
+void fn_3_C77AC(struct Struct_800339F0_Result* obj, C5CE0Arg* src) {
+    StaC2Particle* p = (StaC2Particle*)obj->listHead;
+    u32 i;
+    f32 angle;
+
+    obj->field_0x18 = &src->pos;
+    obj->field_0x20 = src;
+    obj->field_0x10 = lbl_3_bss_9F0C;
+    obj->field_0x24 = 30;
+    for (i = 0; p != NULL; p = p->next, i++) {
+        p->unk3C = 0.0f;
+        p->unk38 = 0.0f;
+        p->unk1C = 8.0f - (f32)(rand() % 3);
+        angle = (f32)(i * 30) + lbl_3_data_17514[src->unk_0xA8].unk_0xC;
+        angle = 3.1415927f * angle / 180.0f;
+        p->vel.x = 0.35f * cos(angle);
+        p->vel.y = -(rand() % 3);
+        p->vel.z = 0.35f * sin(angle);
+        p->pos.x = obj->field_0x18->x;
+        p->pos.z = obj->field_0x18->z;
+        p->unk48 = i / 4;
+        p->unk4D = 0x1C;
+        p->unk4E = 0;
+        p->unk40[0] = p->unk40[1] = p->unk40[2] = 0x7F;
+        p->unk43 = 0x99;
+        p->unk4A = 1;
+    }
 }
 
 // .text:0x000C7A0C size:0x650 mapped:0x80706AA0
@@ -1084,7 +1193,6 @@ void fn_3_C7A0C(void) {
 }
 
 // .text:0x000C805C size:0x1E0 mapped:0x807070F0
-extern RepC42A4Entry lbl_3_data_17514[10];
 extern u8 lbl_3_bss_9DE4;
 
 // Queues the draw batches of the five groups of lbl_3_data_17514 objects, each drawn at its own pose and again at its table x and z, 5 units below ground.
