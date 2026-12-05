@@ -28,7 +28,7 @@ void fn_3_A3B30(void);
 void fn_3_A3C00(void);
 void fn_3_A3CC0(void);
 void fn_3_A4158(s32 runnerIdx);
-void fn_3_A41E8(s32 arg0);
+void fn_3_A41E8(s32 base);
 s32 fn_3_A46A0(s32 idx);
 void fn_3_A4A10(void);
 void fn_3_A4F50(void);
