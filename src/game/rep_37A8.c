@@ -7,6 +7,7 @@
 #include "game/rep_1838.h"
 #include "game/gap_9CD90.h"
 #include "game/m_sound.h"
+#include "game/rep_AC8.h"
 #include "game/rep_3310.h"
 #include "game/rep_3880.h"
 #include "musyx/musyx.h"
@@ -88,9 +89,21 @@ extern void fn_3_157570(void);
 extern void fn_3_DE4FC(void);
 extern void fn_3_154214(void);
 extern u16 lbl_3_data_81FC[57];
+extern u8 lbl_3_data_21E08[8];
+extern u8 lbl_3_data_2127C[8][5];
+typedef struct {
+    VecXYZ unk_0x00;  /* 0x00 item rest position */
+    u8 _padC[0xC];
+    VecXYZ unk_0x18;  /* 0x18 */
+    VecXYZ unk_0x24;  /* 0x24 */
+} WallBallItemSpot;
+STATIC_ASSERT(sizeof(WallBallItemSpot) == 0x30);
+extern WallBallItemSpot lbl_3_data_21BC4[];
 /* Declared as in game/gap_106DFC.h, which cannot be included here (its lbl_80366158 view clashes with this unit's). */
 void fn_3_108854(void);
 void fn_3_10F550(u8 arg0, s16 arg1);
+/* Declared as in game/rep_1188.h, which cannot be included here (its u8 LERPToNewRange_Float view clashes). */
+void setFielderValues(s32 rosterID, s32 fielderIndex);
 extern VecXYZ lbl_3_data_21B94[4];
 extern u8 lbl_3_data_21E9C[4][4];
 extern s8 lbl_3_data_21EBC[4];
@@ -229,6 +242,40 @@ s32 fn_3_142030(s32 x, s32 y, s32 width) {
     return texelIndex(x, y, width);
 }
 
+/* FAKEMATCH: same body as fn_3_142088, which only matches written out; fn_3_146A90 needs it with the bss
+ * base passed in (hoisted to its prologue). */
+static inline void initPulseTexture(Rep37A8Bss_B7C0* bss) {
+    u32 y;
+    s32 x;
+    u8* p;
+    u32 off;
+    s32 width;
+
+    /* FAKEMATCH: width in a local (not a literal argument) keeps the y terms out of the x sum. */
+    width = 4;
+    for (y = 0; y < 4; y++) {
+        for (x = 0; x < 4; x++) {
+            off = texelIndex(x, y, width) * 4;
+            if (off < 32) {
+                p = bss->texData;
+                p += off;
+                p[0] = p[2] = 0xFF;
+                p[1] = p[3] = 0x96;
+            } else {
+                p = bss->texData;
+                p += off;
+                p[0] = p[2] = 0;
+                p[1] = p[3] = 0;
+            }
+        }
+    }
+    GXInitTexObj(&bss->texObj, bss->texData, 4, 4, GX_TF_RGBA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
+    GXInitTexObjLOD(&bss->texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    lbl_3_data_266A4 = -1;
+    bss->counter = 0;
+    bss->unk_0x01 = 0;
+}
+
 // Fills the 4x4 RGBA8 pulse texture (first 32 bytes FF/96 pairs, rest zero) and resets the pulse state.
 // .text:0x00142088 size:0x1D4 mapped:0x8078111C
 void fn_3_142088(void) {
@@ -334,7 +381,7 @@ void fn_3_142284(void) {
                     }
                     break;
                 case 1:
-                    if ((s8)g_Minigame._1C92[i] < 0) {
+                    if (g_Minigame._1C92[i] < 0) {
                         target->_2 = 0;
                     }
                     break;
@@ -1313,7 +1360,139 @@ void fn_3_1469CC(void) {
     }
 }
 
+/* Non-matching: about 100 lines, registers plus the texture tail.
+ * (a) first block: zero const r5 / &g_GameLogic r6 swapped; (b) per-player block: -1 in r0 and 0 in r5 swapped,
+ * and the coin-member / lbl_3_data_21B94 walkers (r24/r25) swapped; (c) the inlined pulse-texture fill is not
+ * unrolled in the target (mtctr 4, y/4*16 computed in the inner loop) while fn_3_142088's body unrolls by 2. */
+// One-time setup for the minigame: scores, CPU strengths, players and their fielders, coins, panel items, texture.
 // .text:0x00146A90 size:0x730 mapped:0x80785B24
 void fn_3_146A90(void) {
-    return;
+    Rep37A8Bss_B7C0* bss = &lbl_3_bss_B7C0;
+    s32 i;
+    Fielder* fielder;
+    s32 count;
+    s32 j;
+
+    if (g_GameLogic._125 == 0) {
+        fn_3_59A90();
+        g_Minigame._17C0 = 0;
+        g_Minigame.turnOverStatus = 0;
+        g_GameLogic.secondaryGameMode = 7;
+        g_Minigame._1A37 = 0;
+        for (i = 0; i < 4; i++) {
+            g_Minigame.miniGameCurrentPoints[i] = 0;
+            g_Minigame.miniGameLatestPoints[i] = 0;
+            g_Minigame.minigamePointsPair[i].current = 0;
+            g_Minigame.minigamePointsPair[i].latest = 0;
+            g_Minigame.players.fielderRosterIDs[i] = -1;
+            g_Minigame.minigameFielderIndex[i] = -1;
+            g_Minigame._18FC[i] = -1;
+            g_Minigame._1900[i] = -1;
+            g_Minigame.players._18EC[i + 4] = 0;
+        }
+        g_Scores.highscore = 0;
+        g_Minigame.pointsReqToWin_challenge = 0;
+        g_Minigame.turnNumberWithinRound = 0;
+        g_Minigame.minigamePlayerSelectedOrder = -1;
+        g_Minigame.rosterID = -1;
+        g_Minigame._17C0 = 0;
+        if (g_Minigame.multiPlayerInd == 0) {
+            g_Minigame._17C4 = lbl_3_data_21E08[g_Minigame.soloMinigameDifficulty] * 60;
+            for (i = 0; i < 4; i++) {
+                g_Minigame.players.aIStrength[i] =
+                    lbl_3_data_2127C[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
+            }
+        } else {
+            if (g_Minigame._1A3C != 0) {
+                for (i = 0; i < 4; i++) {
+                    g_Minigame.players.aIStrength[i] = lbl_3_data_2127C[7][0];
+                }
+            }
+            g_Minigame._17C4 = lbl_3_data_21E08[4] * 60;
+        }
+        fn_3_591AC();
+        fn_3_58870();
+        count = 0;
+        for (i = 0; i < 4; i++) {
+            if (g_Minigame.players.characterIndex[i] >= 0) {
+                g_Minigame.players.fielderRosterIDs[count] = i;
+                g_Minigame.minigameFielderIndex[g_Minigame.players.fielderRosterIDs[count]] = count + 2;
+                setFielderValues(i, g_Minigame.minigameFielderIndex[g_Minigame.players.fielderRosterIDs[count]]);
+                fielder = &g_Fielders[g_Minigame.minigameFielderIndex[g_Minigame.players.fielderRosterIDs[count]]];
+                g_Minigame.wallBall_coinGroupMembers[i][0] = -1;
+                g_Minigame.wallBall_coinGroupMembers[i][1] = -1;
+                g_Minigame.wallBall_coinGroupMembers[i][2] = -1;
+                g_Minigame._1C8A[i] = 0;
+                fielder->unk20D = i;
+                fielder->pos[0] = lbl_3_data_21B94[count].x;
+                g_Minigame._1B34[i] = -1;
+                g_Minigame._1C92[i] = -1;
+                fielder->pos[1] = lbl_3_data_21B94[count].y;
+                g_Minigame._1C9A[i] = 0;
+                fielder->pos[2] = lbl_3_data_21B94[count].z;
+                g_Minigame._1B50[i] = 0;
+                fielder->unk_0xC = lbl_3_data_21D2C[1];
+                g_Minigame._1B80[i] = 0;
+                fielder->unk1D2 = 0;
+                g_Minigame._1CA5[i] = 0;
+                fielder->unk50 = 0.0f;
+                g_Minigame._1CAD[i] = i;
+                fielder->unk48 = 1.5707964f;
+                g_Minigame._1CB1[i] = 0;
+                for (j = 0; j < 10; j++) {
+                    g_Minigame.pendingPoints[i][j] = 0;
+                }
+                g_Minigame._1C9E[i] = 0;
+                count++;
+            }
+        }
+        for (i = 0; i < 100; i++) {
+            g_Minigame.wallBall_coinsVisibleInd[i] = 0;
+            g_Minigame.wallBall_coinGroup[i] = -1;
+        }
+        g_Minigame._1B4C = 60;
+        fn_3_145B98();
+        for (i = 0; i < 3; i++) {
+            g_Minigame.progressItems[i].field_0x2A = 0;
+            g_Minigame.progressItems[i].field_0x2B = 0;
+            g_Minigame.progressItems[i].unk_0x2E = 0;
+            g_Minigame.progressItems[i].field_0x1A = 0;
+            g_Minigame.progressItems[i].field_0x1C = -1;
+            g_Minigame.progressItems[i].unk_0x1E = 0;
+            g_Minigame.progressItems[i].unk_0x20 = 0;
+            g_Minigame.progressItems[i].unk_0x22 = 0;
+            g_Minigame.progressItems[i].field_0x33 = 0xFF;
+            g_Minigame.progressItems[i].pos.x = lbl_3_data_21BC4[i].unk_0x00.x;
+            g_Minigame.progressItems[i].pos.y = lbl_3_data_21BC4[i].unk_0x00.y;
+            g_Minigame.progressItems[i].pos.z = lbl_3_data_21BC4[i].unk_0x00.z;
+            for (j = 0; j < 4; j++) {
+                g_Minigame.progressItems[i].unk_0x2F[j] = -1;
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            g_Minigame._1CA9[i] = 0;
+        }
+        g_Minigame._1CA2 = 0;
+        g_Minigame._1CA3 = 0;
+        g_Minigame._1CA4 = 0;
+        if (g_Minigame.multiPlayerInd == 0) {
+            g_Minigame._1B4E = RandomInt_Game_Range(lbl_3_data_21DC8[g_Minigame.soloMinigameDifficulty][0].startSeconds,
+                                                    lbl_3_data_21DC8[g_Minigame.soloMinigameDifficulty][0].endSeconds) *
+                               60;
+        } else {
+            g_Minigame._1B4E =
+                RandomInt_Game_Range(lbl_3_data_21DC8[4][0].startSeconds, lbl_3_data_21DC8[4][0].endSeconds) * 60;
+        }
+        minigamesSetSomePointers();
+        minigamesGXStuff();
+        minigamesSetSomePointers2();
+        for (i = 0; i < 40; i++) {
+            g_Minigame.objects[i].active = 0;
+        }
+        fn_3_157588(40);
+        g_GameLogic._125++;
+    } else {
+        fn_3_5A6D4(5);
+    }
+    initPulseTexture(bss);
 }
