@@ -1099,7 +1099,7 @@ void fn_3_13AA78(void) {
 }
 
 // .text:0x0013ACB4 size:0x10C mapped:0x80779D48
-void fn_3_13ACB4(void) {
+void fn_3_13ACB4(WallBallMovingWall* wall) {
     return;
 }
 
@@ -1189,7 +1189,27 @@ void fn_3_13B284(void) {
     return;
 }
 
+/* Ends the wall-ball round: records the result and clears coins, targets and the round countdown.
+ * FAKEMATCH: duplicated from fn_3_13B9C4; calling the inline from there changes how its clear loops unroll. */
+static inline void endWallBallRound(void) {
+    u32 i;
+    fn_3_157570();
+    fn_3_DE4FC();
+    fn_3_5A6D4(14);
+    fn_80011578();
+    for (i = 0; i < 100; i++) {
+        g_Minigame.wallBall_coinsVisibleInd[i] = 0;
+    }
+    g_Minigame._1D50 = 30;
+    g_Minigame._1D6C = 0;
+    for (i = 0; i < 4; i++) {
+        g_Minigame.unkBB0[i].unk3D = 0;
+    }
+    g_Minigame._CCE[0] = 0;
+}
+
 // .text:0x0013B9C4 size:0x16C mapped:0x8077AA58
+// Ends the wall-ball round (standalone copy of endWallBallRound).
 void fn_3_13B9C4(void) {
     u32 i;
     fn_3_157570();
@@ -1228,15 +1248,21 @@ static inline void initMinigameTargetSpeeds(void) {
     }
 }
 
-void fn_3_13BB30(void) {
+/* Sets the wall-ball round up and fades the scene in. */
+static inline void startWallBallRound(void) {
     fn_3_F1DC();
     initMinigameTargetSpeeds();
     changeScene(1, 6);
     fn_3_5A6D4(2);
 }
 
+void fn_3_13BB30(void) {
+    startWallBallRound();
+}
+
 // .text:0x0013BBF4 size:0xC4 mapped:0x8077AC88
-void fn_3_13BBF4(void) {
+/* Intro sequence: shows the start banner, waits its duration (frames), then starts the round. */
+static inline void updateWallBallIntro(void) {
     GameControlsStruct* gl = &g_GameLogic;
 
     switch (gl->_125) {
@@ -1257,6 +1283,10 @@ void fn_3_13BBF4(void) {
     }
 }
 
+void fn_3_13BBF4(void) {
+    updateWallBallIntro();
+}
+
 // .text:0x0013BCB8 size:0x7AC mapped:0x8077AD4C
 void fn_3_13BCB8(void) {
     return;
@@ -1268,6 +1298,26 @@ void fn_3_13C464(void) {
 }
 
 // .text:0x0013C468 size:0x328 mapped:0x8077B4FC
+// Wall-ball per-frame state machine, dispatched on the game status; also counts the shared HUD timer down.
 void fn_3_13C468(void) {
-    return;
+    switch (g_GameLogic.gameStatus) {
+    case 4:
+        fn_3_13BCB8();
+        break;
+    case 26:
+        updateWallBallIntro();
+        break;
+    case 0:
+        startWallBallRound();
+        break;
+    case 2:
+        fn_3_13B284();
+        break;
+    case 15:
+        endWallBallRound();
+        break;
+    }
+    if (lbl_3_common_bss_34C58._30 != 0) {
+        lbl_3_common_bss_34C58._30--;
+    }
 }
