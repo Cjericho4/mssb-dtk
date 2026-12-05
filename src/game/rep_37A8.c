@@ -55,7 +55,11 @@ typedef struct WallBallCountdown {
     s16 unk_0xC; // 0x0C (transitionFrames in rep_3310's ProgressScaleTiming view)
     u8 _padE[0x2];
     s16 unk_0x10; // 0x10
-    u8 _pad12[0xE];
+    u8 _pad12[0x2];
+    s16 unk_0x14; // 0x14
+    u8 _pad16[0x6];
+    s16 unk_0x1C; // 0x1C
+    u8 _pad1E[0x2];
     s16 unk_0x20; // 0x20
     s16 countdown; // 0x22
     u8 _pad24[0x2];
@@ -571,9 +575,81 @@ void fn_3_1430D0(s32 index, s32 player) {
     }
 }
 
+// Moves one flying ball a frame (bounce off the floor, expire) and knocks down the first standing player it touches.
 // .text:0x00143358 size:0x3BC mapped:0x807823EC
 void fn_3_143358(s32 slotIdx) {
-    return;
+    MinigameObject* obj = &g_Minigame.objects[slotIdx];
+    Fielder* fielder;
+    Vec dir;
+    f32 dx;
+    f32 dz;
+    f32 dx2;
+    f32 dz2;
+    f32 dist;
+    s32 i;
+
+    obj->unk_0x20++;
+    if (obj->unk_0x20 > lbl_3_data_21E68.unk_0x14) {
+        obj->active = 0;
+        return;
+    }
+    obj->pos.x += obj->rot.x;
+    obj->pos.y += obj->rot.y;
+    obj->pos.z += obj->rot.z;
+    if (obj->active == 2) {
+        obj->rot.y += obj->_18;
+    }
+    if (obj->pos.y < lbl_3_data_21E24[13]) {
+        if (obj->pos.z < 0.0f) {
+            if (obj->active == 2) {
+                g_Minigame._1C9E[obj->_1C] = 0;
+            }
+            obj->active = 0;
+            return;
+        }
+        obj->rot.y = -obj->rot.y;
+    }
+    for (i = 0; i < 4; i++) {
+        if (g_Minigame.minigameFielderIndex[i] < 0) {
+            continue;
+        }
+        fielder = &g_Fielders[g_Minigame.minigameFielderIndex[i]];
+        if (g_Minigame._1CA5[i] != 0) {
+            continue;
+        }
+        dx = obj->pos.x - fielder->pos[0];
+        dz = obj->pos.z - fielder->pos[2];
+        dx2 = dx * dx;
+        dz2 = dz * dz;
+        dist = dolsqrtf2(dx2 + dz2);
+        if (lbl_3_data_21E24[2] + lbl_3_data_47BC[fielder->unk1C9] > dist) {
+            if (obj->active == 2) {
+                g_Minigame._1C9E[obj->_1C] = 0;
+            }
+            obj->active = 0;
+            if (g_Minigame._1C9A[i] != 0) {
+                return;
+            }
+            g_Minigame._1C9A[i] = 1;
+            g_Minigame._1B34[i + 4] = lbl_3_data_21E68.unk_0x1C;
+            g_Minigame._1B50[i] = 0;
+            dir.x = obj->rot.x;
+            dir.y = 0.0f;
+            dir.z = obj->rot.z;
+            PSVECNormalize(&dir, &dir);
+            fielder->unk38 = dir.x;
+            fielder->unk3C = dir.z;
+            fielder->unk50 = lbl_3_data_21E24[15];
+            g_Minigame.unk_0x1DF4[i] = 1;
+            fn_3_6C854(g_Minigame.players.characterIndex[i], 2);
+            if (g_Minigame._1CB1[i] < 0xFFFE) {
+                g_Minigame._1CB1[i]++;
+            } else {
+                g_Minigame._1CB1[i] = 0xFF;
+            }
+            return;
+        }
+    }
 }
 
 // .text:0x00143714 size:0x5C mapped:0x807827A8
