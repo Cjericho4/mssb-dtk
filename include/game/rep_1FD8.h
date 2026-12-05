@@ -8,12 +8,14 @@
 extern s32 lbl_3_bss_9D9C;
 extern u8 lbl_3_bss_9DE7;
 extern u8 lbl_3_bss_9D82;
-extern u8 *lbl_3_bss_9D98;
+struct TextureHeader;
+extern struct TextureHeader* lbl_3_bss_9D98; /* the three lightning textures */
 
 void fn_3_C1964(void);
 void fn_3_C1974(u8 *arg0);
 void fn_3_C19C8(void);
-void fn_3_C1C18(void);
+struct CameraSlot_17804;
+void fn_3_C1C18(struct CameraSlot_17804* slot);
 void fn_3_C2244(void);
 struct C2310Holder;
 void fn_3_C2310(struct C2310Holder* holder, MtxPtr camera);

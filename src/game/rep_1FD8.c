@@ -13,6 +13,8 @@
 #include "game/game_batter.h"
 #include "Dolphin/mtxext.h"
 #include "game/gap_B7EF0.h"
+#include "game/textureHeader.h"
+#include "Dolphin/GX/GXFifo.h"
 #include "game/m_sound.h"
 
 extern f32 lbl_3_rodata_21F0;
@@ -27,7 +29,7 @@ typedef struct {
     u8 unk98; /* 0x98 */
 } C23E0Inner;
 
-typedef struct {
+typedef struct CameraSlot_17804 {
     u8 _pad0[0x8];
     Mtx mtx;                    /* 0x08 */
     DrawingSceneStruct* scene;  /* 0x38 */
@@ -72,7 +74,7 @@ void fn_3_C1964(void) {
 void fn_3_C1974(u8 *arg0) {
     QueueEntry *q = fn_800B0A5C_insertQueue(fn_3_C2644, 4);
     q->unk10 = 0;
-    lbl_3_bss_9D98 = arg0 + 0x3C4;
+    lbl_3_bss_9D98 = (TextureHeader*)(arg0 + 0x3C4);
     lbl_3_bss_9D9C = 0;
 }
 
@@ -103,8 +105,88 @@ void fn_3_C19C8(void) {
 }
 
 // .text:0x000C1C18 size:0x62C mapped:0x80700CAC
-void fn_3_C1C18(void) {
-    return;
+extern f32 lbl_3_data_1787C;
+
+/* Non-matching: 49 lines, all in the bolt-segment part (see .agent/units/game__game__rep_1FD8.md). */
+// Draws the lightning strike: a camera-facing glow quad at the strike point, then the remaining bolt segments as textured quads chained from it; fades it out once all segments are shown.
+void fn_3_C1C18(CameraSlot_17804* slot) {
+    Mtx identity = { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } };
+    Vec pos;
+    RepC19C8Obj* obj;
+    s32 i;
+    s32 alpha;
+    u32 color;
+    f32 halfWidth;
+    f32 height;
+    f32 dx;
+    f32 dy;
+
+    obj = (RepC19C8Obj*)slot->scene;
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, 0);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumChans(1);
+    GXSetNumTexGens(1);
+    GXSetNumTevStages(1);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
+    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+    GXLoadPosMtxImm(identity, 0);
+    GXSetCurrentMtx(0);
+    for (i = 0; i <= 2; i++) {
+        SetDisplayStateTexture(&lbl_3_bss_9D98[i], i, i);
+    }
+    color = (s32)(obj->unk2A * lbl_3_data_1787C) | 0xFFFFFF00;
+    PSMTXMultVec(slot->mtx, (Vec*)&obj->unk14, &pos);
+    halfWidth = 512.0f * ((100.0f + (s8)obj->unk24) / 100.0f) * -pos.z / 1280.0f / 2.0f;
+    height = 256.0f * ((100.0f + (s8)obj->unk24) / 100.0f) * -pos.z / 1280.0f;
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(pos.x - halfWidth, pos.y - 0.25f * height, pos.z);
+    GXColor1u32(color);
+    GXTexCoord2u16(0, 0);
+    GXPosition3f32(pos.x - halfWidth, pos.y + 0.75f * height, pos.z);
+    GXColor1u32(color);
+    GXTexCoord2u16(0, 1);
+    GXPosition3f32(pos.x + halfWidth, pos.y + 0.75f * height, pos.z);
+    GXColor1u32(color);
+    GXTexCoord2u16(1, 1);
+    GXPosition3f32(pos.x + halfWidth, pos.y - 0.25f * height, pos.z);
+    GXColor1u32(color);
+    GXTexCoord2u16(1, 0);
+    height = 256.0f * -pos.z / 1280.0f;
+    color = obj->unk2A | 0xFFFFFF00;
+    for (i = obj->unk29; i < 2; i++) {
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, obj->unk27[i], GX_COLOR0A0);
+        SetDisplayStateTexture(&lbl_3_bss_9D98[obj->unk27[i]], 0, 0);
+        dy = ((100.0f + (s8)obj->unk25[i]) / 100.0f) * height * cos(0.0000958738f * obj->unk20[i]);
+        dx = ((100.0f + (s8)obj->unk25[i]) / 100.0f) * height * sin(0.0000958738f * obj->unk20[i]);
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        GXPosition3f32(pos.x, pos.y, pos.z);
+        GXColor1u32(color);
+        GXTexCoord2u16(0, 0);
+        GXPosition3f32(pos.x - dx, pos.y + dy, pos.z);
+        GXColor1u32(color);
+        GXTexCoord2u16(0, 1);
+        GXPosition3f32(pos.x + dy - dx, dx + (pos.y + dy), pos.z);
+        GXColor1u32(color);
+        GXTexCoord2u16(1, 1);
+        GXPosition3f32(pos.x + dy, pos.y + dx, pos.z);
+        GXColor1u32(color);
+        GXTexCoord2u16(1, 0);
+        pos.x += (dy - dx) / 2.0f;
+        pos.y += (dy + dx) / 2.0f;
+    }
+    obj->unk29 -= (obj->unk29 != 0);
+    alpha = obj->unk2A - (obj->unk29 == 0) * 42;
+    alpha *= (alpha > 0);
+    obj->unk2A = alpha;
 }
 
 // .text:0x000C2244 size:0xCC mapped:0x807012D8
