@@ -26,6 +26,8 @@ extern SND_VOICEID lbl_3_data_182C0;
 extern f32 lbl_3_bss_A030;
 extern u8 lbl_3_rodata_2498[4];
 extern u8 lbl_3_rodata_249C[4];
+extern const Vec lbl_3_rodata_24D0;
+extern const Vec lbl_3_rodata_24DC;
 extern s32 lbl_3_bss_ADD0[12];
 extern const Vec lbl_3_rodata_24A0[4];
 extern s32 lbl_3_data_182C4;
@@ -1895,8 +1897,55 @@ void fn_3_D3F54(void) {
 }
 
 // .text:0x000D4780 size:0x524 mapped:0x80713814
+// Hangs the placed object's eight-link chain between its fixed end and its own anchor point: links evenly spaced on
+// the straight line, sagging by a half sine (deeper the shorter the span), never below each link's radius.
 void fn_3_D4780(StaC2PlacedObj* obj) {
-    return;
+    ControlExt ctrl;
+    Mtx m;
+    Vec end;
+    Vec anchor = lbl_3_rodata_24E8[0];
+    Vec d;
+    f32 len;
+    u32 i;
+
+    memcpy(&anchor, &lbl_3_rodata_24E8[0], sizeof(Vec));
+    if (lbl_3_data_182C8[obj->idx].unk30 == 0) {
+        memcpy(&end, &lbl_3_rodata_24DC, sizeof(Vec));
+    } else {
+        memcpy(&end, &lbl_3_rodata_24D0, sizeof(Vec));
+    }
+    end.y = 0.5f;
+    anchor.y = -0.5f;
+    ctrl.control.type = 0;
+    if (obj->unkCA == 0) {
+        CTRLSetRotation(&ctrl.control, lbl_3_data_182C8[obj->idx].rotB.x, -lbl_3_data_182C8[obj->idx].rotB.y, lbl_3_data_182C8[obj->idx].rotB.z);
+    } else {
+        CTRLSetRotation(&ctrl.control, lbl_3_data_182C8[obj->idx].rotA.x, -lbl_3_data_182C8[obj->idx].rotA.y, lbl_3_data_182C8[obj->idx].rotA.z);
+    }
+    CTRLBuildMatrix(&ctrl.control, m);
+    PSMTXMultVec(m, &anchor, &anchor);
+    anchor.y *= -1.0f;
+    anchor.x += obj->pos.x;
+    anchor.y += obj->pos.y;
+    anchor.z += obj->pos.z;
+    PSVECSubtract(&anchor, &end, &d);
+    len = PSVECMag(&d);
+    for (i = 0; i < 8; i++) {
+        obj->entries[i].unkC[0].x = (i / 7.0f) * d.x + end.x;
+        obj->entries[i].unkC[0].y = (i / 7.0f) * d.y + end.y;
+        obj->entries[i].unkC[0].z = (i / 7.0f) * d.z + end.z;
+    }
+    for (i = 0; i < 8; i++) {
+        obj->entries[i].unkC[0].y -= (7.125f - len / 2.0f) * (f32)sin(3.1415927f * (i / 7.0f));
+        if (obj->entries[i].unkC[0].y < obj->entries[i].unk8) {
+            obj->entries[i].unkC[0].y = obj->entries[i].unk8;
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        memcpy(&obj->entries[i].unkC[1], &obj->entries[i].unkC[0], sizeof(Vec));
+        memset(&obj->entries[i].unk24, 0, sizeof(Vec));
+        memset(&obj->entries[i].unk30, 0, sizeof(Vec));
+    }
 }
 
 static inline void staC2PlaceObj(StaC2PlacedObj* obj) {
