@@ -112,8 +112,89 @@ void fn_3_EE388(void) {
 }
 
 // .text:0x000EE67C size:0x2F0 mapped:0x8072D710
-void fn_3_EE67C(struct DODisplayObj* dispObj, MtxPtr camera) {
-    return;
+/* Bytes per vertex component of a GX component type (u8 / s8, u16 / s16, f32). */
+static inline u8 componentSize(u8 type) {
+    switch (type) {
+    case 0:
+    case 1:
+        return 1;
+    case 2:
+    case 3:
+        return 2;
+    case 4:
+        return 4;
+    }
+    return 0;
+}
+
+// Draw a heat-haze display object with positions only: its callback state sets up the projected
+// distortion texture (fn_3_EE100) instead of the object's own material.
+void fn_3_EE67C(StaC5DisplayObj* obj, MtxPtr camera) {
+    GXVtxDescList list[26];
+    Mtx matrix;
+    StaC5DisplayState* state;
+    s32 i;
+
+    PSMTXConcat(camera, obj->worldMatrix, matrix);
+    GXLoadPosMtxImm(matrix, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXSetArray(GX_VA_POS, obj->positionData->positionArray,
+               obj->positionData->compCount * componentSize(obj->positionData->quantizeInfo >> 4));
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, obj->positionData->quantizeInfo >> 4,
+                    obj->positionData->quantizeInfo & 0xF);
+    GXSetNumTexGens(1);
+    state = obj->displayData->states;
+    for (i = 0; i < obj->displayData->numStates; i++) {
+        switch (state->id) {
+        case STA_C5_STATE_TEXTURE:
+            break;
+        case STA_C5_STATE_VTX_DESC: {
+            s32 count;
+            s32 shift;
+            s32 attr;
+            u32 type;
+
+            GXClearVtxDesc();
+            count = 0;
+            type = state->setting & 3;
+            if (type != 0) {
+                list[0].mAttr = GX_VA_PNMTXIDX;
+                list[0].mType = type;
+                count = 1;
+            }
+            attr = GX_VA_POS;
+            for (shift = 2; shift < 26; shift += 2) {
+                type = (state->setting >> shift) & 3;
+                if (type != 0) {
+                    list[count].mAttr = attr;
+                    list[count].mType = type;
+                    count++;
+                }
+                attr++;
+            }
+            type = (state->setting >> 26) & 3;
+            if (type != 0) {
+                list[count].mAttr = attr;
+                list[count].mType = type;
+                count++;
+            }
+            list[count].mAttr = GX_VA_NULL;
+            GXSetVtxDescv(list);
+            break;
+        }
+        case STA_C5_STATE_CALLBACK:
+            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, 0, GX_DF_NONE, GX_AF_NONE);
+            fn_3_EE100(obj, camera);
+            break;
+        /* FAKEMATCH: the empty case gives the target's compare tree (pivot on 3). */
+        case STA_C5_STATE_MTX_LOAD:
+            break;
+        }
+        if (state->primitiveList != NULL) {
+            GXCallDisplayList(state->primitiveList, state->listSize);
+        }
+        state++;
+    }
 }
 
 // .text:0x000EE96C size:0x228 mapped:0x8072DA00
@@ -189,7 +270,7 @@ void fn_3_EEE3C(void) {
         pos.z = bone->worldMtx[2][3];
         fn_3_EE96C(&pos);
         if (bone->dispObj != NULL) {
-            DOSetWorldMatrix(bone->dispObj, bone->worldMtx);
+            DOSetWorldMatrix((struct DODisplayObj*)bone->dispObj, bone->worldMtx);
             fn_3_EE67C(bone->dispObj, fn_80052734(fn_8005268C())->viewMtx);
         }
         bone = bone->next;

@@ -158,16 +158,49 @@ typedef struct StaC5Bss_AEE0 {
     /* 0x340 */ u8 unk340;
 } StaC5Bss_AEE0;
 extern StaC5Bss_AEE0 lbl_3_bss_AEE0;
-/* View of the game's display object. struct DODisplayObj in C3/actor.h puts worldMatrix at 0x1C,
-   but the game's object has it at 0x18 (DOSetWorldMatrix; Gap800B993CObj is the same object). */
+/* Views of the game's display object chain. struct DODisplayObj in C3/actor.h puts worldMatrix
+   at 0x1C, but the game's object has it at 0x18 (DOSetWorldMatrix). Same objects as the
+   Gap80039AA8* types, whose header redeclares GX functions and cannot be included with gx.h. */
+typedef struct StaC5PositionHeader {
+    /* 0x0 */ void* positionArray;
+    /* 0x4 */ u16 numPositions;
+    /* 0x6 */ u8 quantizeInfo; /* component type << 4 | fraction bits */
+    /* 0x7 */ u8 compCount;
+} StaC5PositionHeader;
+
+enum {
+    STA_C5_STATE_TEXTURE = 1,
+    STA_C5_STATE_VTX_DESC = 2, /* setting: two bits of attribute type per attribute */
+    STA_C5_STATE_CALLBACK = 3,
+    STA_C5_STATE_MTX_LOAD = 4
+};
+
+typedef struct StaC5DisplayState {
+    /* 0x0 */ u8 id; /* STA_C5_STATE_* */
+    /* 0x1 */ u8 _pad1[0x3];
+    /* 0x4 */ u32 setting;
+    /* 0x8 */ void* primitiveList;
+    /* 0xC */ u32 listSize;
+} StaC5DisplayState;
+STATIC_ASSERT(sizeof(StaC5DisplayState) == 0x10);
+
+typedef struct StaC5DisplayHeader {
+    /* 0x0 */ void* primitiveBank;
+    /* 0x4 */ StaC5DisplayState* states;
+    /* 0x8 */ u16 numStates;
+} StaC5DisplayHeader;
+
 typedef struct StaC5DisplayObj {
-    /* 0x00 */ u8 _pad0[0x18];
+    /* 0x00 */ StaC5PositionHeader* positionData;
+    /* 0x04 */ u8 _pad4[0x10 - 0x4];
+    /* 0x10 */ StaC5DisplayHeader* displayData;
+    /* 0x14 */ u8 _pad14[0x18 - 0x14];
     /* 0x18 */ Mtx worldMatrix;
 } StaC5DisplayObj;
 
 typedef struct StaC5Bone {
     /* 0x000 */ u8 _pad0[0x14];
-    /* 0x014 */ struct DODisplayObj* dispObj;
+    /* 0x014 */ StaC5DisplayObj* dispObj;
     /* 0x018 */ u8 _pad18[0xEC - 0x18];
     /* 0x0EC */ MtxPtr worldMtx;
     /* 0x0F0 */ u8 _padF0[0x100 - 0xF0];
@@ -214,7 +247,7 @@ void fn_800A7D4C(s32 arg0, void* elem);
 void fn_3_EDFAC(void);
 void fn_3_EE100(StaC5DisplayObj* dispObj, MtxPtr camera);
 void fn_3_EE388(void);
-void fn_3_EE67C(struct DODisplayObj* dispObj, MtxPtr camera);
+void fn_3_EE67C(StaC5DisplayObj* obj, MtxPtr camera);
 void fn_3_EE96C(Vec* pos);
 void fn_3_EEB94(void);
 void fn_3_EECF4(void);
