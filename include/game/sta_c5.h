@@ -238,7 +238,7 @@ void fn_3_F22FC(StaC5PlacedObj* obj, s32 fielderIdx);
 void fn_3_F2448(void);
 void fn_3_F2724(void);
 void fn_3_F2938(void);
-void fn_3_F2FFC(void);
+void fn_3_F2FFC(StaC5PlacedObj* obj, f32 x, f32 z);
 void fn_3_F31E0(void);
 u32 fn_3_F37BC(u32 n, u32 k);
 void fn_3_F38D4(void);

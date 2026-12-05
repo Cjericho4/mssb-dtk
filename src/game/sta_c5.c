@@ -634,8 +634,52 @@ void fn_3_F2938(void) {
 }
 
 // .text:0x000F2FFC size:0x1E4 mapped:0x80732090
-void fn_3_F2FFC(void) {
-    return;
+/* Control points of the degree-6 Bezier path walked by a placed object (see fn_3_F38D4). */
+extern Vec lbl_3_bss_B260[7];
+
+/* FAKEMATCH: fabs has to be an inline function (not the math.h macro) for the register order. */
+static inline f64 fabsInline(f64 x) {
+    return __fabs(x);
+}
+
+static inline f64 signOf(f32 value) {
+    return value / fabsInline(value);
+}
+
+// Build the path from the object's home through (x, z) and out to the side wall at x = +-80.
+void fn_3_F2FFC(StaC5PlacedObj* obj, f32 x, f32 z) {
+    Vec dir;
+    s8 side;
+
+    side = signOf(x - obj->homeX);
+    if (side == 0) {
+        side = -signOf(obj->homeX);
+    }
+    dir.x = x - obj->homeX;
+    dir.y = 0.0f;
+    dir.z = z - obj->homeZ;
+    PSVECNormalize(&dir, &dir);
+    lbl_3_bss_B260[0].x = obj->homeX + 10.0f * dir.x;
+    lbl_3_bss_B260[0].y = 0.0f;
+    lbl_3_bss_B260[0].z = obj->homeZ + 10.0f * dir.z;
+    lbl_3_bss_B260[1].x = obj->homeX + 0.33333334f * (x - obj->homeX);
+    lbl_3_bss_B260[1].y = 0.0f;
+    lbl_3_bss_B260[1].z = obj->homeZ + 0.33333334f * (z - obj->homeZ);
+    lbl_3_bss_B260[2].x = obj->homeX + 0.6666667f * (x - obj->homeX);
+    lbl_3_bss_B260[2].y = 0.0f;
+    lbl_3_bss_B260[2].z = obj->homeZ + 0.6666667f * (z - obj->homeZ);
+    lbl_3_bss_B260[3].x = x;
+    lbl_3_bss_B260[3].y = 0.0f;
+    lbl_3_bss_B260[3].z = z;
+    lbl_3_bss_B260[4].x = x + ((f32)(side * 80) - x) / 3.0f;
+    lbl_3_bss_B260[4].y = 0.0f;
+    lbl_3_bss_B260[4].z = z;
+    lbl_3_bss_B260[5].x = x + 2.0f * ((f32)(side * 80) - x) / 3.0f;
+    lbl_3_bss_B260[5].y = 0.0f;
+    lbl_3_bss_B260[5].z = z;
+    lbl_3_bss_B260[6].x = (f32)(side * 80);
+    lbl_3_bss_B260[6].y = 0.0f;
+    lbl_3_bss_B260[6].z = z;
 }
 
 // .text:0x000F31E0 size:0x5DC mapped:0x80732274
