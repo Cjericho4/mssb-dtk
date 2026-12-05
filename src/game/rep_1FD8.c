@@ -221,8 +221,50 @@ void fn_3_C24A0(void) {
 }
 
 // .text:0x000C2644 size:0x330 mapped:0x807016D8
+// Task: runs the stadium's 30-second lightning cycle, starting a flash (fn_3_C24A0) and a strike at frames 300, 310 and 1200; stops when flagged or at the championship screen.
 void fn_3_C2644(void) {
-    return;
+    QueueEntry* q;
+    s32 i;
+    s32 r;
+
+    if (g_d_GameSettings.minigamesEnabled && g_GameLogic.gameStatus >= GAME_STATUS_0x1B && g_GameLogic.gameStatus <= 0x29) {
+        return;
+    }
+    if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
+        lbl_3_bss_9D9C = 1;
+    }
+    if (lbl_3_bss_9D9C != 0) {
+        fn_800B0A14_removeQueue();
+        return;
+    }
+    switch (lbl_803CC1B8->loadingState = (lbl_803CC1B8->loadingState + 1) % 1800) {
+    case 300:
+    case 310:
+    case 1200:
+        q = fn_800B0A5C_insertQueue(fn_3_C24A0, 5);
+        q->unk10 = 0x10;
+        /* FAKEMATCH: copy of fn_3_C19C8; inlining it (auto_inline or a shared static inline) swaps the loop counter registers */
+        if (lbl_3_bss_9D90 == NULL) {
+            lbl_3_bss_9D90 = (RepC19C8Obj*)fn_800B0A5C_insertQueue(fn_3_C2244, 5);
+        }
+        if (lbl_803CC1B8->loadingState != 0x136) {
+            fn_3_B7FC8(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 6, 8);
+        }
+        lbl_3_bss_9D90->unk2A = 0xFF;
+        lbl_3_bss_9D90->unk29 = 2;
+        r = rand() % 3;
+        lbl_3_bss_9D90->unk14 = lbl_3_data_17880[r][0];
+        lbl_3_bss_9D90->unk18 = lbl_3_data_17880[r][1];
+        lbl_3_bss_9D90->unk1C = lbl_3_data_17880[r][2];
+        lbl_3_bss_9D90->unk24 = 10 - rand() % 20;
+        i = 2;
+        while (i-- != 0) {
+            lbl_3_bss_9D90->unk20[i] = (rand() * (((0x1FFF - (rand() * 0x3FFF) / 0x7FFF) >> (1 - i)) + 0x1FFF)) / 0x7FFF;
+            lbl_3_bss_9D90->unk25[i] = lbl_3_bss_9D90->unk24 + 2 - rand() % 2;
+            lbl_3_bss_9D90->unk27[i] = rand() % 2 + 1;
+        }
+        break;
+    }
 }
 
 // .text:0x000C2974 size:0x18 mapped:0x80701A08
