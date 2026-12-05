@@ -625,7 +625,7 @@ typedef struct FieldingLogic {
     /* 0xEE */ s16 unkEE;
     /* 0xF0 */ s16 unk_0xF0; /* frames since the last throw while unkC4 is set (fn_3_55918) */
     /* 0xF2 */ s16 unk_0xF2;
-    /* 0xF4 */ u8 _padF4[0xF6 - 0xF4];
+    /* 0xF4 */ s16 unk_0xF4;
     /* 0xF6 */ s16 bodyCheckStageCountdown; /* fn_3_A96FC; frame timing: stats.md section 6.1 */
     /* 0xF8 */ u8 unk_F8[9];
     /* 0x101 */ u8 unk101[5];
@@ -653,7 +653,8 @@ typedef struct FieldingLogic {
     /* 0x11B */ u8 unk11B;
     /* 0x11C */ u8 unk11C;
     /* 0x11D */ u8 unk_0x11D;
-    /* 0x11E */ u8 _pad11E[0x123 - 0x11E];
+    /* 0x11E */ u8 unk_0x11E;
+    /* 0x11F */ u8 _pad11F[0x123 - 0x11F];
     /* 0x123 */ u8 unk123;
     /* 0x124 */ u8 unk_0x124; /* frame countdown (fn_3_57144) */
     /* 0x125 */ s8 unk125;
@@ -2496,7 +2497,7 @@ typedef struct Fielder {
     /* 0x1C2 */ s16 unk1C2;
     /* 0x1C4 */ u8 unk1C4;
     /* 0x1C5 */ u8 unk1C5;
-    /* 0x1C6 */ u8 _pad1C6;
+    /* 0x1C6 */ u8 unk_0x1C6;
     /* 0x1C7 */ u8 unk1C7;
     /* 0x1C8 */ union {
         u8 _pad1C8;
