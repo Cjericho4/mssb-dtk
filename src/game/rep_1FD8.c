@@ -11,6 +11,7 @@
 #include "game/rep_3880.h"
 #include "Dolphin/gx.h"
 #include "game/game_batter.h"
+#include "Dolphin/mtxext.h"
 
 extern f32 lbl_3_rodata_21F0;
 extern u32 lbl_3_bss_9D84;
@@ -255,7 +256,7 @@ void fn_3_C298C(void) {
     }
     for (i = 0; i < 6; i++) {
         if (scene->objs[i] == NULL || scene->objs[i]->unk8 == 0) {
-            scene->objs[i] = (C298CObj*)fn_80033A24(fn_3_C30F0, 0x80, 0, 0x15, 1, 0);
+            scene->objs[i] = (C298CObj*)fn_80033A24((void (*)())fn_3_C30F0, 0x80, 0, 0x15, 1, 0);
             if (scene->objs[i] != NULL) {
                 fn_3_C366C(scene->objs[i], i);
             }
@@ -264,11 +265,70 @@ void fn_3_C298C(void) {
 }
 
 // .text:0x000C2AA0 size:0x1E0 mapped:0x80701B34
-void fn_3_C2AA0(void) {
-    return;
+/* Non-matching: 15 lines, float register allocation in the corner setup only (see .agent/units notes). */
+// Returns whether a width x height quad at world position pos (transformed to view space in place) can be on screen.
+u8 fn_3_C2AA0(Vec* pos, f32 width, f32 height) {
+    Vec corners[4];
+    Vec out;
+    CameraView* view;
+    u32 i;
+    u8 acc;
+    u8 flags;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 hw;
+    f32 hh;
+    f32 half;
+    f32 x0;
+    f32 y0;
+    f32 x1;
+    f32 y1;
+
+    acc = 0;
+    view = fn_80052734(fn_8005268C());
+    PSMTXMultVec(view->viewMtx, pos, pos);
+    if (pos->z > -1.0f || pos->z < -512.0f) {
+        return FALSE;
+    }
+    half = 0.5f;
+    hh = height * half;
+    hw = width * half;
+    x = pos->x;
+    y = pos->y;
+    z = pos->z;
+    x0 = x - hw;
+    y0 = y - hh;
+    x1 = x + hw;
+    y1 = y + hh;
+    corners[0].z = corners[1].z = corners[2].z = corners[3].z = z;
+    corners[0].x = corners[3].x = x0;
+    corners[1].x = corners[2].x = x1;
+    corners[0].y = corners[1].y = y0;
+    corners[3].y = corners[2].y = y1;
+    for (i = 0; i < 4; i++) {
+        PSMTX44MultVec(view->projMtx, &corners[i], &out);
+        flags = (out.x < -1.0f) | ((out.x > 1.0f) << 1);
+        flags |= (out.y < -1.0f) << 2;
+        flags |= (out.y > 1.0f) << 3;
+        if (flags == 0) {
+            return TRUE;
+        }
+        acc &= flags;
+    }
+    if ((u32)(acc & 3) == 1 || (u32)(acc & 3) == 2) {
+        return FALSE;
+    }
+    if ((u32)(acc & 0xC) == 4 || (u32)(acc & 0xC) == 8) {
+        return FALSE;
+    }
+    return TRUE;
 }
 
 // .text:0x000C2C80 size:0x25C mapped:0x80701D14
+void fn_80033620(void* emitter);
+
+#pragma auto_inline on /* FAKEMATCH: fn_3_C2C80 and fn_3_C2EDC are emitted and also inlined into fn_3_C30F0 */
 extern const u8 lbl_3_rodata_2028[3]; /* particle base colour (r, g, b) */
 
 /* Dust-emitter view of struct Struct_800339F0_Result (rep_3880.h): this emitter kind keeps its position by value
@@ -325,9 +385,40 @@ void fn_3_C2EDC(StaC2Particle* p) {
 }
 
 // .text:0x000C30F0 size:0x57C mapped:0x80702184
-void fn_3_C30F0(void) {
-    return;
+// Draws and updates the dust emitter's particles each frame, respawning the ones whose life ran out; skipped in menus and when off screen.
+BOOL fn_3_C30F0(DustEmitter* emitter) {
+    StaC2Particle* p = emitter->particles;
+    Vec pos;
+
+    if (g_GameLogic.gameStatus >= GAME_STATUS_0x1B && g_GameLogic.gameStatus <= GAME_STATUS_MINIGAME_READY) {
+        return FALSE;
+    }
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
+        pos = emitter->origin;
+        if (!fn_3_C2AA0(&pos, 4.0f, 4.0f)) {
+            return FALSE;
+        }
+    }
+    fn_80033620(emitter);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
+    do {
+        if (p->unk48 <= 0 && p->unk4A != 0) {
+            fn_8003403C(p->unk38, p->unk3C);
+            fn_80033CC8(p, emitter->unk_0x10);
+            if ((u32)fn_8005268C() == 0) { /* FAKEMATCH: the cast gives the unsigned compare */
+                fn_3_C2EDC(p);
+            }
+        }
+        p->unk48 -= (fn_8005268C() == 0);
+        if (p->unk4A == 0) {
+            fn_3_C2C80(p, emitter);
+        }
+        p = p->next;
+    } while (p != NULL);
+    return FALSE;
 }
+#pragma auto_inline reset
 
 // .text:0x000C366C size:0x35C mapped:0x80702700
 void fn_3_C366C(void *arg0, u8 arg1) {
@@ -338,7 +429,7 @@ void fn_3_C366C(void *arg0, u8 arg1) {
 void fn_3_C39C8(void) {
     u32 i = 0;
     do {
-        void *obj = (void *)fn_80033A24(fn_3_C30F0, 0x80, 0, 0x15, 1, 0);
+        void *obj = (void *)fn_80033A24((void (*)(void))fn_3_C30F0, 0x80, 0, 0x15, 1, 0);
         if (obj != 0) {
             fn_3_C366C(obj, (u8)i);
         }
@@ -593,7 +684,6 @@ void fn_3_C444C(void) {
     return;
 }
 
-void fn_80033620(void);
 
 // .text:0x000C4724 size:0x1AC mapped:0x807037B8
 BOOL fn_3_C4724(struct Struct_800339F0_Result* obj) {
@@ -602,7 +692,7 @@ BOOL fn_3_C4724(struct Struct_800339F0_Result* obj) {
 
     i = 0;
     p = (StaC2Particle*)obj->listHead;
-    fn_80033620();
+    fn_80033620(obj);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     do {
@@ -951,7 +1041,7 @@ BOOL fn_3_C75B8(struct Struct_800339F0_Result* obj) {
     StaC2Particle* p;
     s32 t = -obj->field_0x24;
 
-    fn_80033620();
+    fn_80033620(obj);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     p = (StaC2Particle*)obj->listHead;
