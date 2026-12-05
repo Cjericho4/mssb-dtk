@@ -388,8 +388,29 @@ u8 fn_800527C4(Vec* pos);
 void fn_80064430(Vec* pos, s32 type, f32 a, f32 b);
 
 // .text:0x000EF21C size:0x1B8 mapped:0x8072E2B0
-void fn_3_EF21C(StaC5SpotObj* obj) {
-    StaC5Data1B820* d = &lbl_3_data_1B820;
+// Play one of the stadium's sound effects with its per-stadium volume and pan.
+static inline void playStadiumSound(s32 sound) {
+    u32 stadium = g_d_GameSettings.StadiumID;
+    u8 vol, pan;
+    SND_VOICEID voice;
+
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        vol = lbl_3_data_84B8[0][sound].vol;
+    } else {
+        vol = lbl_3_data_8404[stadium][sound].vol;
+    }
+    voice = sndFXStartEx(lbl_3_data_81DC[stadium] + sound, vol, 0x3F, 0);
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        pan = lbl_3_data_84B8[0][sound].pan;
+    } else {
+        pan = lbl_3_data_8404[stadium][sound].pan;
+    }
+    sndFXCtrl(voice, 0x5B, pan);
+}
+
+// Emit a spot object's dust puffs (and the state-2 sound) on its per-state period.
+/* The data base is a parameter so that callers that hold it in a register can share it. */
+static inline void emitSpotDust(StaC5SpotObj* obj, StaC5Data1B820* d) {
     s32 stadium;
     u8 vol;
     u8 pan;
@@ -431,6 +452,12 @@ void fn_3_EF21C(StaC5SpotObj* obj) {
         }
         break;
     }
+}
+
+void fn_3_EF21C(StaC5SpotObj* obj) {
+    StaC5Data1B820* d = &lbl_3_data_1B820;
+
+    emitSpotDust(obj, d);
 }
 
 // .text:0x000EF3D4 size:0x34 mapped:0x8072E468
@@ -489,8 +516,12 @@ u8 fn_3_EF55C(EF55C_Arg arg0, u8 arg1) {
 
 // .text:0x000EF7B4 size:0x4C mapped:0x8072E848
 // Forwards a by-value position and an index to fn_3_EF55C and returns whether it succeeded.
+static inline s32 isOutsideQuad(EF55C_Arg pos, u8 quad) {
+    return fn_3_EF55C(pos, quad) != 0;
+}
+
 s32 fn_3_EF7B4(EF55C_Arg arg0, u8 arg1) {
-    return fn_3_EF55C(arg0, arg1) != 0;
+    return isOutsideQuad(arg0, arg1);
 }
 
 // .text:0x000EF800 size:0x90 mapped:0x8072E894
@@ -697,8 +728,75 @@ void fn_3_F0184(void) {
 }
 
 // .text:0x000F0224 size:0x608 mapped:0x8072F2B8
+// State 2 of a spot object: walk toward the chosen fielder (0.12 per frame, staying inside its
+// quad), face it, and when within 1.25 of it at hand height become a carried object (state 3).
 void fn_3_F0224(StaC5SpotObj* obj) {
-    return;
+    StaC5Data1B820* d = &lbl_3_data_1B820;
+    StaC5Bss_AEE0* bss = &lbl_3_bss_AEE0;
+    Vec next;
+    Vec toFielder;
+    Vec dir;
+    Vec xAxis = {1.0f, 0.0f, 0.0f};
+    AnimationStruct* anim = g_hugeAnimStruct.AnimationStructPtrs[obj->unkC1];
+    Fielder* fielder = &g_Fielders[obj->unkC1];
+    StadiumObjectElem* other;
+    f32 angle;
+    f32 dist;
+    u32 i;
+
+    if (fn_3_EF55C(*(EF55C_Arg*)fielder->pos, obj->unkC5)) {
+        obj->unkC6 = 1;
+        obj->unkC1 = -1;
+        fn_3_B97DC(obj->animState, bss->animBanks[0]);
+        obj->unkC7 = 0;
+        return;
+    }
+    toFielder.x = fielder->pos[0] - obj->x;
+    toFielder.y = 0.0f;
+    toFielder.z = fielder->pos[2] - obj->z;
+    PSVECNormalize(&toFielder, &dir);
+    next.x = obj->x + 0.12 * dir.x;
+    next.y = obj->y;
+    next.z = obj->z + 0.12 * dir.z;
+    if (!(isOutsideQuad(*(EF55C_Arg*)&next, obj->unkC5) != 0)) {
+        obj->x = next.x;
+        obj->y = next.y;
+        obj->z = next.z;
+    }
+    PSVECNormalize(&xAxis, &xAxis);
+    angle = 57.29578f * (f32)acos(PSVECDotProduct(&dir, &xAxis));
+    if (toFielder.z < 0.0f) {
+        angle = 360.0f - angle;
+    }
+    obj->rot = -angle;
+    /* toFielder is reused for the fielder's bone position. */
+    memset(&toFielder, 0, sizeof(Vec));
+    fn_8001B728(obj->unkC1, 0x23, (VecXYZ*)&toFielder);
+    toFielder.y *= -1.0f;
+    dist = sqrt(pow(fielder->pos[0] - obj->x, 2.0) + pow(fielder->pos[2] - obj->z, 2.0));
+    if (dist < 1.25f && fabs(toFielder.y) <= 0.5) {
+        fn_3_EF890_resetElems((OuterStruct_F13F8*)obj);
+        for (i = 0; i < bss->unk33C; i++) {
+            if (i != obj->spotIdx) {
+                other = &lbl_3_common_bss_350E4[0].src[i + bss->unk33B];
+                if (other->unkC6 == 3 && (s8)other->unkC1 == obj->unkC1) {
+                    obj->unkC0++;
+                }
+            }
+        }
+        obj->unkC7 = 0;
+        obj->unkC6 = 3;
+        if (fn_800527C4((Vec*)fielder->pos)) {
+            playStadiumSound(10);
+        }
+        g_Fielders[obj->unkC1].unk_0x217++;
+        obj->unkC2 = fielder->unk_0x17A;
+        obj->blockIndex = anim->blockIndex;
+    }
+    CTRLSetTranslation(&obj->control, obj->x, -obj->y, obj->z);
+    CTRLSetRotation(&obj->control, 0.0f, obj->rot, 0.0f);
+    emitSpotDust(obj, d);
+    obj->unkC7++;
 }
 
 // .text:0x000F082C size:0x778 mapped:0x8072F8C0
@@ -942,25 +1040,6 @@ static inline f64 fabsInline(f64 x) {
     return __fabs(x);
 }
 
-// Play one of the stadium's sound effects with its per-stadium volume and pan.
-static inline void playStadiumSound(s32 sound) {
-    u32 stadium = g_d_GameSettings.StadiumID;
-    u8 vol, pan;
-    SND_VOICEID voice;
-
-    if (g_d_GameSettings.GameModeSelected == 6) {
-        vol = lbl_3_data_84B8[0][sound].vol;
-    } else {
-        vol = lbl_3_data_8404[stadium][sound].vol;
-    }
-    voice = sndFXStartEx(lbl_3_data_81DC[stadium] + sound, vol, 0x3F, 0);
-    if (g_d_GameSettings.GameModeSelected == 6) {
-        pan = lbl_3_data_84B8[0][sound].pan;
-    } else {
-        pan = lbl_3_data_8404[stadium][sound].pan;
-    }
-    sndFXCtrl(voice, 0x5B, pan);
-}
 
 /* Fielder slots tested against a placed object, in order. */
 typedef struct StaC5FielderOrder {
