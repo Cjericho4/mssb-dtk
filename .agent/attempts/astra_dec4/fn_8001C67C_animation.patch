@@ -1,0 +1,164 @@
+--- a/src/Unknown/gap_8001B200.c
++++ b/src/Unknown/gap_8001B200.c
+@@ -1,10 +1,11 @@
+ #include "Unknown/gap_8001B200.h"
+ #include "Unknown/gap_8001196C.h"
++#include "C3/actor.h"
+ 
+ typedef struct PitchBankLoadState {
+     u8 reset;
+     u8 pitching;
+-    u8 _pad2;
++    u8 batting;
+     u8 fielding;
+ } PitchBankLoadState;
+ extern PitchBankLoadState lbl_803CBC3C;
+@@ -452,9 +453,82 @@
+     return 0;
+ }
+ 
++enum {
++    BATTER_ANIM_RECORD = 4,
++    BATTER_TRACK_NORMAL = 2,
++    BATTER_TRACK_MINIGAME = 9,
++    BATTER_TRACK_PRACTICE = 10
++};
++
++static inline void clearBatterBoneTracks(GameActor* actor) {
++    s32 bone;
++    for (bone = 0; bone < actor->totalBones; bone++) {
++        ACTSetBoneTrack(actor->boneArray[bone], NULL, 0.0f, actor->unk8C < 1.0f);
++    }
++}
++
+ // .text:0x8001C67C size:0x2A4
+-void fn_8001C67C_animation(void) {
+-    return;
++/* Release the previous batter's bone tracks and install the selected batting bank when ready. */
++int fn_8001C67C_animation(int charID, int slot) {
++    Gap8001196CActorTable* table;
++    GameActor* actor;
++    Gap8001196CAnim* anim;
++    s32 track;
++
++    if (lbl_803CBC3C.batting == 0) {
++        if (lbl_803C6CF8.allowLoad != 1) return 0;
++        table = (Gap8001196CActorTable*)g_hugeAnimStruct.actorEntries64;
++        actor = (GameActor*)table->records[BATTER_ANIM_RECORD].slot.actor;
++        if (actor->boneArray[0]->animPipe != NULL && actor->boneArray[0]->animPipe->currentTrack != NULL) {
++            clearBatterBoneTracks(actor);
++            table->records[BATTER_ANIM_RECORD].slot.playAnim = 0;
++            table->records[BATTER_ANIM_RECORD].slot.setTime = 0;
++            table->records[BATTER_ANIM_RECORD].slot.unk5A = 0;
++            table->records[BATTER_ANIM_RECORD].startTime = 0.0f;
++        }
++        lbl_803CBC3C.batting = 1;
++    }
++
++    if (lbl_803CBC3C.batting == 1) {
++        if (g_d_GameSettings.unk11 != 0) {
++            if (g_d_GameSettings.mode == GAME_TYPE_MINIGAMES) {
++                track = charID * SUBFILE_TRACKS + BATTER_TRACK_MINIGAME;
++            } else {
++                track = charID * SUBFILE_TRACKS + BATTER_TRACK_NORMAL;
++            }
++            ARAMTransfer(&lbl_803CB790[track], g_hugeAnimStruct.animBanks[0].bankD, 0, NULL);
++        } else {
++            if (charID == g_hugeAnimStruct.battingBankCharID) {
++                memcpy(g_hugeAnimStruct.sharedAnimBank, g_hugeAnimStruct.battingBankCache,
++                       g_hugeAnimStruct.battingBankCacheSize);
++                goto installShared;
++            }
++            if (g_d_GameSettings.mode == GAME_TYPE_PRACTICE) {
++                track = charID * SUBFILE_TRACKS + BATTER_TRACK_PRACTICE;
++            } else {
++                track = charID * SUBFILE_TRACKS + BATTER_TRACK_NORMAL;
++            }
++            ARAMTransfer(&lbl_803CB790[track], g_hugeAnimStruct.sharedAnimBank, 0, NULL);
++        }
++        lbl_803CBC3C.batting = 2;
++    } else if (lbl_803CBC3C.batting == 2) {
++        if (lbl_803C6CF8.allowLoad != 1) goto notReady;
++        if (g_d_GameSettings.unk11 != 0) {
++            ANIMGet((ANIMBank*)g_hugeAnimStruct.animBanks[0].bankD);
++            anim = g_hugeAnimStruct.slotPtrs[slot];
++            if (anim->animBankD == NULL) anim->animBankD = g_hugeAnimStruct.animBanks[0].bankD;
++        } else {
++installShared:
++            ANIMGet((ANIMBank*)g_hugeAnimStruct.sharedAnimBank);
++            anim = g_hugeAnimStruct.slotPtrs[slot];
++            if (anim->animBankD == NULL) anim->animBankD = g_hugeAnimStruct.sharedAnimBank;
++        }
++        g_hugeAnimStruct.unk2D68 = charID;
++        return 1;
++    }
++notReady:
++    lbl_803CBC3C.reset = 0;
++    return 0;
+ }
+ 
+ // .text:0x8001C920 size:0x120
+--- a/include/Unknown/gap_8001B200.h
++++ b/include/Unknown/gap_8001B200.h
+@@ -26,7 +26,7 @@
+ void fn_8001C234(u32* changedSlots);
+ void fn_8001C528(void);
+ s32 fn_8001C588(s32 characterId);
+-void fn_8001C67C_animation(void);
++int fn_8001C67C_animation(int charID, int slot);
+ s32 fn_8001C920(s32 charID);
+ typedef struct Gap8001B200LightSpec {
+     u8 data[0xA];
+--- a/include/Unknown/gap_8001196C.h
++++ b/include/Unknown/gap_8001196C.h
+@@ -227,8 +227,9 @@
+     /* 0x10 */ Control control;
+     u8 _pad4C[8];
+     /* 0x54 */ f32 unk54;
+-    u8 _pad58[2];
+-    /* 0x5A */ u8 unk5A;
++    /* 0x58 */ u8 playAnim;
++    /* 0x59 */ u8 setTime;
++    /* 0x5A */ u8 unk5A; /* setSpeed in ActorAnimState */
+     u8 _pad5B;
+ } Gap8001196CActorSlot;                      /* 0x5C here; the real record runs past the entry */
+ typedef struct Gap8001196CActorEntry {
+@@ -240,7 +241,8 @@
+    how fn_8001B4D8 reaches the fields past Gap8001196CActorSlot (entry +0x98, +0x9A). */
+ typedef struct Gap8001196CActorRecord {
+     /* 0x00 */ Gap8001196CActorSlot slot;
+-    u8 _pad5C[0x8];
++    u8 _pad5C[4];
++    /* 0x60 */ f32 startTime;
+     /* 0x64 */ u16 rootBone;  /* actor bone index of bone id 0 */
+     /* 0x66 */ u16 rootBone2;
+     /* 0x68 */ u16* mirrorBones; /* the owning slot's mirrorBones table, NULL = not mirrored (fn_8001B308) */
+@@ -304,7 +306,7 @@
+             /* 0x2D46 */ u8 fielderModelLoadState;
+             u8 _pad2D47;
+             /* 0x2D48 */ void* battingBankCache;
+-            u8 _pad2D4C[4];
++            /* 0x2D4C */ u32 battingBankCacheSize;
+             /* 0x2D50 */ s16 battingBankCharID;
+             /* 0x2D52 */ u8 battingBankLoadState;
+             u8 _pad2D53;
+--- a/include/C3/actor.h
++++ b/include/C3/actor.h
+@@ -155,6 +155,7 @@
+ 
+ /* actorAnim (gap_800B117C.c): binds a bank sequence to every bone; blendStep 0 = snap, else the
+  * blend weight grows by blendStep per AnimateActorBones tick. */
++void ACTSetBoneTrack(ActBone* bone, struct ANIMAnimTrack* track, f32 time, s32 blend);
+ void ACTSetAnimation(GameActor* actor, ANIMBank* bank, char* sequenceName, u16 seqNum, f32 time, f32 blendStep);
+ void ACTSort(GameActor* actor);
+ 
+--- a/include/Unknown/gap_800B508C.h
++++ b/include/Unknown/gap_800B508C.h
+@@ -43,7 +43,6 @@
+ void DoScaleAnimation(ANIMPipe* pipe, KeyFrame* current, KeyFrame* next, u8 mode);
+ void DoEulerAnimation(ANIMPipe* pipe, KeyFrame* current, KeyFrame* next);
+ void DoQuatAnimation(ANIMPipe* pipe, KeyFrame* current, KeyFrame* next);
+-void ACTSetBoneTrack(ActBone* bone, struct ANIMAnimTrack* track, f32 time, s32 blend);
+ void* _OSAllocFromHeap(s32 alignment, u32 size);
+ void CTRL_SetQuatUnk(Control* control, f32 x, f32 y, f32 z, f32 w);
+ void CTRL_GetQuatUnk(const Control* control, f32* x, f32* y, f32* z, f32* w);

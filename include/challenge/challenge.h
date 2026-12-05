@@ -53,6 +53,7 @@ typedef struct ChallengeScene {
         struct {
         /* 0x14 */ union {
             s32 arg14;
+            struct { u8 _pad14; s8 previewMenuTarget; }; /* 0x15: negative returns to parent */
             s32 (*resourceCallback)(u8* state);
             struct {
                 s16 state14;

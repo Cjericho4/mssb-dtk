@@ -1,0 +1,51 @@
+--- a/src/challenge/rep_7BF0.c
++++ b/src/challenge/rep_7BF0.c
+@@ -273,8 +273,35 @@
+ }
+ 
+ // .text:0x0002948C size:0x15C
+-void fn_1_2948C(void) {
+-    return;
++// Route input between the bat simulation editor and its camera.
++void fn_1_2948C(DrawingSceneStruct* scene) {
++    u32 buttons = lbl_803C77B8.buttons;
++    u32 held = lbl_803C77B8.held;
++    u16 cameraButtons = buttons;
++    u16 cameraHeld = held;
++    u16 pressed = lbl_803C77B8.pressed;
++
++    if (held & PAD_BUTTON_START) {
++        scene->flag14 ^= 1;
++        if (scene->flag14) {
++            fn_800A97D0(0x20, 0);
++        } else {
++            fn_800A97D0(0x10, 30);
++        }
++    } else if (scene->flag14) {
++        u8 axis = (buttons & PAD_BUTTON_Y) ? 145 : (buttons & PAD_BUTTON_X) ? 80 : 0;
++        fn_80048820(&lbl_1_bss_471BC, buttons, held, pressed, axis);
++        cameraButtons &= ~(PAD_BUTTON_X | PAD_BUTTON_Y);
++        cameraHeld &= ~(PAD_BUTTON_X | PAD_BUTTON_Y);
++        pressed &= ~(PAD_BUTTON_X | PAD_BUTTON_Y);
++    } else if (held & PAD_BUTTON_B) {
++        fn_800AD038(lbl_80366158.unk8);
++        fn_800A97D0(0x10, 30);
++        lbl_803CC1B8->currentDrawingItem->loadingState = 1;
++        fn_800B0A14_removeQueue();
++    }
++    fn_1_26D28(&lbl_1_bss_471D8, cameraButtons, cameraHeld, pressed, &lbl_803C77B8.axes);
++    fn_1_27330(&lbl_1_bss_471D8);
+ }
+ 
+ // .text:0x000295E8 size:0x460
+--- a/include/challenge/rep_7BF0.h
++++ b/include/challenge/rep_7BF0.h
+@@ -61,7 +61,7 @@
+ void fn_1_2935C(Rep7BF0View471D8* view);
+ void fn_80037768(Rep7BF0View471D8* view, s32 kind, s32 mode, f32 a, f32 b, f32 c, f32 d);
+ void fn_1_29414(DrawingSceneStruct* scene);
+-void fn_1_2948C(void);
++void fn_1_2948C(DrawingSceneStruct* scene);
+ void fn_1_295E8(void);
+ void fn_1_29A48(void);
+ void fn_1_29A9C(void);

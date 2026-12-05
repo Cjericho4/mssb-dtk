@@ -1,0 +1,64 @@
+--- a/src/Unknown/gap_800DFDD4.c
++++ b/src/Unknown/gap_800DFDD4.c
+@@ -199,8 +199,48 @@
+ }
+ 
+ // .text:0x800E2C18 size:0x6D0
+-void fn_800E2C18(void) {
+-    return;
++/* Reconstruct a 4-by-4 video block from a reference plane at half-pixel precision. */
++void fn_800E2C18(u8* dst, s32 dstStride, const u8* src, s32 srcStride, s32 halfX, s32 halfY) {
++    s32 x, y;
++    const u8* below;
++
++    if (halfX == 0 && halfY == 0) {
++        for (y = 0; y < 4; y++) {
++            for (x = 0; x < 4; x++) {
++                dst[x] = src[x];
++            }
++            src += srcStride;
++            dst += dstStride;
++        }
++    } else if (halfX != 0 && halfY == 0) {
++        for (y = 0; y < 4; y++) {
++            for (x = 0; x < 4; x++) {
++                dst[x] = (src[x] + (src[x + 1] + 1)) >> 1;
++            }
++            src += srcStride;
++            dst += dstStride;
++        }
++    } else if (halfX == 0 && halfY != 0) {
++        below = src + srcStride;
++        for (y = 0; y < 4; y++) {
++            for (x = 0; x < 4; x++) {
++                dst[x] = (src[x] + (below[x] + 1)) >> 1;
++            }
++            src += srcStride;
++            below += srcStride;
++            dst += dstStride;
++        }
++    } else if (halfX != 0 && halfY != 0) {
++        below = src + srcStride;
++        for (y = 0; y < 4; y++) {
++            for (x = 0; x < 4; x++) {
++                dst[x] = (src[x] + (src[x + 1] + below[x] + below[x + 1] + 2)) >> 2;
++            }
++            src += srcStride;
++            below += srcStride;
++            dst += dstStride;
++        }
++    }
+ }
+ 
+ // .text:0x800E32E8 size:0xC4
+--- a/include/Unknown/gap_800DFDD4.h
++++ b/include/Unknown/gap_800DFDD4.h
+@@ -85,7 +85,7 @@
+     s32 blockStride, sampleStep, rowStep;
+ } MoviePlaneState;
+ void fn_800E2B8C(const MoviePlaneLayout* layout, MoviePlaneState* plane, u8* current, u8* previous, u8* next);
+-void fn_800E2C18(void);
++void fn_800E2C18(u8* dst, s32 dstStride, const u8* src, s32 srcStride, s32 halfX, s32 halfY);
+ void fn_800E32E8(void);
+ void fn_800E33AC(void);
+ void fn_800E3860(void);
