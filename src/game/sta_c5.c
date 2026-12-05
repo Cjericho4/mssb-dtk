@@ -15,6 +15,7 @@
 #include "game/rep_3880.h"
 #include "game/gap_B7EF0.h"
 #include "game/game_batter.h"
+#include "game/particle_spawn.h"
 
 void fn_3_CB7E8(f32 x, f32 y, f32 z); /* rep_23E8.h conflicts with game_batter.h */
 
@@ -619,11 +620,6 @@ void fn_3_F22FC(StaC5PlacedObj* obj, s32 fielderIdx) {
 }
 
 // .text:0x000F2448 size:0x2DC mapped:0x807314DC
-void fn_3_F2448(void) {
-    return;
-}
-
-// .text:0x000F2724 size:0x214 mapped:0x807317B8
 /* FAKEMATCH: fabs has to be an inline function (not the math.h macro) for the register order. */
 static inline f64 fabsInline(f64 x) {
     return __fabs(x);
@@ -649,6 +645,59 @@ static inline void playStadiumSound(s32 sound) {
     sndFXCtrl(voice, 0x5B, pan);
 }
 
+/* Fielder slots tested against a placed object, in order. */
+typedef struct StaC5FielderOrder {
+    u8 fielders[7];
+} StaC5FielderOrder;
+extern const StaC5FielderOrder lbl_3_rodata_2CEC;
+
+// Find the first fielder standing inside this object's 6-by-3.5 box (in its rotated frame) at a
+// matching height; plays the bump sound and returns the fielder slot, or -1 if there is none.
+s32 fn_3_F2448(StaC5PlacedObj* obj) {
+    StaC5FielderOrder order = lbl_3_rodata_2CEC;
+    Vec diff;
+    VecXYZ bonePos;
+    f32 localX;
+    f32 localZ;
+    f32 cosX;
+    f32 sinX;
+    f32 sinZ;
+    f32 cosZ;
+    f32 reach;
+    u32 i;
+    Fielder* fielder;
+
+    /* The original evaluates an unused sin/cos pair first. */
+    sin(-(0.017453292f * obj->rotY));
+    cos(-(0.017453292f * obj->rotY));
+    for (i = 0; i < 7; i++) {
+        fielder = &g_Fielders[order.fielders[i]];
+        memset(&bonePos, 0, sizeof(VecXYZ));
+        fn_8001B728(order.fielders[i], 4, &bonePos);
+        bonePos.y *= -1.0f;
+        if (bonePos.y < obj->pos.y) {
+            reach = fielder->unk16C;
+        } else {
+            reach = 4.6666665f;
+        }
+        if (!(reach < fabs(bonePos.y - obj->pos.y)) && fielder != NULL && fielder->unk210 == 0) {
+            PSVECSubtract((Vec*)fielder->pos, (Vec*)&obj->pos, &diff);
+            cosX = cos(-(0.017453292f * obj->rotY));
+            sinX = sin(-(0.017453292f * obj->rotY));
+            sinZ = sin(-(0.017453292f * obj->rotY));
+            cosZ = cos(-(0.017453292f * obj->rotY));
+            localX = fabsInline(diff.x * cosX + diff.z * sinX);
+            localZ = fabsInline(diff.x * -sinZ + diff.z * cosZ);
+            if (localX <= 3.0 && localZ <= 1.75) {
+                playStadiumSound(4);
+                return (s8)order.fielders[i];
+            }
+        }
+    }
+    return -1;
+}
+
+// .text:0x000F2724 size:0x214 mapped:0x807317B8
 // Flag another placed object as hit (state 5, with sound) when it lies inside this object's
 // 6-by-3.5 box, measured in this object's rotated frame (rotY in degrees).
 void fn_3_F2724(StaC5PlacedObj* obj, StaC5PlacedObj* other) {
