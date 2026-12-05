@@ -1018,6 +1018,8 @@ BOOL fn_3_F3CD0(struct Struct_800339F0_Result* obj) {
 // .text:0x000F3EFC size:0x3A4 mapped:0x80732F90
 extern u32 lbl_3_bss_B560;
 
+/* FAKEMATCH: auto_inline lets fn_3_F42A0 inline fn_3_F3EFC while keeping its out-of-line copy. */
+#pragma auto_inline on
 // Set up the particles that trail a path-walking object: scattered around the path's first control
 // point, sinking slowly, each starting one frame after the previous and living 500 frames in all.
 void fn_3_F3EFC(struct Struct_800339F0_Result* obj) {
@@ -1048,9 +1050,15 @@ void fn_3_F3EFC(struct Struct_800339F0_Result* obj) {
 }
 
 // .text:0x000F42A0 size:0x3CC mapped:0x80733334
+// Start the trail-particle emitter (drawn by fn_3_F3CD0) if a slot is free.
 void fn_3_F42A0(void) {
-    return;
+    struct Struct_800339F0_Result* obj = (struct Struct_800339F0_Result*)fn_80033A24((void (*)(void))fn_3_F3CD0, 0x80, 0, 8, 1, 0);
+
+    if (obj != NULL) {
+        fn_3_F3EFC(obj);
+    }
 }
+#pragma auto_inline reset
 
 // .text:0x000F466C size:0x30 mapped:0x80733700
 // .text:0x000F466C size:0x30 mapped:0x80733700
