@@ -150,7 +150,8 @@ void fn_3_CED30(void);
 void fn_3_CED34(void);
 void fn_3_CED38(void);
 void fn_3_CED3C(void);
-void fn_3_CEFA8(void);
+struct StaC2Emitter;
+BOOL fn_3_CEFA8(struct StaC2Emitter* em);
 void fn_3_CF278(struct StadiumObjectElem* e, Vec pos);
 void fn_3_CF72C(s32 idx);
 void fn_3_CF92C(void);
@@ -409,7 +410,9 @@ typedef struct StaC2Emitter {
     u8 _pad0[0xC];
     StaC2Particle* particles; /* 0x0C */
     s32 unk10;                /* 0x10 */
-    u8 _pad14[0x20 - 0x14];
+    u8 _pad14[0x18 - 0x14];
+    s32 unk18;                /* 0x18: frames left */
+    u8 _pad1C[0x20 - 0x1C];
     StaC2D00D0Obj* owner;     /* 0x20 */
 } StaC2Emitter;
 
