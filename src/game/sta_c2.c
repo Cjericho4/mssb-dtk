@@ -1046,8 +1046,100 @@ void fn_3_D1AC4(ActorObject* arg0) {
 }
 
 // .text:0x000D1B24 size:0x408 mapped:0x80710BB8
+// Accumulates the forces on every chain link for one substep: gravity (and the external force on the last link),
+// damped springs between neighbours, then quadratic air drag and ground friction on the free links.
+/* Non-matching: 47 register-only lines (same instructions). Target: entries r31, loop-1 pointer / loop-2 counter /
+ * loop-3 counter r30, count r29, params r28, count - 1 and the -1.0f address r27, force and loop-2 link r26, loop-1
+ * counter and prev r25, ground normal force in f30. This build: count r30, entries r29, force r27, pointer r26,
+ * hoisted temps r31, normal f29. Declaration order of e/prev/i has no effect; indexing entries[i] in all three
+ * loops gets count/params/force right (28 lines) but then loop 3 no longer walks `entries` itself. */
 void fn_3_D1B24(StaC2ChainParams* params, StaC2D501CEntry* entries, s32 count, Vec* force) {
-    return;
+    Vec vel;
+    Vec v;
+    Vec drag;
+    StaC2D501CEntry* e;
+    StaC2D501CEntry* prev;
+    s32 i;
+    f32 len;
+    f32 spring;
+    f32 damp;
+    f32 mag;
+    f32 normal;
+    f32 speed;
+
+    for (i = 0, e = entries; i < count; e++, i++) {
+        memset(&e->unk30, 0, sizeof(Vec));
+        if (e->unk3C == 0 && i != count - 1) {
+            e->unk30.y = -9.80665f * e->unk0;
+        }
+        if (i == count - 1) {
+            PSVECAdd(&e->unk30, force, &e->unk30);
+        }
+    }
+    for (i = count; --i != 0;) {
+        e = &entries[i];
+        prev = &entries[i - 1];
+        PSVECSubtract(&e->unkC[0], &prev->unkC[0], &v);
+        PSVECSubtract(&e->unk24, &prev->unk24, &vel);
+        len = PSVECMag(&v);
+        spring = params->unk8 * (len - params->unk0);
+        damp = params->unkC * (PSVECDotProduct(&vel, &v) / len);
+        len = -(spring + damp);
+        if (!PSVECMag(&v)) {
+            v.x = v.z = 0.0f;
+            v.y = -1.0f;
+        }
+        PSVECNormalize(&v, &v);
+        PSVECScale(&v, len, &v);
+        if (e->unk3C == 0) {
+            PSVECAdd(&e->unk30, &v, &e->unk30);
+        }
+        PSVECScale(&v, -1.0f, &v);
+        if (prev->unk3C == 0) {
+            PSVECAdd(&prev->unk30, &v, &prev->unk30);
+        }
+    }
+    for (i = 0; i < count; entries++, i++) {
+        if (entries->unk3C == 0) {
+            memcpy(&vel, &entries->unk24, sizeof(Vec));
+            memcpy(&v, &entries->unk30, sizeof(Vec));
+            PSVECScale(&v, entries->unk4, &v);
+            PSVECScale(&v, params->unk18, &v);
+            PSVECAdd(&vel, &v, &vel);
+            memset(&drag, 0, sizeof(Vec));
+            mag = PSVECMag(&vel);
+            if (mag) {
+                PSVECScale(&vel, -1.0f, &v);
+                PSVECNormalize(&v, &v);
+                PSVECScale(&v, params->unk14 * (mag * mag), &v);
+                PSVECAdd(&drag, &v, &drag);
+            }
+            if (entries->unkC[0].y <= entries->unk8 && entries->unk30.y < 0.0f) {
+                normal = entries->unk30.y * params->unk10;
+                if (normal < 0.0f) {
+                    normal = -normal;
+                }
+                memcpy(&v, &entries->unk30, sizeof(Vec));
+                v.y = 0.0f;
+                mag = PSVECMag(&v);
+                vel.y = 0.0f;
+                speed = PSVECMag(&vel);
+                if (speed || mag > normal) {
+                    if (speed) {
+                        PSVECNormalize(&vel, &v);
+                    } else {
+                        PSVECNormalize(&v, &v);
+                    }
+                    PSVECScale(&v, -normal, &v);
+                    PSVECAdd(&drag, &v, &drag);
+                } else {
+                    PSVECScale(&entries->unk30, -1.0f, &v);
+                    PSVECAdd(&drag, &v, &drag);
+                }
+            }
+            PSVECAdd(&entries->unk30, &drag, &entries->unk30);
+        }
+    }
 }
 
 // .text:0x000D1F2C size:0x2F4 mapped:0x80710FC0
