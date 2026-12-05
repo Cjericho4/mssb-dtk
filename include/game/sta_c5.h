@@ -64,7 +64,9 @@ typedef struct StaC5DriftFx {
 /* Object that drifts toward a target point from lbl_3_data_1B884. */
 typedef struct StaC5DriftObj {
     /* 0x00 */ Control control;
-    /* 0x3C */ u8 _pad3C[0x99 - 0x3C];
+    /* 0x3C */ u8 _pad3C[0x7C - 0x3C];
+    /* 0x7C */ void (*update)(struct StaC5DriftObj* obj);
+    /* 0x80 */ u8 _pad80[0x99 - 0x80];
     /* 0x99 */ u8 unk99;
     /* 0x9A */ u8 _pad9A[0x9C - 0x9A];
     /* 0x9C */ u8 targetIdx;
@@ -161,7 +163,10 @@ extern u8 lbl_3_bss_AEE8;
 
 /* File-local bss block starting at 0xAEE0 (accessed via a single base). */
 typedef struct StaC5Bss_AEE0 {
-    /* 0x000 */ u8 _pad0[0x8];
+    /* 0x000 */ u8 unk0;
+    /* 0x001 */ u8 unk1; /* drift target picked for this play */
+    /* 0x002 */ u8 unk2; /* drift roll made for this play */
+    /* 0x003 */ u8 _pad3[0x8 - 0x3];
     /* 0x008 */ u8 unk8;
     /* 0x009 */ u8 _pad9[0x18 - 0x9];
     /* 0x018 */ s32 emitter18;
@@ -169,7 +174,9 @@ typedef struct StaC5Bss_AEE0 {
     /* 0x020 */ u8 _pad20[0x274 - 0x20];
     /* 0x274 */ struct ANIMBank* animBanks[2]; /* lbl_3_bss_B154 */
     /* 0x27C */ u8 emittersPaused;
-    /* 0x27D */ u8 _pad27D[0x33B - 0x27D];
+    /* 0x27D */ u8 _pad27D[0x339 - 0x27D];
+    /* 0x339 */ u8 unk339; /* lbl_3_bss_B219 */
+    /* 0x33A */ u8 unk33A;
     /* 0x33B */ u8 unk33B;
     /* 0x33C */ u8 unk33C;
     /* 0x33D */ u8 unk33D;
@@ -296,7 +303,7 @@ void fn_3_F1518(StaC5SpotObj* obj);
 void fn_3_F1674(void);
 void fn_3_F1750(StaC5PlacedObj* obj, struct hugeAnimStruct* anim);
 void fn_3_F18A4(StaC5PlacedObj* obj);
-void fn_3_F193C(void);
+void fn_3_F193C(StaC5PlacedObj* obj);
 void fn_3_F1E2C(void);
 void fn_3_F22FC(StaC5PlacedObj* obj, s32 fielderIdx);
 s32 fn_3_F2448(StaC5PlacedObj* obj);
@@ -316,13 +323,13 @@ void fn_3_F3EFC(struct Struct_800339F0_Result* obj);
 void fn_3_F42A0(void);
 void fn_3_F466C(void);
 void fn_3_F469C(void);
-void fn_3_F46A0(void);
+void fn_3_F46A0(StaC5DriftObj* obj);
 void fn_3_F4BA0(StaC5DriftObj* obj);
 void fn_3_F4C4C(StaC5DriftObj* obj);
 void fn_3_F4D00(StaC5DriftObj* obj);
 void fn_3_F4DAC(void);
-void fn_3_F4FBC(void);
-void fn_3_F56CC(void);
+void fn_3_F4FBC(StaC5DriftObj* obj);
+void fn_3_F56CC(StaC5DriftObj* obj);
 void fn_3_F5C30(StaC5DriftObj* obj);
 s32 fn_3_F5E78(u8 arg0);
 s32 fn_3_F5EFC(unknown_tri_compare* a, unknown_tri_compare* b);

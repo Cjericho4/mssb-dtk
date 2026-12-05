@@ -997,7 +997,7 @@ void fn_3_F18A4(StaC5PlacedObj* obj) {
 }
 
 // .text:0x000F193C size:0x4F0 mapped:0x807309D0
-void fn_3_F193C(void) {
+void fn_3_F193C(StaC5PlacedObj* obj) {
     return;
 }
 
@@ -1333,7 +1333,7 @@ void fn_3_F469C(void) {
 }
 
 // .text:0x000F46A0 size:0x500 mapped:0x80733734
-void fn_3_F46A0(void) {
+void fn_3_F46A0(StaC5DriftObj* obj) {
     return;
 }
 
@@ -1428,17 +1428,24 @@ void fn_3_F4DAC(void) {
 }
 
 // .text:0x000F4FBC size:0x710 mapped:0x80734050
-void fn_3_F4FBC(void) {
+void fn_3_F4FBC(StaC5DriftObj* obj) {
     return;
 }
 
 // .text:0x000F56CC size:0x564 mapped:0x80734760
-void fn_3_F56CC(void) {
-    return;
+/* Same as fn_3_F3BB0_inline with the anim-table base passed by address (see resetDriftObj). */
+static inline void resetPlacedObj(StaC5PlacedObj* obj, u8* animBase) {
+    fn_3_F3AE0_inline(obj);
+    obj->unkC1 = 0;
+    obj->flag90_7 = 1;
+    obj->animState = &g_hugeAnimStruct.animTable->entries[*animBase + obj->targetIdx].anim;
+    obj->unkC4 = 0;
+    obj->unk99 = 1;
 }
 
-// .text:0x000F5C30 size:0x248 mapped:0x80734CC4
-void fn_3_F5C30(StaC5DriftObj* obj) {
+// Put a drift object and its partner back at their start, drop its effect and stop its emitter.
+/* The anim-table base is passed by address so that fn_3_F56CC can address it off its .bss base. */
+static inline void resetDriftObj(StaC5DriftObj* obj, u8* animBase) {
     obj->pos.x = lbl_3_data_1B884[obj->targetIdx].pos.x;
     obj->pos.y = lbl_3_data_1B884[obj->targetIdx].pos.y;
     obj->pos.z = lbl_3_data_1B884[obj->targetIdx].pos.z;
@@ -1456,7 +1463,7 @@ void fn_3_F5C30(StaC5DriftObj* obj) {
         }
     }
     if (obj->partner != NULL) {
-        fn_3_F3BB0_inline(obj->partner);
+        resetPlacedObj(obj->partner, animBase);
     }
     obj->unk99 = 1;
     obj->unkC4 = 0;
@@ -1464,6 +1471,66 @@ void fn_3_F5C30(StaC5DriftObj* obj) {
         fn_3_8B890(lbl_3_data_1B820.emitter0);
         lbl_3_data_1B820.emitter0 = -1;
     }
+}
+
+// Move a drift object by its velocity and steer it toward its target point (20% of the gap).
+static inline void stepDriftObj(StaC5DriftObj* obj) {
+    Vec target;
+    Vec diff;
+
+    PSVECAdd(&obj->pos, &obj->vel, &obj->pos);
+    CTRLSetTranslation(&obj->control, obj->pos.x, -obj->pos.y, obj->pos.z);
+    target.x = lbl_3_data_1B884[obj->targetIdx].pos.x;
+    target.y = lbl_3_data_1B884[obj->targetIdx].pos.y;
+    target.z = lbl_3_data_1B884[obj->targetIdx].pos.z;
+    PSVECSubtract(&target, &obj->pos, &diff);
+    obj->vel.x = 0.2f * diff.x;
+    obj->vel.z = 0.2f * diff.z;
+}
+
+// Per-frame update of a drift object: reset between plays, run its state during a play.
+void fn_3_F56CC(StaC5DriftObj* obj) {
+    StaC5Bss_AEE0* bss = &lbl_3_bss_AEE0;
+
+    if (g_d_GameSettings.GameModeSelected == 7) {
+        return;
+    }
+    if (g_GameLogic.gameStatus == 3) {
+        resetDriftObj(obj, &bss->unk339);
+        obj->update = fn_3_F46A0;
+    } else if (g_GameLogic.gameStatus != 2) {
+        if (g_GameLogic.gameStatus == 0) {
+            resetDriftObj(obj, &bss->unk339);
+        }
+        if (bss->unk1 != 0) {
+            bss->unk1 = 0;
+        }
+        if (bss->unk2 != 0) {
+            bss->unk2 = 0;
+        }
+    } else {
+        if (obj->unk99 != 0) {
+            obj->unk99 = 0;
+        }
+        if (obj->partner != NULL) {
+            fn_3_F193C(obj->partner);
+        }
+        switch (obj->unkC4) {
+        case 0:
+        case 1:
+        case 2:
+            fn_3_F4FBC(obj);
+            break;
+        case 3:
+            stepDriftObj(obj);
+            break;
+        }
+    }
+}
+
+// .text:0x000F5C30 size:0x248 mapped:0x80734CC4
+void fn_3_F5C30(StaC5DriftObj* obj) {
+    resetDriftObj(obj, &lbl_3_bss_B219);
 }
 
 extern char lbl_3_rodata_2DB8[];
