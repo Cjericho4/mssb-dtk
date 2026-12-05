@@ -6,20 +6,6 @@
 
 extern u8 lbl_3_bss_A81C;
 
-struct DrawingSceneStruct;
-/* The unit's file statics as MWCC addresses them from one base register (lbl_3_bss_A018). Each named field is
- * also a symbol of its own (lbl_3_bss_A81C, _A820, _A898, _A8A4) for the functions that load it directly. */
-typedef struct StaC2Bss_A018 {
-    u8 unk_0x0;                             /* 0x000 */
-    u8 _pad1[0x804 - 0x1];
-    u8 unk_0x804;                           /* 0x804: scene queue needs removing (lbl_3_bss_A81C) */
-    u8 _pad805[0x808 - 0x805];
-    VecXYZ unk_0x808[10];                   /* 0x808: world positions of the ten markers (lbl_3_bss_A820) */
-    u8 unk_0x880[12];                       /* 0x880: marker states, 0 off / 1 start / 2 shown (lbl_3_bss_A898) */
-    struct DrawingSceneStruct* unk_0x88C;   /* 0x88C: marker scene (lbl_3_bss_A8A4) */
-} StaC2Bss_A018;
-extern StaC2Bss_A018 lbl_3_bss_A018;
-
 // Forward declaration for the dependency
 void AnimateActorBones(void* boneData);
 void fn_800B4CA0(void* boneData, f32 val);
@@ -277,7 +263,7 @@ void fn_3_D2A0C(void);
 void fn_3_D30D0(void);
 void fn_3_D36B0(struct StaC2ChainObj* obj);
 void fn_3_D3880(void);
-void fn_3_D3CDC(void);
+void fn_3_D3CDC(struct StaC2ChainObj* obj);
 void fn_3_D3F54(void);
 void fn_3_D4E00(struct StaC2PlacedObj* obj);
 typedef struct {
@@ -311,6 +297,22 @@ typedef struct StaC2ChainParams {
     f32 unk24; /* 0x24 */
 } StaC2ChainParams; // size: 0x28
 
+struct DrawingSceneStruct;
+/* The unit's file statics as MWCC addresses them from one base register (lbl_3_bss_A018). Each named field is
+ * also a symbol of its own (lbl_3_bss_A81C, _A820, _A898, _A8A4, _A8A8, _A8D0) for the functions that load it directly. */
+typedef struct StaC2Bss_A018 {
+    u8 unk_0x0;                             /* 0x000 */
+    u8 _pad1[0x804 - 0x1];
+    u8 unk_0x804;                           /* 0x804: scene queue needs removing (lbl_3_bss_A81C) */
+    u8 _pad805[0x808 - 0x805];
+    VecXYZ unk_0x808[10];                   /* 0x808: world positions of the ten markers (lbl_3_bss_A820) */
+    u8 unk_0x880[12];                       /* 0x880: marker states, 0 off / 1 start / 2 shown (lbl_3_bss_A898) */
+    struct DrawingSceneStruct* unk_0x88C;   /* 0x88C: marker scene (lbl_3_bss_A8A4) */
+    StaC2ChainParams unk_0x890;             /* 0x890: chain simulation constants (lbl_3_bss_A8A8) */
+    StaC2D501CEntry unk_0x8B8[20];          /* 0x8B8: chain links (lbl_3_bss_A8D0) */
+} StaC2Bss_A018;
+extern StaC2Bss_A018 lbl_3_bss_A018;
+
 typedef struct StaC2ChainObj {
     Control control;            /* 0x00 */
     u8 _pad3C[0x8C - 0x3C];
@@ -329,6 +331,7 @@ typedef struct StaC2ChainObj {
     u8 _padC8[0xCA - 0xC8];
     u8 unkCA;                   /* 0xCA */
     u8 unkCB;                   /* 0xCB */
+    u8 unkCC;                   /* 0xCC */
 } StaC2ChainObj;
 
 void fn_3_CBAFC(StaC2ChainObj* obj);

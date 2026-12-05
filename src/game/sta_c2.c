@@ -1219,8 +1219,44 @@ void fn_3_D3880(void) {
 }
 
 // .text:0x000D3CDC size:0x278 mapped:0x80712D70
-void fn_3_D3CDC(void) {
-    return;
+// Chained object's idle update: during a live ball, the first time one of its side's four fielders comes within 12.5 units
+// it may (fn_3_B7F70(10) < 4) hop into animation 3; then re-anchors the chain.
+void fn_3_D3CDC(StaC2ChainObj* obj) {
+    u8 rightSide[4] = {2, 3, 7, 8};
+    u8 leftSide[4] = {4, 5, 6, 7};
+    Vec d;
+    u8* ids;
+    u32 i;
+
+    if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
+        if (obj->unk99 & 2) {
+            obj->unk99 &= 0xFD;
+        }
+    } else if (!(obj->unk99 & 2)) {
+        if (obj->pos.x > 0.0f) {
+            ids = rightSide;
+        } else {
+            ids = leftSide;
+        }
+        for (i = 0; i < 4; i++) {
+            if (g_hugeAnimStruct.AnimationStructPtrs[ids[i]] != NULL) {
+                PSVECSubtract(&obj->pos, (Vec*)&g_hugeAnimStruct.AnimationStructPtrs[ids[i]]->unk34, &d);
+                if (PSVECMag(&d) <= 12.5f) {
+                    obj->unk99 |= 2;
+                    if (fn_3_B7F70(10) < 4) {
+                        obj->unk99 &= 0xFB;
+                        obj->unkCC = 5;
+                        obj->unkCB = obj->unkCA;
+                        obj->unkCA = 2;
+                        obj->velY = 0.5f;
+                        fn_80025EEC(obj->anim, 0, 3);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    staC2UpdateChain8(obj);
 }
 
 // .text:0x000D3F54 size:0x82C mapped:0x80712FE8
