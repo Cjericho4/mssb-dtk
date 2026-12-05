@@ -2332,7 +2332,7 @@ typedef struct _MiniGameStruct {
         /*0x1D64*/ s16 starDashAngles[4];
     };
     /*0x1D6C*/ u8 _1D6C;
-    /*0x1D6D*/ u8 _1D6D;
+    /*0x1D6D*/ s8 _1D6D; // wall ball: player index holding the ball, -1 = none
     /*0x1D6E*/ u8 starDashStunType[4];
     /*0x1D72*/ u8 _1D72;
     /*0x1D73*/ u8 _1D73;
