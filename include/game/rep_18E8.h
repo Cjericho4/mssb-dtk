@@ -51,7 +51,7 @@ void fn_3_A7EF8(void);
 void fn_3_A8074(s32 fielderIdx);
 void fn_3_A8338(s32 fielderIdx);
 BOOL fn_3_A8478(s32* runnerIndex, s32* frames);
-void fn_3_A85C8(void);
+void fn_3_A85C8(f32 dist);
 void fn_3_A89D4(void);
 void fn_3_A9354(s32 fielderIdx, s32 mode);
 void fn_3_A96FC(s32 fielderIdx);

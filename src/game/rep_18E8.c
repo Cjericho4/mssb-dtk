@@ -516,6 +516,8 @@ s32 fn_3_A6810(f32 x0, f32 z0, f32 x1, f32 z1) {
 }
 
 // .text:0x000A6ABC size:0x28C mapped:0x806E5B50
+/* FAKEMATCH: auto_inline lets later functions (fn_3_A85C8) inline this out-of-line function, as retail does. */
+#pragma auto_inline on
 // Estimates the frames a throw from the ball holder needs to reach (x, z), from his arm strength and the distance.
 s32 fn_3_A6ABC(f32 x, f32 z) {
     Fielder* fielder = &g_Fielders[g_Ball.fielderWBallIndex];
@@ -540,12 +542,16 @@ s32 fn_3_A6ABC(f32 x, f32 z) {
         frames = (s32)(0.8f * distance / denominator);
     }
     if (distance > 80.0f) {
-        frames = (s32)scaleValue(frames, 1.3f) + 30;
+        frames = (s32)scaleValue(frames, 1.3f);
+        frames += 30;
     } else if (distance > 70.0f) {
-        frames = (s32)scaleValue(frames, 1.15f) + 30;
+        frames = (s32)scaleValue(frames, 1.15f);
+        frames += 30;
     }
     return frames;
 }
+
+#pragma auto_inline reset
 
 // .text:0x000A6D48 size:0x150 mapped:0x806E5DDC
 void fn_3_A6D48(void) {
@@ -819,6 +825,8 @@ void fn_3_A8338(s32 fielderIdx) {
     fn_3_A3CC0();
 }
 
+/* Non-matching: 5 lines (registers). `previous` lands in r8, the target keeps it in r6 and reuses r7 for the
+ * runner offset. 720 declaration orders and 30 spellings of the previous-base selection did not change it. */
 // .text:0x000A8478 size:0x150 mapped:0x806E750C
 // Select the forced runner or tagging runner and estimate frames to the threatened base.
 BOOL fn_3_A8478(s32* runnerIndex, s32* frames) {
@@ -865,9 +873,43 @@ forced:
 }
 
 // .text:0x000A85C8 size:0x40C mapped:0x806E765C
-void fn_3_A85C8(void) {
-    return;
+// Picks the ball holder's throw-urgency level (unk106) from the distance to the play and the runner's time to base.
+#pragma auto_inline on
+void fn_3_A85C8(f32 dist) {
+    s32 runnerIndex;
+    s32 frames;
+    s32 i;
+    s32 count;
+    s32 margin;
+
+    count = 0;
+    for (i = 0; i < 4; i++) {
+        if (g_Runners[i].runnerOnFieldOrOutOrScored == 1) {
+            count++;
+        }
+    }
+    if (!fn_3_A8478(&runnerIndex, &frames)) {
+        if (dist < 15.0f) {
+            g_FieldingLogic.unk106 = 7;
+            return;
+        }
+        if (dist < 20.0f && g_FieldingLogic.unk106 < 5) {
+            g_FieldingLogic.unk106 = 5;
+        }
+    } else {
+        margin = fn_3_A6ABC(g_Ball.throwDestination.x, g_Ball.throwDestination.z) + 20 - frames;
+        if ((g_Strikes.outs >= 2 || count == 1) && margin < -30 && g_Ball.numberOfThrowsDuringPlay <= 1) {
+            g_FieldingLogic.unk106 = 4;
+            if (dist > 30.0f) {
+                g_FieldingLogic.unk106 = 3;
+            } else if (dist < 13.0f) {
+                g_FieldingLogic.unk106 = 6;
+            }
+            g_FieldingLogic._pad10B = 1;
+        }
+    }
 }
+#pragma auto_inline reset
 
 // .text:0x000A89D4 size:0x980 mapped:0x806E7A68
 void fn_3_A89D4(void) {
