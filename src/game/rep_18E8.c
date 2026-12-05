@@ -326,9 +326,39 @@ void fn_3_A295C(void) {
 }
 
 // .text:0x000A2B6C size:0x130 mapped:0x806E1C00
-void fn_3_A2B6C(void) {
-    return;
+/* FAKEMATCH: pool_data also pools float literals once a function has three; one constant referenced through its
+ * rodata symbol keeps the other two as plain `lis`/`lfs` loads, as in the target. */
+extern const f32 lbl_3_rodata_19B0; /* 0.5f */
+
+// Decides a throw home on the runner from third: when he is a quarter of the way and committed, or when he is
+// retreating/advancing (1800 bits) with the catcher close to the plate.
+#pragma pool_data on
+BOOL fn_3_A2B6C(void) {
+    s32 idx;
+    s16 fielder;
+
+    idx = lbl_3_bss_1808.runnerIndex[3];
+    if (g_Runners[idx].percentTowardsNextBase >= 0.25f) {
+        if (lbl_3_bss_1858[idx] <= 3 && fn_3_A46A0(idx)) {
+            return TRUE;
+        }
+        if (lbl_3_bss_1800 & 0x6000) {
+            idx = lbl_3_bss_1808.runnerIndex[3];
+            if (lbl_3_bss_1858[idx] <= 4) {
+                fielder = g_FieldingLogic.unkD0[3];
+                if (fielder >= 0 && !(g_Fielders[fielder].unkA8[3] > 4.0f)) {
+                    if (!(g_Runners[idx].percentTowardsNextBase < lbl_3_rodata_19B0) || lbl_3_bss_17FC[3] != 0) {
+                        if (fn_3_A46A0(idx)) {
+                            return TRUE;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return FALSE;
 }
+#pragma pool_data reset
 
 // .text:0x000A2C9C size:0x140 mapped:0x806E1D30
 // Decides a throw to second: a runner from first forced there with the ball close, any flagged runner (1818), or
