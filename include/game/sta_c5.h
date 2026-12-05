@@ -27,7 +27,7 @@ typedef struct StaC5PlacedObj {
     /* 0xC1 */ s8 unkC1;
     /* 0xC2 */ u8 _padC2[0xC4 - 0xC2];
     /* 0xC4 */ u8 unkC4;
-    /* 0xC5 */ u8 _padC5[0xC6 - 0xC5];
+    /* 0xC5 */ u8 unkC5; /* object id looked up in the draw-order list */
     /* 0xC6 */ u8 unkC6;
     /* 0xC7 */ u8 blinkTimer;
 } StaC5PlacedObj;
@@ -58,6 +58,7 @@ typedef struct StaC5DriftObj {
     /* 0xB4 */ Vec vel;
     /* 0xC0 */ f32 angle;
     /* 0xC4 */ u8 unkC4;
+    /* 0xC5 */ u8 unkC5; /* object id looked up in the draw-order list */
 } StaC5DriftObj;
 
 typedef struct StaC5DriftTarget {
@@ -267,9 +268,9 @@ void fn_3_EF890(OuterStruct_F13F8* arg0);
 void fn_3_EF930(StaC5PlacedObj* obj);
 void fn_3_EFB54(StadiumObjectElem* obj);
 void fn_3_F0184(void);
-void fn_3_F0224(void);
-void fn_3_F082C(void);
-void fn_3_F0FA4(void);
+void fn_3_F0224(StaC5SpotObj* obj);
+void fn_3_F082C(StaC5SpotObj* obj);
+void fn_3_F0FA4(StaC5SpotObj* arg);
 void fn_3_F13F8(OuterStruct_F13F8* arg0);
 void fn_3_F1448(StaC5SpotObj* obj);
 void fn_3_F1518(StaC5SpotObj* obj);
@@ -308,7 +309,7 @@ s32 fn_3_F5E78(u8 arg0);
 s32 fn_3_F5EFC(unknown_tri_compare* a, unknown_tri_compare* b);
 s32 fn_3_F5F28(f32* a, f32* b);
 void fn_3_F5F4C(MtxPtr m);
-void fn_3_F6084(void);
+void fn_3_F6084(MtxPtr m, StadiumIdEntry* entries);
 struct StadiumModel* fn_3_F6504(s32 index, Mtx m);
 void fn_3_F65C8(s32* count);
 void fn_3_F66C8(s32* count);
