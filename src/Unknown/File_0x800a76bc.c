@@ -3,7 +3,13 @@
 #include "Unknown/File_0x800a64e0.h"
 #include "Unknown/dvdsys.h"
 
-extern DriveStatusHandler lbl_8010F420[];
+extern void fn_800A7AD4(void);
+
+/* One handler per DVDGetDriveStatus() result, -1 through 11. */
+DriveStatusHandler lbl_8010F420[13] = {
+    fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4,
+    fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4,
+};
 void fn_800A77A0(void);
 
 static DVDFileInfo loaderFileInfo;

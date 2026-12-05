@@ -47,3 +47,8 @@ What it is: camera/screen setup.
 ## Open questions
 - lbl_803CBD10 is typed s32 in File_0x80052f98.h but holds the callback pointer (fn_800528AC stores it through a cast).
 - graphics_relatedToVsScreen is only 82.5% (existing draft); target has a different camera-pointer register layout (cameras base + offsets rather than a cam pointer).
+
+## [O3] session (2026-12-04): .sdata / .sbss defined
+- `int scissorMode = 1;` (.sdata; symbols.txt size 0x8 -> 0x4, the rest is alignment) and `int currentMode;`
+  `void* lbl_803CBD10;` (.sbss, declared in reverse address order). .sdata and .sbss 100%; no function moved
+  (unit 99.37, the .sdata2 pool-order blocker above is unchanged).

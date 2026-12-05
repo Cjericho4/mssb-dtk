@@ -394,5 +394,23 @@
   "from": 81.548,
   "to": 81.919,
   "desc": "L13: invert if (((u8 *)&gameSettings)[0x36]...) / else"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "fn_8004E2EC",
+  "from": 96.418,
+  "to": 97.425,
+  "desc": "order item,mode,i"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x8004c9fc",
+  "function": "captainSelect_processCursorMovement_getCharID",
+  "from": 87.054,
+  "to": 87.878,
+  "desc": "L8: `u32 other;` u32 -> s32"
  }
 ]

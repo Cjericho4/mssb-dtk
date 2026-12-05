@@ -103,3 +103,24 @@ Tried and not kept:
 
 Remaining: fn_80038F08 (data base, see above), fn_80039310 (stack layout, an extra saved GPR), fn_80037984
 (indexed loads), register-order residues in the 99% functions.
+
+## [O3] session (2026-12-04): .data/.sdata/.sbss defined in C; unit 96.80 -> 97.90 (report)
+
+- The missing piece from the earlier attempt: 0x800F79A0 is two Vec objects, lbl_800F79A0 and lbl_800F79AC (both
+  zero; fn_80038F08 reads both, fn_80039A4C clears only the first). With three .data objects referenced,
+  fn_80038F08 gets the target's single section base (79B8 = base + 0x18), while fn_80038EC4 / fn_80039A4C keep
+  naming 79B8. Defining 79A0 + 79B8 as one TrackState object was tried and rejected: 38EC4 / 39A4C fold the +0x18
+  into the field offset (99.88 / 87.04), even through a `TrackCapture*` local.
+- Objects: Vec lbl_800F79A0, Vec lbl_800F79AC, TrackCapture lbl_800F79B8 (Mtx, six Vecs, state -1/0/1/2, 0x19, 0x24, 0);
+  .sdata lbl_803CB818 = -1 (s16), lbl_803CB81C = 1.0f, lbl_803CB820 = -1, lbl_803CB824 = 0.25f; .sbss lbl_803CBCA0..A2
+  (u8, declared in reverse order). .data/.sdata/.sbss all 100%.
+- symbols.txt: lbl_800F79A0 0x18 -> 0xC + new lbl_800F79AC (0xC); lbl_803CBCA2 0x6 -> 0x1 (the rest is .sbss
+  alignment).
+- fn_80038F08 86.21 -> 97.75:
+  - three .data objects (section base) -> 92.43;
+  - trackWriteBack takes the caller's `Vec* v` and the else branch reuses `v` (the target has one Vec there; frame
+    0xC0 -> 0xB0) -> 92.61;
+  - state read signed (`*(s32*)(S + 0x78)`: one cmpwi for < 0 and == 0) and the 0.5 * lbl_803CB824 PSVECScale after
+    the three S stores -> 97.74; `dM[2][3]`, `[1][3]`, `[0][3]` store order -> 97.75.
+  - Remaining: the node-index load `actors + idx*2` then `lhz 0x162` (ours `lhzx` with idx*2 + 0x162). Not changed
+    by a TrackActors struct cast, `((u16*)actors)[idx + 0xB1]`, `0x162 + idx*2`, or s32 index casts.

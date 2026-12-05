@@ -127,3 +127,43 @@ Remaining:
   r30/r31 across the function), the sixth slot check of the unrolled search.
 - readability: char-ID tables compare with 0xFF (u8 table; CHAR_ID_NONE is -1 and does not apply to the u8 view);
   timer values -1/-2 and the 0x1B7 cursor sound have no enum.
+
+## [O3] session (2026-12-04): .data/.sdata defined in C; unit 96.24 -> 97.02 (report)
+
+- .data 0x800FCA60..0x800FEB08 is now C (no relocations in the target .data). dtk's merged labels were split at the
+  offsets the code reaches from the section base (addi rX, base, off in the target): UIRecordDescriptor lists
+  lbl_800FCA60[160] (+0x0), lbl_800FDF48[52] (+0x14E8), lbl_800FE604[25] (+0x1BA4), lbl_800FE96C[10] (+0x1F0C), each
+  ending in one UI_DESC_END record; lbl_800FDE60[36] (grid anchors), characterIconsOnCSS[36], lbl_800FDEA8 s16[8]
+  {0..7} (not referenced by any code; kept as its own object because its shape differs from the icon bytes),
+  lbl_800FDEB8[12*12] (grid nav), lbl_800FE5C8[12], mapCaptainCursorPositionToCharID[12], lbl_800FE5E0[6*6] (captain
+  nav), lbl_800FE924[12], challengeCaptainCharIDArray[12], variantCharIDs[9*5] (+3 bytes alignment), lbl_800FEAAC
+  u16[11][3] (+2 alignment), lbl_800FEAF0[11*2] (+2 alignment before the next TU). .sdata: lbl_803CB870 {0xB, 0xA},
+  lbl_803CB874 = -1, lbl_803CB878 = -1 (+4 alignment). Both sections 100%.
+- symbols.txt: characterIconsOnCSS 0x744 -> 0x24 (+ lbl_800FDEA8 0x10, lbl_800FDEB8 0x90, lbl_800FDF48 0x680);
+  mapCaptainCursorPositionToCharID 0x350 -> 0xC (+ lbl_800FE5E0 0x24, lbl_800FE604 0x320); variantCharIDs
+  0x170 -> 0x2D (+ lbl_800FE96C 0x140); lbl_800FEAAC 0x5C -> 0x42 (+ lbl_800FEAF0 0x16); lbl_803CB878 0x8 -> 0x4.
+  The extern sizes in include/Unknown/File_0x800506e8.h, include/static/UnknownHomes_Static.h, captain_select.c and
+  text_71EC4.c follow (codegen-neutral; no other unit's score moved).
+- The `u8 *data = lbl_800FCA60` + offset form is replaced by the real objects where it helped:
+
+| function | before | after |
+|---|---|---|
+| fn_8004D0F0 | 97.47 | 100 (matched) |
+| fn_8004E2EC | 91.16 | 97.43 |
+| charGrid_moveCursor | 87.56 | 90.20 |
+| captainSelect_processCursorMovement_getCharID | 85.21 | 88.26 |
+| fn_8004F964 | 94.58 | 94.58 (objects, neutral) |
+| fn_80051D00 | 93.75 | 93.75 (keeps the `data` form; objects 92.39 objdiff) |
+
+- fn_8004D0F0: objects used directly (no elements/anchors locals) -> 98.01; the 1..5 range as
+  `(u8)(lbl_803C5F74.unk01 - 1) <= 4` -> 100 (`(u32)` cast 99.55). readability pass: done (sound ids 0x1BF/0x1C2 and
+  the popup type unk01 have no enum).
+- fn_8004E2EC: `(challengeCaptainCharIDArray + mode * 6)[i]` / `(lbl_800FE924 + mode * 6)[i]` inline instead of
+  icons/anchors pointer locals (96.42; pointer locals 93.32, `ptr++` walk 95.78), then the sweep's decl order
+  item, mode, i (97.43). Not better: CSS_SCENE_RECORD_AT(i, n) (87.64), item initialised at declaration, u8 mode,
+  descriptor local. Remaining: the target loads currentDrawingItem straight into its saved register and adds
+  firstHandle + i (ours i + firstHandle).
+- captainSelect_*: macros on the real objects (87.05 objdiff), then sweep `u32 other` -> `s32 other`.
+- charGrid_moveCursor: objects (89.70 objdiff); sweep found nothing further.
+- fn_80051D00: target keeps ten saved registers (graphicsRelatedArray hoisted, charSelectStruct twice); ours eight.
+  Structural, not data.

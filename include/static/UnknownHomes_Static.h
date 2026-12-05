@@ -320,7 +320,7 @@ extern StatsScreenScoresStruct StatsScreenScores;
 extern u8 lbl_80353B98[0x48];
 
 /* Captain-select grid position -> character id (0x800FE5D4). */
-extern u8 mapCaptainCursorPositionToCharID[0x350];
+extern u8 mapCaptainCursorPositionToCharID[12];
 
 /* ---- cursorPositions (0x803C6724, 0x5C bytes) ------------------------------
  * Two per-port cursor bytes, then the drafted rosters. */

@@ -44,20 +44,51 @@ typedef struct RigidBody {
 
 void fn_8003819C(RigidBody* obj);
 
-extern u8 lbl_800F79A0[];
-extern u8 lbl_800F79B8[];
-extern s16 lbl_803CB818;
-extern s32 lbl_803CB820;
-extern u8 lbl_803CBCA1;
-extern u8 lbl_803CBCA2;
+/* Capture state of the tracked actor (fn_80038F08). */
+typedef struct TrackCapture {
+    /* 0x00 */ Mtx mtx;
+    /* 0x30 */ Vec unk30;
+    /* 0x3C */ Vec unk3C;
+    /* 0x48 */ Vec unk48;
+    /* 0x54 */ Vec unk54;
+    /* 0x60 */ Vec unk60;
+    /* 0x6C */ Vec unk6C;
+    /* 0x78 */ s32 state; // -1 = idle
+    /* 0x7C */ s32 unk7C;
+    /* 0x80 */ s32 unk80;
+    /* 0x84 */ s32 unk84;
+} TrackCapture; // size 0x88
+
+Vec lbl_800F79A0 = { 0.0f, 0.0f, 0.0f };
+Vec lbl_800F79AC = { 0.0f, 0.0f, 0.0f };
+TrackCapture lbl_800F79B8 = {
+    { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } },
+    { 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f },
+    { 0.0f, -0.89597f, 0.0f },
+    { 0.0f, -0.89597f, 0.0f },
+    { 0.0f, 0.89597f, 0.0f },
+    { 0.23933218f, 0.02711064f, 0.23933218f },
+    0,
+    0x19,
+    0x24,
+    0,
+};
+
+s16 lbl_803CB818 = -1;
+f32 lbl_803CB81C = 1.0f;
+s32 lbl_803CB820 = -1;
+f32 lbl_803CB824 = 0.25f;
+
+/* .sbss is laid out in reverse declaration order. */
+u8 lbl_803CBCA2;
+u8 lbl_803CBCA1;
+u8 lbl_803CBCA0;
 
 s32 fn_8003731C(RigidBody* obj, s32* params);
 void fn_80038418(RigidBody* obj, f32* pos, Quaternion* orient, f32* outPos, Quaternion* outQuat);
 void fn_80038F08(void* actors, void* node, u8 slot);
 void fn_80039310(void* state, f32 a, f32 b);
-extern f32 lbl_803CB81C;
-extern f32 lbl_803CB824;
-extern u8 lbl_803CBCA0;
 
 
 
@@ -750,31 +781,30 @@ void fn_80038E2C(void* obj) {
 }
 
 void fn_80038EC4(void* a, void* b, s32 c) {
-    if (*(s32*)(lbl_800F79B8 + 0x78) < 0) {
-        *(s32*)(lbl_800F79B8 + 0x78) = 0;
+    if (lbl_800F79B8.state < 0) {
+        lbl_800F79B8.state = 0;
     }
     fn_80038F08(a, *(void**)b, (u8)c);
 }
 
 #define TRACK_ACTOR(actors, node, idx) \
-    (((u8**)*(u32*)((u8*)(node) + 0x18))[*(u16*)((u8*)(actors) + (idx) * 2 + 0x162)])
+    (((u8**)*(u32*)((u8*)(node) + 0x18))[*(u16*)((u8*)(actors) + 0x162 + (idx) * 2)])
 #define TRACK_MTX(obj) (*(f32(**)[4])((obj) + 0xEC))
 
-static void trackWriteBack(u8* S, void* actors, void* node) {
-    Vec v;
+static void trackWriteBack(u8* S, void* actors, void* node, Vec* v) {
     u8* obj = TRACK_ACTOR(actors, node, RU32(S, 0x80));
 
     PSMTXCopy((f32(*)[4])S, TRACK_MTX(obj));
-    PSVECScale((Vec*)(S + 0x48), -1.0f, &v);
-    PSMTXMultVec((f32(*)[4])S, &v, &v);
-    TRACK_MTX(obj)[0][3] = v.x;
-    TRACK_MTX(obj)[1][3] = v.y;
-    TRACK_MTX(obj)[2][3] = v.z;
+    PSVECScale((Vec*)(S + 0x48), -1.0f, v);
+    PSMTXMultVec((f32(*)[4])S, v, v);
+    TRACK_MTX(obj)[0][3] = v->x;
+    TRACK_MTX(obj)[1][3] = v->y;
+    TRACK_MTX(obj)[2][3] = v->z;
     RU32(S, 0x78) = RU32(S, 0x78) + 1;
 }
 
 void fn_80038F08(void* actors, void* node, u8 slot) {
-    u8* S = lbl_800F79B8;
+    u8* S = (u8*)&lbl_800F79B8;
     u8* obj;
     Vec v;
     Vec cur;
@@ -784,26 +814,26 @@ void fn_80038F08(void* actors, void* node, u8 slot) {
     s32 k;
 
     obj = TRACK_ACTOR(actors, node, RU32(S, 0x7C) + slot);
-    if ((s32)RU32(S, 0x78) < 0) {
+    if (*(s32*)(S + 0x78) < 0) {
         return;
     }
-    if (RU32(S, 0x78) == 0) {
+    if (*(s32*)(S + 0x78) == 0) {
         PSMTXCopy(TRACK_MTX(obj), (f32(*)[4])S);
         PSMTXMultVec(TRACK_MTX(obj), (Vec*)(S + 0x48), &v);
         RF32(S, 0xC) = v.x;
         RF32(S, 0x1C) = v.y;
         RF32(S, 0x2C) = v.z;
-        trackWriteBack(S, actors, node);
-    } else if (RU32(S, 0x78) == 1) {
+        trackWriteBack(S, actors, node, &v);
+    } else if (*(s32*)(S + 0x78) == 1) {
         PSMTXMultVec(TRACK_MTX(obj), (Vec*)(S + 0x48), &v);
         cur.x = RF32(S, 0xC);
         cur.y = RF32(S, 0x1C);
         cur.z = RF32(S, 0x2C);
         PSVECSubtract(&v, &cur, (Vec*)(S + 0x3C));
         if (lbl_803CBCA0 != 0) {
-            memcpy(S + 0x3C, lbl_800F79A0 + 0xC, 12);
+            memcpy(S + 0x3C, &lbl_800F79AC, 12);
         } else {
-            PSVECAdd((Vec*)(S + 0x3C), (Vec*)lbl_800F79A0, (Vec*)(S + 0x3C));
+            PSVECAdd((Vec*)(S + 0x3C), &lbl_800F79A0, (Vec*)(S + 0x3C));
         }
         PSVECScale((Vec*)(S + 0x3C), lbl_803CB824, (Vec*)(S + 0x3C));
         PSVECScale((Vec*)(S + 0x3C), 1.0f / dt, (Vec*)(S + 0x3C));
@@ -812,9 +842,9 @@ void fn_80038F08(void* actors, void* node, u8 slot) {
             dM[k][1] = (TRACK_MTX(obj)[k][1] - ((f32(*)[4])S)[k][1]) / dt;
             dM[k][2] = (TRACK_MTX(obj)[k][2] - ((f32(*)[4])S)[k][2]) / dt;
         }
-        dM[0][3] = 0.0f;
-        dM[1][3] = 0.0f;
         dM[2][3] = 0.0f;
+        dM[1][3] = 0.0f;
+        dM[0][3] = 0.0f;
         PSMTXTranspose(TRACK_MTX(obj), T);
         PSMTXConcat(dM, T, dM);
         RF32(S, 0x30) = dM[2][1];
@@ -822,25 +852,24 @@ void fn_80038F08(void* actors, void* node, u8 slot) {
         RF32(S, 0x38) = dM[1][0];
         PSMTXMultVec(T, (Vec*)(S + 0x30), (Vec*)(S + 0x30));
         PSMTXCopy(TRACK_MTX(obj), (f32(*)[4])S);
-        PSVECScale((Vec*)(S + 0x30), 0.5f * lbl_803CB824, (Vec*)(S + 0x30));
         RF32(S, 0xC) = v.x;
         RF32(S, 0x1C) = v.y;
         RF32(S, 0x2C) = v.z;
-        trackWriteBack(S, actors, node);
+        PSVECScale((Vec*)(S + 0x30), 0.5f * lbl_803CB824, (Vec*)(S + 0x30));
+        trackWriteBack(S, actors, node, &v);
     } else {
         PSMTXTrans(T, RF32(HUGE_ANIM_BYTES, 0xC38), RF32(HUGE_ANIM_BYTES, 0xC3C), RF32(HUGE_ANIM_BYTES, 0xC40));
         PSMTXInverse(T, T);
         fn_80039310(S, -0.12675f, 1.8f);
         {
             u8* o2 = TRACK_ACTOR(actors, node, RU32(S, 0x80));
-            Vec w;
 
             PSMTXCopy((f32(*)[4])S, TRACK_MTX(o2));
-            PSVECScale((Vec*)(S + 0x48), -1.0f, &w);
-            PSMTXMultVec((f32(*)[4])S, &w, &w);
-            TRACK_MTX(o2)[0][3] = w.x;
-            TRACK_MTX(o2)[1][3] = w.y;
-            TRACK_MTX(o2)[2][3] = w.z;
+            PSVECScale((Vec*)(S + 0x48), -1.0f, &v);
+            PSMTXMultVec((f32(*)[4])S, &v, &v);
+            TRACK_MTX(o2)[0][3] = v.x;
+            TRACK_MTX(o2)[1][3] = v.y;
+            TRACK_MTX(o2)[2][3] = v.z;
             RU32(S, 0x78) = RU32(S, 0x78) + (RU32(S, 0x78) == 2);
         }
     }
@@ -1011,9 +1040,9 @@ void fn_80039310(void* obj, f32 ground, f32 restLimit) {
 }
 
 void fn_80039A4C(void) {
-    *(s32*)(lbl_800F79B8 + 0x78) = -1;
+    lbl_800F79B8.state = -1;
     lbl_803CBCA2 = 0;
-    memset(lbl_800F79A0, 0, 12);
+    memset(&lbl_800F79A0, 0, 12);
     lbl_803CB818 = -1;
     lbl_803CB820 = -1;
     lbl_803CBCA1 = 0;
