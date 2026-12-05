@@ -825,7 +825,7 @@ void gOz_GXSetTexture(s32 mode, s32 fractionBits, s32 normals) {
                   mode == GX_PASSCLR ? GX_TEXMAP_NULL : GX_TEXMAP0,
                   mode == GX_REPLACE ? GX_COLOR_NULL : GX_COLOR0A0);
     GXSetChanCtrl(GX_COLOR0A0, FALSE, GX_SRC_VTX, GX_SRC_VTX, 0, GX_DF_NONE, GX_AF_NONE);
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3X4, GX_TG_TEX0, GX_IDENTITY, FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, FALSE, GX_PTIDENTITY);
     GXSetNumChans(mode != GX_REPLACE);
     GXSetNumTexGens(mode != GX_PASSCLR);
     GXSetNumTevStages(1);

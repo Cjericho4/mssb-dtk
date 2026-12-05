@@ -103,7 +103,7 @@ typedef struct {
 STATIC_ASSERT(sizeof(WallBallItemSpot) == 0x30);
 extern WallBallItemSpot lbl_3_data_21BC4[];
 /* Declared as in game/gap_106DFC.h, which cannot be included here (its lbl_80366158 view clashes with this unit's). */
-void fn_3_108854(void);
+s32 fn_3_108854(void);
 void fn_3_10F550(u8 arg0, s16 arg1);
 /* Declared as in game/rep_1188.h, which cannot be included here (its u8 LERPToNewRange_Float view clashes). */
 void setFielderValues(s32 rosterID, s32 fielderIndex);
@@ -163,7 +163,7 @@ static inline s32 texelIndex(s32 x, s32 y, s32 width) {
 
 /* Non-matching: 13 lines (registers). The target keeps `bss->texData` in r4 for both the first-texel read
  * (`lbz r30, 0(r4)`) and the fill loop; here the read folds to `lbz 0x40(r31)`. Tried texelIndex(0, 0, w)
- * offsets, nested inlines, 2-D array views, real statics with pool_data. Note: this header's GX_TG_MTX2X4 is 0. */
+ * offsets, nested inlines, 2-D array views, real statics with pool_data. Note: this header's GX_TG_MTX3X4 is 0. */
 // Per-frame TEV stage setup for the pulsing wall glow: steps the pulse texture every other frame and binds it.
 // .text:0x00141C8C size:0x2A4 mapped:0x80780D20
 void fn_3_141C8C(s32 arg0, s32* stage, s32* coord, s32* map, u8* numTexGens, u8* numStages) {
@@ -199,7 +199,7 @@ void fn_3_141C8C(s32 arg0, s32* stage, s32* coord, s32* map, u8* numTexGens, u8*
     PSMTXConcat(trans, scale, scale);
     GXLoadTexMtxImm(identity, *map * 3 + GX_TEXMTX0, GX_MTX3x4);
     GXLoadTexMtxImm(scale, *map * 3 + GX_PTTEXMTX0, GX_MTX3x4);
-    GXSetTexCoordGen2(*coord, GX_TG_MTX2X4, GX_TG_POS, *map * 3 + GX_TEXMTX0, GX_TRUE, *map * 3 + GX_PTTEXMTX0);
+    GXSetTexCoordGen2(*coord, GX_TG_MTX3X4, GX_TG_POS, *map * 3 + GX_TEXMTX0, GX_TRUE, *map * 3 + GX_PTTEXMTX0);
     GXSetTevOrder(*stage, *coord, *map, GX_COLOR_NULL);
     GXSetTevColorIn(*stage, GX_CC_ZERO, GX_CC_TEXC, GX_CC_TEXA, GX_CC_CPREV);
     GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
@@ -1484,8 +1484,7 @@ void fn_3_1461A4(void) {
 // In-play frame update: timers, coins, panel items, balls, CPU input, players, points and the turn end.
 // .text:0x00146408 size:0x520 mapped:0x8078549C
 void fn_3_146408(void) {
-    /* FAKEMATCH (prototype): gap_106DFC.h declares fn_3_108854(void) returning void; its result is tested here. */
-    if (((s32 (*)(void))fn_3_108854)() != 0) {
+    if (fn_3_108854() != 0) {
         return;
     }
     if (g_Minigame.turnOverStatus == 0) {
