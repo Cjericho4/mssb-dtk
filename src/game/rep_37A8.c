@@ -5,6 +5,7 @@
 #include "game/gap_5985C.h"
 #include "stl/mem.h"
 #include "game/rep_1838.h"
+#include "game/gap_9CD90.h"
 #include "game/m_sound.h"
 #include "game/rep_3310.h"
 #include "game/rep_3880.h"
@@ -45,7 +46,10 @@ typedef struct {
 extern RandomRange_37A8 lbl_3_data_21EAC[4];
 
 typedef struct WallBallCountdown {
-    u8 _pad0[0xA];
+    u8 _pad0[0x4];
+    s16 unk_0x4; // 0x04
+    s16 unk_0x6; // 0x06
+    u8 _pad8[0x2];
     s16 unk_0xA; // 0x0A
     s16 unk_0xC; // 0x0C (transitionFrames in rep_3310's ProgressScaleTiming view)
     u8 _padE[0x2];
@@ -53,8 +57,12 @@ typedef struct WallBallCountdown {
     u8 _pad12[0xE];
     s16 unk_0x20; // 0x20
     s16 countdown; // 0x22
-    u8 _pad24[0x6];
+    u8 _pad24[0x2];
+    s16 unk_0x26; // 0x26
+    u8 _pad28[0x2];
     s16 unk_0x2A; // 0x2A
+    u8 _pad2C[0x2];
+    s16 unk_0x2E; // 0x2E
 } WallBallCountdown;
 extern WallBallCountdown lbl_3_data_21E68;
 extern f32 lbl_3_data_21D2C[2];
@@ -72,6 +80,11 @@ extern RandomRange_37A8 lbl_3_data_21DC4;
 extern RandomRange_37A8 lbl_3_data_21E04;
 extern f32 lbl_3_data_26698[3];
 extern VecXYZ lbl_3_data_21B94[4];
+extern u8 lbl_3_data_21E9C[4][4];
+extern f32 lbl_3_data_21E24[17];
+extern f32 lbl_3_data_47BC[];
+/* Owning header Unknown/gap_8002244C.h (not includable here: its struct views clash); rep_1188.h has a u8 view. */
+s32 LERPToNewRange_Float(s32 value, s32 min, s32 max, s32 outMin, s32 outMax);
 extern s16 lbl_3_data_7F10[];
 /* Panel item height by field_0x2B: [0] lowered, [1] raised. */
 extern f32 lbl_3_data_21D1C[2][2];
@@ -242,19 +255,161 @@ void fn_3_14225C(void) {
     fn_800B9948(fn_3_141C8C);
 }
 
+/* Non-matching: registers only (3-way rotation). Target: target pointer r28, _1B50 walker r27, controller r26;
+ * here r26/r28/r27. Same shape as fn_3_142C18 (target pointer must outrank the strength-reduced walker).
+ * Declaration orders, two-pointer prologues and a frames pointer made no difference. */
+// CPU input for wall ball: per player, decides when to press/hold/release the crouch button from the incoming ball timing.
 // .text:0x00142284 size:0x2EC mapped:0x80781318
 void fn_3_142284(void) {
-    return;
+    s32 frames[4];
+    MinigameRandomTarget* target = g_Minigame.randomTargets;
+    s32 strength;
+    s8 controller;
+    s8 i;
+
+    i = 0;
+    do {
+        controller = g_Minigame.players.characterIndex[i];
+        if (controller >= 0 && controller < 4) {
+            frames[i] = fn_3_142570(i);
+            if (g_Minigame.players.battingHandedness[i] != 0) {
+                memset(&g_Minigame._1D7C[controller], 0, sizeof(InputStruct));
+                strength = g_Minigame.players.aIStrength[i];
+                switch ((s8)target->_2) {
+                case 0:
+                    if (frames[i] >= 0) {
+                        switch (fn_3_9E5A0(lbl_3_data_21E9C[(u8)strength], 4)) {
+                        case 0:
+                            if (frames[i] > LERPToNewRange_Float(g_Minigame._1B50[i], 0, lbl_3_data_21E68.unk_0x26,
+                                                                 lbl_3_data_21E68.unk_0x4, lbl_3_data_21E68.unk_0x6) + 3) {
+                                if (fn_3_1428F0(i, 0)) {
+                                    target->_2 = 1;
+                                }
+                            } else {
+                                g_Minigame._1D7C[controller].newButtonInput |= 4;
+                                g_Minigame._1D7C[controller].buttonInput |= 4;
+                                target->_2 = 2;
+                            }
+                            break;
+                        case 1:
+                            if (frames[i] > lbl_3_data_21E68.unk_0x4 + 3) {
+                                if (fn_3_1428F0(i, 0)) {
+                                    target->_2 = 1;
+                                }
+                            } else {
+                                g_Minigame._1D7C[controller].newButtonInput |= 4;
+                                g_Minigame._1D7C[controller].buttonInput |= 4;
+                                target->_2 = 2;
+                            }
+                            break;
+                        case 2:
+                            g_Minigame._1D7C[controller].newButtonInput |= 4;
+                            g_Minigame._1D7C[controller].buttonInput |= 4;
+                            target->_2 = 2;
+                            break;
+                        case 3:
+                            if (fn_3_1428F0(i, 1)) {
+                                target->_2 = 1;
+                            }
+                            break;
+                        }
+                    } else {
+                        if (fn_3_1428F0(i, 0)) {
+                            target->_2 = 1;
+                        }
+                    }
+                    break;
+                case 1:
+                    if ((s8)g_Minigame._1C92[i] < 0) {
+                        target->_2 = 0;
+                    }
+                    break;
+                case 2:
+                    g_Minigame._1D7C[controller].buttonInput |= 4;
+                    if (g_Minigame._1CA5[i] != 1) {
+                        target->_2 = 3;
+                    }
+                    break;
+                case 3:
+                    if (frames[i] >= 0) {
+                        g_Minigame._1D7C[controller].buttonInput |= 4;
+                    } else {
+                        target->_2 = 4;
+                    }
+                    break;
+                case 4:
+                    if (g_Minigame._1CA5[i] != 3) {
+                        target->_2 = 0;
+                    }
+                    break;
+                }
+            }
+        } else {
+            frames[i] = -1;
+        }
+        target++;
+    } while (++i < 4);
 }
 
+// Frames until the nearest threat reaches the player: a ball flying straight at them or a pending coin; 0 if a ball is in reach, -1 if none.
 // .text:0x00142570 size:0x380 mapped:0x80781604
-void fn_3_142570(void) {
-    return;
+s32 fn_3_142570(s8 player) {
+    Fielder* fielder = &g_Fielders[g_Minigame.minigameFielderIndex[player]];
+    f32 speed;
+    f32 dx;
+    f32 dz;
+    f32 radius;
+    f32 dist;
+    s32 best = 10000;
+    u8 found = FALSE;
+    MinigameObject* obj;
+    s8 i;
+
+    radius = lbl_3_data_21E24[2] + lbl_3_data_47BC[fielder->unk1C9];
+    i = 0;
+    do {
+        obj = &g_Minigame.objects[i];
+        if (obj->active != 0) {
+            dx = fielder->pos[0] - obj->pos.x;
+            dz = fielder->pos[2] - obj->pos.z;
+            dist = dolsqrtf2(dx * dx + dz * dz);
+            if (dist < radius) {
+                return 0;
+            }
+            dx /= dist;
+            dz /= dist;
+            speed = dolsqrtf2(obj->rot.x * obj->rot.x + obj->rot.z * obj->rot.z);
+            if (dx * (obj->rot.x / speed) + dz * (obj->rot.z / speed) >= 0.9994f) {
+                s32 frames = (dist - radius) / speed;
+                if (frames < best) {
+                    best = frames;
+                }
+                found = TRUE;
+            }
+        }
+    } while (++i < 40);
+    i = 0;
+    do {
+        if (g_Minigame.wallBall_coinsVisibleInd[i] == 6 && g_Minigame._1B84[i] == 5 &&
+            player == -1 - (s8)g_Minigame._1BE8[i]) {
+            s32 frames = lbl_3_data_21E68.unk_0x2E - g_Minigame.wallBall_coinsVisibleFrameCounter[i];
+            if (frames >= 0) {
+                if (frames < best) {
+                    best = frames;
+                }
+                found = TRUE;
+            }
+        }
+    } while (++i < 50);
+    if (!found) {
+        return -1;
+    }
+    return best;
 }
 
 // .text:0x001428F0 size:0x328 mapped:0x80781984
-void fn_3_1428F0(void) {
-    return;
+u8 fn_3_1428F0(s8 player, s32 arg1) {
+    return 0;
 }
 
 // .text:0x00142C18 size:0x90 mapped:0x80781CAC
