@@ -774,8 +774,43 @@ BOOL fn_3_CFB44(StaC2Emitter* em) {
 
 
 // .text:0x000CFD58 size:0x374 mapped:0x8070EDEC
+// Lays the trail emitter's particles out in rings of five (6 units around the swinging object, each ring 10 degrees
+// further round and 5 frames older) and pre-ages them so the trail starts fully formed.
 void fn_3_CFD58(StaC2D00D0Obj* obj) {
-    return;
+    StaC2Emitter* em = (StaC2Emitter*)obj->handle;
+    StaC2Particle* p = em->particles;
+    s32 i;
+    f32 ang;
+    s32 a;
+
+    em->owner = obj;
+    em->unk10 = lbl_3_bss_ADD0[0];
+    for (i = 0; p != NULL; i++, p = p->next) {
+        ang = 360.0 * (i % 5) / 5.0;
+        ang += (f32)(-obj->src->dir * (i / 5) * 10);
+        ang = 0.017453292f * ang;
+        p->origin.x = p->pos.x = 6.0f * (f32)cos(ang) + obj->src->pos.x;
+        p->origin.y = p->pos.y = 0.0f;
+        p->origin.z = p->pos.z = 6.0f * (f32)sin(ang) + obj->src->pos.z;
+        rand();
+        p->vel.x = 0.0f;
+        p->vel.y = 0.03f;
+        p->vel.z = 0.0f;
+        p->unk4A = (i / 5 + 1) * 5;
+        p->pos.x += p->vel.x * (f32)(30 - p->unk4A);
+        p->pos.y += p->vel.y * (f32)(30 - p->unk4A);
+        p->pos.z += p->vel.z * (f32)(30 - p->unk4A);
+        p->unk38 = p->unk3C = 3.0 * ((f32)(30 - p->unk4A) / 30.0f) + 3.0;
+        p->unk40[0] = p->unk40[1] = p->unk40[2] = 0xFF;
+        a = -255.0f * ((f32)(30 - p->unk4A) / 30.0f) + 255.0f;
+        if (a < 0) {
+            a = 0;
+        }
+        p->unk43 = a;
+        p->unk48 = 0;
+        p->unk4D = 9;
+        p->unk4E = 0;
+    }
 }
 
 // .text:0x000D00CC size:0x4 mapped:0x8070F160
