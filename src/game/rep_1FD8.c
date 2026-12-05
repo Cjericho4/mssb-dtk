@@ -107,7 +107,6 @@ void fn_3_C19C8(void) {
 // .text:0x000C1C18 size:0x62C mapped:0x80700CAC
 extern f32 lbl_3_data_1787C;
 
-/* Non-matching: 49 lines, all in the bolt-segment part (see .agent/units/game__game__rep_1FD8.md). */
 // Draws the lightning strike: a camera-facing glow quad at the strike point, then the remaining bolt segments as textured quads chained from it; fades it out once all segments are shown.
 void fn_3_C1C18(CameraSlot_17804* slot) {
     Mtx identity = { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } };
@@ -115,11 +114,12 @@ void fn_3_C1C18(CameraSlot_17804* slot) {
     RepC19C8Obj* obj;
     s32 i;
     s32 alpha;
-    u32 color;
+    s32 color;
+    f32 dy;
+    f32 dx;
     f32 halfWidth;
     f32 height;
-    f32 dx;
-    f32 dy;
+    f32 segHeight;
 
     obj = (RepC19C8Obj*)slot->scene;
     GXClearVtxDesc();
@@ -160,13 +160,13 @@ void fn_3_C1C18(CameraSlot_17804* slot) {
     GXPosition3f32(pos.x + halfWidth, pos.y - 0.25f * height, pos.z);
     GXColor1u32(color);
     GXTexCoord2u16(1, 0);
-    height = 256.0f * -pos.z / 1280.0f;
+    segHeight = 256.0f * -pos.z / 1280.0f;
     color = obj->unk2A | 0xFFFFFF00;
     for (i = obj->unk29; i < 2; i++) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, obj->unk27[i], GX_COLOR0A0);
         SetDisplayStateTexture(&lbl_3_bss_9D98[obj->unk27[i]], 0, 0);
-        dy = ((100.0f + (s8)obj->unk25[i]) / 100.0f) * height * cos(0.0000958738f * obj->unk20[i]);
-        dx = ((100.0f + (s8)obj->unk25[i]) / 100.0f) * height * sin(0.0000958738f * obj->unk20[i]);
+        dy = ((100.0f + (s8)obj->unk25[i]) / 100.0f) * segHeight * cos(0.0000958738f * obj->unk20[i]);
+        dx = ((100.0f + (s8)obj->unk25[i]) / 100.0f) * segHeight * sin(0.0000958738f * obj->unk20[i]);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         GXPosition3f32(pos.x, pos.y, pos.z);
         GXColor1u32(color);

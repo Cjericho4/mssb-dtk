@@ -1,6 +1,6 @@
 # game/game/rep_1FD8 (stadium effects: lightning, dust emitters, particle bursts, pop-up objects)
 
-State 2026-12-05 (fable-3): 46 of 49 matched. Open: fn_3_C1C18, fn_3_C63D0, fn_3_C8650.
+State 2026-12-05 (fable-3): 47 of 49 matched. Open: fn_3_C63D0, fn_3_C8650.
 
 ## Types that are views of shared objects
 * `DustEmitter` and `struct Struct_800339F0_Result` (rep_3880.h) are the same emitter object. The dust emitters
@@ -11,17 +11,6 @@ State 2026-12-05 (fable-3): 46 of 49 matched. Open: fn_3_C1C18, fn_3_C63D0, fn_3
 * `Rep1FD8Bss` overlays the file statics from lbl_3_bss_9D80 for the functions that address them from one base
   register (fn_3_C3C2C, fn_3_C5DDC). fn_3_C8650 uses the same base (0xD0, 0xD4, 0x130, 0x18C).
 * fn_80033A24's real last parameter is u8 (issue filed); fn_3_C597C, C5DDC and C7A0C cast the function pointer.
-
-## Near-miss: fn_3_C1C18 (lightning draw, 1580 bytes), 49 lines
-The body in the source is complete and the first 200 instructions match. Remaining, all after the glow quad:
-* second-loop registers: target `i` r25, `&obj->unk25[i]` base r26, colour r27; ours r26, r27, r25;
-* floats: target second `height` f26 and `dy` f28; ours f28 and f26;
-* the vertex constants 0 / 1 / -0x100 sit in r11 / r10 / r0 in the target, r10 / r0 / r8 here, and `i++` comes
-  before the `unk20` pointer step.
-Tried in place (dh check): separate `seg` / `segColor` / `segHeight` variables in several declaration positions
-(53 to 68 lines), four float declaration orders (49 to 62). Batch compiles of 744 GPR declaration orders and
-1152 statement-order x float-order variants did not agree with in-place results (see lessons), so they prove little.
-Untried: the segment loop as an inline function taking (obj, &pos); `GXPosition3f32` arguments through locals.
 
 ## Not attempted in depth
 * fn_3_C63D0 (3580 bytes): the per-frame update of a lbl_3_data_175FC object (state byte at 0xBD). It contains
