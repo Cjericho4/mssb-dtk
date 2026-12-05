@@ -81,6 +81,8 @@ extern RandomRange_37A8 lbl_3_data_21E04;
 extern f32 lbl_3_data_26698[3];
 extern VecXYZ lbl_3_data_21B94[4];
 extern u8 lbl_3_data_21E9C[4][4];
+extern s8 lbl_3_data_21EBC[4];
+extern s8 lbl_3_data_21EC0[4];
 extern f32 lbl_3_data_21E24[17];
 extern f32 lbl_3_data_47BC[];
 /* Owning header Unknown/gap_8002244C.h (not includable here: its struct views clash); rep_1188.h has a u8 view. */
@@ -407,9 +409,100 @@ s32 fn_3_142570(s8 player) {
     return best;
 }
 
+/* Non-matching: 9 lines (registers) in the prologue only. The target keeps `&g_Minigame + player * 4` in r29,
+ * loads value/active through it (0x1dcc/0x1dcf) and then turns r29 into `target` in place; here the base is r6
+ * and `addi r29, r6, 0x1dcc` comes first. Declaration/assignment orders and a timer local brute-forced. */
+// CPU panel choice for wall ball: picks which open panel to aim at (or a plain swing) and presses the matching buttons.
 // .text:0x001428F0 size:0x328 mapped:0x80781984
-u8 fn_3_1428F0(s8 player, s32 arg1) {
-    return 0;
+u8 fn_3_1428F0(s8 player, u8 force) {
+    MinigameRandomTarget* target;
+    s8 controller;
+    s32 strength;
+    s8 choice;
+    u8 found;
+    s8 openCount;
+    s8 group;
+    u8 kind;
+    s8 i;
+    s8 special;
+
+    special = -1;
+    found = FALSE;
+    openCount = 0;
+    choice = g_Minigame.randomTargets[player].active;
+    target = &g_Minigame.randomTargets[player];
+    controller = g_Minigame.players.characterIndex[player];
+    strength = g_Minigame.players.aIStrength[player];
+    if (g_Minigame.randomTargets[player].value >= 0) {
+        target->value--;
+    }
+    group = g_Minigame.wallBall_coinGroupMembers[player][0];
+    if (group < 0) {
+        return FALSE;
+    }
+    i = 0;
+    do {
+        if (g_Minigame.progressItems[i].field_0x2A == 2) {
+            openCount++;
+            if (g_Minigame.progressItems[choice].unk_0x2C == 4) {
+                special = i;
+                break;
+            }
+        }
+    } while (++i < 3);
+    if (special < 0 && target->value >= 0 && !force) {
+        return FALSE;
+    }
+    kind = g_Minigame._1B84[group];
+    if (kind != 5 || (openCount != 0 && RandomInt_Game(100) >= lbl_3_data_21EC0[strength])) {
+        if (openCount == 0) {
+            return FALSE;
+        }
+        if (RandomInt_Game(100) < lbl_3_data_21EBC[strength]) {
+            found = TRUE;
+        }
+        if (!found) {
+            if (g_Minigame.progressItems[choice].field_0x2A == 2 &&
+                (kind == g_Minigame.progressItems[choice].unk_0x2C || kind == 5 ||
+                 g_Minigame.progressItems[choice].unk_0x2C == 4)) {
+                found = TRUE;
+            }
+        }
+        if (!found) {
+            i = 0;
+            do {
+                if (g_Minigame.progressItems[i].field_0x2A == 2 &&
+                    (kind == g_Minigame.progressItems[i].unk_0x2C || kind == 5 ||
+                     g_Minigame.progressItems[i].unk_0x2C == 4)) {
+                    choice = i;
+                    found = TRUE;
+                    break;
+                }
+            } while (++i < 3);
+        }
+    }
+    if (found) {
+        switch (choice) {
+        case 0:
+            g_Minigame._1D7C[controller].newButtonInput |= 0x102;
+            g_Minigame._1D7C[controller].buttonInput |= 0x102;
+            break;
+        case 1:
+            g_Minigame._1D7C[controller].newButtonInput |= 0x108;
+            g_Minigame._1D7C[controller].buttonInput |= 0x108;
+            break;
+        case 2:
+            g_Minigame._1D7C[controller].newButtonInput |= 0x101;
+            g_Minigame._1D7C[controller].buttonInput |= 0x101;
+            break;
+        }
+        target->active = choice;
+    } else {
+        g_Minigame._1D7C[controller].newButtonInput |= 0x200;
+        g_Minigame._1D7C[controller].buttonInput |= 0x200;
+    }
+    target->value = RandomInt_Game_Range(lbl_3_data_21EAC[(u8)strength].min, lbl_3_data_21EAC[(u8)strength].max);
+    return TRUE;
 }
 
 // .text:0x00142C18 size:0x90 mapped:0x80781CAC
