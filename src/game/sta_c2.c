@@ -22,6 +22,8 @@ extern f32 lbl_3_rodata_2664;
 extern u8 lbl_800E8754[];
 void fn_80033620(void);
 void fn_8004C094(Vec* pos);
+extern SND_VOICEID lbl_3_data_182C0;
+extern f32 lbl_3_bss_A030;
 extern s32 lbl_3_data_182C4;
 extern u8* lbl_3_bss_A01C;
 extern u8 lbl_3_bss_A022;
@@ -832,8 +834,74 @@ s32 fn_3_D052C(void) {
 }
 
 // .text:0x000D0534 size:0x320 mapped:0x8070F5C8
-void fn_3_D0534(void) {
-    return;
+/* FAKEMATCH: inline setter; written out in fn_3_D0534 the three stores schedule differently. */
+static inline void staC2SetBallPos(f32 x, f32 y, f32 z) {
+    g_Ball.AtBat_Contact_BallPos.x = x;
+    g_Ball.AtBat_Contact_BallPos.y = y;
+    g_Ball.AtBat_Contact_BallPos.z = z;
+}
+
+// Carries the caught ball around the object (unkBC degrees per frame, direction `dir`); once it has turned 220 degrees'
+// worth and passes the release heading (unkCC degrees) the ball is flung along that heading at its orbital speed.
+void fn_3_D0534(StaC2RangeObj* obj) {
+    Mtx m;
+    VecXYZ ballPos;
+    Vec rel;
+    Vec startTangent;
+    Vec tangent;
+    Vec start;
+    Vec heading;
+    f32 swept;
+    f32 speed;
+
+    lbl_3_bss_A030 += obj->unkBC;
+    ballPos.x = g_Ball.AtBat_Contact_BallPos.x;
+    ballPos.y = g_Ball.AtBat_Contact_BallPos.y;
+    ballPos.z = g_Ball.AtBat_Contact_BallPos.z;
+    PSVECSubtract((Vec*)&ballPos, &obj->pos, &rel);
+    rel.y = 0.0f;
+    start = rel;
+    PSMTXRotRad(m, 'Y', 0.017453292f * (obj->dir * obj->unkBC));
+    PSMTXMultVec(m, &rel, &rel);
+    if (lbl_3_bss_A030 / 220.0f >= 1.0f) {
+        startTangent.y = tangent.y = 0.0f;
+        if (obj->dir > 0) {
+            startTangent.x = start.z;
+            startTangent.z = -start.x;
+        } else {
+            startTangent.x = -start.z;
+            startTangent.z = start.x;
+        }
+        if (obj->dir > 0) {
+            tangent.x = rel.z;
+            tangent.z = -rel.x;
+        } else {
+            tangent.x = -rel.z;
+            tangent.z = rel.x;
+        }
+        PSVECNormalize(&startTangent, &startTangent);
+        PSVECNormalize(&tangent, &tangent);
+        swept = acos(PSVECDotProduct(&startTangent, &tangent));
+        heading.x = sin(0.017453292f * obj->unkCC);
+        heading.y = 0.0f;
+        heading.z = cos(0.017453292f * obj->unkCC);
+        if ((f32)acos(PSVECDotProduct(&startTangent, &heading)) <= swept) {
+            PSVECSubtract(&rel, &start, &rel);
+            speed = PSVECMag(&rel);
+            g_Ball.physicsSubstruct.velocity.x = heading.x * speed;
+            g_Ball.physicsSubstruct.velocity.y = 0.0f;
+            g_Ball.physicsSubstruct.velocity.z = heading.z * speed;
+            obj->unkD1 = 3;
+            fn_3_65F4();
+            lbl_3_common_bss_350E4[0].unk6B = 0;
+            lbl_3_bss_A030 = 0.0f;
+            sndFXKeyOff(lbl_3_data_182C0);
+            sndFXCtrl(lbl_3_data_182C0, 7, 0);
+            lbl_3_data_182C0 = -1;
+            return;
+        }
+    }
+    staC2SetBallPos(rel.x + obj->pos.x, ballPos.y, rel.z + obj->pos.z);
 }
 
 // .text:0x000D0854 size:0xC4 mapped:0x8070F8E8
@@ -943,8 +1011,63 @@ void fn_3_D1280(StaC2D1280Obj* obj) {
 }
 
 // .text:0x000D141C size:0x320 mapped:0x807104B0
+// Orients the hanging object along the line between its two chain ends: yaw from the xz direction, pitch from the
+// slope, plus a quarter-turn roll for even-numbered objects.
 void fn_3_D141C(StaC2D1280Obj* obj) {
-    return;
+    Vec dir;
+    Vec flat;
+    Vec slope;
+    Quaternion q;
+    Quaternion qRoll;
+    Quaternion qYaw;
+    Quaternion qPitch;
+    Vec axisX = {1.0f, 0.0f, 0.0f};
+    Vec axisY = {0.0f, 1.0f, 0.0f};
+    Vec axisZ = {0.0f, 0.0f, 1.0f};
+    f32 roll;
+    f32 yaw;
+    f32 pitch;
+    f32 ang;
+
+    roll = yaw = pitch = 0.0f;
+    PSVECSubtract(&obj->endB->unkC[0], &obj->endA->unkC[0], &dir);
+    flat = slope = dir;
+    slope.x = sqrt(pow(slope.x, 2.0) + pow(slope.z, 2.0));
+    slope.z = 0.0f;
+    flat.y = 0.0f;
+    PSVECNormalize(&dir, &dir);
+    if (PSVECMag(&flat)) {
+        PSVECNormalize(&flat, &flat);
+        ang = acos(PSVECDotProduct(&axisX, &flat));
+        yaw = ang;
+        if (flat.z > 0.0f) {
+            yaw *= -1.0f;
+        }
+    }
+    if (PSVECMag(&slope)) {
+        PSVECNormalize(&slope, &slope);
+        ang = acos(PSVECDotProduct(&axisX, &slope));
+        pitch = ang;
+        if (slope.y > 0.0f) {
+            pitch *= -1.0f;
+        }
+    }
+    if (roll || yaw || pitch) {
+        C_QUATRotAxisRad(&qYaw, &axisY, yaw);
+        C_QUATRotAxisRad(&qPitch, &axisZ, pitch);
+        if (obj->unk9C % 2 == 0) {
+            roll = 1.5707964f;
+        }
+        C_QUATRotAxisRad(&qRoll, &axisX, roll);
+        q = qYaw;
+        PSQUATMultiply(&q, &qPitch, &q);
+        PSQUATMultiply(&q, &qRoll, &q);
+        PSQUATNormalize(&q, &q);
+        if (!PSQUATDotProduct(&q, &q)) {
+            C_QUATRotAxisRad(&q, &axisX, 0.0f);
+        }
+        CTRLSetQuat(&obj->control, q.x, q.y, q.z, q.w);
+    }
 }
 
 // .text:0x000D173C size:0x10C mapped:0x807107D0
@@ -1046,8 +1169,100 @@ void fn_3_D1AC4(ActorObject* arg0) {
 }
 
 // .text:0x000D1B24 size:0x408 mapped:0x80710BB8
+// Accumulates the forces on every chain link for one substep: gravity (and the external force on the last link),
+// damped springs between neighbours, then quadratic air drag and ground friction on the free links.
+/* Non-matching: 47 register-only lines (same instructions). Target: entries r31, loop-1 pointer / loop-2 counter /
+ * loop-3 counter r30, count r29, params r28, count - 1 and the -1.0f address r27, force and loop-2 link r26, loop-1
+ * counter and prev r25, ground normal force in f30. This build: count r30, entries r29, force r27, pointer r26,
+ * hoisted temps r31, normal f29. Declaration order of e/prev/i has no effect; indexing entries[i] in all three
+ * loops gets count/params/force right (28 lines) but then loop 3 no longer walks `entries` itself. */
 void fn_3_D1B24(StaC2ChainParams* params, StaC2D501CEntry* entries, s32 count, Vec* force) {
-    return;
+    Vec vel;
+    Vec v;
+    Vec drag;
+    StaC2D501CEntry* e;
+    StaC2D501CEntry* prev;
+    s32 i;
+    f32 len;
+    f32 spring;
+    f32 damp;
+    f32 mag;
+    f32 normal;
+    f32 speed;
+
+    for (i = 0, e = entries; i < count; e++, i++) {
+        memset(&e->unk30, 0, sizeof(Vec));
+        if (e->unk3C == 0 && i != count - 1) {
+            e->unk30.y = -9.80665f * e->unk0;
+        }
+        if (i == count - 1) {
+            PSVECAdd(&e->unk30, force, &e->unk30);
+        }
+    }
+    for (i = count; --i != 0;) {
+        e = &entries[i];
+        prev = &entries[i - 1];
+        PSVECSubtract(&e->unkC[0], &prev->unkC[0], &v);
+        PSVECSubtract(&e->unk24, &prev->unk24, &vel);
+        len = PSVECMag(&v);
+        spring = params->unk8 * (len - params->unk0);
+        damp = params->unkC * (PSVECDotProduct(&vel, &v) / len);
+        len = -(spring + damp);
+        if (!PSVECMag(&v)) {
+            v.x = v.z = 0.0f;
+            v.y = -1.0f;
+        }
+        PSVECNormalize(&v, &v);
+        PSVECScale(&v, len, &v);
+        if (e->unk3C == 0) {
+            PSVECAdd(&e->unk30, &v, &e->unk30);
+        }
+        PSVECScale(&v, -1.0f, &v);
+        if (prev->unk3C == 0) {
+            PSVECAdd(&prev->unk30, &v, &prev->unk30);
+        }
+    }
+    for (i = 0; i < count; entries++, i++) {
+        if (entries->unk3C == 0) {
+            memcpy(&vel, &entries->unk24, sizeof(Vec));
+            memcpy(&v, &entries->unk30, sizeof(Vec));
+            PSVECScale(&v, entries->unk4, &v);
+            PSVECScale(&v, params->unk18, &v);
+            PSVECAdd(&vel, &v, &vel);
+            memset(&drag, 0, sizeof(Vec));
+            mag = PSVECMag(&vel);
+            if (mag) {
+                PSVECScale(&vel, -1.0f, &v);
+                PSVECNormalize(&v, &v);
+                PSVECScale(&v, params->unk14 * (mag * mag), &v);
+                PSVECAdd(&drag, &v, &drag);
+            }
+            if (entries->unkC[0].y <= entries->unk8 && entries->unk30.y < 0.0f) {
+                normal = entries->unk30.y * params->unk10;
+                if (normal < 0.0f) {
+                    normal = -normal;
+                }
+                memcpy(&v, &entries->unk30, sizeof(Vec));
+                v.y = 0.0f;
+                mag = PSVECMag(&v);
+                vel.y = 0.0f;
+                speed = PSVECMag(&vel);
+                if (speed || mag > normal) {
+                    if (speed) {
+                        PSVECNormalize(&vel, &v);
+                    } else {
+                        PSVECNormalize(&v, &v);
+                    }
+                    PSVECScale(&v, -normal, &v);
+                    PSVECAdd(&drag, &v, &drag);
+                } else {
+                    PSVECScale(&entries->unk30, -1.0f, &v);
+                    PSVECAdd(&drag, &v, &drag);
+                }
+            }
+            PSVECAdd(&entries->unk30, &drag, &entries->unk30);
+        }
+    }
 }
 
 // .text:0x000D1F2C size:0x2F4 mapped:0x80710FC0
