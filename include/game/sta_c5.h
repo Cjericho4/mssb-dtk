@@ -49,11 +49,6 @@ typedef struct StaC5HeldObj {
     /* 0xC3 */ s8 blockIndex; /* AnimationStruct.blockIndex of the carrier */
 } StaC5HeldObj;
 
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-} EF55C_Arg;
 
 /* Effect handle owned by a StaC5DriftObj (released with fn_80033964). */
 typedef struct StaC5DriftFx {
@@ -287,8 +282,8 @@ void fn_3_EF218(void);
 void fn_3_EF21C(StaC5SpotObj* obj);
 void fn_3_EF3D4(UnknownStruct_EF3D4* arg0, u32 index);
 void fn_3_EF408(StaC5SpotObj* obj);
-u8 fn_3_EF55C(EF55C_Arg arg0, u8 arg1);
-s32 fn_3_EF7B4(EF55C_Arg arg0, u8 arg1);
+u8 fn_3_EF55C(Vec pos, u8 idx);
+s32 fn_3_EF7B4(Vec pos, u8 idx);
 void fn_3_EF800(StaC5PlacedObj* obj);
 void fn_3_EF890(OuterStruct_F13F8* arg0);
 void fn_3_EF930(StaC5PlacedObj* obj);

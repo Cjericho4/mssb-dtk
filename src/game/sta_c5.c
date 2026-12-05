@@ -510,18 +510,67 @@ void fn_3_EF408(StaC5SpotObj* obj) {
 }
 
 // .text:0x000EF55C size:0x258 mapped:0x8072E5F0
-u8 fn_3_EF55C(EF55C_Arg arg0, u8 arg1) {
+/* Corner points (x, z) of each boundary quad; also StaC5Data1B820 +0x4. */
+extern f32 lbl_3_data_1B824[3][4][2];
+
+// Whether a point is outside boundary quad idx (or above the ground): for each of the quad's four
+// edges, the sign of the cross product of the edge with the vector to the point.
+u8 fn_3_EF55C(Vec pos, u8 idx) {
+    u8 edgesA[2][2] = {{1, 3}, {0, 2}};
+    u8 edgesB[2][2] = {{0, 1}, {2, 3}};
+    Vec a;
+    Vec b;
+    Vec cross;
+    f32 (*pts)[2];
+    u32 i;
+    s32 sign;
+
+    if (pos.y > 0.0f) {
+        return 1;
+    }
+    pts = lbl_3_data_1B824[idx];
+    for (i = 0; i < 2; i++) {
+        /* FAKEMATCH: taking the sign first swaps the two strength-reduced registers. */
+        sign = i * 2 - 1;
+        a.x = pos.x - pts[edgesA[i][0]][0];
+        a.z = pos.z - pts[edgesA[i][0]][1];
+        b.x = pts[edgesA[i][1]][0] - pts[edgesA[i][0]][0];
+        b.z = pts[edgesA[i][1]][1] - pts[edgesA[i][0]][1];
+        b.y = 0.0f;
+        a.y = 0.0f;
+        PSVECNormalize(&a, &a);
+        PSVECNormalize(&b, &b);
+        PSVECCrossProduct(&b, &a, &cross);
+        if (cross.y * (s8)sign < 0.0f) {
+            return 1;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        sign = i * 2 - 1;
+        a.x = pos.x - pts[edgesB[i][0]][0];
+        a.z = pos.z - pts[edgesB[i][0]][1];
+        b.x = pts[edgesB[i][1]][0] - pts[edgesB[i][0]][0];
+        b.z = pts[edgesB[i][1]][1] - pts[edgesB[i][0]][1];
+        b.y = 0.0f;
+        a.y = 0.0f;
+        PSVECNormalize(&a, &a);
+        PSVECNormalize(&b, &b);
+        PSVECCrossProduct(&b, &a, &cross);
+        if (cross.y * (s8)sign < 0.0f) {
+            return 1;
+        }
+    }
     return 0;
 }
 
 // .text:0x000EF7B4 size:0x4C mapped:0x8072E848
 // Forwards a by-value position and an index to fn_3_EF55C and returns whether it succeeded.
-static inline s32 isOutsideQuad(EF55C_Arg pos, u8 quad) {
+static inline s32 isOutsideQuad(Vec pos, u8 quad) {
     return fn_3_EF55C(pos, quad) != 0;
 }
 
-s32 fn_3_EF7B4(EF55C_Arg arg0, u8 arg1) {
-    return isOutsideQuad(arg0, arg1);
+s32 fn_3_EF7B4(Vec pos, u8 idx) {
+    return isOutsideQuad(pos, idx);
 }
 
 // .text:0x000EF800 size:0x90 mapped:0x8072E894
@@ -744,7 +793,7 @@ void fn_3_F0224(StaC5SpotObj* obj) {
     f32 dist;
     u32 i;
 
-    if (fn_3_EF55C(*(EF55C_Arg*)fielder->pos, obj->unkC5)) {
+    if (fn_3_EF55C(*(Vec*)fielder->pos, obj->unkC5)) {
         obj->unkC6 = 1;
         obj->unkC1 = -1;
         fn_3_B97DC(obj->animState, bss->animBanks[0]);
@@ -758,7 +807,7 @@ void fn_3_F0224(StaC5SpotObj* obj) {
     next.x = obj->x + 0.12 * dir.x;
     next.y = obj->y;
     next.z = obj->z + 0.12 * dir.z;
-    if (!(isOutsideQuad(*(EF55C_Arg*)&next, obj->unkC5) != 0)) {
+    if (!(isOutsideQuad(next, obj->unkC5) != 0)) {
         obj->x = next.x;
         obj->y = next.y;
         obj->z = next.z;
@@ -1735,9 +1784,6 @@ void fn_3_F65C8(s32* count) {
 }
 
 // .text:0x000F66C8 size:0x270 mapped:0x8073575C
-/* Corner points (x, z) of each boundary quad; also StaC5Data1B820 +0x4. */
-extern f32 lbl_3_data_1B824[3][4][2];
-
 // Append each boundary-quad object to the collision list, with its model placed at two opposite
 // corners of the quad's bounding box.
 void fn_3_F66C8(s32* count) {
