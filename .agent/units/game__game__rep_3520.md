@@ -12,3 +12,6 @@
 - `fn_3_135C18` MATCH (2026-12-04): plain nested loops over `g_Minigame.wallBallBeams[4]` (new typed array at 0x1CE8) and `objects[]`; `for (i = 0, objectIdx = 0; ...)` and `j++, objectIdx++` fix init/increment order.
 - `fn_3_135A64` (2026-12-04): implemented in source, 33 register-only lines; see `.agent/attempts/fn_3_135A64.c` for what was tried (inline forms are worse).
 - `fn_3_13C468` MATCH (2026-12-04): game-status switch (cases in source order 4, 26, 0, 2, 15) that inlines the bodies of fn_3_13BBF4, fn_3_13BB30 and fn_3_13B9C4. The first two now share a `static inline` with their standalone copy; fn_3_13B9C4 must keep its own body (wrapping the inline changes the clear-loop unrolling).
+- `fn_3_13802C` MATCH (2026-12-04): falling-ball state; inlines fn_3_1371E8 (camera shake) and fn_3_137224 (coin scatter).
+- `fn_3_138AA4` MATCH (2026-12-04): per-ball switch on state3D inlining fn_3_138448 / 1382E0 / 13802C / 137F14 / 137DE4 / 137CF8 (cases 0..5). Needs `g_Minigame.wallBallBalls[i]` (native Rep3520Ball union view, no cast) and the unit's statics through `Rep3520Bss_B700* bss` (ballCount 0x80, unk_0x81, shakeFrames 0x02). fn_3_1382E0 and fn_3_137224 keep duplicate standalone bodies.
+- Unit statics live in one .bss block starting at lbl_3_bss_B700; functions touching two or more of them address them off that base.
