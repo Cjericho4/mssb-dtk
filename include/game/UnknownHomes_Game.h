@@ -1608,7 +1608,8 @@ typedef struct {
     /*0x18*/ f32 _18;
     /*0x1C*/ s32 _1C;
     /*0x20*/ s16 unk_0x20;
-    /*0x22*/ u8 _pad22[4];
+    /*0x22*/ s16 unk_0x22;
+    /*0x24*/ u8 _pad24[2];
     /*0x26*/ u8 active;
     /*0x27*/ u8 _27;
 } MinigameObject; // size: 0x28
@@ -1698,7 +1699,8 @@ typedef struct Rep3520Ball {
     Vec vel;            /* 0x0C */
     Vec rot;            /* 0x18 */
     Vec rotVel;         /* 0x24 */
-    u8 _pad30[0x8];
+    f32 unk_0x30;       /* 0x30 degrees: this slot's share of the circle */
+    f32 unk_0x34;       /* 0x34 degrees */
     s16 timer38;        /* 0x38 */
     s16 frames3A;       /* 0x3A */
     s8 slot3C;          /* 0x3C index into g_Minigame._1D78 */
