@@ -807,7 +807,9 @@ typedef struct C5CE0Arg {
     u8 _pad0[0x9C];
     Vec pos; /* 0x9C */
     u8 unk_0xA8; /* 0xA8: index in its position table */
-} C5CE0Arg;
+    u8 _padA9[0xBD - 0xA9];
+    u8 unk_0xBD; /* 0xBD */
+} C5CE0Arg; /* view of StadiumObjectElem, whose header types 0x9C and 0xBC differently */
 
 // .text:0x000C444C size:0x2D8 mapped:0x807034E0
 // Sets up a burst of particles from a stadium object's position: random direction over the whole sphere, released six per frame.
@@ -1093,8 +1095,52 @@ void fn_3_C56E8(StadiumObjectElem* elem) {
 }
 
 // .text:0x000C597C size:0x364 mapped:0x80704A10
-void fn_3_C597C(void) {
-    return;
+// Starts stadium object idx's particle burst (with its sound) and puts the object in state 2, hidden, for 10 units of unkA0.
+void fn_3_C597C(s32 idx) {
+    struct Struct_800339F0_Result* obj;
+    u32 i;
+    StaC2Particle* p;
+    StadiumObjectElem* elem = &lbl_3_common_bss_350E4[0].src[idx];
+    f32 speed;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 pitch;
+    f32 yaw;
+
+    pitchingMachinePitching((u8)(elem->unk_A8 + 0x2A));
+    /* FAKEMATCH: UnknownHeaders.h declares the last parameter s32; the u8 conversion at the call needs the real prototype (gap_80032038.h) */
+    obj = ((struct Struct_800339F0_Result* (*)(void (*)(void), u8, s32, s32, BOOL, u8))fn_80033A24)((void (*)(void))fn_3_C4724, 0x80, 0, 0x18, 1, elem->unk_A8 + 0x34);
+    if (obj != NULL) {
+        /* FAKEMATCH: copy of fn_3_C444C; inlining it allocates the float registers in another order */
+        p = (StaC2Particle*)obj->listHead;
+        x = ((C5CE0Arg*)elem)->pos.x;
+        y = ((C5CE0Arg*)elem)->pos.y;
+        z = ((C5CE0Arg*)elem)->pos.z;
+        for (i = 0; p != NULL; p = p->next, i++) {
+            p->pos.x = x;
+            p->pos.y = y;
+            p->pos.z = z;
+            pitch = 3.1415927f * (rand() % 360) / 180.0f;
+            yaw = 3.1415927f * (rand() % 360) / 180.0f;
+            speed = 0.5f - (rand() % 3) / 10.0f;
+            p->vel.x = speed * cos(pitch) * cos(yaw);
+            p->vel.y = -speed * sin(pitch);
+            p->vel.z = speed * sin(pitch) * cos(yaw);
+            p->unk3C = 4.4f;
+            p->unk38 = 4.4f;
+            p->unk48 = i / 6;
+            p->unk4D = 0x1B;
+            p->unk4E = 0;
+            p->unk40[0] = p->unk40[1] = p->unk40[2] = p->unk43 = 0xFF;
+            p->unk4A = 1;
+        }
+        obj->field_0x10 = lbl_3_bss_9F0C;
+        obj->field_0x24 = 30;
+    }
+    ((C5CE0Arg*)elem)->unk_0xBD = 2;
+    elem->flag90_80 = 0;
+    elem->unkA0 = 10.0f;
 }
 
 // .text:0x000C5CE0 size:0xFC mapped:0x80704D74
