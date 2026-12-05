@@ -25,6 +25,10 @@ void fn_8004C094(Vec* pos);
 extern s32 lbl_3_data_182C4;
 extern u8 lbl_3_bss_A022;
 extern u8 lbl_3_bss_A023;
+extern u8 lbl_3_bss_A024;
+extern u8 lbl_3_bss_A025;
+extern u8 lbl_3_bss_A02A;
+extern u8 lbl_3_bss_A02B;
 extern u8 lbl_3_bss_A02C;
 extern u8 lbl_3_bss_A02D;
 extern StadiumActorAnim lbl_3_bss_A034[];
@@ -1389,13 +1393,89 @@ void fn_3_D5C8C(s32* count) {
 }
 
 // .text:0x000D5E80 size:0x240 mapped:0x80714F14
-void fn_3_D5E80(void) {
-    return;
+// Queues the draw batches of the five groups of lbl_3_data_1849C objects: each at its own pose plus two copies offset by +/- its spread (unkAC) in x and z.
+void fn_3_D5E80(s32* count) {
+    ControlExt control;
+    Mtx m;
+    StadiumObjectElem* obj;
+    u32 slot;
+    s32 group;
+    s32 i;
+    s32 idx;
+
+    for (group = 0; group < 5; group++) {
+        slot = lbl_3_common_bss_350E4[0].unk40[*count] = lbl_3_common_bss_350E4[0].unk40[*count - 1] + lbl_3_common_bss_350E4[0].unk3C[*count - 1];
+        fn_3_B8574();
+        for (i = 0; i < lbl_3_bss_A025; i++) {
+            if (group == lbl_3_data_1849C[i].unk_0xE && lbl_3_data_1849C[i].unk_0xC != 13) {
+                idx = i + lbl_3_bss_A024;
+                if (lbl_3_common_bss_350E4[0].src[idx].flag90_40) {
+                    lbl_3_common_bss_350E4[0].unk44[slot] = idx;
+                    slot++;
+                    lbl_3_common_bss_350E4[0].unk3C[*count]++;
+                    obj = &lbl_3_common_bss_350E4[0].src[idx];
+                    control = *(ControlExt*)&obj->control;
+                    CTRLBuildMatrix(&control.control, m);
+                    fn_3_B8464(m, obj->unk_78);
+                    CTRLSetTranslation(&control.control, obj->unkAC_f32 + lbl_3_data_1849C[obj->unk9C].pos.x, 0.0f,
+                                       obj->unkAC_f32 + lbl_3_data_1849C[obj->unk9C].pos.z);
+                    CTRLBuildMatrix(&control.control, m);
+                    fn_3_B8464(m, obj->unk_78);
+                    CTRLSetTranslation(&control.control, lbl_3_data_1849C[obj->unk9C].pos.x - obj->unkAC_f32, 0.0f,
+                                       lbl_3_data_1849C[obj->unk9C].pos.z - obj->unkAC_f32);
+                    CTRLBuildMatrix(&control.control, m);
+                    fn_3_B8464(m, obj->unk_78);
+                }
+            }
+        }
+        if (lbl_3_common_bss_350E4[0].unk3C[*count] != 0) {
+            fn_3_B8414(&lbl_3_common_bss_350E4[0].unk48[*count * 2].x, &lbl_3_common_bss_350E4[0].unk48[*count * 2 + 1].x);
+            (*count)++;
+        }
+    }
 }
 
 // .text:0x000D60C0 size:0x230 mapped:0x80715154
-void fn_3_D60C0(void) {
-    return;
+// Queues the draw batches of the three groups of lbl_3_data_18364 objects, each drawn half a unit above and half a unit below its mirrored height.
+void fn_3_D60C0(s32* count) {
+    ControlExt control;
+    Mtx m;
+    StadiumObjectElem* obj;
+    u32 slot;
+    s32 group;
+    s32 i;
+    s32 idx;
+
+    for (group = 0; group < 3; group++) {
+        slot = lbl_3_common_bss_350E4[0].unk40[*count] = lbl_3_common_bss_350E4[0].unk40[*count - 1] + lbl_3_common_bss_350E4[0].unk3C[*count - 1];
+        fn_3_B8574();
+        for (i = 0; i < lbl_3_bss_A02B; i++) {
+            if (group == lbl_3_data_18364[i].unk_0xE && lbl_3_data_18364[i].unk_0xC != 13) {
+                idx = i + lbl_3_bss_A02A;
+                if (lbl_3_common_bss_350E4[0].src[idx].flag90_40) {
+                    lbl_3_common_bss_350E4[0].unk44[slot] = idx;
+                    slot++;
+                    lbl_3_common_bss_350E4[0].unk3C[*count]++;
+                    obj = &lbl_3_common_bss_350E4[0].src[idx];
+                    control = *(ControlExt*)&obj->control;
+                    CTRLSetTranslation(&control.control, lbl_3_data_18364[obj->unk9C].pos.x,
+                                       -(lbl_3_data_18364[obj->unk9C].pos.y - 0.5),
+                                       lbl_3_data_18364[obj->unk9C].pos.z);
+                    CTRLBuildMatrix(&control.control, m);
+                    fn_3_B8464(m, obj->unk_78);
+                    CTRLSetTranslation(&control.control, lbl_3_data_18364[obj->unk9C].pos.x,
+                                       -(0.5 + lbl_3_data_18364[obj->unk9C].pos.y),
+                                       lbl_3_data_18364[obj->unk9C].pos.z);
+                    CTRLBuildMatrix(&control.control, m);
+                    fn_3_B8464(m, obj->unk_78);
+                }
+            }
+        }
+        if (lbl_3_common_bss_350E4[0].unk3C[*count] != 0) {
+            fn_3_B8414(&lbl_3_common_bss_350E4[0].unk48[*count * 2].x, &lbl_3_common_bss_350E4[0].unk48[*count * 2 + 1].x);
+            (*count)++;
+        }
+    }
 }
 
 // .text:0x000D62F0 size:0x224 mapped:0x80715384

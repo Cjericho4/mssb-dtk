@@ -67,7 +67,10 @@ typedef struct ActorObject {
 
 typedef struct StaC2RangeEntry {
     Vec pos;      /* 0x00 */
-    u8 _padC[0x4];
+    u8 unk_0xC;   /* 13 = not drawn */
+    u8 _padD;
+    u8 unk_0xE;   /* draw group */
+    u8 _padF;
     f32 rotY;     /* 0x10 */
     u8 _pad14[0x20 - 0x14];
     f32 posMin;   /* 0x20 */
@@ -439,6 +442,18 @@ typedef struct StaC2Vec4 {
 
 extern StaC2Vec4 lbl_3_data_18730[27];
 
+typedef struct StaC2PairEntry {
+    Vec pos;      /* 0x00 */
+    u8 unk_0xC;   /* 13 = not drawn */
+    u8 _padD;
+    u8 unk_0xE;   /* draw group */
+    u8 _padF;
+    u8 _pad10[0x1C - 0x10];
+} StaC2PairEntry;
+STATIC_ASSERT(sizeof(StaC2PairEntry) == 0x1C);
+
+extern StaC2PairEntry lbl_3_data_1849C[11];
+
 void fn_3_CF930(StaC2CF930Obj* obj);
 
 typedef struct StaC2D1848Wrapper {
@@ -480,8 +495,8 @@ void fn_3_D55EC(void);
 
 void fn_3_D5B6C(s32* count);
 void fn_3_D5C8C(s32* count);
-void fn_3_D5E80(void);
-void fn_3_D60C0(void);
+void fn_3_D5E80(s32* count);
+void fn_3_D60C0(s32* count);
 void fn_3_D62F0(s32* count);
 void fn_3_D6514(void);
 void fn_3_D67CC(void);
