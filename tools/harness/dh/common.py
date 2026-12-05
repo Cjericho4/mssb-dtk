@@ -144,7 +144,8 @@ def say(*a):
 
 
 # ---- output contract: one line per command, key=value, detail in files; exit code = outcome ----
-EXIT = {"ok": 0, "error": 1, "rejected": 2, "empty": 3, "busy": 3, "conflict": 4, "diff": 5, "build-error": 6}
+EXIT = {"ok": 0, "error": 1, "rejected": 2, "empty": 3, "busy": 3, "conflict": 4, "diff": 5, "lost": 5,
+        "build-error": 6, "stale": 6}
 
 
 def _val(v):

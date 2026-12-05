@@ -495,6 +495,8 @@ def generate_build_ninja(
         name="download_tool",
         command=f"$python {download_tool} $tool $out --tag $tag",
         description="TOOL $out",
+        # download_tool.py leaves an installed tool untouched; restat then keeps dependents clean
+        restat=True,
     )
 
     decompctx = config.tools_dir / "decompctx.py"

@@ -11,8 +11,9 @@ name>` once; every running agent needs a different name (`claude-1`, `codex-2`, 
 Every command prints ONE line, `command key=value ...`; list commands print one line per item.
 Long detail (diffs, build logs, rejection reports) goes to a file and only its path is printed.
 Branch on the exit code, not the text: 0 ok, 1 error, 2 rejected, 3 busy or nothing to do,
-4 conflict (unit claimed, no open unit), 5 function differs, 6 build error. The fixture tests
-check line counts, so a change that makes output chattier fails them.
+4 conflict (unit claimed, no open unit), 5 function differs (or `check --unit` lost a match),
+6 build error or stale build. The fixture tests check line counts, so a change that makes output
+chattier fails them.
 
 ## Read a function packet
 
@@ -22,6 +23,8 @@ from the list. `--all` also lists matched functions.
 
 A `research` packet contains evidence gathered at its snapshot commit. If
 `packet_freshness=different-commit`, verify the relevant instructions and types in your checkout.
+The same holds for a recorded attempt (`.agent/attempts/`): it compiled at its snapshot, and types
+or prototypes it uses may have changed since, so expect to repair includes and declarations first.
 A `unit-report` packet lists current functions, module addresses and scores for one unit.
 Search for the name printed on your function row. The fallback uses the worker's build report
 when available and the verified integration report otherwise.
@@ -47,12 +50,24 @@ stores fallback packets under `pickup-packets/` in that directory.
    `.agent/lessons/`, `.agent/attempts/`, `queue.log` and `working_progress.md`.
 3. Match with `dh check <function>`: one verdict line, `result=match`, `result=build-error
    error="src/game/x.c:1990 function has no prototype"`, or `result=diff lines=6 kind=registers
-   strikes=1 detail=<file>`. The detail file starts with only the differing lines, target | yours.
+   strikes=1 detail=<file>`. The detail file starts with only the differing lines, target | yours
+   (for a build error: with the compiler's error block, then the full log). The error names the
+   file the error is in, which after a header edit may be a header or another unit.
    `kind` is `registers` (same instructions, other registers), `schedule` (same instructions, other
-   order), `labels` (only pool-label names differ: a data split is missing) or `instructions`.
+   order, or the same opcodes with one moved and an address folded into another instruction),
+   `labels` (only pool-label names differ: a data split is missing) or `instructions`.
    A strike is a registers/schedule verdict that did not beat your best line count; at 3 the line
-   says `advice=near-miss`: record it in your notes and move on. `--skip-build` re-reads the last
-   build and never counts a strike. `check` also keeps your claim alive.
+   says `advice=near-miss`: record it in your notes and move on. Strikes belong to your claim: a
+   unit you take over starts at 0. `check` also keeps your claim alive.
+   - `--skip-build` re-reads the last build and never counts a strike. It prints `result=stale
+     why=...` (exit 6) instead of a verdict when the last build failed or a source changed after it.
+   - `--no-strike` builds and diffs without counting: use it in scripted searches (permutations,
+     candidate loops) so the strike count keeps meaning "tries I made by hand".
+   - `dh check --unit [--skip-build]` checks every function of your unit against verified
+     integration: `result=ok matched=25 total=34 gained=fn_a`, or `result=lost lost=fn_b,fn_c`
+     (exit 5). Run it before a commit that touched a header, a struct or a shared inline.
+   To try many variants of one function in a single compile, see "Batch candidates" in
+   `.agent/decomp_knowledge.md`.
 4. Commit as usual (`matched fn_X`, no trailers).
 5. `dh handin --wait` rebases onto `integration`, runs the gate and prints its verdict:
    `result=accepted gained=N caught_up=1`, or `result=rejected step=build why=... report=<file>`
@@ -95,6 +110,24 @@ user, with a test in `tools/harness/tests/`; the gate runs those tests on any ha
 `dh issue close <id> -b "<what changed>"`. Fold `.agent/lessons/` into `decomp_knowledge.md`.
 `dh block <unit> "<reason>"` keeps `start` away from a unit; `dh claim release <unit> --force`
 clears a stuck claim.
+
+## Shared build tools
+
+Every worktree links `build/tools` and `build/compilers` from the main checkout. A fresh
+worktree's first `ninja` runs the `TOOL` steps once; `tools/download_tool.py` sees the installed
+tools (a `.<name>.tag` stamp beside each, or the version the tool reports) and leaves them
+untouched, so nothing is downloaded and no running binary is rewritten. A real download (tag
+bump in `configure.py`) writes a temporary file and renames it over the old one. So a plain
+`python3 configure.py && ninja` (what `dh check` runs) works offline once the tools are linked.
+
+External runners without the links can pass the installed tools explicitly:
+`python3 configure.py --dtk build/tools/dtk --objdiff build/tools/objdiff-cli --wrapper
+build/tools/wibo --sjiswrap build/tools/sjiswrap.exe --compilers build/compilers [--binutils DIR]`
+(absolute paths to the main checkout's copies also work). `dh check` and the gate re-run plain
+`configure.py`, which drops those flags; that is harmless when `build/tools` and `build/compilers`
+are linked. If WiBo exits 159 under ninja (SIGSYS: the runner's sandbox blocks a system call it
+needs), nothing can be compiled there: hand the branch in with `dh handin --branch ... --wait`
+from a shell outside the sandbox and let the gate verify it.
 
 ## Trust model
 

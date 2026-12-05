@@ -16,6 +16,7 @@ import os
 import platform
 import shutil
 import stat
+import subprocess
 import urllib.request
 import zipfile
 from typing import Callable, Dict
@@ -98,21 +99,101 @@ TOOLS: Dict[str, Callable[[str], str]] = {
 }
 
 
+def stamp_path(output: Path) -> Path:
+    """Where the installed tag is recorded: beside the tool, never inside a tool directory (that
+    would change its mtime). Resolved through symlinks, so worktrees that share one tools
+    directory also share its stamps."""
+    real = Path(os.path.realpath(output))
+    return real.parent / f".{real.name}.tag"
+
+
+def installed_tag(output: Path) -> "str | None":
+    """Tag of the tool already at `output`, or None when it has to be downloaded.
+
+    A tool without a stamp (installed before stamps existed, or given to us by another checkout)
+    is adopted when it reports the wanted version, or cannot be asked."""
+    real = Path(os.path.realpath(output))
+    if real.is_dir():
+        if not any(real.iterdir()):
+            return None
+    elif not real.is_file() or real.stat().st_size == 0:
+        return None
+    try:
+        return stamp_path(output).read_text().strip()
+    except OSError:
+        return ""
+
+
+def reports_version(output: Path, tag: str) -> bool:
+    """False only when the tool runs and names another version."""
+    real = Path(os.path.realpath(output))
+    if real.is_dir() or real.suffix == ".exe":
+        return True
+    try:
+        p = subprocess.run([str(real), "--version"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           stdin=subprocess.DEVNULL, timeout=20, text=True)
+    except (OSError, subprocess.SubprocessError):
+        return True
+    return p.returncode != 0 or tag.lstrip("v") in p.stdout.split()
+
+
+def write_stamp(output: Path, tag: str) -> None:
+    path = stamp_path(output)
+    try:
+        tmp = path.with_name(f"{path.name}.tmp{os.getpid()}")
+        tmp.write_text(tag + "\n")
+        os.replace(tmp, path)
+    except OSError:
+        pass  # read-only shared directory: the tool is checked again next time
+
+
+def up_to_date(output: Path, tag: str) -> bool:
+    """True when nothing has to be downloaded. Never writes or touches the tool itself: its mtime
+    is what every worktree's ninja compares against."""
+    have = installed_tag(output)
+    if have is None:
+        return False
+    if have == tag:
+        return True
+    if have == "" and reports_version(output, tag):
+        write_stamp(output, tag)
+        return True
+    return False
+
+
 def download(url, response, output) -> None:
+    """Install without ever opening an installed file for writing: other worktrees may be running
+    it (ETXTBSY) or reading it. New files are written beside the target and renamed over it."""
+    real = Path(os.path.realpath(output))
+    real.parent.mkdir(parents=True, exist_ok=True)
+    tmp = real.with_name(f".{real.name}.tmp{os.getpid()}")
     if url.endswith(".zip"):
         data = io.BytesIO(response.read())
-        with zipfile.ZipFile(data) as f:
-            f.extractall(output)
-        # Make all files executable
-        for root, _, files in os.walk(output):
-            for name in files:
-                os.chmod(os.path.join(root, name), 0o755)
-        output.touch(mode=0o755)  # Update dir modtime
+        shutil.rmtree(tmp, ignore_errors=True)
+        try:
+            with zipfile.ZipFile(data) as f:
+                f.extractall(tmp)
+            real.mkdir(parents=True, exist_ok=True)
+            for root, _, files in os.walk(tmp):
+                dest = real / os.path.relpath(root, tmp)
+                dest.mkdir(parents=True, exist_ok=True)
+                for name in files:
+                    src = os.path.join(root, name)
+                    os.chmod(src, 0o755)  # Make all files executable
+                    os.replace(src, dest / name)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        os.utime(real)  # Update dir modtime
     else:
-        with open(output, "wb") as f:
-            shutil.copyfileobj(response, f)
-        st = os.stat(output)
-        os.chmod(output, st.st_mode | stat.S_IEXEC)
+        try:
+            with open(tmp, "wb") as f:
+                shutil.copyfileobj(response, f)
+            st = os.stat(tmp)
+            os.chmod(tmp, st.st_mode | stat.S_IEXEC)
+            os.replace(tmp, real)
+        finally:
+            if os.path.exists(tmp):
+                os.remove(tmp)
 
 
 def main() -> None:
@@ -125,11 +206,16 @@ def main() -> None:
     url = TOOLS[args.tool](args.tag)
     output = Path(args.output)
 
+    if up_to_date(output, args.tag):
+        print(f"{output} is up to date ({args.tag})")
+        return
+
     print(f"Downloading {url} to {output}")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     try:
         with urllib.request.urlopen(req) as response:
             download(url, response, output)
+        write_stamp(output, args.tag)
     except urllib.error.URLError as e:
         if str(e).find("CERTIFICATE_VERIFY_FAILED") == -1:
             raise e
@@ -146,6 +232,7 @@ def main() -> None:
             req, context=ssl.create_default_context(cafile=certifi.where())
         ) as response:
             download(url, response, output)
+        write_stamp(output, args.tag)
 
 
 if __name__ == "__main__":
