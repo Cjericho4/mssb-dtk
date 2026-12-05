@@ -180,6 +180,11 @@ class TestStrikes(unittest.TestCase):
         self.assertEqual(check.classify_rows([("li r3, 0x1", "li r3, 0x2")])[1], "instructions")
         self.assertEqual(check.classify_rows([("li r3, 0x1", "li r3, 0x2"), ("li r4, 0x1", "li r4, 0x3"),
                                               ("", "mr r5, r3"), ("mr r5, r3", "")])[1], "instructions")
+        # one wrong constant or call target beside a moved instruction is still a real difference
+        self.assertEqual(check.classify_rows([("li r3, 0x1", "li r3, 0x2"), ("", "mr r5, r3"), ("mr r5, r3", "")])[1],
+                         "instructions")
+        self.assertEqual(check.classify_rows([("bl fn_3_A", "bl fn_3_B"), ("", "mr r5, r3"), ("mr r5, r3", "")])[1],
+                         "instructions")
         # other opcodes
         self.assertEqual(check.classify_rows([("addi r4, r31, 0x40", ""), ("lbz r30, 0x0(r4)", "lbz r30, 0x40(r31)"),
                                               ("", "mr r3, r4")])[1], "instructions")
