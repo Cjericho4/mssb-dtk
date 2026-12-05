@@ -61,6 +61,8 @@ typedef struct WallBallCountdown {
     s16 unk_0x26; // 0x26
     u8 _pad28[0x2];
     s16 unk_0x2A; // 0x2A
+    u8 _pad2C[0x2];
+    s16 unk_0x2E; // 0x2E
 } WallBallCountdown;
 extern WallBallCountdown lbl_3_data_21E68;
 extern f32 lbl_3_data_21D2C[2];
@@ -79,6 +81,8 @@ extern RandomRange_37A8 lbl_3_data_21E04;
 extern f32 lbl_3_data_26698[3];
 extern VecXYZ lbl_3_data_21B94[4];
 extern u8 lbl_3_data_21E9C[4][4];
+extern f32 lbl_3_data_21E24[17];
+extern f32 lbl_3_data_47BC[];
 /* Owning header Unknown/gap_8002244C.h (not includable here: its struct views clash); rep_1188.h has a u8 view. */
 s32 LERPToNewRange_Float(s32 value, s32 min, s32 max, s32 outMin, s32 outMax);
 extern s16 lbl_3_data_7F10[];
@@ -347,9 +351,60 @@ void fn_3_142284(void) {
     } while (++i < 4);
 }
 
+// Frames until the nearest threat reaches the player: a ball flying straight at them or a pending coin; 0 if a ball is in reach, -1 if none.
 // .text:0x00142570 size:0x380 mapped:0x80781604
 s32 fn_3_142570(s8 player) {
-    return 0;
+    Fielder* fielder = &g_Fielders[g_Minigame.minigameFielderIndex[player]];
+    f32 speed;
+    f32 dx;
+    f32 dz;
+    f32 radius;
+    f32 dist;
+    s32 best = 10000;
+    u8 found = FALSE;
+    MinigameObject* obj;
+    s8 i;
+
+    radius = lbl_3_data_21E24[2] + lbl_3_data_47BC[fielder->unk1C9];
+    i = 0;
+    do {
+        obj = &g_Minigame.objects[i];
+        if (obj->active != 0) {
+            dx = fielder->pos[0] - obj->pos.x;
+            dz = fielder->pos[2] - obj->pos.z;
+            dist = dolsqrtf2(dx * dx + dz * dz);
+            if (dist < radius) {
+                return 0;
+            }
+            dx /= dist;
+            dz /= dist;
+            speed = dolsqrtf2(obj->rot.x * obj->rot.x + obj->rot.z * obj->rot.z);
+            if (dx * (obj->rot.x / speed) + dz * (obj->rot.z / speed) >= 0.9994f) {
+                s32 frames = (dist - radius) / speed;
+                if (frames < best) {
+                    best = frames;
+                }
+                found = TRUE;
+            }
+        }
+    } while (++i < 40);
+    i = 0;
+    do {
+        if (g_Minigame.wallBall_coinsVisibleInd[i] == 6 && g_Minigame._1B84[i] == 5 &&
+            player == -1 - (s8)g_Minigame._1BE8[i]) {
+            s32 frames = lbl_3_data_21E68.unk_0x2E - g_Minigame.wallBall_coinsVisibleFrameCounter[i];
+            if (frames >= 0) {
+                if (frames < best) {
+                    best = frames;
+                }
+                found = TRUE;
+            }
+        }
+    } while (++i < 50);
+    if (!found) {
+        return -1;
+    }
+    return best;
 }
 
 // .text:0x001428F0 size:0x328 mapped:0x80781984
