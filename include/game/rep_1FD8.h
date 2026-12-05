@@ -55,7 +55,7 @@ struct C5CE0Arg;
 BOOL fn_3_C5CE0(struct C5CE0Arg* arg0);
 void fn_3_C5DDC(void);
 BOOL fn_3_C625C(struct C5CE0Arg* arg0);
-void fn_3_C63D0(void);
+void fn_3_C63D0(struct C5CE0Arg* obj);
 void fn_3_C71CC(s32* count, s32* idx);
 void fn_3_C7444(ActorObject* arg0);
 void fn_3_C749C(void);

@@ -879,12 +879,21 @@ typedef struct C5CE0Arg {
     Vec pos;      /* 0x9C */
     u8 unk_0xA8;  /* 0xA8: index in its position table */
     u8 _padA9[0xAC - 0xA9];
-    f32 unk_0xAC; /* 0xAC: rise speed */
-    u8 unk_0xB0;  /* 0xB0: state */
-    u8 unk_0xB1;  /* 0xB1: state timer, frames */
-    u8 unk_0xB2;  /* 0xB2: armed */
-    u8 _padB3[0xBD - 0xB3];
-    u8 unk_0xBD;  /* 0xBD */
+    union {
+        struct { /* lbl_3_data_17514 pop-up objects */
+            f32 unk_0xAC; /* 0xAC: rise speed */
+            u8 unk_0xB0;  /* 0xB0: state */
+            u8 unk_0xB1;  /* 0xB1: state timer, frames */
+            u8 unk_0xB2;  /* 0xB2: armed */
+        };
+        struct { /* lbl_3_data_175FC launched objects */
+            Vec vel;      /* 0xAC: per frame; y is subtracted */
+            u16 unk_0xB8; /* 0xB8: launch heading, degrees */
+            u16 unk_0xBA; /* 0xBA: random heading range, degrees */
+            u8 unk_0xBC;  /* 0xBC: frames until the next launch */
+            u8 unk_0xBD;  /* 0xBD: state (all object kinds) */
+        };
+    };
 } C5CE0Arg; /* view of StadiumObjectElem, whose header types 0x9C and 0xBC differently */
 
 // .text:0x000C444C size:0x2D8 mapped:0x807034E0
@@ -1118,6 +1127,7 @@ BOOL fn_3_C4F00(struct Struct_800339F0_Result* obj) {
 }
 
 
+#pragma auto_inline on /* FAKEMATCH: emitted and also inlined into fn_3_C63D0 */
 // .text:0x000C5304 size:0x1CC mapped:0x80704398
 void fn_3_C5304(struct Struct_800339F0_Result* obj, C5CE0Arg* src) {
     StaC2Particle* p = (StaC2Particle*)obj->listHead;
@@ -1145,6 +1155,7 @@ void fn_3_C5304(struct Struct_800339F0_Result* obj, C5CE0Arg* src) {
         }
     }
 }
+#pragma auto_inline reset
 
 // .text:0x000C54D0 size:0x218 mapped:0x80704564
 void fn_3_C54D0(StadiumObjectElem* elem) {
@@ -1370,6 +1381,7 @@ void fn_3_C5DDC(void) {
 #pragma auto_inline reset
 
 // .text:0x000C625C size:0x174 mapped:0x807052F0
+#pragma auto_inline on /* FAKEMATCH: emitted and also inlined into fn_3_C63D0 */
 BOOL fn_3_C625C(C5CE0Arg* arg0) {
     Vec pos;
     Vec diff;
@@ -1407,22 +1419,222 @@ BOOL fn_3_C625C(C5CE0Arg* arg0) {
 }
 
 // .text:0x000C63D0 size:0xDFC mapped:0x80705464
-void fn_3_C63D0(void) {
-    return;
-}
-
-// .text:0x000C71CC size:0x278 mapped:0x80706260
 typedef struct {
     Vec pos;     /* 0x00 */
-    u8 _padC[0x10 - 0xC];
+    f32 unk_0xC; /* 0x0C: facing, degrees */
     u8 unk_0x10; /* 0x10: 7 = not drawn */
     u8 _pad11;
     u8 unk_0x12; /* 0x12: draw group */
     u8 _pad13[0x18 - 0x13];
 } RepC71CCEntry; /* size 0x18 */
 
-extern Vec lbl_3_data_175F0;
+extern f32 lbl_3_data_175F0[3]; /* launch speeds */
 extern RepC71CCEntry lbl_3_data_175FC[11];
+
+/* Non-matching: 9 register-only lines (hit is r25 in the target, r27 here; stadium r24, r26 here). See .agent/units/game__game__rep_1FD8.md. */
+// Per-frame update of a lbl_3_data_175FC launched object: waits (while no fielder is within 5 units), launches on a random heading with a trail,
+// flies under gravity turned along its velocity, and bursts when it lands or meets the ball, then resets after the burst.
+void fn_3_C63D0(C5CE0Arg* obj) {
+    Vec up = { 0.0f, 1.0f, 0.0f };
+    VecSrcDst path;
+    CollisionStruct collision;
+    Vec axis;
+    Vec dir;
+    Quaternion quat;
+    struct Struct_800339F0_Result* burst;
+    u32 i;
+    u32 stadium;
+    u8 hit = 0;
+    SND_VOICEID vid;
+    u8 vol;
+    u8 pan;
+    f32 angle;
+    f32 speed;
+
+    if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
+        if (obj->unk_0x99 == 0) {
+            obj->pos.x = lbl_3_data_175FC[obj->unk_0xA8].pos.x;
+            obj->pos.y = lbl_3_data_175FC[obj->unk_0xA8].pos.y;
+            obj->pos.z = lbl_3_data_175FC[obj->unk_0xA8].pos.z;
+            obj->unk_0xBD = 0;
+            CTRLSetTranslation((Control*)obj, obj->pos.x, obj->pos.y, obj->pos.z);
+            ((StadiumObjectElem*)obj)->flag90_80 = 0;
+            pitchingMachinePitching((u8)(obj->unk_0xA8 + 0x2A));
+            pitchingMachinePitching((u8)(obj->unk_0xA8 + 0x34));
+            obj->unk_0x99 = 1;
+        }
+        return;
+    }
+    obj->unk_0x99 = 0;
+    switch (obj->unk_0xBD) {
+    case 0:
+        if (obj->unk_0xBC == 0) {
+            for (i = 6; i < 9; i++) {
+                if ((f32)sqrt(pow(g_hugeAnimStruct.AnimationStructPtrs[i]->unk34.x - obj->pos.x, 2.0) +
+                              pow(g_hugeAnimStruct.AnimationStructPtrs[i]->unk34.z - obj->pos.z, 2.0)) < 5.0) {
+                    obj->pos.x = lbl_3_data_175FC[obj->unk_0xA8].pos.x;
+                    obj->pos.y = lbl_3_data_175FC[obj->unk_0xA8].pos.y;
+                    obj->pos.z = lbl_3_data_175FC[obj->unk_0xA8].pos.z;
+                    CTRLSetTranslation((Control*)obj, obj->pos.x, obj->pos.y, obj->pos.z);
+                    return;
+                }
+            }
+            obj->unk_0xBD = 1;
+            ((StadiumObjectElem*)obj)->flag90_80 = 1;
+            angle = 3.1415927f * (f32)(obj->unk_0xB8 + fn_3_B7F70(obj->unk_0xBA)) / 180.0f;
+            speed = lbl_3_data_175F0[fn_3_B7F70(3)];
+            obj->vel.x = speed * cos(angle);
+            obj->vel.y = 0.37f;
+            obj->vel.z = speed * sin(angle);
+            burst = ((struct Struct_800339F0_Result* (*)(void (*)(void), u8, s32, s32, BOOL, u8))fn_80033A24)((void (*)(void))fn_3_C4F00, 0x80, 0, 7, 1, obj->unk_0xA8 + 0x2A);
+            if (burst != NULL) {
+                fn_3_C5304(burst, obj);
+                burst->field_0x10 = lbl_3_bss_9F0C;
+            }
+            obj->unk_0xBC = fn_3_B7F70(240) + 1;
+            stadium = g_d_GameSettings.StadiumID;
+            if (g_d_GameSettings.GameModeSelected == 6) {
+                vol = lbl_3_data_84B8[0][3].vol;
+            } else {
+                vol = lbl_3_data_8404[stadium][3].vol;
+            }
+            vid = sndFXStartEx(lbl_3_data_81DC[stadium] + 3, vol, 0x3F, 0);
+            if (g_d_GameSettings.GameModeSelected == 6) {
+                pan = lbl_3_data_84B8[0][3].pan;
+            } else {
+                pan = lbl_3_data_8404[stadium][3].pan;
+            }
+            sndFXCtrl(vid, 0x5B, pan);
+        } else {
+            obj->unk_0xBC--;
+        }
+        break;
+    case 1:
+        path.src = obj->pos;
+        obj->pos.x += obj->vel.x;
+        obj->pos.y -= obj->vel.y;
+        obj->pos.z += obj->vel.z;
+        path.dst = obj->pos;
+        obj->vel.y -= 0.0044f;
+        PSVECNormalize(&obj->vel, &dir);
+        PSVECCrossProduct(&dir, &up, &axis);
+        C_QUATRotAxisRad(&quat, &axis, (f32)acos(PSVECDotProduct(&dir, &up)));
+        CTRLSetQuat((Control*)obj, quat.x, quat.y, quat.z, quat.w);
+        if (obj->vel.y < 0.0f) {
+            if ((u32)checkCollision(&path, &collision, 0, FALSE) != 0) {
+                hit = 1;
+            }
+        }
+        if ((u8)fn_3_C625C(obj)) {
+            hit = 2;
+        }
+        if (hit) {
+            pitchingMachinePitching((u8)(obj->unk_0xA8 + 0x2A));
+            if (hit == 1) {
+                burst = ((struct Struct_800339F0_Result* (*)(void (*)(void), u8, s32, s32, BOOL, u8))fn_80033A24)((void (*)(void))fn_3_C4724, 0x80, 0, 0x18, 1, obj->unk_0xA8 + 0x34);
+                if (burst != NULL) {
+                    /* FAKEMATCH: copy of fn_3_C48D0; inlining it allocates the float registers in another order */
+                    Vec origin;
+                    u32 j;
+                    StaC2Particle* p;
+                    f32 x;
+                    f32 speed;
+                    f32 z;
+                    f32 y;
+                    f32 pitch;
+                    f32 yaw;
+
+                    origin = obj->pos;
+                    p = (StaC2Particle*)burst->listHead;
+                    y = origin.y;
+                    z = origin.z;
+                    x = origin.x;
+                    for (j = 0; p != NULL; p = p->next, j++) {
+                        p->pos.x = x;
+                        p->pos.y = y;
+                        p->pos.z = z;
+                        pitch = 3.1415927f * (rand() % 181) / 180.0f;
+                        yaw = 3.1415927f * (rand() % 360) / 180.0f;
+                        speed = 0.5f - (rand() % 3) / 10.0f;
+                        p->vel.x = speed * cos(pitch) * cos(yaw);
+                        p->vel.y = -speed * sin(pitch);
+                        p->vel.z = speed * sin(pitch) * cos(yaw);
+                        p->unk3C = 4.4f;
+                        p->unk38 = 4.4f;
+                        p->unk48 = j / 6;
+                        p->unk4D = 0x1B;
+                        p->unk4E = 0;
+                        p->unk40[0] = p->unk40[1] = p->unk40[2] = p->unk43 = 0xFF;
+                        p->unk4A = 1;
+                    }
+                    burst->field_0x10 = lbl_3_bss_9F0C;
+                    burst->field_0x24 = 30;
+                }
+            } else if (hit == 2) {
+                burst = ((struct Struct_800339F0_Result* (*)(void (*)(void), u8, s32, s32, BOOL, u8))fn_80033A24)((void (*)(void))fn_3_C4724, 0x80, 0, 0x18, 1, obj->unk_0xA8 + 0x34);
+                if (burst != NULL) {
+                    /* FAKEMATCH: copy of fn_3_C444C; inlining it allocates the float registers in another order */
+                    u32 j;
+                    StaC2Particle* p;
+                    f32 pitch;
+                    f32 yaw;
+                    f32 z;
+                    f32 y;
+                    f32 speed;
+                    f32 x;
+
+                    p = (StaC2Particle*)burst->listHead;
+                    x = obj->pos.x;
+                    y = obj->pos.y;
+                    z = obj->pos.z;
+                    for (j = 0; p != NULL; p = p->next, j++) {
+                        p->pos.x = x;
+                        p->pos.y = y;
+                        p->pos.z = z;
+                        pitch = 3.1415927f * (rand() % 360) / 180.0f;
+                        yaw = 3.1415927f * (rand() % 360) / 180.0f;
+                        speed = 0.5f - (rand() % 3) / 10.0f;
+                        p->vel.x = speed * cos(pitch) * cos(yaw);
+                        p->vel.y = -speed * sin(pitch);
+                        p->vel.z = speed * sin(pitch) * cos(yaw);
+                        p->unk3C = 4.4f;
+                        p->unk38 = 4.4f;
+                        p->unk48 = j / 6;
+                        p->unk4D = 0x1B;
+                        p->unk4E = 0;
+                        p->unk40[0] = p->unk40[1] = p->unk40[2] = p->unk43 = 0xFF;
+                        p->unk4A = 1;
+                    }
+                    burst->field_0x10 = lbl_3_bss_9F0C;
+                    burst->field_0x24 = 30;
+                }
+            }
+            obj->unk_0xBD = 3;
+            ((StadiumObjectElem*)obj)->flag90_80 = 0;
+            obj->pos.y = 10.0f;
+        }
+        break;
+    case 2:
+        if (fn_80033928((u8)(obj->unk_0xA8 + 0x34)) == 0) {
+            obj->unk_0xBD = 3;
+        }
+        break;
+    case 3:
+        obj->unk_0xBD = 0;
+        obj->pos.x = lbl_3_data_175FC[obj->unk_0xA8].pos.x;
+        obj->pos.y = lbl_3_data_175FC[obj->unk_0xA8].pos.y;
+        obj->pos.z = lbl_3_data_175FC[obj->unk_0xA8].pos.z;
+        obj->vel.y = 0.37f;
+        ((StadiumObjectElem*)obj)->flag90_80 = 0;
+        obj->unk_0xBC = fn_3_B7F70(240) + 1;
+        CTRLSetRotation((Control*)obj, 0.0f, lbl_3_data_175FC[obj->unk_0xA8].unk_0xC, 0.0f);
+        break;
+    }
+    CTRLSetTranslation((Control*)obj, obj->pos.x, obj->pos.y, obj->pos.z);
+}
+#pragma auto_inline reset
+
+// .text:0x000C71CC size:0x278 mapped:0x80706260
 
 // Queues the draw batches of the five groups of lbl_3_data_175FC objects (all drawn with object *idx): each at its own pose plus two raised copies offset by +/- the spread in x and z.
 void fn_3_C71CC(s32* count, s32* idx) {
@@ -1452,7 +1664,7 @@ void fn_3_C71CC(s32* count, s32* idx) {
                     CTRLBuildMatrix(&obj->control, m);
                     fn_3_B8464(m, obj->unk_78);
                     width = 168.18182f;
-                    spread = lbl_3_data_175F0.z * width;
+                    spread = lbl_3_data_175F0[2] * width;
                     scale = 84.09091f;
                     base = 15.556819f;
                     height = -0.3 * scale + base;
