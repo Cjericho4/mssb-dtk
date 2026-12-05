@@ -84,6 +84,13 @@ extern u8 lbl_3_data_21E10[8];
 extern RandomRange_37A8 lbl_3_data_21DC4;
 extern RandomRange_37A8 lbl_3_data_21E04;
 extern f32 lbl_3_data_26698[3];
+extern void fn_3_157570(void);
+extern void fn_3_DE4FC(void);
+extern void fn_3_154214(void);
+extern u16 lbl_3_data_81FC[57];
+/* Declared as in game/gap_106DFC.h, which cannot be included here (its lbl_80366158 view clashes with this unit's). */
+void fn_3_108854(void);
+void fn_3_10F550(u8 arg0, s16 arg1);
 extern VecXYZ lbl_3_data_21B94[4];
 extern u8 lbl_3_data_21E9C[4][4];
 extern s8 lbl_3_data_21EBC[4];
@@ -515,6 +522,20 @@ void fn_3_142C18(void) {
     return;
 }
 
+/* FAKEMATCH: same body as fn_3_142CA8, which only matches written out (as a wrapper its registers change). */
+static inline void collectPendingPoints(void) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 10; j++) {
+            g_Minigame.miniGameCurrentPoints[i] += g_Minigame.pendingPoints[i][j];
+            g_Minigame.pendingPoints[i][j] = 0;
+        }
+        g_Minigame._1B80[i] = 0;
+    }
+}
+
 // .text:0x00142CA8 size:0x10C mapped:0x80781D3C
 void fn_3_142CA8(void) {
     s32 i;
@@ -650,6 +671,19 @@ void fn_3_143358(s32 slotIdx) {
             return;
         }
     }
+}
+
+/* FAKEMATCH: same body as fn_3_143714, which only matches written out (as a wrapper its registers change). */
+static inline void updateBalls(void) {
+    s32 i;
+
+    i = 0;
+    do {
+        if (g_Minigame.objects[i].active != 0) {
+            fn_3_143358(i);
+        }
+        i += 1;
+    } while (i < 40);
 }
 
 // .text:0x00143714 size:0x5C mapped:0x807827A8
@@ -1106,6 +1140,27 @@ void fn_3_145B98(void) {
     }
 }
 
+/* FAKEMATCH: same body as fn_3_145EB8, which only matches written out (as a wrapper its registers change). */
+static inline void updateCoins(void) {
+    s32 i;
+    s32 group;
+    s32 j;
+    fn_3_145B98();
+    for (i = 0; i < 50; i++) {
+        if (g_Minigame.wallBall_coinsVisibleInd[i] == 5 || g_Minigame.wallBall_coinsVisibleInd[i] == 6) {
+            fn_3_1453BC(i);
+        } else if (g_Minigame.wallBall_coinsVisibleInd[i] == 2) {
+            group = g_Minigame.wallBall_coinGroup[i];
+            for (j = 0; j < 3; j++) {
+                if (g_Minigame.wallBall_coinGroupMembers[group][j] == i) break;
+            }
+            g_Minigame.wallBall_coinCoordinates[i].x = lbl_3_data_21D34[g_Minigame._1CAD[group]][j].x;
+            g_Minigame.wallBall_coinCoordinates[i].y = lbl_3_data_21D34[g_Minigame._1CAD[group]][j].y;
+            g_Minigame.wallBall_coinCoordinates[i].z = lbl_3_data_21D34[g_Minigame._1CAD[group]][j].z;
+        }
+    }
+}
+
 // .text:0x00145EB8 size:0x13C mapped:0x80784F4C
 void fn_3_145EB8(void) {
     s32 i;
@@ -1128,9 +1183,6 @@ void fn_3_145EB8(void) {
 }
 
 // .text:0x00145FF4 size:0x1B0 mapped:0x80785088
-extern void fn_3_157570(void);
-extern void fn_3_DE4FC(void);
-extern void fn_3_154214(void);
 
 void fn_3_145FF4(void) {
     u32 i;
@@ -1159,8 +1211,8 @@ void fn_3_145FF4(void) {
     fn_3_154214();
 }
 
-// .text:0x001461A4 size:0x264 mapped:0x80785238
-void fn_3_1461A4(void) {
+/* Ends the turn when the round timer runs out, then fades and resets the coins and panel items for the next turn. */
+static inline void updateTurnEnd(void) {
     u32 i;
     if (g_Minigame.turnOverStatus == 0) {
         if (g_Minigame._17C4 == 0) {
@@ -1204,9 +1256,34 @@ void fn_3_1461A4(void) {
     }
 }
 
+// .text:0x001461A4 size:0x264 mapped:0x80785238
+void fn_3_1461A4(void) {
+    updateTurnEnd();
+}
+
+// In-play frame update: timers, coins, panel items, balls, CPU input, players, points and the turn end.
 // .text:0x00146408 size:0x520 mapped:0x8078549C
 void fn_3_146408(void) {
-    return;
+    /* FAKEMATCH (prototype): gap_106DFC.h declares fn_3_108854(void) returning void; its result is tested here. */
+    if (((s32 (*)(void))fn_3_108854)() != 0) {
+        return;
+    }
+    if (g_Minigame.turnOverStatus == 0) {
+        g_Minigame._17C0++;
+    }
+    if (g_Minigame._17C4 != 0) {
+        g_Minigame._17C4--;
+        if (g_Minigame._17C4 < 600 && g_Minigame._17C4 != 0 && g_Minigame._17C4 % 60 == 0) {
+            fn_3_90064(lbl_3_data_81FC[40]);
+        }
+    }
+    updateCoins();
+    fn_3_14443C();
+    updateBalls();
+    fn_3_142284();
+    fn_3_144CB8();
+    collectPendingPoints();
+    updateTurnEnd();
 }
 
 // .text:0x00146928 size:0xA4 mapped:0x807859BC
