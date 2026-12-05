@@ -5,6 +5,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "game/gap_106DFC.h"
+#include "game/rep_3880.h"
 #include "game/m_sound.h"
 #include <math.h>
 #include "Dolphin/GX/GXTexture.h"
@@ -922,19 +923,97 @@ void fn_3_13A0AC(void) {
     return;
 }
 
+/* Tuning for the wall-ball arc shot (lbl_3_data_21A14): launch distance and apex height ranges. */
+typedef struct {
+    /* 0x00 */ f32 minRange;
+    /* 0x04 */ f32 maxRange;
+    /* 0x08 */ f32 minHeight;
+    /* 0x0C */ f32 maxHeight;
+    /* 0x10 */ f32 landingHeight;
+} Rep3520ArcParameters;
+
+/* Arc shot timing in frames (lbl_3_data_21A30). */
+typedef struct {
+    /* 0x00 */ s16 _pad0[2];
+    /* 0x04 */ s16 cooldown;
+    /* 0x06 */ s16 minFrames;
+    /* 0x08 */ s16 maxFrames;
+} Rep3520ArcTiming;
+
+extern Rep3520ArcParameters lbl_3_data_21A14;
+extern Rep3520ArcTiming lbl_3_data_21A30;
+
+/* Picks a random direction, range, apex height and flight time for the next arc from its start point. */
+static inline void initializeWallBallArc(void) {
+    Vec delta;
+    f32 radius;
+    g_Minigame._6F4 = g_Minigame._6E8;
+    g_Minigame._6F8 = g_Minigame._6EC;
+    g_Minigame._6FC = g_Minigame._6F0;
+    g_Minigame._728 = RandomInt_Game_Range(lbl_3_data_21A30.minFrames, lbl_3_data_21A30.maxFrames);
+    radius = RandomF32_Game_Range(lbl_3_data_21A14.minRange, lbl_3_data_21A14.maxRange);
+    delta.x = lbl_3_data_219AC.x - g_Minigame._6E8;
+    delta.y = lbl_3_data_219AC.y - g_Minigame._6EC;
+    delta.z = lbl_3_data_219AC.z - g_Minigame._6F0;
+    {
+        s16 angle;
+        /* The XZ distance is computed and discarded; only its compare survives in the binary. */
+        dolsqrtf2(delta.x * delta.x + delta.z * delta.z);
+        angle = fn_3_9EE24(0x1000);
+        fn_3_9F9C8(angle, &delta.x, &delta.z);
+    }
+    g_Minigame._70C = delta.x * radius + g_Minigame._6F4;
+    g_Minigame._714 = delta.z * radius + g_Minigame._6FC;
+    g_Minigame._710 = lbl_3_data_21A14.landingHeight;
+    g_Minigame._700 = 0.5f * (g_Minigame._6F4 + g_Minigame._70C);
+    g_Minigame._708 = 0.5f * (g_Minigame._6FC + g_Minigame._714);
+    g_Minigame._704 = g_Minigame._6F8 + RandomF32_Game_Range(lbl_3_data_21A14.minHeight, lbl_3_data_21A14.maxHeight);
+    g_Minigame._726 = 0;
+}
+
 // .text:0x0013A724 size:0x178 mapped:0x807797B8
+// Re-aims the wall-ball arc shot from its current start point.
 void fn_3_13A724(void) {
-    return;
+    initializeWallBallArc();
+}
+
+/* Counts the cooldown down (frames) and launches a new arc from the arena centre when it expires. */
+static inline void startWallBallArc(void) {
+    if (g_Minigame.turnOverStatus == 0 && --g_Minigame._1D52 <= 0) {
+        g_Minigame._6E8 = lbl_3_data_219AC.x;
+        g_Minigame._6EC = lbl_3_data_219AC.y;
+        g_Minigame._6F0 = lbl_3_data_219AC.z;
+        g_Minigame._72B = 0;
+        initializeWallBallArc();
+        g_Minigame._72A = 1;
+        g_Minigame._724 = 0;
+        g_Minigame._1D52 = lbl_3_data_21A30.cooldown;
+        fn_3_150010(4);
+        fn_3_106EB0();
+    }
 }
 
 // .text:0x0013A89C size:0x1DC mapped:0x80779930
+// Launches the wall-ball arc shot once its cooldown has run out.
 void fn_3_13A89C(void) {
-    return;
+    startWallBallArc();
 }
 
 // .text:0x0013AA78 size:0x23C mapped:0x80779B0C
+// Per-frame arc shot update: flies the active arc or starts a new one, and expires the stunned player's effect.
 void fn_3_13AA78(void) {
-    return;
+    if (g_Minigame._72A != 0) {
+        fn_3_13A0AC();
+    } else {
+        startWallBallArc();
+    }
+    if ((s8)g_Minigame._1D6D >= 0 && (--g_Minigame._1D56 < 0 || g_Minigame.turnOverStatus != 0)) {
+        /* FAKEMATCH: the id is passed without sign extension although both callees are declared (s8). */
+        ((void (*)(u8))fn_3_14E988)(g_Minigame._1D6D);
+        ((void (*)(u8))fn_800115C8)(g_Minigame._1D6D);
+        /* FAKEMATCH: the s8 store gives `li -1`; the shared field is declared u8. */
+        *(s8*)&g_Minigame._1D6D = -1;
+    }
 }
 
 // .text:0x0013ACB4 size:0x10C mapped:0x80779D48
