@@ -81,7 +81,6 @@ void fn_3_135FF4(void);
 void fn_3_136048(void);
 void fn_3_1360BC(s32 player);
 void fn_3_136220(void);
-void fn_3_13688C(f32* pos);
 typedef struct Rep3520Obj136CF4 {
     /* 0x00 */ Vec pos;
     /* 0x0C */ Vec vel;
@@ -90,13 +89,16 @@ typedef struct Rep3520Obj136CF4 {
     /* 0x1E */ u8 state;
 } Rep3520Obj136CF4;
 
+void fn_3_13688C(Rep3520Obj136CF4* obj);
 void fn_3_136CF4(Rep3520Obj136CF4* obj);
 void fn_3_136EA4(void);
 struct CameraView;
 void fn_3_1370A0(struct CameraView* camera);
 void fn_3_1371E8(void);
 void fn_3_137224(Vec* center);
-void fn_3_1373E0(void);
+struct _VecSrcDst;
+struct _CollisionStruct;
+u8 fn_3_1373E0(struct _VecSrcDst* segment, Vec* velocity, struct _CollisionStruct* hit, f32 radius);
 void fn_3_1379A0(void);
 u8 fn_3_137B10(Rep3520Ball* ball);
 void fn_3_137CF8(Rep3520Ball* ball);

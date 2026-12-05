@@ -2312,7 +2312,7 @@ typedef struct _MiniGameStruct {
         /*0x0C*/ VecXYZ end;
     } wallBallBeams[4]; // stride 0x18, ends at 0x1D48
     /*0x1D48*/ f32 _1D48;
-    /*0x1D4C*/ f32 starDashRelated_0_5Or1_5;
+    /*0x1D4C*/ f32* starDashRelated_0_5Or1_5; // points at the active power-up tuning value
     /*0x1D50*/ s16 _1D50;
     /*0x1D52*/ s16 _1D52;
     /*0x1D54*/ u16 _1D54; // wall ball: coins spawned so far
