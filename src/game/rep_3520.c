@@ -105,6 +105,35 @@ void fn_3_1330E4(void) {
 }
 
 // .text:0x00133200 size:0x120 mapped:0x80772294
+/* Builds the 4x4 two-tone beam texture and resets its pulse. */
+static inline void initWallBallBeamTexture(Rep3520Bss_B700* bss) {
+    u32 y;
+    u32 x;
+    u32 off;
+
+    for (y = 0; y < 4; y++) {
+        for (x = 0; x < 4; x++) {
+            off = fn_800247E4(x, y, 4, 4);
+            if (off < 32) {
+                u8* p = bss->texData;
+                p += off;
+                p[0] = p[2] = 0xFF;
+                p[1] = p[3] = 0x96;
+            } else {
+                u8* p = bss->texData;
+                p += off;
+                p[0] = p[2] = 0x96;
+                p[1] = p[3] = 0x96;
+            }
+        }
+    }
+    GXInitTexObj(&bss->texObj, bss->texData, 4, 4, GX_TF_RGBA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
+    GXInitTexObjLOD(&bss->texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    lbl_3_data_26580 = -1;
+    bss->counter = 0;
+}
+
+// Standalone copy of initWallBallBeamTexture.
 void fn_3_133200(void) {
     Rep3520Bss_B700* bss = &lbl_3_bss_B700;
     u32 y;
@@ -2094,8 +2123,159 @@ void fn_3_13BBF4(void) {
 }
 
 // .text:0x0013BCB8 size:0x7AC mapped:0x8077AD4C
+extern u8 lbl_3_data_21984[8];      /* round length in seconds, by difficulty; [4] = multiplayer */
+extern u8 lbl_3_data_2127C[8][5];   /* CPU strength by minigame and difficulty */
+extern s16 lbl_3_data_21A88[4];     /* number of balls by difficulty */
+void fn_3_59A90(void);
+void fn_3_58870(void);
+void setFielderValues(s32 rosterID, s32 fielderIndex);
+void fn_3_169600(void);
+void fn_3_C39C8(void);
+void minigamesSetSomePointers(void);
+void minigamesSetSomePointers2(void);
+
+/* Clears the per-round scores and player slots shared by every minigame. */
+static inline void resetMinigameRound(void) {
+    s32 i;
+
+    g_GameLogic.secondaryGameMode = 8;
+    g_Minigame._17C0 = 0;
+    g_Minigame.turnOverStatus = 0;
+    g_Minigame._1A37 = 0;
+    for (i = 0; i < 4; i++) {
+        g_Minigame.miniGameCurrentPoints[i] = 0;
+        g_Minigame.miniGameLatestPoints[i] = 0;
+        g_Minigame.minigamePointsPair[i].current = 0;
+        g_Minigame.minigamePointsPair[i].latest = 0;
+        g_Minigame.players.fielderRosterIDs[i] = -1;
+        g_Minigame.minigameFielderIndex[i] = -1;
+        g_Minigame._18FC[i] = -1;
+        g_Minigame._1900[i] = -1;
+        g_Minigame.players._18EC[i + 4] = 0;
+    }
+    g_Minigame.pointsReqToWin_challenge = 0;
+    g_Minigame.minigamePlayerSelectedOrder = -1;
+    g_Minigame.rosterID = -1;
+    lbl_3_common_bss_34C58._30 = 0;
+}
+
+/* Non-matching: 15 lines, all register choice. In the player loop the target steps the two derived pointers
+ * before `slot`; in the ball-clear loop it keeps the counter in r24 and reuses the loop's zero register (r26) as
+ * the next loop's `ballIdx`, where this build uses r26/r24/r23 and reloads zero. */
+// Wall-ball setup (game status 4): resets the round, places the players, clears coins, beams and balls, builds the
+// beam texture and moves on to the intro.
 void fn_3_13BCB8(void) {
-    return;
+    Rep3520Bss_B700* bss = &lbl_3_bss_B700;
+    Fielder* fielder;
+    s32 ballIdx;
+    s32 i;
+    s32 slot;
+    u8 strength;
+    s32 difficulty;
+
+    if (g_GameLogic._125 == 0) {
+        fn_3_59A90();
+        resetMinigameRound();
+        if (g_Minigame.multiPlayerInd == 0) {
+            g_Minigame._17C4 = lbl_3_data_21984[g_Minigame.soloMinigameDifficulty] * 60;
+            strength = lbl_3_data_2127C[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
+            g_Minigame.players.aIStrength[0] = strength;
+            g_Minigame.players.aIStrength[1] = strength;
+            g_Minigame.players.aIStrength[2] = strength;
+            g_Minigame.players.aIStrength[3] = strength;
+        } else {
+            if (g_Minigame._1A3C != 0) {
+                strength = lbl_3_data_2127C[7][0];
+                g_Minigame.players.aIStrength[0] = strength;
+                g_Minigame.players.aIStrength[1] = strength;
+                g_Minigame.players.aIStrength[2] = strength;
+                g_Minigame.players.aIStrength[3] = strength;
+            }
+            g_Minigame._17C4 = lbl_3_data_21984[4] * 60;
+        }
+        fn_3_58870();
+        for (i = 0, slot = 0; i < 4; i++) {
+            if (g_Minigame.players.characterIndex[i] < 0) {
+                continue;
+            }
+            g_Minigame.players.fielderRosterIDs[slot] = i;
+            g_Minigame.minigameFielderIndex[g_Minigame.players.fielderRosterIDs[slot]] = slot + 2;
+            setFielderValues(i, g_Minigame.minigameFielderIndex[g_Minigame.players.fielderRosterIDs[slot]]);
+            fielder = &g_Fielders[g_Minigame.minigameFielderIndex[g_Minigame.players.fielderRosterIDs[slot]]];
+            g_Minigame.starDashStunType[i] = 0;
+            fielder->unk20D = i;
+            fielder->pos[0] = lbl_3_data_2198C[slot].x;
+            fielder->pos[2] = lbl_3_data_2198C[slot].z;
+            fielder->pos[1] = 0.0f;
+            fielder->unk_0xC = 0.0f;
+            fielder->unk1D2 = 0;
+            fielder->unk48 = -1.5707964f;
+            slot++;
+        }
+        for (i = 0; i < 100; i++) {
+            g_Minigame.wallBall_coinsVisibleInd[i] = 0;
+        }
+        g_Minigame._1D50 = 30;
+        g_Minigame._1D6C = 0;
+        g_Minigame._1D54 = 0;
+        g_Minigame._B6C._40[0] = 0;
+        g_Minigame._72A = 0;
+        g_Minigame._1D52 = 600;
+        /* FAKEMATCH: the s8 store gives `li -1`; the shared field is declared u8. */
+        *(s8*)&g_Minigame._1D6D = -1;
+        g_Minigame._1D72 = 0;
+        g_Minigame._1D73 = 0;
+        for (i = 0; i < 4; i++) {
+            g_Minigame.wallBallBeams[i].start.y = lbl_3_data_21A48.y;
+            g_Minigame.wallBallBeams[i].end.y = lbl_3_data_21A48.y;
+            g_Minigame.starDashAngles[i] = i * 0x400;
+        }
+        for (i = 0; i < 40; i++) {
+            g_Minigame.objects[i].active = 0;
+            g_Minigame.objects[i].pos.y = lbl_3_data_21A48.y;
+            g_Minigame.objects[i].unk_0x22 = 0;
+        }
+        if (g_Minigame.multiPlayerInd == 0 && g_Minigame._1A3C == 0) {
+            difficulty = g_Minigame.soloMinigameDifficulty;
+            bss->unk_0x81 = difficulty;
+            bss->ballCount = lbl_3_data_21A88[(u8)difficulty];
+        } else {
+            bss->unk_0x81 = 3;
+            bss->ballCount = 4;
+        }
+        for (i = 0; i < 4; i++) {
+            memset(&g_Minigame.wallBallBalls[i].pos, 0, sizeof(Vec));
+            memset(&g_Minigame.wallBallBalls[i].vel, 0, sizeof(Vec));
+            memset(&g_Minigame.wallBallBalls[i].rot, 0, sizeof(Vec));
+            memset(&g_Minigame.wallBallBalls[i].rotVel, 0, sizeof(Vec));
+            g_Minigame.wallBallBalls[i].state3D = 0;
+        }
+        for (ballIdx = 0; ballIdx < bss->ballCount; ballIdx++) {
+            g_Minigame.wallBallBalls[ballIdx].timer38 =
+                lbl_3_data_21A90[g_Minigame.soloMinigameDifficulty][0][0] * 60 +
+                fn_3_9EE24((lbl_3_data_21A90[g_Minigame.soloMinigameDifficulty][0][1] -
+                            lbl_3_data_21A90[g_Minigame.soloMinigameDifficulty][0][0]) * 60);
+            g_Minigame.wallBallBalls[ballIdx].unk_0x30 = 360 / bss->ballCount * ballIdx;
+            g_Minigame.wallBallBalls[ballIdx].unk_0x34 =
+                g_Minigame.wallBallBalls[ballIdx].unk_0x30 + 360 / lbl_3_data_21A88[bss->unk_0x81];
+        }
+        for (i = 0; i < 4; i++) {
+            g_Minigame._1D78[i] = 0;
+        }
+        g_Minigame._1D76 = 0;
+        g_Minigame._CCC = lbl_3_data_21B10[0];
+        g_Minigame._CCE[0] = 0;
+        g_Minigame.playerIDWithPowerup[0] = -1;
+        initWallBallBeamTexture(bss);
+        fn_3_169600();
+        minigamesSetSomePointers();
+        minigamesGXStuff();
+        minigamesSetSomePointers2();
+        fn_3_C39C8();
+        g_GameLogic._125++;
+    } else {
+        fn_3_5A6D4(5);
+    }
 }
 
 // .text:0x0013C464 size:0x4 mapped:0x8077B4F8
