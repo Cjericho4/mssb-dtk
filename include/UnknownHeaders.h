@@ -1396,11 +1396,15 @@ typedef struct {
     f32 coinSpeedJitter;   /* 0x10 */
     f32 bonusLiftMin;      /* 0x14 */
     f32 bonusLiftMax;      /* 0x18 */
-    u8 _1C[0x2C - 0x1C];
+    f32 burstLiftMin;      /* 0x1C coins released when the bonus object lands */
+    f32 burstLiftMax;      /* 0x20 */
+    f32 burstSpeedMin;     /* 0x24 (negated) */
+    f32 burstSpeedMax;     /* 0x28 */
     f32 coinGravity; /* 0x2C */
     u8 _30[0x38 - 0x30];
     f32 unk38;       /* 0x38 */
-    u8 _3C[0x4C - 0x3C];
+    f32 bonusRadius; /* 0x3C */
+    u8 _40[0x4C - 0x40];
 } Data219B8; // size: 0x4C
 extern Data219B8 lbl_3_data_219B8;
 extern VecXYZ lbl_3_data_21A48;
