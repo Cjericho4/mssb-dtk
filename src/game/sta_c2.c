@@ -194,8 +194,8 @@ static inline void staC2InitEntries4(StaC2D501CEntry* entries) {
         }
         entry->unk4 = 1.0f / entry->unk0;
         memset(entry->unkC, 0, 0x18);
-        memset(entry->unk24, 0, 0xC);
-        memset(entry->unk30, 0, 0xC);
+        memset(&entry->unk24, 0, 0xC);
+        memset(&entry->unk30, 0, 0xC);
     }
 }
 
@@ -232,8 +232,8 @@ void fn_3_CC354(StaC2D501CEntry* entries) {
         }
         entry->unk4 = 1.0f / entry->unk0;
         memset(entry->unkC, 0, 0x18);
-        memset(entry->unk24, 0, 0xC);
-        memset(entry->unk30, 0, 0xC);
+        memset(&entry->unk24, 0, 0xC);
+        memset(&entry->unk30, 0, 0xC);
     }
 }
 
@@ -1046,13 +1046,74 @@ void fn_3_D1AC4(ActorObject* arg0) {
 }
 
 // .text:0x000D1B24 size:0x408 mapped:0x80710BB8
-void fn_3_D1B24(void) {
+void fn_3_D1B24(StaC2ChainParams* params, StaC2D501CEntry* entries, s32 count, Vec* force) {
     return;
 }
 
 // .text:0x000D1F2C size:0x2F4 mapped:0x80710FC0
+static inline void staC2VerletStep(StaC2D501CEntry* e, Vec* accel, f32 dt2, f32 halfInvDt) {
+    Vec next;
+    Vec accelTerm;
+
+    PSVECScale(&e->unkC[0], 2.0f, &next);
+    PSVECSubtract(&next, &e->unkC[1], &next);
+    PSVECScale(accel, dt2, &accelTerm);
+    PSVECAdd(&next, &accelTerm, &next);
+    PSVECSubtract(&next, &e->unkC[1], &e->unk24);
+    PSVECScale(&e->unk24, halfInvDt, &e->unk24);
+    memcpy(&e->unkC[1], &e->unkC[0], sizeof(Vec));
+    memcpy(&e->unkC[0], &next, sizeof(Vec));
+}
+
+// Runs the chain simulation for one frame: params->unk20 Verlet substeps over `count` links, keeping free links above
+// their radius (unk8) off the ground and outside a 4.5-unit sphere centred 4.5 above the owner.
 void fn_3_D1F2C(StaC2ChainParams* params, StaC2D501CEntry* entries, s32 count, Vec* force, StaC2ChainObj* obj) {
-    return;
+    Vec accel;
+    Vec stepForce;
+    Vec center;
+    Vec diff;
+    Vec dir;
+    Vec push;
+    StaC2D501CEntry* e;
+    s32 i;
+    s32 step;
+    f32 depth;
+    f32 dist;
+
+    center = obj->pos;
+    center.y += 4.5;
+    PSVECScale(force, params->unk18, &stepForce);
+    for (step = 0; step < params->unk20; step++) {
+        fn_3_D1B24(params, entries, count, &stepForce);
+        for (i = 0, e = entries; i < count; e++, i++) {
+            PSVECScale(&e->unk30, e->unk4, &accel);
+            staC2VerletStep(e, &accel, params->unk1C, params->unk24);
+            if (e->unk3C == 0) {
+                depth = e->unkC[0].y - e->unk8;
+                if (depth < 0.0f) {
+                    e->unkC[0].y -= depth * params->unk4;
+                    depth = e->unkC[1].y - e->unk8;
+                    e->unkC[1].y -= depth * params->unk4;
+                }
+                PSVECSubtract(&e->unkC[0], &center, &diff);
+                dist = PSVECMag(&diff);
+                if (4.5 + e->unk8 > dist) {
+                    PSVECNormalize(&diff, &dir);
+                    PSVECScale(&dir, (4.5 + e->unk8) - dist, &push);
+                    e->unkC[0].x += push.x * params->unk4;
+                    e->unkC[0].y += push.y * params->unk4;
+                    e->unkC[0].z += push.z * params->unk4;
+                    PSVECSubtract(&e->unkC[1], &center, &diff);
+                    dist = PSVECMag(&diff);
+                    PSVECNormalize(&diff, &dir);
+                    PSVECScale(&dir, (4.5 + e->unk8) - dist, &push);
+                    e->unkC[1].x += push.x * params->unk4;
+                    e->unkC[1].y += push.y * params->unk4;
+                    e->unkC[1].z += push.z * params->unk4;
+                }
+            }
+        }
+    }
 }
 
 static inline void staC2UpdateChain8(StaC2ChainObj* obj) {
@@ -1401,8 +1462,8 @@ void fn_3_D501C(StaC2D501CEntry* entries) {
         }
         entry->unk4 = 1.0f / entry->unk0;
         memset(entry->unkC, 0, 0x18);
-        memset(entry->unk24, 0, 0xC);
-        memset(entry->unk30, 0, 0xC);
+        memset(&entry->unk24, 0, 0xC);
+        memset(&entry->unk30, 0, 0xC);
     }
 }
 
