@@ -133,7 +133,7 @@ void fn_3_CC5C4(struct StaC2ChainObj* obj);
 void fn_3_CC81C(void);
 void fn_3_CCC24(void);
 void fn_3_CD958(void);
-void fn_3_CD968(void);
+BOOL fn_3_CD968(Vec* pos, f32 w, f32 h);
 void fn_3_CDB48(struct StaC2Particle* p, struct StaC2CDB48Src* src);
 void fn_3_CDD90(void);
 void fn_3_CDFA4(void);
@@ -431,7 +431,10 @@ typedef struct StaC2Vec4 {
     f32 x;
     f32 y;
     f32 z;
-    f32 w;
+    u8 unk_0xC;   /* 13 = not drawn */
+    u8 _padD;
+    u8 unk_0xE;   /* draw group */
+    u8 _padF;
 } StaC2Vec4;
 
 extern StaC2Vec4 lbl_3_data_18730[27];
@@ -476,7 +479,7 @@ void fn_3_D55EC(void);
 /* The 0x44-byte control copies use ControlExt (C3/control.h). */
 
 void fn_3_D5B6C(s32* count);
-void fn_3_D5C8C(void);
+void fn_3_D5C8C(s32* count);
 void fn_3_D5E80(void);
 void fn_3_D60C0(void);
 void fn_3_D62F0(s32* count);

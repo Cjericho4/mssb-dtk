@@ -16,12 +16,15 @@
 void fn_3_CB7E8(f32 x, f32 y, f32 z);
 #include "musyx/musyx.h"
 #include "Dolphin/gx.h"
+#include "Dolphin/mtxext.h"
 
 extern f32 lbl_3_rodata_2664;
 extern u8 lbl_800E8754[];
 void fn_80033620(void);
 void fn_8004C094(Vec* pos);
 extern s32 lbl_3_data_182C4;
+extern u8 lbl_3_bss_A022;
+extern u8 lbl_3_bss_A023;
 extern u8 lbl_3_bss_A02C;
 extern u8 lbl_3_bss_A02D;
 extern StadiumActorAnim lbl_3_bss_A034[];
@@ -270,8 +273,61 @@ void fn_3_CD958(void) {
 }
 
 // .text:0x000CD968 size:0x1E0 mapped:0x8070C9FC
-void fn_3_CD968(void) {
-    return;
+// Tests whether a camera-facing w x h quad at pos (transformed to view space in place) overlaps the screen.
+BOOL fn_3_CD968(Vec* pos, f32 w, f32 h) {
+    CameraView* cam;
+    u8 acc = 0;
+    Vec pts[4];
+    Vec out;
+    u32 i;
+    u8 code;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 hw;
+    f32 hh;
+    f32 x0;
+    f32 y0;
+    f32 x1;
+    f32 y1;
+
+    cam = fn_80052734(fn_8005268C());
+    PSMTXMultVec(cam->viewMtx, pos, pos);
+    z = pos->z;
+    if (z > -1.0f || z < -512.0f) {
+        return FALSE;
+    }
+    x = pos->x;
+    y = pos->y;
+    hh = h / 2.0f;
+    hw = w / 2.0f;
+    x0 = x - hw;
+    y0 = y - hh;
+    x1 = x + hw;
+    y1 = y + hh;
+    pts[0].z = pts[1].z = pts[2].z = pts[3].z = z;
+    pts[0].x = pts[3].x = x0;
+    pts[1].x = pts[2].x = x1;
+    pts[0].y = pts[1].y = y0;
+    pts[3].y = pts[2].y = y1;
+    for (i = 0; i < 4; i++) {
+        PSMTX44MultVec(cam->projMtx, &pts[i], &out);
+        code = out.x < -1.0f;
+        code |= (out.x > 1.0f) << 1;
+        code |= (out.y < -1.0f) << 2;
+        code |= (out.y > 1.0f) << 3;
+        if (code == 0) {
+            return TRUE;
+        }
+        acc &= code;
+    }
+    if ((acc & 3U) == 1 || (acc & 3U) == 2) {
+        return FALSE;
+    }
+    if ((acc & 0xCU) == 4 || (acc & 0xCU) == 8) {
+        return FALSE;
+    }
+    return TRUE;
 }
 
 // .text:0x000CDB48 size:0x248 mapped:0x8070CBDC
@@ -1292,8 +1348,44 @@ void fn_3_D5B6C(s32* count) {
 }
 
 // .text:0x000D5C8C size:0x1F4 mapped:0x80714D20
-void fn_3_D5C8C(void) {
-    return;
+// Queues the draw batches of the five groups of lbl_3_data_18730 objects, each drawn at double scale and again shifted 100 units in y.
+void fn_3_D5C8C(s32* count) {
+    ControlExt control;
+    Mtx m;
+    Mtx scale;
+    StadiumObjectElem* obj;
+    u32 slot;
+    s32 group;
+    s32 i;
+    s32 idx;
+
+    PSMTXIdentity(scale);
+    PSMTXScale(scale, 2.0f, 2.0f, 2.0f);
+    for (group = 0; group < 5; group++) {
+        slot = lbl_3_common_bss_350E4[0].unk40[*count] = lbl_3_common_bss_350E4[0].unk40[*count - 1] + lbl_3_common_bss_350E4[0].unk3C[*count - 1];
+        fn_3_B8574();
+        for (i = 0; i < lbl_3_bss_A023; i++) {
+            if (group == lbl_3_data_18730[i].unk_0xE && lbl_3_data_18730[i].unk_0xC != 13) {
+                idx = i + lbl_3_bss_A022;
+                if (lbl_3_common_bss_350E4[0].src[idx].flag90_40) {
+                    lbl_3_common_bss_350E4[0].unk44[slot] = idx;
+                    slot++;
+                    lbl_3_common_bss_350E4[0].unk3C[*count]++;
+                    obj = &lbl_3_common_bss_350E4[0].src[idx];
+                    control = *(ControlExt*)&obj->control;
+                    CTRLBuildMatrix(&control.control, m);
+                    PSMTXConcat(m, scale, m);
+                    fn_3_B8464(m, obj->unk_78);
+                    m[1][3] *= 100.0f;
+                    fn_3_B8464(m, obj->unk_78);
+                }
+            }
+        }
+        if (lbl_3_common_bss_350E4[0].unk3C[*count] != 0) {
+            fn_3_B8414(&lbl_3_common_bss_350E4[0].unk48[*count * 2].x, &lbl_3_common_bss_350E4[0].unk48[*count * 2 + 1].x);
+            (*count)++;
+        }
+    }
 }
 
 // .text:0x000D5E80 size:0x240 mapped:0x80714F14
