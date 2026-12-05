@@ -9,3 +9,5 @@
 
 - `fn_3_13A724`, `fn_3_13A89C`, `fn_3_13AA78` MATCH (2026-12-04): the leftover XZ squared-length `fcmpo` with no branch is a discarded `dolsqrtf2(dx*dx + dz*dz);` call (inline sqrtf whose result is unused).
 - `fn_3_1354BC` (2026-12-04): inline `inBox((f32)fabs(d1), (f32)fabs(d2))` gets 5 lines (d1 f4 / d2 f1 right; second fabs coalesces in place instead of f3, frsp targets swapped). f64 locals, param reuse and an `absf` inline are no better. `fn_3_1379A0` has the same fabs/fabs/frsp/frsp shape.
+- `fn_3_135C18` MATCH (2026-12-04): plain nested loops over `g_Minigame.wallBallBeams[4]` (new typed array at 0x1CE8) and `objects[]`; `for (i = 0, objectIdx = 0; ...)` and `j++, objectIdx++` fix init/increment order.
+- `fn_3_135A64` (2026-12-04): implemented in source, 33 register-only lines; see `.agent/attempts/fn_3_135A64.c` for what was tried (inline forms are worse).
