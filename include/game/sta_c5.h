@@ -211,7 +211,7 @@ void fn_3_EEE3C(void);
 void fn_3_EEF24(void);
 void fn_3_EEFA4(void);
 void fn_3_EEFD0(void);
-void fn_3_EEFD4(void);
+void fn_3_EEFD4(s32 idx);
 void fn_3_EF218(void);
 void fn_3_EF21C(StaC5SpotObj* obj);
 void fn_3_EF3D4(UnknownStruct_EF3D4* arg0, u32 index);
