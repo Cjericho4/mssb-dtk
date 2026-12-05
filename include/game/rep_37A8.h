@@ -5,7 +5,7 @@
 #include "game/UnknownHomes_Game.h"
 
 void fn_3_141C44(void);
-void fn_3_141C8C(void);
+void fn_3_141C8C(s32 arg0, s32* stage, s32* coord, s32* map, u8* numTexGens, u8* numStages);
 void fn_3_141F30(void);
 s32 fn_3_142030(s32 x, s32 y, s32 width);
 void fn_3_142088(void);
@@ -39,7 +39,8 @@ void fn_3_146928(void);
 void fn_3_1469CC(void);
 void fn_3_146A90(void);
 void fn_800B993C(void);
-void fn_800B9948(void (*callback)(void));
+/* Owning header (Unknown/gap_800B993C.h) declares the parameter as s32; it stores a TEV stage setup callback. */
+void fn_800B9948(void (*callback)(s32 arg0, s32* stage, s32* coord, s32* map, u8* numTexGens, u8* numStages));
 
 extern u8 lbl_3_bss_B7C1;
 

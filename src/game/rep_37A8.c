@@ -12,6 +12,9 @@
 #include <math.h>
 #include "Dolphin/mtx.h"
 #include "Dolphin/GX/GXTexture.h"
+#include "Dolphin/GX/GXGeometry.h"
+#include "Dolphin/GX/GXTev.h"
+#include "Dolphin/GX/GXTransform.h"
 
 typedef struct {
     u8 _00[0x28];
@@ -95,9 +98,65 @@ void fn_3_141C44(void) {
     }
 }
 
+/* Index of texel (x, y) in a texture stored as 4x4 blocks (GX tile order). */
+static inline s32 texelIndex(s32 x, s32 y, s32 width) {
+    return width * ((y / 4) * 4) + (x / 4) * 4 * 4 + (y % 4) * 4 + x % 4;
+}
+
+/* Non-matching: 13 lines (registers). The target keeps `bss->texData` in r4 for both the first-texel read
+ * (`lbz r30, 0(r4)`) and the fill loop; here the read folds to `lbz 0x40(r31)`. Tried texelIndex(0, 0, w)
+ * offsets, nested inlines, 2-D array views, real statics with pool_data. Note: this header's GX_TG_MTX2X4 is 0. */
+// Per-frame TEV stage setup for the pulsing wall glow: steps the pulse texture every other frame and binds it.
 // .text:0x00141C8C size:0x2A4 mapped:0x80780D20
-void fn_3_141C8C(void) {
-    return;
+void fn_3_141C8C(s32 arg0, s32* stage, s32* coord, s32* map, u8* numTexGens, u8* numStages) {
+    Rep37A8Bss_B7C0* bss = &lbl_3_bss_B7C0;
+    Mtx identity;
+    Mtx scale;
+    Mtx trans;
+    s32 level;
+    s32 i;
+
+    bss->counter += (lbl_80366158.unk28 == 0);
+    if (!(bss->counter & 1)) {
+        u8* tex = bss->texData;
+        level = tex[texelIndex(0, 0, 4) * 4];
+        level += lbl_3_data_266A4 * 2;
+        if (level > 0xFF) {
+            level = 0xFF;
+        } else if (level < 0) {
+            level = 0;
+        }
+        for (i = 0; i < 32; i += 2) {
+            tex[i] = level;
+        }
+        DCFlushRange(bss->texData, 0x40);
+        if (level + lbl_3_data_266A4 * 2 > 0xFF || level + lbl_3_data_266A4 * 2 < 0) {
+            lbl_3_data_266A4 *= -1;
+        }
+    }
+    GXLoadTexObj(&bss->texObj, *map);
+    PSMTXIdentity(identity);
+    PSMTXScale(scale, 0.5f, -0.5f, 0.0f);
+    PSMTXTrans(trans, 0.5f, 0.5f, 1.0f);
+    PSMTXConcat(trans, scale, scale);
+    GXLoadTexMtxImm(identity, *map * 3 + GX_TEXMTX0, GX_MTX3x4);
+    GXLoadTexMtxImm(scale, *map * 3 + GX_PTTEXMTX0, GX_MTX3x4);
+    GXSetTexCoordGen2(*coord, GX_TG_MTX2X4, GX_TG_POS, *map * 3 + GX_TEXMTX0, GX_TRUE, *map * 3 + GX_PTTEXMTX0);
+    GXSetTevOrder(*stage, *coord, *map, GX_COLOR_NULL);
+    GXSetTevColorIn(*stage, GX_CC_ZERO, GX_CC_TEXC, GX_CC_TEXA, GX_CC_CPREV);
+    GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(*stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+    GXSetTevAlphaOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    (*stage)++;
+    (*coord)++;
+    (*map)++;
+    (*numTexGens)++;
+    (*numStages)++;
+    bss->unk_0x01++;
+    if (bss->unk_0x01 >= 6U) {
+        bss->unk_0x01 = 0;
+        fn_800B993C();
+    }
 }
 
 // .text:0x00141F30 size:0x100 mapped:0x80780FC4
@@ -125,10 +184,6 @@ void fn_3_141F30(void) {
     if (level + lbl_3_data_266A4 * 2 > 0xFF || level + lbl_3_data_266A4 * 2 < 0) {
         lbl_3_data_266A4 *= -1;
     }
-}
-
-static inline s32 texelIndex(s32 x, s32 y, s32 width) {
-    return width * ((y / 4) * 4) + (x / 4) * 4 * 4 + (y % 4) * 4 + x % 4;
 }
 
 // Index of texel (x, y) in a texture stored as 4x4 blocks (GX tile order).
