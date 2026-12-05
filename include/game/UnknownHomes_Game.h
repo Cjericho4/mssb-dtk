@@ -2290,10 +2290,7 @@ typedef struct _MiniGameStruct {
     /*0x1CA3*/ u8 _1CA3;
     /*0x1CA4*/ u8 _1CA4;
     /*0x1CA5*/ u8 _1CA5[4];
-    /*0x1CA9*/ u8 _1CA9;
-    /*0x1CAA*/ u8 _1CAA;
-    /*0x1CAB*/ u8 _1CAB;
-    /*0x1CAC*/ u8 _1CAC;
+    /*0x1CA9*/ u8 _1CA9[4];
     /*0x1CAD*/ u8 _1CAD[4];
     /*0x1CB1*/ u8 _1CB1[7];
     /*0x1CB8*/ f32 _1CB8;

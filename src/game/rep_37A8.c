@@ -56,6 +56,9 @@ STATIC_ASSERT(sizeof(WallBallBonusWindow) == 0x6);
 /* Rows 0-3: solo difficulty; row 4: multiplayer. */
 extern WallBallBonusWindow lbl_3_data_21DC8[5][2];
 extern u8 lbl_3_data_21E10[8];
+extern RandomRange_37A8 lbl_3_data_21DC4;
+extern RandomRange_37A8 lbl_3_data_21E04;
+extern f32 lbl_3_data_26698[3];
 extern f32 lbl_3_data_21D1C[4];
 
 static inline void setRandomTarget(MinigameRandomTarget* target, s32 strength) {
@@ -252,9 +255,53 @@ void fn_3_143FAC(s32 arg0) {
     fn_3_1439EC(arg0);
 }
 
+// Counts down a panel item's respawn timer (frames) and, when it expires, places it in a random free wall slot.
 // .text:0x0014402C size:0x210 mapped:0x807830C0
 void fn_3_14402C(s32 idx) {
-    return;
+    s32 freeSlots[4];
+    s32 count;
+    s32 i;
+
+    if (g_Minigame.turnOverStatus != 0) {
+        return;
+    }
+    if (g_Minigame.progressItems[idx].field_0x1C < 0) {
+        g_Minigame.progressItems[idx].field_0x1C = RandomInt_Game_Range(lbl_3_data_21DC4.min, lbl_3_data_21DC4.max);
+        return;
+    }
+    if (g_Minigame._1CA3 != 0) {
+        return;
+    }
+    if (g_Minigame._1CA2 != 0) {
+        return;
+    }
+    g_Minigame.progressItems[idx].field_0x1C--;
+    if (g_Minigame.progressItems[idx].field_0x1C != 0) {
+        return;
+    }
+    for (i = 0, count = 0; i < 4; i++) {
+        if (g_Minigame._1CA9[i] == 0) {
+            freeSlots[count] = i;
+            count++;
+        }
+    }
+    g_Minigame.progressItems[idx].unk_0x2C = freeSlots[fn_3_9EE24(count)];
+    g_Minigame._1CA9[g_Minigame.progressItems[idx].unk_0x2C] = 1;
+    g_Minigame.progressItems[idx].unk_0x2D = lbl_3_data_21E10[g_Minigame.progressItems[idx].unk_0x2C];
+    g_Minigame.progressItems[idx].field_0x1C = lbl_3_data_21E68.unk_0xA;
+    g_Minigame.progressItems[idx].unk_0x18 = 0;
+    g_Minigame.progressItems[idx].field_0x1A = 0;
+    g_Minigame.progressItems[idx].unk_0x1E = 0;
+    g_Minigame.progressItems[idx].field_0x2A = 1;
+    g_Minigame.progressItems[idx].field_0x2B = 0;
+    g_Minigame.progressItems[idx].pos.y = lbl_3_data_21D1C[1];
+    g_Minigame.progressItems[idx].unk_0x22 =
+        lbl_3_data_21E04.min + RandomInt_Game_Range(lbl_3_data_21E04.min, lbl_3_data_21E04.max);
+    g_Minigame.progressItems[idx].unk_0x24 = g_Minigame.progressItems[idx].unk_0x22;
+    g_Minigame.progressItems[idx].unk_0x34 = -1;
+    g_Minigame.progressItems[idx].unk_0x14 = 0.0f;
+    g_Minigame.progressItems[idx].unk_0xC = 0.0f;
+    g_Minigame.progressItems[idx].rotationY = lbl_3_data_26698[idx];
 }
 
 // Opens and closes the timed bonus panel (progress item 1) during its per-difficulty time windows (seconds * 60 frames).
