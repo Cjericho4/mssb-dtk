@@ -1016,14 +1016,49 @@ BOOL fn_3_F3CD0(struct Struct_800339F0_Result* obj) {
 }
 
 // .text:0x000F3EFC size:0x3A4 mapped:0x80732F90
-void fn_3_F3EFC(void) {
-    return;
+extern u32 lbl_3_bss_B560;
+
+/* FAKEMATCH: auto_inline lets fn_3_F42A0 inline fn_3_F3EFC while keeping its out-of-line copy. */
+#pragma auto_inline on
+// Set up the particles that trail a path-walking object: scattered around the path's first control
+// point, sinking slowly, each starting one frame after the previous and living 500 frames in all.
+void fn_3_F3EFC(struct Struct_800339F0_Result* obj) {
+    StaC2Particle* p = (StaC2Particle*)obj->listHead;
+    s32 i;
+
+    obj->field_0x10 = lbl_3_bss_B560;
+    for (i = 0; p != NULL; p = p->next, i++) {
+        p->unk38 = p->unk3C = 10.0f;
+        p->vel.z = 0.0f;
+        p->vel.x = 0.0f;
+        p->vel.y = -0.05f;
+        p->pos.x = lbl_3_bss_B260[0].x + (rand() % 600 - 300) / 100.0;
+        p->pos.y = -16.5 + (rand() % 600 - 300) / 100.0;
+        p->pos.z = lbl_3_bss_B260[0].z + (rand() % 600 - 300) / 100.0;
+        p->unk28 = 25.0 + (rand() % 300 - 150) / 10.0f;
+        p->unk2C = 40.0 + (rand() % 300 - 150) / 10.0f;
+        p->unk48 = p->unk4F = i;
+        p->unk40[0] = p->unk40[1] = p->unk40[2] = 0xFF;
+        p->unk43 = 0;
+        p->unk4A = 500 - p->unk4F;
+        p->unk1C = 0.3 + (rand() % 50) / 100.0f;
+        p->unk20 = 0.0f;
+        p->unk24 = 1 - rand() % 2 * 2;
+        p->unk4D = 0xF;
+        p->unk4E = 0;
+    }
 }
 
 // .text:0x000F42A0 size:0x3CC mapped:0x80733334
+// Start the trail-particle emitter (drawn by fn_3_F3CD0) if a slot is free.
 void fn_3_F42A0(void) {
-    return;
+    struct Struct_800339F0_Result* obj = (struct Struct_800339F0_Result*)fn_80033A24((void (*)(void))fn_3_F3CD0, 0x80, 0, 8, 1, 0);
+
+    if (obj != NULL) {
+        fn_3_F3EFC(obj);
+    }
 }
+#pragma auto_inline reset
 
 // .text:0x000F466C size:0x30 mapped:0x80733700
 // .text:0x000F466C size:0x30 mapped:0x80733700

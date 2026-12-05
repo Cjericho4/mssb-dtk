@@ -292,7 +292,7 @@ void fn_3_F3AE0(StaC5PlacedObj* obj);
 void fn_3_F3BB0(StaC5PlacedObj* obj);
 struct Struct_800339F0_Result;
 BOOL fn_3_F3CD0(struct Struct_800339F0_Result* obj);
-void fn_3_F3EFC(void);
+void fn_3_F3EFC(struct Struct_800339F0_Result* obj);
 void fn_3_F42A0(void);
 void fn_3_F466C(void);
 void fn_3_F469C(void);
