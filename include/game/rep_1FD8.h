@@ -27,7 +27,7 @@ struct DustEmitter;
 void fn_3_C2C80(StaC2Particle* p, struct DustEmitter* emitter);
 void fn_3_C2EDC(StaC2Particle* p);
 BOOL fn_3_C30F0(struct DustEmitter* emitter);
-void fn_3_C366C(void *arg0, u8 arg1);
+void fn_3_C366C(struct DustEmitter* emitter, u8 idx);
 void fn_3_C39C8(void);
 void fn_3_C3A38(CameraView* cam);
 void fn_3_C3C2C(void);

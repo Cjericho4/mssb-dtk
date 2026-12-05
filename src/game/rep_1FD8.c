@@ -231,14 +231,21 @@ void fn_3_C2974(void) {
     lbl_3_bss_9D82 = TRUE;
 }
 
-typedef struct C298CObj {
+/* Dust-emitter view of struct Struct_800339F0_Result (rep_3880.h): this emitter kind keeps its position by value
+ * at 0x18, where the other kinds keep a Vec* (field_0x18) and an owner pointer (field_0x20). */
+typedef struct DustEmitter {
     u8 _pad0[0x8];
-    u32 unk8; /* 0x08 */
-} C298CObj;
+    u32 unk8;                 /* 0x08 */
+    StaC2Particle* particles; /* 0x0C */
+    s32 unk_0x10;             /* 0x10 */
+    u8 _pad14[0x18 - 0x14];
+    Vec origin;               /* 0x18 */
+    u8 unk_0x24;              /* 0x24: emitter number */
+} DustEmitter;
 
 typedef struct C298CScene {
     u8 _pad0[0x14];
-    C298CObj* objs[6]; /* 0x14 */
+    DustEmitter* objs[6]; /* 0x14 */
 } C298CScene;
 
 // .text:0x000C298C size:0x114 mapped:0x80701A20
@@ -256,7 +263,7 @@ void fn_3_C298C(void) {
     }
     for (i = 0; i < 6; i++) {
         if (scene->objs[i] == NULL || scene->objs[i]->unk8 == 0) {
-            scene->objs[i] = (C298CObj*)fn_80033A24((void (*)())fn_3_C30F0, 0x80, 0, 0x15, 1, 0);
+            scene->objs[i] = (DustEmitter*)fn_80033A24((void (*)(void))fn_3_C30F0, 0x80, 0, 0x15, 1, 0);
             if (scene->objs[i] != NULL) {
                 fn_3_C366C(scene->objs[i], i);
             }
@@ -331,15 +338,8 @@ void fn_80033620(void* emitter);
 #pragma auto_inline on /* FAKEMATCH: fn_3_C2C80 and fn_3_C2EDC are emitted and also inlined into fn_3_C30F0 */
 extern const u8 lbl_3_rodata_2028[3]; /* particle base colour (r, g, b) */
 
-/* Dust-emitter view of struct Struct_800339F0_Result (rep_3880.h): this emitter kind keeps its position by value
- * at 0x18, where the other kinds keep a Vec* (field_0x18) and an owner pointer (field_0x20). */
-typedef struct DustEmitter {
-    u8 _pad0[0xC];
-    StaC2Particle* particles; /* 0x0C */
-    s32 unk_0x10;             /* 0x10 */
-    u8 _pad14[0x18 - 0x14];
-    Vec origin;               /* 0x18 */
-} DustEmitter;
+extern const Vec lbl_3_rodata_202C[6]; /* dust emitter positions */
+extern s32 lbl_3_bss_9F0C;
 
 // Spawns a dust particle at the emitter: random horizontal direction, random size and growth, 72 to 95 frames of life.
 void fn_3_C2C80(StaC2Particle* p, DustEmitter* emitter) {
@@ -421,15 +421,45 @@ BOOL fn_3_C30F0(DustEmitter* emitter) {
 #pragma auto_inline reset
 
 // .text:0x000C366C size:0x35C mapped:0x80702700
-void fn_3_C366C(void *arg0, u8 arg1) {
-    return;
+// Sets up dust emitter number idx at its fixed stadium position and spawns its particles 4 frames apart.
+void fn_3_C366C(DustEmitter* emitter, u8 idx) {
+    s16 delay = 0;
+    StaC2Particle* p = emitter->particles;
+    f32 angle;
+
+    emitter->unk_0x10 = lbl_3_bss_9F0C;
+    emitter->origin = lbl_3_rodata_202C[idx];
+    emitter->unk_0x24 = idx;
+    for (; p != NULL; p = p->next) {
+        angle = 0.017453292f * (rand() % 360);
+        p->vel.x = 0.01 * (f32)cos(angle);
+        p->vel.z = 0.01 * (f32)sin(angle);
+        p->vel.y = 0.08f;
+        p->unk48 = delay;
+        p->unk1C = 0.5f;
+        p->unk1C += ((u32)rand() % 2500) / 1000.0;
+        p->unk38 = p->unk1C;
+        p->unk3C = 2.0 * p->unk1C;
+        p->unk20 = (rand() % 101) / 100.0;
+        p->pos.x = emitter->origin.x;
+        p->pos.y = emitter->origin.y;
+        p->pos.z = emitter->origin.z;
+        p->unk40[0] = lbl_3_rodata_2028[0];
+        p->unk40[1] = lbl_3_rodata_2028[1];
+        p->unk40[2] = lbl_3_rodata_2028[2];
+        p->unk43 = p->unk24 = 255.0f;
+        p->unk4F = p->unk4A = rand() % 24 + 72;
+        p->unk4D = 0x1D;
+        p->unk4E = 0;
+        delay += 4;
+    }
 }
 
 // .text:0x000C39C8 size:0x70 mapped:0x80702A5C
 void fn_3_C39C8(void) {
     u32 i = 0;
     do {
-        void *obj = (void *)fn_80033A24((void (*)(void))fn_3_C30F0, 0x80, 0, 0x15, 1, 0);
+        DustEmitter* obj = (DustEmitter*)fn_80033A24((void (*)(void))fn_3_C30F0, 0x80, 0, 0x15, 1, 0);
         if (obj != 0) {
             fn_3_C366C(obj, (u8)i);
         }
