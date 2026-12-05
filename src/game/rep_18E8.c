@@ -101,7 +101,8 @@ static s32 lbl_3_bss_181C;
 static s32 lbl_3_bss_1820;
 static u32 lbl_3_bss_1824;
 static s32 lbl_3_bss_1828[4];
-static s32 lbl_3_bss_1838[8];
+static s32 lbl_3_bss_1838[4];
+static s32 lbl_3_bss_1848[4];
 static s32 lbl_3_bss_1858[42];
 
 /* FAKEMATCH: layout anchor, not a retail function. MWCC places pooled statics in the order the first pooled
@@ -121,6 +122,7 @@ static void bssLayoutAnchor(void) {
     lbl_3_bss_1824 = 0;
     lbl_3_bss_1828[0] = 0;
     lbl_3_bss_1838[0] = 0;
+    lbl_3_bss_1848[0] = 0;
     lbl_3_bss_1858[0] = 0;
 }
 #pragma pool_data reset
