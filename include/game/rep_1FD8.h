@@ -40,7 +40,7 @@ void fn_3_C42A4(s32* count, s32* drawn);
 void fn_3_C444C(void);
 struct Struct_800339F0_Result;
 BOOL fn_3_C4724(struct Struct_800339F0_Result* obj);
-void fn_3_C48D0(void);
+void fn_3_C48D0(struct Struct_800339F0_Result* obj, Vec origin);
 void fn_3_C4B80(void);
 void fn_3_C4CF4(struct Struct_800339F0_Result* obj, u8 id);
 void fn_3_C4F00(void);

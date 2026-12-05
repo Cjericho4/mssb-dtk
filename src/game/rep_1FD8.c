@@ -810,8 +810,32 @@ BOOL fn_3_C4724(struct Struct_800339F0_Result* obj) {
 }
 
 // .text:0x000C48D0 size:0x2B0 mapped:0x80703964
-void fn_3_C48D0(void) {
-    return;
+// Sets up a burst of particles from origin: random direction over the upper hemisphere, released six per frame.
+void fn_3_C48D0(struct Struct_800339F0_Result* obj, Vec origin) {
+    StaC2Particle* p = (StaC2Particle*)obj->listHead;
+    u32 i;
+    f32 pitch;
+    f32 yaw;
+    f32 speed;
+
+    for (i = 0; p != NULL; p = p->next, i++) {
+        p->pos.x = origin.x;
+        p->pos.y = origin.y;
+        p->pos.z = origin.z;
+        pitch = 3.1415927f * (rand() % 181) / 180.0f;
+        yaw = 3.1415927f * (rand() % 360) / 180.0f;
+        speed = 0.5f - (rand() % 3) / 10.0f;
+        p->vel.x = speed * cos(pitch) * cos(yaw);
+        p->vel.y = -speed * sin(pitch);
+        p->vel.z = speed * sin(pitch) * cos(yaw);
+        p->unk3C = 4.4f;
+        p->unk38 = 4.4f;
+        p->unk48 = i / 6;
+        p->unk4D = 0x1B;
+        p->unk4E = 0;
+        p->unk40[0] = p->unk40[1] = p->unk40[2] = p->unk43 = 0xFF;
+        p->unk4A = 1;
+    }
 }
 
 // .text:0x000C4B80 size:0x174 mapped:0x80703C14
