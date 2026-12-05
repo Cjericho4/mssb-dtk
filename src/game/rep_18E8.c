@@ -442,7 +442,6 @@ void fn_3_A4158(s32 runnerIdx) {
     }
 }
 
-// .text:0x000A41E8 size:0x4B8 mapped:0x806E327C
 // Estimates the frames a throw from the ball holder needs to reach (x, z), from his arm strength and the distance.
 static inline s32 estimateThrowFrames(f32 x, f32 z) {
     Fielder* fielder = &g_Fielders[g_Ball.fielderWBallIndex];
@@ -500,6 +499,7 @@ static inline BOOL cutoffThrowReady(void) {
     return TRUE;
 }
 
+// .text:0x000A41E8 size:0x4B8 mapped:0x806E327C
 // Chooses between throwing to `base` (unkCC) and running the ball there (unkC4); base 5 is the cut-off relay.
 void fn_3_A41E8(s32 base) {
     s32 holderIdx;

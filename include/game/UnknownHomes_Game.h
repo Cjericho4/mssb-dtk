@@ -652,7 +652,8 @@ typedef struct FieldingLogic {
     /* 0x11A */ u8 _pad11A;
     /* 0x11B */ u8 unk11B;
     /* 0x11C */ u8 unk11C;
-    /* 0x11D */ u8 _pad11D[0x123 - 0x11D];
+    /* 0x11D */ u8 unk_0x11D;
+    /* 0x11E */ u8 _pad11E[0x123 - 0x11E];
     /* 0x123 */ u8 unk123;
     /* 0x124 */ u8 unk_0x124; /* frame countdown (fn_3_57144) */
     /* 0x125 */ s8 unk125;
