@@ -443,6 +443,44 @@ void fn_3_A4158(s32 runnerIdx) {
 }
 
 // .text:0x000A41E8 size:0x4B8 mapped:0x806E327C
+// Estimates the frames a throw from the ball holder needs to reach (x, z), from his arm strength and the distance.
+static inline s32 estimateThrowFrames(f32 x, f32 z) {
+    Fielder* fielder = &g_Fielders[g_Ball.fielderWBallIndex];
+    f32 speed;
+    f32 denominator;
+    f32 distance;
+    s32 frames;
+    f32 xSquared;
+    f32 zSquared;
+    f32 dz; /* FAKEMATCH: dz declared before dx swaps their float registers */
+    f32 dx;
+    f32 targetX = x; /* FAKEMATCH: the copies give x, z and speed the retail registers where this is inlined */
+    f32 targetZ = z;
+
+    speed = (f32)fielder->unk1CD / 200.0f;
+    dx = targetX - fielder->pos[0];
+    dz = targetZ - fielder->pos[2];
+    xSquared = dx * dx;
+    zSquared = dz * dz;
+    distance = dolsqrtf2(xSquared + zSquared);
+    denominator = NONZERO_F32(speed);
+    if (distance > 60.0f) {
+        frames = (s32)(1.15f * distance / denominator);
+    } else if (distance > 30.0f) {
+        frames = (s32)(distance / denominator);
+    } else {
+        frames = (s32)(0.8f * distance / denominator);
+    }
+    if (distance > 80.0f) {
+        frames = (s32)scaleValue(frames, 1.3f);
+        frames += 30;
+    } else if (distance > 70.0f) {
+        frames = (s32)scaleValue(frames, 1.15f);
+        frames += 30;
+    }
+    return frames;
+}
+
 /* FAKEMATCH: copy of fn_3_AABF8 (defined later, so auto_inline cannot reach it). The inlined copy needs the last
  * test as an early return; fn_3_AABF8 itself only matches with `return !(...)`. */
 static inline BOOL cutoffThrowReady(void) {
@@ -463,7 +501,6 @@ static inline BOOL cutoffThrowReady(void) {
 }
 
 // Chooses between throwing to `base` (unkCC) and running the ball there (unkC4); base 5 is the cut-off relay.
-#pragma auto_inline on
 void fn_3_A41E8(s32 base) {
     s32 holderIdx;
     s32 coverer;
@@ -492,7 +529,7 @@ void fn_3_A41E8(s32 base) {
         g_FieldingLogic.unkC4 = -1;
         return;
     }
-    throwFrames = holder->unk_0x192 + fn_3_A6ABC(lbl_3_data_4444[base].x, lbl_3_data_4444[base].z);
+    throwFrames = holder->unk_0x192 + estimateThrowFrames(lbl_3_data_4444[base].x, lbl_3_data_4444[base].z);
     dist = g_Ball.ballDistanceFromBase[base];
     runFrames = fn_3_52560(g_Ball.fielderWBallIndex, lbl_3_data_4444[base].x, lbl_3_data_4444[base].z);
     if (coverer == g_Ball.fielderWBallIndex || coverer == -1 || dist < 3.0f) {
@@ -514,7 +551,6 @@ void fn_3_A41E8(s32 base) {
     g_FieldingLogic.unkCC = -1;
     g_FieldingLogic.unkC4 = base;
 }
-#pragma auto_inline reset
 
 // .text:0x000A46A0 size:0x370 mapped:0x806E3734
 s32 fn_3_A46A0(s32 idx) {
@@ -588,9 +624,8 @@ s32 fn_3_A6810(f32 x0, f32 z0, f32 x1, f32 z1) {
 }
 
 // .text:0x000A6ABC size:0x28C mapped:0x806E5B50
-/* FAKEMATCH: auto_inline lets later functions (fn_3_A85C8) inline this out-of-line function, as retail does. */
-#pragma auto_inline on
-// Estimates the frames a throw from the ball holder needs to reach (x, z), from his arm strength and the distance.
+/* FAKEMATCH: out-of-line twin of estimateThrowFrames; a one-line wrapper around the inline does not match. */
+// Estimates the frames a throw from the ball holder needs to reach (x, z).
 s32 fn_3_A6ABC(f32 x, f32 z) {
     Fielder* fielder = &g_Fielders[g_Ball.fielderWBallIndex];
     f32 speed;
@@ -627,7 +662,6 @@ s32 fn_3_A6ABC(f32 x, f32 z) {
     }
     return frames;
 }
-#pragma auto_inline reset
 
 // .text:0x000A6D48 size:0x150 mapped:0x806E5DDC
 void fn_3_A6D48(void) {
@@ -950,7 +984,6 @@ forced:
 
 // .text:0x000A85C8 size:0x40C mapped:0x806E765C
 // Picks the ball holder's throw-urgency level (unk106) from the distance to the play and the runner's time to base.
-#pragma auto_inline on
 void fn_3_A85C8(f32 dist) {
     s32 runnerIndex;
     s32 frames;
@@ -973,7 +1006,7 @@ void fn_3_A85C8(f32 dist) {
             g_FieldingLogic.unk106 = 5;
         }
     } else {
-        margin = fn_3_A6ABC(g_Ball.throwDestination.x, g_Ball.throwDestination.z) + 20 - frames;
+        margin = estimateThrowFrames(g_Ball.throwDestination.x, g_Ball.throwDestination.z) + 20 - frames;
         if ((g_Strikes.outs >= 2 || count == 1) && margin < -30 && g_Ball.numberOfThrowsDuringPlay <= 1) {
             g_FieldingLogic.unk106 = 4;
             if (dist > 30.0f) {
@@ -985,7 +1018,6 @@ void fn_3_A85C8(f32 dist) {
         }
     }
 }
-#pragma auto_inline reset
 
 // .text:0x000A89D4 size:0x980 mapped:0x806E7A68
 void fn_3_A89D4(void) {
@@ -1214,7 +1246,6 @@ BOOL fn_3_AABF8(void) {
 
 // .text:0x000AAC84 size:0x36C mapped:0x806E9D18
 // Aims a throw at the fielder covering the cut-off slot (unkD0[4]), or at the fixed spot when nobody covers it.
-#pragma auto_inline on
 void fn_3_AAC84(f32* x, f32* z) {
     s32 target = g_FieldingLogic.unkD0[4];
 
@@ -1226,7 +1257,7 @@ void fn_3_AAC84(f32* x, f32* z) {
     } else {
         s32 frames;
 
-        frames = fn_3_A6ABC(g_Fielders[target].pos[0], g_Fielders[target].pos[2]);
+        frames = estimateThrowFrames(g_Fielders[target].pos[0], g_Fielders[target].pos[2]);
         frames -= 10;
         if (g_Fielders[target].unk17E < frames) {
             *x = g_Fielders[target].prevPos[0];
@@ -1238,11 +1269,9 @@ void fn_3_AAC84(f32* x, f32* z) {
         g_Ball.fielderBeingThrownTo = target;
     }
 }
-#pragma auto_inline reset
 
 // .text:0x000AAFF0 size:0x564 mapped:0x806EA084
 // Aims a throw at the covering fielder (unkBE): at his destination if he arrives before the ball, else led along his run.
-#pragma auto_inline on
 void fn_3_AAFF0(f32* x, f32* z) {
     Fielder* fielder = &g_Fielders[g_FieldingLogic.unkBE];
     s32 frames;
@@ -1251,7 +1280,7 @@ void fn_3_AAFF0(f32* x, f32* z) {
     f32 len;
     f32 speed;
 
-    frames = fn_3_A6ABC(fielder->pos[0], fielder->pos[2]);
+    frames = estimateThrowFrames(fielder->pos[0], fielder->pos[2]);
     if (fielder->unk17E < frames - 5) {
         *x = fielder->prevPos[0];
         *z = fielder->prevPos[2];
@@ -1272,7 +1301,6 @@ void fn_3_AAFF0(f32* x, f32* z) {
     }
     g_Ball.fielderBeingThrownTo = g_FieldingLogic.unkBE;
 }
-#pragma auto_inline reset
 
 // .text:0x000AB554 size:0x5C mapped:0x806EA5E8
 void fn_3_AB554(void) {
