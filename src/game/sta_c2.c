@@ -203,6 +203,8 @@ void fn_3_CBF80(StaC2ChainObj* obj) {
 }
 
 // .text:0x000CC1D4 size:0x180 mapped:0x8070B268
+/* FAKEMATCH: auto_inline from here to fn_3_CC81C, which contains inlined copies of this function and fn_3_CC5C4. */
+#pragma auto_inline on
 void fn_3_CC1D4(void) {
     Mtx m;
     Vec v;
@@ -322,10 +324,35 @@ void fn_3_CC5C4(StaC2ChainObj* obj) {
     fn_3_CBF80(obj);
 }
 
-// .text:0x000CC81C size:0x408 mapped:0x8070B8B0
-void fn_3_CC81C(void) {
-    return;
+/* Starts the four particle emitter tasks. fn_3_CE8E4 is this function; fn_3_CC81C, defined before it, has a copy. */
+static inline void staC2StartEmitters(void) {
+    u32 i = 0;
+    do {
+        StaC2CDB48Src* obj = (StaC2CDB48Src*)fn_80033A24(fn_3_CDFA4, 0x80, 0, 0x15, 1, 0);
+        if (obj != 0) {
+            fn_3_CE56C(obj, (u8)i);
+        }
+        i++;
+    } while (i < 4);
 }
+
+// .text:0x000CC81C size:0x408 mapped:0x8070B8B0
+// Minigame replay setup: restores the first chained object from the recorded state, places the trio and starts the four emitters.
+void fn_3_CC81C(void) {
+    StaC2ChainObj* obj;
+    u32 i;
+
+    for (i = 0; i < lbl_3_common_bss_350E4[0].memcpyCount; i++) {
+        obj = (StaC2ChainObj*)&lbl_3_common_bss_350E4[0].src[i]; /* the chain view of the same object */
+        if (lbl_3_common_bss_350E4[0].src[i].unk9D == 0) {
+            fn_3_CC5C4(obj);
+            break;
+        }
+    }
+    fn_3_CC1D4();
+    staC2StartEmitters();
+}
+#pragma auto_inline reset
 
 // .text:0x000CCC24 size:0xD34 mapped:0x8070BCB8
 void fn_3_CCC24(void) {
@@ -487,14 +514,7 @@ void fn_3_CE56C(StaC2CDB48Src* em, u8 idx) {
 
 // .text:0x000CE8E4 size:0x70 mapped:0x8070D978
 void fn_3_CE8E4(void) {
-    u32 i = 0;
-    do {
-        StaC2CDB48Src* obj = (StaC2CDB48Src*)fn_80033A24(fn_3_CDFA4, 0x80, 0, 0x15, 1, 0);
-        if (obj != 0) {
-            fn_3_CE56C(obj, (u8)i);
-        }
-        i++;
-    } while (i < 4);
+    staC2StartEmitters();
 }
 
 // .text:0x000CE954 size:0x268 mapped:0x8070D9E8
