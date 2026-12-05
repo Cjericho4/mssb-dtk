@@ -29,7 +29,13 @@ void fn_3_133320(void);
 void fn_3_13334C(void);
 BOOL fn_3_1344BC(s32 a, s32 b);
 s16 fn_3_1345AC(s16 a, s16 b, s32 idx);
-void fn_3_134658(void);
+/* One other player as a steal target for the CPU: sorted by distance, then by points. */
+typedef struct Rep3520StealCandidate {
+    /* 0x00 */ f32 distSq;
+    /* 0x04 */ s16 points;
+    /* 0x06 */ u8 player;
+} Rep3520StealCandidate; // size 0x8
+void fn_3_134658(u32 self, f32* outX, f32* outZ, s32* outQuadrant);
 s32 fn_3_134908(UnknownObj_134908* a, UnknownObj_134908* b);
 s32 fn_3_134918(f32* a, f32* b);
 void fn_3_13493C(void);

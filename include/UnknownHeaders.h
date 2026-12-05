@@ -1369,9 +1369,13 @@ extern void fn_800ACFB0(void*);
 extern void fn_80035CA4(s32 arg);
 extern void fn_800BCDBC(void* ptr);
 typedef struct {
-    u8 _00[6];
-    s16 coinLifetime;
-    u8 _08[6];
+    s16 spawnDelayMin;  /* 0x00 frames */
+    s16 spawnDelayMax;  /* 0x02 frames */
+    s16 coinsPerSpawn;  /* 0x04 */
+    s16 coinLifetime;   /* 0x06 */
+    s16 spawnAngleSpread; /* 0x08 */
+    s16 unk_0x0A;
+    s16 bonusEvery;     /* 0x0C a bonus burst replaces every Nth spawn */
     s16 unkE;
 } Data21A04; // size: 0x10
 extern Data21A04 lbl_3_data_21A04;
@@ -1385,7 +1389,14 @@ typedef struct CameraView {
 CameraView* fn_80052734(s32 viewIdx);
 /* Wall Ball minigame tuning parameters. */
 typedef struct {
-    u8 _00[0x2C];
+    f32 coinLiftMin;       /* 0x00 */
+    f32 coinLiftMax;       /* 0x04 */
+    f32 coinSpeedMin;      /* 0x08 */
+    f32 coinSpeedMax;      /* 0x0C */
+    f32 coinSpeedJitter;   /* 0x10 */
+    f32 bonusLiftMin;      /* 0x14 */
+    f32 bonusLiftMax;      /* 0x18 */
+    u8 _1C[0x2C - 0x1C];
     f32 coinGravity; /* 0x2C */
     u8 _30[0x38 - 0x30];
     f32 unk38;       /* 0x38 */
