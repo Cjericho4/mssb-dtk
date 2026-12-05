@@ -6,8 +6,15 @@
 #include "stl/mem.h"
 #include "game/rep_1838.h"
 #include "game/m_sound.h"
+#include "game/rep_3310.h"
+#include "game/rep_3880.h"
 #include "musyx/musyx.h"
+#include <math.h>
+#include "Dolphin/mtx.h"
 #include "Dolphin/GX/GXTexture.h"
+#include "Dolphin/GX/GXGeometry.h"
+#include "Dolphin/GX/GXTev.h"
+#include "Dolphin/GX/GXTransform.h"
 
 typedef struct {
     u8 _00[0x28];
@@ -43,6 +50,8 @@ typedef struct WallBallCountdown {
     u8 _padC[0x14];
     s16 unk_0x20; // 0x20
     s16 countdown; // 0x22
+    u8 _pad24[0x6];
+    s16 unk_0x2A; // 0x2A
 } WallBallCountdown;
 extern WallBallCountdown lbl_3_data_21E68;
 extern f32 lbl_3_data_21D2C[2];
@@ -59,6 +68,8 @@ extern u8 lbl_3_data_21E10[8];
 extern RandomRange_37A8 lbl_3_data_21DC4;
 extern RandomRange_37A8 lbl_3_data_21E04;
 extern f32 lbl_3_data_26698[3];
+extern VecXYZ lbl_3_data_21B94[4];
+extern s16 lbl_3_data_7F10[];
 extern f32 lbl_3_data_21D1C[4];
 
 static inline void setRandomTarget(MinigameRandomTarget* target, s32 strength) {
@@ -87,9 +98,65 @@ void fn_3_141C44(void) {
     }
 }
 
+/* Index of texel (x, y) in a texture stored as 4x4 blocks (GX tile order). */
+static inline s32 texelIndex(s32 x, s32 y, s32 width) {
+    return width * ((y / 4) * 4) + (x / 4) * 4 * 4 + (y % 4) * 4 + x % 4;
+}
+
+/* Non-matching: 13 lines (registers). The target keeps `bss->texData` in r4 for both the first-texel read
+ * (`lbz r30, 0(r4)`) and the fill loop; here the read folds to `lbz 0x40(r31)`. Tried texelIndex(0, 0, w)
+ * offsets, nested inlines, 2-D array views, real statics with pool_data. Note: this header's GX_TG_MTX2X4 is 0. */
+// Per-frame TEV stage setup for the pulsing wall glow: steps the pulse texture every other frame and binds it.
 // .text:0x00141C8C size:0x2A4 mapped:0x80780D20
-void fn_3_141C8C(void) {
-    return;
+void fn_3_141C8C(s32 arg0, s32* stage, s32* coord, s32* map, u8* numTexGens, u8* numStages) {
+    Rep37A8Bss_B7C0* bss = &lbl_3_bss_B7C0;
+    Mtx identity;
+    Mtx scale;
+    Mtx trans;
+    s32 level;
+    s32 i;
+
+    bss->counter += (lbl_80366158.unk28 == 0);
+    if (!(bss->counter & 1)) {
+        u8* tex = bss->texData;
+        level = tex[texelIndex(0, 0, 4) * 4];
+        level += lbl_3_data_266A4 * 2;
+        if (level > 0xFF) {
+            level = 0xFF;
+        } else if (level < 0) {
+            level = 0;
+        }
+        for (i = 0; i < 32; i += 2) {
+            tex[i] = level;
+        }
+        DCFlushRange(bss->texData, 0x40);
+        if (level + lbl_3_data_266A4 * 2 > 0xFF || level + lbl_3_data_266A4 * 2 < 0) {
+            lbl_3_data_266A4 *= -1;
+        }
+    }
+    GXLoadTexObj(&bss->texObj, *map);
+    PSMTXIdentity(identity);
+    PSMTXScale(scale, 0.5f, -0.5f, 0.0f);
+    PSMTXTrans(trans, 0.5f, 0.5f, 1.0f);
+    PSMTXConcat(trans, scale, scale);
+    GXLoadTexMtxImm(identity, *map * 3 + GX_TEXMTX0, GX_MTX3x4);
+    GXLoadTexMtxImm(scale, *map * 3 + GX_PTTEXMTX0, GX_MTX3x4);
+    GXSetTexCoordGen2(*coord, GX_TG_MTX2X4, GX_TG_POS, *map * 3 + GX_TEXMTX0, GX_TRUE, *map * 3 + GX_PTTEXMTX0);
+    GXSetTevOrder(*stage, *coord, *map, GX_COLOR_NULL);
+    GXSetTevColorIn(*stage, GX_CC_ZERO, GX_CC_TEXC, GX_CC_TEXA, GX_CC_CPREV);
+    GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(*stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+    GXSetTevAlphaOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    (*stage)++;
+    (*coord)++;
+    (*map)++;
+    (*numTexGens)++;
+    (*numStages)++;
+    bss->unk_0x01++;
+    if (bss->unk_0x01 >= 6U) {
+        bss->unk_0x01 = 0;
+        fn_800B993C();
+    }
 }
 
 // .text:0x00141F30 size:0x100 mapped:0x80780FC4
@@ -117,10 +184,6 @@ void fn_3_141F30(void) {
     if (level + lbl_3_data_266A4 * 2 > 0xFF || level + lbl_3_data_266A4 * 2 < 0) {
         lbl_3_data_266A4 *= -1;
     }
-}
-
-static inline s32 texelIndex(s32 x, s32 y, s32 width) {
-    return width * ((y / 4) * 4) + (x / 4) * 4 * 4 + (y % 4) * 4 + x % 4;
 }
 
 // Index of texel (x, y) in a texture stored as 4x4 blocks (GX tile order).
@@ -208,9 +271,45 @@ void fn_3_142DB4(void) {
     return;
 }
 
+static inline f32 charHeight(s32 charID) {
+    return 0.01f * (lbl_3_data_7F10[charID] * charSizeMultipliers[charID][0]);
+}
+
+/* Non-matching: 21 lines (schedule only). Same instructions; the target loads obj->pos.y and the
+ * int-to-float bias earlier. Needs the height product in an inline (no fmadds) and `dy += height`.
+ * Statement orders, result locals and helper shapes brute-forced without change. */
+// Launches a free minigame object from spawn point `index` toward the player's target, reaching it in unk_0x2A frames.
 // .text:0x001430D0 size:0x288 mapped:0x80782164
-void fn_3_1430D0(void) {
-    return;
+void fn_3_1430D0(s32 index, s32 player) {
+    MinigameObject* obj;
+    s32 i;
+    f32 height;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+
+    for (i = 0; i < 40; i++) {
+        if (g_Minigame.objects[i].active == 0) {
+            break;
+        }
+    }
+    if (i < 40) {
+        obj = &g_Minigame.objects[i];
+        fn_3_118358(index, (Vec*)&obj->pos);
+        dy = lbl_3_data_21B94[g_Minigame._1CAD[player]].y - obj->pos.y;
+        dz = lbl_3_data_21B94[g_Minigame._1CAD[player]].z - obj->pos.z;
+        height = charHeight(g_Fielders[g_Minigame.minigameFielderIndex[player]].unk_0x17A);
+        height = lbl_3_data_21D2C[1] + height;
+        dy += height;
+        dx = lbl_3_data_21B94[g_Minigame._1CAD[player]].x - obj->pos.x;
+        obj->rot.x = dx / lbl_3_data_21E68.unk_0x2A;
+        obj->rot.y = dy / lbl_3_data_21E68.unk_0x2A;
+        obj->rot.z = dz / lbl_3_data_21E68.unk_0x2A;
+        obj->active = 1;
+        obj->unk_0x20 = 0;
+        obj->_1C = player;
+        fn_3_15730C(i, obj->pos.x, -obj->pos.y, obj->pos.z);
+    }
 }
 
 // .text:0x00143358 size:0x3BC mapped:0x807823EC
@@ -231,9 +330,71 @@ void fn_3_143714(void) {
     } while (i < 40);
 }
 
+/* Extends an acos angle (0..pi) to 0..2pi using the sign of x.
+ * FAKEMATCH: kept as an inline; written in place the angle and x swap float registers. */
+static inline f32 fullCircleAngle(f32 angle, f32 x) {
+    if (x < 0.0f) {
+        angle = 6.283185258507729 - angle;
+    }
+    return angle;
+}
+
+// Picks the fielder a panel item targets (random among free ones unless forced) and turns the item to face them.
 // .text:0x00143770 size:0x27C mapped:0x80782804
-void fn_3_143770(void) {
-    return;
+s32 fn_3_143770(MinigameProgressItem* item) {
+    s32 freeSlots[4];
+    s32 anySlots[4];
+    Vec toFielder;
+    Vec forward = { 0.0f, 0.0f, -1.0f };
+    s32 freeCount;
+    s32 anyCount;
+    s32* slots;
+    s32* count;
+    s32 i;
+    f32 angle;
+
+    if (item->unk_0x2E == 0) {
+        for (i = 0; i < 4; i++) {
+            freeSlots[i] = -1;
+        }
+        freeCount = 0;
+        anyCount = 0;
+        for (i = 0; i < 4; i++) {
+            if (g_Minigame._1C9A[i] == 0) {
+                if (g_Minigame._1C9E[i] == 0) {
+                    freeSlots[freeCount] = i;
+                    freeCount++;
+                }
+                anySlots[i] = i;
+                anyCount++;
+            }
+        }
+        if (freeCount == 0) {
+            if (anyCount == 0) {
+                for (anyCount = 0; anyCount < 4; anyCount++) {
+                    anySlots[anyCount] = anyCount;
+                }
+            }
+            slots = anySlots;
+            count = &anyCount;
+        } else {
+            slots = freeSlots;
+            count = &freeCount;
+        }
+        item->unk_0x35 = slots[fn_3_9EE24(*count)];
+        item->unk_0x34 = g_Minigame.minigameFielderIndex[item->unk_0x35];
+        g_Minigame._1C9E[item->unk_0x35] = 1;
+    } else {
+        item->unk_0x34 = g_Minigame.minigameFielderIndex[item->unk_0x2F[0]];
+    }
+    PSVECSubtract((Vec*)g_Fielders[item->unk_0x34].pos, (Vec*)&item->pos, &toFielder);
+    toFielder.y = 0.0f;
+    if (PSVECMag(&toFielder)) {
+        PSVECNormalize(&toFielder, &toFielder);
+    }
+    angle = acos(PSVECDotProduct(&toFielder, &forward));
+    item->rotationY = -fullCircleAngle(angle, toFielder.x);
+    return TRUE;
 }
 
 // .text:0x001439EC size:0x5C0 mapped:0x80782A80
