@@ -776,6 +776,7 @@ extern RepC42A4Entry lbl_3_data_17704[10];
 extern RepC42A4Entry lbl_3_data_17514[10];
 extern u8 lbl_3_bss_9DE0;
 
+#pragma auto_inline on /* FAKEMATCH: emitted and also inlined into fn_3_C82B4 */
 // Queues the draw batches of the five groups of lbl_3_data_17704 objects, each drawn in place and again with its y translation scaled by -100.
 void fn_3_C42A4(s32* count, s32* drawn) {
     Mtx m;
@@ -808,6 +809,7 @@ void fn_3_C42A4(s32* count, s32* drawn) {
         }
     }
 }
+#pragma auto_inline reset
 
 typedef struct C5CE0Arg {
     u8 _pad0[0x9C];
@@ -1461,6 +1463,7 @@ void fn_3_C7A0C(void) {
 // .text:0x000C805C size:0x1E0 mapped:0x807070F0
 extern u8 lbl_3_bss_9DE4;
 
+#pragma auto_inline on /* FAKEMATCH: emitted and also inlined into fn_3_C82B4 */
 // Queues the draw batches of the five groups of lbl_3_data_17514 objects, each drawn at its own pose and again at its table x and z, 5 units below ground.
 void fn_3_C805C(s32* count, s32* drawn) {
     ControlExt control;
@@ -1496,6 +1499,7 @@ void fn_3_C805C(s32* count, s32* drawn) {
         }
     }
 }
+#pragma auto_inline reset
 
 // .text:0x000C823C size:0x78 mapped:0x807072D0
 struct StadiumModel* fn_3_C823C(s32 arg0, Mtx m) {
@@ -1510,8 +1514,26 @@ struct StadiumModel* fn_3_C823C(s32 arg0, Mtx m) {
 }
 
 // .text:0x000C82B4 size:0x39C mapped:0x80707348
+// Allocates (once) and clears the stadium draw-batch tables, then queues the lbl_3_data_17514 and lbl_3_data_17704 objects.
 void fn_3_C82B4(void) {
-    return;
+    UnknownStruct_350E4* p = lbl_3_common_bss_350E4;
+    u32 n = p->memcpyCount;
+    u32 size = n * sizeof(u32) + n * sizeof(u16) + n * sizeof(u32) + n * sizeof(VecXYZ) * 2;
+    s32 count;
+    s32 drawn;
+
+    if (p->unk48 == NULL) {
+        p->unk48 = _OSAllocFromHeap(4, size);
+        lbl_3_common_bss_350E4[0].unk3C = (u32*)&p->unk48[p->memcpyCount * 2];
+        lbl_3_common_bss_350E4[0].unk44 = lbl_3_common_bss_350E4[0].unk3C + p->memcpyCount;
+        lbl_3_common_bss_350E4[0].unk40 = (u16*)(lbl_3_common_bss_350E4[0].unk44 + p->memcpyCount);
+    }
+    memset(p->unk48, 0, size);
+    count = 0;
+    drawn = 0;
+    fn_3_C805C(&count, &drawn);
+    fn_3_C42A4(&count, &drawn);
+    lbl_3_common_bss_350E4[0].unk64 = count;
 }
 
 // .text:0x000C8650 size:0xD2C mapped:0x807076E4
