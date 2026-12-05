@@ -131,7 +131,7 @@ void fn_3_13A0AC(void);
 void fn_3_13A724(void);
 void fn_3_13A89C(void);
 void fn_3_13AA78(void);
-void fn_3_13ACB4(void);
+void fn_3_13ACB4(WallBallMovingWall* wall);
 void fn_3_13ADC0(VecXYZ* dst, VecXYZ* a, VecXYZ* b);
 void fn_3_13AE1C(void);
 void fn_3_13AFE4(void);
