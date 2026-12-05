@@ -624,8 +624,57 @@ void fn_3_F2448(void) {
 }
 
 // .text:0x000F2724 size:0x214 mapped:0x807317B8
-void fn_3_F2724(void) {
-    return;
+/* FAKEMATCH: fabs has to be an inline function (not the math.h macro) for the register order. */
+static inline f64 fabsInline(f64 x) {
+    return __fabs(x);
+}
+
+// Play one of the stadium's sound effects with its per-stadium volume and pan.
+static inline void playStadiumSound(s32 sound) {
+    u32 stadium = g_d_GameSettings.StadiumID;
+    u8 vol, pan;
+    SND_VOICEID voice;
+
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        vol = lbl_3_data_84B8[0][sound].vol;
+    } else {
+        vol = lbl_3_data_8404[stadium][sound].vol;
+    }
+    voice = sndFXStartEx(lbl_3_data_81DC[stadium] + sound, vol, 0x3F, 0);
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        pan = lbl_3_data_84B8[0][sound].pan;
+    } else {
+        pan = lbl_3_data_8404[stadium][sound].pan;
+    }
+    sndFXCtrl(voice, 0x5B, pan);
+}
+
+// Flag another placed object as hit (state 5, with sound) when it lies inside this object's
+// 6-by-3.5 box, measured in this object's rotated frame (rotY in degrees).
+void fn_3_F2724(StaC5PlacedObj* obj, StaC5PlacedObj* other) {
+    Vec diff;
+    f32 localX;
+    f32 localZ;
+    f32 cosX;
+    f32 sinX;
+    f32 sinZ;
+    f32 cosZ;
+
+    /* The original evaluates an unused sin/cos pair first. */
+    sin(-(0.017453292f * obj->rotY));
+    cos(-(0.017453292f * obj->rotY));
+    PSVECSubtract((Vec*)&other->pos, (Vec*)&obj->pos, &diff);
+    diff.y = 0.0f;
+    cosX = cos(-(0.017453292f * obj->rotY));
+    sinX = sin(-(0.017453292f * obj->rotY));
+    sinZ = sin(-(0.017453292f * obj->rotY));
+    cosZ = cos(-(0.017453292f * obj->rotY));
+    localX = fabsInline(diff.x * cosX + diff.z * sinX);
+    localZ = fabsInline(diff.x * -sinZ + diff.z * cosZ);
+    if (localX <= 3.0 && localZ <= 1.75) {
+        other->unkC6 = 5;
+        playStadiumSound(11);
+    }
 }
 
 // .text:0x000F2938 size:0x6C4 mapped:0x807319CC
@@ -636,11 +685,6 @@ void fn_3_F2938(void) {
 // .text:0x000F2FFC size:0x1E4 mapped:0x80732090
 /* Control points of the degree-6 Bezier path walked by a placed object (see fn_3_F38D4). */
 extern Vec lbl_3_bss_B260[7];
-
-/* FAKEMATCH: fabs has to be an inline function (not the math.h macro) for the register order. */
-static inline f64 fabsInline(f64 x) {
-    return __fabs(x);
-}
 
 static inline f64 signOf(f32 value) {
     return value / fabsInline(value);
