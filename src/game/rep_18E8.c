@@ -86,14 +86,44 @@ BOOL fn_3_A1DA0(void) {
 
 typedef struct {
     s32 runnerIndex[4]; /* 0x00 */
-    u8 _pad10[0x4];
 } Bss1808;
-extern Bss1808 lbl_3_bss_1808;
-extern s32 lbl_3_bss_1858[];
-extern u32 lbl_3_bss_1800;
-extern s32 lbl_3_bss_181C;
-extern s32 lbl_3_bss_1820;
-extern u32 lbl_3_bss_1824;
+
+/* The unit's file statics, in .bss order (0x17F8..0x1900). Functions that touch three or more of them address
+ * them from one base register and reach the arrays through `addi rN, base, off`: MWCC's data pooling, enabled
+ * per function with `#pragma pool_data on` / `reset`. An overlay struct folds the array offsets instead. */
+static u8 lbl_3_bss_17F8[4];
+static u8 lbl_3_bss_17FC[4];
+static u32 lbl_3_bss_1800;
+static u32 lbl_3_bss_1804;
+static Bss1808 lbl_3_bss_1808;
+static s32 lbl_3_bss_1818;
+static s32 lbl_3_bss_181C;
+static s32 lbl_3_bss_1820;
+static u32 lbl_3_bss_1824;
+static s32 lbl_3_bss_1828[4];
+static s32 lbl_3_bss_1838[8];
+static s32 lbl_3_bss_1858[42];
+
+/* FAKEMATCH: layout anchor, not a retail function. MWCC places pooled statics in the order the first pooled
+ * function of the file uses them, so this touches each one in .bss order before any real pooled function.
+ * Delete it once fn_3_A009C (the file's first function) is matched with pooling on, and before this unit is linked. */
+#pragma pool_data on
+static void bssLayoutAnchor(void);
+static void bssLayoutAnchor(void) {
+    lbl_3_bss_17F8[0] = 0;
+    lbl_3_bss_17FC[0] = 0;
+    lbl_3_bss_1800 = 0;
+    lbl_3_bss_1804 = 0;
+    lbl_3_bss_1808.runnerIndex[0] = 0;
+    lbl_3_bss_1818 = 0;
+    lbl_3_bss_181C = 0;
+    lbl_3_bss_1820 = 0;
+    lbl_3_bss_1824 = 0;
+    lbl_3_bss_1828[0] = 0;
+    lbl_3_bss_1838[0] = 0;
+    lbl_3_bss_1858[0] = 0;
+}
+#pragma pool_data reset
 
 // .text:0x000A1F3C size:0x10C mapped:0x806E0FD0
 s32 fn_3_A1F3C(void) {
@@ -316,14 +346,50 @@ void fn_3_A2FD8(void) {
 }
 
 // .text:0x000A31E8 size:0xD0 mapped:0x806E227C
-void fn_3_A31E8(void) {
-    return;
+// Throw home for the runner heading there: always if flagged in 1804, else once he is 20% down the line and his
+// decision state (1858) is at most 6.
+#pragma pool_data on
+BOOL fn_3_A31E8(void) {
+    s32 idx;
+
+    if (!(lbl_3_bss_1824 & 0x1000)) {
+        return FALSE;
+    }
+    if ((lbl_3_bss_1804 & 0x1000) && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3]) != 0) {
+        return TRUE;
+    }
+    if (lbl_3_bss_1800 & 0x1000) {
+        idx = lbl_3_bss_1808.runnerIndex[3];
+        if (g_Runners[idx].percentTowardsNextBase >= 0.2f &&
+            lbl_3_bss_1858[idx] <= 6 && fn_3_A46A0(idx) != 0) {
+            return TRUE;
+        }
+    }
+    return FALSE;
 }
+#pragma pool_data reset
 
 // .text:0x000A32B8 size:0xBC mapped:0x806E234C
-void fn_3_A32B8(void) {
-    return;
+// As fn_3_A31E8 without the decision-state limit.
+#pragma pool_data on
+BOOL fn_3_A32B8(void) {
+    s32 idx;
+
+    if (!(lbl_3_bss_1824 & 0x1000)) {
+        return FALSE;
+    }
+    if ((lbl_3_bss_1804 & 0x1000) && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3]) != 0) {
+        return TRUE;
+    }
+    if (lbl_3_bss_1800 & 0x1000) {
+        idx = lbl_3_bss_1808.runnerIndex[3];
+        if (g_Runners[idx].percentTowardsNextBase >= 0.2f && fn_3_A46A0(idx) != 0) {
+            return TRUE;
+        }
+    }
+    return FALSE;
 }
+#pragma pool_data reset
 
 // .text:0x000A3374 size:0x348 mapped:0x806E2408
 void fn_3_A3374(void) {
