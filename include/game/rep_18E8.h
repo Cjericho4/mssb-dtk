@@ -18,7 +18,7 @@ BOOL fn_3_A2DDC(void);
 BOOL fn_3_A2FD8(void);
 BOOL fn_3_A31E8(void);
 BOOL fn_3_A32B8(void);
-void fn_3_A3374(void);
+s32 fn_3_A3374(void);
 s32 fn_3_A36BC(void);
 s32 fn_3_A372C(void);
 s32 fn_3_A3768(void);

@@ -626,9 +626,77 @@ BOOL fn_3_A32B8(void) {
 #pragma pool_data reset
 
 // .text:0x000A3374 size:0x348 mapped:0x806E2408
-void fn_3_A3374(void) {
-    return;
+/* FAKEMATCH: referenced through their rodata symbols so pool_data leaves the rest (0.35f and the int-to-float
+ * conversion constant) unpooled. */
+extern const f32 lbl_3_rodata_19F4; /* 69.0f */
+extern const f32 lbl_3_rodata_19F8; /* 62.0f */
+extern const f32 lbl_3_rodata_19FC; /* 75.0f */
+extern const f32 lbl_3_rodata_1A00; /* 68.0f */
+extern const f32 lbl_3_rodata_1A04; /* 65.0f */
+extern const f32 lbl_3_rodata_1A08; /* 50.0f */
+
+// Outfield throw choice from the base-occupancy flags (1824), the runners' moves (1800) and the game situation
+// (181C): home when only third is occupied and the ball is in arm range, else the lead runner within distance.
+#pragma pool_data on
+s32 fn_3_A3374(void) {
+    Fielder* holder = &g_Fielders[g_Ball.fielderWBallIndex];
+    u32 flags = lbl_3_bss_1824;
+
+    if (flags & 0x1000) {
+        if (!(flags & 0xFFF) && g_Ball.AtBat_ContactResult == 3 && g_Ball.timeSinceBallPickedUp < 30) {
+            f32 dist = g_Ball.ballDistanceFromBase[0];
+            f32 limit = lbl_3_rodata_19F4;
+
+            limit += 0.35f * holder->_pad1CE; /* FAKEMATCH: accumulated so dist and limit take f3 and f4 */
+            if (dist >= lbl_3_rodata_19F8 && dist <= limit && g_Runners[3].tagUpInd == 0) {
+                if (g_Runners[3].runningDirectionCode == 1 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+                    return 1;
+                }
+                return 1;
+            }
+        }
+        if (lbl_3_bss_1800 & 0x1000) {
+            if (lbl_3_bss_181C == 3) {
+                if (g_Ball.ballDistanceFromBase[0] < lbl_3_rodata_19FC &&
+                    lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[3]] <= 7 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+                    return 1;
+                }
+                return 0;
+            } else if (lbl_3_bss_181C == 2) {
+                if (g_Ball.ballDistanceFromBase[0] < lbl_3_rodata_19FC &&
+                    lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[3]] <= 6 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+                    return 1;
+                }
+                return 0;
+            } else if (g_Ball.ballDistanceFromBase[0] < lbl_3_rodata_1A00) {
+                if (flags & 0x110) {
+                    return 0;
+                }
+                if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[3]] <= 4 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+                    return 1;
+                }
+            }
+        }
+    }
+    if ((lbl_3_bss_1824 & 0x100) && g_Ball.ballDistanceFromBase[3] < lbl_3_rodata_1A04 && (lbl_3_bss_1800 & 0x100)) {
+        if (!(lbl_3_bss_1824 & 0x10)) {
+            if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[2]] <= 5 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[2])) {
+                return 1;
+            }
+        } else if (!(lbl_3_bss_1800 & 0x60)) {
+            if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[2]] <= 4 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[2])) {
+                return 1;
+            }
+        }
+    }
+    if ((lbl_3_bss_1824 & 0x10) && g_Ball.ballDistanceFromBase[2] < lbl_3_rodata_1A08 && (lbl_3_bss_1800 & 0x10) &&
+        !(lbl_3_bss_1824 & 0x1000) && lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[1]] <= 5 &&
+        fn_3_A46A0(lbl_3_bss_1808.runnerIndex[1])) {
+        return 1;
+    }
+    return 0;
 }
+#pragma pool_data reset
 
 // .text:0x000A36BC size:0x70 mapped:0x806E2750
 s32 fn_3_A36BC(void) {
