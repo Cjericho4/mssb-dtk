@@ -2352,7 +2352,10 @@ typedef struct _MiniGameStruct {
     };
     /* 0x1DEC */ f32 unk1DEC;
     /* 0x1DF0 */ f32 unk1DF0;
-    /*0x1DF4*/ s16 targetPointsArray[4];
+    /*0x1DF4*/ union {
+        s16 targetPointsArray[4];
+        u8 unk_0x1DF4[4]; /* wall ball: per-player flag set when a ball hits the player (rep_37A8 fn_3_143358) */
+    };
     /*0x1DFC*/ u8 _1DFC[0x8];
     /*0x1E04*/ QueueEntry* unk1E04;
     /*0x1E08*/ u8 _1E08[0x8];
