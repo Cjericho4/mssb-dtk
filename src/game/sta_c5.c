@@ -14,6 +14,9 @@
 #include "game/m_sound.h"
 #include "game/rep_3880.h"
 #include "game/gap_B7EF0.h"
+#include "game/game_batter.h"
+
+void fn_3_CB7E8(f32 x, f32 y, f32 z); /* rep_23E8.h conflicts with game_batter.h */
 
 // .text:0x000EDFAC size:0x110
 void fn_3_EDFAC(void) {
@@ -61,8 +64,48 @@ void fn_3_EE96C(Vec* pos) {
 }
 
 // .text:0x000EEB94 size:0x160 mapped:0x8072DC28
+extern u32 fn_800247E4(s32 x, s32 y, s32 width, s32 bpp);
+/* Also StaC5Bss_AEE0 +0x38 and +0x238; this function addresses them as separate symbols. */
+extern s8 lbl_3_bss_AF18[0x200];
+extern u8* lbl_3_bss_B118;
+
+// Animate the two channels of the stadium's 16-by-16 distortion texture: each texel channel
+// drifts by a random step and reverses direction at 27 and 227.
 void fn_3_EEB94(void) {
-    return;
+    u32 y;
+    s8* direction;
+    s8* secondDirection;
+    u32 x;
+    s32 first;
+    s32 second;
+    s32 offset;
+
+    for (y = 0; y < 16; y++) {
+        for (x = 0; x < 16; x++) {
+            offset = fn_800247E4(x, y, 16, 2);
+            first = lbl_3_bss_B118[offset];
+            second = lbl_3_bss_B118[offset + 1];
+            /* FAKEMATCH: assigning the pointers inside the expressions fixes the load schedule. */
+            first += (rand() % 14 + 8) * (direction = &lbl_3_bss_AF18[offset])[0];
+            second += (rand() % 14 + 8) * *(secondDirection = &direction[1]);
+            if (first >= 227) {
+                first--;
+                direction[0] = -1;
+            } else if (first <= 27) {
+                first++;
+                direction[0] = 1;
+            }
+            if (second >= 227) {
+                second--;
+                *secondDirection = -1;
+            } else if (second <= 27) {
+                second++;
+                *secondDirection = 1;
+            }
+            lbl_3_bss_B118[offset] = first;
+            lbl_3_bss_B118[offset + 1] = second;
+        }
+    }
 }
 
 // .text:0x000EECF4 size:0x148 mapped:0x8072DD88
@@ -120,8 +163,71 @@ void fn_3_EEFD0(void) {
 }
 
 // .text:0x000EEFD4 size:0x244 mapped:0x8072E068
-void fn_3_EEFD4(void) {
-    return;
+static inline void fn_3_EF890_resetElems(OuterStruct_F13F8* arg0) {
+    InnerStruct_F13F8* p = arg0->unk74;
+    DeepStruct_F13F8* q = p->unk0;
+    u32 i;
+
+    for (i = 0; i < (u32)q->unk6; i++) {
+        ElemStruct_F13F8* elem = q->unk18[i];
+        elem->unk60 = 0;
+        elem->unkA4 = 0;
+    }
+    arg0->unk74->unk58 = 0;
+}
+
+/* FAKEMATCH: the quadrant fix must be an inline for the angle to live in f2. */
+static inline f32 fn_3_EEFD4_fullTurnAngle(f32 angle, f32 z) {
+    if (z < 0.0f) {
+        angle = 6.283185258507729 - angle;
+    }
+    return angle;
+}
+
+// Knock a stadium object over in the ball's travel direction, with its hit effect and sound.
+void fn_3_EEFD4(s32 idx) {
+    StadiumObjectElem* obj = &lbl_3_common_bss_350E4[0].src[idx];
+    Vec dir;
+    Vec axis = {1.0f, 0.0f, 0.0f};
+    Vec pos;
+    f32 angle;
+    s32 stadium;
+    u8 vol;
+    u8 pan;
+    SND_VOICEID vid;
+
+    if (obj->unkC6 >= 3) {
+        return;
+    }
+    dir.x = g_Ball.physicsSubstruct.velocity.x;
+    dir.y = 0.0f;
+    dir.z = g_Ball.physicsSubstruct.velocity.z;
+    PSVECNormalize(&dir, &dir);
+    angle = acos(PSVECDotProduct(&axis, &dir));
+    obj->unkB8 = fn_3_EEFD4_fullTurnAngle(angle, dir.z);
+    obj->unk_0xBC = 0.5f;
+    obj->unkC6 = 4;
+    fn_3_EF890_resetElems((OuterStruct_F13F8*)obj);
+    if (g_Ball.AtBat_ContactResult != 2 && lbl_800E8754[4] != 0) {
+        CTRLGetTranslation(&obj->control, &pos.x, &pos.y, &pos.z);
+        fn_3_CB7E8(pos.x, pos.y - 5.0f, pos.z);
+        obj->unkC8 = 1;
+    }
+    stadium = g_d_GameSettings.StadiumID;
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        vol = lbl_3_data_84B8[0][9].vol;
+    } else {
+        vol = lbl_3_data_8404[stadium][9].vol;
+    }
+    vid = sndFXStartEx(lbl_3_data_81DC[stadium] + 9, vol, 0x3F, 0);
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        pan = lbl_3_data_84B8[0][9].pan;
+    } else {
+        pan = lbl_3_data_8404[stadium][9].pan;
+    }
+    sndFXCtrl(vid, 0x5B, pan);
+    fn_3_27648();
+    g_FieldingLogic.unk_13B = 1;
 }
 
 // .text:0x000EF218 size:0x4 mapped:0x8072E2AC
@@ -263,19 +369,6 @@ void fn_3_EF800(StaC5PlacedObj* obj) {
 }
 
 // .text:0x000EF890 size:0xA0 mapped:0x8072E924
-static inline void fn_3_EF890_resetElems(OuterStruct_F13F8* arg0) {
-    InnerStruct_F13F8* p = arg0->unk74;
-    DeepStruct_F13F8* q = p->unk0;
-    u32 i;
-
-    for (i = 0; i < (u32)q->unk6; i++) {
-        ElemStruct_F13F8* elem = q->unk18[i];
-        elem->unk60 = 0;
-        elem->unkA4 = 0;
-    }
-    arg0->unk74->unk58 = 0;
-}
-
 void fn_3_EF890(OuterStruct_F13F8* arg0) {
     fn_3_EF890_resetElems(arg0);
     CTRLSetScale(&arg0->control, 2.0f, 0.1f, 2.0f);
@@ -498,8 +591,31 @@ void fn_3_F1E2C(void) {
 }
 
 // .text:0x000F22FC size:0x14C mapped:0x80731390
-void fn_3_F22FC(void) {
-    return;
+extern u8 lbl_3_bss_B21B;
+extern u8 lbl_3_bss_B21C;
+
+// Turn a fielder to face this object, then release every object that was waiting on that fielder.
+void fn_3_F22FC(StaC5PlacedObj* obj, s32 fielderIdx) {
+    Vec dir;
+    StadiumObjectElem* elem;
+    u32 i;
+    s32 idx;
+
+    idx = (s8)fielderIdx;
+    PSVECSubtract((Vec*)g_Fielders[idx].pos, (Vec*)&obj->pos, &dir);
+    dir.y = 0.0f;
+    PSVECNormalize(&dir, &dir);
+    fn_3_253A4(idx, fn_3_9FB8C(dir.x, dir.z));
+    fn_800527C4((Vec*)&obj->pos);
+    for (i = 0; i < lbl_3_bss_B21C; i++) {
+        elem = &lbl_3_common_bss_350E4[0].src[lbl_3_bss_B21B + i];
+        if (elem->unkC6 == 3 && (s8)elem->unkC1 == (s8)fielderIdx) {
+            elem->unkB8 = 0.017453292f * (-elem->unkAC_f32 - 180.0f);
+            elem->unkC6 = 4;
+            elem->unk_0xBC = 0.5f;
+            g_Fielders[idx].unk_0x217--;
+        }
+    }
 }
 
 // .text:0x000F2448 size:0x2DC mapped:0x807314DC
