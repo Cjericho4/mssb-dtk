@@ -403,8 +403,56 @@ void fn_3_CE8E4(void) {
 }
 
 // .text:0x000CE954 size:0x268 mapped:0x8070D9E8
+// Per frame: projects each active marker to the screen, starts (state 1) or retires (state 2, once its animation ends) its sprite, and frees the marker scene when asked.
 void fn_3_CE954(void) {
-    return;
+    StaC2Bss_A018* bss = &lbl_3_bss_A018;
+    u8* state;
+    VecXYZ* pos;
+    DrawingSceneStruct* scene;
+    s32 i;
+
+    i = 0;
+    state = bss->unk_0x880;
+    pos = bss->unk_0x808;
+    scene = lbl_803CC1B8;
+    /* Both cases repeat the body of fn_3_CEBBC, addressed through the bss base. */
+    for (; i < 10; i++, state++, pos++) {
+        switch (*state) {
+        case 1: {
+            s16 y;
+            s16 x;
+
+            fn_800528C0(pos->x, pos->y, pos->z, &x, &y);
+            lbl_80371C30[bss->unk_0x88C->unkIndex + i].obj->pos.x = x;
+            lbl_80371C30[bss->unk_0x88C->unkIndex + i].obj->pos.y = y;
+            lbl_80371C30[bss->unk_0x88C->unkIndex + i].obj->pos.z = 0.0f;
+            lbl_80371C30[scene->unkIndex + i].obj->field_0x5C = 0;
+            lbl_80371C30[scene->unkIndex + i].obj->flags |= 2;
+            *state = 2;
+            break;
+        }
+        case 2: {
+            s16 y;
+            s16 x;
+
+            fn_800528C0(pos->x, pos->y, pos->z, &x, &y);
+            lbl_80371C30[bss->unk_0x88C->unkIndex + i].obj->pos.x = x;
+            lbl_80371C30[bss->unk_0x88C->unkIndex + i].obj->pos.y = y;
+            lbl_80371C30[bss->unk_0x88C->unkIndex + i].obj->pos.z = 0.0f;
+            /* FAKEMATCH: __cntlzw spelling of field_0x69 == 2 keeps the target's subfic/cntlzw/srwi. test */
+            if ((u32)__cntlzw(2 - lbl_80371C30[scene->unkIndex + i].obj->field_0x69) >> 5) {
+                lbl_80371C30[scene->unkIndex + i].obj->flags &= ~2;
+                *state = 0;
+            }
+            break;
+        }
+        }
+    }
+    if (bss->unk_0x804) {
+        fn_800B0A14_removeQueue();
+        fn_80034CEC((u32)bss->unk_0x88C);
+        bss->unk_0x804 = FALSE;
+    }
 }
 
 // .text:0x000CEBBC size:0xDC mapped:0x8070DC50
