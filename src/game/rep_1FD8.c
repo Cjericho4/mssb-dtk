@@ -269,13 +269,43 @@ void fn_3_C2AA0(void) {
 }
 
 // .text:0x000C2C80 size:0x25C mapped:0x80701D14
-void fn_3_C2C80(void) {
-    return;
+extern const u8 lbl_3_rodata_2028[3]; /* particle base colour (r, g, b) */
+
+/* Dust-emitter view of struct Struct_800339F0_Result (rep_3880.h): this emitter kind keeps its position by value
+ * at 0x18, where the other kinds keep a Vec* (field_0x18) and an owner pointer (field_0x20). */
+typedef struct DustEmitter {
+    u8 _pad0[0xC];
+    StaC2Particle* particles; /* 0x0C */
+    s32 unk_0x10;             /* 0x10 */
+    u8 _pad14[0x18 - 0x14];
+    Vec origin;               /* 0x18 */
+} DustEmitter;
+
+// Spawns a dust particle at the emitter: random horizontal direction, random size and growth, 72 to 95 frames of life.
+void fn_3_C2C80(StaC2Particle* p, DustEmitter* emitter) {
+    f32 angle = 0.017453292f * (rand() % 360);
+
+    p->vel.x = 0.01 * (f32)cos(angle);
+    p->vel.z = 0.01 * (f32)sin(angle);
+    p->vel.y = 0.08f;
+    p->unk1C = 0.5f;
+    p->unk1C += ((u32)rand() % 2500) / 1000.0;
+    p->unk38 = p->unk1C;
+    p->unk3C = 2.0 * p->unk1C;
+    p->unk20 = (rand() % 101) / 100.0;
+    p->unk4F = p->unk4A = rand() % 24 + 72;
+    p->pos.x = emitter->origin.x;
+    p->pos.y = emitter->origin.y;
+    p->pos.z = emitter->origin.z;
+    p->unk40[0] = lbl_3_rodata_2028[0];
+    p->unk40[1] = lbl_3_rodata_2028[1];
+    p->unk40[2] = lbl_3_rodata_2028[2];
+    p->unk43 = p->unk24 = 255.0f;
+    p->unk4A = p->unk4F;
+    p->unk48 = 0;
 }
 
 // .text:0x000C2EDC size:0x214 mapped:0x80701F70
-extern const u8 lbl_3_rodata_2028[3]; /* particle base colour (r, g, b) */
-
 // Per-frame update of a growing, fading particle: widens and heightens it, fades alpha over unk4F frames, tints by alpha and moves it.
 void fn_3_C2EDC(StaC2Particle* p) {
     p->unk38 += p->unk20 * (3.0 * p->unk1C / p->unk4F);
