@@ -761,9 +761,42 @@ void fn_3_C42A4(s32* count, s32* drawn) {
     }
 }
 
+typedef struct C5CE0Arg {
+    u8 _pad0[0x9C];
+    Vec pos; /* 0x9C */
+    u8 unk_0xA8; /* 0xA8: index in its position table */
+} C5CE0Arg;
+
 // .text:0x000C444C size:0x2D8 mapped:0x807034E0
-void fn_3_C444C(void) {
-    return;
+// Sets up a burst of particles from a stadium object's position: random direction over the whole sphere, released six per frame.
+void fn_3_C444C(struct Struct_800339F0_Result* obj, C5CE0Arg* src) {
+    StaC2Particle* p = (StaC2Particle*)obj->listHead;
+    u32 i;
+    f32 x = src->pos.x;
+    f32 y = src->pos.y;
+    f32 z = src->pos.z;
+    f32 pitch;
+    f32 yaw;
+    f32 speed;
+
+    for (i = 0; p != NULL; p = p->next, i++) {
+        p->pos.x = x;
+        p->pos.y = y;
+        p->pos.z = z;
+        pitch = 3.1415927f * (rand() % 360) / 180.0f;
+        yaw = 3.1415927f * (rand() % 360) / 180.0f;
+        speed = 0.5f - (rand() % 3) / 10.0f;
+        p->vel.x = speed * cos(pitch) * cos(yaw);
+        p->vel.y = -speed * sin(pitch);
+        p->vel.z = speed * sin(pitch) * cos(yaw);
+        p->unk3C = 4.4f;
+        p->unk38 = 4.4f;
+        p->unk48 = i / 6;
+        p->unk4D = 0x1B;
+        p->unk4E = 0;
+        p->unk40[0] = p->unk40[1] = p->unk40[2] = p->unk43 = 0xFF;
+        p->unk4A = 1;
+    }
 }
 
 
@@ -901,11 +934,6 @@ void fn_3_C4F00(void) {
     return;
 }
 
-typedef struct C5CE0Arg {
-    u8 _pad0[0x9C];
-    Vec pos; /* 0x9C */
-    u8 unk_0xA8; /* 0xA8: index in its position table */
-} C5CE0Arg;
 
 // .text:0x000C5304 size:0x1CC mapped:0x80704398
 void fn_3_C5304(struct Struct_800339F0_Result* obj, C5CE0Arg* src) {
