@@ -431,9 +431,45 @@ BOOL fn_3_A2C9C(void) {
 #pragma pool_data reset
 
 // .text:0x000A2DDC size:0x1FC mapped:0x806E1E70
-void fn_3_A2DDC(void) {
-    return;
+// Picks between the plays at home and at first when the ball is nearer home than second, and the reverse order
+// of checks otherwise; any flagged runner (1818) at first is taken at once.
+#pragma pool_data on
+BOOL fn_3_A2DDC(void) {
+    s16 fielder;
+
+    if (lbl_3_bss_1818 != 0 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[1])) {
+        return TRUE;
+    }
+    if (g_Ball.ballDistanceFromBase[0] <= g_Ball.ballDistanceFromBase[2]) {
+        if ((lbl_3_bss_1800 & 0x1000) && lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[3]] <= 3 &&
+            fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+            return TRUE;
+        }
+        if ((lbl_3_bss_1800 & 0x6000) && lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[3]] <= 4) {
+            fielder = g_FieldingLogic.unkD0[3];
+            if ((fielder < 0 || g_Fielders[fielder].unkA8[3] > 4.0f) &&
+                lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[1]] == 3 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[1])) {
+                return TRUE;
+            }
+            if (fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+                return TRUE;
+            }
+        }
+        if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[1]] <= 4 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[1])) {
+            return TRUE;
+        }
+    } else {
+        if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[1]] <= 4 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[1])) {
+            return TRUE;
+        }
+        if ((lbl_3_bss_1800 & 0x1000) && lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[3]] <= 3 &&
+            fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+            return TRUE;
+        }
+    }
+    return FALSE;
 }
+#pragma pool_data reset
 
 // .text:0x000A2FD8 size:0x210 mapped:0x806E206C
 void fn_3_A2FD8(void) {
