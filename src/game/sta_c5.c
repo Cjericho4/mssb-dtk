@@ -580,18 +580,99 @@ void fn_3_F0184(void) {
 }
 
 // .text:0x000F0224 size:0x608 mapped:0x8072F2B8
-void fn_3_F0224(void) {
+void fn_3_F0224(StaC5SpotObj* obj) {
     return;
 }
 
 // .text:0x000F082C size:0x778 mapped:0x8072F8C0
-void fn_3_F082C(void) {
+void fn_3_F082C(StaC5SpotObj* obj) {
     return;
 }
 
 // .text:0x000F0FA4 size:0x454 mapped:0x80730038
-void fn_3_F0FA4(void) {
-    return;
+// Put a spot object back on its spot, visible, in its idle animation.
+static inline void resetSpotObj(StaC5SpotObj* obj) {
+    obj->unkC5 = lbl_3_data_1B9A4[obj->spotIdx].unk14;
+    obj->unkC6 = 1;
+    obj->unkC7 = 0;
+    obj->unkC1 = -1;
+    if (!obj->flag90_7) {
+        obj->flag90_7 = 1;
+    }
+    obj->unk99 = 1;
+    obj->unkB0 = 0.0f;
+    obj->x = lbl_3_data_1B9A4[obj->spotIdx].x;
+    obj->y = lbl_3_data_1B9A4[obj->spotIdx].y;
+    obj->z = lbl_3_data_1B9A4[obj->spotIdx].z;
+    obj->rot = -lbl_3_data_1B9A4[obj->spotIdx].rot;
+    obj->control.type = 0;
+    CTRLSetTranslation(&obj->control, obj->x, -obj->y, obj->z);
+    CTRLSetRotation(&obj->control, 0.0f, obj->rot, 0.0f);
+    CTRLSetScale(&obj->control, 1.0f, 1.0f, 1.0f);
+    fn_3_B97DC(obj->animState, lbl_3_bss_B154[0]);
+    obj->animState->playAnim = 1;
+    obj->unkC0 = 0;
+}
+
+// Per-frame update of a spot object: reset between plays, otherwise run its state.
+void fn_3_F0FA4(StaC5SpotObj* arg) {
+    /* FAKEMATCH: deriving obj from the Control member keeps the incoming pointer a separate
+       value, which puts the anim state in r3. */
+    StaC5SpotObj* obj = (StaC5SpotObj*)&arg->control;
+    ActorAnimState* anim = obj->animState;
+
+    if (g_GameLogic.gameStatus == 0xB) {
+        return;
+    }
+    if (g_GameLogic.gameStatus == 3) {
+        if (obj->unk99 == 0) {
+            resetSpotObj(obj);
+        }
+        return;
+    }
+    if (obj->unk99 != 0) {
+        obj->unk99 = 0;
+    }
+    if (g_GameLogic.gameStatus == 0) {
+        if (obj->unkC6 >= 4) {
+            resetSpotObj(obj);
+        }
+        return;
+    }
+    if (anim->playAnim != 0) {
+        AnimateActorBones(anim->actor);
+    }
+    switch (obj->unkC6) {
+    case 0:
+    case 1:
+        fn_3_F082C(obj);
+        break;
+    case 2:
+        fn_3_F0224(obj);
+        break;
+    case 4:
+        fn_3_EF930((StaC5PlacedObj*)obj);
+        break;
+    case 5:
+        fn_3_EF890_resetElems((OuterStruct_F13F8*)obj);
+        CTRLSetScale(&obj->control, 2.0f, 0.1f, 2.0f);
+        obj->unkC6 = 6;
+        obj->unkC7 = 75;
+        break;
+    case 6:
+        /* Flattened: blink for 75 frames, then move out of sight. */
+        if (obj->unkC7 == 0) {
+            CTRLSetTranslation(&obj->control, obj->x, 100.0f, obj->z);
+        } else {
+            if (obj->unkC7 % 6 == 0) {
+                obj->flag90_7 = 0;
+            } else {
+                obj->flag90_7 = 1;
+            }
+            obj->unkC7--;
+        }
+        break;
+    }
 }
 
 // .text:0x000F13F8 size:0x50 mapped:0x8073048C
@@ -622,26 +703,7 @@ void fn_3_F1448(StaC5SpotObj* obj) {
 
 // .text:0x000F1518 size:0x15C mapped:0x807305AC
 void fn_3_F1518(StaC5SpotObj* obj) {
-    obj->unkC5 = lbl_3_data_1B9A4[obj->spotIdx].unk14;
-    obj->unkC6 = 1;
-    obj->unkC7 = 0;
-    obj->unkC1 = -1;
-    if (!obj->flag90_7) {
-        obj->flag90_7 = 1;
-    }
-    obj->unk99 = 1;
-    obj->unkB0 = 0.0f;
-    obj->x = lbl_3_data_1B9A4[obj->spotIdx].x;
-    obj->y = lbl_3_data_1B9A4[obj->spotIdx].y;
-    obj->z = lbl_3_data_1B9A4[obj->spotIdx].z;
-    obj->rot = -lbl_3_data_1B9A4[obj->spotIdx].rot;
-    obj->control.type = 0;
-    CTRLSetTranslation(&obj->control, obj->x, -obj->y, obj->z);
-    CTRLSetRotation(&obj->control, 0.0f, obj->rot, 0.0f);
-    CTRLSetScale(&obj->control, 1.0f, 1.0f, 1.0f);
-    fn_3_B97DC(obj->animState, lbl_3_bss_B154[0]);
-    obj->animState->playAnim = 1;
-    obj->unkC0 = 0;
+    resetSpotObj(obj);
 }
 
 // .text:0x000F1674 size:0xDC mapped:0x80730708
