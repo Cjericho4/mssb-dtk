@@ -20,10 +20,12 @@ void fn_3_CB7E8(f32 x, f32 y, f32 z);
 
 extern f32 lbl_3_rodata_2664;
 extern u8 lbl_800E8754[];
-void fn_80033620(void);
+void fn_80033620(void* task);
 void fn_8004C094(Vec* pos);
 extern SND_VOICEID lbl_3_data_182C0;
 extern f32 lbl_3_bss_A030;
+extern u8 lbl_3_rodata_2498[4];
+extern u8 lbl_3_rodata_249C[4];
 extern s32 lbl_3_bss_ADD0[12];
 extern const Vec lbl_3_rodata_24A0[4];
 extern s32 lbl_3_data_182C4;
@@ -328,7 +330,7 @@ void fn_3_CC5C4(StaC2ChainObj* obj) {
 static inline void staC2StartEmitters(void) {
     u32 i = 0;
     do {
-        StaC2CDB48Src* obj = (StaC2CDB48Src*)fn_80033A24(fn_3_CDFA4, 0x80, 0, 0x15, 1, 0);
+        StaC2CDB48Src* obj = (StaC2CDB48Src*)fn_80033A24((void (*)(void))fn_3_CDFA4, 0x80, 0, 0x15, 1, 0);
         if (obj != 0) {
             fn_3_CE56C(obj, (u8)i);
         }
@@ -367,7 +369,7 @@ void fn_3_CD958(void) {
 // .text:0x000CD968 size:0x1E0 mapped:0x8070C9FC
 // Tests whether a camera-facing w x h quad at pos (transformed to view space in place) overlaps the screen.
 /* Non-matching: schedule/register diff (19 lines) in the corner setup only; see .agent/attempts/fn_3_CD968.c. */
-BOOL fn_3_CD968(Vec* pos, f32 w, f32 h) {
+bool fn_3_CD968(Vec* pos, f32 w, f32 h) {
     CameraView* cam;
     u8 acc = 0;
     Vec pts[4];
@@ -424,6 +426,8 @@ BOOL fn_3_CD968(Vec* pos, f32 w, f32 h) {
 }
 
 // .text:0x000CDB48 size:0x248 mapped:0x8070CBDC
+/* FAKEMATCH: auto_inline from here to fn_3_CDFA4, which contains inlined copies of this function and fn_3_CDD90. */
+#pragma auto_inline on
 void fn_3_CDB48(StaC2Particle* p, StaC2CDB48Src* src) {
     f32 ang;
     s32 n;
@@ -468,9 +472,48 @@ void fn_3_CDD90(StaC2Particle* p) {
 }
 
 // .text:0x000CDFA4 size:0x5C8 mapped:0x8070D038
-void fn_3_CDFA4(void) {
-    return;
+// Emitter task for the four field emitters: culls the emitter against the screen during play, then draws, ages
+// (fn_3_CDD90) and respawns (fn_3_CDB48) its particles; every third particle is drawn subtractive.
+BOOL fn_3_CDFA4(StaC2CDB48Src* em) {
+    StaC2Particle* p = em->particles;
+    Vec pos;
+
+    if (g_GameLogic.gameStatus >= 0x1B && g_GameLogic.gameStatus <= 0x21) {
+        return FALSE;
+    }
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
+        pos = em->pos;
+        if (!fn_3_CD968(&pos, 6.0f, 4.0f)) {
+            return FALSE;
+        }
+    }
+    fn_80033620(em);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    do {
+        if (p->unk48 <= 0 && p->unk4A != 0) {
+            if (p->unk4C % 3 == 0) {
+                GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
+                lbl_3_bss_A01C = lbl_3_rodata_249C;
+            } else {
+                GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
+                lbl_3_bss_A01C = lbl_3_rodata_2498;
+            }
+            fn_8003403C(p->unk38, p->unk3C);
+            fn_80033CC8(p, em->unk10);
+            /* FAKEMATCH: unsigned compare (cmplwi); fn_8005268C is declared s32 here and in sta_c6.c */
+            if ((u32)fn_8005268C() == 0) {
+                fn_3_CDD90(p);
+            }
+        }
+        p->unk48 -= fn_8005268C() == 0;
+        if (p->unk4A == 0) {
+            fn_3_CDB48(p, em);
+        }
+    } while ((p = p->next) != NULL);
+    em->unk25 = 1;
+    return FALSE;
 }
+#pragma auto_inline reset
 
 // .text:0x000CE56C size:0x378 mapped:0x8070D600
 // Sets up emitter `idx` at its table position and gives every particle a random drift, size, lifetime (72..95 frames)
@@ -656,7 +699,7 @@ void fn_3_CEE5C(StaC2Particle* obj, s32 arg1) {
 BOOL fn_3_CEFA8(StaC2Emitter* em) {
     StaC2Particle* p = em->particles;
 
-    fn_80033620();
+    fn_80033620(em);
     do {
         if (p->unk48 <= 0 && p->unk4A != 0) {
             if (p->unk4F == 0) {
@@ -783,7 +826,7 @@ BOOL fn_3_CFB44(StaC2Emitter* em) {
     StaC2D00D0Obj* owner = em->owner;
     s32 a;
 
-    fn_80033620();
+    fn_80033620(em);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     do {
@@ -1745,6 +1788,7 @@ void fn_3_D3880(StaC2ChainObj* obj) {
                     obj->velY = 0.4f;
                 }
                 fn_80025EEC(obj->anim, 0, 4);
+                /* the target passes both vectors uninitialised */
                 fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 4, &sndPos, &sndDir, 12);
             }
         }

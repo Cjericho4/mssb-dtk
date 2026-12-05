@@ -312,7 +312,6 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_3_499C4 | 9 lines, registers only: fielder pointer r8 / chaser-index-then-frame variable r9 swapped (in tree, src/game/rep_AC8.c) |
 | fn_3_2D080 | 16 lines, registers only: fielder pointer r4 / address of path sample y r5 swapped (in tree, src/game/rep_AC8.c) |
 | fn_3_F8878 | 2 lines: `stfs 0x14` (unk14 = 0.123f) lands after if/else instead of loop header; moving it reorders f30/f31 (.agent/attempts/fn_3_F8878.c + .headers.diff; header comment lists needed same-file edits) |
-| fn_3_CBF80 | regalloc after `bl cos`: target cos in f1, 2.4f f0, 0.15f f2; one expression fuses to fmadds, every temp form swaps regs; 720 decl perms tried (.agent/attempts/fn_3_CBF80.c) |
 | fn_3_103C30 | ~75/150 lines: stack layout of 36-byte by-value inline param + param addr caching (target recomputes addi) + camPos/camTarget load order (.agent/attempts/fn_3_103C30.c + .headers.diff) |
 | fn_3_EF55C | ~38/150 lines: r27/r28 swap edge-table ptr vs sign counter + 6 component load/sub/store scheduling; 720 stmt perms tried. Real proto is u8 fn_3_EF55C(Vec*, u8) (EF55C_Arg is wrong) (.agent/attempts/fn_3_EF55C.c + .headers.diff) |
 

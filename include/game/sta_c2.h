@@ -82,6 +82,7 @@ typedef struct StaC2RangeEntry {
 
 extern StaC2RangeEntry lbl_3_data_18364[6];
 
+/* Partial view of StaC2D00D0Src (same object: pos 0xA0, unkBC, dir 0xD0, state 0xD1). */
 typedef struct StaC2RangeObj {
     u8 _pad0[0x9C];
     u8 entryIdx; /* 0x9C */
@@ -142,11 +143,12 @@ void fn_3_CC5C4(struct StaC2ChainObj* obj);
 void fn_3_CC81C(void);
 void fn_3_CCC24(void);
 void fn_3_CD958(void);
-BOOL fn_3_CD968(Vec* pos, f32 w, f32 h);
+bool fn_3_CD968(Vec* pos, f32 w, f32 h);
 void fn_3_CDB48(struct StaC2Particle* p, struct StaC2CDB48Src* src);
 struct StaC2Particle;
 void fn_3_CDD90(struct StaC2Particle* p);
-void fn_3_CDFA4(void);
+struct StaC2CDB48Src;
+BOOL fn_3_CDFA4(struct StaC2CDB48Src* em);
 struct StaC2CDB48Src;
 void fn_3_CE56C(struct StaC2CDB48Src* em, u8 idx);
 void fn_3_CE8E4(void);
@@ -426,6 +428,7 @@ typedef struct StaC2Emitter {
     StaC2D00D0Obj* owner;     /* 0x20 */
 } StaC2Emitter;
 
+/* Task object of fn_3_CDFA4. Shares 0x0C / 0x10 with StaC2Emitter (the fn_3_CEFA8 / fn_3_CFB44 task object). */
 typedef struct StaC2CDB48Src {
     u8 _pad0[0xC];
     StaC2Particle* particles; /* 0x0C */
