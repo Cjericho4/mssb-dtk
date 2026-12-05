@@ -195,7 +195,7 @@ Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ k
 - `fn_3_2AD68` schedules a catch of a throw. Its forecast compares ball height with 1.2 times the receiver’s vertical reach and horizontal distance with `lbl_3_data_4794[weight]`. Its saved patch differs in eleven uses of two exchanged registers. Five candidates tested.
 - `fn_3_2A69C` covers a receiver moving toward the base. It uses speed and the reach allowance `lbl_3_data_47D0[fielder->unk1CA].unkC`. The classes have reach allowances of 1.85, 1.95, 2.05, 2.15, 2.25, and 2.25. The last row applies to Magical Catch regardless of weight. The saved candidate still differs in register allocation and scheduling.
 
-## 2026-12-05 (fable-2, 15 minutes at the end of a run, no matches)
+## 2026-12-05 (fable-2, 20 minutes at the end of a run: fn_3_30214, fn_3_4CFB0)
 
 * Header carves made for the saved attempts: `Fielder.unk_0x1C6`, `FieldingLogic.unk_0xF4` (s16) and
   `FieldingLogic.unk_0x11E` (u8). `.agent/attempts/fn_3_55CC4.c` and `fn_3_58F58.c` compile again
@@ -207,3 +207,13 @@ Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ k
 * fn_3_55CC4: 22 register lines, see the note at the top of its attempt.
 * Batch candidates work here as in section 17: append `v0..vN` to a copy of rep_AC8.c, one compile is
   about 3 seconds.
+* **fn_3_30214 matched by permuting the six ray statements in one batch compile** (720 orders x literal /
+  height local, 6 seconds): `dst.y = -0.5f; src.x; src.y = -0.5f; src.z; dst.x; dst.z` with the literal
+  written twice. The "twin" order from fn_3_27FF4 and the chained / copied forms all left f3 / f4 / f5
+  rotated. Do this for the other float-register near-misses before anything cleverer.
+* **fn_3_4CFB0 matched with its own body** (twin problem again): out of line the difference must be taken
+  straight from the table before `x` is assigned (`d = tbl[1].x - f->pos[0]; x = tbl[1].x;`). The inline
+  `aimPitcherAtBase` keeps the old form for fn_3_4D20C; it also matches there with the new form, but
+  fn_3_4CFB0 as a wrapper of either form is 18 lines off.
+* fn_3_499C4 (9 register lines, f r8 / frame r9): 30 statement x declaration orders and three late
+  assignments of `f` in one batch, none better than the tree version.
