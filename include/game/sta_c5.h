@@ -234,7 +234,7 @@ void fn_3_F1750(StaC5PlacedObj* obj, struct hugeAnimStruct* anim);
 void fn_3_F18A4(StaC5PlacedObj* obj);
 void fn_3_F193C(void);
 void fn_3_F1E2C(void);
-void fn_3_F22FC(void);
+void fn_3_F22FC(StaC5PlacedObj* obj, s32 fielderIdx);
 void fn_3_F2448(void);
 void fn_3_F2724(void);
 void fn_3_F2938(void);
