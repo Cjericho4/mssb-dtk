@@ -38,12 +38,25 @@ typedef struct {
 extern RandomRange_37A8 lbl_3_data_21EAC[4];
 
 typedef struct WallBallCountdown {
-    u8 _pad0[0x20];
+    u8 _pad0[0xA];
+    s16 unk_0xA; // 0x0A
+    u8 _padC[0x14];
     s16 unk_0x20; // 0x20
     s16 countdown; // 0x22
 } WallBallCountdown;
 extern WallBallCountdown lbl_3_data_21E68;
 extern f32 lbl_3_data_21D2C[2];
+
+typedef struct {
+    s16 startSeconds; /* 0x00 */
+    s16 endSeconds;   /* 0x02 */
+    s16 holdSeconds;  /* 0x04 */
+} WallBallBonusWindow;
+STATIC_ASSERT(sizeof(WallBallBonusWindow) == 0x6);
+/* Rows 0-3: solo difficulty; row 4: multiplayer. */
+extern WallBallBonusWindow lbl_3_data_21DC8[5][2];
+extern u8 lbl_3_data_21E10[8];
+extern f32 lbl_3_data_21D1C[4];
 
 static inline void setRandomTarget(MinigameRandomTarget* target, s32 strength) {
     target->active = 1;
@@ -244,9 +257,72 @@ void fn_3_14402C(s32 idx) {
     return;
 }
 
+// Opens and closes the timed bonus panel (progress item 1) during its per-difficulty time windows (seconds * 60 frames).
 // .text:0x0014423C size:0x200 mapped:0x807832D0
 void fn_3_14423C(void) {
-    return;
+    MinigameProgressItem* item;
+    u32 start;
+    u32 end;
+    s32 i;
+
+    if (g_Minigame.turnOverStatus != 0) {
+        return;
+    }
+    if (g_Minigame._1CA3 != 0) {
+        if (g_Minigame.progressItems[1].field_0x2A != 2) {
+            return;
+        }
+        if (g_Minigame.progressItems[1].unk_0x18 <
+            lbl_3_data_21DC8[g_Minigame.soloMinigameDifficulty][g_Minigame._1CA4 - 1].holdSeconds * 60) {
+            return;
+        }
+        g_Minigame.progressItems[1].field_0x2A = 3;
+        g_Minigame.progressItems[1].unk_0x2E = 0;
+        g_Minigame.progressItems[1].field_0x1A = 0;
+        return;
+    }
+    if (g_Minigame._1CA4 >= 2) {
+        return;
+    }
+    if (g_Minigame.multiPlayerInd == 0) {
+        start = lbl_3_data_21DC8[g_Minigame.soloMinigameDifficulty][g_Minigame._1CA4].startSeconds * 60;
+        end = lbl_3_data_21DC8[g_Minigame.soloMinigameDifficulty][g_Minigame._1CA4].endSeconds * 60;
+    } else {
+        start = lbl_3_data_21DC8[4][g_Minigame._1CA4].startSeconds * 60;
+        end = lbl_3_data_21DC8[4][g_Minigame._1CA4].endSeconds * 60;
+    }
+    if (g_Minigame._17C0 < start || g_Minigame._17C0 > end) {
+        g_Minigame._1CA2 = 0;
+        return;
+    }
+    for (i = 0; i < 3; i++) {
+        if (g_Minigame.progressItems[i].field_0x2A != 0) {
+            break;
+        }
+    }
+    if (i < 3) {
+        if (g_Minigame._1CA2 == 0) {
+            g_Minigame._1CA2 = 2;
+        }
+        return;
+    }
+    item = &g_Minigame.progressItems[1];
+    item->field_0x2A = 1;
+    item->field_0x2B = 1;
+    item->unk_0x2C = 4;
+    item->unk_0x2D = lbl_3_data_21E10[g_Minigame._1CA4 + 4];
+    item->unk_0x18 = 0;
+    item->field_0x1A = 0;
+    item->field_0x1C = lbl_3_data_21E68.unk_0xA;
+    item->unk_0x20 = 0;
+    item->unk_0x2E = 0;
+    item->pos.y = lbl_3_data_21D1C[3];
+    for (i = 0; i < 4; i++) {
+        item->unk_0x2F[i] = -1;
+    }
+    g_Minigame._1CA3 = 1;
+    g_Minigame._1CA2 = 0;
+    g_Minigame._1CA4++;
 }
 
 // .text:0x0014443C size:0x2E0 mapped:0x807834D0
