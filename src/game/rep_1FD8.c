@@ -12,6 +12,8 @@
 #include "Dolphin/gx.h"
 #include "game/game_batter.h"
 #include "Dolphin/mtxext.h"
+#include "game/gap_B7EF0.h"
+#include "game/m_sound.h"
 
 extern f32 lbl_3_rodata_21F0;
 extern u32 lbl_3_bss_9D84;
@@ -812,11 +814,18 @@ void fn_3_C42A4(s32* count, s32* drawn) {
 #pragma auto_inline reset
 
 typedef struct C5CE0Arg {
-    u8 _pad0[0x9C];
-    Vec pos; /* 0x9C */
-    u8 unk_0xA8; /* 0xA8: index in its position table */
-    u8 _padA9[0xBD - 0xA9];
-    u8 unk_0xBD; /* 0xBD */
+    u8 _pad0[0x99];
+    u8 unk_0x99;  /* 0x99: reset done outside live play */
+    u8 _pad9A[0x9C - 0x9A];
+    Vec pos;      /* 0x9C */
+    u8 unk_0xA8;  /* 0xA8: index in its position table */
+    u8 _padA9[0xAC - 0xA9];
+    f32 unk_0xAC; /* 0xAC: rise speed */
+    u8 unk_0xB0;  /* 0xB0: state */
+    u8 unk_0xB1;  /* 0xB1: state timer, frames */
+    u8 unk_0xB2;  /* 0xB2: armed */
+    u8 _padB3[0xBD - 0xB3];
+    u8 unk_0xBD;  /* 0xBD */
 } C5CE0Arg; /* view of StadiumObjectElem, whose header types 0x9C and 0xBC differently */
 
 // .text:0x000C444C size:0x2D8 mapped:0x807034E0
@@ -1488,6 +1497,7 @@ BOOL fn_3_C75B8(struct Struct_800339F0_Result* obj) {
 }
 
 // .text:0x000C77AC size:0x260 mapped:0x80706840
+#pragma auto_inline on /* FAKEMATCH: fn_3_C77AC is emitted and also inlined into fn_3_C7A0C */
 // Sets up a 12-way burst of particles around a lbl_3_data_17514 object: one every 30 degrees from its facing, released a few at a time over 30 frames.
 void fn_3_C77AC(struct Struct_800339F0_Result* obj, C5CE0Arg* src) {
     StaC2Particle* p = (StaC2Particle*)obj->listHead;
@@ -1519,9 +1529,98 @@ void fn_3_C77AC(struct Struct_800339F0_Result* obj, C5CE0Arg* src) {
 }
 
 // .text:0x000C7A0C size:0x650 mapped:0x80706AA0
-void fn_3_C7A0C(void) {
-    return;
+extern f32 lbl_3_data_17508[3];
+
+// Per-frame update of a lbl_3_data_17514 pop-up object: when a hit ball is heading for it and comes within 23 units it sinks 2.5,
+// shoots up to y = -5 with a particle burst, camera shake and sound, waits 41 frames and settles back.
+void fn_3_C7A0C(C5CE0Arg* obj) {
+    Vec sfxPos;
+    struct Struct_800339F0_Result* burst;
+    f32 x;
+    f32 dist;
+
+    if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
+        if (obj->unk_0x99 == 0) {
+            obj->pos.y = lbl_3_data_17514[obj->unk_0xA8].pos.y;
+            obj->unk_0xB0 = 0;
+            obj->unk_0xB2 = 1;
+            CTRLSetTranslation((Control*)obj, obj->pos.x, obj->pos.y, obj->pos.z);
+            pitchingMachinePitching((u8)(obj->unk_0xA8 + 0x3E));
+            obj->unk_0x99 = 1;
+        }
+        if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
+            obj->unk_0xAC = lbl_3_data_17508[fn_3_B7F70(3)];
+        }
+        return;
+    }
+    obj->unk_0x99 = 0;
+    switch (obj->unk_0xB0) {
+    case 0:
+        if (obj->unk_0xB2 != 0) {
+            if (g_Ball.ballState != 0) {
+                obj->unk_0xB2 = 0;
+            } else if (g_Ball.physicsSubstruct.velocity.z < 0.0f) {
+                obj->unk_0xB2 = 0;
+            } else if (g_Ball.deadBallReason != 0) {
+                obj->unk_0xB2 = 0;
+            } else {
+                x = (g_Ball.physicsSubstruct.velocity.x / g_Ball.physicsSubstruct.velocity.z) * (obj->pos.z - g_Ball.AtBat_Contact_BallPos.z) + g_Ball.AtBat_Contact_BallPos.x;
+                if (x < obj->pos.x - 25.0f || x > 25.0f + obj->pos.x) {
+                    obj->unk_0xB2 = 0;
+                } else {
+                    dist = sqrt(pow(obj->pos.x - g_Ball.AtBat_Contact_BallPos.x, 2.0) + pow(obj->pos.y + g_Ball.AtBat_Contact_BallPos.y, 2.0) + pow(obj->pos.z - g_Ball.AtBat_Contact_BallPos.z, 2.0));
+                    if (dist < 23.0f && g_Ball.AtBat_Contact_BallPos.y < 3.0f - obj->pos.y) {
+                        obj->unk_0xB0 = 1;
+                    }
+                }
+            }
+        }
+        break;
+    case 1:
+        if (obj->pos.y <= lbl_3_data_17514[obj->unk_0xA8].pos.y - 2.5) {
+            obj->pos.y = lbl_3_data_17514[obj->unk_0xA8].pos.y - 2.5;
+            obj->unk_0xB0 = 2;
+        } else {
+            obj->pos.y -= 0.25;
+        }
+        break;
+    case 2:
+        obj->pos.y += obj->unk_0xAC;
+        if (obj->pos.y >= -5.0) {
+            obj->pos.y = -5.0f;
+            memcpy(&sfxPos, &obj->pos, sizeof(Vec));
+            obj->unk_0xB0 = 3;
+            obj->unk_0xB1 = 0;
+            lbl_3_bss_9D81 = 1;
+            fn_800528AC((void (*)(void))fn_3_C3A38);
+            fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 5, (VecXYZ*)&sfxPos, NULL, 9);
+        }
+        if (obj->pos.y + 4.0f * obj->unk_0xAC >= -5.0) {
+            /* FAKEMATCH: UnknownHeaders.h declares the last parameter s32; the u8 conversion at the call needs the real prototype (gap_80032038.h) */
+            burst = ((struct Struct_800339F0_Result* (*)(void (*)(void), u8, s32, s32, BOOL, u8))fn_80033A24)((void (*)(void))fn_3_C75B8, 0x80, 0, 0xC, 1, obj->unk_0xA8 + 0x3E);
+            if (burst != NULL) {
+                fn_3_C77AC(burst, obj);
+            }
+        }
+        break;
+    case 3:
+        if (obj->unk_0xB1++ > 40) {
+            obj->unk_0xB0 = 4;
+            obj->unk_0xB1 = 0;
+        }
+        break;
+    case 4:
+        if (obj->pos.y <= lbl_3_data_17514[obj->unk_0xA8].pos.y) {
+            obj->pos.y = lbl_3_data_17514[obj->unk_0xA8].pos.y;
+            obj->unk_0xB0 = 0;
+        } else {
+            obj->pos.y -= 0.2;
+        }
+        break;
+    }
+    CTRLSetTranslation((Control*)obj, obj->pos.x, obj->pos.y, obj->pos.z);
 }
+#pragma auto_inline reset
 
 // .text:0x000C805C size:0x1E0 mapped:0x807070F0
 extern u8 lbl_3_bss_9DE4;

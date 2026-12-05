@@ -59,7 +59,7 @@ void fn_3_C7444(ActorObject* arg0);
 void fn_3_C749C(void);
 BOOL fn_3_C75B8(struct Struct_800339F0_Result* obj);
 void fn_3_C77AC(struct Struct_800339F0_Result* obj, struct C5CE0Arg* src);
-void fn_3_C7A0C(void);
+void fn_3_C7A0C(struct C5CE0Arg* obj);
 void fn_3_C805C(s32* count, s32* drawn);
 struct StadiumModel* fn_3_C823C(s32 arg0, Mtx m);
 void fn_3_C82B4(void);
