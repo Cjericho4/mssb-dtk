@@ -15,6 +15,9 @@ typedef union {
     } motion;
 } FielderImpact;
 
+/* Divisor guard; the argument is evaluated twice, as retail does (two sqrt expansions in fn_3_AAFF0). */
+#define NONZERO_F32(v) ((0.0f == (v)) ? 1.0f : (v))
+
 extern void fn_8004AFA8(s32 slot);
 extern void fn_8004AE18(s32 slot);
 
@@ -533,7 +536,7 @@ s32 fn_3_A6ABC(f32 x, f32 z) {
     xSquared = dx * dx;
     zSquared = dz * dz;
     distance = dolsqrtf2(xSquared + zSquared);
-    denominator = (0.0f == speed) ? 1.0f : speed;
+    denominator = NONZERO_F32(speed);
     if (distance > 60.0f) {
         frames = (s32)(1.15f * distance / denominator);
     } else if (distance > 30.0f) {
@@ -1137,14 +1140,68 @@ BOOL fn_3_AABF8(void) {
 }
 
 // .text:0x000AAC84 size:0x36C mapped:0x806E9D18
-void fn_3_AAC84(void) {
-    return;
+/* Non-matching: 23 lines (registers). The inlined throw-time estimate keeps x, z and speed in f4, f5, f6 in the
+ * target and in f3, f2, f5 here. Tried argument locals, a Fielder pointer, s16 target and wrapper inlines. */
+// Aims a throw at the fielder covering the cut-off slot (unkD0[4]), or at the fixed spot when nobody covers it.
+#pragma auto_inline on
+void fn_3_AAC84(f32* x, f32* z) {
+    s32 target = g_FieldingLogic.unkD0[4];
+
+    if (target < 0) {
+        *x = lbl_3_data_4444[4].x;
+        *z = lbl_3_data_4444[4].z;
+        g_Ball.ballIsLooseInd_unused = 1;
+        g_Ball.fielderBeingThrownTo = -1;
+    } else {
+        s32 frames;
+
+        frames = fn_3_A6ABC(g_Fielders[target].pos[0], g_Fielders[target].pos[2]);
+        frames -= 10;
+        if (g_Fielders[target].unk17E < frames) {
+            *x = g_Fielders[target].prevPos[0];
+            *z = g_Fielders[target].prevPos[2];
+        } else {
+            *x = frames * g_Fielders[target].unk30 + g_Fielders[target].pos[0];
+            *z = frames * g_Fielders[target].unk34 + g_Fielders[target].pos[2];
+        }
+        g_Ball.fielderBeingThrownTo = target;
+    }
 }
+#pragma auto_inline reset
 
 // .text:0x000AAFF0 size:0x564 mapped:0x806EA084
-void fn_3_AAFF0(void) {
-    return;
+// Aims a throw at the covering fielder (unkBE): at his destination if he arrives before the ball, else led along his run.
+#pragma auto_inline on
+void fn_3_AAFF0(f32* x, f32* z) {
+    Fielder* fielder = &g_Fielders[g_FieldingLogic.unkBE];
+    s32 frames;
+    f32 dx;
+    f32 dz;
+    f32 len;
+    f32 speed;
+
+    frames = fn_3_A6ABC(fielder->pos[0], fielder->pos[2]);
+    if (fielder->unk17E < frames - 5) {
+        *x = fielder->prevPos[0];
+        *z = fielder->prevPos[2];
+    } else {
+        dx = fielder->prevPos[0] - fielder->pos[0];
+        dz = fielder->prevPos[2] - fielder->pos[2];
+        len = NONZERO_F32(dolsqrtf2(dx * dx + dz * dz));
+        if (len <= 0.1f) {
+            len = 0.1f;
+        }
+        dx /= len;
+        dz /= len;
+        speed = 0.9f * fielder->unk58;
+        dx *= speed;
+        dz *= speed;
+        *x = dx * (frames - 10) + fielder->pos[0];
+        *z = dz * (frames - 10) + fielder->pos[2];
+    }
+    g_Ball.fielderBeingThrownTo = g_FieldingLogic.unkBE;
 }
+#pragma auto_inline reset
 
 // .text:0x000AB554 size:0x5C mapped:0x806EA5E8
 void fn_3_AB554(void) {
