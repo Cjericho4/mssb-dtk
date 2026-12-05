@@ -298,8 +298,7 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_3_E3044 | 2 small diffs: lbz before `mr r31`, deg->rad load order (.agent/attempts/fn_3_E3044.c + .headers.diff) |
 | fn_3_7AFE4 | 4 lines: lis/addi pairing of g_Scores vs g_GameLogic; needs the fn_3_7AEEC loop as an inline copy (attempt: .agent/attempts/fn_3_7AFE4.c) |
 | fn_3_6FA28 | 24 lines: second g_Ball base and stadium-table index registers, constant load order (attempt: .agent/attempts/fn_3_6FA28.c) |
-| fn_3_142088 | ~58 lines: inlined fn_3_142030 texel index associated differently; all term orders brute-forced (.agent/attempts/fn_3_142088.c) |
-| fn_3_144ADC | ~38 lines lerp load scheduling (.agent/attempts/fn_3_144ADC.c + .headers.diff) |
+| fn_3_144ADC | 2 lines (schedule): case-1 lerp loads lbl_3_data_21D2C[1] before [0]; code is in src with a Non-matching note |
 | fn_3_215AC | ~32 lines float reg numbering only (.agent/attempts/fn_3_215AC.c) |
 | fn_3_C937C | ~11 lines regalloc around player-entry update (.agent/attempts/fn_3_C937C.c + .headers.diff) |
 | fn_3_105E00 | target has no extsh before x+w (needs s32 params) but that breaks matched caller fn_3_105CDC (.agent/attempts/fn_3_105E00.c + .headers.diff) |
@@ -326,7 +325,6 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_3_11897C | Register allocation mismatch: target uses lwzx+r8 for entries_68 array access, compiler generates add+lwz; register number differences (r8/r7 vs r0/r6) |
 | fn_3_135600 | register allocation / scheduling (see git log) |
 | fn_3_20AE0 | first rodata float address materialized via addi, load deferred. gap_20A60 merged into rep_8C8.c (2026-10-16) so constants are now same-TU literals; still mismatches in every literal/decl-order/helper form |
-| fn_3_142030 | CW processes r3 before r4 regardless of expression order; instruction count and formula are correct but register scheduling differs. Co-Authored-By: Claude Sonn |
 | fn_3_FCEB0 | register allocation / scheduling (see git log) |
 | fn_3_11741C | target computes state as `nor; srawi; andc r6,r0(=2),r3`; every `2 & ~(~(a|b) >> 31)` spelling (s16/s32/u32 state, separate mask locals) gives or+nor or nor+rlwinm; a ternary gives another idiom |
 | fn_3_B27A4 | 3 lines after adding the g_GameLogic._140[1]/[0] stores and dropping two dead stores: only `addi r3,g_GameLogic@l` is scheduled before `li r0,-1` and the first sth (attempt: .agent/attempts/fn_3_B27A4.c) |
