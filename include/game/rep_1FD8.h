@@ -22,7 +22,7 @@ void fn_3_C24A0(void);
 void fn_3_C2644(void);
 void fn_3_C2974(void);
 void fn_3_C298C(void);
-u8 fn_3_C2AA0(Vec* pos, f32 width, f32 height);
+u8 fn_3_C2AA0(Vec pos, f32 width, f32 height);
 struct DustEmitter;
 void fn_3_C2C80(StaC2Particle* p, struct DustEmitter* emitter);
 void fn_3_C2EDC(StaC2Particle* p);

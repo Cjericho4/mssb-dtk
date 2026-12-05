@@ -316,47 +316,26 @@ void fn_3_C298C(void) {
 }
 
 // .text:0x000C2AA0 size:0x1E0 mapped:0x80701B34
-/* Non-matching: 15 lines, float register allocation in the corner setup only (see .agent/units notes). */
-// Returns whether a width x height quad at world position pos (transformed to view space in place) can be on screen.
-u8 fn_3_C2AA0(Vec* pos, f32 width, f32 height) {
+// Returns whether a width x height quad facing the camera at world position pos can be on screen.
+u8 fn_3_C2AA0(Vec pos, f32 width, f32 height) {
     Vec corners[4];
     Vec out;
     CameraView* view;
     u32 i;
     u8 acc;
     u8 flags;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 hw;
-    f32 hh;
-    f32 half;
-    f32 x0;
-    f32 y0;
-    f32 x1;
-    f32 y1;
 
     acc = 0;
     view = fn_80052734(fn_8005268C());
-    PSMTXMultVec(view->viewMtx, pos, pos);
-    if (pos->z > -1.0f || pos->z < -512.0f) {
+    PSMTXMultVec(view->viewMtx, &pos, &pos);
+    if (pos.z > -1.0f || pos.z < -512.0f) {
         return FALSE;
     }
-    half = 0.5f;
-    hh = height * half;
-    hw = width * half;
-    x = pos->x;
-    y = pos->y;
-    z = pos->z;
-    x0 = x - hw;
-    y0 = y - hh;
-    x1 = x + hw;
-    y1 = y + hh;
-    corners[0].z = corners[1].z = corners[2].z = corners[3].z = z;
-    corners[0].x = corners[3].x = x0;
-    corners[1].x = corners[2].x = x1;
-    corners[0].y = corners[1].y = y0;
-    corners[3].y = corners[2].y = y1;
+    corners[0].z = corners[1].z = corners[2].z = corners[3].z = pos.z;
+    corners[0].x = corners[3].x = pos.x - width / 2.0f;
+    corners[1].x = corners[2].x = pos.x + width / 2.0f;
+    corners[0].y = corners[1].y = pos.y - height / 2.0f;
+    corners[3].y = corners[2].y = pos.y + height / 2.0f;
     for (i = 0; i < 4; i++) {
         PSMTX44MultVec(view->projMtx, &corners[i], &out);
         flags = (out.x < -1.0f) | ((out.x > 1.0f) << 1);
@@ -432,14 +411,12 @@ void fn_3_C2EDC(StaC2Particle* p) {
 // Draws and updates the dust emitter's particles each frame, respawning the ones whose life ran out; skipped in menus and when off screen.
 BOOL fn_3_C30F0(DustEmitter* emitter) {
     StaC2Particle* p = emitter->particles;
-    Vec pos;
 
     if (g_GameLogic.gameStatus >= GAME_STATUS_0x1B && g_GameLogic.gameStatus <= GAME_STATUS_MINIGAME_READY) {
         return FALSE;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
-        pos = emitter->origin;
-        if (!fn_3_C2AA0(&pos, 4.0f, 4.0f)) {
+        if (!fn_3_C2AA0(emitter->origin, 4.0f, 4.0f)) {
             return FALSE;
         }
     }
