@@ -69,7 +69,7 @@ typedef struct WallBallCountdown {
     s16 unk_0x26; // 0x26
     u8 _pad28[0x2];
     s16 unk_0x2A; // 0x2A
-    u8 _pad2C[0x2];
+    s16 unk_0x2C; // 0x2C
     s16 unk_0x2E; // 0x2E
 } WallBallCountdown;
 extern WallBallCountdown lbl_3_data_21E68;
@@ -122,6 +122,11 @@ extern f32 lbl_3_data_21D1C[2][2];
 static inline f32 lerpFrames(f32 to, f32 from, s16 t, s16 n) {
     to -= from;
     return to * ((f32)t / (f32)n) + from;
+}
+
+/* Character height table entry (cm) scaled by the size multiplier, in world units. */
+static inline f32 charHeight(s32 charID) {
+    return 0.01f * (lbl_3_data_7F10[charID] * charSizeMultipliers[charID][0]);
 }
 
 static inline void setRandomTarget(MinigameRandomTarget* target, s32 strength) {
@@ -599,13 +604,53 @@ void fn_3_142CA8(void) {
     }
 }
 
+// Throws a panel item's ball at its chosen player (arcing, type 2) from the item's raised or lowered muzzle.
 // .text:0x00142DB4 size:0x31C mapped:0x80781E48
-void fn_3_142DB4(void) {
-    return;
-}
+void fn_3_142DB4(s32 idx) {
+    MinigameProgressItem* item = &g_Minigame.progressItems[idx];
+    MinigameObject* obj;
+    Fielder* fielder;
+    s32 i;
+    s32 charID;
+    f32 height;
+    f32 dx;
+    f32 dy;
+    f32 dz;
 
-static inline f32 charHeight(s32 charID) {
-    return 0.01f * (lbl_3_data_7F10[charID] * charSizeMultipliers[charID][0]);
+    for (i = 0; i < 40; i++) {
+        if (g_Minigame.objects[i].active == 0) {
+            break;
+        }
+    }
+    if (i < 40) {
+        obj = &g_Minigame.objects[i];
+        if (item->field_0x2B != 0) {
+            obj->pos.x = lbl_3_data_21BC4[idx].unk_0x24.x;
+            obj->pos.y = lbl_3_data_21BC4[idx].unk_0x24.y;
+            obj->pos.z = lbl_3_data_21BC4[idx].unk_0x24.z;
+        } else {
+            obj->pos.x = lbl_3_data_21BC4[idx].unk_0x18.x;
+            obj->pos.y = lbl_3_data_21BC4[idx].unk_0x18.y;
+            obj->pos.z = lbl_3_data_21BC4[idx].unk_0x18.z;
+        }
+        obj->unk_0x22 = item->unk_0x35;
+        fielder = &g_Fielders[item->unk_0x34];
+        obj->_1C = item->unk_0x35;
+        dy = lbl_3_data_21B94[g_Minigame._1CAD[item->unk_0x35]].y - obj->pos.y;
+        dz = lbl_3_data_21B94[g_Minigame._1CAD[item->unk_0x35]].z - obj->pos.z;
+        charID = fielder->unk_0x17A;
+        height = charHeight(charID);
+        height = lbl_3_data_21D2C[1] + height;
+        dy += height;
+        dx = lbl_3_data_21B94[g_Minigame._1CAD[item->unk_0x35]].x - obj->pos.x;
+        obj->rot.x = dx / lbl_3_data_21E68.unk_0x2C;
+        obj->rot.y = dy / lbl_3_data_21E68.unk_0x2C;
+        obj->rot.z = dz / lbl_3_data_21E68.unk_0x2C;
+        obj->_18 = 0.0f;
+        obj->active = 2;
+        obj->unk_0x20 = 0;
+        fn_3_15730C(i, obj->pos.x, -obj->pos.y, obj->pos.z);
+    }
 }
 
 /* Launches a free minigame object from spawn point `index` toward the player's target. */

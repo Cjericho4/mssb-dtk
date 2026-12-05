@@ -15,7 +15,7 @@ s32 fn_3_142570(s8 player);
 u8 fn_3_1428F0(s8 player, u8 force);
 void fn_3_142C18(void);
 void fn_3_142CA8(void);
-void fn_3_142DB4(void);
+void fn_3_142DB4(s32 idx);
 void fn_3_1430D0(s32 index, s32 player);
 void fn_3_143358(s32 slotIdx);
 void fn_3_143714(void);
