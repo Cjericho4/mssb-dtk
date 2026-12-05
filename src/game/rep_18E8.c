@@ -903,9 +903,112 @@ void fn_3_A41E8(s32 base) {
 }
 
 // .text:0x000A46A0 size:0x370 mapped:0x806E3734
-s32 fn_3_A46A0(s32 idx) {
+extern u8 lbl_3_data_1C38[2]; /* low / high percent chance of a heads-up play, scaled by AI difficulty */
+/* FAKEMATCH: referenced through its rodata symbol (as 15.0f, 8.0f via the header externs) so pool_data leaves
+ * 1.5f and the conversion constant unpooled. */
+extern const f32 lbl_3_rodata_1A14; /* 2.0f */
+
+/* FAKEMATCH: copy of fn_3_A36BC (defined later) with the constants spelled for the pooled caller. */
+static inline s32 ballByThePlate(void) {
+    if (g_Ball.AtBat_Contact_BallPos.z < lbl_3_rodata_1A0C &&
+        g_Ball.AtBat_Contact_BallPos.z > lbl_3_rodata_1A10 &&
+        g_Ball.AtBat_Contact_BallPos.z < 1.5f + g_Ball.AtBat_Contact_BallPos.x &&
+        g_Ball.AtBat_Contact_BallPos.z > g_Ball.AtBat_Contact_BallPos.x - 1.5f &&
+        g_Ball.AtBat_Contact_BallPos.x > g_Runners[0].position.x) {
+        return 1;
+    }
     return 0;
 }
+
+/* FAKEMATCH: copy of fn_3_A4158 (defined later) taking the runner. */
+static inline void aimAtRunner(InMemRunnerType* r) {
+    if (r->runningDirectionCode == 2) {
+        fn_3_52F4C(g_Ball.fielderWBallIndex, r->position.x, r->position.z);
+    } else {
+        fn_3_52F4C(g_Ball.fielderWBallIndex, r->position.x + lbl_3_rodata_1A14 * (r->velocity.x * r->distanceFromBall),
+                   r->position.z + lbl_3_rodata_1A14 * (r->velocity.y * r->distanceFromBall));
+    }
+}
+
+/* Non-matching: 21 lines (registers). `runner` and the saved `idx * 4` are swapped (r28/r27 in the target), and
+ * in the tag-at-home block `li 9` / `&g_FieldingLogic` take r6/r5 in the target, r5/r6 here. 2,160 declaration
+ * and initialisation orders give 21, 28 or 34 lines; keeping any float other than 1.5f as the literal costs 8. */
+// Commits the ball holder to the play on runner `idx`: sets the throw target (unkCC), the run-to base (unkC4)
+// and aims him; returns 0 when there is no play.
+#pragma pool_data on
+s32 fn_3_A46A0(s32 idx) {
+    InMemRunnerType* runner;
+    s32 chance;
+    s32 holderIdx;
+    s32 action;
+    s32 target;
+    Fielder* holder;
+
+    runner = &g_Runners[idx];
+    holderIdx = g_Ball.fielderWBallIndex;
+    holder = &g_Fielders[holderIdx];
+    if (idx < 0) {
+        g_FieldingLogic.unkCC = -1;
+        g_FieldingLogic.unkC4 = -1;
+        return 0;
+    }
+    if (idx == 0 && runner->currentBase == 0 && holder->unk1ED == 0 && ballByThePlate()) {
+        g_FieldingLogic.unkDE = idx;
+        g_FieldingLogic.unkCC = 9;
+        g_FieldingLogic.unkC4 = -1;
+        fn_3_52F4C(holderIdx, runner->position.x, runner->position.z);
+        return 1;
+    }
+    target = lbl_3_bss_1838[idx];
+    if (target >= 0) {
+        if (holder->unk1ED != 0) {
+            g_FieldingLogic.unkCC = -1;
+            g_FieldingLogic.unkDE = -1;
+            return 1;
+        }
+        if (g_FieldingLogic.unkCC != target) {
+            g_FieldingLogic.unkCC = target;
+            if ((s16)target == 9) {
+                if (g_FieldingLogic.unk_0x130 != 0 &&
+                    g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam] == 0) {
+                    g_FieldingLogic.unkCC = -1;
+                } else {
+                    g_FieldingLogic.unkDE = idx;
+                }
+            }
+            if (g_FieldingLogic.unkCC != 9) {
+                fn_3_52F4C(holderIdx, lbl_3_data_4444[g_FieldingLogic.unkCC].x,
+                           lbl_3_data_4444[g_FieldingLogic.unkCC].z);
+            }
+        }
+        if (g_FieldingLogic.unkCC == 9) {
+            aimAtRunner(runner);
+        }
+    } else {
+        g_FieldingLogic.unkCC = -1;
+        g_FieldingLogic.unkDE = -1;
+    }
+    action = lbl_3_bss_1828[idx];
+    if (action >= 10) {
+        g_FieldingLogic.unkC4 = -1;
+        return 1;
+    }
+    g_FieldingLogic.unkC4 = action;
+    g_FieldingLogic.unk_0x12D = 1;
+    if (lbl_3_bss_1858[idx] >= 4) {
+        chance = lbl_3_data_1C38[0] +
+                 (s32)((lbl_3_data_1C38[1] - lbl_3_data_1C38[0]) *
+                       g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.awayTeamBattingInd_battingTeam]);
+        if (chance < RandomInt_Game(100)) {
+            g_FieldingLogic.unk_0x12D = 0;
+        }
+    }
+    if (g_FieldingLogic.unkC4 == -1 && g_FieldingLogic.unkCC == -1) {
+        return 0;
+    }
+    return 1;
+}
+#pragma pool_data reset
 
 // .text:0x000A4A10 size:0x540 mapped:0x806E3AA4
 void fn_3_A4A10(void) {
