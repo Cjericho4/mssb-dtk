@@ -58,7 +58,9 @@ typedef struct WallBallCountdown {
     s16 unk_0x10; // 0x10
     u8 _pad12[0x2];
     s16 unk_0x14; // 0x14
-    u8 _pad16[0x6];
+    u8 _pad16[0x2];
+    s16 unk_0x18; // 0x18
+    s16 unk_0x1A; // 0x1A
     s16 unk_0x1C; // 0x1C
     u8 _pad1E[0x2];
     s16 unk_0x20; // 0x20
@@ -606,13 +608,10 @@ static inline f32 charHeight(s32 charID) {
     return 0.01f * (lbl_3_data_7F10[charID] * charSizeMultipliers[charID][0]);
 }
 
-/* Non-matching: 21 lines (schedule only). Same instructions; the target loads obj->pos.y and the
- * int-to-float bias earlier. Needs the height product in an inline (no fmadds) and `dy += height`.
- * Statement orders, result locals and helper shapes brute-forced without change. */
-// Launches a free minigame object from spawn point `index` toward the player's target, reaching it in unk_0x2A frames.
-// .text:0x001430D0 size:0x288 mapped:0x80782164
-void fn_3_1430D0(s32 index, s32 player) {
+/* Launches a free minigame object from spawn point `index` toward the player's target. */
+static inline void launchBall(s32 index, s32 player) {
     MinigameObject* obj;
+    Fielder* fielder;
     s32 i;
     f32 height;
     f32 dx;
@@ -627,9 +626,48 @@ void fn_3_1430D0(s32 index, s32 player) {
     if (i < 40) {
         obj = &g_Minigame.objects[i];
         fn_3_118358(index, (Vec*)&obj->pos);
+        fielder = &g_Fielders[g_Minigame.minigameFielderIndex[player]];
         dy = lbl_3_data_21B94[g_Minigame._1CAD[player]].y - obj->pos.y;
         dz = lbl_3_data_21B94[g_Minigame._1CAD[player]].z - obj->pos.z;
-        height = charHeight(g_Fielders[g_Minigame.minigameFielderIndex[player]].unk_0x17A);
+        height = charHeight(fielder->unk_0x17A);
+        height = lbl_3_data_21D2C[1] + height;
+        dy += height;
+        dx = lbl_3_data_21B94[g_Minigame._1CAD[player]].x - obj->pos.x;
+        obj->rot.x = dx / lbl_3_data_21E68.unk_0x2A;
+        obj->rot.y = dy / lbl_3_data_21E68.unk_0x2A;
+        obj->rot.z = dz / lbl_3_data_21E68.unk_0x2A;
+        obj->active = 1;
+        obj->unk_0x20 = 0;
+        obj->_1C = player;
+        fn_3_15730C(i, obj->pos.x, -obj->pos.y, obj->pos.z);
+    }
+}
+
+/* FAKEMATCH: launchBall above is the same body; this one only matches written out (as a wrapper obj and i
+ * swap registers). */
+// Launches a free minigame object from spawn point `index` toward the player's target, reaching it in unk_0x2A frames.
+// .text:0x001430D0 size:0x288 mapped:0x80782164
+void fn_3_1430D0(s32 index, s32 player) {
+    MinigameObject* obj;
+    Fielder* fielder;
+    s32 i;
+    f32 height;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+
+    for (i = 0; i < 40; i++) {
+        if (g_Minigame.objects[i].active == 0) {
+            break;
+        }
+    }
+    if (i < 40) {
+        obj = &g_Minigame.objects[i];
+        fn_3_118358(index, (Vec*)&obj->pos);
+        fielder = &g_Fielders[g_Minigame.minigameFielderIndex[player]];
+        dy = lbl_3_data_21B94[g_Minigame._1CAD[player]].y - obj->pos.y;
+        dz = lbl_3_data_21B94[g_Minigame._1CAD[player]].z - obj->pos.z;
+        height = charHeight(fielder->unk_0x17A);
         height = lbl_3_data_21D2C[1] + height;
         dy += height;
         dx = lbl_3_data_21B94[g_Minigame._1CAD[player]].x - obj->pos.x;
@@ -813,9 +851,41 @@ s32 fn_3_143770(MinigameProgressItem* item) {
     return TRUE;
 }
 
+// Open panel item: a raised one volleys a ball at every player each unk_0x18 frames, a lowered one serves its queued players.
 // .text:0x001439EC size:0x5C0 mapped:0x80782A80
-void fn_3_1439EC(s32 arg0) {
-    return;
+void fn_3_1439EC(s32 idx) {
+    MinigameProgressItem* item = &g_Minigame.progressItems[idx];
+    s32 i;
+
+    if (item->field_0x2B != 0) {
+        item->unk_0x20++;
+        if (item->unk_0x20 == 1) {
+            item->unk_0x2E = 0;
+        }
+        if (item->unk_0x20 >= lbl_3_data_21E68.unk_0x18) {
+            item->unk_0x20 = 0;
+            for (i = 0; i < 4; i++) {
+                launchBall(idx, i);
+                fn_3_90064(0x2DA);
+            }
+            item->unk_0x2E = 1;
+        }
+    } else if (item->unk_0x2E != 0) {
+        item->unk_0x26++;
+        if (item->unk_0x26 == lbl_3_data_21E68.unk_0x1A) {
+            launchBall(idx, item->unk_0x2F[0]);
+            item->unk_0x34 = -1;
+            item->unk_0x2F[0] = item->unk_0x2F[1];
+            item->unk_0x2F[1] = item->unk_0x2F[2];
+            item->unk_0x2F[2] = item->unk_0x2F[3];
+            item->unk_0x2F[3] = -1;
+            if (item->unk_0x2F[0] < 0) {
+                item->unk_0x2E = 0;
+            }
+            item->unk_0x26 = 0;
+            fn_3_90064(0x2DA);
+        }
+    }
 }
 
 // .text:0x00143FAC size:0x80 mapped:0x80783040

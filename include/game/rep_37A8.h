@@ -20,7 +20,7 @@ void fn_3_1430D0(s32 index, s32 player);
 void fn_3_143358(s32 slotIdx);
 void fn_3_143714(void);
 s32 fn_3_143770(MinigameProgressItem* item);
-void fn_3_1439EC(s32 arg0);
+void fn_3_1439EC(s32 idx);
 void fn_3_143FAC(s32 arg0);
 void fn_3_14402C(s32 idx);
 void fn_3_14423C(void);
