@@ -133,6 +133,19 @@ void fn_3_133200(void) {
 }
 
 // .text:0x00133320 size:0x2C mapped:0x807723B4
+/* Clears the four per-player state bytes for this frame. */
+static inline void clearWallBallPlayerStates(void) {
+    s8 i = 0;
+    do {
+        // Accessing the global directly with the index i
+        // avoids the pre-calculation of the pointer.
+        g_Minigame.player_states[i] = 0;
+        i++;
+    } while (i < 4);
+}
+
+// Standalone copy of clearWallBallPlayerStates.
+/* FAKEMATCH: duplicated body; wrapping the inline changes this function's code. */
 void fn_3_133320(void) {
     s8 i = 0;
     do {
@@ -393,6 +406,21 @@ static inline void fn_3_135924_clamp(Vec* p) {
     }
 }
 
+/* Pushes low coins out of the 3.5-unit circle around the arena centre. */
+static inline void keepWallBallCoinsOffCentre(void) {
+    u32 i;
+    Vec* coin;
+
+    for (i = 0; i < 100; i++) {
+        if (g_Minigame.wallBall_coinsVisibleInd[i] == 1 && g_Minigame.wallBall_coinCoordinates[i].y < 3.0f) {
+            coin = (Vec*)&g_Minigame.wallBall_coinCoordinates[i];
+            fn_3_135924_clamp(coin);
+        }
+    }
+}
+
+// Standalone copy of keepWallBallCoinsOffCentre.
+/* FAKEMATCH: duplicated body; wrapping the inline changes this function's code. */
 void fn_3_135924(void) {
     u32 i;
 
@@ -539,6 +567,20 @@ void fn_3_135FF4(void) {
 }
 
 // .text:0x00136048 size:0x74 mapped:0x807750DC
+/* Advances the four beam angles by the per-frame turn rate. */
+static inline void rotateWallBallBeams(void) {
+    s32 i;
+
+    i = 0;
+    do {
+        g_Minigame.starDashAngles[i] += lbl_3_data_21A44;
+        g_Minigame.starDashAngles[i] = fn_3_9FE6C_normalizeAngle(g_Minigame.starDashAngles[i ]);
+        i++;
+    } while (i < 4);
+}
+
+// Standalone copy of rotateWallBallBeams.
+/* FAKEMATCH: duplicated body; wrapping the inline changes this function's code. */
 void fn_3_136048(void) {
     s32 i;
 
@@ -644,7 +686,8 @@ void fn_3_136CF4(Rep3520Obj136CF4* obj) {
 }
 
 // .text:0x00136EA4 size:0x1FC mapped:0x80775F38
-void fn_3_136EA4(void) {
+/* Power-up item: runs its flight, expires the holder's effect, or launches a new one in a random direction. */
+static inline void updateWallBallPowerup(void) {
     s8 id;
     f32 angle;
 
@@ -682,6 +725,10 @@ void fn_3_136EA4(void) {
         g_Minigame._CC4 = lbl_3_data_21AF8[1] * (f32)sin(angle);
         g_Minigame._CCC = lbl_3_data_21B10[1];
     }
+}
+
+void fn_3_136EA4(void) {
+    updateWallBallPowerup();
 }
 
 // .text:0x001370A0 size:0x148 mapped:0x80776134
@@ -1058,7 +1105,8 @@ void fn_3_1391C0(void) {
 
 
 
-void fn_3_139700(void) {
+/* Runs the bonus object while it is active; a finished turn switches it off. */
+static inline void updateWallBallBonusObject(void) {
     if ((u8) g_Minigame._B6C._40[0] != 0) {
         if ((u8) g_Minigame.turnOverStatus != 0) {
             g_Minigame._B6C._40[0] = 0;
@@ -1066,6 +1114,10 @@ void fn_3_139700(void) {
         }
         fn_3_1391C0();
     }
+}
+
+void fn_3_139700(void) {
+    updateWallBallBonusObject();
 }
 
 static inline void updateWallBallCoins(void) {
@@ -1294,7 +1346,8 @@ void fn_3_13AE1C(void) {
 
 // .text:0x0013AFE4 size:0x2A0 mapped:0x8077A078
 void fn_3_14E894(void);
-void fn_3_13AFE4(void) {
+/* Turn end: starts the finish banner when time runs out, then fades out and records the result. */
+static inline void updateWallBallTurnEnd(void) {
     if (g_Minigame.turnOverStatus == 0) {
         if (g_Minigame._17C4 == 0) {
             g_Minigame.turnOverStatus = 1;
@@ -1316,9 +1369,47 @@ void fn_3_13AFE4(void) {
     }
 }
 
+void fn_3_13AFE4(void) {
+    updateWallBallTurnEnd();
+}
+
 // .text:0x0013B284 size:0x740 mapped:0x8077A318
+extern u16 lbl_3_data_81FC[57];
+
+/* Counts the round timer down (frames) and beeps once a second during the last ten seconds. */
+static inline void tickWallBallRoundTimer(void) {
+    if (g_Minigame._17C4 != 0) {
+        g_Minigame._17C4--;
+        if (g_Minigame._17C4 < 600 && g_Minigame._17C4 != 0 && g_Minigame._17C4 % 60 == 0) {
+            fn_3_90064(lbl_3_data_81FC[40]);
+        }
+    }
+}
+
+// Wall-ball in-play frame update: timers, players, coins, beams, balls, the power-up and the turn end.
 void fn_3_13B284(void) {
-    return;
+    /* FAKEMATCH (prototype): gap_106DFC.h declares fn_3_108854(void) returning void; its result is tested here. */
+    if (((s32 (*)(void))fn_3_108854)() != 0) {
+        return;
+    }
+    if (g_Minigame.turnOverStatus == 0) {
+        g_Minigame._17C0++;
+    }
+    tickWallBallRoundTimer();
+    fn_3_13334C();
+    fn_3_2F484();
+    clearWallBallPlayerStates();
+    fn_3_136220();
+    fn_3_139CA0();
+    fn_3_139808();
+    updateWallBallCoins();
+    updateWallBallBonusObject();
+    fn_3_13AA78();
+    rotateWallBallBeams();
+    fn_3_138AA4();
+    updateWallBallPowerup();
+    keepWallBallCoinsOffCentre();
+    updateWallBallTurnEnd();
 }
 
 /* Ends the wall-ball round: records the result and clears coins, targets and the round countdown.
