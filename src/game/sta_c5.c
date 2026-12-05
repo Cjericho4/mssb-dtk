@@ -1157,8 +1157,58 @@ void fn_3_F65C8(s32* count) {
 }
 
 // .text:0x000F66C8 size:0x270 mapped:0x8073575C
-void fn_3_F66C8(void) {
-    return;
+/* Corner points (x, z) of each boundary quad; also StaC5Data1B820 +0x4. */
+extern f32 lbl_3_data_1B824[3][4][2];
+
+// Append each boundary-quad object to the collision list, with its model placed at two opposite
+// corners of the quad's bounding box.
+void fn_3_F66C8(s32* count) {
+    StaC5ObjControl control;
+    Mtx m;
+    struct StadiumModel* model;
+    u16 start;
+    s32 i;
+    s32 index;
+    StadiumObjectElem* object;
+    s32 j;
+    f32 minX;
+    f32 minZ;
+    f32 maxX;
+    f32 maxZ;
+
+    fn_3_B8574();
+    for (i = 0; i < lbl_3_bss_B21C; i++) {
+        start = lbl_3_common_bss_350E4[0].unk40[*count - 1] + lbl_3_common_bss_350E4[0].unk3C[*count - 1];
+        lbl_3_common_bss_350E4[0].unk40[*count] = start;
+        index = lbl_3_bss_B21B + i;
+        lbl_3_common_bss_350E4[0].unk44[start] = index;
+        lbl_3_common_bss_350E4[0].unk3C[*count]++;
+        object = &lbl_3_common_bss_350E4[0].src[index];
+        minX = maxX = lbl_3_data_1B824[object->unk9C][0][0];
+        minZ = maxZ = lbl_3_data_1B824[object->unk9C][0][1];
+        for (j = 1; j < 4; j++) {
+            if (minX > lbl_3_data_1B824[object->unk9C][j][0]) {
+                minX = lbl_3_data_1B824[object->unk9C][j][0];
+            } else if (maxX < lbl_3_data_1B824[object->unk9C][j][0]) {
+                maxX = lbl_3_data_1B824[object->unk9C][j][0];
+            }
+            if (minZ > lbl_3_data_1B824[object->unk9C][j][1]) {
+                minZ = lbl_3_data_1B824[object->unk9C][j][1];
+            } else if (maxZ < lbl_3_data_1B824[object->unk9C][j][1]) {
+                maxZ = lbl_3_data_1B824[object->unk9C][j][1];
+            }
+        }
+        model = lbl_3_common_bss_350E4[0].src[lbl_3_bss_B21B].unk_78;
+        CTRLSetTranslation(&control.control, minX, 0.0f, maxZ);
+        CTRLBuildMatrix(&control.control, m);
+        fn_3_B8464(m, model);
+        CTRLSetTranslation(&control.control, maxX, -5.0f, minZ);
+        CTRLBuildMatrix(&control.control, m);
+        fn_3_B8464(m, model);
+        fn_3_B8414(&lbl_3_common_bss_350E4[0].unk48[*count * 2].x, &lbl_3_common_bss_350E4[0].unk48[*count * 2 + 1].x);
+        (*count)++;
+        fn_3_B8574();
+    }
 }
 
 // .text:0x000F6938 size:0x15C mapped:0x807359CC
