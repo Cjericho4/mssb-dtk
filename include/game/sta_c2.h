@@ -193,7 +193,8 @@ typedef struct StaC2D00D0Src {
     f32 rotY;                   /* 0xC0 */
     f32 unkC4;                  /* 0xC4 */
     f32 unkC8;                  /* 0xC8 */
-    u8 _padCC[0xD1 - 0xCC];
+    u8 _padCC[0xD0 - 0xCC];
+    s8 dir;                     /* 0xD0: swing direction, +1 / -1 */
     u8 state;                   /* 0xD1 */
 } StaC2D00D0Src;
 
