@@ -48,7 +48,7 @@ void fn_3_C4F00(void);
 void fn_3_C5304(struct Struct_800339F0_Result* obj, struct C5CE0Arg* src);
 void fn_3_C54D0(StadiumObjectElem* elem);
 void fn_3_C56E8(StadiumObjectElem* elem);
-void fn_3_C597C(void);
+void fn_3_C597C(s32 idx);
 struct C5CE0Arg;
 BOOL fn_3_C5CE0(struct C5CE0Arg* arg0);
 void fn_3_C5DDC(void);

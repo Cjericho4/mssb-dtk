@@ -552,11 +552,17 @@ typedef struct {
 
 /* FAKEMATCH: view of this file's statics from the first one, for functions that address several from one base register. */
 typedef struct {
-    u8 _pad0[0x67];
+    u8 _pad0[0x2];
+    u8 unk_0x02;        /* 0x02: lbl_3_bss_9D82 */
+    u8 _pad3[0x62 - 0x3];
+    u8 unk_0x62;        /* 0x62: lbl_3_bss_9DE2, first stadium object of the burst group */
+    u8 unk_0x63;        /* 0x63: lbl_3_bss_9DE3, number of objects in the group */
+    u8 _pad64[0x67 - 0x64];
     u8 unk_0x67;        /* 0x67: lbl_3_bss_9DE7 */
     VecXYZ sfxPos[8];   /* 0x68: lbl_3_bss_9DE8 */
     u8 sfxState[8];     /* 0xC8: lbl_3_bss_9E48 */
     Bss9E50 unk_0xD0;   /* 0xD0: lbl_3_bss_9E50 */
+    s32 unk_0x18C;      /* 0x18C: lbl_3_bss_9F0C */
 } Rep1FD8Bss;
 
 extern Rep1FD8Bss lbl_3_bss_9D80;
@@ -807,7 +813,9 @@ typedef struct C5CE0Arg {
     u8 _pad0[0x9C];
     Vec pos; /* 0x9C */
     u8 unk_0xA8; /* 0xA8: index in its position table */
-} C5CE0Arg;
+    u8 _padA9[0xBD - 0xA9];
+    u8 unk_0xBD; /* 0xBD */
+} C5CE0Arg; /* view of StadiumObjectElem, whose header types 0x9C and 0xBC differently */
 
 // .text:0x000C444C size:0x2D8 mapped:0x807034E0
 // Sets up a burst of particles from a stadium object's position: random direction over the whole sphere, released six per frame.
@@ -1093,11 +1101,56 @@ void fn_3_C56E8(StadiumObjectElem* elem) {
 }
 
 // .text:0x000C597C size:0x364 mapped:0x80704A10
-void fn_3_C597C(void) {
-    return;
+// Starts stadium object idx's particle burst (with its sound) and puts the object in state 2, hidden, for 10 units of unkA0.
+void fn_3_C597C(s32 idx) {
+    struct Struct_800339F0_Result* obj;
+    u32 i;
+    StaC2Particle* p;
+    StadiumObjectElem* elem = &lbl_3_common_bss_350E4[0].src[idx];
+    f32 speed;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 pitch;
+    f32 yaw;
+
+    pitchingMachinePitching((u8)(elem->unk_A8 + 0x2A));
+    /* FAKEMATCH: UnknownHeaders.h declares the last parameter s32; the u8 conversion at the call needs the real prototype (gap_80032038.h) */
+    obj = ((struct Struct_800339F0_Result* (*)(void (*)(void), u8, s32, s32, BOOL, u8))fn_80033A24)((void (*)(void))fn_3_C4724, 0x80, 0, 0x18, 1, elem->unk_A8 + 0x34);
+    if (obj != NULL) {
+        /* FAKEMATCH: copy of fn_3_C444C; inlining it allocates the float registers in another order */
+        p = (StaC2Particle*)obj->listHead;
+        x = ((C5CE0Arg*)elem)->pos.x;
+        y = ((C5CE0Arg*)elem)->pos.y;
+        z = ((C5CE0Arg*)elem)->pos.z;
+        for (i = 0; p != NULL; p = p->next, i++) {
+            p->pos.x = x;
+            p->pos.y = y;
+            p->pos.z = z;
+            pitch = 3.1415927f * (rand() % 360) / 180.0f;
+            yaw = 3.1415927f * (rand() % 360) / 180.0f;
+            speed = 0.5f - (rand() % 3) / 10.0f;
+            p->vel.x = speed * cos(pitch) * cos(yaw);
+            p->vel.y = -speed * sin(pitch);
+            p->vel.z = speed * sin(pitch) * cos(yaw);
+            p->unk3C = 4.4f;
+            p->unk38 = 4.4f;
+            p->unk48 = i / 6;
+            p->unk4D = 0x1B;
+            p->unk4E = 0;
+            p->unk40[0] = p->unk40[1] = p->unk40[2] = p->unk43 = 0xFF;
+            p->unk4A = 1;
+        }
+        obj->field_0x10 = lbl_3_bss_9F0C;
+        obj->field_0x24 = 30;
+    }
+    ((C5CE0Arg*)elem)->unk_0xBD = 2;
+    elem->flag90_80 = 0;
+    elem->unkA0 = 10.0f;
 }
 
 // .text:0x000C5CE0 size:0xFC mapped:0x80704D74
+#pragma auto_inline on /* FAKEMATCH: emitted and also inlined into fn_3_C5DDC */
 BOOL fn_3_C5CE0(C5CE0Arg* arg0) {
     VecXYZ fpos = {0.0f, 0.0f, 0.0f};
     Vec diff;
@@ -1119,9 +1172,69 @@ BOOL fn_3_C5CE0(C5CE0Arg* arg0) {
 }
 
 // .text:0x000C5DDC size:0x480 mapped:0x80704E70
+// Task: bursts each armed object of the group when a fielder comes within reach, hiding it for 10 units of unkA0; removes itself when flagged.
 void fn_3_C5DDC(void) {
-    return;
+    struct Struct_800339F0_Result* obj;
+    Rep1FD8Bss* bss = &lbl_3_bss_9D80;
+    u32 j;
+    StaC2Particle* p;
+    C5CE0Arg* elem;
+    u32 i;
+    Vec origin;
+    f32 x;
+    f32 speed;
+    f32 y;
+    f32 z;
+    f32 pitch;
+    f32 yaw;
+
+    if (bss->unk_0x02 != 0) {
+        bss->unk_0x02 = 0;
+        fn_800B0A14_removeQueue();
+        return;
+    }
+    for (i = 0; i < bss->unk_0x63; i++) {
+        elem = (C5CE0Arg*)&lbl_3_common_bss_350E4[0].src[bss->unk_0x62 + i];
+        if (elem->unk_0xBD == 1) {
+            if ((u8)fn_3_C5CE0(elem)) {
+                /* FAKEMATCH: UnknownHeaders.h declares the last parameter s32; the u8 conversion at the call needs the real prototype (gap_80032038.h) */
+                obj = ((struct Struct_800339F0_Result* (*)(void (*)(void), u8, s32, s32, BOOL, u8))fn_80033A24)((void (*)(void))fn_3_C4724, 0x80, 0, 0x18, 1, elem->unk_0xA8 + 0x34);
+                if (obj != NULL) {
+                    /* FAKEMATCH: copy of fn_3_C48D0; inlining it allocates the float registers in another order */
+                    origin = elem->pos;
+                    p = (StaC2Particle*)obj->listHead;
+                    y = origin.y;
+                    z = origin.z;
+                    x = origin.x;
+                    for (j = 0; p != NULL; p = p->next, j++) {
+                        p->pos.x = x;
+                        p->pos.y = y;
+                        p->pos.z = z;
+                        pitch = 3.1415927f * (rand() % 181) / 180.0f;
+                        yaw = 3.1415927f * (rand() % 360) / 180.0f;
+                        speed = 0.5f - (rand() % 3) / 10.0f;
+                        p->vel.x = speed * cos(pitch) * cos(yaw);
+                        p->vel.y = -speed * sin(pitch);
+                        p->vel.z = speed * sin(pitch) * cos(yaw);
+                        p->unk3C = 4.4f;
+                        p->unk38 = 4.4f;
+                        p->unk48 = j / 6;
+                        p->unk4D = 0x1B;
+                        p->unk4E = 0;
+                        p->unk40[0] = p->unk40[1] = p->unk40[2] = p->unk43 = 0xFF;
+                        p->unk4A = 1;
+                    }
+                    obj->field_0x10 = bss->unk_0x18C;
+                    obj->field_0x24 = 30;
+                }
+                elem->unk_0xBD = 2;
+                ((StadiumObjectElem*)elem)->flag90_80 = 0;
+                ((StadiumObjectElem*)elem)->unkA0 = 10.0f;
+            }
+        }
+    }
 }
+#pragma auto_inline reset
 
 // .text:0x000C625C size:0x174 mapped:0x807052F0
 BOOL fn_3_C625C(C5CE0Arg* arg0) {
