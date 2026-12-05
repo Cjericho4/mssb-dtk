@@ -720,8 +720,59 @@ BOOL fn_3_CEFA8(StaC2Emitter* em) {
 #pragma auto_inline reset
 
 // .text:0x000CF278 size:0x4B4 mapped:0x8070E30C
+// Fills the burst emitter of a hit object (100 frames): ten sparks scattered within a unit of the ball position, the
+// rest thrown outwards in 18-degree steps from 3 units around the object's table position, 15 frames later.
 void fn_3_CF278(StadiumObjectElem* e, Vec pos) {
-    return;
+    StaC2Emitter* em = (StaC2Emitter*)e->handleA0;
+    StaC2Particle* p = em->particles;
+    u32 n;
+    u32 i;
+    f32 c;
+    f32 ang;
+
+    em->unk10 = lbl_3_bss_ADD0[0];
+    em->unk18 = 100;
+    em->owner = (StaC2D00D0Obj*)e; /* the emitter only stores its owner here */
+    for (i = 0, n = 0; p != NULL; p = p->next, i++) {
+        if (i < 10) {
+            f32 dir; /* FAKEMATCH: block-scoped here, function-scoped `ang` in the other branch, puts both in f30 */
+
+            p->unk38 = p->unk3C = 0.1f;
+            dir = 0.017453292f * (rand() % 360);
+            p->vel.x = 0.01 * (f32)cos(dir);
+            p->vel.z = 0.01 * (f32)sin(dir);
+            p->vel.y = -0.01f;
+            p->pos.x = pos.x + (rand() % 200 - 100) / 100.0f;
+            p->pos.y = -pos.y;
+            p->pos.z = pos.z + (rand() % 200 - 100) / 100.0f;
+            p->unk48 = 0;
+            p->unk40[0] = p->unk40[1] = p->unk40[2] = 0xFF;
+            p->unk43 = 0;
+            p->unk4F = 0;
+            p->unk4A = 30;
+        } else {
+            p->unk38 = p->unk3C = 0.1f;
+            ang = 0.017453292f * (18.0f * n + (rand() % 33) - 16.0f);
+            p->vel.x = 0.02 * (f32)cos(ang);
+            p->vel.z = 0.02 * (f32)sin(ang);
+            p->vel.y = -0.01f;
+            c = cos(ang);
+            c = 3.0 * c + (rand() % 100 - 50) / 100.0f;
+            p->pos.x = c + lbl_3_data_18730[e->unk9C].x;
+            p->pos.y = -lbl_3_data_18730[e->unk9C].y;
+            c = sin(ang);
+            c = 3.0 * c + (rand() % 100 - 50) / 100.0f;
+            p->pos.z = c + lbl_3_data_18730[e->unk9C].z;
+            p->unk48 = 15;
+            p->unk40[0] = p->unk40[1] = p->unk40[2] = 0xFF;
+            p->unk43 = 0;
+            p->unk4F = 1;
+            p->unk4A = 45;
+            n++;
+        }
+        p->unk4D = 9;
+        p->unk4E = 0;
+    }
 }
 
 // .text:0x000CF72C size:0x200 mapped:0x8070E7C0
