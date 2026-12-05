@@ -7,6 +7,8 @@
 #include "game/rep_1838.h"
 #include "game/m_sound.h"
 #include "musyx/musyx.h"
+#include <math.h>
+#include "Dolphin/mtx.h"
 #include "Dolphin/GX/GXTexture.h"
 
 typedef struct {
@@ -231,9 +233,71 @@ void fn_3_143714(void) {
     } while (i < 40);
 }
 
+/* Extends an acos angle (0..pi) to 0..2pi using the sign of x.
+ * FAKEMATCH: kept as an inline; written in place the angle and x swap float registers. */
+static inline f32 fullCircleAngle(f32 angle, f32 x) {
+    if (x < 0.0f) {
+        angle = 6.283185258507729 - angle;
+    }
+    return angle;
+}
+
+// Picks the fielder a panel item targets (random among free ones unless forced) and turns the item to face them.
 // .text:0x00143770 size:0x27C mapped:0x80782804
-void fn_3_143770(void) {
-    return;
+s32 fn_3_143770(MinigameProgressItem* item) {
+    s32 freeSlots[4];
+    s32 anySlots[4];
+    Vec toFielder;
+    Vec forward = { 0.0f, 0.0f, -1.0f };
+    s32 freeCount;
+    s32 anyCount;
+    s32* slots;
+    s32* count;
+    s32 i;
+    f32 angle;
+
+    if (item->unk_0x2E == 0) {
+        for (i = 0; i < 4; i++) {
+            freeSlots[i] = -1;
+        }
+        freeCount = 0;
+        anyCount = 0;
+        for (i = 0; i < 4; i++) {
+            if (g_Minigame._1C9A[i] == 0) {
+                if (g_Minigame._1C9E[i] == 0) {
+                    freeSlots[freeCount] = i;
+                    freeCount++;
+                }
+                anySlots[i] = i;
+                anyCount++;
+            }
+        }
+        if (freeCount == 0) {
+            if (anyCount == 0) {
+                for (anyCount = 0; anyCount < 4; anyCount++) {
+                    anySlots[anyCount] = anyCount;
+                }
+            }
+            slots = anySlots;
+            count = &anyCount;
+        } else {
+            slots = freeSlots;
+            count = &freeCount;
+        }
+        item->unk_0x35 = slots[fn_3_9EE24(*count)];
+        item->unk_0x34 = g_Minigame.minigameFielderIndex[item->unk_0x35];
+        g_Minigame._1C9E[item->unk_0x35] = 1;
+    } else {
+        item->unk_0x34 = g_Minigame.minigameFielderIndex[item->unk_0x2F[0]];
+    }
+    PSVECSubtract((Vec*)g_Fielders[item->unk_0x34].pos, (Vec*)&item->pos, &toFielder);
+    toFielder.y = 0.0f;
+    if (PSVECMag(&toFielder)) {
+        PSVECNormalize(&toFielder, &toFielder);
+    }
+    angle = acos(PSVECDotProduct(&toFielder, &forward));
+    item->rotationY = -fullCircleAngle(angle, toFielder.x);
+    return TRUE;
 }
 
 // .text:0x001439EC size:0x5C0 mapped:0x80782A80

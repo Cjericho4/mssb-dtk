@@ -2,6 +2,7 @@
 #define __GAME_rep_37A8_H_
 
 #include "mssbTypes.h"
+#include "game/UnknownHomes_Game.h"
 
 void fn_3_141C44(void);
 void fn_3_141C8C(void);
@@ -18,7 +19,7 @@ void fn_3_142DB4(void);
 void fn_3_1430D0(void);
 void fn_3_143358(s32 slotIdx);
 void fn_3_143714(void);
-void fn_3_143770(void);
+s32 fn_3_143770(MinigameProgressItem* item);
 void fn_3_1439EC(s32 arg0);
 void fn_3_143FAC(s32 arg0);
 void fn_3_14402C(s32 idx);

@@ -1826,7 +1826,8 @@ typedef struct MinigameProgressItem {
     s8 unk_0x2F[4];     // 0x2F
     u8 field_0x33;      // 0x33
     s8 unk_0x34;        // 0x34
-    u8 _pad35[0x3];     // 0x35
+    s8 unk_0x35;        // 0x35
+    u8 _pad36[0x2];     // 0x36
 } MinigameProgressItem; // Size: 0x38
 
 typedef struct MinigameRandomTarget {
@@ -2300,12 +2301,8 @@ typedef struct _MiniGameStruct {
     /*0x1C8A*/ u8 _1C8A[4];
     /*0x1C8E*/ u8 _1C8E[4];
     /*0x1C92*/ u8 _1C92[8];
-    /*0x1C9A*/ u8 _1C9A;
-    /*0x1C9B*/ u8 _1C9B;
-    /*0x1C9C*/ s16 _1C9C;
-    /*0x1C9E*/ u8 _1C9E;
-    /*0x1C9F*/ u8 _1C9F;
-    /*0x1CA0*/ u8 _1CA0[2];
+    /*0x1C9A*/ u8 _1C9A[4];
+    /*0x1C9E*/ u8 _1C9E[4];
     /*0x1CA2*/ u8 _1CA2;
     /*0x1CA3*/ u8 _1CA3;
     /*0x1CA4*/ u8 _1CA4;
