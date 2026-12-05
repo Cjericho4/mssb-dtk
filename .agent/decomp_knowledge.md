@@ -667,3 +667,127 @@ branch).
 * The bat preview camera at lbl_1_bss_471D8 includes the callback word at offset 0xD8. Its BSS extent ends at 0x472B4. The camera update fn_1_26D28 calls this field.
 * In fn_80049D8C the current and saved pregame option bytes are compared as signed values. MWCC emits the same sign extensions for the indexed and named fields.
 * In fn_1_1770C, keep the bounds passes, animation menu callbacks and projection commands in separate arrays. The original code indexes each array from its own base. Compare bytes and relocation targets when splitting the data.
+
+## 17. Parallel run 2026-12-04 (fable-1 rep_37A8, fable-2 sta_c2, fable-3 rep_3520)
+
+Sources: `.agent/lessons/2026-12-04-fable-1.md`, `2026-12-04-fable-3.md`, `fable-2-sta_c2-2026-12-04.md`,
+`fabs_inline_function.md`, `fcmpo_without_branch_unused_sqrtf.md`. Only what sections 1 to 16 do not already say.
+
+### Finding what a big function is made of
+
+* **A matched function that no `bl` reaches is inlined somewhere.** For each small function of the unit,
+  `grep "bl fn_X" build/GYQE01/<module>/asm/**/<unit>.s`; the caller-less ones are the bodies of the unit's big
+  stubs. rep_3520's fn_3_13C468 (a `switch (g_GameLogic.gameStatus)` dispatcher), fn_3_13802C, fn_3_138AA4
+  (1820 B) and fn_3_13B284 (1856 B) matched in a few checks as calls to `static inline` copies of their
+  neighbours, each neighbour becoming a one-line wrapper. Case order in the source is the order of the case
+  bodies in the asm, not numeric order.
+* **Re-check every wrapper** after that change (`dh check --unit`): a wrapper around an inline with
+  constant-count clear loops can unroll differently and has to keep a duplicate body (fn_3_13B9C4).
+* **When the wrapper's copy changes registers, use `#pragma auto_inline`.** sta_c2 has plain functions that are
+  emitted out of line and also inlined into later ones (fn_3_D62F0 inside fn_3_D6514; also D5B6C, D5E80, D60C0,
+  D501C, CB8A8, CBAFC, CC1D4, CC5C4, CED40, CEE5C). `#pragma auto_inline on` before the callee and
+  `#pragma auto_inline reset` after the caller keeps the callee byte-identical and inlines it. The pragma must
+  cover the callee's definition; `#pragma always_inline` does not work. Every function defined inside the region
+  becomes an inline candidate for all later functions, so compare the target's `bl` list.
+* **auto_inline cannot reach forward.** A function inlined into one defined before it needs a `static inline`
+  above the earlier function plus a one-line wrapper (fn_3_CE8E4 inside fn_3_CC81C).
+* **Non-static `inline` emits nothing out of line** here: the symbol disappears ("Symbol not found in your
+  compiled object").
+* **A cast on an inline's pointer argument blocks offset folding.** `f((T*)&g.arr[i])` gave `addi r4, r24, 0xbea;
+  sth r0, 0(r4)` where the target has `sth r0, 0xbea(r24)`; typing the array element (a union member in the
+  shared struct) and passing `&arr[i]` uncast matched.
+* **`f30/f31 = p->a, p->b` loaded before an unrelated first call** is an inlined helper whose float arguments
+  were evaluated at the call. Its locals take the lowest stack slots, in the opposite order from the caller's.
+
+### File statics and `.bss` bases
+
+* A function that touches two or more of a unit's file statics addresses them from one base register (the unit's
+  first `.bss` symbol, loaded at entry); a function that touches one uses that symbol directly. An overlay struct
+  plus `T* bss = &lbl_3_bss_X;` as the first local reproduces it (fn_3_CE954, rep_3520). To share one inline
+  between both kinds of caller, pass the static's address as a parameter (`&lbl_3_bss_B702` from the wrapper,
+  `&bss->field` from the multi-static caller).
+* It fails when `&bss->field` goes to an inlined function in sta_c2 (fn_3_D511C): MWCC propagates the address
+  and re-materialises `lis/addi`. `#pragma pool_data on` with real statics gives a base once three or more are
+  used, but also pools float constants, which the target does not. Open: issue "sta_c2: functions that address
+  .bss from one base".
+
+### Float idioms
+
+* **`fabs; fabs; frsp; frsp` before the compares**: `fabs` must be an inline function, not the `math.h` macro.
+  `static inline f64 fabsInline(f64 x) { return __fabs(x); }`, `f32 dx = fabsInline(a - x);` with the
+  subtraction passed directly and nested `if`s instead of `&&` (fn_3_1354BC, fn_3_137B10; about 60 macro
+  variants stayed 5 to 8 register lines off). fn_3_1379A0 (same idiom with `<`, return inside a loop) is still open.
+* **`fcmpo` against 0.0f with no branch after it** is `dolsqrtf2(dx * dx + dz * dz);` with the result unused: the
+  Newton steps die, the first `x > 0.0f` compare survives. `dolsqrtf` keeps the whole expansion; empty `if`s and
+  unused BOOLs drop the compare (fn_3_13A724, 13A89C, 13AA78).
+* **`fcmpu fVar, fZero` (variable first)**: write truthiness, `if (mag)` / `if (!PSVECMag(&v))`. `mag != 0.0f`
+  puts the constant first. Materialised as a boolean (`mfcr; extrwi; xori; cntlzw; srwi.`): `if (!PSVECMag(&v) != FALSE)`.
+* **`bgt` with no `cror` on `<=` against a double**: `!(y > 10.0)` (fn_3_D3880).
+* **`fmuls` operand order**: `y = x * c` and `y = c * x` both emit (const, var); `x *= c` emits (var, const). For
+  another destination copy first: `yaw = ang; yaw *= -1.0f;`. A halving with the variable first is `w / 2.0f`.
+* **`fadds fD, computed, table`**: finish the computed value in its own statement, then `p->x = c + tbl[i].x`.
+* **`fnmsubs fD, d, k, y`**: `y -= d * k` with `d` in a local; the inline difference `y -= (y - r) * k` flips
+  the multiply operands.
+* **Not fused when it should be / fused when it should not**: `fmuls; fadds` instead of `fmadds` means the
+  product was its own statement or came from a `static inline` returning f32 (fn_3_1430D0, fn_3_D1B24).
+* **Lerp with the minuend loaded first and reused** (`lfs f3,a; lfs f4,b; fsubs f3,f3,f4; fmadds f0,f3,r,f4`):
+  `to = a; from = b; to -= from; y = to * r + from;`. `(a - b) * r + b` always loads `b` first. The mirrored
+  form is `to = from - to`. A second copy in the same function that swaps f3/f4 goes through a `static inline`
+  with the same body (fn_3_14443C, fn_3_144ADC).
+* **Volatile float registers rotated around a call result**: split the statements before permuting declarations.
+  `t = (f32)cos(...); p.y = 0.15f; reach = 2.4f * t; p.z = p.z + reach;` matched fn_3_CBF80 after a
+  720-permutation declaration search had failed.
+* **Constants hoisted into f20 to f31 in a loop**: write plain literals and let MWCC hoist. Saved registers
+  follow the order in which constants are first evaluated (first nine take f23..f31 upward, later ones wrap to
+  f20..f22). `ang = c * (a + b)` loads `c` first; `ang = a; ang += b; ang = c * ang;` evaluates it last
+  (fn_3_CFD58). Leave loop-invariant float expressions inside the loop body.
+* **Float temps follow declaration order too**, and scope matters: two saved float registers swapped in one
+  branch of an if/else matched with that branch's float block-scoped and the others function-scoped
+  (fn_3_CF278). Enumerate scope x declaration order before anything cleverer.
+* **Quotient register wrong**: write the division at both uses (`v.x *= k / len; v.z *= k / len;`).
+* **A run of stores `base + d * k/7` with a kept `fmadds f0, fZero, d, base`** is an unrolled
+  `for (i = 0; i < 8; i++)` using `(i / 7.0f)`; written out by hand the zero term folds away (fn_3_D4780).
+* **Angle in f2 after `acos`**: `angle = acos(dot); out = -fixup(angle, v.x);` with the quadrant fix in a
+  `static inline f32 fixup(f32 angle, f32 x)` (fn_3_143770).
+* **Three stores computed last-argument-first** are a `static inline` setter taking the three floats (fn_3_D0534).
+
+### Integer idioms
+
+* **Spell a folded constant the way the programmer wrote it.** `(x / 4) * 4 * 4`, not `* 16` (fn_3_142030, the
+  GX 4x4-block texel index); `n * 2 * sizeof(Vec)`, not `n * 0x18` (fn_3_D6514). Same instruction, other registers
+  or association.
+* **A constant argument that folds too early**: pass it through a local (`width = 4; texelIndex(x, y, width)`,
+  fn_3_142088, FAKEMATCH).
+* **Loop init or increment order swapped**: `for (i = 0, count = 0; ...; j++, n++)` (fn_3_14402C, fn_3_135C18).
+* **`mtctr`/`bdnz` where the target has `cmplwi; blt`**: `i = 0; do { ... } while (++i < n);` (fn_3_134658).
+* **`x == 2 || x == 3` not merged while a later pair is**: the tested value is a repeated expression
+  (`(r & 0x7F) == 2 || (r & 0x7F) == 3 ...`), not one masked temp (fn_3_136220).
+* **`cmplwi r3, 0` after a call returning int/enum**: store the result in a `u32` local, then test it.
+* **`sth` then `clrlwi; slwi` for an index started from a just-stored u16**: chain the assignment,
+  `slot = tbl.a[*n] = tbl.a[*n - 1] + tbl.b[*n - 1];` (fn_3_D5C8C, D5E80).
+* **`subfic rX, rX, 2; cntlzw; srwi.` as a branch condition**: only `(u32)__cntlzw(2 - x) >> 5` matched
+  (fn_3_CE954, FAKEMATCH). `x -= (flag == 0)` gives `cntlzw; srwi 5; subf`.
+* **`return x == 0` scheduled wrongly against the epilogue restores**: try `return !x;` or
+  `if (x == 0) { return TRUE; } return FALSE;` (fn_3_CEFA8).
+* **One saved register off by several**: move just that declaration to the other end (an outer loop counter
+  declared last landed above the parameters, fn_3_D1F2C). In particle loops the first declared local takes the
+  highest saved register (fn_3_CE56C).
+* **`mr r29, r25` in a search loop** (second copy of the walking pointer): `obj = (T*)&tbl[i]; if (tbl[i].flag == 0)`
+  through separate index expressions (fn_3_CC81C).
+* **Extra stack Vec when two locals copy one struct**: chain it, `flat = slope = dir;` (fn_3_D141C).
+* **`GX_TG_MTX2x4` is 1 and `GX_TG_MTX3x4` is 0**, as in the SDK (`GXEnum.h` had them swapped until 2026-12-05).
+  A `li r4, 0` texgen type is the 3x4 one.
+
+### Batch candidates: many variants in one compile
+
+`dh check` costs a ninja build per try. For a permutation search (fable-1, 700 variants in about 2 seconds):
+
+1. Copy the unit source to a scratch file and append the candidates as `v0 .. vN`, each with a prototype.
+2. Compile once with the unit's flags from `build.ninja`:
+   `build/tools/wibo build/compilers/GC/2.6/mwcceppc.exe <cflags> -c t.c -o t.o`.
+3. `build/tools/dtk elf disasm t.o t.s`, then diff each `.fn vN` against the target `.fn` in
+   `build/GYQE01/<module>/asm/...` after normalising `.L_` labels and `@NNN` / `lbl_*_rodata_*` names.
+4. Scheduling depends on position in the file: confirm the winner in place with `dh check`.
+
+For a scripted loop that does call `dh check`, pass `--no-strike` so the strike count stays meaningful.
+`tools/brute.py` (`//PERM_BEGIN` .. `//PERM_END`) covers plain statement-order permutations.
