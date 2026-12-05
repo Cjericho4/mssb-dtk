@@ -557,8 +557,125 @@ void fn_3_EF930(StaC5PlacedObj* obj) {
 }
 
 // .text:0x000EFB54 size:0x630 mapped:0x8072EBE8
-void fn_3_EFB54(StadiumObjectElem* obj) {
-    return;
+// Place a carried object 2.5 units from the carrier's hand bone, on the side given by its hold
+// pose, and orient it (yaw, then pitch) along the offset from the hand.
+void fn_3_EFB54(StaC5HeldObj* obj) {
+    Vec handPos = {0.0f, 0.0f, 0.0f};
+    Vec offset;
+    Vec xAxis = {1.0f, 0.0f, 0.0f};
+    Vec flat;
+    Vec side;
+    Vec axis;
+    Quaternion q;
+    Quaternion qYaw;
+    Quaternion qPitch;
+    f32 half;
+    f32 yawRad;
+    AnimationStruct* anim;
+    s8 hand;
+    f32 angle;
+    f32 y;
+    f32 radius;
+    s32 i;
+
+    anim = g_hugeAnimStruct.AnimationStructPtrs[obj->animSlot];
+    if (anim == NULL) {
+        return;
+    }
+    if (anim->blockIndex != obj->blockIndex) {
+        for (i = 0; i < 9; i++) {
+            anim = g_hugeAnimStruct.AnimationStructPtrs[i];
+            if (anim != NULL && obj->blockIndex == anim->blockIndex) {
+                obj->animSlot = anim->unk254;
+                break;
+            }
+        }
+    }
+    if (anim == NULL) {
+        return;
+    }
+    memset(&handPos, 0, sizeof(Vec));
+    if (anim->unk25A == 0) {
+        fn_8001B728(anim->unk254, 0x22, (VecXYZ*)&handPos);
+        hand = -1;
+    } else {
+        fn_8001B728(anim->unk254, 0x1E, (VecXYZ*)&handPos);
+        hand = 1;
+    }
+    switch (obj->holdPose) {
+    case 0:
+        angle = -anim->unk40.y - 0.017453292f * (hand * 30 + 90);
+        break;
+    case 1:
+        angle = -anim->unk40.y - 0.017453292f * (hand * 30 + 60);
+        break;
+    case 2:
+        angle = -anim->unk40.y - 0.017453292f * (hand * 30 + 120);
+        break;
+    }
+    if (handPos.y < 0.0f) {
+        y = handPos.y;
+        if (handPos.y < -2.5f) {
+            y = -2.5f;
+        }
+        radius = sqrt(6.25f - y * y);
+    } else {
+        y = 0.0f;
+        radius = 2.5f;
+    }
+    offset.x = -radius * (f32)cos(angle);
+    offset.y = -y;
+    offset.z = -radius * (f32)sin(angle);
+    /* FAKEMATCH: the scale as a local gives fmadds (offset, half, hand). */
+    half = 0.5f;
+    handPos.x += offset.x * half;
+    handPos.y += offset.y * half;
+    handPos.z += offset.z * half;
+    handPos.y *= -1.0f;
+    obj->pos = handPos;
+    offset.x *= -1.0f;
+    offset.y *= -1.0f;
+    offset.z *= -1.0f;
+    flat = side = offset;
+    side.z = 0.0f;
+    flat.y = 0.0f;
+    side.x = sqrt(pow(offset.x, 2.0) + pow(offset.z, 2.0));
+    if (0.0f != radius) {
+        PSVECNormalize(&flat, &flat);
+    }
+    PSVECNormalize(&side, &side);
+    yawRad = acos(PSVECDotProduct(&flat, &xAxis));
+    obj->yaw = 57.29578f * -yawRad;
+    if (flat.z < 0.0f) {
+        obj->yaw = 360.0f - obj->yaw;
+    }
+    axis.z = 0.0f;
+    axis.y = 1.0f;
+    axis.x = 0.0f;
+    C_QUATRotAxisRad(&qYaw, &axis, 0.017453292f * obj->yaw);
+    obj->pitch = 57.29578f * (f32)acos(PSVECDotProduct(&side, &xAxis));
+    if (side.y < 0.0f) {
+        obj->pitch = 360.0f - obj->pitch;
+    }
+    axis.y = 0.0f;
+    axis.z = 1.0f;
+    axis.x = 0.0f;
+    C_QUATRotAxisRad(&qPitch, &axis, 0.017453292f * obj->pitch);
+    PSQUATMultiply(&qYaw, &qPitch, &q);
+    PSQUATNormalize(&q, &q);
+    if (!PSQUATDotProduct(&q, &q)) {
+        axis.z = 0.0f;
+        axis.x = 0.0f;
+        axis.y = 1.0f;
+        C_QUATRotAxisRad(&q, &axis, 0.0f);
+    }
+    if (anim->unk_25D != 1) {
+        obj->flag90_80 = 0;
+    } else {
+        obj->flag90_80 = 1;
+    }
+    CTRLSetTranslation(&obj->control, obj->pos.x, -obj->pos.y, obj->pos.z);
+    CTRLSetQuat(&obj->control, q.x, q.y, q.z, q.w);
 }
 
 // .text:0x000F0184 size:0xA0 mapped:0x8072F218
@@ -573,7 +690,7 @@ void fn_3_F0184(void) {
         for (i = 0; i < lbl_3_bss_AEE0.unk33C; i++) {
             obj = &lbl_3_common_bss_350E4[0].src[i + lbl_3_bss_AEE0.unk33B];
             if (obj != NULL && obj->unkC6 == 3) {
-                fn_3_EFB54(obj);
+                fn_3_EFB54((StaC5HeldObj*)obj);
             }
         }
     }

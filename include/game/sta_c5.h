@@ -32,6 +32,23 @@ typedef struct StaC5PlacedObj {
     /* 0xC7 */ u8 blinkTimer;
 } StaC5PlacedObj;
 
+/* Object carried in a character's hand (the lbl_3_bss_B21B range while unkC6 == 3). */
+typedef struct StaC5HeldObj {
+    /* 0x00 */ Control control;
+    /* 0x3C */ u8 _pad3C[0x90 - 0x3C];
+    /* 0x90 */ u8 flag90_80 : 1;
+    /* 0x90 */ u8 flag90_rest : 7;
+    /* 0x91 */ u8 _pad91[0xA0 - 0x91];
+    /* 0xA0 */ Vec pos;
+    /* 0xAC */ f32 yaw;   /* degrees */
+    /* 0xB0 */ f32 pitch; /* degrees */
+    /* 0xB4 */ u8 _padB4[0xC0 - 0xB4];
+    /* 0xC0 */ u8 holdPose;  /* 0..2: angle of the object around the hand */
+    /* 0xC1 */ s8 animSlot;  /* index into g_hugeAnimStruct.AnimationStructPtrs */
+    /* 0xC2 */ u8 _padC2;
+    /* 0xC3 */ s8 blockIndex; /* AnimationStruct.blockIndex of the carrier */
+} StaC5HeldObj;
+
 typedef struct {
     s32 x;
     s32 y;
@@ -266,7 +283,7 @@ s32 fn_3_EF7B4(EF55C_Arg arg0, u8 arg1);
 void fn_3_EF800(StaC5PlacedObj* obj);
 void fn_3_EF890(OuterStruct_F13F8* arg0);
 void fn_3_EF930(StaC5PlacedObj* obj);
-void fn_3_EFB54(StadiumObjectElem* obj);
+void fn_3_EFB54(StaC5HeldObj* obj);
 void fn_3_F0184(void);
 void fn_3_F0224(StaC5SpotObj* obj);
 void fn_3_F082C(StaC5SpotObj* obj);
