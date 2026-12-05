@@ -17,19 +17,7 @@ typedef struct {
 extern StarDashTimingEntry lbl_3_data_21A3C[2];
 extern s16 lbl_3_data_21A44;
 
-typedef struct Rep3520Ball {
-    Vec pos;            /* 0x00 */
-    Vec vel;            /* 0x0C */
-    Vec rot;            /* 0x18 */
-    Vec rotVel;         /* 0x24 */
-    u8 _pad30[0x8];
-    s16 timer38;        /* 0x38 */
-    s16 frames3A;       /* 0x3A */
-    s8 slot3C;          /* 0x3C index into g_Minigame._1D78 */
-    u8 state3D;         /* 0x3D */
-    u8 flag3E;          /* 0x3E */
-    u8 count3F;         /* 0x3F */
-} Rep3520Ball;
+/* Rep3520Ball (the wall-ball ball) is defined in UnknownHomes_Game.h, next to g_Minigame.wallBallBalls. */
 
 extern f32 lbl_3_data_21A64[9];
 extern s16 lbl_3_data_21A90[][4][2];
@@ -110,15 +98,8 @@ void fn_3_137DE4(Rep3520Ball* ball);
 void fn_3_137F14(Rep3520Ball* ball);
 void fn_3_13802C(Rep3520Ball* ball);
 void fn_3_1382E0(Rep3520Ball* ball);
-typedef struct {
-    u8 _pad0[0x38];
-    s16 maxCount;   /* 0x38 */
-    s16 count;      /* 0x3A */
-    u8 _pad1[2];
-    u8 flag;        /* 0x3E */
-} CounterObj_138448;
-void fn_3_138448(CounterObj_138448 *arg0);
-void fn_3_1384B4(CounterObj_138448 *arg0);
+void fn_3_138448(Rep3520Ball* ball);
+void fn_3_1384B4(Rep3520Ball* ball);
 void fn_3_138AA4(void);
 void fn_3_1391C0(void);
 void fn_3_139700(void);

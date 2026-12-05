@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/pad.h"
+#include "Dolphin/vec.h"
 #include "math.h"
 
 #define SINF(x) ((f32)sin(x))
@@ -1693,6 +1694,22 @@ typedef struct _UnkStructMinigame {
     /*0x040*/ u8 _40[4];
 } UnkStructMinigame; // size: 0x44
 
+/* Wall-ball ball (game/rep_3520): one of the four slots at g_Minigame+0xBB0. */
+typedef struct Rep3520Ball {
+    Vec pos;            /* 0x00 */
+    Vec vel;            /* 0x0C */
+    Vec rot;            /* 0x18 */
+    Vec rotVel;         /* 0x24 */
+    u8 _pad30[0x8];
+    s16 timer38;        /* 0x38 */
+    s16 frames3A;       /* 0x3A */
+    s8 slot3C;          /* 0x3C index into g_Minigame._1D78 */
+    u8 state3D;         /* 0x3D */
+    u8 flag3E;          /* 0x3E */
+    u8 count3F;         /* 0x3F */
+} Rep3520Ball;
+STATIC_ASSERT(sizeof(Rep3520Ball) == 0x40);
+
 typedef struct {
     /*0x00*/ f32 _00;
     /*0x04*/ f32 unk4;
@@ -1992,7 +2009,10 @@ typedef struct _MiniGameStruct {
     };
     /*0x860*/ BB_barrelStruct barrels[15];
     /*0xB6C*/ UnkStructMinigame _B6C;
-    /*0xBB0*/ MiniGamePosElement unkBB0[4];
+    union {
+        /*0xBB0*/ MiniGamePosElement unkBB0[4];
+        /*0xBB0*/ Rep3520Ball wallBallBalls[4]; // wall ball's view of the same four slots
+    };
     /*0xCB0*/ f32 _CB0;
     /*0xCB4*/ f32 _CB4;
     /*0xCB8*/ f32 _CB8;

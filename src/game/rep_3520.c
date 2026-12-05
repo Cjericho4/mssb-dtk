@@ -26,11 +26,14 @@ extern u32 fn_800247E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* File-local bss block starting at 0xB700 (accessed via a single base). */
 typedef struct Rep3520Bss_B700 {
-    /* 0x00 */ u8 _pad0[0x4];
+    /* 0x00 */ u8 _pad0[0x2];
+    /* 0x02 */ s16 shakeFrames;
     /* 0x04 */ u32 counter;
     /* 0x08 */ GXTexObj texObj;
     /* 0x28 */ u8 _pad28[0x40 - 0x28];
     /* 0x40 */ u8 texData[0x40];
+    /* 0x80 */ u8 ballCount;
+    /* 0x81 */ u8 unk_0x81;
 } Rep3520Bss_B700;
 extern Rep3520Bss_B700 lbl_3_bss_B700;
 
@@ -708,15 +711,15 @@ void fn_3_1370A0(CameraView* camera) {
 }
 
 /* Starts the camera shake: arms its frame counter and installs the shake callback. */
-static inline void startWallBallCameraShake(void) {
-    lbl_3_bss_B702 = lbl_3_data_21AF0;
+static inline void startWallBallCameraShake(s16* shakeFrames) {
+    *shakeFrames = lbl_3_data_21AF0;
     fn_800528AC((void (*)(void))fn_3_1370A0);
 }
 
 // .text:0x001371E8 size:0x3C mapped:0x8077627C
 // Starts the wall-ball camera shake.
 void fn_3_1371E8(void) {
-    startWallBallCameraShake();
+    startWallBallCameraShake(&lbl_3_bss_B702);
 }
 
 // .text:0x00137224 size:0x1BC mapped:0x807762B8
@@ -797,7 +800,8 @@ u8 fn_3_137B10(Rep3520Ball* ball) {
 }
 
 // .text:0x00137CF8 size:0xEC mapped:0x80776D8C
-void fn_3_137CF8(Rep3520Ball* ball) {
+/* Rising ball: moves it and, once above the ceiling height without being caught, re-arms its drop timer. */
+static inline void updateBallRising(Rep3520Ball* ball) {
     u32 idx;
     s32 base;
     s32 r;
@@ -816,8 +820,13 @@ void fn_3_137CF8(Rep3520Ball* ball) {
     }
 }
 
+void fn_3_137CF8(Rep3520Ball* ball) {
+    updateBallRising(ball);
+}
+
 // .text:0x00137DE4 size:0x130 mapped:0x80776E78
-void fn_3_137DE4(Rep3520Ball* ball) {
+/* Knocked-away ball: moves and spins it, then re-arms its drop timer after the fly-off time (frames). */
+static inline void updateBallKnockedAway(Rep3520Ball* ball) {
     u32 idx;
     s32 base;
     s32 r;
@@ -842,8 +851,13 @@ void fn_3_137DE4(Rep3520Ball* ball) {
     }
 }
 
+void fn_3_137DE4(Rep3520Ball* ball) {
+    updateBallKnockedAway(ball);
+}
+
 // .text:0x00137F14 size:0x118 mapped:0x80776FA8
-void fn_3_137F14(Rep3520Ball* ball) {
+/* Resting ball: waits on the ground until its rest time (frames) runs out or a player takes it, then lifts off. */
+static inline void updateBallResting(Rep3520Ball* ball) {
     if (g_Minigame._72A != 0) {
         ball->vel.y = lbl_3_data_21A64[5];
         ball->state3D = 5;
@@ -869,9 +883,14 @@ void fn_3_137F14(Rep3520Ball* ball) {
     }
 }
 
+void fn_3_137F14(Rep3520Ball* ball) {
+    updateBallResting(ball);
+}
+
 // .text:0x0013802C size:0x2B4 mapped:0x807770C0
 // Falling-ball state: moves the ball, and on landing shakes the camera, scatters nearby coins and plays the impact sound.
-void fn_3_13802C(Rep3520Ball* ball) {
+/* Falling ball: moves it; on landing shakes the camera, scatters nearby coins and plays the impact sound. */
+static inline void updateBallFalling(Rep3520Ball* ball, s16* shakeFrames) {
     if (g_Minigame._72A != 0) {
         ball->vel.y = lbl_3_data_21A64[5];
         ball->state3D = 5;
@@ -889,11 +908,15 @@ void fn_3_13802C(Rep3520Ball* ball) {
         memset(&ball->vel, 0, sizeof(ball->vel));
         ball->frames3A = 0;
         ball->state3D = 3;
-        startWallBallCameraShake();
+        startWallBallCameraShake(shakeFrames);
         scatterWallBallCoins(&ball->pos);
         g_Minigame._1D78[ball->slot3C] = 0;
         fn_3_90064(0x2F7);
     }
+}
+
+void fn_3_13802C(Rep3520Ball* ball) {
+    updateBallFalling(ball, &lbl_3_bss_B702);
 }
 
 extern s16 lbl_3_data_21AD0[][4];
@@ -912,6 +935,34 @@ static inline void resetBall1382E0(Rep3520Ball* ball) {
     ball->timer38 = base * 60 + r;
 }
 
+/* Hovering ball: waits the difficulty-based hover time (seconds table), then starts the drop. */
+static inline void updateBallHovering(Rep3520Ball* ball, u8* tableRow) {
+    u32 idx;
+
+    idx = (u32)g_Minigame._17C0 / 60 / 20;
+    if (g_Minigame._72A != 0) {
+        resetBall1382E0(ball);
+        return;
+    }
+    if (ball->frames3A < 0x7FFE) {
+        ball->frames3A++;
+    } else {
+        ball->frames3A = 0x7FFF;
+    }
+    if (idx > 3) {
+        idx = 3;
+    }
+    if (ball->frames3A / 60 >= lbl_3_data_21AD0[*tableRow][idx]) {
+        ball->vel.z = 0.0f;
+        ball->vel.x = 0.0f;
+        ball->vel.y = -lbl_3_data_21A64[1];
+        ball->state3D = 2;
+        ball->frames3A = 0;
+    }
+}
+
+// Standalone copy of updateBallHovering.
+/* FAKEMATCH: duplicated body; wrapping the inline drops the `mr` copy of the table column index. */
 void fn_3_1382E0(Rep3520Ball* ball) {
     u32 idx;
 
@@ -938,28 +989,64 @@ void fn_3_1382E0(Rep3520Ball* ball) {
 }
 
 // .text:0x00138448 size:0x6C mapped:0x807774DC
-void fn_3_138448(CounterObj_138448 *arg0) {
+/* Idle ball: counts frames up to its drop timer, then picks where to appear. */
+static inline void updateBallIdle(Rep3520Ball* ball) {
     if (g_Minigame._72A == 0) {
-        if (arg0->count < 0x7FFE) {
-            arg0->count = arg0->count + 1;
+        if (ball->frames3A < 0x7FFE) {
+            ball->frames3A = ball->frames3A + 1;
         } else {
-            arg0->count = 0x7FFF;
+            ball->frames3A = 0x7FFF;
         }
-        if (arg0->count >= arg0->maxCount) {
-            arg0->flag = 0;
-            fn_3_1384B4(arg0);
+        if (ball->frames3A >= ball->timer38) {
+            ball->flag3E = 0;
+            fn_3_1384B4(ball);
         }
     }
 }
 
+void fn_3_138448(Rep3520Ball* ball) {
+    updateBallIdle(ball);
+}
+
 // .text:0x001384B4 size:0x5F0 mapped:0x80777548
-void fn_3_1384B4(CounterObj_138448 *arg0) {
+void fn_3_1384B4(Rep3520Ball* ball) {
     return;
 }
 
 // .text:0x00138AA4 size:0x71C mapped:0x80777B38
+// Runs the state machine of every active wall-ball ball for one frame.
 void fn_3_138AA4(void) {
-    return;
+    u32 i;
+    Rep3520Bss_B700* bss = &lbl_3_bss_B700;
+
+    if (g_Minigame.turnOverStatus != 0) {
+        return;
+    }
+    for (i = 0; i < bss->ballCount; i++) {
+        if (i >= 4) {
+            return;
+        }
+        switch (g_Minigame.wallBallBalls[i].state3D) {
+        case 0:
+            updateBallIdle(&g_Minigame.wallBallBalls[i]);
+            break;
+        case 1:
+            updateBallHovering(&g_Minigame.wallBallBalls[i], &bss->unk_0x81);
+            break;
+        case 2:
+            updateBallFalling(&g_Minigame.wallBallBalls[i], &bss->shakeFrames);
+            break;
+        case 3:
+            updateBallResting(&g_Minigame.wallBallBalls[i]);
+            break;
+        case 4:
+            updateBallKnockedAway(&g_Minigame.wallBallBalls[i]);
+            break;
+        case 5:
+            updateBallRising(&g_Minigame.wallBallBalls[i]);
+            break;
+        }
+    }
 }
 
 // .text:0x001391C0 size:0x540 mapped:0x80778254
