@@ -81,6 +81,8 @@ static inline void staC2PlaceTrio(void) {
 }
 
 // .text:0x000CB8A8 size:0x1F4 mapped:0x8070A93C
+/* FAKEMATCH: auto_inline from here to fn_3_CBC18, which contains inlined copies of this function and fn_3_CBAFC. */
+#pragma auto_inline on
 void fn_3_CB8A8(StadiumObjectElem* e) {
     switch (e->unkCA) {
     case 0:
@@ -135,9 +137,26 @@ void fn_3_CBAFC(StaC2ChainObj* obj) {
 }
 
 // .text:0x000CBC18 size:0x368 mapped:0x8070ACAC
-void fn_3_CBC18(void) {
-    return;
+// Minigame replay sync: copies the recorded position, heading and animation state (g_Minigame) onto the chained object,
+// re-anchors its chain and, when the state changed, restarts the animation and lays the chain out again.
+/* Non-matching: 27 register-only lines, one swap. The target keeps &g_Minigame in r30 and the inlined fn_3_CBAFC's
+ * `entries` / the inlined trio loop counter in r31; this build has them the other way round. Tried: a local
+ * MiniGameStruct pointer, an inline taking it as a parameter, fn_3_CBAFC's body written out, a temp for the angle. */
+void fn_3_CBC18(StaC2ChainObj* obj) {
+    obj->pos.x = g_Minigame._1AE0;
+    obj->pos.y = g_Minigame._1AE4;
+    obj->pos.z = g_Minigame._1AE8;
+    obj->angle = -(57.29578f * shortAngleToRad(g_Minigame._1AF8));
+    CTRLSetTranslation(&obj->control, obj->pos.x, -obj->pos.y, obj->pos.z);
+    CTRLSetRotation(&obj->control, 0.0f, obj->angle, 0.0f);
+    fn_3_CBAFC(obj);
+    if (g_Minigame._1B19 != obj->unkCA) {
+        obj->unkCA = g_Minigame._1B19;
+        fn_3_CB8A8((StadiumObjectElem*)obj); /* same object through its StadiumObjectElem view */
+        fn_3_CBF80(obj);
+    }
 }
+#pragma auto_inline reset
 
 // .text:0x000CBF80 size:0x254 mapped:0x8070B014
 void fn_3_CBF80(struct StaC2ChainObj* obj) {

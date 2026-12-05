@@ -134,7 +134,7 @@ typedef struct StaC2Effect {
 
 void fn_3_CB8A8(struct StadiumObjectElem* e);
 void fn_3_CBA9C(ActorObject* arg0);
-void fn_3_CBC18(void);
+void fn_3_CBC18(struct StaC2ChainObj* obj);
 void fn_3_CBF80(struct StaC2ChainObj* obj);
 void fn_3_CC1D4(void);
 void fn_3_CC438(void);
