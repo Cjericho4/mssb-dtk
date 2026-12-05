@@ -15,6 +15,7 @@
 #include "game/rep_3880.h"
 #include "game/gap_B7EF0.h"
 #include "game/game_batter.h"
+#include "game/particle_spawn.h"
 
 void fn_3_CB7E8(f32 x, f32 y, f32 z); /* rep_23E8.h conflicts with game_batter.h */
 
@@ -619,13 +620,110 @@ void fn_3_F22FC(StaC5PlacedObj* obj, s32 fielderIdx) {
 }
 
 // .text:0x000F2448 size:0x2DC mapped:0x807314DC
-void fn_3_F2448(void) {
-    return;
+/* FAKEMATCH: fabs has to be an inline function (not the math.h macro) for the register order. */
+static inline f64 fabsInline(f64 x) {
+    return __fabs(x);
+}
+
+// Play one of the stadium's sound effects with its per-stadium volume and pan.
+static inline void playStadiumSound(s32 sound) {
+    u32 stadium = g_d_GameSettings.StadiumID;
+    u8 vol, pan;
+    SND_VOICEID voice;
+
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        vol = lbl_3_data_84B8[0][sound].vol;
+    } else {
+        vol = lbl_3_data_8404[stadium][sound].vol;
+    }
+    voice = sndFXStartEx(lbl_3_data_81DC[stadium] + sound, vol, 0x3F, 0);
+    if (g_d_GameSettings.GameModeSelected == 6) {
+        pan = lbl_3_data_84B8[0][sound].pan;
+    } else {
+        pan = lbl_3_data_8404[stadium][sound].pan;
+    }
+    sndFXCtrl(voice, 0x5B, pan);
+}
+
+/* Fielder slots tested against a placed object, in order. */
+typedef struct StaC5FielderOrder {
+    u8 fielders[7];
+} StaC5FielderOrder;
+extern const StaC5FielderOrder lbl_3_rodata_2CEC;
+
+// Find the first fielder standing inside this object's 6-by-3.5 box (in its rotated frame) at a
+// matching height; plays the bump sound and returns the fielder slot, or -1 if there is none.
+s32 fn_3_F2448(StaC5PlacedObj* obj) {
+    StaC5FielderOrder order = lbl_3_rodata_2CEC;
+    Vec diff;
+    VecXYZ bonePos;
+    f32 localX;
+    f32 localZ;
+    f32 cosX;
+    f32 sinX;
+    f32 sinZ;
+    f32 cosZ;
+    f32 reach;
+    u32 i;
+    Fielder* fielder;
+
+    /* The original evaluates an unused sin/cos pair first. */
+    sin(-(0.017453292f * obj->rotY));
+    cos(-(0.017453292f * obj->rotY));
+    for (i = 0; i < 7; i++) {
+        fielder = &g_Fielders[order.fielders[i]];
+        memset(&bonePos, 0, sizeof(VecXYZ));
+        fn_8001B728(order.fielders[i], 4, &bonePos);
+        bonePos.y *= -1.0f;
+        if (bonePos.y < obj->pos.y) {
+            reach = fielder->unk16C;
+        } else {
+            reach = 4.6666665f;
+        }
+        if (!(reach < fabs(bonePos.y - obj->pos.y)) && fielder != NULL && fielder->unk210 == 0) {
+            PSVECSubtract((Vec*)fielder->pos, (Vec*)&obj->pos, &diff);
+            cosX = cos(-(0.017453292f * obj->rotY));
+            sinX = sin(-(0.017453292f * obj->rotY));
+            sinZ = sin(-(0.017453292f * obj->rotY));
+            cosZ = cos(-(0.017453292f * obj->rotY));
+            localX = fabsInline(diff.x * cosX + diff.z * sinX);
+            localZ = fabsInline(diff.x * -sinZ + diff.z * cosZ);
+            if (localX <= 3.0 && localZ <= 1.75) {
+                playStadiumSound(4);
+                return (s8)order.fielders[i];
+            }
+        }
+    }
+    return -1;
 }
 
 // .text:0x000F2724 size:0x214 mapped:0x807317B8
-void fn_3_F2724(void) {
-    return;
+// Flag another placed object as hit (state 5, with sound) when it lies inside this object's
+// 6-by-3.5 box, measured in this object's rotated frame (rotY in degrees).
+void fn_3_F2724(StaC5PlacedObj* obj, StaC5PlacedObj* other) {
+    Vec diff;
+    f32 localX;
+    f32 localZ;
+    f32 cosX;
+    f32 sinX;
+    f32 sinZ;
+    f32 cosZ;
+
+    /* The original evaluates an unused sin/cos pair first. */
+    sin(-(0.017453292f * obj->rotY));
+    cos(-(0.017453292f * obj->rotY));
+    PSVECSubtract((Vec*)&other->pos, (Vec*)&obj->pos, &diff);
+    diff.y = 0.0f;
+    cosX = cos(-(0.017453292f * obj->rotY));
+    sinX = sin(-(0.017453292f * obj->rotY));
+    sinZ = sin(-(0.017453292f * obj->rotY));
+    cosZ = cos(-(0.017453292f * obj->rotY));
+    localX = fabsInline(diff.x * cosX + diff.z * sinX);
+    localZ = fabsInline(diff.x * -sinZ + diff.z * cosZ);
+    if (localX <= 3.0 && localZ <= 1.75) {
+        other->unkC6 = 5;
+        playStadiumSound(11);
+    }
 }
 
 // .text:0x000F2938 size:0x6C4 mapped:0x807319CC
@@ -634,8 +732,47 @@ void fn_3_F2938(void) {
 }
 
 // .text:0x000F2FFC size:0x1E4 mapped:0x80732090
-void fn_3_F2FFC(void) {
-    return;
+/* Control points of the degree-6 Bezier path walked by a placed object (see fn_3_F38D4). */
+extern Vec lbl_3_bss_B260[7];
+
+static inline f64 signOf(f32 value) {
+    return value / fabsInline(value);
+}
+
+// Build the path from the object's home through (x, z) and out to the side wall at x = +-80.
+void fn_3_F2FFC(StaC5PlacedObj* obj, f32 x, f32 z) {
+    Vec dir;
+    s8 side;
+
+    side = signOf(x - obj->homeX);
+    if (side == 0) {
+        side = -signOf(obj->homeX);
+    }
+    dir.x = x - obj->homeX;
+    dir.y = 0.0f;
+    dir.z = z - obj->homeZ;
+    PSVECNormalize(&dir, &dir);
+    lbl_3_bss_B260[0].x = obj->homeX + 10.0f * dir.x;
+    lbl_3_bss_B260[0].y = 0.0f;
+    lbl_3_bss_B260[0].z = obj->homeZ + 10.0f * dir.z;
+    lbl_3_bss_B260[1].x = obj->homeX + 0.33333334f * (x - obj->homeX);
+    lbl_3_bss_B260[1].y = 0.0f;
+    lbl_3_bss_B260[1].z = obj->homeZ + 0.33333334f * (z - obj->homeZ);
+    lbl_3_bss_B260[2].x = obj->homeX + 0.6666667f * (x - obj->homeX);
+    lbl_3_bss_B260[2].y = 0.0f;
+    lbl_3_bss_B260[2].z = obj->homeZ + 0.6666667f * (z - obj->homeZ);
+    lbl_3_bss_B260[3].x = x;
+    lbl_3_bss_B260[3].y = 0.0f;
+    lbl_3_bss_B260[3].z = z;
+    lbl_3_bss_B260[4].x = x + ((f32)(side * 80) - x) / 3.0f;
+    lbl_3_bss_B260[4].y = 0.0f;
+    lbl_3_bss_B260[4].z = z;
+    lbl_3_bss_B260[5].x = x + 2.0f * ((f32)(side * 80) - x) / 3.0f;
+    lbl_3_bss_B260[5].y = 0.0f;
+    lbl_3_bss_B260[5].z = z;
+    lbl_3_bss_B260[6].x = (f32)(side * 80);
+    lbl_3_bss_B260[6].y = 0.0f;
+    lbl_3_bss_B260[6].z = z;
 }
 
 // .text:0x000F31E0 size:0x5DC mapped:0x80732274
