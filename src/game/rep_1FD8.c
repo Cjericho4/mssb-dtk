@@ -497,8 +497,48 @@ void fn_3_C414C(s32 idx) {
 }
 
 // .text:0x000C42A4 size:0x1A8 mapped:0x80703338
-void fn_3_C42A4(void) {
-    return;
+typedef struct {
+    u8 _pad0[0x10];
+    u8 unk_0x10; /* 0x10: 7 = not drawn */
+    u8 _pad11;
+    u8 unk_0x12; /* 0x12: draw group */
+    u8 _pad13;
+} RepC42A4Entry; /* size 0x14 */
+
+extern RepC42A4Entry lbl_3_data_17704[10];
+extern u8 lbl_3_bss_9DE0;
+
+// Queues the draw batches of the five groups of lbl_3_data_17704 objects, each drawn in place and again with its y translation scaled by -100.
+void fn_3_C42A4(s32* count, s32* drawn) {
+    Mtx m;
+    StadiumObjectElem* obj;
+    u32 slot;
+    s32 group;
+    s32 i;
+
+    for (group = 0; group < 5; group++) {
+        slot = lbl_3_common_bss_350E4[0].unk40[*count] = lbl_3_common_bss_350E4[0].unk40[*count - 1] + lbl_3_common_bss_350E4[0].unk3C[*count - 1];
+        fn_3_B8574();
+        for (i = 0; i < 10; i++) {
+            if (group == lbl_3_data_17704[i].unk_0x12 && lbl_3_data_17704[i].unk_0x10 != 7) {
+                if (lbl_3_common_bss_350E4[0].src[i + lbl_3_bss_9DE0].flag90_40) {
+                    lbl_3_common_bss_350E4[0].unk44[slot] = i + lbl_3_bss_9DE0;
+                    slot++;
+                    lbl_3_common_bss_350E4[0].unk3C[*count]++;
+                    obj = &lbl_3_common_bss_350E4[0].src[i + lbl_3_bss_9DE0];
+                    CTRLBuildMatrix(&obj->control, m);
+                    fn_3_B8464(m, obj->unk_78);
+                    m[1][3] *= -100.0f;
+                    fn_3_B8464(m, obj->unk_78);
+                    (*drawn)++;
+                }
+            }
+        }
+        if (lbl_3_common_bss_350E4[0].unk3C[*count] != 0) {
+            fn_3_B8414(&lbl_3_common_bss_350E4[0].unk48[*count * 2].x, &lbl_3_common_bss_350E4[0].unk48[*count * 2 + 1].x);
+            (*count)++;
+        }
+    }
 }
 
 // .text:0x000C444C size:0x2D8 mapped:0x807034E0
