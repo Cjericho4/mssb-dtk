@@ -23,6 +23,7 @@ extern u8 lbl_800E8754[];
 void fn_80033620(void);
 void fn_8004C094(Vec* pos);
 extern s32 lbl_3_data_182C4;
+extern u8* lbl_3_bss_A01C;
 extern u8 lbl_3_bss_A022;
 extern u8 lbl_3_bss_A023;
 extern u8 lbl_3_bss_A024;
@@ -361,8 +362,22 @@ void fn_3_CDB48(StaC2Particle* p, StaC2CDB48Src* src) {
 }
 
 // .text:0x000CDD90 size:0x214 mapped:0x8070CE24
-void fn_3_CDD90(void) {
-    return;
+// Advances one particle a frame: grows its two sizes, fades its alpha by 255 over its lifetime (frames), tints it with the base colour and moves it.
+void fn_3_CDD90(StaC2Particle* p) {
+    p->unk38 += p->unk20 * (4.0 * p->unk1C / p->unk4F);
+    p->unk3C += p->unk20 * (-2.0 * p->unk1C / p->unk4F);
+    p->unk24 += -255.0f / p->unk4F;
+    if (p->unk24 < 0.0f) {
+        p->unk24 = 0.0f;
+    }
+    p->unk43 = p->unk24;
+    p->unk40[0] = lbl_3_bss_A01C[0] * (p->unk43 / 255.0);
+    p->unk40[1] = lbl_3_bss_A01C[1] * (p->unk43 / 255.0);
+    p->unk40[2] = lbl_3_bss_A01C[2] * (p->unk43 / 255.0);
+    p->pos.x += p->vel.x;
+    p->pos.y -= p->vel.y;
+    p->pos.z += p->vel.z;
+    p->unk4A--;
 }
 
 // .text:0x000CDFA4 size:0x5C8 mapped:0x8070D038
