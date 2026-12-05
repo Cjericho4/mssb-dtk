@@ -1483,6 +1483,9 @@ void fn_3_D60C0(s32* count) {
 }
 
 // .text:0x000D62F0 size:0x224 mapped:0x80715384
+/* FAKEMATCH: auto_inline from here to fn_3_D6514, which contains an inlined copy of this (uncalled, still emitted)
+ * function; the unit is otherwise built -inline noauto and a static inline wrapper changes this copy's registers. */
+#pragma auto_inline on
 void fn_3_D62F0(s32* count) {
     ControlExt control;
     Mtx m;
@@ -1519,9 +1522,25 @@ void fn_3_D62F0(s32* count) {
 }
 
 // .text:0x000D6514 size:0x2B8 mapped:0x807155A8
+// Allocates (once) and clears the stadium draw-batch tables, then queues the placed-object pairs and the lbl_3_data_18730 groups.
 void fn_3_D6514(void) {
-    return;
+    s32 count;
+    u32 size;
+
+    size = lbl_3_common_bss_350E4[0].memcpyCount * sizeof(u16) + lbl_3_common_bss_350E4[0].memcpyCount * sizeof(u32) + lbl_3_common_bss_350E4[0].memcpyCount * sizeof(u32) + lbl_3_common_bss_350E4[0].memcpyCount * 2 * sizeof(VecXYZ);
+    if (lbl_3_common_bss_350E4[0].unk48 == NULL) {
+        lbl_3_common_bss_350E4[0].unk48 = _OSAllocFromHeap(4, size);
+        lbl_3_common_bss_350E4[0].unk3C = (u32*)&lbl_3_common_bss_350E4[0].unk48[lbl_3_common_bss_350E4[0].memcpyCount * 2];
+        lbl_3_common_bss_350E4[0].unk44 = &lbl_3_common_bss_350E4[0].unk3C[lbl_3_common_bss_350E4[0].memcpyCount];
+        lbl_3_common_bss_350E4[0].unk40 = (u16*)&lbl_3_common_bss_350E4[0].unk44[lbl_3_common_bss_350E4[0].memcpyCount];
+    }
+    memset(lbl_3_common_bss_350E4[0].unk48, 0, size);
+    count = 0;
+    fn_3_D62F0(&count);
+    fn_3_D5C8C(&count);
+    lbl_3_common_bss_350E4[0].unk64 = count;
 }
+#pragma auto_inline reset
 
 // .text:0x000D67CC size:0x2244 mapped:0x80715860
 void fn_3_D67CC(void) {
