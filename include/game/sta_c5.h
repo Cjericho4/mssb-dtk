@@ -152,6 +152,10 @@ typedef struct StaC5Bss_AEE0 {
     /* 0x27D */ u8 _pad27D[0x33B - 0x27D];
     /* 0x33B */ u8 unk33B;
     /* 0x33C */ u8 unk33C;
+    /* 0x33D */ u8 unk33D;
+    /* 0x33E */ u8 unk33E;
+    /* 0x33F */ u8 unk33F;
+    /* 0x340 */ u8 unk340;
 } StaC5Bss_AEE0;
 extern StaC5Bss_AEE0 lbl_3_bss_AEE0;
 typedef struct StaC5Bone {
@@ -267,7 +271,7 @@ void fn_3_F5F4C(MtxPtr m);
 void fn_3_F6084(void);
 struct StadiumModel* fn_3_F6504(s32 index, Mtx m);
 void fn_3_F65C8(s32* count);
-void fn_3_F66C8(void);
+void fn_3_F66C8(s32* count);
 void fn_3_F6938(s32* count);
 void fn_3_F6A94(s32* count);
 void fn_3_F6C60(void);

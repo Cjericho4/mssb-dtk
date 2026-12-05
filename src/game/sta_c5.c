@@ -1157,15 +1157,72 @@ void fn_3_F65C8(s32* count) {
 }
 
 // .text:0x000F66C8 size:0x270 mapped:0x8073575C
-void fn_3_F66C8(void) {
-    return;
+/* Corner points (x, z) of each boundary quad; also StaC5Data1B820 +0x4. */
+extern f32 lbl_3_data_1B824[3][4][2];
+
+// Append each boundary-quad object to the collision list, with its model placed at two opposite
+// corners of the quad's bounding box.
+void fn_3_F66C8(s32* count) {
+    StaC5ObjControl control;
+    Mtx m;
+    struct StadiumModel* model;
+    u16 start;
+    s32 i;
+    s32 index;
+    StadiumObjectElem* object;
+    s32 j;
+    f32 minX;
+    f32 minZ;
+    f32 maxX;
+    f32 maxZ;
+
+    fn_3_B8574();
+    for (i = 0; i < lbl_3_bss_B21C; i++) {
+        start = lbl_3_common_bss_350E4[0].unk40[*count - 1] + lbl_3_common_bss_350E4[0].unk3C[*count - 1];
+        lbl_3_common_bss_350E4[0].unk40[*count] = start;
+        index = lbl_3_bss_B21B + i;
+        lbl_3_common_bss_350E4[0].unk44[start] = index;
+        lbl_3_common_bss_350E4[0].unk3C[*count]++;
+        object = &lbl_3_common_bss_350E4[0].src[index];
+        minX = maxX = lbl_3_data_1B824[object->unk9C][0][0];
+        minZ = maxZ = lbl_3_data_1B824[object->unk9C][0][1];
+        for (j = 1; j < 4; j++) {
+            if (minX > lbl_3_data_1B824[object->unk9C][j][0]) {
+                minX = lbl_3_data_1B824[object->unk9C][j][0];
+            } else if (maxX < lbl_3_data_1B824[object->unk9C][j][0]) {
+                maxX = lbl_3_data_1B824[object->unk9C][j][0];
+            }
+            if (minZ > lbl_3_data_1B824[object->unk9C][j][1]) {
+                minZ = lbl_3_data_1B824[object->unk9C][j][1];
+            } else if (maxZ < lbl_3_data_1B824[object->unk9C][j][1]) {
+                maxZ = lbl_3_data_1B824[object->unk9C][j][1];
+            }
+        }
+        model = lbl_3_common_bss_350E4[0].src[lbl_3_bss_B21B].unk_78;
+        CTRLSetTranslation(&control.control, minX, 0.0f, maxZ);
+        CTRLBuildMatrix(&control.control, m);
+        fn_3_B8464(m, model);
+        CTRLSetTranslation(&control.control, maxX, -5.0f, minZ);
+        CTRLBuildMatrix(&control.control, m);
+        fn_3_B8464(m, model);
+        fn_3_B8414(&lbl_3_common_bss_350E4[0].unk48[*count * 2].x, &lbl_3_common_bss_350E4[0].unk48[*count * 2 + 1].x);
+        (*count)++;
+        fn_3_B8574();
+    }
 }
 
-// .text:0x000F6938 size:0x15C mapped:0x807359CC
-// Append each moving stadium object to the collision list using its drift position.
-void fn_3_F6938(s32* count) {
+/* FAKEMATCH: the collision-list builders reserve 8 bytes more than Control for their local. */
+typedef struct StaC5WideControl {
     Control control;
+    u8 _pad3C[0x8];
+} StaC5WideControl;
+
+// Append each moving stadium object to the collision list using its drift position.
+/* FAKEMATCH: the object range is passed by address so that fn_3_F6C60 can address it off its
+   .bss base while fn_3_F6938 uses the symbols directly. */
+static inline void appendDriftObjects(s32* count, u8* first, u8* num) {
     Mtx m;
+    StaC5WideControl control;
     struct StadiumModel* model;
     u16 start;
     s32 i;
@@ -1173,24 +1230,29 @@ void fn_3_F6938(s32* count) {
     StadiumObjectElem* object;
     StaC5DriftTarget* target;
 
-    for (i = 0; i < lbl_3_bss_B220; i++) {
+    for (i = 0; i < *num; i++) {
         start = lbl_3_common_bss_350E4[0].unk40[*count - 1] + lbl_3_common_bss_350E4[0].unk3C[*count - 1];
         lbl_3_common_bss_350E4[0].unk40[*count] = start;
-        index = lbl_3_bss_B21F + i;
+        index = *first + i;
         lbl_3_common_bss_350E4[0].unk44[start] = index;
         lbl_3_common_bss_350E4[0].unk3C[*count]++;
         object = &lbl_3_common_bss_350E4[0].src[index];
         model = object->unk_78;
-        control.type = 0;
+        control.control.type = 0;
         target = &lbl_3_data_1B884[object->unk9C];
-        CTRLSetTranslation(&control, target->pos.x, -target->pos.y, target->pos.z);
-        CTRLSetScale(&control, 1.5f, 1.5f, 1.5f);
-        CTRLBuildMatrix(&control, m);
+        CTRLSetTranslation(&control.control, target->pos.x, -target->pos.y, target->pos.z);
+        CTRLSetScale(&control.control, 1.5f, 1.5f, 1.5f);
+        CTRLBuildMatrix(&control.control, m);
         fn_3_B8574();
         fn_3_B8464(m, model);
         fn_3_B8414(&lbl_3_common_bss_350E4[0].unk48[*count * 2].x, &lbl_3_common_bss_350E4[0].unk48[*count * 2 + 1].x);
         (*count)++;
     }
+}
+
+// .text:0x000F6938 size:0x15C mapped:0x807359CC
+void fn_3_F6938(s32* count) {
+    appendDriftObjects(count, &lbl_3_bss_B21F, &lbl_3_bss_B220);
 }
 
 // .text:0x000F6A94 size:0x1CC mapped:0x80735B28
@@ -1230,8 +1292,65 @@ void fn_3_F6A94(s32* count) {
 }
 
 // .text:0x000F6C60 size:0x36C mapped:0x80735CF4
+/* Same as fn_3_F6A94, which only matches with its own copy of this body; the object range is
+   passed by address for fn_3_F6C60's .bss base. */
+static inline void appendPairObjects(s32* count, u8* first, u8* num) {
+    Mtx m;
+    StaC5WideControl control;
+    struct StadiumModel* model;
+    u16 start;
+    s32 i;
+    s32 j;
+
+    start = lbl_3_common_bss_350E4[0].unk40[*count - 1] + lbl_3_common_bss_350E4[0].unk3C[*count - 1];
+    lbl_3_common_bss_350E4[0].unk40[*count] = start;
+    j = start;
+    for (i = 0; i < *num; i++) {
+        lbl_3_common_bss_350E4[0].unk44[j] = *first + i;
+        j++;
+        lbl_3_common_bss_350E4[0].unk3C[*count]++;
+    }
+    fn_3_B8574();
+    model = lbl_3_common_bss_350E4[0].src[*first].unk_78;
+    control.control.type = 0;
+    CTRLSetTranslation(&control.control, -50.0f, 0.0f, 40.0f);
+    CTRLBuildMatrix(&control.control, m);
+    fn_3_B8464(m, model);
+    control.control.type = 0;
+    CTRLSetTranslation(&control.control, 50.0f, -20.0f, 95.0f);
+    CTRLBuildMatrix(&control.control, m);
+    fn_3_B8464(m, model);
+    if (lbl_3_common_bss_350E4[0].unk3C[*count] != 0) {
+        fn_3_B8414(&lbl_3_common_bss_350E4[0].unk48[*count * 2].x, &lbl_3_common_bss_350E4[0].unk48[*count * 2 + 1].x);
+        (*count)++;
+    }
+}
+
+// Allocate (once) and clear the stadium collision-list tables, then queue this stadium's objects.
 void fn_3_F6C60(void) {
-    return;
+    StaC5Bss_AEE0* bss = &lbl_3_bss_AEE0;
+    s32 count;
+    u32 size;
+
+    size = lbl_3_common_bss_350E4[0].memcpyCount * sizeof(u16) + lbl_3_common_bss_350E4[0].memcpyCount * sizeof(u32) + lbl_3_common_bss_350E4[0].memcpyCount * sizeof(u32) + lbl_3_common_bss_350E4[0].memcpyCount * 2 * sizeof(VecXYZ);
+    if (lbl_3_common_bss_350E4[0].unk48 == NULL) {
+        lbl_3_common_bss_350E4[0].unk48 = _OSAllocFromHeap(4, size);
+        lbl_3_common_bss_350E4[0].unk3C = (u32*)&lbl_3_common_bss_350E4[0].unk48[lbl_3_common_bss_350E4[0].memcpyCount * 2];
+        lbl_3_common_bss_350E4[0].unk44 = &lbl_3_common_bss_350E4[0].unk3C[lbl_3_common_bss_350E4[0].memcpyCount];
+        lbl_3_common_bss_350E4[0].unk40 = (u16*)&lbl_3_common_bss_350E4[0].unk44[lbl_3_common_bss_350E4[0].memcpyCount];
+    }
+    memset(lbl_3_common_bss_350E4[0].unk48, 0, size);
+    count = 0;
+    if (bss->unk33E != 0) {
+        appendPairObjects(&count, &bss->unk33D, &bss->unk33E);
+    }
+    if (bss->unk340 != 0) {
+        appendDriftObjects(&count, &bss->unk33F, &bss->unk340);
+    }
+    if (bss->unk33C != 0) {
+        fn_3_F66C8(&count);
+    }
+    lbl_3_common_bss_350E4[0].unk64 = count;
 }
 
 // .text:0x000F6FCC size:0x10 mapped:0x80736060
