@@ -24,6 +24,8 @@ void fn_80033620(void);
 void fn_8004C094(Vec* pos);
 extern SND_VOICEID lbl_3_data_182C0;
 extern f32 lbl_3_bss_A030;
+extern s32 lbl_3_bss_ADD0[12];
+extern const Vec lbl_3_rodata_24A0[4];
 extern s32 lbl_3_data_182C4;
 extern u8* lbl_3_bss_A01C;
 extern u8 lbl_3_bss_A022;
@@ -81,6 +83,8 @@ static inline void staC2PlaceTrio(void) {
 }
 
 // .text:0x000CB8A8 size:0x1F4 mapped:0x8070A93C
+/* FAKEMATCH: auto_inline from here to fn_3_CBC18, which contains inlined copies of this function and fn_3_CBAFC. */
+#pragma auto_inline on
 void fn_3_CB8A8(StadiumObjectElem* e) {
     switch (e->unkCA) {
     case 0:
@@ -135,9 +139,26 @@ void fn_3_CBAFC(StaC2ChainObj* obj) {
 }
 
 // .text:0x000CBC18 size:0x368 mapped:0x8070ACAC
-void fn_3_CBC18(void) {
-    return;
+// Minigame replay sync: copies the recorded position, heading and animation state (g_Minigame) onto the chained object,
+// re-anchors its chain and, when the state changed, restarts the animation and lays the chain out again.
+/* Non-matching: 27 register-only lines, one swap. The target keeps &g_Minigame in r30 and the inlined fn_3_CBAFC's
+ * `entries` / the inlined trio loop counter in r31; this build has them the other way round. Tried: a local
+ * MiniGameStruct pointer, an inline taking it as a parameter, fn_3_CBAFC's body written out, a temp for the angle. */
+void fn_3_CBC18(StaC2ChainObj* obj) {
+    obj->pos.x = g_Minigame._1AE0;
+    obj->pos.y = g_Minigame._1AE4;
+    obj->pos.z = g_Minigame._1AE8;
+    obj->angle = -(57.29578f * shortAngleToRad(g_Minigame._1AF8));
+    CTRLSetTranslation(&obj->control, obj->pos.x, -obj->pos.y, obj->pos.z);
+    CTRLSetRotation(&obj->control, 0.0f, obj->angle, 0.0f);
+    fn_3_CBAFC(obj);
+    if (g_Minigame._1B19 != obj->unkCA) {
+        obj->unkCA = g_Minigame._1B19;
+        fn_3_CB8A8((StadiumObjectElem*)obj); /* same object through its StadiumObjectElem view */
+        fn_3_CBF80(obj);
+    }
 }
+#pragma auto_inline reset
 
 // .text:0x000CBF80 size:0x254 mapped:0x8070B014
 void fn_3_CBF80(struct StaC2ChainObj* obj) {
@@ -388,15 +409,50 @@ void fn_3_CDFA4(void) {
 }
 
 // .text:0x000CE56C size:0x378 mapped:0x8070D600
-void fn_3_CE56C(void *arg0, u8 arg1) {
-    return;
+// Sets up emitter `idx` at its table position and gives every particle a random drift, size, lifetime (72..95 frames)
+// and a start delay of 4 frames per particle.
+void fn_3_CE56C(StaC2CDB48Src* em, u8 idx) {
+    s32 delay;
+    StaC2Particle* p = em->particles;
+    s32 i;
+    f32 ang;
+    s32 n;
+
+    em->unk10 = lbl_3_bss_ADD0[0];
+    em->pos = lbl_3_rodata_24A0[idx];
+    em->unk24 = idx;
+    em->unk25 = 1;
+    for (i = 0, delay = 0; p != NULL; p = p->next) {
+        ang = 0.017453292f * (rand() % 360);
+        p->vel.x = 0.01 * (f32)cos(ang);
+        p->vel.z = 0.01 * (f32)sin(ang);
+        p->vel.y = 0.12f;
+        p->unk48 = delay;
+        p->unk1C = 0.5f;
+        p->unk1C += ((u32)rand() % 2500) / 1000.0;
+        p->unk38 = 2.0 * p->unk1C;
+        p->unk3C = 6.0 * p->unk1C;
+        p->unk20 = (rand() % 101) / 100.0;
+        p->pos.x = em->pos.x;
+        p->pos.y = em->pos.y;
+        p->pos.z = em->pos.z;
+        p->unk43 = p->unk24 = 255.0f;
+        n = rand() % 24 + 72;
+        p->unk4A = n;
+        p->unk4F = n;
+        p->unk4D = 0x15;
+        p->unk4E = 0;
+        p->unk4C = i;
+        delay += 4;
+        i++;
+    }
 }
 
 // .text:0x000CE8E4 size:0x70 mapped:0x8070D978
 void fn_3_CE8E4(void) {
     u32 i = 0;
     do {
-        void *obj = (void *)fn_80033A24(fn_3_CDFA4, 0x80, 0, 0x15, 1, 0);
+        StaC2CDB48Src* obj = (StaC2CDB48Src*)fn_80033A24(fn_3_CDFA4, 0x80, 0, 0x15, 1, 0);
         if (obj != 0) {
             fn_3_CE56C(obj, (u8)i);
         }
