@@ -2297,16 +2297,10 @@ typedef struct _MiniGameStruct {
     /*0x1CBC*/ f32 _1CBC;
     /*0x1CC0*/ f32 _1CC0;
     /*0x1CC4*/ u8 _1CC4[36];
-    /*0x1CE8*/ VecXYZ _1CE8;
-    /*0x1CF4*/ VecXYZ _1CF4;
-    /*0x1D00*/ u8 _1D00[4];
-    /*0x1D04*/ VecXYZ _1D04;
-    /*0x1D10*/ VecXYZ _1D10;
-    /*0x1D1C*/ VecXYZ _1D1C;
-    /*0x1D28*/ VecXYZ _1D28;
-    /*0x1D34*/ VecXYZ _1D34;
-    /*0x1D40*/ f32 _1D40;
-    /*0x1D44*/ f32 _1D44;
+    /*0x1CE8*/ struct {
+        /*0x00*/ VecXYZ start;
+        /*0x0C*/ VecXYZ end;
+    } wallBallBeams[4]; // stride 0x18, ends at 0x1D48
     /*0x1D48*/ f32 _1D48;
     /*0x1D4C*/ f32 starDashRelated_0_5Or1_5;
     /*0x1D50*/ s16 _1D50;
@@ -2314,8 +2308,7 @@ typedef struct _MiniGameStruct {
     /*0x1D54*/ s16 _1D54;
     /*0x1D56*/ s16 _1D56;
     /*0x1D58*/ s16 _1D58;
-    /*0x1D5A*/ s16 _1D5A;
-    /*0x1D5C*/ u8 _1D5C[6];
+    /*0x1D5A*/ s16 wallBallStunFrames[4]; // per player
     /*0x1D62*/ s16 _1D62;
     union {
         struct {

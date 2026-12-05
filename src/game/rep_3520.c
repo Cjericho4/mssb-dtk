@@ -401,13 +401,96 @@ void fn_3_135924(void) {
 }
 
 // .text:0x00135A64 size:0x1B4 mapped:0x80774AF8
+extern Vec lbl_3_data_219AC;
+extern f32 lbl_3_data_47BC[];
+void fn_3_25844(s32 fielderIdx, s32 arg1);
+
+/* Non-matching: 33 register-only lines. Target allocates outer loop pointers r29/r28, base r27, fielder r26,
+ * player r25, inner loop pointers r24/r23, beam r22, heading r21; this gives the inner pointers r29/r28. */
+// Stuns any free player who walks into one of the four beams: drops their coins and starts the stun animation.
 void fn_3_135A64(void) {
-    return;
+    Fielder* fielder;
+    s32 player;
+    s32 beam;
+    s16 heading;
+    f32 dist;
+
+    if (g_Minigame.turnOverStatus != 0) {
+        return;
+    }
+    if (g_Minigame._1D48 < 0.3f) {
+        return;
+    }
+    for (player = 0; player < 4; player++) {
+        if (g_Minigame.minigameFielderIndex[player] < 0 || player == (s8)g_Minigame._1D6D ||
+            g_Minigame.starDashStunType[player] != 0) {
+            continue;
+        }
+        fielder = &g_Fielders[g_Minigame.minigameFielderIndex[player]];
+        if (fielder->unk203 != 0 && fielder->unk204 > 3) {
+            continue;
+        }
+        /* FAKEMATCH: the heading is sign-extended after the call although rep_1838.h declares an s16 return. */
+        heading = ((s32 (*)(f32, f32))fn_3_9FB8C)(fielder->pos[0] - lbl_3_data_219AC.x, fielder->pos[2] - lbl_3_data_219AC.z);
+        for (beam = 0; beam < 4; beam++) {
+            if (fn_3_9FCF8(heading, g_Minigame.starDashAngles[beam]) <= 0x200) {
+                dist = fn_3_9EFD0(&g_Minigame.wallBallBeams[beam].start, &g_Minigame.wallBallBeams[beam].end,
+                                  (VecXYZ*)fielder->pos, NULL);
+                if (dist < lbl_3_data_21A54.unk_0x08 + lbl_3_data_47BC[fielder->unk1C9] && dist >= 0.0f) {
+                    fn_3_1360BC(player);
+                    g_Minigame.starDashStunType[player] = 3;
+                    g_Minigame.wallBallStunFrames[player] = 0;
+                    fn_3_25844(g_Minigame.minigameFielderIndex[player], 2);
+                    fn_3_6C854(g_Minigame.players.characterIndex[player], 2);
+                    break;
+                }
+            }
+        }
+    }
 }
 
 // .text:0x00135C18 size:0x220 mapped:0x80774CAC
+// Lays the four rotating beams out from the arena centre and places (or spawns) their effect objects along each one.
 void fn_3_135C18(void) {
-    return;
+    f32 dirX;
+    f32 dirZ;
+    f32 length;
+    f32 outer;
+    f32 step;
+    f32 dist;
+    s32 i;
+    s32 j;
+    s32 objectIdx;
+
+    length = g_Minigame._1D48 * lbl_3_data_21A54.outerRadius - lbl_3_data_21A54.innerRadius;
+    step = (lbl_3_data_21A54.outerRadius - lbl_3_data_21A54.innerRadius) / (f32)lbl_3_data_21A60.objectsPerBeam;
+    outer = length + lbl_3_data_21A54.innerRadius;
+    for (i = 0, objectIdx = 0; i < 4; i++) {
+        fn_3_9F9C8(g_Minigame.starDashAngles[i], &dirX, &dirZ);
+        dist = length;
+        g_Minigame.wallBallBeams[i].start.x = dirX * lbl_3_data_21A54.innerRadius + lbl_3_data_21A48.x;
+        g_Minigame.wallBallBeams[i].start.z = dirZ * lbl_3_data_21A54.innerRadius + lbl_3_data_21A48.z;
+        g_Minigame.wallBallBeams[i].end.x = dirX * outer + lbl_3_data_21A48.x;
+        g_Minigame.wallBallBeams[i].end.z = dirZ * outer + lbl_3_data_21A48.z;
+        dirX = (g_Minigame.wallBallBeams[i].end.x - g_Minigame.wallBallBeams[i].start.x) / length;
+        dirZ = (g_Minigame.wallBallBeams[i].end.z - g_Minigame.wallBallBeams[i].start.z) / length;
+        for (j = 0; j < lbl_3_data_21A60.objectsPerBeam; j++, objectIdx++) {
+            g_Minigame.objects[objectIdx].pos.x = dirX * dist + g_Minigame.wallBallBeams[i].start.x;
+            g_Minigame.objects[objectIdx].pos.z = dirZ * dist + g_Minigame.wallBallBeams[i].start.z;
+            if (dist < 0.0f) {
+                g_Minigame.objects[objectIdx].active = 0;
+            } else {
+                dist -= step;
+                if (g_Minigame.objects[objectIdx].active != 0) {
+                    /* FAKEMATCH (prototype): rep_3880's stub still declares fn_3_156548(void); it takes the same arguments as fn_3_15730C. */
+                    ((void (*)(u32, f32, f32, f32))fn_3_156548)(objectIdx, g_Minigame.objects[objectIdx].pos.x, -g_Minigame.objects[objectIdx].pos.y, g_Minigame.objects[objectIdx].pos.z);
+                } else {
+                    fn_3_15730C(objectIdx, g_Minigame.objects[objectIdx].pos.x, -g_Minigame.objects[objectIdx].pos.y, g_Minigame.objects[objectIdx].pos.z);
+                    g_Minigame.objects[objectIdx].active = 1;
+                }
+            }
+        }
+    }
 }
 
 // .text:0x00135E38 size:0x60 mapped:0x80774ECC
@@ -424,9 +507,9 @@ void fn_3_135E38(void) {
 // .text:0x00135E98 size:0xB4 mapped:0x80774F2C
 void fn_3_135E98(void) {
     g_Minigame._1D62++;
-    g_Minigame._1D48 = 1.0f - (f32)g_Minigame._1D62 / (f32)lbl_3_data_21A60;
+    g_Minigame._1D48 = 1.0f - (f32)g_Minigame._1D62 / (f32)lbl_3_data_21A60.sweepFrames;
     fn_3_135C18();
-    if (g_Minigame._1D62 >= lbl_3_data_21A60) {
+    if (g_Minigame._1D62 >= lbl_3_data_21A60.sweepFrames) {
         g_Minigame._1D72 = 0;
     }
 }
@@ -434,9 +517,9 @@ void fn_3_135E98(void) {
 // .text:0x00135F4C size:0xA8 mapped:0x80774FE0
 void fn_3_135F4C(void) {
     g_Minigame._1D62++;
-    g_Minigame._1D48 = (f32)g_Minigame._1D62 / (f32)lbl_3_data_21A60;
+    g_Minigame._1D48 = (f32)g_Minigame._1D62 / (f32)lbl_3_data_21A60.sweepFrames;
     fn_3_135C18();
-    if (g_Minigame._1D62 >= lbl_3_data_21A60) {
+    if (g_Minigame._1D62 >= lbl_3_data_21A60.sweepFrames) {
         g_Minigame._1D72 = 2;
     }
 }
@@ -520,7 +603,6 @@ void fn_3_13688C(f32* pos) {
 }
 
 extern void fn_800115C8(s8 id);
-extern Vec lbl_3_data_219AC;
 extern f32 lbl_3_data_21AF8[2];
 extern s16 lbl_3_data_21B10[];
 extern u8 lbl_3_data_21B16;
