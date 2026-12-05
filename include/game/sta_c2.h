@@ -250,7 +250,6 @@ typedef struct StadiumActorAnim {
 } StadiumActorAnim; /* size 0x5C */
 void fn_80025EEC(struct StadiumActorAnim* anim, s32 arg1, s32 arg2);
 void fn_3_D1AC4(ActorObject* arg0);
-void fn_3_D1B24(void);
 int fn_3_D249C(Struct_800D249C_Arg0 *param_1);
 void fn_3_D24E8(StaC2D24E8Arg* arg0, s32 arg1);
 typedef struct {
@@ -271,10 +270,10 @@ typedef struct {
     f32 unk0;
     f32 unk4;
     f32 unk8;
-    Vec unkC[2];
-    u8 unk24[0xC];
-    u8 unk30[0xC];
-    s32 unk3C;
+    Vec unkC[2];   /* 0x0C: position now, position last substep */
+    Vec unk24;     /* 0x24: velocity */
+    Vec unk30;     /* 0x30: accumulated force */
+    u32 unk3C;     /* 0x3C: nonzero = pinned end */
 } StaC2D501CEntry; // size: 0x40
 
 typedef struct StaC2D1280Obj {
@@ -503,6 +502,7 @@ typedef struct StaC2D1848Obj {
 } StaC2D1848Obj;
 
 void fn_3_D1848(StaC2D1848Obj* obj);
+void fn_3_D1B24(StaC2ChainParams* params, StaC2D501CEntry* entries, s32 count, Vec* force);
 void fn_3_D1F2C(StaC2ChainParams* params, StaC2D501CEntry* entries, s32 count, Vec* force, StaC2ChainObj* obj);
 void fn_3_CC354(StaC2D501CEntry* entries);
 void fn_3_D501C(StaC2D501CEntry* entries);
