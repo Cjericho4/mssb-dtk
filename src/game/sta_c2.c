@@ -278,6 +278,7 @@ void fn_3_CD958(void) {
 
 // .text:0x000CD968 size:0x1E0 mapped:0x8070C9FC
 // Tests whether a camera-facing w x h quad at pos (transformed to view space in place) overlaps the screen.
+/* Non-matching: schedule/register diff (19 lines) in the corner setup only; see .agent/attempts/fn_3_CD968.c. */
 BOOL fn_3_CD968(Vec* pos, f32 w, f32 h) {
     CameraView* cam;
     u8 acc = 0;
@@ -1437,6 +1438,9 @@ void fn_3_D5E80(s32* count) {
 
 // .text:0x000D60C0 size:0x230 mapped:0x80715154
 // Queues the draw batches of the three groups of lbl_3_data_18364 objects, each drawn half a unit above and half a unit below its mirrored height.
+/* Non-matching: 9 register-only lines. In the idx/flag block the target holds &lbl_3_bss_A02A in r3, the
+ * lbl_3_common_bss_350E4 address in r4/r8 and idx * 0xE8 in r7; this builds r4, r3/r7 and r8 (the allocation the
+ * sibling fn_3_D5E80 wants). Tried: operand order of idx, u32 idx, decl orders, y in a local, (f32) cast. */
 void fn_3_D60C0(s32* count) {
     ControlExt control;
     Mtx m;
