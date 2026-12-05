@@ -2245,13 +2245,11 @@ s32 fn_3_30214(s32 idx) {
     if ((0.0f == f->unk38 && 0.0f == f->unk3C) || f->unk19A < 0) {
         return 0;
     }
-    /* Non-matching: registers only (6 lines): the target has pos[0] in f3 and the ray height in
-     * f4. Its twin fn_3_27FF4 matched with exactly this statement order (src.x, dst.y, src.y as
-     * separate statements), but there the height is `-table[29]`; here it is the literal -0.5f
-     * and every form tried (chained, separate, copied from dst.y, locals) keeps them swapped. */
-    ray.src.x = f->pos[0];
+    /* FAKEMATCH: statement order found by permutation; it decides which float registers hold
+     * pos[0] and the ray height. */
     ray.dst.y = -0.5f;
-    ray.src.y = ray.dst.y;
+    ray.src.x = f->pos[0];
+    ray.src.y = -0.5f;
     ray.src.z = f->pos[2];
     ray.dst.x = f->unk38 * lbl_3_data_4930[15] + f->pos[0];
     ray.dst.z = f->unk3C * lbl_3_data_4930[15] + f->pos[2];
