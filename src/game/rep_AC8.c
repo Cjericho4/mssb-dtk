@@ -7430,8 +7430,34 @@ void fn_3_4C9C8(void) {
 }
 
 // .text:0x0004CFB0 size:0x25C mapped:0x8068C044
+/* FAKEMATCH (twin problem, see the unit notes): out of line this only matches with its own copy of
+ * aimPitcherAtBase's body, and with the difference taken straight from the table before x is set. */
 void fn_3_4CFB0(void) {
-    aimPitcherAtBase();
+    f32 x;
+    f32 z;
+    f32 d;
+
+    if (g_Fielders[0].unk18C == 1) {
+        d = lbl_3_data_4444[1].x - g_Fielders[0].pos[0];
+        x = lbl_3_data_4444[1].x;
+        if (d > 15.0f) {
+            d = 15.0f;
+        }
+        d /= 3.0f;
+        z = lbl_3_data_4444[1].z - d;
+    } else if (g_Fielders[0].unk18C == 3) {
+        d = g_Fielders[0].pos[0] - lbl_3_data_4444[3].x;
+        x = lbl_3_data_4444[3].x;
+        if (d > 15.0f) {
+            d = 15.0f;
+        }
+        d /= 3.0f;
+        z = lbl_3_data_4444[3].z - d;
+    } else {
+        x = lbl_3_data_4444[g_Fielders[0].unk18C].x;
+        z = lbl_3_data_4444[g_Fielders[0].unk18C].z;
+    }
+    setFielderTargetIdx(0, x, z);
 }
 
 // .text:0x0004D20C size:0x978 mapped:0x8068C2A0
