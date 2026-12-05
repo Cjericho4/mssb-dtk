@@ -799,12 +799,127 @@ void fn_3_136220(void) {
 }
 
 // .text:0x0013688C size:0x468 mapped:0x80775920
-void fn_3_13688C(f32* pos) {
-    return;
+extern f32 lbl_3_data_21AF8[6];
+extern s16 lbl_3_data_21B10[];
+extern f32 lbl_3_data_47BC[];
+void fn_3_1695A4(s8 arg1, u8 arg2);
+void fn_3_16C394(s8 arg0);
+
+/* dst = a mirrored about the plane with normal b (same maths as fn_3_13ADC0). */
+static inline void reflectAboutNormal(Vec* dst, Vec* a, Vec* b) {
+    f32 scale = (a->x * b->x) + (a->y * b->y) + (a->z * b->z);
+    scale *= 2.0f;
+    dst->x = a->x - (scale * b->x);
+    dst->y = a->y - (scale * b->y);
+    dst->z = a->z - (scale * b->z);
+}
+
+/* Traces the power-up's move against the stage walls and bounces it off a wall hit. */
+static inline void bouncePowerupOffWalls(Rep3520Obj136CF4* obj, VecSrcDst* segment, CollisionStruct* hit) {
+    segment->dst.x = obj->pos.x;
+    segment->dst.y = -obj->pos.y;
+    segment->dst.z = obj->pos.z;
+    if ((u32)checkCollision(segment, hit, 0, FALSE) == 5) {
+        hit->normal.y *= -1.0f;
+        reflectAboutNormal(&obj->vel, &obj->vel, &hit->normal);
+        obj->pos.x = hit->position.x;
+        obj->pos.y = -hit->position.y;
+        obj->pos.z = hit->position.z;
+    }
+}
+
+// Flying power-up: gravity, wall and beam bounces, pickup by the nearest free player, and its lifetime (frames).
+void fn_3_13688C(Rep3520Obj136CF4* obj) {
+    VecSrcDst segment;
+    CollisionStruct hit;
+    Fielder* fielder;
+    s32 i;
+    s32 taker;
+    f32 best;
+    f32 distSq;
+    f32 reach;
+    f32 dx;
+    f32 dz;
+
+    segment.src.x = obj->pos.x;
+    segment.src.y = -obj->pos.y;
+    segment.src.z = obj->pos.z;
+    obj->vel.y += lbl_3_data_21AF8[2];
+    obj->pos.x = obj->vel.x + obj->pos.x;
+    obj->pos.y = obj->vel.y + obj->pos.y;
+    obj->pos.z = obj->vel.z + obj->pos.z;
+    if (obj->pos.y < 0.0f) {
+        obj->pos.y = 0.0f;
+        obj->vel.y = 0.0f;
+    }
+    bouncePowerupOffWalls(obj, &segment, &hit);
+    segment.dst.x = obj->pos.x;
+    segment.dst.y = -obj->pos.y;
+    segment.dst.z = obj->pos.z;
+    if (fn_3_1373E0(&segment, &obj->vel, &hit, lbl_3_data_21AF8[3])) {
+        obj->pos.x = hit.position.x;
+        obj->pos.y = hit.position.y;
+        obj->pos.z = hit.position.z;
+        memcpy(&obj->vel, &hit.normal, sizeof(obj->vel));
+        bouncePowerupOffWalls(obj, &segment, &hit);
+    }
+    best = 99999.9f;
+    for (i = 0, taker = -1; i < 4; i++) {
+        if (g_Minigame.minigameFielderIndex[i] < 0) {
+            continue;
+        }
+        if (g_Minigame.starDashStunType[i] != 0 && g_Minigame.starDashStunType[i] != 3) {
+            continue;
+        }
+        fielder = &g_Fielders[g_Minigame.minigameFielderIndex[i]];
+        if (fielder->unk203 != 0 && fielder->unk204 > 3) {
+            continue;
+        }
+        if (fielder->unk16C + fielder->unk_0xC < obj->pos.y) {
+            continue;
+        }
+        reach = lbl_3_data_21AF8[3] + lbl_3_data_47BC[fielder->unk1C9];
+        dz = fielder->pos[2] - obj->pos.z;
+        dx = fielder->pos[0] - obj->pos.x;
+        reach *= reach;
+        distSq = dx * dx + dz * dz;
+        if (distSq < reach && distSq < best) {
+            best = distSq;
+            taker = i;
+        }
+    }
+    if (taker >= 0) {
+        g_Minigame.playerIDWithPowerup[0] = taker;
+        g_Minigame._1D58 = lbl_3_data_21B10[2];
+        if (g_Minigame._CCE[0] == 2) {
+            if ((s8)g_Minigame._1D6D == taker) {
+                /* FAKEMATCH: the id is passed without sign extension although fn_3_14E988 is declared (s8). */
+                ((void (*)(u8))fn_3_14E988)(g_Minigame._1D6D);
+                fn_800115C8(taker);
+                /* FAKEMATCH: the s8 store gives `li -1`; the shared field is declared u8. */
+                *(s8*)&g_Minigame._1D6D = -1;
+            }
+            g_Minigame.starDashRelated_0_5Or1_5 = &lbl_3_data_21AF8[5];
+            fn_3_90064(0x2F5);
+            fn_3_1695A4(taker, 0);
+        } else {
+            g_Minigame.starDashRelated_0_5Or1_5 = &lbl_3_data_21AF8[4];
+            fn_3_90064(0x2F6);
+            fn_3_16C394(taker);
+        }
+        obj->state = 0;
+        obj->timer = lbl_3_data_21B10[0];
+    } else {
+        obj->timer--;
+        if (obj->timer <= 0) {
+            obj->state = 0;
+            obj->timer = lbl_3_data_21B10[0];
+        }
+    }
 }
 
 extern void fn_800115C8(s8 id);
-extern f32 lbl_3_data_21AF8[2];
+extern f32 lbl_3_data_21AF8[6];
 extern s16 lbl_3_data_21B10[];
 extern u8 lbl_3_data_21B16;
 
@@ -853,7 +968,8 @@ static inline void updateWallBallPowerup(void) {
         return;
     }
     if (g_Minigame._CCE[0] != 0) {
-        fn_3_13688C(&g_Minigame._CB0);
+        /* The power-up block at 0xCB0 is still declared as loose fields; Rep3520Obj136CF4 is its layout. */
+        fn_3_13688C((Rep3520Obj136CF4*)&g_Minigame._CB0);
         return;
     }
     id = g_Minigame.playerIDWithPowerup[0];
@@ -988,8 +1104,8 @@ void fn_3_137224(Vec* center) {
 }
 
 // .text:0x001373E0 size:0x5C0 mapped:0x80776474
-void fn_3_1373E0(void) {
-    return;
+u8 fn_3_1373E0(VecSrcDst* segment, Vec* velocity, CollisionStruct* hit, f32 radius) {
+    return 0;
 }
 
 // .text:0x001379A0 size:0x170 mapped:0x80776A34
