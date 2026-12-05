@@ -24,3 +24,4 @@
 - `fn_3_1354BC`, `fn_3_137B10` MATCH (2026-12-04): fabs must be an inline function (`fabsInline`, see `.agent/lessons/fabs_inline_function.md`) fed the subtraction directly; nested ifs. 137B10: `s32 i` declared before `u8 batted`.
 - `fn_3_1379A0` (2026-12-04): implemented in source, 14 lines off (second frsp scheduled after the first compare); tried decl/eval orders, block scope, &&, continue forms.
 - `fn_3_13BCB8` (2026-12-04): setup function implemented in source, 15 register-only lines; see `.agent/attempts/fn_3_13BCB8.c`. `resetMinigameRound` inline (shared minigame reset) and `initWallBallBeamTexture(bss)` inline (fn_3_133200 body) are in place.
+- `g_Minigame._1D6D` retyped to `s8` (2026-12-05): removes the `*(s8*)&` store casts; the `(void (*)(u8))` call casts for fn_3_14E988 / fn_800115C8 remain.

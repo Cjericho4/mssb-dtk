@@ -932,8 +932,7 @@ void fn_3_13688C(Rep3520Obj136CF4* obj) {
                 /* FAKEMATCH: the id is passed without sign extension although fn_3_14E988 is declared (s8). */
                 ((void (*)(u8))fn_3_14E988)(g_Minigame._1D6D);
                 fn_800115C8(taker);
-                /* FAKEMATCH: the s8 store gives `li -1`; the shared field is declared u8. */
-                *(s8*)&g_Minigame._1D6D = -1;
+                g_Minigame._1D6D = -1;
             }
             g_Minigame.starDashRelated_0_5Or1_5 = &lbl_3_data_21AF8[5];
             fn_3_90064(0x2F5);
@@ -1889,8 +1888,7 @@ void fn_3_13AA78(void) {
         /* FAKEMATCH: the id is passed without sign extension although both callees are declared (s8). */
         ((void (*)(u8))fn_3_14E988)(g_Minigame._1D6D);
         ((void (*)(u8))fn_800115C8)(g_Minigame._1D6D);
-        /* FAKEMATCH: the s8 store gives `li -1`; the shared field is declared u8. */
-        *(s8*)&g_Minigame._1D6D = -1;
+        g_Minigame._1D6D = -1;
     }
 }
 
@@ -2221,8 +2219,7 @@ void fn_3_13BCB8(void) {
         g_Minigame._B6C._40[0] = 0;
         g_Minigame._72A = 0;
         g_Minigame._1D52 = 600;
-        /* FAKEMATCH: the s8 store gives `li -1`; the shared field is declared u8. */
-        *(s8*)&g_Minigame._1D6D = -1;
+        g_Minigame._1D6D = -1;
         g_Minigame._1D72 = 0;
         g_Minigame._1D73 = 0;
         for (i = 0; i < 4; i++) {
