@@ -16,6 +16,7 @@
 #include "game/gap_B7EF0.h"
 #include "game/game_batter.h"
 #include "game/particle_spawn.h"
+#include "Dolphin/gx.h"
 
 void fn_3_CB7E8(f32 x, f32 y, f32 z); /* rep_23E8.h conflicts with game_batter.h */
 
@@ -45,8 +46,64 @@ void fn_3_EDFAC(void) {
 }
 
 // .text:0x000EE100 size:0x288 mapped:0x8072D194
-void fn_3_EE100(void) {
-    return;
+/* Also StaC5Bss_AEE0 +0x24; this function addresses it as its own symbol. */
+extern f32 lbl_3_bss_AF04;
+extern f32 lbl_3_data_1BA70[2];
+
+// Set up TEV and the projected texture matrix for a heat-haze bone: the bone's world matrix
+// through the scaled, offset camera, the projection and a screen-to-texture bias.
+void fn_3_EE100(StaC5DisplayObj* dispObj, MtxPtr camera) {
+    Mtx view;
+    Mtx texMtx;
+    Mtx tmp;
+    Mtx44 proj;
+    GXColor white;
+    f32 scale;
+
+    white.r = 0xFF;
+    white.g = 0xFF;
+    white.b = 0xFF;
+    white.a = 0xFF;
+    GXSetChanMatColor(GX_COLOR0A0, white);
+    GXSetNumChans(1);
+    scale = lbl_3_bss_AF04;
+    PSMTXCopy(dispObj->worldMatrix, texMtx);
+    PSMTXCopy(camera, view);
+    view[0][3] += lbl_3_data_1BA70[0];
+    view[1][3] += lbl_3_data_1BA70[1];
+    view[0][0] *= 1.0f + scale;
+    view[0][1] *= 1.0f + scale;
+    view[0][2] *= 1.0f + scale;
+    view[1][0] *= 1.0f + scale;
+    view[1][1] *= 1.0f + scale;
+    view[1][2] *= 1.0f + scale;
+    PSMTXConcat(view, texMtx, texMtx);
+    PSMTXIdentity(tmp);
+    PSMTX44Copy(fn_80052734(fn_8005268C())->projMtx, proj);
+    tmp[0][0] = proj[0][0];
+    tmp[0][2] = proj[0][2];
+    tmp[1][1] = proj[1][1];
+    tmp[1][2] = proj[1][2];
+    tmp[2][2] = proj[3][2];
+    PSMTXConcat(tmp, texMtx, texMtx);
+    PSMTXIdentity(tmp);
+    tmp[0][0] = 0.5f;
+    tmp[0][2] = 0.5f;
+    tmp[1][1] = -0.5f;
+    tmp[1][2] = 0.5f;
+    tmp[2][2] = 1.0f;
+    tmp[2][3] = 0.0f;
+    tmp[1][3] = 0.0f;
+    tmp[0][3] = 0.0f;
+    PSMTXConcat(tmp, texMtx, texMtx);
+    GXLoadTexMtxImm(texMtx, GX_TEXMTX0, GX_MTX3x4);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3X4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_RASC, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_RASA, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
 }
 
 // .text:0x000EE388 size:0x2F4 mapped:0x8072D41C

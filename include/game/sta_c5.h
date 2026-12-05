@@ -158,6 +158,13 @@ typedef struct StaC5Bss_AEE0 {
     /* 0x340 */ u8 unk340;
 } StaC5Bss_AEE0;
 extern StaC5Bss_AEE0 lbl_3_bss_AEE0;
+/* View of the game's display object. struct DODisplayObj in C3/actor.h puts worldMatrix at 0x1C,
+   but the game's object has it at 0x18 (DOSetWorldMatrix; Gap800B993CObj is the same object). */
+typedef struct StaC5DisplayObj {
+    /* 0x00 */ u8 _pad0[0x18];
+    /* 0x18 */ Mtx worldMatrix;
+} StaC5DisplayObj;
+
 typedef struct StaC5Bone {
     /* 0x000 */ u8 _pad0[0x14];
     /* 0x014 */ struct DODisplayObj* dispObj;
@@ -205,7 +212,7 @@ void fn_800BDA24(void* arg0);
 void fn_800A7D4C(s32 arg0, void* elem);
 
 void fn_3_EDFAC(void);
-void fn_3_EE100(void);
+void fn_3_EE100(StaC5DisplayObj* dispObj, MtxPtr camera);
 void fn_3_EE388(void);
 void fn_3_EE67C(struct DODisplayObj* dispObj, MtxPtr camera);
 void fn_3_EE96C(Vec* pos);
