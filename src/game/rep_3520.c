@@ -707,28 +707,51 @@ void fn_3_1370A0(CameraView* camera) {
     }
 }
 
+/* Starts the camera shake: arms its frame counter and installs the shake callback. */
+static inline void startWallBallCameraShake(void) {
+    lbl_3_bss_B702 = lbl_3_data_21AF0;
+    fn_800528AC((void (*)(void))fn_3_1370A0);
+}
+
 // .text:0x001371E8 size:0x3C mapped:0x8077627C
-
+// Starts the wall-ball camera shake.
 void fn_3_1371E8(void) {
-    // These pointers anchor to r3/r5 and r4
-    s16 *dataAddr = &lbl_3_data_21AF0; 
-    s16 *bssAddr = &lbl_3_bss_B702;
-    
-    // lha r0, 0(r5)
-    s16 val = *dataAddr;
-    
-    // lis r3, fn_3_1370A0@ha -> Overwrites r3, leaving r5 intact
-    void (*callback)(void) = (void (*)(void))fn_3_1370A0;
-
-    // sth r0, lbl_3_bss_B702@l(r4)
-    *bssAddr = val;
-
-    // Call only using r3. 
-    // r4 and r5 are already loaded and will stay in place.
-    fn_800528AC(callback);
+    startWallBallCameraShake();
 }
 
 // .text:0x00137224 size:0x1BC mapped:0x807762B8
+/* Kicks every resting coin upward, harder the closer it is to the impact point (falls off over 36 units). */
+static inline void scatterWallBallCoins(Vec* center) {
+    Vec pos;
+    Vec diff;
+    Vec kick;
+    u32 i;
+    f32 scale;
+
+    for (i = 0; i < 100; i++) {
+        if (g_Minigame.wallBall_coinsVisibleInd[i] == 1 && !(g_Minigame.wallBall_coinCoordinates[i].y > lbl_3_data_219B8.unk38) &&
+            !(g_Minigame.wallBall_coinVelocity[i].y > 0.05)) {
+            pos.x = g_Minigame.wallBall_coinCoordinates[i].x;
+            pos.y = g_Minigame.wallBall_coinCoordinates[i].y;
+            pos.z = g_Minigame.wallBall_coinCoordinates[i].z;
+            PSVECSubtract(&pos, center, &diff);
+            scale = (36.0f - PSVECMag(&diff)) / 36.0f;
+            diff.y = 0.0f;
+            if (!PSVECMag(&diff)) {
+                diff.z = -1.0f;
+            }
+            PSVECNormalize(&diff, &diff);
+            kick.x = 0.0f;
+            kick.z = 0.0f;
+            kick.y = 0.05f * (2.0 * ((f32)rand() / 32767.0f - 0.5)) + 0.3f;
+            PSVECScale(&kick, scale, &kick);
+            PSVECAdd(&kick, (Vec*)&g_Minigame.wallBall_coinVelocity[i], (Vec*)&g_Minigame.wallBall_coinVelocity[i]);
+        }
+    }
+}
+
+// Standalone copy of scatterWallBallCoins.
+/* FAKEMATCH: duplicated body; wrapping the inline changes the float constant scheduling here. */
 void fn_3_137224(Vec* center) {
     Vec pos;
     Vec diff;
@@ -847,8 +870,30 @@ void fn_3_137F14(Rep3520Ball* ball) {
 }
 
 // .text:0x0013802C size:0x2B4 mapped:0x807770C0
-void fn_3_13802C(void) {
-    return;
+// Falling-ball state: moves the ball, and on landing shakes the camera, scatters nearby coins and plays the impact sound.
+void fn_3_13802C(Rep3520Ball* ball) {
+    if (g_Minigame._72A != 0) {
+        ball->vel.y = lbl_3_data_21A64[5];
+        ball->state3D = 5;
+        ball->frames3A = 0;
+        return;
+    }
+    PSVECAdd(&ball->pos, &ball->vel, &ball->pos);
+    if (fn_3_137B10(ball) != 0) {
+        g_Minigame._1D78[ball->slot3C] = 0;
+        fn_3_90064(0x30D);
+        return;
+    }
+    if (ball->pos.y <= 0.0f) {
+        ball->pos.y = 0.0f;
+        memset(&ball->vel, 0, sizeof(ball->vel));
+        ball->frames3A = 0;
+        ball->state3D = 3;
+        startWallBallCameraShake();
+        scatterWallBallCoins(&ball->pos);
+        g_Minigame._1D78[ball->slot3C] = 0;
+        fn_3_90064(0x2F7);
+    }
 }
 
 extern s16 lbl_3_data_21AD0[][4];
