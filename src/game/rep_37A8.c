@@ -47,7 +47,10 @@ extern RandomRange_37A8 lbl_3_data_21EAC[4];
 typedef struct WallBallCountdown {
     u8 _pad0[0xA];
     s16 unk_0xA; // 0x0A
-    u8 _padC[0x14];
+    s16 unk_0xC; // 0x0C (transitionFrames in rep_3310's ProgressScaleTiming view)
+    u8 _padE[0x2];
+    s16 unk_0x10; // 0x10
+    u8 _pad12[0xE];
     s16 unk_0x20; // 0x20
     s16 countdown; // 0x22
     u8 _pad24[0x6];
@@ -70,7 +73,14 @@ extern RandomRange_37A8 lbl_3_data_21E04;
 extern f32 lbl_3_data_26698[3];
 extern VecXYZ lbl_3_data_21B94[4];
 extern s16 lbl_3_data_7F10[];
-extern f32 lbl_3_data_21D1C[4];
+/* Panel item height by field_0x2B: [0] lowered, [1] raised. */
+extern f32 lbl_3_data_21D1C[2][2];
+
+/* Interpolates from `from` (t == 0) to `to` (t == n). FAKEMATCH: `to -= from` on the parameter sets the load order. */
+static inline f32 lerpFrames(f32 to, f32 from, s16 t, s16 n) {
+    to -= from;
+    return to * ((f32)t / (f32)n) + from;
+}
 
 static inline void setRandomTarget(MinigameRandomTarget* target, s32 strength) {
     target->active = 1;
@@ -455,7 +465,7 @@ void fn_3_14402C(s32 idx) {
     g_Minigame.progressItems[idx].unk_0x1E = 0;
     g_Minigame.progressItems[idx].field_0x2A = 1;
     g_Minigame.progressItems[idx].field_0x2B = 0;
-    g_Minigame.progressItems[idx].pos.y = lbl_3_data_21D1C[1];
+    g_Minigame.progressItems[idx].pos.y = lbl_3_data_21D1C[0][1];
     g_Minigame.progressItems[idx].unk_0x22 =
         lbl_3_data_21E04.min + RandomInt_Game_Range(lbl_3_data_21E04.min, lbl_3_data_21E04.max);
     g_Minigame.progressItems[idx].unk_0x24 = g_Minigame.progressItems[idx].unk_0x22;
@@ -524,7 +534,7 @@ void fn_3_14423C(void) {
     item->field_0x1C = lbl_3_data_21E68.unk_0xA;
     item->unk_0x20 = 0;
     item->unk_0x2E = 0;
-    item->pos.y = lbl_3_data_21D1C[3];
+    item->pos.y = lbl_3_data_21D1C[1][1];
     for (i = 0; i < 4; i++) {
         item->unk_0x2F[i] = -1;
     }
@@ -535,7 +545,77 @@ void fn_3_14423C(void) {
 
 // .text:0x0014443C size:0x2E0 mapped:0x807834D0
 void fn_3_14443C(void) {
-    return;
+    MinigameProgressItem* item;
+    s32 i;
+    s32 j;
+    f32 raised;
+    f32 lowered;
+
+    fn_3_14423C();
+    for (i = 0; i < 3; i++) {
+        item = &g_Minigame.progressItems[i];
+        if (item->unk_0x18 < 0x7FFE) {
+            item->unk_0x18++;
+        } else {
+            item->unk_0x18 = 0x7FFF;
+        }
+        if (item->field_0x1A < 0x7FFE) {
+            item->field_0x1A++;
+        } else {
+            item->field_0x1A = 0x7FFF;
+        }
+        if (item->unk_0x1E != 0) {
+            if (item->unk_0x1E < 0x7FFE) {
+                item->unk_0x1E++;
+            } else {
+                item->unk_0x1E = 0x7FFF;
+            }
+        }
+        if (item->field_0x2A == 0) {
+            fn_3_14402C(i);
+        } else if (item->field_0x2A == 1) {
+            item->field_0x1C--;
+            raised = lbl_3_data_21D1C[item->field_0x2B][1];
+            lowered = lbl_3_data_21D1C[item->field_0x2B][0];
+            raised -= lowered;
+            item->pos.y = raised * ((f32)item->field_0x1A / (f32)lbl_3_data_21E68.unk_0xA) + lowered;
+            if (item->field_0x1C <= 0) {
+                item->field_0x2A = 2;
+                item->field_0x1A = 0;
+            }
+        } else if (item->field_0x2A == 2) {
+            if (g_Minigame._1CA2 == 2) {
+                for (j = 0; j < 3; j++) {
+                    if (g_Minigame.progressItems[j].field_0x2A == 2) {
+                        g_Minigame.progressItems[j].field_0x2A = 3;
+                        g_Minigame.progressItems[j].field_0x1A = 0;
+                    }
+                }
+            }
+            fn_3_1439EC(i);
+        } else if (item->field_0x2A == 3) {
+            lowered = lbl_3_data_21D1C[item->field_0x2B][0];
+            raised = lbl_3_data_21D1C[item->field_0x2B][1];
+            raised = lowered - raised;
+            item->pos.y = raised * ((f32)item->field_0x1A / (f32)lbl_3_data_21E68.unk_0xC) + lowered;
+            if (item->field_0x1A >= lbl_3_data_21E68.unk_0xC) {
+                item->field_0x2A = 0;
+                item->field_0x1A = 0;
+                g_Minigame._1CA9[item->unk_0x2C] = 0;
+                if (g_Minigame._1CA3 != 0) {
+                    g_Minigame._1CA3 = 0;
+                }
+            }
+        } else if (item->field_0x2A == 4) {
+            if (item->field_0x1C != 0) {
+                item->field_0x1C--;
+            }
+            if (item->field_0x1A >= lbl_3_data_21E68.unk_0x10) {
+                item->field_0x2A = 0;
+                item->field_0x1A = 0;
+            }
+        }
+    }
 }
 
 // .text:0x0014471C size:0x3C0 mapped:0x807837B0
@@ -543,19 +623,13 @@ void fn_3_14471C(void) {
     return;
 }
 
-/* Interpolates from `from` (t == 0) to `to` (t == n). FAKEMATCH: `to -= from` on the parameter sets the load order. */
-static inline f32 lerpFrames(f32 to, f32 from, s16 t, s16 n) {
-    to -= from;
-    return to * ((f32)t / (f32)n) + from;
-}
-
-/* Non-matching: 2 lines (schedule). In case 1 the target stores the high word of the (f32)n conversion
- * before loading lbl_3_data_21D2C[1]; case 3 matches. Tried case orders, nested ratio inlines, param orders
- * and types, struct-typed endpoints. */
+// Ramps a wall-ball player's crouch (Fielder 0xC) down while the button is held and back up on release, over unk_0x20 frames.
 // .text:0x00144ADC size:0x1DC mapped:0x80783B70
 void fn_3_144ADC(s32 i) {
     InputStruct* in = &g_Controls[g_Minigame.players.characterIndex[i]];
     Fielder* f = &g_Fielders[g_Minigame.minigameFielderIndex[i]];
+    f32 to;
+    f32 from;
 
     if (g_Minigame.players.battingHandedness[i] != 0) {
         in = &g_Minigame._1D7C[g_Minigame.players.characterIndex[i]];
@@ -567,7 +641,10 @@ void fn_3_144ADC(s32 i) {
     }
     switch (g_Minigame._1CA5[i]) {
     case 1:
-        f->unk_0xC = lerpFrames(lbl_3_data_21D2C[0], lbl_3_data_21D2C[1], (&g_Minigame._1B34[8])[i], lbl_3_data_21E68.unk_0x20);
+        to = lbl_3_data_21D2C[0];
+        from = lbl_3_data_21D2C[1];
+        to -= from;
+        f->unk_0xC = to * ((f32)(&g_Minigame._1B34[8])[i] / (f32)lbl_3_data_21E68.unk_0x20) + from;
         if ((&g_Minigame._1B34[8])[i] >= lbl_3_data_21E68.unk_0x20) {
             g_Minigame._1CA5[i] = 2;
             (&g_Minigame._1B34[8])[i] = 0;
@@ -580,6 +657,7 @@ void fn_3_144ADC(s32 i) {
         }
         break;
     case 3:
+        /* FAKEMATCH: the same interpolation through the inline; written out as in case 1 it swaps f3/f4. */
         f->unk_0xC = lerpFrames(lbl_3_data_21D2C[1], lbl_3_data_21D2C[0], (&g_Minigame._1B34[8])[i], lbl_3_data_21E68.unk_0x20);
         if ((&g_Minigame._1B34[8])[i] >= lbl_3_data_21E68.unk_0x20) {
             g_Minigame._1CA5[i] = 0;
