@@ -497,6 +497,8 @@ void fn_3_CED3C(void) {
 }
 
 // .text:0x000CED40 size:0x11C mapped:0x8070DDD4
+/* FAKEMATCH: auto_inline from here to fn_3_CEFA8, which contains inlined copies of the next two functions. */
+#pragma auto_inline on
 void fn_3_CED40(StaC2Particle* obj, s32 arg1) {
     fn_8003403C(obj->unk38, obj->unk3C);
     fn_80033CC8(obj, arg1);
@@ -535,9 +537,29 @@ void fn_3_CEE5C(StaC2Particle* obj, s32 arg1) {
 }
 
 // .text:0x000CEFA8 size:0x2D0 mapped:0x8070E03C
-void fn_3_CEFA8(void) {
-    return;
+// Emitter task: draws and ages every live particle (frozen while lbl_80366158._28 is set); returns TRUE when the emitter's frames run out.
+BOOL fn_3_CEFA8(StaC2Emitter* em) {
+    StaC2Particle* p = em->particles;
+
+    fn_80033620();
+    do {
+        if (p->unk48 <= 0 && p->unk4A != 0) {
+            if (p->unk4F == 0) {
+                fn_3_CEE5C(p, em->unk10);
+            } else {
+                fn_3_CED40(p, em->unk10);
+            }
+            p->unk4A -= lbl_80366158._28 == 0;
+        }
+        p->unk48 -= lbl_80366158._28 == 0;
+    } while ((p = p->next) != NULL);
+    em->unk18 -= lbl_80366158._28 == 0;
+    if (em->unk18 == 0) {
+        return TRUE;
+    }
+    return FALSE;
 }
+#pragma auto_inline reset
 
 // .text:0x000CF278 size:0x4B4 mapped:0x8070E30C
 void fn_3_CF278(StadiumObjectElem* e, Vec pos) {
@@ -564,7 +586,7 @@ void fn_3_CF72C(s32 idx) {
             fn_80033964(e->handleA0);
             e->handleA0 = 0;
         }
-        e->handleA0 = fn_80033A24(fn_3_CEFA8, 0x80, 0, 0x1E, 1, 0);
+        e->handleA0 = fn_80033A24((void (*)(void))fn_3_CEFA8, 0x80, 0, 0x1E, 1, 0);
         if (e->handleA0 != 0) {
             ballPos.x = g_Ball.AtBat_Contact_BallPos.x;
             ballPos.y = g_Ball.AtBat_Contact_BallPos.y;
