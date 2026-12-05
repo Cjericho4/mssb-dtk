@@ -1273,6 +1273,13 @@ void fn_3_F5C30(StaC5DriftObj* obj) {
 extern char lbl_3_rodata_2DB8[];
 extern char lbl_3_rodata_2F10[];
 
+void* fn_800ACF34(u32 align, u32 size);
+void fn_800ACF14(void* block);
+void fn_800C07BC(void* base, void* work, u32 count, u32 size, s32 (*compare)(f32*, f32*));
+
+/* FAKEMATCH: auto_inline lets fn_3_F6084 inline fn_3_F5E78 and fn_3_F5F4C while keeping their
+   out-of-line copies. */
+#pragma auto_inline on
 // .text:0x000F5E78 size:0x84 mapped:0x80734F0C
 s32 fn_3_F5E78(u8 arg0) {
     u32 i;
@@ -1311,7 +1318,6 @@ void fn_3_F5F4C(MtxPtr m) {
     Vec ball;
     StadiumIdEntry* entry;
     StadiumObjectElem* elem;
-    f32 nearZ;
     u32 i;
 
     memcpy(&ball, &g_Ball.AtBat_Contact_BallPos, sizeof(ball));
@@ -1322,21 +1328,95 @@ void fn_3_F5F4C(MtxPtr m) {
         if (elem->flag90_80) {
             if (elem->unk9D == 1) {
                 entry->unk0 = 1.0f;
-            } else if (entry->unk0 < (nearZ = 2.0f + ball.z)) {
+            } else if (entry->unk0 < 2.0f + ball.z) {
                 entry->unk0 = 1.0f;
             } else if (entry->unk0 > 10.0f + ball.z) {
                 entry->unk0 = 0.25f;
             } else {
-                entry->unk0 = 1.0 - 0.75f * ((entry->unk0 - nearZ) / 8.0f);
+                entry->unk0 = 1.0 - 0.75f * ((entry->unk0 - (2.0f + ball.z)) / 8.0f);
             }
         }
     }
 }
 
 // .text:0x000F6084 size:0x480 mapped:0x80735118
-void fn_3_F6084(void) {
-    return;
+// Build the stadium objects' draw order for view matrix m: hidden objects first, then visible
+// ones without depth sorting, then the depth-sorted ones by view-space z. Each drifting object is
+// kept behind its partner, and objects near the ball are faded (fn_3_F5F4C).
+void fn_3_F6084(MtxPtr m, StadiumIdEntry* entries) {
+    Vec pos;
+    StadiumIdEntry tmp;
+    StadiumObjectElem* obj;
+    StadiumObjectElem* elem;
+    StaC5DriftObj* drift;
+    void* buf;
+    s32 i;
+    s32 count;
+    s32 back;
+    u32 a;
+    u32 b;
+
+    if (lbl_3_common_bss_350E4[0].unk6C != 0) {
+        count = 0;
+        elem = &lbl_3_common_bss_350E4[0].src[lbl_3_common_bss_350E4[0].memcpyCount - 1];
+        i = lbl_3_common_bss_350E4[0].memcpyCount - 1;
+        do {
+            if (!elem->flag90_80) {
+                entries[count].unk0 = -512.0f;
+                entries[count].id = i;
+                count++;
+            }
+            elem--;
+        } while (i-- != 0);
+        elem = &lbl_3_common_bss_350E4[0].src[lbl_3_common_bss_350E4[0].memcpyCount - 1];
+        i = lbl_3_common_bss_350E4[0].memcpyCount - 1;
+        back = i;
+        do {
+            if (elem->flag90_80) {
+                /* obj is the element of the previous pass and is not set on the first one
+                   (original bug: the target reads through whatever is in r3). */
+                if (obj->unk9D == 4) {
+                    entries[lbl_3_common_bss_350E4[0].memcpyCount - 1].unk0 = -1.0f;
+                    entries[lbl_3_common_bss_350E4[0].memcpyCount - 1].id = i;
+                } else if (elem->flag90_20) {
+                    CTRLGetTranslation(&elem->control, &pos.x, &pos.y, &pos.z);
+                    PSMTXMultVec(m, &pos, &pos);
+                    back--;
+                    entries[back].unk0 = pos.z;
+                    entries[back].id = i;
+                } else {
+                    entries[count].unk0 = -512.0f;
+                    entries[count].id = i;
+                    count++;
+                }
+            }
+            elem--;
+            obj = elem;
+        } while (i-- != 0);
+        buf = fn_800ACF34(0x20, (lbl_3_common_bss_350E4[0].memcpyCount - back) * sizeof(StadiumIdEntry));
+        fn_800C07BC(&entries[back], buf, lbl_3_common_bss_350E4[0].memcpyCount - back, sizeof(StadiumIdEntry), fn_3_F5F28);
+        fn_800ACF14(buf);
+        for (i = 0; i < lbl_3_bss_B220; i++) {
+            drift = (StaC5DriftObj*)&lbl_3_common_bss_350E4[0].src[lbl_3_bss_B21F + i];
+            a = fn_3_F5E78(drift->unkC5);
+            b = fn_3_F5E78(drift->partner->unkC5);
+            if (a > b) {
+                tmp = entries[a];
+                entries[a] = entries[b];
+                entries[b] = tmp;
+            }
+        }
+        fn_3_F5F4C(m);
+    } else {
+        elem = lbl_3_common_bss_350E4[0].src;
+        for (i = 0; i < (s32)lbl_3_common_bss_350E4[0].memcpyCount; i++) {
+            CTRLGetTranslation(&elem->control, &pos.x, &pos.y, &pos.z);
+            entries[i].unk0 = 1.0f;
+            entries[i].id = i;
+        }
+    }
 }
+#pragma auto_inline reset
 
 // .text:0x000F6504 size:0xC4 mapped:0x80735598
 struct StadiumModel* fn_3_F6504(s32 index, Mtx m) {
