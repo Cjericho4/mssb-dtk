@@ -147,7 +147,8 @@ void fn_3_CDB48(struct StaC2Particle* p, struct StaC2CDB48Src* src);
 struct StaC2Particle;
 void fn_3_CDD90(struct StaC2Particle* p);
 void fn_3_CDFA4(void);
-void fn_3_CE56C(void *arg0, u8 arg1);
+struct StaC2CDB48Src;
+void fn_3_CE56C(struct StaC2CDB48Src* em, u8 idx);
 void fn_3_CE8E4(void);
 void fn_3_CE954(void);
 void fn_3_CEBBC(VecXYZ* pos, s32 idx);
@@ -407,7 +408,7 @@ typedef struct StaC2Particle {
     u8 _pad44[0x48 - 0x44];
     s16 unk48;      /* 0x48 */
     s16 unk4A;      /* 0x4A */
-    u8 _pad4C;
+    u8 unk4C;       /* 0x4C: index in its emitter */
     u8 unk4D;       /* 0x4D */
     u8 unk4E;       /* 0x4E */
     u8 unk4F;       /* 0x4F */
@@ -425,8 +426,13 @@ typedef struct StaC2Emitter {
 } StaC2Emitter;
 
 typedef struct StaC2CDB48Src {
-    u8 _pad0[0x18];
+    u8 _pad0[0xC];
+    StaC2Particle* particles; /* 0x0C */
+    s32 unk10;      /* 0x10 */
+    u8 _pad14[0x18 - 0x14];
     Vec pos;        /* 0x18 */
+    u8 unk24;       /* 0x24: emitter number */
+    u8 unk25;       /* 0x25 */
 } StaC2CDB48Src;
 
 void fn_8003403C(f32 a, f32 b);
