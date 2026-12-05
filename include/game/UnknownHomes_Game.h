@@ -1607,7 +1607,8 @@ typedef struct {
     /*0x0C*/ VecXYZ rot;
     /*0x18*/ f32 _18;
     /*0x1C*/ s32 _1C;
-    /*0x20*/ u8 _20[6];
+    /*0x20*/ s16 unk_0x20;
+    /*0x22*/ u8 _pad22[4];
     /*0x26*/ u8 active;
     /*0x27*/ u8 _27;
 } MinigameObject; // size: 0x28
