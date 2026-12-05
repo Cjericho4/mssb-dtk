@@ -163,7 +163,7 @@ s32 fn_800B9EA8(u32 mode, Gap800B993CObj* obj, GeoDisplayStateList* state, u32* 
     GXLoadTexMtxImm(normal, GX_TEXMTX0 + *map * 3, GX_MTX3x4);
     GXLoadTexMtxImm(offset, GX_PTTEXMTX0 + *map * 3, GX_MTX3x4);
     if (state->textureSetting == 0) {
-        GXSetTexCoordGen2(*coord, GX_TG_MTX2X4, source, GX_TEXMTX0 + *map * 3, GX_TRUE, GX_PTTEXMTX0 + *map * 3);
+        GXSetTexCoordGen2(*coord, GX_TG_MTX3X4, source, GX_TEXMTX0 + *map * 3, GX_TRUE, GX_PTTEXMTX0 + *map * 3);
         GXSetTevOrder(*stage, *coord, *map, *channel);
         GXSetTevColorIn(*stage, GX_CC_ZERO, GX_CC_TEXC, factor, color);
         GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
@@ -174,7 +174,7 @@ s32 fn_800B9EA8(u32 mode, Gap800B993CObj* obj, GeoDisplayStateList* state, u32* 
         (*map)++;
     } else {
         u32 nextMap = *map + 1;
-        GXSetTexCoordGen2(*coord, GX_TG_MTX3X4, GX_TG_TEX0 + nextMap, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+        GXSetTexCoordGen2(*coord, GX_TG_MTX2X4, GX_TG_TEX0 + nextMap, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
         GXSetTevOrder(*stage, *coord, nextMap, GX_COLOR0A0);
         GXSetTevColorIn(*stage, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
         GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
@@ -182,7 +182,7 @@ s32 fn_800B9EA8(u32 mode, Gap800B993CObj* obj, GeoDisplayStateList* state, u32* 
         GXSetTevAlphaOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG0);
         (*stage)++;
         (*coord)++;
-        GXSetTexCoordGen2(*coord, GX_TG_MTX2X4, source, GX_TEXMTX0 + *map * 3, GX_TRUE, GX_PTTEXMTX0 + *map * 3);
+        GXSetTexCoordGen2(*coord, GX_TG_MTX3X4, source, GX_TEXMTX0 + *map * 3, GX_TRUE, GX_PTTEXMTX0 + *map * 3);
         GXSetTevOrder(*stage, *coord, *map, GX_COLOR_NULL);
         GXSetTevColorIn(*stage, color, GX_CC_TEXC, GX_CC_C0, GX_CC_ZERO);
         GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
@@ -240,7 +240,7 @@ void fn_800BA44C(s32 mode, Gap800B993CObj* obj, f32 view[3][4], u8* numStages, u
         f32 x = view[2][0];
         f32 y = view[2][1];
         if (x == 0.0f && y == 0.0f) {
-            GXSetTexCoordGen2(coord, GX_TG_MTX3X4, GX_TG_TEX0 + *numTextures, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+            GXSetTexCoordGen2(coord, GX_TG_MTX2X4, GX_TG_TEX0 + *numTextures, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
         } else {
             f32 mtx[3][4];
             f32 angle = lbl_803CD038 * (f32)asin(y / dolsqrtf2(x*x + y*y));
@@ -251,7 +251,7 @@ void fn_800BA44C(s32 mode, Gap800B993CObj* obj, f32 view[3][4], u8* numStages, u
             mtx[0][0] = 2.0f;
             mtx[0][3] = -angle;
             GXLoadTexMtxImm(mtx, GX_TEXMTX0 + *numTextures * 3, GX_MTX3x4);
-            GXSetTexCoordGen2(coord, GX_TG_MTX2X4, GX_TG_TEX0 + *numTextures, GX_TEXMTX0 + *numTextures * 3,
+            GXSetTexCoordGen2(coord, GX_TG_MTX3X4, GX_TG_TEX0 + *numTextures, GX_TEXMTX0 + *numTextures * 3,
                               GX_FALSE, GX_PTIDENTITY);
         }
         GXSetTevOrder(stage, coord, map, channel);

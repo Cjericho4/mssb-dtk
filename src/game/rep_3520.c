@@ -66,7 +66,7 @@ void fn_3_132EDC(s32 arg0, s32* stage, s32* coord, s32* map, u8* numTexGens, u8*
         }
     }
     GXLoadTexObj(&bss->texObj, *map);
-    GXSetTexCoordGen2(*coord, GX_TG_MTX3X4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(*coord, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTevOrder(*stage, *coord, *map, GX_COLOR_NULL);
     GXSetTevColorIn(*stage, GX_CC_ZERO, GX_CC_TEXC, GX_CC_TEXA, GX_CC_CPREV);
     GXSetTevColorOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
@@ -1998,8 +1998,7 @@ static inline void tickWallBallRoundTimer(void) {
 
 // Wall-ball in-play frame update: timers, players, coins, beams, balls, the power-up and the turn end.
 void fn_3_13B284(void) {
-    /* FAKEMATCH (prototype): gap_106DFC.h declares fn_3_108854(void) returning void; its result is tested here. */
-    if (((s32 (*)(void))fn_3_108854)() != 0) {
+    if (fn_3_108854() != 0) {
         return;
     }
     if (g_Minigame.turnOverStatus == 0) {

@@ -53,7 +53,7 @@ u32 minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(s8 arg0);
 void fn_3_107E80(void);
 void fn_3_108230(void);
 void fn_3_1084B4(void);
-void fn_3_108854(void);
+s32 fn_3_108854(void);
 void fn_3_1089E8(void);
 void fn_3_108C54(void);
 void fn_3_109254(void);

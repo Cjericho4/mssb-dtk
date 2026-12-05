@@ -164,7 +164,7 @@ void fn_800B2240(Gap800B117CSpriteSubmit* submission) {
     GXSetChanCtrl(GX_COLOR0A0, 0U, GX_SRC_VTX, GX_SRC_VTX, 0U, GX_DF_NONE, GX_AF_NONE);
     GXSetNumChans(1U);
     GXSetNumTexGens(1U);
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3X4, GX_TG_TEX0, GX_IDENTITY, 0U, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, 0U, GX_PTIDENTITY);
     GXInitTexObj(&texture, lbl_80111580, 4U, 4U, GX_TF_RGB5A3, GX_CLAMP, GX_CLAMP, 0U);
     GXInitTexObjLOD(&texture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, 0U, 0U, GX_ANISO_1);
     GXLoadTexObj(&texture, GX_TEXMAP0);

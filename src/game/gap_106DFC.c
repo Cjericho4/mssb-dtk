@@ -450,8 +450,8 @@ void fn_3_1084B4(void) {
 }
 
 // .text:0x00108854 size:0x194 mapped:0x807478E8
-void fn_3_108854(void) {
-    return;
+s32 fn_3_108854(void) {
+    return 0;
 }
 
 // .text:0x001089E8 size:0x26C mapped:0x80747A7C
