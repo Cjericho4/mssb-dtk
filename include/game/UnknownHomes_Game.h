@@ -2288,8 +2288,7 @@ typedef struct _MiniGameStruct {
     /*0x1B34*/ s16 _1B34[12];
     /*0x1B4C*/ s16 _1B4C;
     /*0x1B4E*/ s16 _1B4E;
-    /*0x1B50*/ s16 _1B50;
-    /*0x1B52*/ u8 _1B52[6];
+    /*0x1B50*/ s16 _1B50[4];
     /*0x1B58*/ u8 pendingPoints[4][10];
     /*0x1B80*/ u8 _1B80[4];
     /*0x1B84*/ u8 _1B84[1];
