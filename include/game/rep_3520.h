@@ -65,7 +65,20 @@ void fn_3_13583C(Vec* pos);
 void fn_3_135924(void);
 void fn_3_135A64(void);
 void fn_3_135C18(void);
-extern s16 lbl_3_data_21A60;
+/* Wall-ball beam timing: sweep length in frames and the number of beam objects per beam. */
+typedef struct {
+    /* 0x00 */ s16 sweepFrames;
+    /* 0x02 */ s16 objectsPerBeam;
+} Rep3520BeamCounts;
+extern Rep3520BeamCounts lbl_3_data_21A60;
+
+/* Wall-ball beam radii from the arena centre. */
+typedef struct {
+    /* 0x00 */ f32 innerRadius;
+    /* 0x04 */ f32 outerRadius;
+    /* 0x08 */ f32 unk_0x08;
+} Rep3520BeamRadii;
+extern Rep3520BeamRadii lbl_3_data_21A54;
 extern s16 lbl_3_data_21B8C[4];
 void fn_3_135E38(void);
 void fn_3_135E98(void);

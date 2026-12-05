@@ -406,8 +406,47 @@ void fn_3_135A64(void) {
 }
 
 // .text:0x00135C18 size:0x220 mapped:0x80774CAC
+// Lays the four rotating beams out from the arena centre and places (or spawns) their effect objects along each one.
 void fn_3_135C18(void) {
-    return;
+    f32 dirX;
+    f32 dirZ;
+    f32 length;
+    f32 outer;
+    f32 step;
+    f32 dist;
+    s32 i;
+    s32 j;
+    s32 objectIdx;
+
+    length = g_Minigame._1D48 * lbl_3_data_21A54.outerRadius - lbl_3_data_21A54.innerRadius;
+    step = (lbl_3_data_21A54.outerRadius - lbl_3_data_21A54.innerRadius) / (f32)lbl_3_data_21A60.objectsPerBeam;
+    outer = length + lbl_3_data_21A54.innerRadius;
+    for (i = 0, objectIdx = 0; i < 4; i++) {
+        fn_3_9F9C8(g_Minigame.starDashAngles[i], &dirX, &dirZ);
+        dist = length;
+        g_Minigame.wallBallBeams[i].start.x = dirX * lbl_3_data_21A54.innerRadius + lbl_3_data_21A48.x;
+        g_Minigame.wallBallBeams[i].start.z = dirZ * lbl_3_data_21A54.innerRadius + lbl_3_data_21A48.z;
+        g_Minigame.wallBallBeams[i].end.x = dirX * outer + lbl_3_data_21A48.x;
+        g_Minigame.wallBallBeams[i].end.z = dirZ * outer + lbl_3_data_21A48.z;
+        dirX = (g_Minigame.wallBallBeams[i].end.x - g_Minigame.wallBallBeams[i].start.x) / length;
+        dirZ = (g_Minigame.wallBallBeams[i].end.z - g_Minigame.wallBallBeams[i].start.z) / length;
+        for (j = 0; j < lbl_3_data_21A60.objectsPerBeam; j++, objectIdx++) {
+            g_Minigame.objects[objectIdx].pos.x = dirX * dist + g_Minigame.wallBallBeams[i].start.x;
+            g_Minigame.objects[objectIdx].pos.z = dirZ * dist + g_Minigame.wallBallBeams[i].start.z;
+            if (dist < 0.0f) {
+                g_Minigame.objects[objectIdx].active = 0;
+            } else {
+                dist -= step;
+                if (g_Minigame.objects[objectIdx].active != 0) {
+                    /* FAKEMATCH (prototype): rep_3880's stub still declares fn_3_156548(void); it takes the same arguments as fn_3_15730C. */
+                    ((void (*)(u32, f32, f32, f32))fn_3_156548)(objectIdx, g_Minigame.objects[objectIdx].pos.x, -g_Minigame.objects[objectIdx].pos.y, g_Minigame.objects[objectIdx].pos.z);
+                } else {
+                    fn_3_15730C(objectIdx, g_Minigame.objects[objectIdx].pos.x, -g_Minigame.objects[objectIdx].pos.y, g_Minigame.objects[objectIdx].pos.z);
+                    g_Minigame.objects[objectIdx].active = 1;
+                }
+            }
+        }
+    }
 }
 
 // .text:0x00135E38 size:0x60 mapped:0x80774ECC
@@ -424,9 +463,9 @@ void fn_3_135E38(void) {
 // .text:0x00135E98 size:0xB4 mapped:0x80774F2C
 void fn_3_135E98(void) {
     g_Minigame._1D62++;
-    g_Minigame._1D48 = 1.0f - (f32)g_Minigame._1D62 / (f32)lbl_3_data_21A60;
+    g_Minigame._1D48 = 1.0f - (f32)g_Minigame._1D62 / (f32)lbl_3_data_21A60.sweepFrames;
     fn_3_135C18();
-    if (g_Minigame._1D62 >= lbl_3_data_21A60) {
+    if (g_Minigame._1D62 >= lbl_3_data_21A60.sweepFrames) {
         g_Minigame._1D72 = 0;
     }
 }
@@ -434,9 +473,9 @@ void fn_3_135E98(void) {
 // .text:0x00135F4C size:0xA8 mapped:0x80774FE0
 void fn_3_135F4C(void) {
     g_Minigame._1D62++;
-    g_Minigame._1D48 = (f32)g_Minigame._1D62 / (f32)lbl_3_data_21A60;
+    g_Minigame._1D48 = (f32)g_Minigame._1D62 / (f32)lbl_3_data_21A60.sweepFrames;
     fn_3_135C18();
-    if (g_Minigame._1D62 >= lbl_3_data_21A60) {
+    if (g_Minigame._1D62 >= lbl_3_data_21A60.sweepFrames) {
         g_Minigame._1D72 = 2;
     }
 }

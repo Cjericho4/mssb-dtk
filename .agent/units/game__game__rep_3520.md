@@ -8,3 +8,4 @@
 - `fn_3_135600`: a `static inline` taking the two differences (x - cx, z - cz) is worse (16 lines vs 10); same r5/r6 swap plus float temps.
 
 - `fn_3_13A724`, `fn_3_13A89C`, `fn_3_13AA78` MATCH (2026-12-04): the leftover XZ squared-length `fcmpo` with no branch is a discarded `dolsqrtf2(dx*dx + dz*dz);` call (inline sqrtf whose result is unused).
+- `fn_3_1354BC` (2026-12-04): inline `inBox((f32)fabs(d1), (f32)fabs(d2))` gets 5 lines (d1 f4 / d2 f1 right; second fabs coalesces in place instead of f3, frsp targets swapped). f64 locals, param reuse and an `absf` inline are no better. `fn_3_1379A0` has the same fabs/fabs/frsp/frsp shape.
