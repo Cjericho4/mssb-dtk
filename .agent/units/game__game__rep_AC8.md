@@ -194,3 +194,16 @@ Matched: fn_3_3FCF0, 411AC, 402A8, 3E690, 3EB6C, 4EFC8, 4F504, 34450, 334EC (+ k
 
 - `fn_3_2AD68` schedules a catch of a throw. Its forecast compares ball height with 1.2 times the receiver’s vertical reach and horizontal distance with `lbl_3_data_4794[weight]`. Its saved patch differs in eleven uses of two exchanged registers. Five candidates tested.
 - `fn_3_2A69C` covers a receiver moving toward the base. It uses speed and the reach allowance `lbl_3_data_47D0[fielder->unk1CA].unkC`. The classes have reach allowances of 1.85, 1.95, 2.05, 2.15, 2.25, and 2.25. The last row applies to Magical Catch regardless of weight. The saved candidate still differs in register allocation and scheduling.
+
+## 2026-12-05 (fable-2, 15 minutes at the end of a run, no matches)
+
+* Header carves made for the saved attempts: `Fielder.unk_0x1C6`, `FieldingLogic.unk_0xF4` (s16) and
+  `FieldingLogic.unk_0x11E` (u8). `.agent/attempts/fn_3_55CC4.c` and `fn_3_58F58.c` compile again
+  (58F58 also needs the three `VecXZ` table externs at its top).
+* fn_3_58F58: still the one swapped pair (`mulli r6` / `slwi r7`), 8 lines with the current differ. More
+  forms tried, none moved it: row local, row pointer, element pointer, `idx -= 2`, flat index in both
+  orders, row struct view, `(tbl - 2)[idx][col]`, `col[tbl[idx - 2]]`, u32 / s16 / u8 col and alt, three
+  declaration orders.
+* fn_3_55CC4: 22 register lines, see the note at the top of its attempt.
+* Batch candidates work here as in section 17: append `v0..vN` to a copy of rep_AC8.c, one compile is
+  about 3 seconds.

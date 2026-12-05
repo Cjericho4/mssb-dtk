@@ -4,7 +4,7 @@
    Needs: FieldingLogic.unk11E (u8 @0x11E) carved in UnknownHomes_Game.h; rep_AC8.h prototype
    void fn_3_58F58(s32 idx, f32* x, f32* z); and the extern tables below. */
 
-extern UnknownStructB7 lbl_3_data_450C[9];
+extern VecXZ lbl_3_data_450C[9];
 extern UnknownStructB7 lbl_3_data_4554[4][3];
 extern UnknownStructB7 lbl_3_data_45B4[4];
 extern UnknownStructB7 lbl_3_data_45D4[4];
@@ -46,11 +46,11 @@ void fn_3_58F58(s32 idx, f32* x, f32* z) {
         if (g_Runners[2].runnerOnFieldOrOutOrScored == 1) {
             if (idx == 3 && g_Batter.batterHand == 0) {
                 col = alt;
-                g_FieldingLogic.unk11E = 0;
+                g_FieldingLogic.unk_0x11E = 0;
             }
             if (idx == 5 && g_Batter.batterHand == 1) {
                 col = alt;
-                g_FieldingLogic.unk11E = 1;
+                g_FieldingLogic.unk_0x11E = 1;
             }
         }
         if (flag != 0) {
