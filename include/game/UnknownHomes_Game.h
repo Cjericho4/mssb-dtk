@@ -2361,7 +2361,8 @@ extern MiniGameStruct g_Minigame;
 
 typedef struct Fielder {
     /* 0x000 */ f32 pos[3];
-    /* 0x00C */ u8 _pad_mid[0x8]; 
+    /* 0x00C */ f32 unk_0xC;
+    /* 0x010 */ u8 _pad_mid[0x4];
     /* 0x014 */ f32 prevPos[3];
     /* 0x020 */ f32 unk20;
     /* 0x024 */ f32 unk24;

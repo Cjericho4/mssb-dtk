@@ -37,6 +37,14 @@ typedef struct {
 } RandomRange_37A8;
 extern RandomRange_37A8 lbl_3_data_21EAC[4];
 
+typedef struct WallBallCountdown {
+    u8 _pad0[0x20];
+    s16 unk_0x20; // 0x20
+    s16 countdown; // 0x22
+} WallBallCountdown;
+extern WallBallCountdown lbl_3_data_21E68;
+extern f32 lbl_3_data_21D2C[2];
+
 static inline void setRandomTarget(MinigameRandomTarget* target, s32 strength) {
     target->active = 1;
     target->value = RandomInt_Game_Range(lbl_3_data_21EAC[(u8)strength].min, lbl_3_data_21EAC[(u8)strength].max);
@@ -251,9 +259,50 @@ void fn_3_14471C(void) {
     return;
 }
 
+/* Interpolates from `from` (t == 0) to `to` (t == n). FAKEMATCH: `to -= from` on the parameter sets the load order. */
+static inline f32 lerpFrames(f32 to, f32 from, s16 t, s16 n) {
+    to -= from;
+    return to * ((f32)t / (f32)n) + from;
+}
+
+/* Non-matching: 2 lines (schedule). In case 1 the target stores the high word of the (f32)n conversion
+ * before loading lbl_3_data_21D2C[1]; case 3 matches. Tried case orders, nested ratio inlines, param orders
+ * and types, struct-typed endpoints. */
 // .text:0x00144ADC size:0x1DC mapped:0x80783B70
-void fn_3_144ADC(void) {
-    return;
+void fn_3_144ADC(s32 i) {
+    InputStruct* in = &g_Controls[g_Minigame.players.characterIndex[i]];
+    Fielder* f = &g_Fielders[g_Minigame.minigameFielderIndex[i]];
+
+    if (g_Minigame.players.battingHandedness[i] != 0) {
+        in = &g_Minigame._1D7C[g_Minigame.players.characterIndex[i]];
+    }
+    if ((&g_Minigame._1B34[8])[i] < 0x7FFE) {
+        (&g_Minigame._1B34[8])[i]++;
+    } else {
+        (&g_Minigame._1B34[8])[i] = 0x7FFF;
+    }
+    switch (g_Minigame._1CA5[i]) {
+    case 1:
+        f->unk_0xC = lerpFrames(lbl_3_data_21D2C[0], lbl_3_data_21D2C[1], (&g_Minigame._1B34[8])[i], lbl_3_data_21E68.unk_0x20);
+        if ((&g_Minigame._1B34[8])[i] >= lbl_3_data_21E68.unk_0x20) {
+            g_Minigame._1CA5[i] = 2;
+            (&g_Minigame._1B34[8])[i] = 0;
+        }
+        break;
+    case 2:
+        if (!(in->buttonInput & 4)) {
+            g_Minigame._1CA5[i] = 3;
+            (&g_Minigame._1B34[8])[i] = 0;
+        }
+        break;
+    case 3:
+        f->unk_0xC = lerpFrames(lbl_3_data_21D2C[1], lbl_3_data_21D2C[0], (&g_Minigame._1B34[8])[i], lbl_3_data_21E68.unk_0x20);
+        if ((&g_Minigame._1B34[8])[i] >= lbl_3_data_21E68.unk_0x20) {
+            g_Minigame._1CA5[i] = 0;
+            (&g_Minigame._1B34[8])[i] = 0;
+        }
+        break;
+    }
 }
 
 // .text:0x00144CB8 size:0x704 mapped:0x80783D4C
@@ -341,12 +390,6 @@ void fn_3_145FF4(void) {
 }
 
 // .text:0x001461A4 size:0x264 mapped:0x80785238
-typedef struct WallBallCountdown {
-    u8 _pad0[0x22];
-    s16 countdown; // 0x22
-} WallBallCountdown;
-extern WallBallCountdown lbl_3_data_21E68;
-
 void fn_3_1461A4(void) {
     u32 i;
     if (g_Minigame.turnOverStatus == 0) {
