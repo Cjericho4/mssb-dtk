@@ -23,6 +23,7 @@ extern u8 lbl_800E8754[];
 void fn_80033620(void);
 void fn_8004C094(Vec* pos);
 extern s32 lbl_3_data_182C4;
+extern u8* lbl_3_bss_A01C;
 extern u8 lbl_3_bss_A022;
 extern u8 lbl_3_bss_A023;
 extern u8 lbl_3_bss_A024;
@@ -361,8 +362,22 @@ void fn_3_CDB48(StaC2Particle* p, StaC2CDB48Src* src) {
 }
 
 // .text:0x000CDD90 size:0x214 mapped:0x8070CE24
-void fn_3_CDD90(void) {
-    return;
+// Advances one particle a frame: grows its two sizes, fades its alpha by 255 over its lifetime (frames), tints it with the base colour and moves it.
+void fn_3_CDD90(StaC2Particle* p) {
+    p->unk38 += p->unk20 * (4.0 * p->unk1C / p->unk4F);
+    p->unk3C += p->unk20 * (-2.0 * p->unk1C / p->unk4F);
+    p->unk24 += -255.0f / p->unk4F;
+    if (p->unk24 < 0.0f) {
+        p->unk24 = 0.0f;
+    }
+    p->unk43 = p->unk24;
+    p->unk40[0] = lbl_3_bss_A01C[0] * (p->unk43 / 255.0);
+    p->unk40[1] = lbl_3_bss_A01C[1] * (p->unk43 / 255.0);
+    p->unk40[2] = lbl_3_bss_A01C[2] * (p->unk43 / 255.0);
+    p->pos.x += p->vel.x;
+    p->pos.y -= p->vel.y;
+    p->pos.z += p->vel.z;
+    p->unk4A--;
 }
 
 // .text:0x000CDFA4 size:0x5C8 mapped:0x8070D038
@@ -388,8 +403,56 @@ void fn_3_CE8E4(void) {
 }
 
 // .text:0x000CE954 size:0x268 mapped:0x8070D9E8
+// Per frame: projects each active marker to the screen, starts (state 1) or retires (state 2, once its animation ends) its sprite, and frees the marker scene when asked.
 void fn_3_CE954(void) {
-    return;
+    StaC2Bss_A018* bss = &lbl_3_bss_A018;
+    u8* state;
+    VecXYZ* pos;
+    DrawingSceneStruct* scene;
+    s32 i;
+
+    i = 0;
+    state = bss->unk_0x880;
+    pos = bss->unk_0x808;
+    scene = lbl_803CC1B8;
+    /* Both cases repeat the body of fn_3_CEBBC, addressed through the bss base. */
+    for (; i < 10; i++, state++, pos++) {
+        switch (*state) {
+        case 1: {
+            s16 y;
+            s16 x;
+
+            fn_800528C0(pos->x, pos->y, pos->z, &x, &y);
+            lbl_80371C30[bss->unk_0x88C->unkIndex + i].obj->pos.x = x;
+            lbl_80371C30[bss->unk_0x88C->unkIndex + i].obj->pos.y = y;
+            lbl_80371C30[bss->unk_0x88C->unkIndex + i].obj->pos.z = 0.0f;
+            lbl_80371C30[scene->unkIndex + i].obj->field_0x5C = 0;
+            lbl_80371C30[scene->unkIndex + i].obj->flags |= 2;
+            *state = 2;
+            break;
+        }
+        case 2: {
+            s16 y;
+            s16 x;
+
+            fn_800528C0(pos->x, pos->y, pos->z, &x, &y);
+            lbl_80371C30[bss->unk_0x88C->unkIndex + i].obj->pos.x = x;
+            lbl_80371C30[bss->unk_0x88C->unkIndex + i].obj->pos.y = y;
+            lbl_80371C30[bss->unk_0x88C->unkIndex + i].obj->pos.z = 0.0f;
+            /* FAKEMATCH: __cntlzw spelling of field_0x69 == 2 keeps the target's subfic/cntlzw/srwi. test */
+            if ((u32)__cntlzw(2 - lbl_80371C30[scene->unkIndex + i].obj->field_0x69) >> 5) {
+                lbl_80371C30[scene->unkIndex + i].obj->flags &= ~2;
+                *state = 0;
+            }
+            break;
+        }
+        }
+    }
+    if (bss->unk_0x804) {
+        fn_800B0A14_removeQueue();
+        fn_80034CEC((u32)bss->unk_0x88C);
+        bss->unk_0x804 = FALSE;
+    }
 }
 
 // .text:0x000CEBBC size:0xDC mapped:0x8070DC50
