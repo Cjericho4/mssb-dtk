@@ -623,9 +623,7 @@ void fn_3_14471C(void) {
     return;
 }
 
-/* Non-matching: 2 lines (schedule). In case 1 the target stores the high word of the (f32)n conversion
- * before loading lbl_3_data_21D2C[1]; case 3 matches. Tried case orders, nested ratio inlines, param orders
- * and types, struct-typed endpoints. */
+// Ramps a wall-ball player's crouch (Fielder 0xC) down while the button is held and back up on release, over unk_0x20 frames.
 // .text:0x00144ADC size:0x1DC mapped:0x80783B70
 void fn_3_144ADC(s32 i) {
     InputStruct* in = &g_Controls[g_Minigame.players.characterIndex[i]];
@@ -659,10 +657,8 @@ void fn_3_144ADC(s32 i) {
         }
         break;
     case 3:
-        to = lbl_3_data_21D2C[1];
-        from = lbl_3_data_21D2C[0];
-        to -= from;
-        f->unk_0xC = to * ((f32)(&g_Minigame._1B34[8])[i] / (f32)lbl_3_data_21E68.unk_0x20) + from;
+        /* FAKEMATCH: the same interpolation through the inline; written out as in case 1 it swaps f3/f4. */
+        f->unk_0xC = lerpFrames(lbl_3_data_21D2C[1], lbl_3_data_21D2C[0], (&g_Minigame._1B34[8])[i], lbl_3_data_21E68.unk_0x20);
         if ((&g_Minigame._1B34[8])[i] >= lbl_3_data_21E68.unk_0x20) {
             g_Minigame._1CA5[i] = 0;
             (&g_Minigame._1B34[8])[i] = 0;

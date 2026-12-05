@@ -298,7 +298,6 @@ To find the next function: look for the first plain entry (not prefixed with COM
 | fn_3_E3044 | 2 small diffs: lbz before `mr r31`, deg->rad load order (.agent/attempts/fn_3_E3044.c + .headers.diff) |
 | fn_3_7AFE4 | 4 lines: lis/addi pairing of g_Scores vs g_GameLogic; needs the fn_3_7AEEC loop as an inline copy (attempt: .agent/attempts/fn_3_7AFE4.c) |
 | fn_3_6FA28 | 24 lines: second g_Ball base and stadium-table index registers, constant load order (attempt: .agent/attempts/fn_3_6FA28.c) |
-| fn_3_144ADC | 2 lines (schedule): case-1 lerp loads lbl_3_data_21D2C[1] before [0]; code is in src with a Non-matching note |
 | fn_3_215AC | ~32 lines float reg numbering only (.agent/attempts/fn_3_215AC.c) |
 | fn_3_C937C | ~11 lines regalloc around player-entry update (.agent/attempts/fn_3_C937C.c + .headers.diff) |
 | fn_3_105E00 | target has no extsh before x+w (needs s32 params) but that breaks matched caller fn_3_105CDC (.agent/attempts/fn_3_105E00.c + .headers.diff) |
