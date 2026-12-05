@@ -317,10 +317,71 @@ s32 fn_3_A2404(void) {
     return 0;
 }
 
-// .text:0x000A25C4 size:0x398 mapped:0x806E1658
-void fn_3_A25C4(void) {
-    return;
+/* FAKEMATCH: copy of fn_3_AABF8 (defined later, so auto_inline cannot reach it). The inlined copy needs the last
+ * test as an early return; fn_3_AABF8 itself only matches with `return !(...)`. */
+static inline BOOL cutoffThrowReady(void) {
+    s16 idx = g_FieldingLogic.unkD0[4];
+    if (idx == -1) {
+        return FALSE;
+    }
+    if (g_FieldingLogic.unk101[4] != 1) {
+        return FALSE;
+    }
+    if (g_Fielders[idx].unk18C != 5) {
+        return FALSE;
+    }
+    if (g_Fielders[g_Ball.fielderWBallIndex].unkB8 < 10.0f) {
+        return FALSE;
+    }
+    return TRUE;
 }
+
+/* FAKEMATCH: referenced through their rodata symbols so pool_data leaves the remaining float literals unpooled
+ * (it pools them once a function has three). */
+extern const f32 lbl_3_rodata_199C; /* 3.0f */
+extern const f32 lbl_3_rodata_19BC; /* 0.15f */
+extern f32 lbl_3_rodata_19EC;       /* 1.2f */
+
+/* One base's test in fn_3_A25C4: the runner heading for `base` is still deciding (state <= 5) and either has a
+ * lead / the ball is at his base, or is flagged in 1800 with a 15% lead. */
+#define TRY_THROW_AT_RUNNER(base, mask, cmp)                                                                       \
+    if (lbl_3_bss_1808.runnerIndex[base] >= 0 && lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[base]] <= 5) {          \
+        if ((g_Runners[lbl_3_bss_1808.runnerIndex[base]].percentTowardsNextBase > 0.2f ||                           \
+             (g_Runners[lbl_3_bss_1808.runnerIndex[base]].baseStandingOn == -1 &&                                   \
+              g_Ball.baseBallAndFielderAreOn == base)) &&                                                           \
+            fn_3_A46A0(lbl_3_bss_1808.runnerIndex[base])) {                                                         \
+            target = base;                                                                                          \
+            goto found;                                                                                             \
+        }                                                                                                           \
+        if ((lbl_3_bss_1800 & mask) &&                                                                              \
+            g_Runners[lbl_3_bss_1808.runnerIndex[base]].percentTowardsNextBase cmp lbl_3_rodata_19BC &&             \
+            fn_3_A46A0(lbl_3_bss_1808.runnerIndex[base])) {                                                         \
+            target = base;                                                                                          \
+            goto found;                                                                                             \
+        }                                                                                                           \
+    }
+
+// .text:0x000A25C4 size:0x398 mapped:0x806E1658
+// Looks for a runner to throw behind, lead base first; a play at first with the ball near home and the cut-off
+// man set is redirected to the relay (unkC4 = 5).
+#pragma pool_data on
+s32 fn_3_A25C4(void) {
+    s32 target;
+
+    TRY_THROW_AT_RUNNER(3, 0x1000, >)
+    TRY_THROW_AT_RUNNER(2, 0x100, >=)
+    TRY_THROW_AT_RUNNER(1, 0x10, >)
+    return 0;
+found:
+    if (g_Ball.ballDistanceFromBase[0] < lbl_3_rodata_199C && g_FieldingLogic.unkC4 == 2 &&
+        lbl_3_bss_1808.runnerIndex[3] >= 0 && target == 1 &&
+        g_Runners[lbl_3_bss_1808.runnerIndex[target]].fractionalBasesRan <= lbl_3_rodata_19EC && cutoffThrowReady()) {
+        g_FieldingLogic.unkCC = -1;
+        g_FieldingLogic.unkC4 = 5;
+    }
+    return 1;
+}
+#pragma pool_data reset
 
 // .text:0x000A295C size:0x210 mapped:0x806E19F0
 /* FAKEMATCH: copy of fn_3_A3768 (defined later, so it cannot be auto-inlined here). */
@@ -336,7 +397,6 @@ static inline s32 ballInShallowCentre(void) {
 
 /* FAKEMATCH: referenced through their rodata symbols so pool_data leaves the remaining float literals unpooled. */
 extern const f32 lbl_3_rodata_19B4; /* 0.3f */
-extern const f32 lbl_3_rodata_19BC; /* 0.15f */
 
 // Decides a throw on the runner heading for third (or the trailing runner at first) from his lead and the ball's spot.
 #pragma pool_data on
@@ -719,25 +779,6 @@ static inline s32 estimateThrowFrames(f32 x, f32 z) {
         frames += 30;
     }
     return frames;
-}
-
-/* FAKEMATCH: copy of fn_3_AABF8 (defined later, so auto_inline cannot reach it). The inlined copy needs the last
- * test as an early return; fn_3_AABF8 itself only matches with `return !(...)`. */
-static inline BOOL cutoffThrowReady(void) {
-    s16 idx = g_FieldingLogic.unkD0[4];
-    if (idx == -1) {
-        return FALSE;
-    }
-    if (g_FieldingLogic.unk101[4] != 1) {
-        return FALSE;
-    }
-    if (g_Fielders[idx].unk18C != 5) {
-        return FALSE;
-    }
-    if (g_Fielders[g_Ball.fielderWBallIndex].unkB8 < 10.0f) {
-        return FALSE;
-    }
-    return TRUE;
 }
 
 // .text:0x000A41E8 size:0x4B8 mapped:0x806E327C
