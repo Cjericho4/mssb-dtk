@@ -12,7 +12,7 @@ void fn_3_142088(void);
 void fn_3_14225C(void);
 void fn_3_142284(void);
 s32 fn_3_142570(s8 player);
-u8 fn_3_1428F0(s8 player, s32 arg1);
+u8 fn_3_1428F0(s8 player, u8 force);
 void fn_3_142C18(void);
 void fn_3_142CA8(void);
 void fn_3_142DB4(void);

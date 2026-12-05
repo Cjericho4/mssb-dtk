@@ -1831,7 +1831,7 @@ typedef struct MinigameProgressItem {
 typedef struct MinigameRandomTarget {
     s16 value;
     u8 _2;
-    u8 active;
+    s8 active;
 } MinigameRandomTarget;
 
 typedef struct MinigameTargetSpawn {
