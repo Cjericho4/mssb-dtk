@@ -108,7 +108,8 @@ typedef struct StaC5SpotObj {
     /* 0xB8 */ u8 _padB8[0xC0 - 0xB8];
     /* 0xC0 */ u8 unkC0;
     /* 0xC1 */ s8 unkC1;
-    /* 0xC2 */ u8 _padC2[0xC4 - 0xC2];
+    /* 0xC2 */ u8 unkC2;
+    /* 0xC3 */ s8 blockIndex; /* carrier's AnimationStruct.blockIndex (see StaC5HeldObj) */
     /* 0xC4 */ s8 turnDir;
     /* 0xC5 */ u8 unkC5;
     /* 0xC6 */ u8 unkC6;
@@ -165,7 +166,8 @@ typedef struct StaC5Bss_AEE0 {
     /* 0x009 */ u8 _pad9[0x18 - 0x9];
     /* 0x018 */ s32 emitter18;
     /* 0x01C */ s32 emitter1C;
-    /* 0x020 */ u8 _pad20[0x27C - 0x20];
+    /* 0x020 */ u8 _pad20[0x274 - 0x20];
+    /* 0x274 */ struct ANIMBank* animBanks[2]; /* lbl_3_bss_B154 */
     /* 0x27C */ u8 emittersPaused;
     /* 0x27D */ u8 _pad27D[0x33B - 0x27D];
     /* 0x33B */ u8 unk33B;
