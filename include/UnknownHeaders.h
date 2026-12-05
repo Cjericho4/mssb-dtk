@@ -691,6 +691,7 @@ typedef struct StadiumObjectElem {
     union {
         s32 unkAC;                    /* 0xAC */
         u8 unkAC_u8;                  /* 0xAC */
+        f32 unkAC_f32;                /* 0xAC */
     };
     f32 unkB0;                        /* 0xB0 */
     u8 _pad_0xb4[0xB8 - 0xB4];       /* 0xB4 */
