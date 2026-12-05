@@ -87,3 +87,8 @@ postPlayTrackStats
 - runnersTargetedWhileBatterForceable == 4 (update_... sets it when the targeted runner is safe and the batter is safe
   and unforced; postPlayTrackStats then records a fielder's-choice error). Ghidra has no name for 4.
 - liveBallBcOfPickoffOrStealCd values 3 and 4 have no enumerators yet (runner.c tests 3/4; this file skips 4).
+
+## .rodata pass (2026-12-05)
+
+Reversed the function definitions to descending address order and added
+`#define SQRT2_LINKAGE static`. .rodata 89.4 -> 100; function scores unchanged.
