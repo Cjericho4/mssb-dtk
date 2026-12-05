@@ -1689,8 +1689,68 @@ void fn_3_D36B0(StaC2ChainObj* obj) {
 }
 
 // .text:0x000D3880 size:0x45C mapped:0x80712914
-void fn_3_D3880(void) {
-    return;
+// Watching update: while a live ball is below 10 units and within 60 degrees of its facing, turns to face the ball;
+// inside 21.25 units (with lunges left) it lunges (within 12.5 or ball state 1) or rears up, with a bark sound.
+void fn_3_D3880(StaC2ChainObj* obj) {
+    Vec toBall;
+    Vec flat;
+    Vec center;
+    Vec forward = {1.0f, 0.0f, 0.0f};
+    Vec facing;
+    VecXYZ sndPos;
+    VecXYZ sndDir;
+    f32 yaw;
+    f32 dist;
+    f32 dot;
+
+    memcpy(&center, &obj->pos, sizeof(Vec));
+    center.y += 4.5;
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && !(g_Ball.AtBat_Contact_BallPos.y > 10.0)) {
+        PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, &center, &toBall);
+        memcpy(&flat, &toBall, sizeof(Vec));
+        flat.y = 0.0f;
+        /* FAKEMATCH: `!x != FALSE` keeps the target's materialised boolean (mfcr / xori / cntlzw / srwi.) */
+        if (!PSVECMag(&flat) != FALSE) {
+            flat.x = 1.0f;
+        }
+        PSVECNormalize(&flat, &flat);
+        memset(&facing, 0, sizeof(Vec));
+        facing.x = cos(0.017453292f * -obj->angle);
+        facing.z = sin(0.017453292f * -obj->angle);
+        PSVECNormalize(&facing, &facing);
+        if (57.29578f * (f32)acos(PSVECDotProduct(&flat, &facing)) <= 60.0f) {
+            PSVECNormalize(&forward, &forward);
+            dot = PSVECDotProduct(&flat, &forward);
+            if (dot > 1.0f) {
+                dot = 1.0f;
+            } else if (dot < -1.0f) {
+                dot = -1.0f;
+            }
+            yaw = 57.29578f * (f32)acos(dot);
+            if (flat.z < 0.0f) {
+                yaw *= -1.0f;
+            }
+            obj->angle = -yaw;
+            dist = PSVECMag(&toBall);
+            if (dist <= 21.250000447034836 && obj->unkC8 > 0) {
+                obj->unkBC = yaw;
+                if (dist <= 12.5f || g_Ball.ballState == 1) {
+                    obj->unkCA = 4;
+                    obj->velX = 0.26f * (f32)cos(0.017453292f * obj->unkBC);
+                    obj->velY = 0.3f;
+                    obj->velZ = 0.26f * (f32)sin(0.017453292f * obj->unkBC);
+                    obj->unkC8--;
+                } else {
+                    obj->unkCA = 3;
+                    obj->velY = 0.4f;
+                }
+                fn_80025EEC(obj->anim, 0, 4);
+                fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 4, &sndPos, &sndDir, 12);
+            }
+        }
+    }
+    CTRLSetRotation(&obj->control, 0.0f, obj->angle, 0.0f);
+    staC2UpdateChain8(obj);
 }
 
 // .text:0x000D3CDC size:0x278 mapped:0x80712D70
