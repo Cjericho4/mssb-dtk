@@ -982,8 +982,71 @@ void fn_3_C4CF4(struct Struct_800339F0_Result* obj, u8 id) {
 }
 
 // .text:0x000C4F00 size:0x404 mapped:0x80703F94
-void fn_3_C4F00(void) {
-    return;
+// Each frame grows and brightens every particle up to size 2, shrinks it back to nothing, then restarts it at a random point within 1.5 units of the owner, 2.5 above it.
+BOOL fn_3_C4F00(struct Struct_800339F0_Result* obj) {
+    StaC2Particle* p;
+    Mtx m;
+    Vec offset;
+
+    fn_80033620(obj);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    p = (StaC2Particle*)obj->listHead;
+    do {
+        if (p->unk48 != 0) {
+            p->unk48 -= (lbl_80366158._28 == 0);
+            if (p->unk48 == 0) {
+                f32 radius;
+                f32 angle;
+
+                radius = (f32)(15 - rand() % 31) / 10.0f;
+                angle = 3.1415927f * (f32)(rand() % 361) / 180.0f;
+                offset.x = radius * cos(angle);
+                offset.z = radius * sin(angle);
+                offset.y = 2.5f;
+                CTRLBuildMatrix((Control*)obj->field_0x20, m);
+                PSMTXMultVec(m, &offset, &p->pos);
+            }
+        } else if (p->unk4A != 0 && lbl_80366158._28 == 0) {
+            if (p->unk4F == 0) {
+                p->unk43 += 15;
+                p->unk38 += 0.125f;
+                p->unk3C += 0.125f;
+                if (p->unk38 >= 2.0f || p->unk3C >= 2.0f) {
+                    p->unk4F = 1;
+                }
+            } else {
+                p->unk43 -= 15;
+                p->unk38 -= 0.125f;
+                p->unk3C -= 0.125f;
+                if (p->unk38 <= 0.0f || p->unk3C <= 0.0f) {
+                    p->unk4A = 0;
+                }
+            }
+        }
+        if (p->unk4A == 0) {
+            p->unk3C = 0.0f;
+            p->unk38 = 0.0f;
+            p->unk4A = 1;
+            p->unk4F = 0;
+            p->unk48 = 0;
+            {
+                f32 angle; /* FAKEMATCH: declared in the opposite order from the first copy to get the same registers */
+                f32 radius;
+
+                radius = (f32)(15 - rand() % 31) / 10.0f;
+                angle = 3.1415927f * (f32)(rand() % 361) / 180.0f;
+                offset.x = radius * cos(angle);
+                offset.z = radius * sin(angle);
+                offset.y = 2.5f;
+                CTRLBuildMatrix((Control*)obj->field_0x20, m);
+                PSMTXMultVec(m, &offset, &p->pos);
+            }
+            p->unk43 = 0;
+        }
+        p = p->next;
+    } while (p != NULL);
+    return FALSE;
 }
 
 
