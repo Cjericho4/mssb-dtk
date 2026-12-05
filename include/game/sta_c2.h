@@ -271,7 +271,7 @@ void fn_3_D278C(struct StaC2ChainObj* obj);
 void fn_3_D2A0C(void);
 void fn_3_D30D0(void);
 void fn_3_D36B0(struct StaC2ChainObj* obj);
-void fn_3_D3880(void);
+void fn_3_D3880(struct StaC2ChainObj* obj);
 void fn_3_D3CDC(struct StaC2ChainObj* obj);
 void fn_3_D3F54(void);
 void fn_3_D4E00(struct StaC2PlacedObj* obj);
@@ -338,10 +338,10 @@ typedef struct StaC2ChainObj {
     f32 velY;                   /* 0xB0 */
     f32 velZ;                   /* 0xB4 */
     Vec* home;                  /* 0xB8: point it hops back to */
-    u8 _padBC[0xC0 - 0xBC];
+    f32 unkBC;                  /* 0xBC: heading of the lunge, degrees */
     f32 angle;                  /* 0xC0 */
     StaC2D501CEntry* entries;   /* 0xC4 */
-    u8 _padC8[0xCA - 0xC8];
+    s16 unkC8;                  /* 0xC8: lunges left */
     u8 unkCA;                   /* 0xCA */
     u8 unkCB;                   /* 0xCB */
     u8 unkCC;                   /* 0xCC */
