@@ -443,9 +443,78 @@ void fn_3_A4158(s32 runnerIdx) {
 }
 
 // .text:0x000A41E8 size:0x4B8 mapped:0x806E327C
-void fn_3_A41E8(s32 arg0) {
-    return;
+/* FAKEMATCH: copy of fn_3_AABF8 (defined later, so auto_inline cannot reach it). The inlined copy needs the last
+ * test as an early return; fn_3_AABF8 itself only matches with `return !(...)`. */
+static inline BOOL cutoffThrowReady(void) {
+    s16 idx = g_FieldingLogic.unkD0[4];
+    if (idx == -1) {
+        return FALSE;
+    }
+    if (g_FieldingLogic.unk101[4] != 1) {
+        return FALSE;
+    }
+    if (g_Fielders[idx].unk18C != 5) {
+        return FALSE;
+    }
+    if (g_Fielders[g_Ball.fielderWBallIndex].unkB8 < 10.0f) {
+        return FALSE;
+    }
+    return TRUE;
 }
+
+// Chooses between throwing to `base` (unkCC) and running the ball there (unkC4); base 5 is the cut-off relay.
+#pragma auto_inline on
+void fn_3_A41E8(s32 base) {
+    s32 holderIdx;
+    s32 coverer;
+    Fielder* holder;
+    s32 throwFrames;
+    s32 runFrames;
+    s32 arrive;
+    f32 dist;
+    s32 relay;
+
+    holderIdx = g_Ball.fielderWBallIndex;
+    holder = &g_Fielders[holderIdx];
+    coverer = g_FieldingLogic.unkD0[base];
+    if (base == 5) {
+        if (cutoffThrowReady()) {
+            g_FieldingLogic.unkCC = -1;
+            g_FieldingLogic.unkC4 = 5;
+            return;
+        }
+        if (g_Ball.ballZoneAwayFromHome >= 3 && (relay = g_FieldingLogic.unkBE, (s16)relay >= 0) && relay != holderIdx) {
+            g_FieldingLogic.unkCC = -1;
+            g_FieldingLogic.unkC4 = 6;
+            return;
+        }
+        g_FieldingLogic.unkCC = -1;
+        g_FieldingLogic.unkC4 = -1;
+        return;
+    }
+    throwFrames = holder->unk_0x192 + fn_3_A6ABC(lbl_3_data_4444[base].x, lbl_3_data_4444[base].z);
+    dist = g_Ball.ballDistanceFromBase[base];
+    runFrames = fn_3_52560(g_Ball.fielderWBallIndex, lbl_3_data_4444[base].x, lbl_3_data_4444[base].z);
+    if (coverer == g_Ball.fielderWBallIndex || coverer == -1 || dist < 3.0f) {
+        g_FieldingLogic.unkCC = base;
+        g_FieldingLogic.unkC4 = -1;
+        return;
+    }
+    arrive = g_Fielders[coverer].unk17E;
+    if (runFrames < arrive + 5) {
+        g_FieldingLogic.unkCC = base;
+        g_FieldingLogic.unkC4 = -1;
+        return;
+    }
+    if (throwFrames < arrive) {
+        g_FieldingLogic.unkCC = base;
+        g_FieldingLogic.unkC4 = -1;
+        return;
+    }
+    g_FieldingLogic.unkCC = -1;
+    g_FieldingLogic.unkC4 = base;
+}
+#pragma auto_inline reset
 
 // .text:0x000A46A0 size:0x370 mapped:0x806E3734
 s32 fn_3_A46A0(s32 idx) {
@@ -524,15 +593,20 @@ s32 fn_3_A6810(f32 x0, f32 z0, f32 x1, f32 z1) {
 // Estimates the frames a throw from the ball holder needs to reach (x, z), from his arm strength and the distance.
 s32 fn_3_A6ABC(f32 x, f32 z) {
     Fielder* fielder = &g_Fielders[g_Ball.fielderWBallIndex];
-    f32 dz, dx, speed; /* FAKEMATCH: dz declared before dx swaps their float registers */
+    f32 speed;
     f32 denominator;
-    f32 zSquared, xSquared;
     f32 distance;
     s32 frames;
+    f32 xSquared;
+    f32 zSquared;
+    f32 dz; /* FAKEMATCH: dz declared before dx swaps their float registers */
+    f32 dx;
+    f32 targetX = x; /* FAKEMATCH: the copies give x, z and speed the retail registers where this is inlined */
+    f32 targetZ = z;
 
     speed = (f32)fielder->unk1CD / 200.0f;
-    dx = x - fielder->pos[0];
-    dz = z - fielder->pos[2];
+    dx = targetX - fielder->pos[0];
+    dz = targetZ - fielder->pos[2];
     xSquared = dx * dx;
     zSquared = dz * dz;
     distance = dolsqrtf2(xSquared + zSquared);
@@ -553,7 +627,6 @@ s32 fn_3_A6ABC(f32 x, f32 z) {
     }
     return frames;
 }
-
 #pragma auto_inline reset
 
 // .text:0x000A6D48 size:0x150 mapped:0x806E5DDC
@@ -1140,8 +1213,6 @@ BOOL fn_3_AABF8(void) {
 }
 
 // .text:0x000AAC84 size:0x36C mapped:0x806E9D18
-/* Non-matching: 23 lines (registers). The inlined throw-time estimate keeps x, z and speed in f4, f5, f6 in the
- * target and in f3, f2, f5 here. Tried argument locals, a Fielder pointer, s16 target and wrapper inlines. */
 // Aims a throw at the fielder covering the cut-off slot (unkD0[4]), or at the fixed spot when nobody covers it.
 #pragma auto_inline on
 void fn_3_AAC84(f32* x, f32* z) {
