@@ -101,7 +101,8 @@ static s32 lbl_3_bss_181C;
 static s32 lbl_3_bss_1820;
 static u32 lbl_3_bss_1824;
 static s32 lbl_3_bss_1828[4];
-static s32 lbl_3_bss_1838[8];
+static s32 lbl_3_bss_1838[4];
+static s32 lbl_3_bss_1848[4];
 static s32 lbl_3_bss_1858[42];
 
 /* FAKEMATCH: layout anchor, not a retail function. MWCC places pooled statics in the order the first pooled
@@ -121,6 +122,7 @@ static void bssLayoutAnchor(void) {
     lbl_3_bss_1824 = 0;
     lbl_3_bss_1828[0] = 0;
     lbl_3_bss_1838[0] = 0;
+    lbl_3_bss_1848[0] = 0;
     lbl_3_bss_1858[0] = 0;
 }
 #pragma pool_data reset
@@ -429,14 +431,93 @@ BOOL fn_3_A2C9C(void) {
 #pragma pool_data reset
 
 // .text:0x000A2DDC size:0x1FC mapped:0x806E1E70
-void fn_3_A2DDC(void) {
-    return;
+// Picks between the plays at home and at first when the ball is nearer home than second, and the reverse order
+// of checks otherwise; any flagged runner (1818) at first is taken at once.
+#pragma pool_data on
+BOOL fn_3_A2DDC(void) {
+    s16 fielder;
+
+    if (lbl_3_bss_1818 != 0 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[1])) {
+        return TRUE;
+    }
+    if (g_Ball.ballDistanceFromBase[0] <= g_Ball.ballDistanceFromBase[2]) {
+        if ((lbl_3_bss_1800 & 0x1000) && lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[3]] <= 3 &&
+            fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+            return TRUE;
+        }
+        if ((lbl_3_bss_1800 & 0x6000) && lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[3]] <= 4) {
+            fielder = g_FieldingLogic.unkD0[3];
+            if ((fielder < 0 || g_Fielders[fielder].unkA8[3] > 4.0f) &&
+                lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[1]] == 3 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[1])) {
+                return TRUE;
+            }
+            if (fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+                return TRUE;
+            }
+        }
+        if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[1]] <= 4 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[1])) {
+            return TRUE;
+        }
+    } else {
+        if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[1]] <= 4 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[1])) {
+            return TRUE;
+        }
+        if ((lbl_3_bss_1800 & 0x1000) && lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[3]] <= 3 &&
+            fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+            return TRUE;
+        }
+    }
+    return FALSE;
 }
+#pragma pool_data reset
 
 // .text:0x000A2FD8 size:0x210 mapped:0x806E206C
-void fn_3_A2FD8(void) {
-    return;
+/* FAKEMATCH: copy of fn_3_A372C (defined later, so it cannot be auto-inlined here). */
+static inline s32 ballInFrontWedge(void) {
+    if (g_Ball.AtBat_Contact_BallPos.z < 40.0f + g_Ball.AtBat_Contact_BallPos.x &&
+        g_Ball.AtBat_Contact_BallPos.z < 40.0f - g_Ball.AtBat_Contact_BallPos.x) {
+        return 1;
+    }
+    return 0;
 }
+
+// Picks the base to throw to on an infield ball: home first when the ball is in the front wedge, then third when
+// the ball is within 5 of it, then home/first ordered by which of them the ball is nearer.
+#pragma pool_data on
+BOOL fn_3_A2FD8(void) {
+    if (ballInFrontWedge()) {
+        if (lbl_3_bss_181C >= 1) {
+            if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[3]] <= 4 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+                return TRUE;
+            }
+        } else {
+            if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[3]] <= 3 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+                return TRUE;
+            }
+        }
+    }
+    if (lbl_3_bss_181C <= 1 && g_Ball.ballDistanceFromBase[3] < 5.0f &&
+        lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[2]] <= 2 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[2])) {
+        return TRUE;
+    }
+    if (g_Ball.ballDistanceFromBase[0] <= g_Ball.ballDistanceFromBase[2]) {
+        if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[3]] <= 4 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+            return TRUE;
+        }
+        if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[1]] <= 4 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[1])) {
+            return TRUE;
+        }
+    } else {
+        if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[1]] <= 4 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[1])) {
+            return TRUE;
+        }
+        if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[3]] <= 4 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[3])) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+#pragma pool_data reset
 
 // .text:0x000A31E8 size:0xD0 mapped:0x806E227C
 // Throw home for the runner heading there: always if flagged in 1804, else once he is 20% down the line and his
