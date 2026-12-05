@@ -1,7 +1,7 @@
 ## sta_c5 (stadium objects: spot objects, path walkers, drift objects, heat haze)
 
 Matched 2026-12-05 (fable-2): fn_3_F22FC, EEB94, EEFD4, F2FFC, F2724, F2448, F66C8, F6C60, EE100, EE67C, F3EFC,
-F42A0, F0FA4, F6084, EFB54, F0224, F56CC (17). Lessons: `.agent/lessons/2026-12-05-fable-2-sta_c5.md`.
+F42A0, F0FA4, F6084, EFB54, F0224, F56CC, EF55C (18). Lessons: `.agent/lessons/2026-12-05-fable-2-sta_c5.md`.
 
 What the pieces are:
 * `lbl_3_bss_B260[7]` holds the control points of a degree-6 Bezier path (fn_3_F2FFC builds it, fn_3_F38D4
@@ -22,7 +22,6 @@ Near-misses / blocked:
   +0x24E u8 flags, data+0x250 Vec offset (= `lbl_3_data_1BA70`), data+0x25C Vec velocity, bss+0x20 f32 step,
   bss+0x24 f32 scale (= `lbl_3_bss_AF04`), bss+0x28 f32 target, bss+0x2C Vec target; bss+0x38 u8[0x200]
   directions (`lbl_3_bss_AF18`), bss+0x238 u8* texture (`lbl_3_bss_B118`), bss+0x23C Mtx23, bss+0x254 GXTexObj.
-* fn_3_EF55C: see `.agent/attempts/fn_3_EF55C.c` (not retried).
 * fn_3_F6A94 keeps its own body: as a wrapper around `appendPairObjects` it is 22 register lines off.
 * fn_3_F082C (23 lines, `.agent/attempts/fn_3_F082C.c`): blocked on the same pattern, `lbl_3_data_1B9A4` read as
   `addi r6, r31, 0x184; lfsx f2, r6, r0` inside the inlined fn_3_EF408. Now that `emitSpotDust(obj, d)` and
