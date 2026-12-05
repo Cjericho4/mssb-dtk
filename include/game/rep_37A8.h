@@ -25,7 +25,7 @@ void fn_3_143FAC(s32 arg0);
 void fn_3_14402C(s32 idx);
 void fn_3_14423C(void);
 void fn_3_14443C(void);
-void fn_3_14471C(void);
+void fn_3_14471C(s32 player);
 void fn_3_144ADC(s32 i);
 void fn_3_144CB8(void);
 void fn_3_1453BC(s32 idx);
