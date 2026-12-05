@@ -141,3 +141,9 @@ ordering issue in all three), fn_3_E5E70 98.32 (RGBA6 bitfield read), fn_3_E763C
 fn_3_E68A8 95.70, fn_3_E7B20 92.63, processToyFieldObjectCollisions 83.97.
 Next session: fn_3_E7B20 (biggest remaining), processToyFieldObjectCollisions (counter copy),
 fn_3_E68A8 (obj/extraRoot register swap).
+
+## .rodata pass (2026-12-05)
+
+Added `#define SQRT2_LINKAGE static` and reversed the function definitions to descending address
+order. .rodata 100% (data 85.14 -> 93.48). fn_3_E7B20 93.29 -> 93.25 from the reorder; everything
+else unchanged. .bss is still 3.47% (the static layout was not looked at).
