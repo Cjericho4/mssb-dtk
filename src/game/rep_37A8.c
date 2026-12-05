@@ -7,6 +7,7 @@
 #include "game/rep_1838.h"
 #include "game/m_sound.h"
 #include "musyx/musyx.h"
+#include "Dolphin/GX/GXTexture.h"
 
 typedef struct {
     u8 _00[0x28];
@@ -14,6 +15,18 @@ typedef struct {
 } Lbl80366158_37A8;
 extern Lbl80366158_37A8 lbl_80366158;
 extern s32 lbl_3_bss_B7E4;
+
+/* File-local bss block starting at 0xB7C0 (accessed via a single base). */
+typedef struct {
+    /* 0x00 */ u8 unk_0x00;
+    /* 0x01 */ u8 unk_0x01; /* lbl_3_bss_B7C1 */
+    /* 0x02 */ u8 _pad2[2];
+    /* 0x04 */ GXTexObj texObj;
+    /* 0x24 */ s32 counter; /* lbl_3_bss_B7E4 */
+    /* 0x28 */ u8 _pad28[0x40 - 0x28];
+    /* 0x40 */ u8 texData[0x40]; /* lbl_3_bss_B800 */
+} Rep37A8Bss_B7C0;
+extern Rep37A8Bss_B7C0 lbl_3_bss_B7C0;
 extern u8 lbl_3_bss_B800[0x20][2];
 extern s8 lbl_3_data_266A4;
 
@@ -82,15 +95,49 @@ void fn_3_141F30(void) {
     }
 }
 
-// Index of texel (x, y) in a texture stored as 4x4 blocks (GX tile order).
-// .text:0x00142030 size:0x58 mapped:0x807810C4
-s32 fn_3_142030(s32 x, s32 y, s32 width) {
+static inline s32 texelIndex(s32 x, s32 y, s32 width) {
     return width * ((y / 4) * 4) + (x / 4) * 4 * 4 + (y % 4) * 4 + x % 4;
 }
 
+// Index of texel (x, y) in a texture stored as 4x4 blocks (GX tile order).
+// .text:0x00142030 size:0x58 mapped:0x807810C4
+s32 fn_3_142030(s32 x, s32 y, s32 width) {
+    return texelIndex(x, y, width);
+}
+
+// Fills the 4x4 RGBA8 pulse texture (first 32 bytes FF/96 pairs, rest zero) and resets the pulse state.
 // .text:0x00142088 size:0x1D4 mapped:0x8078111C
 void fn_3_142088(void) {
-    return;
+    Rep37A8Bss_B7C0* bss = &lbl_3_bss_B7C0;
+    u32 y;
+    s32 x;
+    u8* p;
+    u32 off;
+    s32 width;
+
+    /* FAKEMATCH: width in a local (not a literal argument) keeps the y terms out of the x sum. */
+    width = 4;
+    for (y = 0; y < 4; y++) {
+        for (x = 0; x < 4; x++) {
+            off = texelIndex(x, y, width) * 4;
+            if (off < 32) {
+                p = bss->texData;
+                p += off;
+                p[0] = p[2] = 0xFF;
+                p[1] = p[3] = 0x96;
+            } else {
+                p = bss->texData;
+                p += off;
+                p[0] = p[2] = 0;
+                p[1] = p[3] = 0;
+            }
+        }
+    }
+    GXInitTexObj(&bss->texObj, bss->texData, 4, 4, GX_TF_RGBA8, GX_REPEAT, GX_REPEAT, GX_FALSE);
+    GXInitTexObjLOD(&bss->texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    lbl_3_data_266A4 = -1;
+    bss->counter = 0;
+    bss->unk_0x01 = 0;
 }
 
 // .text:0x0014225C size:0x28 mapped:0x807812F0
