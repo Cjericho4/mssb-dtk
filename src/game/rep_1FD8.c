@@ -274,8 +274,24 @@ void fn_3_C2C80(void) {
 }
 
 // .text:0x000C2EDC size:0x214 mapped:0x80701F70
-void fn_3_C2EDC(void) {
-    return;
+extern const u8 lbl_3_rodata_2028[3]; /* particle base colour (r, g, b) */
+
+// Per-frame update of a growing, fading particle: widens and heightens it, fades alpha over unk4F frames, tints by alpha and moves it.
+void fn_3_C2EDC(StaC2Particle* p) {
+    p->unk38 += p->unk20 * (3.0 * p->unk1C / p->unk4F);
+    p->unk3C += p->unk20 * (2.0 * p->unk1C / p->unk4F);
+    p->unk24 += -255.0f / p->unk4F;
+    if (p->unk24 < 0.0f) {
+        p->unk24 = 0.0f;
+    }
+    p->unk43 = p->unk24;
+    p->unk40[0] = lbl_3_rodata_2028[0] * (p->unk43 / 255.0);
+    p->unk40[1] = lbl_3_rodata_2028[1] * (p->unk43 / 255.0);
+    p->unk40[2] = lbl_3_rodata_2028[2] * (p->unk43 / 255.0);
+    p->pos.x += p->vel.x;
+    p->pos.y -= p->vel.y;
+    p->pos.z += p->vel.z;
+    p->unk4A--;
 }
 
 // .text:0x000C30F0 size:0x57C mapped:0x80702184

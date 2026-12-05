@@ -24,7 +24,7 @@ void fn_3_C2974(void);
 void fn_3_C298C(void);
 void fn_3_C2AA0(void);
 void fn_3_C2C80(void);
-void fn_3_C2EDC(void);
+void fn_3_C2EDC(StaC2Particle* p);
 void fn_3_C30F0(void);
 void fn_3_C366C(void *arg0, u8 arg1);
 void fn_3_C39C8(void);
