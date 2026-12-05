@@ -1816,7 +1816,7 @@ typedef struct MinigameProgressItem {
     s16 unk_0x20;       // 0x20
     s16 unk_0x22;       // 0x22
     s16 unk_0x24;       // 0x24
-    u8 _pad26[0x2];     // 0x26
+    s16 unk_0x26;       // 0x26
     s16 field_0x28;     // 0x28
     u8 field_0x2A;      // 0x2A
     u8 field_0x2B;      // 0x2B
