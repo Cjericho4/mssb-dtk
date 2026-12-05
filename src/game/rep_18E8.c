@@ -321,9 +321,50 @@ void fn_3_A25C4(void) {
 }
 
 // .text:0x000A295C size:0x210 mapped:0x806E19F0
-void fn_3_A295C(void) {
-    return;
+/* FAKEMATCH: copy of fn_3_A3768 (defined later, so it cannot be auto-inlined here). */
+static inline s32 ballInShallowCentre(void) {
+    if (g_Ball.ballAngleFromHome >= 0x380
+        && g_Ball.ballAngleFromHome < 0x640
+        && g_Ball.ballZoneAwayFromHome <= 1
+        && g_Ball.AtBat_Contact_BallPos.z > (lbl_3_rodata_19B8 + g_Ball.AtBat_Contact_BallPos.x)) {
+        return 1;
+    }
+    return 0;
 }
+
+/* FAKEMATCH: referenced through their rodata symbols so pool_data leaves the remaining float literals unpooled. */
+extern const f32 lbl_3_rodata_19B4; /* 0.3f */
+extern const f32 lbl_3_rodata_19BC; /* 0.15f */
+
+// Decides a throw on the runner heading for third (or the trailing runner at first) from his lead and the ball's spot.
+#pragma pool_data on
+s32 fn_3_A295C(void) {
+    InMemRunnerType* r = &g_Runners[lbl_3_bss_1808.runnerIndex[2]];
+
+    if (r->percentTowardsNextBase > 0.2f && lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[2]] < 3 &&
+        g_Ball.ballZoneAwayFromHome <= 1 && r->percentTowardsNextBase <= 0.25f) {
+        if (!(r->percentTowardsNextBase >= 0.25f) || r->runningDirectionCode != 1) {
+            if ((lbl_3_bss_1824 & 1) && g_Ball.ballAngleFromHome > 0x1C0 && g_Ball.ballAngleFromHome < 0x300 &&
+                r->percentTowardsNextBase <= lbl_3_rodata_19B4 && lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[0]] <= 3 &&
+                fn_3_A46A0(lbl_3_bss_1808.runnerIndex[0]) != 0) {
+                return 1;
+            }
+        }
+    }
+    if (ballInShallowCentre()) {
+        if (lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[2]] <= 4 && g_Strikes.outs == g_Strikes.unk_C) {
+            if (r->percentTowardsNextBase > 0.2f && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[2]) != 0) {
+                return 1;
+            }
+            if ((lbl_3_bss_1800 & 0x10) && r->percentTowardsNextBase > lbl_3_rodata_19BC &&
+                fn_3_A46A0(lbl_3_bss_1808.runnerIndex[2]) != 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#pragma pool_data reset
 
 // .text:0x000A2B6C size:0x130 mapped:0x806E1C00
 /* FAKEMATCH: pool_data also pools float literals once a function has three; one constant referenced through its

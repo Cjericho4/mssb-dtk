@@ -11,7 +11,7 @@ s32 fn_3_A2048(void);
 s32 fn_3_A222C(void);
 s32 fn_3_A2404(void);
 void fn_3_A25C4(void);
-void fn_3_A295C(void);
+s32 fn_3_A295C(void);
 BOOL fn_3_A2B6C(void);
 BOOL fn_3_A2C9C(void);
 void fn_3_A2DDC(void);
