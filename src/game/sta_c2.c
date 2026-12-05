@@ -22,6 +22,8 @@ extern f32 lbl_3_rodata_2664;
 extern u8 lbl_800E8754[];
 void fn_80033620(void);
 void fn_8004C094(Vec* pos);
+extern SND_VOICEID lbl_3_data_182C0;
+extern f32 lbl_3_bss_A030;
 extern s32 lbl_3_data_182C4;
 extern u8* lbl_3_bss_A01C;
 extern u8 lbl_3_bss_A022;
@@ -832,8 +834,74 @@ s32 fn_3_D052C(void) {
 }
 
 // .text:0x000D0534 size:0x320 mapped:0x8070F5C8
-void fn_3_D0534(void) {
-    return;
+/* FAKEMATCH: inline setter; written out in fn_3_D0534 the three stores schedule differently. */
+static inline void staC2SetBallPos(f32 x, f32 y, f32 z) {
+    g_Ball.AtBat_Contact_BallPos.x = x;
+    g_Ball.AtBat_Contact_BallPos.y = y;
+    g_Ball.AtBat_Contact_BallPos.z = z;
+}
+
+// Carries the caught ball around the object (unkBC degrees per frame, direction `dir`); once it has turned 220 degrees'
+// worth and passes the release heading (unkCC degrees) the ball is flung along that heading at its orbital speed.
+void fn_3_D0534(StaC2RangeObj* obj) {
+    Mtx m;
+    VecXYZ ballPos;
+    Vec rel;
+    Vec startTangent;
+    Vec tangent;
+    Vec start;
+    Vec heading;
+    f32 swept;
+    f32 speed;
+
+    lbl_3_bss_A030 += obj->unkBC;
+    ballPos.x = g_Ball.AtBat_Contact_BallPos.x;
+    ballPos.y = g_Ball.AtBat_Contact_BallPos.y;
+    ballPos.z = g_Ball.AtBat_Contact_BallPos.z;
+    PSVECSubtract((Vec*)&ballPos, &obj->pos, &rel);
+    rel.y = 0.0f;
+    start = rel;
+    PSMTXRotRad(m, 'Y', 0.017453292f * (obj->dir * obj->unkBC));
+    PSMTXMultVec(m, &rel, &rel);
+    if (lbl_3_bss_A030 / 220.0f >= 1.0f) {
+        startTangent.y = tangent.y = 0.0f;
+        if (obj->dir > 0) {
+            startTangent.x = start.z;
+            startTangent.z = -start.x;
+        } else {
+            startTangent.x = -start.z;
+            startTangent.z = start.x;
+        }
+        if (obj->dir > 0) {
+            tangent.x = rel.z;
+            tangent.z = -rel.x;
+        } else {
+            tangent.x = -rel.z;
+            tangent.z = rel.x;
+        }
+        PSVECNormalize(&startTangent, &startTangent);
+        PSVECNormalize(&tangent, &tangent);
+        swept = acos(PSVECDotProduct(&startTangent, &tangent));
+        heading.x = sin(0.017453292f * obj->unkCC);
+        heading.y = 0.0f;
+        heading.z = cos(0.017453292f * obj->unkCC);
+        if ((f32)acos(PSVECDotProduct(&startTangent, &heading)) <= swept) {
+            PSVECSubtract(&rel, &start, &rel);
+            speed = PSVECMag(&rel);
+            g_Ball.physicsSubstruct.velocity.x = heading.x * speed;
+            g_Ball.physicsSubstruct.velocity.y = 0.0f;
+            g_Ball.physicsSubstruct.velocity.z = heading.z * speed;
+            obj->unkD1 = 3;
+            fn_3_65F4();
+            lbl_3_common_bss_350E4[0].unk6B = 0;
+            lbl_3_bss_A030 = 0.0f;
+            sndFXKeyOff(lbl_3_data_182C0);
+            sndFXCtrl(lbl_3_data_182C0, 7, 0);
+            lbl_3_data_182C0 = -1;
+            return;
+        }
+    }
+    staC2SetBallPos(rel.x + obj->pos.x, ballPos.y, rel.z + obj->pos.z);
 }
 
 // .text:0x000D0854 size:0xC4 mapped:0x8070F8E8

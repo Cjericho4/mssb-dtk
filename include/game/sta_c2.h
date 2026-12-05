@@ -85,8 +85,14 @@ extern StaC2RangeEntry lbl_3_data_18364[6];
 typedef struct StaC2RangeObj {
     u8 _pad0[0x9C];
     u8 entryIdx; /* 0x9C */
-    u8 _pad9D[0xD0 - 0x9D];
+    u8 _pad9D[0xA0 - 0x9D];
+    Vec pos;     /* 0xA0 */
+    u8 _padAC[0xBC - 0xAC];
+    f32 unkBC;   /* 0xBC: swing speed, degrees per frame */
+    u8 _padC0[0xCC - 0xC0];
+    f32 unkCC;   /* 0xCC: release heading, degrees */
     s8 dir;      /* 0xD0 */
+    u8 unkD1;    /* 0xD1: state */
 } StaC2RangeObj;
 
 typedef struct StaC2D24E8Arg {
@@ -230,7 +236,8 @@ void fn_3_D0284(Control* ctrl);
 void fn_3_D0490(void);
 void fn_3_D0528(void);
 s32 fn_3_D052C(void);
-void fn_3_D0534(void);
+struct StaC2RangeObj;
+void fn_3_D0534(struct StaC2RangeObj* obj);
 f32 fn_3_D0854(StaC2RangeObj* obj);
 void fn_3_D0918(void);
 void fn_3_D1004(StaC2SpinObj* obj, f32 x, f32 y, f32 z, f32 rotY, f32 angle);
