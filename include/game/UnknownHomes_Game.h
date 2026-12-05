@@ -666,7 +666,8 @@ typedef struct FieldingLogic {
     /* 0x12D */ u8 unk_0x12D;
     /* 0x12E */ u8 unk12E;
     /* 0x12F */ u8 unk12F;
-    /* 0x130 */ u8 _pad130[0x133 - 0x130];
+    /* 0x130 */ u8 unk_0x130;
+    /* 0x131 */ u8 _pad131[0x133 - 0x131];
     /* 0x133 */ u8 unk133;            // Preserving your previous find
     
     /* 0x134 */ u8 _pad2;
