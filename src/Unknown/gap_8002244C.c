@@ -911,8 +911,9 @@ void fn_800246D4(void) {
 }
 
 // .text:0x800247E4 size:0x5C
-void fn_800247E4(void) {
-    return;
+// Byte offset of texel (x, y) in a texture stored as 4x4 blocks, `bpp` bytes per texel.
+u32 fn_800247E4(s32 x, s32 y, s32 width, s32 bpp) {
+    return bpp * (width * ((y / 4) * 4) + (x / 4) * 4 * 4 + (y % 4) * 4 + x % 4);
 }
 
 // .text:0x80024840 size:0x134

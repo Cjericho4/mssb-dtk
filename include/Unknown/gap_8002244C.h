@@ -230,7 +230,7 @@ typedef struct Gap8002244CProjectedUV { f32 s, t; } Gap8002244CProjectedUV;
 void PSMTX44MultVec(const Mtx44 m, const Vec* src, Vec* dst);
 void fn_800245EC(Mtx44 projection, Mtx view, Vec* vertices, Gap8002244CProjectedUV* uv, s32 count, s32 direction);
 void fn_800246D4(void);
-void fn_800247E4(void);
+u32 fn_800247E4(s32 x, s32 y, s32 width, s32 bpp);
 void challengeStarRelatedInd(void);
 void multBottomBits_asFloat(void);
 void byteWiseMultiply(void);
