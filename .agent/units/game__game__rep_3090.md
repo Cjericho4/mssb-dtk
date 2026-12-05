@@ -29,6 +29,33 @@ second `blr` before that preheader. Compiled in place with `.agent/lessons/inpla
   with the early return as `if` or `if / else` and three spellings of the final test (14 to 17 lines);
 * the goto-structured attempt in `.agent/attempts/fn_3_FCEB0.c` stays at 7 lines for every declaration order of
   `i`, `p`, `count` (p and the strength-reduced offset swap r5 / r6, plus one extra trailing `blr`).
-The preheader after the end and the unreachable `b` look like a loop whose entry edge was retargeted late, as
-after inlining a function that contains the early return. Untried: `fn_3_FCEB0` as
-`if (v < 0.0) return -1; return inlineSearch(0, v)` sharing a static inline with fn_3_FCE38's forward loop.
+**Finding: the layout comes from inlining.** With the whole body in a `static inline` and the function a one-line
+wrapper, fn_3_FCEB0 drops to 3 lines and has the target's block order (dead `b`, preheader out of line):
+
+```c
+static inline s32 findSegment(f32 v) {
+    s32 i = 0;
+    Struct_DE94_Inner *p = lbl_3_common_bss_DE94;
+
+    if (v < 0.0) {
+        return -1;
+    }
+    while (i < p->unk3C && v > ((DE94ArrayElement *)p->unk34)[i].value) {
+        i++;
+    }
+    if (i < p->unk3C) {
+        return i;
+    }
+    return -1;
+}
+
+s32 fn_3_FCEB0(f32 arg0) {
+    return findSegment(arg0);
+}
+```
+
+Left: the preheader is `lwz r7, 0x3c(r5); mr r6, r3; b` and sits before the wrapper's final `blr`; the target has
+`li r6, 0` and puts it after that `blr`. Unchanged by: `i` as int / u32 / s16 / u16, three index spellings, the
+count in a local, `for` with `break`, `i` as an inline parameter (`findSegment(0, v)`), a second wrapper level,
+and the guard in the wrapper (worse, 16 to 28). 270 + 60 candidates. fn_3_FCE38 (shared reset block
+`slwi r6, r3, 6; b` at the end) should be the same kind of wrapper; not tried.
