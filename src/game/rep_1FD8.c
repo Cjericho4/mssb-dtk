@@ -498,11 +498,6 @@ void fn_3_C3A38(CameraView* cam) {
     }
 }
 
-// .text:0x000C3C2C size:0x268 mapped:0x80702CC0
-void fn_3_C3C2C(void) {
-    return;
-}
-
 typedef struct {
     u8 _pad0[0x14];
     u16 baseIdx; /* 0x14 */
@@ -513,8 +508,64 @@ typedef struct {
     u8 _pad4[0xB8];
 } Bss9E50;
 
+/* FAKEMATCH: view of this file's statics from the first one, for functions that address several from one base register. */
+typedef struct {
+    u8 _pad0[0x67];
+    u8 unk_0x67;        /* 0x67: lbl_3_bss_9DE7 */
+    VecXYZ sfxPos[8];   /* 0x68: lbl_3_bss_9DE8 */
+    u8 sfxState[8];     /* 0xC8: lbl_3_bss_9E48 */
+    Bss9E50 unk_0xD0;   /* 0xD0: lbl_3_bss_9E50 */
+} Rep1FD8Bss;
+
+extern Rep1FD8Bss lbl_3_bss_9D80;
 extern Bss9E50 lbl_3_bss_9E50;
 extern void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY);
+
+// Moves marker sprite idx of the group to the screen position of a world point.
+/* FAKEMATCH: inline copy of fn_3_C3E94 taking the group by address; fn_3_C3E94 itself only matches with its own body. */
+static inline void setMarkerScreenPos(Bss9E50* group, Vec* pos, s32 idx) {
+    s16 sx;
+    s16 sy;
+
+    fn_800528C0(pos->x, pos->y, pos->z, &sx, &sy);
+    lbl_80371C30[group->obj->baseIdx + idx].obj->pos.x = sx;
+    lbl_80371C30[group->obj->baseIdx + idx].obj->pos.y = sy;
+    lbl_80371C30[group->obj->baseIdx + idx].obj->pos.z = 0.0f;
+}
+
+// .text:0x000C3C2C size:0x268 mapped:0x80702CC0
+// Task: shows each pending ball-contact marker at its screen position, hides it when its animation ends, and removes itself when flagged.
+void fn_3_C3C2C(void) {
+    Rep1FD8Bss* bss = &lbl_3_bss_9D80;
+    u8* state = bss->sfxState;
+    VecXYZ* pos = bss->sfxPos;
+    DrawingSceneStruct* scene = lbl_803CC1B8;
+    s32 i;
+
+    for (i = 0; i < 8; i++, state++, pos++) {
+        switch (*state) {
+        case 1:
+            setMarkerScreenPos(&bss->unk_0xD0, (Vec*)pos, i);
+            lbl_80371C30[scene->unkIndex + i].obj->field_0x5C = 0;
+            lbl_80371C30[scene->unkIndex + i].obj->flags |= 2;
+            *state = 2;
+            break;
+        case 2:
+            setMarkerScreenPos(&bss->unk_0xD0, (Vec*)pos, i);
+            /* FAKEMATCH: only the explicit cntlzw form gives subfic; cntlzw; srwi. (same as fn_3_CE954) */
+            if ((u32)__cntlzw(2 - lbl_80371C30[scene->unkIndex + i].obj->field_0x69) >> 5) {
+                lbl_80371C30[scene->unkIndex + i].obj->flags &= ~2;
+                *state = 0;
+            }
+            break;
+        }
+    }
+    if (bss->unk_0x67 != 0) {
+        fn_800B0A14_removeQueue();
+        fn_80034CEC((u32)bss->unk_0xD0.obj);
+        bss->unk_0x67 = 0;
+    }
+}
 
 // .text:0x000C3E94 size:0xDC mapped:0x80702F28
 void fn_3_C3E94(Vec* pos, s32 idx) {
