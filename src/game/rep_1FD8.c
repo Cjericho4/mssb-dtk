@@ -666,7 +666,7 @@ void fn_3_C414C(s32 idx) {
 // .text:0x000C42A4 size:0x1A8 mapped:0x80703338
 typedef struct {
     Vec pos;     /* 0x00 */
-    u8 _padC[0x10 - 0xC];
+    f32 unk_0xC; /* 0x0C: facing, degrees */
     u8 unk_0x10; /* 0x10: 7 = not drawn */
     u8 _pad11;
     u8 unk_0x12; /* 0x12: draw group */
@@ -674,6 +674,7 @@ typedef struct {
 } RepC42A4Entry; /* size 0x14 */
 
 extern RepC42A4Entry lbl_3_data_17704[10];
+extern RepC42A4Entry lbl_3_data_17514[10];
 extern u8 lbl_3_bss_9DE0;
 
 // Queues the draw batches of the five groups of lbl_3_data_17704 objects, each drawn in place and again with its y translation scaled by -100.
@@ -828,6 +829,7 @@ void fn_3_C4F00(void) {
 typedef struct C5CE0Arg {
     u8 _pad0[0x9C];
     Vec pos; /* 0x9C */
+    u8 unk_0xA8; /* 0xA8: index in its position table */
 } C5CE0Arg;
 
 // .text:0x000C5304 size:0x1CC mapped:0x80704398
@@ -1104,8 +1106,34 @@ BOOL fn_3_C75B8(struct Struct_800339F0_Result* obj) {
 }
 
 // .text:0x000C77AC size:0x260 mapped:0x80706840
-void fn_3_C77AC(void) {
-    return;
+// Sets up a 12-way burst of particles around a lbl_3_data_17514 object: one every 30 degrees from its facing, released a few at a time over 30 frames.
+void fn_3_C77AC(struct Struct_800339F0_Result* obj, C5CE0Arg* src) {
+    StaC2Particle* p = (StaC2Particle*)obj->listHead;
+    u32 i;
+    f32 angle;
+
+    obj->field_0x18 = &src->pos;
+    obj->field_0x20 = src;
+    obj->field_0x10 = lbl_3_bss_9F0C;
+    obj->field_0x24 = 30;
+    for (i = 0; p != NULL; p = p->next, i++) {
+        p->unk3C = 0.0f;
+        p->unk38 = 0.0f;
+        p->unk1C = 8.0f - (f32)(rand() % 3);
+        angle = (f32)(i * 30) + lbl_3_data_17514[src->unk_0xA8].unk_0xC;
+        angle = 3.1415927f * angle / 180.0f;
+        p->vel.x = 0.35f * cos(angle);
+        p->vel.y = -(rand() % 3);
+        p->vel.z = 0.35f * sin(angle);
+        p->pos.x = obj->field_0x18->x;
+        p->pos.z = obj->field_0x18->z;
+        p->unk48 = i / 4;
+        p->unk4D = 0x1C;
+        p->unk4E = 0;
+        p->unk40[0] = p->unk40[1] = p->unk40[2] = 0x7F;
+        p->unk43 = 0x99;
+        p->unk4A = 1;
+    }
 }
 
 // .text:0x000C7A0C size:0x650 mapped:0x80706AA0
@@ -1114,7 +1142,6 @@ void fn_3_C7A0C(void) {
 }
 
 // .text:0x000C805C size:0x1E0 mapped:0x807070F0
-extern RepC42A4Entry lbl_3_data_17514[10];
 extern u8 lbl_3_bss_9DE4;
 
 // Queues the draw batches of the five groups of lbl_3_data_17514 objects, each drawn at its own pose and again at its table x and z, 5 units below ground.
