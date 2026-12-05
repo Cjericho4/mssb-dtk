@@ -359,7 +359,9 @@ typedef struct StaC2PlaceEntry {
     u8 _padC[0x4];
     Vec rotA;       /* 0x10 */
     Vec rotB;       /* 0x1C */
-    u8 _pad28[0x34 - 0x28];
+    u8 _pad28[0x30 - 0x28];
+    u8 unk30;       /* 0x30: which side its chain is anchored on */
+    u8 _pad31[0x34 - 0x31];
 } StaC2PlaceEntry; /* size: 0x34 */
 
 extern StaC2PlaceEntry lbl_3_data_182C8[3];
@@ -378,7 +380,7 @@ typedef struct StaC2PlacedObj {
     Vec pos;                    /* 0xA0 */
     u8 _padAC[0xC0 - 0xAC];
     f32 angle;                  /* 0xC0 */
-    u8 _padC4[0xC8 - 0xC4];
+    StaC2D501CEntry* entries;   /* 0xC4 */
     s16 unkC8;                  /* 0xC8 */
     u8 unkCA;                   /* 0xCA */
     u8 unkCB;                   /* 0xCB */
