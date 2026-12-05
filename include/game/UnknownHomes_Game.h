@@ -1688,10 +1688,7 @@ typedef struct _BB_barrelStruct {
 typedef struct _UnkStructMinigame {
     /*0x000*/ VecXYZ _0;
     /*0x00C*/ VecXYZ _C;
-    /*0x018*/ s32 _18;
-    /*0x01C*/ s32 _1C;
-    /*0x020*/ u8 pad4[28];
-    /*0x03C*/ s32 _3C;
+    /*0x018*/ s32 coinSlots[10]; // wall ball: coin slots reserved for the bonus burst
     /*0x040*/ u8 _40[4];
 } UnkStructMinigame; // size: 0x44
 
@@ -2321,7 +2318,7 @@ typedef struct _MiniGameStruct {
     /*0x1D4C*/ f32 starDashRelated_0_5Or1_5;
     /*0x1D50*/ s16 _1D50;
     /*0x1D52*/ s16 _1D52;
-    /*0x1D54*/ s16 _1D54;
+    /*0x1D54*/ u16 _1D54; // wall ball: coins spawned so far
     /*0x1D56*/ s16 _1D56;
     /*0x1D58*/ s16 _1D58;
     /*0x1D5A*/ s16 wallBallStunFrames[4]; // per player
