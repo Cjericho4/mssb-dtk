@@ -191,16 +191,10 @@ s32 fn_1_289E0(ChallengeScript* script, u16 buttons) {
     return 0;
 }
 
-// .text:0x00028AE0 size:0x154
-s32 fn_1_28AE0(ChallengeScript* script, u16 buttons) {
-    return 0;
-}
-
 #pragma pool_data on
 
-// .text:0x00028C34 size:0xB4
 /* Select the preview script, fill its optional first choice, and count the entries. */
-void fn_1_28C34(ChallengeScript* script, s32 mode, ChallengeScriptData* data) {
+static inline void selectBatPreviewScript(ChallengeScript* script, s32 mode, ChallengeScriptData* data) {
     script->data = data != NULL ? data : defaultScriptData;
     script->kind = 0x10;
     script->state = 0;
@@ -212,6 +206,27 @@ void fn_1_28C34(ChallengeScript* script, s32 mode, ChallengeScriptData* data) {
     }
     for (script->count = 0; script->entries[script->count].data != NULL; script->count++) {
     }
+}
+
+// .text:0x00028AE0 size:0x154
+/* Follow the selected bat-menu entry or return control to its parent scene. */
+s32 fn_1_28AE0(ChallengeScript* script, u16 buttons) {
+    ChallengeScene* scene = (ChallengeScene*)lbl_803CC1B8;
+    scene->previewMenuTarget = script->entries[script->timer].target;
+    if (scene->previewMenuTarget < 0) {
+        fn_800AD038(lbl_80366158.unk8);
+        fn_800A97D0(0x10, 30);
+        lbl_803CC1B8->currentDrawingItem->loadingState = 1;
+        fn_800B0A14_removeQueue();
+    } else {
+        selectBatPreviewScript(script, scene->previewMenuTarget, script->entries[script->timer].data);
+    }
+    return 0;
+}
+
+// .text:0x00028C34 size:0xB4
+void fn_1_28C34(ChallengeScript* script, s32 mode, ChallengeScriptData* data) {
+    selectBatPreviewScript(script, mode, data);
 }
 
 #pragma pool_data off
