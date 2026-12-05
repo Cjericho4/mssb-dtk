@@ -5,6 +5,7 @@
 #include "UnknownHeaders.h"
 #include "header_rep_data.h"
 #include <math.h>
+#include "game/gap_5985C.h"
 
 /* Fielder::_pad120 holds horizontal velocity for the ongoing impact. */
 typedef union {
@@ -1105,8 +1106,70 @@ void fn_3_A9354(s32 fielderIdx, s32 mode) {
 }
 
 // .text:0x000A96FC size:0x288 mapped:0x806E8790
+/* Per-character body-check timing rows (same view as rep_E08.c). */
+#define BODY_CHECK_DURATION 2      /* frames of the recovery stage */
+#define BODY_CHECK_CONTACT_FRAME 3 /* frame of the recovery stage on which the ball is knocked away */
+extern u8 lbl_3_data_7E34[NUM_CHOOSABLE_CHARACTERS][4];
+extern f32 lbl_3_data_4878[2];
+extern s16 lbl_3_data_4880;
+
+// Steps a fielder's body-check state machine (wind-up, hit, recovery slide) one frame and releases the ball on contact.
 void fn_3_A96FC(s32 fielderIdx) {
-    return;
+    Fielder* fielder = &g_Fielders[fielderIdx];
+    InMemRunnerType* runner = &g_Runners[fielder->unk213];
+    f32 dx;
+    f32 dz;
+
+    if (fielder->unk212 == 0) {
+        fielder->unk212 = 1;
+        g_FieldingLogic.bodyCheckStageCountdown = runner->actionFrames_countDown - 1;
+    } else if (fielder->unk212 == 1) {
+        if (--g_FieldingLogic.bodyCheckStageCountdown <= 0) {
+            if (fielder->unk211 == 1) {
+                fielder->unk212 = 2;
+                g_FieldingLogic.bodyCheckStageCountdown = lbl_3_data_4880;
+            } else {
+                fielder->unk212 = 3;
+                g_FieldingLogic.bodyCheckStageCountdown = lbl_3_data_7E34[fielder->unk_0x17A][BODY_CHECK_DURATION];
+                fielder->unk174 = lbl_3_data_4878[0];
+                fielder->unk1C2 = lbl_3_data_4860[(s8)fielder->_pad1F6[1]][2];
+            }
+        }
+    } else {
+        s32 hitFrame; /* FAKEMATCH: assigned after the decrement so the compare is (hitFrame, countdown) */
+
+        --g_FieldingLogic.bodyCheckStageCountdown;
+        hitFrame = lbl_3_data_7E34[fielder->unk_0x17A][BODY_CHECK_DURATION] -
+                   lbl_3_data_7E34[fielder->unk_0x17A][BODY_CHECK_CONTACT_FRAME];
+        if (hitFrame == g_FieldingLogic.bodyCheckStageCountdown && fielder->unk212 == 3) {
+            fn_3_A9354(fielderIdx, 0);
+            g_FieldingLogic.unk_13B = 1;
+            g_FieldingLogic.unk111 = 0;
+        }
+        if (fielder->unk212 == 3) {
+            fn_3_9F9C8(fielder->unk1C2, &dx, &dz);
+            fielder->unk174 *= lbl_3_data_4878[1];
+            fielder->unk30 = dx * fielder->unk174;
+            fielder->unk34 = dz * fielder->unk174;
+            fielder->unk50 = fielder->unk174;
+            fielder->pos[0] += fielder->unk30;
+            fielder->pos[2] += fielder->unk34;
+        }
+        if (g_FieldingLogic.bodyCheckStageCountdown <= 0) {
+            if (fielder->unk212 == 3) {
+                fn_3_5985C(fielderIdx, 9);
+                g_FieldingLogic.unkD0[fielder->unk18C] = -1;
+                g_FieldingLogic.unk101[fielder->unk18C] = 0;
+                fielder->unk18C = -1;
+                fielder->unk1D7 = 0;
+                if (g_Ball.fielderWBallIndex == -1) {
+                    g_FieldingLogic.unk_13B = 1;
+                }
+            }
+            fielder->unk212 = 0;
+            fielder->unk211 = 0;
+        }
+    }
 }
 
 // .text:0x000A9984 size:0x2F0 mapped:0x806E8A18
