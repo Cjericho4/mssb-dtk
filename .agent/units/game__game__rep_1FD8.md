@@ -12,9 +12,17 @@ State 2026-12-05 (fable-3): 47 of 49 matched. Open: fn_3_C63D0, fn_3_C8650.
   register (fn_3_C3C2C, fn_3_C5DDC). fn_3_C8650 uses the same base (0xD0, 0xD4, 0x130, 0x18C).
 * fn_80033A24's real last parameter is u8 (issue filed); fn_3_C597C, C5DDC and C7A0C cast the function pointer.
 
+## Near-miss: fn_3_C63D0 (launched-object update, 3580 bytes), 9 register-only lines
+The body in the source is complete. Two saved registers differ: the `hit` flag (target r25, the register the
+case-0 fielder loop counter also uses; ours r27) and `stadium` in the launch sound block (target r24; ours r26).
+Everything else matches, including the two pasted particle bursts (their float declaration orders came from two
+720-permutation in-place runs: `speed x z y pitch yaw` and `pitch yaw z y speed x`) and the inlined
+fn_3_C5304 / fn_3_C625C (auto_inline).
+Tried in place without any change to those two registers: all orders of `burst, i, stadium, hit` (before and after
+`vid, vol, pan`); a separate burst variable per site; the sound block as a static inline and as a block with its own
+locals; `stadium` s32; `hit` as s32 / u32 / int with (u8) casts; `hit = 0` as a statement, after the early return,
+and inside case 1 (10 lines). Sharing one variable for `hit` and the loop counter is worse (24 or more).
+Untried: `hit` as the result of a static inline wrapping the collision and ball tests; case bodies as inlines.
+
 ## Not attempted in depth
-* fn_3_C63D0 (3580 bytes): the per-frame update of a lbl_3_data_175FC object (state byte at 0xBD). It contains
-  inlined copies of fn_3_C5304's particle setup, fn_3_C625C (ball hit test, result as u8), fn_3_C5CE0's sound
-  block, and two particle bursts (C48D0 with a by-value Vec, C444C-like). Expect each inlined burst to need the
-  pasted body with its own declaration order, as in fn_3_C597C and fn_3_C5DDC.
 * fn_3_C8650 (3372 bytes): stadium init; uses r14 to r31 and the `Rep1FD8Bss` base.
