@@ -331,9 +331,31 @@ void fn_3_A2B6C(void) {
 }
 
 // .text:0x000A2C9C size:0x140 mapped:0x806E1D30
-void fn_3_A2C9C(void) {
-    return;
+// Decides a throw to second: a runner from first forced there with the ball close, any flagged runner (1818), or
+// the lead runner when the outs make it the last out.
+#pragma pool_data on
+BOOL fn_3_A2C9C(void) {
+    s32 state;
+
+    if ((lbl_3_bss_1824 & 0x100) && g_Ball.ballDistanceFromBase[3] < 5.0f &&
+        lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[2]] <= 2 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[2])) {
+        return TRUE;
+    }
+    if (lbl_3_bss_1818 != 0 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[1])) {
+        return TRUE;
+    }
+    state = lbl_3_bss_1858[lbl_3_bss_1808.runnerIndex[1]];
+    if (state <= 4 && g_Strikes.outs == g_Strikes.unk_C) {
+        if (g_Ball.ballDistanceFromBase[1] < 2.5f && state <= 2 && fn_3_A46A0(lbl_3_bss_1808.runnerIndex[0])) {
+            return TRUE;
+        }
+        if (fn_3_A46A0(lbl_3_bss_1808.runnerIndex[1])) {
+            return TRUE;
+        }
+    }
+    return FALSE;
 }
+#pragma pool_data reset
 
 // .text:0x000A2DDC size:0x1FC mapped:0x806E1E70
 void fn_3_A2DDC(void) {
