@@ -777,6 +777,8 @@ Sources: `.agent/lessons/2026-12-04-fable-1.md`, `2026-12-04-fable-3.md`, `fable
 * **Extra stack Vec when two locals copy one struct**: chain it, `flat = slope = dir;` (fn_3_D141C).
 * **`GX_TG_MTX2x4` is 1 and `GX_TG_MTX3x4` is 0**, as in the SDK (`GXEnum.h` had them swapped until 2026-12-05).
   A `li r4, 0` texgen type is the 3x4 one.
+  Attempt patches saved before that date (`.agent/attempts/astra_*`) use the old spelling: swap the two names
+  when applying one.
 
 ### Batch candidates: many variants in one compile
 

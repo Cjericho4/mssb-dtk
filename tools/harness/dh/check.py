@@ -4,9 +4,9 @@ The matching loop is where agent tokens go (build + diff dozens of times a sessi
 `result=match`, or the number of differing lines and what kind of difference it is:
 
   registers     same instructions in the same places, only register numbers differ
-  schedule      the same instructions (registers aside) in a different order; also the same
-                opcodes with some of them moved and at most a quarter of them differing in a
-                non-register operand (an address folded into another instruction)
+  schedule      the same instructions (registers aside) in a different order; also when one
+                moved and the few left over are loads/stores that differ only in their
+                offset(base) (an address folded into another instruction)
   instructions  anything else
   labels        only pool-label names differ (lbl_3_rodata_X vs @123): usually a data split is missing
 
@@ -35,6 +35,8 @@ POOL_OURS = re.compile(r"@\d+")
 POOL_ANY = r"(?:lbl_[\w.]*|@\d+)"
 # branch targets print as absolute addresses, which differ wherever the function was placed
 BRANCH_TARGET = re.compile(r"^(b\w*\s+(?:cr\d,\s*)?)0x[0-9a-f]+$")
+# a load or store through `offset(base)` with a plain numeric offset
+MEM = re.compile(r"^\w+ [rf]\d+, -?0x[0-9a-f]+\(r\d+\)$")
 STRIKE_KINDS = ("registers", "schedule")
 STRIKE_LIMIT = 3
 
@@ -91,21 +93,22 @@ def classify_rows(rows):
     right = [y for _, y in diff if y.strip()]
     if len(left) == len(right):
         rest = list(right)
-        unpaired = 0
+        odd = []
         for t in left:
             hit = next((i for i, y in enumerate(rest) if _same(t, y, regs=True)), None)
             if hit is None:
-                unpaired += 1
+                odd.append(t)
             else:
                 rest.pop(hit)
-        if unpaired == 0:
+        if not odd:
             return diff, "schedule"
-        # Something moved (a row with one empty side), both sides use the same opcodes, and only a
-        # few instructions differ in more than registers: `addi r4, r31, 0x40; lbz r30, 0x0(r4)`
-        # against `lbz r30, 0x40(r31)` ... `addi r3, r31, 0x40`. Operand differences with nothing
-        # moved (li 1 vs li 2, another label) stay "instructions": those are real bugs.
+        # Something moved (a row with one empty side) and the few instructions left over are memory
+        # accesses that differ only in where the offset was added: `addi r4, r31, 0x40; lbz r30,
+        # 0x0(r4)` against `lbz r30, 0x40(r31)` ... `addi r3, r31, 0x40`. Any other operand
+        # difference (li 1 vs li 2, another label or call) stays "instructions": those are real bugs.
         moved = any(not t.strip() or not y.strip() for t, y in diff)
-        if moved and unpaired <= max(1, len(left) // 4) and sorted(map(_opcode, left)) == sorted(map(_opcode, right)):
+        if moved and len(odd) <= max(1, len(left) // 4) and all(MEM.match(x) for x in odd + rest) \
+                and sorted(map(_opcode, odd)) == sorted(map(_opcode, rest)):
             return diff, "schedule"
     return diff, "instructions"
 
