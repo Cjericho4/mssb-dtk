@@ -498,7 +498,8 @@ void fn_3_C414C(s32 idx) {
 
 // .text:0x000C42A4 size:0x1A8 mapped:0x80703338
 typedef struct {
-    u8 _pad0[0x10];
+    Vec pos;     /* 0x00 */
+    u8 _padC[0x10 - 0xC];
     u8 unk_0x10; /* 0x10: 7 = not drawn */
     u8 _pad11;
     u8 unk_0x12; /* 0x12: draw group */
@@ -947,8 +948,43 @@ void fn_3_C7A0C(void) {
 }
 
 // .text:0x000C805C size:0x1E0 mapped:0x807070F0
-void fn_3_C805C(void) {
-    return;
+extern RepC42A4Entry lbl_3_data_17514[10];
+extern u8 lbl_3_bss_9DE4;
+
+// Queues the draw batches of the five groups of lbl_3_data_17514 objects, each drawn at its own pose and again at its table x and z, 5 units below ground.
+void fn_3_C805C(s32* count, s32* drawn) {
+    ControlExt control;
+    Mtx m;
+    StadiumObjectElem* obj;
+    u32 slot;
+    s32 group;
+    s32 i;
+
+    for (group = 0; group < 5; group++) {
+        slot = lbl_3_common_bss_350E4[0].unk40[*count] = lbl_3_common_bss_350E4[0].unk40[*count - 1] + lbl_3_common_bss_350E4[0].unk3C[*count - 1];
+        fn_3_B8574();
+        for (i = 0; i < 10; i++) {
+            if (group == lbl_3_data_17514[i].unk_0x12 && lbl_3_data_17514[i].unk_0x10 != 7) {
+                if (lbl_3_common_bss_350E4[0].src[i + lbl_3_bss_9DE4].flag90_40) {
+                    lbl_3_common_bss_350E4[0].unk44[slot] = i + lbl_3_bss_9DE4;
+                    slot++;
+                    lbl_3_common_bss_350E4[0].unk3C[*count]++;
+                    obj = &lbl_3_common_bss_350E4[0].src[i + lbl_3_bss_9DE4];
+                    control = *(ControlExt*)&obj->control;
+                    CTRLBuildMatrix(&obj->control, m);
+                    fn_3_B8464(m, obj->unk_78);
+                    CTRLSetTranslation(&control.control, lbl_3_data_17514[i].pos.x, -5.0f, lbl_3_data_17514[i].pos.z);
+                    CTRLBuildMatrix(&control.control, m);
+                    fn_3_B8464(m, obj->unk_78);
+                    (*drawn)++;
+                }
+            }
+        }
+        if (lbl_3_common_bss_350E4[0].unk3C[*count] != 0) {
+            fn_3_B8414(&lbl_3_common_bss_350E4[0].unk48[*count * 2].x, &lbl_3_common_bss_350E4[0].unk48[*count * 2 + 1].x);
+            (*count)++;
+        }
+    }
 }
 
 // .text:0x000C823C size:0x78 mapped:0x807072D0
