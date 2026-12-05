@@ -2423,6 +2423,7 @@ typedef struct Fielder {
             f32 unk100;
             f32 unk104;
             f32 unk108;
+            VecXYZ unk_0x10C;
         };
     };
     /* 0x118 */ f32 unk118;

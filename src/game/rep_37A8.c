@@ -92,6 +92,7 @@ extern void fn_3_DE4FC(void);
 extern void fn_3_154214(void);
 extern u16 lbl_3_data_81FC[57];
 extern u8 lbl_3_data_21E08[8];
+extern u8 lbl_3_data_21E1C[2];
 extern u8 lbl_3_data_2127C[8][5];
 typedef struct {
     VecXYZ unk_0x00;  /* 0x00 item rest position */
@@ -1139,9 +1140,66 @@ void fn_3_14443C(void) {
     }
 }
 
+/* Non-matching: 33 lines (schedule/float registers). Remaining: delta.x loads (f3/f4 swapped) and the
+ * kind-5 lob branch (three int-to-float conversions of frames, y = -g * frames * 0.5f) order. */
+// Throws a player's coin from the hand bone toward the fielder's target point (straight, timed lob, or arm-strength based).
 // .text:0x0014471C size:0x3C0 mapped:0x807837B0
-void fn_3_14471C(void) {
-    return;
+void fn_3_14471C(s32 player) {
+    VecXYZ delta;
+    Fielder* fielder = &g_Fielders[g_Minigame.minigameFielderIndex[player]];
+    s32 controller = g_Minigame.players.characterIndex[player];
+    s32 index = g_Minigame._1C8E[player];
+    f32 dz2;
+    f32 dx2;
+    f32 dist;
+    f32 scale;
+    s32 frames;
+
+    if (fielder->unk_0x17A == CHAR_ID_PETEY) {
+        getAnimRelatedCoordinates(controller, 9, &delta);
+    } else if (fielder->unk1C7 == 0) {
+        getAnimRelatedCoordinates(controller, 25, &delta);
+    } else {
+        getAnimRelatedCoordinates(controller, 19, &delta);
+    }
+    g_Minigame.wallBall_coinCoordinates[index].x = delta.x;
+    g_Minigame.wallBall_coinCoordinates[index].y = -delta.y;
+    g_Minigame.wallBall_coinCoordinates[index].z = delta.z;
+    delta.x = fielder->unk_0x10C.x - g_Minigame.wallBall_coinCoordinates[index].x;
+    delta.y = fielder->unk_0x10C.y - g_Minigame.wallBall_coinCoordinates[index].y;
+    delta.z = fielder->unk_0x10C.z - g_Minigame.wallBall_coinCoordinates[index].z;
+    if (g_Minigame.wallBall_coinsVisibleInd[index] == 4) {
+        if (g_Minigame._1B84[index] != 5) {
+            dx2 = delta.x * delta.x;
+            dz2 = delta.z * delta.z;
+            dist = dolsqrtf2(dx2 + dz2);
+            if (player == 0 || player == 3) {
+                scale = lbl_3_data_21E24[8] / dist;
+            } else {
+                scale = lbl_3_data_21E24[9] / dist;
+            }
+            g_Minigame.wallBall_coinVelocity[index].x = delta.x * scale;
+            g_Minigame.wallBall_coinVelocity[index].z = delta.z * scale;
+            g_Minigame.wallBall_coinVelocity[index].y = lbl_3_data_21E24[10];
+        } else {
+            frames = lbl_3_data_21E68.unk_0x2E + 10;
+            g_Minigame.wallBall_coinVelocity[index].x = delta.x / frames;
+            g_Minigame.wallBall_coinVelocity[index].z =
+                (fielder->unk_0x10C.z - g_Minigame.wallBall_coinCoordinates[index].z) / frames;
+            g_Minigame.wallBall_coinVelocity[index].y = -lbl_3_data_21E24[11] * frames * 0.5f;
+        }
+        g_Minigame.wallBall_coinsVisibleInd[index] = 6;
+    } else {
+        scale = LERPToNewRange_Float(fielder->throwingArm, 0, 100, lbl_3_data_21E1C[0], lbl_3_data_21E1C[1]);
+        g_Minigame.wallBall_coinVelocity[index].x = delta.x / scale;
+        g_Minigame.wallBall_coinVelocity[index].y = delta.y / scale;
+        g_Minigame.wallBall_coinVelocity[index].z = delta.z / scale;
+        g_Minigame.wallBall_coinsVisibleInd[index] = 5;
+    }
+    g_Minigame.wallBall_coinsVisibleFrameCounter[index] = 0;
+    if (g_Minigame._1B84[index] == 5) {
+        fn_3_90064(0x308);
+    }
 }
 
 // Ramps a wall-ball player's crouch (Fielder 0xC) down while the button is held and back up on release, over unk_0x20 frames.
