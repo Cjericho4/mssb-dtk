@@ -263,7 +263,7 @@ void fn_3_D2A0C(void);
 void fn_3_D30D0(void);
 void fn_3_D36B0(struct StaC2ChainObj* obj);
 void fn_3_D3880(void);
-void fn_3_D3CDC(void);
+void fn_3_D3CDC(struct StaC2ChainObj* obj);
 void fn_3_D3F54(void);
 void fn_3_D4E00(struct StaC2PlacedObj* obj);
 typedef struct {
@@ -331,6 +331,7 @@ typedef struct StaC2ChainObj {
     u8 _padC8[0xCA - 0xC8];
     u8 unkCA;                   /* 0xCA */
     u8 unkCB;                   /* 0xCB */
+    u8 unkCC;                   /* 0xCC */
 } StaC2ChainObj;
 
 void fn_3_CBAFC(StaC2ChainObj* obj);
