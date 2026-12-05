@@ -294,15 +294,22 @@ void fn_3_1350BC(void) {
 }
 
 // .text:0x001354BC size:0x64 mapped:0x80774550
-s32 fn_3_1354BC(s32 idx, f32 f1, f32 f2) {
+/* fabs as a real inline function, as in MSL's math.h. Our math.h has it as a macro; the function form adds the
+ * argument/result temporaries the target's float register allocation shows (see .agent/lessons). */
+static inline f64 fabsInline(f64 x) { return __fabs(x); }
+
+// TRUE when (x, z) is within the catch box of ball slot `idx`.
+s32 fn_3_1354BC(s32 idx, f32 x, f32 z) {
     s32 ret = 0;
-    f32 a = g_Minigame.unkBB0[idx]._00;
-    f32 b = g_Minigame.unkBB0[idx]._08;
-    f32 diff1 = a - f1;
-    f32 diff2 = b - f2;
-    if ((f32)fabs(diff1) > lbl_3_rodata_35D8) return ret;
-    if ((f32)fabs(diff2) > lbl_3_rodata_35DC) return ret;
-    return 1;
+    f32 dx = fabsInline(g_Minigame.unkBB0[idx]._00 - x);
+    f32 dz = fabsInline(g_Minigame.unkBB0[idx]._08 - z);
+
+    if (dx <= lbl_3_rodata_35D8) {
+        if (dz <= lbl_3_rodata_35DC) {
+            ret = 1;
+        }
+    }
+    return ret;
 }
 
 // .text:0x00135520 size:0xE0 mapped:0x807745B4
@@ -1109,13 +1116,114 @@ u8 fn_3_1373E0(VecSrcDst* segment, Vec* velocity, CollisionStruct* hit, f32 radi
 }
 
 // .text:0x001379A0 size:0x170 mapped:0x80776A34
-void fn_3_1379A0(void) {
-    return;
+extern u8 lbl_3_bss_B780;
+
+// TRUE when a fielder other than the ball owner overlaps a resting or rising ball (so it must not move there).
+/* Non-matching: 14 lines. Logic complete; the target converts both |dx| and |dz| to float before the first
+ * compare, this build delays the second frsp until after it. */
+BOOL fn_3_1379A0(s32 fielderIndex) {
+    Fielder* fielder = &g_Fielders[fielderIndex];
+    Rep3520Ball* ball;
+    u32 player;
+    u32 i;
+    f32 height;
+    f32 tolerance;
+    f32 dx;
+    f32 dz;
+
+    for (player = 0; player < 4; player++) {
+        if (g_Minigame.minigameFielderIndex[player] == fielderIndex) {
+            break;
+        }
+    }
+    if (player == (u32)(s8)g_Minigame._1D6D) {
+        return FALSE;
+    }
+    for (i = 0; i < lbl_3_bss_B780; i++) {
+        ball = &g_Minigame.wallBallBalls[i];
+        if (ball->state3D == 3 || ball->state3D == 5) {
+            height = fielder->unk15C + (fielder->unk_0xC + fielder->pos[1]);
+            if (height < ball->pos.y) {
+                tolerance = fielder->unk16C;
+            } else {
+                tolerance = 12.0f;
+            }
+            if (!(tolerance < fabsInline(height - ball->pos.y))) {
+                dx = fabsInline(ball->pos.x - (fielder->pos[0] + fielder->unk30));
+                dz = fabsInline(ball->pos.z - (fielder->pos[2] + fielder->unk34));
+                if (dx < 3.5f) {
+                    if (dz < 3.125f) {
+                        return TRUE;
+                    }
+                }
+            }
+        }
+    }
+    return FALSE;
 }
 
 // .text:0x00137B10 size:0x1E8 mapped:0x80776BA4
+// Tests a ball against the four players: the ball's owner bats it away (once per frame), anyone else is knocked
+// down. Returns 1 when the owner hit it.
 u8 fn_3_137B10(Rep3520Ball* ball) {
-    return 0;
+    Vec launch;
+    s32 i;
+    u8 batted;
+    Fielder* fielder;
+    f32 height;
+    f32 tolerance;
+    f32 dx;
+    f32 dz;
+
+    batted = 0;
+    for (i = 0; i < 4; i++) {
+        if (g_Minigame.minigameFielderIndex[i] < 0) {
+            continue;
+        }
+        if (g_Minigame.starDashStunType[i] != 0 && g_Minigame.starDashStunType[i] != 3) {
+            continue;
+        }
+        if (ball->state3D != 2 && i != (s8)g_Minigame._1D6D) {
+            continue;
+        }
+        fielder = &g_Fielders[g_Minigame.minigameFielderIndex[i]];
+        height = fielder->unk15C + (fielder->unk_0xC + fielder->pos[1]);
+        if (height < ball->pos.y) {
+            tolerance = fielder->unk16C;
+        } else {
+            tolerance = 12.0f;
+        }
+        if (tolerance < fabsInline(height - ball->pos.y)) {
+            continue;
+        }
+        dx = fabsInline(ball->pos.x - fielder->pos[0]);
+        dz = fabsInline(ball->pos.z - fielder->pos[2]);
+        if (dx <= 3.5f) {
+            if (dz <= 3.125f) {
+                if (i == (s8)g_Minigame._1D6D) {
+                    if (batted == 0) {
+                        launch.x = fielder->unk38;
+                        launch.z = fielder->unk3C;
+                        launch.y = 0.0f;
+                        batted = 1;
+                        PSVECScale(&launch, lbl_3_data_21A64[2], &launch);
+                        launch.y = lbl_3_data_21A64[3];
+                        memcpy(&ball->vel, &launch, sizeof(launch));
+                        ball->rotVel.x = lbl_3_data_21A64[4];
+                        ball->frames3A = 0;
+                        ball->state3D = 4;
+                    }
+                } else {
+                    g_Minigame.starDashStunType[i] = 1;
+                    g_Minigame.wallBallKnockback[i].x = fielder->pos[0] - ball->pos.x;
+                    g_Minigame.wallBallKnockback[i].z = fielder->pos[2] - ball->pos.z;
+                    ball->flag3E = 1;
+                    ball->count3F = 0;
+                }
+            }
+        }
+    }
+    return batted;
 }
 
 // .text:0x00137CF8 size:0xEC mapped:0x80776D8C
