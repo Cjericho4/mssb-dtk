@@ -6,6 +6,7 @@
 #include "header_rep_data.h"
 #include "game/gap_106DFC.h"
 #include "game/rep_3880.h"
+#include "game/rep_D0.h"
 #include "game/m_sound.h"
 #include <math.h>
 #include "Dolphin/GX/GXTexture.h"
@@ -689,8 +690,112 @@ void fn_3_1360BC(s32 player) {
 }
 
 // .text:0x00136220 size:0x66C mapped:0x807752B4
+extern void fn_800115C8(s8 id);
+extern UnknownStructB7 lbl_3_data_2198C[4]; /* per-player respawn XZ */
+extern f32 lbl_3_data_21B18[2];             /* knockback: launch speed, per-frame friction */
+
+/* Surface type bits of a checkCollision result. */
+#define COLLISION_SURFACE(result) ((result) & 0x7F)
+
+// Per-player stun handling (knocked back by a ball, sliding, getting up) and keeping players out of walls.
 void fn_3_136220(void) {
-    return;
+    VecSrcDst segment;
+    CollisionStruct hit;
+    Fielder* fielder;
+    s32 i;
+    s8 id;
+    u32 surface;
+    f32 dist;
+    f32 dx;
+    f32 dz;
+
+    for (i = 0; i < 4; i++) {
+        if (g_Minigame.minigameFielderIndex[i] < 0) {
+            continue;
+        }
+        fielder = &g_Fielders[g_Minigame.minigameFielderIndex[i]];
+        if (fielder->unk20F == 0) {
+            if (g_Minigame.starDashStunType[i] == 1) {
+                dist = dolsqrtf2(g_Minigame.wallBallKnockback[i].x * g_Minigame.wallBallKnockback[i].x +
+                                 g_Minigame.wallBallKnockback[i].z * g_Minigame.wallBallKnockback[i].z);
+                g_Minigame.wallBallKnockback[i].x *= lbl_3_data_21B18[0] / dist;
+                g_Minigame.wallBallKnockback[i].z *= lbl_3_data_21B18[0] / dist;
+                g_Minigame.wallBallKnockback[i].y = 0.0f;
+                g_Minigame.wallBallStunFrames[i] = 0;
+                g_Minigame.starDashStunType[i] = 2;
+                id = g_Minigame.playerIDWithPowerup[0];
+                if (id == i) {
+                    fn_800115C8(id);
+                    g_Minigame.playerIDWithPowerup[0] = -1;
+                }
+                fn_3_1360BC(i);
+                fn_3_90064(0x2E7);
+                fn_3_90220(fielder->unk_0x17A, 10);
+                fn_3_6C854(g_Minigame.players.characterIndex[i], 2);
+            } else if (g_Minigame.starDashStunType[i] == 2) {
+                g_Minigame.wallBallStunFrames[i]++;
+                if (dolsqrtf2(g_Minigame.wallBallKnockback[i].x * g_Minigame.wallBallKnockback[i].x +
+                              g_Minigame.wallBallKnockback[i].z * g_Minigame.wallBallKnockback[i].z) > 0.0f) {
+                    segment.src.x = fielder->pos[0];
+                    segment.src.y = -1.0f;
+                    segment.src.z = fielder->pos[2];
+                    segment.dst.x = 2.0f * g_Minigame.wallBallKnockback[i].x + fielder->pos[0];
+                    segment.dst.y = -1.0f;
+                    segment.dst.z = 2.0f * g_Minigame.wallBallKnockback[i].z + fielder->pos[2];
+                    surface = checkCollision(&segment, &hit, 0, FALSE);
+                    if (surface != 0) {
+                        g_Minigame.wallBallKnockback[i].x = 0.0f;
+                        g_Minigame.wallBallKnockback[i].z = 0.0f;
+                    }
+                    fielder->pos[0] += g_Minigame.wallBallKnockback[i].x;
+                    fielder->pos[1] += g_Minigame.wallBallKnockback[i].y;
+                    fielder->pos[2] += g_Minigame.wallBallKnockback[i].z;
+                    g_Minigame.wallBallKnockback[i].x *= lbl_3_data_21B18[1];
+                    g_Minigame.wallBallKnockback[i].z *= lbl_3_data_21B18[1];
+                }
+                if (g_Minigame.wallBallStunFrames[i] > lbl_3_data_21B20[1]) {
+                    g_Minigame.starDashStunType[i] = 3;
+                    fielder->unk30 = 0.0f;
+                    fielder->unk34 = 0.0f;
+                    g_Minigame.wallBallStunFrames[i] = 0;
+                    fielder->unk50 = 0.0f;
+                }
+            } else if (g_Minigame.starDashStunType[i] == 3) {
+                g_Minigame.wallBallStunFrames[i]++;
+                if (g_Minigame.wallBallStunFrames[i] > lbl_3_data_21B20[2]) {
+                    g_Minigame.starDashStunType[i] = 0;
+                }
+            }
+        }
+        segment.src.x = fielder->pos[0];
+        segment.src.y = -1.0f;
+        segment.src.z = fielder->pos[2];
+        segment.dst.x = fielder->pos[0];
+        segment.dst.y = 1.0f;
+        segment.dst.z = fielder->pos[2];
+        surface = checkCollision(&segment, &hit, 0, FALSE);
+        /* FAKEMATCH: the mask is repeated per test; through one masked temp MWCC also merges the 2/3 pair. */
+        if (COLLISION_SURFACE(surface) == 2 || COLLISION_SURFACE(surface) == 3 || COLLISION_SURFACE(surface) == 7 ||
+            COLLISION_SURFACE(surface) == 8 || COLLISION_SURFACE(surface) == 5) {
+            dz = lbl_3_data_4444[4].x - fielder->pos[2];
+            dx = lbl_3_data_4444[4].x - fielder->pos[0];
+            dist = dolsqrtf2(dx * dx + dz * dz);
+            if (0.0f == dist) {
+                fielder->pos[0] = lbl_3_data_2198C[i].x;
+                fielder->pos[2] = lbl_3_data_2198C[i].z;
+            } else {
+                dx /= dist;
+                dz /= dist;
+                if (dist < 7.0f) {
+                    fielder->pos[0] -= 0.2f * dx;
+                    fielder->pos[2] -= 0.2f * dz;
+                } else {
+                    fielder->pos[0] += 0.2f * dx;
+                    fielder->pos[2] += 0.2f * dz;
+                }
+            }
+        }
+    }
 }
 
 // .text:0x0013688C size:0x468 mapped:0x80775920
