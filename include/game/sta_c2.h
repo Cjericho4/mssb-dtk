@@ -258,7 +258,7 @@ typedef struct {
 } StaC2Object;
 
 VecXYZ* fn_3_D2684(StaC2Object* obj);
-void fn_3_D278C(void);
+void fn_3_D278C(struct StaC2ChainObj* obj);
 void fn_3_D2A0C(void);
 void fn_3_D30D0(void);
 void fn_3_D36B0(struct StaC2ChainObj* obj);
@@ -323,9 +323,11 @@ typedef struct StaC2ChainObj {
     u8 unk99;                   /* 0x99 */
     u8 _pad9A[0xA0 - 0x9A];
     Vec pos;                    /* 0xA0 */
-    u8 _padAC[0xB0 - 0xAC];
+    f32 velX;                   /* 0xAC */
     f32 velY;                   /* 0xB0 */
-    u8 _padB4[0xC0 - 0xB4];
+    f32 velZ;                   /* 0xB4 */
+    Vec* home;                  /* 0xB8: point it hops back to */
+    u8 _padBC[0xC0 - 0xBC];
     f32 angle;                  /* 0xC0 */
     StaC2D501CEntry* entries;   /* 0xC4 */
     u8 _padC8[0xCA - 0xC8];

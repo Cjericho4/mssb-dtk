@@ -1180,8 +1180,37 @@ VecXYZ* fn_3_D2684(StaC2Object* obj) {
 }
 
 // .text:0x000D278C size:0x280 mapped:0x80711820
-void fn_3_D278C(void) {
-    return;
+// Hop-back update: moves under gravity (0.04 per frame); on landing either settles (within 5 units of home, facing 0 or
+// 180 degrees) or hops again, plays the landing sound, then re-anchors the chain.
+void fn_3_D278C(StaC2ChainObj* obj) {
+    Vec diff;
+    VecXYZ sndPos;
+
+    obj->pos.x += obj->velX;
+    obj->pos.y += obj->velY;
+    obj->pos.z += obj->velZ;
+    obj->velY -= 0.04f;
+    if (obj->pos.y < 0.0f) {
+        obj->pos.y = 0.0f;
+        PSVECSubtract(obj->home, &obj->pos, &diff);
+        if (5.0f >= PSVECMag(&diff)) {
+            obj->unkCA = 1;
+            if (obj->home->x < 0.0f) {
+                obj->angle = 0.0f;
+            } else {
+                obj->angle = 180.0f;
+            }
+        } else {
+            obj->velY = 0.2f;
+        }
+        memcpy(&sndPos, &obj->pos, sizeof(VecXYZ));
+        sndPos.y *= -1.0f;
+        fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 2, &sndPos, 0, 10);
+        fn_8004C094(&obj->pos);
+    }
+    CTRLSetTranslation(&obj->control, obj->pos.x, -obj->pos.y, obj->pos.z);
+    CTRLSetRotation(&obj->control, 0.0f, obj->angle, 0.0f);
+    staC2UpdateChain8(obj);
 }
 
 // .text:0x000D2A0C size:0x6C4 mapped:0x80711AA0
