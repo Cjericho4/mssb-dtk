@@ -1745,6 +1745,7 @@ void fn_3_D3880(StaC2ChainObj* obj) {
                     obj->velY = 0.4f;
                 }
                 fn_80025EEC(obj->anim, 0, 4);
+                /* the target passes both vectors uninitialised */
                 fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 4, &sndPos, &sndDir, 12);
             }
         }
