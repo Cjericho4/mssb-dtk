@@ -161,8 +161,45 @@ void fn_3_CBC18(StaC2ChainObj* obj) {
 #pragma auto_inline reset
 
 // .text:0x000CBF80 size:0x254 mapped:0x8070B014
-void fn_3_CBF80(struct StaC2ChainObj* obj) {
-    return;
+// Lays the four-link chain out from its anchor (4.5 above the owner, turned by its heading): links hang 2.4 apart and,
+// once they would pass below the 0.15 link radius, trail along the ground instead.
+void fn_3_CBF80(StaC2ChainObj* obj) {
+    ControlExt ctrl;
+    Mtx m;
+    Vec v;
+    Vec p;
+    u32 i;
+    f32 t;
+    f32 reach;
+
+    v = lbl_3_rodata_24E8[0];
+    v.y = -4.5f;
+    ctrl.control.type = 0;
+    CTRLSetRotation(&ctrl.control, 0.0f, obj->angle, 0.0f);
+    CTRLBuildMatrix(&ctrl.control, m);
+    PSMTXMultVec(m, &v, &v);
+    v.y *= -1.0f;
+    v.x += obj->pos.x;
+    v.y += obj->pos.y;
+    v.z += obj->pos.z;
+    p = v;
+    for (i = 4; i != 0; i--) {
+        obj->entries[i - 1].unkC[0].x = p.x;
+        obj->entries[i - 1].unkC[0].y = p.y;
+        obj->entries[i - 1].unkC[0].z = p.z;
+        p.y -= 2.4f;
+        if (p.y - 0.15000000223517418 < 0.0) {
+            t = (f32)cos((f32)acos((f32)(0.15000000223517418 - p.y) / 2.4f));
+            p.y = 0.15f;
+            reach = 2.4f * t;
+            p.z = p.z + reach;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        obj->entries[i].unkC[1] = obj->entries[i].unkC[0];
+        memset(&obj->entries[i].unk24, 0, 0xC);
+        memset(&obj->entries[i].unk30, 0, 0xC);
+    }
 }
 
 // .text:0x000CC1D4 size:0x180 mapped:0x8070B268
