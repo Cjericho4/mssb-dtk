@@ -186,8 +186,70 @@ s16 fn_3_1345AC(s16 a, s16 b, s32 idx) {
 }
 
 // .text:0x00134658 size:0x2B0 mapped:0x807736EC
-void fn_3_134658(void) {
-    return;
+/* Sort helper in the DOL (gap_8002244C); its own header still declares it (void). */
+void fn_800246D4(s32 (*compare)(), Rep3520StealCandidate* first, Rep3520StealCandidate* last, s32 size, s32 count);
+s32 fn_3_134908(UnknownObj_134908* a, UnknownObj_134908* b);
+s32 fn_3_134918(f32* a, f32* b);
+
+/* Quadrant of an XZ position: 0 = +x+z, 1 = -x+z, 2 = -x-z, 3 = +x-z. */
+static inline s32 wallBallQuadrant(f32 x, f32 z) {
+    if (x >= 0.0f) {
+        if (z >= 0.0f) {
+            return 0;
+        } else {
+            return 3;
+        }
+    } else {
+        if (z >= 0.0f) {
+            return 1;
+        } else {
+            return 2;
+        }
+    }
+}
+
+// CPU steal targeting: picks the nearest other player within 2 units who has points, else the richest one.
+void fn_3_134658(u32 self, f32* outX, f32* outZ, s32* outQuadrant) {
+    Rep3520StealCandidate candidates[4];
+    u32 i;
+    u32 count;
+    f32 dx;
+    f32 dz;
+
+    count = 0;
+    i = 0;
+    do {
+        if (i != self && g_Minigame.starDashStunType[i] == 0 &&
+            g_Fielders[g_Minigame.minigameFielderIndex[i]].unk20F == 0) {
+            dx = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos[0] -
+                 g_Fielders[g_Minigame.minigameFielderIndex[self]].pos[0];
+            dz = g_Fielders[g_Minigame.minigameFielderIndex[i]].pos[2] -
+                 g_Fielders[g_Minigame.minigameFielderIndex[self]].pos[2];
+            candidates[count].distSq = dx * dx + dz * dz;
+            candidates[count].points = g_Minigame.miniGameCurrentPoints[i];
+            candidates[count].player = i;
+            count++;
+        }
+    } while (++i < 4);
+    if (count == 0) {
+        return;
+    }
+    fn_800246D4((s32 (*)())fn_3_134918, candidates, candidates, sizeof(Rep3520StealCandidate), count);
+    i = 0;
+    do {
+        if (candidates[i].distSq <= 4.0f && candidates[i].points > 0) {
+            *outX = g_Fielders[g_Minigame.minigameFielderIndex[candidates[i].player]].pos[0];
+            *outZ = g_Fielders[g_Minigame.minigameFielderIndex[candidates[i].player]].pos[2];
+            *outQuadrant = wallBallQuadrant(*outX, *outZ);
+            return;
+        }
+    } while (++i < count);
+    fn_800246D4((s32 (*)())fn_3_134908, candidates, candidates, sizeof(Rep3520StealCandidate), count);
+    if (candidates[0].points > 0) {
+        *outX = g_Fielders[g_Minigame.minigameFielderIndex[candidates[0].player]].pos[0];
+        *outZ = g_Fielders[g_Minigame.minigameFielderIndex[candidates[0].player]].pos[2];
+        *outQuadrant = wallBallQuadrant(*outX, *outZ);
+    }
 }
 
 // .text:0x00134908 size:0x10 mapped:0x8077399C
@@ -298,20 +360,9 @@ void fn_3_135600(f32 x, f32 z, f32 *outX, f32 *outZ) {
 // .text:0x0013564C size:0x4C mapped:0x807746E0
 
 
+// Quadrant of an XZ position (see wallBallQuadrant).
 s32 fn_3_13564C(f32 val1, f32 val2) {
-    if (val1 >= lbl_3_rodata_35D0) {
-        if (val2 >= lbl_3_rodata_35D0) {
-            return 0;
-        } else {
-            return 3;
-        }
-    } else {
-        if (val2 >= lbl_3_rodata_35D0) {
-            return 1;
-        } else {
-            return 2;
-        }
-    }
+    return wallBallQuadrant(val1, val2);
 }
 
 // .text:0x00135698 size:0x60 mapped:0x8077472C
