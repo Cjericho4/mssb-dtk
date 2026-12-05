@@ -943,8 +943,63 @@ void fn_3_D1280(StaC2D1280Obj* obj) {
 }
 
 // .text:0x000D141C size:0x320 mapped:0x807104B0
+// Orients the hanging object along the line between its two chain ends: yaw from the xz direction, pitch from the
+// slope, plus a quarter-turn roll for even-numbered objects.
 void fn_3_D141C(StaC2D1280Obj* obj) {
-    return;
+    Vec dir;
+    Vec flat;
+    Vec slope;
+    Quaternion q;
+    Quaternion qRoll;
+    Quaternion qYaw;
+    Quaternion qPitch;
+    Vec axisX = {1.0f, 0.0f, 0.0f};
+    Vec axisY = {0.0f, 1.0f, 0.0f};
+    Vec axisZ = {0.0f, 0.0f, 1.0f};
+    f32 roll;
+    f32 yaw;
+    f32 pitch;
+    f32 ang;
+
+    roll = yaw = pitch = 0.0f;
+    PSVECSubtract(&obj->endB->unkC[0], &obj->endA->unkC[0], &dir);
+    flat = slope = dir;
+    slope.x = sqrt(pow(slope.x, 2.0) + pow(slope.z, 2.0));
+    slope.z = 0.0f;
+    flat.y = 0.0f;
+    PSVECNormalize(&dir, &dir);
+    if (PSVECMag(&flat)) {
+        PSVECNormalize(&flat, &flat);
+        ang = acos(PSVECDotProduct(&axisX, &flat));
+        yaw = ang;
+        if (flat.z > 0.0f) {
+            yaw *= -1.0f;
+        }
+    }
+    if (PSVECMag(&slope)) {
+        PSVECNormalize(&slope, &slope);
+        ang = acos(PSVECDotProduct(&axisX, &slope));
+        pitch = ang;
+        if (slope.y > 0.0f) {
+            pitch *= -1.0f;
+        }
+    }
+    if (roll || yaw || pitch) {
+        C_QUATRotAxisRad(&qYaw, &axisY, yaw);
+        C_QUATRotAxisRad(&qPitch, &axisZ, pitch);
+        if (obj->unk9C % 2 == 0) {
+            roll = 1.5707964f;
+        }
+        C_QUATRotAxisRad(&qRoll, &axisX, roll);
+        q = qYaw;
+        PSQUATMultiply(&q, &qPitch, &q);
+        PSQUATMultiply(&q, &qRoll, &q);
+        PSQUATNormalize(&q, &q);
+        if (!PSQUATDotProduct(&q, &q)) {
+            C_QUATRotAxisRad(&q, &axisX, 0.0f);
+        }
+        CTRLSetQuat(&obj->control, q.x, q.y, q.z, q.w);
+    }
 }
 
 // .text:0x000D173C size:0x10C mapped:0x807107D0

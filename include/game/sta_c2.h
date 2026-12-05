@@ -278,7 +278,9 @@ typedef struct {
 
 typedef struct StaC2D1280Obj {
     Control control;            /* 0x00 */
-    u8 _pad3C[0xA0 - 0x3C];
+    u8 _pad3C[0x9C - 0x3C];
+    u8 unk9C;                   /* 0x9C: object number */
+    u8 _pad9D[0xA0 - 0x9D];
     Vec pos;                    /* 0xA0 */
     StaC2D501CEntry* endA;      /* 0xAC */
     StaC2D501CEntry* endB;      /* 0xB0 */
