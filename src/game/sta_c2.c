@@ -1592,6 +1592,9 @@ static inline void staC2UpdateChain8(StaC2ChainObj* obj) {
 }
 
 // .text:0x000D2220 size:0x11C mapped:0x807112B4
+/* FAKEMATCH: auto_inline from here to fn_3_D30D0, which contains inlined copies of this function, fn_3_D24E8 and
+ * fn_3_D255C. */
+#pragma auto_inline on
 void fn_3_D2220(StaC2ChainObj* obj) {
     StaC2D501CEntry* entries = obj->entries;
     Mtx m;
@@ -1761,9 +1764,86 @@ void fn_3_D2A0C(void) {
 }
 
 // .text:0x000D30D0 size:0x5E0 mapped:0x80712164
-void fn_3_D30D0(void) {
-    return;
+// Lunge update: flies under gravity (bark at the apex); on landing turns towards the ball and either lunges again
+// (ball within 12.5 or ball state 1, lunges left, ball below 10) or settles once the ball is beyond 21.25; then
+// re-anchors the chain and knocks over a fielder standing within 4.5 units.
+/* Non-matching: 9 lines. (1) after `bl acos` the target keeps the angle in f2 and dir.z in f1 (this build: f1 / f2);
+ * (2) in the inlined fn_3_D24E8 the target has fielder * 0x268 in r6 (this build r5). Everything else matches. */
+void fn_3_D30D0(StaC2ChainObj* obj) {
+    Vec forward = {1.0f, 0.0f, 0.0f};
+    Vec to;
+    Vec from;
+    Vec d;
+    Vec dir;
+    VecXYZ sndPos;
+    f32 prevVelY;
+    f32 velY;
+    f32 yaw;
+    f32 dot;
+    s8 fielder;
+
+    prevVelY = obj->velY;
+    obj->pos.y += obj->velY;
+    obj->velY -= 0.04f;
+    velY = obj->velY;
+    if (prevVelY > 0.0f && velY <= 0.0f) {
+        memcpy(&sndPos, &obj->pos, sizeof(VecXYZ));
+        sndPos.y *= -1.0f;
+        fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 3, &sndPos, 0, 11);
+    }
+    if (obj->pos.y < 0.0f) {
+        obj->pos.y = 0.0f;
+        obj->velY = 0.4f;
+        from.x = obj->pos.x;
+        from.y = 0.0f;
+        from.z = obj->pos.z;
+        to.x = g_Ball.AtBat_Contact_BallPos.x;
+        to.y = 0.0f;
+        to.z = g_Ball.AtBat_Contact_BallPos.z;
+        PSVECSubtract(&to, &from, &d);
+        if (!PSVECMag(&d)) {
+            d.y = d.z = 0.0f;
+            d.x = 1.0f;
+        }
+        PSVECNormalize(&d, &dir);
+        dot = PSVECDotProduct(&forward, &dir);
+        if (dot > 1.0f) {
+            dot = 1.0f;
+        } else if (dot < -1.0f) {
+            dot = -1.0f;
+        }
+        dot = acos(dot);
+        if (dir.z < 0.0f) {
+            dot = 6.2831855f - dot;
+        }
+        yaw = 57.29578f * dot;
+        if ((PSVECMag(&d) <= 12.5f || g_Ball.ballState == 1) && obj->unkC8 > 0 && g_Ball.AtBat_Contact_BallPos.y <= 10.0) {
+            obj->unkCA = 4;
+            obj->unkBC = yaw;
+            obj->velX = 0.26f * (f32)cos(0.017453292f * obj->unkBC);
+            obj->velY = 0.0f;
+            obj->velZ = 0.26f * (f32)sin(0.017453292f * obj->unkBC);
+            obj->unkC8--;
+        } else if (PSVECMag(&d) > 21.250000447034836) {
+            obj->unkCA = 1;
+            obj->velY = 0.0f;
+            fn_80025EEC(obj->anim, 0, 1);
+        }
+        memcpy(&sndPos, &obj->pos, sizeof(VecXYZ));
+        sndPos.y *= -1.0f;
+        fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 2, &sndPos, 0, 10);
+        obj->angle = -yaw;
+        fn_8004C094(&obj->pos);
+    }
+    CTRLSetTranslation(&obj->control, obj->pos.x, -obj->pos.y, obj->pos.z);
+    CTRLSetRotation(&obj->control, 0.0f, obj->angle, 0.0f);
+    fn_3_D2220(obj);
+    fielder = fn_3_D255C(obj);
+    if (fielder >= 0) {
+        fn_3_D24E8((StaC2D24E8Arg*)obj, fielder); /* same object through fn_3_D24E8's view */
+    }
 }
+#pragma auto_inline reset
 
 // .text:0x000D36B0 size:0x1D0 mapped:0x80712744
 void fn_3_D36B0(StaC2ChainObj* obj) {

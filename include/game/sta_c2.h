@@ -271,7 +271,7 @@ typedef struct {
 VecXYZ* fn_3_D2684(StaC2Object* obj);
 void fn_3_D278C(struct StaC2ChainObj* obj);
 void fn_3_D2A0C(void);
-void fn_3_D30D0(void);
+void fn_3_D30D0(struct StaC2ChainObj* obj);
 void fn_3_D36B0(struct StaC2ChainObj* obj);
 void fn_3_D3880(struct StaC2ChainObj* obj);
 void fn_3_D3CDC(struct StaC2ChainObj* obj);
