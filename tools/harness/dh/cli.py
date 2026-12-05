@@ -2,8 +2,8 @@
 
 Output contract: each command prints ONE `command key=value ...` line (list commands print one
 line per item); detail goes to a file whose path is printed. Exit codes: 0 ok, 1 error,
-2 rejected, 3 busy/nothing to do, 4 conflict (claimed / no open unit), 5 function differs,
-6 build error.
+2 rejected, 3 busy/nothing to do, 4 conflict (claimed / no open unit), 5 function differs
+(or `check --unit` lost a match), 6 build error or stale build.
 """
 import argparse
 import json
@@ -232,12 +232,34 @@ def _renew_here(cfg, state):
             pass
 
 
+def _check_owner(state, root):
+    """Identifies the claim a strike history belongs to: a new owner of the unit, or the same
+    agent starting it again, begins at 0."""
+    try:
+        w = worker.here(root)
+    except common.DhError:
+        return None, None
+    since = (claims.get(state, w["unit"]) or {}).get("since")
+    return w, f"{w['agent']}:{w['branch']}:{since}"
+
+
 def cmd_check(a):
     cfg, state = _ctx()
     _renew_here(cfg, state)
-    r = check.run(cfg, state, a.function, common.repo_root(), skip_build=a.skip_build)
+    root = common.repo_root()
+    w, owner = _check_owner(state, root)
+    if a.unit is not None:
+        unit = a.unit or (w or {}).get("unit")
+        if not unit:
+            raise common.DhError("outside a worker worktree name the unit: dh check --unit MODULE/UNIT")
+        r = check.run_unit(cfg, state, unit, root, common.read_json(os.path.join(state, "integration-report.json")),
+                           skip_build=a.skip_build)
+    elif not a.function:
+        raise common.DhError("function required: dh check FUNCTION (or dh check --unit)")
+    else:
+        r = check.run(cfg, state, a.function, root, skip_build=a.skip_build, owner=owner, count=not a.no_strike)
     E("check", **r)
-    return {"match": 0, "diff": common.EXIT["diff"], "build-error": common.EXIT["build-error"]}.get(r["result"], 1)
+    return {"match": 0, "ok": 0}.get(r["result"], common.EXIT.get(r["result"], 1))
 
 
 # ---------- gate ----------
@@ -396,8 +418,13 @@ def main(argv=None):
     s.add_argument("--unit")
     s.add_argument("--module", choices=["main", "game", "menus", "challenge"])
     s = add("check", cmd_check, "build and diff one function: one verdict line, detail in a file")
-    s.add_argument("function")
-    s.add_argument("--skip-build", action="store_true")
+    s.add_argument("function", nargs="?")
+    s.add_argument("--skip-build", action="store_true",
+                   help="diff against the last build; result=stale if it failed or sources changed since")
+    s.add_argument("--no-strike", action="store_true",
+                   help="do not count this verdict as a strike (scripted candidate/permutation searches)")
+    s.add_argument("--unit", nargs="?", const="", metavar="UNIT",
+                   help="check every function of the unit against verified integration: lost= and gained=")
     s = add("handin", cmd_handin, "rebase onto integration and queue this branch for the gate")
     s.add_argument("-m", "--message")
     s.add_argument("--tokens", type=int, help="optional: tokens used, for metrics, if you know them")

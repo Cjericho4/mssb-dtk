@@ -4,19 +4,27 @@ The matching loop is where agent tokens go (build + diff dozens of times a sessi
 `result=match`, or the number of differing lines and what kind of difference it is:
 
   registers     same instructions in the same places, only register numbers differ
-  schedule      the same instructions (registers aside) in a different order
+  schedule      the same instructions (registers aside) in a different order; also the same
+                opcodes with some of them moved and at most a quarter of them differing in a
+                non-register operand (an address folded into another instruction)
   instructions  anything else
   labels        only pool-label names differ (lbl_3_rodata_X vs @123): usually a data split is missing
 
 and `strikes=N`: register/schedule verdicts in a row that did not reduce the line count. At 3 the
-line says `advice=near-miss` (record it, move on, or hand it to the permuter). The detail file
-starts with the differing lines side by side (target | yours), then the full feedback_diff text.
+line says `advice=near-miss` (record it, move on, or hand it to the permuter). Strikes belong to
+one claim: a new owner of the unit starts at 0. `--skip-build` and `--no-strike` never count.
+The detail file starts with the differing lines side by side (target | yours), then the full
+feedback_diff text; for a build error it starts with the compiler's error block.
+
+`--skip-build` answers `result=stale` instead of a verdict when the last build failed or a source
+file changed after it. `--unit` compares every function of the unit with verified integration.
 """
 import ast
 import json
 import os
 import re
 import sys
+import time
 
 from . import common
 
@@ -82,14 +90,28 @@ def classify_rows(rows):
     left = [t for t, _ in diff if t.strip()]
     right = [y for _, y in diff if y.strip()]
     if len(left) == len(right):
+        rest = list(right)
+        unpaired = 0
         for t in left:
-            hit = next((i for i, y in enumerate(right) if _same(t, y, regs=True)), None)
+            hit = next((i for i, y in enumerate(rest) if _same(t, y, regs=True)), None)
             if hit is None:
-                break
-            right.pop(hit)
-        else:
+                unpaired += 1
+            else:
+                rest.pop(hit)
+        if unpaired == 0:
+            return diff, "schedule"
+        # Something moved (a row with one empty side), both sides use the same opcodes, and only a
+        # few instructions differ in more than registers: `addi r4, r31, 0x40; lbz r30, 0x0(r4)`
+        # against `lbz r30, 0x40(r31)` ... `addi r3, r31, 0x40`. Operand differences with nothing
+        # moved (li 1 vs li 2, another label) stay "instructions": those are real bugs.
+        moved = any(not t.strip() or not y.strip() for t, y in diff)
+        if moved and unpaired <= max(1, len(left) // 4) and sorted(map(_opcode, left)) == sorted(map(_opcode, right)):
             return diff, "schedule"
     return diff, "instructions"
+
+
+def _opcode(s):
+    return s.split()[0]
 
 
 def side_by_side(root, fn, env):
@@ -104,23 +126,68 @@ def side_by_side(root, fn, env):
     return rows or None
 
 
+BLOCK_END = re.compile(r"^#\s+Too many errors printed|^\s*$|^User break")
+CARET_ONLY = re.compile(r"^#\s+(?:Error|Warning):[\s^]*$")
+
+
+def error_block(log):
+    """Lines of the first mwcc/mwld `### ...` block that reports an Error (warning blocks, which
+    come first in a big rebuild, are skipped), or None."""
+    lines = log.splitlines()
+    i = 0
+    while i < len(lines):
+        if not lines[i].startswith("###"):
+            i += 1
+            continue
+        j = i + 1
+        while j < len(lines) and lines[j].startswith("#") and not lines[j].startswith("###"):
+            j += 1
+        block = lines[i:j]
+        if any(re.match(r"#\s+Error:", l) for l in block) or re.search(r"\bError:", block[0]):
+            return block
+        i = j
+    return None
+
+
 def compiler_error(log):
-    """`file:line message` from an mwcc error block, else the first failing ninja target."""
-    m = re.search(r"#\s+File:\s*(\S+).*?#\s+(\d+):.*?#\s+Error:[^\n]*\n#\s*(.+?)\s*$", log, re.S | re.M)
+    """`file:line message` from the mwcc block that holds the Error, else the first failing ninja
+    target. `In:` (the header the error is in) wins over `File:`/`From:` (the unit being compiled)."""
+    block = error_block(log)
+    if block:
+        text = "\n".join(block)
+        f = re.search(r"^#\s+In:\s*(\S+)", text, re.M) or re.search(r"^#\s+File:\s*(\S+)", text, re.M)
+        at = next((k for k, l in enumerate(block) if re.match(r"#\s+Error:", l)), 0)
+        num = next((m.group(1) for l in reversed(block[:at]) for m in [re.match(r"#\s+(\d+):", l)] if m), None)
+        msg = []
+        for l in block[at + 1:]:
+            if BLOCK_END.match(l) or re.match(r"#\s+(?:Error|Warning):|#\s+\d+:|# -{5,}", l):
+                break
+            msg.append(l.lstrip("#").strip())
+        msg = " ".join(x for x in msg if x)
+        if not msg and re.search(r"\bError:", block[0]):  # linker: `### mwldeppc.exe Linker Error:` followed by the message
+            msg = " ".join(l.lstrip("#").strip() for l in block[1:4])
+        where = (f.group(1).replace(chr(92), "/") if f else "") + (f":{num}" if f and num else "")
+        if msg:
+            return f"{where} {msg}".strip()
+    m = next((l for l in log.splitlines() if re.search(r"error:|Error:", l) and not CARET_ONLY.match(l)), None)
     if m:
-        return f"{m.group(1).replace(chr(92), '/')}:{m.group(2)} {m.group(3).strip()}"
-    m = re.search(r"^.*(?:error:|Error:).*$", log, re.M)
-    if m:
-        return m.group(0).strip()
+        return m.strip()
     m = re.search(r"FAILED: (?:\[code=\d+\] )?(\S+)", log)
     return f"FAILED {m.group(1)}" if m else common.first_error(log, 1).strip()
 
 
-def _strikes(out_dir, fn, kind, n, counted):
+def _hist(out_dir, fn):
+    return os.path.join(out_dir, re.sub(r"[^\w.-]", "_", fn) + ".hist")
+
+
+def _strikes(out_dir, fn, kind, n, counted, owner=None):
     """A strike is a registers/schedule verdict that did not beat the best line count so far;
-    beating it resets the count."""
-    path = os.path.join(out_dir, re.sub(r"[^\w.-]", "_", fn) + ".hist")
+    beating it resets the count. History written under another claim (`owner`) is ignored, so
+    the next owner of a unit starts at 0."""
+    path = _hist(out_dir, fn)
     prev = common.read_json(path)
+    if prev and prev.get("owner") != owner:
+        prev = None
     if not counted:
         return prev["strikes"] if prev else 0
     if kind in STRIKE_KINDS and prev and prev["kind"] in STRIKE_KINDS:
@@ -128,24 +195,123 @@ def _strikes(out_dir, fn, kind, n, counted):
         cur = {"kind": kind, "best": min(n, prev["best"]), "strikes": prev["strikes"] + 1 if n >= prev["best"] else 0}
     else:
         cur = {"kind": kind, "best": n, "strikes": 0}
+    cur["owner"] = owner
     common.write_json(path, cur)
     return cur["strikes"]
 
 
-def run(cfg, state, fn, root, skip_build=False):
-    out_dir = os.path.join(state, "check")
-    os.makedirs(out_dir, exist_ok=True)
-    detail = os.path.join(out_dir, re.sub(r"[^\w.-]", "_", fn) + ".txt")
+SOURCE_DIRS = ("src", "include")
+SOURCE_EXT = (".c", ".h", ".cpp", ".hpp", ".inc", ".s")
+
+
+def _build_marker(root):
+    return os.path.join(root, "build", ".dh-last-build.json")
+
+
+def record_build(root, ok):
+    """Remember, in this worktree only, how the last `dh check` build ended."""
+    os.makedirs(os.path.join(root, "build"), exist_ok=True)
+    common.write_json(_build_marker(root), {"ok": bool(ok), "time": time.time()})
+
+
+def stale_reason(cfg, root):
+    """Why the last build cannot answer for the current sources, or None. Used by --skip-build,
+    which would otherwise diff the object of an older source and report a match that is not one."""
+    info = common.read_json(_build_marker(root))
+    try:
+        built = os.path.getmtime(os.path.join(root, cfg["report_path"]))
+    except OSError:
+        built = 0
+    if info and not info["ok"] and built <= info["time"]:  # a later successful ninja run clears it
+        return "last build failed: fix it and run dh check without --skip-build"
+    ref = max(built, info["time"] if info and info["ok"] else 0)
+    if not ref:
+        return None
+    for top in SOURCE_DIRS:
+        for d, _, files in os.walk(os.path.join(root, top)):
+            for name in files:
+                p = os.path.join(d, name)
+                try:
+                    if name.endswith(SOURCE_EXT) and os.path.getmtime(p) > ref:
+                        return f"{os.path.relpath(p, root)} changed after the last build: run dh check without --skip-build"
+                except OSError:
+                    pass
+    return None
+
+
+def _env(root):
     env = dict(os.environ)
     env["PATH"] = os.pathsep.join([os.path.join(root, ".venv", "bin"), os.path.join(root, "build", "tools"),
                                    env.get("PATH", "")])
-    if not skip_build:
-        p = common.run(cfg["build_cmd"], cwd=root, check=False)
-        log = p.stdout or ""
-        if p.returncode != 0:
-            with open(detail, "w") as f:
-                f.write(log)
-            return {"function": fn, "result": "build-error", "error": compiler_error(log)[:240], "detail": detail}
+    return env
+
+
+def _build(cfg, root, detail):
+    """Run the build; on failure write the log (error block first) and return the verdict."""
+    p = common.run(cfg["build_cmd"], cwd=root, check=False)
+    log = p.stdout or ""
+    record_build(root, p.returncode == 0)
+    if p.returncode == 0:
+        return None
+    block = error_block(log)
+    with open(detail, "w") as f:
+        if block:
+            f.write("\n".join(block) + "\n\n# full build log\n")
+        f.write(log)
+    return {"result": "build-error", "error": compiler_error(log)[:240], "detail": detail}
+
+
+def run_unit(cfg, state, unit, root, baseline, skip_build=False):
+    """Every function of `unit` in this worktree's build against `baseline` (the verified
+    integration report): which matched functions were lost, which were gained."""
+    out_dir = os.path.join(state, "check")
+    os.makedirs(out_dir, exist_ok=True)
+    detail = os.path.join(out_dir, "unit-" + common.slug(unit) + ".txt")
+    if skip_build:
+        why = stale_reason(cfg, root)
+        if why:
+            return {"unit": unit, "result": "stale", "why": why}
+    else:
+        bad = _build(cfg, root, detail)
+        if bad:
+            return dict({"unit": unit}, **bad)
+
+    def pct(report):
+        u = next((x for x in (report or {}).get("units", []) if x["name"] == unit), None)
+        return None if u is None else {f["name"]: f.get("fuzzy_match_percent", 0) for f in u.get("functions", [])}
+
+    mine = pct(common.read_json(os.path.join(root, cfg["report_path"])))
+    if mine is None:
+        return {"unit": unit, "result": "error", "error": f"unit missing from {cfg['report_path']}"}
+    base = pct(baseline) or {}
+    matched = sorted(n for n, v in mine.items() if v >= 100)
+    lost = sorted(n for n, v in base.items() if v >= 100 and mine.get(n, 0) < 100)
+    gained = sorted(n for n in matched if base.get(n, 0) < 100)
+    with open(detail, "w") as f:
+        f.write("".join(f"lost {n} {mine.get(n, 0):.1f}\n" for n in lost))
+        f.write("".join(f"gained {n}\n" for n in gained))
+        f.write("".join(f"{'matched' if v >= 100 else 'open'} {n} {v:.1f}\n" for n, v in sorted(mine.items())))
+
+    def names(xs):
+        return (",".join(xs[:12]) + (f",+{len(xs) - 12}" if len(xs) > 12 else "")) or None
+
+    return {"unit": unit, "result": "lost" if lost else "ok", "matched": len(matched), "total": len(mine),
+            "lost": names(lost), "gained": names(gained), "detail": detail}
+
+
+def run(cfg, state, fn, root, skip_build=False, owner=None, count=True):
+    out_dir = os.path.join(state, "check")
+    os.makedirs(out_dir, exist_ok=True)
+    detail = os.path.join(out_dir, re.sub(r"[^\w.-]", "_", fn) + ".txt")
+    env = _env(root)
+    if skip_build:
+        why = stale_reason(cfg, root)
+        if why:
+            return {"function": fn, "result": "stale", "why": why}
+    else:
+        bad = _build(cfg, root, detail)
+        if bad:
+            return dict({"function": fn}, **bad)
     p = common.run([sys.executable, "tools/feedback_diff.py", fn, "--skip-build"], cwd=root, check=False, env=env)
     text = p.stdout or ""
     result, n, kind = classify(text)
@@ -165,10 +331,10 @@ def run(cfg, state, fn, root, skip_build=False):
         return {"function": fn, "result": "error", "error": text.strip().splitlines()[-1][:200] if text.strip() else "no output",
                 "detail": detail}
     if result == "match":
-        hist = os.path.join(out_dir, re.sub(r"[^\w.-]", "_", fn) + ".hist")
+        hist = _hist(out_dir, fn)
         if os.path.exists(hist):
             os.remove(hist)
         return {"function": fn, "result": "match", "detail": detail}
-    strikes = _strikes(out_dir, fn, kind, n, counted=not skip_build)
+    strikes = _strikes(out_dir, fn, kind, n, counted=count and not skip_build, owner=owner)
     return {"function": fn, "result": "diff", "lines": n, "kind": kind, "strikes": strikes,
             "advice": "near-miss" if strikes >= STRIKE_LIMIT else None, "detail": detail}
