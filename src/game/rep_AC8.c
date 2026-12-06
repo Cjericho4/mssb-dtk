@@ -12451,8 +12451,6 @@ void fn_3_26664(s32 fielder) {
 }
 
 // .text:0x000261E8 size:0x47C mapped:0x8066527C
-// 99.84%: in the _25C branch the target loads _12C before _148, and the _164 quotient
-// takes f1 where this takes f0.
 void fn_3_261E8(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     struct _VecXYZ pos;
@@ -12466,7 +12464,11 @@ void fn_3_261E8(s32 fielder) {
             n = f->_25C;
             f->_228 = (f->_128 - f->_000) / n;
             f->_230 = (f->_130 - f->_008) / n;
-            dy = (f->_12C - f->_148) / n;
+            // Written as three statements so _12C is loaded before _148; as one
+            // expression _148 comes first. The same holds for _138 below.
+            dy = f->_12C;
+            dy -= f->_148;
+            dy /= n;
             f->_148 += dy;
             f->_25C--;
             if (f->_25C == 0) {
@@ -12476,7 +12478,9 @@ void fn_3_261E8(s32 fielder) {
             n = frames;
             f->_228 = (f->_134 - f->_000) / n;
             f->_230 = (f->_13C - f->_008) / n;
-            dy = (f->_138 - f->_148) / n;
+            dy = f->_138;
+            dy -= f->_148;
+            dy /= n;
             f->_164 = dy;
             f->_148 += dy;
         }
