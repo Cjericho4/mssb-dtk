@@ -408,13 +408,6 @@ static s16 lbl_3_bss_16C;
 static s16 lbl_3_bss_CC[4][20];
 static s16 lbl_3_bss_C8[2];
 
-// Unsigned gap between two angles. Through this helper the difference and its sign take the
-// target's registers in fn_3_34A40; fn_3_33088 and fn_3_33DD0 compare two gaps and match with
-// the first through it and the second written out.
-static inline s32 angleGap(s32 a, s32 b) {
-    return __abs(a - b);
-}
-
 // Frames the fielder needs to run to (x, z); written out in fn_3_52560, inlined in fn_3_26A74
 static inline s32 framesToReach(UnkAC8Fielder* f, f32 x, f32 z) {
     f32 dist;
@@ -3748,8 +3741,7 @@ BOOL fn_3_4DB84(s32 fielder) {
     return FALSE;
 }
 
-// Sends the pitcher to the base he covers (_18C); at first and third the point's z is the bag's
-// less a third of his x distance to it (at most 5). Inlined in fn_3_4D20C.
+// Aims the pitcher at the base he covers (_18C), short of the bag at first and third; inlined in fn_3_4D20C
 static inline void aimPitcherAtBase(void) {
     f32 x;
     f32 z;
@@ -6148,8 +6140,7 @@ void fn_3_402A8(void) {
     fn_3_4A124();
 }
 
-// Unsigned gap between a fielder's angle (_182) and angle. fn_3_3FCF0 reads the angles again
-// through this after its inlined fn_3_5985C stores, as the target does.
+// Gap between a fielder's angle and angle; fn_3_3FCF0 reads _182 again through this
 static inline s32 fielderAngleGap(s32 fielder, s32 angle) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
 
@@ -8961,9 +8952,11 @@ void fn_3_34A40(s32 fielder) {
             fn_3_52F4C(fielder, x, z);
             if (f->_074 < 20.0f && dist < 5.0f) {
                 if (lbl_3_bss_170[0] >= 0) {
-                    if (angleGap(lbl_3_bss_170[0],
-                                 radToShortAngle(atan2(g_Ball.AtBat_Contact_BallPos.z - f->_008,
-                                                       g_Ball.AtBat_Contact_BallPos.x - f->_000))) > 0x80) {
+                    s32 gap = __abs(lbl_3_bss_170[0] -
+                                    radToShortAngle(atan2(g_Ball.AtBat_Contact_BallPos.z - f->_008,
+                                                          g_Ball.AtBat_Contact_BallPos.x - f->_000)));
+
+                    if (gap > 0x80) {
                         f->_1D6 = 8;
                     }
                 } else {
@@ -9218,12 +9211,17 @@ void fn_3_33DD0(s32* primary, s32* secondary) {
                 *secondary = 7;
             }
         }
-    } else if (angleGap(angle, center->_182) < __abs(angle - f->_182) + 0x40) {
-        *primary = 7;
-        *secondary = side;
     } else {
-        *primary = side;
-        *secondary = 7;
+        s32 centerGap = __abs(angle - center->_182);
+        s32 sideGap = __abs(angle - f->_182) + 0x40;
+
+        if (centerGap < sideGap) {
+            *primary = 7;
+            *secondary = side;
+        } else {
+            *primary = side;
+            *secondary = 7;
+        }
     }
 }
 
@@ -9398,10 +9396,15 @@ void fn_3_33088(void) {
         g_FieldingLogic._0B2 = 7;
     } else if (f->_1DD == 1) {
         g_FieldingLogic._0B2 = side;
-    } else if (angleGap(angle, center->_182) < __abs(angle - f->_182) + 0x60) {
-        g_FieldingLogic._0B2 = 7;
     } else {
-        g_FieldingLogic._0B2 = side;
+        s32 centerGap = __abs(angle - center->_182);
+        s32 sideGap = __abs(angle - f->_182) + 0x60;
+
+        if (centerGap < sideGap) {
+            g_FieldingLogic._0B2 = 7;
+        } else {
+            g_FieldingLogic._0B2 = side;
+        }
     }
 }
 
@@ -9805,8 +9808,7 @@ void fn_3_313B0(void) {
     }
 }
 
-// fn_3_52F4C on a fielder pointer, for fn_3_30D74's first loop. Unlike fn_3_52F4C, the copy
-// the target has there leaves _1D9 alone when the fielder is already at (x, z).
+// fn_3_52F4C on a fielder pointer, except that _1D9 is set only when the fielder has to move
 static inline void aimFielderAt(UnkAC8Fielder* f, f32 x, f32 z) {
     f32 dx;
     f32 dz;
@@ -9818,44 +9820,48 @@ static inline void aimFielderAt(UnkAC8Fielder* f, f32 x, f32 z) {
     if (dx == 0.0f && dz == 0.0f) {
         f->_050 = 0.0f;
         f->_068 = 0.0f;
-        return;
+    } else {
+        f->_064 = atan2(dz, dx);
+        f->_068 = dolsqrtf2(dx * dx + dz * dz);
+        f->_1D9 = 1;
     }
-    f->_064 = atan2(dz, dx);
-    f->_068 = dolsqrtf2(dx * dx + dz * dz);
-    f->_1D9 = 1;
+}
+
+// Aims fielders 2 to 8 at their fn_3_58F58 positions, or where they stand if within 0.1 of
+// them. Inlined in fn_3_30D74.
+static inline void aimFieldersAtPositions(void) {
+    s32 i;
+    f32 x;
+    f32 z;
+
+    for (i = 2; i < 9; i++) {
+        UnkAC8Fielder* f = &g_Fielders[i];
+        f32 dx;
+        f32 dz;
+        f32 dx2;
+        f32 dz2;
+
+        fn_3_58F58(i, &x, &z);
+        dx = f->_000 - x;
+        dz = f->_008 - z;
+        dx2 = dx * dx;
+        dz2 = dz * dz;
+        if (dolsqrtf2(dx2 + dz2) < 0.1f) {
+            x = f->_000;
+            z = f->_008;
+        }
+        aimFielderAt(f, x, z);
+    }
 }
 
 // .text:0x00030D74 size:0x63C mapped:0x8066FE08
 void fn_3_30D74(void) {
-    s32 j;
-    UnkAC8Fielder* g;
-    UnkAC8Fielder* f;
     s32 i;
-    f32 z;
-    f32 x;
 
     if (lbl_3_common_bss_34C90._1D5 == 0) {
-        // Both loops walk a fielder pointer from g_Fielders[2]: the first takes a copy of the
-        // second's, and each loop has its own counter.
-        f = &g_Fielders[2];
-        for (j = 2, g = f; j < 9; j++, g++) {
-            f32 dx;
-            f32 dz;
-            f32 dx2;
-            f32 dz2;
-
-            fn_3_58F58(j, &x, &z);
-            dx = g->_000 - x;
-            dz = g->_008 - z;
-            dx2 = dx * dx;
-            dz2 = dz * dz;
-            if (dolsqrtf2(dx2 + dz2) < 0.1f) {
-                x = g->_000;
-                z = g->_008;
-            }
-            aimFielderAt(g, x, z);
-        }
-        for (i = 2; i < 9; i++, f++) {
+        aimFieldersAtPositions();
+        for (i = 2; i < 9; i++) {
+            UnkAC8Fielder* f = &g_Fielders[i];
             BOOL moving = FALSE;
 
             if (f->_068 > 0.2f) {
@@ -12518,10 +12524,8 @@ void fn_3_261E8(s32 fielder) {
             n = f->_25C;
             f->_228 = (f->_128 - f->_000) / n;
             f->_230 = (f->_130 - f->_008) / n;
-            // Written as three statements so _12C is loaded before _148; as one
-            // expression _148 comes first. The same holds for _138 below.
-            dy = f->_12C;
-            dy -= f->_148;
+            // Divided in a second statement, here and below: one expression loads _148 first
+            dy = f->_12C - f->_148;
             dy /= n;
             f->_148 += dy;
             f->_25C--;
@@ -12532,8 +12536,7 @@ void fn_3_261E8(s32 fielder) {
             n = frames;
             f->_228 = (f->_134 - f->_000) / n;
             f->_230 = (f->_13C - f->_008) / n;
-            dy = f->_138;
-            dy -= f->_148;
+            dy = f->_138 - f->_148;
             dy /= n;
             f->_164 = dy;
             f->_148 += dy;
