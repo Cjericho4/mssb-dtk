@@ -9209,12 +9209,13 @@ void fn_3_33D9C(void) {
 }
 
 // .text:0x000334EC size:0x8B0 mapped:0x80672580
-// 99.84%: registers only; in the near-mound branch the target keeps the zero stored to _0B0
-// in r5 and g_FieldingLogic in r4, this one step higher. Declaration batches did not move them.
 void fn_3_334EC(s32 arg0) {
     s32 best;
     s32 i;
     s32 margin;
+    s16 left;
+    s16 right;
+    s32 gap;
     s16 prev;
     f32 dx;
     f32 dz;
@@ -9269,7 +9270,10 @@ void fn_3_334EC(s32 arg0) {
         }
         if (g_Ball.Hit_HorizontalAngle >= 0x3A8 - margin && g_Ball.Hit_HorizontalAngle < margin + 0x458 && arg0 == 0) {
             g_FieldingLogic._0B0 = 0;
-            if (g_Ball.Hit_HorizontalAngle < g_Fielders[3]._182 + (g_Fielders[5]._182 - g_Fielders[3]._182) / 2) {
+            left = g_Fielders[3]._182;
+            right = g_Fielders[5]._182;
+            gap = right - left;
+            if (g_Ball.Hit_HorizontalAngle < left + gap / 2) {
                 g_FieldingLogic._0B2 = 3;
             } else {
                 g_FieldingLogic._0B2 = 5;
@@ -9290,14 +9294,19 @@ void fn_3_334EC(s32 arg0) {
             fn_3_5985C(3, 22);
         } else if (g_Ball.Hit_HorizontalAngle < g_Fielders[3]._182 + (g_Fielders[5]._182 - g_Fielders[3]._182) / 2) {
             g_FieldingLogic._0B0 = 3;
-        } else if (g_Ball.Hit_HorizontalAngle < g_Fielders[5]._182 + (g_Fielders[4]._182 - g_Fielders[5]._182) * 3 / 5) {
-            g_FieldingLogic._0B0 = 5;
-        } else if (g_Ball.Hit_HorizontalAngle < g_Fielders[4]._182 - (g_Fielders[4]._182 - g_Fielders[5]._182) / 5) {
-            g_FieldingLogic._0B0 = 4;
-            g_FieldingLogic._0B2 = 5;
-            fn_3_5985C(5, 22);
         } else {
-            g_FieldingLogic._0B0 = 4;
+            left = g_Fielders[5]._182;
+            right = g_Fielders[4]._182;
+            gap = right - left;
+            if (g_Ball.Hit_HorizontalAngle < left + gap * 3 / 5) {
+                g_FieldingLogic._0B0 = 5;
+            } else if (g_Ball.Hit_HorizontalAngle < right - gap / 5) {
+                g_FieldingLogic._0B0 = 4;
+                g_FieldingLogic._0B2 = 5;
+                fn_3_5985C(5, 22);
+            } else {
+                g_FieldingLogic._0B0 = 4;
+            }
         }
     }
     fn_3_5985C(g_FieldingLogic._0B0, 21);
