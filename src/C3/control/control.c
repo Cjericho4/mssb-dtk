@@ -354,7 +354,7 @@ void CTRLBuildMatrix_Flip(Control *control, Mtx m, u32 r5) {
         return;
     }
 
-    PSMTX44Identity(f);
+    PSMTXIdentity(f);
 
     if (r5 & 1)
     {

@@ -1085,8 +1085,8 @@ static inline void staC2SetBallPos(f32 x, f32 y, f32 z) {
     g_Ball.AtBat_Contact_BallPos.z = z;
 }
 
-// Carries the caught ball around the object (unkBC degrees per frame, direction `dir`); once it has turned 220 degrees'
-// worth and passes the release heading (unkCC degrees) the ball is flung along that heading at its orbital speed.
+// Carries the caught ball around the object (unkBC degrees per frame, direction `dir`); once it has turned a full
+// 360 degrees and passes the release heading (unkCC degrees) the ball is flung along that heading at its orbital speed.
 void fn_3_D0534(StaC2RangeObj* obj) {
     Mtx m;
     VecXYZ ballPos;
@@ -1107,7 +1107,7 @@ void fn_3_D0534(StaC2RangeObj* obj) {
     start = rel;
     PSMTXRotRad(m, 'Y', 0.017453292f * (obj->dir * obj->unkBC));
     PSMTXMultVec(m, &rel, &rel);
-    if (lbl_3_bss_A030 / 220.0f >= 1.0f) {
+    if (lbl_3_bss_A030 / 360.0f >= 1.0f) {
         startTangent.y = tangent.y = 0.0f;
         if (obj->dir > 0) {
             startTangent.x = start.z;
