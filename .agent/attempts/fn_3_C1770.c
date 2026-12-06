@@ -1,6 +1,7 @@
 /*
  * fn_3_C1770 (src/game/rep_1F58.c) NONMATCHING - not attempted beyond one check.
- * Hits the known-unfixable "same-file static data off one base register" pattern
+ * Hits the "same-file static data off one base register" pattern (NOT unfixable: MWCC data
+ * pooling of file statics, decomp_knowledge.md section 1 "Pooled file statics"; needs the data in the unit)
  * (same as fn_3_C11CC): target keeps &lbl_3_data_17248 in r31 and reaches the slot
  * table (17260) as r31+0x18, plus r31+0x64 / r31+0xA4 (later .data objects in the
  * same TU). With extern symbols MWCC re-materialises lis/addi per object.
