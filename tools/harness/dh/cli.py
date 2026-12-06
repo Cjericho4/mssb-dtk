@@ -11,7 +11,7 @@ import os
 import re
 import sys
 
-from . import check, claims, common, gate, packet, trial, units, worker
+from . import asmview, check, claims, common, gate, packet, trial, units, worker
 
 E = common.emit
 
@@ -271,6 +271,11 @@ def cmd_try(a):
     return {"match": 0, "diff": 5, "build-error": 6}.get(r["result"], 1)
 
 
+def cmd_asm(a):
+    cfg, state = _ctx()
+    E("asm", **asmview.run(state, common.repo_root(), a.function))
+
+
 # ---------- gate ----------
 def cmd_gate(a):
     cfg, state = _ctx()
@@ -469,6 +474,8 @@ def main(argv=None):
                    help="do not count this verdict as a strike (scripted candidate/permutation searches)")
     s.add_argument("--unit", nargs="?", const="", metavar="UNIT",
                    help="check every function of the unit against verified integration: lost= and gained=")
+    s = add("asm", cmd_asm, "target asm of one function, one basic block per line, jump-table cases marked")
+    s.add_argument("function")
     s = add("try", cmd_try, "rank candidate definitions of one function in place (no ninja, no strikes)")
     s.add_argument("function")
     s.add_argument("candidates", help="file of definitions separated by ==== lines, a directory of .c files, "

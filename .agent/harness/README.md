@@ -24,7 +24,17 @@ from the list. `--all` also lists matched functions.
 A `research` packet contains evidence gathered at its snapshot commit. If
 `packet_freshness=different-commit`, verify the relevant instructions and types in your checkout.
 The same holds for a recorded attempt (`.agent/attempts/`): it compiled at its snapshot, and types
-or prototypes it uses may have changed since, so expect to repair includes and declarations first.
+or prototypes it uses may have changed since. `dh try FUNCTION .agent/attempts/<file>.c` answers in a
+second whether it still builds (`result=build-error error=...`) and how far off it is.
+
+`hint=pooled-statics` on a `start` or `units funcs` line (and in the unit packet) means the target
+offsets a `.bss`/`.data` base register into a second pointer (`addi r4, r31, 0x23c; stfs f0,
+4(r4)`): MWCC data pooling of file statics, which matches with real `static` definitions under
+`#pragma pool_data on` (`decomp_knowledge.md` section 1), not an unfixable struct fold.
+
+`dh asm FUNCTION` writes the target assembly one basic block per line, with `case N:` at every
+jump-table target and a `pooled:` note on pooled-statics offsets. In a fresh worktree it runs the
+split step first, so it also works before the first `dh check`.
 A `unit-report` packet lists current functions, module addresses and scores for one unit.
 Search for the name printed on your function row. The fallback uses the worker's build report
 when available and the verified integration report otherwise.

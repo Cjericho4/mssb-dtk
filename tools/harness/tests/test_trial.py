@@ -92,5 +92,26 @@ class TestTrial(unittest.TestCase):
             trial.ninja_command(self.tmp, "build/GYQE01/src/game/y.o")
 
 
+class TestPutStub(unittest.TestCase):
+    """tools/put_stub.py replaces typed stubs too (issue 20261204T235445)."""
+
+    def test_typed_and_void_stubs(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "put_stub", os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "tools", "put_stub.py"))
+        ps = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ps)
+        src = "void fn_a(void) {\n    return;\n}\n\ns32 fn_b(Obj* obj, s32 i) {\n    return 0;\n}\n\nvoid fn_c(s32 x) {}\n"
+        out = ps.replace_stub(src, "fn_b", "s32 fn_b(Obj* obj, s32 i) {\n    return obj->v[i];\n}\n")
+        self.assertIn("return obj->v[i];", out)
+        self.assertIn("void fn_a(void) {\n    return;\n}", out)
+        out = ps.replace_stub(out, "fn_c", "void fn_c(s32 x) {\n    g = x;\n}")
+        self.assertIn("g = x;", out)
+        with self.assertRaises(SystemExit):
+            ps.replace_stub(out, "fn_c", "x")  # no longer a stub
+        self.assertEqual(ps.replace_proto("void fn_b(void);\n", "fn_b", "s32 fn_b(Obj* obj, s32 i);"),
+                         "s32 fn_b(Obj* obj, s32 i);\n")
+
+
 if __name__ == "__main__":
     unittest.main()
