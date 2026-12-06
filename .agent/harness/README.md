@@ -55,7 +55,11 @@ stores fallback packets under `pickup-packets/` in that directory.
    file the error is in, which after a header edit may be a header or another unit.
    `kind` is `registers` (same instructions, other registers), `schedule` (same instructions, other
    order, or the same opcodes with one moved and an address folded into another instruction),
-   `labels` (only pool-label names differ: a data split is missing) or `instructions`.
+   `labels` (only pool-label names differ: a data split is missing), `instructions`, or, when every
+   instruction matches, `constants` (a load reads another value: a wrong float literal) or `symbols`
+   (a call or global points at another address). objdiff's report does not compare what
+   relocations point at, so `dh check`, `dh check --unit` and the gate run their own check
+   (`tools/harness/dh/consts.py`) and never count such a function as matched.
    A strike is a registers/schedule verdict that did not beat your best line count; at 3 the line
    says `advice=near-miss`: record it in your notes and move on. Strikes belong to your claim: a
    unit you take over starts at 0. `check` also keeps your claim alive.

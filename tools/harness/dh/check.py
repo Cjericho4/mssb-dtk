@@ -9,6 +9,8 @@ The matching loop is where agent tokens go (build + diff dozens of times a sessi
                 offset(base) (an address folded into another instruction)
   instructions  anything else
   labels        only pool-label names differ (lbl_3_rodata_X vs @123): usually a data split is missing
+  constants     the instructions match but a load reads another value (a wrong float literal)
+  symbols       the instructions match but a call or global points at another address
 
 and `strikes=N`: register/schedule verdicts in a row that did not reduce the line count. At 3 the
 line says `advice=near-miss` (record it, move on, or hand it to the permuter). Strikes belong to
@@ -26,7 +28,7 @@ import re
 import sys
 import time
 
-from . import common
+from . import common, consts
 
 REG = re.compile(r"^[rf]\d+$")
 REG_TOK = re.compile(r"\b[rf]\d+\b")
@@ -283,15 +285,22 @@ def run_unit(cfg, state, unit, root, baseline, skip_build=False):
         u = next((x for x in (report or {}).get("units", []) if x["name"] == unit), None)
         return None if u is None else {f["name"]: f.get("fuzzy_match_percent", 0) for f in u.get("functions", [])}
 
-    mine = pct(common.read_json(os.path.join(root, cfg["report_path"])))
+    report = common.read_json(os.path.join(root, cfg["report_path"]))
+    mine = pct(report)
     if mine is None:
         return {"unit": unit, "result": "error", "error": f"unit missing from {cfg['report_path']}"}
+    # objdiff's report ignores where relocations point: a wrong constant or callee is not a match
+    wrong = consts.Project(root).unit_diffs(unit, [n for n, v in mine.items() if v >= 100]) \
+        if os.path.exists(os.path.join(root, "objdiff.json")) else {}
+    for n in wrong:
+        mine[n] = 99.99
     base = pct(baseline) or {}
     matched = sorted(n for n, v in mine.items() if v >= 100)
     lost = sorted(n for n, v in base.items() if v >= 100 and mine.get(n, 0) < 100)
     gained = sorted(n for n in matched if base.get(n, 0) < 100)
     with open(detail, "w") as f:
         f.write("".join(f"lost {n} {mine.get(n, 0):.1f}\n" for n in lost))
+        f.write("".join(f"relocation {n}\n{consts.format_diffs(d)}" for n, d in sorted(wrong.items())))
         f.write("".join(f"gained {n}\n" for n in gained))
         f.write("".join(f"{'matched' if v >= 100 else 'open'} {n} {v:.1f}\n" for n, v in sorted(mine.items())))
 
@@ -334,6 +343,17 @@ def run(cfg, state, fn, root, skip_build=False, owner=None, count=True):
         return {"function": fn, "result": "error", "error": text.strip().splitlines()[-1][:200] if text.strip() else "no output",
                 "detail": detail}
     if result == "match":
+        # the instructions match; objdiff does not compare what their relocations point at
+        report = common.read_json(os.path.join(root, cfg["report_path"])) or {}
+        wrong = consts.check_one(root, report, fn) if os.path.exists(os.path.join(root, "objdiff.json")) else []
+        if wrong:
+            kind = "constants" if all(k == "constant" for _, k, _, _ in wrong) else "symbols"
+            with open(detail, "w") as f:
+                f.write(f"# {len(wrong)} relocations point at other data, target | yours\n")
+                f.write(consts.format_diffs(wrong) + "\n" + text)
+            strikes = _strikes(out_dir, fn, kind, len(wrong), counted=count and not skip_build, owner=owner)
+            return {"function": fn, "result": "diff", "lines": len(wrong), "kind": kind, "strikes": strikes,
+                    "detail": detail}
         hist = _hist(out_dir, fn)
         if os.path.exists(hist):
             os.remove(hist)

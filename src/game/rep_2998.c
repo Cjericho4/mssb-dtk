@@ -493,7 +493,7 @@ void fn_3_E3914(CastleRotObj* obj) {
 
     if (obj->unkC7 == 0 && g_Ball.AtBat_ContactResult < 2 && !(g_Ball.AtBat_Contact_BallPos.y > 11.0)) {
         center = obj->pos;
-        center.y += 1.4;
+        center.y += 1.4000000000000001;
         PSVECSubtract((Vec*)&g_Ball.AtBat_Contact_BallPos, (Vec*)&center, &diff);
         diff.y = 0.0f;
         if (PSVECMag(&diff) <= 12.5 &&

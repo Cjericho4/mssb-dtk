@@ -10,7 +10,7 @@ import json
 import os
 import re
 
-from . import common
+from . import common, consts
 
 # writable by any claimed worker: per-unit notes are checked separately (own unit only)
 FREE_GLOBS = [
@@ -96,15 +96,18 @@ def from_report(report_path):
     return units
 
 
-def matched_keys(report_path):
-    """Matched functions keyed by (module, virtual address) so renames and unit moves are not losses."""
+def matched_keys(report_path, root=None):
+    """Matched functions keyed by (module, virtual address) so renames and unit moves are not losses.
+    With the checkout `root`, a function whose relocations point at another constant or symbol
+    (dh/consts.py; objdiff's report does not compare them) is not matched."""
     with open(report_path) as f:
         r = json.load(f)
+    bad = consts.false_matches(root, r) if root else set()
     out = {}
     for u in r.get("units", []):
         mod = u.get("metadata", {}).get("module_name")
         for f in u.get("functions", []):
-            if f.get("fuzzy_match_percent", 0) == 100.0:
+            if f.get("fuzzy_match_percent", 0) == 100.0 and (u["name"], f.get("name")) not in bad:
                 va = f.get("metadata", {}).get("virtual_address") or f.get("address")
                 out[f"{mod}:{va}"] = f.get("name")
     return out
