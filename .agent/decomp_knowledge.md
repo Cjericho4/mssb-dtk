@@ -264,15 +264,46 @@ Compiler-generated constants must be written as literals (`100.0f`, `0.0f`, or `
 *   **`fabs` into a named f64 temp** (`ay = __fabs(pos->y); v.y = v.y - ay;`) changes freg order vs inline `__fabs` (fn_3_1559E4).
 *   **`slwi rI,e,3; lfsx; addi rI,rI,4; lfsx`**: `f32 tbl[..][2]` indexed `[e][0]/[e][1]`; a `{x,z}` struct gives `add`+`lfs 0x4` (fn_3_EF55C).
 
+### Pooled file statics (`#pragma pool_data`): read before calling anything "unfixable"
+
+*Shape*: the unit's first `.bss` (or `.data`) symbol is loaded into a saved register and other objects are
+reached as `off(rBase)` for scalars and `addi rN, rBase, off` + `k(rN)` for arrays (fable-1, fable-2, 2026-12-05).
+An overlay struct with `T* bss = &lbl;` folds `addi`+`lwz k` into one `lwz off+k(rBase)` whatever the casts; real
+statics under pooling give the target exactly.
+
+1. Survey every `addi rN, rBase, off` and `off(rBase)` in the unit asm: each distinct offset is its own static
+   (rep_18E8 0x1838 was two `s32[4]`, not one `s32[8]`). Write them as `static` definitions at the top of the unit.
+2. Put `#pragma pool_data on` before the pooled functions and `#pragma pool_data reset` after them (FAKEMATCH note).
+   Functions touching one or two statics address the symbol directly with or without the pragma; three or more
+   get the `...bss.0` base. `dh check` accepts `...bss.0` against `lbl_3_bss_X`.
+3. Layout: MWCC places pooled statics in the order the file's first pooled function uses them, the rest in reverse
+   declaration order (GC 1.3.2 to 3.0a3 agree; `-pool on` behaves like the pragma). Until that first function is
+   matched, an emitted `static void bssLayoutAnchor(void)` that stores to each static in `.bss` order, under the
+   pragma before the first pooled function, fixes the offsets. It is an extra function: FAKEMATCH, only in an
+   unlinked unit, and it must be deleted before the unit is linked (rep_18E8 has one).
+4. Floats: `pool_data` also pools float constants once a function uses three (the int-to-float conversion constant
+   counts), giving `lfs f0, off(rRodataBase)` where the target has `lis`/`lfs` pairs. Workaround: reference all but
+   two through `extern const f32 lbl_3_rodata_XXXX; /* 0.5f */` (FAKEMATCH; the unit's own .rodata then lacks
+   them, which matters when it is linked). It does not work for a pooled function that inlines `dolsqrtf2`
+   (static const doubles plus conversion constants): rep_18E8 fn_3_A384C, A53DC, A4A10, A4F50, A5704, A5B4C and
+   the pooled functions of sta_c2 / sta_c5 are open on this. The original build must have pooled data but not
+   floats; open config question (issue "pool_data pools float constants").
+5. Passing `&bss->field` to a `static inline` works when the callee only dereferences offset 0; it fails when the
+   callee indexes past it (MWCC re-materialises the address) (fable-2, fn_3_F6C60 vs fn_3_D511C).
+
+Functions with this shape (from the target asm): rep_18E8 (the open ones above, fn_3_A009C, A46A0), sta_c2
+(fn_3_CCC24, CE954, D2A0C, D511C, D67CC), sta_c5 (fn_3_EE388, EE96C, EECF4, F1E2C, F2938, F31E0, F6FDC).
+`dh units funcs` prints `hint=pooled-statics` on them.
+
 ### Known Unfixable Patterns (don't spend attempts)
 *   **Unrolled g_Runners loops with regs off-by-one in allocation order** (fn_3_88C24, fn_3_8A618) and **`lis r3/r4` swap after PSVECScale** (fn_3_E4658, E4760, E48D0): no loop/inline/reorder form fixed them.
 *   **Dead double `b end; b end` after a 2-case switch dispatch** (`cmpwi 1; beq; bge; cmpwi 0; bge; b; b`): default/return/case-order/local tried. Before giving up, try the two later fixes for dead branches in dispatches: a case body that is `return;` (§6) and explicit adjacent empty `case N: break;` arms (§9). Seen in 22 unmatched fns incl. fn_3_21C90, fn_3_21DE4, fn_3_3904, fn_3_39858, fn_3_45394, fn_3_BD504, fn_3_E7B20, fn_3_EC014, fn_3_1133C4, fn_3_15FB84.
 *   **`lwzu` on a global counter** (`lis; lwzu r3,sym+0x8@l(r4); stw r3,0(r4)`): no struct/union/pointer form reproduces it; likely a separate static in the original (fn_3_16943C). A `sym+N@l` addend is the merged-symbol signature of §8: try splitting the symbol.
-*   **File-static bss block off one base with array members** (rep_18E8 lbl_3_bss_17F8..1900): overlay struct works for scalars (sta_c0 9F38) but array sub-bases get folded; real `static` defs don't help under `-pool off` (fn_3_A2B6C, fn_3_A2C9C; also fn_3_EECF4, fn_3_1048E0).
-*   **Same-file static data off one base register** (`addi r4,r31,0x4f44` from `&lbl_3_data_1C0A8`): extern symbols reload `lis`/`addi` per use (fn_3_1048E0). **Solved in the DOL:** define the data as initialized arrays in the same unit and give the unit a `.data` split; MWCC then addresses all of them off one anchor (`fn_8002204C` / `fn_80021CA4`, `character_modding_report.md` §6). Not yet tried for fn_3_1048E0 (game.rel, `-pool off`).
+*   ~~File-static bss block off one base with array members~~ **Solved (2026-12-05, fable-1): MWCC data pooling of file statics.** `addi rN, rBase, off; lwz k(rN)` (or `stfs f1, 0x23c(r30); stfs f0, 4(r4)` after `addi r4, r30, 0x23c`) off a `.bss`/`.data` base is not a struct fold: define each object as a real `static` in the unit and wrap the functions in `#pragma pool_data on` / `#pragma pool_data reset`. Recipe, layout rule and the float-pooling catch: "Pooled file statics" below. rep_18E8 matched 10 functions this way (fn_3_A2B6C, A2C9C, A295C, A2DDC, A2FD8, A31E8, A32B8, A25C4, A3374); `dh start` / `dh units funcs` print `hint=pooled-statics` for functions with this shape, and `dh asm` marks the instructions.
+*   **Same-file static data off one base register** (`addi r4,r31,0x4f44` from `&lbl_3_data_1C0A8`): extern symbols reload `lis`/`addi` per use (fn_3_1048E0). Same mechanism as the pooled `.bss` statics above (`#pragma pool_data on` with real initialised statics in the unit; needs the unit's `.data` split). **Solved in the DOL:** define the data as initialized arrays in the same unit and give the unit a `.data` split; MWCC then addresses all of them off one anchor (`fn_8002204C` / `fn_80021CA4`, `character_modding_report.md` §6). Not yet tried for fn_3_1048E0 (game.rel, `-pool off`).
 *   **Adjacent-constant compares merged into a range check** (`== 9 || == 10` -> `subi`/`cmplwi 1`) when the target keeps them separate: **solved (fn_3_B7C2C, fn_3_B7CDC)** with a negated `!=` chain, `if (!(t != 2 && t != 3 && ...)) return TRUE; return FALSE;`. That keeps one `cmplwi`/`beq` per value and the target's `bne L0; li 1; b end; L0: li 0` tail. The `== ||` form merges ranges, and a plain `if (t != ... &&) return FALSE;` swaps the tail blocks. Also worked once (fn_3_5C418): compare as unsigned, `(u32)x == 1 || (u32)x == 2`.
 *   **Field offset `0x34` folded into the index of an `lwzx`** instead of the base (rep_3310: fn_3_119EE0, fn_3_119E30, fn_3_11881C, fn_3_11897C, fn_3_1194AC). About 45 typed and untyped forms, even `(u32)` integer arithmetic, give either `addi r0,idx*0x90,0x34; lwzx base` or a folded `lwz 0x34`, never `addi r0,base,0x34; lwzx idx`. The list is in `.agent/easy_wins_notes.md`; don't retry.
-*   **Nested-struct field load folded** (`addi r3,r31,0x10; lwz r3,0xc(r3)` → `lwz 0x1c(r31)`) (fn_3_A32B8).
+*   ~~Nested-struct field load folded~~ (`addi r3,r31,0x10; lwz r3,0xc(r3)` → `lwz 0x1c(r31)`): **solved, fn_3_A32B8 matched**: it is pooled file statics (an array static at +0x10), not a nested struct. See the first entry.
 *   ~~Same callee with differing arg counts~~ **Solved (fn_3_90B14, fn_3_90C14):** the 3rd arg was never real. `fn_800216F8` takes `(u8 fileID, s32 (*cb)(void))`; with that prototype instead of `void fn_800216F8();` the `li r5,0` / `sth r5` sharing comes out. An unprototyped decl changes scheduling around the call: when a near-miss calls a K&R-declared function, give it the real prototype first.
 
 ### Unprototyped Calls (`fn_80034E20`)
@@ -707,9 +738,8 @@ Sources: `.agent/lessons/2026-12-04-fable-1.md`, `2026-12-04-fable-3.md`, `fable
   between both kinds of caller, pass the static's address as a parameter (`&lbl_3_bss_B702` from the wrapper,
   `&bss->field` from the multi-static caller).
 * It fails when `&bss->field` goes to an inlined function in sta_c2 (fn_3_D511C): MWCC propagates the address
-  and re-materialises `lis/addi`. `#pragma pool_data on` with real statics gives a base once three or more are
-  used, but also pools float constants, which the target does not. Open: issue "sta_c2: functions that address
-  .bss from one base".
+  and re-materialises `lis/addi`. Superseded by real statics under `#pragma pool_data on` (section 1, "Pooled
+  file statics"), which match except where the function also has three or more float constants.
 
 ### Float idioms
 
@@ -795,3 +825,91 @@ to the unit and compiled once): the same text scored 54 and 82 lines in two batc
 declaration orders scored alike while in place they differed (fable-3, fn_3_C1C18). Appended
 batches are still fine for one-off questions about instruction shape. `tools/brute.py` and
 `tools/try_function.py` run ninja per candidate and are superseded by `dh try`.
+
+## 18. Parallel run 2026-12-05 (fable-1 rep_18E8, fable-2 sta_c5, fable-3 rep_1FD8)
+
+Sources: `.agent/lessons/2026-12-05-fable-1.md`, `2026-12-05-fable-2-sta_c5.md`, `2026-12-05-fable-3-rep_1FD8.md`,
+`2026-12-05-fable-2-batch-and-constcheck-scripts.md` (its two scripts are superseded by `dh try` and the
+relocation check in `dh check`). Pooled file statics are in section 1. Only what earlier sections do not say.
+
+### Checking a match
+* **`dh check` now compares what relocations point at** (`kind=constants` / `kind=symbols`). Before 2026-12-05 a
+  wrong float literal or callee counted as matched (objdiff's report runs with `functionRelocDiffs=none`); the
+  audit found six such functions, all fixed.
+
+### Registers and declaration order
+* In directly written code the first declared local takes the highest saved register, GPRs and floats alike:
+  read the target's registers from high to low and declare in that order (fn_3_C5DDC).
+* Try the signedness of every integer local before structural changes: three rotating saved registers settled
+  when a colour local became `s32` (fn_3_C1C18); an `s8` index and `&tbl[idx]` swapped until the index was `s32`
+  assigned with a cast, `idx = (s8)fielderIdx;` (fn_3_F22FC).
+* Two float locals in the wrong pair: initialise them in declarations in the wanted order and build the second by
+  accumulation (`f32 limit = K; limit += c * x;`, fn_3_A3374). Two float temps swapped: swap their declarations.
+* A loop counter in the register of an earlier pointer: reuse the earlier loop's counter variable (fn_3_F6084).
+* Saved registers that no declaration order changes: the web takes a register by its own cost; look for a source
+  difference that changes where the variable is live instead of permuting (fn_3_C63D0).
+* `cmpw` operand order is not the source order of `==`: compute the difference into a local after the decrement
+  and compare `local == global` (fn_3_A96FC).
+
+### Inlines
+* An inlined copy with a register order no inline reproduces: paste the body into the caller and order its
+  declarations (fn_3_C19C8 in fn_3_C2644, fn_3_C444C in fn_3_C597C).
+* Parameters of an inline that should take the highest float registers: copy them into locals inside the inline
+  (`f32 targetX = x;`) (fn_3_AAC84, fn_3_A41E8).
+* An argument cast on an inlined call hoists `&arg->field` into a saved register: give the local the callee's
+  parameter type (fn_3_C5DDC).
+* `#pragma auto_inline on` / `reset` can be switched per function; it cannot reach a caller defined earlier in
+  the file (fn_3_A6ABC). A function defined inside such a region becomes an inline candidate for every later one.
+* A wrapper around a shared inline can need the opposite declaration order from the inlining caller (fn_3_F3EFC).
+* Float registers of an inlined body rotated: drop assignment-in-condition temporaries in the callee and repeat
+  the expression (fn_3_F5F4C inside fn_3_F6084).
+* A loop preheader emitted after the body with an unreachable `b`: the loop is a `static inline` and the function
+  a one-line wrapper (fn_3_FCEB0, fn_3_FCE38).
+* An inline that takes the data base as a parameter can still serve its out-of-line original if the wrapper
+  declares the local and passes it (fn_3_EF21C).
+
+### Parameters and calls
+* Loads of a struct's fields ahead of the stores (`lfs x; lfs y; stfs x; ...`), or a caller copying a Vec to the
+  stack and passing its address: the parameter is a struct by value (`Vec pos`) (fn_3_C48D0, fn_3_C2AA0,
+  fn_3_EF55C). Check the callers before permuting statements.
+* `clrlwi` of a u8 argument scheduled last before the `bl`: the callee's parameter is `u8` and the conversion is
+  implicit; an `s32` prototype with a `(u8)` cast emits it early (fn_80033A24).
+* `cmplwi r3, 0` after a call returning s32: `(u32)fn() == 0` (fn_3_C30F0).
+* An object pointer derived from a member address (`Obj* obj = (Obj*)&arg->control; obj->animState`): a plain
+  copy is propagated (fn_3_F0FA4, FAKEMATCH).
+* A volatile register read before it is written in a loop: a pointer assigned at the end of each pass and used at
+  the top, uninitialised on the first pass; give it its own variable (fn_3_F6084).
+
+### Floats
+* Constant float arithmetic left unfolded and hoisted (`fmadd f31, K1, K2, K3`): the constants were float locals;
+  a local also gives `fmuls fD, var, const` where a literal gives (const, var) (fn_3_C71CC, fn_3_EFB54).
+  `x + 0.0f` kept as `fadds`: the zero is a local (fn_3_F082C).
+* `w / 2.0f` gives `fmuls fD, w, 0.5`; `w * 0.5f` gives (0.5, w) (fn_3_C2AA0).
+* `fctiwz` of a constant kept at run time: chained `p->alphaByte = p->alphaFloat = 255.0f;` (fn_3_C2C80).
+* Hoisted loop constants in the wrong registers: split the expression so the constants are evaluated in the
+  target's order (fn_3_C77AC).
+* `fabs` divided back into its argument with swapped registers: two inlines, `static inline f64 fabsInline(f64)`
+  and `static inline f64 signOf(f32 v) { return v / fabsInline(v); }` assigned to an `s8` (fn_3_F2FFC).
+* `sqrt(pow(dx, 2.0) + pow(dz, 2.0))` evaluates the second `pow` first (fn_3_EFB54).
+* `fcmpu; bne; lfs 1.0f; b; fmr` is `d = (0.0f == v) ? 1.0f : v;` (fn_3_AAFF0).
+* `fmuls fD, fVar, fConst` for `(f32)intVar * const`: the `math.h` inline `scaleValue(frames, 1.3f)`.
+* Three axis stores in a non-xyz order with 0.0f through `addi`: the first-referenced constant gets the `addi`
+  form; enumerate the six assignment orders (fn_3_EFB54).
+
+### Control flow and statements
+* MWCC fully unrolls a 4-iteration `for` only when the body is small in control flow (fn_3_A3CC0, open).
+* if / else-if chain with the middle block emitted last: the source tests the negation (fn_3_F56CC).
+* Compare tree with `bge` to a case body for the lowest case: `case 0: case 1:` share it; six labels 0,1,2,4,5,6
+  still give a tree (fn_3_F0FA4). `tools/switch_cases.py` finds a case list from the compare immediates.
+* `lis rA, bss; lis rB, common` swapped in the draw-batch family: drop the `idx = i + lbl_bss` local and repeat the
+  expression at each use (fn_3_C42A4, C805C).
+* GXColor built with four `stb` and copied: field-by-field assignment, not an initialiser (fn_3_EE100).
+* Interleaved matrix loads and stores: permute whole statement groups first (fn_3_EE100); float registers rotated
+  among independent stores: permute the statements (`dh try --perm`, fn_3_30214).
+* Big composite functions go fast once their pieces match: write the state machine around auto_inline calls to
+  matched neighbours, then paste and reorder the bursts whose registers differ (fn_3_C7A0C, fn_3_C63D0).
+
+### Types seen
+* The game's display object has `worldMatrix` at 0x18 (`DOSetWorldMatrix`, fn_3_EE100); `C3/actor.h` says 0x1C
+  (issue open). Inlined `Control` locals only fit sta_c5's frames at 0x44 bytes (issue open: Control may be
+  0x44, not 0x3C).
