@@ -1835,18 +1835,12 @@ void fn_3_F66C8(s32* count) {
     }
 }
 
-/* FAKEMATCH: the collision-list builders reserve 8 bytes more than Control for their local. */
-typedef struct StaC5WideControl {
-    Control control;
-    u8 _pad3C[0x8];
-} StaC5WideControl;
-
 // Append each moving stadium object to the collision list using its drift position.
 /* FAKEMATCH: the object range is passed by address so that fn_3_F6C60 can address it off its
    .bss base while fn_3_F6938 uses the symbols directly. */
 static inline void appendDriftObjects(s32* count, u8* first, u8* num) {
     Mtx m;
-    StaC5WideControl control;
+    ControlExt control;
     struct StadiumModel* model;
     u16 start;
     s32 i;
@@ -1920,7 +1914,7 @@ void fn_3_F6A94(s32* count) {
    passed by address for fn_3_F6C60's .bss base. */
 static inline void appendPairObjects(s32* count, u8* first, u8* num) {
     Mtx m;
-    StaC5WideControl control;
+    ControlExt control;
     struct StadiumModel* model;
     u16 start;
     s32 i;
