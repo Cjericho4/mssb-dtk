@@ -6133,9 +6133,15 @@ void fn_3_402A8(void) {
     fn_3_4A124();
 }
 
+// Unsigned gap between a fielder's angle (_182) and angle. fn_3_3FCF0 reads the angles again
+// through this after its inlined fn_3_5985C stores, as the target does.
+static inline s32 fielderAngleGap(s32 fielder, s32 angle) {
+    UnkAC8Fielder* f = &g_Fielders[fielder];
+
+    return __abs(angle - f->_182);
+}
+
 // .text:0x0003FCF0 size:0x5B8 mapped:0x8067ED84
-// 93.52%: in the __abs test the target reloads g_Fielders[3] and [5]._182 after the inlined
-// fn_3_5985C stores; reading them there gives that block but shifts registers elsewhere (93.00%).
 void fn_3_3FCF0(BOOL useLanding) {
     s32 third;
     s16 a3;
@@ -6143,6 +6149,8 @@ void fn_3_3FCF0(BOOL useLanding) {
     s16 a5;
     s32 angle = g_Ball.Hit_HorizontalAngle;
     s16 a2;
+    s32 gap3;
+    s32 gap5;
 
     if (useLanding) {
         angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
@@ -6174,7 +6182,9 @@ void fn_3_3FCF0(BOOL useLanding) {
         }
     } else if (angle < a3 + third * 2) {
         fn_3_5985C(0, 4);
-        if (__abs(angle - a3) < __abs(angle - a5)) {
+        gap3 = fielderAngleGap(3, angle);
+        gap5 = fielderAngleGap(5, angle);
+        if (gap3 < gap5) {
             fn_3_5985C(3, 3);
         } else {
             fn_3_5985C(5, 3);
