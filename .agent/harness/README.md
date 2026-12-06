@@ -70,8 +70,12 @@ stores fallback packets under `pickup-packets/` in that directory.
    - `dh check --unit [--skip-build]` checks every function of your unit against verified
      integration: `result=ok matched=25 total=34 gained=fn_a`, or `result=lost lost=fn_b,fn_c`
      (exit 5). Run it before a commit that touched a header, a struct or a shared inline.
-   To try many variants of one function in a single compile, see "Batch candidates" in
-   `.agent/decomp_knowledge.md`.
+   - `dh try <function> <candidates>` ranks many candidate definitions without ninja and without
+     touching your source: each is compiled in the function's own position with the unit's flags
+     and scored like `check` (`try ... result=diff lines=4 kind=registers best=#17 file=... detail=...`).
+     Candidates: a file of definitions separated by `====` lines, a directory of `.c` files or a
+     `.py` with `gen(body)`; `--perm` tries every order of the `//PERM_BEGIN`..`//PERM_END` lines.
+     It does not count strikes. Confirm a `result=match` with `dh check`.
 4. Commit as usual (`matched fn_X`, no trailers).
 5. `dh handin --wait` rebases onto `integration`, runs the gate and prints its verdict:
    `result=accepted gained=N caught_up=1`, or `result=rejected step=build why=... report=<file>`
