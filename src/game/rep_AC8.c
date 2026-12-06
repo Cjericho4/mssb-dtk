@@ -408,6 +408,13 @@ static s16 lbl_3_bss_16C;
 static s16 lbl_3_bss_CC[4][20];
 static s16 lbl_3_bss_C8[2];
 
+// Unsigned gap between two angles. Through this helper the difference and its sign take the
+// target's registers in fn_3_34A40; fn_3_33088 and fn_3_33DD0 compare two gaps and match with
+// the first through it and the second written out.
+static inline s32 angleGap(s32 a, s32 b) {
+    return __abs(a - b);
+}
+
 // Frames the fielder needs to run to (x, z); written out in fn_3_52560, inlined in fn_3_26A74
 static inline s32 framesToReach(UnkAC8Fielder* f, f32 x, f32 z) {
     f32 dist;
@@ -8831,7 +8838,6 @@ void fn_3_35D28(s32 fielder) {
 }
 
 // .text:0x00034A40 size:0x12E8 mapped:0x80673AD4
-// 99.96%: registers only, in the __abs of the last angle difference (r3 and r0 swapped).
 void fn_3_34A40(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 i;
@@ -8935,9 +8941,9 @@ void fn_3_34A40(s32 fielder) {
             fn_3_52F4C(fielder, x, z);
             if (f->_074 < 20.0f && dist < 5.0f) {
                 if (lbl_3_bss_170[0] >= 0) {
-                    if (__abs(lbl_3_bss_170[0] -
-                              radToShortAngle(atan2(g_Ball.AtBat_Contact_BallPos.z - f->_008,
-                                                    g_Ball.AtBat_Contact_BallPos.x - f->_000))) > 0x80) {
+                    if (angleGap(lbl_3_bss_170[0],
+                                 radToShortAngle(atan2(g_Ball.AtBat_Contact_BallPos.z - f->_008,
+                                                       g_Ball.AtBat_Contact_BallPos.x - f->_000))) > 0x80) {
                         f->_1D6 = 8;
                     }
                 } else {
@@ -9062,8 +9068,6 @@ void fn_3_341E8(void) {
 }
 
 // .text:0x00033DD0 size:0x418 mapped:0x80672E64
-// 99.81%: registers only; in the last test the target puts angle - center->_182 in r5 and its
-// sign in r4, this the reverse (as in fn_3_33088; the permuter found nothing).
 void fn_3_33DD0(s32* primary, s32* secondary) {
     UnkAC8Fielder* center = &g_Fielders[7];
     s32 side = 6;
@@ -9194,7 +9198,7 @@ void fn_3_33DD0(s32* primary, s32* secondary) {
                 *secondary = 7;
             }
         }
-    } else if (__abs(angle - center->_182) < __abs(angle - f->_182) + 0x40) {
+    } else if (angleGap(angle, center->_182) < __abs(angle - f->_182) + 0x40) {
         *primary = 7;
         *secondary = side;
     } else {
@@ -9332,7 +9336,6 @@ void fn_3_33458(void) {
 }
 
 // .text:0x00033088 size:0x3D0 mapped:0x8067211C
-// 99.80%: the two angle differences in the last test take each other's registers.
 void fn_3_33088(void) {
     UnkAC8Fielder* center = &g_Fielders[7];
     s32 angle = fn_3_9FB8C(g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
@@ -9366,7 +9369,7 @@ void fn_3_33088(void) {
         g_FieldingLogic._0B2 = 7;
     } else if (f->_1DD == 1) {
         g_FieldingLogic._0B2 = side;
-    } else if (__abs(angle - center->_182) < __abs(angle - f->_182) + 0x60) {
+    } else if (angleGap(angle, center->_182) < __abs(angle - f->_182) + 0x60) {
         g_FieldingLogic._0B2 = 7;
     } else {
         g_FieldingLogic._0B2 = side;
