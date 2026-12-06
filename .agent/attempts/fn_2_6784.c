@@ -1,5 +1,5 @@
-/* Pending data boundary at lbl_8010902C + 0xC. */
-extern u8 lbl_8010902C[2][12];
+/* lbl_80109038 split off lbl_8010902C (integrator, 2026-12-05). */
+extern u8 lbl_80109038[12];
 
 void fn_2_6784(void) {
     s32 slot;
@@ -16,7 +16,7 @@ void fn_2_6784(void) {
         } else {
             do {
                 taken = 0;
-                character = lbl_8010902C[1][(s16)randRange(0, 9)];
+                character = lbl_80109038[(s16)randRange(0, 9)];
                 for (i = 0; i < slot; i++) {
                     if (lbl_803C6724.teams[1][i] == character) taken = 1;
                 }
