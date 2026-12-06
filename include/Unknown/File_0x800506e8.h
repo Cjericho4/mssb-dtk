@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "Unknown/File_0x8004e5b4.h"
 
-extern u8 characterIconsOnCSS[0x744];
+extern u8 characterIconsOnCSS[0x24];
 
 void addOrRemoveCharacterToTeam(int team, int charID, BOOL add);
 

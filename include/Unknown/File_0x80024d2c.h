@@ -1,0 +1,217 @@
+#ifndef __UNKNOWN_FILE_0X80024D2C_H_
+#define __UNKNOWN_FILE_0X80024D2C_H_
+
+#include "mssbTypes.h"
+
+typedef struct ActorBindSubTarget {
+    /* 0x00 */ u32 value;
+    /* 0x04 */ u16 size;
+    /* 0x06 */ u8 unk06[0xA];
+} ActorBindSubTarget; // size 0x10
+
+typedef struct ActorBindTargets {
+    /* 0x00 */ u32* a;
+    /* 0x04 */ u32* b;
+    /* 0x08 */ ActorBindSubTarget* c;
+    /* 0x0C */ u32* d;
+} ActorBindTargets;
+
+typedef struct ActorBindEntry {
+    /* 0x00 */ ActorBindTargets* targets;
+    /* 0x04 */ u32 unk04;
+} ActorBindEntry;
+
+typedef struct ActorBindNode {
+    /* 0x00 */ u8 unk00[0x30];
+    /* 0x30 */ u32 value;
+    /* 0x34 */ u8 unk34[0xE];
+    /* 0x42 */ u16 size;
+} ActorBindNode; // size 0x44
+
+typedef struct ActorBindExtra {
+    /* 0x00 */ u8 unk00[0x8];
+    /* 0x08 */ u32* ptrA;
+    /* 0x0C */ u32* ptrB;
+    /* 0x10 */ ActorBindNode* nodes;
+} ActorBindExtra;
+
+typedef struct ActorBindSkeleton {
+    /* 0x00 */ u8 unk00[0x10];
+    /* 0x10 */ ActorBindEntry* entries;
+} ActorBindSkeleton;
+
+typedef struct ActorBindData {
+    /* 0x00 */ u8 unk00[0x10];
+    /* 0x10 */ ActorBindSkeleton* skeleton;
+    /* 0x14 */ u8 unk14[0x7C - 0x14];
+    /* 0x7C */ ActorBindExtra* extra;
+} ActorBindData;
+
+typedef struct ActorBindActor {
+    /* 0x00 */ ActorBindData* data;
+} ActorBindActor;
+
+typedef struct ActorBindTrack {
+    /* 0x00 */ u16 index;
+    /* 0x02 */ u8 flag : 1;
+    /* 0x02 */ u8 type : 7;
+    /* 0x03 */ u8 subType : 4;
+    /* 0x03 */ u8 unk03 : 4;
+    /* 0x04 */ u32* ptr;
+    /* 0x08 */ u32 value;
+    /* 0x0C */ u32 unk0C;
+} ActorBindTrack; // size 0x10
+
+typedef struct ActorBindFile {
+    /* 0x00 */ u32 unk00;
+    /* 0x04 */ u16 numTracks;
+    /* 0x06 */ u16 unk06;
+    /* 0x08 */ u32 unk08;
+    /* 0x0C */ ActorBindTrack* tracks;
+    /* 0x10 */ ActorBindActor* actor;
+} ActorBindFile;
+
+void ACTActorRelated(void* file, void* actor);
+
+typedef struct RelocEntry {
+    /*0x00*/ u8 _00[0xC];
+    /*0x0C*/ u32 value0C;
+} RelocEntry; // size 0x10
+
+typedef struct RelocSub {
+    /*0x00*/ u8 _00[8];
+    /*0x08*/ void* ptr08;
+    /*0x0C*/ u32 links[1];
+} RelocSub;
+
+typedef struct RelocSeq {
+    /*0x00*/ u16 linkCount;
+    /*0x02*/ u16 subCount;
+    /*0x04*/ u32 subStride;
+    /*0x08*/ RelocSub* subs;
+} RelocSeq; // size 0x0C
+
+typedef struct RelocFile {
+    /*0x00*/ u8 _00[2];
+    /*0x02*/ u16 seqCount;
+    /*0x04*/ u16 entryCount;
+    /*0x06*/ u8 _06[2];
+    /*0x08*/ RelocSeq* seqs;
+    /*0x0C*/ RelocEntry* entries;
+    /*0x10*/ u32 _10;
+} RelocFile;
+
+typedef struct ActRelatedHeader {
+    /*0x00*/ u32 count0;
+    /*0x04*/ u32 ptr04;
+    /*0x08*/ u32 ptr08;
+    /*0x0C*/ u32 count2;
+} ActRelatedHeader;
+
+typedef struct ActRelatedDesc {
+    /*0x00*/ u16 h00;
+    /*0x02*/ u16 h02;
+    /*0x04*/ u32 ptr04;
+} ActRelatedDesc;
+
+typedef union ActRelatedWord18 {
+    u32 w;
+    struct {
+        u16 hi;
+        u16 lo;
+    } h;
+} ActRelatedWord18;
+
+typedef struct ActRelatedCtl {
+    /*0x00*/ f32 f00;
+    /*0x04*/ f32 f04;
+    /*0x08*/ s16 s08;
+    /*0x0A*/ u16 s0A;
+    /*0x0C*/ u16 s0C;
+    /*0x0E*/ s16 s0E;
+    /*0x10*/ u8 b10;
+    /*0x11*/ u8 flagHi : 1;
+    /*0x11*/ u8 flagMid : 2;
+    /*0x11*/ u8 flagLow : 2;
+    /*0x11*/ u8 flagTail : 3;
+    /*0x12*/ u8 _12[2];
+    /*0x14*/ u32 w14;
+    /*0x18*/ ActRelatedWord18 w18;
+    /*0x1C*/ u32 w1C;
+} ActRelatedCtl; // size 0x20
+
+typedef struct ActRelatedEffect {
+    /*0x00*/ ActRelatedHeader* header;
+    /*0x04*/ u32* arr1;
+    /*0x08*/ u32* arr2;
+    /*0x0C*/ ActRelatedCtl ctl;
+    /*0x2C*/ void* file;
+    /*0x30*/ u8* seqTables[10];
+    /*0x58*/ s8 cur;
+    /*0x59*/ u8 flag59;
+} ActRelatedEffect;
+
+/* One keyframe of an ActRelatedDesc track: 12-bit time, flags, blend weight
+ * (0..255) and the key data slot to use. */
+typedef struct ActRelatedKey {
+    /* 0x00 */ u16 hasWeight : 1;
+    /* 0x00 */ u16 hold : 1;
+    /* 0x00 */ u16 override : 1;
+    /* 0x00 */ u16 unk0 : 1;
+    /* 0x00 */ u16 time : 12;
+    /* 0x02 */ u8 weight;
+    /* 0x03 */ u8 slot;
+} ActRelatedKey;
+
+/* A run of elements [start, start + count) in a morph target buffer; a list
+ * ends at count == 0. */
+typedef struct ActMorphSpan {
+    /* 0x00 */ u16 start;
+    /* 0x02 */ u16 count;
+} ActMorphSpan;
+
+/* One morph record: per-key source data for the spans it covers. */
+typedef struct ActMorphRecord {
+    /* 0x00 */ u8 unk00[4];
+    /* 0x04 */ u8 id;
+    /* 0x05 */ u8 gated : 1;
+    /* 0x05 */ u8 kind : 7;
+    /* 0x06 */ u8 comps;        // components per element
+    /* 0x07 */ u8 elemSize;     // bytes per component
+    /* 0x08 */ ActMorphSpan* spans;
+    /* 0x0C */ void* keyData[1]; // one source buffer per key slot
+} ActMorphRecord;
+
+typedef struct ActMorphGroup {
+    /* 0x00 */ u16 unk00;
+    /* 0x02 */ u16 recordCount;
+    /* 0x04 */ u32 recordStride;
+    /* 0x08 */ ActMorphRecord* records;
+} ActMorphGroup; // size 0xC
+
+/* Destination of a record: the actor's vertex/normal/colour/... buffer. */
+typedef struct ActMorphEntry {
+    /* 0x00 */ u16 index;
+    /* 0x02 */ u8 select : 1;   // which of buf[] is written
+    /* 0x02 */ u8 kind : 7;     // 0 node, 1 a, 2 d, 3 b, 4..7 c[kind - 4]
+    /* 0x03 */ u8 hi : 4;
+    /* 0x03 */ u8 lo : 4;
+    /* 0x04 */ u8 unk04[4];
+    /* 0x08 */ void* buf[2];
+} ActMorphEntry; // size 0x10
+
+typedef struct ActMorphSet {
+    /* 0x00 */ u16 unk00;
+    /* 0x02 */ u16 groupCount;
+    /* 0x04 */ u16 entryCount;
+    /* 0x06 */ u16 unk06;
+    /* 0x08 */ ActMorphGroup* groups;
+    /* 0x0C */ ActMorphEntry* entries;
+} ActMorphSet;
+
+void adjustInternalPointers(void* file);
+void actorRelated(void* effect, int arg1, int arg2);
+void actRelated(void* file, void* effect);
+void fn_80026130(void);
+
+#endif // !__UNKNOWN_FILE_0X80024D2C_H_

@@ -9,7 +9,7 @@ GXFifoObj* GXInit(void* base, u32 size);
 void fn_800AD054(int lo, int hi);
 void fn_800A84C4(u32 retraceCount);
 extern u8 lbl_802ED140[];
-extern GXColor lbl_803CBAD0;
+GXColor lbl_803CBAD0 = { 0x00, 0x00, 0x00, 0xFF };
 
 extern struct {
     /* 0x000 */ void* xfb;

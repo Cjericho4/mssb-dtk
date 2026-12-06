@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE static
 #include "game/stadium/sta_c6.h"
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
@@ -22,6 +23,7 @@
 #include "game/sound/m_sound.h"
 #include "C3/light/light.h"
 #include "Unknown/File_0x800bd478.h"
+#include "HugeAnimStruct.h"
 
 // A display-list colour attribute: `formatBits >> 4` is the GXCompType colour format.
 typedef struct _ToyColorAttr {
@@ -148,7 +150,7 @@ typedef struct _ToyFieldObj {
 } ToyFieldObj;
 
 #define TOY_STATE_HOME 8
-#define TOY_ANIM_TABLE (*(u8**)(hugeAnimStruct + 0x6C))
+#define TOY_ANIM_TABLE (((u8*)hugeAnimStruct.actorTables[3]))
 #define TOY_PROP_SLOT 16
 #define TOY_PROP_COUNT 7
 
@@ -159,7 +161,6 @@ typedef struct _ToyAnimSlot {
     /*0xA4*/ u8 _A4[0x90 - 0x34 - sizeof(ACTActor)];
 } ToyAnimSlot;
 
-extern u8 hugeAnimStruct[0x3154];
 
 extern void fn_800BDA24(void* arg);
 extern void fn_800BD478(void* actor, void* file);
@@ -353,430 +354,9 @@ static u8 hitAll;
 static u8 lbl_3_bss_AE51;
 static u8 lbl_3_bss_AE50;
 
-// .text:0x000E587C size:0xA8 mapped:0x80724910
-int fn_3_E587C(void) {
-    int count = 0;
-    int last;
-    int i;
-
-    for (i = 0; i < TOY_PROP_COUNT; i++) {
-        if (lbl_3_data_196B4[i]) {
-            last = i;
-            count++;
-        }
-    }
-    if (count != 1) {
-        return -1;
-    }
-    return last;
-}
-
-// .text:0x000E5924 size:0x90 mapped:0x807249B8
-BOOL fn_3_E5924(void) {
-    int i;
-
-    for (i = 0; i < TOY_PROP_COUNT; i++) {
-        if (!lbl_3_data_196B4[i]) {
-            break;
-        }
-    }
-    if (i >= TOY_PROP_COUNT) {
-        return TRUE;
-    }
-    return FALSE;
-}
-
-// .text:0x000E59B4 size:0x68 mapped:0x80724A48
-void fn_3_E59B4(StadiumObject* obj) {
-    ACTActor* act = ((ACTActor*)obj->model)->actor;
-
-    if (1.0f + fn_800B4C40(act) > 340.0f) {
-        setActorAnimFrame(act, 20.0f);
-    }
-    AnimateActorBones(act);
-}
-
-// .text:0x000E5A1C size:0x68 mapped:0x80724AB0
-void fn_3_E5A1C(StadiumObject* obj) {
-    ACTActor* act = ((ACTActor*)obj->model)->actor;
-
-    if (1.0f + fn_800B4C40(act) > 420.0f) {
-        setActorAnimFrame(act, 60.0f);
-    }
-    AnimateActorBones(act);
-}
-
-// .text:0x000E5A84 size:0x238 mapped:0x80724B18
-void fn_3_E5A84(ToyFieldObj* obj) {
-    Mtx base;
-    ToyObjControl ctrl;
-    ToyActorNode* node;
-    int i;
-
-    PSMTXIdentity(base);
-    ctrl.ctrl.type = 0;
-    if (obj->state < TOY_STATE_HOME) {
-        CTRLSetTranslation(&ctrl.ctrl, toyPlacements[obj->slot].pos.x, toyPlacements[obj->slot].pos.y,
-                           toyPlacements[obj->slot].pos.z);
-        CTRLSetRotation(&ctrl.ctrl, 0.0f, toyPlacements[obj->slot].rotY, 0.0f);
-    } else {
-        CTRLSetTranslation(&ctrl.ctrl, lbl_3_data_19644[obj->homeIndex].x, lbl_3_data_19644[obj->homeIndex].y,
-                           lbl_3_data_19644[obj->homeIndex].z);
-        CTRLSetRotation(&ctrl.ctrl, 0.0f, lbl_3_data_19698[obj->homeIndex], 0.0f);
-    }
-    CTRLBuildMatrix(&ctrl.ctrl, base);
-    for (i = 0; i < obj->model->root->nodeCount; i++) {
-        node = obj->model->root->nodes[i];
-        CTRLBuildMatrix(&node->ctrl, node->worldMtx);
-        PSMTXConcat(base, node->worldMtx, node->worldMtx);
-        PSMTXCopy(node->worldMtx, node->dispObj->mtx);
-    }
-    if (obj->extraModel != NULL) {
-        for (i = 0; i < obj->extraModel->root->nodeCount; i++) {
-            node = obj->extraModel->root->nodes[i];
-            CTRLBuildMatrix(&node->ctrl, node->worldMtx);
-            PSMTXConcat(base, node->worldMtx, node->worldMtx);
-            if (node->dispObj != NULL) {
-                PSMTXCopy(node->worldMtx, node->dispObj->mtx);
-            }
-        }
-        obj->extraModel->root->drawFlags =
-            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
-    }
-    obj->model->root->drawFlags =
-        fn_800B3C04(0, (StadiumModelNode*)obj->model->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
-}
-
-// .text:0x000E5CBC size:0x158 mapped:0x80724D50
-void fn_3_E5CBC(ToyFieldObj* obj, f32 t) {
-    u8* from = obj->colorFrom;
-    u8* to = obj->colorTo;
-
-    if (t > 1.0f) {
-        t = 1.0f;
-    } else if (t < 0.0f) {
-        t = 0.0f;
-    }
-    obj->color[0] = (1.0f - t) * from[0] + t * to[0];
-    obj->color[1] = (1.0f - t) * from[1] + t * to[1];
-    obj->color[2] = (1.0f - t) * from[2] + t * to[2];
-    obj->color[3] = (1.0f - t) * from[3] + t * to[3];
-}
-
-// .text:0x000E5E14 size:0x5C mapped:0x80724EA8
-int fn_3_E5E14(ToyColorRef* ref) {
-    switch ((u8)(ref->attr->formatBits >> 4)) {
-    case GX_RGB565:
-    case GX_RGBA4:
-        return 2;
-    case GX_RGBA8:
-        return 4;
-    case GX_RGB8:
-    case GX_RGBX8:
-    case GX_RGBA6:
-        return 3;
-    }
-    return 0;
-}
-
-// .text:0x000E5E70 size:0x17C mapped:0x80724F04
-void fn_3_E5E70(u8* out, u8 formatBits, void* src) {
-    u8 format = formatBits >> 4;
-
-    if (out == NULL || src == NULL) {
-        return;
-    }
-    switch (format) {
-    case GX_RGB565:
-        out[0] = (*(u16*)src >> 8) & 0xF8;
-        out[1] = (*(u16*)src >> 3) & 0xFC;
-        out[2] = *(u16*)src << 3;
-        out[3] = 0xFF;
-        break;
-    case GX_RGBA4:
-        out[0] = (*(u16*)src >> 12) & 0xF;
-        out[1] = (*(u16*)src >> 8) & 0xF;
-        out[2] = (*(u16*)src >> 4) & 0xF;
-        out[3] = *(u16*)src & 0xF;
-        out[0] = out[0] | (out[0] << 4);
-        out[1] = out[1] | (out[1] << 4);
-        out[2] = out[2] | (out[2] << 4);
-        out[3] = out[3] | (out[3] << 4);
-        break;
-    case GX_RGBA8:
-        out[0] = *(u32*)src >> 24;
-        out[1] = *(u32*)src >> 16;
-        out[2] = *(u32*)src >> 8;
-        out[3] = *(u32*)src;
-        break;
-    case GX_RGB8:
-    case GX_RGBX8:
-        out[0] = *(u32*)src >> 24;
-        out[1] = *(u32*)src >> 16;
-        out[2] = *(u32*)src >> 8;
-        out[3] = 0xFF;
-        break;
-    case GX_RGBA6:
-        out[0] = (*(u16*)src >> 16) & 0xFC;
-        out[1] = (*(u16*)src >> 10) & 0xFC;
-        out[2] = (*(u16*)src >> 4) & 0xFC;
-        out[3] = *(u16*)src << 2;
-        break;
-    }
-}
-
-// .text:0x000E5FEC size:0x424 mapped:0x80725080
-void fn_3_E5FEC(ToyFieldObj* obj) {
-    ToyColorAttr* attr;
-    void* dst;
-
-    attr = obj->extraModel->root->nodes[1]->dispObj->color;
-    dst = attr->data;
-    switch ((u8)(attr->formatBits >> 4)) {
-    case GX_RGB565:
-        *(u16*)dst = ((u16)(obj->color[0] >> 3) & 0x1F) << 11;
-        *(u16*)dst |= ((u16)(obj->color[1] >> 2) & 0x3F) << 5;
-        *(u16*)dst |= (u16)(obj->color[2] >> 3) & 0x1F;
-        DCStoreRange(dst, 2);
-        break;
-    case GX_RGBA4:
-        *(u16*)dst = ((u16)(obj->color[0] >> 4) & 0xF) << 12;
-        *(u16*)dst |= ((u16)(obj->color[1] >> 4) & 0xF) << 8;
-        *(u16*)dst |= ((u16)(obj->color[2] >> 4) & 0xF) << 4;
-        *(u16*)dst |= (u16)(obj->color[3] >> 4) & 0xF;
-        DCStoreRange(dst, 2);
-        break;
-    case GX_RGBA8:
-        memcpy(dst, obj->color, 4);
-        DCStoreRange(dst, 4);
-        break;
-    case GX_RGB8:
-    case GX_RGBX8:
-        *(u32*)dst = obj->color[0] << 16;
-        *(u32*)dst |= obj->color[1] << 8;
-        *(u32*)dst |= obj->color[2];
-        DCStoreRange(dst, 3);
-        break;
-    case GX_RGBA6:
-        *(u32*)dst = (obj->color[0] & 0xFC) << 24;
-        *(u32*)dst = (obj->color[1] & 0xFC) << 18;
-        *(u32*)dst = (obj->color[2] & 0xFC) << 12;
-        *(u32*)dst = (obj->color[3] & 0xFC) << 6;
-        DCStoreRange(dst, 3);
-        break;
-    }
-    if (lbl_3_data_1976C) {
-        if (obj->showMarker) {
-            obj->extraModel->root->nodes[2]->dispObj = obj->extraModel->root->nodes[2]->altDispObj;
-        } else {
-            obj->extraModel->root->nodes[2]->dispObj = NULL;
-        }
-    } else {
-        obj->extraModel->root->nodes[2]->dispObj = NULL;
-    }
-    attr = obj->model->root->nodes[0]->dispObj->color;
-    dst = attr->data;
-    switch ((u8)(attr->formatBits >> 4)) {
-    case GX_RGB565:
-        *(u16*)dst = ((u16)(obj->bodyColor[0] >> 3) & 0x1F) << 11;
-        *(u16*)dst |= ((u16)(obj->bodyColor[1] >> 2) & 0x3F) << 5;
-        *(u16*)dst |= (u16)(obj->bodyColor[2] >> 3) & 0x1F;
-        DCStoreRange(dst, 2);
-        break;
-    case GX_RGBA4:
-        *(u16*)dst = ((u16)(obj->bodyColor[0] >> 4) & 0xF) << 12;
-        *(u16*)dst |= ((u16)(obj->bodyColor[1] >> 4) & 0xF) << 8;
-        *(u16*)dst |= ((u16)(obj->bodyColor[2] >> 4) & 0xF) << 4;
-        *(u16*)dst |= (u16)(obj->bodyColor[3] >> 4) & 0xF;
-        DCStoreRange(dst, 2);
-        break;
-    case GX_RGBA8:
-        memcpy(dst, obj->bodyColor, 4);
-        DCStoreRange(dst, 4);
-        break;
-    case GX_RGB8:
-    case GX_RGBX8:
-        *(u32*)dst = obj->bodyColor[0] << 16;
-        *(u32*)dst |= obj->bodyColor[1] << 8;
-        *(u32*)dst |= obj->bodyColor[2];
-        DCStoreRange(dst, 3);
-        break;
-    case GX_RGBA6:
-        *(u32*)dst = (obj->bodyColor[0] & 0xFC) << 24;
-        *(u32*)dst = (obj->bodyColor[1] & 0xFC) << 18;
-        *(u32*)dst = (obj->bodyColor[2] & 0xFC) << 12;
-        *(u32*)dst = (obj->bodyColor[3] & 0xFC) << 6;
-        DCStoreRange(dst, 3);
-        break;
-    }
-}
-
-// .text:0x000E6410 size:0x98 mapped:0x807254A4
-void fn_3_E6410(ToyFieldObj* obj) {
-    u8* candidates[2];
-    u8** out = candidates;
-    u8* color = lbl_3_data_19018[0];
-    int i;
-
-    for (i = 0; i < 3; i++, color += 4) {
-        if (obj->colorFrom != color) {
-            *out++ = color;
-        }
-    }
-    obj->colorTo = candidates[rand() % 2];
-}
-
-// .text:0x000E64A8 size:0x80 mapped:0x8072553C
-u8* fn_3_E64A8(void) {
-    switch ((u8)(rand() % 3)) {
-    case 0:
-        return lbl_3_data_19018[0];
-    case 1:
-        return lbl_3_data_19018[1];
-    default:
-        return lbl_3_data_19018[2];
-    }
-}
-
-// .text:0x000E6528 size:0x50 mapped:0x807255BC
-void fn_3_E6528(ToyFieldObj* obj) {
-    memcpy(obj->color, obj->baseColor, 4);
-    obj->bodyColor = lbl_3_data_19024.colors[8][1];
-    obj->showMarker = FALSE;
-}
-
-// .text:0x000E6578 size:0xC0 mapped:0x8072560C
-void fn_3_E6578(ToyFieldObj* obj) {
-    ToyDisplayObj* disp;
-    ToyDisplayState* state;
-
-    if (obj->extraModel != NULL) {
-        disp = obj->extraModel->root->nodes[1]->dispObj;
-        state = disp->state;
-        if (disp->ref->kind->type != TOY_DISPLAY_TEV) {
-            OSPanic("sta_c6.c", 0x713, "参照するディスプレイステートがTEV設定部分じゃないです\n");
-        }
-        if (obj->state == 2) {
-            state->tev->mode = 1;
-        } else if (obj->state == 10) {
-            state->tev->mode = 0;
-        } else {
-            state->tev->mode = 4;
-        }
-    }
-}
-
-// .text:0x000E6638 size:0x4C mapped:0x807256CC
-void fn_3_E6638(ToyFieldObj* obj) {
-    obj->model->root->nodes[0]->dispObj = obj->model->root->nodes[0]->altDispObj;
-    obj->model->root->nodes[1]->dispObj = obj->model->root->nodes[1]->altDispObj;
-    obj->model->root->nodes[2]->dispObj = obj->model->root->nodes[2]->altDispObj;
-}
-
-// .text:0x000E6684 size:0x98 mapped:0x80725718
-void fn_3_E6684(ToyFieldObj* obj) {
-    ToyActorNode* node;
-    int i;
-
-    for (i = 0; i < 3; i++) {
-        node = obj->model->root->nodes[i];
-        if (lbl_3_bss_AE80[i + 1]) {
-            node->dispObj = node->altDispObj;
-        } else {
-            node->dispObj = NULL;
-        }
-    }
-}
-
-// .text:0x000E671C size:0x7C mapped:0x807257B0
-void fn_3_E671C(ToyFieldObj* obj) {
-    ToyActorRoot* root = obj->model->root;
-    int i;
-
-    for (i = 0; i < 7; i++) {
-        root->nodes[i]->dispObj = root->nodes[i]->altDispObj;
-    }
-}
-
-// .text:0x000E6798 size:0x5C mapped:0x8072582C
-void fn_3_E6798(ToyFieldObj* obj) {
-    ToyActorRoot* root = obj->model->root;
-    int i;
-
-    for (i = 0; i < 7; i++) {
-        if (lbl_3_data_196B4[i]) {
-            root->nodes[i]->dispObj = root->nodes[i]->altDispObj;
-        } else {
-            root->nodes[i]->dispObj = NULL;
-        }
-    }
-}
-
 static inline void toyActSetFrame(ACTActor* act, f32 frame) {
     act->animFrame = frame;
     act->applyFrame = 1;
-}
-
-// .text:0x000E67F4 size:0xB4 mapped:0x80725888
-void fn_3_E67F4(void) {
-    u32 i;
-    void* actor;
-
-    for (i = 0; i < TOY_PROP_COUNT; i++) {
-        lbl_3_data_196B4[i] = 0;
-        actor = ((ToyAnimSlot*)TOY_ANIM_TABLE)[TOY_PROP_SLOT + i].act.actor;
-        toyActSetFrame((ACTActor*)(TOY_ANIM_TABLE + (TOY_PROP_SLOT + i) * 0x90 + 0x34), 20.0f);
-        setActorAnimFrame(actor, ((ToyAnimSlot*)TOY_ANIM_TABLE)[TOY_PROP_SLOT + i].act.animFrame);
-        AnimateActorBones(actor);
-    }
-}
-
-// .text:0x000E68A8 size:0xE4 mapped:0x8072593C
-void fn_3_E68A8(ToyFieldObj* obj) {
-    ToyActorRoot* extraRoot = obj->extraModel->root;
-    f32 frame = fn_800B4C40(obj->model->root) - obj->model->animSpeed;
-
-    if (frame < 0.0f) {
-        frame = 0.0f;
-    }
-    if (obj->extraModel != NULL) {
-        memcpy(obj->extraModel->ctrl, obj, sizeof(obj->extraModel->ctrl));
-        setActorAnimFrame(extraRoot, frame);
-        fn_800BDA24(obj->extraModel);
-        obj->extraModel->root->drawFlags =
-            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
-        sknRelated(obj->extraModel, fn_80052768_getCamera(returnsCurrentMode())->view);
-    }
-}
-
-// .text:0x000E698C size:0xBC mapped:0x80725A20
-void fn_3_E698C(ToyFieldObj* obj) {
-    void* actor = obj->model->root;
-    f32 frame = fn_800B4C40(obj->model->root);
-    u8 prop = obj->state - TOY_PROP_SLOT;
-
-    if (!lbl_3_data_196B4[prop]) {
-        setActorAnimFrame(actor, 0.0f);
-        AnimateActorBones(actor);
-    }
-    if (lbl_3_data_196B4[prop] && frame <= 60.0f) {
-        AnimateActorBones(actor);
-    }
-}
-
-// .text:0x000E6A48 size:0x348 mapped:0x80725ADC
-void fn_3_E6A48(ToyFieldObj* obj) {
-    fn_3_E5A84(obj);
-    fn_3_E6578(obj);
-    if (obj->extraModel != NULL) {
-        fn_3_E5FEC(obj);
-        sknRelated(obj->extraModel, fn_80052768_getCamera(returnsCurrentMode())->view);
-    }
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyFieldBallStateResult != 0 &&
-        g_Minigame.toyFieldBallStateResult == lbl_3_data_1972C[obj->state] && lbl_3_data_1963F == obj->slot &&
-        obj->state >= TOY_STATE_HOME) {
-        lbl_3_data_196B4[obj->prop] = 1;
-    }
 }
 
 // .text:0x000E6D90 size:0x5C0 mapped:0x80725E24
@@ -793,263 +373,75 @@ static inline void toyPlaySound(int sfx, int slot) {
                   : stadiumHazardSoundFxRelated[stadiumID * 0x1E + slot + 1]);
 }
 
-void fn_3_E6D90(ToyFieldObj* obj) {
+// .text:0x000E8B24 size:0x5F8 mapped:0x80727BB8
+void loadToyField(void** files) {
+    u32* ids;
+    u32 i;
 
-    fn_3_E5A84(obj);
-    if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
-        fn_3_E6528(obj);
-        if (hitAll) {
-            hitAll = FALSE;
-        }
+    stadiumObjectCollision.preUpdateFunc = fn_3_E7424;
+    stadiumObjectCollision.gameStatusIsLiveBall = FALSE;
+    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 0xBC);
+    processStadiumFileObjects(enumObjTypeInFile_ARRAY_807cac10, 0x2F, (u8*)files, ids);
+    TOY_ANIM_TABLE = ActorObjectInitTable(30);
+    animateBallRelated(TOY_ANIM_TABLE, 0, 0, files[ids[1]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 1, 1, files[ids[2]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 2, 2, files[ids[3]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 3, 3, files[ids[4]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 4, 4, files[ids[5]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 5, 5, files[ids[6]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 6, 6, files[ids[7]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 7, 7, files[ids[8]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 8, 8, files[ids[9]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 9, 9, files[ids[10]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 10, 10, files[ids[11]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 11, 11, files[ids[12]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 12, 12, files[ids[13]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 13, 13, files[ids[14]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 14, 14, files[ids[15]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 15, 15, files[ids[16]], 0, 0);
+    for (i = 0; i < TOY_PROP_COUNT; i++) {
+        animateBallRelated(TOY_ANIM_TABLE, TOY_PROP_SLOT + i, TOY_PROP_SLOT + i, files[ids[i + 17]], 0, 0);
+        actorSetAnimBank((ACTActor*)(TOY_ANIM_TABLE + (TOY_PROP_SLOT + i) * 0x90 + 0x34), (u32)files[ids[i + 17] + 2]);
     }
-    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-        if (g_Ball.AtBat_ContactResult != 0) {
-            if (lbl_3_data_1963F == obj->slot &&
-                g_Minigame.maybeTFCollisionResultState == lbl_3_data_1972C[obj->state]) {
-                memcpy(obj->color, obj->hitColor, 4);
-                obj->bodyColor = lbl_3_data_19024.colors[8][2];
-                if (!obj->showMarker) {
-                    toyPlaySound(0x14, 0x28);
-                }
-                obj->showMarker = TRUE;
-                if (g_Minigame.toyFieldBallStateResult != 0 &&
-                    g_Minigame.toyFieldBallStateResult == lbl_3_data_1972C[obj->state] &&
-                    obj->state >= TOY_STATE_HOME) {
-                    if (!lbl_3_data_196B4[obj->prop]) {
-                        toyPlaySound(0x17, 0x2E);
-                    }
-                    lbl_3_data_196B4[obj->prop] = 1;
-                }
-            } else {
-                memcpy(obj->color, obj->missColor, 4);
-                obj->bodyColor = lbl_3_data_19024.colors[8][0];
-                obj->showMarker = FALSE;
-            }
-        }
-    } else {
-        obj->_A0 = 0;
+    animateBallRelated(TOY_ANIM_TABLE, 23, 23, files[ids[24]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 24, 24, files[ids[25]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 25, 25, files[ids[26]], 0, 0);
+    actorSetAnimBank((ACTActor*)(TOY_ANIM_TABLE + 25 * 0x90 + 0x34), (u32)files[ids[26] + 2]);
+    animateBallRelated(TOY_ANIM_TABLE, 26, 26, files[ids[27]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 27, 27, files[ids[28]], 0, 0);
+    animateBallRelated(TOY_ANIM_TABLE, 28, 28, files[ids[29]], 0, 0);
+    actorSetAnimBank((ACTActor*)(TOY_ANIM_TABLE + 28 * 0x90 + 0x34), (u32)files[ids[29] + 2]);
+    toyActSetFrame((ACTActor*)(TOY_ANIM_TABLE + 28 * 0x90 + 0x34), 20.0f);
+    setActorAnimFrame(((ToyAnimSlot*)TOY_ANIM_TABLE)[28].act.actor, ((ToyAnimSlot*)TOY_ANIM_TABLE)[28].act.animFrame);
+    animateBallRelated(TOY_ANIM_TABLE, 29, 29, files[ids[30]], 0, 0);
+    actorSetAnimBank((ACTActor*)(TOY_ANIM_TABLE + 29 * 0x90 + 0x34), (u32)files[ids[30] + 2]);
+    toyActSetFrame((ACTActor*)(TOY_ANIM_TABLE + 29 * 0x90 + 0x34), 60.0f);
+    setActorAnimFrame(((ToyAnimSlot*)TOY_ANIM_TABLE)[29].act.actor, ((ToyAnimSlot*)TOY_ANIM_TABLE)[29].act.animFrame);
+    stadiumObjectCollision.propCount = 30;
+    for (i = 0; i < stadiumObjectCollision.propCount; i++) {
+        fn_800BD478(TOY_ANIM_TABLE + i * 0x90 + 0x34, files[ids[i + 1]]);
     }
-    if (hitAll) {
-        memcpy(obj->color, obj->hitColor, 4);
-        obj->bodyColor = lbl_3_data_19024.colors[8][2];
-        obj->showMarker = TRUE;
+    for (i = 0; i < 30; i++) {
+        fn_800BD548(TOY_ANIM_TABLE + i * 0x90 + 0x34, 4, stadiumObjectCollision.lights[0],
+                    stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
+                    stadiumObjectCollision.lights[3]);
     }
-    fn_3_E5FEC(obj);
-    fn_3_E6578(obj);
-    if (obj->extraModel != NULL) {
-        sknRelated(obj->extraModel, fn_80052768_getCamera(returnsCurrentMode())->view);
-        obj->extraModel->root->nodes[2]->dispObj = obj->extraModel->root->nodes[2]->altDispObj;
-    }
+    stadiumObjectCollision.objectCount = 32;
+    stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.objects, 0, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
+    stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(0x20, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.objectsRelated, 0, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
+    stadiumObjectCollision.vertexDataArray = NULL;
+    fn_3_E7B20(files, ids);
+    roundCount = 0;
 }
 
-// .text:0x000E7350 size:0x14 mapped:0x807263E4
-void fn_3_E7350(void) {
-    lbl_3_data_1963F = lbl_3_data_19640;
-}
-
-// .text:0x000E7364 size:0x24 mapped:0x807263F8
-void fn_3_E7364(int idx) {
-    lbl_3_data_19640 = ((ToyFieldObj*)&stadiumObjectCollision.objects[idx])->slot;
-}
-
-// .text:0x000E7388 size:0x9C mapped:0x8072641C
-void processToyFieldObjectCollisions(Mtx view, StadiumDrawOrder* order) {
-    StadiumDrawOrder* front = order;
-    StadiumDrawOrder* back;
-    StadiumObject* obj;
-    int i;
-
-    i = stadiumObjectCollision.objectCount - 1;
-    obj = &stadiumObjectCollision.objects[i];
-    do {
-        if (!obj->hasShadow) {
-            front->index = i;
-            front++;
-        }
-        obj--;
-    } while (i-- != 0);
-    i = stadiumObjectCollision.objectCount - 1;
-    back = order + stadiumObjectCollision.objectCount;
-    obj = &stadiumObjectCollision.objects[i];
-    do {
-        if (obj->hasShadow) {
-            back--;
-            back->index = i;
-            back->depth = 1.0f;
-        }
-        obj--;
-    } while (i-- != 0);
-}
-
-// .text:0x000E7424 size:0xF8 mapped:0x807264B8
-void fn_3_E7424(void) {
-    if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
-        roundCount++;
-        lbl_3_bss_AE80[0] = g_Minigame.toyField_runnerOnHome != 0;
-        lbl_3_bss_AE80[1] = g_Minigame.toyField_runnerOnFirst != 0;
-        lbl_3_bss_AE80[2] = g_Minigame.toyField_runnerOnSecond != 0;
-        lbl_3_bss_AE80[3] = g_Minigame.toyField_runnerOnThird != 0;
-        lbl_3_data_1963F = -1;
-        lbl_3_data_19640 = -1;
+// .text:0x000E8AC8 size:0x5C mapped:0x80727B5C
+BOOL fn_3_E8AC8(void) {
+    if (g_d_GameSettings.StadiumID != STADIUM_ID_TOY_FIELD) {
+        return FALSE;
     }
-    prevResult = lastResult;
-    lastResult = g_Minigame.toyFieldBallStateResult;
-    resultFrames += !PauseSimulation;
-    if (prevResult != lastResult) {
-        resultFrames = 0;
-    }
-    lbl_3_bss_AE51 = 0;
-}
-
-// .text:0x000E751C size:0x120 mapped:0x807265B0
-TriangleGroup* fn_3_E751C(int idx, Mtx m) {
-    ToyObjControl ctrl;
-    ToyFieldObj* obj;
-
-    ctrl.ctrl.type = 0;
-    obj = (ToyFieldObj*)&stadiumObjectCollision.objects[idx];
-    if (obj->state <= 7) {
-        CTRLSetTranslation(&ctrl.ctrl, toyPlacements[idx].pos.x, -0.04f, toyPlacements[idx].pos.z);
-        CTRLSetRotation(&ctrl.ctrl, 0.0f, toyPlacements[idx].rotY, 0.0f);
-    } else {
-        CTRLSetTranslation(&ctrl.ctrl, lbl_3_data_19644[obj->homeIndex].x, -0.04f,
-                           lbl_3_data_19644[obj->homeIndex].z);
-        CTRLSetRotation(&ctrl.ctrl, 0.0f, lbl_3_data_19698[obj->homeIndex], 0.0f);
-    }
-    CTRLBuildMatrix(&ctrl.ctrl, m);
-    return ((StadiumObject*)obj)->triangles;
-}
-
-// .text:0x000E763C size:0x3F0 mapped:0x807266D0
-void fn_3_E763C(void) {
-    Mtx m;
-    ToyObjControl ctrl;
-    StadiumObject* obj;
-    u32 size = stadiumObjectCollision.objectCount * sizeof(s32) + stadiumObjectCollision.objectCount * sizeof(u16) +
-               stadiumObjectCollision.objectCount * sizeof(f32) +
-               stadiumObjectCollision.objectCount * sizeof(VecSrcDst);
-    s32 count;
-    int off;
-    int group;
-    int j;
-
-    if (stadiumObjectCollision.vertexDataArray == NULL) {
-        stadiumObjectCollision.vertexDataArray = (VecSrcDst*)_OSAllocFromHeap(4, size);
-        stadiumObjectCollision.hazardData = (s32*)(stadiumObjectCollision.vertexDataArray + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.vertexData = (f32*)(stadiumObjectCollision.hazardData + stadiumObjectCollision.objectCount);
-        stadiumObjectCollision.vertexOffsets = (u16*)(stadiumObjectCollision.vertexData + stadiumObjectCollision.objectCount);
-    }
-    memset(stadiumObjectCollision.vertexDataArray, 0, size);
-    count = 0;
-    for (group = 0; group < 10; group++) {
-        off = (u16)(stadiumObjectCollision.vertexOffsets[count - 1] + stadiumObjectCollision.hazardData[count - 1]);
-        stadiumObjectCollision.vertexOffsets[count] = off;
-        initBoundingBoxLimits();
-        if ((AtBat_ButtonInput1._00 & PAD_BUTTON_Y) && group != 0) {
-            continue;
-        }
-        if ((AtBat_ButtonInput1._00 & PAD_BUTTON_X) && j != 0) {
-            continue;
-        }
-        for (j = 0; j < 15; j++) {
-            if (group == toyPlacements[j].group && stadiumObjectCollision.objects[j]._90b1 &&
-                stadiumObjectCollision.objects[j].triangles != NULL) {
-                ((s32*)stadiumObjectCollision.vertexData)[off] = j;
-                off++;
-                stadiumObjectCollision.hazardData[count]++;
-                ctrl.ctrl.type = 0;
-                obj = &stadiumObjectCollision.objects[j];
-                CTRLSetTranslation(&ctrl.ctrl, toyPlacements[j].pos.x, toyPlacements[j].pos.y, toyPlacements[j].pos.z);
-                CTRLSetRotation(&ctrl.ctrl, 0.0f, toyPlacements[j].rotY, 0.0f);
-                CTRLBuildMatrix(&ctrl.ctrl, m);
-                transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-            }
-        }
-        if ((u32)stadiumObjectCollision.hazardData[count] != 0) {
-            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2],
-                                        &((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2 + 1]);
-            count++;
-        }
-    }
-    for (group = 0; group < 10; group++) {
-        off = (u16)(stadiumObjectCollision.vertexOffsets[count - 1] + stadiumObjectCollision.hazardData[count - 1]);
-        stadiumObjectCollision.vertexOffsets[count] = off;
-        initBoundingBoxLimits();
-        for (j = 0; j < TOY_PROP_COUNT; j++) {
-            if (group == toyPlacements[j].group && stadiumObjectCollision.objects[j]._90b1 &&
-                stadiumObjectCollision.objects[j].triangles != NULL) {
-                ((s32*)stadiumObjectCollision.vertexData)[off] = j + firstHomeObj;
-                off++;
-                stadiumObjectCollision.hazardData[count]++;
-                ctrl.ctrl.type = 0;
-                obj = &stadiumObjectCollision.objects[j + firstHomeObj];
-                CTRLSetTranslation(&ctrl.ctrl, lbl_3_data_19644[j].x, lbl_3_data_19644[j].y, lbl_3_data_19644[j].z);
-                CTRLSetRotation(&ctrl.ctrl, 0.0f, lbl_3_data_19698[j], 0.0f);
-                CTRLBuildMatrix(&ctrl.ctrl, m);
-                transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
-            }
-        }
-        if ((u32)stadiumObjectCollision.hazardData[count] != 0) {
-            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2],
-                                        &((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2 + 1]);
-            count++;
-        }
-        stadiumObjectCollision.boundingBoxCount = count;
-    }
-}
-
-// .text:0x000E7A2C size:0xF4 mapped:0x80726AC0
-void fn_3_E7A2C(StadiumObject* obj) {
-    obj->callback = NULL;
-    obj->func = NULL;
-    obj->preDraw = NULL;
-    obj->postDraw = NULL;
-    switch (((ToyFieldObj*)obj)->state) {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-        obj->func = (int (*)(int, int, void*))fn_3_E7364;
-        obj->preDraw = (void (*)(StadiumObject*))fn_3_E6D90;
-        placedPropCount++;
-        break;
-    case 16:
-    case 17:
-    case 18:
-    case 19:
-    case 20:
-    case 21:
-    case 22:
-        obj->callback = (void (*)(StadiumObject*))fn_3_E698C;
-        obj->preDraw = (void (*)(StadiumObject*))fn_3_E68A8;
-        break;
-    case 23:
-        obj->preDraw = (void (*)(StadiumObject*))fn_3_E6798;
-        obj->postDraw = (void (*)(StadiumObject*))fn_3_E671C;
-        break;
-    case 24:
-        obj->preDraw = (void (*)(StadiumObject*))fn_3_E6684;
-        obj->postDraw = (void (*)(StadiumObject*))fn_3_E6638;
-        break;
-    case 26:
-        obj->callback = (void (*)(StadiumObject*))fn_3_E59B4;
-        break;
-    case 25:
-        obj->callback = (void (*)(StadiumObject*))fn_3_E5A1C;
-        break;
-    }
+    return fn_3_E7B20(stadiumObjectCollision.stadiumData, stadiumObjectCollision._34) != FALSE;
 }
 
 // .text:0x000E7B20 size:0xFA8 mapped:0x80726BB4
@@ -1276,74 +668,682 @@ E(u8, BOOL) fn_3_E7B20(void** files, u32* ids) {
     return TRUE;
 }
 
-// .text:0x000E8AC8 size:0x5C mapped:0x80727B5C
-BOOL fn_3_E8AC8(void) {
-    if (g_d_GameSettings.StadiumID != STADIUM_ID_TOY_FIELD) {
-        return FALSE;
+// .text:0x000E7A2C size:0xF4 mapped:0x80726AC0
+void fn_3_E7A2C(StadiumObject* obj) {
+    obj->callback = NULL;
+    obj->func = NULL;
+    obj->preDraw = NULL;
+    obj->postDraw = NULL;
+    switch (((ToyFieldObj*)obj)->state) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+        obj->func = (int (*)(int, int, void*))fn_3_E7364;
+        obj->preDraw = (void (*)(StadiumObject*))fn_3_E6D90;
+        placedPropCount++;
+        break;
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 22:
+        obj->callback = (void (*)(StadiumObject*))fn_3_E698C;
+        obj->preDraw = (void (*)(StadiumObject*))fn_3_E68A8;
+        break;
+    case 23:
+        obj->preDraw = (void (*)(StadiumObject*))fn_3_E6798;
+        obj->postDraw = (void (*)(StadiumObject*))fn_3_E671C;
+        break;
+    case 24:
+        obj->preDraw = (void (*)(StadiumObject*))fn_3_E6684;
+        obj->postDraw = (void (*)(StadiumObject*))fn_3_E6638;
+        break;
+    case 26:
+        obj->callback = (void (*)(StadiumObject*))fn_3_E59B4;
+        break;
+    case 25:
+        obj->callback = (void (*)(StadiumObject*))fn_3_E5A1C;
+        break;
     }
-    return fn_3_E7B20(stadiumObjectCollision.stadiumData, stadiumObjectCollision._34) != FALSE;
 }
 
-// .text:0x000E8B24 size:0x5F8 mapped:0x80727BB8
-void loadToyField(void** files) {
-    u32* ids;
+// .text:0x000E763C size:0x3F0 mapped:0x807266D0
+void fn_3_E763C(void) {
+    Mtx m;
+    ToyObjControl ctrl;
+    StadiumObject* obj;
+    u32 size = stadiumObjectCollision.objectCount * sizeof(s32) + stadiumObjectCollision.objectCount * sizeof(u16) +
+               stadiumObjectCollision.objectCount * sizeof(f32) +
+               stadiumObjectCollision.objectCount * sizeof(VecSrcDst);
+    s32 count;
+    int off;
+    int group;
+    int j;
+
+    if (stadiumObjectCollision.vertexDataArray == NULL) {
+        stadiumObjectCollision.vertexDataArray = (VecSrcDst*)_OSAllocFromHeap(4, size);
+        stadiumObjectCollision.hazardData = (s32*)(stadiumObjectCollision.vertexDataArray + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.vertexData = (f32*)(stadiumObjectCollision.hazardData + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.vertexOffsets = (u16*)(stadiumObjectCollision.vertexData + stadiumObjectCollision.objectCount);
+    }
+    memset(stadiumObjectCollision.vertexDataArray, 0, size);
+    count = 0;
+    for (group = 0; group < 10; group++) {
+        off = (u16)(stadiumObjectCollision.vertexOffsets[count - 1] + stadiumObjectCollision.hazardData[count - 1]);
+        stadiumObjectCollision.vertexOffsets[count] = off;
+        initBoundingBoxLimits();
+        if ((AtBat_ButtonInput1._00 & PAD_BUTTON_Y) && group != 0) {
+            continue;
+        }
+        if ((AtBat_ButtonInput1._00 & PAD_BUTTON_X) && j != 0) {
+            continue;
+        }
+        for (j = 0; j < 15; j++) {
+            if (group == toyPlacements[j].group && stadiumObjectCollision.objects[j]._90b1 &&
+                stadiumObjectCollision.objects[j].triangles != NULL) {
+                ((s32*)stadiumObjectCollision.vertexData)[off] = j;
+                off++;
+                stadiumObjectCollision.hazardData[count]++;
+                ctrl.ctrl.type = 0;
+                obj = &stadiumObjectCollision.objects[j];
+                CTRLSetTranslation(&ctrl.ctrl, toyPlacements[j].pos.x, toyPlacements[j].pos.y, toyPlacements[j].pos.z);
+                CTRLSetRotation(&ctrl.ctrl, 0.0f, toyPlacements[j].rotY, 0.0f);
+                CTRLBuildMatrix(&ctrl.ctrl, m);
+                transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
+            }
+        }
+        if ((u32)stadiumObjectCollision.hazardData[count] != 0) {
+            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2],
+                                        &((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2 + 1]);
+            count++;
+        }
+    }
+    for (group = 0; group < 10; group++) {
+        off = (u16)(stadiumObjectCollision.vertexOffsets[count - 1] + stadiumObjectCollision.hazardData[count - 1]);
+        stadiumObjectCollision.vertexOffsets[count] = off;
+        initBoundingBoxLimits();
+        for (j = 0; j < TOY_PROP_COUNT; j++) {
+            if (group == toyPlacements[j].group && stadiumObjectCollision.objects[j]._90b1 &&
+                stadiumObjectCollision.objects[j].triangles != NULL) {
+                ((s32*)stadiumObjectCollision.vertexData)[off] = j + firstHomeObj;
+                off++;
+                stadiumObjectCollision.hazardData[count]++;
+                ctrl.ctrl.type = 0;
+                obj = &stadiumObjectCollision.objects[j + firstHomeObj];
+                CTRLSetTranslation(&ctrl.ctrl, lbl_3_data_19644[j].x, lbl_3_data_19644[j].y, lbl_3_data_19644[j].z);
+                CTRLSetRotation(&ctrl.ctrl, 0.0f, lbl_3_data_19698[j], 0.0f);
+                CTRLBuildMatrix(&ctrl.ctrl, m);
+                transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
+            }
+        }
+        if ((u32)stadiumObjectCollision.hazardData[count] != 0) {
+            storeBoundingBoxCoordinates(&((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2],
+                                        &((Vec*)stadiumObjectCollision.vertexDataArray)[count * 2 + 1]);
+            count++;
+        }
+        stadiumObjectCollision.boundingBoxCount = count;
+    }
+}
+
+// .text:0x000E751C size:0x120 mapped:0x807265B0
+TriangleGroup* fn_3_E751C(int idx, Mtx m) {
+    ToyObjControl ctrl;
+    ToyFieldObj* obj;
+
+    ctrl.ctrl.type = 0;
+    obj = (ToyFieldObj*)&stadiumObjectCollision.objects[idx];
+    if (obj->state <= 7) {
+        CTRLSetTranslation(&ctrl.ctrl, toyPlacements[idx].pos.x, -0.04f, toyPlacements[idx].pos.z);
+        CTRLSetRotation(&ctrl.ctrl, 0.0f, toyPlacements[idx].rotY, 0.0f);
+    } else {
+        CTRLSetTranslation(&ctrl.ctrl, lbl_3_data_19644[obj->homeIndex].x, -0.04f,
+                           lbl_3_data_19644[obj->homeIndex].z);
+        CTRLSetRotation(&ctrl.ctrl, 0.0f, lbl_3_data_19698[obj->homeIndex], 0.0f);
+    }
+    CTRLBuildMatrix(&ctrl.ctrl, m);
+    return ((StadiumObject*)obj)->triangles;
+}
+
+// .text:0x000E7424 size:0xF8 mapped:0x807264B8
+void fn_3_E7424(void) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
+        roundCount++;
+        lbl_3_bss_AE80[0] = g_Minigame.toyField_runnerOnHome != 0;
+        lbl_3_bss_AE80[1] = g_Minigame.toyField_runnerOnFirst != 0;
+        lbl_3_bss_AE80[2] = g_Minigame.toyField_runnerOnSecond != 0;
+        lbl_3_bss_AE80[3] = g_Minigame.toyField_runnerOnThird != 0;
+        lbl_3_data_1963F = -1;
+        lbl_3_data_19640 = -1;
+    }
+    prevResult = lastResult;
+    lastResult = g_Minigame.toyFieldBallStateResult;
+    resultFrames += !PauseSimulation;
+    if (prevResult != lastResult) {
+        resultFrames = 0;
+    }
+    lbl_3_bss_AE51 = 0;
+}
+
+// .text:0x000E7388 size:0x9C mapped:0x8072641C
+void processToyFieldObjectCollisions(Mtx view, StadiumDrawOrder* order) {
+    StadiumDrawOrder* front = order;
+    StadiumDrawOrder* back;
+    StadiumObject* obj;
+    int i;
+
+    i = stadiumObjectCollision.objectCount - 1;
+    obj = &stadiumObjectCollision.objects[i];
+    do {
+        if (!obj->hasShadow) {
+            front->index = i;
+            front++;
+        }
+        obj--;
+    } while (i-- != 0);
+    i = stadiumObjectCollision.objectCount - 1;
+    back = order + stadiumObjectCollision.objectCount;
+    obj = &stadiumObjectCollision.objects[i];
+    do {
+        if (obj->hasShadow) {
+            back--;
+            back->index = i;
+            back->depth = 1.0f;
+        }
+        obj--;
+    } while (i-- != 0);
+}
+
+// .text:0x000E7364 size:0x24 mapped:0x807263F8
+void fn_3_E7364(int idx) {
+    lbl_3_data_19640 = ((ToyFieldObj*)&stadiumObjectCollision.objects[idx])->slot;
+}
+
+// .text:0x000E7350 size:0x14 mapped:0x807263E4
+void fn_3_E7350(void) {
+    lbl_3_data_1963F = lbl_3_data_19640;
+}
+
+void fn_3_E6D90(ToyFieldObj* obj) {
+
+    fn_3_E5A84(obj);
+    if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
+        fn_3_E6528(obj);
+        if (hitAll) {
+            hitAll = FALSE;
+        }
+    }
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
+        if (g_Ball.AtBat_ContactResult != 0) {
+            if (lbl_3_data_1963F == obj->slot &&
+                g_Minigame.maybeTFCollisionResultState == lbl_3_data_1972C[obj->state]) {
+                memcpy(obj->color, obj->hitColor, 4);
+                obj->bodyColor = lbl_3_data_19024.colors[8][2];
+                if (!obj->showMarker) {
+                    toyPlaySound(0x14, 0x28);
+                }
+                obj->showMarker = TRUE;
+                if (g_Minigame.toyFieldBallStateResult != 0 &&
+                    g_Minigame.toyFieldBallStateResult == lbl_3_data_1972C[obj->state] &&
+                    obj->state >= TOY_STATE_HOME) {
+                    if (!lbl_3_data_196B4[obj->prop]) {
+                        toyPlaySound(0x17, 0x2E);
+                    }
+                    lbl_3_data_196B4[obj->prop] = 1;
+                }
+            } else {
+                memcpy(obj->color, obj->missColor, 4);
+                obj->bodyColor = lbl_3_data_19024.colors[8][0];
+                obj->showMarker = FALSE;
+            }
+        }
+    } else {
+        obj->_A0 = 0;
+    }
+    if (hitAll) {
+        memcpy(obj->color, obj->hitColor, 4);
+        obj->bodyColor = lbl_3_data_19024.colors[8][2];
+        obj->showMarker = TRUE;
+    }
+    fn_3_E5FEC(obj);
+    fn_3_E6578(obj);
+    if (obj->extraModel != NULL) {
+        sknRelated(obj->extraModel, fn_80052768_getCamera(returnsCurrentMode())->view);
+        obj->extraModel->root->nodes[2]->dispObj = obj->extraModel->root->nodes[2]->altDispObj;
+    }
+}
+
+// .text:0x000E6A48 size:0x348 mapped:0x80725ADC
+void fn_3_E6A48(ToyFieldObj* obj) {
+    fn_3_E5A84(obj);
+    fn_3_E6578(obj);
+    if (obj->extraModel != NULL) {
+        fn_3_E5FEC(obj);
+        sknRelated(obj->extraModel, fn_80052768_getCamera(returnsCurrentMode())->view);
+    }
+    if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyFieldBallStateResult != 0 &&
+        g_Minigame.toyFieldBallStateResult == lbl_3_data_1972C[obj->state] && lbl_3_data_1963F == obj->slot &&
+        obj->state >= TOY_STATE_HOME) {
+        lbl_3_data_196B4[obj->prop] = 1;
+    }
+}
+
+// .text:0x000E698C size:0xBC mapped:0x80725A20
+void fn_3_E698C(ToyFieldObj* obj) {
+    void* actor = obj->model->root;
+    f32 frame = fn_800B4C40(obj->model->root);
+    u8 prop = obj->state - TOY_PROP_SLOT;
+
+    if (!lbl_3_data_196B4[prop]) {
+        setActorAnimFrame(actor, 0.0f);
+        AnimateActorBones(actor);
+    }
+    if (lbl_3_data_196B4[prop] && frame <= 60.0f) {
+        AnimateActorBones(actor);
+    }
+}
+
+// .text:0x000E68A8 size:0xE4 mapped:0x8072593C
+void fn_3_E68A8(ToyFieldObj* obj) {
+    ToyActorRoot* extraRoot = obj->extraModel->root;
+    f32 frame = fn_800B4C40(obj->model->root) - obj->model->animSpeed;
+
+    if (frame < 0.0f) {
+        frame = 0.0f;
+    }
+    if (obj->extraModel != NULL) {
+        memcpy(obj->extraModel->ctrl, obj, sizeof(obj->extraModel->ctrl));
+        setActorAnimFrame(extraRoot, frame);
+        fn_800BDA24(obj->extraModel);
+        obj->extraModel->root->drawFlags =
+            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
+        sknRelated(obj->extraModel, fn_80052768_getCamera(returnsCurrentMode())->view);
+    }
+}
+
+// .text:0x000E67F4 size:0xB4 mapped:0x80725888
+void fn_3_E67F4(void) {
     u32 i;
+    void* actor;
 
-    stadiumObjectCollision.preUpdateFunc = fn_3_E7424;
-    stadiumObjectCollision.gameStatusIsLiveBall = FALSE;
-    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 0xBC);
-    processStadiumFileObjects(enumObjTypeInFile_ARRAY_807cac10, 0x2F, (u8*)files, ids);
-    TOY_ANIM_TABLE = ActorObjectInitTable(30);
-    animateBallRelated(TOY_ANIM_TABLE, 0, 0, files[ids[1]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 1, 1, files[ids[2]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 2, 2, files[ids[3]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 3, 3, files[ids[4]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 4, 4, files[ids[5]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 5, 5, files[ids[6]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 6, 6, files[ids[7]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 7, 7, files[ids[8]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 8, 8, files[ids[9]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 9, 9, files[ids[10]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 10, 10, files[ids[11]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 11, 11, files[ids[12]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 12, 12, files[ids[13]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 13, 13, files[ids[14]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 14, 14, files[ids[15]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 15, 15, files[ids[16]], 0, 0);
     for (i = 0; i < TOY_PROP_COUNT; i++) {
-        animateBallRelated(TOY_ANIM_TABLE, TOY_PROP_SLOT + i, TOY_PROP_SLOT + i, files[ids[i + 17]], 0, 0);
-        actorSetAnimBank((ACTActor*)(TOY_ANIM_TABLE + (TOY_PROP_SLOT + i) * 0x90 + 0x34), (u32)files[ids[i + 17] + 2]);
+        lbl_3_data_196B4[i] = 0;
+        actor = ((ToyAnimSlot*)TOY_ANIM_TABLE)[TOY_PROP_SLOT + i].act.actor;
+        toyActSetFrame((ACTActor*)(TOY_ANIM_TABLE + (TOY_PROP_SLOT + i) * 0x90 + 0x34), 20.0f);
+        setActorAnimFrame(actor, ((ToyAnimSlot*)TOY_ANIM_TABLE)[TOY_PROP_SLOT + i].act.animFrame);
+        AnimateActorBones(actor);
     }
-    animateBallRelated(TOY_ANIM_TABLE, 23, 23, files[ids[24]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 24, 24, files[ids[25]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 25, 25, files[ids[26]], 0, 0);
-    actorSetAnimBank((ACTActor*)(TOY_ANIM_TABLE + 25 * 0x90 + 0x34), (u32)files[ids[26] + 2]);
-    animateBallRelated(TOY_ANIM_TABLE, 26, 26, files[ids[27]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 27, 27, files[ids[28]], 0, 0);
-    animateBallRelated(TOY_ANIM_TABLE, 28, 28, files[ids[29]], 0, 0);
-    actorSetAnimBank((ACTActor*)(TOY_ANIM_TABLE + 28 * 0x90 + 0x34), (u32)files[ids[29] + 2]);
-    toyActSetFrame((ACTActor*)(TOY_ANIM_TABLE + 28 * 0x90 + 0x34), 20.0f);
-    setActorAnimFrame(((ToyAnimSlot*)TOY_ANIM_TABLE)[28].act.actor, ((ToyAnimSlot*)TOY_ANIM_TABLE)[28].act.animFrame);
-    animateBallRelated(TOY_ANIM_TABLE, 29, 29, files[ids[30]], 0, 0);
-    actorSetAnimBank((ACTActor*)(TOY_ANIM_TABLE + 29 * 0x90 + 0x34), (u32)files[ids[30] + 2]);
-    toyActSetFrame((ACTActor*)(TOY_ANIM_TABLE + 29 * 0x90 + 0x34), 60.0f);
-    setActorAnimFrame(((ToyAnimSlot*)TOY_ANIM_TABLE)[29].act.actor, ((ToyAnimSlot*)TOY_ANIM_TABLE)[29].act.animFrame);
-    stadiumObjectCollision.propCount = 30;
-    for (i = 0; i < stadiumObjectCollision.propCount; i++) {
-        fn_800BD478(TOY_ANIM_TABLE + i * 0x90 + 0x34, files[ids[i + 1]]);
-    }
-    for (i = 0; i < 30; i++) {
-        fn_800BD548(TOY_ANIM_TABLE + i * 0x90 + 0x34, 4, stadiumObjectCollision.lights[0],
-                    stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
-                    stadiumObjectCollision.lights[3]);
-    }
-    stadiumObjectCollision.objectCount = 32;
-    stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
-    memset(stadiumObjectCollision.objects, 0, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
-    stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(0x20, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
-    memset(stadiumObjectCollision.objectsRelated, 0, stadiumObjectCollision.objectCount * sizeof(StadiumObject));
-    stadiumObjectCollision.vertexDataArray = NULL;
-    fn_3_E7B20(files, ids);
-    roundCount = 0;
 }
 
+// .text:0x000E6798 size:0x5C mapped:0x8072582C
+void fn_3_E6798(ToyFieldObj* obj) {
+    ToyActorRoot* root = obj->model->root;
+    int i;
+
+    for (i = 0; i < 7; i++) {
+        if (lbl_3_data_196B4[i]) {
+            root->nodes[i]->dispObj = root->nodes[i]->altDispObj;
+        } else {
+            root->nodes[i]->dispObj = NULL;
+        }
+    }
+}
+
+// .text:0x000E671C size:0x7C mapped:0x807257B0
+void fn_3_E671C(ToyFieldObj* obj) {
+    ToyActorRoot* root = obj->model->root;
+    int i;
+
+    for (i = 0; i < 7; i++) {
+        root->nodes[i]->dispObj = root->nodes[i]->altDispObj;
+    }
+}
+
+// .text:0x000E6684 size:0x98 mapped:0x80725718
+void fn_3_E6684(ToyFieldObj* obj) {
+    ToyActorNode* node;
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        node = obj->model->root->nodes[i];
+        if (lbl_3_bss_AE80[i + 1]) {
+            node->dispObj = node->altDispObj;
+        } else {
+            node->dispObj = NULL;
+        }
+    }
+}
+
+// .text:0x000E6638 size:0x4C mapped:0x807256CC
+void fn_3_E6638(ToyFieldObj* obj) {
+    obj->model->root->nodes[0]->dispObj = obj->model->root->nodes[0]->altDispObj;
+    obj->model->root->nodes[1]->dispObj = obj->model->root->nodes[1]->altDispObj;
+    obj->model->root->nodes[2]->dispObj = obj->model->root->nodes[2]->altDispObj;
+}
+
+// .text:0x000E6578 size:0xC0 mapped:0x8072560C
+void fn_3_E6578(ToyFieldObj* obj) {
+    ToyDisplayObj* disp;
+    ToyDisplayState* state;
+
+    if (obj->extraModel != NULL) {
+        disp = obj->extraModel->root->nodes[1]->dispObj;
+        state = disp->state;
+        if (disp->ref->kind->type != TOY_DISPLAY_TEV) {
+            OSPanic("sta_c6.c", 0x713, "参照するディスプレイステートがTEV設定部分じゃないです\n");
+        }
+        if (obj->state == 2) {
+            state->tev->mode = 1;
+        } else if (obj->state == 10) {
+            state->tev->mode = 0;
+        } else {
+            state->tev->mode = 4;
+        }
+    }
+}
+
+// .text:0x000E6528 size:0x50 mapped:0x807255BC
+void fn_3_E6528(ToyFieldObj* obj) {
+    memcpy(obj->color, obj->baseColor, 4);
+    obj->bodyColor = lbl_3_data_19024.colors[8][1];
+    obj->showMarker = FALSE;
+}
+
+// .text:0x000E64A8 size:0x80 mapped:0x8072553C
+u8* fn_3_E64A8(void) {
+    switch ((u8)(rand() % 3)) {
+    case 0:
+        return lbl_3_data_19018[0];
+    case 1:
+        return lbl_3_data_19018[1];
+    default:
+        return lbl_3_data_19018[2];
+    }
+}
+
+// .text:0x000E6410 size:0x98 mapped:0x807254A4
+void fn_3_E6410(ToyFieldObj* obj) {
+    u8* candidates[2];
+    u8** out = candidates;
+    u8* color = lbl_3_data_19018[0];
+    int i;
+
+    for (i = 0; i < 3; i++, color += 4) {
+        if (obj->colorFrom != color) {
+            *out++ = color;
+        }
+    }
+    obj->colorTo = candidates[rand() % 2];
+}
+
+// .text:0x000E5FEC size:0x424 mapped:0x80725080
+void fn_3_E5FEC(ToyFieldObj* obj) {
+    ToyColorAttr* attr;
+    void* dst;
+
+    attr = obj->extraModel->root->nodes[1]->dispObj->color;
+    dst = attr->data;
+    switch ((u8)(attr->formatBits >> 4)) {
+    case GX_RGB565:
+        *(u16*)dst = ((u16)(obj->color[0] >> 3) & 0x1F) << 11;
+        *(u16*)dst |= ((u16)(obj->color[1] >> 2) & 0x3F) << 5;
+        *(u16*)dst |= (u16)(obj->color[2] >> 3) & 0x1F;
+        DCStoreRange(dst, 2);
+        break;
+    case GX_RGBA4:
+        *(u16*)dst = ((u16)(obj->color[0] >> 4) & 0xF) << 12;
+        *(u16*)dst |= ((u16)(obj->color[1] >> 4) & 0xF) << 8;
+        *(u16*)dst |= ((u16)(obj->color[2] >> 4) & 0xF) << 4;
+        *(u16*)dst |= (u16)(obj->color[3] >> 4) & 0xF;
+        DCStoreRange(dst, 2);
+        break;
+    case GX_RGBA8:
+        memcpy(dst, obj->color, 4);
+        DCStoreRange(dst, 4);
+        break;
+    case GX_RGB8:
+    case GX_RGBX8:
+        *(u32*)dst = obj->color[0] << 16;
+        *(u32*)dst |= obj->color[1] << 8;
+        *(u32*)dst |= obj->color[2];
+        DCStoreRange(dst, 3);
+        break;
+    case GX_RGBA6:
+        *(u32*)dst = (obj->color[0] & 0xFC) << 24;
+        *(u32*)dst = (obj->color[1] & 0xFC) << 18;
+        *(u32*)dst = (obj->color[2] & 0xFC) << 12;
+        *(u32*)dst = (obj->color[3] & 0xFC) << 6;
+        DCStoreRange(dst, 3);
+        break;
+    }
+    if (lbl_3_data_1976C) {
+        if (obj->showMarker) {
+            obj->extraModel->root->nodes[2]->dispObj = obj->extraModel->root->nodes[2]->altDispObj;
+        } else {
+            obj->extraModel->root->nodes[2]->dispObj = NULL;
+        }
+    } else {
+        obj->extraModel->root->nodes[2]->dispObj = NULL;
+    }
+    attr = obj->model->root->nodes[0]->dispObj->color;
+    dst = attr->data;
+    switch ((u8)(attr->formatBits >> 4)) {
+    case GX_RGB565:
+        *(u16*)dst = ((u16)(obj->bodyColor[0] >> 3) & 0x1F) << 11;
+        *(u16*)dst |= ((u16)(obj->bodyColor[1] >> 2) & 0x3F) << 5;
+        *(u16*)dst |= (u16)(obj->bodyColor[2] >> 3) & 0x1F;
+        DCStoreRange(dst, 2);
+        break;
+    case GX_RGBA4:
+        *(u16*)dst = ((u16)(obj->bodyColor[0] >> 4) & 0xF) << 12;
+        *(u16*)dst |= ((u16)(obj->bodyColor[1] >> 4) & 0xF) << 8;
+        *(u16*)dst |= ((u16)(obj->bodyColor[2] >> 4) & 0xF) << 4;
+        *(u16*)dst |= (u16)(obj->bodyColor[3] >> 4) & 0xF;
+        DCStoreRange(dst, 2);
+        break;
+    case GX_RGBA8:
+        memcpy(dst, obj->bodyColor, 4);
+        DCStoreRange(dst, 4);
+        break;
+    case GX_RGB8:
+    case GX_RGBX8:
+        *(u32*)dst = obj->bodyColor[0] << 16;
+        *(u32*)dst |= obj->bodyColor[1] << 8;
+        *(u32*)dst |= obj->bodyColor[2];
+        DCStoreRange(dst, 3);
+        break;
+    case GX_RGBA6:
+        *(u32*)dst = (obj->bodyColor[0] & 0xFC) << 24;
+        *(u32*)dst = (obj->bodyColor[1] & 0xFC) << 18;
+        *(u32*)dst = (obj->bodyColor[2] & 0xFC) << 12;
+        *(u32*)dst = (obj->bodyColor[3] & 0xFC) << 6;
+        DCStoreRange(dst, 3);
+        break;
+    }
+}
+
+// .text:0x000E5E70 size:0x17C mapped:0x80724F04
+void fn_3_E5E70(u8* out, u8 formatBits, void* src) {
+    u8 format = formatBits >> 4;
+
+    if (out == NULL || src == NULL) {
+        return;
+    }
+    switch (format) {
+    case GX_RGB565:
+        out[0] = (*(u16*)src >> 8) & 0xF8;
+        out[1] = (*(u16*)src >> 3) & 0xFC;
+        out[2] = *(u16*)src << 3;
+        out[3] = 0xFF;
+        break;
+    case GX_RGBA4:
+        out[0] = (*(u16*)src >> 12) & 0xF;
+        out[1] = (*(u16*)src >> 8) & 0xF;
+        out[2] = (*(u16*)src >> 4) & 0xF;
+        out[3] = *(u16*)src & 0xF;
+        out[0] = out[0] | (out[0] << 4);
+        out[1] = out[1] | (out[1] << 4);
+        out[2] = out[2] | (out[2] << 4);
+        out[3] = out[3] | (out[3] << 4);
+        break;
+    case GX_RGBA8:
+        out[0] = *(u32*)src >> 24;
+        out[1] = *(u32*)src >> 16;
+        out[2] = *(u32*)src >> 8;
+        out[3] = *(u32*)src;
+        break;
+    case GX_RGB8:
+    case GX_RGBX8:
+        out[0] = *(u32*)src >> 24;
+        out[1] = *(u32*)src >> 16;
+        out[2] = *(u32*)src >> 8;
+        out[3] = 0xFF;
+        break;
+    case GX_RGBA6:
+        out[0] = (*(u16*)src >> 16) & 0xFC;
+        out[1] = (*(u16*)src >> 10) & 0xFC;
+        out[2] = (*(u16*)src >> 4) & 0xFC;
+        out[3] = *(u16*)src << 2;
+        break;
+    }
+}
+
+// .text:0x000E5E14 size:0x5C mapped:0x80724EA8
+int fn_3_E5E14(ToyColorRef* ref) {
+    switch ((u8)(ref->attr->formatBits >> 4)) {
+    case GX_RGB565:
+    case GX_RGBA4:
+        return 2;
+    case GX_RGBA8:
+        return 4;
+    case GX_RGB8:
+    case GX_RGBX8:
+    case GX_RGBA6:
+        return 3;
+    }
+    return 0;
+}
+
+// .text:0x000E5CBC size:0x158 mapped:0x80724D50
+void fn_3_E5CBC(ToyFieldObj* obj, f32 t) {
+    u8* from = obj->colorFrom;
+    u8* to = obj->colorTo;
+
+    if (t > 1.0f) {
+        t = 1.0f;
+    } else if (t < 0.0f) {
+        t = 0.0f;
+    }
+    obj->color[0] = (1.0f - t) * from[0] + t * to[0];
+    obj->color[1] = (1.0f - t) * from[1] + t * to[1];
+    obj->color[2] = (1.0f - t) * from[2] + t * to[2];
+    obj->color[3] = (1.0f - t) * from[3] + t * to[3];
+}
+
+// .text:0x000E5A84 size:0x238 mapped:0x80724B18
+void fn_3_E5A84(ToyFieldObj* obj) {
+    Mtx base;
+    ToyObjControl ctrl;
+    ToyActorNode* node;
+    int i;
+
+    PSMTXIdentity(base);
+    ctrl.ctrl.type = 0;
+    if (obj->state < TOY_STATE_HOME) {
+        CTRLSetTranslation(&ctrl.ctrl, toyPlacements[obj->slot].pos.x, toyPlacements[obj->slot].pos.y,
+                           toyPlacements[obj->slot].pos.z);
+        CTRLSetRotation(&ctrl.ctrl, 0.0f, toyPlacements[obj->slot].rotY, 0.0f);
+    } else {
+        CTRLSetTranslation(&ctrl.ctrl, lbl_3_data_19644[obj->homeIndex].x, lbl_3_data_19644[obj->homeIndex].y,
+                           lbl_3_data_19644[obj->homeIndex].z);
+        CTRLSetRotation(&ctrl.ctrl, 0.0f, lbl_3_data_19698[obj->homeIndex], 0.0f);
+    }
+    CTRLBuildMatrix(&ctrl.ctrl, base);
+    for (i = 0; i < obj->model->root->nodeCount; i++) {
+        node = obj->model->root->nodes[i];
+        CTRLBuildMatrix(&node->ctrl, node->worldMtx);
+        PSMTXConcat(base, node->worldMtx, node->worldMtx);
+        PSMTXCopy(node->worldMtx, node->dispObj->mtx);
+    }
+    if (obj->extraModel != NULL) {
+        for (i = 0; i < obj->extraModel->root->nodeCount; i++) {
+            node = obj->extraModel->root->nodes[i];
+            CTRLBuildMatrix(&node->ctrl, node->worldMtx);
+            PSMTXConcat(base, node->worldMtx, node->worldMtx);
+            if (node->dispObj != NULL) {
+                PSMTXCopy(node->worldMtx, node->dispObj->mtx);
+            }
+        }
+        obj->extraModel->root->drawFlags =
+            fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
+    }
+    obj->model->root->drawFlags =
+        fn_800B3C04(0, (StadiumModelNode*)obj->model->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
+}
+
+// .text:0x000E5A1C size:0x68 mapped:0x80724AB0
+void fn_3_E5A1C(StadiumObject* obj) {
+    ACTActor* act = ((ACTActor*)obj->model)->actor;
+
+    if (1.0f + fn_800B4C40(act) > 420.0f) {
+        setActorAnimFrame(act, 60.0f);
+    }
+    AnimateActorBones(act);
+}
+
+// .text:0x000E59B4 size:0x68 mapped:0x80724A48
+void fn_3_E59B4(StadiumObject* obj) {
+    ACTActor* act = ((ACTActor*)obj->model)->actor;
+
+    if (1.0f + fn_800B4C40(act) > 340.0f) {
+        setActorAnimFrame(act, 20.0f);
+    }
+    AnimateActorBones(act);
+}
+
+// .text:0x000E5924 size:0x90 mapped:0x807249B8
+BOOL fn_3_E5924(void) {
+    int i;
+
+    for (i = 0; i < TOY_PROP_COUNT; i++) {
+        if (!lbl_3_data_196B4[i]) {
+            break;
+        }
+    }
+    if (i >= TOY_PROP_COUNT) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// .text:0x000E587C size:0xA8 mapped:0x80724910
+int fn_3_E587C(void) {
+    int count = 0;
+    int last;
+    int i;
+
+    for (i = 0; i < TOY_PROP_COUNT; i++) {
+        if (lbl_3_data_196B4[i]) {
+            last = i;
+            count++;
+        }
+    }
+    if (count != 1) {
+        return -1;
+    }
+    return last;
+}

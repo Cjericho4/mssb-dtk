@@ -2,16 +2,16 @@
 
 Durable, cross-file findings promoted out of individual `match` grind
 sessions. The per-file checkpoint at
-`build/.match_grind/<unit>.md` is gitignored scratch — it holds a session's
-raw hypothesis log and is deleted once that file hits 100%. Anything in it
-that's likely to recur in *other* files gets promoted here instead, so it
-survives the prune and is visible to the next person (or agent) who runs into
-the same shape of problem.
+`docs/match_grind/<unit>.md` is tracked in git — it holds that file's raw
+hypothesis log and is kept (marked `Status: complete`) once the file hits
+100%. Anything in it that's likely to recur in *other* files gets promoted
+here as well, so the next person (or agent) who runs into the same shape of
+problem finds it without reading every per-file log.
 
 Add a new entry whenever a grind session finds something reusable. Keep
 entries short: what the pattern looks like, what it means, and where it was
 first seen. This is not a log of every attempt — that's what the per-file
-checkpoint is for while it's still alive.
+checkpoint is for.
 
 ## MWCC codegen signatures
 
@@ -273,7 +273,7 @@ First run through in full on `game/game/batting/batter`'s `lbl_3_bss_34`
 (target reports 0xC bytes at `.bss:0x34`, `scope:local`; our source only had
 a 4-byte non-static `int`) — all four checks came back negative, so the
 inflation-bug theory was dropped. See
-`build/.match_grind/game_game_batting_batter.md` (Session 8) for the full
+`docs/match_grind/game_game_batting_batter.md` (Session 8) for the full
 trace; the true content of the extra 8 bytes remains an open, honestly-
 documented gap (no code anywhere in the game touches them, per
 `tools/ghidra_query.py data <addr>`), not something this checklist can
@@ -871,7 +871,7 @@ too). Implementing a yield-0 hub buys nothing immediately.
 
 Confirmed prediction: implementing `autoMovementDetermineWhatToDo` (484 B, a
 leaf) took itself 0% -> 100% and simultaneously took `setDeepFlyCornerOutfielderPresets` and
-`fn_3_40D54` from 7.69% -> 100% each, in one build. Three functions matched
+`aITeam_cornerOutfieldersDetermineWhatToDo` from 7.69% -> 100% each, in one build. Three functions matched
 from one change.
 
 ## Pointer-local scope of assignment is a separate lever from pointer-vs-array
@@ -882,7 +882,7 @@ fixed-index access (and wrong for loop induction)" above. That entry frames
 the choice as binary (declare the pointer vs. use the index). There is a
 third, finer lever: *where in the function the pointer is assigned*.
 
-Measured on `fn_3_49EA8`, three steps, identical semantics throughout, only
+Measured on `sendFielderToPresetPosition`, three steps, identical semantics throughout, only
 the pointer's declaration/assignment placement changing:
 - `InMemFielder* fielder = &g_Fielders[i];` initialized at the top and used
   for every store: **89.86%**
@@ -915,7 +915,7 @@ First seen: `game/game/fielding/fielder` (2026-09, sessions 3-4).
 percentages for the exact same build, and both are correct under their own
 method: `report generate` resolves relocations with full cross-object
 context, so it scores relocation-bearing instructions a per-unit diff cannot
-resolve, and its numbers run higher. Worked example: `fn_3_4DB84` in
+resolve, and its numbers run higher. Worked example: `isFielderAheadOfBallPath` in
 `fielder` reads 80.00% under `report generate` and 77.08% under
 per-unit `diff`, both current, both correct.
 
@@ -3585,7 +3585,7 @@ A pass over every game unit, looking for hand-written copies of functions that M
   inlined helper of its own unit: 27 hosts and 51 copies (32 pasted blocks, plus 19 calls to a
   pointer-form `static inline`). No host lost score (+0.04 .text, 3 new
   100%). A copy whose argument came from a struct field (`out.x`) scored higher with the field first
-  copied into a local (`x = out.x; f(i, x, z)`) than with the field passed directly (fn_3_4597C, 99.31 vs 99.54).
+  copied into a local (`x = out.x; f(i, x, z)`) than with the field passed directly (setFielderAutoCoordsOnThrowLine, 99.31 vs 99.54).
 
 ### Findings from the minigame_framework second pass (2026-10)
 Unit `game/game/minigame/minigame_framework`, 41 -> 49 of 59 functions at 100%.
@@ -4013,7 +4013,7 @@ units reached 100%.
 
 Second pass on `src/menus/text_110B0.c` (.text 95.12 -> 98.77, 2 -> 5 of 7 functions at 100%)
 and `src/menus/main_menu.c` (.text 91.42 -> 99.43, .data 100; 7 -> 12 of 15). Neither unit is at 100%, so
-neither is flipped. Checkpoints: `build/.match_grind/menus_menus_{text_110B0,main_menu}.md`.
+neither is flipped. Checkpoints: `docs/match_grind/menus_menus_{text_110B0,main_menu}.md`.
 
 - **`sym+0x8@ha` in the target means dtk merged several small `.sbss` objects into one symbol.**
   Every menu-REL reference to `lbl_803CBCD0` (0x18) was `+0x8` or `+0x10`, and the DOL reads
@@ -4064,7 +4064,7 @@ neither is flipped. Checkpoints: `build/.match_grind/menus_menus_{text_110B0,mai
 
 Second pass on `src/menus/captain_select/captain_select.c` (.text 96.23 -> 98.77, .data now owned
 and 100%; 9 -> 12 of 17 functions at 100%). Not flipped: four functions are still short. Checkpoint:
-`build/.match_grind/menus_menus_captain_select_captain_select.md`.
+`docs/match_grind/menus_menus_captain_select_captain_select.md`.
 
 - **A pooled `base + 0x418` into another symbol means the unit owns that `.data`.** fn_2_16460 read
   three camera vectors as `lbl_2_data_19E8 + 0x418/0x424/0x430` (first field folded, the others
@@ -4079,7 +4079,7 @@ and 100%; 9 -> 12 of 17 functions at 100%). Not flipped: four functions are stil
 - **Value numbering distinguishes `int` from `u32`/`s32` even for the same bits.** In BPress the target
   keeps `c` (the slot) in a callee-saved register for indexing, but re-derives `clrlwi r3, rIdx, 24`
   from the parameter at each call that takes the slot. `int c = (u8)idx` made MWCC reuse `c` there.
-  Declaring the callee's parameter `u32` (fn_2_16A74) or writing the argument as `idx & 0xFF`
+  Declaring the callee's parameter `u32` (captainSelect_setModelVisible) or writing the argument as `idx & 0xFF`
   stops the reuse (94.0 -> 96.4). `u32 c`/`s32 c` themselves turned the slot loads into `lbzu` walks.
 - **`slwi` on a slot index means a 32-bit variable known to be zero-extended; `clrlslwi` means a
   `u8` variable.** `u8 slot`/`u8 c` locals re-extend at every word index. `int slot = ...` (handleInputs),
@@ -4089,7 +4089,7 @@ and 100%; 9 -> 12 of 17 functions at 100%). Not flipped: four functions are stil
   loaded `charID` into `r4` and `li r5, 1` before `bl fn_8004D4F0`; the DOL body compares `r4`
   against `challengeCaptainCharIDArray` and branches on `r5`. It is the challenge-mode team
   add/remove `(team, charID, add)`, not a one-argument call (behaviour fix).
-- **`stopShowingCaptainProfile` takes the port's captain slot.** captainSelectScreenInputs passed
+- **`closeZMenu` takes the port's captain slot.** captainSelectScreenInputs passed
   the port; the target passes the `portCaptainSlot[port]` load it already CSE'd (behaviour fix).
 - **Dropping single-use temporaries fixed most of APress** (94.5 -> 99.7): the two
   `mapCaptainCursorPositionToCharID[...]` reads written into the stores directly, and the challenge
@@ -4141,7 +4141,7 @@ Next serial pass: start with `fn_2_802EC`, `fn_2_7FAFC`, `fn_2_805DC`, and
 `captainSelectUnloadCSSLoadRelated` (97–99%). Their zero-step test commonly emits
 a direct compare where the target materializes the predicate with CLZ; an inline
 BOOL predicate and an explicit u8 boolean cast did not help. The existing detailed
-checkpoint is `build/.match_grind/menus_menus_text_7E380.md`.
+checkpoint is `docs/match_grind/menus_menus_text_7E380.md`.
 
 The inlined first-match roster-slot search is also called with its result ignored
 in `fn_2_7F714`; MWCC preserves the target's otherwise dead comparisons. Avoid
@@ -4208,7 +4208,7 @@ Best continuation targets are `fn_2_805DC` (99.93%, one register choice),
 `fn_2_7EF68` (99.4%, intermediate handle register), and
 `captainSelectUnloadCSSLoadRelated` (99.16%, commuted add operands). Detailed
 tried/reverted variants and current source backups are recorded in
-`build/.match_grind/menus_menus_text_7E380.md`.
+`docs/match_grind/menus_menus_text_7E380.md`.
 
 Final verification: full `ninja` build, fresh all-fourteen-function comparison,
 and `git diff --check` passed; no emulator testing. Baseline and final audit files
@@ -4276,7 +4276,7 @@ Baseline/final evidence: `build/_menus_parallel7E380_baseline.json` and
 `build/_menus_parallel7E380_final.json`; full build log:
 `build/_menus_parallel7E380_full_build.log`. Complete per-worker hypothesis logs,
 remaining differences and status table are in
-`build/.match_grind/menus_menus_text_7E380.md`.
+`docs/match_grind/menus_menus_text_7E380.md`.
 
 Next leads: cssRemoveCharacter1/2 for the largest residual gaps, or cssReady,
 fn_2_7EF68, and cssUnready for near matches. Preserve the now-correct loop
@@ -6306,11 +6306,11 @@ functions. These lessons are not specific to one file:
 ## Findings from the fielder.c section passes (Catching, Cover bases, Fielder selection; 2026-10)
 
 - **Hand-written blocks are usually an inlined helper.** In fielder.c most large near-misses had a
-  never-`bl`'d helper copied out by hand (catch-state setup `fn_3_2C238`, `setFielderAutoCoords`,
-  `stopFielderAtCurrentPosition`, `setFielderAutoMovementIfValid`, `fRunningTimeToDestinationPlus7`).
+  never-`bl`'d helper copied out by hand (catch-state setup `initCatchAnimationState`, `setFielderAutoCoords`,
+  `stopFielderAtCurrentPosition`, `setFielderAutoMovementIfValid`, `fRunningTimeToDestination`).
   Calling the helper fixed the match and, several times, a real bug in the copy. Under
   `-inline deferred` a helper defined later in the file still inlines into an earlier one
-  (`unused_FUN_80678e58` into `updateFielderSelection`).
+  (`resetFielderSelection` into `updateFielderSelection`).
 - **A helper's load/store bases carry into every inlined copy.** `stopFielderAtCurrentPosition` loads
   through its local pointer but stores through `g_Fielders[idx]`; once the helper was written that way
   the inlined copies got the target's separate store base (autoMovement1_coverBase -> 100,
@@ -6341,6 +6341,108 @@ functions. These lessons are not specific to one file:
   sections found more than a dozen real bugs (inverted tests, swapped arms, wrong table indices, wrong fields, wrong
   loop bounds, a missing argument). They also confirmed several bugs in the original game, which stay
   as written.
+- **Per-frame section (2026-11):** a `for (p = g_Fielders, i = 0; ...; p++)` loop pointer gives an
+  extra `addi r0; mr rX, r0`; indexing `g_Fielders[i]` directly lets strength reduction build the
+  pointer in place (fielding_updateAllFieldersPostMovement, liveBallUpdateFieldingValues, the reset
+  loops of fielder_endOfInning_deadball_updateCounters). It also shrinks the IR, which kept
+  fielding_updateAllFieldersPostMovement under `inline_max_size` so its inlined copies still match.
+- **Stack slots of inlined `dolsqrtf2`/`fielderSqrt` isnan temporaries reveal inline helpers:** slots
+  are handed out in code order, except that an inline helper's temps come after all of the caller's.
+  A block whose temps took the lowest slots was an inline (getOutfieldZoneCode).
+- **A non-static function defined later in the file is not always inlined** even under
+  `-inline deferred` and well under `inline_max_size` (updateFielderInBasePath into
+  updateFielder_SpecificValuesEachFrame stayed a `bl`, whatever the inline pragmas). A `static inline`
+  copy with the same body did inline and matched.
+- **Address-taken locals don't fuse:** x/z passed by address to a helper live in memory, so
+  `x * x + z * z` stays fmuls/fmuls/fadds; with register locals the same source gives fmadds. When
+  the target spills deltas to the out-parameter slots, the deltas *are* those out-parameters.
+- **A float literal operand gets commuted; an f32 local doesn't:** `dir * 0.1f` came out as
+  `fmuls fD, f0.1, fdir`, while `f32 horizontalScale = 0.1f; dir * horizontalScale` gave the target's
+  order (startFielderJump).
+- **Mirror sibling files:** the held-ball block in fielding_updateAllFieldersPostMovement matched once
+  copied from the same code in ball_physics.c (landing spot from AtBat_Contact_BallPos,
+  `VEC_LENGTH_XZ`).
+- **Cleanup pass (2026-11): a nested inline for the squared distance fixes FPRs in every copy.**
+  `fRunningTimeToDestination` had swapped dx/dz registers in all its inlined copies. Moving the
+  subtraction into `static inline f32 fielderDistSqToPoint(fielder, x, z)` and writing
+  `dist = fielderSqrt(fielderDistSqToPoint(...))` matched the helper and two callers, and raised four
+  more. Declaration order inside a nested inline behaves reversed.
+- **Read an array-of-struct index into an `int` local when a sibling does.**
+  `int landingFrame = fielder->framesToGetToBallLandingSpot;` followed by
+  `futureCoordsAndDist[landingFrame].pos.x/.z` into locals gave the target's `addi base+0x354/0x35c`
+  plus `lfsx` (setCatcherCatchStrategy_distToLandingSpot 95.0 -> 99.8). The shape was copied from
+  calcKnockoutCatchStrategy, whose identical tail already matched.
+- **`/ 2.0f` and `* 0.5f` give the same constant but the opposite `fmuls` operand order.** The divide
+  form puts the constant second. The choice can differ from one site to the next in the same function:
+  adjustPlayerPosOutsideFoulLine matched three `* 0.5f` and one `/ 2.0f` (98.6 -> 99.7), after trying all
+  81 combinations.
+- **Re-reading a field at every test can beat a cached local.** fielderAISomething went to 100 by
+  testing `g_Fielders[i].autoMovementFunctionIndex` three times instead of through a `u8 code`
+  local. updateSomeAutoMovementAssignments' first loop got the target's registers by re-reading
+  `fielderAssignedLocationIndex[i]` at every use instead of keeping an `s16` local. MWCC's CSE value
+  takes a different register than a named local would.
+- **Inlined copies can want the opposite source order from the standalone body.** In aITeam_selectInitialFielders_byLandingSpot,
+  `shiftAmt += 3, i++` matched the standalone function, but its two inlined copies (in
+  aITeam/humanTeamFieldingFirstFrameAfterHit) dropped from 100. Check every caller before keeping an
+  order change in a function that also inlines elsewhere.
+- **The order of the pointer assignment matters.** minigameDashUpdateFieldingVariables
+  rose 97.7 -> 98.4 by moving `fielder = &g_Fielders[fielderIndex]` to just after the index read,
+  ahead of two unrelated global stores.
+- **Playbook pass (2026-11): `int` vs `s32` is also an addressing lever, not only a loop-guard one.**
+  MWCC treats `long` and `int` differently when folding an array index into an address. With an
+  `int` index, `g_FieldingLogic.fielderAssignedLocationIndex[i]` became `add; lhau 0xd0`; with an
+  `s32` index the target's shared `addi base,0xd0` plus `lhax`/`sthx` came back, and so did an inlined
+  helper's reuse of that base. setStandingOnBaseVariables went 94.83 -> 100 on the loop counter alone.
+  The same flip on two index locals and one inline-helper parameter took
+  updateSomeAutoMovementAssignments from 95.8 to 97.3, and `distanceToBallLandingSpot(s32 idx)` took
+  aITeam_selectInitialFielders_byLandingSpot from 97.8 to 99.96. Sweep it mechanically: flip one `int` local or `static inline` parameter at a
+  time and re-score the whole unit. Most flips change nothing or break matched callers, so keep only
+  the clean hits.
+- **A narrow local can be the whole problem.** determineBestFrameForFielder's `s16 reactionFrames`
+  (read from an `s16` table) needed to be `int` (95.7 -> 99.7). A declaration-order walk run after
+  the type fix then reached 100. An earlier walk done with the wrong type had found nothing. Re-run
+  the order walk after every type change.
+- **A callee-saved FPR that is loaded with a constant and never overwritten means two variables were
+  merged.** In calculateMinDiveDistAndEndingCoords, the target kept `totalDist = 0.0f` in f31 across the
+  sqrt and the call. The draft had written the sqrt result into totalDist, a real bug: the returned
+  dive distance also included the direction vector's length. A separate `dirLength` local fixed both.
+- **Small local arrays, again:** updateSomeAutoMovementAssignments' three candidate distances as
+  `f32 dist[3]` removed the `f6 + fmr` copies of the second and third sqrt results (97.3 -> 98.1).
+  Turning the matching `best` indices into an array made it worse, so measure each group on its own.
+- **Call the in-file function rather than keeping a hand copy of it, even when the copy matches it
+  instruction for instruction.** resetInMemFielders contained initFielders' body. Calling
+  `initFielders()` (it inlines) with an `s32` counter scored higher than the copy, and both
+  functions now share one remaining diff.
+
+### Checklist for near-misses (compiled from the fielder.c passes)
+
+Work out the mismatch type first, then try that type's items in order.
+
+- **Structural (wrong branch layout, most instructions differ):** rebuild the if/else chain from the
+  target's branch targets; call never-`bl`'d helpers instead of hand copies; copy a matching sibling's
+  shape; turn a block that recomputes its own base into an inline helper; forward-declare a
+  `static inline` copy when a later function won't inline; turn a compare tree on one value into a
+  `switch`; use small local arrays for rank/candidate slots; write a hand-unrolled lookup as a loop; give
+  a result kept in r3 a single exit (`goto end`); write an unreachable `b epilogue` as `else { return; }`.
+- **Register-copy pairs or an extra saved register:** index `g_Fielders[i]` directly instead of
+  walking a pointer; re-read a field at each use, or else cache the index in an `int` local; write
+  array-of-struct reads out in full; check local and parameter types (`int`/`s32`/`s16`/`u8`, see
+  above); assign the pointer straight after the index read.
+- **FPR permutation:** declaration order (it works in reverse inside a nested inline); a nested
+  `static inline` for the squared distance; vary expression shape (`/ 2.0f` versus `* 0.5f`,
+  `p = pos; p += v*t` versus `v*t + pos`, scaling in place); chained initialisation; merge two
+  locals that share one stack slot.
+- **Compare/branch form:** `!(x <= 0.0f)` for `cror`; `||` chains for "bcc over b return"; one-expression
+  `(f32)__abs(a) < (f32)__abs(b)`; `__abs` versus a hand-written abs; swap the `cmpw` operand order.
+- **Constants:** constant registers follow the order in which each constant first appears in the source.
+- **Types and data:** a sign-extended stored byte is an `s8` field; split a static data blob into
+  its real objects.
+- **Every shrink:** re-score the callers. A function that drops under `inline_max_size` starts
+  inlining, and a host that grows stops inlining into its own callers.
+- **Known dead ends in fielder.c:** more fRunningTimeToDestination variants; further expression or
+  declaration sweeps on the checkIfCutoff/checkIfPlayerNeeds twins; header retype of
+  `minigameFielderIndex` to `s8` (breaks two matched functions); 30-swap declaration walks on the
+  remaining register-only near-misses (24 functions, one gain).
 
 ### Wave73: recover the remaining record digit state machine
 
@@ -6383,3 +6485,62 @@ rep_0788 rises from 30.789602% to 31.829292%, with 75 exact functions, up from 7
 Recovered fn_2_262D0 to 99.59916%, raising rep_0788 from 31.829292% to 32.84331% while preserving all 75 exact functions. The callback selects an element through the existing difficulty/progress predicate, starts a signed timer, wraps animation frame 160 to 65, and completes at frame 180. The repeated predicate in its other transition is retained because it appears in the original, even though both branches write the same values.
 
 Independent full-entry execution passed 21296 bounded fixtures and 1962916 instructions, covering all 256 difficulty values, signed timer/return boundaries, frame limits and callback replacements, with identical calls, observable memory and ordered stores. All 149 earlier function bodies retain their instructions; existing switch-table contents and address references remain equivalent after the new 38-entry table shifts two tables. All prior data entries, rodata and score floors remain intact. Full build, four hashes and shared/private instruction comparison pass. Remaining differences concern two global-pointer register assignments.
+
+## `return x != -1` as BOOL is the subfic/addi/or/srwi 31 idiom
+
+First seen: `Unknown/File_0x80062764.c` (fn_80062794, 2026-11). A function returning `sndFXCheck(voice) != SND_ID_ERROR` (an unsigned compare against 0xFFFFFFFF) compiles to `subfic r4,r3,-1; addi r0,r3,1; or r0,r4,r0; srwi r3,r0,31` after the call. If the target shows that four-instruction run after a call and returns the result, write the comparison against the error sentinel directly and return it as `BOOL`; no temp or ternary is needed.
+
+## Uninitialised `.sbss` globals are laid out in REVERSE declaration order
+
+First seen: `Unknown/File_0x8006c3f0.c` (2026-11). objdiff scores every function 100% even when two adjacent `.sbss` words are swapped (it matches per symbol), but the Matching flip fails the sha1 check on main.dol. For `.sbss` words at 0x803CBD38 and 0x803CBD3C, declaring them in address order put the first at +4; declaring the higher address first fixed it. When a flip fails the sha check with all functions at 100%, compare the unit's section symbol offsets (`dtk elf info <obj>`) against symbols.txt.
+
+## MWCC section-base addressing needs three objects (2026-12-02)
+
+When a function references objects defined in the same TU's `.data`, MWCC (GC/2.6, -O4,p) forms one base register
+from the section symbol (`lis/addi rN, ...data.0`) and reaches every object as `addi rX, rN, off` -- but only when
+the function touches at least three distinct objects there; with two it emits a named `lis/addi` per use (measured on
+small test files). A target that shows `addi r4, r31, 0xC` / `addi r4, r31, 0x18` style addressing therefore means
+the original had separate objects at those offsets, even when dtk merged them into one label: File_0x80069b68
+(file descriptors + audio request) and File_0x800639bc (two id lists + effect template) both matched once the
+objects were split in C. The same section-base form also explains `addi rX, base, off; lwz 4(rX)` instead of a
+folded `lwz off+4(base)`.
+
+## `const` on a pointer parameter changes aliasing (2026-12-02)
+
+MWCC treats data reached through a `const T*` as unable to alias stores made elsewhere in the function and hoists or
+batches its loads; the target reloading after each store means the parameter was a plain `T*`. spani_default's
+allocateGraphicsSlot (85% -> 100%) and addGraphicsElementToScene (94.6% -> 100%) only matched once
+`const UIRecordDescriptor*` became `UIRecordDescriptor*`.
+
+## REL `.rodata` sweep: function order and `SQRT2_LINKAGE` (2026-12-05)
+
+- **Check every REL unit for ascending function order, not just new ones.** A scan of
+  definition order against report.json addresses found game units still written low-to-high
+  (sta_c1, sta_c3, sta_c4, sta_c6, collision_primitives, play_result_tracking). Reversing them
+  (highest address first, `static inline` helpers and data kept above all functions) took `.rodata`
+  to 100 in sta_c4, sta_c6, collision_primitives and play_result_tracking (sta_c1 99.07, sta_c3
+  92.72). game data 90.11 -> 90.39.
+- **It moves data, not code.** No function score changed (one 93.29 -> 93.25 wobble in sta_c6
+  fn_3_E7B20). This objdiff scores a literal relocation as matched when the literal's value is
+  right, whatever its pool offset. So `match_families` windows and `match_survey relocs` rows that
+  differ only in `lbl_3_rodata_*` vs `@N` names are not why a function is below 100%. Look past
+  them for the real difference.
+- **A 100% function can still load the wrong constant.** sta_c1 fn_3_C823C scored 100% while
+  storing `0.002f` where the target has `-0.002f`. Only the `.rodata` diff showed it. Once a pool
+  lines up, read `match_pool`'s `~` (differ in place) rows as possible value bugs.
+- **A double literal with float precision means a float literal in a double context.** sta_c4
+  fn_3_F934C pools `9.9999999747524271e-07`, which is `(double)1e-6f`. Writing
+  `fabs(...) <= 1e-6f` instead of `1e-6` fixed the pool entry with identical code.
+- **Families that share a window are not always one fix.** `match_families` family 1 (the
+  inlined `dolsqrtf2` NaN path, f4/f5) covers rotate2DByAngle, wallJumpInitialization,
+  setFielderCatchStrategy_calcFramesToGetToDropSpot and running_updatePosition. In the fielder
+  functions the window is only a side effect of different upstream mismatches. rotate2DByAngle
+  stayed at 99.21 after declaration order, `mag` reuse, a block-scoped `v`, direct `COSF`/`SINF`,
+  and three alternate sqrt bodies (no `xd`, assign to `x`, a `y` local). `v * s` only lines up the
+  printed operands (99.30), not the colouring.
+- Left over: sta_c1 fn_3_C1C18 pools 512 before 100 (target), so `scale` is probably not a
+  separate statement. Folding it in fixed the order but dropped the function 93.72 -> 93.14.
+  sta_c3 still needs a file-scope `vec3f_zero` (the symbol is local in symbols.txt and is used by
+  controlYoshiParkPlants), an unreferenced const Vec {0, 3.6, -2} at the head of `.rodata`, a
+  2-Vec local initialiser in fn_3_E2324 ({0,0,0},{0,-1,0} pooled as one 6xf32), and `1.4`, which
+  MWCC pools one ulp low (1.3999999999999999 vs the target's 1.4000000000000001).

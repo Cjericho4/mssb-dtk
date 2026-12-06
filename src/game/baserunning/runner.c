@@ -12,10 +12,10 @@
 #include "game/sound/m_sound.h"
 #include "game/match_setup/pause_menu.h"
 #include "game/minigame/chain_chomp_sprint.h"
+#include "HugeAnimStruct.h"
 
 extern f32 overrunBaseDistance;
 extern u8 bodyCheckProbabiliities[][5];
-extern u8 hugeAnimStruct[0x3154];
 extern void fieldingRelatedAnimations(void* anim, int state);
 extern s16 runnerAIDropGradeAdjust[];
 extern s16 chemThresholds[4];
@@ -739,7 +739,7 @@ void running_checkForOuts(void) {
                         fielder = g_Ball.fielderWithBallIndexStored2;
                         g_Ball.fielderWhoGotLastOut = fielder;
                         if (fielder >= FIELDING_POSITION_LEFT_FIELD && runner->baseOfFailedBodyCheck == 0 && g_Ball.numberOfThrowsDuringPlay == 2 &&
-                            g_Ball.timeSinceBallPickedUp < specialFielderActionConstants._40[7]) {
+                            g_Ball.timeSinceBallPickedUp < specialFielderActionConstants.bigPlayMaxHoldFrames) {
                             g_UnkSound_32718.hudPopupCode = 4;
                             g_FieldingLogic.bigPlayFielderIndex = fielder;
                             if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamFielding) {
@@ -1498,7 +1498,7 @@ int runnerAI_gradeHitDropChance(void) {
         if (code == 1 || code == 10 || code == 11) {
             if (g_Fielders[i].groundDistanceFromBall < 3.0f &&
                 g_Ball.physicsSubstruct.hitLandingSpotDistFromHome > g_Fielders[i].distanceFromHomePlate) {
-                int time = fRunningTimeToDestinationPlus7(i, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+                int time = fRunningTimeToDestination(i, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                                                           g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z) -
                            10;
 
@@ -1511,10 +1511,10 @@ int runnerAI_gradeHitDropChance(void) {
                 }
                 bestFielder = i;
             } else {
-                int landingTime = fRunningTimeToDestinationPlus7(i, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
+                int landingTime = fRunningTimeToDestination(i, g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x,
                                                                  g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z) -
                                   10;
-                int time = fRunningTimeToDestinationPlus7(i, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+                int time = fRunningTimeToDestination(i, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                                                           g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z) -
                            10;
 
@@ -1585,7 +1585,7 @@ int runnerAI_getFastestFielderToBall(int* outFielder) {
             int time;
 
             do {
-                time = fRunningTimeToDestinationPlus7(i, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
+                time = fRunningTimeToDestination(i, g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
                                                       g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
                 if (time < frame + 15) {
                     break;
@@ -1751,9 +1751,9 @@ int runnerAI_getRundownDirection(int runnerIdx) {
         return 1;
     }
 
-    framesToNext = fRunningTimeToDestinationPlus7(g_Ball.fielderWBallIndex, base_MoundCoordinates[nextBase].x,
+    framesToNext = fRunningTimeToDestination(g_Ball.fielderWBallIndex, base_MoundCoordinates[nextBase].x,
                                                   base_MoundCoordinates[nextBase].z);
-    framesToCurrent = fRunningTimeToDestinationPlus7(g_Ball.fielderWBallIndex, base_MoundCoordinates[currentBase].x,
+    framesToCurrent = fRunningTimeToDestination(g_Ball.fielderWBallIndex, base_MoundCoordinates[currentBase].x,
                                                      base_MoundCoordinates[currentBase].z);
 
     target = g_FieldingLogic.somethingForTryingTagOutTargetBase;
@@ -1877,7 +1877,7 @@ void runnerAI_updateUnusedBaseHoldFlag(int runnerIdx) {
         runner->unused_AIBaseHoldFlag = 0;
     }
 
-    if (g_FieldingLogic.locationThrownTo == 5 || g_FieldingLogic.locationThrownTo == 6 ||
+    if (g_FieldingLogic.locationThrownTo == COVER_LOCATION_MOUND_CUTOFF || g_FieldingLogic.locationThrownTo == COVER_LOCATION_CUTOFF ||
         g_FieldingLogic.locationThrownTo == runner->currentBase) {
         if (runner->percentTowardsNextBase >= 0.125f && runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS &&
             g_Ball.ballZoneAwayFromHome <= BALL_ZONE_OF_MID) {
@@ -1905,7 +1905,7 @@ int runnerAI_flyBallDecision(int runnerIdx, int dropChanceGrade) {
     int frames;
     int result;
 
-    if (g_Ball.pauseBallMovementWhenInPlant == 0 && g_Ball.hitClassification1 == 0) {
+    if (g_Ball.pauseBallMovementWhenInPlant == 0 && g_Ball.hitClassification1 == HIT_TRAJECTORY_GROUNDER) {
         result = -1;
         if (runner->forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
             result = 1;
@@ -2450,7 +2450,7 @@ void running_liveBall_AI(void) {
         if (g_Ball.framesSinceHit < 0) {
             contact = -2;
         }
-        if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR && g_Ball.hitClassification1 == 0) {
+        if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR && g_Ball.hitClassification1 == HIT_TRAJECTORY_GROUNDER) {
             contact = BALL_RESULT_TYPE_LANDED;
         }
 
@@ -3900,7 +3900,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
                     setCharacterAnimations(g_GameLogic.teamBatting, 2);
                 }
             }
-            fieldingRelatedAnimations(((void**)(hugeAnimStruct + 0x2c50))[runnerIdx + 9], 12);
+            fieldingRelatedAnimations(hugeAnimStruct.objects[runnerIdx + 9], 12);
             playCharacterSound(runner->charID, 10);
             playSoundEffect(0x19C);
             camera_zoomInDuringFielderAction_slide_clamber_wallJump(4, 0, base_MoundCoordinates[runner->baseRunningTowards].x,
@@ -3942,7 +3942,7 @@ BOOL running_overrun1BIndicator(void) {
                   (g_Ball.ballZoneAwayFromHome <= BALL_ZONE_OF_SHALLOW && g_Ball.ballVelocity < 0.2f) ||
                   (g_Ball.fielderWBallIndex >= 0 && g_Ball.ballDistanceFromBase[1] < 25.0f) ||
                   (g_Ball.fielderWBallIndex == FIELDING_POSITION_RIGHT_FIELD && runner->fractionalBasesRan <= 0.75f) ||
-                  (g_FieldingLogic.locationThrownTo == 1 && g_Ball.ballState == BALL_STATE_THROWN &&
+                  (g_FieldingLogic.locationThrownTo == COVER_LOCATION_FIRST && g_Ball.ballState == BALL_STATE_THROWN &&
                    runner->framesToNextBase + 30 > g_Ball.framesUntilThrowReachesDest)))) {
                 goto isOverrun1st;
             }

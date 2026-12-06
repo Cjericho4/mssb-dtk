@@ -286,9 +286,9 @@ typedef struct _InMemBallType {
     /*0x1BC0*/ u8 seeminglyAlways1_ballCollideWWallRelated; // seeminglyAlways1_ballCollideWallRelated;
     /*0x1BC1*/ u8 someCollisionVariable;
     /*0x1BC2*/ u8 thrownBallHasHitGround;
-    /*0x1BC3*/ u8 hitClassification1;
-    /*0x1BC4*/ u8 hitClassification2;
-    /*0x1BC5*/ u8 hitClassification3;
+    /*0x1BC3*/ E(u8, HIT_TRAJECTORY) hitClassification1;
+    /*0x1BC4*/ E(u8, HIT_PLAY_TYPE) hitClassification2;
+    /*0x1BC5*/ E(u8, HIT_SPEED_CLASS) hitClassification3;
     /*0x1BC6*/ u8 ballInitialHitDoneInd;
     /*0x1BC7*/ u8 howFoulTheBallWillBe;
     /*0x1BC8*/ u8 always0_fairFoulRelated;
@@ -475,17 +475,11 @@ typedef struct _InMemPitcherType {
     /*0x176*/ u8 unused_pitcherIsFielder; // unsure
 } InMemPitcherType;                       // size: 0x178
 
-extern InMemPitcherType g_Pitcher;
-extern InMemBallType g_Ball;
-extern InMemBatterType g_Batter;
-
-extern VecXYZ initialBoxPosition; // boxPosition at the start of every at-bat, before clamping
 extern f32 charSizeMultipliers[NUM_CHOOSABLE_CHARACTERS][2];
 
 #define FRAME_COUNT_HIT_WINDOW 15
 
 // 0 is slap, 1 is charge
-extern s16 hittableFrameInd[2][FRAME_COUNT_HIT_WINDOW];
 /*
 = {
     { // slap
@@ -508,7 +502,6 @@ typedef struct _BatNearFarReach {
     f32 near, far;
 } BatNearFarReach;
 
-extern BatNearFarReach batContactRange[2];
 /*
 = {
     // full-length bat
@@ -533,7 +526,6 @@ typedef struct _HitFloats {
     /*0x2C*/ f32 moonshotMult;
 } HitFloats;
 
-extern HitFloats g_hitFloats;
 /*
  = {
     0.05f,  // minStarHitVelo
@@ -570,7 +562,6 @@ typedef struct _HitShorts {
     /*0x1E*/ s16 moonshotGamePause;
 } HitShorts;
 
-extern HitShorts g_hitShorts;
 /*
 = {
     180, // frameChargeDownEnds
@@ -783,9 +774,6 @@ extern PracticeStruct g_Practice;
 
 #define ACTIVE_TUTORIAL() (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.instructionNumber >= 0)
 
-extern u8 buntPower[5][2];
-
-extern VecXYZ s_ballCurveData[2];
 /*
  =
 {
@@ -1005,8 +993,6 @@ typedef struct _GameControlsStruct {
     /*0x157*/ u8 _157;
 } GameControlsStruct; // size: 0x158
 
-extern GameControlsStruct g_GameLogic;
-
 #include "game/challenge/challenge_state.h"
 #include "game/character_stats.h"   // StatTable, ChemistryTable, CharacterStats
 
@@ -1024,9 +1010,6 @@ typedef struct _UnkSimulationRelatedStruct {
 } UnkSimulationRelatedStruct; // size: 0xC
 
 extern UnkSimulationRelatedStruct unkSimulationRelatedStruct;
-
-extern f32 vecDotProduct(VecXYZ* a, VecXYZ* b);
-
 
 typedef struct _SomeStarDashStruct {
     /*0x000*/ s16 _0[2];
@@ -2072,13 +2055,7 @@ typedef struct _BatterReachStruct {
     /*0x020*/ f32 TrimmedBat;
 } BatterReachStruct; // size: 0x24
 
-extern BatterReachStruct BatterHitbox[54];
-
-extern u32 minigame_checkIfAIInputIs_Algorithmic_Or_ControllerBased(s8);
-
-extern u8 swingSoundFrame[2][4];
-
-extern struct {
+extern struct SoundCrowdEffects {
     /* 0x00 */ u32 _00;
     /* 0x04 */ u32 _04;
     /* 0x08 */ u32 _08;
@@ -2190,28 +2167,18 @@ typedef struct {
     /* 0x77 */ u8 aiMashCooldownFrames; // aiMashConsts[difficulty].cooldownFrames between press rolls
     /* 0x78 */ u8 AIControlFlag;
     /* 0x79 */ u8 warioStarRelated[3];
-    /* 0x7C */ VecXZ _7C[4];
-    /* 0x9C */ s16 _9C[4];
-    /* 0xA4 */ s16 _A4[4];
-    /* 0xAC */ s16 _AC[4];
-    /* 0xB4 */ u8 _B4[4];
-    /* 0xB8 */ u8 _B8[4];
+    /* Toy Field CPU fielder wander (toyFieldCpuWanderInput), per minigame slot. */
+    /* 0x7C */ VecXZ toyFieldCpuWanderTarget[4]; // spot pushed away from home (mode 0)
+    /* 0x9C */ s16 toyFieldCpuWanderFrames[4];   // frames in the current phase
+    /* 0xA4 */ s16 toyFieldCpuWanderDuration[4]; // frames to hold the random stick angle (mode 1)
+    /* 0xAC */ s16 toyFieldCpuWanderAngle[4];    // stick angle held in mode 1
+    /* 0xB4 */ u8 toyFieldCpuWanderMode[4];      // 0 walk to target, 1 random stick angles (speed/technique), 2 stand
+    /* 0xB8 */ u8 toyFieldCpuWanderPhase[4];     // 0 pick, 1 moving, 2 reached target
 } AIStruct; // size 0xBC
 
-extern AIStruct g_AiLogic;
-
-extern s16 CaptainStarSwingBattingVerticalAngleRanges[12][5][2];
-extern s16 NonCaptainStarSwingBattingVerticalAngleRanges[3][5][2];
-extern s16 HitVertTrajRanges[2][5][5][2];
-extern s16 bB_launchAngles[2][3];
-extern s16 lbl_3_data_54F8[2][2];
 typedef struct {
     u8  bottom, low, mid, high, top;
 } trajZones;
-
-extern trajZones bODTrajProbabilities[5];
-extern trajZones ToyFieldBattingVerticalAngleRanges[3][2][2][5];
-extern trajZones BattingVerticalAngleRangeProbabilities[3][2][2][5];
 
 typedef struct {
     u32 _0[4];
@@ -2330,10 +2297,8 @@ typedef struct {
     /* 0x28A7 */ u8 _28A7;
     /* 0x28A8 */ u8 _28A8;
     /* 0x28A9 */ u8 _28A9;
-} inMemCamera;
-
-extern inMemCamera *g_pCamera;
-extern inMemCamera g_Camera;
+    /* 0x28AA */ u8 _28AA[0x28B0 - 0x28AA]; // not yet labelled; g_Camera's common .bss slot is 0x28B0
+} inMemCamera; // size: 0x28B0
 
 typedef struct {
     /* 0x00 */ int strikes;
@@ -2347,8 +2312,6 @@ typedef struct {
     /* 0x20 */ u8 GameControls_StrikeBallBitVector;
     /* 0x21 */ u8 stateRelated;
 } inMemBallsStrikesOuts; // size: 0x24
-
-extern inMemBallsStrikesOuts g_BallsStrikesOuts;
 
 typedef struct {
     /* 0x0000 */ VecXZ landingSpotLocation;
@@ -2380,11 +2343,6 @@ typedef struct {
 } g_Stats_s; // size: 0x4634
 
 // 0x8088a7e4
-extern g_Stats_s g_Stats;
-
-/* g_FieldingLogic.fielderDashByPort: four 0x1B-byte per-port dash records
- * (not a C struct array -- 0x1B is not 4-aligned). Byte offsets within one: */
-#define FIELDER_DASH_SPRINTING_STATE 0x1A
 
 typedef struct {
     /*0x00*/ s16 stickAngleWhenPressingA;
@@ -2533,25 +2491,8 @@ extern StoredInningInfo storedInningInfo;
 
 typedef struct {
     /* 0x0000 */ struct CamScript* _0000;
-    /* 0x0004 */ u8 _0004[0x2AF4 - 0x4];   // not yet labelled
-} lbl_3_common_bss_DE94_s; // size: 0x2AF4
-
-extern lbl_3_common_bss_DE94_s unkStructPtr;
-
-extern trajOptions_s hitTrajOptions[]; 
-extern s16 toyFieldHitVertTraj[2][5][5][2];
-extern s16 bODHitVertTraj[5][5][2];
-extern s16 HitVertTrajRanges[2][5][5][2];
-
-extern BOOL getAnimRelatedCoordinates(int, int, VecXYZ*);
-extern void setCharacterAnimations(int, int);
-extern u32 playSoundEffect(int);
-extern void switchFromAtBatToLiveBall(void);
-extern int RandomIndexFromWeights(u8* weights, int count);
-extern void camera_switchScene(int);
-extern void camera_replay(void);
-extern BOOL checkFieldingStat(int, int, E(int, FIELDING_ABILITY));
-
+    /* 0x0004 */ u8 _0004[0x240 - 0x4];   // not yet labelled
+} lbl_3_common_bss_DE94_s; // size: 0x240 (0x2AF4 in the symbol map: mwld's common-size inflation)
 
 /* ==========================================================================
  *  Objects the symbol table names but nothing here typed until now.
@@ -2595,6 +2536,14 @@ typedef struct _GameScoresControlsStruct {
     /*0x0C7*/ u8 mercyThreshold;
 } GameScoresControlsStruct; // size: 0xC8
 
-extern GameScoresControlsStruct g_Scores;
+// Owner headers of globals and functions declared here before; included last so
+// they can use this header's types.
+#include "game/replay/replay_inputs.h"
+#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/character_constants.h"
+#include "game/batting/at_bat_results.h"
+#include "game/stats/stat_lookups.h"
+#include "game/match_setup/scene_skip.h"
+#include "Unknown/File_0x8001b80c.h"
 
 #endif // !__UNKNOWN_HOMES_H_

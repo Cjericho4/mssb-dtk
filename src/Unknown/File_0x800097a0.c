@@ -1,3 +1,4 @@
+#include "game/match_setup/match_loading.h"
 #include "Unknown/File_0x800097a0.h"
 
 #include "Dolphin/OS/OSCache.h"
@@ -64,9 +65,9 @@ void fn_800A8B78(void);
 
 #define SCREEN_TEXT_SLOT(off) (*(void**)((u8*)&screenTextArray + (off)))
 #define AT_BAT_BUTTON(off) (*(u16*)((u8*)&AtBat_ButtonInput1 + (off)))
-#define RELFILE_U32(off) (*(u32*)(relFileTable + (off)))
 
 void handleLoadingProcess(void) {
+    MatchFileDescriptor* files = (MatchFileDescriptor*)relFileTable;
     LoaderNode* node;
     OSModuleHeader* module;
     u32 flags;
@@ -82,14 +83,14 @@ void handleLoadingProcess(void) {
         fn_800AD054((int)lbl_80366158.unk00, (int)lbl_80366158.unk04);
         soundOrMusicRelated();
         lbl_803C6CF8.entryNum = s32DataId;
-        SCREEN_TEXT_SLOT(0x780) = ARAMTransfer(relFileTable + 0x30, 0, 0, 0);
+        SCREEN_TEXT_SLOT(0x780) = ARAMTransfer(&files[3], 0, 0, 0);
         node->loaderState = 1;
         break;
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] != 1) {
             break;
         }
-        SCREEN_TEXT_SLOT(0x794) = ARAMTransfer(relFileTable + 0x50, 0, 1, 0);
+        SCREEN_TEXT_SLOT(0x794) = ARAMTransfer(&files[5], 0, 1, 0);
         node->loaderState = 2;
         break;
     case 2:
@@ -97,7 +98,7 @@ void handleLoadingProcess(void) {
             break;
         }
         fn_80011000();
-        screenTextArray.textBanks[0] = ARAMTransfer(relFileTable + 0x40, 0, 1, 0);
+        screenTextArray.textBanks[0] = ARAMTransfer(&files[4], 0, 1, 0);
         node->loaderState = 3;
         break;
     case 3:
@@ -115,14 +116,14 @@ void handleLoadingProcess(void) {
         node->loaderState = 5;
         break;
     case 5:
-        if (diskReadRelated(relFileTable + 0x2B0, 0) == 0) {
+        if (diskReadRelated(&files[0x2B], 0) == 0) {
             break;
         }
         setDrawingListHeadFunctions(fn_80021064);
         node->loaderState = 6;
         break;
     case 6:
-        if (diskReadRelated(relFileTable + 0x150, 1) == 0) {
+        if (diskReadRelated(&files[0x15], 1) == 0) {
             break;
         }
         fn_800216F8(0, fn_8002158C);
@@ -168,8 +169,8 @@ void handleLoadingProcess(void) {
         g_d_GameSettings._06 = 1;
         fn_800AD038((void*)lbl_80366158.unk00);
         lbl_803C6CF8.entryNum = s32ProgId;
-        node->module = (OSModuleHeader*)ARAMTransfer(relFileTable, 0, 0, 0);
-        node->moduleSize = RELFILE_U32(0x4) & 0x0FFFFFFF;
+        node->module = (OSModuleHeader*)ARAMTransfer(&files[0], 0, 0, 0);
+        node->moduleSize = files[0]._4 & 0x0FFFFFFF;
         OSReport("Load dll. (%d) at %x\n", 0, node->module);
         node->loaderState = 9;
         break;
@@ -206,8 +207,8 @@ void handleLoadingProcess(void) {
         g_d_GameSettings._06 = 2;
         fn_800AD038((void*)lbl_80366158.unk00);
         lbl_803C6CF8.entryNum = s32ProgId;
-        node->module = (OSModuleHeader*)ARAMTransfer(relFileTable + 0x10, 0, 0, 0);
-        node->moduleSize = RELFILE_U32(0x14) & 0x0FFFFFFF;
+        node->module = (OSModuleHeader*)ARAMTransfer(&files[1], 0, 0, 0);
+        node->moduleSize = files[1]._4 & 0x0FFFFFFF;
         OSReport("Load dll. (%d) at %x\n", 1, node->module);
         node->loaderState = 12;
         lbl_80366158.unk1C = 0;

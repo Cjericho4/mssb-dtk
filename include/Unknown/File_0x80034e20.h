@@ -25,7 +25,8 @@ typedef struct UIRecord {
     /* 0x00 */ struct UIRecord* parent;     // 0 = top level
     /* 0x04 */ struct UIRecord* next;       // next sibling in the parent's child list
     /* 0x08 */ struct UIRecord* firstChild;
-    /* 0x0C */ u8 unkC[0x3C];               // element specific (text records: u16 glyphs[0x24])
+    /* 0x0C */ u8 unkC[0x30];               // element specific (text records: u16 glyphs[0x24]); the local matrix
+    /* 0x3C */ Vec trans;                   // translation used to build the local matrix
     /* 0x48 */ Vec pos;                     // offset in the parent's space
     /* 0x54 */ u32 flags;                   // 0 = free; bit 1 = visible; bit 2 = text record
     /* 0x58 */ u32 rgba;                    // multiplier on the layout's vertex colours
@@ -116,9 +117,10 @@ typedef struct TextureContainerSlot {
 } TextureContainerSlot; // size 0x3C
 
 #define TEXTURE_SLOT_COUNT 0x14
+#define TEXTURE_TAG_COUNT 0x360
 
 extern UIRecord menuGraphicsStructures[UI_RECORD_COUNT];        // 0x8039C3E0
-extern s16 textureContainerTags[TEXTURE_SLOT_COUNT];             // 0x8023D6C0, -1 = free
+extern s16 textureContainerTags[TEXTURE_TAG_COUNT];             // 0x8023D6C0, -1 = free
 extern TextureContainerSlot textureContainerSlots[TEXTURE_SLOT_COUNT]; // 0x803C4BE0
 
 /* maybeProcessUIUpdates draws pool records [uiDrawLoopStart, uiDrawLoopEnd)
@@ -136,6 +138,6 @@ typedef struct MenuScene {
 
 /* Builds the descriptor list's records on `node` (a DrawingSceneStruct whose
  * firstHandle/handleCount span in graphicsRelatedArray receives them). */
-void addGraphicsElementToScene(DrawingSceneStruct* node, const UIRecordDescriptor* descriptors);
+void addGraphicsElementToScene(DrawingSceneStruct* node, UIRecordDescriptor* descriptors);
 
 #endif // !__UNKNOWN_FILE_0X80034E20_H_

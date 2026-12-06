@@ -12,7 +12,9 @@ typedef struct ParticleBurstParams {
     /* 0x08 */ s32 count;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
-    /* 0x14 */ u8 unk14[0x3C];
+    /* 0x14 */ s32 unk14[11];
+    /* 0x40 */ u32 color;       // RGBA
+    /* 0x44 */ s32 _44[3];
 } ParticleBurstParams; // size 0x50
 
 extern ParticleBurstParams* lbl_803CB860;
@@ -20,5 +22,6 @@ extern void* lbl_803CBD0C;
 
 void fn_80031CA4(Vec* pos, ParticleBurstParams* params);
 void spawnDust(Vec* pos);
+void fn_8004C108(Vec* pos, u8 colorIndex);
 
 #endif // !__UNKNOWN_FILE_0X8004C094_H_

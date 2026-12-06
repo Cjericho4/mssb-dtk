@@ -19,6 +19,9 @@ typedef struct {
 
 void fn_8002B7F8(Vec* pos, EffectSpawnParams* params, int count);
 
+/* Water splash effects for fielder `fielderIndex` from the movement since last frame; returns 3 when a splash was spawned by a foot crossing the surface, 1 when standing still. */
+u8 fn_800639BC(s8 fielderIndex, Vec* currentPos, Vec* prevFramePos);
+
 void handleBallRollInWater(Vec* pos, Vec* vel);
 
 #endif // !__UNKNOWN_FILE_0X80064344_H_

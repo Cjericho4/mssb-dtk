@@ -8,10 +8,22 @@
 #include "Unknown/sub.h"
 
 #define TEX_SLOT_COUNT 13
+#define SHADOW_SLOT_COUNT 64
+
+/* One queued shadow blob (ring of SHADOW_SLOT_COUNT, head unkA00, tail unkA02). */
+typedef struct ShadowSlot {
+    /* 0x00 */ Vec pos;
+    /* 0x0C */ Vec dir;
+    /* 0x18 */ Vec side;
+    /* 0x24 */ u8 alpha;
+    /* 0x25 */ u8 index;
+    /* 0x26 */ u8 flag;
+    /* 0x27 */ u8 _27;
+} ShadowSlot; // size 0x28
 
 /* Per-slot texture objects; slots are indexed like hugeAnimStruct.actors. */
 typedef struct TexSlotTable {
-    /* 0x000 */ u8 unk000[0xA00];
+    /* 0x000 */ ShadowSlot slots[SHADOW_SLOT_COUNT];
     /* 0xA00 */ u16 unkA00;
     /* 0xA02 */ u16 unkA02;
     /* 0xA04 */ u8 unkA04[0x80];
@@ -20,7 +32,7 @@ typedef struct TexSlotTable {
     /* 0xCC0 */ u8 texKind[TEX_SLOT_COUNT]; // 0 = none, 1 = direct, 2 = color-indexed
     /* 0xCD0 */ f32 texScale[TEX_SLOT_COUNT][2];
     /* 0xD38 */ u8 unkD38;
-} TexSlotTable; // size 0xD40
+} TexSlotTable; // size 0xD3C (0xD40 with the .bss alignment pad)
 
 extern TexSlotTable lbl_802D3D80;
 

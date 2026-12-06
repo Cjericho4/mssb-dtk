@@ -1,0 +1,94 @@
+#include "mssbTypes.h"
+#include "Dolphin/mtx.h"
+#include "stl/math.h"
+#include "string.h"
+#include "C3/actor.h"
+#include "C3/skinning.h"
+#include "HugeAnimStruct.h"
+#include "Unknown/File_0x800bdd74.h"
+
+// 0x80026134-0x800263FC: one translation unit by its own literal pool (docs/splits.md,
+// 2026-11-21): aims one bone of an animation object at a point (head look-at).
+
+const Vec lbl_800E6768 = {0.0f, 0.0f, 1.0f};
+extern void fn_800B2DD0(Actor* actor, sBone* bone);
+
+// Turns the bone selected by the animation object's bone slot (+0x174) toward `target`,
+// first by up to 72 degrees about its own axis and then by up to 54 degrees in the parent's frame.
+void fn_80026134(s32 index, Vec* target) {
+    Control saved;
+    Mtx m;
+    Vec ref = lbl_800E6768;
+    Vec dir;
+    Vec axis;
+    Quaternion q;
+    Quaternion t;
+    u8* obj;
+    u8* data;
+    ActorObjectEntry* entry;
+    Actor* actor;
+    sBone* bone;
+    sBone* parent;
+    f32 angle;
+    f32 half;
+    f32 s;
+    f32 c;
+    int slot;
+
+    obj = (u8*)hugeAnimStruct.objects[index];
+    if (obj != NULL) {
+        entry = &hugeAnimStruct.actorTables[0]->entries[(s8)obj[0x255]];
+        data = obj;
+    } else {
+        data = hugeAnimStruct.pool[index];
+        entry = &hugeAnimStruct.actorTables[0]->entries[index];
+    }
+    actor = entry->actor;
+    slot = *(u16*)(data + 0x174);
+    if (slot == 0xFFFF) {
+        return;
+    }
+
+    bone = actor->boneArray[slot];
+    memcpy(&saved, &bone->animationCtrl, sizeof(Control));
+    parent = (sBone*)bone->branch.Parent;
+    PSMTXInverse(bone->forwardMtx, m);
+    PSMTXMultVec(m, target, &dir);
+    dir.x = 0.0f;
+    PSVECNormalize(&dir, &dir);
+    angle = acos(PSVECDotProduct(&ref, &dir));
+    if (angle < 0.000001f) {
+        axis.x = 1.0f;
+    } else {
+        PSVECCrossProduct(&ref, &dir, &axis);
+    }
+    if (angle > 1.256637f) {
+        angle = 1.256637f;
+    }
+    angle /= 2.0f;
+    q.x = axis.x * sin(angle);
+    q.y = 0.0f;
+    q.z = 0.0f;
+    q.w = cos(angle);
+    CTRLSetQuat(&saved, q.x, q.y, q.z, q.w);
+    CTRLBuildMatrix(&saved, m);
+    PSMTXConcat(parent->forwardMtx, m, m);
+    PSMTXInverse(m, m);
+    PSMTXMultVec(m, target, &dir);
+    PSVECNormalize(&dir, &dir);
+    PSVECCrossProduct(&ref, &dir, &axis);
+    angle = acos(PSVECDotProduct(&ref, &dir));
+    if (angle > 0.94247776f) {
+        angle = 0.94247776f;
+    }
+    half = angle / 2.0f;
+    s = sin(half);
+    c = cos(half);
+    t.x = axis.x * s;
+    t.y = axis.y * s;
+    t.z = axis.z * s;
+    t.w = c;
+    PSQUATMultiply(&q, &t, &q);
+    CTRLSetQuat(&bone->animationCtrl, q.x, q.y, q.z, q.w);
+    fn_800B2DD0(actor, bone);
+}

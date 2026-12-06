@@ -20,7 +20,7 @@ typedef struct lbl_803c60bc_s {
 } lbl_803c60bc_s;
 
 extern lbl_803c60bc_s lbl_803C60BC;
-extern s32 lbl_803CBD10;
+extern void* lbl_803CBD10;
 
 extern f32 lbl_803CC870;
 extern f32 lbl_803CC874;
