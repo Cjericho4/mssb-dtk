@@ -2431,7 +2431,10 @@ typedef struct Fielder {
     };
     /* 0x118 */ f32 unk118;
     /* 0x11C */ f32 unk11C;
-    /* 0x120 */ u8 _pad120[0x128 - 0x120];
+    union {
+        /* 0x120 */ u8 _pad120[0x128 - 0x120];
+        /* 0x120 */ VecXZ impactVelocity; /* horizontal velocity of an ongoing impact (fn_3_A9984) */
+    };
     /* 0x128 */ f32 unk128;
     /* 0x12C */ f32 unk_0x12C;
     /* 0x130 */ f32 unk130;
