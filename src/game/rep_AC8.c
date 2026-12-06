@@ -3201,7 +3201,6 @@ void fn_3_4FB34(s32 fielder) {
 }
 
 // .text:0x0004F504 size:0x630 mapped:0x8068E598
-// 99.96%: as in fn_3_4EFC8, the last test's two sums compare in swapped registers.
 void fn_3_4F504(s32 fielder) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 i;
@@ -3209,7 +3208,6 @@ void fn_3_4F504(s32 fielder) {
     s32 frames;
     s32 catchFrame;
     s32 prevCatch = 9999;
-    s32 arrive;
     s32 bestIdx = 0;
     s32 found = 0;
     s32 close = 0;
@@ -3290,25 +3288,22 @@ void fn_3_4F504(s32 fielder) {
             g_FieldingLogic._0F2 |= 1 << fielder;
         }
     } else if (result == 1) {
-        arrive = f->_186 + fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
+        if (g_RunningLogic._0E + 30 >
+            f->_186 + 60 + fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
                                       g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z, lbl_3_data_4444[1].x,
-                                      lbl_3_data_4444[1].z);
-        if (arrive + 60 < g_RunningLogic._0E + 30) {
+                                      lbl_3_data_4444[1].z)) {
             g_FieldingLogic._0F2 |= 1 << fielder;
         }
     }
 }
 
 // .text:0x0004EFC8 size:0x53C mapped:0x8068E05C
-// 99.96%: the last test's two sums swap r0 and r3 (cmpw r0,r3; ble in the target). Writing
-// the test as _0E + 30 > arrive + 60 gives the target's branch, with the sums still swapped.
 void fn_3_4EFC8(s32 fielder, BOOL flag) {
     UnkAC8Fielder* f = &g_Fielders[fielder];
     s32 i;
     s32 start;
     s32 frames;
     s32 catchFrame;
-    s32 arrive;
     s32 bestIdx = 0;
     s32 found = 0;
     s32 close = 0;
@@ -3389,10 +3384,10 @@ void fn_3_4EFC8(s32 fielder, BOOL flag) {
             g_FieldingLogic._0F2 |= 1 << fielder;
         }
     } else if (result == 1) {
-        arrive = f->_186 + fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
+        if (g_RunningLogic._0E + 30 >
+            f->_186 + 60 + fn_3_A6810(g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.x,
                                       g_Ball.physicsSubstruct.futureCoordsAndDist[f->_186].pos.z, lbl_3_data_4444[1].x,
-                                      lbl_3_data_4444[1].z);
-        if (arrive + 60 < g_RunningLogic._0E + 30) {
+                                      lbl_3_data_4444[1].z)) {
             g_FieldingLogic._0F2 |= 1 << fielder;
         }
     }
