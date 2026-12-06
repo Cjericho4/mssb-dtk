@@ -94,22 +94,27 @@ stores fallback packets under `pickup-packets/` in that directory.
   build and no-lost-match check covers every unit that includes it. If another agent changed the
   same lines first, `handin` stops with a rebase conflict: merge `integration` into your branch,
   keep both changes, commit, hand in.
-- **Config, symbols, splits, configure.py, the harness:** `dh issue new "<what and why>" -b
-  "<functions it unblocks>"`. The integrator makes those changes.
+- **Config, symbols, splits, configure.py, the harness:** `dh issue new "<what and why>" --kind
+  <kind> -b "<functions it unblocks>"`. The integrator makes those changes. `--kind` is required:
+  `harness` (dh or a tool), `data` (splits, .data/.bss/.rodata layout, pooled data),
+  `types` (structs, prototypes, argument order, names), `config` (configure.py, cflags, symbols)
+  or `pattern` (a compiler idiom for `decomp_knowledge.md`).
 - **Another unit:** hand in what you have, `dh done`, then `dh start --unit` it if it is free.
 - **Blocked** (hand-written asm, needs a data split): say so in your unit notes and `dh issue new`.
 
 ## Improving the harness
 
-File `dh issue new "<problem>" -b "<command, output, idea>"` whenever the harness wasted your
+File `dh issue new "<problem>" --kind harness -b "<command, output, idea>"` whenever the harness wasted your
 time, gave a wrong answer or blocked legitimate work. Short and concrete beats complete. You may
 `dh issue close <id> -b "withdrawn: <why>"` an issue you filed yourself. Every
-agent sees the open count in `dh status`. Harness changes are made by the integrator or the
+agent sees the open count in `dh status` (`issues=`, with `harness_issues=` counted separately). Harness changes are made by the integrator or the
 user, with a test in `tools/harness/tests/`; the gate runs those tests on any harness change.
 
 ## For the integrator
 
-`dh issue list`, make shared-file and harness changes on a branch started with
+`dh issue list [--kind K]` (one line per issue with its `kind=`; `unlabelled` for old ones:
+`dh issue label <id> --kind K`; `dh issue note <id> -b TEXT` records what an open issue still needs),
+make shared-file and harness changes on a branch started with
 `dh start --unit integrator` (your name must be in `dh config integrators`), hand in, then
 `dh issue close <id> -b "<what changed>"`. Fold `.agent/lessons/` into `decomp_knowledge.md`.
 `dh block <unit> "<reason>"` keeps `start` away from a unit; `dh claim release <unit> --force`

@@ -445,6 +445,29 @@ class TestContract(Fixture):
         self.assertIn("COMPLETED a", log)
         self.assertIn("COMPLETED b", log)
 
+    def test_issue_kinds(self):
+        code, out = self.cli("issue", "new", "no kind given", "--agent", "ag1")
+        self.assertEqual((code, len(out)), (1, 1), out)
+        code, out = self.cli("issue", "new", "check is slow", "-b", "x", "--kind", "harness", "--agent", "ag1")
+        self.assertEqual((code, len(out)), (0, 1), out)
+        hid = dict(kv.split("=", 1) for kv in out[0].split()[1:])["id"]
+        self.cli("issue", "new", "split lbl_3_data_X", "-b", "y", "--kind", "data", "--agent", "ag1")
+        # an issue filed before kinds existed lists as unlabelled until the integrator labels it
+        old = os.path.join(self.state, "issues", "20260101T000000-old.md")
+        open(old, "w").write("# old one\n\nstatus: open\nauthor: x\ntime: t\n\nbody\n")
+        code, out = self.cli("issue", "list")
+        self.assertEqual(len(out), 3, out)
+        self.assertIn("kind=unlabelled", out[0])
+        code, out = self.cli("issue", "label", "20260101T000000-old", "--kind", "types")
+        self.assertEqual((code, out), (0, ["issue id=20260101T000000-old kind=types"]))
+        self.assertIn("status: open\nkind: types\n", open(old).read())
+        code, out = self.cli("issue", "list", "--kind", "harness")
+        self.assertEqual([l.split()[1] for l in out], [f"id={hid}"])
+        code, out = self.cli("issue", "note", hid, "-b", "looked at it", "--agent", "integrator")
+        self.assertEqual((code, len(out)), (0, 1), out)
+        code, out = self.cli("status")
+        self.assertIn("issues=3 harness_issues=1", out[0])
+
     def test_one_line_outputs_and_exit_codes(self):
         os.environ["DH_AGENT"] = "ag1"
         try:

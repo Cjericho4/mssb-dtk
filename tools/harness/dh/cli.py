@@ -290,6 +290,7 @@ def cmd_status(a):
       queue=len(os.listdir(os.path.join(state, "queue"))),
       rejected=len(rej), claims=len(cl), astra_claims=sum(1 for i in cl.values() if i["agent"] == "astra"),
       issues=len(_items(state, "issues", "open")),
+      harness_issues=sum(1 for i in _items(state, "issues", "open") if i[3] == "harness"),
       mine=",".join(mine) if me else None,
       my_rejections=",".join(os.path.join(state, "rejected", r) for r in my_rej) if me else None)
     if a.all:
@@ -300,7 +301,11 @@ def cmd_status(a):
 
 
 # ---------- feedback: issues (harness problems, shared-file changes the integrator should make) ----------
+ISSUE_KINDS = ("harness", "data", "types", "config", "pattern")
+
+
 def _items(state, kind, status=None):
+    """[(id, status, title, kind)] of one feedback folder; `kind` is the issue's label or None."""
     out = []
     d = os.path.join(state, kind)
     for f in sorted(os.listdir(d)):
@@ -311,8 +316,19 @@ def _items(state, kind, status=None):
         st = m.group(1) if m else "open"
         if status is None or st == status:
             title = re.search(r"^# (.*)", text, re.M)
-            out.append((f[:-3], st, title.group(1) if title else f))
+            k = re.search(r"^kind: (\w+)", text, re.M)
+            out.append((f[:-3], st, title.group(1) if title else f, k.group(1) if k else None))
     return out
+
+
+def _set_kind(path, kind):
+    text = open(path).read()
+    if re.search(r"^kind: \w+", text, re.M):
+        text = re.sub(r"^kind: \w+", f"kind: {kind}", text, count=1, flags=re.M)
+    else:
+        text = re.sub(r"^(status: \w+)$", rf"\1\nkind: {kind}", text, count=1, flags=re.M)
+    with open(path, "w") as f:
+        f.write(text)
 
 
 def _feedback(a, kind):
@@ -322,22 +338,41 @@ def _feedback(a, kind):
     if a.action == "new":
         if not a.title:
             raise common.DhError("title required")
+        if not a.kind:
+            raise common.DhError(f"--kind required: {', '.join(ISSUE_KINDS)}")
         ident = f"{common.stamp().replace(':', '').replace('-', '')}-{re.sub(r'[^a-z0-9]+', '-', a.title.lower())[:40].strip('-')}"
         body = a.body or (sys.stdin.read() if not sys.stdin.isatty() else "")
         with open(os.path.join(d, ident + ".md"), "w") as f:
-            f.write(f"# {a.title}\n\nstatus: open\nauthor: {a.agent}\ntime: {common.stamp()}\n\n{body.strip()}\n")
-        E(noun, id=ident, status="open")
+            f.write(f"# {a.title}\n\nstatus: open\nkind: {a.kind}\nauthor: {a.agent}\ntime: {common.stamp()}\n\n{body.strip()}\n")
+        E(noun, id=ident, status="open", kind=a.kind)
     elif a.action == "list":
-        for ident, st, title in _items(state, kind, None if a.all else "open"):
-            E(noun, id=ident, status=st, title=title)
+        for ident, st, title, k in _items(state, kind, None if a.all else "open"):
+            if a.kind and k != a.kind:
+                continue
+            E(noun, id=ident, status=st, kind=k or "unlabelled", title=title)
     elif a.action == "show":
         E(noun, id=a.title, file=os.path.join(d, a.title + ".md"))
+    elif a.action == "label":
+        if not a.kind:
+            raise common.DhError(f"--kind required: {', '.join(ISSUE_KINDS)}")
+        p = os.path.join(d, a.title + ".md")
+        if not os.path.exists(p):
+            raise common.DhError(f"no {noun} {a.title}")
+        _set_kind(p, a.kind)
+        E(noun, id=a.title, kind=a.kind)
     elif a.action == "close":
         p = os.path.join(d, a.title + ".md")
         text = open(p).read().replace("status: open", "status: closed", 1)
         with open(p, "w") as f:
             f.write(text + f"\nclosed by {a.agent} {common.stamp()}: {a.body or ''}\n")
         E(noun, id=a.title, closed=1)
+    elif a.action == "note":
+        p = os.path.join(d, a.title + ".md")
+        if not os.path.exists(p) or not a.body:
+            raise common.DhError(f"note needs an existing {noun} and -b TEXT")
+        with open(p, "a") as f:
+            f.write(f"\nnote by {a.agent} {common.stamp()}: {a.body}\n")
+        E(noun, id=a.title, noted=1)
 
 
 def cmd_issue(a):
@@ -438,8 +473,13 @@ def main(argv=None):
     s = add("status", cmd_status, "one-line summary (--all lists claims and rejections)")
     s.add_argument("--agent", default=agent_default)
     s.add_argument("--all", action="store_true")
-    s = add("issue", cmd_issue, "new | list | show | close: harness problems and shared-file changes for the integrator")
-    s.add_argument("action", choices=["new", "list", "show", "close"])
+    s = add("issue", cmd_issue, "new | list | show | label | note | close: harness problems and shared-file "
+                                "changes for the integrator")
+    s.add_argument("action", choices=["new", "list", "show", "label", "note", "close"])
+    s.add_argument("--kind", choices=ISSUE_KINDS,
+                   help="new/label: what the issue needs (harness: dh or tools; data: splits, .data/.bss/rodata "
+                        "layout; types: structs, prototypes, names; config: configure.py, flags, symbols; "
+                        "pattern: a compiler idiom for decomp_knowledge.md); list: only this kind")
     s.add_argument("title", nargs="?", default="")
     s.add_argument("-b", "--body")
     s.add_argument("--agent", default=agent_default or "unknown")
