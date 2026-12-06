@@ -96,7 +96,7 @@ def baseline(cfg, state, wt):
     ok, out = build(cfg, wt, os.path.join(state, "baseline-build.log"))
     if not ok:
         raise common.DhError(f"integration head {head[:8]} does not build; fix integration first\n{common.first_error(out)}")
-    data = {"head": head, "matched": units.matched_keys(os.path.join(wt, cfg["report_path"]))}
+    data = {"head": head, "matched": units.matched_keys(os.path.join(wt, cfg["report_path"]), root=wt)}
     if same_head and set(cached["matched"]) != set(data["matched"]):
         raise common.DhError(f"rebuilt {head[:8]} differs from the recorded baseline")
     _publish_report(cfg, state, wt, head)
@@ -200,7 +200,7 @@ def process(cfg, state, umap, wt, item):
     if not ok:
         return reject(cfg, state, wt, item, prev, "build", common.first_error(out) + "\n\n" + out[-2500:])
     old = common.read_json(os.path.join(state, "baseline.json"))["matched"]
-    new = units.matched_keys(os.path.join(wt, cfg["report_path"]))
+    new = units.matched_keys(os.path.join(wt, cfg["report_path"]), root=wt)
     lost = sorted(set(old) - set(new))
     if lost:
         names = ", ".join(old[k] for k in lost[:8]) + (f" (+{len(lost) - 8} more)" if len(lost) > 8 else "")
