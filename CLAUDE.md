@@ -72,6 +72,7 @@ The toolchain consists of:
 - `python3 tools/brute.py <src_file> <function> <template.c> [limit]` permute the lines between `//PERM_BEGIN` and `//PERM_END` in a candidate (decl/statement order) via try_function.py until MATCH. `dh try <fn> <file> --perm` does the same without ninja.
 - `tools/fn_asm.sh [--fold] <function>` target asm of one function plus every mention in src/ and include/; `--fold` collapses each inline sqrtf expansion to one marker line (registers and stack slot kept).
 - `tools/put_stub.py <src.c> <function> <header.h|-> "<prototype>" < body` replace an empty stub and its `(void)` prototype.
+- `python3 tools/switch_cases.py <cmpwi immediates...> --cases 0,1,2 --optional 4,5,0x25` find the case list of a small switch from its compare tree (compiles candidate sets stand-alone, 0.02 s each).
 - `tools/untried.sh [module] [max-size]` unmatched functions nobody has attempted, by size.
 - `tools/roster_scan.py [--tables] [--refs] [--derived]` phase-6 scanner (per-character tables, uses of 54, table references).
 - `.agent/harness/README.md` **read first when other agents may be running**: `tools/harness/bin/dh` claims a source file per agent (`dh start`), gives one-line build+diff verdicts (`dh check <fn>`), and merges through a gate (`dh handin --wait`).
