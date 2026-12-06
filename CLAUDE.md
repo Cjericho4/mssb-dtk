@@ -65,11 +65,11 @@ The toolchain consists of:
 - `python3 tools/score_functions.py [--module MODULE] [--max-size N] [--min-size N]` find the easiest unmatched functions to decompile, ranked by size.
 - `python3 tools/check_pointer_arithmetic.py <file_or_directory>` detect pointer arithmetic with casts that should be replaced with struct field access. Use `--strict` to fail on violations.
 - `python3 tools/find_matches.py report.json` list functions that are already 100% matched.
-- `python3 tools/try_function.py <src_file> <function> <candidate.c> [--keep]` swap one function's definition for a candidate, build, and diff; restores the file unless it matches.
+- `python3 tools/try_function.py <src_file> <function> <candidate.c> [--keep]` swap one function's definition for a candidate, build, and diff; restores the file unless it matches. In a dh worktree prefer `dh try` (below), which compiles only the unit object.
 - `python3 tools/rodata_value.py <lbl_3_rodata_XXXX>...` print constant values so `extern` rodata floats can be written as literals.
 - `python3 tools/literalize_rodata.py` sweep unmatched game functions replacing extern rodata floats with literals, keeping only improvements (slow; runs ninja repeatedly).
 - `python3 tools/sbs.py <function> [unit]` side-by-side target/current asm from the last build (best for register swaps).
-- `python3 tools/brute.py <src_file> <function> <template.c> [limit]` permute the lines between `//PERM_BEGIN` and `//PERM_END` in a candidate (decl/statement order) via try_function.py until MATCH.
+- `python3 tools/brute.py <src_file> <function> <template.c> [limit]` permute the lines between `//PERM_BEGIN` and `//PERM_END` in a candidate (decl/statement order) via try_function.py until MATCH. `dh try <fn> <file> --perm` does the same without ninja.
 - `tools/fn_asm.sh [--fold] <function>` target asm of one function plus every mention in src/ and include/; `--fold` collapses each inline sqrtf expansion to one marker line (registers and stack slot kept).
 - `tools/put_stub.py <src.c> <function> <header.h|-> "<prototype>" < body` replace an empty stub and its `(void)` prototype.
 - `tools/untried.sh [module] [max-size]` unmatched functions nobody has attempted, by size.

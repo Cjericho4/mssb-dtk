@@ -32,9 +32,11 @@ from . import common, consts
 
 REG = re.compile(r"^[rf]\d+$")
 REG_TOK = re.compile(r"\b[rf]\d+\b")
-# our compiler names pool constants @123; the target names the same data lbl_3_rodata_B94
-POOL_OURS = re.compile(r"@\d+")
-POOL_ANY = r"(?:lbl_[\w.]*|@\d+)"
+# our compiler names pool constants @123 (dtk quotes it "@123"), jump tables @123, string pools
+# @stringBase0 and pooled file statics ...bss.0; the target names the same data lbl_3_rodata_B94,
+# jumptable_2_data_X or lbl_3_bss_A018. The relocation check (consts.py) compares what they hold.
+POOL_OURS = re.compile(r'"?@\d+"?|@stringBase\d+|\.\.\.\w+\.\d+')
+POOL_ANY = r'(?:lbl_[\w.]*|jumptable_\w+|"?@\d+"?|@stringBase\d+|\.\.\.\w+\.\d+)'
 # branch targets print as absolute addresses, which differ wherever the function was placed
 BRANCH_TARGET = re.compile(r"^(b\w*\s+(?:cr\d,\s*)?)0x[0-9a-f]+$")
 # a load or store through `offset(base)` with a plain numeric offset

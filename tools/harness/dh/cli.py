@@ -11,7 +11,7 @@ import os
 import re
 import sys
 
-from . import check, claims, common, gate, packet, units, worker
+from . import check, claims, common, gate, packet, trial, units, worker
 
 E = common.emit
 
@@ -262,6 +262,15 @@ def cmd_check(a):
     return {"match": 0, "ok": 0}.get(r["result"], common.EXIT.get(r["result"], 1))
 
 
+def cmd_try(a):
+    cfg, state = _ctx()
+    _renew_here(cfg, state)
+    r = trial.run(cfg, state, common.repo_root(), a.function, a.candidates, perm=a.perm, limit=a.limit,
+                  stop=not a.all)
+    E("try", **r)
+    return {"match": 0, "diff": 5, "build-error": 6}.get(r["result"], 1)
+
+
 # ---------- gate ----------
 def cmd_gate(a):
     cfg, state = _ctx()
@@ -460,6 +469,13 @@ def main(argv=None):
                    help="do not count this verdict as a strike (scripted candidate/permutation searches)")
     s.add_argument("--unit", nargs="?", const="", metavar="UNIT",
                    help="check every function of the unit against verified integration: lost= and gained=")
+    s = add("try", cmd_try, "rank candidate definitions of one function in place (no ninja, no strikes)")
+    s.add_argument("function")
+    s.add_argument("candidates", help="file of definitions separated by ==== lines, a directory of .c files, "
+                                      "or a .py file with gen(body) yielding (label, definition)")
+    s.add_argument("--perm", action="store_true", help="also try every order of the //PERM_BEGIN..//PERM_END lines")
+    s.add_argument("--limit", type=int, default=720, help="--perm: at most this many candidates")
+    s.add_argument("--all", action="store_true", help="keep going after a match (rank everything)")
     s = add("handin", cmd_handin, "rebase onto integration and queue this branch for the gate")
     s.add_argument("-m", "--message")
     s.add_argument("--tokens", type=int, help="optional: tokens used, for metrics, if you know them")

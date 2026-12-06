@@ -534,6 +534,14 @@ class TestCheck(unittest.TestCase):
         self.assertEqual(check.classify_rows(wrong)[1], "instructions")
         other = [("li r3, 0x1", "li r3, 0x2")]
         self.assertEqual(check.classify_rows(other)[1], "instructions")
+        # issue 20261129T134222: jump-table lines (and pooled statics, string pools) are names only,
+        # so a function with a jump table and swapped registers is still kind=registers
+        jt = [("lis r3, jumptable_2_data_59C@ha", "lis r3, @1300@ha"),
+              ("addi r3, r3, jumptable_2_data_59C@l", "addi r3, r3, @1300@l"),
+              ("lis r4, lbl_3_bss_A018@ha", "lis r4, ...bss.0@ha"),
+              ("addi r3, r3, lbl_800E7310@l", "addi r3, r3, @stringBase0@l"),
+              ("mr r31, r3", "mr r30, r3")]
+        self.assertEqual(check.classify_rows(jt), ([("mr r31, r3", "mr r30, r3")], "registers"))
 
     def test_strikes_count_only_without_progress(self):
         from dh import check

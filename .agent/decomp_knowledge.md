@@ -780,16 +780,18 @@ Sources: `.agent/lessons/2026-12-04-fable-1.md`, `2026-12-04-fable-3.md`, `fable
   Attempt patches saved before that date (`.agent/attempts/astra_*`) use the old spelling: swap the two names
   when applying one.
 
-### Batch candidates: many variants in one compile
+### Trying candidates: `dh try`
 
-`dh check` costs a ninja build per try. For a permutation search (fable-1, 700 variants in about 2 seconds):
+`dh try FUNCTION CANDIDATES` swaps each candidate into the function's own position in a copy of the
+unit source, compiles only that object with the unit's flags from `build.ninja` (about 0.4 s per
+candidate for a game REL unit; no ninja, no link, no strikes) and scores it like `dh check`
+(lines, kind, relocation check). CANDIDATES is a file of definitions separated by `====` lines, a
+directory of `.c` files, or a `.py` file with `gen(body)` yielding `(label, definition)`; `--perm`
+tries every order of the lines between `//PERM_BEGIN` and `//PERM_END`. It prints one line with the
+best candidate's file; the ranking is in `detail=`. Confirm a `result=match` with `dh check`.
 
-1. Copy the unit source to a scratch file and append the candidates as `v0 .. vN`, each with a prototype.
-2. Compile once with the unit's flags from `build.ninja`:
-   `build/tools/wibo build/compilers/GC/2.6/mwcceppc.exe <cflags> -c t.c -o t.o`.
-3. `build/tools/dtk elf disasm t.o t.s`, then diff each `.fn vN` against the target `.fn` in
-   `build/GYQE01/<module>/asm/...` after normalising `.L_` labels and `@NNN` / `lbl_*_rodata_*` names.
-4. Scheduling depends on position in the file: confirm the winner in place with `dh check`.
-
-For a scripted loop that does call `dh check`, pass `--no-strike` so the strike count stays meaningful.
-`tools/brute.py` (`//PERM_BEGIN` .. `//PERM_END`) covers plain statement-order permutations.
+Do not rank register allocation with the older appended-variants batch (copies `v0 .. vN` appended
+to the unit and compiled once): the same text scored 54 and 82 lines in two batches and 744
+declaration orders scored alike while in place they differed (fable-3, fn_3_C1C18). Appended
+batches are still fine for one-off questions about instruction shape. `tools/brute.py` and
+`tools/try_function.py` run ninja per candidate and are superseded by `dh try`.
