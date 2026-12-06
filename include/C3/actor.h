@@ -44,8 +44,8 @@ typedef struct DODisplayObj {               /* DODisplayObj */
     /* 0x14 */ u8 numTextureChannels;
     /* 0x15 */ u8 pad8;
     /* 0x16 */ u16 pad16;
-    /* 0x18 */ s32 visibility;
-    /* 0x1C */ Mtx worldMatrix;
+    /* 0x18 */ Mtx worldMatrix; /* DOSetWorldMatrix, fn_80023078; the C3 SDK header has an s32 at 0x18 */
+    /* 0x48 */ u32 renderFunc; /* per-object TEV setup callback (Gap800B993CObj.render) */
     /* 0x4C */ u32 shaderFunc;
     /* 0x50 */ u32 shaderData;
     u8 _pad54[0x80 - 0x54];
