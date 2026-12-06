@@ -1,4 +1,5 @@
 #include "game/rep_37A8.h"
+#include "game/rep_1188.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "Dolphin/os.h"
@@ -105,16 +106,12 @@ extern WallBallItemSpot lbl_3_data_21BC4[];
 /* Declared as in game/gap_106DFC.h, which cannot be included here (its lbl_80366158 view clashes with this unit's). */
 s32 fn_3_108854(void);
 void fn_3_10F550(u8 arg0, s16 arg1);
-/* Declared as in game/rep_1188.h, which cannot be included here (its u8 LERPToNewRange_Float view clashes). */
-void setFielderValues(s32 rosterID, s32 fielderIndex);
 extern VecXYZ lbl_3_data_21B94[4];
 extern u8 lbl_3_data_21E9C[4][4];
 extern s8 lbl_3_data_21EBC[4];
 extern s8 lbl_3_data_21EC0[4];
 extern f32 lbl_3_data_21E24[17];
 extern f32 lbl_3_data_47BC[];
-/* Owning header Unknown/gap_8002244C.h (not includable here: its struct views clash); rep_1188.h has a u8 view. */
-s32 LERPToNewRange_Float(s32 value, s32 min, s32 max, s32 outMin, s32 outMax);
 extern s16 lbl_3_data_7F10[];
 /* Panel item height by field_0x2B: [0] lowered, [1] raised. */
 extern f32 lbl_3_data_21D1C[2][2];

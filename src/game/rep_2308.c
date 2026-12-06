@@ -193,7 +193,7 @@ void fn_3_CB284(s32 index, s32 arg1, f32 arg2) {
             lbl_3_common_bss_35154.unk_428.z = g_hugeAnimStruct.AnimationStructPtrs[index]->unk34.z;
             lbl_3_common_bss_35154.bitfield |= 0x10;
         }
-        fn_3_C1344(index, arg1 == 30, 100.0f * arg2, 100.0f);
+        fn_3_C1344(index, 100.0f * arg2, 100.0f, arg1 == 30);
     }
 }
 

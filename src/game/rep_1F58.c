@@ -239,11 +239,11 @@ void fn_3_C11CC(s32 arg0, s32 arg1) {
 }
 
 // .text:0x000C1344 size:0x42C mapped:0x807003D8
-void fn_3_C1344(s32 arg0, BOOL arg1, f32 arg2, f32 arg3) {
+void fn_3_C1344(s32 actor, f32 chargeUp, f32 chargeDown, BOOL full) {
     return;
 }
 
 // .text:0x000C1770 size:0x1C0 mapped:0x80700804
-void fn_3_C1770(int arg0) {
+void fn_3_C1770(s32 actor) {
     return;
 }

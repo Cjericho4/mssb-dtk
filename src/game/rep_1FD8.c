@@ -1259,8 +1259,7 @@ void fn_3_C597C(s32 idx) {
     f32 yaw;
 
     pitchingMachinePitching((u8)(elem->unk_A8 + 0x2A));
-    /* FAKEMATCH: UnknownHeaders.h declares the last parameter s32; the u8 conversion at the call needs the real prototype (gap_80032038.h) */
-    obj = ((struct Struct_800339F0_Result* (*)(void (*)(void), u8, s32, s32, BOOL, u8))fn_80033A24)((void (*)(void))fn_3_C4724, 0x80, 0, 0x18, 1, elem->unk_A8 + 0x34);
+    obj = (struct Struct_800339F0_Result*)fn_80033A24((void (*)(void))fn_3_C4724, 0x80, 0, 0x18, 1, elem->unk_A8 + 0x34);
     if (obj != NULL) {
         /* FAKEMATCH: copy of fn_3_C444C; inlining it allocates the float registers in another order */
         p = (StaC2Particle*)obj->listHead;
@@ -1341,8 +1340,7 @@ void fn_3_C5DDC(void) {
         elem = (C5CE0Arg*)&lbl_3_common_bss_350E4[0].src[bss->unk_0x62 + i];
         if (elem->unk_0xBD == 1) {
             if ((u8)fn_3_C5CE0(elem)) {
-                /* FAKEMATCH: UnknownHeaders.h declares the last parameter s32; the u8 conversion at the call needs the real prototype (gap_80032038.h) */
-                obj = ((struct Struct_800339F0_Result* (*)(void (*)(void), u8, s32, s32, BOOL, u8))fn_80033A24)((void (*)(void))fn_3_C4724, 0x80, 0, 0x18, 1, elem->unk_0xA8 + 0x34);
+                obj = (struct Struct_800339F0_Result*)fn_80033A24((void (*)(void))fn_3_C4724, 0x80, 0, 0x18, 1, elem->unk_0xA8 + 0x34);
                 if (obj != NULL) {
                     /* FAKEMATCH: copy of fn_3_C48D0; inlining it allocates the float registers in another order */
                     origin = elem->pos;
@@ -1486,7 +1484,7 @@ void fn_3_C63D0(C5CE0Arg* obj) {
             obj->vel.x = speed * cos(angle);
             obj->vel.y = 0.37f;
             obj->vel.z = speed * sin(angle);
-            burst = ((struct Struct_800339F0_Result* (*)(void (*)(void), u8, s32, s32, BOOL, u8))fn_80033A24)((void (*)(void))fn_3_C4F00, 0x80, 0, 7, 1, obj->unk_0xA8 + 0x2A);
+            burst = (struct Struct_800339F0_Result*)fn_80033A24((void (*)(void))fn_3_C4F00, 0x80, 0, 7, 1, obj->unk_0xA8 + 0x2A);
             if (burst != NULL) {
                 fn_3_C5304(burst, obj);
                 burst->field_0x10 = lbl_3_bss_9F0C;
@@ -1531,7 +1529,7 @@ void fn_3_C63D0(C5CE0Arg* obj) {
         if (hit) {
             pitchingMachinePitching((u8)(obj->unk_0xA8 + 0x2A));
             if (hit == 1) {
-                burst = ((struct Struct_800339F0_Result* (*)(void (*)(void), u8, s32, s32, BOOL, u8))fn_80033A24)((void (*)(void))fn_3_C4724, 0x80, 0, 0x18, 1, obj->unk_0xA8 + 0x34);
+                burst = (struct Struct_800339F0_Result*)fn_80033A24((void (*)(void))fn_3_C4724, 0x80, 0, 0x18, 1, obj->unk_0xA8 + 0x34);
                 if (burst != NULL) {
                     /* FAKEMATCH: copy of fn_3_C48D0; inlining it allocates the float registers in another order */
                     Vec origin;
@@ -1571,7 +1569,7 @@ void fn_3_C63D0(C5CE0Arg* obj) {
                     burst->field_0x24 = 30;
                 }
             } else if (hit == 2) {
-                burst = ((struct Struct_800339F0_Result* (*)(void (*)(void), u8, s32, s32, BOOL, u8))fn_80033A24)((void (*)(void))fn_3_C4724, 0x80, 0, 0x18, 1, obj->unk_0xA8 + 0x34);
+                burst = (struct Struct_800339F0_Result*)fn_80033A24((void (*)(void))fn_3_C4724, 0x80, 0, 0x18, 1, obj->unk_0xA8 + 0x34);
                 if (burst != NULL) {
                     /* FAKEMATCH: copy of fn_3_C444C; inlining it allocates the float registers in another order */
                     u32 j;
@@ -1867,8 +1865,7 @@ void fn_3_C7A0C(C5CE0Arg* obj) {
             fn_3_8BBC4(lbl_3_data_81DC[g_d_GameSettings.StadiumID] + 5, (VecXYZ*)&sfxPos, NULL, 9);
         }
         if (obj->pos.y + 4.0f * obj->unk_0xAC >= -5.0) {
-            /* FAKEMATCH: UnknownHeaders.h declares the last parameter s32; the u8 conversion at the call needs the real prototype (gap_80032038.h) */
-            burst = ((struct Struct_800339F0_Result* (*)(void (*)(void), u8, s32, s32, BOOL, u8))fn_80033A24)((void (*)(void))fn_3_C75B8, 0x80, 0, 0xC, 1, obj->unk_0xA8 + 0x3E);
+            burst = (struct Struct_800339F0_Result*)fn_80033A24((void (*)(void))fn_3_C75B8, 0x80, 0, 0xC, 1, obj->unk_0xA8 + 0x3E);
             if (burst != NULL) {
                 fn_3_C77AC(burst, obj);
             }

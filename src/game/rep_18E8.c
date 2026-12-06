@@ -7,15 +7,6 @@
 #include <math.h>
 #include "game/gap_5985C.h"
 
-/* Fielder::_pad120 holds horizontal velocity for the ongoing impact. */
-typedef union {
-    Fielder fielder;
-    struct {
-        u8 _pad[0x120];
-        VecXZ velocity;
-    } motion;
-} FielderImpact;
-
 /* Divisor guard; the argument is evaluated twice, as retail does (two sqrt expansions in fn_3_AAFF0). */
 #define NONZERO_F32(v) ((0.0f == (v)) ? 1.0f : (v))
 
@@ -1626,58 +1617,58 @@ void fn_3_A96FC(s32 fielderIdx) {
 
 // .text:0x000A9984 size:0x2F0 mapped:0x806E8A18
 void fn_3_A9984(s32 fielderIdx) {
-    FielderImpact* actor = (FielderImpact*)&g_Fielders[fielderIdx];
+    Fielder* fielder = &g_Fielders[fielderIdx];
     VecXYZ delta;
     f32 scale;
     f32 dz, dx;
 
-    if (actor->fielder.unk1AC == 0) {
-        if (actor->fielder.unk1EE <= 1) {
-            actor->fielder.unk_0x200 = 0;
+    if (fielder->unk1AC == 0) {
+        if (fielder->unk1EE <= 1) {
+            fielder->unk_0x200 = 0;
             return;
         }
         delta.x = g_Ball.coordinateHistory[2].x - g_Ball.coordinateHistory[3].x;
         delta.y = g_Ball.coordinateHistory[2].y - g_Ball.coordinateHistory[3].y;
         delta.z = g_Ball.coordinateHistory[2].z - g_Ball.coordinateHistory[3].z;
-        actor->motion.velocity.x = 0.7f * delta.x;
-        actor->motion.velocity.z = 0.7f * delta.z;
-        actor->fielder.unk_0x200 = 1;
+        fielder->impactVelocity.x = 0.7f * delta.x;
+        fielder->impactVelocity.z = 0.7f * delta.z;
+        fielder->unk_0x200 = 1;
         if (g_d_GameSettings.minigamesEnabled) {
-            fn_8004AFA8(actor->fielder.unk20D);
+            fn_8004AFA8(fielder->unk20D);
         } else {
             fn_8004AFA8(fielderIdx);
         }
     } else {
-        scale = (f32)(actor->fielder.unk1EE - 1) / actor->fielder.unk1EE;
-        actor->motion.velocity.x *= scale;
-        actor->motion.velocity.z *= scale;
-        if (actor->fielder.unk1EE <= 1) {
-            actor->fielder.unk_0x200 = 0;
+        scale = (f32)(fielder->unk1EE - 1) / fielder->unk1EE;
+        fielder->impactVelocity.x *= scale;
+        fielder->impactVelocity.z *= scale;
+        if (fielder->unk1EE <= 1) {
+            fielder->unk_0x200 = 0;
         }
-        if (actor->fielder.unk1AC > 0) {
+        if (fielder->unk1AC > 0) {
             if (g_d_GameSettings.minigamesEnabled) {
-                fn_8004AE18(actor->fielder.unk20D);
+                fn_8004AE18(fielder->unk20D);
             } else {
                 fn_8004AE18(fielderIdx);
             }
         }
     }
-    actor->fielder.unk30 = actor->motion.velocity.x;
-    actor->fielder.unk34 = actor->motion.velocity.z;
-    dx = actor->fielder.unk30;
-    dz = actor->fielder.unk34;
+    fielder->unk30 = fielder->impactVelocity.x;
+    fielder->unk34 = fielder->impactVelocity.z;
+    dx = fielder->unk30;
+    dz = fielder->unk34;
     dx *= dx;
     dz *= dz;
-    actor->fielder.unk50 = dolsqrtf2(dx + dz);
+    fielder->unk50 = dolsqrtf2(dx + dz);
     if (fn_3_51798(fielderIdx, &delta) != 0) {
-        actor->motion.velocity.x = 0.0f;
-        actor->motion.velocity.z = 0.0f;
-        actor->fielder.unk30 = 0.0f;
-        actor->fielder.unk34 = 0.0f;
-        actor->fielder.unk50 = 0.0f;
+        fielder->impactVelocity.x = 0.0f;
+        fielder->impactVelocity.z = 0.0f;
+        fielder->unk30 = 0.0f;
+        fielder->unk34 = 0.0f;
+        fielder->unk50 = 0.0f;
     } else {
-        actor->fielder.pos[0] += actor->fielder.unk30;
-        actor->fielder.pos[2] += actor->fielder.unk34;
+        fielder->pos[0] += fielder->unk30;
+        fielder->pos[2] += fielder->unk34;
     }
 }
 

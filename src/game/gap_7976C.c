@@ -79,7 +79,7 @@ void fn_3_79EF4(void) {
 }
 
 // .text:0x0007A154 size:0x9E0 mapped:0x806B91E8
-void fn_3_7A154(void) {
+void fn_3_7A154(s32 mode) {
     return;
 }
 

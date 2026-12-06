@@ -21,26 +21,6 @@ extern f32 lbl_3_data_21A14[];
 extern u8 lbl_3_data_4714[2][4][6];
 extern f32 lbl_3_data_476C[5];
 
-typedef struct {
-    u8 _pad0[0x18];
-    f32 catchChanceMultiplier;
-} CatchChanceView;
-
-typedef struct {
-    u8 _pad0000[0x1D4C];
-    f32* speedMultiplier;
-} StarDashSpeedView;
-
-typedef struct {
-    u8 _pad0000[0x1C9A];
-    u8 fielders[4];
-} PiranhaFielderView;
-
-typedef struct {
-    u8 _pad0[0x1CB8];
-    VecXYZ displacement[4];
-} StarDashContactView;
-
 static inline s32 angleGap(s32 a, s32 b) {
     return __abs(a - b);
 }
@@ -685,7 +665,7 @@ void fn_3_26664(s32 idx) {
         chance *= 10;
         if (g_d_GameSettings.exhibitionMatchInd == 0 && g_d_GameSettings.humanTeamNumber == g_GameLogic.teamFielding &&
             ((s8)g_d_GameSettings.challengePurchaseFlags[3] != 0 || (s8)g_d_GameSettings.challengePurchaseFlags[19] != 0)) {
-            chance *= ((CatchChanceView*)&lbl_3_data_5FC4)->catchChanceMultiplier;
+            chance *= lbl_3_data_5FC4.catchChanceMultiplier;
         }
         if (RandomInt_Game(1000) < chance) {
             f->unk_0x258 = 3;
@@ -705,7 +685,7 @@ void fn_3_26664(s32 idx) {
         chance *= 10;
         if (g_d_GameSettings.exhibitionMatchInd == 0 && g_d_GameSettings.humanTeamNumber == g_GameLogic.teamFielding &&
             ((s8)g_d_GameSettings.challengePurchaseFlags[3] != 0 || (s8)g_d_GameSettings.challengePurchaseFlags[19] != 0)) {
-            chance *= ((CatchChanceView*)&lbl_3_data_5FC4)->catchChanceMultiplier;
+            chance *= lbl_3_data_5FC4.catchChanceMultiplier;
         }
         if (RandomInt_Game(1000) < chance) {
             f->unk_0x258 = 2;
@@ -4297,7 +4277,7 @@ void fn_3_3A234(s32 idx) {
             f->unk50 *= lbl_3_data_21A14[6];
         }
         if (g_Minigame.playerIDWithPowerup[0] == f->unk20D) {
-            f->unk50 *= *((StarDashSpeedView*)&g_Minigame)->speedMultiplier;
+            f->unk50 *= *g_Minigame.starDashRelated_0_5Or1_5;
         }
     }
 }
@@ -8840,7 +8820,7 @@ wallUpdateDone:
         return 2;
     }
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC) {
-        if (((PiranhaFielderView*)&g_Minigame)->fielders[minigameSlot] != 0) {
+        if (g_Minigame._1C9A[minigameSlot] != 0) {
             return 2;
         }
     } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
@@ -8983,14 +8963,14 @@ void fn_3_53F48(void) {
                 }
                 if (first == (s8)g_Minigame._1D6D) {
                     g_Minigame.starDashStunType[second] = 1;
-                    ((StarDashContactView*)&g_Minigame)->displacement[second].x = b->pos[0] - a->pos[0];
-                    ((StarDashContactView*)&g_Minigame)->displacement[second].z = b->pos[2] - a->pos[2];
+                    g_Minigame.starDashDisplacement[second].x = b->pos[0] - a->pos[0];
+                    g_Minigame.starDashDisplacement[second].z = b->pos[2] - a->pos[2];
                     fn_3_13A048(first, second);
                     continue;
                 } else if (second == (s8)g_Minigame._1D6D) {
                     g_Minigame.starDashStunType[first] = 1;
-                    ((StarDashContactView*)&g_Minigame)->displacement[first].x = a->pos[0] - b->pos[0];
-                    ((StarDashContactView*)&g_Minigame)->displacement[first].z = a->pos[2] - b->pos[2];
+                    g_Minigame.starDashDisplacement[first].x = a->pos[0] - b->pos[0];
+                    g_Minigame.starDashDisplacement[first].z = a->pos[2] - b->pos[2];
                     fn_3_13A048(second, first);
                     continue;
                 }

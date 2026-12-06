@@ -11,7 +11,7 @@ void fn_3_79A00(void);
 void fn_3_79ACC(void);
 void fn_3_79DD4(void);
 void fn_3_79EF4(void);
-void fn_3_7A154(void);
+void fn_3_7A154(s32 mode);
 void fn_3_7AB34(void);
 void fn_3_7AB78(s32 arg0);
 void fn_3_7AD68(void);
