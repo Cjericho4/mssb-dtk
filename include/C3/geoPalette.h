@@ -64,8 +64,8 @@ struct DODisplayObj {
     /* 0x14 */ u8 numTextureChannels;
     /* 0x15 */ u8 pad8;
     /* 0x16 */ u16 pad16;
-    /* 0x18 */ int visibility;
-    /* 0x1C */ Mtx worldMatrix;
+    /* 0x18 */ Mtx worldMatrix; /* this game's layout (DOSetWorldMatrix); the C3 SDK has visibility here */
+    /* 0x48 */ void *renderFunc;
     /* 0x4C */ unkCB shaderFunc;
     /* 0x50 */ void *shaderData;
 };
