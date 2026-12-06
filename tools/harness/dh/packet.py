@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import tempfile
 
-from . import common, gate, worker
+from . import asmview, common, gate, worker
 
 
 def _unique_keys(items):
@@ -115,12 +115,30 @@ def _store_fallback(state, content):
 
 class Pickup:
     """Resolve packet pointers once for a unit and share a fallback across uncovered rows."""
-    def __init__(self, cfg, state, head, report, origin, unit, catalog=None):
+    def __init__(self, cfg, state, head, report, origin, unit, catalog=None, root=None):
         self.cfg, self.state, self.head = cfg, state, head
         self.report, self.origin, self.unit = report, origin, unit
         self.fallback = None
         self.fallback_tried = False
         self.catalog = catalog
+        self.root = root
+        self._pooled = None
+
+    def pooled(self):
+        """Functions whose target asm offsets a .bss/.data base into a second pointer: MWCC data
+        pooling of file statics (decomp_knowledge.md section 1), not an unfixable struct fold."""
+        if self._pooled is None:
+            try:
+                self._pooled = asmview.pooled_functions(self.root, self.unit["name"]) if self.root else set()
+            except (OSError, ValueError):
+                self._pooled = set()
+        return self._pooled
+
+    def fields(self, function):
+        out = self._packet_fields(function)
+        if function in self.pooled():
+            out["hint"] = "pooled-statics"
+        return out
 
     @classmethod
     def open(cls, cfg, state, root, head, report, origin, unit):
@@ -130,9 +148,9 @@ class Pickup:
             catalog = None
         if head is None:
             head = common.git(["rev-parse", "--verify", "HEAD^{commit}"], cwd=root)
-        return cls(cfg, state, head, report, origin, unit, catalog)
+        return cls(cfg, state, head, report, origin, unit, catalog, root)
 
-    def fields(self, function):
+    def _packet_fields(self, function):
         if self.catalog is not None:
             try:
                 _, commit, path = _lookup(self.catalog, function, self.unit["name"])
@@ -165,13 +183,17 @@ class Pickup:
             lines.append(f"Verified report commit {revision}")
         if source:
             lines.append(f"Source {source}")
-        lines += [f"Target assembly after building: {build / 'asm' / (stem + '.s')}",
+        lines += [f"Target assembly: {build / 'asm' / (stem + '.s')} (created by the first dh check or dh asm;",
+                  "  `tools/harness/bin/dh asm FUNCTION` prints one function a basic block per line, cases marked)",
+                  "A recorded attempt in .agent/attempts/ compiled at its own snapshot: `dh try FUNCTION <attempt.c>`",
+                  "  says in a second whether it still builds and how many lines it is off.",
                   "Search for your symbol below. Verify a draft in the claimed checkout with",
                   "tools/harness/bin/dh check FUNCTION", "", "Function | Module address | Bytes | Match (%)"]
         for fn in ordered_functions(self.unit):
             addr = fn.get("metadata", {}).get("virtual_address") or fn.get("address")
             address = hex(int(addr)) if addr is not None else "-"
-            lines.append(f"{fn['name']} | {address} | {fn.get('size', 0)} | {fn.get('fuzzy_match_percent', 0)}")
+            hint = " | hint=pooled-statics" if fn["name"] in self.pooled() and fn.get("fuzzy_match_percent", 0) < 100 else ""
+            lines.append(f"{fn['name']} | {address} | {fn.get('size', 0)} | {fn.get('fuzzy_match_percent', 0)}{hint}")
         return _store_fallback(self.state, "\n".join(lines) + "\n")
 
 
@@ -210,7 +232,7 @@ def command(args):
     if len(choices) != 1:
         raise common.DhError("unknown or ambiguous function in the current report; select its unit with --unit")
     head = common.git(["rev-parse", "--verify", "HEAD^{commit}"], cwd=root) if marker else report["dh_integration_head"]
-    fields = Pickup(cfg, state, head, report, origin, choices[0], catalog).fields(args.function)
+    fields = Pickup(cfg, state, head, report, origin, choices[0], catalog, root).fields(args.function)
     if not fields:
         raise common.DhError("could not write the unit packet")
     common.emit("packet", unit=choices[0]["name"], fn=args.function, head=head,
