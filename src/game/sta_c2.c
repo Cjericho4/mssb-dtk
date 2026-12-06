@@ -797,7 +797,7 @@ void fn_3_CF72C(s32 idx) {
             fn_80033964(e->handleA0);
             e->handleA0 = 0;
         }
-        e->handleA0 = fn_80033A24((void (*)(void))fn_3_CEFA8, 0x80, 0, 0x1E, 1, 0);
+        e->handleA0 = (u32)fn_80033A24((void (*)(void))fn_3_CEFA8, 0x80, 0, 0x1E, 1, 0);
         if (e->handleA0 != 0) {
             ballPos.x = g_Ball.AtBat_Contact_BallPos.x;
             ballPos.y = g_Ball.AtBat_Contact_BallPos.y;
@@ -994,7 +994,7 @@ void fn_3_D00D0(Control* ctrl) {
             obj->flag90 = 1;
         }
         if (obj->handle == 0) {
-            obj->handle = fn_80033A24((void (*)(void))fn_3_CFB44, 0x80, 0, 0x1E, 0, 1);
+            obj->handle = (u32)fn_80033A24((void (*)(void))fn_3_CFB44, 0x80, 0, 0x1E, 0, 1);
             if (obj->handle != 0) {
                 fn_3_CFD58(obj);
             }

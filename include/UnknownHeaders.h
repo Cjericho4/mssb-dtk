@@ -1303,7 +1303,8 @@ typedef struct castleThwompObj {
 } castleThwompObj;
 
 s32 fn_80033928(s32 arg0);
-u32 fn_80033A24(void (*func)(void), s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+/* Owning declaration: Unknown/gap_80032038.h (Unknown/particlePool.h has the object). */
+struct Gap80032038Obj* fn_80033A24(void (*callback)(void), u8 priority, s32 unk14, s32 count, BOOL exact, u8 id);
 
 typedef struct Scores {
     /* 0x00 */ s32 highscore;    // This might be Inning
