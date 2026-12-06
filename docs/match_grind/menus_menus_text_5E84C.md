@@ -1,26 +1,16 @@
-# menus/menus/text_5E84C checkpoint (Opus pass)
+# menus/menus/text_5E84C  (.text 99.70%, 16/18 functions matched)
+readability pass pending: fn_2_60DF4, fn_2_60C78, fn_2_60AF0, fn_2_60968, fn_2_607DC, fn_2_60394, fn_2_6020C, fn_2_60084, fn_2_5F2A8, fn_2_5F08C, fn_2_5EEBC, fn_2_5EE34, fn_2_5ED3C
 
-Unit fuzzy 81.94 -> 99.70.
+| function | status | pct | what is left |
+|---|---|---|---|
+| fn_2_5E84C | pending | 97.65 | register only: stwx base and index swap in the copy loop |
+| fn_2_5EB78 | pending | 97.63 | register only: same stwx base and index swap in the copy loop |
 
-| function    | status    | pct            |
-|-------------|-----------|----------------|
-| fn_2_5F458  | matched   | 42.87 -> 100   |
-| fn_2_5FDC4  | matched   | 73.15 -> 100   |
-| fn_2_6051C  | matched   | 69.47 -> 100   |
-| fn_2_5E84C  | pending   | 97.04          |
-| fn_2_5EB78  | pending   | 97.62          |
-| all others  | matched   | 100            |
+## fn_2_5E84C
+next: the stwx base and index swap in the copy loop.
 
-readability pass: done for the three (no enums apply: unitIndex, element/frame IDs are icon-sheet indices).
-Quirk kept: fn_2_5FDC4 leaves `value` unset for unitIndex outside 0..7 and still draws it (commented).
+## fn_2_5EB78
+next: the stwx base and index swap in the copy loop, as in fn_2_5E84C.
 
-## Hypothesis log
-Digit drawing: the original writes each count explicitly. Blanked forms (drawBlanked3/4) compute every digit, then blank the
-  leading ones (`if (value < 100) ...`), then call load_Icon per part; plain forms (fn_2_5F458 cases 1, 2, 5) compute each
-  digit in the load_Icon argument with no blanking. The old loop-based drawNumber/drawFourDigits were wrong for all of them.
-  Declaring the digit locals `tens, hundreds, (thousands,) ones` fixes the callee-saved order.
-Values are s32 holding an s16 load (no repeated extsh); the s16 tables are indexed as ((s16 *)(work + off))[i] (target adds
-  i*2 to the base and uses off as the displacement).
-fn_2_5F458: inner switch(unitIndex) cases 0..5 in order; outer empty cases must be `1, 3, 4, 0x25` (as in the siblings) to get
-  the target's compare tree (root 5). Without 4: root 4 (99.8).
-next: fn_2_5E84C / fn_2_5EB78 are register-only (stwx base/index swap in the copy loop).
+## Open questions
+- fn_2_5FDC4 leaves `value` unset for unitIndex outside 0..7 and still draws it. The quirk is kept and commented in the file.

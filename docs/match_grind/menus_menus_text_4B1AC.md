@@ -1,33 +1,44 @@
-# menus/menus/text_4B1AC checkpoint (Opus pass)
+# menus/menus/text_4B1AC  (.text 95.24%, 8/16 functions matched)
+readability pass pending: fn_2_4CD30, fn_2_4CB94, fn_2_4C81C, fn_2_4C3D8, fn_2_4C3C4
 
-Unit fuzzy 83.56 -> ~95.3.
+| function | status | pct | what is left |
+|---|---|---|---|
+| fn_2_4C3EC | exhausted | 77.60 | target addresses superstarUnlocked+0xF8 as one relocation (lis, then addi sym+0xF8). Direct indexing is far worse |
+| fn_2_4D378 | pending | 93.89 | per-character copy loops; with the shared save helper, 93.89 (the loops written in place scored 94.66) |
+| fn_2_4D67C | pending | 94.11 | per-character copy loops, using the shared saveChallengeProgress helper |
+| fn_2_4D194 | pending | 93.51 | not yet examined |
+| fn_2_4C9C4 | pending | 94.64 | not yet examined |
+| fn_2_4C6A8 | pending | 98.92 | no attempts logged in this file |
+| fn_2_4B2D0 | pending | 95.81 | restore loop via the restoreChallengeProgress helper; per-character record pointer form |
+| fn_2_4B1AC | pending | 99.45 | no attempts logged in this file |
 
-| function    | status    | pct            |
-|-------------|-----------|----------------|
-| fn_2_4C314  | matched   | 72.23 -> 100   |
-| fn_2_4C36C  | matched   | 94.09 -> 100   |
-| fn_2_4CEE0  | matched   | 83.37 -> 100   |
-| fn_2_4B2D0  | pending   | 78.45 -> 95.81 |
-| fn_2_4D378  | pending   | 72.23 -> 93.89 |
-| fn_2_4D67C  | pending   | 73.46 -> 94.11 |
-| fn_2_4C3EC  | exhausted | 77.17          |
-| fn_2_4C9C4  | pending   | 94.42          |
-| fn_2_4D194  | pending   | 93.02          |
-| fn_2_4C6A8  | pending   | 98.92          |
-| fn_2_4B1AC  | pending   | 99.45          |
+## fn_2_4C3EC
+dead ends:
+- Direct indexing of superstarUnlocked[0xF8]: 51.
+next: none logged. `superstarUnlocked + 0xF8` and `&superstarUnlocked[0xF8]` produce the target's sym-then-addi form, but the score stays at 77.60.
 
-fn_2_68690 prototype kept as s8 (see comment in the file).
-readability pass: 4C314/4C36C (CAPTAIN_CLEARED macro), 4CEE0 (STADIUM_ID_*). Quirk kept: 4CEE0 compares a (>= 6) with 0..3.
+## fn_2_4D378
+dead ends:
+- Loops written in place: 94.66 (the shared helper form gives 93.89 here and was kept for the gain in fn_2_4D67C).
+next: none logged.
 
-## Hypothesis log
-- Per-character copies (_7 <-> scoutFlagsAchieved): use `ChallengeTrackingStruct *record = &characters[i]` per iteration;
-  the direct `characters[i].x = characters[i].y` form folds k*0x34 into displacements. Both directions are inline helpers
-  (restoreChallengeProgress in 4B2D0, new saveChallengeProgress in 4D378/4D67C). 4D378 alone scored 94.66 with the loops
-  written in place; with the shared helper 93.89 (kept for 4D67C's +20).
-- 10-byte record table at ChallengeState+0x40EE..: CHALLENGE_REC2(idx, off) (same macro as rep_0788) gives the target's
-  add + displacement form; byte-offset forms give addi+lbzx.
-- fn_2_4C314: nested captain x difficulty loops (5 x 3; inner unrolled) over CAPTAIN_CLEARED; a flat 15-check body unrolls.
-- fn_2_4CEE0: u8 stadium index, `a >= 6` branch first, each branch stores StadiumID then the indicator -> 100.
-- fn_2_4C3EC: target addresses superstarUnlocked+0xF8 as one relocation (lis/addi sym+0xF8); `superstarUnlocked + 0xF8`,
-  `&superstarUnlocked[0xF8]` give sym then addi 0xF8; direct indexing much worse (51). Probably a struct member in the original.
-next: fn_2_4D194, fn_2_4C9C4.
+## fn_2_4D67C
+worked:
+- Shared saveChallengeProgress inline helper, also used by fn_2_4D378: 73.46 -> 94.11.
+next: none logged.
+
+## fn_2_4B2D0
+worked:
+- restoreChallengeProgress inline helper with a per-iteration `ChallengeTrackingStruct *record = &characters[i]`. The direct form folds k*0x34 into displacements: 78.45 -> 95.81.
+next: none logged.
+
+## fn_2_4D194
+next: not yet examined.
+
+## fn_2_4C9C4
+next: not yet examined.
+
+## Open questions
+- fn_2_68690 prototype is kept as s8. See the comment in the file.
+- superstarUnlocked+0xF8 is probably a struct member in the original. No name yet.
+- fn_2_4CEE0 compares a (>= 6) with 0..3. The quirk is kept as found.

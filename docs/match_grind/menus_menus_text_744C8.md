@@ -1,49 +1,86 @@
-# menus/menus/text_744C8 checkpoint (Opus pass)
+# menus/menus/text_744C8  (.text 85.97%, 8/18 functions matched)
+readability pass pending: fn_2_7664C, fn_2_7609C, fn_2_76098, fn_2_74DB8, fn_2_74D8C, fn_2_74CD8
 
-Unit fuzzy 80.46 -> 86.0 (session 1, second commit).
+| function | status | pct | what is left |
+|---|---|---|---|
+| fn_2_76650 | pending | 97.52 | Not diffed in the log. |
+| fn_2_7630C | pending | 76.0 | The gfx index adds. The target computes (firstHandle + team) + K before the shift. |
+| fn_2_760CC | pending | 77.76 | The gfx index adds, as in fn_2_7630C. |
+| teamSelectionSetChemStars | pending | 80.25 | Direct index form `firstHandle + i + base + 0x6E` is the best tried. Not closed. |
+| fn_2_75B58 | exhausted | 84.4 | Argument order and declaration-order permutations (max 85.7, not kept). |
+| gfx_cssCharStatBars_and_sthgElse | pending | 84.64 | Blocks that look like fn_2_74E14 are inlined here. |
+| fn_2_74E14 | pending | 84.93 | Not diffed past the index forms in the log. |
+| fn_2_747FC | pending | 87.58 | Not diffed in the log. 1244 bytes. |
+| fn_2_7463C | exhausted | 99.29 | `add` operand order (firstHandle, i) and induction variable numbering. |
+| fn_2_74564 | exhausted | 99.26 | Same as fn_2_7463C: `add` operand order (firstHandle, i) and induction variable numbering. |
 
-| function                          | status    | pct            |
-|-----------------------------------|-----------|----------------|
-| fn_2_76650                        | pending   | 97.52          |
-| fn_2_7664C                        | matched   | 100            |
-| fn_2_7630C                        | pending   | 65.54 -> 75.93 |
-| fn_2_760CC                        | pending   | 67.91 -> 77.76 |
-| fn_2_7609C                        | matched   | 100            |
-| fn_2_76098                        | matched   | 100            |
-| teamSelectionSetChemStars         | pending   | 66.68 -> 80.25 |
-| fn_2_75B58                        | exhausted | 84.40          |
-| gfx_cssCharStatBars_and_sthgElse  | pending   | 83.14 -> 84.64 |
-| fn_2_74E14                        | pending   | 70.73 -> 84.93 |
-| fn_2_74DB8                        | matched   | 100            |
-| fn_2_74D8C                        | matched   | 100            |
-| fn_2_74CD8                        | matched   | 91.56 -> 100   |
-| fn_2_747FC                        | pending   | 87.26          |
-| fn_2_7463C                        | exhausted | 89.15 -> 99.29 |
-| fn_2_74564                        | exhausted | 82.96 -> 99.26 |
-| fn_2_74518                        | matched   | 91.32 -> 100   |
-| fn_2_744C8                        | matched   | 91.75 -> 100   |
+## fn_2_7630C
 
-readability pass: fn_2_744C8/74518 done (cursorLockStateIs helper; stepFlags[1][0] values 0/1/2 look enum-shaped, no enum).
+worked:
+- The star-ability byte (CharacterStats.stats.CaptainStarHitPitch, +0x34) kept in locals and indexed at each use: +10.
+- The star icon store is now the value 4, as in the target. It was previously stored into gfx(team+0x8B)+0x68.
+- Team chosen with if/else on g_d_GameSettings[0x10] (two loads), not `slot = arg`.
 
-## Hypothesis log
-fn_2_744C8/74518: target materialises (flag == k) with cntlzw/srwi. before branching -> bool helper returning `(x == k) ? TRUE : FALSE` -> 100.
-fn_2_760CC / fn_2_7630C: keep the Static_Stats star-ability byte (CharacterStats.stats.CaptainStarHitPitch, +0x34) in locals and
-  index lbl_2_data_2B3A4 at each use (target re-reads it after load_Icon) -> +10 each. CHAR_STATS 2D cast form: worse (73).
-  REAL BUG fixed: fn_2_7630C stored the star icon into gfx(team+0x8B)+0x68; the target stores 4 (same as fn_2_760CC).
-  fn_2_7630C team chosen with if/else on g_d_GameSettings[0x10] (two loads), not slot=arg.
-  left: gfx index adds. Target computes (firstHandle + team) + K before the shift (no displacement folding); every helper/macro
-  form tried either folds K into the base (0x410) or adds team+K first. teamGfxObject(scene, team, K): worse.
-teamSelectionSetChemStars: average computed outside the count guard and the star chain always evaluated; captainSelectedID is s32
-  (signed compare); gfx lookups not cached -> 80.1. Index forms swept: direct `firstHandle + i + base + 0x6E` best (80.1);
-  gfxObject(i+base+K) 64.7, gfxObject2(i, base+K) 70.2, gfxObject2(i+base, K) 59.2.
-fn_2_74E14: gfxObject2(scene, c, a*4 + K) for the c-relative objects, gfxObject(scene, a + K) for the others -> 84.9.
-fn_2_75B58: `i + base + 0x6E` argument order no change; declaration-order permutations max 85.7 (not kept).
-gfxObject helper body `index + firstHandle` (operand order) -> +1.5 on gfx_cssCharStatBars, neutral elsewhere.
-All file-local helpers made static inline (out-of-line copies were being emitted).
-next: fn_2_74564 (82.96), fn_2_747FC (1244 B), gfx_cssCharStatBars (inlines fn_2_74E14-like blocks).
-fn_2_74564/7463C: menuCursors[0] read into a function-scope local before the lock-state test (target loads it first);
-  cursorLockStateIs(k) for the test -> 99.3 each. Left: `add` operand order (firstHandle, i) and IV numbering;
-  local order permutations (best ready, hits, i), constant-first index, i at function scope: no further gain.
-fn_2_74CD8: `addGraphicsElementToScene(node = currentDrawingItem, ...)` (target loads straight into r31) -> 100;
-  a separate `node = currentDrawingItem;` statement or initializer gives lwz+mr (91.6).
-gfxObject body operand order (`index + firstHandle`) reverted: no effect once the other changes were in.
+dead ends:
+- CHAR_STATS 2D cast form: 73.
+- teamGfxObject(scene, team, K): worse.
+
+next: Compute (firstHandle + team) + K before the shift. The helper and macro forms tried so far either fold K into the base (0x410) or add team + K first.
+
+## fn_2_760CC
+
+worked:
+- The star-ability byte kept in locals and indexed at each use: +10.
+
+dead ends:
+- CHAR_STATS 2D cast form: 73.
+
+## teamSelectionSetChemStars
+
+worked:
+- Average computed outside the count guard, the star chain always evaluated, captainSelectedID as s32 (signed compare), gfx lookups not cached: 66.68 to 80.1.
+
+dead ends:
+- gfxObject(i + base + K): 64.7.
+- gfxObject2(i, base + K): 70.2. gfxObject2(i + base, K): 59.2.
+
+## fn_2_75B58
+
+dead ends:
+- `i + base + 0x6E` as the argument order: no change.
+- Declaration-order permutations: max 85.7, not kept.
+
+## gfx_cssCharStatBars_and_sthgElse
+
+dead ends:
+- `index + firstHandle` operand order in the gfxObject body: +1.5 on this function at first. No effect once the other changes were in, so reverted.
+
+next: Try the fn_2_74E14 index forms on the inlined blocks that look like it.
+
+## fn_2_74E14
+
+worked:
+- gfxObject2(scene, c, a*4 + K) for the c-relative objects, gfxObject(scene, a + K) for the others: 70.73 to 84.93.
+
+## fn_2_7463C
+
+worked:
+- menuCursors[0] read into a function-scope local before the lock-state test, with cursorLockStateIs(k) for the test: 89.15 to 99.29.
+
+dead ends:
+- Local order permutations (best ready, hits, i), constant-first index, and i at function scope: no further gain.
+
+next: The `add` operand order (firstHandle, i) and the induction variable numbering.
+
+## fn_2_74564
+
+worked:
+- Same change as fn_2_7463C: 82.96 to 99.26.
+
+dead ends:
+- Local order permutations, constant-first index, and i at function scope: no further gain.
+
+next: The `add` operand order (firstHandle, i) and the induction variable numbering.
+
+## Open questions
+- The `stepFlags[1][0]` values 0, 1 and 2 look enum-shaped. No enum exists.

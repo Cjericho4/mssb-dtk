@@ -1,46 +1,46 @@
-# menus/menus/text_42BE8 checkpoint (Opus pass)
+# menus/menus/text_42BE8  (.text 97.88%, 5/17 functions matched)
+readability pass pending: fn_2_44414, fn_2_44368, fn_2_44238, fn_2_44184
+| function | status | pct | what is left (one line) |
+|---|---|---|---|
+| fn_2_44504 | exhausted | 99.01 | addressing of recruitmentStatus in the recruited loop (target add+lbz 0x31, ours addi+lbzx), plus register numbering |
+| fn_2_442E8 | exhausted | 98.28 | no residual recorded in the log |
+| fn_2_44014 | exhausted | 96.36 | loop induction numbering (target cs=r3, i*0x34=r4, i=r5; ours shifted) |
+| fn_2_43E8C | exhausted | 97.02 | same induction numbering |
+| fn_2_439D0 | exhausted | 98.99 | same induction numbering |
+| fn_2_4358C | exhausted | 94.83 | register numbering |
+| fn_2_43404 | exhausted | 96.07 | same induction numbering |
+| fn_2_432EC | exhausted | 99.07 | same induction numbering |
+| fn_2_430F4 | exhausted | 92.86 | register numbering: the DisplayRules base lands in r0 in ours |
+| fn_2_42FC8 | exhausted | 99.13 | same induction numbering |
+| fn_2_42EB0 | exhausted | 95.43 | same induction numbering |
+| fn_2_42BE8 | exhausted | 99.63 | same induction numbering |
 
-Unit fuzzy 80.43 -> 97.88. .data 0 -> 100 (objdiff diff).
+## fn_2_44504
+worked:
+- phase-8 pairs written to the 0x197458 base (SORTED_KEY(m)), `i < k + 1`, the non-sentinel branch first, and LIST_A(i) re-read for the value: 99.0
+- (s32) casts on the u8 recruitment and scout bytes (the target uses cmpwi): kept
+dead ends:
+- s16 or s32 typed index macros (((s16 *)p)[0x1977A2/2 + i]) in place of byte offsets: 76.4. Only the typed index form gives addis/addi/sthx.
+- recruitmentStatus displacement forms (&tr-> form, raw byte offset, inline isRecruited): no gain
 
-| function    | status    | pct              |
-|-------------|-----------|------------------|
-| fn_2_44E2C  | matched   | 94.19 -> 100     |
-| fn_2_44504  | exhausted | 42.31 -> 99.01   |
-| fn_2_44414  | matched   | 100              |
-| fn_2_44368  | matched   | 100              |
-| fn_2_442E8  | exhausted | 98.28            |
-| fn_2_44238  | matched   | 100              |
-| fn_2_44184  | matched   | 100              |
-| fn_2_44014  | exhausted | 96.36            |
-| fn_2_43E8C  | exhausted | 95.00 -> 97.02   |
-| fn_2_439D0  | exhausted | 94.24 -> 98.99   |
-| fn_2_4358C  | exhausted | 90.82 -> 94.83   |
-| fn_2_43404  | exhausted | 96.07            |
-| fn_2_432EC  | exhausted | 98.79            |
-| fn_2_430F4  | exhausted | 79.29 -> 92.86   |
-| fn_2_42FC8  | exhausted | 98.33 -> 99.13   |
-| fn_2_42EB0  | exhausted | 95.07 -> 95.43   |
-| fn_2_42BE8  | exhausted | 92.97 -> 99.63   |
+## fn_2_4358C
+worked:
+- mode 3 is a switch on type (0x49, 0x42); s8 reads of work+0x197843; settings[0x36] tested after 0x197843; int bit mask; case order follows the target's captain order: 94.6
+dead ends:
+- declaration order of i and j: no change
 
-readability pass: fn_2_44E2C done (kept the original's unchanged row write-back with a comment).
-Enum-shaped left alone: StarMissionDisplayRule.mode values (1, 2, 0x12, 0x15, 22, 24-26), ScoutFlagTable._2/_3.
+## fn_2_430F4
+worked:
+- switch(mode) with case 2 before 0x15; fn_2_44238(minStars) == TRUE with the real helper inlined
 
-## Hypothesis log
-fn_2_44504 (42.31)
-  [1] s16/s32 *array-index* macros (((s16 *)p)[0x1977A2/2 + i]) instead of *(s16 *)(p + off + 2*i) -> 76.4
-      (byte-offset forms, &p[off] and 2*i+off all compile alike and hoist the constant; only the typed index form gives addis/addi/sthx)
-  [2] phase-8 pairs written to 0x197458 base (SORTED_KEY(m)), `i < k + 1`, non-sentinel branch first, re-read LIST_A(i) for the value -> 99.0
-  [3] (s32) casts on the u8 recruitment/scout bytes (target cmpwi) -> kept
-  [4] recruitmentStatus displacement form (target add+lbz 0x31; ours addi+lbzx): &tr-> form, raw byte offset (worse), inline isRecruited -> no gain
-  left: that addressing in the recruited loop + register numbering.
-fn_2_44E2C: pointer to requirementRow, row loaded through it and written back -> 100
-Bool helpers (fn_2_44238/44368/442E8): target callers materialise the bool (neg/or/srwi, srawi/adde, cntlzw) and cmpwi 1.
-  [1] u8 return + (s32) caller cast -> callers improve but 44368/442E8 standalone regress; s8 return worse.
-  [2] `return (cond) ? TRUE : FALSE;` -> callers keep the materialised bool, standalone still 100. KEPT (all three).
-fn_2_430F4 (79.29): switch(mode) with case 2 before 0x15; fn_2_44238(minStars) == TRUE (real helper, inlined) -> 93.96
-  left: register numbering (DisplayRules base lands in r0 in ours).
-fn_2_4358C (90.82): mode-3 is a switch on type (0x49, 0x42); s8 reads of work+0x197843; settings[0x36] tested after 0x197843; int bit mask; target == captain order -> 94.6
-  [1] declaration order i/j -> no change. left: register numbering.
-Family (42BE8/42EB0/42FC8/430F4/432EC/43404/439D0/43E8C/44014): `type` read before `mode` (+1.7 on 439D0); (s8) shownOnPauseMenu (except 42EB0 where it scores lower);
-  `rule->_8` hoisted to a local in 42BE8; req/rule declaration swap no effect; walking cs pointer helps 43E8C only (kept there), hurts all others.
-  Remaining is the same IV numbering in all of them (target: cs=r3, i*0x34=r4, i=r5; ours shifted).
+## Family notes (fn_2_42BE8, 42EB0, 42FC8, 430F4, 432EC, 43404, 439D0, 43E8C, 44014)
+worked:
+- `type` read before `mode`; (s8) cast on shownOnPauseMenu (except 42EB0, which scores lower with it)
+- rule->_8 hoisted to a local (fn_2_42BE8 only)
+dead ends:
+- req and rule declaration swap: no effect
+- walking the cs pointer: helps fn_2_43E8C only, hurts the others
+- bool helpers (fn_2_44238, 44368, 442E8): u8 return with an (s32) caller cast helps the callers but hurts the standalone helpers (s8 return worse). `return (cond) ? TRUE : FALSE;` keeps all three at 100 standalone and keeps the callers' materialised bool.
+
+## Open questions
+- None beyond the register-numbering residue above.

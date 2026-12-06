@@ -1,169 +1,93 @@
-# main/Unknown/File_0x8004c9fc  (CSS TU)  first pass [S1] done
+# main/Unknown/File_0x8004c9fc  (.text 97.02%, 22/34 functions matched)
+readability pass pending: not recorded per function; check each 100% function before relying on it
+| function | status | pct | what is left (one line) |
+|---|---|---|---|
+| fn_8004CCC0 | pending | 97.11 | flags variable init placement (r5 vs r9); lis/addi order after text_initializeNewChannel |
+| fn_8004D460 | pending | 99.39 | frame 0x20 in target, 0x10 here; i and pointer increment order |
+| fn_8004D4F0 | pending | 99.43 | addi order (pointer vs index increment) in the search loop |
+| challengeCaptainSelect_returnsCharID | pending | 96.96 | no open diff recorded |
+| fn_8004DB90 | pending | 99.55 | hoisted &cs[0x78 + p] and &cursorPos[p] pointers in the 0x8D-indexed loop; ours folds the displacement |
+| fn_8004E2EC | pending | 97.43 | target keeps lbl_800FCA60 in r26 across addGraphicsElementToScene; ours rematerialises |
+| captainSelect_processCursorMovement_getCharID | pending | 88.26 | target keeps charSelectStruct and lbl_800FCA60 in r30/r31; sixth slot check of the unrolled search |
+| fn_8004F10C | pending | 99.98 | one register swap: slotTeam byte in r5 vs r7 before extsb |
+| fn_8004F964 | pending | 94.58 | target strength-reduces icons[i], anchors[i], slotTeam[i] to walking pointers; ours indexes |
+| charGrid_moveCursor | pending | 90.20 | target keeps charSelectStruct and lbl_800FCA60 in r30/r31 across the function |
+| fn_8005138C | pending | 99.98 | one register swap: slotTeam byte in r5 vs r7 before extsb |
+| fn_80051D00 | pending | 93.75 | target keeps ten saved registers (graphicsRelatedArray hoisted, charSelectStruct twice); ours eight; structural |
 
-Status: in progress (second pass [O2] 2026-12-03: unit 86.16 -> 96.24; 22/34 at 100; not flipped)
+## fn_8004CCC0
+next: flags variable init placement (r5 vs r9), and lis/addi order after text_initializeNewChannel.
 
-Baseline (rep_c20): 33.45%, 8/34 at 100%.  After [S1]: 86.16% .text, 16/34 at 100%, all 34 functions drafted.
-Section: .text 86.16, extab 94.3; .data/.sdata have no C data (externs only; asm links them).
-Flags: -cpp_exceptions on (configure.py), -inline auto (not deferred); functions in address order.
+## fn_8004D460
+dead ends:
+- values[4] array with a one-iteration loop -> frame not reproduced
+worked:
+- `values = &value;` (the target keeps the parameter in its frame: stw r4, 8(r1)); the O2 pass took the function from 84.44 to 99.39
+next: the i and pointer increment order (same as fn_8004D4F0). The 0x20 frame is still open.
 
-| function | status | pct |
-|---|---|---|
-| fn_8004C9FC, fn_8004CA08, fn_8004CA14, fn_8004CA48, exitMenu, fn_8004CC18, set803c5f77, fn_8004CC4C | matched | 100 |
-| challengeTransitionRelated, storeCursorLocOrCharIDs, add_or_RemoveCharToATeam, relatedToTransitions | matched | 100 |
-| fn_8004FD64, fn_8004FDA0, addOrRemoveCharacterToTeam, fn_80050F78 | matched | 100 |
-| fn_8004CCC0 | pending | 97.11 |
-| fn_8004D0F0 | pending | 97.47 |
-| fn_8004D460 | pending | 84.44 |
-| fn_8004D4F0 | pending | 99.43 |
-| challengeCaptainSelect_returnsCharID | pending | 87.93 |
-| fn_8004D990 | pending | 79.30 |
-| fn_8004DB90 | pending | 87.63 |
-| fn_8004E2EC | pending | 90.67 |
-| captainSelect_processCursorMovement_getCharID | pending | 68.02 |
-| fn_8004EEF4 | pending | 86.65 |
-| fn_8004F10C | pending | 87.51 |
-| fn_8004F964 | pending | 93.98 |
-| fn_8004FDE8 | pending | 92.80 |
-| cssLoadingRelated_1 | pending | 78.60 |
-| charGrid_moveCursor | pending | 69.88 |
-| css_initValues | pending | 90.40 |
-| fn_8005138C | pending | 88.43 |
-| fn_80051D00 | pending | 93.75 |
+## fn_8004D4F0
+next: pointer-walk loop (row[i]) or reorder the increments in the search loop.
 
-## Findings
-- Scene tasks (fn_8004CCC0 text popup; fn_8004DB90/E2EC challenge-captain 6 slots; fn_8004F10C/F964 captain 12 slots;
-  fn_8005138C/51D00 character-select 36 slots) all use item+0x14 firstHandle -> graphicsRelatedArray records (UIRecord
-  frame>>16, playMode, flags bit 2 visible, anchorSub) and item+0x1C u16 phase. CSS_CAPTAIN_RECORD(n) macro.
-- Target accesses ALL of lbl_800FCA60's sub-objects (icons table +0x1424, captain map +0x1B74, nav +0x1B80, variants +0x1EDC,
-  descriptor lists +0x14E8/+0x1BA4/+0x1F0C/+0x0, layout tables +0x204C/+0x2090) off ONE base register, so the original
-  source had them in one object. charGrid_moveCursor and captainSelect_* now use lbl_800FCA60+off macros; other fns in the
-  unit (cssLoadingRelated_1, css_initValues, storeCursor..) use separate symbols in the target (characterIconsOnCSS etc).
-- `i + const` record indices computed once per iteration (locals r23/r3/r35...) matched better than inline (83 -> 87.5).
-- setInsertedValues is called without clrlwi on s16 args in fn_8004CCC0 (cast to s16-proto function pointer; target calls
-  an unprototyped/s16 callee). text.c's definition takes u16.
-- fn_80051D00 reads g_d_GameSettings.exhibitionMatchInd (byte 8): 0 -> g_Challenge.charIsSuperstar[], else superstarUnlocked[].
-- Loops over the 4 ports with an unrolled chain and a `cs[0x78+cs[0x8d]]` fixed index appear in fn_8004DB90 (target re-reads
-  0x8D every unrolled step; likely an original-game quirk: wrong index variable). Kept as in target.
+## challengeCaptainSelect_returnsCharID
+dead ends:
+- Local s32 slots and cursor with write-back in the up/down do-loops: 81.99%, against the 87.93% draft.
+- Same with s32 n and a cursor local: 86.45%.
+- s16 n only: 86.47%.
+worked:
+- cursor wrap loops on CHAR_SELECT_HALF(0x18); with cursorPos[0], MWCC turns the wrap into a branchless select
+- timer byte read directly with (s8) casts (87.93 to 96.96 with the O2 pass)
 
-## Hypothesis log
-[S1] fn_8004D460: target keeps a 0x20 frame with `stw r4,8(r1)`; values[4] array + 1-iteration loop did not reproduce the frame.
-  next: probably an inlined 4-port helper called with 3 constant args; arg array address must escape or stay live.
-[S1] fn_8004D4F0: 99.43%, only `addi` order (pointer vs index increment) in the search loop.
-  next: try a pointer-walk loop (row[i]) or reorder increments.
-[S1] fn_8004CCC0 97.11%: state machine ok. next: flags var init placement (r5 vs r9) and lis/addi order after text_initializeNewChannel.
-[S1] fn_8004D0F0 97.47%: next: r5/r6 swap (elements/anchors locals), tail `unk01 in [0..6]` test compiled as subi/clrlwi/cmplwi 4 (try (u8)(x-1) <= 4 forms).
-[S1] fn_8004DB90 / fn_8005138C / fn_8004F10C: logic identical (sizes equal); remaining diffs are register allocation / hoisting of i+const.
-  next: try making per-iteration locals for the 4-port unrolled checks; check -inline deferred effect not needed.
-[S1] captainSelect_...: logic verified against asm. Target has the 6-check slot search fully unrolled (while-style n<5) and
-  the 12-iteration nav search unrolled x6 x2; ours is a loop in the left/right case. next: find the loop form MWCC unrolls.
-[S1] fn_8004D990: target hoists li -1/-2 consts before the arg1 branch; ours loads them per branch. Tried s8 store macro (78.5, reverted).
-[S1] charGrid_moveCursor: conditions split per target (cs[0x4C]!=0 && timer>=0 / slotTeam>=0 && timer>=0). next: logic after the
-  state loop, register allocation (cs base in r28 vs r31).
-[S1] cssLoadingRelated_1, css_initValues, fn_8004EEF4, challengeCaptainSelect_returnsCharID: pre-existing drafts, not re-touched.
+## fn_8004DB90
+dead ends:
+- casts on the hoisted pointers -> no gain
+- pointer expressions -> worse
+next: a loop-local pointer form that keeps the displacement unfolded.
+
+## fn_8004E2EC
+dead ends:
+- pointer locals for icons and anchors -> 93.32 (inline form 96.42)
+- ptr++ walk -> 95.78
+- CSS_SCENE_RECORD_AT(i, n) -> 87.64; item initialised at declaration, u8 mode, descriptor local -> not better
+worked:
+- `(challengeCaptainCharIDArray + mode * 6)[i]` and `(lbl_800FE924 + mode * 6)[i]` inline -> 96.42
+- declaration order item, mode, i (sweep) -> 97.43
+next: write `firstHandle + i` in the target's order, so currentDrawingItem loads straight into its saved register.
+
+## captainSelect_processCursorMovement_getCharID
+worked:
+- lbl_800FCA60 + offset macros on the real objects, then sweep `u32 other` -> `s32 other` (85.21 to 88.26 over the O2 and O3 passes)
+- slot search `for (n = 0; n < 5; n++) { if (slot[base + idx] < 0) break; idx++; wrap }`, unrolled by MWCC
+- nav row pointer `row = NAV + (cur % 6) * 6`, hoisted
+next: register allocation (target keeps charSelectStruct and lbl_800FCA60 in r30/r31 across the function).
+
+## fn_8004F10C
+next: the slotTeam byte is in r5 here and r7 in the target, before extsb.
+
+## fn_8004F964
+dead ends:
+- int i, declaration permutations, `i + N` record indices -> no gain
+- real objects instead of the data pointer form -> neutral (94.58)
+next: walking pointers for icons, anchors and slotTeam, as the target does. Not tried in this function yet.
+
+## charGrid_moveCursor
+dead ends:
+- Icon table referenced as lbl_800FCA60+0x1424 instead of characterIconsOnCSS: 67.65%, against 68.37%.
+worked:
+- nav cases as search then store: `for (k...) if (free) break; if (k < 12) { store; sfx }`
+- conditions split as the target does: `cs[0x4C] != 0 && timer >= 0`, `slotTeam >= 0 && timer >= 0`
+- lbl_800FCA60 real objects in place of the `u8 *data` form (87.56 to 90.20)
+next: register allocation (target keeps charSelectStruct and lbl_800FCA60 in r30/r31 across the function).
+
+## fn_8005138C
+next: the slotTeam byte is in r5 here and r7 in the target, before extsb.
+
+## fn_80051D00
+dead ends:
+- lbl_800FCA60 real objects in place of the data form -> 92.39 (objdiff), worse than 93.75; kept the data form
+next: none recorded. The log calls the register count structural, not data.
 
 ## Open questions
-- Names: unk01 of Unk803C5F74 is a text-popup type 0-10 (7/8/10 hide parts, 9 loads icon 0xCD); unk1D = shows sound 0x1C2.
-- charSelectStruct raw offsets (0x74 team cpu flag, 0x78 per-port cursor state, 0x7C-0x7E scene state bytes, 0x7F port timers,
-  0x8C/0x8D mode/port, 0x8E-0x92 scene flags) are CHAR_SELECT_BYTE() views; promote to CharSelectState fields when the menus REL
-  side is reconciled (shared header include/Unknown/File_0x8004e5b4.h not touched).
-- .data of this unit is not compiled from C (externs only).
-
-## [O2] session (2026-12-03): unit 86.16 -> 96.24 (report)
-
-| function | before | after | size ours/target |
-|---|---|---|---|
-| cssLoadingRelated_1 | 78.60 | 100 | 1456/1456 |
-| css_initValues | 90.40 | 100 | 932/932 |
-| fn_8004D990 | 79.30 | 100 | 512/512 |
-| fn_8004EEF4 | 86.65 | 100 | 536/536 |
-| fn_8004FDE8 | 92.80 | 100 | 848/848 |
-| fn_8005138C | 88.43 | 99.98 | 2420/2420 |
-| fn_8004F10C | 87.51 | 99.98 | 2136/2136 |
-| fn_8004DB90 | 87.63 | 99.55 | 1876/1884 |
-| fn_8004D460 | 84.44 | 99.39 | 144/144 |
-| challengeCaptainSelect_returnsCharID | 87.93 | 96.96 | 956/960 |
-| fn_8004F964 | 93.98 | 94.58 | 1020/1024 |
-| fn_8004E2EC | 90.67 | 91.16 | 540/536 |
-| charGrid_moveCursor | 69.88 | 87.56 | 2096/2072 |
-| captainSelect_processCursorMovement_getCharID | 68.02 | 85.21 | 2108/2136 |
-| fn_8004CCC0 / fn_8004D0F0 / fn_8004D4F0 / fn_80051D00 | 97.11 / 97.47 / 99.43 / 93.75 | unchanged | |
-
-What worked (patterns that recur in this TU):
-- Per-port claim checks are loops over the 4 ports, not hand-unrolled chains: `for (p = 0; p < 4; p++) if
-  (cursorPos[p] == j && unk4C[0x2C + p] != 0) { claim = p + 1; ...; break; }` (MWCC unrolls them with the pointer
-  walk the target shows). Use the struct member `charSelectStruct.unk4C[0x2C + p]` (byte 0x78 + p), not
-  CHAR_SELECT_BYTE, where it sits next to cursorPos: the same base register is then shared.
-- Port-reset loops (fn_8004EEF4, fn_8004D990, css_initValues): one loop with `if (flag) b[0x7F+i] = -1; else = -2;`
-  inside (the target's three constants hoisted above one branch), through an `s8 *state` pointer; final loops use
-  `*(s16 *)(state + 0x18 + i * 2)`. In css_initValues `state` is assigned just before the port loop (after the
-  isCharacterUnlocked call).
-- `(table + B(0x8C) * 6)[cursor]` for the captain tables (row base first).
-- Scene tasks: `item = currentDrawingItem;` before `CHAR_SELECT_BYTE(0x92) = 0;`; in-loop frame compares written on
-  `(rec->frame >> 16)` directly (unsigned compare) while the function-level `frame` stays s32; record `k + 23` style
-  indices through CSS_SCENE_RECORD_AT(k, 23) (index added after k, so the constant folds into the displacement), but
-  `i + 47` style through CSS_CAPTAIN_RECORD(i + 47) where the target adds the constant before the shift; the
-  fn_80036214 colour into a temp before the record write; `frame > 15` / `> 5` branch order as in the target.
-- trackerIdx searches: `int trackerIdx` declared before the slot index, compared `trackerIdx == table[j]`
-  (cssLoadingRelated_1); `for (j = 0, count = 36; ...)`.
-- fn_8004FDE8: first candidate written as `candidates[0] = cur - 13; count = 1;`, result through a local.
-- challengeCaptainSelect_returnsCharID: cursor wrap loops on CHAR_SELECT_HALF(0x18) (with cursorPos[0] MWCC turns
-  the wrap into a branchless select); timer byte read directly with (s8) casts.
-- captainSelect_*: slot search `for (n = 0; n < 5; n++) { if (slot[base+idx] < 0) break; idx++; wrap }` (unrolled
-  by MWCC); nav row pointer `row = NAV + (cur % 6) * 6` hoisted; (sweep) `u32 other`.
-- charGrid_moveCursor: nav cases as search-then-store (`for (k..) if (free) break; if (k < 12) { store; sfx }`),
-  `u8 *data = lbl_800FCA60` local with explicit table offsets, `int base` (sweep), `CSS_S8(0x4C + cur)`.
-- fn_8004D460: `values = &value` (the target keeps the parameter in its frame: stw r4, 8(r1)).
-
-Remaining:
-- fn_8004D460: frame 0x20 vs ours 0x10 and the i/pointer increment order (same as fn_8004D4F0). An int[4] array is
-  dropped by MWCC; no form tried reproduces both.
-- fn_8004DB90: the hoisted `&cs[0x78 + p]` / `&cursorPos[p]` pointers in the 0x8D-indexed loop (ours folds the
-  displacement); tried casts, pointer expressions (worse).
-- fn_8004F10C / fn_8005138C: one register swap (slotTeam byte in r5 vs r7 before extsb).
-- fn_8004F964: target strength-reduces icons[i], anchors[i] and slotTeam[i] to walking pointers; ours indexes.
-  Tried int i, decl perms, `i + N` record indices.
-- fn_8004E2EC: target keeps lbl_800FCA60 in r26 across addGraphicsElementToScene; ours rematerialises.
-- captainSelect_* / charGrid_moveCursor: register allocation (target keeps charSelectStruct and lbl_800FCA60 in
-  r30/r31 across the function), the sixth slot check of the unrolled search.
-- readability: char-ID tables compare with 0xFF (u8 table; CHAR_ID_NONE is -1 and does not apply to the u8 view);
-  timer values -1/-2 and the 0x1B7 cursor sound have no enum.
-
-## [O3] session (2026-12-04): .data/.sdata defined in C; unit 96.24 -> 97.02 (report)
-
-- .data 0x800FCA60..0x800FEB08 is now C (no relocations in the target .data). dtk's merged labels were split at the
-  offsets the code reaches from the section base (addi rX, base, off in the target): UIRecordDescriptor lists
-  lbl_800FCA60[160] (+0x0), lbl_800FDF48[52] (+0x14E8), lbl_800FE604[25] (+0x1BA4), lbl_800FE96C[10] (+0x1F0C), each
-  ending in one UI_DESC_END record; lbl_800FDE60[36] (grid anchors), characterIconsOnCSS[36], lbl_800FDEA8 s16[8]
-  {0..7} (not referenced by any code; kept as its own object because its shape differs from the icon bytes),
-  lbl_800FDEB8[12*12] (grid nav), lbl_800FE5C8[12], mapCaptainCursorPositionToCharID[12], lbl_800FE5E0[6*6] (captain
-  nav), lbl_800FE924[12], challengeCaptainCharIDArray[12], variantCharIDs[9*5] (+3 bytes alignment), lbl_800FEAAC
-  u16[11][3] (+2 alignment), lbl_800FEAF0[11*2] (+2 alignment before the next TU). .sdata: lbl_803CB870 {0xB, 0xA},
-  lbl_803CB874 = -1, lbl_803CB878 = -1 (+4 alignment). Both sections 100%.
-- symbols.txt: characterIconsOnCSS 0x744 -> 0x24 (+ lbl_800FDEA8 0x10, lbl_800FDEB8 0x90, lbl_800FDF48 0x680);
-  mapCaptainCursorPositionToCharID 0x350 -> 0xC (+ lbl_800FE5E0 0x24, lbl_800FE604 0x320); variantCharIDs
-  0x170 -> 0x2D (+ lbl_800FE96C 0x140); lbl_800FEAAC 0x5C -> 0x42 (+ lbl_800FEAF0 0x16); lbl_803CB878 0x8 -> 0x4.
-  The extern sizes in include/Unknown/File_0x800506e8.h, include/static/UnknownHomes_Static.h, captain_select.c and
-  text_71EC4.c follow (codegen-neutral; no other unit's score moved).
-- The `u8 *data = lbl_800FCA60` + offset form is replaced by the real objects where it helped:
-
-| function | before | after |
-|---|---|---|
-| fn_8004D0F0 | 97.47 | 100 (matched) |
-| fn_8004E2EC | 91.16 | 97.43 |
-| charGrid_moveCursor | 87.56 | 90.20 |
-| captainSelect_processCursorMovement_getCharID | 85.21 | 88.26 |
-| fn_8004F964 | 94.58 | 94.58 (objects, neutral) |
-| fn_80051D00 | 93.75 | 93.75 (keeps the `data` form; objects 92.39 objdiff) |
-
-- fn_8004D0F0: objects used directly (no elements/anchors locals) -> 98.01; the 1..5 range as
-  `(u8)(lbl_803C5F74.unk01 - 1) <= 4` -> 100 (`(u32)` cast 99.55). readability pass: done (sound ids 0x1BF/0x1C2 and
-  the popup type unk01 have no enum).
-- fn_8004E2EC: `(challengeCaptainCharIDArray + mode * 6)[i]` / `(lbl_800FE924 + mode * 6)[i]` inline instead of
-  icons/anchors pointer locals (96.42; pointer locals 93.32, `ptr++` walk 95.78), then the sweep's decl order
-  item, mode, i (97.43). Not better: CSS_SCENE_RECORD_AT(i, n) (87.64), item initialised at declaration, u8 mode,
-  descriptor local. Remaining: the target loads currentDrawingItem straight into its saved register and adds
-  firstHandle + i (ours i + firstHandle).
-- captainSelect_*: macros on the real objects (87.05 objdiff), then sweep `u32 other` -> `s32 other`.
-- charGrid_moveCursor: objects (89.70 objdiff); sweep found nothing further.
-- fn_80051D00: target keeps ten saved registers (graphicsRelatedArray hoisted, charSelectStruct twice); ours eight.
-  Structural, not data.
+- Names: unk01 of Unk803C5F74 is a text-popup type from 0 to 10 (7, 8 and 10 hide parts; 9 loads icon 0xCD). unk1D shows sound 0x1C2. No enum exists.
+- charSelectStruct raw offsets (0x74 team CPU flag, 0x78 per-port cursor state, 0x7C-0x7E scene state, 0x7F port timers, 0x8C/0x8D mode and port, 0x8E-0x92 scene flags) are CHAR_SELECT_BYTE() views. Promote them to CharSelectState fields once the menus REL side is reconciled. The shared header include/Unknown/File_0x8004e5b4.h is not touched.
+- Readability: char-ID tables compare with 0xFF, because the table is a u8 view and CHAR_ID_NONE (-1) does not apply. Timer values -1 and -2 and the 0x1B7 cursor sound have no enum.
+- fn_8004DB90 re-reads cs[0x8D] on every unrolled step, which looks like an original-game quirk (wrong index variable). It is kept as in the target.
