@@ -9790,35 +9790,57 @@ void fn_3_313B0(void) {
     }
 }
 
+// fn_3_52F4C on a fielder pointer, for fn_3_30D74's first loop. Unlike fn_3_52F4C, the copy
+// the target has there leaves _1D9 alone when the fielder is already at (x, z).
+static inline void aimFielderAt(UnkAC8Fielder* f, f32 x, f32 z) {
+    f32 dx;
+    f32 dz;
+
+    f->_014 = x;
+    f->_01C = z;
+    dx = x - f->_000;
+    dz = z - f->_008;
+    if (dx == 0.0f && dz == 0.0f) {
+        f->_050 = 0.0f;
+        f->_068 = 0.0f;
+        return;
+    }
+    f->_064 = atan2(dz, dx);
+    f->_068 = dolsqrtf2(dx * dx + dz * dz);
+    f->_1D9 = 1;
+}
+
 // .text:0x00030D74 size:0x63C mapped:0x8066FE08
-// 98.63%: registers only: the first loop's counter and fielder pointer take r29 and r30 in
-// the target (here r27 and r29).
 void fn_3_30D74(void) {
+    s32 j;
+    UnkAC8Fielder* g;
+    UnkAC8Fielder* f;
     s32 i;
     f32 z;
     f32 x;
 
     if (lbl_3_common_bss_34C90._1D5 == 0) {
-        for (i = 2; i < 9; i++) {
-            UnkAC8Fielder* f = &g_Fielders[i];
+        // Both loops walk a fielder pointer from g_Fielders[2]: the first takes a copy of the
+        // second's, and each loop has its own counter.
+        f = &g_Fielders[2];
+        for (j = 2, g = f; j < 9; j++, g++) {
             f32 dx;
             f32 dz;
             f32 dx2;
             f32 dz2;
 
-            fn_3_58F58(i, &x, &z);
-            dx = f->_000 - x;
-            dz = f->_008 - z;
+            fn_3_58F58(j, &x, &z);
+            dx = g->_000 - x;
+            dz = g->_008 - z;
             dx2 = dx * dx;
             dz2 = dz * dz;
             if (dolsqrtf2(dx2 + dz2) < 0.1f) {
-                x = f->_000;
-                z = f->_008;
+                x = g->_000;
+                z = g->_008;
             }
-            fn_3_52F4C(i, x, z);
+            aimFielderAt(g, x, z);
         }
-        for (i = 2; i < 9; i++) {
-            UnkAC8Fielder* f = &g_Fielders[i];
+        for (i = 2; i < 9; i++, f++) {
             BOOL moving = FALSE;
 
             if (f->_068 > 0.2f) {
