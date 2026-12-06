@@ -15,7 +15,7 @@ void fn_3_C0DD8(s32 arg0, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* 
 void fn_3_C0F8C(void);
 void fn_3_C1004(void);
 void fn_3_C11CC(s32 arg0, s32 arg1);
-void fn_3_C1344(s32 arg0, BOOL arg1, f32 arg2, f32 arg3);
-void fn_3_C1770(int arg0);
+void fn_3_C1344(s32 actor, f32 chargeUp, f32 chargeDown, BOOL full);
+void fn_3_C1770(s32 actor);
 
 #endif // !__GAME_rep_1F58_H_

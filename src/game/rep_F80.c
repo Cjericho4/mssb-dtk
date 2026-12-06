@@ -1,4 +1,5 @@
 #include "game/rep_F80.h"
+#include "game/rep_1F58.h"
 #include "game/rep_1838.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/rep_1E08.h"
@@ -167,10 +168,6 @@ void fn_3_6A83C(void) {
 
 // .text:0x0006A9B0 size:0xE8 mapped:0x806A9A44
 extern const f32 lbl_3_rodata_FD8;
-void fn_3_C1770(s32 actor);
-void fn_3_C11CC(s32 actor, s32 stop);
-/* The retail call evaluates its floating arguments before the full-charge flag. */
-void fn_3_C1344(s32 actor, f32 up, f32 down, BOOL full);
 
 static inline void updateBatterCharge(void) {
     s32 charIdx;

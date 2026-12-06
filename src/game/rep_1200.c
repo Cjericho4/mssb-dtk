@@ -303,8 +303,7 @@ void fn_3_703EC(void) {
             fn_3_59918(9, 0);
         }
     }
-    /* The stat tracker reads its mode from r3. Its shared declaration omits the argument. */
-    ((void (*)(s32))fn_3_7A154)(0);
+    fn_3_7A154(0);
     fn_3_1DD48();
 }
 
@@ -456,7 +455,7 @@ void fn_3_70B94(void) {
             if (g_Pitcher.framesSinceFirstEggBounce == 1) {
                 if (g_Pitcher.eggBallBounceNumber == 1) {
                     g_Pitcher.ballBouncePeakZ = (s16)scaleBounceFrames((f32)fn_3_70768(&t, FALSE, g_Pitcher.eggBallBounceZLoc), 0.5f);
-                    g_Pitcher.verticalGlobalParabolicVelo = ((s32 (*)(s32, s32, s32, s32, s32))LERPToNewRange_Float)(g_Pitcher.pitchSpeed,
+                    g_Pitcher.verticalGlobalParabolicVelo = LERPToNewRange_Float(g_Pitcher.pitchSpeed,
                         lbl_3_data_5F7C[4], lbl_3_data_5F7C[5], lbl_3_data_5F7C[6], lbl_3_data_5F7C[7]);
                     t = g_Pitcher.ballBouncePeakZ;
                     g_Pitcher.verticalOffsetParabolaMidpoint = (t * (g_Pitcher.verticalGlobalParabolicVelo * t)) / 10000.0f;
