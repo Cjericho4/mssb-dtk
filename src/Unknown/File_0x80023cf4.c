@@ -1,0 +1,26 @@
+#include "mssbTypes.h"
+#include "Dolphin/os.h"
+#include "Unknown/graphic.h"
+
+// 0x80023CF4-0x80023D4C: one translation unit by its .sbss word (docs/splits.md,
+// 2026-11-21): the progressive-scan setting.
+
+s32 lbl_803CBC60;
+
+void fn_80023CF4(BOOL enable) {
+    if (enable) {
+        OSSetProgressiveMode(TRUE);
+        fn_800A7E00();
+    } else {
+        OSSetProgressiveMode(FALSE);
+    }
+    lbl_803CBC60 = enable;
+}
+
+s32 fn_80023D3C(void) {
+    return lbl_803CBC60;
+}
+
+void fn_80023D44(s32 value) {
+    lbl_803CBC60 = value;
+}

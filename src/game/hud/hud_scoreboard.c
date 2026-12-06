@@ -2,6 +2,7 @@
 #include "game/hud/hud_scoreboard.h"
 #include "game/challenge/scout_state.h"
 #include "game/UnknownHomes_Game.h"
+#include "game/sound/m_sound.h"
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
 #include "musyx/musyx.h"
@@ -2126,7 +2127,7 @@ void offscreenFielderIndicator_update(void) {
     } else if (g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam] != 0 &&
                g_GameLogic.autoFielding[g_GameLogic.awayTeamBattingInd_battingTeam] != 0) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
-    } else if (g_FieldingLogic.unkFlagMaybeInAir != 0) {
+    } else if (g_FieldingLogic.secondaryFielderActiveInd != 0) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_FieldingLogic.selectedFielder < 0) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;

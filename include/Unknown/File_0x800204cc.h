@@ -4,14 +4,24 @@
 #include "mssbTypes.h"
 
 typedef struct {
-    /*0x00*/ u8 _00[0xC];
-    /*0x0C*/ u16 sceneArg;
-    /*0x0E*/ u8 _0E[2];
-    /*0x10*/ u8 currentScene;
-    /*0x11*/ u8 nextScene;
-    /*0x12*/ u8 _12[2];
+    /*0x00*/ void* texture;       // loaded UI texture block (fn_80020278)
+    /*0x04*/ void* textureEnd;
+    /*0x08*/ u16 duration;        // frames of the running fade
+    /*0x0A*/ u8 _0A[2];
+    /*0x0C*/ u16 sceneArg;        // requested fade duration (0 = no fade)
+    /*0x0E*/ u16 fade;            // overlay alpha, 0..255
+    /*0x10*/ u8 currentScene;     // fade state machine, see fn_800206FC
+    /*0x11*/ u8 nextScene;        // pending request, 0 = none
+    /*0x12*/ E(u8, BOOL) done;             // set when a fade-out has finished
+    /*0x13*/ E(u8, BOOL) covered;          // set while the screen is fully covered
     /*0x14*/ E(s8, CHAR_ID) transitionPortraitCharID;
-    /*0x15*/ u8 _15[0x1C - 0x15];
+    /*0x15*/ u8 _15;
+    /*0x16*/ E(u8, BOOL) overlayActive;
+    /*0x17*/ u8 _17;
+    /*0x18*/ u8 textureFile;
+    /*0x19*/ u8 textureStage;     // 0 idle, 1 loading, 2 ready
+    /*0x1A*/ u8 _1A;
+    /*0x1B*/ u8 textureFileLast;  // 0xFF = none
 } SceneChangeState; // the object at lbl_8037169C
 
 void changeScene(u8 scene, u16 arg1);

@@ -10,6 +10,7 @@
 #include "musyx/musyx.h"
 #include "Dolphin/gx.h"
 #include <string.h>
+#include "HugeAnimStruct.h"
 
 extern u8 *lbl_2_bss_1A8230;
 extern u8 *lbl_2_bss_1A8234;
@@ -29,14 +30,13 @@ extern u8 audioFileDescriptors[0x39C];
 
 /* HugeAnimStruct isn't typed in a shared header; only the one byte we need
  * is accessed here. */
-extern u8 hugeAnimStruct[0x3154];
 
 extern void fn_8000F4B8(int arg0, int arg1, int arg2, int arg3);
 extern void fn_2_54474(void);
 extern void fn_2_94854(void);
-extern void fn_2_9461C(void);
-extern void fn_2_94604(void);
-extern void fn_2_93C64(void);
+extern void menuCamera_setFollowSlot(void);
+extern void menuCamera_setEyeFollowsSlot(void);
+extern void menuCamera_snapToPreset(void);
 extern void fn_2_549B4(void);
 extern void fn_8006295C(void);
 extern void fn_2_6ACF4(void);
@@ -96,16 +96,16 @@ void fn_2_54BB0(void) {
     w = lbl_2_bss_1A8250;
     tbl = lbl_2_data_1F8F0;
     st = &Static_Stats_Tables;
-    lbl_2_bss_1A8230 = &w[0x162998];
-    lbl_2_bss_1A8234 = w;
-    lbl_2_bss_1A823C = (u8 *)&inningSetting.rel;
-    lbl_2_bss_1A8244 = superstarUnlocked;
     lbl_2_bss_1A8248 = &g_Challenge;
     lbl_2_bss_1A824C = w;
+    lbl_2_bss_1A8244 = superstarUnlocked;
+    lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
+    lbl_2_bss_1A8234 = w;
+    lbl_2_bss_1A8230 = &w[0x162998];
     item = currentDrawingItem;
 
-    if (PADB((s8)WD(0x197863), 0xC) == 0xC) {
-        PADH((s8)WD(0x197863), 0x4) |= PADH((s8)WD(0x197863), 0x0);
+    if ((s32)PADB((s8)WB(0x197863), 0xC) == 0xC) {
+        PADH((s8)WB(0x197863), 0x4) |= PADH((s8)WB(0x197863), 0x0);
     }
 
     switch (menuControlVariables->currentState) {
@@ -114,9 +114,9 @@ void fn_2_54BB0(void) {
         fn_2_54474();
         WB(0x197848) = 1;
         fn_2_94854();
-        fn_2_9461C();
-        fn_2_94604();
-        fn_2_93C64();
+        menuCamera_setFollowSlot();
+        menuCamera_setEyeFollowsSlot();
+        menuCamera_snapToPreset();
         g_d_GameSettings.StadiumID = 0;
         WB(0x197863) = st->playerNumberByPort[0];
         d = insertGraphicDrawingFunction(fn_2_549B4, 2);
@@ -328,7 +328,7 @@ void fn_2_54BB0(void) {
 
     case 17:
         if (lbl_8037169C[0x13] != 0) {
-            hugeAnimStruct[0x307A] = 0;
+            hugeAnimStruct._307A = 0;
             WA(0x162992) = 1;
             lbl_2_bss_1A8230[0x32A86] = 1;
             menuControlVariables->currentState = 0x12;
@@ -364,7 +364,7 @@ void fn_2_54BB0(void) {
         break;
     }
 
-    if (hugeAnimStruct[0x307A] == 2) {
+    if (hugeAnimStruct._307A == 2) {
         if (lbl_2_bss_1A8248->_44F2 != 4) {
             fn_2_68E68();
         }

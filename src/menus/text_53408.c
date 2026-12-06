@@ -1,10 +1,13 @@
 #include "menus/text_53408.h"
+#include "static/menu_control.h"
 #include "text/text.h"
 #include "menus/text_35EC0.h"
 #include "Dolphin/GX/GXPixel.h"
 #include "Unknown/File_0x80035838.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/dvdsys.h"
+#include "menus/menu_work.h"
+#include "HugeAnimStruct.h"
 
 // Local prototypes and externs for symbols owned by other units.
 extern u8 *menuControlVariables;
@@ -18,10 +21,8 @@ extern u8 challengeMapTexturesFileDescriptor[];
 extern u8 skyPanoramaFileDescriptorChallengeMap[];
 extern u8 g_d_GameSettings[];
 extern u8 Static_Stats_Tables[];
-extern u8 inningSetting[];
 extern u8 cardCheck[];
 extern int menuCursors[];
-extern u8 hugeAnimStruct[0x3154];
 extern u8 menuNumber[];
 extern u8 lbl_800FEF70[];
 extern u8 lbl_2_data_205D4[];
@@ -50,7 +51,7 @@ void fn_2_1FFC4(s32 arg);
 void fn_2_1FF10(s32 arg);
 void fn_2_1FF14(s32 arg);
 void fn_2_1FF0C(s32 arg);
-void fn_2_93C64(void);
+void menuCamera_snapToPreset(void);
 void fn_2_489DC(void);
 void fn_2_4E878(void *item, void *data);
 void fn_2_4E858(void *item);
@@ -98,7 +99,7 @@ void fn_2_54BAC(void) {
 
 // .text:0x00054B38 size:0x74 mapped:0x80693BCC
 void fn_2_54B38(void) {
-    if (hugeAnimStruct[0x307A] == 2) {
+    if (hugeAnimStruct._307A == 2) {
         if (*(u8 *)(lbl_2_bss_1A8248 + 0x44F2) != 4) {
             fn_2_68E68();
         }
@@ -505,7 +506,7 @@ void fn_2_535B0(void) {
             switch (i) {
             case 0:
                 if (*(u32 *)(lbl_2_bss_1A824C + 0x190000 + 0x76A0) == i) {
-                    u8 *entry = AtBat_ButtonInput1 + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + 0x7863) * 0x20;
+                    u8 *entry = AtBat_ButtonInput1 + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + MENU_WORK_ACTIVE_PORT) * 0x20;
                     if ((*(u16 *)(entry + 2) & 0x100) || (*(s8 *)(AtBat_ButtonInput1 + 0x13) > 0x32)) {
                         *((u8 *)item + 0x28) = 3;
                     }
@@ -513,7 +514,7 @@ void fn_2_535B0(void) {
                 break;
             case 1:
                 if (*(u32 *)(lbl_2_bss_1A824C + 0x190000 + 0x76A0) == i) {
-                    u8 *entry = AtBat_ButtonInput1 + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + 0x7863) * 0x20;
+                    u8 *entry = AtBat_ButtonInput1 + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + MENU_WORK_ACTIVE_PORT) * 0x20;
                     if (*(u16 *)(entry + 2) & 0x102) {
                         lbl_2_bss_1A824C[0x190000 + 0x784A] = 1;
                         lbl_2_bss_1A824C[0x190000 + 0x7846] = 0;
@@ -526,7 +527,7 @@ void fn_2_535B0(void) {
             }
         }
         {
-            u8 *entry = AtBat_ButtonInput1 + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + 0x7863) * 0x20;
+            u8 *entry = AtBat_ButtonInput1 + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + MENU_WORK_ACTIVE_PORT) * 0x20;
             if ((*(u16 *)(entry + 2) & 0x200) || (*(s8 *)(AtBat_ButtonInput1 + 0x13) > 0x32)) {
                 *((u8 *)item + 0x28) = 3;
             }
@@ -539,7 +540,7 @@ void fn_2_535B0(void) {
             switch (i) {
             case 0:
                 if (*(u32 *)(lbl_2_bss_1A824C + 0x190000 + 0x76A4) == i) {
-                    u8 *entry = AtBat_ButtonInput1 + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + 0x7863) * 0x20;
+                    u8 *entry = AtBat_ButtonInput1 + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + MENU_WORK_ACTIVE_PORT) * 0x20;
                     u16 flags = *(u16 *)(entry + 2);
 
                     if (flags & 0x200) {
@@ -551,7 +552,7 @@ void fn_2_535B0(void) {
                     } else if (flags & 0x100) {
                         lbl_2_bss_9E10[0] ^= 1;
                     } else if (flags & 0x1000) {
-                        fn_2_93C64();
+                        menuCamera_snapToPreset();
                     }
                     if ((s8)lbl_2_bss_9E10[0] != 0) {
                         fn_2_489DC();
@@ -581,12 +582,12 @@ void challengeMap(void) {
             } else {
                 (*(u16 *)lbl_2_bss_33FBCC) = 2;
             }
-            if (*(s16 *)(inningSetting + 0x58) == 0xA && cardCheck[0x47] != 0) {
+            if (g_MenuControl.sceneMode == 0xA && cardCheck[0x47] != 0) {
                 changeScene(6, 6);
                 changeScene(3, 6);
                 fn_80035B50(8);
-                *(s16 *)(inningSetting + 0x58) = 9;
-                *(s16 *)(inningSetting + 0x5A) = 0;
+                g_MenuControl.sceneMode = 9;
+                g_MenuControl.sceneState = 0;
                 fn_80042D38(5);
                 menuCursors[0x14] = 0;
                 *(u16 *)lbl_2_bss_33FBCC = 0;

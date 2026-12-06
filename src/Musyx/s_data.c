@@ -15,9 +15,10 @@ typedef struct SDATA_STACK {
 } SDATA_STACK;
 
 extern SDATA_STACK lbl_8031D6D8;
-extern SDATA_STACK* lbl_803CC32C;
-extern SDATA_STACK* lbl_803CC330;
-extern u32 lbl_803CC328;
+/* .sbss is laid out in reverse declaration order. */
+SDATA_STACK* lbl_803CC330;
+SDATA_STACK* lbl_803CC32C;
+u32 lbl_803CC328;
 
 void dataInitStack(unsigned long aramBase, unsigned long aramSize) {
   lbl_803CC328 = 0;

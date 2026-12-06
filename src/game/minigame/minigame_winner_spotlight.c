@@ -14,6 +14,7 @@
 #include "static/UnknownHomes_Static.h"
 #include <stdarg.h>
 #include <string.h>
+#include "HugeAnimStruct.h"
 
 // The minigame results spotlight: the screen dims to dimAlpha over fadeFrames,
 // then up to four light beams come down on the winners' actors (sized by
@@ -72,14 +73,14 @@ typedef struct {
 } SpotlightState;
 
 #define sState (*(SpotlightState*)lbl_3_common_bss_35154)
-extern u8 hugeAnimStruct[];
 extern u8 drawStadiumRelated;
 extern void fn_800A7D4C(s32, void*);
 
 // This unit's .data (0x27EC0-0x281F0). MWCC pools file-static data and
 // addresses each object as base+offset from a single register, so these must
 // stay statics defined in this order.
-static s32 sBeamSizes[3][2] = {
+// The unit's .data starts 32-byte aligned (20 bytes of padding follow ball_contact_burst.c).
+static s32 sBeamSizes[3][2] ATTRIBUTE_ALIGN(32) = {
     {15000, 90000},
     {20000, 129999},
     {30000, 180000},
@@ -307,11 +308,6 @@ typedef struct {
     s8 charID;
 } SpotlightActor;
 
-typedef struct {
-    u8 _0000[0x2C50];
-    SpotlightActor* actors[4];
-} SpotlightAnimView;
-
 static inline SpotlightOverlay* getOverlay(void) {
     return &sOverlays[drawStadiumRelated];
 }
@@ -347,7 +343,7 @@ void minigameWinnerSpotlight_queue(int count, ...) {
         int used = 0;
         SpotlightBeam* beam = getOverlay()->beams;
         for (i = 0; i < 4; i++) {
-            SpotlightActor* actor = ((SpotlightAnimView*)hugeAnimStruct)->actors[i];
+            SpotlightActor* actor = (SpotlightActor*)hugeAnimStruct.objects[i];
             if (actor != 0) {
                 SpotlightBeamOffset* coords;
                 switch (counts[i]) {

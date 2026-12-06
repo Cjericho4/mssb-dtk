@@ -72,6 +72,8 @@ void fn_800BE09C(u32 arg0, ShadowCamera* cam) {
     }
 }
 
+f32 lbl_803CBB68 = 20.0f;
+
 void fn_800BE158(ShadowCamera* camera, ShadowCamera* other) {
     Vec tmp;
     f32* c;
@@ -127,7 +129,7 @@ void fn_800BE158(ShadowCamera* camera, ShadowCamera* other) {
     proj = (f32 (*)[4])((u8*)camera + 0x70);
     light = (f32 (*)[4])((u8*)camera + 0xB0);
 
-    if (span < 20.0f || mag > 23.0f) {
+    if (span < lbl_803CBB68 || mag > 23.0f) {
         neg = -span;
         C_MTXOrtho(proj, neg, span, span, neg, c[11], c[12]);
         GXSetProjection(proj, GX_ORTHOGRAPHIC);
