@@ -2311,7 +2311,10 @@ typedef struct _MiniGameStruct {
     /*0x1CA9*/ u8 _1CA9[4];
     /*0x1CAD*/ u8 _1CAD[4];
     /*0x1CB1*/ u8 _1CB1[7];
-    /*0x1CB8*/ VecXYZ wallBallKnockback[4]; // per player: slide velocity while stunned by a ball
+    union {
+        /*0x1CB8*/ VecXYZ wallBallKnockback[4]; // Wall Ball, per player: slide velocity while stunned by a ball
+        /*0x1CB8*/ VecXYZ starDashDisplacement[4]; // Star Dash, per player: push apart after a collision (fn_3_53F48)
+    };
     /*0x1CE8*/ struct {
         /*0x00*/ VecXYZ start;
         /*0x0C*/ VecXYZ end;

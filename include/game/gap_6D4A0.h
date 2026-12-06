@@ -7,8 +7,10 @@
 #include "UnknownHeaders.h"
 
 typedef struct {
-    u8 _pad0[0x28]; // 0x00
-    f32 unk_28;     // 0x28
+    u8 _pad0[0x18];             // 0x00
+    f32 catchChanceMultiplier;  // 0x18: challenge catch-error multiplier (fn_3_26664)
+    u8 _pad1C[0xC];             // 0x1C
+    f32 unk_28;                 // 0x28
     u8 _pad1[0x4];  // 0x2C
 } Struct_5FC4;      // 0x30 bytes
 
