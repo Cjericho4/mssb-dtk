@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 40: unit 97.81% fuzzy; .text 97.55%. fn_80032064 100% in the report (objdiff 99.93%: only sdata2 pool names), fn_8002B014 98.2%.
 After check-in 39: unit 97.72% fuzzy; .text 97.46%. fn_80033928 100%, fn_80028F48 97.6%.
 After check-in 38: unit 97.65% fuzzy; .text 97.39%. fn_80026E58 100% in the report (objdiff: only the identity-matrix rodata name differs); fn_80027968 unchanged.
 After check-in 37: unit 97.54% fuzzy; .text 97.28%. maybeTexOrSpriteRelated 96.9%, spawnDaisyStarEffect 98.7%.
@@ -46,7 +47,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80026E58 | pending | 25.2% | 100% | 1192 | 1192 |
 | maybeTexOrSpriteRelated | pending | 28.6% | 96.9% | 1436 | 1432 |
 | spawnPeachStarEffect | pending | 28.8% | 97.1% | 1784 | 1784 |
-| fn_8002B014 | pending | 29.6% | 95.4% | 1004 | 996 |
+| fn_8002B014 | pending | 29.6% | 98.2% | 1004 | 1004 |
 | fn_8002A1CC | pending | 29.8% | 97.3% | 1680 | 1680 |
 | fn_80027300 | pending | 34.5% | 97.5% | 884 | 884 |
 | fn_8002D82C | pending | 34.9% | 99.6% | 1084 | 1084 |
@@ -74,7 +75,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002AC68 | pending | 65.2% | 97.7% | 940 | 940 |
 | fn_80030470 | pending | 62.7% | 98.6% | 688 | 688 |
 | fn_80028F48 | pending | 66.1% | 97.5% | 1556 | 1564 |
-| fn_80032064 | pending | 64.6% | 95.2% | 544 | 548 |
+| fn_80032064 | matched | 64.6% | 100% | 544 | 544 |
 | fn_80033620 | pending | 67.3% | 96.6% | 372 | 372 |
 | fn_80032284 | pending | 66.9% | 99.1% | 616 | 620 |
 | fn_800330CC | pending | 67.0% | 99.1% | 492 | 496 |
@@ -668,6 +669,22 @@ fn_80028F48 (check-in 39; target 1556, ours 1564)
   [3] removedTail cleared before removedHead -> 97.42 (kept); chained -> same
   note: no per-vertex size read here (the vertex block uses precomputed hs/hc from the sin/cos table), so the fn_80026E58 finding does not apply.
   remaining: node register numbering (target r27, ours r24) and an extra `mr` for link = node in the delay branch (8 bytes); the a/clamp block register order.
+
+fn_80032064 (check-in 40; 544 vs 544)
+  baseline: 95.22
+  [1] the real signature has a second argument: the caller in File_0x80062be4.c passes a params record, and the target never writes r4 before `bl fn_8002A1CC`, so the incoming params is passed straight through (behaviour fix: our draft passed lbl_800F787C there). Unused param only -> 95.15; params passed to fn_8002A1CC and the duplicate cfg pointer dropped -> 99.19 (kept)
+  [2] c[5] read once for life and the 0x1C word: chained `*(s32*)(node + 0x1C) = node->life = c[5]` -> 99.93 (kept; same as an s16 temp); remaining difference is the sdata2 pool names only, 100% in the report (matched)
+  readability pass: done (life, sizeX, sizeY, texIndex fields replace raw offsets). Left alone: the s32 words at +0x18/+0x1C/+0x20 and the f32 at +0x10/+0x14 overlay vel/acc for this effect type; -0x100 at +0x40 is RGBA 0xFFFFFF00 (white, alpha 0). The parameter is typed u8* to match fn_8002A1CC; the caller declares it ParticleBurstParams*.
+
+fn_8002B014 (check-in 40; 1004 vs 1004)
+  baseline: 95.46 (996 bytes)
+  [1] u32 count (u16 also the same): the outer test becomes an unsigned compare so MWCC no longer folds it into the inline's signed count test; both tests are now emitted as in the target -> 97.05, size now 1004 (kept)
+  [2] list B removed list cleared as `removedHead = removedTail = NULL` -> 98.19 (kept); reversed chain 98.17; swapped separate statements 97.15; list A: swapped 97.09, chained 98.11, reversed chain same (not kept)
+  [3] sortNodesByDepth: `n = count` inside the if -> fn_8002B014 99.42 but fn_80031F34 96.92 -> 96.00 (reverted: regresses the stand-alone); if ((n = count) != 0) and n != 0 test -> 97.89 / F34 94.75; n initialised at its declaration or after i -> same; i = 0 inside the if -> 97.66 / F34 93.85
+  [4] list B statement order: link before the store, removed clear before link -> same; removed clear before the call -> 94.73; link before the call -> 96.15; passing count to the call -> 98.01
+  [5] match_sweep: nothing improved
+  remaining: the inline's `mr n, count` comes before the test where the target puts it after (the stand-alone fn_80031F34 wants it before); list A removedHead/removedTail and list B link/removedTail register swaps.
+  next: decide the fn_80031F34 / fn_8002B014 trade (net +12 bytes for B014 against -2.4 for F34), or find a spelling that gives the stand-alone its early copy and the inlined copies the late one; a shared static inline for the two near-identical list loops (callback and count decrement as the differences) is untried.
 
 ## Open questions
 

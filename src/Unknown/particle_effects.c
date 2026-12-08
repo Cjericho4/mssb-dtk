@@ -1740,7 +1740,7 @@ BOOL fn_8002B014(u8* group) {
     u8* removedTail;
     u8* tail;
     s32 alive = 0;
-    s32 count;
+    u32 count;
 
     count = *(u16*)(group + 0x14) & 0xFFF;
     if (count != 0) {
@@ -1790,8 +1790,7 @@ BOOL fn_8002B014(u8* group) {
         node = fn_80031F34(*(u8**)(group + 0x18), *(u16*)(group + 0x1C));
         *(u8**)(group + 0x18) = node;
         link = (u8**)(group + 0x18);
-        removedHead = NULL;
-        removedTail = NULL;
+        removedHead = removedTail = NULL;
         do {
             if (*(s16*)(node + 0x4A) != 0) {
                 if (*(s16*)(node + 0x48) <= 0) {
@@ -3528,8 +3527,7 @@ s32 fn_80032038(const f32* a, const f32* b) {
     return 0;
 }
 
-void fn_80032064(Vec* pos) {
-    u8* cfg = (u8*)lbl_800F787C;
+void fn_80032064(Vec* pos, u8* params) {
     s32* c = (s32*)lbl_800F787C;
     ParticleGroup* g;
     ParticleNode* node;
@@ -3547,18 +3545,17 @@ void fn_80032064(Vec* pos) {
         node->pos.z = pos->z;
         *(s32*)((u8*)node + 0x40) = -0x100;
         *(s32*)((u8*)node + 0x18) = c[4];
-        *(s16*)((u8*)node + 0x4A) = (s16)c[5];
-        *(s32*)((u8*)node + 0x1C) = (s16)c[5];
+        *(s32*)((u8*)node + 0x1C) = node->life = c[5];
         *(s32*)((u8*)node + 0x20) = c[5] / 2;
         size = (f32)c[2] / div;
         *(f32*)((u8*)node + 0x10) = size;
-        *(f32*)((u8*)node + 0x3C) = size;
-        *(f32*)((u8*)node + 0x38) = size;
+        node->sizeY = size;
+        node->sizeX = size;
         *(f32*)((u8*)node + 0x14) = (f32)c[3] / div;
-        *((u8*)node + 0x4D) = (u8)c[1];
+        node->texIndex = c[1];
     }
 
-    fn_8002A1CC(pos, cfg);
+    fn_8002A1CC(pos, params);
 }
 
 void fn_80032284(Vec* pos) {
