@@ -2461,13 +2461,14 @@ void spawnPeachStarEffect(Vec* from, Vec* to, u8* desc) {
 }
 
 BOOL fn_8002E3DC(u8* group) {
+    s32 alive = 0;
     GXTexObj texObj;
     GXTlutObj tlutObj;
     u8* node = *(u8**)(group + 0xC);
     u8* base;
     u8* tex;
-    s32 alive = 0;
     s32 k;
+    s32 idx;
     f32 scale = 0.5f;
     f32 zOff = 0.0f;
     f32 w;
@@ -2479,20 +2480,19 @@ BOOL fn_8002E3DC(u8* group) {
     do {
         if (lbl_80366158[0x28] == 0) {
             s16 life = *(s16*)(node + 0x4A);
-            life -= (lbl_80366158[0x28] == 0) & (life > 0);
+            life -= (life > 0) & (lbl_80366158[0x28] == 0);
             *(s16*)(node + 0x4A) = life;
             node[0x43] = (u8)(node[0x43] - *(s32*)(node + 0x18) / *(s32*)(node + 0x1C));
             {
-                f32 t = (f32)(*(s32*)(node + 0x1C) - life) / (f32)*(s32*)(node + 0x1C);
-                f32 sz = *(f32*)(node + 0x10) + (*(f32*)(node + 0x14) - *(f32*)(node + 0x10)) * t;
+                f32 sz = *(f32*)(node + 0x10) + (*(f32*)(node + 0x14) - *(f32*)(node + 0x10)) * ((f32)(*(s32*)(node + 0x1C) - *(s16*)(node + 0x4A)) / (f32)*(s32*)(node + 0x1C));
 
                 *(f32*)(node + 0x3C) = sz;
                 *(f32*)(node + 0x38) = sz;
             }
         }
 
-        w = *(f32*)(node + 0x38);
         h = *(f32*)(node + 0x3C);
+        w = *(f32*)(node + 0x38);
         lbl_80180010[0].x = scale * -w;
         lbl_80180010[0].y = scale * -h;
         lbl_80180010[0].z = zOff;
@@ -2510,11 +2510,12 @@ BOOL fn_8002E3DC(u8* group) {
         }
 
         base = *(u8**)(group + 0x10);
+        idx = node[0x4D];
         if (base == NULL) {
             GXSetTevOrder(0, 0, 0, 4);
         } else {
             GXSetTevOrder(0, 0, 1, 4);
-            tex = base + (*(u16*)(base + node[0x4D] * 0x20 + 0x20)) * 0x20 + 0x4;
+            tex = base + (*(u16*)(base + idx * 0x20 + 0x20)) * 0x20 + 0x4;
             if (*(void**)(tex + 0x4) != NULL) {
                 GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
                 GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));

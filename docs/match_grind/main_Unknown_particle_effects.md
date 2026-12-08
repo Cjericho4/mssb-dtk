@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 36: unit 97.25% fuzzy; .text 97.00%. fn_8002E3DC 99.1%; fn_800328E0 unchanged at 92.3%.
 After check-in 35: unit 97.12% fuzzy; .text 96.87%. fn_8002F1AC 100%, fn_8002A85C 97.9%.
 After check-in 34: unit 96.98% fuzzy; .text 96.72%. fn_80031F34 96.9%, fn_80029CC8 96.8% (behaviour fix: the projection depth is p.z, not an uninitialised local), fn_8002B014 95.5% (inlines fn_80031F34 twice).
 After check-in 33: unit 96.76% fuzzy; .text 96.51%. fn_800297F0 100% in the report (objdiff 99.81%: only sdata2 pool names), fn_8002852C 100%.
@@ -57,7 +58,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80033794 | matched | 56.8% | 100.0% | 56 | 56 |
 | fn_80033CC8 | pending | 57.2% | 98.0% | 668 | 672 |
 | pitchingMachinePitching | matched | 54.2% | 100.0% | 204 | 204 |
-| fn_8002E3DC | pending | 59.0% | 92.0% | 1100 | 1100 |
+| fn_8002E3DC | pending | 59.0% | 99.1% | 1100 | 1100 |
 | fn_8003403C | pending | 60.3% | 99.8% | 184 | 184 |
 | fn_8003414C | pending | 60.8% | 93.8% | 212 | 212 |
 | fn_80027674 | matched | 60.8% | 100.0% | 676 | 676 |
@@ -604,6 +605,22 @@ fn_8002A85C (check-in 35; 1036 vs 1036)
   [4] alpha update before the y adjustment in both branches -> 97.21 (kept); `/ 2.0f` for the y adjustment -> 97.44 objdiff (kept); `0.5f * x` -> same
   [5] match_sweep -> nothing
   remaining: float register numbering in the quad block (target: h in f5, w in f4, 0.5 in f3; ours w f5, h f6, 0.5 f2), the MultVec loop's i/qp registers (target i r28, qp r27; ours swapped), and the vertex loop's k register (r7 vs r8) with an item-z/quad-z load swap.
+
+fn_8002E3DC (check-in 36; 1100 vs 1100)
+  baseline: 92.05 objdiff / 92.12 report
+  [1] the size fraction re-reads *(s16*)(node + 0x4A) after the store instead of using `life` -> 94.28; h loaded before w -> 92.24 alone; idx = node[0x4D] read right after base -> 92.92 alone; all three -> 95.35 (kept)
+  [2] match_sweep: alive declared first -> 95.82 (kept)
+  [3] `life -= (life > 0) & (paused == 0)` (operand order of the and) -> 97.25 (kept)
+  [4] size interpolation as one expression (no `t` temporary) or with the difference computed first -> 98.98 objdiff (kept the single expression); t * diff -> same as before
+  [5] six declaration permutations of alive/node/base/tex/k/idx -> 98.33..98.98; separate counter for the MultVec loop, pointer-walk MultVec loop, idx folded into k -> 98.64..98.98
+  remaining: register numbering only (target group r21, alive r22, vertex pointer r24, k/idx/tex share r25, MultVec pointer r20).
+
+fn_800328E0 (check-in 36)
+  baseline: 91.35 objdiff / 92.26 report
+  [1] corner block as `static inline setQuadCorners(Vec* quad, f32 w, f32 h)` (called with quad or gfx->quad) -> 91.38; helper taking node -> 91.33 (not kept, gain too small to justify)
+  [2] `s32 i` (target compares signed) -> 91.09; node loaded after the quad assignment -> 89.76..89.87; quad initialised at its declaration -> no change
+  note: the sweep's `u32 i` from check-in 32 is still in place; the target's cmpwi says the original was signed, so revisit it once the quad-pointer problem is solved.
+  remaining: same as check-in 32 (corner stores through a second base register r29 = gfx+0x1410, store order, node/quad/loop register numbering).
 
 ## Open questions
 

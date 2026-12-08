@@ -520,5 +520,14 @@
   "from": 92.919,
   "to": 92.981,
   "desc": "swap declarations `u8* base;` / `u8* tex;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002E3DC",
+  "from": 95.345,
+  "to": 95.818,
+  "desc": "move `s32 alive = 0;` first"
  }
 ]
