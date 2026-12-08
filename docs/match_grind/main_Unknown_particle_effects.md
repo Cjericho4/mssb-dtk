@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 44: unit 98.25% fuzzy; .text 98.02%. maybeTexOrSpriteRelated 98.2%, fn_800332B8 98.4%; fn_80031F34 and fn_8003414C marked exhausted (unchanged at 96.9% / 97.0%).
 After check-in 43: unit 98.21% fuzzy; .text 97.97%. fn_80033620 100%, fn_80029CC8 98.8%, fn_80031034 97.9%.
 After check-in 42: unit 98.11% fuzzy; .text 97.87%, extab 42.2% (section only). fn_80028628 99.5%, fn_8002E828 99.0%, fn_80030D88 98.8%.
 After check-in 41: unit 97.92% fuzzy; .text 97.68%, .sdata2 43.9% (was 44.6; the pi pool entry is now a compiler literal). minigamesSetSomePointers 100% and minigamesSetSomePointers2 100% in the report (objdiff 99.95%: pool names only), fn_8003414C 97.0%.
@@ -49,7 +50,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002BC84 | pending | 23.9% | 100% | 1612 | 1612 |
 | fn_800328E0 | exhausted | 24.3% | 92.2% | 2028 | 2036 |
 | fn_80026E58 | pending | 25.2% | 100% | 1192 | 1192 |
-| maybeTexOrSpriteRelated | pending | 28.6% | 96.9% | 1436 | 1432 |
+| maybeTexOrSpriteRelated | pending | 28.6% | 98.2% | 1436 | 1432 |
 | spawnPeachStarEffect | pending | 28.8% | 97.1% | 1784 | 1784 |
 | fn_8002B014 | pending | 29.6% | 98.2% | 1004 | 1004 |
 | fn_8002A1CC | pending | 29.8% | 97.3% | 1680 | 1680 |
@@ -60,7 +61,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002F258 | pending | 37.0% | 100% | 924 | 924 |
 | fn_80029CC8 | pending | 42.9% | 98.8% | 1284 | 1284 |
 | fn_8002A85C | pending | 48.4% | 97.9% | 1036 | 1040 |
-| fn_800332B8 | pending | 49.1% | 97.0% | 772 | 764 |
+| fn_800332B8 | pending | 49.1% | 98.4% | 772 | 772 |
 | fn_8002ECA0 | pending | 49.4% | 99.8% | 1292 | 1292 |
 | fn_8002B7F8 | pending | 48.8% | 97.6% | 1164 | 1172 |
 | fn_800324EC | exhausted | 51.9% | 87.1% | 1012 | 960 |
@@ -69,7 +70,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | pitchingMachinePitching | matched | 54.2% | 100% | 204 | 204 |
 | fn_8002E3DC | pending | 59.0% | 99.0% | 1100 | 1100 |
 | fn_8003403C | pending | 60.3% | 100% | 184 | 184 |
-| fn_8003414C | pending | 60.8% | 97.0% | 212 | 212 |
+| fn_8003414C | exhausted | 60.8% | 97.0% | 212 | 212 |
 | fn_80027674 | matched | 60.8% | 100% | 676 | 676 |
 | fn_80031CA4 | matched | 61.7% | 100% | 656 | 656 |
 | fn_8002E828 | pending | 62.4% | 99.0% | 1144 | 1144 |
@@ -84,7 +85,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80032284 | pending | 66.9% | 99.1% | 616 | 620 |
 | fn_800330CC | pending | 67.0% | 99.1% | 492 | 496 |
 | allocParticleEffect | pending | 68.4% | 98.2% | 308 | 312 |
-| fn_80031F34 | pending | 72.1% | 96.9% | 260 | 260 |
+| fn_80031F34 | exhausted | 72.1% | 96.9% | 260 | 260 |
 | setDaisyStarEffectTarget | matched | 70.0% | 100% | 124 | 124 |
 | fn_800339F0 | matched | 65.4% | 100% | 52 | 52 |
 | minigamesGXStuff | pending | 84.2% | 98.0% | 924 | 920 |
@@ -752,6 +753,34 @@ fn_80031034 (check-in 43; target 1936, ours 1932)
   [3] sort result in a separate head local (copied before or after the relink setup) -> same; store to the group then reload -> 96.28
   [4] match_sweep: base/tex declaration swap -> 97.36 (kept by hand)
   remaining: the inline's count register (target r22), node copied into r17 after the sort (`mr r17, r26`) where ours walks in r23, quad base r21 vs r17 and the first quad store off r24; size 4 bytes short.
+
+fn_80031F34 / fn_8002B014 trade (check-in 44, rechecked with the Mtx parameter)
+  `n = count` inside the if: fn_8002B014 98.19 -> 99.42, fn_80031F34 96.92 -> 96.00, fn_80031034 and maybeTexOrSpriteRelated unchanged. Same trade as check-in 40; not applied.
+
+fn_80031F34 (check-in 44; 260 vs 260) -> exhausted
+  remaining: only `slwi r4, count, 4` scheduled before `li r3, 0x20` at the _OSAllocFromHeap call (the target puts li first; the inlined copies in fn_8002B014 use our order).
+  [1] allocation size as n * 16, count << 4, count * 8 * 2, n * 8 * 2, (u32)count * 16 -> all the same
+  exhausted: every spelling of the call and of the helper's n/i set-up has been tried (check-ins 34, 40, 44); the one-instruction schedule does not move without costing fn_8002B014 or this function.
+
+fn_8003414C (check-in 44) -> exhausted
+  [1] first quad store through gfx->quad[0].x (before or after q) -> same
+  [2] copy-and-clear inline (PSMTXCopy plus the three translation zeros on the Mtx parameter) -> same
+  [3] walking q++ loop (looked at the codegen: we still fold every quad store into gfx+offset) -> 92.00; one inline building and transforming the quad through its Vec* parameter (walking or via multVecArray) -> 92.75
+  exhausted: no spelling keeps the quad stores on the loop pointer register; maybeTexOrSpriteRelated shows the same pattern (first quad store off the gfx base, the rest off a pointer register) and is also unsolved.
+
+maybeTexOrSpriteRelated (check-in 44; target 1436, ours 1432)
+  baseline: 96.52 objdiff / 96.94 report
+  [1] the sort through sortNodesByDepth(..., gfx->viewB) -> 96.50 before [2], 96.70 after (not kept: written out stays)
+  [2] match_sweep: `s32 alive = 0` declared first -> 97.75 (kept)
+  remaining: the target has 0x10 more frame (its sort tmp at 0x1c vs ours 0x10, so one more 12-byte object below it) and one more saved register; quad (r30) and q (r29) held separately with the corner stores through r30 (same pattern as fn_8003414C).
+
+fn_800332B8 (check-in 44; 772 vs 772, was 764)
+  baseline: 96.61 objdiff / 97.10 report
+  [1] PSVECMag truth tests (`in != NULL && PSVECMag(in)`, `if (PSVECMag(&cross))`) -> 96.71 (kept)
+  [2] `a = (hi1 != lo1) ? a + rand() % span : a` -> 97.90 (kept; a separate base local the same; the same form for b as well -> 97.33)
+  [3] Vec declarations cross, up, copy -> 97.95 (kept; other orders 97.90..97.93); angle declared first -> same
+  [4] the rotation block as a static inline -> 89.38 (it sits inside the dont_inline region and becomes a call; reverted)
+  remaining: frame layout (target copy 0x18, up 0x24, cross 0x30), angle kept in a stack slot at 0x14 across the cross-product call (ours keeps it in f30), and one `mr` before the last cosine lookup on b.
 
 ## Open questions
 

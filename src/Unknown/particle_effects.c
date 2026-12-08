@@ -198,6 +198,7 @@ static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
 }
 
 BOOL maybeTexOrSpriteRelated(u8* group) {
+    s32 alive = 0;
     GXTexObj texObj;
     GXTlutObj tlutObj;
     ParticleGfx* gfx = (ParticleGfx*)lbl_8017EC00;
@@ -213,7 +214,6 @@ BOOL maybeTexOrSpriteRelated(u8* group) {
     u8* base;
     u8* tex;
     u8* tail;
-    s32 alive = 0;
     s32 count;
     s32 i;
     s32 j;
@@ -3826,9 +3826,9 @@ void* fn_800330CC(s32 count, void* owner, Vec* pos, Vec* vel, s32 a7, u32 a8, f3
 
 #pragma dont_inline on
 void fn_800332B8(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2) {
+    Vec cross;
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec copy;
-    Vec cross;
     Quaternion quat;
     Mtx rot;
     f32 angle;
@@ -3841,9 +3841,7 @@ void fn_800332B8(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2) {
     }
 
     a = (s32)(2048.0f * (lo1 / 360.0f) + 0.5f);
-    if (hi1 != lo1) {
-        a += rand() % (s32)(2048.0f * ((hi1 - lo1) / 360.0f) + 0.5f);
-    }
+    a = (hi1 != lo1) ? a + rand() % (s32)(2048.0f * ((hi1 - lo1) / 360.0f) + 0.5f) : a;
     out->x = fn_800335EC(a - 0x600);
     out->y = fn_800335EC(a);
 
@@ -3854,10 +3852,10 @@ void fn_800332B8(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2) {
     out->z = out->x * fn_800335EC(b);
     out->x = out->x * fn_800335EC(b - 0x600);
 
-    if (in != NULL && PSVECMag(in) != 0.0f) {
+    if (in != NULL && PSVECMag(in)) {
         angle = (f32)acos(PSVECDotProduct(&up, in));
         PSVECCrossProduct(&up, in, &cross);
-        if (PSVECMag(&cross) != 0.0f) {
+        if (PSVECMag(&cross)) {
             C_QUATRotAxisRad(&quat, &cross, angle);
             PSMTXQuat(rot, &quat);
             PSMTXMultVec(rot, out, out);

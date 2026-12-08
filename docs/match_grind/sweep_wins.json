@@ -610,5 +610,14 @@
   "from": 97.169,
   "to": 97.355,
   "desc": "swap declarations `u8* base;` / `u8* tex;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "maybeTexOrSpriteRelated",
+  "from": 96.524,
+  "to": 97.749,
+  "desc": "move `s32 alive = 0;` first"
  }
 ]
