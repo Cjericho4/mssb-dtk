@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 34: unit 96.98% fuzzy; .text 96.72%. fn_80031F34 96.9%, fn_80029CC8 96.8% (behaviour fix: the projection depth is p.z, not an uninitialised local), fn_8002B014 95.5% (inlines fn_80031F34 twice).
 After check-in 33: unit 96.76% fuzzy; .text 96.51%. fn_800297F0 100% in the report (objdiff 99.81%: only sdata2 pool names), fn_8002852C 100%.
 After check-in 32: unit 96.47% fuzzy; .text 96.21%. setPeachStarEffectTarget 100%, fn_800328E0 92.3% (objdiff 91.35%).
 After check-in 31: unit 96.33% fuzzy; .text 96.07%. fn_80033964 100%; fn_80027918 and fn_800324EC marked exhausted (unresolved).
@@ -39,14 +40,14 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80026E58 | pending | 25.2% | 93.9% | 1192 | 1192 |
 | maybeTexOrSpriteRelated | pending | 28.6% | 93.4% | 1436 | 1436 |
 | spawnPeachStarEffect | pending | 28.8% | 96.9% | 1784 | 1784 |
-| fn_8002B014 | pending | 29.6% | 91.8% | 1004 | 988 |
+| fn_8002B014 | pending | 29.6% | 95.5% | 1004 | 1004 |
 | fn_8002A1CC | pending | 29.8% | 97.2% | 1680 | 1680 |
 | fn_80027300 | pending | 34.5% | 97.4% | 884 | 884 |
 | fn_8002D82C | pending | 34.9% | 99.6% | 1084 | 1084 |
 | fn_800297F0 | matched | 39.6% | 100% | 1240 | 1240 |
 | fn_80030720 | pending | 40.5% | 99.6% | 1640 | 1640 |
 | fn_8002F258 | pending | 37.0% | 99.9% | 924 | 924 |
-| fn_80029CC8 | pending | 42.9% | 90.6% | 1284 | 1280 |
+| fn_80029CC8 | pending | 42.9% | 96.8% | 1284 | 1284 |
 | fn_8002A85C | pending | 48.4% | 90.6% | 1036 | 1052 |
 | fn_800332B8 | pending | 49.1% | 96.6% | 772 | 764 |
 | fn_8002ECA0 | pending | 49.4% | 99.6% | 1292 | 1292 |
@@ -72,7 +73,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80032284 | pending | 66.9% | 99.0% | 616 | 620 |
 | fn_800330CC | pending | 67.0% | 99.1% | 492 | 496 |
 | allocParticleEffect | pending | 68.4% | 98.2% | 308 | 312 |
-| fn_80031F34 | pending | 72.1% | 90.9% | 260 | 260 |
+| fn_80031F34 | pending | 72.1% | 96.9% | 260 | 260 |
 | setDaisyStarEffectTarget | matched | 70.0% | 100.0% | 124 | 124 |
 | fn_800339F0 | matched | 65.4% | 100.0% | 52 | 52 |
 | minigamesGXStuff | pending | 84.2% | 98.0% | 924 | 920 |
@@ -567,6 +568,27 @@ fn_800297F0 (check-in 33; 1240 vs 1240)
   [8] b14 = (b12 + c[14] - 1) / c[14] -> 99.58 (kept); `/ 2.0f` for the half height gives the target's fnmsubs operand order (same value as * 0.5f) -> 99.61 (kept)
   [9] permutations of the size/height/rot/lifeRange/gap groups: lifeRange first -> 99.81 objdiff, 100% report (kept; the rest are pool-name relocations)
   readability pass: done. cfg is a raw s32 array (no config struct yet); b12/b14 names left as is (fields node+0x40/0x3F, meaning unknown).
+
+fn_80031F34 (check-in 34; 260 vs 260; shared with fn_8002B014, which inlines it twice)
+  baseline: 90.91 (fn_8002B014 91.77)
+  [1] function-scope locals, separate `n = count` copy for the relink loop, result written back into head -> 91.60 (fn_8002B014 95.10)
+  [2] body moved into `static inline sortNodesByDepth(head, count)` with fn_80031F34 as a one-line wrapper (the target's extra count copy and frame come from the inline's parameter copies) -> 94.69 (fn_8002B014 95.46) (kept); same wrapper around the old body -> 91.68
+  [3] declaration order in the helper: n, buf, cursor, node, i, p, tmp -> 96.92 (kept); eight other orders 93.2..96.2
+  [4] allocation argument spellings (<< 4, u32, n * 16, cast) -> no change; node before the allocation -> 90.62
+  [5] guard shapes: `if (n != 0)` 94.75; i = 0 inside 93.85; u32 count 93.91; n = count inside the if 96.00 (fn_8002B014 96.49); early return 97.38 but fn_8002B014 94.48 and a bne/b branch layout; if/else, return inside the if, for-loop walk, result temp in the wrapper -> no gain
+  remaining: the target schedules `li r3,0x20` before `slwi r4,count,4` for the allocation; in fn_8002B014 the target re-tests count inside the inline (cmpwi) and copies n after that test.
+  next: a guard shape that keeps the redundant inner count test in fn_8002B014 (target) without the early-return branch layout.
+
+fn_80029CC8 (check-in 34; 1284 vs 1284)
+  baseline: 91.03 report / 90.6 objdiff
+  [1] BEHAVIOUR FIX: the S1 draft read an uninitialised stack `depth`; the target loads 0x24(r1), which is p.z (p is the PSMTXMultVec output at 0x1c). proj = eye.xy * p.z / eye.z, proj.z = p.z -> 92.92 (kept)
+  [2] match_sweep -> base/tex swap only (+0.06, not kept)
+  [3] local declaration orders (reversed, texObj after proj, first-use order, tlut first) -> 92.88..92.92; stack layout does not follow declarations
+  [4] corners as `Vec quad[4]` instead of c0..c3 -> 96.35 (kept: the target keeps &quad[1..3] in registers like an array)
+  [5] proj/perp/quad/p block-scoped inside the eye.z test; texObj/tlutObj block-scoped in the texture branch -> no change
+  [6] proj.z = 0 first -> 96.21; chained zero stores -> same
+  [7] `scaleA / 2.0f` -> 96.38 objdiff (kept)
+  remaining: stack layout (target texObj at 0x34 before proj 0x54/perp 0x60; ours proj 0x34, perp 0x40, texObj 0x4c), the target also keeps &perp in a register, and register numbering follows from that.
 
 ## Open questions
 

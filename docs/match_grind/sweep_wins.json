@@ -511,5 +511,14 @@
   "from": 92.542,
   "to": 92.623,
   "desc": "swap declarations `u8 b12;` / `s32 b14;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80029CC8",
+  "from": 92.919,
+  "to": 92.981,
+  "desc": "swap declarations `u8* base;` / `u8* tex;`"
  }
 ]

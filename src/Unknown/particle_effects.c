@@ -1334,15 +1334,11 @@ void fn_800297F0(void* group, Vec* origin, Vec* dirIn, u8* cfg) {
 
 BOOL fn_80029CC8(u8* group) {
     Mtx ident = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
-    Vec c3;
-    Vec c2;
-    Vec c1;
-    Vec c0;
+    Vec quad[4];
     Vec perp;
     Vec proj;
     GXTexObj texObj;
     Vec eye;
-    f32 depth;
     Vec p;
     GXTlutObj tlutObj;
     u8* node;
@@ -1387,9 +1383,9 @@ BOOL fn_80029CC8(u8* group) {
             node[0x43] = node[0x44] * *(s16*)(node + 0x4A) / *(s16*)(node + 0x46);
             if (eye.z <= -1.0f) {
                 PSMTXMultVec(lbl_8017FFE0, (Vec*)(node + 0x4), &p);
-                proj.x = eye.x * depth / eye.z;
-                proj.y = eye.y * depth / eye.z;
-                proj.z = depth;
+                proj.x = eye.x * p.z / eye.z;
+                proj.y = eye.y * p.z / eye.z;
+                proj.z = p.z;
                 PSVECSubtract(&p, &proj, &proj);
                 perp.x = -proj.y;
                 perp.y = proj.x;
@@ -1399,22 +1395,22 @@ BOOL fn_80029CC8(u8* group) {
                 scaleA = *(f32*)(node + 0x28) + *(f32*)(node + 0x30) * (f32)elapsed / (f32)*(s16*)(node + 0x46);
                 scaleB = *(f32*)(node + 0x2C) + *(f32*)(node + 0x34) * (f32)elapsed / (f32)*(s16*)(node + 0x46);
                 PSVECScale(&proj, scaleB, &proj);
-                PSVECScale(&perp, scaleA * 0.5f, &perp);
-                PSVECAdd(&p, &perp, &c0);
-                PSVECSubtract(&p, &perp, &c1);
-                PSVECSubtract(&c1, &proj, &c2);
-                PSVECSubtract(&c0, &proj, &c3);
+                PSVECScale(&perp, scaleA / 2.0f, &perp);
+                PSVECAdd(&p, &perp, &quad[0]);
+                PSVECSubtract(&p, &perp, &quad[1]);
+                PSVECSubtract(&quad[1], &proj, &quad[2]);
+                PSVECSubtract(&quad[0], &proj, &quad[3]);
                 GXBegin(0x80, 0, 4);
-                GXPosition3f32(c0.x, c0.y, c0.z);
+                GXPosition3f32(quad[0].x, quad[0].y, quad[0].z);
                 GXColor1u32(*(u32*)(node + 0x40));
                 GXTexCoord2f32(0.0f, 1.0f);
-                GXPosition3f32(c1.x, c1.y, c1.z);
+                GXPosition3f32(quad[1].x, quad[1].y, quad[1].z);
                 GXColor1u32(*(u32*)(node + 0x40));
                 GXTexCoord2f32(0.0f, 0.0f);
-                GXPosition3f32(c2.x, c2.y, c2.z);
+                GXPosition3f32(quad[2].x, quad[2].y, quad[2].z);
                 GXColor1u32(*(u32*)(node + 0x40));
                 GXTexCoord2f32(1.0f, 0.0f);
-                GXPosition3f32(c3.x, c3.y, c3.z);
+                GXPosition3f32(quad[3].x, quad[3].y, quad[3].z);
                 GXColor1u32(*(u32*)(node + 0x40));
                 GXTexCoord2f32(1.0f, 1.0f);
             }
@@ -3472,17 +3468,21 @@ void fn_80031CA4(s32 arg0, u8* arg1) {
     }
 }
 
-void* fn_80031F34(void* head, s32 count) {
-    void* result = head;
+static inline void* sortNodesByDepth(void* head, s32 count) {
+    s32 n;
+    u8* buf;
+    u8* cursor;
+    u8* node;
+    s32 i;
+    u8* p;
+    Vec tmp;
 
+    i = 0;
+    n = count;
     if (count != 0) {
-        u8* buf = _OSAllocFromHeap(0x20, count * 16);
-        u8* cursor = buf;
-        u8* node = head;
-        s32 i = 0;
-        Vec tmp;
-        u8* p;
-
+        buf = _OSAllocFromHeap(0x20, count * 16);
+        node = head;
+        cursor = buf;
         while (node != NULL) {
             if (i >= count) {
                 OSReport(lbl_800E688C);
@@ -3496,17 +3496,21 @@ void* fn_80031F34(void* head, s32 count) {
             node = *(u8**)node;
         }
         fn_800C07BC(buf, buf + count * 8, count, 8, fn_80032038);
-        result = *(void**)buf;
+        head = *(void**)buf;
 
         p = buf;
-        while (--count != 0) {
+        while (--n != 0) {
             *(u8**)(*(u8**)p) = *(u8**)(p + 0x8);
             p += 0x8;
         }
         *(void**)(*(u8**)p) = NULL;
         fn_800ACFB0(buf);
     }
-    return result;
+    return head;
+}
+
+void* fn_80031F34(void* head, s32 count) {
+    return sortNodesByDepth(head, count);
 }
 
 s32 fn_80032038(const f32* a, const f32* b) {
