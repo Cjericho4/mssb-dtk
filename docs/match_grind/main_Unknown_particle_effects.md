@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 39: unit 97.72% fuzzy; .text 97.46%. fn_80033928 100%, fn_80028F48 97.6%.
 After check-in 38: unit 97.65% fuzzy; .text 97.39%. fn_80026E58 100% in the report (objdiff: only the identity-matrix rodata name differs); fn_80027968 unchanged.
 After check-in 37: unit 97.54% fuzzy; .text 97.28%. maybeTexOrSpriteRelated 96.9%, spawnDaisyStarEffect 98.7%.
 Table synced to the report (rep_pe36v) at the start of check-in 37: "now %" is the report fuzzy value, "our size" is from objdiff. fn_8002BC84, fn_8002F258, fn_8003403C, fn_80033B58 and setParticleXform read 100% in the report but still differ in objdiff by relocation names only; left pending.
@@ -72,7 +73,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80030D88 | pending | 62.4% | 96.3% | 684 | 680 |
 | fn_8002AC68 | pending | 65.2% | 97.7% | 940 | 940 |
 | fn_80030470 | pending | 62.7% | 98.6% | 688 | 688 |
-| fn_80028F48 | pending | 66.1% | 94.9% | 1556 | 1564 |
+| fn_80028F48 | pending | 66.1% | 97.5% | 1556 | 1564 |
 | fn_80032064 | pending | 64.6% | 95.2% | 544 | 548 |
 | fn_80033620 | pending | 67.3% | 96.6% | 372 | 372 |
 | fn_80032284 | pending | 66.9% | 99.1% | 616 | 620 |
@@ -89,7 +90,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002F1AC | matched | 85.9% | 100% | 172 | 172 |
 | minigamesSetSomePointers | pending | 87.9% | 95.6% | 780 | 764 |
 | minigamesSetSomePointers2 | pending | 88.7% | 96.4% | 772 | 756 |
-| fn_80033928 | pending | 78.7% | 94.6% | 60 | 60 |
+| fn_80033928 | matched | 78.7% | 100% | 60 | 60 |
 | fn_80032038 | pending | 98.2% | 98.1% | 44 | 44 |
 | fn_80033B58 | pending | 98.6% | 100% | 368 | 368 |
 | fn_80026998 | pending | 8.2% | 99.6% | 1216 | 1220 |
@@ -653,6 +654,20 @@ fn_80027968 (check-in 38; target 3012, ours 3052)
   [3] the history hop count: the target divides unsigned with a real divwu (li r0,7) and runs the hop loop without a zero pre-test, then q += hops * -7. Tried u32 hops with an up-counting loop -> 92.65 (emits mulhwu and a guarded loop), u32 hops with the down-counting loop -> same as base, u32 q -> 92.01, hops computed inside the q >= 7 test -> 92.46 (all reverted)
   remaining: the 40-byte excess sits in the prologue (target keeps gfx in r27 and the ident rodata base in r20, one fewer saved register, 0x10 smaller frame), in the hop loop (divwu form), and in pointer copies for the pts/colors/widths walk (target addi r25/r29 from gfx+0x90, ours mr from a copy).
   next: find what makes MWCC emit divwu for a constant 7 (a non-constant divisor such as a struct field or a static), and the gfx+0x90 pointer form.
+
+fn_80033928 (check-in 39; 60 vs 60)
+  baseline: 94.67
+  [1] walk ParticleGroup->next and compare g->type == id (the u8 type field gives the target's unsigned compare against the id copy) -> 100% (matched); findGroupAfter(NULL, id) != NULL -> 57.67; while ((g = g->next) != NULL) form -> 79.67; raw bytes with u32 casts -> 98.00
+  readability pass: done (ParticleGroup fields replace the raw +0x4/+0x17 offsets).
+  name: it answers "is any group of this type active"; a name such as particleGroupTypeExists would fit, but no caller or string evidence beyond the body, so left as fn_80033928 (medium, proposed only).
+
+fn_80028F48 (check-in 39; target 1556, ours 1564)
+  baseline: 94.99 report / 94.84 objdiff
+  [1] node initialised at its declaration -> 95.54; removedHead/removedTail set after link instead of at their declarations -> 97.06; texture index held in an idx local before the prevTex compare -> 97.12 (all kept)
+  [2] match_sweep: node and tlutObj declared last, prevTex initialised after the declarations -> 97.39 (kept)
+  [3] removedTail cleared before removedHead -> 97.42 (kept); chained -> same
+  note: no per-vertex size read here (the vertex block uses precomputed hs/hc from the sin/cos table), so the fn_80026E58 finding does not apply.
+  remaining: node register numbering (target r27, ours r24) and an extra `mr` for link = node in the delay branch (8 bytes); the a/clamp block register order.
 
 ## Open questions
 

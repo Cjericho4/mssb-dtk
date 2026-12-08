@@ -565,5 +565,32 @@
   "from": 98.63,
   "to": 98.633,
   "desc": "move `f32 scaleLo;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80028F48",
+  "from": 97.116,
+  "to": 97.334,
+  "desc": "move `u8* node = *(u8**)(grou...` last"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80028F48",
+  "from": 97.334,
+  "to": 97.365,
+  "desc": "move `GXTlutObj tlutObj;` last"
+ },
+ {
+  "rule": "deinit",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80028F48",
+  "from": 97.365,
+  "to": 97.391,
+  "desc": "L18: `prevTex` initialiser -> assignment after the declarations"
  }
 ]

@@ -1125,12 +1125,10 @@ typedef struct MtxBlob {
 
 BOOL fn_80028F48(u8* group) {
     GXTexObj texObj;
-    GXTlutObj tlutObj;
     MtxBlob mtx;
-    u8* node;
     u8** link;
-    u8* removedHead = NULL;
-    u8* removedTail = NULL;
+    u8* removedHead;
+    u8* removedTail;
     u8* base;
     u8* tex;
     Vec pos;
@@ -1142,29 +1140,36 @@ BOOL fn_80028F48(u8* group) {
     s32 k;
     s32 n;
     s32 j;
-    s32 prevTex = -1;
+    s32 idx;
+    s32 prevTex;
     s32 prevBlend = -1;
     s32 prevZ = -1;
+    u8* node = *(u8**)(group + 0xC);
+    GXTlutObj tlutObj;
+
+    prevTex = -1;
 
     mtx = *(MtxBlob*)lbl_800E67F0;
     GXLoadPosMtxImm(mtx.m, 0);
     GXSetZMode(1, 7, 1);
 
     link = (u8**)(group + 0xC);
-    node = *link;
+    removedTail = NULL;
+    removedHead = NULL;
     do {
         if (*(s16*)(node + 0x38) != 0) {
             *(s16*)(node + 0x38) -= (lbl_80366158[0x28] == 0);
             link = (u8**)node;
         } else if (*(s16*)(node + 0x3A) > 0) {
-            if (node[0x3C] != prevTex) {
-                prevTex = node[0x3C];
+            idx = node[0x3C];
+            if (idx != prevTex) {
+                prevTex = idx;
                 base = *(u8**)(group + 0x10);
                 if (base == NULL) {
                     GXSetTevOrder(0, 0, 0, 4);
                 } else {
                     GXSetTevOrder(0, 0, 1, 4);
-                    tex = base + (*(u16*)(base + prevTex * 0x20 + 0x20)) * 0x20 + 0x4;
+                    tex = base + (*(u16*)(base + idx * 0x20 + 0x20)) * 0x20 + 0x4;
                     if (*(void**)(tex + 0x4) != NULL) {
                         GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
                         GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
@@ -4035,13 +4040,13 @@ void pitchingMachinePitching(u8 arg0) {
 }
 
 BOOL fn_80033928(u8 id) {
-    u8* node = *(u8**)(lbl_803CBC84 + 0x4);
+    ParticleGroup* g = ((ParticleGroup*)lbl_803CBC84)->next;
 
-    while (node != NULL) {
-        if ((node[0x17] & 0x7F) == id) {
+    while (g != NULL) {
+        if (g->type == id) {
             return TRUE;
         }
-        node = *(u8**)(node + 0x4);
+        g = g->next;
     }
     return FALSE;
 }
