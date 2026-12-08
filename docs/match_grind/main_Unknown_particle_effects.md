@@ -3,7 +3,7 @@
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
-After check-in 10: unit 80.58% fuzzy (check-ins 1-10: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%); .text 80.27%, extab 39.44% (baseline 46.3%; tracks which function bodies carry exception tables, re-check after the file reorder), extabindex 0.
+After check-in 11: unit 82.62% fuzzy (check-ins 1-11: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%); .text 82.30%, extab 39.44% (baseline 46.3%; re-check after the file reorder), extabindex 0.
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
@@ -25,10 +25,10 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002A1CC | pending | 29.8% | 96.7% | 1680 | 1684 |
 | fn_80027300 | pending | 34.5% | 97.4% | 884 | 884 |
 | fn_8002D82C | pending | 34.9% | 89.5% | 1084 | 1084 |
-| fn_800297F0 | pending | 39.6% | 39.6% | 1240 | 680 |
+| fn_800297F0 | pending | 39.6% | 88.0% | 1240 | 1240 |
 | fn_80030720 | pending | 40.5% | 99.6% | 1640 | 1640 |
 | fn_8002F258 | pending | 37.0% | 99.9% | 924 | 924 |
-| fn_80029CC8 | pending | 42.9% | 42.9% | 1284 | 1052 |
+| fn_80029CC8 | pending | 42.9% | 90.2% | 1284 | 1280 |
 | fn_8002A85C | pending | 48.4% | 48.4% | 1036 | 1104 |
 | fn_800332B8 | pending | 49.1% | 49.1% | 772 | 604 |
 | fn_8002ECA0 | pending | 49.4% | 49.4% | 1292 | 968 |
@@ -248,6 +248,17 @@ fn_8002F258 (single pulse sprite spawner; callers rep_0610.c with (Vec*, id, par
   baseline: 41.5% (draft 536 bytes vs 924)
   [S1] redraft: findGroupAfter(NULL, 6) or a new group (update fn_8002ECA0, type 6, priority 0x10) with one node taken through fn_800337CC(.., 1, TRUE); initPulseNode inline (pos twice, 0x1C = c[2]/1e5, id at +0x20, colour 0xFF x4, life s16 c[4] mirrored as a word at +0x28) -> 99.4%
   [S1] go through an s16 local so the target's extsh is emitted -> 99.9% (code identical, only the sdata2 literal relocation names differ).
+
+fn_800297F0 (node init for the type-0xC emitter group; called by fn_8002955C)
+  baseline: 39.6% (draft 680 bytes vs 1240)
+  [S1] redraft: third parameter is a Vec* (optional input direction passed straight to fn_800332B8); with a direction the yaw/pitch ranges come from c[16..19] and the pitch flips (pitch = -(pitch + range)), without one a grid of 360/(int)sqrt(c[2]) degrees is walked as in fn_8002A1CC; per node delay, lifetime c[3] + (c[4]-c[3])*rand, height, speed scale, rotation fraction (c[7]/360, c[8]/360) and the byte fields from c[12..15], c[20]. fn_8002955C's second parameter is retyped Vec* dirIn (still 100%) -> 87.6%, then separate yawRange/pitchRange copies of the step -> 88.0%, 1240/1240
+  next: instruction order of the lo/range conversions (target interleaves differently; lifeRange subtraction late), registers.
+
+fn_80029CC8 (update for the type-0xB billboard group created by fn_8002A1CC)
+  baseline: 42.9% (draft 1052 bytes vs 1284)
+  [S1] redraft: ZMode (1,7,1), identity matrix from rodata, group origin through lbl_8017FFE0 into eye; per node delay--, else vel += acc, pos += vel, alpha = node[0x44] * life / life0; if eye.z <= -1 the node is projected (eye.xy * depth / eye.z, depth is an uninitialised stack float in the target and is read the same way here), a perpendicular strip is built from the view-space point, scaled by two width factors that grow with age (+0x28/+0x30, +0x2C/+0x34) and drawn as a 4-vertex quad with uv (0,1),(0,0),(1,0),(1,1); life--; dead nodes decrement the count the function returns (count == 0) -> 90.2%, 1280 vs 1284
+  tried: five orderings of the local declarations for the stack layout (texObj lands at 0x7c, target 0x34): no change in score.
+  next: stack layout (target texObj at 0x34 between eye and proj), texture-index lhz form, registers.
 
 ## Open questions
 
