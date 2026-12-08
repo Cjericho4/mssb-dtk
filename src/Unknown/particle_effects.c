@@ -48,7 +48,6 @@ BOOL fn_8002F9FC(u8* group);
 BOOL fn_8002E828(u8* group);
 BOOL fn_80027968(u8* group);
 BOOL maybeTexOrSpriteRelated(u8* group);
-extern u8 g_d_GameSettings[];
 extern f32 lbl_803CC658;
 extern f32 lbl_803CC628;
 extern f64 lbl_803CC660;
@@ -94,6 +93,7 @@ extern u8 lbl_800F7860[];
 #include "Dolphin/GX/GXLight.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "HugeAnimStruct.h"
+#include "Unknown/sub.h"
 void fn_80027300(u8* group, Vec* pos, s32 value, u8* cfg, f32 scale);
 BOOL fn_80026E58(u8* group);
 extern u8 lbl_800E6778[];
@@ -466,7 +466,7 @@ BOOL fn_80026E58(u8* group) {
             GXSetTevOrder(0, 0, 0, 4);
         } else {
             GXSetTevOrder(0, 0, 1, 4);
-            tex = base + (*(u16*)((u8*)(base + idx * 0x20) + 0x20)) * 0x20 + 0x4;
+            tex = base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4;
             if (*(void**)(tex + 0x4) != NULL) {
                 GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
                 GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
@@ -685,7 +685,7 @@ BOOL fn_80027968(u8* group) {
             GXSetTevOrder(0, 0, 0, 4);
         } else {
             GXSetTevOrder(0, 0, 1, 4);
-            tex = base + (*(u16*)((u8*)(base + idx * 0x20) + 0x20)) * 0x20 + 0x4;
+            tex = base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4;
             if (*(void**)(tex + 0x4) != NULL) {
                 GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
                 GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
@@ -1373,7 +1373,7 @@ BOOL fn_80029CC8(u8* group) {
         GXSetTevOrder(0, 0, 0, 4);
     } else {
         GXSetTevOrder(0, 0, 1, 4);
-        tex = base + (*(u16*)((u8*)(base + idx * 0x20) + 0x20)) * 0x20 + 0x4;
+        tex = base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4;
         if (*(void**)(tex + 0x4) != NULL) {
             GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
             GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
@@ -1569,7 +1569,7 @@ u8 fn_8002A85C(u8* group, u8* item) {
         GXSetTevOrder(0, 0, 0, 4);
     } else {
         GXSetTevOrder(0, 0, 1, 4);
-        tex = base + (*(u16*)((u8*)(base + idx * 0x20) + 0x20)) * 0x20 + 0x4;
+        tex = base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4;
         if (*(void**)(tex + 0x4) != NULL) {
             GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
             GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
@@ -1875,7 +1875,7 @@ void fn_8002B7F8(Vec* src, u8* desc, u8 flag) {
     u8* tail;
     s32* c = (s32*)desc;
 
-    if (g_d_GameSettings[0x55] != 0) {
+    if (((u8*)&g_d_GameSettings)[0x55] != 0) {
         return;
     }
     found = findGroupAfter(NULL, 0xE);
@@ -2077,7 +2077,7 @@ BOOL fn_8002C56C(u8* group) {
         GXSetTevOrder(0, 0, 0, 4);
     } else {
         GXSetTevOrder(0, 0, 1, 4);
-        tex = base + (*(u16*)((u8*)(base + idx * 0x20) + 0x20)) * 0x20 + 0x4;
+        tex = base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4;
         if (*(void**)(tex + 0x4) != NULL) {
             GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
             GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
@@ -2314,7 +2314,7 @@ BOOL fn_8002D82C(u8* group) {
         GXSetTevOrder(0, 0, 0, 4);
     } else {
         GXSetTevOrder(0, 0, 1, 4);
-        tex = base + (*(u16*)((u8*)(base + idx * 0x20) + 0x20)) * 0x20 + 0x4;
+        tex = base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4;
         if (*(void**)(tex + 0x4) != NULL) {
             GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
             GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
@@ -4107,23 +4107,23 @@ void* allocParticleEffect(void* update, int priority, int kind, int count, int r
 void fn_80033B58(u8* base, s32 idx, s32 wrapS, s32 wrapT) {
     GXTexObj texObj;
     GXTlutObj tlutObj;
-    u8* tex;
+    TextureBody* tex;
 
     if (base == NULL) {
-        GXSetTevOrder(0, 0, 0, 4);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
         return;
     }
-    GXSetTevOrder(0, 0, 1, 4);
-    tex = base + (*(u16*)(base + idx * 0x20 + 0x20)) * 0x20 + 0x4;
-    if (*(void**)(tex + 0x4) != NULL) {
-        GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), wrapS, wrapT, 0, 0);
-        GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
-        GXLoadTlut(&tlutObj, 0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR0A0);
+    tex = (TextureBody*)(base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4);
+    if (tex->tlut != NULL) {
+        GXInitTexObjCI(&texObj, tex->pixels, tex->width, tex->height, tex->gxFormat, wrapS, wrapT, GX_FALSE, GX_TLUT0);
+        GXInitTlutObj(&tlutObj, tex->tlut, tex->tlutFormat, tex->tlutEntries);
+        GXLoadTlut(&tlutObj, GX_TLUT0);
     } else {
-        GXInitTexObj(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), wrapS, wrapT, 0);
+        GXInitTexObj(&texObj, tex->pixels, tex->width, tex->height, tex->gxFormat, wrapS, wrapT, GX_FALSE);
     }
-    GXInitTexObjLOD(&texObj, 1, 1, (f32)tex[0x15], (f32)tex[0x16], *(f32*)(tex + 0x10), 0, 0, 0);
-    GXLoadTexObj(&texObj, 1);
+    GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, tex->minLOD, tex->maxLOD, tex->lodBias, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    GXLoadTexObj(&texObj, GX_TEXMAP1);
 }
 
 void fn_80033CC8(u8* item, u8* base) {
@@ -4140,7 +4140,7 @@ void fn_80033CC8(u8* item, u8* base) {
         GXSetTevOrder(0, 0, 0, 4);
     } else {
         GXSetTevOrder(0, 0, 1, 4);
-        tex = base + (*(u16*)((u8*)(base + idx * 0x20) + 0x20)) * 0x20 + 0x4;
+        tex = base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4;
         if (*(void**)(tex + 0x4) != NULL) {
             GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
             GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));

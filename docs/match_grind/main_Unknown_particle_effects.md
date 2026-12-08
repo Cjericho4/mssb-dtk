@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 27: unit 95.37% fuzzy; .text 95.11%. Texture-index lookup lead resolved where the target uses lhz 0x20; fn_80033B58 100% in the report (objdiff 99.95%: only the `tfd` pool name).
 After check-in 26: unit 95.31% fuzzy; .text 95.04%, extab 50.43%, extabindex 29.1% (was 30.9; section only, moves with function sizes). linkNewGroup register copy lead resolved for the stand-alone spawners.
 After check-in 25: unit 94.66% fuzzy; .text 94.40%, extab 50.43%, extabindex 0. fn_800339F0 100%, fn_8002E828 94.7%.
 After check-in 24: unit 94.38% fuzzy; .text 94.09%, extab 33.62%, extabindex 0. setDaisyStarEffectTarget 100%, fn_8002E3DC 89.2%.
@@ -25,29 +26,29 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80028628 | pending | 14.5% | 96.3% | 2336 | 2320 |
 | spawnDaisyStarEffect | pending | 15.1% | 94.0% | 2528 | 2528 |
 | fn_80031034 | pending | 16.8% | 96.8% | 1936 | 1928 |
-| fn_80027968 | pending | 22.0% | 94.1% | 3012 | 3052 |
+| fn_80027968 | pending | 22.0% | 93.8% | 3012 | 3052 |
 | fn_8002C56C | pending | 22.3% | 97.8% | 2148 | 2148 |
 | fn_8002F5F4 | pending | 21.0% | 99.5% | 1032 | 1032 |
 | fn_8002BC84 | pending | 23.9% | 99.5% | 1612 | 1612 |
 | fn_800328E0 | pending | 24.3% | 88.9% | 2028 | 2032 |
-| fn_80026E58 | pending | 25.2% | 93.5% | 1192 | 1192 |
+| fn_80026E58 | pending | 25.2% | 93.9% | 1192 | 1192 |
 | maybeTexOrSpriteRelated | pending | 28.6% | 93.4% | 1436 | 1436 |
 | spawnPeachStarEffect | pending | 28.8% | 96.9% | 1784 | 1784 |
 | fn_8002B014 | pending | 29.6% | 91.8% | 1004 | 988 |
 | fn_8002A1CC | pending | 29.8% | 97.2% | 1680 | 1680 |
 | fn_80027300 | pending | 34.5% | 97.4% | 884 | 884 |
-| fn_8002D82C | pending | 34.9% | 99.2% | 1084 | 1084 |
+| fn_8002D82C | pending | 34.9% | 99.6% | 1084 | 1084 |
 | fn_800297F0 | pending | 39.6% | 88.0% | 1240 | 1240 |
 | fn_80030720 | pending | 40.5% | 99.6% | 1640 | 1640 |
 | fn_8002F258 | pending | 37.0% | 99.9% | 924 | 924 |
-| fn_80029CC8 | pending | 42.9% | 90.2% | 1284 | 1280 |
-| fn_8002A85C | pending | 48.4% | 90.1% | 1036 | 1052 |
+| fn_80029CC8 | pending | 42.9% | 90.6% | 1284 | 1280 |
+| fn_8002A85C | pending | 48.4% | 90.6% | 1036 | 1052 |
 | fn_800332B8 | pending | 49.1% | 96.6% | 772 | 764 |
 | fn_8002ECA0 | pending | 49.4% | 97.4% | 1292 | 1292 |
 | fn_8002B7F8 | pending | 48.8% | 97.6% | 1164 | 1172 |
 | fn_800324EC | pending | 51.9% | 85.6% | 1012 | 960 |
 | fn_80033794 | matched | 56.8% | 100.0% | 56 | 56 |
-| fn_80033CC8 | pending | 57.2% | 97.3% | 668 | 672 |
+| fn_80033CC8 | pending | 57.2% | 98.0% | 668 | 672 |
 | pitchingMachinePitching | matched | 54.2% | 100.0% | 204 | 204 |
 | fn_8002E3DC | pending | 59.0% | 89.2% | 1100 | 1100 |
 | fn_8003403C | pending | 60.3% | 60.3% | 184 | 184 |
@@ -79,7 +80,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | minigamesSetSomePointers2 | pending | 88.7% | 91.8% | 772 | 740 |
 | fn_80033928 | pending | 78.7% | 94.7% | 60 | 60 |
 | fn_80032038 | pending | 98.2% | 98.2% | 44 | 44 |
-| fn_80033B58 | pending | 98.6% | 98.6% | 368 | 368 |
+| fn_80033B58 | pending | 98.6% | 99.95% | 368 | 368 |
 | fn_80026998 | pending | 8.2% | 99.6% | 1216 | 1220 |
 | fn_800335BC | pending | 99.2% | 99.2% | 48 | 48 |
 | setParticleXform | pending | 99.7% | 99.7% | 216 | 216 |
@@ -449,12 +450,29 @@ linkNewGroup result copy (fn_80026998, fn_80028628, spawnDaisyStarEffect, spawnP
   **Behaviour fixes in fn_80032284** (found from the diff): the group priority is 0x80 (target `li r0,0x80; stb r0,0x16`), not 0; cfg[3] is 700000 (lis 0xb; subi 0x51a0), not 714720. fn_80032284 95.68 -> 96.8.
   next for fn_80026998: the remaining `mr r3,r8` is the early-return linkNewGroup result; allocParticleEffect: the copy is fn_800337CC's result -> g.
 
+### Check-in 27: texture-index lookup (shared lead b)
+
+texture-index `lhz 0x20(rX)` after `add` (ours `addi 0x20` + `lhzx`)
+  baseline: see table (check-in 26 values)
+  [1] fn_80026E58: `((u16*)(base + idx*0x20))[0x10]`, `base + 0x20 + idx*0x20`, `((u16*)base)[idx*0x10 + 0x10]`, `&base[idx*0x20] + 0x20`, `(idx << 5)` -> no change; `(idx + 1) * 0x20` -> -0.47 (reverted)
+  [2] struct view written from the base: `&file->tex[file->tex[idx].unk1C]` with `struct { u32; TextureBody tex[]; }`, at all 17 sites -> no change anywhere (MWCC still folds the 0x20 into the index)
+  [3] fn_80033B58: 0x20-byte slot struct views: `((Slot*)base)[idx + 1]`, `((Slot*)(base + idx*0x20))[1]`, `(Slot*)base + 1)[idx]`, `(&slots[idx])[1]` -> no change; **`((Slot*)(base + 0x20))[idx].index` -> 98.59 -> 99.95**. The pointer has to be offset BEFORE it is indexed.
+  [4] natural spelling of [3]: `((TextureBody*)(base + 4))[idx].unk1C` (TextureBody from Unknown/sub.h is exactly the 0x20-byte record at base + 4 + n*0x20; unk1C is the redirect index). Per-site sweep, keeping `base + n * 0x20 + 0x4` for the outer address:
+      KEPT at fn_80026E58 +0.42, fn_80027968 +0.16, fn_80029CC8 +0.37, fn_8002A85C +0.48, fn_8002C56C +0.23, fn_8002D82C +0.46, fn_80033B58 +1.36, fn_80033CC8 +0.75.
+      Not kept (the target really uses lhzx there; verified in maybeTexOrSpriteRelated): maybeTexOrSpriteRelated -1.65, fn_80028F48 -1.13, fn_8002AC68 -0.06, fn_8002E3DC -0.44, fn_8002E828 -0.42, fn_8002ECA0 -0.39, fn_80031034 -0.25, fn_800328E0 -0.24; fn_8002F9FC +0.20 in objdiff but -0.004 in the report fuzzy value (reverted).
+  [5] also writing the outer address as `&texs[texs[idx].unk1C]` -> worse at every site (reverted).
+  File-level: `#include "Unknown/sub.h"` for TextureBody; the local `extern u8 g_d_GameSettings[]` clashed with the real struct declaration and was removed (the one byte read is `((u8*)&g_d_GameSettings)[0x55]`, codegen unchanged).
+
+fn_80033B58 (368 vs 368; report 98.64 -> 100.00, objdiff 99.95: the only difference is the u8->float magic double, `tfd` in the target vs our compiler literal, which resolves once the unit owns .sdata2)
+  readability pass: done. `tex` is a TextureBody* (pixels/tlut/width/height/gxFormat/tlutFormat/tlutEntries/minLOD/maxLOD/lodBias), GX arguments named (GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0/1, GX_COLOR0A0, GX_TLUT0, GX_LINEAR, GX_FALSE, GX_ANISO_1); still 99.95, no other function moved.
+  note for the other draw functions: the same TextureBody/GX-enum cleanup applies to their texture blocks once each is matched.
+
 ## Open questions
 
 - Particle group type ids (0xF spark, 0xC, 5, ...) and priorities look enum-shaped; no enum exists.
 - ParticleNode field names beyond pos/vel/acc/size/color are guesses from use; _28.._34 unknown.
 - GX FIFO HELPER LEAD (APPLIED in check-in 15 to twelve functions; about 24 raw GXWGFifo lines remain): every draw/update function here still writes vertices with raw GXWGFifo.f32/u32 stores. The target batches the position adds before the stores, which is what GXPosition3f32(x, y, z) / GXColor1u32 / GXTexCoord2f32 (Dolphin/GX/GXFifo.h) produce. Converting fn_80033CC8 went 65% -> 97%, fn_8002A85C 71% -> 90%. Apply to fn_80031034, maybeTexOrSpriteRelated, fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0, fn_80029CC8, fn_8002F9FC etc.
-- TEXTURE-INDEX LEAD (for the Opus pass): in fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0 and maybeTexOrSpriteRelated the target does slwi r0,idx,5; add r3,base,r0; lhz r0,0x20(r3) while we emit slwi; addi r0,r3,0x20; lhzx r0,base,r0 (same count, different form). Tried ((u8*)(base + idx*0x20)) + 0x20 and an s32 idx local; no effect. Candidate: an explicit struct/array view of the texture directory (e.g. entries of 0x20 bytes with the index field at +0x20 of the previous entry) so the 0x20 becomes a field offset. One fix there would lift every function using the setup.
+- TEXTURE-INDEX LEAD: RESOLVED in check-in 27 (`((TextureBody*)(base + 4))[idx].unk1C`, kept where the target uses lhz 0x20). Original note: in fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0 and maybeTexOrSpriteRelated the target does slwi r0,idx,5; add r3,base,r0; lhz r0,0x20(r3) while we emit slwi; addi r0,r3,0x20; lhzx r0,base,r0 (same count, different form). Tried ((u8*)(base + idx*0x20)) + 0x20 and an s32 idx local; no effect. Candidate: an explicit struct/array view of the texture directory (e.g. entries of 0x20 bytes with the index field at +0x20 of the previous entry) so the 0x20 becomes a field offset. One fix there would lift every function using the setup.
 - linkNewGroup result copy: resolved for the stand-alone spawners by linkNewGroupOrNull (check-in 26); still open in fn_80026998 and allocParticleEffect.
 - Whole file must be reordered to reverse address order once most functions match (deferred inlining).
 - .sdata/.sbss/.data/.rodata are 0%: the unit's own objects (lbl_803CBC70..CBC84 sbss, tables) are not defined in C yet.
