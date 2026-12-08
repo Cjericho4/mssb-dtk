@@ -1795,7 +1795,7 @@ void flameControl(CastleFireObj* fire) {
         }
         break;
     case FLAME_EXPLODING:
-        if (!fn_80033928(fire->id + 0x34)) {
+        if (!particleGroupTypeExists(fire->id + 0x34)) {
             fire->state = FLAME_ENDED;
         }
         break;

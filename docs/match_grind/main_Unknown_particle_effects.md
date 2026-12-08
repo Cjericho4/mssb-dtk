@@ -5,8 +5,9 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
 After check-in 41: unit 97.92% fuzzy; .text 97.68%, .sdata2 43.9% (was 44.6; the pi pool entry is now a compiler literal). minigamesSetSomePointers 100% and minigamesSetSomePointers2 100% in the report (objdiff 99.95%: pool names only), fn_8003414C 97.0%.
+Renamed (user-approved, after check-in 41): fn_80033964 -> freeParticleEffect (callers in sta_c2.c/sta_c5.c pair it with allocParticleEffect); fn_80033928 -> particleGroupTypeExists (body: does any active group have this type). Older log entries now use the new names.
 After check-in 40: unit 97.81% fuzzy; .text 97.55%. fn_80032064 100% in the report (objdiff 99.93%: only sdata2 pool names), fn_8002B014 98.2%.
-After check-in 39: unit 97.72% fuzzy; .text 97.46%. fn_80033928 100%, fn_80028F48 97.6%.
+After check-in 39: unit 97.72% fuzzy; .text 97.46%. particleGroupTypeExists 100%, fn_80028F48 97.6%.
 After check-in 38: unit 97.65% fuzzy; .text 97.39%. fn_80026E58 100% in the report (objdiff: only the identity-matrix rodata name differs); fn_80027968 unchanged.
 After check-in 37: unit 97.54% fuzzy; .text 97.28%. maybeTexOrSpriteRelated 96.9%, spawnDaisyStarEffect 98.7%.
 Table synced to the report (rep_pe36v) at the start of check-in 37: "now %" is the report fuzzy value, "our size" is from objdiff. fn_8002BC84, fn_8002F258, fn_8003403C, fn_80033B58 and setParticleXform read 100% in the report but still differ in objdiff by relocation names only; left pending.
@@ -15,7 +16,7 @@ After check-in 35: unit 97.12% fuzzy; .text 96.87%. fn_8002F1AC 100%, fn_8002A85
 After check-in 34: unit 96.98% fuzzy; .text 96.72%. fn_80031F34 96.9%, fn_80029CC8 96.8% (behaviour fix: the projection depth is p.z, not an uninitialised local), fn_8002B014 95.5% (inlines fn_80031F34 twice).
 After check-in 33: unit 96.76% fuzzy; .text 96.51%. fn_800297F0 100% in the report (objdiff 99.81%: only sdata2 pool names), fn_8002852C 100%.
 After check-in 32: unit 96.47% fuzzy; .text 96.21%. setPeachStarEffectTarget 100%, fn_800328E0 92.3% (objdiff 91.35%).
-After check-in 31: unit 96.33% fuzzy; .text 96.07%. fn_80033964 100%; fn_80027918 and fn_800324EC marked exhausted (unresolved).
+After check-in 31: unit 96.33% fuzzy; .text 96.07%. freeParticleEffect 100%; fn_80027918 and fn_800324EC marked exhausted (unresolved).
 After check-in 30: unit 96.30% fuzzy; .text 96.04%. minigamesGXStuff 98.0%, fn_8002ECA0 99.6% (report 99.86), fn_800324EC unchanged at 85.6%.
 After check-in 29: unit 96.07% fuzzy; .text 95.82%, extab 36.85% (was 50.22; section only, moves with saved-register sets), .sdata2 44.6% (was 47.4). fn_8003403C 100% in the report (objdiff 99.8%: pool names only), fn_8002F9FC 99.4%; sdata2 extern constants replaced by literals in eleven functions.
 After check-in 27: unit 95.37% fuzzy; .text 95.11%. Texture-index lookup lead resolved where the target uses lhz 0x20; fn_80033B58 100% in the report (objdiff 99.95%: only the `tfd` pool name).
@@ -85,14 +86,14 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | setDaisyStarEffectTarget | matched | 70.0% | 100% | 124 | 124 |
 | fn_800339F0 | matched | 65.4% | 100% | 52 | 52 |
 | minigamesGXStuff | pending | 84.2% | 98.0% | 924 | 920 |
-| fn_80033964 | matched | 86.6% | 100% | 140 | 140 |
+| freeParticleEffect | matched | 86.6% | 100% | 140 | 140 |
 | fn_80027918 | exhausted | 38.2% | 87.5% | 80 | 72 |
 | setPeachStarEffectTarget | matched | 85.0% | 100% | 124 | 124 |
 | fn_8002852C | matched | 89.0% | 100% | 252 | 252 |
 | fn_8002F1AC | matched | 85.9% | 100% | 172 | 172 |
 | minigamesSetSomePointers | matched | 87.9% | 100% | 780 | 780 |
 | minigamesSetSomePointers2 | matched | 88.7% | 100% | 772 | 772 |
-| fn_80033928 | matched | 78.7% | 100% | 60 | 60 |
+| particleGroupTypeExists | matched | 78.7% | 100% | 60 | 60 |
 | fn_80032038 | pending | 98.2% | 98.1% | 44 | 44 |
 | fn_80033B58 | pending | 98.6% | 100% | 368 | 368 |
 | fn_80026998 | pending | 8.2% | 99.6% | 1216 | 1220 |
@@ -526,9 +527,9 @@ fn_800324EC (1012 vs 960; 85.62, unchanged)
 
 docs/matching_notes.md: added "A named float constant written as `extern f32` can alias stores; a literal cannot" (from check-in 29).
 
-### Check-in 31: fn_80033964, fn_80027918
+### Check-in 31: freeParticleEffect, fn_80027918
 
-fn_80033964 (140 vs 140; 86.57 -> 100.0)
+freeParticleEffect (140 vs 140; 86.57 -> 100.0)
   [1] written as the pitchingMachinePitching unlink body on a ParticleGroup*: early return when update is NULL, prev/next unlinked by re-reading through g, update cleared, fn_80033794(g->nodes) (inlined, as in the target), group pushed onto lbl_803CBC80 -> 100.0 (an `if (update != NULL) {...}` wrapper also gives 100; kept the early return). No other function moved.
   readability pass: done (no literals left; ParticleGroup fields throughout).
   name: PROPOSED freeParticleEffect (high: the body releases a group's nodes and the group itself, and both callers pair it with allocParticleEffect: sta_c2.c frees obj->effect then sets it NULL and later re-allocates it with allocParticleEffect; sta_c5.c frees cannon->emitter). The rename across symbols.txt, the header and the three .c files was blocked by the session's permission check, so it is not applied.
@@ -657,11 +658,11 @@ fn_80027968 (check-in 38; target 3012, ours 3052)
   remaining: the 40-byte excess sits in the prologue (target keeps gfx in r27 and the ident rodata base in r20, one fewer saved register, 0x10 smaller frame), in the hop loop (divwu form), and in pointer copies for the pts/colors/widths walk (target addi r25/r29 from gfx+0x90, ours mr from a copy).
   next: find what makes MWCC emit divwu for a constant 7 (a non-constant divisor such as a struct field or a static), and the gfx+0x90 pointer form.
 
-fn_80033928 (check-in 39; 60 vs 60)
+particleGroupTypeExists (check-in 39; 60 vs 60)
   baseline: 94.67
   [1] walk ParticleGroup->next and compare g->type == id (the u8 type field gives the target's unsigned compare against the id copy) -> 100% (matched); findGroupAfter(NULL, id) != NULL -> 57.67; while ((g = g->next) != NULL) form -> 79.67; raw bytes with u32 casts -> 98.00
   readability pass: done (ParticleGroup fields replace the raw +0x4/+0x17 offsets).
-  name: it answers "is any group of this type active"; a name such as particleGroupTypeExists would fit, but no caller or string evidence beyond the body, so left as fn_80033928 (medium, proposed only).
+  name: it answers "is any group of this type active"; a name such as particleGroupTypeExists would fit, but no caller or string evidence beyond the body, so left as particleGroupTypeExists (medium, proposed only).
 
 fn_80028F48 (check-in 39; target 1556, ours 1564)
   baseline: 94.99 report / 94.84 objdiff

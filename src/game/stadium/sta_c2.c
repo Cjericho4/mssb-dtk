@@ -2581,7 +2581,7 @@ void fn_3_D00D0(StadiumObject* o) {
             obj->alpha = 0xFF;
         }
         if (obj->effect != NULL) {
-            fn_80033964(obj->effect);
+            freeParticleEffect(obj->effect);
             obj->effect = NULL;
         }
     } else {
@@ -2771,7 +2771,7 @@ void starHitAnimation(int idx) {
             obj->awarded = 1;
         }
         if (obj->effect != NULL) {
-            fn_80033964(obj->effect);
+            freeParticleEffect(obj->effect);
             obj->effect = NULL;
         }
         obj->effect = allocParticleEffect((void*)fn_3_CEFA8, 0x80, 0, 0x1E, 1, 0);

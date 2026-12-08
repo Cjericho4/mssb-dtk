@@ -4035,7 +4035,7 @@ void pitchingMachinePitching(u8 arg0) {
     }
 }
 
-BOOL fn_80033928(u8 id) {
+BOOL particleGroupTypeExists(u8 id) {
     ParticleGroup* g = ((ParticleGroup*)lbl_803CBC84)->next;
 
     while (g != NULL) {
@@ -4047,7 +4047,7 @@ BOOL fn_80033928(u8 id) {
     return FALSE;
 }
 
-void fn_80033964(void* effect) {
+void freeParticleEffect(void* effect) {
     ParticleGroup* g = effect;
 
     if (g->update == NULL) {

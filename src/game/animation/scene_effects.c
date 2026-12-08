@@ -1234,7 +1234,7 @@ extern void fn_3_C0854(void);
 extern void peachDaisyStarEffect_setup(int side);
 extern void peachDaisyStarPitch_updateEffectTarget(BOOL side);
 extern void pitchingMachinePitching(u8 arg);
-extern BOOL fn_80033928(u8 id);
+extern BOOL particleGroupTypeExists(u8 id);
 extern void* allocParticleEffect(void* func, int a, int b, int c, int d, u8 e);
 extern int rand(void);
 extern u8 fn_3_8D4(VecSrcDst* seg, CollisionStruct* hit);
@@ -1299,7 +1299,7 @@ void fn_3_C0810(void) {
 
 // .text:0x000C07B0 size:0x60 mapped:0x8070A844
 void fn_3_C07B0(void) {
-    if (fn_80033928(0x10) != 0 || allocParticleEffect(fn_3_C0134, 0x80, 0, 0, 0, 0x10) != NULL) {
+    if (particleGroupTypeExists(0x10) != 0 || allocParticleEffect(fn_3_C0134, 0x80, 0, 0, 0, 0x10) != NULL) {
         lbl_3_bss_995C = 0;
     }
 }
