@@ -315,7 +315,7 @@ fn_80033CC8 (draw one textured quad node; callers in ball_fielder_collision.c an
   fn_8002D82C 89.6 -> 99.2, fn_80031034 85.4 -> 96.8, maybeTexOrSpriteRelated 77.6 -> 93.4, fn_8002C56C 93.0 -> 97.8, fn_800328E0 77.9 -> 88.9, fn_8002F9FC 66.6 -> 85.1, fn_8002E828 63.5 -> 80.9, fn_8002E3DC 60.0 -> 78.1, fn_8002AC68 65.5 -> 71.7, fn_80027968 91.6 -> 94.1.
   [S1] Hand-expanded free-list appends replaced with fn_80033794(removedHead): fn_80028F48 66.3 -> 67.5, fn_8002ECA0 49.5 -> 50.1.
   Unit 85.89% -> 88.60%; no function dropped, no other unit changed.
-  next: pitchingMachinePitching, fn_8003403C, then fn_8003414C, fn_80027674; about 24 raw GXWGFifo lines remain to convert.
+  next: pitchingMachinePitching, fn_8003403C, then fn_8003414C, fn_80027674. (Raw GXWGFifo lines: all converted by check-in 21.)
 
 ### Check-in 16: pitchingMachinePitching, fn_8003403C
 
@@ -471,7 +471,7 @@ fn_80033B58 (368 vs 368; report 98.64 -> 100.00, objdiff 99.95: the only differe
 
 - Particle group type ids (0xF spark, 0xC, 5, ...) and priorities look enum-shaped; no enum exists.
 - ParticleNode field names beyond pos/vel/acc/size/color are guesses from use; _28.._34 unknown.
-- GX FIFO HELPER LEAD (APPLIED in check-in 15 to twelve functions; about 24 raw GXWGFifo lines remain): every draw/update function here still writes vertices with raw GXWGFifo.f32/u32 stores. The target batches the position adds before the stores, which is what GXPosition3f32(x, y, z) / GXColor1u32 / GXTexCoord2f32 (Dolphin/GX/GXFifo.h) produce. Converting fn_80033CC8 went 65% -> 97%, fn_8002A85C 71% -> 90%. Apply to fn_80031034, maybeTexOrSpriteRelated, fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0, fn_80029CC8, fn_8002F9FC etc.
+- GX FIFO HELPER LEAD: CLOSED. Check-in 27 audit: no raw GXWGFifo / GX_WRITE_* / GXFIFO_ADDR vertex writes remain in the file; the last ones went with the fn_80028F48 redraft in check-in 21 (the "about 24 remain" count from check-in 15 was stale). Every vertex write now goes through GXPosition3f32 / GXColor1u32 / GXTexCoord2f32.
 - TEXTURE-INDEX LEAD: RESOLVED in check-in 27 (`((TextureBody*)(base + 4))[idx].unk1C`, kept where the target uses lhz 0x20). Original note: in fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0 and maybeTexOrSpriteRelated the target does slwi r0,idx,5; add r3,base,r0; lhz r0,0x20(r3) while we emit slwi; addi r0,r3,0x20; lhzx r0,base,r0 (same count, different form). Tried ((u8*)(base + idx*0x20)) + 0x20 and an s32 idx local; no effect. Candidate: an explicit struct/array view of the texture directory (e.g. entries of 0x20 bytes with the index field at +0x20 of the previous entry) so the 0x20 becomes a field offset. One fix there would lift every function using the setup.
 - linkNewGroup result copy: resolved for the stand-alone spawners by linkNewGroupOrNull (check-in 26); still open in fn_80026998 and allocParticleEffect.
 - Whole file must be reordered to reverse address order once most functions match (deferred inlining).
