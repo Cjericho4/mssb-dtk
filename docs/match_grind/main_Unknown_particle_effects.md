@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 25: unit 94.66% fuzzy; .text 94.40%, extab 50.43%, extabindex 0. fn_800339F0 100%, fn_8002E828 94.7%.
 After check-in 24: unit 94.38% fuzzy; .text 94.09%, extab 33.62%, extabindex 0. setDaisyStarEffectTarget 100%, fn_8002E3DC 89.2%.
 After check-in 23: unit 94.12% fuzzy; .text 93.82%, extab 39.66%, extabindex 0. fn_8002AC68 95.6%, allocParticleEffect 98.2%.
 After check-in 22: unit 93.60% fuzzy; .text 93.30%, extab 39.66%, extabindex 0. fn_80032284 93.1%, fn_800330CC 94.3%.
@@ -52,7 +53,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8003414C | pending | 60.8% | 93.8% | 212 | 212 |
 | fn_80027674 | matched | 60.8% | 100.0% | 676 | 676 |
 | fn_80031CA4 | matched | 61.7% | 100.0% | 656 | 656 |
-| fn_8002E828 | pending | 62.4% | 80.9% | 1144 | 1144 |
+| fn_8002E828 | pending | 62.4% | 94.7% | 1144 | 1144 |
 | fn_8002F9FC | pending | 62.8% | 85.1% | 956 | 964 |
 | fn_8002B400 | pending | 63.5% | 95.5% | 1016 | 1020 |
 | fn_80030D88 | pending | 62.4% | 96.3% | 684 | 680 |
@@ -66,7 +67,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | allocParticleEffect | pending | 68.4% | 98.2% | 308 | 312 |
 | fn_80031F34 | pending | 72.1% | 90.9% | 260 | 260 |
 | setDaisyStarEffectTarget | matched | 70.0% | 100.0% | 124 | 124 |
-| fn_800339F0 | pending | 65.4% | 78.1% | 52 | 60 |
+| fn_800339F0 | matched | 65.4% | 100.0% | 52 | 52 |
 | minigamesGXStuff | pending | 84.2% | 86.5% | 924 | 868 |
 | fn_80033964 | pending | 86.6% | 86.6% | 140 | 132 |
 | fn_80027918 | pending | 38.2% | 87.5% | 80 | 72 |
@@ -419,6 +420,17 @@ fn_8002E3DC (1100 vs 1100; 77.1 -> 89.2)
 - Fade-out billboard draw: each node steps life (clamped at 0, not while paused), reduces alpha by a/b, interpolates its size, builds the four view-space corners, sets up the texture per node and draws a GX_QUADS quad; returns whether no node has life left.
 - [S1] Plain 4-iteration vertex loop (compiler unrolls by two like the target), do-while node loop, `life -= (paused == 0) & (life > 0)` (branchless in the target), `alive += (life > 0)`, `scale * w` operand order, size stored from one local: 77.1 -> 78.1 -> 86.9 -> 89.2 (kept).
   next: register assignment of the hoisted constants (target scale in f29, zOff in f30, magic double in f31; ours f31/f30/f29), and the first-iteration `lbz` hoists.
+
+### Check-in 25: fn_800339F0, fn_8002E828
+
+fn_800339F0 (52 vs 52; 78.1 -> 100.0)
+- Looks up the next group of a given type after `arg0` (the list head when arg0 is NULL): it is exactly `findGroupAfter`. Callers (ball_fielder_collision, sta_c1) pass 0 and a type id. Readability pass: done (the type argument is caller-supplied; the group-type enum question stays in Open questions).
+- [S1] `return findGroupAfter((ParticleGroup*)arg0, arg1);` 78.1 -> 100.0.
+
+fn_8002E828 (1144 vs 1144; 79.8 -> 94.7)
+- Fade in/out billboard draw, sibling of fn_8002E3DC: alpha ramps up then down around life vs +0x20, size interpolated from +0x10/+0x14, view-space quad drawn per node.
+- [S1] Same recipe as fn_8002E3DC: do-while, 4-iteration vertex loop, `*(s16*)(node + 0x4A) -= (paused == 0) & (life > 0)` with life re-read from the node (a local `life` kept it at 89.3), `scale * w` operand order, size as `a + (b - a) * (f32)(span - life) / (f32)span` stored once: 79.8 -> 89.3 -> 94.7 (kept). Using the constants directly instead of `scale`/`zOff` locals gave 89.1 (reverted).
+  next: constant register order (target scale f31 / zero f28... ours f30/f29), node register r23 vs r24 (`mr r20`/`mr r23` copy of the corner base).
 
 ## Open questions
 
