@@ -3,7 +3,7 @@
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
-After check-in 13: unit 85.07% fuzzy (check-ins 1-13: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%); .text 84.75%, extab 29.96% (baseline 46.3%; moves with function bodies, re-check after the file reorder), extabindex 0.
+After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
@@ -29,13 +29,13 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80030720 | pending | 40.5% | 99.6% | 1640 | 1640 |
 | fn_8002F258 | pending | 37.0% | 99.9% | 924 | 924 |
 | fn_80029CC8 | pending | 42.9% | 90.2% | 1284 | 1280 |
-| fn_8002A85C | pending | 48.4% | 70.8% | 1036 | 1052 |
+| fn_8002A85C | pending | 48.4% | 90.1% | 1036 | 1052 |
 | fn_800332B8 | pending | 49.1% | 96.6% | 772 | 764 |
 | fn_8002ECA0 | pending | 49.4% | 49.4% | 1292 | 968 |
 | fn_8002B7F8 | pending | 48.8% | 97.6% | 1164 | 1172 |
 | fn_800324EC | pending | 51.9% | 85.2% | 1012 | 964 |
-| fn_80033794 | pending | 56.8% | 56.8% | 56 | 48 |
-| fn_80033CC8 | pending | 57.2% | 57.2% | 668 | 688 |
+| fn_80033794 | matched | 56.8% | 100.0% | 56 | 56 |
+| fn_80033CC8 | pending | 57.2% | 97.3% | 668 | 672 |
 | pitchingMachinePitching | pending | 54.2% | 58.7% | 204 | 168 |
 | fn_8002E3DC | pending | 59.0% | 59.0% | 1100 | 1100 |
 | fn_8003403C | pending | 60.3% | 60.3% | 184 | 184 |
@@ -283,10 +283,24 @@ fn_800324EC (one-node effect at an animation coordinate, plus optional fn_8002A1
   [S1] redraft keeping the target's dead code: camera translation Vec from lbl_8017FFE0 column 3 and a 32-word array filled with an RGBA colour built from lbl_800F787C[14..16]; the array has to be volatile for MWCC to keep the stores (target: 31 stores + a one-iteration loop, ours 32 stores) -> 85.2%, 964 vs 1012
   next: reproduce the 31-store + 1-iteration fill loop shape, then the stwu on lbl_800F787C[0] = lbl_803CBD0C.
 
+fn_80033794 (append a node chain to the free list)
+  baseline: 56.8% (draft 48 bytes vs 56)
+  [S1] while (tail != NULL && tail->next != NULL) tail = tail->next; if (tail != NULL) { tail->next = lbl_803CBC74; lbl_803CBC74 = head; } -> 100%
+  readability pass: done (no literals; node type is the file's raw u8* chain; no enum applies).
+  note: the same sequence is hand-expanded in the update functions here (fn_80031034, maybeTexOrSpriteRelated, fn_8002B014, ...); the target inlines it from this function, so those could call fn_80033794 instead.
+
+fn_80033CC8 (draw one textured quad node; callers in ball_fielder_collision.c and the sta_c* files)
+  baseline: 57.2% (draft 688 bytes vs 668)
+  [S1] texture index kept as s32, Vec* walked by two across the nested i/j loops -> 65.0%
+  [S1] FIFO writes through GXPosition3f32 / GXColor1u32 / GXTexCoord2f32 (include/Dolphin/GX/GXFifo.h) instead of raw GXWGFifo stores, and the uv lookup written after the colour write -> 97.3%, 672 vs 668 (the arguments are evaluated before the stores, exactly like the target's batched adds)
+  next: lhz 0x20 texture-index form, registers.
+  fn_8002A85C: same GX helper change in its vertex loop: 70.8% -> 90.1%.
+
 ## Open questions
 
 - Particle group type ids (0xF spark, 0xC, 5, ...) and priorities look enum-shaped; no enum exists.
 - ParticleNode field names beyond pos/vel/acc/size/color are guesses from use; _28.._34 unknown.
+- GX FIFO HELPER LEAD (high value): every draw/update function here still writes vertices with raw GXWGFifo.f32/u32 stores. The target batches the position adds before the stores, which is what GXPosition3f32(x, y, z) / GXColor1u32 / GXTexCoord2f32 (Dolphin/GX/GXFifo.h) produce. Converting fn_80033CC8 went 65% -> 97%, fn_8002A85C 71% -> 90%. Apply to fn_80031034, maybeTexOrSpriteRelated, fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0, fn_80029CC8, fn_8002F9FC etc.
 - TEXTURE-INDEX LEAD (for the Opus pass): in fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0 and maybeTexOrSpriteRelated the target does slwi r0,idx,5; add r3,base,r0; lhz r0,0x20(r3) while we emit slwi; addi r0,r3,0x20; lhzx r0,base,r0 (same count, different form). Tried ((u8*)(base + idx*0x20)) + 0x20 and an s32 idx local; no effect. Candidate: an explicit struct/array view of the texture directory (e.g. entries of 0x20 bytes with the index field at +0x20 of the previous entry) so the 0x20 becomes a field offset. One fix there would lift every function using the setup.
 - linkNewGroup result is copied to a new register in fn_80026998 / fn_80028628 / spawnDaisyStarEffect (not in fn_8002955C/fn_8002C2D0): a lead for a different helper shape or manual expansion.
 - Whole file must be reordered to reverse address order once most functions match (deferred inlining).

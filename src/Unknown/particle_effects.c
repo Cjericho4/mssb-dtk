@@ -1714,14 +1714,12 @@ u8 fn_8002A85C(u8* group, u8* item) {
     qp = quad;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            u16* uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
+            u16* uv;
 
-            GXWGFifo.f32 = *(f32*)(item + 0x4) + qp[j].x;
-            GXWGFifo.f32 = *(f32*)(item + 0x8) + qp[j].y;
-            GXWGFifo.f32 = *(f32*)(item + 0xC) + qp[j].z;
-            GXWGFifo.u32 = *(u32*)(item + 0x40);
-            GXWGFifo.f32 = (f32)uv[0];
-            GXWGFifo.f32 = (f32)uv[1];
+            GXPosition3f32(*(f32*)(item + 0x4) + qp[j].x, *(f32*)(item + 0x8) + qp[j].y, *(f32*)(item + 0xC) + qp[j].z);
+            GXColor1u32(*(u32*)(item + 0x40));
+            uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
+            GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
             k++;
         }
         qp += 2;
@@ -4595,16 +4593,15 @@ void fn_80033620(u8* base) {
 }
 
 void fn_80033794(void* particles) {
-    void** node = particles;
+    u8* tail = (u8*)particles;
 
-    if (node == NULL) {
-        return;
+    while (tail != NULL && *(u8**)tail != NULL) {
+        tail = *(u8**)tail;
     }
-    while (*node != NULL) {
-        node = *node;
+    if (tail != NULL) {
+        *(void**)tail = lbl_803CBC74;
+        lbl_803CBC74 = particles;
     }
-    *node = lbl_803CBC74;
-    lbl_803CBC74 = particles;
 }
 
 void* fn_800337CC(void* buf, int count, int requireAll) {
@@ -4821,8 +4818,9 @@ void fn_80033B58(u8* base, s32 idx, s32 wrapS, s32 wrapT) {
 void fn_80033CC8(u8* item, u8* base) {
     GXTexObj texObj;
     GXTlutObj tlutObj;
-    u8 texIdx = item[0x4D];
+    s32 idx = item[0x4D];
     u8* tex;
+    Vec* qp;
     s32 k;
     s32 n;
     s32 j;
@@ -4831,7 +4829,7 @@ void fn_80033CC8(u8* item, u8* base) {
         GXSetTevOrder(0, 0, 0, 4);
     } else {
         GXSetTevOrder(0, 0, 1, 4);
-        tex = base + (*(u16*)(base + texIdx * 0x20 + 0x20)) * 0x20 + 0x4;
+        tex = base + (*(u16*)((u8*)(base + idx * 0x20) + 0x20)) * 0x20 + 0x4;
         if (*(void**)(tex + 0x4) != NULL) {
             GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
             GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
@@ -4845,19 +4843,18 @@ void fn_80033CC8(u8* item, u8* base) {
 
     GXBegin(0x80, 0, 4);
     k = 0;
+    qp = lbl_80180010;
     for (n = 0; n < 2; n++) {
         for (j = 0; j < 2; j++) {
-            f32* corner = &lbl_80180010[n * 2 + j].x;
-            u16* uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
+            u16* uv;
 
-            GXWGFifo.f32 = *(f32*)(item + 0x4) + corner[0];
-            GXWGFifo.f32 = *(f32*)(item + 0x8) + corner[1];
-            GXWGFifo.f32 = *(f32*)(item + 0xC) + corner[2];
-            GXWGFifo.u32 = *(u32*)(item + 0x40);
-            GXWGFifo.f32 = (f32)uv[0];
-            GXWGFifo.f32 = (f32)uv[1];
+            GXPosition3f32(*(f32*)(item + 0x4) + qp[j].x, *(f32*)(item + 0x8) + qp[j].y, *(f32*)(item + 0xC) + qp[j].z);
+            GXColor1u32(*(u32*)(item + 0x40));
+            uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
+            GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
             k++;
         }
+        qp += 2;
     }
 }
 
