@@ -71,7 +71,7 @@ typedef struct {
 
 extern void minigameFillGrandPrixScoreInput(ToyResultsIn* in);
 extern void fn_8006C2B4(s16* out, ToyResultsIn* in);
-extern int fn_8006C268(s16* out);
+extern s16 fn_8006C268(s16* out);
 extern int fn_8006C100(s16 score);
 
 static inline void toyPlaySound(int sfx, int slot) {
@@ -1341,7 +1341,7 @@ void minigameHudSelectMenuUpdate(void) {
                 HUD_RECORD_PLUS(scene, i, 14)->frame = 0;
             }
         }
-        if (scene->state > (s8)g_Minigame.selectMenuCursor) {
+        if (*(s8*)&g_Minigame.selectMenuCursor < scene->state) {
             for (i = 0; i < 7; i++) {
                 idx = i - (s8)g_Minigame.selectMenuCursor + 1;
                 if (idx >= 6) {
@@ -1357,7 +1357,7 @@ void minigameHudSelectMenuUpdate(void) {
             if (animRelated[0xBB] == 0) {
                 scene->state = (s8)g_Minigame.selectMenuCursor;
             }
-        } else if ((s8)g_Minigame.selectMenuCursor > scene->state + 4) {
+        } else if (*(s8*)&g_Minigame.selectMenuCursor > scene->state + 4) {
             for (i = 0; i < 7; i++) {
                 idx = 5 - (s8)g_Minigame.selectMenuCursor + i;
                 if (idx < 0) {
@@ -1445,17 +1445,17 @@ void minigameHudResultBannerInit(void) {
 
 // .text:0x00128C18 size:0x758 mapped:0x80767CAC
 void minigameHudResultBannerUpdate(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
-    u32 status;
-    u32 mode;
-    BOOL found;
-    u32 i;
-    u32 count;
-    int k;
+    VecXYZ pos;
+    int id;
     int x;
     int y;
-    int id;
-    VecXYZ pos;
+    int k;
+    u32 count;
+    u32 i;
+    BOOL found;
+    u32 status;
+    u32 mode;
+    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
     if (animRelated[0x96] != 0) {
         goto remove;
@@ -1631,7 +1631,6 @@ void minigameHudResultsScene(void) {
     u8* anchorTable;
     s16 out[8];
     ToyResultsIn in;
-    s16 n;
     s16 diff;
     s16 step;
     u32 i;
@@ -1639,6 +1638,7 @@ void minigameHudResultsScene(void) {
     u32 threshold;
     int slot;
     int character;
+    s16 n;
 
     descriptors = (u8*)lbl_3_data_226E0;
     scene = (MinigameHudScene*)node;
@@ -1663,9 +1663,10 @@ void minigameHudResultsScene(void) {
         slot = (s8)g_Minigame.soloPlayerSlot;
         character = g_Minigame.playerSlots.characterIndex[slot];
         HUD_RECORD(scene, 2)->frame = inMemRoster[0][character].stats.CharID << 16;
+        anchorTable = ((HudDescriptorTables*)descriptors)->anchors;
         k = 0;
         do {
-            HUD_RECORD(scene, in.slot[k] + 3)->anchorSub = ((HudDescriptorTables*)descriptors)->anchors[k];
+            HUD_RECORD(scene, in.slot[k] + 3)->anchorSub = *anchorTable++;
             k++;
         } while (k < 6);
         n = in.v[0];
@@ -1834,7 +1835,7 @@ void minigameHudHighScoreTable(void) {
     ResultEntry* entry;
     u32 i;
     s16 score;
-    s16 count;
+    int count;
     u16* iconTable;
     u16* frameTable;
 
@@ -1851,7 +1852,6 @@ void minigameHudHighScoreTable(void) {
         return;
     }
     iconTable = (u16*)(descriptors + 0x1188);
-    frameTable = (u16*)(descriptors + 0x1198);
     switch (scene->state) {
     case 0:
         addGraphicsElementToScene((DrawingSceneStruct*)scene, (UIRecordDescriptor*)(descriptors + 0x448));
@@ -1863,6 +1863,7 @@ void minigameHudHighScoreTable(void) {
         if (g_Minigame.grandPrixInd == 0 && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_NONE) {
             HUD_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
         }
+        frameTable = (u16*)(descriptors + 0x1198);
         entry = minigameGetScoreTable();
         i = 0;
         do {
@@ -2648,7 +2649,7 @@ void minigameHudPitchesRemaining(void) {
                 scene->scratch[0] = g_Minigame.bB_pitchesRemainingInTurn;
             }
         }
-        n = (s8)scene->scratch[0];
+        n = ((s8*)scene->scratch)[0];
         if (n > 99) {
             n = 99;
         }
@@ -2680,14 +2681,27 @@ void minigameHudPitchesRemaining(void) {
                 }
             }
             if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
-                if ((s8)scene->scratch[0] <= 1 && g_Pitcher.pitcherActionState >= 4) {
+                if ((s8)scene->scratch[0] <= 1 && g_Pitcher.pitcherActionState >= PITCHER_ACTION_STATE_NO_CONTACT) {
                     HUD_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
                 } else {
                     minigameHudSeekRecordFrame(scene, 0, 14);
                 }
             } else {
                 if ((HUD_RECORD(scene, 0)->frame >> 16) != 0) {
-                    if (minigameHudSeekRecordFrame(scene, 0, 0x18)) {
+                    UIRecord* rec = HUD_RECORD(scene, 0);
+                    u32 reached;
+
+                    if ((rec->frame >> 16) < 0x18) {
+                        rec->playMode = UI_PLAY_FORWARD;
+                        reached = FALSE;
+                    } else if ((rec->frame >> 16) > 0x18) {
+                        rec->playMode = UI_PLAY_BACKWARD;
+                        reached = FALSE;
+                    } else {
+                        rec->playMode = UI_PLAY_STOP;
+                        reached = TRUE;
+                    }
+                    if (reached) {
                         HUD_RECORD(scene, 0)->frame = 0;
                     }
                 }
@@ -3449,7 +3463,7 @@ void minigameHudBodPitchRoulette(void) {
                 }
                 i++;
             } while (i < 4);
-            if (scene->_1A == 0) {
+            if (scene->_1A ? FALSE : TRUE) {
                 HUD_RECORD(scene, 8)->flags |= UI_FLAG_VISIBLE;
             } else {
                 HUD_RECORD(scene, 8)->flags &= ~UI_FLAG_VISIBLE;
@@ -3520,12 +3534,12 @@ void minigameHudBodPitchRoulette(void) {
 
 // .text:0x00121304 size:0x604 mapped:0x80760398
 void minigameHudWallBallScoreboard(void) {
+    s16* shown;
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     int leader;
     u32 flag;
     s8 slot;
     int character;
-    s16* shown;
     int diff;
     u32 n;
     u32 i;
