@@ -94,7 +94,7 @@ extern u8 lbl_800F7860[];
 #include "Dolphin/GX/GXLight.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "HugeAnimStruct.h"
-void fn_80027300(u8* group, s32 a0, s32 a1, u8* cfg, f32 scale);
+void fn_80027300(u8* group, Vec* pos, s32 value, u8* cfg, f32 scale);
 BOOL fn_80026E58(u8* group);
 extern u8 lbl_800E6778[];
 extern f32 lbl_803CC654;
@@ -523,41 +523,62 @@ BOOL fn_80026E58(u8* group) {
 }
 
 #pragma dont_inline on
-void fn_80027300(u8* group, s32 a0, s32 a1, u8* cfg, f32 scale) {
-    Vec* origin = (Vec*)a0;
+void fn_80027300(u8* group, Vec* pos, s32 value, u8* cfg, f32 scale) {
+    s32* c = (s32*)cfg;
     u8* node;
-    f32 radius = (f32)*(u32*)(cfg + 0x8);
-    f32 spread = (f32)*(u32*)(cfg + 0xC);
-    s32 randomA;
-    s32 randomB;
-    s32 randomC;
+    s32 pitchRange;
+    s32 lifeRange;
+    f32 xLo;
+    f32 xHi;
+    f32 yLo;
+    f32 yHi;
+    f32 zVal;
+    f32 xRange;
+    f32 yRange;
+    f32 step;
+    f32 yaw;
+    f32 pitch;
 
-    *(u32*)(group + 0x10) = *(u32*)cfg;
-    *(f32*)(group + 0x1C) = lbl_803CC608;
-    *(s16*)(group + 0x20) = (s16)*(u32*)(cfg + 0x4);
-    *(s32*)(group + 0x18) = a1;
-
+    *(s32*)(group + 0x10) = c[0];
+    *(f32*)(group + 0x1C) = 1.0f;
+    *(s16*)(group + 0x20) = c[1];
+    *(s32*)(group + 0x18) = value;
     node = *(u8**)(group + 0xC);
-    while (node != NULL) {
-        Vec* vel = (Vec*)(node + 0x4);
-
-        PSVECScale(vel, scale, vel);
-        PSVECAdd(origin, vel, vel);
-        randomA = rand();
-        *(f32*)(node + 0x10) = (f32)(randomA - 0x3FFF) * radius / lbl_803CC614;
-        randomB = rand();
-        *(f32*)(node + 0x14) = (f32)(randomB - 0x3FFF) * spread / lbl_803CC614;
-        *(f32*)(node + 0x18) = lbl_803CC650;
-        *(s32*)(node + 0x1C) = *(s32*)(cfg + 0x3C);
-        randomC = rand();
-        *(s16*)(node + 0x20) = (s16)(*(s32*)(cfg + 0x10) + (randomC % 0x7FFF));
-        *(s16*)(node + 0x22) = *(s16*)(node + 0x20);
-        node[0x2A] = (u8)*(u32*)(cfg + 0x30);
-        *(s16*)(node + 0x26) = (s16)*(u32*)(cfg + 0x34);
-        *(s16*)(node + 0x28) = (s16)*(u32*)(cfg + 0x38);
-        *(s32*)(node + 0x1C) = *(s32*)(cfg + 0x3C);
-        node = *(u8**)node;
-    }
+    step = 360.0f / (f32)(s32)(f32)sqrt((f64)c[2]);
+    xLo = (f32)c[8] / 100000.0f;
+    xHi = (f32)c[9] / 100000.0f;
+    yLo = (f32)c[10] / 100000.0f;
+    yHi = (f32)c[11] / 100000.0f;
+    zVal = (f32)c[3] / 100000.0f;
+    pitchRange = c[5] - c[4];
+    lifeRange = c[7] - c[6];
+    xRange = xHi - xLo;
+    yRange = yHi - yLo;
+    pitch = -180.0f;
+    yaw = pitch;
+    do {
+        fn_800332B8(NULL, (Vec*)(node + 0x4), yaw, yaw + step, pitch, pitch + step);
+        yaw += step;
+        if (yaw >= 180.0f) {
+            pitch += step;
+            yaw -= 360.0f;
+            if (pitch >= 180.0f) {
+                pitch -= 360.0f;
+            }
+        }
+        PSVECScale((Vec*)(node + 0x4), scale, (Vec*)(node + 0x4));
+        PSVECAdd(pos, (Vec*)(node + 0x4), (Vec*)(node + 0x4));
+        *(f32*)(node + 0x10) = xLo + xRange * (f32)rand() / 32767.0f;
+        *(f32*)(node + 0x14) = yLo + yRange * (f32)rand() / 32767.0f;
+        *(f32*)(node + 0x18) = zVal;
+        *(s32*)(node + 0x1C) = c[15];
+        *(s16*)(node + 0x22) = *(s16*)(node + 0x20) = c[4] + pitchRange * rand() / 0x7FFF;
+        *(s16*)(node + 0x24) = c[6] + lifeRange * rand() / 0x7FFF;
+        node[0x2A] = c[12];
+        *(s16*)(node + 0x26) = c[13];
+        *(s16*)(node + 0x28) = c[14];
+        *(s32*)(node + 0x1C) = c[15];
+    } while ((node = *(u8**)node) != NULL);
 }
 #pragma dont_inline reset
 
@@ -598,7 +619,7 @@ void fn_80027674(f32 scale, s32 arg0, s32 arg1, u8* arg2, u8 id) {
             } else {
                 *(void**)(temp + 0xC) = NULL;
             }
-            fn_80027300(temp, arg0, arg1, arg2, scale);
+            fn_80027300(temp, (Vec*)arg0, arg1, arg2, scale);
             tail = *(u8**)(node + 0xC);
             while (*(void**)tail != NULL) {
                 tail = *(u8**)tail;
@@ -665,7 +686,7 @@ void fn_80027674(f32 scale, s32 arg0, s32 arg1, u8* arg2, u8 id) {
                 *(void**)group = prev;
                 *(void**)(prev + 0x4) = group;
             }
-            fn_80027300(group, arg0, arg1, arg2, scale);
+            fn_80027300(group, (Vec*)arg0, arg1, arg2, scale);
         }
     }
 }
@@ -2469,27 +2490,27 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
 BOOL fn_8002D82C(u8* group) {
     GXTexObj texObj;
     GXTlutObj tlutObj;
-    Mtx identity;
-    u8* base = *(u8**)(group + 0x10);
-    u8* node = *(u8**)(group + 0xC);
+    Mtx ident;
+    Vec eye;
+    ParticleUV* uvs = (ParticleUV*)lbl_800F78C0;
+    ParticleUV* uv;
+    u8* paused;
+    u8* node;
+    u8* base;
     u8* tex;
-    s32 count = 0;
-    s32 c;
-    s32 n;
-    s32 j;
+    s32 alive = 0;
     s32 idx;
-    f32 w;
-    f32 h;
-    f32 tx;
-    f32 ty;
-    f32 tz;
-    Vec view;
+    s32 i;
+    s32 c;
 
+    base = *(u8**)(group + 0x10);
+    node = *(u8**)(group + 0xC);
+    idx = node[0x4D];
     if (base == NULL) {
         GXSetTevOrder(0, 0, 0, 4);
     } else {
         GXSetTevOrder(0, 0, 1, 4);
-        tex = base + (*(u16*)(base + node[0x4D] * 0x20 + 0x20)) * 0x20 + 0x4;
+        tex = base + (*(u16*)((u8*)(base + idx * 0x20) + 0x20)) * 0x20 + 0x4;
         if (*(void**)(tex + 0x4) != NULL) {
             GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
             GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
@@ -2501,80 +2522,81 @@ BOOL fn_8002D82C(u8* group) {
         GXLoadTexObj(&texObj, 1);
     }
 
-    PSMTXIdentity(identity);
-    GXLoadPosMtxImm(identity, 0);
+    PSMTXIdentity(ident);
+    GXLoadPosMtxImm(ident, 0);
     GXSetCullMode(0);
     GXSetZMode(1, 7, 0);
     GXSetBlendMode(1, 4, 1, 0);
-
-    node = *(u8**)(group + 0xC);
-    while (node != NULL) {
-        if (*(s16*)(node + 0x4A) != 0) {
-            count++;
-            if (*(s16*)(node + 0x48) != 0) {
-                *(s16*)(node + 0x48) -= (lbl_80366158[0x28] == 0) ? 1 : 0;
-            } else {
-                PSMTXMultVec(lbl_8017FFE0, (Vec*)(node + 0x4), &view);
-                tx = view.x;
-                ty = view.y;
-                tz = view.z;
-                w = *(f32*)(node + 0x38);
-                h = *(f32*)(node + 0x3C);
-                idx = node[0x4F];
-
-                GXBegin(0x80, 0, 4);
-                GXWGFifo.f32 = tx - w;
-                GXWGFifo.f32 = ty - h;
-                GXWGFifo.f32 = tz;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = lbl_800F78C0[(idx & 3) * 2];
-                GXWGFifo.f32 = lbl_800F78C0[(idx & 3) * 2 + 1];
-
-                GXWGFifo.f32 = tx + h;
-                GXWGFifo.f32 = ty - w;
-                GXWGFifo.f32 = tz;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = lbl_800F78C0[((idx * 2) & 3) * 2];
-                GXWGFifo.f32 = lbl_800F78C0[((idx * 2) & 3) * 2 + 1];
-
-                GXWGFifo.f32 = tx + w;
-                GXWGFifo.f32 = ty + h;
-                GXWGFifo.f32 = tz;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = lbl_800F78C0[((idx * 2 + 1) & 3) * 2];
-                GXWGFifo.f32 = lbl_800F78C0[((idx * 2 + 1) & 3) * 2 + 1];
-
-                GXWGFifo.f32 = tx - h;
-                GXWGFifo.f32 = ty + w;
-                GXWGFifo.f32 = tz;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = lbl_800F78C0[(idx & 3) * 2];
-                GXWGFifo.f32 = lbl_800F78C0[(idx & 3) * 2 + 1];
-
-                if (lbl_80366158[0x28] == 0) {
-                    *(s16*)(node + 0x4A) -= 1;
-                    for (c = 0; c < 4; c++) {
-                        s32 v = (s8)node[0x44 + c] + node[0x40 + c];
-                        if (v < 0) {
-                            v = 0;
-                        } else if (v > 0xFF) {
-                            v = 0xFF;
-                        }
-                        node[0x40 + c] = (u8)v;
-                    }
-                    for (n = 0; n < 3; n++) {
-                        *(f32*)(node + 0x1C + n * 4) = *(f32*)(node + 0x28 + n * 4) / *(f32*)(node + 0x34);
-                        *(f32*)(node + 0x10 + n * 4) = *(f32*)(node + 0x10 + n * 4) + *(f32*)(node + 0x1C + n * 4);
-                        *(f32*)(node + 0x4 + n * 4) = *(f32*)(node + 0x4 + n * 4) + *(f32*)(node + 0x10 + n * 4);
-                    }
-                }
-            }
+    paused = lbl_80366158;
+    do {
+        if (*(s16*)(node + 0x4A) == 0) {
+            continue;
         }
-        node = *(u8**)node;
-    }
+        alive++;
+        if (*(s16*)(node + 0x48) != 0) {
+            *(s16*)(node + 0x48) -= (paused[0x28] == 0);
+            continue;
+        }
+        PSMTXMultVec(lbl_8017FFE0, (Vec*)(node + 0x4), &eye);
+        GXBegin(0x80, 0, 4);
+        GXWGFifo.f32 = eye.x - *(f32*)(node + 0x38);
+        GXWGFifo.f32 = eye.y - *(f32*)(node + 0x3C);
+        GXWGFifo.f32 = eye.z;
+        GXWGFifo.u32 = *(u32*)(node + 0x40);
+        uv = &uvs[node[0x4F] & 3];
+        GXWGFifo.f32 = uv->u;
+        GXWGFifo.f32 = uv->v;
+        GXWGFifo.f32 = eye.x + *(f32*)(node + 0x3C);
+        GXWGFifo.f32 = eye.y - *(f32*)(node + 0x38);
+        GXWGFifo.f32 = eye.z;
+        GXWGFifo.u32 = *(u32*)(node + 0x40);
+        uv = &uvs[(node[0x4F] >> 2) & 3];
+        GXWGFifo.f32 = uv->u;
+        GXWGFifo.f32 = uv->v;
+        GXWGFifo.f32 = eye.x + *(f32*)(node + 0x38);
+        GXWGFifo.f32 = eye.y + *(f32*)(node + 0x3C);
+        GXWGFifo.f32 = eye.z;
+        GXWGFifo.u32 = *(u32*)(node + 0x40);
+        uv = &uvs[(node[0x4F] >> 4) & 3];
+        GXWGFifo.f32 = uv->u;
+        GXWGFifo.f32 = uv->v;
+        GXWGFifo.f32 = eye.x - *(f32*)(node + 0x3C);
+        GXWGFifo.f32 = eye.y + *(f32*)(node + 0x38);
+        GXWGFifo.f32 = eye.z;
+        GXWGFifo.u32 = *(u32*)(node + 0x40);
+        uv = &uvs[(node[0x4F] >> 6) & 3];
+        GXWGFifo.f32 = uv->u;
+        GXWGFifo.f32 = uv->v;
+        if (paused[0x28] != 0) {
+            continue;
+        }
+        *(s16*)(node + 0x4A) -= 1;
+        for (i = 0; i < 3; i++) {
+            c = node[0x40 + i] + (s8)node[0x44 + i];
+            if (c < 0) {
+                c = 0;
+            } else if (c > 0xFF) {
+                c = 0xFF;
+            }
+            node[0x40 + i] = c;
+            *(f32*)(node + 0x1C + i * 4) = *(f32*)(node + 0x28 + i * 4) / *(f32*)(node + 0x34);
+            *(f32*)(node + 0x10 + i * 4) = *(f32*)(node + 0x10 + i * 4) + *(f32*)(node + 0x1C + i * 4);
+            *(f32*)(node + 0x4 + i * 4) = *(f32*)(node + 0x4 + i * 4) + *(f32*)(node + 0x10 + i * 4);
+        }
+        c = node[0x40 + i] + (s8)node[0x44 + i];
+        if (c < 0) {
+            c = 0;
+        } else if (c > 0xFF) {
+            c = 0xFF;
+        }
+        node[0x40 + i] = c;
+        if (*(s16*)(node + 0x4A) <= *(s32*)(group + 0x30) && node[0x47] == 0) {
+            node[0x47] = -0x100 / *(s16*)(node + 0x4A);
+        }
+    } while ((node = *(u8**)node) != NULL);
 
     GXLoadPosMtxImm(lbl_8017FFE0, 0);
-    return count == 0;
+    return alive == 0;
 }
 
 void setPeachStarEffectTarget(Vec* target) {

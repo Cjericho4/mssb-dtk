@@ -3,7 +3,7 @@
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
-After check-in 8: unit 76.09% fuzzy (check-ins 1-8: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%); .text 75.79%, extab 39.44% (baseline 46.3%; tracks which function bodies carry exception tables, re-check after the file reorder), extabindex 0.
+After check-in 9: unit 78.02% fuzzy (check-ins 1-9: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%); .text 77.72%, extab 39.44% (baseline 46.3%; tracks which function bodies carry exception tables, re-check after the file reorder), extabindex 0.
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
@@ -23,8 +23,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | spawnPeachStarEffect | pending | 28.8% | 95.6% | 1784 | 1792 |
 | fn_8002B014 | pending | 29.6% | 91.8% | 1004 | 988 |
 | fn_8002A1CC | pending | 29.8% | 96.7% | 1680 | 1684 |
-| fn_80027300 | pending | 34.5% | 34.5% | 884 | 448 |
-| fn_8002D82C | pending | 34.9% | 34.9% | 1084 | 1240 |
+| fn_80027300 | pending | 34.5% | 97.4% | 884 | 884 |
+| fn_8002D82C | pending | 34.9% | 89.5% | 1084 | 1084 |
 | fn_800297F0 | pending | 39.6% | 39.6% | 1240 | 680 |
 | fn_80030720 | pending | 40.5% | 40.5% | 1640 | 1020 |
 | fn_8002F258 | pending | 37.0% | 41.5% | 924 | 536 |
@@ -226,6 +226,17 @@ fn_8002A1CC (init for the type-0xB group, fn_80029CC8 update)
   [S1] redraft: twelve config floats (lo/hi pairs c7..c18) turned into explicit lo and range locals, delay 0 for the first c[3] nodes then c[4]*rand/0x7FFF, life c[5] + (c[6]-c[5])*rand/0x7FFF stored to +0x4A and +0x46, fn_800332B8(NULL, ...) over a yaw/pitch grid stepping 360/(int)sqrt(c[3]) degrees (yaw wraps at 180 -> pitch += step), then six rand-driven values (boost scale, speed scale, +0x28/+0x2C and the two differences) -> 71.1%
   [S1] explicit range locals (hi - lo computed once before the loop) -> 96.7%, 1684 vs 1680
   next: register numbering only.
+
+fn_80027300 (node init for the type-5/7 spawner groups; called from fn_80027674)
+  baseline: 34.5% (draft 448 bytes vs 884)
+  [S1] redraft: signature (group, Vec* pos, s32 value, cfg, f32 scale) (fn_80027674's two calls cast their first argument); group gets texture, 1.0f at +0x1C, s16 c[1] at +0x20, value at +0x18; per node a yaw/pitch grid direction through fn_800332B8(NULL, ...) stepping 360/(int)sqrt(c[2]), scaled by scale and offset by pos, x/y velocity from two lo/range pairs, +0x20/+0x22 and +0x24 lifetimes from rand ranges, config bytes/halfwords stored last (the +0x1C word is stored twice, as in the target) -> 97.4%, 884/884
+  next: register numbering only.
+
+fn_8002D82C (update/draw for the Peach star group, type 9)
+  baseline: 34.9% (draft 1240 bytes vs 1084)
+  [S1] redraft: texture setup from node[0x4D] read before the base null test, identity matrix, ZMode (1,7,0), nodes with life != 0 counted alive, delay countdown or a view-space rotated quad (w/h swapped per corner, two bits of node[0x4F] pick each corner's uv from lbl_800F78C0), then unless paused: life--, colour channels clamped 0..255 (signed deltas at +0x44), accel/vel/pos integration (same loop as fn_800328E0), and node[0x47] = -256 / life once life <= group+0x30 -> 81.9%
+  [S1] read node[0x4F] at each corner instead of a local copy -> 89.5%, 1084/1084
+  next: lhz 0x20(r3) texture index (lhzx in ours), vertex write scheduling, registers.
 
 ## Open questions
 
