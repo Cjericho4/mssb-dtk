@@ -1048,21 +1048,26 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
     }
 }
 
+typedef struct MtxBlob {
+    Mtx m;
+} MtxBlob;
+
 BOOL fn_80028F48(u8* group) {
     GXTexObj texObj;
     GXTlutObj tlutObj;
-    Mtx mtx;
+    MtxBlob mtx;
     u8* node;
     u8** link;
     u8* removedHead = NULL;
     u8* removedTail = NULL;
-    u8* base = *(u8**)(group + 0x10);
+    u8* base;
     u8* tex;
     Vec pos;
     f32 angle;
-    f32 c;
-    f32 s;
-    s32 alive = 0;
+    f32 half;
+    f32 hs;
+    f32 hc;
+    s32 a;
     s32 k;
     s32 n;
     s32 j;
@@ -1070,20 +1075,20 @@ BOOL fn_80028F48(u8* group) {
     s32 prevBlend = -1;
     s32 prevZ = -1;
 
-    memcpy(mtx, lbl_800E67F0, sizeof(Mtx));
-    GXLoadPosMtxImm(mtx, 0);
+    mtx = *(MtxBlob*)lbl_800E67F0;
+    GXLoadPosMtxImm(mtx.m, 0);
     GXSetZMode(1, 7, 1);
 
     link = (u8**)(group + 0xC);
     node = *link;
-    while (node != NULL) {
-        if (*(s16*)(node + 0x38) > 0) {
-            if (lbl_80366158[0x28] == 0) {
-                *(s16*)(node + 0x38) -= 1;
-            }
+    do {
+        if (*(s16*)(node + 0x38) != 0) {
+            *(s16*)(node + 0x38) -= (lbl_80366158[0x28] == 0);
+            link = (u8**)node;
         } else if (*(s16*)(node + 0x3A) > 0) {
             if (node[0x3C] != prevTex) {
                 prevTex = node[0x3C];
+                base = *(u8**)(group + 0x10);
                 if (base == NULL) {
                     GXSetTevOrder(0, 0, 0, 4);
                 } else {
@@ -1102,7 +1107,7 @@ BOOL fn_80028F48(u8* group) {
             }
             if (node[0x41] != prevBlend) {
                 prevBlend = node[0x41];
-                if (prevBlend != 0) {
+                if (node[0x41] != 0) {
                     GXSetBlendMode(1, 4, 1, 0);
                 } else {
                     GXSetBlendMode(1, 4, 5, 0);
@@ -1110,7 +1115,7 @@ BOOL fn_80028F48(u8* group) {
             }
             if (node[0x42] != prevZ) {
                 prevZ = node[0x42];
-                if (prevZ != 0) {
+                if (node[0x42] != 0) {
                     GXSetZMode(1, 3, 0);
                 } else {
                     GXSetZMode(1, 7, 0);
@@ -1120,81 +1125,73 @@ BOOL fn_80028F48(u8* group) {
             if (lbl_80366158[0x28] == 0) {
                 PSVECAdd((Vec*)(node + 0x10), (Vec*)(node + 0x1C), (Vec*)(node + 0x10));
                 PSVECAdd((Vec*)(node + 0x4), (Vec*)(node + 0x10), (Vec*)(node + 0x4));
-                if (*(f32*)(node + 0x8) < -*(f32*)(node + 0x30)) {
+                if (*(f32*)(node + 0x8) >= -*(f32*)(node + 0x30)) {
                     *(f32*)(node + 0x8) = -*(f32*)(node + 0x30);
-                    *(f32*)(node + 0x14) = *(f32*)(node + 0x14) * lbl_803CC650;
+                    *(f32*)(node + 0x14) = lbl_803CC650 * *(f32*)(node + 0x14);
                 }
                 *(f32*)(node + 0x28) = *(f32*)(node + 0x28) + *(f32*)(node + 0x2C);
                 if (*(f32*)(node + 0x28) > lbl_803CC654) {
                     *(f32*)(node + 0x28) = *(f32*)(node + 0x28) - lbl_803CC654;
                 }
                 if (*(s16*)(node + 0x3A) < node[0x3F]) {
-                    node[0x37] = (u8)(node[0x37] + node[0x3E]);
-                } else if (node[0x3D] != 0 && node[0x37] < node[0x40]) {
-                    s32 a = node[0x37] + node[0x3D];
-                    node[0x37] = (u8)(a > node[0x40] ? node[0x40] : a);
+                    a = node[0x37] - (s8)node[0x3E];
+                    a &= ~(a >> 31);
+                    node[0x37] = a;
+                } else if ((s8)node[0x3D] != 0 && node[0x37] < node[0x40]) {
+                    a = node[0x37] + (s8)node[0x3D];
+                    if (a > node[0x40]) {
+                        a = node[0x40];
+                    }
+                    node[0x37] = a;
                 }
             }
 
             PSMTXMultVec(lbl_8017FFE0, (Vec*)(node + 0x4), &pos);
-            angle = *(f32*)(node + 0x28) * lbl_803CC654;
-            s = maybeCosineArray[((s32)angle) & 0x7FF];
-            c = maybeCosineArray[((s32)angle + 0x600) & 0x7FF];
+            half = *(f32*)(node + 0x30) * lbl_803CC5F0;
+            angle = lbl_803CC654 * *(f32*)(node + 0x28);
+            hs = half * fn_800335BC((s32)angle);
+            hc = half * fn_800335EC((s32)angle);
 
             GXBegin(0x80, 0, 4);
-            GXWGFifo.f32 = pos.x - c * *(f32*)(node + 0x30);
-            GXWGFifo.f32 = pos.y - s * *(f32*)(node + 0x30);
-            GXWGFifo.f32 = pos.z;
-            GXWGFifo.u32 = *(u32*)(node + 0x34);
-            GXWGFifo.f32 = lbl_803CC5F4;
-            GXWGFifo.f32 = lbl_803CC5F4;
-            GXWGFifo.f32 = pos.x + s * *(f32*)(node + 0x30);
-            GXWGFifo.f32 = pos.y - c * *(f32*)(node + 0x30);
-            GXWGFifo.f32 = pos.z;
-            GXWGFifo.u32 = *(u32*)(node + 0x34);
-            GXWGFifo.f32 = lbl_803CC608;
-            GXWGFifo.f32 = lbl_803CC5F4;
-            GXWGFifo.f32 = pos.x + s * *(f32*)(node + 0x30);
-            GXWGFifo.f32 = pos.y + c * *(f32*)(node + 0x30);
-            GXWGFifo.f32 = pos.z;
-            GXWGFifo.u32 = *(u32*)(node + 0x34);
-            GXWGFifo.f32 = lbl_803CC608;
-            GXWGFifo.f32 = lbl_803CC608;
-            GXWGFifo.f32 = pos.x - c * *(f32*)(node + 0x30);
-            GXWGFifo.f32 = pos.y + s * *(f32*)(node + 0x30);
-            GXWGFifo.f32 = pos.z;
-            GXWGFifo.u32 = *(u32*)(node + 0x34);
-            GXWGFifo.f32 = lbl_803CC5F4;
-            GXWGFifo.f32 = lbl_803CC608;
+            GXPosition3f32(pos.x + hs, pos.y + hc, pos.z);
+            GXColor1u32(*(u32*)(node + 0x34));
+            GXTexCoord2f32(0.0f, 0.0f);
+            GXPosition3f32(pos.x + hc, pos.y - hs, pos.z);
+            GXColor1u32(*(u32*)(node + 0x34));
+            GXTexCoord2f32(1.0f, 0.0f);
+            GXPosition3f32(pos.x - hs, pos.y - hc, pos.z);
+            GXColor1u32(*(u32*)(node + 0x34));
+            GXTexCoord2f32(1.0f, 1.0f);
+            GXPosition3f32(pos.x - hc, pos.y + hs, pos.z);
+            GXColor1u32(*(u32*)(node + 0x34));
+            GXTexCoord2f32(0.0f, 1.0f);
 
-            if (lbl_80366158[0x28] == 0) {
-                *(s16*)(node + 0x3A) -= 1;
-            }
+            *(s16*)(node + 0x3A) -= (lbl_80366158[0x28] == 0);
             if (*(s16*)(node + 0x3A) == 0) {
                 *link = *(u8**)node;
-                if (removedTail == NULL) {
-                    removedHead = node;
-                } else {
+                if (removedTail != NULL) {
                     *(u8**)removedTail = node;
+                } else {
+                    removedHead = node;
                 }
                 removedTail = node;
                 *(u8**)node = NULL;
-                *(u16*)(group + 0x14) -= 1;
+                ((ParticleGroup*)group)->count--;
             } else {
                 link = (u8**)node;
-                alive++;
             }
-            node = *link;
-            continue;
+        } else {
+            link = (u8**)node;
         }
-        link = (u8**)node;
         node = *link;
+    } while (node != NULL);
+
+    if (removedHead != NULL) {
+        fn_80033794(removedHead);
     }
 
-    fn_80033794(removedHead);
-
     GXLoadPosMtxImm(lbl_8017FFE0, 0);
-    return alive == 0;
+    return ((ParticleGroup*)group)->count == 0;
 }
 
 void fn_8002955C(Vec* pos, Vec* dirIn, u8* cfg) {
@@ -4045,9 +4042,14 @@ f32 fn_800335EC(s32 angle) {
     return maybeCosineArray[idx];
 }
 
+typedef struct NodeBlob {
+    u8 b[0x60];
+} NodeBlob;
+
 void fn_80033620(u8* base) {
     u8* node = *(u8**)(base + 0xC);
-    s32 count = 0;
+    u32 count = 0;
+    u8* best;
 
     while (node != NULL && (*(u16*)(base + 0x14) & 0xFFF) > count) {
         u8* next = *(u8**)node;
@@ -4056,19 +4058,18 @@ void fn_80033620(u8* base) {
             Vec tmp;
             Vec cand;
             f32 bestZ;
-            u8* best = NULL;
-            u8* q;
             void* nodeNext;
             void* bestNext;
-            u8 saved[0x60];
+            NodeBlob saved;
 
+            best = NULL;
             PSMTXMultVec(lbl_8017FFE0, (Vec*)(node + 0x4), &tmp);
             bestZ = tmp.z;
-            for (q = next; q != NULL; q = *(u8**)q) {
-                if (*(s16*)(q + 0x48) <= 0 && *(s16*)(q + 0x4A) != 0) {
-                    PSMTXMultVec(lbl_8017FFE0, (Vec*)(q + 0x4), &cand);
+            for (; next != NULL; next = *(u8**)next) {
+                if (*(s16*)(next + 0x48) <= 0 && *(s16*)(next + 0x4A) != 0) {
+                    PSMTXMultVec(lbl_8017FFE0, (Vec*)(next + 0x4), &cand);
                     if (bestZ > cand.z) {
-                        best = q;
+                        best = next;
                         bestZ = cand.z;
                     }
                 }
@@ -4076,14 +4077,14 @@ void fn_80033620(u8* base) {
             if (best != NULL) {
                 nodeNext = *(void**)node;
                 bestNext = *(void**)best;
-                memcpy(saved, node, 0x60);
-                memcpy(node, best, 0x60);
-                memcpy(best, saved, 0x60);
+                saved = *(NodeBlob*)node;
+                *(NodeBlob*)node = *(NodeBlob*)best;
+                *(NodeBlob*)best = saved;
                 *(void**)node = nodeNext;
                 *(void**)best = bestNext;
             }
         }
-        node = next;
+        node = *(u8**)node;
         count++;
     }
 }

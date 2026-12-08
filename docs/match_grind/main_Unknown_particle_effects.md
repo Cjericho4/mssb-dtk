@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 21: unit 93.16% fuzzy; .text 92.86%, extab 39.66%, extabindex 0. fn_80033620 96.7%, fn_80028F48 94.6%.
 After check-in 20: unit 92.26% fuzzy; .text 91.96%, extab 33.62%, extabindex 0. fn_80030470 98.7%, fn_80032064 91.7%.
 After check-in 19: unit 91.66% fuzzy; .text 91.35%, extab 33.62%, extabindex 0. fn_8002ECA0 97.4%, fn_8002B400 95.5%.
 After check-in 18: unit 90.07% fuzzy; .text 89.78%, extab 29.96%, extabindex 0. fn_80031CA4 100%, fn_80030D88 96.3%.
@@ -54,9 +55,9 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80030D88 | pending | 62.4% | 96.3% | 684 | 680 |
 | fn_8002AC68 | pending | 65.2% | 71.7% | 940 | 848 |
 | fn_80030470 | pending | 62.7% | 98.7% | 688 | 688 |
-| fn_80028F48 | pending | 66.1% | 67.5% | 1556 | 1368 |
+| fn_80028F48 | pending | 66.1% | 94.6% | 1556 | 1564 |
 | fn_80032064 | pending | 64.6% | 91.7% | 544 | 556 |
-| fn_80033620 | pending | 67.3% | 67.3% | 372 | 316 |
+| fn_80033620 | pending | 67.3% | 96.7% | 372 | 372 |
 | fn_80032284 | pending | 66.9% | 69.0% | 616 | 620 |
 | fn_800330CC | pending | 67.0% | 71.4% | 492 | 476 |
 | allocParticleEffect | pending | 68.4% | 71.7% | 308 | 296 |
@@ -366,6 +367,18 @@ fn_80032064 (544 vs 556; 66.6 -> 91.7)
 - One-node pulse spawner: copies lbl_803CBD0C into cfg word 0, takes one node into a new group (update fn_8002E828, type 6, priority 0x80), fills the node (position, colour -0x100, life, size from cfg/lbl_803CC614) and then calls fn_8002A1CC(pos, cfg).
 - [S1] Skeleton redraft with `linkNewGroup` and word views `c[]`: 66.6 -> 89.8; texture store before node load 91.1; `life` local 88.2 (reverted); `div` local for lbl_803CC614 91.7 (kept).
   next: our code reloads cfg[5] three times where the target loads it twice, and the `mr` copy of the linkNewGroup result remains (the recurring one); size is 12 bytes over.
+
+### Check-in 21: fn_80033620, fn_80028F48
+
+fn_80033620 (372 vs 372; 67.3 -> 96.7)
+- Depth sort of the live nodes: for each node whose delay <= 0 and life != 0, finds the later live node with the smallest view-space z and swaps the two 0x60-byte node bodies (keeping the next links).
+- [S1] The swap is a struct assignment (`NodeBlob`, 0x60 bytes) instead of three memcpy calls (target does an inline word-copy loop); `count` is unsigned (cmplw); `next` is read at loop top and reused as the scan iterator, `node = *node` at the end. 67.3 -> 96.0 -> 97.0 -> 96.7 (size now 372/372; kept the size-exact form).
+  next: register assignment only (count/best swap r29/r30).
+
+fn_80028F48 (1556 vs 1564; 67.3 -> 94.6)
+- Sparkle/star billboard draw: per node, fade delay, texture/blend/z state changes only when they differ from the previous node, physics step (gravity bounce at y >= -size, spin phase wrap, alpha ramps with signed steps), and a camera-facing quad from the folded cosine table (inlined fn_800335BC / fn_800335EC) with half-size `size * 0.5`; expired nodes go onto the removed list returned through fn_80033794.
+- [S1] Matrix copy as a 0x30-byte struct assignment; GX helpers for the quad (positions x+hs/y+hc, x+hc/y-hs, x-hs/y-hc, x-hc/y+hs); literal 0/1 uv; alpha steps at 0x3D/0x3E are s8; `y >= -z` bounce test; `life -= (paused == 0)`; do-while loop; `base` read inside the texture-change block; tail merged (`link = node` on every non-removal path); `count--` via ParticleGroup bitfield. **Behaviour fix:** the function returns `count == 0` (group->count after removals), not "no node alive" as the previous draft did. 67.3 -> 74.1 -> 90.3 -> 93.7 -> 94.0 -> 94.6 (kept).
+  next: prologue ordering (node load before the matrix copy, removedHead/Tail init order), the clamp `a &= ~(a >> 31)` is written as a bit trick to get srawi/andc, and one `mr` copy at the loop tail; lbl_803CC654 load placement in the spin-phase wrap.
 
 ## Open questions
 
