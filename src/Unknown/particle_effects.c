@@ -141,7 +141,8 @@ typedef struct ParticleGfx {
     /*0x0168*/ f32 cosTable[0x401];
     /*0x116C*/ u8 _116C[0x1378 - 0x116C];
     /*0x1378*/ Mtx viewA;
-    /*0x13A8*/ u8 _13A8[0x38];
+    /*0x13A8*/ Mtx viewInv;
+    /*0x13D8*/ u8 _13D8[8];
     /*0x13E0*/ Mtx viewB;
     /*0x1410*/ Vec quad[4];
 } ParticleGfx;
@@ -320,7 +321,7 @@ static inline ParticleGroup* findGroupAfter(ParticleGroup* g, u8 id) {
     return g;
 }
 
-static inline ParticleGroup* linkNewGroup(ParticleGroup* g, BOOL (*update)(u8*), u8 type, u8 priority) {
+static inline ParticleGroup* linkNewGroup(ParticleGroup* g, BOOL (*update)(u8*), u8 type, u8 priority, u8 kind) {
     ParticleGroup* prev;
     ParticleGroup* succ;
 
@@ -332,7 +333,7 @@ static inline ParticleGroup* linkNewGroup(ParticleGroup* g, BOOL (*update)(u8*),
     g->priority = priority;
     g->type = type;
     g->active = TRUE;
-    g->kind = 0;
+    g->kind = kind;
     g->next = NULL;
     g->prev = NULL;
 
@@ -400,7 +401,7 @@ void fn_80026998(ParticleSpawnParams* src) {
             }
         } else {
             g = fn_800337CC(lbl_803CBC80, src->count, TRUE);
-            g = linkNewGroup(g, maybeTexOrSpriteRelated, 0xF, 0x80);
+            g = linkNewGroup(g, maybeTexOrSpriteRelated, 0xF, 0x80, 0);
             if (g != NULL) {
                 initSparkNodes(g, src);
             }
@@ -562,110 +563,28 @@ void fn_80027300(u8* group, Vec* pos, s32 value, u8* cfg, f32 scale) {
 #pragma dont_inline reset
 
 void fn_80027674(f32 scale, s32 arg0, s32 arg1, u8* arg2, u8 id) {
-    u8* node = (u8*)lbl_803CBC84;
-    u8* temp = NULL;
-    u8* list;
-    u8* lastTaken = NULL;
-    u8* prev;
-    u8* tail;
-    s32 taken = 0;
-    s32 remaining;
-    u8 tempHeader[0x60];
+    ParticleGroup tmp;
+    ParticleGroup* found;
+    ParticleGroup* g;
+    ParticleNode* tail;
 
-    node = *(u8**)(node + 0x4);
-    while (node != NULL && (node[0x17] & 0x7F) != id) {
-        node = *(u8**)(node + 0x4);
-    }
-
-    remaining = *(s32*)(arg2 + 0x8);
-    list = (u8*)lbl_803CBC74;
-    if (node != NULL) {
-        while (list != NULL && remaining != 0) {
-            lastTaken = list;
-            list = *(u8**)list;
-            taken++;
-            remaining--;
-        }
-        if (remaining == 0) {
-            temp = tempHeader;
-            *(u16*)(temp + 0x14) = taken & 0xFFF;
-            if (taken != 0) {
-                *(void**)(temp + 0xC) = lbl_803CBC74;
-                lbl_803CBC74 = list;
-                if (lastTaken != NULL) {
-                    *(void**)lastTaken = NULL;
-                }
-            } else {
-                *(void**)(temp + 0xC) = NULL;
+    found = findGroupAfter(NULL, id);
+    if (found != NULL) {
+        g = fn_800337CC(&tmp, *(s32*)(arg2 + 0x8), TRUE);
+        if (g != NULL) {
+            fn_80027300((u8*)g, (Vec*)arg0, arg1, arg2, scale);
+            tail = found->nodes;
+            while (tail != NULL && tail->next != NULL) {
+                tail = tail->next;
             }
-            fn_80027300(temp, (Vec*)arg0, arg1, arg2, scale);
-            tail = *(u8**)(node + 0xC);
-            while (*(void**)tail != NULL) {
-                tail = *(u8**)tail;
-            }
-            *(void**)tail = *(void**)(temp + 0xC);
-            *(u16*)(node + 0x14) = (*(u16*)(node + 0x14) & 0xF000) |
-                                   (((*(u16*)(node + 0x14) & 0xFFF) + (*(u16*)(temp + 0x14) & 0xFFF)) & 0xFFF);
+            tail->next = g->nodes;
+            found->count += g->count;
         }
     } else {
-        u8* group = (u8*)lbl_803CBC80;
-        s32 i = 0;
-
-        list = (u8*)lbl_803CBC74;
-        lastTaken = NULL;
-        remaining = *(s32*)(arg2 + 0x8);
-        if (group != NULL) {
-            while (list != NULL && remaining != 0) {
-                lastTaken = list;
-                list = *(u8**)list;
-                i++;
-                remaining--;
-            }
-            if (remaining == 0) {
-                *(u16*)(group + 0x14) = (*(u16*)(group + 0x14) & 0xF000) | (i & 0xFFF);
-                if (i != 0) {
-                    *(void**)(group + 0xC) = lbl_803CBC74;
-                    lbl_803CBC74 = list;
-                    if (lastTaken != NULL) {
-                        *(void**)lastTaken = NULL;
-                    }
-                } else {
-                    *(void**)(group + 0xC) = NULL;
-                }
-            } else {
-                group = NULL;
-            }
-        }
-        if (group != NULL) {
-            lbl_803CBC80 = *(void**)(group + 0x4);
-            *(void**)(group + 0x8) = (void*)fn_80026E58;
-            group[0x16] = 0x80;
-            group[0x17] = (group[0x17] & ~0x7F) | id;
-            group[0x17] |= 0x80;
-            group[0x14] = (group[0x14] & ~0xF0) | (1 << 4);
-            *(void**)(group + 0x4) = NULL;
-            *(void**)(group + 0x0) = NULL;
-
-            prev = (u8*)&lbl_803CBC84;
-            while (1) {
-                u8* succ = *(u8**)(prev + 0x4);
-
-                if (succ == NULL || succ[0x16] >= group[0x16]) {
-                    break;
-                }
-                prev = succ;
-            }
-            {
-                u8* succ = *(u8**)(prev + 0x4);
-
-                *(void**)(group + 0x4) = succ;
-                if (succ != NULL) {
-                    *(void**)succ = group;
-                }
-                *(void**)group = prev;
-                *(void**)(prev + 0x4) = group;
-            }
-            fn_80027300(group, (Vec*)arg0, arg1, arg2, scale);
+        g = fn_800337CC(lbl_803CBC80, *(s32*)(arg2 + 0x8), TRUE);
+        g = linkNewGroup(g, fn_80026E58, id, 0x80, 1);
+        if (g != NULL) {
+            fn_80027300((u8*)g, (Vec*)arg0, arg1, arg2, scale);
         }
     }
 }
@@ -976,7 +895,7 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
         n = 1;
     }
     g = fn_800337CC(lbl_803CBC80, ((FireworkHeader*)ids)->b.count * n, TRUE);
-    g = linkNewGroup(g, fn_80027968, 4, 0x12);
+    g = linkNewGroup(g, fn_80027968, 4, 0x12, 0);
     if (g != NULL) {
         PSVECSubtract(to, from, &dir);
         speed = (f32)c[2] / 100000.0f;
@@ -1298,7 +1217,7 @@ void fn_8002955C(Vec* pos, Vec* dirIn, u8* cfg) {
         }
     } else {
         g = fn_800337CC(lbl_803CBC80, *(s32*)(cfg + 0x8), TRUE);
-        g = linkNewGroup(g, fn_80028F48, 0xC, 0x80);
+        g = linkNewGroup(g, fn_80028F48, 0xC, 0x80, 0);
         if (g != NULL) {
             fn_800297F0(g, pos, dirIn, cfg);
         }
@@ -1522,7 +1441,7 @@ void fn_8002A1CC(Vec* pos, u8* cfg) {
     f32 pitch;
 
     g = fn_800337CC(lbl_803CBC80, c[2], TRUE);
-    g = linkNewGroup(g, fn_80029CC8, 0xB, 0x80);
+    g = linkNewGroup(g, fn_80029CC8, 0xB, 0x80, 0);
     if (g != NULL) {
         g->texture = c[0];
         memcpy((u8*)g + 0x18, pos, sizeof(Vec));
@@ -1968,7 +1887,7 @@ void fn_8002B7F8(Vec* src, u8* desc, u8 flag) {
         }
     } else {
         g = fn_800337CC(lbl_803CBC80, c[18], TRUE);
-        g = linkNewGroup(g, fn_8002B014, 0xE, 0x80);
+        g = linkNewGroup(g, fn_8002B014, 0xE, 0x80, 0);
         if (g != NULL) {
             gb = (u8*)g;
             g->texture = c[0];
@@ -2009,7 +1928,7 @@ void fn_8002C2D0(Vec* pos, Vec* dir, u8* cfg) {
         }
     } else {
         g = fn_800337CC(lbl_803CBC80, *(s32*)(cfg + 0x8), TRUE);
-        g = linkNewGroup(g, fn_80031034, 5, 0x11);
+        g = linkNewGroup(g, fn_80031034, 5, 0x11, 0);
         if (g != NULL) {
             g->_18 = 0;
             fn_8002BC84(g, pos, dir, cfg);
@@ -2274,7 +2193,7 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
     f32 radius;
 
     g = fn_800337CC(lbl_803CBC80, c[2], TRUE);
-    g = linkNewGroup(g, fn_8002C56C, 0xA, 0x80);
+    g = linkNewGroup(g, fn_8002C56C, 0xA, 0x80, 0);
     if (g != NULL) {
         gb = (u8*)g;
         lo = (s32)((f32)c[4] * ((f32)c[5] / 100000.0f));
@@ -2492,7 +2411,7 @@ void spawnPeachStarEffect(Vec* from, Vec* to, u8* desc) {
     PSVECSubtract(to, from, &dir);
     spread = (f32)c[6] / 100000.0f;
     g = fn_800337CC(lbl_803CBC80, c[2], TRUE);
-    g = linkNewGroup(g, fn_8002D82C, 9, 0x80);
+    g = linkNewGroup(g, fn_8002D82C, 9, 0x80, 0);
     if (g != NULL) {
         gb = (u8*)g;
         g->texture = c[0];
@@ -2877,7 +2796,7 @@ void fn_8002F258(Vec* pos, s32 id, u8* cfg) {
         }
     } else {
         g = fn_800337CC(lbl_803CBC80, 1, TRUE);
-        g = linkNewGroup(g, fn_8002ECA0, 6, 0x10);
+        g = linkNewGroup(g, fn_8002ECA0, 6, 0x10, 0);
         if (g != NULL) {
             initPulseNode(g, pos, id, (s32*)cfg);
         }
@@ -2902,7 +2821,7 @@ void fn_8002F5F4(Vec* start, Vec* dir, u8* hdr) {
     step = (f32)-c[7] * first / (f32)(c[2] - 1);
     sum = step + first;
     g = fn_800337CC(lbl_803CBC80, c[2] * 2, TRUE);
-    g = linkNewGroup(g, fn_8002F9FC, 8, 0x80);
+    g = linkNewGroup(g, fn_8002F9FC, 8, 0x80, 0);
     if (g != NULL) {
         span = sum - step;
         g->texture = c[0];
@@ -4057,7 +3976,7 @@ void fn_800324EC(u16 id, s32 kind, s32 kind2, Vec* extra) {
     lbl_800F787C[0] = lbl_803CBD0C;
 
     g = fn_800337CC(lbl_803CBC80, 1, TRUE);
-    g = linkNewGroup(g, fn_8002E828, 6, 0x80);
+    g = linkNewGroup(g, fn_8002E828, 6, 0x80, 0);
     if (g != NULL) {
         s16 life;
 
@@ -4755,32 +4674,36 @@ void fn_80034120(Mtx dest) {
 }
 
 void fn_8003414C(Mtx src) {
-    u8* base = lbl_8017EC00;
-    f32* quad = (f32*)(base + 0x1410);
+    ParticleGfx* gfx = (ParticleGfx*)lbl_8017EC00;
+    Vec* q;
+    f32* m;
     s32 i;
 
-    PSMTXCopy(src, (void*)(base + 0x13E0));
-    fn_800118AC(src, base + 0x13A8);
-    PSMTXCopy((void*)(base + 0x13A8), (void*)(base + 0x1378));
-    ((f32*)(base + 0x1378))[3] = lbl_803CC5F4;
-    ((f32*)(base + 0x1378))[7] = lbl_803CC5F4;
-    ((f32*)(base + 0x1378))[11] = lbl_803CC5F4;
+    PSMTXCopy(src, gfx->viewB);
+    fn_800118AC(src, gfx->viewInv);
+    PSMTXCopy(gfx->viewInv, gfx->viewA);
+    m = &gfx->viewA[0][0];
+    m[3] = lbl_803CC5F4;
+    m[7] = lbl_803CC5F4;
+    m[11] = lbl_803CC5F4;
 
-    quad[0] = lbl_803CC650;
-    quad[1] = lbl_803CC650;
-    quad[2] = lbl_803CC5F4;
-    quad[3] = lbl_803CC5F0;
-    quad[4] = lbl_803CC650;
-    quad[5] = lbl_803CC5F4;
-    quad[6] = lbl_803CC5F0;
-    quad[7] = lbl_803CC5F0;
-    quad[8] = lbl_803CC5F4;
-    quad[9] = lbl_803CC650;
-    quad[10] = lbl_803CC5F0;
-    quad[11] = lbl_803CC5F4;
+    q = gfx->quad;
+
+    q[0].x = lbl_803CC650;
+    q[0].y = lbl_803CC650;
+    q[0].z = lbl_803CC5F4;
+    q[1].x = lbl_803CC5F0;
+    q[1].y = lbl_803CC650;
+    q[1].z = lbl_803CC5F4;
+    q[2].x = lbl_803CC5F0;
+    q[2].y = lbl_803CC5F0;
+    q[2].z = lbl_803CC5F4;
+    q[3].x = lbl_803CC650;
+    q[3].y = lbl_803CC5F0;
+    q[3].z = lbl_803CC5F4;
 
     for (i = 0; i < 4; i++) {
-        PSMTXMultVec((void*)(base + 0x1378), (Vec*)&quad[i * 3], (Vec*)&quad[i * 3]);
+        PSMTXMultVec(gfx->viewA, &q[i], &q[i]);
     }
 }
 

@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 17: unit 89.29% fuzzy; .text 89.00%, extab 29.96%, extabindex 0. fn_80027674 100%, fn_8003414C 93.8%.
 After check-in 16: unit 88.74% fuzzy; .text 88.44%, extab 29.96%, extabindex 0. pitchingMachinePitching 100%, fn_8003403C unchanged at 60.3%.
 After check-in 15: unit 88.60% fuzzy; .text 88.60%, .rodata 84.19%, .sdata2 46.9%, extab 29.96%, extabindex 0. (Check-in 15 rows in the table use the report's fuzzy values.)
 
@@ -41,8 +42,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | pitchingMachinePitching | matched | 54.2% | 100.0% | 204 | 204 |
 | fn_8002E3DC | pending | 59.0% | 78.1% | 1100 | 1100 |
 | fn_8003403C | pending | 60.3% | 60.3% | 184 | 184 |
-| fn_8003414C | pending | 60.8% | 60.8% | 212 | 220 |
-| fn_80027674 | pending | 60.8% | 61.2% | 676 | 620 |
+| fn_8003414C | pending | 60.8% | 93.8% | 212 | 212 |
+| fn_80027674 | matched | 60.8% | 100.0% | 676 | 676 |
 | fn_80031CA4 | pending | 61.7% | 62.4% | 656 | 600 |
 | fn_8002E828 | pending | 62.4% | 80.9% | 1144 | 1144 |
 | fn_8002F9FC | pending | 62.8% | 85.1% | 956 | 964 |
@@ -316,6 +317,17 @@ fn_8003403C (184 vs 184, 60.3 unchanged)
 - Builds the four corner Vec of a quad (+-k*x, +-k*y, z) in lbl_80180010 and transforms each by the camera matrix.
 - [S1] Hoisted z load / px,nx,ny,py temps -> 59.9% (reverted); Vec* p local -> 59.9% (reverted); lbl_803CC5F0 used directly -> 60.3% (kept, same as before). Logic is correct.
   next: only scheduling differs. Target issues `lfs k` and `lfs z` before the `lis lbl_80180010@ha` and computes k*x, k*-x, k*-y first; ours places lis first and loads later. Not resolved in 3 tries.
+
+### Check-in 17: fn_8003414C, fn_80027674
+
+fn_80027674 (676 vs 676 bytes; 61.2 -> 100.0)
+- Spawner: finds the live group of type `id` (inlined findGroupAfter). If found, takes `count` nodes from the free list into a stack ParticleGroup (fn_800337CC, requireAll), runs fn_80027300 on it, appends its nodes to the found group's chain and adds the counts. Otherwise takes nodes into a fresh group from lbl_803CBC80, links it with update fn_80026E58, priority 0x80, kind 1, and runs fn_80027300.
+- [S1] Redraft into the spawner skeleton (fn_800337CC / findGroupAfter / linkNewGroup) 61.2 -> 98.8; tail walk needs the `tail != NULL &&` guard -> 100.0 (kept). linkNewGroup gained a `kind` parameter (all other callers pass 0, no score moved). Readability pass: done. Signature note: the definition takes `s32 arg0, s32 arg1` where charge_effects.c passes pointers (origin, pos); left as is, register-identical.
+
+fn_8003414C (212 vs 212; 60.8 -> 93.8)
+- Copies src into viewB, inverts into viewInv, copies that to viewA, zeroes the translation, builds a unit quad (corners +-lbl_803CC650/lbl_803CC5F0) and transforms its four points by viewA.
+- [S1] ParticleGfx gained `Mtx viewInv` at 0x13A8 (and _13D8 pad) so the function uses fields; 60.8 -> 72.8; local `Vec* q = gfx->quad` and `f32* m = &viewA[0][0]` -> 93.8 (kept). Tried Mtx*-typed m, direct first quad store, passing m to the loop call (90.7): no gain.
+  next: residual is register/addressing only. Target materialises `addi r3,r31,0x1378` once and stores the three translation zeros through r3 (offsets 0x2c,0x1c,0xc, reverse order), and the quad stores run off r29 = base+0x1410 with the first store off r31; ours folds every store to r31+offset and uses r30 for q. Suspect the target's matrix-zeroing is a loop-unrolled or inlined helper.
 
 ## Open questions
 
