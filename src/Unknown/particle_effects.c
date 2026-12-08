@@ -1597,25 +1597,23 @@ u8 fn_8002AC68(u8* group, u8* item) {
     u8* tex;
     f32 yOff = lbl_803CC5F4;
     f32 scale = lbl_803CC5F0;
-    f32 hw = *(f32*)(item + 0x38) * scale;
-    f32 hz = *(f32*)(item + 0x3C) * scale;
+    f32 h = *(f32*)(item + 0x3C);
+    f32 w = *(f32*)(item + 0x38);
     s32 alpha;
     s32 k;
-    s32 n;
-    s32 j;
 
-    corners[0].x = -hw;
+    corners[0].x = -w * scale;
     corners[0].y = yOff;
-    corners[0].z = hz;
-    corners[1].x = hw;
+    corners[0].z = h * scale;
+    corners[1].x = w * scale;
     corners[1].y = yOff;
-    corners[1].z = hz;
-    corners[2].x = hw;
+    corners[1].z = h * scale;
+    corners[2].x = w * scale;
     corners[2].y = yOff;
-    corners[2].z = -hz;
-    corners[3].x = -hw;
+    corners[2].z = -h * scale;
+    corners[3].x = -w * scale;
     corners[3].y = yOff;
-    corners[3].z = -hz;
+    corners[3].z = -h * scale;
 
     if (base == NULL) {
         GXSetTevOrder(0, 0, 0, 4);
@@ -1636,18 +1634,13 @@ u8 fn_8002AC68(u8* group, u8* item) {
     GXSetZMode(1, 3, 0);
     GXSetBlendMode(1, 4, 6, 0);
     GXBegin(0x80, 0, 4);
-    k = 0;
-    for (n = 0; n < 2; n++) {
-        for (j = 0; j < 2; j++) {
-            Vec* corner = &corners[n * 2 + j];
-            u16* uv;
+    for (k = 0; k < 4; k++) {
+        u16* uv;
 
-            GXPosition3f32(*(f32*)(item + 0x4) + corner->x, *(f32*)(item + 0x8) + corner->y, *(f32*)(item + 0xC) + corner->z);
-            GXColor1u32(*(u32*)(item + 0x40));
-            uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
-            GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
-            k++;
-        }
+        GXPosition3f32(*(f32*)(item + 0x4) + corners[k].x, *(f32*)(item + 0x8) + corners[k].y, *(f32*)(item + 0xC) + corners[k].z);
+        GXColor1u32(*(u32*)(item + 0x40));
+        uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
+        GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
     }
 
     alpha = item[0x43];
@@ -4108,66 +4101,11 @@ void* fn_800339F0(int arg0, u8 arg1) {
     return NULL;
 }
 
-void* allocParticleEffect(void* func, int arg1, int arg2, int arg3, int arg4, u8 arg5) {
-    u8* group = (u8*)lbl_803CBC80;
-    u8* list = (u8*)lbl_803CBC74;
-    u8* lastTaken = NULL;
-    u8* prev;
-    s32 taken = 0;
-    s32 remaining = arg3;
+void* allocParticleEffect(void* update, int priority, int kind, int count, int requireAll, u8 type) {
+    ParticleGroup* g;
 
-    if (group == NULL) {
-        return NULL;
-    }
-    while (list != NULL && remaining != 0) {
-        lastTaken = list;
-        list = *(u8**)list;
-        taken++;
-        remaining--;
-    }
-    if (arg4 != 0 && remaining != 0) {
-        return NULL;
-    }
-    *(u16*)(group + 0x14) = (*(u16*)(group + 0x14) & 0xF000) | (taken & 0xFFF);
-    if (taken != 0) {
-        *(void**)(group + 0xC) = lbl_803CBC74;
-        lbl_803CBC74 = list;
-        if (lastTaken != NULL) {
-            *(void**)lastTaken = NULL;
-        }
-    } else {
-        *(void**)(group + 0xC) = NULL;
-    }
-
-    lbl_803CBC80 = *(void**)(group + 0x4);
-    *(void**)(group + 0x8) = func;
-    group[0x16] = arg1;
-    group[0x17] = (group[0x17] & ~0x7F) | (arg5 & 0x7F);
-    group[0x17] |= 0x80;
-    group[0x14] = (group[0x14] & ~0xF0) | ((arg2 & 0xF) << 4);
-    *(void**)(group + 0x4) = NULL;
-    *(void**)(group + 0x0) = NULL;
-
-    prev = (u8*)&lbl_803CBC84;
-    while (1) {
-        u8* succ = *(u8**)(prev + 0x4);
-
-        if (succ == NULL || succ[0x16] >= group[0x16]) {
-            break;
-        }
-        prev = succ;
-    }
-    {
-        u8* succ = *(u8**)(prev + 0x4);
-
-        *(void**)(group + 0x4) = succ;
-        if (succ != NULL) {
-            *(void**)succ = group;
-        }
-        *(void**)group = prev;
-        *(void**)(prev + 0x4) = group;
-    }
-    return group;
+    g = fn_800337CC(lbl_803CBC80, count, requireAll);
+    return linkNewGroup(g, update, type, priority, kind);
 }
 
 void fn_80033B58(u8* base, s32 idx, s32 wrapS, s32 wrapT) {

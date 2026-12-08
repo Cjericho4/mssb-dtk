@@ -73,7 +73,7 @@ void pitchingMachinePitching(u8 arg0);
 BOOL fn_80033928(u8 id);
 void fn_80033964(void* effect);
 void* fn_800339F0(int arg0, u8 arg1);
-void* allocParticleEffect(void* func, int arg1, int arg2, int arg3, int arg4, u8 arg5);
+void* allocParticleEffect(void* update, int priority, int kind, int count, int requireAll, u8 type);
 
 void setParticleXform(f32 scaleX, f32 scaleY, f32 rot);
 

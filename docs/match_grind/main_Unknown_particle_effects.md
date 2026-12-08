@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 23: unit 94.12% fuzzy; .text 93.82%, extab 39.66%, extabindex 0. fn_8002AC68 95.6%, allocParticleEffect 98.2%.
 After check-in 22: unit 93.60% fuzzy; .text 93.30%, extab 39.66%, extabindex 0. fn_80032284 93.1%, fn_800330CC 94.3%.
 After check-in 21: unit 93.16% fuzzy; .text 92.86%, extab 39.66%, extabindex 0. fn_80033620 96.7%, fn_80028F48 94.6%.
 After check-in 20: unit 92.26% fuzzy; .text 91.96%, extab 33.62%, extabindex 0. fn_80030470 98.7%, fn_80032064 91.7%.
@@ -54,14 +55,14 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002F9FC | pending | 62.8% | 85.1% | 956 | 964 |
 | fn_8002B400 | pending | 63.5% | 95.5% | 1016 | 1020 |
 | fn_80030D88 | pending | 62.4% | 96.3% | 684 | 680 |
-| fn_8002AC68 | pending | 65.2% | 71.7% | 940 | 848 |
+| fn_8002AC68 | pending | 65.2% | 95.6% | 940 | 940 |
 | fn_80030470 | pending | 62.7% | 98.7% | 688 | 688 |
 | fn_80028F48 | pending | 66.1% | 94.6% | 1556 | 1564 |
 | fn_80032064 | pending | 64.6% | 91.7% | 544 | 556 |
 | fn_80033620 | pending | 67.3% | 96.7% | 372 | 372 |
 | fn_80032284 | pending | 66.9% | 93.1% | 616 | 628 |
 | fn_800330CC | pending | 67.0% | 94.3% | 492 | 500 |
-| allocParticleEffect | pending | 68.4% | 71.7% | 308 | 296 |
+| allocParticleEffect | pending | 68.4% | 98.2% | 308 | 312 |
 | fn_80031F34 | pending | 72.1% | 90.9% | 260 | 260 |
 | setDaisyStarEffectTarget | pending | 70.0% | 76.9% | 124 | 128 |
 | fn_800339F0 | pending | 65.4% | 78.1% | 52 | 60 |
@@ -394,6 +395,18 @@ fn_800330CC (492 vs 500; 71.4 -> 94.3)
   next: the linkNewGroup `mr` copy (r28) and the order of the lbl_803CC6D0/6D4 loads.
 
 Also: added a short comment on the `a &= ~(a >> 31)` clamp in fn_80028F48 (equivalent to `if (a < 0) a = 0`).
+
+### Check-in 23: fn_8002AC68, allocParticleEffect
+
+allocParticleEffect (308 vs 312; 71.7 -> 98.2)
+- Generic group allocator: `fn_800337CC(lbl_803CBC80, count, requireAll)` then `linkNewGroup(g, update, type, priority, kind)`. Parameters renamed from the linkNewGroup stores (header prototype updated: update, priority, kind, count, requireAll, type); callers pass the same positional values.
+- [S1] Two-line redraft 71.7 -> 98.2 (kept). A void variant of linkNewGroup (`linkNewGroupVoid`) to remove the result copy gave 93.0 (reverted).
+  next: only the recurring `mr r10,r12` copy of the linkNewGroup result.
+
+fn_8002AC68 (940 vs 940; 71.7 -> 95.6)
+- Draws one ground-plane quad for a node (corners built from size*0.5 in x/z at y = 0, texture/TEV setup, GX_QUADS, uv from lbl_800F7860) and then steps its size and alpha; returns whether its life reached zero.
+- [S1] Corners computed as `-w * scale` etc.; the vertex loop is a plain 4-iteration `for (k)` (the compiler unrolls it by two as the target does; the nested n/j loops and hand-unrolled variants gave 86.3 / 89.2); 71.7 -> 95.6 (kept). A `h` before `w` declaration order made no difference.
+  next: the target loads lbl_803CC5F4/lbl_803CC5F0 first and computes the corners in a different order, hoists `item[0x4D]` into r29 (we form `lhzx`), and the magic-number pool name differs (tfd vs literal).
 
 ## Open questions
 
