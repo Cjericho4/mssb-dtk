@@ -254,14 +254,12 @@ BOOL maybeTexOrSpriteRelated(u8* group) {
 
             GXBegin(0x80, 0, 4);
             for (k = 0; k < 4; k++) {
-                u16* uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
+                u16* uv;
 
-                GXWGFifo.f32 = *(f32*)(node + 0x4) + quad[k].x;
-                GXWGFifo.f32 = *(f32*)(node + 0x8) + quad[k].y;
-                GXWGFifo.f32 = *(f32*)(node + 0xC) + quad[k].z;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = (f32)uv[0];
-                GXWGFifo.f32 = (f32)uv[1];
+                GXPosition3f32(*(f32*)(node + 0x4) + quad[k].x, *(f32*)(node + 0x8) + quad[k].y, *(f32*)(node + 0xC) + quad[k].z);
+                GXColor1u32(*(u32*)(node + 0x40));
+                uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
+                GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
             }
 
             *(f32*)(node + 0x38) = *(f32*)(node + 0x38) + *(f32*)(node + 0x50);
@@ -304,14 +302,7 @@ BOOL maybeTexOrSpriteRelated(u8* group) {
             *(s16*)(node + 0x48) = 0;
             node = *(u8**)node;
         } while (node != NULL);
-        tail = removedHead;
-        while (tail != NULL && *(u8**)tail != NULL) {
-            tail = *(u8**)tail;
-        }
-        if (tail != NULL) {
-            *(void**)tail = lbl_803CBC74;
-            lbl_803CBC74 = removedHead;
-        }
+        fn_80033794(removedHead);
     }
     return alive == 0;
 }
@@ -485,33 +476,21 @@ BOOL fn_80026E58(u8* group) {
                 node[0x1F] = (s32)((f32)alpha * *(f32*)(group + 0x1C));
                 GXBegin(0x80, 0, 4);
                 size = *(f32*)(node + 0x18);
-                GXWGFifo.f32 = eye.x - size;
-                GXWGFifo.f32 = eye.y - size;
-                GXWGFifo.f32 = eye.z;
-                GXWGFifo.u32 = *(u32*)(node + 0x1C);
-                GXWGFifo.f32 = 0.0f;
-                GXWGFifo.f32 = 0.0f;
+                GXPosition3f32(eye.x - size, eye.y - size, eye.z);
+                GXColor1u32(*(u32*)(node + 0x1C));
+                GXTexCoord2f32(0.0f, 0.0f);
                 size = *(f32*)(node + 0x18);
-                GXWGFifo.f32 = eye.x - size;
-                GXWGFifo.f32 = eye.y + size;
-                GXWGFifo.f32 = eye.z;
-                GXWGFifo.u32 = *(u32*)(node + 0x1C);
-                GXWGFifo.f32 = 0.0f;
-                GXWGFifo.f32 = 1.0f;
+                GXPosition3f32(eye.x - size, eye.y + size, eye.z);
+                GXColor1u32(*(u32*)(node + 0x1C));
+                GXTexCoord2f32(0.0f, 1.0f);
                 size = *(f32*)(node + 0x18);
-                GXWGFifo.f32 = eye.x + size;
-                GXWGFifo.f32 = eye.y + size;
-                GXWGFifo.f32 = eye.z;
-                GXWGFifo.u32 = *(u32*)(node + 0x1C);
-                GXWGFifo.f32 = 1.0f;
-                GXWGFifo.f32 = 1.0f;
+                GXPosition3f32(eye.x + size, eye.y + size, eye.z);
+                GXColor1u32(*(u32*)(node + 0x1C));
+                GXTexCoord2f32(1.0f, 1.0f);
                 size = *(f32*)(node + 0x18);
-                GXWGFifo.f32 = eye.x + size;
-                GXWGFifo.f32 = eye.y - size;
-                GXWGFifo.f32 = eye.z;
-                GXWGFifo.u32 = *(u32*)(node + 0x1C);
-                GXWGFifo.f32 = 1.0f;
-                GXWGFifo.f32 = 0.0f;
+                GXPosition3f32(eye.x + size, eye.y - size, eye.z);
+                GXColor1u32(*(u32*)(node + 0x1C));
+                GXTexCoord2f32(1.0f, 0.0f);
                 *(s16*)(node + 0x20) -= (paused[0x28] == 0);
             } else {
                 dead++;
@@ -822,92 +801,56 @@ BOOL fn_80027968(u8* group) {
             GXBegin(0x98, 0, (u16)((node[0x5B] + 1) * 2));
             if (horizontal) {
                 for (k = 0; k < node[0x5B]; k++) {
-                    GXWGFifo.f32 = dp->x - *dw;
-                    GXWGFifo.f32 = dp->y;
-                    GXWGFifo.f32 = dp->z;
-                    GXWGFifo.u32 = *dc;
-                    GXWGFifo.f32 = 0.0f;
-                    GXWGFifo.f32 = 0.5f;
-                    GXWGFifo.f32 = dp->x + *dw;
-                    GXWGFifo.f32 = dp->y;
-                    GXWGFifo.f32 = dp->z;
-                    GXWGFifo.u32 = *dc;
-                    GXWGFifo.f32 = 1.0f;
-                    GXWGFifo.f32 = 0.5f;
+                    GXPosition3f32(dp->x - *dw, dp->y, dp->z);
+                    GXColor1u32(*dc);
+                    GXTexCoord2f32(0.0f, 0.5f);
+                    GXPosition3f32(dp->x + *dw, dp->y, dp->z);
+                    GXColor1u32(*dc);
+                    GXTexCoord2f32(1.0f, 0.5f);
                     dp++;
                     dw++;
                     dc++;
                 }
-                GXWGFifo.f32 = eye.x - hw;
-                GXWGFifo.f32 = eye.y;
-                GXWGFifo.f32 = eye.z;
-                GXWGFifo.u32 = *(u32*)(node + 0x3C);
-                GXWGFifo.f32 = 0.0f;
-                GXWGFifo.f32 = 0.5f;
-                GXWGFifo.f32 = eye.x + hw;
-                GXWGFifo.f32 = eye.y;
-                GXWGFifo.f32 = eye.z;
-                GXWGFifo.u32 = *(u32*)(node + 0x3C);
-                GXWGFifo.f32 = 1.0f;
-                GXWGFifo.f32 = 0.5f;
+                GXPosition3f32(eye.x - hw, eye.y, eye.z);
+                GXColor1u32(*(u32*)(node + 0x3C));
+                GXTexCoord2f32(0.0f, 0.5f);
+                GXPosition3f32(eye.x + hw, eye.y, eye.z);
+                GXColor1u32(*(u32*)(node + 0x3C));
+                GXTexCoord2f32(1.0f, 0.5f);
             } else {
                 for (k = 0; k < node[0x5B]; k++) {
-                    GXWGFifo.f32 = dp->x;
-                    GXWGFifo.f32 = dp->y - *dw;
-                    GXWGFifo.f32 = dp->z;
-                    GXWGFifo.u32 = *dc;
-                    GXWGFifo.f32 = 0.0f;
-                    GXWGFifo.f32 = 0.5f;
-                    GXWGFifo.f32 = dp->x;
-                    GXWGFifo.f32 = dp->y + *dw;
-                    GXWGFifo.f32 = dp->z;
-                    GXWGFifo.u32 = *dc;
-                    GXWGFifo.f32 = 1.0f;
-                    GXWGFifo.f32 = 0.5f;
+                    GXPosition3f32(dp->x, dp->y - *dw, dp->z);
+                    GXColor1u32(*dc);
+                    GXTexCoord2f32(0.0f, 0.5f);
+                    GXPosition3f32(dp->x, dp->y + *dw, dp->z);
+                    GXColor1u32(*dc);
+                    GXTexCoord2f32(1.0f, 0.5f);
                     dp++;
                     dw++;
                     dc++;
                 }
-                GXWGFifo.f32 = eye.x;
-                GXWGFifo.f32 = eye.y - hw;
-                GXWGFifo.f32 = eye.z;
-                GXWGFifo.u32 = *(u32*)(node + 0x3C);
-                GXWGFifo.f32 = 0.0f;
-                GXWGFifo.f32 = 0.5f;
-                GXWGFifo.f32 = eye.x;
-                GXWGFifo.f32 = eye.y + hw;
-                GXWGFifo.f32 = eye.z;
-                GXWGFifo.u32 = *(u32*)(node + 0x3C);
-                GXWGFifo.f32 = 1.0f;
-                GXWGFifo.f32 = 0.5f;
+                GXPosition3f32(eye.x, eye.y - hw, eye.z);
+                GXColor1u32(*(u32*)(node + 0x3C));
+                GXTexCoord2f32(0.0f, 0.5f);
+                GXPosition3f32(eye.x, eye.y + hw, eye.z);
+                GXColor1u32(*(u32*)(node + 0x3C));
+                GXTexCoord2f32(1.0f, 0.5f);
             }
 
             half = (f32)*(s16*)(node + 0x52) / 100.0f * 0.5f;
             GXBegin(0x80, 0, 4);
-            GXWGFifo.f32 = eye.x - half;
-            GXWGFifo.f32 = eye.y - half;
-            GXWGFifo.f32 = eye.z;
-            GXWGFifo.u32 = *(u32*)(node + 0x3C);
-            GXWGFifo.f32 = 0.0f;
-            GXWGFifo.f32 = 0.0f;
-            GXWGFifo.f32 = eye.x - half;
-            GXWGFifo.f32 = eye.y + half;
-            GXWGFifo.f32 = eye.z;
-            GXWGFifo.u32 = *(u32*)(node + 0x3C);
-            GXWGFifo.f32 = 0.0f;
-            GXWGFifo.f32 = 1.0f;
-            GXWGFifo.f32 = eye.x + half;
-            GXWGFifo.f32 = eye.y + half;
-            GXWGFifo.f32 = eye.z;
-            GXWGFifo.u32 = *(u32*)(node + 0x3C);
-            GXWGFifo.f32 = 1.0f;
-            GXWGFifo.f32 = 1.0f;
-            GXWGFifo.f32 = eye.x + half;
-            GXWGFifo.f32 = eye.y - half;
-            GXWGFifo.f32 = eye.z;
-            GXWGFifo.u32 = *(u32*)(node + 0x3C);
-            GXWGFifo.f32 = 1.0f;
-            GXWGFifo.f32 = 0.0f;
+            GXPosition3f32(eye.x - half, eye.y - half, eye.z);
+            GXColor1u32(*(u32*)(node + 0x3C));
+            GXTexCoord2f32(0.0f, 0.0f);
+            GXPosition3f32(eye.x - half, eye.y + half, eye.z);
+            GXColor1u32(*(u32*)(node + 0x3C));
+            GXTexCoord2f32(0.0f, 1.0f);
+            GXPosition3f32(eye.x + half, eye.y + half, eye.z);
+            GXColor1u32(*(u32*)(node + 0x3C));
+            GXTexCoord2f32(1.0f, 1.0f);
+            GXPosition3f32(eye.x + half, eye.y - half, eye.z);
+            GXColor1u32(*(u32*)(node + 0x3C));
+            GXTexCoord2f32(1.0f, 0.0f);
 
             if (step != 0 && i % group[0x4E] == group[0x4F] && lbl_80366158[0x28] == 0) {
                 ParticleGroup* sub;
@@ -1329,14 +1272,7 @@ BOOL fn_80028F48(u8* group) {
         node = *link;
     }
 
-    if (removedHead != NULL) {
-        u8* tail = removedHead;
-        while (*(u8**)tail != NULL) {
-            tail = *(u8**)tail;
-        }
-        *(void**)tail = lbl_803CBC74;
-        lbl_803CBC74 = removedHead;
-    }
+    fn_80033794(removedHead);
 
     GXLoadPosMtxImm(lbl_8017FFE0, 0);
     return alive == 0;
@@ -1528,30 +1464,18 @@ BOOL fn_80029CC8(u8* group) {
                 PSVECSubtract(&c1, &proj, &c2);
                 PSVECSubtract(&c0, &proj, &c3);
                 GXBegin(0x80, 0, 4);
-                GXWGFifo.f32 = c0.x;
-                GXWGFifo.f32 = c0.y;
-                GXWGFifo.f32 = c0.z;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = 0.0f;
-                GXWGFifo.f32 = 1.0f;
-                GXWGFifo.f32 = c1.x;
-                GXWGFifo.f32 = c1.y;
-                GXWGFifo.f32 = c1.z;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = 0.0f;
-                GXWGFifo.f32 = 0.0f;
-                GXWGFifo.f32 = c2.x;
-                GXWGFifo.f32 = c2.y;
-                GXWGFifo.f32 = c2.z;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = 1.0f;
-                GXWGFifo.f32 = 0.0f;
-                GXWGFifo.f32 = c3.x;
-                GXWGFifo.f32 = c3.y;
-                GXWGFifo.f32 = c3.z;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = 1.0f;
-                GXWGFifo.f32 = 1.0f;
+                GXPosition3f32(c0.x, c0.y, c0.z);
+                GXColor1u32(*(u32*)(node + 0x40));
+                GXTexCoord2f32(0.0f, 1.0f);
+                GXPosition3f32(c1.x, c1.y, c1.z);
+                GXColor1u32(*(u32*)(node + 0x40));
+                GXTexCoord2f32(0.0f, 0.0f);
+                GXPosition3f32(c2.x, c2.y, c2.z);
+                GXColor1u32(*(u32*)(node + 0x40));
+                GXTexCoord2f32(1.0f, 0.0f);
+                GXPosition3f32(c3.x, c3.y, c3.z);
+                GXColor1u32(*(u32*)(node + 0x40));
+                GXTexCoord2f32(1.0f, 1.0f);
             }
             *(s16*)(node + 0x4A) -= 1;
         } else {
@@ -1799,14 +1723,12 @@ u8 fn_8002AC68(u8* group, u8* item) {
     for (n = 0; n < 2; n++) {
         for (j = 0; j < 2; j++) {
             Vec* corner = &corners[n * 2 + j];
-            u16* uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
+            u16* uv;
 
-            GXWGFifo.f32 = *(f32*)(item + 0x4) + corner->x;
-            GXWGFifo.f32 = *(f32*)(item + 0x8) + corner->y;
-            GXWGFifo.f32 = *(f32*)(item + 0xC) + corner->z;
-            GXWGFifo.u32 = *(u32*)(item + 0x40);
-            GXWGFifo.f32 = (f32)uv[0];
-            GXWGFifo.f32 = (f32)uv[1];
+            GXPosition3f32(*(f32*)(item + 0x4) + corner->x, *(f32*)(item + 0x8) + corner->y, *(f32*)(item + 0xC) + corner->z);
+            GXColor1u32(*(u32*)(item + 0x40));
+            uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
+            GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
             k++;
         }
     }
@@ -1880,14 +1802,7 @@ BOOL fn_8002B014(u8* group) {
                 *(s16*)(node + 0x48) = 0;
                 node = *(u8**)node;
             } while (node != NULL);
-            tail = removedHead;
-            while (tail != NULL && *(u8**)tail != NULL) {
-                tail = *(u8**)tail;
-            }
-            if (tail != NULL) {
-                *(void**)tail = lbl_803CBC74;
-                lbl_803CBC74 = removedHead;
-            }
+            fn_80033794(removedHead);
         }
     }
 
@@ -1930,14 +1845,7 @@ BOOL fn_8002B014(u8* group) {
                 *(s16*)(node + 0x48) = 0;
                 node = *(u8**)node;
             } while (node != NULL);
-            tail = removedHead;
-            while (tail != NULL && *(u8**)tail != NULL) {
-                tail = *(u8**)tail;
-            }
-            if (tail != NULL) {
-                *(void**)tail = lbl_803CBC74;
-                lbl_803CBC74 = removedHead;
-            }
+            fn_80033794(removedHead);
         }
     }
     return alive == 0;
@@ -2288,34 +2196,22 @@ BOOL fn_8002C56C(u8* group) {
         PSMTXMultVec(lbl_8017FFE0, &v2, &v2);
 
         GXBegin(0x80, 0, 4);
-        GXWGFifo.f32 = v2.x - *(f32*)(node + 0x1C);
-        GXWGFifo.f32 = v2.y - *(f32*)(node + 0x20);
-        GXWGFifo.f32 = v2.z;
-        GXWGFifo.u32 = *(u32*)(node + 0x30);
+        GXPosition3f32(v2.x - *(f32*)(node + 0x1C), v2.y - *(f32*)(node + 0x20), v2.z);
+        GXColor1u32(*(u32*)(node + 0x30));
         uv = &uvs[(*(u16*)(node + 0x38) & 0xF)];
-        GXWGFifo.f32 = uv->u;
-        GXWGFifo.f32 = uv->v;
-        GXWGFifo.f32 = v2.x + *(f32*)(node + 0x20);
-        GXWGFifo.f32 = v2.y - *(f32*)(node + 0x1C);
-        GXWGFifo.f32 = v2.z;
-        GXWGFifo.u32 = *(u32*)(node + 0x30);
+        GXTexCoord2f32(uv->u, uv->v);
+        GXPosition3f32(v2.x + *(f32*)(node + 0x20), v2.y - *(f32*)(node + 0x1C), v2.z);
+        GXColor1u32(*(u32*)(node + 0x30));
         uv = &uvs[((*(u16*)(node + 0x38) >> 4) & 0xF)];
-        GXWGFifo.f32 = uv->u;
-        GXWGFifo.f32 = uv->v;
-        GXWGFifo.f32 = v2.x + *(f32*)(node + 0x1C);
-        GXWGFifo.f32 = v2.y + *(f32*)(node + 0x20);
-        GXWGFifo.f32 = v2.z;
-        GXWGFifo.u32 = *(u32*)(node + 0x30);
+        GXTexCoord2f32(uv->u, uv->v);
+        GXPosition3f32(v2.x + *(f32*)(node + 0x1C), v2.y + *(f32*)(node + 0x20), v2.z);
+        GXColor1u32(*(u32*)(node + 0x30));
         uv = &uvs[((*(u16*)(node + 0x38) >> 8) & 0xF)];
-        GXWGFifo.f32 = uv->u;
-        GXWGFifo.f32 = uv->v;
-        GXWGFifo.f32 = v2.x - *(f32*)(node + 0x20);
-        GXWGFifo.f32 = v2.y + *(f32*)(node + 0x1C);
-        GXWGFifo.f32 = v2.z;
-        GXWGFifo.u32 = *(u32*)(node + 0x30);
+        GXTexCoord2f32(uv->u, uv->v);
+        GXPosition3f32(v2.x - *(f32*)(node + 0x20), v2.y + *(f32*)(node + 0x1C), v2.z);
+        GXColor1u32(*(u32*)(node + 0x30));
         uv = &uvs[((*(u16*)(node + 0x38) >> 12) & 0xF)];
-        GXWGFifo.f32 = uv->u;
-        GXWGFifo.f32 = uv->v;
+        GXTexCoord2f32(uv->u, uv->v);
     } while ((node = *(u8**)node) != NULL);
 
     GXLoadPosMtxImm(lbl_8017FFE0, 0);
@@ -2503,34 +2399,22 @@ BOOL fn_8002D82C(u8* group) {
         }
         PSMTXMultVec(lbl_8017FFE0, (Vec*)(node + 0x4), &eye);
         GXBegin(0x80, 0, 4);
-        GXWGFifo.f32 = eye.x - *(f32*)(node + 0x38);
-        GXWGFifo.f32 = eye.y - *(f32*)(node + 0x3C);
-        GXWGFifo.f32 = eye.z;
-        GXWGFifo.u32 = *(u32*)(node + 0x40);
+        GXPosition3f32(eye.x - *(f32*)(node + 0x38), eye.y - *(f32*)(node + 0x3C), eye.z);
+        GXColor1u32(*(u32*)(node + 0x40));
         uv = &uvs[node[0x4F] & 3];
-        GXWGFifo.f32 = uv->u;
-        GXWGFifo.f32 = uv->v;
-        GXWGFifo.f32 = eye.x + *(f32*)(node + 0x3C);
-        GXWGFifo.f32 = eye.y - *(f32*)(node + 0x38);
-        GXWGFifo.f32 = eye.z;
-        GXWGFifo.u32 = *(u32*)(node + 0x40);
+        GXTexCoord2f32(uv->u, uv->v);
+        GXPosition3f32(eye.x + *(f32*)(node + 0x3C), eye.y - *(f32*)(node + 0x38), eye.z);
+        GXColor1u32(*(u32*)(node + 0x40));
         uv = &uvs[(node[0x4F] >> 2) & 3];
-        GXWGFifo.f32 = uv->u;
-        GXWGFifo.f32 = uv->v;
-        GXWGFifo.f32 = eye.x + *(f32*)(node + 0x38);
-        GXWGFifo.f32 = eye.y + *(f32*)(node + 0x3C);
-        GXWGFifo.f32 = eye.z;
-        GXWGFifo.u32 = *(u32*)(node + 0x40);
+        GXTexCoord2f32(uv->u, uv->v);
+        GXPosition3f32(eye.x + *(f32*)(node + 0x38), eye.y + *(f32*)(node + 0x3C), eye.z);
+        GXColor1u32(*(u32*)(node + 0x40));
         uv = &uvs[(node[0x4F] >> 4) & 3];
-        GXWGFifo.f32 = uv->u;
-        GXWGFifo.f32 = uv->v;
-        GXWGFifo.f32 = eye.x - *(f32*)(node + 0x3C);
-        GXWGFifo.f32 = eye.y + *(f32*)(node + 0x38);
-        GXWGFifo.f32 = eye.z;
-        GXWGFifo.u32 = *(u32*)(node + 0x40);
+        GXTexCoord2f32(uv->u, uv->v);
+        GXPosition3f32(eye.x - *(f32*)(node + 0x3C), eye.y + *(f32*)(node + 0x38), eye.z);
+        GXColor1u32(*(u32*)(node + 0x40));
         uv = &uvs[(node[0x4F] >> 6) & 3];
-        GXWGFifo.f32 = uv->u;
-        GXWGFifo.f32 = uv->v;
+        GXTexCoord2f32(uv->u, uv->v);
         if (paused[0x28] != 0) {
             continue;
         }
@@ -2722,14 +2606,12 @@ BOOL fn_8002E3DC(u8* group) {
         for (n = 0; n < 2; n++) {
             for (j = 0; j < 2; j++) {
                 Vec* corner = &lbl_80180010[n * 2 + j];
-                u16* uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
+                u16* uv;
 
-                GXWGFifo.f32 = *(f32*)(node + 0x4) + corner->x;
-                GXWGFifo.f32 = *(f32*)(node + 0x8) + corner->y;
-                GXWGFifo.f32 = *(f32*)(node + 0xC) + corner->z;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = (f32)uv[0];
-                GXWGFifo.f32 = (f32)uv[1];
+                GXPosition3f32(*(f32*)(node + 0x4) + corner->x, *(f32*)(node + 0x8) + corner->y, *(f32*)(node + 0xC) + corner->z);
+                GXColor1u32(*(u32*)(node + 0x40));
+                uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
+                GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
                 k++;
             }
         }
@@ -2818,14 +2700,12 @@ BOOL fn_8002E828(u8* group) {
         for (n = 0; n < 2; n++) {
             for (j = 0; j < 2; j++) {
                 Vec* corner = &lbl_80180010[n * 2 + j];
-                u16* uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
+                u16* uv;
 
-                GXWGFifo.f32 = *(f32*)(node + 0x4) + corner->x;
-                GXWGFifo.f32 = *(f32*)(node + 0x8) + corner->y;
-                GXWGFifo.f32 = *(f32*)(node + 0xC) + corner->z;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = (f32)uv[0];
-                GXWGFifo.f32 = (f32)uv[1];
+                GXPosition3f32(*(f32*)(node + 0x4) + corner->x, *(f32*)(node + 0x8) + corner->y, *(f32*)(node + 0xC) + corner->z);
+                GXColor1u32(*(u32*)(node + 0x40));
+                uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
+                GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
                 k++;
             }
         }
@@ -2899,12 +2779,9 @@ BOOL fn_8002ECA0(u8* group) {
                 u16* uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
                 f32 sx = (j & 1) ? 1.0f : -1.0f;
                 f32 sy = (j & 2) ? 1.0f : -1.0f;
-                GXWGFifo.f32 = *(f32*)(node + 0x4) + sx * dir.x;
-                GXWGFifo.f32 = *(f32*)(node + 0x8) + sy * dir.y;
-                GXWGFifo.f32 = *(f32*)(node + 0xC) + dir.z;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = (f32)uv[0];
-                GXWGFifo.f32 = (f32)uv[1];
+                GXPosition3f32(*(f32*)(node + 0x4) + sx * dir.x, *(f32*)(node + 0x8) + sy * dir.y, *(f32*)(node + 0xC) + dir.z);
+                GXColor1u32(*(u32*)(node + 0x40));
+                GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
                 k++;
             }
         }
@@ -2927,14 +2804,7 @@ BOOL fn_8002ECA0(u8* group) {
         node = *link;
     }
 
-    if (removedHead != NULL) {
-        u8* tail = removedHead;
-        while (*(u8**)tail != NULL) {
-            tail = *(u8**)tail;
-        }
-        *(void**)tail = lbl_803CBC74;
-        lbl_803CBC74 = removedHead;
-    }
+    fn_80033794(removedHead);
     return alive == 0;
 }
 
@@ -3135,14 +3005,12 @@ BOOL fn_8002F9FC(u8* group) {
         for (n = 0; n < 2; n++) {
             for (j = 0; j < 2; j++) {
                 Vec* corner = &lbl_80180010[n * 2 + j];
-                u16* uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
+                u16* uv;
 
-                GXWGFifo.f32 = *(f32*)(node + 0x4) + corner->x;
-                GXWGFifo.f32 = *(f32*)(node + 0x8) + corner->y;
-                GXWGFifo.f32 = *(f32*)(node + 0xC) + corner->z;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = (f32)uv[0];
-                GXWGFifo.f32 = (f32)uv[1];
+                GXPosition3f32(*(f32*)(node + 0x4) + corner->x, *(f32*)(node + 0x8) + corner->y, *(f32*)(node + 0xC) + corner->z);
+                GXColor1u32(*(u32*)(node + 0x40));
+                uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
+                GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
                 k++;
             }
         }
@@ -3720,14 +3588,12 @@ BOOL fn_80031034(u8* group) {
 
         GXBegin(0x80, 0, 4);
         for (k = 0; k < 4; k++) {
-            u16* uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
+            u16* uv;
 
-            GXWGFifo.f32 = *(f32*)(node + 0x4) + quad[k].x;
-            GXWGFifo.f32 = *(f32*)(node + 0x8) + quad[k].y;
-            GXWGFifo.f32 = *(f32*)(node + 0xC) + quad[k].z;
-            GXWGFifo.u32 = *(u32*)(node + 0x40);
-            GXWGFifo.f32 = (f32)uv[0];
-            GXWGFifo.f32 = (f32)uv[1];
+            GXPosition3f32(*(f32*)(node + 0x4) + quad[k].x, *(f32*)(node + 0x8) + quad[k].y, *(f32*)(node + 0xC) + quad[k].z);
+            GXColor1u32(*(u32*)(node + 0x40));
+            uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
+            GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
         }
 
         if (alpha < 0) {
@@ -3760,14 +3626,7 @@ BOOL fn_80031034(u8* group) {
     } while ((node = *link) != NULL);
 
     if (removedHead != NULL) {
-        tail = removedHead;
-        while (tail != NULL && *(u8**)tail != NULL) {
-            tail = *(u8**)tail;
-        }
-        if (tail != NULL) {
-            *(void**)tail = lbl_803CBC74;
-            lbl_803CBC74 = removedHead;
-        }
+        fn_80033794(removedHead);
     }
     return alive == 0;
 }
@@ -4345,14 +4204,12 @@ BOOL fn_800328E0(u8* group) {
             }
             GXBegin(0x80, 0, 4);
             for (i = 0; i < 4; i++) {
-                u16* uv = (u16*)(lbl_800F7860 + (node[0x4E] + i) * 4);
+                u16* uv;
 
-                GXWGFifo.f32 = *(f32*)(node + 0x4) + quad[i].x;
-                GXWGFifo.f32 = *(f32*)(node + 0x8) + quad[i].y;
-                GXWGFifo.f32 = *(f32*)(node + 0xC) + quad[i].z;
-                GXWGFifo.u32 = *(u32*)(node + 0x40);
-                GXWGFifo.f32 = (f32)uv[0];
-                GXWGFifo.f32 = (f32)uv[1];
+                GXPosition3f32(*(f32*)(node + 0x4) + quad[i].x, *(f32*)(node + 0x8) + quad[i].y, *(f32*)(node + 0xC) + quad[i].z);
+                GXColor1u32(*(u32*)(node + 0x40));
+                uv = (u16*)(lbl_800F7860 + (node[0x4E] + i) * 4);
+                GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
             }
             alive++;
             continue;

@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 15: unit 88.60% fuzzy; .text 88.60%, .rodata 84.19%, .sdata2 46.9%, extab 29.96%, extabindex 0. (Check-in 15 rows in the table use the report's fuzzy values.)
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
@@ -12,43 +13,43 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002FDB8 | pending | 10.7% | 99.7% | 1720 | 1720 |
 | fn_80028628 | pending | 14.5% | 95.5% | 2336 | 2328 |
 | spawnDaisyStarEffect | pending | 15.1% | 83.6% | 2528 | 2532 |
-| fn_80031034 | pending | 16.8% | 84.9% | 1936 | 1928 |
-| fn_80027968 | pending | 22.0% | 91.1% | 3012 | 3052 |
-| fn_8002C56C | pending | 22.3% | 92.7% | 2148 | 2148 |
+| fn_80031034 | pending | 16.8% | 96.8% | 1936 | 1928 |
+| fn_80027968 | pending | 22.0% | 94.1% | 3012 | 3052 |
+| fn_8002C56C | pending | 22.3% | 97.8% | 2148 | 2148 |
 | fn_8002F5F4 | pending | 21.0% | 99.1% | 1032 | 1036 |
 | fn_8002BC84 | pending | 23.9% | 99.5% | 1612 | 1612 |
-| fn_800328E0 | pending | 24.3% | 77.0% | 2028 | 2032 |
+| fn_800328E0 | pending | 24.3% | 88.9% | 2028 | 2032 |
 | fn_80026E58 | pending | 25.2% | 93.5% | 1192 | 1192 |
-| maybeTexOrSpriteRelated | pending | 28.6% | 77.2% | 1436 | 1436 |
+| maybeTexOrSpriteRelated | pending | 28.6% | 93.4% | 1436 | 1436 |
 | spawnPeachStarEffect | pending | 28.8% | 95.6% | 1784 | 1792 |
 | fn_8002B014 | pending | 29.6% | 91.8% | 1004 | 988 |
 | fn_8002A1CC | pending | 29.8% | 96.7% | 1680 | 1684 |
 | fn_80027300 | pending | 34.5% | 97.4% | 884 | 884 |
-| fn_8002D82C | pending | 34.9% | 89.5% | 1084 | 1084 |
+| fn_8002D82C | pending | 34.9% | 99.2% | 1084 | 1084 |
 | fn_800297F0 | pending | 39.6% | 88.0% | 1240 | 1240 |
 | fn_80030720 | pending | 40.5% | 99.6% | 1640 | 1640 |
 | fn_8002F258 | pending | 37.0% | 99.9% | 924 | 924 |
 | fn_80029CC8 | pending | 42.9% | 90.2% | 1284 | 1280 |
 | fn_8002A85C | pending | 48.4% | 90.1% | 1036 | 1052 |
 | fn_800332B8 | pending | 49.1% | 96.6% | 772 | 764 |
-| fn_8002ECA0 | pending | 49.4% | 49.4% | 1292 | 968 |
+| fn_8002ECA0 | pending | 49.4% | 50.1% | 1292 | 968 |
 | fn_8002B7F8 | pending | 48.8% | 97.6% | 1164 | 1172 |
 | fn_800324EC | pending | 51.9% | 85.2% | 1012 | 964 |
 | fn_80033794 | matched | 56.8% | 100.0% | 56 | 56 |
 | fn_80033CC8 | pending | 57.2% | 97.3% | 668 | 672 |
 | pitchingMachinePitching | pending | 54.2% | 58.7% | 204 | 168 |
-| fn_8002E3DC | pending | 59.0% | 59.0% | 1100 | 1100 |
+| fn_8002E3DC | pending | 59.0% | 78.1% | 1100 | 1100 |
 | fn_8003403C | pending | 60.3% | 60.3% | 184 | 184 |
 | fn_8003414C | pending | 60.8% | 60.8% | 212 | 220 |
 | fn_80027674 | pending | 60.8% | 61.2% | 676 | 620 |
 | fn_80031CA4 | pending | 61.7% | 62.4% | 656 | 600 |
-| fn_8002E828 | pending | 62.4% | 62.4% | 1144 | 1144 |
-| fn_8002F9FC | pending | 62.8% | 65.6% | 956 | 964 |
+| fn_8002E828 | pending | 62.4% | 80.9% | 1144 | 1144 |
+| fn_8002F9FC | pending | 62.8% | 85.1% | 956 | 964 |
 | fn_8002B400 | pending | 63.5% | 63.5% | 1016 | 944 |
 | fn_80030D88 | pending | 62.4% | 64.7% | 684 | 628 |
-| fn_8002AC68 | pending | 65.2% | 65.5% | 940 | 848 |
+| fn_8002AC68 | pending | 65.2% | 71.7% | 940 | 848 |
 | fn_80030470 | pending | 62.7% | 65.9% | 688 | 636 |
-| fn_80028F48 | pending | 66.1% | 66.1% | 1556 | 1368 |
+| fn_80028F48 | pending | 66.1% | 67.5% | 1556 | 1368 |
 | fn_80032064 | pending | 64.6% | 66.6% | 544 | 520 |
 | fn_80033620 | pending | 67.3% | 67.3% | 372 | 316 |
 | fn_80032284 | pending | 66.9% | 69.0% | 616 | 620 |
@@ -296,11 +297,19 @@ fn_80033CC8 (draw one textured quad node; callers in ball_fielder_collision.c an
   next: lhz 0x20 texture-index form, registers.
   fn_8002A85C: same GX helper change in its vertex loop: 70.8% -> 90.1%.
 
+### Check-in 15: GX FIFO helpers and fn_80033794 calls (batch)
+
+  [S1] Raw GXWGFifo.f32/u32 vertex stores replaced with GXPosition3f32 / GXColor1u32 / GXTexCoord2f32, uv lookup after the colour write; each change kept only where the function's score did not drop. Report fuzzy, before -> after:
+  fn_8002D82C 89.6 -> 99.2, fn_80031034 85.4 -> 96.8, maybeTexOrSpriteRelated 77.6 -> 93.4, fn_8002C56C 93.0 -> 97.8, fn_800328E0 77.9 -> 88.9, fn_8002F9FC 66.6 -> 85.1, fn_8002E828 63.5 -> 80.9, fn_8002E3DC 60.0 -> 78.1, fn_8002AC68 65.5 -> 71.7, fn_80027968 91.6 -> 94.1.
+  [S1] Hand-expanded free-list appends replaced with fn_80033794(removedHead): fn_80028F48 66.3 -> 67.5, fn_8002ECA0 49.5 -> 50.1.
+  Unit 85.89% -> 88.60%; no function dropped, no other unit changed.
+  next: pitchingMachinePitching, fn_8003403C, then fn_8003414C, fn_80027674; about 24 raw GXWGFifo lines remain to convert.
+
 ## Open questions
 
 - Particle group type ids (0xF spark, 0xC, 5, ...) and priorities look enum-shaped; no enum exists.
 - ParticleNode field names beyond pos/vel/acc/size/color are guesses from use; _28.._34 unknown.
-- GX FIFO HELPER LEAD (high value): every draw/update function here still writes vertices with raw GXWGFifo.f32/u32 stores. The target batches the position adds before the stores, which is what GXPosition3f32(x, y, z) / GXColor1u32 / GXTexCoord2f32 (Dolphin/GX/GXFifo.h) produce. Converting fn_80033CC8 went 65% -> 97%, fn_8002A85C 71% -> 90%. Apply to fn_80031034, maybeTexOrSpriteRelated, fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0, fn_80029CC8, fn_8002F9FC etc.
+- GX FIFO HELPER LEAD (APPLIED in check-in 15 to twelve functions; about 24 raw GXWGFifo lines remain): every draw/update function here still writes vertices with raw GXWGFifo.f32/u32 stores. The target batches the position adds before the stores, which is what GXPosition3f32(x, y, z) / GXColor1u32 / GXTexCoord2f32 (Dolphin/GX/GXFifo.h) produce. Converting fn_80033CC8 went 65% -> 97%, fn_8002A85C 71% -> 90%. Apply to fn_80031034, maybeTexOrSpriteRelated, fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0, fn_80029CC8, fn_8002F9FC etc.
 - TEXTURE-INDEX LEAD (for the Opus pass): in fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0 and maybeTexOrSpriteRelated the target does slwi r0,idx,5; add r3,base,r0; lhz r0,0x20(r3) while we emit slwi; addi r0,r3,0x20; lhzx r0,base,r0 (same count, different form). Tried ((u8*)(base + idx*0x20)) + 0x20 and an s32 idx local; no effect. Candidate: an explicit struct/array view of the texture directory (e.g. entries of 0x20 bytes with the index field at +0x20 of the previous entry) so the 0x20 becomes a field offset. One fix there would lift every function using the setup.
 - linkNewGroup result is copied to a new register in fn_80026998 / fn_80028628 / spawnDaisyStarEffect (not in fn_8002955C/fn_8002C2D0): a lead for a different helper shape or manual expansion.
 - Whole file must be reordered to reverse address order once most functions match (deferred inlining).
