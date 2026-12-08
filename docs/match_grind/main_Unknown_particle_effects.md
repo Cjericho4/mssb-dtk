@@ -3,7 +3,7 @@
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
-After check-in 3: unit 57.27% fuzzy (check-in 1 46.39%, check-in 2 52.16%); .text 46.09%, .sdata2 37.5%, extab 58.6%, extabindex 0.
+After check-in 4: unit 63.34% fuzzy (check-ins 1-3: 46.39%, 52.16%, 57.27%); .text 46.09%, .sdata2 37.5%, extab 58.6%, extabindex 0.
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
@@ -13,8 +13,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80028628 | pending | 14.5% | 95.5% | 2336 | 2328 |
 | spawnDaisyStarEffect | pending | 15.1% | 83.6% | 2528 | 2532 |
 | fn_80031034 | pending | 16.8% | 84.9% | 1936 | 1928 |
-| fn_80027968 | pending | 22.0% | 22.0% | 3012 | 860 |
-| fn_8002C56C | pending | 22.3% | 22.3% | 2148 | 1092 |
+| fn_80027968 | pending | 22.0% | 91.1% | 3012 | 3052 |
+| fn_8002C56C | pending | 22.3% | 92.7% | 2148 | 2148 |
 | fn_8002F5F4 | pending | 21.0% | 23.2% | 1032 | 560 |
 | fn_8002BC84 | pending | 23.9% | 23.9% | 1612 | 520 |
 | fn_800328E0 | pending | 24.3% | 24.3% | 2028 | 1380 |
@@ -159,13 +159,27 @@ fn_80031034 (draw/update for group type 5-style quad particles with sorting)
   [S1] redraft: sort block written out inline (view matrix at lbl_8017EC00+0x13E0, NOT a call to fn_80031F34: the target addresses the matrix off the lbl_8017EC00 base while fn_80031F34 uses lbl_8017FFE0) -> 65%
   [S1] ParticleGfx overlay struct (viewA 0x1378, viewB 0x13E0, quad[4] 0x1410), field reads instead of w/h/s locals (lets MWCC fuse the *0.5 into fmadds), /2.0f instead of *0.5f (constant second), if (i >= count) {OSReport; break;} -> 82%
   [S1] init alive/blend/removed* at their asm positions, while (--count != 0) in the relink loop, node[0x4F] != 0 compare -> 84.9%, 1928 vs 1936
-  [S1] tried: nested n<2,j<2 vertex loop (target runs mtctr 2) -> 84.0% and +12 bytes (reverted); count bitfield decrement ((ParticleGroup*)group)->count -= 1 kept? see source
+  [S1] tried: nested n<2,j<2 vertex loop (target runs mtctr 2) -> 84.0% and +12 bytes (reverted); kept the bitfield decrement ((ParticleGroup*)group)->count -= 1
   next: register numbering (group r27 vs r29), then vertex emission scheduling. Quad corners: type 0 (node[0x44]==0) is an axis aligned quad shifted by off (max(w,h)*s/2 negated times node[0x34]); other types rotate the quad by the direction (w/2+h/2, h/2-w/2) normalised and scaled by node[0x34]. alpha = node[0x30]*life fraction.
   Note: the sort inline and this function's PSVECNormalize/Scale use of the same helper suggests the original macro-expanded sorting in each draw function.
+
+fn_80027968 (update/draw for fireworks groups, type 4)
+  baseline: 22.0% (draft 860 bytes vs 3012)
+  [S1] redraft: step counter at group[0x4D]/[0x4C]/[0x4E]/[0x4F] (only the animation advance is guarded by group+0x48 != 0), identity matrix from rodata, GX state, texture setup nested inside if (base != NULL) with the redundant inner null test the target has, then per node (life s16@0x50 > 0): scale+add velocity unless paused (lbl_80366158[0x28]), view-space eye = viewB * pos - viewB translation, trail points gathered from the 4 head slots (node+8, 12 bytes each, ring index node[0x58]) and from chained sub-nodes (7 slots each, ring node[0x59]), widths/colors/pts staged in the ParticleGfx buffers (0x0, 0x48, 0x90), triangle strip (0x98) of n+1 pairs offset in x or y depending on |eye.x| < |eye.y|, head quad, optional spawn of a fn_80030D88 sub-effect (group type 5 gets _18 = 0), then the box test against the group's box table (count at +0x50, boxes at +0x18, 0x18 bytes each) kills the node, otherwise the trail ring is advanced -> 89.0%
+  [S1] pointer-walking draw loops (separate dp/dc/dw), q/7 hop loop as s32 hops with q -= hops*7 inside if (q >= 7) -> 91.1%, 3052 vs 3012
+  [S1] tried: u32 q with q % 7 (mulhwu), divU32(q, 7) helper (still magic multiply) -> no change
+  next: the target uses divwu with a register 7 for the hop count (unsigned divide by a non-literal) -- probably an inline helper; plus lhz 0x20(r3) after add (we emit lhzx) for the texture index, and fn_80030D88's two Vec arguments are passed as s32 here (cached address registers in ours). Register numbering after that.
+
+fn_8002C56C (update/draw for Daisy star effect groups, type 0xA)
+  baseline: 22.3% (draft 1092 bytes vs 2148)
+  [S1] redraft: three-phase node timeline (0x3c fade-in, 0x3e hold, 0x40 fade-out, 0x3a delay), each phase eases t = remaining/length through a cosine table lbl_803CB808 times (easeCos inline using fn_800335BC), builds a scaled offset and a velocity delta, alpha ramps at the end from node+0x48, optional axis rotation of the delta by 0.017453292 * (u16)(node+0x34 * elapsed), quad of 4 view-space vertices with uvs from lbl_800F78C0 chosen by the four nibbles of node+0x38 -> 88.4%
+  [S1] ParticleUV struct for the uv table, paused pointer assigned after the blend mode -> 92.7%, 2148 vs 2148
+  next: easeCos loop decrement placement (target decrements n mid-body), lhz 0x20(r3) texture index (lhzx in ours), register numbering.
 
 ## Open questions
 
 - Particle group type ids (0xF spark, 0xC, 5, ...) and priorities look enum-shaped; no enum exists.
 - ParticleNode field names beyond pos/vel/acc/size/color are guesses from use; _28.._34 unknown.
+- linkNewGroup result is copied to a new register in fn_80026998 / fn_80028628 / spawnDaisyStarEffect (not in fn_8002955C/fn_8002C2D0): a lead for a different helper shape or manual expansion.
 - Whole file must be reordered to reverse address order once most functions match (deferred inlining).
 - .sdata/.sbss/.data/.rodata are 0%: the unit's own objects (lbl_803CBC70..CBC84 sbss, tables) are not defined in C yet.
