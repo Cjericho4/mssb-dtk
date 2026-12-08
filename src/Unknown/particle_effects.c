@@ -102,7 +102,7 @@ extern f32 lbl_803CC60C;
 extern f32 lbl_803CC618;
 extern f32 lbl_803CC61C;
 extern f32 lbl_803CC600;
-void fn_80030720(void* group, s32 a0, s32 a1, u8* cfg);
+void fn_80030720(void* group, Vec* pos, Vec* dir, u8* cfg);
 void fn_8002FDB8(void* group, Vec* pos, Vec* dir, Vec* vel, u8* cfg);
 BOOL fn_8002ECA0(u8* group);
 
@@ -2999,109 +2999,53 @@ BOOL fn_8002F1AC(Vec* src, s32 key) {
     return FALSE;
 }
 
-void fn_8002F258(s32 arg0, s32 arg1, u8* arg2) {
-    u8* node = (u8*)lbl_803CBC84;
-    u8* temp = NULL;
-    u8* list;
-    u8* lastTaken = NULL;
-    u8* prev;
+static inline void initPulseNode(ParticleGroup* g, Vec* pos, s32 id, s32* c) {
+    u8* node;
+    s16 life;
+
+    g->texture = c[0];
+    node = (u8*)g->nodes;
+    *(f32*)(node + 0x4) = pos->x;
+    *(f32*)(node + 0x8) = pos->y;
+    *(f32*)(node + 0xC) = pos->z;
+    *(f32*)(node + 0x10) = pos->x;
+    *(f32*)(node + 0x14) = pos->y;
+    *(f32*)(node + 0x18) = pos->z;
+    *(f32*)(node + 0x1C) = (f32)c[2] / 100000.0f;
+    *(s32*)(node + 0x24) = c[3];
+    *(s32*)(node + 0x20) = id;
+    node[0x40] = node[0x41] = node[0x42] = node[0x43] = 0xFF;
+    *(s16*)(node + 0x48) = 1;
+    life = c[4];
+    *(s16*)(node + 0x4A) = life;
+    *(s32*)(node + 0x28) = life;
+    node[0x4C] = 1;
+    node[0x4D] = c[1];
+}
+
+void fn_8002F258(Vec* pos, s32 id, u8* cfg) {
+    ParticleGroup tmp;
+    ParticleGroup* found;
+    ParticleGroup* g;
     u8* tail;
-    s32 taken = 0;
-    s32 remaining;
-    u8 tempHeader[0x60];
 
-    node = *(u8**)(node + 0x4);
-    while (node != NULL && (node[0x17] & 0x7F) != 6) {
-        node = *(u8**)(node + 0x4);
-    }
-
-    remaining = *(s32*)(arg2 + 0x8);
-    list = (u8*)lbl_803CBC74;
-    if (node != NULL) {
-        while (list != NULL && remaining != 0) {
-            lastTaken = list;
-            list = *(u8**)list;
-            taken++;
-            remaining--;
-        }
-        if (remaining == 0) {
-            temp = tempHeader;
-            *(u16*)(temp + 0x14) = taken & 0xFFF;
-            if (taken != 0) {
-                *(void**)(temp + 0xC) = lbl_803CBC74;
-                lbl_803CBC74 = list;
-                if (lastTaken != NULL) {
-                    *(void**)lastTaken = NULL;
-                }
-            } else {
-                *(void**)(temp + 0xC) = NULL;
-            }
-            tail = *(u8**)(node + 0xC);
-            while (*(void**)tail != NULL) {
+    found = findGroupAfter(NULL, 6);
+    if (found != NULL) {
+        g = fn_800337CC(&tmp, 1, TRUE);
+        if (g != NULL) {
+            initPulseNode(g, pos, id, (s32*)cfg);
+            tail = (u8*)found->nodes;
+            while (*(u8**)tail != NULL) {
                 tail = *(u8**)tail;
             }
-            *(void**)tail = *(void**)(temp + 0xC);
-            *(u16*)(node + 0x14) = (*(u16*)(node + 0x14) & 0xF000) |
-                                   (((*(u16*)(node + 0x14) & 0xFFF) + (*(u16*)(temp + 0x14) & 0xFFF)) & 0xFFF);
+            *(u8**)tail = (u8*)g->nodes;
+            found->count += 1;
         }
     } else {
-        u8* group = (u8*)lbl_803CBC80;
-        s32 i = 0;
-
-        list = (u8*)lbl_803CBC74;
-        lastTaken = NULL;
-        remaining = *(s32*)(arg2 + 0x8);
-        if (group != NULL) {
-            while (list != NULL && remaining != 0) {
-                lastTaken = list;
-                list = *(u8**)list;
-                i++;
-                remaining--;
-            }
-            if (remaining == 0) {
-                *(u16*)(group + 0x14) = (*(u16*)(group + 0x14) & 0xF000) | (i & 0xFFF);
-                if (i != 0) {
-                    *(void**)(group + 0xC) = lbl_803CBC74;
-                    lbl_803CBC74 = list;
-                    if (lastTaken != NULL) {
-                        *(void**)lastTaken = NULL;
-                    }
-                } else {
-                    *(void**)(group + 0xC) = NULL;
-                }
-            } else {
-                group = NULL;
-            }
-        }
-        if (group != NULL) {
-            lbl_803CBC80 = *(void**)(group + 0x4);
-            *(void**)(group + 0x8) = (void*)fn_8002ECA0;
-            group[0x16] = 0x10;
-            group[0x17] = (group[0x17] & ~0x7F) | 6;
-            group[0x17] |= 0x80;
-            group[0x14] &= ~0xF0;
-            *(void**)(group + 0x4) = NULL;
-            *(void**)(group + 0x0) = NULL;
-
-            prev = (u8*)&lbl_803CBC84;
-            while (1) {
-                u8* succ = *(u8**)(prev + 0x4);
-
-                if (succ == NULL || succ[0x16] >= group[0x16]) {
-                    break;
-                }
-                prev = succ;
-            }
-            {
-                u8* succ = *(u8**)(prev + 0x4);
-
-                *(void**)(group + 0x4) = succ;
-                if (succ != NULL) {
-                    *(void**)succ = group;
-                }
-                *(void**)group = prev;
-                *(void**)(prev + 0x4) = group;
-            }
+        g = fn_800337CC(lbl_803CBC80, 1, TRUE);
+        g = linkNewGroup(g, fn_8002ECA0, 6, 0x10);
+        if (g != NULL) {
+            initPulseNode(g, pos, id, (s32*)cfg);
         }
     }
 }
@@ -3462,81 +3406,80 @@ void fn_80030470(s32 arg0, s32 arg1, s32 arg2, u8* arg3, u8 id) {
     }
 }
 
-void fn_80030720(void* group, s32 a0, s32 a1, u8* cfg) {
+void fn_80030720(void* group, Vec* pos, Vec* dir, u8* cfg) {
     u8* g = (u8*)group;
-    Vec* pos = (Vec*)a0;
-    Vec* dir = (Vec*)a1;
-    u8* node;
-    u32* c = (u32*)cfg;
-    Vec axis;
-    Vec up;
-    Vec cross;
+    s32* c = (s32*)cfg;
+    u8* node = *(u8**)(g + 0xC);
     Mtx rot;
     Mtx xform;
+    Vec tmp;
+    Vec axis;
+    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec cross;
     Quaternion quat;
     f32 mag;
-    f32 radius;
-    f32 spread;
+    f32 s;
+    f32 co;
     f32 angle;
-    f32 cosA;
-    f32 sinA;
+    f32 half;
+    f32 theta;
+    f32 scale;
+    f32 speed;
+    s32 i;
 
-    *(u32*)(g + 0x10) = c[0];
+    *(s32*)(g + 0x10) = c[0];
     PSVECNormalize(dir, &axis);
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
-    PSVECCrossProduct(&axis, &up, &cross);
+    PSVECCrossProduct(&up, &axis, &cross);
     mag = PSVECMag(&cross);
 
-    node = *(u8**)(g + 0xC);
-    while (node != NULL) {
-        if (mag == 0.0f) {
-            PSMTXIdentity(xform);
+    for (i = 0; i < (*(u16*)(g + 0x14) & 0xFFF); i++) {
+        if (i & 1) {
+            angle = -angle;
         } else {
-            radius = (f32)c[0x38 / 4] / lbl_803CC614;
-            angle = (f32)rand() / lbl_803CC614 * radius;
-            C_QUATRotAxisRad(&quat, &cross, angle);
-            PSMTXQuat(xform, &quat);
+            if (mag == 0.0f) {
+                PSMTXIdentity(xform);
+            } else {
+                angle = (f32)c[0x38 / 4] / 100000.0f * 6.2831855f / 360.0f;
+                half = ((f32)c[0x3C / 4] / 100000.0f * 6.2831855f / 360.0f - angle) / 2.0f;
+                C_QUATRotAxisRad(&quat, &cross, -(half * (f32)(8 - rand() % 16) / 8.0f + (angle + half)));
+                PSMTXQuat(xform, &quat);
+            }
+            angle = (f32)c[0x34 / 4] / 100000.0f * 6.2831855f / 360.0f * (f32)(8 - rand() % 16) / 8.0f;
         }
-
-        radius = (f32)c[0x34 / 4] / lbl_803CC614;
-        angle = (f32)rand() / lbl_803CC614;
-        PSMTXRotRad(rot, 'Y', angle * radius);
-        PSMTXConcat(xform, rot, xform);
-        PSMTXMultVec(xform, &axis, &axis);
+        PSMTXRotRad(rot, 'Y', angle);
+        PSMTXConcat(rot, xform, rot);
+        PSMTXMultVec(rot, &axis, &tmp);
 
         *(f32*)(node + 0x4) = pos->x;
         *(f32*)(node + 0x8) = pos->y;
         *(f32*)(node + 0xC) = pos->z;
+        speed = (f32)c[4] / 100000.0f * (1.0f - 0.01f * lbl_803CB800 + 0.02 * lbl_803CB800 * (rand() % 256) / 256.0);
+        *(f32*)(node + 0x10) = tmp.x * speed;
+        *(f32*)(node + 0x14) = tmp.y;
+        *(f32*)(node + 0x18) = tmp.z * speed;
+        *(f32*)(node + 0x34) = 0.0f;
 
-        radius = (f32)c[0x10 / 4] / lbl_803CC614;
-        spread = (f32)rand() / lbl_803CC614;
-        *(f32*)(node + 0x10) = axis.x * radius * spread;
-        *(f32*)(node + 0x14) = axis.y * radius * spread;
-        *(f32*)(node + 0x18) = axis.z * radius * spread;
-        *(f32*)(node + 0x34) = lbl_803CC5F4;
-
-        angle = (f32)rand() / lbl_803CC614 * (f32)c[0x30 / 4];
-        sinA = sin(angle);
-        cosA = cos(angle);
-        *(f32*)(node + 0x38) = (sinA - cosA) * radius;
-        *(f32*)(node + 0x3C) = (sinA + cosA) * radius;
-        *(f32*)(node + 0x1C) = (f32)rand() / lbl_803CC614;
-        *(f32*)(node + 0x20) = (f32)c[0x20 / 4] / lbl_803CC614;
-        *(f32*)(node + 0x24) = (f32)c[0x24 / 4] / lbl_803CC614;
-        *(s32*)(node + 0x2C) = (s32)c[0x18 / 4] - (s32)c[0x1C / 4];
-        *(f32*)(node + 0x28) = (f32)rand() / lbl_803CC614;
-        *(u32*)(node + 0x40) = c[0x40 / 4];
-        *(u32*)(node + 0x30) = c[0x2C / 4];
-        *(f32*)(node + 0x34) = (f32)c[0x48 / 4] / lbl_803CC614;
-        node[0x44] = (u8)c[0x4C / 4];
-        *(s16*)(node + 0x4A) = (s16)c[0x18 / 4];
-        *(s16*)(node + 0x48) = (s16)c[0x18 / 4];
+        theta = (f32)c[0x30 / 4] / 100000.0f * 3.1415927f / 180.0f * (f32)(0x80 - rand() % 256) / 128.0f
+               + (f32)c[0x44 / 4] / 100000.0f * 3.1415927f / 180.0f;
+        s = sin(theta);
+        co = cos(theta);
+        scale = (f32)c[3] / 100000.0f;
+        *(f32*)(node + 0x38) = scale * (s - co);
+        *(f32*)(node + 0x3C) = scale * (co + s);
+        *(f32*)(node + 0x1C) = 0.01f * (f32)(8 - rand() % 16) + (f32)c[3] / 100000.0f;
+        *(f32*)(node + 0x20) = (f32)c[8] / 100000.0f;
+        *(f32*)(node + 0x24) = (f32)c[9] / 100000.0f;
+        *(s32*)(node + 0x2C) = c[6] - c[7];
+        *(f32*)(node + 0x28) = (f32)c[5] / 100000.0f * (1.0f - 0.01f * lbl_803CB800 + 0.02 * lbl_803CB800 * (rand() % 256) / 256.0);
+        *(s32*)(node + 0x40) = c[16];
+        *(s32*)(node + 0x30) = c[11];
+        *(f32*)(node + 0x34) = (f32)c[18] / 100000.0f;
+        node[0x44] = c[19];
+        *(s16*)(node + 0x48) = *(s16*)(node + 0x4A) = c[6];
         node[0x4C] = 1;
         node[0x4E] = 0;
-        node[0x4D] = (u8)c[0x4 / 4];
-        node[0x4F] = (u8)c[0x28 / 4];
+        node[0x4D] = c[1];
+        node[0x4F] = c[10];
         node = *(u8**)node;
     }
 }
@@ -3582,7 +3525,7 @@ void fn_80030D88(s32 arg0, s32 arg1, u8* arg2, u8 id) {
             } else {
                 *(void**)(temp + 0xC) = NULL;
             }
-            fn_80030720(temp, arg0, arg1, arg2);
+            fn_80030720(temp, (Vec*)arg0, (Vec*)arg1, arg2);
             tail = *(u8**)(node + 0xC);
             while (*(void**)tail != NULL) {
                 tail = *(u8**)tail;
@@ -3650,7 +3593,7 @@ void fn_80030D88(s32 arg0, s32 arg1, u8* arg2, u8 id) {
                 *(void**)(prev + 0x4) = group;
             }
             group[0x18] = 0;
-            fn_80030720(group, arg0, arg1, arg2);
+            fn_80030720(group, (Vec*)arg0, (Vec*)arg1, arg2);
         }
     }
 }

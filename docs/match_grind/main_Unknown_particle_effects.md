@@ -3,7 +3,7 @@
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
-After check-in 9: unit 78.02% fuzzy (check-ins 1-9: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%); .text 77.72%, extab 39.44% (baseline 46.3%; tracks which function bodies carry exception tables, re-check after the file reorder), extabindex 0.
+After check-in 10: unit 80.58% fuzzy (check-ins 1-10: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%); .text 80.27%, extab 39.44% (baseline 46.3%; tracks which function bodies carry exception tables, re-check after the file reorder), extabindex 0.
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
@@ -26,8 +26,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80027300 | pending | 34.5% | 97.4% | 884 | 884 |
 | fn_8002D82C | pending | 34.9% | 89.5% | 1084 | 1084 |
 | fn_800297F0 | pending | 39.6% | 39.6% | 1240 | 680 |
-| fn_80030720 | pending | 40.5% | 40.5% | 1640 | 1020 |
-| fn_8002F258 | pending | 37.0% | 41.5% | 924 | 536 |
+| fn_80030720 | pending | 40.5% | 99.6% | 1640 | 1640 |
+| fn_8002F258 | pending | 37.0% | 99.9% | 924 | 924 |
 | fn_80029CC8 | pending | 42.9% | 42.9% | 1284 | 1052 |
 | fn_8002A85C | pending | 48.4% | 48.4% | 1036 | 1104 |
 | fn_800332B8 | pending | 49.1% | 49.1% | 772 | 604 |
@@ -238,10 +238,22 @@ fn_8002D82C (update/draw for the Peach star group, type 9)
   [S1] read node[0x4F] at each corner instead of a local copy -> 89.5%, 1084/1084
   next: lhz 0x20(r3) texture index (lhzx in ours), vertex write scheduling, registers.
 
+fn_80030720 (cone-spray node init, sibling of fn_8002FDB8)
+  baseline: 40.5% (draft 1020 bytes vs 1640)
+  [S1] redraft = fn_8002FDB8's quaternion/rotation head (mirror every other node) + fn_800317C4's node tail; signature (group, Vec* pos, Vec* dir, cfg) (callers in this file cast); velocity = rotated unit axis * speed with the y component NOT scaled (as in the target) -> 98.2%, 1620 vs 1640
+  [S1] one variable for the spin/quaternion scratch (angle reused as lo in the quaternion block and negated on odd nodes) -> 99.5%; declare s, co before angle/half/theta -> 99.6%, 1640/1640
+  note: code is instruction-identical; the remainder is only the rodata blob relocation (@1238 vs lbl_800E6790).
+
+fn_8002F258 (single pulse sprite spawner; callers rep_0610.c with (Vec*, id, params))
+  baseline: 41.5% (draft 536 bytes vs 924)
+  [S1] redraft: findGroupAfter(NULL, 6) or a new group (update fn_8002ECA0, type 6, priority 0x10) with one node taken through fn_800337CC(.., 1, TRUE); initPulseNode inline (pos twice, 0x1C = c[2]/1e5, id at +0x20, colour 0xFF x4, life s16 c[4] mirrored as a word at +0x28) -> 99.4%
+  [S1] go through an s16 local so the target's extsh is emitted -> 99.9% (code identical, only the sdata2 literal relocation names differ).
+
 ## Open questions
 
 - Particle group type ids (0xF spark, 0xC, 5, ...) and priorities look enum-shaped; no enum exists.
 - ParticleNode field names beyond pos/vel/acc/size/color are guesses from use; _28.._34 unknown.
+- TEXTURE-INDEX LEAD (for the Opus pass): in fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0 and maybeTexOrSpriteRelated the target does slwi r0,idx,5; add r3,base,r0; lhz r0,0x20(r3) while we emit slwi; addi r0,r3,0x20; lhzx r0,base,r0 (same count, different form). Tried ((u8*)(base + idx*0x20)) + 0x20 and an s32 idx local; no effect. Candidate: an explicit struct/array view of the texture directory (e.g. entries of 0x20 bytes with the index field at +0x20 of the previous entry) so the 0x20 becomes a field offset. One fix there would lift every function using the setup.
 - linkNewGroup result is copied to a new register in fn_80026998 / fn_80028628 / spawnDaisyStarEffect (not in fn_8002955C/fn_8002C2D0): a lead for a different helper shape or manual expansion.
 - Whole file must be reordered to reverse address order once most functions match (deferred inlining).
 - .sdata/.sbss/.data/.rodata are 0%: the unit's own objects (lbl_803CBC70..CBC84 sbss, tables) are not defined in C yet.
