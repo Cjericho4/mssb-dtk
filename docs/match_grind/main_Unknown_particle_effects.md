@@ -3,7 +3,7 @@
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
-After check-in 2: unit 52.16% fuzzy (check-in 1 was 46.39%); .text 46.09%, .sdata2 37.5%, extab 58.6%, extabindex 0.
+After check-in 3: unit 57.27% fuzzy (check-in 1 46.39%, check-in 2 52.16%); .text 46.09%, .sdata2 37.5%, extab 58.6%, extabindex 0.
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
@@ -11,8 +11,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 |---|---|---|---|---|---|
 | fn_8002FDB8 | pending | 10.7% | 99.7% | 1720 | 1720 |
 | fn_80028628 | pending | 14.5% | 95.5% | 2336 | 2328 |
-| spawnDaisyStarEffect | pending | 15.1% | 15.9% | 2528 | 724 |
-| fn_80031034 | pending | 16.8% | 16.8% | 1936 | 1068 |
+| spawnDaisyStarEffect | pending | 15.1% | 83.6% | 2528 | 2532 |
+| fn_80031034 | pending | 16.8% | 84.9% | 1936 | 1928 |
 | fn_80027968 | pending | 22.0% | 22.0% | 3012 | 860 |
 | fn_8002C56C | pending | 22.3% | 22.3% | 2148 | 1092 |
 | fn_8002F5F4 | pending | 21.0% | 23.2% | 1032 | 560 |
@@ -146,6 +146,22 @@ fn_80028628 (fireworks burst: group type 4, priority 0x12, update fn_80027968)
   [S1] (f32)(s32)bitfield (target converts the extracted 15 bits through the signed path) -> 94.3%; cnt load before memset -> 95.5%, 2328 vs 2336
   [S1] tried: g declared first -> no change; (c8-1+c7)/c8 -> no change
   next: (1) linkNewGroup copies g (mr r10,r3 / mr r27,r10) where the target keeps one register; (2) target stores fctiwz result f26 each iteration (stfd + lwz at 0xb4) while ours hoists the load; (3) fcmpu operand order again. Caller scene_effects.c declares it with int args and u32/void* pointers; true signature (Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, u8* desc2, s32 flag). Group fields 0x18..0x47 (12 floats = 4 xyz offsets), 0x48 desc2, 0x4C/0x4D/0x4E/0x54..0x56 bytes are written but ParticleGroup does not name them yet.
+
+spawnDaisyStarEffect (group type 0xA, priority 0x80, update fn_8002C56C)
+  baseline: 15.9% (draft 724 bytes vs 2528)
+  [S1] redraft: fn_800337CC inlined + linkNewGroup; group gets texture c[0], c[1] at 0x3C, u16 c[4] at 0x40, from at 0x18, to at 0x24, to-from at 0x30; per node: ten rand() ranges lo + range*r/32767 (floats) or lo + range*rand()/0x7FFF (ints), vel x then fn_800332B8 turn, alternating sign, direction scaled onto pos, sin/cos from the table scaled by 1.4142135*0.5*rand range -> 28.5% with in-loop c[i]/100000 expressions
+  [S1] hoist every (lo, range) pair into locals before the loop in the stack-slot order the target shows (the target keeps them in f14..f27 plus 8 float spills) -> 83.7%
+  [S1] do-while loop (no entry test), lhz reload of node+0x42, sign *= -1 -> 83.6%, 2532 vs 2528
+  next: register numbering only (group register copy from linkNewGroup again, then everything shifts by one), plus fmuls operand order on radius * table. Constants: 2048.0f/360.0f degrees to table index, 0x7FFF integer rand scale, 32767.0f float rand scale.
+
+fn_80031034 (draw/update for group type 5-style quad particles with sorting)
+  baseline: 16.8% (draft 1068 bytes vs 1936)
+  [S1] redraft: sort block written out inline (view matrix at lbl_8017EC00+0x13E0, NOT a call to fn_80031F34: the target addresses the matrix off the lbl_8017EC00 base while fn_80031F34 uses lbl_8017FFE0) -> 65%
+  [S1] ParticleGfx overlay struct (viewA 0x1378, viewB 0x13E0, quad[4] 0x1410), field reads instead of w/h/s locals (lets MWCC fuse the *0.5 into fmadds), /2.0f instead of *0.5f (constant second), if (i >= count) {OSReport; break;} -> 82%
+  [S1] init alive/blend/removed* at their asm positions, while (--count != 0) in the relink loop, node[0x4F] != 0 compare -> 84.9%, 1928 vs 1936
+  [S1] tried: nested n<2,j<2 vertex loop (target runs mtctr 2) -> 84.0% and +12 bytes (reverted); count bitfield decrement ((ParticleGroup*)group)->count -= 1 kept? see source
+  next: register numbering (group r27 vs r29), then vertex emission scheduling. Quad corners: type 0 (node[0x44]==0) is an axis aligned quad shifted by off (max(w,h)*s/2 negated times node[0x34]); other types rotate the quad by the direction (w/2+h/2, h/2-w/2) normalised and scaled by node[0x34]. alpha = node[0x30]*life fraction.
+  Note: the sort inline and this function's PSVECNormalize/Scale use of the same helper suggests the original macro-expanded sorting in each draw function.
 
 ## Open questions
 
