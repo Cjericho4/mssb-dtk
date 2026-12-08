@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 19: unit 91.66% fuzzy; .text 91.35%, extab 33.62%, extabindex 0. fn_8002ECA0 97.4%, fn_8002B400 95.5%.
 After check-in 18: unit 90.07% fuzzy; .text 89.78%, extab 29.96%, extabindex 0. fn_80031CA4 100%, fn_80030D88 96.3%.
 After check-in 17: unit 89.29% fuzzy; .text 89.00%, extab 29.96%, extabindex 0. fn_80027674 100%, fn_8003414C 93.8%.
 After check-in 16: unit 88.74% fuzzy; .text 88.44%, extab 29.96%, extabindex 0. pitchingMachinePitching 100%, fn_8003403C unchanged at 60.3%.
@@ -35,7 +36,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80029CC8 | pending | 42.9% | 90.2% | 1284 | 1280 |
 | fn_8002A85C | pending | 48.4% | 90.1% | 1036 | 1052 |
 | fn_800332B8 | pending | 49.1% | 96.6% | 772 | 764 |
-| fn_8002ECA0 | pending | 49.4% | 50.1% | 1292 | 968 |
+| fn_8002ECA0 | pending | 49.4% | 97.4% | 1292 | 1292 |
 | fn_8002B7F8 | pending | 48.8% | 97.6% | 1164 | 1172 |
 | fn_800324EC | pending | 51.9% | 85.2% | 1012 | 964 |
 | fn_80033794 | matched | 56.8% | 100.0% | 56 | 56 |
@@ -48,7 +49,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80031CA4 | matched | 61.7% | 100.0% | 656 | 656 |
 | fn_8002E828 | pending | 62.4% | 80.9% | 1144 | 1144 |
 | fn_8002F9FC | pending | 62.8% | 85.1% | 956 | 964 |
-| fn_8002B400 | pending | 63.5% | 63.5% | 1016 | 944 |
+| fn_8002B400 | pending | 63.5% | 95.5% | 1016 | 1020 |
 | fn_80030D88 | pending | 62.4% | 96.3% | 684 | 680 |
 | fn_8002AC68 | pending | 65.2% | 71.7% | 940 | 848 |
 | fn_80030470 | pending | 62.7% | 65.9% | 688 | 636 |
@@ -340,6 +341,18 @@ fn_80030D88 (684 vs 680; 64.7 -> 96.3)
 - Same spawner with an early return when cfg->count <= 0, update fn_80031034, id parameter, calls fn_80030720.
 - [S1] Skeleton redraft 62.4 -> 96.3 (kept). `s32 count` hoisted local -> 94.8 (reverted); `u8* cfg = arg2` local -> 96.3 (reverted, no change).
   next: only register assignment of the prologue: target copies arg2 to r7 (`mr r7,r5`) and uses it for the count load and later, with `mr r5,r4` right after; ours loads count via r5 and does `mr r5,r4` after. Also priority/type/active constants land in different regs in the linkNewGroup tail (r9/r6/r8 vs r6/r9/r8) and one extra word of size.
+
+### Check-in 19: fn_8002ECA0, fn_8002B400
+
+fn_8002ECA0 (1292 vs 1292; 50.1 -> 97.4)
+- Streak/ribbon draw: per node it re-reads the texture (base+node[0x4D] index) and sets TEV order and texture objects inside the loop, computes dir = pos - prev, normalises and scales by life-size (strip, GX_TRIANGLESTRIP) or, if the segment has zero length, uses dir=(0,0,-size*k) with GX_QUADS. Alpha = min(c24, c24*life/c28). Emits 8 vertices: four around pos (uv 0/1 x 0, 0.25) and four around prev (uv 0/1 x 0.75, 1), offsets built from dir.x and dir.z only. Then life -= (not paused); on expiry unlinks the node onto the removed list, and the removed chain is returned through fn_80033794.
+- [S1] The old draft had the wrong shape (loop of table-driven corners, vertex type fixed): rewritten from the target asm. Loop is a do-while (first node assumed present); texture setup moved into the loop; `base` read per iteration; uv literals 0.0f/1.0f/0.25f/0.75f; `removedTail != NULL` order; `count--` through ParticleGroup bitfield; `if (removedHead != NULL) fn_80033794(removedHead)`; stack decl order texObj, dir, tlutObj. 50.1 -> 81.8 -> 84.8 -> 87.9 -> 94.9 -> 96.4 -> 97.4 (kept). Primitive types use GX_TRIANGLESTRIP / GX_QUADS.
+  next: register numbering only (target alive=r28/node=r29/link=r25/tail=r26/head=r27; ours alive=r29/node=r27/link=r28), the `lbz r22,0x4d(node)` hoist before the base null check, and dir at 0x1c(r1) vs ours 0x10 (stack slot order, one declaration-order permutation tried).
+
+fn_8002B400 (1016 vs 1020; 63.5 -> 95.5)
+- Particle node init for the fn_8002B014 group: loop 1 sets the list-B nodes (0x40 colour 0xFF, alpha from desc, size ramp, position src with y mirrored about lbl_803CC660, step values from desc deltas with signed divides), loop 2 sets the ring nodes placed on a circle (cos/sin of an angle that advances per node), with the delay staggered by 2 per node.
+- [S1] desc fields are signed s32 / f32 (`c[]`, `d[]`), not u32 (divw instead of divwu); store order from the target; y = lbl_803CC660 + -src->y; angle expression written inline twice (cos and sin) with hoisted constants in a block; **behaviour fix**: the second loop's angle index steps by 1 and the 0x48 delay by 2 (previous draft stepped the angle by 2 and kept delay 0); first loop is a do-while. 63.5 -> 95.5 (kept).
+  next: register allocation only; target keeps a zero in r30 (li r30,0 shared with the delay start) and a different constant register order (f28..f31 vs ours f28..f31 shifted); `node[0x4E]=0` and `0x48` store may use the delay variable.
 
 ## Open questions
 
