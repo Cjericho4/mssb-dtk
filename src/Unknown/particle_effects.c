@@ -4491,38 +4491,25 @@ void* fn_800337CC(void* buf, int count, int requireAll) {
 }
 
 void pitchingMachinePitching(u8 arg0) {
-    u8* node = *(u8**)(lbl_803CBC84 + 0x4);
-    u8* next;
-    u8* prev;
-    u8* succ;
-    u8* tail;
+    ParticleGroup* node = ((ParticleGroup*)lbl_803CBC84)->next;
+    ParticleGroup* found;
 
     while (node != NULL) {
-        next = *(u8**)(node + 0x4);
-        if ((node[0x17] & 0x7F) == arg0 && *(void**)(node + 0x8) != NULL) {
-            prev = *(u8**)node;
-            succ = *(u8**)(node + 0x4);
-            if (prev != NULL) {
-                *(void**)(prev + 0x4) = succ;
+        found = (node->type == arg0) ? node : NULL;
+        node = node->next;
+        if (found != NULL && found->update != NULL) {
+            if (found->prev != NULL) {
+                found->prev->next = found->next;
             }
-            if (succ != NULL) {
-                *(void**)succ = prev;
+            if (found->next != NULL) {
+                found->next->prev = found->prev;
             }
-            *(void**)(node + 0x8) = NULL;
-
-            tail = *(u8**)(node + 0xC);
-            if (tail != NULL) {
-                while (*(void**)tail != NULL) {
-                    tail = *(u8**)tail;
-                }
-                *(void**)tail = lbl_803CBC74;
-                lbl_803CBC74 = *(void**)(node + 0xC);
-            }
-            *(void**)node = NULL;
-            *(void**)(node + 0x4) = lbl_803CBC80;
-            lbl_803CBC80 = node;
+            found->update = NULL;
+            fn_80033794(found->nodes);
+            found->prev = NULL;
+            found->next = lbl_803CBC80;
+            lbl_803CBC80 = found;
         }
-        node = next;
     }
 }
 
@@ -4740,20 +4727,19 @@ void setParticleXform(f32 scaleX, f32 scaleY, f32 rot) {
 }
 
 void fn_8003403C(f32 x, f32 y) {
-    f32 k = lbl_803CC5F0;
     s32 i;
 
-    lbl_80180010[0].x = k * -x;
-    lbl_80180010[0].y = k * -y;
+    lbl_80180010[0].x = lbl_803CC5F0 * -x;
+    lbl_80180010[0].y = lbl_803CC5F0 * -y;
     lbl_80180010[0].z = lbl_803CC5F4;
-    lbl_80180010[1].x = k * x;
-    lbl_80180010[1].y = k * -y;
+    lbl_80180010[1].x = lbl_803CC5F0 * x;
+    lbl_80180010[1].y = lbl_803CC5F0 * -y;
     lbl_80180010[1].z = lbl_803CC5F4;
-    lbl_80180010[2].x = k * x;
-    lbl_80180010[2].y = k * y;
+    lbl_80180010[2].x = lbl_803CC5F0 * x;
+    lbl_80180010[2].y = lbl_803CC5F0 * y;
     lbl_80180010[2].z = lbl_803CC5F4;
-    lbl_80180010[3].x = k * -x;
-    lbl_80180010[3].y = k * y;
+    lbl_80180010[3].x = lbl_803CC5F0 * -x;
+    lbl_80180010[3].y = lbl_803CC5F0 * y;
     lbl_80180010[3].z = lbl_803CC5F4;
     for (i = 0; i < 4; i++) {
         PSMTXMultVec(graphicRelatedStructMaybe.mtx, &lbl_80180010[i], &lbl_80180010[i]);

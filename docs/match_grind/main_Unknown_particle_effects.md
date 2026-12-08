@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 16: unit 88.74% fuzzy; .text 88.44%, extab 29.96%, extabindex 0. pitchingMachinePitching 100%, fn_8003403C unchanged at 60.3%.
 After check-in 15: unit 88.60% fuzzy; .text 88.60%, .rodata 84.19%, .sdata2 46.9%, extab 29.96%, extabindex 0. (Check-in 15 rows in the table use the report's fuzzy values.)
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
@@ -37,7 +38,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_800324EC | pending | 51.9% | 85.2% | 1012 | 964 |
 | fn_80033794 | matched | 56.8% | 100.0% | 56 | 56 |
 | fn_80033CC8 | pending | 57.2% | 97.3% | 668 | 672 |
-| pitchingMachinePitching | pending | 54.2% | 58.7% | 204 | 168 |
+| pitchingMachinePitching | matched | 54.2% | 100.0% | 204 | 204 |
 | fn_8002E3DC | pending | 59.0% | 78.1% | 1100 | 1100 |
 | fn_8003403C | pending | 60.3% | 60.3% | 184 | 184 |
 | fn_8003414C | pending | 60.8% | 60.8% | 212 | 220 |
@@ -304,6 +305,17 @@ fn_80033CC8 (draw one textured quad node; callers in ball_fielder_collision.c an
   [S1] Hand-expanded free-list appends replaced with fn_80033794(removedHead): fn_80028F48 66.3 -> 67.5, fn_8002ECA0 49.5 -> 50.1.
   Unit 85.89% -> 88.60%; no function dropped, no other unit changed.
   next: pitchingMachinePitching, fn_8003403C, then fn_8003414C, fn_80027674; about 24 raw GXWGFifo lines remain to convert.
+
+### Check-in 16: pitchingMachinePitching, fn_8003403C
+
+pitchingMachinePitching (target 204 bytes, ours 168 -> 204; 58.7 -> 100.0)
+- Walks the live group list; for groups whose type equals arg0 and that still have an update callback, unlinks from the list, clears update, returns the node chain to the free list (inlined fn_80033794), and pushes the group onto the free group list lbl_803CBC80.
+- [S1] Redraft with ParticleGroup fields: `found = (node->type == arg0) ? node : NULL;` (type is a 7-bit field so the compare is unsigned, cmplw), `node = node->next` before the body, prev/next accessed directly (no prev/succ locals), `fn_80033794(found->nodes)` with no outer null check. 58.7 -> 83.0 -> 91.6 -> 97.5 -> 100.0 (kept). Callers unchanged, no unit moved. Readability pass: done (no literals left).
+
+fn_8003403C (184 vs 184, 60.3 unchanged)
+- Builds the four corner Vec of a quad (+-k*x, +-k*y, z) in lbl_80180010 and transforms each by the camera matrix.
+- [S1] Hoisted z load / px,nx,ny,py temps -> 59.9% (reverted); Vec* p local -> 59.9% (reverted); lbl_803CC5F0 used directly -> 60.3% (kept, same as before). Logic is correct.
+  next: only scheduling differs. Target issues `lfs k` and `lfs z` before the `lis lbl_80180010@ha` and computes k*x, k*-x, k*-y first; ours places lis first and loads later. Not resolved in 3 tries.
 
 ## Open questions
 
