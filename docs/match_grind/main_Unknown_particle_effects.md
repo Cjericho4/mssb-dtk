@@ -3,14 +3,14 @@
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
-After check-in 1: unit 46.39% fuzzy; .text 46.09%, .sdata2 37.5%, extab 58.6%, extabindex 0.
+After check-in 2: unit 52.16% fuzzy (check-in 1 was 46.39%); .text 46.09%, .sdata2 37.5%, extab 58.6%, extabindex 0.
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
 | function | status | baseline % | now % | target size | our size |
 |---|---|---|---|---|---|
-| fn_8002FDB8 | pending | 10.7% | 10.7% | 1720 | 1000 |
-| fn_80028628 | pending | 14.5% | 14.7% | 2336 | 736 |
+| fn_8002FDB8 | pending | 10.7% | 99.7% | 1720 | 1720 |
+| fn_80028628 | pending | 14.5% | 95.5% | 2336 | 2328 |
 | spawnDaisyStarEffect | pending | 15.1% | 15.9% | 2528 | 724 |
 | fn_80031034 | pending | 16.8% | 16.8% | 1936 | 1068 |
 | fn_80027968 | pending | 22.0% | 22.0% | 3012 | 860 |
@@ -129,6 +129,23 @@ fn_8002955C, fn_8002C2D0
   baseline: 64.9%, 62.4% (both dropped ~0.03 after the sda21 change, so redrafted)
   [S1] spawner skeleton with findGroupAfter / fn_800337CC(&tmp,...,TRUE) / linkNewGroup(g, update, type, priority) -> 100%, 100%; fn_8002C2D0 also sets g->_18 = 0 before init
   readability pass: done except type ids (0xC, 5) and priorities (0x80, 0x11): no enum exists for particle group types; left as literals.
+
+fn_8002FDB8
+  baseline: 10.7% (check-in 2 start; draft 1000 bytes vs 1720)
+  [S1] redraft from asm (cone-spray particle init, up x dir cross product, perspective-correct side vector via lbl_8017FFE0) -> 97.9%, 1724 bytes
+  [S1] declare locals rot,xform,side,axis,cross,up,quat (reverse of ascending stack layout quat@8 .. rot@0x78), assign node after PSVECMag, sz/az locals, swap if/else polarity of the z-fixup -> 99.6-99.7%, 1720/1720
+  [S1] tried for the PSVECMag(&axis) != 0 compare (fcmpu operand order): 0.0f != x, !(x == 0), local len, == form -> no change (or worse); kept plain
+  final: 99.7%
+  next: only fcmpu f1,f23 vs f23,f1 on the second magnitude test and an f1/f2 swap in side = (-axis.y, axis.x, axis.z). Prototype now (void* group, Vec* pos, Vec* dir, Vec* vel, u8* cfg); callers in this file cast.
+
+fn_80028628 (fireworks burst: group type 4, priority 0x12, update fn_80027968)
+  baseline: 14.5% (draft 744 bytes vs 2336)
+  [S1] redraft: node count = (c[9]+2)/7+1 (min 1) * (ids header & 0x7FFF); fn_800337CC inlined + linkNewGroup; rotation from dir (quaternion or 'x' 90 deg when horizontal); per node pattern point (FireworkPoint, 8-byte records after a header; u16 low bit is a flag, 15-bit half is the origin) rotated by rot, trail ring of 4 head slots + (c[9]+2)/7 sub-nodes of 7 slots -> 82.6%
+  [S1] reorder group field stores to asm order, three explicit clamped colour adds, lbl_803CBC70 if/else polarity -> 85.9%
+  [S1] FireworkPoint/FireworkHeader unions with bitfields (extrwi), fromCopy by field, side by component, while (i-- != 0), cnt local -> 92.6%
+  [S1] (f32)(s32)bitfield (target converts the extracted 15 bits through the signed path) -> 94.3%; cnt load before memset -> 95.5%, 2328 vs 2336
+  [S1] tried: g declared first -> no change; (c8-1+c7)/c8 -> no change
+  next: (1) linkNewGroup copies g (mr r10,r3 / mr r27,r10) where the target keeps one register; (2) target stores fctiwz result f26 each iteration (stfd + lwz at 0xb4) while ours hoists the load; (3) fcmpu operand order again. Caller scene_effects.c declares it with int args and u32/void* pointers; true signature (Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, u8* desc2, s32 flag). Group fields 0x18..0x47 (12 floats = 4 xyz offsets), 0x48 desc2, 0x4C/0x4D/0x4E/0x54..0x56 bytes are written but ParticleGroup does not name them yet.
 
 ## Open questions
 
