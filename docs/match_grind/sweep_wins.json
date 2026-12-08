@@ -619,5 +619,86 @@
   "from": 96.524,
   "to": 97.749,
   "desc": "move `s32 alive = 0;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "spawnPeachStarEffect",
+  "from": 96.948,
+  "to": 97.061,
+  "desc": "move `f32 angRange;` last"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "spawnPeachStarEffect",
+  "from": 97.061,
+  "to": 97.139,
+  "desc": "move `f32 angLo;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002A1CC",
+  "from": 97.274,
+  "to": 97.369,
+  "desc": "move `f32 step;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002A1CC",
+  "from": 97.369,
+  "to": 97.393,
+  "desc": "swap declarations `f32 dRange;` / `f32 yaw;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+reloc",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002A1CC",
+  "from": 99.548,
+  "to": 99.655,
+  "desc": "move `f32 yaw;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+reloc",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002A1CC",
+  "from": 99.655,
+  "to": 99.81,
+  "desc": "swap declarations `f32 yaw;` / `f32 step;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+reloc",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80027300",
+  "from": 99.321,
+  "to": 99.434,
+  "desc": "move `f32 step;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+reloc",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80027300",
+  "from": 99.434,
+  "to": 99.48,
+  "desc": "swap declarations `f32 yLo;` / `f32 zVal;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+reloc",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80027300",
+  "from": 99.48,
+  "to": 99.525,
+  "desc": "swap declarations `f32 yRange;` / `f32 yaw;`"
  }
 ]

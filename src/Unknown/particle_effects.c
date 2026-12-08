@@ -578,36 +578,32 @@ BOOL fn_80026E58(u8* group) {
 
 #pragma dont_inline on
 void fn_80027300(u8* group, Vec* pos, s32 value, u8* cfg, f32 scale) {
+    f32 step;
+    f32 yaw;
     s32* c = (s32*)cfg;
     u8* node;
     s32 pitchRange;
     s32 lifeRange;
-    f32 xLo;
-    f32 xHi;
-    f32 yLo;
-    f32 yHi;
     f32 zVal;
+    f32 xLo;
     f32 xRange;
+    f32 yLo;
     f32 yRange;
-    f32 step;
-    f32 yaw;
     f32 pitch;
 
-    *(s32*)(group + 0x10) = c[0];
+    ((ParticleGroup*)group)->texture = c[0];
     *(f32*)(group + 0x1C) = 1.0f;
     *(s16*)(group + 0x20) = c[1];
     *(s32*)(group + 0x18) = value;
     node = *(u8**)(group + 0xC);
     step = 360.0f / (f32)(s32)(f32)sqrt((f64)c[2]);
-    xLo = (f32)c[8] / 100000.0f;
-    xHi = (f32)c[9] / 100000.0f;
-    yLo = (f32)c[10] / 100000.0f;
-    yHi = (f32)c[11] / 100000.0f;
-    zVal = (f32)c[3] / 100000.0f;
     pitchRange = c[5] - c[4];
     lifeRange = c[7] - c[6];
-    xRange = xHi - xLo;
-    yRange = yHi - yLo;
+    xLo = (f32)c[8] / 100000.0f;
+    xRange = (f32)c[9] / 100000.0f - xLo;
+    yLo = (f32)c[10] / 100000.0f;
+    yRange = (f32)c[11] / 100000.0f - yLo;
+    zVal = (f32)c[3] / 100000.0f;
     pitch = -180.0f;
     yaw = pitch;
     do {
@@ -1476,6 +1472,8 @@ BOOL fn_80029CC8(u8* group) {
 }
 
 void fn_8002A1CC(Vec* pos, u8* cfg) {
+    f32 step;
+    f32 yaw;
     s32* c = (s32*)cfg;
     ParticleGroup* g;
     u8* node;
@@ -1483,29 +1481,17 @@ void fn_8002A1CC(Vec* pos, u8* cfg) {
     s32 life;
     s32 lifeRange;
     f32 speedLo;
-    f32 speedHi;
     f32 boostLo;
-    f32 boostHi;
     f32 aLo;
-    f32 aHi;
     f32 bLo;
-    f32 bHi;
     f32 cLo;
-    f32 cHi;
     f32 dLo;
-    f32 dHi;
-    f32 eLo;
-    f32 eHi;
-    f32 fLo;
-    f32 fHi;
     f32 speedRange;
     f32 boostRange;
     f32 aRange;
     f32 bRange;
     f32 cRange;
     f32 dRange;
-    f32 step;
-    f32 yaw;
     f32 pitch;
 
     g = fn_800337CC(lbl_803CBC80, c[2], TRUE);
@@ -1514,23 +1500,17 @@ void fn_8002A1CC(Vec* pos, u8* cfg) {
         g->texture = c[0];
         memcpy((u8*)g + 0x18, pos, sizeof(Vec));
         speedLo = (f32)c[7] / 100000.0f;
-        speedHi = (f32)c[8] / 100000.0f;
+        speedRange = (f32)c[8] / 100000.0f - speedLo;
         boostLo = (f32)c[9] / 100000.0f;
-        boostHi = (f32)c[10] / 100000.0f;
+        boostRange = (f32)c[10] / 100000.0f - boostLo;
         aLo = (f32)c[11] / 100000.0f;
-        aHi = (f32)c[12] / 100000.0f;
+        aRange = (f32)c[12] / 100000.0f - aLo;
         cLo = (f32)c[15] / 100000.0f;
-        cHi = (f32)c[16] / 100000.0f;
+        cRange = (f32)c[16] / 100000.0f - cLo;
         bLo = (f32)c[13] / 100000.0f;
-        bHi = (f32)c[14] / 100000.0f;
+        bRange = (f32)c[14] / 100000.0f - bLo;
         dLo = (f32)c[17] / 100000.0f;
-        dHi = (f32)c[18] / 100000.0f;
-        speedRange = speedHi - speedLo;
-        boostRange = boostHi - boostLo;
-        aRange = aHi - aLo;
-        cRange = cHi - cLo;
-        bRange = bHi - bLo;
-        dRange = dHi - dLo;
+        dRange = (f32)c[18] / 100000.0f - dLo;
         left = c[3];
         lifeRange = c[6] - c[5];
         step = 360.0f / (f32)(s32)(f32)sqrt((f64)c[3]);
@@ -2439,6 +2419,7 @@ void setPeachStarEffectTarget(Vec* target) {
 }
 
 void spawnPeachStarEffect(Vec* from, Vec* to, u8* desc) {
+    f32 angLo;
     s32* c = (s32*)desc;
     ParticleGroup* g;
     u8* gb;
@@ -2448,14 +2429,15 @@ void spawnPeachStarEffect(Vec* from, Vec* to, u8* desc) {
     s32 angle;
     f32 sizeLo;
     f32 sizeRange;
-    f32 angLo;
-    f32 angRange;
     f32 turnLo1;
     f32 turnHi1;
     f32 turnLo2;
     f32 turnHi2;
     f32 spread;
     f32 radius;
+    f32 cs;
+    f32 sn;
+    f32 angRange;
 
     turnLo1 = (f32)c[9] / 100000.0f;
     turnHi1 = (f32)c[10] / 100000.0f;
@@ -2492,14 +2474,16 @@ void spawnPeachStarEffect(Vec* from, Vec* to, u8* desc) {
             PSVECScale((Vec*)(node + 0x28), 0.5f * (f32)-*(s16*)(node + 0x4A), (Vec*)(node + 0x1C));
             PSVECAdd((Vec*)(node + 0x10), (Vec*)(node + 0x1C), (Vec*)(node + 0x10));
             *(f32*)(node + 0x34) = 1.0f;
-            if (angRange != 0.0f) {
+            if (angRange) {
                 angle = (s32)(0.5f + 2048.0f * (angLo + angRange * (f32)rand() / 32767.0f) / 360.0f);
-                radius = 1.4142135f * (0.5f * (sizeLo + sizeRange * (f32)rand() / 32767.0f));
-                *(f32*)(node + 0x38) = radius * fn_800335EC(angle - 0x600);
-                *(f32*)(node + 0x3C) = radius * fn_800335EC(angle);
+                radius = 1.4142135f * ((sizeLo + sizeRange * (f32)rand() / 32767.0f) / 2.0f);
+                cs = fn_800335EC(angle - 0x600);
+                sn = fn_800335EC(angle);
+                *(f32*)(node + 0x38) = radius * cs;
+                *(f32*)(node + 0x3C) = radius * sn;
                 node[0x4F] = (rand() & 1) ? 0x1B : 0xE4;
             } else {
-                *(f32*)(node + 0x3C) = *(f32*)(node + 0x38) = 0.5f * (sizeLo + sizeRange * (f32)rand() / 32767.0f);
+                *(f32*)(node + 0x3C) = *(f32*)(node + 0x38) = (sizeLo + sizeRange * (f32)rand() / 32767.0f) / 2.0f;
                 node[0x4F] = 0xB1;
             }
             *(s32*)(node + 0x40) = -1;

@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 45: unit 98.42% fuzzy; .text 98.18%. fn_80027300 100% (objdiff 99.84%: sdata2 pool names only), fn_8002A1CC 99.9%, spawnPeachStarEffect 98.9%.
 After check-in 44: unit 98.25% fuzzy; .text 98.02%. maybeTexOrSpriteRelated 98.2%, fn_800332B8 98.4%; fn_80031F34 and fn_8003414C marked exhausted (unchanged at 96.9% / 97.0%).
 After check-in 43: unit 98.21% fuzzy; .text 97.97%. fn_80033620 100%, fn_80029CC8 98.8%, fn_80031034 97.9%.
 After check-in 42: unit 98.11% fuzzy; .text 97.87%, extab 42.2% (section only). fn_80028628 99.5%, fn_8002E828 99.0%, fn_80030D88 98.8%.
@@ -51,10 +52,10 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_800328E0 | exhausted | 24.3% | 92.2% | 2028 | 2036 |
 | fn_80026E58 | pending | 25.2% | 100% | 1192 | 1192 |
 | maybeTexOrSpriteRelated | pending | 28.6% | 98.2% | 1436 | 1432 |
-| spawnPeachStarEffect | pending | 28.8% | 97.1% | 1784 | 1784 |
+| spawnPeachStarEffect | pending | 28.8% | 98.9% | 1784 | 1784 |
 | fn_8002B014 | pending | 29.6% | 98.2% | 1004 | 1004 |
-| fn_8002A1CC | pending | 29.8% | 97.3% | 1680 | 1680 |
-| fn_80027300 | pending | 34.5% | 97.5% | 884 | 884 |
+| fn_8002A1CC | pending | 29.8% | 99.9% | 1680 | 1680 |
+| fn_80027300 | matched | 34.5% | 100% | 884 | 884 |
 | fn_8002D82C | pending | 34.9% | 99.6% | 1084 | 1084 |
 | fn_800297F0 | matched | 39.6% | 100% | 1240 | 1240 |
 | fn_80030720 | pending | 40.5% | 99.9% | 1640 | 1640 |
@@ -244,6 +245,11 @@ spawnPeachStarEffect (group type 9, priority 0x80, update fn_8002D82C)
   [S1] redraft on the spawnDaisyStarEffect pattern: (lo, range) locals first, group fields texture/+0x30/+0x18/+0x24 (to, to), per node delay = rand % c[7], life = c[3] - delay - rand % c[8], velocity = (to - from) / (life - 1), fn_800332B8(NULL, ...) turn, alternating x sign, spread, size from the cosine table when c[17] != c[16] (radius 1.4142135 * 0.5 * rand range) else a plain size, flag byte 0x4F = 0x1B / 0xE4 or 0xB1 -> 93.8%, 1792 vs 1784
   [S1] locals in the target's stack-slot order (turn pairs c9..c12 first, then size c4/c5, then angle c16/c17) -> 95.6%
   next: linkNewGroup register copy again plus register numbering.
+  [45] sweep: declare angLo first and angRange after radius (the spawnDaisyStarEffect declaration-order win) -> 97.6%
+  [45] PSVECMag-style truth test `if (angRange)` instead of `!= 0.0f` -> small gain (fcmpu operand order)
+  [45] lookup results in locals cs = fn_800335EC(angle - 0x600), sn = fn_800335EC(angle) before the two radius stores (target calls both, then multiplies) -> 98.7%
+  [45] radius = 1.4142135f * ((lo + range * rand / 32767) / 2.0f), plain size the same expression without the factor -> 98.9% in the report (objdiff 98.71%), 1784/1784
+  next: remaining FPR numbering in the size/angle block and linkNewGroupOrNull copy.
 
 fn_8002B014 (update for the two-list group: list A at +0xC with bitfield count, list B at +0x18 with u16 count at +0x1C)
   baseline: 29.6% (draft 1340 bytes vs 1004)
@@ -257,11 +263,17 @@ fn_8002A1CC (init for the type-0xB group, fn_80029CC8 update)
   [S1] redraft: twelve config floats (lo/hi pairs c7..c18) turned into explicit lo and range locals, delay 0 for the first c[3] nodes then c[4]*rand/0x7FFF, life c[5] + (c[6]-c[5])*rand/0x7FFF stored to +0x4A and +0x46, fn_800332B8(NULL, ...) over a yaw/pitch grid stepping 360/(int)sqrt(c[3]) degrees (yaw wraps at 180 -> pitch += step), then six rand-driven values (boost scale, speed scale, +0x28/+0x2C and the two differences) -> 71.1%
   [S1] explicit range locals (hi - lo computed once before the loop) -> 96.7%, 1684 vs 1680
   next: register numbering only.
+  [45] drop the hi locals: compute each pair as xLo = c[i] / 1e5f; xRange = c[i+1] / 1e5f - xLo; in target order speed(7), boost(9), a(11), c(15), b(13), d(17); remove eLo/eHi/fLo/fHi and the late yaw -> 99.5%
+  [45] declarations start f32 step; f32 yaw; s32* c ...; pitch after dRange -> 99.81% objdiff, 99.9% report, 1680/1680
+  [45] declaration swaps aRange/bLo and cRange/dLo (the two remaining FPR swaps) -> lower, reverted
+  next: aRange/bLo and cRange/dLo FPR swaps only.
 
 fn_80027300 (node init for the type-5/7 spawner groups; called from fn_80027674)
   baseline: 34.5% (draft 448 bytes vs 884)
   [S1] redraft: signature (group, Vec* pos, s32 value, cfg, f32 scale) (fn_80027674's two calls cast their first argument); group gets texture, 1.0f at +0x1C, s16 c[1] at +0x20, value at +0x18; per node a yaw/pitch grid direction through fn_800332B8(NULL, ...) stepping 360/(int)sqrt(c[2]), scaled by scale and offset by pos, x/y velocity from two lo/range pairs, +0x20/+0x22 and +0x24 lifetimes from rand ranges, config bytes/halfwords stored last (the +0x1C word is stored twice, as in the target) -> 97.4%, 884/884
-  next: register numbering only.
+  [45] same no-hi-locals recipe as fn_8002A1CC: pitchRange/lifeRange first, then xLo/xRange, yLo/yRange (range = c[i+1]/1e5f - lo), zVal after -> 99.6%
+  [45] declarations step, yaw, c, node, pitchRange, lifeRange, zVal, xLo, xRange, yLo, yRange, pitch (yLo/xRange order swapped) -> 99.84% objdiff = 100% report (only sdata2 pool label names differ). MATCHED.
+  readability pass: done (texture store goes through ParticleGroup->texture; the remaining raw node offsets have no node struct for this group type yet).
 
 fn_8002D82C (update/draw for the Peach star group, type 9)
   baseline: 34.9% (draft 1240 bytes vs 1084)
