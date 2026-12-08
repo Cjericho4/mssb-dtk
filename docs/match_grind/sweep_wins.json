@@ -592,5 +592,14 @@
   "from": 97.365,
   "to": 97.391,
   "desc": "L18: `prevTex` initialiser -> assignment after the declarations"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80028628",
+  "from": 99.221,
+  "to": 99.247,
+  "desc": "swap declarations `s32 cnt;` / `s32 i;`"
  }
 ]

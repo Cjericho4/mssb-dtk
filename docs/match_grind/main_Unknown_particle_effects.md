@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 42: unit 98.11% fuzzy; .text 97.87%, extab 42.2% (section only). fn_80028628 99.5%, fn_8002E828 99.0%, fn_80030D88 98.8%.
 After check-in 41: unit 97.92% fuzzy; .text 97.68%, .sdata2 43.9% (was 44.6; the pi pool entry is now a compiler literal). minigamesSetSomePointers 100% and minigamesSetSomePointers2 100% in the report (objdiff 99.95%: pool names only), fn_8003414C 97.0%.
 Renamed (user-approved, after check-in 41): fn_80033964 -> freeParticleEffect (callers in sta_c2.c/sta_c5.c pair it with allocParticleEffect); fn_80033928 -> particleGroupTypeExists (body: does any active group have this type). Older log entries now use the new names.
 After check-in 40: unit 97.81% fuzzy; .text 97.55%. fn_80032064 100% in the report (objdiff 99.93%: only sdata2 pool names), fn_8002B014 98.2%.
@@ -38,7 +39,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | function | status | baseline % | now % | target size | our size |
 |---|---|---|---|---|---|
 | fn_8002FDB8 | pending | 10.7% | 99.9% | 1720 | 1720 |
-| fn_80028628 | pending | 14.5% | 96.5% | 2336 | 2320 |
+| fn_80028628 | pending | 14.5% | 99.5% | 2336 | 2336 |
 | spawnDaisyStarEffect | pending | 15.1% | 98.7% | 2528 | 2528 |
 | fn_80031034 | pending | 16.8% | 96.8% | 1936 | 1928 |
 | fn_80027968 | pending | 22.0% | 94.2% | 3012 | 3052 |
@@ -70,10 +71,10 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8003414C | pending | 60.8% | 97.0% | 212 | 212 |
 | fn_80027674 | matched | 60.8% | 100% | 676 | 676 |
 | fn_80031CA4 | matched | 61.7% | 100% | 656 | 656 |
-| fn_8002E828 | pending | 62.4% | 96.6% | 1144 | 1144 |
+| fn_8002E828 | pending | 62.4% | 99.0% | 1144 | 1144 |
 | fn_8002F9FC | pending | 62.8% | 99.4% | 956 | 956 |
 | fn_8002B400 | pending | 63.5% | 97.5% | 1016 | 1020 |
-| fn_80030D88 | pending | 62.4% | 96.3% | 684 | 680 |
+| fn_80030D88 | pending | 62.4% | 98.8% | 684 | 684 |
 | fn_8002AC68 | pending | 65.2% | 97.7% | 940 | 940 |
 | fn_80030470 | pending | 62.7% | 98.6% | 688 | 688 |
 | fn_80028F48 | pending | 66.1% | 97.5% | 1556 | 1564 |
@@ -705,6 +706,29 @@ fn_8003414C (check-in 41; 212 vs 212)
   next: an inline that takes the matrix and returns or keeps it in a register (e.g. a copy-and-clear helper wrapping PSMTXCopy + the three zeros).
 
 fn_8002B014 lead (from check-in 40, coordinator): try one shared static inline for the two near-identical list loops (callback and count decrement as the differences). Do not apply the sortNodesByDepth `n` trade.
+
+fn_80030D88 (check-in 42; 684 vs 684)
+  baseline: 96.35 (objdiff 96.35)
+  [1] id parameter is s32, not u8: the target re-truncates it (clrlwi) before the bitfield store in the inlined linkNewGroup, and every external caller (pitcher_fire_effect.c, debug rep_0610.c / rep_7A28.c) declares it int -> 98.80 (kept; prototype and definition)
+  [2] Vec* pos/dir parameters with the call in fn_80027968 passing &tmp/&eye uncast -> fn_80030D88 unchanged, fn_80027968 93.84 -> 93.73 (reverted); passing the anim local there -> 93.43 (reverted). The s32 arg0/arg1 spelling stays for fn_80027968's sake.
+  [3] cfg local -> same; count local -> 96.64, with count at the call -> 97.22; `!(count > 0)` -> same; Vec* locals from the s32 args -> 98.74; match_sweep -> nothing
+  remaining: one `mr r5,r4` (arg1 copy) scheduled after the count load instead of before.
+
+fn_80028628 (check-in 42; 2336 vs 2336, was 2320)
+  baseline: 96.33 objdiff / 96.58 report
+  [1] `*(s16*)(node + 0x52) = (s16)(100.0f * speed)`: the target keeps the fctiwz result in f26 and moves it per node -> 98.36 (kept; brought the size up)
+  [2] `(c7 + c8 - 1) / c8` -> 96.70 alone (kept); (c8 + c7 - 1) 96.66; (c7 - 1 + c8) 96.32. g+0x4C/+0x4D chain written as `4C = 4D = c` -> same (kept for the store order)
+  [3] lbl_803CBC70 retyped u8* (the target compares it unsigned; it holds the drawing item) with NULL in fn_8002852C -> 98.83 (kept; fn_8002852C still 100)
+  [4] axis.z = 0 after the ratio computation -> 99.19 (kept); ratio first -> 96.02
+  [5] fcmpu operand order: `0.0f != PSVECMag(...)`, an f32 mag local and `!(... == 0.0f)` all leave the literal first; the truth tests `if (PSVECMag(&side))` / `!PSVECMag(&axis)` give the target's order -> 99.22 (kept; docs/matching_notes.md has this note). Same pattern still open in fn_8002FDB8 (against f23) and fn_800332B8.
+  [6] match_sweep: `s32 i` before `s32 cnt` -> 99.25 (kept by hand)
+  remaining: register swap in the rec/ids loads of the side.x/y/z computation, and the cnt register / one lwz scheduled differently around the sub-node loop.
+
+fn_8002E828 (check-in 42; 1144 vs 1144)
+  baseline: 96.52 objdiff / 96.63 report
+  [1] fn_8002E3DC's recipes: decrement written `(life > 0) & (paused == 0)` -> 97.45; alive declared first -> 97.08; idx = node[0x4D] after base -> 97.45; h loaded before w -> 96.61; combined, plus the unused `Mtx identity` local removed (neutral) -> 98.97 (kept)
+  [2] match_sweep: nothing; separate j for the vertex loop and idx before k -> same; `-w * scale` operand order -> 98.60
+  remaining: alive / k / idx register numbering (target alive r22, k and idx share r25) and the vertex loop counter r4 vs r5.
 
 ## Open questions
 

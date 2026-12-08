@@ -34,7 +34,7 @@ extern f32 lbl_803CB80C;
 f32 fn_800335BC(s32 angle);
 f32 fn_800335EC(s32 angle);
 void* fn_80031F34(void* head, s32 count);
-void fn_80030D88(s32 arg0, s32 arg1, u8* arg2, u8 id);
+void fn_80030D88(s32 arg0, s32 arg1, u8* arg2, s32 id);
 void fn_800332B8(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2);
 void fn_800118AC(void* a, void* b);
 void fn_800C07BC(void* base, void* scratch, int count, int size, s32 (*cmp)(const f32*, const f32*));
@@ -60,7 +60,7 @@ extern f32 lbl_803CC608;
 extern u8 inputParams[];
 extern u8 lbl_80367318[];
 extern u8 lbl_803C5090[0x20];
-extern s32 lbl_803CBC70;
+extern u8* lbl_803CBC70;
 extern f32 lbl_803CC608;
 void characterLightingRelated(void* input, void* output);
 extern void* lbl_803CBC80;
@@ -915,7 +915,7 @@ void fn_8002852C(void) {
     u8* out;
 
     if (--item[0x23] == 0) {
-        lbl_803CBC70 = 0;
+        lbl_803CBC70 = NULL;
         characterLightingRelated(&inputParams[((u8*)&g_d_GameSettings)[0x54] * 0x2C], lbl_80367318);
         removeCurrentDrawingItem();
     } else {
@@ -957,8 +957,8 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
     f32 ratio;
     s32 n;
     s32 v;
-    s32 cnt;
     s32 i;
+    s32 cnt;
 
     n = (c[0x24 / 4] + 2) / 7 + 1;
     if (n < 1) {
@@ -974,10 +974,10 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
         PSVECNormalize(&dir, &dir);
         memcpy(&side, &dir, sizeof(Vec));
         side.y = 0.0f;
-        if (PSVECMag(&side) != 0.0f) {
+        if (PSVECMag(&side)) {
             PSVECNormalize(&side, &side);
             PSVECCrossProduct(&up, &side, &axis);
-            if (PSVECMag(&axis) == 0.0f || axis.y > 0.0f) {
+            if (!PSVECMag(&axis) || axis.y > 0.0f) {
                 axis.x = 0.0f;
                 axis.y = 1.0f;
                 axis.z = 0.0f;
@@ -995,15 +995,15 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
         node = (u8*)g->nodes;
         axis.x = 0.0f;
         axis.y = -1.0f;
-        axis.z = 0.0f;
         ratio = (f32)c[3] / 100000.0f / ((f32)c[4] / 100000.0f);
+        axis.z = 0.0f;
         rec = ids + 1;
         if (flag != 0) {
-            if (lbl_803CBC70 != 0) {
-                item = (u8*)lbl_803CBC70;
+            if (lbl_803CBC70 != NULL) {
+                item = lbl_803CBC70;
             } else {
                 item = (u8*)insertGraphicDrawingFunction(fn_8002852C, 5);
-                lbl_803CBC70 = (s32)item;
+                lbl_803CBC70 = item;
                 *(u16*)(item + 0x14) = 0xC8;
                 *(u16*)(item + 0x16) = 0x868;
                 *(u16*)(item + 0x18) = 0x592;
@@ -1037,7 +1037,7 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
         *(u8*)((u8*)g + 0x54) = c[0x28 / 4];
         g->texture = c[0];
         *(u8**)((u8*)g + 0x48) = desc2;
-        *(u8*)((u8*)g + 0x4D) = *(u8*)((u8*)g + 0x4C) = c[0x30 / 4];
+        *(u8*)((u8*)g + 0x4C) = *(u8*)((u8*)g + 0x4D) = c[0x30 / 4];
         *(u8*)((u8*)g + 0x4E) = c[0x2C / 4];
         *(u8*)((u8*)g + 0x4F) = 0;
         *(u8*)((u8*)g + 0x55) = c[0x34 / 4];
@@ -1060,7 +1060,7 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
             fromCopy.z = from->z;
             *(f32*)(node + 0x38) = spread;
             *(f32*)(node + 0x4C) = height;
-            *(s16*)(node + 0x52) = (s32)(100.0f * speed);
+            *(s16*)(node + 0x52) = (s16)(100.0f * speed);
             if (colors != NULL) {
                 *(u32*)(node + 0x3C) = colors[rec->color.raw];
             } else {
@@ -1068,7 +1068,7 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
             }
             node[0x3F] = c[0x1C / 4];
             node[0x56] = c[0x20 / 4];
-            *(u16*)(node + 0x50) = (c[0x1C / 4] + (c[0x20 / 4] - 1)) / c[0x20 / 4];
+            *(u16*)(node + 0x50) = (c[0x1C / 4] + c[0x20 / 4] - 1) / c[0x20 / 4];
             cnt = c[0x24 / 4];
             memset(node + 8, 0, 0x30);
             node[0x5A] = cnt;
@@ -2591,14 +2591,14 @@ BOOL fn_8002E3DC(u8* group) {
 }
 
 BOOL fn_8002E828(u8* group) {
+    s32 alive = 0;
     GXTexObj texObj;
     GXTlutObj tlutObj;
-    Mtx identity;
     u8* node = *(u8**)(group + 0xC);
     u8* base;
     u8* tex;
-    s32 alive = 0;
     s32 k;
+    s32 idx;
     f32 scale = 0.5f;
     f32 zOff = 0.0f;
     f32 w;
@@ -2608,7 +2608,7 @@ BOOL fn_8002E828(u8* group) {
     GXSetBlendMode(1, 4, 5, 0);
 
     do {
-        *(s16*)(node + 0x4A) -= (lbl_80366158[0x28] == 0) & (*(s16*)(node + 0x4A) > 0);
+        *(s16*)(node + 0x4A) -= (*(s16*)(node + 0x4A) > 0) & (lbl_80366158[0x28] == 0);
         if (*(s16*)(node + 0x4A) > *(s32*)(node + 0x20)) {
             node[0x43] = (u8)((*(s32*)(node + 0x1C) - *(s16*)(node + 0x4A)) * *(s32*)(node + 0x18) / *(s32*)(node + 0x20));
         } else {
@@ -2623,8 +2623,8 @@ BOOL fn_8002E828(u8* group) {
             *(f32*)(node + 0x38) = sz;
         }
 
-        w = *(f32*)(node + 0x38);
         h = *(f32*)(node + 0x3C);
+        w = *(f32*)(node + 0x38);
         lbl_80180010[0].x = scale * -w;
         lbl_80180010[0].y = scale * -h;
         lbl_80180010[0].z = zOff;
@@ -2642,11 +2642,12 @@ BOOL fn_8002E828(u8* group) {
         }
 
         base = *(u8**)(group + 0x10);
+        idx = node[0x4D];
         if (base == NULL) {
             GXSetTevOrder(0, 0, 0, 4);
         } else {
             GXSetTevOrder(0, 0, 1, 4);
-            tex = base + (*(u16*)(base + node[0x4D] * 0x20 + 0x20)) * 0x20 + 0x4;
+            tex = base + (*(u16*)(base + idx * 0x20 + 0x20)) * 0x20 + 0x4;
             if (*(void**)(tex + 0x4) != NULL) {
                 GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
                 GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
@@ -3194,7 +3195,7 @@ void fn_80030720(void* group, Vec* pos, Vec* dir, u8* cfg) {
     }
 }
 
-void fn_80030D88(s32 arg0, s32 arg1, u8* arg2, u8 id) {
+void fn_80030D88(s32 arg0, s32 arg1, u8* arg2, s32 id) {
     ParticleGroup tmp;
     ParticleGroup* found;
     ParticleGroup* g;
