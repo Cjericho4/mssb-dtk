@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 22: unit 93.60% fuzzy; .text 93.30%, extab 39.66%, extabindex 0. fn_80032284 93.1%, fn_800330CC 94.3%.
 After check-in 21: unit 93.16% fuzzy; .text 92.86%, extab 39.66%, extabindex 0. fn_80033620 96.7%, fn_80028F48 94.6%.
 After check-in 20: unit 92.26% fuzzy; .text 91.96%, extab 33.62%, extabindex 0. fn_80030470 98.7%, fn_80032064 91.7%.
 After check-in 19: unit 91.66% fuzzy; .text 91.35%, extab 33.62%, extabindex 0. fn_8002ECA0 97.4%, fn_8002B400 95.5%.
@@ -58,8 +59,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80028F48 | pending | 66.1% | 94.6% | 1556 | 1564 |
 | fn_80032064 | pending | 64.6% | 91.7% | 544 | 556 |
 | fn_80033620 | pending | 67.3% | 96.7% | 372 | 372 |
-| fn_80032284 | pending | 66.9% | 69.0% | 616 | 620 |
-| fn_800330CC | pending | 67.0% | 71.4% | 492 | 476 |
+| fn_80032284 | pending | 66.9% | 93.1% | 616 | 628 |
+| fn_800330CC | pending | 67.0% | 94.3% | 492 | 500 |
 | allocParticleEffect | pending | 68.4% | 71.7% | 308 | 296 |
 | fn_80031F34 | pending | 72.1% | 90.9% | 260 | 260 |
 | setDaisyStarEffectTarget | pending | 70.0% | 76.9% | 124 | 128 |
@@ -379,6 +380,20 @@ fn_80028F48 (1556 vs 1564; 67.3 -> 94.6)
 - Sparkle/star billboard draw: per node, fade delay, texture/blend/z state changes only when they differ from the previous node, physics step (gravity bounce at y >= -size, spin phase wrap, alpha ramps with signed steps), and a camera-facing quad from the folded cosine table (inlined fn_800335BC / fn_800335EC) with half-size `size * 0.5`; expired nodes go onto the removed list returned through fn_80033794.
 - [S1] Matrix copy as a 0x30-byte struct assignment; GX helpers for the quad (positions x+hs/y+hc, x+hc/y-hs, x-hs/y-hc, x-hc/y+hs); literal 0/1 uv; alpha steps at 0x3D/0x3E are s8; `y >= -z` bounce test; `life -= (paused == 0)`; do-while loop; `base` read inside the texture-change block; tail merged (`link = node` on every non-removal path); `count--` via ParticleGroup bitfield. **Behaviour fix:** the function returns `count == 0` (group->count after removals), not "no node alive" as the previous draft did. 67.3 -> 74.1 -> 90.3 -> 93.7 -> 94.0 -> 94.6 (kept).
   next: prologue ordering (node load before the matrix copy, removedHead/Tail init order), the clamp `a &= ~(a >> 31)` is written as a bit trick to get srawi/andc, and one `mr` copy at the loop tail; lbl_803CC654 load placement in the spin-phase wrap.
+
+### Check-in 22: fn_80032284, fn_800330CC
+
+fn_80032284 (616 vs 628; 69.0 -> 93.1)
+- One-node spawner like fn_80032064 with a stack copy of the config (lbl_800F787C, 0x44 bytes) whose words 0/2/3/4/5 are overridden; group update fn_8002E3DC, type 7, priority 0.
+- [S1] Skeleton redraft (fn_800337CC + linkNewGroup + signed cfg words): 69.0 -> 88.3; removing the hoisted `div` local -> 93.1 (kept); a block-local `div` gave 92.6 (reverted).
+  next: the recurring linkNewGroup `mr` copy (pos saved in r9) and the lbl_803CC614 load shared between the two divides in the target (ours loads twice).
+
+fn_800330CC (492 vs 500; 71.4 -> 94.3)
+- Generic spawner returning the new group: takes `count` nodes, links a type-1 group (update fn_800328E0, priority 0x80), fills texture, position/velocity copies, size params lbl_803CC6D0/6D4, owner and f2.
+- [S1] Skeleton redraft 71.4 -> 94.3 (kept); local temps for the two constants did not compile in C89 position and were dropped.
+  next: the linkNewGroup `mr` copy (r28) and the order of the lbl_803CC6D0/6D4 loads.
+
+Also: added a short comment on the `a &= ~(a >> 31)` clamp in fn_80028F48 (equivalent to `if (a < 0) a = 0`).
 
 ## Open questions
 
