@@ -1659,41 +1659,45 @@ void fn_8002A1CC(Vec* pos, u8* cfg) {
 u8 fn_8002A85C(u8* group, u8* item) {
     GXTexObj texObj;
     GXTlutObj tlutObj;
-    u8* base = *(u8**)(group + 0x10);
+    Vec* quad = lbl_80180010;
+    Vec* qp;
+    u8* base;
     u8* tex;
-    f32 zOff = lbl_803CC5F4;
-    f32 scale = lbl_803CC5F0;
-    f32 w = *(f32*)(item + 0x38) * scale;
-    f32 h = *(f32*)(item + 0x3C) * scale;
-    s32 alpha;
-    s32 k;
-    s32 n;
+    s32 idx;
+    s32 i;
     s32 j;
+    s32 k;
+    s32 alpha;
+    f32 w;
+    f32 h;
 
     GXSetZMode(1, 3, 0);
     GXSetBlendMode(1, 4, 6, 0);
-
-    lbl_80180010[0].x = -w;
-    lbl_80180010[0].y = -h;
-    lbl_80180010[0].z = zOff;
-    lbl_80180010[1].x = w;
-    lbl_80180010[1].y = -h;
-    lbl_80180010[1].z = zOff;
-    lbl_80180010[2].x = w;
-    lbl_80180010[2].y = h;
-    lbl_80180010[2].z = zOff;
-    lbl_80180010[3].x = -w;
-    lbl_80180010[3].y = h;
-    lbl_80180010[3].z = zOff;
-    for (k = 0; k < 4; k++) {
-        PSMTXMultVec(graphicRelatedStructMaybe.mtx, &lbl_80180010[k], &lbl_80180010[k]);
+    w = *(f32*)(item + 0x38);
+    h = *(f32*)(item + 0x3C);
+    quad[0].z = 0.0f;
+    quad[1].z = 0.0f;
+    quad[2].z = 0.0f;
+    quad[0].x = 0.5f * -w;
+    quad[0].y = 0.5f * -h;
+    quad[1].x = 0.5f * w;
+    quad[1].y = 0.5f * -h;
+    quad[2].x = 0.5f * w;
+    quad[2].y = 0.5f * h;
+    quad[3].x = 0.5f * -w;
+    quad[3].y = 0.5f * h;
+    quad[3].z = 0.0f;
+    for (i = 0, qp = quad; i < 4; i++, qp++) {
+        PSMTXMultVec(graphicRelatedStructMaybe.mtx, qp, qp);
     }
 
+    base = *(u8**)(group + 0x10);
+    idx = item[0x4D];
     if (base == NULL) {
         GXSetTevOrder(0, 0, 0, 4);
     } else {
         GXSetTevOrder(0, 0, 1, 4);
-        tex = base + (*(u16*)(base + item[0x4D] * 0x20 + 0x20)) * 0x20 + 0x4;
+        tex = base + (*(u16*)((u8*)(base + idx * 0x20) + 0x20)) * 0x20 + 0x4;
         if (*(void**)(tex + 0x4) != NULL) {
             GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
             GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
@@ -1707,31 +1711,32 @@ u8 fn_8002A85C(u8* group, u8* item) {
 
     GXBegin(0x80, 0, 4);
     k = 0;
-    for (n = 0; n < 2; n++) {
+    qp = quad;
+    for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            Vec* corner = &lbl_80180010[n * 2 + j];
             u16* uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
 
-            GXWGFifo.f32 = *(f32*)(item + 0x4) + corner->x;
-            GXWGFifo.f32 = *(f32*)(item + 0x8) + corner->y;
-            GXWGFifo.f32 = *(f32*)(item + 0xC) + corner->z;
+            GXWGFifo.f32 = *(f32*)(item + 0x4) + qp[j].x;
+            GXWGFifo.f32 = *(f32*)(item + 0x8) + qp[j].y;
+            GXWGFifo.f32 = *(f32*)(item + 0xC) + qp[j].z;
             GXWGFifo.u32 = *(u32*)(item + 0x40);
             GXWGFifo.f32 = (f32)uv[0];
             GXWGFifo.f32 = (f32)uv[1];
             k++;
         }
+        qp += 2;
     }
 
     alpha = item[0x43];
     if (*(s16*)(item + 0x26) - *(s16*)(item + 0x4A) < *(s16*)(item + 0x24)) {
         *(f32*)(item + 0x38) = *(f32*)(item + 0x38) + *(f32*)(item + 0x18);
         *(f32*)(item + 0x3C) = *(f32*)(item + 0x3C) + *(f32*)(item + 0x10);
-        *(f32*)(item + 0x8) = *(f32*)(item + 0x8) - *(f32*)(item + 0x10) * scale;
+        *(f32*)(item + 0x8) = *(f32*)(item + 0x8) - *(f32*)(item + 0x10) * 0.5f;
         alpha += *(s16*)(item + 0x20);
     } else {
         *(f32*)(item + 0x38) = *(f32*)(item + 0x38) + *(f32*)(item + 0x1C);
         *(f32*)(item + 0x3C) = *(f32*)(item + 0x3C) + *(f32*)(item + 0x14);
-        *(f32*)(item + 0x8) = *(f32*)(item + 0x8) - *(f32*)(item + 0x14) * scale;
+        *(f32*)(item + 0x8) = *(f32*)(item + 0x8) - *(f32*)(item + 0x14) * 0.5f;
         alpha += *(s16*)(item + 0x22);
     }
     if (alpha < 0) {
@@ -1740,7 +1745,7 @@ u8 fn_8002A85C(u8* group, u8* item) {
     if (alpha > 0xFF) {
         alpha = 0xFF;
     }
-    item[0x43] = (u8)alpha;
+    item[0x43] = alpha;
     *(s16*)(item + 0x4A) -= 1;
     return *(s16*)(item + 0x4A) == 0;
 }
@@ -4611,58 +4616,49 @@ void* fn_800330CC(s32 count, void* owner, Vec* pos, Vec* vel, s32 a7, u32 a8, f3
     return group;
 }
 
+#pragma dont_inline on
 void fn_800332B8(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2) {
-    Vec axis;
+    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec copy;
     Vec cross;
     Quaternion quat;
+    Mtx rot;
     f32 angle;
     s32 a;
     s32 b;
-    s32 idx;
-    s32 span;
 
     if (in != NULL) {
-        memcpy(&axis, in, 0xC);
-    } else {
-        memcpy(&axis, lbl_800E6778, 0xC);
+        memcpy(&copy, in, sizeof(Vec));
+        in = &copy;
     }
 
-    a = (s32)(lbl_803CC654 * (lo1 / lbl_803CC60C) + lbl_803CC5F0);
+    a = (s32)(2048.0f * (lo1 / 360.0f) + 0.5f);
     if (hi1 != lo1) {
-        span = (s32)(lbl_803CC654 * ((hi1 - lo1) / lbl_803CC60C) + lbl_803CC5F0);
-        a += rand() % span;
+        a += rand() % (s32)(2048.0f * ((hi1 - lo1) / 360.0f) + 0.5f);
     }
-    idx = a & 0x7FF;
-    if (idx >= 0x401) {
-        idx = 0x800 - idx;
-    }
-    out->x = maybeCosineArray[idx];
-    idx = (a + 0x600) & 0x7FF;
-    if (idx >= 0x401) {
-        idx = 0x800 - idx;
-    }
-    out->y = maybeCosineArray[idx];
+    out->x = fn_800335EC(a - 0x600);
+    out->y = fn_800335EC(a);
 
-    b = (s32)(lbl_803CC654 * (lo2 / lbl_803CC60C) + lbl_803CC5F0);
+    b = (s32)(2048.0f * (lo2 / 360.0f) + 0.5f);
     if (hi2 != lo2) {
-        span = (s32)(lbl_803CC654 * ((hi2 - lo2) / lbl_803CC60C) + lbl_803CC5F0);
-        b += rand() % span;
+        b += rand() % (s32)(2048.0f * ((hi2 - lo2) / 360.0f) + 0.5f);
     }
-    idx = b & 0x7FF;
-    if (idx >= 0x401) {
-        idx = 0x800 - idx;
-    }
-    angle = maybeCosineArray[idx];
-    out->x *= angle;
-    out->z = angle;
+    out->z = out->x * fn_800335EC(b);
+    out->x = out->x * fn_800335EC(b - 0x600);
 
-    if (in != NULL && PSVECMag(&axis) != lbl_803CC5F4) {
-        PSVECCrossProduct(&axis, out, &cross);
-        if (PSVECMag(&cross) != lbl_803CC5F4) {
+    if (in != NULL && PSVECMag(in) != 0.0f) {
+        angle = (f32)acos(PSVECDotProduct(&up, in));
+        PSVECCrossProduct(&up, in, &cross);
+        if (PSVECMag(&cross) != 0.0f) {
             C_QUATRotAxisRad(&quat, &cross, angle);
+            PSMTXQuat(rot, &quat);
+            PSMTXMultVec(rot, out, out);
+        } else {
+            PSVECScale(out, PSVECMag(in), out);
         }
     }
 }
+#pragma dont_inline reset
 
 f32 fn_800335BC(s32 angle) {
     s32 idx = angle;

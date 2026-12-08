@@ -3,7 +3,7 @@
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
-After check-in 11: unit 82.62% fuzzy (check-ins 1-11: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%); .text 82.30%, extab 39.44% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 12: unit 83.63% fuzzy (check-ins 1-12: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%); extab section moves with function bodies (baseline 46.3%; re-check after the file reorder), extabindex 0.
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
@@ -29,8 +29,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80030720 | pending | 40.5% | 99.6% | 1640 | 1640 |
 | fn_8002F258 | pending | 37.0% | 99.9% | 924 | 924 |
 | fn_80029CC8 | pending | 42.9% | 90.2% | 1284 | 1280 |
-| fn_8002A85C | pending | 48.4% | 48.4% | 1036 | 1104 |
-| fn_800332B8 | pending | 49.1% | 49.1% | 772 | 604 |
+| fn_8002A85C | pending | 48.4% | 70.8% | 1036 | 1052 |
+| fn_800332B8 | pending | 49.1% | 96.6% | 772 | 764 |
 | fn_8002ECA0 | pending | 49.4% | 49.4% | 1292 | 968 |
 | fn_8002B7F8 | pending | 48.8% | 52.4% | 1164 | 872 |
 | fn_800324EC | pending | 51.9% | 52.9% | 1012 | 732 |
@@ -259,6 +259,17 @@ fn_80029CC8 (update for the type-0xB billboard group created by fn_8002A1CC)
   [S1] redraft: ZMode (1,7,1), identity matrix from rodata, group origin through lbl_8017FFE0 into eye; per node delay--, else vel += acc, pos += vel, alpha = node[0x44] * life / life0; if eye.z <= -1 the node is projected (eye.xy * depth / eye.z, depth is an uninitialised stack float in the target and is read the same way here), a perpendicular strip is built from the view-space point, scaled by two width factors that grow with age (+0x28/+0x30, +0x2C/+0x34) and drawn as a 4-vertex quad with uv (0,1),(0,0),(1,0),(1,1); life--; dead nodes decrement the count the function returns (count == 0) -> 90.2%, 1280 vs 1284
   tried: five orderings of the local declarations for the stack layout (texObj lands at 0x7c, target 0x34): no change in score.
   next: stack layout (target texObj at 0x34 between eye and proj), texture-index lhz form, registers.
+
+fn_8002A85C (per-item callback of fn_8002B014 list B: draws a quad and ages it; returns life == 0 as u8)
+  baseline: 48.4% (draft 1104 bytes vs 1036)
+  [S1] redraft: ZMode (1,3,0), blend (1,4,6,0), quad of half the item size written to the global lbl_80180010 and run through graphicRelatedStructMaybe.mtx, texture setup from item[0x4D], four FIFO vertices (nested i/j loops walking a Vec* by two), then size += item+0x18/0x1C (before/after item+0x24 elapsed time), y -= 0.5 * item+0x10/0x14, alpha += s16 item+0x20/0x22 clamped in two separate ifs, life-- -> 62.4%; w/h locals + nested loops with pointer step -> 70.8%, 1052 vs 1036
+  next: the FIFO loop (target keeps the quad pointer in a register and does not recompute i*2 addresses), GXSetZMode argument order, texture-index lhz form.
+
+fn_800332B8 (random direction on a lat/long window, optionally rotated onto an input direction)
+  baseline: 49.1% (draft 604 bytes vs 772)
+  [S1] redraft: x = cos(a), y = sin(a) from the cosine table (fn_800335EC(a - 0x600) / fn_800335EC(a)), z = x * sin(b), x = x * cos(b); a and b come from 2048*(lo/360)+0.5 plus rand() % span when hi != lo; with an input vector: copy it, rotate (0,1,0) onto it through acos(dot) / cross / quaternion (or scale by |in| if the cross is zero) -> 96.6%, 764 vs 772
+  IMPORTANT: this function is now small enough that -inline deferred inlines it into its callers (spawnDaisyStarEffect, spawnPeachStarEffect, fn_8002A1CC, fn_800297F0, fn_80027300 all dropped 25-60 points); it is wrapped in #pragma dont_inline on/reset, as the target calls it.
+  next: register numbering and the two table-lookup forms.
 
 ## Open questions
 
