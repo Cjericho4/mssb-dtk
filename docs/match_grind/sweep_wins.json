@@ -412,5 +412,86 @@
   "from": 87.054,
   "to": 87.878,
   "desc": "L8: `u32 other;` u32 -> s32"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_UpdateAI",
+  "from": 97.039,
+  "to": 97.168,
+  "desc": "move `s8 p;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_UpdateAI",
+  "from": 97.168,
+  "to": 97.218,
+  "desc": "move `SDAI* ai;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_SpawnCoins",
+  "from": 96.492,
+  "to": 96.573,
+  "desc": "swap declarations `u8 burstMode = FALSE;` / `int i;`"
+ },
+ {
+  "rule": "loop",
+  "bucket": "REG:gs",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_FireBarBurnPlayers",
+  "from": 98.073,
+  "to": 98.624,
+  "desc": "L9: for (p = 0; p < 4; ...) -> do/while"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+imm",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_UpdateCoinBag",
+  "from": 98.432,
+  "to": 98.491,
+  "desc": "swap declarations `int best;` / `int p;`"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:fs+fv",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_ThwompPlace",
+  "from": 99.553,
+  "to": 99.724,
+  "desc": "order varZ,varX,meanX,sumX,meanZ,sumZ"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:fs+fv",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_ThwompPlace",
+  "from": 99.724,
+  "to": 99.763,
+  "desc": "order varZ,varX,meanX,sumZ,meanZ,sumX"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:fv",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_ThwompPlace",
+  "from": 99.803,
+  "to": 99.882,
+  "desc": "order along,projX,edgeSin,rejX,projZ,rejZ,edgeCos"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_UpdateAI",
+  "from": 97.869,
+  "to": 97.878,
+  "desc": "swap declarations `f32 lx;` / `f32 lz;`"
  }
 ]
