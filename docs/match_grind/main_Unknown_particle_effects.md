@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 24: unit 94.38% fuzzy; .text 94.09%, extab 33.62%, extabindex 0. setDaisyStarEffectTarget 100%, fn_8002E3DC 89.2%.
 After check-in 23: unit 94.12% fuzzy; .text 93.82%, extab 39.66%, extabindex 0. fn_8002AC68 95.6%, allocParticleEffect 98.2%.
 After check-in 22: unit 93.60% fuzzy; .text 93.30%, extab 39.66%, extabindex 0. fn_80032284 93.1%, fn_800330CC 94.3%.
 After check-in 21: unit 93.16% fuzzy; .text 92.86%, extab 39.66%, extabindex 0. fn_80033620 96.7%, fn_80028F48 94.6%.
@@ -46,7 +47,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80033794 | matched | 56.8% | 100.0% | 56 | 56 |
 | fn_80033CC8 | pending | 57.2% | 97.3% | 668 | 672 |
 | pitchingMachinePitching | matched | 54.2% | 100.0% | 204 | 204 |
-| fn_8002E3DC | pending | 59.0% | 78.1% | 1100 | 1100 |
+| fn_8002E3DC | pending | 59.0% | 89.2% | 1100 | 1100 |
 | fn_8003403C | pending | 60.3% | 60.3% | 184 | 184 |
 | fn_8003414C | pending | 60.8% | 93.8% | 212 | 212 |
 | fn_80027674 | matched | 60.8% | 100.0% | 676 | 676 |
@@ -64,7 +65,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_800330CC | pending | 67.0% | 94.3% | 492 | 500 |
 | allocParticleEffect | pending | 68.4% | 98.2% | 308 | 312 |
 | fn_80031F34 | pending | 72.1% | 90.9% | 260 | 260 |
-| setDaisyStarEffectTarget | pending | 70.0% | 76.9% | 124 | 128 |
+| setDaisyStarEffectTarget | matched | 70.0% | 100.0% | 124 | 124 |
 | fn_800339F0 | pending | 65.4% | 78.1% | 52 | 60 |
 | minigamesGXStuff | pending | 84.2% | 86.5% | 924 | 868 |
 | fn_80033964 | pending | 86.6% | 86.6% | 140 | 132 |
@@ -407,6 +408,17 @@ fn_8002AC68 (940 vs 940; 71.7 -> 95.6)
 - Draws one ground-plane quad for a node (corners built from size*0.5 in x/z at y = 0, texture/TEV setup, GX_QUADS, uv from lbl_800F7860) and then steps its size and alpha; returns whether its life reached zero.
 - [S1] Corners computed as `-w * scale` etc.; the vertex loop is a plain 4-iteration `for (k)` (the compiler unrolls it by two as the target does; the nested n/j loops and hand-unrolled variants gave 86.3 / 89.2); 71.7 -> 95.6 (kept). A `h` before `w` declaration order made no difference.
   next: the target loads lbl_803CC5F4/lbl_803CC5F0 first and computes the corners in a different order, hoists `item[0x4D]` into r29 (we form `lhzx`), and the magic-number pool name differs (tfd vs literal).
+
+### Check-in 24: setDaisyStarEffectTarget, fn_8002E3DC
+
+setDaisyStarEffectTarget (124 vs 124; 76.9 -> 100.0)
+- Finds the live type-0xA (Daisy star) group with findGroupAfter and, if its word at +0x40 is non-zero, copies the target position into +0x24 field by field (float loads, as the target) and writes target - current into +0x30 with PSVECSubtract. Readability pass: done (0xA stays a literal; no group-type enum exists yet, see Open questions).
+- [S1] findGroupAfter(NULL, 0xA) + per-field f32 copies: 76.9 -> 100.0.
+
+fn_8002E3DC (1100 vs 1100; 77.1 -> 89.2)
+- Fade-out billboard draw: each node steps life (clamped at 0, not while paused), reduces alpha by a/b, interpolates its size, builds the four view-space corners, sets up the texture per node and draws a GX_QUADS quad; returns whether no node has life left.
+- [S1] Plain 4-iteration vertex loop (compiler unrolls by two like the target), do-while node loop, `life -= (paused == 0) & (life > 0)` (branchless in the target), `alive += (life > 0)`, `scale * w` operand order, size stored from one local: 77.1 -> 78.1 -> 86.9 -> 89.2 (kept).
+  next: register assignment of the hoisted constants (target scale in f29, zOff in f30, magic double in f31; ours f31/f30/f29), and the first-iteration `lbz` hoists.
 
 ## Open questions
 

@@ -2136,16 +2136,12 @@ BOOL fn_8002C56C(u8* group) {
 }
 
 void setDaisyStarEffectTarget(Vec* target) {
-    u8* effect = *(u8**)(lbl_803CBC84 + 0x4);
+    u8* effect = (u8*)findGroupAfter(NULL, 0xA);
 
-    while (effect != NULL) {
-        if ((effect[0x17] & 0x7F) == 0xA) {
-            break;
-        }
-        effect = *(u8**)(effect + 0x4);
-    }
     if (effect != NULL && *(u16*)(effect + 0x40) != 0) {
-        *(Vec*)(effect + 0x24) = *target;
+        ((Vec*)(effect + 0x24))->x = target->x;
+        ((Vec*)(effect + 0x24))->y = target->y;
+        ((Vec*)(effect + 0x24))->z = target->z;
         PSVECSubtract((Vec*)(effect + 0x24), (Vec*)(effect + 0x18), (Vec*)(effect + 0x30));
     }
 }
@@ -2458,8 +2454,6 @@ BOOL fn_8002E3DC(u8* group) {
     u8* tex;
     s32 alive = 0;
     s32 k;
-    s32 n;
-    s32 j;
     f32 scale = lbl_803CC5F0;
     f32 zOff = lbl_803CC5F4;
     f32 w;
@@ -2468,34 +2462,34 @@ BOOL fn_8002E3DC(u8* group) {
     GXSetZMode(1, 7, 0);
     GXSetBlendMode(1, 4, 5, 0);
 
-    while (node != NULL) {
+    do {
         if (lbl_80366158[0x28] == 0) {
             s16 life = *(s16*)(node + 0x4A);
-            if (life > 0) {
-                life -= 1;
-            }
+            life -= (lbl_80366158[0x28] == 0) & (life > 0);
             *(s16*)(node + 0x4A) = life;
             node[0x43] = (u8)(node[0x43] - *(s32*)(node + 0x18) / *(s32*)(node + 0x1C));
             {
                 f32 t = (f32)(*(s32*)(node + 0x1C) - life) / (f32)*(s32*)(node + 0x1C);
-                *(f32*)(node + 0x3C) = *(f32*)(node + 0x10) + (*(f32*)(node + 0x14) - *(f32*)(node + 0x10)) * t;
-                *(f32*)(node + 0x38) = *(f32*)(node + 0x3C);
+                f32 sz = *(f32*)(node + 0x10) + (*(f32*)(node + 0x14) - *(f32*)(node + 0x10)) * t;
+
+                *(f32*)(node + 0x3C) = sz;
+                *(f32*)(node + 0x38) = sz;
             }
         }
 
         w = *(f32*)(node + 0x38);
         h = *(f32*)(node + 0x3C);
-        lbl_80180010[0].x = -w * scale;
-        lbl_80180010[0].y = -h * scale;
+        lbl_80180010[0].x = scale * -w;
+        lbl_80180010[0].y = scale * -h;
         lbl_80180010[0].z = zOff;
-        lbl_80180010[1].x = w * scale;
-        lbl_80180010[1].y = -h * scale;
+        lbl_80180010[1].x = scale * w;
+        lbl_80180010[1].y = scale * -h;
         lbl_80180010[1].z = zOff;
-        lbl_80180010[2].x = w * scale;
-        lbl_80180010[2].y = h * scale;
+        lbl_80180010[2].x = scale * w;
+        lbl_80180010[2].y = scale * h;
         lbl_80180010[2].z = zOff;
-        lbl_80180010[3].x = -w * scale;
-        lbl_80180010[3].y = h * scale;
+        lbl_80180010[3].x = scale * -w;
+        lbl_80180010[3].y = scale * h;
         lbl_80180010[3].z = zOff;
         for (k = 0; k < 4; k++) {
             PSMTXMultVec(graphicRelatedStructMaybe.mtx, &lbl_80180010[k], &lbl_80180010[k]);
@@ -2519,25 +2513,18 @@ BOOL fn_8002E3DC(u8* group) {
         }
 
         GXBegin(0x80, 0, 4);
-        k = 0;
-        for (n = 0; n < 2; n++) {
-            for (j = 0; j < 2; j++) {
-                Vec* corner = &lbl_80180010[n * 2 + j];
-                u16* uv;
+        for (k = 0; k < 4; k++) {
+            u16* uv;
 
-                GXPosition3f32(*(f32*)(node + 0x4) + corner->x, *(f32*)(node + 0x8) + corner->y, *(f32*)(node + 0xC) + corner->z);
-                GXColor1u32(*(u32*)(node + 0x40));
-                uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
-                GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
-                k++;
-            }
+            GXPosition3f32(*(f32*)(node + 0x4) + lbl_80180010[k].x, *(f32*)(node + 0x8) + lbl_80180010[k].y, *(f32*)(node + 0xC) + lbl_80180010[k].z);
+            GXColor1u32(*(u32*)(node + 0x40));
+            uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
+            GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
         }
 
-        if (*(s16*)(node + 0x4A) > 0) {
-            alive++;
-        }
+        alive += (*(s16*)(node + 0x4A) > 0);
         node = *(u8**)node;
-    }
+    } while (node != NULL);
     return alive == 0;
 }
 
