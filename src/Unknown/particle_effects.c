@@ -2647,10 +2647,10 @@ BOOL fn_8002ECA0(u8* group) {
     GXTexObj texObj;
     Vec dir;
     GXTlutObj tlutObj;
+    u8* node = *(u8**)(group + 0xC);
+    u8** link = (u8**)(group + 0xC);
     u8* removedHead = NULL;
     u8* removedTail = NULL;
-    u8** link = (u8**)(group + 0xC);
-    u8* node = *link;
     s32 alive = 0;
     u8* base;
     f32 zero;
@@ -2658,6 +2658,7 @@ BOOL fn_8002ECA0(u8* group) {
     f32 mag;
     s32 prim;
     s32 a;
+    s32 idx;
 
     GXSetBlendMode(1, 4, 5, 0);
     GXSetZMode(1, 3, 0);
@@ -2666,11 +2667,12 @@ BOOL fn_8002ECA0(u8* group) {
     do {
         PSVECSubtract((Vec*)(node + 0x4), (Vec*)(node + 0x10), &dir);
         base = *(u8**)(group + 0x10);
+        idx = node[0x4D];
         if (base == NULL) {
             GXSetTevOrder(0, 0, 0, 4);
         } else {
             GXSetTevOrder(0, 0, 1, 4);
-            tex = base + (*(u16*)(base + node[0x4D] * 0x20 + 0x20)) * 0x20 + 0x4;
+            tex = base + (*(u16*)(base + idx * 0x20 + 0x20)) * 0x20 + 0x4;
             if (*(void**)(tex + 0x4) != NULL) {
                 GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
                 GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
@@ -4273,49 +4275,36 @@ void minigamesSetSomePointers(void) {
 }
 
 void minigamesGXStuff(void) {
-    u8* node;
-    u8* next;
-    u8* prev;
-    u8* sub;
-    u8* tail;
+    ParticleGroup* g;
+    ParticleGroup* found;
     BOOL result;
     GXTexObj texObj;
 
     if (lbl_803CBC78 != 0) {
         lbl_803CBC78 = 0;
-        node = *(u8**)(lbl_803CBC84 + 0x4);
-        while (node != NULL) {
-            next = *(u8**)(node + 0x4);
-            if (*(void**)(node + 0x8) != NULL) {
-                prev = *(u8**)(node + 0x0);
-                if (prev != NULL) {
-                    *(u8**)(prev + 0x4) = next;
+        g = ((ParticleGroup*)lbl_803CBC84)->next;
+        while (g != NULL) {
+            found = g;
+            g = g->next;
+            if (found->update != NULL) {
+                if (found->prev != NULL) {
+                    found->prev->next = found->next;
                 }
-                if (next != NULL) {
-                    *(u8**)(next + 0x0) = prev;
+                if (found->next != NULL) {
+                    found->next->prev = found->prev;
                 }
-                *(void**)(node + 0x8) = NULL;
-                sub = *(u8**)(node + 0xC);
-                tail = sub;
-                if (tail != NULL) {
-                    while (*(u8**)tail != NULL) {
-                        tail = *(u8**)tail;
-                    }
-                    *(void**)tail = lbl_803CBC74;
-                    lbl_803CBC74 = sub;
-                }
-                *(void**)(node + 0x0) = NULL;
-                *(void**)(node + 0x4) = lbl_803CBC80;
-                lbl_803CBC80 = node;
+                found->update = NULL;
+                fn_80033794(found->nodes);
+                found->prev = NULL;
+                found->next = lbl_803CBC80;
+                lbl_803CBC80 = found;
             }
-            node = next;
         }
-        *(void**)(lbl_803CBC84 + 0x4) = NULL;
+        ((ParticleGroup*)lbl_803CBC84)->next = NULL;
         return;
     }
 
-    node = *(u8**)(lbl_803CBC84 + 0x4);
-    if (node == NULL) {
+    if (((ParticleGroup*)lbl_803CBC84)->next == NULL) {
         return;
     }
 
@@ -4345,36 +4334,26 @@ void minigamesGXStuff(void) {
     GXSetCurrentMtx(0);
     SetFogNone();
 
-    node = *(u8**)(lbl_803CBC84 + 0x4);
-    while (node != NULL) {
-        result = FALSE;
-        if (*(void**)(node + 0x8) != NULL) {
-            result = ((BOOL (*)(u8*))*(void**)(node + 0x8))(node);
+    g = ((ParticleGroup*)lbl_803CBC84)->next;
+    while (g != NULL) {
+        found = g;
+        if (g->update != NULL) {
+            result = g->update((u8*)g);
         }
-        next = *(u8**)(node + 0x4);
-        if (result != FALSE && *(void**)(node + 0x8) != NULL) {
-            prev = *(u8**)(node + 0x0);
-            if (prev != NULL) {
-                *(u8**)(prev + 0x4) = next;
+        g = g->next;
+        if (result != FALSE && found->update != NULL) {
+            if (found->prev != NULL) {
+                found->prev->next = found->next;
             }
-            if (next != NULL) {
-                *(u8**)(next + 0x0) = prev;
+            if (found->next != NULL) {
+                found->next->prev = found->prev;
             }
-            *(void**)(node + 0x8) = NULL;
-            sub = *(u8**)(node + 0xC);
-            tail = sub;
-            if (tail != NULL) {
-                while (*(u8**)tail != NULL) {
-                    tail = *(u8**)tail;
-                }
-                *(void**)tail = lbl_803CBC74;
-                lbl_803CBC74 = sub;
-            }
-            *(void**)(node + 0x0) = NULL;
-            *(void**)(node + 0x4) = lbl_803CBC80;
-            lbl_803CBC80 = node;
+            found->update = NULL;
+            fn_80033794(found->nodes);
+            found->prev = NULL;
+            found->next = lbl_803CBC80;
+            lbl_803CBC80 = found;
         }
-        node = next;
     }
 }
 

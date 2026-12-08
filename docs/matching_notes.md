@@ -6511,3 +6511,18 @@ MWCC treats data reached through a `const T*` as unable to alias stores made els
 batches its loads; the target reloading after each store means the parameter was a plain `T*`. spani_default's
 allocateGraphicsSlot (85% -> 100%) and addGraphicsElementToScene (94.6% -> 100%) only matched once
 `const UIRecordDescriptor*` became `UIRecordDescriptor*`.
+
+## A named float constant written as `extern f32` can alias stores; a literal cannot (2026-12-08)
+
+First seen: `Unknown/particle_effects.c`, fn_8003403C (60.3% -> 100%). The target names its pooled `.sdata2`
+floats (`lbl_803CC5F0` = 0.5f, `lbl_803CC5F4` = 0.0f), so a draft naturally reads them as `extern f32`. That is
+codegen-neutral only when no store sits between the loads. MWCC must assume an `extern f32` can alias a store to
+another global (here the quad buffer `lbl_80180010`), so it keeps each load after the preceding store and the
+multiplies stay interleaved with the stores. A literal (`0.5f`) is a read-only pool constant: the scheduler hoists the
+`lfs` and the `fmuls` ahead of the stores exactly as the target does. Symptom: same instructions, but the target
+issues the constant `lfs` and the dependent arithmetic early (even into the prologue) while ours loads them late,
+next to the stores. Fix: write the literal and take the relocation-name mismatch (`@N` vs `lbl_`), which
+resolves once the unit defines its own `.sdata2`. Measure per function: in the same file ten other functions gained
+0.3-4.6 points, but fn_8003414C dropped 2-3.5 points per line, so it really reads the named constants. This
+contradicts the "codegen stays byte-identical" assumption in the text-engine `.sdata2` note above when stores are
+involved.

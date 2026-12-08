@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 30: unit 96.30% fuzzy; .text 96.04%. minigamesGXStuff 98.0%, fn_8002ECA0 99.6% (report 99.86), fn_800324EC unchanged at 85.6%.
 After check-in 29: unit 96.07% fuzzy; .text 95.82%, extab 36.85% (was 50.22; section only, moves with saved-register sets), .sdata2 44.6% (was 47.4). fn_8003403C 100% in the report (objdiff 99.8%: pool names only), fn_8002F9FC 99.4%; sdata2 extern constants replaced by literals in eleven functions.
 After check-in 27: unit 95.37% fuzzy; .text 95.11%. Texture-index lookup lead resolved where the target uses lhz 0x20; fn_80033B58 100% in the report (objdiff 99.95%: only the `tfd` pool name).
 After check-in 26: unit 95.31% fuzzy; .text 95.04%, extab 50.43%, extabindex 29.1% (was 30.9; section only, moves with function sizes). linkNewGroup register copy lead resolved for the stand-alone spawners.
@@ -45,7 +46,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80029CC8 | pending | 42.9% | 90.6% | 1284 | 1280 |
 | fn_8002A85C | pending | 48.4% | 90.6% | 1036 | 1052 |
 | fn_800332B8 | pending | 49.1% | 96.6% | 772 | 764 |
-| fn_8002ECA0 | pending | 49.4% | 97.4% | 1292 | 1292 |
+| fn_8002ECA0 | pending | 49.4% | 99.6% | 1292 | 1292 |
 | fn_8002B7F8 | pending | 48.8% | 97.6% | 1164 | 1172 |
 | fn_800324EC | pending | 51.9% | 85.6% | 1012 | 960 |
 | fn_80033794 | matched | 56.8% | 100.0% | 56 | 56 |
@@ -71,7 +72,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80031F34 | pending | 72.1% | 90.9% | 260 | 260 |
 | setDaisyStarEffectTarget | matched | 70.0% | 100.0% | 124 | 124 |
 | fn_800339F0 | matched | 65.4% | 100.0% | 52 | 52 |
-| minigamesGXStuff | pending | 84.2% | 86.5% | 924 | 868 |
+| minigamesGXStuff | pending | 84.2% | 98.0% | 924 | 920 |
 | fn_80033964 | pending | 86.6% | 86.6% | 140 | 132 |
 | fn_80027918 | pending | 38.2% | 87.5% | 80 | 72 |
 | setPeachStarEffectTarget | pending | 85.0% | 88.2% | 124 | 128 |
@@ -488,6 +489,29 @@ fn_8002F9FC (956 vs 956; 85.07 -> 99.48 report / 99.39 objdiff)
   [3] separate `i` counter for the transform loop in three declaration orders -> same; Vec* walking pointer for the transform loop -> 99.08; `lbl_80180010 + k` -> same; sweep tool (43 variants) -> nothing better
   next: only the transform loop's counter/pointer pair (target r23/r22, ours r22/r23) and the vertex loop's k/pointer pair (r4/r5 swapped).
   Same `idx` hoist probably applies to fn_8002ECA0 (its next: line notes the same lbz 0x4d hoist).
+
+### Check-in 30: fn_8002ECA0, minigamesGXStuff, fn_800324EC
+
+fn_8002ECA0 (1292 vs 1292; report 97.69 -> 99.86, objdiff 97.43 -> 99.60)
+  [1] `idx = node[0x4D]` read right after `base` (as fn_8002F9FC) -> 98.05 (KEPT); same with the TextureBody index spelling -> 97.66 (target uses lhzx here)
+  [2] sweep tool (55 variants): removedHead last + removedTail/link swapped -> 98.08 (superseded by [3])
+  [3] declaration order: `node = *(u8**)(group + 0xC)` first, then link, removedHead, removedTail, alive -> 99.60 (KEPT); alive at each other position, link after the list heads, tail before head -> 98.67..99.61 (the 99.61 one differs only by a hundredth; kept the natural order)
+  next: alive (target r28) and link (target r25) are swapped; nothing else.
+
+minigamesGXStuff (924 vs 920; 86.55 -> 98.01)
+  [1] both unlink loops rewritten in the pitchingMachinePitching shape (ParticleGroup fields, `found = g; g = g->next;`, prev/next re-read through found, fn_80033794(found->nodes) inlined instead of a hand-written tail walk), early return when the list is empty -> 94.91
+  [2] `result` not initialised before the update call -> 96.57 (KEPT). The target has no `li` for it: when update is NULL the stale value is tested, but the following `found->update != NULL` check then fails anyway, so the behaviour is the same as the game.
+  [3] `found = g` at the top of the second loop body -> 98.01 (KEPT); empty-if `(result = ...)` form, `if (update && (result = ...))` with found in both arms, `g = found->next` -> 96.57..97.48
+  next: target keeps `found` in r31 in both loops and emits `mr. r30,r3; beq` (a test of the call result that branches to the next instruction); ours copies g before the call (r29) and keeps the first loop's found in r7.
+
+fn_800324EC (1012 vs 960; 85.62, unchanged)
+  Target keeps two dead stores that ours drops: the camera translation Vec (stfs to 0x8..0x10, the slot shared with the block-scoped pos2) and a non-volatile 32-word colour array filled by a loop that MWCC unrolled as 31 stores plus a one-iteration remainder (unsigned compare, remainder reloads colors[0] from the stack).
+  [1] inline helpers getMtxTrans(Mtx, Vec*) / fillWords(u32*, value, count) -> 85.62 / 78.98; non-volatile array alone -> 68.39 (stores removed); u32 index -> 67.86
+  [2] `volatile Vec cam` -> 85.42; `Vec* c = &cam` stores -> 68.39 (non-vol) / 85.62 (vol); empty static inline taking (&cam, colors) at the fill or at the end -> 68.39
+  [3] fill loop forms on a non-volatile array: `u32* p = colors; p[i] = color` -> 85.62 (stores kept, = volatile codegen); same with u32 i -> 78.98; `colors[0] = color; for (i = 1; ...) colors[i] = colors[0]` -> 85.07 (closest shape: 30 unrolled + remainder reloading colors[0], but an entry test and cmpwi remain); u32 i -> 85.30; i from 0 -> 73.6 / 74.34
+  next: the remainder loop reading colors[0] and a trip count of 32 suggest `colors[i] = colors[0]` over i = 0..31 with colors[0] set in a way MWCC does not treat as a known constant; the cam stores suggest cam's address is taken somewhere the optimiser cannot see through. Unresolved.
+
+docs/matching_notes.md: added "A named float constant written as `extern f32` can alias stores; a literal cannot" (from check-in 29).
 
 ## Open questions
 

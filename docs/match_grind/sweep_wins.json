@@ -412,5 +412,23 @@
   "from": 87.054,
   "to": 87.878,
   "desc": "L8: `u32 other;` u32 -> s32"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002ECA0",
+  "from": 98.05,
+  "to": 98.065,
+  "desc": "move `u8* removedHead = NULL;` last"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002ECA0",
+  "from": 98.065,
+  "to": 98.081,
+  "desc": "swap declarations `u8* removedTail = NULL;` / `u8** link = (u8**)(grou...`"
  }
 ]
