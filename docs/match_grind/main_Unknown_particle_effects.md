@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 43: unit 98.21% fuzzy; .text 97.97%. fn_80033620 100%, fn_80029CC8 98.8%, fn_80031034 97.9%.
 After check-in 42: unit 98.11% fuzzy; .text 97.87%, extab 42.2% (section only). fn_80028628 99.5%, fn_8002E828 99.0%, fn_80030D88 98.8%.
 After check-in 41: unit 97.92% fuzzy; .text 97.68%, .sdata2 43.9% (was 44.6; the pi pool entry is now a compiler literal). minigamesSetSomePointers 100% and minigamesSetSomePointers2 100% in the report (objdiff 99.95%: pool names only), fn_8003414C 97.0%.
 Renamed (user-approved, after check-in 41): fn_80033964 -> freeParticleEffect (callers in sta_c2.c/sta_c5.c pair it with allocParticleEffect); fn_80033928 -> particleGroupTypeExists (body: does any active group have this type). Older log entries now use the new names.
@@ -41,7 +42,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002FDB8 | pending | 10.7% | 99.9% | 1720 | 1720 |
 | fn_80028628 | pending | 14.5% | 99.5% | 2336 | 2336 |
 | spawnDaisyStarEffect | pending | 15.1% | 98.7% | 2528 | 2528 |
-| fn_80031034 | pending | 16.8% | 96.8% | 1936 | 1928 |
+| fn_80031034 | pending | 16.8% | 97.9% | 1936 | 1932 |
 | fn_80027968 | pending | 22.0% | 94.2% | 3012 | 3052 |
 | fn_8002C56C | pending | 22.3% | 98.0% | 2148 | 2148 |
 | fn_8002F5F4 | pending | 21.0% | 99.6% | 1032 | 1032 |
@@ -57,7 +58,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_800297F0 | matched | 39.6% | 100% | 1240 | 1240 |
 | fn_80030720 | pending | 40.5% | 99.9% | 1640 | 1640 |
 | fn_8002F258 | pending | 37.0% | 100% | 924 | 924 |
-| fn_80029CC8 | pending | 42.9% | 96.7% | 1284 | 1280 |
+| fn_80029CC8 | pending | 42.9% | 98.8% | 1284 | 1284 |
 | fn_8002A85C | pending | 48.4% | 97.9% | 1036 | 1040 |
 | fn_800332B8 | pending | 49.1% | 97.0% | 772 | 764 |
 | fn_8002ECA0 | pending | 49.4% | 99.8% | 1292 | 1292 |
@@ -79,7 +80,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80030470 | pending | 62.7% | 98.6% | 688 | 688 |
 | fn_80028F48 | pending | 66.1% | 97.5% | 1556 | 1564 |
 | fn_80032064 | matched | 64.6% | 100% | 544 | 544 |
-| fn_80033620 | pending | 67.3% | 96.6% | 372 | 372 |
+| fn_80033620 | matched | 67.3% | 100% | 372 | 372 |
 | fn_80032284 | pending | 66.9% | 99.1% | 616 | 620 |
 | fn_800330CC | pending | 67.0% | 99.1% | 492 | 496 |
 | allocParticleEffect | pending | 68.4% | 98.2% | 308 | 312 |
@@ -729,6 +730,28 @@ fn_8002E828 (check-in 42; 1144 vs 1144)
   [1] fn_8002E3DC's recipes: decrement written `(life > 0) & (paused == 0)` -> 97.45; alive declared first -> 97.08; idx = node[0x4D] after base -> 97.45; h loaded before w -> 96.61; combined, plus the unused `Mtx identity` local removed (neutral) -> 98.97 (kept)
   [2] match_sweep: nothing; separate j for the vertex loop and idx before k -> same; `-w * scale` operand order -> 98.60
   remaining: alive / k / idx register numbering (target alive r22, k and idx share r25) and the vertex loop counter r4 vs r5.
+
+fn_80033620 (check-in 43; 372 vs 372)
+  baseline: 96.67
+  [1] best = NULL after the first PSMTXMultVec and bestZ (the target clears it after the call) -> 99.41 (kept; before bestZ the same; best declared inside the block 99.41; best declared first 96.24)
+  [2] declarations node, best, count (best between node and count) -> 100% (matched); count first 98.76; count assigned after the declarations, best declared last in the block -> same 99.41
+  final source: `u8* node = *(u8**)(base + 0xC); u8* best; u32 count = 0;` and in the block `PSMTXMultVec(lbl_8017FFE0, (Vec*)(node + 0x4), &tmp); bestZ = tmp.z; best = NULL;`
+  readability pass: done (ParticleGroup* parameter, ParticleNode* locals with next/delay/life/pos; NodeBlob stays for the 0x60-byte swap since ParticleNode is only declared to 0x58). Still 100%.
+
+fn_80029CC8 (check-in 43; 1284 vs 1284)
+  baseline: 96.39 objdiff / 96.80 report
+  [1] stack layout: the target's frame is tlutObj 0x10, p 0x1c, eye 0x28, texObj 0x34, proj 0x54, perp 0x60, quad 0x6c..0x9c, and it keeps &perp in r31 with &quad[1..3] in r30..r28, i.e. perp and quad are one object. perp + quad as `Vec v[5]` -> 98.44; as `struct { Vec perp; Vec quad[4]; } corners` -> 98.44 (kept, readable); proj also inside (v[6] / struct with proj first) -> 97.38
+  [2] proj declaration first / after texObj / after eye / last / block-scoped -> 98.40..98.44 (proj still lands below texObj)
+  [3] texture setup as a static inline helper with its own texObj/tlutObj/tex locals -> 98.06 (reverted)
+  remaining: proj allocated at 0x34 and texObj at 0x40 (target texObj 0x34, proj 0x54); register numbering follows.
+
+fn_80031034 (check-in 43; target 1936, ours 1932)
+  baseline: 96.32 objdiff / 96.84 report
+  [1] the written-out depth sort replaced by sortNodesByDepth with the view matrix as a parameter (`Mtx m`; fn_80031F34 passes lbl_8017FFE0, this function gfx->viewB) -> 97.17 (kept; fn_80031F34, fn_8002B014 and maybeTexOrSpriteRelated unchanged). Count passed through a local -> 96.87
+  [2] unused locals (count, j, tail) removed -> same (kept); the quad transform loop through multVecArray (helper moved above) -> 96.82 (reverted)
+  [3] sort result in a separate head local (copied before or after the relink setup) -> same; store to the group then reload -> 96.28
+  [4] match_sweep: base/tex declaration swap -> 97.36 (kept by hand)
+  remaining: the inline's count register (target r22), node copied into r17 after the sort (`mr r17, r26`) where ours walks in r23, quad base r21 vs r17 and the first quad store off r24; size 4 bytes short.
 
 ## Open questions
 

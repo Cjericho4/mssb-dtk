@@ -156,7 +156,7 @@ typedef struct ParticleSortEntry {
     f32 z;
 } ParticleSortEntry;
 
-static inline void* sortNodesByDepth(void* head, s32 count) {
+static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
     s32 n;
     u8* buf;
     u8* cursor;
@@ -177,7 +177,7 @@ static inline void* sortNodesByDepth(void* head, s32 count) {
                 break;
             }
             *(u8**)cursor = node;
-            PSMTXMultVec(lbl_8017FFE0, (Vec*)(node + 0x4), &tmp);
+            PSMTXMultVec(m, (Vec*)(node + 0x4), &tmp);
             *(f32*)(cursor + 0x4) = tmp.z;
             cursor += 0x8;
             i++;
@@ -1382,8 +1382,10 @@ void fn_800297F0(void* group, Vec* origin, Vec* dirIn, u8* cfg) {
 
 BOOL fn_80029CC8(u8* group) {
     Mtx ident = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
-    Vec quad[4];
-    Vec perp;
+    struct {
+        Vec perp;
+        Vec quad[4];
+    } corners;
     Vec proj;
     GXTexObj texObj;
     Vec eye;
@@ -1435,30 +1437,30 @@ BOOL fn_80029CC8(u8* group) {
                 proj.y = eye.y * p.z / eye.z;
                 proj.z = p.z;
                 PSVECSubtract(&p, &proj, &proj);
-                perp.x = -proj.y;
-                perp.y = proj.x;
-                perp.z = 0.0f;
+                corners.perp.x = -proj.y;
+                corners.perp.y = proj.x;
+                corners.perp.z = 0.0f;
                 proj.z = 0.0f;
                 elapsed = *(s16*)(node + 0x46) - *(s16*)(node + 0x4A);
                 scaleA = *(f32*)(node + 0x28) + *(f32*)(node + 0x30) * (f32)elapsed / (f32)*(s16*)(node + 0x46);
                 scaleB = *(f32*)(node + 0x2C) + *(f32*)(node + 0x34) * (f32)elapsed / (f32)*(s16*)(node + 0x46);
                 PSVECScale(&proj, scaleB, &proj);
-                PSVECScale(&perp, scaleA / 2.0f, &perp);
-                PSVECAdd(&p, &perp, &quad[0]);
-                PSVECSubtract(&p, &perp, &quad[1]);
-                PSVECSubtract(&quad[1], &proj, &quad[2]);
-                PSVECSubtract(&quad[0], &proj, &quad[3]);
+                PSVECScale(&corners.perp, scaleA / 2.0f, &corners.perp);
+                PSVECAdd(&p, &corners.perp, &corners.quad[0]);
+                PSVECSubtract(&p, &corners.perp, &corners.quad[1]);
+                PSVECSubtract(&corners.quad[1], &proj, &corners.quad[2]);
+                PSVECSubtract(&corners.quad[0], &proj, &corners.quad[3]);
                 GXBegin(0x80, 0, 4);
-                GXPosition3f32(quad[0].x, quad[0].y, quad[0].z);
+                GXPosition3f32(corners.quad[0].x, corners.quad[0].y, corners.quad[0].z);
                 GXColor1u32(*(u32*)(node + 0x40));
                 GXTexCoord2f32(0.0f, 1.0f);
-                GXPosition3f32(quad[1].x, quad[1].y, quad[1].z);
+                GXPosition3f32(corners.quad[1].x, corners.quad[1].y, corners.quad[1].z);
                 GXColor1u32(*(u32*)(node + 0x40));
                 GXTexCoord2f32(0.0f, 0.0f);
-                GXPosition3f32(quad[2].x, quad[2].y, quad[2].z);
+                GXPosition3f32(corners.quad[2].x, corners.quad[2].y, corners.quad[2].z);
                 GXColor1u32(*(u32*)(node + 0x40));
                 GXTexCoord2f32(1.0f, 0.0f);
-                GXPosition3f32(quad[3].x, quad[3].y, quad[3].z);
+                GXPosition3f32(corners.quad[3].x, corners.quad[3].y, corners.quad[3].z);
                 GXColor1u32(*(u32*)(node + 0x40));
                 GXTexCoord2f32(1.0f, 1.0f);
             }
@@ -3231,12 +3233,11 @@ BOOL fn_80031034(u8* group) {
     GXTexObj texObj;
     GXTlutObj tlutObj;
     u8* node;
-    u8* base;
     u8* tex;
+    u8* base;
     u8** link;
     u8* removedHead;
     u8* removedTail;
-    u8* tail;
     ParticleGfx* gfx = (ParticleGfx*)lbl_8017EC00;
     Vec* quad;
     Vec shift;
@@ -3244,9 +3245,7 @@ BOOL fn_80031034(u8* group) {
     s32 alive;
     s32 blend;
     s32 alpha;
-    s32 count;
     s32 i;
-    s32 j;
     s32 k;
     f32 off;
 
@@ -3255,38 +3254,7 @@ BOOL fn_80031034(u8* group) {
     GXSetZMode(1, 3, group[0x18]);
     blend = -1;
 
-    count = *(u16*)(group + 0x14) & 0xFFF;
-    node = *(u8**)(group + 0xC);
-    i = 0;
-    if (count != 0) {
-        u8* buf = _OSAllocFromHeap(0x20, count * 16);
-        u8* cursor = buf;
-        u8* p;
-        Vec tmp;
-
-        while (node != NULL) {
-            if (i >= count) {
-                OSReport(lbl_800E688C);
-                break;
-            }
-            *(u8**)cursor = node;
-            PSMTXMultVec(gfx->viewB, (Vec*)(node + 0x4), &tmp);
-            *(f32*)(cursor + 0x4) = tmp.z;
-            cursor += 0x8;
-            i++;
-            node = *(u8**)node;
-        }
-        fn_800C07BC(buf, buf + count * 8, count, 8, fn_80032038);
-        node = *(u8**)buf;
-
-        p = buf;
-        while (--count != 0) {
-            *(u8**)(*(u8**)p) = *(u8**)(p + 0x8);
-            p += 0x8;
-        }
-        *(u8**)(*(u8**)p) = NULL;
-        fn_800ACFB0(buf);
-    }
+    node = sortNodesByDepth(*(u8**)(group + 0xC), *(u16*)(group + 0x14) & 0xFFF, gfx->viewB);
     *(u8**)(group + 0xC) = node;
 
     quad = gfx->quad;
@@ -3511,7 +3479,7 @@ void fn_80031CA4(s32 arg0, u8* arg1) {
 }
 
 void* fn_80031F34(void* head, s32 count) {
-    return sortNodesByDepth(head, count);
+    return sortNodesByDepth(head, count, lbl_8017FFE0);
 }
 
 s32 fn_80032038(const f32* a, const f32* b) {
@@ -3929,28 +3897,28 @@ typedef struct NodeBlob {
     u8 b[0x60];
 } NodeBlob;
 
-void fn_80033620(u8* base) {
-    u8* node = *(u8**)(base + 0xC);
+void fn_80033620(ParticleGroup* group) {
+    ParticleNode* node = group->nodes;
+    ParticleNode* best;
     u32 count = 0;
-    u8* best;
 
-    while (node != NULL && (*(u16*)(base + 0x14) & 0xFFF) > count) {
-        u8* next = *(u8**)node;
+    while (node != NULL && group->count > count) {
+        ParticleNode* next = node->next;
 
-        if (*(s16*)(node + 0x48) <= 0 && *(s16*)(node + 0x4A) != 0) {
+        if (node->delay <= 0 && node->life != 0) {
             Vec tmp;
             Vec cand;
             f32 bestZ;
-            void* nodeNext;
-            void* bestNext;
+            ParticleNode* nodeNext;
+            ParticleNode* bestNext;
             NodeBlob saved;
 
-            best = NULL;
-            PSMTXMultVec(lbl_8017FFE0, (Vec*)(node + 0x4), &tmp);
+            PSMTXMultVec(lbl_8017FFE0, &node->pos, &tmp);
             bestZ = tmp.z;
-            for (; next != NULL; next = *(u8**)next) {
-                if (*(s16*)(next + 0x48) <= 0 && *(s16*)(next + 0x4A) != 0) {
-                    PSMTXMultVec(lbl_8017FFE0, (Vec*)(next + 0x4), &cand);
+            best = NULL;
+            for (; next != NULL; next = next->next) {
+                if (next->delay <= 0 && next->life != 0) {
+                    PSMTXMultVec(lbl_8017FFE0, &next->pos, &cand);
                     if (bestZ > cand.z) {
                         best = next;
                         bestZ = cand.z;
@@ -3958,16 +3926,16 @@ void fn_80033620(u8* base) {
                 }
             }
             if (best != NULL) {
-                nodeNext = *(void**)node;
-                bestNext = *(void**)best;
+                nodeNext = node->next;
+                bestNext = best->next;
                 saved = *(NodeBlob*)node;
                 *(NodeBlob*)node = *(NodeBlob*)best;
                 *(NodeBlob*)best = saved;
-                *(void**)node = nodeNext;
-                *(void**)best = bestNext;
+                node->next = nodeNext;
+                best->next = bestNext;
             }
         }
-        node = *(u8**)node;
+        node = node->next;
         count++;
     }
 }
