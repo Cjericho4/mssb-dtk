@@ -3,7 +3,7 @@
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
-After check-in 4: unit 63.34% fuzzy (check-ins 1-3: 46.39%, 52.16%, 57.27%); .text 46.09%, .sdata2 37.5%, extab 58.6%, extabindex 0.
+After check-in 5: unit 66.77% fuzzy (check-ins 1-4: 46.39%, 52.16%, 57.27%, 63.34%); .text 46.09%, .sdata2 37.5%, extab 58.6%, extabindex 0.
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
@@ -15,8 +15,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80031034 | pending | 16.8% | 84.9% | 1936 | 1928 |
 | fn_80027968 | pending | 22.0% | 91.1% | 3012 | 3052 |
 | fn_8002C56C | pending | 22.3% | 92.7% | 2148 | 2148 |
-| fn_8002F5F4 | pending | 21.0% | 23.2% | 1032 | 560 |
-| fn_8002BC84 | pending | 23.9% | 23.9% | 1612 | 520 |
+| fn_8002F5F4 | pending | 21.0% | 99.1% | 1032 | 1036 |
+| fn_8002BC84 | pending | 23.9% | 99.6% | 1612 | 1612 |
 | fn_800328E0 | pending | 24.3% | 24.3% | 2028 | 1380 |
 | fn_80026E58 | pending | 25.2% | 25.2% | 1192 | 1104 |
 | maybeTexOrSpriteRelated | pending | 28.6% | 28.6% | 1436 | 1468 |
@@ -43,7 +43,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80027674 | pending | 60.8% | 61.2% | 676 | 620 |
 | fn_80031CA4 | pending | 61.7% | 62.4% | 656 | 600 |
 | fn_8002E828 | pending | 62.4% | 62.4% | 1144 | 1144 |
-| fn_8002F9FC | pending | 62.8% | 62.8% | 956 | 960 |
+| fn_8002F9FC | pending | 62.8% | 65.6% | 956 | 964 |
 | fn_8002B400 | pending | 63.5% | 63.5% | 1016 | 944 |
 | fn_80030D88 | pending | 62.4% | 64.7% | 684 | 628 |
 | fn_8002AC68 | pending | 65.2% | 65.2% | 940 | 848 |
@@ -175,6 +175,20 @@ fn_8002C56C (update/draw for Daisy star effect groups, type 0xA)
   [S1] redraft: three-phase node timeline (0x3c fade-in, 0x3e hold, 0x40 fade-out, 0x3a delay), each phase eases t = remaining/length through a cosine table lbl_803CB808 times (easeCos inline using fn_800335BC), builds a scaled offset and a velocity delta, alpha ramps at the end from node+0x48, optional axis rotation of the delta by 0.017453292 * (u16)(node+0x34 * elapsed), quad of 4 view-space vertices with uvs from lbl_800F78C0 chosen by the four nibbles of node+0x38 -> 88.4%
   [S1] ParticleUV struct for the uv table, paused pointer assigned after the blend mode -> 92.7%, 2148 vs 2148
   next: easeCos loop decrement placement (target decrements n mid-body), lhz 0x20(r3) texture index (lhzx in ours), register numbering.
+
+fn_8002BC84 (init for the type-5 ring spawner group; called by fn_8002C2D0)
+  baseline: 23.9% (draft 520 bytes vs 1612)
+  [S1] redraft: signature (group, Vec* pos, Vec* dir, cfg) (fn_8002C2D0's second parameter retyped Vec*, still 100%); ring of c[2] nodes spaced 360/c[2] degrees around dir (rotation from up to dir via acos(dot) + cross), special case c[2] == 1 (node velocity = dir * speed with 0.95..1.05 jitter); per node sin/cos spin, same tail as fn_800317C4 with lbl_803CB80C -> 92.8%, 1612/1612
+  [S1] local Vec vs[2] = {{0,1,0},{0,0,0}} (up, v) so the 24-byte rodata blob is copied in one go and the stack order matches -> 99.5%; declare angle, base, range in that order -> 99.6%
+  note: code is instruction-identical; the 0.4% left is only the rodata blob relocation (@N vs lbl_800E67A8) until the unit owns .rodata.
+  next: define the unit's .rodata (lbl_800E67A8, 24 bytes) in C or accept; nothing else to do.
+
+fn_8002F5F4 (line of trail pairs along dir; callers rep_7A28.c, pitcher_fire_effect.c)
+  baseline: 23.2% (draft 560 bytes vs 1032)
+  [S1] redraft: signature (Vec* start, Vec* dir, u8* hdr); c[2] steps along dir from step to step+first, two nodes per step (group type 8, priority 0x80, update fn_8002F9FC), size tapers over the last c[3] steps, grey colour from c[8], second node's texture index from hdr[9+i] -> 97.1%
+  [S1] fn_8002F9FC retyped to BOOL and returns TRUE (target ends with li r3,1): fn_8002F9FC 62.8% -> 65.6%
+  [S1] chain order of 0x38/0x3c stores, colour OR order, declaration order of c/col, sum = step + first computed before the take (target fadds early, fsubs later) -> 99.1%, 1036 vs 1032
+  next: linkNewGroup copy again (mr r3,r5) and node/col register swap (r29/r30).
 
 ## Open questions
 
