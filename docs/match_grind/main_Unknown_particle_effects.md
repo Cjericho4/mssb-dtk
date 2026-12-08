@@ -3,7 +3,7 @@
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
-After check-in 12: unit 83.63% fuzzy (check-ins 1-12: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%); extab section moves with function bodies (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 13: unit 85.07% fuzzy (check-ins 1-13: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%); .text 84.75%, extab 29.96% (baseline 46.3%; moves with function bodies, re-check after the file reorder), extabindex 0.
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
@@ -32,8 +32,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002A85C | pending | 48.4% | 70.8% | 1036 | 1052 |
 | fn_800332B8 | pending | 49.1% | 96.6% | 772 | 764 |
 | fn_8002ECA0 | pending | 49.4% | 49.4% | 1292 | 968 |
-| fn_8002B7F8 | pending | 48.8% | 52.4% | 1164 | 872 |
-| fn_800324EC | pending | 51.9% | 52.9% | 1012 | 732 |
+| fn_8002B7F8 | pending | 48.8% | 97.6% | 1164 | 1172 |
+| fn_800324EC | pending | 51.9% | 85.2% | 1012 | 964 |
 | fn_80033794 | pending | 56.8% | 56.8% | 56 | 48 |
 | fn_80033CC8 | pending | 57.2% | 57.2% | 668 | 688 |
 | pitchingMachinePitching | pending | 54.2% | 58.7% | 204 | 168 |
@@ -270,6 +270,18 @@ fn_800332B8 (random direction on a lat/long window, optionally rotated onto an i
   [S1] redraft: x = cos(a), y = sin(a) from the cosine table (fn_800335EC(a - 0x600) / fn_800335EC(a)), z = x * sin(b), x = x * cos(b); a and b come from 2048*(lo/360)+0.5 plus rand() % span when hi != lo; with an input vector: copy it, rotate (0,1,0) onto it through acos(dot) / cross / quaternion (or scale by |in| if the cross is zero) -> 96.6%, 764 vs 772
   IMPORTANT: this function is now small enough that -inline deferred inlines it into its callers (spawnDaisyStarEffect, spawnPeachStarEffect, fn_8002A1CC, fn_800297F0, fn_80027300 all dropped 25-60 points); it is wrapped in #pragma dont_inline on/reset, as the target calls it.
   next: register numbering and the two table-lookup forms.
+
+fn_8002B7F8 (effect spawner: dual-list group type 0xE, update fn_8002B014; callers File_0x800639bc.c)
+  baseline: 52.4% (draft 872 bytes vs 1164)
+  [S1] redraft: bail out if g_d_GameSettings[0x55]; findGroupAfter(NULL, 0xE) -> existing group: take c[18] nodes into listA, if flag && c[2] also take c[2] nodes into listB and keep (nodes, count) as list B, run fn_8002B400, append both lists and add counts; else new group (priority 0x80) with texture c[0], list B nodes + count c[2] -> 94.8%
+  [S1] listA/listB declaration order (stack 0x68/0x8) and if (second == NULL) first -> 97.6%, 1172 vs 1164
+  note: the third parameter is tested as a byte (clrlwi r5,24) so it is u8 here; the shared header declares int count (ABI-compatible). fn_8002B014 is now BOOL so it can be the group callback.
+  next: register numbering, the 8-byte size difference (likely the second take's inline shape).
+
+fn_800324EC (one-node effect at an animation coordinate, plus optional fn_8002A1CC burst; callers rep_0610.c, File_0x80062be4.c)
+  baseline: 53.6% (draft 740 bytes vs 1012)
+  [S1] redraft keeping the target's dead code: camera translation Vec from lbl_8017FFE0 column 3 and a 32-word array filled with an RGBA colour built from lbl_800F787C[14..16]; the array has to be volatile for MWCC to keep the stores (target: 31 stores + a one-iteration loop, ours 32 stores) -> 85.2%, 964 vs 1012
+  next: reproduce the 31-store + 1-iteration fill loop shape, then the stwu on lbl_800F787C[0] = lbl_803CBD0C.
 
 ## Open questions
 
