@@ -4056,37 +4056,22 @@ BOOL fn_80033928(u8 id) {
 }
 
 void fn_80033964(void* effect) {
-    u8* node = effect;
-    u8* prev;
-    u8* succ;
-    u8* sub;
-    u8* tail;
+    ParticleGroup* g = effect;
 
-    if (*(void**)(node + 0x8) == NULL) {
+    if (g->update == NULL) {
         return;
     }
-    prev = *(u8**)node;
-    succ = *(u8**)(node + 0x4);
-    if (prev != NULL) {
-        *(void**)(prev + 0x4) = succ;
+    if (g->prev != NULL) {
+        g->prev->next = g->next;
     }
-    if (succ != NULL) {
-        *(void**)succ = prev;
+    if (g->next != NULL) {
+        g->next->prev = g->prev;
     }
-    *(void**)(node + 0x8) = NULL;
-
-    sub = *(u8**)(node + 0xC);
-    tail = sub;
-    while (tail != NULL && *(void**)tail != NULL) {
-        tail = *(u8**)tail;
-    }
-    if (tail != NULL) {
-        *(void**)tail = lbl_803CBC74;
-        lbl_803CBC74 = sub;
-    }
-    *(void**)node = NULL;
-    *(void**)(node + 0x4) = lbl_803CBC80;
-    lbl_803CBC80 = node;
+    g->update = NULL;
+    fn_80033794(g->nodes);
+    g->prev = NULL;
+    g->next = lbl_803CBC80;
+    lbl_803CBC80 = g;
 }
 
 void* fn_800339F0(int arg0, u8 arg1) {

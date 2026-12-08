@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 31: unit 96.33% fuzzy; .text 96.07%. fn_80033964 100%; fn_80027918 and fn_800324EC marked exhausted (unresolved).
 After check-in 30: unit 96.30% fuzzy; .text 96.04%. minigamesGXStuff 98.0%, fn_8002ECA0 99.6% (report 99.86), fn_800324EC unchanged at 85.6%.
 After check-in 29: unit 96.07% fuzzy; .text 95.82%, extab 36.85% (was 50.22; section only, moves with saved-register sets), .sdata2 44.6% (was 47.4). fn_8003403C 100% in the report (objdiff 99.8%: pool names only), fn_8002F9FC 99.4%; sdata2 extern constants replaced by literals in eleven functions.
 After check-in 27: unit 95.37% fuzzy; .text 95.11%. Texture-index lookup lead resolved where the target uses lhz 0x20; fn_80033B58 100% in the report (objdiff 99.95%: only the `tfd` pool name).
@@ -48,7 +49,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_800332B8 | pending | 49.1% | 96.6% | 772 | 764 |
 | fn_8002ECA0 | pending | 49.4% | 99.6% | 1292 | 1292 |
 | fn_8002B7F8 | pending | 48.8% | 97.6% | 1164 | 1172 |
-| fn_800324EC | pending | 51.9% | 85.6% | 1012 | 960 |
+| fn_800324EC | exhausted | 51.9% | 85.6% | 1012 | 960 |
 | fn_80033794 | matched | 56.8% | 100.0% | 56 | 56 |
 | fn_80033CC8 | pending | 57.2% | 98.0% | 668 | 672 |
 | pitchingMachinePitching | matched | 54.2% | 100.0% | 204 | 204 |
@@ -73,8 +74,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | setDaisyStarEffectTarget | matched | 70.0% | 100.0% | 124 | 124 |
 | fn_800339F0 | matched | 65.4% | 100.0% | 52 | 52 |
 | minigamesGXStuff | pending | 84.2% | 98.0% | 924 | 920 |
-| fn_80033964 | pending | 86.6% | 86.6% | 140 | 132 |
-| fn_80027918 | pending | 38.2% | 87.5% | 80 | 72 |
+| fn_80033964 | matched | 86.6% | 100.0% | 140 | 140 |
+| fn_80027918 | exhausted | 38.2% | 87.5% | 80 | 72 |
 | setPeachStarEffectTarget | pending | 85.0% | 88.2% | 124 | 128 |
 | fn_8002852C | pending | 89.0% | 89.0% | 252 | 252 |
 | fn_8002F1AC | pending | 85.9% | 91.0% | 172 | 184 |
@@ -509,9 +510,25 @@ fn_800324EC (1012 vs 960; 85.62, unchanged)
   [1] inline helpers getMtxTrans(Mtx, Vec*) / fillWords(u32*, value, count) -> 85.62 / 78.98; non-volatile array alone -> 68.39 (stores removed); u32 index -> 67.86
   [2] `volatile Vec cam` -> 85.42; `Vec* c = &cam` stores -> 68.39 (non-vol) / 85.62 (vol); empty static inline taking (&cam, colors) at the fill or at the end -> 68.39
   [3] fill loop forms on a non-volatile array: `u32* p = colors; p[i] = color` -> 85.62 (stores kept, = volatile codegen); same with u32 i -> 78.98; `colors[0] = color; for (i = 1; ...) colors[i] = colors[0]` -> 85.07 (closest shape: 30 unrolled + remainder reloading colors[0], but an entry test and cmpwi remain); u32 i -> 85.30; i from 0 -> 73.6 / 74.34
+  status: exhausted (unresolved) as of check-in 31; re-open only with a new idea for why the target keeps the two dead store blocks.
   next: the remainder loop reading colors[0] and a trip count of 32 suggest `colors[i] = colors[0]` over i = 0..31 with colors[0] set in a way MWCC does not treat as a known constant; the cam stores suggest cam's address is taken somewhere the optimiser cannot see through. Unresolved.
 
 docs/matching_notes.md: added "A named float constant written as `extern f32` can alias stores; a literal cannot" (from check-in 29).
+
+### Check-in 31: fn_80033964, fn_80027918
+
+fn_80033964 (140 vs 140; 86.57 -> 100.0)
+  [1] written as the pitchingMachinePitching unlink body on a ParticleGroup*: early return when update is NULL, prev/next unlinked by re-reading through g, update cleared, fn_80033794(g->nodes) (inlined, as in the target), group pushed onto lbl_803CBC80 -> 100.0 (an `if (update != NULL) {...}` wrapper also gives 100; kept the early return). No other function moved.
+  readability pass: done (no literals left; ParticleGroup fields throughout).
+  name: PROPOSED freeParticleEffect (high: the body releases a group's nodes and the group itself, and both callers pair it with allocParticleEffect: sta_c2.c frees obj->effect then sets it NULL and later re-allocates it with allocParticleEffect; sta_c5.c frees cannon->emitter). The rename across symbols.txt, the header and the three .c files was blocked by the session's permission check, so it is not applied.
+
+fn_80027918 (80 vs 72; 87.50, exhausted)
+  The target keeps two copies the compiler coalesces for us: the inline's cursor lives in r4 (`mr r4,r3` on entry) and the result is copied back to g in r3 (`mr r3,r4`) before the loop test.
+  [1] calling fn_800339F0((int)g, id) (deferred-inlined real function) with ParticleGroup*, void* and int loop variables -> 87.50 / 87.50 / 84.75
+  [2] helper shapes: separate `g = after` local -> same; separate result local -> same; `return g` inside the loop / `return NULL` -> 77.00; ternary initial cursor (two spellings) -> 82.00
+  [3] outer loop shapes: two-call for loop -> 24.2; do/while with inner test -> 60.75; while(TRUE)/break -> 56.0; separate `next` variable -> same; goto-entered do/while with a hand-expanded cursor -> same; hand-expanded while(TRUE) -> 56.0; u8 copy of id -> same
+  [4] sweep tool -> nothing
+  Unresolved: no spelling found that keeps the cursor and g in different registers.
 
 ## Open questions
 
