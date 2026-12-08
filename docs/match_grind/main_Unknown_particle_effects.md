@@ -3,7 +3,7 @@
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
-After check-in 7: unit 73.08% fuzzy (check-ins 1-7: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%); .text 72.77%, extab 29.96% (baseline 46.3%; tracks which function bodies carry exception tables, re-check after the file reorder), extabindex 0.
+After check-in 8: unit 76.09% fuzzy (check-ins 1-8: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%); .text 75.79%, extab 39.44% (baseline 46.3%; tracks which function bodies carry exception tables, re-check after the file reorder), extabindex 0.
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
@@ -21,8 +21,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80026E58 | pending | 25.2% | 93.5% | 1192 | 1192 |
 | maybeTexOrSpriteRelated | pending | 28.6% | 77.2% | 1436 | 1436 |
 | spawnPeachStarEffect | pending | 28.8% | 95.6% | 1784 | 1792 |
-| fn_8002B014 | pending | 29.6% | 29.6% | 1004 | 1340 |
-| fn_8002A1CC | pending | 29.8% | 30.5% | 1680 | 808 |
+| fn_8002B014 | pending | 29.6% | 91.8% | 1004 | 988 |
+| fn_8002A1CC | pending | 29.8% | 96.7% | 1680 | 1684 |
 | fn_80027300 | pending | 34.5% | 34.5% | 884 | 448 |
 | fn_8002D82C | pending | 34.9% | 34.9% | 1084 | 1240 |
 | fn_800297F0 | pending | 39.6% | 39.6% | 1240 | 680 |
@@ -46,7 +46,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002F9FC | pending | 62.8% | 65.6% | 956 | 964 |
 | fn_8002B400 | pending | 63.5% | 63.5% | 1016 | 944 |
 | fn_80030D88 | pending | 62.4% | 64.7% | 684 | 628 |
-| fn_8002AC68 | pending | 65.2% | 65.2% | 940 | 848 |
+| fn_8002AC68 | pending | 65.2% | 65.5% | 940 | 848 |
 | fn_80030470 | pending | 62.7% | 65.9% | 688 | 636 |
 | fn_80028F48 | pending | 66.1% | 66.1% | 1556 | 1368 |
 | fn_80032064 | pending | 64.6% | 66.6% | 544 | 520 |
@@ -54,7 +54,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80032284 | pending | 66.9% | 69.0% | 616 | 620 |
 | fn_800330CC | pending | 67.0% | 71.4% | 492 | 476 |
 | allocParticleEffect | pending | 68.4% | 71.7% | 308 | 296 |
-| fn_80031F34 | pending | 72.1% | 72.1% | 260 | 268 |
+| fn_80031F34 | pending | 72.1% | 90.9% | 260 | 260 |
 | setDaisyStarEffectTarget | pending | 70.0% | 76.9% | 124 | 128 |
 | fn_800339F0 | pending | 65.4% | 78.1% | 52 | 60 |
 | minigamesGXStuff | pending | 84.2% | 86.5% | 924 | 868 |
@@ -213,6 +213,19 @@ spawnPeachStarEffect (group type 9, priority 0x80, update fn_8002D82C)
   [S1] redraft on the spawnDaisyStarEffect pattern: (lo, range) locals first, group fields texture/+0x30/+0x18/+0x24 (to, to), per node delay = rand % c[7], life = c[3] - delay - rand % c[8], velocity = (to - from) / (life - 1), fn_800332B8(NULL, ...) turn, alternating x sign, spread, size from the cosine table when c[17] != c[16] (radius 1.4142135 * 0.5 * rand range) else a plain size, flag byte 0x4F = 0x1B / 0xE4 or 0xB1 -> 93.8%, 1792 vs 1784
   [S1] locals in the target's stack-slot order (turn pairs c9..c12 first, then size c4/c5, then angle c16/c17) -> 95.6%
   next: linkNewGroup register copy again plus register numbering.
+
+fn_8002B014 (update for the two-list group: list A at +0xC with bitfield count, list B at +0x18 with u16 count at +0x1C)
+  baseline: 29.6% (draft 1340 bytes vs 1004)
+  [S1] redraft: each list is sorted by fn_80031F34 (the target inlines it; it addresses the matrix as lbl_8017FFE0), nodes with life s16@0x4A != 0 either count down their delay (s16@0x48) or run the list's callback (fn_8002AC68 for A, fn_8002A85C for B); a true result unlinks the node onto a removed list, counts the list down and the removed nodes' +0x4C/+0x48 are cleared before they go back on the free list -> 74.6%
+  [S1] fn_80031F34 loop shape corrected to the target's (if (i >= count) { OSReport; break; } first, while (--count != 0)): fn_80031F34 72.1% -> 90.9% and fn_8002B014 -> 83.7%
+  [S1] callbacks retyped u8 (target tests clrlwi r0,r3,24), delay <= 0 branch first, count re-read at the call -> 91.8%, 988 vs 1004
+  next: the inline's own count != 0 test (target keeps cmpwi after the outer test, we fold it: 16 bytes), register numbering (r23-r28 shuffle). fn_80031F34 itself: register numbering only.
+
+fn_8002A1CC (init for the type-0xB group, fn_80029CC8 update)
+  baseline: 30.5% (draft 808 bytes vs 1680)
+  [S1] redraft: twelve config floats (lo/hi pairs c7..c18) turned into explicit lo and range locals, delay 0 for the first c[3] nodes then c[4]*rand/0x7FFF, life c[5] + (c[6]-c[5])*rand/0x7FFF stored to +0x4A and +0x46, fn_800332B8(NULL, ...) over a yaw/pitch grid stepping 360/(int)sqrt(c[3]) degrees (yaw wraps at 180 -> pitch += step), then six rand-driven values (boost scale, speed scale, +0x28/+0x2C and the two differences) -> 71.1%
+  [S1] explicit range locals (hi - lo computed once before the loop) -> 96.7%, 1684 vs 1680
+  next: register numbering only.
 
 ## Open questions
 
