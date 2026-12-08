@@ -281,18 +281,18 @@ void clearScoutState(void) {
 
 // .text:0x00164A74 size:0xE7C mapped:0x807A3B08
 void scoutFlag_checkMissionSuccess(void) {
-    ScoutState* scout = &scoutState;
-    ScoutMission* missions = scoutMissionTable;
     ChallengeState* cs = &g_Challenge;
+    ScoutState* scout = &scoutState;
     u8 captain = cs->captain;
     u8 difficulty = cs->difficulty;
     StoredInningInfo* inning = &storedInningInfo;
     InMemRunnerType* runners = g_Runners;
     int cnt = 0;
-    BOOL flag = FALSE;
+    int flag = 0;
+    int baseReward = scoutMissionTable[scout->scoutMissionID].reward[0];
 
     scout->scoutResult = SCOUT_RESULT_FAILED;
-    scout->baseReward = missions[scout->scoutMissionID].reward[0];
+    scout->baseReward = baseReward;
     switch (scout->scoutMissionID) {
     case SCOUT_MISSION_NONE:
         break;
@@ -347,7 +347,7 @@ void scoutFlag_checkMissionSuccess(void) {
         break;
     case SCOUT_MISSION_SCORE_IN_CAPTAIN_DUEL:
         if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total > g_Scores._A0 ||
-            g_Ball.deadBallReason == 1 ||
+            g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN ||
             ((g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK || g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) &&
              g_RunningLogic.nOffensivePlayersAtStartOfPlay >= 4)) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
@@ -362,11 +362,10 @@ void scoutFlag_checkMissionSuccess(void) {
         }
         break;
     case SCOUT_MISSION_TAKE_THE_LEAD: {
-        int battingScore = g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total;
-        int otherScore = g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total;
-        if (battingScore > otherScore || (g_Ball.deadBallReason == 1 && g_Scores._A0 + g_RunningLogic.nOffensivePlayersAtStartOfPlay > otherScore) ||
+        if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total > g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total ||
+            (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN && g_Scores._A0 + g_RunningLogic.nOffensivePlayersAtStartOfPlay > g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) ||
             ((g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK || g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH) &&
-             g_RunningLogic.nOffensivePlayersAtStartOfPlay >= 4 && g_Scores._A0 == otherScore)) {
+             g_RunningLogic.nOffensivePlayersAtStartOfPlay >= 4 && g_Scores._A0 == g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total)) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
         } else if (g_BallsStrikesOuts.outs >= 3 || (g_BallsStrikesOuts.outs == 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT)) {
@@ -380,8 +379,8 @@ void scoutFlag_checkMissionSuccess(void) {
     case SCOUT_MISSION_HOLD_SCORELESS_INNING: {
         u8 deadBallReason = g_Ball.deadBallReason;
         if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total > g_Scores._A0 ||
-            deadBallReason == 1 ||
-            (g_RunningLogic.runnersAtStartOfPlayMask == 0x1111 && (g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK || g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH))) {
+            deadBallReason == DEAD_BALL_REASON_HOME_RUN ||
+            (g_RunningLogic.runnersAtStartOfPlayMask == (RUNNER_BIT_BATTER | RUNNER_BIT_ON_FIRST | RUNNER_BIT_ON_SECOND | RUNNER_BIT_ON_THIRD) && (g_Pitcher.strikeOutOrWalk == AT_BAT_END_WALK || g_Pitcher.strikeOutOrWalk == AT_BAT_END_HIT_BY_PITCH))) {
             scout->scoutFlag = 0;
         } else if ((g_BallsStrikesOuts.outs >= 2 && g_Pitcher.strikeOutOrWalk == AT_BAT_END_STRIKEOUT &&
                     g_FieldingLogic.liveBallReason == PICKOFF_STEAL_CODE_NONE) ||
@@ -430,12 +429,12 @@ void scoutFlag_checkMissionSuccess(void) {
             }
         }
         threw = 0;
-        if (g_Ball.deadBallReason == 3) {
-            if (g_RunningLogic.runnersAtStartOfPlayMask & 0x1100) {
+        if (g_Ball.deadBallReason == DEAD_BALL_REASON_GROUND_RULE_DOUBLE) {
+            if (g_RunningLogic.runnersAtStartOfPlayMask & (RUNNER_BIT_ON_SECOND | RUNNER_BIT_ON_THIRD)) {
                 threw = 1;
             }
-        } else if (g_Ball.deadBallReason == 4) {
-            if (g_RunningLogic.runnersAtStartOfPlayMask & 0x1100) {
+        } else if (g_Ball.deadBallReason == DEAD_BALL_REASON_BALL_DEAD) {
+            if (g_RunningLogic.runnersAtStartOfPlayMask & (RUNNER_BIT_ON_SECOND | RUNNER_BIT_ON_THIRD)) {
                 threw = 1;
             } else {
                 if (g_Runners[1].runnerStatus == RUNNER_STATUS_ON_FIELD && g_Runners[1].baseReachedAtTimeOfThrow >= 2) {
@@ -450,7 +449,7 @@ void scoutFlag_checkMissionSuccess(void) {
             scout->scoutFlag = 0;
         } else if (g_Scores._A0 < g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total) {
             scout->scoutFlag = 0;
-        } else if (g_Ball.deadBallReason == 1 || threw != 0) {
+        } else if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN || threw != 0) {
             scout->scoutFlag = 0;
         } else {
             scout->scoutFlag = 1;
@@ -479,11 +478,11 @@ void scoutFlag_checkMissionSuccess(void) {
         if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total > g_Scores._A0) {
             if (runners[3].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
                 if (g_Ball.maybeBuntInd != 0) {
-                    flag = TRUE;
+                    flag = 1;
                 }
             }
         }
-        if (flag) {
+        if (flag != 0) {
             scout->scoutResult = SCOUT_RESULT_SUCCEEDED;
             scout->scoutFlag = 0;
         } else if (g_FieldingLogic.liveBallReason != PICKOFF_STEAL_CODE_NONE) {
@@ -545,7 +544,7 @@ void scoutFlag_checkMissionSuccess(void) {
             }
             scout->scoutFlag = 0;
         } else if (g_Scores.Inning >= g_Scores.inningLimit && g_Scores.halfInning != 0) {
-            if (g_Ball.deadBallReason == 1 &&
+            if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN &&
                 g_Scores._A0 + g_RunningLogic.nOffensivePlayersAtStartOfPlay >
                     g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total) {
                 if (g_GameLogic.teamBatting == g_d_GameSettings.humanTeamNumber) {
@@ -585,8 +584,7 @@ void scoutFlag_checkMissionSuccess(void) {
     if (scout->scoutResult == SCOUT_RESULT_SUCCEEDED) {
         if (scout->scoutMissionID == SCOUT_MISSION_REACH_BASE_VS_FLAGGED_PITCHER || scout->scoutMissionID == SCOUT_MISSION_RETIRE_FLAGGED_BATTER) {
             ChallengeTrackingStruct* t = &cs->characters[cs->scoutTargetTrackerIdx];
-            s8 reward = missions[scout->scoutMissionID].reward[cnt];
-            s8 max;
+            int reward = scoutMissionTable[scout->scoutMissionID].reward[cnt];
             int i;
             for (i = 0; i < PLAYERS_PER_TEAM; i++) {
                 if (scout->entries[i].active == 1) {
@@ -594,9 +592,8 @@ void scoutFlag_checkMissionSuccess(void) {
                 }
             }
             t->scoutFlagsAchieved += reward;
-            max = SCOUT_FLAG_MAX(t, difficulty, captain);
-            if ((s8)t->scoutFlagsAchieved > max) {
-                t->scoutFlagsAchieved = max;
+            if ((s8)t->scoutFlagsAchieved > SCOUT_FLAG_MAX(t, difficulty, captain)) {
+                t->scoutFlagsAchieved = SCOUT_FLAG_MAX(t, difficulty, captain);
             }
         } else {
             applyScoutFlagRewards();
@@ -873,7 +870,6 @@ void starMissionsWholeGame(void) {
     int i;
     int p;
     u8 difficulty;
-    StatisticsBatter* batterStats;
 
     if (g_d_GameSettings.bJMatchInd != 1) {
         if (storedInningInfo._4C[slot] == 1) {
@@ -883,8 +879,8 @@ void starMissionsWholeGame(void) {
             ChallengeTrackingStruct* ct = MISSION_TRACKER(ci);
             StarMissionRequirement* req = MISSION_REQS(&characterStaticIndexes[ci->trackerIdx]);
             u8* noHitter = &storedInningInfo.noHitterTracker[slot];
-            u8* pitched = &PitcherStats_P1_P2[scout->humanTeam][starter]._13[5];
             u8* captainRow = &characterStaticIndexes[Static_Stats_Tables.captainSelectedID[1]].requirementRow;
+            u8* pitched = &PitcherStats_P1_P2[scout->humanTeam][starter]._13[5];
             for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
                 if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
                     int type = req[i].type;
@@ -909,9 +905,9 @@ void starMissionsWholeGame(void) {
             }
         }
 
-        batterStats = BatterStats_P1_P2[scout->humanTeam];
         for (p = 0; p < PLAYERS_PER_TEAM; p++) {
             CharStaticIndex* ci = &characterStaticIndexes[inMemRoster[scout->humanTeam][p].stats.CharID];
+            StatisticsBatter* batterStats = BatterStats_P1_P2[scout->humanTeam];
             ChallengeTrackingStruct* ct = MISSION_TRACKER(ci);
             StarMissionRequirement* req = MISSION_REQS(&characterStaticIndexes[ci->trackerIdx]);
             for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
@@ -1101,9 +1097,24 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
     }
 
     if (scout->humanTeam == g_GameLogic.teamBatting) {
+        u8* pitcherRow;
+        int inning;
+        int runsBefore;
+        s16* fieldingRuns;
+        CharacterStats* roster;
+        StatisticsBatter* bs;
+        u8 lastRunnerStatus;
+        u8 lastRunnerForced;
+        u8 starSwing;
+        u8 hitType;
+        f32 chargeUp;
+        u8 nonCaptainSwing;
         CharStaticIndex* bc = &characterStaticIndexes[g_Batter.charID];
         ChallengeTrackingStruct* ct = MISSION_TRACKER(bc);
         StarMissionRequirement* req = MISSION_REQS(bc);
+        int pitcherChar;
+        int i;
+        BOOL done;
         InMemPitcherType* pitcher = &g_Pitcher;
         GameScoresControlsStruct* scores = &g_Scores;
         InMemRunnerType* runners = g_Runners;
@@ -1112,62 +1123,66 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
 
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
             if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
-                BOOL done = FALSE;
-                if (req[i].type == STAR_MISSION_TYPE_STAR_CHANCES) {
+                StarMissionRequirement* mreq = &req[i];
+                done = FALSE;
+                if (mreq->type == STAR_MISSION_TYPE_STAR_CHANCES) {
                     if (g_GameLogic.IsStarChance == 3 || g_GameLogic.stadiumStarObtained != 0) {
                         MISSION_ADVANCE(ct, req, i);
                     }
                 } else {
-                    int pitcherChar = pitcher->charID;
-                    CharStaticIndex* pc = &characterStaticIndexes[pitcherChar];
-                    int inning = g_Scores.Inning;
-                    int runsBefore = scores->_A0;
-                    CharacterStats* roster = inMemRoster[scout->humanTeam];
-                    StatisticsBatter* bs = BatterStats_P1_P2[scout->humanTeam];
-                    u8 lastRunnerStatus = runners[3].runnerStatus;
-                    u8 lastRunnerForced = runners[3].steal_forcedBaseToGoToOnWalk;
-                    u8 starSwing = ball->currentStarSwing2;
-                    u8 hitType = g_Batter.hitGeneralType;
-                    f32 chargeUp = g_Batter.chargeUp;
-                    u8 nonCaptainSwing = g_Batter.nonCaptainStarSwingActivated;
+                    int k;
+
+                    pitcherChar = pitcher->charID;
+                    pitcherRow = &characterStaticIndexes[pitcherChar].requirementRow;
+                    inning = g_Scores.Inning;
+                    runsBefore = scores->_A0;
+                    fieldingRuns = &g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total;
+                    roster = inMemRoster[scout->humanTeam];
+                    bs = BatterStats_P1_P2[scout->humanTeam];
+                    lastRunnerStatus = runners[3].runnerStatus;
+                    lastRunnerForced = runners[3].steal_forcedBaseToGoToOnWalk;
+                    starSwing = ball->currentStarSwing2;
+                    hitType = g_Batter.hitGeneralType;
+                    chargeUp = g_Batter.chargeUp;
+                    nonCaptainSwing = g_Batter.nonCaptainStarSwingActivated;
 
                     for (k = STAR_MISSION_TYPE_HOME_RUN_IN_INNING; k <= STAR_MISSION_TYPE_FIELD_BALLS; k++) {
-                        if (req[i].type == k) {
+                        if (mreq->type == k) {
                             switch (k) {
                             case STAR_MISSION_TYPE_HOME_RUN_IN_INNING:
-                                if (result == AT_BAT_RESULT_HOME_RUN && inning == req[i].target) {
+                                if (result == AT_BAT_RESULT_HOME_RUN && inning == mreq->target) {
                                     done = TRUE;
                                 }
                                 break;
                             case STAR_MISSION_TYPE_HOME_RUN_WITH_RBIS:
-                                if (result == AT_BAT_RESULT_HOME_RUN && rbis >= req[i].target) {
+                                if (result == AT_BAT_RESULT_HOME_RUN && rbis >= mreq->target) {
                                     done = TRUE;
                                 }
                                 break;
                             case STAR_MISSION_TYPE_HIT_AT_LEAST_BASES:
-                                if (result >= AT_BAT_RESULT_SINGLE - 1 + req[i].target && result <= AT_BAT_RESULT_HOME_RUN) {
+                                if (result >= AT_BAT_RESULT_SINGLE - 1 + mreq->target && result <= AT_BAT_RESULT_HOME_RUN) {
                                     done = TRUE;
                                 }
                                 break;
                             case STAR_MISSION_TYPE_HIT_OFF_PITCHER:
-                                if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN && pitcherChar == req[i].target) {
+                                if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN && pitcherChar == mreq->target) {
                                     done = TRUE;
                                 }
                                 break;
                             case STAR_MISSION_TYPE_HOME_RUN_OFF_PITCHER:
-                                if (result == AT_BAT_RESULT_HOME_RUN && req[i].target == pc->requirementRow) {
+                                if (result == AT_BAT_RESULT_HOME_RUN && mreq->target == *pitcherRow) {
                                     done = TRUE;
                                 }
                                 break;
                             case STAR_MISSION_TYPE_RBI_OFF_PITCHER:
-                                if (rbis != 0 && req[i].target == pc->requirementRow) {
+                                if (rbis != 0 && mreq->target == *pitcherRow) {
                                     done = TRUE;
                                 }
                                 break;
                             case STAR_MISSION_TYPE_HITS:
                                 if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN) {
                                     ct->inGameMissionTracker[i].starMissionStatus++;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= req[i].target) {
+                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
@@ -1176,17 +1191,16 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                             case STAR_MISSION_TYPE_BUNT_FORCES_IN_RUN:
                                 if (result == AT_BAT_RESULT_BUNT) {
                                     if (k == STAR_MISSION_TYPE_BUNT_FORCES_IN_RUN) {
-                                        if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total >
-                                                runsBefore &&
+                                        if (*fieldingRuns > runsBefore &&
                                             lastRunnerStatus != RUNNER_STATUS_NONE && lastRunnerForced != STEAL_FORCED_BASE_NONE) {
                                             ct->inGameMissionTracker[i].starMissionStatus++;
-                                            if (ct->inGameMissionTracker[i].starMissionStatus >= req[i].target) {
+                                            if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
                                                 done = TRUE;
                                             }
                                         }
                                     } else {
                                         ct->inGameMissionTracker[i].starMissionStatus++;
-                                        if (ct->inGameMissionTracker[i].starMissionStatus >= req[i].target) {
+                                        if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
                                             done = TRUE;
                                         }
                                     }
@@ -1195,7 +1209,7 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                             case STAR_MISSION_TYPE_RBIS:
                                 if (rbis != 0) {
                                     ct->inGameMissionTracker[i].starMissionStatus += rbis;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= req[i].target) {
+                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
@@ -1203,7 +1217,7 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                             case STAR_MISSION_TYPE_HOME_RUNS:
                                 if (result == AT_BAT_RESULT_HOME_RUN) {
                                     ct->inGameMissionTracker[i].starMissionStatus++;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= req[i].target) {
+                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
@@ -1211,7 +1225,7 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                             case STAR_MISSION_TYPE_HOME_RUN_WITH_TEAMMATE:
                                 if (result == AT_BAT_RESULT_HOME_RUN) {
                                     for (j = 0; j < PLAYERS_PER_TEAM; j++) {
-                                        if (req[i].target ==
+                                        if (mreq->target ==
                                                 characterStaticIndexes[roster[j].stats.CharID].requirementRow &&
                                             bs[j].HomeRuns != 0) {
                                             ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
@@ -1223,7 +1237,7 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                             case STAR_MISSION_TYPE_STAR_SWING_RBIS:
                                 if (starSwing != 0 && rbis != 0) {
                                     ct->inGameMissionTracker[i].starMissionStatus += rbis;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= req[i].target) {
+                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
@@ -1232,7 +1246,7 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                                 if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN && hitType == BAT_CONTACT_TYPE_CHARGE && chargeUp >= 1.0f &&
                                     nonCaptainSwing == 0) {
                                     ct->inGameMissionTracker[i].starMissionStatus++;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= req[i].target) {
+                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
@@ -1255,7 +1269,7 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                             case STAR_MISSION_TYPE_BUNT_HITS:
                                 if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN && hitType == BAT_CONTACT_TYPE_BUNT) {
                                     ct->inGameMissionTracker[i].starMissionStatus++;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= req[i].target) {
+                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
@@ -1271,11 +1285,9 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
         }
 
         if (result == AT_BAT_RESULT_HOME_RUN) {
-            CharacterStats* roster = inMemRoster[scout->humanTeam];
-            StatisticsBatter* bs = BatterStats_P1_P2[scout->humanTeam];
-
             for (j = 0; j < PLAYERS_PER_TEAM; j++) {
-                CharStaticIndex* rc = &characterStaticIndexes[roster[j].stats.CharID];
+                CharStaticIndex* rc = &characterStaticIndexes[inMemRoster[scout->humanTeam][j].stats.CharID];
+                StatisticsBatter* bs = BatterStats_P1_P2[scout->humanTeam];
                 ChallengeTrackingStruct* rct = MISSION_TRACKER(rc);
                 StarMissionRequirement* rreq = MISSION_REQS(rc);
                 for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
@@ -1436,15 +1448,13 @@ void starMissionsQuantityBased(E(int, STAR_MISSION_EVENT) missionType, int roste
         QUANTITY_SIMPLE(STAR_MISSION_TYPE_UNK_35)
         break;
     case STAR_MISSION_EVENT_CATCH_ANIM_5: {
-        int contact;
         ct = &g_Challenge.characters[trackerIdx];
         req = starMissionRequirementsTable[requirementRow];
-        contact = g_Ball.AtBat_ContactResult;
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
             if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
                 switch (req[i].type) {
                 case STAR_MISSION_TYPE_UNK_38:
-                    if (contact == BALL_RESULT_TYPE_CAUGHT) {
+                    if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
                         MISSION_ADVANCE(ct, req, i);
                     }
                     break;
@@ -1478,15 +1488,13 @@ void starMissionsQuantityBased(E(int, STAR_MISSION_EVENT) missionType, int roste
         QUANTITY_SIMPLE(STAR_MISSION_TYPE_LASER_THROW_OUTS)
         break;
     case STAR_MISSION_EVENT_HANDLED_BALL_NO_THROW: {
-        int contact;
         ct = &g_Challenge.characters[trackerIdx];
         req = starMissionRequirementsTable[requirementRow];
-        contact = g_Ball.AtBat_ContactResult;
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
             if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
                 switch (req[i].type) {
                 case STAR_MISSION_TYPE_UNK_42:
-                    if (contact == BALL_RESULT_TYPE_CAUGHT) {
+                    if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
                         MISSION_ADVANCE(ct, req, i);
                     }
                     break;
@@ -1509,9 +1517,9 @@ void starMissionsQuantityBased(E(int, STAR_MISSION_EVENT) missionType, int roste
 }
 
 static inline void checkBeatTargetCharacter(StarMissionRequirement* req, s8* status, int slot) {
-    int matches = 0;
     int ahead = 0;
     int i;
+    int matches = 0;
 
     for (i = 0; i < 4; i++) {
         if (g_Minigame.playerSlots.characterIndex[i] >= 0 && i != slot) {
@@ -1530,14 +1538,14 @@ static inline void checkBeatTargetCharacter(StarMissionRequirement* req, s8* sta
 
 // .text:0x00161078 size:0x510
 void starMissionsMinigamesTotalPoints(void) {
+    u8 difficulty = g_d_GameSettings.challengeDifficulty;
     int slot = g_d_GameSettings._35;
     u8 charID = g_Minigame.playerSlots.charID[slot];
     u8 trackerIdx = characterStaticIndexes[charID].trackerIdx;
     u8 requirementRow = characterStaticIndexes[charID].requirementRow;
-    u8 mode = g_Minigame.GameMode_MiniGame;
     StarMissionRequirement* req = starMissionRequirementsTable[requirementRow];
     ChallengeTrackingStruct* ct = &g_Challenge.characters[trackerIdx];
-    u8 difficulty = g_d_GameSettings.challengeDifficulty;
+    u8 mode = g_Minigame.GameMode_MiniGame;
     int i;
     int j;
     int k;
@@ -1649,9 +1657,12 @@ void starMissionsMinigamesTotalPoints(void) {
 void starMissionsMinigamesSpecialAction(E(int, STAR_MISSION_MINIGAME_EVENT) missionType, int points, int barrelsHit) {
     BOOL found = FALSE;
     u8 charID = g_Minigame.playerSlots.charID[g_d_GameSettings._35];
-    u8 requirementRow = characterStaticIndexes[charID].requirementRow;
-    u8 trackerIdx = characterStaticIndexes[charID].trackerIdx;
+    u8 requirementRow;
+    u8 trackerIdx;
     int i;
+
+    trackerIdx = characterStaticIndexes[charID].trackerIdx;
+    requirementRow = characterStaticIndexes[charID].requirementRow;
 
 #define SPECIAL_LOOP_BEGIN(TYPE)                                                             \
     {                                                                                        \
