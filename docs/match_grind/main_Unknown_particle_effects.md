@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 29: unit 96.07% fuzzy; .text 95.82%, extab 36.85% (was 50.22; section only, moves with saved-register sets), .sdata2 44.6% (was 47.4). fn_8003403C 100% in the report (objdiff 99.8%: pool names only), fn_8002F9FC 99.4%; sdata2 extern constants replaced by literals in eleven functions.
 After check-in 27: unit 95.37% fuzzy; .text 95.11%. Texture-index lookup lead resolved where the target uses lhz 0x20; fn_80033B58 100% in the report (objdiff 99.95%: only the `tfd` pool name).
 After check-in 26: unit 95.31% fuzzy; .text 95.04%, extab 50.43%, extabindex 29.1% (was 30.9; section only, moves with function sizes). linkNewGroup register copy lead resolved for the stand-alone spawners.
 After check-in 25: unit 94.66% fuzzy; .text 94.40%, extab 50.43%, extabindex 0. fn_800339F0 100%, fn_8002E828 94.7%.
@@ -50,22 +51,22 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80033794 | matched | 56.8% | 100.0% | 56 | 56 |
 | fn_80033CC8 | pending | 57.2% | 98.0% | 668 | 672 |
 | pitchingMachinePitching | matched | 54.2% | 100.0% | 204 | 204 |
-| fn_8002E3DC | pending | 59.0% | 89.2% | 1100 | 1100 |
-| fn_8003403C | pending | 60.3% | 60.3% | 184 | 184 |
+| fn_8002E3DC | pending | 59.0% | 92.0% | 1100 | 1100 |
+| fn_8003403C | pending | 60.3% | 99.8% | 184 | 184 |
 | fn_8003414C | pending | 60.8% | 93.8% | 212 | 212 |
 | fn_80027674 | matched | 60.8% | 100.0% | 676 | 676 |
 | fn_80031CA4 | matched | 61.7% | 100.0% | 656 | 656 |
-| fn_8002E828 | pending | 62.4% | 94.7% | 1144 | 1144 |
-| fn_8002F9FC | pending | 62.8% | 85.1% | 956 | 964 |
-| fn_8002B400 | pending | 63.5% | 95.5% | 1016 | 1020 |
+| fn_8002E828 | pending | 62.4% | 96.5% | 1144 | 1144 |
+| fn_8002F9FC | pending | 62.8% | 99.4% | 956 | 956 |
+| fn_8002B400 | pending | 63.5% | 97.5% | 1016 | 1020 |
 | fn_80030D88 | pending | 62.4% | 96.3% | 684 | 680 |
-| fn_8002AC68 | pending | 65.2% | 95.6% | 940 | 940 |
+| fn_8002AC68 | pending | 65.2% | 97.7% | 940 | 940 |
 | fn_80030470 | pending | 62.7% | 98.7% | 688 | 688 |
-| fn_80028F48 | pending | 66.1% | 94.6% | 1556 | 1564 |
-| fn_80032064 | pending | 64.6% | 93.1% | 544 | 548 |
+| fn_80028F48 | pending | 66.1% | 94.8% | 1556 | 1564 |
+| fn_80032064 | pending | 64.6% | 95.1% | 544 | 548 |
 | fn_80033620 | pending | 67.3% | 96.7% | 372 | 372 |
-| fn_80032284 | pending | 66.9% | 96.8% | 616 | 624 |
-| fn_800330CC | pending | 67.0% | 97.5% | 492 | 496 |
+| fn_80032284 | pending | 66.9% | 99.0% | 616 | 620 |
+| fn_800330CC | pending | 67.0% | 99.1% | 492 | 496 |
 | allocParticleEffect | pending | 68.4% | 98.2% | 308 | 312 |
 | fn_80031F34 | pending | 72.1% | 90.9% | 260 | 260 |
 | setDaisyStarEffectTarget | matched | 70.0% | 100.0% | 124 | 124 |
@@ -76,8 +77,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | setPeachStarEffectTarget | pending | 85.0% | 88.2% | 124 | 128 |
 | fn_8002852C | pending | 89.0% | 89.0% | 252 | 252 |
 | fn_8002F1AC | pending | 85.9% | 91.0% | 172 | 184 |
-| minigamesSetSomePointers | pending | 87.9% | 91.0% | 780 | 748 |
-| minigamesSetSomePointers2 | pending | 88.7% | 91.8% | 772 | 740 |
+| minigamesSetSomePointers | pending | 87.9% | 95.5% | 780 | 764 |
+| minigamesSetSomePointers2 | pending | 88.7% | 96.4% | 772 | 756 |
 | fn_80033928 | pending | 78.7% | 94.7% | 60 | 60 |
 | fn_80032038 | pending | 98.2% | 98.2% | 44 | 44 |
 | fn_80033B58 | pending | 98.6% | 99.95% | 368 | 368 |
@@ -466,6 +467,27 @@ texture-index `lhz 0x20(rX)` after `add` (ours `addi 0x20` + `lhzx`)
 fn_80033B58 (368 vs 368; report 98.64 -> 100.00, objdiff 99.95: the only difference is the u8->float magic double, `tfd` in the target vs our compiler literal, which resolves once the unit owns .sdata2)
   readability pass: done. `tex` is a TextureBody* (pixels/tlut/width/height/gxFormat/tlutFormat/tlutEntries/minLOD/maxLOD/lodBias), GX arguments named (GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0/1, GX_COLOR0A0, GX_TLUT0, GX_LINEAR, GX_FALSE, GX_ANISO_1); still 99.95, no other function moved.
   note for the other draw functions: the same TextureBody/GX-enum cleanup applies to their texture blocks once each is matched.
+
+### Check-in 29: fn_8003403C, fn_8002F9FC, and literals for the sdata2 constants (file-wide)
+
+fn_8003403C (184 vs 184; 60.33 -> report 100.00, objdiff 99.78: the two constant loads name lbl_803CC5F0/F4 in the target and @N literals in ours)
+  [1] sweep tool: do/while loop -> same
+  [2] `f32 nx = -x, ny = -y` locals -> same; stores reordered with [1].x first -> 59.93; scaled locals sx/nsx/nsy/sy -> 59.93; `-x * k` operand order -> same; `-(k * x)` -> 60.00; `k`/`z` locals -> same; scaled-in-place x,y -> 59.61
+  [3] **literals instead of the extern constants: 0.5f for lbl_803CC5F0 and 0.0f for lbl_803CC5F4 -> 99.78 (KEPT)**. Only one of the two -> 79.96 / 62.78. The cause is aliasing: an `extern f32` may alias the stores to lbl_80180010, so MWCC keeps its loads behind them; a literal pool constant is known read-only, and the scheduler hoists the loads and multiplies like the target.
+  readability pass: done (no names available beyond the literals; lbl_80180010 is ParticleGfx.quad at lbl_8017EC00+0x1410 but the target addresses it by its own symbol).
+
+sdata2 constants as literals (file-wide follow-up to [3])
+  Values from the target object's .sdata2: 5F0 0.5f, 5F4 0.0f, 608 1.0f, 60C 360.0f, 610 -180.0f, 614 100000.0f, 618 180.0f, 61C 32767.0f, 620 100.0f, 624 -1.0f, 628 1.5707964f, 650 -0.5f, 654 2048.0f, 658 0.017453292f, 660 -0.1 (f64), 6D0 -0.4f, 6D4 -0.0001f, 6E0 1025.0 (f64); 5F8 `tfd` and 600 are the int->float magic doubles.
+  Per-function sweep (all uses inside one function replaced at once): KEPT in fn_80028F48 +0.26, fn_8002AC68 +2.07, fn_8002B400 +2.03, fn_8002E3DC +2.82, fn_8002E828 +1.82, fn_8002F9FC +1.26, fn_80032064 +2.02, fn_80032284 +2.24, fn_800330CC +1.63, minigamesSetSomePointers +4.57, minigamesSetSomePointers2 +4.62.
+  Not kept (worse whole and line by line): fn_8002852C -0.08, fn_8002ECA0 -0.45 (each line -0.02..-0.36), fn_8003414C -0.09 (each line -2..-3.5: this one really reads the named constants), minigamesGXStuff -0.02.
+  Reverting single lines back to externs inside the kept functions: at most +0.30 (fn_80028F48 `* 0.5f` in the half-size line); not done, a mixed spelling inside one function is not plausible source.
+
+fn_8002F9FC (956 vs 956; 85.07 -> 99.48 report / 99.39 objdiff)
+  [1] redraft on the fn_8002E3DC recipe: node read at the declaration, do-while (target has no entry test), corners `scale * -w` from unscaled w/h, plain 4-iteration vertex loop (compiler unrolls it by two with a walking pointer as the target does) -> 98.32
+  [2] h loaded before w -> 98.54; `idx = node[0x4D]` read right after `base` (target hoists the lbz into r22 before the null test) -> 99.18; both -> 99.39 (KEPT)
+  [3] separate `i` counter for the transform loop in three declaration orders -> same; Vec* walking pointer for the transform loop -> 99.08; `lbl_80180010 + k` -> same; sweep tool (43 variants) -> nothing better
+  next: only the transform loop's counter/pointer pair (target r23/r22, ours r22/r23) and the vertex loop's k/pointer pair (r4/r5 swapped).
+  Same `idx` hoist probably applies to fn_8002ECA0 (its next: line notes the same lbz 0x4d hoist).
 
 ## Open questions
 
