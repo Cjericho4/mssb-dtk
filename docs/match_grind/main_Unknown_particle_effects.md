@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 33: unit 96.76% fuzzy; .text 96.51%. fn_800297F0 100% in the report (objdiff 99.81%: only sdata2 pool names), fn_8002852C 100%.
 After check-in 32: unit 96.47% fuzzy; .text 96.21%. setPeachStarEffectTarget 100%, fn_800328E0 92.3% (objdiff 91.35%).
 After check-in 31: unit 96.33% fuzzy; .text 96.07%. fn_80033964 100%; fn_80027918 and fn_800324EC marked exhausted (unresolved).
 After check-in 30: unit 96.30% fuzzy; .text 96.04%. minigamesGXStuff 98.0%, fn_8002ECA0 99.6% (report 99.86), fn_800324EC unchanged at 85.6%.
@@ -42,7 +43,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002A1CC | pending | 29.8% | 97.2% | 1680 | 1680 |
 | fn_80027300 | pending | 34.5% | 97.4% | 884 | 884 |
 | fn_8002D82C | pending | 34.9% | 99.6% | 1084 | 1084 |
-| fn_800297F0 | pending | 39.6% | 88.0% | 1240 | 1240 |
+| fn_800297F0 | matched | 39.6% | 100% | 1240 | 1240 |
 | fn_80030720 | pending | 40.5% | 99.6% | 1640 | 1640 |
 | fn_8002F258 | pending | 37.0% | 99.9% | 924 | 924 |
 | fn_80029CC8 | pending | 42.9% | 90.6% | 1284 | 1280 |
@@ -78,7 +79,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80033964 | matched | 86.6% | 100.0% | 140 | 140 |
 | fn_80027918 | exhausted | 38.2% | 87.5% | 80 | 72 |
 | setPeachStarEffectTarget | matched | 85.0% | 100% | 124 | 124 |
-| fn_8002852C | pending | 89.0% | 89.0% | 252 | 252 |
+| fn_8002852C | matched | 89.0% | 100% | 252 | 252 |
 | fn_8002F1AC | pending | 85.9% | 91.0% | 172 | 184 |
 | minigamesSetSomePointers | pending | 87.9% | 95.5% | 780 | 764 |
 | minigamesSetSomePointers2 | pending | 88.7% | 96.4% | 772 | 756 |
@@ -545,6 +546,27 @@ setPeachStarEffectTarget (check-in 32; 124 vs 124)
   baseline: 88.23
   [1] `effect = findGroupAfter(NULL, 9)` and two memcpy of sizeof(Vec) (old target to +0x24, new to +0x18) inside `if (effect != NULL)` -> 100% (matched)
   readability pass: done; +0x18/+0x24 stay raw offsets because the group's payload layout is type-specific (no struct for the type-9 group yet).
+
+fn_8002852C (check-in 33; 252 vs 252)
+  baseline: 89.00 objdiff / 89.08 report
+  [1] `if (--item[0x23] == 0)` instead of a `remaining` local -> 89.32
+  [2] no `idx` local for the GameSettings byte -> 89.32 alone, 89.63 with [1]
+  [3] store order: out[0x1D] = 9 first, out[0x19] before out[0x18] (the target's scheduler keeps the source order) -> 99.37 alone, 99.68 with [1]
+  [4] all three together -> 100% (matched)
+  readability pass: done. lbl_803C5090 is the fog/lighting block rep_0610.c views as a local `DbgFog` struct; no shared header type exists, so the +0x14/+0x17..+0x1D offsets and the values 0x1C0 and 9 stay raw (enum-shaped, no enum known).
+
+fn_800297F0 (check-in 33; 1240 vs 1240)
+  baseline: 87.98 objdiff / 88.09 report
+  [1] declaration order of the float locals (target-register order, reversed, gap last) -> 87.75 / 87.93 / 87.98 (reverted)
+  [2] fnmsubs operand order via `0.5f * h`, b14 as `(c[14] - 1 + b12)` / `(b12 - 1 + c[14])` -> no change
+  [3] prologue statement order: rot first -> 87.83; node assigned after the conversions instead of at its declaration -> 90.37 (kept)
+  [4] else branch: compute step first, then pitch/yaw, pitchRange before yawRange -> 91.53 (kept); chained assignments -> 90.03
+  [5] drop the nextPitch local (pitch + pitchRange written twice; the compiler CSEs it) and `u8 b12` -> 92.06 (kept); b12 type alone 91.95, int decl order 91.57
+  [6] match_sweep: yaw declared first, pitch/pitchRange and b12/b14 declaration swaps -> 92.62 (kept)
+  [7] gap computed after the other conversions -> 98.77; gap declared after rotRange and unused speedLo/speedRange removed -> 98.89 (kept)
+  [8] b14 = (b12 + c[14] - 1) / c[14] -> 99.58 (kept); `/ 2.0f` for the half height gives the target's fnmsubs operand order (same value as * 0.5f) -> 99.61 (kept)
+  [9] permutations of the size/height/rot/lifeRange/gap groups: lifeRange first -> 99.81 objdiff, 100% report (kept; the rest are pool-name relocations)
+  readability pass: done. cfg is a raw s32 array (no config struct yet); b12/b14 names left as is (fields node+0x40/0x3F, meaning unknown).
 
 ## Open questions
 

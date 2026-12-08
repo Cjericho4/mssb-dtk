@@ -457,5 +457,59 @@
   "from": 91.245,
   "to": 91.353,
   "desc": "L165: v.y += ... -> = v.y + ..."
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800297F0",
+  "from": 87.977,
+  "to": 88.09,
+  "desc": "move `f32 pitch;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800297F0",
+  "from": 88.09,
+  "to": 88.252,
+  "desc": "move `f32 gap;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800297F0",
+  "from": 88.252,
+  "to": 88.316,
+  "desc": "move `u8* node = *(u8**)(g + ...` last"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800297F0",
+  "from": 92.058,
+  "to": 92.3,
+  "desc": "swap declarations `f32 pitch;` / `f32 pitchRange;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800297F0",
+  "from": 92.3,
+  "to": 92.542,
+  "desc": "move `f32 yaw;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800297F0",
+  "from": 92.542,
+  "to": 92.623,
+  "desc": "swap declarations `u8 b12;` / `s32 b14;`"
  }
 ]

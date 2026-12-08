@@ -869,15 +869,11 @@ BOOL fn_80027968(u8* group) {
 
 void fn_8002852C(void) {
     u8* item = (u8*)currentDrawingItem;
-    u8 remaining = item[0x23] - 1;
     u8* out;
 
-    item[0x23] = remaining;
-    if (remaining == 0) {
-        u8 idx = ((u8*)&g_d_GameSettings)[0x54];
-
+    if (--item[0x23] == 0) {
         lbl_803CBC70 = 0;
-        characterLightingRelated(&inputParams[idx * 0x2C], lbl_80367318);
+        characterLightingRelated(&inputParams[((u8*)&g_d_GameSettings)[0x54] * 0x2C], lbl_80367318);
         removeCurrentDrawingItem();
     } else {
         item[0x1A] = item[0x1E];
@@ -886,14 +882,14 @@ void fn_8002852C(void) {
         characterLightingRelated(item + 0x14, lbl_80367318);
 
         out = lbl_803C5090;
+        out[0x1D] = 9;
         *(f32*)out = lbl_803CC608;
         *(u16*)(out + 0x14) = 0x1C0;
-        out[0x18] = 1;
         out[0x19] = item[0x22];
+        out[0x18] = 1;
         out[0x1A] = item[0x1E];
         out[0x1B] = item[0x1F];
         out[0x1C] = item[0x20];
-        out[0x1D] = 9;
         out[0x17] = (item[0x21] * item[0x23]) / item[0x24];
     }
 }
@@ -1254,29 +1250,27 @@ void fn_8002955C(Vec* pos, Vec* dirIn, u8* cfg) {
 }
 
 void fn_800297F0(void* group, Vec* origin, Vec* dirIn, u8* cfg) {
+    f32 yaw;
     u8* g = (u8*)group;
     s32* c = (s32*)cfg;
-    u8* node = *(u8**)(g + 0xC);
+    u8* node;
     s32 lifeRange;
-    s32 b12;
     s32 b14;
+    u8 b12;
     f32 sizeLo;
     f32 sizeRange;
     f32 heightLo;
     f32 heightRange;
-    f32 speedLo;
-    f32 speedRange;
-    f32 gap;
     f32 rotLo;
     f32 rotRange;
-    f32 yaw;
+    f32 gap;
     f32 yawRange;
-    f32 pitch;
     f32 pitchRange;
-    f32 nextPitch;
+    f32 pitch;
     f32 step;
 
     *(s32*)(g + 0x10) = c[0];
+    lifeRange = c[4] - c[3];
     sizeLo = (f32)c[5] / 100000.0f;
     sizeRange = (f32)c[6] / 100000.0f - sizeLo;
     heightLo = (f32)c[9] / 100000.0f;
@@ -1284,22 +1278,22 @@ void fn_800297F0(void* group, Vec* origin, Vec* dirIn, u8* cfg) {
     rotLo = (f32)c[7] / 100000.0f / 360.0f;
     rotRange = (f32)c[8] / 100000.0f / 360.0f - rotLo;
     gap = (f32)c[11] / 100000.0f;
-    lifeRange = c[4] - c[3];
+    node = *(u8**)(g + 0xC);
     if (dirIn != NULL) {
         yaw = (f32)c[18] / 100000.0f;
         yawRange = (f32)(c[19] - c[18]) / 100000.0f;
         pitch = (f32)c[16] / 100000.0f;
         pitchRange = (f32)(c[17] - c[16]) / 100000.0f;
     } else {
+        step = 360.0f / (f32)(s32)(f32)sqrt((f64)c[2]);
         pitch = -180.0f;
         yaw = pitch;
-        step = 360.0f / (f32)(s32)(f32)sqrt((f64)c[2]);
-        yawRange = step;
         pitchRange = step;
+        yawRange = step;
     }
     b12 = (u8)c[12];
     if (c[14] != 0) {
-        b14 = (b12 + (c[14] - 1)) / c[14];
+        b14 = (b12 + c[14] - 1) / c[14];
     } else {
         b14 = 0;
     }
@@ -1309,10 +1303,9 @@ void fn_800297F0(void* group, Vec* origin, Vec* dirIn, u8* cfg) {
         *(s16*)(node + 0x3A) = c[3] + lifeRange * rand() / 0x7FFF;
         *(f32*)(node + 0x30) = heightLo + heightRange * (f32)rand() / 32767.0f;
         *(f32*)(node + 0x4) = origin->x;
-        *(f32*)(node + 0x8) = origin->y - *(f32*)(node + 0x30) * 0.5f;
+        *(f32*)(node + 0x8) = origin->y - *(f32*)(node + 0x30) / 2.0f;
         *(f32*)(node + 0xC) = origin->z;
-        nextPitch = pitch + pitchRange;
-        fn_800332B8(dirIn, (Vec*)(node + 0x10), yaw, yaw + yawRange, pitch, nextPitch);
+        fn_800332B8(dirIn, (Vec*)(node + 0x10), yaw, yaw + yawRange, pitch, pitch + pitchRange);
         if (dirIn == NULL) {
             yaw += yawRange;
             if (yaw >= 180.0f) {
@@ -1323,7 +1316,7 @@ void fn_800297F0(void* group, Vec* origin, Vec* dirIn, u8* cfg) {
                 }
             }
         } else {
-            pitch = -nextPitch;
+            pitch = -(pitch + pitchRange);
         }
         PSVECScale((Vec*)(node + 0x10), sizeLo + sizeRange * (f32)rand() / 32767.0f, (Vec*)(node + 0x10));
         *(f32*)(node + 0x24) = *(f32*)(node + 0x1C) = 0.0f;
