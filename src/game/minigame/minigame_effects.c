@@ -262,9 +262,6 @@ void chainChomp_stopTrailEffect(void) {
 
 // .text:0x15767C size:0x27C
 void piranhaPanic_updateSpitTrailEffect(void) {
-    MGFxSlot* slot0 = &minigameFxData.slotsA[0];
-    MGFxSlot* slot1 = &minigameFxData.slotsA[1];
-    MGFxSlot* slot2 = &minigameFxData.slotsA[2];
     Vec target;
     Vec dir;
     Vec toTarget;
@@ -285,20 +282,20 @@ void piranhaPanic_updateSpitTrailEffect(void) {
                 if (0.0f != PSVECMag(&dir)) {
                     s32 kind = obj->_1C;
 
-                    slot2->texture = *(u32*)&animRelated[0x6C];
-                    slot1->texture = *(u32*)&animRelated[0x6C];
-                    slot0->texture = *(u32*)&animRelated[0x6C];
+                    minigameFxData.slotsA[2].texture = *(u32*)&animRelated[0x6C];
+                    minigameFxData.slotsA[1].texture = *(u32*)&animRelated[0x6C];
+                    minigameFxData.slotsA[0].texture = *(u32*)&animRelated[0x6C];
                     minigameFxData.headerA.texture = *(u32*)&lbl_3_common_bss_35154[4];
                     if (kind <= 3 && kind >= 0) {
-                        slot0->effectId = minigameFxEffectIds[kind][0];
-                        slot1->effectId = minigameFxEffectIds[kind][1];
+                        minigameFxData.slotsA[0].effectId = minigameFxEffectIds[kind][0];
+                        minigameFxData.slotsA[1].effectId = minigameFxEffectIds[kind][1];
                         fn_8002F5F4(&target, &dir, &minigameFxData.headerA);
                         if (lbl_80366158[0x28] == 0) {
-                            fn_80030D88(&target, &dir, slot1, 0x29);
-                            fn_80030D88(&target, &dir, slot2, 0x29);
+                            fn_80030D88(&target, &dir, &minigameFxData.slotsA[1], 0x29);
+                            fn_80030D88(&target, &dir, &minigameFxData.slotsA[2], 0x29);
                             PSVECNormalize(&dir, &dir);
                             PSVECSubtract(&target, point, &toTarget);
-                            fn_80030470(&target, &dir, &toTarget, slot0, 0x29);
+                            fn_80030470(&target, &dir, &toTarget, &minigameFxData.slotsA[0], 0x29);
                         }
                     }
                 }
@@ -386,12 +383,12 @@ void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z) {
     MGFxData* data = (MGFxData*)&minigameFxData;
     u32* colors = data->colors;
     s32 colorIndex = PP.object[index]._1C;
+    Vec quad[4];
     Mtx44 proj;
     Vec screen;
+    Vec step;
     Vec trail;
     Vec dir;
-    Vec step;
-    Vec quad[4];
     Vec* point;
     f32 inv;
     f32 angle;
@@ -413,10 +410,11 @@ void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z) {
         PSMTXMultVec(returnFloatFromModeIndex(0)->view, point, &trail);
         PSVECSubtract(&screen, &trail, &screen);
         dir = screen;
-        angle = 0.017453292f * (f32)((f64)(rand() % 15000) / 1000.0);
+        angle = (f64)(rand() % 15000) / 1000.0;
+        angle = 0.017453292f * angle;
         angle *= (f32)(-(rand() % 2 * 2) + 1);
-        screen.x = dir.x * (f32)cos(angle) + dir.y * -(f32)sin(angle);
-        screen.y = dir.x * (f32)sin(angle) + dir.y * (f32)cos(angle);
+        screen.x = dir.x * cosf_kludge(angle) + dir.y * -sinf_kludge(angle);
+        screen.y = dir.x * sinf_kludge(angle) + dir.y * cosf_kludge(angle);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
         GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
         sizeScale = (f32)((f64)(1000 + rand() % 500) / 1000.0);
@@ -561,27 +559,27 @@ void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z) {
                 PSVECScale(&screen, starDash_fireBarTrailNear + (f32)i * (starDash_fireBarTrailFar - starDash_fireBarTrailNear) / 7.0f, &step);
                 PSVECAdd(&trail, &step, &step);
                 if (i >= 4) {
-                    g = 0.5f * (f32)(7 - i) * 0.25f + 0.5f;
+                    g = 0.5f * (f32)(7 - i) / 4.0f + 0.5f;
                 } else {
                     g = 1.0f;
                 }
                 h = g / 2.0f;
                 quad[0].x = step.x - h;
                 quad[0].y = step.y - h;
-                quad[0].z = step.z;
                 quad[1].x = step.x - h;
                 quad[1].y = step.y + h;
-                quad[1].z = step.z;
                 quad[2].x = step.x + h;
                 quad[2].y = step.y + h;
-                quad[2].z = step.z;
                 quad[3].x = step.x + h;
                 quad[3].y = step.y - h;
+                quad[0].z = step.z;
+                quad[1].z = step.z;
+                quad[2].z = step.z;
                 quad[3].z = step.z;
                 setTextRenderingMode(3);
                 fn_800B1468(quad, -1, (void*)MG_TEX_RECORD(0x68, 0));
                 if (i >= 4) {
-                    g = 0.5f * (f32)(7 - i) * 0.25f + 0.5f;
+                    g = 0.5f * (f32)(7 - i) / 4.0f + 0.5f;
                 } else {
                     g = 1.0f;
                 }
@@ -917,6 +915,7 @@ void chainChomp_spawnItemSparkleEffect(u8 kind, u8 mode, Vec* pos) {
 // .text:0x153F8C size:0x158
 #pragma dont_inline on
 void chainChomp_initItemSparkleParticles(MGEffect* effect, u8 kind, u8 mode, Vec* pos) {
+    u8 notFirst;
     MGParticle* p = effect->particles;
     u32 i = 0;
     u8 index;
@@ -925,8 +924,9 @@ void chainChomp_initItemSparkleParticles(MGEffect* effect, u8 kind, u8 mode, Vec
     do {
         if (p->life == 0) {
             index = i;
+            notFirst = (index != 0);
             chainChomp_initItemSparkleParticle(p, pos, kind, mode, index);
-            chainChomp_placeItemSparkleLayer(p, (index != 0) + 1);
+            chainChomp_placeItemSparkleLayer(p, notFirst + 1);
             i++;
         }
         p = p->next;
@@ -1127,8 +1127,6 @@ void chainChomp_initItemSparkleLayer2(MGParticle* p) {
 // .text:0x152AB4 size:0x6F0
 void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
     MGEffect* effect;
-    f32* cornerY;
-    f32* cornerX;
     MGParticle* p;
     u32 count = 0;
     camera_803c639c_s* cam;
@@ -1142,8 +1140,6 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_CHAINCHOMP_SPRINT) {
         effect = fn_800339F0(0, 0x1C);
         if (effect != NULL) {
-            cornerX = &chainChomp_itemSparkleScoreCorners[flag * 2];
-            cornerY = cornerX + 1;
             p = effect->particles;
             do {
                 if (p->_4F == id && p->life != 0) {
@@ -1174,8 +1170,8 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
                     p->kind = 3;
                     p->life = chainChomp_itemSparkleFlyParams[3];
                     angle = 0.017453292f * (f32)(90.0 * (2.0 * ((f32)rand() / 32767.0f - 0.5)));
-                    dir.x = *cornerX - p->origin.x;
-                    dir.y = *cornerY - p->origin.y;
+                    dir.x = chainChomp_itemSparkleScoreCorners[flag * 2] - p->origin.x;
+                    dir.y = chainChomp_itemSparkleScoreCorners[flag * 2 + 1] - p->origin.y;
                     dir.z = 0.0f;
                     if (PSVECMag(&dir) >= 1.0) {
                         k = 1.0f;
@@ -1185,8 +1181,8 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
                     PSVECNormalize(&dir, &dir);
                     dir.x *= -1.0f;
                     dir.y *= -1.0f;
-                    rotated.x = -dir.y * (f32)sin(angle) + dir.x * (f32)cos(angle);
-                    rotated.y = dir.y * (f32)cos(angle) + dir.x * (f32)sin(angle);
+                    rotated.x = dir.x * cosf_kludge(angle) + -dir.y * sinf_kludge(angle);
+                    rotated.y = dir.x * sinf_kludge(angle) + dir.y * cosf_kludge(angle);
                     rotated.z = 0.0f;
                     PSVECScale(&rotated, ((f32)chainChomp_itemSparkleFlyParams[2] / 100000.0f) * k, &rotated);
                     rotated.z = p->_34;
@@ -1416,9 +1412,9 @@ void chainChomp_drawItemSparkleOnHud(MGParticle* p, MGEffect* effect) {
     Mtx mtx;
     Mtx44 proj;
     f32 corner[4][3];
-    f32 uv[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
     f32 halfW = p->sizeX / 2.0f;
     f32 halfH = p->sizeY / 2.0f;
+    f32 uv[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
     int i;
 
     corner[0][0] = -halfW;
@@ -1514,21 +1510,19 @@ void wallBall_initNoteBlockBurst(MGWeatherEffect* effect, MGWeatherCtx* ctx, Vec
 void wallBall_placeNoteParticle(MGWeatherEffect* effect, MGParticle* p) {
     Mtx mtx;
     MGActor* actor;
-    f32 x;
-    f32 y;
-    f32 z;
+    Vec pos;
 
     p->life = wallBall_noteBlockBurstParams[6];
     actor = effect->ctx->list->actors[wallBall_noteBlockBurstParams[7]];
     PSMTXIdentity(mtx);
-    x = actor->mtx[0][3];
-    y = actor->mtx[1][3];
-    z = actor->mtx[2][3];
-    x += (rand() % 100 - 50) / 100.0;
-    y += (rand() % 150 - 75) / 100.0;
-    p->origin.x = x;
-    p->origin.y = y;
-    p->origin.z = z;
+    pos.x = actor->mtx[0][3];
+    pos.y = actor->mtx[1][3];
+    pos.z = actor->mtx[2][3];
+    pos.x += (rand() % 100 - 50) / 100.0;
+    pos.y += (rand() % 150 - 75) / 100.0;
+    p->origin.x = pos.x;
+    p->origin.y = pos.y;
+    p->origin.z = pos.z;
     p->sizeY = p->sizeX = (f32)wallBall_noteBlockBurstParams[2];
     p->alphaByte = wallBall_noteBlockBurstParams[4];
 }
@@ -1544,7 +1538,8 @@ void wallBall_placeBounceParticle(MGWeatherEffect* effect, MGParticle* p) {
     p->origin.z = effect->pos.z;
     p->sizeX = p->sizeY = (f32)(wallBall_noteBlockBurstParams[10] + rand() % (wallBall_noteBlockBurstParams[11] - wallBall_noteBlockBurstParams[10])) / 100000.0f;
     p->velY = (f32)(wallBall_noteBlockBurstParams[12] + rand() % (wallBall_noteBlockBurstParams[13] - wallBall_noteBlockBurstParams[12])) / 100000.0f;
-    angle = 0.017453292f * (f32)((rand() % 36000) / 100.0);
+    angle = (rand() % 36000) / 100.0;
+    angle = 0.017453292f * angle;
     speed = (f32)(wallBall_noteBlockBurstParams[16] + rand() % (wallBall_noteBlockBurstParams[17] - wallBall_noteBlockBurstParams[16])) / 100000.0f;
     p->velX = speed * (f32)cos(angle);
     p->velZ = speed * (f32)sin(angle);
@@ -1900,25 +1895,29 @@ void starDash_stopSparks2(s8 index) {
     }
 }
 
+static inline void mgStopSparkGroup(s8 index) {
+    MGEffect* effect = fn_800339F0(0, 0x1E);
+    MGParticle* p;
+
+    if (effect != NULL) {
+        p = effect->particles;
+        do {
+            if (p->kind == index + 1) {
+                p->life = 0;
+            }
+            p = p->next;
+        } while (p != NULL);
+    }
+}
+
 // .text:0x14E894 size:0x8C
 void starDash_stopAllSparks(void) {
     u32 i;
     s8 index;
-    MGEffect* effect;
-    MGParticle* p;
 
     for (i = 0; i < MG_PLAYER_COUNT; i++) {
         index = i;
-        effect = fn_800339F0(0, 0x1E);
-        if (effect != NULL) {
-            p = effect->particles;
-            do {
-                if (p->kind == index + 1) {
-                    p->life = 0;
-                }
-                p = p->next;
-            } while (p != NULL);
-        }
+        mgStopSparkGroup(index);
     }
     pitchingMachinePitching(0x1E);
 }
@@ -2427,6 +2426,7 @@ void wallBall_initWallHitPuff(MGEffect* effect, Vec* pos, u8 flag) {
     u32 count = 0;
     f32 angle;
     f32 speed;
+    f32 maxSpeed = 2.0f;
 
     effect->texture = *(u32*)&animRelated[0x6C];
     p = effect->particles;
@@ -2445,7 +2445,7 @@ void wallBall_initWallHitPuff(MGEffect* effect, Vec* pos, u8 flag) {
             p->colorR = tbl[7];
             p->colorG = tbl[8];
             p->colorB = tbl[9];
-            speed = 2.0f * (2.0 * ((f32)rand() / 32767.0f - 0.5));
+            speed = maxSpeed * (2.0 * ((f32)rand() / 32767.0f - 0.5));
             angle = 0.017453292f * (f32)(180.0 / tbl[1] * count);
             p->origin.x = pos->x + speed * (f32)cos(angle);
             p->origin.y = pos->y - speed * (f32)sin(angle) - 1.0;
@@ -2642,10 +2642,11 @@ void barrelBatter_respawnMachineSpark(MGPathEffect* effect, MGParticle* p) {
 
     p->sizeX = p->sizeY = (f32)barrelBatter_machineSparkParams[3] / 100000.0f;
     p->alphaByte = barrelBatter_machineSparkParams[5];
-    angle = 0.017453292f * (f32)(rand() % 360);
+    angle = rand() % 360;
+    angle = 0.017453292f * angle;
     radius = (f32)((u32)rand() % 200 / 1000.0);
-    cosA = cos(angle);
-    sinA = sin(angle);
+    cosA = cosf_kludge(angle);
+    sinA = sinf_kludge(angle);
     dx = radius * cosA;
     dy = radius * sinA;
     p->origin.x = effect->pos.x + dx;
@@ -2756,9 +2757,10 @@ void barrelBatter_initReleaseRing(MGEffect* effect, Vec* pos) {
         p->origin.x = pos->x;
         p->origin.y = -pos->y;
         p->origin.z = pos->z;
-        angle = 0.017453292f * (f32)(u32)(360 / barrelBatter_releaseRingParams[1] * i);
-        p->origin.x = p->origin.x + (f32)barrelBatter_releaseRingParams[3] * (f32)cos(angle) / 100000.0f;
-        p->origin.y = p->origin.y + (f32)barrelBatter_releaseRingParams[3] * (f32)sin(angle) / 100000.0f;
+        angle = (f32)(u32)(360 / barrelBatter_releaseRingParams[1] * i);
+        angle = 0.017453292f * angle;
+        p->origin.x = p->origin.x + (f32)barrelBatter_releaseRingParams[3] * cosf_kludge(angle) / 100000.0f;
+        p->origin.y = p->origin.y + (f32)barrelBatter_releaseRingParams[3] * sinf_kludge(angle) / 100000.0f;
         p->sizeX = p->sizeY = (f32)barrelBatter_releaseRingParams[5] / 100000.0f;
         p->colorR = p->colorG = p->colorB = 0xFF;
         p->alphaByte = barrelBatter_releaseRingParams[9];
@@ -2896,16 +2898,18 @@ void minigameWinnerStars_initEffect(MGStarEffect* effect) {
 
 // .text:0x148FD0 size:0x370
 void minigameWinnerStars_resetParticle(MGStarEffect* effect, MGParticle* p) {
-    f32* actor = (f32*)hugeAnimStruct.objects[effect->index];
     u8 lo = minigameWinnerStars_params[6];
     s32 base = minigameWinnerStars_params[6];
+    f32* actor = (f32*)hugeAnimStruct.objects[effect->index];
     u8 range;
     s32 span;
+    f32 degrees;
 
     p->origin.x = 0.0f;
     p->origin.y = -((f32)minigameWinnerStars_params[5] / 100000.0f + actor[0x38 / 4]);
     p->origin.z = 0.0f;
-    minigameWinnerStars_getLaunchVelocity(p, 15.0f * ((f32)(minigameWinnerStars_params[0] / 2 - p->life) / ((f32)minigameWinnerStars_params[0] / 2.0f)));
+    degrees = 15.0f * ((f32)(minigameWinnerStars_params[0] / 2 - p->life) / ((f32)minigameWinnerStars_params[0] / 2.0f));
+    minigameWinnerStars_getLaunchVelocity(p, degrees);
     p->_1C = p->_20 = p->alpha = 0.0f;
     span = (s32)(1000.0f * ((f32)minigameWinnerStars_params[2] / 100000.0f));
     p->_28 = (f32)(rand() % span) / 1000.0f;
@@ -2929,8 +2933,8 @@ void minigameWinnerStars_getLaunchVelocity(MGParticle* p, f32 degrees) {
     f32 angle;
 
     angle = 0.017453292f * degrees;
-    s = sin(angle);
-    c = cos(angle);
+    s = sinf_kludge(angle);
+    c = cosf_kludge(angle);
     p->velX = s * (f32)minigameWinnerStars_params[1] / 100000.0f;
     p->velY = c * (f32)minigameWinnerStars_params[1] / 100000.0f;
     p->velZ = 0.0f;
