@@ -3236,115 +3236,33 @@ void fn_80030720(void* group, Vec* pos, Vec* dir, u8* cfg) {
 }
 
 void fn_80030D88(s32 arg0, s32 arg1, u8* arg2, u8 id) {
-    u8* node = (u8*)lbl_803CBC84;
-    u8* temp = NULL;
-    u8* list;
-    u8* lastTaken = NULL;
-    u8* prev;
-    u8* tail;
-    s32 taken = 0;
-    s32 remaining;
-    u8 tempHeader[0x60];
+    ParticleGroup tmp;
+    ParticleGroup* found;
+    ParticleGroup* g;
+    ParticleNode* tail;
 
     if (*(s32*)(arg2 + 0x8) <= 0) {
         return;
     }
 
-    node = *(u8**)(node + 0x4);
-    while (node != NULL && (node[0x17] & 0x7F) != id) {
-        node = *(u8**)(node + 0x4);
-    }
-
-    remaining = *(s32*)(arg2 + 0x8);
-    list = (u8*)lbl_803CBC74;
-    if (node != NULL) {
-        while (list != NULL && remaining != 0) {
-            lastTaken = list;
-            list = *(u8**)list;
-            taken++;
-            remaining--;
-        }
-        if (remaining == 0) {
-            temp = tempHeader;
-            *(u16*)(temp + 0x14) = taken & 0xFFF;
-            if (taken != 0) {
-                *(void**)(temp + 0xC) = lbl_803CBC74;
-                lbl_803CBC74 = list;
-                if (lastTaken != NULL) {
-                    *(void**)lastTaken = NULL;
-                }
-            } else {
-                *(void**)(temp + 0xC) = NULL;
+    found = findGroupAfter(NULL, id);
+    if (found != NULL) {
+        g = fn_800337CC(&tmp, *(s32*)(arg2 + 0x8), TRUE);
+        if (g != NULL) {
+            fn_80030720(g, (Vec*)arg0, (Vec*)arg1, arg2);
+            tail = found->nodes;
+            while (tail->next != NULL) {
+                tail = tail->next;
             }
-            fn_80030720(temp, (Vec*)arg0, (Vec*)arg1, arg2);
-            tail = *(u8**)(node + 0xC);
-            while (*(void**)tail != NULL) {
-                tail = *(u8**)tail;
-            }
-            *(void**)tail = *(void**)(temp + 0xC);
-            *(u16*)(node + 0x14) = (*(u16*)(node + 0x14) & 0xF000) |
-                                   (((*(u16*)(node + 0x14) & 0xFFF) + (*(u16*)(temp + 0x14) & 0xFFF)) & 0xFFF);
+            tail->next = g->nodes;
+            found->count += g->count;
         }
     } else {
-        u8* group = (u8*)lbl_803CBC80;
-        s32 i = 0;
-
-        list = (u8*)lbl_803CBC74;
-        lastTaken = NULL;
-        remaining = *(s32*)(arg2 + 0x8);
-        if (group != NULL) {
-            while (list != NULL && remaining != 0) {
-                lastTaken = list;
-                list = *(u8**)list;
-                i++;
-                remaining--;
-            }
-            if (remaining == 0) {
-                *(u16*)(group + 0x14) = (*(u16*)(group + 0x14) & 0xF000) | (i & 0xFFF);
-                if (i != 0) {
-                    *(void**)(group + 0xC) = lbl_803CBC74;
-                    lbl_803CBC74 = list;
-                    if (lastTaken != NULL) {
-                        *(void**)lastTaken = NULL;
-                    }
-                } else {
-                    *(void**)(group + 0xC) = NULL;
-                }
-            } else {
-                group = NULL;
-            }
-        }
-        if (group != NULL) {
-            lbl_803CBC80 = *(void**)(group + 0x4);
-            *(void**)(group + 0x8) = (void*)fn_80031034;
-            group[0x16] = 0x11;
-            group[0x17] = (group[0x17] & ~0x7F) | id;
-            group[0x17] |= 0x80;
-            group[0x14] &= ~0xF0;
-            *(void**)(group + 0x4) = NULL;
-            *(void**)(group + 0x0) = NULL;
-
-            prev = (u8*)&lbl_803CBC84;
-            while (1) {
-                u8* succ = *(u8**)(prev + 0x4);
-
-                if (succ == NULL || succ[0x16] >= group[0x16]) {
-                    break;
-                }
-                prev = succ;
-            }
-            {
-                u8* succ = *(u8**)(prev + 0x4);
-
-                *(void**)(group + 0x4) = succ;
-                if (succ != NULL) {
-                    *(void**)succ = group;
-                }
-                *(void**)group = prev;
-                *(void**)(prev + 0x4) = group;
-            }
-            group[0x18] = 0;
-            fn_80030720(group, (Vec*)arg0, (Vec*)arg1, arg2);
+        g = fn_800337CC(lbl_803CBC80, *(s32*)(arg2 + 0x8), TRUE);
+        g = linkNewGroup(g, fn_80031034, id, 0x11, 0);
+        if (g != NULL) {
+            g->_18 = 0;
+            fn_80030720(g, (Vec*)arg0, (Vec*)arg1, arg2);
         }
     }
 }
@@ -3605,111 +3523,29 @@ void fn_800317C4(void* group, Vec* pos, u8* cfg) {
 }
 
 void fn_80031CA4(s32 arg0, u8* arg1) {
-    u8* node = (u8*)lbl_803CBC84;
-    u8* temp = NULL;
-    u8* list;
-    u8* lastTaken = NULL;
-    u8* prev;
-    u8* tail;
-    s32 taken = 0;
-    s32 remaining;
-    u8 tempHeader[0x60];
+    ParticleGroup tmp;
+    ParticleGroup* found;
+    ParticleGroup* g;
+    ParticleNode* tail;
 
-    node = *(u8**)(node + 0x4);
-    while (node != NULL && (node[0x17] & 0x7F) != 5) {
-        node = *(u8**)(node + 0x4);
-    }
-
-    remaining = *(s32*)(arg1 + 0x8);
-    list = (u8*)lbl_803CBC74;
-    if (node != NULL) {
-        while (list != NULL && remaining != 0) {
-            lastTaken = list;
-            list = *(u8**)list;
-            taken++;
-            remaining--;
-        }
-        if (remaining == 0) {
-            temp = tempHeader;
-            *(u16*)(temp + 0x14) = taken & 0xFFF;
-            if (taken != 0) {
-                *(void**)(temp + 0xC) = lbl_803CBC74;
-                lbl_803CBC74 = list;
-                if (lastTaken != NULL) {
-                    *(void**)lastTaken = NULL;
-                }
-            } else {
-                *(void**)(temp + 0xC) = NULL;
+    found = findGroupAfter(NULL, 5);
+    if (found != NULL) {
+        g = fn_800337CC(&tmp, *(s32*)(arg1 + 0x8), TRUE);
+        if (g != NULL) {
+            fn_800317C4(g, (Vec*)arg0, arg1);
+            tail = found->nodes;
+            while (tail->next != NULL) {
+                tail = tail->next;
             }
-            fn_800317C4(temp, (Vec*)arg0, arg1);
-            tail = *(u8**)(node + 0xC);
-            while (*(void**)tail != NULL) {
-                tail = *(u8**)tail;
-            }
-            *(void**)tail = *(void**)(temp + 0xC);
-            *(u16*)(node + 0x14) = (*(u16*)(node + 0x14) & 0xF000) |
-                                   (((*(u16*)(node + 0x14) & 0xFFF) + (*(u16*)(temp + 0x14) & 0xFFF)) & 0xFFF);
+            tail->next = g->nodes;
+            found->count += g->count;
         }
     } else {
-        u8* group = (u8*)lbl_803CBC80;
-        s32 i = 0;
-
-        list = (u8*)lbl_803CBC74;
-        lastTaken = NULL;
-        remaining = *(s32*)(arg1 + 0x8);
-        if (group != NULL) {
-            while (list != NULL && remaining != 0) {
-                lastTaken = list;
-                list = *(u8**)list;
-                i++;
-                remaining--;
-            }
-            if (remaining == 0) {
-                *(u16*)(group + 0x14) = (*(u16*)(group + 0x14) & 0xF000) | (i & 0xFFF);
-                if (i != 0) {
-                    *(void**)(group + 0xC) = lbl_803CBC74;
-                    lbl_803CBC74 = list;
-                    if (lastTaken != NULL) {
-                        *(void**)lastTaken = NULL;
-                    }
-                } else {
-                    *(void**)(group + 0xC) = NULL;
-                }
-            } else {
-                group = NULL;
-            }
-        }
-        if (group != NULL) {
-            lbl_803CBC80 = *(void**)(group + 0x4);
-            *(void**)(group + 0x8) = (void*)fn_80031034;
-            group[0x16] = 0x11;
-            group[0x17] = (group[0x17] & ~0x7F) | 5;
-            group[0x17] |= 0x80;
-            group[0x14] &= ~0xF0;
-            *(void**)(group + 0x4) = NULL;
-            *(void**)(group + 0x0) = NULL;
-
-            prev = (u8*)&lbl_803CBC84;
-            while (1) {
-                u8* succ = *(u8**)(prev + 0x4);
-
-                if (succ == NULL || succ[0x16] >= group[0x16]) {
-                    break;
-                }
-                prev = succ;
-            }
-            {
-                u8* succ = *(u8**)(prev + 0x4);
-
-                *(void**)(group + 0x4) = succ;
-                if (succ != NULL) {
-                    *(void**)succ = group;
-                }
-                *(void**)group = prev;
-                *(void**)(prev + 0x4) = group;
-            }
-            group[0x18] = 0;
-            fn_800317C4(group, (Vec*)arg0, arg1);
+        g = fn_800337CC(lbl_803CBC80, *(s32*)(arg1 + 0x8), TRUE);
+        g = linkNewGroup(g, fn_80031034, 5, 0x11, 0);
+        if (g != NULL) {
+            g->_18 = 0;
+            fn_800317C4(g, (Vec*)arg0, arg1);
         }
     }
 }

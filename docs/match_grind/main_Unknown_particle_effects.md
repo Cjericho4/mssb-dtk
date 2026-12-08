@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 18: unit 90.07% fuzzy; .text 89.78%, extab 29.96%, extabindex 0. fn_80031CA4 100%, fn_80030D88 96.3%.
 After check-in 17: unit 89.29% fuzzy; .text 89.00%, extab 29.96%, extabindex 0. fn_80027674 100%, fn_8003414C 93.8%.
 After check-in 16: unit 88.74% fuzzy; .text 88.44%, extab 29.96%, extabindex 0. pitchingMachinePitching 100%, fn_8003403C unchanged at 60.3%.
 After check-in 15: unit 88.60% fuzzy; .text 88.60%, .rodata 84.19%, .sdata2 46.9%, extab 29.96%, extabindex 0. (Check-in 15 rows in the table use the report's fuzzy values.)
@@ -44,11 +45,11 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8003403C | pending | 60.3% | 60.3% | 184 | 184 |
 | fn_8003414C | pending | 60.8% | 93.8% | 212 | 212 |
 | fn_80027674 | matched | 60.8% | 100.0% | 676 | 676 |
-| fn_80031CA4 | pending | 61.7% | 62.4% | 656 | 600 |
+| fn_80031CA4 | matched | 61.7% | 100.0% | 656 | 656 |
 | fn_8002E828 | pending | 62.4% | 80.9% | 1144 | 1144 |
 | fn_8002F9FC | pending | 62.8% | 85.1% | 956 | 964 |
 | fn_8002B400 | pending | 63.5% | 63.5% | 1016 | 944 |
-| fn_80030D88 | pending | 62.4% | 64.7% | 684 | 628 |
+| fn_80030D88 | pending | 62.4% | 96.3% | 684 | 680 |
 | fn_8002AC68 | pending | 65.2% | 71.7% | 940 | 848 |
 | fn_80030470 | pending | 62.7% | 65.9% | 688 | 636 |
 | fn_80028F48 | pending | 66.1% | 67.5% | 1556 | 1368 |
@@ -328,6 +329,17 @@ fn_8003414C (212 vs 212; 60.8 -> 93.8)
 - Copies src into viewB, inverts into viewInv, copies that to viewA, zeroes the translation, builds a unit quad (corners +-lbl_803CC650/lbl_803CC5F0) and transforms its four points by viewA.
 - [S1] ParticleGfx gained `Mtx viewInv` at 0x13A8 (and _13D8 pad) so the function uses fields; 60.8 -> 72.8; local `Vec* q = gfx->quad` and `f32* m = &viewA[0][0]` -> 93.8 (kept). Tried Mtx*-typed m, direct first quad store, passing m to the loop call (90.7): no gain.
   next: residual is register/addressing only. Target materialises `addi r3,r31,0x1378` once and stores the three translation zeros through r3 (offsets 0x2c,0x1c,0xc, reverse order), and the quad stores run off r29 = base+0x1410 with the first store off r31; ours folds every store to r31+offset and uses r30 for q. Suspect the target's matrix-zeroing is a loop-unrolled or inlined helper.
+
+### Check-in 18: fn_80031CA4, fn_80030D88
+
+fn_80031CA4 (656 vs 656; 62.4 -> 100.0)
+- Spawner for type-5 groups, same skeleton as fn_80027674: find group (findGroupAfter), take nodes with fn_800337CC, run fn_800317C4 and append to the found group; else new group via linkNewGroup(fn_80031034, 5, 0x11, kind 0), clear _18, run fn_800317C4.
+- [S1] Redraft into the skeleton: 62.4 -> 100.0 (kept). Readability pass: done. Signature `(s32 arg0, u8* arg1)` takes a pointer as s32; left as is.
+
+fn_80030D88 (684 vs 680; 64.7 -> 96.3)
+- Same spawner with an early return when cfg->count <= 0, update fn_80031034, id parameter, calls fn_80030720.
+- [S1] Skeleton redraft 62.4 -> 96.3 (kept). `s32 count` hoisted local -> 94.8 (reverted); `u8* cfg = arg2` local -> 96.3 (reverted, no change).
+  next: only register assignment of the prologue: target copies arg2 to r7 (`mr r7,r5`) and uses it for the count load and later, with `mr r5,r4` right after; ours loads count via r5 and does `mr r5,r4` after. Also priority/type/active constants land in different regs in the linkNewGroup tail (r9/r6/r8 vs r6/r9/r8) and one extra word of size.
 
 ## Open questions
 
