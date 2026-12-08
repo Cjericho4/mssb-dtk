@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 20: unit 92.26% fuzzy; .text 91.96%, extab 33.62%, extabindex 0. fn_80030470 98.7%, fn_80032064 91.7%.
 After check-in 19: unit 91.66% fuzzy; .text 91.35%, extab 33.62%, extabindex 0. fn_8002ECA0 97.4%, fn_8002B400 95.5%.
 After check-in 18: unit 90.07% fuzzy; .text 89.78%, extab 29.96%, extabindex 0. fn_80031CA4 100%, fn_80030D88 96.3%.
 After check-in 17: unit 89.29% fuzzy; .text 89.00%, extab 29.96%, extabindex 0. fn_80027674 100%, fn_8003414C 93.8%.
@@ -52,9 +53,9 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002B400 | pending | 63.5% | 95.5% | 1016 | 1020 |
 | fn_80030D88 | pending | 62.4% | 96.3% | 684 | 680 |
 | fn_8002AC68 | pending | 65.2% | 71.7% | 940 | 848 |
-| fn_80030470 | pending | 62.7% | 65.9% | 688 | 636 |
+| fn_80030470 | pending | 62.7% | 98.7% | 688 | 688 |
 | fn_80028F48 | pending | 66.1% | 67.5% | 1556 | 1368 |
-| fn_80032064 | pending | 64.6% | 66.6% | 544 | 520 |
+| fn_80032064 | pending | 64.6% | 91.7% | 544 | 556 |
 | fn_80033620 | pending | 67.3% | 67.3% | 372 | 316 |
 | fn_80032284 | pending | 66.9% | 69.0% | 616 | 620 |
 | fn_800330CC | pending | 67.0% | 71.4% | 492 | 476 |
@@ -353,6 +354,18 @@ fn_8002B400 (1016 vs 1020; 63.5 -> 95.5)
 - Particle node init for the fn_8002B014 group: loop 1 sets the list-B nodes (0x40 colour 0xFF, alpha from desc, size ramp, position src with y mirrored about lbl_803CC660, step values from desc deltas with signed divides), loop 2 sets the ring nodes placed on a circle (cos/sin of an angle that advances per node), with the delay staggered by 2 per node.
 - [S1] desc fields are signed s32 / f32 (`c[]`, `d[]`), not u32 (divw instead of divwu); store order from the target; y = lbl_803CC660 + -src->y; angle expression written inline twice (cos and sin) with hoisted constants in a block; **behaviour fix**: the second loop's angle index steps by 1 and the 0x48 delay by 2 (previous draft stepped the angle by 2 and kept delay 0); first loop is a do-while. 63.5 -> 95.5 (kept).
   next: register allocation only; target keeps a zero in r30 (li r30,0 shared with the delay start) and a different constant register order (f28..f31 vs ours f28..f31 shifted); `node[0x4E]=0` and `0x48` store may use the delay variable.
+
+### Check-in 20: fn_80030470, fn_80032064
+
+fn_80030470 (688 vs 688; 65.9 -> 98.7)
+- Spawner for type `id` groups with update fn_80031034 (priority 0x11) that runs fn_8002FDB8 with three vectors and a cfg; same findGroupAfter / fn_800337CC / linkNewGroup skeleton; unguarded tail walk; `g->_18 = 0` before the call.
+- [S1] Skeleton redraft 65.9 -> 97.5; dropping the `tail != NULL` guard -> 98.7 (kept). Readability pass: done.
+  next: register allocation only (linkNewGroup constants priority/active in swapped regs; the sorted-insert pointer r30 vs r12).
+
+fn_80032064 (544 vs 556; 66.6 -> 91.7)
+- One-node pulse spawner: copies lbl_803CBD0C into cfg word 0, takes one node into a new group (update fn_8002E828, type 6, priority 0x80), fills the node (position, colour -0x100, life, size from cfg/lbl_803CC614) and then calls fn_8002A1CC(pos, cfg).
+- [S1] Skeleton redraft with `linkNewGroup` and word views `c[]`: 66.6 -> 89.8; texture store before node load 91.1; `life` local 88.2 (reverted); `div` local for lbl_803CC614 91.7 (kept).
+  next: our code reloads cfg[5] three times where the target loads it twice, and the `mr` copy of the linkNewGroup result remains (the recurring one); size is 12 bytes over.
 
 ## Open questions
 
