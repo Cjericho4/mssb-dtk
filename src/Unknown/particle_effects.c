@@ -66,11 +66,10 @@ void characterLightingRelated(void* input, void* output);
 extern void* lbl_803CBC80;
 extern u8 startOfMinigamePtrStruct[];
 extern u8 lbl_801F8040[];
-extern u8 lbl_803CBC78;
+extern E(u8, BOOL) lbl_803CBC78;
 extern u32 lbl_803CBC7C;
 extern u8 lbl_800F7840[];
 extern f64 lbl_803CC6E0;
-extern f64 pi;
 void SetFogNone(void);
 u32 returnsCurrentMode(void);
 void* returnFloatFromModeIndex(int mode);
@@ -4195,11 +4194,19 @@ void fn_80034120(Mtx dest) {
     PSMTXCopy(lbl_8017FFE0, dest);
 }
 
+static inline void multVecArray(Mtx m, Vec* v, s32 n) {
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        PSMTXMultVec(m, v, v);
+        v++;
+    }
+}
+
 void fn_8003414C(Mtx src) {
     ParticleGfx* gfx = (ParticleGfx*)lbl_8017EC00;
     Vec* q;
     f32* m;
-    s32 i;
 
     PSMTXCopy(src, gfx->viewB);
     fn_800118AC(src, gfx->viewInv);
@@ -4224,31 +4231,45 @@ void fn_8003414C(Mtx src) {
     q[3].y = lbl_803CC5F0;
     q[3].z = lbl_803CC5F4;
 
-    for (i = 0; i < 4; i++) {
-        PSMTXMultVec(gfx->viewA, &q[i], &q[i]);
-    }
+    multVecArray(gfx->viewA, q, 4);
 }
 
-void minigamesSetSomePointers(void) {
+static inline void initNodePool(void) {
     s32 i;
 
-    lbl_803CBC78 = 1;
     memset(startOfMinigamePtrStruct, 0, 0x78000);
     for (i = 0; i < 0x13FF; i++) {
         *(u8**)(startOfMinigamePtrStruct + i * 0x60) = startOfMinigamePtrStruct + (i + 1) * 0x60;
     }
-    lbl_803CBC74 = startOfMinigamePtrStruct;
-    lbl_803CBC78 = 0;
-    *(void**)lbl_803CBC84 = NULL;
-    *(void**)(lbl_803CBC84 + 0x4) = NULL;
+}
+
+static inline void initGroupPool(void) {
+    s32 i;
+
     memset(lbl_801F8040, 0, 0x600);
     for (i = 0; i < 0xF; i++) {
         *(u8**)(lbl_801F8040 + i * 0x60 + 0x4) = lbl_801F8040 + (i + 1) * 0x60;
     }
     lbl_803CBC80 = lbl_801F8040;
-    for (i = 0; i <= 0x400; i++) {
-        maybeCosineArray[i] = (f32)cos(pi * (double)i / 1025.0);
+}
+
+static inline void initCosTable(void) {
+    s32 i;
+
+    for (i = 0; i < 0x401; i++) {
+        maybeCosineArray[i] = (f32)cos(3.141592654 * (double)i / 1025.0);
     }
+}
+
+void minigamesSetSomePointers(void) {
+    lbl_803CBC78 = TRUE;
+    initNodePool();
+    lbl_803CBC74 = startOfMinigamePtrStruct;
+    lbl_803CBC78 = FALSE;
+    *(void**)lbl_803CBC84 = NULL;
+    *(void**)(lbl_803CBC84 + 0x4) = NULL;
+    initGroupPool();
+    initCosTable();
     lbl_803CBC7C = 0;
 }
 
@@ -4258,8 +4279,8 @@ void minigamesGXStuff(void) {
     BOOL result;
     GXTexObj texObj;
 
-    if (lbl_803CBC78 != 0) {
-        lbl_803CBC78 = 0;
+    if (lbl_803CBC78 != FALSE) {
+        lbl_803CBC78 = FALSE;
         g = ((ParticleGroup*)lbl_803CBC84)->next;
         while (g != NULL) {
             found = g;
@@ -4343,16 +4364,10 @@ void minigamesSetSomePointers2(void) {
         *(u8**)(startOfMinigamePtrStruct + i * 0x60) = startOfMinigamePtrStruct + (i + 1) * 0x60;
     }
     lbl_803CBC74 = startOfMinigamePtrStruct;
-    lbl_803CBC78 = 0;
+    lbl_803CBC78 = FALSE;
     *(void**)lbl_803CBC84 = NULL;
     *(void**)(lbl_803CBC84 + 0x4) = NULL;
-    memset(lbl_801F8040, 0, 0x600);
-    for (i = 0; i < 0xF; i++) {
-        *(u8**)(lbl_801F8040 + i * 0x60 + 0x4) = lbl_801F8040 + (i + 1) * 0x60;
-    }
-    lbl_803CBC80 = lbl_801F8040;
-    for (i = 0; i <= 0x400; i++) {
-        maybeCosineArray[i] = (f32)cos(pi * (double)i / 1025.0);
-    }
+    initGroupPool();
+    initCosTable();
     lbl_803CBC7C = 0;
 }

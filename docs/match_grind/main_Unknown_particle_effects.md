@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 41: unit 97.92% fuzzy; .text 97.68%, .sdata2 43.9% (was 44.6; the pi pool entry is now a compiler literal). minigamesSetSomePointers 100% and minigamesSetSomePointers2 100% in the report (objdiff 99.95%: pool names only), fn_8003414C 97.0%.
 After check-in 40: unit 97.81% fuzzy; .text 97.55%. fn_80032064 100% in the report (objdiff 99.93%: only sdata2 pool names), fn_8002B014 98.2%.
 After check-in 39: unit 97.72% fuzzy; .text 97.46%. fn_80033928 100%, fn_80028F48 97.6%.
 After check-in 38: unit 97.65% fuzzy; .text 97.39%. fn_80026E58 100% in the report (objdiff: only the identity-matrix rodata name differs); fn_80027968 unchanged.
@@ -65,7 +66,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | pitchingMachinePitching | matched | 54.2% | 100% | 204 | 204 |
 | fn_8002E3DC | pending | 59.0% | 99.0% | 1100 | 1100 |
 | fn_8003403C | pending | 60.3% | 100% | 184 | 184 |
-| fn_8003414C | pending | 60.8% | 96.2% | 212 | 212 |
+| fn_8003414C | pending | 60.8% | 97.0% | 212 | 212 |
 | fn_80027674 | matched | 60.8% | 100% | 676 | 676 |
 | fn_80031CA4 | matched | 61.7% | 100% | 656 | 656 |
 | fn_8002E828 | pending | 62.4% | 96.6% | 1144 | 1144 |
@@ -89,8 +90,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | setPeachStarEffectTarget | matched | 85.0% | 100% | 124 | 124 |
 | fn_8002852C | matched | 89.0% | 100% | 252 | 252 |
 | fn_8002F1AC | matched | 85.9% | 100% | 172 | 172 |
-| minigamesSetSomePointers | pending | 87.9% | 95.6% | 780 | 764 |
-| minigamesSetSomePointers2 | pending | 88.7% | 96.4% | 772 | 756 |
+| minigamesSetSomePointers | matched | 87.9% | 100% | 780 | 780 |
+| minigamesSetSomePointers2 | matched | 88.7% | 100% | 772 | 772 |
 | fn_80033928 | matched | 78.7% | 100% | 60 | 60 |
 | fn_80032038 | pending | 98.2% | 98.1% | 44 | 44 |
 | fn_80033B58 | pending | 98.6% | 100% | 368 | 368 |
@@ -685,6 +686,24 @@ fn_8002B014 (check-in 40; 1004 vs 1004)
   [5] match_sweep: nothing improved
   remaining: the inline's `mr n, count` comes before the test where the target puts it after (the stand-alone fn_80031F34 wants it before); list A removedHead/removedTail and list B link/removedTail register swaps.
   next: decide the fn_80031F34 / fn_8002B014 trade (net +12 bytes for B014 against -2.4 for F34), or find a spelling that gives the stand-alone its early copy and the inlined copies the late one; a shared static inline for the two near-identical list loops (callback and count decrement as the differences) is untried.
+
+minigamesSetSomePointers / minigamesSetSomePointers2 (check-in 41; 780 vs 780, 772 vs 772)
+  baseline: 95.60 / 96.49 report (95.55 / 96.44 objdiff); both 16 bytes short
+  [1] `pi` is not an extern: 0x803CC6D8 sits inside this unit's .sdata2 and holds 0x400921FB54524550 = 3.141592654 (not M_PI). A literal 3.141592654 lets MWCC keep it in f29 across the cos loop (the extern forced a reload per iteration) -> 98.76 / 99.68; cos loop bound `i < 0x401` instead of `<= 0x400` -> 98.79 / 99.72 (both kept; extern f64 pi removed)
+  [2] the two bodies are identical apart from fn1's leading `lbl_803CBC78 = 1`, and each kept one loop's register swap, so tried static inline helpers: whole body in one helper -> 99.72 / 98.78 (swaps the problem); three helpers (node pool, group pool, cos table) in both -> 99.95 / 99.02; cos only in both -> 99.03 / 99.95; node pool only -> 99.72 / 98.78; fn1 three helpers + fn2 cos only -> 99.95 / 99.95; fn2 with group+cos helpers and the node loop written out -> 99.95 / 99.95 (kept: initNodePool/initGroupPool/initCosTable). Remaining objdiff difference is the pool names (pi, lbl_803CC6E0) only -> 100% in the report (matched)
+  note: fn2 inlining initNodePool always costs it the first-loop register order, so fn2 writes that loop out; the original factoring is not certain.
+  readability pass: done. lbl_803CBC78 holds only 0/1 (set TRUE here, cleared, tested != 0 in minigamesGXStuff, which then frees every group), retyped `E(u8, BOOL)` with TRUE/FALSE (minigamesGXStuff unchanged at 98.0). Left alone: 0x13FF/0xF pool counts and 0x60 node size (no named constants exist), 1025.0 table scale.
+
+fn_8003414C (check-in 41; 212 vs 212)
+  baseline: 96.25 report / 93.79 objdiff
+  [1] translation zeros reversed, chained, MtxPtr m with chained m[i][3] -> all same (store order follows scheduling)
+  [2] q++ pointer walk in the transform loop -> 92.00; q initialised at its declaration -> 88.51; m at its declaration -> same; q before m -> same; m stores after the quad -> 93.02
+  [3] inline helpers: clearTranslation(Mtx), setUnitQuad(Vec*) -> same (flattened); multVecArray(Mtx m, Vec* v, s32 n) for the transform loop -> 94.55, report 97.0 (kept; walking or indexed body the same); setQuad/initQuad helpers with lo/hi/z params -> 92.94; lo/hi/z locals -> 93.42
+  [4] match_sweep: nothing improved
+  remaining: target materialises viewA in r3 for the three translation stores and runs the quad stores off r29 (the loop pointer), first store off r31; ours folds every store to r31+offset.
+  next: an inline that takes the matrix and returns or keeps it in a register (e.g. a copy-and-clear helper wrapping PSMTXCopy + the three zeros).
+
+fn_8002B014 lead (from check-in 40, coordinator): try one shared static inline for the two near-identical list loops (callback and count decrement as the differences). Do not apply the sortNodesByDepth `n` trade.
 
 ## Open questions
 

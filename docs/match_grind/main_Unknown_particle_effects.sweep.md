@@ -2340,3 +2340,19 @@ baseline: 98.19% [REORDER/OPCODE]
   [sweep 09fa88da] invert: L64: invert if (removedTail != NULL) / else -> 97.71% (worse)
   [sweep b7fe35b1] deinit: L6: `alive` initialiser -> assignment after the declarations -> 98.19% (same)
   [sweep 9284ada2] retbool: L94: return alive == 0 -> if/return 1/return 0 -> 98.19% (same)
+
+## fn_8003414C (2026-12-08): no improvement
+baseline: 93.79% [REORDER/OPCODE]
+  [sweep 0dae5d6f] decl: swap declarations `ParticleGfx* gfx = (Par...` / `Vec* q;` -> 93.79% (same)
+  [sweep d3fc0967] decl: swap declarations `Vec* q;` / `f32* m;` -> 93.79% (same)
+  [sweep b2e7fa3c] decl: swap declarations `f32* m;` / `s32 i;` -> 93.79% (same)
+  [sweep 1589b959] decl: reverse all declarations -> 93.79% (same)
+  [sweep e72e10ff] decl: move `ParticleGfx* gfx = (Par...` last -> 93.79% (same)
+  [sweep 34ff3c98] decl: move `Vec* q;` last -> 93.79% (same)
+  [sweep 11b0dd0d] decl: move `f32* m;` first -> 93.79% (same)
+  [sweep 352bb6ce] decl: move `s32 i;` first -> 93.79% (same)
+  [sweep ef70b3f8] type: L4: `s32 i;` s32 -> int -> 93.79% (same)
+  [sweep 539f5384] type: L4: `s32 i;` s32 -> u32 -> 92.75% (worse)
+  [sweep ddbba4b9] loop: L30: for (i = 0; i < 4; ...) -> while -> 93.79% (same)
+  [sweep 90700077] loop: L30: for (i = 0; i < 4; ...) -> do/while -> 93.79% (same)
+  [sweep ab2e92e1] deinit: L1: `gfx` initialiser -> assignment after the declarations -> 93.79% (same)
