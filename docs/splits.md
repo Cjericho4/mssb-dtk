@@ -2016,6 +2016,43 @@ no gap function is such a leaf with a later caller next to it. Per range:
   `0x80022DAC-0x80023B90` is one TU, but each object is also reachable as a
   global, and `File_0x80023b04` is `Matching`.
 
+## 2026-12-08 round 4
+
+A fourth pass over the 77 main-DOL functions (23,696 bytes) left in `auto_*`
+units, after the data round (`386ffcd..6c9969f`) put most `.data`, `.sdata`,
+`.sbss` and `.bss` into C-owned ranges. The cross-reference of round 3 was
+rebuilt from the current split asm and `symbols.txt`, and every unowned data
+object was listed with its readers and the owner of each reader. The evidence
+rules are those of round 3. The new test this round is the one the data round
+made possible: an unowned data object whose only readers are gap functions,
+sitting in a hole between two owned ranges whose order fits the gap's place in
+`.text`. The object then belongs to the TU of its reader. This is the same
+evidence that created `File_0x8004a328.c` and `File_0x800a7ad8.c` in round 3.
+Each check is: build `ok`, `4 files OK`, and every function of
+`rep_n2v.json` present with the same or a higher score.
+
+### Batch 1: three gap units that own the data only they read
+
+| unit | sections | evidence |
+|---|---|---|
+| `Unknown/File_0x80040fe0.c` | `.text 0x80040FE0-0x8004207C` (`fn_80040FE0`, `fn_80041074`, `fn_80041150`, `fn_80041348`, `fn_8004153C`, `fn_8004157C`, `fn_800415A0`, `fn_800415A8`), `extab 0x80005FB0-0x80005FD8`, `extabindex 0x80007AE8-0x80007B24`, `.sbss 0x803CBCC0-0x803CBCC8` | `.sbss lbl_803CBCC0` (8 bytes, 8-aligned) is read only by the getter/setter pair `fn_8004157C`/`fn_800415A0`. It sits between `File_0x8003ae64`'s `.sbss` (ends `0x803CBCC0`) and `File_0x8004617c`'s (starts `0x803CBCC8`). No unit between those two in `.text` owns `.sbss`, so the order fits. |
+| `Unknown/File_0x800531d0.c` | `.text 0x800531D0-0x800542C4` (`fn_800531D0`, `fn_80053810`, `fn_80053FE8`), `extab 0x80006228-0x80006240`, `extabindex 0x80007E9C-0x80007EC0`, `.data 0x800FEB30-0x800FEF70` | `.data lbl_800FEB30` (0x440, 8-aligned) is read only by `fn_80053FE8`. It sits between `File_0x800521b0`'s `.data` (ends `0x800FEB30`) and the shared `lbl_800FEF70`, which comes before `File_0x800542c4`'s `.data` (`0x800FF540`). `lbl_800FEF70` is not claimed. Its readers are the three gap functions, `fn_80055374` (`File_0x800542c4`), `SetMenuNumber`, `controlOptionsScreen`, `gameSettingsControllerInputs` and `startGameRelated`, so it is a global of one of them. |
+| `Unknown/File_0x80063718.c` | `.text 0x80063718-0x80063958` (`fn_80063718`, `fn_800637BC`, `fn_800637D4`, `fn_800637DC`, `fn_800638B4`, `fn_800638CC`), `extab 0x80006428-0x80006440`, `extabindex 0x8000819C-0x800081C0`, `.sdata 0x803CB890-0x803CB898` | `.sdata lbl_803CB890` (8 bytes, 8-aligned) is read only by `fn_80063718`. It sits after `File_0x8006295c`'s unclaimed `.sdata` (`menuMusicStartVolume` and the 7 bytes after it, `0x803CB888`) and before `File_0x800639bc`'s (`0x803CB898`). `File_0x80063958` is `Matching` and has no data, so the object is not its. |
+
+What these units do not settle: in each case the data proves only that the
+reader and the object are in one TU. The edge on the neighbour side is still
+open. `File_0x80040fe0` may be the tail of `File_0x8003ae64`.
+`File_0x800531d0` may be the tail of `File_0x8005268c` or the head of
+`File_0x800542c4`. `File_0x80063718` may be the tail of `File_0x80063028`.
+All of those neighbours are `NonMatching`, so a later merge costs nothing;
+round 3 gave the same caveat for `File_0x800a7ad8`. Each unit takes its whole
+`auto_*` range, because no function inside the range has evidence for a
+boundary.
+
+Result: main-DOL code in `auto_*` units goes from 77 functions / 23,696 bytes
+to 60 / 14,528. Seventeen functions moved, and every function keeps its
+score.
+
 ## The options / settings gap in the menus REL (2026-10-21)
 
 `.text` `0x194BC-0x1A4C8` (13 functions, `auto_00_000194BC_text`) sat between

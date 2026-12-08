@@ -227,6 +227,12 @@ Unknown/File_0x8003ae64.c:
 	.sdata      start:0x803CB830 end:0x803CB838
 	.sbss       start:0x803CBCB8 end:0x803CBCC0
 
+Unknown/File_0x80040fe0.c:
+	extab       start:0x80005FB0 end:0x80005FD8
+	extabindex  start:0x80007AE8 end:0x80007B24
+	.text       start:0x80040FE0 end:0x8004207C
+	.sbss       start:0x803CBCC0 end:0x803CBCC8
+
 Unknown/File_0x8004207c.c:
 	extab       start:0x80005FD8 end:0x80005FE0
 	extabindex  start:0x80007B24 end:0x80007B30
@@ -377,6 +383,12 @@ Unknown/File_0x8005268c.c:
 	.sbss       start:0x803CBD10 end:0x803CBD18
 	.sdata2     start:0x803CC870 end:0x803CC8D0
 
+Unknown/File_0x800531d0.c:
+	extab       start:0x80006228 end:0x80006240
+	extabindex  start:0x80007E9C end:0x80007EC0
+	.text       start:0x800531D0 end:0x800542C4
+	.data       start:0x800FEB30 end:0x800FEF70
+
 Unknown/File_0x800542c4.c:
 	extab       start:0x80006240 end:0x80006278
 	extabindex  start:0x80007EC0 end:0x80007F14
@@ -476,6 +488,12 @@ Unknown/File_0x80063028.c:
 	extabindex  start:0x80008184 end:0x8000819C
 	.text       start:0x80063028 end:0x80063718
 	.sdata2     start:0x803CC8D8 end:0x803CC8F0
+
+Unknown/File_0x80063718.c:
+	extab       start:0x80006428 end:0x80006440
+	extabindex  start:0x8000819C end:0x800081C0
+	.text       start:0x80063718 end:0x80063958
+	.sdata      start:0x803CB890 end:0x803CB898
 
 Unknown/File_0x80063958.c:
 	extab       start:0x80006440 end:0x80006448
