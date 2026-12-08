@@ -3,7 +3,7 @@
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
-After check-in 5: unit 66.77% fuzzy (check-ins 1-4: 46.39%, 52.16%, 57.27%, 63.34%); .text 46.09%, .sdata2 37.5%, extab 58.6%, extabindex 0.
+After check-in 6: unit 69.92% fuzzy (check-ins 1-6: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%); .text 69.61%, .rodata 68.87%, .sdata2 47.27%, extab 39.0% (was 46.3% at baseline; function bodies changed which functions carry exception tables), extabindex 0, .data/.bss/.sdata/.sbss 0.
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
@@ -189,6 +189,18 @@ fn_8002F5F4 (line of trail pairs along dir; callers rep_7A28.c, pitcher_fire_eff
   [S1] fn_8002F9FC retyped to BOOL and returns TRUE (target ends with li r3,1): fn_8002F9FC 62.8% -> 65.6%
   [S1] chain order of 0x38/0x3c stores, colour OR order, declaration order of c/col, sum = step + first computed before the take (target fadds early, fsubs later) -> 99.1%, 1036 vs 1032
   next: linkNewGroup copy again (mr r3,r5) and node/col register swap (r29/r30).
+
+fn_800328E0 (update/draw for the spark-burst group; sprite quad from the first node's size, quaternion from the group direction)
+  baseline: 24.3% (draft 1380 bytes vs 2028)
+  [S1] redraft: quad corners (+-0.5 w/h of the first node) written into the ParticleGfx quad buffer and transformed by viewA, quaternion = rotation from up to the group direction at half angle (sin/cos of acos(dot) * 0.5), per node: delay s16@0x48, active (life s16@0x4A) with drag acceleration (0.001 * -vel * mass), colour channels += signed deltas clamped to 0..255, integration of accel/vel/pos, bounce damping (group+0x38) above group+0x3C, kill beyond +-300 in x/z, texture setup and a 4-vertex quad; inactive nodes respawn while group+0x34 > 0 with an elevation/azimuth from the cosine table (ParticleGfx.cosTable at +0x168 so the compiler shares the lbl_8017EC00 base), counter decremented once per frame -> 77.0%, 2032 vs 2028
+  [S1] tried: nested n<2,j<2 vertex loops -> 75.3% (reverted); quad pointer assigned after node load -> unchanged
+  next: vertex emission scheduling (target uses a ctr loop of 2 with pointer += 0x18 and keeps the quad pointer in a register), register numbering, and the up-vector/rodata blob relocation.
+
+fn_80026E58 (draw for the converging-sprite group: nodes slide toward group->0x18's Vec)
+  baseline: 25.2% (draft 1104 bytes vs 1192)
+  [S1] redraft: if group+0x1C > 0: identity matrix from rodata, texture setup with s16 index group+0x20, target Vec copied component-wise, per node delay (s16@0x24), life (s16@0x20) progress += rate then pos = tgt + (pos - tgt) * progress, alpha from fade-in/fade-out windows (s16@0x26/0x22/0x28) scaled by group+0x1C, 4-vertex quad of half-size node+0x18; dead nodes counted; returns dead == count || group+0x1C == 0 -> 91.0%
+  [S1] component-wise Vec copy, if (life > 0) {...} else dead++ polarity -> 93.5%, 1192/1192
+  next: lhz 0x20(r3) texture index (we emit lhzx), FIFO write order of the corner sums, rodata relocation for the identity blob.
 
 ## Open questions
 
