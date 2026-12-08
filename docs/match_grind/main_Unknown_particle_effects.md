@@ -1,0 +1,443 @@
+# main/Unknown/particle_effects checkpoint
+
+Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
+
+Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
+After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 25: unit 94.66% fuzzy; .text 94.40%, extab 50.43%, extabindex 0. fn_800339F0 100%, fn_8002E828 94.7%.
+After check-in 24: unit 94.38% fuzzy; .text 94.09%, extab 33.62%, extabindex 0. setDaisyStarEffectTarget 100%, fn_8002E3DC 89.2%.
+After check-in 23: unit 94.12% fuzzy; .text 93.82%, extab 39.66%, extabindex 0. fn_8002AC68 95.6%, allocParticleEffect 98.2%.
+After check-in 22: unit 93.60% fuzzy; .text 93.30%, extab 39.66%, extabindex 0. fn_80032284 93.1%, fn_800330CC 94.3%.
+After check-in 21: unit 93.16% fuzzy; .text 92.86%, extab 39.66%, extabindex 0. fn_80033620 96.7%, fn_80028F48 94.6%.
+After check-in 20: unit 92.26% fuzzy; .text 91.96%, extab 33.62%, extabindex 0. fn_80030470 98.7%, fn_80032064 91.7%.
+After check-in 19: unit 91.66% fuzzy; .text 91.35%, extab 33.62%, extabindex 0. fn_8002ECA0 97.4%, fn_8002B400 95.5%.
+After check-in 18: unit 90.07% fuzzy; .text 89.78%, extab 29.96%, extabindex 0. fn_80031CA4 100%, fn_80030D88 96.3%.
+After check-in 17: unit 89.29% fuzzy; .text 89.00%, extab 29.96%, extabindex 0. fn_80027674 100%, fn_8003414C 93.8%.
+After check-in 16: unit 88.74% fuzzy; .text 88.44%, extab 29.96%, extabindex 0. pitchingMachinePitching 100%, fn_8003403C unchanged at 60.3%.
+After check-in 15: unit 88.60% fuzzy; .text 88.60%, .rodata 84.19%, .sdata2 46.9%, extab 29.96%, extabindex 0. (Check-in 15 rows in the table use the report's fuzzy values.)
+
+Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
+
+| function | status | baseline % | now % | target size | our size |
+|---|---|---|---|---|---|
+| fn_8002FDB8 | pending | 10.7% | 99.7% | 1720 | 1720 |
+| fn_80028628 | pending | 14.5% | 95.5% | 2336 | 2328 |
+| spawnDaisyStarEffect | pending | 15.1% | 83.6% | 2528 | 2532 |
+| fn_80031034 | pending | 16.8% | 96.8% | 1936 | 1928 |
+| fn_80027968 | pending | 22.0% | 94.1% | 3012 | 3052 |
+| fn_8002C56C | pending | 22.3% | 97.8% | 2148 | 2148 |
+| fn_8002F5F4 | pending | 21.0% | 99.1% | 1032 | 1036 |
+| fn_8002BC84 | pending | 23.9% | 99.5% | 1612 | 1612 |
+| fn_800328E0 | pending | 24.3% | 88.9% | 2028 | 2032 |
+| fn_80026E58 | pending | 25.2% | 93.5% | 1192 | 1192 |
+| maybeTexOrSpriteRelated | pending | 28.6% | 93.4% | 1436 | 1436 |
+| spawnPeachStarEffect | pending | 28.8% | 95.6% | 1784 | 1792 |
+| fn_8002B014 | pending | 29.6% | 91.8% | 1004 | 988 |
+| fn_8002A1CC | pending | 29.8% | 96.7% | 1680 | 1684 |
+| fn_80027300 | pending | 34.5% | 97.4% | 884 | 884 |
+| fn_8002D82C | pending | 34.9% | 99.2% | 1084 | 1084 |
+| fn_800297F0 | pending | 39.6% | 88.0% | 1240 | 1240 |
+| fn_80030720 | pending | 40.5% | 99.6% | 1640 | 1640 |
+| fn_8002F258 | pending | 37.0% | 99.9% | 924 | 924 |
+| fn_80029CC8 | pending | 42.9% | 90.2% | 1284 | 1280 |
+| fn_8002A85C | pending | 48.4% | 90.1% | 1036 | 1052 |
+| fn_800332B8 | pending | 49.1% | 96.6% | 772 | 764 |
+| fn_8002ECA0 | pending | 49.4% | 97.4% | 1292 | 1292 |
+| fn_8002B7F8 | pending | 48.8% | 97.6% | 1164 | 1172 |
+| fn_800324EC | pending | 51.9% | 85.2% | 1012 | 964 |
+| fn_80033794 | matched | 56.8% | 100.0% | 56 | 56 |
+| fn_80033CC8 | pending | 57.2% | 97.3% | 668 | 672 |
+| pitchingMachinePitching | matched | 54.2% | 100.0% | 204 | 204 |
+| fn_8002E3DC | pending | 59.0% | 89.2% | 1100 | 1100 |
+| fn_8003403C | pending | 60.3% | 60.3% | 184 | 184 |
+| fn_8003414C | pending | 60.8% | 93.8% | 212 | 212 |
+| fn_80027674 | matched | 60.8% | 100.0% | 676 | 676 |
+| fn_80031CA4 | matched | 61.7% | 100.0% | 656 | 656 |
+| fn_8002E828 | pending | 62.4% | 94.7% | 1144 | 1144 |
+| fn_8002F9FC | pending | 62.8% | 85.1% | 956 | 964 |
+| fn_8002B400 | pending | 63.5% | 95.5% | 1016 | 1020 |
+| fn_80030D88 | pending | 62.4% | 96.3% | 684 | 680 |
+| fn_8002AC68 | pending | 65.2% | 95.6% | 940 | 940 |
+| fn_80030470 | pending | 62.7% | 98.7% | 688 | 688 |
+| fn_80028F48 | pending | 66.1% | 94.6% | 1556 | 1564 |
+| fn_80032064 | pending | 64.6% | 91.7% | 544 | 556 |
+| fn_80033620 | pending | 67.3% | 96.7% | 372 | 372 |
+| fn_80032284 | pending | 66.9% | 93.1% | 616 | 628 |
+| fn_800330CC | pending | 67.0% | 94.3% | 492 | 500 |
+| allocParticleEffect | pending | 68.4% | 98.2% | 308 | 312 |
+| fn_80031F34 | pending | 72.1% | 90.9% | 260 | 260 |
+| setDaisyStarEffectTarget | matched | 70.0% | 100.0% | 124 | 124 |
+| fn_800339F0 | matched | 65.4% | 100.0% | 52 | 52 |
+| minigamesGXStuff | pending | 84.2% | 86.5% | 924 | 868 |
+| fn_80033964 | pending | 86.6% | 86.6% | 140 | 132 |
+| fn_80027918 | pending | 38.2% | 87.5% | 80 | 72 |
+| setPeachStarEffectTarget | pending | 85.0% | 88.2% | 124 | 128 |
+| fn_8002852C | pending | 89.0% | 89.0% | 252 | 252 |
+| fn_8002F1AC | pending | 85.9% | 91.0% | 172 | 184 |
+| minigamesSetSomePointers | pending | 87.9% | 91.0% | 780 | 748 |
+| minigamesSetSomePointers2 | pending | 88.7% | 91.8% | 772 | 740 |
+| fn_80033928 | pending | 78.7% | 94.7% | 60 | 60 |
+| fn_80032038 | pending | 98.2% | 98.2% | 44 | 44 |
+| fn_80033B58 | pending | 98.6% | 98.6% | 368 | 368 |
+| fn_80026998 | pending | 8.2% | 98.7% | 1216 | 1216 |
+| fn_800335BC | pending | 99.2% | 99.2% | 48 | 48 |
+| setParticleXform | pending | 99.7% | 99.7% | 216 | 216 |
+| fn_800317C4 | pending | 0.0% | 99.8% | 1248 | 1248 |
+| fn_8002C2D0 | matched | 62.1% | 100.0% | 668 | 668 |
+| fn_8002955C | matched | 64.6% | 100.0% | 660 | 660 |
+| fn_800337CC | matched | 78.3% | 100.0% | 144 | 144 |
+| fn_800335EC | matched | 100.0% | 100.0% | 52 | 52 |
+| fn_800340F4 | matched | 100.0% | 100.0% | 44 | 44 |
+| fn_80034120 | matched | 100.0% | 100.0% | 44 | 44 |
+
+## File-level changes (check-in 1)
+
+- configure.py: unit now builds with extra_cflags `-cpp_exceptions on -inline deferred`. Evidence: fn_800317C4 inlines fn_800335BC/fn_800335EC (defined later in the file) and fn_80026998/8002955C/8002C2D0 inline fn_800337CC; only `deferred` allows that. No function scored lower from the flag alone. Consequence: deferred emits functions in reverse source order, so the .c must eventually be reordered into reverse address order before flipping to Matching (extabindex 0% until then).
+- `extern u8 lbl_803CBC84[8]` (was unsized): a sized-<=8 object is reached with `li rX, sym@sda21` as the target does; unsized arrays use lis/addi. Lifted several unredrafted functions by 0.2-3 points.
+- include/Unknown/particle_effects.h: new ParticleNode (0x58), ParticleGroup (0x60; bitfields kind:4/count:12 at 0x14, active:1/type:7 at 0x17), ParticleSpawnParams (0x50). fn_800337CC third param renamed requireAll.
+- Shared static inlines in the .c (before fn_80026998): findGroupAfter(g, type), linkNewGroup(g, update, type, priority), initSparkNodes. fn_800337CC is the inlined node-allocator (target inlines it with requireAll=1 into every spawner).
+- Spawner family (same skeleton, redraft with these helpers): fn_80026998 (type 0xF), fn_8002955C (0xC, matched), fn_8002C2D0 (5, matched), and likely fn_80027674, fn_80030470, fn_80030D88. The tmp group on the stack is a full 0x60 ParticleGroup; old drafts used tempHeader[0x20] (bumped to 0x60 in the remaining drafts).
+
+## Signature notes (callers vs this file)
+
+- fn_80026998: star_sparks.c declares it with StarSparkParams*; here ParticleSpawnParams* (same 0x50 layout). Compatible.
+- fn_8002955C: callers (rep_0610.c, pitcher_fire_effect.c, ball_contact_burst.c) declare (Vec* pos, int arg, void* emitter); defined here the same way. It calls fn_800297F0(group, pos, arg, cfg) with FOUR args (cfg in r6); fn_8002C2D0 calls fn_8002BC84(group, pos, arg, cfg) likewise (callers of fn_8002C2D0: star_swing_bowser.c passes (VecXYZ*, VecXYZ*, void*): second arg is a Vec pointer, here it is just passed through as s32).
+- fn_800337CC: callers pass (scratch, count, 1) as in the target.
+- fn_80032064 (second arg &lbl_80108B90 in r4): not reached yet.
+
+## Hypothesis log
+
+fn_800317C4
+  baseline: 0% (undrafted stub 708 bytes vs 1248)
+  [S1] full redraft from asm, extern lbl_ constants -> 69.8%, then -inline deferred (sin/cos inlined) -> 77%
+  [S1] literals instead of lbl_ externs (pool compares by offset) -> 87.2%
+  [S1] angle=((i*0x5000/count)+5)/10 (magic 0x66666667 srawi 2 is /10, not /5), /256.0 and /128.0 instead of multiplying by reciprocal literals (puts constant second in fmadd), one expression for vel (no speed temp) -> 99.2-99.7%
+  [S1] sin=fn_800335EC(angle), cos=fn_800335EC(angle - 0x600) (neg-form abs inline); BC(angle+0x600) gave the wrong xor operand order -> 99.7%
+  [S1] chain assignment for the two s16 stores (single lwz of cfg[6]) -> size 1248 = target
+  [S1] declaration-order permutations of the f32 locals (5 orders) -> 99.7-99.8% (kept s,co,sinV,cosV,vel,theta,scale); computing cos before sin -> 93.5% (reverted); inlining sin/cos at the stores -> 71.3% (reverted)
+  final: 99.8%, size 1248/1248
+  next: only f20/f21 swap (sin table value lands in f21, target f20; theta/s mirror). Logic identical. Try other ways of expressing the two table lookups (separate static inline helpers, or a shared abs helper) so the allocator numbers them the other way.
+
+fn_80026998
+  baseline: 9.2% (draft 944 bytes vs 1216, wrong structure)
+  [S1] redraft with ParticleGroup/ParticleNode/ParticleSpawnParams types and static inline helpers findGroupAfter/linkNewGroup/initSparkNodes -> 93.6%
+  [S1] allocator replaced by fn_800337CC(g, count, TRUE) inlined (target inlines the real function) after fn_800337CC redraft -> 94.5%
+  [S1] lbl_803CBC84[8] (sda21 address) + ParticleGroup 0x60 (stack frame 0xa0) -> 96.0%; sizeY/sizeX chain order and do-while node loop (target has no entry test) -> 98.7%, size 1216/1216
+  [S1] tried: local copy of lbl_803CBC80 before the second fn_800337CC call -> no change
+  next: second inlined allocator uses r3 for the group where target uses r8 (count in r3, taken r6); everything else identical. Probably the original had the new-group path in a different inline (e.g. allocGroup(type, update, priority, count) returning the linked group) so g is a longer-lived variable.
+
+fn_80027918 (collateral: regressed to 0 when lbl_803CBC84 became sda21; redrafted)
+  baseline: 38.2%
+  [S1] while ((g = findGroupAfter(g, id)) != NULL) g->_1C = value; return g (always NULL, as the target) -> 87.5%, 72 vs 80 bytes
+  next: target copies the loop variable (mr r4,r3) rather than reusing it; try expressing findGroupAfter with a separate cursor or as macro-expanded in place.
+
+fn_800337CC
+  baseline: 78.3% (152 vs 144)
+  [S1] locals taken/cur/last, `if (buf != NULL) { ...; if (requireAll && count) return NULL; ... } return buf` -> 100%. (early-return forms gave bne/blr instead of beqlr.)
+  readability pass: done (param renamed requireAll)
+
+fn_8002955C, fn_8002C2D0
+  baseline: 64.9%, 62.4% (both dropped ~0.03 after the sda21 change, so redrafted)
+  [S1] spawner skeleton with findGroupAfter / fn_800337CC(&tmp,...,TRUE) / linkNewGroup(g, update, type, priority) -> 100%, 100%; fn_8002C2D0 also sets g->_18 = 0 before init
+  readability pass: done except type ids (0xC, 5) and priorities (0x80, 0x11): no enum exists for particle group types; left as literals.
+
+fn_8002FDB8
+  baseline: 10.7% (check-in 2 start; draft 1000 bytes vs 1720)
+  [S1] redraft from asm (cone-spray particle init, up x dir cross product, perspective-correct side vector via lbl_8017FFE0) -> 97.9%, 1724 bytes
+  [S1] declare locals rot,xform,side,axis,cross,up,quat (reverse of ascending stack layout quat@8 .. rot@0x78), assign node after PSVECMag, sz/az locals, swap if/else polarity of the z-fixup -> 99.6-99.7%, 1720/1720
+  [S1] tried for the PSVECMag(&axis) != 0 compare (fcmpu operand order): 0.0f != x, !(x == 0), local len, == form -> no change (or worse); kept plain
+  final: 99.7%
+  next: only fcmpu f1,f23 vs f23,f1 on the second magnitude test and an f1/f2 swap in side = (-axis.y, axis.x, axis.z). Prototype now (void* group, Vec* pos, Vec* dir, Vec* vel, u8* cfg); callers in this file cast.
+
+fn_80028628 (fireworks burst: group type 4, priority 0x12, update fn_80027968)
+  baseline: 14.5% (draft 744 bytes vs 2336)
+  [S1] redraft: node count = (c[9]+2)/7+1 (min 1) * (ids header & 0x7FFF); fn_800337CC inlined + linkNewGroup; rotation from dir (quaternion or 'x' 90 deg when horizontal); per node pattern point (FireworkPoint, 8-byte records after a header; u16 low bit is a flag, 15-bit half is the origin) rotated by rot, trail ring of 4 head slots + (c[9]+2)/7 sub-nodes of 7 slots -> 82.6%
+  [S1] reorder group field stores to asm order, three explicit clamped colour adds, lbl_803CBC70 if/else polarity -> 85.9%
+  [S1] FireworkPoint/FireworkHeader unions with bitfields (extrwi), fromCopy by field, side by component, while (i-- != 0), cnt local -> 92.6%
+  [S1] (f32)(s32)bitfield (target converts the extracted 15 bits through the signed path) -> 94.3%; cnt load before memset -> 95.5%, 2328 vs 2336
+  [S1] tried: g declared first -> no change; (c8-1+c7)/c8 -> no change
+  next: (1) linkNewGroup copies g (mr r10,r3 / mr r27,r10) where the target keeps one register; (2) target stores fctiwz result f26 each iteration (stfd + lwz at 0xb4) while ours hoists the load; (3) fcmpu operand order again. Caller scene_effects.c declares it with int args and u32/void* pointers; true signature (Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, u8* desc2, s32 flag). Group fields 0x18..0x47 (12 floats = 4 xyz offsets), 0x48 desc2, 0x4C/0x4D/0x4E/0x54..0x56 bytes are written but ParticleGroup does not name them yet.
+
+spawnDaisyStarEffect (group type 0xA, priority 0x80, update fn_8002C56C)
+  baseline: 15.9% (draft 724 bytes vs 2528)
+  [S1] redraft: fn_800337CC inlined + linkNewGroup; group gets texture c[0], c[1] at 0x3C, u16 c[4] at 0x40, from at 0x18, to at 0x24, to-from at 0x30; per node: ten rand() ranges lo + range*r/32767 (floats) or lo + range*rand()/0x7FFF (ints), vel x then fn_800332B8 turn, alternating sign, direction scaled onto pos, sin/cos from the table scaled by 1.4142135*0.5*rand range -> 28.5% with in-loop c[i]/100000 expressions
+  [S1] hoist every (lo, range) pair into locals before the loop in the stack-slot order the target shows (the target keeps them in f14..f27 plus 8 float spills) -> 83.7%
+  [S1] do-while loop (no entry test), lhz reload of node+0x42, sign *= -1 -> 83.6%, 2532 vs 2528
+  next: register numbering only (group register copy from linkNewGroup again, then everything shifts by one), plus fmuls operand order on radius * table. Constants: 2048.0f/360.0f degrees to table index, 0x7FFF integer rand scale, 32767.0f float rand scale.
+
+fn_80031034 (draw/update for group type 5-style quad particles with sorting)
+  baseline: 16.8% (draft 1068 bytes vs 1936)
+  [S1] redraft: sort block written out inline (view matrix at lbl_8017EC00+0x13E0, NOT a call to fn_80031F34: the target addresses the matrix off the lbl_8017EC00 base while fn_80031F34 uses lbl_8017FFE0) -> 65%
+  [S1] ParticleGfx overlay struct (viewA 0x1378, viewB 0x13E0, quad[4] 0x1410), field reads instead of w/h/s locals (lets MWCC fuse the *0.5 into fmadds), /2.0f instead of *0.5f (constant second), if (i >= count) {OSReport; break;} -> 82%
+  [S1] init alive/blend/removed* at their asm positions, while (--count != 0) in the relink loop, node[0x4F] != 0 compare -> 84.9%, 1928 vs 1936
+  [S1] tried: nested n<2,j<2 vertex loop (target runs mtctr 2) -> 84.0% and +12 bytes (reverted); kept the bitfield decrement ((ParticleGroup*)group)->count -= 1
+  next: register numbering (group r27 vs r29), then vertex emission scheduling. Quad corners: type 0 (node[0x44]==0) is an axis aligned quad shifted by off (max(w,h)*s/2 negated times node[0x34]); other types rotate the quad by the direction (w/2+h/2, h/2-w/2) normalised and scaled by node[0x34]. alpha = node[0x30]*life fraction.
+  Note: the sort inline and this function's PSVECNormalize/Scale use of the same helper suggests the original macro-expanded sorting in each draw function.
+
+fn_80027968 (update/draw for fireworks groups, type 4)
+  baseline: 22.0% (draft 860 bytes vs 3012)
+  [S1] redraft: step counter at group[0x4D]/[0x4C]/[0x4E]/[0x4F] (only the animation advance is guarded by group+0x48 != 0), identity matrix from rodata, GX state, texture setup nested inside if (base != NULL) with the redundant inner null test the target has, then per node (life s16@0x50 > 0): scale+add velocity unless paused (lbl_80366158[0x28]), view-space eye = viewB * pos - viewB translation, trail points gathered from the 4 head slots (node+8, 12 bytes each, ring index node[0x58]) and from chained sub-nodes (7 slots each, ring node[0x59]), widths/colors/pts staged in the ParticleGfx buffers (0x0, 0x48, 0x90), triangle strip (0x98) of n+1 pairs offset in x or y depending on |eye.x| < |eye.y|, head quad, optional spawn of a fn_80030D88 sub-effect (group type 5 gets _18 = 0), then the box test against the group's box table (count at +0x50, boxes at +0x18, 0x18 bytes each) kills the node, otherwise the trail ring is advanced -> 89.0%
+  [S1] pointer-walking draw loops (separate dp/dc/dw), q/7 hop loop as s32 hops with q -= hops*7 inside if (q >= 7) -> 91.1%, 3052 vs 3012
+  [S1] tried: u32 q with q % 7 (mulhwu), divU32(q, 7) helper (still magic multiply) -> no change
+  next: the target uses divwu with a register 7 for the hop count (unsigned divide by a non-literal) -- probably an inline helper; plus lhz 0x20(r3) after add (we emit lhzx) for the texture index, and fn_80030D88's two Vec arguments are passed as s32 here (cached address registers in ours). Register numbering after that.
+
+fn_8002C56C (update/draw for Daisy star effect groups, type 0xA)
+  baseline: 22.3% (draft 1092 bytes vs 2148)
+  [S1] redraft: three-phase node timeline (0x3c fade-in, 0x3e hold, 0x40 fade-out, 0x3a delay), each phase eases t = remaining/length through a cosine table lbl_803CB808 times (easeCos inline using fn_800335BC), builds a scaled offset and a velocity delta, alpha ramps at the end from node+0x48, optional axis rotation of the delta by 0.017453292 * (u16)(node+0x34 * elapsed), quad of 4 view-space vertices with uvs from lbl_800F78C0 chosen by the four nibbles of node+0x38 -> 88.4%
+  [S1] ParticleUV struct for the uv table, paused pointer assigned after the blend mode -> 92.7%, 2148 vs 2148
+  next: easeCos loop decrement placement (target decrements n mid-body), lhz 0x20(r3) texture index (lhzx in ours), register numbering.
+
+fn_8002BC84 (init for the type-5 ring spawner group; called by fn_8002C2D0)
+  baseline: 23.9% (draft 520 bytes vs 1612)
+  [S1] redraft: signature (group, Vec* pos, Vec* dir, cfg) (fn_8002C2D0's second parameter retyped Vec*, still 100%); ring of c[2] nodes spaced 360/c[2] degrees around dir (rotation from up to dir via acos(dot) + cross), special case c[2] == 1 (node velocity = dir * speed with 0.95..1.05 jitter); per node sin/cos spin, same tail as fn_800317C4 with lbl_803CB80C -> 92.8%, 1612/1612
+  [S1] local Vec vs[2] = {{0,1,0},{0,0,0}} (up, v) so the 24-byte rodata blob is copied in one go and the stack order matches -> 99.5%; declare angle, base, range in that order -> 99.6%
+  note: code is instruction-identical; the 0.4% left is only the rodata blob relocation (@N vs lbl_800E67A8) until the unit owns .rodata.
+  next: define the unit's .rodata (lbl_800E67A8, 24 bytes) in C or accept; nothing else to do.
+
+fn_8002F5F4 (line of trail pairs along dir; callers rep_7A28.c, pitcher_fire_effect.c)
+  baseline: 23.2% (draft 560 bytes vs 1032)
+  [S1] redraft: signature (Vec* start, Vec* dir, u8* hdr); c[2] steps along dir from step to step+first, two nodes per step (group type 8, priority 0x80, update fn_8002F9FC), size tapers over the last c[3] steps, grey colour from c[8], second node's texture index from hdr[9+i] -> 97.1%
+  [S1] fn_8002F9FC retyped to BOOL and returns TRUE (target ends with li r3,1): fn_8002F9FC 62.8% -> 65.6%
+  [S1] chain order of 0x38/0x3c stores, colour OR order, declaration order of c/col, sum = step + first computed before the take (target fadds early, fsubs later) -> 99.1%, 1036 vs 1032
+  next: linkNewGroup copy again (mr r3,r5) and node/col register swap (r29/r30).
+
+fn_800328E0 (update/draw for the spark-burst group; sprite quad from the first node's size, quaternion from the group direction)
+  baseline: 24.3% (draft 1380 bytes vs 2028)
+  [S1] redraft: quad corners (+-0.5 w/h of the first node) written into the ParticleGfx quad buffer and transformed by viewA, quaternion = rotation from up to the group direction at half angle (sin/cos of acos(dot) * 0.5), per node: delay s16@0x48, active (life s16@0x4A) with drag acceleration (0.001 * -vel * mass), colour channels += signed deltas clamped to 0..255, integration of accel/vel/pos, bounce damping (group+0x38) above group+0x3C, kill beyond +-300 in x/z, texture setup and a 4-vertex quad; inactive nodes respawn while group+0x34 > 0 with an elevation/azimuth from the cosine table (ParticleGfx.cosTable at +0x168 so the compiler shares the lbl_8017EC00 base), counter decremented once per frame -> 77.0%, 2032 vs 2028
+  [S1] tried: nested n<2,j<2 vertex loops -> 75.3% (reverted); quad pointer assigned after node load -> unchanged
+  next: vertex emission scheduling (target uses a ctr loop of 2 with pointer += 0x18 and keeps the quad pointer in a register), register numbering, and the up-vector/rodata blob relocation.
+
+fn_80026E58 (draw for the converging-sprite group: nodes slide toward group->0x18's Vec)
+  baseline: 25.2% (draft 1104 bytes vs 1192)
+  [S1] redraft: if group+0x1C > 0: identity matrix from rodata, texture setup with s16 index group+0x20, target Vec copied component-wise, per node delay (s16@0x24), life (s16@0x20) progress += rate then pos = tgt + (pos - tgt) * progress, alpha from fade-in/fade-out windows (s16@0x26/0x22/0x28) scaled by group+0x1C, 4-vertex quad of half-size node+0x18; dead nodes counted; returns dead == count || group+0x1C == 0 -> 91.0%
+  [S1] component-wise Vec copy, if (life > 0) {...} else dead++ polarity -> 93.5%, 1192/1192
+  next: lhz 0x20(r3) texture index (we emit lhzx), FIFO write order of the corner sums, rodata relocation for the identity blob.
+
+maybeTexOrSpriteRelated (update/draw for group type 6-style quad particles that fall and fade; priority 0x80)
+  baseline: 28.6% (draft 1468 bytes vs 1436)
+  [S1] redraft on the fn_80031034 skeleton: inline z-sort block (view matrix gfx->viewB), blend (1,4,6,0), per node (life s16@0x4A != 0): quad from half of node+0x38/0x3C through gfx->viewA, texture setup, 4 FIFO vertices, then size += node+0x50, alpha += node+0x54 clamped 0..255, pos += vel with y subtracted, vel += acc, life--; unlink at 0 and push the unlinked nodes back to the free list after clearing their +0x4C/+0x48 -> 77.2%, 1436/1436
+  note: like the target, a node with life 0 that is still linked makes the loop re-read *link forever (kept as is).
+  next: register numbering (i/alive/removedTail shuffle), quad z-store ordering.
+
+spawnPeachStarEffect (group type 9, priority 0x80, update fn_8002D82C)
+  baseline: 29.5% (draft 724 bytes vs 1784)
+  [S1] redraft on the spawnDaisyStarEffect pattern: (lo, range) locals first, group fields texture/+0x30/+0x18/+0x24 (to, to), per node delay = rand % c[7], life = c[3] - delay - rand % c[8], velocity = (to - from) / (life - 1), fn_800332B8(NULL, ...) turn, alternating x sign, spread, size from the cosine table when c[17] != c[16] (radius 1.4142135 * 0.5 * rand range) else a plain size, flag byte 0x4F = 0x1B / 0xE4 or 0xB1 -> 93.8%, 1792 vs 1784
+  [S1] locals in the target's stack-slot order (turn pairs c9..c12 first, then size c4/c5, then angle c16/c17) -> 95.6%
+  next: linkNewGroup register copy again plus register numbering.
+
+fn_8002B014 (update for the two-list group: list A at +0xC with bitfield count, list B at +0x18 with u16 count at +0x1C)
+  baseline: 29.6% (draft 1340 bytes vs 1004)
+  [S1] redraft: each list is sorted by fn_80031F34 (the target inlines it; it addresses the matrix as lbl_8017FFE0), nodes with life s16@0x4A != 0 either count down their delay (s16@0x48) or run the list's callback (fn_8002AC68 for A, fn_8002A85C for B); a true result unlinks the node onto a removed list, counts the list down and the removed nodes' +0x4C/+0x48 are cleared before they go back on the free list -> 74.6%
+  [S1] fn_80031F34 loop shape corrected to the target's (if (i >= count) { OSReport; break; } first, while (--count != 0)): fn_80031F34 72.1% -> 90.9% and fn_8002B014 -> 83.7%
+  [S1] callbacks retyped u8 (target tests clrlwi r0,r3,24), delay <= 0 branch first, count re-read at the call -> 91.8%, 988 vs 1004
+  next: the inline's own count != 0 test (target keeps cmpwi after the outer test, we fold it: 16 bytes), register numbering (r23-r28 shuffle). fn_80031F34 itself: register numbering only.
+
+fn_8002A1CC (init for the type-0xB group, fn_80029CC8 update)
+  baseline: 30.5% (draft 808 bytes vs 1680)
+  [S1] redraft: twelve config floats (lo/hi pairs c7..c18) turned into explicit lo and range locals, delay 0 for the first c[3] nodes then c[4]*rand/0x7FFF, life c[5] + (c[6]-c[5])*rand/0x7FFF stored to +0x4A and +0x46, fn_800332B8(NULL, ...) over a yaw/pitch grid stepping 360/(int)sqrt(c[3]) degrees (yaw wraps at 180 -> pitch += step), then six rand-driven values (boost scale, speed scale, +0x28/+0x2C and the two differences) -> 71.1%
+  [S1] explicit range locals (hi - lo computed once before the loop) -> 96.7%, 1684 vs 1680
+  next: register numbering only.
+
+fn_80027300 (node init for the type-5/7 spawner groups; called from fn_80027674)
+  baseline: 34.5% (draft 448 bytes vs 884)
+  [S1] redraft: signature (group, Vec* pos, s32 value, cfg, f32 scale) (fn_80027674's two calls cast their first argument); group gets texture, 1.0f at +0x1C, s16 c[1] at +0x20, value at +0x18; per node a yaw/pitch grid direction through fn_800332B8(NULL, ...) stepping 360/(int)sqrt(c[2]), scaled by scale and offset by pos, x/y velocity from two lo/range pairs, +0x20/+0x22 and +0x24 lifetimes from rand ranges, config bytes/halfwords stored last (the +0x1C word is stored twice, as in the target) -> 97.4%, 884/884
+  next: register numbering only.
+
+fn_8002D82C (update/draw for the Peach star group, type 9)
+  baseline: 34.9% (draft 1240 bytes vs 1084)
+  [S1] redraft: texture setup from node[0x4D] read before the base null test, identity matrix, ZMode (1,7,0), nodes with life != 0 counted alive, delay countdown or a view-space rotated quad (w/h swapped per corner, two bits of node[0x4F] pick each corner's uv from lbl_800F78C0), then unless paused: life--, colour channels clamped 0..255 (signed deltas at +0x44), accel/vel/pos integration (same loop as fn_800328E0), and node[0x47] = -256 / life once life <= group+0x30 -> 81.9%
+  [S1] read node[0x4F] at each corner instead of a local copy -> 89.5%, 1084/1084
+  next: lhz 0x20(r3) texture index (lhzx in ours), vertex write scheduling, registers.
+
+fn_80030720 (cone-spray node init, sibling of fn_8002FDB8)
+  baseline: 40.5% (draft 1020 bytes vs 1640)
+  [S1] redraft = fn_8002FDB8's quaternion/rotation head (mirror every other node) + fn_800317C4's node tail; signature (group, Vec* pos, Vec* dir, cfg) (callers in this file cast); velocity = rotated unit axis * speed with the y component NOT scaled (as in the target) -> 98.2%, 1620 vs 1640
+  [S1] one variable for the spin/quaternion scratch (angle reused as lo in the quaternion block and negated on odd nodes) -> 99.5%; declare s, co before angle/half/theta -> 99.6%, 1640/1640
+  note: code is instruction-identical; the remainder is only the rodata blob relocation (@1238 vs lbl_800E6790).
+
+fn_8002F258 (single pulse sprite spawner; callers rep_0610.c with (Vec*, id, params))
+  baseline: 41.5% (draft 536 bytes vs 924)
+  [S1] redraft: findGroupAfter(NULL, 6) or a new group (update fn_8002ECA0, type 6, priority 0x10) with one node taken through fn_800337CC(.., 1, TRUE); initPulseNode inline (pos twice, 0x1C = c[2]/1e5, id at +0x20, colour 0xFF x4, life s16 c[4] mirrored as a word at +0x28) -> 99.4%
+  [S1] go through an s16 local so the target's extsh is emitted -> 99.9% (code identical, only the sdata2 literal relocation names differ).
+
+fn_800297F0 (node init for the type-0xC emitter group; called by fn_8002955C)
+  baseline: 39.6% (draft 680 bytes vs 1240)
+  [S1] redraft: third parameter is a Vec* (optional input direction passed straight to fn_800332B8); with a direction the yaw/pitch ranges come from c[16..19] and the pitch flips (pitch = -(pitch + range)), without one a grid of 360/(int)sqrt(c[2]) degrees is walked as in fn_8002A1CC; per node delay, lifetime c[3] + (c[4]-c[3])*rand, height, speed scale, rotation fraction (c[7]/360, c[8]/360) and the byte fields from c[12..15], c[20]. fn_8002955C's second parameter is retyped Vec* dirIn (still 100%) -> 87.6%, then separate yawRange/pitchRange copies of the step -> 88.0%, 1240/1240
+  next: instruction order of the lo/range conversions (target interleaves differently; lifeRange subtraction late), registers.
+
+fn_80029CC8 (update for the type-0xB billboard group created by fn_8002A1CC)
+  baseline: 42.9% (draft 1052 bytes vs 1284)
+  [S1] redraft: ZMode (1,7,1), identity matrix from rodata, group origin through lbl_8017FFE0 into eye; per node delay--, else vel += acc, pos += vel, alpha = node[0x44] * life / life0; if eye.z <= -1 the node is projected (eye.xy * depth / eye.z, depth is an uninitialised stack float in the target and is read the same way here), a perpendicular strip is built from the view-space point, scaled by two width factors that grow with age (+0x28/+0x30, +0x2C/+0x34) and drawn as a 4-vertex quad with uv (0,1),(0,0),(1,0),(1,1); life--; dead nodes decrement the count the function returns (count == 0) -> 90.2%, 1280 vs 1284
+  tried: five orderings of the local declarations for the stack layout (texObj lands at 0x7c, target 0x34): no change in score.
+  next: stack layout (target texObj at 0x34 between eye and proj), texture-index lhz form, registers.
+
+fn_8002A85C (per-item callback of fn_8002B014 list B: draws a quad and ages it; returns life == 0 as u8)
+  baseline: 48.4% (draft 1104 bytes vs 1036)
+  [S1] redraft: ZMode (1,3,0), blend (1,4,6,0), quad of half the item size written to the global lbl_80180010 and run through graphicRelatedStructMaybe.mtx, texture setup from item[0x4D], four FIFO vertices (nested i/j loops walking a Vec* by two), then size += item+0x18/0x1C (before/after item+0x24 elapsed time), y -= 0.5 * item+0x10/0x14, alpha += s16 item+0x20/0x22 clamped in two separate ifs, life-- -> 62.4%; w/h locals + nested loops with pointer step -> 70.8%, 1052 vs 1036
+  next: the FIFO loop (target keeps the quad pointer in a register and does not recompute i*2 addresses), GXSetZMode argument order, texture-index lhz form.
+
+fn_800332B8 (random direction on a lat/long window, optionally rotated onto an input direction)
+  baseline: 49.1% (draft 604 bytes vs 772)
+  [S1] redraft: x = cos(a), y = sin(a) from the cosine table (fn_800335EC(a - 0x600) / fn_800335EC(a)), z = x * sin(b), x = x * cos(b); a and b come from 2048*(lo/360)+0.5 plus rand() % span when hi != lo; with an input vector: copy it, rotate (0,1,0) onto it through acos(dot) / cross / quaternion (or scale by |in| if the cross is zero) -> 96.6%, 764 vs 772
+  IMPORTANT: this function is now small enough that -inline deferred inlines it into its callers (spawnDaisyStarEffect, spawnPeachStarEffect, fn_8002A1CC, fn_800297F0, fn_80027300 all dropped 25-60 points); it is wrapped in #pragma dont_inline on/reset, as the target calls it.
+  next: register numbering and the two table-lookup forms.
+
+fn_8002B7F8 (effect spawner: dual-list group type 0xE, update fn_8002B014; callers File_0x800639bc.c)
+  baseline: 52.4% (draft 872 bytes vs 1164)
+  [S1] redraft: bail out if g_d_GameSettings[0x55]; findGroupAfter(NULL, 0xE) -> existing group: take c[18] nodes into listA, if flag && c[2] also take c[2] nodes into listB and keep (nodes, count) as list B, run fn_8002B400, append both lists and add counts; else new group (priority 0x80) with texture c[0], list B nodes + count c[2] -> 94.8%
+  [S1] listA/listB declaration order (stack 0x68/0x8) and if (second == NULL) first -> 97.6%, 1172 vs 1164
+  note: the third parameter is tested as a byte (clrlwi r5,24) so it is u8 here; the shared header declares int count (ABI-compatible). fn_8002B014 is now BOOL so it can be the group callback.
+  next: register numbering, the 8-byte size difference (likely the second take's inline shape).
+
+fn_800324EC (one-node effect at an animation coordinate, plus optional fn_8002A1CC burst; callers rep_0610.c, File_0x80062be4.c)
+  baseline: 53.6% (draft 740 bytes vs 1012)
+  [S1] redraft keeping the target's dead code: camera translation Vec from lbl_8017FFE0 column 3 and a 32-word array filled with an RGBA colour built from lbl_800F787C[14..16]; the array has to be volatile for MWCC to keep the stores (target: 31 stores + a one-iteration loop, ours 32 stores) -> 85.2%, 964 vs 1012
+  next: reproduce the 31-store + 1-iteration fill loop shape, then the stwu on lbl_800F787C[0] = lbl_803CBD0C.
+
+fn_80033794 (append a node chain to the free list)
+  baseline: 56.8% (draft 48 bytes vs 56)
+  [S1] while (tail != NULL && tail->next != NULL) tail = tail->next; if (tail != NULL) { tail->next = lbl_803CBC74; lbl_803CBC74 = head; } -> 100%
+  readability pass: done (no literals; node type is the file's raw u8* chain; no enum applies).
+  note: the same sequence is hand-expanded in the update functions here (fn_80031034, maybeTexOrSpriteRelated, fn_8002B014, ...); the target inlines it from this function, so those could call fn_80033794 instead.
+
+fn_80033CC8 (draw one textured quad node; callers in ball_fielder_collision.c and the sta_c* files)
+  baseline: 57.2% (draft 688 bytes vs 668)
+  [S1] texture index kept as s32, Vec* walked by two across the nested i/j loops -> 65.0%
+  [S1] FIFO writes through GXPosition3f32 / GXColor1u32 / GXTexCoord2f32 (include/Dolphin/GX/GXFifo.h) instead of raw GXWGFifo stores, and the uv lookup written after the colour write -> 97.3%, 672 vs 668 (the arguments are evaluated before the stores, exactly like the target's batched adds)
+  next: lhz 0x20 texture-index form, registers.
+  fn_8002A85C: same GX helper change in its vertex loop: 70.8% -> 90.1%.
+
+### Check-in 15: GX FIFO helpers and fn_80033794 calls (batch)
+
+  [S1] Raw GXWGFifo.f32/u32 vertex stores replaced with GXPosition3f32 / GXColor1u32 / GXTexCoord2f32, uv lookup after the colour write; each change kept only where the function's score did not drop. Report fuzzy, before -> after:
+  fn_8002D82C 89.6 -> 99.2, fn_80031034 85.4 -> 96.8, maybeTexOrSpriteRelated 77.6 -> 93.4, fn_8002C56C 93.0 -> 97.8, fn_800328E0 77.9 -> 88.9, fn_8002F9FC 66.6 -> 85.1, fn_8002E828 63.5 -> 80.9, fn_8002E3DC 60.0 -> 78.1, fn_8002AC68 65.5 -> 71.7, fn_80027968 91.6 -> 94.1.
+  [S1] Hand-expanded free-list appends replaced with fn_80033794(removedHead): fn_80028F48 66.3 -> 67.5, fn_8002ECA0 49.5 -> 50.1.
+  Unit 85.89% -> 88.60%; no function dropped, no other unit changed.
+  next: pitchingMachinePitching, fn_8003403C, then fn_8003414C, fn_80027674; about 24 raw GXWGFifo lines remain to convert.
+
+### Check-in 16: pitchingMachinePitching, fn_8003403C
+
+pitchingMachinePitching (target 204 bytes, ours 168 -> 204; 58.7 -> 100.0)
+- Walks the live group list; for groups whose type equals arg0 and that still have an update callback, unlinks from the list, clears update, returns the node chain to the free list (inlined fn_80033794), and pushes the group onto the free group list lbl_803CBC80.
+- [S1] Redraft with ParticleGroup fields: `found = (node->type == arg0) ? node : NULL;` (type is a 7-bit field so the compare is unsigned, cmplw), `node = node->next` before the body, prev/next accessed directly (no prev/succ locals), `fn_80033794(found->nodes)` with no outer null check. 58.7 -> 83.0 -> 91.6 -> 97.5 -> 100.0 (kept). Callers unchanged, no unit moved. Readability pass: done (no literals left).
+
+fn_8003403C (184 vs 184, 60.3 unchanged)
+- Builds the four corner Vec of a quad (+-k*x, +-k*y, z) in lbl_80180010 and transforms each by the camera matrix.
+- [S1] Hoisted z load / px,nx,ny,py temps -> 59.9% (reverted); Vec* p local -> 59.9% (reverted); lbl_803CC5F0 used directly -> 60.3% (kept, same as before). Logic is correct.
+  next: only scheduling differs. Target issues `lfs k` and `lfs z` before the `lis lbl_80180010@ha` and computes k*x, k*-x, k*-y first; ours places lis first and loads later. Not resolved in 3 tries.
+
+### Check-in 17: fn_8003414C, fn_80027674
+
+fn_80027674 (676 vs 676 bytes; 61.2 -> 100.0)
+- Spawner: finds the live group of type `id` (inlined findGroupAfter). If found, takes `count` nodes from the free list into a stack ParticleGroup (fn_800337CC, requireAll), runs fn_80027300 on it, appends its nodes to the found group's chain and adds the counts. Otherwise takes nodes into a fresh group from lbl_803CBC80, links it with update fn_80026E58, priority 0x80, kind 1, and runs fn_80027300.
+- [S1] Redraft into the spawner skeleton (fn_800337CC / findGroupAfter / linkNewGroup) 61.2 -> 98.8; tail walk needs the `tail != NULL &&` guard -> 100.0 (kept). linkNewGroup gained a `kind` parameter (all other callers pass 0, no score moved). Readability pass: done. Signature note: the definition takes `s32 arg0, s32 arg1` where charge_effects.c passes pointers (origin, pos); left as is, register-identical.
+
+fn_8003414C (212 vs 212; 60.8 -> 93.8)
+- Copies src into viewB, inverts into viewInv, copies that to viewA, zeroes the translation, builds a unit quad (corners +-lbl_803CC650/lbl_803CC5F0) and transforms its four points by viewA.
+- [S1] ParticleGfx gained `Mtx viewInv` at 0x13A8 (and _13D8 pad) so the function uses fields; 60.8 -> 72.8; local `Vec* q = gfx->quad` and `f32* m = &viewA[0][0]` -> 93.8 (kept). Tried Mtx*-typed m, direct first quad store, passing m to the loop call (90.7): no gain.
+  next: residual is register/addressing only. Target materialises `addi r3,r31,0x1378` once and stores the three translation zeros through r3 (offsets 0x2c,0x1c,0xc, reverse order), and the quad stores run off r29 = base+0x1410 with the first store off r31; ours folds every store to r31+offset and uses r30 for q. Suspect the target's matrix-zeroing is a loop-unrolled or inlined helper.
+
+### Check-in 18: fn_80031CA4, fn_80030D88
+
+fn_80031CA4 (656 vs 656; 62.4 -> 100.0)
+- Spawner for type-5 groups, same skeleton as fn_80027674: find group (findGroupAfter), take nodes with fn_800337CC, run fn_800317C4 and append to the found group; else new group via linkNewGroup(fn_80031034, 5, 0x11, kind 0), clear _18, run fn_800317C4.
+- [S1] Redraft into the skeleton: 62.4 -> 100.0 (kept). Readability pass: done. Signature `(s32 arg0, u8* arg1)` takes a pointer as s32; left as is.
+
+fn_80030D88 (684 vs 680; 64.7 -> 96.3)
+- Same spawner with an early return when cfg->count <= 0, update fn_80031034, id parameter, calls fn_80030720.
+- [S1] Skeleton redraft 62.4 -> 96.3 (kept). `s32 count` hoisted local -> 94.8 (reverted); `u8* cfg = arg2` local -> 96.3 (reverted, no change).
+  next: only register assignment of the prologue: target copies arg2 to r7 (`mr r7,r5`) and uses it for the count load and later, with `mr r5,r4` right after; ours loads count via r5 and does `mr r5,r4` after. Also priority/type/active constants land in different regs in the linkNewGroup tail (r9/r6/r8 vs r6/r9/r8) and one extra word of size.
+
+### Check-in 19: fn_8002ECA0, fn_8002B400
+
+fn_8002ECA0 (1292 vs 1292; 50.1 -> 97.4)
+- Streak/ribbon draw: per node it re-reads the texture (base+node[0x4D] index) and sets TEV order and texture objects inside the loop, computes dir = pos - prev, normalises and scales by life-size (strip, GX_TRIANGLESTRIP) or, if the segment has zero length, uses dir=(0,0,-size*k) with GX_QUADS. Alpha = min(c24, c24*life/c28). Emits 8 vertices: four around pos (uv 0/1 x 0, 0.25) and four around prev (uv 0/1 x 0.75, 1), offsets built from dir.x and dir.z only. Then life -= (not paused); on expiry unlinks the node onto the removed list, and the removed chain is returned through fn_80033794.
+- [S1] The old draft had the wrong shape (loop of table-driven corners, vertex type fixed): rewritten from the target asm. Loop is a do-while (first node assumed present); texture setup moved into the loop; `base` read per iteration; uv literals 0.0f/1.0f/0.25f/0.75f; `removedTail != NULL` order; `count--` through ParticleGroup bitfield; `if (removedHead != NULL) fn_80033794(removedHead)`; stack decl order texObj, dir, tlutObj. 50.1 -> 81.8 -> 84.8 -> 87.9 -> 94.9 -> 96.4 -> 97.4 (kept). Primitive types use GX_TRIANGLESTRIP / GX_QUADS.
+  next: register numbering only (target alive=r28/node=r29/link=r25/tail=r26/head=r27; ours alive=r29/node=r27/link=r28), the `lbz r22,0x4d(node)` hoist before the base null check, and dir at 0x1c(r1) vs ours 0x10 (stack slot order, one declaration-order permutation tried).
+
+fn_8002B400 (1016 vs 1020; 63.5 -> 95.5)
+- Particle node init for the fn_8002B014 group: loop 1 sets the list-B nodes (0x40 colour 0xFF, alpha from desc, size ramp, position src with y mirrored about lbl_803CC660, step values from desc deltas with signed divides), loop 2 sets the ring nodes placed on a circle (cos/sin of an angle that advances per node), with the delay staggered by 2 per node.
+- [S1] desc fields are signed s32 / f32 (`c[]`, `d[]`), not u32 (divw instead of divwu); store order from the target; y = lbl_803CC660 + -src->y; angle expression written inline twice (cos and sin) with hoisted constants in a block; **behaviour fix**: the second loop's angle index steps by 1 and the 0x48 delay by 2 (previous draft stepped the angle by 2 and kept delay 0); first loop is a do-while. 63.5 -> 95.5 (kept).
+  next: register allocation only; target keeps a zero in r30 (li r30,0 shared with the delay start) and a different constant register order (f28..f31 vs ours f28..f31 shifted); `node[0x4E]=0` and `0x48` store may use the delay variable.
+
+### Check-in 20: fn_80030470, fn_80032064
+
+fn_80030470 (688 vs 688; 65.9 -> 98.7)
+- Spawner for type `id` groups with update fn_80031034 (priority 0x11) that runs fn_8002FDB8 with three vectors and a cfg; same findGroupAfter / fn_800337CC / linkNewGroup skeleton; unguarded tail walk; `g->_18 = 0` before the call.
+- [S1] Skeleton redraft 65.9 -> 97.5; dropping the `tail != NULL` guard -> 98.7 (kept). Readability pass: done.
+  next: register allocation only (linkNewGroup constants priority/active in swapped regs; the sorted-insert pointer r30 vs r12).
+
+fn_80032064 (544 vs 556; 66.6 -> 91.7)
+- One-node pulse spawner: copies lbl_803CBD0C into cfg word 0, takes one node into a new group (update fn_8002E828, type 6, priority 0x80), fills the node (position, colour -0x100, life, size from cfg/lbl_803CC614) and then calls fn_8002A1CC(pos, cfg).
+- [S1] Skeleton redraft with `linkNewGroup` and word views `c[]`: 66.6 -> 89.8; texture store before node load 91.1; `life` local 88.2 (reverted); `div` local for lbl_803CC614 91.7 (kept).
+  next: our code reloads cfg[5] three times where the target loads it twice, and the `mr` copy of the linkNewGroup result remains (the recurring one); size is 12 bytes over.
+
+### Check-in 21: fn_80033620, fn_80028F48
+
+fn_80033620 (372 vs 372; 67.3 -> 96.7)
+- Depth sort of the live nodes: for each node whose delay <= 0 and life != 0, finds the later live node with the smallest view-space z and swaps the two 0x60-byte node bodies (keeping the next links).
+- [S1] The swap is a struct assignment (`NodeBlob`, 0x60 bytes) instead of three memcpy calls (target does an inline word-copy loop); `count` is unsigned (cmplw); `next` is read at loop top and reused as the scan iterator, `node = *node` at the end. 67.3 -> 96.0 -> 97.0 -> 96.7 (size now 372/372; kept the size-exact form).
+  next: register assignment only (count/best swap r29/r30).
+
+fn_80028F48 (1556 vs 1564; 67.3 -> 94.6)
+- Sparkle/star billboard draw: per node, fade delay, texture/blend/z state changes only when they differ from the previous node, physics step (gravity bounce at y >= -size, spin phase wrap, alpha ramps with signed steps), and a camera-facing quad from the folded cosine table (inlined fn_800335BC / fn_800335EC) with half-size `size * 0.5`; expired nodes go onto the removed list returned through fn_80033794.
+- [S1] Matrix copy as a 0x30-byte struct assignment; GX helpers for the quad (positions x+hs/y+hc, x+hc/y-hs, x-hs/y-hc, x-hc/y+hs); literal 0/1 uv; alpha steps at 0x3D/0x3E are s8; `y >= -z` bounce test; `life -= (paused == 0)`; do-while loop; `base` read inside the texture-change block; tail merged (`link = node` on every non-removal path); `count--` via ParticleGroup bitfield. **Behaviour fix:** the function returns `count == 0` (group->count after removals), not "no node alive" as the previous draft did. 67.3 -> 74.1 -> 90.3 -> 93.7 -> 94.0 -> 94.6 (kept).
+  next: prologue ordering (node load before the matrix copy, removedHead/Tail init order), the clamp `a &= ~(a >> 31)` is written as a bit trick to get srawi/andc, and one `mr` copy at the loop tail; lbl_803CC654 load placement in the spin-phase wrap.
+
+### Check-in 22: fn_80032284, fn_800330CC
+
+fn_80032284 (616 vs 628; 69.0 -> 93.1)
+- One-node spawner like fn_80032064 with a stack copy of the config (lbl_800F787C, 0x44 bytes) whose words 0/2/3/4/5 are overridden; group update fn_8002E3DC, type 7, priority 0.
+- [S1] Skeleton redraft (fn_800337CC + linkNewGroup + signed cfg words): 69.0 -> 88.3; removing the hoisted `div` local -> 93.1 (kept); a block-local `div` gave 92.6 (reverted).
+  next: the recurring linkNewGroup `mr` copy (pos saved in r9) and the lbl_803CC614 load shared between the two divides in the target (ours loads twice).
+
+fn_800330CC (492 vs 500; 71.4 -> 94.3)
+- Generic spawner returning the new group: takes `count` nodes, links a type-1 group (update fn_800328E0, priority 0x80), fills texture, position/velocity copies, size params lbl_803CC6D0/6D4, owner and f2.
+- [S1] Skeleton redraft 71.4 -> 94.3 (kept); local temps for the two constants did not compile in C89 position and were dropped.
+  next: the linkNewGroup `mr` copy (r28) and the order of the lbl_803CC6D0/6D4 loads.
+
+Also: added a short comment on the `a &= ~(a >> 31)` clamp in fn_80028F48 (equivalent to `if (a < 0) a = 0`).
+
+### Check-in 23: fn_8002AC68, allocParticleEffect
+
+allocParticleEffect (308 vs 312; 71.7 -> 98.2)
+- Generic group allocator: `fn_800337CC(lbl_803CBC80, count, requireAll)` then `linkNewGroup(g, update, type, priority, kind)`. Parameters renamed from the linkNewGroup stores (header prototype updated: update, priority, kind, count, requireAll, type); callers pass the same positional values.
+- [S1] Two-line redraft 71.7 -> 98.2 (kept). A void variant of linkNewGroup (`linkNewGroupVoid`) to remove the result copy gave 93.0 (reverted).
+  next: only the recurring `mr r10,r12` copy of the linkNewGroup result.
+
+fn_8002AC68 (940 vs 940; 71.7 -> 95.6)
+- Draws one ground-plane quad for a node (corners built from size*0.5 in x/z at y = 0, texture/TEV setup, GX_QUADS, uv from lbl_800F7860) and then steps its size and alpha; returns whether its life reached zero.
+- [S1] Corners computed as `-w * scale` etc.; the vertex loop is a plain 4-iteration `for (k)` (the compiler unrolls it by two as the target does; the nested n/j loops and hand-unrolled variants gave 86.3 / 89.2); 71.7 -> 95.6 (kept). A `h` before `w` declaration order made no difference.
+  next: the target loads lbl_803CC5F4/lbl_803CC5F0 first and computes the corners in a different order, hoists `item[0x4D]` into r29 (we form `lhzx`), and the magic-number pool name differs (tfd vs literal).
+
+### Check-in 24: setDaisyStarEffectTarget, fn_8002E3DC
+
+setDaisyStarEffectTarget (124 vs 124; 76.9 -> 100.0)
+- Finds the live type-0xA (Daisy star) group with findGroupAfter and, if its word at +0x40 is non-zero, copies the target position into +0x24 field by field (float loads, as the target) and writes target - current into +0x30 with PSVECSubtract. Readability pass: done (0xA stays a literal; no group-type enum exists yet, see Open questions).
+- [S1] findGroupAfter(NULL, 0xA) + per-field f32 copies: 76.9 -> 100.0.
+
+fn_8002E3DC (1100 vs 1100; 77.1 -> 89.2)
+- Fade-out billboard draw: each node steps life (clamped at 0, not while paused), reduces alpha by a/b, interpolates its size, builds the four view-space corners, sets up the texture per node and draws a GX_QUADS quad; returns whether no node has life left.
+- [S1] Plain 4-iteration vertex loop (compiler unrolls by two like the target), do-while node loop, `life -= (paused == 0) & (life > 0)` (branchless in the target), `alive += (life > 0)`, `scale * w` operand order, size stored from one local: 77.1 -> 78.1 -> 86.9 -> 89.2 (kept).
+  next: register assignment of the hoisted constants (target scale in f29, zOff in f30, magic double in f31; ours f31/f30/f29), and the first-iteration `lbz` hoists.
+
+### Check-in 25: fn_800339F0, fn_8002E828
+
+fn_800339F0 (52 vs 52; 78.1 -> 100.0)
+- Looks up the next group of a given type after `arg0` (the list head when arg0 is NULL): it is exactly `findGroupAfter`. Callers (ball_fielder_collision, sta_c1) pass 0 and a type id. Readability pass: done (the type argument is caller-supplied; the group-type enum question stays in Open questions).
+- [S1] `return findGroupAfter((ParticleGroup*)arg0, arg1);` 78.1 -> 100.0.
+
+fn_8002E828 (1144 vs 1144; 79.8 -> 94.7)
+- Fade in/out billboard draw, sibling of fn_8002E3DC: alpha ramps up then down around life vs +0x20, size interpolated from +0x10/+0x14, view-space quad drawn per node.
+- [S1] Same recipe as fn_8002E3DC: do-while, 4-iteration vertex loop, `*(s16*)(node + 0x4A) -= (paused == 0) & (life > 0)` with life re-read from the node (a local `life` kept it at 89.3), `scale * w` operand order, size as `a + (b - a) * (f32)(span - life) / (f32)span` stored once: 79.8 -> 89.3 -> 94.7 (kept). Using the constants directly instead of `scale`/`zOff` locals gave 89.1 (reverted).
+  next: constant register order (target scale f31 / zero f28... ours f30/f29), node register r23 vs r24 (`mr r20`/`mr r23` copy of the corner base).
+
+## Open questions
+
+- Particle group type ids (0xF spark, 0xC, 5, ...) and priorities look enum-shaped; no enum exists.
+- ParticleNode field names beyond pos/vel/acc/size/color are guesses from use; _28.._34 unknown.
+- GX FIFO HELPER LEAD (APPLIED in check-in 15 to twelve functions; about 24 raw GXWGFifo lines remain): every draw/update function here still writes vertices with raw GXWGFifo.f32/u32 stores. The target batches the position adds before the stores, which is what GXPosition3f32(x, y, z) / GXColor1u32 / GXTexCoord2f32 (Dolphin/GX/GXFifo.h) produce. Converting fn_80033CC8 went 65% -> 97%, fn_8002A85C 71% -> 90%. Apply to fn_80031034, maybeTexOrSpriteRelated, fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0, fn_80029CC8, fn_8002F9FC etc.
+- TEXTURE-INDEX LEAD (for the Opus pass): in fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0 and maybeTexOrSpriteRelated the target does slwi r0,idx,5; add r3,base,r0; lhz r0,0x20(r3) while we emit slwi; addi r0,r3,0x20; lhzx r0,base,r0 (same count, different form). Tried ((u8*)(base + idx*0x20)) + 0x20 and an s32 idx local; no effect. Candidate: an explicit struct/array view of the texture directory (e.g. entries of 0x20 bytes with the index field at +0x20 of the previous entry) so the 0x20 becomes a field offset. One fix there would lift every function using the setup.
+- linkNewGroup result is copied to a new register in fn_80026998 / fn_80028628 / spawnDaisyStarEffect (not in fn_8002955C/fn_8002C2D0): a lead for a different helper shape or manual expansion.
+- Whole file must be reordered to reverse address order once most functions match (deferred inlining).
+- .sdata/.sbss/.data/.rodata are 0%: the unit's own objects (lbl_803CBC70..CBC84 sbss, tables) are not defined in C yet.

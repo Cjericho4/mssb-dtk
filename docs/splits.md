@@ -2017,6 +2017,157 @@ no gap function is such a leaf with a later caller next to it. Per range:
   `0x80022DAC-0x80023B90` is one TU, but each object is also reachable as a
   global, and `File_0x80023b04` is `Matching`.
 
+## 2026-12-08 round 4
+
+A fourth pass over the 77 main-DOL functions (23,696 bytes) left in `auto_*`
+units, after the data round (`386ffcd..6c9969f`) put most `.data`, `.sdata`,
+`.sbss` and `.bss` into C-owned ranges. The cross-reference of round 3 was
+rebuilt from the current split asm and `symbols.txt`, and every unowned data
+object was listed with its readers and the owner of each reader. The evidence
+rules are those of round 3. The new test this round is the one the data round
+made possible: an unowned data object whose only readers are gap functions,
+sitting in a hole between two owned ranges whose order fits the gap's place in
+`.text`. The object then belongs to the TU of its reader. This is the same
+evidence that created `File_0x8004a328.c` and `File_0x800a7ad8.c` in round 3.
+Each check is: build `ok`, `4 files OK`, and every function of
+`rep_n2v.json` present with the same or a higher score.
+
+### Batch 1: three gap units that own the data only they read
+
+| unit | sections | evidence |
+|---|---|---|
+| `Unknown/File_0x80040fe0.c` | `.text 0x80040FE0-0x8004207C` (`fn_80040FE0`, `fn_80041074`, `fn_80041150`, `fn_80041348`, `fn_8004153C`, `fn_8004157C`, `fn_800415A0`, `fn_800415A8`), `extab 0x80005FB0-0x80005FD8`, `extabindex 0x80007AE8-0x80007B24`, `.sbss 0x803CBCC0-0x803CBCC8` | `.sbss lbl_803CBCC0` (8 bytes, 8-aligned) is read only by the getter/setter pair `fn_8004157C`/`fn_800415A0`. It sits between `File_0x8003ae64`'s `.sbss` (ends `0x803CBCC0`) and `File_0x8004617c`'s (starts `0x803CBCC8`). No unit between those two in `.text` owns `.sbss`, so the order fits. |
+| `Unknown/File_0x800531d0.c` | `.text 0x800531D0-0x800542C4` (`fn_800531D0`, `fn_80053810`, `fn_80053FE8`), `extab 0x80006228-0x80006240`, `extabindex 0x80007E9C-0x80007EC0`, `.data 0x800FEB30-0x800FEF70` | `.data lbl_800FEB30` (0x440, 8-aligned) is read only by `fn_80053FE8`. It sits between `File_0x800521b0`'s `.data` (ends `0x800FEB30`) and the shared `lbl_800FEF70`, which comes before `File_0x800542c4`'s `.data` (`0x800FF540`). `lbl_800FEF70` is not claimed. Its readers are the three gap functions, `fn_80055374` (`File_0x800542c4`), `SetMenuNumber`, `controlOptionsScreen`, `gameSettingsControllerInputs` and `startGameRelated`, so it is a global of one of them. |
+| `Unknown/File_0x80063718.c` | `.text 0x80063718-0x80063958` (`fn_80063718`, `fn_800637BC`, `fn_800637D4`, `fn_800637DC`, `fn_800638B4`, `fn_800638CC`), `extab 0x80006428-0x80006440`, `extabindex 0x8000819C-0x800081C0`, `.sdata 0x803CB890-0x803CB898` | `.sdata lbl_803CB890` (8 bytes, 8-aligned) is read only by `fn_80063718`. It sits after `File_0x8006295c`'s unclaimed `.sdata` (`menuMusicStartVolume` and the 7 bytes after it, `0x803CB888`) and before `File_0x800639bc`'s (`0x803CB898`). `File_0x80063958` is `Matching` and has no data, so the object is not its. |
+
+What these units do not settle: in each case the data proves only that the
+reader and the object are in one TU. The edge on the neighbour side is still
+open. `File_0x80040fe0` may be the tail of `File_0x8003ae64`.
+`File_0x800531d0` may be the tail of `File_0x8005268c` or the head of
+`File_0x800542c4`. `File_0x80063718` may be the tail of `File_0x80063028`.
+All of those neighbours are `NonMatching`, so a later merge costs nothing;
+round 3 gave the same caveat for `File_0x800a7ad8`. Each unit takes its whole
+`auto_*` range, because no function inside the range has evidence for a
+boundary.
+
+Result: main-DOL code in `auto_*` units goes from 77 functions / 23,696 bytes
+to 60 / 14,528. Seventeen functions moved, and every function keeps its
+score.
+
+### Leads checked and not applied
+
+- **The HVQM4 tables, `.bss 0x80328DA0-0x803297E0`** (`lbl_80328DA0`,
+  `lbl_80328FA0`). Only `File_0x800dfdd4` functions read them. They start
+  right where `Musyx/hw_dolphin.c`'s `dram_image` ends, and the four MusyX
+  units after `hw_dolphin` in `.text` (`hw_memory`, `reverb_fx`, `reverb`,
+  `chorus_fx`) read no `.bss` past `dram_image` (`hw_memory` reads only
+  `salHooks`, `0x80326420`). So the evidence puts them in
+  `File_0x800dfdd4`, the last code in the DOL, and not in an earlier file.
+  The link-order cycle has another cause. Everything from `g_TeamManagement`
+  (`0x803297E0`) to the end of `.bss` is common `.bss`: globals read from all
+  over `.text` (`g_TeamManagement`, `inMemRoster`, `hugeAnimStruct`,
+  `cardCheck`, `menuNumber`, ...), laid out again per TU in link order
+  (`charSelectStruct` for `File_0x8004c9fc`, `cameras` for
+  `File_0x8005268c`, ..., `lbl_803CB1FC` for the frustum unit). Four units
+  own `.bss` in that region without the `common` flag: `File_0x800a6304`
+  (`0x803C6780`), `File_0x800a64e0` (`0x803C6990`), `C3/control/frustum.c`
+  (`0x803CB1FC`) and `C3/skinning/SKNControl.c` (`0x803CB6FC`). Each of them
+  is earlier in `.text` than `File_0x800dfdd4`, so a non-common claim at
+  `0x80328DA0` makes the order cyclic. Test: marking those four ranges
+  `common` and giving `File_0x800dfdd4` `.bss 0x80328DA0-0x803297E0` removes
+  the cycle, but the sha1 check fails. The rest of the common region is
+  unowned and stays in non-common `auto_*` units, and the linker places all
+  common `.bss` after those, so for example `gDataDecompressorValues` moved to
+  `0x803C698C` and `lbl_803CB1FC` to `0x803CEFF4`. The change was taken back.
+  Claiming these tables needs the whole common region from `0x803297E0` split
+  into per-TU `common` ranges first. The same fix would also free
+  `File_0x800a7ad8`'s `.bss` (`lbl_802ECFC0`) and the other objects of the
+  second per-file `.bss` block (`0x802E9F80-0x80328DA0`), which is one
+  `auto_*` object today.
+- **`fn_80069A68`.** `File_0x80069b68`'s `.data` `lbl_801093B8` is
+  `{0x2F, fn_80069A68, 0}`, a script entry with a callback (`fn_8006BE00`
+  reaches it at `lbl_80109250+0x168`). A function pointer is no proof of a
+  shared TU. Even with that proof, `endDemo` (`File_0x80069a98`,
+  `Matching`) lies between the two. `File_0x80069b68`'s `.sbss`
+  `lbl_803CBD30` is also read by `endDemo`. That fits either "`endDemo` is in
+  this TU" or "`lbl_803CBD30` is a global". Neither can be acted on while
+  `endDemo` is a separate `Matching` unit. `fn_80069AD4`/`fn_80069B08` (called
+  only from `fn_80069B68`) have callers only.
+- **`specialBatAttachSlots` (`0x800FC388`).** It is alone in its slot now:
+  `File_0x8004b284`'s `.data` ends with its two jump tables, and
+  `File_0x8004beb0`'s `.data` starts at `0x800FC398`. So it belongs to a TU in
+  `0x8004B6EC-0x8004BEB0`. Its two readers, `processCharacterStateBasedOnGameMode`
+  (`File_0x8004b7f4`) and `updateSpecialBatAttach` (gap), are twins: both call
+  `setHandModelAttached`/`getHandTrackFlags`, and both are called from
+  `fn_80011468`/`fn_8001D2D4` (`model.c`), as is `fn_8004B6EC`. Likewise,
+  `fn_8004B7B4` and `initSpecialHandBones` are both called from
+  `fn_80017814`/`fn_80017DBC`. That pattern suggests one TU for the whole
+  `0x8004B6EC-0x8004BEB0` window around `File_0x8004b7f4`. But the table is a
+  named global that either function can define, and the rest is caller
+  evidence, so nothing was merged.
+- **`.data 0x801000A8-0x80108AA8`** (five unowned objects before
+  `team_management_screens.c`'s jump tables). Their readers are
+  `teamManagementGraphics_initialLoad` (`File_0x80061b9c`), `fn_8006CF6C`,
+  `scoutFlagMenu` (`File_0x80058050`) and `starMenu` (`File_0x80057c08`,
+  `Matching`), and the objects are laid out in that order, not in `.text`
+  order. So they cannot each be their reader's. They are one TU's data (that
+  TU is somewhere in `0x80057C08-0x80061B9C`), read as `extern` elsewhere.
+  `fn_8006CF6C` comes after `challenge_progress.c`, whose `.data` starts at
+  `0x80109420`, so `lbl_801075A8` is not its. Nothing here places
+  `fn_80057CAC` or `0x80058644-0x80059458`.
+- **`lbl_802D4B00`** (the 64 KB `.bss` buffer in `File_0x8003ae64`'s
+  first-block slot) is read by `fn_80041150` as well as by seven
+  `File_0x8003ae64` functions. That fits "`File_0x80040fe0` is the tail of
+  `File_0x8003ae64`" but does not prove it: the buffer may be the head of the
+  next TU's `.bss`, or a global.
+- **`lbl_802E4BC0`** (first-block `.bss` after `File_0x800542c4`'s) is read by
+  `fn_800638CC` (now `File_0x80063718`), `maybeUpdateFielderTerrainStatus`
+  (`File_0x80063958`, `Matching`, no data) and `fn_800639BC`
+  (`File_0x800639bc`). It belongs to `File_0x80063718` or `File_0x800639bc`,
+  and nothing picks one.
+- The `lbl_803C6CF8` base: since the data round, `fn_800A77A0` reaches
+  `lbl_803C6CF8`, `currentReadPtr` and `lbl_803C7408` through one base. But
+  `dvdsys.c` (five functions), `movie.c` and four more units do the same.
+  These are common `.bss`, so it is one struct, as in round 3.
+
+Data-only leads for existing units, not applied because they are not code
+assignments: `.sbss lbl_803CBC58` is read only by `objinit.c`'s
+`fn_800238E0` and sits just before `File_0x80023cf4`'s `.sbss`.
+`.sbss lbl_803CBCF0` is read only by `gameSettingsControllerInputs`
+(`File_0x800494cc`) and sits between `File_0x80048c14`'s `.sbss` and
+`File_0x8004abd8`'s.
+
+### What is left, and why (2026-12-08)
+
+60 main-DOL functions (14,528 bytes) and the six menus functions at
+`0x13BA4` (2,512 bytes) stay in `auto_*` units. Apart from the leads above,
+none of them reads an anonymous literal, a `.rodata` object, a jump table or
+a `.data`/`.sdata`/`.sbss` object of its own. What they touch is common
+`.bss` or globals that belong to other TUs. Per range:
+
+- `fn_8000B9C8`; `fn_80011000` ... `fn_80011358`; `fn_80020218`/`fn_8002024C`;
+  `fn_80021188`/`fn_800211BC`; `fn_80021AA0`/`fn_80021AC0`/`fn_80021AC4`;
+  `fn_80023D4C` ... `fn_80023F0C`; `fn_80036C88`; `fn_80048820`/`fn_80048BEC`;
+  `fn_80049D3C`; `fn_8004A0FC`; `fn_80052188`; `fn_80052634`;
+  `fn_80057CAC`; `fn_80058644` ... `fn_80058E0C`; `fn_80062948`;
+  `fn_80062F38`/`fn_80063010`; `fn_8006C0D0`; `fn_8006C398`; `fn_8006C488`;
+  `fn_8006CEBC`/`fn_8006CF6C`; `fn_800BD478`; `fn_800C07BC`: callers and
+  common `.bss` only (unchanged from round 3).
+- `fn_80023AA4`: writes `objinit.c`'s first-block `.bss` pool `lbl_8017EB40`,
+  as in round 3. A strong hint that it is `objinit.c`'s tail, but the pool is
+  reachable as a global.
+- `fn_8004B6EC`, `fn_8004B7B4`, `updateSpecialBatAttach`,
+  `initSpecialHandBones`: see `specialBatAttachSlots` above.
+- `fn_80064534`: its four `.data` objects are in the first `.data` block,
+  before `File_0x800096dc`'s. That block is one TU of initialised globals
+  (`g_d_GameSettings`, `inningSetting`, `streamDescriptors`,
+  `relFileTable`, ...), whose readers come from all over `.text`.
+- `fn_80069A68`, `fn_80069AD4`, `fn_80069B08`: see above.
+- `fn_800A6870` ... `fn_800A7BAC`, `fn_800A84C4`, `fn_800A94C4`: only the
+  common `lbl_803C6CF8`/`lbl_803C7420`/`AtBat_ButtonInput1`.
+- menus `0x13BA4-0x14574`: unchanged. The only data is `capSelectState`
+  (`.bss`) and main-DOL globals.
+
 ## The options / settings gap in the menus REL (2026-10-21)
 
 `.text` `0x194BC-0x1A4C8` (13 functions, `auto_00_000194BC_text`) sat between
