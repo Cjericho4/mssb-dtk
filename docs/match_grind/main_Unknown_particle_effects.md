@@ -3,7 +3,7 @@
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
-After check-in 6: unit 69.92% fuzzy (check-ins 1-6: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%); .text 69.61%, .rodata 68.87%, .sdata2 47.27%, extab 39.0% (was 46.3% at baseline; function bodies changed which functions carry exception tables), extabindex 0, .data/.bss/.sdata/.sbss 0.
+After check-in 7: unit 73.08% fuzzy (check-ins 1-7: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%); .text 72.77%, extab 29.96% (baseline 46.3%; tracks which function bodies carry exception tables, re-check after the file reorder), extabindex 0.
 
 Scores are objdiff symbol match_percent from the unit diff (report fuzzy values differ slightly). Sizes: target / ours.
 
@@ -16,11 +16,11 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80027968 | pending | 22.0% | 91.1% | 3012 | 3052 |
 | fn_8002C56C | pending | 22.3% | 92.7% | 2148 | 2148 |
 | fn_8002F5F4 | pending | 21.0% | 99.1% | 1032 | 1036 |
-| fn_8002BC84 | pending | 23.9% | 99.6% | 1612 | 1612 |
-| fn_800328E0 | pending | 24.3% | 24.3% | 2028 | 1380 |
-| fn_80026E58 | pending | 25.2% | 25.2% | 1192 | 1104 |
-| maybeTexOrSpriteRelated | pending | 28.6% | 28.6% | 1436 | 1468 |
-| spawnPeachStarEffect | pending | 28.8% | 29.5% | 1784 | 724 |
+| fn_8002BC84 | pending | 23.9% | 99.5% | 1612 | 1612 |
+| fn_800328E0 | pending | 24.3% | 77.0% | 2028 | 2032 |
+| fn_80026E58 | pending | 25.2% | 93.5% | 1192 | 1192 |
+| maybeTexOrSpriteRelated | pending | 28.6% | 77.2% | 1436 | 1436 |
+| spawnPeachStarEffect | pending | 28.8% | 95.6% | 1784 | 1792 |
 | fn_8002B014 | pending | 29.6% | 29.6% | 1004 | 1340 |
 | fn_8002A1CC | pending | 29.8% | 30.5% | 1680 | 808 |
 | fn_80027300 | pending | 34.5% | 34.5% | 884 | 448 |
@@ -201,6 +201,18 @@ fn_80026E58 (draw for the converging-sprite group: nodes slide toward group->0x1
   [S1] redraft: if group+0x1C > 0: identity matrix from rodata, texture setup with s16 index group+0x20, target Vec copied component-wise, per node delay (s16@0x24), life (s16@0x20) progress += rate then pos = tgt + (pos - tgt) * progress, alpha from fade-in/fade-out windows (s16@0x26/0x22/0x28) scaled by group+0x1C, 4-vertex quad of half-size node+0x18; dead nodes counted; returns dead == count || group+0x1C == 0 -> 91.0%
   [S1] component-wise Vec copy, if (life > 0) {...} else dead++ polarity -> 93.5%, 1192/1192
   next: lhz 0x20(r3) texture index (we emit lhzx), FIFO write order of the corner sums, rodata relocation for the identity blob.
+
+maybeTexOrSpriteRelated (update/draw for group type 6-style quad particles that fall and fade; priority 0x80)
+  baseline: 28.6% (draft 1468 bytes vs 1436)
+  [S1] redraft on the fn_80031034 skeleton: inline z-sort block (view matrix gfx->viewB), blend (1,4,6,0), per node (life s16@0x4A != 0): quad from half of node+0x38/0x3C through gfx->viewA, texture setup, 4 FIFO vertices, then size += node+0x50, alpha += node+0x54 clamped 0..255, pos += vel with y subtracted, vel += acc, life--; unlink at 0 and push the unlinked nodes back to the free list after clearing their +0x4C/+0x48 -> 77.2%, 1436/1436
+  note: like the target, a node with life 0 that is still linked makes the loop re-read *link forever (kept as is).
+  next: register numbering (i/alive/removedTail shuffle), quad z-store ordering.
+
+spawnPeachStarEffect (group type 9, priority 0x80, update fn_8002D82C)
+  baseline: 29.5% (draft 724 bytes vs 1784)
+  [S1] redraft on the spawnDaisyStarEffect pattern: (lo, range) locals first, group fields texture/+0x30/+0x18/+0x24 (to, to), per node delay = rand % c[7], life = c[3] - delay - rand % c[8], velocity = (to - from) / (life - 1), fn_800332B8(NULL, ...) turn, alternating x sign, spread, size from the cosine table when c[17] != c[16] (radius 1.4142135 * 0.5 * rand range) else a plain size, flag byte 0x4F = 0x1B / 0xE4 or 0xB1 -> 93.8%, 1792 vs 1784
+  [S1] locals in the target's stack-slot order (turn pairs c9..c12 first, then size c4/c5, then angle c16/c17) -> 95.6%
+  next: linkNewGroup register copy again plus register numbering.
 
 ## Open questions
 
