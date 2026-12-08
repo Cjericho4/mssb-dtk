@@ -4,6 +4,8 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 37: unit 97.54% fuzzy; .text 97.28%. maybeTexOrSpriteRelated 96.9%, spawnDaisyStarEffect 98.7%.
+Table synced to the report (rep_pe36v) at the start of check-in 37: "now %" is the report fuzzy value, "our size" is from objdiff. fn_8002BC84, fn_8002F258, fn_8003403C, fn_80033B58 and setParticleXform read 100% in the report but still differ in objdiff by relocation names only; left pending.
 After check-in 36: unit 97.25% fuzzy; .text 97.00%. fn_8002E3DC 99.1%; fn_800328E0 unchanged at 92.3%.
 After check-in 35: unit 97.12% fuzzy; .text 96.87%. fn_8002F1AC 100%, fn_8002A85C 97.9%.
 After check-in 34: unit 96.98% fuzzy; .text 96.72%. fn_80031F34 96.9%, fn_80029CC8 96.8% (behaviour fix: the projection depth is p.z, not an uninitialised local), fn_8002B014 95.5% (inlines fn_80031F34 twice).
@@ -30,75 +32,75 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 
 | function | status | baseline % | now % | target size | our size |
 |---|---|---|---|---|---|
-| fn_8002FDB8 | pending | 10.7% | 99.7% | 1720 | 1720 |
-| fn_80028628 | pending | 14.5% | 96.3% | 2336 | 2320 |
-| spawnDaisyStarEffect | pending | 15.1% | 94.0% | 2528 | 2528 |
+| fn_8002FDB8 | pending | 10.7% | 99.9% | 1720 | 1720 |
+| fn_80028628 | pending | 14.5% | 96.5% | 2336 | 2320 |
+| spawnDaisyStarEffect | pending | 15.1% | 98.7% | 2528 | 2528 |
 | fn_80031034 | pending | 16.8% | 96.8% | 1936 | 1928 |
-| fn_80027968 | pending | 22.0% | 93.8% | 3012 | 3052 |
-| fn_8002C56C | pending | 22.3% | 97.8% | 2148 | 2148 |
-| fn_8002F5F4 | pending | 21.0% | 99.5% | 1032 | 1032 |
-| fn_8002BC84 | pending | 23.9% | 99.5% | 1612 | 1612 |
-| fn_800328E0 | pending | 24.3% | 92.3% | 2028 | 2028 |
-| fn_80026E58 | pending | 25.2% | 93.9% | 1192 | 1192 |
-| maybeTexOrSpriteRelated | pending | 28.6% | 93.4% | 1436 | 1436 |
-| spawnPeachStarEffect | pending | 28.8% | 96.9% | 1784 | 1784 |
-| fn_8002B014 | pending | 29.6% | 95.5% | 1004 | 1004 |
-| fn_8002A1CC | pending | 29.8% | 97.2% | 1680 | 1680 |
-| fn_80027300 | pending | 34.5% | 97.4% | 884 | 884 |
+| fn_80027968 | pending | 22.0% | 94.2% | 3012 | 3052 |
+| fn_8002C56C | pending | 22.3% | 98.0% | 2148 | 2148 |
+| fn_8002F5F4 | pending | 21.0% | 99.6% | 1032 | 1032 |
+| fn_8002BC84 | pending | 23.9% | 100% | 1612 | 1612 |
+| fn_800328E0 | exhausted | 24.3% | 92.2% | 2028 | 2036 |
+| fn_80026E58 | pending | 25.2% | 94.3% | 1192 | 1192 |
+| maybeTexOrSpriteRelated | pending | 28.6% | 96.9% | 1436 | 1432 |
+| spawnPeachStarEffect | pending | 28.8% | 97.1% | 1784 | 1784 |
+| fn_8002B014 | pending | 29.6% | 95.4% | 1004 | 996 |
+| fn_8002A1CC | pending | 29.8% | 97.3% | 1680 | 1680 |
+| fn_80027300 | pending | 34.5% | 97.5% | 884 | 884 |
 | fn_8002D82C | pending | 34.9% | 99.6% | 1084 | 1084 |
 | fn_800297F0 | matched | 39.6% | 100% | 1240 | 1240 |
-| fn_80030720 | pending | 40.5% | 99.6% | 1640 | 1640 |
-| fn_8002F258 | pending | 37.0% | 99.9% | 924 | 924 |
-| fn_80029CC8 | pending | 42.9% | 96.8% | 1284 | 1284 |
-| fn_8002A85C | pending | 48.4% | 97.9% | 1036 | 1036 |
-| fn_800332B8 | pending | 49.1% | 96.6% | 772 | 764 |
-| fn_8002ECA0 | pending | 49.4% | 99.6% | 1292 | 1292 |
+| fn_80030720 | pending | 40.5% | 99.9% | 1640 | 1640 |
+| fn_8002F258 | pending | 37.0% | 100% | 924 | 924 |
+| fn_80029CC8 | pending | 42.9% | 96.7% | 1284 | 1280 |
+| fn_8002A85C | pending | 48.4% | 97.9% | 1036 | 1040 |
+| fn_800332B8 | pending | 49.1% | 97.0% | 772 | 764 |
+| fn_8002ECA0 | pending | 49.4% | 99.8% | 1292 | 1292 |
 | fn_8002B7F8 | pending | 48.8% | 97.6% | 1164 | 1172 |
-| fn_800324EC | exhausted | 51.9% | 85.6% | 1012 | 960 |
-| fn_80033794 | matched | 56.8% | 100.0% | 56 | 56 |
-| fn_80033CC8 | pending | 57.2% | 98.0% | 668 | 672 |
-| pitchingMachinePitching | matched | 54.2% | 100.0% | 204 | 204 |
-| fn_8002E3DC | pending | 59.0% | 99.1% | 1100 | 1100 |
-| fn_8003403C | pending | 60.3% | 99.8% | 184 | 184 |
-| fn_8003414C | pending | 60.8% | 93.8% | 212 | 212 |
-| fn_80027674 | matched | 60.8% | 100.0% | 676 | 676 |
-| fn_80031CA4 | matched | 61.7% | 100.0% | 656 | 656 |
-| fn_8002E828 | pending | 62.4% | 96.5% | 1144 | 1144 |
+| fn_800324EC | exhausted | 51.9% | 87.1% | 1012 | 960 |
+| fn_80033794 | matched | 56.8% | 100% | 56 | 56 |
+| fn_80033CC8 | pending | 57.2% | 98.7% | 668 | 672 |
+| pitchingMachinePitching | matched | 54.2% | 100% | 204 | 204 |
+| fn_8002E3DC | pending | 59.0% | 99.0% | 1100 | 1100 |
+| fn_8003403C | pending | 60.3% | 100% | 184 | 184 |
+| fn_8003414C | pending | 60.8% | 96.2% | 212 | 212 |
+| fn_80027674 | matched | 60.8% | 100% | 676 | 676 |
+| fn_80031CA4 | matched | 61.7% | 100% | 656 | 656 |
+| fn_8002E828 | pending | 62.4% | 96.6% | 1144 | 1144 |
 | fn_8002F9FC | pending | 62.8% | 99.4% | 956 | 956 |
 | fn_8002B400 | pending | 63.5% | 97.5% | 1016 | 1020 |
 | fn_80030D88 | pending | 62.4% | 96.3% | 684 | 680 |
 | fn_8002AC68 | pending | 65.2% | 97.7% | 940 | 940 |
-| fn_80030470 | pending | 62.7% | 98.7% | 688 | 688 |
-| fn_80028F48 | pending | 66.1% | 94.8% | 1556 | 1564 |
-| fn_80032064 | pending | 64.6% | 95.1% | 544 | 548 |
-| fn_80033620 | pending | 67.3% | 96.7% | 372 | 372 |
-| fn_80032284 | pending | 66.9% | 99.0% | 616 | 620 |
+| fn_80030470 | pending | 62.7% | 98.6% | 688 | 688 |
+| fn_80028F48 | pending | 66.1% | 94.9% | 1556 | 1564 |
+| fn_80032064 | pending | 64.6% | 95.2% | 544 | 548 |
+| fn_80033620 | pending | 67.3% | 96.6% | 372 | 372 |
+| fn_80032284 | pending | 66.9% | 99.1% | 616 | 620 |
 | fn_800330CC | pending | 67.0% | 99.1% | 492 | 496 |
 | allocParticleEffect | pending | 68.4% | 98.2% | 308 | 312 |
 | fn_80031F34 | pending | 72.1% | 96.9% | 260 | 260 |
-| setDaisyStarEffectTarget | matched | 70.0% | 100.0% | 124 | 124 |
-| fn_800339F0 | matched | 65.4% | 100.0% | 52 | 52 |
+| setDaisyStarEffectTarget | matched | 70.0% | 100% | 124 | 124 |
+| fn_800339F0 | matched | 65.4% | 100% | 52 | 52 |
 | minigamesGXStuff | pending | 84.2% | 98.0% | 924 | 920 |
-| fn_80033964 | matched | 86.6% | 100.0% | 140 | 140 |
+| fn_80033964 | matched | 86.6% | 100% | 140 | 140 |
 | fn_80027918 | exhausted | 38.2% | 87.5% | 80 | 72 |
 | setPeachStarEffectTarget | matched | 85.0% | 100% | 124 | 124 |
 | fn_8002852C | matched | 89.0% | 100% | 252 | 252 |
 | fn_8002F1AC | matched | 85.9% | 100% | 172 | 172 |
-| minigamesSetSomePointers | pending | 87.9% | 95.5% | 780 | 764 |
+| minigamesSetSomePointers | pending | 87.9% | 95.6% | 780 | 764 |
 | minigamesSetSomePointers2 | pending | 88.7% | 96.4% | 772 | 756 |
-| fn_80033928 | pending | 78.7% | 94.7% | 60 | 60 |
-| fn_80032038 | pending | 98.2% | 98.2% | 44 | 44 |
-| fn_80033B58 | pending | 98.6% | 99.95% | 368 | 368 |
+| fn_80033928 | pending | 78.7% | 94.6% | 60 | 60 |
+| fn_80032038 | pending | 98.2% | 98.1% | 44 | 44 |
+| fn_80033B58 | pending | 98.6% | 100% | 368 | 368 |
 | fn_80026998 | pending | 8.2% | 99.6% | 1216 | 1220 |
-| fn_800335BC | pending | 99.2% | 99.2% | 48 | 48 |
-| setParticleXform | pending | 99.7% | 99.7% | 216 | 216 |
-| fn_800317C4 | pending | 0.0% | 99.8% | 1248 | 1248 |
-| fn_8002C2D0 | matched | 62.1% | 100.0% | 668 | 668 |
-| fn_8002955C | matched | 64.6% | 100.0% | 660 | 660 |
-| fn_800337CC | matched | 78.3% | 100.0% | 144 | 144 |
-| fn_800335EC | matched | 100.0% | 100.0% | 52 | 52 |
-| fn_800340F4 | matched | 100.0% | 100.0% | 44 | 44 |
-| fn_80034120 | matched | 100.0% | 100.0% | 44 | 44 |
+| fn_800335BC | pending | 99.2% | 99.1% | 48 | 48 |
+| setParticleXform | pending | 99.7% | 100% | 216 | 216 |
+| fn_800317C4 | pending | 0.0% | 99.9% | 1248 | 1248 |
+| fn_8002C2D0 | matched | 62.1% | 100% | 668 | 668 |
+| fn_8002955C | matched | 64.6% | 100% | 660 | 660 |
+| fn_800337CC | matched | 78.3% | 100% | 144 | 144 |
+| fn_800335EC | matched | 100.0% | 100% | 52 | 52 |
+| fn_800340F4 | matched | 100.0% | 100% | 44 | 44 |
+| fn_80034120 | matched | 100.0% | 100% | 44 | 44 |
 
 ## File-level changes (check-in 1)
 
@@ -621,6 +623,20 @@ fn_800328E0 (check-in 36)
   [2] `s32 i` (target compares signed) -> 91.09; node loaded after the quad assignment -> 89.76..89.87; quad initialised at its declaration -> no change
   note: the sweep's `u32 i` from check-in 32 is still in place; the target's cmpwi says the original was signed, so revisit it once the quad-pointer problem is solved.
   remaining: same as check-in 32 (corner stores through a second base register r29 = gfx+0x1410, store order, node/quad/loop register numbering).
+  status: exhausted (unresolved) as of check-in 36. `u32 i` (from the check-in 32 sweep) is probably not the original spelling: the target compares the counter signed (cmpwi); it behaves the same (0..3) and is kept only because it scores higher.
+
+maybeTexOrSpriteRelated (check-in 37; target 1436, ours 1432)
+  baseline: 93.35 report / 92.96 objdiff
+  [0] moved the static inline sortNodesByDepth above this function (codegen-neutral for fn_80031F34/fn_8002B014)
+  [1] the z-sort block replaced by sortNodesByDepth / fn_80031F34 calls -> 92.57 / 92.04 / 91.79 (reverted: the target has no inner count re-test or count copy here, so this one is written out)
+  [2] w/h locals for the corners and a qp pointer for the MultVec loop -> 94.33 (kept)
+  [3] per-iteration `q = gfx->quad` used by the MultVec loop and walked by the vertex loop (q++) -> 96.52 (kept); with h loaded first or corners via gfx->quad -> 96.49 / same; corners via q, quad removed -> same; quad assigned inside the loop -> 95.83
+  remaining: the target keeps quad (r30, set before the loop) and q (r29, per node) in separate registers, writes [0].x through gfx+0x1410 directly, and has an extra saved register plus 0x10 more frame (sort tmp at 0x1c vs ours 0x10); ours folds the corner stores to gfx+offset.
+
+spawnDaisyStarEffect (check-in 37; 2528 vs 2528)
+  baseline: 94.09 report / 94.02 objdiff
+  [1] match_sweep: velRange, velLo and scaleLo declared first, `sign` declared last -> 98.63 objdiff / 98.70 report (kept); second sweep round -> nothing
+  remaining: two groups of four float locals take each other's callee-saved registers (target f25..f22 for the later conversions, f21..f18 for the earlier ones), a few stack spill slots shifted, and lo/range/lifeRange integer registers.
 
 ## Open questions
 

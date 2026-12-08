@@ -157,11 +157,56 @@ typedef struct ParticleSortEntry {
     f32 z;
 } ParticleSortEntry;
 
+static inline void* sortNodesByDepth(void* head, s32 count) {
+    s32 n;
+    u8* buf;
+    u8* cursor;
+    u8* node;
+    s32 i;
+    u8* p;
+    Vec tmp;
+
+    i = 0;
+    n = count;
+    if (count != 0) {
+        buf = _OSAllocFromHeap(0x20, count * 16);
+        node = head;
+        cursor = buf;
+        while (node != NULL) {
+            if (i >= count) {
+                OSReport(lbl_800E688C);
+                break;
+            }
+            *(u8**)cursor = node;
+            PSMTXMultVec(lbl_8017FFE0, (Vec*)(node + 0x4), &tmp);
+            *(f32*)(cursor + 0x4) = tmp.z;
+            cursor += 0x8;
+            i++;
+            node = *(u8**)node;
+        }
+        fn_800C07BC(buf, buf + count * 8, count, 8, fn_80032038);
+        head = *(void**)buf;
+
+        p = buf;
+        while (--n != 0) {
+            *(u8**)(*(u8**)p) = *(u8**)(p + 0x8);
+            p += 0x8;
+        }
+        *(void**)(*(u8**)p) = NULL;
+        fn_800ACFB0(buf);
+    }
+    return head;
+}
+
 BOOL maybeTexOrSpriteRelated(u8* group) {
     GXTexObj texObj;
     GXTlutObj tlutObj;
     ParticleGfx* gfx = (ParticleGfx*)lbl_8017EC00;
     Vec* quad;
+    Vec* qp;
+    Vec* q;
+    f32 w;
+    f32 h;
     u8* node;
     u8** link;
     u8* removedHead;
@@ -219,20 +264,23 @@ BOOL maybeTexOrSpriteRelated(u8* group) {
 
     do {
         if (*(s16*)(node + 0x4A) != 0) {
+            q = gfx->quad;
+            w = *(f32*)(node + 0x38);
+            h = *(f32*)(node + 0x3C);
             quad[0].z = 0.0f;
             quad[1].z = 0.0f;
             quad[2].z = 0.0f;
-            quad[0].x = 0.5f * -*(f32*)(node + 0x38);
-            quad[0].y = 0.5f * -*(f32*)(node + 0x3C);
-            quad[1].x = 0.5f * *(f32*)(node + 0x38);
-            quad[1].y = 0.5f * -*(f32*)(node + 0x3C);
-            quad[2].x = 0.5f * *(f32*)(node + 0x38);
-            quad[2].y = 0.5f * *(f32*)(node + 0x3C);
-            quad[3].x = 0.5f * -*(f32*)(node + 0x38);
-            quad[3].y = 0.5f * *(f32*)(node + 0x3C);
+            quad[0].x = 0.5f * -w;
+            quad[0].y = 0.5f * -h;
+            quad[1].x = 0.5f * w;
+            quad[1].y = 0.5f * -h;
+            quad[2].x = 0.5f * w;
+            quad[2].y = 0.5f * h;
+            quad[3].x = 0.5f * -w;
+            quad[3].y = 0.5f * h;
             quad[3].z = 0.0f;
-            for (i = 0; i < 4; i++) {
-                PSMTXMultVec(gfx->viewA, &quad[i], &quad[i]);
+            for (i = 0, qp = q; i < 4; i++, qp++) {
+                PSMTXMultVec(gfx->viewA, qp, qp);
             }
 
             base = *(u8**)(group + 0x10);
@@ -257,10 +305,11 @@ BOOL maybeTexOrSpriteRelated(u8* group) {
             for (k = 0; k < 4; k++) {
                 u16* uv;
 
-                GXPosition3f32(*(f32*)(node + 0x4) + quad[k].x, *(f32*)(node + 0x8) + quad[k].y, *(f32*)(node + 0xC) + quad[k].z);
+                GXPosition3f32(*(f32*)(node + 0x4) + q->x, *(f32*)(node + 0x8) + q->y, *(f32*)(node + 0xC) + q->z);
                 GXColor1u32(*(u32*)(node + 0x40));
                 uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
                 GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
+                q++;
             }
 
             *(f32*)(node + 0x38) = *(f32*)(node + 0x38) + *(f32*)(node + 0x50);
@@ -2167,12 +2216,14 @@ void setDaisyStarEffectTarget(Vec* target) {
 }
 
 void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
+    f32 scaleLo;
+    f32 velLo;
+    f32 velRange;
     s32* c = (s32*)desc;
     ParticleGroup* g;
     u8* gb;
     u8* node;
     Vec unit;
-    s32 sign = 1;
     s32 lo;
     s32 range;
     s32 lifeLo;
@@ -2181,7 +2232,6 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
     s32 delayRange;
     s32 angle;
     s32 v;
-    f32 scaleLo;
     f32 scaleRange;
     f32 turnLo1;
     f32 turnHi1;
@@ -2189,8 +2239,6 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
     f32 turnHi2;
     f32 spinLo;
     f32 spinRange;
-    f32 velLo;
-    f32 velRange;
     f32 aLo;
     f32 aRange;
     f32 bLo;
@@ -2205,6 +2253,7 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
     f32 posRange;
     f32 val;
     f32 radius;
+    s32 sign = 1;
 
     g = fn_800337CC(lbl_803CBC80, c[2], TRUE);
     g = linkNewGroupOrNull(g, fn_8002C56C, 0xA, 0x80, 0);
@@ -3460,47 +3509,6 @@ void fn_80031CA4(s32 arg0, u8* arg1) {
             fn_800317C4(g, (Vec*)arg0, arg1);
         }
     }
-}
-
-static inline void* sortNodesByDepth(void* head, s32 count) {
-    s32 n;
-    u8* buf;
-    u8* cursor;
-    u8* node;
-    s32 i;
-    u8* p;
-    Vec tmp;
-
-    i = 0;
-    n = count;
-    if (count != 0) {
-        buf = _OSAllocFromHeap(0x20, count * 16);
-        node = head;
-        cursor = buf;
-        while (node != NULL) {
-            if (i >= count) {
-                OSReport(lbl_800E688C);
-                break;
-            }
-            *(u8**)cursor = node;
-            PSMTXMultVec(lbl_8017FFE0, (Vec*)(node + 0x4), &tmp);
-            *(f32*)(cursor + 0x4) = tmp.z;
-            cursor += 0x8;
-            i++;
-            node = *(u8**)node;
-        }
-        fn_800C07BC(buf, buf + count * 8, count, 8, fn_80032038);
-        head = *(void**)buf;
-
-        p = buf;
-        while (--n != 0) {
-            *(u8**)(*(u8**)p) = *(u8**)(p + 0x8);
-            p += 0x8;
-        }
-        *(void**)(*(u8**)p) = NULL;
-        fn_800ACFB0(buf);
-    }
-    return head;
 }
 
 void* fn_80031F34(void* head, s32 count) {
