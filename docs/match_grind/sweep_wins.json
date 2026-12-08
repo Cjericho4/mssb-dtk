@@ -430,5 +430,32 @@
   "from": 98.065,
   "to": 98.081,
   "desc": "swap declarations `u8* removedTail = NULL;` / `u8** link = (u8**)(grou...`"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800328E0",
+  "from": 90.517,
+  "to": 90.98,
+  "desc": "L19: `s32 c;` s32 -> int"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800328E0",
+  "from": 90.98,
+  "to": 91.245,
+  "desc": "L18: `s32 i;` s32 -> u32"
+ },
+ {
+  "rule": "compound",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800328E0",
+  "from": 91.245,
+  "to": 91.353,
+  "desc": "L165: v.y += ... -> = v.y + ..."
  }
 ]

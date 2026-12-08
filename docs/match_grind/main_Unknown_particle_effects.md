@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 32: unit 96.47% fuzzy; .text 96.21%. setPeachStarEffectTarget 100%, fn_800328E0 92.3% (objdiff 91.35%).
 After check-in 31: unit 96.33% fuzzy; .text 96.07%. fn_80033964 100%; fn_80027918 and fn_800324EC marked exhausted (unresolved).
 After check-in 30: unit 96.30% fuzzy; .text 96.04%. minigamesGXStuff 98.0%, fn_8002ECA0 99.6% (report 99.86), fn_800324EC unchanged at 85.6%.
 After check-in 29: unit 96.07% fuzzy; .text 95.82%, extab 36.85% (was 50.22; section only, moves with saved-register sets), .sdata2 44.6% (was 47.4). fn_8003403C 100% in the report (objdiff 99.8%: pool names only), fn_8002F9FC 99.4%; sdata2 extern constants replaced by literals in eleven functions.
@@ -33,7 +34,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002C56C | pending | 22.3% | 97.8% | 2148 | 2148 |
 | fn_8002F5F4 | pending | 21.0% | 99.5% | 1032 | 1032 |
 | fn_8002BC84 | pending | 23.9% | 99.5% | 1612 | 1612 |
-| fn_800328E0 | pending | 24.3% | 88.9% | 2028 | 2032 |
+| fn_800328E0 | pending | 24.3% | 92.3% | 2028 | 2028 |
 | fn_80026E58 | pending | 25.2% | 93.9% | 1192 | 1192 |
 | maybeTexOrSpriteRelated | pending | 28.6% | 93.4% | 1436 | 1436 |
 | spawnPeachStarEffect | pending | 28.8% | 96.9% | 1784 | 1784 |
@@ -76,7 +77,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | minigamesGXStuff | pending | 84.2% | 98.0% | 924 | 920 |
 | fn_80033964 | matched | 86.6% | 100.0% | 140 | 140 |
 | fn_80027918 | exhausted | 38.2% | 87.5% | 80 | 72 |
-| setPeachStarEffectTarget | pending | 85.0% | 88.2% | 124 | 128 |
+| setPeachStarEffectTarget | matched | 85.0% | 100% | 124 | 124 |
 | fn_8002852C | pending | 89.0% | 89.0% | 252 | 252 |
 | fn_8002F1AC | pending | 85.9% | 91.0% | 172 | 184 |
 | minigamesSetSomePointers | pending | 87.9% | 95.5% | 780 | 764 |
@@ -529,6 +530,21 @@ fn_80027918 (80 vs 72; 87.50, exhausted)
   [3] outer loop shapes: two-call for loop -> 24.2; do/while with inner test -> 60.75; while(TRUE)/break -> 56.0; separate `next` variable -> same; goto-entered do/while with a hand-expanded cursor -> same; hand-expanded while(TRUE) -> 56.0; u8 copy of id -> same
   [4] sweep tool -> nothing
   Unresolved: no spelling found that keeps the cursor and g in different registers.
+
+fn_800328E0 (check-in 32; 2028 vs 2028)
+  baseline: 88.88 report / 89.0 objdiff
+  [1] "std" corner block: `w`/`h` locals loaded from node+0x38/0x3C, `quad[k].x = 0.5f * -w` etc. with z = 0.0f literals -> 89.30 (kept)
+  [2] w/h load order, `gfx->quad[...]` stores directly, quad assignment moved later -> 89.30 / 88.98 / 89.30 (reverted)
+  [3] `u8* node = *(u8**)(group + 0xC);` as the first declaration (initialised there) -> 90.52 (kept); alive initialised there too -> same; z stores first -> 90.33
+  [4] quad pointer: initialised at its declaration, first store via gfx->quad then quad, `qp = quad` before the loop, quad initialised after node in the declarations -> all 90.52 (no change)
+  [5] match_sweep: `u32 i`, `int c`, `v.y = v.y + K` instead of `+=` -> 91.35 objdiff / 92.26 report (kept; i only counts 0..3/0..2, same behaviour)
+  remaining: the target stores corners 1..3 through a second pointer r29 = quad base (r30+0x1410) and orders the stores z0, z1, [1].x, [2].x, [0].x...; register numbering (node r27 vs ours r29, loop pointer r24 vs r26, counter r28 vs r24).
+  next: find what makes the target materialise the r30+0x1410 base in its own register (a struct-typed local for the quad buffer, or the quad block as an inline helper taking the Vec*).
+
+setPeachStarEffectTarget (check-in 32; 124 vs 124)
+  baseline: 88.23
+  [1] `effect = findGroupAfter(NULL, 9)` and two memcpy of sizeof(Vec) (old target to +0x24, new to +0x18) inside `if (effect != NULL)` -> 100% (matched)
+  readability pass: done; +0x18/+0x24 stay raw offsets because the group's payload layout is type-specific (no struct for the type-9 group yet).
 
 ## Open questions
 

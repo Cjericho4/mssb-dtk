@@ -2392,17 +2392,11 @@ BOOL fn_8002D82C(u8* group) {
 }
 
 void setPeachStarEffectTarget(Vec* target) {
-    u8* effect = *(u8**)(lbl_803CBC84 + 0x4);
+    u8* effect = (u8*)findGroupAfter(NULL, 9);
 
-    while (effect != NULL) {
-        if ((effect[0x17] & 0x7F) == 0x9) {
-            break;
-        }
-        effect = *(u8**)(effect + 0x4);
-    }
     if (effect != NULL) {
-        memcpy(effect + 0x24, effect + 0x18, 0xC);
-        memcpy(effect + 0x18, target, 0xC);
+        memcpy(effect + 0x24, effect + 0x18, sizeof(Vec));
+        memcpy(effect + 0x18, target, sizeof(Vec));
     }
 }
 
@@ -3663,6 +3657,7 @@ void fn_800324EC(u16 id, s32 kind, s32 kind2, Vec* extra) {
 }
 
 BOOL fn_800328E0(u8* group) {
+    u8* node = *(u8**)(group + 0xC);
     Mtx rot;
     GXTexObj texObj;
     Quaternion q;
@@ -3674,14 +3669,13 @@ BOOL fn_800328E0(u8* group) {
     ParticleGfx* gfx = (ParticleGfx*)lbl_8017EC00;
     Vec* quad;
     Vec* qp;
-    u8* node;
     u8* paused;
     u8* base;
     u8* tex;
     s32 alive = 0;
     s32 idx;
-    s32 i;
-    s32 c;
+    u32 i;
+    int c;
     s32 ang;
     s32 r1;
     s32 r2;
@@ -3691,20 +3685,23 @@ BOOL fn_800328E0(u8* group) {
     f32 ca;
     f32 speed;
     f32 mix;
+    f32 w;
+    f32 h;
 
-    node = *(u8**)(group + 0xC);
     quad = gfx->quad;
+    w = *(f32*)(node + 0x38);
+    h = *(f32*)(node + 0x3C);
+    quad[0].x = 0.5f * -w;
+    quad[0].y = 0.5f * -h;
     quad[0].z = 0.0f;
+    quad[1].x = 0.5f * w;
+    quad[1].y = 0.5f * -h;
     quad[1].z = 0.0f;
-    quad[0].x = 0.5f * -*(f32*)(node + 0x38);
-    quad[0].y = 0.5f * -*(f32*)(node + 0x3C);
-    quad[1].x = 0.5f * *(f32*)(node + 0x38);
-    quad[1].y = 0.5f * -*(f32*)(node + 0x3C);
-    quad[2].x = 0.5f * *(f32*)(node + 0x38);
-    quad[2].y = 0.5f * *(f32*)(node + 0x3C);
+    quad[2].x = 0.5f * w;
+    quad[2].y = 0.5f * h;
     quad[2].z = 0.0f;
-    quad[3].x = 0.5f * -*(f32*)(node + 0x38);
-    quad[3].y = 0.5f * *(f32*)(node + 0x3C);
+    quad[3].x = 0.5f * -w;
+    quad[3].y = 0.5f * h;
     quad[3].z = 0.0f;
     for (i = 0, qp = quad; i < 4; i++, qp++) {
         PSMTXMultVec(gfx->viewA, qp, qp);
@@ -3823,7 +3820,7 @@ BOOL fn_800328E0(u8* group) {
         v.x = speed * ca * fn_800335EC(r1 - 0x600);
         v.y = -speed * sa;
         v.z = speed * ca * fn_800335EC(r1);
-        v.y += 0.16344418f;
+        v.y = v.y + 0.16344418f;
         PSMTXMultVec(rot, &v, &v);
         *(f32*)(node + 0x10) = v.x;
         *(f32*)(node + 0x14) = v.y;
