@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 38: unit 97.65% fuzzy; .text 97.39%. fn_80026E58 100% in the report (objdiff: only the identity-matrix rodata name differs); fn_80027968 unchanged.
 After check-in 37: unit 97.54% fuzzy; .text 97.28%. maybeTexOrSpriteRelated 96.9%, spawnDaisyStarEffect 98.7%.
 Table synced to the report (rep_pe36v) at the start of check-in 37: "now %" is the report fuzzy value, "our size" is from objdiff. fn_8002BC84, fn_8002F258, fn_8003403C, fn_80033B58 and setParticleXform read 100% in the report but still differ in objdiff by relocation names only; left pending.
 After check-in 36: unit 97.25% fuzzy; .text 97.00%. fn_8002E3DC 99.1%; fn_800328E0 unchanged at 92.3%.
@@ -41,7 +42,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002F5F4 | pending | 21.0% | 99.6% | 1032 | 1032 |
 | fn_8002BC84 | pending | 23.9% | 100% | 1612 | 1612 |
 | fn_800328E0 | exhausted | 24.3% | 92.2% | 2028 | 2036 |
-| fn_80026E58 | pending | 25.2% | 94.3% | 1192 | 1192 |
+| fn_80026E58 | pending | 25.2% | 100% | 1192 | 1192 |
 | maybeTexOrSpriteRelated | pending | 28.6% | 96.9% | 1436 | 1432 |
 | spawnPeachStarEffect | pending | 28.8% | 97.1% | 1784 | 1784 |
 | fn_8002B014 | pending | 29.6% | 95.4% | 1004 | 996 |
@@ -637,6 +638,21 @@ spawnDaisyStarEffect (check-in 37; 2528 vs 2528)
   baseline: 94.09 report / 94.02 objdiff
   [1] match_sweep: velRange, velLo and scaleLo declared first, `sign` declared last -> 98.63 objdiff / 98.70 report (kept); second sweep round -> nothing
   remaining: two groups of four float locals take each other's callee-saved registers (target f25..f22 for the later conversions, f21..f18 for the earlier ones), a few stack spill slots shifted, and lo/range/lifeRange integer registers.
+
+fn_80026E58 (check-in 38; 1192 vs 1192)
+  baseline: 94.38 report / 93.94 objdiff
+  [1] match_sweep -> nothing
+  [2] corner coordinates in x/y locals before GXPosition3f32 -> 97.70; one `size` load for all four vertices -> 93.46
+  [3] the size read straight from node+0x18 inside each GXPosition3f32 argument (no `size` local; the target loads x and y and both sizes before the first FIFO store) -> 100% in the report (kept); objdiff shows only the identity-matrix rodata label (@274 vs lbl_800E685C)
+  readability pass: partial; GX call arguments are still literals (fn_80033B58 shows the enum form) -- convert them in a file-wide GX enum pass.
+
+fn_80027968 (check-in 38; target 3012, ours 3052)
+  baseline: 94.26 report / 93.82 objdiff
+  [1] match_sweep -> nothing (ident/gfx folds fail to build)
+  [2] final quad: half read straight into the vertices -> 87.09; no second half computation -> 91.71
+  [3] the history hop count: the target divides unsigned with a real divwu (li r0,7) and runs the hop loop without a zero pre-test, then q += hops * -7. Tried u32 hops with an up-counting loop -> 92.65 (emits mulhwu and a guarded loop), u32 hops with the down-counting loop -> same as base, u32 q -> 92.01, hops computed inside the q >= 7 test -> 92.46 (all reverted)
+  remaining: the 40-byte excess sits in the prologue (target keeps gfx in r27 and the ident rodata base in r20, one fewer saved register, 0x10 smaller frame), in the hop loop (divwu form), and in pointer copies for the pts/colors/widths walk (target addi r25/r29 from gfx+0x90, ours mr from a copy).
+  next: find what makes MWCC emit divwu for a constant 7 (a non-constant divisor such as a struct field or a static), and the gfx+0x90 pointer form.
 
 ## Open questions
 

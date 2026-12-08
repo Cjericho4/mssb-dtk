@@ -502,7 +502,6 @@ BOOL fn_80026E58(u8* group) {
     s32 dead = 0;
     s32 idx;
     s32 alpha;
-    f32 size;
 
     node = *(u8**)(group + 0xC);
     if (*(f32*)(group + 0x1C) > 0.0f) {
@@ -556,20 +555,16 @@ BOOL fn_80026E58(u8* group) {
                 }
                 node[0x1F] = (s32)((f32)alpha * *(f32*)(group + 0x1C));
                 GXBegin(0x80, 0, 4);
-                size = *(f32*)(node + 0x18);
-                GXPosition3f32(eye.x - size, eye.y - size, eye.z);
+                GXPosition3f32(eye.x - *(f32*)(node + 0x18), eye.y - *(f32*)(node + 0x18), eye.z);
                 GXColor1u32(*(u32*)(node + 0x1C));
                 GXTexCoord2f32(0.0f, 0.0f);
-                size = *(f32*)(node + 0x18);
-                GXPosition3f32(eye.x - size, eye.y + size, eye.z);
+                GXPosition3f32(eye.x - *(f32*)(node + 0x18), eye.y + *(f32*)(node + 0x18), eye.z);
                 GXColor1u32(*(u32*)(node + 0x1C));
                 GXTexCoord2f32(0.0f, 1.0f);
-                size = *(f32*)(node + 0x18);
-                GXPosition3f32(eye.x + size, eye.y + size, eye.z);
+                GXPosition3f32(eye.x + *(f32*)(node + 0x18), eye.y + *(f32*)(node + 0x18), eye.z);
                 GXColor1u32(*(u32*)(node + 0x1C));
                 GXTexCoord2f32(1.0f, 1.0f);
-                size = *(f32*)(node + 0x18);
-                GXPosition3f32(eye.x + size, eye.y - size, eye.z);
+                GXPosition3f32(eye.x + *(f32*)(node + 0x18), eye.y - *(f32*)(node + 0x18), eye.z);
                 GXColor1u32(*(u32*)(node + 0x1C));
                 GXTexCoord2f32(1.0f, 0.0f);
                 *(s16*)(node + 0x20) -= (paused[0x28] == 0);
