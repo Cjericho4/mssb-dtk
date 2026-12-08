@@ -350,6 +350,36 @@ static inline ParticleGroup* linkNewGroup(ParticleGroup* g, BOOL (*update)(u8*),
     return g;
 }
 
+static inline ParticleGroup* linkNewGroupOrNull(ParticleGroup* g, BOOL (*update)(u8*), u8 type, u8 priority, u8 kind) {
+    ParticleGroup* prev;
+    ParticleGroup* succ;
+
+    if (g == NULL) {
+        g = NULL;
+    } else {
+        lbl_803CBC80 = ((ParticleGroup*)lbl_803CBC80)->next;
+        g->update = update;
+        g->priority = priority;
+        g->type = type;
+        g->active = TRUE;
+        g->kind = kind;
+        g->next = NULL;
+        g->prev = NULL;
+
+        prev = (ParticleGroup*)lbl_803CBC84;
+        while ((succ = prev->next) != NULL && succ->priority < g->priority) {
+            prev = succ;
+        }
+        g->next = succ;
+        if (g->next != NULL) {
+            g->next->prev = g;
+        }
+        g->prev = prev;
+        prev->next = g;
+    }
+    return g;
+}
+
 static inline void initSparkNodes(ParticleGroup* g, ParticleSpawnParams* src) {
     ParticleNode* node;
 
@@ -400,10 +430,11 @@ void fn_80026998(ParticleSpawnParams* src) {
                 found->count += g->count;
             }
         } else {
-            g = fn_800337CC(lbl_803CBC80, src->count, TRUE);
-            g = linkNewGroup(g, maybeTexOrSpriteRelated, 0xF, 0x80, 0);
-            if (g != NULL) {
-                initSparkNodes(g, src);
+            ParticleGroup* ng;
+            ng = fn_800337CC(lbl_803CBC80, src->count, TRUE);
+            ng = linkNewGroup(ng, maybeTexOrSpriteRelated, 0xF, 0x80, 0);
+            if (ng != NULL) {
+                initSparkNodes(ng, src);
             }
         }
     }
@@ -895,7 +926,7 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
         n = 1;
     }
     g = fn_800337CC(lbl_803CBC80, ((FireworkHeader*)ids)->b.count * n, TRUE);
-    g = linkNewGroup(g, fn_80027968, 4, 0x12, 0);
+    g = linkNewGroupOrNull(g, fn_80027968, 4, 0x12, 0);
     if (g != NULL) {
         PSVECSubtract(to, from, &dir);
         speed = (f32)c[2] / 100000.0f;
@@ -1439,7 +1470,7 @@ void fn_8002A1CC(Vec* pos, u8* cfg) {
     f32 pitch;
 
     g = fn_800337CC(lbl_803CBC80, c[2], TRUE);
-    g = linkNewGroup(g, fn_80029CC8, 0xB, 0x80, 0);
+    g = linkNewGroupOrNull(g, fn_80029CC8, 0xB, 0x80, 0);
     if (g != NULL) {
         g->texture = c[0];
         memcpy((u8*)g + 0x18, pos, sizeof(Vec));
@@ -2187,7 +2218,7 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
     f32 radius;
 
     g = fn_800337CC(lbl_803CBC80, c[2], TRUE);
-    g = linkNewGroup(g, fn_8002C56C, 0xA, 0x80, 0);
+    g = linkNewGroupOrNull(g, fn_8002C56C, 0xA, 0x80, 0);
     if (g != NULL) {
         gb = (u8*)g;
         lo = (s32)((f32)c[4] * ((f32)c[5] / 100000.0f));
@@ -2405,7 +2436,7 @@ void spawnPeachStarEffect(Vec* from, Vec* to, u8* desc) {
     PSVECSubtract(to, from, &dir);
     spread = (f32)c[6] / 100000.0f;
     g = fn_800337CC(lbl_803CBC80, c[2], TRUE);
-    g = linkNewGroup(g, fn_8002D82C, 9, 0x80, 0);
+    g = linkNewGroupOrNull(g, fn_8002D82C, 9, 0x80, 0);
     if (g != NULL) {
         gb = (u8*)g;
         g->texture = c[0];
@@ -2811,7 +2842,7 @@ void fn_8002F5F4(Vec* start, Vec* dir, u8* hdr) {
     step = (f32)-c[7] * first / (f32)(c[2] - 1);
     sum = step + first;
     g = fn_800337CC(lbl_803CBC80, c[2] * 2, TRUE);
-    g = linkNewGroup(g, fn_8002F9FC, 8, 0x80, 0);
+    g = linkNewGroupOrNull(g, fn_8002F9FC, 8, 0x80, 0);
     if (g != NULL) {
         span = sum - step;
         g->texture = c[0];
@@ -3518,7 +3549,7 @@ void fn_80032064(Vec* pos) {
 
     lbl_800F787C[0] = lbl_803CBD0C;
     g = fn_800337CC(lbl_803CBC80, 1, TRUE);
-    g = linkNewGroup(g, fn_8002E828, 6, 0x80, 0);
+    g = linkNewGroupOrNull(g, fn_8002E828, 6, 0x80, 0);
     if (g != NULL) {
         g->texture = c[0];
         node = g->nodes;
@@ -3550,12 +3581,12 @@ void fn_80032284(Vec* pos) {
     memcpy(cfg, lbl_800F787C, 0x44);
     cfg[0] = lbl_803CBD0C;
     cfg[2] = 500000;
-    cfg[3] = 714720;
+    cfg[3] = 700000;
     cfg[4] = 0xFF;
     cfg[5] = 0x20;
 
     g = fn_800337CC(lbl_803CBC80, 1, TRUE);
-    g = linkNewGroup(g, fn_8002E3DC, 7, 0, 0);
+    g = linkNewGroupOrNull(g, fn_8002E3DC, 7, 0x80, 0);
     if (g != NULL) {
         g->texture = cfg[0];
         node = g->nodes;
@@ -3609,7 +3640,7 @@ void fn_800324EC(u16 id, s32 kind, s32 kind2, Vec* extra) {
     lbl_800F787C[0] = lbl_803CBD0C;
 
     g = fn_800337CC(lbl_803CBC80, 1, TRUE);
-    g = linkNewGroup(g, fn_8002E828, 6, 0x80, 0);
+    g = linkNewGroupOrNull(g, fn_8002E828, 6, 0x80, 0);
     if (g != NULL) {
         s16 life;
 
@@ -3821,7 +3852,7 @@ void* fn_800330CC(s32 count, void* owner, Vec* pos, Vec* vel, s32 a7, u32 a8, f3
     ParticleGroup* g;
 
     g = fn_800337CC(lbl_803CBC80, count, TRUE);
-    g = linkNewGroup(g, fn_800328E0, 1, 0x80, 0);
+    g = linkNewGroupOrNull(g, fn_800328E0, 1, 0x80, 0);
     if (g != NULL) {
         g->texture = a8;
         memcpy((u8*)g + 0x18, pos, 0xC);

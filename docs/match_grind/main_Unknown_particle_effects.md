@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 26: unit 95.31% fuzzy; .text 95.04%, extab 50.43%, extabindex 29.1% (was 30.9; section only, moves with function sizes). linkNewGroup register copy lead resolved for the stand-alone spawners.
 After check-in 25: unit 94.66% fuzzy; .text 94.40%, extab 50.43%, extabindex 0. fn_800339F0 100%, fn_8002E828 94.7%.
 After check-in 24: unit 94.38% fuzzy; .text 94.09%, extab 33.62%, extabindex 0. setDaisyStarEffectTarget 100%, fn_8002E3DC 89.2%.
 After check-in 23: unit 94.12% fuzzy; .text 93.82%, extab 39.66%, extabindex 0. fn_8002AC68 95.6%, allocParticleEffect 98.2%.
@@ -21,19 +22,19 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | function | status | baseline % | now % | target size | our size |
 |---|---|---|---|---|---|
 | fn_8002FDB8 | pending | 10.7% | 99.7% | 1720 | 1720 |
-| fn_80028628 | pending | 14.5% | 95.5% | 2336 | 2328 |
-| spawnDaisyStarEffect | pending | 15.1% | 83.6% | 2528 | 2532 |
+| fn_80028628 | pending | 14.5% | 96.3% | 2336 | 2320 |
+| spawnDaisyStarEffect | pending | 15.1% | 94.0% | 2528 | 2528 |
 | fn_80031034 | pending | 16.8% | 96.8% | 1936 | 1928 |
 | fn_80027968 | pending | 22.0% | 94.1% | 3012 | 3052 |
 | fn_8002C56C | pending | 22.3% | 97.8% | 2148 | 2148 |
-| fn_8002F5F4 | pending | 21.0% | 99.1% | 1032 | 1036 |
+| fn_8002F5F4 | pending | 21.0% | 99.5% | 1032 | 1032 |
 | fn_8002BC84 | pending | 23.9% | 99.5% | 1612 | 1612 |
 | fn_800328E0 | pending | 24.3% | 88.9% | 2028 | 2032 |
 | fn_80026E58 | pending | 25.2% | 93.5% | 1192 | 1192 |
 | maybeTexOrSpriteRelated | pending | 28.6% | 93.4% | 1436 | 1436 |
-| spawnPeachStarEffect | pending | 28.8% | 95.6% | 1784 | 1792 |
+| spawnPeachStarEffect | pending | 28.8% | 96.9% | 1784 | 1784 |
 | fn_8002B014 | pending | 29.6% | 91.8% | 1004 | 988 |
-| fn_8002A1CC | pending | 29.8% | 96.7% | 1680 | 1684 |
+| fn_8002A1CC | pending | 29.8% | 97.2% | 1680 | 1680 |
 | fn_80027300 | pending | 34.5% | 97.4% | 884 | 884 |
 | fn_8002D82C | pending | 34.9% | 99.2% | 1084 | 1084 |
 | fn_800297F0 | pending | 39.6% | 88.0% | 1240 | 1240 |
@@ -44,7 +45,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_800332B8 | pending | 49.1% | 96.6% | 772 | 764 |
 | fn_8002ECA0 | pending | 49.4% | 97.4% | 1292 | 1292 |
 | fn_8002B7F8 | pending | 48.8% | 97.6% | 1164 | 1172 |
-| fn_800324EC | pending | 51.9% | 85.2% | 1012 | 964 |
+| fn_800324EC | pending | 51.9% | 85.6% | 1012 | 960 |
 | fn_80033794 | matched | 56.8% | 100.0% | 56 | 56 |
 | fn_80033CC8 | pending | 57.2% | 97.3% | 668 | 672 |
 | pitchingMachinePitching | matched | 54.2% | 100.0% | 204 | 204 |
@@ -60,10 +61,10 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002AC68 | pending | 65.2% | 95.6% | 940 | 940 |
 | fn_80030470 | pending | 62.7% | 98.7% | 688 | 688 |
 | fn_80028F48 | pending | 66.1% | 94.6% | 1556 | 1564 |
-| fn_80032064 | pending | 64.6% | 91.7% | 544 | 556 |
+| fn_80032064 | pending | 64.6% | 93.1% | 544 | 548 |
 | fn_80033620 | pending | 67.3% | 96.7% | 372 | 372 |
-| fn_80032284 | pending | 66.9% | 93.1% | 616 | 628 |
-| fn_800330CC | pending | 67.0% | 94.3% | 492 | 500 |
+| fn_80032284 | pending | 66.9% | 96.8% | 616 | 624 |
+| fn_800330CC | pending | 67.0% | 97.5% | 492 | 496 |
 | allocParticleEffect | pending | 68.4% | 98.2% | 308 | 312 |
 | fn_80031F34 | pending | 72.1% | 90.9% | 260 | 260 |
 | setDaisyStarEffectTarget | matched | 70.0% | 100.0% | 124 | 124 |
@@ -79,7 +80,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80033928 | pending | 78.7% | 94.7% | 60 | 60 |
 | fn_80032038 | pending | 98.2% | 98.2% | 44 | 44 |
 | fn_80033B58 | pending | 98.6% | 98.6% | 368 | 368 |
-| fn_80026998 | pending | 8.2% | 98.7% | 1216 | 1216 |
+| fn_80026998 | pending | 8.2% | 99.6% | 1216 | 1220 |
 | fn_800335BC | pending | 99.2% | 99.2% | 48 | 48 |
 | setParticleXform | pending | 99.7% | 99.7% | 216 | 216 |
 | fn_800317C4 | pending | 0.0% | 99.8% | 1248 | 1248 |
@@ -387,7 +388,7 @@ fn_80028F48 (1556 vs 1564; 67.3 -> 94.6)
 ### Check-in 22: fn_80032284, fn_800330CC
 
 fn_80032284 (616 vs 628; 69.0 -> 93.1)
-- One-node spawner like fn_80032064 with a stack copy of the config (lbl_800F787C, 0x44 bytes) whose words 0/2/3/4/5 are overridden; group update fn_8002E3DC, type 7, priority 0.
+- One-node spawner like fn_80032064 with a stack copy of the config (lbl_800F787C, 0x44 bytes) whose words 0/2/3/4/5 are overridden; group update fn_8002E3DC, type 7, priority 0x80 (corrected in check-in 26; was drafted as 0).
 - [S1] Skeleton redraft (fn_800337CC + linkNewGroup + signed cfg words): 69.0 -> 88.3; removing the hoisted `div` local -> 93.1 (kept); a block-local `div` gave 92.6 (reverted).
   next: the recurring linkNewGroup `mr` copy (pos saved in r9) and the lbl_803CC614 load shared between the two divides in the target (ours loads twice).
 
@@ -432,12 +433,28 @@ fn_8002E828 (1144 vs 1144; 79.8 -> 94.7)
 - [S1] Same recipe as fn_8002E3DC: do-while, 4-iteration vertex loop, `*(s16*)(node + 0x4A) -= (paused == 0) & (life > 0)` with life re-read from the node (a local `life` kept it at 89.3), `scale * w` operand order, size as `a + (b - a) * (f32)(span - life) / (f32)span` stored once: 79.8 -> 89.3 -> 94.7 (kept). Using the constants directly instead of `scale`/`zOff` locals gave 89.1 (reverted).
   next: constant register order (target scale f31 / zero f28... ours f30/f29), node register r23 vs r24 (`mr r20`/`mr r23` copy of the corner base).
 
+### Check-in 26: linkNewGroup result copy (shared lead a)
+
+linkNewGroup result copy (fn_80026998, fn_80028628, spawnDaisyStarEffect, spawnPeachStarEffect, fn_8002F5F4, fn_80032064, fn_80032284, fn_800330CC, fn_8002A1CC, fn_800324EC, allocParticleEffect)
+  baseline: see table (check-in 25 values)
+  [1] allocParticleEffect with linkNewGroup expanded by hand (early return) -> 97.92 (was 98.25; copy moves to fn_800337CC result -> g) (reverted)
+  [2] allocParticleEffect: g = lbl_803CBC80; if (fn_800337CC(g, ...) == NULL) return NULL -> 95.71; `!fn_800337CC(..)` + `lbl_803CBC80 = g->next` -> 93.57; `if ((g = ...) == NULL)` -> unchanged (reverted)
+  [3] fn_800337CC single exit (`buf = NULL; else {...}`) -> fn_80026998 98.31, fn_8002955C/fn_8002C2D0 drop to 99.4 (reverted)
+  [4] spawners calling allocParticleEffect (deferred-inlined) instead of fn_800337CC + linkNewGroup -> identical code (both with the helper and with the hand-expanded body: fn_80026998 98.65) (not kept)
+  [5] fn_80026998: block-local `ParticleGroup* ng` for the new-group branch -> 99.57 (KEPT; register numbering now matches, one `mr r3,r8` copy of the link result remains, +4 bytes). Other bindings (g for alloc / ng for result, ng2, nested call, chain in if) -> 98.65 or 99.57.
+  [6] linkNewGroup shapes, whole unit: `if (g != NULL) {...} return g;` -> 6 functions drop; `return g` instead of `return NULL` -> mixed; `if (g != NULL) {... return g;} return NULL;` -> drops; `else g = NULL` after the body -> mixed;
+      `if (g == NULL) { g = NULL; } else { ...body... } return g;` -> +15.6 sum, but allocParticleEffect 98.25 -> 93.70 and fn_80026998 99.57 -> 98.65.
+  [7] per-call-site sweep of [6]'s last shape (new helper linkNewGroupOrNull): KEPT at the nine sites that gain (fn_80028628 95.47->96.30, fn_8002A1CC 96.71->97.25, spawnDaisyStarEffect 83.62->94.02, spawnPeachStarEffect 95.65->96.88, fn_8002F5F4 99.07->99.53, fn_80032064 91.65->93.12, fn_80032284 93.11->95.68, fn_800324EC 85.24->85.62, fn_800330CC 94.31->97.48); neutral at every find-then-else spawner (fn_80027674, fn_8002955C, fn_8002B7F8, fn_80031CA4, fn_8002F258, fn_80030470, fn_80030D88, ...: left on linkNewGroup); worse for fn_80026998 and allocParticleEffect (left on linkNewGroup).
+  finding: the copy appears when the inline's `return NULL` result temp cannot coalesce with the group variable; assigning NULL to the parameter itself in the null branch lets the result, parameter and caller variable share one register.
+  **Behaviour fixes in fn_80032284** (found from the diff): the group priority is 0x80 (target `li r0,0x80; stb r0,0x16`), not 0; cfg[3] is 700000 (lis 0xb; subi 0x51a0), not 714720. fn_80032284 95.68 -> 96.8.
+  next for fn_80026998: the remaining `mr r3,r8` is the early-return linkNewGroup result; allocParticleEffect: the copy is fn_800337CC's result -> g.
+
 ## Open questions
 
 - Particle group type ids (0xF spark, 0xC, 5, ...) and priorities look enum-shaped; no enum exists.
 - ParticleNode field names beyond pos/vel/acc/size/color are guesses from use; _28.._34 unknown.
 - GX FIFO HELPER LEAD (APPLIED in check-in 15 to twelve functions; about 24 raw GXWGFifo lines remain): every draw/update function here still writes vertices with raw GXWGFifo.f32/u32 stores. The target batches the position adds before the stores, which is what GXPosition3f32(x, y, z) / GXColor1u32 / GXTexCoord2f32 (Dolphin/GX/GXFifo.h) produce. Converting fn_80033CC8 went 65% -> 97%, fn_8002A85C 71% -> 90%. Apply to fn_80031034, maybeTexOrSpriteRelated, fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0, fn_80029CC8, fn_8002F9FC etc.
 - TEXTURE-INDEX LEAD (for the Opus pass): in fn_80027968, fn_8002C56C, fn_80026E58, fn_8002D82C, fn_800328E0 and maybeTexOrSpriteRelated the target does slwi r0,idx,5; add r3,base,r0; lhz r0,0x20(r3) while we emit slwi; addi r0,r3,0x20; lhzx r0,base,r0 (same count, different form). Tried ((u8*)(base + idx*0x20)) + 0x20 and an s32 idx local; no effect. Candidate: an explicit struct/array view of the texture directory (e.g. entries of 0x20 bytes with the index field at +0x20 of the previous entry) so the 0x20 becomes a field offset. One fix there would lift every function using the setup.
-- linkNewGroup result is copied to a new register in fn_80026998 / fn_80028628 / spawnDaisyStarEffect (not in fn_8002955C/fn_8002C2D0): a lead for a different helper shape or manual expansion.
+- linkNewGroup result copy: resolved for the stand-alone spawners by linkNewGroupOrNull (check-in 26); still open in fn_80026998 and allocParticleEffect.
 - Whole file must be reordered to reverse address order once most functions match (deferred inlining).
 - .sdata/.sbss/.data/.rodata are 0%: the unit's own objects (lbl_803CBC70..CBC84 sbss, tables) are not defined in C yet.
