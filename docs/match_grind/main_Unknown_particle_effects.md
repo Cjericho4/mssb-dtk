@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 35: unit 97.12% fuzzy; .text 96.87%. fn_8002F1AC 100%, fn_8002A85C 97.9%.
 After check-in 34: unit 96.98% fuzzy; .text 96.72%. fn_80031F34 96.9%, fn_80029CC8 96.8% (behaviour fix: the projection depth is p.z, not an uninitialised local), fn_8002B014 95.5% (inlines fn_80031F34 twice).
 After check-in 33: unit 96.76% fuzzy; .text 96.51%. fn_800297F0 100% in the report (objdiff 99.81%: only sdata2 pool names), fn_8002852C 100%.
 After check-in 32: unit 96.47% fuzzy; .text 96.21%. setPeachStarEffectTarget 100%, fn_800328E0 92.3% (objdiff 91.35%).
@@ -48,7 +49,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80030720 | pending | 40.5% | 99.6% | 1640 | 1640 |
 | fn_8002F258 | pending | 37.0% | 99.9% | 924 | 924 |
 | fn_80029CC8 | pending | 42.9% | 96.8% | 1284 | 1284 |
-| fn_8002A85C | pending | 48.4% | 90.6% | 1036 | 1052 |
+| fn_8002A85C | pending | 48.4% | 97.9% | 1036 | 1036 |
 | fn_800332B8 | pending | 49.1% | 96.6% | 772 | 764 |
 | fn_8002ECA0 | pending | 49.4% | 99.6% | 1292 | 1292 |
 | fn_8002B7F8 | pending | 48.8% | 97.6% | 1164 | 1172 |
@@ -81,7 +82,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80027918 | exhausted | 38.2% | 87.5% | 80 | 72 |
 | setPeachStarEffectTarget | matched | 85.0% | 100% | 124 | 124 |
 | fn_8002852C | matched | 89.0% | 100% | 252 | 252 |
-| fn_8002F1AC | pending | 85.9% | 91.0% | 172 | 184 |
+| fn_8002F1AC | matched | 85.9% | 100% | 172 | 172 |
 | minigamesSetSomePointers | pending | 87.9% | 95.5% | 780 | 764 |
 | minigamesSetSomePointers2 | pending | 88.7% | 96.4% | 772 | 756 |
 | fn_80033928 | pending | 78.7% | 94.7% | 60 | 60 |
@@ -589,6 +590,20 @@ fn_80029CC8 (check-in 34; 1284 vs 1284)
   [6] proj.z = 0 first -> 96.21; chained zero stores -> same
   [7] `scaleA / 2.0f` -> 96.38 objdiff (kept)
   remaining: stack layout (target texObj at 0x34 before proj 0x54/perp 0x60; ours proj 0x34, perp 0x40, texObj 0x4c), the target also keeps &perp in a register, and register numbering follows from that.
+
+fn_8002F1AC (check-in 35; 172 vs 172)
+  baseline: 91.05
+  [1] the type-6 lookup is the findGroupAfter(NULL, 6) inline (target starts the cursor at the list head and compares the u8 type unsigned), and the body sits under `if (effect != NULL && lbl_80366158[0x28] == 0)` so both failures share the final `return FALSE` -> 100% (matched); with the guard as an early return -> 95.00
+  readability pass: done. lbl_80366158 is a MemoryStack (rep_7BA0.c); byte +0x28 has no named field, left raw.
+
+fn_8002A85C (check-in 35; 1036 vs 1036)
+  baseline: 90.57 objdiff / 91.07 report
+  [1] quad pointer assigned after the w/h loads instead of at its declaration -> 92.00; vertex loop walks `quad` itself (quad += 2) instead of a qp copy -> 93.02; both -> 94.12 (kept)
+  [2] h loaded before w, h/w declaration order, quad assigned first, `-w * 0.5f`, a `half` local, pre-halved w/h -> 94.02..94.12 (no gain)
+  [3] i/qp declaration order and loop-init order -> 93.80 / same
+  [4] alpha update before the y adjustment in both branches -> 97.21 (kept); `/ 2.0f` for the y adjustment -> 97.44 objdiff (kept); `0.5f * x` -> same
+  [5] match_sweep -> nothing
+  remaining: float register numbering in the quad block (target: h in f5, w in f4, 0.5 in f3; ours w f5, h f6, 0.5 f2), the MultVec loop's i/qp registers (target i r28, qp r27; ours swapped), and the vertex loop's k register (r7 vs r8) with an item-z/quad-z load swap.
 
 ## Open questions
 

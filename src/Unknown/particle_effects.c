@@ -1520,7 +1520,7 @@ void fn_8002A1CC(Vec* pos, u8* cfg) {
 u8 fn_8002A85C(u8* group, u8* item) {
     GXTexObj texObj;
     GXTlutObj tlutObj;
-    Vec* quad = lbl_80180010;
+    Vec* quad;
     Vec* qp;
     u8* base;
     u8* tex;
@@ -1536,6 +1536,7 @@ u8 fn_8002A85C(u8* group, u8* item) {
     GXSetBlendMode(1, 4, 6, 0);
     w = *(f32*)(item + 0x38);
     h = *(f32*)(item + 0x3C);
+    quad = lbl_80180010;
     quad[0].z = 0.0f;
     quad[1].z = 0.0f;
     quad[2].z = 0.0f;
@@ -1572,31 +1573,30 @@ u8 fn_8002A85C(u8* group, u8* item) {
 
     GXBegin(0x80, 0, 4);
     k = 0;
-    qp = quad;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
             u16* uv;
 
-            GXPosition3f32(*(f32*)(item + 0x4) + qp[j].x, *(f32*)(item + 0x8) + qp[j].y, *(f32*)(item + 0xC) + qp[j].z);
+            GXPosition3f32(*(f32*)(item + 0x4) + quad[j].x, *(f32*)(item + 0x8) + quad[j].y, *(f32*)(item + 0xC) + quad[j].z);
             GXColor1u32(*(u32*)(item + 0x40));
             uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
             GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
             k++;
         }
-        qp += 2;
+        quad += 2;
     }
 
     alpha = item[0x43];
     if (*(s16*)(item + 0x26) - *(s16*)(item + 0x4A) < *(s16*)(item + 0x24)) {
         *(f32*)(item + 0x38) = *(f32*)(item + 0x38) + *(f32*)(item + 0x18);
         *(f32*)(item + 0x3C) = *(f32*)(item + 0x3C) + *(f32*)(item + 0x10);
-        *(f32*)(item + 0x8) = *(f32*)(item + 0x8) - *(f32*)(item + 0x10) * 0.5f;
         alpha += *(s16*)(item + 0x20);
+        *(f32*)(item + 0x8) = *(f32*)(item + 0x8) - *(f32*)(item + 0x10) / 2.0f;
     } else {
         *(f32*)(item + 0x38) = *(f32*)(item + 0x38) + *(f32*)(item + 0x1C);
         *(f32*)(item + 0x3C) = *(f32*)(item + 0x3C) + *(f32*)(item + 0x14);
-        *(f32*)(item + 0x8) = *(f32*)(item + 0x8) - *(f32*)(item + 0x14) * 0.5f;
         alpha += *(s16*)(item + 0x22);
+        *(f32*)(item + 0x8) = *(f32*)(item + 0x8) - *(f32*)(item + 0x14) / 2.0f;
     }
     if (alpha < 0) {
         alpha = 0;
@@ -2734,26 +2734,19 @@ BOOL fn_8002ECA0(u8* group) {
 }
 
 BOOL fn_8002F1AC(Vec* src, s32 key) {
-    u8* effect = *(u8**)(lbl_803CBC84 + 0x4);
+    ParticleGroup* effect = findGroupAfter(NULL, 6);
     u8* node;
 
-    while (effect != NULL) {
-        if ((effect[0x17] & 0x7F) == 0x6) {
-            break;
+    if (effect != NULL && lbl_80366158[0x28] == 0) {
+        node = (u8*)effect->nodes;
+        while (node != NULL) {
+            if (*(s32*)(node + 0x20) == key) {
+                memcpy(node + 0x4, src, sizeof(Vec));
+                *(s16*)(node + 0x4A) += 1;
+                return TRUE;
+            }
+            node = *(u8**)node;
         }
-        effect = *(u8**)(effect + 0x4);
-    }
-    if (effect == NULL || lbl_80366158[0x28] != 0) {
-        return FALSE;
-    }
-    node = *(u8**)(effect + 0xC);
-    while (node != NULL) {
-        if (*(s32*)(node + 0x20) == key) {
-            memcpy(node + 0x4, src, 0xC);
-            *(s16*)(node + 0x4A) += 1;
-            return TRUE;
-        }
-        node = *(u8**)node;
     }
     return FALSE;
 }
