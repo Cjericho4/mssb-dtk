@@ -1,6 +1,6 @@
 # main/Unknown/File_0x8004c9fc  (CSS TU)  first pass [S1] done
 
-Status: in progress (second pass [O2] 2026-12-03: unit 86.16 -> 96.24; [O4] 2026-12-09: 25/34 at 100; not flipped)
+Status: in progress (second pass [O2] 2026-12-03: unit 86.16 -> 96.24; [O4] 2026-12-09: 27/34 at 100; not flipped)
 
 Baseline (rep_c20): 33.45%, 8/34 at 100%.  After [S1]: 86.16% .text, 16/34 at 100%, all 34 functions drafted.
 Section: .text 86.16, extab 94.3; .data/.sdata have no C data (externs only; asm links them).
@@ -12,13 +12,11 @@ Flags: -cpp_exceptions on (configure.py), -inline auto (not deferred); functions
 | challengeTransitionRelated, storeCursorLocOrCharIDs, add_or_RemoveCharToATeam, relatedToTransitions | matched | 100 |
 | fn_8004FD64, fn_8004FDA0, addOrRemoveCharacterToTeam, fn_80050F78 | matched | 100 |
 | cssLoadingRelated_1, css_initValues, fn_8004D990, fn_8004EEF4, fn_8004FDE8, fn_8004D0F0 | matched | 100 |
-| fn_8004F10C, fn_8005138C, fn_8004D4F0 | matched | 100 (O4) |
+| fn_8004F10C, fn_8005138C, fn_8004D4F0, fn_8004CCC0, challengeCaptainSelect_returnsCharID | matched | 100 (O4) |
 | fn_8004D460 | exhausted | 99.94 (O4) |
 | fn_8004DB90 | pending | 99.57 (O4) |
 | fn_8004E2EC | pending | 97.72 (O4) |
-| fn_8004CCC0 | pending | 97.11 |
-| challengeCaptainSelect_returnsCharID | pending | 96.96 |
-| fn_8004F964 | pending | 94.62 |
+| fn_8004F964 | pending | 97.59 (O4) |
 | fn_80051D00 | pending | 93.79 |
 | charGrid_moveCursor | pending | 90.20 |
 | captainSelect_processCursorMovement_getCharID | pending | 88.26 |
@@ -218,3 +216,37 @@ fn_8004E2EC
       assigned after the declarations, item initialised at its declaration: no change; item loaded after the call:
       96.98. Left: the target loads currentDrawingItem straight into its saved register (and charSelectStruct's
       address first); ours loads into r3 and copies.
+
+### [O4] check-in 3 (fn_8004CCC0, challengeCaptainSelect_returnsCharID, fn_8004F964)
+
+| function | before | after | size ours/target |
+|---|---|---|---|
+| fn_8004CCC0 | 97.11 | 100 | 1072/1072 |
+| challengeCaptainSelect_returnsCharID | 96.96 | 100 | 960/960 |
+| fn_8004F964 | 94.62 | 97.59 | 1024/1024 |
+
+fn_8004CCC0 (no `i + N` record sites; the CSS_SCENE_RECORD_AT pattern does not apply)
+  [1] `flags = 0;` inside each branch of the state-3 test instead of before it -> 98.28 (kept); before or after
+      the frame read inside the branch: same.
+  [2] `lbl_803C5F74.unk16 = channel;` before the justify / verticalAlign stores -> 99.91; last: 98.28; `unk16 = block`:
+      no change; `u16 block` declared first: no change.
+  [3] the channel goes straight into unk16 and block is read back from it (`unk16 = text_initializeNewChannel(...);
+      block = unk16;`) -> 100 (kept). unk16 is u16, so block holds the same value as before.
+  readability pass: done. playMode 0 / 1 / 4 -> UI_PLAY_STOP / FORWARD / BACKWARD. Left: justify / verticalAlign = 1
+  (centre; no enum), the popup type unk01 values 7-10 (no enum), flags (a local done-flag, 0/1).
+challengeCaptainSelect_returnsCharID (no `i + N` record sites)
+  [1] `(challengeCaptainCharIDArray + B(0x8C) * 6)[cursorPos[0]]` (row base first) -> 99.54 (kept).
+  [2] the port timer (byte 0x7F) read through the s8 view CSS_S8(0x7F) at both tests -> 100 (kept; the target
+      sign-extends it again for the == -1 test instead of reusing the first extsb). Only the second test: also 100.
+      `== 0xFF` on the u8 view 96.75; `(s8)x == (s8)-1`, `!(x < 0)`, an s8 decrement: no change.
+      CSS_S8 was defined near the end of the file; it now sits with CHAR_SELECT_BYTE at the top (no codegen change).
+  readability pass: done. newInput 0x20 / 0x40 -> INPUT_TRIGGER_R / INPUT_TRIGGER_L, processedInput 2 / 1 ->
+  INPUT_BUTTON_RIGHT / INPUT_BUTTON_LEFT. Left: timer value 0x1E, sound 0x1B7, the u8 0xFF "no variant" entry.
+fn_8004F964
+  [1] CSS_SCENE_RECORD_AT(N, i) at each of the 14 `i + N` record sites separately: +0.02 each, no function lower;
+      all 14 -> 94.86 (kept).
+  [2] icons / anchors walked as pointers (`for (...; icons++, anchors++, i++)`, `*icons`, `*anchors`) -> 97.59 (kept);
+      `anchors++, icons++` 97.51, `i++` first 97.53. Adding a walked `s8 *team` for slotTeam: 96.29-96.33.
+  [3] sweep: nothing (item first 96.89, while/do-while same).
+  Left: the target walks a pointer over charSelectStruct for slotTeam[i] (lbz 40(rX), rX += 1) and keeps eight
+      saved registers; it also loads currentDrawingItem straight into its saved register (as in fn_8004E2EC).
