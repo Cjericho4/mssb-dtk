@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 56: unit 98.77% fuzzy (report); 38 of 69 functions marked matched (the report already counted the six rows closed here at 100). fn_8003403C (the corner-quad builder) is now called, and deferred-inlined, by fn_8002A85C, fn_8002E828 and fn_8002E3DC; fn_8002A85C also uses drawQuadVerts. fn_8002A85C 99.61, fn_8002E828 99.48, fn_8002E3DC 99.46.
 After check-in 55: unit 98.75% fuzzy (report). maybeTexOrSpriteRelated 98.18% (sort temp declared at function scope); fn_8002E828, fn_80031034 and maybeTexOrSpriteRelated marked exhausted.
 After check-in 54: unit 98.75% fuzzy (report); 38 of 69 functions at 100%. fn_8002F5F4 100% (pool labels only); fn_8002ECA0 and fn_8002E3DC marked exhausted.
 After check-in 53: unit 98.75% fuzzy (report). New static inline drawQuadVerts(node, quad) for the GX_QUADS vertex loop, used in fn_8002F9FC, fn_8002E3DC, fn_8002E828, fn_80031034 and fn_800328E0 (all gain); fn_8002D82C stack order fixed. fn_8002F9FC, fn_80026998 and fn_8002D82C marked exhausted; fn_8002E3DC and fn_8002E828 reopened (pending) because the helper moved them.
@@ -58,20 +59,20 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80027968 | pending | 22.0% | 94.2% | 3012 | 3052 |
 | fn_8002C56C | pending | 22.3% | 99.98% | 2148 | 2148 |
 | fn_8002F5F4 | matched | 21.0% | 100% | 1032 | 1032 |
-| fn_8002BC84 | pending | 23.9% | 100% | 1612 | 1612 |
+| fn_8002BC84 | matched | 23.9% | 100% | 1612 | 1612 |
 | fn_800328E0 | exhausted | 24.3% | 92.4% | 2028 | 2036 |
-| fn_80026E58 | pending | 25.2% | 100% | 1192 | 1192 |
+| fn_80026E58 | matched | 25.2% | 100% | 1192 | 1192 |
 | maybeTexOrSpriteRelated | exhausted | 28.6% | 98.2% | 1436 | 1432 |
-| spawnPeachStarEffect | pending | 28.8% | 98.9% | 1784 | 1784 |
+| spawnPeachStarEffect | exhausted | 28.8% | 98.9% | 1784 | 1784 |
 | fn_8002B014 | exhausted | 29.6% | 98.2% | 1004 | 1004 |
 | fn_8002A1CC | pending | 29.8% | 99.9% | 1680 | 1680 |
 | fn_80027300 | matched | 34.5% | 100% | 884 | 884 |
 | fn_8002D82C | exhausted | 34.9% | 99.7% | 1084 | 1084 |
 | fn_800297F0 | matched | 39.6% | 100% | 1240 | 1240 |
 | fn_80030720 | matched | 40.5% | 100% | 1640 | 1640 |
-| fn_8002F258 | pending | 37.0% | 100% | 924 | 924 |
+| fn_8002F258 | matched | 37.0% | 100% | 924 | 924 |
 | fn_80029CC8 | exhausted | 42.9% | 98.8% | 1284 | 1284 |
-| fn_8002A85C | pending | 48.4% | 98.8% | 1036 | 1036 |
+| fn_8002A85C | exhausted | 48.4% | 99.6% | 1036 | 1036 |
 | fn_800332B8 | exhausted | 49.1% | 98.4% | 772 | 772 |
 | fn_8002ECA0 | exhausted | 49.4% | 99.8% | 1292 | 1292 |
 | fn_8002B7F8 | pending | 48.8% | 99.6% | 1164 | 1160 |
@@ -79,14 +80,14 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80033794 | matched | 56.8% | 100% | 56 | 56 |
 | fn_80033CC8 | matched | 57.2% | 100% | 668 | 668 |
 | pitchingMachinePitching | matched | 54.2% | 100% | 204 | 204 |
-| fn_8002E3DC | exhausted | 59.0% | 99.4% | 1100 | 1100 |
-| fn_8003403C | pending | 60.3% | 100% | 184 | 184 |
+| fn_8002E3DC | exhausted | 59.0% | 99.5% | 1100 | 1100 |
+| fn_8003403C | matched | 60.3% | 100% | 184 | 184 |
 | fn_8003414C | exhausted | 60.8% | 97.0% | 212 | 212 |
 | fn_80027674 | matched | 60.8% | 100% | 676 | 676 |
 | fn_80031CA4 | matched | 61.7% | 100% | 656 | 656 |
-| fn_8002E828 | exhausted | 62.4% | 99.3% | 1144 | 1144 |
+| fn_8002E828 | exhausted | 62.4% | 99.5% | 1144 | 1144 |
 | fn_8002F9FC | exhausted | 62.8% | 99.8% | 956 | 956 |
-| fn_8002B400 | pending | 63.5% | 98.8% | 1016 | 1020 |
+| fn_8002B400 | exhausted | 63.5% | 98.8% | 1016 | 1020 |
 | fn_80030D88 | exhausted | 62.4% | 98.8% | 684 | 684 |
 | fn_8002AC68 | pending | 65.2% | 99.6% | 940 | 940 |
 | fn_80030470 | exhausted | 62.7% | 98.6% | 688 | 688 |
@@ -109,10 +110,10 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | minigamesSetSomePointers2 | matched | 88.7% | 100% | 772 | 772 |
 | particleGroupTypeExists | matched | 78.7% | 100% | 60 | 60 |
 | fn_80032038 | matched | 98.2% | 100% | 44 | 44 |
-| fn_80033B58 | pending | 98.6% | 100% | 368 | 368 |
+| fn_80033B58 | matched | 98.6% | 100% | 368 | 368 |
 | fn_80026998 | exhausted | 8.2% | 99.6% | 1216 | 1220 |
 | fn_800335BC | matched | 99.2% | 100% | 48 | 48 |
-| setParticleXform | pending | 99.7% | 100% | 216 | 216 |
+| setParticleXform | matched | 99.7% | 100% | 216 | 216 |
 | fn_800317C4 | exhausted | 0.0% | 99.9% | 1248 | 1248 |
 | fn_8002C2D0 | matched | 62.1% | 100% | 668 | 668 |
 | fn_8002955C | matched | 64.6% | 100% | 660 | 660 |
@@ -946,6 +947,28 @@ maybeTexOrSpriteRelated
   [55] the sort's `Vec tmp` moved from the sort block to function scope: first or after texObj 97.76 (KEPT, after texObj), after tlutObj or last: same as before; tlutObj first, last, or before texObj: same.
   [55] corner stores: [0].x through gfx->quad or q with the rest through quad, all through q except [0].x: same (the compiler still folds every store to gfx+offset); with h loaded before w 97.71.
   Target layout for reference: tlutObj 0x10, sort temp 0x1c, texObj 0x28, frame 0x90 with one more saved register (r21); quad kept in r30 across the loop. -> exhausted.
+
+### Check-in 56: six label-only rows, second visits (fn_8002B400, fn_8002A85C, spawnPeachStarEffect)
+
+Label-only batch: fn_8002BC84, fn_80026E58, fn_8002F258, fn_8003403C, fn_80033B58 and setParticleXform. Every remaining objdiff row is a pool-label relocation (`lbl_*` / `tfd` vs `@NNN`), including the identical-text loads from the relocated blob in fn_8002BC84 and fn_80026E58. All six read 100 in the report -> matched.
+  readability pass: done for all six. No CHAR_ID/enum-shaped values; fn_80033B58 already uses GX enums; the raw GX numbers elsewhere fall under the file-wide GX note.
+
+fn_8003403C as an inline (new lead, found on the second visit to fn_8002A85C)
+  fn_8003403C(x, y) builds the four +-0.5 corners in lbl_80180010 and transforms them by graphicRelatedStructMaybe.mtx, which is exactly the corner block in several draw functions. A prototype above drawQuadVerts lets -inline deferred inline it.
+  fn_8002A85C: call with w/h locals 98.27 -> 98.35 objdiff; with the node fields passed directly (no w/h locals) 98.53 (KEPT); quad assigned after the call 97.00. The float registers of the corner block now match.
+  fn_8002E828: direct call 99.25 -> 99.41 (KEPT; dead scale/zOff/w/h locals removed). fn_8002E3DC: 99.29 -> 99.38 (w/h call and direct call the same; kept direct, dead locals removed). fn_8002F9FC: 99.73 -> 99.41 (not kept).
+
+fn_8002A85C (second visit)
+  baseline: 98.27 objdiff / 98.77 report
+  [56] fn_8003403C inline (above) -> 98.53; the nested 2x2 vertex loop replaced by drawQuadVerts(item, lbl_80180010) -> 99.42 (KEPT; the quad local and j/k/i are gone); quad assigned before or after GXBegin 95.84 / 96.03, after the texture 97.00; declarations idx, tex, base, alpha -> 99.50 objdiff (KEPT; all 24 orders of idx/tex/base/alpha 99.42..99.50). Report 99.61. Remaining: idx/tex in r27 (target r29) -> exhausted.
+
+fn_8002B400 (second visit)
+  baseline: 98.70 objdiff (target zeroes node[0x4E] from delay's register r30)
+  [56] node[0x4E] = delay with `delay = i = 0`, separate inits in either order, `i = delay = 0`, initialised declarations, delay set after base1: 97.52..97.62 -> exhausted.
+
+spawnPeachStarEffect (second visit)
+  baseline: 98.71 objdiff (angLo and spread swap f19/f26; one scheduling difference in the cosine-table size block)
+  [56] `f32 spread` declared first 98.57, after angLo 98.54, before sizeLo 98.54, last 98.68, after radius: same; spread computed before PSVECSubtract 93.67 -> exhausted.
 
 ## Open questions
 

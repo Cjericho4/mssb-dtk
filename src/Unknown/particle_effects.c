@@ -197,6 +197,8 @@ static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
     return head;
 }
 
+void fn_8003403C(f32 x, f32 y);
+
 static inline void drawQuadVerts(u8* node, Vec* quad) {
     s32 k;
 
@@ -1556,37 +1558,14 @@ void fn_8002A1CC(Vec* pos, u8* cfg) {
 u8 fn_8002A85C(u8* group, u8* item) {
     GXTexObj texObj;
     GXTlutObj tlutObj;
-    Vec* quad;
-    u8* base;
-    u8* tex;
     s32 idx;
-    s32 i;
-    s32 j;
-    s32 k;
+    u8* tex;
+    u8* base;
     s32 alpha;
-    f32 w;
-    f32 h;
 
     GXSetZMode(1, 3, 0);
     GXSetBlendMode(1, 4, 6, 0);
-    w = *(f32*)(item + 0x38);
-    h = *(f32*)(item + 0x3C);
-    quad = lbl_80180010;
-    quad[0].z = 0.0f;
-    quad[1].z = 0.0f;
-    quad[2].z = 0.0f;
-    quad[0].x = 0.5f * -w;
-    quad[0].y = 0.5f * -h;
-    quad[1].x = 0.5f * w;
-    quad[1].y = 0.5f * -h;
-    quad[2].x = 0.5f * w;
-    quad[2].y = 0.5f * h;
-    quad[3].x = 0.5f * -w;
-    quad[3].y = 0.5f * h;
-    quad[3].z = 0.0f;
-    for (i = 0; i < 4; i++) {
-        PSMTXMultVec(graphicRelatedStructMaybe.mtx, &quad[i], &quad[i]);
-    }
+    fn_8003403C(*(f32*)(item + 0x38), *(f32*)(item + 0x3C));
 
     base = *(u8**)(group + 0x10);
     idx = item[0x4D];
@@ -1607,19 +1586,7 @@ u8 fn_8002A85C(u8* group, u8* item) {
     }
 
     GXBegin(0x80, 0, 4);
-    k = 0;
-    for (i = 0; i < 2; i++) {
-        for (j = 0; j < 2; j++) {
-            u16* uv;
-
-            GXPosition3f32(*(f32*)(item + 0x4) + quad[j].x, *(f32*)(item + 0x8) + quad[j].y, *(f32*)(item + 0xC) + quad[j].z);
-            GXColor1u32(*(u32*)(item + 0x40));
-            uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
-            GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
-            k++;
-        }
-        quad += 2;
-    }
+    drawQuadVerts(item, lbl_80180010);
 
     alpha = item[0x43];
     if (*(s16*)(item + 0x26) - *(s16*)(item + 0x4A) < *(s16*)(item + 0x24)) {
@@ -2509,10 +2476,6 @@ BOOL fn_8002E3DC(u8* group) {
     u8* tex;
     s32 k;
     s32 idx;
-    f32 scale = 0.5f;
-    f32 zOff = 0.0f;
-    f32 w;
-    f32 h;
 
     GXSetZMode(1, 7, 0);
     GXSetBlendMode(1, 4, 5, 0);
@@ -2531,23 +2494,7 @@ BOOL fn_8002E3DC(u8* group) {
             }
         }
 
-        h = *(f32*)(node + 0x3C);
-        w = *(f32*)(node + 0x38);
-        lbl_80180010[0].x = scale * -w;
-        lbl_80180010[0].y = scale * -h;
-        lbl_80180010[0].z = zOff;
-        lbl_80180010[1].x = scale * w;
-        lbl_80180010[1].y = scale * -h;
-        lbl_80180010[1].z = zOff;
-        lbl_80180010[2].x = scale * w;
-        lbl_80180010[2].y = scale * h;
-        lbl_80180010[2].z = zOff;
-        lbl_80180010[3].x = scale * -w;
-        lbl_80180010[3].y = scale * h;
-        lbl_80180010[3].z = zOff;
-        for (k = 0; k < 4; k++) {
-            PSMTXMultVec(graphicRelatedStructMaybe.mtx, &lbl_80180010[k], &lbl_80180010[k]);
-        }
+        fn_8003403C(*(f32*)(node + 0x38), *(f32*)(node + 0x3C));
 
         base = *(u8**)(group + 0x10);
         idx = node[0x4D];
@@ -2585,10 +2532,6 @@ BOOL fn_8002E828(u8* group) {
     u8* tex;
     s32 k;
     s32 idx;
-    f32 scale = 0.5f;
-    f32 zOff = 0.0f;
-    f32 w;
-    f32 h;
 
     GXSetZMode(1, 7, 0);
     GXSetBlendMode(1, 4, 5, 0);
@@ -2609,23 +2552,7 @@ BOOL fn_8002E828(u8* group) {
             *(f32*)(node + 0x38) = sz;
         }
 
-        h = *(f32*)(node + 0x3C);
-        w = *(f32*)(node + 0x38);
-        lbl_80180010[0].x = scale * -w;
-        lbl_80180010[0].y = scale * -h;
-        lbl_80180010[0].z = zOff;
-        lbl_80180010[1].x = scale * w;
-        lbl_80180010[1].y = scale * -h;
-        lbl_80180010[1].z = zOff;
-        lbl_80180010[2].x = scale * w;
-        lbl_80180010[2].y = scale * h;
-        lbl_80180010[2].z = zOff;
-        lbl_80180010[3].x = scale * -w;
-        lbl_80180010[3].y = scale * h;
-        lbl_80180010[3].z = zOff;
-        for (k = 0; k < 4; k++) {
-            PSMTXMultVec(graphicRelatedStructMaybe.mtx, &lbl_80180010[k], &lbl_80180010[k]);
-        }
+        fn_8003403C(*(f32*)(node + 0x38), *(f32*)(node + 0x3C));
 
         base = *(u8**)(group + 0x10);
         idx = node[0x4D];
