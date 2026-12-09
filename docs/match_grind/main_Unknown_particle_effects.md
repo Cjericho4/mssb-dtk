@@ -1,9 +1,17 @@
 # main/Unknown/particle_effects checkpoint
 
+Status: Opus pass finished (check-in 59, 2026-12-09). No pending functions: 41 of 69 functions read 100% in the report, and the other 28 are marked exhausted with logged hypotheses. Unit 98.82% fuzzy; sections: .text 98.60%, .rodata 84.19%, .sdata2 43.90%, extab 42.24%, extabindex 0%, .data/.bss/.sdata/.sbss 0%.
+
+Left before the unit can flip to Object(Matching):
+- Data in C: the unit's own .data/.bss/.sdata/.sbss objects (lbl_803CBC70..lbl_803CBC84 and the tables) are not defined in particle_effects.c yet, and the float constants in .sdata2/.rodata are still compiler pool entries (`@NNN`) rather than the target's named symbols. Every remaining "pool labels only" function depends on this.
+- Reverse address order: the unit builds with `-inline deferred`, so the .c must be reordered into reverse address order (keeping static inline helpers above their callers) before the flip; extabindex stays at 0% until then.
+- GX enum naming pass: most draw functions still pass raw GX numbers (GXSetTevOrder(0, 0, 1, 4), GXBegin(0x80, 0, 4), GXSetBlendMode(1, 4, 5, 0), ...). Only minigamesGXStuff, fn_80033CC8 and fn_80033B58 use the GXEnum.h names. This is codegen-neutral and should be done in one sweep.
+
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 59: unit 98.82% fuzzy (report); 41 of 69 at 100%. fn_8002B7F8 100% (exact); fn_80027968 marked exhausted. Opus pass finished.
 After check-in 58: unit 98.81% fuzzy (report); 40 of 69 matched. fn_8002A1CC 100% (pool labels only); fn_8002AC68 99.81%; fn_8002C56C and fn_8002AC68 marked exhausted.
 After check-in 57: unit 98.81% fuzzy (report); 39 of 69 matched. fn_80028628 100% (pool labels only); fn_80027968 94.5%; fn_80028F48 and spawnDaisyStarEffect marked exhausted.
 After check-in 56: unit 98.77% fuzzy (report); 38 of 69 functions marked matched (the report already counted the six rows closed here at 100). fn_8003403C (the corner-quad builder) is now called, and deferred-inlined, by fn_8002A85C, fn_8002E828 and fn_8002E3DC; fn_8002A85C also uses drawQuadVerts. fn_8002A85C 99.61, fn_8002E828 99.48, fn_8002E3DC 99.46.
@@ -58,7 +66,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80028628 | matched | 14.5% | 100% | 2336 | 2336 |
 | spawnDaisyStarEffect | exhausted | 15.1% | 99.2% | 2528 | 2528 |
 | fn_80031034 | exhausted | 16.8% | 98.3% | 1936 | 1936 |
-| fn_80027968 | pending | 22.0% | 94.5% | 3012 | 3052 |
+| fn_80027968 | exhausted | 22.0% | 94.5% | 3012 | 3052 |
 | fn_8002C56C | exhausted | 22.3% | 99.98% | 2148 | 2148 |
 | fn_8002F5F4 | matched | 21.0% | 100% | 1032 | 1032 |
 | fn_8002BC84 | matched | 23.9% | 100% | 1612 | 1612 |
@@ -77,7 +85,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002A85C | exhausted | 48.4% | 99.6% | 1036 | 1036 |
 | fn_800332B8 | exhausted | 49.1% | 98.4% | 772 | 772 |
 | fn_8002ECA0 | exhausted | 49.4% | 99.8% | 1292 | 1292 |
-| fn_8002B7F8 | pending | 48.8% | 99.6% | 1164 | 1160 |
+| fn_8002B7F8 | matched | 48.8% | 100% | 1164 | 1164 |
 | fn_800324EC | exhausted | 51.9% | 87.1% | 1012 | 960 |
 | fn_80033794 | matched | 56.8% | 100% | 56 | 56 |
 | fn_80033CC8 | matched | 57.2% | 100% | 668 | 668 |
@@ -1003,6 +1011,17 @@ fn_8002A1CC (second visit)
 fn_8002AC68 (second visit)
   baseline: 99.53 objdiff / 99.62 report (h/w/0.5 float register numbering in the corner block)
   [58] corners read straight from the item (no h/w locals) -> 99.72 objdiff / 99.81 report (KEPT). Before that: `0.5f * x` operand order: same; a `half` local 99.51; w declared before h 99.46; `-(x * 0.5f)` 97.86; h/w assigned late, declared first or last, nw/nh locals: same. After it: operand order (all, negated only, positive only): same; only h or only w as a local 99.51 / 99.42; z stores before x 99.40 -> exhausted (the 0.5 constant lands in f6, target f5).
+
+### Check-in 59: fn_8002B7F8, fn_80027968 (final)
+
+fn_8002B7F8 (second visit)
+  baseline: 99.60 objdiff (target keeps the fn_800337CC result in a temporary and copies it into the callee-saved group register after the null test; ours 4 bytes short)
+  [59] in the existing-group branch, use `gb` (not `g`) after the null test: `fn_8002B400(gb, desc, src)` and `((ParticleGroup*)gb)->nodes` for the tail link -> 100 objdiff, 1164/1164 (matched). `if ((g = ...) != NULL)`: same as before; result held in `second` and copied into g: same; gb-only with the assignment in the if: 100 as well.
+  readability pass: done. `((u8*)&g_d_GameSettings)[0x55]` is still a raw offset (no field for it in the settings struct yet).
+
+fn_80027968 (divwu lead)
+  baseline: 94.09 objdiff / 94.51 report (3052 vs 3012)
+  [59] the target divides the hop count with a real `divwu` against `li r0,7` and runs the hop loop with no zero test (`q += hops * -7`). Tried: `(u32)q / 7`, u32 hops and m, a `period = 7` local, `while (m--)` hop loop, `q += hops * -7`: all emit the magic multiply (mulhw/mulhwu) and score the same or lower (93.81 for the -7 form). A divide helper `divCount(a, b)` called with 7: as `static` it is inlined but the constant still propagates to mulhwu, and the helper is also emitted as a separate local function (not kept); as `static inline`: same code. No C spelling found that keeps a constant divisor as divwu under -O4,p -> exhausted. Other open items for this function are unchanged from check-in 38 (prologue frame, gfx+0x90 pointer form).
 
 ## Open questions
 

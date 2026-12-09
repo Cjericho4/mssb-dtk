@@ -1882,12 +1882,12 @@ void fn_8002B7F8(Vec* src, u8* desc, u8 flag) {
                 *(ParticleNode**)(gb + 0x18) = NULL;
                 *(u16*)(gb + 0x1C) = 0;
             }
-            fn_8002B400((u8*)g, desc, src);
+            fn_8002B400(gb, desc, src);
             tail = (u8*)found->nodes;
             while (*(u8**)tail != NULL) {
                 tail = *(u8**)tail;
             }
-            *(u8**)tail = (u8*)g->nodes;
+            *(u8**)tail = (u8*)((ParticleGroup*)gb)->nodes;
             found->count += c[18];
             if (*(u8**)((u8*)found + 0x18) != NULL) {
                 tail = *(u8**)((u8*)found + 0x18);
