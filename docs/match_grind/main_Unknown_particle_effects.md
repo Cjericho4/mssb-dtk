@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 51: unit 98.70% (unchanged; no source change). fn_80030D88, fn_80029CC8 and fn_8002E828 marked exhausted.
 After check-in 50: unit 98.70% fuzzy; .text 98.70%. fn_80033CC8 100% (matched, readability done), spawnDaisyStarEffect 99.1%; fn_80030470 marked exhausted.
 After check-in 49: unit 98.67% (unchanged; no source change). fn_8002B014, allocParticleEffect and fn_800332B8 marked exhausted.
 After check-in 48: unit 98.67% fuzzy; .text 98.67%. minigamesGXStuff 100% and fn_80032038 100% (matched, readability done), fn_8002C56C 99.98%.
@@ -65,7 +66,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_800297F0 | matched | 39.6% | 100% | 1240 | 1240 |
 | fn_80030720 | pending | 40.5% | 99.9% | 1640 | 1640 |
 | fn_8002F258 | pending | 37.0% | 100% | 924 | 924 |
-| fn_80029CC8 | pending | 42.9% | 98.8% | 1284 | 1284 |
+| fn_80029CC8 | exhausted | 42.9% | 98.8% | 1284 | 1284 |
 | fn_8002A85C | pending | 48.4% | 98.8% | 1036 | 1036 |
 | fn_800332B8 | exhausted | 49.1% | 98.4% | 772 | 772 |
 | fn_8002ECA0 | pending | 49.4% | 99.8% | 1292 | 1292 |
@@ -79,10 +80,10 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8003414C | exhausted | 60.8% | 97.0% | 212 | 212 |
 | fn_80027674 | matched | 60.8% | 100% | 676 | 676 |
 | fn_80031CA4 | matched | 61.7% | 100% | 656 | 656 |
-| fn_8002E828 | pending | 62.4% | 99.0% | 1144 | 1144 |
+| fn_8002E828 | exhausted | 62.4% | 99.0% | 1144 | 1144 |
 | fn_8002F9FC | pending | 62.8% | 99.4% | 956 | 956 |
 | fn_8002B400 | pending | 63.5% | 98.8% | 1016 | 1020 |
-| fn_80030D88 | pending | 62.4% | 98.8% | 684 | 684 |
+| fn_80030D88 | exhausted | 62.4% | 98.8% | 684 | 684 |
 | fn_8002AC68 | pending | 65.2% | 99.6% | 940 | 940 |
 | fn_80030470 | exhausted | 62.7% | 98.6% | 688 | 688 |
 | fn_80028F48 | pending | 66.1% | 99.0% | 1556 | 1556 |
@@ -638,6 +639,7 @@ fn_80029CC8 (check-in 34; 1284 vs 1284)
   [6] proj.z = 0 first -> 96.21; chained zero stores -> same
   [7] `scaleA / 2.0f` -> 96.38 objdiff (kept)
   remaining: stack layout (target texObj at 0x34 before proj 0x54/perp 0x60; ours proj 0x34, perp 0x40, texObj 0x4c), the target also keeps &perp in a register, and register numbering follows from that.
+  [51] (check-in 51) layout now: target texObj 0x34, proj 0x54, perp 0x60, quad 0x6c (proj/perp/quad contiguous, &perp held in r31); ours proj 0x34, texObj 0x40, perp 0x60, quad 0x6c (&quad[0] held in r31). texObj/proj declaration swaps and moves (6 variants): 98.40-98.44 (inert); proj as the first member of the corners struct 97.38; `proj.z = 0` before the perp stores (the target's store order) 98.30; a `Vec* perp = &corners.perp` pointer: same -> exhausted.
 
 fn_8002F1AC (check-in 35; 172 vs 172)
   baseline: 91.05
@@ -764,6 +766,7 @@ fn_80030D88 (check-in 42; 684 vs 684)
   [2] Vec* pos/dir parameters with the call in fn_80027968 passing &tmp/&eye uncast -> fn_80030D88 unchanged, fn_80027968 93.84 -> 93.73 (reverted); passing the anim local there -> 93.43 (reverted). The s32 arg0/arg1 spelling stays for fn_80027968's sake.
   [3] cfg local -> same; count local -> 96.64, with count at the call -> 97.22; `!(count > 0)` -> same; Vec* locals from the s32 args -> 98.74; match_sweep -> nothing
   remaining: one `mr r5,r4` (arg1 copy) scheduled after the count load instead of before.
+  [51] (check-in 51) count guard as an enclosing `if (count > 0) { ... }` or `if (!(count <= 0))` instead of the early return: same; Vec* pos/dir locals from the args 98.74 -> exhausted. The target copies arg2 to r7 and loads the count through the copy; ours loads through the incoming r5 and moves the arg1 copy after it (pure schedule).
 
 fn_80028628 (check-in 42; 2336 vs 2336, was 2320)
   baseline: 96.33 objdiff / 96.58 report
@@ -780,6 +783,7 @@ fn_8002E828 (check-in 42; 1144 vs 1144)
   [1] fn_8002E3DC's recipes: decrement written `(life > 0) & (paused == 0)` -> 97.45; alive declared first -> 97.08; idx = node[0x4D] after base -> 97.45; h loaded before w -> 96.61; combined, plus the unused `Mtx identity` local removed (neutral) -> 98.97 (kept)
   [2] match_sweep: nothing; separate j for the vertex loop and idx before k -> same; `-w * scale` operand order -> 98.60
   remaining: alive / k / idx register numbering (target alive r22, k and idx share r25) and the vertex loop counter r4 vs r5.
+  [51] (check-in 51) declarations: alive after idx 98.46, k/idx before alive 98.20 (alive first stays best); literal 0.5f/0.0f instead of the scale/zOff locals and operand swaps: same; w loaded before h 98.88; z stores first 98.52; MultVec loop through a qp pointer 98.44, separate j: same -> exhausted.
 
 fn_80033620 (check-in 43; 372 vs 372)
   baseline: 96.67
