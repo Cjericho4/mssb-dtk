@@ -2057,28 +2057,67 @@ void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo, u8 fl
 void mcardDelete(u8 chan, u8 async, u64 serialNo);
 void fn_8004A328(void* base);
 
+static inline u8 isSaveImageValid(u8* base) {
+    u8* p = base + 0x5F8;
+    u8* flags = base;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    for (i = 0; i < 3; i++, p += 0x450C, flags++) {
+        u8 f = flags[0x8E];
+        BOOL ok = FALSE;
+        if (f == 0 || f == 1) {
+            ok = TRUE;
+        }
+        ok = ok != 0;
+        if (!ok) {
+            return FALSE;
+        }
+        if (((s8)p[0x160A] != 0 && p[0x441F] == 0) || p[0x441F] != 0) {
+            s16 v;
+            for (j = 0; j < 9; j++) {
+                for (k = 0; k < 9; k++) {
+                    if (*(s16*)(p + 0x40BC + j * 6) == *(s16*)(p + 0x40BC + k * 6) && j != k) {
+                        return FALSE;
+                    }
+                }
+            }
+            if (p[0x4419] >= 4) {
+                return FALSE;
+            }
+            v = *(s16*)(p + 0x43C0);
+            if (v < 0 || v > 1000) {
+                return FALSE;
+            }
+        }
+    }
+    return TRUE;
+}
+
 void fn_8003F2B8(void) {
     SceneNode* node = (SceneNode*)currentDrawingItem;
     SceneNode* newNode;
-    s32 probe;
     s32 status;
-    u8 s21;
-    u8 s1B;
-    u8 s1A;
-    u8 sChan;
-    u8 s16v;
-    u8 sSlot;
     u8* base;
-    s32 i;
-    s32 a;
-    s32 b;
-    s32 ok;
-    u8* rec;
-    u32 bits;
-    u8 v;
 
-    probe = mcardState.chan[node->chan].probeResult;
-    MCARD_STATUS_FROM_PROBE(probe, status);
+    switch (mcardState.chan[node->chan].probeResult) {
+    case 0:
+        status = 0x11;
+        break;
+    case -1:
+        status = 0xF;
+        break;
+    case -3:
+        status = 0;
+        break;
+    case -2:
+        status = 4;
+        break;
+    default:
+        status = -1;
+        break;
+    }
     switch (status) {
     case 4:
     case 0x11:
@@ -2103,31 +2142,40 @@ void fn_8003F2B8(void) {
             node->step = 1;
         }
         break;
-    case 1:
+
+    case 1: {
+        u8 a15;
+        u8 a16;
+        u8 a17;
+        u8 a1A;
+        u8 a1B;
+        u8 a21;
         node->flag1D = 0;
-        s21 = node->_21;
-        s1B = node->mode1B;
-        s1A = node->mode1A;
-        sChan = node->chan;
-        s16v = node->arg16;
-        sSlot = node->slot;
+        a21 = node->_21;
+        a1B = node->mode1B;
+        a1A = node->mode1A;
+        a17 = node->chan;
+        a16 = node->arg16;
+        a15 = node->slot;
         newNode = (SceneNode*)insertGraphicDrawingFunction(fn_8004053C, 0x8000);
         newNode->step = 0;
-        newNode->slot = sSlot;
-        newNode->arg16 = s16v;
-        newNode->chan = sChan;
+        newNode->slot = a15;
+        newNode->arg16 = a16;
+        newNode->chan = a17;
         newNode->flag18 = 1;
-        newNode->mode1A = s1A;
-        newNode->mode1B = s1B;
+        newNode->mode1A = a1A;
+        newNode->mode1B = a1B;
         newNode->flag1D = 0;
-        newNode->_21 = s21;
-        ((SceneNode*)currentDrawingItem)->state = 0;
+        newNode->_21 = a21;
+        currentDrawingItem->state = 0;
         node->step++;
         break;
+    }
+
     case 2:
-        if (((SceneNode*)currentDrawingItem)->state != 0) {
+        if (currentDrawingItem->state != 0) {
             node->flag1D = 0;
-            switch (((SceneNode*)currentDrawingItem)->state) {
+            switch (currentDrawingItem->state) {
             case 1:
                 lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
                 node->step = 0xB;
@@ -2140,6 +2188,13 @@ void fn_8003F2B8(void) {
                 node->step = 3;
                 break;
             case 7:
+                lbl_802D4AE0[node->chan] = 0;
+                node->step = 1;
+                break;
+            case 13:
+                lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
+                node->step = 0xB;
+                break;
             case 8:
                 lbl_802D4AE0[node->chan] = 0;
                 node->step = 1;
@@ -2148,19 +2203,17 @@ void fn_8003F2B8(void) {
                 cardCheck[0x44] = 1;
                 node->step = 5;
                 break;
-            case 13:
-                lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-                node->step = 0xB;
-                break;
             }
         }
         break;
+
     case 3:
         lbl_802D4AE0[node->chan] = 0;
         node->result1C = 0xA;
         node->step++;
         fn_8004A34C(cardCheck, node->slot, 2, 0, 0);
         break;
+
     case 4:
         switch (cardCheck[0x45]) {
         case 1:
@@ -2175,6 +2228,7 @@ void fn_8003F2B8(void) {
             break;
         }
         break;
+
     case 5:
         if (cardCheck[0x44] != 0) {
             lbl_802D4AE0[node->chan] = 0;
@@ -2184,6 +2238,7 @@ void fn_8003F2B8(void) {
             node->step++;
         }
         break;
+
     case 6:
         switch (cardCheck[0x45]) {
         case 1:
@@ -2197,18 +2252,21 @@ void fn_8003F2B8(void) {
             break;
         }
         break;
+
     case 7:
-        if ((u16)fn_8004157C() == 0) {
-            mcardCheckSpace(node->chan, node->flag18, (s16)lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[node->chan]);
+        if ((fn_8004157C() & 0xFFFF) == 0) {
+            mcardCheckSpace(node->chan, node->flag18, (s16)lbl_803CBC48, lbl_800E6910,
+                            lbl_802D4AE0[node->chan]);
             node->step++;
         }
         break;
+
     case 8:
-        if (((SceneNode*)currentDrawingItem)->state != 0) {
+        if (currentDrawingItem->state != 0) {
             switch (mcardState.status) {
             case 0:
             case 8:
-            case 0x10:
+            case 16:
                 node->step = 5;
                 break;
             case 5:
@@ -2219,18 +2277,19 @@ void fn_8003F2B8(void) {
                 fn_8004A34C(cardCheck, node->slot, 0xE, 0, 0);
                 node->step = 9;
                 break;
-            case 0x11:
+            case 17:
                 node->step = 0xD;
                 break;
             default:
-                lbl_802D4AE0[node->chan] = 0;
                 node->step = 1;
+                lbl_802D4AE0[node->chan] = 0;
                 break;
             }
         }
         break;
+
     case 9:
-        if (node->flag1D) {
+        if (node->flag1D != 0) {
             cardCheck[0x46] = 1;
             node->step = 5;
         } else {
@@ -2247,23 +2306,28 @@ void fn_8003F2B8(void) {
             }
         }
         break;
+
+    case 10:
+        break;
+
     case 11:
-        if (node->flag1D) {
+        if (node->flag1D != 0) {
             node->step = 5;
         } else {
             node->step++;
             fn_8004A34C(cardCheck, node->slot, 0xB, 0, 0);
         }
         break;
+
     case 12:
-        if (node->flag1D) {
+        if (node->flag1D != 0) {
             cardCheck[9] = 1;
-            if (((SceneNode*)currentDrawingItem)->state != 0) {
+            if (currentDrawingItem->state != 0) {
                 cardCheck[0x46] = 1;
                 cardCheck[9] = 0;
                 node->step = 5;
             }
-        } else if (node->flag1E) {
+        } else if (node->flag1E != 0) {
             switch (cardCheck[0x45]) {
             case 1:
             case 2:
@@ -2281,43 +2345,58 @@ void fn_8003F2B8(void) {
             node->step = 5;
         }
         break;
+
     case 13:
-        if ((u16)fn_8004157C() != 0) {
-            break;
-        }
         base = lbl_802D4B00;
-        lbl_80366158[0x20] = 0;
-        memset(base, 0, 0x10000 - 0x2AE4);
-        memset(lbl_802D4B00 + 0x10000 - 0x2AE4, 0xEE, 0x2AE4);
-        base[0x94] = audioFileDescriptors[0x397];
-        base[0x95] = audioFileDescriptors[0x398];
-        base[0x96] = lbl_80366158[0x1F];
-        memcpy(base + 0x97, superstarUnlocked, 0xF7);
-        memcpy(base + 0x190, lbl_803616CC, 0x454);
-        base[0x5E4] = g_d_GameSettings[0x12];
-        memcpy(base + 0x5E5, g_d_GameSettings + 0x14, 6);
-        memcpy(base + 0x5EB, g_d_GameSettings + 0x1A, 6);
-        *(u32*)(base + 0x5F4) = *(u32*)g_d_GameSettings;
-        *(u16*)(lbl_802D4B00 + 0x46) = 0x5B4;
-        for (i = 2; i >= 0; i--) {
-            *(u16*)(lbl_802D4B00 + i * 0x450C + 0x5FA) = 0x450C;
+        if ((fn_8004157C() & 0xFFFF) == 0) {
+            s32 i;
+            lbl_80366158[0x20] = 0;
+            memset(base, 0, 0xD51C);
+            memset(lbl_802D4B00 + 0xD51C, 0xEE, 0x2AE4);
+            base[0x94] = audioFileDescriptors[0x397];
+            base[0x95] = audioFileDescriptors[0x398];
+            base[0x96] = lbl_80366158[0x1F];
+            memcpy(base + 0x97, superstarUnlocked, 0xF7);
+            memcpy(base + 0x190, lbl_803616CC, 0x454);
+            base[0x5E4] = g_d_GameSettings[0x12];
+            memcpy(base + 0x5E5, g_d_GameSettings + 0x14, 6);
+            memcpy(base + 0x5EB, g_d_GameSettings + 0x1A, 6);
+            *(u32*)(base + 0x5F4) = *(u32*)g_d_GameSettings;
+            *(u16*)(lbl_802D4B00 + 0x46) = 0x5B4;
+            i = 2;
+            do {
+                *(u16*)(lbl_802D4B00 + i * 0x450C + 0x5FA) = 0x450C;
+            } while (i-- != 0);
+            {
+                u8 a15;
+                u8 a16;
+                u8 a17;
+                u8 a1A;
+                u8 a1B;
+                a1B = node->mode1B;
+                a1A = node->mode1A;
+                a17 = node->chan;
+                a16 = node->arg16;
+                a15 = node->slot;
+                newNode = (SceneNode*)insertGraphicDrawingFunction(fn_8003B5B0, 0x8000);
+                newNode->step = 0;
+                newNode->slot = a15;
+                newNode->arg16 = a16;
+                newNode->chan = a17;
+                newNode->flag18 = 1;
+                newNode->mode1A = a1A;
+                newNode->mode1B = a1B;
+                newNode->flag1D = 0;
+            }
+            currentDrawingItem->state = 0;
+            node->step++;
         }
-        newNode = (SceneNode*)insertGraphicDrawingFunction(fn_8003B5B0, 0x8000);
-        newNode->step = 0;
-        newNode->slot = node->slot;
-        newNode->arg16 = node->arg16;
-        newNode->chan = node->chan;
-        newNode->flag18 = 1;
-        newNode->mode1A = node->mode1A;
-        newNode->mode1B = node->mode1B;
-        newNode->flag1D = 0;
-        ((SceneNode*)currentDrawingItem)->state = 0;
-        node->step++;
         break;
+
     case 14:
-        if (((SceneNode*)currentDrawingItem)->state != 0) {
+        if (currentDrawingItem->state != 0) {
             node->flag1D = 0;
-            switch (((SceneNode*)currentDrawingItem)->state) {
+            switch (currentDrawingItem->state) {
             case 1:
                 node->step = 0x21;
                 node->result1C = 1;
@@ -2341,8 +2420,9 @@ void fn_8003F2B8(void) {
             lbl_80366158[0x20] = 1;
         }
         break;
+
     case 15:
-        if (node->flag1D) {
+        if (node->flag1D != 0) {
             cardCheck[0x46] = 1;
             node->step = 5;
         } else {
@@ -2358,47 +2438,38 @@ void fn_8003F2B8(void) {
             }
         }
         break;
+
     case 16:
-        if (node->flag1D) {
+        if (node->flag1D != 0) {
             node->step = 5;
         } else {
-            fn_8004A34C(cardCheck, node->slot, node->mode1A == 0 ? 0x10 : 0x22, 0, 0);
+            fn_8004A34C(cardCheck, node->slot, (u8)((node->mode1A == 0) ? 0x10 : 0x22), 0, 0);
             fn_800415A0(0xB4);
             node->step++;
         }
         break;
+
     case 17:
-        if ((u16)fn_8004157C() == 0) {
-            MCARD_SPAWN_CHECK_NODE(fn_80040C14);
+        if ((fn_8004157C() & 0xFFFF) == 0) {
+            newNode = (SceneNode*)insertGraphicDrawingFunction(fn_80040C14, 0x8000);
+            newNode->step = 0;
+            newNode->slot = node->slot;
+            newNode->arg16 = node->arg16;
+            newNode->chan = node->chan;
+            newNode->flag18 = node->flag18;
+            newNode->mode1A = node->mode1A;
+            newNode->flag1D = 0;
+            newNode->idx20 = node->idx20;
+            newNode->mode1B = node->mode1B;
+            currentDrawingItem->state = 0;
+            node->step++;
         }
         break;
+
     case 18:
-        switch (((SceneNode*)currentDrawingItem)->state) {
+        switch (currentDrawingItem->state) {
         case 1:
-            ok = 1;
-            for (i = 0; i < 3 && ok; i++) {
-                rec = lbl_802D4B00 + 0x5F8 + i * 0x450C;
-                v = lbl_802D4B00[0x8E + i];
-                if (v > 1) {
-                    ok = 0;
-                    break;
-                }
-                if ((s8)rec[0x160A] != 0 || rec[0x441F] != 0) {
-                    for (a = 0; a < 9; a++) {
-                        for (b = 0; b < 9; b++) {
-                            if (*(s16*)(rec + 0x40BC + a * 6) == *(s16*)(rec + 0x40BC + b * 6) && a != b) {
-                                ok = 0;
-                            }
-                        }
-                    }
-                    if (rec[0x4419] >= 4) {
-                        ok = 0;
-                    } else if (*(s16*)(rec + 0x43C0) < 0 || *(s16*)(rec + 0x43C0) > 1000) {
-                        ok = 0;
-                    }
-                }
-            }
-            if (!ok) {
+            if (!isSaveImageValid(lbl_802D4B00)) {
                 node->step = 0x14;
             } else {
                 fn_80041150(node->mode1B, 3);
@@ -2413,44 +2484,36 @@ void fn_8003F2B8(void) {
         case 5:
             fn_8004A34C(cardCheck, node->slot, 0x11, 0, 0);
             node->step = 0x20;
-            lbl_802D4AE0[node->chan] = 0;
-            fn_8004A34C(cardCheck, node->slot, 0x11, 0, 0);
-            node->step = 0x20;
-            node->flag1E = 0;
             break;
         case 9:
             lbl_802D4AE0[node->chan] = 0;
-            fn_8004A34C(cardCheck, node->slot, 0x11, 0, 0);
-            node->step = 0x20;
-            node->flag1E = 0;
-            break;
         case 8:
             fn_8004A34C(cardCheck, node->slot, 0x11, 0, 0);
             node->step = 0x20;
-            node->flag1E = 0;
-            break;
-        default:
-            node->flag1E = 0;
             break;
         }
+        node->flag1E = 0;
         break;
+
     case 19:
-        if (node->flag1D) {
-            if (((SceneNode*)currentDrawingItem)->state != 0) {
+        if (node->flag1D != 0) {
+            if (currentDrawingItem->state != 0) {
                 node->step = 1;
                 lbl_802D4AE0[node->chan] = 0;
             }
-        } else if (((SceneNode*)currentDrawingItem)->state != 0) {
-            node->step = 1;
-            lbl_802D4AE0[node->chan] = 0;
+        } else {
+            if (currentDrawingItem->state != 0) {
+                node->step = 1;
+                lbl_802D4AE0[node->chan] = 0;
+            }
         }
         break;
+
     case 20:
         fn_8004A34C(cardCheck, node->slot, 0x27, 0, 0);
         node->step = 0x15;
-        break;
     case 21:
-        if (node->flag1D) {
+        if (node->flag1D != 0) {
             cardCheck[0x46] = 1;
             node->step = 5;
         } else {
@@ -2466,9 +2529,10 @@ void fn_8003F2B8(void) {
             }
         }
         break;
+
     case 22:
         if (cardCheck[0x44] != 0) {
-            if (node->flag1D) {
+            if (node->flag1D != 0) {
                 node->step = 5;
             } else {
                 fn_8004A34C(cardCheck, node->slot, 0x28, 0, 0);
@@ -2476,8 +2540,9 @@ void fn_8003F2B8(void) {
             }
         }
         break;
+
     case 23:
-        if (node->flag1D) {
+        if (node->flag1D != 0) {
             cardCheck[0x46] = 1;
             node->step = 5;
         } else {
@@ -2490,25 +2555,29 @@ void fn_8003F2B8(void) {
             }
         }
         break;
+
     case 24:
-        if (node->flag1D) {
+        if (node->flag1D != 0) {
             node->step = 5;
         } else {
             mcardDelete(node->chan, node->flag18, lbl_802D4AE0[node->chan]);
             node->step = 0x19;
         }
         break;
+
     case 25:
-        if (((SceneNode*)currentDrawingItem)->state != 0 && cardCheck[0x44] != 0) {
+        if (currentDrawingItem->state != 0 && cardCheck[0x44] != 0) {
             node->step = 0xD;
         }
         break;
+
     case 26:
         fn_8004A34C(cardCheck, node->slot, 0x39, 0, 0);
         node->step = 0x1B;
         break;
+
     case 27:
-        if (node->flag1D) {
+        if (node->flag1D != 0) {
             cardCheck[0x46] = 1;
             node->step = 5;
         } else {
@@ -2526,40 +2595,45 @@ void fn_8003F2B8(void) {
             }
         }
         break;
+
     case 28:
-        if ((u16)fn_8004157C() != 0) {
-            break;
+        if ((fn_8004157C() & 0xFFFF) == 0) {
+            newNode = (SceneNode*)insertGraphicDrawingFunction(sceneDrawingLogic, 0x8000);
+            newNode->step = 0;
+            newNode->slot = 0;
+            newNode->arg16 = 0;
+            newNode->chan = 0;
+            newNode->flag18 = 0;
+            newNode->_19 = 1;
+            newNode->mode1A = 1;
+            newNode->mode1B = 7;
+            newNode->flag1D = 0;
+            newNode->idx20 = 3;
+            newNode->_21 = 5;
+            lbl_802D4AE0[0] = 0;
+            newNode->_1F = 2;
+            currentDrawingItem->state = 0;
+            node->step = 0x1D;
         }
-        newNode = (SceneNode*)insertGraphicDrawingFunction(sceneDrawingLogic, 0x8000);
-        newNode->step = 0;
-        newNode->slot = 0;
-        newNode->arg16 = 0;
-        newNode->chan = 0;
-        newNode->flag18 = 0;
-        newNode->_19 = 1;
-        newNode->mode1A = 1;
-        newNode->mode1B = 7;
-        newNode->flag1D = 0;
-        newNode->idx20 = 3;
-        newNode->_21 = 5;
-        lbl_802D4AE0[0] = 0;
-        newNode->_1F = 2;
-        ((SceneNode*)currentDrawingItem)->state = 0;
-        node->step = 0x1D;
         break;
+
     case 29:
-        if (((SceneNode*)currentDrawingItem)->state != 0) {
-            if (((SceneNode*)currentDrawingItem)->state == 1) {
+        if (currentDrawingItem->state != 0) {
+            switch (currentDrawingItem->state) {
+            case 1:
                 fn_8004A34C(cardCheck, node->slot, 0x3B, 0, 0);
                 node->step = 0x1E;
-            } else {
+                break;
+            default:
                 fn_8004A34C(cardCheck, node->slot, 0x3C, 0, 0);
                 node->step = 0x1F;
+                break;
             }
         }
         break;
+
     case 30:
-        if (node->flag1D) {
+        if (node->flag1D != 0) {
             cardCheck[0x46] = 1;
             node->step = 5;
         } else {
@@ -2572,8 +2646,9 @@ void fn_8003F2B8(void) {
             }
         }
         break;
+
     case 31:
-        if (node->flag1D) {
+        if (node->flag1D != 0) {
             cardCheck[0x46] = 1;
             node->step = 5;
         } else {
@@ -2585,8 +2660,9 @@ void fn_8003F2B8(void) {
             }
         }
         break;
+
     case 32:
-        if (node->flag1D) {
+        if (node->flag1D != 0) {
             cardCheck[0x46] = 1;
             node->step = 5;
         } else {
@@ -2602,11 +2678,13 @@ void fn_8003F2B8(void) {
             }
         }
         break;
+
     case 33:
         fn_8004A328(cardCheck);
         mcardStopProbe();
         node->step++;
         break;
+
     case 34:
         if (cardCheck[0x49] != 0) {
             cardCheck[0x48] = 1;

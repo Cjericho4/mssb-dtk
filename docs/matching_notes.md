@@ -6512,6 +6512,39 @@ batches its loads; the target reloading after each store means the parameter was
 allocateGraphicsSlot (85% -> 100%) and addGraphicsElementToScene (94.6% -> 100%) only matched once
 `const UIRecordDescriptor*` became `UIRecordDescriptor*`.
 
+## REL `.rodata` sweep: function order and `SQRT2_LINKAGE` (2026-12-05)
+
+- **Check every REL unit for ascending function order, not just new ones.** A scan of
+  definition order against report.json addresses found game units still written low-to-high
+  (sta_c1, sta_c3, sta_c4, sta_c6, collision_primitives, play_result_tracking). Reversing them
+  (highest address first, `static inline` helpers and data kept above all functions) took `.rodata`
+  to 100 in sta_c4, sta_c6, collision_primitives and play_result_tracking (sta_c1 99.07, sta_c3
+  92.72). game data 90.11 -> 90.39.
+- **It moves data, not code.** No function score changed (one 93.29 -> 93.25 wobble in sta_c6
+  fn_3_E7B20). This objdiff scores a literal relocation as matched when the literal's value is
+  right, whatever its pool offset. So `match_families` windows and `match_survey relocs` rows that
+  differ only in `lbl_3_rodata_*` vs `@N` names are not why a function is below 100%. Look past
+  them for the real difference.
+- **A 100% function can still load the wrong constant.** sta_c1 fn_3_C823C scored 100% while
+  storing `0.002f` where the target has `-0.002f`. Only the `.rodata` diff showed it. Once a pool
+  lines up, read `match_pool`'s `~` (differ in place) rows as possible value bugs.
+- **A double literal with float precision means a float literal in a double context.** sta_c4
+  fn_3_F934C pools `9.9999999747524271e-07`, which is `(double)1e-6f`. Writing
+  `fabs(...) <= 1e-6f` instead of `1e-6` fixed the pool entry with identical code.
+- **Families that share a window are not always one fix.** `match_families` family 1 (the
+  inlined `dolsqrtf2` NaN path, f4/f5) covers rotate2DByAngle, wallJumpInitialization,
+  setFielderCatchStrategy_calcFramesToGetToDropSpot and running_updatePosition. In the fielder
+  functions the window is only a side effect of different upstream mismatches. rotate2DByAngle
+  stayed at 99.21 after declaration order, `mag` reuse, a block-scoped `v`, direct `COSF`/`SINF`,
+  and three alternate sqrt bodies (no `xd`, assign to `x`, a `y` local). `v * s` only lines up the
+  printed operands (99.30), not the colouring.
+- Left over: sta_c1 fn_3_C1C18 pools 512 before 100 (target), so `scale` is probably not a
+  separate statement. Folding it in fixed the order but dropped the function 93.72 -> 93.14.
+  sta_c3 still needs a file-scope `vec3f_zero` (the symbol is local in symbols.txt and is used by
+  controlYoshiParkPlants), an unreferenced const Vec {0, 3.6, -2} at the head of `.rodata`, a
+  2-Vec local initialiser in fn_3_E2324 ({0,0,0},{0,-1,0} pooled as one 6xf32), and `1.4`, which
+  MWCC pools one ulp low (1.3999999999999999 vs the target's 1.4000000000000001).
+
 ## A named float constant written as `extern f32` can alias stores; a literal cannot (2026-12-08)
 
 First seen: `Unknown/particle_effects.c`, fn_8003403C (60.3% -> 100%). The target names its pooled `.sdata2`

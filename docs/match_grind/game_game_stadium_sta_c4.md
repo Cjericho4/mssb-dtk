@@ -123,3 +123,10 @@ ours folds it into a stwu). Kept: the two-argument form is what every call site 
 Moved .data 0x1BA88-0x1C0A8 into the unit (GardenBlockTable, GardenCameraSlot) and took fn_3_FBCD0 (.text end -> 0xFBD58): fn_3_FBCD0 100%, .data 99.87% (only the 4-byte section alignment tail). Chained _34 alloc: loadPeachGarden 97.92 -> 98.14.
 
 Matched 20/27; .text 98.80%.
+
+## .rodata pass (2026-12-05)
+
+Added `#define SQRT2_LINKAGE static` (drops the `_half`/`_three` statics) and reversed the
+function definitions to descending address order (`-inline deferred` emits in reverse source order).
+fn_3_F934C: `<= 1e-6` -> `<= 1e-6f` (the target pools `(double)1e-6f`). .rodata 100%; function
+scores unchanged (21/27).
