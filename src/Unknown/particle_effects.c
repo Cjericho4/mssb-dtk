@@ -2832,9 +2832,9 @@ void fn_8002F258(Vec* pos, s32 id, u8* cfg) {
 
 void fn_8002F5F4(Vec* start, Vec* dir, u8* hdr) {
     ParticleGroup* g;
+    s32* col;
     u8* node;
     u8* next;
-    s32* col;
     s32* c = (s32*)hdr;
     Vec p;
     f32 first;

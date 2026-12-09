@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 54: unit 98.75% fuzzy (report); 38 of 69 functions at 100%. fn_8002F5F4 100% (pool labels only); fn_8002ECA0 and fn_8002E3DC marked exhausted.
 After check-in 53: unit 98.75% fuzzy (report). New static inline drawQuadVerts(node, quad) for the GX_QUADS vertex loop, used in fn_8002F9FC, fn_8002E3DC, fn_8002E828, fn_80031034 and fn_800328E0 (all gain); fn_8002D82C stack order fixed. fn_8002F9FC, fn_80026998 and fn_8002D82C marked exhausted; fn_8002E3DC and fn_8002E828 reopened (pending) because the helper moved them.
 After check-in 52: unit 98.72% fuzzy (report); 37 of 69 functions at 100%. fn_80030720, fn_8002FDB8, fn_80032284 and fn_800330CC 100% in the report (objdiff shows only pool-label relocations, `lbl_*` vs `@NNN`); fn_800317C4 and fn_8002E3DC marked exhausted.
 After check-in 51: unit 98.70% (unchanged; no source change). fn_80030D88, fn_80029CC8 and fn_8002E828 marked exhausted.
@@ -55,7 +56,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80031034 | pending | 16.8% | 98.3% | 1936 | 1936 |
 | fn_80027968 | pending | 22.0% | 94.2% | 3012 | 3052 |
 | fn_8002C56C | pending | 22.3% | 99.98% | 2148 | 2148 |
-| fn_8002F5F4 | pending | 21.0% | 99.6% | 1032 | 1032 |
+| fn_8002F5F4 | matched | 21.0% | 100% | 1032 | 1032 |
 | fn_8002BC84 | pending | 23.9% | 100% | 1612 | 1612 |
 | fn_800328E0 | exhausted | 24.3% | 92.4% | 2028 | 2036 |
 | fn_80026E58 | pending | 25.2% | 100% | 1192 | 1192 |
@@ -71,13 +72,13 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80029CC8 | exhausted | 42.9% | 98.8% | 1284 | 1284 |
 | fn_8002A85C | pending | 48.4% | 98.8% | 1036 | 1036 |
 | fn_800332B8 | exhausted | 49.1% | 98.4% | 772 | 772 |
-| fn_8002ECA0 | pending | 49.4% | 99.8% | 1292 | 1292 |
+| fn_8002ECA0 | exhausted | 49.4% | 99.8% | 1292 | 1292 |
 | fn_8002B7F8 | pending | 48.8% | 99.6% | 1164 | 1160 |
 | fn_800324EC | exhausted | 51.9% | 87.1% | 1012 | 960 |
 | fn_80033794 | matched | 56.8% | 100% | 56 | 56 |
 | fn_80033CC8 | matched | 57.2% | 100% | 668 | 668 |
 | pitchingMachinePitching | matched | 54.2% | 100% | 204 | 204 |
-| fn_8002E3DC | pending | 59.0% | 99.4% | 1100 | 1100 |
+| fn_8002E3DC | exhausted | 59.0% | 99.4% | 1100 | 1100 |
 | fn_8003403C | pending | 60.3% | 100% | 184 | 184 |
 | fn_8003414C | exhausted | 60.8% | 97.0% | 212 | 212 |
 | fn_80027674 | matched | 60.8% | 100% | 676 | 676 |
@@ -913,6 +914,21 @@ fn_8002D82C
   baseline: 99.62 report (tlutObj and eye swapped on the stack; colour-step loop registers)
   [53] `Vec eye` declared before `GXTlutObj tlutObj` (also eye first, tlutObj last, or ident/eye/tex/tlut) -> 99.65 objdiff (KEPT; stack now matches); tlut/eye/ident/tex 99.61.
   [53] colour loop (target i r4, node r5, byte pointer r6; ours r6/r4/r5): clamp as a stepColorChannel(node, i) inline: same; with a literal 3 for the trailing call 99.23; `s32 i` first or last: same; float steps as `((f32*)(node + 0x1C))[i]` indexing with `+=` 95.82; match_sweep (53 variants): nothing -> exhausted.
+
+### Check-in 54: fn_8002F5F4, fn_8002ECA0, fn_8002E3DC
+
+fn_8002F5F4
+  baseline: 99.67 report / 99.61 objdiff (node/col registers swapped, r29/r30)
+  [54] `s32* col` declared before `u8* node; u8* next;` -> 99.94 objdiff, only the lbl_803CC614 vs @2051 pool relocation left -> 100 report (matched). Also measured: col after `c` 99.32; node declared last 99.28; next before node: same; `node = g->nodes` before `col = c`: same; `col = c` before the texture store: same; `col = (s32*)hdr` 85.65.
+  readability pass: done (colour/alpha 0xFF and the 0x4F uv flag left as values: no enum governs them).
+
+fn_8002ECA0
+  baseline: 99.60 objdiff (alive r25 vs target r28, link r28 vs target r25)
+  [54] drawQuadVerts does not apply (8 vertices, primitive chosen at run time). Else branch `alive++` before `link = node`: same; the life test inverted (`!= 0` branch first, either order) 97.76; alive declared first 98.67; alive or link assigned after the declarations: same; `continue` after the removal with a duplicated `node = *link` 98.68; `while ((node = *link) != NULL)`: same -> exhausted (sweep already ran 55 variants in check-in 29).
+
+fn_8002E3DC
+  baseline: 99.29 objdiff after drawQuadVerts (target alive r22, transform pointer r20, k/idx/tex r25; ours alive r24, pointer r22 shared with idx/tex, k r20)
+  [54] texture setup as a static inline loadNodeTexture(base, idx) with its own texObj/tlutObj/tex, or taking texObj/tlutObj pointers -> 97.98 (same helper in fn_8002F9FC 99.73 -> 99.23; fn_8002E828 unchanged) -> exhausted, together with the check-in 52 and 53 logs.
 
 ## Open questions
 
