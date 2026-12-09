@@ -808,5 +808,14 @@
   "from": 32.272,
   "to": 34.029,
   "desc": "L2: `base2` initialiser -> assignment after the declarations"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+imm+stack",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E33AC",
+  "from": 98.173,
+  "to": 98.239,
+  "desc": "swap declarations `s32 i;` / `s32 j;`"
  }
 ]

@@ -310,7 +310,6 @@ void fn_800E0488(void) {
         recip[i] = 0x1000 / i;
     }
 }
-#pragma dont_inline reset
 
 // Initialises plane `index` for a stream of the given sampling factors.
 void fn_800E07E8(HVQM4Seq* seq, s32 index, u8 hSampling, u8 vSampling) {
@@ -378,7 +377,6 @@ s16 fn_800E0904(HVQM4Tree* tree, HVQM4Reader* reader) {
 }
 
 // Decodes one symbol from the reader's Huffman tree.
-#pragma dont_inline on
 s16 fn_800E0CC8(HVQM4Reader* reader) {
     HVQM4Tree* tree = reader->tree;
     s16 node = (s16)tree->root;
@@ -1092,20 +1090,19 @@ void fn_800E2C18(u8* dst, s32 dstStride, u8* src, s32 srcStride, s32 xFrac, s32 
 
 // Motion-compensates the blocks of one macroblock position (x, y) in all three planes.
 void fn_800E32E8(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
-    s32 xFrac = x & 1;
-    s32 yFrac = y & 1;
     s32 i;
 
     for (i = 0; i < 3; i++) {
         HVQM4Plane* plane = &w->plane[i];
         s32* offset = &plane->_18;
-        u8* src = cursor->ref + (x >> (plane->hShift + 1)) + (y >> (plane->vShift + 1)) * plane->width;
+        u8* src = cursor->ref + ((x >> (plane->hShift + 1)) + (y >> (plane->vShift + 1)) * plane->width);
         u8 scale = plane->scale;
         s32 j;
 
         for (j = 0; j < scale; j++) {
-            fn_800E2C18(cursor->dstBuf + *offset, plane->width, src + *offset, plane->width, xFrac, yFrac);
-            offset++;
+            s32 off = *offset++;
+
+            fn_800E2C18(cursor->dstBuf + off, plane->width, src + off, plane->width, x & 1, y & 1);
         }
         cursor++;
     }
@@ -1115,16 +1112,17 @@ void fn_800E32E8(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
 // otherwise the tags come from run-length coded Huffman streams (luma, then packed chroma).
 void fn_800E33AC(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 mode, s32 flag) {
     u8 tag = (flag << 5) | (mode << 4);
-    s32 i;
     s32 j;
+    s32 i;
 
     if (mode == 1) {
         for (i = 0; i < 3; i++) {
             HVQM4Plane* plane = &w->plane[i];
             u8* data = cursor[i].data;
             u16* index = &plane->_10;
+            s32 scale = plane->scale;
 
-            for (j = 0; j < plane->scale; j++) {
+            for (j = 0; j < scale; j++) {
                 data[*index++ * 2 + 1] = tag;
             }
         }
@@ -1134,8 +1132,9 @@ void fn_800E33AC(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 mode, s32 flag) {
         u8* data = cursor[0].data;
         u16* index = &w->plane[0]._10;
         s16 v;
+        s32 scale = w->plane[0].scale;
 
-        for (j = 0; j < w->plane[0].scale; j++) {
+        for (j = 0; j < scale; j++) {
             s32 idx = *index++;
 
             if (cursor[0].run == 0) {
@@ -1152,13 +1151,15 @@ void fn_800E33AC(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 mode, s32 flag) {
             }
         }
         {
+            HVQM4Plane* plane1 = &w->plane[1];
             HVQM4Reader* valueReader2 = &w->reader[10];
             HVQM4Reader* runReader2 = &w->reader[12];
             u8* dataU = cursor[1].data;
             u8* dataV = cursor[2].data;
-            u16* index2 = &w->plane[1]._10;
+            u16* index2 = &plane1->_10;
+            s32 scale2 = plane1->scale;
 
-            for (j = 0; j < w->plane[1].scale; j++) {
+            for (j = 0; j < scale2; j++) {
                 s32 idx = *index2++;
 
                 if (cursor[1].run == 0) {
@@ -1332,19 +1333,42 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, s32 base
     }
 }
 
+// Copies a raw 4x4 block from the byte stream.
+static inline void copyRaw(u8* dst, s32 stride, u8** stream) {
+    u8* row;
+
+    dst[0] = *(*stream)++;
+    dst[1] = *(*stream)++;
+    dst[2] = *(*stream)++;
+    dst[3] = *(*stream)++;
+    row = dst + stride;
+    row[0] = *(*stream)++;
+    row[1] = *(*stream)++;
+    row[2] = *(*stream)++;
+    row[3] = *(*stream)++;
+    row += stride;
+    row[0] = *(*stream)++;
+    row[1] = *(*stream)++;
+    row[2] = *(*stream)++;
+    row[3] = *(*stream)++;
+    row += stride;
+    row[0] = *(*stream)++;
+    row[1] = *(*stream)++;
+    row[2] = *(*stream)++;
+    row[3] = *(*stream)++;
+}
+
 // Predicted-picture block decode: for each block of the macroblock at (x, y) either copy raw
 // bytes (mode 6), motion-compensate (mode 0) or run the full residual path (fn_800E3860).
 void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
-    s32 xFrac = x & 1;
-    s32 yFrac = y & 1;
-    u8* lumaBase = cursor[0].ref + (x >> 1) + ((y >> 1) - 0x10) * w->plane[0].width - 0x20;
+    u8* lumaBase = cursor[0].ref + (x >> 1) + (((y >> 1) - 0x10) * w->plane[0].width - 0x20);
     s32 i;
 
     for (i = 0; i < 3; i++) {
         HVQM4Plane* plane = &w->plane[i];
         u16* index = &plane->_10;
         s32* offset = &plane->_18;
-        u8* src = cursor->ref + (x >> (plane->hShift + 1)) + (y >> (plane->vShift + 1)) * plane->width;
+        u8* src = cursor->ref + ((x >> (plane->hShift + 1)) + (y >> (plane->vShift + 1)) * plane->width);
         u8 scale = plane->scale;
         u8** stream = &w->stream[i].ptr;
         s32 j;
@@ -1356,31 +1380,11 @@ void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
             u8 mode = cursor->data[idx * 2 + 1] & 0xF;
 
             if (mode == 6) {
-                u8* row;
-
-                dst[0] = *(*stream)++;
-                dst[1] = *(*stream)++;
-                dst[2] = *(*stream)++;
-                dst[3] = *(*stream)++;
-                row = dst + plane->width;
-                row[0] = *(*stream)++;
-                row[1] = *(*stream)++;
-                row[2] = *(*stream)++;
-                row[3] = *(*stream)++;
-                row += plane->width;
-                row[0] = *(*stream)++;
-                row[1] = *(*stream)++;
-                row[2] = *(*stream)++;
-                row[3] = *(*stream)++;
-                row += plane->width;
-                row[0] = *(*stream)++;
-                row[1] = *(*stream)++;
-                row[2] = *(*stream)++;
-                row[3] = *(*stream)++;
+                copyRaw(dst, plane->width, stream);
             } else if (mode == 0) {
-                fn_800E2C18(dst, plane->width, src + off, plane->width, xFrac, yFrac);
+                fn_800E2C18(dst, plane->width, src + off, plane->width, x & 1, y & 1);
             } else {
-                fn_800E3860(w, dst, src + off, plane->width, mode, (s32)lumaBase, w->plane[0].width, i, xFrac, yFrac);
+                fn_800E3860(w, dst, src + off, plane->width, mode, (s32)lumaBase, w->plane[0].width, i, x & 1, y & 1);
             }
         }
         cursor++;

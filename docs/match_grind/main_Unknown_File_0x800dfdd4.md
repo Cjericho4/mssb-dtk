@@ -1,8 +1,15 @@
 # main/Unknown/File_0x800dfdd4
 
-Status: in progress (Opus pass, session 2: 64.04% -> 88.81%, 12 functions matched; session 3: -> 92.13%)
+Status: in progress (Opus pass, session 2: 64.04% -> 88.81%, 12 functions matched; session 3: -> 93.78%)
 
 Unit: 0% -> 64.04%.  .data (IMA tables), .rodata (mode transition table) and .sbss are 100%.
+
+Inlining (S3): the unit is now built with `extra_cflags=["-inline noauto"]` instead of the old
+`#pragma dont_inline on` in front of fn_800E0CC8 (and a stray `#pragma dont_inline reset`). Both stop the compiler
+auto-inlining fn_800E0CC8 into its callers, and every function scored identically after the swap. The difference:
+the pragma stayed on to the end of the file, so no `static inline` after fn_800E0CC8 was ever inlined. The S1/S2
+note "GC/1.2.5 does not inline static inline here" was caused by that pragma, not by the compiler. With
+noauto, `static inline` helpers work, and fn_800E3E3C's raw copy is one now (copyRaw).
 
 Compiler: this unit is built with `mw_version="GC/1.2.5n"` (configure.py), like File_0x800a1a70 -- the small-frame prologue
 (`mflr; stw r0,4(r1); stwu r1,-N(r1)`) identifies the old compiler. Switching to it took the unit from ~49% to ~64%.
@@ -34,10 +41,10 @@ are proposals from that shape and the movie.c call pattern -- not verified again
 | fn_800E2AB0 | 220 / 220 | 75.05 | 81.24 | pending | one whole plane of blocks |
 | fn_800E2B8C | 140 / 140 | 94.29 | 100.0 | matched | sets up the three plane cursors |
 | fn_800E2C18 | 1744 / 1744 | 45.54 | 94.28 | pending | half-pel 4x4 motion compensation |
-| fn_800E32E8 | 196 / 196 | 58.18 | 70.8 | pending | motion-compensates a macroblock in all planes |
-| fn_800E33AC | 1204 / 1204 | 66.89 | 72.5 | pending | reads the per-block mode tags |
+| fn_800E32E8 | 196 / 196 | 58.18 | 92.35 (S3) | pending | motion-compensates a macroblock in all planes |
+| fn_800E33AC | 1204 / 1204 | 66.89 | 98.24 (S3) | pending | reads the per-block mode tags |
 | fn_800E3860 | 1500 / 1500 | 45.13 | 92.88 | pending | predicted luma block with DC + contrast corrections |
-| fn_800E3E3C | 680 / 680 | 55.54 | 81.03 | pending | predicted-picture block decode |
+| fn_800E3E3C | 680 / 680 | 55.54 | 92.18 (S3) | pending | predicted-picture block decode |
 | fn_800E40E4 | 344 / 344 | 79.48 | 97.38 | pending | intra block reconstruction per plane |
 | fn_800E423C | 1176 / 1176 | 24.94 | 97.03 (S3) | pending | picture tag / DC decode loop |
 | fn_800E46D4 | 1012 / 1012 | 81.51 | 83.74 | pending | predicted picture loop (motion vectors) |
@@ -146,6 +153,8 @@ fn_800E156C (second visit; objdiff diff 26.95%, report 29.18%)
   [4] tbl declared first -> 120 instructions
   [5] match_sweep 2 rounds -> 34.03 with `s32 ul` -> u32 (rejected: changes the >> 3 to a logical shift on negative
       sums, i.e. behaviour) plus base2 de-initialised; the decl swaps it found are <1.5 points each.
+      DO NOT APPLY the fn_800E156C `type` entry in docs/match_grind/sweep_wins.json (`s32 ul` -> u32): it is recorded
+      there as a score win, but it changes behaviour.
   exhausted: no form found that keeps the table pointer out of r0.
 
 fn_800E10B4
@@ -160,6 +169,41 @@ fn_800E10B4
   [5] `val = pred + delta` temporaries (s32 / u8, chained), `(u8)*dst` reload, for loop for n, do/while k: <=0.06
   Left: frame 96 vs 88 (target has 8 more bytes), callee-saved numbering (target: k = r15, w = r21), one extra
       `mr` for prev in ours.
+
+fn_800E32E8
+  baseline: 70.80%
+  [1] `s32 off = *offset++;` then the call (the target loads and steps offset before the call) -> 82.86 (kept)
+  [2] `x & 1` / `y & 1` written at the call instead of xFrac / yFrac locals (the compiler still hoists them) -> 92.24 (kept)
+  [3] src as `ref + ((x >> ..) + (y >> ..) * width)` -> 92.35 (kept); ref + y*w + x orders, dx / dy locals: 64-79
+  [4] yFrac declared first, cursor[i] / `c = &cursor[i]` instead of cursor++: <= +0.1 or worse; sweep: nothing new
+  Left: callee-saved numbering (target: cursor r31, plane r30, x / y r22 / r23; ours cursor r22).
+
+fn_800E33AC
+  baseline: 72.50%
+  [1] plane->scale loaded into a local for each loop (the stores through data may alias it, so the target's
+      single load and the 8x unrolled ctr loop in the mode-1 path need the local) -> 97.20 (kept)
+  [2] second half: `HVQM4Plane* plane1 = &w->plane[1]` and index2 / scale2 through it -> 98.17 (kept)
+  [3] sweep: `s32 j;` declared before `s32 i;` -> 98.24 (kept)
+  [4] HUFF_DECODE as a static inline function (needs inlining enabled, see above): 97.30, but the frame becomes
+      0x50 like the target (ours 0x40). A nested inline getBit gives 98.27 with a 0x38 frame; ternary node step
+      98.30. Not kept (with the macro the frame is wrong; with the inline one register too many). Lead: the original
+      probably did use an inline Huffman decoder; find the body shape that gives the 0x50 frame without r28.
+  Left: frame 0x40 vs 0x50, volatile register numbering in both paths.
+
+fn_800E3E3C
+  baseline: 81.03%
+  [1] same src form and `x & 1` / `y & 1` as fn_800E32E8; lumaBase as `ref + (x >> 1) + ((..) * width - 0x20)`
+      -> 84.29 (kept). lumaBase as s32, assigned after the declarations, through cursor->ref: no change.
+  [2] mode-6 raw copy as `static inline void copyRaw(u8* dst, s32 stride, u8** stream)` -> 92.18 (kept).
+      Using the same helper in fn_800E2580 lowers it (98.36 -> 97.64; its copy computes the second row pointer
+      first), so fn_800E2580 keeps its own copy.
+  Left: frame 0x70 vs ours 0x68 (another inline in the original?), callee-saved numbering (target w r31,
+      cursor r29, plane r28; ours w r23).
+
+Leads for other functions now that static inline works: the target frames are larger than ours in fn_800E423C
+(+0x40), fn_800E10B4 (+8), fn_800E33AC (+0x10) and fn_800E3E3C (+8). That is consistent with inlined helpers in
+the original (an inline function's locals keep their own stack slots), e.g. the "sum escape-coded values" loop
+shared by fn_800E10B4 / fn_800E423C, the tag-run reads in fn_800E423C, and the Huffman decode.
 
 ## Open questions
 - Split proposal (not applied): add `.bss start:0x80328DA0 end:0x803297E0` to Unknown/File_0x800dfdd4.c (lbl_80328DA0
