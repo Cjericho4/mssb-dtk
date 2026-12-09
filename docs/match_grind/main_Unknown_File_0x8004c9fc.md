@@ -17,9 +17,9 @@ Flags: -cpp_exceptions on (configure.py), -inline auto (not deferred); functions
 | fn_8004DB90 | pending | 99.57 (O4) |
 | fn_8004E2EC | pending | 97.72 (O4) |
 | fn_8004F964 | pending | 97.59 (O4) |
-| fn_80051D00 | pending | 93.79 |
-| charGrid_moveCursor | pending | 90.20 |
-| captainSelect_processCursorMovement_getCharID | pending | 88.26 |
+| fn_80051D00 | pending | 95.75 (O4) |
+| charGrid_moveCursor | pending | 91.16 (O4) |
+| captainSelect_processCursorMovement_getCharID | pending | 88.61 (O4) |
 
 ## Findings
 - Scene tasks (fn_8004CCC0 text popup; fn_8004DB90/E2EC challenge-captain 6 slots; fn_8004F10C/F964 captain 12 slots;
@@ -250,3 +250,36 @@ fn_8004F964
   [3] sweep: nothing (item first 96.89, while/do-while same).
   Left: the target walks a pointer over charSelectStruct for slotTeam[i] (lbz 40(rX), rX += 1) and keeps eight
       saved registers; it also loads currentDrawingItem straight into its saved register (as in fn_8004E2EC).
+
+### [O4] check-in 4 (fn_80051D00, charGrid_moveCursor, captainSelect_processCursorMovement_getCharID)
+
+Scores in brackets are match_variants.py's, which reads a little differently from the report for these functions;
+the report numbers are in the table.
+
+| function | before | after | size ours/target |
+|---|---|---|---|
+| fn_80051D00 | 93.79 | 95.75 | 1160/1160 |
+| charGrid_moveCursor | 90.20 | 91.16 | 2064/2072 (was 2096/2072) |
+| captainSelect_processCursorMovement_getCharID | 88.26 | 88.61 | 2104/2136 |
+
+fn_80051D00
+  [1] CSS_SCENE_RECORD_AT(N, i) per record group (47 / 3 / 83 / 119 / 43): each +0.02-0.09 alone, no drop; all
+      [93.63]. icons / anchors walked as pointers [93.80-93.82]; both together (`anchors++, icons++, i++`) [94.08] (kept).
+  [2] the second loop's `CHAR_SELECT_BYTE(0x74 + i)` as `charSelectStruct.unk4C[0x28 + i]` [95.68] (kept): the target
+      then keeps the second charSelectStruct base the old notes mention. Also member forms for 0x8F / 0x8E /
+      0x74 + slotTeam / 0x7C / 0x92: no change; `CSS_S8(0x4C + i)` for the unk4C test [94.39 alone, lower combined].
+  [3] the 119 / 83 sites back to CSS_CAPTAIN_RECORD [95.61-95.64]; AT(i, 119) [93.46].
+  Left: the target hoists graphicsRelatedArray into r30 for the two record-119 writes before the slotTeam test
+      (ten saved registers against our nine).
+charGrid_moveCursor
+  [1] nav searches walk the row pointer (`for (k...; navRow++, k++)`, `*navRow`) in both nav cases [90.29] (kept;
+      only the second case [90.91] and only the first [90.12] would be inconsistent, not kept).
+  [2] the first loop walks characterIconsOnCSS (`icons`, `i++, icons++`) [90.88] (kept; `icons++, i++` [90.51]). The
+      function is now 8 bytes short instead of 24 bytes long.
+  [3] unk4C test as `(s8)charSelectStruct.unk4C[i]` [90.08]; slotTeam test through CSS_S8 / (s8)CSS_U8: same.
+  Left: ours keeps two copies of the charSelectStruct walk in the first loop (one for unk4C[i], one for
+      slotTeam[i]); the target keeps one.
+captainSelect_processCursorMovement_getCharID
+  [1] nav searches walk the row pointer as in charGrid_moveCursor [88.06]; the port timer through CSS_S8 at both
+      tests [88.06]; together [88.32] (kept). Only the == -1 test: no change.
+  Left: 32 bytes short; the slot search's sixth unrolled check (see [O2]).

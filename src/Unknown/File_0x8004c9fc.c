@@ -1091,7 +1091,7 @@ int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHel
         }
     }
 
-    if ((s8)CHAR_SELECT_BYTE(0x7F + captainIdx) >= 0) {
+    if (CSS_S8(0x7F + captainIdx) >= 0) {
         CHAR_SELECT_BYTE(0x7F + captainIdx)--;
         if (CHAR_SELECT_BYTE(0x7F + captainIdx) & 1) {
             rnd = rand() % freeSlots;
@@ -1105,7 +1105,7 @@ int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHel
                 }
             }
         }
-    } else if ((newInput & 0x20) && (s8)CHAR_SELECT_BYTE(0x7F + captainIdx) == -1) {
+    } else if ((newInput & 0x20) && CSS_S8(0x7F + captainIdx) == -1) {
         CHAR_SELECT_BYTE(0x7F + captainIdx) = 0x1E;
     } else if (processedInput & 2) {
         cur = charSelectStruct.cursorPos[captainIdx];
@@ -1147,13 +1147,13 @@ int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHel
         cur = charSelectStruct.cursorPos[captainIdx];
         other = ((cur / 6 + 1) % 2) * 6;
         row = CSS_CAPTAIN_NAV_TABLE + (cur % 6) * 6;
-        for (k = 0; k < 12; k++) {
-            if (slotClaim[other + row[k]] < 0) {
+        for (k = 0; k < 12; row++, k++) {
+            if (slotClaim[other + *row] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[captainIdx] = other + row[k];
+            charSelectStruct.cursorPos[captainIdx] = other + *row;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     } else if (processedInput & 8) {
@@ -1164,13 +1164,13 @@ int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHel
         }
         other *= 6;
         row = CSS_CAPTAIN_NAV_TABLE + (cur % 6) * 6;
-        for (k = 0; k < 12; k++) {
-            if (slotClaim[other + row[k]] < 0) {
+        for (k = 0; k < 12; row++, k++) {
+            if (slotClaim[other + *row] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[captainIdx] = other + row[k];
+            charSelectStruct.cursorPos[captainIdx] = other + *row;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
@@ -1745,11 +1745,13 @@ s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) 
     s32 pick;
     u8 *navRow;
     u8 *charRow;
+    u8 *icons;
 
     CSS_U8(0x78 + port) = 3;
 
     unclaimed = CHAR_SELECT_GRID_SLOTS;
-    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
+    icons = characterIconsOnCSS;
+    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++, icons++) {
         slotState[i] = -1;
         if ((s8)CSS_U8(0x4C + i) != 0 && CSS_S8(0x7F + port) >= 0) {
             slotState[i] = 0;
@@ -1757,7 +1759,7 @@ s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) 
         } else if (charSelectStruct.slotTeam[i] >= 0 && CSS_S8(0x7F + port) >= 0) {
             slotState[i] = 0;
             unclaimed--;
-        } else if (characterIconsOnCSS[i] == 0xFF) {
+        } else if (*icons == 0xFF) {
             slotState[i] = 5;
             unclaimed--;
         } else if (mode != 1) {
@@ -1821,13 +1823,13 @@ s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) 
         cur = charSelectStruct.cursorPos[port];
         base = ((cur / 12 + 1) % 3) * 12;
         navRow = lbl_800FDEB8 + (cur % 12) * 12;
-        for (k = 0; k < 12; k++) {
-            if (slotState[base + navRow[k]] < 0) {
+        for (k = 0; k < 12; navRow++, k++) {
+            if (slotState[base + *navRow] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[port] = base + navRow[k];
+            charSelectStruct.cursorPos[port] = base + *navRow;
             CSS_CURSOR_SFX();
         }
     } else if (flags3 & 8) {
@@ -1838,13 +1840,13 @@ s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) 
         }
         base *= 12;
         navRow = lbl_800FDEB8 + (cur % 12) * 12;
-        for (k = 0; k < 12; k++) {
-            if (slotState[base + navRow[k]] < 0) {
+        for (k = 0; k < 12; navRow++, k++) {
+            if (slotState[base + *navRow] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[port] = base + navRow[k];
+            charSelectStruct.cursorPos[port] = base + *navRow;
             CSS_CURSOR_SFX();
         }
     }
@@ -2164,23 +2166,23 @@ void fn_80051D00(void) {
 
     icons = data + 0x1424;
     anchors = data + 0x1400;
-    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
-        if (icons[i] == 0xFF) {
-            CSS_CAPTAIN_RECORD(47 + i)->flags &= ~UI_FLAG_VISIBLE;
-            CSS_CAPTAIN_RECORD(3 + i)->flags &= ~UI_FLAG_VISIBLE;
+    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; anchors++, icons++, i++) {
+        if (*icons == 0xFF) {
+            CSS_SCENE_RECORD_AT(47, i)->flags &= ~UI_FLAG_VISIBLE;
+            CSS_SCENE_RECORD_AT(3, i)->flags &= ~UI_FLAG_VISIBLE;
             continue;
         }
-        icon = icons[i];
+        icon = *icons;
         if ((s8)charSelectStruct.unk4C[i] != 0) {
             icon = 0x36;
         }
         load_Icon(item, 47 + i, 1, 0x19, icon);
-        CSS_CAPTAIN_RECORD(47 + i)->anchorSub = anchors[i];
+        CSS_SCENE_RECORD_AT(47, i)->anchorSub = *anchors;
         if (CHAR_SELECT_BYTE(0x8F) == 1) {
             for (j = 0; j < 12; j++) {
                 if (lbl_800E854C[j] == icon) {
-                    CSS_CAPTAIN_RECORD(47 + i)->frame = 5 << 16;
-                    CSS_CAPTAIN_RECORD(47 + i)->playMode = 0;
+                    CSS_SCENE_RECORD_AT(47, i)->frame = 5 << 16;
+                    CSS_SCENE_RECORD_AT(47, i)->playMode = 0;
                     break;
                 }
             }
@@ -2188,22 +2190,22 @@ void fn_80051D00(void) {
         if (icon < 0x36) {
             if (g_d_GameSettings.exhibitionMatchInd == 0) {
                 if (g_Challenge.charIsSuperstar[icon] != 0) {
-                    CSS_CAPTAIN_RECORD(83 + i)->flags |= UI_FLAG_VISIBLE;
+                    CSS_SCENE_RECORD_AT(83, i)->flags |= UI_FLAG_VISIBLE;
                 }
             } else if (superstarUnlocked[icon] != 0) {
-                CSS_CAPTAIN_RECORD(83 + i)->flags |= UI_FLAG_VISIBLE;
+                CSS_SCENE_RECORD_AT(83, i)->flags |= UI_FLAG_VISIBLE;
             }
         }
-        CSS_CAPTAIN_RECORD(119 + i)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_CAPTAIN_RECORD(119 + i)->anchorSub = anchors[i];
+        CSS_SCENE_RECORD_AT(119, i)->flags &= ~UI_FLAG_VISIBLE;
+        CSS_SCENE_RECORD_AT(119, i)->anchorSub = *anchors;
         if (charSelectStruct.slotTeam[i] >= 0) {
-            CSS_CAPTAIN_RECORD(47 + i)->frame = 25 << 16;
-            CSS_CAPTAIN_RECORD(47 + i)->playMode = 0;
-            CSS_CAPTAIN_RECORD(3 + i)->frame = 25 << 16;
-            CSS_CAPTAIN_RECORD(3 + i)->playMode = 0;
-            CSS_CAPTAIN_RECORD(119 + i)->flags |= UI_FLAG_VISIBLE;
-            CSS_CAPTAIN_RECORD(119 + i)->frame = 25 << 16;
-            CSS_CAPTAIN_RECORD(119 + i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(47, i)->frame = 25 << 16;
+            CSS_SCENE_RECORD_AT(47, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(3, i)->frame = 25 << 16;
+            CSS_SCENE_RECORD_AT(3, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(119, i)->flags |= UI_FLAG_VISIBLE;
+            CSS_SCENE_RECORD_AT(119, i)->frame = 25 << 16;
+            CSS_SCENE_RECORD_AT(119, i)->playMode = 0;
             if (CHAR_SELECT_BYTE(0x74 + charSelectStruct.slotTeam[i]) != 0) {
                 load_Icon(item, 119 + i, 1, 0x1A, (s8)charSelectStruct.slotTeam[i] + 4);
             } else {
@@ -2213,8 +2215,8 @@ void fn_80051D00(void) {
     }
 
     for (i = 0; i < 4; i++) {
-        CSS_CAPTAIN_RECORD(43 + i)->frame = i << 16;
-        if (CHAR_SELECT_BYTE(0x74 + i) != 0) {
+        CSS_SCENE_RECORD_AT(43, i)->frame = i << 16;
+        if (charSelectStruct.unk4C[0x28 + i] != 0) {
             load_Icon(item, 155 + i, 1, 0x1A, i + 4);
         } else {
             load_Icon(item, 155 + i, 1, 0x1A, i);
