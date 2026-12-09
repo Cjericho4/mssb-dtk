@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 50: unit 98.70% fuzzy; .text 98.70%. fn_80033CC8 100% (matched, readability done), spawnDaisyStarEffect 99.1%; fn_80030470 marked exhausted.
 After check-in 49: unit 98.67% (unchanged; no source change). fn_8002B014, allocParticleEffect and fn_800332B8 marked exhausted.
 After check-in 48: unit 98.67% fuzzy; .text 98.67%. minigamesGXStuff 100% and fn_80032038 100% (matched, readability done), fn_8002C56C 99.98%.
 After check-in 47: unit 98.57% fuzzy; .text 98.57%. fn_8002AC68 99.6%, fn_8002A85C 98.8%, fn_80031034 98.2% (all three now at target size).
@@ -47,7 +48,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 |---|---|---|---|---|---|
 | fn_8002FDB8 | pending | 10.7% | 99.9% | 1720 | 1720 |
 | fn_80028628 | pending | 14.5% | 99.5% | 2336 | 2336 |
-| spawnDaisyStarEffect | pending | 15.1% | 98.7% | 2528 | 2528 |
+| spawnDaisyStarEffect | pending | 15.1% | 99.1% | 2528 | 2528 |
 | fn_80031034 | pending | 16.8% | 98.2% | 1936 | 1936 |
 | fn_80027968 | pending | 22.0% | 94.2% | 3012 | 3052 |
 | fn_8002C56C | pending | 22.3% | 99.98% | 2148 | 2148 |
@@ -71,7 +72,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002B7F8 | pending | 48.8% | 99.6% | 1164 | 1160 |
 | fn_800324EC | exhausted | 51.9% | 87.1% | 1012 | 960 |
 | fn_80033794 | matched | 56.8% | 100% | 56 | 56 |
-| fn_80033CC8 | pending | 57.2% | 98.7% | 668 | 672 |
+| fn_80033CC8 | matched | 57.2% | 100% | 668 | 668 |
 | pitchingMachinePitching | matched | 54.2% | 100% | 204 | 204 |
 | fn_8002E3DC | pending | 59.0% | 99.0% | 1100 | 1100 |
 | fn_8003403C | pending | 60.3% | 100% | 184 | 184 |
@@ -83,7 +84,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002B400 | pending | 63.5% | 98.8% | 1016 | 1020 |
 | fn_80030D88 | pending | 62.4% | 98.8% | 684 | 684 |
 | fn_8002AC68 | pending | 65.2% | 99.6% | 940 | 940 |
-| fn_80030470 | pending | 62.7% | 98.6% | 688 | 688 |
+| fn_80030470 | exhausted | 62.7% | 98.6% | 688 | 688 |
 | fn_80028F48 | pending | 66.1% | 99.0% | 1556 | 1556 |
 | fn_80032064 | matched | 64.6% | 100% | 544 | 544 |
 | fn_80033620 | matched | 67.3% | 100% | 372 | 372 |
@@ -349,6 +350,8 @@ fn_80033CC8 (draw one textured quad node; callers in ball_fielder_collision.c an
   [S1] FIFO writes through GXPosition3f32 / GXColor1u32 / GXTexCoord2f32 (include/Dolphin/GX/GXFifo.h) instead of raw GXWGFifo stores, and the uv lookup written after the colour write -> 97.3%, 672 vs 668 (the arguments are evaluated before the stores, exactly like the target's batched adds)
   next: lhz 0x20 texture-index form, registers.
   fn_8002A85C: same GX helper change in its vertex loop: 70.8% -> 90.1%.
+  [50] (check-in 50) vertex loop as a flat `for (k = 0; k < 4; k++)` over lbl_80180010[k] (MWCC unrolls it by two with a pointer stepping 0x18, exactly the target's shape; the nested n/j loops with qp += 2 needed an extra `mr`) -> 99.94 objdiff / 100 report, 668/668 (matched; qp in the loop the same; pointer increment 99.16; qp set before GXBegin 95.51; qp initialised at declaration 93.58; z operands swapped same). The same flat loop in fn_8002A85C: 96.44 / 95.83 (worse, not applied).
+  readability pass: done (GX arguments named from GXEnum.h: TEV order, clamp/tlut, linear LOD, GX_TEXMAP1, GX_QUADS/GX_VTXFMT0).
 
 ### Check-in 15: GX FIFO helpers and fn_80033794 calls (batch)
 
@@ -411,6 +414,7 @@ fn_8002B400 (1016 vs 1020; 63.5 -> 95.5)
 fn_80030470 (688 vs 688; 65.9 -> 98.7)
 - Spawner for type `id` groups with update fn_80031034 (priority 0x11) that runs fn_8002FDB8 with three vectors and a cfg; same findGroupAfter / fn_800337CC / linkNewGroup skeleton; unguarded tail walk; `g->_18 = 0` before the call.
 - [S1] Skeleton redraft 65.9 -> 97.5; dropping the `tail != NULL` guard -> 98.7 (kept). Readability pass: done.
+  [50] (check-in 50) remaining is inside the inlined linkNewGroup only: `li 1` scheduled before `li 0x11`, and the sorted-insert pointer in r12 (target) vs r30 (ours). linkNewGroup body variants (for-loop insert 93.94 and costs fn_80026998, link through succ 96.85, prev/succ declaration swap: same); caller side: separate ng local 95.60, nested call / linkNewGroupOrNull: same; sweep (11 new variants): nothing -> exhausted (linkNewGroup register family).
   next: register allocation only (linkNewGroup constants priority/active in swapped regs; the sorted-insert pointer r30 vs r12).
 
 fn_80032064 (544 vs 556; 66.6 -> 91.7)
@@ -681,6 +685,8 @@ spawnDaisyStarEffect (check-in 37; 2528 vs 2528)
   baseline: 94.09 report / 94.02 objdiff
   [1] match_sweep: velRange, velLo and scaleLo declared first, `sign` declared last -> 98.63 objdiff / 98.70 report (kept); second sweep round -> nothing
   remaining: two groups of four float locals take each other's callee-saved registers (target f25..f22 for the later conversions, f21..f18 for the earlier ones), a few stack spill slots shifted, and lo/range/lifeRange integer registers.
+  [50] (check-in 50) spawnPeachStarEffect's wins carried over: cs/sn locals for the two lookups before the radius stores -> 98.97; radius as `1.4142135f * ((lo + range * rand / 32767) / 2.0f)` -> 98.99; ranges computed from the lo locals (`lifeRange = c[10] - lifeLo`, `delayRange = c[12] - delayLo`) -> 99.09 objdiff / 99.15 report (kept). Angle as `2048 * (val / 360) + 0.5` 98.07. Float declarations: whole list reversed and each group moved first/last (19 variants): all 98.65 (inert); 24 orders of the life/delay declarations: inert; statement orders of the life/delay block 98.97-98.99; sweep round: nothing.
+  remaining: integer register numbering for lifeLo/lifeRange/delayLo (target r28/r27/r26, ours r30/r26/r29), float callee-saved groups, spill slot order.
 
 fn_80026E58 (check-in 38; 1192 vs 1192)
   baseline: 94.38 report / 93.94 objdiff

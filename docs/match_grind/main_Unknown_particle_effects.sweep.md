@@ -3977,3 +3977,30 @@ baseline: 98.27% [REORDER/OPCODE]
   [sweep 8b962679] compound: L73: alpha += ... -> = alpha + ... -> 98.27% (same)
   [sweep e37b908d] compound: L78: alpha += ... -> = alpha + ... -> 98.27% (same)
   [sweep 7b953b48] retbool: L89: return *(s16*)(item + 0x4A) == 0 -> if/return 1/return 0 -> 95.57% (worse)
+
+## fn_80030470 (2026-12-09): no improvement
+baseline: 98.65% [REORDER/OPCODE]
+  [sweep 226d9d20] decl: swap declarations `ParticleGroup tmp;` / `ParticleGroup* found;` -> 98.65% (same)
+  [sweep 096b1b9e] decl: swap declarations `ParticleGroup* found;` / `ParticleGroup* g;` -> 98.65% (same)
+  [sweep f066c54c] decl: swap declarations `ParticleGroup* g;` / `ParticleNode* tail;` -> 98.65% (same)
+  [sweep 723cd733] decl: reverse all declarations -> 98.65% (same)
+  [sweep d19bed6c] decl: move `ParticleGroup tmp;` last -> 98.65% (same)
+  [sweep faa0007b] decl: move `ParticleGroup* found;` last -> 98.65% (same)
+  [sweep d4171393] decl: move `ParticleGroup* g;` first -> 98.65% (same)
+  [sweep 31a90137] decl: move `ParticleNode* tail;` first -> 98.65% (same)
+  [sweep 3f6b38e7] invert: L8: invert if (found != NULL) / else -> 0.00% (worse)
+  [sweep dc3583d7] compound: L14: tail = tail - ... -> -= -> - (build failed)
+  [sweep 083ec683] compound: L17: found->count += ... -> = found->count + ... -> 98.65% (same)
+
+## spawnDaisyStarEffect (2026-12-09): no improvement
+baseline: 98.65% [REORDER/OPCODE]
+  [sweep 11c44b6c] type: L14: `s32 delayRange;` s32 -> u32 -> 96.65% (worse)
+  [sweep a2551a7f] type: L15: `s32 angle;` s32 -> int -> 96.67% (worse)
+  [sweep e712f831] type: L15: `s32 angle;` s32 -> u32 -> 95.45% (worse)
+  [sweep 3ba7684e] type: L16: `s32 v;` s32 -> int -> 98.65% (same)
+  [sweep aa68cece] type: L16: `s32 v;` s32 -> u32 -> 98.65% (same)
+  [sweep f3e72169] type: L38: `s32 sign = 1;` s32 -> int -> 98.65% (same)
+  [sweep 04b9d48c] type: L38: `s32 sign = 1;` s32 -> u32 -> 97.32% (worse)
+  [sweep 334465fc] compound: L96: sign *= ... -> = sign * ... -> 98.55% (worse)
+  [sweep 2a72c818] deinit: L4: `c` initialiser -> assignment after the declarations -> 98.65% (same)
+  [sweep af1caf08] deinit: L38: `sign` initialiser -> assignment after the declarations -> 98.65% (same)

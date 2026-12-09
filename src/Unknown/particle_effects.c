@@ -2224,6 +2224,8 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
     f32 posRange;
     f32 val;
     f32 radius;
+    f32 cs;
+    f32 sn;
     s32 sign = 1;
 
     g = fn_800337CC(lbl_803CBC80, c[2], TRUE);
@@ -2233,9 +2235,9 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
         lo = (s32)((f32)c[4] * ((f32)c[5] / 100000.0f));
         range = (s32)((f32)c[4] * ((f32)c[6] / 100000.0f) - (f32)lo);
         lifeLo = c[9];
-        lifeRange = c[10] - c[9];
+        lifeRange = c[10] - lifeLo;
         delayLo = c[11];
-        delayRange = c[12] - c[11];
+        delayRange = c[12] - delayLo;
         scaleLo = (f32)c[7] / 100000.0f;
         scaleRange = (f32)(c[8] - c[7]) / 100000.0f;
         turnLo1 = (f32)c[15] / 100000.0f;
@@ -2290,9 +2292,11 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
             *(f32*)(node + 0x34) = cLo + cRange * (f32)rand() / 32767.0f;
             val = spinLo + spinRange * (f32)rand() / 32767.0f;
             angle = (s32)(0.5f + 2048.0f * val / 360.0f);
-            radius = 1.4142135f * (0.5f * (radLo + radRange * (f32)rand() / 32767.0f));
-            *(f32*)(node + 0x1C) = radius * fn_800335EC(angle - 0x600);
-            *(f32*)(node + 0x20) = radius * fn_800335EC(angle);
+            radius = 1.4142135f * ((radLo + radRange * (f32)rand() / 32767.0f) / 2.0f);
+            cs = fn_800335EC(angle - 0x600);
+            sn = fn_800335EC(angle);
+            *(f32*)(node + 0x1C) = radius * cs;
+            *(f32*)(node + 0x20) = radius * sn;
             *(s32*)(node + 0x30) = -1;
             *(s16*)(node + 0x38) = (rand() & 1) ? 0x123 : 0x321;
             *(s16*)(node + 0x48) = delayLo + delayRange * rand() / 0x7FFF;
@@ -4045,41 +4049,32 @@ void fn_80033CC8(u8* item, u8* base) {
     GXTlutObj tlutObj;
     s32 idx = item[0x4D];
     u8* tex;
-    Vec* qp;
     s32 k;
-    s32 n;
-    s32 j;
 
     if (base == NULL) {
-        GXSetTevOrder(0, 0, 0, 4);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     } else {
-        GXSetTevOrder(0, 0, 1, 4);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR0A0);
         tex = base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4;
         if (*(void**)(tex + 0x4) != NULL) {
-            GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
+            GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT0);
             GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
-            GXLoadTlut(&tlutObj, 0);
+            GXLoadTlut(&tlutObj, GX_TLUT0);
         } else {
-            GXInitTexObj(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0);
+            GXInitTexObj(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), GX_CLAMP, GX_CLAMP, GX_FALSE);
         }
-        GXInitTexObjLOD(&texObj, 1, 1, (f32)tex[0x15], (f32)tex[0x16], *(f32*)(tex + 0x10), 0, 0, 0);
-        GXLoadTexObj(&texObj, 1);
+        GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, (f32)tex[0x15], (f32)tex[0x16], *(f32*)(tex + 0x10), GX_FALSE, GX_FALSE, 0);
+        GXLoadTexObj(&texObj, GX_TEXMAP1);
     }
 
-    GXBegin(0x80, 0, 4);
-    k = 0;
-    qp = lbl_80180010;
-    for (n = 0; n < 2; n++) {
-        for (j = 0; j < 2; j++) {
-            u16* uv;
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    for (k = 0; k < 4; k++) {
+        u16* uv;
 
-            GXPosition3f32(*(f32*)(item + 0x4) + qp[j].x, *(f32*)(item + 0x8) + qp[j].y, *(f32*)(item + 0xC) + qp[j].z);
-            GXColor1u32(*(u32*)(item + 0x40));
-            uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
-            GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
-            k++;
-        }
-        qp += 2;
+        GXPosition3f32(*(f32*)(item + 0x4) + lbl_80180010[k].x, *(f32*)(item + 0x8) + lbl_80180010[k].y, *(f32*)(item + 0xC) + lbl_80180010[k].z);
+        GXColor1u32(*(u32*)(item + 0x40));
+        uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
+        GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
     }
 }
 
