@@ -1,4 +1,4 @@
-# game/game/stadium/sta_c6  (.text 97.68%, 24/32 functions matched)
+# game/game/stadium/sta_c6  (.text 97.72%, 25/32 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
@@ -8,7 +8,6 @@
 | fn_3_E6D90 | exhausted | 99.93 | Prologue: data base and PSMTXIdentity argument are swapped |
 | fn_3_E6A48 | exhausted | 99.88 | Prologue: data base and PSMTXIdentity argument are swapped; scheduling |
 | fn_3_E68A8 | exhausted | 95.70 | obj and extraRoot registers swapped (r31/r30) |
-| fn_3_E5E70 | exhausted | 98.32 | RGBA6 red channel: target uses lhz + rlwinm 16,24,29 |
 | fn_3_E5A84 | exhausted | 99.79 | Epilogue order: target restores r28-r31 before lwz r0 |
 
 ## fn_3_E7B20
@@ -44,14 +43,11 @@ dead ends:
 - Frame declaration first, void* root, split assignments, ToyModel* extra local, declaration order: all 95.70.
 next: obj and extraRoot register swap (r31/r30). No logged variant changed it.
 
-## fn_3_E5E70
-worked:
-- Cases in body order: 565, RGBA4, RGBA8, RGB8/RGBX8, RGBA6.
-next: Read the RGBA6 red channel as a u16 rotate (target: lhz + rlwinm 16,24,29). The shift-and-mask form folds to 0.
-
 ## fn_3_E5A84
 dead ends:
 - Explicit return, mode local, declaration order: no change.
+- `u8 drawFlags` temp for each fn_800B3C04 result, with or without a `camera_803c639c_s* cam` local for the view: no change.
+- fn_800B3C04 declared as returning u8 (header, act.c definition and the rep_08E8 extern): fn_3_E5A84 reaches 100, but fn_800B3C04 drops 98.69 -> 98.39, fn_3_E6D90 99.93 -> 64.51 and fn_3_E6A48 99.88 -> 38.08, and fn_1_12F8C loses its match once the rep_0610 extern follows. Reverted.
 next: None logged. The epilogue restore order is the open point.
 
 ## Open questions
