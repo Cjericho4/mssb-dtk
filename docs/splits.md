@@ -1119,7 +1119,7 @@ The file is renamed to its new start address (`File_0x8000a1e8.c/.h` ->
   `fn_8000E764`) read no constants; they sit between pool users, so the
   contiguous unit includes them. `handleUIAction` was `Matching` and stays 100%.
 - **Order.** `.rodata 0x800E65D0` sits between `handleLoadingProcess`'s strings
-  and the next unit's `identityMtx`; `.sbss 0x803CBBD8` precedes `text.c`'s
+  and the next unit's `yScale15Over14Mtx`; `.sbss 0x803CBBD8` precedes `text.c`'s
   `0x803CBBE8`; the pool runs from the previous unit's pool to `text.c`'s
   (`0x803CC490`). `.bss lbl_80366188` (the UI sprite buffer) is shared with
   `File_0x80009e94` and later code and is not claimed.
@@ -1322,7 +1322,7 @@ functions between them. The binary names it.
 |---|---|---|
 | `.text` | `0x80011468-0x8001FE00` | `File_0x800127f8` (`LoadModel`), `13680`, `14d4c`, `14e50`, `14f40`, `1594c`, `18024`, `18270`, `1a6b0`, `1b2d0`, `1b728`, `1b80c`, `1b918`, `1c588`, `1c67c`, `1c920`, `1cbd4`, `1ce74`, `1d0d0`, `1d110`, `1d148`, `1d180`, `1e460`, `1f228`, `1f4c0`, `1f5e8`, `1fc4c` (`initShortsHandleCompressedDiskReads`) and the gaps `fn_80011468` ... `fn_8001FDD4` |
 | `extab` / `extabindex` | `0x80005740-0x800059D0` / `0x80006E40-0x80007218` | |
-| `.rodata` | `0x800E6600-0x800E6698` | unowned: `identityMtx`, `lbl_800E6630` (`fn_80011640`), `LoadModel`'s two "Character ... Data None" messages |
+| `.rodata` | `0x800E6600-0x800E6698` | unowned: `yScale15Over14Mtx`, `yScale14Over15Mtx` (`fn_80011640`), `LoadModel`'s two "Character ... Data None" messages |
 | `.data` | `0x800EE800-0x800EEFD0` | unowned: `lbl_800EE800`, `BallModelFiles`, `MinigameCommonFiles`, ..., `lbl_800EEB18`, then 14 jump tables |
 | `.sdata` | `0x803CB790-0x803CB7C8` | unowned |
 | `.sbss` | `0x803CBBF0-0x803CBC40` | unowned (`lbl_803CBBF0` ... `highLevelSimulationFlag`) |

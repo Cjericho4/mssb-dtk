@@ -17,7 +17,6 @@ void macSetExternalKeyoff(SYNTH_VOICE* svoice);
 
 static void DoSetPitch(SYNTH_VOICE* svoice);
 
-extern u32 lbl_80112414[129];
 
 u32 adsrConvertTimeCents(long tc);
 u32 adsrSetup(ADSR_VARS* adsr);
@@ -743,12 +742,12 @@ static void mcmdSetADSRFromCtrl(SYNTH_VOICE* svoice, MSTEP* cstep) {
 
   sScale = dspDLSVolTab[inpGetMidiCtrl((u8)(cstep->para[0] >> 24), svoice->midi, svoice->midiSet) >> 5];
   adsr.data.dls.atime =
-      lbl_80112414[inpGetMidiCtrl((u8)(cstep->para[0] >> 8), svoice->midi, svoice->midiSet) >> 5];
+      midi2TimeTab[inpGetMidiCtrl((u8)(cstep->para[0] >> 8), svoice->midi, svoice->midiSet) >> 5];
   adsr.data.dls.dtime =
-      lbl_80112414[inpGetMidiCtrl((u8)(cstep->para[0] >> 16), svoice->midi, svoice->midiSet) >> 5];
+      midi2TimeTab[inpGetMidiCtrl((u8)(cstep->para[0] >> 16), svoice->midi, svoice->midiSet) >> 5];
   adsr.data.dls.slevel = 193 - dspScale2IndexTab[(u32)(1023.0f * sScale)];
   adsr.data.dls.rtime =
-      lbl_80112414[inpGetMidiCtrl((u8)cstep->para[1], svoice->midi, svoice->midiSet) >> 5];
+      midi2TimeTab[inpGetMidiCtrl((u8)cstep->para[1], svoice->midi, svoice->midiSet) >> 5];
   adsr.data.dls.ascale = 0x80000000;
   adsr.data.dls.dscale = 0x80000000;
 

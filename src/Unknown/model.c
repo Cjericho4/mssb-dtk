@@ -72,12 +72,12 @@ typedef struct _StadiumLightParams {
 struct HandModelEntry;
 struct ModelSlotBlock;
 
-__declspec(section ".rodata") Mtx identityMtx = {
+__declspec(section ".rodata") Mtx yScale15Over14Mtx = {
     { 1.0f, 0.0f, 0.0f, 0.0f },
     { 0.0f, 1.0714285f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 1.0f, 0.0f },
 };
-__declspec(section ".rodata") Mtx lbl_800E6630 = {
+__declspec(section ".rodata") Mtx yScale14Over15Mtx = {
     { 1.0f, 0.0f, 0.0f, 0.0f },
     { 0.0f, 0.93333334f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 1.0f, 0.0f },
@@ -6265,14 +6265,14 @@ typedef struct MtxCopy {
 } MtxCopy;
 
 void fn_80011640(void* a, void* b) {
-    MtxCopy tmp = *(MtxCopy*)lbl_800E6630;
+    MtxCopy tmp = *(MtxCopy*)yScale14Over15Mtx;
 
     PSMTXConcat(tmp.m, (f32(*)[4])a, (f32(*)[4])b);
 }
 
 void fn_800116DC(StadiumModel* a, Mtx m, u16 index) {
     Mtx local;
-    MtxCopy tmp = *(MtxCopy*)identityMtx;
+    MtxCopy tmp = *(MtxCopy*)yScale15Over14Mtx;
     f32(*dst)[4];
 
     PSMTXConcat(tmp.m, m, local);
@@ -6289,7 +6289,7 @@ void fn_800116DC(StadiumModel* a, Mtx m, u16 index) {
 
 void fn_800117CC(Mtx a, Mtx m, Mtx out) {
     Mtx local;
-    MtxCopy tmp = *(MtxCopy*)identityMtx;
+    MtxCopy tmp = *(MtxCopy*)yScale15Over14Mtx;
 
     PSMTXConcat(tmp.m, m, local);
     local[0][3] = lbl_803CC4B8;
@@ -6303,7 +6303,7 @@ void fn_800117CC(Mtx a, Mtx m, Mtx out) {
 }
 
 f32 (*fn_800118AC(Mtx a, Mtx out))[4] {
-    MtxCopy tmp = *(MtxCopy*)identityMtx;
+    MtxCopy tmp = *(MtxCopy*)yScale15Over14Mtx;
 
     PSMTXConcat(tmp.m, a, out);
     out[2][3] = out[1][3] = out[0][3] = lbl_803CC4B8;
