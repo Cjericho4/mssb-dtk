@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 48: unit 98.67% fuzzy; .text 98.67%. minigamesGXStuff 100% and fn_80032038 100% (matched, readability done), fn_8002C56C 99.98%.
 After check-in 47: unit 98.57% fuzzy; .text 98.57%. fn_8002AC68 99.6%, fn_8002A85C 98.8%, fn_80031034 98.2% (all three now at target size).
 After check-in 46: unit 98.52% fuzzy; .text 98.52%. fn_80028F48 99.0%, fn_8002B7F8 99.6%, fn_8002B400 98.8%; fn_800335BC 100% (helper rewrite), fn_8002C56C 98.2% (inlines it).
 After check-in 45: unit 98.42% fuzzy; .text 98.18%. fn_80027300 100% (objdiff 99.84%: sdata2 pool names only), fn_8002A1CC 99.9%, spawnPeachStarEffect 98.9%.
@@ -48,7 +49,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | spawnDaisyStarEffect | pending | 15.1% | 98.7% | 2528 | 2528 |
 | fn_80031034 | pending | 16.8% | 98.2% | 1936 | 1936 |
 | fn_80027968 | pending | 22.0% | 94.2% | 3012 | 3052 |
-| fn_8002C56C | pending | 22.3% | 98.2% | 2148 | 2148 |
+| fn_8002C56C | pending | 22.3% | 99.98% | 2148 | 2148 |
 | fn_8002F5F4 | pending | 21.0% | 99.6% | 1032 | 1032 |
 | fn_8002BC84 | pending | 23.9% | 100% | 1612 | 1612 |
 | fn_800328E0 | exhausted | 24.3% | 92.2% | 2028 | 2036 |
@@ -91,7 +92,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80031F34 | exhausted | 72.1% | 96.9% | 260 | 260 |
 | setDaisyStarEffectTarget | matched | 70.0% | 100% | 124 | 124 |
 | fn_800339F0 | matched | 65.4% | 100% | 52 | 52 |
-| minigamesGXStuff | pending | 84.2% | 98.0% | 924 | 920 |
+| minigamesGXStuff | matched | 84.2% | 100% | 924 | 924 |
 | freeParticleEffect | matched | 86.6% | 100% | 140 | 140 |
 | fn_80027918 | exhausted | 38.2% | 87.5% | 80 | 72 |
 | setPeachStarEffectTarget | matched | 85.0% | 100% | 124 | 124 |
@@ -100,7 +101,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | minigamesSetSomePointers | matched | 87.9% | 100% | 780 | 780 |
 | minigamesSetSomePointers2 | matched | 88.7% | 100% | 772 | 772 |
 | particleGroupTypeExists | matched | 78.7% | 100% | 60 | 60 |
-| fn_80032038 | pending | 98.2% | 98.1% | 44 | 44 |
+| fn_80032038 | matched | 98.2% | 100% | 44 | 44 |
 | fn_80033B58 | pending | 98.6% | 100% | 368 | 368 |
 | fn_80026998 | pending | 8.2% | 99.6% | 1216 | 1220 |
 | fn_800335BC | matched | 99.2% | 100% | 48 | 48 |
@@ -209,6 +210,10 @@ fn_8002C56C (update/draw for Daisy star effect groups, type 0xA)
   [S1] redraft: three-phase node timeline (0x3c fade-in, 0x3e hold, 0x40 fade-out, 0x3a delay), each phase eases t = remaining/length through a cosine table lbl_803CB808 times (easeCos inline using fn_800335BC), builds a scaled offset and a velocity delta, alpha ramps at the end from node+0x48, optional axis rotation of the delta by 0.017453292 * (u16)(node+0x34 * elapsed), quad of 4 view-space vertices with uvs from lbl_800F78C0 chosen by the four nibbles of node+0x38 -> 88.4%
   [S1] ParticleUV struct for the uv table, paused pointer assigned after the blend mode -> 92.7%, 2148 vs 2148
   next: easeCos loop decrement placement (target decrements n mid-body), lhz 0x20(r3) texture index (lhzx in ours), register numbering.
+  [48] easeCos loop as `n = lbl_803CB808; while (n--)` (or a `while (n != 0) { n--; ... }`) -> 99.16; with `/ 2.0f` instead of `* 0.5f` -> 99.58 objdiff (kept). `0.5f * (...)` same as before; `n > 0` 98.01; do-while 94.02
+  [48] stack objects: our layout was the exact reverse of the target's (target low to high: tlutObj, v1, delta, v2). Declared `Vec v2; Vec delta; Vec v1; GXTlutObj tlutObj;` (tlutObj last) -> layout identical, 99.63
+  [48] sums written left-associative (`a + b + c`) -> 99.71; `u32 elapsed` declared before `s32 total` -> 99.78; total as 0x42 + 0x46 + 0x44 -> 99.79 objdiff / 99.98 report (kept). All 12 orders/associations of the total sum tried: 99.75-99.79
+  remaining: one add with swapped operands in the total sum (target 0x44 + 0x46, ours 0x46 + 0x44); everything else is pool label names.
 
 fn_8002BC84 (init for the type-5 ring spawner group; called by fn_8002C2D0)
   baseline: 23.9% (draft 520 bytes vs 1612)
@@ -543,6 +548,8 @@ minigamesGXStuff (924 vs 920; 86.55 -> 98.01)
   [2] `result` not initialised before the update call -> 96.57 (KEPT). The target has no `li` for it: when update is NULL the stale value is tested, but the following `found->update != NULL` check then fails anyway, so the behaviour is the same as the game.
   [3] `found = g` at the top of the second loop body -> 98.01 (KEPT); empty-if `(result = ...)` form, `if (update && (result = ...))` with found in both arms, `g = found->next` -> 96.57..97.48
   next: target keeps `found` in r31 in both loops and emits `mr. r30,r3; beq` (a test of the call result that branches to the next instruction); ours copies g before the call (r29) and keeps the first loop's found in r7.
+  [48] `found = g` only when the update call returns non-zero (inside the `update != NULL` block, after the call), not at the top of the loop -> 100 (matched; `(result = ...) != FALSE` inline, `update && (result = ...)`, truth test: all 100). This is the game's own flow: a stale result with a NULL update reuses the previous found, whose update is already NULL, so nothing is unlinked.
+  readability pass: done (GX setup arguments named from GXEnum.h: vertex desc/format, channel, texgen, cull, texture, TEV stage 0, GX_PNMTX0; result uses FALSE). Left alone: the 4x4 texture size and the lod/aniso 0.
 
 fn_800324EC (1012 vs 960; 85.62, unchanged)
   Target keeps two dead stores that ours drops: the camera translation Vec (stfs to 0x8..0x10, the slot shared with the block-scoped pos2) and a non-volatile 32-word colour array filled by a loop that MWCC unrolled as 31 stores plus a one-iteration remainder (unsigned compare, remainder reloads colors[0] from the stack).
@@ -825,6 +832,13 @@ fn_800335BC (sine lookup from the folded cosine table)
   baseline: 99.17 objdiff
   [46] `if (angle < 0) angle = -angle; idx = angle & 0x7FF;` with no sign local -> 100 (matched); see fn_80028F48 [46] for the variants
   readability pass: done (no literals with names: 0x7FF/0x401/0x800 are the table's period and fold point).
+
+fn_80032038 (depth-sort comparator passed to fn_800C07BC)
+  baseline: 98.18 (two float locals: operands loaded into swapped registers)
+  [48] compare the fields directly with no locals -> 100; same through ParticleSortEntry pointers (kept for readability), if/else-if -> 100; local order swap, reversed comparisons, separate assignments -> 98.18
+  readability pass: done (entries read as ParticleSortEntry.z).
+
+GX setup readability: minigamesGXStuff now names its GX arguments from include/Dolphin/GX/GXEnum.h (codegen-neutral). The rest of the file still passes raw GX numbers (GXSetTevOrder(0, 0, 1, 4), GXSetZMode(1, 3, 0), GXSetBlendMode(1, 4, 6, 0), GXBegin(0x80, 0, 4) ...); worth one file-wide pass once the functions are done.
 
 ## Open questions
 

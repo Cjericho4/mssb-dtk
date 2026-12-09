@@ -2049,15 +2049,15 @@ static inline f32 easeCos(f32 t) {
     if (fr > 1.0f) {
         fr -= (f32)(s32)fr;
     }
-    for (n = lbl_803CB808; n != 0; n--) {
-        fr = (1.0f - fn_800335BC((s32)(1024.0f * fr))) * 0.5f;
+    n = lbl_803CB808;
+    while (n--) {
+        fr = (1.0f - fn_800335BC((s32)(1024.0f * fr))) / 2.0f;
     }
     return whole + fr;
 }
 
 BOOL fn_8002C56C(u8* group) {
     GXTexObj texObj;
-    GXTlutObj tlutObj;
     Mtx ident;
     Mtx rot;
     u8* node;
@@ -2066,14 +2066,15 @@ BOOL fn_8002C56C(u8* group) {
     u8* paused;
     ParticleUV* uvs = (ParticleUV*)lbl_800F78C0;
     ParticleUV* uv;
-    Vec v1;
-    Vec delta;
     Vec v2;
+    Vec delta;
+    Vec v1;
+    GXTlutObj tlutObj;
     s32 alive = 0;
     s32 idx;
     s32 rem;
-    s32 total;
     u32 elapsed;
+    s32 total;
     s32 angle;
     f32 s;
     f32 e;
@@ -2112,8 +2113,8 @@ BOOL fn_8002C56C(u8* group) {
             continue;
         }
         alive++;
-        rem = *(u16*)(node + 0x3C) + (*(u16*)(node + 0x3E) + *(u16*)(node + 0x40));
-        total = *(u16*)(node + 0x42) + (*(u16*)(node + 0x44) + *(u16*)(node + 0x46));
+        rem = *(u16*)(node + 0x3C) + *(u16*)(node + 0x3E) + *(u16*)(node + 0x40);
+        total = *(u16*)(node + 0x42) + *(u16*)(node + 0x46) + *(u16*)(node + 0x44);
         elapsed = total - rem;
         if (*(u16*)(node + 0x3A) != 0) {
             *(u16*)(node + 0x3A) -= (paused[0x28] == 0);
@@ -3455,13 +3456,13 @@ void* fn_80031F34(void* head, s32 count) {
 }
 
 s32 fn_80032038(const f32* a, const f32* b) {
-    f32 fa = a[1];
-    f32 fb = b[1];
+    const ParticleSortEntry* ea = (const ParticleSortEntry*)a;
+    const ParticleSortEntry* eb = (const ParticleSortEntry*)b;
 
-    if (fa > fb) {
+    if (ea->z > eb->z) {
         return 1;
     }
-    if (fa < fb) {
+    if (ea->z < eb->z) {
         return -1;
     }
     return 0;
@@ -4248,36 +4249,38 @@ void minigamesGXStuff(void) {
     }
 
     GXClearVtxDesc();
-    GXSetVtxDesc(9, 1);
-    GXSetVtxDesc(0xB, 1);
-    GXSetVtxDesc(0xD, 1);
-    GXSetVtxAttrFmt(0, 9, 1, 4, 0);
-    GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
-    GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-    GXSetChanCtrl(4, 0, 1, 1, 0, 0, 2);
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    GXSetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetNumChans(1);
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
-    GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
-    GXSetCullMode(0);
-    GXInitTexObj(&texObj, lbl_800F7840, 4, 4, 4, 0, 0, 0);
-    GXInitTexObjLOD(&texObj, 1, 1, lbl_803CC5F4, lbl_803CC5F4, lbl_803CC5F4, 0, 0, 0);
-    GXLoadTexObj(&texObj, 0);
-    GXSetTevColorIn(0, 0xF, 0xA, 8, 0xF);
-    GXSetTevAlphaIn(0, 7, 5, 4, 7);
-    GXSetTevOrder(0, 0, 0, 4);
-    GXSetTevColorOp(0, 0, 0, 0, 0, 0);
-    GXSetTevAlphaOp(0, 0, 0, 0, 0, 0);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXSetCullMode(GX_CULL_NONE);
+    GXInitTexObj(&texObj, lbl_800F7840, 4, 4, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, lbl_803CC5F4, lbl_803CC5F4, lbl_803CC5F4, GX_FALSE, GX_FALSE, 0);
+    GXLoadTexObj(&texObj, GX_TEXMAP0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_RASC, GX_CC_TEXC, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetProjection((void*)returnFloatFromModeIndex(returnsCurrentMode()), 0);
-    GXLoadPosMtxImm(lbl_8017FFE0, 0);
-    GXSetCurrentMtx(0);
+    GXLoadPosMtxImm(lbl_8017FFE0, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
     SetFogNone();
 
     g = ((ParticleGroup*)lbl_803CBC84)->next;
     while (g != NULL) {
-        found = g;
         if (g->update != NULL) {
             result = g->update((u8*)g);
+            if (result != FALSE) {
+                found = g;
+            }
         }
         g = g->next;
         if (result != FALSE && found->update != NULL) {
