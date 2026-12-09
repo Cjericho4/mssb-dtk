@@ -1,6 +1,6 @@
 # main/Unknown/File_0x800dfdd4
 
-Status: in progress (Opus pass, session 2: 64.04% -> 88.81%, 12 functions matched; session 3: -> 94.86%)
+Status: in progress (Opus pass, session 2: 64.04% -> 88.81%, 12 functions matched; session 3: -> 95.44%)
 
 Unit: 0% -> 64.04%.  .data (IMA tables), .rodata (mode transition table) and .sbss are 100%.
 
@@ -22,13 +22,13 @@ are proposals from that shape and the movie.c call pattern -- not verified again
 
 | Function | Target / ours size | Before (S1) | After (S2) | Status | Role |
 |---|---|---|---|---|---|
-| fn_800DFDD4 | 1716 / 1716 | 85.7 | 91.23 | pending | IMA ADPCM audio decode (header mode + nibble loop, ring buffer output) |
-| fn_800E0488 | 864 / 864 | 87.87 | 87.87 | pending | builds the saturation table and 1/n reciprocal tables |
+| fn_800DFDD4 | 1716 / 1716 | 85.7 | 96.62 (S3) | pending | IMA ADPCM audio decode (header mode + nibble loop, ring buffer output) |
+| fn_800E0488 | 864 / 864 | 87.87 | 87.87 | blocked | builds the saturation table and 1/n reciprocal tables |
 | fn_800E07E8 | 284 / 284 | 79.55 | 100.0 | matched | initialises one plane record from the sequence header |
 | fn_800E0904 | 964 / 964 | 80.89 | 99.83 | pending | reads a Huffman tree from the bit stream (recursive) |
 | fn_800E0CC8 | 152 / 152 | 86.26 | 100.0 | matched | decodes one Huffman symbol |
 | fn_800E0D60 | 852 / 852 | 77.58 | 99.95 (S3) | pending | decodes the run-length coded flat planes |
-| fn_800E10B4 | 276 / 276 | 60.33 | 78.16 (S3) | pending | decodes the DC planes (delta + escape sums + zero runs) |
+| fn_800E10B4 | 276 / 276 | 60.33 | 94.13 (S3) | pending | decodes the DC planes (delta + escape sums + zero runs) |
 | fn_800E11C8 | 932 / 932 | 93.4 | 99.0 | pending | fetches a block of plane 0 with edge mirroring |
 | fn_800E156C | 412 / 412 | 12.25 | 29.18 | exhausted | 4x4 block from a base level and four edge samples |
 | fn_800E1708 | 1196 / 1196 | 47.69 | 93.65 (S3) | pending | luma 4x4 motion block fetch + weight |
@@ -43,10 +43,10 @@ are proposals from that shape and the movie.c call pattern -- not verified again
 | fn_800E2C18 | 1744 / 1744 | 45.54 | 94.28 | pending | half-pel 4x4 motion compensation |
 | fn_800E32E8 | 196 / 196 | 58.18 | 92.35 (S3) | pending | motion-compensates a macroblock in all planes |
 | fn_800E33AC | 1204 / 1204 | 66.89 | 98.27 (S3) | pending | reads the per-block mode tags |
-| fn_800E3860 | 1500 / 1500 | 45.13 | 92.88 | pending | predicted luma block with DC + contrast corrections |
+| fn_800E3860 | 1500 / 1500 | 45.13 | 93.63 (S3) | pending | predicted luma block with DC + contrast corrections |
 | fn_800E3E3C | 680 / 680 | 55.54 | 92.18 (S3) | pending | predicted-picture block decode |
 | fn_800E40E4 | 344 / 344 | 79.48 | 97.38 | pending | intra block reconstruction per plane |
-| fn_800E423C | 1176 / 1176 | 24.94 | 97.03 (S3) | pending | picture tag / DC decode loop |
+| fn_800E423C | 1176 / 1176 | 24.94 | 97.31 (S3) | pending | picture tag / DC decode loop |
 | fn_800E46D4 | 1012 / 1012 | 81.51 | 94.85 (S3) | pending | predicted picture loop (motion vectors) |
 | fn_800E4AC8 | 32 / 32 | 100.0 | 100.0 | matched | HVQM4InitDecoder (proposed name) |
 | fn_800E4AE8 | 52 / 52 | 100.0 | 100.0 | matched | HVQM4InitSeqObj (proposed name) |
@@ -255,8 +255,42 @@ fn_800E46D4
   Left: the target's frame is 0x148 vs ours 0x108 with two more callee-saved registers; it keeps mvx / mvy = 0 in
   registers and adds the delta (ours folds the 0); bit branch polarity (bne vs beq+b).
 
+fn_800E10B4 (second visit)
+  [6] escape-coded sum as `static inline s32 readEscaped(w, reader)` -> 78.59, and the frame becomes the target's 0x60
+  [7] `val = pred + delta; pred = (*(prev += 2) + (u8)val + 1) >> 1; *dst = val;` (the target stores after the
+      predictor load) and cols declared before dst / rows -> 93.91 (kept)
+  [8] sweep: `s32 n;` declared before `s32 pred;` -> 94.13 (kept)
+  delta as s16 (87.5), prev / pred / n back in the row block (93.5), delta / val at top, for loop for n, u8 val: no gain.
+  Left: callee-saved numbering (k is r15 in the target), the extra copy for prev.
+readEscaped is also used in fn_800E423C (97.03 -> 97.07) and fn_800E3860 (92.88 -> 93.63; its frame now matches).
+It returns s32: fn_800E423C adds the sum to dc without truncation, and fn_800E10B4 truncates with (s16) at the call.
+fn_800E423C: the tag bits read with getBit instead of READ_BIT -> 97.31 (frame 0xA8 vs the target's 0xD8). A readRun
+inline for the `do { run += v } while (v >= 0xFF)` loops dropped it to 90.7. The HUFF_DECODE macro is gone (unused).
+
+fn_800DFDD4
+  baseline: 91.23%
+  [1] the state write-back loop moved inside the do / while (the target stores the channel state after every
+      sample frame; same final result) -> 96.62 (kept). Frame now matches.
+  [2] header sample spelled every other way (operand order, hi / lo locals and types, + vs |, src[1] read twice,
+      masked big-endian forms): no gain. The target builds it as rlwinm(lo & 0x80) + rlwimi(hi << 8); ours as
+      slwi(hi) + rlwimi(lo).
+  [3] sweep 1 round: nothing.
+  Left: the header sample insert form, and the target keeps `channels - 8` hoisted in r10 for the unrolled store loop.
+
+fn_800E3860
+  baseline: 92.88% -> 93.63% with readEscaped (above)
+  [1] final store loop: separate s32 / u8 / s16 counter, row loop with j*4 indices, flat 16-loop with `j & 3`,
+      row pointer per row, p / a sub-pointers, static inline storeBlock(dst, stride, pred, acc, shift, tbl) with
+      s32 / u32 counter: best 93.83 (u32 storeBlock) but still folds the indices. Not kept. The target is unrolled
+      2x with acc[i+1..3] / [i+5..7] addressed through lwzx with (i+n)*4 computed from a counter, which nothing
+      here reproduces.
+  Left: that loop, and one register pair in the escape bounds.
+
 ## Open questions
-- Split proposal (not applied): add `.bss start:0x80328DA0 end:0x803297E0` to Unknown/File_0x800dfdd4.c (lbl_80328DA0
+- fn_800E0488 is BLOCKED (not exhausted): the split below was tried by the coordinator in an earlier round. It
+  caused a dtk link-order cycle and was reverted; docs/splits.md round 4 says the common .bss region needs per-TU
+  common splits first. Do not retry the split until that is done.
+- Split proposal (tried, reverted; see above): add `.bss start:0x80328DA0 end:0x803297E0` to Unknown/File_0x800dfdd4.c (lbl_80328DA0
   clamp table 0x200 + lbl_80328FA0 reciprocal tables 0x840), then define both in C.
 - Proposed names (not applied; symbols.txt untouched): fn_800E4AC8 HVQM4InitDecoder, fn_800E4AE8 HVQM4InitSeqObj, fn_800E4B1C HVQM4BuffSize, fn_800E4B90 HVQM4SetBuffer, fn_800E4FF4 HVQM4DecodeIpic, fn_800E591C HVQM4DecodePpic, fn_800E5940 HVQM4DecodeBpic, fn_800DFDD4 an IMA ADPCM audio decoder.
 - movie.h declares fn_800DFDD4 as (void*, void*, u8, u32, u32, void*); ours is (u8*, s16*, u8, u32, u32, HVQM4AudioState*), compatible at the ABI level.

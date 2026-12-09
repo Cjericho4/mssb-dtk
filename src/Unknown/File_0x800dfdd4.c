@@ -160,23 +160,6 @@ extern u8 lbl_80328DA0[];
         (out) = (_bit != 0);              \
     } while (0)
 
-// Inline form of fn_800E0CC8: walks the reader's Huffman tree down to a leaf.
-#define HUFF_DECODE(r, out)                         \
-    do {                                            \
-        HVQM4Tree* _tree = (r)->tree;               \
-        s16 _node = (s16)_tree->root;               \
-        while (_node >= 0x100) {                    \
-            int _b;                                 \
-            READ_BIT(r, _b);                        \
-            if (_b) {                               \
-                _node = _tree->right[_node];        \
-            } else {                                \
-                _node = _tree->left[_node];         \
-            }                                       \
-        }                                           \
-        (out) = _tree->left[_node];                 \
-    } while (0)
-
 // IMA ADPCM tables (HVQM4 stores its audio as 4-bit IMA ADPCM): step index adjustment and the
 // 89-entry step size table.
 s32 lbl_80117FE0[16] = { -1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8 };
@@ -285,14 +268,14 @@ void fn_800DFDD4(u8* src, s16* dst, s32 channels, u32 mode, u32 count, HVQM4Audi
                 dst = state[i].ringStart;
             }
         }
+        for (i = 0; i < channels; i++) {
+            state[i].src = src;
+            state[i].phase = high;
+            state[i].dst = dst;
+            state[i].sample = sample[i];
+            state[i].index = index[i];
+        }
     } while (--count != 0);
-    for (i = 0; i < channels; i++) {
-        state[i].src = src;
-        state[i].phase = high;
-        state[i].dst = dst;
-        state[i].sample = sample[i];
-        state[i].index = index[i];
-    }
 }
 
 // Builds the saturation and reciprocal lookup tables.
@@ -502,19 +485,33 @@ void fn_800E0D60(HVQM4Work* w) {
     }
 }
 
+// Reads one escape-coded value: Huffman symbols are summed while they hit the escape bounds.
+static inline s32 readEscaped(HVQM4Work* w, HVQM4Reader* reader) {
+    s16 lo = w->escapeLow;
+    s16 hi = w->escapeHigh;
+    s16 v;
+    s32 sum = 0;
+
+    do {
+        v = fn_800E0CC8(reader);
+        sum += v;
+    } while (hi >= v || v >= lo);
+    return sum;
+}
+
 // Decodes the three DC planes: each cell is the previous row's neighbour plus a Huffman
 // delta (with escape sums), zero deltas run-length coded.
 void fn_800E10B4(HVQM4Work* w) {
     s32 k;
     u8* prev;
-    s32 pred;
     s32 n;
+    s32 pred;
 
     for (k = 0; k < 3; k++) {
         HVQM4Plane* plane = &w->plane[k];
+        s32 cols = plane->cols;
         u8* dst = plane->data;
         s32 rows = plane->rows;
-        s32 cols = plane->cols;
         s32 stride2 = plane->stride * 2;
         s32 run = 0;
 
@@ -525,18 +522,10 @@ void fn_800E10B4(HVQM4Work* w) {
 
             while (n > 0) {
                 s32 delta;
+                s32 val;
 
                 if (run == 0) {
-                    s16 lo = w->escapeLow;
-                    s16 hi = w->escapeHigh;
-                    s16 v;
-                    s32 sum = 0;
-
-                    do {
-                        v = fn_800E0CC8(&w->dcReader[k]);
-                        sum += v;
-                    } while (hi >= v || v >= lo);
-                    delta = (s16)sum;
+                    delta = (s16)readEscaped(w, &w->dcReader[k]);
                     if (delta == 0) {
                         run = fn_800E0CC8(&w->dcRunReader[k]);
                     }
@@ -544,8 +533,9 @@ void fn_800E10B4(HVQM4Work* w) {
                     delta = 0;
                     run--;
                 }
-                *dst = pred + delta;
-                pred = (*(prev += 2) + (u8)(pred + delta) + 1) >> 1;
+                val = pred + delta;
+                pred = (*(prev += 2) + (u8)val + 1) >> 1;
+                *dst = val;
                 n--;
                 dst += 2;
             }
@@ -1342,30 +1332,8 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, s32 base
     }
     reader = &w->dcReader[k];
     shift = w->shift;
-    {
-        s16 lo = w->escapeLow;
-        s16 hi = w->escapeHigh;
-        s16 v;
-        s32 sum = 0;
-
-        do {
-            v = fn_800E0CC8(reader);
-            sum += v;
-        } while (hi >= v || v >= lo);
-        dc = ((sum >> w->shift2) << shift) - weighted;
-    }
-    {
-        s16 lo = w->escapeLow;
-        s16 hi = w->escapeHigh;
-        s16 v;
-        s32 sum = 0;
-
-        do {
-            v = fn_800E0CC8(reader);
-            sum += v;
-        } while (hi >= v || v >= lo);
-        contrast = ((s32*)(tbl + 0x240))[max - min] * (sum >> w->shift2);
-    }
+    dc = ((readEscaped(w, reader) >> w->shift2) << shift) - weighted;
+    contrast = ((s32*)(tbl + 0x240))[max - min] * (readEscaped(w, reader) >> w->shift2);
     for (i = 0; i < 16; i++) {
         acc[i] = dc + contrast * diff[i] + acc[i];
     }
@@ -1491,7 +1459,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
     s32 j;
 
     if (w->tagReader[0].ptr != NULL) {
-        READ_BIT(&w->tagReader[0], bit);
+        bit = getBit(&w->tagReader[0]);
         tagFlag = bit ? 1 : 0;
         modeRun = 0;
         do {
@@ -1503,9 +1471,9 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
         s32 hi;
         s32 lo;
 
-        READ_BIT(&w->tagReader[1], bit);
+        bit = getBit(&w->tagReader[1]);
         hi = bit ? 2 : 0;
-        READ_BIT(&w->tagReader[1], bit);
+        bit = getBit(&w->tagReader[1]);
         if (bit) {
             lo = 1;
         } else {
@@ -1527,7 +1495,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
         }
         for (col = 0; col < seq->width; col += 8) {
             if (stateRun == 0) {
-                READ_BIT(&w->tagReader[1], bit);
+                bit = getBit(&w->tagReader[1]);
                 state = transitions[(bit ? 1 : 0) * 3 + state];
                 stateRun = 0;
                 do {
@@ -1546,15 +1514,8 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
 
                     for (j = 0; j < scale; j++) {
                         s32 idx = *index++;
-                        s32 sum = 0;
-                        s16 high = w->escapeHigh;
-                        s16 low = w->escapeLow;
 
-                        do {
-                            v = fn_800E0CC8(reader);
-                            sum += v;
-                        } while (high >= v || v >= low);
-                        c->data[idx * 2] = c->dc += sum;
+                        c->data[idx * 2] = c->dc += readEscaped(w, reader);
                     }
                 }
                 fn_800E33AC(w, cursor, 0, state);
