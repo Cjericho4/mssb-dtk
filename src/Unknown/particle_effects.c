@@ -3034,7 +3034,7 @@ void fn_8002FDB8(void* group, Vec* pos, Vec* dir, Vec* vel, u8* cfg) {
             }
         }
         PSVECSubtract(&side, &axis, &axis);
-        if (0.0f != PSVECMag(&axis)) {
+        if (PSVECMag(&axis)) {
             PSVECNormalize(&axis, &axis);
         } else {
             axis.x = 0.0f;
@@ -3113,7 +3113,6 @@ void fn_80030720(void* group, Vec* pos, Vec* dir, u8* cfg) {
     f32 s;
     f32 co;
     f32 angle;
-    f32 half;
     f32 theta;
     f32 scale;
     f32 speed;
@@ -3131,6 +3130,8 @@ void fn_80030720(void* group, Vec* pos, Vec* dir, u8* cfg) {
             if (mag == 0.0f) {
                 PSMTXIdentity(xform);
             } else {
+                f32 half;
+
                 angle = (f32)c[0x38 / 4] / 100000.0f * 6.2831855f / 360.0f;
                 half = ((f32)c[0x3C / 4] / 100000.0f * 6.2831855f / 360.0f - angle) / 2.0f;
                 C_QUATRotAxisRad(&quat, &cross, -(half * (f32)(8 - rand() % 16) / 8.0f + (angle + half)));
@@ -3511,9 +3512,9 @@ void fn_80032284(Vec* pos) {
 
     memcpy(cfg, lbl_800F787C, 0x44);
     cfg[0] = lbl_803CBD0C;
+    cfg[4] = 0xFF;
     cfg[2] = 500000;
     cfg[3] = 700000;
-    cfg[4] = 0xFF;
     cfg[5] = 0x20;
 
     g = fn_800337CC(lbl_803CBC80, 1, TRUE);
@@ -3527,8 +3528,7 @@ void fn_80032284(Vec* pos) {
         *(s32*)((u8*)node + 0x40) = -0x100;
         *((u8*)node + 0x43) = (u8)cfg[4];
         *(s32*)((u8*)node + 0x18) = cfg[4];
-        *(s16*)((u8*)node + 0x4A) = (s16)cfg[5];
-        *(s32*)((u8*)node + 0x1C) = (s16)cfg[5];
+        *(s32*)((u8*)node + 0x1C) = *(s16*)((u8*)node + 0x4A) = cfg[5];
         *(s32*)((u8*)node + 0x20) = cfg[5] / 2;
         size = (f32)cfg[2] / 100000.0f;
         *(f32*)((u8*)node + 0x10) = size;
@@ -3782,7 +3782,7 @@ BOOL fn_800328E0(u8* group) {
     return alive == 0;
 }
 
-void* fn_800330CC(s32 count, void* owner, Vec* pos, Vec* vel, s32 a7, u32 a8, f32 f1, f32 f2) {
+void fn_800330CC(s32 count, void* owner, Vec* pos, Vec* vel, s32 a7, u32 a8, f32 f1, f32 f2) {
     ParticleGroup* g;
 
     g = fn_800337CC(lbl_803CBC80, count, TRUE);
@@ -3798,7 +3798,6 @@ void* fn_800330CC(s32 count, void* owner, Vec* pos, Vec* vel, s32 a7, u32 a8, f3
         *(void**)((u8*)g + 0x40) = owner;
         *(f32*)((u8*)g + 0x44) = f2;
     }
-    return g;
 }
 
 #pragma dont_inline on

@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 52: unit 98.72% fuzzy (report); 37 of 69 functions at 100%. fn_80030720, fn_8002FDB8, fn_80032284 and fn_800330CC 100% in the report (objdiff shows only pool-label relocations, `lbl_*` vs `@NNN`); fn_800317C4 and fn_8002E3DC marked exhausted.
 After check-in 51: unit 98.70% (unchanged; no source change). fn_80030D88, fn_80029CC8 and fn_8002E828 marked exhausted.
 After check-in 50: unit 98.70% fuzzy; .text 98.70%. fn_80033CC8 100% (matched, readability done), spawnDaisyStarEffect 99.1%; fn_80030470 marked exhausted.
 After check-in 49: unit 98.67% (unchanged; no source change). fn_8002B014, allocParticleEffect and fn_800332B8 marked exhausted.
@@ -47,7 +48,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 
 | function | status | baseline % | now % | target size | our size |
 |---|---|---|---|---|---|
-| fn_8002FDB8 | pending | 10.7% | 99.9% | 1720 | 1720 |
+| fn_8002FDB8 | matched | 10.7% | 100% | 1720 | 1720 |
 | fn_80028628 | pending | 14.5% | 99.5% | 2336 | 2336 |
 | spawnDaisyStarEffect | pending | 15.1% | 99.1% | 2528 | 2528 |
 | fn_80031034 | pending | 16.8% | 98.2% | 1936 | 1936 |
@@ -64,7 +65,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80027300 | matched | 34.5% | 100% | 884 | 884 |
 | fn_8002D82C | pending | 34.9% | 99.6% | 1084 | 1084 |
 | fn_800297F0 | matched | 39.6% | 100% | 1240 | 1240 |
-| fn_80030720 | pending | 40.5% | 99.9% | 1640 | 1640 |
+| fn_80030720 | matched | 40.5% | 100% | 1640 | 1640 |
 | fn_8002F258 | pending | 37.0% | 100% | 924 | 924 |
 | fn_80029CC8 | exhausted | 42.9% | 98.8% | 1284 | 1284 |
 | fn_8002A85C | pending | 48.4% | 98.8% | 1036 | 1036 |
@@ -75,7 +76,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80033794 | matched | 56.8% | 100% | 56 | 56 |
 | fn_80033CC8 | matched | 57.2% | 100% | 668 | 668 |
 | pitchingMachinePitching | matched | 54.2% | 100% | 204 | 204 |
-| fn_8002E3DC | pending | 59.0% | 99.0% | 1100 | 1100 |
+| fn_8002E3DC | exhausted | 59.0% | 99.0% | 1100 | 1100 |
 | fn_8003403C | pending | 60.3% | 100% | 184 | 184 |
 | fn_8003414C | exhausted | 60.8% | 97.0% | 212 | 212 |
 | fn_80027674 | matched | 60.8% | 100% | 676 | 676 |
@@ -89,8 +90,8 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80028F48 | pending | 66.1% | 99.0% | 1556 | 1556 |
 | fn_80032064 | matched | 64.6% | 100% | 544 | 544 |
 | fn_80033620 | matched | 67.3% | 100% | 372 | 372 |
-| fn_80032284 | pending | 66.9% | 99.1% | 616 | 620 |
-| fn_800330CC | pending | 67.0% | 99.1% | 492 | 496 |
+| fn_80032284 | matched | 66.9% | 100% | 616 | 616 |
+| fn_800330CC | matched | 67.0% | 100% | 492 | 492 |
 | allocParticleEffect | exhausted | 68.4% | 98.2% | 308 | 312 |
 | fn_80031F34 | exhausted | 72.1% | 96.9% | 260 | 260 |
 | setDaisyStarEffectTarget | matched | 70.0% | 100% | 124 | 124 |
@@ -109,7 +110,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80026998 | pending | 8.2% | 99.6% | 1216 | 1220 |
 | fn_800335BC | matched | 99.2% | 100% | 48 | 48 |
 | setParticleXform | pending | 99.7% | 100% | 216 | 216 |
-| fn_800317C4 | pending | 0.0% | 99.9% | 1248 | 1248 |
+| fn_800317C4 | exhausted | 0.0% | 99.9% | 1248 | 1248 |
 | fn_8002C2D0 | matched | 62.1% | 100% | 668 | 668 |
 | fn_8002955C | matched | 64.6% | 100% | 660 | 660 |
 | fn_800337CC | matched | 78.3% | 100% | 144 | 144 |
@@ -858,6 +859,37 @@ fn_80032038 (depth-sort comparator passed to fn_800C07BC)
   readability pass: done (entries read as ParticleSortEntry.z).
 
 GX setup readability: minigamesGXStuff now names its GX arguments from include/Dolphin/GX/GXEnum.h (codegen-neutral). The rest of the file still passes raw GX numbers (GXSetTevOrder(0, 0, 1, 4), GXSetZMode(1, 3, 0), GXSetBlendMode(1, 4, 6, 0), GXBegin(0x80, 0, 4) ...); worth one file-wide pass once the functions are done.
+
+### Check-in 52: fn_800317C4, fn_80030720, fn_8002FDB8, fn_8002E3DC, fn_80032284, fn_800330CC
+
+fn_80030720
+  baseline: 99.96 report
+  [52] `f32 half` declared at the start of the else block instead of at the top -> 99.72 objdiff; the only remaining rows are the lbl_800E6790 vs @1066 pool relocation -> 100 report (matched)
+  readability pass: done (no new literals with names).
+
+fn_8002FDB8
+  baseline: 99.98 report
+  [52] `if (PSVECMag(&axis))` truth test instead of `0.0f != PSVECMag(&axis)` -> 99.73 objdiff, only the lbl_800E679C vs @1029 pool relocation left -> 100 report (matched)
+  readability pass: done.
+
+fn_800317C4
+  baseline: 99.81 objdiff / 99.94 report (f20/f21 swapped between the sin and cos values)
+  [52] declaration orders of s/co/sinV/cosV: inert; table lookups in swapped order 93.56; `vel * sinV` operand order 99.78 -> exhausted.
+
+fn_8002E3DC
+  baseline: 99.00 objdiff
+  [52] draw loop through a walking `Vec* v` (declared at the top or first; also with the MultVec loop) 98.95; separate `j` counter for the draw loop (declared last or first): same; `return !alive`: same; literal 0.5f/0.0f: same; alive assigned after the declarations: same; node assigned after GXSetBlendMode 97.55; idx local removed (node[0x4D] inline) 98.18 -> exhausted. Remaining: the alive, first-loop and draw-loop pointer registers numbered differently (target alive r22, draw pointer r5 and counter r4; ours r24, r4/r5).
+
+fn_80032284
+  baseline: 99.10 objdiff (616 vs 620)
+  [52] `*(s32*)(node + 0x1C) = *(s16*)(node + 0x4A) = cfg[5];` as one chained assignment (the target stores the halfword and sign-extends the same loaded value; behaviour unchanged) 99.72; cfg[4] = 0xFF written before cfg[2]/cfg[3] 99.32; both 99.97 objdiff, only the lbl_803CC614 vs @2069 relocation left -> 100 report (matched; size 616 = target). cfg[4] before cfg[0] with the chain 99.89; the 0x1C store re-reading the node field 99.33.
+  readability pass: done (cfg words are config values with no enum).
+
+fn_800330CC
+  baseline: 99.19 objdiff (ours 4 bytes longer: an extra `mr r3, r31` before the epilogue)
+  [52] the target never sets r3, so the function returns void (matching the only external declaration, in debug/rep_0610.c): `void fn_800330CC(...)` with the `return g;` removed -> only the lbl_803CC6D0/6D4 pool relocations left -> 100 report (matched; size 492 = target). No caller in this file uses a return value.
+  readability pass: done.
+  Note: debug/rep_0610.c declares the parameters in a different order (f32 e fifth), but the floats go in FPRs either way, so the call is ABI-compatible; not touched.
 
 ## Open questions
 
