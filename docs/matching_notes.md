@@ -6559,3 +6559,21 @@ resolves once the unit defines its own `.sdata2`. Measure per function: in the s
 0.3-4.6 points, but fn_8003414C dropped 2-3.5 points per line, so it really reads the named constants. This
 contradicts the "codegen stays byte-identical" assumption in the text-engine `.sdata2` note above when stores are
 involved.
+
+## Function-order sweep, part 2: menus, game stats and particle_effects (2026-12-09)
+
+- A scan of all 194 units built with `-inline deferred` (read from the cflags in build.ninja, so DOL
+  units such as particle_effects are included) found 16 more written lowest address first:
+  menus rep_1028, text_0323C, text_50898, text_4D960, text_4B1AC, text_94854, text_01254,
+  text_8082C, text_3A8FC, options_screen, challenge_file_select; game stat_tracking,
+  at_bat_results, result_stats, stat_lookups; and main particle_effects. All are reversed now.
+  Still mixed, left alone: the TRK library units and collision_primitives (already reversed upstream).
+- `#pragma dont_inline on/reset` ranges cannot move as a block. Give each function that sat inside
+  a range its own on/reset pair, then reorder. No function score changed in any of the 16 units.
+- The 15 menus/game units gained no section score: they have no literal pools or exception tables
+  for order to move. particle_effects did: .sdata2 43.9 -> 93.15, extab 42.24 -> 99.57, extabindex
+  0 -> 97.7. A DOL unit with `-cpp_exceptions on` gets its extab/extabindex order from function
+  order too.
+- Moving callers above callees means functions are used before they are defined. A forward
+  declaration block for the unit's functions above the first definition fixes the compile and does
+  not change codegen.

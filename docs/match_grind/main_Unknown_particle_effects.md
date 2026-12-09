@@ -4,7 +4,7 @@ Status: Opus pass finished (check-in 59, 2026-12-09). No pending functions: 41 o
 
 Left before the unit can flip to Object(Matching):
 - Data in C: the unit's own .data/.bss/.sdata/.sbss objects (lbl_803CBC70..lbl_803CBC84 and the tables) are not defined in particle_effects.c yet, and the float constants in .sdata2/.rodata are still compiler pool entries (`@NNN`) rather than the target's named symbols. Every remaining "pool labels only" function depends on this.
-- Reverse address order: the unit builds with `-inline deferred`, so the .c must be reordered into reverse address order (keeping static inline helpers above their callers) before the flip; extabindex stays at 0% until then.
+- Reverse address order: DONE 2026-12-09. Definitions are now highest address first, with static inline helpers, data and a forward-declaration block for all 69 functions above them; each function that sat in a `#pragma dont_inline` range now carries its own on/reset pair. No function score changed; .sdata2 43.9 -> 93.15, .rodata 84.19 -> 85.33, extab 42.24 -> 99.57, extabindex 0 -> 97.7. New functions must be inserted at their address position (descending).
 - GX enum naming pass: most draw functions still pass raw GX numbers (GXSetTevOrder(0, 0, 1, 4), GXBegin(0x80, 0, 4), GXSetBlendMode(1, 4, 5, 0), ...). Only minigamesGXStuff, fn_80033CC8 and fn_80033B58 use the GXEnum.h names. This is codegen-neutral and should be done in one sweep.
 
 Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.h). Pass: redraft from target asm, two functions per check-in, lowest score first.

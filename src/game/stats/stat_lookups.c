@@ -6,30 +6,6 @@
 
 extern f32 lbl_3_data_5FC4[12];
 
-// .text:0x0006D564 size:0xA0 mapped:0x806AC5F8
-int getAdjustedPitcherStamina(int team, int rosterID, int amount) {
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_EXHIBITION_GAME ||
-        g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        if (amount < 0 && PitcherStats_P1_P2[team][rosterID].stamina < -amount) {
-            PitcherStats_P1_P2[team][rosterID].stamina = 0;
-        } else {
-            PitcherStats_P1_P2[team][rosterID].stamina += amount;
-        }
-    }
-    return PitcherStats_P1_P2[team][rosterID].stamina;
-}
-
-// .text:0x0006D604 size:0x54 mapped:0x806AC698
-BOOL checkFieldingStat(int team, int rosterID, E(int, FIELDING_ABILITY) ability) {
-    if (g_d_GameSettings.minigamesEnabled) {
-        team = 0;
-    }
-    if ((1 << ability) & inMemRoster[team][rosterID].stats.FieldingStats) {
-        return TRUE;
-    }
-    return FALSE;
-}
-
 // .text:0x0006D658 size:0x7C mapped:0x806AC6EC
 int calculateChemistry(int team, E(int, CHAR_ID) charIdA, E(int, CHAR_ID) charIdB) {
     s8 exhibitionMatch = g_d_GameSettings.exhibitionMatchInd;
@@ -43,4 +19,28 @@ int calculateChemistry(int team, E(int, CHAR_ID) charIdA, E(int, CHAR_ID) charId
         chem = 100;
     }
     return chem;
+}
+
+// .text:0x0006D604 size:0x54 mapped:0x806AC698
+BOOL checkFieldingStat(int team, int rosterID, E(int, FIELDING_ABILITY) ability) {
+    if (g_d_GameSettings.minigamesEnabled) {
+        team = 0;
+    }
+    if ((1 << ability) & inMemRoster[team][rosterID].stats.FieldingStats) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// .text:0x0006D564 size:0xA0 mapped:0x806AC5F8
+int getAdjustedPitcherStamina(int team, int rosterID, int amount) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_EXHIBITION_GAME ||
+        g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+        if (amount < 0 && PitcherStats_P1_P2[team][rosterID].stamina < -amount) {
+            PitcherStats_P1_P2[team][rosterID].stamina = 0;
+        } else {
+            PitcherStats_P1_P2[team][rosterID].stamina += amount;
+        }
+    }
+    return PitcherStats_P1_P2[team][rosterID].stamina;
 }
