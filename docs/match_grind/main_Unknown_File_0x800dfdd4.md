@@ -200,6 +200,14 @@ fn_800E3E3C
   Left: frame 0x70 vs ours 0x68 (another inline in the original?), callee-saved numbering (target w r31,
       cursor r29, plane r28; ours w r23).
 
+HVQM4Work readers (S3, approved by the user): `reader[13]` is split into the groups the code uses. The offsets did not
+change, and the object disassembly (with relocations) is byte-identical to before:
+  dcReader[3] 0x30D8 (tree 0, signed; DC sums in fn_800E10B4 / fn_800E423C, DC + contrast in fn_800E3860),
+  dcRunReader[3] 0x3114 (tree 1; DC zero runs in fn_800E10B4), weightReader[3] 0x3150 (tree 2; block weights in
+  fn_800E1708 / fn_800E1BB4), valueReader[2] 0x318C (tree 3; flat-plane / block-tag values, luma then chroma),
+  runReader[2] 0x31B4 (tree 1; their zero runs). Names come from how each group's decoded values are used. They are
+  not the original names.
+
 Leads for other functions now that static inline works: the target frames are larger than ours in fn_800E423C
 (+0x40), fn_800E10B4 (+8), fn_800E33AC (+0x10) and fn_800E3E3C (+8). That is consistent with inlined helpers in
 the original (an inline function's locals keep their own stack slots), e.g. the "sum escape-coded values" loop
