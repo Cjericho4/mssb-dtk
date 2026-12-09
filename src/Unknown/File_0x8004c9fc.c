@@ -888,7 +888,7 @@ void fn_8004DB90(void) {
             } else if (charSelectStruct.slotTeam[i] >= 0) {
                 CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_FORWARD;
                 color = fn_80036214(item, 0, 0, CHAR_SELECT_BYTE(0x8D));
-                CSS_CAPTAIN_RECORD(i + 3)->rgba = (color & 0xFFFFFF00) | (CSS_CAPTAIN_RECORD(i + 3)->rgba & 0xFF);
+                CSS_SCENE_RECORD_AT(3, i)->rgba = (color & 0xFFFFFF00) | (CSS_SCENE_RECORD_AT(3, i)->rgba & 0xFF);
                 CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_FORWARD;
                 CSS_CAPTAIN_RECORD(r17)->flags |= UI_FLAG_VISIBLE;
                 if ((CSS_CAPTAIN_RECORD(r17)->frame >> 16) <= 12) {
@@ -989,11 +989,11 @@ void fn_8004E2EC(void) {
             continue;
         }
         load_Icon(item, 11 + i, 1, 0x19, (challengeCaptainCharIDArray + mode * 6)[i]);
-        CSS_CAPTAIN_RECORD(11 + i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
-        CSS_CAPTAIN_RECORD(17 + i)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_CAPTAIN_RECORD(17 + i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
+        CSS_SCENE_RECORD_AT(11, i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
+        CSS_SCENE_RECORD_AT(17, i)->flags &= ~UI_FLAG_VISIBLE;
+        CSS_SCENE_RECORD_AT(17, i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
         load_Icon(item, 17 + i, 1, 0x1A, CHAR_SELECT_BYTE(0x8D));
-        CSS_CAPTAIN_RECORD(3 + i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
+        CSS_SCENE_RECORD_AT(3, i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
     }
     CSS_CAPTAIN_RECORD(10)->frame = CHAR_SELECT_BYTE(0x8D) << 16;
     load_Icon(item, 23, 1, 0x1A, CHAR_SELECT_BYTE(0x8D));

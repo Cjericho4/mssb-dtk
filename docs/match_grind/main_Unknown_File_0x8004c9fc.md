@@ -13,9 +13,9 @@ Flags: -cpp_exceptions on (configure.py), -inline auto (not deferred); functions
 | fn_8004FD64, fn_8004FDA0, addOrRemoveCharacterToTeam, fn_80050F78 | matched | 100 |
 | cssLoadingRelated_1, css_initValues, fn_8004D990, fn_8004EEF4, fn_8004FDE8, fn_8004D0F0 | matched | 100 |
 | fn_8004F10C, fn_8005138C, fn_8004D4F0 | matched | 100 (O4) |
-| fn_8004D460 | pending | 99.94 (O4) |
-| fn_8004DB90 | pending | 99.55 |
-| fn_8004E2EC | pending | 97.43 |
+| fn_8004D460 | exhausted | 99.94 (O4) |
+| fn_8004DB90 | pending | 99.57 (O4) |
+| fn_8004E2EC | pending | 97.72 (O4) |
 | fn_8004CCC0 | pending | 97.11 |
 | challengeCaptainSelect_returnsCharID | pending | 96.96 |
 | fn_8004F964 | pending | 94.62 |
@@ -175,7 +175,8 @@ Table synced to the report (rep_dol7v): the [O2]/[O3] results were only in the s
 fn_8004F10C / fn_8005138C (shared cause: slotTeam byte loaded into r7 instead of r5 before extsb)
   [1] CHAR_SELECT_BYTE(0x74 + ...) for the condition, `s32 team` / `s8 team` local, `4 + slotTeam[i]`,
       `(&slotTeam[0])[i]`: no change. Ternary into one load_Icon call: 98.93. Byte view `(s8)CHAR_SELECT_BYTE(0x28 + i)`: 99.60.
-  [2] `(s8)charSelectStruct.slotTeam[i] + 4` in the "+ 4" load_Icon argument -> 100 (kept). The cast is a no-op on
+  [2] `(s8)charSelectStruct.slotTeam[i] + 4` in the "+ 4" load_Icon argument -> 100 (kept for matching; passed to
+      the user as a possible revert). It is a no-op cast on
       the s8 field (same value, same behaviour); it suggests the original field or view was not s8 at that point.
       `u8 team` local with (s8) casts also gives 100 but is clumsier. Applied at all four `slotTeam[i] + 4` sites
       for consistency; the other two sites lift fn_8004F964 94.58 -> 94.62 and fn_80051D00 93.75 -> 93.79.
@@ -191,3 +192,29 @@ fn_8004D4F0
 fn_8004D460
   [1] the same pointer walk in the slot search -> 99.94 (kept). Left: frame 0x20 vs ours 0x10 (target keeps the
       `value` parameter in a larger frame).
+
+### [O4] check-in 2 (fn_8004D460, fn_8004DB90, fn_8004E2EC)
+
+Finding (applies across the unit): where the target computes a record index as `firstHandle + i` and then adds the
+constant (add rX,fh,i; addi rX,rX,N; slwi; lwzx), the source spelling is `firstHandle + N + i`, i.e.
+CSS_SCENE_RECORD_AT(N, i). `CSS_CAPTAIN_RECORD(N + i)` (= fh + (N + i)) commutes the add (i + fh), and
+`fh + i + N` folds N into the load displacement. Lead for fn_8004F964 / fn_80051D00 / fn_8004CCC0 and the
+captain / grid functions: check their `i + N` record sites for the same pattern.
+
+fn_8004D460
+  [2] (O4) the per-port body as a `static inline setPortCursor(isCharID, port, value)` called once (83.33) or from
+      the 1-iteration loop (99.11); pointer parameter (83.33); `int values[1]` array (99.94, same). Frame stays
+      0x10 vs 0x20 -> exhausted.
+fn_8004DB90
+  [1] (O4) rgba write: CSS_SCENE_RECORD_AT(i, 3) on both sides 99.02 (the 3 folds into the displacement), on one side
+      98.45-98.83; `3 + i` no change; the r3 local on one side 98.45-98.81; CSS_SCENE_RECORD_AT(3, i) -> 99.57
+      (kept). Left: the 0x8D-indexed claim loop, where the target hoists `&cs[0x78 + p]` / `&cursorPos[p]` into
+      registers and ours folds the displacement (unchanged from [O2]).
+fn_8004E2EC
+  [1] (O4) explicit index spellings for one site: `(11 + i) + fh` same, `(i + fh) + 11` / `(fh + i) + 11` /
+      `i + fh + 11` 93.4-93.5, `11 + fh + i` / `fh + 11 + i` 97.50. All four loop sites as CSS_SCENE_RECORD_AT(N, i)
+      -> 97.72 (kept); the loop body now matches.
+  [2] (O4) prologue: element write before the item load, addGraphicsElementToScene(currentDrawingItem, ...), mode
+      assigned after the declarations, item initialised at its declaration: no change; item loaded after the call:
+      96.98. Left: the target loads currentDrawingItem straight into its saved register (and charSelectStruct's
+      address first); ours loads into r3 and copies.
