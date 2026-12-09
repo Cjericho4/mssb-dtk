@@ -1128,7 +1128,6 @@ BOOL fn_80028F48(u8* group) {
     u8* tex;
     Vec pos;
     f32 angle;
-    f32 half;
     f32 hs;
     f32 hc;
     s32 a;
@@ -1154,7 +1153,6 @@ BOOL fn_80028F48(u8* group) {
     do {
         if (*(s16*)(node + 0x38) != 0) {
             *(s16*)(node + 0x38) -= (lbl_80366158[0x28] == 0);
-            link = (u8**)node;
         } else if (*(s16*)(node + 0x3A) > 0) {
             idx = node[0x3C];
             if (idx != prevTex) {
@@ -1207,10 +1205,9 @@ BOOL fn_80028F48(u8* group) {
                 if (*(s16*)(node + 0x3A) < node[0x3F]) {
                     a = node[0x37] - (s8)node[0x3E];
                     /* clamp to zero, same as if (a < 0) a = 0 */
-                    a &= ~(a >> 31);
-                    node[0x37] = a;
-                } else if ((s8)node[0x3D] != 0 && node[0x37] < node[0x40]) {
-                    a = node[0x37] + (s8)node[0x3D];
+                    node[0x37] = a & ~(a >> 31);
+                } else if (*(s8*)(node + 0x3D) != 0 && node[0x37] < node[0x40]) {
+                    a = node[0x37] + *(s8*)(node + 0x3D);
                     if (a > node[0x40]) {
                         a = node[0x40];
                     }
@@ -1219,10 +1216,10 @@ BOOL fn_80028F48(u8* group) {
             }
 
             PSMTXMultVec(lbl_8017FFE0, (Vec*)(node + 0x4), &pos);
-            half = *(f32*)(node + 0x30) * 0.5f;
+            hc = *(f32*)(node + 0x30) * 0.5f;
             angle = 2048.0f * *(f32*)(node + 0x28);
-            hs = half * fn_800335BC((s32)angle);
-            hc = half * fn_800335EC((s32)angle);
+            hs = hc * fn_800335BC((s32)angle);
+            hc = hc * fn_800335EC((s32)angle);
 
             GXBegin(0x80, 0, 4);
             GXPosition3f32(pos.x + hs, pos.y + hc, pos.z);
@@ -1249,14 +1246,11 @@ BOOL fn_80028F48(u8* group) {
                 removedTail = node;
                 *(u8**)node = NULL;
                 ((ParticleGroup*)group)->count--;
-            } else {
-                link = (u8**)node;
+                continue;
             }
-        } else {
-            link = (u8**)node;
         }
-        node = *link;
-    } while (node != NULL);
+        link = (u8**)node;
+    } while ((node = *link) != NULL);
 
     if (removedHead != NULL) {
         fn_80033794(removedHead);
@@ -1812,15 +1806,14 @@ BOOL fn_8002B014(u8* group) {
 
 void fn_8002B400(u8* group, u8* desc, Vec* src) {
     u8* node;
-    s32 i;
     s32 delay;
+    s32 i;
     f32 w;
     f64 base1;
     s32* c = (s32*)desc;
     f32* d = (f32*)desc;
 
-    i = 0;
-    delay = 0;
+    delay = i = 0;
     node = *(u8**)(group + 0xC);
     base1 = -0.1;
     do {
@@ -1844,7 +1837,7 @@ void fn_8002B400(u8* group, u8* desc, Vec* src) {
         *(s16*)(node + 0x18) = (s16)((c[25] - c[24]) / *(s16*)(node + 0x1C));
         *(f32*)(node + 0x14) = (d[23] - d[22]) / (f32)(*(s16*)(node + 0x1E) - *(s16*)(node + 0x1C));
         *(s16*)(node + 0x1A) = (s16)((c[26] - c[25]) / (*(s16*)(node + 0x1E) - *(s16*)(node + 0x1C)));
-        *(s16*)(node + 0x48) = 0;
+        *(s16*)(node + 0x48) = delay;
     } while ((node = *(u8**)node) != NULL);
 
     {
@@ -1938,14 +1931,13 @@ void fn_8002B7F8(Vec* src, u8* desc, u8 flag) {
         if (g != NULL) {
             gb = (u8*)g;
             g->texture = c[0];
-            if (flag && c[2] != 0) {
+            if (flag) {
                 second = fn_800337CC(&listA, c[2], TRUE);
-                if (second != NULL) {
-                    *(ParticleNode**)(gb + 0x18) = second->nodes;
-                    *(u16*)(gb + 0x1C) = c[2];
-                } else {
+                if (second == NULL) {
                     return;
                 }
+                *(ParticleNode**)(gb + 0x18) = second->nodes;
+                *(u16*)(gb + 0x1C) = c[2];
             } else {
                 *(ParticleNode**)(gb + 0x18) = NULL;
                 *(u16*)(gb + 0x1C) = 0;
@@ -3851,11 +3843,12 @@ void fn_800332B8(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2) {
 #pragma dont_inline reset
 
 f32 fn_800335BC(s32 angle) {
-    s32 idx = angle;
-    s32 sign = idx >> 31;
+    s32 idx;
 
-    idx = (idx ^ sign) - sign;
-    idx &= 0x7FF;
+    if (angle < 0) {
+        angle = -angle;
+    }
+    idx = angle & 0x7FF;
     if (idx >= 0x401) {
         idx = 0x800 - idx;
     }

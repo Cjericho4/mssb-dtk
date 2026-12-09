@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 46: unit 98.52% fuzzy; .text 98.52%. fn_80028F48 99.0%, fn_8002B7F8 99.6%, fn_8002B400 98.8%; fn_800335BC 100% (helper rewrite), fn_8002C56C 98.2% (inlines it).
 After check-in 45: unit 98.42% fuzzy; .text 98.18%. fn_80027300 100% (objdiff 99.84%: sdata2 pool names only), fn_8002A1CC 99.9%, spawnPeachStarEffect 98.9%.
 After check-in 44: unit 98.25% fuzzy; .text 98.02%. maybeTexOrSpriteRelated 98.2%, fn_800332B8 98.4%; fn_80031F34 and fn_8003414C marked exhausted (unchanged at 96.9% / 97.0%).
 After check-in 43: unit 98.21% fuzzy; .text 97.97%. fn_80033620 100%, fn_80029CC8 98.8%, fn_80031034 97.9%.
@@ -46,7 +47,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | spawnDaisyStarEffect | pending | 15.1% | 98.7% | 2528 | 2528 |
 | fn_80031034 | pending | 16.8% | 97.9% | 1936 | 1932 |
 | fn_80027968 | pending | 22.0% | 94.2% | 3012 | 3052 |
-| fn_8002C56C | pending | 22.3% | 98.0% | 2148 | 2148 |
+| fn_8002C56C | pending | 22.3% | 98.2% | 2148 | 2148 |
 | fn_8002F5F4 | pending | 21.0% | 99.6% | 1032 | 1032 |
 | fn_8002BC84 | pending | 23.9% | 100% | 1612 | 1612 |
 | fn_800328E0 | exhausted | 24.3% | 92.2% | 2028 | 2036 |
@@ -64,7 +65,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002A85C | pending | 48.4% | 97.9% | 1036 | 1040 |
 | fn_800332B8 | pending | 49.1% | 98.4% | 772 | 772 |
 | fn_8002ECA0 | pending | 49.4% | 99.8% | 1292 | 1292 |
-| fn_8002B7F8 | pending | 48.8% | 97.6% | 1164 | 1172 |
+| fn_8002B7F8 | pending | 48.8% | 99.6% | 1164 | 1160 |
 | fn_800324EC | exhausted | 51.9% | 87.1% | 1012 | 960 |
 | fn_80033794 | matched | 56.8% | 100% | 56 | 56 |
 | fn_80033CC8 | pending | 57.2% | 98.7% | 668 | 672 |
@@ -76,11 +77,11 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80031CA4 | matched | 61.7% | 100% | 656 | 656 |
 | fn_8002E828 | pending | 62.4% | 99.0% | 1144 | 1144 |
 | fn_8002F9FC | pending | 62.8% | 99.4% | 956 | 956 |
-| fn_8002B400 | pending | 63.5% | 97.5% | 1016 | 1020 |
+| fn_8002B400 | pending | 63.5% | 98.8% | 1016 | 1020 |
 | fn_80030D88 | pending | 62.4% | 98.8% | 684 | 684 |
 | fn_8002AC68 | pending | 65.2% | 97.7% | 940 | 940 |
 | fn_80030470 | pending | 62.7% | 98.6% | 688 | 688 |
-| fn_80028F48 | pending | 66.1% | 97.5% | 1556 | 1564 |
+| fn_80028F48 | pending | 66.1% | 99.0% | 1556 | 1556 |
 | fn_80032064 | matched | 64.6% | 100% | 544 | 544 |
 | fn_80033620 | matched | 67.3% | 100% | 372 | 372 |
 | fn_80032284 | pending | 66.9% | 99.1% | 616 | 620 |
@@ -101,7 +102,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80032038 | pending | 98.2% | 98.1% | 44 | 44 |
 | fn_80033B58 | pending | 98.6% | 100% | 368 | 368 |
 | fn_80026998 | pending | 8.2% | 99.6% | 1216 | 1220 |
-| fn_800335BC | pending | 99.2% | 99.1% | 48 | 48 |
+| fn_800335BC | matched | 99.2% | 100% | 48 | 48 |
 | setParticleXform | pending | 99.7% | 100% | 216 | 216 |
 | fn_800317C4 | pending | 0.0% | 99.9% | 1248 | 1248 |
 | fn_8002C2D0 | matched | 62.1% | 100% | 668 | 668 |
@@ -320,6 +321,9 @@ fn_8002B7F8 (effect spawner: dual-list group type 0xE, update fn_8002B014; calle
   [S1] listA/listB declaration order (stack 0x68/0x8) and if (second == NULL) first -> 97.6%, 1172 vs 1164
   note: the third parameter is tested as a byte (clrlwi r5,24) so it is u8 here; the shared header declares int count (ABI-compatible). fn_8002B014 is now BOOL so it can be the group callback.
   next: register numbering, the 8-byte size difference (likely the second take's inline shape).
+  [46] behaviour fix: in the new-group branch the target tests only `flag` (no `c[2] != 0`); the second fn_800337CC runs with c[2] as is -> 99.26; NULL result written as an early `return` before the stores -> 99.60, 1160 vs 1164. Keeping the c[2] test with the early return: 97.96
+  [46] g/gb: `gb = (u8*)(g = ...)` same; no gb at all 99.26
+  remaining: the target returns the first fn_800337CC inline result in r4 and copies it to r30 after the flag test (`mr r30,r4`, 4 bytes); ours allocates g straight into r30. Same family as the linkNewGroup result copy.
 
 fn_800324EC (one-node effect at an animation coordinate, plus optional fn_8002A1CC burst; callers rep_0610.c, File_0x80062be4.c)
   baseline: 53.6% (draft 740 bytes vs 1012)
@@ -391,6 +395,9 @@ fn_8002B400 (1016 vs 1020; 63.5 -> 95.5)
 - Particle node init for the fn_8002B014 group: loop 1 sets the list-B nodes (0x40 colour 0xFF, alpha from desc, size ramp, position src with y mirrored about lbl_803CC660, step values from desc deltas with signed divides), loop 2 sets the ring nodes placed on a circle (cos/sin of an angle that advances per node), with the delay staggered by 2 per node.
 - [S1] desc fields are signed s32 / f32 (`c[]`, `d[]`), not u32 (divw instead of divwu); store order from the target; y = lbl_803CC660 + -src->y; angle expression written inline twice (cos and sin) with hoisted constants in a block; **behaviour fix**: the second loop's angle index steps by 1 and the 0x48 delay by 2 (previous draft stepped the angle by 2 and kept delay 0); first loop is a do-while. 63.5 -> 95.5 (kept).
   next: register allocation only; target keeps a zero in r30 (li r30,0 shared with the delay start) and a different constant register order (f28..f31 vs ours f28..f31 shifted); `node[0x4E]=0` and `0x48` store may use the delay variable.
+  [46] (check-in 46) loop 1's 0x48 store written `= delay` with `delay = i = 0;`: 97.52 -> 98.60 (other combinations: separate inits, `i = delay = 0`, 0x4E = delay as well (97.42), 0x4E = i, declaration init, init after the node load: 97.42-97.62); `s32 delay;` declared before `s32 i;` -> 98.70 objdiff / 98.78 report (i now in r28 as in the target)
+  [46] block-local node for loop 2 (98.68), for loop (same), sweep: no gain
+  remaining: delay r29 vs r30, loop-2 node r30 vs r29, and the zero for node[0x4E] in its own li r0 instead of delay's register (target 1016, ours 1020).
 
 ### Check-in 20: fn_80030470, fn_80032064
 
@@ -686,6 +693,13 @@ fn_80028F48 (check-in 39; target 1556, ours 1564)
   [3] removedTail cleared before removedHead -> 97.42 (kept); chained -> same
   note: no per-vertex size read here (the vertex block uses precomputed hs/hc from the sin/cos table), so the fn_80026E58 finding does not apply.
   remaining: node register numbering (target r27, ours r24) and an extra `mr` for link = node in the delay branch (8 bytes); the a/clamp block register order.
+  [46] min/width config-pair recipe: not applicable (draw/update routine, no config pairs)
+  [46] single `link = node;` at the loop bottom with `continue` after the removal (target threads the delay branch, the life <= 0 branch and the not-removed path into one `mr` block) -> 98.19 objdiff, size 1552 vs 1556
+  [46] alpha block: truth test on the step (`(s8)node[0x3D] &&`) -> 98.29; clamp written `node[0x37] = a & ~(a >> 31)` -> +0.02; step read through `*(s8*)(node + 0x3D)` in both the test and the add (target extsb. on the test and a second extsb on the add, not CSE'd) -> 98.59, 1556/1556. Tried and no gain: add operand swap, `(s32)(s8)` cast, `if (a < 0) a = 0` clamp (97.88)
+  [46] half-size kept in hc: `hc = size * 0.5f; hs = hc * sin; hc = hc * cos` -> 98.62 (no `half` local); half-first/angle-first order, operand swaps, no-local form (96.16) no gain
+  [46] fn_800335BC body rewritten `if (angle < 0) angle = -angle; idx = angle & 0x7FF;` (no sign local): helper itself 99.17 -> 100, fn_80028F48 98.87 objdiff / 99.02 report, fn_8002C56C 98.01 -> 98.21. `(sign ^ idx)` order 98.65; `if (idx < 0)` on a copy dropped the helper to 81.67; __abs 95.00. Same rewrite of fn_800335EC: worse (98.80), not kept
+  [46] sweep (85 variants) and node/prev*/tex init order (6 variants): no gain
+  remaining: node in r24 vs target r27, prevTex r27 vs r24 (pure swap).
 
 fn_80032064 (check-in 40; 544 vs 544)
   baseline: 95.22
@@ -793,6 +807,11 @@ fn_800332B8 (check-in 44; 772 vs 772, was 764)
   [3] Vec declarations cross, up, copy -> 97.95 (kept; other orders 97.90..97.93); angle declared first -> same
   [4] the rotation block as a static inline -> 89.38 (it sits inside the dont_inline region and becomes a call; reverted)
   remaining: frame layout (target copy 0x18, up 0x24, cross 0x30), angle kept in a stack slot at 0x14 across the cross-product call (ours keeps it in f30), and one `mr` before the last cosine lookup on b.
+
+fn_800335BC (sine lookup from the folded cosine table)
+  baseline: 99.17 objdiff
+  [46] `if (angle < 0) angle = -angle; idx = angle & 0x7FF;` with no sign local -> 100 (matched); see fn_80028F48 [46] for the variants
+  readability pass: done (no literals with names: 0x7FF/0x401/0x800 are the table's period and fold point).
 
 ## Open questions
 
