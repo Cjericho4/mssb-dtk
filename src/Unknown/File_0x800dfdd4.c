@@ -381,7 +381,6 @@ s16 fn_800E0CC8(HVQM4Reader* reader) {
     return tree->left[node];
 }
 
-// Decodes the three downsampled "flat" planes: run-length coded zeros plus Huffman values.
 static inline int getBit(HVQM4Reader* reader) {
     u8 bit;
 
@@ -409,6 +408,7 @@ static inline s16 huffDecode(HVQM4Reader* reader) {
     return value;
 }
 
+// Decodes the three downsampled "flat" planes: run-length coded zeros plus Huffman values.
 void fn_800E0D60(HVQM4Work* w) {
     s32 run;
     u8* out;

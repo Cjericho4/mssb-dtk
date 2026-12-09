@@ -232,6 +232,15 @@ out-of-line copy and is still called by fn_800E10B4 / fn_800E3860 / fn_800E423C 
   0x68 vs 0x50 and fn_800E1708 / 1BB4 are 0x40 vs 0x30, so no single body matches every frame yet. Lead: those
   functions may use a differently written decode.
 
+Huffman decode body (S4, one pass as the user asked; not kept). The helper body was varied while every user of
+huffDecode kept calling it (fn_800E0D60 / 1708 / 1BB4 / 33AC; base 99.95 / 98.57 / 98.64 / 98.27):
+  no `value` local: 0D60 99.93, rest same. `if (getBit(reader))` without the `bit` local (with or without `value`):
+  0D60 99.93, 1708 98.59, 1BB4 98.66, 33AC same. No tree local (reader->tree each time): 84.67 / 96.31 / 96.50 /
+  90.29. getBit with an `int` bit: all four down 1-3 points. getBit returning u8: 0D60 99.93. getBit returning s32,
+  `u8 bit` in the loop, tree / node assigned after the declarations: no change or 0D60 99.93.
+  None is a pure gain, so the current body stays. fn_800E423C / fn_800E10B4 / fn_800E3860 call fn_800E0CC8 out of
+  line, as the target does, so the helper does not apply there.
+
 fn_800E1708 / fn_800E1BB4 (S4; the same edits in both)
   baseline: 93.65% / 93.88%
   [1] pointer steps inside the pixel expression: `MINMAX_PIX(n, *(p = src + colStep))`, `*(p += colStep)` (the target
