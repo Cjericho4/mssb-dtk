@@ -197,6 +197,19 @@ static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
     return head;
 }
 
+static inline void drawQuadVerts(u8* node, Vec* quad) {
+    s32 k;
+
+    for (k = 0; k < 4; k++) {
+        u16* uv;
+
+        GXPosition3f32(*(f32*)(node + 0x4) + quad[k].x, *(f32*)(node + 0x8) + quad[k].y, *(f32*)(node + 0xC) + quad[k].z);
+        GXColor1u32(*(u32*)(node + 0x40));
+        uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
+        GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
+    }
+}
+
 BOOL maybeTexOrSpriteRelated(u8* group) {
     s32 alive = 0;
     GXTexObj texObj;
@@ -480,8 +493,7 @@ void fn_80026998(ParticleSpawnParams* src) {
         } else {
             ParticleGroup* ng;
             ng = fn_800337CC(lbl_803CBC80, src->count, TRUE);
-            ng = linkNewGroup(ng, maybeTexOrSpriteRelated, 0xF, 0x80, 0);
-            if (ng != NULL) {
+            if (linkNewGroup(ng, maybeTexOrSpriteRelated, 0xF, 0x80, 0) != NULL) {
                 initSparkNodes(ng, src);
             }
         }
@@ -2306,9 +2318,9 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
 
 BOOL fn_8002D82C(u8* group) {
     GXTexObj texObj;
+    Vec eye;
     GXTlutObj tlutObj;
     Mtx ident;
-    Vec eye;
     ParticleUV* uvs = (ParticleUV*)lbl_800F78C0;
     ParticleUV* uv;
     u8* paused;
@@ -2556,14 +2568,7 @@ BOOL fn_8002E3DC(u8* group) {
         }
 
         GXBegin(0x80, 0, 4);
-        for (k = 0; k < 4; k++) {
-            u16* uv;
-
-            GXPosition3f32(*(f32*)(node + 0x4) + lbl_80180010[k].x, *(f32*)(node + 0x8) + lbl_80180010[k].y, *(f32*)(node + 0xC) + lbl_80180010[k].z);
-            GXColor1u32(*(u32*)(node + 0x40));
-            uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
-            GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
-        }
+        drawQuadVerts(node, lbl_80180010);
 
         alive += (*(s16*)(node + 0x4A) > 0);
         node = *(u8**)node;
@@ -2641,14 +2646,7 @@ BOOL fn_8002E828(u8* group) {
         }
 
         GXBegin(0x80, 0, 4);
-        for (k = 0; k < 4; k++) {
-            u16* uv;
-
-            GXPosition3f32(*(f32*)(node + 0x4) + lbl_80180010[k].x, *(f32*)(node + 0x8) + lbl_80180010[k].y, *(f32*)(node + 0xC) + lbl_80180010[k].z);
-            GXColor1u32(*(u32*)(node + 0x40));
-            uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
-            GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
-        }
+        drawQuadVerts(node, lbl_80180010);
 
         alive += (*(s16*)(node + 0x4A) > 0);
         node = *(u8**)node;
@@ -2948,14 +2946,7 @@ BOOL fn_8002F9FC(u8* group) {
         }
 
         GXBegin(0x80, 0, 4);
-        for (k = 0; k < 4; k++) {
-            u16* uv;
-
-            GXPosition3f32(*(f32*)(node + 0x4) + lbl_80180010[k].x, *(f32*)(node + 0x8) + lbl_80180010[k].y, *(f32*)(node + 0xC) + lbl_80180010[k].z);
-            GXColor1u32(*(u32*)(node + 0x40));
-            uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
-            GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
-        }
+        drawQuadVerts(node, lbl_80180010);
 
         node = *(u8**)node;
     } while (node != NULL);
@@ -3226,7 +3217,6 @@ BOOL fn_80031034(u8* group) {
     s32 blend;
     s32 alpha;
     s32 i;
-    s32 k;
     f32 off;
 
     alive = 0;
@@ -3330,14 +3320,7 @@ BOOL fn_80031034(u8* group) {
         }
 
         GXBegin(0x80, 0, 4);
-        for (k = 0; k < 4; k++) {
-            u16* uv;
-
-            GXPosition3f32(*(f32*)(node + 0x4) + quad[k].x, *(f32*)(node + 0x8) + quad[k].y, *(f32*)(node + 0xC) + quad[k].z);
-            GXColor1u32(*(u32*)(node + 0x40));
-            uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
-            GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
-        }
+        drawQuadVerts(node, quad);
 
         if (alpha < 0) {
             *(s16*)(node + 0x4A) = 0;
@@ -3720,14 +3703,7 @@ BOOL fn_800328E0(u8* group) {
                 GXLoadTexObj(&texObj, 1);
             }
             GXBegin(0x80, 0, 4);
-            for (i = 0; i < 4; i++) {
-                u16* uv;
-
-                GXPosition3f32(*(f32*)(node + 0x4) + quad[i].x, *(f32*)(node + 0x8) + quad[i].y, *(f32*)(node + 0xC) + quad[i].z);
-                GXColor1u32(*(u32*)(node + 0x40));
-                uv = (u16*)(lbl_800F7860 + (node[0x4E] + i) * 4);
-                GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
-            }
+            drawQuadVerts(node, quad);
             alive++;
             continue;
         }

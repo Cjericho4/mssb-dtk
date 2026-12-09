@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 53: unit 98.75% fuzzy (report). New static inline drawQuadVerts(node, quad) for the GX_QUADS vertex loop, used in fn_8002F9FC, fn_8002E3DC, fn_8002E828, fn_80031034 and fn_800328E0 (all gain); fn_8002D82C stack order fixed. fn_8002F9FC, fn_80026998 and fn_8002D82C marked exhausted; fn_8002E3DC and fn_8002E828 reopened (pending) because the helper moved them.
 After check-in 52: unit 98.72% fuzzy (report); 37 of 69 functions at 100%. fn_80030720, fn_8002FDB8, fn_80032284 and fn_800330CC 100% in the report (objdiff shows only pool-label relocations, `lbl_*` vs `@NNN`); fn_800317C4 and fn_8002E3DC marked exhausted.
 After check-in 51: unit 98.70% (unchanged; no source change). fn_80030D88, fn_80029CC8 and fn_8002E828 marked exhausted.
 After check-in 50: unit 98.70% fuzzy; .text 98.70%. fn_80033CC8 100% (matched, readability done), spawnDaisyStarEffect 99.1%; fn_80030470 marked exhausted.
@@ -51,19 +52,19 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002FDB8 | matched | 10.7% | 100% | 1720 | 1720 |
 | fn_80028628 | pending | 14.5% | 99.5% | 2336 | 2336 |
 | spawnDaisyStarEffect | pending | 15.1% | 99.1% | 2528 | 2528 |
-| fn_80031034 | pending | 16.8% | 98.2% | 1936 | 1936 |
+| fn_80031034 | pending | 16.8% | 98.3% | 1936 | 1936 |
 | fn_80027968 | pending | 22.0% | 94.2% | 3012 | 3052 |
 | fn_8002C56C | pending | 22.3% | 99.98% | 2148 | 2148 |
 | fn_8002F5F4 | pending | 21.0% | 99.6% | 1032 | 1032 |
 | fn_8002BC84 | pending | 23.9% | 100% | 1612 | 1612 |
-| fn_800328E0 | exhausted | 24.3% | 92.2% | 2028 | 2036 |
+| fn_800328E0 | exhausted | 24.3% | 92.4% | 2028 | 2036 |
 | fn_80026E58 | pending | 25.2% | 100% | 1192 | 1192 |
 | maybeTexOrSpriteRelated | pending | 28.6% | 98.2% | 1436 | 1432 |
 | spawnPeachStarEffect | pending | 28.8% | 98.9% | 1784 | 1784 |
 | fn_8002B014 | exhausted | 29.6% | 98.2% | 1004 | 1004 |
 | fn_8002A1CC | pending | 29.8% | 99.9% | 1680 | 1680 |
 | fn_80027300 | matched | 34.5% | 100% | 884 | 884 |
-| fn_8002D82C | pending | 34.9% | 99.6% | 1084 | 1084 |
+| fn_8002D82C | exhausted | 34.9% | 99.7% | 1084 | 1084 |
 | fn_800297F0 | matched | 39.6% | 100% | 1240 | 1240 |
 | fn_80030720 | matched | 40.5% | 100% | 1640 | 1640 |
 | fn_8002F258 | pending | 37.0% | 100% | 924 | 924 |
@@ -76,13 +77,13 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80033794 | matched | 56.8% | 100% | 56 | 56 |
 | fn_80033CC8 | matched | 57.2% | 100% | 668 | 668 |
 | pitchingMachinePitching | matched | 54.2% | 100% | 204 | 204 |
-| fn_8002E3DC | exhausted | 59.0% | 99.0% | 1100 | 1100 |
+| fn_8002E3DC | pending | 59.0% | 99.4% | 1100 | 1100 |
 | fn_8003403C | pending | 60.3% | 100% | 184 | 184 |
 | fn_8003414C | exhausted | 60.8% | 97.0% | 212 | 212 |
 | fn_80027674 | matched | 60.8% | 100% | 676 | 676 |
 | fn_80031CA4 | matched | 61.7% | 100% | 656 | 656 |
-| fn_8002E828 | exhausted | 62.4% | 99.0% | 1144 | 1144 |
-| fn_8002F9FC | pending | 62.8% | 99.4% | 956 | 956 |
+| fn_8002E828 | pending | 62.4% | 99.3% | 1144 | 1144 |
+| fn_8002F9FC | exhausted | 62.8% | 99.8% | 956 | 956 |
 | fn_8002B400 | pending | 63.5% | 98.8% | 1016 | 1020 |
 | fn_80030D88 | exhausted | 62.4% | 98.8% | 684 | 684 |
 | fn_8002AC68 | pending | 65.2% | 99.6% | 940 | 940 |
@@ -107,7 +108,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | particleGroupTypeExists | matched | 78.7% | 100% | 60 | 60 |
 | fn_80032038 | matched | 98.2% | 100% | 44 | 44 |
 | fn_80033B58 | pending | 98.6% | 100% | 368 | 368 |
-| fn_80026998 | pending | 8.2% | 99.6% | 1216 | 1220 |
+| fn_80026998 | exhausted | 8.2% | 99.6% | 1216 | 1220 |
 | fn_800335BC | matched | 99.2% | 100% | 48 | 48 |
 | setParticleXform | pending | 99.7% | 100% | 216 | 216 |
 | fn_800317C4 | exhausted | 0.0% | 99.9% | 1248 | 1248 |
@@ -890,6 +891,28 @@ fn_800330CC
   [52] the target never sets r3, so the function returns void (matching the only external declaration, in debug/rep_0610.c): `void fn_800330CC(...)` with the `return g;` removed -> only the lbl_803CC6D0/6D4 pool relocations left -> 100 report (matched; size 492 = target). No caller in this file uses a return value.
   readability pass: done.
   Note: debug/rep_0610.c declares the parameters in a different order (f32 e fifth), but the floats go in FPRs either way, so the call is ABI-compatible; not touched.
+
+### Check-in 53: fn_8002F9FC, fn_80026998, fn_8002D82C (and the vertex-loop helper)
+
+fn_8002F9FC
+  baseline: 99.48 report / 99.39 objdiff
+  [53] the GX_QUADS vertex loop (4 x Position3f32/Color1u32/TexCoord2f32 from lbl_800F7860) as `static inline void drawQuadVerts(u8* node, Vec* quad)` -> 99.73 objdiff / 99.81 report (KEPT; the r4/r5 swap in the vertex loop is gone). Also tried: helper including GXBegin 99.73 (same, not kept); helper with a walking Vec* 99.41; multVecArray for the transform loop (forward-declared) 98.77, with the helper 99.10; quad-corner build + transform as a buildQuad(w, h) inline 99.08, with the helper 99.41.
+  [53] transform loop (target counter r23/pointer r22, ours swapped): transformQuad() inline 99.41 (also with an Mtx parameter); `s32 k` first 99.23, last: same; block-local k: same; `lbl_80180010 + k`: same; match_sweep (41 variants): nothing -> exhausted.
+  readability: helper uses the existing names; GXBegin args left as in the siblings.
+
+drawQuadVerts at other sites (whole unit, each site alone, then combined; the sum moved by exactly the per-site gains):
+  KEPT fn_8002E3DC 99.00 -> 99.29 objdiff, fn_8002E828 98.97 -> 99.25, fn_80031034 97.62 -> 97.79 (quad array), fn_800328E0 91.37 -> 91.53 (quad array, counter i).
+  Not kept: maybeTexOrSpriteRelated (walking q) 97.75 -> 97.03; fn_8002AC68 (item, corners) 99.53 -> 99.19. fn_8002A85C (nested 2x2 loop) and fn_80033CC8 (already 100%) not touched.
+  The helper is defined above maybeTexOrSpriteRelated (deferred inlining still needs the definition or a prototype before the first caller).
+
+fn_80026998
+  baseline: 99.61 (the inlined linkNewGroup result is copied: target keeps the group in r8 and zeroes r8 on the null path; ours `li r3,0` / `mr r3,r8`)
+  [53] linkNewGroupOrNull in the new-group branch (with ng, with g, with found, nested call) -> 98.68 (whole group moves into r3); linkNewGroup into `found` -> 99.61; test the link result directly, `if (linkNewGroup(ng, ...) != NULL) initSparkNodes(ng, src);` -> 99.64 (KEPT; the copy now goes through r0); same with linkNewGroupOrNull or with g 98.36 -> exhausted. Size still 1220 vs 1216 (the copy).
+
+fn_8002D82C
+  baseline: 99.62 report (tlutObj and eye swapped on the stack; colour-step loop registers)
+  [53] `Vec eye` declared before `GXTlutObj tlutObj` (also eye first, tlutObj last, or ident/eye/tex/tlut) -> 99.65 objdiff (KEPT; stack now matches); tlut/eye/ident/tex 99.61.
+  [53] colour loop (target i r4, node r5, byte pointer r6; ours r6/r4/r5): clamp as a stepColorChannel(node, i) inline: same; with a literal 3 for the trailing call 99.23; `s32 i` first or last: same; float steps as `((f32*)(node + 0x1C))[i]` indexing with `+=` 95.82; match_sweep (53 variants): nothing -> exhausted.
 
 ## Open questions
 
