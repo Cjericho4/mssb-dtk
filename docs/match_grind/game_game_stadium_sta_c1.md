@@ -1,4 +1,4 @@
-# game/game/stadium/sta_c1  (.text 98.14%, 29/49 functions matched)
+# game/game/stadium/sta_c1  (.text 98.16%, 32/49 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
@@ -7,7 +7,6 @@
 | fn_3_C805C | exhausted | 99.12 | cfg and off*4 register pair (r28/r29) |
 | thwomp_slamControl | pending | 97.28 | p, i, idx and pi register assignment |
 | fn_3_C77AC | pending | 91.35 | particle pointer and FPR shift |
-| thwomp_bounceOffSoundAndVisualFx | exhausted | 99.58 | r6/r8 pair |
 | stadiumObjRelated_Castle | pending | 98.86 | cfg/off*4 pair (r27/r28) |
 | flameControl | pending | 99.78 | hit, stadiumID registers |
 | bowserCastleRelated | pending | 98.07 | .bss base-register merge; frame 0x140 vs 0x150 |
@@ -15,8 +14,6 @@
 | fn_3_C597C | pending | 99.70 | register naming shift (r25 target, r27 ours) |
 | fn_3_C56E8 | pending | 99.99 | li 0/1 constants swap r30/r31 |
 | stadiumObjCollision_Castle | exhausted | 99.01 | r28/r29 pairing swap |
-| bowserCastleStarPadsContaactFn | exhausted | 98.72 | r5/r6 pairing; clrlwi. test in target |
-| fn_3_C3F70 | exhausted | 99.35 | i and holder swap (r8/r9) |
 | fn_3_C3C2C | exhausted | 98.99 | scale == 2 is branch-free in target |
 | fn_3_C2AA0 | pending | 93.63 | w/h FPR pairing; stfs order |
 | fn_3_C2644 | pending | 99.60 | % 0x708 temp register (subf r3 vs r0) |
@@ -112,20 +109,6 @@ worked:
 - obj recomputed as &objects[j + lbl_3_bss_9DE0] instead of a cached k; (u32) cast on hazardData guard: 93.82 -> 98.87
 next: none. Exhausted at the r28/r29 pairing.
 
-## bowserCastleStarPadsContaactFn
-dead ends:
-- `int idx = flag != 0; idx += N;` in two statements: 93.72
-next: none found. Target's `if (awarded)` is clrlwi. (byte mask), ours cmpwi. Scope rules keep awarded BOOL.
-
-## fn_3_C3F70
-dead ends:
-- u32 j hoisted to function scope: 99.03
-- holder local removed: 94.10
-worked:
-- cached list local removed (read holder->list->count and entries directly): 94.24 -> 97.15
-- entry = ... before j++ in the increment: 97.15 -> 99.35
-next: none. Exhausted at the i/holder r8/r9 swap.
-
 ## fn_3_C3C2C
 dead ends:
 - cached CastleGfxObject pointer per branch: 20.76
@@ -135,6 +118,7 @@ worked:
 - switch (state) with case 1 and case 2: 97.15
 - sy declared before sx in each case: 97.20
 - .bss re-declared in reverse address order: 97.27
+- `u8* state` and `Vec* pos` locals walking lbl_3_bss_9E48 and lbl_3_bss_9DE8, declared before `item`: no change. Target keeps the .bss base in r31 and `item` in r28; ours has `item` in r31
 next: try the scale field as s8 or int. Not tried.
 
 ## fn_3_C2AA0
@@ -171,11 +155,11 @@ next: spreadA/spreadB store index. Target adds the immediate to i first, then in
 
 ## Open questions
 - Named vs anonymous rodata labels cause reloc-name-only residuals. Pool order depends on every float literal in the translation unit. report.json counts these as 100.00; objdiff match_percent is lower (fn_3_C823C: 99.67).
-- Register pairs r28/r29 (fn_3_C805C, stadiumObjCollision_Castle, stadiumObjRelated_Castle, fn_3_C82B4) and r6/r8 (thwomp_bounceOffSoundAndVisualFx, bowserCastleStarPadsContaactFn). No source shape has fixed either.
+- Register pair r28/r29 (fn_3_C805C, stadiumObjCollision_Castle, stadiumObjRelated_Castle, fn_3_C82B4). No source shape has fixed it.
 - StadiumObject 0x94-0x9F is unresolved. CastleFireballTarget.anchorPos at 0x9C sits 4 bytes before pos at 0xA0.
 - lbl_3_bss_9D9C is 0x44 bytes in symbols.txt but declared u32. Shape unknown.
 - Literal 4 for bodyPart in getAnimationCollisionOffset: no TORSO enum in include/. GAME_STATUS 0x29 has no enumerator (ends at 0x27).
-- Unnamed literals: 0x1FFF, hazardType 5 and 6, anim frames 0x19/0x1A/2, offset 0x3C4, particle _4D 0x1D, timing 24 and 0x48.
+- Unnamed literals: 0x1FFF, hazardType 4, 5 and 6, anim frames 0x19/0x1A/2, offset 0x3C4, particle _4D 0x1D, timing 24 and 0x48.
 - fn_3_CD968 (stadium_wario_palace.c) stops at 93.59 with the same store order. The cause is probably shared.
 - stadiumID u8 to int is untested in stadium_wario_palace.c (starHitAnimation, palaceNadoLogic).
 - report.json is newer than this log for some functions (fn_3_C3C2C: logged 97.20, now 98.99). Those gains are not recorded.
