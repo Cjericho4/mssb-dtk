@@ -81,9 +81,9 @@ extern SndTestEmitterParams lbl_1_common_bss_49980;
 extern SndTestState lbl_1_common_bss_49994;
 extern s8 lbl_1_common_bss_49A78[0x21B8];
 
-#define BUTTON_HELD_ADDR (*(u16 *)((u8 *)&AtBat_ButtonInput1 + 0))
-#define BUTTON_PRESSED_ADDR (*(u16 *)((u8 *)&AtBat_ButtonInput1 + 2))
-#define BUTTON_REPEAT_ADDR (*(u16 *)((u8 *)&AtBat_ButtonInput1 + 4))
+#define BUTTON_HELD_ADDR (*(u16 *)((u8 *)&g_PadInput + 0))
+#define BUTTON_PRESSED_ADDR (*(u16 *)((u8 *)&g_PadInput + 2))
+#define BUTTON_REPEAT_ADDR (*(u16 *)((u8 *)&g_PadInput + 4))
 
 static struct {
     u16 tbl[0x3CC];
@@ -424,7 +424,7 @@ void fn_1_C188(void) {
 
         cur->state = 0;
         group = gVoiceGroup + 5;
-        task = (AudioLoaderTask *)insertGraphicDrawingFunction(fn_1_9F04, 1);
+        task = (AudioLoaderTask *)insertSceneTask(fn_1_9F04, 1);
         task->state = 0;
         task->fileIndex = group;
         task->pushCallback = fn_1_A908;
@@ -509,7 +509,7 @@ void fn_1_BDD8(void) {
 
         cur->state = 0;
         group = lbl_1_data_1CA0 + 5;
-        task = (AudioLoaderTask *)insertGraphicDrawingFunction(fn_1_9F04, 1);
+        task = (AudioLoaderTask *)insertSceneTask(fn_1_9F04, 1);
         task->state = 0;
         task->fileIndex = group;
         task->pushCallback = fn_1_A8B4;
@@ -578,7 +578,7 @@ void fn_1_BA64(void) {
         AudioLoaderTask *task;
 
         cur->state = 0;
-        task = (AudioLoaderTask *)insertGraphicDrawingFunction(fn_1_9F04, 1);
+        task = (AudioLoaderTask *)insertSceneTask(fn_1_9F04, 1);
         task->state = 0;
         task->fileIndex = 1;
         task->pushCallback = fn_1_A880;
@@ -610,7 +610,7 @@ void fn_1_BA64(void) {
         AudioLoaderTask *task;
 
         cur->state = 0;
-        task = (AudioLoaderTask *)insertGraphicDrawingFunction(fn_1_9F04, 1);
+        task = (AudioLoaderTask *)insertSceneTask(fn_1_9F04, 1);
         task->state = 0;
         task->fileIndex = 0x29;
         task->pushCallback = fn_1_A77C;
@@ -737,7 +737,7 @@ void fn_1_B4A4(void) {
         AudioLoaderTask *task;
 
         cur->state = 0;
-        task = (AudioLoaderTask *)insertGraphicDrawingFunction(fn_1_9F04, 1);
+        task = (AudioLoaderTask *)insertSceneTask(fn_1_9F04, 1);
         task->state = 0;
         task->fileIndex = 0x2A;
         task->pushCallback = fn_1_A7E4;
@@ -1000,7 +1000,7 @@ void fn_1_A634(void) {
         AudioLoaderTask *task;
 
         cur->state = 0;
-        task = (AudioLoaderTask *)insertGraphicDrawingFunction(fn_1_9F04, 1);
+        task = (AudioLoaderTask *)insertSceneTask(fn_1_9F04, 1);
         task->state = 0;
         task->fileIndex = 3;
         task->pushCallback = fn_1_A838;
@@ -1248,7 +1248,7 @@ void fn_1_9F04(void) {
 
 // .text:0x00009EA0 size:0x64
 void fn_1_9EA0(s32 fileIndex, s32 (*pushCallback)()) {
-    AudioLoaderTask *task = (AudioLoaderTask *)insertGraphicDrawingFunction(fn_1_9F04, 1);
+    AudioLoaderTask *task = (AudioLoaderTask *)insertSceneTask(fn_1_9F04, 1);
 
     task->state = 0;
     task->fileIndex = fileIndex;

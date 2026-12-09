@@ -3527,7 +3527,7 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
             if (lbl_803CBC70 != NULL) {
                 item = lbl_803CBC70;
             } else {
-                item = (u8*)insertGraphicDrawingFunction(fn_8002852C, 5);
+                item = (u8*)insertSceneTask(fn_8002852C, 5);
                 lbl_803CBC70 = item;
                 *(u16*)(item + 0x14) = 0xC8;
                 *(u16*)(item + 0x16) = 0x868;

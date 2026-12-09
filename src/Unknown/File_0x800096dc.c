@@ -13,7 +13,7 @@ typedef struct {
 extern struct {
     /* 0x00 */ u8 _00[0x50];
     /* 0x50 */ Unk8ByteBlock unk50;
-} lbl_803C7420;
+} g_Graphic;
 
 extern struct {
     /* 0x00 */ Unk8ByteBlock unk00;
@@ -45,8 +45,8 @@ void PrepFilesToBeLoaded(void) {
     LoaderNode* item;
 
     item = (LoaderNode*)currentDrawingItem;
-    lbl_80366158.unk00.unk0 = lbl_803C7420.unk50.unk0;
-    lbl_80366158.unk00.unk4 = lbl_803C7420.unk50.unk4;
+    lbl_80366158.unk00.unk0 = g_Graphic.unk50.unk0;
+    lbl_80366158.unk00.unk4 = g_Graphic.unk50.unk4;
     s32ProgId = ConvertPathToEntryNum(&lbl_800E8EE8.path);
     s32DataId = ConvertPathToEntryNum(&lbl_800E8EF8.path);
     item->loaderState = 0;

@@ -38,7 +38,7 @@ void fn_2_12988(void);
 int fn_800697B0(void);
 void startMemoryCardCheck(void);
 void startMenuMusic(void);
-void *insertGraphicDrawingFunction(void (*func)(void), u32 priority);
+void *insertSceneTask(void (*func)(void), u32 priority);
 
 void fn_2_74D8C(void);
 void fn_80021AC8(void);
@@ -310,7 +310,7 @@ void mainMenuScreen(void) {
 
     case 11:
         if (*(u16 *)(menuControlVariables + 6) != 6 && menuMusic[4] == 0) {
-            insertGraphicDrawingFunction(startMenuMusic, 0x1000);
+            insertSceneTask(startMenuMusic, 0x1000);
         }
         *(u16 *)(menuControlVariables + 4) = 0;
         lbl_2_bss_20[0]++;
@@ -671,7 +671,7 @@ void fn_2_1BAC(void) {
 
 // .text:0x00001A88 size:0x124 mapped:0x80640B1C
 void fn_2_1A88(void) {
-    s8 *ports = (s8 *)&AtBat_ButtonInput1;
+    s8 *ports = (s8 *)&g_PadInput;
     int i;
     int n;
 

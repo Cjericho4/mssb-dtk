@@ -408,7 +408,7 @@ void fn_2_190B8(ActorObjectEntry *entry) {
 
 // .text:0x00018FBC size:0xFC mapped:0x80658050
 void captainSelectLoadScreen(void) {
-    DrawingSceneStruct *task = insertGraphicDrawingFunction(fn_2_188EC, 0x6000);
+    DrawingSceneStruct *task = insertSceneTask(fn_2_188EC, 0x6000);
     int i;
 
     capSelectState.initialModelsLoaded = 0;
@@ -457,7 +457,7 @@ void fn_2_188EC(void) {
         task->stage++;
         break;
     case 1: {
-        CapLoadTask *t = (CapLoadTask *)insertGraphicDrawingFunction(fn_2_18748, 0);
+        CapLoadTask *t = (CapLoadTask *)insertSceneTask(fn_2_18748, 0);
         t->step = 0;
         t->_1F = 0;
         t->index = 0;
@@ -536,7 +536,7 @@ BOOL fn_2_18650(int port) {
 
     if (head != (s8)capSelectState.loadQueueTail) {
         if (lbl_2_bss_1224 == NULL) {
-            if ((lbl_2_bss_1224 = (CapLoadTask *)insertGraphicDrawingFunction(fn_2_18398, 0xFFFF)) != NULL) {
+            if ((lbl_2_bss_1224 = (CapLoadTask *)insertSceneTask(fn_2_18398, 0xFFFF)) != NULL) {
                 lbl_2_bss_1224->stage = 0;
                 lbl_2_bss_1224->step = 0;
             } else {

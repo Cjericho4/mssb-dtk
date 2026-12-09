@@ -332,18 +332,18 @@ void fn_2_73994(DrawingSceneStruct *node, int idx) {
 // .text:0x000738C8 size:0xCC
 void fn_2_738C8(void) {
     if (*(u16 *)((u8 *)menuControlVariables + 6) == 5) {
-        insertGraphicDrawingFunction(fn_80053FE8, 0);
+        insertSceneTask(fn_80053FE8, 0);
     }
     if (g_d_GameSettings[7] == GAME_TYPE_CHALLENGE) {
         menuNumber[0] = 0xD;
         menuNumber[9] = menuNumber[8];
         menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0xD8);
-        insertGraphicDrawingFunction(fn_8004E2EC, 0x3000);
+        insertSceneTask(fn_8004E2EC, 0x3000);
     } else {
         menuNumber[0] = 0;
         menuNumber[9] = menuNumber[8];
         menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x8);
-        insertGraphicDrawingFunction(fn_8004F964, 0x3000);
+        insertSceneTask(fn_8004F964, 0x3000);
     }
 }
 
@@ -588,8 +588,8 @@ void cssCheckSomethingAboutCharacters(void) {
     if (g_d_GameSettings[7] == GAME_TYPE_CHALLENGE) {
         if (g_MatchInfo[0x11] == 0) {
             g_MatchInfo[0x11] = 1;
-            insertGraphicDrawingFunction(fn_80053FE8, 0x3000);
-            insertGraphicDrawingFunction(fn_2_82DE8, 0x3000);
+            insertSceneTask(fn_80053FE8, 0x3000);
+            insertSceneTask(fn_2_82DE8, 0x3000);
         }
     }
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -610,12 +610,12 @@ void cssCheckSomethingAboutCharacters(void) {
     menuNumber[0] = selection;
     menuNumber[9] = menuNumber[8];
     menuNumber[8] = *(u16 *)(lbl_800FEF70 + selection * 0x10 + 8);
-    insertGraphicDrawingFunction(fn_80051D00, 0x3000);
+    insertSceneTask(fn_80051D00, 0x3000);
 }
 
 // .text:0x00072630 size:0x2C
 void fn_2_72630(void) {
-    insertGraphicDrawingFunction(fn_2_72594, 0x3000);
+    insertSceneTask(fn_2_72594, 0x3000);
 }
 
 // .text:0x00072594 size:0x9C

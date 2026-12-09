@@ -16,15 +16,15 @@ void hud_ScoreUpdate_ToyFieldOffScreenPlayers(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && animRelated[0x97] == 0) {
         animRelated[0x97] = 1;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-            insertGraphicDrawingFunction(fn_3_912B4, 2);
+            insertSceneTask(fn_3_912B4, 2);
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            insertGraphicDrawingFunction(toyfield_offScreenCharacterImage_loadFn, 2);
+            insertSceneTask(toyfield_offScreenCharacterImage_loadFn, 2);
         }
     }
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && animRelated[0x99] != 0) {
         if (animRelated[0x98] == 0) {
-            insertGraphicDrawingFunction(graphics_ShowScoreUpdateOnRBI_initial, 2);
+            insertSceneTask(graphics_ShowScoreUpdateOnRBI_initial, 2);
         } else {
             animRelated[0x98] = 2;
         }

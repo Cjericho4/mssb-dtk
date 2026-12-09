@@ -77,8 +77,8 @@ typedef struct {
 #define WD(off)  (w[(off)])
 #define WDH(off) (*(s16 *)&w[(off)])
 #define TBL16(off) (*(s16 *)&tbl[(off)])
-#define PADB(i, off) (*(u8  *)((u8 *)&AtBat_ButtonInput1 + (i) * 0x20 + (off)))
-#define PADH(i, off) (*(u16 *)((u8 *)&AtBat_ButtonInput1 + (i) * 0x20 + (off)))
+#define PADB(i, off) (*(u8  *)((u8 *)&g_PadInput + (i) * 0x20 + (off)))
+#define PADH(i, off) (*(u16 *)((u8 *)&g_PadInput + (i) * 0x20 + (off)))
 
 void fn_2_54BB0(void) {
     u8 *w;
@@ -119,7 +119,7 @@ void fn_2_54BB0(void) {
         menuCamera_snapToPreset();
         g_d_GameSettings.StadiumID = 0;
         WB(0x197863) = st->playerNumberByPort[0];
-        d = insertGraphicDrawingFunction(fn_2_549B4, 2);
+        d = insertSceneTask(fn_2_549B4, 2);
         *((u8 *)d + 0x28) = 0;
         item->state = 0;
         fn_8000F4B8(0, -1, -1, -1);
@@ -133,10 +133,10 @@ void fn_2_54BB0(void) {
         break;
 
     case 2:
-        insertGraphicDrawingFunction(fn_8006295C, 2);
+        insertSceneTask(fn_8006295C, 2);
         changeScene(1, 6);
         fn_2_6ACF4();
-        insertGraphicDrawingFunction(fn_2_71F60, 2);
+        insertSceneTask(fn_2_71F60, 2);
         v.x = v.y = v.z = 0.0f;
         fn_2_6AB3C(0, &v);
         fn_2_72054(0, 0);
@@ -144,8 +144,8 @@ void fn_2_54BB0(void) {
         menuNumber[0] = 0x5C;
         menuNumber[9] = menuNumber[8];
         menuNumber[8] = *(u16 *)&lbl_800FEF70[0x5C8];
-        insertGraphicDrawingFunction(fn_80053FE8, 0);
-        d = insertGraphicDrawingFunction(fn_2_5389C, 0);
+        insertSceneTask(fn_80053FE8, 0);
+        d = insertSceneTask(fn_2_5389C, 0);
         *(s16 *)((u8 *)d + 0x1C) = 0;
         *(s16 *)((u8 *)d + 0x1E) = 0;
         rows = (const MenuRowDef *)&tbl[0xCE4];
@@ -351,7 +351,7 @@ void fn_2_54BB0(void) {
         break;
 
     case 19:
-        d = insertGraphicDrawingFunction(fn_2_535B0, 2);
+        d = insertSceneTask(fn_2_535B0, 2);
         *((u8 *)d + 0x28) = 0;
         item->state = 0;
         menuControlVariables->currentState = 0x14;

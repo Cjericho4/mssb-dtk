@@ -36,8 +36,8 @@ static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
 
-extern u8 drawStadiumRelated;
-extern void fn_800A7D4C(s32 arg0, void *arg1);
+extern u8 drawBufferIndex;
+extern void addDrawCallback(s32 arg0, void *arg1);
 extern u8 lbl_80366158[0x30];
 typedef struct _StadiumLightInput {
     Vec pos;
@@ -61,9 +61,9 @@ extern void LITInitDir(void *light, f32 x, f32 y, f32 z);
 extern void LITXForm(void *light, Mtx m);
 
 #define DBG_SCENE() ((DbgScene *)currentDrawingItem)
-#define PAD_U16(off) (*(u16 *)((u8 *)&AtBat_ButtonInput1 + (off)))
-#define PAD_S8(off) (*(s8 *)((u8 *)&AtBat_ButtonInput1 + (off)))
-#define PAD_U8(off) (*(u8 *)((u8 *)&AtBat_ButtonInput1 + (off)))
+#define PAD_U16(off) (*(u16 *)((u8 *)&g_PadInput + (off)))
+#define PAD_S8(off) (*(s8 *)((u8 *)&g_PadInput + (off)))
+#define PAD_U8(off) (*(u8 *)((u8 *)&g_PadInput + (off)))
 #define PAD_CUR PAD_U16(0x0)
 #define PAD_NEW PAD_U16(0x2)
 #define PAD_PROC PAD_U16(0x4)
@@ -338,9 +338,9 @@ void fn_1_1C3CC(void) {
     }
     PSMTXCopy(gCamera.view, gView.mtx);
     gSlot = scene->slot;
-    fn_800A7D4C(0, &gBackdropDraw[drawStadiumRelated]);
+    addDrawCallback(0, &gBackdropDraw[drawBufferIndex]);
     if (scene->mode16 != 2) {
-        fn_800A7D4C(0, &gBoundsDraw[drawStadiumRelated]);
+        addDrawCallback(0, &gBoundsDraw[drawBufferIndex]);
     }
     fn_1_1D110();
     if (scene->mode18 != 0) {

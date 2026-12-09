@@ -10,7 +10,7 @@
 
 // 0x80008E00-0x800096DC: one translation unit by its .sbss (docs/splits.md,
 // 2026-11-21): main, the former File_0x80008fd0.c (PostRetraceCallback) and
-// the unowned fn_80008E00 ... fn_80009144, which have no C yet.
+// the unowned setBlackScreenCallback ... fn_80009144, which have no C yet.
 
 extern void fn_800BEC30(s32 a);
 extern void somethingSetTexturePointer(void);
@@ -39,21 +39,21 @@ extern void GXSetDrawSync(u16 token);
 extern u16 GXReadDrawSync(void);
 extern void fn_800A7BAC(s32 a);
 extern void fn_8001F16C(void);
-extern void fn_8001AF98(void);
-extern void fn_8001E784(void);
-extern void fn_800A9520(void);
+extern void drawShadowMap(void);
+extern void setupStadiumLights(void);
+extern void readControllers(void);
 extern s32 fn_80021188(void (*fn)(void));
 extern s32 fn_800211BC(void (*fn)(void));
 extern u32 fn_800AD490(void *p);
 extern void fn_800AD914(void *p);
 extern void fn_800AD95C(void *p, u8 b);
 extern void fn_8000F3E8(s32 a);
-extern void RunDrawScripts_with_stack_variables(void);
+extern void runSceneTasks(void);
 extern void fn_800B251C(void);
-extern void fn_8003A090(void);
+extern void captureBlurFrame(void);
 extern u8 GetDrawShadows(void);
 extern void DrawShadows(u8 enable);
-extern void fn_800A7DB0(void);
+extern void waitRetraceAndCopyDisp(void);
 extern s32 fn_80023D3C(void);
 extern void DVDDumpWaitingQueue(void);
 extern s32 rand(void);
@@ -66,26 +66,26 @@ extern void PADControlMotor(s32 chan, u32 command);
 extern void OSResetSystem(s32 reset, u32 code, s32 doForceMenu);
 extern s32 DVDCheckDisk(void);
 
-extern u8 AtBat_ButtonInput1[0x80];
-extern u8 lbl_803C7420[0x398];
+extern u8 g_PadInput[0x80];
+extern u8 g_Graphic[0x398];
 extern s8 lbl_803C6CF8[0x708];
 extern u8 lbl_80366158[0x30];
 extern s32 OSGetResetButtonState(void);
 
-/* The two per-frame draw-callback lists (0x40 each), indexed by drawStadiumRelated. */
-u8 lbl_801181A0[0x80];
+/* The two per-frame draw-callback lists (0x40 each), indexed by drawBufferIndex. */
+u8 drawCallbackLists[0x80];
 
 /* .sbss, declared in reverse address order (MWCC emits .sbss last-declared first). */
 void* menuControlVariables;
 u8 lbl_803CBBC4[8];
-u8 lbl_803CBBC2;
-u8 lbl_803CBBC1;
-u8 drawStadiumRelated;
-void* lbl_803CBBBC;
-void (*lbl_803CBBB8)(void);
-u8 lbl_803CBBB4;
-s32 lbl_803CBBB0;
-s32 lbl_803CBBAC;
+u8 resetButtonPressed;
+u8 resetComboTriggered;
+u8 drawBufferIndex;
+void* activeDecoder;
+void (*blackScreenCallback)(void);
+u8 resetComboReleasedFrames;
+s32 resetComboHeldFrames;
+s32 resetEnabled;
 s32 lbl_803CBBA8;
 u8 lbl_803CBBA4;
 s32 lbl_803CBBA0;
@@ -95,8 +95,8 @@ __declspec(section ".sdata2") const u32 lbl_803CD300;
 
 extern void fn_8001D2D4(void);
 
-void fn_80008E00(void (*callback)(void)) {
-    lbl_803CBBB8 = callback;
+void setBlackScreenCallback(void (*callback)(void)) {
+    blackScreenCallback = callback;
 }
 
 // Latches the selected-scene mode (lbl_803CBBA0/lbl_803CBBA4) from the scene id.
@@ -120,31 +120,31 @@ static inline void updateSceneMode(void) {
 static inline s32 resetRequested(u8 cur) {
     u16 held;
 
-    held = *(u16*)AtBat_ButtonInput1;
-    if (lbl_803CBBAC != 0) {
+    held = *(u16*)g_PadInput;
+    if (resetEnabled != 0) {
         if ((held & RESET_COMBO) != RESET_COMBO) {
             if (lbl_80366158[0x20] == 0 || lbl_80366158[0x23] == 0) {
-                if (lbl_803CBBB4 >= 5) {
+                if (resetComboReleasedFrames >= 5) {
                     lbl_80366158[0x23] = 1;
                 }
             }
-            lbl_803CBBB0 = 0;
-            lbl_803CBBB4 = lbl_803CBBB4 + 1;
+            resetComboHeldFrames = 0;
+            resetComboReleasedFrames = resetComboReleasedFrames + 1;
         } else {
             if (lbl_80366158[0x20] != 0 && lbl_80366158[0x23] != 0) {
-                lbl_803CBBB4 = 0;
-                lbl_803CBBB0 = lbl_803CBBB0 + 1;
+                resetComboReleasedFrames = 0;
+                resetComboHeldFrames = resetComboHeldFrames + 1;
             }
         }
-        if ((u32)lbl_803CBBB0 >= 0x1E) {
-            lbl_803CBBC1 = 1;
+        if ((u32)resetComboHeldFrames >= 0x1E) {
+            resetComboTriggered = 1;
         }
     }
 
     if (lbl_80366158[0x21] != 0) {
         return 1;
     }
-    if (lbl_803CBBC2 != 0 || lbl_803CBBC1 != 0) {
+    if (resetButtonPressed != 0 || resetComboTriggered != 0) {
         if (OSGetResetButtonState() == 0 && !(cur != 0 && lbl_803C6CF8[0x722] == -1)) {
             if (lbl_80366158[0x20] != 0) {
                 return 1;
@@ -154,26 +154,26 @@ static inline s32 resetRequested(u8 cur) {
     return 0;
 }
 
-s32 fn_80008E08(void) {
+s32 checkResetRequested(void) {
     updateSceneMode();
     return resetRequested(lbl_803CBBA4);
 }
 
 
 void PostRetraceCallback(u32 retraceCount) {
-    if (OSGetResetButtonState() && lbl_803CBBAC != 0) {
-        lbl_803CBBC2 = 1;
+    if (OSGetResetButtonState() && resetEnabled != 0) {
+        resetButtonPressed = 1;
     }
 }
 
-void fn_8000900C(void) {
-    lbl_803CBBAC = TRUE;
+void enableReset(void) {
+    resetEnabled = TRUE;
 }
 
-void* fn_80009018(void* p) {
-    void* old = lbl_803CBBBC;
+void* setActiveDecoder(void* p) {
+    void* old = activeDecoder;
 
-    lbl_803CBBBC = p;
+    activeDecoder = p;
     return old;
 }
 
@@ -194,8 +194,8 @@ void fn_800090B4(void) {
 }
 
 void fn_80009144(void) {
-    insertGraphicDrawingFunction(fn_800090B4, 0x6000);
-    insertGraphicDrawingFunction(fn_80009094, 0x7000);
+    insertSceneTask(fn_800090B4, 0x6000);
+    insertSceneTask(fn_80009094, 0x7000);
 }
 
 void main(void) {
@@ -216,13 +216,13 @@ void main(void) {
     f_initSound();
     initInputDevices();
     resetAllDrawingStructs_tonop();
-    fn_800A7D7C((DrawCallbackNode *)(lbl_801181A0 + (drawStadiumRelated << 6)), 0x10);
+    initDrawCallbackList((DrawCallbackNode *)(drawCallbackLists + (drawBufferIndex << 6)), 0x10);
     fn_80021AA0();
     DrawShadows(0);
     fn_80036A3C();
     fn_800356B8();
-    lbl_803CBBC2 = 0;
-    lbl_803CBBC1 = 0;
+    resetButtonPressed = 0;
+    resetComboTriggered = 0;
     VISetPostRetraceCallback(PostRetraceCallback);
     lbl_80366158[0x20] = 0;
     lbl_80366158[0x23] = 0;
@@ -235,32 +235,32 @@ void main(void) {
     fn_80052188();
     fn_80064534();
 
-    sem = lbl_803C7420 + 0x388;
+    sem = g_Graphic + 0x388;
     do {
         if (mode == 0) {
             fn_8001F16C();
-            fn_8001AF98();
+            drawShadowMap();
         }
         fn_800A7BAC(1);
         OSWaitSemaphore(sem);
         GXSetCurrentGXThread();
         if (mode == 0) {
-            fn_8001E784();
+            setupStadiumLights();
         }
         fn_800A7BAC(0);
-        drawStadiumRelated ^= 1;
-        fn_800A9520();
-        fn_800A7D7C((DrawCallbackNode *)(lbl_801181A0 + (drawStadiumRelated << 6)), 0x10);
+        drawBufferIndex ^= 1;
+        readControllers();
+        initDrawCallbackList((DrawCallbackNode *)(drawCallbackLists + (drawBufferIndex << 6)), 0x10);
 
         updateSceneMode();
 
         cur = lbl_803CBBA4;
         if (mode != cur) {
             if (cur == 0) {
-                ret = fn_80021188((void (*)(void))fn_80008E08);
+                ret = fn_80021188((void (*)(void))checkResetRequested);
                 lbl_803CBBA8 = 0;
             } else {
-                ret = fn_800211BC((void (*)(void))fn_80008E08);
+                ret = fn_800211BC((void (*)(void))checkResetRequested);
                 lbl_803CBBA8 = 1;
             }
             if (ret != 0) {
@@ -269,26 +269,26 @@ void main(void) {
         }
         mode = cur;
 
-        if (lbl_803CBBBC != NULL) {
-            status = fn_800AD490(lbl_803CBBBC);
+        if (activeDecoder != NULL) {
+            status = fn_800AD490(activeDecoder);
             if ((s32)cur != 0 && (status == 1 || (status & 0x80000000) != 0)) {
-                fn_800AD914(lbl_803CBBBC);
-            } else if ((s32)cur == 0 && fn_800AD490(lbl_803CBBBC) == 2) {
-                fn_800AD95C(lbl_803CBBBC, ((u8 *)lbl_803CBBBC)[0x1B9]);
+                fn_800AD914(activeDecoder);
+            } else if ((s32)cur == 0 && fn_800AD490(activeDecoder) == 2) {
+                fn_800AD95C(activeDecoder, ((u8 *)activeDecoder)[0x1B9]);
             }
         }
 
         if (cur != 0) {
             fn_8000F3E8(lbl_803CBBA0);
         } else {
-            RunDrawScripts_with_stack_variables();
+            runSceneTasks();
             fn_800B251C();
         }
 
         OSWaitSemaphore(sem);
         GXSetCurrentGXThread();
-        fn_8003A090();
-        while (*(volatile u8 *)(lbl_803C7420 + 0x396) != 0) {
+        captureBlurFrame();
+        while (*(volatile u8 *)(g_Graphic + 0x396) != 0) {
         }
         GXSetCurrentGXThread();
         GXFlush();
@@ -297,19 +297,19 @@ void main(void) {
             GXSetCopyClear(clear, 0x00FFFFFF);
         }
 
-        fn_800A7DB0();
-        if (lbl_803CBBB8 != NULL) {
+        waitRetraceAndCopyDisp();
+        if (blackScreenCallback != NULL) {
             VISetBlack(1);
             VIFlush();
             VIWaitForRetrace();
             fn_80023D3C();
-            lbl_803CBBB8();
+            blackScreenCallback();
             VISetBlack(0);
             VIFlush();
             VIWaitForRetrace();
         }
 
-        lbl_803CBBB8 = NULL;
+        blackScreenCallback = NULL;
     } while (!resetRequested(cur));
 
     DVDDumpWaitingQueue();

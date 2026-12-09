@@ -747,10 +747,10 @@ void fn_3_E763C(void) {
         off = (u16)(stadiumObjectCollision.vertexOffsets[count - 1] + stadiumObjectCollision.hazardData[count - 1]);
         stadiumObjectCollision.vertexOffsets[count] = off;
         initBoundingBoxLimits();
-        if ((AtBat_ButtonInput1._00 & PAD_BUTTON_Y) && group != 0) {
+        if ((g_PadInput._00 & PAD_BUTTON_Y) && group != 0) {
             continue;
         }
-        if ((AtBat_ButtonInput1._00 & PAD_BUTTON_X) && j != 0) {
+        if ((g_PadInput._00 & PAD_BUTTON_X) && j != 0) {
             continue;
         }
         for (j = 0; j < 15; j++) {

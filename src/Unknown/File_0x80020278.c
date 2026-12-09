@@ -148,7 +148,7 @@ void challenge_setTransitionScreenCharacterPortrait(u8 scene, s8 charID) {
     if (scene == 7) {
         lbl_8037169C.currentScene = 7;
         lbl_8037169C.sceneArg = 1;
-        insertGraphicDrawingFunction(fn_80020624, 2);
+        insertSceneTask(fn_80020624, 2);
         return;
     }
     if (scene == 1 || scene == 6 || scene == 13) {
@@ -174,7 +174,7 @@ void changeScene(u8 scene, u16 arg1) {
     if (scene == 7) {
         lbl_8037169C.sceneArg = arg1;
         lbl_8037169C.currentScene = 7;
-        insertGraphicDrawingFunction(fn_80020624, 2);
+        insertSceneTask(fn_80020624, 2);
         return;
     }
     if (scene == 1 || scene == 6 || scene == 13) {
@@ -258,14 +258,14 @@ void fn_800206FC(void) {
                 lbl_8037169C.currentScene = 7;
                 lbl_8037169C.duration = lbl_8037169C.sceneArg;
                 ITEM_FRAME(item) = 0;
-                insertGraphicDrawingFunction(fn_80020624, 2);
+                insertSceneTask(fn_80020624, 2);
             }
         } else if (lbl_8037169C.nextScene == 9) {
             if (lbl_8037169C.sceneArg == 0) {
                 lbl_8037169C.currentScene = 8;
             } else {
                 lbl_8037169C.currentScene = 9;
-                insertGraphicDrawingFunction(fn_80020624, 2);
+                insertSceneTask(fn_80020624, 2);
             }
         } else if (lbl_8037169C.nextScene == 10) {
             if (lbl_8037169C.sceneArg == 0) {

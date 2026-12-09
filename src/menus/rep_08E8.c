@@ -20,7 +20,7 @@ extern u8 *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A824C;
 extern u8 lbl_2_bss_1A81D4[];
 extern u8 hugeAnimStruct[0x3154];
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern u8 lbl_2_data_12EC0[];
 extern u8 lbl_2_data_13228[];
 extern u16 lbl_2_data_13238[];
@@ -118,7 +118,7 @@ void fn_2_68DAC(void *self, Vec *out);
 void fn_80031CA4(Vec *v, u32 *dst);
 void fn_2_513E0(void *a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 void fn_800BD670(void *model, void *arg);
-void fn_800A7D4C(s32 phase, void *node);
+void addDrawCallback(s32 phase, void *node);
 void LITXForm(void *arg0, void *arg1);
 void *_OSAllocFromHeap(s32 alignment, s32 size);
 void *memcpy(void *dest, const void *src, u32 n);
@@ -903,7 +903,7 @@ void fn_2_48A1C(void) {
     PSVECSubtract(&pos, (Vec *)lbl_2_data_13310, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
-    stick = (u8 *)&AtBat_ButtonInput1 + (s8)lbl_2_bss_1A824C[0x197863] * 0x20;
+    stick = (u8 *)&g_PadInput + (s8)lbl_2_bss_1A824C[0x197863] * 0x20;
     pos.x = pos.x + (f32)(s8)stick[0x10] / 768.0f;
     pos.z = pos.z + (f32)(s8)stick[0x11] / 768.0f;
     if (0.0f != delta.x || 0.0f != delta.z) {
@@ -920,7 +920,7 @@ void fn_2_48A1C(void) {
 
 // .text:0x000489DC size:0x40 mapped:0x80687A70
 void fn_2_489DC(void) {
-    fn_800A7D4C(12, lbl_2_data_13228 + drawStadiumRelated * 8);
+    addDrawCallback(12, lbl_2_data_13228 + drawBufferIndex * 8);
 }
 
 // .text:0x000487A0 size:0x23C mapped:0x80687834
@@ -1384,7 +1384,7 @@ void fn_2_472C4(s16 *timer, s16 *value, s16 step, s16 period, s16 flags) {
     if (remainder != 0) lastPeriod = remainder;
     limit = step - period;
     if (flags & 4) limit = step - lastPeriod;
-    input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)lbl_2_bss_1A824C[0x197863] * 0x20 + 4);
+    input = *(u16 *)((u8 *)&g_PadInput + (s8)lbl_2_bss_1A824C[0x197863] * 0x20 + 4);
     switch (input) {
     case PAD_TRIGGER_R:
     case PAD_BUTTON_DOWN:
@@ -1449,7 +1449,7 @@ void fn_2_46D94(s16 *timer, s16 *value, s16 step, s16 period, u16 flags) {
     if (remainder != 0) lastPeriod = remainder;
     limit = step - period;
     if (flags & 4) limit = step - lastPeriod;
-    input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)lbl_2_bss_1A824C[0x197863] * 0x20 + 4);
+    input = *(u16 *)((u8 *)&g_PadInput + (s8)lbl_2_bss_1A824C[0x197863] * 0x20 + 4);
     switch (input) {
     case PAD_BUTTON_UP:
         if (value != NULL) {

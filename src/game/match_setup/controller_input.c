@@ -30,7 +30,7 @@ void UpdateControllerInputs(void) {
     int i;
     for (i = 0; i < PAD_MAX_CONTROLLERS; i++) {
         InputStruct* c = &g_Controls[i];
-        lbl_803C77B8_s* src = (lbl_803C77B8_s*)((u8*)&AtBat_ButtonInput1 + i * 0x20);
+        PadInputBuffer* src = (PadInputBuffer*)((u8*)&g_PadInput + i * 0x20);
         E(u16, INPUT_BUTTON) prev;
         c->_0E = 0;
         prev = c->buttonInput;

@@ -203,10 +203,10 @@ void fn_2_1C860(void);
 #define WORK_S16(off) (*(s16 *)&lbl_2_bss_1A824C[0x190000 + (off)])
 #define WORK_S32(off) (*(s32 *)&lbl_2_bss_1A824C[0x190000 + (off)])
 #define PAD_PORT ((s8)WORK_U8(0x7863))
-#define PAD_PTR() ((u8 *)&AtBat_ButtonInput1 + PAD_PORT * 32)
+#define PAD_PTR() ((u8 *)&g_PadInput + PAD_PORT * 32)
 #define PAD_RAW() (*(u16 *)PAD_PTR())
 #define PAD_NEW() (*(u16 *)(PAD_PTR() + 2))
-#define PAD_NEW2() (*(u16 *)((u8 *)&AtBat_ButtonInput1._02 + PAD_PORT * 32))
+#define PAD_NEW2() (*(u16 *)((u8 *)&g_PadInput._02 + PAD_PORT * 32))
 #define PAD_HELD() (*(u16 *)(PAD_PTR() + 4))
 #define PAD_STICK_Y() (*(s8 *)(PAD_PTR() + 0x13))
 #define ITEM_STATE (*(s8 *)((u8 *)item + 0x28))
@@ -6783,7 +6783,7 @@ void fn_2_24800(void) {
     s16 sel;
     Vec pos;
     fn_2_6ACF4();
-    insertGraphicDrawingFunction(fn_2_71F60, 2);
+    insertSceneTask(fn_2_71F60, 2);
     if (SCENE_MODE == 5) {
         fn_2_72054(0, 8);
     } else {
@@ -6861,7 +6861,7 @@ void fn_2_24800(void) {
         fn_2_6ABFC(i + 7, 0);
     }
     fn_2_904A8();
-    insertGraphicDrawingFunction(fn_2_9257C, 2);
+    insertSceneTask(fn_2_9257C, 2);
     fn_2_90428(0);
     fn_2_92654(0, 1);
     for (j = 0; j < 6; j++) {
@@ -6938,21 +6938,21 @@ void fn_2_24724(void) {
 #pragma dont_inline on
 // .text:0x000246E0 size:0x44 mapped:0x80663774
 void fn_2_246E0(void) {
-    DrawingSceneStruct *item = insertGraphicDrawingFunction(fn_2_24488, 2);
+    DrawingSceneStruct *item = insertSceneTask(fn_2_24488, 2);
     *(s16 *)((u8 *)item + 0x1C) = 0;
     fn_2_54354(lbl_2_data_9FC8, 0x293);
 }
 
 // .text:0x0002469C size:0x44 mapped:0x80663730
 void fn_2_2469C(void) {
-    DrawingSceneStruct *item = insertGraphicDrawingFunction(fn_2_243BC, 2);
+    DrawingSceneStruct *item = insertSceneTask(fn_2_243BC, 2);
     *(s16 *)((u8 *)item + 0x1C) = 0;
     fn_2_54354(lbl_2_data_F0EC, 0x13A);
 }
 
 // .text:0x00024650 size:0x4C mapped:0x806636E4
 void fn_2_24650(void) {
-    DrawingSceneStruct *item = insertGraphicDrawingFunction(fn_2_242FC, 2);
+    DrawingSceneStruct *item = insertSceneTask(fn_2_242FC, 2);
     *(s16 *)((u8 *)item + 0x1C) = 0;
     *(s16 *)((u8 *)item + 0x1E) = 0;
     fn_2_54234(lbl_2_data_104EC, 2);
@@ -6962,14 +6962,14 @@ void fn_2_24650(void) {
 
 // .text:0x0002460C size:0x44 mapped:0x806636A0
 void fn_2_2460C(void) {
-    DrawingSceneStruct *item = insertGraphicDrawingFunction(fn_2_24238, 2);
+    DrawingSceneStruct *item = insertSceneTask(fn_2_24238, 2);
     *(s16 *)((u8 *)item + 0x1C) = 0;
     fn_2_54354(lbl_2_data_105FC, 2);
 }
 
 // .text:0x000245C8 size:0x44 mapped:0x8066365C
 void fn_2_245C8(void) {
-    DrawingSceneStruct *item = insertGraphicDrawingFunction(fn_2_2416C, 2);
+    DrawingSceneStruct *item = insertSceneTask(fn_2_2416C, 2);
     *(s16 *)((u8 *)item + 0x1C) = 0;
     fn_2_54354(lbl_2_data_1073C, 8);
 }
@@ -7107,13 +7107,13 @@ void fn_2_2416C(void) {
 #define SCENE_STATE (*(s16 *)&lbl_2_bss_1A823C[0x32])
 #define NEW_CHILD(func)                                           \
     {                                                             \
-        DrawingSceneStruct *child = insertGraphicDrawingFunction(func, 2); \
+        DrawingSceneStruct *child = insertSceneTask(func, 2); \
         *(s8 *)((u8 *)child + 0x28) = 0;                          \
         item->state = 0;                                          \
     }
 #define NEW_CHILD_ONLY(func)                                                \
     {                                                                       \
-        DrawingSceneStruct *child = insertGraphicDrawingFunction(func, 2);  \
+        DrawingSceneStruct *child = insertSceneTask(func, 2);  \
         *(s8 *)((u8 *)child + 0x28) = 0;                                    \
     }
 #define UI_TIMER (*(s16 *)&lbl_2_bss_1A8234[0x160000 + 0x2600])
@@ -7150,7 +7150,7 @@ void fn_2_20D08(void) {
     case 1: {
         DrawingSceneStruct *child;
         WORK_S16(0x7746) = 7;
-        child = insertGraphicDrawingFunction(fn_2_1B314, 2);
+        child = insertSceneTask(fn_2_1B314, 2);
         *(s8 *)((u8 *)child + 0x28) = 0;
         GXSetCopyClear(lbl_2_data_107C8, 0xFFFFFF);
         item->state = 0;
@@ -8680,7 +8680,7 @@ BOOL fn_2_200E4(void) {
 // .text:0x00020074 size:0x70 mapped:0x8065F108
 int fn_2_20074(void) {
     s8 port = lbl_2_bss_1A824C[0x190000 + 0x7863];
-    u16 value = *(u16 *)((u8 *)&AtBat_ButtonInput1 + port * 32);
+    u16 value = *(u16 *)((u8 *)&g_PadInput + port * 32);
     int dir;
     if (value & INPUT_BUTTON_UP) {
         dir = 0;
@@ -8699,7 +8699,7 @@ int fn_2_20074(void) {
 
 // .text:0x0001FFC4 size:0xB0 mapped:0x8065F058
 void fn_2_1FFC4(s32 arg0) {
-    u8 *base = (u8 *)&AtBat_ButtonInput1 + 4;
+    u8 *base = (u8 *)&g_PadInput + 4;
     s8 port = lbl_2_bss_1A824C[0x190000 + 0x7863];
     u16 value = *(u16 *)(base + port * 32);
     if (value & 8) {
@@ -8722,7 +8722,7 @@ void fn_2_1FFC4(s32 arg0) {
 
 // .text:0x0001FF14 size:0xB0 mapped:0x8065EFA8
 void fn_2_1FF14(s32 arg0) {
-    u8 *base = (u8 *)&AtBat_ButtonInput1 + 4;
+    u8 *base = (u8 *)&g_PadInput + 4;
     s8 port = lbl_2_bss_1A824C[0x190000 + 0x7863];
     u16 value = *(u16 *)(base + port * 32);
     if (value & 8) {
@@ -8755,7 +8755,7 @@ void fn_2_1FF0C(void) {
 
 #define MENU_NAV(field, count)                                          \
     {                                                                   \
-        u8 *base = (u8 *)&AtBat_ButtonInput1 + 4;                       \
+        u8 *base = (u8 *)&g_PadInput + 4;                       \
         if (*(u16 *)(base + PAD_PORT * 32) & INPUT_BUTTON_UP) {         \
             WORK_S32(field)--;                                          \
             if (WORK_S32(field) < 0) {                                  \
@@ -8886,7 +8886,7 @@ void fn_2_1D440(void) {
                         if (WORK_S16(0x773E) == 0) {
                             DrawingSceneStruct *child;
                             fn_2_46D34(WORK_S16(0x779C));
-                            child = insertGraphicDrawingFunction(fn_2_3FA14, 2);
+                            child = insertSceneTask(fn_2_3FA14, 2);
                             *(s8 *)((u8 *)child + 0x28) = 0;
                             item->state = 0;
                             WORK_S16(0x773E) = 1;
@@ -8918,7 +8918,7 @@ void fn_2_1D440(void) {
                         if (WORK_S16(0x773E) == 0) {
                             fn_2_46D34(-WORK_S16(0x779E));
                             if (CHALLENGE_S16(0x43BE) > 0) {
-                                DrawingSceneStruct *child = insertGraphicDrawingFunction(fn_2_3F66C, 2);
+                                DrawingSceneStruct *child = insertSceneTask(fn_2_3F66C, 2);
                                 *(s8 *)((u8 *)child + 0x28) = 0;
                                 item->state = 0;
                             }
@@ -9361,7 +9361,7 @@ void fn_2_1D440(void) {
     case 8:
         break;
     case 9: {
-        DrawingSceneStruct *child = insertGraphicDrawingFunction(fn_2_1CF94, 2);
+        DrawingSceneStruct *child = insertSceneTask(fn_2_1CF94, 2);
         *(s8 *)((u8 *)child + 0x28) = 0;
         item->state = 0;
         ITEM_STATE = 10;
@@ -9373,7 +9373,7 @@ void fn_2_1D440(void) {
         }
         break;
     case 11: {
-        DrawingSceneStruct *child = insertGraphicDrawingFunction(fn_2_1C860, 2);
+        DrawingSceneStruct *child = insertSceneTask(fn_2_1C860, 2);
         *(s8 *)((u8 *)child + 0x28) = 0;
         item->state = 0;
         ITEM_STATE = 12;

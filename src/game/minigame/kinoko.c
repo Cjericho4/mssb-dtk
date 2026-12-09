@@ -90,9 +90,9 @@ typedef enum _RIBBON_BONE {
 } RIBBON_BONE;
 
 extern u8 lbl_80366158[0x30];
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern void fn_80011604(void* model, void (*cb)(void*, GXTevStageID*, GXTexCoordID*, GXTexMapID*, s8*, s8*));
-extern void fn_800A7D4C(s32 arg0, void* arg1);
+extern void addDrawCallback(s32 arg0, void* arg1);
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
@@ -171,7 +171,7 @@ void kinoko_startRibbon(s8 charID) {
     RIBBON_STATE.enabled = TRUE;
     RIBBON_STATE.frame = 1;
     kinoko_initRibbonHistory();
-    insertGraphicDrawingFunction(kinoko_updateRibbons, 0);
+    insertSceneTask(kinoko_updateRibbons, 0);
 }
 
 // .text:0x0016B884 size:0xB10 mapped:0x807AA918
@@ -359,7 +359,7 @@ void kinoko_updateRibbons(void) {
     kinoko_queueRibbonQuads(&RIBBON_STATE.ribbons[3], &count);
     kinoko_queueRibbonQuads(&RIBBON_STATE.ribbons[4], &count);
     kinoko_queueRibbonQuads(&RIBBON_STATE.ribbons[5], &count);
-    fn_800A7D4C(1, &ribbonDraw[drawStadiumRelated]);
+    addDrawCallback(1, &ribbonDraw[drawBufferIndex]);
 }
 
 // .text:0x00169E70 size:0x20C mapped:0x807A8F04

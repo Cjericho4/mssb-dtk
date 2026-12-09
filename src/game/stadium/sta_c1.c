@@ -115,7 +115,7 @@ typedef struct _CastleGfxSceneHolder {
     /*0x04*/ CastleActEffect effects[2];
 } CastleGfxSceneHolder;
 
-// Per-camera-slot scratch entry (2 of these; index by drawStadiumRelated).
+// Per-camera-slot scratch entry (2 of these; index by drawBufferIndex).
 typedef struct _CastleCameraSlot {
     /*0x00*/ u32 _00;
     /*0x04*/ void (*draw)(struct _CastleCameraSlot* slot);
@@ -214,8 +214,8 @@ typedef struct _CastleSmokeEmitter {
     /*0x24*/ s32 _24;
 } CastleSmokeEmitter;
 
-extern void fn_800A7D4C(s32 arg0, void* arg1);
-extern u8 drawStadiumRelated;
+extern void addDrawCallback(s32 arg0, void* arg1);
+extern u8 drawBufferIndex;
 extern void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 extern void fn_800BDF70(StadiumModel* model);
 extern u16 stadiumHazardSoundIDs[16];
@@ -593,7 +593,7 @@ void loadBowserCastle(void** files) {
     actRelated(files[ids[12]], &lbl_3_bss_9E54);
     actorRelated(&lbl_3_bss_9E54, 0, 0);
     fn_80035750(files[ids[15]], files[ids[14]], 5);
-    lbl_3_bss_9E50 = (CastleGfxScene*)insertGraphicDrawingFunction(fn_3_C3C2C, 2);
+    lbl_3_bss_9E50 = (CastleGfxScene*)insertSceneTask(fn_3_C3C2C, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)lbl_3_bss_9E50, lbl_3_data_10C1C);
 
     stadiumObjectCollision.objectCount = 0x20;
@@ -760,7 +760,7 @@ void loadBowserCastle(void** files) {
         } while (j < 10);
 
         lbl_3_bss_9D82 = 0;
-        insertGraphicDrawingFunction(bowserCastleRelated, 0x6001);
+        insertSceneTask(bowserCastleRelated, 0x6001);
 
         done = FALSE;
         j = 0;
@@ -2301,7 +2301,7 @@ void fn_3_C2644(void) {
             default:
                 return;
             }
-            item = insertGraphicDrawingFunction(fn_3_C24A0, 5);
+            item = insertSceneTask(fn_3_C24A0, 5);
             item->state = 0x10;
             fn_3_C19C8();
         }
@@ -2403,9 +2403,9 @@ void fn_3_C2244(void) {
         return;
     }
     if (*((u8*)item + 0x2A) != 0) {
-        fn_800A7D4C(1, &lbl_3_data_17804[drawStadiumRelated]);
-        PSMTXCopy(fn_80052768_getCamera(0)->view, lbl_3_data_17804[drawStadiumRelated].mtx);
-        lbl_3_data_17804[drawStadiumRelated].item = item;
+        addDrawCallback(1, &lbl_3_data_17804[drawBufferIndex]);
+        PSMTXCopy(fn_80052768_getCamera(0)->view, lbl_3_data_17804[drawBufferIndex].mtx);
+        lbl_3_data_17804[drawBufferIndex].item = item;
     }
 }
 
@@ -2503,7 +2503,7 @@ void fn_3_C19C8(void) {
     int i;
 
     if (lbl_3_bss_9D90 == 0) {
-        lbl_3_bss_9D90 = (u32)insertGraphicDrawingFunction(fn_3_C2244, 5);
+        lbl_3_bss_9D90 = (u32)insertSceneTask(fn_3_C2244, 5);
     }
     if (currentDrawingItem->state != 0x136) {
         randomizeAndLoadSoundEffect(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, 8);
@@ -2530,7 +2530,7 @@ void fn_3_C19C8(void) {
 
 // .text:0x000C1974 size:0x54 mapped:0x80700A08
 void fn_3_C1974(int offset) {
-    DrawingSceneStruct* item = insertGraphicDrawingFunction(fn_3_C2644, 4);
+    DrawingSceneStruct* item = insertSceneTask(fn_3_C2644, 4);
     item->state = 0;
     lbl_3_bss_9D98 = offset + 0x3C4;
     lbl_3_bss_9D9C = 0;

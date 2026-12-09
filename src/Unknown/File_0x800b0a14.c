@@ -14,7 +14,7 @@ void removeCurrentDrawingItem(void) {
     DrawingStructArray_Count1--;
 }
 
-DrawingSceneStruct *insertGraphicDrawingFunction(void (*func)(void), u32 priority) {
+DrawingSceneStruct *insertSceneTask(void (*func)(void), u32 priority) {
     DrawingSceneStruct *prev;
     DrawingSceneStruct *next;
     DrawingSceneStruct *item;

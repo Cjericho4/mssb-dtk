@@ -64,7 +64,7 @@ void fn_800A88C0(void);
 void fn_800A8B78(void);
 
 #define SCREEN_TEXT_SLOT(off) (*(void**)((u8*)&screenTextArray + (off)))
-#define AT_BAT_BUTTON(off) (*(u16*)((u8*)&AtBat_ButtonInput1 + (off)))
+#define AT_BAT_BUTTON(off) (*(u16*)((u8*)&g_PadInput + (off)))
 
 void handleLoadingProcess(void) {
     MatchFileDescriptor* files = (MatchFileDescriptor*)relFileTable;

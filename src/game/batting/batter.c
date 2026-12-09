@@ -173,7 +173,7 @@ void atBat_batter(void) {
         } else {
             batterHumanControlled();
         }
-        batterPreSwing_unused();
+        batterUpdateChargeAndSwing();
         g_Runners[0].position.x = g_Batter.batterPos.x;
         g_Runners[0].position.z = g_Batter.batterPos.z;
     }
@@ -613,8 +613,10 @@ inline void batterSetChargeDown() {
     }
 }
 
-// UNUSED .text:0x0001379C size:0x204 mapped:0x80652830
-void batterPreSwing_unused(void) {
+// .text:0x0001379C size:0x204 mapped:0x80652830
+// Called every frame by atBat_batter: advances the charge, sets the bat position,
+// then runs ifBunt or ifSwing.
+void batterUpdateChargeAndSwing(void) {
     f32* p = lbl_3_data_4C88;
 
     if (g_Batter.chargeStatus != CHARGE_SWING_STAGE_NONE) {

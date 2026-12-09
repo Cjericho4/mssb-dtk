@@ -155,7 +155,7 @@ void fn_800BE158(ShadowCamera* camera, ShadowCamera* other) {
     PSMTXConcat(light, camera->viewMtx, light);
 }
 
-extern u8 lbl_803C7420[0x398];
+extern u8 g_Graphic[0x398];
 
 void fn_800BEC30(u8 count) {
     f32 corners[4][3] = {
@@ -202,9 +202,9 @@ void fn_800BEC30(u8 count) {
     tlutEnd = (u8*)(((u32)camBase + count * 0xE0 + 0x1F) & ~0x1F);
 
     fn_800AD054((int)tlutEnd, (int)hi);
-    *(u32*)(lbl_803C7420 + 0x50) = (u32)tlutEnd;
-    *(u32*)(lbl_803C7420 + 0x54) = (u32)hi;
-    *(u32*)(lbl_803C7420 + 0x58) = (((u32)hi - (u32)tlutEnd) + 0x1F) & ~0x1F;
+    *(u32*)(g_Graphic + 0x50) = (u32)tlutEnd;
+    *(u32*)(g_Graphic + 0x54) = (u32)hi;
+    *(u32*)(g_Graphic + 0x58) = (((u32)hi - (u32)tlutEnd) + 0x1F) & ~0x1F;
     OSSetArenaLo(hi);
 
     offTex = 0;

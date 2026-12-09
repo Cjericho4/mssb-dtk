@@ -57,7 +57,7 @@ static void* lbl_3_bss_4[3];
 static u32 lbl_3_bss_0;
 
 void _prolog(void) {
-    insertGraphicDrawingFunction(transferSomeValuesOnMatchLoad, 1);
+    insertSceneTask(transferSomeValuesOnMatchLoad, 1);
     fn_3_C0824();
     fn_80036C88(lbl_3_data_118, &lbl_3_data_118[ARRAY_COUNT(lbl_3_data_118) / 2]);
     fn_800B0D28(&lbl_3_data_118[ARRAY_COUNT(lbl_3_data_118) / 2]);
@@ -72,7 +72,7 @@ void _epilog(void) {
 
 void fn_3_258(void) {
     if (lbl_3_bss_10.mode == 0) {
-        E(u16, INPUT_BUTTON) buttons = ((u16*)&AtBat_ButtonInput1)[2];
+        E(u16, INPUT_BUTTON) buttons = ((u16*)&g_PadInput)[2];
 
         if ((buttons & INPUT_BUTTON_UP) && lbl_3_bss_10.step != 0) {
             lbl_3_bss_10.step--;
@@ -86,7 +86,7 @@ void fn_3_258(void) {
         return;
     }
     if (lbl_3_bss_10.mode == 1 && lbl_3_bss_10.step == 0) {
-        E(u16, INPUT_BUTTON) buttons = ((u16*)&AtBat_ButtonInput1)[2];
+        E(u16, INPUT_BUTTON) buttons = ((u16*)&g_PadInput)[2];
 
         if ((buttons & INPUT_BUTTON_UP) && lbl_3_bss_10.cursor != P2_CPU_CODE_1_PLAYER_GAME) {
             lbl_3_bss_10.cursor--;
@@ -111,7 +111,7 @@ void fn_3_258(void) {
         return;
     }
     if (lbl_3_bss_10.mode == 3) {
-        E(u16, INPUT_BUTTON) buttons = ((u16*)&AtBat_ButtonInput1)[2];
+        E(u16, INPUT_BUTTON) buttons = ((u16*)&g_PadInput)[2];
 
         if ((buttons & INPUT_BUTTON_LEFT) && g_d_GameSettings.StadiumID != STADIUM_ID_MARIO_STADIUM) {
             g_d_GameSettings.StadiumID--;

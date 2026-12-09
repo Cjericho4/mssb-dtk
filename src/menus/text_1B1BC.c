@@ -25,7 +25,7 @@ extern u8 lbl_803C6CF8[];
 extern u8 teamStarModelFileDescriptorMenus[];
 extern u8 Static_Stats_Tables[];
 extern u8 g_d_GameSettings[];
-extern u8 AtBat_ButtonInput1[];
+extern u8 g_PadInput[];
 extern u8 superstarUnlocked[];
 extern u8 *lbl_2_bss_1A8230;
 extern u8 *lbl_2_bss_1A8238;
@@ -72,7 +72,7 @@ void fn_2_8ACB0(s32 idx, s32 val);
 
 #define DRAW_STATE(node) (*(s8 *)&(node)->unk_28)
 #define SCENE_STATE (*(s16 *)&lbl_2_bss_1A823C[0x32])
-#define AT_BAT_BUTTON(off, idx) (*(u16 *)(AtBat_ButtonInput1 + (off) + ((idx) << 5)))
+#define AT_BAT_BUTTON(off, idx) (*(u16 *)(g_PadInput + (off) + ((idx) << 5)))
 
 typedef struct ChallengeMapRecord {
     u8 kind;
@@ -672,7 +672,7 @@ void fn_2_1B7B4(void) {
         }
         break;
     case 5:
-        fresh = insertGraphicDrawingFunction(fn_2_37460, 2);
+        fresh = insertSceneTask(fn_2_37460, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
         SCENE_STATE = 6;
@@ -691,7 +691,7 @@ void fn_2_1B7B4(void) {
         break;
     case 8:
         playStream(0xD);
-        fresh = insertGraphicDrawingFunction(fn_2_37D98, 2);
+        fresh = insertSceneTask(fn_2_37D98, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
         SCENE_STATE = 9;
@@ -702,7 +702,7 @@ void fn_2_1B7B4(void) {
         }
         break;
     case 10:
-        fresh = insertGraphicDrawingFunction(fn_2_40A9C, 2);
+        fresh = insertSceneTask(fn_2_40A9C, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
         SCENE_STATE = 0xB;
@@ -714,12 +714,12 @@ void fn_2_1B7B4(void) {
         break;
     case 12:
         if (lbl_2_bss_1A8248[0x44F4] == 0) {
-            fresh = insertGraphicDrawingFunction(fn_2_1B6CC, 2);
+            fresh = insertSceneTask(fn_2_1B6CC, 2);
             DRAW_STATE(fresh) = 0;
             node->state = 0;
             SCENE_STATE = 0xD;
         } else {
-            fresh = insertGraphicDrawingFunction(fn_2_1B5C0, 2);
+            fresh = insertSceneTask(fn_2_1B5C0, 2);
             DRAW_STATE(fresh) = 0;
             node->state = 0;
             SCENE_STATE = 0xD;
@@ -765,7 +765,7 @@ void fn_2_1B7B4(void) {
                 fn_2_207FC();
                 fn_2_466AC();
             }
-            fresh = insertGraphicDrawingFunction(fn_2_379D0, 2);
+            fresh = insertSceneTask(fn_2_379D0, 2);
             DRAW_STATE(fresh) = 0;
             node->state = 0;
             SCENE_STATE = 0x13;
@@ -792,7 +792,7 @@ void fn_2_1B7B4(void) {
         break;
     case 20:
         *(s16 *)&lbl_2_bss_1A824C[0x197746] = 7;
-        fresh = insertGraphicDrawingFunction(fn_2_1B314, 2);
+        fresh = insertSceneTask(fn_2_1B314, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
         SCENE_STATE = 0x15;
@@ -803,7 +803,7 @@ void fn_2_1B7B4(void) {
         }
         break;
     case 22:
-        fresh = insertGraphicDrawingFunction(fn_2_1B1BC, 2);
+        fresh = insertSceneTask(fn_2_1B1BC, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
         SCENE_STATE = 0x17;
@@ -828,7 +828,7 @@ void fn_2_1B6CC(void) {
 
     switch (DRAW_STATE(node)) {
     case 0:
-        fresh = insertGraphicDrawingFunction(fn_2_409CC, 2);
+        fresh = insertSceneTask(fn_2_409CC, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
         DRAW_STATE(node) = 1;
@@ -863,7 +863,7 @@ void fn_2_1B5C0(void) {
 
     switch (DRAW_STATE(node)) {
     case 0:
-        fresh = insertGraphicDrawingFunction(fn_2_409CC, 2);
+        fresh = insertSceneTask(fn_2_409CC, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
         DRAW_STATE(node) = 1;
@@ -931,7 +931,7 @@ void fn_2_1B314(void) {
     switch (DRAW_STATE(node)) {
     case 0:
         *(s16 *)&lbl_2_bss_1A824C[0x197746] = 7;
-        fresh = insertGraphicDrawingFunction(fn_2_8EA80, 2);
+        fresh = insertSceneTask(fn_2_8EA80, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
         DRAW_STATE(node) = 1;
@@ -942,7 +942,7 @@ void fn_2_1B314(void) {
         }
         break;
     case 2:
-        fresh = insertGraphicDrawingFunction(fn_2_8E478, 2);
+        fresh = insertSceneTask(fn_2_8E478, 2);
         DRAW_STATE(fresh) = 0;
         node->state = 0;
         DRAW_STATE(node) = 3;

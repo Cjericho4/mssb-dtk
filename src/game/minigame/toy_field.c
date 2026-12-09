@@ -450,8 +450,8 @@ void toyfieldSimulation(void) {
 void toyFieldInit(void) {
     int i;
     g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_TOY_FIELD;
-    insertGraphicDrawingFunction(possiblyTransitionBlackScreen, 2);
-    insertGraphicDrawingFunction(drawStadium, 4);
+    insertSceneTask(possiblyTransitionBlackScreen, 2);
+    insertSceneTask(drawStadium, 4);
     g_d_GameSettings._33 = 0;
     g_Minigame.GameMode_MiniGame = 0;
     g_Minigame.nextGameStatus = 30;

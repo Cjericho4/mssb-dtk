@@ -131,34 +131,34 @@ void fieldingRelatedAnimations(void *anim, s8 kind) {
     }
     switch (kind) {
     case 1:
-        item = insertGraphicDrawingFunction(fn_3_1680D4, 0xFFFA);
+        item = insertSceneTask(fn_3_1680D4, 0xFFFA);
         break;
     case 2:
-        item = insertGraphicDrawingFunction(fn_3_167F14, 0xFFFA);
+        item = insertSceneTask(fn_3_167F14, 0xFFFA);
         break;
     case 4:
-        item = insertGraphicDrawingFunction(fn_3_167CC4, 0xFFFA);
+        item = insertSceneTask(fn_3_167CC4, 0xFFFA);
         break;
     case 3:
-        item = insertGraphicDrawingFunction(fn_3_167D4C, 0xFFFA);
+        item = insertSceneTask(fn_3_167D4C, 0xFFFA);
         break;
     case 10:
-        item = insertGraphicDrawingFunction(fn_3_1678A8, 0xFFFA);
+        item = insertSceneTask(fn_3_1678A8, 0xFFFA);
         break;
     case 8:
-        item = insertGraphicDrawingFunction(fn_3_1674D0, 0xFFFA);
+        item = insertSceneTask(fn_3_1674D0, 0xFFFA);
         break;
     case 6:
-        item = insertGraphicDrawingFunction(fn_3_166FCC, 0xFFFA);
+        item = insertSceneTask(fn_3_166FCC, 0xFFFA);
         break;
     case 12:
-        item = insertGraphicDrawingFunction(fn_3_167178, 0xFFFA);
+        item = insertSceneTask(fn_3_167178, 0xFFFA);
         break;
     case 11:
-        item = insertGraphicDrawingFunction(fn_3_166E04, 0xFFFA);
+        item = insertSceneTask(fn_3_166E04, 0xFFFA);
         break;
     case 7:
-        item = insertGraphicDrawingFunction(fn_3_166D40, 0xFFFA);
+        item = insertSceneTask(fn_3_166D40, 0xFFFA);
         break;
     }
     if (item != NULL) {
@@ -509,7 +509,7 @@ void applyStarRelatedTransformations(void) {
 
 // .text:0x0016696C size:0x30 mapped:0x807A5A00
 void magikoopaAnimationRelated(void) {
-    insertGraphicDrawingFunction(fn_3_16689C, 0xFFFA);
+    insertSceneTask(fn_3_16689C, 0xFFFA);
 }
 
 // .text:0x0016689C size:0xD0 mapped:0x807A5930

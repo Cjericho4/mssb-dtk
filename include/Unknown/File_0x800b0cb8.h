@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void RunDrawScripts_with_stack_variables(void);
+void runSceneTasks(void);
 
 #endif // !__UNKNOWN_FILE_0X800B0CB8_H_

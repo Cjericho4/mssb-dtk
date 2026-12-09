@@ -69,14 +69,14 @@ void SetMenuNumber(void) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE &&
             g_TeamManagement.unkCF70 != 0 &&
             superstarUnlocked[0xE4] == 0) {
-            insertGraphicDrawingFunction(fn_8006CF6C, 0x3000);
+            insertSceneTask(fn_8006CF6C, 0x3000);
         }
-        insertGraphicDrawingFunction(teamManagementGraphics_initialLoad, 0x3000);
+        insertSceneTask(teamManagementGraphics_initialLoad, 0x3000);
     } else {
         if (code == TEAM_MENU_TYPE_SCOUT_FLAGS) {
-            insertGraphicDrawingFunction(scoutFlagMenu, 0x3000);
+            insertSceneTask(scoutFlagMenu, 0x3000);
         } else {
-            insertGraphicDrawingFunction(starMenu, 0x3000);
+            insertSceneTask(starMenu, 0x3000);
         }
     }
 }

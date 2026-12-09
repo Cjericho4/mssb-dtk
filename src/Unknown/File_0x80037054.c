@@ -314,7 +314,7 @@ void fn_80037AA0(void* a, int index, void* b, u16 c, void* d) {
     DrawingSceneStruct* item;
 
     if (hugeAnimStruct.objects[index] != NULL) {
-        item = insertGraphicDrawingFunction(fn_80037984, 0x6001);
+        item = insertSceneTask(fn_80037984, 0x6001);
         RU32(item, 0x18) = (u32)a;
         ((u8*)item)[0x3E] = index;
         *(u16*)((u8*)item + 0x3C) = c;

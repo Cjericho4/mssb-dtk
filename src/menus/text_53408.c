@@ -30,7 +30,7 @@ extern u8 RecordsBookFiles[];
 extern u8 recordsBookTexturesFileDescriptor[];
 extern u8 lbl_803C6CF8[];
 extern u8 lbl_2_data_1FFB4[];
-extern u8 AtBat_ButtonInput1[];
+extern u8 g_PadInput[];
 extern u8 lbl_2_bss_9E10[];
 
 void fn_2_52690(void);
@@ -146,7 +146,7 @@ void fn_2_549B4(void) {
         DrawingSceneStruct *inserted;
 
         *(s16 *)(lbl_2_bss_1A824C + 0x197746) = 1;
-        inserted = insertGraphicDrawingFunction(fn_2_8E8A4, 2);
+        inserted = insertSceneTask(fn_2_8E8A4, 2);
         *(u8 *)((u8 *)inserted + 0x28) = 0;
         *(s16 *)((u8 *)inserted + 0x16) = 0xC;
         *(s16 *)((u8 *)item + 0x10) = 0;
@@ -172,8 +172,8 @@ void fn_2_54890(void) {
     menuNumber[9] = menuNumber[8];
     menuNumber[0] = 0x5C;
     menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x5C8);
-    insertGraphicDrawingFunction(fn_80053FE8, 0);
-    item = insertGraphicDrawingFunction(fn_2_5389C, 0);
+    insertSceneTask(fn_80053FE8, 0);
+    item = insertSceneTask(fn_2_5389C, 0);
     *(s16 *)((u8 *)item + 0x1C) = 0;
     *(s16 *)((u8 *)item + 0x1E) = 0;
 
@@ -506,15 +506,15 @@ void fn_2_535B0(void) {
             switch (i) {
             case 0:
                 if (*(u32 *)(lbl_2_bss_1A824C + 0x190000 + 0x76A0) == i) {
-                    u8 *entry = AtBat_ButtonInput1 + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + MENU_WORK_ACTIVE_PORT) * 0x20;
-                    if ((*(u16 *)(entry + 2) & 0x100) || (*(s8 *)(AtBat_ButtonInput1 + 0x13) > 0x32)) {
+                    u8 *entry = g_PadInput + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + MENU_WORK_ACTIVE_PORT) * 0x20;
+                    if ((*(u16 *)(entry + 2) & 0x100) || (*(s8 *)(g_PadInput + 0x13) > 0x32)) {
                         *((u8 *)item + 0x28) = 3;
                     }
                 }
                 break;
             case 1:
                 if (*(u32 *)(lbl_2_bss_1A824C + 0x190000 + 0x76A0) == i) {
-                    u8 *entry = AtBat_ButtonInput1 + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + MENU_WORK_ACTIVE_PORT) * 0x20;
+                    u8 *entry = g_PadInput + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + MENU_WORK_ACTIVE_PORT) * 0x20;
                     if (*(u16 *)(entry + 2) & 0x102) {
                         lbl_2_bss_1A824C[0x190000 + 0x784A] = 1;
                         lbl_2_bss_1A824C[0x190000 + 0x7846] = 0;
@@ -527,8 +527,8 @@ void fn_2_535B0(void) {
             }
         }
         {
-            u8 *entry = AtBat_ButtonInput1 + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + MENU_WORK_ACTIVE_PORT) * 0x20;
-            if ((*(u16 *)(entry + 2) & 0x200) || (*(s8 *)(AtBat_ButtonInput1 + 0x13) > 0x32)) {
+            u8 *entry = g_PadInput + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + MENU_WORK_ACTIVE_PORT) * 0x20;
+            if ((*(u16 *)(entry + 2) & 0x200) || (*(s8 *)(g_PadInput + 0x13) > 0x32)) {
                 *((u8 *)item + 0x28) = 3;
             }
         }
@@ -540,7 +540,7 @@ void fn_2_535B0(void) {
             switch (i) {
             case 0:
                 if (*(u32 *)(lbl_2_bss_1A824C + 0x190000 + 0x76A4) == i) {
-                    u8 *entry = AtBat_ButtonInput1 + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + MENU_WORK_ACTIVE_PORT) * 0x20;
+                    u8 *entry = g_PadInput + *(s8 *)(lbl_2_bss_1A824C + 0x190000 + MENU_WORK_ACTIVE_PORT) * 0x20;
                     u16 flags = *(u16 *)(entry + 2);
 
                     if (flags & 0x200) {
@@ -602,7 +602,7 @@ void challengeMap(void) {
         }
         break;
     case 2:
-        insertGraphicDrawingFunction(fn_2_52690, 0x2000);
+        insertSceneTask(fn_2_52690, 0x2000);
         Static_Stats_Tables[0x472B] = g_d_GameSettings[0x6];
         (*(u16 *)lbl_2_bss_33FBCC) = (*(u16 *)lbl_2_bss_33FBCC) + 1;
         break;

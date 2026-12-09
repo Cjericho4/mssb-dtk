@@ -315,7 +315,7 @@ void mcardDelete(u8 chan, u8 async, u64 serialNo) {
     McardTask* task;
 
     mcardState.operation = 6;
-    task = (McardTask*)insertGraphicDrawingFunction(mcardDeleteTask, 0xFF);
+    task = (McardTask*)insertSceneTask(mcardDeleteTask, 0xFF);
     memset(&task->step, 0, 0x2C);
     task->chan = chan;
     task->async = async;
@@ -390,7 +390,7 @@ void mcardDeleteTask(void) {
         }
         break;
     case 6:
-        child = (McardTask*)insertGraphicDrawingFunction(mcardDeleteFileTask, 0xFF);
+        child = (McardTask*)insertSceneTask(mcardDeleteFileTask, 0xFF);
         memset(&child->step, 0, 0x2C);
         currentDrawingItem->state = 0;
         task->step = 7;
@@ -486,7 +486,7 @@ void mcardFormat(u8 chan, u8 async, u64 serialNo) {
     McardTask* task;
 
     mcardState.operation = 4;
-    task = (McardTask*)insertGraphicDrawingFunction(mcardFormatTask, 0xFF);
+    task = (McardTask*)insertSceneTask(mcardFormatTask, 0xFF);
     memset(&task->step, 0, 0x2C);
     task->chan = chan;
     task->async = async;
@@ -617,7 +617,7 @@ void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo, u8 us
     if (strlen(name) >= CARD_FILENAME_MAX) {
         OSPanic("mcard.c", 0xA6A, "MemoryCard FileName Error!!");
     }
-    task = (McardFindTask*)insertGraphicDrawingFunction(mcardCheckFileTask, 0xFF);
+    task = (McardFindTask*)insertSceneTask(mcardCheckFileTask, 0xFF);
     memset(&task->step, 0, 0x2C);
     task->chan = chan;
     task->async = async;
@@ -754,7 +754,7 @@ void mcardLoad(McardRequest* req, int arg1, u64 serialNo) {
     if (strlen(name) >= CARD_FILENAME_MAX) {
         OSPanic("mcard.c", 0x979, "MemoryCard FileName Error!!");
     }
-    task = (McardLoadTask*)insertGraphicDrawingFunction(mcardLoadTask, 0xFF);
+    task = (McardLoadTask*)insertSceneTask(mcardLoadTask, 0xFF);
     task->chan = req->chan;
     task->async = req->async;
     task->buffer = req->buffer;
@@ -846,7 +846,7 @@ void mcardLoadTask(void) {
         }
         break;
     case 6:
-        child = (McardTask*)insertGraphicDrawingFunction(mcardReadTask, 0xFF);
+        child = (McardTask*)insertSceneTask(mcardReadTask, 0xFF);
         memset(&child->step, 0, 0x2C);
         task->step = 7;
         currentDrawingItem->state = 0;
@@ -897,7 +897,7 @@ void memoryCardRelatedFunction(McardRequest* req, int arg1, u64 serialNo) {
         OSPanic("mcard.c", 0x822, "MemoryCard SaveSize Error!!");
     }
     mcardState.operation = 1;
-    task = (McardSaveTask*)insertGraphicDrawingFunction(mcardSaveTask, 0xFF);
+    task = (McardSaveTask*)insertSceneTask(mcardSaveTask, 0xFF);
     task->chan = req->chan;
     task->async = req->async;
     task->buffer = req->buffer;
@@ -1044,7 +1044,7 @@ void mcardSaveTask(void) {
             mcardState.status = result;
             task->step = 9;
         } else {
-            child = (McardTask*)insertGraphicDrawingFunction(mcardWriteTask, 0xFF);
+            child = (McardTask*)insertSceneTask(mcardWriteTask, 0xFF);
             memset(&child->step, 0, 0x2C);
             task->step = 7;
             currentDrawingItem->state = 0;
@@ -1087,7 +1087,7 @@ void mcardCheckSpace(u8 chan, u8 async, s16 blocksNeeded, const char* fileName, 
     McardSpaceTask* task;
 
     mcardState.operation = 3;
-    task = (McardSpaceTask*)insertGraphicDrawingFunction(mcardCheckSpaceTask, 0xFF);
+    task = (McardSpaceTask*)insertSceneTask(mcardCheckSpaceTask, 0xFF);
     memset(&task->step, 0, 0x2C);
     task->chan = chan;
     task->async = async;
@@ -1688,7 +1688,7 @@ void mcardStartProbe(void) {
     mcardState.status = 0xF;
     mcardState.chan[0].probeResult = CARD_RESULT_BUSY;
     mcardState.chan[1].probeResult = CARD_RESULT_BUSY;
-    insertGraphicDrawingFunction(mcardProbeTask, 0xF0);
+    insertSceneTask(mcardProbeTask, 0xF0);
 }
 
 void mcardInit(void) {

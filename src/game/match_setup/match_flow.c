@@ -261,11 +261,11 @@ void initializeGame(void) {
 void fn_3_5FE88(void) {
     switch (g_GameLogic._125) {
     case 0:
-        insertGraphicDrawingFunction(possiblyTransitionBlackScreen, 2);
+        insertSceneTask(possiblyTransitionBlackScreen, 2);
         g_GameLogic._125 = 1;
         break;
     case 1:
-        insertGraphicDrawingFunction(drawStadium, 4);
+        insertSceneTask(drawStadium, 4);
         g_GameLogic._125 = 2;
         break;
     default:
@@ -281,7 +281,7 @@ void exhibitionGameTransitionCalculations(void) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
         if (g_UnkSimulation_31AC0._08 == 0) {
-            if (AtBat_ButtonInput1._02 & INPUT_BUTTON_START) {
+            if (g_PadInput._02 & INPUT_BUTTON_START) {
                 g_UnkSimulation_31AC0._08 = 1;
             }
         } else if ((int)((u8*)&lbl_803C6CF8)[0x715] == 1) {
@@ -1584,7 +1584,7 @@ void fn_3_5C418(void) {
         skippable = 1;
     }
     if (g_UnkSimulation_31AC0._08 == 0) {
-        if (AtBat_ButtonInput1._02 & INPUT_BUTTON_START) {
+        if (g_PadInput._02 & INPUT_BUTTON_START) {
             g_UnkSimulation_31AC0._08 = 1;
         }
     } else {

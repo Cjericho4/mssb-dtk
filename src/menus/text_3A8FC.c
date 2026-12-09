@@ -20,7 +20,7 @@ typedef struct MenuFlowItem {
 extern u8 *lbl_2_bss_1A824C;
 extern u8 *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A8234;
-extern u8 AtBat_ButtonInput1[];
+extern u8 g_PadInput[];
 void fn_2_90428(s32 slot);
 void fn_2_92654(s32 slot, u8 value);
 s32 fn_80062890(s32 value);
@@ -62,7 +62,7 @@ static inline void finishCancelledItem(MenuFlowItem *item) {
 
 static inline u16 pressedButtons(void) {
     s8 index = (s8)*WORK(MENU_WORK_ACTIVE_PORT);
-    return *(u16 *)(AtBat_ButtonInput1 + index * 0x20 + 2);
+    return *(u16 *)(g_PadInput + index * 0x20 + 2);
 }
 
 static inline s16 recordMenuSize(s32 index, s32 offset) {
@@ -78,7 +78,7 @@ static inline void setMenu(s32 menu) {
 }
 
 static inline void updateRecordGridCursor(void) {
-    u16 *repeat = (u16 *)(AtBat_ButtonInput1 + 4);
+    u16 *repeat = (u16 *)(g_PadInput + 4);
     s8 idx = (s8)*WORK(MENU_WORK_ACTIVE_PORT);
     u16 pad = repeat[idx * 16];
 
@@ -215,7 +215,7 @@ void fn_2_3AF08(void) {
         *UI(0x267B) = TRUE;
         *UI(0x267E) = TRUE;
         menuNumber[3] = lbl_2_bss_1A8248[0x4415];
-        insertGraphicDrawingFunction(fn_80053FE8, 0);
+        insertSceneTask(fn_80053FE8, 0);
         menuNumber[0] = 14;
         setMenu(14);
         changeScene(1, 6);
@@ -273,7 +273,7 @@ void fn_2_3AF08(void) {
         if (item->timer-- == 0) item->phase = 10;
         break;
     case 8: {
-        MenuFlowItem *child = (MenuFlowItem *)insertGraphicDrawingFunction(fn_2_3A8FC, 2);
+        MenuFlowItem *child = (MenuFlowItem *)insertSceneTask(fn_2_3A8FC, 2);
         child->phase = 0;
         item->state = 0;
         item->phase = 9;
@@ -365,7 +365,7 @@ void fn_2_3A8FC(void) {
         if (item->timer-- == 0) item->phase = 2;
         break;
     case 2:
-        repeat = (u16 *)(AtBat_ButtonInput1 + 4);
+        repeat = (u16 *)(g_PadInput + 4);
         buttons = repeat[(s8)*WORK(MENU_WORK_ACTIVE_PORT) * 16];
         if (buttons & INPUT_BUTTON_LEFT) {
             WORK_S16(0x7712) = WORK_S16(0x7710);

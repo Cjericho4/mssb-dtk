@@ -81,7 +81,7 @@ extern void fn_800A2294(s32 a, u32 b);
 extern void fn_800A237C(s32 a, s32 b, u8 c);
 extern void fn_800A246C(s32 a, u32 b, s32 c, s32 d, u32 e, s32 f, s32 g);
 extern void fn_800A26FC(void* a, s32 b);
-extern void fn_800A7D4C(s32 phase, SpriteBufEntry* node);
+extern void addDrawCallback(s32 phase, SpriteBufEntry* node);
 
 /* ---- sdata / sbss / data / rodata owned by this unit ---- */
 
@@ -666,7 +666,7 @@ void fn_800B251C(void) {
             entry = (u8*)lbl_80111340 + lbl_803CC1C4 * 0x120 + off;
             ((SpriteBufEntry*)entry)->rec = rec;
             ((SpriteBufEntry*)entry)->fn = fn_800B2240;
-            fn_800A7D4C(*ids, (SpriteBufEntry*)entry);
+            addDrawCallback(*ids, (SpriteBufEntry*)entry);
         }
         lbl_803CC1C0 = rec + 1;
         off += 12;
