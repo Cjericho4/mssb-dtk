@@ -1,6 +1,6 @@
 # main/Unknown/File_0x800dfdd4
 
-Status: in progress (Opus pass, session 2: 64.04% -> 88.81%, 12 functions matched; session 3: -> 93.78%)
+Status: in progress (Opus pass, session 2: 64.04% -> 88.81%, 12 functions matched; session 3: -> 94.86%)
 
 Unit: 0% -> 64.04%.  .data (IMA tables), .rodata (mode transition table) and .sbss are 100%.
 
@@ -27,27 +27,27 @@ are proposals from that shape and the movie.c call pattern -- not verified again
 | fn_800E07E8 | 284 / 284 | 79.55 | 100.0 | matched | initialises one plane record from the sequence header |
 | fn_800E0904 | 964 / 964 | 80.89 | 99.83 | pending | reads a Huffman tree from the bit stream (recursive) |
 | fn_800E0CC8 | 152 / 152 | 86.26 | 100.0 | matched | decodes one Huffman symbol |
-| fn_800E0D60 | 852 / 852 | 77.58 | 82.89 | pending | decodes the run-length coded flat planes |
+| fn_800E0D60 | 852 / 852 | 77.58 | 99.95 (S3) | pending | decodes the run-length coded flat planes |
 | fn_800E10B4 | 276 / 276 | 60.33 | 78.16 (S3) | pending | decodes the DC planes (delta + escape sums + zero runs) |
 | fn_800E11C8 | 932 / 932 | 93.4 | 99.0 | pending | fetches a block of plane 0 with edge mirroring |
 | fn_800E156C | 412 / 412 | 12.25 | 29.18 | exhausted | 4x4 block from a base level and four edge samples |
-| fn_800E1708 | 1196 / 1196 | 47.69 | 93.55 | pending | luma 4x4 motion block fetch + weight |
-| fn_800E1BB4 | 1260 / 1260 | 46.2 | 93.78 | pending | chroma 4x4 motion block fetch + weight |
+| fn_800E1708 | 1196 / 1196 | 47.69 | 93.65 (S3) | pending | luma 4x4 motion block fetch + weight |
+| fn_800E1BB4 | 1260 / 1260 | 46.2 | 93.88 (S3) | pending | chroma 4x4 motion block fetch + weight |
 | fn_800E20A0 | 624 / 624 | 87.19 | 98.82 | pending | accumulates weighted luma blocks |
 | fn_800E2310 | 624 / 624 | 87.19 | 98.82 | pending | accumulates weighted chroma blocks |
 | fn_800E2580 | 792 / 792 | 62.6 | 98.36 | pending | reconstructs a 4x4 block (raw or weighted) |
 | fn_800E2898 | 324 / 324 | 96.91 | 100.0 | matched | one 4x4 block of a plane by mode code |
 | fn_800E29DC | 212 / 212 | 97.92 | 100.0 | matched | one row of blocks |
-| fn_800E2AB0 | 220 / 220 | 75.05 | 81.24 | pending | one whole plane of blocks |
+| fn_800E2AB0 | 220 / 220 | 75.05 | 90.62 (S3) | pending | one whole plane of blocks |
 | fn_800E2B8C | 140 / 140 | 94.29 | 100.0 | matched | sets up the three plane cursors |
 | fn_800E2C18 | 1744 / 1744 | 45.54 | 94.28 | pending | half-pel 4x4 motion compensation |
 | fn_800E32E8 | 196 / 196 | 58.18 | 92.35 (S3) | pending | motion-compensates a macroblock in all planes |
-| fn_800E33AC | 1204 / 1204 | 66.89 | 98.24 (S3) | pending | reads the per-block mode tags |
+| fn_800E33AC | 1204 / 1204 | 66.89 | 98.27 (S3) | pending | reads the per-block mode tags |
 | fn_800E3860 | 1500 / 1500 | 45.13 | 92.88 | pending | predicted luma block with DC + contrast corrections |
 | fn_800E3E3C | 680 / 680 | 55.54 | 92.18 (S3) | pending | predicted-picture block decode |
 | fn_800E40E4 | 344 / 344 | 79.48 | 97.38 | pending | intra block reconstruction per plane |
 | fn_800E423C | 1176 / 1176 | 24.94 | 97.03 (S3) | pending | picture tag / DC decode loop |
-| fn_800E46D4 | 1012 / 1012 | 81.51 | 83.74 | pending | predicted picture loop (motion vectors) |
+| fn_800E46D4 | 1012 / 1012 | 81.51 | 94.85 (S3) | pending | predicted picture loop (motion vectors) |
 | fn_800E4AC8 | 32 / 32 | 100.0 | 100.0 | matched | HVQM4InitDecoder (proposed name) |
 | fn_800E4AE8 | 52 / 52 | 100.0 | 100.0 | matched | HVQM4InitSeqObj (proposed name) |
 | fn_800E4B1C | 116 / 116 | 69.79 | 100.0 | matched | HVQM4BuffSize (proposed name) |
@@ -212,6 +212,48 @@ Leads for other functions now that static inline works: the target frames are la
 (+0x40), fn_800E10B4 (+8), fn_800E33AC (+0x10) and fn_800E3E3C (+8). That is consistent with inlined helpers in
 the original (an inline function's locals keep their own stack slots), e.g. the "sum escape-coded values" loop
 shared by fn_800E10B4 / fn_800E423C, the tag-run reads in fn_800E423C, and the Huffman decode.
+
+Inline Huffman decode (S3): `static inline getBit(reader)` (returns `bit != 0`) and `huffDecode(reader)` (bit taken
+into an `int bit` local, result through an `s16 value` local) replace the HUFF_DECODE macro everywhere it was used
+(fn_800E0D60, fn_800E1708, fn_800E1BB4, fn_800E33AC; each scores the same or higher). fn_800E0CC8 is still the
+out-of-line copy and is still called by fn_800E10B4 / fn_800E3860 / fn_800E423C / readMV.
+  The frame size depends on how many locals the inline body has (old MWCC gives each inlined local its own slot). In
+  fn_800E0D60, getBit + `int bit` + `value` gives the target's 0x48. The plain body gives 0x30, getBit without the
+  `bit` local 0x20, and READ_BIT macro + `value` + a copied flag 0x48 as well. With the chosen body, fn_800E33AC is
+  0x68 vs 0x50 and fn_800E1708 / 1BB4 are 0x40 vs 0x30, so no single body matches every frame yet. Lead: those
+  functions may use a differently written decode.
+
+fn_800E2AB0
+  baseline: 81.24%
+  [1] `u16 stride = plane->width` (target keeps a 16-bit copy) declared before cols -> 84.60
+  [2] `s32 skip = plane->stride * 2` local (loaded before the data pointer) -> 90.35 (kept with [1])
+  [3] `step = plane->width << 2` -> 90.62 (kept)
+  [4] `u8** data = &plane->data` reproduces the target's 7-register frame (it keeps &plane->data in r30) -> 91.27,
+      not kept: an unnatural pointer to a field; the real cause is unknown. cols as u16, ctx.k set later, no step local: worse.
+  Left: the &plane->data register, callee-saved numbering.
+
+fn_800E0D60
+  baseline: 82.89%
+  [1] rows / cols as s32 (the target loads them with lhz and compares with cmpwi; the old s16 draft sign-extended
+      them, which differs only for counts over 32767), cols loaded once with an inner `for (i = 0; i < cols; i++)`
+      (ctr loop as in the target) -> 91.54
+  [2] huffDecode inline instead of the macro -> 94.20
+  [3] declaration order run, out, rows, cols, readers (volatile registers follow declaration order) -> 95.62
+  [4] `out += 2` / `outU += 2` / `outV += 2` written in each branch (the target repeats them per branch) -> 97.90
+  [5] declare-then-assign in the target's load order; the chroma half gets its own `run2` -> 99.78; else branch
+      `out += 2` before `run--` -> 99.93; getBit + value inline body -> 99.95 (kept)
+  Left: one volatile register in the chroma store (clrlwi r11 vs r3).
+
+fn_800E46D4
+  baseline: 83.74%
+  [1] READ_MV macro replaced by `static inline s32 readMV(reader, shift)` (Huffman high part + READ_BIT low bits),
+      shift and range loaded into locals before the call, wrap written in the caller; cursor set-up after the two calls
+      in the target's order with `data2 = data = plane->data` chained; for loops -> 94.85 (kept)
+  [2] readMV with getBit (87.4), `bit << k` without the ternary (87.4), readMV taking and returning the accumulated
+      mv with the wrap inside (92.9 / 86.1), `cursor[2].outY = (cursor[1].outY = ...) + ...` chain (93.8), 5-instruction
+      bit idiom (94.4): all worse.
+  Left: the target's frame is 0x148 vs ours 0x108 with two more callee-saved registers; it keeps mvx / mvy = 0 in
+  registers and adds the delta (ours folds the 0); bit branch polarity (bne vs beq+b).
 
 ## Open questions
 - Split proposal (not applied): add `.bss start:0x80328DA0 end:0x803297E0` to Unknown/File_0x800dfdd4.c (lbl_80328DA0

@@ -399,61 +399,101 @@ s16 fn_800E0CC8(HVQM4Reader* reader) {
 }
 
 // Decodes the three downsampled "flat" planes: run-length coded zeros plus Huffman values.
+static inline int getBit(HVQM4Reader* reader) {
+    u8 bit;
+
+    FILL_BYTE(reader)
+    bit = reader->cur & reader->mask;
+    reader->mask >>= 1;
+    return bit != 0;
+}
+
+static inline s16 huffDecode(HVQM4Reader* reader) {
+    HVQM4Tree* tree = reader->tree;
+    s16 node = (s16)tree->root;
+    s16 value;
+
+    while (node >= 0x100) {
+        int bit = getBit(reader);
+
+        if (bit) {
+            node = tree->right[node];
+        } else {
+            node = tree->left[node];
+        }
+    }
+    value = tree->left[node];
+    return value;
+}
+
 void fn_800E0D60(HVQM4Work* w) {
-    HVQM4Reader* valueReader = &w->valueReader[0];
-    HVQM4Reader* runReader = &w->runReader[0];
-    u8* out = w->plane[0].data;
-    s32 run = 0;
-    s16 rows = w->plane[0].rows;
-    s16 cols;
+    s32 run;
+    u8* out;
+    s32 rows;
+    s32 cols;
+    HVQM4Reader* valueReader;
+    HVQM4Reader* runReader;
+    s32 i;
     s16 v;
 
+    valueReader = &w->valueReader[0];
+    runReader = &w->runReader[0];
+    run = 0;
+    out = w->plane[0].data;
+    cols = w->plane[0].cols;
+    rows = w->plane[0].rows;
     while (rows > 0) {
-        cols = w->plane[0].cols;
-        while (cols > 0) {
+        for (i = 0; i < cols; i++) {
             if (run == 0) {
-                HUFF_DECODE(valueReader, v);
+                v = huffDecode(valueReader);
                 if (v == 0) {
-                    HUFF_DECODE(runReader, run);
+                    run = huffDecode(runReader);
                 }
                 out[1] = v;
+                out += 2;
             } else {
                 out[1] = 0;
+                out += 2;
                 run--;
             }
-            out += 2;
-            cols--;
         }
         out += 4;
         rows--;
     }
     {
-        u8* outU = w->plane[1].data;
-        u8* outV = w->plane[2].data;
-        HVQM4Reader* valueReader2 = &w->valueReader[1];
-        HVQM4Reader* runReader2 = &w->runReader[1];
-        s16 cols2 = w->plane[1].cols;
-        s16 rows2 = w->plane[1].rows;
+        s32 cols2;
+        HVQM4Reader* valueReader2;
+        HVQM4Reader* runReader2;
+        s32 run2;
+        s32 rows2;
+        u8* outU;
+        u8* outV;
 
-        run = 0;
+        outU = w->plane[1].data;
+        valueReader2 = &w->valueReader[1];
+        outV = w->plane[2].data;
+        runReader2 = &w->runReader[1];
+        cols2 = w->plane[1].cols;
+        rows2 = w->plane[1].rows;
+        run2 = 0;
         while (rows2 > 0) {
-            cols = cols2;
-            while (cols > 0) {
-                if (run == 0) {
-                    HUFF_DECODE(valueReader2, v);
+            for (i = 0; i < cols2; i++) {
+                if (run2 == 0) {
+                    v = huffDecode(valueReader2);
                     if (v == 0) {
-                        HUFF_DECODE(runReader2, run);
+                        run2 = huffDecode(runReader2);
                     }
                     outU[1] = v & 0xF;
+                    outU += 2;
                     outV[1] = (v >> 4) & 0xF;
+                    outV += 2;
                 } else {
                     outU[1] = 0;
+                    run2--;
+                    outU += 2;
                     outV[1] = 0;
-                    run--;
+                    outV += 2;
                 }
-                outU += 2;
-                outV += 2;
-                cols--;
             }
             outU += 4;
             outV += 4;
@@ -704,7 +744,7 @@ s32 fn_800E1708(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
         p += colStep;
         MINMAX_PIX(15, *p)
     }
-    HUFF_DECODE((&w->weightReader[k]), v);
+    v = huffDecode(&w->weightReader[k]);
     *acc += v;
     if (code & 0x8000) {
         return (*acc + ((code >> 13) & 3)) * -lbl_80328FA0[max - min];
@@ -768,7 +808,7 @@ s32 fn_800E1BB4(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
         p += colStep;
         MINMAX_PIX(15, (*p >> 4) & 0xF)
     }
-    HUFF_DECODE((&w->weightReader[k]), v);
+    v = huffDecode(&w->weightReader[k]);
     *acc += v;
     if (code & 0x8000) {
         return (*acc + ((code >> 13) & 3)) * -lbl_80328FA0[max - min];
@@ -940,14 +980,15 @@ void fn_800E29DC(HVQM4Work* w, u8* dst, s32 stride, HVQM4BlockCtx* ctx, s32 coun
 // Decodes a whole plane of blocks into `dst`.
 void fn_800E2AB0(HVQM4Work* w, s32 index, u8* dst) {
     HVQM4Plane* plane = &w->plane[index];
+    u16 stride = plane->width;
     s32 cols = plane->cols;
-    s32 stride = plane->width;
-    s32 step = stride << 2;
+    s32 skip = plane->stride * 2;
+    s32 step = plane->width << 2;
     HVQM4BlockCtx ctx;
     s32 rows;
 
     ctx.k = index;
-    ctx.lower = (ctx.code = ctx.upper = plane->data) + plane->stride * 2;
+    ctx.lower = (ctx.code = ctx.upper = plane->data) + skip;
     fn_800E29DC(w, dst, stride, &ctx, cols);
     dst += step;
     ctx.upper = plane->data;
@@ -1142,10 +1183,10 @@ void fn_800E33AC(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 mode, s32 flag) {
             s32 idx = *index++;
 
             if (cursor[0].run == 0) {
-                HUFF_DECODE(valueReader, v);
+                v = huffDecode(valueReader);
                 if (v == 0) {
                     data[idx * 2 + 1] = tag;
-                    HUFF_DECODE(runReader, cursor[0].run);
+                    cursor[0].run = huffDecode(runReader);
                 } else {
                     data[idx * 2 + 1] = tag | v;
                 }
@@ -1167,11 +1208,11 @@ void fn_800E33AC(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 mode, s32 flag) {
                 s32 idx = *index2++;
 
                 if (cursor[1].run == 0) {
-                    HUFF_DECODE(valueReader2, v);
+                    v = huffDecode(valueReader2);
                     if (v == 0) {
                         dataU[idx * 2 + 1] = tag;
                         dataV[idx * 2 + 1] = tag;
-                        HUFF_DECODE(runReader2, cursor[1].run);
+                        cursor[1].run = huffDecode(runReader2);
                     } else {
                         dataU[idx * 2 + 1] = tag | (v & 0xF);
                         dataV[idx * 2 + 1] = tag | ((v >> 4) & 0xF);
@@ -1548,56 +1589,44 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
     }
 }
 
-// Reads one motion-vector component delta (Huffman value plus extra low bits) and wraps it.
-#define READ_MV(reader, shiftBits, out)                                    \
-    do {                                                                    \
-        s32 _range = 1 << ((shiftBits) + 5);                                \
-        s32 _acc = 0;                                                       \
-        s16 _h;                                                             \
-        s32 _k;                                                             \
-        s32 _val;                                                           \
-        _h = fn_800E0CC8(reader);                                           \
-        _val = _h << (shiftBits);                                           \
-        for (_k = (shiftBits) - 1; _k >= 0; _k--) {                         \
-            int _bit;                                                       \
-            READ_BIT(reader, _bit);                                         \
-            _val += (_bit ? 1 : 0) << _k;                                   \
-        }                                                                   \
-        _acc += _val;                                                       \
-        if (_acc >= _range) {                                               \
-            _acc -= _range * 2;                                             \
-        } else if (_acc < -_range) {                                        \
-            _acc += _range * 2;                                             \
-        }                                                                   \
-        (out) = _acc;                                                       \
-    } while (0)
+// Reads one motion-vector component delta: a Huffman-coded high part plus `shift` raw low bits.
+static inline s32 readMV(HVQM4Reader* reader, s32 shift) {
+    s32 val = fn_800E0CC8(reader) << shift;
+    s32 k;
+
+    for (k = shift - 1; k >= 0; k--) {
+        int bit;
+
+        READ_BIT(reader, bit);
+        val += (bit ? 1 : 0) << k;
+    }
+    return val;
+}
 
 // Decodes a predicted picture into the three planes starting at outY / outU / outV.
 void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
     HVQM4PlaneCursor cursor[3];
     HVQM4Work* w = seq->work;
-    s32 refSet = -1;
-    s32 y = 0;
+    s32 refSet;
+    s32 y;
     s32 x;
     s32 i;
 
     fn_800E2B8C(w, cursor, outY, outU, outV);
     fn_800E423C(seq, cursor);
     cursor[0].outY = outY;
-    cursor[0].data = w->plane[0].data;
-    cursor[0].data2 = w->plane[0].data;
+    y = 0;
+    cursor[0].data2 = cursor[0].data = w->plane[0].data;
+    refSet = -1;
     cursor[1].outY = outY + w->plane[0].pixels;
-    cursor[1].data = w->plane[1].data;
-    cursor[1].data2 = w->plane[1].data;
+    cursor[1].data2 = cursor[1].data = w->plane[1].data;
     cursor[2].outY = cursor[1].outY + w->plane[1].pixels;
-    cursor[2].data = w->plane[2].data;
-    cursor[2].data2 = w->plane[2].data;
-    while (y < seq->height) {
-        x = 0;
+    cursor[2].data2 = cursor[2].data = w->plane[2].data;
+    for (; y < seq->height; y += 8) {
         cursor[0].dstBuf = cursor[0].outY;
         cursor[1].dstBuf = cursor[1].outY;
         cursor[2].dstBuf = cursor[2].outY;
-        while (x < seq->width) {
+        for (x = 0; x < seq->width; x += 8) {
             u8 tag = cursor[0].data[1];
             s32 refSel = (tag >> 5) & 3;
 
@@ -1607,6 +1636,8 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
                 s32 mvx = 0;
                 s32 mvy = 0;
                 s32 which = refSel - 1;
+                s32 shift;
+                s32 range;
 
                 if (which != refSet) {
                     refSet = which;
@@ -1620,8 +1651,22 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
                         cursor[2].ref = cursor[2].outV;
                     }
                 }
-                READ_MV((&w->mvReader[0]), w->mvShiftX[refSet], mvx);
-                READ_MV((&w->mvReader[1]), w->mvShiftY[refSet], mvy);
+                shift = w->mvShiftX[refSet];
+                range = 1 << (shift + 5);
+                mvx += readMV(&w->mvReader[0], shift);
+                if (mvx >= range) {
+                    mvx -= range * 2;
+                } else if (mvx < -range) {
+                    mvx += range * 2;
+                }
+                shift = w->mvShiftY[refSet];
+                range = 1 << (shift + 5);
+                mvy += readMV(&w->mvReader[1], shift);
+                if (mvy >= range) {
+                    mvy -= range * 2;
+                } else if (mvy < -range) {
+                    mvy += range * 2;
+                }
                 if (((tag >> 4) & 1) == 0) {
                     fn_800E3E3C(w, cursor, x * 2 + mvx, y * 2 + mvy);
                 } else {
@@ -1632,14 +1677,11 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
                 cursor[i].dstBuf += cursor[i].blockStep;
                 cursor[i].data += cursor[i].hScale * 2;
             }
-            x += 8;
         }
         for (i = 0; i < 3; i++) {
             cursor[i].outY += cursor[i].rowStep;
-            cursor[i].data2 += cursor[i].vStride * 2;
-            cursor[i].data = cursor[i].data2;
+            cursor[i].data = cursor[i].data2 += cursor[i].vStride * 2;
         }
-        y += 8;
     }
 }
 
