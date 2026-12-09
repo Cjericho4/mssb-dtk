@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 47: unit 98.57% fuzzy; .text 98.57%. fn_8002AC68 99.6%, fn_8002A85C 98.8%, fn_80031034 98.2% (all three now at target size).
 After check-in 46: unit 98.52% fuzzy; .text 98.52%. fn_80028F48 99.0%, fn_8002B7F8 99.6%, fn_8002B400 98.8%; fn_800335BC 100% (helper rewrite), fn_8002C56C 98.2% (inlines it).
 After check-in 45: unit 98.42% fuzzy; .text 98.18%. fn_80027300 100% (objdiff 99.84%: sdata2 pool names only), fn_8002A1CC 99.9%, spawnPeachStarEffect 98.9%.
 After check-in 44: unit 98.25% fuzzy; .text 98.02%. maybeTexOrSpriteRelated 98.2%, fn_800332B8 98.4%; fn_80031F34 and fn_8003414C marked exhausted (unchanged at 96.9% / 97.0%).
@@ -45,7 +46,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002FDB8 | pending | 10.7% | 99.9% | 1720 | 1720 |
 | fn_80028628 | pending | 14.5% | 99.5% | 2336 | 2336 |
 | spawnDaisyStarEffect | pending | 15.1% | 98.7% | 2528 | 2528 |
-| fn_80031034 | pending | 16.8% | 97.9% | 1936 | 1932 |
+| fn_80031034 | pending | 16.8% | 98.2% | 1936 | 1936 |
 | fn_80027968 | pending | 22.0% | 94.2% | 3012 | 3052 |
 | fn_8002C56C | pending | 22.3% | 98.2% | 2148 | 2148 |
 | fn_8002F5F4 | pending | 21.0% | 99.6% | 1032 | 1032 |
@@ -62,7 +63,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80030720 | pending | 40.5% | 99.9% | 1640 | 1640 |
 | fn_8002F258 | pending | 37.0% | 100% | 924 | 924 |
 | fn_80029CC8 | pending | 42.9% | 98.8% | 1284 | 1284 |
-| fn_8002A85C | pending | 48.4% | 97.9% | 1036 | 1040 |
+| fn_8002A85C | pending | 48.4% | 98.8% | 1036 | 1036 |
 | fn_800332B8 | pending | 49.1% | 98.4% | 772 | 772 |
 | fn_8002ECA0 | pending | 49.4% | 99.8% | 1292 | 1292 |
 | fn_8002B7F8 | pending | 48.8% | 99.6% | 1164 | 1160 |
@@ -79,7 +80,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002F9FC | pending | 62.8% | 99.4% | 956 | 956 |
 | fn_8002B400 | pending | 63.5% | 98.8% | 1016 | 1020 |
 | fn_80030D88 | pending | 62.4% | 98.8% | 684 | 684 |
-| fn_8002AC68 | pending | 65.2% | 97.7% | 940 | 940 |
+| fn_8002AC68 | pending | 65.2% | 99.6% | 940 | 940 |
 | fn_80030470 | pending | 62.7% | 98.6% | 688 | 688 |
 | fn_80028F48 | pending | 66.1% | 99.0% | 1556 | 1556 |
 | fn_80032064 | matched | 64.6% | 100% | 544 | 544 |
@@ -448,6 +449,10 @@ fn_8002AC68 (940 vs 940; 71.7 -> 95.6)
 - Draws one ground-plane quad for a node (corners built from size*0.5 in x/z at y = 0, texture/TEV setup, GX_QUADS, uv from lbl_800F7860) and then steps its size and alpha; returns whether its life reached zero.
 - [S1] Corners computed as `-w * scale` etc.; the vertex loop is a plain 4-iteration `for (k)` (the compiler unrolls it by two as the target does; the nested n/j loops and hand-unrolled variants gave 86.3 / 89.2); 71.7 -> 95.6 (kept). A `h` before `w` declaration order made no difference.
   next: the target loads lbl_803CC5F4/lbl_803CC5F0 first and computes the corners in a different order, hoists `item[0x4D]` into r29 (we form `lhzx`), and the magic-number pool name differs (tfd vs literal).
+  [47] `s32 idx = item[0x4D];` at the declarations plus the TextureBody index form `((TextureBody*)(base + 4))[idx].unk1C` -> 99.28 objdiff (raw lhz form with the hoisted idx: 98.75; idx assigned later or at the top: same)
+  [47] corner block: all x/z stores first, then the four y stores in reverse order (3,2,1,0) -> 99.51; y stores in order 0..3 99.49, chained y 99.51, y first 97.68, z before x 99.46, zyx/zxy 99.30
+  [47] literal 0.0f / 0.5f instead of yOff/scale locals -> 99.53 (kept); `0.5f * w` same; `w * -0.5f` 96.97; `-(w * scale)` 97.86; w loaded before h 99.44; sweep: nothing
+  remaining: float register numbering in the corner block only (target 0.5 in f5, h in f2; ours 0.5 in f2, h in f4); schedule identical.
 
 ### Check-in 24: setDaisyStarEffectTarget, fn_8002E3DC
 
@@ -634,6 +639,9 @@ fn_8002A85C (check-in 35; 1036 vs 1036)
   [4] alpha update before the y adjustment in both branches -> 97.21 (kept); `/ 2.0f` for the y adjustment -> 97.44 objdiff (kept); `0.5f * x` -> same
   [5] match_sweep -> nothing
   remaining: float register numbering in the quad block (target: h in f5, w in f4, 0.5 in f3; ours w f5, h f6, 0.5 f2), the MultVec loop's i/qp registers (target i r28, qp r27; ours swapped), and the vertex loop's k register (r7 vs r8) with an item-z/quad-z load swap.
+  [47] MultVec loop indexed (`PSMTXMultVec(mtx, &quad[i], &quad[i])`, qp local dropped) -> 98.27 objdiff / 98.77 report (kept); qp set before the loop 97.44; pointer-bound loop 95.80; h loaded first with either loop 97.39 / 98.22
+  [47] vertex loop through a separate pointer or indexed by k / i*2+j: 94.44-96.02. Sweep: nothing
+  remaining: quad base lives in r28 and is copied to r31 (target keeps it in r31 and the strength-reduced pointer in r27), float numbering in the quad block, k register.
 
 fn_8002E3DC (check-in 36; 1100 vs 1100)
   baseline: 92.05 objdiff / 92.12 report
@@ -779,6 +787,11 @@ fn_80031034 (check-in 43; target 1936, ours 1932)
   [3] sort result in a separate head local (copied before or after the relink setup) -> same; store to the group then reload -> 96.28
   [4] match_sweep: base/tex declaration swap -> 97.36 (kept by hand)
   remaining: the inline's count register (target r22), node copied into r17 after the sort (`mr r17, r26`) where ours walks in r23, quad base r21 vs r17 and the first quad store off r24; size 4 bytes short.
+  [47] the 4 missing bytes: the target computes the half-size into a temporary, copies it (`fmr`) and negates from the temporary. Written as one ternary (`off = (x*x > y*y) ? s*x/2 : s*y/2; if (off > 0) off = -off;`) -> 97.60 objdiff, 1936/1936. With a t local: `off = t; if (t > 0) off = -t;` same 97.60; `off = (t > 0) ? -t : t` and if/else 96.16
+  [47] removedTail cleared before removedHead -> 97.62 (kept; chained same); quad/link assignment order moved 97.38
+  [47] stack layout (target low to high: tlutObj, sort temp, shift, half, texObj; ours temp, half, shift, tlutObj): all 24 orders of the four declarations 97.34-97.36; shift filled before half 96.31; tlutObj scoped to its block 97.34. Not solved.
+  [47] TextureBody index form at this site: 97.11 (worse; checked at all eight raw-form sites, every one loses)
+  remaining: stack layout above, node r17 vs r23 after the sort, quad base folding (first store off gfx + 0x1410).
 
 fn_80031F34 / fn_8002B014 trade (check-in 44, rechecked with the Mtx parameter)
   `n = count` inside the if: fn_8002B014 98.19 -> 99.42, fn_80031F34 96.92 -> 96.00, fn_80031034 and maybeTexOrSpriteRelated unchanged. Same trade as check-in 40; not applied.

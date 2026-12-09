@@ -1545,7 +1545,6 @@ u8 fn_8002A85C(u8* group, u8* item) {
     GXTexObj texObj;
     GXTlutObj tlutObj;
     Vec* quad;
-    Vec* qp;
     u8* base;
     u8* tex;
     s32 idx;
@@ -1573,8 +1572,8 @@ u8 fn_8002A85C(u8* group, u8* item) {
     quad[3].x = 0.5f * -w;
     quad[3].y = 0.5f * h;
     quad[3].z = 0.0f;
-    for (i = 0, qp = quad; i < 4; i++, qp++) {
-        PSMTXMultVec(graphicRelatedStructMaybe.mtx, qp, qp);
+    for (i = 0; i < 4; i++) {
+        PSMTXMultVec(graphicRelatedStructMaybe.mtx, &quad[i], &quad[i]);
     }
 
     base = *(u8**)(group + 0x10);
@@ -1639,31 +1638,30 @@ u8 fn_8002AC68(u8* group, u8* item) {
     Vec corners[4];
     u8* base = *(u8**)(group + 0x10);
     u8* tex;
-    f32 yOff = 0.0f;
-    f32 scale = 0.5f;
     f32 h = *(f32*)(item + 0x3C);
     f32 w = *(f32*)(item + 0x38);
     s32 alpha;
+    s32 idx = item[0x4D];
     s32 k;
 
-    corners[0].x = -w * scale;
-    corners[0].y = yOff;
-    corners[0].z = h * scale;
-    corners[1].x = w * scale;
-    corners[1].y = yOff;
-    corners[1].z = h * scale;
-    corners[2].x = w * scale;
-    corners[2].y = yOff;
-    corners[2].z = -h * scale;
-    corners[3].x = -w * scale;
-    corners[3].y = yOff;
-    corners[3].z = -h * scale;
+    corners[0].x = -w * 0.5f;
+    corners[0].z = h * 0.5f;
+    corners[1].x = w * 0.5f;
+    corners[1].z = h * 0.5f;
+    corners[2].x = w * 0.5f;
+    corners[2].z = -h * 0.5f;
+    corners[3].x = -w * 0.5f;
+    corners[3].z = -h * 0.5f;
+    corners[3].y = 0.0f;
+    corners[2].y = 0.0f;
+    corners[1].y = 0.0f;
+    corners[0].y = 0.0f;
 
     if (base == NULL) {
         GXSetTevOrder(0, 0, 0, 4);
     } else {
         GXSetTevOrder(0, 0, 1, 4);
-        tex = base + (*(u16*)(base + item[0x4D] * 0x20 + 0x20)) * 0x20 + 0x4;
+        tex = base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4;
         if (*(void**)(tex + 0x4) != NULL) {
             GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
             GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
@@ -3234,8 +3232,8 @@ BOOL fn_80031034(u8* group) {
     *(u8**)(group + 0xC) = node;
 
     quad = gfx->quad;
-    removedHead = NULL;
     removedTail = NULL;
+    removedHead = NULL;
     link = (u8**)(group + 0xC);
     do {
         if (blend != node[0x4F]) {
@@ -3248,11 +3246,9 @@ BOOL fn_80031034(u8* group) {
         }
 
         if (node[0x44] == 0) {
-            if (*(f32*)(node + 0x38) * *(f32*)(node + 0x38) > *(f32*)(node + 0x3C) * *(f32*)(node + 0x3C)) {
-                off = *(f32*)(node + 0x1C) * *(f32*)(node + 0x38) / 2.0f;
-            } else {
-                off = *(f32*)(node + 0x1C) * *(f32*)(node + 0x3C) / 2.0f;
-            }
+            off = (*(f32*)(node + 0x38) * *(f32*)(node + 0x38) > *(f32*)(node + 0x3C) * *(f32*)(node + 0x3C))
+                      ? *(f32*)(node + 0x1C) * *(f32*)(node + 0x38) / 2.0f
+                      : *(f32*)(node + 0x1C) * *(f32*)(node + 0x3C) / 2.0f;
             if (off > 0.0f) {
                 off = -off;
             }
