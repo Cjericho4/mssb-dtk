@@ -1,6 +1,6 @@
 # main/Unknown/File_0x8004c9fc  (CSS TU)  first pass [S1] done
 
-Status: in progress (second pass [O2] 2026-12-03: unit 86.16 -> 96.24; 22/34 at 100; not flipped)
+Status: in progress (second pass [O2] 2026-12-03: unit 86.16 -> 96.24; [O4] 2026-12-09: 25/34 at 100; not flipped)
 
 Baseline (rep_c20): 33.45%, 8/34 at 100%.  After [S1]: 86.16% .text, 16/34 at 100%, all 34 functions drafted.
 Section: .text 86.16, extab 94.3; .data/.sdata have no C data (externs only; asm links them).
@@ -11,24 +11,17 @@ Flags: -cpp_exceptions on (configure.py), -inline auto (not deferred); functions
 | fn_8004C9FC, fn_8004CA08, fn_8004CA14, fn_8004CA48, exitMenu, fn_8004CC18, set803c5f77, fn_8004CC4C | matched | 100 |
 | challengeTransitionRelated, storeCursorLocOrCharIDs, add_or_RemoveCharToATeam, relatedToTransitions | matched | 100 |
 | fn_8004FD64, fn_8004FDA0, addOrRemoveCharacterToTeam, fn_80050F78 | matched | 100 |
+| cssLoadingRelated_1, css_initValues, fn_8004D990, fn_8004EEF4, fn_8004FDE8, fn_8004D0F0 | matched | 100 |
+| fn_8004F10C, fn_8005138C, fn_8004D4F0 | matched | 100 (O4) |
+| fn_8004D460 | pending | 99.94 (O4) |
+| fn_8004DB90 | pending | 99.55 |
+| fn_8004E2EC | pending | 97.43 |
 | fn_8004CCC0 | pending | 97.11 |
-| fn_8004D0F0 | pending | 97.47 |
-| fn_8004D460 | pending | 84.44 |
-| fn_8004D4F0 | pending | 99.43 |
-| challengeCaptainSelect_returnsCharID | pending | 87.93 |
-| fn_8004D990 | pending | 79.30 |
-| fn_8004DB90 | pending | 87.63 |
-| fn_8004E2EC | pending | 90.67 |
-| captainSelect_processCursorMovement_getCharID | pending | 68.02 |
-| fn_8004EEF4 | pending | 86.65 |
-| fn_8004F10C | pending | 87.51 |
-| fn_8004F964 | pending | 93.98 |
-| fn_8004FDE8 | pending | 92.80 |
-| cssLoadingRelated_1 | pending | 78.60 |
-| charGrid_moveCursor | pending | 69.88 |
-| css_initValues | pending | 90.40 |
-| fn_8005138C | pending | 88.43 |
-| fn_80051D00 | pending | 93.75 |
+| challengeCaptainSelect_returnsCharID | pending | 96.96 |
+| fn_8004F964 | pending | 94.62 |
+| fn_80051D00 | pending | 93.79 |
+| charGrid_moveCursor | pending | 90.20 |
+| captainSelect_processCursorMovement_getCharID | pending | 88.26 |
 
 ## Findings
 - Scene tasks (fn_8004CCC0 text popup; fn_8004DB90/E2EC challenge-captain 6 slots; fn_8004F10C/F964 captain 12 slots;
@@ -167,3 +160,34 @@ Remaining:
 - charGrid_moveCursor: objects (89.70 objdiff); sweep found nothing further.
 - fn_80051D00: target keeps ten saved registers (graphicsRelatedArray hoisted, charSelectStruct twice); ours eight.
   Structural, not data.
+
+## [O4] session (2026-12-09)
+
+Table synced to the report (rep_dol7v): the [O2]/[O3] results were only in the session tables.
+
+| function | before | after | size ours/target |
+|---|---|---|---|
+| fn_8004F10C | 99.98 | 100 | 2136/2136 |
+| fn_8005138C | 99.98 | 100 | 2420/2420 |
+| fn_8004D4F0 | 99.43 | 100 | 140/140 |
+| fn_8004D460 | 99.39 | 99.94 | 144/144 |
+
+fn_8004F10C / fn_8005138C (shared cause: slotTeam byte loaded into r7 instead of r5 before extsb)
+  [1] CHAR_SELECT_BYTE(0x74 + ...) for the condition, `s32 team` / `s8 team` local, `4 + slotTeam[i]`,
+      `(&slotTeam[0])[i]`: no change. Ternary into one load_Icon call: 98.93. Byte view `(s8)CHAR_SELECT_BYTE(0x28 + i)`: 99.60.
+  [2] `(s8)charSelectStruct.slotTeam[i] + 4` in the "+ 4" load_Icon argument -> 100 (kept). The cast is a no-op on
+      the s8 field (same value, same behaviour); it suggests the original field or view was not s8 at that point.
+      `u8 team` local with (s8) casts also gives 100 but is clumsier. Applied at all four `slotTeam[i] + 4` sites
+      for consistency; the other two sites lift fn_8004F964 94.58 -> 94.62 and fn_80051D00 93.75 -> 93.79.
+  readability pass: done. `playMode = 0` -> UI_PLAY_STOP; register-style locals r23 / r3 / r35 / r47 / r119
+  renamed rec23 / rec3 / rec35 / rec47 / rec119 (the scene record index they hold). Left as literals: load_Icon
+  type args 0x19 / 0x1A, CHAR_SELECT_BYTE offsets (no enum / field names yet).
+fn_8004D4F0
+  [1] row-base `(table + B(0x8C) * 6)[i]`, `&table[..][i]`, `i + base` order, compare operands swapped, break
+      instead of return: no change.
+  [2] pointer walk `ids = challengeCaptainCharIDArray + B(0x8C) * 6; for (...; ids++, i++) if (id == *ids)` -> 100
+      (kept). `i++, ids++` order: 99.43 (the increment order in the for-step decides the addi order).
+  readability pass: done. The -1 "free slot" sentinel has no named constant (header comment only); left as -1.
+fn_8004D460
+  [1] the same pointer walk in the slot search -> 99.94 (kept). Left: frame 0x20 vs ours 0x10 (target keeps the
+      `value` parameter in a larger frame).
