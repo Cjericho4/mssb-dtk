@@ -931,7 +931,7 @@ void fn_3_F5C30(DKJungleCannon* cannon) {
     emitter = cannon->emitter;
     if (emitter != NULL) {
         if (emitter->_08 != 0) {
-            fn_80033964(emitter);
+            freeParticleEffect(emitter);
             cannon->emitter = NULL;
         } else {
             cannon->emitter = NULL;
