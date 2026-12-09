@@ -464,11 +464,12 @@ void fn_800E0D60(HVQM4Work* w) {
 // delta (with escape sums), zero deltas run-length coded.
 void fn_800E10B4(HVQM4Work* w) {
     s32 k;
+    u8* prev;
+    s32 pred;
+    s32 n;
 
     for (k = 0; k < 3; k++) {
         HVQM4Plane* plane = &w->plane[k];
-        HVQM4Reader* deltaReader = &w->reader[k];
-        HVQM4Reader* runReader = &w->reader[k + 3];
         u8* dst = plane->data;
         s32 rows = plane->rows;
         s32 cols = plane->cols;
@@ -476,12 +477,12 @@ void fn_800E10B4(HVQM4Work* w) {
         s32 run = 0;
 
         while (rows > 0) {
-            u8* prev = dst - stride2;
-            s32 pred = *prev;
-            s32 n = cols;
+            prev = dst - stride2;
+            pred = *prev;
+            n = cols;
 
             while (n > 0) {
-                s16 delta;
+                s32 delta;
 
                 if (run == 0) {
                     s16 lo = w->escapeLow;
@@ -490,12 +491,12 @@ void fn_800E10B4(HVQM4Work* w) {
                     s32 sum = 0;
 
                     do {
-                        v = fn_800E0CC8(deltaReader);
+                        v = fn_800E0CC8(&w->reader[k]);
                         sum += v;
                     } while (hi >= v || v >= lo);
-                    delta = sum;
+                    delta = (s16)sum;
                     if (delta == 0) {
-                        run = fn_800E0CC8(runReader);
+                        run = fn_800E0CC8(&w->reader[k] + 3);
                     }
                 } else {
                     delta = 0;
@@ -1428,75 +1429,83 @@ void fn_800E40E4(HVQM4Work* w, HVQM4PlaneCursor* cursor) {
 // and the DC values of the three planes.
 void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
     HVQM4Work* w = seq->work;
-    HVQM4Reader* modeReader = &w->tagReader[0];
-    HVQM4Reader* stateReader = &w->tagReader[1];
-    s32* transitions = lbl_800E82D8;
+    const s32* transitions;
     s32 modeRun;
     s32 stateRun;
     s32 state;
     s32 tagFlag;
-    s32 row = 0;
+    s32 row;
     s32 col;
     s32 bit;
     s16 v;
     s32 i;
     s32 j;
 
-    if (modeReader->ptr != NULL) {
-        READ_BIT(modeReader, bit);
+    if (w->tagReader[0].ptr != NULL) {
+        READ_BIT(&w->tagReader[0], bit);
         tagFlag = bit ? 1 : 0;
         modeRun = 0;
         do {
-            v = fn_800E0CC8(modeReader);
+            v = fn_800E0CC8(&w->tagReader[0]);
             modeRun += v;
         } while (v >= 0xFF);
     }
-    if (stateReader->ptr != NULL) {
+    if (w->tagReader[1].ptr != NULL) {
         s32 hi;
         s32 lo;
 
-        READ_BIT(stateReader, bit);
+        READ_BIT(&w->tagReader[1], bit);
         hi = bit ? 2 : 0;
-        READ_BIT(stateReader, bit);
-        lo = bit ? 1 : 0;
+        READ_BIT(&w->tagReader[1], bit);
+        if (bit) {
+            lo = 1;
+        } else {
+            lo = 0;
+        }
         state = hi | lo;
         stateRun = 0;
         do {
-            v = fn_800E0CC8(stateReader);
+            v = fn_800E0CC8(&w->tagReader[1]);
             stateRun += v;
         } while (v >= 0xFF);
     }
-    while (row < seq->height) {
-        col = 0;
-        cursor[0].dstBuf = cursor[0].outY;
-        cursor[1].dstBuf = cursor[1].outY;
-        cursor[2].dstBuf = cursor[2].outY;
-        while (col < seq->width) {
+    transitions = lbl_800E82D8;
+    for (row = 0; row < seq->height; row += 8) {
+        for (i = 0; i < 3; i++) {
+            HVQM4PlaneCursor* c = &cursor[i];
+
+            c->dstBuf = c->outY;
+        }
+        for (col = 0; col < seq->width; col += 8) {
             if (stateRun == 0) {
-                READ_BIT(stateReader, bit);
+                READ_BIT(&w->tagReader[1], bit);
                 state = transitions[(bit ? 1 : 0) * 3 + state];
                 stateRun = 0;
                 do {
-                    v = fn_800E0CC8(stateReader);
+                    v = fn_800E0CC8(&w->tagReader[1]);
                     stateRun += v;
                 } while (v >= 0xFF);
             }
             stateRun--;
             if (state == 0) {
                 for (i = 0; i < 3; i++) {
+                    HVQM4PlaneCursor* c = &cursor[i];
                     HVQM4Plane* plane = &w->plane[i];
+                    HVQM4Reader* reader = &w->reader[i];
                     u16* index = &plane->_10;
+                    s32 scale = plane->scale;
 
-                    for (j = 0; j < plane->scale; j++) {
+                    for (j = 0; j < scale; j++) {
                         s32 idx = *index++;
                         s32 sum = 0;
+                        s16 high = w->escapeHigh;
+                        s16 low = w->escapeLow;
 
                         do {
-                            v = fn_800E0CC8(&w->reader[i]);
+                            v = fn_800E0CC8(reader);
                             sum += v;
-                        } while (w->escapeHigh >= v || v >= w->escapeLow);
-                        cursor[i].dc += sum;
-                        cursor[i].data[idx * 2] = cursor[i].dc;
+                        } while (high >= v || v >= low);
+                        c->data[idx * 2] = c->dc += sum;
                     }
                 }
                 fn_800E33AC(w, cursor, 0, state);
@@ -1508,27 +1517,26 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
                     tagFlag ^= 1;
                     modeRun = 0;
                     do {
-                        v = fn_800E0CC8(modeReader);
+                        v = fn_800E0CC8(&w->tagReader[0]);
                         modeRun += v;
                     } while (v >= 0xFF);
                 }
                 modeRun--;
                 fn_800E33AC(w, cursor, tagFlag, state);
             }
-            cursor[0].dstBuf += cursor[0].blockStep;
-            cursor[0].data += cursor[0].hScale * 2;
-            cursor[1].dstBuf += cursor[1].blockStep;
-            cursor[1].data += cursor[1].hScale * 2;
-            cursor[2].dstBuf += cursor[2].blockStep;
-            cursor[2].data += cursor[2].hScale * 2;
-            col += 8;
+            for (i = 0; i < 3; i++) {
+                HVQM4PlaneCursor* c = &cursor[i];
+
+                c->dstBuf += c->blockStep;
+                c->data += c->hScale * 2;
+            }
         }
         for (i = 0; i < 3; i++) {
-            cursor[i].outY += cursor[i].rowStep;
-            cursor[i].data2 += cursor[i].vStride * 2;
-            cursor[i].data = cursor[i].data2;
+            HVQM4PlaneCursor* c = &cursor[i];
+
+            c->outY += c->rowStep;
+            c->data = c->data2 += c->vStride * 2;
         }
-        row += 8;
     }
 }
 

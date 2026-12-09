@@ -781,5 +781,32 @@
   "from": 97.869,
   "to": 97.878,
   "desc": "swap declarations `f32 lx;` / `f32 lz;`"
+ },
+ {
+  "rule": "ternary",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E423C",
+  "from": 96.946,
+  "to": 97.034,
+  "desc": "L31: lo = c ? a : b -> if/else"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E156C",
+  "from": 26.951,
+  "to": 32.272,
+  "desc": "L5: `s32 ul = up + left - base2;` s32 -> u32"
+ },
+ {
+  "rule": "deinit",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E156C",
+  "from": 32.272,
+  "to": 34.029,
+  "desc": "L2: `base2` initialiser -> assignment after the declarations"
  }
 ]

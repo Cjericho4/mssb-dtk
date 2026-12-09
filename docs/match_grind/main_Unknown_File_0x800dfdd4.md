@@ -1,6 +1,6 @@
 # main/Unknown/File_0x800dfdd4
 
-Status: in progress (Opus pass, session 2: 64.04% -> 88.81%, 12 functions matched)
+Status: in progress (Opus pass, session 2: 64.04% -> 88.81%, 12 functions matched; session 3: -> 92.13%)
 
 Unit: 0% -> 64.04%.  .data (IMA tables), .rodata (mode transition table) and .sbss are 100%.
 
@@ -21,9 +21,9 @@ are proposals from that shape and the movie.c call pattern -- not verified again
 | fn_800E0904 | 964 / 964 | 80.89 | 99.83 | pending | reads a Huffman tree from the bit stream (recursive) |
 | fn_800E0CC8 | 152 / 152 | 86.26 | 100.0 | matched | decodes one Huffman symbol |
 | fn_800E0D60 | 852 / 852 | 77.58 | 82.89 | pending | decodes the run-length coded flat planes |
-| fn_800E10B4 | 276 / 276 | 60.33 | 70.04 | pending | decodes the DC planes (delta + escape sums + zero runs) |
+| fn_800E10B4 | 276 / 276 | 60.33 | 78.16 (S3) | pending | decodes the DC planes (delta + escape sums + zero runs) |
 | fn_800E11C8 | 932 / 932 | 93.4 | 99.0 | pending | fetches a block of plane 0 with edge mirroring |
-| fn_800E156C | 412 / 412 | 12.25 | 29.18 | pending | 4x4 block from a base level and four edge samples |
+| fn_800E156C | 412 / 412 | 12.25 | 29.18 | exhausted | 4x4 block from a base level and four edge samples |
 | fn_800E1708 | 1196 / 1196 | 47.69 | 93.55 | pending | luma 4x4 motion block fetch + weight |
 | fn_800E1BB4 | 1260 / 1260 | 46.2 | 93.78 | pending | chroma 4x4 motion block fetch + weight |
 | fn_800E20A0 | 624 / 624 | 87.19 | 98.82 | pending | accumulates weighted luma blocks |
@@ -39,7 +39,7 @@ are proposals from that shape and the movie.c call pattern -- not verified again
 | fn_800E3860 | 1500 / 1500 | 45.13 | 92.88 | pending | predicted luma block with DC + contrast corrections |
 | fn_800E3E3C | 680 / 680 | 55.54 | 81.03 | pending | predicted-picture block decode |
 | fn_800E40E4 | 344 / 344 | 79.48 | 97.38 | pending | intra block reconstruction per plane |
-| fn_800E423C | 1176 / 1176 | 24.94 | 25.8 | pending | picture tag / DC decode loop |
+| fn_800E423C | 1176 / 1176 | 24.94 | 97.03 (S3) | pending | picture tag / DC decode loop |
 | fn_800E46D4 | 1012 / 1012 | 81.51 | 83.74 | pending | predicted picture loop (motion vectors) |
 | fn_800E4AC8 | 32 / 32 | 100.0 | 100.0 | matched | HVQM4InitDecoder (proposed name) |
 | fn_800E4AE8 | 52 / 52 | 100.0 | 100.0 | matched | HVQM4InitSeqObj (proposed name) |
@@ -116,6 +116,50 @@ are proposals from that shape and the movie.c call pattern -- not verified again
 - Left (S2): fn_800E423C (25.8%) keeps seq, row, col, state, tagFlag and the transition table in stack slots in the
   target (register pressure in the original); fn_800E156C's term order; fn_800E33AC / 0D60 / 46D4 scheduling;
   fn_800E0488 needs the .bss tables in this TU (split proposal below).
+
+## Session 3 (Opus)
+fn_800E423C
+  baseline: 25.80%
+  [1] rewrite after the target's shape: tag readers addressed through w (no reader locals), transitions set after the
+      header reads, cursor loops over three planes, `data = data2 += ...` and `data[idx*2] = dc += sum` chained,
+      scale / escapeLow / escapeHigh hoisted into locals  -> 87.43% (kept)
+  [2] cursor loops spelled `for (i...) { HVQM4PlaneCursor* c = &cursor[i]; ... }` (the target keeps cursor+52 / +104
+      in r15 / r14 across the row loop) -> 94.70% (kept). Pointer-compare loops (`c < cursor + 3`, end pointer, while)
+      collapse to 23-28%; count-down 86.9; `c = cursor` + `c++` in body 89.3.
+  [3] state==0 loop: `HVQM4Reader* reader = &w->reader[i]` local, c / plane / reader declared in the target's
+      induction order -> 96.15 -> 96.95 (kept)
+  [4] transition lookup: 1-D `transitions[(bit ? 1 : 0) * 3 + state]` 96.85 beats the 2-D table and every
+      pointer-arithmetic spelling (96.15); the target adds transitions + bit*12 first then lwz 0(r) -- not reproduced.
+  [5] declaration order of the spilled locals, i/j placement, while vs for loops: no effect (spill slot order and
+      the target's 64-byte larger frame unchanged); `s32 row = 0` / transitions initialised at the top: worse.
+  [6] match_sweep 2 rounds: `lo` as if/else -> 97.03 (kept).
+  Left: frame 216 vs 152 (spill slots at sp+116.. vs sp+56..; slot order seq,row,col,state,tagFlag,transitions in the
+  target), i / reader-base and j / index register pairs swapped, the transition add order.
+
+fn_800E156C (second visit; objdiff diff 26.95%, report 29.18%)
+  The real problem is size: ours is 120 instructions vs 104 because the table pointer lands in r0, so every
+  `tbl[x]` becomes add + lbz instead of lbzx (r0 cannot be a base register). The target keeps it in r5.
+  [1] table indexed as the global directly / dst stepped instead of a row pointer -> 26.97 / 26.95, still r0
+  [2] terms written inline in the stores (no p/m/n/q locals), declaration orders A (dv, dh, sum, diff first) and B
+      -> 25.6 / 24.4 / 30.3 (A with dst), all still 120 instructions
+  [3] declare-all-then-assign (target-like C89 order), q/dmr swapped -> 26.95 / 28.20, still 120
+  [4] tbl declared first -> 120 instructions
+  [5] match_sweep 2 rounds -> 34.03 with `s32 ul` -> u32 (rejected: changes the >> 3 to a logical shift on negative
+      sums, i.e. behaviour) plus base2 de-initialised; the decl swaps it found are <1.5 points each.
+  exhausted: no form found that keeps the table pointer out of r0.
+
+fn_800E10B4
+  baseline: 70.04% (objdiff diff)
+  [1] readers addressed in the loop body (`&w->reader[k]`) instead of locals: gives the target's peeled
+      `mulli k*20` reader induction -> 69.1 alone, 70.5 with [2]
+  [2] delta as s32 = (s16)sum (same value as the old s16 delta) -> 71.4 alone
+  [3] run reader as `&w->reader[k] + 3` (folds into the same induction as the target's +12564; `&w->reader[k + 3]`
+      recomputes (k+3)*20) -> 77.72 (kept with [1][2]). Readers 0-2 / 3-5 / 6-8 / 9-10 / 11-12 look like separate
+      arrays in the original work struct; restructuring HVQM4Work was not tried.
+  [4] prev / pred / n declared at function level and assigned per row -> 78.16 (kept)
+  [5] `val = pred + delta` temporaries (s32 / u8, chained), `(u8)*dst` reload, for loop for n, do/while k: <=0.06
+  Left: frame 96 vs 88 (target has 8 more bytes), callee-saved numbering (target: k = r15, w = r21), one extra
+      `mr` for prev in ours.
 
 ## Open questions
 - Split proposal (not applied): add `.bss start:0x80328DA0 end:0x803297E0` to Unknown/File_0x800dfdd4.c (lbl_80328DA0
