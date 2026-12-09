@@ -252,8 +252,8 @@ extern void fn_80035750(void* a, void* b, int c);
 extern void fn_8003403C(f32 w, f32 h);
 extern void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 extern void fn_8003A144(void);
-extern void fn_800A7D4C(s32 arg0, void* arg1);
-extern u8 drawStadiumRelated;
+extern void addDrawCallback(s32 arg0, void* arg1);
+extern u8 drawBufferIndex;
 
 typedef struct _GardenBlockTable {
     /*0x000*/ GardenBlockPlacement entries[50];
@@ -390,8 +390,8 @@ static inline BOOL gardenGfxFinished(GardenGfxObject* obj) {
 void fn_3_FBCD0(void) {
     updateGameStatusFlag();
     if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
-        PSMTXCopy(fn_80052768_getCamera(0)->view, lbl_3_data_1BE94[drawStadiumRelated].mtx);
-        fn_800A7D4C(1, &lbl_3_data_1BE94[drawStadiumRelated]);
+        PSMTXCopy(fn_80052768_getCamera(0)->view, lbl_3_data_1BE94[drawBufferIndex].mtx);
+        addDrawCallback(1, &lbl_3_data_1BE94[drawBufferIndex]);
     }
 }
 
@@ -569,7 +569,7 @@ void loadPeachGarden(void** files) {
     processStadiumFileObjects(data->objTypes, 0x11, (u8*)files, ids);
     sprayTexture = (u32)files[0];
     fn_80035750(files[ids[16]], files[ids[15]], 5);
-    hitFxScene = (GardenHitFxScene*)insertGraphicDrawingFunction(fn_3_F8E20, 2);
+    hitFxScene = (GardenHitFxScene*)insertSceneTask(fn_3_F8E20, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)hitFxScene, lbl_3_data_10E9C);
 
     GARDEN_ANIM_TABLE = ActorObjectInitTable(0x10);
@@ -960,7 +960,7 @@ void fn_3_F9E78(int idx, int arg1, void* hit) {
         }
         o->_90b1 = shadowBit;
         o->fadeByDepth = 0;
-        node = (GardenTimerNode*)insertGraphicDrawingFunction(fn_3_F92FC, 0);
+        node = (GardenTimerNode*)insertSceneTask(fn_3_F92FC, 0);
         node->timer = 90;
         node->obj = o;
     }
@@ -1013,7 +1013,7 @@ void fn_3_F9B9C(int idx, int arg1, void* hit) {
         o->_90b1 = shadowBit;
         o->func(idx, arg1, hit);
         o->fadeByDepth = 0;
-        node = (GardenTimerNode*)insertGraphicDrawingFunction(fn_3_F92FC, 0);
+        node = (GardenTimerNode*)insertSceneTask(fn_3_F92FC, 0);
         node->timer = 90;
         node->obj = o;
     }
@@ -1035,7 +1035,7 @@ void fn_3_F963C(int idx, void* hit) {
     GardenKnockNode* node;
 
     stadiumObjectCollision.hazardHitActive = TRUE;
-    node = (GardenKnockNode*)insertGraphicDrawingFunction(fn_3_F934C, (u16)(currentDrawingItem->priority + 1));
+    node = (GardenKnockNode*)insertSceneTask(fn_3_F934C, (u16)(currentDrawingItem->priority + 1));
     memcpy(&stadiumObjectCollision.hitBallPos, &g_Ball, sizeof(Vec));
     memcpy(&stadiumObjectCollision.hitBallVel, &g_Ball.physicsSubstruct.velocity, sizeof(Vec));
     stadiumObjectCollision.hitBallPos.y = -stadiumObjectCollision.hitBallPos.y;

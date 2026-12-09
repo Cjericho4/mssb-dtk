@@ -106,25 +106,25 @@ void animatePracticeScene(void) {
     if ((g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING || g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING || g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING ||
          g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) &&
         g_Practice.tutorialState == TUTORIAL_STATE_0 && g_Practice.practiceState == PRACTICE_STATE_7) {
-        insertGraphicDrawingFunction(practiceInstruction_init, 2);
+        insertSceneTask(practiceInstruction_init, 2);
     }
     if (g_Practice.completionMenuActive != 0) {
         if (g_Practice.frames_onPauseScreen == 1) {
-            insertGraphicDrawingFunction(pauseOptionList_init, 2);
+            insertSceneTask(pauseOptionList_init, 2);
         }
     } else if (g_Practice.pauseMenuActive != 0) {
         if (pauseControl.state == 1 && g_Practice.frames_onPauseScreen2 == 1) {
             if (animRelated[0xAA] == 0) {
-                insertGraphicDrawingFunction(pauseSubPanel_init, 2);
+                insertSceneTask(pauseSubPanel_init, 2);
             }
-            insertGraphicDrawingFunction(pauseOptionList_init, 2);
+            insertSceneTask(pauseOptionList_init, 2);
         }
         if (pauseControl.state == 3 && pauseControl._1D3 == 3) {
-            insertGraphicDrawingFunction(pausePageIndicator_init, 2);
+            insertSceneTask(pausePageIndicator_init, 2);
         }
     }
     if (g_Practice.loadingGuidedPractice != 0 && g_Practice.guidedMessageSceneStarted == 0) {
-        insertGraphicDrawingFunction(practiceGuidedMessage_init, 2);
+        insertSceneTask(practiceGuidedMessage_init, 2);
         g_Practice.guidedMessageSceneStarted = 1;
     }
     manageEventStates();
@@ -148,19 +148,19 @@ void practice_drawHud(void) {
         animRelated[0xA6] = 0;
         animRelated[0xA7] = 0xFF;
         if (level == 4) {
-            insertGraphicDrawingFunction(fn_3_9976C, 2);
+            insertSceneTask(fn_3_9976C, 2);
         } else if (level == 5) {
-            insertGraphicDrawingFunction(fn_3_99BDC, 2);
+            insertSceneTask(fn_3_99BDC, 2);
         } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
-            insertGraphicDrawingFunction(init_BallStrikeOutHud, 2);
-            insertGraphicDrawingFunction(draw_initStarGuageHud, 2);
+            insertSceneTask(init_BallStrikeOutHud, 2);
+            insertSceneTask(draw_initStarGuageHud, 2);
         } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING) {
             if (level == 1) {
-                insertGraphicDrawingFunction(fn_3_99BDC, 2);
+                insertSceneTask(fn_3_99BDC, 2);
             }
         } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING) {
             if (level == 1) {
-                insertGraphicDrawingFunction(fn_3_9976C, 2);
+                insertSceneTask(fn_3_9976C, 2);
             }
         }
     }
@@ -208,8 +208,8 @@ void practice_drawHud(void) {
 void animationOrDrawingRelated(void) {
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
         if (animRelated[0xD9] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
-            insertGraphicDrawingFunction(minigameHudBannerInit, 2);
-            insertGraphicDrawingFunction(fn_80053FE8, 2);
+            insertSceneTask(minigameHudBannerInit, 2);
+            insertSceneTask(fn_80053FE8, 2);
             menuNumber[0] = 0x3C;
             menuNumber[9] = menuNumber[8];
             menuNumber[8] = *(u16*)&lbl_800FEF70[0x3C8];
@@ -217,10 +217,10 @@ void animationOrDrawingRelated(void) {
         if (g_Practice.practiceType_1 == 0) {
             if (g_Practice.practiceState == PRACTICE_STATE_2) {
                 if (animRelated[0xC0] == 0) {
-                    insertGraphicDrawingFunction(practiceMenu_typeIcons_init, 2);
+                    insertSceneTask(practiceMenu_typeIcons_init, 2);
                 }
                 if (animRelated[0xBC] == 0) {
-                    insertGraphicDrawingFunction(minigameHudSelectInfoInit, 2);
+                    insertSceneTask(minigameHudSelectInfoInit, 2);
                 }
                 menuNumber[0] = 0x3C;
                 menuNumber[9] = menuNumber[8];
@@ -228,20 +228,20 @@ void animationOrDrawingRelated(void) {
             }
             if (g_Practice.practiceState == PRACTICE_STATE_7 && g_Practice.framesSincePracticeMenuDefaultTransition == 1) {
                 fn_8004CC4C(0, 1, 1, 0, 0x89);
-                insertGraphicDrawingFunction(fn_8004D0F0, 2);
+                insertSceneTask(fn_8004D0F0, 2);
             }
         }
         if ((g_Practice.practiceType_1 == 1 || g_Practice.practiceType_1 == 2 || g_Practice.practiceType_1 == 3 ||
              g_Practice.practiceType_1 == 4 || g_Practice.practiceType_1 == 5) &&
             g_Practice.practiceState == PRACTICE_STATE_0) {
             if (animRelated[0xC0] == 0) {
-                insertGraphicDrawingFunction(practiceMenu_typeIcons_init, 2);
+                insertSceneTask(practiceMenu_typeIcons_init, 2);
             }
             if (animRelated[0xC1] == 0) {
-                insertGraphicDrawingFunction(practiceMenu_subMenu_init, 2);
+                insertSceneTask(practiceMenu_subMenu_init, 2);
             }
             if (animRelated[0xBC] == 0) {
-                insertGraphicDrawingFunction(minigameHudSelectInfoInit, 2);
+                insertSceneTask(minigameHudSelectInfoInit, 2);
             }
             menuNumber[0] = 0x3D;
             menuNumber[9] = menuNumber[8];
@@ -252,10 +252,10 @@ void animationOrDrawingRelated(void) {
         if (g_Practice.practiceState == PRACTICE_STATE_1 && g_GameLogic.framesInGameStatus_copy == 1) {
             if (animRelated[0xC1] == 0) {
                 animRelated[0xC2] = 1;
-                insertGraphicDrawingFunction(practiceMenu_subMenu_init, 2);
+                insertSceneTask(practiceMenu_subMenu_init, 2);
             }
-            insertGraphicDrawingFunction(fn_80051D00, 2);
-            insertGraphicDrawingFunction(practiceMenu_charSelect_init, 2);
+            insertSceneTask(fn_80051D00, 2);
+            insertSceneTask(practiceMenu_charSelect_init, 2);
             menuNumber[0] = 0x3E;
             menuNumber[9] = menuNumber[8];
             menuNumber[8] = *(u16*)&lbl_800FEF70[0x3E8];
@@ -603,7 +603,7 @@ remove:
 
 void practice_insertInstructionScene(void) {
     if (g_Practice.tutorialState == TUTORIAL_STATE_0 && g_Practice.practiceState == PRACTICE_STATE_7) {
-        insertGraphicDrawingFunction(practiceInstruction_init, 2);
+        insertSceneTask(practiceInstruction_init, 2);
     }
 }
 
@@ -711,28 +711,28 @@ void practice_insertGoalHudScenes(void) {
     if (g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING || g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING || g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING) {
         if (g_Practice.tutorialState == TUTORIAL_STATE_3 && g_Practice.completionMenuActive == 0) {
             if (animRelated[0xC6] == 0) {
-                insertGraphicDrawingFunction(practiceGoalHud_init, 2);
+                insertSceneTask(practiceGoalHud_init, 2);
                 animRelated[0xC6] = 1;
             }
             if (g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING && g_Ball.totalFramesAtPlay == 1) {
-                insertGraphicDrawingFunction(drawDiamondMiniMap_init, 2);
+                insertSceneTask(drawDiamondMiniMap_init, 2);
             }
             if (g_Practice.practiceType_2 == PRACTICE_TYPE_FIELDING) {
                 if (g_Practice.frames_sincePracticeCompleted == 0x3C) {
-                    insertGraphicDrawingFunction(practiceCompleteBanner_init, 2);
+                    insertSceneTask(practiceCompleteBanner_init, 2);
                 }
             } else if (g_Practice.frames_sincePracticeCompleted == 1) {
-                insertGraphicDrawingFunction(practiceCompleteBanner_init, 2);
+                insertSceneTask(practiceCompleteBanner_init, 2);
             }
         }
     } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_BASERUNNING) {
         if (g_Practice.tutorialState == TUTORIAL_STATE_3 && g_Practice.completionMenuActive == 0) {
             if (animRelated[0xC7] == 0) {
-                insertGraphicDrawingFunction(practiceGoalHud_init, 2);
-                insertGraphicDrawingFunction(drawDiamondMiniMap_init, 2);
+                insertSceneTask(practiceGoalHud_init, 2);
+                insertSceneTask(drawDiamondMiniMap_init, 2);
             }
             if (g_Practice.frames_sincePracticeCompleted == 1) {
-                insertGraphicDrawingFunction(practiceCompleteBanner_init, 2);
+                insertSceneTask(practiceCompleteBanner_init, 2);
             }
         }
     }

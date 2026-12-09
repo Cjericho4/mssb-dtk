@@ -868,7 +868,7 @@ void checkForNewPlayer(void) {
     }
 
     {
-        const u8 *inputBase = (const u8 *)&AtBat_ButtonInput1;
+        const u8 *inputBase = (const u8 *)&g_PadInput;
         int i;
         for (i = 1; i < 4; i++) {
             if (Static_Stats_Tables.portsActiveInMatch[i] &&

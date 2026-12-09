@@ -38,14 +38,14 @@ extern void fn_80048E00(s32 arg0, s32 arg1);
 extern void fn_800AD038(void *arg0);
 extern s32 fn_800B24D4(s32 arg0);
 extern void fn_800B1188(void);
-extern void fn_800A7D4C(s32 arg0, void *arg1);
+extern void addDrawCallback(s32 arg0, void *arg1);
 extern s32 diskReadRelated(void *arg0, s32 arg1);
 extern s32 fn_80035DD4(s32 arg0);
 extern void fn_800385F0(void *buf, f32 a, f32 b, f32 c, f32 d);
 extern void fn_1_273D8(void *arg0);
 
 extern u8 lbl_80366158[0x30];
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern void removeGraphicsElementFromScene(void *arg0);
 extern void fn_80035A00(void);
 extern void fn_80038E2C(void *arg0);
@@ -388,7 +388,7 @@ void fn_1_26A34(void) {
 // .text:0x00026928 size:0x10C
 void fn_1_26928(void) {
     DrawingSceneStruct *item = currentDrawingItem;
-    u16 val = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+    u16 val = *(u16 *)((u8 *)&g_PadInput + 4);
 
     if (val & 0x2) {
         *((u8 *)item + 0x20) += 1;
@@ -400,14 +400,14 @@ void fn_1_26928(void) {
             *((u8 *)item + 0x20) = *((u8 *)item + 0x1f);
         }
         *((u8 *)item + 0x20) -= 1;
-    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_A) {
+    } else if (g_PadInput._02 & INPUT_BUTTON_A) {
         *((u8 *)item + 0x1e) = 0;
         currentDrawingItem->func = fn_1_267F4;
-    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+    } else if (g_PadInput._02 & INPUT_BUTTON_B) {
         fn_800AD038(*(void **)(lbl_80366158 + 0x8));
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_START) {
+    } else if (g_PadInput._02 & INPUT_BUTTON_START) {
         item->func = fn_1_25C68;
     }
 
@@ -432,7 +432,7 @@ void fn_1_267F4(void) {
     case 1: {
         s32 idx2;
 
-        *(void **)((u8 *)item + 0x14) = insertGraphicDrawingFunction(fn_1_267BC, 1);
+        *(void **)((u8 *)item + 0x14) = insertSceneTask(fn_1_267BC, 1);
         (*(DrawingSceneStruct **)((u8 *)item + 0x14))->state = 0;
 
         idx2 = fn_80035DD4(0);
@@ -472,7 +472,7 @@ void fn_1_25F98(void) {
         switch (row) {
         case 0:
             if (row == *((u8 *)item + 0x22)) {
-                u16 f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_RIGHT) {
                     removeGraphicsElementFromScene(*(void **)((u8 *)item + 0x14));
                     *((u8 *)item + 0x21) += 1;
@@ -492,11 +492,11 @@ void fn_1_25F98(void) {
                     *(u16 *)((u8 *)lbl_1_data_10344 + 2) = *((u8 *)item + 0x21);
                     addGraphicsElementToScene(*(DrawingSceneStruct **)((u8 *)item + 0x14), (UIRecordDescriptor *)lbl_1_data_10344);
                 } else {
-                    if (AtBat_ButtonInput1._02 & INPUT_BUTTON_A) {
+                    if (g_PadInput._02 & INPUT_BUTTON_A) {
                         GFX_OBJ(item)[0x68] = 1;
-                    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+                    } else if (g_PadInput._02 & INPUT_BUTTON_B) {
                         GFX_OBJ(item)[0x68] = 0;
-                    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_X) {
+                    } else if (g_PadInput._02 & INPUT_BUTTON_X) {
                         *(u32 *)(GFX_OBJ(item) + 0x5c) = 0;
                     }
                 }
@@ -504,7 +504,7 @@ void fn_1_25F98(void) {
             break;
         case 1:
             if (row == *((u8 *)item + 0x22)) {
-                if (AtBat_ButtonInput1._02 & INPUT_BUTTON_A) {
+                if (g_PadInput._02 & INPUT_BUTTON_A) {
                     *((u8 *)item + 0x23) = !*((u8 *)item + 0x23);
                 }
                 if (*((u8 *)item + 0x23)) {
@@ -513,7 +513,7 @@ void fn_1_25F98(void) {
                     GFX_OBJ(item)[0x68] = 1;
                 }
                 {
-                    u16 f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                    u16 f = *(u16 *)((u8 *)&g_PadInput + 4);
                     if (f & INPUT_BUTTON_RIGHT) {
                         if (*((u8 *)item + 0x23)) {
                             GFX_OBJ(item)[0x68] = 1;
@@ -528,7 +528,7 @@ void fn_1_25F98(void) {
             break;
         case 2: {
             if (row == *((u8 *)item + 0x22)) {
-                u16 f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_RIGHT) {
                     *((u8 *)item + 0x24) += 1;
                 } else if (f & INPUT_BUTTON_LEFT) {
@@ -541,7 +541,7 @@ void fn_1_25F98(void) {
         }
         case 3: {
             if (row == *((u8 *)item + 0x22)) {
-                u16 f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 f = *(u16 *)((u8 *)&g_PadInput + 4);
                 u8 *p;
 
                 if (f & INPUT_BUTTON_RIGHT) {
@@ -559,7 +559,7 @@ void fn_1_25F98(void) {
         }
         case 4:
             if (row == *((u8 *)item + 0x22)) {
-                u16 f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_Y) {
                     *(s16 *)((u8 *)item + 0x1a) = 0;
                 } else if (f & INPUT_BUTTON_X) {
@@ -575,7 +575,7 @@ void fn_1_25F98(void) {
             break;
         case 5:
             if (row == *((u8 *)item + 0x22)) {
-                u16 f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_Y) {
                     *(s16 *)((u8 *)item + 0x1c) = 0;
                 } else if (f & INPUT_BUTTON_X) {
@@ -592,19 +592,19 @@ void fn_1_25F98(void) {
         }
     }
 
-    if (AtBat_ButtonInput1._02 & INPUT_BUTTON_DOWN) {
+    if (g_PadInput._02 & INPUT_BUTTON_DOWN) {
         *((u8 *)item + 0x22) += 1;
         if (*((u8 *)item + 0x22) == 6) {
             *((u8 *)item + 0x22) = 0;
         }
-    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_UP) {
+    } else if (g_PadInput._02 & INPUT_BUTTON_UP) {
         if (*((u8 *)item + 0x22) == 0) {
             *((u8 *)item + 0x22) = 6;
         }
         *((u8 *)item + 0x22) -= 1;
     }
 
-    if (AtBat_ButtonInput1._02 & INPUT_BUTTON_START) {
+    if (g_PadInput._02 & INPUT_BUTTON_START) {
         removeGraphicsElementFromScene(*(void **)((u8 *)item + 0x14));
         *(u16 *)(*(u8 **)((u8 *)item + 0x14) + 0x10) = 1;
         currentDrawingItem->func = fn_1_26928;
@@ -712,7 +712,7 @@ void fn_1_25C68(void) {
     *(f32 *)(lbl_1_bss_45868 + 0x1c) = invSigned * invSigned;
     *(f32 *)(lbl_1_bss_45868 + 0x24) = 1.0f / (2.0f * invSigned);
 
-    if (AtBat_ButtonInput1._00 & INPUT_TRIGGER_L) {
+    if (g_PadInput._00 & INPUT_TRIGGER_L) {
         *(u32 *)(lbl_1_bss_45868 + 0x20) = 1;
     }
 
@@ -749,7 +749,7 @@ static inline void updateChainParams(void) {
     *(f32 *)(lbl_1_bss_45868 + 0x1c) = invSigned * invSigned;
     *(f32 *)(lbl_1_bss_45868 + 0x24) = 1.0f / (2.0f * invSigned);
 
-    if (AtBat_ButtonInput1._00 & INPUT_TRIGGER_L) {
+    if (g_PadInput._00 & INPUT_TRIGGER_L) {
         *(u32 *)(lbl_1_bss_45868 + 0x20) = 1;
     }
 
@@ -813,7 +813,7 @@ void fn_1_25064(void) {
     s32 step1;
     s32 step2;
 
-    if (AtBat_ButtonInput1._00 & INPUT_TRIGGER_R) {
+    if (g_PadInput._00 & INPUT_TRIGGER_R) {
         step1 = 4;
         step2 = 1;
     } else {
@@ -827,7 +827,7 @@ void fn_1_25064(void) {
         switch (row) {
         case 0:
             if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *((u8 *)item + 0x2b) -= 1;
                     updateChainParams();
@@ -839,7 +839,7 @@ void fn_1_25064(void) {
             break;
         case 1:
             if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *((u8 *)item + 0x2a) -= 1;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -852,7 +852,7 @@ void fn_1_25064(void) {
             break;
         case 2:
             if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(u16 *)((u8 *)item + 0x18) -= step1;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -862,7 +862,7 @@ void fn_1_25064(void) {
             break;
         case 3:
             if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(u16 *)((u8 *)item + 0x1c) -= step1;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -872,7 +872,7 @@ void fn_1_25064(void) {
             break;
         case 4:
             if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(u16 *)((u8 *)item + 0x1a) -= step2;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -882,7 +882,7 @@ void fn_1_25064(void) {
             break;
         case 5:
             if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(u16 *)((u8 *)item + 0x24) -= step1;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -892,7 +892,7 @@ void fn_1_25064(void) {
             break;
         case 6:
             if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(u16 *)((u8 *)item + 0x22) -= 1;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -902,7 +902,7 @@ void fn_1_25064(void) {
             break;
         case 7:
             if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(u16 *)((u8 *)item + 0x20) -= step2;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -912,7 +912,7 @@ void fn_1_25064(void) {
             break;
         case 8:
             if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(u16 *)((u8 *)item + 0x26) -= step2;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -922,7 +922,7 @@ void fn_1_25064(void) {
             break;
         case 9:
             if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(u16 *)((u8 *)item + 0x1e) -= step1;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -932,7 +932,7 @@ void fn_1_25064(void) {
             break;
         case 10:
             if (row == *((u8 *)item + 0x2c)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(u16 *)((u8 *)item + 0x28) -= step2;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -944,7 +944,7 @@ void fn_1_25064(void) {
     }
 
     {
-        u16 f2 = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+        u16 f2 = *(u16 *)((u8 *)&g_PadInput + 4);
 
         if (f2 & 8) {
             if (*((u8 *)item + 0x2c) == 0) {
@@ -956,9 +956,9 @@ void fn_1_25064(void) {
             if (*((u8 *)item + 0x2c) == 0xb) {
                 *((u8 *)item + 0x2c) = 0;
             }
-        } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_A) {
+        } else if (g_PadInput._02 & INPUT_BUTTON_A) {
             updateChainParams();
-        } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+        } else if (g_PadInput._02 & INPUT_BUTTON_B) {
             u32 clearColor = 0x11775500;
 
             GXSetCopyClear(*(GXColor *)&clearColor, 0xFFFFFF);
@@ -1123,7 +1123,7 @@ void fn_1_24A8C(void) {
     *(f32 *)(lbl_1_bss_45868 + 0x1c) = invSigned * invSigned;
     *(f32 *)(lbl_1_bss_45868 + 0x24) = 1.0f / (2.0f * invSigned);
 
-    if (AtBat_ButtonInput1._00 & INPUT_TRIGGER_L) {
+    if (g_PadInput._00 & INPUT_TRIGGER_L) {
         *(u32 *)(lbl_1_bss_45868 + 0x20) = 1;
     }
 
@@ -1189,11 +1189,11 @@ void fn_1_247A0(void) {
     f32 buf[3];
 
     buf[0] = (f32)*(u16 *)((u8 *)item + 0x22) *
-             ((f32)*((s8 *)&AtBat_ButtonInput1 + 0x10) * lbl_1_bss_43F68[*((u8 *)item + 0x2b) - 1]._00);
+             ((f32)*((s8 *)&g_PadInput + 0x10) * lbl_1_bss_43F68[*((u8 *)item + 0x2b) - 1]._00);
     buf[1] = (f32)*(u16 *)((u8 *)item + 0x22) *
-             ((f32)*((s8 *)&AtBat_ButtonInput1 + 0x13) * lbl_1_bss_43F68[*((u8 *)item + 0x2b) - 1]._00);
+             ((f32)*((s8 *)&g_PadInput + 0x13) * lbl_1_bss_43F68[*((u8 *)item + 0x2b) - 1]._00);
     buf[2] = (f32)*(u16 *)((u8 *)item + 0x22) *
-             ((f32)*((s8 *)&AtBat_ButtonInput1 + 0x11) * lbl_1_bss_43F68[*((u8 *)item + 0x2b) - 1]._00);
+             ((f32)*((s8 *)&g_PadInput + 0x11) * lbl_1_bss_43F68[*((u8 *)item + 0x2b) - 1]._00);
 
     fn_80038B48(lbl_1_bss_45868, lbl_1_bss_43F68, *((u8 *)item + 0x2b), buf);
 }
@@ -1207,7 +1207,7 @@ void fn_1_24778(void) {
 // .text:0x000246AC size:0xCC
 void fn_1_246AC(void) {
     DrawingSceneStruct *item = currentDrawingItem;
-    u16 val = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+    u16 val = *(u16 *)((u8 *)&g_PadInput + 4);
 
     if (val & 0x8) {
         if (*((u8 *)item + 0x14) == 0) {
@@ -1219,9 +1219,9 @@ void fn_1_246AC(void) {
         if (*((u8 *)item + 0x14) == 4) {
             *((u8 *)item + 0x14) = 0;
         }
-    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_A) {
+    } else if (g_PadInput._02 & INPUT_BUTTON_A) {
         item->func = lbl_1_data_104A8[*((u8 *)item + 0x14)];
-    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+    } else if (g_PadInput._02 & INPUT_BUTTON_B) {
         item->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
     }
@@ -1325,7 +1325,7 @@ void fn_1_23B54(void) {
         switch (row) {
         case 0:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                flags = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (flags & INPUT_BUTTON_LEFT) {
                     if (item->cols == 2) {
                         item->cols = 0x70;
@@ -1341,7 +1341,7 @@ void fn_1_23B54(void) {
             break;
         case 1:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                flags = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (flags & INPUT_BUTTON_LEFT) {
                     if (item->rows == 2) {
                         item->rows = 0xa0;
@@ -1357,7 +1357,7 @@ void fn_1_23B54(void) {
             break;
         case 2:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                flags = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (flags & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                     item->paused = !item->paused;
                 }
@@ -1365,7 +1365,7 @@ void fn_1_23B54(void) {
             break;
         case 3:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                flags = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (flags & INPUT_BUTTON_LEFT) {
                     if (item->farZ > 1.0f) {
                         item->farZ -= 1.0f;
@@ -1379,7 +1379,7 @@ void fn_1_23B54(void) {
             break;
         case 4:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                flags = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (flags & INPUT_BUTTON_LEFT) {
                     if (item->nearZ > 1.0f) {
                         item->nearZ -= 1.0f;
@@ -1393,7 +1393,7 @@ void fn_1_23B54(void) {
             break;
         case 5:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                flags = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (flags & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                     item->waveOn = !item->waveOn;
                 }
@@ -1401,7 +1401,7 @@ void fn_1_23B54(void) {
             break;
         case 6:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                flags = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (flags & INPUT_BUTTON_LEFT) {
                     if (item->splashHeight > 0.0f) {
                         item->splashHeight -= 0.001f;
@@ -1415,7 +1415,7 @@ void fn_1_23B54(void) {
             break;
         case 7:
             if (row == item->cursor) {
-                flags = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                flags = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (flags & INPUT_BUTTON_LEFT) {
                     if (item->_20 > 0.0f) {
                         item->_20 -= 0.001f;
@@ -1430,7 +1430,7 @@ void fn_1_23B54(void) {
         }
     }
 
-    flags = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+    flags = *(u16 *)((u8 *)&g_PadInput + 4);
 
     if (flags & INPUT_BUTTON_UP) {
         if (item->cursor == 0) {
@@ -1442,7 +1442,7 @@ void fn_1_23B54(void) {
         if (item->cursor == 8) {
             item->cursor = 0;
         }
-    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+    } else if (g_PadInput._02 & INPUT_BUTTON_B) {
         currentDrawingItem->func = fn_1_24778;
     } else if (flags & INPUT_BUTTON_A) {
         s32 idx;
@@ -1843,9 +1843,9 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
     u8 old21;
     u16 f;
 
-    if (AtBat_ButtonInput1._00 & INPUT_TRIGGER_R) {
+    if (g_PadInput._00 & INPUT_TRIGGER_R) {
         step = 100;
-    } else if (*((u8 *)&AtBat_ButtonInput1 + 0x15) >= 0x50) {
+    } else if (*((u8 *)&g_PadInput + 0x15) >= 0x50) {
         step = 1;
     } else {
         step = 10;
@@ -1855,7 +1855,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
         switch (row) {
         case 0:
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *((u8 *)item + 0x20) -= 1;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -1869,7 +1869,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
         case 1:
             old21 = *((u8 *)item + 0x21);
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *((u8 *)item + 0x21) = old21 - 1;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -1882,7 +1882,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
             break;
         case 2:
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(f32 *)(lbl_1_bss_6FB8 + 0x0) -= 0.001f * (f32)step;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -1892,7 +1892,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
             break;
         case 3:
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(f32 *)((u8 *)item + 0x18) -= 0.01f * (f32)step;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -1902,7 +1902,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
             break;
         case 4:
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(f32 *)(lbl_1_bss_6FB8 + 0x8) -= 0.01f * (f32)step;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -1912,7 +1912,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
             break;
         case 5:
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(f32 *)(lbl_1_bss_6FB8 + 0xc) -= 0.01f * (f32)step;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -1922,7 +1922,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
             break;
         case 6:
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(f32 *)(lbl_1_bss_6FB8 + 0x10) -= 0.01f * (f32)step;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -1932,7 +1932,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
             break;
         case 7:
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(f32 *)(lbl_1_bss_6FB8 + 0x14) -= 0.0001f * (f32)step;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -1942,7 +1942,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
             break;
         case 8:
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     *(f32 *)((u8 *)item + 0x1c) -= (f32)step;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -1952,7 +1952,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
             break;
         case 9:
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                     *((u8 *)item + 0x22) = !*((u8 *)item + 0x22);
                 }
@@ -1960,7 +1960,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
             break;
         case 10:
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
                     *((u8 *)item + 0x23) = !*((u8 *)item + 0x23);
                 }
@@ -1968,7 +1968,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
             break;
         case 11:
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     lbl_1_data_104D0[0] -= 0.125;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -1978,7 +1978,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
             break;
         case 12:
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     lbl_1_data_104D0[1] -= 0.125;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -1988,7 +1988,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
             break;
         case 13:
             if (row == *((u8 *)item + 0x25)) {
-                f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                f = *(u16 *)((u8 *)&g_PadInput + 4);
                 if (f & INPUT_BUTTON_LEFT) {
                     lbl_1_data_104D0[2] -= 0.125;
                 } else if (f & INPUT_BUTTON_RIGHT) {
@@ -1999,7 +1999,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
         }
     }
 
-    f = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+    f = *(u16 *)((u8 *)&g_PadInput + 4);
 
     if (f & INPUT_BUTTON_UP) {
         if (*((u8 *)item + 0x25) == 0) {
@@ -2037,7 +2037,7 @@ void fn_1_225B8(void) {
 
     switch (*((u8 *)item + 0x25)) {
     case 0:
-        newItem = insertGraphicDrawingFunction(fn_1_20BD8, 1);
+        newItem = insertSceneTask(fn_1_20BD8, 1);
         *((u8 *)newItem + 0x25) = 0;
         newItem->state = 0;
         *((u8 *)item + 0x25) += 1;
@@ -2125,9 +2125,9 @@ void fn_1_21CE8(void) {
     ChainNode *chain;
     s32 i;
 
-    if (fn_1_22874(item) != 0 || (AtBat_ButtonInput1._02 & INPUT_BUTTON_A)) {
+    if (fn_1_22874(item) != 0 || (g_PadInput._02 & INPUT_BUTTON_A)) {
         fn_1_21180(item);
-    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+    } else if (g_PadInput._02 & INPUT_BUTTON_B) {
         currentDrawingItem->func = fn_1_21408;
     }
 
@@ -2137,16 +2137,16 @@ void fn_1_21CE8(void) {
         s8 substickY;
         s8 stickY;
 
-        if (AtBat_ButtonInput1._75 >= 0x50) {
+        if (g_PadInput._75 >= 0x50) {
             windMul = 0.0001f * *(f32 *)((u8 *)item + 0x1c);
         } else {
             windMul = 0.00001f * *(f32 *)((u8 *)item + 0x1c);
         }
 
         chain = lbl_1_bss_6FE0;
-        stickX = AtBat_ButtonInput1._70;
-        substickY = AtBat_ButtonInput1._73;
-        stickY = AtBat_ButtonInput1._71;
+        stickX = g_PadInput._70;
+        substickY = g_PadInput._73;
+        stickY = g_PadInput._71;
         chain[*((u8 *)item + 0x21) - 1].pos.x += (f32)stickX * windMul;
         chain[*((u8 *)item + 0x21) - 1].pos.y += (f32)substickY * windMul;
         chain[*((u8 *)item + 0x21) - 1].pos.z += (f32)stickY * windMul;
@@ -2157,9 +2157,9 @@ void fn_1_21CE8(void) {
         windVec[1] = 0.0f;
         windVec[2] = 0.0f;
     } else {
-        u8 stickX = AtBat_ButtonInput1._70;
-        u8 substickY = AtBat_ButtonInput1._73;
-        u8 stickY = AtBat_ButtonInput1._71;
+        u8 stickX = g_PadInput._70;
+        u8 substickY = g_PadInput._73;
+        u8 stickY = g_PadInput._71;
         f32 windDrag = *(f32 *)((u8 *)item + 0x1c);
 
         windVec[0] = windDrag * ((f32)(s8)stickX * lbl_1_bss_6FE0[*((u8 *)item + 0x21) - 1]._00);
@@ -2198,11 +2198,11 @@ void fn_1_21408(void) {
     ChainNode *chain;
     s32 i;
 
-    if (AtBat_ButtonInput1._02 & INPUT_BUTTON_START) {
+    if (g_PadInput._02 & INPUT_BUTTON_START) {
         item->func = fn_1_21CE8;
-    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_A) {
+    } else if (g_PadInput._02 & INPUT_BUTTON_A) {
         fn_1_21180(item);
-    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+    } else if (g_PadInput._02 & INPUT_BUTTON_B) {
         lbl_1_bss_6BE0 = NULL;
         item->func = fn_1_24778;
     }
@@ -2215,16 +2215,16 @@ void fn_1_21408(void) {
         s8 substickY;
         s8 stickY;
 
-        if (AtBat_ButtonInput1._75 >= 0x50) {
+        if (g_PadInput._75 >= 0x50) {
             windMul = 0.0001f * *(f32 *)((u8 *)item + 0x1c);
         } else {
             windMul = 0.00001f * *(f32 *)((u8 *)item + 0x1c);
         }
 
         chain = lbl_1_bss_6FE0;
-        stickX = AtBat_ButtonInput1._70;
-        substickY = AtBat_ButtonInput1._73;
-        stickY = AtBat_ButtonInput1._71;
+        stickX = g_PadInput._70;
+        substickY = g_PadInput._73;
+        stickY = g_PadInput._71;
         chain[*((u8 *)item + 0x21) - 1].pos.x += (f32)stickX * windMul;
         chain[*((u8 *)item + 0x21) - 1].pos.y += (f32)substickY * windMul;
         chain[*((u8 *)item + 0x21) - 1].pos.z += (f32)stickY * windMul;
@@ -2235,9 +2235,9 @@ void fn_1_21408(void) {
         windVec[1] = 0.0f;
         windVec[2] = 0.0f;
     } else {
-        u8 stickX = AtBat_ButtonInput1._70;
-        u8 substickY = AtBat_ButtonInput1._73;
-        u8 stickY = AtBat_ButtonInput1._71;
+        u8 stickX = g_PadInput._70;
+        u8 substickY = g_PadInput._73;
+        u8 stickY = g_PadInput._71;
         f32 windDrag = *(f32 *)((u8 *)item + 0x1c);
 
         windVec[0] = windDrag * ((f32)(s8)stickX * lbl_1_bss_6FE0[*((u8 *)item + 0x21) - 1]._00);
@@ -2339,7 +2339,7 @@ void fn_1_21180(DrawingSceneStruct *arg0) {
     *(f32 *)(lbl_1_bss_6FB8 + 0x1c) = speed2;
     *(f32 *)(lbl_1_bss_6FB8 + 0x24) = result;
 
-    if (AtBat_ButtonInput1._00 & INPUT_BUTTON_X) {
+    if (g_PadInput._00 & INPUT_BUTTON_X) {
         *(u32 *)(lbl_1_bss_6FB8 + 0x20) = 1;
     }
 
@@ -2457,7 +2457,7 @@ void fn_1_20E00(void *arg0) {
 
 // .text:0x00020DC8 size:0x38
 void fn_1_20DC8(void) {
-    DrawingSceneStruct *item = insertGraphicDrawingFunction(fn_1_20BD8, 1);
+    DrawingSceneStruct *item = insertSceneTask(fn_1_20BD8, 1);
 
     *((u8 *)item + 0x25) = 0;
     item->state = 0;
@@ -2470,7 +2470,7 @@ void fn_1_20BD8(void) {
 
     switch (state) {
     case 0: {
-        DrawingSceneStruct *newItem = insertGraphicDrawingFunction(fn_1_20F8C, 1);
+        DrawingSceneStruct *newItem = insertSceneTask(fn_1_20F8C, 1);
 
         newItem->state = 0;
         *((u8 *)item + 0x25) += 1;
@@ -2691,7 +2691,7 @@ void fn_1_202A4(void) {
     fn_80048C1C();
     lbl_1_data_10508[*((u8 *)item + 0x20)](item);
 
-    if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+    if (g_PadInput._02 & INPUT_BUTTON_B) {
         u32 colorWord = 0x11775500;
 
         GXSetCopyClear(*(GXColor *)&colorWord, 0xffffff);
@@ -2766,7 +2766,7 @@ void fn_1_2004C(void) {
 // .text:0x0001FD78 size:0x2D4
 void fn_1_1FD78(void *arg0) {
     u8 *item = arg0;
-    u32 step = (AtBat_ButtonInput1._00 & INPUT_TRIGGER_R) ? 0x64 : 1;
+    u32 step = (g_PadInput._00 & INPUT_TRIGGER_R) ? 0x64 : 1;
     s32 i;
 
     for (i = 0; i < 6; i++) {
@@ -2775,7 +2775,7 @@ void fn_1_1FD78(void *arg0) {
         switch (i) {
         case 0:
             if (i == sel) {
-                u16 btn = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     if (*(item + 0x20) == 0) {
@@ -2794,7 +2794,7 @@ void fn_1_1FD78(void *arg0) {
             s32 delta = fn_80048EA8(0);
 
             if (i == *(item + 0x21)) {
-                u16 btn = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     delta -= 1;
@@ -2809,7 +2809,7 @@ void fn_1_1FD78(void *arg0) {
             s32 delta = fn_80048EA8(1);
 
             if (i == *(item + 0x21)) {
-                u16 btn = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     delta -= 1;
@@ -2822,7 +2822,7 @@ void fn_1_1FD78(void *arg0) {
         }
         case 3:
             if (i == sel) {
-                u16 btn = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     if (*(u32 *)(item + 0x1c) <= step) {
@@ -2840,7 +2840,7 @@ void fn_1_1FD78(void *arg0) {
             break;
         case 4:
             if (i == sel) {
-                u16 btn = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     *(item + 0x23) -= 1;
@@ -2851,7 +2851,7 @@ void fn_1_1FD78(void *arg0) {
             break;
         case 5:
             if (i == sel) {
-                u16 btn = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     if (*(item + 0x22) > 1) {
@@ -2868,7 +2868,7 @@ void fn_1_1FD78(void *arg0) {
     }
 
     {
-        u16 btn = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+        u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
 
         if (btn & INPUT_BUTTON_UP) {
             if (*(item + 0x21) == 0) {
@@ -3033,7 +3033,7 @@ void fn_1_1F418(void *arg0) {
         switch (i) {
         case 0:
             if (i == sel) {
-                u16 btn = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     if (*(item + 0x20) == 0) {
@@ -3052,7 +3052,7 @@ void fn_1_1F418(void *arg0) {
             s32 delta = fn_80048EA8(0);
 
             if (i == *(item + 0x21)) {
-                u16 btn = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     delta -= 1;
@@ -3067,7 +3067,7 @@ void fn_1_1F418(void *arg0) {
             s32 delta = fn_80048EA8(1);
 
             if (i == *(item + 0x21)) {
-                u16 btn = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     delta -= 1;
@@ -3080,7 +3080,7 @@ void fn_1_1F418(void *arg0) {
         }
         case 3:
             if (i == sel) {
-                u16 btn = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+                u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
 
                 if (btn & INPUT_BUTTON_LEFT) {
                     if (*(u32 *)(item + 0x1c) != 0) {
@@ -3095,7 +3095,7 @@ void fn_1_1F418(void *arg0) {
     }
 
     {
-        u16 btn = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+        u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
 
         if (btn & INPUT_BUTTON_UP) {
             if (*(item + 0x21) == 0) {
@@ -3162,16 +3162,16 @@ void fn_1_1F05C(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
     if (*(u32 *)((u8 *)item + 0x2c) & 1) {
-        s16 newState = fn_1_1E90C(item->state, AtBat_ButtonInput1._00, AtBat_ButtonInput1._02,
-                                   *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4));
+        s16 newState = fn_1_1E90C(item->state, g_PadInput._00, g_PadInput._02,
+                                   *(u16 *)((u8 *)&g_PadInput + 4));
 
         currentDrawingItem->state = newState;
     } else {
-        fn_1_26D28((lbl_1_bss_6D48), AtBat_ButtonInput1._00, AtBat_ButtonInput1._02,
-                    *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4), (u8 *)&AtBat_ButtonInput1 + 0x10);
+        fn_1_26D28((lbl_1_bss_6D48), g_PadInput._00, g_PadInput._02,
+                    *(u16 *)((u8 *)&g_PadInput + 4), (u8 *)&g_PadInput + 0x10);
     }
 
-    if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+    if (g_PadInput._02 & INPUT_BUTTON_B) {
         item = currentDrawingItem;
 
         if (*(u32 *)((u8 *)item + 0x2c) & 1) {
@@ -3179,7 +3179,7 @@ void fn_1_1F05C(void) {
         } else {
             *(u32 *)((u8 *)item + 0x2c) ^= 1;
         }
-    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_START) {
+    } else if (g_PadInput._02 & INPUT_BUTTON_START) {
         item = currentDrawingItem;
         *(u32 *)((u8 *)item + 0x2c) ^= 1;
     }
@@ -3722,7 +3722,7 @@ void fn_1_1D944(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     u16 mod;
 
-    if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+    if (g_PadInput._02 & INPUT_BUTTON_B) {
         fn_800AD038(*(void **)(lbl_80366158 + 0x8));
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
@@ -3735,14 +3735,14 @@ void fn_1_1D944(void) {
         *(u16 *)((u8 *)item + 0x1e) = mod;
     }
 
-    lbl_1_data_107E4[drawStadiumRelated]._0C = (u8 *)(*(void **)((u8 *)item + 0x18)) +
+    lbl_1_data_107E4[drawBufferIndex]._0C = (u8 *)(*(void **)((u8 *)item + 0x18)) +
         ((*(u16 *)((u8 *)item + 0x28) + *(u16 *)((u8 *)item + 0x1e)) << 5) + 4;
-    lbl_1_data_107E4[drawStadiumRelated]._14 = *(u16 *)((u8 *)item + 0x24);
-    lbl_1_data_107E4[drawStadiumRelated]._16 = *(u16 *)((u8 *)item + 0x26);
-    lbl_1_data_107E4[drawStadiumRelated]._18 = 1;
-    lbl_1_data_107E4[drawStadiumRelated]._10 = lbl_1_data_107C4;
-    lbl_1_data_107E4[drawStadiumRelated]._08 = *(u32 *)((u8 *)item + 0x2c);
-    fn_800A7D4C(0, &lbl_1_data_107E4[drawStadiumRelated]);
+    lbl_1_data_107E4[drawBufferIndex]._14 = *(u16 *)((u8 *)item + 0x24);
+    lbl_1_data_107E4[drawBufferIndex]._16 = *(u16 *)((u8 *)item + 0x26);
+    lbl_1_data_107E4[drawBufferIndex]._18 = 1;
+    lbl_1_data_107E4[drawBufferIndex]._10 = lbl_1_data_107C4;
+    lbl_1_data_107E4[drawBufferIndex]._08 = *(u32 *)((u8 *)item + 0x2c);
+    addDrawCallback(0, &lbl_1_data_107E4[drawBufferIndex]);
 }
 
 // .text:0x0001D694 size:0x2B0
@@ -3802,7 +3802,7 @@ void fn_1_1D590(void *src, u8 *tex, u8 *map, s32 w, s32 h) {
 
     for (i = 0; i < cols; i++) {
         for (j = 0; j < rows; j++) {
-            if (j & drawStadiumRelated) {
+            if (j & drawBufferIndex) {
                 fn_80023F0C(src, tex, w * (map[i * rows + j] % rows), h * (map[i * rows + j] / rows), w, h, j * w, i * h);
             }
         }

@@ -10,7 +10,7 @@ typedef struct DrawScriptItem {
 } DrawScriptItem;
 
 // .text:0x800B0CB8 size:0x70
-void RunDrawScripts_with_stack_variables(void) {
+void runSceneTasks(void) {
     u32 rootScratch[5];
     u32 itemScratch[5];
     DrawScriptItem *item;

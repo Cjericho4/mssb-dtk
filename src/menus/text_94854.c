@@ -131,13 +131,13 @@ static inline void gate95FE0(MenuScene *scene) {
 void fn_2_96D20(void) {
     u8 previous;
 
-    insertGraphicDrawingFunction(fn_80053FE8, 0x3000);
+    insertSceneTask(fn_80053FE8, 0x3000);
     previous = menuNumber[8];
     menuNumber[0] = 0x5B;
     menuNumber[9] = previous;
     menuNumber[8] = (u8)*(u16 *)(lbl_800FEF70 + 0x5B8);
-    insertGraphicDrawingFunction(fn_2_948B8, 0x3000);
-    insertGraphicDrawingFunction(fn_2_96AD4, 0x3000);
+    insertSceneTask(fn_2_948B8, 0x3000);
+    insertSceneTask(fn_2_96AD4, 0x3000);
 }
 
 // .text:0x00096AD4 size:0x24C mapped:0x806D5B68

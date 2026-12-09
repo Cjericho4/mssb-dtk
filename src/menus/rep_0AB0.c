@@ -111,9 +111,9 @@ void fn_8006C2B4(void *dst, void *src);
 #define NODE_S16(n, off) (*(s16 *)((u8 *)(n) + (off)))
 #define NODE_U16(n, off) (*(u16 *)((u8 *)(n) + (off)))
 #define NODE_U8(n, off)  (*(u8 *)((u8 *)(n) + (off)))
-#define PADB(i, off) (*(u8 *)((u8 *)&AtBat_ButtonInput1 + (i) * 0x20 + (off)))
-#define PADH(i, off) (*(u16 *)((u8 *)&AtBat_ButtonInput1 + (i) * 0x20 + (off)))
-#define PADW(i, off) (((u16 *)((u8 *)&AtBat_ButtonInput1 + (off)))[(i) * 16])
+#define PADB(i, off) (*(u8 *)((u8 *)&g_PadInput + (i) * 0x20 + (off)))
+#define PADH(i, off) (*(u16 *)((u8 *)&g_PadInput + (i) * 0x20 + (off)))
+#define PADW(i, off) (((u16 *)((u8 *)&g_PadInput + (off)))[(i) * 16])
 
 #define SET_MENU(id)                                  \
     menuNumber[0] = (id);                             \
@@ -122,7 +122,7 @@ void fn_8006C2B4(void *dst, void *src);
 
 static inline void updateRecordGridCursor(void) {
     s8 idx = (s8)WB(0x197863);
-    u16 *input = (u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+    u16 *input = (u16 *)((u8 *)&g_PadInput + 4);
     u16 pad = input[idx * 16];
 
     if (pad & INPUT_BUTTON_LEFT) {
@@ -287,7 +287,7 @@ void recordsScreen(void) {
         break;
 
     case 1:
-        d = insertGraphicDrawingFunction(fn_2_5ED3C, 2);
+        d = insertSceneTask(fn_2_5ED3C, 2);
         NODE_U8(d, 0x28) = 0;
         item->state = 0;
         menuControlVariables->currentState = 2;
@@ -302,15 +302,15 @@ void recordsScreen(void) {
     case 3:
         WA(0x162992) = 0;
         menuNumber[0] = 0x53;
-        insertGraphicDrawingFunction(fn_80053FE8, 0);
-        d = insertGraphicDrawingFunction(fn_2_5AE54, 0);
+        insertSceneTask(fn_80053FE8, 0);
+        d = insertSceneTask(fn_2_5AE54, 0);
         NODE_U16(d, 0x1C) = 0;
         NODE_U16(d, 0x1E) = 0;
         fn_2_54354(lbl_2_data_268A8, 0x2E0);
         WA(0x162604) = 1;
         WA(0x162605) = 1;
         fn_2_6ACF4();
-        insertGraphicDrawingFunction(fn_2_71F60, 2);
+        insertSceneTask(fn_2_71F60, 2);
         {
             f32 zero = 0.0f;
             Vec v;
@@ -321,12 +321,12 @@ void recordsScreen(void) {
         }
         fn_2_72054(0, 0);
         fn_2_904A8();
-        insertGraphicDrawingFunction(fn_2_9257C, 2);
+        insertSceneTask(fn_2_9257C, 2);
         for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
             fn_2_903A8(i);
             fn_2_92654(i, 0);
         }
-        insertGraphicDrawingFunction(fn_2_5DC5C, 2);
+        insertSceneTask(fn_2_5DC5C, 2);
         item->state = 0;
         *(u16 *)(lbl_2_bss_1A824C + 0x197730) = 0;
         *(u16 *)(lbl_2_bss_1A824C + 0x197732) = 0;
@@ -479,7 +479,7 @@ void fn_2_5DC5C(void) {
         break;
 
     case 10: {
-        DrawingSceneStruct *d = insertGraphicDrawingFunction(fn_2_587F8, 2);
+        DrawingSceneStruct *d = insertSceneTask(fn_2_587F8, 2);
         NODE_U8(d, 0x28) = 0;
         NODE_S16(item, 0x10) = 0;
         WCH(0x32) = 11;
@@ -509,7 +509,7 @@ void fn_2_5D26C(void) {
         resetGameStadiumStateOnExit();
         WB(0x197848) = 2;
         WBH(0x197702) = 0;
-        d = insertGraphicDrawingFunction(fn_2_8DFB0, 2);
+        d = insertSceneTask(fn_2_8DFB0, 2);
         NODE_U8(d, 0x28) = 0;
         NODE_U16(d, 0x16) = 0;
         item->state = 0;
@@ -543,7 +543,7 @@ void fn_2_5D26C(void) {
 
     case 5:
         WBH(0x197702) = 0;
-        d = insertGraphicDrawingFunction(fn_2_8DFB0, 2);
+        d = insertSceneTask(fn_2_8DFB0, 2);
         NODE_U8(d, 0x28) = 0;
         NODE_U16(d, 0x16) = 0;
         item->state = 0;
@@ -722,7 +722,7 @@ void fn_2_5D26C(void) {
         break;
 
     case 22:
-        d = insertGraphicDrawingFunction(fn_2_5979C, 2);
+        d = insertSceneTask(fn_2_5979C, 2);
         NODE_U8(d, 0x28) = 0;
         item->state = 0;
         WCH(0x32) = 23;
@@ -1380,8 +1380,8 @@ void fn_2_5AF24(void) {
     DrawingSceneStruct *item;
 
     menuNumber[0] = 0x53;
-    insertGraphicDrawingFunction(fn_80053FE8, 0);
-    item = insertGraphicDrawingFunction(fn_2_5AE54, 0);
+    insertSceneTask(fn_80053FE8, 0);
+    item = insertSceneTask(fn_2_5AE54, 0);
     NODE_U16(item, 0x1C) = 0;
     NODE_U16(item, 0x1E) = 0;
     fn_2_54354(lbl_2_data_268A8, 0x2E0);
@@ -1534,7 +1534,7 @@ void fn_2_5A224(void) {
         break;
     case 14:
         WBH(0x197746) = 1;
-        child = insertGraphicDrawingFunction(fn_2_8E6A4, 2);
+        child = insertSceneTask(fn_2_8E6A4, 2);
         NODE_U8(child, 0x28) = 0;
         NODE_S16(child, 0x16) = WBH(0x197706);
         item->state = 0;
@@ -1601,7 +1601,7 @@ void fn_2_5A224(void) {
         }
         break;
     case 24:
-        child = insertGraphicDrawingFunction(fn_2_59CF8, 2);
+        child = insertSceneTask(fn_2_59CF8, 2);
         NODE_U8(child, 0x28) = 0;
         item->state = 0;
         WCH(0x32) = 25;

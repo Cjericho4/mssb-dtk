@@ -274,7 +274,7 @@ void fn_2_86FEC(void) {
     fn_2_85D6C(&lbl_2_bss_1A81D4);
     cam = fn_80052768_getCamera(0);
     PSMTXCopy(lbl_2_bss_1A81D4.mtx, cam->view);
-    fn_800A7D4C(0, &lbl_2_data_2E9B4[drawStadiumRelated]);
+    addDrawCallback(0, &lbl_2_data_2E9B4[drawBufferIndex]);
     cam = fn_80052768_getCamera(0);
     fn_2_190DC(lbl_2_bss_340140->actorTables[2], cam->view);
 }
@@ -468,9 +468,9 @@ void fn_2_85AC0(Rep0DEMtxBlock *self) {
     Vec fwd = { 0.0f, 0.0f, 1.0f };
     f32 cosY;
     f32 sinY;
-    u8 *raw = (u8 *)&AtBat_ButtonInput1;
+    u8 *raw = (u8 *)&g_PadInput;
 
-    if ((AtBat_ButtonInput1._00 & INPUT_TRIGGER_Z) == 0) {
+    if ((g_PadInput._00 & INPUT_TRIGGER_Z) == 0) {
         self->unk30 -= (s8)raw[0x13];
         self->unk32 += (s8)raw[0x12];
         self->unk34 = (s8)raw[0x10] / -256.0f;
@@ -508,9 +508,9 @@ void fn_2_858A4(Rep0DEMtxBlock *self) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec ang;
     Vec pos = { 0.0f, 0.0f, 1.0f };
-    u8 *raw = (u8 *)&AtBat_ButtonInput1;
+    u8 *raw = (u8 *)&g_PadInput;
 
-    if ((AtBat_ButtonInput1._00 & INPUT_TRIGGER_Z) == 0) {
+    if ((g_PadInput._00 & INPUT_TRIGGER_Z) == 0) {
         self->unk30 -= (s8)raw[0x13];
         self->unk32 += (s8)raw[0x12];
         self->unk38 += (s8)raw[0x11] / 256.0f;

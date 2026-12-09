@@ -509,7 +509,7 @@ void postReplayBatterCelebration(void) {
         if (lbl_803C6CF8[0x715] == 1) {
             *(s16 *)((u8 *)g_pCamera + 0xAAA) = 1;
             *(s16 *)((u8 *)g_pCamera + 0xAAE) = 2;
-            insertGraphicDrawingFunction(fn_3_21DE4, 6);
+            insertSceneTask(fn_3_21DE4, 6);
             g_GameLogic._125 = 1;
         }
         break;
@@ -644,7 +644,7 @@ void homeRunTrot(void) {
         if (lbl_803C6CF8[0x715] == 1) {
             *(s16 *)((u8 *)g_pCamera + 0xAAA) = 1;
             *(s16 *)((u8 *)g_pCamera + 0xAAE) = 2;
-            insertGraphicDrawingFunction(fn_3_21DE4, 6);
+            insertSceneTask(fn_3_21DE4, 6);
             g_GameLogic._125 = 1;
         }
         break;
@@ -658,7 +658,7 @@ void homeRunTrot(void) {
 
         changeScene(1, 6);
         lbl_3_common_bss_1323C->_27E = 1;
-        item = (VsFadeItem *)insertGraphicDrawingFunction(fn_3_21AA8, 4);
+        item = (VsFadeItem *)insertSceneTask(fn_3_21AA8, 4);
         cur->state = 0;
         item->_22 = 0;
         item->frame = 0;

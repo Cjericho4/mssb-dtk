@@ -27,7 +27,7 @@ void jukeboxCmd(u32 cmd);
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 void *_OSAllocFromHeap(s32 heap, u32 size);
 void *memset(void *dst, s32 c, u32 n);
-void fn_80009018(void *p);
+void setActiveDecoder(void *p);
 BOOL fn_800ADB04(void *src, void *dec, u8 a, u8 b);
 BOOL fn_800ADAFC(void);
 u32 fn_800AD6BC(void *dec);
@@ -46,7 +46,7 @@ extern u8 *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A8234;
 extern u8 *lbl_2_bss_1A8230;
 extern u8 lbl_8037169C[];
-extern u8 AtBat_ButtonInput1[];
+extern u8 g_PadInput[];
 extern MatchFileDescriptor movie2FileDescriptor;
 extern MatchFileDescriptor movie3FileDescriptor;
 typedef struct MovieCue {
@@ -78,7 +78,7 @@ extern MovieWork lbl_2_bss_15A0;
 #define ITEM_S16(item, off) (*(s16 *)((u8 *)(item) + (off)))
 
 static inline u16 moviePressedButtons(void) {
-    return ((u16 (*)[16])AtBat_ButtonInput1)[(s8)WORK_BASE()[MENU_WORK_ACTIVE_PORT]][1];
+    return ((u16 (*)[16])g_PadInput)[(s8)WORK_BASE()[MENU_WORK_ACTIVE_PORT]][1];
 }
 
 static inline s16 workS16(s32 off) {
@@ -238,7 +238,7 @@ void fn_2_379D0(void) {
         break;
     case 3:
         if (lbl_8037169C[0x12] != 0) {
-            DrawingSceneStruct *node = insertGraphicDrawingFunction(fn_2_37630, 2);
+            DrawingSceneStruct *node = insertSceneTask(fn_2_37630, 2);
             ITEM_STATE(node) = 0;
             ITEM_S16(item, 0x10) = 0;
             ITEM_STATE(item) = 4;
@@ -261,7 +261,7 @@ void fn_2_379D0(void) {
                     fn_2_422FC(FALSE);
                 }
                 {
-                    DrawingSceneStruct *node = insertGraphicDrawingFunction(fn_2_42388, 2);
+                    DrawingSceneStruct *node = insertSceneTask(fn_2_42388, 2);
                     ITEM_STATE(node) = 0;
                 }
                 ITEM_S16(item, 0x10) = 0;
@@ -336,7 +336,7 @@ void fn_2_37630(void) {
         break;
     case 1:
         if (fn_800ADB04(&movie2FileDescriptor, work->decoder, 1, 0)) {
-            fn_80009018(work->decoder);
+            setActiveDecoder(work->decoder);
             ITEM_STATE(item)++;
         }
         break;
@@ -385,7 +385,7 @@ void fn_2_37630(void) {
     }
     case 4:
         if (fn_800AD780(work->decoder)) {
-            fn_80009018(0);
+            setActiveDecoder(0);
             fn_800AD9F4(work->decoder);
             fn_800ADBFC();
             ITEM_STATE(item)++;
@@ -417,7 +417,7 @@ void fn_2_37460(void) {
         break;
     case 1:
         if (fn_800ADB04(&movie3FileDescriptor, work->decoder, 1, 0)) {
-            fn_80009018(work->decoder);
+            setActiveDecoder(work->decoder);
             ITEM_STATE(item)++;
         }
         break;
@@ -438,7 +438,7 @@ void fn_2_37460(void) {
         break;
     case 4:
         if (fn_800AD780(work->decoder)) {
-            fn_80009018(0);
+            setActiveDecoder(0);
             fn_800AD9F4(work->decoder);
             fn_800ADBFC();
             ITEM_STATE(item)++;

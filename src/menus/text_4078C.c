@@ -34,7 +34,7 @@ extern u8 *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A8234;
 extern u8 *lbl_2_bss_1A8230;
 extern u8 lbl_803C6CF8[];
-extern u8 AtBat_ButtonInput1[];
+extern u8 g_PadInput[];
 extern u8 menuNumber[];
 extern u8 challengeDialogueTextFileDescriptor[];
 extern void *lbl_2_data_12C0C[];
@@ -180,7 +180,7 @@ static inline void advanceScript(s32 words) {
 }
 
 static inline void startScriptChild(MenuDrawItem *item, void (*callback)(void)) {
-    MenuDrawItem *child = (MenuDrawItem *)insertGraphicDrawingFunction(callback, 2);
+    MenuDrawItem *child = (MenuDrawItem *)insertSceneTask(callback, 2);
     child->state = 0;
     item->childDone = 0;
 }
@@ -783,7 +783,7 @@ s32 fn_2_40CB8(void) {
             startScriptDialogue(item, 0x23A + challengeState()->captain, 1);
             continue;
         case 86: {
-            MenuDrawItem *child = (MenuDrawItem *)insertGraphicDrawingFunction(fn_2_3E38C, 2);
+            MenuDrawItem *child = (MenuDrawItem *)insertSceneTask(fn_2_3E38C, 2);
             child->state = 0;
             *(s16 *)((u8 *)child + 0x16) = 0;
             item->childDone = 0;
@@ -794,7 +794,7 @@ s32 fn_2_40CB8(void) {
             if (item->childDone == 1) advanceScript(1);
             return FALSE;
         case 96: {
-            MenuDrawItem *child = (MenuDrawItem *)insertGraphicDrawingFunction(fn_2_3E058, 2);
+            MenuDrawItem *child = (MenuDrawItem *)insertSceneTask(fn_2_3E058, 2);
             child->state = 0;
             *(s16 *)((u8 *)child + 0x16) = 0;
             item->childDone = 0;
@@ -1000,7 +1000,7 @@ void fn_2_4078C(void) {
         item->state = 1;
         break;
     case 1:
-        if (*(u16 *)(AtBat_ButtonInput1 + (*(s8 *)(WORK_BASE() + MENU_WORK_ACTIVE_PORT) << 5) + 2) & INPUT_BUTTON_A) {
+        if (*(u16 *)(g_PadInput + (*(s8 *)(WORK_BASE() + MENU_WORK_ACTIVE_PORT) << 5) + 2) & INPUT_BUTTON_A) {
             item->state = 2;
         }
         break;

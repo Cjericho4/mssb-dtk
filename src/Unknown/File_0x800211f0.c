@@ -250,7 +250,7 @@ void fn_80021650(void* src, void* dest, AudioGroupRequest* request) {
 void audioFileLoaderTask(void);
 
 void fn_800216F8(u8 fileIndex, void* callback) {
-    DrawingSceneStruct* item = insertGraphicDrawingFunction(audioFileLoaderTask, 1);
+    DrawingSceneStruct* item = insertSceneTask(audioFileLoaderTask, 1);
 
     ((u8*)item)[0x18] = 0;
     ((u8*)item)[0x19] = fileIndex;

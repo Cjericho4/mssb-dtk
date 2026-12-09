@@ -121,7 +121,7 @@ void startMenuSoundEffectFadeOut(u16 frames) {
 
     if (menuSoundEffectFadeActive == 0 && currentMenuSoundEffectVoice != -1 &&
         sndFXCheck(currentMenuSoundEffectVoice) == currentMenuSoundEffectVoice) {
-        item = insertGraphicDrawingFunction(menuSoundEffectFadeStep, 0x8000);
+        item = insertSceneTask(menuSoundEffectFadeStep, 0x8000);
         if (frames == 0) {
             frames = 1;
         }

@@ -60,7 +60,7 @@ void practiceMenu(void) {
             g_Practice.returnToPracticeMenuState = 3;
             break;
         default:
-            insertGraphicDrawingFunction(startMenuMusic, 1);
+            insertSceneTask(startMenuMusic, 1);
             g_Practice.returnToPracticeMenuState = 0;
             break;
         }
@@ -112,7 +112,7 @@ void unused_MaybePractice(void) {
         g_Practice.returnToPracticeMenuState = 3;
         break;
     default:
-        insertGraphicDrawingFunction(startMenuMusic, 1);
+        insertSceneTask(startMenuMusic, 1);
         g_Practice.returnToPracticeMenuState = 0;
         break;
     }

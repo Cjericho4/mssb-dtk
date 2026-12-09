@@ -2748,7 +2748,7 @@ void fn_2_87A8(void) {
         return;
     }
 
-    pad = (u8 *)&AtBat_ButtonInput1 + (s8)Static_Stats_Tables.playerNumberByPort[0] * 0x20;
+    pad = (u8 *)&g_PadInput + (s8)Static_Stats_Tables.playerNumberByPort[0] * 0x20;
     held = *(u16 *)(pad + 4);
     if (held & 8) {
         *(s32 *)&menuCursors[0x4C] = v - 1;
@@ -3141,7 +3141,7 @@ void cssUnloadScreen(void) {
                     if (currentDrawingItem->state != 0) {
                         currentDrawingItem->state = 0;
                         initializeUnknown();
-                        insertGraphicDrawingFunction(startMenuMusic, 0x1000);
+                        insertSceneTask(startMenuMusic, 0x1000);
                         CSS_WORK_VIEW.challengeMusicStep = 0;
                     } else {
                         goto END;
@@ -4536,7 +4536,7 @@ s32 fn_2_33BC(void) {
 void cssTransitionToNewScreen_maybe(void) {
     switch (lbl_2_bss_3A0[0]) {
     case 0:
-        insertGraphicDrawingFunction(fn_8004D0F0, 0x3000);
+        insertSceneTask(fn_8004D0F0, 0x3000);
         lbl_2_bss_3A0[0]++;
         break;
     case 1:

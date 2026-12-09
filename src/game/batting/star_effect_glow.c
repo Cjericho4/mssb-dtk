@@ -35,7 +35,7 @@ typedef struct {
 } StarGlowSize;
 
 void starEffectGlow_draw(StarGlowEntry* entry);
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 
 // The part of the shared effects block (lbl_3_common_bss_35154) this unit reads.
 extern struct {
@@ -45,7 +45,7 @@ extern struct {
     /*0x440*/ VecXYZ starEffectPos;
 } lbl_3_common_bss_35154;
 extern void fn_800340F4(Mtx);
-extern void fn_800A7D4C(s32, void*);
+extern void addDrawCallback(s32, void*);
 
 // This unit's .data (0x271A8-0x273DC, symbols lbl_3_data_271A8/273CC/273D4).
 // MWCC pools file-static data and addresses each object as base+offset from a
@@ -67,7 +67,7 @@ void starEffectGlow_queue(void) {
     f32 scale;
     int effectIndex;
     int i;
-    u8 slot = drawStadiumRelated;
+    u8 slot = drawBufferIndex;
     u8* activeCount = &sActiveCount[slot];
     u8 count = (*activeCount)++;
 
@@ -105,7 +105,7 @@ void starEffectGlow_queue(void) {
     for (i = 0; i < 4; i++) {
         PSMTXMultVec(matrix, &entry->corners[i], &entry->corners[i]);
     }
-    fn_800A7D4C(11, entry);
+    addDrawCallback(11, entry);
 }
 
 // .text:0x0015C230 size:0x1C8 mapped:0x8079B304

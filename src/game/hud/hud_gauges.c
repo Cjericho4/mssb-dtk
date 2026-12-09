@@ -98,17 +98,17 @@ void matchHudDrawingControl(void) {
         animRelated[0xA5] = 1;
         animRelated[0xA6] = 0;
         animRelated[0xA7] = 0xFF;
-        insertGraphicDrawingFunction(init_BallStrikeOutHud, 2);
-        insertGraphicDrawingFunction(draw_ScoreInningHud, 2);
+        insertSceneTask(init_BallStrikeOutHud, 2);
+        insertSceneTask(draw_ScoreInningHud, 2);
         if (animRelated[0xA8] == 0) {
-            insertGraphicDrawingFunction(draw_initStarGuageHud, 2);
+            insertSceneTask(draw_initStarGuageHud, 2);
         }
         if (g_Batter.chemLinksOnBase != 0) {
-            insertGraphicDrawingFunction(draw_OnBaseChemLinks, 2);
+            insertSceneTask(draw_OnBaseChemLinks, 2);
         }
     }
     if (animRelated[0xAC] == 1 && g_GameLogic.framesInGameStatus == 10) {
-        insertGraphicDrawingFunction(HUD_initStarChance, 2);
+        insertSceneTask(HUD_initStarChance, 2);
         animRelated[0xAC] = 2;
     }
     if (animRelated[0xA5] != 0 && animRelated[0xA6] < 0xFF) {

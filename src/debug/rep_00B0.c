@@ -49,8 +49,8 @@ typedef struct DrawCallbackRec {
     void (*fn)(void);
 } DrawCallbackRec;
 
-extern u8 drawStadiumRelated;
-extern void fn_800A7D4C(s32 arg0, void *arg1);
+extern u8 drawBufferIndex;
+extern void addDrawCallback(s32 arg0, void *arg1);
 
 DrawCallbackRec lbl_1_data_298[2] = {{0, fn_1_19AC}, {0, fn_1_19AC}};
 
@@ -474,5 +474,5 @@ void fn_1_19AC(void) {
 
 // .text:0x0000196C size:0x40
 void fn_1_196C(void) {
-    fn_800A7D4C(0, &lbl_1_data_298[drawStadiumRelated]);
+    addDrawCallback(0, &lbl_1_data_298[drawBufferIndex]);
 }

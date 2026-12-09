@@ -213,11 +213,11 @@ void fn_1_2948C(void *arg0) {
     u16 trg;
     u16 rep;
 
-    hold = AtBat_ButtonInput1._00;
-    trg = AtBat_ButtonInput1._02;
-    rep = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 0x4);
+    hold = g_PadInput._00;
+    trg = g_PadInput._02;
+    rep = *(u16 *)((u8 *)&g_PadInput + 0x4);
 
-    if (AtBat_ButtonInput1._02 & INPUT_BUTTON_START) {
+    if (g_PadInput._02 & INPUT_BUTTON_START) {
         u8 flag = *((u8 *)arg0 + 0x14) ^ 1;
         *((u8 *)arg0 + 0x14) = flag;
         if (*((u8 *)arg0 + 0x14) != 0) {
@@ -226,15 +226,15 @@ void fn_1_2948C(void *arg0) {
             fn_800A97D0(0x10, 0x1e);
         }
     } else if (*((u8 *)arg0 + 0x14) != 0) {
-        menuInput(&gMenuState, AtBat_ButtonInput1._00, AtBat_ButtonInput1._02, rep);
+        menuInput(&gMenuState, g_PadInput._00, g_PadInput._02, rep);
         hold &= ~(INPUT_BUTTON_X | INPUT_BUTTON_Y);
         trg &= ~(INPUT_BUTTON_X | INPUT_BUTTON_Y);
         rep &= ~(INPUT_BUTTON_X | INPUT_BUTTON_Y);
-    } else if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+    } else if (g_PadInput._02 & INPUT_BUTTON_B) {
         fn_1_29A48();
     }
 
-    fn_1_26D28(gBssC, hold, trg, rep, (u8 *)&AtBat_ButtonInput1 + 0x10);
+    fn_1_26D28(gBssC, hold, trg, rep, (u8 *)&g_PadInput + 0x10);
     fn_1_27330(gBssC);
 }
 

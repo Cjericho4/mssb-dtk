@@ -23,7 +23,7 @@ extern s16 lbl_2_data_20C48[];
 extern u8 lbl_800E869C[];
 extern u8 lbl_80354768[];
 extern u8 g_d_GameSettings[];
-extern u8 AtBat_ButtonInput1[];
+extern u8 g_PadInput[];
 
 #define ITEM_STATE(item) (*(u8 *)((u8 *)(item) + 0x28))
 #define WORK_S32(off) (*(s32 *)(workBase() + (off)))
@@ -40,7 +40,7 @@ static inline s16 workS16(s32 off) {
 
 // Button record of the currently active AtBat input slot (index in the work area).
 static inline u16 atBatButtons(void) {
-    return *(u16 *)(AtBat_ButtonInput1 + (s8)WORK_U8(MENU_WORK_ACTIVE_PORT) * 0x20 + 2);
+    return *(u16 *)(g_PadInput + (s8)WORK_U8(MENU_WORK_ACTIVE_PORT) * 0x20 + 2);
 }
 
 static inline TextGraphicsObject *nodeOf(TextScene *scene, TextHandleRec *rec) {
@@ -100,7 +100,7 @@ void fn_2_587F8(void) {
             switch (i) {
             case 0:
                 if (WORK_S32(0x76A0) == i) {
-                    if ((atBatButtons() & INPUT_BUTTON_A) || (s8)AtBat_ButtonInput1[0x13] > 0x32) {
+                    if ((atBatButtons() & INPUT_BUTTON_A) || (s8)g_PadInput[0x13] > 0x32) {
                         ITEM_STATE(item) = 4;
                     }
                 }
@@ -226,7 +226,7 @@ void fn_2_587F8(void) {
             }
         }
 
-        if ((atBatButtons() & INPUT_BUTTON_B) || (s8)AtBat_ButtonInput1[0x13] > 0x32) {
+        if ((atBatButtons() & INPUT_BUTTON_B) || (s8)g_PadInput[0x13] > 0x32) {
             ITEM_STATE(item) = 4;
         }
         break;

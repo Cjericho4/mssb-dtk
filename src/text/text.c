@@ -7,7 +7,7 @@
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/sub.h"
 
-/* A draw request passed to fn_800A7D4C; draw receives the entry itself. */
+/* A draw request passed to addDrawCallback; draw receives the entry itself. */
 typedef struct TextRenderEntry {
     /* 0x0 */ s32 unk0;
     /* 0x4 */ void (*draw)(struct TextRenderEntry* entry);
@@ -39,12 +39,12 @@ extern u16 glyphRemapTable[];
 
 extern void fn_80062890(s32);
 
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern f32 lbl_803CC490; // 0.0f
 extern f32 lbl_803CC494;
 extern f32 lbl_803CC498;
 extern f32 lbl_803CC49C;
-extern void fn_800A7D4C(s32 arg0, void* arg1);
+extern void addDrawCallback(s32 arg0, void* arg1);
 
 void fn_8000F150(TextRenderEntry* entry);
 
@@ -1981,7 +1981,7 @@ void fn_8000F150(TextRenderEntry* entry) {
 }
 
 void fn_8000F3E8(s32 arg0) {
-    TextRenderEntry* entry = &lbl_800E9908[drawStadiumRelated];
+    TextRenderEntry* entry = &lbl_800E9908[drawBufferIndex];
 
     switch (arg0 + 1) {
     case 0:
@@ -2000,7 +2000,7 @@ void fn_8000F3E8(s32 arg0) {
         entry->screen = lbl_803CB760[3];
         break;
     }
-    fn_800A7D4C(0, entry);
+    addDrawCallback(0, entry);
 }
 
 void somethingSetTexturePointer(void) {
@@ -2541,10 +2541,10 @@ void DrawText(s32 blockIndex) {
     speedOverride = -1;
 
     if (text->maxLettersToDraw >= 3) {
-        if (((AtBat_ButtonInput1._02 & 0x1100) && (screenTextArray.skipFlags & 1))
-         || ((AtBat_ButtonInput1._22 & 0x1100) && (screenTextArray.skipFlags & 2))
-         || ((AtBat_ButtonInput1._42 & 0x1100) && (screenTextArray.skipFlags & 4))
-         || ((AtBat_ButtonInput1._62 & 0x1100) && (screenTextArray.skipFlags & 8))) {
+        if (((g_PadInput._02 & 0x1100) && (screenTextArray.skipFlags & 1))
+         || ((g_PadInput._22 & 0x1100) && (screenTextArray.skipFlags & 2))
+         || ((g_PadInput._42 & 0x1100) && (screenTextArray.skipFlags & 4))
+         || ((g_PadInput._62 & 0x1100) && (screenTextArray.skipFlags & 8))) {
             text->unk34 = 1;
             text->maxLettersToDraw = 0x2710;
         }

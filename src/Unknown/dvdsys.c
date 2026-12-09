@@ -12,7 +12,7 @@
 #define LS(type, off) (*(type*)((u8*)&lbl_803C6CF8 + (off)))
 #define LS_VOL(type, off) (*(volatile type*)((u8*)&lbl_803C6CF8 + (off)))
 
-extern u8 lbl_803C7420[0x398];
+extern u8 g_Graphic[0x398];
 extern u8 lbl_802EAF80[0x2040];
 
 void fn_800A68D4(u32 ptrToRequest);
@@ -23,7 +23,7 @@ void fn_800A6F94(s32 result, DVDFileInfo* fileInfo);
 void manageFileReadingProcess(void) {
     while (TRUE) {
         s32 driveStatus;
-        OSSleepThread((OSThreadQueue*)(lbl_803C7420 + 0x5C));
+        OSSleepThread((OSThreadQueue*)(g_Graphic + 0x5C));
         driveStatus = DVDGetDriveStatus();
         LS(u8, 0x722) = driveStatus;
         lbl_803C6CF8.driveStatusHandlers[(s8)(u8)driveStatus + 1]();

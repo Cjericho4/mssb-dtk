@@ -102,7 +102,7 @@ static inline void cancelMenuScript(MenuScriptWork *work) {
 }
 
 static inline u16 scriptButtonInput(s32 offset) {
-    return *(u16 *)((u8 *)&AtBat_ButtonInput1 + SCRIPT_FIELD(s8, MENU_WORK_ACTIVE_PORT) * 0x20 + offset);
+    return *(u16 *)((u8 *)&g_PadInput + SCRIPT_FIELD(s8, MENU_WORK_ACTIVE_PORT) * 0x20 + offset);
 }
 
 static inline void markScriptWindow(s32 window) {
@@ -367,7 +367,7 @@ s16 fn_2_4EB9C(void) {
             advanceMenuScript(4);
             continue;
         case 14: {
-            DrawingSceneStruct *node = insertGraphicDrawingFunction(fn_2_38A40, 2);
+            DrawingSceneStruct *node = insertSceneTask(fn_2_38A40, 2);
             *(u8 *)&node->unk_28 = 0;
             SCRIPT_FIELD(s16, 0x729C) = SCRIPT_PC[1];
             SCRIPT_FIELD(s16, 0x729E) = SCRIPT_PC[2];
@@ -385,7 +385,7 @@ s16 fn_2_4EB9C(void) {
             }
             break;
         case 26: {
-            DrawingSceneStruct *node = insertGraphicDrawingFunction(fn_2_38824, 2);
+            DrawingSceneStruct *node = insertSceneTask(fn_2_38824, 2);
             *(u8 *)&node->unk_28 = 0;
             *(s16 *)((u8 *)node + 0x1A) = 0;
             *(s16 *)((u8 *)node + 0x18) = 0;
@@ -413,7 +413,7 @@ s16 fn_2_4EB9C(void) {
             if (SCRIPT_FIELD(s16, 0x729C) == 1) SCRIPT_FIELD(u8, 0x72B9) = 0;
             if (SCRIPT_FIELD(s16, 0x729E) == 1) SCRIPT_FIELD(u8, 0x72BA) = 0;
             activateScriptScene();
-            node = insertGraphicDrawingFunction(fn_2_38538, 2);
+            node = insertSceneTask(fn_2_38538, 2);
             *(u8 *)&node->unk_28 = 0;
             owner->state = 0;
             waitMenuScript(17);
@@ -481,7 +481,7 @@ s16 fn_2_4EB9C(void) {
             SCRIPT_FIELD(s16, 0x72B4) = SCRIPT_PC[1];
             SCRIPT_FIELD(u8, 0x72B6) = lbl_2_data_38CC[SCRIPT_FIELD(s16, 0x72B4)];
             SCRIPT_FIELD(u8, 0x72B7) = 0;
-            node = insertGraphicDrawingFunction(fn_2_39408, 2);
+            node = insertSceneTask(fn_2_39408, 2);
             *(u8 *)&node->unk_28 = 0;
             owner->state = 0;
             advanceMenuScript(2);
@@ -522,7 +522,7 @@ s16 fn_2_4EB9C(void) {
             break;
         case 40: {
             s32 value = SCRIPT_PC[1];
-            DrawingSceneStruct *node = insertGraphicDrawingFunction(fn_2_382A0, 2);
+            DrawingSceneStruct *node = insertSceneTask(fn_2_382A0, 2);
             *(u8 *)&node->unk_28 = 0;
             *(s16 *)((u8 *)node + 0x16) = value;
             owner->state = 0;
@@ -537,7 +537,7 @@ s16 fn_2_4EB9C(void) {
             }
             break;
         case 50: {
-            DrawingSceneStruct *node = insertGraphicDrawingFunction(fn_2_382A0, 2);
+            DrawingSceneStruct *node = insertSceneTask(fn_2_382A0, 2);
             *(u8 *)&node->unk_28 = 0;
             *(s16 *)((u8 *)node + 0x16) = 2;
             owner->state = 0;
@@ -552,7 +552,7 @@ s16 fn_2_4EB9C(void) {
             }
             break;
         case 42: {
-            DrawingSceneStruct *node = insertGraphicDrawingFunction(fn_2_381A8, 2);
+            DrawingSceneStruct *node = insertSceneTask(fn_2_381A8, 2);
             *(u8 *)&node->unk_28 = 0;
             *(s16 *)((u8 *)node + 0x16) = 0;
             owner->state = 0;
@@ -569,7 +569,7 @@ s16 fn_2_4EB9C(void) {
         case 44: {
             DrawingSceneStruct *node;
             SCRIPT_FIELD(s16, 0x72AA) = SCRIPT_PC[1];
-            node = insertGraphicDrawingFunction(fn_2_380B0, 2);
+            node = insertSceneTask(fn_2_380B0, 2);
             *(u8 *)&node->unk_28 = 0;
             *(s16 *)((u8 *)node + 0x16) = 0;
             owner->state = 0;

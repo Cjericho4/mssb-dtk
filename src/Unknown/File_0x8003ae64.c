@@ -189,7 +189,7 @@ void fn_8003AECC(void) {
         sChan = node->chan;
         s16v = node->arg16;
         sSlot = node->slot;
-        newNode = (SceneNode*)insertGraphicDrawingFunction(fn_8004053C, 0x8000);
+        newNode = (SceneNode*)insertSceneTask(fn_8004053C, 0x8000);
         newNode->step = 0;
         newNode->slot = sSlot;
         newNode->arg16 = s16v;
@@ -264,7 +264,7 @@ void fn_8003AECC(void) {
         if ((u16)fn_8004157C() != 0) {
             break;
         }
-        newNode = (SceneNode*)insertGraphicDrawingFunction(fn_80040C14, 0x8000);
+        newNode = (SceneNode*)insertSceneTask(fn_80040C14, 0x8000);
         newNode->step = 0;
         newNode->slot = node->slot;
         newNode->arg16 = node->arg16;
@@ -711,7 +711,7 @@ void fn_8003BB90(void) {
 }
 
 void fn_8003BF54(u8 a, u8 b, u8 c, u8 d, u8 e, u8 f, u8 g, u8 h, u8 i) {
-    SceneNode* item = (SceneNode*)insertGraphicDrawingFunction(sceneDrawingLogic, 0x8000);
+    SceneNode* item = (SceneNode*)insertSceneTask(sceneDrawingLogic, 0x8000);
 
     item->step = 0;
     item->slot = a;
@@ -882,7 +882,7 @@ void sceneDrawingLogic(void) {
         break;
 
     case 8:
-        newNode = (SceneNode*)insertGraphicDrawingFunction(fn_8004053C, 0x8000);
+        newNode = (SceneNode*)insertSceneTask(fn_8004053C, 0x8000);
         newNode->step = 0;
         newNode->slot = node->slot;
         newNode->arg16 = node->arg16;
@@ -1075,7 +1075,7 @@ void sceneDrawingLogic(void) {
             memcpy(base + 0x8E, lbl_80354768 + 0xCF5E, 3);
         }
         lbl_80366158[0x20] = 0;
-        newNode = (SceneNode*)insertGraphicDrawingFunction(fn_8003B5B0, 0x8000);
+        newNode = (SceneNode*)insertSceneTask(fn_8003B5B0, 0x8000);
         newNode->step = 0;
         newNode->slot = node->slot;
         newNode->arg16 = node->arg16;
@@ -1198,7 +1198,7 @@ void sceneDrawingLogic(void) {
         }
         /* Shared tail: queue the scene that owns the save image. */
         lbl_80366158[0x20] = 0;
-        newNode = (SceneNode*)insertGraphicDrawingFunction(fn_8003B5B0, 0x8000);
+        newNode = (SceneNode*)insertSceneTask(fn_8003B5B0, 0x8000);
         newNode->step = 0;
         newNode->slot = node->slot;
         newNode->arg16 = node->arg16;
@@ -1284,7 +1284,7 @@ void sceneDrawingLogic(void) {
         break;
 
     case 27:
-        newNode = (SceneNode*)insertGraphicDrawingFunction(fn_80040C14, 0x8000);
+        newNode = (SceneNode*)insertSceneTask(fn_80040C14, 0x8000);
         newNode->step = 0;
         newNode->slot = node->slot;
         newNode->arg16 = node->arg16;
@@ -1800,7 +1800,7 @@ void fn_8003E8D8(void) {
         sChan = node->chan;
         s16v = node->arg16;
         sSlot = node->slot;
-        newNode = (SceneNode*)insertGraphicDrawingFunction(fn_8004053C, 0x8000);
+        newNode = (SceneNode*)insertSceneTask(fn_8004053C, 0x8000);
         newNode->step = 0;
         newNode->slot = sSlot;
         newNode->arg16 = s16v;
@@ -1878,7 +1878,7 @@ void fn_8003E8D8(void) {
         if ((u16)fn_8004157C() != 0) {
             break;
         }
-        newNode = (SceneNode*)insertGraphicDrawingFunction(fn_80040C14, 0x8000);
+        newNode = (SceneNode*)insertSceneTask(fn_80040C14, 0x8000);
         newNode->step = 0;
         newNode->slot = node->slot;
         newNode->arg16 = node->arg16;
@@ -2020,7 +2020,7 @@ void fn_8003E8D8(void) {
 }
 
 void startMemoryCardCheck(void) {
-    SceneNode* item = (SceneNode*)insertGraphicDrawingFunction(fn_8003F2B8, 0x8000);
+    SceneNode* item = (SceneNode*)insertSceneTask(fn_8003F2B8, 0x8000);
 
     item->step = 0;
     item->slot = 0;
@@ -2040,7 +2040,7 @@ void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo, u8 fl
 
 #define MCARD_SPAWN_CHECK_NODE(taskFn)                          \
     do {                                                        \
-        newNode = (SceneNode*)insertGraphicDrawingFunction(taskFn, 0x8000); \
+        newNode = (SceneNode*)insertSceneTask(taskFn, 0x8000); \
         newNode->step = 0;                                      \
         newNode->slot = node->slot;                             \
         newNode->arg16 = node->arg16;                           \
@@ -2157,7 +2157,7 @@ void fn_8003F2B8(void) {
         a17 = node->chan;
         a16 = node->arg16;
         a15 = node->slot;
-        newNode = (SceneNode*)insertGraphicDrawingFunction(fn_8004053C, 0x8000);
+        newNode = (SceneNode*)insertSceneTask(fn_8004053C, 0x8000);
         newNode->step = 0;
         newNode->slot = a15;
         newNode->arg16 = a16;
@@ -2378,7 +2378,7 @@ void fn_8003F2B8(void) {
                 a17 = node->chan;
                 a16 = node->arg16;
                 a15 = node->slot;
-                newNode = (SceneNode*)insertGraphicDrawingFunction(fn_8003B5B0, 0x8000);
+                newNode = (SceneNode*)insertSceneTask(fn_8003B5B0, 0x8000);
                 newNode->step = 0;
                 newNode->slot = a15;
                 newNode->arg16 = a16;
@@ -2451,7 +2451,7 @@ void fn_8003F2B8(void) {
 
     case 17:
         if ((fn_8004157C() & 0xFFFF) == 0) {
-            newNode = (SceneNode*)insertGraphicDrawingFunction(fn_80040C14, 0x8000);
+            newNode = (SceneNode*)insertSceneTask(fn_80040C14, 0x8000);
             newNode->step = 0;
             newNode->slot = node->slot;
             newNode->arg16 = node->arg16;
@@ -2598,7 +2598,7 @@ void fn_8003F2B8(void) {
 
     case 28:
         if ((fn_8004157C() & 0xFFFF) == 0) {
-            newNode = (SceneNode*)insertGraphicDrawingFunction(sceneDrawingLogic, 0x8000);
+            newNode = (SceneNode*)insertSceneTask(sceneDrawingLogic, 0x8000);
             newNode->step = 0;
             newNode->slot = 0;
             newNode->arg16 = 0;
@@ -2928,7 +2928,7 @@ void fn_8004053C(void) {
         savedChan = node->chan;
         saved16 = node->arg16;
         savedSlot = node->slot;
-        newNode = (SceneNode*)insertGraphicDrawingFunction(fn_8003BB90, 0x8000);
+        newNode = (SceneNode*)insertSceneTask(fn_8003BB90, 0x8000);
         newNode->step = 0;
         newNode->slot = savedSlot;
         newNode->arg16 = saved16;

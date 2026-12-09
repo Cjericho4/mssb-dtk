@@ -1094,7 +1094,7 @@ void fn_3_11E364(void) {
 
 void fn_3_11E308(void) {
     if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_1 && g_GameLogic.framesInGameStatus_copy == 0) {
-        ((MinigameHudScene*)insertGraphicDrawingFunction(minigame_pointsTally, 2))->_18 = 1;
+        ((MinigameHudScene*)insertSceneTask(minigame_pointsTally, 2))->_18 = 1;
     }
 }
 
@@ -1197,7 +1197,7 @@ void fn_3_11DECC(void) {
 
 void fn_3_11DE80(void) {
     if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
-        *(DrawingSceneStruct**)&g_Minigame.resultsScene = insertGraphicDrawingFunction(fn_3_11DECC, 2);
+        *(DrawingSceneStruct**)&g_Minigame.resultsScene = insertSceneTask(fn_3_11DECC, 2);
     }
 }
 

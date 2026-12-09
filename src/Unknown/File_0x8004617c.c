@@ -807,7 +807,7 @@ void pauseMenuSelection(void) {
     case 6:
         switch (lbl_803CBCC9) {
         case 0:
-            insertGraphicDrawingFunction(fn_8004D0F0, 0x3000);
+            insertSceneTask(fn_8004D0F0, 0x3000);
             lbl_803CBCC9++;
             break;
 

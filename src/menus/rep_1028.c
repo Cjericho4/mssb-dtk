@@ -698,7 +698,7 @@ void fn_2_90EC4(UnkObjBC *obj) {
     if (obj->unk4 >= lbl_2_rodata_1080) {
         fn_2_46D34(*(void **) lbl_2_data_38BC);
         if (lbl_2_bss_1A8248->unk43BE < 999) {
-            DrawingSceneStruct *d = insertGraphicDrawingFunction(fn_2_3FA14, 2);
+            DrawingSceneStruct *d = insertSceneTask(fn_2_3FA14, 2);
             *((u8 *) d + 0x28) = 0;
             item->state = 0;
         } else {
@@ -1095,14 +1095,14 @@ void fn_2_9007C(void) {
     diff.x = lbl_2_rodata_1090 * diff.x;
     diff.z = lbl_2_rodata_1090 * diff.z;
     port = lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT];
-    rec = (u8 *) &AtBat_ButtonInput1 + port * 32;
+    rec = (u8 *) &g_PadInput + port * 32;
     pos.x = pos.x + (f32) (s8) rec[0x10] / lbl_2_rodata_1094;
     pos.z = pos.z + (f32) (s8) rec[0x11] / lbl_2_rodata_1094;
     if (!(diff.x == lbl_2_rodata_1080 && diff.z == lbl_2_rodata_1080)) {
         lbl_2_bss_B640 = fn_2_4A1E8(diff.z);
     }
     port = lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT];
-    rec = (u8 *) &AtBat_ButtonInput1 + port * 32;
+    rec = (u8 *) &g_PadInput + port * 32;
     flags = *(u16 *) (rec + 4);
     if (flags & 0x40) {
         pos.y = pos.y - lbl_2_rodata_1098;
@@ -1149,14 +1149,14 @@ void fn_2_8FE9C(int idx) {
     diff.x = lbl_2_rodata_1090 * diff.x;
     diff.z = lbl_2_rodata_1090 * diff.z;
     port = lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT];
-    rec = (u8 *) &AtBat_ButtonInput1 + port * 32;
+    rec = (u8 *) &g_PadInput + port * 32;
     pos.x = pos.x + (f32) (s8) rec[0x10] / lbl_2_rodata_1094;
     pos.z = pos.z + (f32) (s8) rec[0x11] / lbl_2_rodata_1094;
     if (lbl_2_rodata_1080 != diff.x || lbl_2_rodata_1080 != diff.z) {
         lbl_2_bss_B640 = fn_2_4A1E8(diff.z);
     }
     port = lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT];
-    rec = (u8 *) &AtBat_ButtonInput1 + port * 32;
+    rec = (u8 *) &g_PadInput + port * 32;
     flags = *(u16 *) (rec + 4);
     if (flags & 0x40) {
         pos.y = pos.y - lbl_2_rodata_1098;

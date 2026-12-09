@@ -32,7 +32,7 @@ struct {
     void* fanObject;
     u8 _04[20];
 } lbl_3_bss_18;
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern void* fn_80009028(void);
 extern void fn_800BCDBC(void* block);
 static const GXColor fogBlack = {0, 0, 0, 0};
@@ -463,65 +463,65 @@ void drawStadiumObjects(void) {
     }
     cameraCount = ((int (*)(void))returnScissorMode)();
     if (cameraCount >= 2) {
-        u8* object = ((u8*)&g_UNK_StadiumDetails) + 0x2A8 + drawStadiumRelated * 0x70;
+        u8* object = ((u8*)&g_UNK_StadiumDetails) + 0x2A8 + drawBufferIndex * 0x70;
         *(u32*)(object + 0x6C) = 1;
         PSMTXCopy((MtxPtr)((u8*)returnFloatFromModeIndex(1) + 0x40), (MtxPtr)(object + 0x38));
-        fn_800A7D4C(0, object);
-        fn_800A7D4C(0, (u8*)lbl_3_data_960 + 0x10 + drawStadiumRelated * 8);
-        object = ((u8*)&g_UNK_StadiumDetails) + 0x1C8 + drawStadiumRelated * 0x70;
+        addDrawCallback(0, object);
+        addDrawCallback(0, (u8*)lbl_3_data_960 + 0x10 + drawBufferIndex * 8);
+        object = ((u8*)&g_UNK_StadiumDetails) + 0x1C8 + drawBufferIndex * 0x70;
         *(u32*)(object + 0x6C) = 1;
         PSMTXRotRad((MtxPtr)(object + 8), 'Y', *(f32*)(((u8*)&g_UNK_StadiumDetails) + 0x710));
         PSMTXCopy((MtxPtr)((u8*)returnFloatFromModeIndex(1) + 0x40), (MtxPtr)(object + 0x38));
         if (((u8*)&g_GameLogic)[0x121] != 3) {
-            fn_800A7D4C(0, object);
+            addDrawCallback(0, object);
         }
-        fn_800A7D4C(0, (u8*)lbl_3_data_9B0 + 0x18 + drawStadiumRelated * 0xC);
+        addDrawCallback(0, (u8*)lbl_3_data_9B0 + 0x18 + drawBufferIndex * 0xC);
     }
     if (((int (*)(void))returnScissorMode)() > 2) {
         for (slot = 0; slot < 0; slot++) {
-            u8* object = ((u8*)&g_UNK_StadiumDetails) + slot * 0xE0 + 0x548 + drawStadiumRelated * 0x70;
+            u8* object = ((u8*)&g_UNK_StadiumDetails) + slot * 0xE0 + 0x548 + drawBufferIndex * 0x70;
             *(u32*)(object + 0x6C) = slot + 2;
             PSMTXCopy((MtxPtr)((u8*)returnFloatFromModeIndex(slot + 2) + 0x40), (MtxPtr)(object + 0x38));
-            fn_800A7D4C(0, object);
-            fn_800A7D4C(0, (u8*)lbl_3_data_960 + (slot + 2) * 0x10 + drawStadiumRelated * 8);
-            object = ((u8*)&g_UNK_StadiumDetails) + slot * 0xE0 + 0x388 + drawStadiumRelated * 0x70;
+            addDrawCallback(0, object);
+            addDrawCallback(0, (u8*)lbl_3_data_960 + (slot + 2) * 0x10 + drawBufferIndex * 8);
+            object = ((u8*)&g_UNK_StadiumDetails) + slot * 0xE0 + 0x388 + drawBufferIndex * 0x70;
             *(u32*)(object + 0x6C) = slot + 2;
             PSMTXRotRad((MtxPtr)(object + 8), 'Y', *(f32*)(((u8*)&g_UNK_StadiumDetails) + 0x710));
             PSMTXCopy((MtxPtr)((u8*)returnFloatFromModeIndex(slot + 2) + 0x40), (MtxPtr)(object + 0x38));
             if (((u8*)&g_GameLogic)[0x121] != 3) {
-                fn_800A7D4C(0, object);
+                addDrawCallback(0, object);
             }
-            fn_800A7D4C(0, (u8*)lbl_3_data_9B0 + (slot + 2) * 0x18 + drawStadiumRelated * 0xC);
+            addDrawCallback(0, (u8*)lbl_3_data_9B0 + (slot + 2) * 0x18 + drawBufferIndex * 0xC);
         }
     }
     {
-        u8* object = ((u8*)&g_UNK_StadiumDetails) + 0xE8 + drawStadiumRelated * 0x70;
+        u8* object = ((u8*)&g_UNK_StadiumDetails) + 0xE8 + drawBufferIndex * 0x70;
         *(u32*)(object + 0x6C) = 0;
         PSMTXCopy((MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40), (MtxPtr)(object + 0x38));
-        fn_800A7D4C(0, object);
-        fn_800A7D4C(0, (u8*)lbl_3_data_960 + drawStadiumRelated * 8);
-        fn_800A7D4C(0, (u8*)lbl_3_data_7DC + drawStadiumRelated * 8);
-        object = ((u8*)&g_UNK_StadiumDetails) + 8 + drawStadiumRelated * 0x70;
+        addDrawCallback(0, object);
+        addDrawCallback(0, (u8*)lbl_3_data_960 + drawBufferIndex * 8);
+        addDrawCallback(0, (u8*)lbl_3_data_7DC + drawBufferIndex * 8);
+        object = ((u8*)&g_UNK_StadiumDetails) + 8 + drawBufferIndex * 0x70;
         *(u32*)(object + 0x6C) = 0;
         PSMTXRotRad((MtxPtr)(object + 8), 'Y', *(f32*)(((u8*)&g_UNK_StadiumDetails) + 0x710));
         PSMTXCopy((MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40), (MtxPtr)(object + 0x38));
-        fn_800A7D4C(0, object);
-        fn_800A7D4C(0, (u8*)lbl_3_data_9B0 + drawStadiumRelated * 0xC);
+        addDrawCallback(0, object);
+        addDrawCallback(0, (u8*)lbl_3_data_9B0 + drawBufferIndex * 0xC);
     }
     switch (g_d_GameSettings.StadiumID) {
     case STADIUM_ID_PEACH_GARDEN:
     case STADIUM_ID_MARIO_STADIUM:
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
-            lbl_3_data_93C[drawStadiumRelated].a = *(u32*)((u8*)&stadiumObjectCollision + 8);
-            lbl_3_data_93C[drawStadiumRelated].b = *(u32*)((u8*)&stadiumObjectCollision + 0xC);
+            lbl_3_data_93C[drawBufferIndex].a = *(u32*)((u8*)&stadiumObjectCollision + 8);
+            lbl_3_data_93C[drawBufferIndex].b = *(u32*)((u8*)&stadiumObjectCollision + 0xC);
             break;
         }
     default:
-        lbl_3_data_93C[drawStadiumRelated].a = 0;
-        lbl_3_data_93C[drawStadiumRelated].b = 0;
+        lbl_3_data_93C[drawBufferIndex].a = 0;
+        lbl_3_data_93C[drawBufferIndex].b = 0;
         break;
     }
-    fn_800A7D4C(0, &lbl_3_data_93C[drawStadiumRelated]);
+    addDrawCallback(0, &lbl_3_data_93C[drawBufferIndex]);
     if (*(u8*)((u8*)&lbl_3_common_bss_35154 + 0x3E0) != 0) {
         drawSun();
     }
@@ -982,20 +982,20 @@ void fn_3_3904(s16 x, s16 y, int textIndex, const GXColor* foreground,
 }
 
 void fn_3_38E8(void (*func)(Mtx view, int flag, u32 pass)) {
-    lbl_3_data_A10[drawStadiumRelated] = func;
+    lbl_3_data_A10[drawBufferIndex] = func;
 }
 
 void fn_3_3818(void) {
-    int slot = !drawStadiumRelated;
+    int slot = !drawBufferIndex;
     if (lbl_3_data_A10[slot] != 0) {
         int mode = ((int (*)(void))returnScissorMode)() - 1;
         do {
             camera_803c639c_s* camera;
             setScissorAndProjection(mode);
             camera = returnFloatFromModeIndex(mode);
-            lbl_3_data_A10[!drawStadiumRelated](camera->view, 0, 0);
+            lbl_3_data_A10[!drawBufferIndex](camera->view, 0, 0);
         } while (mode-- != 0);
-        lbl_3_data_A10[!drawStadiumRelated] = 0;
+        lbl_3_data_A10[!drawBufferIndex] = 0;
     }
 }
 

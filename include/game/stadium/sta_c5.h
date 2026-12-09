@@ -209,7 +209,7 @@ typedef struct _DKJungleDustTuning {
     /*0x2C*/ f32 _2C;
 } DKJungleDustTuning; // size: 0x30
 
-// One entry of the drawStadiumRelated-indexed function table.
+// One entry of the drawBufferIndex-indexed function table.
 typedef struct _DKJungleDrawFuncEntry {
     /*0x00*/ u32 tag;
     /*0x04*/ void (*func)(void);
@@ -321,10 +321,10 @@ extern u8 lbl_803C5090[0x20];
 extern DKJungleKlaptrapData jungleKlaptrapData[6];
 extern DKJungleZoneCorner lbl_3_data_1B824[3][4];
 extern DKJungleBarrelLauncher barrelLauncherDataStruct[6];
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 void fn_8003A144(void);
 void fn_800BDA24(void* arg);
-void fn_800A7D4C(s32 arg0, void* arg1);
+void addDrawCallback(s32 arg0, void* arg1);
 
 void fn_3_EDFAC(void);
 int fn_3_EE0BC(u8 flags);
