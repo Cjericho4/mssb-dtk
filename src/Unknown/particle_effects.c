@@ -887,8 +887,8 @@ BOOL fn_80027968(u8* group) {
                 }
                 node[0x58] = (node[0x58] + 1) % 4;
                 if (node[0x57] != 0) {
-                    node[0x59] = (node[0x59] + 1) % 7;
                     cur = *(u8**)(node + 4);
+                    node[0x59] = (node[0x59] + 1) % 7;
                     while (*(u8**)(cur + 4) != node) {
                         memcpy(cur + 8 + node[0x59] * 12, *(u8**)(cur + 4) + 8 + node[0x59] * 12, 12);
                         cur = *(u8**)(cur + 4);
@@ -1054,10 +1054,10 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
         *(u8*)((u8*)g + 0x56) = c[0x38 / 4];
         spread = -spread;
         while (node != NULL) {
-            side.x = ((f32)rec->x.raw - (f32)(s32)ids->x.b.half) / (f32)ids->x.raw;
-            side.y = ((f32)rec->y.raw - (f32)(s32)ids->y.b.half) / (f32)ids->y.raw;
+            side.x = ((f32)rec->x.raw - (f32)(s32)((ids->x.raw >> 1) & 0x7FFF)) / (f32)ids->x.raw;
+            side.y = ((f32)rec->y.raw - (f32)(s32)((ids->y.raw >> 1) & 0x7FFF)) / (f32)ids->y.raw;
             if (((FireworkHeader*)ids)->b.hasZ) {
-                side.z = ((f32)rec->z.raw - (f32)(s32)ids->z.b.half) / (f32)ids->z.raw;
+                side.z = ((f32)rec->z.raw - (f32)(s32)((ids->z.raw >> 1) & 0x7FFF)) / (f32)ids->z.raw;
             } else {
                 side.z = 0.0f;
             }
@@ -1096,8 +1096,8 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
             *(u8**)(node + 4) = cur;
             node[0x58] = (node[0x58] + 1) % 4;
             if (node[0x57] != 0) {
-                node[0x59] = (node[0x59] + 1) % 7;
                 cur = *(u8**)(node + 4);
+                node[0x59] = (node[0x59] + 1) % 7;
                 while (*(u8**)(cur + 4) != node) {
                     memcpy(cur + 8 + node[0x59] * 12, *(u8**)(cur + 4) + 8 + node[0x59] * 12, 12);
                     cur = *(u8**)(cur + 4);

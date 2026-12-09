@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 57: unit 98.81% fuzzy (report); 39 of 69 matched. fn_80028628 100% (pool labels only); fn_80027968 94.5%; fn_80028F48 and spawnDaisyStarEffect marked exhausted.
 After check-in 56: unit 98.77% fuzzy (report); 38 of 69 functions marked matched (the report already counted the six rows closed here at 100). fn_8003403C (the corner-quad builder) is now called, and deferred-inlined, by fn_8002A85C, fn_8002E828 and fn_8002E3DC; fn_8002A85C also uses drawQuadVerts. fn_8002A85C 99.61, fn_8002E828 99.48, fn_8002E3DC 99.46.
 After check-in 55: unit 98.75% fuzzy (report). maybeTexOrSpriteRelated 98.18% (sort temp declared at function scope); fn_8002E828, fn_80031034 and maybeTexOrSpriteRelated marked exhausted.
 After check-in 54: unit 98.75% fuzzy (report); 38 of 69 functions at 100%. fn_8002F5F4 100% (pool labels only); fn_8002ECA0 and fn_8002E3DC marked exhausted.
@@ -53,10 +54,10 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | function | status | baseline % | now % | target size | our size |
 |---|---|---|---|---|---|
 | fn_8002FDB8 | matched | 10.7% | 100% | 1720 | 1720 |
-| fn_80028628 | pending | 14.5% | 99.5% | 2336 | 2336 |
-| spawnDaisyStarEffect | pending | 15.1% | 99.1% | 2528 | 2528 |
+| fn_80028628 | matched | 14.5% | 100% | 2336 | 2336 |
+| spawnDaisyStarEffect | exhausted | 15.1% | 99.2% | 2528 | 2528 |
 | fn_80031034 | exhausted | 16.8% | 98.3% | 1936 | 1936 |
-| fn_80027968 | pending | 22.0% | 94.2% | 3012 | 3052 |
+| fn_80027968 | pending | 22.0% | 94.5% | 3012 | 3052 |
 | fn_8002C56C | pending | 22.3% | 99.98% | 2148 | 2148 |
 | fn_8002F5F4 | matched | 21.0% | 100% | 1032 | 1032 |
 | fn_8002BC84 | matched | 23.9% | 100% | 1612 | 1612 |
@@ -91,7 +92,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80030D88 | exhausted | 62.4% | 98.8% | 684 | 684 |
 | fn_8002AC68 | pending | 65.2% | 99.6% | 940 | 940 |
 | fn_80030470 | exhausted | 62.7% | 98.6% | 688 | 688 |
-| fn_80028F48 | pending | 66.1% | 99.0% | 1556 | 1556 |
+| fn_80028F48 | exhausted | 66.1% | 99.0% | 1556 | 1556 |
 | fn_80032064 | matched | 64.6% | 100% | 544 | 544 |
 | fn_80033620 | matched | 67.3% | 100% | 372 | 372 |
 | fn_80032284 | matched | 66.9% | 100% | 616 | 616 |
@@ -969,6 +970,23 @@ fn_8002B400 (second visit)
 spawnPeachStarEffect (second visit)
   baseline: 98.71 objdiff (angLo and spread swap f19/f26; one scheduling difference in the cosine-table size block)
   [56] `f32 spread` declared first 98.57, after angLo 98.54, before sizeLo 98.54, last 98.68, after radius: same; spread computed before PSVECSubtract 93.67 -> exhausted.
+
+### Check-in 57: fn_80028F48, spawnDaisyStarEffect, fn_80028628 (second visits)
+
+fn_80028F48 (second visit)
+  baseline: 98.87 objdiff / 99.02 report (node r24 vs target r27, prevTex r27 vs target r24: pure swap)
+  [57] texture-change block as a call to fn_80033B58(base, idx, 0, 0), deferred-inlined: 98.23. The same call at every other texture site in the file is worse too: fn_8002E3DC 97.62, fn_8002E828 97.62, fn_8002F9FC 98.72, fn_8002A85C 99.42, fn_80031034 97.78, fn_8002ECA0 98.85, fn_8002D82C 99.21, fn_8002AC68 99.02 (maybeTexOrSpriteRelated and fn_800328E0 not tried: they spell the index differently). So the texture blocks are written out, not that call -> exhausted.
+
+spawnDaisyStarEffect (second visit)
+  baseline: 99.09 objdiff / 99.15 report (two groups of four float locals take each other's callee-saved registers, plus their spill slots)
+  The spread/angLo check from spawnPeachStarEffect does not carry over: this function has no spread local. Float declaration orders: fully reversed 78.59; c/d/pos group first 78.75; rad/c/d/pos first 78.27; a/b group last 98.84; turn group last 89.55 -> exhausted (very order-sensitive; the current order is the best seen).
+
+fn_80028628 (second visit)
+  baseline: 99.25 objdiff / 99.49 report (ids/rec register swap in the side.x/y/z block; one lwz scheduled differently)
+  [57] side.x/y/z half-size written `ids->x.raw >> 1` instead of the `b.half` bitfield -> 99.31 (registers fixed, but srawi instead of extrwi on x); `(ids->x.raw >> 1) & 0x7FFF` on all three -> 99.41 (KEPT; same value as the 15-bit MSB-first field). Bitfield on x only 99.37; negated-first 97.46; no (s32) cast 97.28; split division 96.07; (s32) on rec 98.30.
+  [57] `cur = *(u8**)(node + 4)` read before `node[0x59] = (node[0x59] + 1) % 7` (target loads it first; node+4 is not written by the byte store, so the behaviour is the same) -> 99.75 objdiff, only pool-label relocations left -> 100 report (matched).
+  readability pass: done. The half-size uses the raw word shift and mask because the bitfield member compiles differently on x; the FireworkWord union still documents the layout.
+  The same cur-first reorder in fn_80027968's copy of that tail: 93.84 -> 94.09 objdiff (kept).
 
 ## Open questions
 
