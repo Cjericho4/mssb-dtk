@@ -63,33 +63,23 @@ DebugMenuText lbl_2_data_2B78 = {
 
 GXColor lbl_2_data_2E3C = { 0, 0, 0, 0 };
 
-// .text:0x0001A1B4 size:0xF8 mapped:0x80659248
-void challengeFileSelect(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
+// .text:0x0001A420 size:0xA8 mapped:0x806594B4
+BOOL fn_2_1A420(void) {
+    BOOL found = FALSE;
 
-    switch (lbl_2_bss_1598) {
-    case FILE_SELECT_STEP_RESET:
-        settingValuesTo0();
-        item->state = 0;
-        GXSetCopyClear(lbl_2_data_2E3C, 0xFFFFFF);
-        lbl_2_bss_1598 = FILE_SELECT_STEP_FADE_IN;
-        break;
-    case FILE_SELECT_STEP_FADE_IN:
-        sndVolume(0x7F, 0xA, 0xFF);
-        lbl_2_bss_1598 = FILE_SELECT_STEP_DONE;
-        break;
-    case 2:
-        lbl_2_bss_1598 = FILE_SELECT_STEP_DONE;
-        break;
-    case FILE_SELECT_STEP_DONE:
-        changeScene(3, 6);
-        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            changeScreenVariables(5);
-        } else {
-            changeScreenVariables(0x10);
+    if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 3) {
+        fn_2_4AB1C();
+        if ((s8)WB(0x197843) == 0) {
+            if (lbl_2_bss_1A8248[0x441C] == 5) {
+                if (fn_2_46D00() != 0) {
+                    found = TRUE;
+                }
+            } else if (lbl_2_bss_1A8248[0x4426] & 0x20) {
+                found = TRUE;
+            }
         }
-        break;
     }
+    return found != 0;
 }
 
 // .text:0x0001A2AC size:0x174 mapped:0x80659340
@@ -131,21 +121,31 @@ void fn_2_1A2AC(void) {
     }
 }
 
-// .text:0x0001A420 size:0xA8 mapped:0x806594B4
-BOOL fn_2_1A420(void) {
-    BOOL found = FALSE;
+// .text:0x0001A1B4 size:0xF8 mapped:0x80659248
+void challengeFileSelect(void) {
+    DrawingSceneStruct *item = currentDrawingItem;
 
-    if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 3) {
-        fn_2_4AB1C();
-        if ((s8)WB(0x197843) == 0) {
-            if (lbl_2_bss_1A8248[0x441C] == 5) {
-                if (fn_2_46D00() != 0) {
-                    found = TRUE;
-                }
-            } else if (lbl_2_bss_1A8248[0x4426] & 0x20) {
-                found = TRUE;
-            }
+    switch (lbl_2_bss_1598) {
+    case FILE_SELECT_STEP_RESET:
+        settingValuesTo0();
+        item->state = 0;
+        GXSetCopyClear(lbl_2_data_2E3C, 0xFFFFFF);
+        lbl_2_bss_1598 = FILE_SELECT_STEP_FADE_IN;
+        break;
+    case FILE_SELECT_STEP_FADE_IN:
+        sndVolume(0x7F, 0xA, 0xFF);
+        lbl_2_bss_1598 = FILE_SELECT_STEP_DONE;
+        break;
+    case 2:
+        lbl_2_bss_1598 = FILE_SELECT_STEP_DONE;
+        break;
+    case FILE_SELECT_STEP_DONE:
+        changeScene(3, 6);
+        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+            changeScreenVariables(5);
+        } else {
+            changeScreenVariables(0x10);
         }
+        break;
     }
-    return found != 0;
 }

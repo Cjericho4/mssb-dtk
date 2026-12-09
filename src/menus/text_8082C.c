@@ -103,179 +103,68 @@ static inline BOOL resetChannelAnimation(MenuScene *scene, s32 channel, s32 offs
     return maybeCheckAndResetGrapicsElement(scene, handle, frame) != 0;
 }
 
-void fn_2_8082C(MenuScene *scene, s32 channel) {
-    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
-        s32 count = resetChannelAnimation(scene, channel, 0x89, 5);
-        if (count + (resetChannelAnimation(scene, channel, 0x8B, 10)) == 2) {
-            makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
-        }
-    }
-}
-
-#pragma dont_inline on
-void fn_2_808D8(MenuScene *scene, s32 channel) {
-    int *cursors = menuCursors;
-    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
-        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            fn_2_7630C(scene, (u8)channel);
-        } else {
-            E(u8, CHAR_ID) *choices = challengeCaptainCharIDArray + superstarUnlocked[0xF4] * 6;
-            E(s32, CHAR_ID) current = choices[cursors[4]];
-            E(s32, CHAR_ID) previous = choices[cursorPositions.cursor[0]];
-            u8 currentStar = Static_Stats_Tables.characterStats[current / 9][current % 9].stats.CaptainStarHitPitch;
-            u8 previousStar = Static_Stats_Tables.characterStats[previous / 9][previous % 9].stats.CaptainStarHitPitch;
-            SCENE_RECORD(scene, 0x82)->frame = lbl_2_data_2B3A4[currentStar] << 16;
-            load_Icon(scene, 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
-            load_Icon(scene, 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
-            SCENE_RECORD(scene, 0x7E)->frame = lbl_2_data_2B3A4[currentStar] << 16;
-            SCENE_RECORD(scene, 0x80)->frame = 0;
-            SCENE_RECORD(scene, 0x89)->frame = 0;
-            SCENE_RECORD(scene, 0x8B)->frame = 10 << 16;
-            SCENE_RECORD(scene, 0x78)->frame = 0;
-            SCENE_RECORD(scene, 0x7C)->frame = 0;
-            SCENE_RECORD(scene, 0x80)->playMode = UI_PLAY_FORWARD;
-            SCENE_RECORD(scene, 0x89)->playMode = UI_PLAY_FORWARD;
-            SCENE_RECORD(scene, 0x8B)->playMode = UI_PLAY_BACKWARD;
-            SCENE_RECORD(scene, 0x78)->playMode = UI_PLAY_FORWARD;
-            SCENE_RECORD(scene, 0x7C)->playMode = UI_PLAY_FORWARD;
-        }
-        gfx_cssCharStatBars_and_sthgElse(scene, channel);
-        makeCursorUnmovable(channel);
-        gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
-    }
-}
-
-#pragma dont_inline reset
-
-void fn_2_80B5C(MenuScene *scene, s32 channel) {
-    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
-        s32 count = resetChannelAnimation(scene, channel, 0x0, 0);
-        count += resetChannelAnimation(scene, channel, 2, 0);
-        count += resetChannelAnimation(scene, channel, 0x89, 10);
-        if (count == 3) {
-            makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
-        }
-    }
-}
-
-void fn_2_80C2C(MenuScene *scene, s32 channel) {
-    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
-        if (gameSetUpStep.preventCursorMovement[channel] != 0) {
-            makeCursorMovable(channel);
-            gameSetUpStep.currentCharacterSelectProcess[channel] = 2;
-        }
-        SCENE_RECORD(scene, channel)->frame = 20 << 16;
-        channelRecord(scene, channel, 2)->frame = 20 << 16;
-        SCENE_RECORD(scene, channel)->playMode = UI_PLAY_BACKWARD;
-        channelRecord(scene, channel, 2)->playMode = UI_PLAY_BACKWARD;
-        channelRecord(scene, channel, 4)->frame = 30 << 16;
-        channelRecord(scene, channel, 4)->playMode = UI_PLAY_BACKWARD;
-        channelRecord(scene, channel, 0x89)->playMode = UI_PLAY_FORWARD;
-        channelRecord(scene, channel, 0x80)->playMode = UI_PLAY_BACKWARD;
-        channelRecord(scene, channel, 0x78)->playMode = UI_PLAY_BACKWARD;
-        channelRecord(scene, channel, 0x7C)->playMode = UI_PLAY_BACKWARD;
-        channelRecord(scene, channel, 0x97)->playMode = UI_PLAY_BACKWARD;
-        channelRecord(scene, channel, 0xAC)->playMode = UI_PLAY_BACKWARD;
-        SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
-        makeCursorUnmovable(channel);
-        gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
-    }
-}
-
-void fn_2_80E0C(MenuScene *scene, s32 channel) {
-    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
-        s32 count = resetChannelAnimation(scene, channel, 0, 20);
-        s32 expected = 2;
-        count += resetChannelAnimation(scene, channel, 2, 20);
-        if (channel == 0 || capSelectState.captainLocked[0] != 0 || g_d_GameSettings.p2_CPU_match_code != P2_CPU_CODE_1_PLAYER_GAME) {
-            count += resetChannelAnimation(scene, channel, 0x85, 10);
-            count += resetChannelAnimation(scene, channel, 0x87, 10);
-            count += resetChannelAnimation(scene, channel, 0x89, 5);
-            expected = 6;
-            count += resetChannelAnimation(scene, channel, 0x8B, 10);
-        }
-        if (count == expected) {
-            makeCursorMovable(channel);
-            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
-        }
-    }
-}
-
-void maybeBackgroundImagesForCaptain(MenuScene *scene, s32 channel) {
-    u8 *steps = &gameSetUpStep.stepFlags[2][0];
-    if (isStepClear(steps[channel])) {
-        channelRecord(scene, channel, 0)->elementIndex = 0x47;
-        channelRecord(scene, channel, 2)->elementIndex = 0x47;
-        channelRecord(scene, channel, 4)->elementIndex = 0x50;
-        channelRecord(scene, channel, 0)->frame = 0;
-        channelRecord(scene, channel, 2)->frame = 0;
-        channelRecord(scene, channel, 0)->playMode = UI_PLAY_FORWARD;
-        channelRecord(scene, channel, 2)->playMode = UI_PLAY_FORWARD;
-        channelRecord(scene, channel, 4)->frame = 0;
-        channelRecord(scene, channel, 4)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 6)->playMode = UI_PLAY_FORWARD;
-        SCENE_RECORD(scene, 8)->playMode = UI_PLAY_FORWARD;
-        channelRecord(scene, channel, 0x12)->flags &= ~UI_FLAG_VISIBLE;
-        channelRecord(scene, channel, 0xC)->flags &= ~UI_FLAG_VISIBLE;
-        channelRecord(scene, channel, 0x99)->elementIndex = 0x79;
-        if (channel != 0 && capSelectState.captainLocked[0] == 0 && g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
-            channelRecord(scene, channel, 0x80)->flags &= ~UI_FLAG_VISIBLE;
-            channelRecord(scene, channel, 0x7A)->playMode = UI_PLAY_STOP;
-            channelRecord(scene, channel, 0x97)->flags &= ~UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x84)->flags |= UI_FLAG_VISIBLE;
-            SCENE_RECORD(scene, 0x84)->playMode = UI_PLAY_FORWARD;
-        } else {
-            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-                SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
-                SCENE_RECORD(scene, 0x98)->flags &= ~UI_FLAG_VISIBLE;
-                SCENE_RECORD(scene, 0xAD)->flags &= ~UI_FLAG_VISIBLE;
-            } else if (channel != 0 && g_MatchInfo.player2Ind2 != 0) {
-                channelRecord(scene, channel, 0)->elementIndex = 0x47;
-                channelRecord(scene, channel, 2)->elementIndex = 0x47;
-                channelRecord(scene, channel, 4)->elementIndex = 0x50;
-                channelRecord(scene, channel, 0)->frame = 20 << 16;
-                channelRecord(scene, channel, 2)->frame = 20 << 16;
-                channelRecord(scene, channel, 0)->playMode = UI_PLAY_FORWARD;
-                channelRecord(scene, channel, 2)->playMode = UI_PLAY_FORWARD;
-                channelRecord(scene, channel, 4)->playMode = UI_PLAY_FORWARD;
-                SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
-                channelRecord(scene, channel, 0x97)->flags |= UI_FLAG_VISIBLE;
-                channelRecord(scene, channel, 0x97)->frame = 0;
-                channelRecord(scene, channel, 0x97)->playMode = UI_PLAY_FORWARD;
-                channelRecord(scene, channel, 0x7A)->frame = Static_Stats_Tables.playerNumberByPort[1] << 16;
-                SCENE_RECORD(scene, 0x19)->frame = Static_Stats_Tables.playerNumberByPort[1] << 16;
-                channelRecord(scene, channel, 0x1A)->flags |= UI_FLAG_VISIBLE;
-                channelRecord(scene, channel, 0x1A)->playMode = UI_PLAY_FORWARD;
-                if (gameSetUpStep.currentCharacterSelectProcess[0] == 4 && gameSetUpStep.stepFlags[2][0] == SET_UP_STEP_PLAYING) {
-                    makeCursorMovable(0);
-                    gameSetUpStep.stepFlags[2][0] = SET_UP_STEP_DONE;
-                }
+void relatedToTeamSelection3(void) {
+    MenuScene *scene = (MenuScene *)currentDrawingItem;
+    s32 channel;
+    s32 i;
+    STATS_SCENE = scene;
+    addGraphicsElementToScene((DrawingSceneStruct *)scene, lbl_2_data_2B59C);
+    for (channel = 0; channel < 2; channel++) {
+        if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && channel != 0) {
+            s8 port;
+            if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
+                port = 1;
+                if (Static_Stats_Tables.playerNumberByPort[0] != 0) port = 0;
             }
-            fn_2_7630C(scene, (u8)channel);
-            SCENE_RECORD(scene, channel + 0x80)->flags |= UI_FLAG_VISIBLE;
-            channelRecord(scene, channel, 0x80)->frame = 0;
-            channelRecord(scene, channel, 0x80)->playMode = UI_PLAY_FORWARD;
-            channelRecord(scene, channel, 0x85)->frame = 0;
-            channelRecord(scene, channel, 0x87)->frame = 0;
-            channelRecord(scene, channel, 0x85)->playMode = UI_PLAY_FORWARD;
-            channelRecord(scene, channel, 0x87)->playMode = UI_PLAY_FORWARD;
-            channelRecord(scene, channel, 0x89)->frame = 0;
-            channelRecord(scene, channel, 0x8B)->frame = 5 << 16;
-            channelRecord(scene, channel, 0x89)->playMode = UI_PLAY_FORWARD;
-            channelRecord(scene, channel, 0x8B)->playMode = UI_PLAY_FORWARD;
-            channelRecord(scene, channel, 0x78)->frame = 0;
-            channelRecord(scene, channel, 0x78)->playMode = UI_PLAY_FORWARD;
-            channelRecord(scene, channel, 0x7C)->frame = 0;
-            channelRecord(scene, channel, 0x7C)->playMode = UI_PLAY_FORWARD;
-            gfx_cssCharStatBars_and_sthgElse(scene, channel);
+            channelRecord(scene, channel, 0x7A)->frame = port << 16;
+            channelRecord(scene, channel, 0x18)->frame = (port + 4) << 16;
+        } else {
+            s32 frame;
+            BOOL cpu = FALSE;
+            channelRecord(scene, channel, 0x7A)->frame = Static_Stats_Tables.playerNumberByPort[channel] << 16;
+            if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && channel != 0) cpu = TRUE;
+            if (cpu) {
+                s32 port = Static_Stats_Tables.playerNumberByPort[channel];
+                if (port == -1) frame = (channel != 0) + 4;
+                else frame = port + 4;
+            } else {
+                frame = Static_Stats_Tables.playerNumberByPort[channel];
+            }
+            channelRecord(scene, channel, 0x18)->frame = frame << 16;
         }
-        channelRecord(scene, channel, 0xAC)->flags &= ~UI_FLAG_VISIBLE;
-        makeCursorUnmovable(channel);
-        steps[channel] = SET_UP_STEP_PLAYING;
+        channelRecord(scene, channel, 0x1A)->flags &= ~UI_FLAG_VISIBLE;
+        channelRecord(scene, channel, 0xB2)->flags &= ~UI_FLAG_VISIBLE;
     }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+        E(s32, CHAR_ID) captain;
+        u8 star;
+        SCENE_RECORD(scene, 0x98)->flags &= ~UI_FLAG_VISIBLE;
+        captain = (s16)g_Challenge.captainCharID;
+        star = Static_Stats_Tables.characterStats[captain / 9][captain % 9].stats.CaptainStarHitPitch;
+        load_Icon(scene, 0x89, 1, 3, lbl_2_data_2B3A4[star]);
+        load_Icon(scene, 0x8B, 1, 3, lbl_2_data_2B3A4[star]);
+        captain = (s8)g_Challenge.opponentCaptainCharID;
+        star = Static_Stats_Tables.characterStats[captain / 9][captain % 9].stats.CaptainStarHitPitch;
+        load_Icon(scene, 0x8A, 1, 3, lbl_2_data_2B3A4[star]);
+        load_Icon(scene, 0x8C, 1, 3, lbl_2_data_2B3A4[star]);
+    }
+    for (i = 0; i < 10; i++) {
+        channelRecord(scene, i, 0x6E)->frame = 0;
+        channelRecord(scene, i, 0x6E)->playMode = UI_PLAY_STOP;
+    }
+    SCENE_RECORD(scene, 0x1C)->flags &= ~UI_FLAG_VISIBLE;
+    SCENE_RECORD(scene, 0x1D)->flags &= ~UI_FLAG_VISIBLE;
+    SCENE_RECORD(scene, 0x1E)->flags &= ~UI_FLAG_VISIBLE;
+    SCENE_RECORD(scene, 0x1F)->flags &= ~UI_FLAG_VISIBLE;
+    SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
+    SCENE_RECORD(scene, 0xAE)->flags &= ~UI_FLAG_VISIBLE;
+    SCENE_RECORD(scene, 0xAF)->flags &= ~UI_FLAG_VISIBLE;
+    STATS_U8(0x48B2) = FALSE;
+    STATS_U8(0x48B1) = FALSE;
+    *(s16 *)((u8 *)&Static_Stats_Tables + 0x4760) = 0;
+    currentDrawingItem->func = cssActions;
 }
+
 void cssActions(void) {
     MenuScene *scene = STATS_SCENE;
     s32 channel;
@@ -513,64 +402,176 @@ void cssActions(void) {
         removeCurrentDrawingItem();
     }
 }
-void relatedToTeamSelection3(void) {
-    MenuScene *scene = (MenuScene *)currentDrawingItem;
-    s32 channel;
-    s32 i;
-    STATS_SCENE = scene;
-    addGraphicsElementToScene((DrawingSceneStruct *)scene, lbl_2_data_2B59C);
-    for (channel = 0; channel < 2; channel++) {
-        if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && channel != 0) {
-            s8 port;
-            if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
-                port = 1;
-                if (Static_Stats_Tables.playerNumberByPort[0] != 0) port = 0;
-            }
-            channelRecord(scene, channel, 0x7A)->frame = port << 16;
-            channelRecord(scene, channel, 0x18)->frame = (port + 4) << 16;
+
+void maybeBackgroundImagesForCaptain(MenuScene *scene, s32 channel) {
+    u8 *steps = &gameSetUpStep.stepFlags[2][0];
+    if (isStepClear(steps[channel])) {
+        channelRecord(scene, channel, 0)->elementIndex = 0x47;
+        channelRecord(scene, channel, 2)->elementIndex = 0x47;
+        channelRecord(scene, channel, 4)->elementIndex = 0x50;
+        channelRecord(scene, channel, 0)->frame = 0;
+        channelRecord(scene, channel, 2)->frame = 0;
+        channelRecord(scene, channel, 0)->playMode = UI_PLAY_FORWARD;
+        channelRecord(scene, channel, 2)->playMode = UI_PLAY_FORWARD;
+        channelRecord(scene, channel, 4)->frame = 0;
+        channelRecord(scene, channel, 4)->playMode = UI_PLAY_FORWARD;
+        SCENE_RECORD(scene, 6)->playMode = UI_PLAY_FORWARD;
+        SCENE_RECORD(scene, 8)->playMode = UI_PLAY_FORWARD;
+        channelRecord(scene, channel, 0x12)->flags &= ~UI_FLAG_VISIBLE;
+        channelRecord(scene, channel, 0xC)->flags &= ~UI_FLAG_VISIBLE;
+        channelRecord(scene, channel, 0x99)->elementIndex = 0x79;
+        if (channel != 0 && capSelectState.captainLocked[0] == 0 && g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
+            channelRecord(scene, channel, 0x80)->flags &= ~UI_FLAG_VISIBLE;
+            channelRecord(scene, channel, 0x7A)->playMode = UI_PLAY_STOP;
+            channelRecord(scene, channel, 0x97)->flags &= ~UI_FLAG_VISIBLE;
+            SCENE_RECORD(scene, 0x84)->flags |= UI_FLAG_VISIBLE;
+            SCENE_RECORD(scene, 0x84)->playMode = UI_PLAY_FORWARD;
         } else {
-            s32 frame;
-            BOOL cpu = FALSE;
-            channelRecord(scene, channel, 0x7A)->frame = Static_Stats_Tables.playerNumberByPort[channel] << 16;
-            if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && channel != 0) cpu = TRUE;
-            if (cpu) {
-                s32 port = Static_Stats_Tables.playerNumberByPort[channel];
-                if (port == -1) frame = (channel != 0) + 4;
-                else frame = port + 4;
-            } else {
-                frame = Static_Stats_Tables.playerNumberByPort[channel];
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+                SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
+                SCENE_RECORD(scene, 0x98)->flags &= ~UI_FLAG_VISIBLE;
+                SCENE_RECORD(scene, 0xAD)->flags &= ~UI_FLAG_VISIBLE;
+            } else if (channel != 0 && g_MatchInfo.player2Ind2 != 0) {
+                channelRecord(scene, channel, 0)->elementIndex = 0x47;
+                channelRecord(scene, channel, 2)->elementIndex = 0x47;
+                channelRecord(scene, channel, 4)->elementIndex = 0x50;
+                channelRecord(scene, channel, 0)->frame = 20 << 16;
+                channelRecord(scene, channel, 2)->frame = 20 << 16;
+                channelRecord(scene, channel, 0)->playMode = UI_PLAY_FORWARD;
+                channelRecord(scene, channel, 2)->playMode = UI_PLAY_FORWARD;
+                channelRecord(scene, channel, 4)->playMode = UI_PLAY_FORWARD;
+                SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
+                channelRecord(scene, channel, 0x97)->flags |= UI_FLAG_VISIBLE;
+                channelRecord(scene, channel, 0x97)->frame = 0;
+                channelRecord(scene, channel, 0x97)->playMode = UI_PLAY_FORWARD;
+                channelRecord(scene, channel, 0x7A)->frame = Static_Stats_Tables.playerNumberByPort[1] << 16;
+                SCENE_RECORD(scene, 0x19)->frame = Static_Stats_Tables.playerNumberByPort[1] << 16;
+                channelRecord(scene, channel, 0x1A)->flags |= UI_FLAG_VISIBLE;
+                channelRecord(scene, channel, 0x1A)->playMode = UI_PLAY_FORWARD;
+                if (gameSetUpStep.currentCharacterSelectProcess[0] == 4 && gameSetUpStep.stepFlags[2][0] == SET_UP_STEP_PLAYING) {
+                    makeCursorMovable(0);
+                    gameSetUpStep.stepFlags[2][0] = SET_UP_STEP_DONE;
+                }
             }
-            channelRecord(scene, channel, 0x18)->frame = frame << 16;
+            fn_2_7630C(scene, (u8)channel);
+            SCENE_RECORD(scene, channel + 0x80)->flags |= UI_FLAG_VISIBLE;
+            channelRecord(scene, channel, 0x80)->frame = 0;
+            channelRecord(scene, channel, 0x80)->playMode = UI_PLAY_FORWARD;
+            channelRecord(scene, channel, 0x85)->frame = 0;
+            channelRecord(scene, channel, 0x87)->frame = 0;
+            channelRecord(scene, channel, 0x85)->playMode = UI_PLAY_FORWARD;
+            channelRecord(scene, channel, 0x87)->playMode = UI_PLAY_FORWARD;
+            channelRecord(scene, channel, 0x89)->frame = 0;
+            channelRecord(scene, channel, 0x8B)->frame = 5 << 16;
+            channelRecord(scene, channel, 0x89)->playMode = UI_PLAY_FORWARD;
+            channelRecord(scene, channel, 0x8B)->playMode = UI_PLAY_FORWARD;
+            channelRecord(scene, channel, 0x78)->frame = 0;
+            channelRecord(scene, channel, 0x78)->playMode = UI_PLAY_FORWARD;
+            channelRecord(scene, channel, 0x7C)->frame = 0;
+            channelRecord(scene, channel, 0x7C)->playMode = UI_PLAY_FORWARD;
+            gfx_cssCharStatBars_and_sthgElse(scene, channel);
         }
-        channelRecord(scene, channel, 0x1A)->flags &= ~UI_FLAG_VISIBLE;
-        channelRecord(scene, channel, 0xB2)->flags &= ~UI_FLAG_VISIBLE;
+        channelRecord(scene, channel, 0xAC)->flags &= ~UI_FLAG_VISIBLE;
+        makeCursorUnmovable(channel);
+        steps[channel] = SET_UP_STEP_PLAYING;
     }
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        E(s32, CHAR_ID) captain;
-        u8 star;
-        SCENE_RECORD(scene, 0x98)->flags &= ~UI_FLAG_VISIBLE;
-        captain = (s16)g_Challenge.captainCharID;
-        star = Static_Stats_Tables.characterStats[captain / 9][captain % 9].stats.CaptainStarHitPitch;
-        load_Icon(scene, 0x89, 1, 3, lbl_2_data_2B3A4[star]);
-        load_Icon(scene, 0x8B, 1, 3, lbl_2_data_2B3A4[star]);
-        captain = (s8)g_Challenge.opponentCaptainCharID;
-        star = Static_Stats_Tables.characterStats[captain / 9][captain % 9].stats.CaptainStarHitPitch;
-        load_Icon(scene, 0x8A, 1, 3, lbl_2_data_2B3A4[star]);
-        load_Icon(scene, 0x8C, 1, 3, lbl_2_data_2B3A4[star]);
+}
+
+void fn_2_80E0C(MenuScene *scene, s32 channel) {
+    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+        s32 count = resetChannelAnimation(scene, channel, 0, 20);
+        s32 expected = 2;
+        count += resetChannelAnimation(scene, channel, 2, 20);
+        if (channel == 0 || capSelectState.captainLocked[0] != 0 || g_d_GameSettings.p2_CPU_match_code != P2_CPU_CODE_1_PLAYER_GAME) {
+            count += resetChannelAnimation(scene, channel, 0x85, 10);
+            count += resetChannelAnimation(scene, channel, 0x87, 10);
+            count += resetChannelAnimation(scene, channel, 0x89, 5);
+            expected = 6;
+            count += resetChannelAnimation(scene, channel, 0x8B, 10);
+        }
+        if (count == expected) {
+            makeCursorMovable(channel);
+            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+        }
     }
-    for (i = 0; i < 10; i++) {
-        channelRecord(scene, i, 0x6E)->frame = 0;
-        channelRecord(scene, i, 0x6E)->playMode = UI_PLAY_STOP;
+}
+
+void fn_2_80C2C(MenuScene *scene, s32 channel) {
+    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
+        if (gameSetUpStep.preventCursorMovement[channel] != 0) {
+            makeCursorMovable(channel);
+            gameSetUpStep.currentCharacterSelectProcess[channel] = 2;
+        }
+        SCENE_RECORD(scene, channel)->frame = 20 << 16;
+        channelRecord(scene, channel, 2)->frame = 20 << 16;
+        SCENE_RECORD(scene, channel)->playMode = UI_PLAY_BACKWARD;
+        channelRecord(scene, channel, 2)->playMode = UI_PLAY_BACKWARD;
+        channelRecord(scene, channel, 4)->frame = 30 << 16;
+        channelRecord(scene, channel, 4)->playMode = UI_PLAY_BACKWARD;
+        channelRecord(scene, channel, 0x89)->playMode = UI_PLAY_FORWARD;
+        channelRecord(scene, channel, 0x80)->playMode = UI_PLAY_BACKWARD;
+        channelRecord(scene, channel, 0x78)->playMode = UI_PLAY_BACKWARD;
+        channelRecord(scene, channel, 0x7C)->playMode = UI_PLAY_BACKWARD;
+        channelRecord(scene, channel, 0x97)->playMode = UI_PLAY_BACKWARD;
+        channelRecord(scene, channel, 0xAC)->playMode = UI_PLAY_BACKWARD;
+        SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
+        makeCursorUnmovable(channel);
+        gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
     }
-    SCENE_RECORD(scene, 0x1C)->flags &= ~UI_FLAG_VISIBLE;
-    SCENE_RECORD(scene, 0x1D)->flags &= ~UI_FLAG_VISIBLE;
-    SCENE_RECORD(scene, 0x1E)->flags &= ~UI_FLAG_VISIBLE;
-    SCENE_RECORD(scene, 0x1F)->flags &= ~UI_FLAG_VISIBLE;
-    SCENE_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;
-    SCENE_RECORD(scene, 0xAE)->flags &= ~UI_FLAG_VISIBLE;
-    SCENE_RECORD(scene, 0xAF)->flags &= ~UI_FLAG_VISIBLE;
-    STATS_U8(0x48B2) = FALSE;
-    STATS_U8(0x48B1) = FALSE;
-    *(s16 *)((u8 *)&Static_Stats_Tables + 0x4760) = 0;
-    currentDrawingItem->func = cssActions;
+}
+
+void fn_2_80B5C(MenuScene *scene, s32 channel) {
+    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+        s32 count = resetChannelAnimation(scene, channel, 0x0, 0);
+        count += resetChannelAnimation(scene, channel, 2, 0);
+        count += resetChannelAnimation(scene, channel, 0x89, 10);
+        if (count == 3) {
+            makeCursorMovable(channel);
+            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+        }
+    }
+}
+
+#pragma dont_inline on
+void fn_2_808D8(MenuScene *scene, s32 channel) {
+    int *cursors = menuCursors;
+    if (isStepClear(gameSetUpStep.stepFlags[2][channel])) {
+        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+            fn_2_7630C(scene, (u8)channel);
+        } else {
+            E(u8, CHAR_ID) *choices = challengeCaptainCharIDArray + superstarUnlocked[0xF4] * 6;
+            E(s32, CHAR_ID) current = choices[cursors[4]];
+            E(s32, CHAR_ID) previous = choices[cursorPositions.cursor[0]];
+            u8 currentStar = Static_Stats_Tables.characterStats[current / 9][current % 9].stats.CaptainStarHitPitch;
+            u8 previousStar = Static_Stats_Tables.characterStats[previous / 9][previous % 9].stats.CaptainStarHitPitch;
+            SCENE_RECORD(scene, 0x82)->frame = lbl_2_data_2B3A4[currentStar] << 16;
+            load_Icon(scene, 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
+            load_Icon(scene, 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
+            SCENE_RECORD(scene, 0x7E)->frame = lbl_2_data_2B3A4[currentStar] << 16;
+            SCENE_RECORD(scene, 0x80)->frame = 0;
+            SCENE_RECORD(scene, 0x89)->frame = 0;
+            SCENE_RECORD(scene, 0x8B)->frame = 10 << 16;
+            SCENE_RECORD(scene, 0x78)->frame = 0;
+            SCENE_RECORD(scene, 0x7C)->frame = 0;
+            SCENE_RECORD(scene, 0x80)->playMode = UI_PLAY_FORWARD;
+            SCENE_RECORD(scene, 0x89)->playMode = UI_PLAY_FORWARD;
+            SCENE_RECORD(scene, 0x8B)->playMode = UI_PLAY_BACKWARD;
+            SCENE_RECORD(scene, 0x78)->playMode = UI_PLAY_FORWARD;
+            SCENE_RECORD(scene, 0x7C)->playMode = UI_PLAY_FORWARD;
+        }
+        gfx_cssCharStatBars_and_sthgElse(scene, channel);
+        makeCursorUnmovable(channel);
+        gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_PLAYING;
+    }
+}
+#pragma dont_inline reset
+
+void fn_2_8082C(MenuScene *scene, s32 channel) {
+    if (isStepActive(gameSetUpStep.stepFlags[2][channel])) {
+        s32 count = resetChannelAnimation(scene, channel, 0x89, 5);
+        if (count + (resetChannelAnimation(scene, channel, 0x8B, 10)) == 2) {
+            makeCursorMovable(channel);
+            gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;
+        }
+    }
 }

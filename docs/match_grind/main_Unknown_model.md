@@ -945,7 +945,7 @@ Left alone: every function over ~150 bytes that was unowned, and all existing dr
       double, LoadModel's double, 0.5f, the dolsqrtf2 constants, ...). Matching it means writing the constants as literals and
       putting the functions in address order (the file is not; several #define views and auto-inline order depend on the
       current order).
-    - .rodata: the target defines identityMtx and lbl_800E6630 (two identity matrices) here, ahead of LoadModel's strings;
+    - .rodata: the target defines yScale15Over14Mtx and yScale14Over15Mtx (formerly identityMtx and lbl_800E6630) (two y-scale matrices) here, ahead of LoadModel's strings;
       we declare them extern.
     - .data: the target defines lbl_800EE9CC (140 bytes), lbl_800EEA58, lbl_800EEAAC and lbl_800EEB18 here (we declare them
       extern), and its jump tables are in function-address order.
@@ -1340,9 +1340,9 @@ Sections (report): .data 23.05 -> 45.09, .rodata 52.48 -> 100, .sdata 29.09 -> 1
   lbl_800EEAAC s16[0x36], lbl_800EEB18 s16[0x36] (-1 = no file), defined after lbl_800EE9B0. The rest of .data is
   the jump tables, which follow function definition order; matching them needs the address-order reorder that is
   parked, so left.
-- .rodata: identityMtx and lbl_800E6630 are defined at the top of the file, ahead of LoadModel's strings. Note the
-  values: they are scale matrices (y = 1.0714285 = 15/14 and 0.93333334 = 14/15), not identities; the name
-  identityMtx is wrong but was left (no renames this round). Defined `const` they move to .rodata but
+- .rodata: yScale15Over14Mtx and yScale14Over15Mtx (formerly identityMtx and lbl_800E6630) are defined at the top of the file, ahead of LoadModel's strings. Note the
+  values: they are scale matrices (y = 1.0714285 = 15/14 and 0.93333334 = 14/15), not identities; the old name
+  identityMtx was wrong; renamed 2026-12-09. Defined `const` they move to .rodata but
   fn_80011640 / 800116DC / 800117CC / 800118AC drop 100 -> 85-88 (const lets MWCC hoist the copy loads), so they are
   plain `Mtx` placed with `__declspec(section ".rodata")`.
 - .sdata: lbl_803CB790 = CharacterFiles, lbl_803CB794 = HandPoseEventSetFiles, lbl_803CB7A8 = CharacterHandFiles

@@ -97,86 +97,67 @@ static inline BOOL optionsDiffer(void) {
     return changed;
 }
 
-// .text:0x000194BC size:0x2C mapped:0x80658550
-void fn_2_194BC(ActorObjectEntry *entry) {
-    if (entry->drawArgs[0] != 0) {
-        setLITLightPtr((void *)entry->drawArgs[0]);
-    }
-}
-
-// .text:0x000194E8 size:0x38 mapped:0x8065857C
-void fn_2_194E8(void) {
-    fn_80021204();
-    inningSetting._pad_23[2] = lbl_80366158[0x1F];
-}
-
-// .text:0x00019520 size:0x34 mapped:0x806585B4
-void fn_2_19520(void) {
-    OPTIONS.music = audioFileDescriptors.enableMusic;
-    OPTIONS.rumble = lbl_80366158[0x1F];
-    OPTIONS.soundMode = audioFileDescriptors.soundMode;
-}
-
-// .text:0x00019554 size:0x84 mapped:0x806585E8
-BOOL fn_2_19554(void) {
-    s8 changed = FALSE;
-
-    if (audioFileDescriptors.enableMusic != fn_8003AE70(0) || audioFileDescriptors._397 != fn_8003AE70(1) ||
-        lbl_80366158[0x1F] != fn_8003AE70(2)) {
-        changed = TRUE;
-    }
-    return changed;
-}
-
-// .text:0x000195D8 size:0x4 mapped:0x8065866C
-void fn_2_195D8(void) {
-}
-
-// .text:0x000195DC size:0x19C mapped:0x80658670
-void fn_2_195DC(void) {
-    switch (OPTIONS.cursor) {
-    case OPTIONS_ITEM_MUSIC:
-        if (OPTIONS.music != 0 && audioFileDescriptors.enableMusic == 0) {
-            initializeUnknown();
-            insertGraphicDrawingFunction(startMenuMusic, 0x1000);
-        } else if (OPTIONS.music == 0 && audioFileDescriptors.enableMusic != 0) {
-            fn_80062A74();
+// .text:0x00019D04 size:0x228 mapped:0x80658D98
+void optionsScreen(void) {
+    switch (OPTIONS.screen) {
+    case OPTIONS_SCREEN_ENTER:
+        if (lbl_8037169C[0x13] == 0) {
+            break;
         }
-        audioFileDescriptors.enableMusic = OPTIONS.music;
-        OPTIONS.musicWasOn = OPTIONS.music;
+        OPTIONS.screen = OPTIONS_SCREEN_SETUP;
+    case OPTIONS_SCREEN_SETUP:
+        changeScene(1, 6);
+        menuCursors[2] = 0;
+        menuCursors[3] = 0;
+        fn_2_96D20();
+        updateCharacterSelectProcessCode(0, 0x59);
+        OPTIONS.prevCursor = 0;
+        OPTIONS.cursor = 0;
+        OPTIONS.editing = FALSE;
+        fn_2_19778();
+        OPTIONS.musicWasOn = OPTIONS.music != 0;
+        OPTIONS.screen = OPTIONS_SCREEN_WAIT_SETUP;
         break;
-    case OPTIONS_ITEM_SOUND_MODE:
-        if (OPTIONS.soundMode != audioFileDescriptors.soundMode) {
-            fn_80062A74();
-            if (OPTIONS.soundMode == 1) {
-                audioFileDescriptors.soundMode = 1;
-            } else if (OPTIONS.soundMode == 0) {
-                audioFileDescriptors.soundMode = 0;
-            } else {
-                audioFileDescriptors.soundMode = 2;
+    case OPTIONS_SCREEN_WAIT_SETUP:
+        if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
+            OPTIONS.screen = OPTIONS_SCREEN_INPUT;
+        }
+        break;
+    case OPTIONS_SCREEN_INPUT:
+        fn_2_197AC(Static_Stats_Tables.playerNumberByPort[0]);
+        break;
+    case OPTIONS_SCREEN_SAVE:
+        fn_2_194E8();
+        fn_8003BF54(0, 0, 0, 0, 1, 4, 1, 0, 4);
+        currentDrawingItem->state = 0;
+        OPTIONS.screen = OPTIONS_SCREEN_SAVE_WAIT;
+        break;
+    case OPTIONS_SCREEN_SAVE_WAIT: {
+        s16 result = currentDrawingItem->state;
+
+        if (result != 0) {
+            switch (result) {
+            case 1:
+            case 0xB:
+                updateCharacterSelectProcessCode(0, 0x5A);
+                OPTIONS.screen = OPTIONS_SCREEN_EXIT;
+                break;
+            default:
+                OPTIONS.screen = OPTIONS_SCREEN_SAVE;
+                break;
             }
-            fn_80021228(audioFileDescriptors.soundMode);
-            insertGraphicDrawingFunction(startMenuMusic, 0x1000);
-            audioFileDescriptors.soundMode = OPTIONS.soundMode;
-        }
-        break;
-    case OPTIONS_ITEM_RUMBLE:
-        if (OPTIONS.rumble != 0) {
-            lbl_80366158[0x1F] = 1;
-            fn_800A97EC(0, 0x32, 1);
-        } else {
-            lbl_80366158[0x1F] = 0;
         }
         break;
     }
-    OPTIONS.editing = FALSE;
-}
-
-// .text:0x00019778 size:0x34 mapped:0x8065880C
-void fn_2_19778(void) {
-    OPTIONS.music = audioFileDescriptors.enableMusic;
-    OPTIONS.rumble = lbl_80366158[0x1F];
-    OPTIONS.soundMode = audioFileDescriptors.soundMode;
+    case OPTIONS_SCREEN_EXIT:
+        if (gameSetUpStep.preventCursorMovement[0] == 0) {
+            OPTIONS.exitRequested = TRUE;
+            OPTIONS.screen = OPTIONS_SCREEN_ENTER;
+            menuNumber[0x26] = 1;
+            changeScreenVariables(5);
+        }
+        break;
+    }
 }
 
 // .text:0x000197AC size:0x558 mapped:0x80658840
@@ -317,65 +298,84 @@ void fn_2_197AC(u8 port) {
     }
 }
 
-// .text:0x00019D04 size:0x228 mapped:0x80658D98
-void optionsScreen(void) {
-    switch (OPTIONS.screen) {
-    case OPTIONS_SCREEN_ENTER:
-        if (lbl_8037169C[0x13] == 0) {
-            break;
-        }
-        OPTIONS.screen = OPTIONS_SCREEN_SETUP;
-    case OPTIONS_SCREEN_SETUP:
-        changeScene(1, 6);
-        menuCursors[2] = 0;
-        menuCursors[3] = 0;
-        fn_2_96D20();
-        updateCharacterSelectProcessCode(0, 0x59);
-        OPTIONS.prevCursor = 0;
-        OPTIONS.cursor = 0;
-        OPTIONS.editing = FALSE;
-        fn_2_19778();
-        OPTIONS.musicWasOn = OPTIONS.music != 0;
-        OPTIONS.screen = OPTIONS_SCREEN_WAIT_SETUP;
-        break;
-    case OPTIONS_SCREEN_WAIT_SETUP:
-        if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
-            OPTIONS.screen = OPTIONS_SCREEN_INPUT;
-        }
-        break;
-    case OPTIONS_SCREEN_INPUT:
-        fn_2_197AC(Static_Stats_Tables.playerNumberByPort[0]);
-        break;
-    case OPTIONS_SCREEN_SAVE:
-        fn_2_194E8();
-        fn_8003BF54(0, 0, 0, 0, 1, 4, 1, 0, 4);
-        currentDrawingItem->state = 0;
-        OPTIONS.screen = OPTIONS_SCREEN_SAVE_WAIT;
-        break;
-    case OPTIONS_SCREEN_SAVE_WAIT: {
-        s16 result = currentDrawingItem->state;
+// .text:0x00019778 size:0x34 mapped:0x8065880C
+void fn_2_19778(void) {
+    OPTIONS.music = audioFileDescriptors.enableMusic;
+    OPTIONS.rumble = lbl_80366158[0x1F];
+    OPTIONS.soundMode = audioFileDescriptors.soundMode;
+}
 
-        if (result != 0) {
-            switch (result) {
-            case 1:
-            case 0xB:
-                updateCharacterSelectProcessCode(0, 0x5A);
-                OPTIONS.screen = OPTIONS_SCREEN_EXIT;
-                break;
-            default:
-                OPTIONS.screen = OPTIONS_SCREEN_SAVE;
-                break;
+// .text:0x000195DC size:0x19C mapped:0x80658670
+void fn_2_195DC(void) {
+    switch (OPTIONS.cursor) {
+    case OPTIONS_ITEM_MUSIC:
+        if (OPTIONS.music != 0 && audioFileDescriptors.enableMusic == 0) {
+            initializeUnknown();
+            insertGraphicDrawingFunction(startMenuMusic, 0x1000);
+        } else if (OPTIONS.music == 0 && audioFileDescriptors.enableMusic != 0) {
+            fn_80062A74();
+        }
+        audioFileDescriptors.enableMusic = OPTIONS.music;
+        OPTIONS.musicWasOn = OPTIONS.music;
+        break;
+    case OPTIONS_ITEM_SOUND_MODE:
+        if (OPTIONS.soundMode != audioFileDescriptors.soundMode) {
+            fn_80062A74();
+            if (OPTIONS.soundMode == 1) {
+                audioFileDescriptors.soundMode = 1;
+            } else if (OPTIONS.soundMode == 0) {
+                audioFileDescriptors.soundMode = 0;
+            } else {
+                audioFileDescriptors.soundMode = 2;
             }
+            fn_80021228(audioFileDescriptors.soundMode);
+            insertGraphicDrawingFunction(startMenuMusic, 0x1000);
+            audioFileDescriptors.soundMode = OPTIONS.soundMode;
+        }
+        break;
+    case OPTIONS_ITEM_RUMBLE:
+        if (OPTIONS.rumble != 0) {
+            lbl_80366158[0x1F] = 1;
+            fn_800A97EC(0, 0x32, 1);
+        } else {
+            lbl_80366158[0x1F] = 0;
         }
         break;
     }
-    case OPTIONS_SCREEN_EXIT:
-        if (gameSetUpStep.preventCursorMovement[0] == 0) {
-            OPTIONS.exitRequested = TRUE;
-            OPTIONS.screen = OPTIONS_SCREEN_ENTER;
-            menuNumber[0x26] = 1;
-            changeScreenVariables(5);
-        }
-        break;
+    OPTIONS.editing = FALSE;
+}
+
+// .text:0x000195D8 size:0x4 mapped:0x8065866C
+void fn_2_195D8(void) {
+}
+
+// .text:0x00019554 size:0x84 mapped:0x806585E8
+BOOL fn_2_19554(void) {
+    s8 changed = FALSE;
+
+    if (audioFileDescriptors.enableMusic != fn_8003AE70(0) || audioFileDescriptors._397 != fn_8003AE70(1) ||
+        lbl_80366158[0x1F] != fn_8003AE70(2)) {
+        changed = TRUE;
+    }
+    return changed;
+}
+
+// .text:0x00019520 size:0x34 mapped:0x806585B4
+void fn_2_19520(void) {
+    OPTIONS.music = audioFileDescriptors.enableMusic;
+    OPTIONS.rumble = lbl_80366158[0x1F];
+    OPTIONS.soundMode = audioFileDescriptors.soundMode;
+}
+
+// .text:0x000194E8 size:0x38 mapped:0x8065857C
+void fn_2_194E8(void) {
+    fn_80021204();
+    inningSetting._pad_23[2] = lbl_80366158[0x1F];
+}
+
+// .text:0x000194BC size:0x2C mapped:0x80658550
+void fn_2_194BC(ActorObjectEntry *entry) {
+    if (entry->drawArgs[0] != 0) {
+        setLITLightPtr((void *)entry->drawArgs[0]);
     }
 }
