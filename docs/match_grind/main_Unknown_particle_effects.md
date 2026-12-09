@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 58: unit 98.81% fuzzy (report); 40 of 69 matched. fn_8002A1CC 100% (pool labels only); fn_8002AC68 99.81%; fn_8002C56C and fn_8002AC68 marked exhausted.
 After check-in 57: unit 98.81% fuzzy (report); 39 of 69 matched. fn_80028628 100% (pool labels only); fn_80027968 94.5%; fn_80028F48 and spawnDaisyStarEffect marked exhausted.
 After check-in 56: unit 98.77% fuzzy (report); 38 of 69 functions marked matched (the report already counted the six rows closed here at 100). fn_8003403C (the corner-quad builder) is now called, and deferred-inlined, by fn_8002A85C, fn_8002E828 and fn_8002E3DC; fn_8002A85C also uses drawQuadVerts. fn_8002A85C 99.61, fn_8002E828 99.48, fn_8002E3DC 99.46.
 After check-in 55: unit 98.75% fuzzy (report). maybeTexOrSpriteRelated 98.18% (sort temp declared at function scope); fn_8002E828, fn_80031034 and maybeTexOrSpriteRelated marked exhausted.
@@ -58,7 +59,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | spawnDaisyStarEffect | exhausted | 15.1% | 99.2% | 2528 | 2528 |
 | fn_80031034 | exhausted | 16.8% | 98.3% | 1936 | 1936 |
 | fn_80027968 | pending | 22.0% | 94.5% | 3012 | 3052 |
-| fn_8002C56C | pending | 22.3% | 99.98% | 2148 | 2148 |
+| fn_8002C56C | exhausted | 22.3% | 99.98% | 2148 | 2148 |
 | fn_8002F5F4 | matched | 21.0% | 100% | 1032 | 1032 |
 | fn_8002BC84 | matched | 23.9% | 100% | 1612 | 1612 |
 | fn_800328E0 | exhausted | 24.3% | 92.4% | 2028 | 2036 |
@@ -66,7 +67,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | maybeTexOrSpriteRelated | exhausted | 28.6% | 98.2% | 1436 | 1432 |
 | spawnPeachStarEffect | exhausted | 28.8% | 98.9% | 1784 | 1784 |
 | fn_8002B014 | exhausted | 29.6% | 98.2% | 1004 | 1004 |
-| fn_8002A1CC | pending | 29.8% | 99.9% | 1680 | 1680 |
+| fn_8002A1CC | matched | 29.8% | 100% | 1680 | 1680 |
 | fn_80027300 | matched | 34.5% | 100% | 884 | 884 |
 | fn_8002D82C | exhausted | 34.9% | 99.7% | 1084 | 1084 |
 | fn_800297F0 | matched | 39.6% | 100% | 1240 | 1240 |
@@ -90,7 +91,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002F9FC | exhausted | 62.8% | 99.8% | 956 | 956 |
 | fn_8002B400 | exhausted | 63.5% | 98.8% | 1016 | 1020 |
 | fn_80030D88 | exhausted | 62.4% | 98.8% | 684 | 684 |
-| fn_8002AC68 | pending | 65.2% | 99.6% | 940 | 940 |
+| fn_8002AC68 | exhausted | 65.2% | 99.8% | 940 | 940 |
 | fn_80030470 | exhausted | 62.7% | 98.6% | 688 | 688 |
 | fn_80028F48 | exhausted | 66.1% | 99.0% | 1556 | 1556 |
 | fn_80032064 | matched | 64.6% | 100% | 544 | 544 |
@@ -987,6 +988,21 @@ fn_80028628 (second visit)
   [57] `cur = *(u8**)(node + 4)` read before `node[0x59] = (node[0x59] + 1) % 7` (target loads it first; node+4 is not written by the byte store, so the behaviour is the same) -> 99.75 objdiff, only pool-label relocations left -> 100 report (matched).
   readability pass: done. The half-size uses the raw word shift and mask because the bitfield member compiles differently on x; the FireworkWord union still documents the layout.
   The same cur-first reorder in fn_80027968's copy of that tail: 93.84 -> 94.09 objdiff (kept).
+
+### Check-in 58: fn_8002C56C, fn_8002A1CC, fn_8002AC68 (second visits)
+
+fn_8002C56C (second visit)
+  baseline: 99.79 objdiff / 99.98 report (one `add r26, r8, r9` with the operands swapped in the `total` sum)
+  [58] all six orders of the three halfword terms, left-associated and with the last two parenthesised: 99.75..99.79 (0x42 + 0x44 + 0x46 fixes the add but swaps the two loads); `total` declared first or before elapsed 99.71; `u32 total`: same; total computed before rem: same -> exhausted.
+
+fn_8002A1CC (second visit)
+  baseline: 99.81 objdiff / 99.88 report (aRange/bLo and cRange/dLo FPR swaps)
+  [58] float declarations as lo/range pairs in the target's computation order (speed, boost, a, c, b, d) -> only pool-label relocations left -> 100 report (matched). Pairs in name order: same as before; single swaps of aRange/bRange, cRange/dRange, bRange/cRange, bLo/cLo: 99.75..99.79; all lo then all range in target order 99.75.
+  readability pass: done (config pair names unchanged; no enums apply).
+
+fn_8002AC68 (second visit)
+  baseline: 99.53 objdiff / 99.62 report (h/w/0.5 float register numbering in the corner block)
+  [58] corners read straight from the item (no h/w locals) -> 99.72 objdiff / 99.81 report (KEPT). Before that: `0.5f * x` operand order: same; a `half` local 99.51; w declared before h 99.46; `-(x * 0.5f)` 97.86; h/w assigned late, declared first or last, nw/nh locals: same. After it: operand order (all, negated only, positive only): same; only h or only w as a local 99.51 / 99.42; z stores before x 99.40 -> exhausted (the 0.5 constant lands in f6, target f5).
 
 ## Open questions
 
