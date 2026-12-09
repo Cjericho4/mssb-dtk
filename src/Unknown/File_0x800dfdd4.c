@@ -969,20 +969,19 @@ void fn_800E29DC(HVQM4Work* w, u8* dst, s32 stride, HVQM4BlockCtx* ctx, s32 coun
 
 // Decodes a whole plane of blocks into `dst`.
 void fn_800E2AB0(HVQM4Work* w, s32 index, u8* dst) {
-    HVQM4Plane* plane = &w->plane[index];
-    u16 stride = plane->width;
-    s32 cols = plane->cols;
-    s32 skip = plane->stride * 2;
-    s32 step = plane->width << 2;
+    u16 stride = w->plane[index].width;
+    s32 cols = w->plane[index].cols;
+    s32 skip = w->plane[index].stride * 2;
+    s32 step = w->plane[index].width << 2;
     HVQM4BlockCtx ctx;
     s32 rows;
 
     ctx.k = index;
-    ctx.lower = (ctx.code = ctx.upper = plane->data) + skip;
+    ctx.lower = (ctx.code = ctx.upper = w->plane[index].data) + skip;
     fn_800E29DC(w, dst, stride, &ctx, cols);
     dst += step;
-    ctx.upper = plane->data;
-    for (rows = plane->rows - 2; rows > 0; rows--) {
+    ctx.upper = w->plane[index].data;
+    for (rows = w->plane[index].rows - 2; rows > 0; rows--) {
         fn_800E29DC(w, dst, stride, &ctx, cols);
         dst += step;
     }
@@ -1125,19 +1124,19 @@ void fn_800E2C18(u8* dst, s32 dstStride, u8* src, s32 srcStride, s32 xFrac, s32 
 
 // Motion-compensates the blocks of one macroblock position (x, y) in all three planes.
 void fn_800E32E8(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
-    s32 i;
+    s32 i, j;
 
     for (i = 0; i < 3; i++) {
         HVQM4Plane* plane = &w->plane[i];
         s32* offset = &plane->_18;
         u8* src = cursor->ref + ((x >> (plane->hShift + 1)) + (y >> (plane->vShift + 1)) * plane->width);
         u8 scale = plane->scale;
-        s32 j;
 
         for (j = 0; j < scale; j++) {
             s32 off = *offset++;
+            u8* pred = src + off;
 
-            fn_800E2C18(cursor->dstBuf + off, plane->width, src + off, plane->width, x & 1, y & 1);
+            fn_800E2C18(cursor->dstBuf + off, plane->width, pred, plane->width, x & 1, y & 1);
         }
         cursor++;
     }

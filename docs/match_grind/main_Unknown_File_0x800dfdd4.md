@@ -1,6 +1,6 @@
 # main/Unknown/File_0x800dfdd4
 
-Status: in progress (Opus pass, session 2: 64.04% -> 88.81%, 12 functions matched; session 3: -> 95.44%)
+Status: in progress (Opus pass, session 2: 64.04% -> 88.81%, 12 functions matched; session 3: -> 95.44%; session 4: -> 95.46% .text)
 
 Unit: 0% -> 64.04%.  .data (IMA tables), .rodata (mode transition table) and .sbss are 100%.
 
@@ -10,6 +10,8 @@ auto-inlining fn_800E0CC8 into its callers, and every function scored identicall
 the pragma stayed on to the end of the file, so no `static inline` after fn_800E0CC8 was ever inlined. The S1/S2
 note "GC/1.2.5 does not inline static inline here" was caused by that pragma, not by the compiler. With
 noauto, `static inline` helpers work, and fn_800E3E3C's raw copy is one now (copyRaw).
+Decision (user, S4): `-inline noauto` stays in configure.py for this unit. Do not bring back the `#pragma dont_inline`
+form and do not add `dont_inline` pragmas to this file; if a function needs inlining blocked, report it instead.
 
 Compiler: this unit is built with `mw_version="GC/1.2.5n"` (configure.py), like File_0x800a1a70 -- the small-frame prologue
 (`mflr; stw r0,4(r1); stwu r1,-N(r1)`) identifies the old compiler. Switching to it took the unit from ~49% to ~64%.
@@ -38,13 +40,13 @@ are proposals from that shape and the movie.c call pattern -- not verified again
 | fn_800E2580 | 792 / 792 | 62.6 | 98.36 | pending | reconstructs a 4x4 block (raw or weighted) |
 | fn_800E2898 | 324 / 324 | 96.91 | 100.0 | matched | one 4x4 block of a plane by mode code |
 | fn_800E29DC | 212 / 212 | 97.92 | 100.0 | matched | one row of blocks |
-| fn_800E2AB0 | 220 / 220 | 75.05 | 90.62 (S3) | pending | one whole plane of blocks |
+| fn_800E2AB0 | 220 / 220 | 75.05 | 91.27 (S4) | exhausted | one whole plane of blocks |
 | fn_800E2B8C | 140 / 140 | 94.29 | 100.0 | matched | sets up the three plane cursors |
 | fn_800E2C18 | 1744 / 1744 | 45.54 | 94.28 | pending | half-pel 4x4 motion compensation |
-| fn_800E32E8 | 196 / 196 | 58.18 | 92.35 (S3) | pending | motion-compensates a macroblock in all planes |
+| fn_800E32E8 | 196 / 196 | 58.18 | 93.88 (S4) | exhausted | motion-compensates a macroblock in all planes |
 | fn_800E33AC | 1204 / 1204 | 66.89 | 98.27 (S3) | pending | reads the per-block mode tags |
 | fn_800E3860 | 1500 / 1500 | 45.13 | 93.63 (S3) | pending | predicted luma block with DC + contrast corrections |
-| fn_800E3E3C | 680 / 680 | 55.54 | 92.18 (S3) | pending | predicted-picture block decode |
+| fn_800E3E3C | 680 / 680 | 55.54 | 92.18 (S3) | exhausted | predicted-picture block decode |
 | fn_800E40E4 | 344 / 344 | 79.48 | 97.38 | pending | intra block reconstruction per plane |
 | fn_800E423C | 1176 / 1176 | 24.94 | 97.31 (S3) | pending | picture tag / DC decode loop |
 | fn_800E46D4 | 1012 / 1012 | 81.51 | 94.85 (S3) | pending | predicted picture loop (motion vectors) |
@@ -177,6 +179,9 @@ fn_800E32E8
   [3] src as `ref + ((x >> ..) + (y >> ..) * width)` -> 92.35 (kept); ref + y*w + x orders, dx / dy locals: 64-79
   [4] yFrac declared first, cursor[i] / `c = &cursor[i]` instead of cursor++: <= +0.1 or worse; sweep: nothing new
   Left: callee-saved numbering (target: cursor r31, plane r30, x / y r22 / r23; ours cursor r22).
+  [5] (S4) `s32 i, j;` at the top (or j before plane) 93.16; plus `u8* pred = src + off;` before the call (target
+      forms src+off before dst) -> 93.88 (kept). pred alone 93.06, dst temp 93.16, scale first: no change,
+      scale as s32 90.51, cursor[i] 91.80. Left: cursor/scale register numbering -> exhausted.
 
 fn_800E33AC
   baseline: 72.50%
@@ -199,6 +204,10 @@ fn_800E3E3C
       first), so fn_800E2580 keeps its own copy.
   Left: frame 0x70 vs ours 0x68 (another inline in the original?), callee-saved numbering (target w r31,
       cursor r29, plane r28; ours w r23).
+  [3] (S4) `xOdd = x & 1` / `yOdd = y & 1` locals (target computes them into r26/r27 up front), both orders, at the
+      top or before i: 89.97-90.15. Inline helpers for the per-block body or the whole per-plane loop: 46 (they are
+      not inlined, too large or wrong shape). `s32 i, j;` / j before plane: no change. `src + off` temp: 92.17.
+      Second visit, nothing new -> exhausted.
 
 HVQM4Work readers (S3, approved by the user): `reader[13]` is split into the groups the code uses. The offsets did not
 change, and the object disassembly (with relocations) is byte-identical to before:
@@ -231,6 +240,10 @@ fn_800E2AB0
   [4] `u8** data = &plane->data` reproduces the target's 7-register frame (it keeps &plane->data in r30) -> 91.27,
       not kept: an unnatural pointer to a field; the real cause is unknown. cols as u16, ctx.k set later, no step local: worse.
   Left: the &plane->data register, callee-saved numbering.
+  [5] (S4) no plane local, every field read as `w->plane[index].` -> 91.27 (kept; same score as [4] in natural form).
+      Mixed form (plane local, data read through `w->plane[index].data` in both places) 91.55: not kept, mixed
+      access to the same struct reads as an artefact. Only the second data read through the index: 90.62.
+      Second visit, nothing further -> exhausted.
 
 fn_800E0D60
   baseline: 82.89%
