@@ -1,6 +1,6 @@
 # main/Unknown/File_0x800dfdd4
 
-Status: in progress (Opus pass, session 2: 64.04% -> 88.81%, 12 functions matched; session 3: -> 95.44%; session 4: -> 95.46% .text)
+Status: in progress (Opus pass, session 2: 64.04% -> 88.81%, 12 functions matched; session 3: -> 95.44%; session 4: -> 95.93% .text)
 
 Unit: 0% -> 64.04%.  .data (IMA tables), .rodata (mode transition table) and .sbss are 100%.
 
@@ -33,8 +33,8 @@ are proposals from that shape and the movie.c call pattern -- not verified again
 | fn_800E10B4 | 276 / 276 | 60.33 | 94.13 (S3) | pending | decodes the DC planes (delta + escape sums + zero runs) |
 | fn_800E11C8 | 932 / 932 | 93.4 | 99.0 | pending | fetches a block of plane 0 with edge mirroring |
 | fn_800E156C | 412 / 412 | 12.25 | 29.18 | exhausted | 4x4 block from a base level and four edge samples |
-| fn_800E1708 | 1196 / 1196 | 47.69 | 93.65 (S3) | pending | luma 4x4 motion block fetch + weight |
-| fn_800E1BB4 | 1260 / 1260 | 46.2 | 93.88 (S3) | pending | chroma 4x4 motion block fetch + weight |
+| fn_800E1708 | 1196 / 1196 | 47.69 | 98.57 (S4) | pending | luma 4x4 motion block fetch + weight |
+| fn_800E1BB4 | 1260 / 1260 | 46.2 | 98.64 (S4) | pending | chroma 4x4 motion block fetch + weight |
 | fn_800E20A0 | 624 / 624 | 87.19 | 98.82 | pending | accumulates weighted luma blocks |
 | fn_800E2310 | 624 / 624 | 87.19 | 98.82 | pending | accumulates weighted chroma blocks |
 | fn_800E2580 | 792 / 792 | 62.6 | 98.36 | pending | reconstructs a 4x4 block (raw or weighted) |
@@ -45,7 +45,7 @@ are proposals from that shape and the movie.c call pattern -- not verified again
 | fn_800E2C18 | 1744 / 1744 | 45.54 | 94.28 | pending | half-pel 4x4 motion compensation |
 | fn_800E32E8 | 196 / 196 | 58.18 | 93.88 (S4) | exhausted | motion-compensates a macroblock in all planes |
 | fn_800E33AC | 1204 / 1204 | 66.89 | 98.27 (S3) | pending | reads the per-block mode tags |
-| fn_800E3860 | 1500 / 1500 | 45.13 | 93.63 (S3) | pending | predicted luma block with DC + contrast corrections |
+| fn_800E3860 | 1500 / 1500 | 45.13 | 93.77 (S4) | exhausted | predicted luma block with DC + contrast corrections |
 | fn_800E3E3C | 680 / 680 | 55.54 | 92.18 (S3) | exhausted | predicted-picture block decode |
 | fn_800E40E4 | 344 / 344 | 79.48 | 97.38 | pending | intra block reconstruction per plane |
 | fn_800E423C | 1176 / 1176 | 24.94 | 97.31 (S3) | pending | picture tag / DC decode loop |
@@ -232,6 +232,21 @@ out-of-line copy and is still called by fn_800E10B4 / fn_800E3860 / fn_800E423C 
   0x68 vs 0x50 and fn_800E1708 / 1BB4 are 0x40 vs 0x30, so no single body matches every frame yet. Lead: those
   functions may use a differently written decode.
 
+fn_800E1708 / fn_800E1BB4 (S4; the same edits in both)
+  baseline: 93.65% / 93.88%
+  [1] pointer steps inside the pixel expression: `MINMAX_PIX(n, *(p = src + colStep))`, `*(p += colStep)` (the target
+      keeps p in one register) -> 94.97 / 95.13 (kept). Only the `p +=` ones: no change. `*(src += rowStep)`: no gain.
+  [2] src address as `(u8*)(base + row * stride) + col` -> +0.07 (kept; superseded by [4]). `(u8*)base + ...`,
+      `row * stride + base`: same; col first: worse.
+  [3] `u8* src;` declared after min / max (target gives src a later volatile register) -> 96.73 / 96.89 (kept).
+      min / max first: 92.95-94.43; max before min: 95.09; colStep / rowStep before code: 92.08.
+  [4] src in two steps, `src = (u8*)(base + row * stride); src += col;` -> 98.36 / 98.45 (kept).
+  [5] seed as `min = max = out[0] = ...` -> 98.57 / 98.64 (kept). Separate stores: 94.27 / 96.27.
+  [6] decode: reader local (98.14), `w->weightReader + k`, no `v` local, `s32 v`: no change or worse.
+  Left: frame 0x38 vs 0x30, `add` operand order for the address (target: mul + base, col + src), and the target
+      materialises &weightReader[k] while loading the tree from w + k*20 + 0x3160 directly; ours folds both.
+      Lead: a decode helper written differently for this function (see the inline Huffman note).
+
 fn_800E2AB0
   baseline: 81.24%
   [1] `u16 stride = plane->width` (target keeps a 16-bit copy) declared before cols -> 84.60
@@ -298,6 +313,9 @@ fn_800E3860
       2x with acc[i+1..3] / [i+5..7] addressed through lwzx with (i+n)*4 computed from a counter, which nothing
       here reproduces.
   Left: that loop, and one register pair in the escape bounds.
+  [2] (S4) sweep: `s32 mean;` declared last -> 93.77 (kept). Store-loop spellings `acc[1 + i]`, `(acc + 1)[i]`,
+      acc term first: no change; dc/contrast folded into the store loop (no first loop): 85.21. The target keeps
+      acc[i] in a stepped pointer but computes (i+1..3)*4 for lwzx; ours folds all four. Second visit -> exhausted.
 
 ## Open questions
 - fn_800E0488 is BLOCKED (not exhausted): the split below was tried by the coordinator in an earlier round. It

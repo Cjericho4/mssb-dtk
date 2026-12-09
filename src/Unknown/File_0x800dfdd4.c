@@ -681,58 +681,48 @@ void fn_800E156C(u8* dst, s32 stride, u8 base, u8 up, u8 down, u8 left, u8 right
 
 s32 fn_800E1708(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
     u16 code;
-    u8* src;
     s32 colStep;
     s32 rowStep;
     u8 min;
     u8 max;
+    u8* src;
     s16 v;
 
     code = *w->stream[k].ptr++ << 8;
     code |= *w->stream[k].ptr++;
     if (w->landscape != 0) {
-        src = (u8*)(base + ((code >> 6) & 0x1F) * stride + (code & 0x3F));
+        src = (u8*)(base + ((code >> 6) & 0x1F) * stride);
+        src += code & 0x3F;
         colStep = 1 << ((code >> 11) & 1);
         rowStep = stride << ((code >> 12) & 1);
     } else {
-        src = (u8*)(base + (code & 0x3F) * stride + ((code >> 6) & 0x1F));
+        src = (u8*)(base + (code & 0x3F) * stride);
+        src += (code >> 6) & 0x1F;
         colStep = 1 << ((code >> 12) & 1);
         rowStep = stride << ((code >> 11) & 1);
     }
     {
         u8* p;
 
-        max = min = out[0] = *src;
-        p = src + colStep;
-        MINMAX_PIX(1, *p)
-        p += colStep;
-        MINMAX_PIX(2, *p)
-        p += colStep;
-        MINMAX_PIX(3, *p)
+        min = max = out[0] = *src;
+        MINMAX_PIX(1, *(p = src + colStep))
+        MINMAX_PIX(2, *(p += colStep))
+        MINMAX_PIX(3, *(p += colStep))
         src += rowStep;
         MINMAX_PIX(4, *src)
-        p = src + colStep;
-        MINMAX_PIX(5, *p)
-        p += colStep;
-        MINMAX_PIX(6, *p)
-        p += colStep;
-        MINMAX_PIX(7, *p)
+        MINMAX_PIX(5, *(p = src + colStep))
+        MINMAX_PIX(6, *(p += colStep))
+        MINMAX_PIX(7, *(p += colStep))
         src += rowStep;
         MINMAX_PIX(8, *src)
-        p = src + colStep;
-        MINMAX_PIX(9, *p)
-        p += colStep;
-        MINMAX_PIX(10, *p)
-        p += colStep;
-        MINMAX_PIX(11, *p)
+        MINMAX_PIX(9, *(p = src + colStep))
+        MINMAX_PIX(10, *(p += colStep))
+        MINMAX_PIX(11, *(p += colStep))
         src += rowStep;
         MINMAX_PIX(12, *src)
-        p = src + colStep;
-        MINMAX_PIX(13, *p)
-        p += colStep;
-        MINMAX_PIX(14, *p)
-        p += colStep;
-        MINMAX_PIX(15, *p)
+        MINMAX_PIX(13, *(p = src + colStep))
+        MINMAX_PIX(14, *(p += colStep))
+        MINMAX_PIX(15, *(p += colStep))
     }
     v = huffDecode(&w->weightReader[k]);
     *acc += v;
@@ -742,61 +732,51 @@ s32 fn_800E1708(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
     return (*acc + ((code >> 13) & 3)) * lbl_80328FA0[max - min];
 }
 
-// Chroma variant of fn_800E1BB4: the reference samples are the high nibble of each byte.
+// Chroma variant of fn_800E1708: the reference samples are the high nibble of each byte.
 s32 fn_800E1BB4(HVQM4Work* w, u8* out, s32* acc, s32 base, s32 stride, s32 k) {
     u16 code;
-    u8* src;
     s32 colStep;
     s32 rowStep;
     u8 min;
     u8 max;
+    u8* src;
     s16 v;
 
     code = *w->stream[k].ptr++ << 8;
     code |= *w->stream[k].ptr++;
     if (w->landscape != 0) {
-        src = (u8*)(base + ((code >> 6) & 0x1F) * stride + (code & 0x3F));
+        src = (u8*)(base + ((code >> 6) & 0x1F) * stride);
+        src += code & 0x3F;
         colStep = 1 << ((code >> 11) & 1);
         rowStep = stride << ((code >> 12) & 1);
     } else {
-        src = (u8*)(base + (code & 0x3F) * stride + ((code >> 6) & 0x1F));
+        src = (u8*)(base + (code & 0x3F) * stride);
+        src += (code >> 6) & 0x1F;
         colStep = 1 << ((code >> 12) & 1);
         rowStep = stride << ((code >> 11) & 1);
     }
     {
         u8* p;
 
-        max = min = out[0] = (*src >> 4) & 0xF;
-        p = src + colStep;
-        MINMAX_PIX(1, (*p >> 4) & 0xF)
-        p += colStep;
-        MINMAX_PIX(2, (*p >> 4) & 0xF)
-        p += colStep;
-        MINMAX_PIX(3, (*p >> 4) & 0xF)
+        min = max = out[0] = (*src >> 4) & 0xF;
+        MINMAX_PIX(1, (*(p = src + colStep) >> 4) & 0xF)
+        MINMAX_PIX(2, (*(p += colStep) >> 4) & 0xF)
+        MINMAX_PIX(3, (*(p += colStep) >> 4) & 0xF)
         src += rowStep;
         MINMAX_PIX(4, (*src >> 4) & 0xF)
-        p = src + colStep;
-        MINMAX_PIX(5, (*p >> 4) & 0xF)
-        p += colStep;
-        MINMAX_PIX(6, (*p >> 4) & 0xF)
-        p += colStep;
-        MINMAX_PIX(7, (*p >> 4) & 0xF)
+        MINMAX_PIX(5, (*(p = src + colStep) >> 4) & 0xF)
+        MINMAX_PIX(6, (*(p += colStep) >> 4) & 0xF)
+        MINMAX_PIX(7, (*(p += colStep) >> 4) & 0xF)
         src += rowStep;
         MINMAX_PIX(8, (*src >> 4) & 0xF)
-        p = src + colStep;
-        MINMAX_PIX(9, (*p >> 4) & 0xF)
-        p += colStep;
-        MINMAX_PIX(10, (*p >> 4) & 0xF)
-        p += colStep;
-        MINMAX_PIX(11, (*p >> 4) & 0xF)
+        MINMAX_PIX(9, (*(p = src + colStep) >> 4) & 0xF)
+        MINMAX_PIX(10, (*(p += colStep) >> 4) & 0xF)
+        MINMAX_PIX(11, (*(p += colStep) >> 4) & 0xF)
         src += rowStep;
         MINMAX_PIX(12, (*src >> 4) & 0xF)
-        p = src + colStep;
-        MINMAX_PIX(13, (*p >> 4) & 0xF)
-        p += colStep;
-        MINMAX_PIX(14, (*p >> 4) & 0xF)
-        p += colStep;
-        MINMAX_PIX(15, (*p >> 4) & 0xF)
+        MINMAX_PIX(13, (*(p = src + colStep) >> 4) & 0xF)
+        MINMAX_PIX(14, (*(p += colStep) >> 4) & 0xF)
+        MINMAX_PIX(15, (*(p += colStep) >> 4) & 0xF)
     }
     v = huffDecode(&w->weightReader[k]);
     *acc += v;
@@ -1226,13 +1206,13 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, s32 base
     HVQM4Reader* reader;
     u8* tbl = lbl_80328DA0;
     s32 weighted;
-    s32 mean;
     s32 max;
     s32 min;
     s32 dc;
     s32 contrast;
     u8 shift;
     u32 i;
+    s32 mean;
 
     weighted = fn_800E2310(w, acc, count - 1, base, blockStride, k);
     fn_800E2C18(pred, 4, ref, stride, xFrac, yFrac);

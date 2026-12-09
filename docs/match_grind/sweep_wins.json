@@ -826,5 +826,14 @@
   "from": 93.913,
   "to": 94.13,
   "desc": "swap declarations `s32 pred;` / `s32 n;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E3860",
+  "from": 93.627,
+  "to": 93.773,
+  "desc": "move `s32 mean;` last"
  }
 ]
