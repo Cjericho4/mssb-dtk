@@ -283,3 +283,17 @@ captainSelect_processCursorMovement_getCharID
   [1] nav searches walk the row pointer as in charGrid_moveCursor [88.06]; the port timer through CSS_S8 at both
       tests [88.06]; together [88.32] (kept). Only the == -1 test: no change.
   Left: 32 bytes short; the slot search's sixth unrolled check (see [O2]).
+
+### Shared lead for the remaining six (left pending, [O4] 2026-12-09)
+
+fn_8004DB90, fn_8004E2EC, fn_8004F964, fn_80051D00, charGrid_moveCursor and
+captainSelect_processCursorMovement_getCharID are left pending. They share one register-allocation pattern:
+- the target keeps an extra base register that ours folds or rematerialises: a second charSelectStruct base next to a
+  walking pointer (fn_80051D00, charGrid_moveCursor, fn_8004F964's slotTeam walk), graphicsRelatedArray hoisted for
+  some record writes (fn_80051D00), `&cs[0x78 + p]` / `&cursorPos[p]` hoisted in fn_8004DB90's 0x8D loop;
+- the target loads currentDrawingItem straight into its saved register and copies it to r3 for the first call,
+  where ours loads into r3 and copies to the saved register (fn_8004E2EC, fn_8004F964).
+Fixes that moved these so far came from how the same object is spelled (struct member vs CHAR_SELECT_BYTE /
+CSS_S8 views, pointer walks): MWCC does not share a base between differently spelled accesses. Next lead: give
+each access in a function the same spelling as the target's register split implies (one spelling per base
+register), and look for the statement that makes item live across the first call.

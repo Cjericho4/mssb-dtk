@@ -8,27 +8,21 @@ Latest verified full-unit section percentages after rebuilding the current sourc
 
 | function | status | baseline | current | next |
 |---|---|---:|---:|---|
-| fn_80059458 | pending | 87.974846% | 97.767296% | normalization constant lifetime and safe jump-table symbol alignment |
-| fn_800596D4 | pending | 38.793594% | 98.75089% | equivalent add operands, load/register pairing and final byte-store scheduling |
-| starMissionRelated1 | pending | 35.262547% | 82.8417% | initial tracker/class lookup helper boundaries and forwarded-load scheduling |
-| battingOrderProcessInputs | pending | 0.12919897% | 84.58527% | remaining108-byte scheduling/alias-layout and register differences; structural experiments logged |
-| teamManagementGraphics_fieldingAlignmentScreen | pending | 62.2451% | 99.26471% | operand-order-only record-index and initial sign-extension temp |
-| teamManagementGraphics_battingOrderScreen | pending | 51.72876% | 93.996735% | scout-loop combined induction and original record helper boundaries |
-| fn_8005B760 | pending | 48.819607% | 91.117645% | setup-check inline boundary and constant-offset/index scheduling |
-| challengeTeamManagementRelated | pending | 57.730923% | 87.574295% | combined player/group induction and original record helper boundary |
-| teamManagementGraphics_fieldingAlignmentInfo | pending | 42.504547% | 79.94091% | lineup/record helper boundary and pointer induction-variable scheduling |
-| teamManagementGraphics_battingOrderInfo | pending | 49.060913% | 84.4264% | index-expression/inlining boundaries and loop-pointer scheduling |
-| fn_8005C5C4 | pending | 86.77419% | 98.67742% | setup BOOL helper lowering and equivalent add operand order |
-| fn_8005C830 | pending | 0% (no source symbol) | 88.84386% | pointer/index arithmetic and saved-register allocation; target1204/source1192 bytes |
-| fn_8005CCE4 | pending | 0% (no source symbol) | 73.94454% | complete first draft; split unified superstar loop to target branch structure |
-| fn_8005DE14 | pending | 67.91766% | 80.25764% | marker-loop induction and post-loop slot/group lifetimes |
-| fn_8005E9D8 | pending | 44.947674% | 70.691864% | selection/team-stride CSE boundaries and setup BOOL materialization |
-| fn_8005EC88 | pending | 40.28629% | 66.30645% | loop unroll/index-helper boundaries and initial BOOL guard materialization |
-| fn_8005F068 | pending | 39.788506% | 74.7977% | index-helper boundaries and factoring repeated slot/team arithmetic |
-| fn_8005F734 | pending | 73.69461% | 97.934135% | setup BOOL helper lowering and equivalent add operand order |
-| fn_8005F9D0 | pending | 82.594444% | 93.98333% | required-count/accumulator coalescing and setup BOOL lowering |
-| fn_8005FCA0 | pending | 41.741215% | 98.546326% | equivalent add operand order and initial BOOL guard materialization |
-| teamManagementGraphics_steadyState | pending | 60.01437% | 88.73952% | setup BOOL lowering and case39 accumulation/index scheduling |
+| fn_80059458, teamManagementGraphics_fieldingAlignmentScreen, fn_8005B760, challengeTeamManagementRelated | matched | | 100 | |
+| teamManagementGraphics_fieldingAlignmentInfo, teamManagementGraphics_battingOrderInfo, fn_8005C5C4, fn_8005C830 | matched | | 100 | |
+| fn_8005DE14, fn_8005EC88, fn_8005F734, fn_8005F9D0, fn_8005FCA0 | matched | | 100 | |
+| teamManagementGraphics_steadyState | pending | 60.01437% | 99.88% | |
+| battingOrderProcessInputs | pending | 0.12919897% | 99.38% | |
+| fn_800596D4 | pending | 38.793594% | 99.27% | |
+| teamManagementGraphics_battingOrderScreen | pending | 51.72876% | 99.04% | |
+| fn_8005E9D8 | pending | 44.947674% | 98.49% | |
+| fn_8005F068 | pending | 39.788506% | 98.19% | |
+| fn_8005CCE4 | pending | 0% (no source symbol) | 92.10% | |
+| starMissionRelated1 | pending | 35.262547% | 90.35% | |
+
+Synced to the report on 2026-12-09 ([O4], rep_dol12v): 13 of 21 functions are at 100% and .data / extab are 100%
+(.text 98.16, extabindex 98.41). The work that took them there was done after the [S2] log below and is not
+logged in this file; the per-function "next" notes and section numbers further down are from before it.
 
 ## Open questions
 
@@ -226,3 +220,22 @@ Successful object rebuild and configured per-unit diff, native Git diff --check 
 Sections: .text75.71491 ->85.15768%, .data0 ->0%, extab72.61904 ->27.97619%, extabindex48.80952 ->44.04762%; no .bss/.rodata. Data112/extab168/extabindex252 bytes still exact target sizes. Exception records remain DOL ascending function order. Their saved-register descriptor bytes and function lengths are not yet fully matched; objdiff repeated-byte sequence alignment changes the section percentage sharply. Independently comparing the21 eight-byte descriptor records at fixed positions gives 9 exact records before and 10 after. No metadata fabricated to improve that metric. Both natural switch tables exist; first13 relocations resolve fn59458 at corresponding branch offsets, but target jump-table labels versus anonymous compiler locals and remaining steadyState destinations need alignment review. Root informed; no uncoordinated shared edits. Extra .sdata2 remains the known unused header sqrt constants.
 
 Validation limits: compilation, authoritative assembly audits, configured object diffs and source/score regression checks; no runtime game verification was performed. Remaining near misses concern equivalent addition operands, normalization/load/register lifetimes, BOOL lowering, index CSE and lookup-helper boundaries.
+
+## [O4] session (2026-12-09)
+
+teamManagementGraphics_steadyState (99.88)
+  diff: in the inlined teamManagementShowScoutFlags the volatile registers differ (target playedFlag r4, ours r7;
+  the inMemRoster base and the player*5 counter shift with it). Everything else matches.
+  [1] declaration orders of playedFlag / flags / flag / player (six orders): 99.82-99.88; playedFlag as u8: same;
+      `playedFlag = FALSE` inside the step-start test: 99.65. Nothing kept.
+battingOrderProcessInputs (99.38)
+  diff: in the superstar-toggle block the target forms `&g_TeamManagement + port` once and reads both
+  inProgress_superStarAPlayer[port] and teamManagement_cursorPos[port] off it by displacement; ours takes each
+  element's address separately (lbzu) and reuses it.
+  [1] sweep: nothing (fold inputPort 99.05, invert the _06 test 88.91). `!= 0` dropped on either test: no change.
+fn_800596D4 (99.27)
+  diff: only the final two stores swap: the target stores starMenuDrawStep (fresh addis base) before
+  starMenuStepStarted (through the r30 base); ours stores starMenuStepStarted first.
+  [1] the two stores swapped in source, `if (starMenuStepStarted)`: no change. The same tail moved into a shared
+      `static inline finishStarMenuStep()` used by fn_800596D4 and starMissionRelated1: no change to any function
+      (not kept).

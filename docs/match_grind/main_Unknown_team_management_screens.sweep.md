@@ -1,0 +1,47 @@
+# Sweep log: main/Unknown/team_management_screens
+
+Written by tools/match_sweep.py. One line per variant it built; the id in
+brackets is what stops a later run repeating it. Hand-made attempts belong in
+the unit's checkpoint, not here.
+
+## battingOrderProcessInputs (2026-12-09): no improvement
+baseline: 99.22% [SIZE_DIFF]
+  [sweep 9360ec1b] decl: swap declarations `s32 inputPort = port;` / `u16 buttons;` -> 99.22% (same)
+  [sweep cde0a7e7] decl: swap declarations `u16 buttons;` / `s32 selection;` -> 99.22% (same)
+  [sweep 5258625e] decl: swap declarations `s32 selection;` / `s32 completeCount;` -> 99.22% (same)
+  [sweep f6d39ceb] decl: swap declarations `s32 completeCount;` / `s32 requiredCount;` -> 99.22% (same)
+  [sweep a70b28d3] decl: swap declarations `s32 requiredCount;` / `s32 i;` -> 99.22% (same)
+  [sweep 6916c627] decl: reverse all declarations -> 99.22% (same)
+  [sweep 4c8a9d8e] decl: move `s32 inputPort = port;` last -> 99.22% (same)
+  [sweep ab6e0739] decl: move `u16 buttons;` last -> 99.22% (same)
+  [sweep d0b528cf] decl: move `s32 selection;` first -> 99.22% (same)
+  [sweep ec92343a] decl: move `s32 selection;` last -> 99.22% (same)
+  [sweep 808fac55] decl: move `s32 completeCount;` first -> 99.22% (same)
+  [sweep 41451642] decl: move `s32 completeCount;` last -> 99.22% (same)
+  [sweep 84987a7d] decl: move `s32 requiredCount;` first -> 99.22% (same)
+  [sweep 226e77d6] decl: move `s32 i;` first -> 99.22% (same)
+  [sweep c31ead63] type: L1: `s32 inputPort = port;` s32 -> int -> 99.22% (same)
+  [sweep 0d75f1d3] type: L1: `s32 inputPort = port;` s32 -> u32 -> 99.22% (same)
+  [sweep 3208b18a] type: L2: `u16 buttons;` u16 -> int -> 99.09% (worse)
+  [sweep 8cf25930] type: L3: `s32 selection;` s32 -> int -> 99.22% (same)
+  [sweep 63449b84] type: L3: `s32 selection;` s32 -> u32 -> 99.22% (same)
+  [sweep 3e5c1240] type: L4: `s32 completeCount;` s32 -> int -> - (build failed)
+  [sweep fd0ca90c] type: L4: `s32 completeCount;` s32 -> u32 -> - (build failed)
+  [sweep b31e08fd] type: L5: `s32 requiredCount;` s32 -> int -> - (build failed)
+  [sweep 2a2ad302] type: L5: `s32 requiredCount;` s32 -> u32 -> - (build failed)
+  [sweep 079545f9] type: L6: `s32 i;` s32 -> int -> 99.22% (same)
+  [sweep 86555ec5] type: L6: `s32 i;` s32 -> u32 -> 99.15% (worse)
+  [sweep 92055a1f] invert: L13: invert if (g_TeamManagement.onePlayerE...) / else -> 99.21% (worse)
+  [sweep b7c3cf6c] invert: L19: invert if (g_d_GameSettings._06 != 2) / else -> 99.22% (same)
+  [sweep 4443e7cc] invert: L47: invert if (g_TeamManagement.teamManage...) / else -> 97.92% (worse)
+  [sweep 91dbcc3c] invert: L59: invert if (Static_Stats_Tables.charIsS...) / else -> 94.24% (worse)
+  [sweep 295d3e9e] invert: L83: invert if (g_d_GameSettings._06 != 2) / else -> 88.91% (worse)
+  [sweep 7eea9ad3] invert: L84: invert if (g_TeamManagement.zMenuOpen[...) / else -> 95.33% (worse)
+  [sweep 96abf3b7] invert: L94: invert if (g_TeamManagement.zMenuPage[...) / else -> 93.34% (worse)
+  [sweep c3bcf688] invert: L122: invert if (g_TeamManagement.zMenuOpen[...) / else -> 95.58% (worse)
+  [sweep 6adf9a69] invert: L132: invert if (g_TeamManagement.zMenuPage[...) / else -> 93.24% (worse)
+  [sweep f4597399] invert: L164: invert if (g_TeamManagement.starMenuAc...) / else -> 91.18% (worse)
+  [sweep 14ff7441] deinit: L1: `inputPort` initialiser -> assignment after the declarations -> 99.22% (same)
+  [sweep f6247c90] loop: L190: for (i = 0; i < 3; ...) -> while -> 99.22% (same)
+  [sweep bc9609bb] loop: L190: for (i = 0; i < 3; ...) -> do/while -> 99.22% (same)
+  [sweep d004dbf3] inline: L1: fold single-use local `inputPort` into its use -> 99.05% (worse)
