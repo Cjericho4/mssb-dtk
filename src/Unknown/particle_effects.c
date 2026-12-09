@@ -213,6 +213,7 @@ static inline void drawQuadVerts(u8* node, Vec* quad) {
 BOOL maybeTexOrSpriteRelated(u8* group) {
     s32 alive = 0;
     GXTexObj texObj;
+    Vec tmp;
     GXTlutObj tlutObj;
     ParticleGfx* gfx = (ParticleGfx*)lbl_8017EC00;
     Vec* quad;
@@ -241,7 +242,6 @@ BOOL maybeTexOrSpriteRelated(u8* group) {
         u8* buf = _OSAllocFromHeap(0x20, count * 16);
         u8* cursor = buf;
         u8* p;
-        Vec tmp;
 
         while (node != NULL) {
             if (i >= count) {
