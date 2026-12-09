@@ -4,6 +4,7 @@ Source: src/Unknown/particle_effects.c (header include/Unknown/particle_effects.
 
 Baseline (HEAD 63c70c9): unit 41.02% fuzzy; .text 40.56%, .rodata 0, .data 0, .bss 0, .sdata 0, .sbss 0, .sdata2 26.7%, extab 46.3%, extabindex 0.
 After check-in 14: unit 85.89% fuzzy (check-ins 1-14: 46.39%, 52.16%, 57.27%, 63.34%, 66.77%, 69.92%, 73.08%, 76.09%, 78.02%, 80.58%, 82.62%, 83.63%, 85.07%, 85.89%); .text 85.58%, extab 29.96% (baseline 46.3%; re-check after the file reorder), extabindex 0.
+After check-in 49: unit 98.67% (unchanged; no source change). fn_8002B014, allocParticleEffect and fn_800332B8 marked exhausted.
 After check-in 48: unit 98.67% fuzzy; .text 98.67%. minigamesGXStuff 100% and fn_80032038 100% (matched, readability done), fn_8002C56C 99.98%.
 After check-in 47: unit 98.57% fuzzy; .text 98.57%. fn_8002AC68 99.6%, fn_8002A85C 98.8%, fn_80031034 98.2% (all three now at target size).
 After check-in 46: unit 98.52% fuzzy; .text 98.52%. fn_80028F48 99.0%, fn_8002B7F8 99.6%, fn_8002B400 98.8%; fn_800335BC 100% (helper rewrite), fn_8002C56C 98.2% (inlines it).
@@ -56,7 +57,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80026E58 | pending | 25.2% | 100% | 1192 | 1192 |
 | maybeTexOrSpriteRelated | pending | 28.6% | 98.2% | 1436 | 1432 |
 | spawnPeachStarEffect | pending | 28.8% | 98.9% | 1784 | 1784 |
-| fn_8002B014 | pending | 29.6% | 98.2% | 1004 | 1004 |
+| fn_8002B014 | exhausted | 29.6% | 98.2% | 1004 | 1004 |
 | fn_8002A1CC | pending | 29.8% | 99.9% | 1680 | 1680 |
 | fn_80027300 | matched | 34.5% | 100% | 884 | 884 |
 | fn_8002D82C | pending | 34.9% | 99.6% | 1084 | 1084 |
@@ -65,7 +66,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_8002F258 | pending | 37.0% | 100% | 924 | 924 |
 | fn_80029CC8 | pending | 42.9% | 98.8% | 1284 | 1284 |
 | fn_8002A85C | pending | 48.4% | 98.8% | 1036 | 1036 |
-| fn_800332B8 | pending | 49.1% | 98.4% | 772 | 772 |
+| fn_800332B8 | exhausted | 49.1% | 98.4% | 772 | 772 |
 | fn_8002ECA0 | pending | 49.4% | 99.8% | 1292 | 1292 |
 | fn_8002B7F8 | pending | 48.8% | 99.6% | 1164 | 1160 |
 | fn_800324EC | exhausted | 51.9% | 87.1% | 1012 | 960 |
@@ -88,7 +89,7 @@ Scores are objdiff symbol match_percent from the unit diff (report fuzzy values 
 | fn_80033620 | matched | 67.3% | 100% | 372 | 372 |
 | fn_80032284 | pending | 66.9% | 99.1% | 616 | 620 |
 | fn_800330CC | pending | 67.0% | 99.1% | 492 | 496 |
-| allocParticleEffect | pending | 68.4% | 98.2% | 308 | 312 |
+| allocParticleEffect | exhausted | 68.4% | 98.2% | 308 | 312 |
 | fn_80031F34 | exhausted | 72.1% | 96.9% | 260 | 260 |
 | setDaisyStarEffectTarget | matched | 70.0% | 100% | 124 | 124 |
 | fn_800339F0 | matched | 65.4% | 100% | 52 | 52 |
@@ -449,6 +450,7 @@ allocParticleEffect (308 vs 312; 71.7 -> 98.2)
 - Generic group allocator: `fn_800337CC(lbl_803CBC80, count, requireAll)` then `linkNewGroup(g, update, type, priority, kind)`. Parameters renamed from the linkNewGroup stores (header prototype updated: update, priority, kind, count, requireAll, type); callers pass the same positional values.
 - [S1] Two-line redraft 71.7 -> 98.2 (kept). A void variant of linkNewGroup (`linkNewGroupVoid`) to remove the result copy gave 93.0 (reverted).
   next: only the recurring `mr r10,r12` copy of the linkNewGroup result.
+  [49] (check-in 49) the target keeps the fn_800337CC buffer (lbl_803CBC80, r12) as g throughout; ours copies the inline's result into linkNewGroup's parameter (`mr r10,r12`). Call passed straight as the argument 93.70; linkNewGroupOrNull 93.70; link code written out here (no helper) 97.92 (still copies); `g = lbl_803CBC80; if (fn_800337CC(g, ...) == NULL) return NULL;` 95.71 / with linkNewGroup 90.45; result reassigned to g 98.25 -> exhausted (same family as the open linkNewGroup result copy in fn_80026998).
 
 fn_8002AC68 (940 vs 940; 71.7 -> 95.6)
 - Draws one ground-plane quad for a node (corners built from size*0.5 in x/z at y = 0, texture/TEV setup, GX_QUADS, uv from lbl_800F7860) and then steps its size and alpha; returns whether its life reached zero.
@@ -803,6 +805,11 @@ fn_80031034 (check-in 43; target 1936, ours 1932)
 fn_80031F34 / fn_8002B014 trade (check-in 44, rechecked with the Mtx parameter)
   `n = count` inside the if: fn_8002B014 98.19 -> 99.42, fn_80031F34 96.92 -> 96.00, fn_80031034 and maybeTexOrSpriteRelated unchanged. Same trade as check-in 40; not applied.
 
+fn_8002B014 (check-in 49) -> exhausted
+  shared-inline lead: does not apply. List A decrements the 12-bit count bitfield at +0x14 (lhz/rlwimi/sth) and calls fn_8002AC68; list B decrements the u16 at +0x1C and calls fn_8002A85C; both calls are direct `bl`, so the loops are two copies of the code, not one inline with parameters. The only shared code is the inlined depth sort (fn_80031F34), already shared.
+  [49] removed-list init order in list A (tail first 98.11, chained 98.11, `removedTail = removedHead = NULL` 98.19); list B as two statements 97.05 / tail first 97.15; count local passed to the sort instead of the re-read (A 97.93, B 98.01); list B's link/removed as block locals 98.17-98.19; sweep: all 29 logged variants already tried
+  remaining: the `n = count` copy scheduled before the alloc in both inlined sorts (fixing it costs fn_80031F34, the rejected trade) and the link/removedTail register pairing in list B.
+
 fn_80031F34 (check-in 44; 260 vs 260) -> exhausted
   remaining: only `slwi r4, count, 4` scheduled before `li r3, 0x20` at the _OSAllocFromHeap call (the target puts li first; the inlined copies in fn_8002B014 use our order).
   [1] allocation size as n * 16, count << 4, count * 8 * 2, n * 8 * 2, (u32)count * 16 -> all the same
@@ -827,6 +834,8 @@ fn_800332B8 (check-in 44; 772 vs 772, was 764)
   [3] Vec declarations cross, up, copy -> 97.95 (kept; other orders 97.90..97.93); angle declared first -> same
   [4] the rotation block as a static inline -> 89.38 (it sits inside the dont_inline region and becomes a call; reverted)
   remaining: frame layout (target copy 0x18, up 0x24, cross 0x30), angle kept in a stack slot at 0x14 across the cross-product call (ours keeps it in f30), and one `mr` before the last cosine lookup on b.
+  [49] (check-in 49) frame layout now matches (only pool relocations differ in the prologue). angle: `volatile f32 angle` reproduces the stack spill -> 98.73, NOT kept (a volatile local is not plausible source; leaving it for the coordinator to decide). Rotation block as a static inline defined above the dont_inline region (out, from, to) 97.89, a quaternion-only inline (out, axis, angle) 97.95; acos after the cross product 93.76; no (f32) cast same. b: ternary form 97.31, `out->x *=` same -> exhausted.
+  remaining: angle spilled to 0x14(r1) across PSVECCrossProduct in the target (ours f30), and the `mr r0,r29` copy of b before the last lookup.
 
 fn_800335BC (sine lookup from the folded cosine table)
   baseline: 99.17 objdiff
