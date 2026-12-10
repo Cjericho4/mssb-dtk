@@ -32,6 +32,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - A global's first use sets a different base register → move the first use earlier in the source
 - Two-register swap between a tested field and a later read → read the field into a second pointer temp
 - One-use local or temp changes allocation across a routine → remove it and use the field or expression directly
+- Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
@@ -54,8 +55,8 @@ The prologue lists the saved registers and frame size. An extra saved register m
 seen: game/game/fielding/fielder, menus/menus/dictionary, menus/menus/stadium_select, main/Musyx/hw_dspctrl and 8 more
 
 ### Index or address sum has a constant in the displacement, or its terms in the wrong order → put the base or constant first
-MWCC folds a constant at the end of an index into the load displacement. Put the constant or the base first to keep the add and addi the target shows. `arr[CONST + a + b]` and `3 + scene->firstHandle + cursor` matched, and `arr[i + K]` folded. A macro of the form `[(base) + (scene)->firstHandle + ...]` gained about 6 points unit-wide. Adding the base first moved one table address from 76.48 to 96.70. Take a `%` term before the divide (86.1 to 100). An `s32` loop index in place of `int` kept addi plus lhax and sthx (94.83 to 100). Avoid `(fh + a) + C` and `fh + (port + C)`, since they fold the constant or swap the operands.
-seen: main/Unknown/File_0x80056f70, main/Unknown/team_management_screens, menus/menus/stadium_select, game/game/fielding/fielder and 11 more
+MWCC folds a constant at the end of an index into the load displacement. Put the constant or the base first to keep the add and addi the target shows. `arr[CONST + a + b]` and `3 + scene->firstHandle + cursor` matched, and `arr[i + K]` folded. A macro of the form `[(base) + (scene)->firstHandle + ...]` gained about 6 points unit-wide. Adding the base first moved one table address from 76.48 to 96.70. Take a `%` term before the divide (86.1 to 100). An `s32` loop index in place of `int` kept addi plus lhax and sthx (94.83 to 100). Avoid `(fh + a) + C` and `fh + (port + C)`, since they fold the constant or swap the operands. For target `add rX, fh, port; addi C; slwi 3; lwzx`, a static inline returning `graphicsRelatedArray[index + scene->firstHandle + port]` matched; staged `handle += port; handle += index;` kept the order but coloured fh and fh + port in one register (97.8 to 100).
+seen: main/Unknown/File_0x80056f70, main/Unknown/team_management_screens, menus/menus/stadium_select, game/game/fielding/fielder, main/Unknown/File_0x80058394 and 11 more
 
 ### Call argument loads through an extra copy → pass the expression straight into the argument list
 A value computed into a local, or in a separate statement before the call, adds a copy such as lwz plus mr or extsb. Passing the expression straight into the argument list reached 100, where a separate statement gave 91.6. A ternary passed as the last argument was closer than a precomputed local. `cb(n->flags & 8)` put the masked value in r3, where `if (cb && (n->flags & 8)) cb();` gave rlwinm. into r0.
@@ -148,3 +149,7 @@ seen: main/C3/actor/act, main/Unknown/File_0x80025c58.c, twelve-small-DOL-files 
 ### One-use local or temp changes allocation across a routine → remove it and use the field or expression directly
 A one-use local in a long routine can decide which register holds a counter or base. Removing one fixed a function (98.94 to 100) by folding the counter into a post-increment in the loop condition. In practice_fieldingRelated, removing a one-use `state` local moved the routine from 93.925 to 100. Test the field directly.
 seen: game/game/stadium/sta_c1, practice_modes (practice_fieldingRelated)
+
+### Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
+The star-move code (`translateStarPitchHitIndex(star - 1)`, then `swing = star - 1; pitch = star - 1;`) keeps `star` live across the call and recomputes pitch from it, while swing reuses the argument's value. Ours CSE'd both to the argument. `pitch = (u8)star - 1` (or `star - 1U`) gives a different expression tree and the target's code (96.9 to 100 with other fixes). The same block appears in text_76874.
+seen: main/Unknown/File_0x80058394

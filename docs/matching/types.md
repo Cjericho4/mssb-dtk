@@ -69,8 +69,8 @@ A u16 parameter dropped a clrlwi the target has (70.81% to 75.97% as s32). A par
 seen: debug/debug/rep_02A8, debug/debug/rep_7730, debug/debug/rep_7BF0, game/game/stadium/stadium_framework, and 8 more
 
 ### Callee return width shows as extsh, extsb or clrlwi in callers → prototype the callee to match the target
-A callee returning int removed an extsh at its callers, where the shared header said s16. A local s16 prototype added extsh for an s32-returning function. Declare a file-local prototype when the header is too narrow, and say why in a comment.
-seen: File_0x80056ae4, debug/debug/rep_7730, main/Unknown/File_0x8004c9fc, main/Unknown/model, and 8 more
+A callee returning int removed an extsh at its callers, where the shared header said s16. A local s16 prototype added extsh for an s32-returning function. Declare a file-local prototype when the header is too narrow, and say why in a comment. MWCC always re-extends a u8 call result, so a u8 result stored to a u16 field with no clrlwi means the caller saw an int return, even when the definition must stay u8 to match (translateStarSwing: 93.4 to 100 with `int translateStarSwing(u8)` declared in the caller).
+seen: File_0x80056ae4, debug/debug/rep_7730, main/Unknown/File_0x8004c9fc, main/Unknown/model, main/Unknown/File_0x80058394, and 8 more
 
 ### u8 or BOOL result tested in the caller → measure both; u8 keeps clrlwi, BOOL can drop it, and a flag tested later can need u8
 A `u8` return whose caller tests `old != new` got a clrlwi, and BOOL removed it. A BOOL flag tested later emitted `mfcr; extrwi`, where `u8` gave `clrlwi.`. The CLZ idiom needed an int BOOL for its first two tests, and u8 scored worse in bobomb_derby.
