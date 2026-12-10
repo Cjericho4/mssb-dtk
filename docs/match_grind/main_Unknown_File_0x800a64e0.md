@@ -2,7 +2,7 @@
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| DecompressDiskData | pending (policy) | 95.09 | The draft (from upstream) still uses asm blocks (`mtctr`, `loop:`/`bdnz`, `li r28-r30, 0`) and `#pragma opt_unroll_factor_limit`. In plain C the best is 80.90: the target's guardless, un-unrolled mtctr/bdnz copy loop and the unused r28-r30 saves have no C form found. Whether to replace the asm draft with the C form is waiting on the user. |
+| DecompressDiskData | pending (asm kept) | 95.09 | The draft (from upstream) uses asm blocks (`mtctr`, `loop:`/`bdnz`, `li r28-r30, 0`) and `#pragma opt_unroll_factor_limit`. In plain C the best is 80.90: the target's guardless, un-unrolled mtctr/bdnz copy loop and the unused r28-r30 saves have no C form found. User decision (2026-12-10): keep the asm draft for now; don't replace it with the C form. |
 
 ## DecompressDiskData
 worked:
@@ -18,7 +18,7 @@ dead ends:
   - Named `r0`/`r5` in the block, `tP` load/store inside or outside it: 78.91 to 82.28. Naming `r0` in an asm block stops MWCC from using r0 anywhere else in the function, but the target's C parts use r0 freely, so the original block (if any) did not name r0.
   - C locals for the temps (`subf src, lookBack, tP; lbz b, 0(src); stb b, 0(tP)`): 80.47, or 83.83 with `mtctr` in its own block before the `tP` load. The C parts then match apart from numbering, but r28-r30 are no longer saved, so lookBack lands in r30 and the frame is 0x10 instead of 0x20.
   - So a clean asm loop does not reproduce the target either. Only the fake `li r28-r30` clobbers make the saves appear.
-next: none in C or clean asm. The open question is what makes the target save r28-r30 without using them; neither a C loop nor a clean asm block does. The plain C form above is ready if the asm draft is to be replaced.
+next: none in C or clean asm. The open question is what makes the target save r28-r30 without using them; neither a C loop nor a clean asm block does. The plain C form above stays on record; the asm draft is kept by user decision.
 
 ## Open questions
 - `compressedFlag - 1` in case 0 of ReadDataFromDisk looks like a compression-type enum. No enum exists in the repo, so it stays literal.
