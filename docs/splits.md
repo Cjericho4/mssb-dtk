@@ -1854,6 +1854,9 @@ common `.bss` at `0x803C6780`, and `File_0x800a6304.c` is earlier in `.text`.
 `0x80326430-0x80326D40`) has no range. Those objects are `static`, so a flip
 links but fails all four sha1 checks (two copies, `.sbss` shifted).
 
+Resolved the same day by marking the common region (next section): `synth.c`,
+`hw_aramdma.c` and `hw_dolphin.c` now own their `.bss` and are `Matching`.
+
 ### Data for existing game units
 
 | unit | added | evidence |
@@ -2429,3 +2432,75 @@ inlines (two toggle `superstarUnlocked` flags). They plausibly implement the ite
 SET", "KOOPA STA FLAG SET", ...). No `.rodata` table is free for it (teamselect's `0x438-0x4B0` and captain_select's
 `0x4B0-0x568` each hold one table and their own constants), so it is the tail of `teamselect.c` or the head of
 `captain_select.c`. No inlining, data or leaf-call evidence picks between the two.
+
+## 2026-12-10: the common `.bss` region
+
+Everything from `g_TeamManagement` (`0x803297E0`) to the end of `.bss` is
+common `.bss` (round 4, "Leads checked and not applied"). Four units owned
+`.bss` inside it without the `common` flag (`File_0x800a6304`,
+`File_0x800a64e0`, `C3/control/frustum`, `C3/skinning/SKNControl`), so any
+non-common claim between `0x802E9F80` and the region made dtk's link order
+cyclic. That blocked `synth.c`, `hw_aramdma.c` and `hw_dolphin.c`.
+
+`config.yml` now sets `common_start: 0x803297E0`. dtk marks every split from
+there on as common and skips the non-common to common edge when it resolves
+the link order, so the cycle is gone.
+
+**The inflation bug is real here.** The linker is GC/1.3.2. It sets the size of
+the first common symbol in each object to the size of all of that object's
+common symbols, and moves the rest after it (docs/common_bss.md). A first test
+with `common_start` alone put the tail out of place by `0x3DF8`, because
+`lbl_803C6CF8` was the first of 16 commons in one auto object. So each object in
+the region has to hold exactly one original TU's commons, with the first
+symbol at its true size. The original layout shows the same bug:
+
+- `lbl_80367318` is `StadiumLightInput[4]`, 0x40 bytes, but takes 0x51E4. That
+  is 0x40 + `destAnimStructs` (0x204C), aligned to 8, + `hugeAnimStruct` (0x3154).
+  The three are one TU; `model.c` is their only common reader.
+- `g_TeamManagement` is listed at 0x24C98. The 15 objects after it, up to
+  `g_Challenge`, add up to 0x17CE0, which leaves 0xCFB8 for the struct. Its
+  known fields end at 0xCFA6.
+
+**What is split.** The chunk `0x803297E0-0x803C6780` stays one non-common auto
+object. Its auto split starts below `common_start`, so dtk does not mark it, and
+it links byte for byte as before. Splitting it per TU is still open: claiming
+the HVQM4 tables (`File_0x800dfdd4`, `0x80328DA0-0x803297E0`) ends the auto
+object at `0x803297E0`. That makes the chunk common, and `g_TeamManagement`
+inflates over all 48 symbols (tested, and the claim was taken back). The tail
+from `0x803C6780` is split by TU:
+
+| range | owner | objects | evidence |
+|---|---|---|---|
+| `0x803C6780-0x803C6990` | `File_0x800a6304.c` | `data` | existing claim |
+| `0x803C6990-0x803C6CF8` | `File_0x800a64e0.c` | `gDataDecompressorValues`, now `align:8` | existing claim; the 4 bytes before it are alignment |
+| `0x803C6CF8-0x803C7420` | auto | `lbl_803C6CF8` (`LoadState`), now 0x728 | `LoadState` has fields up to 0x722, and `movie.c` reads `lbl_803C6CF8[0x722]`. `currentReadPtr` (+0x708) and `lbl_803C7408` (+0x710) were dtk labels for fields of it and are removed. The owner is `dvdsys.c` or `File_0x800a7568.c`, so it stays auto. |
+| `0x803C7420-0x803C77B8` | `graphic.c` | `g_Graphic` | `GraphicState`, 0x398 |
+| `0x803C77B8-0x803C7838` | `File_0x800a9520.c` | `g_PadInput` | the only reader between `graphic.c` and `mcard.c` |
+| `0x803C7838-0x803C7898` | auto | `mcardState` | `mcard.c` is `Matching` and declares it `extern` |
+| `0x803C7898-0x803C78A4` | `File_0x800acf14.c` | `memoryUsedOrStorage` | the reader between `mcard.c` and `movie.c` |
+| `0x803C78A4-0x803C7A24` | `movie.c` | `lbl_803C78A4`, now 0x180 | `movie.c` is the only reader. Eight separate commons would inflate the first by 0x160, and the layout shows no gap, so it is one object. The labels at +0x20, +0xF0, +0x130, +0x15C, +0x16C, +0x170 and +0x178 are removed. |
+| `0x803C7A24-0x803C8A24` | `File_0x800b0a14.c` | `DSS_Head1` | declared in its header |
+| `0x803C8A24-0x803CB1FC` | `sprt.c` | `lbl_803C8A24` | the only reader |
+| `0x803CB1FC-0x803CB49C` | `C3/control/frustum.c` | `lbl_803CB1FC` | existing claim |
+| `0x803CB49C-0x803CB6FC` | auto | `lbl_803CB49C` (now 0x60), `lbl_803CB5FC` | `GXTlutObj[8]` is 0x60. One TU, inflated by 0x100. `DisplayObject.c` is `Matching` and declares them `extern`. |
+| `0x803CB6FC-0x803CB734` | `C3/skinning/SKNControl.c` | `SKAccBuffers` (now 0x18), `SKBuffers` | `sAccBuffers[2]` is 0x18. One TU, inflated by 0x10. |
+
+objdiff does not score common symbols as a section. The `.bss` scores of the
+four existing owners went from a number to none; no function changed.
+
+**Claims this unblocked.** `Musyx/synth.c` `.bss 0x8030E388-0x8030F970`,
+`Musyx/hw_aramdma.c` `.bss 0x80326430-0x80326D40` and `Musyx/hw_dolphin.c`
+`.bss 0x80326D40-0x80328DA0`. All three are `Matching`. These symbol changes
+went with them:
+
+- `lbl_8030EE1C` is renamed `synthJobTable`: MusyX's name, at the same offset
+  and size as the C.
+- `inpAuxA` (0x484), `aramStreamBuffers` (0x408) and `dsp_task` (0x60) are
+  trimmed to their real sizes (0x480, 0x400, 0x50). The rest was alignment
+  padding.
+- `hw_aramdma.c`'s `.bss` follows first use in the emitted code. A plain
+  `static aramQueueInit` (inlined, and its out-of-line copy dead-stripped)
+  puts `aramQueueLo` first.
+- `hw_dolphin.c`'s `.sbss` needed its statics uninitialised and declared
+  last-to-first.
+

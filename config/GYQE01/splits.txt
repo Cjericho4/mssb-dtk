@@ -1306,13 +1306,13 @@ Unknown/File_0x800a6304.c:
 	extab       start:0x800065D8 end:0x800065E0
 	extabindex  start:0x80008424 end:0x80008430
 	.text       start:0x800A6304 end:0x800A64E0
-	.bss        start:0x803C6780 end:0x803C6990
+	.bss        start:0x803C6780 end:0x803C6990 align:4 common
 
 Unknown/File_0x800a64e0.c:
 	extab       start:0x800065E0 end:0x80006618
 	extabindex  start:0x80008430 end:0x80008484
 	.text       start:0x800A64E0 end:0x800A6900
-	.bss        start:0x803C6990 end:0x803C6CF8
+	.bss        start:0x803C6990 end:0x803C6CF8 align:4 common
 
 Unknown/dvdsys.c:
 	extab       start:0x80006618 end:0x80006650
@@ -1358,6 +1358,7 @@ Unknown/graphic.c:
 	extabindex  start:0x80008544 end:0x8000858C
 	.text       start:0x800A7C08 end:0x800A8518
 	.rodata     start:0x800E77C8 end:0x800E7800
+	.bss        start:0x803C7420 end:0x803C77B8 align:4 common
 	.sdata      start:0x803CBAD0 end:0x803CBAD8
 	.sdata2     start:0x803CCED0 end:0x803CCEE0
 
@@ -1372,6 +1373,7 @@ Unknown/File_0x800a9520.c:
 	extabindex  start:0x80008658 end:0x80008670
 	.text       start:0x800A94C4 end:0x800A983C
 	.data       start:0x80110080 end:0x80110090
+	.bss        start:0x803C77B8 end:0x803C7838 align:4 common
 
 Unknown/File_0x800a983c.c:
 	extab       start:0x80006760 end:0x80006768
@@ -1389,6 +1391,7 @@ Unknown/mcard.c:
 
 Unknown/File_0x800acf14.c:
 	.text       start:0x800ACF14 end:0x800AD070
+	.bss        start:0x803C7898 end:0x803C78A4 align:4 common
 
 Unknown/movie.c:
 	extab       start:0x80006808 end:0x800068E8
@@ -1396,6 +1399,7 @@ Unknown/movie.c:
 	.text       start:0x800AD070 end:0x800B0724
 	.rodata     start:0x800E7B50 end:0x800E7CB0
 	.data       start:0x801101C0 end:0x801112F0
+	.bss        start:0x803C78A4 end:0x803C7A24 align:4 common
 	.sdata      start:0x803CBAD8 end:0x803CBB10
 	.sbss       start:0x803CC170 end:0x803CC1B0
 	.sdata2     start:0x803CCEE8 end:0x803CCF08
@@ -1417,6 +1421,7 @@ Unknown/sound.c:
 
 Unknown/File_0x800b0a14.c:
 	.text       start:0x800B0A14 end:0x800B0CB8
+	.bss        start:0x803C7A24 end:0x803C8A24 align:4 common
 
 Unknown/File_0x800b0cb8.c:
 	extab       start:0x80006910 end:0x80006918
@@ -1429,6 +1434,7 @@ Unknown/sprt.c:
 	.text       start:0x800B0D28 end:0x800B2AC8
 	.rodata     start:0x800E7D10 end:0x800E7D28
 	.data       start:0x80111340 end:0x80111640
+	.bss        start:0x803C8A24 end:0x803CB1FC align:4 common
 	.sdata      start:0x803CBB18 end:0x803CBB48
 	.sbss       start:0x803CC1C0 end:0x803CC1E8
 	.sdata2     start:0x803CCF30 end:0x803CCF58
@@ -1471,7 +1477,7 @@ C3/control/frustum.c:
 	extabindex  start:0x80008B38 end:0x80008B5C
 	.text       start:0x800B7D3C end:0x800B845C
 	.data       start:0x80111670 end:0x801116A0
-	.bss        start:0x803CB1FC end:0x803CB49C
+	.bss        start:0x803CB1FC end:0x803CB49C align:4 common
 	.sdata2     start:0x803CCFC0 end:0x803CCFD8
 
 C3/control/control.c:
@@ -1536,7 +1542,7 @@ C3/skinning/SKNControl.c:
 	extab       start:0x80006C20 end:0x80006C40
 	extabindex  start:0x80008D90 end:0x80008DC0
 	.text       start:0x800BF074 end:0x800BFE90
-	.bss        start:0x803CB6FC end:0x803CB734
+	.bss        start:0x803CB6FC end:0x803CB734 align:4 common
 
 C3/skinning/SKNAsm.c:
 	.text       start:0x800BFE90 end:0x800C0770
@@ -1552,6 +1558,7 @@ Musyx/seq.c:
 
 Musyx/synth.c:
 	.text       start:0x800C4AB4 end:0x800C7F60
+	.bss        start:0x8030E388 end:0x8030F970
 	.sbss       start:0x803CC248 end:0x803CC290
 	.sdata2     start:0x803CD100 end:0x803CD140
 
@@ -1643,10 +1650,12 @@ Musyx/dsp_import.c:
 
 Musyx/hw_aramdma.c:
 	.text       start:0x800DD7A0 end:0x800DE2A0
+	.bss        start:0x80326430 end:0x80326D40
 	.sbss       start:0x803CC3A8 end:0x803CC3C8
 
 Musyx/hw_dolphin.c:
 	.text       start:0x800DE2A0 end:0x800DE7F0
+	.bss        start:0x80326D40 end:0x80328DA0
 	.sbss       start:0x803CC3C8 end:0x803CC3F8
 
 Musyx/hw_memory.c:

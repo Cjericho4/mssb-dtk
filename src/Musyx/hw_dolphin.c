@@ -7,17 +7,19 @@
 static DSPTaskInfo dsp_task ATTRIBUTE_ALIGN(8);
 static u16 dram_image[4096] ATTRIBUTE_ALIGN(32);
 
-static volatile u32 oldState = 0;
-static volatile u16 hwIrqLevel = 0;
+/* Uninitialised small-data statics are emitted in reverse declaration order,
+ * so these are declared last-to-first to give the target's .sbss layout. */
+static SND_SOME_CALLBACK userCallback;
+static u8 salAIBufferIndex;
+void* salAIBufferBase;
+static volatile u32 salDspIsDone;
+static volatile u32 salLogicIsWaiting;
+static volatile u32 salLogicActive;
+static volatile OSTick salLastTick;
+static volatile u32 salDspInitIsDone;
 static OSThreadQueue lbl_803CC3D0;
-static volatile u32 salDspInitIsDone = 0;
-static volatile OSTick salLastTick = 0;
-static volatile u32 salLogicActive = 0;
-static volatile u32 salLogicIsWaiting = 0;
-static volatile u32 salDspIsDone = 0;
-void* salAIBufferBase = NULL;
-static u8 salAIBufferIndex = 0;
-static SND_SOME_CALLBACK userCallback = NULL;
+static volatile u16 hwIrqLevel;
+static volatile u32 oldState;
 
 #define DMA_BUFFER_LEN 0x280
 

@@ -43,7 +43,9 @@ static STREAM_BUFFER *aramIdleStreamBuffers;
 
 static void InitStreamBuffers();
 
-static inline void aramQueueInit()
+/* Plain static: inlined into aramInit, and its out-of-line copy (dead-stripped at
+ * link) references aramQueueLo first, which gives the target's .bss order. */
+static void aramQueueInit()
 {
   aramQueueLo.write = aramQueueLo.valid = 0;
   aramQueueHi.write = aramQueueHi.valid = 0;
