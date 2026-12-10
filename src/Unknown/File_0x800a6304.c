@@ -57,15 +57,15 @@ void fn_800A63C8(void)
 u32 fn_800A6418(u32 param_1)
 {
     u32 new_val;
+    u32 base;
 
     param_1 = ALIGN_NEXT(param_1, 32);
-    new_val = data.values1[data.count1]._00 + data.values1[data.count1]._04;
-    
-    data.count1++;
-    
+    base = data.values1[data.count1]._00;
+    new_val = base + data.values1[data.count1++]._04;
+
     data.values1[data.count1]._00 = new_val;
     data.values1[data.count1]._04 = param_1;
-    
+
     data.tempValue = data.values2[data.count2]._00 - (new_val + param_1);
 
     return data.values1[data.count1]._00;
