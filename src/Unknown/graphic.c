@@ -1,4 +1,5 @@
 #include "Unknown/graphic.h"
+#include "Unknown/graphic_state.h"
 #include "Dolphin/os.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/vi.h"
@@ -10,26 +11,6 @@ void fn_800AD054(int lo, int hi);
 void graphicPreRetraceCallback(u32 retraceCount);
 extern u8 lbl_802ED140[];
 GXColor lbl_803CBAD0 = { 0x00, 0x00, 0x00, 0xFF };
-
-extern struct {
-    /* 0x000 */ void* xfb;
-    /* 0x004 */ void* xfbEnd;
-    /* 0x008 */ GXFifoObj* fifo;
-    /* 0x00C */ GXRenderModeObj* renderMode;
-    /* 0x010 */ GXRenderModeObj renderModeOverscan;
-    /* 0x04C */ DrawCallbackNode* callbacks;
-    /* 0x050 */ void* fifoEnd;
-    /* 0x054 */ void* arenaHi;
-    /* 0x058 */ u32 spareSize;
-    /* 0x05C */ OSThreadQueue retraceQueue; /* woken at the vertical blank; waitRetraceAndCopyDisp sleeps on it */
-    /* 0x064 */ u8 _064[0x68 - 0x64];
-    /* 0x068 */ OSThread drawThread;
-    /* 0x380 */ OSThreadQueue wakeQueue;
-    /* 0x388 */ OSSemaphore doneSemaphore;
-    /* 0x394 */ u8 _394[2];
-    /* 0x396 */ u8 drawing;
-    /* 0x397 */ u8 drawPhase;
-} g_Graphic;
 
 void drawThreadMain(void) {
     g_Graphic.drawPhase = 0;
@@ -130,8 +111,8 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, u16 overscan) {
     u32 xfbBytes;
     GXRenderModeObj* mode;
 
-    g_Graphic._394[0] = 0;
-    g_Graphic._394[1] = 0;
+    g_Graphic.retraceInterval = 0;
+    g_Graphic.retraceCountdown = 0;
     OSCreateThread(&g_Graphic.drawThread, (OSThreadStartFunction)drawThreadMain, NULL, lbl_802ED140 + 0x2000, 0x2000, 12, 1);
     OSInitThreadQueue(&g_Graphic.wakeQueue);
     OSInitSemaphore(&g_Graphic.doneSemaphore, 0);
@@ -201,4 +182,13 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, u16 overscan) {
     GXSetCopyClear(lbl_803CBAD0, 0xFFFFFF);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     VISetBlack(FALSE);
+}
+
+void graphicPreRetraceCallback(u32 retraceCount) {
+    if (!g_Graphic.drawing) {
+        if (--g_Graphic.retraceCountdown < 0) {
+            g_Graphic.retraceCountdown = g_Graphic.retraceInterval;
+            OSWakeupThread(&g_Graphic.retraceQueue);
+        }
+    }
 }

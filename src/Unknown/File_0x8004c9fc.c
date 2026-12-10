@@ -2228,3 +2228,12 @@ void fn_80051D00(void) {
     CSS_CAPTAIN_SCENE_PHASE = 0;
     currentDrawingItem->func = fn_8005138C;
 }
+
+void fn_80052188(void) {
+    CHAR_SELECT_BYTE(0x8E) = 0;
+    CHAR_SELECT_BYTE(0x8F) = 0;
+    CHAR_SELECT_BYTE(0x90) = 0;
+    CHAR_SELECT_BYTE(0x7C) = 0;
+    CHAR_SELECT_BYTE(0x7D) = 0;
+    CHAR_SELECT_BYTE(0x7E) = 0;
+}
