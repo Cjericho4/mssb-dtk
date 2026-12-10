@@ -862,5 +862,14 @@
   "from": 97.5,
   "to": 97.595,
   "desc": "L1: `maxD` initialiser -> assignment after the declarations"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:gv",
+  "unit": "main/Unknown/model",
+  "function": "fn_80011358",
+  "from": 99.485,
+  "to": 100.0,
+  "desc": "order src,stadiumTable,obj,table,entry,bone,i"
  }
 ]

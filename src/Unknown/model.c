@@ -58,6 +58,7 @@
 #include "Unknown/File_0x8004b7f4.h"
 #include "Unknown/File_0x800bd8c4.h"
 #include "Unknown/File_0x80052734.h"
+#include "text/text.h"
 
 typedef struct _StadiumLightInput {
     Vec pos;
@@ -116,7 +117,8 @@ s32 lbl_803CBBF0;
 typedef struct HugeAnimStruct {
     /* 0x0000 */ u8 _0000[0x60];
     /* 0x0060 */ ActorObjectTable* actorTable;
-    /* 0x0064 */ u8 _0064[0x13C - 0x64];
+    /* 0x0064 */ ActorObjectTable* ballActorTable; /* BALL_MODEL_COUNT entries, built by fn_8001F8A4 */
+    /* 0x0068 */ u8 _0068[0x13C - 0x68];
     /* 0x013C */ struct HandModelEntry* modelEntries;
     /* 0x0140 */ u8 _0140[0x2C50 - 0x140];
     /* 0x2C50 */ void* objects[(0x3154 - 0x2C50) / 4];
@@ -1849,6 +1851,124 @@ static inline void drawActorEntry(ActorObjectEntry* entry, int group, MtxPtr cam
     case 8:
         fn_8001DD58(actor, group, camera, 8, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7]);
         break;
+    }
+}
+
+void fn_80011000(void) {
+    s32 i;
+    u8* file = screenTextArray.unk780;
+
+    for (i = 0; i < 4; i++) {
+        screenTextArray.unk784[i] = file + ((u32*)file)[i];
+    }
+    for (i = 0; i < 4; i++) {
+        u8* tex = screenTextArray.unk784[i];
+
+        convertTextureHeader(tex);
+        tex = screenTextArray.unk784[i];
+        screenTextArray.textBanks[8 + i] = (TextBank*)(tex + *(u16*)(tex + 0x20) * 32 + 4);
+    }
+    convertTextureHeader(screenTextArray.unk794);
+    for (i = 0; i < 9; i++) {
+        u8* tex = screenTextArray.unk794;
+
+        screenTextArray.textBanks[12 + i] = (TextBank*)(tex + *(u16*)(tex + 0x20 + i * 0x20) * 32 + 4);
+    }
+    screenTextArray.texCoordScaleX = 1;
+    screenTextArray.texCoordScaleY = 1;
+}
+
+void fn_80011140(void) {
+    s32 i;
+
+    for (i = 0; i < 30; i++) {
+        screenTextArray.blocks[i].state = 0;
+        screenTextArray.channels[i].graphics = NULL;
+    }
+    screenTextArray.skipFlags = 0;
+}
+
+void fn_800111B4(TextBank* bank) {
+    s32 count = bank->count;
+    u32* p = (u32*)bank->strings;
+
+    do {
+        *p += (u32)bank;
+        p++;
+    } while (--count != 0);
+}
+
+ActorObjectEntry* getAnimObjectActor(ModelStateObject* obj) {
+    return &hugeAnimStruct.actorTable->entries[obj->slot];
+}
+
+u8* fn_800111FC(u8* obj, BOOL flag) {
+    s32 idx;
+    u8* rec;
+
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
+        return obj;
+    }
+    idx = (s8)obj[0x255] % 4;
+    HA_SLOTS.pool[idx + 4][0x25D] = 0;
+    HA_SLOTS.pool[idx][0x25D] = 0;
+    rec = HA_SLOTS.pool[idx + (flag != 0) * 4];
+    HA_SLOTS.objects[idx] = rec;
+    if ((s8)rec[0x255] != (s8)obj[0x255]) {
+        fn_8001BA44(idx, OBJ_S16(obj, 0x62), obj[0x25F], obj[0x262], 0, obj[0x265], obj[0x269]);
+        OBJ_S16(rec, 0x64) = OBJ_S16(obj, 0x64);
+        OBJ_S16(rec, 0x6C) = OBJ_S16(obj, 0x6C);
+        rec[0x25E] = obj[0x25E];
+        rec[0x260] = obj[0x260];
+        rec[0x263] = obj[0x263];
+        rec[0x266] = obj[0x266];
+        rec[0x26A] = obj[0x26A];
+        rec[0x26D] = obj[0x26D];
+        OBJ_S16(rec, 0x66) = OBJ_S16(obj, 0x66);
+        OBJ_S16(rec, 0x6E) = OBJ_S16(obj, 0x6E);
+        rec[0x261] = obj[0x261];
+        rec[0x264] = obj[0x264];
+        rec[0x267] = obj[0x267];
+        rec[0x26B] = obj[0x26B];
+        rec[0x26E] = obj[0x26E];
+    }
+    return rec;
+}
+
+void fn_80011358(s32 index, s32 hand) {
+    Actor* src;
+    ActorObjectTable* ballTable;
+    u8* obj;
+    ActorObjectTable* table;
+    ActorObjectEntry* entry;
+    u16 bone;
+    s32 i;
+
+    if (index < 0 || index >= ANIM_OBJECT_COUNT) {
+        return;
+    }
+    if ((obj = hugeAnimStruct.objects[index]) == NULL || (table = hugeAnimStruct.actorTable) == NULL ||
+        (ballTable = hugeAnimStruct.ballActorTable) == NULL) {
+        return;
+    }
+    bone = *(u16*)(obj + 0x1AA);
+    if (bone == 0xFFFF) {
+        return;
+    }
+    if (hand < 0 || hand >= 5) {
+        hand = 4;
+    }
+    entry = &table->entries[(s8)obj[0x255]];
+    if (hand == 4) {
+        fn_800B2BA8(entry->actor, bone, NULL, 0);
+        return;
+    }
+    src = ballTable->entries[21 + hand].actor;
+    for (i = 0; i < src->totalBones; i++) {
+        if (src->boneArray[i]->dispObj != NULL) {
+            fn_800B2BA8(entry->actor, bone, src, i);
+            return;
+        }
     }
 }
 

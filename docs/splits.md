@@ -2181,6 +2181,11 @@ Rules, in order:
 1. Evidence wins where it exists.
    - `fn_80011000` ... `fn_80011358` go to `model.c`. Their only data is
      `hugeAnimStruct` (model's), and `text_init.c` before them is `Matching`.
+     Drafting showed this holds only from `getAnimObjectActor` (`0x800111D8`) on.
+     `fn_80011000`, `fn_80011140` and `fn_800111B4` touch only
+     `screenTextArray`/`TextBank` (font-page textures, block clear, TextBank
+     relocation), so they look like the tail of `text_init.c`. They stay in
+     `model.c` until they match, because `text_init.c` is `Matching`.
    - `fn_80023AA4` goes to `objinit.c`, whose `.bss` pool it writes.
    - `fn_8006CEBC`/`fn_8006CF6C` stay out of `challenge_progress.c` (menu
      glue, see above). The next unit is the Dolphin SDK, so the pair gets its

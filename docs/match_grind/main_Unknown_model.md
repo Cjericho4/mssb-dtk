@@ -1,9 +1,12 @@
-# main/Unknown/model  (.text 95.77%, 68/102 functions matched)
+# main/Unknown/model  (.text 95.82%, 72/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
-fn_80015468, fn_800177B4, fn_8001F16C); older 100% functions are not recorded per function.
+fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
+functions are not recorded per function.
 
 | function | status | pct | what is left |
 |---|---|---|---|
+| fn_80011000 | pending | 96.66 | base address and loop counter swap r30/r31; third loop's offset induction form |
+| fn_800111FC | pending | 98.15 | 4 bytes short: target computes the chosen record in r5, stores it, then `mr r31` |
 | fn_80011A60 | exhausted | 99.00 | register swap r9/r10 between the slot pointer and the second part pointer |
 | fn_80011CA8 | exhausted | 66.51 | 472 bytes short; copy-in recomputes the record base; write-back through 28 stacked addresses |
 | LoadModel | pending | 98.57 | obj/texPalette swap; layout/geo setup could be shared with attachHandModel |
@@ -38,6 +41,24 @@ fn_80015468, fn_800177B4, fn_8001F16C); older 100% functions are not recorded pe
 | resetGameStadiumStateOnExit | pending | 94.14 | 28 bytes short; array clear |
 | somethingFileHandlingLoadingRelated | exhausted | 95.51 | archive pointer reloads |
 | fn_8001F8A4 | exhausted | 98.70 | geo/i register swap |
+
+## fn_80011000
+dead ends:
+- Declaration orders, no `file` local, explicit four relocations, `i = 0; for (;...)`: 96.66 (same).
+- Separate counter for loop 1, 2 or 3 (95.41 for 2 or 3); `int i` 94.26, `u32 i` 93.45.
+- Pool pointer local (90.3-90.9); loops 1/2/3 as static inlines (95.4-96.66).
+- Loop 3 offset as (i + 1) * 0x20 (89.65), off counter (52-90), u16 array view (85.56), desc local (same).
+- Loop 2 without the tex local or with the call on the global (92.04).
+- A 0x20-byte descriptor struct `((T*)tex)[i + 1].count`: 96.79, not kept (shape not provable).
+next: what makes the screenTextArray base the first saved register; target's loop 3 keeps (i * 0x20 + 0x20) as one value and adds 0x20/0x40 for the unrolled copies.
+
+## fn_800111FC
+worked: `(flag != 0) * 4` (rlwinm form) 77.63 -> 85.17; records and object store through HA_SLOTS.pool/objects 98.15.
+dead ends:
+- Chained `objects[idx] = rec = ...` either way, record computed twice, `k` local, objects[] reload (85.9).
+- Whole body under `if (toy field)` with obj reassigned (93.32 / 96.89), prev/obj rename (94.87).
+- Static inline for the record select, the store, or the copy block: 98.15 (same).
+next: source that leaves the record in a scratch register for the store and the slot compare and copies it to r31 afterwards.
 
 ## fn_80011A60
 worked: slot as &HA_SLOTS.objects[idx], s8 buffers: 98.98.
@@ -250,6 +271,15 @@ extabindex 0 -> 95.02, .sdata2 77.88 -> 73.08 (about 6 of 120 bytes; pool layout
 unchanged. The pre-reorder source is in build/.match_grind/model.c.prereorder (local only).
 
 ## Open questions
+- `objdiff-cli diff -u` scores fn_800196D8, challengeMapRelated, fn_8001B35C, getAnimRelatedCoordinates and
+  challengeMapMaybe at 99.74-99.98 (.sdata2 floats shown as @3230/@3780, not lbl_803CC4B8/lbl_803CC4D0); `report
+  generate` scores all five 100. Use the report for these.
+- fn_80011000, fn_80011140 and fn_800111B4 touch only screenTextArray / TextBank (font-page textures, block and channel
+  clear, TextBank relocation called from menus text code); they read like text_init.c code (text_init.c ends at
+  0x80011000), not model code. The split was moved on hugeAnimStruct evidence, which only the other three show.
+- hugeAnimStruct+0x64 is now `ballActorTable` (25 entries, BALL_MODEL_COUNT); fn_80011358 uses entries 21 + hand
+  (hand 0-3, 4 = clear): the 21 is enum-shaped, no enum exists.
+- screenTextArray+0x780..0x797 is now unk780 (file of four offsets), unk784[4], unk794; TextBank+0 is `u16 count`.
 - HA_SLOTS.flags is s8 now (every read was already cast to s8; stores write -1). fn_8001196C and fn_80011BE4 matched.
 - .data 45.09% was not moved by the reorder, so the jump tables are not only an ordering problem. .sdata2 73.08%.
 - The byte at `*HA(0x307A)` is compared with 0, 3 and 5 (a mode value); no enum exists.
