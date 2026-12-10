@@ -199,7 +199,7 @@ void wallBallEmptyHook(void) {
 // .text:0x00115C24 size:0x494
 void wallBallInitializeValues(void) {
     int j;
-    int i;
+    s32 i;
 
     if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
         initializeSomethingDuringTransition();
@@ -271,8 +271,7 @@ void wallBallInitializeValues(void) {
             g_Scores.inningLimit = wallBall_inningLimits[4];
         }
 
-        j = 0;
-        for (i = 0; i < 4; i++) {
+        for (i = 0, j = 0; i < 4; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 int fielderIndex;
                 g_Minigame.playerSlots.participantSlot[j] = i;
@@ -288,19 +287,15 @@ void wallBallInitializeValues(void) {
         wallBallRotatePitchers(TRUE);
 
         for (i = 0; i < WALL_BALL_WALL_COUNT; i++) {
-            MaybeWallBallStruct* wall = WALL_BALL_WALL(i);
-            wall->_28 = 0;
-            wall->coinRelated[0] = i;
+            WALL_BALL_WALL(i)->_28 = 0;
+            WALL_BALL_WALL(i)->coinRelated[0] = i;
             g_Minigame.wallIndexTracker[i] = i;
         }
         g_Minigame.wallBallGameState = WALL_BALL_GAME_STATE_CALCULATE_NEW_WALLS;
         g_Minigame._1A80 = 0;
         g_Minigame._1A78 = 0;
-        {
-            u8* special = (u8*)&g_Minigame + MINIGAME_OFFSET(wallBallSpecialWallPos);
-            for (i = 0; i < 2; i++) {
-                *special++ = (i & 1) ? 0 : 6;
-            }
+        for (i = 0; i < 2; i++) {
+            (&g_Minigame.wallBallSpecialWallPos)[i] = (i & 1) ? 0 : 6;
         }
         g_Minigame.wallBallPitcherRotationCounter = 0;
         g_Minigame.wallBallRotatePitchersInd = FALSE;
@@ -311,7 +306,7 @@ void wallBallInitializeValues(void) {
         g_Minigame._1A8C[0] = 0;
 
         for (i = 0; i < WALL_BALL_MAX_COINS; i++) {
-            WALL_BALL_COIN_VISIBLE(i) = FALSE;
+            g_Minigame.coinState[i] = FALSE;
         }
 
         minigamesSetSomePointers();
