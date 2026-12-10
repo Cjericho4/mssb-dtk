@@ -95,9 +95,9 @@ Unknown/File_0x80020048.c:
 	.text       start:0x80020048 end:0x80020278
 
 Unknown/File_0x80020278.c:
-	extab       start:0x800059E8 end:0x80005A28
-	extabindex  start:0x8000723C end:0x8000729C
-	.text       start:0x80020278 end:0x80021188
+	extab       start:0x800059E8 end:0x80005A38
+	extabindex  start:0x8000723C end:0x800072B4
+	.text       start:0x80020278 end:0x800211F0
 	.data       start:0x800EEFD0 end:0x800EF508
 	.sdata      start:0x803CB7C8 end:0x803CB7D8
 
@@ -260,9 +260,9 @@ Unknown/File_0x800486e0.c:
 	.text       start:0x800486E0 end:0x80048764
 
 Unknown/File_0x80048764.c:
-	extab       start:0x80006040 end:0x80006048
-	extabindex  start:0x80007BC0 end:0x80007BCC
-	.text       start:0x80048764 end:0x80048820
+	extab       start:0x80006040 end:0x80006050
+	extabindex  start:0x80007BC0 end:0x80007BD8
+	.text       start:0x80048764 end:0x80048C14
 
 Unknown/File_0x80048c14.c:
 	extab       start:0x80006050 end:0x80006068
@@ -467,7 +467,7 @@ Unknown/File_0x80062674.c:
 Unknown/File_0x80062764.c:
 	extab       start:0x80006398 end:0x800063D8
 	extabindex  start:0x800080C4 end:0x80008124
-	.text       start:0x80062764 end:0x80062948
+	.text       start:0x80062764 end:0x8006295C
 	.data       start:0x80108B18 end:0x80108B90
 
 Unknown/File_0x8006295c.c:
@@ -509,31 +509,31 @@ Unknown/File_0x800639bc.c:
 	.sdata2     start:0x803CC8F0 end:0x803CC8F8
 
 Unknown/mb_subfunc.c:
-	extab       start:0x80006468 end:0x800064F8
-	extabindex  start:0x800081FC end:0x800082D4
-	.text       start:0x80064754 end:0x80069A68
+	extab       start:0x80006468 end:0x80006500
+	extabindex  start:0x800081FC end:0x800082E0
+	.text       start:0x80064754 end:0x80069A98
 	.rodata     start:0x800E69B8 end:0x800E6A00
 	.data       start:0x80108DB8 end:0x8010924C
 	.sdata      start:0x803CB8D0 end:0x803CB8D8
 
 Unknown/File_0x80069a98.c:
-	extab       start:0x80006500 end:0x80006508
-	extabindex  start:0x800082E0 end:0x800082EC
-	.text       start:0x80069A98 end:0x80069AD4
+	extab       start:0x80006500 end:0x80006510
+	extabindex  start:0x800082E0 end:0x800082F8
+	.text       start:0x80069A98 end:0x80069B68
 
 Unknown/File_0x80069b68.c:
-	extab       start:0x80006510 end:0x80006580
-	extabindex  start:0x800082F8 end:0x800083A0
-	.text       start:0x80069B68 end:0x8006C0D0
+	extab       start:0x80006510 end:0x80006588
+	extabindex  start:0x800082F8 end:0x800083AC
+	.text       start:0x80069B68 end:0x8006C100
 	.data       start:0x80109250 end:0x801093E8
 	.sdata      start:0x803CB8D8 end:0x803CB8E0
 	.sbss       start:0x803CBD30 end:0x803CBD38
 	.sdata2     start:0x803CC8F8 end:0x803CC938
 
 Unknown/File_0x8006c100.c:
-	extab       start:0x80006588 end:0x80006598
-	extabindex  start:0x800083AC end:0x800083C4
-	.text       start:0x8006C100 end:0x8006C398
+	extab       start:0x80006588 end:0x800065A0
+	extabindex  start:0x800083AC end:0x800083D0
+	.text       start:0x8006C100 end:0x8006C3F0
 	.data       start:0x801093E8 end:0x80109420
 	.sdata      start:0x803CB8E0 end:0x803CB8F0
 	.sdata2     start:0x803CC938 end:0x803CC940
@@ -541,7 +541,7 @@ Unknown/File_0x8006c100.c:
 Unknown/File_0x8006c3f0.c:
 	extab       start:0x800065A0 end:0x800065B0
 	extabindex  start:0x800083D0 end:0x800083E8
-	.text       start:0x8006C3F0 end:0x8006C488
+	.text       start:0x8006C3F0 end:0x8006C48C
 	.sbss       start:0x803CBD38 end:0x803CBD40
 
 challenge/challenge_progress.c:

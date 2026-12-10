@@ -2236,19 +2236,26 @@ handlers: they use the same `CharacterStateActor` fields and
 per-character switches as its Goomba handler. `File_0x8004b284` is an
 impact-effect spawner and shares nothing with them.
 
-Still in `auto_*` units, both neighbours `Matching` (rule 4):
+Both neighbours `Matching` (rule 4). Each was drafted into the unit before
+it, and that unit's split was extended only once the function matched, so
+every unit stays `Matching`:
 
-| functions | to draft into |
-|---|---|
-| `fn_80021188`, `fn_800211BC` | `File_0x80020278` |
-| `fn_80048820`, `fn_80048BEC` | `File_0x80048764` |
-| `fn_80062948` | `File_0x80062764` |
-| `fn_80069A68` | `mb_subfunc` |
-| `fn_80069AD4`, `fn_80069B08` | `File_0x80069a98` |
-| `fn_8006C0D0` | `File_0x80069b68` |
-| `fn_8006C398` | `File_0x8006c100` |
-| `fn_8006C488` | `File_0x8006c3f0` |
-| `fn_800C07BC` | `File_0x800c0770` (the next unit is `Musyx/seq`) |
+| functions | unit | placement evidence |
+|---|---|---|
+| `fn_80021188`, `fn_800211BC` | `File_0x80020278` | none |
+| `fn_80048820`, `fn_80048BEC` | `File_0x80048764` | none (debug-menu input handler and draw pass) |
+| `fn_80062948` | `File_0x80062764` | weak, for the next unit: it requests the voice-2 stop that `File_0x8006295c` consumes |
+| `fn_80069A68` | `mb_subfunc` | none |
+| `fn_80069AD4`, `fn_80069B08` | `File_0x80069a98` | `fn_80069AD4` waits for the value `endDemo` (this unit) sets; `fn_80069B08` is referenced only from `File_0x80069b68` (weak, for the next unit) |
+| `fn_8006C0D0` | `File_0x80069b68` | strong: it starts `fn_8006BE00`, defined in this unit |
+| `fn_8006C398` | `File_0x8006c100` | fills the record layout this unit's `fn_8006C2B4`/`fn_8006C13C` read |
+| `fn_8006C488` | `File_0x8006c3f0` | none (empty function) |
+
+Not placed: `fn_800C07BC` (`0x800C07BC-0x800C0A8C`, a stable merge sort)
+is at 93.03% drafted, so it stays in its `auto_*` unit. Placing it in
+`File_0x800c0770` also needs extab/extabindex lines and
+`-cpp_exceptions on` on that unit. Draft and dead ends:
+`docs/match_grind/rule4_gap_functions.md`.
 
 ## The options / settings gap in the menus REL (2026-10-21)
 
