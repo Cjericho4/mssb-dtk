@@ -2503,4 +2503,9 @@ went with them:
   puts `aramQueueLo` first.
 - `hw_dolphin.c`'s `.sbss` needed its statics uninitialised and declared
   last-to-first.
+- Later, `Musyx/hardware.c` took `.bss 0x80326420-0x80326430` (`salHooks`,
+  an `SND_HOOKS2`, trimmed from 0x10 to its real 0xC; the last 4 bytes are
+  padding before `aramQueueLo`). Without the range the `Matching` link failed
+  with "multiply-defined: 'salHooks'". It is not common: it sits below
+  `common_start`.
 
