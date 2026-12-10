@@ -3,6 +3,7 @@ name: Build
 on:
   push:
   pull_request:
+  workflow_dispatch: # "Run workflow" button on the Actions tab
 
 jobs:
   build:
