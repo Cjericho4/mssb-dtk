@@ -1,6 +1,6 @@
 # main/Unknown/model  [S1] -- PARTIAL (small functions only)
 
-## Status (report 2026-12-10 [O4]: unit .text 95.62%, 68/102 functions at 100%)
+## Status (report 2026-12-10 [O4]: unit .text 95.77%, 68/102 functions at 100%)
 
 Earlier header: final status after first pass [S2] (unit .text 80.28%, 34/102 functions at 100%).
 
@@ -55,7 +55,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_800189E4 | matched | 100.00 |
 | fn_80018B38 | matched | 100.00 |
 | fn_80018B74 | exhausted | 97.50 |
-| fn_80018DEC | pending | 90.37 |
+| fn_80018DEC | exhausted | 90.37 |
 | fn_800196D8 | matched | 100.00 |
 | fn_80019A60 | matched | 100.00 |
 | fn_80019C00 | pending | 99.86 |
@@ -1590,3 +1590,43 @@ fn_80011CA8 (second visit, nothing new -> exhausted)
   [4] copy-in as a 6-iteration loop -> 45.49 (the target is unrolled; reverted).
   [5] descriptor 0 alone addressed directly (`HA(slot * 0x27C) + 0x140`) -> 63.52 (+0.36): single-site nudge, not applied
       because the same form at all six sites ([3]) is worse.
+
+## Final round, part 2 [O4] (check-in 26)
+fn_80018DEC (second visit, nothing new -> exhausted)
+  baseline: 90.24% local, 90.37% report
+  [4] the first (one-slot) carve loop as `while (n > 14)`, `for (n = 15; n > 14; n--)`, `for (n = 15; n >= 15; n--)`,
+      `for (j = 0; j < 1; j++)` with n beside it: all folded to straight code, 87.11; `do { } while (n > 14)` 89.99.
+  [5] `for (; n > 14; n--)` with `n = 15` moved to the declaration, before the allocation branches, or before the size
+      rounding: all still folded, 87.11.
+  remaining: the target keeps this loop in the general 8x + remainder shape with n = 15 and trip count 1 held in registers
+      (`li r3,15; li r5,1; cmpwi r3,14; ble`). No source form tried keeps MWCC from folding it; the opening scan's
+      lbl_803CB790 load placement is unchanged.
+
+## What is left (summary at the end of the [O4] pass, 2026-12-10)
+State: 68/102 functions at 100%, .text 95.77%, .data 45.09%, .sdata2 77.88%. Every exhausted row has its log above.
+
+Not worth more time (register numbering / scheduling only, or every distinct form already measured):
+  fn_80017814 99.91, fn_80019C00 99.86, fn_800145F8 99.70, fn_80017340 99.59, fn_8001B4D8 99.42, fn_8001DB74 99.30,
+  fn_80011A60 99.00, fn_8001B5EC 98.80 (a mode-0-only form reaches 98.99 but is a one-branch nudge), fn_8001A3FC 98.73,
+  fn_8001F8A4 98.70, LoadModel 98.57, loadAndAnimateCharacter 98.52, fn_80017098 98.50, fn_8001D2D4 98.29,
+  fn_8001E784 97.94, fn_80018B74 97.50 (sweep's maxD deinit win recorded in sweep_wins.json, not applied),
+  fn_80016344 97.49, practice_loadAllGraphics 97.25, fn_8001500C 96.83, fn_80014204 95.99,
+  somethingFileHandlingLoadingRelated 95.51.
+
+Structural leads (a real shape difference the source has not reproduced yet):
+  - fn_80011CA8 66.51: 472 bytes short. The target recomputes the record base for every descriptor copy-in and holds
+    owner-form descriptor pointers (slot * 3 + k / 2) * 0xD4 + 0x140 live for the write-back, which stores through 28
+    precomputed addresses on the stack. Every owner-form spelling tried so far misaligns the copy-in.
+  - animationInitializationRunnerRelated 85.32: the target unrolls the 13-slot clear (12 store pairs + guarded remainder)
+    and fully unrolls the 9-slot carve; ours keeps loops.
+  - setupAnimationModelMemory 85.74: the hoisted `li r0,0` before the toy-field branch and source-order pointer/zero stores.
+  - fn_80018DEC 90.37: the first carve loop kept unfolded in the target (see part 2 above).
+  - fn_8001758C 92.06, animateModelArmsGlovesBats 92.08, fn_80016710 93.55: existing drafts, shape not yet aligned.
+  - fn_80012B90 93.39: possibly a shared inline with attachHandModel (finishHandItemLoad is the current split).
+
+Blocked by the parked whole-file reorder (the user has parked it; do not do it piecemeal either):
+  - .data 45.09%: the switch jump tables are emitted in function-definition order, so their placement only lines up
+    once the functions are in the target's (reverse address) order.
+  - fn_8001BE50 96.99 / fn_8001BA44 94.71: the attach tail needs fn_8001B308 defined before them.
+  - resetGameStadiumStateOnExit 94.14: the 4x4 clear unroll differs with the current definition order.
+  - fn_8001AB10 94.64 / fn_80014990 96.76: the `bne; b` branch shape follows definition order.
