@@ -2,9 +2,13 @@
 #include "Dolphin/vec.h"
 #include "HugeAnimStruct.h"
 #include "Unknown/File_0x8004c094.h"
+#include "C3/actor.h"
+#include "C3/skinning.h"
 
 // 0x80062BE4-0x80062F38: one translation unit by its .data run (docs/splits.md,
 // 2026-11-21): small particle-effect front ends that skip when the stadium flag is set.
+// 0x80062F38-0x80063028 joined by default rule (docs/splits.md, 2026-12-10): an actor
+// bone callback and its installer, next to the bone-flip setup in fn_80062ED4.
 
 ParticleBurstParams lbl_80108B90 = {
     NULL, 24, 30, 25, 1,
@@ -43,6 +47,7 @@ extern void fn_80032284(Vec* pos);
 extern void fn_800324EC(u16 id, s32 kind, s32 kind2, void* params);
 extern void fn_8004B1C0(s32 type, void* obj, s32 a, s32 b);
 extern void fn_8006C3F8(u8* obj, s32 a, s32 b, f32 frame);
+extern void CTRLBuildMatrix_Flip(Control* control, Mtx m, u32 r5);
 
 void fn_80062BE4(Vec* pos) {
     if (lbl_80366158._28 != 1) {
@@ -106,31 +111,47 @@ void fn_80062E6C(u8* obj, s32 a, s32 b) {
     }
 }
 
-typedef struct SlotEntryList {
-    /* 0x00 */ u8 _00[6];
-    /* 0x06 */ u16 count;
-    /* 0x08 */ u8 _08[0x10];
-    /* 0x18 */ u16** items;
-} SlotEntryList;
-
-int fn_80062ED4(void* obj, SlotEntryList** list) {
-    u8* item;
-    SlotEntryList* l = *list;
+int fn_80062ED4(void* obj, Actor** actor) {
+    sBone* bone;
+    Actor* a = *actor;
     int i;
 
-    for (i = 0; i < l->count; i++) {
-        item = (u8*)l->items[i];
+    for (i = 0; i < a->totalBones; i++) {
+        bone = a->boneArray[i];
 
-        switch (*(u16*)item) {
+        switch (bone->boneID) {
         case 'A':
         case 'C':
         case 'E':
         case 'G':
         case 'I':
         case 'K':
-            item[0x137] = 2;
+            bone->unk137 = 2;
             break;
         }
     }
+    return 0;
+}
+
+s32 fn_80062F38(sBone* bone, sBone* parentBone, MtxPtr local, f32 weight) {
+    switch (bone->boneID) {
+    case 'F':
+        fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
+        CTRLBuildMatrix_Flip(&parentBone->animationCtrl, local, 0);
+        return TRUE;
+    case 'J':
+        fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
+        CTRLBuildMatrix_Flip(&parentBone->animationCtrl, local, 0);
+        return TRUE;
+    case 'L':
+        fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
+        CTRLBuildMatrix_Flip(&parentBone->animationCtrl, local, 0);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+int fn_80063010(void* obj, Actor** actor) {
+    (*actor)->unk94 = fn_80062F38;
     return 0;
 }
