@@ -46,7 +46,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - Named enumerator's value differs from the .s immediate → check the enumerator's numeric value
 
 ### Compare opcode differs from the target (cmpwi or cmpw, cmplwi or cmplw) → take the operand's signedness from the target's compare
-A bare `u8` compare gives `cmplwi`. An `int` gives `cmpw`, and a `u32` counter gives `cmplwi`. An unsigned literal `0x10U` gives `cmplwi` on a u8 flag. Read the opcode first. An int colour moved bB_connectingBarrels from 76.38% to 78.99%.
+A bare `u8` compare gives `cmplwi`. An `int` gives `cmpw`, and a `u32` counter gives `cmplwi`. An unsigned literal `0x10U` gives `cmplwi` on a u8 flag. Read the opcode first. An int colour moved bB_connectingBarrels from 76.38% to 78.99%. `lbz; cmpwi` against a constant (no `extsb`) is a `u8` field cast to `(int)`, e.g. `(int)g_Challenge.opponentCaptainCharID == CHAR_ID_BOWSERJR`.
 seen: debug/debug/rep_7BF0, debug/debug/rep_7730, game/game/ball/ball_physics, game/game/minigame/barrel_batter, and 15 more
 
 ### Store of li -1 where the target has li -1, not li 0xff → declare the field s8, or cast the destination if the global stays u8

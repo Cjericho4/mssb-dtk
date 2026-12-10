@@ -21,6 +21,7 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Compare operand or sense differs from the target → write the compare form the target shows
 - Branch op is inverted (beq vs bne, blt vs bge) → invert the if and check the logic
 - Bool from a compare has the wrong idiom → assign a default, then override; test both polarities
+- Bool from separate `li 1`/`li 0; b join` leaves tested once with `clrlwi.` → u8 static inline with an if/return per leaf
 - Loop exit or loop test differs → move the test, use `while (1)`, or `goto found` after the loop
 - Block looks dead or condition looks wrong → resolve every branch target and keep the original form
 - Field or call re-tested without reload in the target → flat if/else-if, or re-read the global
@@ -119,6 +120,10 @@ seen: debug/debug/rep_7730, game/game/minigame/bobomb_derby, game/game/stadium/s
 The target's branch idiom is `li 0; cmplwi; bne; li 1`. A ternary or if/else between two literals gave the branchless `subfic; cntlzw; srwi` instead. On calculateBobble, `modeFlag = 1; if (a != b) modeFlag = 0;` gave 99.90% and `modeFlag = 0; if (a == b) modeFlag = 1;` gave 99.92%, which matched. `x = A || B;` compiled branchless, while `x = 0; if (A || B) x = 1;` matched.
 A zero test that the target materialises with `cntlzw` kept that form when the predicate returned `condition ? TRUE : FALSE` and the field was read at each caller.
 seen: game/game/fielding/fielder, game/game/fielding/fielder_ai, and 1 more
+
+### Bool from separate `li 1`/`li 0; b join` leaves tested once with `clrlwi.` → u8 static inline with an if/return per leaf
+Each return of a u8 static inline becomes its own `li; b join`, and the caller's `if` tests the joined byte with `clrlwi.`. `return x != 0;` gives `neg; or; srwi` instead, and `&&`/`||` value forms or ternaries share leaves. A condition the target tests twice in a row (the second copy dead) was written twice; nothing else produced the second compare (92.34 single if/else, 99.72 with both tests).
+seen: main/Unknown/File_0x80061b9c
 
 ### Loop exit or loop test differs → move the test, use `while (1)`, or `goto found` after the loop
 A break test inside its if was one branch off. Moving the test outside the if matched the target's jump to the count check (98.39% to 100%). An outer scan as `while (1) { if (type == 3) break; ... }` scored 91.51%, a `for` with the same test 81.8%, and a goto loop 62.9%.
