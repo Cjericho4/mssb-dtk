@@ -4,7 +4,8 @@
 #include "mssbTypes.h"
 
 typedef struct _CharacterStateActor {
-    /*0x000*/ u8 _000[0x30];
+    /*0x000*/ u8 _000[0x2C];
+    /*0x02C*/ u8* _02C;
     /*0x030*/ u8* _030;
     /*0x034*/ u8 _034[0x62 - 0x34];
     /*0x062*/ s16 _062;
