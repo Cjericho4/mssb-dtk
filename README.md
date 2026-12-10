@@ -1,14 +1,43 @@
 Mario Superstar Baseball
 ========================
 
-[![Build Status]][actions] ![Code Progress] ![Game Code Progress] ![Menus Code Progress] ![Data Progress]
+[![Build Status]][actions] ![Code Progress] ![Functions Progress] ![Files Progress] ![Fuzzy Progress] ![Data Progress]
+
+![Game Code Progress] ![Menus Code Progress] ![DOL Code Progress]
 
 [Build Status]: https://github.com/LittleCoaks/mssb-dtk/actions/workflows/build.yml/badge.svg?branch=main
 [actions]: https://github.com/LittleCoaks/mssb-dtk/actions/workflows/build.yml
 [Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode.json
+[Functions Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Ffunctions.json
+[Files Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Ffiles.json
+[Fuzzy Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Ffuzzy.json
+[Data Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fdata.json
 [Game Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode_game.json
 [Menus Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode_menus.json
-[Data Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fdata.json
+[DOL Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode_dol.json
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LittleCoaks/mssb-dtk/badges/progress_dark.svg">
+  <img alt="Matched code bytes, functions and files over time" src="https://raw.githubusercontent.com/LittleCoaks/mssb-dtk/badges/progress.svg">
+</picture>
+
+What the measures count:
+
+- **Code bytes**: bytes of code in functions that match exactly, out of all
+  code bytes. This is the main measure of how much of the game is done.
+  A function that is 99.9% matched counts as 0 here and under Functions.
+- **Functions**: functions that match exactly, out of all functions. This runs
+  ahead of Code bytes because small functions tend to be matched first.
+- **Files**: source files that match completely and are marked `Matching` in
+  `configure.py`, out of all files. A file with one function left counts as 0.
+- **Fuzzy match**: how closely all code matches, weighted by size, with partial
+  credit for functions that are close but not exact. A function that is 99.9%
+  matched counts as 99.9% here.
+- **Data**: bytes of data that match, out of all data bytes.
+
+The chart and badges update on every push to `main`. The history behind the
+chart is `history.json` on the [`badges`](https://github.com/LittleCoaks/mssb-dtk/tree/badges)
+branch.
 
 A work-in-progress decompilation of Mario Superstar Baseball (GameCube), built
 with [decomp-toolkit](https://github.com/encounter/decomp-toolkit). This
