@@ -4,8 +4,8 @@
 
 `.github/workflows/build.yml` builds `GYQE01` on every push and pull request.
 
-- **Build container:** `ghcr.io/littlecoaks/mssb-dtk-build:main`, built by a
-  private `LittleCoaks/mssb-dtk-build` repository made from
+- **Build container:** `ghcr.io/littlecoaks/littlecoaks-mssb-dtk-build:main`, built by a
+  private `LittleCoaks/littlecoaks-mssb-dtk-build` repository made from
   `encounter/dtk-template-build` (see [Build Repository](#build-repository)).
   Its `orig/GYQE01` needs `sys/main.dol` and `files/aaaa.dat`; the workflow runs
   `decompress.py` to extract the RELs. The package must give this repository

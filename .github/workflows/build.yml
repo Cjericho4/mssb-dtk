@@ -9,7 +9,7 @@ jobs:
     # This is a *private* build container holding the game files.
     # See docs/github_actions.md for more information.
     container:
-      image: ghcr.io/littlecoaks/mssb-dtk-build:main
+      image: ghcr.io/littlecoaks/littlecoaks-mssb-dtk-build:main
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
