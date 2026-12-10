@@ -83,8 +83,8 @@ A clrlwi at the assignment marks a u8 local. A mr there, with clrlwi at each use
 seen: game/game/baserunning/play_result_tracking, game/game/sound/m_sound, menus/menus/main_menu, menus/captain_select/captain_select, and 6 more
 
 ### Narrow local extended before every read, or once at the assignment → measure int and s16 for the local
-An int local takes one extension at the assignment. An s16 local takes one per use. Five s16 locals changed to int moved SelectBetterFielder from 79.61% to 98.71%, but two other functions regressed. An s16 angle local gave 100% where the target extends after each assignment.
-seen: game/game/fielding/fielder, game/game/stadium/sta_c2, game/game/stadium/sta_c5, game/game/stadium/stadium_yoshi_park, and 5 more
+An int local takes one extension at the assignment. An s16 local takes one per use. Five s16 locals changed to int moved SelectBetterFielder from 79.61% to 98.71%, but two other functions regressed. An s16 angle local gave 100% where the target extends after each assignment. The width also moves the schedule with no extension in sight: a switch-assigned class value used once as `x << 16` emitted its `slwi` too early as s32 and in the target's slot as s16 (97.51 to 100); s8 and u8 scored 98.76 and 98.64.
+seen: game/game/fielding/fielder, game/game/stadium/sta_c2, game/game/stadium/sta_c5, game/game/stadium/stadium_yoshi_park, main/Unknown/File_0x80056ae4, and 5 more
 
 ### Field read through lhz, lha, lhax or an (s16) cast → the load's opcode sets the field's signedness
 `lhz` means u16 and `lha` means s16. Retyping InputStruct._08 to u16 took atBat_Fielders from 98.95% to 100%. An `(s16)` cast gave `lhax` on starRankTextIDs. An s16 array subscript did not give `lhax` on dictionary.

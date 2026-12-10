@@ -1,3 +1,5 @@
+#define TEAM_MANAGEMENT_LOCAL_VIEW
+
 #include "Unknown/File_0x80056ae4.h"
 #include "challenge/challenge_progress.h"
 
@@ -9,28 +11,39 @@
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
 
-s16 challenge_getStarRank(int charID);
+// The team-management state this unit touches; see TEAM_MANAGEMENT_LOCAL_VIEW
+// for why the full-size type is not used.
+extern struct {
+    /* 0x0000 */ u8 _0000[0xCF7A];
+    /* 0xCF7A */ u8 textBlocks[3];
+    /* 0xCF7D */ u8 _CF7D[0xCF92 - 0xCF7D];
+    /* 0xCF92 */ E(u8, CHECK_STARS_SCENE) challengeCheckStarsMenuSceneLoadingNumber;
+    /* 0xCF93 */ u8 _CF93[0xCF96 - 0xCF93];
+    /* 0xCF96 */ s8 checkStarsMenuCharIndex;
+    /* 0xCF97 */ u8 _CF97[0xCF9A - 0xCF97];
+    /* 0xCF9A */ u8 numberOfChallengeStarsForPlayer;
+    /* 0xCF9B */ u8 _CF9B;
+    /* 0xCF9C */ s16 playerIndexNoVariants;
+} g_TeamManagement;
 
 #define REC(scene, k) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (k)].object)
+#define REC_IN(scene, base, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + (i)].object)
 
 void drawStarProgressionMenu(MenuScene* scene) {
-    CharacterStats* rosterRow;
-    CharStaticIndex* staticIdx;
-    s16 charID;
+    E(s16, CHAR_ID) charID;
+    s16 requirementRow;
     s32 variantClass;
-    s32 starClass;
-    u8 fieldValue;
+    s16 starClass;
+    E(u8, CHARACTER_CLASS) charClass;
     u16 descTextID;
-    s32 rank;
     s32 i;
 
-    rosterRow = &((CharacterStats*)inMemRoster)[g_TeamManagement.checkStarsMenuCharIndex];
-    charID = *(s16*)((u8*)rosterRow + 0x24);
-    staticIdx = &characterStaticIndexes[charID];
-    g_TeamManagement.playerIndexNoVariants = staticIdx->trackerIdx;
+    charID = inMemRoster[0][g_TeamManagement.checkStarsMenuCharIndex].stats.CharID;
+    g_TeamManagement.playerIndexNoVariants = characterStaticIndexes[charID].trackerIdx;
+    requirementRow = characterStaticIndexes[charID].requirementRow;
 
     variantClass = g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].variantClassification;
-    fieldValue = ((u8*)&Static_Stats_Tables.characterStats[charID / 9][charID % 9])[0x31];
+    charClass = Static_Stats_Tables.characterStats[charID / 9][charID % 9].stats.CharacterClass;
 
     starClass = variantClass;
     switch (variantClass) {
@@ -52,45 +65,42 @@ void drawStarProgressionMenu(MenuScene* scene) {
         break;
     }
 
-    REC(scene, 31)->frame = starClass << 16;
-    REC(scene, 32)->playMode = 1;
-    REC(scene, 36)->frame = fieldValue << 16;
-    REC(scene, 37)->frame = charID << 16;
-    REC(scene, 38)->frame = (4 - determineIfMissionDescriptionIsShown(charID)) << 16;
+    REC(scene, 0x1F)->frame = starClass << 16;
+    REC(scene, 0x20)->playMode = UI_PLAY_FORWARD;
+    REC(scene, 0x24)->frame = charClass << 16;
+    REC(scene, 0x25)->frame = charID << 16;
+    REC(scene, 0x26)->frame = (4 - determineIfMissionDescriptionIsShown(charID)) << 16;
 
     if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].inGameMissionTracker[0].shownOnPauseMenu != 0) {
-        descTextID = starMissionDisplayRules[staticIdx->requirementRow][0].textID;
+        descTextID = starMissionDisplayRules[requirementRow][0].textID;
+    } else if (starMissionDisplayRules[requirementRow][0].minScoutRow <= g_Challenge.difficulty) {
+        descTextID = 0x1C5;
     } else {
-        if (starMissionDisplayRules[staticIdx->requirementRow][0].minScoutRow > g_Challenge.difficulty) {
-            descTextID = 0x1C6;
-        } else {
-            descTextID = 0x1C5;
-        }
+        descTextID = 0x1C6;
     }
 
     if (g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber == CHECK_STARS_SCENE_LOAD) {
         g_TeamManagement.textBlocks[0] = text_initializeNewChannel((UnkText988Arg*)scene, 0x4F, 0, 0, charID + 8, 0);
-        rank = challenge_getStarRank(g_TeamManagement.playerIndexNoVariants);
-        g_TeamManagement.textBlocks[1] = text_initializeNewChannel(
-            (UnkText988Arg*)scene, 0x50, 1, 0, (s16)starRankTextIDs[staticIdx->requirementRow] + rank, 0);
+        g_TeamManagement.textBlocks[1] = text_initializeNewChannel((UnkText988Arg*)scene, 0x50, 1, 0,
+            starRankTextIDs[characterStaticIndexes[charID].requirementRow] + challenge_getStarRank(g_TeamManagement.playerIndexNoVariants), 0);
         g_TeamManagement.textBlocks[2] = text_initializeNewChannel((UnkText988Arg*)scene, 0x51, 0, 0, descTextID, 0);
         screenTextArray.blocks[g_TeamManagement.textBlocks[2]].justify = 1;
     } else {
         text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[0], 0, charID + 8);
-        rank = challenge_getStarRank(g_TeamManagement.playerIndexNoVariants);
-        text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[1], 0, (s16)starRankTextIDs[staticIdx->requirementRow] + rank);
+        text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[1], 0,
+            starRankTextIDs[characterStaticIndexes[charID].requirementRow] + challenge_getStarRank(g_TeamManagement.playerIndexNoVariants));
         text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[2], 0, descTextID);
     }
 
     for (i = 0; i < g_TeamManagement.numberOfChallengeStarsForPlayer; i++) {
         if (challengeStarRelatedInd(g_TeamManagement.playerIndexNoVariants, i)) {
-            REC(scene, 0x3B + i)->flags |= UI_FLAG_VISIBLE;
-            REC(scene, 0x3B + i)->playMode = 1;
+            REC_IN(scene, 0x3B, i)->flags |= UI_FLAG_VISIBLE;
+            REC_IN(scene, 0x3B, i)->playMode = UI_PLAY_FORWARD;
         } else {
-            REC(scene, 0x3B + i)->flags &= ~UI_FLAG_VISIBLE;
+            REC_IN(scene, 0x3B, i)->flags &= ~UI_FLAG_VISIBLE;
         }
-        REC(scene, 0x45 + i)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 0x31 + i)->flags &= ~UI_FLAG_VISIBLE;
-        REC(scene, 0x45 + i)->frame = 0;
+        REC_IN(scene, 0x45, i)->flags &= ~UI_FLAG_VISIBLE;
+        REC_IN(scene, 0x31, i)->flags &= ~UI_FLAG_VISIBLE;
+        REC_IN(scene, 0x45, i)->frame = 0;
     }
 }
