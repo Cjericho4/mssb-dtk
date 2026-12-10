@@ -28,6 +28,7 @@
 // functions that have no C yet.
 
 #define CHAR_SELECT_BYTE(off) (((u8 *)&charSelectStruct)[off])
+#define CSS_S8(off) (((s8 *)&charSelectStruct)[off])
 
 extern Unk803C5F74 lbl_803C5F74;
 extern u8 lbl_800EFBA4[0x10];
@@ -488,11 +489,12 @@ void fn_8004CCC0(void) {
     if (lbl_803C5F74.state == 0) {
         lbl_803C5F74.state = 1;
         if (lbl_803C5F74.unk1A >= 0) {
-            s32 channel = text_initializeNewChannel((UnkText988Arg *)item, 8, lbl_800FEAAC[lbl_803C5F74.unk01][2],
-                                                    lbl_803C5F74.unk1A, lbl_803C5F74.unk18, 0);
-            u16 block = channel;
+            u16 block;
+
+            lbl_803C5F74.unk16 = text_initializeNewChannel((UnkText988Arg *)item, 8, lbl_800FEAAC[lbl_803C5F74.unk01][2],
+                                                           lbl_803C5F74.unk1A, lbl_803C5F74.unk18, 0);
+            block = lbl_803C5F74.unk16;
             screenTextArray.blocks[block].justify = 1;
-            lbl_803C5F74.unk16 = channel;
             screenTextArray.blocks[block].verticalAlign = 1;
             if (lbl_803C5F74.unk1B != 0) {
                 ((void (*)(s32, s16, s16, s16, s16))text_setInsertedValues)(
@@ -515,11 +517,11 @@ void fn_8004CCC0(void) {
             if (lbl_803C5F74.unk02 == 0) {
                 if (frame >= 5) {
                     flags |= 1;
-                    CSS_TEXT_SCENE_RECORD(3)->playMode = 0;
+                    CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_STOP;
                 }
             } else if (frame <= 10) {
                 flags |= 1;
-                CSS_TEXT_SCENE_RECORD(3)->playMode = 0;
+                CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_STOP;
             }
         }
         if (flags == 1) {
@@ -530,37 +532,38 @@ void fn_8004CCC0(void) {
             frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
             if (lbl_803C5F74.unk02 == 0) {
                 if (frame <= 5) {
-                    CSS_TEXT_SCENE_RECORD(3)->playMode = 0;
+                    CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_STOP;
                 } else {
-                    CSS_TEXT_SCENE_RECORD(3)->playMode = 4;
+                    CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_BACKWARD;
                 }
             } else if (frame >= 10) {
-                CSS_TEXT_SCENE_RECORD(3)->playMode = 0;
+                CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_STOP;
             } else {
-                CSS_TEXT_SCENE_RECORD(3)->playMode = 1;
+                CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_FORWARD;
             }
         }
     } else if (lbl_803C5F74.state == 3) {
         if (lbl_803C5F74.unk04 != 0) {
-            CSS_TEXT_SCENE_RECORD(0)->playMode = 4;
+            CSS_TEXT_SCENE_RECORD(0)->playMode = UI_PLAY_BACKWARD;
         }
-        CSS_TEXT_SCENE_RECORD(1)->playMode = 4;
-        flags = 0;
+        CSS_TEXT_SCENE_RECORD(1)->playMode = UI_PLAY_BACKWARD;
         if (lbl_803C5F74.unk01 == 7 || lbl_803C5F74.unk01 == 8 || lbl_803C5F74.unk01 == 10 ||
             lbl_803C5F74.unk01 == 9) {
+            flags = 0;
             frame = CSS_TEXT_SCENE_RECORD(1)->frame >> 16;
             if (frame <= 0) {
                 flags |= 1;
             }
         } else {
+            flags = 0;
             frame = CSS_TEXT_SCENE_RECORD(3)->frame >> 16;
             if (lbl_803C5F74.unk02 == 0) {
-                CSS_TEXT_SCENE_RECORD(3)->playMode = 4;
+                CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_BACKWARD;
                 if (frame <= 0) {
                     flags |= 1;
                 }
             } else {
-                CSS_TEXT_SCENE_RECORD(3)->playMode = 1;
+                CSS_TEXT_SCENE_RECORD(3)->playMode = UI_PLAY_FORWARD;
                 if (frame >= 15) {
                     flags |= 1;
                 }
@@ -575,7 +578,7 @@ void fn_8004CCC0(void) {
 
     if (lbl_803C5F74.unk1D != 0) {
         CSS_TEXT_SCENE_RECORD(6)->flags |= UI_FLAG_VISIBLE;
-        CSS_TEXT_SCENE_RECORD(6)->playMode = 1;
+        CSS_TEXT_SCENE_RECORD(6)->playMode = UI_PLAY_FORWARD;
     } else {
         CSS_TEXT_SCENE_RECORD(6)->flags &= ~UI_FLAG_VISIBLE;
     }
@@ -664,6 +667,7 @@ void fn_8004D460(BOOL isCharID, int value) {
     int i;
     int charID;
     int slot;
+    u8* ids;
 
     values = &value;
     for (i = 0; i < 1; i++) {
@@ -672,8 +676,9 @@ void fn_8004D460(BOOL isCharID, int value) {
                 charSelectStruct.cursorPos[i] = values[i];
             } else {
                 charID = characterStaticIndexes[values[i]].trackerIdx;
-                for (slot = 0; slot < CHAR_SELECT_GRID_SLOTS; slot++) {
-                    if (charID == challengeCaptainCharIDArray[CHAR_SELECT_BYTE(0x8C) * 6 + slot]) {
+                ids = challengeCaptainCharIDArray + CHAR_SELECT_BYTE(0x8C) * 6;
+                for (slot = 0; slot < CHAR_SELECT_GRID_SLOTS; ids++, slot++) {
+                    if (charID == *ids) {
                         charSelectStruct.cursorPos[i] = slot;
                         break;
                     }
@@ -685,10 +690,12 @@ void fn_8004D460(BOOL isCharID, int value) {
 
 void fn_8004D4F0(int team, int charID, BOOL add) {
     int i;
+    u8* ids;
     int id = characterStaticIndexes[charID].trackerIdx;
 
-    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
-        if (id == challengeCaptainCharIDArray[CHAR_SELECT_BYTE(0x8C) * 6 + i]) {
+    ids = challengeCaptainCharIDArray + CHAR_SELECT_BYTE(0x8C) * 6;
+    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; ids++, i++) {
+        if (id == *ids) {
             if (add) {
                 charSelectStruct.slotTeam[i] = team;
             } else {
@@ -715,7 +722,7 @@ int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16
         slots[i] = -1;
     }
 
-    if ((s8)CHAR_SELECT_BYTE(0x7F) >= 0) {
+    if (CSS_S8(0x7F) >= 0) {
         CHAR_SELECT_BYTE(0x7F)--;
         if (CHAR_SELECT_BYTE(0x7F) & 1) {
             rem = rand() % n;
@@ -729,9 +736,9 @@ int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16
                 }
             }
         }
-    } else if ((newInput & 0x20) && (s8)CHAR_SELECT_BYTE(0x7F) == -1) {
+    } else if ((newInput & INPUT_TRIGGER_R) && CSS_S8(0x7F) == -1) {
         CHAR_SELECT_BYTE(0x7F) = 0x1E;
-    } else if (processedInput & 2) {
+    } else if (processedInput & INPUT_BUTTON_RIGHT) {
         do {
             if (CHAR_SELECT_HALF(0x18) == n - 1) {
                 CHAR_SELECT_HALF(0x18) = 0;
@@ -740,7 +747,7 @@ int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16
             }
         } while (slots[CHAR_SELECT_HALF(0x18)] >= 0);
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-    } else if (processedInput & 1) {
+    } else if (processedInput & INPUT_BUTTON_LEFT) {
         do {
             if (CHAR_SELECT_HALF(0x18) == 0) {
                 CHAR_SELECT_HALF(0x18) = n - 1;
@@ -751,9 +758,9 @@ int challengeCaptainSelect_returnsCharID(u16 currentHeldInput, u16 newInput, u16
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     }
 
-    CHAR_SELECT_HALF(0x20) = challengeCaptainCharIDArray[CHAR_SELECT_BYTE(0x8C) * 6 + charSelectStruct.cursorPos[0]];
+    CHAR_SELECT_HALF(0x20) = (challengeCaptainCharIDArray + CHAR_SELECT_BYTE(0x8C) * 6)[charSelectStruct.cursorPos[0]];
 
-    if (newInput & 0x40) {
+    if (newInput & INPUT_TRIGGER_L) {
         for (i = 0; i < 9; i++) {
             if (CHAR_SELECT_HALF(0x20) == variantCharIDs[i * 5]) {
                 CHAR_SELECT_BYTE(0x83 + i)++;
@@ -884,7 +891,7 @@ void fn_8004DB90(void) {
             } else if (charSelectStruct.slotTeam[i] >= 0) {
                 CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_FORWARD;
                 color = fn_80036214(item, 0, 0, CHAR_SELECT_BYTE(0x8D));
-                CSS_CAPTAIN_RECORD(i + 3)->rgba = (color & 0xFFFFFF00) | (CSS_CAPTAIN_RECORD(i + 3)->rgba & 0xFF);
+                CSS_SCENE_RECORD_AT(3, i)->rgba = (color & 0xFFFFFF00) | (CSS_SCENE_RECORD_AT(3, i)->rgba & 0xFF);
                 CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_FORWARD;
                 CSS_CAPTAIN_RECORD(r17)->flags |= UI_FLAG_VISIBLE;
                 if ((CSS_CAPTAIN_RECORD(r17)->frame >> 16) <= 12) {
@@ -985,11 +992,11 @@ void fn_8004E2EC(void) {
             continue;
         }
         load_Icon(item, 11 + i, 1, 0x19, (challengeCaptainCharIDArray + mode * 6)[i]);
-        CSS_CAPTAIN_RECORD(11 + i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
-        CSS_CAPTAIN_RECORD(17 + i)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_CAPTAIN_RECORD(17 + i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
+        CSS_SCENE_RECORD_AT(11, i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
+        CSS_SCENE_RECORD_AT(17, i)->flags &= ~UI_FLAG_VISIBLE;
+        CSS_SCENE_RECORD_AT(17, i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
         load_Icon(item, 17 + i, 1, 0x1A, CHAR_SELECT_BYTE(0x8D));
-        CSS_CAPTAIN_RECORD(3 + i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
+        CSS_SCENE_RECORD_AT(3, i)->anchorSub = (lbl_800FE924 + mode * 6)[i];
     }
     CSS_CAPTAIN_RECORD(10)->frame = CHAR_SELECT_BYTE(0x8D) << 16;
     load_Icon(item, 23, 1, 0x1A, CHAR_SELECT_BYTE(0x8D));
@@ -1084,7 +1091,7 @@ int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHel
         }
     }
 
-    if ((s8)CHAR_SELECT_BYTE(0x7F + captainIdx) >= 0) {
+    if (CSS_S8(0x7F + captainIdx) >= 0) {
         CHAR_SELECT_BYTE(0x7F + captainIdx)--;
         if (CHAR_SELECT_BYTE(0x7F + captainIdx) & 1) {
             rnd = rand() % freeSlots;
@@ -1098,7 +1105,7 @@ int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHel
                 }
             }
         }
-    } else if ((newInput & 0x20) && (s8)CHAR_SELECT_BYTE(0x7F + captainIdx) == -1) {
+    } else if ((newInput & 0x20) && CSS_S8(0x7F + captainIdx) == -1) {
         CHAR_SELECT_BYTE(0x7F + captainIdx) = 0x1E;
     } else if (processedInput & 2) {
         cur = charSelectStruct.cursorPos[captainIdx];
@@ -1140,13 +1147,13 @@ int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHel
         cur = charSelectStruct.cursorPos[captainIdx];
         other = ((cur / 6 + 1) % 2) * 6;
         row = CSS_CAPTAIN_NAV_TABLE + (cur % 6) * 6;
-        for (k = 0; k < 12; k++) {
-            if (slotClaim[other + row[k]] < 0) {
+        for (k = 0; k < 12; row++, k++) {
+            if (slotClaim[other + *row] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[captainIdx] = other + row[k];
+            charSelectStruct.cursorPos[captainIdx] = other + *row;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     } else if (processedInput & 8) {
@@ -1157,13 +1164,13 @@ int captainSelect_processCursorMovement_getCharID(int captainIdx, u16 currentHel
         }
         other *= 6;
         row = CSS_CAPTAIN_NAV_TABLE + (cur % 6) * 6;
-        for (k = 0; k < 12; k++) {
-            if (slotClaim[other + row[k]] < 0) {
+        for (k = 0; k < 12; row++, k++) {
+            if (slotClaim[other + *row] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[captainIdx] = other + row[k];
+            charSelectStruct.cursorPos[captainIdx] = other + *row;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, SND_STUDIO_DEFAULT);
         }
     }
@@ -1270,11 +1277,11 @@ void fn_8004F10C(void) {
     if (CSS_CAPTAIN_SCENE_PHASE == 0) {
         done = 0;
         if (frame == 15) {
-            CSS_CAPTAIN_RECORD(2)->playMode = 0;
+            CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_STOP;
             done = 1;
         }
         if ((CSS_CAPTAIN_RECORD(1)->frame >> 16) == 15) {
-            CSS_CAPTAIN_RECORD(1)->playMode = 0;
+            CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_STOP;
             done++;
         }
         if (done == 2) {
@@ -1306,11 +1313,11 @@ void fn_8004F10C(void) {
         }
         done = 0;
         if ((CSS_CAPTAIN_RECORD(2)->frame >> 16) >= 55) {
-            CSS_CAPTAIN_RECORD(2)->playMode = 0;
+            CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_STOP;
             done = 1;
         }
         if ((CSS_CAPTAIN_RECORD(1)->frame >> 16) >= 50) {
-            CSS_CAPTAIN_RECORD(1)->playMode = 0;
+            CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_STOP;
             done++;
         }
         if (done >= 2) {
@@ -1320,20 +1327,20 @@ void fn_8004F10C(void) {
 
     if (CSS_CAPTAIN_SCENE_PHASE != 3) {
         for (i = 0; i < 12; i++) {
-            s32 r23 = i + 23;
-            s32 r3 = i + 3;
-            s32 r35 = i + 35;
+            s32 rec23 = i + 23;
+            s32 rec3 = i + 3;
+            s32 rec35 = i + 35;
             if (CSS_CAPTAIN_SCENE_PHASE == 0) {
-                if ((CSS_CAPTAIN_RECORD(r23)->frame >> 16) >= 5) {
-                    CSS_CAPTAIN_RECORD(r23)->playMode = 0;
+                if ((CSS_CAPTAIN_RECORD(rec23)->frame >> 16) >= 5) {
+                    CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_STOP;
                 }
             } else if (charSelectStruct.slotTeam[i] >= 0) {
-                CSS_CAPTAIN_RECORD(r23)->playMode = UI_PLAY_FORWARD;
-                CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_FORWARD;
-                CSS_CAPTAIN_RECORD(r35)->flags |= UI_FLAG_VISIBLE;
-                if ((CSS_CAPTAIN_RECORD(r35)->frame >> 16) <= 12) {
-                    CSS_CAPTAIN_RECORD(r35)->frame = 12 << 16;
-                    CSS_CAPTAIN_RECORD(r35)->playMode = UI_PLAY_FORWARD;
+                CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_FORWARD;
+                CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_FORWARD;
+                CSS_CAPTAIN_RECORD(rec35)->flags |= UI_FLAG_VISIBLE;
+                if ((CSS_CAPTAIN_RECORD(rec35)->frame >> 16) <= 12) {
+                    CSS_CAPTAIN_RECORD(rec35)->frame = 12 << 16;
+                    CSS_CAPTAIN_RECORD(rec35)->playMode = UI_PLAY_FORWARD;
                     for (k = 0; k < 4; k++) {
                         if (charSelectStruct.unk4C[0x2C + k] != 0 && charSelectStruct.cursorPos[k] == i) {
                             CSS_SCENE_RECORD_AT(k, 47)->frame = 0;
@@ -1341,44 +1348,44 @@ void fn_8004F10C(void) {
                     }
                 }
                 if (charSelectStruct.unk4C[0x28 + charSelectStruct.slotTeam[i]] != 0) {
-                    load_Icon(item, r35, 1, 0x1A, charSelectStruct.slotTeam[i] + 4);
+                    load_Icon(item, rec35, 1, 0x1A, (s8)charSelectStruct.slotTeam[i] + 4);
                 } else {
-                    load_Icon(item, r35, 1, 0x1A, charSelectStruct.slotTeam[i]);
+                    load_Icon(item, rec35, 1, 0x1A, charSelectStruct.slotTeam[i]);
                 }
             } else {
-                if ((CSS_CAPTAIN_RECORD(r35)->frame >> 16) > 12) {
-                    CSS_CAPTAIN_RECORD(r35)->playMode = UI_PLAY_BACKWARD;
+                if ((CSS_CAPTAIN_RECORD(rec35)->frame >> 16) > 12) {
+                    CSS_CAPTAIN_RECORD(rec35)->playMode = UI_PLAY_BACKWARD;
                 } else {
-                    CSS_CAPTAIN_RECORD(r35)->flags &= ~UI_FLAG_VISIBLE;
+                    CSS_CAPTAIN_RECORD(rec35)->flags &= ~UI_FLAG_VISIBLE;
                 }
                 for (k = 0; k < 4; k++) {
                     if (charSelectStruct.unk4C[0x2C + k] != 0 && charSelectStruct.cursorPos[k] == i) {
-                        if ((CSS_CAPTAIN_RECORD(r23)->frame >> 16) < 15) {
-                            CSS_CAPTAIN_RECORD(r23)->playMode = UI_PLAY_FORWARD;
-                        } else if ((CSS_CAPTAIN_RECORD(r23)->frame >> 16) > 15) {
-                            CSS_CAPTAIN_RECORD(r23)->playMode = UI_PLAY_BACKWARD;
+                        if ((CSS_CAPTAIN_RECORD(rec23)->frame >> 16) < 15) {
+                            CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_FORWARD;
+                        } else if ((CSS_CAPTAIN_RECORD(rec23)->frame >> 16) > 15) {
+                            CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_BACKWARD;
                         } else {
-                            CSS_CAPTAIN_RECORD(r23)->playMode = 0;
+                            CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_STOP;
                         }
-                        if ((CSS_CAPTAIN_RECORD(r3)->frame >> 16) < 10) {
-                            CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_FORWARD;
+                        if ((CSS_CAPTAIN_RECORD(rec3)->frame >> 16) < 10) {
+                            CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_FORWARD;
                         } else {
-                            CSS_CAPTAIN_RECORD(r3)->playMode = 0;
+                            CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_STOP;
                         }
-                        CSS_CAPTAIN_RECORD(r3)->rgba = 0xFFFFFF00 | (CSS_CAPTAIN_RECORD(r3)->rgba & 0xFF);
+                        CSS_CAPTAIN_RECORD(rec3)->rgba = 0xFFFFFF00 | (CSS_CAPTAIN_RECORD(rec3)->rgba & 0xFF);
                         break;
                     }
                 }
                 if (k >= 4) {
-                    if ((CSS_CAPTAIN_RECORD(r23)->frame >> 16) > 5) {
-                        CSS_CAPTAIN_RECORD(r23)->playMode = UI_PLAY_BACKWARD;
+                    if ((CSS_CAPTAIN_RECORD(rec23)->frame >> 16) > 5) {
+                        CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_BACKWARD;
                     } else {
-                        CSS_CAPTAIN_RECORD(r23)->playMode = 0;
+                        CSS_CAPTAIN_RECORD(rec23)->playMode = UI_PLAY_STOP;
                     }
-                    if ((CSS_CAPTAIN_RECORD(r3)->frame >> 16) != 0) {
-                        CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_BACKWARD;
+                    if ((CSS_CAPTAIN_RECORD(rec3)->frame >> 16) != 0) {
+                        CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_BACKWARD;
                     } else {
-                        CSS_CAPTAIN_RECORD(r3)->playMode = 0;
+                        CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_STOP;
                     }
                 }
             }
@@ -1401,7 +1408,7 @@ void fn_8004F10C(void) {
             if ((CSS_SCENE_RECORD_AT(i, 47)->frame >> 16) < 12) {
                 CSS_SCENE_RECORD_AT(i, 47)->playMode = UI_PLAY_FORWARD;
             } else {
-                CSS_SCENE_RECORD_AT(i, 47)->playMode = 0;
+                CSS_SCENE_RECORD_AT(i, 47)->playMode = UI_PLAY_STOP;
                 CSS_SCENE_RECORD_AT(i, 47)->frame = 12 << 16;
             }
         } else {
@@ -1448,31 +1455,31 @@ void fn_8004F964(void) {
 
     icons = mapCaptainCursorPositionToCharID;
     anchors = lbl_800FE5C8;
-    for (i = 0; i < 12; i++) {
-        load_Icon(item, 23 + i, 1, 0x19, icons[i]);
-        CSS_CAPTAIN_RECORD(i + 23)->anchorSub = anchors[i];
+    for (i = 0; i < 12; icons++, anchors++, i++) {
+        load_Icon(item, 23 + i, 1, 0x19, *icons);
+        CSS_SCENE_RECORD_AT(23, i)->anchorSub = *anchors;
         if (CHAR_SELECT_BYTE(0x90) != 0) {
             for (j = 0; j < 12; j++) {
-                if (lbl_800E854C[j] == icons[i]) {
-                    CSS_CAPTAIN_RECORD(i + 23)->frame = 5 << 16;
-                    CSS_CAPTAIN_RECORD(i + 23)->playMode = 0;
+                if (lbl_800E854C[j] == *icons) {
+                    CSS_SCENE_RECORD_AT(23, i)->frame = 5 << 16;
+                    CSS_SCENE_RECORD_AT(23, i)->playMode = 0;
                     break;
                 }
             }
         }
-        CSS_CAPTAIN_RECORD(i + 35)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_CAPTAIN_RECORD(i + 35)->anchorSub = anchors[i];
-        CSS_CAPTAIN_RECORD(i + 3)->anchorSub = anchors[i];
+        CSS_SCENE_RECORD_AT(35, i)->flags &= ~UI_FLAG_VISIBLE;
+        CSS_SCENE_RECORD_AT(35, i)->anchorSub = *anchors;
+        CSS_SCENE_RECORD_AT(3, i)->anchorSub = *anchors;
         if (charSelectStruct.slotTeam[i] >= 0) {
-            CSS_CAPTAIN_RECORD(i + 23)->frame = 25 << 16;
-            CSS_CAPTAIN_RECORD(i + 23)->playMode = 0;
-            CSS_CAPTAIN_RECORD(i + 3)->frame = 25 << 16;
-            CSS_CAPTAIN_RECORD(i + 3)->playMode = 0;
-            CSS_CAPTAIN_RECORD(i + 35)->flags |= UI_FLAG_VISIBLE;
-            CSS_CAPTAIN_RECORD(i + 35)->frame = 25 << 16;
-            CSS_CAPTAIN_RECORD(i + 35)->playMode = 0;
+            CSS_SCENE_RECORD_AT(23, i)->frame = 25 << 16;
+            CSS_SCENE_RECORD_AT(23, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(3, i)->frame = 25 << 16;
+            CSS_SCENE_RECORD_AT(3, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(35, i)->flags |= UI_FLAG_VISIBLE;
+            CSS_SCENE_RECORD_AT(35, i)->frame = 25 << 16;
+            CSS_SCENE_RECORD_AT(35, i)->playMode = 0;
             if (CHAR_SELECT_BYTE(0x74 + charSelectStruct.slotTeam[i]) != 0) {
-                load_Icon(item, 35 + i, 1, 0x1A, charSelectStruct.slotTeam[i] + 4);
+                load_Icon(item, 35 + i, 1, 0x1A, (s8)charSelectStruct.slotTeam[i] + 4);
             } else {
                 load_Icon(item, 35 + i, 1, 0x1A, charSelectStruct.slotTeam[i]);
             }
@@ -1480,7 +1487,7 @@ void fn_8004F964(void) {
     }
 
     for (i = 0; i < 4; i++) {
-        CSS_CAPTAIN_RECORD(i + 19)->frame = i << 16;
+        CSS_SCENE_RECORD_AT(19, i)->frame = i << 16;
         if (CHAR_SELECT_BYTE(0x74 + i) != 0) {
             load_Icon(item, 47 + i, 1, 0x1A, i + 4);
         } else {
@@ -1714,7 +1721,6 @@ void addOrRemoveCharacterToTeam(int team, int charID, BOOL add) {
 
 
 #define CSS_U8(off) (((u8 *)&charSelectStruct)[off])
-#define CSS_S8(off) (((s8 *)&charSelectStruct)[off])
 #define CSS_S16(off) (*(s16 *)&CSS_U8(off))
 
 #define CSS_ICON_TABLE characterIconsOnCSS
@@ -1739,11 +1745,13 @@ s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) 
     s32 pick;
     u8 *navRow;
     u8 *charRow;
+    u8 *icons;
 
     CSS_U8(0x78 + port) = 3;
 
     unclaimed = CHAR_SELECT_GRID_SLOTS;
-    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
+    icons = characterIconsOnCSS;
+    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++, icons++) {
         slotState[i] = -1;
         if ((s8)CSS_U8(0x4C + i) != 0 && CSS_S8(0x7F + port) >= 0) {
             slotState[i] = 0;
@@ -1751,7 +1759,7 @@ s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) 
         } else if (charSelectStruct.slotTeam[i] >= 0 && CSS_S8(0x7F + port) >= 0) {
             slotState[i] = 0;
             unclaimed--;
-        } else if (characterIconsOnCSS[i] == 0xFF) {
+        } else if (*icons == 0xFF) {
             slotState[i] = 5;
             unclaimed--;
         } else if (mode != 1) {
@@ -1815,13 +1823,13 @@ s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) 
         cur = charSelectStruct.cursorPos[port];
         base = ((cur / 12 + 1) % 3) * 12;
         navRow = lbl_800FDEB8 + (cur % 12) * 12;
-        for (k = 0; k < 12; k++) {
-            if (slotState[base + navRow[k]] < 0) {
+        for (k = 0; k < 12; navRow++, k++) {
+            if (slotState[base + *navRow] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[port] = base + navRow[k];
+            charSelectStruct.cursorPos[port] = base + *navRow;
             CSS_CURSOR_SFX();
         }
     } else if (flags3 & 8) {
@@ -1832,13 +1840,13 @@ s32 charGrid_moveCursor(s32 port, s32 unused, s32 flags2, s32 flags3, s32 mode) 
         }
         base *= 12;
         navRow = lbl_800FDEB8 + (cur % 12) * 12;
-        for (k = 0; k < 12; k++) {
-            if (slotState[base + navRow[k]] < 0) {
+        for (k = 0; k < 12; navRow++, k++) {
+            if (slotState[base + *navRow] < 0) {
                 break;
             }
         }
         if (k < 12) {
-            charSelectStruct.cursorPos[port] = base + navRow[k];
+            charSelectStruct.cursorPos[port] = base + *navRow;
             CSS_CURSOR_SFX();
         }
     }
@@ -1984,7 +1992,7 @@ void fn_8005138C(void) {
 
     if (CSS_CAPTAIN_SCENE_PHASE == 0) {
         if (frame >= 20) {
-            CSS_CAPTAIN_RECORD(2)->playMode = 0;
+            CSS_CAPTAIN_RECORD(2)->playMode = UI_PLAY_STOP;
             CSS_CAPTAIN_SCENE_PHASE = 1;
         }
     } else if (CSS_CAPTAIN_SCENE_PHASE == 1) {
@@ -2010,7 +2018,7 @@ void fn_8005138C(void) {
         }
     } else if (CSS_CAPTAIN_SCENE_PHASE == 3) {
         if ((CSS_CAPTAIN_RECORD(1)->frame >> 16) >= 50) {
-            CSS_CAPTAIN_RECORD(1)->playMode = 0;
+            CSS_CAPTAIN_RECORD(1)->playMode = UI_PLAY_STOP;
         }
         if ((CSS_CAPTAIN_RECORD(2)->frame >> 16) == 0) {
             CHAR_SELECT_BYTE(0x7C) = 2;
@@ -2022,23 +2030,23 @@ void fn_8005138C(void) {
 
     if (CSS_CAPTAIN_SCENE_PHASE != 3) {
         for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
-            s32 r47 = i + 47;
-            s32 r3 = i + 3;
-            s32 r119 = i + 119;
+            s32 rec47 = i + 47;
+            s32 rec3 = i + 3;
+            s32 rec119 = i + 119;
             if (characterIconsOnCSS[i] == 0xFF) {
                 continue;
             }
             if (CSS_CAPTAIN_SCENE_PHASE == 0) {
-                if ((CSS_CAPTAIN_RECORD(r47)->frame >> 16) >= 5) {
-                    CSS_CAPTAIN_RECORD(r47)->playMode = 0;
+                if ((CSS_CAPTAIN_RECORD(rec47)->frame >> 16) >= 5) {
+                    CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_STOP;
                 }
             } else if (charSelectStruct.slotTeam[i] >= 0) {
-                CSS_CAPTAIN_RECORD(r47)->playMode = UI_PLAY_FORWARD;
-                CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_FORWARD;
-                CSS_CAPTAIN_RECORD(r119)->flags |= UI_FLAG_VISIBLE;
-                if ((CSS_CAPTAIN_RECORD(r119)->frame >> 16) <= 12) {
-                    CSS_CAPTAIN_RECORD(r119)->frame = 12 << 16;
-                    CSS_CAPTAIN_RECORD(r119)->playMode = UI_PLAY_FORWARD;
+                CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_FORWARD;
+                CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_FORWARD;
+                CSS_CAPTAIN_RECORD(rec119)->flags |= UI_FLAG_VISIBLE;
+                if ((CSS_CAPTAIN_RECORD(rec119)->frame >> 16) <= 12) {
+                    CSS_CAPTAIN_RECORD(rec119)->frame = 12 << 16;
+                    CSS_CAPTAIN_RECORD(rec119)->playMode = UI_PLAY_FORWARD;
                     for (k = 0; k < 4; k++) {
                         if (charSelectStruct.unk4C[0x2C + k] != 0 && charSelectStruct.cursorPos[k] == i) {
                             CSS_SCENE_RECORD_AT(k, 155)->frame = 0;
@@ -2046,44 +2054,44 @@ void fn_8005138C(void) {
                     }
                 }
                 if (CHAR_SELECT_BYTE(0x74 + charSelectStruct.slotTeam[i]) != 0) {
-                    load_Icon(item, r119, 1, 0x1A, charSelectStruct.slotTeam[i] + 4);
+                    load_Icon(item, rec119, 1, 0x1A, (s8)charSelectStruct.slotTeam[i] + 4);
                 } else {
-                    load_Icon(item, r119, 1, 0x1A, charSelectStruct.slotTeam[i]);
+                    load_Icon(item, rec119, 1, 0x1A, charSelectStruct.slotTeam[i]);
                 }
             } else {
-                if ((CSS_CAPTAIN_RECORD(r119)->frame >> 16) > 12) {
-                    CSS_CAPTAIN_RECORD(r119)->playMode = UI_PLAY_BACKWARD;
+                if ((CSS_CAPTAIN_RECORD(rec119)->frame >> 16) > 12) {
+                    CSS_CAPTAIN_RECORD(rec119)->playMode = UI_PLAY_BACKWARD;
                 } else {
-                    CSS_CAPTAIN_RECORD(r119)->flags &= ~UI_FLAG_VISIBLE;
+                    CSS_CAPTAIN_RECORD(rec119)->flags &= ~UI_FLAG_VISIBLE;
                 }
                 for (k = 0; k < 4; k++) {
                     if (charSelectStruct.unk4C[0x2C + k] != 0 && charSelectStruct.cursorPos[k] == i) {
-                        if ((CSS_CAPTAIN_RECORD(r47)->frame >> 16) < 15) {
-                            CSS_CAPTAIN_RECORD(r47)->playMode = UI_PLAY_FORWARD;
-                        } else if ((CSS_CAPTAIN_RECORD(r47)->frame >> 16) > 15) {
-                            CSS_CAPTAIN_RECORD(r47)->playMode = UI_PLAY_BACKWARD;
+                        if ((CSS_CAPTAIN_RECORD(rec47)->frame >> 16) < 15) {
+                            CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_FORWARD;
+                        } else if ((CSS_CAPTAIN_RECORD(rec47)->frame >> 16) > 15) {
+                            CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_BACKWARD;
                         } else {
-                            CSS_CAPTAIN_RECORD(r47)->playMode = 0;
+                            CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_STOP;
                         }
-                        if ((CSS_CAPTAIN_RECORD(r3)->frame >> 16) < 10) {
-                            CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_FORWARD;
+                        if ((CSS_CAPTAIN_RECORD(rec3)->frame >> 16) < 10) {
+                            CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_FORWARD;
                         } else {
-                            CSS_CAPTAIN_RECORD(r3)->playMode = 0;
+                            CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_STOP;
                         }
-                        CSS_CAPTAIN_RECORD(r3)->rgba = 0xFFFFFF00 | (CSS_CAPTAIN_RECORD(r3)->rgba & 0xFF);
+                        CSS_CAPTAIN_RECORD(rec3)->rgba = 0xFFFFFF00 | (CSS_CAPTAIN_RECORD(rec3)->rgba & 0xFF);
                         break;
                     }
                 }
                 if (k >= 4) {
-                    if ((CSS_CAPTAIN_RECORD(r47)->frame >> 16) > 5) {
-                        CSS_CAPTAIN_RECORD(r47)->playMode = UI_PLAY_BACKWARD;
+                    if ((CSS_CAPTAIN_RECORD(rec47)->frame >> 16) > 5) {
+                        CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_BACKWARD;
                     } else {
-                        CSS_CAPTAIN_RECORD(r47)->playMode = 0;
+                        CSS_CAPTAIN_RECORD(rec47)->playMode = UI_PLAY_STOP;
                     }
-                    if ((CSS_CAPTAIN_RECORD(r3)->frame >> 16) != 0) {
-                        CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_BACKWARD;
+                    if ((CSS_CAPTAIN_RECORD(rec3)->frame >> 16) != 0) {
+                        CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_BACKWARD;
                     } else {
-                        CSS_CAPTAIN_RECORD(r3)->playMode = 0;
+                        CSS_CAPTAIN_RECORD(rec3)->playMode = UI_PLAY_STOP;
                     }
                 }
             }
@@ -2091,7 +2099,7 @@ void fn_8005138C(void) {
     } else {
         for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
             if ((CSS_CAPTAIN_RECORD(i + 47)->frame >> 16) <= 5) {
-                CSS_CAPTAIN_RECORD(i + 47)->playMode = 0;
+                CSS_CAPTAIN_RECORD(i + 47)->playMode = UI_PLAY_STOP;
             }
         }
     }
@@ -2112,7 +2120,7 @@ void fn_8005138C(void) {
             if ((CSS_SCENE_RECORD_AT(i, 155)->frame >> 16) < 12) {
                 CSS_SCENE_RECORD_AT(i, 155)->playMode = UI_PLAY_FORWARD;
             } else {
-                CSS_SCENE_RECORD_AT(i, 155)->playMode = 0;
+                CSS_SCENE_RECORD_AT(i, 155)->playMode = UI_PLAY_STOP;
                 CSS_SCENE_RECORD_AT(i, 155)->frame = 12 << 16;
             }
         } else {
@@ -2158,23 +2166,23 @@ void fn_80051D00(void) {
 
     icons = data + 0x1424;
     anchors = data + 0x1400;
-    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
-        if (icons[i] == 0xFF) {
-            CSS_CAPTAIN_RECORD(47 + i)->flags &= ~UI_FLAG_VISIBLE;
-            CSS_CAPTAIN_RECORD(3 + i)->flags &= ~UI_FLAG_VISIBLE;
+    for (i = 0; i < CHAR_SELECT_GRID_SLOTS; anchors++, icons++, i++) {
+        if (*icons == 0xFF) {
+            CSS_SCENE_RECORD_AT(47, i)->flags &= ~UI_FLAG_VISIBLE;
+            CSS_SCENE_RECORD_AT(3, i)->flags &= ~UI_FLAG_VISIBLE;
             continue;
         }
-        icon = icons[i];
+        icon = *icons;
         if ((s8)charSelectStruct.unk4C[i] != 0) {
             icon = 0x36;
         }
         load_Icon(item, 47 + i, 1, 0x19, icon);
-        CSS_CAPTAIN_RECORD(47 + i)->anchorSub = anchors[i];
+        CSS_SCENE_RECORD_AT(47, i)->anchorSub = *anchors;
         if (CHAR_SELECT_BYTE(0x8F) == 1) {
             for (j = 0; j < 12; j++) {
                 if (lbl_800E854C[j] == icon) {
-                    CSS_CAPTAIN_RECORD(47 + i)->frame = 5 << 16;
-                    CSS_CAPTAIN_RECORD(47 + i)->playMode = 0;
+                    CSS_SCENE_RECORD_AT(47, i)->frame = 5 << 16;
+                    CSS_SCENE_RECORD_AT(47, i)->playMode = 0;
                     break;
                 }
             }
@@ -2182,24 +2190,24 @@ void fn_80051D00(void) {
         if (icon < 0x36) {
             if (g_d_GameSettings.exhibitionMatchInd == 0) {
                 if (g_Challenge.charIsSuperstar[icon] != 0) {
-                    CSS_CAPTAIN_RECORD(83 + i)->flags |= UI_FLAG_VISIBLE;
+                    CSS_SCENE_RECORD_AT(83, i)->flags |= UI_FLAG_VISIBLE;
                 }
             } else if (superstarUnlocked[icon] != 0) {
-                CSS_CAPTAIN_RECORD(83 + i)->flags |= UI_FLAG_VISIBLE;
+                CSS_SCENE_RECORD_AT(83, i)->flags |= UI_FLAG_VISIBLE;
             }
         }
-        CSS_CAPTAIN_RECORD(119 + i)->flags &= ~UI_FLAG_VISIBLE;
-        CSS_CAPTAIN_RECORD(119 + i)->anchorSub = anchors[i];
+        CSS_SCENE_RECORD_AT(119, i)->flags &= ~UI_FLAG_VISIBLE;
+        CSS_SCENE_RECORD_AT(119, i)->anchorSub = *anchors;
         if (charSelectStruct.slotTeam[i] >= 0) {
-            CSS_CAPTAIN_RECORD(47 + i)->frame = 25 << 16;
-            CSS_CAPTAIN_RECORD(47 + i)->playMode = 0;
-            CSS_CAPTAIN_RECORD(3 + i)->frame = 25 << 16;
-            CSS_CAPTAIN_RECORD(3 + i)->playMode = 0;
-            CSS_CAPTAIN_RECORD(119 + i)->flags |= UI_FLAG_VISIBLE;
-            CSS_CAPTAIN_RECORD(119 + i)->frame = 25 << 16;
-            CSS_CAPTAIN_RECORD(119 + i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(47, i)->frame = 25 << 16;
+            CSS_SCENE_RECORD_AT(47, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(3, i)->frame = 25 << 16;
+            CSS_SCENE_RECORD_AT(3, i)->playMode = 0;
+            CSS_SCENE_RECORD_AT(119, i)->flags |= UI_FLAG_VISIBLE;
+            CSS_SCENE_RECORD_AT(119, i)->frame = 25 << 16;
+            CSS_SCENE_RECORD_AT(119, i)->playMode = 0;
             if (CHAR_SELECT_BYTE(0x74 + charSelectStruct.slotTeam[i]) != 0) {
-                load_Icon(item, 119 + i, 1, 0x1A, charSelectStruct.slotTeam[i] + 4);
+                load_Icon(item, 119 + i, 1, 0x1A, (s8)charSelectStruct.slotTeam[i] + 4);
             } else {
                 load_Icon(item, 119 + i, 1, 0x1A, charSelectStruct.slotTeam[i]);
             }
@@ -2207,8 +2215,8 @@ void fn_80051D00(void) {
     }
 
     for (i = 0; i < 4; i++) {
-        CSS_CAPTAIN_RECORD(43 + i)->frame = i << 16;
-        if (CHAR_SELECT_BYTE(0x74 + i) != 0) {
+        CSS_SCENE_RECORD_AT(43, i)->frame = i << 16;
+        if (charSelectStruct.unk4C[0x28 + i] != 0) {
             load_Icon(item, 155 + i, 1, 0x1A, i + 4);
         } else {
             load_Icon(item, 155 + i, 1, 0x1A, i);

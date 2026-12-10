@@ -781,5 +781,86 @@
   "from": 97.869,
   "to": 97.878,
   "desc": "swap declarations `f32 lx;` / `f32 lz;`"
+ },
+ {
+  "rule": "ternary",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E423C",
+  "from": 96.946,
+  "to": 97.034,
+  "desc": "L31: lo = c ? a : b -> if/else"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E156C",
+  "from": 26.951,
+  "to": 32.272,
+  "desc": "L5: `s32 ul = up + left - base2;` s32 -> u32"
+ },
+ {
+  "rule": "deinit",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E156C",
+  "from": 32.272,
+  "to": 34.029,
+  "desc": "L2: `base2` initialiser -> assignment after the declarations"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+imm+stack",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E33AC",
+  "from": 98.173,
+  "to": 98.239,
+  "desc": "swap declarations `s32 i;` / `s32 j;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E10B4",
+  "from": 93.913,
+  "to": 94.13,
+  "desc": "swap declarations `s32 pred;` / `s32 n;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E3860",
+  "from": 93.627,
+  "to": 93.773,
+  "desc": "move `s32 mean;` last"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG:gs",
+  "unit": "main/Unknown/team_management_screens",
+  "function": "teamManagementGraphics_battingOrderScreen",
+  "from": 99.036,
+  "to": 99.428,
+  "desc": "move `s32 remainingFlags;` first"
+ },
+ {
+  "rule": "loop",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/team_management_screens",
+  "function": "fn_8005CCE4",
+  "from": 91.997,
+  "to": 92.233,
+  "desc": "L31: for (player = 0; player < 9; ...) -> do/while"
+ },
+ {
+  "rule": "deinit",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/model",
+  "function": "fn_80018B74",
+  "from": 97.5,
+  "to": 97.595,
+  "desc": "L1: `maxD` initialiser -> assignment after the declarations"
  }
 ]

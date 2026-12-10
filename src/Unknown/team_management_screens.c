@@ -534,11 +534,11 @@ void teamManagementGraphics_fieldingAlignmentScreen(MenuScene* scene) {
 }
 
 void teamManagementGraphics_battingOrderScreen(MenuScene* scene) {
+    s32 remainingFlags;
     s32 team = (s8)g_TeamManagement.playerWhoPaused;
     s32 player;
     ChallengeTrackingStruct* tracking;
     s32 requiredFlags;
-    s32 remainingFlags;
     s32 flag;
 
     for (player = 0; player < 9; player++) {

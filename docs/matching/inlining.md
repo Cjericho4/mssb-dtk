@@ -82,7 +82,7 @@ Callees of 232, 312 and 316 bytes inlined, while a 624-byte callee kept its bl. 
 seen: game/game/minigame/barrel_batter, game/game/minigame/bobomb_derby, game/game/fielding/fielder_ai, main/Unknown/File_0x8004abd8 and 2 more
 
 ### Helper inlines or stays a bl by its place in the file → move it above or below its caller
-Auto-inline only sees functions defined earlier. Moving initShortsHandleCompressedDiskReads below its caller stopped an inline the target lacks (fn_80017814, 56.21 to 86.51). Defining helpers first let them inline at every call site (rep_02A8). A later helper that stayed a bl matched once a `static inline` copy was added (updateFielderInBasePath). In a DOL, the original defined functions in reverse address order.
+Auto-inline only sees functions defined earlier. Moving initShortsHandleCompressedDiskReads below its caller stopped an inline the target lacks (fn_80017814, 56.21 to 86.51). Defining helpers first let them inline at every call site (rep_02A8). A later helper that stayed a bl matched once a `static inline` copy was added (updateFielderInBasePath). Units built with `-inline auto` emit in source order, so their functions are defined in ascending address order. If the target inlines a function into a caller at a lower address, the original had that body in a `static inline` helper defined above both: putting model.c in address order dropped fn_8001AB10 from 94.64 to 53.79 until fn_8001DEA4's body became `drawActorEntry`, called by both. After a reorder, check for callers that shrank.
 seen: main/Unknown/model, debug/debug/rep_02A8, game/game/fielding/fielder, main/Unknown/mb_subfunc and 2 more
 
 ### No bl to a function anywhere in the target → call it from the caller that inlines it
