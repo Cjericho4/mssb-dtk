@@ -13,7 +13,9 @@ jobs:
       image: ghcr.io/littlecoaks/littlecoaks-mssb-dtk-build:main
       credentials:
         username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
+        # GHCR_TOKEN: optional classic token with read:packages, for when the
+        # job token is refused (see docs/github_actions.md).
+        password: ${{ secrets.GHCR_TOKEN || secrets.GITHUB_TOKEN }}
 
     permissions:
       contents: write # push the badges branch

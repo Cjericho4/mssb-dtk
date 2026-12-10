@@ -9,7 +9,10 @@
   `encounter/dtk-template-build` (see [Build Repository](#build-repository)).
   Its `orig/GYQE01` needs `sys/main.dol` and `files/aaaa.dat`; the workflow runs
   `decompress.py` to extract the RELs. The package must give this repository
-  Read access under "Manage Actions access".
+  Read access under "Manage Actions access". If the pull still fails with
+  `403 Forbidden`, add a classic personal access token with only the
+  `read:packages` scope as the Actions secret `GHCR_TOKEN`; the workflow uses
+  it in place of the job token when it is set.
 - **Progress badges:** on pushes to `main`, `tools/progress_badges.py` turns
   `report.json` into shields.io endpoint files and force-pushes them to the
   `badges` branch, which holds one commit. The README's badges read from there.
