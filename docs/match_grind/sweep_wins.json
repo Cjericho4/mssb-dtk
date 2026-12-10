@@ -880,5 +880,23 @@
   "from": 92.309,
   "to": 93.682,
   "desc": "L31: for (j = 0; j < g_TeamManag...; ...) -> do/while"
+ },
+ {
+  "rule": "type",
+  "bucket": "REG:g_vs+gs+gv",
+  "unit": "game/game/hud/hud_gauges",
+  "function": "draw_ongoingStarGuageHud",
+  "from": 99.092,
+  "to": 99.284,
+  "desc": "L2: `int gainTeam = -1;` int -> s32"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG:g_vs+gs+gv",
+  "unit": "game/game/hud/hud_gauges",
+  "function": "draw_ongoingStarGuageHud",
+  "from": 99.284,
+  "to": 99.527,
+  "desc": "move `int j;` first"
  }
 ]
