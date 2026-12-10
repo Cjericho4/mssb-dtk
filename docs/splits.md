@@ -1825,6 +1825,18 @@ these objects `extern`.
 | `hardware.c` | `.sdata2` now from `0x803CD270` (was `0x803CD27C`, which cannot start a TU) | `hwLowPassFrqToCoef`'s `2, 2pi, 32000` |
 | `hw_dolphin.c` | `.data 0x80115900-0x801177C0`, `.sdata 0x803CBB88-0x803CBB8A` | `dspSlave`, `dspSlaveLength` (`salInitDsp`) |
 
+**2026-12-10:** `dspSlave`/`dspSlaveLength` moved to their own unit,
+`Musyx/dsp_import.c` (`Matching`), which is where MusyX defines them (the
+repo's `musyx/dsp_import.h` declares them). Its order fits:
+`hardware.c`'s `.sdata` ends at `0x803CBB88`, and `snd_service.c`'s `.data`
+ends at `0x80115900`. The microcode is extracted from the DOL at build time
+(`extract` in `config.yml`, into `build/GYQE01/include/musyx/dspSlave.inc`),
+so the binary is not in git. `hw_dolphin.c` is now 100% in `.text` and
+`.sbss`, but stays `NonMatching`. Its `.bss` (`dsp_task`, `dram_image`,
+`0x80326D40-0x80328DA0`) cannot be claimed until the common `.bss` region is
+split per TU (see "Leads checked and not applied", round 4): the claim makes
+the link order cyclic.
+
 ### Data for existing game units
 
 | unit | added | evidence |
