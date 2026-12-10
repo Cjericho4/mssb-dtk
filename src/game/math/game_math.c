@@ -1,4 +1,5 @@
 #define SQRT2_LINKAGE static
+#define REP_HEADER_DATA_FN getRepHeaderData_gameMath
 #include "game/math/game_math.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -31,29 +32,6 @@ static inline int randomIntGameInline(int max) {
     if (ret < 0) {
         ret = -ret;
     }
-    if (max < 0) {
-        return -ret;
-    } else {
-        return ret;
-    }
-}
-
-static inline int randomIntSimInline(int max) {
-    int absMax;
-    int ret;
-    absMax = ABS(max);
-
-    if (absMax <= 1) {
-        return 0;
-    }
-    g_UnkSimulation_31AC0._00 = g_UnkSimulation_31AC0._00 + g_d_GameSettings.FrameCountWhileNotAtMainMenu +
-                                (g_d_GameSettings.FrameCountWhileNotAtMainMenu >> 1) - g_Ball.StaticRandomInt1 +
-                                ((u8)g_Ball.StaticRandomInt2) + (g_UnkSimulation_31AC0._00 / absMax);
-    ret = g_UnkSimulation_31AC0._00 % (u32)absMax;
-    if (ret < 0) {
-        ret = -ret;
-    }
-
     if (max < 0) {
         return -ret;
     } else {
@@ -287,9 +265,11 @@ void getComponentsFromRad(f32 v, f32* x, f32* y) {
 
 // .text:0x0009F79C size:0x1C8 mapped:0x806DE830
 void rotate2DByAngle(f32 a, f32 x, f32 y, f32* outX, f32* outY) {
-    f32 c, s, v, mag;
+    f32 c, s, v, mag, ang;
     mag = game_atan2(x, y);
-    getComponentsFromRad(mag + a, &c, &s);
+    ang = mag + a;
+    c = cosf_kludge(ang);
+    s = sinf_kludge(ang);
     v = dolsqrtf2(x * x + y * y);
     *outX = c * v;
     *outY = s * v;
@@ -446,8 +426,7 @@ int RandomInt_Sim(int max) {
 
 // .text:0x0009ED1C size:0x108 mapped:0x806DDDB0
 int RandomInt_Game_Range(int min, int max) {
-    int diff = max - min + 1;
-    return randomIntGameInline(diff) + min;
+    return RandomInt_Game(max - min + 1) + min;
 }
 
 // .text:0x0009EBCC size:0x150 mapped:0x806DDC60
@@ -457,5 +436,6 @@ f32 RandomF32_Game_Range(f32 a, f32 b) {
 
 // .text:0x0009EAE4 size:0xE8 mapped:0x806DDB78
 f32 RandomF32_Sim_Range(f32 a, f32 b) {
-    return randomIntSimInline((int)((b - a) * 1000.f) + 1) * (1.f / 1000.f) + a;
+    int n = (int)((b - a) * 1000.f) + 1;
+    return RandomInt_Sim(n) * (1.f / 1000.f) + a;
 }
