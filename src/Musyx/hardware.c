@@ -5,9 +5,6 @@ extern void DCStoreRange(void* addr, u32 nBytes);
 extern f32 sndCos(f32 x);
 extern f32 sndSqrt(f32 v);
 extern u32 lbl_803CC35C;
-extern f32 lbl_803CD270;
-extern f32 lbl_803CD274;
-extern f32 lbl_803CD278;
 
 // SRC filter state inside DSPvoice; these bytes are not named in the struct (they overlap FILLER/FILLER2).
 #define VOICE_FILTER_ON(p) (*(u8*)((u8*)(p) + 0xd4))
@@ -331,7 +328,7 @@ void hwSetPolyPhaseFilter(unsigned long v, unsigned char salCoefSel)
 
 void hwLowPassFrqToCoef(u32 frq, unsigned short* _a0, unsigned short* _b1)
 {
-  f32 c = lbl_803CD270 - sndCos(lbl_803CD274 * (f32)frq / lbl_803CD278);
+  f32 c = 2.f - sndCos(6.2831855f * (f32)frq / 32000.f);
   f32 t;
   if (c > 1.f)
   {
@@ -342,17 +339,10 @@ void hwLowPassFrqToCoef(u32 frq, unsigned short* _a0, unsigned short* _b1)
     t = -1.f;
   }
 
-  if (t > 1.f)
-  {
-    t = 1.f;
-  }
-  else if (t < -1.f)
-  {
-    t = -1.f;
-  }
+  t = t > 1.f ? 1.f : (t < -1.f ? -1.f : t);
 
   *_a0 = (s32)(32768.f * (1.f + t));
-  *_b1 = (s32)(-32768.f * t);
+  *_b1 = (s32)(32768.f * -t);
 }
 
 void hwSetFilter(u32 v, unsigned char mode, unsigned short coefA, unsigned short coefB)
@@ -640,7 +630,7 @@ u32 hwGetVirtualSampleID(u32 v)
 {
   if (dspVoice[v].state == 0)
   {
-    return 0xFFFFFFFF;
+    return SND_ID_ERROR;
   }
 
   return dspVoice[v].virtualSampleID;
