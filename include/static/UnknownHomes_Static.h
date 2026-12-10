@@ -114,7 +114,8 @@ typedef struct PadInput {
     /* 0x00 */ E(u16, INPUT_BUTTON) hold;
     /* 0x02 */ E(u16, INPUT_BUTTON) trg;  // newly pressed
     /* 0x04 */ E(u16, INPUT_BUTTON) rep;  // auto-repeat
-    /* 0x06 */ u8 _06[0x0C - 0x06];
+    /* 0x06 */ E(u16, INPUT_BUTTON) prev;
+    /* 0x08 */ u8 _08[0x0C - 0x08];
     /* 0x0C */ u8 _0C;
     /* 0x0D */ u8 _0D[0x10 - 0x0D];
     /* 0x10 */ s8 stickX;
@@ -130,21 +131,32 @@ extern PadInput g_PadInput[4];
 /* Whole-buffer view of g_PadInput that some units cast a port's address to;
  * only the fields read directly are declared. */
 typedef struct {
-    /* 0x00 */ u16 _00; // controller 1 held
-    /* 0x02 */ u16 _02; // controller 1 newly pressed
-    artificial_padding(2, 0x22, u16);
-    /* 0x22 */ u16 _22; // controller 2 newly pressed
-    artificial_padding(0x22, 0x42, u16);
-    /* 0x42 */ u16 _42; // controller 3 newly pressed
-    artificial_padding(0x42, 0x62, u16);
-    /* 0x62 */ u16 _62; // controller 4 newly pressed
-    artificial_padding(0x62, 0x70, u16);
-    /* 0x70 */ s8 _70; // controller 4 stickX
-    /* 0x71 */ s8 _71; // controller 4 stickY
-    /* 0x72 */ s8 _72; // controller 4 substickX
-    /* 0x73 */ s8 _73; // controller 4 substickY
-    /* 0x74 */ u8 _74; // controller 4 triggerL
-    /* 0x75 */ u8 _75; // controller 4 triggerR
+    /* 0x00 */ E(u16, INPUT_BUTTON) hold;
+    /* 0x02 */ E(u16, INPUT_BUTTON) trg;
+    /* 0x04 */ E(u16, INPUT_BUTTON) rep;
+    /* 0x06 */ E(u16, INPUT_BUTTON) prev;
+    /* 0x08 */ u8 _08[0x20 - 0x08];
+} PadInputPort; // size: 0x20
+
+typedef union {
+    struct {
+        /* 0x00 */ u16 _00; // controller 1 held
+        /* 0x02 */ u16 _02; // controller 1 newly pressed
+        artificial_padding(2, 0x22, u16);
+        /* 0x22 */ u16 _22; // controller 2 newly pressed
+        artificial_padding(0x22, 0x42, u16);
+        /* 0x42 */ u16 _42; // controller 3 newly pressed
+        artificial_padding(0x42, 0x62, u16);
+        /* 0x62 */ u16 _62; // controller 4 newly pressed
+        artificial_padding(0x62, 0x70, u16);
+        /* 0x70 */ s8 _70; // controller 4 stickX
+        /* 0x71 */ s8 _71; // controller 4 stickY
+        /* 0x72 */ s8 _72; // controller 4 substickX
+        /* 0x73 */ s8 _73; // controller 4 substickY
+        /* 0x74 */ u8 _74; // controller 4 triggerL
+        /* 0x75 */ u8 _75; // controller 4 triggerR
+    };
+    PadInputPort pads[4];
 } PadInputBuffer;
 
 /* ---- Static_Stats_Tables (0x8034E9A0, 0x5240 bytes) ------------------------

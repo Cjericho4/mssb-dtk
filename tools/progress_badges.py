@@ -31,11 +31,16 @@ def label_name(name: str) -> str:
     return name[:1].upper() + name[1:]
 
 
-def write_badge(out_dir: Path, name: str, label: str, value: float) -> None:
+def write_badge(
+    out_dir: Path, name: str, label: str, value: float, detail: str = ""
+) -> None:
+    message = f"{value:.2f}%"
+    if detail:
+        message += f" ({detail})"
     badge = {
         "schemaVersion": 1,
         "label": label,
-        "message": f"{value:.2f}%",
+        "message": message,
         "color": color(value),
     }
     with open(out_dir / f"{name}.json", "w", encoding="utf-8") as f:
@@ -55,7 +60,31 @@ def main() -> None:
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     measures = report["measures"]
-    write_badge(args.out_dir, "code", "Code", percent(measures, "matched_code_percent"))
+    # Share of code bytes that sit in fully matched functions.
+    write_badge(args.out_dir, "code", "Code bytes", percent(measures, "matched_code_percent"))
+    # Share of functions that match, counted by function rather than by size.
+    functions = int(measures.get("matched_functions", 0) or 0)
+    total_functions = int(measures.get("total_functions", 0) or 0)
+    write_badge(
+        args.out_dir,
+        "functions",
+        "Functions",
+        percent(measures, "matched_functions_percent"),
+        f"{functions} / {total_functions}",
+    )
+    # Share of files (units) that match completely.
+    files = int(measures.get("complete_units", 0) or 0)
+    total_files = int(measures.get("total_units", 0) or 0)
+    write_badge(
+        args.out_dir,
+        "files",
+        "Files",
+        100.0 * files / total_files if total_files else 0.0,
+        f"{files} / {total_files}",
+    )
+    # Average match of all code, weighted by size, with partial credit for
+    # functions that are close but not exact.
+    write_badge(args.out_dir, "fuzzy", "Fuzzy match", percent(measures, "fuzzy_match_percent"))
     write_badge(args.out_dir, "data", "Data", percent(measures, "matched_data_percent"))
     write_badge(args.out_dir, "linked", "Linked", percent(measures, "complete_code_percent"))
 

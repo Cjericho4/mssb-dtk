@@ -13,10 +13,34 @@
   `403 Forbidden`, add a classic personal access token with only the
   `read:packages` scope as the Actions secret `GHCR_TOKEN`; the workflow uses
   it in place of the job token when it is set.
-- **Progress badges:** on pushes to `main`, `tools/progress_badges.py` turns
-  `report.json` into shields.io endpoint files and force-pushes them to the
-  `badges` branch, which holds one commit. The README's badges read from there.
-  decomp.dev and the `PROGRESS_API_KEY` upload described below are not used.
+- **Compile check on every pull request:** `compile.yml` runs on every PR,
+  forks included, with no secrets and no game files.
+  `tools/compile_check.py` writes a stand-in `config.json` listing every
+  object in `configure.py`, so `configure.py` emits the normal compile rules
+  without splitting the DOL, then compiles every C/C++ source with the public
+  compilers. Headers the split extracts from the game (`extract:` in
+  `config.yml`) become one-byte placeholders, and assembly sources are
+  skipped. It checks that the code compiles, not that it matches. Run it
+  locally in a clean checkout: `python tools/compile_check.py`.
+- **Full builds of fork pull requests:** GitHub gives fork PR runs no secrets
+  and a job token that cannot pull private packages, so `build.yml` skips
+  them. `fork-pr.yml` builds them on `pull_request_target` instead, for the
+  progress report. Each run waits in the `fork-pr` environment until a
+  maintainer approves it under "Review deployments" on the run; leaving it
+  unapproved is fine. Approved code runs next to the game files, so read the
+  diff first, above all `configure.py` and `tools/`. Every new push needs a
+  new approval. These runs use no build cache and publish no badges. The
+  `fork-pr` environment must have required reviewers: if it is missing,
+  GitHub creates it with no protection.
+- **Progress badges and chart:** on pushes to `main`, `tools/progress_badges.py`
+  turns `report.json` into shields.io endpoint files, and
+  `tools/progress_history.py` adds the report to `history.json` and redraws
+  `progress.svg` and `progress_dark.svg`. All of these are force-pushed to the
+  `badges` branch, which holds one commit; `history.json` is read back from it
+  on the next run. The first run starts from `tools/progress_history_seed.json`,
+  which was made with `python tools/progress_history.py backfill`. The README's
+  badges and chart read from the `badges` branch. decomp.dev and the
+  `PROGRESS_API_KEY` upload described below are not used.
 
 The rest of this page is the upstream template's general setup guide.
 

@@ -17,11 +17,12 @@ dead ends:
 - Function-scoped scheduling off: 53.23. Peephole, optimization level, lifetimes and common subexpressions: no change. Propagation off: worse
 - Compiler versions: 1.0 through 1.2.5 lower all three functions (68 to 86). 1.3 through 2.7 tie the current result. 3.0 alphas lift chemistry to 98.06 but drop getAdjustedPitcherStamina to 90.45 and checkFieldingStat to 97.14
 - Declaration order, temporaries and register parameter hints: no change
+- No cache local, `!g_d_GameSettings.exhibitionMatchInd` tested in place, chemistry read in the declaration or as a separate `int chem` statement: 92.90
 
 worked:
 - Cache exhibitionMatch in a local typed s8 before the chemistry lookup. The flag is only tested for zero or nonzero. This was 92.90 with u8.
 
-next: none. The log marks this exhausted. Reopen only with new source-shape or compiler evidence.
+next: the target tests the flag with `cmplwi` after an early `lbz`, an unsigned byte read before the multiply. A build of this function that reaches 100 elsewhere declares the character table as a bare `CharacterStats[]` symbol at the address of Static_Stats_Tables, not as the first member of Static_MSSB_Data; the table address is then formed after the flag load. Not tried here: it changes how Static_Stats_Tables is declared.
 
 ## Open questions
 - No enum exists for the chemistry maximum of 100 or for the tuning-table index 10 in lbl_3_data_5FC4[10]. Both literals stay.

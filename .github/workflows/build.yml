@@ -7,6 +7,11 @@ on:
 
 jobs:
   build:
+    # Pull requests from forks get no secrets and cannot pull the private
+    # build container, so they are built by fork-pr.yml after approval.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     # This is a *private* build container holding the game files.
     # See docs/github_actions.md for more information.
     container:
@@ -22,6 +27,11 @@ jobs:
       packages: read # pull the build container
 
     runs-on: ubuntu-latest
+    # Main-branch runs read and rewrite the badges branch, so run them one at
+    # a time. Other runs get a group of their own.
+    concurrency:
+      group: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && 'badges' || github.run_id }}
+      cancel-in-progress: false
     strategy:
       fail-fast: false
       matrix:
@@ -86,12 +96,24 @@ jobs:
         name: ${{ matrix.version }}_report
         path: build/${{ matrix.version }}/report.json
 
-    # Publish shields.io badges for the README (main branch only)
+    # Publish shields.io badges, the progress history and its charts for the
+    # README (main branch only). history.json lives on the badges branch; the
+    # first run starts it from tools/progress_history_seed.json.
     - name: Publish progress badges
       if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       run: |
-        python3 tools/progress_badges.py build/${{ matrix.version }}/report.json /tmp/badges
-        cd /tmp/badges
+        out=/tmp/badges
+        python3 tools/progress_badges.py build/${{ matrix.version }}/report.json $out
+        if git fetch -q origin badges && git cat-file -e FETCH_HEAD:history.json 2>/dev/null; then
+          git show FETCH_HEAD:history.json > $out/history.json
+        elif [ -f tools/progress_history_seed.json ]; then
+          cp tools/progress_history_seed.json $out/history.json
+        fi
+        python3 tools/progress_history.py append build/${{ matrix.version }}/report.json \
+            $out/history.json --commit ${{ github.sha }} \
+            --date "$(git log -1 --format=%cI ${{ github.sha }})"
+        python3 tools/progress_history.py chart $out/history.json $out
+        cd $out
         git init -q -b badges
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
