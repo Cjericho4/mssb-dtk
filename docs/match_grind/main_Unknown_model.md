@@ -1,6 +1,8 @@
 # main/Unknown/model  [S1] -- PARTIAL (small functions only)
 
-## Final status after first pass [S2] (unit .text 80.28%, 34/102 functions at 100%)
+## Status (report 2026-12-10 [O4]: unit .text 95.61%, 66/102 functions at 100%)
+
+Earlier header: final status after first pass [S2] (unit .text 80.28%, 34/102 functions at 100%).
 
 Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK (< 75%) are the ones whose code shape is still far from the target
 (wrong loop unrolling / missing inlines); hand them to the Opus pass first. Everything else is a near-miss (register or scheduling differences).
@@ -16,10 +18,10 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_800116DC | matched | 100.00 |
 | fn_800117CC | matched | 100.00 |
 | fn_800118AC | matched | 100.00 |
-| fn_8001196C | pending | 99.98 |
-| fn_80011A60 | pending | 98.98 |
+| fn_8001196C | matched | 100.00 |
+| fn_80011A60 | pending | 99.00 |
 | fn_80011B64 | matched | 100.00 |
-| fn_80011BE4 | pending | 99.98 |
+| fn_80011BE4 | matched | 100.00 |
 | fn_80011CA8 | pending | 66.51 |
 | fn_800126EC | matched | 100.00 |
 | LoadModel | pending | 98.30 |
@@ -28,18 +30,18 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80014204 | pending | 95.99 |
 | fn_800145F8 | pending | 99.70 |
 | fn_80014990 | pending | 96.76 |
-| fn_80014A18 | pending | 99.98 |
+| fn_80014A18 | matched | 100.00 |
 | loadSomethingFromDiskAtBeginningOfAB1 | matched | 100.00 |
 | loadSomethingFromDiskAtBeginningOfAB2 | matched | 100.00 |
 | loadBatterModelFromDisk | matched | 100.00 |
 | fn_8001500C | pending | 96.83 |
-| fn_80015468 | pending | 99.98 |
+| fn_80015468 | matched | 100.00 |
 | practice_loadAllGraphics | pending | 97.25 |
 | fn_80016344 | pending | 97.49 |
 | fn_80016710 | pending | 93.55 |
 | fn_80016B60 | matched | 100.00 |
 | fn_80016F7C | matched | 100.00 |
-| fn_80017098 | pending | 98.15 |
+| fn_80017098 | pending | 98.50 |
 | fn_80017340 | pending | 98.09 |
 | fn_8001758C | pending | 92.06 |
 | fn_800177B4 | pending | 99.00 |
@@ -58,7 +60,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80019A60 | matched | 100.00 |
 | fn_80019C00 | pending | 99.55 |
 | fn_8001A25C | matched | 100.00 |
-| fn_8001A3FC | exhausted | 98.62 |
+| fn_8001A3FC | pending | 98.73 |
 | challengeMapRelated | matched | 100.00 |
 | fn_8001AAA4 | matched | 100.00 |
 | fn_8001AAF0 | matched | 100.00 |
@@ -125,6 +127,8 @@ setupAnimationModelMemory, fn_80011578, practice_loadAllGraphics, animationIniti
 Baseline 20.35% .text, 19/102 at 100%. After [S1]: 26.45%, 31/102 at 100% (30 small unowned functions drafted, appended at the end of
 src/Unknown/model.c through HA()/HA_OBJ() raw-offset macros over hugeAnimStruct).
 Left alone: every function over ~150 bytes that was unowned, and all existing drafts.
+
+Historical [S1]/[O1] table below: its percentages are stale; the status table at the top of this file is current.
 
 | function | status | pct |
 |---|---|---|
@@ -1354,3 +1358,27 @@ Sections (report): .data 23.05 -> 45.09, .rodata 52.48 -> 100, .sdata 29.09 -> 1
   highLevelSimulationFlag is u8[4] (loadFielderActors reads [3]) -> symbols.txt size 0x1 -> 0x4.
 - .sbss2 (6 bytes) is a compiler-generated zero initializer for a local in fn_80011CA8 (ours @4496); not data to
   define.
+
+## [O4] session (2026-12-10, no function reordering)
+Status table at the top synced to the report first (it still showed the [S2] numbers: 34/102; the report had 62/102).
+
+### HA_SLOTS.flags as s8 (fn_8001196C, fn_80011BE4, fn_8001A3FC, fn_80011A60, fn_80017098)
+  baseline: fn_8001196C 99.98, fn_80011BE4 99.98, fn_8001A3FC 98.71, fn_80011A60 98.98, fn_80017098 98.15
+  [1] HA_SLOTS.flags retyped u8 -> s8 alone: 196C / 1BE4 -> 100, 1A60 99.00, 7098 98.50, but fn_8001A3FC 95.17 (the known blocker)
+  [2] fn_8001A3FC's record loops under the s8 view (target stores flags[slot] and pool[slot][0x257] from one `li -1`):
+      `pool[0x257] = flags[slot] = -1` chain 98.57; `flags[slot] = pool[0x257] = 0xFF` chain 97.26; both `= -1` through the
+      u8 pool 95.17; flags -1 / pool 0xFF 95.17; KEY: flags[slot] = -1 plus ((s8*)HA_SLOTS.pool[slot])[0x257] = -1 (the
+      form fn_8001E784 already uses) -> 98.73 (above its 98.71 baseline). Kept.
+  The flag stores in fn_8001A3FC now write -1 instead of 0xFF, and the (s8) casts / ((s8*)HA_SLOTS.flags) views on
+  HA_SLOTS.flags elsewhere were dropped as redundant (codegen-neutral). No behaviour change: same bytes are stored.
+  fn_8001196C, fn_80011BE4: matched. readability pass: done (the part offsets 0x5C/0x61/0xC0/0xD0/0xD1 and their -1/-2
+  markers belong to an unnamed particle/effect struct; no enum exists, left as literals).
+
+### fn_80014A18 / fn_80015468 shared tail (both 99.98, one branch target)
+  The target's load-request path jumps to the shared `ready = FALSE` block and re-tests it: a single-exit inline.
+  [1] the whole 0x2D8D block as `static inline BOOL loadRecordAnimBank(u8* rec)` (if / else-if / return TRUE / return FALSE,
+      the same shape as loadSlotAnimBank / loadExtraSlotAnimBank) -> branch fixed, rec register wrong: 98.54 / 99.04 (reverted)
+  [2] KEY: the helper takes no parameter and looks up obj (slot 0x2D88) and rec itself -> both 100%. Kept; both call sites use it.
+  readability pass: done (HA(0x2D..) offsets are unnamed hugeAnimStruct bytes; no names known, left as is).
+
+next: fn_80019C00 (99.55), fn_8001DB74 (99.30), fn_8001F16C (99.15), fn_80011A60 (99.00), fn_800177B4 (99.00).
