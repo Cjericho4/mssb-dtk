@@ -13,10 +13,15 @@
   `403 Forbidden`, add a classic personal access token with only the
   `read:packages` scope as the Actions secret `GHCR_TOKEN`; the workflow uses
   it in place of the job token when it is set.
-- **Progress badges:** on pushes to `main`, `tools/progress_badges.py` turns
-  `report.json` into shields.io endpoint files and force-pushes them to the
-  `badges` branch, which holds one commit. The README's badges read from there.
-  decomp.dev and the `PROGRESS_API_KEY` upload described below are not used.
+- **Progress badges and chart:** on pushes to `main`, `tools/progress_badges.py`
+  turns `report.json` into shields.io endpoint files, and
+  `tools/progress_history.py` adds the report to `history.json` and redraws
+  `progress.svg` and `progress_dark.svg`. All of these are force-pushed to the
+  `badges` branch, which holds one commit; `history.json` is read back from it
+  on the next run. The first run starts from `tools/progress_history_seed.json`,
+  which was made with `python tools/progress_history.py backfill`. The README's
+  badges and chart read from the `badges` branch. decomp.dev and the
+  `PROGRESS_API_KEY` upload described below are not used.
 
 The rest of this page is the upstream template's general setup guide.
 
