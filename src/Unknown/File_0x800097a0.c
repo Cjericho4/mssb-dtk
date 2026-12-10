@@ -66,6 +66,13 @@ void fn_800A8B78(void);
 #define SCREEN_TEXT_SLOT(off) (*(void**)((u8*)&screenTextArray + (off)))
 #define AT_BAT_BUTTON(off) (*(u16*)((u8*)&g_PadInput + (off)))
 
+static inline void loadDll(LoaderNode* node, MatchFileDescriptor* rels, s32 idx) {
+    MatchFileDescriptor* d = &rels[idx];
+    node->module = (OSModuleHeader*)ARAMTransfer(d, 0, 0, 0);
+    node->moduleSize = d->_4 & 0x0FFFFFFF;
+    OSReport("Load dll. (%d) at %x\n", idx, node->module);
+}
+
 void handleLoadingProcess(void) {
     MatchFileDescriptor* files = (MatchFileDescriptor*)relFileTable;
     LoaderNode* node;
@@ -169,9 +176,7 @@ void handleLoadingProcess(void) {
         g_d_GameSettings._06 = 1;
         fn_800AD038((void*)lbl_80366158.unk00);
         lbl_803C6CF8.entryNum = s32ProgId;
-        node->module = (OSModuleHeader*)ARAMTransfer(&files[0], 0, 0, 0);
-        node->moduleSize = files[0]._4 & 0x0FFFFFFF;
-        OSReport("Load dll. (%d) at %x\n", 0, node->module);
+        loadDll(node, files, 0);
         node->loaderState = 9;
         break;
     case 9:
@@ -207,9 +212,7 @@ void handleLoadingProcess(void) {
         g_d_GameSettings._06 = 2;
         fn_800AD038((void*)lbl_80366158.unk00);
         lbl_803C6CF8.entryNum = s32ProgId;
-        node->module = (OSModuleHeader*)ARAMTransfer(&files[1], 0, 0, 0);
-        node->moduleSize = files[1]._4 & 0x0FFFFFFF;
-        OSReport("Load dll. (%d) at %x\n", 1, node->module);
+        loadDll(node, files, 1);
         node->loaderState = 12;
         lbl_80366158.unk1C = 0;
         break;

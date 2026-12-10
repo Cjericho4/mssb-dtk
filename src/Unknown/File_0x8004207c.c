@@ -1,9 +1,10 @@
+#define SQRT2_LINKAGE static
 #include "Unknown/File_0x8004207c.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/challenge/challenge_state.h"
 #include "challenge/challenge_progress.h"
 
-static u8 scaleStat(f32 scale, u8 value) {
+static inline u8 scaleStat(f32 scale, u8 value) {
     s32 scaled = scale * (f32)value;
     return scaled > 100 ? 100 : scaled;
 }
@@ -12,16 +13,15 @@ void capApplicationFunction(void) {
     s32 team;
     s32 player;
     s32 k;
-    s8 variant;
-    s32 bonus = 0;
+    E(s8, CHARACTER_VARIANT_CLASSIFICATION) variant;
     u8 mode = 0;
+    s32 bonus = 0;
     f32 scale;
     CharacterStats* row;
-    u8* chem;
 
-    for (team = 0; team < 2; team++) {
-        row = inMemRoster[team];
-        for (player = 0; player < 9; player++, row++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (player = 0; player < PLAYERS_PER_TEAM; player++) {
+            row = &inMemRoster[team][player];
             if (team == 0) {
                 scale = (100.0f + intermediateStatBuffForCompletedMissions(row->stats.CharID)) / 100.0f;
             } else {
@@ -50,11 +50,12 @@ void capApplicationFunction(void) {
 
             if (team == 0) {
                 mode = *(u32*)((u8*)&g_Challenge + 0x42EC);
-                chem = (u8*)&row->chemistry;
-                for (k = 0; k < 54; k++) {
-                    chem[k] += mode * 5;
-                    if (chem[k] > 100) {
-                        chem[k] = 100;
+                // Every chemistry entry, read as a byte array: ChemistryTable
+                // directly follows the packed StatTable in the row.
+                for (k = 0; k < NUM_CHOOSABLE_CHARACTERS; k++) {
+                    ((u8*)row + sizeof(StatTable))[k] += mode * 5;
+                    if (((u8*)row + sizeof(StatTable))[k] > 100) {
+                        ((u8*)row + sizeof(StatTable))[k] = 100;
                     }
                 }
             }
@@ -71,7 +72,7 @@ void capApplicationFunction(void) {
                     break;
                 case 3:
                     variant = g_Challenge.characters[row->stats.CharID].variantClassification;
-                    if (variant == 0 || variant == 1) {
+                    if (variant == CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_CAPTAIN || variant == CHARACTER_VARIANT_CLASSIFICATION_SECONDARY_CAPTAIN) {
                         bonus = 2;
                     } else {
                         bonus = 1;
@@ -79,9 +80,9 @@ void capApplicationFunction(void) {
                     break;
                 case 4:
                     variant = g_Challenge.characters[row->stats.CharID].variantClassification;
-                    if (variant == 0) {
+                    if (variant == CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_CAPTAIN) {
                         bonus = 3;
-                    } else if (variant == 1) {
+                    } else if (variant == CHARACTER_VARIANT_CLASSIFICATION_SECONDARY_CAPTAIN) {
                         bonus = 2;
                     } else {
                         bonus = 1;

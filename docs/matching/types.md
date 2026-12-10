@@ -54,7 +54,8 @@ seen: game/game/baserunning/play_result_tracking, game/game/baserunning/runner, 
 
 ### Bool materialised before a branch (cntlzw, srwi., neg, or) → return (cond) ? TRUE : FALSE from a static inline helper, or write an if form
 The target builds `x == k` with `cntlzw; srwi.`. A helper returning `(x == k) ? TRUE : FALSE` matched: fn_2_74518 went from 91.32% to 100%. An explicit if form gave `return x == 0` a branch (fn_3_C4724 94.02% to 98.16%). A plain `==` or a pointer alias folds back to `cmplwi`.
-seen: game/game/match_setup/versus_screens, game/game/stadium/sta_c1, main/Unknown/File_0x800542c4, main/Unknown/team_management_screens, and 11 more
+`neg; or; srwi 31; cmpwi 1` after a call (a done-test compared with 1) came from a count of finished animations: `int n = 0; n += f() != FALSE; if (n == 1)`, the one-call form of `n += a != FALSE; n += b != FALSE; if (n == 2)`. `if ((f() != FALSE) == TRUE)` folded back to `cmpwi r3,0`; a separate local `a` gave the same compare but coloured `a` in the wrong register in the two-call case (95.56 to 100 with the case reorder and a loop helper).
+seen: game/game/match_setup/versus_screens, game/game/stadium/sta_c1, main/Unknown/File_0x800542c4, main/Unknown/team_management_screens, main/Unknown/File_0x800576f0, and 11 more
 
 ### Byte compared with cmpwi, or read through extsb, in the target → make the byte s8, or cast the read to (s8)
 `lbz` then `cmpwi` means a signed byte. A `(s8)` cast on a `== 1` test gave `cmpwi` (97.3% to 100%), and fn_800415A8 went from 77.15% to 80.33%. Non-negative constants hide the sign, so check a `-1` compare on the same field.
