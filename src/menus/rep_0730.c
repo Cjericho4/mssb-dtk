@@ -1,54 +1,59 @@
 #include "menus/rep_0730.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0730
 #include "header_rep_data.h"
 
-extern u8 *lbl_2_bss_1A8230;
-extern u8 *lbl_2_bss_1A8234;
+typedef struct {
+    u32 _00;
+    u16 _04;
+    u16 _06;
+    u16 _08;
+    u16 _0A;
+    u16 _0C;
+    u16 _0E;
+    u16 _10;
+    u16 _12;
+    u16 _14;
+} WorkRecord;
+
+extern WorkRecord (*lbl_2_bss_1A8230)[0x360];
+extern WorkRecord (*lbl_2_bss_1A8234)[0x360];
 extern u8 *lbl_2_bss_1A824C;
 extern void *memset(void *dest, int val, size_t count);
 
-static inline void clearWorkRecord(u8 *rec) {
-    *(u16 *)(rec + 0x4) = 0;
-    *(u16 *)(rec + 0x6) = 0;
-    *(u16 *)(rec + 0x10) = 0;
-    *(u16 *)(rec + 0x8) = 0;
-    *(u16 *)(rec + 0xA) = 0;
-    *(u16 *)(rec + 0xC) = 0;
-    *(u16 *)(rec + 0xE) = 0;
-    *(u16 *)(rec + 0x12) = 0;
-    *(u16 *)(rec + 0x14) = 0;
-    *(u32 *)(rec + 0x0) = 0;
-}
-
 // .text:0x0001A4C8 size:0xCF4 mapped:0x8065955C
 void fn_2_1A4C8(void) {
+    WorkRecord *rec;
     s32 outer;
     s32 j;
-    s32 off;
 
     for (outer = 0; outer < 0x46; outer++) {
-        for (j = 0; j < 0x6C; j++) {
-            off = outer * 0x5100 + j * 0xC0;
-            clearWorkRecord(lbl_2_bss_1A8234 + off + 0x00);
-            clearWorkRecord(lbl_2_bss_1A8234 + off + 0x18);
-            clearWorkRecord(lbl_2_bss_1A8234 + off + 0x30);
-            clearWorkRecord(lbl_2_bss_1A8234 + off + 0x48);
-            clearWorkRecord(lbl_2_bss_1A8234 + off + 0x60);
-            clearWorkRecord(lbl_2_bss_1A8234 + off + 0x78);
-            clearWorkRecord(lbl_2_bss_1A8234 + off + 0x90);
-            clearWorkRecord(lbl_2_bss_1A8234 + off + 0xA8);
+        for (j = 0; j < 0x360; j++) {
+            rec = &lbl_2_bss_1A8234[outer][j];
+            rec->_04 = 0;
+            rec->_06 = 0;
+            rec->_10 = 0;
+            rec->_08 = 0;
+            rec->_0A = 0;
+            rec->_0C = 0;
+            rec->_0E = 0;
+            rec->_12 = 0;
+            rec->_14 = 0;
+            rec->_00 = 0;
         }
     }
     for (outer = 0; outer < 0xA; outer++) {
-        for (j = 0; j < 0x6C; j++) {
-            off = outer * 0x5100 + j * 0xC0;
-            clearWorkRecord(lbl_2_bss_1A8230 + off + 0x00);
-            clearWorkRecord(lbl_2_bss_1A8230 + off + 0x18);
-            clearWorkRecord(lbl_2_bss_1A8230 + off + 0x30);
-            clearWorkRecord(lbl_2_bss_1A8230 + off + 0x48);
-            clearWorkRecord(lbl_2_bss_1A8230 + off + 0x60);
-            clearWorkRecord(lbl_2_bss_1A8230 + off + 0x78);
-            clearWorkRecord(lbl_2_bss_1A8230 + off + 0x90);
-            clearWorkRecord(lbl_2_bss_1A8230 + off + 0xA8);
+        for (j = 0; j < 0x360; j++) {
+            rec = &lbl_2_bss_1A8230[outer][j];
+            rec->_04 = 0;
+            rec->_06 = 0;
+            rec->_10 = 0;
+            rec->_08 = 0;
+            rec->_0A = 0;
+            rec->_0C = 0;
+            rec->_0E = 0;
+            rec->_12 = 0;
+            rec->_14 = 0;
+            rec->_00 = 0;
         }
     }
 

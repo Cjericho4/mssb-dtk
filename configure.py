@@ -955,7 +955,7 @@ config.libs = [
             Object(Matching, "menus/settings_reset.c"),
             Object(NonMatching, "menus/challenge_file_select.c"),
             Object(NonMatching, "menus/rep_06E0.c"),
-            Object(NonMatching, "menus/rep_0730.c"),
+            Object(Matching, "menus/rep_0730.c"),
             Object(NonMatching, "menus/text_1B1BC.c"),
             Object(NonMatching, "menus/rep_0788.c"),
             Object(NonMatching, "menus/rep_07F0.c"),
