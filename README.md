@@ -1,46 +1,42 @@
 Mario Superstar Baseball
-[![Build Status]][actions] [![Code Progress]][progress] [![Game Code Progress]][progress] [![Data Progress]][progress]
-<!--
-[![Build Status]][actions] ![Progress] ![DOL Progress] ![RELs Progress] [![Discord Badge]][discord]
--->
-=============
+========================
 
-[Build Status]: https://github.com/roeming/mssb-dtk/actions/workflows/build.yml/badge.svg
-[actions]: https://github.com/roeming/mssb-dtk/actions/workflows/build.yml
-<!--
-decomp.dev progress badges
-See https://decomp.dev/api for an API overview.
--->
-[Code Progress]: https://decomp.dev/roeming/mssb-dtk.svg?mode=shield&measure=code&label=Total%20Code
-[Data Progress]: https://decomp.dev/roeming/mssb-dtk.svg?mode=shield&measure=data&label=Data
-[progress]: https://decomp.dev/roeming/mssb-dtk
-[Game Code Progress]: https://decomp.dev/roeming/mssb-dtk.svg?mode=shield&measure=code&category=game&label=Game%20Code
-[progress]: https://decomp.dev/roeming/mssb-dtk
-<!---
-DOL progress URL:
-https://progress.decomp.club/data/[project]/[version]/dol/?mode=shield&measure=code
-URL encoded then appended to: https://img.shields.io/endpoint?label=DOL&url=
-[DOL Progress]: https://img.shields.io/endpoint?label=DOL&url=https%3A%2F%2Fprogress.decomp.club%2Fdata%2Ftww%2FGZLE01%2Fdol%2F%3Fmode%3Dshield%26measure%3Dcode
--->
-<!--
-REL progress URL:
-https://progress.decomp.club/data/[project]/[version]/modules/?mode=shield&measure=code
-URL encoded then appended to: https://img.shields.io/endpoint?label=RELs&url=
-[RELs Progress]: https://img.shields.io/endpoint?label=RELs&url=https%3A%2F%2Fprogress.decomp.club%2Fdata%2Ftww%2FGZLE01%2Fmodules%2F%3Fmode%3Dshield%26measure%3Dcode
--->
-<!--
-Replace with your Discord server's ID and invite URL.
-[Discord Badge]: https://img.shields.io/discord/727908905392275526?color=%237289DA&logo=discord&logoColor=%23FFFFFF
-[discord]: https://discord.gg/hKx3FJJgrV
--->
+[![Build Status]][actions] ![Code Progress] ![Game Code Progress] ![Menus Code Progress] ![Data Progress]
 
-A work-in-progress decompilation of Mario Superstar Baseball.
+[Build Status]: https://github.com/LittleCoaks/mssb-dtk/actions/workflows/build.yml/badge.svg?branch=main
+[actions]: https://github.com/LittleCoaks/mssb-dtk/actions/workflows/build.yml
+[Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode.json
+[Game Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode_game.json
+[Menus Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode_menus.json
+[Data Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fdata.json
 
-This repository does **not** contain any game assets or assembly whatsoever. An existing copy of the game is required.
+A work-in-progress decompilation of Mario Superstar Baseball (GameCube), built
+with [decomp-toolkit](https://github.com/encounter/decomp-toolkit). This
+repository is a fork of [roeming/mssb-dtk](https://github.com/roeming/mssb-dtk).
+
+This repository does **not** contain any game assets or assembly. You need your
+own copy of the game.
 
 Supported versions:
 
-- `GYQE01`: Rev 0 (USA)
+- `GYQE01`: Rev 0 (USA). This is the main target and the default.
+- `US_DEMO` and `JP_DEMO`: demo discs. These have configs and can be selected
+  with `python configure.py --version <VERSION>`.
+
+Repository layout
+=================
+
+| Path | Contents |
+|---|---|
+| `src/game` | `game.rel`: the baseball match, minigames, practice and challenge play. See [docs/file_map.md](docs/file_map.md). |
+| `src/menus` | `menus.rel`: the menus and their scenes. |
+| `src/debug` | `debug.rel`: the game's unused developer debug menu. |
+| `src/Dolphin`, `src/Musyx`, `src/C3` | SDK, sound and engine libraries in `main.dol`. |
+| `src/Unknown`, `src/text`, `src/challenge` | Game code in `main.dol`. Files under `src/Unknown` are named by address until their purpose is known. |
+| `include` | Headers, mirroring `src`. |
+| `config/<VERSION>` | `config.yml`, `splits.txt` and `symbols.txt` for each version. |
+| `docs` | Project notes: splits and symbols, matching notes, file maps and per-file match checkpoints (`docs/match_grind`). |
+| `tools` | Build, matching and Ghidra helper scripts. |
 
 Dependencies
 ============
@@ -83,15 +79,19 @@ Building
 
 - Clone the repository:
   ```
-  git clone https://github.com/roeming/mssb-dtk.git
+  git clone https://github.com/LittleCoaks/mssb-dtk.git
   ```
 - Using [Dolphin Emulator](https://dolphin-emu.org/), extract your game to `orig/GYQE01`.
 ![](assets/dolphin-extract.png)
   - To save space, the only necessary files are the following. Any others can be deleted.
     - `sys/main.dol`
     - `files/aaaa.dat`
-- Decompress:
-  MSSB's rels are compressed, to decompress them, run `decompress.py`. This only has to be done once.
+- Decompress the RELs. The game stores `game.rel`, `menus.rel` and `debug.rel`
+  compressed inside `aaaa.dat`. This writes them to `orig/GYQE01/files` and only
+  has to be done once:
+  ```
+  python decompress.py
+  ```
 - Configure:
   ```
   python configure.py
@@ -100,19 +100,36 @@ Building
   ```
   ninja
   ```
+- To see how much of the game matches:
+  ```
+  ninja progress
+  ```
 
 Visual Studio Code
 ==================
 
-If desired, use the recommended Visual Studio Code settings by renaming the `.vscode.example` directory to `.vscode`.
+The repository includes Visual Studio Code settings in `.vscode`.
 
 Diffing
 =======
 
-Once the initial build succeeds, an `objdiff.json` should exist in the project root. 
+Once the initial build succeeds, an `objdiff.json` should exist in the project root.
 
-Download the latest release from [encounter/objdiff](https://github.com/encounter/objdiff). Under project settings, set `Project directory`. The configuration should be loaded automatically. 
+Download the latest release from [encounter/objdiff](https://github.com/encounter/objdiff). Under project settings, set `Project directory`. The configuration should be loaded automatically.
 
 Select an object from the left sidebar to begin diffing. Changes to the project will rebuild automatically: changes to source files, headers, `configure.py`, `splits.txt` or `symbols.txt`.
 
 ![](assets/objdiff.png)
+
+Contributing
+============
+
+- [docs/file_map.md](docs/file_map.md) describes what each source file is for.
+- [docs/matching_notes.md](docs/matching_notes.md) collects compiler behaviour and
+  patterns found while matching.
+- [docs/matching_priority.md](docs/matching_priority.md) lists which files are
+  closest to matching.
+- [docs/splits.md](docs/splits.md) and [docs/symbols.md](docs/symbols.md) explain
+  the `config` files.
+- [CLAUDE.md](CLAUDE.md) describes the agent-based matching workflow and the
+  per-file checkpoints in `docs/match_grind`.
