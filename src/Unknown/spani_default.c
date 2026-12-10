@@ -823,3 +823,60 @@ void fn_80036A3C(void) {
     *(u32*)(lbl_80366188 + 0x84) = 0;
     *(u32*)(lbl_80366188 + 0x88) = 0;
 }
+
+/* Copies the 0x17 per-pass sizes from src to dst and rebalances dst so the passes
+ * total 0x22800. Over budget: shrinks the smallest non-zero passes first, falling
+ * back to 0x1800 per pass, and returns TRUE. Under budget: spreads the spare space
+ * in multiples of 32, with the remainder going to pass 0. */
+BOOL fn_80036C88(s32* src, s32* dst) {
+    s32 i;
+    s32 sum;
+    s32 diff;
+    s32 over;
+    s32 minVal;
+    s32 minIdx;
+    s32 take;
+
+    memcpy(dst, src, 0x17 * sizeof(s32));
+    sum = 0;
+    for (i = 0; i < 0x17; i++) {
+        sum += src[i];
+    }
+    diff = 0x22800 - sum;
+    if (diff < 0) {
+        over = -diff;
+        do {
+            minVal = 0x7FFFFFFF;
+            for (i = 0; i < 0x17; i++) {
+                if (dst[i] != 0 && minVal >= dst[i]) {
+                    minIdx = i;
+                    minVal = dst[i];
+                }
+            }
+            take = dst[minIdx];
+            if (over <= take) {
+                take = over;
+            }
+            dst[minIdx] -= take;
+            over -= take;
+            if (over <= 0) {
+                break;
+            }
+        } while (take != 0);
+        if (over != 0) {
+            for (i = 0; i < 0x17; i++) {
+                dst[i] = 0x1800;
+            }
+        }
+        return TRUE;
+    }
+    if (diff != 0) {
+        sum = diff / 0x17 / 32 * 32;
+        for (i = 0; i < 0x17; i++) {
+            dst[i] += sum;
+        }
+        diff -= sum * 0x17;
+        dst[0] += diff;
+    }
+    return FALSE;
+}
