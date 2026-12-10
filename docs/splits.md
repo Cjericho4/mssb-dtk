@@ -2209,7 +2209,7 @@ Rules, in order:
 | `fn_80036C88` | `spani_default` | 2 |
 | `fn_80049D3C` | `File_0x80049d8c` (head) | 3 |
 | `fn_8004A0FC` | `File_0x80049d8c` | 2 |
-| `fn_8004B6EC`, `fn_8004B7B4` | `File_0x8004b284` | 2 |
+| `fn_8004B6EC`, `fn_8004B7B4` | `File_0x8004b7f4` (head) | 1, moved after drafting |
 | `updateSpecialBatAttach`, `initSpecialHandBones` | `File_0x8004b7f4` | 2 |
 | `fn_80052188` | `File_0x8004c9fc` | 2 |
 | `fn_80052634` | `File_0x8005268c` (head) | 3 |
@@ -2228,6 +2228,13 @@ Rules, in order:
 
 Each unit's `extab`/`extabindex` ranges were extended over the moved
 functions' entries; all were contiguous.
+
+`fn_8004B6EC`/`fn_8004B7B4` first went to `File_0x8004b284` (rule 2) and were
+moved to `File_0x8004b7f4` once drafted. They are Bowser Jr bat-part
+handlers: they use the same `CharacterStateActor` fields and
+`getHandTrackFlags` as that unit, and `model.c` calls them from the same
+per-character switches as its Goomba handler. `File_0x8004b284` is an
+impact-effect spawner and shares nothing with them.
 
 Still in `auto_*` units, both neighbours `Matching` (rule 4):
 

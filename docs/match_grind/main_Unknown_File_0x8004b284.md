@@ -1,4 +1,4 @@
-# main/Unknown/File_0x8004b284  (.text 99.89%, 2/3 functions matched)
+# main/Unknown/File_0x8004b284  (.text 99.86%, 0/1 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | fn_8004B284 | exhausted | 99.86 | r5/r6 swap between the aux pointer and colorIndex * 3 |
@@ -16,5 +16,3 @@ dead ends:
 ## Open questions
 - Kind numbers are animation ids with no enum.
 - The symbols.txt split from the log is not applied: lbl_800FBF10 (0x1EC) becomes 0x50 plus objects at 0x800FBF60, 0x800FBFB0 (0x50), 0x800FC000, 0x800FC054, 0x800FC0A8 (0x54). lbl_800FC0FC (0x1E8) becomes 0x27 plus a 0x1C0 object at 0x800FC124.
-- fn_8004B6EC / fn_8004B7B4 are Bowser Jr bat-part handlers (model.c calls them from its per-character switches next to the Goomba handler processCharacterStateBasedOnGameMode), so they may belong to File_0x8004b7f4 rather than this effect spawner; the split end 0x8004B7F4 is the default rule, unproven either way.
-- Part ids partIdx[75]/[76] and hand track bit 0x10000000 (Goomba uses 0x20000000) have no enum or names.

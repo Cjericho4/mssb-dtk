@@ -328,16 +328,16 @@ Unknown/File_0x8004abd8.c:
 	.sdata2     start:0x803CC7F8 end:0x803CC818
 
 Unknown/File_0x8004b284.c:
-	extab       start:0x800060F0 end:0x80006108
-	extabindex  start:0x80007CC8 end:0x80007CEC
-	.text       start:0x8004B284 end:0x8004B7F4
+	extab       start:0x800060F0 end:0x800060F8
+	extabindex  start:0x80007CC8 end:0x80007CD4
+	.text       start:0x8004B284 end:0x8004B6EC
 	.data       start:0x800FBF10 end:0x800FC388
 	.sdata2     start:0x803CC818 end:0x803CC828
 
 Unknown/File_0x8004b7f4.c:
-	extab       start:0x80006108 end:0x80006120
-	extabindex  start:0x80007CEC end:0x80007D10
-	.text       start:0x8004B7F4 end:0x8004BEB0
+	extab       start:0x800060F8 end:0x80006120
+	extabindex  start:0x80007CD4 end:0x80007D10
+	.text       start:0x8004B6EC end:0x8004BEB0
 
 Unknown/File_0x8004beb0.c:
 	extab       start:0x80006120 end:0x80006128

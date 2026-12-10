@@ -4,6 +4,44 @@
 #include "Unknown/File_0x800bdd74.h"
 #include "C3/actor/act.h"
 
+extern struct DODisplayObj* fn_800B2BA8(Actor* actor, u16 bone, Actor* src, u16 srcBone);
+extern void fn_800B2BE4(Actor* actor, u16 bone);
+
+void fn_8004B6EC(CharacterStateActor* a, ActorObjectEntry* entry) {
+    BOOL hidden;
+
+    if (a == NULL || a->_02C == NULL) {
+        hidden = TRUE;
+    } else {
+        hidden = ((getHandTrackFlags(a->_02C + 0x10) >> 28) & 1) ^ 1;
+    }
+
+    if (hidden) {
+        if (a->partIdx[75] != 0xFFFF) {
+            fn_800B2BE4(entry->actor, a->partIdx[75]);
+        }
+        if (a->partIdx[76] != 0xFFFF) {
+            fn_800B2BA8(entry->actor, a->partIdx[76], NULL, 0);
+        }
+    } else {
+        if (a->partIdx[75] != 0xFFFF) {
+            fn_800B2BA8(entry->actor, a->partIdx[75], NULL, 0);
+        }
+        if (a->partIdx[76] != 0xFFFF) {
+            fn_800B2BE4(entry->actor, a->partIdx[76]);
+        }
+    }
+}
+
+BOOL fn_8004B7B4(CharacterStateActor* a, ActorObjectEntry* entry) {
+    u16 bone = a->partIdx[76];
+
+    if (bone != 0xFFFF) {
+        fn_800B2BA8(entry->actor, bone, NULL, 0);
+    }
+    return FALSE;
+}
+
 void processCharacterStateBasedOnGameMode(CharacterStateActor* a) {
     s32 i;
     BOOL flag;
