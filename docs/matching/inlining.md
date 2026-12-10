@@ -31,6 +31,7 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Argument setup before a bl differs from the prototype → match the prototype's type
 - Unused call result looks redundant → keep the call
 - Predicate or lookup moved into a helper drops the score → keep each test in its branch
+- Extra `mr` copies an inline helper's pointer result into the caller's variable → assign NULL to the parameter in the null branch
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
 A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk.
@@ -147,3 +148,7 @@ seen: menus/menus/text_7E380
 ### Predicate or lookup moved into a helper drops the score → keep each test in its branch
 An inline helper for the challenge bonus predicate scored 47.19, and a lookup shared by both branches scored 33.39. Both drops were large, so the original most likely keeps each test inside its own branch.
 seen: game/game/stats/stat_lookups
+
+### Extra `mr` copies an inline helper's pointer result into the caller's variable → assign NULL to the parameter in the null branch
+An inline that ends `return NULL;` on one path gets a result temporary that cannot share a register with its parameter, so the caller pays an `mr`. Writing the helper as `if (g == NULL) { g = NULL; } else { ...body... } return g;` lets the result, the parameter and the caller's variable share one register. In particle_effects this fixed nine spawners (spawnDaisyStarEffect 83.62 to 94.02, fn_800330CC 94.31 to 97.48) and was neutral at the find-then-else spawners. Two sites got worse, so the file keeps both helper forms and picks one per call site.
+seen: main/Unknown/particle_effects

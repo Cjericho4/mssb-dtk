@@ -4,6 +4,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 ## Index
 - Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries
 - Indexed load shape differs (addis/addi/lwzx vs folded lwz) → measure the typed index against the byte-offset form
+- Target does `add` then `lhz 0x20(rX)`, ours `addi 0x20` then `lhzx` → offset the pointer before indexing it
 - Global access through a cast gives base-in-r0 codegen → declare the global as an array of the struct
 - Pointer local for an array element vs plain indexing → measure both
 - Stack slots in the wrong place → declare locals in reverse of the target's slot order
@@ -130,3 +131,6 @@ seen: game/game/fielding/fielder, not recorded (in_game.types.txt cache)
 `arr[x - k]` becomes `(arr - k*size) + x*size`, and a base used twice is CSE'd into its own register. Declare `T arr[N]` and write `arr[item->n - 1].f` at each use.
 seen: debug/debug/rep_7730
 
+### Target does `add` then `lhz 0x20(rX)`, ours `addi 0x20` then `lhzx` → offset the pointer before indexing it
+For a field of a 0x20-byte record at `base + 4 + n*0x20`, every form that indexes from `base` (`((u16*)(base + idx*0x20))[0x10]`, `(idx << 5)`, a struct with a header word and `tex[]`) let MWCC fold the 0x20 into the index. `((TextureBody*)(base + 4))[idx].unk1C` gave the target's form: fn_80033B58 98.59 to 99.95, and +0.16 to +0.75 at seven other sites. Measure each site: at eight sites in the same file the target really uses `lhzx`, and the struct form lost 0.06 to 1.65 there.
+seen: main/Unknown/particle_effects
