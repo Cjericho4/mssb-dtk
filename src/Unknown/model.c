@@ -1415,9 +1415,10 @@ void animationInitializationRunnerRelated(int mode) {
         HUGE_U8(0x2D46) = 0;
     }
 
-    for (i = 0; i < 13; i++) {
-        HUGE_U32(0xC30 + i * OBJECT_SLOT_STRIDE) = 0;
-        HUGE_U32(0xC34 + i * OBJECT_SLOT_STRIDE) = 0;
+    t = 0;
+    for (i = 0; i < 13; i++, t++) {
+        HUGE_U32(0xC30 + t * OBJECT_SLOT_STRIDE) = 0;
+        HUGE_U32(0xC34 + t * OBJECT_SLOT_STRIDE) = 0;
     }
 }
 

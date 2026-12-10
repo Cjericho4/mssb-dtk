@@ -22,7 +22,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80011A60 | exhausted | 99.00 |
 | fn_80011B64 | matched | 100.00 |
 | fn_80011BE4 | matched | 100.00 |
-| fn_80011CA8 | pending | 66.51 |
+| fn_80011CA8 | exhausted | 66.51 |
 | fn_800126EC | matched | 100.00 |
 | LoadModel | pending | 98.57 |
 | fn_80012B90 | pending | 93.39 |
@@ -48,8 +48,8 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80017814 | pending | 99.91 |
 | fn_80017D28 | matched | 100.00 |
 | fn_80017DBC | matched | 100.00 |
-| setupAnimationModelMemory | pending | 85.74 |
-| animationInitializationRunnerRelated | pending | 85.10 |
+| setupAnimationModelMemory | exhausted | 85.74 |
+| animationInitializationRunnerRelated | pending | 85.32 |
 | fn_800188C0 | matched | 100.00 |
 | fn_800189B8 | matched | 100.00 |
 | fn_800189E4 | matched | 100.00 |
@@ -1571,3 +1571,22 @@ Status table at the top synced to the report first (it still showed the [S2] num
 
 next (structural leads only; the rest is register numbering): fn_80011CA8 (66.51), animationInitializationRunnerRelated
 (85.10), setupAnimationModelMemory (85.74), fn_80018DEC (90.37).
+
+## Final round, part 1 [O4] (check-in 25)
+animationInitializationRunnerRelated
+  baseline: 85.10% (report)
+  [1] 9-slot carve loop with a secondary slot counter beside i -> 77.50% (reverted)
+  [2] 13-slot clear loop indexed by a second induction variable `t` (`t = 0; for (i = 0; i < 13; i++, t++)`):
+      u8 t 84.77, int t 85.32 report (kept; .text 95.768 -> 95.774). [1]+[2] together 80.16.
+  remaining: the target unrolls the clear as 12 straight store pairs plus a guarded remainder loop
+      (`li r6,12; subfic r0,r6,13; cmpwi r6,13`) and fully unrolls the 9-slot carve; ours keeps both as ctr loops.
+setupAnimationModelMemory (second visit, nothing new -> exhausted)
+  [4] the four record clears as a loop over `rec = HA(0xC04 + i * 0x27C)` with the i+4 record beside it, u32 0 and NULL stores
+      -> 84.93% match_variants, identical to base (reverted).
+  remaining: as in [O1] (the hoisted `li r0,0` before the toy-field branch, store order).
+fn_80011CA8 (second visit, nothing new -> exhausted)
+  [3] copy-in record recomputed from obj[0x254] instead of `rec`: in both operands 61.71, only as the copy source 51.72,
+      only in the index 61.35 (all below 63.16 local; reverted).
+  [4] copy-in as a 6-iteration loop -> 45.49 (the target is unrolled; reverted).
+  [5] descriptor 0 alone addressed directly (`HA(slot * 0x27C) + 0x140`) -> 63.52 (+0.36): single-site nudge, not applied
+      because the same form at all six sites ([3]) is worse.
