@@ -42,7 +42,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80016B60 | matched | 100.00 |
 | fn_80016F7C | matched | 100.00 |
 | fn_80017098 | exhausted | 98.50 |
-| fn_80017340 | pending | 98.09 |
+| fn_80017340 | pending | 99.59 |
 | fn_8001758C | pending | 92.06 |
 | fn_800177B4 | matched | 100.00 |
 | fn_80017814 | pending | 95.48 |
@@ -95,7 +95,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | applyNonUniformScaleToObject | matched | 100.00 |
 | baseballCTRLSetScale | matched | 100.00 |
 | setHandModelAttached | matched | 100.00 |
-| fn_8001D2D4 | pending | 97.79 |
+| fn_8001D2D4 | pending | 98.29 |
 | fn_8001DB74 | exhausted | 99.30 |
 | fn_8001DD58 | matched | 100.00 |
 | fn_8001DEA4 | matched | 100.00 |
@@ -103,7 +103,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_8001E460 | matched | 100.00 |
 | setNullPtrForStadiumObjs | matched | 100.00 |
 | fn_8001E488 | matched | 100.00 |
-| fn_8001E784 | pending | 97.94 |
+| fn_8001E784 | exhausted | 97.94 |
 | fn_8001F16C | matched | 100.00 |
 | resetGameStadiumStateOnExit | pending | 94.14 |
 | challengeMapMaybe | matched | 100.00 |
@@ -1484,4 +1484,28 @@ Status table at the top synced to the report first (it still showed the [S2] num
       (u8*) (98.50), 0x2D79 stored before the flag (95.53); sweep: nothing (20 variants).
   remaining: the found block's zero and base registers (target zero r6 / base r5; ours r5 / r6) and where `li r4,0` (j = 0) lands.
 
-next: fn_80017340 (98.09), fn_8001E784 (97.94), fn_8001D2D4 (97.79).
+
+### fn_80017340 (98.09 -> 99.59)
+  [1] the unused-marker store as HA_SLOTS.flags[0x2D89 - 0x2D6A + j] = -1 (target li -1; same byte as before) -> +0.01;
+      `*(s8*)HA(...) = -1` 92.29, every 0x2D89 access through HA_SLOTS.flags 92.48
+  [2] KEY: the object slot as `*(u8**)(HA((9 + i) * 4) + 0x2C50)` (target: base + index*4, then the 0x2C50 displacement)
+      -> 99.59. HA_OBJ had this as its only user, so the macro itself now expands to that form and the call reads HA_OBJ(9 + i).
+      Tried: ((u8**)HA(0x2C50))[9 + i] / hugeAnimStruct.objects[9 + i] (94.29), HA_SLOTS.objects (92.48), i*4 + 9*4 (92.48).
+  tried, no gain after [2]: the compares swapped (99.59), the flag via HA_SLOTS.flags (99.56), a flag local (99.20),
+      rec read through s8* (98.16), the flag through *(s8*) (96.33); sweep: nothing (29 variants).
+  remaining: the search loop loads rec[0x252] / the flag into swapped registers (target r0 / r3).
+
+### fn_8001D2D4 (97.79 -> 98.29)
+  [1] the unused `gs` local removed (no change); the k loops' raw +0xA0 / +0x44 entry offsets written as
+      ((ActorObjectTable*)HA_U32(0x64 / 0x68))->entries[k].applyControl / .control (same code, readability)
+  [2] KEY: one loop counter `i` for every loop (k dropped) -> 98.29 (only the 25-entry loop on i: 98.03)
+  tried, worse: the actorTable applyControl reset as an inline taking the table (96.68 / 96.91) or through a table local (96.76);
+      item in block scope, k assigned before the loop, while form (97.76, same).
+  remaining: register numbering across the object loops (the target's object walk sits in r26 / base r31).
+
+### fn_8001E784 (97.94, exhausted after the second visit)
+  tried, worse: the 0x3085 light loop as an inline (void or light parameter: 97.06; with the test inside: 96.86), lights
+      indexed directly (97.38), light[i] (97.53), &lbl_80367318[0] (same), light++ before i++ (97.89).
+  remaining: 4 bytes over; the light pointer goes through r3 + `mr` instead of being loaded straight into a saved register.
+
+next: fn_80018B74 (97.50), fn_80016344 (97.49), practice_loadAllGraphics (97.25).

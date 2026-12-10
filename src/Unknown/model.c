@@ -2577,7 +2577,7 @@ void somethingFileHandlingLoadingRelated(void) {
 
 /* Small accessors over the animation/model state block, addressed by raw offset. */
 #define HA(off)       (((u8*)&hugeAnimStruct) + (off))
-#define HA_OBJ(index) (*(u8**)HA(0x2C50 + (index) * 4))
+#define HA_OBJ(index) (*(u8**)(HA((index) * 4) + 0x2C50))
 
 extern u32 lbl_803CBC18;
 BOOL fn_8001758C(void* a, int b, u8 c, u8 d, u8 e, u8 f, u8 g, u8 h);
@@ -3062,7 +3062,7 @@ BOOL fn_80017340(int slot) {
         }
         for (j = 0; j < 4; j++) {
             if (used[j] == 0) {
-                *HA(0x2D89 + j) = 0xFF;
+                HA_SLOTS.flags[0x2D89 - 0x2D6A + j] = -1;
             }
         }
         for (free = 0; free < 4; free++) {
@@ -5239,7 +5239,6 @@ typedef struct ShadowStateFlags {
 void fn_8001D2D4(void) {
     u32 changedMask;
     s32 i;
-    s32 k;
     u8* obj;
     ActorObjectEntry* entry;
     Actor* actor;
@@ -5251,7 +5250,6 @@ void fn_8001D2D4(void) {
     Vec point;
     Vec transformed;
     Mtx mtx;
-    u8* gs = (u8*)&g_d_GameSettings;
     u8* item;
 
     if (*HA(0x307A) != 0 && *HA(0x307C) != 0) {
@@ -5416,30 +5414,30 @@ void fn_8001D2D4(void) {
                 fn_80024DB0(HA(0x3104));
                 fn_80024FA4((StadiumModel*)((u8*)HA_U32(0x64) + 0x394), (void*)HA_U32(0x3124), HA(0x3104), -1);
             }
-            for (k = 0; k < 25; k++) {
-                item = (u8*)HA_U32(0x2D90) + k * 0x28;
-                if (k == 4) {
+            for (i = 0; i < 25; i++) {
+                item = (u8*)HA_U32(0x2D90) + i * 0x28;
+                if (i == 4) {
                     item[0x26] = 0;
-                    *((u8*)HA_U32(0x64) + 0xA0 + k * 0x90) = item[0x26];
+                    ((ActorObjectTable*)HA_U32(0x64))->entries[i].applyControl = item[0x26];
                 }
-                *((u8*)HA_U32(0x64) + 0xA0 + k * 0x90) = item[0x26] & 1;
+                ((ActorObjectTable*)HA_U32(0x64))->entries[i].applyControl = item[0x26] & 1;
                 if (item[0x26] != 0) {
-                    CTRLSetTranslation((Control*)((u8*)HA_U32(0x64) + 0x44 + k * 0x90), *(f32*)(item + 4), *(f32*)(item + 8),
+                    CTRLSetTranslation(&((ActorObjectTable*)HA_U32(0x64))->entries[i].control, *(f32*)(item + 4), *(f32*)(item + 8),
                                        *(f32*)(item + 0xC));
-                    CTRLSetRotation((Control*)((u8*)HA_U32(0x64) + 0x44 + k * 0x90), lbl_803CC510 * *(f32*)(item + 0x10),
+                    CTRLSetRotation(&((ActorObjectTable*)HA_U32(0x64))->entries[i].control, lbl_803CC510 * *(f32*)(item + 0x10),
                                     lbl_803CC510 * *(f32*)(item + 0x14), lbl_803CC510 * *(f32*)(item + 0x18));
                 }
             }
             fn_800BD8C4((ActorObjectTable*)HA_U32(0x64), (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
         }
         if (*(u16*)HA(0x3078) != 0) {
-            for (k = 0; k < *(u16*)HA(0x3078); k++) {
-                item = (u8*)HA_U32(0x2D94) + k * 0x28;
-                *((u8*)HA_U32(0x68) + 0xA0 + k * 0x90) = item[0x26] & 1;
+            for (i = 0; i < *(u16*)HA(0x3078); i++) {
+                item = (u8*)HA_U32(0x2D94) + i * 0x28;
+                ((ActorObjectTable*)HA_U32(0x68))->entries[i].applyControl = item[0x26] & 1;
                 if (item[0x26] != 0) {
-                    CTRLSetTranslation((Control*)((u8*)HA_U32(0x68) + 0x44 + k * 0x90), *(f32*)(item + 4), *(f32*)(item + 8),
+                    CTRLSetTranslation(&((ActorObjectTable*)HA_U32(0x68))->entries[i].control, *(f32*)(item + 4), *(f32*)(item + 8),
                                        *(f32*)(item + 0xC));
-                    CTRLSetRotation((Control*)((u8*)HA_U32(0x68) + 0x44 + k * 0x90), lbl_803CC510 * *(f32*)(item + 0x10),
+                    CTRLSetRotation(&((ActorObjectTable*)HA_U32(0x68))->entries[i].control, lbl_803CC510 * *(f32*)(item + 0x10),
                                     lbl_803CC510 * *(f32*)(item + 0x14), lbl_803CC510 * *(f32*)(item + 0x18));
                 }
             }
