@@ -7,6 +7,11 @@ on:
 
 jobs:
   build:
+    # Pull requests from forks get no secrets and cannot pull the private
+    # build container, so they are built by fork-pr.yml after approval.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     # This is a *private* build container holding the game files.
     # See docs/github_actions.md for more information.
     container:

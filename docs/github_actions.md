@@ -13,6 +13,15 @@
   `403 Forbidden`, add a classic personal access token with only the
   `read:packages` scope as the Actions secret `GHCR_TOKEN`; the workflow uses
   it in place of the job token when it is set.
+- **Pull requests from forks:** GitHub gives fork PR runs no secrets and a
+  job token that cannot pull private packages, so `build.yml` skips them.
+  `fork-pr.yml` builds them on `pull_request_target` instead. Each run waits
+  in the `fork-pr` environment until a maintainer approves it under
+  "Review deployments" on the run. Approved code runs next to the game files,
+  so read the diff first, above all `configure.py` and `tools/`. Every new
+  push needs a new approval. These runs use no build cache and publish no
+  badges. The `fork-pr` environment must have required reviewers: if it is
+  missing, GitHub creates it with no protection.
 - **Progress badges and chart:** on pushes to `main`, `tools/progress_badges.py`
   turns `report.json` into shields.io endpoint files, and
   `tools/progress_history.py` adds the report to `history.json` and redraws
