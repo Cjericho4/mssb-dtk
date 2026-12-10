@@ -35,6 +35,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
 - Target zero-extends a parameter twice (index register and again at each call) → index with `p & 0xFF`, pass `(u8)p`
 - Local loads into r3 then `mr` to a saved register, target loads it straight into the saved one → move the pointer cast into the declaration
+- Target saves a parameter ours drops, every saved register shifted → check the call arguments for a wrong parameter
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
@@ -163,3 +164,7 @@ seen: main/Unknown/File_0x80049d8c
 ### Local loads into r3 then `mr` to a saved register, target loads it straight into the saved one → move the pointer cast into the declaration
 fn_8006CF6C passes `currentDrawingItem` to `addGraphicsElementToScene(DrawingSceneStruct*)` and to `text_initializeNewChannel((UnkText988Arg*)scene, ...)` in a loop. A `DrawingSceneStruct*` local with the cast at the loop call gave `lwz r3; mr r28, r3` (95.33). Declaring it `MenuScene*` (or `void*`/`UnkText988Arg*`) with the cast in the initialiser gave `lwz r28; mr r3, r28` (100). The order of the stores and loads before the first call matched too.
 seen: main/Unknown/File_0x8006cebc
+
+### Target saves a parameter ours drops, every saved register shifted → check the call arguments for a wrong parameter
+synthStartSound saved its `sourceID` parameter (`mr r31, r6`) in the target and later passed `mr r6, r31` to macStart. The draft passed `id` twice, so `sourceID` was dead and every saved register shifted by one (98.04). Passing `sourceID` fixed the registers. A leftover `clrlwi r6, r31, 16` then showed the callee parameter (`allocId`) was u32, not u16 (100). An extra or missing `mr` from a parameter at entry is a hint that the draft uses the wrong argument somewhere.
+seen: main/Musyx/synth, main/Musyx/synthmacros
