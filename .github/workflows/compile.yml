@@ -1,0 +1,33 @@
+name: Compile
+
+# Compiles every C/C++ source file on every pull request, forks included,
+# with no secrets and no game files: tools/compile_check.py writes the
+# compile rules without splitting the DOL, and the compilers are public
+# downloads. A PR's code can only reach an empty runner, so no approval is
+# needed. Matching and progress are checked by build.yml (and fork-pr.yml).
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compile-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - name: Install ninja
+      run: pip install ninja
+
+    - name: Compile all sources
+      run: python3 tools/compile_check.py --version GYQE01 -- -k 0
