@@ -2724,7 +2724,6 @@ static inline void setActorBoneRange(s32 slot, u16 bone, s32 bone2) {
 void fn_8001B5EC(int index, int mode) {
     ModelOffsetObject* obj = hugeAnimStruct.objects[index];
     u16 bone;
-    s32 bone2;
     s32 slot;
 
     if (obj == NULL) {
@@ -2733,12 +2732,10 @@ void fn_8001B5EC(int index, int mode) {
     slot = obj->slot;
     if (mode == 0) {
         bone = getEndBone(obj);
-        bone2 = getRootBone(obj);
-        setActorBoneRange(slot, bone, bone2);
+        setActorBoneRange(slot, bone, getRootBone(obj));
     } else {
         bone = getRootBone(obj);
-        bone2 = getRootBone(obj);
-        setActorBoneRange(slot, bone, bone2);
+        setActorBoneRange(slot, bone, getRootBone(obj));
     }
 }
 

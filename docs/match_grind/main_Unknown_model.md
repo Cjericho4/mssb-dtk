@@ -73,7 +73,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_8001B308 | matched | 100.00 |
 | fn_8001B35C | matched | 100.00 |
 | fn_8001B4D8 | pending | 98.12 |
-| fn_8001B5EC | pending | 98.61 |
+| fn_8001B5EC | pending | 98.80 |
 | getAnimationCollisionOffset | matched | 100.00 |
 | getAnimRelatedCoordinates | matched | 100.00 |
 | QueueCharacterAnimation | matched | 100.00 |
@@ -83,7 +83,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_8001C234 | matched | 100.00 |
 | fn_8001C528 | matched | 100.00 |
 | loadFielderActors | matched | 100.00 |
-| loadAndAnimateCharacter | pending | 98.52 |
+| loadAndAnimateCharacter | exhausted | 98.52 |
 | loadCharacterAnimation | matched | 100.00 |
 | fn_8001CA40 | matched | 100.00 |
 | fn_8001CB10 | matched | 100.00 |
@@ -108,7 +108,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | resetGameStadiumStateOnExit | pending | 94.14 |
 | challengeMapMaybe | matched | 100.00 |
 | somethingFileHandlingLoadingRelated | pending | 95.51 |
-| fn_8001F8A4 | pending | 98.70 |
+| fn_8001F8A4 | exhausted | 98.70 |
 | initShortsHandleCompressedDiskReads | matched | 100.00 |
 | fn_8001FDD4 | matched | 100.00 |
 
@@ -1403,7 +1403,7 @@ Status table at the top synced to the report first (it still showed the [S2] num
 ### fn_80019C00 (99.55 -> 99.86, size now exact)
   [1] slot-init loop in fn_8001A3FC's form (separate slot variable 98.00; i as slot 97.39; i as slot + k for the nine-loop 97.39);
       slot-init loop as an inline taking the count (99.50, no change)
-  [2] KEY: the nine-flag clear plus the 0x2D89..0x2D8C markers as `static inline void clearBankFlags(void)` (own s32 i) -> 99.82
+  [2] KEY: the nine-flag clear plus the 0x2D89..0x2D8C markers as `static inline void clearBankFlags(void)` (own s32 i) -> 99.86 report (99.82 in match_variants)
       variants (only the nine-loop in the inline: same). fn_8001A3FC ends with the same code and now calls it too (98.73,
       unchanged). The now-unused `i` local in fn_80019C00 was dropped (no change).
   remaining: maxListedFileSize's scan pointer and dead counter are swapped (r7 / r8), the same swap fn_8001A3FC has inside
@@ -1424,7 +1424,7 @@ Status table at the top synced to the report first (it still showed the [S2] num
       0xFF / 0xFE (98.94), the part load folded into the test (95.08); sweep: nothing (21 variants).
   remaining: the slot pointer and the second part pointer swap r9 / r10 (volatile numbering only).
 
-### fn_8001A3FC / maxListedFileSize scan swap (fn_8001A3FC 98.73, exhausted after the second visit; fn_80019C00 99.82)
+### fn_8001A3FC / maxListedFileSize scan swap (fn_8001A3FC 98.73, exhausted after the second visit; fn_80019C00 99.86 report)
   Scored across fn_8001A3FC, fn_80019C00, fn_800145F8 and fn_80014204 together:
   tried, no gain: ids or files read from the globals directly (ids: same; files 98.61), `v > maxSize` (98.47), v in block
       scope, a ternary max, a while loop (same), s16 id or no id local (97.51), the zero shared through `maxSize = i = 0`
@@ -1433,4 +1433,29 @@ Status table at the top synced to the report first (it still showed the [S2] num
       fn_8001A3FC also keeps the `1` in r4 where ours uses r5. Left for fresh evidence (e.g. a different shape of the inline
       boundary).
 
-next: fn_8001F8A4 (98.70), fn_8001B5EC (98.61), loadAndAnimateCharacter (98.52).
+
+### loadAndAnimateCharacter (98.52, exhausted after the second visit)
+  tried, no gain: the float reset first (95.89) or between the byte resets (96.24), actor read through hugeAnimStruct+0x64
+      again, the resets after the inner if, `*(boneArray + i)`, split declarations (all 98.52), actor or firstBoneExtra
+      declared first (98.37), no firstBoneExtra local (98.52), threshold read directly (93.67), the whole bone-track block
+      as an inline taking nothing or charObj (96.78); sweep: nothing.
+  remaining: charObj and the bone-loop offset swap r27 / r28, and the target loads lbl_803CC4B8 before the three byte stores.
+
+### fn_8001B5EC (98.61 -> 98.80)
+  [1] block-scoped bone locals per branch (98.61, same)
+  [2] KEY: both branches pass the second getRootBone straight to setActorBoneRange (`bone = ...; setActorBoneRange(slot, bone,
+      getRootBone(obj));`, bone2 local dropped) -> 98.80. Kept: the same form in both branches.
+      Doing it in the mode-0 branch only scores 98.99 (mode-1 only 98.80); not kept, since it would treat the two
+      identical-shape branches differently.
+  tried, worse: the condition inverted with the branches swapped (98.52), getEndBone passed directly with bone2 kept (97.76);
+      slot declared first or bone block-scoped with the direct form (98.80, same).
+  remaining: the branches still number their callee-saved registers differently in the target (mode 0: table r31, bone r30,
+      bone2 r29; mode 1: bone r31, table r30).
+
+### fn_8001F8A4 (98.70, exhausted after the second visit)
+  tried, no gain: the first loop's body as `static inline void setupOffsetModel(s32 i)` in three declaration orders
+      (98.63 / 98.55 / 98.46), block-scoped layout/geo/tex (98.70), no idx local (98.29), idx read from the table before set
+      (98.70), set as s32 (97.69) or u32 (98.70); sweep: nothing (41 variants).
+  remaining: first loop i <-> geo (r31 / r28); set loaded into r3 instead of r0; the zero / li order in the entry block.
+
+next: fn_80017098 (98.50), LoadModel (98.30), fn_8001B4D8 (98.12), then fn_80017340 (98.09).
