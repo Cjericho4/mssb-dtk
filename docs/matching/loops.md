@@ -26,6 +26,7 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Target sets the loop count or a sum before a load or loop → compute that value first in the source
 - Loop index scales a stride and becomes a running accumulator → declare the index `u16`
 - ctr loop matches except its base displacement, or a field is stored then reloaded → change the index offset, or write the fixed-trip loop over both elements
+- Byte loop over a struct member walks its own pointer, target uses `lbz off(rRow)` with off = member offset → index off the row pointer
 
 ### Hand-written copies or unrolled statements score below the target's unrolled loop → write one plain `for` loop over the range
 Three hand-written per-outfielder blocks went from 88.44 to 98.43 as a `for` loop over `g_Fielders`. MWCC unrolls a plain loop the way the target does, and the unroller picks the register assignment. Hand-written scans (18 by 3, 9 by 6 chemistry block, 13-slot loops) also lost to one loop. Turning off `opt_unroll_loops` did not stop variable-count loops from unrolling, so the source shape decides. In File_0x8000ef1c, direct indexing of four points beat a `for` loop (40.88 against 35.58), so test both for small counts. A dead counter stepping by the unroll factor minus one (`addi r4, r4, 8` next to `mtctr 6` over 54 bytes) shows the compiler unrolled the loop. In SetMenuNumber a hand-unrolled 6 x 9 `*++p` scan scored 98.01, and `for (i = 0; i < 54; i++)` with a break gave the counter (100 after the declaration order was fixed).
@@ -36,8 +37,8 @@ The target has a compare-and-branch loop with no mtctr. A `for` with a constant 
 seen: game/game/ball/ball_visuals, game/game/batting/charge_effects, game/game/minigame/chain_chomp_sprint, game/game/minigame/bobomb_derby, and 9 more
 
 ### Walking pointer gives the wrong register order or addressing → index the array with the counter, and measure both
-Indexed arrays won in fielder (g_Fielders[i] gained 0.30; a hoisted incrementing pointer cost 2.3), sta_c2 (a walk was catastrophic), sprt (98.16 against 90.79), File_0x8004c9fc (96.42 against 95.78), and File_0x80033f64 (99.72 against 96.78). The pointer form won in minigame_fielder_anim (out pointer 99.66 against 98.27 for the index) and in a straight-line scan over consecutive indices (+8.5 and +3.1). A per-index record address beat a walking pointer in fn_800145F8 (99.70 against 77.7).
-seen: game/game/fielding/fielder, game/game/stadium/sta_c2, main/Unknown/sprt, main/Unknown/File_0x8004c9fc, and 5 more
+Indexed arrays won in fielder (g_Fielders[i] gained 0.30; a hoisted incrementing pointer cost 2.3), sta_c2 (a walk was catastrophic), sprt (98.16 against 90.79), File_0x8004c9fc (96.42 against 95.78), and File_0x80033f64 (99.72 against 96.78). The pointer form won in minigame_fielder_anim (out pointer 99.66 against 98.27 for the index) and in a straight-line scan over consecutive indices (+8.5 and +3.1). A per-index record address beat a walking pointer in fn_800145F8 (99.70 against 77.7). In nested team/player loops, `row = &inMemRoster[team][player]` at the top of the inner loop gave the target's `mr rRow, rTeamBase` and register order, where `row = inMemRoster[team]` with `row++` did not (98.20 to 99.72).
+seen: game/game/fielding/fielder, game/game/stadium/sta_c2, main/Unknown/sprt, main/Unknown/File_0x8004c9fc, and 6 more
 
 ### Vestigial guard `li r0,0; cmpwi; bge` is missing before an unrolled loop → declare the counter `s32`, and measure `int`
 An `s32` counter keeps the guard, and `int` drops it with no other change (setDefaultInMemBall 83.2 to 85.5; resetInMemFielders 91.46 to 94.02; fn_3_2E41C 82.22 to 91.93). Switching the fixed-trip store loops in versus_screens to `s32` fixed about seven functions in one sweep. The reverse held in spani_default (fn_800362F0 94.83 to 100 with `int`), and int and s32 tied in an inner loop of estimateWhereBallWillHitWall. Named integer trip counts keep the guard; an `ARRAY_COUNT` with a cast removed it. A guard that tests the induction register itself comes from an earlier loop on that same variable.
@@ -119,3 +120,7 @@ seen: debug/debug/rep_7730
 ### ctr loop matches except its base displacement, or a field is stored then reloaded → change the index offset, or write the fixed-trip loop over both elements
 `for (i = 9; i >= 1; i--)` with `[i+3] = [i+2]` gave the target's base 0x6c, and `for (i = 12; i > 3; i--)` with `[i] = [i-1]` gave 0x84. Hand-unrolling scored 43. Exact bounds count: `i >= 2` with an explicit trailing store scored 100, and `i >= 1` scored 97.4. The reload of the next iteration's load came from `for (i = 0; i < 2; i++)` over `[13+i]` and `[1+i]` (warioWaluStarHit 86.1 to 99.03).
 seen: game/game/ball/ball_physics
+
+### Byte loop over a struct member walks its own pointer, target uses `lbz off(rRow)` with off = member offset → index off the row pointer
+The target's unrolled loop over a 54-byte member at row+0x3B reads `lbz 0x3b(r4)` / `0x3c(r4)` with `mr r4, rRow` before the loop. A `u8 *chem = (u8 *)&row->chemistry` local gave `0x0(r3)` displacements (94.93). `((u8 *)row + sizeof(StatTable))[k]` matched (98.20, then 100 with other fixes). `((u8 *)&row->chemistry)[k]`, `(&row->chemistry.first)[k]` and `((u8 *)row)[sizeof(StatTable) + k]` (unsigned index) all fell to 89.
+seen: main/Unknown/File_0x8004207c
