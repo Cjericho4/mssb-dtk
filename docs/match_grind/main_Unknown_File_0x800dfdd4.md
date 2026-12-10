@@ -1,8 +1,15 @@
-# main/Unknown/File_0x800dfdd4  (.text 95.93%, 10/33 functions matched)
+# main/Unknown/File_0x800dfdd4  (.text 88.67%, 10/33 functions matched)
 
-Build: `mw_version="GC/1.2.5"` and `extra_cflags=["-inline noauto"]` in configure.py. The flag replaced a file-wide
-`#pragma dont_inline on`, which also blocked every `static inline` after fn_800E0CC8; scores were identical after the
-swap. User decision (2026-12-09): keep the flag, do not bring the pragma back, add no `dont_inline` pragmas here.
+Build: `mw_version="GC/1.2.5"`, no extra flags. The `-inline noauto` flag was removed on 2026-12-10 (user decision:
+per-file flags and pragmas are not allowed as levers). Without it, MWCC auto-inlines three helpers the target calls
+with bl. This is the main lead for the file (95.93 -> 88.67 when the flag went):
+- fn_800E0CC8 (Huffman decode) into fn_800E10B4 (94.13 -> 41.42) and fn_800E423C (97.31 -> 49.85);
+- fn_800E20A0 into fn_800E2580 (98.36 -> 24.13);
+- fn_800E2310 into fn_800E3860 (93.77 -> 54.41).
+Tried on fn_800E0CC8: `for (;;)` with an if-break stops the inlining (10B4 and 423C back to 94.13 / 97.31) but drops
+fn_800E0CC8 to 86.18 (`int bit` outside the loop: same; return inside the loop 67.76). `for (node = root; node >= 0x100;)`
+and a ternary node step keep it at 100 / 97.11 but it is still inlined. Next: a body shape the auto-inliner
+rejects that still compiles to the target, and the same for fn_800E20A0 / fn_800E2310.
 
 HVQM4Work's old `reader[13]` is split by role (user-approved, offsets and object code unchanged): dcReader[3] 0x30D8,
 dcRunReader[3] 0x3114, weightReader[3] 0x3150, valueReader[2] 0x318C, runReader[2] 0x31B4. The names describe use;
@@ -14,22 +21,22 @@ they are not the original names.
 | fn_800E0488 | blocked | 87.87 | Needs the reciprocal and clamp tables defined in this TU (see Open questions) |
 | fn_800E0904 | pending | 99.83 | Frame is 0x30 in the target, 0x28 here |
 | fn_800E0D60 | pending | 99.95 | One volatile register in the chroma store |
-| fn_800E10B4 | pending | 94.13 | Callee-saved numbering (k is r15 in the target), an extra copy for prev |
+| fn_800E10B4 | pending | 41.42 | Auto-inlined helper (see Build); before that: Callee-saved numbering (k is r15 in the target), an extra copy for prev |
 | fn_800E11C8 | pending | 99.00 | No lead logged |
 | fn_800E156C | exhausted | 29.18 | Table pointer lands in r0, so every `tbl[x]` is add + lbz (120 vs 104 instructions) |
 | fn_800E1708 | pending | 98.57 | Frame 0x38 vs 0x30; address `add` operand order |
 | fn_800E1BB4 | pending | 98.64 | Same as fn_800E1708 (chroma) |
 | fn_800E20A0 | pending | 98.82 | Target frame is 0x10 smaller (block at sp+0x24, not +0x30) |
 | fn_800E2310 | pending | 98.82 | Same as fn_800E20A0 (chroma) |
-| fn_800E2580 | pending | 98.36 | No lead logged |
+| fn_800E2580 | pending | 24.13 | Auto-inlined helper (see Build); before that: No lead logged |
 | fn_800E2AB0 | exhausted | 91.27 | Target keeps &plane->data in r30; callee-saved numbering |
 | fn_800E2C18 | pending | 94.28 | Target strength-reduces the unrolled loop; row 1 s0 is a copy of row 0 s1 |
 | fn_800E32E8 | exhausted | 93.88 | Callee-saved numbering (cursor, scale) |
 | fn_800E33AC | pending | 98.27 | Frame 0x40 vs 0x50; volatile numbering |
-| fn_800E3860 | exhausted | 93.77 | Final store loop: target addresses acc[i+1..3] through lwzx with (i+n)*4 |
+| fn_800E3860 | pending | 54.41 | Auto-inlined helper (see Build); before that: Final store loop: target addresses acc[i+1..3] through lwzx with (i+n)*4 |
 | fn_800E3E3C | exhausted | 92.18 | Frame 0x70 vs 0x68; callee-saved numbering |
 | fn_800E40E4 | pending | 97.38 | Register numbering |
-| fn_800E423C | pending | 97.31 | Frame 0xA8 vs 0xD8 (spill slots); i/j register pairs; transition add order |
+| fn_800E423C | pending | 49.85 | Auto-inlined helper (see Build); before that: Frame 0xA8 vs 0xD8 (spill slots); i/j register pairs; transition add order |
 | fn_800E46D4 | pending | 94.85 | Target frame 0x148 vs 0x108, keeps mvx/mvy = 0 in registers |
 | fn_800E4FF4 | pending | 97.84 | First SETUP folds `blocks` into displacements in the target |
 | fn_800E5940 | pending | 97.19 | No lead logged |
