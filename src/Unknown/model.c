@@ -6125,7 +6125,7 @@ BOOL fn_8001758C(void* a, int b, u8 c, u8 d, u8 e, u8 f, u8 g, u8 h) {
 void fn_800177B4(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
-    if (fn_8001758C((u8*)item + 0x14, ((u8*)item)[0x1C], ((u8*)item)[0x16], ((u8*)item)[0x19], ((u8*)item)[0x1A],
+    if (fn_8001758C((u8*)item + 0x14, ((u8*)item)[0x1C], ((u8*)item)[0x16], ((u8*)item)[0x19], ((s8*)item)[0x1A],
                     ((u8*)item)[0x1B], ((u8*)item)[0x15], ((u8*)item)[0x1D])) {
         *HA(0x2D77) = 2;
         removeCurrentDrawingItem();

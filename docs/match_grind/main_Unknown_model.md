@@ -1,6 +1,6 @@
 # main/Unknown/model  [S1] -- PARTIAL (small functions only)
 
-## Status (report 2026-12-10 [O4]: unit .text 95.62%, 67/102 functions at 100%)
+## Status (report 2026-12-10 [O4]: unit .text 95.62%, 68/102 functions at 100%)
 
 Earlier header: final status after first pass [S2] (unit .text 80.28%, 34/102 functions at 100%).
 
@@ -19,7 +19,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_800117CC | matched | 100.00 |
 | fn_800118AC | matched | 100.00 |
 | fn_8001196C | matched | 100.00 |
-| fn_80011A60 | pending | 99.00 |
+| fn_80011A60 | exhausted | 99.00 |
 | fn_80011B64 | matched | 100.00 |
 | fn_80011BE4 | matched | 100.00 |
 | fn_80011CA8 | pending | 66.51 |
@@ -44,7 +44,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80017098 | pending | 98.50 |
 | fn_80017340 | pending | 98.09 |
 | fn_8001758C | pending | 92.06 |
-| fn_800177B4 | pending | 99.00 |
+| fn_800177B4 | matched | 100.00 |
 | fn_80017814 | pending | 95.48 |
 | fn_80017D28 | matched | 100.00 |
 | fn_80017DBC | matched | 100.00 |
@@ -60,7 +60,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80019A60 | matched | 100.00 |
 | fn_80019C00 | pending | 99.86 |
 | fn_8001A25C | matched | 100.00 |
-| fn_8001A3FC | pending | 98.73 |
+| fn_8001A3FC | exhausted | 98.73 |
 | challengeMapRelated | matched | 100.00 |
 | fn_8001AAA4 | matched | 100.00 |
 | fn_8001AAF0 | matched | 100.00 |
@@ -96,7 +96,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | baseballCTRLSetScale | matched | 100.00 |
 | setHandModelAttached | matched | 100.00 |
 | fn_8001D2D4 | pending | 97.79 |
-| fn_8001DB74 | pending | 99.30 |
+| fn_8001DB74 | exhausted | 99.30 |
 | fn_8001DD58 | matched | 100.00 |
 | fn_8001DEA4 | matched | 100.00 |
 | fn_8001E0D8 | matched | 100.00 |
@@ -1392,7 +1392,7 @@ Status table at the top synced to the report first (it still showed the [S2] num
       nested-if and continue forms; kept the continue form with the siblings' declaration order.
   readability pass: done. *HA(0x307A) is compared with 0 / 3 / 5 elsewhere: enum-shaped (a model-system mode), no enum exists.
 
-### fn_8001DB74 (99.30, unchanged)
+### fn_8001DB74 (99.30, unchanged; exhausted after the second visit: the mode * 3 split below is the open point)
   tried, no gain: inline param u16 / int (98.47 each, retested after [O1]'s later fixes), u16 param with shift/keep assigned after
       the camera (98.47), u32 param (99.30), `(s32)mode` at the call (99.30), the loop body expanded in the caller (98.68);
       sweep: nothing (int mode 91.59, cast 94.21).
@@ -1409,4 +1409,28 @@ Status table at the top synced to the report first (it still showed the [S2] num
   remaining: maxListedFileSize's scan pointer and dead counter are swapped (r7 / r8), the same swap fn_8001A3FC has inside
       that inline. Lead: anything that fixes the swap there should fix both.
 
-next: fn_80011A60 (99.00), fn_800177B4 (99.00), fn_8001A3FC (98.73) or fn_8001F8A4 (98.70).
+
+### fn_800177B4 (99.00 -> 100%)
+  [1] item, state pointer or currentDrawingItem spelled per argument, a BOOL result local (all 99.00)
+  [2] KEY: the fifth argument read as ((s8*)item)[0x1A] (target loads it first) -> 100%. Evidence that the byte is signed:
+      fn_8001758C stores that argument into rec[0x257], the s8 roster-index byte written as -1 for "none" (fn_8001A3FC,
+      fn_8001E784); fn_80017098 fills task+0x1A from idx. Same value reaches the u8 parameter, so no behaviour change.
+  readability pass: done (the task bytes at item+0x14..0x1D have no struct yet; left as offsets).
+
+### fn_80011A60 (99.00, exhausted after the second visit)
+  tried, no gain: the loop body as a per-slot inline (s32 idx 92.23 in three declaration orders; int idx 95.62), a second
+      part local in three positions, slot declared first, hugeAnimStruct.objects for the slot (all 99.00), the slot as
+      &((u8**)HA(0x2C50))[idx] or objects + idx (88.08), the second part via ((s8**)*slot)[0x30 / 4] (98.77), u8 parts with
+      0xFF / 0xFE (98.94), the part load folded into the test (95.08); sweep: nothing (21 variants).
+  remaining: the slot pointer and the second part pointer swap r9 / r10 (volatile numbering only).
+
+### fn_8001A3FC / maxListedFileSize scan swap (fn_8001A3FC 98.73, exhausted after the second visit; fn_80019C00 99.82)
+  Scored across fn_8001A3FC, fn_80019C00, fn_800145F8 and fn_80014204 together:
+  tried, no gain: ids or files read from the globals directly (ids: same; files 98.61), `v > maxSize` (98.47), v in block
+      scope, a ternary max, a while loop (same), s16 id or no id local (97.51), the zero shared through `maxSize = i = 0`
+      (97.71) / `i = maxSize = 0` (81.93) / comma forms (98.73 / 98.67) / a separate `maxSize = 0;` statement (same).
+  remaining: the scan's ids pointer and the dead i*2 counter swap registers (target: pointer r5 / counter r7 in fn_8001A3FC);
+      fn_8001A3FC also keeps the `1` in r4 where ours uses r5. Left for fresh evidence (e.g. a different shape of the inline
+      boundary).
+
+next: fn_8001F8A4 (98.70), fn_8001B5EC (98.61), loadAndAnimateCharacter (98.52).
