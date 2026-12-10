@@ -835,5 +835,14 @@
   "from": 93.627,
   "to": 93.773,
   "desc": "move `s32 mean;` last"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG:gs",
+  "unit": "main/Unknown/team_management_screens",
+  "function": "teamManagementGraphics_battingOrderScreen",
+  "from": 99.036,
+  "to": 99.428,
+  "desc": "move `s32 remainingFlags;` first"
  }
 ]

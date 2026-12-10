@@ -14,7 +14,7 @@ Latest verified full-unit section percentages after rebuilding the current sourc
 | teamManagementGraphics_steadyState | pending | 60.01437% | 99.88% | |
 | battingOrderProcessInputs | pending | 0.12919897% | 99.38% | |
 | fn_800596D4 | pending | 38.793594% | 99.27% | |
-| teamManagementGraphics_battingOrderScreen | pending | 51.72876% | 99.04% | |
+| teamManagementGraphics_battingOrderScreen | pending | 51.72876% | 99.43% (O4) | |
 | fn_8005E9D8 | pending | 44.947674% | 98.49% | |
 | fn_8005F068 | pending | 39.788506% | 98.19% | |
 | fn_8005CCE4 | pending | 0% (no source symbol) | 92.10% | |
@@ -239,3 +239,22 @@ fn_800596D4 (99.27)
   [1] the two stores swapped in source, `if (starMenuStepStarted)`: no change. The same tail moved into a shared
       `static inline finishStarMenuStep()` used by fn_800596D4 and starMissionRelated1: no change to any function
       (not kept).
+
+teamManagementGraphics_battingOrderScreen (99.04)
+  diff: callee-saved numbering only: the target gives team r31 and scene r30; ours scene r31, team r26.
+  [1] team assigned after the declarations, declared last, declared after player: no change; `s8 team`: 98.48.
+  [2] sweep: `s32 remainingFlags;` declared first -> 99.43 (kept). Left: the team / scene register swap.
+fn_8005E9D8 (98.49)
+  diff: volatile numbering in the swap-highlight block (target: step pointer r5, selection r0, mode r4; ours r4,
+  r5, r0).
+  [1] selection / mode / position declaration and assignment orders (four forms): no change; mode as s32 97.70,
+      selection as s32 98.17; the step test written out instead of isAnimStepStart 97.53; `!= 0` dropped: same.
+  [2] sweep: nothing.
+fn_8005F068 (98.19)
+  diff: the target keeps `&g_TeamManagement + port` as a base and reads charSelectedToBeSwappedCharID[port]
+  (and the other [port] bytes) by displacement; ours keeps a pointer to that one element. Same pattern as
+  battingOrderProcessInputs.
+  [1] read the swap ID once into a `u8 swapID` local: no change; assignment inside the condition: 96.65.
+  [2] sweep: nothing (do/while 96.91).
+Shared lead: battingOrderProcessInputs and fn_8005F068 both differ only in base-register choice for
+g_TeamManagement.<byte array>[port] (target: one `g + port` base for several fields; ours: per-element address).
