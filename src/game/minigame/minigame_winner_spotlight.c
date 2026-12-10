@@ -318,17 +318,13 @@ void minigameWinnerSpotlight_queue(int count, ...) {
     int counts[4];
     int i;
     SpotlightOverlay* overlay;
-    SpotlightSettings* settings;
     f32 beamHeight;
-    u8* slot;
 
     overlay = getOverlay();
-    settings = &sSettings;
-    beamHeight = -((f32)settings->beamHeight / lbl_3_rodata_3D30);
-    slot = lbl_3_common_bss_35154;
+    beamHeight = -((f32)sSettings.beamHeight / lbl_3_rodata_3D30);
     overlay->beamCount = count;
-    overlay->groundTexture = *(u8**)(slot + 4) + 0x344; // textures->records[26]
-    overlay->dimColor = *(u32*)(slot + 0x468);
+    overlay->groundTexture = *(u8**)(lbl_3_common_bss_35154 + 4) + 0x344; // textures->records[26]
+    overlay->dimColor = sState.dimColor;
     memset(counts, 0, sizeof(counts));
     va_start(args, count);
     for (i = 0; i < count; i++) {
@@ -337,9 +333,6 @@ void minigameWinnerSpotlight_queue(int count, ...) {
     va_end(args);
 
     {
-        SpotlightBeamOffset* oneBeamOffsets = &sSettings.coords[0];
-        SpotlightBeamOffset* twoBeamOffsets = &sSettings.coords[1];
-        SpotlightBeamOffset* threeBeamOffsets = &sSettings.coords[3];
         int used = 0;
         SpotlightBeam* beam = getOverlay()->beams;
         for (i = 0; i < 4; i++) {
@@ -348,28 +341,24 @@ void minigameWinnerSpotlight_queue(int count, ...) {
                 SpotlightBeamOffset* coords;
                 switch (counts[i]) {
                 case 0: break;
-                case 1: coords = oneBeamOffsets; break;
-                case 2: coords = twoBeamOffsets; break;
+                case 1: coords = &sSettings.coords[0]; break;
+                case 2: coords = &sSettings.coords[1]; break;
                 case 3:
-                default: coords = threeBeamOffsets; break;
+                default: coords = &sSettings.coords[3]; break;
                 }
                 while (counts[i]--) {
-                    f32 xOffset = coords->x / lbl_3_rodata_3D30;
-                    u32 baseColor = coords->baseColor;
-                    s32 beamYOffset = coords->y;
-                    u32 topColor = coords->topColor;
-                    coords++;
                     beam->enabled = TRUE;
-                    beam->top.x = xOffset + actor->position.x;
-                    beam->top.y = beamHeight + (actor->position.y + (f32)beamYOffset / lbl_3_rodata_3D30);
+                    beam->top.x = coords->x / lbl_3_rodata_3D30 + actor->position.x;
+                    beam->top.y = beamHeight + (actor->position.y + (f32)coords->y / lbl_3_rodata_3D30);
                     beam->top.z = actor->position.z;
                     beam->base.x = actor->position.x;
                     beam->base.y = actor->position.y;
                     beam->base.z = actor->position.z;
                     beam->topHalfWidth = (f32)sBeamSizes[sBeamSizeClass[actor->charID]][0] / lbl_3_rodata_3D30;
                     beam->baseRadius = (f32)sBeamSizes[sBeamSizeClass[actor->charID]][1] / lbl_3_rodata_3D30;
-                    beam->topColor = topColor;
-                    beam->baseColor = baseColor;
+                    beam->topColor = coords->topColor;
+                    beam->baseColor = coords->baseColor;
+                    coords++;
                     beam++;
                     used++;
                 }

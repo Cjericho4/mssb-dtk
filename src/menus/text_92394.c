@@ -50,20 +50,19 @@ void fn_2_9257C(void) {
     s32 i;
     Text92394Entry *entry;
     u8 *flagBase;
-    u8 mode;
 
-    mode = lbl_2_bss_1A8248[0x44F2];
-    if (mode != 1 && mode != 2 && mode != 3) {
-        for (i = 0; i < 0x1D; i++) {
-            entry = (Text92394Entry *)(lbl_2_bss_1A8248 + 0x21E0 + i * 0xBC);
-            entry->unkB8 = lbl_2_data_308B4[entry->unkAB];
-            entry->unkB8(entry);
-        }
-        flagBase = lbl_2_bss_1A824C + 0x190000;
-        if (flagBase[0x72C0] != 0) {
-            flagBase[0x72C0] = 0;
-            removeCurrentDrawingItem();
-        }
+    if (lbl_2_bss_1A8248[0x44F2] == 1 || lbl_2_bss_1A8248[0x44F2] == 2 || lbl_2_bss_1A8248[0x44F2] == 3) {
+        return;
+    }
+    for (i = 0; i < 0x1D; i++) {
+        entry = (Text92394Entry *)(lbl_2_bss_1A8248 + 0x21E0 + i * 0xBC);
+        entry->unkB8 = lbl_2_data_308B4[entry->unkAB];
+        entry->unkB8(entry);
+    }
+    flagBase = lbl_2_bss_1A824C + 0x190000;
+    if (flagBase[0x72C0] != 0) {
+        flagBase[0x72C0] = 0;
+        removeCurrentDrawingItem();
     }
 }
 

@@ -182,13 +182,9 @@ menus/text_53408.c:
 	.data       start:0x00020884 end:0x000208A0
 
 menus/dictionary.c:
-	.text       start:0x00054BB0 end:0x0005597C
+	.text       start:0x00054BB0 end:0x000579B4
 	.rodata     start:0x00000A58 end:0x00000AB0
-	.data       start:0x000208A0 end:0x000208F4
-
-menus/text_5597C.c:
-	.text       start:0x0005597C end:0x000579B4
-	.data       start:0x000208F4 end:0x00020BEC
+	.data       start:0x000208A0 end:0x00020BEC
 
 menus/text_579B4.c:
 	.text       start:0x000579B4 end:0x0005979C

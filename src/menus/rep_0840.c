@@ -1,4 +1,5 @@
 #include "menus/rep_0840.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0840
 #include "header_rep_data.h"
 #include "game/challenge/challenge_state.h"
 #include "Unknown/File_0x800b0a14.h"
@@ -16,41 +17,45 @@ extern void fn_2_6AF80(s32 arg0, s32 arg1);
 extern void fn_2_6AABC(s32 arg0, Vec *arg1);
 extern void *memcpy(void *dest, const void *src, size_t n);
 
+// Per-node step counter and frame timer this scene keeps in its drawing node.
+#define SCENE_STEP(item) (*(s8 *)((u8 *)(item) + 0x28))
+#define SCENE_TIMER(item) (*(s16 *)((u8 *)(item) + 0x14))
+
 // .text:0x0003BD88 size:0x2B4 mapped:0x8067AE1C
 void fn_2_3BD88(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
-    switch (*(u8 *)((u8 *)item + 0x28)) {
+    switch (SCENE_STEP(item)) {
         case 0:
-            *(s16 *)((u8 *)item + 0x14) = 1;
-            *(u8 *)((u8 *)item + 0x28) = 1;
+            SCENE_TIMER(item) = 1;
+            SCENE_STEP(item) = 1;
             break;
         case 1:
-            if (--*(s16 *)((u8 *)item + 0x14) != 0) {
+            if (SCENE_TIMER(item)-- != 0) {
                 break;
             }
             fn_2_72054(0, 0x13);
-            *(s16 *)((u8 *)item + 0x14) = 0x32;
-            *(u8 *)((u8 *)item + 0x28) = 2;
+            SCENE_TIMER(item) = 0x32;
+            SCENE_STEP(item) = 2;
             break;
         case 2:
-            if (*(s16 *)((u8 *)item + 0x14) == 0xc) {
+            if (SCENE_TIMER(item) == 0xc) {
                 if (lbl_2_bss_1A8248->_16C2 == 0x12) {
                     fn_2_92654(0x19, 9);
                 } else {
                     fn_2_92654(0x1a, 9);
                 }
             }
-            if (--*(s16 *)((u8 *)item + 0x14) == 0) {
+            if (SCENE_TIMER(item)-- == 0) {
                 fn_80062890(0xb);
             }
             if (fn_2_6AF9C(0) == 1) {
                 fn_2_6AF80(0, 0);
-                *(u8 *)((u8 *)item + 0x28) = 3;
+                SCENE_STEP(item) = 3;
             }
             break;
         case 3:
-            *(u8 *)((u8 *)item + 0x28) = 4;
+            SCENE_STEP(item) = 4;
             break;
         case 4: {
             Vec vec;
@@ -66,12 +71,12 @@ void fn_2_3BD88(void) {
                 fn_2_6AABC(0, &vec);
                 fn_2_92654(0x19, 9);
             }
-            *(u8 *)((u8 *)item + 0x28) = 5;
+            SCENE_STEP(item) = 5;
             break;
         }
         case 5:
             fn_2_72054(0, 0x14);
-            *(u8 *)((u8 *)item + 0x28) = 6;
+            SCENE_STEP(item) = 6;
             break;
         case 6:
             if (fn_2_6AF9C(0) == 1) {
@@ -84,19 +89,19 @@ void fn_2_3BD88(void) {
                     lbl_2_bss_1A8248->_16C2 = 0x12;
                     lbl_2_bss_1A8248->_16C0 = 0x12;
                 }
-                *(u8 *)((u8 *)item + 0x28) = 7;
+                SCENE_STEP(item) = 7;
             }
             break;
         case 7:
             item->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
-            *(u8 *)((u8 *)item + 0x28) = 0;
+            SCENE_STEP(item) = 0;
             break;
     }
 
     if (lbl_2_bss_1A824C[0x190000 + 0x783f] == 1) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-        *(u8 *)((u8 *)item + 0x28) = 0;
+        SCENE_STEP(item) = 0;
     }
 }

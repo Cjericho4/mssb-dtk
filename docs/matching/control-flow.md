@@ -30,6 +30,7 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Return value already in r3 gets an extra move before the epilogue → return the existing value
 - Bitwise compare results expected as values → use `|` instead of `||`
 - Ghidra case labels or table rows in the wrong order → take the order from the dispatch
+- Counter test reads the register loaded before the subi (`lha rA; subi rB,rA,1; extsh. r0,rA`) → post-decrement `x-- != 0`
 
 ### Switch case bodies out of order → write case bodies in the target's jump-table order
 MWCC emits switch case bodies in source-text order, not case-value order. The jump table still dispatches by value, so the labels can be reordered. Read the physical order from the table: each `.4byte fn+0xNN` reloc in the unit's data gives one case body's offset. Reordering moved one switch from 58.38% to 94.50% and another from 47% to 91%, with no logic change.
@@ -83,7 +84,7 @@ seen: game/game/minigame/bobomb_derby
 ### MWCC folds equality or range tests the target keeps apart → negated conjunction, or read the field in each compare
 On consecutive values MWCC merges an equality chain or a range into one compare. `== 5 || == 6` on an s16 local was folded into a range the target does not use; reading the field directly in each compare matched (97.06 to 100). `if (x != a && x != b && x != c) { else-arm } else { shared-arm }` reproduced the target's beq chain.
 The `||` form folded values 2..5 and 9..10 into `subi; cmplwi; ble`. Wrapping the same conjunction in `!( )` with the arms swapped gave the unfolded compares and the target's block order (100%). An always-true `else if (!(a == b))` was folded away by every logical form; only `(a == b) ^ 1` kept the target's instructions.
-seen: game/game/baserunning/runner, game/game/ball/foul_detection, game/game/pitching/pitcher, game/game/fielding/fielder, and 2 more
+seen: game/game/baserunning/runner, game/game/ball/foul_detection, game/game/pitching/pitcher, game/game/fielding/fielder, menus/menus/text_92394, and 2 more
 
 ### Two-sided range test emitted as two compares → one unsigned subtract
 When the target has `subi rX, lo; cmplwi r0, n`, the source `x >= lo && x <= hi` gives two compares and two branches. Write `(u32)(x - lo) <= n`, or `(u8)(x - lo) <= n` when the target has `clrlwi` after the `subi`. A stadium floor clamp scored 98.25% as a switch and 99.43% as an if/`||` chain with the subtract form.
@@ -162,3 +163,7 @@ seen: game/game/stadium/stadium_framework
 Ghidra's names for case labels are not their values. Copying the Ghidra order gave about 25% on one enum switch. Deriving values from the raw dispatch and state-transition compares gave 67.29%. On the batter AI 0x1ADC rows, the target reads the rows the other way from Ghidra. Inverting the condition moved 97.57% to 100%.
 Check every value that came only from Ghidra's pseudo-enum names.
 seen: game/game/minigame/wall_ball, game/batting/batter_ai
+
+### Counter test reads the register loaded before the subi (`lha rA; subi rB,rA,1; extsh. r0,rA`) → post-decrement `x-- != 0`
+The record-form extend tests the old value, so the source is `if (t-- != 0)` (or `== 0`), not `--t`. A `--t` draft scored 99.25 with only the registers off, and it also ran one frame early; the post-decrement gave 100. Check the tested register before calling it a register swap.
+seen: menus/menus/rep_0840

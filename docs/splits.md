@@ -1825,6 +1825,18 @@ these objects `extern`.
 | `hardware.c` | `.sdata2` now from `0x803CD270` (was `0x803CD27C`, which cannot start a TU) | `hwLowPassFrqToCoef`'s `2, 2pi, 32000` |
 | `hw_dolphin.c` | `.data 0x80115900-0x801177C0`, `.sdata 0x803CBB88-0x803CBB8A` | `dspSlave`, `dspSlaveLength` (`salInitDsp`) |
 
+**2026-12-10:** `dspSlave`/`dspSlaveLength` moved to their own unit,
+`Musyx/dsp_import.c` (`Matching`), which is where MusyX defines them (the
+repo's `musyx/dsp_import.h` declares them). Its order fits:
+`hardware.c`'s `.sdata` ends at `0x803CBB88`, and `snd_service.c`'s `.data`
+ends at `0x80115900`. The microcode is extracted from the DOL at build time
+(`extract` in `config.yml`, into `build/GYQE01/include/musyx/dspSlave.inc`),
+so the binary is not in git. `hw_dolphin.c` is now 100% in `.text` and
+`.sbss`, but stays `NonMatching`. Its `.bss` (`dsp_task`, `dram_image`,
+`0x80326D40-0x80328DA0`) cannot be claimed until the common `.bss` region is
+split per TU (see "Leads checked and not applied", round 4): the claim makes
+the link order cyclic.
+
 ### Data for existing game units
 
 | unit | added | evidence |
@@ -2256,6 +2268,17 @@ is at 93.03% drafted, so it stays in its `auto_*` unit. Placing it in
 `File_0x800c0770` also needs extab/extabindex lines and
 `-cpp_exceptions on` on that unit. Draft and dead ends:
 `docs/match_grind/rule4_gap_functions.md`.
+
+## menus: `text_5597C.c` merged into `dictionary.c` (2026-12-10)
+
+`dictionary.c` now covers `.text 0x54BB0-0x579B4` and `.data 0x208A0-0x20BEC`.
+The 17 functions of the former `text_5597C.c` are `fn_2_54BB0`'s row-widget
+callbacks: it installs them in its row tables and calls `fn_2_5597C`. Their
+five jump tables start at `.data 0x208F4`, 4 mod 8, straight after
+`fn_2_54BB0`'s `0x54`-byte table. As a separate unit, MWCC aligned that
+`.data` to 8, and menus.rel came out 8 bytes long when it was flipped. In one
+unit the tables follow with no gap (844 bytes on both sides). The merged
+unit stays `NonMatching` until `fn_2_54BB0` (86.64%) matches.
 
 ## The options / settings gap in the menus REL (2026-10-21)
 

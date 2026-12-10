@@ -26,11 +26,13 @@ extern struct {
 } g_TeamManagement;
 
 #define SCENE_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
+#define SCENE_RECORD_IN(scene, base, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + (i)].object)
 
 void someChallengeStarFunction(MenuScene* scene) {
     s16 requirementRow;
     s16 textID;
     int i;
+    int starIndex;
 
     if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == 0) {
         requirementRow = characterStaticIndexes[g_TeamManagement.playerIndexNoVariants].requirementRow;
@@ -39,26 +41,27 @@ void someChallengeStarFunction(MenuScene* scene) {
         SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
 
         for (i = 0; i < g_TeamManagement.numberOfChallengeStarsForPlayer; i++) {
-            SCENE_RECORD(scene, i + 0x31)->flags &= ~2;
-            SCENE_RECORD(scene, i + 0x45)->frame = 0;
-            SCENE_RECORD(scene, i + 0x45)->flags &= ~2;
+            SCENE_RECORD_IN(scene, 0x31, i)->flags &= ~UI_FLAG_VISIBLE;
+            SCENE_RECORD_IN(scene, 0x45, i)->frame = 0;
+            SCENE_RECORD_IN(scene, 0x45, i)->flags &= ~UI_FLAG_VISIBLE;
         }
 
-        SCENE_RECORD(scene, 35)->flags &= ~2;
+        SCENE_RECORD(scene, 35)->flags &= ~UI_FLAG_VISIBLE;
         if (challengeStarRelatedInd(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex)) {
-            SCENE_RECORD(scene, 35)->flags |= 2;
+            SCENE_RECORD(scene, 35)->flags |= UI_FLAG_VISIBLE;
             SCENE_RECORD(scene, 35)->frame = 0;
             SCENE_RECORD(scene, 35)->playMode = UI_PLAY_FORWARD;
 
-            SCENE_RECORD(scene, g_TeamManagement.checkStarsMenuStarIndex + 0x31)->flags |= 2;
-            SCENE_RECORD(scene, g_TeamManagement.checkStarsMenuStarIndex + 0x31)->frame = 0;
-            SCENE_RECORD(scene, g_TeamManagement.checkStarsMenuStarIndex + 0x31)->playMode = UI_PLAY_FORWARD;
+            SCENE_RECORD_IN(scene, 0x31, g_TeamManagement.checkStarsMenuStarIndex)->flags |= UI_FLAG_VISIBLE;
+            SCENE_RECORD_IN(scene, 0x31, g_TeamManagement.checkStarsMenuStarIndex)->frame = 0;
+            SCENE_RECORD_IN(scene, 0x31, g_TeamManagement.checkStarsMenuStarIndex)->playMode = UI_PLAY_FORWARD;
 
-            SCENE_RECORD(scene, g_TeamManagement.checkStarsMenuStarIndex + 0x45)->frame = 0x10000;
+            SCENE_RECORD_IN(scene, 0x45, g_TeamManagement.checkStarsMenuStarIndex)->frame = 0x10000;
         }
 
-        if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].inGameMissionTracker[g_TeamManagement.checkStarsMenuStarIndex].shownOnPauseMenu != 0) {
-            textID = starMissionDisplayRules[requirementRow][g_TeamManagement.checkStarsMenuStarIndex].textID;
+        starIndex = g_TeamManagement.checkStarsMenuStarIndex;
+        if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].inGameMissionTracker[starIndex].shownOnPauseMenu != 0) {
+            textID = starMissionDisplayRules[requirementRow][starIndex].textID;
         } else if (challengeStarRelatedInd(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex)) {
             textID = starMissionDisplayRules[requirementRow][g_TeamManagement.checkStarsMenuStarIndex].textID;
         } else {
