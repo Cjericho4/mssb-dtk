@@ -497,3 +497,15 @@ void fn_80021064(void) {
     ITEM_U16(item, 0x1A) = 0;
     currentDrawingItem->func = fn_800206FC;
 }
+
+// Restores full master volume. The callback argument is unused.
+s32 fn_80021188(void (*callback)(void)) {
+    sndMasterVolume(0x7F, 1, TRUE, TRUE);
+    return 0;
+}
+
+// Mutes the master volume. The callback argument is unused.
+s32 fn_800211BC(void (*callback)(void)) {
+    sndMasterVolume(0, 1, TRUE, TRUE);
+    return 0;
+}

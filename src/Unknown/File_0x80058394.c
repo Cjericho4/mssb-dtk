@@ -1,79 +1,338 @@
+#define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "Unknown/File_0x80058394.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/challenge/challenge_state.h"
 #include "text/text.h"
 #include "Unknown/File_0x80034e20.h"
-#include "Unknown/mb_subfunc.h"
+#include "Unknown/team_management_screens.h"
+
+// mb_subfunc.c functions. The callers here use the star swing and star pitch
+// results as full ints (they are stored to the u16 elementIndex without
+// narrowing), while mb_subfunc.h declares them as returning u8, so the
+// prototypes are declared here instead of including that header.
+int translateStarPitchHitIndex(u8 starHitType);
+int translateStarPitch(u8 starPitch);
+int translateStarSwing(u8 starSwing);
+int fn_80064918(s16 charID);
+
+// The team-management state this unit touches; see TEAM_MANAGEMENT_LOCAL_VIEW
+// for why the full-size type is not used.
+extern struct {
+    /* 0x0000 */ u8 _0000[0xCF3B];
+    /* 0xCF3B */ u8 playerWhoPaused;
+    /* 0xCF3C */ u8 _CF3C[0xCF46 - 0xCF3C];
+    /* 0xCF46 */ s8 teamManagement_cursorPos[2];
+    /* 0xCF48 */ u8 _CF48[0xCF63 - 0xCF48];
+    /* 0xCF63 */ E(u8, BOOL) zMenuPageLoaded[2];
+} g_TeamManagement;
 
 #define MENU_RECORD(scene, slot) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (slot)].object)
 
 void zMenuLoadGraphics(MenuScene* scene) {
     u8* loadedFlags;
     u8 pw;
-    u8 captainPitch;
-    u8 swingArg;
-    u8 pitchArg;
-    u8 swingResult;
-    u8 pitchResult;
-    s8 cursor;
-    s32 charID;
-    s32 hitIndex;
-    CharacterStats* row;
-    UIRecord* rec;
+    E(s32, CHAR_ID) charID;
+    u8 swing;
+    u8 pitch;
+    u8 star;
+    s32 swingIcon;
+    s32 pitchIcon;
+    s32 starIndex;
+    s8 group;
+    s8 member;
+    s32 slot;
 
     loadedFlags = g_TeamManagement.zMenuPageLoaded;
     if (loadedFlags[g_TeamManagement.playerWhoPaused] != 0) {
         return;
     }
 
-    rec = MENU_RECORD(scene, 302);
-    rec->flags &= ~UI_FLAG_VISIBLE;
-    rec->playMode = UI_PLAY_STOP;
+    MENU_RECORD(scene, 302)->flags &= ~UI_FLAG_VISIBLE;
+    MENU_RECORD(scene, 302)->playMode = UI_PLAY_STOP;
     MENU_RECORD(scene, 281)->playMode = UI_PLAY_BACKWARD;
     MENU_RECORD(scene, 289)->playMode = UI_PLAY_BACKWARD;
-
     pw = g_TeamManagement.playerWhoPaused;
-    cursor = (s8)g_TeamManagement.teamManagement_cursorPos[pw];
-    charID = inMemRoster[pw][cursor - 1].stats.CharID;
-    row = &Static_Stats_Tables.characterStats[charID / 9][charID % 9];
-
-    captainPitch = row->stats.CaptainStarHitPitch;
-    if (captainPitch == 0) {
-        swingArg = row->stats.NonCaptainStarSwing + 11;
-        pitchArg = row->stats.NonCaptainStarPitch + 11;
+    slot = g_TeamManagement.teamManagement_cursorPos[pw] - 1;
+    charID = inMemRoster[pw][slot].stats.CharID;
+    group = charID / 9;
+    member = charID % 9;
+    star = Static_Stats_Tables.characterStats[group][member].stats.CaptainStarHitPitch;
+    if (star == 0) {
+        swing = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing + 11;
+        pitch = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch + 11;
     } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        pitchArg = captainPitch - 1;
-        swingArg = pitchArg;
+        swing = star - 1;
+        pitch = swing;
     } else {
-        pitchArg = captainPitch - 1;
-        hitIndex = (s8)translateStarPitchHitIndex(pitchArg);
-        if (hitIndex != -1 && g_Challenge._43C2[hitIndex] == 0) {
-            swingArg = row->stats.NonCaptainStarSwing + 11;
-            pitchArg = row->stats.NonCaptainStarPitch + 11;
+        starIndex = translateStarPitchHitIndex(star - 1);
+        if ((s8)starIndex != -1 && g_Challenge._43C2[(s8)starIndex] == 0) {
+            swing = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing + 11;
+            pitch = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch + 11;
         } else {
-            swingArg = pitchArg;
+            swing = star - 1;
+            pitch = (u8)star - 1;
         }
     }
-
-    swingResult = translateStarSwing(swingArg);
-    pitchResult = translateStarPitch(pitchArg);
-
-    rec = MENU_RECORD(scene, 305);
-    rec->elementIndex = swingResult;
-    rec->frame = 0;
-    rec->playMode = UI_PLAY_FORWARD;
-
-    rec = MENU_RECORD(scene, 306);
-    rec->elementIndex = pitchResult;
-    rec->frame = 0;
-    rec->playMode = UI_PLAY_FORWARD;
-
-    rec = MENU_RECORD(scene, 307);
-    rec->flags |= UI_FLAG_VISIBLE;
-    rec->playMode = UI_PLAY_FORWARD;
-
+    swingIcon = translateStarSwing(swing);
+    pitchIcon = translateStarPitch(pitch);
+    MENU_RECORD(scene, 305)->elementIndex = swingIcon;
+    MENU_RECORD(scene, 305)->frame = 0;
+    MENU_RECORD(scene, 305)->playMode = UI_PLAY_FORWARD;
+    MENU_RECORD(scene, 306)->elementIndex = pitchIcon;
+    MENU_RECORD(scene, 306)->frame = 0;
+    MENU_RECORD(scene, 306)->playMode = UI_PLAY_FORWARD;
+    MENU_RECORD(scene, 307)->flags |= UI_FLAG_VISIBLE;
+    MENU_RECORD(scene, 307)->playMode = UI_PLAY_FORWARD;
     MENU_RECORD(scene, 303)->playMode = UI_PLAY_FORWARD;
+    loadedFlags[g_TeamManagement.playerWhoPaused] = TRUE;
+}
 
-    loadedFlags[pw] = 1;
+static inline UIRecord* portRecord(MenuScene* scene, s32 port, s32 index) {
+    return (UIRecord*)graphicsRelatedArray[index + scene->firstHandle + port].object;
+}
+
+void fn_80058644(MenuScene* scene) {
+    u8* loadedFlags;
+    u8 pw;
+    E(s32, CHAR_ID) charID;
+    u32 abilities;
+    u8 pushPull;
+    u8 highLow;
+    E(u8, BATTING_HAND) stance;
+    s32 slot;
+
+    loadedFlags = g_TeamManagement.zMenuPageLoaded;
+    pw = g_TeamManagement.playerWhoPaused;
+    if (loadedFlags[pw] != 0) {
+        return;
+    }
+
+    slot = g_TeamManagement.teamManagement_cursorPos[pw] - 1;
+    charID = inMemRoster[pw][slot].stats.CharID;
+    abilities = inMemRoster[pw][slot].stats.FieldingStats;
+    pushPull = inMemRoster[pw][slot].stats.HitTrajectoryPushPull;
+    highLow = inMemRoster[pw][slot].stats.HitTrajectoryHighLow;
+    stance = inMemRoster[pw][slot].stats.BattingStance;
+    MENU_RECORD(scene, 291)->frame = charID << 16;
+    MENU_RECORD(scene, 292)->frame = fn_80064918(charID) << 16;
+    MENU_RECORD(scene, 301)->frame = charID << 16;
+    fn_80059458(scene, g_TeamManagement.playerWhoPaused, abilities);
+    MENU_RECORD(scene, 295)->frame = 0;
+    MENU_RECORD(scene, 296)->frame = 1 << 16;
+    MENU_RECORD(scene, 297)->frame = 2 << 16;
+    MENU_RECORD(scene, 298)->frame = 3 << 16;
+    MENU_RECORD(scene, 299)->frame = 4 << 16;
+    MENU_RECORD(scene, 300)->frame = 5 << 16;
+    MENU_RECORD(scene, 283)->frame = 0;
+    MENU_RECORD(scene, 284)->frame = 0;
+    MENU_RECORD(scene, 285)->frame = 0;
+    MENU_RECORD(scene, 286)->frame = 0;
+    MENU_RECORD(scene, 287)->frame = 0;
+    MENU_RECORD(scene, 288)->frame = 0;
+    switch (pushPull) {
+    case 0:
+        MENU_RECORD(scene, 283)->playMode = UI_PLAY_FORWARD;
+        MENU_RECORD(scene, 284)->playMode = UI_PLAY_STOP;
+        MENU_RECORD(scene, 285)->playMode = UI_PLAY_STOP;
+        break;
+    case 1:
+        if (stance == BATTING_HAND_RIGHT) {
+            MENU_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
+            MENU_RECORD(scene, 284)->playMode = UI_PLAY_FORWARD;
+            MENU_RECORD(scene, 285)->playMode = UI_PLAY_STOP;
+        } else {
+            MENU_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
+            MENU_RECORD(scene, 284)->playMode = UI_PLAY_STOP;
+            MENU_RECORD(scene, 285)->playMode = UI_PLAY_FORWARD;
+        }
+        break;
+    case 2:
+        if (stance == BATTING_HAND_RIGHT) {
+            MENU_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
+            MENU_RECORD(scene, 284)->playMode = UI_PLAY_STOP;
+            MENU_RECORD(scene, 285)->playMode = UI_PLAY_FORWARD;
+        } else {
+            MENU_RECORD(scene, 283)->playMode = UI_PLAY_STOP;
+            MENU_RECORD(scene, 284)->playMode = UI_PLAY_FORWARD;
+            MENU_RECORD(scene, 285)->playMode = UI_PLAY_STOP;
+        }
+        break;
+    }
+    switch (highLow) {
+    case 0:
+        MENU_RECORD(scene, 286)->playMode = UI_PLAY_FORWARD;
+        MENU_RECORD(scene, 287)->playMode = UI_PLAY_STOP;
+        MENU_RECORD(scene, 288)->playMode = UI_PLAY_STOP;
+        break;
+    case 1:
+        MENU_RECORD(scene, 286)->playMode = UI_PLAY_STOP;
+        MENU_RECORD(scene, 287)->playMode = UI_PLAY_FORWARD;
+        MENU_RECORD(scene, 288)->playMode = UI_PLAY_STOP;
+        break;
+    case 2:
+        MENU_RECORD(scene, 286)->playMode = UI_PLAY_STOP;
+        MENU_RECORD(scene, 287)->playMode = UI_PLAY_STOP;
+        MENU_RECORD(scene, 288)->playMode = UI_PLAY_FORWARD;
+        break;
+    }
+    MENU_RECORD(scene, 302)->flags |= UI_FLAG_VISIBLE;
+    MENU_RECORD(scene, 302)->playMode = UI_PLAY_FORWARD;
+    MENU_RECORD(scene, 281)->playMode = UI_PLAY_FORWARD;
+    MENU_RECORD(scene, 289)->frame = 0;
+    MENU_RECORD(scene, 289)->playMode = UI_PLAY_FORWARD;
+    MENU_RECORD(scene, 307)->flags &= ~UI_FLAG_VISIBLE;
+    MENU_RECORD(scene, 307)->playMode = UI_PLAY_STOP;
+    MENU_RECORD(scene, 303)->playMode = UI_PLAY_BACKWARD;
+    loadedFlags[g_TeamManagement.playerWhoPaused] = TRUE;
+}
+
+void fn_80058B20(MenuScene* scene, u8 port) {
+    E(s32, CHAR_ID) charID;
+    u8 swing;
+    u8 pitch;
+    u8 star;
+    s32 swingIcon;
+    s32 pitchIcon;
+    s32 starIndex;
+    s8 group;
+    s8 member;
+    s32 slot;
+
+    if (g_TeamManagement.zMenuPageLoaded[port] != 0) {
+        return;
+    }
+
+    portRecord(scene, port, 0x1C6)->flags &= ~UI_FLAG_VISIBLE;
+    portRecord(scene, port, 0x1C6)->playMode = UI_PLAY_STOP;
+    portRecord(scene, port, 0x19C)->playMode = UI_PLAY_BACKWARD;
+    portRecord(scene, port, 0x1AC)->playMode = UI_PLAY_BACKWARD;
+    slot = g_TeamManagement.teamManagement_cursorPos[port] - 1;
+    charID = inMemRoster[port][slot].stats.CharID;
+    group = charID / 9;
+    member = charID % 9;
+    star = Static_Stats_Tables.characterStats[group][member].stats.CaptainStarHitPitch;
+    if (star == 0) {
+        swing = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing + 11;
+        pitch = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch + 11;
+    } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+        swing = star - 1;
+        pitch = swing;
+    } else {
+        starIndex = translateStarPitchHitIndex(star - 1);
+        if ((s8)starIndex != -1 && g_Challenge._43C2[(s8)starIndex] == 0) {
+            swing = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing + 11;
+            pitch = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch + 11;
+        } else {
+            swing = star - 1;
+            pitch = (u8)star - 1;
+        }
+    }
+    swingIcon = translateStarSwing(swing);
+    pitchIcon = translateStarPitch(pitch);
+    portRecord(scene, port, 0x1CC)->elementIndex = swingIcon;
+    portRecord(scene, port, 0x1CC)->frame = 0;
+    portRecord(scene, port, 0x1CC)->playMode = UI_PLAY_FORWARD;
+    portRecord(scene, port, 0x1CE)->elementIndex = pitchIcon;
+    portRecord(scene, port, 0x1CE)->frame = 0;
+    portRecord(scene, port, 0x1CE)->playMode = UI_PLAY_FORWARD;
+    portRecord(scene, port, 0x1D0)->flags |= UI_FLAG_VISIBLE;
+    portRecord(scene, port, 0x1D0)->playMode = UI_PLAY_FORWARD;
+    portRecord(scene, port, 0x1C8)->playMode = UI_PLAY_FORWARD;
+    g_TeamManagement.zMenuPageLoaded[port] = TRUE;
+}
+
+void fn_80058E0C(MenuScene* scene, u8 port) {
+    E(s32, CHAR_ID) charID;
+    u8 pushPull;
+    u8 highLow;
+    u32 abilities;
+    E(u8, BATTING_HAND) stance;
+    s32 slot;
+    s32 iconFrame;
+
+    if (g_TeamManagement.zMenuPageLoaded[port] != 0) {
+        return;
+    }
+
+    slot = g_TeamManagement.teamManagement_cursorPos[port] - 1;
+    charID = inMemRoster[port][slot].stats.CharID;
+    abilities = inMemRoster[port][slot].stats.FieldingStats;
+    pushPull = inMemRoster[port][slot].stats.HitTrajectoryPushPull;
+    highLow = inMemRoster[port][slot].stats.HitTrajectoryHighLow;
+    stance = inMemRoster[port][slot].stats.BattingStance;
+    portRecord(scene, port, 0x19A)->playMode = UI_PLAY_FORWARD;
+    portRecord(scene, port, 0x1B0)->frame = charID << 16;
+    iconFrame = fn_80064918(charID);
+    portRecord(scene, port, 0x1B2)->frame = iconFrame << 16;
+    portRecord(scene, port, 0x1AC)->frame = 0;
+    portRecord(scene, port, 0x1C4)->frame = charID << 16;
+    fn_80059458(scene, port, abilities);
+    portRecord(scene, port, 0x1B8)->frame = 0;
+    portRecord(scene, port, 0x1BA)->frame = 1 << 16;
+    portRecord(scene, port, 0x1BC)->frame = 2 << 16;
+    portRecord(scene, port, 0x1BE)->frame = 3 << 16;
+    portRecord(scene, port, 0x1C0)->frame = 4 << 16;
+    portRecord(scene, port, 0x1C2)->frame = 5 << 16;
+    portRecord(scene, port, 0x1A0)->frame = 0;
+    portRecord(scene, port, 0x1A2)->frame = 0;
+    portRecord(scene, port, 0x1A4)->frame = 0;
+    portRecord(scene, port, 0x1A6)->frame = 0;
+    portRecord(scene, port, 0x1A8)->frame = 0;
+    portRecord(scene, port, 0x1AA)->frame = 0;
+    switch (pushPull) {
+    case 0:
+        portRecord(scene, port, 0x1A0)->playMode = UI_PLAY_FORWARD;
+        portRecord(scene, port, 0x1A2)->playMode = UI_PLAY_STOP;
+        portRecord(scene, port, 0x1A4)->playMode = UI_PLAY_STOP;
+        break;
+    case 1:
+        if (stance == BATTING_HAND_RIGHT) {
+            portRecord(scene, port, 0x1A0)->playMode = UI_PLAY_STOP;
+            portRecord(scene, port, 0x1A2)->playMode = UI_PLAY_FORWARD;
+            portRecord(scene, port, 0x1A4)->playMode = UI_PLAY_STOP;
+        } else {
+            portRecord(scene, port, 0x1A0)->playMode = UI_PLAY_STOP;
+            portRecord(scene, port, 0x1A2)->playMode = UI_PLAY_STOP;
+            portRecord(scene, port, 0x1A4)->playMode = UI_PLAY_FORWARD;
+        }
+        break;
+    case 2:
+        if (stance == BATTING_HAND_RIGHT) {
+            portRecord(scene, port, 0x1A0)->playMode = UI_PLAY_STOP;
+            portRecord(scene, port, 0x1A2)->playMode = UI_PLAY_STOP;
+            portRecord(scene, port, 0x1A4)->playMode = UI_PLAY_FORWARD;
+        } else {
+            portRecord(scene, port, 0x1A0)->playMode = UI_PLAY_STOP;
+            portRecord(scene, port, 0x1A2)->playMode = UI_PLAY_FORWARD;
+            portRecord(scene, port, 0x1A4)->playMode = UI_PLAY_STOP;
+        }
+        break;
+    }
+    switch (highLow) {
+    case 0:
+        portRecord(scene, port, 0x1A6)->playMode = UI_PLAY_FORWARD;
+        portRecord(scene, port, 0x1A8)->playMode = UI_PLAY_STOP;
+        portRecord(scene, port, 0x1AA)->playMode = UI_PLAY_STOP;
+        break;
+    case 1:
+        portRecord(scene, port, 0x1A6)->playMode = UI_PLAY_STOP;
+        portRecord(scene, port, 0x1A8)->playMode = UI_PLAY_FORWARD;
+        portRecord(scene, port, 0x1AA)->playMode = UI_PLAY_STOP;
+        break;
+    case 2:
+        portRecord(scene, port, 0x1A6)->playMode = UI_PLAY_STOP;
+        portRecord(scene, port, 0x1A8)->playMode = UI_PLAY_STOP;
+        portRecord(scene, port, 0x1AA)->playMode = UI_PLAY_FORWARD;
+        break;
+    }
+    portRecord(scene, port, 0x1C6)->flags |= UI_FLAG_VISIBLE;
+    portRecord(scene, port, 0x1C6)->playMode = UI_PLAY_FORWARD;
+    portRecord(scene, port, 0x19C)->playMode = UI_PLAY_FORWARD;
+    portRecord(scene, port, 0x1AC)->frame = 0;
+    portRecord(scene, port, 0x1AC)->playMode = UI_PLAY_FORWARD;
+    portRecord(scene, port, 0x1D0)->flags &= ~UI_FLAG_VISIBLE;
+    portRecord(scene, port, 0x1D0)->playMode = UI_PLAY_STOP;
+    portRecord(scene, port, 0x1C8)->playMode = UI_PLAY_BACKWARD;
+    g_TeamManagement.zMenuPageLoaded[port] = TRUE;
 }

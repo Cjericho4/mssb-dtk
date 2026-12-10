@@ -16,7 +16,7 @@ typedef enum _P2_CPU_CODE {
 } P2_CPU_CODE;
 
 typedef struct _GameInitVariables {
-    /*0x00*/ int _00;
+    /*0x00*/ u32 _00;
     /*0x04*/ u16 FrameCountWhileNotAtMainMenu;
     /*0x06*/ u8 _06; // 1 Menu,2 InGame/Minigame/Practice/etc
     /*0x07*/ E(u8, GAME_TYPE) GameModeSelected;
@@ -542,9 +542,10 @@ typedef struct {
     /* 0xCF63 */ E(u8, BOOL) zMenuPageLoaded[2];
     /* 0xCF65 */ E(u8, BOOL) zMenuActive[2];        // window open or still animating closed
     /* 0xCF67 */ E(u8, Z_MENU_PAGE) zMenuPage[2];
-    /* 0xCF69 */ u8 _CF69[0xCF6B - 0xCF69];
-    /* 0xCF6B */ u8 unkCF6B;                        // set when unkCF70 is dismissed with A/B
-    /* 0xCF6C */ u8 _CF6C[0xCF70 - 0xCF6C];
+    /* 0xCF69 */ u8 unkCF69;                        // fn_8006CEBC sets this and unkCF6A once
+    /* 0xCF6A */ u8 unkCF6A;
+    /* 0xCF6B */ u8 unkCF6B;                        // set when unkCF70 is dismissed with A/B; fn_8006CEBC then unloads its scene
+    /* 0xCF6C */ u8 unkCF6C[4];                     // fn_8006CF6C's text_initializeNewChannel handles
     /* 0xCF70 */ u8 unkCF70;                        // challenge: set on resuming saved teams; blocks input until A/B
     /* 0xCF71 */ E(u8, BOOL) starMenuOpen;          // Y in challenge mode
     /* 0xCF72 */ E(u8, BOOL) starMenuActive;        // cleared once the close step finishes

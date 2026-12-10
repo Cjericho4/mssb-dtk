@@ -830,3 +830,7 @@ void fn_8006C088(BOOL widescreen) {
     VIWaitForRetrace();
     VIWaitForRetrace();
 }
+
+DrawingSceneStruct* fn_8006C0D0(void) {
+    return insertSceneTask(fn_8006BE00, currentDrawingItem->priority);
+}

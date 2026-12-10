@@ -1,4 +1,4 @@
-# main/Unknown/dvdsys  (.text 71.04%, 0/6 functions matched)
+# main/Unknown/dvdsys  (.text 71.55% report, 1/7 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
@@ -54,6 +54,7 @@ worked:
 next: Ordering and register use across the OSPanic calls.
 
 ## Open questions
+- Placement: fn_800A750C (tail, placed by default rule) is called only from File_0x800a8518.c, whose two callers store LoadState.entryNum via ConvertPathToEntryNum just before; its `path` argument is unused. Evidence for that unit is call-site only plus a shared global (weak); it is not adjacent to File_0x800a8518.
 - The unit has six functions. The original .c held only manageFileReadingProcess and ARAMTransfer. fn_800A6C80, fn_800A6D10, fn_800A6E24 and fn_800A6F94 were added as global definitions with placeholder names.
 - `LoadState` (include/Unknown/File_0x800a7568.h) has no named fields for 0x6C0-0x6C8, 0x6D0, 0x6D4, 0x6E0-0x6F8, 0x704-0x720 or 0x723. The .c reads them through a local `LS(type, off)` macro. Naming them in the header would not change the layout, but the header is shared, so it was not done.
 - The .c declares `lbl_803C7420` (u8[0x398]), `lbl_802EAF80` (u8[0x2040]), and fn_800A68D4, fn_800A7A80 and fn_800A77A0 locally. No shared header declares them.

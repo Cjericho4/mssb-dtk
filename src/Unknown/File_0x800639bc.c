@@ -6,10 +6,12 @@
 #include "Unknown/File_0x8001b728.h"
 #include "Unknown/File_0x800527c4.h"
 #include "HugeAnimStruct.h"
+#include "game/minigame/minigame_framework.h"
 
 // 0x800639BC-0x80064534: one translation unit by its literal pool and .data
-// (docs/splits.md, 2026-11-21): fn_800639BC (no C yet) plus the former
-// File_0x80064344.c and File_0x80064430.c.
+// (docs/splits.md, 2026-11-21): fn_800639BC plus the former
+// File_0x80064344.c and File_0x80064430.c. fn_80064534 (to 0x80064754) was
+// placed here by default (docs/splits.md, 2026-12-10).
 
 /* .data: two 12-entry lists of animation ids (last two of each are padding),
  * then the effect template. */
@@ -212,4 +214,53 @@ void spawnDustPuff(Vec* pos, int type, f32 size, f32 height) {
     params.unk54[1] *= size;
     params.unk54[2] *= size;
     fn_8002B7F8(pos, &params, type);
+}
+
+/* Saved mini-game records (the layout minigame_framework.c declares). */
+typedef struct {
+    MinigameResultEntry scores[8][5];
+    MiniGrandPrixScoreInput grandPrixBest[32];
+    s8 grandPrixBestPlace[32];
+    u8 _420[0x34];
+} MinigameRecords;
+
+/* Default record entry as stored in .data: every field a full word. */
+typedef struct {
+    s32 score;
+    s32 count;
+    s32 charID;
+} DefaultResultEntry;
+
+extern MinigameRecords lbl_803616CC;
+extern DefaultResultEntry lbl_800E88C4[6][5];
+extern DefaultResultEntry lbl_800E8A2C[5];
+extern DefaultResultEntry lbl_800E8A68[5];
+extern E(u8, CHAR_ID) lbl_800E869C[32];
+extern void fn_8006C398(MiniGrandPrixScoreInput* input);
+
+void fn_80064534(void) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 6; i++) {
+        for (j = 0; j < 5; j++) {
+            lbl_803616CC.scores[i + 1][j].score = lbl_800E88C4[i][j].score;
+            lbl_803616CC.scores[i + 1][j].count = lbl_800E88C4[i][j].count;
+            lbl_803616CC.scores[i + 1][j].charID = lbl_800E88C4[i][j].charID;
+        }
+    }
+    for (j = 0; j < 5; j++) {
+        lbl_803616CC.scores[0][j].score = lbl_800E8A2C[j].score;
+        lbl_803616CC.scores[0][j].count = lbl_800E8A2C[j].count;
+        lbl_803616CC.scores[0][j].charID = lbl_800E8A2C[j].charID;
+    }
+    for (j = 0; j < 5; j++) {
+        lbl_803616CC.scores[7][j].score = lbl_800E8A68[j].score;
+        lbl_803616CC.scores[7][j].count = lbl_800E8A68[j].count;
+        lbl_803616CC.scores[7][j].charID = lbl_800E8A68[j].charID;
+    }
+    for (i = 0; i < 32; i++) {
+        fn_8006C398(&lbl_803616CC.grandPrixBest[i]);
+        lbl_803616CC.grandPrixBest[i].charID = lbl_800E869C[i];
+    }
 }

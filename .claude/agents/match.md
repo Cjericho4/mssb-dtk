@@ -49,7 +49,7 @@ Run each with `--help` for usage.
 
 - **Enums and names over literals.** Check every literal and mask against the headers: `CHAR_ID` / `CHAR_ID_NONE`, `INPUT_BUTTON`, the `E(storage, ENUM)` fields in `include/game/UnknownHomes_Game.h`, stadium/mini-game/ball/runner states. `E()` expands to the storage type, so retyping a field with it is free. Use a name only when the value plainly belongs to that enum; if a value looks enum-shaped and no enum exists, note it in the checkpoint. Official game names beat repo-invented ones.
 - **Booleans.** `BOOL` (int) for locals, parameters and returns; never bare `bool` (u8) in game code. A struct field's width comes from its access opcode (`lbz`/`stb` 1, `lhz`/`sth`/`lha` 2, `lwz`/`stw` 4); write a 1-byte flag as `E(u8, BOOL)`. Call something a boolean only if it demonstrably holds 0/1.
-- **goto** only for exit-block threading (one physical return block reached from several conditions, where every structured form duplicates it). Measure the structured forms first and log their scores.
+- **goto** only where the target has one physical block reached from several places and every structured form duplicates or reorders it: exit-block threading (one return block reached from several conditions), or jumps between the arms of an if/else when each arm branches into a block of the other and that block exists once in the target. Measure the structured forms first and log their scores. Any other use of goto: report it, don't commit it.
 
 ## When logic matches but registers don't
 

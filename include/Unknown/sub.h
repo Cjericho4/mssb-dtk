@@ -28,6 +28,18 @@ typedef struct TextureBody {
     /* 0x1E */ u16 unk1E;
 } TextureBody; // size 0x20
 
+/* Ring buffer of points. Pushes write at head; reads walk from head (newest)
+ * back towards tail (oldest). */
+typedef struct VecRing {
+    /* 0x00 */ Vec* buffer;
+    /* 0x04 */ s32 capacity;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 head;
+    /* 0x10 */ s32 tail;
+    /* 0x14 */ s32 cursor;
+    /* 0x18 */ s32 advance; // 0 until the first push, so it lands on index 0
+} VecRing;
+
 typedef struct {
     /*0x000*/ u8 _000[0x252];
     /*0x252*/ s8 _252;
@@ -40,6 +52,12 @@ typedef struct {
 } fn_80024C6C_s;
 
 extern TextureBody nullTex;
+
+BOOL fn_80023D4C(VecRing* ring, Vec* out);
+BOOL fn_80023D98(VecRing* ring, Vec* out);
+BOOL fn_80023DFC(VecRing* ring, Vec* out);
+void fn_80023E48(VecRing* ring, Vec* point);
+void fn_80023EEC(VecRing* ring, Vec* buffer, s32 capacity);
 
 void gOz_GXSetTexture(GXTevMode mode, int texCoordFrac, BOOL useNormals);
 void fn_80024390(Mtx44 mtx, f32* projection, GXProjectionType type);

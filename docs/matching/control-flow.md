@@ -25,6 +25,7 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Block looks dead or condition looks wrong → resolve every branch target and keep the original form
 - Field or call re-tested without reload in the target → flat if/else-if, or re-read the global
 - Success path or shared tail in the wrong place → move it to the target's position and goto into it
+- Each arm of an if/else branches into a block of the other arm → goto between the two arms
 - Extra unreachable `b` after a switch → empty case above the highest handled label
 - Return value already in r3 gets an extra move before the epilogue → return the existing value
 - Bitwise compare results expected as values → use `|` instead of `||`
@@ -82,7 +83,7 @@ seen: game/game/minigame/bobomb_derby
 ### MWCC folds equality or range tests the target keeps apart → negated conjunction, or read the field in each compare
 On consecutive values MWCC merges an equality chain or a range into one compare. `== 5 || == 6` on an s16 local was folded into a range the target does not use; reading the field directly in each compare matched (97.06 to 100). `if (x != a && x != b && x != c) { else-arm } else { shared-arm }` reproduced the target's beq chain.
 The `||` form folded values 2..5 and 9..10 into `subi; cmplwi; ble`. Wrapping the same conjunction in `!( )` with the arms swapped gave the unfolded compares and the target's block order (100%). An always-true `else if (!(a == b))` was folded away by every logical form; only `(a == b) ^ 1` kept the target's instructions.
-seen: game/game/baserunning/runner, game/game/ball/foul_detection, game/game/pitching/pitcher, game/game/fielding/fielder, and 1 more
+seen: game/game/baserunning/runner, game/game/ball/foul_detection, game/game/pitching/pitcher, game/game/fielding/fielder, and 2 more
 
 ### Two-sided range test emitted as two compares → one unsigned subtract
 When the target has `subi rX, lo; cmplwi r0, n`, the source `x >= lo && x <= hi` gives two compares and two branches. Write `(u32)(x - lo) <= n`, or `(u8)(x - lo) <= n` when the target has `clrlwi` after the `subi`. A stadium floor clamp scored 98.25% as a switch and 99.43% as an if/`||` chain with the subtract form.
@@ -138,6 +139,11 @@ seen: game/game/fielding/fielder, game/game/baserunning/runner, menus/menus/rep_
 The last textual block falls into the epilogue. Moving the success body behind `goto found;`, after `return 0;`, made `return 1;` last and took clamberCheckCatch from 91.01% to 97.30%. Put the success path last when the target does.
 A shared tail with two entry points needs one physical copy before the cascade, with a goto to the cascade. A goto into the tail made MWCC emit it after the cascade (83.61%), and the copy before the cascade reached 98.41%. Statement order also sets block layout.
 seen: game/game/fielding/fielder
+
+### Each arm of an if/else branches into a block of the other arm → goto between the two arms
+gameSettingsLeftRightPressed: the left arm jumps to the right arm's increment block when value is 2 or 4, and the right arm jumps back to the left arm's decrement block. Each block exists once. A labelled block in each arm with `goto` into the other reached 100. A direction-flip flag in front of one shared if/else scored 68.03, and a copy of each block in both arms 66.59.
+Allowed by the goto rule in `.claude/agents/match.md` (accepted by the maintainer, 2026-12-10): it is the target's own block layout, and behaviour is identical. Measure and log the structured forms first.
+seen: main/Unknown/File_0x80049d8c
 
 ### Extra unreachable `b` after a switch → empty case above the highest handled label
 The target has an unreachable `b` after a switch dispatch. `default: break;` left it unchanged in two functions. Adding an empty `case 3: break;` after the highest handled case took one function to 100, after about 30 variants of the 0/1 bodies.

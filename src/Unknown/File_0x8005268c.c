@@ -13,6 +13,20 @@
 #include "Dolphin/stl.h"
 #include "Unknown/File_0x800b0a14.h"
 
+void fn_800521B0(void);
+
+/* Starts the drawing-item task that fades the actor's alpha from its animation
+ * entry; the task stops itself once obj[0x252] no longer matches the value
+ * stored here. */
+DrawingSceneStruct* fn_80052634(u8* obj, void* entry) {
+    DrawingSceneStruct* task = insertSceneTask(fn_800521B0, 4);
+
+    *(u8**)((u8*)task + 0x18) = obj;
+    *(void**)((u8*)task + 0x14) = entry;
+    ((u8*)task)[0x1C] = obj[0x252];
+    return task;
+}
+
 int scissorMode = 1;
 
 /* .sbss is laid out in reverse declaration order. */

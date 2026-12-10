@@ -1,4 +1,4 @@
-# main/Unknown/File_0x80062be4  (.text 99.67%, 5/6 functions matched)
+# main/Unknown/File_0x80062be4  (.text 99.74%, 7/8 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
@@ -24,3 +24,5 @@ worked:
 - `.sdata2` scores 66.67%. The only gap is the 4-byte tail pad of the 0.5f pool (dtk sized it 8).
 - fn_80062D94 is declared with a frame argument in `File_0x8004c094.c` but ignores it. The asm takes only obj.
 - The first argument of fn_8004B1C0 (the lbl_80108BF0 byte) is a particle-type index, where 0xB means none.
+- 0x80062F38-0x80063028 (fn_80062F38, fn_80063010) joined by the default rule. They fit here: fn_80063010 installs fn_80062F38 as `Actor.unk94` and callers (rep_0F60.c, model.c, rep_0610.c) call it beside fn_80062ED4, which sets `sBone.unk137` on the same actor. No evidence against the split.
+- Callers declare fn_80062ED4 / fn_80063010 as `void` (rep_0F60.c, model.c) or `u32` (rep_0610.c); both return int 0 and take `(void*, Actor**)`.

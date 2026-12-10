@@ -2,6 +2,7 @@
 #include "Unknown/mb_subfunc.h"
 #include "static/UnknownHomes_Static.h"
 #include "Unknown/File_0x80021410.h"
+#include "Unknown/File_0x80062a94.h"
 
 // 0x80062764-0x80062948: one translation unit by its .data (docs/splits.md,
 // 2026-11-21): menu sound helpers (draw-item registration, audio group pushes, per-id
@@ -80,4 +81,9 @@ static inline SND_VOICEID startMenuVoice(u8* vol, u16 id) {
 SND_VOICEID playPlayerSelectedSound(int charID) {
     Static_Stats_Tables.unk48AE = 1;
     return startMenuVoice(lbl_80108B18, lbl_80108DF4[findCharacterID(charID)]);
+}
+
+// Asks fn_8006295C to stop the second menu voice.
+void fn_80062948(void) {
+    menuMusic.stopping2 = TRUE;
 }

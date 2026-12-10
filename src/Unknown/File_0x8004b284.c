@@ -5,6 +5,8 @@
 #include "Unknown/mb_subfunc.h"
 #include "Unknown/File_0x8001b80c.h"
 #include "static/UnknownHomes_Static.h"
+#include "Unknown/File_0x8004b7f4.h"
+#include "Unknown/File_0x800bdd74.h"
 
 // 0x8004B284-0x8004B6EC: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the stadium-coloured foot/impact effect spawner for one actor.

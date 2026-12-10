@@ -390,3 +390,9 @@ void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3) {
 
     return ret;
 }
+
+/* Opens the file whose entry number the caller has just stored in the loader
+ * state; `path` is not read. */
+BOOL fn_800A750C(char** path, DVDFileInfo* fileInfo) {
+    return DVDFastOpen(lbl_803C6CF8.entryNum, fileInfo) != FALSE;
+}

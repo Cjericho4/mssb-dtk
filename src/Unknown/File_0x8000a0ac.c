@@ -1,5 +1,6 @@
 #include "Unknown/File_0x8000a0ac.h"
 #include "Unknown/File_0x80009e94.h"
+#include "Unknown/File_0x8000ba3c.h"
 #include "Dolphin/mtx.h"
 
 void fn_8000E764(f32 angle, f32 *out);
@@ -332,3 +333,35 @@ u32 fn_8000AF1C(Mtx dest, u8 *out, u8 *c, u8 *d, u8 *block, f32 *ctx, f32 t) {
     return !!angle;
 }
 
+
+/* Turns the file offsets in a loaded UI layout into pointers, in place: the
+ * element table, the block at +0xC (when unk6 is 0), every element in the
+ * table and every part of each element. */
+void fn_8000B9C8(UILayout *layout) {
+    u32 *p;
+    u32 *q;
+    u32 n;
+    u32 m;
+    u32 *group;
+    u32 *table;
+
+    layout->elementTable += (u32)layout;
+    if (layout->unk6 == 0) {
+        *(u32 *)((u8 *)layout + 0xC) += (u32)layout;
+    }
+
+    table = (u32 *)layout->elementTable;
+    n = table[0];
+    p = table;
+    do {
+        p[2] += (u32)table;
+        group = (u32 *)p[2];
+        m = group[0] & 0x7FFFFFFF;
+        q = group;
+        do {
+            q[2] += (u32)group;
+            q++;
+        } while (--m);
+        p++;
+    } while (--n);
+}

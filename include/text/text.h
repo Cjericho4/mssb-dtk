@@ -29,7 +29,8 @@ typedef struct GraphicsArrayEntry {
 // A bank of glyph-string pointers (the game's text data); blocks can only
 // point at strings from these banks or at a channel's own graphics text.
 typedef struct TextBank {
-    /* 0x0 */ u32 unk0;
+    /* 0x0 */ u16 count;           // number of strings; fn_800111B4 turns their file offsets into pointers
+    /* 0x2 */ u16 unk2;
     /* 0x4 */ u16* strings[1];
 } TextBank;
 
@@ -76,7 +77,9 @@ typedef struct TextChannel {
 typedef struct ScreenTextPool {
     /* 0x000 */ ScreenText blocks[30];
     /* 0x690 */ TextChannel channels[30];
-    /* 0x780 */ u8 unk780[0x18];
+    /* 0x780 */ u8* unk780;         // file whose first four words are offsets to unk784's textures
+    /* 0x784 */ u8* unk784[4];
+    /* 0x794 */ u8* unk794;
     /* 0x798 */ TextBank* textBanks[21]; // [0..6] string banks; [7] is overwritten at init with bank 0's strings base; [8..20] font-page textures
     /* 0x7EC */ u16* digitGlyphs;   // cached bank 0 string 1: digit glyph codes 0-9, [10] = minus sign
     /* 0x7F0 */ u16* unk7F0;        // cached bank 0 string 2
