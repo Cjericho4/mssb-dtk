@@ -5,12 +5,24 @@
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/File_0x80022634.h"
 #include "game/match_setup/match_loading.h"
+#include "Unknown/mcard.h"
 #include <string.h>
 
 // 0x80021AC8-0x80022DAC: the character / stadium file-loading translation unit,
 // one unit by its .data order (docs/splits.md, 2026-11-21): the former
 // File_0x80021ca4.c and File_0x80022634.c plus unowned functions that have no
-// C yet.
+// C yet. fn_80021AA0, fn_80021AC0 and fn_80021AC4 (0x80021AA0-0x80021AC8)
+// were placed here by default rule (docs/splits.md, 2026-12-10).
+
+void fn_80021AA0(void) {
+    mcardInit();
+}
+
+void fn_80021AC0(s32 port, s32 state) {
+}
+
+void fn_80021AC4(void) {
+}
 
 typedef void (*HandItemCallback)(void* src, void* dest, u32 key);
 

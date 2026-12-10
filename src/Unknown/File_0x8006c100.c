@@ -1,3 +1,4 @@
+#include <string.h>
 #include "mssbTypes.h"
 
 // .text 0x8006C100-0x8006C398: one translation unit by its literal pool (docs/splits.md,
@@ -132,4 +133,17 @@ void fn_8006C2B4(s16* dst, u8* rec) {
         count = STAT_CAP;
     }
     dst[7] = count;
+}
+
+// Clears a record to its defaults: stat ids 1-6 in order and level id 3.
+void fn_8006C398(u8* rec) {
+    u32 i;
+
+    memset(rec, 0, 0x16);
+    i = 0;
+    do {
+        rec[0xC + i] = i + 1;
+        i++;
+    } while (i < STAT_COUNT);
+    rec[0x12] = 3;
 }

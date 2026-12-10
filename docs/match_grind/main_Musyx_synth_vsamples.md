@@ -1,18 +1,6 @@
-# main/Musyx/synth_vsamples  (.text 97.61%, 4/5 functions matched)
-readability pass pending: vsInit, vsSampleEndNotify, vsUpdateBuffer, vsSampleUpdates
-
-| function | status | pct | what is left |
-|---|---|---|---|
-| vsSampleStartNotify | pending | 91.81 | Target saves one fewer callee-saved register (`_savegpr_26`; ours `_savegpr_27`), and r26-r31 are assigned differently. |
-
-## vsSampleStartNotify
-
-worked:
-- Inlined vsNewInstanceID, vsAllocateBuffer and vsFreeBuffer into the body. vsFreeBuffer stays a static inline for vsSampleEndNotify. The separate non-static helper symbols are removed. Callees now match the target: 67.72 to 91.48.
-
-next: Narrow the locals (sb, instID, addr) to see whether the saved-register count drops to 26.
+# main/Musyx/synth_vsamples  (.text 100.00%, 5/5 functions matched)
+Status: complete
 
 ## Open questions
-- Six functions in the .c have no target asm in this unit: `sndVirtualSampleAllocateBuffers`, `sndVirtualSampleFreeBuffers`, `sndVirtualSampleSetCallback`, `vsARAMDMACallback`, `sndVirtualSampleARAMUpdate`, `sndVirtualSampleEndPlayback`. The target .text (0x800D24BC to 0x800D2E54) ends after vsSampleUpdates, so these probably belong to another split. They are left in the file.
-- smpType values 5 and 6 have no enum in the repo. They stay literals.
-- The `0xFF` "no buffer" sentinel in vsInit and the `i < 64` loop bound stay literal. A named constant may exist in the repo; none was found.
+- Six functions in the .c have no target asm (`sndVirtualSampleAllocateBuffers`, `sndVirtualSampleFreeBuffers`, `sndVirtualSampleSetCallback`, `vsARAMDMACallback`, `sndVirtualSampleARAMUpdate`, `sndVirtualSampleEndPlayback`). They are unreferenced and dead-stripped from the linked DOL.
+- Enum-shaped values with no enum in the repo, left literal: `smpType` 5/6, `VS_BUFFER.state` 0-3, callback reason 0-3 (start, update, end, ARAM DMA done), and the `0xFF` no-buffer sentinel in `vs.voices`.

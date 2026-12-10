@@ -1,5 +1,6 @@
 #include "game/sound/m_sound.h"
 #include "game/challenge/scout_state.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_mSound
 #include "header_rep_data.h"
 #include "musyx/musyx.h"
 #include "musyx/seq.h"
@@ -101,7 +102,7 @@ static u8 lbl_3_bss_1760;
 typedef struct SoundReplayEventRecord {
     u8 arg1;
     u8 arg2;
-    u8 arg3;
+    s8 arg3;
 } SoundReplayEventRecord;
 
 typedef struct SoundReplayQueue {
@@ -2096,7 +2097,6 @@ void processSoundReplayQueue(void) {
     tail = queue->tail;
     nextTail = (tail + 1) % SOUND_REPLAY_QUEUE_CAPACITY;
     vol = queue->entries[tail].arg3;
-    vol = (s8)vol;
     streamId = queue->entries[tail].arg1;
     switch ((s8)bytes[cmdIdx = tail * 3 + 0x17]) {
     case 0:

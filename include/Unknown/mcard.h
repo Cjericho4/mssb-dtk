@@ -16,6 +16,7 @@ typedef struct McardRequest {
     /* 0x18 */ u32 flags;
 } McardRequest;
 
+void mcardInit(void);
 void memoryCardRelatedFunction(McardRequest* req, int arg1, u64 serialNo);
 void processBannerImage(const char* fileName, void* banner, s32 bannerSize, void* icon, s32 iconSize,
                         u32 iconSpeed, u32 animType, const char* title, const char* comment, s32 blocks);

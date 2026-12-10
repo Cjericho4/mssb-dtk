@@ -22,6 +22,118 @@ TextureBody nullTex = {
     nullTexImage, NULL, 4, 4, GX_CLAMP, GX_CLAMP, GX_LINEAR, GX_LINEAR, 0.0f, 0, 0, 0, GX_TF_RGB5A3, 0, 0, 0, 0, 0,
 };
 
+BOOL fn_80023D4C(VecRing* ring, Vec* out) {
+    if (ring->count != 0) {
+        ring->cursor = ring->tail;
+        *out = ring->buffer[ring->cursor];
+        return TRUE;
+    }
+    return FALSE;
+}
+
+BOOL fn_80023D98(VecRing* ring, Vec* out) {
+    if (ring->cursor == ring->tail) {
+        return FALSE;
+    }
+    ring->cursor = (ring->cursor + ring->capacity - 1) % ring->capacity;
+    *out = ring->buffer[ring->cursor];
+    return TRUE;
+}
+
+BOOL fn_80023DFC(VecRing* ring, Vec* out) {
+    if (ring->count != 0) {
+        ring->cursor = ring->head;
+        *out = ring->buffer[ring->cursor];
+        return TRUE;
+    }
+    return FALSE;
+}
+
+void fn_80023E48(VecRing* ring, Vec* point) {
+    ring->head = (ring->head + ring->advance) % ring->capacity;
+    if (ring->tail == ring->head) {
+        ring->tail = (ring->tail + ring->advance) % ring->capacity;
+    }
+    ring->advance = 1;
+    ring->buffer[ring->head] = *point;
+    ring->count += ring->count < ring->capacity;
+}
+
+void fn_80023EEC(VecRing* ring, Vec* buffer, s32 capacity) {
+    ring->buffer = buffer;
+    ring->capacity = capacity;
+    ring->count = 0;
+    ring->head = 0;
+    ring->tail = 0;
+    ring->advance = 0;
+}
+
+/* Copies a width x height texel rectangle between two textures of the same
+ * format, a row of 32-byte GX tiles at a time (C4 and CMPR tiles are 8x8
+ * texels, C8 tiles 8x4). Returns nonzero if the formats differ or the format
+ * is not handled. */
+int fn_80023F0C(TextureBody* src, TextureBody* dst, int srcX, int srcY, int width, int height, int dstX, int dstY) {
+    int srcTilesW;
+    int dstTilesW;
+    int cols;
+    u8* from;
+    u8* to;
+
+    if (src->gxFormat != dst->gxFormat) {
+        return 1;
+    }
+    if (src->tlut != NULL) {
+        switch (src->gxFormat) {
+        case GX_TF_C4:
+            srcTilesW = (src->width + 7) / 8;
+            dstTilesW = (dst->width + 7) / 8;
+            cols = (width + 7) / 8 + ((srcX & 7) != 0);
+            srcX /= 8;
+            height = (height + 7) / 8 + ((srcY & 7) != 0);
+            srcY /= 8;
+            dstX /= 8;
+            dstY /= 8;
+            break;
+        case GX_TF_C8:
+            srcTilesW = (src->width + 7) / 8;
+            dstTilesW = (dst->width + 7) / 8;
+            cols = (width + 7) / 8 + ((srcX & 7) != 0);
+            srcX /= 8;
+            height = (height + 3) / 4 + ((srcY & 3) != 0);
+            srcY /= 4;
+            dstX /= 8;
+            dstY /= 4;
+            break;
+        case GX_TF_C14X2:
+            return 1;
+        }
+    } else {
+        switch (src->gxFormat) {
+        case GX_TF_CMPR:
+            srcTilesW = (src->width + 7) / 8;
+            dstTilesW = (dst->width + 7) / 8;
+            cols = (width + 7) / 8 + ((srcX & 7) != 0);
+            srcX /= 8;
+            height = (height + 7) / 8 + ((srcY & 7) != 0);
+            srcY /= 8;
+            dstX /= 8;
+            dstY /= 8;
+            break;
+        default:
+            return 1;
+        }
+    }
+    from = (u8*)src->pixels + (srcX + srcTilesW * srcY) * 32;
+    to = (u8*)dst->pixels + (dstX + dstTilesW * dstY) * 32;
+    while (height != 0) {
+        memcpy(to, from, cols * 32);
+        from += srcTilesW * 32;
+        to += dstTilesW * 32;
+        height--;
+    }
+    return 0;
+}
+
 void gOz_GXSetTexture(GXTevMode mode, int texCoordFrac, BOOL useNormals) {
     if (OSGetCurrentThread() != GXGetCurrentGXThread()) {
         OSPanic("sub.c", 674, "gOz_GXSetTexture was called in thread that is not current GX thread.\n");

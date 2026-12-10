@@ -84,8 +84,8 @@ A by-value Vec parameter is a private copy, so the compiler knows the source can
 seen: game/game/stadium/sta_c1, stadium_draw, menus/text_1B1BC, game/game/stadium/sta_c4
 
 ### Huge global object load moves past stores → file-local view under 0xFFFF bytes
-MWCC 2.6 schedules a load past stores into a .bss object only when its declared size is 0xFFFF bytes or more. With the full-size struct every shape hoisted the load (68%). Any size from 0xFFFE down gave 100%. In starMenuCursor, `prev = cur; cur -= n;` forwarded `cur` from a register, and the smaller view gave 87.1 to 99.95.
-seen: game/game/match_setup/createTeamManagementScreen_inGame, Unknown/orderchange.c
+MWCC 2.6 schedules a load past stores into a .bss object only when its declared size is 0xFFFF bytes or more. With the full-size struct every shape hoisted the load (68%). Any size from 0xFFFE down gave 100%. In starMenuCursor, `prev = cur; cur -= n;` forwarded `cur` from a register, and the smaller view gave 87.1 to 99.95. The view also changes CSE: with the full g_TeamManagement, `zMenuPageLoaded[port]` came out as `lbzu` and the cursor read re-added the port; with the view both shared one `base + port` register (91.4 to 93.4, 95.6 to 97.6).
+seen: game/game/match_setup/createTeamManagementScreen_inGame, Unknown/orderchange.c, main/Unknown/File_0x80058394
 
 ### Stores come out in the wrong order → write the stores in the target's order
 Reordering record field stores to the target's order took one function from 77.18 to 85.43. A fade record built with raw offsets scored 84, and the same stores in order through a struct view reached 100. A chained `a = b = v` stores the right-hand member first, so `p->_38 = p->_3C = 10.0f` matched.

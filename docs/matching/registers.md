@@ -32,6 +32,12 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - A global's first use sets a different base register → move the first use earlier in the source
 - Two-register swap between a tested field and a later read → read the field into a second pointer temp
 - One-use local or temp changes allocation across a routine → remove it and use the field or expression directly
+- Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
+- Target zero-extends a parameter twice (index register and again at each call) → index with `p & 0xFF`, pass `(u8)p`
+- Local loads into r3 then `mr` to a saved register, target loads it straight into the saved one → move the pointer cast into the declaration
+- Target saves a parameter ours drops, every saved register shifted → check the call arguments for a wrong parameter
+- Parameter masked into a temp, copied with `mr` to a saved register, then masked again → `u32 a = (u8)p; u8 b = a;`
+- Call result stored with `stwu` after the compare, not `stw; lwzu` before it → `if ((s->f = call()) != K)`
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
@@ -42,8 +48,8 @@ MWCC assigns registers greedily in declaration order. That order also sets calle
 seen: game/game/fielding/fielder, game/game/camera/camera_script, main/Unknown/File_0x800b0a14, game/game/stadium/sta_c6 and 21 more
 
 ### Global or pointer local used in several places → measure cached local against direct access
-The target re-reads a global at each use, and then a cached local takes a saved register. Other times the target holds one base across several uses, and a cache at function top matches. Caching at the top moved mainMenuScreen from 90.39 to 96.30 and lowered three other functions in the same unit. A cache for only the first access gave 84.67, against 63.03 with no cache (fn_1_66C4). Dropping a cached pointer gave 94.24 to 97.15 in one function and 99.67 to 72.87 in another. Cache a base only where the target keeps it live across several uses. The cache can cover only some uses: in setFielderValues the target kept the `g_GameLogic` address in r30 for the whole function and ours re-formed it with lis and addi at a late use (99.64, two instructions long); a `GameControlsStruct*` local declared with the other pointer locals and used only at that late site gave 100, where operand order, casts and retyping the field did nothing. Naming one piece of a shared address chain promotes that piece, so name only what the target keeps.
-seen: menus/menus/main_menu, game/game/batting/batter, game/game/stadium/sta_c1, game/game/fielding/fielder and 17 more
+The target re-reads a global at each use, and then a cached local takes a saved register. Other times the target holds one base across several uses, and a cache at function top matches. Caching at the top moved mainMenuScreen from 90.39 to 96.30 and lowered three other functions in the same unit. A cache for only the first access gave 84.67, against 63.03 with no cache (fn_1_66C4). Dropping a cached pointer gave 94.24 to 97.15 in one function and 99.67 to 72.87 in another. Cache a base only where the target keeps it live across several uses. The cache can cover only some uses: in setFielderValues the target kept the `g_GameLogic` address in r30 for the whole function and ours re-formed it with lis and addi at a late use (99.64, two instructions long); a `GameControlsStruct*` local declared with the other pointer locals and used only at that late site gave 100, where operand order, casts and retyping the field did nothing. Naming one piece of a shared address chain promotes that piece, so name only what the target keeps. An `s8` field read once (lbz + extsb) and shared by a table index and the next branch, coloured `lbz r6; extsb r4,r6` where the target had `lbz r4; extsb r4,r4`: an `int` local loaded just before that statement, used only until the next call, fixed it (99.91 to 100); an `s8` local did not.
+seen: main/Unknown/File_0x80056f70, menus/menus/main_menu, game/game/batting/batter, game/game/stadium/sta_c1, game/game/fielding/fielder and 17 more
 
 ### Array element base in the wrong register, or re-derived at each access → pointer local or direct index, per site
 A pointer local keeps one base in a callee-saved register. Indexing makes the target's lis and addi repeat at each access. Where the target keeps one base across a call, a pointer matched (42.4 to 96.83). Where it rebuilds the base at each access, indexing matched. Converting every access in one function gave 43.14, so decide per site. A pointer declared at the top gave 89.86, while assigning it only inside the block that stores through it gave 100. A zero-displacement `lhzx` in the target means no local pointer exists.
@@ -54,8 +60,8 @@ The prologue lists the saved registers and frame size. An extra saved register m
 seen: game/game/fielding/fielder, menus/menus/dictionary, menus/menus/stadium_select, main/Musyx/hw_dspctrl and 8 more
 
 ### Index or address sum has a constant in the displacement, or its terms in the wrong order → put the base or constant first
-MWCC folds a constant at the end of an index into the load displacement. Put the constant or the base first to keep the add and addi the target shows. `arr[CONST + a + b]` and `3 + scene->firstHandle + cursor` matched, and `arr[i + K]` folded. A macro of the form `[(base) + (scene)->firstHandle + ...]` gained about 6 points unit-wide. Adding the base first moved one table address from 76.48 to 96.70. Take a `%` term before the divide (86.1 to 100). An `s32` loop index in place of `int` kept addi plus lhax and sthx (94.83 to 100). Avoid `(fh + a) + C` and `fh + (port + C)`, since they fold the constant or swap the operands.
-seen: main/Unknown/File_0x80056f70, main/Unknown/team_management_screens, menus/menus/stadium_select, game/game/fielding/fielder and 11 more
+MWCC folds a constant at the end of an index into the load displacement. Put the constant or the base first to keep the add and addi the target shows. `arr[CONST + a + b]` and `3 + scene->firstHandle + cursor` matched, and `arr[i + K]` folded. A macro of the form `[(base) + (scene)->firstHandle + ...]` gained about 6 points unit-wide. Adding the base first moved one table address from 76.48 to 96.70. Take a `%` term before the divide (86.1 to 100). An `s32` loop index in place of `int` kept addi plus lhax and sthx (94.83 to 100). Avoid `(fh + a) + C` and `fh + (port + C)`, since they fold the constant or swap the operands. For target `add rX, fh, port; addi C; slwi 3; lwzx`, a static inline returning `graphicsRelatedArray[index + scene->firstHandle + port]` matched; staged `handle += port; handle += index;` kept the order but coloured fh and fh + port in one register (97.8 to 100). For target `add rX, fh, i; addi C`, write `fh + C + i` (a `(scene)->firstHandle + (base) + (i)` macro): `fh + (i + C)` gave `add rX, i, fh` (99.58 to 99.91, and the twin unit to 100).
+seen: main/Unknown/File_0x80056f70, main/Unknown/File_0x800572c0, main/Unknown/team_management_screens, menus/menus/stadium_select, game/game/fielding/fielder, main/Unknown/File_0x80058394, main/Unknown/File_0x800576f0 and 11 more
 
 ### Call argument loads through an extra copy → pass the expression straight into the argument list
 A value computed into a local, or in a separate statement before the call, adds a copy such as lwz plus mr or extsb. Passing the expression straight into the argument list reached 100, where a separate statement gave 91.6. A ternary passed as the last argument was closer than a precomputed local. `cb(n->flags & 8)` put the masked value in r3, where `if (cb && (n->flags & 8)) cb();` gave rlwinm. into r0.
@@ -82,8 +88,8 @@ For `x = (x & MASK) | value`, the same opcodes landed in other registers. Writin
 seen: menus/menus/rep_0788, menus/rep_0788, game/game/batting/batter
 
 ### Target keeps one register for a working value, but ours uses a new local → reuse a parameter, loop variable, or existing local
-Reusing the `slot` parameter as the loop counter took one function from 93.97 to 100. Writing `row *= 16` on the parameter, instead of `int i = row * 16;`, gained about one point in a caller. Reassigning a parameter for an offset (`handle = handle * 4 + 8;`) gave 99.04, where a fresh int local gave 84.1. A function-scope local that already has other writes can serve as a loop temp and gave an exact loop. For one value used as an index and as a byte offset, `chan *= sizeof(McardChannel)` inside the expression kept one register.
-seen: game/game/batting/charge_effects, game/game/batting/batter, main/Unknown/spani_default, Unknown/mcard.c and 2 more
+Reusing the `slot` parameter as the loop counter took one function from 93.97 to 100. Writing `row *= 16` on the parameter, instead of `int i = row * 16;`, gained about one point in a caller. Reassigning a parameter for an offset (`handle = handle * 4 + 8;`) gave 99.04, where a fresh int local gave 84.1. A function-scope local that already has other writes can serve as a loop temp and gave an exact loop. For one value used as an index and as a byte offset, `chan *= sizeof(McardChannel)` inside the expression kept one register. A table index set by a switch and a later loop counter in the same callee-saved register are one variable: reusing `i` for both took two functions from 97.84 and 99.64 to 100 (the debug REL copy of the code does the same).
+seen: game/game/batting/charge_effects, game/game/batting/batter, main/Unknown/spani_default, Unknown/mcard.c, main/Unknown/File_0x8004b7f4 and 2 more
 
 ### Load or store order inside a condition or chained assignment differs → assign inside the expression
 `if (x <= (p = bound))` loads `x` first and keeps `p` in the same register. The embedded form gave 100 where the separate form gave 98.97. The same idea covers `switch (NODE_U16(item = cur, 0x1C))` (100 against 92.98 for a plain initialiser) and `if ((st = g.gameStatus) == X)` with the local declared last. Chained stores match a target that writes one value into two fields: `a->x = a->y = expr;` took one function from 92.74 to 99.28. `count = hugeAnimStruct.effectCount = 30;` kept `count` live and matched the target's `li`, while `count = 30; effectCount = count;` folded the constant away.
@@ -99,7 +105,7 @@ seen: game/game/fielding/fielder, menus/menus/stadium_select, menus/captain_sele
 
 ### Zero initialisation emits a li the target lacks, or li order differs → declare at first use, or chain the zero
 An explicit `= 0` at block entry emitted a li the target lacks. Declaring the local at its first real use moved one function from 86.44 to 90.60, since the target reuses a register that an earlier value frees. A chained `node->stop = i = 0;` shares one zero register between the store and the index, where separate statements emit two li. `for (i = 0, nCand = 0; ...)` fixed a volatile order. Initialising in the declarations (`int total = 0; u32 i = 0;`) gave 100 on one function, while separate initialisers gave 95.26 to 96.58.
-seen: game/game/fielding/fielder, game/pitching/pitcher_stamina.c, game/game/pitching/perfect_pitch_gfx, main/Unknown/File_0x8006c100 and 2 more
+seen: game/game/fielding/fielder, game/pitching/pitcher_stamina.c, game/game/pitching/perfect_pitch_gfx, main/Unknown/File_0x8006c100 and 3 more
 
 ### Return value register differs from target → return the variable that holds the value, or the new value
 If the target leaves a new value in r3 after a call, return it. Returning the updated global (`return (lbl[0] = lbl[0] * 0x5D588B65 + 1);`) moved one function from 98.89 to 100, where the void version used a dead r0. An argument register reused after a call with no reload means the callee returns that value (88.66 to 99.92). A literal `return -1;` emits li, while the target extends the live register, so return the variable (`return (s8)found;`).
@@ -130,8 +136,8 @@ With `const` on point parameters, MWCC hoisted all eight `lha` loads above the c
 seen: main/Unknown/File_0x8000a0ac, main/Unknown/spani_default, main/Unknown/File_0x800b0a14
 
 ### Callee-saved rotation stays wrong after every declaration order → split a sub-expression into a static inline helper
-A table, `m`, `i`, and `base` rotation through r28 to r31 held until `actor->unk98 = (actor->unk98 & 0xFC) | helper(0, actor, m)` moved into a static inline helper. A 720-order declaration sweep alone did not fix a rotation. In one display-state loop, a separate `j` put the state pointer in r31, and reusing another loop's `i` as the entry count fixed it. Reusing one variable for two jobs can cost a register, so give the first job its own variable, declared first.
-seen: main/Unknown/File_0x800bd8c4, main/Unknown/File_0x8003a688, defence_animation (animateDefence)
+A table, `m`, `i`, and `base` rotation through r28 to r31 held until `actor->unk98 = (actor->unk98 & 0xFC) | helper(0, actor, m)` moved into a static inline helper. A 720-order declaration sweep alone did not fix a rotation. In one display-state loop, a separate `j` put the state pointer in r31, and reusing another loop's `i` as the entry count fixed it. Reusing one variable for two jobs can cost a register, so give the first job its own variable, declared first. A three-entry `text_freeBlock` loop moved into a `static inline` helper fixed a base/counter swap that no declaration order, counter width or loop form fixed.
+seen: main/Unknown/File_0x800576f0, main/Unknown/File_0x800bd8c4, main/Unknown/File_0x8003a688, defence_animation (animateDefence)
 
 ### Pointer cursor in a loop adds mr copies or changes colouring → index the array by the loop counter
 MWCC creates induction pointers after the declared locals, which changes colouring. In one setup, `counts[i]` instead of an `int* activeCount` cursor gained 1.7%. Pointers stepped in lockstep through a loop leave extra `mr` copies, while `InputStruct* c = &g_Controls[i]` inside the loop matched. Indexed and cursor loops were identical in one draw routine, and the indexed form was easier to read.
@@ -148,3 +154,27 @@ seen: main/C3/actor/act, main/Unknown/File_0x80025c58.c, twelve-small-DOL-files 
 ### One-use local or temp changes allocation across a routine → remove it and use the field or expression directly
 A one-use local in a long routine can decide which register holds a counter or base. Removing one fixed a function (98.94 to 100) by folding the counter into a post-increment in the loop condition. In practice_fieldingRelated, removing a one-use `state` local moved the routine from 93.925 to 100. Test the field directly.
 seen: game/game/stadium/sta_c1, practice_modes (practice_fieldingRelated)
+
+### Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
+The star-move code (`translateStarPitchHitIndex(star - 1)`, then `swing = star - 1; pitch = star - 1;`) keeps `star` live across the call and recomputes pitch from it, while swing reuses the argument's value. Ours CSE'd both to the argument. `pitch = (u8)star - 1` (or `star - 1U`) gives a different expression tree and the target's code (96.9 to 100 with other fixes). The same block appears in text_76874.
+seen: main/Unknown/File_0x80058394
+
+### Target zero-extends a parameter twice (index register and again at each call) → index with `p & 0xFF`, pass `(u8)p`
+gameSettingsLeftRightPressed has `clrlwi r9, r4, 24` for every array index and a fresh `clrlwi r3, r4, 24` at each call, with r4 live to the end. A `u8` parameter, a `u8` local copy, or `(u8)idx` at both sites all CSE into one register (94.45). An `int` parameter with `int port = idx & 0xFF;` for the indices and `(u8)idx` at the calls gave two distinct expressions and 100. A plain `int` index with no mask reached 98.25 (no `clrlwi r9`).
+seen: main/Unknown/File_0x80049d8c
+
+### Local loads into r3 then `mr` to a saved register, target loads it straight into the saved one → move the pointer cast into the declaration
+fn_8006CF6C passes `currentDrawingItem` to `addGraphicsElementToScene(DrawingSceneStruct*)` and to `text_initializeNewChannel((UnkText988Arg*)scene, ...)` in a loop. A `DrawingSceneStruct*` local with the cast at the loop call gave `lwz r3; mr r28, r3` (95.33). Declaring it `MenuScene*` (or `void*`/`UnkText988Arg*`) with the cast in the initialiser gave `lwz r28; mr r3, r28` (100). The order of the stores and loads before the first call matched too.
+seen: main/Unknown/File_0x8006cebc
+
+### Target saves a parameter ours drops, every saved register shifted → check the call arguments for a wrong parameter
+synthStartSound saved its `sourceID` parameter (`mr r31, r6`) in the target and later passed `mr r6, r31` to macStart. The draft passed `id` twice, so `sourceID` was dead and every saved register shifted by one (98.04). Passing `sourceID` fixed the registers. A leftover `clrlwi r6, r31, 16` then showed the callee parameter (`allocId`) was u32, not u16 (100). An extra or missing `mr` from a parameter at entry is a hint that the draft uses the wrong argument somewhere.
+seen: main/Musyx/synth, main/Musyx/synthmacros
+
+### Parameter masked into a temp, copied with `mr` to a saved register, then masked again → `u32 a = (u8)p; u8 b = a;`
+The target had `clrlwi r7, p, 24; mr r27, r7`, used r7 in the first loop, and later `clrlwi r30, r27, 24` for the array index and the call arguments, with r27 kept for a byte store and an `rlwimi` return. One u8 local gives a single `clrlwi`. `u32 voiceIndex = (u8)voice; u8 hwVoice = voiceIndex;`, with the loop compare on the u32 and the other uses on the u8, matched (99.78 to 100). A u16 or s32 first local gave 99.66, and `v = w = voice` with two u8 locals gave 99.61.
+seen: main/Musyx/synth_vsamples
+
+### Call result stored with `stwu` after the compare, not `stw; lwzu` before it → `if ((s->f = call()) != K)`
+`s->f = call(); if (s->f != K)` stored, then reloaded with `lwzu` before `addis; cmplwi`. Comparing the assignment's value, `if ((s->f = call()) != K)`, gave the target's `addis; cmplwi; stwu` (95.95 to 98.74).
+seen: main/Musyx/synth_vsamples

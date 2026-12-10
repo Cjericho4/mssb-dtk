@@ -54,14 +54,15 @@ seen: game/game/baserunning/play_result_tracking, game/game/baserunning/runner, 
 
 ### Bool materialised before a branch (cntlzw, srwi., neg, or) → return (cond) ? TRUE : FALSE from a static inline helper, or write an if form
 The target builds `x == k` with `cntlzw; srwi.`. A helper returning `(x == k) ? TRUE : FALSE` matched: fn_2_74518 went from 91.32% to 100%. An explicit if form gave `return x == 0` a branch (fn_3_C4724 94.02% to 98.16%). A plain `==` or a pointer alias folds back to `cmplwi`.
-seen: game/game/match_setup/versus_screens, game/game/stadium/sta_c1, main/Unknown/File_0x800542c4, main/Unknown/team_management_screens, and 11 more
+`neg; or; srwi 31; cmpwi 1` after a call (a done-test compared with 1) came from a count of finished animations: `int n = 0; n += f() != FALSE; if (n == 1)`, the one-call form of `n += a != FALSE; n += b != FALSE; if (n == 2)`. `if ((f() != FALSE) == TRUE)` folded back to `cmpwi r3,0`; a separate local `a` gave the same compare but coloured `a` in the wrong register in the two-call case (95.56 to 100 with the case reorder and a loop helper).
+seen: game/game/match_setup/versus_screens, game/game/stadium/sta_c1, main/Unknown/File_0x800542c4, main/Unknown/team_management_screens, main/Unknown/File_0x800576f0, and 11 more
 
 ### Byte compared with cmpwi, or read through extsb, in the target → make the byte s8, or cast the read to (s8)
 `lbz` then `cmpwi` means a signed byte. A `(s8)` cast on a `== 1` test gave `cmpwi` (97.3% to 100%), and fn_800415A8 went from 77.15% to 80.33%. Non-negative constants hide the sign, so check a `-1` compare on the same field.
 seen: debug/debug/rep_0138, debug/debug/rep_0610, debug/debug/rep_7730, game/game/baserunning/runner, and 10 more
 
 ### Byte or halfword local typed u8, s8, int or s32 → match the type the target loads and extends
-A u8 local with `(s8)` casts at each use scored 76.5, and an s8 local scored 80.58. When every use casts, retype the field to s8 and drop the casts. An int local gives lbz and cmpwi, and s8 adds extsb. A u8 flag tested in each branch gave 100%, while s32 and BOOL gave 98.1%.
+A u8 local with `(s8)` casts at each use scored 76.5, and an s8 local scored 80.58. When every use casts, retype the field to s8 and drop the casts. Identical code with only the extsb register swapped can also mean an s8 field: `int vol = field; vol = (s8)vol;` scored 99.82, and an s8 field assigned to the int local scored 100 (m_sound). An int local gives lbz and cmpwi, and s8 adds extsb. A u8 flag tested in each branch gave 100%, while s32 and BOOL gave 98.1%.
 seen: game/pitching/pitcher, game/game/stadium/sta_c4, game/game/stats/stat_lookups, main/Unknown/File_0x80012b90, and 10 more
 
 ### clrlwi at parameter entry, present or missing → set the parameter width from the target's entry code; measure u8, u16, s32 and int
@@ -69,15 +70,15 @@ A u16 parameter dropped a clrlwi the target has (70.81% to 75.97% as s32). A par
 seen: debug/debug/rep_02A8, debug/debug/rep_7730, debug/debug/rep_7BF0, game/game/stadium/stadium_framework, and 8 more
 
 ### Callee return width shows as extsh, extsb or clrlwi in callers → prototype the callee to match the target
-A callee returning int removed an extsh at its callers, where the shared header said s16. A local s16 prototype added extsh for an s32-returning function. Declare a file-local prototype when the header is too narrow, and say why in a comment.
-seen: File_0x80056ae4, debug/debug/rep_7730, main/Unknown/File_0x8004c9fc, main/Unknown/model, and 8 more
+A callee returning int removed an extsh at its callers, where the shared header said s16. A local s16 prototype added extsh for an s32-returning function. Declare a file-local prototype when the header is too narrow, and say why in a comment. MWCC always re-extends a u8 call result, so a u8 result stored to a u16 field with no clrlwi means the caller saw an int return, even when the definition must stay u8 to match (translateStarSwing: 93.4 to 100 with `int translateStarSwing(u8)` declared in the caller).
+seen: File_0x80056ae4, debug/debug/rep_7730, main/Unknown/File_0x8004c9fc, main/Unknown/model, main/Unknown/File_0x80058394, and 8 more
 
 ### u8 or BOOL result tested in the caller → measure both; u8 keeps clrlwi, BOOL can drop it, and a flag tested later can need u8
 A `u8` return whose caller tests `old != new` got a clrlwi, and BOOL removed it. A BOOL flag tested later emitted `mfcr; extrwi`, where `u8` gave `clrlwi.`. The CLZ idiom needed an int BOOL for its first two tests, and u8 scored worse in bobomb_derby.
 seen: debug/debug/rep_7730, debug/debug/rep_7BA0, game/game/minigame/bobomb_derby, game/game/stadium/sta_c2, and 7 more
 
 ### clrlwi at the assignment, or at each use → the local's declared width
-A clrlwi at the assignment marks a u8 local. A mr there, with clrlwi at each use, marks an int local with `(u8)` casts at the uses. `u8 base` added a clrlwi after `currentBase - 1`, and int moved it from 99.12% to 100%.
+A clrlwi at the assignment marks a u8 local. A mr there, with clrlwi at each use, marks an int local with `(u8)` casts at the uses. `u8 base` added a clrlwi after `currentBase - 1`, and int moved it from 99.12% to 100%. Where the target compares `clrlwi` of an earlier load and ours reloads the field with `lbz`, the source compared a saved u8 local (`u8 old = f; prev = old; ... old != f`), 99.82 to 100 (options_screen).
 seen: game/game/baserunning/play_result_tracking, game/game/sound/m_sound, menus/menus/main_menu, menus/captain_select/captain_select, and 6 more
 
 ### Narrow local extended before every read, or once at the assignment → measure int and s16 for the local
@@ -98,7 +99,7 @@ seen: game/game/minigame/kinoko, game/game/stadium/sta_c5, game/game/stadium/sta
 
 ### Vestigial loop guard (li r0,0; cmpwi; bge) missing from an unrolled loop → make the counter s32, not int
 With `int i`, MWCC drops the guard. `s32 j` restored it and moved an unrolled loop from 74.03% to 87.57%. An s32 `count` scored 94.77 against 99.76 for int in spline3D_evaluate, so measure both.
-seen: game/game/baserunning/runner_base_rounding, game/game/match_setup/versus_screens, main/Unknown/File_0x80034e20, main/Unknown/File_0x800625a4, and 4 more
+seen: game/game/baserunning/runner_base_rounding, game/game/match_setup/versus_screens, main/Unknown/File_0x80034e20, main/Unknown/File_0x800625a4, and 5 more
 
 ### Signed or unsigned divide or shift by a constant gives srawi or srwi → write / on the signed value, or the unsigned shift, that the target shows
 Signed `/` by a power of two gave srawi and addze, and `>>` gave another form (fn_1_1DA54 79.5% to 87.2%). `(s32)(field / 2U)` avoids srwi on a u8 field. The magic 0x2AAAAAAB means divide by 12, not 3. A divisor of 20 came from the multiply-high sequence where the source had 40.
@@ -138,7 +139,7 @@ seen: game/game/batting/batter, game/game/stadium/sta_c2, game/game/stadium/sta_
 
 ### Two extsb on one byte, or a folded extsb where the target has two → cast at each use, or assign one local
 MWCC does not CSE two casts of a register variable. Casting at both uses, or assigning an `s8` local, folds to one `extsb.` (97.53% to 98.41%). A `u8 >= 0` test folds away, so cast it to s8 at the compare. Casting a field that is already s8 merges the extensions.
-seen: game/game/minigame/toy_field_offscreen, game/game/baserunning/runner, toy_field_offscreen, minigame_fielder_anim, and 2 more
+seen: game/game/minigame/toy_field_offscreen, game/game/baserunning/runner, toy_field_offscreen, minigame_fielder_anim, and 3 more
 
 ### Mode or flag parameter, narrow or wide → measure u32, s32, BOOL, or the numeric value the target tests
 A mode parameter as u8 or s8 scored 87.9, while s32, u32 and BOOL scored 96.16. A `u32 mode` matched the target's cmplwi. A BOOL kept and tested as a parameter is a flag passed in. Flags the target tests as 0, 1 and 2 stay numeric.

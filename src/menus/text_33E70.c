@@ -361,7 +361,6 @@ void fn_2_34F6C(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 1:
-    case 3:
         break;
     case 2:
         nodeShow(nodeOf(scene, rec));

@@ -2,6 +2,8 @@
 object: orig/GYQE01/sys/main.dol
 hash: 8a7f951cd701a9db6ed13a0bd59456d7a44b6fbb
 mw_comment_version: 8
+# Everything from g_TeamManagement to the end of .bss is common BSS (docs/common_bss.md).
+common_start: 0x803297E0
 
 symbols: config/GYQE01/symbols.txt
 splits: config/GYQE01/splits.txt
@@ -11,6 +13,14 @@ splits: config/GYQE01/splits.txt
 block_relocations:
 - source: 0x800ECF40
   end: 0x800EE5E0
+
+# The MusyX DSP microcode, extracted at build time so the binary stays out of git
+# (included by src/Musyx/dsp_import.c).
+extract:
+- symbol: dspSlave
+  binary: musyx/dspSlave.bin
+  header: musyx/dspSlave.inc
+  header_type: raw
 
 modules:
 - object: orig/GYQE01/files/game.rel

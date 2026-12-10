@@ -1,4 +1,4 @@
-# main/Unknown/spani_default  (.text 99.53%, 21/26 functions matched)
+# main/Unknown/spani_default  (.text 99.57%, 22/27 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
@@ -87,3 +87,5 @@ next: the target evaluates menuGraphicsStructures[handle] before the container s
 ## Open questions
 - fn_80035DD4 is the out-of-line findTextureContainerSlot (a 0x360-entry scan). The report still names it fn_80035DD4.
 - fn_80036A3C's render-pass table values 9 to 0xD and the fn_8000CEF0 frame numbers have no enum.
+- fn_80036C88 (rebalances 0x17 pass sizes to 0x22800 total) was placed here by the default split rule (splits 2026-12-10). Supporting evidence for this unit: 0x17 is fn_80036A3C's render-pass count and 0x22800 is half its 0x45000 lbl_801F86C0 buffer. Its only caller is game_rel_entry.c, whose header declares it `void fn_80036C88(void*, void*)`; the definition here returns BOOL and takes s32*. The 0x17, 0x22800 and 0x1800 values have no names.
+- extabindex 99.62%: one byte differs, the size field of the 4th entry (target 0x..50, ours 0x..54); predates fn_80036C88.

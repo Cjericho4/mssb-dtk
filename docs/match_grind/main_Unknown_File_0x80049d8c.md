@@ -1,17 +1,8 @@
-# main/Unknown/File_0x80049d8c  (.text 33.04%, 0/1 functions matched)
-
-| function | status | pct | what is left |
-|---|---|---|---|
-| gameSettingsLeftRightPressed | pending | 33.04 | our code is about half the target size (476 vs 880). The draft merged four target blocks into shared flag-driven code. Write the four blocks out in target order |
-
-## gameSettingsLeftRightPressed
-dead ends:
-- Split into static inline helpers gameSettingsModeStep and gameSettingsSlotStep, each with a switch over value: 31.55 -> 23.13, reverted.
-worked:
-- Direct decode of the asm: gs byte-array offsets, value-indexed slot at gs+value, mode table at gs+(idx<<2)+0x45: 31.55.
-next: write the four blocks (left and right, each with and without mode) in target order. The target's compare trees run cmpwi 2/beq, bge, then cmpwi 0/beq, bge. Each no-mode block (dec at E00, inc at F84) carries its own copy of the limit computation and tail.
+# main/Unknown/File_0x80049d8c  (.text 100.00%, 3/3 functions matched)
+Status: complete
 
 ## Open questions
-- The header include/Unknown/File_0x80049d8c.h prototype changed from (void) to (int direction, u8 idx), matching the declaration in src/Unknown/File_0x80049220.c. direction 0 is left, nonzero is right. idx is u8.
-- The gameSettings struct (include/Unknown/File_0x8004a2bc.h) has no named fields for the 0x36 mode flag, the 0x37+idx direction, the 0x3B slot counters, the 0x40 copy, or the 0x45/0x55 tables. The function uses raw byte offsets. Naming them is a judgment call.
-- The limit per value (0, or below 0, or 5 and up: 0; 1, 2, 4: 2; 3: 5) is not a known enum. Literals.
+- The gameSettings struct (include/Unknown/File_0x8004a2bc.h) has no named fields for 0x36 (mode flag), 0x37+port (last direction), 0x3B/0x40 (slot counters and their copies), 0x45/0x55 (4x4 per-port tables and their copies), 0x65/0x69 (per-port value and its copy). The unit reads them through the local `GS(off)` byte macro.
+- Process code 0x30 (updateCharacterSelectProcessCode) is not in CHAR_SELECT_PROCESS; sndFXRelated(0x2) is a sound id. Both stay literals.
+- Unit boundaries are by default rule (docs/splits.md). fn_80049D3C's only caller is in File_0x8004a1bc (the next unit); fn_8004A0FC's callers are in menus/text_8ED4C. All three functions work on gameSettings, which File_0x8004a2bc defines. Nothing here proves which unit either function belongs to.
+- fn_80049D3C ends in a loop with no body (bound 4 in Toy Field, else 2); the body was presumably compiled out in the retail build.

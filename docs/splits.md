@@ -1825,6 +1825,38 @@ these objects `extern`.
 | `hardware.c` | `.sdata2` now from `0x803CD270` (was `0x803CD27C`, which cannot start a TU) | `hwLowPassFrqToCoef`'s `2, 2pi, 32000` |
 | `hw_dolphin.c` | `.data 0x80115900-0x801177C0`, `.sdata 0x803CBB88-0x803CBB8A` | `dspSlave`, `dspSlaveLength` (`salInitDsp`) |
 
+**2026-12-10:** `dspSlave`/`dspSlaveLength` moved to their own unit,
+`Musyx/dsp_import.c` (`Matching`), which is where MusyX defines them (the
+repo's `musyx/dsp_import.h` declares them). Its order fits:
+`hardware.c`'s `.sdata` ends at `0x803CBB88`, and `snd_service.c`'s `.data`
+ends at `0x80115900`. The microcode is extracted from the DOL at build time
+(`extract` in `config.yml`, into `build/GYQE01/include/musyx/dspSlave.inc`),
+so the binary is not in git. `hw_dolphin.c` is now 100% in `.text` and
+`.sbss`, but stays `NonMatching`. Its `.bss` (`dsp_task`, `dram_image`,
+`0x80326D40-0x80328DA0`) cannot be claimed until the common `.bss` region is
+split per TU (see "Leads checked and not applied", round 4): the claim makes
+the link order cyclic.
+
+**2026-12-10:** `Musyx/synth.c` hit the same wall. All 27 functions and its
+`.sbss`/`.sdata2` are at 100%, but its 13 `.bss` globals (`synthTicksPerSecond`
+through `inpAuxA`, `0x8030E388-0x8030F970`) have no range in its split, so a
+`Matching` flip collides with the auto `.bss` object (multiply-defined).
+Adding `.bss start:0x8030E388 end:0x8030F970` was tested and reverted. dtk
+reported `Cyclic dependency encountered while resolving link order:
+Unknown/File_0x800a6304.c -> ... -> Musyx/seq.c -> Musyx/synth.c ->
+auto_09_8030F970_bss`. Everything from `0x802E9F80` up to the common region
+is one auto object. A claim inside it leaves an auto remainder that must
+follow `synth.c`. That remainder must also precede `File_0x800a6304.c`'s
+common `.bss` at `0x803C6780`, and `File_0x800a6304.c` is earlier in `.text`.
+`synth.c` stays `NonMatching` until the high `.bss` is split per TU.
+`Musyx/hw_aramdma.c` is in the same state: 12/12 functions and `.sbss` at
+100%, and its `.bss` (`aramQueueLo`, `aramQueueHi`, `aramStreamBuffers`,
+`0x80326430-0x80326D40`) has no range. Those objects are `static`, so a flip
+links but fails all four sha1 checks (two copies, `.sbss` shifted).
+
+Resolved the same day by marking the common region (next section): `synth.c`,
+`hw_aramdma.c` and `hw_dolphin.c` now own their `.bss` and are `Matching`.
+
 ### Data for existing game units
 
 | unit | added | evidence |
@@ -2168,6 +2200,106 @@ a `.data`/`.sdata`/`.sbss` object of its own. What they touch is common
 - menus `0x13BA4-0x14574`: unchanged. The only data is `capSelectState`
   (`.bss`) and main-DOL globals.
 
+## 2026-12-10: gap functions placed by default
+
+The evidence search above (rounds 3 and 4) left 60 main-DOL functions in
+`auto_*` units with no evidence either way. To get them drafted, they are now
+placed by a default rule rather than evidence. **These placements are not
+evidence-backed boundaries.** If a later lead shows a function belongs
+elsewhere, move it.
+
+Rules, in order:
+
+1. Evidence wins where it exists.
+   - `fn_80011000` ... `fn_80011358` go to `model.c`. Their only data is
+     `hugeAnimStruct` (model's), and `text_init.c` before them is `Matching`.
+     Drafting showed this holds only from `getAnimObjectActor` (`0x800111D8`) on.
+     `fn_80011000`, `fn_80011140` and `fn_800111B4` touch only
+     `screenTextArray`/`TextBank` (font-page textures, block clear, TextBank
+     relocation), so they look like the tail of `text_init.c`. They stay in
+     `model.c` until they match, because `text_init.c` is `Matching`.
+   - `fn_80023AA4` goes to `objinit.c`, whose `.bss` pool it writes.
+   - `fn_8006CEBC`/`fn_8006CF6C` stay out of `challenge_progress.c` (menu
+     glue, see above). The next unit is the Dolphin SDK, so the pair gets its
+     own unit, `Unknown/File_0x8006cebc.c`.
+2. Default: no evidence, so the function goes to the unit **before** it.
+3. If the unit before is `Matching` and the one after is `NonMatching` game
+   code, the function goes to the unit **after** it. Extending a `Matching`
+   unit with undrafted code would break the build.
+4. If both neighbours are `Matching`, the split is left alone for now. The
+   function is drafted into the unit before it (rule 2), and the split is
+   extended only once it matches, so the unit stays `Matching`.
+
+| functions | unit | rule |
+|---|---|---|
+| `fn_8000B9C8` | `File_0x8000a0ac` | 2 |
+| `fn_80011000`, `fn_80011140`, `fn_800111B4`, `getAnimObjectActor`, `fn_800111FC`, `fn_80011358` | `model` (head) | 1 |
+| `fn_80020218`, `fn_8002024C` | `File_0x80020048` | 2 |
+| `fn_80021AA0`, `fn_80021AC0`, `fn_80021AC4` | `File_0x80021ac8` (head) | 3 |
+| `fn_80023AA4` | `objinit` | 1 |
+| `fn_80023D4C`, `fn_80023D98`, `fn_80023DFC`, `fn_80023E48`, `fn_80023EEC`, `fn_80023F0C` | `sub` (head) | 3 |
+| `fn_80036C88` | `spani_default` | 2 |
+| `fn_80049D3C` | `File_0x80049d8c` (head) | 3 |
+| `fn_8004A0FC` | `File_0x80049d8c` | 2 |
+| `fn_8004B6EC`, `fn_8004B7B4` | `File_0x8004b7f4` (head) | 1, moved after drafting |
+| `updateSpecialBatAttach`, `initSpecialHandBones` | `File_0x8004b7f4` | 2 |
+| `fn_80052188` | `File_0x8004c9fc` | 2 |
+| `fn_80052634` | `File_0x8005268c` (head) | 3 |
+| `fn_80057CAC` | `File_0x80058050` (head) | 3 |
+| `fn_80058644`, `fn_80058B20`, `fn_80058E0C` | `File_0x80058394` | 2 |
+| `fn_80062F38`, `fn_80063010` | `File_0x80062be4` | 2 |
+| `fn_80064534` | `File_0x800639bc` | 2 |
+| `fn_800A6870`, `fn_800A6890`, `fn_800A68D4` | `File_0x800a64e0` | 2 |
+| `fn_800A750C` | `dvdsys` | 2 |
+| `fn_800A77A0`, `fn_800A7A80`, `fn_800A7AD4` | `File_0x800a76bc` | 2 |
+| `fn_800A7BAC` | `File_0x800a7ad8` | 2 |
+| `graphicPreRetraceCallback` | `graphic` | 2 |
+| `fn_800A94C4` | `File_0x800a9520` (head) | 3 |
+| `fn_800BD478` | `File_0x800bd548` (head) | 3 |
+| `fn_8006CEBC`, `fn_8006CF6C` | new `File_0x8006cebc` | 1 |
+
+Each unit's `extab`/`extabindex` ranges were extended over the moved
+functions' entries; all were contiguous.
+
+`fn_8004B6EC`/`fn_8004B7B4` first went to `File_0x8004b284` (rule 2) and were
+moved to `File_0x8004b7f4` once drafted. They are Bowser Jr bat-part
+handlers: they use the same `CharacterStateActor` fields and
+`getHandTrackFlags` as that unit, and `model.c` calls them from the same
+per-character switches as its Goomba handler. `File_0x8004b284` is an
+impact-effect spawner and shares nothing with them.
+
+Both neighbours `Matching` (rule 4). Each was drafted into the unit before
+it, and that unit's split was extended only once the function matched, so
+every unit stays `Matching`:
+
+| functions | unit | placement evidence |
+|---|---|---|
+| `fn_80021188`, `fn_800211BC` | `File_0x80020278` | none |
+| `fn_80048820`, `fn_80048BEC` | `File_0x80048764` | none (debug-menu input handler and draw pass) |
+| `fn_80062948` | `File_0x80062764` | weak, for the next unit: it requests the voice-2 stop that `File_0x8006295c` consumes |
+| `fn_80069A68` | `mb_subfunc` | none |
+| `fn_80069AD4`, `fn_80069B08` | `File_0x80069a98` | `fn_80069AD4` waits for the value `endDemo` (this unit) sets; `fn_80069B08` is referenced only from `File_0x80069b68` (weak, for the next unit) |
+| `fn_8006C0D0` | `File_0x80069b68` | strong: it starts `fn_8006BE00`, defined in this unit |
+| `fn_8006C398` | `File_0x8006c100` | fills the record layout this unit's `fn_8006C2B4`/`fn_8006C13C` read |
+| `fn_8006C488` | `File_0x8006c3f0` | none (empty function) |
+
+Not placed: `fn_800C07BC` (`0x800C07BC-0x800C0A8C`, a stable merge sort)
+is at 93.03% drafted, so it stays in its `auto_*` unit. Placing it in
+`File_0x800c0770` also needs extab/extabindex lines and
+`-cpp_exceptions on` on that unit. Draft and dead ends:
+`docs/match_grind/rule4_gap_functions.md`.
+
+## menus: `text_5597C.c` merged into `dictionary.c` (2026-12-10)
+
+`dictionary.c` now covers `.text 0x54BB0-0x579B4` and `.data 0x208A0-0x20BEC`.
+The 17 functions of the former `text_5597C.c` are `fn_2_54BB0`'s row-widget
+callbacks: it installs them in its row tables and calls `fn_2_5597C`. Their
+five jump tables start at `.data 0x208F4`, 4 mod 8, straight after
+`fn_2_54BB0`'s `0x54`-byte table. As a separate unit, MWCC aligned that
+`.data` to 8, and menus.rel came out 8 bytes long when it was flipped. In one
+unit the tables follow with no gap (844 bytes on both sides). The merged
+unit stays `NonMatching` until `fn_2_54BB0` (86.64%) matches.
+
 ## The options / settings gap in the menus REL (2026-10-21)
 
 `.text` `0x194BC-0x1A4C8` (13 functions, `auto_00_000194BC_text`) sat between
@@ -2300,3 +2432,75 @@ inlines (two toggle `superstarUnlocked` flags). They plausibly implement the ite
 SET", "KOOPA STA FLAG SET", ...). No `.rodata` table is free for it (teamselect's `0x438-0x4B0` and captain_select's
 `0x4B0-0x568` each hold one table and their own constants), so it is the tail of `teamselect.c` or the head of
 `captain_select.c`. No inlining, data or leaf-call evidence picks between the two.
+
+## 2026-12-10: the common `.bss` region
+
+Everything from `g_TeamManagement` (`0x803297E0`) to the end of `.bss` is
+common `.bss` (round 4, "Leads checked and not applied"). Four units owned
+`.bss` inside it without the `common` flag (`File_0x800a6304`,
+`File_0x800a64e0`, `C3/control/frustum`, `C3/skinning/SKNControl`), so any
+non-common claim between `0x802E9F80` and the region made dtk's link order
+cyclic. That blocked `synth.c`, `hw_aramdma.c` and `hw_dolphin.c`.
+
+`config.yml` now sets `common_start: 0x803297E0`. dtk marks every split from
+there on as common and skips the non-common to common edge when it resolves
+the link order, so the cycle is gone.
+
+**The inflation bug is real here.** The linker is GC/1.3.2. It sets the size of
+the first common symbol in each object to the size of all of that object's
+common symbols, and moves the rest after it (docs/common_bss.md). A first test
+with `common_start` alone put the tail out of place by `0x3DF8`, because
+`lbl_803C6CF8` was the first of 16 commons in one auto object. So each object in
+the region has to hold exactly one original TU's commons, with the first
+symbol at its true size. The original layout shows the same bug:
+
+- `lbl_80367318` is `StadiumLightInput[4]`, 0x40 bytes, but takes 0x51E4. That
+  is 0x40 + `destAnimStructs` (0x204C), aligned to 8, + `hugeAnimStruct` (0x3154).
+  The three are one TU; `model.c` is their only common reader.
+- `g_TeamManagement` is listed at 0x24C98. The 15 objects after it, up to
+  `g_Challenge`, add up to 0x17CE0, which leaves 0xCFB8 for the struct. Its
+  known fields end at 0xCFA6.
+
+**What is split.** The chunk `0x803297E0-0x803C6780` stays one non-common auto
+object. Its auto split starts below `common_start`, so dtk does not mark it, and
+it links byte for byte as before. Splitting it per TU is still open: claiming
+the HVQM4 tables (`File_0x800dfdd4`, `0x80328DA0-0x803297E0`) ends the auto
+object at `0x803297E0`. That makes the chunk common, and `g_TeamManagement`
+inflates over all 48 symbols (tested, and the claim was taken back). The tail
+from `0x803C6780` is split by TU:
+
+| range | owner | objects | evidence |
+|---|---|---|---|
+| `0x803C6780-0x803C6990` | `File_0x800a6304.c` | `data` | existing claim |
+| `0x803C6990-0x803C6CF8` | `File_0x800a64e0.c` | `gDataDecompressorValues`, now `align:8` | existing claim; the 4 bytes before it are alignment |
+| `0x803C6CF8-0x803C7420` | auto | `lbl_803C6CF8` (`LoadState`), now 0x728 | `LoadState` has fields up to 0x722, and `movie.c` reads `lbl_803C6CF8[0x722]`. `currentReadPtr` (+0x708) and `lbl_803C7408` (+0x710) were dtk labels for fields of it and are removed. The owner is `dvdsys.c` or `File_0x800a7568.c`, so it stays auto. |
+| `0x803C7420-0x803C77B8` | `graphic.c` | `g_Graphic` | `GraphicState`, 0x398 |
+| `0x803C77B8-0x803C7838` | `File_0x800a9520.c` | `g_PadInput` | the only reader between `graphic.c` and `mcard.c` |
+| `0x803C7838-0x803C7898` | auto | `mcardState` | `mcard.c` is `Matching` and declares it `extern` |
+| `0x803C7898-0x803C78A4` | `File_0x800acf14.c` | `memoryUsedOrStorage` | the reader between `mcard.c` and `movie.c` |
+| `0x803C78A4-0x803C7A24` | `movie.c` | `lbl_803C78A4`, now 0x180 | `movie.c` is the only reader. Eight separate commons would inflate the first by 0x160, and the layout shows no gap, so it is one object. The labels at +0x20, +0xF0, +0x130, +0x15C, +0x16C, +0x170 and +0x178 are removed. |
+| `0x803C7A24-0x803C8A24` | `File_0x800b0a14.c` | `DSS_Head1` | declared in its header |
+| `0x803C8A24-0x803CB1FC` | `sprt.c` | `lbl_803C8A24` | the only reader |
+| `0x803CB1FC-0x803CB49C` | `C3/control/frustum.c` | `lbl_803CB1FC` | existing claim |
+| `0x803CB49C-0x803CB6FC` | auto | `lbl_803CB49C` (now 0x60), `lbl_803CB5FC` | `GXTlutObj[8]` is 0x60. One TU, inflated by 0x100. `DisplayObject.c` is `Matching` and declares them `extern`. |
+| `0x803CB6FC-0x803CB734` | `C3/skinning/SKNControl.c` | `SKAccBuffers` (now 0x18), `SKBuffers` | `sAccBuffers[2]` is 0x18. One TU, inflated by 0x10. |
+
+objdiff does not score common symbols as a section. The `.bss` scores of the
+four existing owners went from a number to none; no function changed.
+
+**Claims this unblocked.** `Musyx/synth.c` `.bss 0x8030E388-0x8030F970`,
+`Musyx/hw_aramdma.c` `.bss 0x80326430-0x80326D40` and `Musyx/hw_dolphin.c`
+`.bss 0x80326D40-0x80328DA0`. All three are `Matching`. These symbol changes
+went with them:
+
+- `lbl_8030EE1C` is renamed `synthJobTable`: MusyX's name, at the same offset
+  and size as the C.
+- `inpAuxA` (0x484), `aramStreamBuffers` (0x408) and `dsp_task` (0x60) are
+  trimmed to their real sizes (0x480, 0x400, 0x50). The rest was alignment
+  padding.
+- `hw_aramdma.c`'s `.bss` follows first use in the emitted code. A plain
+  `static aramQueueInit` (inlined, and its out-of-line copy dead-stripped)
+  puts `aramQueueLo` first.
+- `hw_dolphin.c`'s `.sbss` needed its statics uninitialised and declared
+  last-to-first.
+

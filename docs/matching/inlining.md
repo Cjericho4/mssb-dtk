@@ -28,6 +28,7 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Field stores sit between inlined blocks → split the helper around the stores
 - Helper inlines into the next caller because its other callers are stubs → fill stubs in order
 - Callee gets a crclr cr1eq marker before its bl → declare the callee variadic
+- Search result kept in its own register with the sentinel set before the loop → static inline helper that returns i or the sentinel
 - Argument setup before a bl differs from the prototype → match the prototype's type
 - Unused call result looks redundant → keep the call
 - Predicate or lookup moved into a helper drops the score → keep each test in its branch
@@ -66,8 +67,8 @@ A `static inline` copy plus a wrapper for the standalone symbol changed the stan
 seen: debug/debug/rep_0610, debug/debug/rep_7730, game/game/minigame/minigame_framework, game/game/fielding/fielder_ai and 3 more
 
 ### Our build emits a helper symbol the target lacks → make it static inline
-A plain `static` helper leaves an out-of-line copy or an unreferenced symbol. `static inline` removed it at the same score (97.23%). Helpers with no symbol in the target were inlined in the original, so making them `static inline` matched the symbol set. If the helper's body belongs in its caller, fold it there.
-seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/text_744C8, main/Unknown/File_0x800b0a14 and 4 more
+A plain `static` helper leaves an out-of-line copy or an unreferenced symbol. `static inline` removed it at the same score (97.23%). Helpers with no symbol in the target were inlined in the original, so making them `static inline` matched the symbol set. If the helper's body belongs in its caller, fold it there. settingValuesTo0 split into six static helpers, each with its own loop counter, scored 97.65 (98.06 as `static inline`). One body sharing a single `i` across all the loops gave 100: separate counters had changed how the zero constant and the counter were coalesced. When the helper's literals lead the pool (hw_volconv), the original was a plain `static`; see literal-pool.md. The out-of-line copy also adds its own extab/extabindex entry, and its pool constants come first: File_0x8004207c extab 66.7 to 100 and `.sdata2` order fixed by `static inline` alone.
+seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/text_744C8, main/Unknown/File_0x800b0a14, menus/menus/settings_reset and 5 more
 
 ### Constant argument folds in our build but not the target → define before use, or use a macro
 Defining fn_1_18E04 before its uses and calling it with `0.0f` reproduced the target's inlined copy. Expanding sin(0) and cos(0) by hand scored lower. A `long` parameter kept an inlined `li; cmpwi` unfolded, and `FADE_OUT_MUSIC(frames)` matched both forms (m_sound). `#pragma opt_propagation off` only probed the difference.
@@ -152,3 +153,7 @@ seen: game/game/stats/stat_lookups
 ### Extra `mr` copies an inline helper's pointer result into the caller's variable → assign NULL to the parameter in the null branch
 An inline that ends `return NULL;` on one path gets a result temporary that cannot share a register with its parameter, so the caller pays an `mr`. Writing the helper as `if (g == NULL) { g = NULL; } else { ...body... } return g;` lets the result, the parameter and the caller's variable share one register. In particle_effects this fixed nine spawners (spawnDaisyStarEffect 83.62 to 94.02, fn_800330CC 94.31 to 97.48) and was neutral at the find-then-else spawners. Two sites got worse, so the file keeps both helper forms and picks one per call site.
 seen: main/Unknown/particle_effects
+
+### Search result kept in its own register with the sentinel set before the loop → static inline helper that returns i or the sentinel
+The target used the loop counter itself as the result (`li r31, 0` before the loop, `li r31, 0xff` on the fall-through exit, and the `break` path branching past it). An open-coded `sb = 0xFF; for (...) if (free) { ...; sb = i; break; }` set the sentinel first and copied `i` with `mr`. A `static inline u8 vsAllocateBuffer()` that does `return i;` inside the loop and `return 0xFF;` after it gave the target's shape (91.81 to 95.31, with the other fixes in that function).
+seen: main/Musyx/synth_vsamples

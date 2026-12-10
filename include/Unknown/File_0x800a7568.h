@@ -7,9 +7,9 @@
 
 typedef void (*DriveStatusHandler)(void);
 
-/* Disk-loader state. dtk's 0x708-byte lbl_803C6CF8 label spans several
- * objects; the loader addresses all of them through this one base, so only
- * the fields in use are named. */
+/* Disk-loader state, one 0x728-byte common object (lbl_803C6CF8). movie.c
+ * reads the fields at 0x708 and 0x710 directly; dtk used to label them as
+ * separate objects. Only the fields in use are named. */
 typedef struct {
     /* 0x000 */ OSThread readThread;
     /* 0x318 */ OSThread thread2;

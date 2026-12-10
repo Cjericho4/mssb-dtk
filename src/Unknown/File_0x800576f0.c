@@ -19,8 +19,8 @@ extern struct {
     /* 0xCF7A */ u8 textBlocks[3];          // freed with text_freeBlock on scene reset
     /* 0xCF7D */ u8 _CF7D[0xCF92 - 0xCF7D];
     /* 0xCF92 */ E(u8, CHECK_STARS_SCENE) challengeCheckStarsMenuSceneLoadingNumber;
-    /* 0xCF93 */ u8 challengeCheckStarsMenuLoadingInd;
-    /* 0xCF94 */ u8 unkCF94;                // set on scene reset; the exit path frees the scene
+    /* 0xCF93 */ E(u8, BOOL) challengeCheckStarsMenuLoadingInd;
+    /* 0xCF94 */ E(u8, BOOL) unkCF94;    // set on scene reset; the exit path frees the scene
     /* 0xCF95 */ s8 checkStarsMenuPrevCharIndex;
     /* 0xCF96 */ s8 checkStarsMenuCharIndex;
     /* 0xCF97 */ s8 checkStarsMenuPrevStarIndex;
@@ -30,14 +30,23 @@ extern struct {
 } g_TeamManagement;
 
 #define SCENE_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
+// Records 3 onward are the character list, one per roster slot.
+#define CHAR_LIST_RECORD(scene, slot) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + 3 + (slot)].object)
+
+static inline void freeTextBlocks(void) {
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        text_freeBlock(g_TeamManagement.textBlocks[i]);
+    }
+}
 
 void challengeCheckStarsMenuLoading(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
-    int i;
 
     switch (g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber) {
     case CHECK_STARS_SCENE_LOAD:
-        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == 0) {
+        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == FALSE) {
             SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
             SCENE_RECORD(scene, 30)->playMode = UI_PLAY_FORWARD;
             SCENE_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
@@ -51,8 +60,11 @@ void challengeCheckStarsMenuLoading(void) {
             }
             g_TeamManagement.challengeCheckStarsMenuLoadingInd = TRUE;
         }
-        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != 0) {
-            if (maybeCheckAndResetGrapicsElement(scene, 1, 0x0A) != FALSE) {
+        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != FALSE) {
+            int n = 0;
+
+            n += maybeCheckAndResetGrapicsElement(scene, 1, 0x0A) != FALSE;
+            if (n == 1) {
                 g_TeamManagement.challengeCheckStarsMenuLoadingInd = FALSE;
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_NONE;
             }
@@ -60,33 +72,32 @@ void challengeCheckStarsMenuLoading(void) {
         break;
 
     case CHECK_STARS_SCENE_EXIT:
-        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == 0) {
+        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == FALSE) {
             SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
             SCENE_RECORD(scene, 30)->playMode = UI_PLAY_BACKWARD;
             g_TeamManagement.challengeCheckStarsMenuLoadingInd = TRUE;
         }
-        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != 0) {
-            int a = maybeCheckAndResetGrapicsElement(scene, 1, 0) != FALSE;
-            int b = maybeCheckAndResetGrapicsElement(scene, 0x1E, 0) != FALSE;
+        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != FALSE) {
+            int n = 0;
 
-            if (a + b == 2) {
+            n += maybeCheckAndResetGrapicsElement(scene, 1, 0) != FALSE;
+            n += maybeCheckAndResetGrapicsElement(scene, 0x1E, 0) != FALSE;
+            if (n == 2) {
                 g_TeamManagement.unkCF94 = TRUE;
                 g_TeamManagement.challengeCheckStarsMenuLoadingInd = FALSE;
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_NONE;
-                for (i = 0; i < 3; i++) {
-                    text_freeBlock(g_TeamManagement.textBlocks[i]);
-                }
+                freeTextBlocks();
                 fn_8000F8F4(scene);
             }
         }
         break;
 
     case CHECK_STARS_SCENE_MOVE_IN_CHAR_LIST:
-        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == 0) {
-            SCENE_RECORD(scene, g_TeamManagement.checkStarsMenuCharIndex + 3)->frame = 0;
-            SCENE_RECORD(scene, g_TeamManagement.checkStarsMenuCharIndex + 3)->playMode = UI_PLAY_FORWARD;
-            SCENE_RECORD(scene, g_TeamManagement.checkStarsMenuPrevCharIndex + 3)->frame = 0x000A0000;
-            SCENE_RECORD(scene, g_TeamManagement.checkStarsMenuPrevCharIndex + 3)->playMode = UI_PLAY_BACKWARD;
+        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == FALSE) {
+            CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuCharIndex)->frame = 0;
+            CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuCharIndex)->playMode = UI_PLAY_FORWARD;
+            CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuPrevCharIndex)->frame = 0x000A0000;
+            CHAR_LIST_RECORD(scene, g_TeamManagement.checkStarsMenuPrevCharIndex)->playMode = UI_PLAY_BACKWARD;
             drawStarProgressionMenu(scene);
             if (challengeStarRelatedInd(g_TeamManagement.playerIndexNoVariants, g_TeamManagement.checkStarsMenuStarIndex) != 0) {
                 SCENE_RECORD(scene, 35)->flags |= UI_FLAG_VISIBLE;
@@ -99,7 +110,7 @@ void challengeCheckStarsMenuLoading(void) {
             }
             g_TeamManagement.challengeCheckStarsMenuLoadingInd = TRUE;
         }
-        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != 0) {
+        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != FALSE) {
             g_TeamManagement.challengeCheckStarsMenuLoadingInd = FALSE;
             g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_NONE;
         }
@@ -109,31 +120,34 @@ void challengeCheckStarsMenuLoading(void) {
         someChallengeStarFunction2(scene);
         break;
 
+    case CHECK_STARS_SCENE_EXIT_CHAR_VIEW:
+        someChallengeStarFunction(scene);
+        break;
+
     case CHECK_STARS_SCENE_LOAD_CHAR_VIEW:
-        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == 0) {
+        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd == FALSE) {
             SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
             SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             SCENE_RECORD(scene, 69)->flags |= UI_FLAG_VISIBLE;
             SCENE_RECORD(scene, 69)->playMode = UI_PLAY_FORWARD;
             g_TeamManagement.challengeCheckStarsMenuLoadingInd = TRUE;
         }
-        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != 0) {
-            if (maybeCheckAndResetGrapicsElement(scene, 1, 0x14) != FALSE) {
+        if (g_TeamManagement.challengeCheckStarsMenuLoadingInd != FALSE) {
+            int n = 0;
+
+            n += maybeCheckAndResetGrapicsElement(scene, 1, 0x14) != FALSE;
+            if (n == 1) {
                 g_TeamManagement.challengeCheckStarsMenuLoadingInd = FALSE;
                 g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber = CHECK_STARS_SCENE_NONE;
             }
         }
         break;
 
-    case CHECK_STARS_SCENE_EXIT_CHAR_VIEW:
-        someChallengeStarFunction(scene);
-        break;
-
     default:
         break;
     }
 
-    if (g_TeamManagement.unkCF94 != 0) {
+    if (g_TeamManagement.unkCF94 != FALSE) {
         g_TeamManagement.unkCF94 = FALSE;
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();

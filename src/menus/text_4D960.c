@@ -53,7 +53,7 @@ static inline ChallengeTrackingStruct *getChallengeRecord(s32 index) {
 
 static inline void backupScoutFlags(void) {
     s32 i;
-    for (i = 0; i < 54; i++) {
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         ChallengeTrackingStruct *record = getChallengeRecord(i);
         record->_7 = record->scoutFlagsAchieved;
     }
@@ -62,7 +62,7 @@ static inline void backupScoutFlags(void) {
 static inline void backupMissionRecords(void) {
     s32 i;
     s32 j;
-    for (i = 0; i < 54; i++) {
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         ChallengeTrackingStruct *record = getChallengeRecord(i);
         for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
             record->saveFileMissionTracker[j].starMissionStatus = record->inGameMissionTracker[j].starMissionStatus;
@@ -74,6 +74,8 @@ static inline void backupMissionRecords(void) {
 // .text:0x0004EB9C size:0x1CFC mapped:0x8068DC30
 
 #define SCRIPT_FIELD(type, offset) (*(type *)(lbl_2_bss_1A824C + 0x190000 + (offset)))
+
+#define SCRIPT_ARRAY(type, offset) ((type *)(lbl_2_bss_1A824C + 0x190000 + (offset)))
 
 #define SCRIPT_PC SCRIPT_FIELD(s32 *, 0x6F1C)
 
@@ -102,7 +104,7 @@ static inline void cancelMenuScript(MenuScriptWork *work) {
 }
 
 static inline u16 scriptButtonInput(s32 offset) {
-    return *(u16 *)((u8 *)&g_PadInput + SCRIPT_FIELD(s8, MENU_WORK_ACTIVE_PORT) * 0x20 + offset);
+    return *(u16 *)((u8 *)&g_PadInput + offset + SCRIPT_FIELD(s8, MENU_WORK_ACTIVE_PORT) * 0x20);
 }
 
 static inline void markScriptWindow(s32 window) {
@@ -111,6 +113,14 @@ static inline void markScriptWindow(s32 window) {
     } else {
         lbl_2_bss_1A8234[0x162688] = TRUE;
     }
+}
+
+static inline void openScriptWindow(s32 window, s32 value, s32 waitOpcode) {
+    SCRIPT_ARRAY(s32, 0x6FB8)[window] = value;
+    markScriptWindow(window);
+    SCRIPT_ARRAY(s16, 0x7298)[window] = 0;
+    SCRIPT_FIELD(s16, 0x6FC0) = window;
+    waitMenuScript(waitOpcode);
 }
 
 static inline void activateScriptScene(void) {
@@ -138,14 +148,14 @@ static inline void appendScriptGlyphs(u16 *destination, u16 *count, const u16 *s
 
 static inline void appendScriptString(MenuScriptWork *work, s32 window, s32 stringID) {
     u16 *source;
-    TextBank *bank = screenTextArray.textBanks[SCRIPT_FIELD(u8, 0x72B8)];
+    u16 **strings = screenTextArray.textBanks[SCRIPT_FIELD(u8, 0x72B8)]->strings;
     if (work->textCounts[window] != 0) {
         work->textCounts[window]--;
     }
     if (stringID == -1) {
         source = NULL;
     } else {
-        source = bank->strings[stringID];
+        source = strings[stringID];
     }
     copyScriptGlyphs(work->text[window],
         &work->textCounts[window], source);
@@ -175,24 +185,12 @@ s16 fn_2_4EB9C(void) {
         case 1:
             SCRIPT_FIELD(u8, 0x7840) = FALSE;
             return TRUE;
-        case 11: {
-            s32 window = SCRIPT_PC[1];
-            SCRIPT_FIELD(s32, 0x6FB8 + window * 4) = SCRIPT_PC[2];
-            markScriptWindow(window);
-            SCRIPT_FIELD(s16, 0x7298 + window * 2) = 0;
-            SCRIPT_FIELD(s16, 0x6FC0) = window;
-            waitMenuScript(13);
+        case 11:
+            openScriptWindow(SCRIPT_PC[1], SCRIPT_PC[2], 13);
             break;
-        }
-        case 37: {
-            s32 window = SCRIPT_PC[1];
-            SCRIPT_FIELD(s32, 0x6FB8 + window * 4) = SCRIPT_PC[2];
-            markScriptWindow(window);
-            SCRIPT_FIELD(s16, 0x7298 + window * 2) = 0;
-            SCRIPT_FIELD(s16, 0x6FC0) = window;
-            waitMenuScript(38);
+        case 37:
+            openScriptWindow(SCRIPT_PC[1], SCRIPT_PC[2], 38);
             break;
-        }
         case 8:
             SCRIPT_FIELD(s32, 0x6FB8) = SCRIPT_PC[1];
             lbl_2_bss_1A8234[0x162687] = TRUE;
@@ -200,11 +198,7 @@ s16 fn_2_4EB9C(void) {
             advanceMenuScript(2);
             continue;
         case 28:
-            SCRIPT_FIELD(s32, 0x6FB8) = SCRIPT_PC[1];
-            markScriptWindow(0);
-            SCRIPT_FIELD(s16, 0x7298) = 0;
-            SCRIPT_FIELD(s16, 0x6FC0) = 0;
-            waitMenuScript(29);
+            openScriptWindow(0, SCRIPT_PC[1], 29);
             break;
         case 13:
             if (screenTextArray.blocks[textHandles[SCRIPT_FIELD(s16, 0x6FC0)]].unk34 == 1) {
@@ -232,12 +226,12 @@ s16 fn_2_4EB9C(void) {
         case 12: {
             s32 window = SCRIPT_FIELD(s16, 0x6FC0);
             u16 buttons;
-            SCRIPT_FIELD(s16, 0x7298 + window * 2) = 1;
+            SCRIPT_ARRAY(s16, 0x7298)[window] = 1;
             buttons = scriptButtonInput(2);
             if (buttons & PAD_BUTTON_A) {
                 SCRIPT_FIELD(s16, 0x6FCC) = 0;
                 SCRIPT_FIELD(s16, 0x6FCA) = 0;
-                SCRIPT_FIELD(s16, 0x7298 + window * 2) = 0;
+                SCRIPT_ARRAY(s16, 0x7298)[window] = 0;
                 restoreMenuScript();
                 advanceMenuScript(3);
             } else if ((buttons & PAD_BUTTON_START) && SCRIPT_FIELD(u8, 0x7842) == 1) {

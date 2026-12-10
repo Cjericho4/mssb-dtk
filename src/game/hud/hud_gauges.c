@@ -470,8 +470,9 @@ static inline BOOL hudRecordFinished(UIRecord* rec) {
 
 // .text:0x00099E10 size:0xA94 mapped:0x806D8EA4
 void draw_ongoingStarGuageHud(void) {
+    int j;
     StarGaugeScene* scene = (StarGaugeScene*)currentDrawingItem;
-    int gainTeam = -1;
+    s32 gainTeam = -1;
     int loseTeam = -1;
     int newStars = -1;
     s32 i;
@@ -479,7 +480,6 @@ void draw_ongoingStarGuageHud(void) {
     int frame;
     int stars;
     int slot;
-    int j;
     int team;
 
     scene->frameCount++;

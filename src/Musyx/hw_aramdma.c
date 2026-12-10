@@ -43,7 +43,9 @@ static STREAM_BUFFER *aramIdleStreamBuffers;
 
 static void InitStreamBuffers();
 
-static inline void aramQueueInit()
+/* Plain static: inlined into aramInit, and its out-of-line copy (dead-stripped at
+ * link) references aramQueueLo first, which gives the target's .bss order. */
+static void aramQueueInit()
 {
   aramQueueLo.write = aramQueueLo.valid = 0;
   aramQueueHi.write = aramQueueHi.valid = 0;
@@ -186,29 +188,30 @@ size_t aramGetUserBytes(size_t addr)
 void *aramStoreData(void *src, unsigned long len, void *aramWrite)
 {
   unsigned long addr;
-  unsigned long limit;
   unsigned long blkSize;
   void *buffer;
 
   len = (len + 31) & ~31;
-  addr = ((u32 *)aramWrite)[2];
-  if (((u32 *)aramWrite)[0] == ARGetBaseAddress() + 0x500)
+  if (((u32 *)aramWrite)[0] == aramGetFirstUserAddress())
   {
-    limit = aramStream;
+    if (((u32 *)aramWrite)[2] + len > aramStream)
+    {
+      return NULL;
+    }
   }
   else
   {
-    limit = ((u32 *)aramWrite)[1];
-  }
-  if (addr + len > limit)
-  {
-    return NULL;
+    if (((u32 *)aramWrite)[2] + len > ((u32 *)aramWrite)[1])
+    {
+      return NULL;
+    }
   }
 
+  addr = ((u32 *)aramWrite)[2];
   if (aramUploadCallback == NULL)
   {
     DCFlushRange(src, len);
-    aramUploadData(src, addr, len, 0, NULL, 0);
+    aramUploadData(src, ((u32 *)aramWrite)[2], len, 0, NULL, 0);
     ((u32 *)aramWrite)[2] += len;
     return (void *)addr;
   }

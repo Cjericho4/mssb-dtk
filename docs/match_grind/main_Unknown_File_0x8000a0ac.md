@@ -1,4 +1,4 @@
-# main/Unknown/File_0x8000a0ac  (.text 98.80%, 1/4 functions matched)
+# main/Unknown/File_0x8000a0ac  (.text 98.82%, 2/5 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
@@ -49,3 +49,6 @@ next: in ours, the m1[0][0] store is scheduled after the -tx product. Match the 
 - File_0x8000ba3c.c keeps its own older declarations of fn_8000A3EC and fn_8000AF1C (void*, u8*, UIAnimRecord*). The differing declarations are tolerated there, and that file was not touched.
 - The output record layouts are raw u8* offsets. Callers in updateMenuOrBackgroundUI and updateHUDRelatedUI share them.
 - The bitfield views use placeholder names (bitN, lo, hi). There is no evidence yet for the flag meanings.
+- fn_8000B9C8 (gap function placed by default) relocates a UILayout (File_0x8000ba3c.h) and is called only from spani_default.c (fn_80035750, diskReadRelated). It shares nothing with the interpolation functions here; the UILayout handlers in File_0x8000ba3c.c, which starts right after it, are a closer fit.
+- The word at UILayout+0xC is relocated only when unk6 is 0. UILayout has no field there yet; it is addressed by raw offset.
+- File_0x80035838.h declares `void fn_8000B9C8(void *arg0)`; the definition takes `UILayout *`.

@@ -149,106 +149,106 @@ u32 GetApploaderPosition(void)
 }
 
 #pragma dont_inline on
-typedef int (*unk3ParamFunc)(void *a, void *b, void *c);
-typedef u32 (*unk2ParamFunc)(void *a, void *b);
-typedef u32 (*unk1ParamFunc)(void *a);
-typedef u32 (*unk0ParamFunc)();
 typedef struct
 {
-    u32 _00;
-    u32 _04;
-    u32 _08;
-    u32 _0C;
-    u32 _10;
-    u32 _14;
-    void *_18;
-} _1C_Struct;
-static void __OSBootDolSimple(u32 v, u32 b, void *start, void *end, int argc, u32 count, ArgsStruct *argv)
+    u32 valid;
+    u32 restartCode;
+    u32 bootDol;
+    void *regionStart;
+    void *regionEnd;
+    BOOL argsUseDefault;
+    void *argsAddr;
+} OSExecParams;
+
+typedef struct
 {
-    _1C_Struct *src;
-    DVDCommandBlock bloc;
-    _1C_Struct *src2;
-    ApploaderStruct *allocated;
-    struct {
-        u32 _00;
-        u32 _04;
-        u32 _08;
-        u32 _0C;
-        u32 _10;
-        u32 _14;
-        u32 _1C;
-    }_c_LOOKATME;
-    int ret;
+    char date[16];
+    u32 entry;
+    u32 size;
+    u32 rebootSize;
+    u32 reserved;
+} OSAppLoaderHeader;
 
-    int interrupts;
+typedef void (*AppInitFunc)(void (*report)(const char *, ...));
+typedef BOOL (*AppGetNextFunc)(void **addr, u32 *length, u32 *offset);
+typedef runFunc (*AppGetEntryFunc)(void);
+typedef void (*AppEntryFunc)(AppInitFunc *init, AppGetNextFunc *getNext, AppGetEntryFunc *getEntry);
 
-    interrupts = OSDisableInterrupts();
-    src = (_1C_Struct *)OSAllocFromArenaLo(sizeof(_1C_Struct), 1);
-    src->_00 = 1;
-    src->_04 = b;
-    src->_0C = (u32)start;
-    src->_10 = (u32)end;
-    src->_14 = argc;
-    if (!argc)
+static void __OSBootDolSimple(u32 doloffset, u32 restartCode, void *regionStart, void *regionEnd, BOOL argsUseDefault, s32 argc, char **argv)
+{
+    OSExecParams *params;
+    void *dolEntry;
+    OSExecParams *paramsWork;
+    OSAppLoaderHeader *header;
+    DVDCommandBlock block;
+    BOOL enabled;
+    u32 offset;
+    u32 length;
+    void *addr;
+    AppGetEntryFunc appGetEntry;
+    AppGetNextFunc appGetNext;
+    AppInitFunc appInit;
+    DVDCommandBlock block2;
+
+    enabled = OSDisableInterrupts();
+    params = (OSExecParams *)OSAllocFromArenaLo(sizeof(OSExecParams), 1);
+    params->valid = TRUE;
+    params->restartCode = restartCode;
+    params->regionStart = regionStart;
+    params->regionEnd = regionEnd;
+    params->argsUseDefault = argsUseDefault;
+    if (!argsUseDefault)
     {
-        src->_18 = OSAllocFromArenaLo(ARG_SIZE, 1);
-        PackArgs(src->_18, count, (char **)argv);
+        params->argsAddr = OSAllocFromArenaLo(ARG_SIZE, 1);
+        PackArgs(params->argsAddr, argc, argv);
     }
     DVDInit();
-    DVDSetAutoInvalidation(1);
+    DVDSetAutoInvalidation(TRUE);
     DVDResume();
-    lbl_803CBD98 = 0;
+    lbl_803CBD98 = FALSE;
     __DVDPrepareResetAsync(Callback);
     __OSMaskInterrupts(0xffffffe0);
     __OSUnmaskInterrupts(0x400);
     OSEnableInterrupts();
-    while (lbl_803CBD98 != 1)
+    while (lbl_803CBD98 != TRUE)
     {
         if (!DVDCheckDisk())
         {
             __OSDoHotReset(0);
         }
     }
-    if ((__OSIsGcam == 0))
+    if (!__OSIsGcam && (DVDGetCurrentDiskID()->streaming ? TRUE : FALSE))
     {
-        if (DVDGetCurrentDiskID()->streaming ? 1 : 0)
+        AISetStreamVolLeft(0);
+        AISetStreamVolRight(0);
+        DVDCancelStreamAsync(&block, NULL);
+        while (DVDGetCommandBlockStatus(&block))
         {
-            AISetStreamVolLeft(0);
-            AISetStreamVolRight(0);
-            DVDCancelStreamAsync(&bloc, 0);
-            while (DVDGetCommandBlockStatus(&bloc))
+            if (!DVDCheckDisk())
             {
-                if (!DVDCheckDisk())
-                {
-                    __OSDoHotReset(0);
-                }
+                __OSDoHotReset(0);
             }
-            AISetStreamPlayState(0);
         }
+        AISetStreamPlayState(0);
     }
 
-    src2 = (_1C_Struct *)OSAllocFromArenaLo(0x20, 0x20);
-    ReadDisc(src2, 0x20, GetApploaderPosition());
+    header = (OSAppLoaderHeader *)OSAllocFromArenaLo(sizeof(OSAppLoaderHeader), 32);
+    ReadDisc(header, sizeof(OSAppLoaderHeader), GetApploaderPosition());
+    ReadDisc(APPLOADER_ADDR, ROUND_UP(header->size, 32), GetApploaderPosition() + sizeof(OSAppLoaderHeader));
+    ICInvalidateRange(APPLOADER_ADDR, ROUND_UP(header->size, 32));
 
-    ReadDisc(APPLOADER_ADDR, ROUND_UP(src2->_14, 32), GetApploaderPosition() + 0x20);
-    ICInvalidateRange(APPLOADER_ADDR, ROUND_UP(src2->_14, 32));
-
-    if (strncmp((char *)src2, lbl_8010BFC0, 10) > 0 ? 1 : 0)
+    if (strncmp(header->date, lbl_8010BFC0, 10) > 0 ? TRUE : FALSE)
     {
-        if (v + 0x10000 == 0xffff)
+        if (doloffset == 0xffffffff)
         {
-            DVDCommandBlock block2;
-            DVDCommandBlock bloc;
-            int *alloc;
-            int thisCachedApploaderAddr = CachedApploaderAddr;
-            switch (thisCachedApploaderAddr)
+            int apploaderPos = CachedApploaderAddr;
+            if (!apploaderPos)
             {
-            case 0:
                 if (OS_APPLOADER_ADDR)
                 {
-                    argv = (void *)OSAllocFromArenaLo(0x40, 0x20);
-                    DVDReadAbsAsyncPrio(&bloc, argv, 0x40, OS_APPLOADER_ADDR, 0, 0);
-
+                    DVDCommandBlock bloc;
+                    void *ptr = (void *)OSAllocFromArenaLo(0x40, 0x20);
+                    DVDReadAbsAsyncPrio(&bloc, ptr, 0x40, OS_APPLOADER_ADDR, 0, 0);
                     while (DVDGetCommandBlockStatus(&bloc))
                     {
                         if (!DVDCheckDisk())
@@ -256,34 +256,30 @@ static void __OSBootDolSimple(u32 v, u32 b, void *start, void *end, int argc, u3
                             __OSDoHotReset(0);
                         }
                     }
-
-                    CachedApploaderAddr = OS_APPLOADER_ADDR + ((u32 *)argv)[0xe];
+                    CachedApploaderAddr = OS_APPLOADER_ADDR + ((u32 *)ptr)[0xe];
                 }
                 else
                 {
                     CachedApploaderAddr = 0x2440;
                 }
-                thisCachedApploaderAddr = CachedApploaderAddr;
+                apploaderPos = CachedApploaderAddr;
             }
-            argv = (ArgsStruct *)(thisCachedApploaderAddr + argv->_00[5]);
-            argv = (ArgsStruct *)(((u32 *)argv) + 8);
+            doloffset = apploaderPos + header->size;
+            doloffset += sizeof(OSAppLoaderHeader);
         }
-        src->_08 = v;
-        ((unk3ParamFunc)argv->_00[4])(&_c_LOOKATME._04, &_c_LOOKATME._04, &_c_LOOKATME._04);
+        params->bootDol = doloffset;
+        ((AppEntryFunc)header->entry)(&appInit, &appGetNext, &appGetEntry);
 
-        src2 = OSAllocFromArenaLo(sizeof(_1C_Struct), 1);
-        memcpy(src2, argv, sizeof(_1C_Struct));
-
-        OS_RESET_CODE = (u32)src2;
-
-        ((unk1ParamFunc)_c_LOOKATME._04)(OSReport);
-
-        OSSetArenaLo(src2);
-        while (((unk3ParamFunc)_c_LOOKATME._00)(&_c_LOOKATME._04, &_c_LOOKATME._08, &_c_LOOKATME._0C))
+        paramsWork = (OSExecParams *)OSAllocFromArenaLo(sizeof(OSExecParams), 1);
+        memcpy(paramsWork, params, sizeof(OSExecParams));
+        OS_RESET_CODE = (u32)paramsWork;
+        appInit(OSReport);
+        OSSetArenaLo(paramsWork);
+        while (appGetNext(&addr, &length, &offset))
         {
-            DVDCommandBlock v;
-            DVDReadAbsAsyncPrio(&v, (void *)_c_LOOKATME._04, (u32)_c_LOOKATME._08, (u32)_c_LOOKATME._0C, 0, 0);
-            while (DVDGetCommandBlockStatus(&v))
+            DVDCommandBlock bloc;
+            DVDReadAbsAsyncPrio(&bloc, addr, length, offset, 0, 0);
+            while (DVDGetCommandBlockStatus(&bloc))
             {
                 if (!DVDCheckDisk())
                 {
@@ -291,37 +287,29 @@ static void __OSBootDolSimple(u32 v, u32 b, void *start, void *end, int argc, u3
                 }
             }
         }
+        dolEntry = appGetEntry();
 
-        {
-            _1C_Struct *s ;
-            ret = ((unk0ParamFunc)_c_LOOKATME._08)();
-
-            s = OSAllocFromArenaLo(sizeof(_1C_Struct), 1);
-            memcpy(s, src, sizeof(_1C_Struct));
-            OS_RESET_CODE = (u32)s;
-            __PIRegs[9] = 7;
-            OSDisableInterrupts();
-            Run((runFunc)ret);
-            return;
-        }
+        paramsWork = (OSExecParams *)OSAllocFromArenaLo(sizeof(OSExecParams), 1);
+        memcpy(paramsWork, params, sizeof(OSExecParams));
+        OS_RESET_CODE = (u32)paramsWork;
+        __PIRegs[9] = 7;
+        OSDisableInterrupts();
+        Run((runFunc)dolEntry);
+        return;
     }
 
-    BOOT_REGION_START = (u32)start;
-    BOOT_REGION_END = (u32)end;
+    BOOT_REGION_START = (u32)regionStart;
+    BOOT_REGION_END = (u32)regionEnd;
     BOOT_REGION_UNK = 1;
-    {
-        int newAppPos = GetApploaderPosition() + 0x20 + argv->_00[5];
-        DVDReadAbsAsyncPrio(&bloc, (void *)OS_BOOTROM_ADDR, ROUND_UP(argv->_00[6], 32), newAppPos, 0, 0);
-    }
-    while (DVDGetCommandBlockStatus(&bloc))
+    DVDReadAbsAsyncPrio(&block2, (void *)OS_BOOTROM_ADDR, ROUND_UP(header->rebootSize, 32), GetApploaderPosition() + sizeof(OSAppLoaderHeader) + header->size, 0, 0);
+    while (DVDGetCommandBlockStatus(&block2))
     {
         if (!DVDCheckDisk())
         {
             __OSDoHotReset(0);
         }
     }
-
-    ICInvalidateRange((void *)OS_BOOTROM_ADDR, ROUND_UP(argv->_00[6], 32));
+    ICInvalidateRange((void *)OS_BOOTROM_ADDR, ROUND_UP(header->rebootSize, 32));
     OSDisableInterrupts();
     ICFlashInvalidate();
     Run((runFunc)OS_BOOTROM_ADDR);
@@ -356,6 +344,6 @@ void __OSBootDol(u32 a, u32 b, u32 *data)
         ppcVar3->_00[i] = data[i - 1];
     }
 
-    __OSBootDolSimple(0xffffffff, b, start, end, 0, count, ppcVar3);
+    __OSBootDolSimple(0xffffffff, b, start, end, FALSE, count, (char **)ppcVar3);
 }
 #pragma dont_inline reset

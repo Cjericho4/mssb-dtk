@@ -460,10 +460,13 @@ void stadiumSelectControls(u8 idx) {
     u16 input1;
     int v;
     int i;
+    u8 rerolling;
+    u8 mode;
+    s8 *port;
 
-    flag = 0;
+    flag = FALSE;
 
-    if (lbl_803CBCD8[0] != 0) {
+    if ((rerolling = lbl_803CBCD8[0]) != 0) {
         cur = menuCursors[0x11];
 
         do {
@@ -484,17 +487,17 @@ void stadiumSelectControls(u8 idx) {
         return;
     }
 
-    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        p = Static_Stats_Tables.playerNumberByPort[idx];
-
+    if ((mode = g_d_GameSettings.GameModeSelected) != GAME_TYPE_CHALLENGE) {
+        port = &Static_Stats_Tables.playerNumberByPort[idx];
+        p = *port;
         for (i = 0; i < 2; i++) {
             if (g_d_GameSettings.PlayerPorts[i] == p) {
-                flag = 1;
+                flag = TRUE;
             }
         }
-        Static_Stats_Tables.playerNumberByPort[idx] = p;
+        *port = p;
 
-        if (flag == 0) {
+        if (!flag) {
             return;
         }
     } else if (idx != 0) {
@@ -525,7 +528,7 @@ void stadiumSelectControls(u8 idx) {
             cursorSndFx(INPUT_BUTTON_RIGHT);
         }
     } else if (input1 & INPUT_TRIGGER_R) {
-        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+        if (mode != GAME_TYPE_CHALLENGE) {
             lbl_803CBCD8[0] = 1;
             lbl_803CBCD8[1] = 6;
         }
@@ -544,7 +547,7 @@ void stadiumSelectControls(u8 idx) {
             }
         }
     } else if (input1 & INPUT_BUTTON_B) {
-        if (lbl_803CBCD8[0] == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
+        if (rerolling == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
             bPressOnStadSelectScreen();
             cursorSndFx(INPUT_BUTTON_B);
             *(u16*)(menuControlVariables + 6) = 0xC;

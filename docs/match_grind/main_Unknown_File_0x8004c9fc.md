@@ -1,4 +1,4 @@
-# main/Unknown/File_0x8004c9fc  (.text 97.68%, 27/34 functions matched)
+# main/Unknown/File_0x8004c9fc  (.text 97.68%, 28/35 functions matched)
 readability pass: done for the functions matched on 2026-12-09 (fn_8004F10C, fn_8005138C, fn_8004D4F0, fn_8004CCC0,
 challengeCaptainSelect_returnsCharID); older 100% functions are not recorded per function.
 

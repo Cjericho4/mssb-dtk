@@ -25,10 +25,12 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Block looks dead or condition looks wrong → resolve every branch target and keep the original form
 - Field or call re-tested without reload in the target → flat if/else-if, or re-read the global
 - Success path or shared tail in the wrong place → move it to the target's position and goto into it
+- Each arm of an if/else branches into a block of the other arm → goto between the two arms
 - Extra unreachable `b` after a switch → empty case above the highest handled label
 - Return value already in r3 gets an extra move before the epilogue → return the existing value
 - Bitwise compare results expected as values → use `|` instead of `||`
 - Ghidra case labels or table rows in the wrong order → take the order from the dispatch
+- Counter test reads the register loaded before the subi (`lha rA; subi rB,rA,1; extsh. r0,rA`) → post-decrement `x-- != 0`
 
 ### Switch case bodies out of order → write case bodies in the target's jump-table order
 MWCC emits switch case bodies in source-text order, not case-value order. The jump table still dispatches by value, so the labels can be reordered. Read the physical order from the table: each `.4byte fn+0xNN` reloc in the unit's data gives one case body's offset. Reordering moved one switch from 58.38% to 94.50% and another from 47% to 91%, with no logic change.
@@ -67,8 +69,8 @@ seen: game/game/fielding/fielder, game/game/baserunning/runner, game/game/fieldi
 
 ### Switch compare tree or jump table has the wrong shape → add or drop empty case labels
 An empty `case N: break;` changes the compare tree. Empty labels for skipped values force a linear compare chain, while a sparse set (real cases plus the boundary) gives a jump table. Listing every intermediate value turned a jump table into a chain. Cases 0 to 7 with empty breaks for 1, 3, 4 and 0x25 matched a 15-function group.
-An extra leaf hurts: the target had 6 as the only label between 5 and 0x25, so an extra `case 7:` cost two functions. Removing it took both from 98.89% to 100%. An empty `case 0x25: break;` at the end of a switch is dropped, so group it with the other no-op labels. Root of a unit switch was wrong without empty `case 4`.
-seen: menus/menus/rep_0788, menus/text_5E84C, menus/text_35EC0, menus/text_636A4, and 4 more
+An extra leaf hurts: the target had 6 as the only label between 5 and 0x25, so an extra `case 7:` cost two functions. Removing it took both from 98.89% to 100%. An empty `case 0x25: break;` at the end of a switch is dropped, so group it with the other no-op labels. Root of a unit switch was wrong without empty `case 4`. A stray empty `case 3:` beside `case 1:` added one compare to the tree; dropping it took fn_2_34F6C from 95.62% to 100%.
+seen: menus/menus/rep_0788, menus/text_5E84C, menus/text_35EC0, menus/text_636A4, menus/text_33E70, and 4 more
 
 ### Target repeats a block in each arm → copy the block into each arm
 MWCC does not tail-merge duplicate blocks. A shared bool for two arms stayed at 67.78%. Copying the release block into each arm gave 73.04%, and nesting each guard around its copy gave 79.23%. Four record-block copies in the target, one per branch, moved from 39.06 to 69.14 with a macro per branch.
@@ -82,7 +84,7 @@ seen: game/game/minigame/bobomb_derby
 ### MWCC folds equality or range tests the target keeps apart → negated conjunction, or read the field in each compare
 On consecutive values MWCC merges an equality chain or a range into one compare. `== 5 || == 6` on an s16 local was folded into a range the target does not use; reading the field directly in each compare matched (97.06 to 100). `if (x != a && x != b && x != c) { else-arm } else { shared-arm }` reproduced the target's beq chain.
 The `||` form folded values 2..5 and 9..10 into `subi; cmplwi; ble`. Wrapping the same conjunction in `!( )` with the arms swapped gave the unfolded compares and the target's block order (100%). An always-true `else if (!(a == b))` was folded away by every logical form; only `(a == b) ^ 1` kept the target's instructions.
-seen: game/game/baserunning/runner, game/game/ball/foul_detection, game/game/pitching/pitcher, game/game/fielding/fielder, and 1 more
+seen: game/game/baserunning/runner, game/game/ball/foul_detection, game/game/pitching/pitcher, game/game/fielding/fielder, menus/menus/text_92394, and 2 more
 
 ### Two-sided range test emitted as two compares → one unsigned subtract
 When the target has `subi rX, lo; cmplwi r0, n`, the source `x >= lo && x <= hi` gives two compares and two branches. Write `(u32)(x - lo) <= n`, or `(u8)(x - lo) <= n` when the target has `clrlwi` after the `subi`. A stadium floor clamp scored 98.25% as a switch and 99.43% as an if/`||` chain with the subtract form.
@@ -139,6 +141,11 @@ The last textual block falls into the epilogue. Moving the success body behind `
 A shared tail with two entry points needs one physical copy before the cascade, with a goto to the cascade. A goto into the tail made MWCC emit it after the cascade (83.61%), and the copy before the cascade reached 98.41%. Statement order also sets block layout.
 seen: game/game/fielding/fielder
 
+### Each arm of an if/else branches into a block of the other arm → goto between the two arms
+gameSettingsLeftRightPressed: the left arm jumps to the right arm's increment block when value is 2 or 4, and the right arm jumps back to the left arm's decrement block. Each block exists once. A labelled block in each arm with `goto` into the other reached 100. A direction-flip flag in front of one shared if/else scored 68.03, and a copy of each block in both arms 66.59.
+Allowed by the goto rule in `.claude/agents/match.md` (accepted by the maintainer, 2026-12-10): it is the target's own block layout, and behaviour is identical. Measure and log the structured forms first.
+seen: main/Unknown/File_0x80049d8c
+
 ### Extra unreachable `b` after a switch → empty case above the highest handled label
 The target has an unreachable `b` after a switch dispatch. `default: break;` left it unchanged in two functions. Adding an empty `case 3: break;` after the highest handled case took one function to 100, after about 30 variants of the 0/1 bodies.
 seen: debug/debug/rep_0138, menus/menus/text_82CF0, and 1 more
@@ -156,3 +163,7 @@ seen: game/game/stadium/stadium_framework
 Ghidra's names for case labels are not their values. Copying the Ghidra order gave about 25% on one enum switch. Deriving values from the raw dispatch and state-transition compares gave 67.29%. On the batter AI 0x1ADC rows, the target reads the rows the other way from Ghidra. Inverting the condition moved 97.57% to 100%.
 Check every value that came only from Ghidra's pseudo-enum names.
 seen: game/game/minigame/wall_ball, game/batting/batter_ai
+
+### Counter test reads the register loaded before the subi (`lha rA; subi rB,rA,1; extsh. r0,rA`) → post-decrement `x-- != 0`
+The record-form extend tests the old value, so the source is `if (t-- != 0)` (or `== 0`), not `--t`. A `--t` draft scored 99.25 with only the registers off, and it also ran one frame early; the post-decrement gave 100. Check the tested register before calling it a register swap.
+seen: menus/menus/rep_0840

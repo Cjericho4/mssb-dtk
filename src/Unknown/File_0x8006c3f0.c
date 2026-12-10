@@ -33,3 +33,6 @@ void fn_8006C444(u8* obj, s32 a, s32 b, f32 frame) {
         lbl_803CBD3C(obj, a, b, frame);
     }
 }
+
+void fn_8006C488(void) {
+}
