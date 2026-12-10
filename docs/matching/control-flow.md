@@ -25,6 +25,7 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Block looks dead or condition looks wrong → resolve every branch target and keep the original form
 - Field or call re-tested without reload in the target → flat if/else-if, or re-read the global
 - Success path or shared tail in the wrong place → move it to the target's position and goto into it
+- Each arm of an if/else branches into a block of the other arm → goto between the two arms
 - Extra unreachable `b` after a switch → empty case above the highest handled label
 - Return value already in r3 gets an extra move before the epilogue → return the existing value
 - Bitwise compare results expected as values → use `|` instead of `||`
@@ -138,6 +139,10 @@ seen: game/game/fielding/fielder, game/game/baserunning/runner, menus/menus/rep_
 The last textual block falls into the epilogue. Moving the success body behind `goto found;`, after `return 0;`, made `return 1;` last and took clamberCheckCatch from 91.01% to 97.30%. Put the success path last when the target does.
 A shared tail with two entry points needs one physical copy before the cascade, with a goto to the cascade. A goto into the tail made MWCC emit it after the cascade (83.61%), and the copy before the cascade reached 98.41%. Statement order also sets block layout.
 seen: game/game/fielding/fielder
+
+### Each arm of an if/else branches into a block of the other arm → goto between the two arms
+gameSettingsLeftRightPressed: the left arm jumps to the right arm's increment block when value is 2 or 4, and the right arm jumps back to the left arm's decrement block. Each block exists once. A labelled block in each arm with `goto` into the other reached 100. A direction-flip flag in front of one shared if/else scored 68.03, and a copy of each block in both arms 66.59.
+seen: main/Unknown/File_0x80049d8c
 
 ### Extra unreachable `b` after a switch → empty case above the highest handled label
 The target has an unreachable `b` after a switch dispatch. `default: break;` left it unchanged in two functions. Adding an empty `case 3: break;` after the highest handled case took one function to 100, after about 30 variants of the 0/1 bodies.

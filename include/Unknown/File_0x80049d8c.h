@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void gameSettingsLeftRightPressed(int direction, u8 idx);
+void gameSettingsLeftRightPressed(u8 direction, int idx);
 
 #endif // !__UNKNOWN_FILE_0X80049D8C_H_

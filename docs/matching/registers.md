@@ -33,6 +33,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Two-register swap between a tested field and a later read → read the field into a second pointer temp
 - One-use local or temp changes allocation across a routine → remove it and use the field or expression directly
 - Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
+- Target zero-extends a parameter twice (index register and again at each call) → index with `p & 0xFF`, pass `(u8)p`
 - Local loads into r3 then `mr` to a saved register, target loads it straight into the saved one → move the pointer cast into the declaration
 
 ### Statement, load, or store order differs from target → move one statement at a time
@@ -154,6 +155,10 @@ seen: game/game/stadium/sta_c1, practice_modes (practice_fieldingRelated)
 ### Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
 The star-move code (`translateStarPitchHitIndex(star - 1)`, then `swing = star - 1; pitch = star - 1;`) keeps `star` live across the call and recomputes pitch from it, while swing reuses the argument's value. Ours CSE'd both to the argument. `pitch = (u8)star - 1` (or `star - 1U`) gives a different expression tree and the target's code (96.9 to 100 with other fixes). The same block appears in text_76874.
 seen: main/Unknown/File_0x80058394
+
+### Target zero-extends a parameter twice (index register and again at each call) → index with `p & 0xFF`, pass `(u8)p`
+gameSettingsLeftRightPressed has `clrlwi r9, r4, 24` for every array index and a fresh `clrlwi r3, r4, 24` at each call, with r4 live to the end. A `u8` parameter, a `u8` local copy, or `(u8)idx` at both sites all CSE into one register (94.45). An `int` parameter with `int port = idx & 0xFF;` for the indices and `(u8)idx` at the calls gave two distinct expressions and 100. A plain `int` index with no mask reached 98.25 (no `clrlwi r9`).
+seen: main/Unknown/File_0x80049d8c
 
 ### Local loads into r3 then `mr` to a saved register, target loads it straight into the saved one → move the pointer cast into the declaration
 fn_8006CF6C passes `currentDrawingItem` to `addGraphicsElementToScene(DrawingSceneStruct*)` and to `text_initializeNewChannel((UnkText988Arg*)scene, ...)` in a loop. A `DrawingSceneStruct*` local with the cast at the loop call gave `lwz r3; mr r28, r3` (95.33). Declaring it `MenuScene*` (or `void*`/`UnkText988Arg*`) with the cast in the initialiser gave `lwz r28; mr r3, r28` (100). The order of the stores and loads before the first call matched too.
