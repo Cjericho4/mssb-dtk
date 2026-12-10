@@ -4,7 +4,7 @@
 void vsInit() {
   u32 i;
   vs.numBuffers = 0;
-  for (i = 0; i < 64; i++) {
+  for (i = 0; i < SYNTH_MAX_VOICES; i++) {
     vs.voices[i] = 0xFF;
   }
 
@@ -17,69 +17,82 @@ static inline void vsFreeBuffer(u8 bufferIndex) {
   vs.voices[vs.streamBuffer[bufferIndex].voice] = 0xFF;
 }
 
+static inline u16 vsNewInstanceID() {
+  u8 i;
+  u16 instID;
+
+  do {
+    instID = vs.nextInstID++;
+    for (i = 0; i < vs.numBuffers; ++i) {
+      if (vs.streamBuffer[i].state != 0 && vs.streamBuffer[i].info.instID == instID) {
+        break;
+      }
+    }
+  } while (i != vs.numBuffers);
+
+  return instID;
+}
+
+static inline u8 vsAllocateBuffer() {
+  u8 i;
+
+  for (i = 0; i < vs.numBuffers; ++i) {
+    if (vs.streamBuffer[i].state != 0) {
+      continue;
+    }
+    vs.streamBuffer[i].state = 1;
+    vs.streamBuffer[i].last = 0;
+    return i;
+  }
+
+  return 0xFF;
+}
+
 u32 vsSampleStartNotify(u32 voice) {
+  u32 voiceIndex = (u8)voice;
+  u8 hwVoice = voiceIndex;
   u8 i;
   u8 sb;
-  u16 instID;
   u32 addr;
 
   for (i = 0; i < vs.numBuffers; ++i) {
-    if (vs.streamBuffer[i].state != 0 && vs.streamBuffer[i].voice == (u8)voice) {
+    if (vs.streamBuffer[i].state != 0 && vs.streamBuffer[i].voice == voiceIndex) {
       vsFreeBuffer(i);
     }
   }
 
-  sb = 0xFF;
-  for (i = 0; i < vs.numBuffers; ++i) {
-    if (vs.streamBuffer[i].state == 0) {
-      vs.streamBuffer[i].state = 1;
-      vs.streamBuffer[i].last = 0;
-      sb = i;
-      break;
-    }
-  }
-
-  vs.voices[(u8)voice] = sb;
+  sb = vs.voices[hwVoice] = vsAllocateBuffer();
   if (sb != 0xFF) {
-    addr = aramGetStreamBufferAddress(vs.voices[(u8)voice], 0);
-    hwSetVirtualSampleLoopBuffer(voice, (void*)addr, vs.bufferLength);
-    vs.streamBuffer[sb].info.smpID = hwGetSampleID(voice);
-    do {
-      instID = vs.nextInstID++;
-      for (i = 0; i < vs.numBuffers; ++i) {
-        if (vs.streamBuffer[i].state != 0 && vs.streamBuffer[i].info.instID == instID) {
-          break;
-        }
-      }
-    } while (i != vs.numBuffers);
-    vs.streamBuffer[sb].info.instID = instID;
-    vs.streamBuffer[sb].info.data.start.publicID = vidGetPublicId(voice);
-    if (vs.streamBuffer[sb].info.data.start.publicID != 0xFFFFFFFF) {
+    addr = aramGetStreamBufferAddress(vs.voices[hwVoice], 0);
+    hwSetVirtualSampleLoopBuffer(hwVoice, (void*)addr, vs.bufferLength);
+    vs.streamBuffer[sb].info.smpID = hwGetSampleID(hwVoice);
+    vs.streamBuffer[sb].info.instID = vsNewInstanceID();
+    if ((vs.streamBuffer[sb].info.data.start.publicID = vidGetPublicId(voice)) != SND_ID_ERROR) {
       vs.streamBuffer[sb].info.data.start.seqInstances =
           seqGetInstancesForVoice(vs.streamBuffer[sb].info.data.start.publicID);
     } else {
       vs.streamBuffer[sb].info.data.start.seqInstances = -1;
     }
-    vs.streamBuffer[sb].info.data.start.extraData = hwGetSampleExtraData(voice);
-    vs.streamBuffer[sb].smpType = hwGetSampleType(voice);
-    vs.streamBuffer[sb].voice = (u8)voice;
+    vs.streamBuffer[sb].info.data.start.extraData = hwGetSampleExtraData(hwVoice);
+    vs.streamBuffer[sb].smpType = hwGetSampleType(hwVoice);
+    vs.streamBuffer[sb].voice = hwVoice;
     if (vs.callback != NULL && vs.callback(0, &vs.streamBuffer[sb].info) == 0) {
-      return (vs.streamBuffer[sb].info.instID << 8) | (u8)voice;
+      return (vs.streamBuffer[sb].info.instID << 8) | hwVoice;
     }
-    hwSetVirtualSampleLoopBuffer(voice, 0, 0);
+    hwSetVirtualSampleLoopBuffer(hwVoice, 0, 0);
     vsFreeBuffer(sb);
   } else {
-    hwSetVirtualSampleLoopBuffer(voice, 0, 0);
+    hwSetVirtualSampleLoopBuffer(hwVoice, 0, 0);
   }
 
-  return 0xFFFFFFFF;
+  return SND_ID_ERROR;
 }
 
 void vsSampleEndNotify(unsigned long pubID) {
   u8 sb;
   u8 voice;
 
-  if (pubID != 0xFFFFFFFF) {
+  if (pubID != SND_ID_ERROR) {
     u8 id = (u8)pubID;
     sb = vs.voices[id];
     if (sb != 0xFF) {
@@ -189,7 +202,7 @@ void vsSampleUpdates() {
     return;
   }
 
-  for (i = 0; i < 64; ++i) {
+  for (i = 0; i < SYNTH_MAX_VOICES; ++i) {
     if (vs.voices[i] != 0xFF && hwGetVirtualSampleState(i) != 0) {
       sb = &vs.streamBuffer[vs.voices[i]];
       realCPos = hwGetPos(i);

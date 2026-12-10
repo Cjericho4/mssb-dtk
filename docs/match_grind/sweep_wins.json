@@ -898,5 +898,32 @@
   "from": 99.284,
   "to": 99.527,
   "desc": "move `int j;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "menus/menus/stadium_select",
+  "function": "stadiumSelectControls",
+  "from": 95.023,
+  "to": 95.117,
+  "desc": "move `u8 flag;` last"
+ },
+ {
+  "rule": "loop",
+  "bucket": "REG:gv",
+  "unit": "menus/menus/rep_0730",
+  "function": "fn_2_1A4C8",
+  "from": 99.083,
+  "to": 99.107,
+  "desc": "L5: for (outer = 0; outer < 0x46; ...) -> do/while"
+ },
+ {
+  "rule": "invert",
+  "bucket": "SIZE_DIFF",
+  "unit": "menus/menus/text_4D960",
+  "function": "fn_2_4EB9C",
+  "from": 92.575,
+  "to": 92.591,
+  "desc": "L96: invert if (SCRIPT_FIELD(s16, 0x72B0) == 0) / else"
  }
 ]

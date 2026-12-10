@@ -28,6 +28,7 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Field stores sit between inlined blocks → split the helper around the stores
 - Helper inlines into the next caller because its other callers are stubs → fill stubs in order
 - Callee gets a crclr cr1eq marker before its bl → declare the callee variadic
+- Search result kept in its own register with the sentinel set before the loop → static inline helper that returns i or the sentinel
 - Argument setup before a bl differs from the prototype → match the prototype's type
 - Unused call result looks redundant → keep the call
 - Predicate or lookup moved into a helper drops the score → keep each test in its branch
@@ -152,3 +153,7 @@ seen: game/game/stats/stat_lookups
 ### Extra `mr` copies an inline helper's pointer result into the caller's variable → assign NULL to the parameter in the null branch
 An inline that ends `return NULL;` on one path gets a result temporary that cannot share a register with its parameter, so the caller pays an `mr`. Writing the helper as `if (g == NULL) { g = NULL; } else { ...body... } return g;` lets the result, the parameter and the caller's variable share one register. In particle_effects this fixed nine spawners (spawnDaisyStarEffect 83.62 to 94.02, fn_800330CC 94.31 to 97.48) and was neutral at the find-then-else spawners. Two sites got worse, so the file keeps both helper forms and picks one per call site.
 seen: main/Unknown/particle_effects
+
+### Search result kept in its own register with the sentinel set before the loop → static inline helper that returns i or the sentinel
+The target used the loop counter itself as the result (`li r31, 0` before the loop, `li r31, 0xff` on the fall-through exit, and the `break` path branching past it). An open-coded `sb = 0xFF; for (...) if (free) { ...; sb = i; break; }` set the sentinel first and copied `i` with `mr`. A `static inline u8 vsAllocateBuffer()` that does `return i;` inside the loop and `return 0xFF;` after it gave the target's shape (91.81 to 95.31, with the other fixes in that function).
+seen: main/Musyx/synth_vsamples

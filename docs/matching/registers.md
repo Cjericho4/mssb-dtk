@@ -36,6 +36,8 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Target zero-extends a parameter twice (index register and again at each call) → index with `p & 0xFF`, pass `(u8)p`
 - Local loads into r3 then `mr` to a saved register, target loads it straight into the saved one → move the pointer cast into the declaration
 - Target saves a parameter ours drops, every saved register shifted → check the call arguments for a wrong parameter
+- Parameter masked into a temp, copied with `mr` to a saved register, then masked again → `u32 a = (u8)p; u8 b = a;`
+- Call result stored with `stwu` after the compare, not `stw; lwzu` before it → `if ((s->f = call()) != K)`
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
@@ -168,3 +170,11 @@ seen: main/Unknown/File_0x8006cebc
 ### Target saves a parameter ours drops, every saved register shifted → check the call arguments for a wrong parameter
 synthStartSound saved its `sourceID` parameter (`mr r31, r6`) in the target and later passed `mr r6, r31` to macStart. The draft passed `id` twice, so `sourceID` was dead and every saved register shifted by one (98.04). Passing `sourceID` fixed the registers. A leftover `clrlwi r6, r31, 16` then showed the callee parameter (`allocId`) was u32, not u16 (100). An extra or missing `mr` from a parameter at entry is a hint that the draft uses the wrong argument somewhere.
 seen: main/Musyx/synth, main/Musyx/synthmacros
+
+### Parameter masked into a temp, copied with `mr` to a saved register, then masked again → `u32 a = (u8)p; u8 b = a;`
+The target had `clrlwi r7, p, 24; mr r27, r7`, used r7 in the first loop, and later `clrlwi r30, r27, 24` for the array index and the call arguments, with r27 kept for a byte store and an `rlwimi` return. One u8 local gives a single `clrlwi`. `u32 voiceIndex = (u8)voice; u8 hwVoice = voiceIndex;`, with the loop compare on the u32 and the other uses on the u8, matched (99.78 to 100). A u16 or s32 first local gave 99.66, and `v = w = voice` with two u8 locals gave 99.61.
+seen: main/Musyx/synth_vsamples
+
+### Call result stored with `stwu` after the compare, not `stw; lwzu` before it → `if ((s->f = call()) != K)`
+`s->f = call(); if (s->f != K)` stored, then reloaded with `lwzu` before `addis; cmplwi`. Comparing the assignment's value, `if ((s->f = call()) != K)`, gave the target's `addis; cmplwi; stwu` (95.95 to 98.74).
+seen: main/Musyx/synth_vsamples
