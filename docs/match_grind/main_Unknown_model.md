@@ -1,6 +1,6 @@
 # main/Unknown/model  [S1] -- PARTIAL (small functions only)
 
-## Status (report 2026-12-10 [O4]: unit .text 95.61%, 66/102 functions at 100%)
+## Status (report 2026-12-10 [O4]: unit .text 95.62%, 67/102 functions at 100%)
 
 Earlier header: final status after first pass [S2] (unit .text 80.28%, 34/102 functions at 100%).
 
@@ -58,7 +58,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80018DEC | pending | 90.37 |
 | fn_800196D8 | matched | 100.00 |
 | fn_80019A60 | matched | 100.00 |
-| fn_80019C00 | pending | 99.55 |
+| fn_80019C00 | pending | 99.86 |
 | fn_8001A25C | matched | 100.00 |
 | fn_8001A3FC | pending | 98.73 |
 | challengeMapRelated | matched | 100.00 |
@@ -104,7 +104,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | setNullPtrForStadiumObjs | matched | 100.00 |
 | fn_8001E488 | matched | 100.00 |
 | fn_8001E784 | pending | 97.94 |
-| fn_8001F16C | pending | 99.15 |
+| fn_8001F16C | matched | 100.00 |
 | resetGameStadiumStateOnExit | pending | 94.14 |
 | challengeMapMaybe | matched | 100.00 |
 | somethingFileHandlingLoadingRelated | pending | 95.51 |
@@ -1381,4 +1381,32 @@ Status table at the top synced to the report first (it still showed the [S2] num
   [2] KEY: the helper takes no parameter and looks up obj (slot 0x2D88) and rec itself -> both 100%. Kept; both call sites use it.
   readability pass: done (HA(0x2D..) offsets are unnamed hugeAnimStruct bytes; no names known, left as is).
 
-next: fn_80019C00 (99.55), fn_8001DB74 (99.30), fn_8001F16C (99.15), fn_80011A60 (99.00), fn_800177B4 (99.00).
+
+### fn_8001F16C (99.15 -> 100%)
+  [1] sweep: nothing (u32 i 97.98, cast 93.70)
+  [2] tried, no gain: body's entry lookup as an inline taking obj (99.15), mode byte in a local (99.15), HA_SLOTS.objects
+      (99.15), `table->count > i`, slot local, while form (all 99.15); no table local 88.30, entry through table 89.89,
+      objects pointer walk 91.57
+  [3] KEY: the loop as `static inline void applyActorControls(ActorObjectTable* table)` called with hugeAnimStruct.actorTable
+      (the same table-parameter shape as fn_8001DB74 / fn_8001E0D8) -> 100% in every declaration order and in both the
+      nested-if and continue forms; kept the continue form with the siblings' declaration order.
+  readability pass: done. *HA(0x307A) is compared with 0 / 3 / 5 elsewhere: enum-shaped (a model-system mode), no enum exists.
+
+### fn_8001DB74 (99.30, unchanged)
+  tried, no gain: inline param u16 / int (98.47 each, retested after [O1]'s later fixes), u16 param with shift/keep assigned after
+      the camera (98.47), u32 param (99.30), `(s32)mode` at the call (99.30), the loop body expanded in the caller (98.68);
+      sweep: nothing (int mode 91.59, cast 94.21).
+  remaining: the target's shift multiply uses the loop-condition truncation of mode while the calls use a fresh one. That
+      reads as the caller's u16 mode feeding `mode * 3` directly while the calls get the inline's converted parameter, but
+      every way of passing shift in from the caller has scored 99.30 or lower.
+
+### fn_80019C00 (99.55 -> 99.86, size now exact)
+  [1] slot-init loop in fn_8001A3FC's form (separate slot variable 98.00; i as slot 97.39; i as slot + k for the nine-loop 97.39);
+      slot-init loop as an inline taking the count (99.50, no change)
+  [2] KEY: the nine-flag clear plus the 0x2D89..0x2D8C markers as `static inline void clearBankFlags(void)` (own s32 i) -> 99.82
+      variants (only the nine-loop in the inline: same). fn_8001A3FC ends with the same code and now calls it too (98.73,
+      unchanged). The now-unused `i` local in fn_80019C00 was dropped (no change).
+  remaining: maxListedFileSize's scan pointer and dead counter are swapped (r7 / r8), the same swap fn_8001A3FC has inside
+      that inline. Lead: anything that fixes the swap there should fix both.
+
+next: fn_80011A60 (99.00), fn_800177B4 (99.00), fn_8001A3FC (98.73) or fn_8001F8A4 (98.70).

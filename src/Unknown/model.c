@@ -3443,6 +3443,18 @@ extern void* fn_80023AA4(void);
 extern void fn_80018DEC(int mode);
 
 
+static inline void clearBankFlags(void) {
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        HA_SLOTS.flags[0x2D7F - 0x2D6A + i] = -1;
+    }
+    HA_SLOTS.flags[0x2D89 - 0x2D6A] = -1;
+    HA_SLOTS.flags[0x2D8A - 0x2D6A] = -1;
+    HA_SLOTS.flags[0x2D8B - 0x2D6A] = -1;
+    HA_SLOTS.flags[0x2D8C - 0x2D6A] = -1;
+}
+
 /* Largest (low 28 bits of the +4 word) of the file entries named by
  * lbl_800EEB18; negative ids are unused. */
 static inline u32 maxListedFileSize(void) {
@@ -3506,13 +3518,7 @@ void fn_8001A3FC(int mode) {
         HA_SLOTS.flags[slot] = -1;
         ((s8*)HA_SLOTS.pool[slot])[0x257] = -1;
     }
-    for (i = 0; i < 9; i++) {
-        HA_SLOTS.flags[0x2D7F - 0x2D6A + i] = -1;
-    }
-    HA_SLOTS.flags[0x2D89 - 0x2D6A] = -1;
-    HA_SLOTS.flags[0x2D8A - 0x2D6A] = -1;
-    HA_SLOTS.flags[0x2D8B - 0x2D6A] = -1;
-    HA_SLOTS.flags[0x2D8C - 0x2D6A] = -1;
+    clearBankFlags();
 }
 
 extern u8 lbl_80366158[];
@@ -5131,7 +5137,6 @@ void fn_80019C00(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* itemState = (u8*)item + 0x14;
     DrawingSceneStruct* fresh;
-    s32 i;
     s32 k;
     u32 effect;
     u32 maxSize;
@@ -5169,13 +5174,7 @@ void fn_80019C00(void) {
             HA_SLOTS.flags[k] = -1;
             ((s8*)HA_SLOTS.pool[k])[0x257] = -1;
         }
-        for (i = 0; i < 9; i++) {
-            HA_SLOTS.flags[0x2D7F - 0x2D6A + i] = -1;
-        }
-        *(s8*)HA(0x2D89) = -1;
-        *(s8*)HA(0x2D8A) = -1;
-        *(s8*)HA(0x2D8B) = -1;
-        *(s8*)HA(0x2D8C) = -1;
+        clearBankFlags();
         *HA(0x2D77) = 0;
         *HA(0x2D7B) = 0;
         *HA(0x2D7C) = 0;
@@ -6342,23 +6341,29 @@ void fn_80017D28(u8* obj) {
     fn_80017814(p, slot, 0, fn_8001FDD4);
 }
 
-void fn_8001F16C(void) {
-    ActorObjectTable* table;
+static inline void applyActorControls(ActorObjectTable* table) {
+    ActorObjectEntry* entry;
     s32 i;
     u8* obj;
-    ActorObjectEntry* entry;
 
-    if (*HA(0x307A) != 0 && *HA(0x307A) != 3) {
-        table = hugeAnimStruct.actorTable;
-        for (i = 0; i < table->count; i++) {
-            obj = (u8*)hugeAnimStruct.objects[i];
-            if (obj != NULL) {
-                entry = &hugeAnimStruct.actorTable->entries[(s8)obj[0x255]];
-                if (entry->actor != NULL && entry->applyControl != 0) {
-                    fn_800B2D5C(entry->actor);
-                }
-            }
+    for (i = 0; i < table->count; i++) {
+        obj = (u8*)hugeAnimStruct.objects[i];
+        if (obj == NULL) {
+            continue;
         }
+        entry = &hugeAnimStruct.actorTable->entries[(s8)obj[0x255]];
+        if (entry->actor == NULL) {
+            continue;
+        }
+        if (entry->applyControl != 0) {
+            fn_800B2D5C(entry->actor);
+        }
+    }
+}
+
+void fn_8001F16C(void) {
+    if (*HA(0x307A) != 0 && *HA(0x307A) != 3) {
+        applyActorControls(hugeAnimStruct.actorTable);
     }
 }
 
