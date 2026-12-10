@@ -24,7 +24,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80011BE4 | matched | 100.00 |
 | fn_80011CA8 | pending | 66.51 |
 | fn_800126EC | matched | 100.00 |
-| LoadModel | pending | 98.30 |
+| LoadModel | pending | 98.57 |
 | fn_80012B90 | pending | 93.39 |
 | animateModelArmsGlovesBats | pending | 92.08 |
 | fn_80014204 | pending | 95.99 |
@@ -41,7 +41,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80016710 | pending | 93.55 |
 | fn_80016B60 | matched | 100.00 |
 | fn_80016F7C | matched | 100.00 |
-| fn_80017098 | pending | 98.50 |
+| fn_80017098 | exhausted | 98.50 |
 | fn_80017340 | pending | 98.09 |
 | fn_8001758C | pending | 92.06 |
 | fn_800177B4 | matched | 100.00 |
@@ -72,7 +72,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | copyAnimationStructures | matched | 100.00 |
 | fn_8001B308 | matched | 100.00 |
 | fn_8001B35C | matched | 100.00 |
-| fn_8001B4D8 | pending | 98.12 |
+| fn_8001B4D8 | pending | 99.42 |
 | fn_8001B5EC | pending | 98.80 |
 | getAnimationCollisionOffset | matched | 100.00 |
 | getAnimRelatedCoordinates | matched | 100.00 |
@@ -1458,4 +1458,30 @@ Status table at the top synced to the report first (it still showed the [S2] num
       (98.70), set as s32 (97.69) or u32 (98.70); sweep: nothing (41 variants).
   remaining: first loop i <-> geo (r31 / r28); set loaded into r3 instead of r0; the zero / li order in the entry block.
 
-next: fn_80017098 (98.50), LoadModel (98.30), fn_8001B4D8 (98.12), then fn_80017340 (98.09).
+
+### fn_8001B4D8 (98.12 -> 99.42) and setActorBoneRange
+  [1] KEY: setActorBoneRange takes a `Vec* offset` out-parameter, so fn_8001B4D8 uses it too:
+      `bone = getRootBone(obj); setActorBoneRange(slot, bone, getRootBone(obj), &offset);` (the same call form as
+      fn_8001B5EC, whose two branches now declare their own `Vec offset`) -> fn_8001B4D8 99.42, fn_8001B5EC unchanged at 98.80.
+      A separate four-argument copy used only by fn_8001B4D8 scored the same (99.42), so the one shared helper is kept.
+      With bone2 kept as a local and passed in: 99.20.
+  tried, no gain: both getters passed straight in (98.26), bone in block scope / declared last / after the Vecs, slot first
+      (99.42), no `moved` copy (85.88); helper parameter order (bone first, offset first), the table as an initialised local,
+      a u16 slot parameter (all 99.42 / 98.80).
+  remaining: bone / bone2 / entry-offset numbering (target r29 / r28 / r27, ours r27 / r29 / r28).
+
+### LoadModel (98.30 -> 98.57)
+  [1] KEY: the attach-bone block after the setup as `static inline void linkHandItemNode(ModelObject* cur, u8 flag)`, called with
+      hugeAnimStruct.objects[obj->slot] and lbl_803CBC15 (the LoadModel counterpart of linkHandPartNode; `return` once linked)
+      -> 98.57 (break or return, u8 or s32 flag: same)
+  [2] the layout/geo setup block (pointer fix-ups through actRelated) as an inline taking (block, texPalette): 98.39, or 98.63
+      with its locals declared layout, geo, partSlot, i. Not kept: the +0.06 comes only from declaration order, and
+      attachHandModel carries the same setup in a different form; worth unifying the two first if revisited.
+  remaining: obj / texPalette swap (r29 / r28) and the scheduling of the lbl_803CB7C4 / mulli setup.
+
+### fn_80017098 (98.50, exhausted after the second visit)
+  tried, no gain: 0x2D77 / 0x2D79 through HA_SLOTS.flags (98.50), 0x2D79 through s8 (98.50), the objects compare through
+      (u8*) (98.50), 0x2D79 stored before the flag (95.53); sweep: nothing (20 variants).
+  remaining: the found block's zero and base registers (target zero r6 / base r5; ours r5 / r6) and where `li r4,0` (j = 0) lands.
+
+next: fn_80017340 (98.09), fn_8001E784 (97.94), fn_8001D2D4 (97.79).

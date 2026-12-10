@@ -310,6 +310,50 @@ extern u8 handAttachBoneIDs[8];
 extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
 
 
+static inline void linkHandItemNode(ModelObject* cur, u8 flag) {
+    s32 bone;
+
+    if (cur != NULL) {
+        bone = cur->partBones[handAttachBoneIDs[flag]];
+    } else {
+        bone = NO_BONE;
+    }
+    if (bone != NO_BONE) {
+        s16 n = ((s16*)lbl_800EEAAC)[cur->charId];
+        s32 j = 0;
+
+        do {
+            ModelActor* actor = (ModelActor*)cur->actors[j];
+
+            if (n >= 0 && cur->owner != NULL) {
+                ModelLinkNode* node = (ModelLinkNode*)actor->nodes[bone];
+                ModelPartList* parts;
+
+                if (flag & 1) {
+                    parts = hugeAnimStruct.entries[cur->owner->blocks[1].slot].parts;
+                } else {
+                    parts = hugeAnimStruct.entries[cur->owner->blocks[0].slot].parts;
+                }
+                if (parts != NULL) {
+                    s32 k = parts->count;
+                    ModelLinkNode** p = parts->nodes + k;
+
+                    do {
+                        ModelLinkNode* cand = *--p;
+
+                        k--;
+                        if (cand->link != NULL) {
+                            node->link = cand->link;
+                            break;
+                        }
+                    } while (k != 0);
+                }
+                return;
+            }
+        } while (j-- != 0);
+    }
+}
+
 BOOL LoadModel(void* objPtr) {
     ModelObject* obj = objPtr;
     ModelSlotBlock* block;
@@ -369,51 +413,7 @@ BOOL LoadModel(void* objPtr) {
         block->_04 = block->loaded[lbl_803CB7C4[3]];
         actRelated(block->loaded[lbl_803CB7C4[2]], &block->_04);
 
-        {
-            ModelObject* cur = hugeAnimStruct.objects[obj->slot];
-            u8 flag = lbl_803CBC15;
-            s32 bone;
-
-            if (cur != NULL) {
-                bone = cur->partBones[handAttachBoneIDs[flag]];
-            } else {
-                bone = NO_BONE;
-            }
-            if (bone != NO_BONE) {
-                s16 n = ((s16*)lbl_800EEAAC)[cur->charId];
-                s32 j = 0;
-
-                do {
-                    ModelActor* actor = (ModelActor*)cur->actors[j];
-
-                    if (n >= 0 && cur->owner != NULL) {
-                        ModelLinkNode* node = (ModelLinkNode*)actor->nodes[bone];
-                        ModelPartList* parts;
-
-                        if (flag & 1) {
-                            parts = hugeAnimStruct.entries[cur->owner->blocks[1].slot].parts;
-                        } else {
-                            parts = hugeAnimStruct.entries[cur->owner->blocks[0].slot].parts;
-                        }
-                        if (parts != NULL) {
-                            s32 k = parts->count;
-                            ModelLinkNode** p = parts->nodes + k;
-
-                            do {
-                                ModelLinkNode* cand = *--p;
-
-                                k--;
-                                if (cand->link != NULL) {
-                                    node->link = cand->link;
-                                    break;
-                                }
-                            } while (k != 0);
-                        }
-                        break;
-                    }
-                } while (j-- != 0);
-            }
-        }
+        linkHandItemNode(hugeAnimStruct.objects[obj->slot], lbl_803CBC15);
 
         lbl_803CBC14 = 0;
         lbl_803CBC10 = NULL;
@@ -2710,13 +2710,12 @@ static inline s32 getEndBone(ModelOffsetObject* obj) {
     return 0xFFFF;
 }
 
-static inline void setActorBoneRange(s32 slot, u16 bone, s32 bone2) {
+static inline void setActorBoneRange(s32 slot, u16 bone, s32 bone2, Vec* offset) {
     ActorObjectTable* table;
-    Vec offset;
 
     table = hugeAnimStruct.actorTable;
     maybeTransformVectorByAnimationMatrix(table->entries[(u16)slot].actor,
-                                          *(u16*)((u8*)table->entries[(u16)slot].actor + 0x80), &offset);
+                                          *(u16*)((u8*)table->entries[(u16)slot].actor + 0x80), offset);
     table->entries[(u16)slot].unk64 = bone2;
     table->entries[(u16)slot].unk66 = bone;
 }
@@ -2731,19 +2730,21 @@ void fn_8001B5EC(int index, int mode) {
     }
     slot = obj->slot;
     if (mode == 0) {
+        Vec offset;
+
         bone = getEndBone(obj);
-        setActorBoneRange(slot, bone, getRootBone(obj));
+        setActorBoneRange(slot, bone, getRootBone(obj), &offset);
     } else {
+        Vec offset;
+
         bone = getRootBone(obj);
-        setActorBoneRange(slot, bone, getRootBone(obj));
+        setActorBoneRange(slot, bone, getRootBone(obj), &offset);
     }
 }
 
 void fn_8001B4D8(int index, int apply) {
     ModelOffsetObject* obj = hugeAnimStruct.objects[index];
     u16 bone;
-    s32 bone2;
-    ActorObjectTable* table;
     Vec moved;
     Vec offset;
     s32 slot;
@@ -2754,12 +2755,7 @@ void fn_8001B4D8(int index, int apply) {
     slot = obj->slot;
     if (apply != 0 && obj->offsetApplied == 0) {
         bone = getRootBone(obj);
-        bone2 = getRootBone(obj);
-        table = hugeAnimStruct.actorTable;
-        maybeTransformVectorByAnimationMatrix(table->entries[(u16)slot].actor,
-                                              *(u16*)((u8*)table->entries[(u16)slot].actor + 0x80), &offset);
-        table->entries[(u16)slot].unk64 = bone2;
-        table->entries[(u16)slot].unk66 = bone;
+        setActorBoneRange(slot, bone, getRootBone(obj), &offset);
         moved = offset;
         obj->pos.x = obj->pos.x + moved.x;
         obj->pos.y = obj->pos.y + moved.y;
