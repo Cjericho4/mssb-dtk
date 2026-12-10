@@ -365,16 +365,22 @@ u32 multBottomBits_asFloat(u32 value, u32 scale) {
 u32 byteWiseMultiply(u32 scale, u32 color) {
     int s = (u8)scale;
     f32 f;
+    int r, g, b, a;
     u32 result;
 
     f = (int)(u8)color / 255.0f;
-    result = (int)(s * f);
+    r = s * f;
     f = (int)(u8)(color >> 8) / 255.0f;
-    result |= (int)(s * f) << 8;
-    f = (int)(u8)(color >> 16);
-    f /= 255.0f;
-    result |= (int)(s * f) << 16;
-    result |= (int)(s * ((int)(color >> 24) / 255.0f)) << 24;
+    g = s * f;
+    f = (int)(u8)(color >> 16) / 255.0f;
+    b = s * f;
+    f = s;
+    f *= (int)(color >> 24) / 255.0f;
+    a = f;
+    result = r;
+    result |= g << 8;
+    result |= b << 16;
+    result |= a << 24;
     return result;
 }
 

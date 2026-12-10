@@ -69,7 +69,7 @@ seen: game/game/fielding/fielder, game/game/minigame/kinoko, debug/debug/rep_773
 seen: debug/debug/rep_0138, main/Unknown/File_0x800dfdd4, main/Unknown/File_0x8004c9fc, game/game/stadium/sta_c2
 
 ### Stack temp slots in the wrong order → no lever yet
-In `fn_1_126CC` the int-to-float temps sit at `sideX@0x8, sideZ@0x10, up@0x18, down@0x20, s12@0x28, s13@0x30`, and ours order them differently. The target holds the signed bias address in a GPR, and ours holds the unsigned one. Untried: `s32 v = S8; (f32)v`. The same swap appears in `byteWiseMultiply`.
+In `fn_1_126CC` the int-to-float temps sit at `sideX@0x8, sideZ@0x10, up@0x18, down@0x20, s12@0x28, s13@0x30`, and ours order them differently. The target holds the signed bias address in a GPR, and ours holds the unsigned one. Untried: `s32 v = S8; (f32)v`. For a run of `f = conv / k; y = s * f;` statements, see the compound-assignment entry in registers.md (fixed the slots in `byteWiseMultiply`).
 seen: debug/debug/rep_0610, main/Unknown/File_0x80024974, main/Unknown/File_0x800249d8, game/game/stadium/sta_c2
 
 ### extab and extabindex 0% with a Large Frame target → cause not known
