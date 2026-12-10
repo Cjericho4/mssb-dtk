@@ -1,5 +1,8 @@
 #include "Unknown/File_0x800bd478.h"
 #include "Unknown/File_0x800bdd74.h"
+#include "Unknown/File_0x800bde8c.h"
+#include "C3/geoPalette/DisplayObject.h"
+#include "C3/skinning.h"
 #include "Dolphin/GX/GXEnum.h"
 #include "Dolphin/GX/GXGeometry.h"
 #include "Dolphin/GX/GXPixel.h"
@@ -7,6 +10,34 @@
 
 // 0x800BD548-0x800BD8C4: one translation unit by its two packed jump tables (docs/splits.md,
 // 2026-11-21): storing and replaying the variadic draw arguments of an ActorObjectEntry.
+// fn_800BD478 sits in the gap before it and was placed here by default (docs/splits.md, 2026-12-10).
+
+// For every shadow-flagged bone of the layout, points the matching bone's display object of the
+// entry's actor at the shadow state's buffer (compare ProcessActorBonesForShadows in act.c).
+void fn_800BD478(ActorObjectEntry* entry, ActorLayoutFile* layout) {
+    int j;
+    int i;
+
+    for (i = 0; i < layout->header.totalBones; i++) {
+        if (!(layout->bones[i].pad16 & 0x18)) {
+            continue;
+        }
+        for (j = 0; j < entry->actor->totalBones; j++) {
+            if (layout->bones[i].boneID == entry->actor->boneArray[j]->boneID) {
+                struct DODisplayObj* dispObj;
+
+                if (layout->bones[i].geoFileID == 0xFFFF) {
+                    break;
+                }
+                dispObj = entry->actor->boneArray[j]->dispObj;
+                if (dispObj != NULL) {
+                    updateMemoryLocation(dispObj, ShouldDrawShadows()->unk08);
+                }
+                break;
+            }
+        }
+    }
+}
 
 // Stores the `count` variadic arguments that sknRelated later forwards to ACTRender.
 void fn_800BD548(void* actor, int mode, ...) {
