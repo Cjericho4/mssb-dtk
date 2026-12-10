@@ -1,4 +1,4 @@
-# menus/menus/dictionary  (.text 86.64%, 0/1 functions matched)
+# menus/menus/dictionary  (.text 95.99%, 17/18 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
@@ -24,6 +24,8 @@ worked:
 next: write the six prologue pointer-global stores through addi'd addresses (`stw 0(rX)`), and read the port after them, as the target does.
 
 ## Open questions
+- text_5597C.c (the 17 row-widget callbacks fn_2_5597C ... fn_2_5786C, all 100%) is merged into this file: fn_2_54BB0 installs them and calls fn_2_5597C, and as its own unit its .data (five jump tables, 0x2F8) got MWCC's 8-byte alignment where the target has them at 0x208F4, straight after this function's table. The merged .data is 844 bytes on both sides, so the flip now waits only on fn_2_54BB0. .data scores 0/None meanwhile: our jump tables are compiler-named (@657 ...) and do not pair with the target's jumptable_2_data_* names.
+- rec->state values 0x25/0x26 and the 2/3/5/6 cases in the callbacks look like a shared text-widget state enum; no enum exists yet.
 - Our build saves five callee-saved registers (r27-r31, one `stmw`). The target saves three (r29-r31). This was last measured before the Opus pass. Not checked since.
 - Case 12: target uses `lwzu r6, lbl_2_bss_1A824C@l(r4)`, ours uses `addi` + `lwz`. Not tried.
 - `AtBat_ButtonInput1` is typed in `static/UnknownHomes_Static.h`. A cast to a PadInput array loses the order that the `text_3C03C` lever needs.

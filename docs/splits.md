@@ -2269,6 +2269,17 @@ is at 93.03% drafted, so it stays in its `auto_*` unit. Placing it in
 `-cpp_exceptions on` on that unit. Draft and dead ends:
 `docs/match_grind/rule4_gap_functions.md`.
 
+## menus: `text_5597C.c` merged into `dictionary.c` (2026-12-10)
+
+`dictionary.c` now covers `.text 0x54BB0-0x579B4` and `.data 0x208A0-0x20BEC`.
+The 17 functions of the former `text_5597C.c` are `fn_2_54BB0`'s row-widget
+callbacks: it installs them in its row tables and calls `fn_2_5597C`. Their
+five jump tables start at `.data 0x208F4`, 4 mod 8, straight after
+`fn_2_54BB0`'s `0x54`-byte table. As a separate unit, MWCC aligned that
+`.data` to 8, and menus.rel came out 8 bytes long when it was flipped. In one
+unit the tables follow with no gap (844 bytes on both sides). The merged
+unit stays `NonMatching` until `fn_2_54BB0` (86.64%) matches.
+
 ## The options / settings gap in the menus REL (2026-10-21)
 
 `.text` `0x194BC-0x1A4C8` (13 functions, `auto_00_000194BC_text`) sat between

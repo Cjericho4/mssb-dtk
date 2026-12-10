@@ -978,7 +978,6 @@ config.libs = [
             Object(NonMatching, "menus/text_50898.c"),
             Object(NonMatching, "menus/text_53408.c"),
             Object(NonMatching, "menus/dictionary.c"),
-            Object(NonMatching, "menus/text_5597C.c"),
             Object(NonMatching, "menus/text_579B4.c"),
             Object(NonMatching, "menus/rep_0AB0.c"),
             Object(NonMatching, "menus/text_5E84C.c"),
