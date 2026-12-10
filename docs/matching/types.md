@@ -28,6 +28,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - Unsigned value converted to float or double → add (s32) or (int) for the signed xoris sequence, and drop a cast that adds an unsigned one
 - Two extsb on one byte, or a folded extsb where the target has two → cast at each use, or assign one local
 - Mode or flag parameter, narrow or wide → measure u32, s32, BOOL, or the numeric value the target tests
+- Same code, scheduling of address loads differs after an inlined `!= -1` test on a u32 → compare against 0xFFFFFFFF (the SDK sentinel)
 - Narrow index or id parameter (u8, s8, u16, s16) → keep it int-sized, u32, or enum-typed
 - Second use of an index, or a narrowing cast, changes CSE or the lookup → cast the second use, or drop the narrowing cast
 - Global or field reloaded before each compare, or a load kept after a store → declare it volatile, or drop const from the pointer parameter
@@ -204,3 +205,7 @@ seen: debug REL, game
 ### Named enumerator's value differs from the .s immediate → check the enumerator's numeric value
 A draft used BALL_COLLISION_TYPE_CHOMP_HAZARD (0xB) where the target compared 3, which is BALL_COLLISION_TYPE_STRUCTURE. A named constant does not check its own value, so compare it with the immediate.
 seen: game/game/ball/ball_physics
+
+### Same code, scheduling of address loads differs after an inlined `!= -1` test on a u32 → compare against 0xFFFFFFFF (the SDK sentinel)
+fn_2_E84 inlines stopMenuMusicSlot, which tests a u32 sequence ID. With `!= -1` every instruction matched but the lis/addi address chains were scheduled around the stmw differently (88.75%). Writing the musyx `SND_SEQ_ERROR_ID` (0xFFFFFFFF) gave 100%; the standalone helper scored the same both ways, and stores of -1 made no difference. The two literals have the same value but a different type (int vs unsigned), which moves the expression tree. Try the header's unsigned sentinel before reordering statements.
+seen: menus/menus/rep_01A0
