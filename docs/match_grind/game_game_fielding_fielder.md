@@ -1,4 +1,4 @@
-# game/game/fielding/fielder  (.text 99.77%, 189/225 functions matched)
+# game/game/fielding/fielder  (.text 99.79%, 197/225 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
@@ -7,24 +7,16 @@
 | fielding_setStartingCoordinates | exhausted | 99.87 | r6/r7 swap in holdRunners stride |
 | setDefaultInMemFielder | exhausted | 99.47 | one 0xc0 store one block off |
 | updateFielderDirectionFacing | exhausted | 99.11 | lfsx/address-add order in body-check |
-| minigameFieldingRelated_collisions | exhausted | 99.15 | FPR colour of cx/cz, normal, frac |
-| updateFielderPositionAndVelocityForSpecialActions | exhausted | 99.97 | lockout load reg swap |
-| adjustPlayerPosOutsideFoulLine | pending | 99.70 | CSE'd -x in f5 vs f1 (last block) |
-| fielderMovement_adjustPlaceToStandForBallBouncingOffWall | exhausted | 99.27 | FP register colour, 16 rows |
 | setFielderCatchStrategy_calcFramesToGetToDropSpot | exhausted | 99.30 | scratch FPRs in fielderSqrt expansions |
-| setCatcherCatchStrategy_distToLandingSpot | pending | 99.84 | loop element ptr r4/r5; final cmp order |
 | calcKnockoutCatchStrategy | pending | 99.94 | final cmp: cmpw/branch order |
 | bobbleDirection | pending | 98.83 | getComponentsFromSAng arg setup |
 | updateSomeAutoMovementAssignments | pending | 98.18 | best init chain; block-3 assigned[4] reload |
 | setIntendedLocationAheadOfBallPath | pending | 99.56 | mr r4,r5 and late addi in in-air block |
-| checkIfCutoffIsntAtThrowDestination | exhausted | 99.71 | FPR numbering; twin of PlayerNeeds |
 | aITeam_selectInitialFielders_byLandingSpot | pending | 99.96 | no log entries |
 | selectFieldersForShallowPopUp | pending | 98.96 | GPR numbering from Hit_HorizontalAngle test |
 | knockoutRelated_FlyBall | pending | 99.48 | base reuse after inlined loop; dead guard |
 | knockoutRelated_Grounder_Liner | pending | 99.65 | same as FlyBall |
 | runOffBaseOverride | exhausted | 97.43 | five f32 consts hoisted out of loop |
-| checkIfPlayerNeedsToMoveToCatchBall | exhausted | 99.71 | ball.x load vs fdivs; dz in dead reg |
-| updateFielderMovementIfNoBall | exhausted | 98.82 | blt+b vs bge fallthrough (4 B) |
 | setInitialFielderMovements_generalCase | pending | 99.83 | GPR numbering in sf3/sf5 blocks |
 | chooseSecondaryFielderFromClosestOutfielder | pending | 98.28 | g_Fielders base in r31, 0x20 frame |
 | minigameDashUpdateFieldingVariables | pending | 98.37 | g_FieldingLogic/g_Minigame base rematerialised |
@@ -87,44 +79,6 @@ worked:
 - shared g_Ball.ballState / pickOffLoc tail hoisted above cascade: 89.28
 - runner pointer local for atan2: 99.09; bare fielder->currentVelocity && : 99.11
 
-## minigameFieldingRelated_collisions
-dead ends:
-- BOOL handled flag for collision tail: 86.38 (goto 93.15)
-- structured skipPush goto: 96.95 -> 76.56; outerIdx hoisted: 94.90 -> 89.11
-- in-place dx *= dx: 94.29; decl-order walk (60 iters): 97.77
-worked:
-- star-dash team-match paths continue: 97.70
-- collisionPoint as f32 cx, cz: 97.95; cx = frac*(inner-outer)+outer: 98.36
-- normal divided in place (dx /= dist): 99.15
-- flat *((s8*)&g_Minigame + 0x18f2 + i) read: 96.85
-
-## updateFielderPositionAndVelocityForSpecialActions
-dead ends:
-- operand order, int lockout, s16 frames, !(<=) forms: no change
-- (u32)(a-b)>>31: 99.16; g_Fielders[idx].lockoutDuration: 97.90
-worked:
-- &fielder->currentVelocity replaced by local VecXYZ scratch: 85.26 -> 92.87 (older baseline)
-- (f32)specialActionCountdown computed inline twice: 95.25 -> 99.97
-next: audit other call-site arguments against the target setup.
-
-## adjustPlayerPosOutsideFoulLine
-dead ends:
-- structured form of skipAdjust goto: 95.30 -> 93.01
-- drop const on lbl_3_rodata_B20: no change; split initializers: 94.16
-- x/2.0f forms: 99.34; the 81 combos best at 99.70 (kept)
-worked:
-- int ret status local (li r3 at entry and exits): 74.71 -> 92.95
-- named f32 temp for half product (defuses fmadds): 66.58 -> 74.34
-- (-x - d) / 2.0f with * 0.5f in the other halves: 99.70
-next: volatile-FPR family residual (no untried lead logged).
-
-## fielderMovement_adjustPlaceToStandForBallBouncingOffWall
-dead ends:
-- named f32 locals for pos.x, dist, pos.z in target load order: 98.78 -> 91.78
-- z delta declared first: inert
-- (x,z) helper params: worse; static inline with out pointers: 99.27 (kept)
-next: FPR request-order idea other than named locals or decl order.
-
 ## setFielderCatchStrategy_calcFramesToGetToDropSpot
 dead ends:
 - threshold recomputed per iteration: 80.56; bestHeight from pos.y: 81.78
@@ -134,16 +88,6 @@ worked:
 - frame step decode fix (step switch was dead); closeEnough as one ||: 82.74 -> 89.98
 - re-read lx/lz and fielder->pos at each use: 80.16 vs cached (older)
 next: dump scratch FPRs inside each fielderSqrt expansion; f30/f31 spill (0x60 vs 0x50 frame).
-
-## setCatcherCatchStrategy_distToLandingSpot
-dead ends:
-- || fusion defused at one, two or three sites: 83.60, 83.30, 82.83 (reverted)
-- landing block as inline helper: 93.84; hand body reusing dx/dz: 92.44
-worked:
-- REAL BUG: framesToGetToBallLandingSpot = frame; fRunningTimeToDestinationPlus7 call: 89.16 -> 91.33
-- landingFrame local indexes lx/lz (copied from calcKnockoutCatchStrategy): 95.01 -> 99.84
-- De Morgan flip removes cror; ddx/ddz split: 84.08 -> 87.16 (older)
-next: target saves r27-r31 (stmw r27); ours r28-r31.
 
 ## calcKnockoutCatchStrategy
 dead ends:
@@ -177,16 +121,6 @@ worked:
 - prototype void(int fielderIndex, f32*, f32*)
 - named squares at first two fielderSqrt sites; speed load after sqrt: 84.91 -> 91.65
 - pos.x and pos.z in f32 locals before && compare: 95.62
-
-## checkIfCutoffIsntAtThrowDestination
-dead ends:
-- sqx + sqz order: 97.82; 16 operand orders of vel*t + pos: 97.75 to 97.82
-- decl-order permutations: 97.65 to 97.82; predX as VecXZ local: 97.73
-- static inline distance or prediction helpers: 97.73 to 97.82
-- no sq locals, dist = sqrt(sum): 96.75
-worked:
-- twin fix shared with PlayerNeeds (predX `p = pos; p += vel*t`, predZ `vel*t + pos`, dx before dz): 99.71
-next: only a new idea about MWCC FPR colouring; fixing it here should fix the twin too.
 
 ## aITeam_selectInitialFielders_byLandingSpot
 no log entries.
@@ -222,25 +156,6 @@ worked:
 - `if (fielderIndex != 0 || !(dist < 18) || !(vel < 0.15))` found test; margin 5 on i==1 / i==3 arms: 97.40
 - three `result = 0; goto end;` sites into one shared return 0; !(a < b) forms: 87.29 -> 96.38 (older)
 next: a source form that stops MWCC hoisting lbl_3_rodata_B60/B68/C10/C14/B64 out of the loop.
-
-## checkIfPlayerNeedsToMoveToCatchBall
-dead ends:
-- sqx/sqz order, operand order, top-of-function decl order: no-op
-- sqx/sqz removed to refuse FMA: 96.89 to 97.26; SQ() macro: 97.80
-worked:
-- `if (animationRelatedInd != 0) return;` (bne to epilogue): 98.01
-- predX `p = pos; p += vel*t;` with predZ `vel*t + pos`: 99.59; dx before dz decl: 99.66; twin fix: 99.71
-next: none; residual is ball.x load before the fdivs and dz in a dead register.
-
-## updateFielderMovementIfNoBall
-dead ends:
-- else-if vs nested; binding getDifferenceInAngle result: byte-identical
-- flipped operand order: 98.71; swapped arms with inverted guard: 90.22
-- one OR condition: 95.0; ternary select: 90.22; duplicated set tail: 95.59
-- whole runAngle test as one !(...): 88.12
-worked:
-- full draft: static s16 currentStickDirection before continuousAngleHistory: 1.08 -> 98.82 (368 vs 372 B)
-next: none at source level; target blt to store block plus b to epilogue.
 
 ## setInitialFielderMovements_generalCase
 dead ends:
@@ -351,5 +266,4 @@ next: two raw (s8*) casts into g_Minigame at +0x18CC and +0x18F2 can be named mi
 
 ## Open questions
 - divingCatch: the fail goto (13 gotos) has not been measured against a structured form.
-- setCatcherCatchStrategy_distToLandingSpot: the landingDist sqrt site. Session 35 says it matches; session 36 shows fmadds/fmuls. Unresolved which is current.
 - divingCatch: the log gives 83.16 (session 48); report.json reads 98.85 and is used above.

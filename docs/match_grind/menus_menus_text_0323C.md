@@ -1,4 +1,4 @@
-# menus/menus/text_0323C  (.text 92.40%, 26/67 functions matched)
+# menus/menus/text_0323C  (.text 92.40%, 27/67 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left (one line) |
@@ -41,7 +41,6 @@ readability pass pending: not recorded per function; check each 100% function be
 | characterSelectAPress | pending | 98.73 | register naming |
 | fn_2_A040 | pending | 99.03 | r7 and row pointer swap |
 | fn_2_52CC | pending | 99.20 | lis order |
-| fn_2_87A8 | exhausted | 99.31 | preheader register |
 | fn_2_EAE0 | pending | 99.88 | lbz/extsb order |
 | fn_2_AEE8 | pending | 99.96 | col in r29 (target r26) |
 
@@ -229,10 +228,6 @@ next: r7 and row pointer swap.
 worked: forwarded store index CSS_CURSOR(gameSetUpStep[0x59]) = 10.
 dead ends: u8 local for the taken flag (lower).
 next: lis order.
-
-## fn_2_87A8 (exhausted)
-worked: lhz input widened to u32.
-dead ends: player temps; pointer getter (no change).
 
 ## Open questions
 - Symbol splits (config, not done): starMissionCompletionTracker, lbl_8010902C, and an unnamed object at Static_Stats_Tables+0x51F8.

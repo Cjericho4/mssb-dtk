@@ -1,9 +1,8 @@
-# menus/menus/text_42BE8  (.text 97.88%, 5/17 functions matched)
+# menus/menus/text_42BE8  (.text 97.90%, 6/17 functions matched)
 readability pass pending: fn_2_44414, fn_2_44368, fn_2_44238, fn_2_44184
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | fn_2_44504 | exhausted | 99.01 | addressing of recruitmentStatus in the recruited loop (target add+lbz 0x31, ours addi+lbzx), plus register numbering |
-| fn_2_442E8 | exhausted | 98.28 | no residual recorded in the log |
 | fn_2_44014 | exhausted | 96.36 | loop induction numbering (target cs=r3, i*0x34=r4, i=r5; ours shifted) |
 | fn_2_43E8C | exhausted | 97.02 | same induction numbering |
 | fn_2_439D0 | exhausted | 98.99 | same induction numbering |
@@ -40,6 +39,7 @@ worked:
 dead ends:
 - req and rule declaration swap: no effect
 - walking the cs pointer: helps fn_2_43E8C only, hurts the others
+- fn_2_42EB0 and fn_2_43E8C: `u8 *row` at function scope declared first, `cs = &characterStaticIndexes[i]` inside the loop, no `pair` local, rule and req in the other order, (s8) on shownOnPauseMenu: 94.93 / 95.31, below the current forms. An unsized `characterStaticIndexes[]` extern: no change. The target initialises i, the i * 0x34 offset and the cs pointer in that order; ours initialises cs first
 - bool helpers (fn_2_44238, 44368, 442E8): u8 return with an (s32) caller cast helps the callers but hurts the standalone helpers (s8 return worse). `return (cond) ? TRUE : FALSE;` keeps all three at 100 standalone and keeps the callers' materialised bool.
 
 ## Open questions

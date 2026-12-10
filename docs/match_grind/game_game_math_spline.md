@@ -15,6 +15,8 @@ dead ends:
 - `int n = count` copy, while-loop copy, combined array declarations, or VecXZ tmp declared first: no change.
 - Explicit spline_evaluate calls for both pairs into f32 locals: no change.
 - Separate `xy` temp, declared before or after `tmp`, or explicit f32 x and y from two spline_evaluate calls: ties at 99.76.
+- Arrays and tmp declared before `i`: no change.
+- `time` moved to the last parameter of spline2D_evaluate and spline_evaluate (definitions, header and all seven callers in this file): no function in the unit changes.
 worked:
 - Reuse tmp for the x and y pair (spline2D_evaluate into &tmp, out->x = tmp.x, out->y = tmp.z), with the second evaluate and tmp.z for z: 99.76.
 
