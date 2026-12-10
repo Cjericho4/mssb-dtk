@@ -1849,6 +1849,10 @@ is one auto object. A claim inside it leaves an auto remainder that must
 follow `synth.c`. That remainder must also precede `File_0x800a6304.c`'s
 common `.bss` at `0x803C6780`, and `File_0x800a6304.c` is earlier in `.text`.
 `synth.c` stays `NonMatching` until the high `.bss` is split per TU.
+`Musyx/hw_aramdma.c` is in the same state: 12/12 functions and `.sbss` at
+100%, and its `.bss` (`aramQueueLo`, `aramQueueHi`, `aramStreamBuffers`,
+`0x80326430-0x80326D40`) has no range. Those objects are `static`, so a flip
+links but fails all four sha1 checks (two copies, `.sbss` shifted).
 
 ### Data for existing game units
 

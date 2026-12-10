@@ -85,4 +85,5 @@ seen: menus/text_8ED4C
 
 ### `link fails with multiply-defined globals from auto_NN_..._bss.o → the unit's .bss is missing from its split`
 synth.c defines 13 `.bss` globals (synthInfo, inpAuxA and others, 0x8030E388-0x8030F970), but its splits.txt entry has only .text, .sbss and .sdata2. dtk puts those globals in an auto bss object, so the flipped unit defines them a second time. objdiff still showed 100% because it does not score the missing section. The split needs a `.bss` range before the flip. That is a splits.txt change, so get approval first. A `.bss` range at or above `0x802E9F80` makes dtk's link order cyclic: hw_dolphin and synth were both tested and reverted (docs/splits.md, 2026-12-10). Such a unit stays NonMatching until the high `.bss` is split per TU.
-seen: main/Musyx/synth
+If the unit declares those objects `static`, there is no link error: the auto object and the unit each keep a copy, later `.sbss` shifts, and all four sha1 checks fail. `nm main.elf` shows the names twice (`B` and `b`). Unreferenced functions in the object are dead-stripped, so extra functions alone do not break the link.
+seen: main/Musyx/synth, main/Musyx/hw_aramdma
