@@ -844,5 +844,14 @@
   "from": 99.036,
   "to": 99.428,
   "desc": "move `s32 remainingFlags;` first"
+ },
+ {
+  "rule": "loop",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/team_management_screens",
+  "function": "fn_8005CCE4",
+  "from": 91.997,
+  "to": 92.233,
+  "desc": "L31: for (player = 0; player < 9; ...) -> do/while"
  }
 ]

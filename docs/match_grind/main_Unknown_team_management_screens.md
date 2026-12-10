@@ -258,3 +258,24 @@ fn_8005F068 (98.19)
   [2] sweep: nothing (do/while 96.91).
 Shared lead: battingOrderProcessInputs and fn_8005F068 both differ only in base-register choice for
 g_TeamManagement.<byte array>[port] (target: one `g + port` base for several fields; ours: per-element address).
+
+starMissionRelated1 (90.35)
+  diff: the target loads starMenuCharID twice: once for the trackerIdx lookup, then again after the
+  playerIndexNoVariants store for requirementRow and the class lookup (/9, %9). Ours loads it once and reuses it,
+  which reorders the whole prologue.
+  [1] the trackerIdx line read straight from the global, requirementRow from the global, or both: 90.20; the lookup
+      as a `static inline` helper (no argument, or the CHAR_ID argument): 90.20. All still share one load.
+  Lead: something in the original makes the s16 store look like it may alias the starMenuCharID load (store
+  through a pointer, or a differently typed view of the field).
+fn_8005CCE4 (92.10; ours 8 bytes short)
+  diff: one large block in the batting-order branch is laid out differently (target ~180 instructions where ours has
+  ~10 at the same place, then the rest shifted), plus register numbering throughout.
+  [1] sweep: the first `for (player...)` loop as do/while -> +0.23 (not kept: one loop of several respelled as
+      do/while for a fixed 9-count is not a believable original form on its own; the tool still wrote it to
+      sweep_wins.json, and that entry should not be applied); nothing else.
+battingOrderProcessInputs / fn_8005F068: shared `g + port` base lead, one try
+  In fn_8005F068 the target keeps g + port in r27 for the cursorPos / charSelectedToBeSwappedCharID reads
+  (-12474 / -12482 off one base, and again at the two later swap-ID tests); ours keeps a pointer to the swap-ID
+  element instead. The later tests cannot use the swapSelection local (it is only assigned when the ID is not
+  CHAR_ID_NONE), and reading the ID once into a local gave no change ([1] above). No natural spelling found that
+  makes the compiler keep the base; left pending.
