@@ -473,7 +473,7 @@ void fn_2_5268C(void) {
 }
 
 void fn_2_52648(u32 priority) {
-    insertGraphicDrawingFunction(fn_2_52690, priority);
+    insertSceneTask(fn_2_52690, priority);
     Static_Stats_Tables[0x472B] = g_d_GameSettings[6];
 }
 
@@ -558,8 +558,8 @@ void fn_2_52198(void) {
     s32 screen;
 
     if (*(u16 *)(menuControlVariables + 6) == 5 || *(u16 *)(menuControlVariables + 6) == 0x10) {
-        insertGraphicDrawingFunction(fn_80053FE8, 0);
-        insertGraphicDrawingFunction(fn_2_82DE8, 0x3000);
+        insertSceneTask(fn_80053FE8, 0);
+        insertSceneTask(fn_2_82DE8, 0x3000);
     }
     if (Static_Stats_Tables[0x4756] == 0) {
         screen = 0xB;
@@ -570,14 +570,14 @@ void fn_2_52198(void) {
     menuNumber[0] = screen;
     menuNumber[9] = menuNumber[8];
     menuNumber[8] = *(u16 *)(lbl_800FEF70 + screen * 16 + 8);
-    insertGraphicDrawingFunction(fn_2_8ABFC, 0x3000);
+    insertSceneTask(fn_2_8ABFC, 0x3000);
 }
 
 void fn_2_520A4(void) {
     switch (B33_U16(2)) {
     case 0:
         fn_2_51890();
-        insertGraphicDrawingFunction(fn_2_89F70, 0x3000);
+        insertSceneTask(fn_2_89F70, 0x3000);
         B33(0x22) = 0x51;
         B33_U16(2) = 1;
         break;
@@ -758,7 +758,7 @@ void fn_2_51A1C(void) {
 }
 
 void fn_2_519F0(void) {
-    insertGraphicDrawingFunction(fn_2_89F70, 0x3000);
+    insertSceneTask(fn_2_89F70, 0x3000);
 }
 
 void fn_2_51890(void) {
@@ -1095,7 +1095,7 @@ void fn_2_50CC0(s16 arg0) {
     *(s16 *)(STATE_BLOCK + 0x6FCA) = 0;
     *(s16 *)(STATE_BLOCK + 0x729E) = 0;
     *(s16 *)(STATE_BLOCK + 0x729C) = 0;
-    node = insertGraphicDrawingFunction(fn_2_509A4, 4);
+    node = insertSceneTask(fn_2_509A4, 4);
     *(u8 *)((u8 *)node + 0x28) = 0;
 }
 

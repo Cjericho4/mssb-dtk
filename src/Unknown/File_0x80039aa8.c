@@ -60,8 +60,8 @@ typedef struct CaptureNode {
 extern int rand(void);
 extern OSThread* GXGetCurrentGXThread(void);
 extern void fn_800B24D4(int a);
-extern void fn_800A7D4C(s32 phase, DrawCallbackNode* node);
-extern u8 drawStadiumRelated;
+extern void addDrawCallback(s32 phase, DrawCallbackNode* node);
+extern u8 drawBufferIndex;
 
 u8 UITexture[0x96000] __attribute__((aligned(32)));
 extern UIBlurState lbl_803C5090;
@@ -235,7 +235,7 @@ void fn_80039FF8(DrawCallbackNode* node) {
     }
 }
 
-void fn_8003A090(void) {
+void captureBlurFrame(void) {
     OSThread* thread = OSGetCurrentThread();
 
     if (GXGetCurrentGXThread() == thread && (lbl_803C5090.flags & (UI_BLUR_CAPTURE_ONCE | UI_BLUR_CAPTURE_EVERY_FRAME))) {
@@ -264,15 +264,15 @@ void fn_8003A1D0(void) {
         lbl_800F7A40.height = 0x1C0;
     }
     if ((lbl_803C5090.flags & (UI_BLUR_CAPTURE_ONCE | UI_BLUR_CAPTURE_EVERY_FRAME)) == UI_BLUR_CAPTURE_ONCE) {
-        lbl_800F7A60.nodes[drawStadiumRelated].state = lbl_803C5090;
-        fn_800A7D4C(8, &lbl_800F7A60.nodes[drawStadiumRelated].node);
+        lbl_800F7A60.nodes[drawBufferIndex].state = lbl_803C5090;
+        addDrawCallback(8, &lbl_800F7A60.nodes[drawBufferIndex].node);
     }
     fn_80039AC0();
     removeCurrentDrawingItem();
 }
 
 void fn_8003A2C0(void) {
-    insertGraphicDrawingFunction(fn_8003A1D0, 0x6001);
+    insertSceneTask(fn_8003A1D0, 0x6001);
 }
 
 void fn_8003A2EC(void) {

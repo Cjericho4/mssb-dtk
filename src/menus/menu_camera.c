@@ -39,8 +39,8 @@ typedef struct CamPreset {
 extern CamPreset menuCameraPresets[];
 extern const f32 lbl_2_rodata_1140;
 
-extern PadInput AtBat_ButtonInput1[4];
-#define PAD_INPUTS AtBat_ButtonInput1
+extern PadInput g_PadInput[4];
+#define PAD_INPUTS g_PadInput
 
 #define CAM (lbl_2_bss_1A824C + 0x190000)
 #define CAM_F(off) (*(f32 *)&CAM[off])

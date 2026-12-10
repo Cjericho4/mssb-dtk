@@ -414,7 +414,7 @@ BOOL loadStadiumObjects(int stadiumId) {
         default:
             return -1;
         }
-        insertGraphicDrawingFunction(calledWhileMatchIsLoading, 0);
+        insertSceneTask(calledWhileMatchIsLoading, 0);
         stadiumObjectCollision.objectsLoaded = TRUE;
         return TRUE;
     }

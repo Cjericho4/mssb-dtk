@@ -734,8 +734,8 @@ void minigames_init(void) {
     int i;
 
     g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_MINI_GAME_MENU;
-    insertGraphicDrawingFunction(possiblyTransitionBlackScreen, 2);
-    insertGraphicDrawingFunction(drawStadium, 4);
+    insertSceneTask(possiblyTransitionBlackScreen, 2);
+    insertSceneTask(drawStadium, 4);
     g_Scores.inningLimit = 5;
     g_Scores.maxNumberOfExtraInnings = 5;
     g_Minigame.nextGameStatus = GAME_STATUS_MINIGAME_SELECT;
@@ -881,7 +881,7 @@ static inline void minigameStadiumSetup(void) {
         || g_d_GameSettings.StadiumID == STADIUM_ID_BOWSERS_CASTLE || g_d_GameSettings.StadiumID == STADIUM_ID_YOHSI_PARK) {
         g_d_GameSettings.miniGameStadiumIndicator = TRUE;
     }
-    insertGraphicDrawingFunction(manageStadiumLoading, 0);
+    insertSceneTask(manageStadiumLoading, 0);
 }
 
 void minigames_startStadiumLoad(void) {
@@ -940,7 +940,7 @@ void toyFieldStadiumLoad(void) {
         break;
     default:
         fn_800189E4();
-        insertGraphicDrawingFunction(startMenuMusic, 1);
+        insertSceneTask(startMenuMusic, 1);
         g_Minigame.menuMusicStartedInd = 1;
         SetGameStatus(g_Minigame.nextGameStatus);
         break;
@@ -1111,7 +1111,7 @@ void toyFieldCharSelectSwitcher(void) {
         g_Minigame._19E2 = 0;
         g_Minigame.extraOpponentCursor = 0;
         if (g_Minigame.menuMusicStartedInd == 0) {
-            insertGraphicDrawingFunction(startMenuMusic, 1);
+            insertSceneTask(startMenuMusic, 1);
         }
         changeScene(1, 6);
         g_GameLogic._125++;
@@ -2561,7 +2561,7 @@ void minigameEndSwitcher(void) {
         if (g_GameLogic.framesInGameStatus_copy == 1) {
             fn_8004CC4C(9, 0, (&g_d_GameSettings._13)[g_Minigame.GameMode_MiniGame] - 1, 0,
                         (&g_d_GameSettings._13)[g_Minigame.GameMode_MiniGame] + 0x8C);
-            insertGraphicDrawingFunction(fn_8004D0F0, 2);
+            insertSceneTask(fn_8004D0F0, 2);
             g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
             callSfx(0x301);
         } else if (g_GameLogic.framesInGameStatus_copy > 150) {
@@ -2581,7 +2581,7 @@ void minigameEndSwitcher(void) {
     case TRANSITION_CALCULATION_TYPE_6:
         if (g_GameLogic.framesInGameStatus_copy == 1) {
             fn_8004CC4C(9, 0, 4, 0, 0x91);
-            insertGraphicDrawingFunction(fn_8004D0F0, 2);
+            insertSceneTask(fn_8004D0F0, 2);
             g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
         } else if (g_GameLogic.framesInGameStatus_copy > 150) {
             if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_START)) {
@@ -3541,7 +3541,7 @@ void minigames_0x28(void) {
         g_GameLogic._125++;
         g_Minigame.helpPage = 0;
         if (g_Minigame.menuMusicStartedInd == 0) {
-            insertGraphicDrawingFunction(startMenuMusic, 1);
+            insertSceneTask(startMenuMusic, 1);
         }
         break;
     case TRANSITION_CALCULATION_TYPE_1:

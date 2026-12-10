@@ -311,7 +311,7 @@ void fn_2_195DC(void) {
     case OPTIONS_ITEM_MUSIC:
         if (OPTIONS.music != 0 && audioFileDescriptors.enableMusic == 0) {
             initializeUnknown();
-            insertGraphicDrawingFunction(startMenuMusic, 0x1000);
+            insertSceneTask(startMenuMusic, 0x1000);
         } else if (OPTIONS.music == 0 && audioFileDescriptors.enableMusic != 0) {
             fn_80062A74();
         }
@@ -329,7 +329,7 @@ void fn_2_195DC(void) {
                 audioFileDescriptors.soundMode = 2;
             }
             fn_80021228(audioFileDescriptors.soundMode);
-            insertGraphicDrawingFunction(startMenuMusic, 0x1000);
+            insertSceneTask(startMenuMusic, 0x1000);
             audioFileDescriptors.soundMode = OPTIONS.soundMode;
         }
         break;

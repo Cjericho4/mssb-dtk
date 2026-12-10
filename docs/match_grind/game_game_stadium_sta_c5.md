@@ -1,135 +1,195 @@
-# sta_c5.c (DK Jungle) — match grind checkpoint
+# game/game/stadium/sta_c5  (.text 97.67%, 47/73 functions matched)
 
-Unit: `game/game/stadium/sta_c5`
-Module: game (REL)
-File name: the unit emits "sta_c5.c" as its OSPanic __FILE__ string, so upstream renamed it
-from stadium_dk_jungle.c in 8badc5e (2026-09-21). The stadium is still DK Jungle.
-Baseline at session start (2026-09-23): all 73 functions implemented upstream, 38/73 at 100%,
-unit fuzzy 93.70%.
+| function | status | pct | what is left (one line) |
+|---|---|---|---|
+| loadDKJungle | pending | 91.25 | register numbering; target reaches .bss/.data through one base |
+| updateDKJungleControl | pending | 99.34 | register numbering in the size expression and inlined F6A94 loop |
+| fn_3_F6A94 | pending | 95.65 | rodata names; register numbering (r7 vs r8) |
+| updateDKJungleObjBoundingBoxes | pending | 97.56 | corner reads: target uses lfs 0x10 + addi, ours lfsu |
+| processJungleObjectCollisions | pending | 96.54 | 12 bytes short; view pinned in r3 in the target |
+| dkJungleBarrelCannonUpdate | pending | 97.83 | inlined F5C30 copies set up hugeAnimStruct too early |
+| handleBarrelFiring | pending | 98.54 | ours keeps a second base register for bss |
+| dkJungleBarrelCannonCutsceneUpdate | pending | 98.89 | barrelLauncherDataStruct should come off the tune base |
+| dkBarrelLaunch | pending | 98.69 | control-point setup: target keeps a second base (addi 0x380) |
+| dkBarrelAdvanceMotion | pending | 97.00 | bezier sum: target unrolls seven terms off pointer bases |
+| fn_3_F2FFC | pending | 99.79 | sweep found nothing; hand work |
+| fn_3_F2724 | pending | 99.85 | sweep found nothing; hand work |
+| dkBarrel_collisionWithFielder | pending | 99.78 | fielder pointer lifetime across the sound call |
+| dkBarrelSpawnGroundDust | pending | 98.94 | wheel-offset pointer temps (addi 0x22c) |
+| handleDKJungleBarrel | pending | 99.22 | GPR numbering (stadiumID r27 vs r28) |
+| fn_3_F1750 | pending | 97.52 | sweep found nothing; hand work |
+| dkKlaptrapRoamUpdate | pending | 95.88 | 12 bytes short; pasted copy of jungleStadiumObjectRelated still inside |
+| dkKlaptrapChaseUpdate | pending | 97.40 | prologue tune-base hoist for inlined fn_3_EF21C |
+| fn_3_EFB54 | pending | 97.79 | 12 bytes long; carrier search loop not diagnosed |
+| isPosOutsideKlaptrapZone | pending | 99.55 | sweep found nothing; hand work |
+| klaptrapHitAnimation | pending | 98.38 | not diagnosed |
+| fn_3_EECF4 | pending | 95.41 | target hoists li r3,1 above the stores |
+| fn_3_EE96C | pending | 92.86 | fcmpu operand order |
+| fn_3_EE67C | pending | 96.78 | switch tree: target tests case 3 first |
+| fn_3_EE388 | pending | 97.80 | 12 bytes short; reroll block register allocation |
+| fn_3_EDFAC | pending | 97.56 | sweep found nothing; hand work |
 
-## Status
+## loadDKJungle
+dead ends:
+- Routing lbl_3_bss_B154 slots through DKJungleBss in the loader: 86.74 (extra spill), reverted.
+- Chained `_34` alloc: -0.02, not applied.
+worked:
+- Moved .data 0x1B820-0x1BA88 into the unit (DKJungleBarrelLauncherTable, KlaptrapTable, DrawHooks types): 83.70 -> 87.41.
+next: `u8* base` only for the placement tables; read barrelAnim back from B218 to stop CSE.
 
-From report.json, updated after every function (2026-09-22 session).
+## updateDKJungleControl
+dead ends:
+- Flat natural-order size expression: 98.58 (the factored form gives 99.34).
+next: none untried.
 
-| function                           | status    | pct |
-|------------------------------------|-----------|-----|
-| loadDKJungle                       | pending   | 83.6976% |
-| fn_3_F6FCC                         | matched   | 100.0% |
-| updateDKJungleControl              | pending   | 98.379% |
-| fn_3_F6A94                         | pending   | 95.6522% |
-| maybeBarrelCTRLRel                 | matched   | 100.0% |
-| updateDKJungleObjBoundingBoxes     | pending   | 95.8974% |
-| fn_3_F65C8                         | matched   | 100.0% |
-| fn_3_F6504                         | matched   | 100.0% |
-| processJungleObjectCollisions      | pending   | 96.1736% |
-| fn_3_F5F4C                         | matched   | 100.0% |
-| fn_3_F5F28                         | matched   | 100.0% |
-| fn_3_F5EFC                         | matched   | 100.0% |
-| fn_3_F5E78                         | matched   | 100.0% |
-| fn_3_F5C30                         | matched   | 100.0% |
-| dkJungleBarrelCannonUpdate         | pending   | 97.829% |
-| handleBarrelFiring                 | pending   | 97.9115% |
-| fn_3_F4DAC                         | matched   | 100.0% |
-| fn_3_F4D00                         | matched   | 100.0% |
-| fn_3_F4C4C                         | pending   | 98.8889% |
-| fn_3_F4BA0                         | matched   | 100.0% |
-| dkJungleBarrelCannonCutsceneUpdate | pending   | 86.55% |
-| fn_3_F469C                         | matched   | 100.0% |
-| fn_3_F466C                         | matched   | 100.0% |
-| fn_3_F42A0                         | matched   | 100.0% |
-| fn_3_F3EFC                         | matched   | 100.0% |
-| dkBarrelSmokeUpdate                | matched   | 100.0% |
-| fn_3_F3BB0                         | matched   | 100.0% |
-| fn_3_F3AE0                         | matched   | 100.0% |
-| fn_3_F3A5C                         | matched   | 100.0% |
-| fn_3_F3A04                         | matched   | 100.0% |
-| initBinomialTable                  | matched   | 100.0% |
-| binomialCoefficient                | matched   | 100.0% |
-| dkBarrelLaunch                     | pending   | 77.0293% |
-| fn_3_F2FFC                         | pending   | 99.4297% |
-| dkBarrelAdvanceMotion              | pending   | 82.9931% |
-| fn_3_F2724                         | pending   | 99.3985% |
-| dkBarrel_collisionWithFielder      | pending   | 99.2896% |
-| fn_3_F22FC                         | pending   | 97.4699% |
-| dkBarrelSpawnGroundDust            | pending   | 98.8117% |
-| handleDKJungleBarrel               | pending   | 98.1614% |
-| fn_3_F18A4                         | matched   | 100.0% |
-| fn_3_F1750                         | pending   | 97.4% |
-| fn_3_F1674                         | matched   | 100.0% |
-| maybeGharialCTRLRel                | matched   | 100.0% |
-| klaptrapCTRLSetup                  | matched   | 100.0% |
-| fn_3_F13F8                         | matched   | 100.0% |
-| klaptrapControl                    | pending   | 99.1697% |
-| dkKlaptrapRoamUpdate               | pending   | 91.2343% |
-| dkKlaptrapChaseUpdate              | pending   | 96.4326% |
-| fn_3_F0184                         | matched   | 100.0% |
-| fn_3_EFB54                         | pending   | 97.6768% |
-| dkKlaptrapLaunchedUpdate           | matched   | 100.0% |
-| fn_3_EF890                         | matched   | 100.0% |
-| fn_3_EF800                         | matched   | 100.0% |
-| fn_3_EF7B4                         | matched   | 100.0% |
-| isPosOutsideKlaptrapZone           | pending   | 99.3267% |
-| jungleStadiumObjectRelated         | pending   | 97.4118% |
-| fn_3_EF3D4                         | matched   | 100.0% |
-| fn_3_EF21C                         | matched   | 100.0% |
-| fn_3_EF218                         | matched   | 100.0% |
-| klaptrapHitAnimation               | pending   | 97.8828% |
-| fn_3_EEFD0                         | matched   | 100.0% |
-| fn_3_EEFA4                         | matched   | 100.0% |
-| fn_3_EEF24                         | matched   | 100.0% |
-| fn_3_EEE3C                         | matched   | 100.0% |
-| fn_3_EECF4                         | pending   | 95.4146% |
-| fn_3_EEB94                         | matched   | 100.0% |
-| fn_3_EE96C                         | pending   | 92.7826% |
-| fn_3_EE67C                         | pending   | 69.2713% |
-| fn_3_EE388                         | pending   | 82.6931% |
-| fn_3_EE100                         | matched   | 100.0% |
-| fn_3_EE0BC                         | matched   | 100.0% |
-| fn_3_EDFAC                         | pending   | 89.1912% |
+## fn_3_F6A94
+dead ends:
+- `int count = maybeObjectCount` hoisted before the vertexOffsets statement: the loop unrolls, 0%.
+- Permuter search: nothing.
+next: none untried.
 
-43/73 at 100%.
+## updateDKJungleObjBoundingBoxes
+dead ends:
+- `q = &c[j]` pointer local in the corner loop: identical output.
+- `q++` for corner 3: -0.7.
+- Dropping the `obj` local for objects[k]._9C: identical.
+next: none untried.
 
-## Log
+## processJungleObjectCollisions
+dead ends:
+- `int last = objectCount - 1` feeding both i and obj: 94.94.
+- Other declaration orders: 95.05, 94.84.
+next: none untried.
 
-### fn_3_F3EFC / fn_3_F42A0 (F42A0 inlines F3EFC)
-  [1] chained stores reversed: `_38 = _3C = 10`, `vel.x = vel.z = 0` (target stores the
-      right-hand member first) -> both 100%.
+## dkJungleBarrelCannonUpdate
+dead ends:
+- `switch (status)` in place of the if-chain: 88.85 (wrong compare tree).
+- Flags through named statics instead of the DKJungleBss local: 92.40.
+next: none untried.
 
-### dkKlaptrapLaunchedUpdate: PSVECAdd(&pos, &vel, &pos) and PSVECCrossProduct(&down, &vel, ...) -> 100%.
-### fn_3_EF21C: stadiumID u8 -> int (slwi vs clrlslwi) -> 100%.
-### fn_3_F5F4C: `0.125f*` operand swap no change; `(depth - nearZ) / 8.0f` -> 100%.
+## handleBarrelFiring
+dead ends:
+- `lbl_3_bss_AEE0[1]` used directly: 96.58.
+- `u8* base` local with fn_3_F4DAC pasted: 90.66.
+- Named statics for the flags: 97.62 (from 97.91).
+- StadiumObject* parameter: -0.8.
+next: none untried.
 
-## Paused (2026-09-23) at user request; resume after other stadiums are in shape.
-Next: fn_3_F2FFC, fn_3_F2724, isPosOutsideKlaptrapZone, dkBarrel_collisionWithFielder, klaptrapControl, fn_3_F4C4C (all >98.8%).
+## dkJungleBarrelCannonCutsceneUpdate
+dead ends:
+- Pasting the F5C30, F3AE0/F3BB0 and F4BA0 bodies with tune->launchers[i]: 83.40.
+- Same paste with a launchers pointer local: 82.36.
+- Swapping bss and tune declaration order: identical.
+worked (pool only, not a function score change):
+- Dead local `Vec up = {0,1,0}` reproduces the second pooled vector that follows `forward`.
+next: none untried. The gap needs a shared layout for barrelRollSfxEmitterId and barrelLauncherDataStruct.
 
-## Cross-stadium pass (2026-09-23)
+## dkBarrelLaunch
+dead ends:
+- Pasted copies of the fn_3_F2FFC and fn_3_F3EFC bodies: 75.39, against 97.73 with plain calls.
+- `Vec* pts` local, or a flat `f32* pts` index: identical.
+next: mix named bezierControlPoints[k] into the particle loop, with bss->points in the control-point half.
 
-Moved .data 0x1B820-0x1BA88 into the unit (DKJungleBarrelLauncherTable/KlaptrapTable/DrawHooks types): .data 100%, loadDKJungle 83.70 -> 87.41. Tried routing lbl_3_bss_B154 slots through DKJungleBss in the loader: worse (86.74, extra spill), reverted. Chained _34 alloc: -0.02, not applied.
+## dkBarrelAdvanceMotion
+dead ends:
+- Permuter search: nothing.
+next: write the seven bezier terms explicitly; try `0.0f != PSVECMag(&vel)`.
 
-Matched 43/73; .text 94.19%.
+## fn_3_F2FFC
+dead ends:
+- Sweep: declaration order, int types, abs idioms, compound assignment, casts, loop form: none helped.
+- `Vec* cp` base pointer for bezierControlPoints: 73.6 (indexing the global directly gave 98.56).
+- `f32 diff` reuse: +0.2 alone, but it flips MWCC auto-inline and drops dkBarrelLaunch and the cannon functions.
+next: hand work. The target reuses one stack slot for the int-to-double conversions (frame 0x50, ours 0x60).
 
-## Literal-pool pass with tools/match_pool.py (2026-11-15)
+## fn_3_F2724
+dead ends:
+- Sweep: declaration order, int types, abs idioms, compound assignment, casts, loop form: none helped.
+next: hand work; no untried lead recorded.
 
-.rodata 93.12% -> 100%, .text 97.05% -> 97.56%. No function changed status (the report already scored
-the reloc-only ones as matched); the point is the section, which the Matching flip needs.
-Pool was 0x2FC bytes vs target 0x308 with 93 of 94 aligned literals shifted. Causes, in the order they were found:
-  [P1] fn_3_F5E78 panic text was the wrong sentence (36 bytes, a named static pooled FIRST). Target is the
-       28-byte inline literal "//OZ <modori-atai ga arimasen>
-" (96 DF 82 E8 92 6C 82 AA 82 A0 82 E8 82 DC 82 B9 82 F1).
-       Inlined into the OSPanic call so it pools in use order.
-  [P2] dkJungleBarrelCannonCutsceneUpdate: target pools a second Vec {0,1,0} right after `forward`, with no
-       user. A dead `Vec up = {0.0f, 1.0f, 0.0f};` local reproduces it (dead locals still pool).
-       match_pool.py shows this as one 24-byte target object only because dtk's symbol is gap-sized.
-  [P3] fn_3_EFB54: pooled order is offset {0,0,0} then axisX {1,0,0}; declarations swapped to match.
-  [P4] two doubles are f-suffixed floats promoted: `0.0005f *` and `2.5e-05f *` (not the double literals).
-  [P5] fn_3_EE96C: the target literal is 3e4ccccc, one ulp below 0.2f; written as 0.19999999f.
-Every other function still scores as before (project-wide diff, no regressions).
-Remaining in this unit is .text only: 27 functions, none reloc-only.
+## dkBarrel_collisionWithFielder
+dead ends:
+- Shared static inline sound helper: MWCC auto-inlines this function into handleDKJungleBarrel (98 -> 45). Keep the expanded block.
+next: keep the fielder pointer live past the sound call; try `fielderOrder` as a walking u8*.
 
-## Sweep (tools/match_sweep.py, 2026-11-15)
-Variants are in game_game_stadium_sta_c5.sweep.md; do not repeat them by hand.
-  jungleStadiumObjectRelated 97.41 -> 100: folding the single-use local `data` into its one use
-      (`jungleKlaptrapData[obj->index].pos.z`). Applied.
-  no variant improved: fn_3_F1750, fn_3_F2FFC, fn_3_F2724, isPosOutsideKlaptrapZone, fn_3_EDFAC
-      (decl order, int types, abs idioms, compound assignment, casts, loop form and so on all tried).
-  These five are now candidates for hand work, not for more sweeping.
+## dkBarrelSpawnGroundDust
+dead ends:
+- Tune overlay swapped for lbl_3_data_1B974: 98.81 -> 87.91.
+next: local `f32* off = tune->dustOffset[0]` variants.
+
+## handleDKJungleBarrel
+dead ends:
+- Permuter search: nothing.
+next: none untried.
+
+## fn_3_F1750
+dead ends:
+- Sweep: declaration order, int types, abs idioms, compound assignment, casts, loop form: none helped.
+- Swapping the pos store and load order: no gain.
+next: a pos temp.
+
+## dkKlaptrapRoamUpdate
+dead ends:
+- Calling jungleStadiumObjectRelated instead of the pasted body: about -1.4.
+- StadiumObject* parameter: -0.6.
+- Permuter search: nothing.
+next: none untried.
+
+## dkKlaptrapChaseUpdate
+dead ends:
+- `base + 0x274` replaced by lbl_3_bss_B154.animBank[0]: -1.2.
+next: force an early use of `tune` so the prologue base matches the target.
+
+## fn_3_EFB54
+worked (pool only, not a function score change):
+- Declarations swapped so the pooled order is {0,0,0} then axisX {1,0,0}.
+next: the unrolled 9-entry carrier search; the target has a dead induction variable (`addi r4,r4,2`).
+
+## isPosOutsideKlaptrapZone
+dead ends:
+- Sweep: declaration order, int types, abs idioms, compound assignment, casts, loop form: none helped.
+- Pointer locals a and b: 68.7.
+- `(s8)(i*2-1)` index: subi plus extsb.
+next: hand work.
+
+## klaptrapHitAnimation
+dead ends:
+- Permuter search: nothing.
+next: none recorded.
+
+## fn_3_EECF4
+dead ends:
+- Pointer-held indMtx stores: no change.
+- Removing the held base local in favour of named statics: -9 to -10.
+next: hoist `li r3,1` above the stores.
+
+## fn_3_EE96C
+worked (pool only, not a function score change):
+- Target literal 3e4ccccc is one ulp below 0.2f; written as 0.19999999f.
+dead ends:
+- Pointer-held indMtx stores: no change.
+- Removing the held base local in favour of named statics: -7 to -11.
+next: fcmpu operand order (target uses mag, 0.0).
+
+## fn_3_EE67C
+dead ends:
+- Flat 13-trip vertex-descriptor loop (not unrolled): 69.27.
+- Switch cases in 3, 1, 2 order: -10. `case 1: break;` alone: -0.6.
+next: none recorded; no case order found that changes the tree.
+
+## fn_3_EE388
+dead ends:
+- `Vec* t = &bss->target` local: 75.6.
+- Vec* pos, vel and target locals: 72.7.
+- `0.0f != mag`, chained `pos.x = pos.y = 0`, and a sinY temp: lower, rejected.
+- Permuter search: nothing.
+next: none recorded.
+
+## fn_3_EDFAC
+dead ends:
+- Sweep: declaration order, int types, abs idioms, compound assignment, casts, loop form: none helped.
+- Named statics in place of the held base locals: 67.19.
+next: hand work.
+
+## Open questions
+- Data layout: the .bss statics at AEE0..B21A and the .data block at barrelRollSfxEmitterId are one object in the target, reached through one base register. Named statics and a held base pointer each win in different functions.

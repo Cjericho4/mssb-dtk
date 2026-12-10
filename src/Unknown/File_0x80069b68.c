@@ -77,8 +77,8 @@ DrawingSceneStruct* lbl_803CBD30;
 void fn_80069B08(void);
 void fn_8006B230(void);
 void fn_80022B68(void);
-void fn_8000900C(void);
-void fn_80008E00(void (*func)(void));
+void enableReset(void);
+void setBlackScreenCallback(void (*func)(void));
 void fn_800A7F10(void);
 void fn_8006AC24(void* rec);
 void fn_80069BDC(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB);
@@ -86,11 +86,11 @@ void fn_80069BDC(u32 a, u32 b, f32 alphaA, u32 c, f32 alphaB);
 void fn_8006A194(u32 a, u32 b, f32 alpha);
 void fn_8006A500(u32 a, u32 b, f32 alpha);
 void fn_8006A824(u32 a, u32 b, f32 alpha);
-void fn_800A7D4C(s32 arg0, void* arg1);
+void addDrawCallback(s32 arg0, void* arg1);
 void* _OSAllocFromHeap(s32 alignment, s32 size);
 void fn_800ADC40(void* a, void* b);
 BOOL fn_800ADB04(void* src, void* dec, u8 a, u8 b);
-void fn_80009018(void* arg);
+void setActiveDecoder(void* arg);
 BOOL fn_800ADAFC(void);
 u32 fn_800AD6BC(void* dec);
 void fn_800AD500(void* dec, u8* base);
@@ -116,7 +116,7 @@ void convertTextureHeader(void* tex);
 void fn_8006B78C(void);
 void fn_8006BB60(void);
 void fn_8006C088(BOOL widescreen);
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 
 // One queued draw for fn_8006AC24, which picks the routine by mode.
 typedef struct BootFadeRecord {
@@ -130,8 +130,8 @@ typedef struct BootFadeRecord {
     /* 0x1C */ f32 alphaB;
 } BootFadeRecord;
 
-// The scene item keeps one record per drawStadiumRelated slot at +0x18.
-#define BOOT_FADE_REC(it) (*(BootFadeRecord**)((it) + 0x18) + drawStadiumRelated)
+// The scene item keeps one record per drawBufferIndex slot at +0x18.
+#define BOOT_FADE_REC(it) (*(BootFadeRecord**)((it) + 0x18) + drawBufferIndex)
 
 #define BOOT_ORTHO(t, b, l, r, n, f)       \
     do {                                   \
@@ -154,12 +154,12 @@ typedef struct BootFadeRecord {
         BOOT_FADE_REC(it)->alphaA = (f32)it[0x38] / 30.0f;         \
         BOOT_FADE_REC(it)->unk0 = 0;                               \
         BOOT_FADE_REC(it)->draw = fn_8006AC24;                     \
-        fn_800A7D4C(0, BOOT_FADE_REC(it));                         \
+        addDrawCallback(0, BOOT_FADE_REC(it));                         \
     } while (0)
 
 BOOL fn_80069B68(void) {
     if (diskReadRelated(&titleScreenTexturesFileDescriptor, 0x16)) {
-        lbl_803CBD30 = insertGraphicDrawingFunction(fn_80069B08, currentDrawingItem->priority);
+        lbl_803CBD30 = insertSceneTask(fn_80069B08, currentDrawingItem->priority);
         addGraphicsElementToScene(lbl_803CBD30, lbl_80109378);
         lbl_80366158[0x2A] = 0;
         return TRUE;
@@ -444,7 +444,7 @@ void fn_8006AF9C(void) {
         break;
     case 1:
         if (fn_800ADB04(BootSequenceFiles, *(void**)(it + 0x1C), 0, 0)) {
-            fn_80009018(*(void**)(it + 0x1C));
+            setActiveDecoder(*(void**)(it + 0x1C));
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
         }
         break;
@@ -458,13 +458,13 @@ void fn_8006AF9C(void) {
         }
         break;
     case 3:
-        if (*(u16*)((u8*)&AtBat_ButtonInput1 + 4) & 0x1000) {
+        if (*(u16*)((u8*)&g_PadInput + 4) & 0x1000) {
             *(s16*)(it + 0x34) = 5;
             break;
         }
     case 4:
         if (fn_800AD780(*(void**)(it + 0x1C))) {
-            fn_80009018(NULL);
+            setActiveDecoder(NULL);
             fn_800AD9F4(*(void**)(it + 0x1C));
             fn_800ADBFC();
             fn_800ACFB0(*(void**)(it + 0x24));
@@ -492,7 +492,7 @@ void fn_8006AF9C(void) {
         BOOT_FADE_REC(it)->alphaA = (f32)it[0x38];
         BOOT_FADE_REC(it)->unk0 = 0;
         BOOT_FADE_REC(it)->draw = fn_8006AC24;
-        fn_800A7D4C(0xE, BOOT_FADE_REC(it));
+        addDrawCallback(0xE, BOOT_FADE_REC(it));
     }
 }
 
@@ -530,9 +530,9 @@ void fn_8006B230(void) {
         }
         break;
     case 3:
-        if (*(u16*)((u8*)&AtBat_ButtonInput1 + 2) & 0x1100) {
+        if (*(u16*)((u8*)&g_PadInput + 2) & 0x1100) {
             for (i = 0; i < 4; i++) {
-                if (*(u16*)((u8*)&AtBat_ButtonInput1 + i * 0x20 + 2) & 0x1100) {
+                if (*(u16*)((u8*)&g_PadInput + i * 0x20 + 2) & 0x1100) {
                     lbl_80366158[0x27] = i;
                     break;
                 }
@@ -612,7 +612,7 @@ void fn_8006B668(void) {
     switch (*(s16*)((u8*)item + 0x34)) {
     case 0:
         if (item->state != 0) {
-            node = insertGraphicDrawingFunction(fn_8006B230, currentDrawingItem->priority);
+            node = insertSceneTask(fn_8006B230, currentDrawingItem->priority);
             addGraphicsElementToScene(node, lbl_801092F8);
             changeScene(3, 0);
             ((u8*)item)[0x38] = 0;
@@ -644,7 +644,7 @@ void fn_8006B78C(void) {
 
     switch (state) {
     case 0:
-        fn_8000900C();
+        enableReset();
         lbl_80366158[0x20] = 1;
     case 3:
     case 6:
@@ -681,7 +681,7 @@ void fn_8006B78C(void) {
     if (*(s16*)(it + 0x34) == 9) {
         *(s16*)(it + 0x36) = 0;
         *(s16*)(it + 0x34) = 0;
-        fn_80008E00(fn_800A7F10);
+        setBlackScreenCallback(fn_800A7F10);
         currentDrawingItem->func = fn_8006AF9C;
     } else {
         switch (*(s16*)(it + 0x34)) {
@@ -718,7 +718,7 @@ void fn_8006BB60(void) {
         break;
     case 1:
         if ((*(u16*)(it + 0x36))-- == 0) {
-            fn_8000900C();
+            enableReset();
             lbl_80366158[0x20] = 1;
             *(u16*)(it + 0x36) = 0xD98;
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
@@ -731,7 +731,7 @@ void fn_8006BB60(void) {
         } else if (*(s16*)(it + 0x34) == 3 && --it[0x39] == 0) {
             *(s16*)(it + 0x34) = 2;
         }
-        if (--*(u16*)(it + 0x36) == 0 || *(u16*)&AtBat_ButtonInput1 != 0) {
+        if (--*(u16*)(it + 0x36) == 0 || *(u16*)&g_PadInput != 0) {
             *(s16*)(it + 0x34) = 4;
         }
         break;
@@ -751,7 +751,7 @@ void fn_8006BB60(void) {
     BOOT_FADE_REC(it)->alphaB = ((f32)it[0x39] / 30.0f) * (f32)it[0x38] / 30.0f;
     BOOT_FADE_REC(it)->unk0 = 0;
     BOOT_FADE_REC(it)->draw = fn_8006AC24;
-    fn_800A7D4C(0, BOOT_FADE_REC(it));
+    addDrawCallback(0, BOOT_FADE_REC(it));
 }
 
 void fn_8006BE00(void) {
@@ -794,7 +794,7 @@ void fn_8006BE00(void) {
             break;
         }
         if (lbl_80366158[0x29] == 0 || lbl_80366158[0x29] == 1) {
-            fn_80008E00((void (*)(void))fn_8006C088);
+            setBlackScreenCallback((void (*)(void))fn_8006C088);
         }
         lbl_801093B8.status = currentDrawingItem;
         fn_800215F8(&lbl_801093B8);

@@ -1,0 +1,136 @@
+# Struct layout, copy shape, and stack slot lessons
+Use this when a function has the right logic but the wrong struct layout, copy form, array shape, or stack slot.
+
+## Index
+- Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries
+- Indexed load shape differs (addis/addi/lwzx vs folded lwz) → measure the typed index against the byte-offset form
+- Target does `add` then `lhz 0x20(rX)`, ours `addi 0x20` then `lhzx` → offset the pointer before indexing it
+- Global access through a cast gives base-in-r0 codegen → declare the global as an array of the struct
+- Pointer local for an array element vs plain indexing → measure both
+- Stack slots in the wrong place → declare locals in reverse of the target's slot order
+- Frame size differs but the instructions match → size the highest-addressed local
+- Struct size or padding wrong → fix the shared struct, not each field offset
+- A loop or stride walks past a struct's declared size → the field is an array, check the gap to the next field
+- Several Vec locals reloaded after each store → one Vec array
+- Struct copy of N bytes differs between bl memcpy and an inline loop → measure both forms
+- Frame larger or smaller than the target → measure block scope against function-scope hoisting
+- Cached local scores worse than re-reading the field → re-read the field at each use
+- Struct passed or assigned by value gives a different copy or register → pass or assign by value
+- Huge global object load moves past stores → file-local view under 0xFFFF bytes
+- Stores come out in the wrong order → write the stores in the target's order
+- Constant offset folds into the base the wrong way → keep the offset in the load
+- Raw byte offset into a struct array reassociates → take the element address, add the field offset, then index
+- Second struct view of one block gives the wrong code → derive the second view from the first
+- Field displacement differs on the same base → wrong member or padded offset, name it
+- Source-local struct has missing or wrong fields → use the canonical type and the measured offsets
+- Pointer chain into a byte array emits separate offset loads → index the byte array with the combined offset
+- Object fields through void * are CSE'd into a saved register → use a typed struct pointer
+- Indexed byte store or chained element access gives immediate-offset form → flat byte-offset expression or named element local
+- Ghidra array bound or layout does not match the code → size from the bytes the code touches
+- Array indexed with a subtracted index is CSE'd into a register → declare the static as an array and index at each use
+
+## Entries
+
+### Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries
+A whole-struct VecXYZ copy compiles to integer word copies with another base register. Field-by-field copies fixed fn_3_12FD6C (72.21 to 100), launcher.pos (90.58 to 99.77) and stadiumSetupRelated (79.19 to 88.12). Measure both: in camera_script a direct component copy scored 41.43, one vector assignment 48.57, and scalar temporaries loaded in x, y, z order 96.71 (97.43 with reverse declaration).
+seen: game/game/fielding/fielder, game/game/minigame/barrel_batter, game/game/stadium/sta_c5, game/game/sound/m_sound and 7 more
+
+### Indexed load shape differs (addis/addi/lwzx vs folded lwz) → measure the typed index against the byte-offset form
+Typed indexing folds the offset into `add; lwz 8(rX)`, and a typed extern can fold a displacement into one lwz. Byte-offset forms (`*(T**)((u8*)base + ...)`) give `addi; lwzx` or `lbzx`. A 2-D table `table[a][b]` scored 42.26, a flat offset 84.35 and a byte view 92.90. A typed s16 index on a recruitment table gave 76.4 and the byte form stayed. Mixing the two forms in one function cost points. Pick per function from the target's instructions.
+seen: main/Unknown/model, menus/menus/rep_0B08, menus/menus/rep_0AB0, menus/menus/text_42BE8 and 4 more
+
+### Global access through a cast gives base-in-r0 codegen → declare the global as an array of the struct
+`(PadInput *)&AtBat_ButtonInput1` scored 86.8. `extern PadInput AtBat_ButtonInput1[4]`, indexed directly, scored 97.4 and matched the target's addressing. An extern struct's fields (`lbl.field`) gave the target's lwz; sth; cmplwi order where a pointer local did not.
+seen: menus/menus/menu_camera, menus/menus/rep_0AB0, menus/menus/text_3C03C, Unknown/File_0x800a7670
+
+### Pointer local for an array element vs plain indexing → measure both
+These levers conflict and each won somewhere. Constant indices into one global array: plain access gave 100 and a pointer local per element gave 92.43, because the pointer reloads lis/addi. One element used many times at a variable index: `Runner *r = &g_Runners[i];` was right. `scoutState.entries[i]` indexing took a function from 88.3 to 99.8. A `CharacterStats *` local into inMemRoster did not match, and direct `inMemRoster[team][player]` did.
+seen: game/game/baserunning/runner, main/Unknown/team_management_screens, main/Unknown/File_0x8001f4c0, chunk 2 units (scoutMissionProgress_init)
+
+### Stack slots in the wrong place → declare locals in reverse of the target's slot order
+MWCC gives the first-declared local the highest stack address. Declaring four Quaternion locals as c3, c2, c1, c0 matched the target's offsets (99.14 to 99.25). Counter case: runner_base_rounding matched in draft order, so check the offsets before reordering.
+seen: game/game/sound/m_sound, game/game/stadium/sta_c5, main/text/text, text/sprite_draw and 2 more
+
+### Frame size differs but the instructions match → size the highest-addressed local
+Only frame rounding shows a local's size. Sweep the highest local: a 0x20 guess gave a 0x50 frame against the target's 0x40, and 0x14 to 0x1C all match. `char buf[32]` in place of `u8 buf[0x28]` removed a 0x10 overshoot (99.97 to 100). An unused pad local is dropped, so `f32 sc[4]` gives the slot. Also count saved registers: seven give a 0x30 frame, six give 0x20.
+seen: Unknown/File_0x800b0cb8, game/game/stadium/sta_c5, main/text/text, debug/debug/rep_0610 and 1 more
+
+### Struct size or padding wrong → fix the shared struct, not each field offset
+CHANNEL_DEFAULTS was 1 byte, but the target strides 9 (`mulli 9`). Making it 9 bytes moved inpGetChannelDefaults from 34.12 to 97.94. A local 9-byte shadow type helped some functions and hurt others. The target's `mulli 0x2c` means a 0x2C entry; the header had 0x24, which put voices at 0x908 instead of 0xB08. Start and update views overlap, so the size is 0x1C. A padding divide that rounds down moves the next field early, so check each padding divide for exact multiples. `ATTRIBUTE_ALIGN(16)` on a struct the target rounds to 8 gave .bss 880 against 872.
+seen: main/Musyx/snd_midictrl, main/Musyx/synth_vsamples, main/Unknown/model, main/Unknown/File_0x800a64e0
+
+### A loop or stride walks past a struct's declared size → the field is an array, check the gap to the next field
+Stride times count equal to the byte gap to the next known field proves an array. In wall_ball, 7 x 0x2C fits the gap to 0x860. In chain_chomp_sprint, stride 12 over 0..99 gives `VecXYZ[100]`. In ball_physics, indexing `pastCoordinates[i]` past its declared 27 entries matched (98.88 to 100). A base-pointer local was 4 to 10 points worse. Record the real extent in the checkpoint and leave the shared struct alone.
+seen: game/game/minigame/wall_ball, game/game/minigame/chain_chomp_sprint, game/game/ball/ball_physics, game/game/fielding/fielder
+
+### Several Vec locals reloaded after each store → one Vec array
+When the target reloads fields after each store, the stack Vecs must alias. `Vec pts[4]` in place of four locals took fn_3_67EF0 from 92 to 97. `Vec t[3]` in place of three took one function from 74 to 91. A function-scope Vec mutated in place, as in `PSVECSubtract(&a, &b, &a)`, shrank a frame from 0x40 to 0x30.
+seen: game/game/minigame/bobomb_derby, game/game/ball/ball_visuals, debug/debug/rep_00B0, scene_effects.c (fn_3_C0134)
+
+### Struct copy of N bytes differs between bl memcpy and an inline loop → measure both forms
+These conflict. A 0x70-byte template copy by assignment gave an inline word loop at 80.66. `memcpy(&params, &template, sizeof(params))` gave 99.92, because the target calls memcpy. In another unit the target inlines the copy, and a 27-word struct (0x6c bytes) assigned directly matched. Count the words from the target's pointer arithmetic.
+seen: main/Unknown/File_0x800639bc, thirteen-small pass (handleBallRollInWater), debug/debug/rep_0138
+
+### Frame larger or smaller than the target → measure block scope against function-scope hoisting
+Two loops with their own locals reserve two sets of slots. Block scope gave the target's larger frame in fn_3_C82B4 (0xc0 to 0xf0, 95.30%). Hoisting to function scope gave the smaller frame in fn_3_C4F00 (0xc0 to 0x90, 86.10 to 94.12). Locals live across calls need more saved GPRs. Scoping them away from the calls matched the target's -0x20 frame in manageFileReadingProcess.
+seen: game/game/stadium/sta_c1, main/Unknown/File_0x80037054, main/Unknown/dvdsys
+
+### Cached local scores worse than re-reading the field → re-read the field at each use
+A `hdr` local in actRelated scored worse. Re-reading `act->header` at each use matched. Caching charID and starIdx gave a 0x30 frame and fell from 93.50 to 79.93. Exception: READ_TREE copies the reader into a local at its start, as the target does, and took fn_800E4FF4 from 50 to 97.8.
+seen: main/Unknown/File_0x80024d2c, main/Unknown/team_management_screens, main/Unknown/File_0x80056f70, main/Unknown/File_0x80048eb8
+
+### Struct passed or assigned by value gives a different copy or register → pass or assign by value
+A by-value Vec parameter is a private copy, so the compiler knows the source cannot alias the destination. `fn_3_C48D0(handle, Vec pos)` went from 98.80 to 100. A GXColor argument must be by value, as in `GXSetTevColor`. A local prototype with the wrong argument type gives the wrong ABI, since a struct argument passes its address.
+seen: game/game/stadium/sta_c1, stadium_draw, menus/text_1B1BC, game/game/stadium/sta_c4
+
+### Huge global object load moves past stores → file-local view under 0xFFFF bytes
+MWCC 2.6 schedules a load past stores into a .bss object only when its declared size is 0xFFFF bytes or more. With the full-size struct every shape hoisted the load (68%). Any size from 0xFFFE down gave 100%. In starMenuCursor, `prev = cur; cur -= n;` forwarded `cur` from a register, and the smaller view gave 87.1 to 99.95.
+seen: game/game/match_setup/createTeamManagementScreen_inGame, Unknown/orderchange.c
+
+### Stores come out in the wrong order → write the stores in the target's order
+Reordering record field stores to the target's order took one function from 77.18 to 85.43. A fade record built with raw offsets scored 84, and the same stores in order through a struct view reached 100. A chained `a = b = v` stores the right-hand member first, so `p->_38 = p->_3C = 10.0f` matched.
+seen: main/Unknown/File_0x80034f50, main/Unknown/File_0x80069b68, game/game/stadium/sta_c5, game/game/stadium/sta_c1
+
+### Constant offset folds into the base the wrong way → keep the offset in the load
+`entry += 0xA0` with `+0x24` kept in the load matched. Folding the offset into the pointer advance added an extra addi. An int-parameter helper also blocks the fold the target does, so it stays only where it scores better.
+seen: menus/menus/text_0323C, menus/menus/text_71EC4
+
+### Raw byte offset into a struct array reassociates → take the element address, add the field offset, then index
+`((s8 *)c)[idx*0x34 + 9 + row*2]` gave 98.3 because MWCC reassociated the sum. `(T *)((u8 *)&c->characters[idx] + 9)` then `[row]` reached 100 in three functions. A cast on an already typed pointer folds the member offset into the index, which helps only where the target shows that form.
+seen: menus/menus/rep_0788, debug/debug/rep_0610
+
+### Second struct view of one block gives the wrong code → derive the second view from the first
+Writing ctxB as `ctxA + 0xD80`, with the stores in the target's order, took a function from 63.33 to 100. A byte-pointer stride store with the 0x120 store first gave 93.33, and a separate offset variable gave 61.67.
+seen: main/Unknown/sprt
+
+### Field displacement differs on the same base → wrong member or padded offset, name it
+A `lfs 0x50(rN)` against `0x58(rN)` was a source bug: the code read `joggingSpeed` where the original read `currentVelocity`. Similar bugs: `maybeMovementState` should be `fielderVeloAdjustmentCode`, and `0x248` should be `hitbox[3]`. In runner, `_pad_NN[offset]` hid wrong-field bugs. Name every padded offset the function touches.
+seen: game/game/fielding/fielder, game/game/baserunning/runner
+
+### Source-local struct has missing or wrong fields → use the canonical type and the measured offsets
+A drawing node with correct comments but missing fields put timer, frame and phase at the wrong offsets. The measured fields lifted 85.91 to 89.62. The existing `ScreenTextPool.textBanks` and `TextBank.strings` made a pointer helper exact. A typed record hypothesis for fn_2_5853C lowered its score and was dropped.
+seen: menus/text_3E38C, menus/text_1B1BC, menus/text_50898
+
+### Pointer chain into a byte array emits separate offset loads → index the byte array with the combined offset
+`*(s16 *)&source[off + field]` gives one source-plus-offset address and one field load. `*(s16 *)(source + off + field)` emitted separate offset loads. fn_2_5853C went from 88.2 to 99.66.
+seen: menus/text_579B4
+
+### Object fields through void * are CSE'd into a saved register → use a typed struct pointer
+A `RigidBody` struct (size 0x154) with typed `RigidBody *` parameters recomputes member addresses per call, as the target does. `void *` with casts was CSE'd into saved registers.
+seen: main/Unknown/File_0x80037054
+
+### Indexed byte store or chained element access gives immediate-offset form → flat byte-offset expression or named element local
+`((u8 *)base)[idx * 0xBC + 0x2294] = val;` gives the target's mulli, addi, stbx sequence, and two functions went from 30.71 to 100. For `elems[obj->index].field` in a call argument, a named `UnkElem90 *e` local gave the target's indexed load (91.06 to 100).
+seen: menus/menus/rep_1028
+
+### Ghidra array bound or layout does not match the code → size from the bytes the code touches
+Ghidra gave `controllerInputs` as `[2]`, but it is indexed by port with stride 6 over 4 ports, so it needs `[4]`. Ghidra's type cache can expand padding into named members with the same offsets and size. Re-diff after each expansion. Offsets and sizes held up. Array bounds did not.
+seen: game/game/fielding/fielder, not recorded (in_game.types.txt cache)
+
+### Array indexed with a subtracted index is CSE'd into a register → declare the static as an array and index at each use
+`arr[x - k]` becomes `(arr - k*size) + x*size`, and a base used twice is CSE'd into its own register. Declare `T arr[N]` and write `arr[item->n - 1].f` at each use.
+seen: debug/debug/rep_7730
+
+### Target does `add` then `lhz 0x20(rX)`, ours `addi 0x20` then `lhzx` → offset the pointer before indexing it
+For a field of a 0x20-byte record at `base + 4 + n*0x20`, every form that indexes from `base` (`((u16*)(base + idx*0x20))[0x10]`, `(idx << 5)`, a struct with a header word and `tex[]`) let MWCC fold the 0x20 into the index. `((TextureBody*)(base + 4))[idx].unk1C` gave the target's form: fn_80033B58 98.59 to 99.95, and +0.16 to +0.75 at seven other sites. Measure each site: at eight sites in the same file the target really uses `lhzx`, and the struct form lost 0.06 to 1.65 there.
+seen: main/Unknown/particle_effects

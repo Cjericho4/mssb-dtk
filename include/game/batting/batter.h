@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-void batterPreSwing_unused(void);
+void batterUpdateChargeAndSwing(void);
 void calculateBallVelocityAcceleration(void);
 void calculateBuntHorizontalPower(void);
 void calculateBuntHorizontalAngle(void);

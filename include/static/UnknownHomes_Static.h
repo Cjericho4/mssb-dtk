@@ -107,15 +107,20 @@ extern camera_803c639c_s* fn_80052768_getCamera(int);
 extern int loadAndAnimateCharacter(int, int);
 extern f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin, f32 nextMax);
 
+/* g_PadInput: the pad state readControllers fills each frame, 0x20 bytes per port.
+ * Per port: +0x00 held buttons, +0x02 newly pressed buttons, +0x04 repeat buttons
+ * (rep_7BF0.c passes the three to menuInput), +0x10/+0x11 stick X/Y and
+ * +0x14/+0x15 triggers L/R (UpdateControllerInputs). Only the fields read
+ * directly are declared; other code indexes it by port * 0x20. */
 typedef struct {
-    /* 0x00 */ u16 _00;
-    /* 0x02 */ u16 _02;
+    /* 0x00 */ u16 _00; // controller 1 held
+    /* 0x02 */ u16 _02; // controller 1 newly pressed
     artificial_padding(2, 0x22, u16);
-    /* 0x22 */ u16 _22;
+    /* 0x22 */ u16 _22; // controller 2 newly pressed
     artificial_padding(0x22, 0x42, u16);
-    /* 0x42 */ u16 _42;
+    /* 0x42 */ u16 _42; // controller 3 newly pressed
     artificial_padding(0x42, 0x62, u16);
-    /* 0x62 */ u16 _62;
+    /* 0x62 */ u16 _62; // controller 4 newly pressed
     artificial_padding(0x62, 0x70, u16);
     /* 0x70 */ s8 _70; // controller 4 stickX
     /* 0x71 */ s8 _71; // controller 4 stickY
@@ -123,8 +128,8 @@ typedef struct {
     /* 0x73 */ s8 _73; // controller 4 substickY
     /* 0x74 */ u8 _74; // controller 4 triggerL
     /* 0x75 */ u8 _75; // controller 4 triggerR
-} lbl_803C77B8_s;
-extern lbl_803C77B8_s AtBat_ButtonInput1;
+} PadInputBuffer;
+extern PadInputBuffer g_PadInput;
 
 /* ---- Static_Stats_Tables (0x8034E9A0, 0x5240 bytes) ------------------------
  * Layouts from the Ghidra type export (Static_MSSB_Data); only the members

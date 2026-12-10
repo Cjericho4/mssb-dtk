@@ -77,9 +77,9 @@ void animatePauseMenu(void) {
     if (pc->_1D1 == 2 || pc->_1D1 == 9) {
         if (pauseControl.state == 0) {
             if (animRelated[0xAA] == 0) {
-                insertGraphicDrawingFunction(pauseSubPanel_init, 2);
+                insertSceneTask(pauseSubPanel_init, 2);
             }
-            insertGraphicDrawingFunction(pauseOptionList_init, 2);
+            insertSceneTask(pauseOptionList_init, 2);
         }
     }
     mode = pc->_1D1;
@@ -88,18 +88,18 @@ void animatePauseMenu(void) {
     }
     if (pc->_1D1 == 6 || pc->_1D1 == 0xD) {
         if (pauseControl.state == 2) {
-            insertGraphicDrawingFunction(pausePageIndicator_init, 2);
+            insertSceneTask(pausePageIndicator_init, 2);
         }
     }
     if (pc->_1D1 == 0xC || pc->_1D1 == 5) {
         if (pauseControl.state == 1) {
-            insertGraphicDrawingFunction(fn_80053FE8, 0);
+            insertSceneTask(fn_80053FE8, 0);
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 SET_MENU(9);
             } else {
                 SET_MENU(0x1B);
             }
-            insertGraphicDrawingFunction(pauseMenu_ControlsMenu, 2);
+            insertSceneTask(pauseMenu_ControlsMenu, 2);
         }
     }
 }
@@ -109,7 +109,7 @@ void pauseMenu_openTeamManagement(void) {
     PauseControl* pc = &pauseControl;
 
     if (pc->state == 2) {
-        insertGraphicDrawingFunction(fn_80053FE8, 2);
+        insertSceneTask(fn_80053FE8, 2);
         memset(menuNumber, 0, 0x28);
         switch (g_TeamManagement.teamMenuType[pauseControl.port]) {
         case TEAM_MENU_TYPE_FIELDER_SWAP:
@@ -365,7 +365,7 @@ void pauseOptionList_update(void) {
             } else {
                 fn_8004CC4C(1, 0, 1, 0, 0x89);
             }
-            insertGraphicDrawingFunction(fn_8004D0F0, 2);
+            insertSceneTask(fn_8004D0F0, 2);
         }
     }
     return;
@@ -658,9 +658,9 @@ void initAnimStruct(void) {
     animRelated[0xB5] = 0;
     animRelated[0xC5] = 0;
     if (g_d_GameSettings.minigamesEnabled == 0) {
-        insertGraphicDrawingFunction(offscreenFielderIndicator_init, 2);
+        insertSceneTask(offscreenFielderIndicator_init, 2);
     }
-    insertGraphicDrawingFunction(ballLandingMarker_init, 2);
+    insertSceneTask(ballLandingMarker_init, 2);
 }
 
 // .text:0x000973EC size:0x414 mapped:0x806D6480
@@ -671,34 +671,34 @@ void animateMatchScene(void) {
         } else {
             manageEventStates();
             if (animRelated[0xC7] == 0 && g_GameLogic.hudElementLoadingInd != 0) {
-                insertGraphicDrawingFunction(drawDiamondMiniMap_init, 2);
+                insertSceneTask(drawDiamondMiniMap_init, 2);
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                    insertGraphicDrawingFunction(toyFieldDrawRelated_miniMap, 2);
+                    insertSceneTask(toyFieldDrawRelated_miniMap, 2);
                 }
             }
             matchHudDrawingControl();
             hud_ScoreUpdate_ToyFieldOffScreenPlayers();
             if (animRelated[0xB4] == 1) {
                 animRelated[0xB4] = 2;
-                insertGraphicDrawingFunction(scoutMissionCountdown_init, 2);
+                insertSceneTask(scoutMissionCountdown_init, 2);
                 if (scoutState.scoutResult == SCOUT_RESULT_SUCCEEDED) {
-                    insertGraphicDrawingFunction(scoutMissionProgress_init, 2);
+                    insertSceneTask(scoutMissionProgress_init, 2);
                 }
             }
             if (g_d_GameSettings.exhibitionMatchInd == 0 && g_GameLogic.gameStatus == GAME_STATUS_AT_BAT &&
                 animRelated[0xB3] == 1 && g_UnkSound_32718._07 == 0) {
-                insertGraphicDrawingFunction(scoutMissionStart_init, 2);
-                insertGraphicDrawingFunction(scoutMissionProgress_init, 2);
+                insertSceneTask(scoutMissionStart_init, 2);
+                insertSceneTask(scoutMissionProgress_init, 2);
                 animRelated[0xB3] = 2;
             }
             if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE) {
                 if (g_GameLogic._125 == 0) {
-                    insertGraphicDrawingFunction(fn_3_94760, 2);
+                    insertSceneTask(fn_3_94760, 2);
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
                 if (g_GameLogic._125 == 0) {
-                    insertGraphicDrawingFunction(manageScoreboardGraphic, 2);
-                    insertGraphicDrawingFunction(fn_3_91D1C, 2);
+                    insertSceneTask(manageScoreboardGraphic, 2);
+                    insertSceneTask(fn_3_91D1C, 2);
                     animRelated[0xCF] = g_Scores.Inning;
                     animRelated[0xD0] = g_Scores.halfInning;
                 }
@@ -707,7 +707,7 @@ void animateMatchScene(void) {
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME) {
                 if (g_GameLogic._125 == 0) {
-                    insertGraphicDrawingFunction(relatedToAnimatingEndOfGame, 2);
+                    insertSceneTask(relatedToAnimatingEndOfGame, 2);
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
                 animatePauseMenu();
@@ -716,32 +716,32 @@ void animateMatchScene(void) {
             } else if (g_GameLogic.gameStatus == GAME_STATUS_STAR_CHANCE_VS) {
                 if (animRelated[0xAD] != 0) {
                     if (g_d_GameSettings.exhibitionMatchInd == 0) {
-                        insertGraphicDrawingFunction(scoutMissionIntro_init, 2);
-                        insertGraphicDrawingFunction(scoutMissionProgress_init, 2);
+                        insertSceneTask(scoutMissionIntro_init, 2);
+                        insertSceneTask(scoutMissionProgress_init, 2);
                     } else {
-                        insertGraphicDrawingFunction(fn_3_9551C, 2);
+                        insertSceneTask(fn_3_9551C, 2);
                     }
                     playSoundEffect(0x1A7);
                     animRelated[0xAD] = 0;
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
                 if (g_GameLogic._125 == 2) {
-                    insertGraphicDrawingFunction(fn_3_94930, 2);
+                    insertSceneTask(fn_3_94930, 2);
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_END) {
                 if (g_GameLogic._125 == 1 && animRelated[0xC5] == 0) {
-                    insertGraphicDrawingFunction(homeRunScoreTicker_init, 2);
+                    insertSceneTask(homeRunScoreTicker_init, 2);
                     animRelated[0xC5] = 1;
                 }
             }
             if (g_Stats.replayInd == 0 && g_Stats.replayPending != 0 && animRelated[0xB2] == 0 &&
                 g_GameLogic.playOver == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
-                insertGraphicDrawingFunction(fn_3_91B50, 2);
+                insertSceneTask(fn_3_91B50, 2);
                 animRelated[0xB2] = 1;
             }
         }
         if (animRelated[0xB0] == 0 && animRelated[0xB1] != 0) {
-            insertGraphicDrawingFunction(fn_3_91C70, 2);
+            insertSceneTask(fn_3_91C70, 2);
         }
         animRelated[0x99] = 0;
     }
@@ -823,7 +823,7 @@ void manageEventStates(void) {
             }
         }
         if (lbl_3_data_BE50[g_UnkSound_32718._07][0] >= 0 && started) {
-            insertGraphicDrawingFunction(handleInGameEventsAndSoundEffects, 2);
+            insertSceneTask(handleInGameEventsAndSoundEffects, 2);
         }
     }
 }

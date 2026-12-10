@@ -37,14 +37,14 @@
 #include "C3/actor.h"
 #include "stl/mem.h"
 
-#define BTN_HELD (((controllerInputStruct *)&AtBat_ButtonInput1)->currentHeldInput)
-#define BTN_PRESSED (((controllerInputStruct *)&AtBat_ButtonInput1)->newInput)
-#define BTN_REPEAT (((controllerInputStruct *)&AtBat_ButtonInput1)->processedInput)
+#define BTN_HELD (((controllerInputStruct *)&g_PadInput)->currentHeldInput)
+#define BTN_PRESSED (((controllerInputStruct *)&g_PadInput)->newInput)
+#define BTN_REPEAT (((controllerInputStruct *)&g_PadInput)->processedInput)
 
 extern MemoryStack lbl_80366158;
 
 extern u32 lbl_80108B90[];
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern void fn_800324EC(u16 id, s32 a, s32 b, void *params);
 extern void fn_8002955C(Vec *pos, s32 arg, void *emitter);
 extern void fn_80031CA4(Vec *pos, void *params);
@@ -55,7 +55,7 @@ extern void fn_8004B208(s32 a, s32 b, s32 c, f32 v);
 extern void fn_800BD670(void *a, void *b);
 extern void fn_80026134(s32 a, Vec *v);
 extern void fn_80026130(s32 a, void *p, f32 f);
-extern void fn_800A7D4C(s32 arg0, void *arg1);
+extern void addDrawCallback(s32 arg0, void *arg1);
 extern void fn_800B2C88(void *model, u16 idx, void *out);
 extern void fn_800B806C(s32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h);
 extern void fn_80052D70(void);
@@ -2149,7 +2149,7 @@ static inline void dbgSetAnim(DbgActorEnt *obj, void *anim, u16 frame) {
 }
 
 static inline void dbgMoveActor(void) {
-    u8 *in = (u8 *)&AtBat_ButtonInput1;
+    u8 *in = (u8 *)&g_PadInput;
     DbgActor *a = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
     f32 z, y, x;
     x = a->pos.x;
@@ -2200,22 +2200,22 @@ void fn_1_1770C(void) {
     }
     lbl_1_bss_3215 = f;
     if (lbl_1_bss_5F5C == 1) {
-        insertGraphicDrawingFunction(fn_1_107B8, 0xFF);
+        insertSceneTask(fn_1_107B8, 0xFF);
         lbl_1_bss_5F5C = 2;
     }
     fn_1_179CC();
     PSMTXCopy(lbl_1_bss_67E0.mtx0, lbl_1_bss_68FC.mtx10);
     fn_1_129D0();
-    PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AAC4[drawStadiumRelated].mtx);
-    fn_800A7D4C(7, &lbl_1_data_AAC4[drawStadiumRelated]);
+    PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AAC4[drawBufferIndex].mtx);
+    addDrawCallback(7, &lbl_1_data_AAC4[drawBufferIndex]);
     if (lbl_1_bss_3078 != 0) {
-        fn_800A7D4C(7, &lbl_1_data_AB34[drawStadiumRelated]);
+        addDrawCallback(7, &lbl_1_data_AB34[drawBufferIndex]);
     }
-    PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AA54[drawStadiumRelated].mtx);
-    fn_800A7D4C(7, &lbl_1_data_AA54[drawStadiumRelated]);
+    PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AA54[drawBufferIndex].mtx);
+    addDrawCallback(7, &lbl_1_data_AA54[drawBufferIndex]);
     if (*(u8 *)&lbl_1_data_1F1A != 0) {
-        PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_A9E4[drawStadiumRelated].mtx);
-        fn_800A7D4C(9, &lbl_1_data_A9E4[drawStadiumRelated]);
+        PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_A9E4[drawBufferIndex].mtx);
+        addDrawCallback(9, &lbl_1_data_A9E4[drawBufferIndex]);
     }
     lbl_803C5090.f1D = 1;
     lbl_803C5090.f0 = 1.0f;
@@ -2225,7 +2225,7 @@ void fn_1_1770C(void) {
     lbl_803C5090.fC = 0.0f;
     lbl_803C5090.h14 = 0x1C0;
     fn_8003A2C0();
-    fn_800A7D4C(0, &lbl_1_data_AC7C[drawStadiumRelated]);
+    addDrawCallback(0, &lbl_1_data_AC7C[drawBufferIndex]);
 }
 
 // .text:0x000176EC size:0x20
@@ -2240,7 +2240,7 @@ void fn_1_16978(void) {
     case 0: {
         DbgScene *d;
         lbl_1_bss_3098 = 0;
-        d = (DbgScene *)insertGraphicDrawingFunction(fn_1_10560, 11);
+        d = (DbgScene *)insertSceneTask(fn_1_10560, 11);
         d->state = 0;
         currentDrawingItem->state++;
         break;
@@ -3744,8 +3744,8 @@ void fn_1_129D0(void) {
             memcpy((u8 *)hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[7] + 0x10, lbl_1_bss_67B8[0], 0x20);
         }
     }
-    PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AC9C[drawStadiumRelated].mtx);
-    fn_800A7D4C(7, &lbl_1_data_AC9C[drawStadiumRelated]);
+    PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AC9C[drawBufferIndex].mtx);
+    addDrawCallback(7, &lbl_1_data_AC9C[drawBufferIndex]);
     if (lbl_1_data_A978[lbl_1_bss_68FC.f40[0]] >= 0) {
         fn_800BD8C4(lbl_1_bss_5F7C, lbl_1_bss_68FC.mtx10);
     }
@@ -3832,7 +3832,7 @@ void fn_1_11F08(DbgBuf67E0 *p) {
     camera_803c639c_s *cam;
     f32 c;
     f32 s;
-    u8 *in = (u8 *)&AtBat_ButtonInput1;
+    u8 *in = (u8 *)&g_PadInput;
     if (!(BTN_HELD & INPUT_TRIGGER_Z)) {
         p->fF0 -= (s8)in[0x13] * 4;
         p->fF2 += (s8)in[0x12] * 4;
@@ -3869,7 +3869,7 @@ void fn_1_11D00(DbgBuf67E0 *p) {
     Mtx m1;
     Mtx m2;
     Mtx m3;
-    u8 *in = (u8 *)&AtBat_ButtonInput1;
+    u8 *in = (u8 *)&g_PadInput;
     if (!(BTN_HELD & INPUT_TRIGGER_Z)) {
         p->fF0 -= (s8)in[0x13] * 4;
         p->fF2 += (s8)in[0x12] * 4;
@@ -4263,7 +4263,7 @@ u32 fn_1_106A4(void) {
 
 // .text:0x00010670 size:0x34
 void fn_1_10670(void) {
-    DbgScene *d = (DbgScene *)insertGraphicDrawingFunction(fn_1_10560, 11);
+    DbgScene *d = (DbgScene *)insertSceneTask(fn_1_10560, 11);
     d->state = 0;
 }
 
@@ -4295,7 +4295,7 @@ void fn_1_10560(void) {
 void fn_1_10458(void) {
     if (lbl_1_bss_3098 == 0) {
         if (lbl_1_bss_3094 == 0) {
-            DbgScene *d = (DbgScene *)insertGraphicDrawingFunction(fn_1_10560, 11);
+            DbgScene *d = (DbgScene *)insertSceneTask(fn_1_10560, 11);
             d->state = 0;
         }
     } else {
@@ -4797,7 +4797,7 @@ void fn_1_F37C(void) {
         lbl_1_data_F10C[0] = v;
         lbl_1_data_F174[0][0] = v;
         lbl_1_data_F174[0][1] = 5;
-        d = (DbgSceneP *)insertGraphicDrawingFunction(fn_1_F50C, (u16)(currentDrawingItem->priority + 1));
+        d = (DbgSceneP *)insertSceneTask(fn_1_F50C, (u16)(currentDrawingItem->priority + 1));
         d->pos.y = 0.0f;
         d->pos.x = 0.0f;
         d->pos.z = 10.0f;
@@ -4867,7 +4867,7 @@ void fn_1_F0D0(void) {
             lbl_1_data_F278[2][0] = v;
             lbl_1_data_F278[1][0] = v;
             lbl_1_data_F278[0][0] = v;
-            d = (DbgSceneT *)insertGraphicDrawingFunction(fn_1_F1D8, 0);
+            d = (DbgSceneT *)insertSceneTask(fn_1_F1D8, 0);
             d->w20 = 0xF0;
             d->w24 = 4;
         }
@@ -5118,7 +5118,7 @@ void fn_1_E098(void) {
                 u32 act;
                 if (i != row || m != lbl_1_bss_30B7) {
                     act = 0xFFFF;
-                } else if (AtBat_ButtonInput1._00 & INPUT_BUTTON_A) {
+                } else if (g_PadInput._00 & INPUT_BUTTON_A) {
                     act = 0xF00F;
                 } else {
                     act = 0xFF0F;
@@ -5214,7 +5214,7 @@ void fn_1_DF14(void) {
     case 0:
         lbl_1_bss_6940[lbl_1_bss_5F73].f44 = lbl_1_bss_3218[row].f0;
         lbl_1_bss_6940[lbl_1_bss_5F73].f45 = lbl_1_bss_3218[row].f2;
-        insertGraphicDrawingFunction(fn_1_107B8, 0xFF);
+        insertSceneTask(fn_1_107B8, 0xFF);
         lbl_1_bss_5F5C = 2;
         currentDrawingItem->state++;
         break;
@@ -5248,7 +5248,7 @@ void fn_1_DE1C(void) {
         } else {
             while ((s8)s->b15-- != 0) {
                 if (lbl_1_bss_3218[(s8)s->b15].f0 >= 0) {
-                    DbgSceneB *d = (DbgSceneB *)insertGraphicDrawingFunction(fn_1_DF14, (u16)(currentDrawingItem->priority + 1));
+                    DbgSceneB *d = (DbgSceneB *)insertSceneTask(fn_1_DF14, (u16)(currentDrawingItem->priority + 1));
                     d->state = 0;
                     d->b14 = s->b15;
                     s->state = 0;
@@ -5328,11 +5328,11 @@ void fn_1_D8A0(void) {
     fn_1_17954();
     fn_1_179CC();
     PSMTXCopy(lbl_1_bss_67E0.mtx0, lbl_1_bss_68FC.mtx10);
-    fn_800A7D4C(7, &lbl_1_data_AA54[drawStadiumRelated]);
+    addDrawCallback(7, &lbl_1_data_AA54[drawBufferIndex]);
     if (lbl_1_bss_3078 != 0) {
-        fn_800A7D4C(7, &lbl_1_data_AB34[drawStadiumRelated]);
+        addDrawCallback(7, &lbl_1_data_AB34[drawBufferIndex]);
     }
-    fn_800A7D4C(7, &lbl_1_data_AAC4[drawStadiumRelated]);
+    addDrawCallback(7, &lbl_1_data_AAC4[drawBufferIndex]);
     fn_1_129D0();
 }
 
@@ -5510,7 +5510,7 @@ void fn_1_D13C(void) {
     s32 k;
     u16 ids[2];
     s32 i;
-    d = (DbgScene *)insertGraphicDrawingFunction(fn_1_CDC8, currentDrawingItem->priority + 1);
+    d = (DbgScene *)insertSceneTask(fn_1_CDC8, currentDrawingItem->priority + 1);
     lbl_1_bss_60E8 = (u32)d;
     d->state = lbl_1_bss_6940[lbl_1_bss_5F73].f44;
     switch (lbl_1_bss_68FC.f40[lbl_1_bss_5F73]) {
@@ -5646,7 +5646,7 @@ void fn_1_CC24(void) {
     if (!lbl_1_bss_30BC) {
         DbgScene *d;
         lbl_1_bss_30BC = TRUE;
-        d = (DbgScene *)insertGraphicDrawingFunction(fn_1_CCC8, (u16)(currentDrawingItem->priority + 1));
+        d = (DbgScene *)insertSceneTask(fn_1_CCC8, (u16)(currentDrawingItem->priority + 1));
         if (lbl_1_bss_5F69 != 0) {
             d->data = lbl_1_bss_67B8[1];
             d->count = lbl_1_data_F56C;
@@ -5662,8 +5662,8 @@ void fn_1_CB9C(BOOL flag) {
     if (flag) {
         lbl_1_bss_30BC = FALSE;
     } else {
-        PSMTXCopy(lbl_1_bss_30C0.mtx58, lbl_1_data_F4F8[drawStadiumRelated].mtx);
-        fn_800A7D4C(8, &lbl_1_data_F4F8[drawStadiumRelated]);
+        PSMTXCopy(lbl_1_bss_30C0.mtx58, lbl_1_data_F4F8[drawBufferIndex].mtx);
+        addDrawCallback(8, &lbl_1_data_F4F8[drawBufferIndex]);
     }
 }
 

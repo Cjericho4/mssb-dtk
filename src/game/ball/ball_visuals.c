@@ -25,14 +25,14 @@
 
 extern void setScissorAndProjection(int);
 extern void SetDisplayStateTexture(void* texture, int arg1, int arg2);
-extern void fn_800A7D4C(s32 arg0, void* arg1);
+extern void addDrawCallback(s32 arg0, void* arg1);
 extern void fn_80023EEC(void* list, Vec* buffer, s32 capacity);
 extern void fn_80023E48(void* list, Vec* point);
 extern void fn_80023D4C(void* list, Vec* out);
 extern BOOL fn_80023DFC(void* list, Vec* out);
 extern BOOL fn_80023D98(void* list, Vec* out);
 
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern u8 lbl_80366158[0x30];
 extern u8 animRelated[0x124];
 extern f32 lbl_803CB740[];
@@ -1060,7 +1060,7 @@ void ballAnimationSubFun4(void) {
             }
         }
         if (lbl_3_bss_1630.count >= 2) {
-            node = (TrailDrawNode*)insertGraphicDrawingFunction(fn_3_678B8, 1000);
+            node = (TrailDrawNode*)insertSceneTask(fn_3_678B8, 1000);
             if (lbl_3_bss_16A0 == 6 || lbl_3_bss_16A0 == 7) {
                 node->direction = &node->directionStorage;
                 node->directionStorage.x = 1.0f;
@@ -1069,7 +1069,7 @@ void ballAnimationSubFun4(void) {
             } else {
                 node->direction = NULL;
             }
-            fn_800A7D4C(0, &lbl_3_data_69A0[drawStadiumRelated]);
+            addDrawCallback(0, &lbl_3_data_69A0[drawBufferIndex]);
             if (lbl_80366158[0x28] == 0) {
                 if (lbl_3_bss_20C != 0) {
                     lbl_3_bss_20C -= lbl_3_bss_20C > 0;
@@ -1085,31 +1085,31 @@ void ballAnimationSubFun4(void) {
 
 // .text:0x000678B8 size:0x190 mapped:0x806A694C
 void fn_3_678B8(void) {
-    s32 idx = drawStadiumRelated;
+    s32 idx = drawBufferIndex;
     s32 dir;
 
     dir = (fn_3_67EF0(&lbl_3_bss_1630, 60, lbl_3_bss_520[idx], lbl_3_bss_320[idx],
                       (u32)lbl_3_bss_16A8 | 0xFFFFFF00, lbl_3_data_6880[lbl_3_bss_16A0].width,
                       lbl_3_bss_260[idx], lbl_3_bss_220[idx], ((TrailDrawNode*)currentDrawingItem)->direction) +
            1) >> 1;
-    lbl_3_bss_164C[drawStadiumRelated][0].positions = lbl_3_bss_520[drawStadiumRelated];
-    lbl_3_bss_164C[drawStadiumRelated][0].texCoords = lbl_3_data_6860;
-    lbl_3_bss_164C[drawStadiumRelated][0].colors = lbl_3_bss_320[drawStadiumRelated];
-    lbl_3_bss_164C[drawStadiumRelated][1].positions = lbl_3_bss_260[drawStadiumRelated];
-    lbl_3_bss_164C[drawStadiumRelated][1].texCoords = lbl_3_data_6860;
-    lbl_3_bss_164C[drawStadiumRelated][1].colors = lbl_3_bss_220[drawStadiumRelated];
-    lbl_3_bss_164C[drawStadiumRelated][1].displayListSize = sizeof(lbl_3_data_6980);
-    lbl_3_bss_164C[drawStadiumRelated][1].displayList = lbl_3_data_6980;
+    lbl_3_bss_164C[drawBufferIndex][0].positions = lbl_3_bss_520[drawBufferIndex];
+    lbl_3_bss_164C[drawBufferIndex][0].texCoords = lbl_3_data_6860;
+    lbl_3_bss_164C[drawBufferIndex][0].colors = lbl_3_bss_320[drawBufferIndex];
+    lbl_3_bss_164C[drawBufferIndex][1].positions = lbl_3_bss_260[drawBufferIndex];
+    lbl_3_bss_164C[drawBufferIndex][1].texCoords = lbl_3_data_6860;
+    lbl_3_bss_164C[drawBufferIndex][1].colors = lbl_3_bss_220[drawBufferIndex];
+    lbl_3_bss_164C[drawBufferIndex][1].displayListSize = sizeof(lbl_3_data_6980);
+    lbl_3_bss_164C[drawBufferIndex][1].displayList = lbl_3_data_6980;
     if (dir) {
-        lbl_3_bss_164C[drawStadiumRelated][0].displayListSize = sizeof(lbl_3_bss_1060);
-        lbl_3_data_69A0[drawStadiumRelated].meshes[0] = &lbl_3_bss_164C[drawStadiumRelated][1];
-        lbl_3_bss_164C[drawStadiumRelated][0].displayList = lbl_3_bss_1060;
-        lbl_3_data_69A0[drawStadiumRelated].meshes[1] = &lbl_3_bss_164C[drawStadiumRelated][0];
+        lbl_3_bss_164C[drawBufferIndex][0].displayListSize = sizeof(lbl_3_bss_1060);
+        lbl_3_data_69A0[drawBufferIndex].meshes[0] = &lbl_3_bss_164C[drawBufferIndex][1];
+        lbl_3_bss_164C[drawBufferIndex][0].displayList = lbl_3_bss_1060;
+        lbl_3_data_69A0[drawBufferIndex].meshes[1] = &lbl_3_bss_164C[drawBufferIndex][0];
     } else {
-        lbl_3_bss_164C[drawStadiumRelated][0].displayListSize = sizeof(lbl_3_bss_11E0);
-        lbl_3_bss_164C[drawStadiumRelated][0].displayList = lbl_3_bss_11E0;
-        lbl_3_data_69A0[drawStadiumRelated].meshes[0] = &lbl_3_bss_164C[drawStadiumRelated][0];
-        lbl_3_data_69A0[drawStadiumRelated].meshes[1] = &lbl_3_bss_164C[drawStadiumRelated][1];
+        lbl_3_bss_164C[drawBufferIndex][0].displayListSize = sizeof(lbl_3_bss_11E0);
+        lbl_3_bss_164C[drawBufferIndex][0].displayList = lbl_3_bss_11E0;
+        lbl_3_data_69A0[drawBufferIndex].meshes[0] = &lbl_3_bss_164C[drawBufferIndex][0];
+        lbl_3_data_69A0[drawBufferIndex].meshes[1] = &lbl_3_bss_164C[drawBufferIndex][1];
     }
     removeCurrentDrawingItem();
 }

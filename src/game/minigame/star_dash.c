@@ -93,7 +93,7 @@ extern u8 sD_powerupRollThreshold;
 extern s16 sD_powerupTimers[3];
 extern s16 sD_cameraShakeDuration;
 extern f32 sD_cameraShakeAmplitude;
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern f32 sD_aiSprintThresholds[4];
 extern f32 sD_aiHolderChaseRadii[4];
 extern f32 sD_aiThwompAvoidRadii[4];
@@ -2465,7 +2465,7 @@ void sD_UpdateAI(void) {
         quadrant = sD_GetQuadrant(rx, rz);
         switch (ai->state) {
         case 0:
-            if (drawStadiumRelated != 0 && dash->sprintSpeedMultiplier <= sD_aiSprintThresholds[strength]) {
+            if (drawBufferIndex != 0 && dash->sprintSpeedMultiplier <= sD_aiSprintThresholds[strength]) {
                 if (SD.fireBarPhase == 0 || p == SD.holder || sD_FireBarZone(rx, rz, 5.0f) == 0) {
                     g_Minigame.aiInputs[character].buttonInput = g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_B;
                 }

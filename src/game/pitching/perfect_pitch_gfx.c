@@ -90,7 +90,7 @@ typedef struct _PerfectPitchSharedBlock {
 
 extern PerfectPitchSharedBlock lbl_3_common_bss_35154;
 #define ANIM_OBJ(i) ((PerfectPitchActor*)hugeAnimStruct.objects[i])
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern struct {
     u8 _00[0x28];
     u8 _28;
@@ -108,7 +108,7 @@ static PerfectPitchEntryTable lbl_3_data_17D18 = {
     { 3, 0 },
 };
 
-extern void fn_800A7D4C(s32 arg0, void* arg1);
+extern void addDrawCallback(s32 arg0, void* arg1);
 extern void fn_800BDA24(void* arg);
 
 // .text:0x000CB344 size:0x68
@@ -175,7 +175,7 @@ void perfectPitchGraphicsRelated(void) {
     int count;
     int i;
 
-    node = (PerfectPitchNode*)insertGraphicDrawingFunction(fn_3_CAE00, 1);
+    node = (PerfectPitchNode*)insertSceneTask(fn_3_CAE00, 1);
     node->frame = 0;
     node->actorIndex = g_Pitcher.rosterID;
     memcpy(&pos, &g_Pitcher.ballCurrentPosition, sizeof(VecXYZ));
@@ -219,12 +219,12 @@ void fn_3_CAE00(void) {
     PerfectPitchActor* actor = ANIM_OBJ(node->actorIndex);
 
     if (node->stop == FALSE && actor != NULL) {
-        fn_800A7D4C(0, &lbl_3_data_17D18.entries[node->slot][drawStadiumRelated]);
-        lbl_3_data_17D18.entries[node->slot][drawStadiumRelated].frame = node->frame;
-        lbl_3_data_17D18.entries[node->slot][drawStadiumRelated].pos.x = node->pos.x;
-        lbl_3_data_17D18.entries[node->slot][drawStadiumRelated].pos.y = node->pos.y;
-        lbl_3_data_17D18.entries[node->slot][drawStadiumRelated].pos.z = node->pos.z;
-        lbl_3_data_17D18.entries[node->slot][drawStadiumRelated].rot = node->rot;
+        addDrawCallback(0, &lbl_3_data_17D18.entries[node->slot][drawBufferIndex]);
+        lbl_3_data_17D18.entries[node->slot][drawBufferIndex].frame = node->frame;
+        lbl_3_data_17D18.entries[node->slot][drawBufferIndex].pos.x = node->pos.x;
+        lbl_3_data_17D18.entries[node->slot][drawBufferIndex].pos.y = node->pos.y;
+        lbl_3_data_17D18.entries[node->slot][drawBufferIndex].pos.z = node->pos.z;
+        lbl_3_data_17D18.entries[node->slot][drawBufferIndex].rot = node->rot;
         if (lbl_80366158._28 == 0) {
             node->frame++;
         }

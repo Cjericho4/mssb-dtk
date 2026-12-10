@@ -27,8 +27,8 @@ f32 lbl_3_data_2A478[8] = {
     0.09765625f, 1.0f, 0.0f, 1.0f,
 };
 extern void fn_80033B58(void*, int, int, int);
-extern void fn_800A7D4C(int, void*);
-extern u8 drawStadiumRelated;
+extern void addDrawCallback(int, void*);
+extern u8 drawBufferIndex;
 void* lbl_3_data_2A498[2][2] = {
     {0, (void*)fn_3_16DFC4},
     {0, (void*)fn_3_16DFC4},
@@ -68,7 +68,7 @@ void animateScoreBoardCheck(void* texture, int subTexture) {
         objOrTextureCount = subTexture;
         lbl_3_bss_D6EC = FALSE;
         memset(lbl_3_bss_D6F0, 0, 0x18);
-        insertGraphicDrawingFunction(animateScoreBoard, 5);
+        insertSceneTask(animateScoreBoard, 5);
     }
 }
 
@@ -101,7 +101,7 @@ void animateScoreBoard(void) {
         (g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_LAP)) {
         fn_3_16E1A0();
     }
-    fn_800A7D4C(1, lbl_3_data_2A498[drawStadiumRelated]);
+    addDrawCallback(1, lbl_3_data_2A498[drawBufferIndex]);
 }
 
 // .text:0x0016E1A0 size:0x4C mapped:0x807AD234

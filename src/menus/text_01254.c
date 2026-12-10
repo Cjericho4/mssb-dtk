@@ -37,7 +37,7 @@ void fn_2_12988(void);
 int fn_800697B0(void);
 void startMemoryCardCheck(void);
 void startMenuMusic(void);
-void *insertGraphicDrawingFunction(void (*func)(void), u32 priority);
+void *insertSceneTask(void (*func)(void), u32 priority);
 
 void fn_2_74D8C(void);
 void fn_80021AC8(void);

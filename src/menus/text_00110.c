@@ -5,7 +5,7 @@
 #include "Unknown/game_set_up_step.h"
 
 extern Text00110Ctl *menuControlVariables;
-extern u8 AtBat_ButtonInput1[];
+extern u8 g_PadInput[];
 extern u8 g_d_GameSettings[];
 extern GameSetUpStep gameSetUpStep;
 extern u8 Static_Stats_Tables[];
@@ -27,13 +27,13 @@ void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 
 #define OBJ_U8(obj, off) (*((u8 *)(obj) + (off)))
 #define NODE_U16(node, off) (*(u16 *)((u8 *)(node) + (off)))
-#define AT_BAT_U16(idx, off) (*(u16 *)(AtBat_ButtonInput1 + (idx) * 0x20 + (off)))
+#define AT_BAT_U16(idx, off) (*(u16 *)(g_PadInput + (idx) * 0x20 + (off)))
 #define CURSOR_WRAP(x) ((x) % 32)
 
 // .text:0x00000A14 size:0x5C mapped:0x8063FAA8
 void fn_2_A14(void) {
-    insertGraphicDrawingFunction(fn_2_160, 0x1000);
-    insertGraphicDrawingFunction(fn_2_110, 0xF000);
+    insertSceneTask(fn_2_160, 0x1000);
+    insertSceneTask(fn_2_110, 0xF000);
     menuControlVariables->currentState = 0;
     menuControlVariables->currentScreen = 0;
 }
@@ -42,7 +42,7 @@ void fn_2_A14(void) {
 void fn_2_978(void) {
     u8 screen = lbl_80366158[0x1D];
 
-    insertGraphicDrawingFunction(currentScreenFunctionChooser, 0x2000);
+    insertSceneTask(currentScreenFunctionChooser, 0x2000);
     switch (screen) {
     case 0:
         changeScreenVariables(0x11);
@@ -85,7 +85,7 @@ void fn_2_794(void) {
     case 0:
         *(s16 *)((u8 *)node + 0x10) = 0;
         fn_2_A14();
-        insertGraphicDrawingFunction(fn_2_940, 0x100);
+        insertSceneTask(fn_2_940, 0x100);
         menuControlVariables->unk00++;
         break;
     case 1:
@@ -119,7 +119,7 @@ void fn_2_708(void) {
     fn_800A97D0(0x10, 0x1E);
     menuControlVariables->unk00 = 0;
     NODE_U16(node, 0x14) = 0;
-    insertGraphicDrawingFunction(fn_2_664, 0x1000);
+    insertSceneTask(fn_2_664, 0x1000);
     currentDrawingItem->func = fn_2_554;
 }
 
@@ -168,7 +168,7 @@ void fn_2_554(void) {
     case 3:
         if (lbl_803C6CF8[0x715] == 1) {
             node->func = fn_2_794;
-            lbl_2_bss_4 = insertGraphicDrawingFunction(fn_2_374, 0x8000);
+            lbl_2_bss_4 = insertSceneTask(fn_2_374, 0x8000);
         }
         break;
     default:

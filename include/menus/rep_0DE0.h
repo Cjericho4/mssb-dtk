@@ -43,7 +43,7 @@ typedef struct {
 
 extern HugeAnimStruct *lbl_2_bss_340140;
 extern Rep0DEMtxBlock lbl_2_bss_1A81D4;
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern Vec lbl_2_data_2E9D0;
 extern f32 lbl_2_bss_B29C;
 extern f32 lbl_2_data_2E9C4[];

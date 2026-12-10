@@ -202,7 +202,7 @@ void fn_3_5A28C(void) {
         break;
     case 8:
         FrameCountOfEntireGame.loadingDone = FALSE;
-        insertGraphicDrawingFunction(manageLoadingState, 0);
+        insertSceneTask(manageLoadingState, 0);
         g_UnkSimulation_31AC0.step++;
         break;
     case 9:
@@ -393,7 +393,7 @@ void fn_3_59C2C(void) {
         break;
     case 4:
         FrameCountOfEntireGame.loadingDone = FALSE;
-        insertGraphicDrawingFunction(manageLoadingState, 0);
+        insertSceneTask(manageLoadingState, 0);
         g_UnkSimulation_31AC0.step++;
         break;
     case 5:

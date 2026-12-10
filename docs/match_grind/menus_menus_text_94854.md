@@ -1,25 +1,34 @@
-# menus/menus/text_94854 checkpoint (Opus pass)
+# menus/menus/text_94854  (.text 87.18%, 6/16 functions matched)
+readability pass pending: fn_2_95F3C, fn_2_95B28, fn_2_95604, fn_2_948B8, fn_2_9486C, fn_2_94854
 
-Unit fuzzy 84.15 -> ~87.2.
+| function | status | pct | what is left |
+|---|---|---|---|
+| fn_2_96D20 | pending | 90.79 | menuNumber stores: target stores [9] before [0] |
+| fn_2_96AD4 | pending | 92.60 | target recomputes i+15 and i+21 per call; ours reuses them (one more saved register). Pair helper gives the same score; inner part as loops is worse (85.9) |
+| fn_2_96698 | pending | 82.28 | no attempts logged in this file |
+| fn_2_96118 | pending | 83.99 | no attempts logged in this file |
+| fn_2_95FE0 | pending | 79.26 | no attempts logged in this file |
+| fn_2_95E80 | pending | 90.72 | no attempts logged in this file |
+| fn_2_95B78 | pending | 91.43 | no attempts logged in this file |
+| fn_2_95654 | pending | 98.24 | no attempts logged in this file |
+| fn_2_94A8C | pending | 81.77 | `(firstHandle + sel) + K` is not folded (same open question as text_744C8 and text_71EC4). Target loads lbl_2_bss_1033C after the state test |
+| fn_2_9493C | pending | 86.45 | no attempts logged in this file |
 
-| function    | status  | pct            |
-|-------------|---------|----------------|
-| fn_2_95604 / 95B28 / 95F3C | matched | -> 100 |
-| fn_2_96AD4  | pending | 74.22 -> 92.60 |
-| fn_2_94A8C  | pending | 79.31 -> 81.77 |
-| fn_2_96698  | pending | 78.99 -> 82.28 |
-| fn_2_95E80  | pending | 85.09 -> 90.72 |
-| fn_2_9493C  | pending | 83.30 -> 86.45 |
-| fn_2_96D20  | pending | 89.41 -> 90.45 |
-| fn_2_95FE0 / 96118 / 95B78 / 95654 | pending | 79-98 |
+## fn_2_96D20
+dead ends:
+- Source order, [0] stored before [9]: 90.45.
+- A local for menuNumber: 89.4.
+next: target stores [9] first. Try reversing the two stores.
 
-readability pass: stepStateIs helper (gameSetUpStep.stepFlags[13][0] 0/1/2, enum-shaped, no enum).
-Quirk kept: fn_2_96AD4 indexes record i + 16 with i left at 3 by the loop (commented).
+## fn_2_96AD4
+dead ends:
+- Pair helper: same score. Inner part as loops: 85.9.
+next: target recomputes i+15 and i+21 per call. Ours reuses them, which costs one saved register.
 
-## Hypothesis log
-- stepFlags[13][0] tests: target materialises the bool -> `stepStateIs(k)` ternary helper on the global (+3..+14 on 8 fns).
-- fn_2_94A8C: switch on flow->selected read at the switch; the flow pointer set inside the state test (target loads
-  lbl_2_bss_1033C after it). Left: (firstHandle + sel) + K not folded (same open question as text_744C8/71EC4).
-- fn_2_96AD4: switch(i) for the per-row icons; flag read through the global at the end; record i+16 (i == 3).
-  Left: target recomputes i+15/i+21 per call (ours CSEs, one more saved reg); pair helper same, inner part loops worse (85.9).
-- fn_2_96D20: menuNumber stores: [0] before [9] in source scores 90.45; no local 89.4. Target stores [9] first.
+## fn_2_94A8C
+next: fold `(firstHandle + sel) + K`. Target loads lbl_2_bss_1033C after the state test.
+
+## Open questions
+- gameSetUpStep.stepFlags[13][0] takes the values 0, 1 and 2. It is enum-shaped and no enum exists. The `stepStateIs(k)` helper stands in for the test.
+- `(firstHandle + sel) + K` folding is an open question here and in text_744C8 and text_71EC4.
+- fn_2_96AD4 indexes record i+16 with i left at 3 by the loop. Quirk kept and commented.

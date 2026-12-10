@@ -45,7 +45,7 @@ void fn_2_4AB1C(void);
 int fn_2_46D00(void);
 
 #define WB(off) (lbl_2_bss_1A824C[(off)])
-#define PADH(i, off) (*(u16 *)((u8 *)&AtBat_ButtonInput1 + (i) * 0x20 + (off)))
+#define PADH(i, off) (*(u16 *)((u8 *)&g_PadInput + (i) * 0x20 + (off)))
 
 DebugMenuText lbl_2_data_2B78 = {
     { "BAT FIRST", "BAT LAST" },

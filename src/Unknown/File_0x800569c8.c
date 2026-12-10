@@ -21,7 +21,7 @@ void fn_80053FE8(void);
 
 void updateMenuNumbers(void) {
     if (g_d_GameSettings._06 == 2) {
-        insertGraphicDrawingFunction(fn_80053FE8, 0);
+        insertSceneTask(fn_80053FE8, 0);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             SET_MENU(0x15);
         } else {
@@ -32,5 +32,5 @@ void updateMenuNumbers(void) {
     } else {
         SET_MENU(6);
     }
-    insertGraphicDrawingFunction(newMenuRelated, 0x3000);
+    insertSceneTask(newMenuRelated, 0x3000);
 }

@@ -497,7 +497,7 @@ static inline void linkHandItemNode(ModelObject* cur, u8 flag) {
             (maxVar) = v_;                  \
         }                                   \
     } while (0)
-#define STADIUM_HOOK() (lbl_803CB7AC[drawStadiumRelated == 0])
+#define STADIUM_HOOK() (lbl_803CB7AC[drawBufferIndex == 0])
 #define CAMERA_VIEW(mode) ((MtxPtr)((u8*)returnFloatFromModeIndex(mode) + 0x40))
 #define RUN_STADIUM_HOOK(mode, arg)                      \
     if (STADIUM_HOOK() != NULL) {                        \
@@ -1161,7 +1161,7 @@ static inline void copyLastDispObj(sBone* bone, Actor* src) {
 
 #undef NO_BONE
 #undef lbl_800EEAAC
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern void (*lbl_803CB7AC[2])(Mtx view, int flag, u32 pass);
 typedef struct StadiumResetView {
     /*0x0000*/ u8 _0000[0x0004];
@@ -1765,7 +1765,7 @@ void challengeMapRelated(void);
 void fn_8001AAA4(void);
 void fn_8001AAF0(void);
 void fn_8001AB10(StadiumModel* model, Mtx camera);
-void fn_8001AF98(void);
+void drawShadowMap(void);
 void fn_8001B200(void);
 void fn_8001B214(void (*func)(void));
 void fn_8001B224(void);
@@ -1803,7 +1803,7 @@ void fn_8001E0D8(ActorObjectTable* table, int group, MtxPtr camera);
 void fn_8001E460(void (*func)(Mtx view, int flag, u32 pass));
 void setNullPtrForStadiumObjs(void);
 void fn_8001E488(void);
-void fn_8001E784(void);
+void setupStadiumLights(void);
 void fn_8001F16C(void);
 void resetGameStadiumStateOnExit(void);
 void challengeMapMaybe(void);
@@ -3378,7 +3378,7 @@ BOOL fn_80017098(int team, int idx, int c, int d, int e, int f) {
     s32 slot;
 
     if (f >= 0) {
-        task = insertGraphicDrawingFunction(fn_800177B4, 0);
+        task = insertSceneTask(fn_800177B4, 0);
         slot = d;
     } else {
         for (i = 0; i < 13; i++) {
@@ -3408,7 +3408,7 @@ BOOL fn_80017098(int team, int idx, int c, int d, int e, int f) {
                 return TRUE;
             }
         }
-        task = insertGraphicDrawingFunction(fn_800177B4, 0);
+        task = insertSceneTask(fn_800177B4, 0);
         if (d >= 9) {
             for (slot = 9; slot < 13; slot++) {
                 if (HA_SLOTS.flags[slot] < 0) {
@@ -4342,7 +4342,7 @@ void fn_800196D8(void) {
 
     switch (*itemState) {
     case 0:
-        fresh = insertGraphicDrawingFunction(fn_800188C0, 0);
+        fresh = insertSceneTask(fn_800188C0, 0);
         *((u8*)fresh + 0x14) = 0;
         *((u8*)fresh + 0x16) = 0;
         *((u8*)fresh + 0x17) = 0xFF;
@@ -4378,7 +4378,7 @@ void fn_80019A60(void) {
     DrawingSceneStruct* task;
     s32 i;
 
-    task = insertGraphicDrawingFunction(fn_800196D8, 0);
+    task = insertSceneTask(fn_800196D8, 0);
     *(u8*)&task->unk_14 = 0;
     task->currentDrawingItem->state = 0;
 
@@ -4452,7 +4452,7 @@ void fn_80019C00(void) {
         (*itemState)++;
         break;
     case 1:
-        fresh = insertGraphicDrawingFunction(fn_800188C0, 0);
+        fresh = insertSceneTask(fn_800188C0, 0);
         *((u8*)fresh + 0x14) = 0;
         *((u8*)fresh + 0x16) = 0;
         *((u8*)fresh + 0x17) = 0xFF;
@@ -4507,7 +4507,7 @@ void fn_8001A25C(void) {
     DrawingSceneStruct* task;
     s32 i;
 
-    task = insertGraphicDrawingFunction(fn_80019C00, 0);
+    task = insertSceneTask(fn_80019C00, 0);
     *(u8*)&task->unk_14 = 0;
     task->currentDrawingItem->state = 0;
 
@@ -4605,7 +4605,7 @@ void challengeMapRelated(void) {
         break;
     case 2: {
         ChallengeMapNode *fresh =
-            (ChallengeMapNode *)insertGraphicDrawingFunction(fn_800188C0, 0);
+            (ChallengeMapNode *)insertSceneTask(fn_800188C0, 0);
 
         fresh->step = 0;
         fresh->_16 = 0;
@@ -4645,7 +4645,7 @@ void challengeMapRelated(void) {
 #undef hugeAnimStruct
 
 void fn_8001AAA4(void) {
-    DrawingSceneStruct* item = insertGraphicDrawingFunction(challengeMapRelated, 0);
+    DrawingSceneStruct* item = insertSceneTask(challengeMapRelated, 0);
 
     ((u8*)item)[0x14] = 0;
     item->currentDrawingItem->state = 0;
@@ -4743,7 +4743,7 @@ void fn_8001AB10(StadiumModel* model, Mtx camera) {
     drawActorEntry(entry, 0, world);
 }
 
-void fn_8001AF98(void) {
+void drawShadowMap(void) {
     BOOL isToyField = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD;
     ShadowCamera cam;
     f32 projection[7];
@@ -6026,7 +6026,7 @@ void fn_8001E0D8(ActorObjectTable* table, int group, MtxPtr camera) {
 }
 
 void fn_8001E460(void (*func)(Mtx view, int flag, u32 pass)) {
-    lbl_803CB7AC[drawStadiumRelated] = func;
+    lbl_803CB7AC[drawBufferIndex] = func;
 }
 
 void setNullPtrForStadiumObjs(void) {
@@ -6068,7 +6068,7 @@ void fn_8001E488(void) {
     }
 }
 
-void fn_8001E784(void) {
+void setupStadiumLights(void) {
     s32 i;
     s32 k;
     s32 mode;

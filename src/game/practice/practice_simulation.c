@@ -125,8 +125,8 @@ static inline void practiceResetForMenu(void) {
     volatile PracticeStruct* practice = &g_Practice;
     int row;
     int col;
-    insertGraphicDrawingFunction(possiblyTransitionBlackScreen, 2);
-    insertGraphicDrawingFunction(drawStadium, 4);
+    insertSceneTask(possiblyTransitionBlackScreen, 2);
+    insertSceneTask(drawStadium, 4);
     *(volatile u8*)&hugeAnimStruct._307E = FALSE;
     practice->practiceType = PRACTICE_TYPE_PITCHING;
     practice->baserunningActiveRunners[0] = FALSE;
@@ -270,8 +270,8 @@ void practice_loadCharacter(int team, int slot, int character, int flags) {
 void practiceLoadingRelatedMaybe(void) {
     int row;
     int col;
-    insertGraphicDrawingFunction(possiblyTransitionBlackScreen, 2);
-    insertGraphicDrawingFunction(drawStadium, 4);
+    insertSceneTask(possiblyTransitionBlackScreen, 2);
+    insertSceneTask(drawStadium, 4);
     hugeAnimStruct._307E = FALSE;
     g_Practice.practiceType = PRACTICE_TYPE_PITCHING;
     g_Practice.baserunningActiveRunners[0] = FALSE;

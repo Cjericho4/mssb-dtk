@@ -2,38 +2,12 @@
 
 ## Matching a file
 
-When asked to match a source file, pick the agent from the file's state:
+Use the `match` agent (Opus) for any source file with functions below 100%. It does its own edits, builds and diffs. Never run two on the same file at once.
 
-- **No checkpoint, or the `.c` still has `return;` stubs** → `match-sonnet`
-  (first pass: draft every function, fix data sections, take cheap wins).
-- **A checkpoint exists with `pending` functions** → `match` (Opus second
-  pass: grind the near-misses).
+Each file's checkpoint is `docs/match_grind/<objdiff unit name with / as _>.md` (unit `game/game/batting/charge_effects` → `game_game_batting_charge_effects.md`). It lists only what is left: unmatched functions, their dead ends, and the next lead. Commit it with the source changes it describes. When a file reaches 100%, lessons that help other files move to `docs/matching/` and the checkpoint is cut to its header and `Status: complete`. `<unit>.sweep.md` and `sweep_wins.json` belong to `tools/match_sweep.py`. Scratch files go in the gitignored `build/.match_grind/`.
 
-The checkpoint is `docs/match_grind/<objdiff-unit-name-with-slashes-as-underscores>.md`,
-e.g. unit `game/game/batting/charge_effects` →
-`game_game_batting_charge_effects.md`. Both agents do their own edits,
-builds and diffs; there are no worker agents. Never run both on the same
-file at once.
-
-Checkpoints are tracked in git so the record of what has already been tried
-survives between sessions, machines and clones. Commit a file's checkpoint
-together with the source changes it describes, and keep it once the file
-reaches 100% (mark it `Status: complete`) rather than deleting it. Only
-throwaway artifacts -- source backups, diff JSON, trial scripts -- belong in
-the gitignored `build/.match_grind/`.
-
-`docs/match_grind/<unit>.sweep.md` is the machine-written companion: the log of
-variants `tools/match_sweep.py` has already built for that unit. It is not a
-checkpoint and does not change which agent a file goes to.
+Cross-file lessons live in `docs/matching/`, indexed by `docs/matching/README.md`.
 
 ## After a function reaches 100%
 
-Matching is not the finish line. Both agents must run a readability pass over
-each function once it is 100% (the "Post-match readability pass" section of
-`.claude/agents/match.md`): replace bare values with the game's enums and
-symbols -- `CHAR_ID` / `CHAR_ID_NONE`, `INPUT_BUTTON` and the other
-`E(storage, ENUM)` types, `TRUE`/`FALSE` for booleans, named sentinels and
-struct fields -- including initialised data tables, then re-diff to confirm
-it is still 100%. Only use a name when the evidence supports it; if a value
-looks enum-shaped but no enum exists, note it in the checkpoint rather than
-inventing one.
+Run the readability pass in `.claude/agents/match.md`: replace bare values with the game's enums and names (`CHAR_ID` / `CHAR_ID_NONE`, `INPUT_BUTTON`, other `E(storage, ENUM)` types, `TRUE`/`FALSE`, sentinels, struct fields), including initialised data tables, then confirm it is still 100%. Use a name only on evidence; note enum-shaped values with no enum in the checkpoint.

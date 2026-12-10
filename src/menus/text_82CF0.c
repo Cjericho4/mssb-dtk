@@ -187,7 +187,7 @@ void fn_2_851A8(void) {
             case 3:
                 if (menuCursors[0] == 0) {
                     gameSetUpStep.stepFlags[0][0] = 2;
-                    insertGraphicDrawingFunction(fn_2_85160, currentDrawingItem->priority)->state = 0xB4;
+                    insertSceneTask(fn_2_85160, currentDrawingItem->priority)->state = 0xB4;
                 } else {
                     updateCharacterSelectProcessCode(0, 4);
                 }
@@ -221,7 +221,7 @@ void loadStadiumScreen_maybe(void) {
     menuNumber[0] = 5;
     menuNumber[9] = menuNumber[8];
     menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x58);
-    insertGraphicDrawingFunction(stadiumScreenAnimations_maybe, 0x3000);
+    insertSceneTask(stadiumScreenAnimations_maybe, 0x3000);
 }
 
 // .text:0x00084FA8 size:0x160 mapped:0x806C403C
@@ -687,15 +687,15 @@ void fn_2_83744(TextScene *scene) {
 // .text:0x000836A4 size:0xA0 mapped:0x806C2738
 void fn_2_836A4(void) {
     if (cardCheck[0x47] != 0) {
-        insertGraphicDrawingFunction(fn_80053FE8, 0);
+        insertSceneTask(fn_80053FE8, 0);
     }
     menuNumber[9] = menuNumber[8];
     menuNumber[0] = 0xC;
     menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0xC8);
     if (menuControlVariables->previousScreen != 9) {
-        insertGraphicDrawingFunction(fn_2_82DE8, 0x3000);
+        insertSceneTask(fn_2_82DE8, 0x3000);
     }
-    insertGraphicDrawingFunction(fn_2_834F0, 0x3000);
+    insertSceneTask(fn_2_834F0, 0x3000);
 }
 
 // .text:0x000834F0 size:0x1B4 mapped:0x806C2584
@@ -848,9 +848,9 @@ void fn_2_82EC0(void) {
 void relatedToTeamSelection4(void) {
     if (menuControlVariables->previousScreen != 0xB &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        insertGraphicDrawingFunction(fn_2_82DE8, 0x3000);
+        insertSceneTask(fn_2_82DE8, 0x3000);
     }
-    insertGraphicDrawingFunction(relatedToTeamSelection3, 0x3000);
+    insertSceneTask(relatedToTeamSelection3, 0x3000);
 }
 
 // .text:0x00082DE8 size:0x70 mapped:0x806C1E7C

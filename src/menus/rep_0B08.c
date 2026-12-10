@@ -175,7 +175,7 @@ s16 fn_2_4A234(f32 x, f32 y);
 s16 fn_2_4A310(s16 a, s16 b);
 
 extern u8 lbl_2_data_2A340[];
-extern u8 AtBat_ButtonInput1[];
+extern u8 g_PadInput[];
 extern f32 lbl_2_bss_A170;
 s32 fn_2_8CC88(s32 p);
 void fn_2_46C88(s32 a, s32 b);
@@ -1734,8 +1734,8 @@ void fn_2_6A708(void) {
     PSVECSubtract(&tmp, (Vec *)lbl_2_data_2A340, &v);
     v.z *= -1.0f;
     v.x *= -1.0f;
-    tmp.x += (s8)AtBat_ButtonInput1[(s8)ANIM->unk197863 * 0x20 + 0x10] / 768.0f;
-    tmp.z += (s8)AtBat_ButtonInput1[(s8)ANIM->unk197863 * 0x20 + 0x11] / 768.0f;
+    tmp.x += (s8)g_PadInput[(s8)ANIM->unk197863 * 0x20 + 0x10] / 768.0f;
+    tmp.z += (s8)g_PadInput[(s8)ANIM->unk197863 * 0x20 + 0x11] / 768.0f;
     if (v.x != 0.0f || v.z != 0.0f) {
         lbl_2_bss_A170 = fn_2_4A1E8(v.z);
     }

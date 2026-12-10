@@ -16,7 +16,7 @@ extern struct {
 } g_TeamManagement;
 
 void createTeamManagementScreen_inGame(u32 priority, s8 team, u8 player) {
-    insertGraphicDrawingFunction(pauseMenuSelection, priority);
+    insertSceneTask(pauseMenuSelection, priority);
     g_TeamManagement.teamManagementProcessID = 0;
     g_TeamManagement.teamThatPaused = team;
     g_TeamManagement.onMainPauseMenu = 0;

@@ -82,18 +82,18 @@ static inline void bindTracks(ActorBindFile* file, ActorBindActor* actor) {
 #define ACT_DESC(ctl) ((ActRelatedDesc*)((u8*)(ctl) + 0x18 + (ctl)->s0A * 8))
 
 s32 lbl_803CBC68[2];
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 
 static inline int ctlMidActive(ActRelatedCtl* ctl) {
     if (ctl != NULL) {
-        return ctl->flagMid & (1 << (drawStadiumRelated != 0));
+        return ctl->flagMid & (1 << (drawBufferIndex != 0));
     }
     return 0;
 }
 
 static inline int ctlLowActive(ActRelatedCtl* ctl) {
     if (ctl != NULL) {
-        return ctl->flagLow & (1 << (drawStadiumRelated != 0));
+        return ctl->flagLow & (1 << (drawBufferIndex != 0));
     }
     return 0;
 }
@@ -446,10 +446,10 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     }
 
     if (ctl != NULL) {
-        ctl->flagMid = ctl->flagMid & (1 << (drawStadiumRelated == 0));
+        ctl->flagMid = ctl->flagMid & (1 << (drawBufferIndex == 0));
     }
     if (ctl != NULL) {
-        ctl->flagLow = ctl->flagLow & (1 << (drawStadiumRelated == 0));
+        ctl->flagLow = ctl->flagLow & (1 << (drawBufferIndex == 0));
     }
 }
 

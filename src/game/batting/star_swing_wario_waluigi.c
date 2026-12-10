@@ -85,7 +85,7 @@ void fn_3_160814(int side) {
     u8 tableSide;
     if (lbl_3_common_bss_35154.active == 0) {
         priority = currentDrawingItem->priority + 1;
-        node = (Rep3D50Node*)insertGraphicDrawingFunction(fn_3_160578, priority);
+        node = (Rep3D50Node*)insertSceneTask(fn_3_160578, priority);
         lbl_3_bss_B9B8.node = node;
         node->side = side == 4;
         activeNode = lbl_3_bss_B9B8.node;

@@ -274,7 +274,7 @@ void fn_1_9AB0(void) {
 void fn_1_97E4(void) {
     DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
 
-    switch (*(u16 *)((u8 *)&AtBat_ButtonInput1 + 4)) {
+    switch (*(u16 *)((u8 *)&g_PadInput + 4)) {
     case INPUT_BUTTON_A:
         lbl_1_bss_2FB0 = 0;
         lbl_1_bss_2FB1 = 0;
@@ -364,7 +364,7 @@ void fn_1_97E4(void) {
 
 // .text:0x000097B8 size:0x2C
 void fn_1_97B8(void) {
-    insertGraphicDrawingFunction(fn_1_973C, 2);
+    insertSceneTask(fn_1_973C, 2);
 }
 
 // .text:0x0000973C size:0x7C
@@ -383,7 +383,7 @@ void fn_1_96D4(void) {
     u16 buttons;
 
     item->timer++;
-    buttons = AtBat_ButtonInput1._02;
+    buttons = g_PadInput._02;
     if ((buttons & INPUT_BUTTON_LEFT) || (buttons & INPUT_BUTTON_RIGHT)) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)item);
         removeCurrentDrawingItem();
@@ -398,7 +398,7 @@ void fn_1_96D0(void) {
 
 // .text:0x000096A4 size:0x2C
 void fn_1_96A4(void) {
-    insertGraphicDrawingFunction(fn_1_9380, 2);
+    insertSceneTask(fn_1_9380, 2);
 }
 
 // .text:0x00009380 size:0x324
@@ -467,7 +467,7 @@ void fn_1_9290(void) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)item);
         removeCurrentDrawingItem();
     }
-    if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+    if (g_PadInput._02 & INPUT_BUTTON_B) {
         removeCurrentDrawingItem();
     }
 }
@@ -481,14 +481,14 @@ void fn_1_90E4(s32 value) {
 
 // .text:0x000090B8 size:0x2C
 void fn_1_90B8(void) {
-    insertGraphicDrawingFunction(fn_1_8F34, 2);
+    insertSceneTask(fn_1_8F34, 2);
 }
 
 // .text:0x00008F34 size:0x184
 void fn_1_8F34(void) {
     DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
 
-    if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+    if (g_PadInput._02 & INPUT_BUTTON_B) {
         removeGraphicsElementFromScene(lbl_1_bss_2FCC);
         removeCurrentDrawingItem();
         return;
@@ -532,7 +532,7 @@ void fn_1_8DBC(void) {
         fn_80035ED0(2);
         fn_80035ED0(3);
     }
-    buttons = AtBat_ButtonInput1._02;
+    buttons = g_PadInput._02;
     if ((buttons & INPUT_BUTTON_LEFT) || (buttons & INPUT_BUTTON_RIGHT)) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)item);
         removeCurrentDrawingItem();
@@ -570,7 +570,7 @@ void fn_1_8B90(void) {
         break;
     case 1:
         item = (DebugMenuScene *)currentDrawingItem;
-        buttons = AtBat_ButtonInput1._02;
+        buttons = g_PadInput._02;
         if (buttons & INPUT_BUTTON_UP) {
             if (--lbl_1_common_bss_47674.menuCursor < 0) {
                 lbl_1_common_bss_47674.menuCursor = 1;
@@ -602,7 +602,7 @@ void fn_1_8B8C(void) {
 // .text:0x00008A90 size:0xFC
 void fn_1_8A90(void) {
     DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
-    u16 buttons = AtBat_ButtonInput1._02;
+    u16 buttons = g_PadInput._02;
 
     if (buttons & INPUT_BUTTON_UP) {
         if (--lbl_1_common_bss_47674.menuCursor < 0) {
@@ -638,7 +638,7 @@ void fn_1_88D0(void) {
         }
         break;
     case 1:
-        buttons = AtBat_ButtonInput1._02;
+        buttons = g_PadInput._02;
         if (buttons & INPUT_BUTTON_UP) {
             if (--lbl_1_common_bss_47674.pageCursor < 0) {
                 lbl_1_common_bss_47674.pageCursor = 2;
@@ -670,7 +670,7 @@ void fn_1_88CC(void) {
 
 // .text:0x00008770 size:0x15C
 void fn_1_8770(void) {
-    u16 buttons = AtBat_ButtonInput1._02;
+    u16 buttons = g_PadInput._02;
 
     if (buttons & INPUT_BUTTON_UP) {
         if (--lbl_1_common_bss_47674.pageCursor < 0) {
@@ -729,7 +729,7 @@ void fn_1_86BC(void) {
 void fn_1_8624(void) {
     DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
 
-    if (AtBat_ButtonInput1._02 & INPUT_BUTTON_A) {
+    if (g_PadInput._02 & INPUT_BUTTON_A) {
         SCENE_REC(item, 0)->frame = 0;
         item->timer = 0;
     }
