@@ -24,15 +24,15 @@ void fn_8006285C(void);
 
 // .text:0x000910AC size:0x48
 int fn_3_910AC(void) {
-    fn_80021518(0x1C, audioFileDescriptors.files[0x08 / 4]);
-    fn_80021518(0x1D, audioFileDescriptors.files[0x08 / 4]);
+    fn_80021518(0x1C, audioFileDescriptors.files[1]);
+    fn_80021518(0x1D, audioFileDescriptors.files[1]);
     return 0;
 }
 
 // .text:0x00091064 size:0x48
 int fn_3_91064(void) {
-    fn_80021518(0x1C, audioFileDescriptors.files[0x10 / 4]);
-    fn_80021518(0x36, audioFileDescriptors.files[0x10 / 4]);
+    fn_80021518(0x1C, audioFileDescriptors.files[3]);
+    fn_80021518(0x36, audioFileDescriptors.files[3]);
     return 0;
 }
 
@@ -57,7 +57,7 @@ int fn_3_90F48(void) {
     }
 
     id = findCharacterID(charId);
-    files = &audioFileDescriptors.files[id + 5];
+    files = &((void **)&audioFileDescriptors)[id + 5];
     fn_80021518(unkCharacterArray[id], *++files);
     return 0;
 }
@@ -130,7 +130,7 @@ void cleanupCharacters(void) {
             }
         }
         if (j < 4) {
-            void **files = &audioFileDescriptors.files[findCharacterID(entry->stats.CharID) + 5];
+            void **files = &((void **)&audioFileDescriptors)[findCharacterID(entry->stats.CharID) + 5];
 
             if (*++files != NULL) {
                 fn_800214D0();
@@ -198,7 +198,7 @@ BOOL fn_3_90B14(int first, int second) {
 // .text:0x00090AB0 size:0x64
 void fn_3_90AB0(int charID) {
     if (charID >= 0) {
-        void **files = &audioFileDescriptors.files[findCharacterID(charID) + 5];
+        void **files = &((void **)&audioFileDescriptors)[findCharacterID(charID) + 5];
 
         if (*++files != NULL) {
             fn_800214D0();
@@ -232,7 +232,7 @@ void fn_3_909B0(void) {
     if (g_d_GameSettings.StadiumID != STADIUM_ID_TOY_FIELD) {
         slot = g_d_GameSettings.StadiumID;
     }
-    files = &audioFileDescriptors.files[slot + 0x27];
+    files = &((void **)&audioFileDescriptors)[slot + 0x27];
     fn_800ACFB0(*++files);
     *files = NULL;
 }
@@ -254,8 +254,8 @@ BOOL fn_3_90928(void) {
 // .text:0x000908E8 size:0x40
 void fn_3_908E8(void) {
     fn_800214D0();
-    fn_800ACFB0(audioFileDescriptors.files[0x98 / 4]);
-    audioFileDescriptors.files[0x98 / 4] = NULL;
+    fn_800ACFB0(audioFileDescriptors.files[0x25]);
+    audioFileDescriptors.files[0x25] = NULL;
 }
 
 // .text:0x00090860 size:0x88
@@ -276,8 +276,8 @@ BOOL fn_3_90860(void) {
 void fn_3_9081C(void) {
     fn_800214D0();
     fn_800214D0();
-    fn_800ACFB0(audioFileDescriptors.files[0x08 / 4]);
-    audioFileDescriptors.files[0x08 / 4] = NULL;
+    fn_800ACFB0(audioFileDescriptors.files[1]);
+    audioFileDescriptors.files[1] = NULL;
 }
 
 // .text:0x00090798 size:0x84
@@ -285,13 +285,13 @@ int fn_3_90798(void) {
     s32 idx = ((g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) ? STADIUM_ID_TOY_FIELD : g_d_GameSettings.StadiumID) + 0x27;
     s32 slot = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) ? STADIUM_ID_TOY_FIELD : g_d_GameSettings.StadiumID;
 
-    fn_80021518(lbl_3_data_81D4[slot], audioFileDescriptors.files[idx + 1]);
+    fn_80021518(lbl_3_data_81D4[slot], audioFileDescriptors.files[idx]);
     return 0;
 }
 
 // .text:0x00090764 size:0x34
 int fn_3_90764(void) {
-    fn_80021518(0x33, audioFileDescriptors.files[0xBC / 4]);
+    fn_80021518(0x33, audioFileDescriptors.files[0x2E]);
     return 0;
 }
 

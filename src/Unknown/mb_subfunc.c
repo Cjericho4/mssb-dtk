@@ -168,7 +168,7 @@ u8 battingOrderPriorityPositions[2][4][5] = {
 extern void fn_80021518(s32 id, void* block);
 
 void fn_80069A68(void) {
-    fn_80021518(0x35, audioFileDescriptors.files[0x30]);
+    fn_80021518(0x35, audioFileDescriptors.files[0x2F]);
 }
 
 int findCharacterID(int charID) {

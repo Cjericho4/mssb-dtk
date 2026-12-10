@@ -78,6 +78,7 @@ AudioFileDescriptors audioFileDescriptors = {
     {0},
     {0},
     {0},
+    {0},
     0,
     0x7F,
     0x7F,
@@ -205,7 +206,7 @@ BOOL maybeLoadsGameSoundFiles(void) {
 }
 
 void fn_8002149C(s32 index) {
-    fn_800ACFB0(audioFileDescriptors.files[index + 1]);
+    fn_800ACFB0(audioFileDescriptors.files[index]);
 }
 
 BOOL fn_800214D0(void) {
@@ -221,7 +222,7 @@ BOOL fn_80021518(s32 groupId, AudioGroupHeader* header) {
 }
 
 BOOL fn_8002158C(void) {
-    AudioGroupHeader* header = audioFileDescriptors.files[1];
+    AudioGroupHeader* header = audioFileDescriptors.files[0];
 
     if (sndPushGroup(header->projectData, 0x1E, header->samples, header->sampleDir, header->pool)) {
         audioFileDescriptors._340[audioFileDescriptors.pushedGroupCount++] = 0x1E;
@@ -237,10 +238,9 @@ void fn_800215F8(AudioGroupRequest* request) {
 }
 
 void fn_80021650(void* src, void* dest, AudioGroupRequest* request) {
-    AudioGroupHeader** slot = (AudioGroupHeader**)audioFileDescriptors.files;
+    AudioGroupHeader** slot = (AudioGroupHeader**)audioFileDescriptors.files + request->fileIndex;
 
-    slot += request->fileIndex;
-    *++slot = dest;
+    *slot = dest;
     relocateAudioGroup(*slot);
     request->onLoaded(request);
     fn_800ACF78(*slot, (u8*)(*slot)->samples - (u8*)*slot);
@@ -268,12 +268,12 @@ void audioFileLoaderTask(void) {
     case 0:
         if (it[0x19] == 1) {
             if (audioFileDescriptors._399[0] != 0) {
-                audioFileDescriptors.files[it[0x19] + 1] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 3, 0xB44000);
+                audioFileDescriptors.files[it[0x19]] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 3, 0xB44000);
             } else {
-                audioFileDescriptors.files[it[0x19] + 1] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 1, 0);
+                audioFileDescriptors.files[it[0x19]] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 1, 0);
             }
         } else {
-            audioFileDescriptors.files[it[0x19] + 1] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 1, 0);
+            audioFileDescriptors.files[it[0x19]] = ARAMTransfer(&audioFileTable[it[0x19]], 0, 1, 0);
         }
         it[0x18] = 1;
         break;
@@ -284,7 +284,7 @@ void audioFileLoaderTask(void) {
         if (gDataDecompressorValues.ShouldWriteDataFlag != 0) {
             break;
         }
-        header = audioFileDescriptors.files[it[0x19] + 1];
+        header = audioFileDescriptors.files[it[0x19]];
         relocateAudioGroup(header);
         it[0x18] = 2;
         it[0x1A] = 0;
@@ -292,7 +292,7 @@ void audioFileLoaderTask(void) {
     case 2:
         if ((*(s32 (**)(u8*))(it + 0x14))(it + 0x1A) == 0) {
             slot = (AudioGroupHeader**)&audioFileDescriptors.files[it[0x19]];
-            fn_800ACF78(slot[1], (u8*)slot[1]->samples - (u8*)slot[1]);
+            fn_800ACF78(*slot, (u8*)(*slot)->samples - (u8*)*slot);
             *(u16*)((u8*)item->currentDrawingItem + 0x10) = 1;
             removeCurrentDrawingItem();
         }

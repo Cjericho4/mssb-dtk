@@ -5,7 +5,8 @@
 #include "musyx/musyx.h"
 
 typedef struct {
-    /* 0x000 */ void* files[0xC4 / 4];
+    /* 0x000 */ u8 _000[4];
+    /* 0x004 */ void* files[48]; // one per audioFileTable entry
     /* 0x0C4 */ SND_AUX_REVERBHI reverb;
     /* 0x2A4 */ SND_AUX_CHORUS chorus;
     /* 0x340 */ u8 _340[0x390 - 0x340];
