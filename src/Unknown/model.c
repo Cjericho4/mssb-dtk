@@ -4862,20 +4862,11 @@ void fn_80017814(u8* rec, s32 slot, s32 mode, void (*callback)(u8*)) {
     u16 boneId;
     s32 i;
 
-    if (header[0] != 0) {
-        (*(u32**)(rec + 8))[0] = (u32)header + header[0];
-        if ((*(u32**)(rec + 8))[1] != 0) {
-            (*(u32**)(rec + 8))[1] = (u32)header + header[1];
-            if ((*(u32**)(rec + 8))[2] != 0) {
-                (*(u32**)(rec + 8))[2] = (u32)header + header[2];
-                if ((*(u32**)(rec + 8))[3] != 0) {
-                    (*(u32**)(rec + 8))[3] = (u32)header + header[3];
-                    if ((*(u32**)(rec + 8))[4] != 0) {
-                        (*(u32**)(rec + 8))[4] = (u32)header + header[4];
-                    }
-                }
-            }
+    for (i = 0; i < 5; i++) {
+        if ((*(u32**)(rec + 8))[i] == 0) {
+            break;
         }
+        (*(u32**)(rec + 8))[i] = (u32)header + header[i];
     }
     tex = (*(u32**)(rec + 8))[0];
     convertTextureHeader((void*)tex);
@@ -4999,19 +4990,19 @@ void fn_80017814(u8* rec, s32 slot, s32 mode, void (*callback)(u8*)) {
     case CHAR_ID_PIANTA_RED:
     case CHAR_ID_PIANTA_YELLOW:
     case CHAR_ID_KOOPA_RED:
-        entry->actor->unk98 = 1;
+        entry->actor->unk99 = 1;
         break;
     case CHAR_ID_NOKI_BLUE:
     case CHAR_ID_NOKI_RED:
     case CHAR_ID_NOKI_GREEN:
-        entry->actor->unk98 = 1;
+        entry->actor->unk99 = 1;
         break;
     case CHAR_ID_PARATROOPA_RED:
     case CHAR_ID_PARATROOPA_GREEN:
         fn_800637BC(rec, entry);
         break;
     case CHAR_ID_PETEY:
-        entry->actor->unk98 = 1;
+        entry->actor->unk99 = 1;
         initSpecialHandBones(rec, entry);
         break;
     case CHAR_ID_PARAGOOMBA:

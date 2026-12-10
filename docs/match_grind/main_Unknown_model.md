@@ -27,7 +27,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | LoadModel | pending | 98.57 |
 | fn_80012B90 | pending | 93.39 |
 | animateModelArmsGlovesBats | pending | 92.08 |
-| fn_80014204 | pending | 95.99 |
+| fn_80014204 | exhausted | 95.99 |
 | fn_800145F8 | pending | 99.70 |
 | fn_80014990 | exhausted | 96.76 |
 | fn_80014A18 | matched | 100.00 |
@@ -45,7 +45,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_80017340 | pending | 99.59 |
 | fn_8001758C | pending | 92.06 |
 | fn_800177B4 | matched | 100.00 |
-| fn_80017814 | pending | 95.48 |
+| fn_80017814 | pending | 99.91 |
 | fn_80017D28 | matched | 100.00 |
 | fn_80017DBC | matched | 100.00 |
 | setupAnimationModelMemory | pending | 85.74 |
@@ -107,7 +107,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_8001F16C | matched | 100.00 |
 | resetGameStadiumStateOnExit | pending | 94.14 |
 | challengeMapMaybe | matched | 100.00 |
-| somethingFileHandlingLoadingRelated | pending | 95.51 |
+| somethingFileHandlingLoadingRelated | exhausted | 95.51 |
 | fn_8001F8A4 | exhausted | 98.70 |
 | initShortsHandleCompressedDiskReads | matched | 100.00 |
 | fn_8001FDD4 | matched | 100.00 |
@@ -1548,4 +1548,26 @@ Status table at the top synced to the report first (it still showed the [S2] num
       inline returning NULL out of range 90.59.
   remaining: the target's `bne body; b exit` object test (4 bytes over). No source shape tried reproduces the extra jump.
 
-next: fn_80014204 (95.99), somethingFileHandlingLoadingRelated (95.51), fn_80017814 (95.48).
+
+### fn_80017814 (95.48 -> 99.91)
+  [1] KEY: the nested five-level relocation chain written as a loop:
+      `for (i = 0; i < 5; i++) { if ((*(u32**)(rec + 8))[i] == 0) break; (*(u32**)(rec + 8))[i] = (u32)header + header[i]; }`
+      -> 99.85 (the loop testing header[i]: 98.04; the nested chain testing header[k]: 97.99)
+  [2] BEHAVIOUR FIX: the three per-character `entry->actor->unk98 = 1` stores in the CHAR_ID switch were at the wrong byte;
+      the target stores 0x99 (stb 153), i.e. unk99, as in fn_80011468 and the [O1] fn_8001D2D4 fix. Changed to unk99 -> 99.91 report.
+  tried, no gain: `if (layout == 0) return;` (99.25), layout assigned in the condition, anim as a ternary (99.86); sweep:
+      nothing (53 variants).
+  remaining: `layout` loaded into r3 then copied (target) vs straight into r26 (ours), and the (s8)rec[0x255] argument via r4 / r0.
+
+### fn_80014204 (95.99, exhausted after the second visit)
+  tried: maxSize / fileBase initialisers swapped or as statements (95.99), chained (93.60), the u32 maxFileSizeOfSix helper
+      instead of the s32 one (88.22), the 0x20E / 0x20D markers as s8 -1 (94.29).
+  remaining: register numbering in the scan and the unrolled buffer loop.
+
+### somethingFileHandlingLoadingRelated (95.51, exhausted after the second visit)
+  tried, worse: the source relocation and setup as an inline taking (source, archive) or only the load calls as an inline taking
+      the source (94.37 both).
+  remaining: as in [O1]: the target reloads the three stored archive pointers before the calls.
+
+next (structural leads only; the rest is register numbering): fn_80011CA8 (66.51), animationInitializationRunnerRelated
+(85.10), setupAnimationModelMemory (85.74), fn_80018DEC (90.37).
