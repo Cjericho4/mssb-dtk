@@ -42,7 +42,6 @@ These files already carry pragmas from earlier matching. Don't add new ones. Whe
 - `opt_unroll_loops`: Unknown/File_0x8000ba3c.c
 - `opt_unroll_factor_limit`: Unknown/File_0x800a64e0.c
 - `inline_max_size`: game/fielding/fielder.c
-- `inline_max_auto_size`: menus/rep_01A0.c
 
 ## Hazard
 

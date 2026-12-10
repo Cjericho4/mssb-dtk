@@ -6,8 +6,6 @@
 #include "musyx/musyx.h"
 #include "musyx/seq.h"
 
-#pragma inline_max_auto_size(1024)
-
 extern DrawingSceneStruct *currentDrawingItem;
 extern bool32 sndSeqGetValid(s32 seqId);
 
