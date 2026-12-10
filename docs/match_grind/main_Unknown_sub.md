@@ -1,4 +1,4 @@
-# main/Unknown/sub  (.text 98.95%, 12/13 functions matched)
+# main/Unknown/sub  (.text 99.23%, 18/19 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
@@ -19,4 +19,6 @@ worked:
 next: Keep the statement-form slot order but divide into a fresh FP register. No variant logged.
 
 ## Open questions
+- `VecRing` (sub.h) is a repo-invented name for the point ring buffer used by fn_80023D4C..fn_80023EEC; `advance` (0x18) is 0 until the first push. ball_visuals.c (`TrailPointList`, extern prototypes returning void) and spline.c still use their own declarations; they could switch to `VecRing` and sub.h's prototypes.
+- fn_80023F0C has no prototype in sub.h: rep_7730.c and stadium_draw.c declare it with `void` return and untyped pointers, and rep_7730.c passes a `u8*`, which errors against `TextureBody*`.
 - The unit stays Object(NonMatching) until byteWiseMultiply matches. Flip it then.
