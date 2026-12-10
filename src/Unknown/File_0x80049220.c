@@ -13,6 +13,9 @@ typedef struct MenuLabel {
     /* 0xA */ u8 _A[6];
 } MenuLabel;
 
+/* Byte view of gameSettings, whose fields past 0x33 are not yet named. */
+#define GS ((u8 *)&gameSettings)
+
 extern u8 menuNumber[0x28];
 extern MenuLabel lbl_800FEF70[];
 extern u8 lbl_800EFBA4[];
@@ -21,87 +24,91 @@ extern GameSetUpStep gameSetUpStep;
 void controlOptionsScreen(u8 port) {
     u8 found = FALSE;
     s8 idx;
-    controllerInputStruct inputs = {0, 0, 0};
-    u16 newInput;
-    u16 processed;
-    u8 *gs = (u8 *)&gameSettings;
-    u8 *opt;
+    controllerInputStruct inputs;
+    controllerInputStruct *in;
     s32 value;
+    u8 *opt;
     s32 limit;
 
     if (g_d_GameSettings.PlayerPorts[port] == Static_Stats_Tables.playerNumberByPort[port]) {
-        found = TRUE;
         idx = port;
+        found = TRUE;
     }
 
-    if (found) {
-        if (gameSetUpStep.currentCharacterSelectProcess[0] == 0 && gameSetUpStep.currentCharacterSelectProcess[1] == 0) {
-            inputs.currentHeldInput = Static_Stats_Tables.controllerInputs[idx].currentHeldInput;
-            inputs.newInput = Static_Stats_Tables.controllerInputs[idx].newInput;
-            inputs.processedInput = Static_Stats_Tables.controllerInputs[idx].processedInput;
-            newInput = inputs.newInput;
-            processed = inputs.processedInput;
+    if (!found) {
+        return;
+    }
 
-            if ((processed & INPUT_BUTTON_UP) || (processed & INPUT_BUTTON_DOWN)) {
-                opt = (u8 *)&gameSettings + (u8)idx;
-                opt[0x69] = opt[0x65];
-                value = (s8)opt[0x65];
+    if (gameSetUpStep.currentCharacterSelectProcess[0] != 0 || gameSetUpStep.currentCharacterSelectProcess[1] != 0) {
+        return;
+    }
 
-                if (gs[0x36] == 0) {
-                    limit = 5;
-                } else if (g_d_GameSettings.GameModeSelected == 6) {
-                    limit = 2;
+    in = &inputs;
+    in->currentHeldInput = 0;
+    in->newInput = 0;
+    in->processedInput = 0;
+    inputs.currentHeldInput = Static_Stats_Tables.controllerInputs[idx].currentHeldInput;
+    inputs.newInput = Static_Stats_Tables.controllerInputs[idx].newInput;
+    inputs.processedInput = Static_Stats_Tables.controllerInputs[idx].processedInput;
+
+    if ((inputs.processedInput & INPUT_BUTTON_UP) || (inputs.processedInput & INPUT_BUTTON_DOWN)) {
+        opt = &GS[(u8)idx];
+        value = (s8)opt[0x65];
+        opt[0x69] = opt[0x65];
+
+        if (GS[0x36] == 0) {
+            limit = 5;
+        } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
+            limit = 4;
+        } else {
+            limit = 2;
+        }
+
+        if (inputs.processedInput & INPUT_BUTTON_UP) {
+            value--;
+            if (value < 0) {
+                if (GS[0x36] == 0) {
+                    value = 4;
                 } else {
-                    limit = 4;
+                    value = 3;
                 }
+            }
+            updateCharacterSelectProcessCode((u8)idx, 0x30);
+            sndFXRelated(0x8);
+        } else if (inputs.processedInput & INPUT_BUTTON_DOWN) {
+            value++;
+            if (value == limit) {
+                value = 0;
+            }
+            updateCharacterSelectProcessCode((u8)idx, 0x30);
+            sndFXRelated(0x4);
+        }
 
-                if (processed & INPUT_BUTTON_UP) {
-                    value--;
-                    if (value < 0) {
-                        if (gs[0x36] == 0) {
-                            value = 4;
-                        } else {
-                            value = 3;
-                        }
-                    }
-                    updateCharacterSelectProcessCode((u8)idx, 0x30);
-                    sndFXRelated(0x8);
-                } else if (processed & INPUT_BUTTON_DOWN) {
-                    value++;
-                    if (value == limit) {
-                        value = 0;
-                    }
-                    updateCharacterSelectProcessCode((u8)idx, 0x30);
-                    sndFXRelated(0x4);
-                }
+        opt[0x65] = value;
+    } else if (inputs.processedInput & INPUT_BUTTON_LEFT) {
+        gameSettingsLeftRightPressed(0, (u8)idx);
+    } else if (inputs.processedInput & INPUT_BUTTON_RIGHT) {
+        gameSettingsLeftRightPressed(1, (u8)idx);
+    } else if ((inputs.newInput & INPUT_TRIGGER_L) || (inputs.newInput & INPUT_BUTTON_B)) {
+        if (g_d_GameSettings._06 != 2 && GS[0x36] == 1) {
+            GS[0x36] = 0;
+            gameSettings.step = 2;
 
-                opt[0x65] = value;
-            } else if (processed & INPUT_BUTTON_LEFT) {
-                gameSettingsLeftRightPressed(0, (u8)idx);
-            } else if (processed & INPUT_BUTTON_RIGHT) {
-                gameSettingsLeftRightPressed(1, (u8)idx);
-            } else if ((newInput & INPUT_TRIGGER_L) || (newInput & INPUT_BUTTON_B)) {
-                if (g_d_GameSettings._06 != 2 && gs[0x36] == 1) {
-                    gs[0x36] = 0;
-                    gameSettings.step = 2;
+            if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+                menuNumber[0] = 0x14;
+                menuNumber[9] = menuNumber[8];
+                menuNumber[8] = lbl_800FEF70[0x14].label;
+            } else {
+                menuNumber[0] = 0x6;
+                menuNumber[9] = menuNumber[8];
+                menuNumber[8] = lbl_800FEF70[0x6].label;
+            }
 
-                    if (g_d_GameSettings.GameModeSelected == 5) {
-                        menuNumber[0] = 0x14;
-                        menuNumber[9] = menuNumber[8];
-                        menuNumber[8] = lbl_800FEF70[0x14].label;
-                    } else {
-                        menuNumber[0] = 0x6;
-                        menuNumber[9] = menuNumber[8];
-                        menuNumber[8] = lbl_800FEF70[0x6].label;
-                    }
-
-                    updateCharacterSelectProcessCode(0, 0x2C);
-                    if (newInput & INPUT_BUTTON_B) {
-                        sndFXRelated(0x200);
-                    } else {
-                        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-                    }
-                }
+            updateCharacterSelectProcessCode(0, 0x2C);
+            if (inputs.newInput & INPUT_BUTTON_B) {
+                sndFXRelated(0x200);
+            } else {
+                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
         }
     }
