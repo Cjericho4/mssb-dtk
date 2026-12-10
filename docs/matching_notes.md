@@ -6577,3 +6577,15 @@ involved.
 - Moving callers above callees means functions are used before they are defined. A forward
   declaration block for the unit's functions above the first definition fixes the compile and does
   not change codegen.
+
+## Function order in `-inline auto` units: model.c (2026-12-10)
+
+- Units built with `-inline auto` (no `deferred`) emit functions in source order, so the target's order
+  is ascending address, not reversed. Check the unit's cflags before reordering. model.c had 26
+  out-of-order pairs; putting it in address order took extab 78.2 -> 99.7 and extabindex 0 -> 95.0.
+- With `-inline auto` a function can only be inlined into callers defined after it. If the target
+  inlines a function into a caller at a lower address, the original had that body in an inline
+  helper defined earlier (model.c: drawActorEntry, used by fn_8001DEA4 and fn_8001AB10). Watch for
+  callers that shrink after a reorder.
+- Function-scoped macro views (`#define` / `#undef` around functions) must move with their
+  functions; re-apply them around each function in its new place.

@@ -1,6 +1,6 @@
 # main/Unknown/model  [S1] -- PARTIAL (small functions only)
 
-## Status (report 2026-12-10 [O4]: unit .text 95.77%, 68/102 functions at 100%)
+## Status (report 2026-12-10, after the address-order reorder: unit .text 95.77%, 68/102 functions at 100%; extab 99.70%, extabindex 95.02%)
 
 Earlier header: final status after first pass [S2] (unit .text 80.28%, 34/102 functions at 100%).
 
@@ -1624,9 +1624,26 @@ Structural leads (a real shape difference the source has not reproduced yet):
   - fn_8001758C 92.06, animateModelArmsGlovesBats 92.08, fn_80016710 93.55: existing drafts, shape not yet aligned.
   - fn_80012B90 93.39: possibly a shared inline with attachHandModel (finishHandItemLoad is the current split).
 
-Blocked by the parked whole-file reorder (the user has parked it; do not do it piecemeal either):
-  - .data 45.09%: the switch jump tables are emitted in function-definition order, so their placement only lines up
-    once the functions are in the target's (reverse address) order.
-  - fn_8001BE50 96.99 / fn_8001BA44 94.71: the attach tail needs fn_8001B308 defined before them.
-  - resetGameStadiumStateOnExit 94.14: the 4x4 clear unroll differs with the current definition order.
-  - fn_8001AB10 94.64 / fn_80014990 96.76: the `bne; b` branch shape follows definition order.
+Whole-file reorder: DONE (2026-12-10, user-approved). See "Address-order reorder" below. The items that were listed
+here as blocked by it:
+  - .data 45.09%: unchanged by the reorder, so the jump tables are not (only) an ordering problem.
+  - fn_8001BE50 96.99 / fn_8001BA44 94.71: fn_8001B308 is now defined before them, so the attach-tail lead can be tried.
+  - resetGameStadiumStateOnExit 94.14, fn_8001AB10 94.64, fn_80014990 96.76: no change from the reorder; the
+    "follows definition order" explanation did not hold, so treat them as normal pending functions.
+
+## Address-order reorder (2026-12-10)
+
+model.c is built with `-inline auto`, not `-inline deferred`, so MWCC emits functions in source order. The target's
+order is ascending address; the source had 26 out-of-order pairs. All 102 functions are now defined in ascending
+address order, after all the file's types, data, macros and static inline helpers, with a forward-declaration block
+in front of them.
+- Function-scoped macro views (`#define X ... #undef X` around one or more functions) are re-applied around each
+  function in its new place. Macros with a single definition whose name is never used outside their scope are now
+  defined once, after the helpers.
+- fn_8001AB10 inlines fn_8001DEA4's body in the target, but in address order it is defined first, so `-inline auto`
+  could no longer inline it (53.79%). The body is now `static inline drawActorEntry()`, defined above the functions;
+  fn_8001DEA4 and fn_8001AB10 both call it. Same code as before; fn_8001AB10 is back to 94.64.
+- Report: extab 78.20 -> 99.70, extabindex 0 -> 95.02, .sdata2 77.88 -> 73.08 (about 6 of its 120 bytes: the
+  compiler's constant-pool layout, not function order), .text and every function unchanged.
+- Tool: model_reorder.py in the scratchpad of that session (not kept in the repo); the pre-reorder source is in
+  build/.match_grind/model.c.prereorder.
