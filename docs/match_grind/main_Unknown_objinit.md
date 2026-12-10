@@ -1,6 +1,6 @@
-# main/Unknown/objinit  (.text 80.99%, 2/6 functions matched)
+# main/Unknown/objinit  (.text 81.53%, 3/7 functions matched)
 
-| function | status | pct | what is left |
+| function | status | pct | what is left (one line) |
 |---|---|---|---|
 | f_InitBone | pending | 81.97 | The geo-range check branch sense is inverted (`blt` to the normal path, error path out of line). The bump cursor sits in a stack slot (`stw r30, 0x8(r1)`) around the fn_80023078 call. |
 | fn_80023078 | pending | 63.25 | Target keeps the bump cursor in 8(r1) across the copy blocks and reloads it per block. Ours keeps it in a register. |
@@ -40,3 +40,6 @@ next: Register allocation and store order. The logic is clean. Hand to the Opus 
 - `.rodata` scores 97.72%. The three strings are identical in content. The mismatch is ordering or alignment of the strings.
 - f_InitActorWithLayout ignores the cursor that f_InitBone returns, in the original. The draft does the same.
 - The skin-absent path of f_InitActorWithLayout reads `skinObj->lightingData` after a failed skinFileID bound check. The asm reads 0xC of NULL too. Kept as in the asm. A reviewer should look at it.
+- fn_80023AA4 (gap function placed by default) is a twin of initActorArray in File_0x80023b04.c, which starts right after it: same allocate-and-chain loop over the other .bss pool (lbl_8017EBB0, 0x86A0 each), then ActorObjectInitTable. Both pools sit in this unit's .bss split and are used by fn_800238E0 and characterAndBallDisplayRelated here, so the boundary between the two files is not settled.
+- fn_80023AA4 does not set lbl_803CBC58 (the memset size in fn_800238E0), unlike initActorArray, which sets actorSize. OBJ_BUFFER_SIZE (0x1BC0) is a local name; lbl_803CBC58 presumably holds the same value, set elsewhere.
+- rep_08E8.c declares `s32 fn_80023AA4(void)`; the definition returns `void*` (the ActorObjectInitTable result), as model.c, rep_0F60.c and captain_model_load.c declare it.

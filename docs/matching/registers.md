@@ -102,7 +102,7 @@ seen: game/game/fielding/fielder, menus/menus/stadium_select, menus/captain_sele
 
 ### Zero initialisation emits a li the target lacks, or li order differs → declare at first use, or chain the zero
 An explicit `= 0` at block entry emitted a li the target lacks. Declaring the local at its first real use moved one function from 86.44 to 90.60, since the target reuses a register that an earlier value frees. A chained `node->stop = i = 0;` shares one zero register between the store and the index, where separate statements emit two li. `for (i = 0, nCand = 0; ...)` fixed a volatile order. Initialising in the declarations (`int total = 0; u32 i = 0;`) gave 100 on one function, while separate initialisers gave 95.26 to 96.58.
-seen: game/game/fielding/fielder, game/pitching/pitcher_stamina.c, game/game/pitching/perfect_pitch_gfx, main/Unknown/File_0x8006c100 and 2 more
+seen: game/game/fielding/fielder, game/pitching/pitcher_stamina.c, game/game/pitching/perfect_pitch_gfx, main/Unknown/File_0x8006c100 and 3 more
 
 ### Return value register differs from target → return the variable that holds the value, or the new value
 If the target leaves a new value in r3 after a call, return it. Returning the updated global (`return (lbl[0] = lbl[0] * 0x5D588B65 + 1);`) moved one function from 98.89 to 100, where the void version used a dead r0. An argument register reused after a call with no reload means the callee returns that value (88.66 to 99.92). A literal `return -1;` emits li, while the target extends the live register, so return the variable (`return (s8)found;`).

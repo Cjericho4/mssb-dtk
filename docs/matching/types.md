@@ -98,7 +98,7 @@ seen: game/game/minigame/kinoko, game/game/stadium/sta_c5, game/game/stadium/sta
 
 ### Vestigial loop guard (li r0,0; cmpwi; bge) missing from an unrolled loop → make the counter s32, not int
 With `int i`, MWCC drops the guard. `s32 j` restored it and moved an unrolled loop from 74.03% to 87.57%. An s32 `count` scored 94.77 against 99.76 for int in spline3D_evaluate, so measure both.
-seen: game/game/baserunning/runner_base_rounding, game/game/match_setup/versus_screens, main/Unknown/File_0x80034e20, main/Unknown/File_0x800625a4, and 4 more
+seen: game/game/baserunning/runner_base_rounding, game/game/match_setup/versus_screens, main/Unknown/File_0x80034e20, main/Unknown/File_0x800625a4, and 5 more
 
 ### Signed or unsigned divide or shift by a constant gives srawi or srwi → write / on the signed value, or the unsigned shift, that the target shows
 Signed `/` by a power of two gave srawi and addze, and `>>` gave another form (fn_1_1DA54 79.5% to 87.2%). `(s32)(field / 2U)` avoids srwi on a u8 field. The magic 0x2AAAAAAB means divide by 12, not 3. A divisor of 20 came from the multiply-high sequence where the source had 40.
@@ -138,7 +138,7 @@ seen: game/game/batting/batter, game/game/stadium/sta_c2, game/game/stadium/sta_
 
 ### Two extsb on one byte, or a folded extsb where the target has two → cast at each use, or assign one local
 MWCC does not CSE two casts of a register variable. Casting at both uses, or assigning an `s8` local, folds to one `extsb.` (97.53% to 98.41%). A `u8 >= 0` test folds away, so cast it to s8 at the compare. Casting a field that is already s8 merges the extensions.
-seen: game/game/minigame/toy_field_offscreen, game/game/baserunning/runner, toy_field_offscreen, minigame_fielder_anim, and 2 more
+seen: game/game/minigame/toy_field_offscreen, game/game/baserunning/runner, toy_field_offscreen, minigame_fielder_anim, and 3 more
 
 ### Mode or flag parameter, narrow or wide → measure u32, s32, BOOL, or the numeric value the target tests
 A mode parameter as u8 or s8 scored 87.9, while s32, u32 and BOOL scored 96.16. A `u32 mode` matched the target's cmplwi. A BOOL kept and tested as a parameter is a flag passed in. Flags the target tests as 0, 1 and 2 stay numeric.

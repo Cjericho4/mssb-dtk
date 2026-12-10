@@ -16,7 +16,7 @@ typedef enum _P2_CPU_CODE {
 } P2_CPU_CODE;
 
 typedef struct _GameInitVariables {
-    /*0x00*/ int _00;
+    /*0x00*/ u32 _00;
     /*0x04*/ u16 FrameCountWhileNotAtMainMenu;
     /*0x06*/ u8 _06; // 1 Menu,2 InGame/Minigame/Practice/etc
     /*0x07*/ E(u8, GAME_TYPE) GameModeSelected;

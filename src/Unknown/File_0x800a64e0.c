@@ -1,4 +1,5 @@
 #include "Unknown/File_0x800a64e0.h"
+#include "Unknown/File_0x800a7568.h"
 #include "Dolphin/os.h"
 
 DataVars gDataDecompressorValues;
@@ -218,3 +219,35 @@ u32 ReadBits(u32 bits)
 }
 
 /*================================================================================*/
+
+#define LS(type, off) (*(type*)((u8*)&lbl_803C6CF8 + (off)))
+
+s32 fn_800A6870(u8 enable, s32 count)
+{
+    s32 prev;
+
+    lbl_803C6CF8._6D8 = enable;
+    prev = LS(s32, 0x6D0);
+    if (enable)
+    {
+        LS(s32, 0x6D0) = count;
+    }
+    return prev;
+}
+
+void fn_800A6890(u32 request)
+{
+    if (LS(s32, 0x6F0) == 0)
+    {
+        LS(u8, 0x714) = 3;
+    }
+    else
+    {
+        OSSignalSemaphore((OSSemaphore*)((u8*)&lbl_803C6CF8 + 0x630));
+    }
+}
+
+void fn_800A68D4(u32 request)
+{
+    OSResumeThread(&lbl_803C6CF8.thread2);
+}

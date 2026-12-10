@@ -3,7 +3,11 @@
 #include "C3/anim.h"
 #include "C3/geoPalette.h"
 #include "C3/skinning.h"
+#include "Unknown/File_0x800acf14.h"
 #include "string.h"
+
+/* Size of each actor buffer in lbl_8017EB40 (cf. ACTOR_BUFFER_SIZE for lbl_8017EBB0). */
+#define OBJ_BUFFER_SIZE 0x1BC0
 
 extern u8* lbl_8017EB40[28];
 extern u32 lbl_803CBC58;
@@ -364,4 +368,15 @@ void characterAndBallDisplayRelated(ActorObjectEntry* entry, u16 buffer, u16 slo
         }
     }
     entry->callback = NULL;
+}
+
+void* fn_80023AA4(void) {
+    u32 i;
+
+    lbl_8017EB40[0] = _OSAllocFromHeap(0x20, ARRAY_COUNT(lbl_8017EB40) * OBJ_BUFFER_SIZE);
+    i = 1;
+    do {
+        lbl_8017EB40[i] = lbl_8017EB40[i - 1] + OBJ_BUFFER_SIZE;
+    } while (++i < ARRAY_COUNT(lbl_8017EB40));
+    return ActorObjectInitTable(ARRAY_COUNT(lbl_8017EB40));
 }
