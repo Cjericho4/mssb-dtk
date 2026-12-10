@@ -36,8 +36,8 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | loadBatterModelFromDisk | matched | 100.00 |
 | fn_8001500C | pending | 96.83 |
 | fn_80015468 | matched | 100.00 |
-| practice_loadAllGraphics | pending | 97.25 |
-| fn_80016344 | pending | 97.49 |
+| practice_loadAllGraphics | exhausted | 97.25 |
+| fn_80016344 | exhausted | 97.49 |
 | fn_80016710 | pending | 93.55 |
 | fn_80016B60 | matched | 100.00 |
 | fn_80016F7C | matched | 100.00 |
@@ -54,7 +54,7 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | fn_800189B8 | matched | 100.00 |
 | fn_800189E4 | matched | 100.00 |
 | fn_80018B38 | matched | 100.00 |
-| fn_80018B74 | pending | 97.50 |
+| fn_80018B74 | exhausted | 97.50 |
 | fn_80018DEC | pending | 90.37 |
 | fn_800196D8 | matched | 100.00 |
 | fn_80019A60 | matched | 100.00 |
@@ -1508,4 +1508,23 @@ Status table at the top synced to the report first (it still showed the [S2] num
       indexed directly (97.38), light[i] (97.53), &lbl_80367318[0] (same), light++ before i++ (97.89).
   remaining: 4 bytes over; the light pointer goes through r3 + `mr` instead of being loaded straight into a saved register.
 
-next: fn_80018B74 (97.50), fn_80016344 (97.49), practice_loadAllGraphics (97.25).
+
+### fn_80018B74 (97.50, exhausted after the second visit)
+  tried: the five maxima zeroed by a chained assignment (D,E,A,B,C order 97.56; C,B,A,E,D 97.50) or by separate statements
+      (97.50; reversed 97.56); sweep: only maxD's initialiser moved to an assignment after the declarations (97.59).
+  Not kept: these are register-numbering nudges of +0.06..0.09 that treat one of five identical maxima differently.
+  The sweep recorded that deinit edit in sweep_wins.json; it is deliberately not applied.
+  remaining: the scan loop's volatile numbering (target maxE r9 / maxA r6 / mode r5 / maxD r3).
+
+### fn_80016344 (97.49, exhausted after the second visit)
+  tried, worse: the state-4 attach as a static inline returning u8 (int params: 97.04, same) or BOOL (96.73); one attach
+      inline shared with fn_80016710 taking (rec, charId, slot, effect buffer) -> fn_80016344 95.65, fn_80016710 93.55 -> 92.71
+      when both use it.
+  remaining: callee-saved numbering (charId / slot / d one register higher in ours) and the rec+8 pointer kept in an extra register.
+
+### practice_loadAllGraphics (97.25, exhausted after the second visit)
+  tried, worse: the effect search loop of STEP_PRACTICE_EFFECTS as a static inline `findPracticeEffect(obj, typeId, idxByte)`
+      returning u8 (the found path then `goto done`) -> 94.86 (fn_8001500C, the other macro user, unchanged).
+  remaining: as in [O1]: typeId re-zero-extended in the target, base register numbering, release-loop address setup order.
+
+next: fn_8001BE50 (96.87), fn_8001500C (96.83), fn_80014990 (96.76).

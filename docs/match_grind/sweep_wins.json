@@ -853,5 +853,14 @@
   "from": 91.997,
   "to": 92.233,
   "desc": "L31: for (player = 0; player < 9; ...) -> do/while"
+ },
+ {
+  "rule": "deinit",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/model",
+  "function": "fn_80018B74",
+  "from": 97.5,
+  "to": 97.595,
+  "desc": "L1: `maxD` initialiser -> assignment after the declarations"
  }
 ]
