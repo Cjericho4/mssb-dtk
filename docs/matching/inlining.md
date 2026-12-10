@@ -66,8 +66,8 @@ A `static inline` copy plus a wrapper for the standalone symbol changed the stan
 seen: debug/debug/rep_0610, debug/debug/rep_7730, game/game/minigame/minigame_framework, game/game/fielding/fielder_ai and 3 more
 
 ### Our build emits a helper symbol the target lacks → make it static inline
-A plain `static` helper leaves an out-of-line copy or an unreferenced symbol. `static inline` removed it at the same score (97.23%). Helpers with no symbol in the target were inlined in the original, so making them `static inline` matched the symbol set. If the helper's body belongs in its caller, fold it there.
-seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/text_744C8, main/Unknown/File_0x800b0a14 and 4 more
+A plain `static` helper leaves an out-of-line copy or an unreferenced symbol. `static inline` removed it at the same score (97.23%). Helpers with no symbol in the target were inlined in the original, so making them `static inline` matched the symbol set. If the helper's body belongs in its caller, fold it there. settingValuesTo0 split into six static helpers, each with its own loop counter, scored 97.65 (98.06 as `static inline`). One body sharing a single `i` across all the loops gave 100: separate counters had changed how the zero constant and the counter were coalesced. When the helper's literals lead the pool (hw_volconv), the original was a plain `static`; see literal-pool.md.
+seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/text_744C8, main/Unknown/File_0x800b0a14, menus/menus/settings_reset and 4 more
 
 ### Constant argument folds in our build but not the target → define before use, or use a macro
 Defining fn_1_18E04 before its uses and calling it with `0.0f` reproduced the target's inlined copy. Expanding sin(0) and cos(0) by hand scored lower. A `long` parameter kept an inlined `li; cmpwi` unfolded, and `FADE_OUT_MUSIC(frames)` matched both forms (m_sound). `#pragma opt_propagation off` only probed the difference.

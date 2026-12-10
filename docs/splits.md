@@ -1837,6 +1837,19 @@ so the binary is not in git. `hw_dolphin.c` is now 100% in `.text` and
 split per TU (see "Leads checked and not applied", round 4): the claim makes
 the link order cyclic.
 
+**2026-12-10:** `Musyx/synth.c` hit the same wall. All 27 functions and its
+`.sbss`/`.sdata2` are at 100%, but its 13 `.bss` globals (`synthTicksPerSecond`
+through `inpAuxA`, `0x8030E388-0x8030F970`) have no range in its split, so a
+`Matching` flip collides with the auto `.bss` object (multiply-defined).
+Adding `.bss start:0x8030E388 end:0x8030F970` was tested and reverted. dtk
+reported `Cyclic dependency encountered while resolving link order:
+Unknown/File_0x800a6304.c -> ... -> Musyx/seq.c -> Musyx/synth.c ->
+auto_09_8030F970_bss`. Everything from `0x802E9F80` up to the common region
+is one auto object. A claim inside it leaves an auto remainder that must
+follow `synth.c`. That remainder must also precede `File_0x800a6304.c`'s
+common `.bss` at `0x803C6780`, and `File_0x800a6304.c` is earlier in `.text`.
+`synth.c` stays `NonMatching` until the high `.bss` is split per TU.
+
 ### Data for existing game units
 
 | unit | added | evidence |

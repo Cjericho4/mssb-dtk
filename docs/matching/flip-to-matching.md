@@ -17,6 +17,7 @@ Problems that show up when a unit reaches 100% and is flipped to Object(Matching
 - `extab score moves with each function's saved GPR and FPR set → fix the register set, not the extab`
 - `old-style mflr and stwu prologues in SDK code → the unit uses mw_version GC/1.2.5n`
 - `unit at 100% with the linked build consuming the C object and all four hashes passing → flip to Object(Matching)`
+- `link fails with multiply-defined globals from auto_NN_..._bss.o → the unit's .bss is missing from its split`
 
 ## Procedure
 1. Confirm every function and every section (.text, .data, .rodata, .bss, extab) is 100% in objdiff.
@@ -81,3 +82,7 @@ seen: main/Unknown/File_0x800a1a70
 ### `unit at 100% with the linked build consuming the C object and all four hashes passing → flip to Object(Matching)`
 After three title-screen stubs matched, text_8ED4C went from 1.28% to 100%. The linked build consumed the C object, and all four hashes passed. The unit was flipped only after `dtk shasum -c` passed on all four files.
 seen: menus/text_8ED4C
+
+### `link fails with multiply-defined globals from auto_NN_..._bss.o → the unit's .bss is missing from its split`
+synth.c defines 13 `.bss` globals (synthInfo, inpAuxA and others, 0x8030E388-0x8030F970), but its splits.txt entry has only .text, .sbss and .sdata2. dtk puts those globals in an auto bss object, so the flipped unit defines them a second time. objdiff still showed 100% because it does not score the missing section. The split needs a `.bss` range before the flip. That is a splits.txt change, so get approval first. A `.bss` range at or above `0x802E9F80` makes dtk's link order cyclic: hw_dolphin and synth were both tested and reverted (docs/splits.md, 2026-12-10). Such a unit stays NonMatching until the high `.bss` is split per TU.
+seen: main/Musyx/synth

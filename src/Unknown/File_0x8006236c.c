@@ -21,39 +21,21 @@ extern void fn_8006CF6C(void);
     menuNumber[9] = menuNumber[8];                                \
     menuNumber[8] = lbl_800FEF70[(id)].label
 
-#define CHECK_SUPERSTAR_BYTE()                                    \
-    if (*++p != 0) {                                              \
-        found = 1;                                                \
-        break;                                                    \
-    }
-
 void SetMenuNumber(void) {
-    s16 menu;
-    u8 found;
     int i;
+    s16 menu;
+    u8 found = FALSE;
     u8 code;
-    u8 *p;
 
     if (g_d_GameSettings._06 != 2) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             menu = 0x16;
         } else {
-            found = 0;
-            p = superstarUnlocked;
-            for (i = 0; i < 6; i++) {
-                if (*p != 0) {
-                    found = 1;
+            for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+                if (superstarUnlocked[i] != 0) {
+                    found = TRUE;
                     break;
                 }
-                CHECK_SUPERSTAR_BYTE();
-                CHECK_SUPERSTAR_BYTE();
-                CHECK_SUPERSTAR_BYTE();
-                CHECK_SUPERSTAR_BYTE();
-                CHECK_SUPERSTAR_BYTE();
-                CHECK_SUPERSTAR_BYTE();
-                CHECK_SUPERSTAR_BYTE();
-                CHECK_SUPERSTAR_BYTE();
-                p++;
             }
             if (found) {
                 menu = 4;

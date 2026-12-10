@@ -1,5 +1,5 @@
-# main/Musyx/synthmacros  (.text 95.93%, 41/51 functions matched)
-readability pass pending: not recorded per function; check each 100% function before relying on it
+# main/Musyx/synthmacros  (.text 96.06%, 42/51 functions matched)
+readability pass pending: not recorded per function; check each 100% function before relying on it (includes mcmdPlayMacro, which reached 100% once macStart's allocId became u32)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
@@ -9,8 +9,7 @@ readability pass pending: not recorded per function; check each 100% function be
 | DoSetPitch | pending | 63.12 | the table at lbl_801123F8 (shared data) vs the local static kf[13] |
 | macHandleActive | pending | 98.10 | no remaining-diff note in log |
 | macHandle | pending | 97.71 | no remaining-diff note in log |
-| macStart | pending | 97.61 | no remaining-diff note in log |
-| mcmdPlayMacro | pending | 98.99 | no remaining-diff note in log |
+| macStart | pending | 99.78 | allocId is now u32 (fixed with synth.c); residual not yet examined |
 | mcmdStartSample | pending | 99.22 | no remaining-diff note in log |
 | mcmdSetADSRFromCtrl | pending | 99.47 | no remaining-diff note in log; 1023.0f, 193 and 0x80000000 have no named constants |
 
