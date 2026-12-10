@@ -871,5 +871,14 @@
   "from": 99.485,
   "to": 100.0,
   "desc": "order src,stadiumTable,obj,table,entry,bone,i"
+ },
+ {
+  "rule": "loop",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x80058050",
+  "function": "fn_80057CAC",
+  "from": 92.309,
+  "to": 93.682,
+  "desc": "L31: for (j = 0; j < g_TeamManag...; ...) -> do/while"
  }
 ]
