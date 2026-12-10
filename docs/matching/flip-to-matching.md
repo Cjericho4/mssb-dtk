@@ -55,8 +55,8 @@ objdiff scores .text only, so the unit showed 100% while our object still carrie
 seen: game/pitching/pitcher_stamina, at_bat_setup
 
 ### `mwld warns FORCEACTIVE symbol doesn't exist for dtk string labels → set scope:local in symbols.txt`
-dtk names string literals `lbl_N_rodata_NNN` and FORCEACTIVEs every global. Our object keeps those strings local as `@nnn`, so mwld warns and ignores them. The link output is byte-identical. Add `scope:local` to those data:string entries in the module's symbols.txt.
-seen: menus/yd_step (applies to all REL units)
+dtk names string literals `lbl_N_rodata_NNN` and FORCEACTIVEs every global. Our object keeps those strings local as `@nnn`, so mwld warns and ignores them. The link output is byte-identical. Add `scope:local` to those data:string entries in the module's symbols.txt. A float pool label (`lbl_2_rodata_890`, data:float) gave the same warning and the same fix.
+seen: menus/yd_step (applies to all REL units), menus/menus/rep_0840
 
 ### `DOL link fails with undefined symbol from another unit's object → merge the symbols first`
 After the unit was set to Matching, the link failed with `undefined: 'lbl_802706FE'`, referenced from File_0x8003ae64.o. The flip succeeded after the symbols were merged.
