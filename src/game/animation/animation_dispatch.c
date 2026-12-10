@@ -248,16 +248,14 @@ void fn_3_674E0(void) {
 // .text:0x0006714C size:0x394 mapped:0x806A61E0
 static inline void resetRunnerAnimSlots(void) {
     int i;
-    RunnerAnimSlot* slot;
 
     for (i = 0; i < 4; i++) {
         if (!g_d_GameSettings.minigamesEnabled || (i == 0 && g_Minigame.rosterID >= 0) ||
             g_Minigame.playerSlots.runnerPlayerIndex[i] >= 0) {
-            slot = &lbl_3_common_bss_321A0[i];
-            slot->_10 = -1;
-            slot->_18 = 0;
-            slot->_19 = 0;
-            slot->_16 = 0;
+            lbl_3_common_bss_321A0[i]._10 = -1;
+            lbl_3_common_bss_321A0[i]._18 = 0;
+            lbl_3_common_bss_321A0[i]._19 = 0;
+            lbl_3_common_bss_321A0[i]._16 = 0;
         }
     }
 }
@@ -2419,8 +2417,8 @@ BOOL fielderBodyCheckAnimation(int fielderIdx) {
     AnimSlot* slot = &g_UnkAnimation_31EAC[fielderIdx];
     u8 state;
     AnimObject* obj;
-    s16 animId;
     InMemFielder* fielder = &g_Fielders[fielderIdx];
+    s16 animId;
 
     if (g_d_GameSettings.minigamesEnabled) {
         if (idx == 0) {
@@ -2509,14 +2507,14 @@ void foulAnimationRelatedMaybe(int fielderIdx, AnimObject* obj) {
     InMemFielder* fielder = &g_Fielders[fielderIdx];
     int idx = fielderIdx;
     s16 animId = obj->animId;
-    f32 scale, nz, nx, dist, dz, dx;
+    f32 nx, nz, dist, dx, dz, scale;
 
     if (obj != NULL) {
         if (fielder->distanceToBases[0] < 60.0f && !foul_checkIfFoul(fielder->pos.x, fielder->pos.z)) {
             return;
         }
-        dz = fielder->pos.z - slot->pos.z;
         dx = fielder->pos.x - slot->pos.x;
+        dz = fielder->pos.z - slot->pos.z;
         dist = dolsqrtf2(SQ(dx) + SQ(dz));
         if (dist <= 0.0f) {
             return;
@@ -2532,7 +2530,9 @@ void foulAnimationRelatedMaybe(int fielderIdx, AnimObject* obj) {
             nx *= scale;
             nz *= scale;
         }
-        if (isCoordinateUncatchableTerrain(nx + fielder->pos.x, nz + fielder->pos.z)) {
+        nx += fielder->pos.x;
+        nz += fielder->pos.z;
+        if (isCoordinateUncatchableTerrain(nx, nz)) {
             updateFielderState(fielderIdx, 0);
             if (g_d_GameSettings.minigamesEnabled) {
                 if (idx == 0) {
