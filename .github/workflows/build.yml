@@ -6,9 +6,17 @@ on:
 
 jobs:
   build:
-    # This is a *private* build container.
+    # This is a *private* build container holding the game files.
     # See docs/github_actions.md for more information.
-    container: ghcr.io/roeming/mssb-dtk-build:main
+    container:
+      image: ghcr.io/littlecoaks/mssb-dtk-build:main
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    permissions:
+      contents: write # push the badges branch
+      packages: read # pull the build container
 
     runs-on: ubuntu-latest
     strategy:
@@ -38,6 +46,10 @@ jobs:
     # Copy the original files to the workspace
     - name: Prepare
       run: cp -a /orig .
+
+    # Extract the RELs from aaaa.dat (skips any that already exist)
+    - name: Decompress
+      run: python decompress.py
 
     # Restore cached files
     - name: Cache build
@@ -70,3 +82,16 @@ jobs:
       with:
         name: ${{ matrix.version }}_report
         path: build/${{ matrix.version }}/report.json
+
+    # Publish shields.io badges for the README (main branch only)
+    - name: Publish progress badges
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      run: |
+        python tools/progress_badges.py build/${{ matrix.version }}/report.json /tmp/badges
+        cd /tmp/badges
+        git init -q -b badges
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add .
+        git commit -q -m "Progress badges for ${{ github.sha }}"
+        git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" badges

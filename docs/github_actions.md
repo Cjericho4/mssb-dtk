@@ -1,5 +1,22 @@
 # GitHub Actions
 
+## This repository
+
+`.github/workflows/build.yml` builds `GYQE01` on every push and pull request.
+
+- **Build container:** `ghcr.io/littlecoaks/mssb-dtk-build:main`, built by a
+  private `LittleCoaks/mssb-dtk-build` repository made from
+  `encounter/dtk-template-build` (see [Build Repository](#build-repository)).
+  Its `orig/GYQE01` needs `sys/main.dol` and `files/aaaa.dat`; the workflow runs
+  `decompress.py` to extract the RELs. The package must give this repository
+  Read access under "Manage Actions access".
+- **Progress badges:** on pushes to `main`, `tools/progress_badges.py` turns
+  `report.json` into shields.io endpoint files and force-pushes them to the
+  `badges` branch, which holds one commit. The README's badges read from there.
+  decomp.dev and the `PROGRESS_API_KEY` upload described below are not used.
+
+The rest of this page is the upstream template's general setup guide.
+
 This repository includes [.github.example/workflows/build.yml](/.github.example/workflows/build.yml) as an example CI workflow. To use it for your project, follow the setup instructions below.
 
 - [Build Repository](#build-repository)

@@ -1,6 +1,15 @@
 Mario Superstar Baseball
 ========================
 
+[![Build Status]][actions] ![Code Progress] ![Game Code Progress] ![Menus Code Progress] ![Data Progress]
+
+[Build Status]: https://github.com/LittleCoaks/mssb-dtk/actions/workflows/build.yml/badge.svg?branch=main
+[actions]: https://github.com/LittleCoaks/mssb-dtk/actions/workflows/build.yml
+[Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode.json
+[Game Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode_game.json
+[Menus Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode_menus.json
+[Data Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fdata.json
+
 A work-in-progress decompilation of Mario Superstar Baseball (GameCube), built
 with [decomp-toolkit](https://github.com/encounter/decomp-toolkit). This
 repository is a fork of [roeming/mssb-dtk](https://github.com/roeming/mssb-dtk).
