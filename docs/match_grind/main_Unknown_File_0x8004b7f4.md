@@ -1,23 +1,10 @@
-# main/Unknown/File_0x8004b7f4  (.text 99.64%, 0/1 functions matched)
-
-| function | status | pct | what is left |
-|---|---|---|---|
-| processCharacterStateBasedOnGameMode | pending | 99.64 | about 15 of 190 rows: register choice in the 6/7/other mode chain (`lbz 0x25b` / `li r5` order); loop pointer walk (r28/r30 stepping -2/-4) |
-
-## processCharacterStateBasedOnGameMode
-dead ends:
-- Pointer-walk variant of the hand-track loop (handCursor/slotCursor): +0.03% for worse readability, reverted.
-worked:
-- Mode value dispatched as a switch on kind (case 0x28/0x29) instead of an if/else-if chain: 82.65 -> 95.26.
-- Hand-track loop as `do { ... } while (i-- != 0)`, not `for (i = 1; i >= 0; i--)`: 95.26 -> 96.11.
-- Flag polarity `flag = !a->_25A` / `!a->_25B` with `!flag` for the slot argument: 96.11 -> 99.01.
-- Mode variable as u32 (cmplwi compare, as in target): 99.01 -> 99.64.
-next: order of the attach-argument vs the field load in the 6-branch; idx width (u8 or s32) for the `slwi r28,r31,2` address.
+# main/Unknown/File_0x8004b7f4  (.text 100.00%, 3/3 functions matched)
+Status: complete
 
 ## Open questions
-- Param type `CharacterStateActor` is a local draft in include/Unknown/File_0x8004b7f4.h. Offsets come from the asm (0x30 pointer, 0x62 s16, 0x252/0x254 s8, 0x25A/0x25B/0x278 u8). No repo struct matches: InMemFielder differs at 0x30 and 0x62; InMemBatterType is 0xB0 long.
+- Param type `CharacterStateActor` is a local draft in include/Unknown/File_0x8004b7f4.h. Its layout agrees with the debug REL's `DbgActor` (0x27C pool object of `hugeAnimStruct`: 0x30 pointer, 0x62 halfword, `partIdx` at 0x162, 0x252/0x254 s8, 0x25A/0x25B/0x278 u8); unify once a main-DOL type for that object exists.
+- `a->_030` points at a block with two 0x64-byte hand-track records at +0x10 and +0x74 (enable byte at +0x4D of each); no repo struct, raw offsets kept.
 - `getHandTrackFlags` (0x80024D2C) has no repo prototype; declared locally as `u32 getHandTrackFlags(void* hand)`.
-- `specialBatAttachSlots` (.data 0x800FC388) declared `u16 [4][2]`, inferred from the lhzx/lhz+2 pairs.
-- Hand-track flag 0x20000000 has no named constant; literal.
-- Range checks on `a->_062` (0x69..0x74, -1) have no enum; literals.
-- `a->_254` is passed as the player index to setHandModelAttached. Not retyped to CHAR_ID; the slot evidence is unconfirmed.
+- `specialBatAttachSlots` (.data 0x800FC388) declared `u16 [4][2]`, indexed Petey 0, Goomba 1, Paragoomba 2, Monty 3 (same slots as `initSpecialHandBones`' constants). Still owned by dtk's auto data unit; this unit has no .data, so which TU defines it is unproven.
+- Hand-track flag 0x20000000, `_062` range 0x69..0x74 / -1, the player-index threshold 9 and the part ids 20/26/60/61/74/75 have no enum; literals.
+- Callers in model.c declare `updateSpecialBatAttach(void*, void*)` and `initSpecialHandBones(void*, void*)` returning void; the real ones take one argument and `(actor, ActorObjectEntry*)` returning s32 0. Prototypes not added to the header because model.c's externs would conflict.
