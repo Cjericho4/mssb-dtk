@@ -49,7 +49,7 @@ jobs:
 
     # Extract the RELs from aaaa.dat (skips any that already exist)
     - name: Decompress
-      run: python decompress.py
+      run: python3 decompress.py
 
     # Restore cached files
     - name: Cache build
@@ -65,7 +65,7 @@ jobs:
     # Build the project
     - name: Build
       run: |
-        python configure.py --map --version ${{ matrix.version }} \
+        python3 configure.py --map --version ${{ matrix.version }} \
             --binutils /binutils --compilers /compilers
         ninja all_source progress build/${{ matrix.version }}/report.json
 
@@ -87,7 +87,7 @@ jobs:
     - name: Publish progress badges
       if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       run: |
-        python tools/progress_badges.py build/${{ matrix.version }}/report.json /tmp/badges
+        python3 tools/progress_badges.py build/${{ matrix.version }}/report.json /tmp/badges
         cd /tmp/badges
         git init -q -b badges
         git config user.name "github-actions[bot]"
