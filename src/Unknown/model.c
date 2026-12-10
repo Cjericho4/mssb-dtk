@@ -4176,14 +4176,11 @@ void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
     f32 blend = lbl_803CC4B8;
     ModelAnimObject* obj = hugeAnimStruct.objects[index];
     ActorObjectEntry* entry;
-    ActorObjectTable* table;
     s32 kind;
     s32 seq;
     u8* bank;
     ModelAnimObject* cur;
     u8* node;
-    Vec offset;
-    Vec offset2;
 
     if (obj == NULL) {
         return;
@@ -4257,23 +4254,15 @@ void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
         s32 slot = cur->slot;
 
         if (mode == 0) {
+            Vec offset;
             u16 bone = getAnimBone(cur, 4);
-            s32 bone2 = getAnimBone(cur, 0);
 
-            table = hugeAnimStruct.actorTable;
-            maybeTransformVectorByAnimationMatrix(table->entries[(u16)slot].actor,
-                                                  *(u16*)((u8*)table->entries[(u16)slot].actor + 0x80), &offset);
-            table->entries[(u16)slot].unk64 = bone2;
-            table->entries[(u16)slot].unk66 = bone;
+            setActorBoneRange(slot, bone, getAnimBone(cur, 0), &offset);
         } else {
+            Vec offset;
             u16 bone = getAnimBone(cur, 0);
-            s32 bone2 = getAnimBone(cur, 0);
 
-            table = hugeAnimStruct.actorTable;
-            maybeTransformVectorByAnimationMatrix(table->entries[(u16)slot].actor,
-                                                  *(u16*)((u8*)table->entries[(u16)slot].actor + 0x80), &offset2);
-            table->entries[(u16)slot].unk64 = bone2;
-            table->entries[(u16)slot].unk66 = bone;
+            setActorBoneRange(slot, bone, getAnimBone(cur, 0), &offset);
         }
     }
     cur = hugeAnimStruct.objects[index];
@@ -4295,14 +4284,11 @@ void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
     f32 blend = lbl_803CC4B8;
     ModelAnimObject* obj = hugeAnimStruct.objects[index];
     ActorObjectEntry* entry;
-    ActorObjectTable* table;
     s32 kind;
     s32 seq;
     u8* bank;
     ModelAnimObject* cur;
     u8* node;
-    Vec offset;
-    Vec offset2;
     BOOL valid;
 
     if (obj == NULL) {
@@ -4392,23 +4378,15 @@ void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
         s32 slot = cur->slot;
 
         if (mode == 0) {
+            Vec offset;
             u16 bone = getAnimBone(cur, 4);
-            s32 bone2 = getAnimBone(cur, 0);
 
-            table = hugeAnimStruct.actorTable;
-            maybeTransformVectorByAnimationMatrix(table->entries[(u16)slot].actor,
-                                                  *(u16*)((u8*)table->entries[(u16)slot].actor + 0x80), &offset);
-            table->entries[(u16)slot].unk64 = bone2;
-            table->entries[(u16)slot].unk66 = bone;
+            setActorBoneRange(slot, bone, getAnimBone(cur, 0), &offset);
         } else {
+            Vec offset;
             u16 bone = getAnimBone(cur, 0);
-            s32 bone2 = getAnimBone(cur, 0);
 
-            table = hugeAnimStruct.actorTable;
-            maybeTransformVectorByAnimationMatrix(table->entries[(u16)slot].actor,
-                                                  *(u16*)((u8*)table->entries[(u16)slot].actor + 0x80), &offset2);
-            table->entries[(u16)slot].unk64 = bone2;
-            table->entries[(u16)slot].unk66 = bone;
+            setActorBoneRange(slot, bone, getAnimBone(cur, 0), &offset);
         }
     }
     cur = hugeAnimStruct.objects[index];

@@ -29,12 +29,12 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | animateModelArmsGlovesBats | pending | 92.08 |
 | fn_80014204 | pending | 95.99 |
 | fn_800145F8 | pending | 99.70 |
-| fn_80014990 | pending | 96.76 |
+| fn_80014990 | exhausted | 96.76 |
 | fn_80014A18 | matched | 100.00 |
 | loadSomethingFromDiskAtBeginningOfAB1 | matched | 100.00 |
 | loadSomethingFromDiskAtBeginningOfAB2 | matched | 100.00 |
 | loadBatterModelFromDisk | matched | 100.00 |
-| fn_8001500C | pending | 96.83 |
+| fn_8001500C | exhausted | 96.83 |
 | fn_80015468 | matched | 100.00 |
 | practice_loadAllGraphics | exhausted | 97.25 |
 | fn_80016344 | exhausted | 97.49 |
@@ -78,8 +78,8 @@ Every function in the unit is now drafted (no 0% rows). Rows marked pending-WEAK
 | getAnimRelatedCoordinates | matched | 100.00 |
 | QueueCharacterAnimation | matched | 100.00 |
 | AnimateCharacter | matched | 100.00 |
-| fn_8001BA44 | pending | 94.59 |
-| fn_8001BE50 | pending | 96.87 |
+| fn_8001BA44 | pending | 94.71 |
+| fn_8001BE50 | pending | 96.99 |
 | fn_8001C234 | matched | 100.00 |
 | fn_8001C528 | matched | 100.00 |
 | loadFielderActors | matched | 100.00 |
@@ -1527,4 +1527,25 @@ Status table at the top synced to the report first (it still showed the [S2] num
       returning u8 (the found path then `goto done`) -> 94.86 (fn_8001500C, the other macro user, unchanged).
   remaining: as in [O1]: typeId re-zero-extended in the target, base register numbering, release-loop address setup order.
 
-next: fn_8001BE50 (96.87), fn_8001500C (96.83), fn_80014990 (96.76).
+
+### fn_8001BE50 (96.87 -> 96.99) and fn_8001BA44 (94.59 -> 94.71)
+  [1] KEY: both bone-range tails use setActorBoneRange in the same form as fn_8001B5EC / fn_8001B4D8
+      (`u16 bone = getAnimBone(cur, N); setActorBoneRange(slot, bone, getAnimBone(cur, 0), &offset);`) -> BE50 96.95,
+      BA44 94.67 report 94.71; with bone2 kept as a local: no change.
+  [2] the now-unused `table` locals removed and the Vec moved into each branch block (as in fn_8001B5EC): no change, kept.
+  tried, worse: the BE50 tail replaced by a call to fn_8001B5EC(index, mode) (92.79). fn_8001B308 (the attach tail's twin)
+      is defined after both functions, so calling it would need a function move (the parked reorder); not tried.
+  remaining: as in [O1] (object copy registers, clear-path ordering).
+
+### fn_8001500C (96.83, exhausted after the second visit)
+  tried, worse: typeId compared unsigned against (s8)p[0x60] (96.29) or p[0x60] (95.95), the object as HA_OBJ(slot) (95.32),
+      the search loop stepping i before p (96.47).
+  remaining: typeId zero-extended once in the target (clrlwi) and the base / typeId registers (r30 / r31 vs ours r31 / r27).
+
+### fn_80014990 (96.76, exhausted after the second visit)
+  tried, no gain (all 96.76): early return on NULL, plain if without else, empty then-branch, the body as an inline, the object
+      assigned inside the condition, one `&&` chain, `!(obj == NULL)`, `if (obj)`, `goto out` for the else; an object getter
+      inline returning NULL out of range 90.59.
+  remaining: the target's `bne body; b exit` object test (4 bytes over). No source shape tried reproduces the extra jump.
+
+next: fn_80014204 (95.99), somethingFileHandlingLoadingRelated (95.51), fn_80017814 (95.48).
