@@ -1,4 +1,4 @@
-# main/Unknown/File_0x800639bc  (.text 98.28%, 2/3 functions matched)
+# main/Unknown/File_0x800639bc  (.text 98.55%, 3/4 functions matched)
 readability pass pending: handleBallRollInWater, spawnDustPuff
 
 | function | status | pct | what is left |
@@ -30,3 +30,6 @@ next: Reorder the first loads in the prologue (load lbl_803CB8C8[0] before the l
 - Names: `lbl_80108D30` (list A: 0.7 and 0.5 scales) and `lbl_80108D3C` (list B: threshold 0.1) are two 12-byte lists of animation ids. `lbl_803CB8BC` (ids with 1.5 and 1.0 scales), `lbl_803CB8C8` (ids that never splash) and `lbl_803CB8C4` (-1). Placeholder names kept.
 - Animation ids are raw numbers (0xD, 0x1D-0x20, ...). No enum in the repo for fielder animation states.
 - Not done: a symbols.txt size fix would make the .data row 100%. `lbl_80108D30` goes from 0x18 to 0xC, and a 0xC object is added at 0x80108D3C.
+- fn_80064534 (resets the mini-game records `lbl_803616CC` from default tables) has no tie to this unit's code: no shared literal pool, and its tables are in the first .data block (0x800E869C-0x800E8AA8), not this unit's .data. Placement here is the default rule only (docs/splits.md, 2026-12-10); it may belong to its own unit or to minigame code.
+- `MinigameRecords` is typedef'd both here and in src/game/minigame/minigame_framework.c; it belongs in include/game/minigame/minigame_framework.h.
+- extabindex 97.92%: the fn_800639BC entry's length follows that function's size mismatch.
