@@ -44,6 +44,7 @@ enum {
     OPTIONS_ITEM_MUSIC = 0,
     OPTIONS_ITEM_SOUND_MODE = 1,
     OPTIONS_ITEM_RUMBLE = 2,
+    OPTIONS_ITEM_COUNT = 3,
 };
 
 DebugMenuText lbl_2_data_2798 = {
@@ -206,7 +207,7 @@ void fn_2_197AC(u8 port) {
             OPTIONS.prevCursor = OPTIONS.cursor;
             OPTIONS.cursor--;
             if (OPTIONS.cursor < 0) {
-                OPTIONS.cursor = 2;
+                OPTIONS.cursor = OPTIONS_ITEM_RUMBLE;
             } else if (OPTIONS.music == 0 && OPTIONS.cursor == OPTIONS_ITEM_SOUND_MODE) {
                 OPTIONS.cursor--;
             }
@@ -217,8 +218,8 @@ void fn_2_197AC(u8 port) {
         if (OPTIONS.editing == 0) {
             OPTIONS.prevCursor = OPTIONS.cursor;
             OPTIONS.cursor = OPTIONS.cursor + 1;
-            if (OPTIONS.cursor == 3) {
-                OPTIONS.cursor = 0;
+            if (OPTIONS.cursor == OPTIONS_ITEM_COUNT) {
+                OPTIONS.cursor = OPTIONS_ITEM_MUSIC;
             } else if (OPTIONS.music == 0 && OPTIONS.cursor == OPTIONS_ITEM_SOUND_MODE) {
                 OPTIONS.cursor = OPTIONS.cursor + 1;
             }
@@ -271,12 +272,13 @@ void fn_2_197AC(u8 port) {
                 break;
             }
             case OPTIONS_ITEM_SOUND_MODE: {
-                OPTIONS.prevSoundMode = OPTIONS.soundMode;
+                u8 old = OPTIONS.soundMode;
+                OPTIONS.prevSoundMode = old;
                 OPTIONS.soundMode = OPTIONS.soundMode + 1;
                 if (OPTIONS.soundMode == 3) {
                     OPTIONS.soundMode = 2;
                 }
-                if (OPTIONS.prevSoundMode != OPTIONS.soundMode) {
+                if (old != OPTIONS.soundMode) {
                     changed = TRUE;
                 }
                 break;

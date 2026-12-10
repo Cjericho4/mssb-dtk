@@ -61,7 +61,7 @@ seen: game/game/match_setup/versus_screens, game/game/stadium/sta_c1, main/Unkno
 seen: debug/debug/rep_0138, debug/debug/rep_0610, debug/debug/rep_7730, game/game/baserunning/runner, and 10 more
 
 ### Byte or halfword local typed u8, s8, int or s32 → match the type the target loads and extends
-A u8 local with `(s8)` casts at each use scored 76.5, and an s8 local scored 80.58. When every use casts, retype the field to s8 and drop the casts. An int local gives lbz and cmpwi, and s8 adds extsb. A u8 flag tested in each branch gave 100%, while s32 and BOOL gave 98.1%.
+A u8 local with `(s8)` casts at each use scored 76.5, and an s8 local scored 80.58. When every use casts, retype the field to s8 and drop the casts. Identical code with only the extsb register swapped can also mean an s8 field: `int vol = field; vol = (s8)vol;` scored 99.82, and an s8 field assigned to the int local scored 100 (m_sound). An int local gives lbz and cmpwi, and s8 adds extsb. A u8 flag tested in each branch gave 100%, while s32 and BOOL gave 98.1%.
 seen: game/pitching/pitcher, game/game/stadium/sta_c4, game/game/stats/stat_lookups, main/Unknown/File_0x80012b90, and 10 more
 
 ### clrlwi at parameter entry, present or missing → set the parameter width from the target's entry code; measure u8, u16, s32 and int
@@ -77,7 +77,7 @@ A `u8` return whose caller tests `old != new` got a clrlwi, and BOOL removed it.
 seen: debug/debug/rep_7730, debug/debug/rep_7BA0, game/game/minigame/bobomb_derby, game/game/stadium/sta_c2, and 7 more
 
 ### clrlwi at the assignment, or at each use → the local's declared width
-A clrlwi at the assignment marks a u8 local. A mr there, with clrlwi at each use, marks an int local with `(u8)` casts at the uses. `u8 base` added a clrlwi after `currentBase - 1`, and int moved it from 99.12% to 100%.
+A clrlwi at the assignment marks a u8 local. A mr there, with clrlwi at each use, marks an int local with `(u8)` casts at the uses. `u8 base` added a clrlwi after `currentBase - 1`, and int moved it from 99.12% to 100%. Where the target compares `clrlwi` of an earlier load and ours reloads the field with `lbz`, the source compared a saved u8 local (`u8 old = f; prev = old; ... old != f`), 99.82 to 100 (options_screen).
 seen: game/game/baserunning/play_result_tracking, game/game/sound/m_sound, menus/menus/main_menu, menus/captain_select/captain_select, and 6 more
 
 ### Narrow local extended before every read, or once at the assignment → measure int and s16 for the local

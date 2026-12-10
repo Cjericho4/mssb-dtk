@@ -399,11 +399,13 @@ void fn_2_56688(TextScene *scene, TextHandleRec *rec) {
     s16 result = fn_2_53BC8(rec);
     s16 stringIndex;
     s32 ret;
+    u8 *work;
 
     if (result != -1) {
         rec->state = result;
     }
-    stringIndex = (s16)((workS16(0x76FE) + rec->unkA) % workS16(0x772E));
+    work = WORK_BASE();
+    stringIndex = (s16)((*(s16 *)(work + 0x76FE) + rec->unkA) % *(s16 *)(work + 0x772E));
     switch (rec->state) {
     case 0:
         nodeHide(nodeOf(scene, rec));

@@ -67,7 +67,7 @@ seen: game/game/batting/batter, stadium_draw, File_0x800097a0, rep_7BF0, and 2 m
 seen: game/game/fielding/fielder, game/game/stadium/sta_c1, main/Unknown/File_0x800bde8c, main/Musyx/synth_vsamples, and 2 more
 
 ### Odd-offset .bss object or split that links late → MWCC aligns arrays to 4 and .data to 8; split off a scalar or merge with the preceding unit
-A dtk label at a 2-mod-4 offset, declared as an array, lands 2 bytes late and grows the section, even though objdiff still scores 100%. Split off the first element as a scalar (lbl_3_bss_B67A, lbl_3_bss_9CFE). Byte flags at odd offsets need one u8 each, which the .o symbol table confirmed (sta_c6, AE52 and AE7B/AE7C). A 4-aligned .data split linked late in mb_subfunc and grew main.dol .data by 0x20. Merging it with the preceding unit, which starts 8-aligned, linked byte-identically.
+A dtk label at a 2-mod-4 offset, declared as an array, lands 2 bytes late and grows the section, even though objdiff still scores 100%. Split off the first element as a scalar (lbl_3_bss_B67A, lbl_3_bss_9CFE). Byte flags at odd offsets need one u8 each, which the .o symbol table confirmed (sta_c6, AE52 and AE7B/AE7C). A 4-aligned .data split linked late in mb_subfunc and grew main.dol .data by 0x20. Merging it with the preceding unit, which starts 8-aligned, linked byte-identically. text_5597C (.data of jump tables only, at 0x208F4) linked 8 bytes long for the same reason; its preceding unit, dictionary.c, calls into it.
 seen: game/game/stadium/camera_script, scene_effects, sta_c6, mb_subfunc, and 1 more
 
 ### Pointer local, struct view or named global gives different offsets → measure each per function, the winner changes
