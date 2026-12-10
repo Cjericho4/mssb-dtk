@@ -439,7 +439,7 @@ void loadDKJungle(void** files) {
             o++;
             numObjects++;
         } while (i < 5);
-        insertGraphicDrawingFunction(fn_3_F0184, 0x6001);
+        insertSceneTask(fn_3_F0184, 0x6001);
     }
 
     b = (DKJungleBarrel*)o;
@@ -488,7 +488,7 @@ void loadDKJungle(void** files) {
     o[1].animActive = 0;
     o[1].animIndex = -1;
     o[1].drawPass = 1;
-    insertGraphicDrawingFunction(fn_3_EEF24, 5);
+    insertSceneTask(fn_3_EEF24, 5);
 
     o[2]._9D[0] = 5;
     o[2].model = (StadiumModel*)(*animTable + lastAnim * 0x90 + 0x34);
@@ -931,7 +931,7 @@ void fn_3_F5C30(DKJungleCannon* cannon) {
     emitter = cannon->emitter;
     if (emitter != NULL) {
         if (emitter->_08 != 0) {
-            fn_80033964(emitter);
+            freeParticleEffect(emitter);
             cannon->emitter = NULL;
         } else {
             cannon->emitter = NULL;
@@ -2436,7 +2436,7 @@ void fn_3_EEF24(void) {
         fn_800BDA24((void*)lbl_3_bss_B55C);
         fn_3_EE388();
         fn_3_EEB94();
-        fn_800A7D4C(1, (u8*)&lbl_3_data_1BA5C + drawStadiumRelated * 8);
+        addDrawCallback(1, (u8*)&lbl_3_data_1BA5C + drawBufferIndex * 8);
     }
 }
 

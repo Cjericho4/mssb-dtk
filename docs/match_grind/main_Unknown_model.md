@@ -226,6 +226,5 @@ next: first-loop i and geo register swap.
 - HA_SLOTS.flags is u8; the target stores li -1. As s8: fn_8001196C and fn_80011BE4 reach 100, fn_8001A3FC drops to 95.07.
 - .sdata2 77.88%, extab 78.20%: the target literal pool and jump tables follow address order; ours follow definition order. Reorder parked.
 - lbl_800EEA58: symbols.txt size 0x54, but fn_8001F8A4 reads 25 entries. One table or two is not provable.
-- identityMtx is a scale matrix (15/14, 14/15), not an identity; name kept.
 - Literals left: 13 object slots, 54 characters, 19 files per character, lbl_80118220 sentinels.
 - fn_8001E784 and fn_8001E488 share one body in the original; sharing drops fn_8001E488 to 94.47.

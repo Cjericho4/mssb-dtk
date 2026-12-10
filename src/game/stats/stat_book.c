@@ -123,25 +123,25 @@ void animateMVP_GameEnd(void) {
         if (g_GameLogic._125 == 3) {
             animRelated[0xCF] = g_Scores.Inning;
             animRelated[0xD0] = g_Scores.halfInning;
-            insertGraphicDrawingFunction(gameEndScene_init, 2);
+            insertSceneTask(gameEndScene_init, 2);
         }
         if (g_GameLogic._125 == 4 && g_GameLogic.framesInGameStatus_copy == 1) {
-            insertGraphicDrawingFunction(mvpBanner_init, 2);
+            insertSceneTask(mvpBanner_init, 2);
         }
         if (g_GameLogic._125 == 7) {
             if (g_GameLogic.framesInGameStatus_copy == 1) {
                 if (pauseControl._1D8 == 0 && g_GameLogic._11A != 0) {
-                    insertGraphicDrawingFunction(manageScoreboardGraphic, 2);
-                    insertGraphicDrawingFunction(mvpScoreboard_init, 2);
+                    insertSceneTask(manageScoreboardGraphic, 2);
+                    insertSceneTask(mvpScoreboard_init, 2);
                     g_GameLogic._11A = 0;
                 } else if (g_GameLogic._11A != 1) {
-                    insertGraphicDrawingFunction(statBook_init, 2);
+                    insertSceneTask(statBook_init, 2);
                     g_GameLogic._11A = 1;
                 }
             }
         } else if (g_GameLogic._125 == 5) {
             if (g_GameLogic.framesInGameStatus_copy == 1) {
-                insertGraphicDrawingFunction(fn_8004D0F0, 2);
+                insertSceneTask(fn_8004D0F0, 2);
             }
         }
     }

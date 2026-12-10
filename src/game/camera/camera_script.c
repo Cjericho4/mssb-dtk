@@ -3208,7 +3208,7 @@ BOOL fn_3_FDB30(void) {
             if (CAMF(u16, 0xAAA) == 0) {
                 CAMF(u16, 0xAAA) = 1;
                 CAMF(s16, 0xAAE) = 2;
-                insertGraphicDrawingFunction(fn_3_21DE4, 6);
+                insertSceneTask(fn_3_21DE4, 6);
             }
             ctx->_0000 += 1;
             continue;
@@ -3294,7 +3294,7 @@ BOOL fn_3_FDB30(void) {
             if (CAMF(u16, 0xAA8) == 0) {
                 CAMF(u16, 0xAA8) = 1;
                 CAMF(s16, 0xAAC) = ctx->_0000[1];
-                insertGraphicDrawingFunction(fn_3_21C90, 6);
+                insertSceneTask(fn_3_21C90, 6);
             }
             ctx->_0000 += 2;
             continue;
@@ -3302,7 +3302,7 @@ BOOL fn_3_FDB30(void) {
             if (CAMF(u16, 0xAAA) == 0) {
                 CAMF(u16, 0xAAA) = 1;
                 CAMF(s16, 0xAAE) = ctx->_0000[1];
-                insertGraphicDrawingFunction(fn_3_21DE4, 6);
+                insertSceneTask(fn_3_21DE4, 6);
             }
             ctx->_0000 += 2;
             continue;
@@ -3605,7 +3605,7 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 1;
             continue;
         case 91: {
-            CamDrawItem* created = (CamDrawItem*)insertGraphicDrawingFunction(manageDrawingItemState, 4);
+            CamDrawItem* created = (CamDrawItem*)insertSceneTask(manageDrawingItemState, 4);
             item->_10 = 0;
             created->_22 = 0;
             created->_1E = 0;

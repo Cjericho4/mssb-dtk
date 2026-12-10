@@ -412,5 +412,374 @@
   "from": 87.054,
   "to": 87.878,
   "desc": "L8: `u32 other;` u32 -> s32"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002ECA0",
+  "from": 98.05,
+  "to": 98.065,
+  "desc": "move `u8* removedHead = NULL;` last"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002ECA0",
+  "from": 98.065,
+  "to": 98.081,
+  "desc": "swap declarations `u8* removedTail = NULL;` / `u8** link = (u8**)(grou...`"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800328E0",
+  "from": 90.517,
+  "to": 90.98,
+  "desc": "L19: `s32 c;` s32 -> int"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800328E0",
+  "from": 90.98,
+  "to": 91.245,
+  "desc": "L18: `s32 i;` s32 -> u32"
+ },
+ {
+  "rule": "compound",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800328E0",
+  "from": 91.245,
+  "to": 91.353,
+  "desc": "L165: v.y += ... -> = v.y + ..."
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800297F0",
+  "from": 87.977,
+  "to": 88.09,
+  "desc": "move `f32 pitch;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800297F0",
+  "from": 88.09,
+  "to": 88.252,
+  "desc": "move `f32 gap;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800297F0",
+  "from": 88.252,
+  "to": 88.316,
+  "desc": "move `u8* node = *(u8**)(g + ...` last"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800297F0",
+  "from": 92.058,
+  "to": 92.3,
+  "desc": "swap declarations `f32 pitch;` / `f32 pitchRange;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800297F0",
+  "from": 92.3,
+  "to": 92.542,
+  "desc": "move `f32 yaw;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_800297F0",
+  "from": 92.542,
+  "to": 92.623,
+  "desc": "swap declarations `u8 b12;` / `s32 b14;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80029CC8",
+  "from": 92.919,
+  "to": 92.981,
+  "desc": "swap declarations `u8* base;` / `u8* tex;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002E3DC",
+  "from": 95.345,
+  "to": 95.818,
+  "desc": "move `s32 alive = 0;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "spawnDaisyStarEffect",
+  "from": 94.022,
+  "to": 95.092,
+  "desc": "move `f32 velRange;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "spawnDaisyStarEffect",
+  "from": 95.092,
+  "to": 98.582,
+  "desc": "move `f32 velLo;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "spawnDaisyStarEffect",
+  "from": 98.582,
+  "to": 98.63,
+  "desc": "move `s32 sign = 1;` last"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "spawnDaisyStarEffect",
+  "from": 98.63,
+  "to": 98.633,
+  "desc": "move `f32 scaleLo;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80028F48",
+  "from": 97.116,
+  "to": 97.334,
+  "desc": "move `u8* node = *(u8**)(grou...` last"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80028F48",
+  "from": 97.334,
+  "to": 97.365,
+  "desc": "move `GXTlutObj tlutObj;` last"
+ },
+ {
+  "rule": "deinit",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80028F48",
+  "from": 97.365,
+  "to": 97.391,
+  "desc": "L18: `prevTex` initialiser -> assignment after the declarations"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80028628",
+  "from": 99.221,
+  "to": 99.247,
+  "desc": "swap declarations `s32 cnt;` / `s32 i;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80031034",
+  "from": 97.169,
+  "to": 97.355,
+  "desc": "swap declarations `u8* base;` / `u8* tex;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/particle_effects",
+  "function": "maybeTexOrSpriteRelated",
+  "from": 96.524,
+  "to": 97.749,
+  "desc": "move `s32 alive = 0;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "spawnPeachStarEffect",
+  "from": 96.948,
+  "to": 97.061,
+  "desc": "move `f32 angRange;` last"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "spawnPeachStarEffect",
+  "from": 97.061,
+  "to": 97.139,
+  "desc": "move `f32 angLo;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002A1CC",
+  "from": 97.274,
+  "to": 97.369,
+  "desc": "move `f32 step;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002A1CC",
+  "from": 97.369,
+  "to": 97.393,
+  "desc": "swap declarations `f32 dRange;` / `f32 yaw;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+reloc",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002A1CC",
+  "from": 99.548,
+  "to": 99.655,
+  "desc": "move `f32 yaw;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+reloc",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_8002A1CC",
+  "from": 99.655,
+  "to": 99.81,
+  "desc": "swap declarations `f32 yaw;` / `f32 step;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+reloc",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80027300",
+  "from": 99.321,
+  "to": 99.434,
+  "desc": "move `f32 step;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+reloc",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80027300",
+  "from": 99.434,
+  "to": 99.48,
+  "desc": "swap declarations `f32 yLo;` / `f32 zVal;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+reloc",
+  "unit": "main/Unknown/particle_effects",
+  "function": "fn_80027300",
+  "from": 99.48,
+  "to": 99.525,
+  "desc": "swap declarations `f32 yRange;` / `f32 yaw;`"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_UpdateAI",
+  "from": 97.039,
+  "to": 97.168,
+  "desc": "move `s8 p;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_UpdateAI",
+  "from": 97.168,
+  "to": 97.218,
+  "desc": "move `SDAI* ai;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_SpawnCoins",
+  "from": 96.492,
+  "to": 96.573,
+  "desc": "swap declarations `u8 burstMode = FALSE;` / `int i;`"
+ },
+ {
+  "rule": "loop",
+  "bucket": "REG:gs",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_FireBarBurnPlayers",
+  "from": 98.073,
+  "to": 98.624,
+  "desc": "L9: for (p = 0; p < 4; ...) -> do/while"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG+imm",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_UpdateCoinBag",
+  "from": 98.432,
+  "to": 98.491,
+  "desc": "swap declarations `int best;` / `int p;`"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:fs+fv",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_ThwompPlace",
+  "from": 99.553,
+  "to": 99.724,
+  "desc": "order varZ,varX,meanX,sumX,meanZ,sumZ"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:fs+fv",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_ThwompPlace",
+  "from": 99.724,
+  "to": 99.763,
+  "desc": "order varZ,varX,meanX,sumZ,meanZ,sumX"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:fv",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_ThwompPlace",
+  "from": 99.803,
+  "to": 99.882,
+  "desc": "order along,projX,edgeSin,rejX,projZ,rejZ,edgeCos"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "game/game/minigame/star_dash",
+  "function": "sD_UpdateAI",
+  "from": 97.869,
+  "to": 97.878,
+  "desc": "swap declarations `f32 lx;` / `f32 lz;`"
  }
 ]

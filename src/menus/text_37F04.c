@@ -33,7 +33,7 @@ extern u8 *lbl_2_bss_1A824C;
 extern u8 g_d_GameSettings[];
 s32 fn_80062890(int sfx);
 BOOL fn_2_45A84(void);
-extern u8 AtBat_ButtonInput1[];
+extern u8 g_PadInput[];
 int initializeTextParameters(int, int, int, int, u8, int, int);
 extern u8 lbl_800EFBA4[];
 u32 sndFXStartEx(u16, u8, u8, u8);
@@ -105,7 +105,7 @@ void fn_2_399C0(void) {
         cur->timer = 40;
         if (BSS_1A824C_U8(0x78F7) == 0) {
             menuNumber[3] = BSS_1A8248_U8(0x4415);
-            insertGraphicDrawingFunction(fn_80053FE8, 0);
+            insertSceneTask(fn_80053FE8, 0);
             if (BSS_1A824C_U8(0x78F8) == 1) {
                 if ((s8)BSS_1A824C_U8(0x7843) == 0) {
                     if (g_d_GameSettings[0x3B] == 1) {
@@ -142,7 +142,7 @@ void fn_2_399C0(void) {
             BSS_1A824C_U8(0x78F6) = FALSE;
         } else {
             menuNumber[3] = BSS_1A8248_U8(0x4415);
-            insertGraphicDrawingFunction(fn_80053FE8, 0);
+            insertSceneTask(fn_80053FE8, 0);
             if (BSS_1A824C_U8(0x78F9) == 1) {
                 oldMenuNumber = menuNumber[8];
                 menuNumber[0] = 0x2B;
@@ -176,7 +176,7 @@ void fn_2_399C0(void) {
         break;
     case 6:
         state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
+        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
         if (input & INPUT_BUTTON_A) {
             cur->timer = 10;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
@@ -212,7 +212,7 @@ void fn_2_399C0(void) {
         break;
     case 8:
         state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
+        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
         if (input & INPUT_BUTTON_LEFT) {
             BSS_1A824C_S16(0x7708)--;
             col = BSS_1A824C_S16(0x7708);
@@ -231,7 +231,7 @@ void fn_2_399C0(void) {
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
         state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
+        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
         if (input & INPUT_BUTTON_UP) {
             BSS_1A824C_S16(0x770A)--;
             row = BSS_1A824C_S16(0x770A);
@@ -251,7 +251,7 @@ void fn_2_399C0(void) {
         }
         BSS_1A824C_S16(0x7706) = lbl_2_data_29700[BSS_1A824C_S16(0x7708) + 6 * BSS_1A824C_S16(0x770A)];
         state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
+        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
         if (input & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT | INPUT_BUTTON_UP | INPUT_BUTTON_DOWN)) {
             if ((s8)BSS_1A8248_U8(0x44F4) == 0) BSS_1A8234_U8(0x27E3) = TRUE;
             else BSS_1A8234_U8(0x27B4) = TRUE;
@@ -259,7 +259,7 @@ void fn_2_399C0(void) {
             break;
         }
         state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
+        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
         if (input & INPUT_BUTTON_A) {
             if (BSS_1A824C_S16(0x770A) == 0 && BSS_1A824C_S16(0x7708) == 5) {
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
@@ -296,7 +296,7 @@ void fn_2_399C0(void) {
         cur->state = 8;
         break;
     case 10:
-        state = (u8 *)insertGraphicDrawingFunction(fn_2_3A8FC, 2);
+        state = (u8 *)insertSceneTask(fn_2_3A8FC, 2);
         ((FlowNode *)state)->state = 0;
         cur->_10 = 0;
         cur->state = 11;
@@ -377,14 +377,14 @@ void fn_2_397AC(void) {
         break;
     case 2:
         state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
+        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
         if ((input & INPUT_BUTTON_LEFT) && BSS_1A824C_S16(0x76DC) == 1) {
             BSS_1A824C_S16(0x76DC) = 0;
         } else if ((input & INPUT_BUTTON_RIGHT) && BSS_1A824C_S16(0x76DC) == 0) {
             BSS_1A824C_S16(0x76DC) = 1;
         }
         state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
+        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
         if (input & INPUT_BUTTON_A) {
             cur->state = 3;
         } else if (input & INPUT_BUTTON_B) {
@@ -445,7 +445,7 @@ void fn_2_39408(void) {
         break;
     case 2:
         state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
+        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
         if ((input & INPUT_BUTTON_LEFT) && BSS_1A824C_S16(0x76DE) == 1) {
             BSS_1A824C_S16(0x76DE) = 0;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
@@ -454,7 +454,7 @@ void fn_2_39408(void) {
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
         state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
+        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
         if (input & INPUT_BUTTON_A) {
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             cur->state = 3;
@@ -518,14 +518,14 @@ void fn_2_391B4(void) {
         break;
     case 2:
         state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
+        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 4);
         if ((input & INPUT_BUTTON_LEFT) && BSS_1A824C_S16(0x76E0) == 1) {
             BSS_1A824C_S16(0x76E0) = 0;
         } else if ((input & INPUT_BUTTON_RIGHT) && BSS_1A824C_S16(0x76E0) == 0) {
             BSS_1A824C_S16(0x76E0) = 1;
         }
         state = lbl_2_bss_1A824C;
-        input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
+        input = *(u16 *)((u8 *)&g_PadInput + (s8)state[0x190000 + MENU_WORK_ACTIVE_PORT] * 0x20 + 2);
         if (input & INPUT_BUTTON_A) {
             cur->state = 3;
         } else if (input & INPUT_BUTTON_B) {
@@ -597,7 +597,7 @@ void fn_2_38F48(void) {
         }
         break;
     case 2:
-        if (*(u16 *)((u8 *)&AtBat_ButtonInput1 + (s8)BSS_1A824C_U8(MENU_WORK_ACTIVE_PORT) * 0x20 + 2) & INPUT_BUTTON_A) {
+        if (*(u16 *)((u8 *)&g_PadInput + (s8)BSS_1A824C_U8(MENU_WORK_ACTIVE_PORT) * 0x20 + 2) & INPUT_BUTTON_A) {
             cur->timer = 18;
             BSS_1A8234_U8(0x2839) = 1;
             cur->state = 3;

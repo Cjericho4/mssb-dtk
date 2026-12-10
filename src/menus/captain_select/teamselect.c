@@ -298,7 +298,7 @@ void captainSelectScreen_manager(void) {
         }
         break;
     case 10:
-        insertGraphicDrawingFunction(fn_8004D0F0, 0x3000);
+        insertSceneTask(fn_8004D0F0, 0x3000);
         menuControlVariables->currentState = 11;
         break;
     case 11:
@@ -487,7 +487,7 @@ void captainSelectDefaultProcess(void) {
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_LOAD);
         } else {
             relatedToTeamSelection4();
-            insertGraphicDrawingFunction(fn_2_73758, 0x3000);
+            insertSceneTask(fn_2_73758, 0x3000);
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_LOAD);
             lbl_803CBBC4[0] = 1;
         }

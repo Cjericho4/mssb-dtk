@@ -2149,7 +2149,7 @@ void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest) {
     }
 
     lbl_803716B8.unk1E8 = 1;
-    insertGraphicDrawingFunction(maybe_somethingAnimRelated, 0);
+    insertSceneTask(maybe_somethingAnimRelated, 0);
     advanceAramQueue();
     return dest;
 }
@@ -2181,7 +2181,7 @@ void* fn_8002204C(s32 index, void* dest) {
     }
 
     lbl_803716B8.unk1E8 = 1;
-    insertGraphicDrawingFunction(maybe_somethingAnimRelated, 0);
+    insertSceneTask(maybe_somethingAnimRelated, 0);
     advanceAramQueue();
     return dest;
 }
@@ -2290,7 +2290,7 @@ s32 fn_80022A24(s32 file, s32 variant) {
     }
     lbl_803716B8.spare = NULL;
     ARAMTransfer(&StadiumFiles[file * 3 + variant], (s32)q->active, 2, 0);
-    insertGraphicDrawingFunction(fn_80022B14, (u16)(currentDrawingItem->priority + 1));
+    insertSceneTask(fn_80022B14, (u16)(currentDrawingItem->priority + 1));
     return 1;
 }
 

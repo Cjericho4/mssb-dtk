@@ -198,7 +198,7 @@ void *lbl_1_data_10A14[561] = {
 };
 
 #define DBG_SCENE() ((DbgScene *)currentDrawingItem)
-#define PAD_U16(off) (*(u16 *)((u8 *)&AtBat_ButtonInput1 + (off)))
+#define PAD_U16(off) (*(u16 *)((u8 *)&g_PadInput + (off)))
 #define PAD_CUR PAD_U16(0x0)
 #define PAD_NEW PAD_U16(0x2)
 #define PAD_PROC PAD_U16(0x4)
@@ -256,10 +256,10 @@ void fn_1_27E98(void) {
         lbl_1_data_108E8[item->mode]();
     } else {
         u8 buf[6];
-        memcpy(buf, (u8 *)&AtBat_ButtonInput1 + 0x10, 6);
+        memcpy(buf, (u8 *)&g_PadInput + 0x10, 6);
         buf[0] = -buf[0];
-        buf[4] = *((u8 *)&AtBat_ButtonInput1 + 0x15);
-        buf[5] = *((u8 *)&AtBat_ButtonInput1 + 0x14);
+        buf[4] = *((u8 *)&g_PadInput + 0x15);
+        buf[5] = *((u8 *)&g_PadInput + 0x14);
         fn_1_26D28(DBG_SCENE()->mtx, PAD_CUR, PAD_NEW, PAD_PROC, buf);
     }
     if (PAD_NEW & INPUT_BUTTON_START) {
@@ -308,10 +308,10 @@ void fn_1_27D6C(void) {
         lbl_1_data_108E8[DBG_SCENE()->mode]();
     } else {
         u8 buf[6];
-        memcpy(buf, (u8 *)&AtBat_ButtonInput1 + 0x10, 6);
+        memcpy(buf, (u8 *)&g_PadInput + 0x10, 6);
         buf[0] = -buf[0];
-        buf[4] = *((u8 *)&AtBat_ButtonInput1 + 0x15);
-        buf[5] = *((u8 *)&AtBat_ButtonInput1 + 0x14);
+        buf[4] = *((u8 *)&g_PadInput + 0x15);
+        buf[5] = *((u8 *)&g_PadInput + 0x14);
         fn_1_26D28(DBG_SCENE()->mtx, PAD_CUR, PAD_NEW, PAD_PROC, buf);
     }
     if (PAD_NEW & INPUT_BUTTON_START) {
@@ -382,7 +382,7 @@ void fn_1_276CC(void) {
     DbgScene *item = DBG_SCENE();
 
     if (item->flags & 8) {
-        fn_80048820(item->menu, PAD_CUR, PAD_NEW, PAD_PROC, *((u8 *)&AtBat_ButtonInput1 + 0x15));
+        fn_80048820(item->menu, PAD_CUR, PAD_NEW, PAD_PROC, *((u8 *)&g_PadInput + 0x15));
         if (PAD_CUR & INPUT_BUTTON_A) {
             DBG_SCENE()->flags &= ~2;
             DBG_SCENE()->flags |= 2;

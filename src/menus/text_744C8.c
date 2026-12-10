@@ -411,7 +411,7 @@ s32 fn_2_74DB8(s32 character) {
 
 // .text:0x00074D8C size:0x2C mapped:0x806B3E20
 void fn_2_74D8C(void) {
-    insertGraphicDrawingFunction(fn_2_74CD8, 0x1000);
+    insertSceneTask(fn_2_74CD8, 0x1000);
 }
 
 // .text:0x00074CD8 size:0xB4 mapped:0x806B3D6C

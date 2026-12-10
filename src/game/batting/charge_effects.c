@@ -121,7 +121,7 @@ typedef struct _ChargeSharedEffectsBlock {
 
 extern ChargeSharedEffectsBlock lbl_3_common_bss_35154;
 #define ANIM_OBJ(i) ((ChargeAnimActor*)hugeAnimStruct.objects[i])
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern struct {
     u8 _00[0x28];
     u8 _28;
@@ -130,7 +130,7 @@ extern struct {
 extern ChargeAnimActor* fn_80011570(void* model);
 extern void fn_80027674(VecXYZ* origin, VecXYZ* pos, ChargeBurstParams* params, f32 scale, u8 effectId);
 extern void fn_80027918(u8 effectId, f32 value);
-extern void fn_800A7D4C(s32 arg0, void* arg1);
+extern void addDrawCallback(s32 arg0, void* arg1);
 extern void fn_800BDA24(void* arg);
 
 void fn_3_C0DD8(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
@@ -277,7 +277,7 @@ void fn_3_C11CC(int actorIndex, BOOL immediate) {
         chargeSlots[slot].actorIndex = -1;
         fn_80027918(getChargeEffectId(slot), 0.0f);
     } else {
-        node = (ChargeFadeNode*)insertGraphicDrawingFunction(fn_3_C1004, currentDrawingItem->priority);
+        node = (ChargeFadeNode*)insertSceneTask(fn_3_C1004, currentDrawingItem->priority);
         node->actorIndex = actorIndex;
         node->alpha = chargeAlpha[slot] * (0.5 * sin(chargeWaveFreq[slot] * chargeSlots[slot].phase / 100.0f) + 0.5);
         node->timer = 10;
@@ -367,7 +367,7 @@ void fn_3_C0CE8(int pitch, f32 x, f32 y, f32 z) {
 
 // .text:0x000C0C4C size:0x9C mapped:0x806FFCE0
 void fn_3_C0C4C(int slot) {
-    ChargeGlowNode* node = (ChargeGlowNode*)insertGraphicDrawingFunction(fn_3_C0AD8, 1);
+    ChargeGlowNode* node = (ChargeGlowNode*)insertSceneTask(fn_3_C0AD8, 1);
 
     node->frame = 0;
     node->actorIndex = chargeSlots[slot].actorIndex;
@@ -387,11 +387,11 @@ void fn_3_C0AD8(void) {
     ChargeAnimActor* actor = ANIM_OBJ(node->actorIndex);
 
     if (node->stop == FALSE && actor != NULL) {
-        fn_800A7D4C(0, &chargeGlowEntries[node->slot][drawStadiumRelated]);
-        chargeGlowEntries[node->slot][drawStadiumRelated].frame = node->frame;
-        chargeGlowEntries[node->slot][drawStadiumRelated].pos.x = actor->pos.x;
-        chargeGlowEntries[node->slot][drawStadiumRelated].pos.y = actor->pos.y;
-        chargeGlowEntries[node->slot][drawStadiumRelated].pos.z = actor->pos.z;
+        addDrawCallback(0, &chargeGlowEntries[node->slot][drawBufferIndex]);
+        chargeGlowEntries[node->slot][drawBufferIndex].frame = node->frame;
+        chargeGlowEntries[node->slot][drawBufferIndex].pos.x = actor->pos.x;
+        chargeGlowEntries[node->slot][drawBufferIndex].pos.y = actor->pos.y;
+        chargeGlowEntries[node->slot][drawBufferIndex].pos.z = actor->pos.z;
         if (lbl_80366158._28 == 0) {
             node->frame++;
         }

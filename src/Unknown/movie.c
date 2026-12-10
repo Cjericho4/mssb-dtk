@@ -93,7 +93,7 @@ L42C:
         if (fp != NULL) {
             fp(self->unk180);
         } else {
-            fn_800A7D4C(0, (u8*)lbl_801112E0 + lbl_803CC198 * 8);
+            addDrawCallback(0, (u8*)lbl_801112E0 + lbl_803CC198 * 8);
             lbl_803CC198 ^= 1;
         }
     }
@@ -607,7 +607,7 @@ static void movieMixInto(MovieDecoder* self, u8* dst, u32 len) {
 }
 
 void* fn_800AE8B8(void* arg) {
-    OSThreadQueue* queue = (OSThreadQueue*)(lbl_803C7420 + 0x5C);
+    OSThreadQueue* queue = (OSThreadQueue*)(g_Graphic + 0x5C);
     MovieDecoder* self;
     u32 msg;
     BOOL level;
@@ -1122,7 +1122,7 @@ s32 fn_800AF5FC(MovieDecoder* self, u32 kind, u32 size) {
 }
 
 BOOL fn_800AF9B4(u8* dst, u32 len) {
-    OSThreadQueue* queue = (OSThreadQueue*)(lbl_803C7420 + 0x5C);
+    OSThreadQueue* queue = (OSThreadQueue*)(g_Graphic + 0x5C);
     BOOL level;
     u32 pA;
     u32 pB;

@@ -91,7 +91,7 @@ typedef struct _SceneFx {
 
 extern SceneFx lbl_3_common_bss_35154;
 extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 typedef struct _SceneQuad {
     /*0x000*/ u8 _000[0x4];
     /*0x004*/ f32 x;
@@ -1234,7 +1234,7 @@ extern void fn_3_C0854(void);
 extern void peachDaisyStarEffect_setup(int side);
 extern void peachDaisyStarPitch_updateEffectTarget(BOOL side);
 extern void pitchingMachinePitching(u8 arg);
-extern BOOL fn_80033928(u8 id);
+extern BOOL particleGroupTypeExists(u8 id);
 extern void* allocParticleEffect(void* func, int a, int b, int c, int d, u8 e);
 extern int rand(void);
 extern u8 fn_3_8D4(VecSrcDst* seg, CollisionStruct* hit);
@@ -1244,7 +1244,7 @@ extern void fn_8003A848(int a, int b, int c);
 extern void fn_8003A85C(int a);
 extern void fn_80028628(int a, int b, void* s0, void* pattern, void* p, void* s1, int d);
 extern u8 framesToSwitchCam[2];
-extern void fn_800A7D4C(s32 arg0, void* arg1);
+extern void addDrawCallback(s32 arg0, void* arg1);
 extern u16 lbl_800F7860[8];
 extern void fn_80033B58(void* tex, int sub, int a, int b);
 extern void processStadiumFileObjects(u8* types, int count, u8* base, u32* out);
@@ -1289,7 +1289,7 @@ void fn_3_C0824(void);
 
 // .text:0x000C0824 size:0x30
 void fn_3_C0824(void) {
-    insertGraphicDrawingFunction(fn_3_C0810, 0xFFFF);
+    insertSceneTask(fn_3_C0810, 0xFFFF);
 }
 
 // .text:0x000C0810 size:0x14
@@ -1299,7 +1299,7 @@ void fn_3_C0810(void) {
 
 // .text:0x000C07B0 size:0x60 mapped:0x8070A844
 void fn_3_C07B0(void) {
-    if (fn_80033928(0x10) != 0 || allocParticleEffect(fn_3_C0134, 0x80, 0, 0, 0, 0x10) != NULL) {
+    if (particleGroupTypeExists(0x10) != 0 || allocParticleEffect(fn_3_C0134, 0x80, 0, 0, 0, 0x10) != NULL) {
         lbl_3_bss_995C = 0;
     }
 }
@@ -1606,7 +1606,7 @@ void fn_3_BF8F8(HudObj* obj, Mtx view, Vec* origin, HudEvalFn eval) {
 BOOL maybeLoadHUDObjectFromMemory(void) {
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         lbl_3_common_bss_35154.hudModel = ARAMTransfer(&teamStarModelFileDescriptorGame, 0, 0, 0);
-        insertGraphicDrawingFunction(maybeHudRelated, 0);
+        insertSceneTask(maybeHudRelated, 0);
         lbl_3_common_bss_35154.hudLoaded = TRUE;
         return TRUE;
     }
@@ -1829,7 +1829,7 @@ void fn_3_BF238(void) {
             }
         }
         lbl_3_common_bss_35154.hudLoaded = 0;
-        insertGraphicDrawingFunction(fn_3_BEFF8, 6);
+        insertSceneTask(fn_3_BEFF8, 6);
         removeCurrentDrawingItem();
     }
 }
@@ -2123,14 +2123,14 @@ void setContactWordSprite(int kind, f32 x, f32 y, f32 z) {
     lbl_3_common_bss_35154.contactPos.z = z;
     lbl_3_common_bss_35154.contactKind = kind;
     if (kind == 4) {
-        item = insertGraphicDrawingFunction(fn_3_BDF74, 3);
+        item = insertSceneTask(fn_3_BDF74, 3);
         item->state = 2;
     }
 }
 
 // .text:0x000BE140 size:0x34 mapped:0x806FD1D4
 void fn_3_BE140(void) {
-    DrawingSceneStruct* item = insertGraphicDrawingFunction(fn_3_BDF74, 3);
+    DrawingSceneStruct* item = insertSceneTask(fn_3_BDF74, 3);
 
     item->state = 2;
 }
@@ -2165,7 +2165,7 @@ void fn_3_BDF74(void) {
 
 // .text:0x000BDE14 size:0x160 mapped:0x806FCEA8
 void fn_3_BDE14(void) {
-    ContactWordNode* node = (ContactWordNode*)insertGraphicDrawingFunction(fn_3_BDCA4, 3);
+    ContactWordNode* node = (ContactWordNode*)insertSceneTask(fn_3_BDCA4, 3);
     int i;
 
     getAnimRelatedCoordinates(0, 7, &node->pos);
@@ -2188,13 +2188,13 @@ void fn_3_BDCA4(void) {
         removeCurrentDrawingItem();
     } else {
         node->count -= (lbl_80366158._28 != 2);
-        node->buf[drawStadiumRelated].invZoom = 1.0f / fn_80052768_getCamera(0)->zoom;
-        node->buf[drawStadiumRelated].pos.x = node->pos.x;
-        node->buf[drawStadiumRelated].pos.y = node->pos.y;
-        node->buf[drawStadiumRelated].pos.z = node->pos.z;
-        node->buf[drawStadiumRelated].count = node->count;
-        PSMTXCopy(fn_80052768_getCamera(0)->view, node->buf[drawStadiumRelated].view);
-        fn_800A7D4C(0, &node->buf[drawStadiumRelated]);
+        node->buf[drawBufferIndex].invZoom = 1.0f / fn_80052768_getCamera(0)->zoom;
+        node->buf[drawBufferIndex].pos.x = node->pos.x;
+        node->buf[drawBufferIndex].pos.y = node->pos.y;
+        node->buf[drawBufferIndex].pos.z = node->pos.z;
+        node->buf[drawBufferIndex].count = node->count;
+        PSMTXCopy(fn_80052768_getCamera(0)->view, node->buf[drawBufferIndex].view);
+        addDrawCallback(0, &node->buf[drawBufferIndex]);
         if (node->count == 0) {
             removeCurrentDrawingItem();
         }

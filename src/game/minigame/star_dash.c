@@ -93,7 +93,7 @@ extern u8 sD_powerupRollThreshold;
 extern s16 sD_powerupTimers[3];
 extern s16 sD_cameraShakeDuration;
 extern f32 sD_cameraShakeAmplitude;
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern f32 sD_aiSprintThresholds[4];
 extern f32 sD_aiHolderChaseRadii[4];
 extern f32 sD_aiThwompAvoidRadii[4];
@@ -122,6 +122,10 @@ extern SDMinigame g_Minigame;
 
 /* The fielder controlled by player slot p. */
 #define SD_FIELDER(p) g_Fielders[g_Minigame.playerSlots.fielderIndex[p]]
+
+/* Half extents of a thwomp's rectangular footprint along X and Z. */
+#define SD_THWOMP_HALF_X 3.5f
+#define SD_THWOMP_HALF_Z 3.125f
 
 s8 sD_pulseStep = -1;
 
@@ -631,11 +635,11 @@ void sD_UpdateStar(void) {
         starDash_stopSparks(4);
     } else {
         probe.src.x = SD.starPos.x;
-        probe.src.y = -(lbl_3_data_21A14[2] * 0.5f);
+        probe.src.y = -(lbl_3_data_21A14[2] / 2.0f);
         probe.src.z = SD.starPos.z;
         spline3D_evaluate((Vec*)&SD.starPos, (Vec*)SD.starPath, 3, (f32)SD.pathFrames / (f32)SD.pathDuration);
         probe.dst.x = SD.starPos.x;
-        probe.dst.y = -(lbl_3_data_21A14[2] * 0.5f);
+        probe.dst.y = -(lbl_3_data_21A14[2] / 2.0f);
         probe.dst.z = SD.starPos.z;
         collision = checkCollision(&probe, &hit, 0, FALSE);
         if (collision == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
@@ -714,8 +718,8 @@ void sD_UpdateCoins(void) {
 // .text:0x00139CA0 size:0x2E4 mapped:0x80778D34
 void sD_SpawnCoins(void) {
     SDCoinBag* burst = NULL;
-    u8 burstMode = FALSE;
     int i;
+    u8 burstMode = FALSE;
     int count;
     int angle;
     f32 base;
@@ -907,8 +911,8 @@ void sD_UpdateCoinBag(void) {
     f32 distSq;
     f32 reach;
     f32 speed;
-    int best;
     int p;
+    int best;
     int k;
     int coin;
     int angle;
@@ -951,8 +955,7 @@ void sD_UpdateCoinBag(void) {
     } else {
         bestDistSq = 99999.9f;
         reach = lbl_3_data_219B8[15];
-        best = -1;
-        for (p = 0; p < 4; p++) {
+        for (p = 0, best = -1; p < 4; p++) {
             if (g_Minigame.playerSlots.fielderIndex[p] >= 0 &&
                 (g_Minigame.starDashStunType[p] == 0 || g_Minigame.starDashStunType[p] == 3)) {
                 fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
@@ -1039,23 +1042,23 @@ void sD_ThwompPlace(SDThwomp* item) {
     s32 list[100];
     u32 hits = 0;
     u32 i;
-    f32 sumZ = 0.0f;
-    f32 varX;
-    f32 sumX = 0.0f;
     f32 varZ;
+    f32 varX;
     f32 meanX;
+    f32 sumZ = 0.0f;
     f32 meanZ;
+    f32 sumX = 0.0f;
     f32 sdX;
     f32 sdZ;
     f32 angle;
     f32 mag;
-    f32 edgeCos;
-    f32 edgeSin;
     f32 along;
     f32 projX;
-    f32 projZ;
+    f32 edgeSin;
     f32 rejX;
+    f32 projZ;
     f32 rejZ;
+    f32 edgeCos;
     f32 minX;
     f32 minZ;
 
@@ -1080,8 +1083,7 @@ void sD_ThwompPlace(SDThwomp* item) {
     if (hits != 0) {
         meanX = sumX / (f32)hits;
         meanZ = sumZ / (f32)hits;
-        varX = 0.0f;
-        varZ = 0.0f;
+        varX = varZ = 0.0f;
         for (i = 0; i < hits; i++) {
             rel.x = g_Minigame.coinPos[list[i]].x - center.x;
             rel.z = g_Minigame.coinPos[list[i]].z - center.z;
@@ -1293,7 +1295,7 @@ u8 sD_ThwompHitPlayers(SDThwomp* item) {
                 if (!(limit < fabs(y - item->pos.y))) {
                     dx = fabs(item->pos.x - fielder->pos.x);
                     dz = fabs(item->pos.z - fielder->pos.z);
-                    if (dx <= 3.5f && dz <= 3.125f) {
+                    if (dx <= SD_THWOMP_HALF_X && dz <= SD_THWOMP_HALF_Z) {
                         if (p == SD.holder) {
                             if (!result) {
                                 launch.x = fielder->xMovementDir;
@@ -1355,7 +1357,7 @@ BOOL sD_IsBlockedByThwomp(int fielderIndex) {
                 dz = fielder->pos.z + fielder->velocityZ;
                 dx = fabs(item->pos.x - dx);
                 dz = fabs(item->pos.z - dz);
-                if (dx < 3.5f && dz < 3.125f) {
+                if (dx < SD_THWOMP_HALF_X && dz < SD_THWOMP_HALF_Z) {
                     return TRUE;
                 }
             }
@@ -1367,9 +1369,6 @@ BOOL sD_IsBlockedByThwomp(int fielderIndex) {
 // .text:0x001373E0 size:0x5C0 mapped:0x80776474
 u8 sD_CollideWithThwomps(VecSrcDst* segment, Vec* velocity, CollisionStruct* out, f32 radius) {
     SDSide sides[4] = {{-1.0f, 0.0f, 0.0f}, {1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, -1.0f, 0.0f}};
-    f32 diameter;
-    f32 halfX;
-    f32 halfZ;
     SDThwomp* item;
     u32 i;
     u8 pushedOut;
@@ -1385,21 +1384,18 @@ u8 sD_CollideWithThwomps(VecSrcDst* segment, Vec* velocity, CollisionStruct* out
     f32 signX;
     f32 signZ;
 
-    halfX = 3.5f + radius;
-    diameter = 2.0f * radius;
-    halfZ = 3.125f + radius;
     for (i = 0; i < sD_thwompCount; i++) {
         item = &SD.thwomp[i];
         pushedOut = TRUE;
         if (item->state > 1 || item->state == 4) {
             if (item->pos.y > -segment->dst.y) {
-                limit = diameter;
+                limit = 2.0f * radius;
             } else {
                 limit = 12.0f;
             }
             if (!(limit < fabs(item->pos.y + segment->dst.y))) {
                 PSVECSubtract(&segment->dst, (Vec*)&item->pos, &dstDiff);
-                if (!(fabs(dstDiff.x) > halfX) && !(fabs(dstDiff.z) > halfZ)) {
+                if (!(fabs(dstDiff.x) > (SD_THWOMP_HALF_X + radius)) && !(fabs(dstDiff.z) > (SD_THWOMP_HALF_Z + radius))) {
                     if (PSVECMag(&dstDiff)) {
                         PSVECNormalize(&dstDiff, &toDst);
                     } else {
@@ -1415,7 +1411,7 @@ u8 sD_CollideWithThwomps(VecSrcDst* segment, Vec* velocity, CollisionStruct* out
                     toDst.y = 0.0f;
                     if (!(PSVECDotProduct(&toDst, &dir) > 0.0f)) {
                         PSVECSubtract(&segment->src, (Vec*)&item->pos, &toSrc);
-                        if (fabs(toSrc.x) <= halfX && fabs(toSrc.z) <= halfZ) {
+                        if (fabs(toSrc.x) <= (SD_THWOMP_HALF_X + radius) && fabs(toSrc.z) <= (SD_THWOMP_HALF_Z + radius)) {
                             PSVECSubtract(&segment->src, &segment->dst, &dir);
                             dir.y = 0.0f;
                             if (PSVECMag(&dir)) {
@@ -1438,9 +1434,9 @@ u8 sD_CollideWithThwomps(VecSrcDst* segment, Vec* velocity, CollisionStruct* out
                                 signZ = fabs(signZ) / signZ;
                                 signX = fabs(signX) / signX;
                             }
-                            out->position.x = signX * halfX + item->pos.x;
+                            out->position.x = signX * (SD_THWOMP_HALF_X + radius) + item->pos.x;
                             out->position.y = -segment->src.y;
-                            out->position.z = signZ * halfZ + item->pos.z;
+                            out->position.z = signZ * (SD_THWOMP_HALF_Z + radius) + item->pos.z;
                             out->normal.x = -1.0f * velocity->x;
                             out->normal.y = velocity->y;
                             out->normal.z = -1.0f * velocity->z;
@@ -1449,18 +1445,18 @@ u8 sD_CollideWithThwomps(VecSrcDst* segment, Vec* velocity, CollisionStruct* out
                     sweep:
                         PSVECSubtract(&segment->dst, &segment->src, &dir);
                         side = (dir.x > 0.0f) ? &sides[0] : &sides[1];
-                        side->d = side->nx * (halfX * (fabs(side->nx) / side->nx) + item->pos.x);
+                        side->d = side->nx * ((SD_THWOMP_HALF_X + radius) * (fabs(side->nx) / side->nx) + item->pos.x);
                         t = -(segment->src.x * side->nx + segment->src.z * side->nz - side->d) /
                             (dir.x * side->nx + dir.z * side->nz);
                         hit.x = dir.x * t + segment->src.x;
                         hit.y = -segment->src.y;
                         hit.z = dir.z * t + segment->src.z;
-                        if (fabs(hit.z - item->pos.z) <= halfZ && t >= 0.0f) {
+                        if (fabs(hit.z - item->pos.z) <= (SD_THWOMP_HALF_Z + radius) && t >= 0.0f) {
                             memcpy(&out->normal, velocity, sizeof(Vec));
                             out->normal.x *= -1.0f;
                         } else {
                             side = (dir.z > 0.0f) ? &sides[3] : &sides[2];
-                            side->d = side->nz * (item->pos.z + halfZ * fabs(side->nz) / side->nz);
+                            side->d = side->nz * (item->pos.z + (SD_THWOMP_HALF_Z + radius) * fabs(side->nz) / side->nz);
                             t = -(segment->src.x * side->nx + segment->src.z * side->nz - side->d) /
                                 (dir.x * side->nx + dir.z * side->nz);
                             hit.x = dir.x * t + segment->src.x;
@@ -1811,7 +1807,7 @@ void sD_DropCoins(int player) {
 
 // .text:0x00136048 size:0x74 mapped:0x807750DC
 void sD_RotateFireBars(void) {
-    int p;
+    s32 p;
 
     for (p = 0; p < 4; p++) {
         SD.fireBarAngle[p] += sD_fireBarAngleStep;
@@ -1914,7 +1910,8 @@ void sD_FireBarBurnPlayers(void) {
     f32 dist;
 
     if (g_Minigame.turnOverStatus == 0 && !(SD.fireBarExtent < 0.3f)) {
-        for (p = 0; p < 4; p++) {
+        p = 0;
+        do {
             if (g_Minigame.playerSlots.fielderIndex[p] >= 0 && p != SD.holder &&
                 g_Minigame.starDashStunType[p] == 0) {
                 fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
@@ -1938,7 +1935,8 @@ void sD_FireBarBurnPlayers(void) {
                     }
                 }
             }
-        }
+            p++;
+        } while (p < 4);
     }
 }
 
@@ -2379,14 +2377,14 @@ static inline int sdTangentAngle(s8 p) {
 }
 
 void sD_UpdateAI(void) {
+    SDAI* ai;
+    s8 p;
     SDCoinEntry* list;
     SDCoinEntry* entry;
     InMemFielder* holder;
-    InputStruct* input;
     FielderDash* dash;
     SDAIState* st = &SD.aiState;
-    SDAI* ai = st->ai;
-    int count;
+    u32 count;
     int quadStar;
     int quadBurst;
     int quadPowerup;
@@ -2397,8 +2395,8 @@ void sD_UpdateAI(void) {
     f32 rx;
     f32 rz;
     f32 holderAngle;
-    f32 lx;
     f32 lz;
+    f32 lx;
     f32 dxh;
     f32 dzh;
     f32 radius;
@@ -2410,7 +2408,6 @@ void sD_UpdateAI(void) {
     int half;
     BOOL ccw;
     u8 strength;
-    s8 p;
     s8 i;
     s8 character;
     s8 k;
@@ -2453,6 +2450,7 @@ void sD_UpdateAI(void) {
         }
     } while (++i < 100);
     dash = (FielderDash*)&g_FieldingLogic;
+    ai = st->ai;
     p = 0;
     do {
         character = g_Minigame.playerSlots.characterIndex[p];
@@ -2462,13 +2460,12 @@ void sD_UpdateAI(void) {
         g_Minigame.aiDrivenInputInd[character] = 1;
         memset(&g_Minigame.aiInputs[character], 0, sizeof(InputStruct));
         g_Minigame.aiInputs[character].controlStickAngle = -1;
-        input = &g_Minigame.aiInputs[character];
         strength = g_Minigame.playerSlots.aiStrength[p];
         sD_ToFireBarSpace(SD_FIELDER(p).pos.x, SD_FIELDER(p).pos.z, &rx, &rz);
         quadrant = sD_GetQuadrant(rx, rz);
         switch (ai->state) {
         case 0:
-            if (drawStadiumRelated != 0 && dash->sprintSpeedMultiplier <= sD_aiSprintThresholds[strength]) {
+            if (drawBufferIndex != 0 && dash->sprintSpeedMultiplier <= sD_aiSprintThresholds[strength]) {
                 if (SD.fireBarPhase == 0 || p == SD.holder || sD_FireBarZone(rx, rz, 5.0f) == 0) {
                     g_Minigame.aiInputs[character].buttonInput = g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_B;
                 }
@@ -2529,7 +2526,7 @@ void sD_UpdateAI(void) {
                     targetQuadrant = sD_AIRouteAroundCenter(p, &targetX, &targetZ, 2);
                 }
                 angle = radToShortAngle(atan2(targetZ - SD_FIELDER(p).pos.z, targetX - SD_FIELDER(p).pos.x));
-                input->controlStickAngle = sD_AITurnToward(ai->angle, angle, strength);
+                g_Minigame.aiInputs[character].controlStickAngle = sD_AITurnToward(ai->angle, angle, strength);
             }
             if (SD.holder >= 0 && p != SD.holder) {
                 holder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[SD.holder]];
@@ -2544,7 +2541,7 @@ void sD_UpdateAI(void) {
                     away = radToShortAngle(atan2(dzh, dxh));
                     tangent = radToShortAngle(atan2(-(SD_FIELDER(p).pos.x - lbl_3_data_21A48.x), SD_FIELDER(p).pos.z - lbl_3_data_21A48.z));
                     half = angleDifferenceNormalized(normalizeAngle(tangent + side), away) / 2;
-                    input->controlStickAngle = normalizeAngle(radToShortAngle(atan2(dzh, dxh)) + half);
+                    g_Minigame.aiInputs[character].controlStickAngle = normalizeAngle(radToShortAngle(atan2(dzh, dxh)) + half);
                 }
             }
             if (p != SD.holder) {
@@ -2554,9 +2551,9 @@ void sD_UpdateAI(void) {
                         sdDistSqXZ(SD_FIELDER(p).pos.x, SD_FIELDER(p).pos.z, SD.thwomp[k].pos.x, SD.thwomp[k].pos.z) <=
                             SQ(sD_aiThwompAvoidRadii[strength])) {
                         away = radToShortAngle(atan2(SD_FIELDER(p).pos.z - SD.thwomp[k].pos.z, SD_FIELDER(p).pos.x - SD.thwomp[k].pos.x));
-                        candidate = normalizeAngle(input->controlStickAngle +
-                                                   angleDifferenceNormalized(away, input->controlStickAngle) / 2);
-                        input->controlStickAngle = sD_AITurnToward(input->controlStickAngle, candidate, strength);
+                        candidate = normalizeAngle(g_Minigame.aiInputs[character].controlStickAngle +
+                                                   angleDifferenceNormalized(away, g_Minigame.aiInputs[character].controlStickAngle) / 2);
+                        g_Minigame.aiInputs[character].controlStickAngle = sD_AITurnToward(g_Minigame.aiInputs[character].controlStickAngle, candidate, strength);
                     }
                 } while (++k < sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty]);
             }
@@ -2565,15 +2562,15 @@ void sD_UpdateAI(void) {
                     SQ(sD_aiPowerup2Radii[strength])) {
                 away = radToShortAngle(atan2(SD_FIELDER(p).pos.z - g_Minigame.powerup.pos.z,
                                              SD_FIELDER(p).pos.x - g_Minigame.powerup.pos.x));
-                candidate = normalizeAngle(input->controlStickAngle +
-                                           angleDifferenceNormalized(away, input->controlStickAngle) / 2);
-                input->controlStickAngle = sD_AITurnToward(input->controlStickAngle, candidate, strength);
+                candidate = normalizeAngle(g_Minigame.aiInputs[character].controlStickAngle +
+                                           angleDifferenceNormalized(away, g_Minigame.aiInputs[character].controlStickAngle) / 2);
+                g_Minigame.aiInputs[character].controlStickAngle = sD_AITurnToward(g_Minigame.aiInputs[character].controlStickAngle, candidate, strength);
             }
             if (SD.fireBarPhase != 0 && p != SD.holder) {
                 radius = ai->avoidMargin + 0.20943952f * dolsqrtf2(rz * rz + rx * rx);
                 if (sD_FireBarZone(rx, rz, radius) == 1) {
                     ai->avoidMargin = RandomInt_Game(100) < sD_aiFireBarWideAvoidChance[strength] ? 3.0f : 1.5f;
-                    input->controlStickAngle = normalizeAngle(sdTangentAngle(p));
+                    g_Minigame.aiInputs[character].controlStickAngle = normalizeAngle(sdTangentAngle(p));
                     ai->state = 1;
                 }
             }
@@ -2582,7 +2579,7 @@ void sD_UpdateAI(void) {
             ai->counter = 1;
             ai->state = 2;
         case 2:
-            input->controlStickAngle = normalizeAngle(sdTangentAngle(p));
+            g_Minigame.aiInputs[character].controlStickAngle = normalizeAngle(sdTangentAngle(p));
             if (ai->counter-- <= 0) {
                 g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_A;
                 g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_A;
@@ -2595,7 +2592,7 @@ void sD_UpdateAI(void) {
             }
             break;
         }
-        ai->angle = input->controlStickAngle;
+        ai->angle = g_Minigame.aiInputs[character].controlStickAngle;
     } while (dash++, ai++, ++p < 4);
     fn_800ACFB0(list);
 }

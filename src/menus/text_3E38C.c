@@ -24,7 +24,7 @@ extern s16 lbl_2_data_3CE8[];
 #define WORK_S16(off) (*(s16 *)(lbl_2_bss_1A824C + 0x190000 + (off)))
 #define WORK_S8(off) (*(s8 *)(lbl_2_bss_1A824C + 0x190000 + (off)))
 #define WORK_U32(off) (*(u32 *)(lbl_2_bss_1A824C + 0x190000 + (off)))
-#define ATBAT_BUTTON_INPUT(idx) ((lbl_803C77B8_s *)((u8 *)&AtBat_ButtonInput1 + (idx) * 0x20))
+#define ATBAT_BUTTON_INPUT(idx) ((PadInputBuffer *)((u8 *)&g_PadInput + (idx) * 0x20))
 
 u32 fn_80062890(u32 id);
 

@@ -882,7 +882,7 @@ void fn_3_8F1C8(void) {
     sound_crowd_EffectsStruct._22 = -1;
     sound_crowd_EffectsStruct._29 = 0;
     sound_crowd_EffectsStruct._2A = 0;
-    soundReplayQueue = (SoundReplayQueue*)insertGraphicDrawingFunction(processSoundReplayQueue, 0);
+    soundReplayQueue = (SoundReplayQueue*)insertSceneTask(processSoundReplayQueue, 0);
 }
 
 // .text:0x0008DA80 size:0x1748 mapped:0x806CCB14
@@ -2052,7 +2052,7 @@ void stadiumMusic(int stadiumID) {
 
 // .text:0x0008B2E4 size:0x34 mapped:0x806CA378
 void fn_3_8B2E4(void) {
-    soundReplayQueue = (SoundReplayQueue*)insertGraphicDrawingFunction(processSoundReplayQueue, 0);
+    soundReplayQueue = (SoundReplayQueue*)insertSceneTask(processSoundReplayQueue, 0);
 }
 
 // .text:0x0008B258 size:0x8C mapped:0x806CA2EC

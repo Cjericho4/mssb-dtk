@@ -1781,7 +1781,7 @@ void inGameEventBanner_update(void) {
     if (scene->unk1C == 0xF) {
         if (REC(scene, 0)->unk69[0] == 2) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                insertGraphicDrawingFunction(fn_3_ED0F4, 2);
+                insertSceneTask(fn_3_ED0F4, 2);
             }
             goto remove;
         }
@@ -1845,9 +1845,9 @@ remove:
 // .text:0x00096914 size:0x78 mapped:0x806D59A8
 void toyfield_hud_turns_diamondMap(void) {
     if (animRelated[0xC7] == 0 && g_GameLogic.hudElementLoadingInd != 0) {
-        insertGraphicDrawingFunction(drawDiamondMiniMap_init, 2);
+        insertSceneTask(drawDiamondMiniMap_init, 2);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            insertGraphicDrawingFunction(toyFieldDrawRelated_miniMap, 2);
+            insertSceneTask(toyFieldDrawRelated_miniMap, 2);
         }
     }
 }
@@ -2192,7 +2192,7 @@ void scoutMissionIntro_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
     if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
-        insertGraphicDrawingFunction(scoutMissionBanner_init, 2);
+        insertSceneTask(scoutMissionBanner_init, 2);
         removeGraphicsElementFromScene(node);
         removeCurrentDrawingItem();
     }
@@ -2253,7 +2253,7 @@ void scoutMissionStart_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     if (animRelated[0x96] != 0 || REC(scene, 0)->unk69[0] == 2) {
-        insertGraphicDrawingFunction(scoutMissionBanner_init, 2);
+        insertSceneTask(scoutMissionBanner_init, 2);
         animRelated[0xB3] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();

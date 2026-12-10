@@ -130,18 +130,18 @@ static u16 lbl_3_data_28920 = 9;
 static u16 lbl_3_data_28922 = 9;
 
 #define ANIM_OBJ(i) ((ActorTransformActor*)hugeAnimStruct.objects[i])
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern struct {
     u8 _00[0x28];
     u8 _28;
 } lbl_80366158;
 
-extern void fn_800A7D4C(s32 arg0, void* arg1);
+extern void addDrawCallback(s32 arg0, void* arg1);
 extern void fn_800BDA24(void* arg);
 
 // .text:0x00169150 size:0x2C
 void fn_3_169150(void) {
-    insertGraphicDrawingFunction(fn_3_1690C0, 0);
+    insertSceneTask(fn_3_1690C0, 0);
 }
 
 // .text:0x001690C0 size:0x90
@@ -167,7 +167,7 @@ void displayChem_antiChemGraphics(int fielder, BOOL anti) {
     ActorTransformNode* node;
 
     if (ANIM_OBJ(fielder) != NULL) {
-        node = (ActorTransformNode*)insertGraphicDrawingFunction(fn_3_168DFC, (u16)(currentDrawingItem->priority + 1));
+        node = (ActorTransformNode*)insertSceneTask(fn_3_168DFC, (u16)(currentDrawingItem->priority + 1));
         node->slot = fielder;
         node->frame = 0;
         node->scale = lbl_3_data_28680[13] / 100000.0f;
@@ -197,7 +197,7 @@ void fn_3_168DFC(void) {
     } else {
         lbl_3_data_28908[node->slot] = TRUE;
         actor = ANIM_OBJ(node->slot);
-        entry = &lbl_3_data_286C8[node->slot][drawStadiumRelated];
+        entry = &lbl_3_data_286C8[node->slot][drawBufferIndex];
         entry->draw = mUpdateActorTransformAndAnimation;
         entry->frame = node->frame;
         entry->pos.x = node->pos.x;
@@ -210,7 +210,7 @@ void fn_3_168DFC(void) {
         if (lbl_80366158._28 == 0) {
             node->frame++;
         }
-        fn_800A7D4C(0, entry);
+        addDrawCallback(0, entry);
         if (node->frame >= lbl_3_common_bss_35154.slots[node->slotA].frames) {
             removeCurrentDrawingItem();
         }
@@ -223,7 +223,7 @@ void fn_3_168CD8(ActorTransformActor* actor, f32 value) {
     int animIndex = actor->animIndex;
 
     if (value == lbl_3_data_28680[14] / 100000.0f && actor != NULL) {
-        node = (ActorTransformNode*)insertGraphicDrawingFunction(fn_3_168DFC, (u16)(currentDrawingItem->priority + 1));
+        node = (ActorTransformNode*)insertSceneTask(fn_3_168DFC, (u16)(currentDrawingItem->priority + 1));
         node->slot = animIndex;
         node->frame = 0;
         node->scale = lbl_3_data_28680[15] / 100000.0f;
@@ -284,7 +284,7 @@ void fn_3_16892C(ActorTransformActor* actor, f32 value, s16 arg) {
         if ((lbl_3_data_28914[animIndex] & 1) == 0) {
             lbl_3_data_28914[animIndex] |= 1;
             if (actor != NULL) {
-                node = (ActorTransformNode*)insertGraphicDrawingFunction(fn_3_168704, (u16)(currentDrawingItem->priority + 1));
+                node = (ActorTransformNode*)insertSceneTask(fn_3_168704, (u16)(currentDrawingItem->priority + 1));
                 node->slot = animIndex;
                 node->frame = 0;
                 node->scale = lbl_3_data_28680[17] / 100000.0f;
@@ -318,7 +318,7 @@ void fn_3_168704(void) {
     } else {
         lbl_3_data_28908[node->slot] = TRUE;
         actor = ANIM_OBJ(node->slot);
-        entry = &lbl_3_data_286C8[node->slot][drawStadiumRelated];
+        entry = &lbl_3_data_286C8[node->slot][drawBufferIndex];
         entry->draw = fn_3_168414;
         entry->frame = node->frame;
         getAnimRelatedCoordinates(node->slot, lbl_3_data_28922, &entry->pos);
@@ -331,7 +331,7 @@ void fn_3_168704(void) {
         if (lbl_80366158._28 == 0) {
             node->frame++;
         }
-        fn_800A7D4C(0, entry);
+        addDrawCallback(0, entry);
         node->frame = node->frame % 60;
     }
 }

@@ -467,7 +467,7 @@ void loadWarioPalace(void** files) {
         }
     }
     fn_80035750(files[ids[25]], files[ids[24]], 5);
-    lbl_3_bss_A8A4 = (PalaceGfxScene*)insertGraphicDrawingFunction(fn_3_CE954, 2);
+    lbl_3_bss_A8A4 = (PalaceGfxScene*)insertSceneTask(fn_3_CE954, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)lbl_3_bss_A8A4, lbl_3_data_10D3C);
     fn_3_D511C();
 
@@ -2581,7 +2581,7 @@ void fn_3_D00D0(StadiumObject* o) {
             obj->alpha = 0xFF;
         }
         if (obj->effect != NULL) {
-            fn_80033964(obj->effect);
+            freeParticleEffect(obj->effect);
             obj->effect = NULL;
         }
     } else {
@@ -2771,7 +2771,7 @@ void starHitAnimation(int idx) {
             obj->awarded = 1;
         }
         if (obj->effect != NULL) {
-            fn_80033964(obj->effect);
+            freeParticleEffect(obj->effect);
             obj->effect = NULL;
         }
         obj->effect = allocParticleEffect((void*)fn_3_CEFA8, 0x80, 0, 0x1E, 1, 0);
@@ -3264,7 +3264,7 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
         actorRelated(&lbl_3_bss_A764[0], 0, 1);
     }
     fn_80035750(files[ids[25]], files[ids[24]], 5);
-    lbl_3_bss_A8A4 = (PalaceGfxScene*)insertGraphicDrawingFunction(fn_3_CE954, 2);
+    lbl_3_bss_A8A4 = (PalaceGfxScene*)insertSceneTask(fn_3_CE954, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)lbl_3_bss_A8A4, lbl_3_data_10D3C);
     fn_3_D511C();
 

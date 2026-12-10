@@ -42,7 +42,7 @@ void stadiumStarAwarded(f32 x, f32 y, f32 z) {
     lbl_3_common_bss_35154.starFrames = STADIUM_STAR_FRAMES;
     lbl_3_common_bss_35154.starActive = TRUE;
     lbl_3_common_bss_35154.flags |= 4;
-    insertGraphicDrawingFunction(stadiumStarAnimation, (u16)(currentDrawingItem->priority + 1));
+    insertSceneTask(stadiumStarAnimation, (u16)(currentDrawingItem->priority + 1));
     playSoundEffect(SFX_STAR_AWARDED);
     if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < STADIUM_STAR_MAX_STARS) {
         g_GameLogic.TeamStars[g_GameLogic.teamBatting]++;

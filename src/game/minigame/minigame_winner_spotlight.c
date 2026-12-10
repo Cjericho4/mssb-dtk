@@ -73,8 +73,8 @@ typedef struct {
 } SpotlightState;
 
 #define sState (*(SpotlightState*)lbl_3_common_bss_35154)
-extern u8 drawStadiumRelated;
-extern void fn_800A7D4C(s32, void*);
+extern u8 drawBufferIndex;
+extern void addDrawCallback(s32, void*);
 
 // This unit's .data (0x27EC0-0x281F0). MWCC pools file-static data and
 // addresses each object as base+offset from a single register, so these must
@@ -309,7 +309,7 @@ typedef struct {
 } SpotlightActor;
 
 static inline SpotlightOverlay* getOverlay(void) {
-    return &sOverlays[drawStadiumRelated];
+    return &sOverlays[drawBufferIndex];
 }
 
 // .text:0x0015FB84 size:0x3A4 mapped:0x8079EC18
@@ -377,12 +377,12 @@ void minigameWinnerSpotlight_queue(int count, ...) {
         }
         for (; used < 4; used++, beam++) beam->enabled = FALSE;
     }
-    fn_800A7D4C(11, getOverlay());
+    addDrawCallback(11, getOverlay());
 }
 
 // .text:0x0015FA58 size:0x12C mapped:0x8079EAEC
 void minigameWinnerSpotlight_start(int count, s32* slots) {
-    DrawingSceneStruct* item = insertGraphicDrawingFunction(minigameWinnerSpotlight_fadeIn, currentDrawingItem->priority);
+    DrawingSceneStruct* item = insertSceneTask(minigameWinnerSpotlight_fadeIn, currentDrawingItem->priority);
 
     sState.active = TRUE;
     sState.showBeams = FALSE;

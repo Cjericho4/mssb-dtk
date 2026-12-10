@@ -8,7 +8,7 @@ extern menuControlStruct* menuControlVariables;
 void gameSettingsScreen(void) {
     switch (menuControlVariables->currentState) {
     case 0:
-        insertGraphicDrawingFunction(gameSettingsRelated, 0x2000);
+        insertSceneTask(gameSettingsRelated, 0x2000);
         gameSettings.unk2C = 0;
         menuControlVariables->currentState++;
         break;

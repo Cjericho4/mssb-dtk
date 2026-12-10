@@ -81,15 +81,15 @@ typedef struct RepPackedFile {
 } RepPackedFile;
 
 #define REP_MENU_COUNT 10
-#define INPUT1_FIELD(type, off) (*(type *)((u8 *)&AtBat_ButtonInput1 + (off)))
+#define INPUT1_FIELD(type, off) (*(type *)((u8 *)&g_PadInput + (off)))
 
 extern MemoryStack lbl_80366158;
 extern MatchFileDescriptor CharacterFiles[];
 
 extern void haveActLayoutPointToGeoHeader(void *layout, void *geo);
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern void fn_80009144(void);
-extern void fn_800A7D4C(s32 arg0, void *arg1);
+extern void addDrawCallback(s32 arg0, void *arg1);
 extern BOOL fn_800A8518(u32 mode);
 extern u32 fn_800A88C8(void);
 extern void fn_800A8B78(void *stream);
@@ -182,46 +182,46 @@ void fn_1_16A0(void) {
         if (++scene->selection >= REP_MENU_COUNT) {
             scene->selection = 0;
         }
-    } else if (AtBat_ButtonInput1._02 == INPUT_BUTTON_A) {
+    } else if (g_PadInput._02 == INPUT_BUTTON_A) {
         switch ((u8)scene->selection) {
         case 0:
-            insertGraphicDrawingFunction(fn_1_66C4, 10);
+            insertSceneTask(fn_1_66C4, 10);
             currentDrawingItem->func = fn_1_1948;
             break;
         case 1:
-            insertGraphicDrawingFunction(fn_1_8B90, 10);
+            insertSceneTask(fn_1_8B90, 10);
             currentDrawingItem->func = fn_1_1948;
             break;
         case 2:
-            insertGraphicDrawingFunction(fn_1_17D90, 10);
+            insertSceneTask(fn_1_17D90, 10);
             currentDrawingItem->func = fn_1_1948;
             break;
         case 3:
-            insertGraphicDrawingFunction(fn_1_28200, 10);
+            insertSceneTask(fn_1_28200, 10);
             currentDrawingItem->func = fn_1_1948;
             break;
         case 4:
-            insertGraphicDrawingFunction(fn_1_1D514, 10);
+            insertSceneTask(fn_1_1D514, 10);
             currentDrawingItem->func = fn_1_1948;
             break;
         case 5:
-            insertGraphicDrawingFunction(fn_1_26AF8, 10);
+            insertSceneTask(fn_1_26AF8, 10);
             currentDrawingItem->func = fn_1_1948;
             break;
         case 6:
-            insertGraphicDrawingFunction(fn_1_A2E4, 10);
+            insertSceneTask(fn_1_A2E4, 10);
             currentDrawingItem->func = fn_1_1948;
             break;
         case 7:
-            insertGraphicDrawingFunction(fn_1_24778, 10);
+            insertSceneTask(fn_1_24778, 10);
             currentDrawingItem->func = fn_1_1948;
             break;
         case 8:
-            insertGraphicDrawingFunction(fn_1_2852C, 10);
+            insertSceneTask(fn_1_2852C, 10);
             currentDrawingItem->func = fn_1_1948;
             break;
         case 9:
-            insertGraphicDrawingFunction(fn_1_29A9C, 10);
+            insertSceneTask(fn_1_29A9C, 10);
             currentDrawingItem->func = fn_1_1948;
             break;
         case 10:
@@ -230,9 +230,9 @@ void fn_1_16A0(void) {
         case 13:
             break;
         }
-    } else if (AtBat_ButtonInput1._02 == INPUT_BUTTON_START) {
+    } else if (g_PadInput._02 == INPUT_BUTTON_START) {
         scene->parent->state = 1;
-    } else if ((AtBat_ButtonInput1._00 & (INPUT_BUTTON_B | INPUT_BUTTON_Y)) == (INPUT_BUTTON_B | INPUT_BUTTON_Y)) {
+    } else if ((g_PadInput._00 & (INPUT_BUTTON_B | INPUT_BUTTON_Y)) == (INPUT_BUTTON_B | INPUT_BUTTON_Y)) {
         scene->func = fn_1_58C;
     }
 }
@@ -260,11 +260,11 @@ void fn_1_15CC(void) {
 void fn_1_1538(void) {
     RepFileScene *scene = (RepFileScene *)currentDrawingItem;
 
-    fn_800A7D4C(0, &lbl_1_data_70[drawStadiumRelated]);
-    lbl_1_data_70[drawStadiumRelated].texBase = scene->u.tex;
-    lbl_1_data_70[drawStadiumRelated].texIndex = lbl_1_bss_0;
-    lbl_1_data_70[drawStadiumRelated].mode = lbl_1_data_A0;
-    lbl_1_data_70[drawStadiumRelated].color = lbl_1_data_A4;
+    addDrawCallback(0, &lbl_1_data_70[drawBufferIndex]);
+    lbl_1_data_70[drawBufferIndex].texBase = scene->u.tex;
+    lbl_1_data_70[drawBufferIndex].texIndex = lbl_1_bss_0;
+    lbl_1_data_70[drawBufferIndex].mode = lbl_1_data_A0;
+    lbl_1_data_70[drawBufferIndex].color = lbl_1_data_A4;
 }
 
 // .text:0x00001240 size:0x2F8
@@ -523,7 +523,7 @@ void fn_1_5E8(void) {
 
 // .text:0x0000058C size:0x5C
 void fn_1_58C(void) {
-    insertGraphicDrawingFunction(fn_1_1E0, 0)->state = 0;
+    insertSceneTask(fn_1_1E0, 0)->state = 0;
     currentDrawingItem->func = fn_1_568;
     currentDrawingItem->state = 0;
 }
@@ -584,7 +584,7 @@ void fn_1_1E0(void) {
                 break;
             }
             fn_800ACFB0(scene->file);
-            if (AtBat_ButtonInput1._00 & INPUT_BUTTON_B) {
+            if (g_PadInput._00 & INPUT_BUTTON_B) {
                 currentDrawingItem->state++;
             } else {
                 scene->file = ARAMTransfer(&CharacterFiles[++scene->u.index], 0, 0, 0);

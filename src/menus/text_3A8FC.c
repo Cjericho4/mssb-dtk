@@ -20,7 +20,7 @@ typedef struct MenuFlowItem {
 extern u8 *lbl_2_bss_1A824C;
 extern u8 *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A8234;
-extern u8 AtBat_ButtonInput1[];
+extern u8 g_PadInput[];
 void fn_2_90428(s32 slot);
 void fn_2_92654(s32 slot, u8 value);
 s32 fn_80062890(s32 value);
@@ -62,7 +62,7 @@ static inline void finishCancelledItem(MenuFlowItem *item) {
 
 static inline u16 pressedButtons(void) {
     s8 index = (s8)*WORK(MENU_WORK_ACTIVE_PORT);
-    return *(u16 *)(AtBat_ButtonInput1 + index * 0x20 + 2);
+    return *(u16 *)(g_PadInput + index * 0x20 + 2);
 }
 
 static inline s16 recordMenuSize(s32 index, s32 offset) {
@@ -78,7 +78,7 @@ static inline void setMenu(s32 menu) {
 }
 
 static inline void updateRecordGridCursor(void) {
-    u16 *repeat = (u16 *)(AtBat_ButtonInput1 + 4);
+    u16 *repeat = (u16 *)(g_PadInput + 4);
     s8 idx = (s8)*WORK(MENU_WORK_ACTIVE_PORT);
     u16 pad = repeat[idx * 16];
 
@@ -121,88 +121,66 @@ static inline void updateRecordGridCursor(void) {
     WORK_S16(0x7706) = lbl_2_data_296B8[WORK_S16(0x7708) + WORK_S16(0x770A) * 6];
 }
 
-// .text:0x0003A8FC size:0x60C mapped:0x80679990
-void fn_2_3A8FC(void) {
+// .text:0x0003BC24 size:0x164 mapped:0x8067ACB8
+void fn_2_3BC24(void) {
     MenuFlowItem *item = (MenuFlowItem *)currentDrawingItem;
-    u16 *repeat;
-    u16 buttons;
     switch (item->phase) {
     case 0:
-        setRecordAnimation(0x267F, 0x2651);
-        item->timer = 12;
+        lbl_2_bss_1A8248[0x442A] = TRUE;
+        item->timer = 60;
+        item->phase = 1;
+        break;
+    case 1:
+        if (item->timer-- == 0) {
+            fn_2_90428(0x19);
+            fn_2_92654(0x19, 8);
+            fn_2_90428(0x1A);
+            fn_2_92654(0x1A, 1);
+            fn_2_90428(0x1B);
+            fn_2_92654(0x1B, 2);
+            fn_80062890(0x42);
+            item->timer = 180;
+            item->phase = 2;
+        }
+        break;
+    case 2:
+        if (item->timer-- == 0) item->phase = 3;
+        break;
+    case 3:
+        item->parent->state = 1;
+        removeCurrentDrawingItem();
+        item->phase = 0;
+        break;
+    }
+    finishCancelledItem(item);
+}
+
+// .text:0x0003BA40 size:0x1E4 mapped:0x8067AAD4
+void fn_2_3BA40(void) {
+    MenuFlowItem *item = (MenuFlowItem *)currentDrawingItem;
+    s32 i;
+    switch (item->phase) {
+    case 0:
+        item->timer = 60;
+        fn_2_4A6E8();
+        for (i = 0; i < 5; i++) *UI(0x2669 + i) = TRUE;
         item->phase = 1;
         break;
     case 1:
         if (item->timer-- == 0) item->phase = 2;
         break;
     case 2:
-        repeat = (u16 *)(AtBat_ButtonInput1 + 4);
-        buttons = repeat[(s8)*WORK(MENU_WORK_ACTIVE_PORT) * 16];
-        if (buttons & INPUT_BUTTON_LEFT) {
-            WORK_S16(0x7712) = WORK_S16(0x7710);
-            WORK_S16(0x770C)--;
-            if (WORK_S16(0x770C) < 0)
-                WORK_S16(0x770C) = lbl_2_data_122A8[WORK_S16(0x7714)][0];
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (buttons & INPUT_BUTTON_RIGHT) {
-            WORK_S16(0x7712) = WORK_S16(0x7710);
-            WORK_S16(0x770C)++;
-            if (WORK_S16(0x770C) > lbl_2_data_122A8[WORK_S16(0x7714)][0])
-                WORK_S16(0x770C) = 0;
-            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        }
-        buttons = repeat[(s8)*WORK(MENU_WORK_ACTIVE_PORT) * 16];
-        if (buttons & INPUT_BUTTON_UP) {
-            if (lbl_2_data_122A8[WORK_S16(0x7714)][1] != 0) {
-                WORK_S16(0x7712) = WORK_S16(0x7710);
-                WORK_S16(0x770E)--;
-                if (WORK_S16(0x770E) < 0)
-                    WORK_S16(0x770E) = lbl_2_data_122A8[WORK_S16(0x7714)][1];
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-            }
-        } else if (buttons & INPUT_BUTTON_DOWN) {
-            if (lbl_2_data_122A8[WORK_S16(0x7714)][1] != 0) {
-                WORK_S16(0x7712) = WORK_S16(0x7710);
-                WORK_S16(0x770E)++;
-                if (WORK_S16(0x770E) > lbl_2_data_122A8[WORK_S16(0x7714)][1])
-                    WORK_S16(0x770E) = 0;
-                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-            }
-        }
-        WORK_S16(0x7710) = WORK_S16(0x770C) + WORK_S16(0x770E) *
-            (lbl_2_data_122A8[WORK_S16(0x7714)][0] + 1);
-        buttons = repeat[(s8)*WORK(MENU_WORK_ACTIVE_PORT) * 16];
-        if ((buttons & INPUT_BUTTON_UP) || (buttons & INPUT_BUTTON_DOWN)) {
-            if (lbl_2_data_122A8[WORK_S16(0x7714)][1] != 0) {
-                setRecordAnimation(0x270B, 0x26DD);
-                item->phase = 3;
-                break;
-            }
-        } else if ((buttons & INPUT_BUTTON_LEFT) || (buttons & INPUT_BUTTON_RIGHT)) {
-            setRecordAnimation(0x270B, 0x26DD);
+        if (pressedButtons() &
+            (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
+            item->timer = 50;
+            for (i = 0; i < 5; i++) *UI(0x2853 + i) = TRUE;
             item->phase = 3;
-            break;
-        }
-        buttons = pressedButtons();
-        if (buttons & INPUT_BUTTON_A) {
-            setRecordAnimation(0x2869, 0x283B);
-            item->timer = 12;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-            item->phase = 4;
-        } else if (buttons & INPUT_BUTTON_B) {
-            setRecordAnimation(0x2869, 0x283B);
-            item->timer = 12;
-            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
-            item->phase = 4;
         }
         break;
     case 3:
-        item->phase = 2;
+        if (item->timer-- == 0) item->phase = 4;
         break;
     case 4:
-        if (item->timer-- == 0) item->phase = 5;
-        break;
-    case 5:
         item->parent->state = 1;
         removeCurrentDrawingItem();
         item->phase = 0;
@@ -237,7 +215,7 @@ void fn_2_3AF08(void) {
         *UI(0x267B) = TRUE;
         *UI(0x267E) = TRUE;
         menuNumber[3] = lbl_2_bss_1A8248[0x4415];
-        insertGraphicDrawingFunction(fn_80053FE8, 0);
+        insertSceneTask(fn_80053FE8, 0);
         menuNumber[0] = 14;
         setMenu(14);
         changeScene(1, 6);
@@ -295,7 +273,7 @@ void fn_2_3AF08(void) {
         if (item->timer-- == 0) item->phase = 10;
         break;
     case 8: {
-        MenuFlowItem *child = (MenuFlowItem *)insertGraphicDrawingFunction(fn_2_3A8FC, 2);
+        MenuFlowItem *child = (MenuFlowItem *)insertSceneTask(fn_2_3A8FC, 2);
         child->phase = 0;
         item->state = 0;
         item->phase = 9;
@@ -372,66 +350,88 @@ void fn_2_3AF08(void) {
     finishCancelledItem(item);
 }
 
-// .text:0x0003BA40 size:0x1E4 mapped:0x8067AAD4
-void fn_2_3BA40(void) {
+// .text:0x0003A8FC size:0x60C mapped:0x80679990
+void fn_2_3A8FC(void) {
     MenuFlowItem *item = (MenuFlowItem *)currentDrawingItem;
-    s32 i;
+    u16 *repeat;
+    u16 buttons;
     switch (item->phase) {
     case 0:
-        item->timer = 60;
-        fn_2_4A6E8();
-        for (i = 0; i < 5; i++) *UI(0x2669 + i) = TRUE;
+        setRecordAnimation(0x267F, 0x2651);
+        item->timer = 12;
         item->phase = 1;
         break;
     case 1:
         if (item->timer-- == 0) item->phase = 2;
         break;
     case 2:
-        if (pressedButtons() &
-            (INPUT_BUTTON_A | INPUT_BUTTON_B)) {
-            item->timer = 50;
-            for (i = 0; i < 5; i++) *UI(0x2853 + i) = TRUE;
+        repeat = (u16 *)(g_PadInput + 4);
+        buttons = repeat[(s8)*WORK(MENU_WORK_ACTIVE_PORT) * 16];
+        if (buttons & INPUT_BUTTON_LEFT) {
+            WORK_S16(0x7712) = WORK_S16(0x7710);
+            WORK_S16(0x770C)--;
+            if (WORK_S16(0x770C) < 0)
+                WORK_S16(0x770C) = lbl_2_data_122A8[WORK_S16(0x7714)][0];
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        } else if (buttons & INPUT_BUTTON_RIGHT) {
+            WORK_S16(0x7712) = WORK_S16(0x7710);
+            WORK_S16(0x770C)++;
+            if (WORK_S16(0x770C) > lbl_2_data_122A8[WORK_S16(0x7714)][0])
+                WORK_S16(0x770C) = 0;
+            sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+        }
+        buttons = repeat[(s8)*WORK(MENU_WORK_ACTIVE_PORT) * 16];
+        if (buttons & INPUT_BUTTON_UP) {
+            if (lbl_2_data_122A8[WORK_S16(0x7714)][1] != 0) {
+                WORK_S16(0x7712) = WORK_S16(0x7710);
+                WORK_S16(0x770E)--;
+                if (WORK_S16(0x770E) < 0)
+                    WORK_S16(0x770E) = lbl_2_data_122A8[WORK_S16(0x7714)][1];
+                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            }
+        } else if (buttons & INPUT_BUTTON_DOWN) {
+            if (lbl_2_data_122A8[WORK_S16(0x7714)][1] != 0) {
+                WORK_S16(0x7712) = WORK_S16(0x7710);
+                WORK_S16(0x770E)++;
+                if (WORK_S16(0x770E) > lbl_2_data_122A8[WORK_S16(0x7714)][1])
+                    WORK_S16(0x770E) = 0;
+                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            }
+        }
+        WORK_S16(0x7710) = WORK_S16(0x770C) + WORK_S16(0x770E) *
+            (lbl_2_data_122A8[WORK_S16(0x7714)][0] + 1);
+        buttons = repeat[(s8)*WORK(MENU_WORK_ACTIVE_PORT) * 16];
+        if ((buttons & INPUT_BUTTON_UP) || (buttons & INPUT_BUTTON_DOWN)) {
+            if (lbl_2_data_122A8[WORK_S16(0x7714)][1] != 0) {
+                setRecordAnimation(0x270B, 0x26DD);
+                item->phase = 3;
+                break;
+            }
+        } else if ((buttons & INPUT_BUTTON_LEFT) || (buttons & INPUT_BUTTON_RIGHT)) {
+            setRecordAnimation(0x270B, 0x26DD);
             item->phase = 3;
+            break;
+        }
+        buttons = pressedButtons();
+        if (buttons & INPUT_BUTTON_A) {
+            setRecordAnimation(0x2869, 0x283B);
+            item->timer = 12;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            item->phase = 4;
+        } else if (buttons & INPUT_BUTTON_B) {
+            setRecordAnimation(0x2869, 0x283B);
+            item->timer = 12;
+            sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
+            item->phase = 4;
         }
         break;
     case 3:
-        if (item->timer-- == 0) item->phase = 4;
+        item->phase = 2;
         break;
     case 4:
-        item->parent->state = 1;
-        removeCurrentDrawingItem();
-        item->phase = 0;
+        if (item->timer-- == 0) item->phase = 5;
         break;
-    }
-    finishCancelledItem(item);
-}
-
-// .text:0x0003BC24 size:0x164 mapped:0x8067ACB8
-void fn_2_3BC24(void) {
-    MenuFlowItem *item = (MenuFlowItem *)currentDrawingItem;
-    switch (item->phase) {
-    case 0:
-        lbl_2_bss_1A8248[0x442A] = TRUE;
-        item->timer = 60;
-        item->phase = 1;
-        break;
-    case 1:
-        if (item->timer-- == 0) {
-            fn_2_90428(0x19);
-            fn_2_92654(0x19, 8);
-            fn_2_90428(0x1A);
-            fn_2_92654(0x1A, 1);
-            fn_2_90428(0x1B);
-            fn_2_92654(0x1B, 2);
-            fn_80062890(0x42);
-            item->timer = 180;
-            item->phase = 2;
-        }
-        break;
-    case 2:
-        if (item->timer-- == 0) item->phase = 3;
-        break;
-    case 3:
+    case 5:
         item->parent->state = 1;
         removeCurrentDrawingItem();
         item->phase = 0;

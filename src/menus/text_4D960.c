@@ -71,179 +71,10 @@ static inline void backupMissionRecords(void) {
     }
 }
 
-// .text:0x0004D960 size:0x2C4 mapped:0x8068C9F4
-void fn_2_4D960(void) {
-    *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
-    ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
-    backupScoutFlags();
-    backupMissionRecords();
-}
-
-// .text:0x0004DC24 size:0x2C4 mapped:0x8068CCB8
-void fn_2_4DC24(void) {
-    *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
-    ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
-    backupScoutFlags();
-    backupMissionRecords();
-}
-
-// .text:0x0004DEE8 size:0x2D8 mapped:0x8068CF7C
-void fn_2_4DEE8(void) {
-    *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
-    ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
-    ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptainCharID = CHAR_ID_BOWSERJR;
-    lbl_2_bss_1A8248[0x444A] = 0;
-    backupScoutFlags();
-    backupMissionRecords();
-}
-
-// .text:0x0004E1C0 size:0x5E4 mapped:0x8068D254
-void fn_2_4E1C0(void) {
-    if (((ChallengeState *)lbl_2_bss_1A8248)->_44EF == 0) {
-        *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
-        ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain =
-            lbl_2_bss_1A8248[((ChallengeState *)lbl_2_bss_1A8248)->_16C2 * 10 + 0x40F3];
-        ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptainCharID =
-            challengeCaptainCharIDs[((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain];
-        fn_2_4C3EC();
-        lbl_2_bss_1A8248[0x444A] = 0;
-        backupScoutFlags();
-        backupMissionRecords();
-    } else {
-        *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
-        ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_MARIO;
-        ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptainCharID = CHAR_ID_MARIO;
-        fn_2_4C3EC();
-        lbl_2_bss_1A8248[0x444A] = 0;
-        backupScoutFlags();
-        backupMissionRecords();
-    }
-}
-
-// .text:0x0004E7A4 size:0x48 mapped:0x8068D838
-void fn_2_4E7A4(void) {
-    fn_8003BF54(0, 0, 0, 1, 1, 4, 1, 3, 0);
-}
-
-// .text:0x0004E7EC size:0x38 mapped:0x8068D880
-void fn_2_4E7EC(void) {
-    fn_800AD054(*(s32 *)(lbl_2_bss_1A824C + 0x195424), *(s32 *)(lbl_2_bss_1A824C + 0x195428));
-}
-
-// .text:0x0004E824 size:0x34 mapped:0x8068D8B8
-void fn_2_4E824(void) {
-    *(u32 *)(lbl_2_bss_1A824C + 0x195424) = memoryUsedOrStorage[1];
-    *(u32 *)(lbl_2_bss_1A824C + 0x195428) = memoryUsedOrStorage[2];
-}
-
-// .text:0x0004E858 size:0x20 mapped:0x8068D8EC
-void fn_2_4E858(void *node) {
-    removeGraphicsElementFromScene(node);
-}
-
-// .text:0x0004E878 size:0x20 mapped:0x8068D90C
-void fn_2_4E878(void *node, const void *descriptors) {
-    addGraphicsElementToScene(node, descriptors);
-}
-
-// .text:0x0004E898 size:0x24 mapped:0x8068D92C
-void fn_2_4E898(void) {
-    fn_80035B50(0x17);
-}
-
-// .text:0x0004E8BC size:0x24 mapped:0x8068D950
-void fn_2_4E8BC(void) {
-    fn_80035B50(0x18);
-}
-
-// .text:0x0004E8E0 size:0x24 mapped:0x8068D974
-void fn_2_4E8E0(void) {
-    fn_80035B50(0x17);
-}
-
-// .text:0x0004E904 size:0x24 mapped:0x8068D998
-void fn_2_4E904(void) {
-    fn_80035B50(0xC);
-}
-
-// .text:0x0004E928 size:0x24 mapped:0x8068D9BC
-void fn_2_4E928(void) {
-    fn_80035B50(0x15);
-}
-
-// .text:0x0004E94C size:0x24 mapped:0x8068D9E0
-void fn_2_4E94C(void) {
-    fn_80035B50(0x8);
-}
-
-// .text:0x0004E970 size:0x38 mapped:0x8068DA04
-BOOL fn_2_4E970(void) {
-    return diskReadRelated(menuFontFileDescriptor, 0x17) != 0;
-}
-
-// .text:0x0004E9A8 size:0x114 mapped:0x8068DA3C
-BOOL fn_2_4E9A8(void) {
-    u8 *base = lbl_2_data_12EA8;
-
-    switch (((ChallengeState *)lbl_2_bss_1A8248)->captain) {
-        case CHALLENGE_CAPTAIN_MARIO:
-            if (diskReadRelated(base + 0x3D4, 0x18) == 0) {
-                return FALSE;
-            }
-            break;
-        case CHALLENGE_CAPTAIN_PEACH:
-            if (diskReadRelated(base + 0x3E4, 0x18) == 0) {
-                return FALSE;
-            }
-            break;
-        case CHALLENGE_CAPTAIN_WARIO:
-            if (diskReadRelated(base + 0x3F4, 0x18) == 0) {
-                return FALSE;
-            }
-            break;
-        case CHALLENGE_CAPTAIN_DK:
-            if (diskReadRelated(base + 0x404, 0x18) == 0) {
-                return FALSE;
-            }
-            break;
-        case CHALLENGE_CAPTAIN_YOSHI:
-            if (diskReadRelated(base + 0x414, 0x18) == 0) {
-                return FALSE;
-            }
-            break;
-        case CHALLENGE_CAPTAIN_BOWSER:
-            if (diskReadRelated(base + 0x424, 0x18) == 0) {
-                return FALSE;
-            }
-            break;
-        default:
-            break;
-    }
-    return TRUE;
-}
-
-// .text:0x0004EABC size:0x38 mapped:0x8068DB50
-BOOL fn_2_4EABC(void) {
-    return diskReadRelated(ChallengeTexFiles, 0x17) != 0;
-}
-
-// .text:0x0004EAF4 size:0x38 mapped:0x8068DB88
-BOOL fn_2_4EAF4(void) {
-    return diskReadRelated(stadiumPreviewsFileDescriptor, 0xC) != 0;
-}
-
-// .text:0x0004EB2C size:0x38 mapped:0x8068DBC0
-BOOL fn_2_4EB2C(void) {
-    return diskReadRelated(menuBarsFileDescriptor, 0x15) != 0;
-}
-
-// .text:0x0004EB64 size:0x38 mapped:0x8068DBF8
-BOOL fn_2_4EB64(void) {
-    return diskReadRelated(lbl_2_data_1323C, 0x8) != 0;
-}
-
 // .text:0x0004EB9C size:0x1CFC mapped:0x8068DC30
+
 #define SCRIPT_FIELD(type, offset) (*(type *)(lbl_2_bss_1A824C + 0x190000 + (offset)))
+
 #define SCRIPT_PC SCRIPT_FIELD(s32 *, 0x6F1C)
 
 static inline void advanceMenuScript(s32 words) {
@@ -271,7 +102,7 @@ static inline void cancelMenuScript(MenuScriptWork *work) {
 }
 
 static inline u16 scriptButtonInput(s32 offset) {
-    return *(u16 *)((u8 *)&AtBat_ButtonInput1 + SCRIPT_FIELD(s8, MENU_WORK_ACTIVE_PORT) * 0x20 + offset);
+    return *(u16 *)((u8 *)&g_PadInput + SCRIPT_FIELD(s8, MENU_WORK_ACTIVE_PORT) * 0x20 + offset);
 }
 
 static inline void markScriptWindow(s32 window) {
@@ -536,7 +367,7 @@ s16 fn_2_4EB9C(void) {
             advanceMenuScript(4);
             continue;
         case 14: {
-            DrawingSceneStruct *node = insertGraphicDrawingFunction(fn_2_38A40, 2);
+            DrawingSceneStruct *node = insertSceneTask(fn_2_38A40, 2);
             *(u8 *)&node->unk_28 = 0;
             SCRIPT_FIELD(s16, 0x729C) = SCRIPT_PC[1];
             SCRIPT_FIELD(s16, 0x729E) = SCRIPT_PC[2];
@@ -554,7 +385,7 @@ s16 fn_2_4EB9C(void) {
             }
             break;
         case 26: {
-            DrawingSceneStruct *node = insertGraphicDrawingFunction(fn_2_38824, 2);
+            DrawingSceneStruct *node = insertSceneTask(fn_2_38824, 2);
             *(u8 *)&node->unk_28 = 0;
             *(s16 *)((u8 *)node + 0x1A) = 0;
             *(s16 *)((u8 *)node + 0x18) = 0;
@@ -582,7 +413,7 @@ s16 fn_2_4EB9C(void) {
             if (SCRIPT_FIELD(s16, 0x729C) == 1) SCRIPT_FIELD(u8, 0x72B9) = 0;
             if (SCRIPT_FIELD(s16, 0x729E) == 1) SCRIPT_FIELD(u8, 0x72BA) = 0;
             activateScriptScene();
-            node = insertGraphicDrawingFunction(fn_2_38538, 2);
+            node = insertSceneTask(fn_2_38538, 2);
             *(u8 *)&node->unk_28 = 0;
             owner->state = 0;
             waitMenuScript(17);
@@ -650,7 +481,7 @@ s16 fn_2_4EB9C(void) {
             SCRIPT_FIELD(s16, 0x72B4) = SCRIPT_PC[1];
             SCRIPT_FIELD(u8, 0x72B6) = lbl_2_data_38CC[SCRIPT_FIELD(s16, 0x72B4)];
             SCRIPT_FIELD(u8, 0x72B7) = 0;
-            node = insertGraphicDrawingFunction(fn_2_39408, 2);
+            node = insertSceneTask(fn_2_39408, 2);
             *(u8 *)&node->unk_28 = 0;
             owner->state = 0;
             advanceMenuScript(2);
@@ -691,7 +522,7 @@ s16 fn_2_4EB9C(void) {
             break;
         case 40: {
             s32 value = SCRIPT_PC[1];
-            DrawingSceneStruct *node = insertGraphicDrawingFunction(fn_2_382A0, 2);
+            DrawingSceneStruct *node = insertSceneTask(fn_2_382A0, 2);
             *(u8 *)&node->unk_28 = 0;
             *(s16 *)((u8 *)node + 0x16) = value;
             owner->state = 0;
@@ -706,7 +537,7 @@ s16 fn_2_4EB9C(void) {
             }
             break;
         case 50: {
-            DrawingSceneStruct *node = insertGraphicDrawingFunction(fn_2_382A0, 2);
+            DrawingSceneStruct *node = insertSceneTask(fn_2_382A0, 2);
             *(u8 *)&node->unk_28 = 0;
             *(s16 *)((u8 *)node + 0x16) = 2;
             owner->state = 0;
@@ -721,7 +552,7 @@ s16 fn_2_4EB9C(void) {
             }
             break;
         case 42: {
-            DrawingSceneStruct *node = insertGraphicDrawingFunction(fn_2_381A8, 2);
+            DrawingSceneStruct *node = insertSceneTask(fn_2_381A8, 2);
             *(u8 *)&node->unk_28 = 0;
             *(s16 *)((u8 *)node + 0x16) = 0;
             owner->state = 0;
@@ -738,7 +569,7 @@ s16 fn_2_4EB9C(void) {
         case 44: {
             DrawingSceneStruct *node;
             SCRIPT_FIELD(s16, 0x72AA) = SCRIPT_PC[1];
-            node = insertGraphicDrawingFunction(fn_2_380B0, 2);
+            node = insertSceneTask(fn_2_380B0, 2);
             *(u8 *)&node->unk_28 = 0;
             *(s16 *)((u8 *)node + 0x16) = 0;
             owner->state = 0;
@@ -791,3 +622,173 @@ s16 fn_2_4EB9C(void) {
     }
 }
 
+// .text:0x0004EB64 size:0x38 mapped:0x8068DBF8
+BOOL fn_2_4EB64(void) {
+    return diskReadRelated(lbl_2_data_1323C, 0x8) != 0;
+}
+
+// .text:0x0004EB2C size:0x38 mapped:0x8068DBC0
+BOOL fn_2_4EB2C(void) {
+    return diskReadRelated(menuBarsFileDescriptor, 0x15) != 0;
+}
+
+// .text:0x0004EAF4 size:0x38 mapped:0x8068DB88
+BOOL fn_2_4EAF4(void) {
+    return diskReadRelated(stadiumPreviewsFileDescriptor, 0xC) != 0;
+}
+
+// .text:0x0004EABC size:0x38 mapped:0x8068DB50
+BOOL fn_2_4EABC(void) {
+    return diskReadRelated(ChallengeTexFiles, 0x17) != 0;
+}
+
+// .text:0x0004E9A8 size:0x114 mapped:0x8068DA3C
+BOOL fn_2_4E9A8(void) {
+    u8 *base = lbl_2_data_12EA8;
+
+    switch (((ChallengeState *)lbl_2_bss_1A8248)->captain) {
+        case CHALLENGE_CAPTAIN_MARIO:
+            if (diskReadRelated(base + 0x3D4, 0x18) == 0) {
+                return FALSE;
+            }
+            break;
+        case CHALLENGE_CAPTAIN_PEACH:
+            if (diskReadRelated(base + 0x3E4, 0x18) == 0) {
+                return FALSE;
+            }
+            break;
+        case CHALLENGE_CAPTAIN_WARIO:
+            if (diskReadRelated(base + 0x3F4, 0x18) == 0) {
+                return FALSE;
+            }
+            break;
+        case CHALLENGE_CAPTAIN_DK:
+            if (diskReadRelated(base + 0x404, 0x18) == 0) {
+                return FALSE;
+            }
+            break;
+        case CHALLENGE_CAPTAIN_YOSHI:
+            if (diskReadRelated(base + 0x414, 0x18) == 0) {
+                return FALSE;
+            }
+            break;
+        case CHALLENGE_CAPTAIN_BOWSER:
+            if (diskReadRelated(base + 0x424, 0x18) == 0) {
+                return FALSE;
+            }
+            break;
+        default:
+            break;
+    }
+    return TRUE;
+}
+
+// .text:0x0004E970 size:0x38 mapped:0x8068DA04
+BOOL fn_2_4E970(void) {
+    return diskReadRelated(menuFontFileDescriptor, 0x17) != 0;
+}
+
+// .text:0x0004E94C size:0x24 mapped:0x8068D9E0
+void fn_2_4E94C(void) {
+    fn_80035B50(0x8);
+}
+
+// .text:0x0004E928 size:0x24 mapped:0x8068D9BC
+void fn_2_4E928(void) {
+    fn_80035B50(0x15);
+}
+
+// .text:0x0004E904 size:0x24 mapped:0x8068D998
+void fn_2_4E904(void) {
+    fn_80035B50(0xC);
+}
+
+// .text:0x0004E8E0 size:0x24 mapped:0x8068D974
+void fn_2_4E8E0(void) {
+    fn_80035B50(0x17);
+}
+
+// .text:0x0004E8BC size:0x24 mapped:0x8068D950
+void fn_2_4E8BC(void) {
+    fn_80035B50(0x18);
+}
+
+// .text:0x0004E898 size:0x24 mapped:0x8068D92C
+void fn_2_4E898(void) {
+    fn_80035B50(0x17);
+}
+
+// .text:0x0004E878 size:0x20 mapped:0x8068D90C
+void fn_2_4E878(void *node, const void *descriptors) {
+    addGraphicsElementToScene(node, descriptors);
+}
+
+// .text:0x0004E858 size:0x20 mapped:0x8068D8EC
+void fn_2_4E858(void *node) {
+    removeGraphicsElementFromScene(node);
+}
+
+// .text:0x0004E824 size:0x34 mapped:0x8068D8B8
+void fn_2_4E824(void) {
+    *(u32 *)(lbl_2_bss_1A824C + 0x195424) = memoryUsedOrStorage[1];
+    *(u32 *)(lbl_2_bss_1A824C + 0x195428) = memoryUsedOrStorage[2];
+}
+
+// .text:0x0004E7EC size:0x38 mapped:0x8068D880
+void fn_2_4E7EC(void) {
+    fn_800AD054(*(s32 *)(lbl_2_bss_1A824C + 0x195424), *(s32 *)(lbl_2_bss_1A824C + 0x195428));
+}
+
+// .text:0x0004E7A4 size:0x48 mapped:0x8068D838
+void fn_2_4E7A4(void) {
+    fn_8003BF54(0, 0, 0, 1, 1, 4, 1, 3, 0);
+}
+
+// .text:0x0004E1C0 size:0x5E4 mapped:0x8068D254
+void fn_2_4E1C0(void) {
+    if (((ChallengeState *)lbl_2_bss_1A8248)->_44EF == 0) {
+        *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
+        ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain =
+            lbl_2_bss_1A8248[((ChallengeState *)lbl_2_bss_1A8248)->_16C2 * 10 + 0x40F3];
+        ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptainCharID =
+            challengeCaptainCharIDs[((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain];
+        fn_2_4C3EC();
+        lbl_2_bss_1A8248[0x444A] = 0;
+        backupScoutFlags();
+        backupMissionRecords();
+    } else {
+        *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
+        ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_MARIO;
+        ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptainCharID = CHAR_ID_MARIO;
+        fn_2_4C3EC();
+        lbl_2_bss_1A8248[0x444A] = 0;
+        backupScoutFlags();
+        backupMissionRecords();
+    }
+}
+
+// .text:0x0004DEE8 size:0x2D8 mapped:0x8068CF7C
+void fn_2_4DEE8(void) {
+    *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
+    ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
+    ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptainCharID = CHAR_ID_BOWSERJR;
+    lbl_2_bss_1A8248[0x444A] = 0;
+    backupScoutFlags();
+    backupMissionRecords();
+}
+
+// .text:0x0004DC24 size:0x2C4 mapped:0x8068CCB8
+void fn_2_4DC24(void) {
+    *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
+    ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
+    backupScoutFlags();
+    backupMissionRecords();
+}
+
+// .text:0x0004D960 size:0x2C4 mapped:0x8068C9F4
+void fn_2_4D960(void) {
+    *(s8 *)(lbl_2_bss_1A824C + 0x197843) = -1;
+    ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
+    backupScoutFlags();
+    backupMissionRecords();
+}

@@ -72,12 +72,12 @@ typedef struct _StadiumLightParams {
 struct HandModelEntry;
 struct ModelSlotBlock;
 
-__declspec(section ".rodata") Mtx identityMtx = {
+__declspec(section ".rodata") Mtx yScale15Over14Mtx = {
     { 1.0f, 0.0f, 0.0f, 0.0f },
     { 0.0f, 1.0714285f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 1.0f, 0.0f },
 };
-__declspec(section ".rodata") Mtx lbl_800E6630 = {
+__declspec(section ".rodata") Mtx yScale14Over15Mtx = {
     { 1.0f, 0.0f, 0.0f, 0.0f },
     { 0.0f, 0.93333334f, 0.0f, 0.0f },
     { 0.0f, 0.0f, 1.0f, 0.0f },
@@ -1516,7 +1516,7 @@ void challengeMapRelated(void) {
         break;
     case 2: {
         ChallengeMapNode *fresh =
-            (ChallengeMapNode *)insertGraphicDrawingFunction(fn_800188C0, 0);
+            (ChallengeMapNode *)insertSceneTask(fn_800188C0, 0);
 
         fresh->step = 0;
         fresh->_16 = 0;
@@ -2096,7 +2096,7 @@ void fn_8001A25C(void) {
     DrawingSceneStruct* task;
     s32 i;
 
-    task = insertGraphicDrawingFunction(fn_80019C00, 0);
+    task = insertSceneTask(fn_80019C00, 0);
     *(u8*)&task->unk_14 = 0;
     task->currentDrawingItem->state = 0;
 
@@ -2125,7 +2125,7 @@ void fn_80019A60(void) {
     DrawingSceneStruct* task;
     s32 i;
 
-    task = insertGraphicDrawingFunction(fn_800196D8, 0);
+    task = insertSceneTask(fn_800196D8, 0);
     *(u8*)&task->unk_14 = 0;
     task->currentDrawingItem->state = 0;
 
@@ -2284,11 +2284,11 @@ void setHandModelAttached(s32 playerIdx, s32 slot, BOOL attach) {
 #undef NO_BONE
 #undef lbl_800EEAAC
 
-extern u8 drawStadiumRelated;
+extern u8 drawBufferIndex;
 extern void (*lbl_803CB7AC[2])(Mtx view, int flag, u32 pass);
 
 void fn_8001E460(void (*func)(Mtx view, int flag, u32 pass)) {
-    lbl_803CB7AC[drawStadiumRelated] = func;
+    lbl_803CB7AC[drawBufferIndex] = func;
 }
 
 void setNullPtrForStadiumObjs(void) {
@@ -3193,7 +3193,7 @@ extern f32 lbl_803CC4F4;
 extern void (*lbl_803CBBF4)(void);
 extern void fn_8003A4C8(void);
 
-void fn_8001AF98(void) {
+void drawShadowMap(void) {
     BOOL isToyField = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD;
     ShadowCamera cam;
     f32 projection[7];
@@ -3373,7 +3373,7 @@ BOOL fn_80017098(int team, int idx, int c, int d, int e, int f) {
     s32 slot;
 
     if (f >= 0) {
-        task = insertGraphicDrawingFunction(fn_800177B4, 0);
+        task = insertSceneTask(fn_800177B4, 0);
         slot = d;
     } else {
         for (i = 0; i < 13; i++) {
@@ -3403,7 +3403,7 @@ BOOL fn_80017098(int team, int idx, int c, int d, int e, int f) {
                 return TRUE;
             }
         }
-        task = insertGraphicDrawingFunction(fn_800177B4, 0);
+        task = insertSceneTask(fn_800177B4, 0);
         if (d >= 9) {
             for (slot = 9; slot < 13; slot++) {
                 if ((s8)HA_SLOTS.flags[slot] < 0) {
@@ -3823,7 +3823,7 @@ void fn_800196D8(void) {
 
     switch (*itemState) {
     case 0:
-        fresh = insertGraphicDrawingFunction(fn_800188C0, 0);
+        fresh = insertSceneTask(fn_800188C0, 0);
         *((u8*)fresh + 0x14) = 0;
         *((u8*)fresh + 0x16) = 0;
         *((u8*)fresh + 0x17) = 0xFF;
@@ -5215,7 +5215,7 @@ void fn_80019C00(void) {
         (*itemState)++;
         break;
     case 1:
-        fresh = insertGraphicDrawingFunction(fn_800188C0, 0);
+        fresh = insertSceneTask(fn_800188C0, 0);
         *((u8*)fresh + 0x14) = 0;
         *((u8*)fresh + 0x16) = 0;
         *((u8*)fresh + 0x17) = 0xFF;
@@ -5635,7 +5635,7 @@ extern void GXSetCurrentGXThread(void);
 extern void fn_8003414C(MtxPtr camera);
 extern void fn_800BD670(void* table, MtxPtr camera);
 
-#define STADIUM_HOOK() (lbl_803CB7AC[drawStadiumRelated == 0])
+#define STADIUM_HOOK() (lbl_803CB7AC[drawBufferIndex == 0])
 #define CAMERA_VIEW(mode) ((MtxPtr)((u8*)returnFloatFromModeIndex(mode) + 0x40))
 
 #define RUN_STADIUM_HOOK(mode, arg)                      \
@@ -5664,7 +5664,7 @@ extern void fn_800BD670(void* table, MtxPtr camera);
         }                                                                                      \
     }
 
-void fn_8001E784(void) {
+void setupStadiumLights(void) {
     s32 i;
     s32 k;
     s32 mode;
@@ -6176,7 +6176,7 @@ void fn_80018B38(void) {
 }
 
 void fn_8001AAA4(void) {
-    DrawingSceneStruct* item = insertGraphicDrawingFunction(challengeMapRelated, 0);
+    DrawingSceneStruct* item = insertSceneTask(challengeMapRelated, 0);
 
     ((u8*)item)[0x14] = 0;
     item->currentDrawingItem->state = 0;
@@ -6265,14 +6265,14 @@ typedef struct MtxCopy {
 } MtxCopy;
 
 void fn_80011640(void* a, void* b) {
-    MtxCopy tmp = *(MtxCopy*)lbl_800E6630;
+    MtxCopy tmp = *(MtxCopy*)yScale14Over15Mtx;
 
     PSMTXConcat(tmp.m, (f32(*)[4])a, (f32(*)[4])b);
 }
 
 void fn_800116DC(StadiumModel* a, Mtx m, u16 index) {
     Mtx local;
-    MtxCopy tmp = *(MtxCopy*)identityMtx;
+    MtxCopy tmp = *(MtxCopy*)yScale15Over14Mtx;
     f32(*dst)[4];
 
     PSMTXConcat(tmp.m, m, local);
@@ -6289,7 +6289,7 @@ void fn_800116DC(StadiumModel* a, Mtx m, u16 index) {
 
 void fn_800117CC(Mtx a, Mtx m, Mtx out) {
     Mtx local;
-    MtxCopy tmp = *(MtxCopy*)identityMtx;
+    MtxCopy tmp = *(MtxCopy*)yScale15Over14Mtx;
 
     PSMTXConcat(tmp.m, m, local);
     local[0][3] = lbl_803CC4B8;
@@ -6303,7 +6303,7 @@ void fn_800117CC(Mtx a, Mtx m, Mtx out) {
 }
 
 f32 (*fn_800118AC(Mtx a, Mtx out))[4] {
-    MtxCopy tmp = *(MtxCopy*)identityMtx;
+    MtxCopy tmp = *(MtxCopy*)yScale15Over14Mtx;
 
     PSMTXConcat(tmp.m, a, out);
     out[2][3] = out[1][3] = out[0][3] = lbl_803CC4B8;

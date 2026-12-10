@@ -28,7 +28,7 @@ typedef struct StadiumViewScene {
     /*0x18*/ s16 index;
 } StadiumViewScene;
 
-#define INPUT1_FIELD(type, off) (*(type *)((u8 *)&AtBat_ButtonInput1 + (off)))
+#define INPUT1_FIELD(type, off) (*(type *)((u8 *)&g_PadInput + (off)))
 
 typedef struct DbgVtxArray {
     /*0x00*/ s16 *data;
@@ -157,8 +157,8 @@ extern s32 fn_80048EA8(u8 arg0);
 extern void fn_80048E00(u8 arg0, s32 arg1);
 extern void fn_80048C14(s32 arg0);
 extern DbgViewState lbl_1_common_bss_472B4;
-extern u8 drawStadiumRelated;
-extern void fn_800A7D4C(s32 arg0, void *arg1);
+extern u8 drawBufferIndex;
+extern void addDrawCallback(s32 arg0, void *arg1);
 extern void AdjustActorPointers(void *arg0);
 extern void AdjustGEOPalettePointers(void *arg0);
 extern void convertTextureHeader(void *arg0);
@@ -378,7 +378,7 @@ void fn_1_8368(void) {
             lbl_1_common_bss_472B4.selected = -1;
         }
     } else {
-        pressed = AtBat_ButtonInput1._02;
+        pressed = g_PadInput._02;
         if (pressed & INPUT_BUTTON_X) {
             lbl_1_common_bss_472B4.showBoxes ^= 1;
         } else if (pressed & INPUT_BUTTON_A) {
@@ -391,7 +391,7 @@ void fn_1_8368(void) {
     lbl_1_data_200[3] += (f32)INPUT1_FIELD(s8, 0x12) / 128.0f;
     lbl_1_data_200[5] += (f32)INPUT1_FIELD(s8, 0x13) / 128.0f;
 
-    if (!(AtBat_ButtonInput1._00 & INPUT_BUTTON_A)) {
+    if (!(g_PadInput._00 & INPUT_BUTTON_A)) {
         lbl_1_data_200[1] -= (f32)INPUT1_FIELD(u8, 0x15) / 1024.0f;
         lbl_1_data_200[1] += (f32)INPUT1_FIELD(u8, 0x14) / 1024.0f;
     } else {
@@ -402,7 +402,7 @@ void fn_1_8368(void) {
 
 // .text:0x00007FF8 size:0x370
 void fn_1_7FF8(void) {
-    switch (*(u16 *)((u8 *)&AtBat_ButtonInput1 + 4)) {
+    switch (*(u16 *)((u8 *)&g_PadInput + 4)) {
         case INPUT_BUTTON_UP:
             if (--lbl_1_common_bss_472B4.fogSel < 0) {
                 lbl_1_common_bss_472B4.fogSel = 5;
@@ -494,7 +494,7 @@ void fn_1_7FF8(void) {
 
 // .text:0x00007EF8 size:0x100
 void fn_1_7EF8(void) {
-    u16 val = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+    u16 val = *(u16 *)((u8 *)&g_PadInput + 4);
 
     switch (val) {
         case 4:
@@ -545,7 +545,7 @@ void fn_1_7960(void) {
     lbl_1_common_bss_472B4.strafe = (f32)INPUT1_FIELD(s8, 0x10) / -128.0f;
     lbl_1_common_bss_472B4.forward = (f32)INPUT1_FIELD(s8, 0x11) / 128.0f;
 
-    if (AtBat_ButtonInput1._00 & INPUT_TRIGGER_Z) {
+    if (g_PadInput._00 & INPUT_TRIGGER_Z) {
         lbl_1_common_bss_472B4.zoom -= (f32)INPUT1_FIELD(u8, 0x14) / 4096.0f;
         lbl_1_common_bss_472B4.zoom += (f32)INPUT1_FIELD(u8, 0x15) / 4096.0f;
     } else {
@@ -774,19 +774,19 @@ void fn_1_73B8(void *arg0, u8 count, ...) {
 
 // .text:0x00007280 size:0x138
 void fn_1_7280(void) {
-    DbgDrawNode *node = &lbl_1_common_bss_472B4.nodes[drawStadiumRelated];
+    DbgDrawNode *node = &lbl_1_common_bss_472B4.nodes[drawBufferIndex];
     DbgDrawNode *node2;
 
     PSMTXCopy(lbl_1_common_bss_472B4.view, node->world);
-    fn_800A7D4C(0, &lbl_1_data_8B4[drawStadiumRelated]);
-    fn_800A7D4C(0, node);
-    fn_800A7D4C(0, &lbl_1_data_8A4[drawStadiumRelated]);
+    addDrawCallback(0, &lbl_1_data_8B4[drawBufferIndex]);
+    addDrawCallback(0, node);
+    addDrawCallback(0, &lbl_1_data_8A4[drawBufferIndex]);
 
-    node2 = &lbl_1_common_bss_472B4.nodes2[drawStadiumRelated];
+    node2 = &lbl_1_common_bss_472B4.nodes2[drawBufferIndex];
     PSMTXRotRad(node2->local, 'Y', 0.0000958738f * (f32)lbl_1_common_bss_472B4.angle);
     PSMTXCopy(lbl_1_common_bss_472B4.view, node2->world);
-    fn_800A7D4C(0, node2);
-    fn_800A7D4C(0, &lbl_1_data_88C[drawStadiumRelated]);
+    addDrawCallback(0, node2);
+    addDrawCallback(0, &lbl_1_data_88C[drawBufferIndex]);
 }
 
 // .text:0x0000717C size:0x104
@@ -832,7 +832,7 @@ void fn_1_6E14(void) {
         fn_1_196C();
     }
 
-    buttons = AtBat_ButtonInput1._02;
+    buttons = g_PadInput._02;
     if (buttons & INPUT_BUTTON_MENU) {
         SetFogNoneAgain();
         currentDrawingItem->func = fn_1_66C4;
@@ -844,7 +844,7 @@ void fn_1_6E14(void) {
     }
 
     if (lbl_1_common_bss_472B4.menuOpen != 0) {
-        switch (*(u16 *)((u8 *)&AtBat_ButtonInput1 + 4)) {
+        switch (*(u16 *)((u8 *)&g_PadInput + 4)) {
             case INPUT_BUTTON_UP:
                 if (--lbl_1_common_bss_472B4.menuSel < 0) {
                     lbl_1_common_bss_472B4.menuSel = 7;
@@ -939,7 +939,7 @@ void fn_1_6848(void) {
             item->state = 1;
         /* fallthrough */
         case 1:
-            switch (*(u16 *)((u8 *)&AtBat_ButtonInput1 + 4)) {
+            switch (*(u16 *)((u8 *)&g_PadInput + 4)) {
                 case INPUT_BUTTON_UP:
                     if (--lbl_1_common_bss_472B4.stadium < 0) {
                         lbl_1_common_bss_472B4.stadium = lbl_1_data_8CC - 1;

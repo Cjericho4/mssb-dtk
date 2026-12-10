@@ -56,7 +56,7 @@ void fn_1_2852C(void) {
 
 // .text:0x000284A8 size:0x84
 void fn_1_284A8(void) {
-    E(u16, INPUT_BUTTON) input = *(u16 *)((u8 *)&AtBat_ButtonInput1 + 4);
+    E(u16, INPUT_BUTTON) input = *(u16 *)((u8 *)&g_PadInput + 4);
     RepScene *scene = (RepScene *)currentDrawingItem;
 
     if (input & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
@@ -98,7 +98,7 @@ void fn_1_282F4(void) {
         }
         break;
     case 3:
-        if (AtBat_ButtonInput1._02 & INPUT_BUTTON_B) {
+        if (g_PadInput._02 & INPUT_BUTTON_B) {
             fn_800AD830(st->ctx);
             scene->step++;
         }

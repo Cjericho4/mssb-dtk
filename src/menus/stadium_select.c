@@ -357,7 +357,7 @@ void selectStadiumScreen(void) {
         break;
 
     case 9:
-        insertGraphicDrawingFunction(fn_8004D0F0, 0x3000);
+        insertSceneTask(fn_8004D0F0, 0x3000);
         *(u16*)(menuControlVariables + 4) = 0xA;
         break;
 

@@ -37,7 +37,7 @@ typedef struct PadInput {
     /* 0x06 */ u8 _06[0x20 - 0x06];
 } PadInput;
 
-extern PadInput AtBat_ButtonInput1[4];
+extern PadInput g_PadInput[4];
 extern u8 g_d_GameSettings[];
 
 void menuCamera_setEyeFollowsSlot(s32 arg);
@@ -77,7 +77,7 @@ void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 #define FLAGS ((u8 *)lbl_2_bss_1A8234 + 0x160000)
 
 static inline u16 atBatButtonsOfCurrent(void) {
-    return AtBat_ButtonInput1[(s8)WORK[MENU_WORK_ACTIVE_PORT]].trg;
+    return g_PadInput[(s8)WORK[MENU_WORK_ACTIVE_PORT]].trg;
 }
 
 static inline void finishWorkFlagTail(TextItem *item) {
@@ -121,7 +121,7 @@ static inline void showSlotMessage(void) {
 }
 
 static inline u16 repeatButtonsOfCurrent(void) {
-    return AtBat_ButtonInput1[(s8)WORK[MENU_WORK_ACTIVE_PORT]].rep;
+    return g_PadInput[(s8)WORK[MENU_WORK_ACTIVE_PORT]].rep;
 }
 
 void fn_2_3E058(void) {
@@ -597,7 +597,7 @@ void fn_2_3CD34(void) {
     case 5:
         fn_2_46D34(-*(s16 *)(lbl_2_data_3764 + WORK_S16(0x7726) * 8 + lbl_2_bss_1A8248[0x4415] * 2));
         if (*(s16 *)(lbl_2_bss_1A8248 + 0x43BE) > 0) {
-            TextItem *node = (TextItem *)insertGraphicDrawingFunction(fn_2_3F66C, 2);
+            TextItem *node = (TextItem *)insertSceneTask(fn_2_3F66C, 2);
 
             node->phase = 0;
             item->state = 0;
@@ -634,7 +634,7 @@ void fn_2_3CD34(void) {
             FLAGS[0x2842] = 1;
             FLAGS[0x2871] = 1;
             FLAGS[0x2872] = 1;
-            node = (TextItem *)insertGraphicDrawingFunction(fn_2_38538, 2);
+            node = (TextItem *)insertSceneTask(fn_2_38538, 2);
             node->phase = 0;
             item->state = 0;
             item->phase = 0xB;
@@ -642,7 +642,7 @@ void fn_2_3CD34(void) {
         break;
     case 11:
         if (item->state == 1) {
-            TextItem *node = (TextItem *)insertGraphicDrawingFunction(fn_2_3C53C, 2);
+            TextItem *node = (TextItem *)insertSceneTask(fn_2_3C53C, 2);
 
             node->phase = 0;
             item->state = 0;
