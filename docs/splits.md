@@ -2168,6 +2168,76 @@ a `.data`/`.sdata`/`.sbss` object of its own. What they touch is common
 - menus `0x13BA4-0x14574`: unchanged. The only data is `capSelectState`
   (`.bss`) and main-DOL globals.
 
+## 2026-12-10: gap functions placed by default
+
+The evidence search above (rounds 3 and 4) left 60 main-DOL functions in
+`auto_*` units with no evidence either way. To get them drafted, they are now
+placed by a default rule rather than evidence. **These placements are not
+evidence-backed boundaries.** If a later lead shows a function belongs
+elsewhere, move it.
+
+Rules, in order:
+
+1. Evidence wins where it exists.
+   - `fn_80011000` ... `fn_80011358` go to `model.c`. Their only data is
+     `hugeAnimStruct` (model's), and `text_init.c` before them is `Matching`.
+   - `fn_80023AA4` goes to `objinit.c`, whose `.bss` pool it writes.
+   - `fn_8006CEBC`/`fn_8006CF6C` stay out of `challenge_progress.c` (menu
+     glue, see above). The next unit is the Dolphin SDK, so the pair gets its
+     own unit, `Unknown/File_0x8006cebc.c`.
+2. Default: no evidence, so the function goes to the unit **before** it.
+3. If the unit before is `Matching` and the one after is `NonMatching` game
+   code, the function goes to the unit **after** it. Extending a `Matching`
+   unit with undrafted code would break the build.
+4. If both neighbours are `Matching`, the split is left alone for now. The
+   function is drafted into the unit before it (rule 2), and the split is
+   extended only once it matches, so the unit stays `Matching`.
+
+| functions | unit | rule |
+|---|---|---|
+| `fn_8000B9C8` | `File_0x8000a0ac` | 2 |
+| `fn_80011000`, `fn_80011140`, `fn_800111B4`, `getAnimObjectActor`, `fn_800111FC`, `fn_80011358` | `model` (head) | 1 |
+| `fn_80020218`, `fn_8002024C` | `File_0x80020048` | 2 |
+| `fn_80021AA0`, `fn_80021AC0`, `fn_80021AC4` | `File_0x80021ac8` (head) | 3 |
+| `fn_80023AA4` | `objinit` | 1 |
+| `fn_80023D4C`, `fn_80023D98`, `fn_80023DFC`, `fn_80023E48`, `fn_80023EEC`, `fn_80023F0C` | `sub` (head) | 3 |
+| `fn_80036C88` | `spani_default` | 2 |
+| `fn_80049D3C` | `File_0x80049d8c` (head) | 3 |
+| `fn_8004A0FC` | `File_0x80049d8c` | 2 |
+| `fn_8004B6EC`, `fn_8004B7B4` | `File_0x8004b284` | 2 |
+| `updateSpecialBatAttach`, `initSpecialHandBones` | `File_0x8004b7f4` | 2 |
+| `fn_80052188` | `File_0x8004c9fc` | 2 |
+| `fn_80052634` | `File_0x8005268c` (head) | 3 |
+| `fn_80057CAC` | `File_0x80058050` (head) | 3 |
+| `fn_80058644`, `fn_80058B20`, `fn_80058E0C` | `File_0x80058394` | 2 |
+| `fn_80062F38`, `fn_80063010` | `File_0x80062be4` | 2 |
+| `fn_80064534` | `File_0x800639bc` | 2 |
+| `fn_800A6870`, `fn_800A6890`, `fn_800A68D4` | `File_0x800a64e0` | 2 |
+| `fn_800A750C` | `dvdsys` | 2 |
+| `fn_800A77A0`, `fn_800A7A80`, `fn_800A7AD4` | `File_0x800a76bc` | 2 |
+| `fn_800A7BAC` | `File_0x800a7ad8` | 2 |
+| `graphicPreRetraceCallback` | `graphic` | 2 |
+| `fn_800A94C4` | `File_0x800a9520` (head) | 3 |
+| `fn_800BD478` | `File_0x800bd548` (head) | 3 |
+| `fn_8006CEBC`, `fn_8006CF6C` | new `File_0x8006cebc` | 1 |
+
+Each unit's `extab`/`extabindex` ranges were extended over the moved
+functions' entries; all were contiguous.
+
+Still in `auto_*` units, both neighbours `Matching` (rule 4):
+
+| functions | to draft into |
+|---|---|
+| `fn_80021188`, `fn_800211BC` | `File_0x80020278` |
+| `fn_80048820`, `fn_80048BEC` | `File_0x80048764` |
+| `fn_80062948` | `File_0x80062764` |
+| `fn_80069A68` | `mb_subfunc` |
+| `fn_80069AD4`, `fn_80069B08` | `File_0x80069a98` |
+| `fn_8006C0D0` | `File_0x80069b68` |
+| `fn_8006C398` | `File_0x8006c100` |
+| `fn_8006C488` | `File_0x8006c3f0` |
+| `fn_800C07BC` | `File_0x800c0770` (the next unit is `Musyx/seq`) |
+
 ## The options / settings gap in the menus REL (2026-10-21)
 
 `.text` `0x194BC-0x1A4C8` (13 functions, `auto_00_000194BC_text`) sat between
