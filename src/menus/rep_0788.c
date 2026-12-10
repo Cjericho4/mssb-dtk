@@ -206,7 +206,7 @@ void fn_2_1C860(void);
 #define PAD_PTR() ((u8 *)&g_PadInput + PAD_PORT * 32)
 #define PAD_RAW() (*(u16 *)PAD_PTR())
 #define PAD_NEW() (*(u16 *)(PAD_PTR() + 2))
-#define PAD_NEW2() (*(u16 *)((u8 *)&g_PadInput._02 + PAD_PORT * 32))
+#define PAD_NEW2() (*(u16 *)((u8 *)&g_PadInput[0].trg + PAD_PORT * 32))
 #define PAD_HELD() (*(u16 *)(PAD_PTR() + 4))
 #define PAD_STICK_Y() (*(s8 *)(PAD_PTR() + 0x13))
 #define ITEM_STATE (*(s8 *)((u8 *)item + 0x28))

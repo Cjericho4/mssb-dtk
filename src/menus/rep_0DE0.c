@@ -470,7 +470,7 @@ void fn_2_85AC0(Rep0DEMtxBlock *self) {
     f32 sinY;
     u8 *raw = (u8 *)&g_PadInput;
 
-    if ((g_PadInput._00 & INPUT_TRIGGER_Z) == 0) {
+    if ((g_PadInput[0].hold & INPUT_TRIGGER_Z) == 0) {
         self->unk30 -= (s8)raw[0x13];
         self->unk32 += (s8)raw[0x12];
         self->unk34 = (s8)raw[0x10] / -256.0f;
@@ -510,7 +510,7 @@ void fn_2_858A4(Rep0DEMtxBlock *self) {
     Vec pos = { 0.0f, 0.0f, 1.0f };
     u8 *raw = (u8 *)&g_PadInput;
 
-    if ((g_PadInput._00 & INPUT_TRIGGER_Z) == 0) {
+    if ((g_PadInput[0].hold & INPUT_TRIGGER_Z) == 0) {
         self->unk30 -= (s8)raw[0x13];
         self->unk32 += (s8)raw[0x12];
         self->unk38 += (s8)raw[0x11] / 256.0f;

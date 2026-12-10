@@ -40,8 +40,8 @@ Typed indexing folds the offset into `add; lwz 8(rX)`, and a typed extern can fo
 seen: main/Unknown/model, menus/menus/rep_0B08, menus/menus/rep_0AB0, menus/menus/text_42BE8 and 4 more
 
 ### Global access through a cast gives base-in-r0 codegen → declare the global as an array of the struct
-`(PadInput *)&AtBat_ButtonInput1` scored 86.8. `extern PadInput AtBat_ButtonInput1[4]`, indexed directly, scored 97.4 and matched the target's addressing. An extern struct's fields (`lbl.field`) gave the target's lwz; sth; cmplwi order where a pointer local did not.
-seen: menus/menus/menu_camera, menus/menus/rep_0AB0, menus/menus/text_3C03C, Unknown/File_0x800a7670
+`(PadInput *)&AtBat_ButtonInput1` scored 86.8. `extern PadInput AtBat_ButtonInput1[4]`, indexed directly, scored 97.4 and matched the target's addressing. An extern struct's fields (`lbl.field`) gave the target's lwz; sth; cmplwi order where a pointer local did not. A store through a cast (`((PadInput *)&g_PadInput)[port].rep |= ...`) also counts as an unknown store: MWCC forgets the values it forwarded from earlier pointer-global stores and reloads them, where the target keeps them in registers. Declaring `g_PadInput` as `PadInput[4]` in `UnknownHomes_Static.h` took fn_2_54BB0 from 88.03 to 95.33 and changed no other unit.
+seen: menus/menus/menu_camera, menus/menus/rep_0AB0, menus/menus/text_3C03C, Unknown/File_0x800a7670, menus/menus/dictionary
 
 ### Pointer local for an array element vs plain indexing → measure both
 These levers conflict and each won somewhere. Constant indices into one global array: plain access gave 100 and a pointer local per element gave 92.43, because the pointer reloads lis/addi. One element used many times at a variable index: `Runner *r = &g_Runners[i];` was right. `scoutState.entries[i]` indexing took a function from 88.3 to 99.8. A `CharacterStats *` local into inMemRoster did not match, and direct `inMemRoster[team][player]` did.

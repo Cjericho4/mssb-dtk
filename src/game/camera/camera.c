@@ -1197,7 +1197,7 @@ void fn_3_18FF8(void) {
             }
         }
     } else {
-        if (cam->_11A >= 0x1e && (g_PadInput._02 & 0x100 || g_PadInput._22 & 0x100)) {
+        if (cam->_11A >= 0x1e && (g_PadInput[0].trg & 0x100 || g_PadInput[1].trg & 0x100)) {
             f31 = g_Ball.AtBat_Contact_BallPos.x;
             f30 = g_Ball.AtBat_Contact_BallPos.z;
             f29 = g_Ball.ballDistanceFromHome;

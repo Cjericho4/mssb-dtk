@@ -281,7 +281,7 @@ void exhibitionGameTransitionCalculations(void) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
         if (g_UnkSimulation_31AC0._08 == 0) {
-            if (g_PadInput._02 & INPUT_BUTTON_START) {
+            if (g_PadInput[0].trg & INPUT_BUTTON_START) {
                 g_UnkSimulation_31AC0._08 = 1;
             }
         } else if ((int)((u8*)&lbl_803C6CF8)[0x715] == 1) {
@@ -1584,7 +1584,7 @@ void fn_3_5C418(void) {
         skippable = 1;
     }
     if (g_UnkSimulation_31AC0._08 == 0) {
-        if (g_PadInput._02 & INPUT_BUTTON_START) {
+        if (g_PadInput[0].trg & INPUT_BUTTON_START) {
             g_UnkSimulation_31AC0._08 = 1;
         }
     } else {

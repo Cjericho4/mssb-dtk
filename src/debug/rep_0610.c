@@ -5118,7 +5118,7 @@ void fn_1_E098(void) {
                 u32 act;
                 if (i != row || m != lbl_1_bss_30B7) {
                     act = 0xFFFF;
-                } else if (g_PadInput._00 & INPUT_BUTTON_A) {
+                } else if (g_PadInput[0].hold & INPUT_BUTTON_A) {
                     act = 0xF00F;
                 } else {
                     act = 0xFF0F;

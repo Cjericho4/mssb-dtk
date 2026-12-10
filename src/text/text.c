@@ -2541,10 +2541,10 @@ void DrawText(s32 blockIndex) {
     speedOverride = -1;
 
     if (text->maxLettersToDraw >= 3) {
-        if (((g_PadInput._02 & 0x1100) && (screenTextArray.skipFlags & 1))
-         || ((g_PadInput._22 & 0x1100) && (screenTextArray.skipFlags & 2))
-         || ((g_PadInput._42 & 0x1100) && (screenTextArray.skipFlags & 4))
-         || ((g_PadInput._62 & 0x1100) && (screenTextArray.skipFlags & 8))) {
+        if (((g_PadInput[0].trg & 0x1100) && (screenTextArray.skipFlags & 1))
+         || ((g_PadInput[1].trg & 0x1100) && (screenTextArray.skipFlags & 2))
+         || ((g_PadInput[2].trg & 0x1100) && (screenTextArray.skipFlags & 4))
+         || ((g_PadInput[3].trg & 0x1100) && (screenTextArray.skipFlags & 8))) {
             text->unk34 = 1;
             text->maxLettersToDraw = 0x2710;
         }
