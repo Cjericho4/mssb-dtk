@@ -33,6 +33,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Two-register swap between a tested field and a later read → read the field into a second pointer temp
 - One-use local or temp changes allocation across a routine → remove it and use the field or expression directly
 - Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
+- Local loads into r3 then `mr` to a saved register, target loads it straight into the saved one → move the pointer cast into the declaration
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
@@ -153,3 +154,7 @@ seen: game/game/stadium/sta_c1, practice_modes (practice_fieldingRelated)
 ### Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
 The star-move code (`translateStarPitchHitIndex(star - 1)`, then `swing = star - 1; pitch = star - 1;`) keeps `star` live across the call and recomputes pitch from it, while swing reuses the argument's value. Ours CSE'd both to the argument. `pitch = (u8)star - 1` (or `star - 1U`) gives a different expression tree and the target's code (96.9 to 100 with other fixes). The same block appears in text_76874.
 seen: main/Unknown/File_0x80058394
+
+### Local loads into r3 then `mr` to a saved register, target loads it straight into the saved one → move the pointer cast into the declaration
+fn_8006CF6C passes `currentDrawingItem` to `addGraphicsElementToScene(DrawingSceneStruct*)` and to `text_initializeNewChannel((UnkText988Arg*)scene, ...)` in a loop. A `DrawingSceneStruct*` local with the cast at the loop call gave `lwz r3; mr r28, r3` (95.33). Declaring it `MenuScene*` (or `void*`/`UnkText988Arg*`) with the cast in the initialiser gave `lwz r28; mr r3, r28` (100). The order of the stores and loads before the first call matched too.
+seen: main/Unknown/File_0x8006cebc

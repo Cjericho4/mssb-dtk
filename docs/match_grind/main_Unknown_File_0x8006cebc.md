@@ -1,0 +1,7 @@
+# main/Unknown/File_0x8006cebc  (.text 100.00%, 2/2 functions matched)
+Status: complete
+
+## Open questions
+- Unit ownership: no file-local data or statics. The pair shares g_TeamManagement bytes 0xCF69-0xCF6F only with File_0x8004617c (sets unkCF6B when the challenge resume prompt is dismissed); no other asm touches unkCF69/unkCF6A/unkCF6C. lbl_801075A8 (7 UIRecordDescriptors, 0xE0) is in the unowned menu .data block, so the real neighbours are still unknown.
+- unkCF69/unkCF6A are set together once by fn_8006CEBC and read nowhere in the asm; meaning unknown.
+- text_initializeNewChannel string indices 0x1C1-0x1C4 (bank 0) and justify = 1 (center) have no enum.
