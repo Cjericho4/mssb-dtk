@@ -31,7 +31,7 @@ typedef struct _GameInitVariables {
     /*0x11*/ bool minigamesEnabled;
     /*0x12*/ u8 _12;
     /*0x13*/ u8 _13;
-    artificial_padding(0x13, 0x1A, u8);
+    /*0x14*/ u8 _14[6]; // minigame code reads these as (&_13)[mode]
     /*0x1A*/ u8 characterUnlocked[6]; // indexed like unlockableCharacter_noDupeNoGapCharID
     /*0x20*/ s16 _20[4][2];
     /*0x30*/ s16 challengeMinigame_baseCoinsEarned;

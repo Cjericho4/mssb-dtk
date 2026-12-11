@@ -2015,8 +2015,9 @@ no gap function is such a leaf with a later caller next to it. Per range:
   after `File_0x8003ae64`'s `.sbss`, but that fits both "tail of
   `File_0x8003ae64`" and "a TU of its own". `fn_8004153C` writes the three
   `.sbss` words at `0x803CBC48`, whose slot is far earlier (after the sound
-  unit's), so they are globals of another TU. A draft of `fn_800415A8` waits in
-  `docs/match_grind/main_unassigned_0x80040FE0.md` for whichever unit takes it.
+  unit's), so they are globals of another TU. The functions now have C in
+  `src/Unknown/File_0x80040fe0.c` (checkpoint
+  `docs/match_grind/main_Unknown_File_0x80040fe0.md`).
 - `fn_80063718`, `fn_800637BC`, `fn_800637D4`, `fn_800637DC`, `fn_800638B4`,
   `fn_800638CC`: `.sdata lbl_803CB890`, read only by `fn_80063718`, sits after
   `File_0x8006295c`'s `.sdata` (`menuMusicStartVolume` and the byte after it,

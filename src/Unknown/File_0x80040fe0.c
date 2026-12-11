@@ -1,3 +1,479 @@
 // 0x80040FE0-0x8004207C: the functions after File_0x8003ae64, with the .sbss
 // word that only fn_8004157C/fn_800415A0 use (docs/splits.md, round 4).
-// No function has C yet; the unit links from the original asm.
+#include "Unknown/File_0x80021410.h"
+#include "Unknown/File_0x80047ce0.h"
+#include "Unknown/mb_subfunc.h"
+#include "game/UnknownHomes_Game.h"
+#include "game/challenge/challenge_state.h"
+#include "static/UnknownHomes_Static.h"
+#include "string.h"
+
+#define ROSTER_SLOT_EMPTY 0x36
+
+#define SAVE_CHALLENGE_SLOTS 3
+
+// Block header written in front of each checksummed block of the save image.
+typedef struct SaveBlockHeader {
+    /* 0x0 */ u16 crc;
+    /* 0x2 */ u16 size;
+} SaveBlockHeader;
+
+// Options and unlock block of the save image.
+typedef struct SaveOptions {
+    /* 0x000 */ u8 _000[0x36];
+    /* 0x036 */ u8 _036[0x10];
+    /* 0x046 */ u8 challengeSlotUsed[SAVE_CHALLENGE_SLOTS];
+    /* 0x049 */ u8 _049[3];
+    /* 0x04C */ u8 soundMode;
+    /* 0x04D */ u8 enableMusic;
+    /* 0x04E */ u8 rumble;
+    /* 0x04F */ u8 superstarUnlocked[0xF7];
+    /* 0x146 */ u8 _146[2];
+    /* 0x148 */ u8 _148[0x454];
+    /* 0x59C */ u8 settings12;
+    /* 0x59D */ u8 settings14[6];
+    /* 0x5A3 */ u8 characterUnlocked[6];
+    /* 0x5A9 */ u8 _5A9[3];
+    /* 0x5AC */ u32 settings00;
+} SaveOptions; // size: 0x5B0
+
+typedef struct SaveChallengeSlot {
+    /* 0x0 */ SaveBlockHeader header;
+    /* 0x4 */ ChallengeState state;
+} SaveChallengeSlot; // size: 0x450C
+
+// Memory card save image (the 0x10000-byte card I/O buffer).
+typedef struct SaveImage {
+    /* 0x000 */ u8 _000[0x44];
+    /* 0x044 */ SaveBlockHeader header;
+    /* 0x048 */ SaveOptions options;
+    /* 0x5F8 */ SaveChallengeSlot challenge[SAVE_CHALLENGE_SLOTS];
+} SaveImage;
+
+// In-memory copy of the save's Challenge slots and option tables.
+typedef struct SaveMirror {
+    /* 0x0000 */ ChallengeState challenge[SAVE_CHALLENGE_SLOTS];
+    /* 0xCF18 */ u8 _CF18[0x36];
+    /* 0xCF4E */ u8 _CF4E[0x10];
+    /* 0xCF5E */ u8 challengeSlotUsed[SAVE_CHALLENGE_SLOTS];
+    /* 0xCF61 */ u8 _CF61[3];
+} SaveMirror; // size: 0xCF64
+
+typedef struct CardCheck {
+    /* 0x00 */ u8 _00[0x54];
+    /* 0x54 */ u32 badBlocks; // bit 0: options block, bit n: Challenge slot n - 1
+    /* 0x58 */ u8 _58[4];
+} CardCheck; // size: 0x5C
+
+extern SaveImage lbl_802D4B00;
+extern SaveMirror lbl_80354768;
+extern u8 lbl_803616CC[0x454];
+extern u8 superstarUnlocked[0x130];
+extern u8 lbl_80366158[0x30];
+extern CardCheck cardCheck;
+extern u32 lbl_803CBC48;
+extern u32 lbl_803CBC4C;
+extern u32 lbl_803CBC50;
+extern s16 variantPairs[9][5];
+extern s8 lbl_80108FF8[10][5];
+
+u16 mcardCrc16(u8* data, s32 length);
+int mcardCalcBlocks(int bannerFormat, int iconSize, int dataSize);
+void fn_8002128C(u8 mode);
+
+u16 lbl_803CBCC0;
+
+// Memory card write callback: stamps the CRC of the options block and of every
+// Challenge slot into the image before it is written.
+u32 fn_80040FE0(void* buffer, s32 size, u32 arg) {
+    SaveImage* save = buffer;
+    SaveOptions* options = &save->options;
+    SaveChallengeSlot* slot;
+    s32 i;
+
+    for (i = 0; i < 1 + SAVE_CHALLENGE_SLOTS; i++) {
+        if (i == 0) {
+            save->header.crc = mcardCrc16((u8*)options, sizeof(SaveOptions));
+        } else {
+            slot = &save->challenge[i - 1];
+            slot->header.crc = mcardCrc16((u8*)&slot->state, sizeof(ChallengeState));
+        }
+    }
+    return 0x11;
+}
+
+// Memory card read callback: checks the CRC of each block selected in `arg`
+// (bit 0 options, bit n Challenge slot n - 1) and records the bad ones in
+// cardCheck. A bad options block ends the check.
+u32 fn_80041074(void* buffer, s32 size, u32 arg) {
+    SaveImage* save = buffer;
+    SaveOptions* options = &save->options;
+    u32 bit;
+    SaveChallengeSlot* slot;
+    u16 crc;
+    s32 i;
+
+    cardCheck.badBlocks = 0;
+    for (i = 0; i < 1 + SAVE_CHALLENGE_SLOTS; i++) {
+        bit = 1 << i;
+        if (arg & bit) {
+            if (i == 0) {
+                crc = mcardCrc16((u8*)options, sizeof(SaveOptions));
+                if (crc != save->header.crc) {
+                    cardCheck.badBlocks = bit;
+                    break;
+                }
+            } else {
+                slot = &save->challenge[i - 1];
+                crc = mcardCrc16((u8*)&slot->state, sizeof(ChallengeState));
+                if (crc != slot->header.crc) {
+                    cardCheck.badBlocks |= bit;
+                }
+            }
+        }
+    }
+    if (cardCheck.badBlocks != 0) {
+        return 0xB;
+    }
+    return 0x11;
+}
+
+// Copies the loaded save image into the live globals. `mode` bits 0 and 2 load
+// the options, bit 1 the Challenge slot `slotIdx` (SAVE_CHALLENGE_SLOTS loads
+// all three into the mirror without resuming one).
+void fn_80041150(u8 mode, u8 slotIdx) {
+    SaveImage* save = &lbl_802D4B00;
+    SaveChallengeSlot* slot = save->challenge;
+    u8* slotUsed = save->options.challengeSlotUsed;
+    u8* table0 = save->options._000;
+    u8* table1 = save->options._036;
+    ChallengeState* dst;
+    s32 i;
+
+    if (mode & 5) {
+        fn_8002128C(save->options.soundMode);
+        audioFileDescriptors.enableMusic = save->options.enableMusic;
+        lbl_80366158[0x1F] = save->options.rumble;
+        memcpy(superstarUnlocked, save->options.superstarUnlocked, sizeof(save->options.superstarUnlocked));
+        memcpy(lbl_803616CC, save->options._148, sizeof(save->options._148));
+        g_d_GameSettings._12 = save->options.settings12;
+        memcpy(g_d_GameSettings._14, save->options.settings14, sizeof(g_d_GameSettings._14));
+        memcpy(g_d_GameSettings.characterUnlocked, save->options.characterUnlocked,
+               sizeof(g_d_GameSettings.characterUnlocked));
+        g_d_GameSettings._00 = save->options.settings00;
+        memcpy(lbl_80354768._CF18, table0, sizeof(lbl_80354768._CF18));
+        memcpy(lbl_80354768._CF4E, table1, sizeof(lbl_80354768._CF4E));
+    }
+    if (mode & 2) {
+        if (slotIdx != SAVE_CHALLENGE_SLOTS) {
+            dst = &lbl_80354768.challenge[slotIdx];
+            memcpy(dst, &slot[slotIdx].state, sizeof(ChallengeState));
+            memcpy(&g_Challenge, dst, sizeof(ChallengeState));
+        } else {
+            for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
+                memcpy(&lbl_80354768.challenge[i], &slot[i].state, sizeof(ChallengeState));
+            }
+            memcpy(lbl_80354768.challengeSlotUsed, slotUsed, sizeof(lbl_80354768.challengeSlotUsed));
+            memcpy(lbl_80354768._CF18, table0, sizeof(lbl_80354768._CF18));
+            memcpy(lbl_80354768._CF4E, table1, sizeof(lbl_80354768._CF4E));
+        }
+    }
+}
+
+// Sanity check of the loaded Challenge state: no character twice in the saved
+// lineup, a valid difficulty, _43BC within 0..1000 and, in the second form, a
+// valid captain.
+BOOL fn_80041348(void) {
+    BOOL ok = TRUE;
+    s32 i;
+    s32 j;
+
+    if (g_Challenge._1606 != 0 && g_Challenge._441B == 0) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+            for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+                if (g_Challenge.savedLineup[i].charID == g_Challenge.savedLineup[j].charID && i != j) {
+                    ok = FALSE;
+                }
+            }
+        }
+        if (g_Challenge.difficulty >= 4) {
+            ok = FALSE;
+        }
+        if (g_Challenge._43BC < 0 || g_Challenge._43BC > 1000) {
+            ok = FALSE;
+        }
+        return ok;
+    }
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+            if (g_Challenge.savedLineup[i].charID == g_Challenge.savedLineup[j].charID && i != j) {
+                ok = FALSE;
+            }
+        }
+    }
+    if (g_Challenge.difficulty >= 4) {
+        ok = FALSE;
+    }
+    if (g_Challenge._43BC < 0 || g_Challenge._43BC > 1000) {
+        ok = FALSE;
+    }
+    if (g_Challenge.captain >= 6) {
+        ok = FALSE;
+    }
+    return ok;
+}
+
+// Icon and banner sizes of the save file, and the card blocks it needs.
+void fn_8004153C(void) {
+    lbl_803CBC50 = 0x2380;
+    lbl_803CBC4C = 0xE60;
+    lbl_803CBC48 = mcardCalcBlocks(1, 0x2380, 0x10000);
+}
+
+// Frame countdown used by the memory card scene: TRUE while it is still running.
+BOOL fn_8004157C(void) {
+    if (lbl_803CBCC0 != 0) {
+        lbl_803CBCC0--;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+void fn_800415A0(u16 frames) {
+    lbl_803CBCC0 = frames;
+}
+
+static inline void copyCharacterStats(CharacterStats* dst, CharacterStats* src) {
+    memcpy(dst, src, 0x1E);
+    dst->stats.CharID = src->stats.CharID;
+    dst->stats.FieldingArm = src->stats.FieldingArm;
+    dst->stats.BattingStance = src->stats.BattingStance;
+    memcpy(&dst->stats.SlapContactSize, &src->stats.SlapContactSize, 2);
+    memcpy(&dst->stats.SlapHitPower, &src->stats.SlapHitPower, 2);
+    dst->stats.BuntingContactSize = src->stats.BuntingContactSize;
+    dst->stats.HitTrajectoryPushPull = src->stats.HitTrajectoryPushPull;
+    dst->stats.HitTrajectoryHighLow = src->stats.HitTrajectoryHighLow;
+    dst->stats.Speed = src->stats.Speed;
+    dst->stats.ThrowingArm = src->stats.ThrowingArm;
+    dst->stats.CharacterClass = src->stats.CharacterClass;
+    dst->stats.Weight = src->stats.Weight;
+    dst->stats.Captain = src->stats.Captain;
+    dst->stats.CaptainStarHitPitch = src->stats.CaptainStarHitPitch;
+    memcpy(&dst->stats.NonCaptainStarSwing, &src->stats.NonCaptainStarSwing, 2);
+    dst->stats.FieldingStats = src->stats.FieldingStats;
+    memcpy(&dst->stats.BattingStatBar, &src->stats.BattingStatBar, 4);
+    memcpy(&dst->chemistry, &src->chemistry, sizeof(ChemistryTable));
+    dst->BytesAfterChemistry[0] = src->BytesAfterChemistry[0];
+    dst->UnusedShorts[0] = src->UnusedShorts[0];
+    dst->UnusedShorts[1] = src->UnusedShorts[1];
+    dst->UnusedShorts[2] = src->UnusedShorts[2];
+    dst->UnusedShorts[3] = src->UnusedShorts[3];
+    dst->UnusedShorts[4] = src->UnusedShorts[4];
+    dst->UnusedShorts[5] = src->UnusedShorts[5];
+    dst->UnusedShorts[6] = src->UnusedShorts[6];
+    dst->UnusedShorts[7] = src->UnusedShorts[7];
+    dst->UnusedShorts[8] = src->UnusedShorts[8];
+    dst->UnusedShorts[9] = src->UnusedShorts[9];
+    dst->UnusedShorts[10] = src->UnusedShorts[10];
+    dst->UnusedShorts[11] = src->UnusedShorts[11];
+    dst->UnusedShorts[12] = src->UnusedShorts[12];
+    dst->UnusedShorts[13] = src->UnusedShorts[13];
+    dst->UnusedShorts[14] = src->UnusedShorts[14];
+    dst->UnusedShorts[15] = src->UnusedShorts[15];
+    dst->UnusedShorts[16] = src->UnusedShorts[16];
+    dst->UnusedShorts[17] = src->UnusedShorts[17];
+    dst->UnusedShorts[18] = src->UnusedShorts[18];
+    dst->UnusedShorts[19] = src->UnusedShorts[19];
+    dst->UnusedShorts[20] = src->UnusedShorts[20];
+}
+
+static inline BOOL rosterHasEmptySlot(void) {
+    s32 i;
+
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+        if (cursorPositions.roster.rosterCharID[1][i] == ROSTER_SLOT_EMPTY) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// Fills the empty slots of the Challenge opponent's roster (team 1): first with
+// variants of characters already on it, then with characters marked
+// CHALLENGE_RECRUITMENT_CD_ON_BJ_TEAM, then with recruited characters, then with
+// further variants. Finally copies the roster's stats into inMemRoster[1].
+void fn_800415A8(void) {
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 tableIdx;
+    s16 col;
+    s16 charID;
+    u8 count;
+    u8 hasEmpty;
+    u8 start;
+
+    start = 0;
+    count = 0;
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+        if (cursorPositions.roster.rosterCharID[1][i] == ROSTER_SLOT_EMPTY) {
+            hasEmpty = TRUE;
+        }
+    }
+    if (hasEmpty) {
+
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+            for (col = 1; col < 5; col++) {
+                charID = fn_80067AC8(cursorPositions.roster.rosterCharID[1][i], col);
+                if (charID == -1) {
+                    break;
+                }
+                for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+                    if (cursorPositions.roster.rosterCharID[1][j] == ROSTER_SLOT_EMPTY && charID != -1) {
+                        for (k = 0; k < PLAYERS_PER_TEAM; k++) {
+                            if (cursorPositions.roster.rosterCharID[1][k] == charID) {
+                                count++;
+                            }
+                        }
+                        if (count < 2) {
+                            cursorPositions.roster.rosterCharID[1][j] = charID;
+                            Static_Stats_Tables.charOnCharacterGridSelected[charID] = TRUE;
+                        }
+                        count = 0;
+                        break;
+                    }
+                }
+            }
+        }
+        if (rosterHasEmptySlot()) {
+
+            while (TRUE) {
+                col = 1;
+                for (i = start; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+                    if ((s32)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_ON_BJ_TEAM) {
+                        charID = fn_80067AC8(i, col);
+                        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+                            if (charID == cursorPositions.roster.rosterCharID[1][j]) {
+                                col++;
+                                if (col > 5) {
+                                    break;
+                                }
+                                charID = fn_80067AC8(i, col);
+                            }
+                        }
+                        if (col > 5) {
+                            col = 1;
+                            continue;
+                        }
+                        if (charID != -1) {
+                            for (k = 0; k < 9; k++) {
+                                if (charID == variantPairs[k][0]) {
+                                    charID = -1;
+                                }
+                            }
+                        }
+                        start = i;
+                        if (charID != -1) {
+                            break;
+                        }
+                    }
+                }
+                if (i == NUM_CHOOSABLE_CHARACTERS) {
+                    start = 0;
+                    break;
+                }
+                for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+                    if (cursorPositions.roster.rosterCharID[1][j] == ROSTER_SLOT_EMPTY) {
+                        cursorPositions.roster.rosterCharID[1][j] = charID;
+                        Static_Stats_Tables.charOnCharacterGridSelected[charID] = TRUE;
+                        break;
+                    }
+                }
+                if (j < PLAYERS_PER_TEAM) {
+                    continue;
+                }
+                if (!rosterHasEmptySlot()) {
+                    goto copy_roster;
+                }
+                break;
+            }
+
+            while (TRUE) {
+                for (i = start; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+                    if ((s32)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED &&
+                        !Static_Stats_Tables.charOnCharacterGridSelected[i]) {
+                        for (tableIdx = 0; tableIdx < 10; tableIdx++) {
+                            if (i == lbl_80108FF8[tableIdx][0]) {
+                                if (tableIdx < 7) {
+                                    if (!Static_Stats_Tables.charOnCharacterGridSelected[lbl_80108FF8[tableIdx][0]]) {
+                                        charID = fn_80067AC8(i, 0);
+                                    } else {
+                                        charID = -1;
+                                    }
+                                } else {
+                                    charID = i;
+                                }
+                                break;
+                            }
+                        }
+                        if (tableIdx == 10) {
+                            charID = -1;
+                        }
+                        if (charID != -1) {
+                            start = i;
+                            break;
+                        }
+                    }
+                }
+                if (i == NUM_CHOOSABLE_CHARACTERS) {
+                    break;
+                }
+                for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+                    if (cursorPositions.roster.rosterCharID[1][j] == ROSTER_SLOT_EMPTY) {
+                        cursorPositions.roster.rosterCharID[1][j] = charID;
+                        Static_Stats_Tables.charOnCharacterGridSelected[charID] = TRUE;
+                        break;
+                    }
+                }
+                if (j < PLAYERS_PER_TEAM) {
+                    continue;
+                }
+                if (!rosterHasEmptySlot()) {
+                    goto copy_roster;
+                }
+                break;
+            }
+
+            count = 0;
+            for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+                for (col = 1; col < 5; col++) {
+                    charID = fn_80067AC8(cursorPositions.roster.rosterCharID[1][i], col);
+                    if (charID == -1) {
+                        break;
+                    }
+                    for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+                        if (cursorPositions.roster.rosterCharID[1][j] == ROSTER_SLOT_EMPTY && charID != -1) {
+                            for (k = 0; k < PLAYERS_PER_TEAM; k++) {
+                                if (cursorPositions.roster.rosterCharID[1][k] == charID) {
+                                    count++;
+                                }
+                            }
+                            if (count < 4) {
+                                cursorPositions.roster.rosterCharID[1][j] = charID;
+                                Static_Stats_Tables.charOnCharacterGridSelected[charID] = TRUE;
+                            }
+                            count = 0;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+copy_roster:
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+        charID = cursorPositions.roster.rosterCharID[1][i];
+        copyCharacterStats(&inMemRoster[1][i], &Static_Stats_Tables.characterStats[charID / 9][charID % 9]);
+    }
+}

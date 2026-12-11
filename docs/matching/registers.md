@@ -40,6 +40,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Target saves a parameter ours drops, every saved register shifted → check the call arguments for a wrong parameter
 - Parameter masked into a temp, copied with `mr` to a saved register, then masked again → `u32 a = (u8)p; u8 b = a;`
 - Call result stored with `stwu` after the compare, not `stw; lwzu` before it → `if ((s->f = call()) != K)`
+- Call result compared with a loaded field, cmplw operands reversed (`cmplw rLoad, rCall`) → assign the result to a narrow local first
 - Int-to-float temp slots of `x = a / k; y = s * x;` pairs swap (s before a) → a later compound `x op= ...` on the same float local
 
 ### Statement, load, or store order differs from target → move one statement at a time
@@ -151,8 +152,8 @@ A table, `m`, `i`, and `base` rotation through r28 to r31 held until `actor->unk
 seen: main/Unknown/File_0x800576f0, main/Unknown/File_0x800bd8c4, main/Unknown/File_0x8003a688, defence_animation (animateDefence)
 
 ### Pointer cursor in a loop adds mr copies or changes colouring → index the array by the loop counter
-MWCC creates induction pointers after the declared locals, which changes colouring. In one setup, `counts[i]` instead of an `int* activeCount` cursor gained 1.7%. Pointers stepped in lockstep through a loop leave extra `mr` copies, while `InputStruct* c = &g_Controls[i]` inside the loop matched. Indexed and cursor loops were identical in one draw routine, and the indexed form was easier to read.
-seen: rep_3CE0, near-miss pass (controller_input)
+MWCC creates induction pointers after the declared locals, which changes colouring. In one setup, `counts[i]` instead of an `int* activeCount` cursor gained 1.7%. Pointers stepped in lockstep through a loop leave extra `mr` copies, while `InputStruct* c = &g_Controls[i]` inside the loop matched. Indexed and cursor loops were identical in one draw routine, and the indexed form was easier to read. A `ChallengeTrackingStruct* ch` cursor beside `i` in two loops of a 2.7 KB routine rotated every callee-saved register in both; `g_Challenge.characters[i].field` took it from 98.74 to 99.92, and the compiler still made the `+0x34` cursor.
+seen: rep_3CE0, near-miss pass (controller_input), File_0x80040fe0
 
 ### A global's first use sets a different base register → move the first use earlier in the source
 In waitingForPitch, moving one `controls = &g_Controls[...]` assignment ahead of a position copy took one function from 91.4 to 99.51. In initializeSounds, `lbl_3_bss_1780[0] = -1;` as the first statement gave r3 and r4 swapped (95.59), and as the second statement gave 100. The first-referenced global took the higher register there.
@@ -194,3 +195,7 @@ seen: main/Musyx/synth_vsamples
 ### Int-to-float temp slots of `x = a / k; y = s * x;` pairs swap (s before a) → a later compound `x op= ...` on the same float local
 MWCC folds `f = conv(a) / k;` forward into the next use, so `s` is converted (and its stack temp allocated) first. A later statement that reads and writes `f` (`f /= k`, `f *= v`, `f = f * v`) stops that for every earlier pair, which keep source order; pairs after it still fold. In byteWiseMultiply, bytes 0-2 as `f = c / 255.0f; r = s * f;` and byte 3 as `f = s; f *= c / 255.0f;` gave the target's slot order (89.38 to 95.81). Computing each byte into its own int and OR-ing them at the end fixed the OR registers (98.72).
 seen: main/Unknown/sub
+
+### Call result compared with a loaded field, cmplw operands reversed (`cmplw rLoad, rCall`) → assign the result to a narrow local first
+`if (mcardCrc16(p, n) != hdr->crc)` gave `cmplw r0, r3` whatever the operand order or casts; the target's `clrlwi r3; cmplw r3, r0` came from `u16 crc = mcardCrc16(p, n); if (crc != hdr->crc)` (99.64 to 100). Prototyping the callee as u32 made it worse (93.27).
+seen: File_0x80040fe0
