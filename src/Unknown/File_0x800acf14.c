@@ -24,14 +24,15 @@ void* allocateAlignedMemoryBlock(int alignment, int size) {
 
 void fn_800ACF78(void* block, int size) {
     u8* prev = HEADER(block)->prevEnd;
-    s32 offset = (u8*)block - prev;
-    s32 total;
+    s32 blockSize;
 
     size = ROUND_UP4(size);
-    total = size + offset;
-    memoryUsedOrStorage.lo = prev + total;
+    blockSize = (u8*)block - prev;
+    size += blockSize;
+    blockSize = size;
+    memoryUsedOrStorage.lo = prev + blockSize;
     memoryUsedOrStorage.freeSize = memoryUsedOrStorage.hi - memoryUsedOrStorage.lo;
-    HEADER(block)->size = total;
+    HEADER(block)->size = blockSize;
 }
 
 void fn_800ACFB0(void* block) {
@@ -40,21 +41,20 @@ void fn_800ACFB0(void* block) {
 }
 
 void* _OSAllocFromHeap(s32 alignment, s32 size) {
-    u8* lo = memoryUsedOrStorage.lo;
     u8* hi = memoryUsedOrStorage.hi;
+    u8* lo = memoryUsedOrStorage.lo;
     u32 addr = (u32)lo + alignment + (sizeof(MemoryStackHeader) - 1);
     u8* block;
-    u8* newLo;
     MemoryStackHeader* header;
 
     size = ROUND_UP4(size);
     block = (u8*)(addr & -alignment);
-    newLo = block + size;
     header = HEADER(block);
     header->prevEnd = lo;
     header->size = (block - lo) + size;
-    memoryUsedOrStorage.freeSize = hi - newLo;
-    memoryUsedOrStorage.lo = newLo;
+    size += (s32)block;
+    memoryUsedOrStorage.freeSize = hi - (u8*)size;
+    memoryUsedOrStorage.lo = (u8*)size;
     return block;
 }
 

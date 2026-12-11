@@ -979,5 +979,14 @@
   "from": 99.353,
   "to": 99.426,
   "desc": "move `s32 hit;` first"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG:gv",
+  "unit": "main/Unknown/File_0x800acf14",
+  "function": "_OSAllocFromHeap",
+  "from": 93.947,
+  "to": 95.0,
+  "desc": "swap declarations `u8* lo = memoryUsedOrSt...` / `u8* hi = memoryUsedOrSt...`"
  }
 ]
