@@ -8,6 +8,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Global access through a cast gives base-in-r0 codegen → declare the global as an array of the struct
 - Pointer local for an array element vs plain indexing → measure both
 - Stack slots in the wrong place → declare locals in reverse of the target's slot order
+- Small struct locals sit below an Mtx whatever the declaration order, target has them above → one array of them
 - Frame size differs but the instructions match → size the highest-addressed local
 - Struct size or padding wrong → fix the shared struct, not each field offset
 - A loop or stride walks past a struct's declared size → the field is an array, check the gap to the next field
@@ -50,6 +51,10 @@ seen: game/game/baserunning/runner, main/Unknown/team_management_screens, main/U
 ### Stack slots in the wrong place → declare locals in reverse of the target's slot order
 MWCC gives the first-declared local the highest stack address. Declaring four Quaternion locals as c3, c2, c1, c0 matched the target's offsets (99.14 to 99.25). Counter case: runner_base_rounding matched in draft order, so check the offsets before reordering.
 seen: game/game/sound/m_sound, game/game/stadium/sta_c5, main/text/text, text/sprite_draw and 2 more
+
+### Small struct locals sit below an Mtx whatever the declaration order, target has them above → one array of them
+Four `Quaternion` locals came out below two `Mtx` locals in every declaration order; only the order inside each group changed. The target had the four 16-byte slots above the matrices. `Quaternion c[4]` put them there (98.75 to 98.97, then 100 once a prototype was fixed). Declaration order still ranks the matrices among themselves.
+seen: main/Unknown/File_0x8001fe00
 
 ### Frame size differs but the instructions match → size the highest-addressed local
 Only frame rounding shows a local's size. Sweep the highest local: a 0x20 guess gave a 0x50 frame against the target's 0x40, and 0x14 to 0x1C all match. `char buf[32]` in place of `u8 buf[0x28]` removed a 0x10 overshoot (99.97 to 100). An unused pad local is dropped, so `f32 sc[4]` gives the slot. Also count saved registers: seven give a 0x30 frame, six give 0x20.

@@ -13,6 +13,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Call argument loads through an extra copy → pass the expression straight into the argument list
 - Field or global read after a store or call is cached, or re-read where target reuses a register → measure per site
 - Caller registers change, or an argument is in the wrong register → match the callee's prototype and argument order
+- Extra `li` for a constant argument the target takes from a store's register → the callee has fewer parameters
 - Local or address set before or after a call differs from target → move it to the side the target uses
 - Read-modify-write differs from target → split into two statements, or test +=, -=, and x = x op k
 - Commutative expression uses the same opcodes in other registers → swap the operands
@@ -80,6 +81,10 @@ seen: game/game/fielding/fielder, game/game/stadium/stadium_framework, menus/men
 ### Caller registers change, or an argument is in the wrong register → match the callee's prototype and argument order
 Check every callee prototype against its definition and the argument's real type. A `u8` prototype where the definition takes `s8` made the argument a separate value and changed colouring across the block. A `u16` parameter changed the caller's registers, so fix the callers in the same change. Declaring a missing third parameter and passing `&table[idx]` matched a function stuck at 93.11 for four passes. A swapped argument pair (texMap and 0) reached 100 once the order was fixed. Parameter order sets load order: moving a float parameter took one function from 90.88 to 99.25, and moving an int flag last took three functions to 100.
 seen: main/Unknown/File_0x8003a37c, game/game/ball/ball_visuals, game/game/batting/star_hit_sprites, menus/menus/text_0323C and 6 more
+
+### Extra `li` for a constant argument the target takes from a store's register → the callee has fewer parameters
+fn_8001FE00 ended with `li r5, 0` shared by the `sth` zeros and the call, ours loaded the zero twice; every respelling stayed at 98.97. The body of DrawSprite_TexObj never reads its third parameter and two other DOL callers leave r5 unset, so the r5 was only the stores' zero. Calling it with two arguments gave 100. Check the callee's body and other call sites before chasing an argument's register.
+seen: main/Unknown/File_0x8001fe00
 
 ### Local or address set before or after a call differs from target → move it to the side the target uses
 A local assigned before a call that clobbers registers can take a saved register. Declare it first, then assign it after the call (82 to 97). Address math placed before a call gave 416 bytes against the target's 464 (46.57%). Placed after the calls, it gave 464 bytes (58.30%). A store the target makes before a call goes above it (81.9 to 100). A saved base pointer must be set before the call, since a set after the call is copy-propagated away. Other addresses the target computes after the call, so test both sides.
@@ -159,7 +164,8 @@ seen: main/C3/actor/act, main/Unknown/File_0x80025c58.c, twelve-small-DOL-files 
 
 ### One-use local or temp changes allocation across a routine → remove it and use the field or expression directly
 A one-use local in a long routine can decide which register holds a counter or base. Removing one fixed a function (98.94 to 100) by folding the counter into a post-increment in the loop condition. In practice_fieldingRelated, removing a one-use `state` local moved the routine from 93.925 to 100. Test the field directly.
-seen: game/game/stadium/sta_c1, practice_modes (practice_fieldingRelated)
+A u8 `captain` local read before byte stores through `(u8 *)&gameSettings` swapped three registers; reading `g_Challenge.captainCharID` in each compare matched (99.71 to 100), and MWCC still loaded it once.
+seen: game/game/stadium/sta_c1, practice_modes (practice_fieldingRelated), main/Unknown/File_0x80049878
 
 ### Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
 The star-move code (`translateStarPitchHitIndex(star - 1)`, then `swing = star - 1; pitch = star - 1;`) keeps `star` live across the call and recomputes pitch from it, while swing reuses the argument's value. Ours CSE'd both to the argument. `pitch = (u8)star - 1` (or `star - 1U`) gives a different expression tree and the target's code (96.9 to 100 with other fixes). The same block appears in text_76874.

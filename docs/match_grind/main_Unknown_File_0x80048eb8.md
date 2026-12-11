@@ -1,16 +1,9 @@
-# main/Unknown/File_0x80048eb8  (.text 73.55%, 0/1 functions matched)
-| function | status | pct | what is left (one line) |
-|---|---|---|---|
-| startGameRelated | pending | 73.55 | DIFF_INSERT/DELETE blocks in the controlOptions copy loop: target walks the copy with a ctr-driven pointer (r7 = gameSettings + 4*i) and reloads lis/addi per branch; D/E/F block load order |
-
-## startGameRelated
-worked:
-- pointer locals (gs, gsu, gd, inn, mi, sst, mn, lbl) replaced with inline casts; frame is 0x10 as in the target (kept)
-- step dispatch as `s32 step = gs[0x35]; if (step != 1) { if (step >= 2) return; ... }`, which matches the target's signed compare order (kept)
-next: a pointer-walk loop form for the controlOptions copy (a `for` over u8 pointers, with dst computed from the inningSetting base plus an offset). Then the D/E/F block load order.
+# main/Unknown/File_0x80048eb8  (.text 100.00%, 1/1 functions matched)
+Status: complete
 
 ## Open questions
-- extab (0x80006068) and extabindex (0x80007BFC) are both 0% for the unit. The target's extab flags are Large Frame, saved GPR r31, no frame pointer. Re-check once the frame and saved registers match.
-- lbl_803C5EE0 is declared u16[11] in src/Unknown/File_0x80049c80.c and is used here as byte stores at +0x15 through a u8 cast. A shared declaration is worth considering once the unit reaches 100%.
-- The aiPosSwapInputs store at 0xCF40 has no field in UnknownHomes_Static.h. It stays a raw byte store.
-- gameSettings byte offsets (0x34, 0x35 as the step byte, 0x36, 0x3C..0x48) are raw. inningSetting.controlOptions[k] offsets are raw (stride 7). The GameControlOptions field names have not been checked.
+- gameSettings bytes 0x34, 0x35 (step), 0x3C..0x3F (read as s8) and the per-player option block at 0x45 + 4*i are unnamed; they go through the `GS` byte view. Naming them needs a GameSettingsScreenState layout shared with File_0x80049220 and File_0x800494cc.
+- lbl_803C5EE0 is u8[0x18] here and in File_0x800494cc.c but u16[11] in File_0x80049c80.c; no shared declaration.
+- g_MatchInfo bytes 0x0F and 0x11, and Static_Stats_Tables._48AF[0], have no named fields.
+- Enum-shaped literals with no enum: currentCharacterSelectProcess code 0x31, unregisterObjectByID ids 0xF/0x12/0x9/0x6, changeScene(0xF, 6), fn_80042D38 screens 4/0xB/0xC, menuNumber indices and the menu id 5.
+- MenuLabel is declared locally here and in two sibling units.
