@@ -101,3 +101,5 @@ When every function is 100%: move any lesson that would help another file into `
 ## Stop and report
 
 Stop on a function when every distinct idea is logged without progress; mark it `exhausted` and move on. Stop the run when there is no room for another function, after making the checkpoint current. Report: before → after % per function and per section, what's left and the next lead, any renames (old → new, evidence, scores unchanged), and anything that applies beyond this file.
+
+When you mark a function `exhausted`, say so in the report, so the caller gets a fresh-context second opinion (the `mssb-advisor` agent, where available) before parking the unit. You can't start that review yourself.
