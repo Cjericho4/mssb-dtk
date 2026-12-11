@@ -27,6 +27,7 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Loop index scales a stride and becomes a running accumulator → declare the index `u16`
 - ctr loop matches except its base displacement, or a field is stored then reloaded → change the index offset, or write the fixed-trip loop over both elements
 - Byte loop over a struct member walks its own pointer, target uses `lbz off(rRow)` with off = member offset → index off the row pointer
+- Loop pointer set up as `addi r0, base, N; mr rX, r0` → index a local pointer built with integer arithmetic
 
 ### Hand-written copies or unrolled statements score below the target's unrolled loop → write one plain `for` loop over the range
 Three hand-written per-outfielder blocks went from 88.44 to 98.43 as a `for` loop over `g_Fielders`. MWCC unrolls a plain loop the way the target does, and the unroller picks the register assignment. Hand-written scans (18 by 3, 9 by 6 chemistry block, 13-slot loops) also lost to one loop. Turning off `opt_unroll_loops` did not stop variable-count loops from unrolling, so the source shape decides. In File_0x8000ef1c, direct indexing of four points beat a `for` loop (40.88 against 35.58), so test both for small counts. A dead counter stepping by the unroll factor minus one (`addi r4, r4, 8` next to `mtctr 6` over 54 bytes) shows the compiler unrolled the loop. In SetMenuNumber a hand-unrolled 6 x 9 `*++p` scan scored 98.01, and `for (i = 0; i < 54; i++)` with a break gave the counter (100 after the declaration order was fixed). In rep_0730 a nested loop hand-unrolled into eight 0x18-byte record clears per pass (`j < 0x6C`) scored 92.77; the true trip count `j < 0x360` with one record per pass gave the target's 8x unroll and guard (99.08), and an explicit record pointer local instead of a static inline clear helper, declared before the counters, gave 100.
@@ -125,3 +126,7 @@ seen: game/game/ball/ball_physics
 ### Byte loop over a struct member walks its own pointer, target uses `lbz off(rRow)` with off = member offset → index off the row pointer
 The target's unrolled loop over a 54-byte member at row+0x3B reads `lbz 0x3b(r4)` / `0x3c(r4)` with `mr r4, rRow` before the loop. A `u8 *chem = (u8 *)&row->chemistry` local gave `0x0(r3)` displacements (94.93). `((u8 *)row + sizeof(StatTable))[k]` matched (98.20, then 100 with other fixes). `((u8 *)&row->chemistry)[k]`, `(&row->chemistry.first)[k]` and `((u8 *)row)[sizeof(StatTable) + k]` (unsigned index) all fell to 89.
 seen: main/Unknown/File_0x8004207c
+
+### Loop pointer set up as `addi r0, base, N; mr rX, r0` → index a local pointer built with integer arithmetic
+`bones = (ActorBone*)((u32)layout + sizeof(ActorLayout));` with `bones[i].field` gave the extra copy (LoadActorLayout, 98.02 to 100). The same cast with a walking pointer, or `bones = layout->bones` with `bones[i]`, gave a single `addi`.
+seen: main/C3/actor/act

@@ -13,6 +13,7 @@
 #include "C3/control/frustum.h"
 #include "Unknown/File_0x800acf14.h"
 #include "Dolphin/gx.h"
+#include "stl/math.h"
 
 extern s32 lbl_803CC1E8;
 
@@ -131,7 +132,7 @@ void fn_800B2D5C(Actor* actor) {
     }
 }
 
-void fn_800B2DD0(Actor* actor, sBone* bone) {
+void fn_800B2DD0(Actor* actor, void* node) {
     Control blend;
     Mtx parentMtx;
     Mtx local;
@@ -140,11 +141,14 @@ void fn_800B2DD0(Actor* actor, sBone* bone) {
     sBone* parentBone;
     sBone* child;
     sBone* parent;
+    sBone* bone = node;
     f32 weight;
+    u16 flags;
     u16 i;
 
+    flags = ((sBone*)node)->unk134;
     weight = actor->unk8C;
-    switch (bone->unk134 & 3) {
+    switch (flags & 3) {
     case 0:
         weight = 1.0f;
         break;
@@ -159,8 +163,8 @@ void fn_800B2DD0(Actor* actor, sBone* bone) {
         break;
     }
 
-    if (bone->unk134 & 0x20) {
-        if (bone->unk134 & 0x4) {
+    if (flags & 0x20) {
+        if (flags & 0x4) {
             bone->unkA4.controlParams.srt.t.x = bone->animationCtrl.controlParams.srt.t.x;
         }
         if (bone->unk134 & 0x8) {
@@ -190,15 +194,15 @@ void fn_800B2DD0(Actor* actor, sBone* bone) {
             }
             switch (bone->unk137) {
             case 1:
-                PSMTXRotRad(rot, 'X', 3.1415927f);
+                PSMTXRotRad(rot, 'X', PI);
                 PSMTXConcat(local, rot, local);
                 break;
             case 2:
-                PSMTXRotRad(rot, 'Y', 3.1415927f);
+                PSMTXRotRad(rot, 'Y', PI);
                 PSMTXConcat(local, rot, local);
                 break;
             case 3:
-                PSMTXRotRad(rot, 'Z', 3.1415927f);
+                PSMTXRotRad(rot, 'Z', PI);
                 PSMTXConcat(local, rot, local);
                 break;
             }
@@ -299,15 +303,15 @@ void fn_800B313C(StadiumModelNode* node) {
                 }
                 switch (bone->unk137) {
                 case 1:
-                    PSMTXRotRad(rot, 'X', 3.1415927f);
+                    PSMTXRotRad(rot, 'X', PI);
                     PSMTXConcat(local, rot, local);
                     break;
                 case 2:
-                    PSMTXRotRad(rot, 'Y', 3.1415927f);
+                    PSMTXRotRad(rot, 'Y', PI);
                     PSMTXConcat(local, rot, local);
                     break;
                 case 3:
-                    PSMTXRotRad(rot, 'Z', 3.1415927f);
+                    PSMTXRotRad(rot, 'Z', PI);
                     PSMTXConcat(local, rot, local);
                     break;
                 }
@@ -342,7 +346,7 @@ void fn_800B313C(StadiumModelNode* node) {
     }
 }
 
-void actorBoneRelated(Actor* actor, sBone* bone, MtxPtr parentMtx) {
+void actorBoneRelated(void* obj, void* node, void* mtx) {
     Mtx local;
     Mtx tmp;
     Mtx rot;
@@ -350,6 +354,9 @@ void actorBoneRelated(Actor* actor, sBone* bone, MtxPtr parentMtx) {
     sBone* parentBone;
     f32 weight;
     u16 index;
+    MtxPtr parentMtx = mtx;
+    sBone* bone = node;
+    Actor* actor = obj;
 
     weight = actor->unk8C;
     switch (bone->unk134 & 3) {
@@ -403,15 +410,15 @@ void actorBoneRelated(Actor* actor, sBone* bone, MtxPtr parentMtx) {
             }
             switch (bone->unk137) {
             case 1:
-                PSMTXRotRad(rot, 'X', 3.1415927f);
+                PSMTXRotRad(rot, 'X', PI);
                 PSMTXConcat(local, rot, local);
                 break;
             case 2:
-                PSMTXRotRad(rot, 'Y', 3.1415927f);
+                PSMTXRotRad(rot, 'Y', PI);
                 PSMTXConcat(local, rot, local);
                 break;
             case 3:
-                PSMTXRotRad(rot, 'Z', 3.1415927f);
+                PSMTXRotRad(rot, 'Z', PI);
                 PSMTXConcat(local, rot, local);
                 break;
             }
@@ -432,20 +439,19 @@ void actorBoneRelated(Actor* actor, sBone* bone, MtxPtr parentMtx) {
 }
 
 void f_BuildBoneSkinOrientationMatrix(sBone* root, MtxPtr out) {
-    sBone* node;
     Mtx local;
     Mtx world;
 
-    for (node = root; node != NULL; node = (sBone*)node->branch.Next) {
-        if (node->inheritanceFlag == 1) {
-            CTRLBuildMatrix(&node->orientationCtrl, local);
+    for (; root != NULL; root = (sBone*)root->branch.Next) {
+        if (root->inheritanceFlag == 1) {
+            CTRLBuildMatrix(&root->orientationCtrl, local);
             PSMTXConcat(out, local, world);
-            PSMTXInverse(world, node->orientationInvMtx);
+            PSMTXInverse(world, root->orientationInvMtx);
         } else {
-            CTRLBuildInverseMatrix(&node->orientationCtrl, node->orientationInvMtx);
+            CTRLBuildInverseMatrix(&root->orientationCtrl, root->orientationInvMtx);
         }
-        if (node->branch.Children != NULL) {
-            f_BuildBoneSkinOrientationMatrix((sBone*)node->branch.Children, world);
+        if (root->branch.Children != NULL) {
+            f_BuildBoneSkinOrientationMatrix((sBone*)root->branch.Children, world);
         }
     }
 }
@@ -478,11 +484,11 @@ void ACTRender(Actor* actor, MtxPtr camera, u8 numLights, ...) {
     }
 }
 
-int fn_800B3C04(int slot, StadiumModelNode* node, Mtx camera) {
+int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera) {
     Actor* actor = (Actor*)node;
     struct DODisplayObj* dispObj;
-    int result = 0;
     sBone* bone = (sBone*)actor->drawPriorityList.Head;
+    int result = 0;
     Vec pos = {0.0f, 0.0f, 0.0f};
     Vec box[8];
     Mtx m;
@@ -728,6 +734,7 @@ static inline u16 GetCompSize(u8 type) {
 Actor* maybeProcessActLayout(ActorLayout* layout) {
     Actor* actor;
     u32 boneArraySize;
+    u32 bonesSize;
     u32 mtxSize;
     u32 skinMtxSize = 0;
     u32 orientationInvSize = 0;
@@ -737,34 +744,34 @@ Actor* maybeProcessActLayout(ActorLayout* layout) {
     s32 normalOffset;
     u16 boneCount = 0;
     Mtx worldMtx;
-    struct DODisplayObj* skin;
+    Actor temp; // only skinObject is used
     sBone* bones;
 
     boneArraySize = OSRoundUp32B(layout->totalBones * sizeof(sBone*));
     mtxSize = OSRoundUp32B(layout->totalBones * sizeof(Mtx));
     if (layout->skinFileID != 0xFFFF) {
-        DOGet(&skin, (DODisplayDataPtr)layout->geoPaletteName, layout->skinFileID);
+        DOGet(&temp.skinObject, (DODisplayDataPtr)layout->geoPaletteName, layout->skinFileID);
         skinMtxSize = OSRoundUp32B(layout->totalBones * sizeof(Mtx));
-        orientationInvSize = skinMtxSize;
-        if (skin->lightingData != NULL) {
-            skinInvTransposeSize = skinMtxSize;
+        orientationInvSize = OSRoundUp32B(layout->totalBones * sizeof(Mtx));
+        if (temp.skinObject->lightingData != NULL) {
+            skinInvTransposeSize = OSRoundUp32B(layout->totalBones * sizeof(Mtx));
         }
-        positionData = skin->positionData;
+        positionData = temp.skinObject->positionData;
         positionSize = OSRoundUp32B(positionData->numPositions * (positionData->compCount * GetCompSize(positionData->quantizeInfo >> 4)));
     }
 
-    actor = _OSAllocFromHeap(0x20, boneArraySize + mtxSize + skinMtxSize + orientationInvSize + positionSize + skinInvTransposeSize +
-                                       OSRoundUp32B(layout->totalBones * sizeof(sBone)) + sizeof(Actor));
+    bonesSize = OSRoundUp32B(layout->totalBones * sizeof(sBone));
+    actor = _OSAllocFromHeap(0x20, sizeof(Actor) + boneArraySize + mtxSize + skinMtxSize + orientationInvSize + positionSize + skinInvTransposeSize + bonesSize);
     actor->boneArray = (sBone**)(actor + 1);
     actor->forwardMtxArray = (MtxPtr)((u8*)actor->boneArray + boneArraySize);
-    actor->skinObject = skin;
+    actor->skinObject = temp.skinObject;
     actor->skHeader = NULL;
     PSMTXIdentity(worldMtx);
     actor->actorID = layout->actorID;
     actor->layout = layout;
     actor->totalBones = layout->totalBones;
-    DSInitTree(&actor->hierarchy, NULL, (DSBranchPtr)4);
-    DSInitList(&actor->drawPriorityList, NULL, (DSLinkPtr)0xFC);
+    DSInitTree(&actor->hierarchy, NULL, &((sBone*)NULL)->branch);
+    DSInitList(&actor->drawPriorityList, NULL, &((sBone*)NULL)->drawPriorityLink);
     actor->pal = NULL;
     if (layout->geoPaletteName != NULL) {
         actor->pal = (DODisplayDataPtr)layout->geoPaletteName;
@@ -789,8 +796,8 @@ Actor* maybeProcessActLayout(ActorLayout* layout) {
         actor->skinInvTransposeMtxArray = NULL;
     }
 
+    bones = (sBone*)((u8*)actor->forwardMtxArray + mtxSize + skinMtxSize + orientationInvSize + positionSize + skinInvTransposeSize);
     actor->worldControl.type = 0;
-    bones = (sBone*)((u8*)actor->forwardMtxArray + (mtxSize + skinMtxSize + orientationInvSize + positionSize + skinInvTransposeSize));
     if (layout->hierarchy.Root != NULL) {
         InitBone(NULL, (ActorBone*)layout->hierarchy.Root, actor, &boneCount, bones);
     }
@@ -887,7 +894,7 @@ void haveActLayoutPointToGeoHeader(void* layout, void* geo) {
 
 void LoadActorLayout(void* data) {
     ActorLayoutFile* layout = data;
-    ActorBone* bone;
+    ActorBone* bones;
     u32 i;
 
     if (layout->header.userDataSize && layout->header.userData) {
@@ -899,24 +906,23 @@ void LoadActorLayout(void* data) {
     if (layout->header.geoPaletteName) {
         layout->header.geoPaletteName = (char*)((u32)layout->header.geoPaletteName + (u32)layout);
     }
-    bone = layout->bones;
+    bones = (ActorBone*)((u32)layout + sizeof(ActorLayout));
     for (i = 0; i < layout->header.totalBones; i++) {
-        if (bone->orientationCtrl) {
-            bone->orientationCtrl = (Control*)((u32)layout + (u32)bone->orientationCtrl);
+        if (bones[i].orientationCtrl) {
+            bones[i].orientationCtrl = (Control*)((u32)layout + (u32)bones[i].orientationCtrl);
         }
-        if (bone->branch.Prev) {
-            bone->branch.Prev = (Ptr)((u32)layout + (u32)bone->branch.Prev);
+        if (bones[i].branch.Prev) {
+            bones[i].branch.Prev = (Ptr)((u32)layout + (u32)bones[i].branch.Prev);
         }
-        if (bone->branch.Next) {
-            bone->branch.Next = (Ptr)((u32)layout + (u32)bone->branch.Next);
+        if (bones[i].branch.Next) {
+            bones[i].branch.Next = (Ptr)((u32)layout + (u32)bones[i].branch.Next);
         }
-        if (bone->branch.Parent) {
-            bone->branch.Parent = (Ptr)((u32)layout + (u32)bone->branch.Parent);
+        if (bones[i].branch.Parent) {
+            bones[i].branch.Parent = (Ptr)((u32)layout + (u32)bones[i].branch.Parent);
         }
-        if (bone->branch.Children) {
-            bone->branch.Children = (Ptr)((u32)layout + (u32)bone->branch.Children);
+        if (bones[i].branch.Children) {
+            bones[i].branch.Children = (Ptr)((u32)layout + (u32)bones[i].branch.Children);
         }
-        bone++;
     }
 }
 
