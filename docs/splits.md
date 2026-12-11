@@ -2550,7 +2550,8 @@ as in the compiled object: `vidList` (0x800), `voicePrioSortVoices` (0x100),
 `voicePrioSortVoicesRoot` (0x100) and `voicePrioSortRootList` (0x400).
 
 The 0x20 bytes before it (`newsmp$391`) are mcmdStartSample's static
-`SAMPLE_INFO`, so `Musyx/synthmacros.c` gets `.bss 0x8031BBA8-0x8031BBC8`.
+`SAMPLE_INFO`, so `Musyx/synthmacros.c` gets `.bss 0x8031BBA8-0x8031BBC8`. That unit is now
+`Matching` too, with no further splits or symbols changes.
 
 ## 2026-12-11: `Musyx/stream.c` owns its `.bss`
 

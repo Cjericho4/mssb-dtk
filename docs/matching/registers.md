@@ -30,6 +30,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Call sits in the wrong place relative to locals or loads → move the call up to where the target has it
 - Two loops in one function differ in counter use → share one counter, or keep two, whichever the target shows
 - Saved product (`t = x * s`) gets the highest float register, target's the lowest → save the value (`t = x`) and multiply inline
+- Caller-saved registers differ around a loop and no declaration order helps → name the loop-invariant the compiler hoists
 - Compiler hoists or merges a load or store through a pointer or global → drop const, or use extern volatile
 - Callee-saved rotation stays wrong after every declaration order → split a sub-expression into a static inline helper
 - Pointer cursor in a loop adds mr copies or changes colouring → index the array by the loop counter
@@ -225,3 +226,7 @@ seen: main/C3/actor/act
 ### Long sum adds its first term last → put the constant or pointer first in the sum
 MWCC holds back the first term of `a + b + c + ...` and adds it at the end. In the target's `a + b + ... + f + round + sizeof(Actor)`, `sizeof(Actor)` is the first term in the source. A pointer plus several sizes needs no parentheses: `(u8*)base + a + b + c` gives `(a + b + c) + base`. A rounded size computed in the middle of the sum went into its own local first (maybeProcessActLayout, 96.64 to 98.11; moving the pointer assignment above a store gave 100).
 seen: main/C3/actor/act
+
+### Caller-saved registers differ around a loop and no declaration order helps → name the loop-invariant the compiler hoists
+`if ((f >> 12) < (1 << (no + 1)))` in a counted loop hoists `f >> 12` into a compiler temporary, which is coloured apart from the locals: DoSetPitch had every instruction right and stayed at 97.74 over all 720 declaration orders. Assigning it to a local before the loop moved the other values into the target's registers, and the declaration order then settled the rest. The last r0/r4 swap there came from a `(u16)` cast on both uses of a shared `x >> 24`, which emits no mask.
+seen: main/Musyx/synthmacros

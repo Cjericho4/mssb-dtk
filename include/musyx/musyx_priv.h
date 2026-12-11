@@ -801,11 +801,14 @@ extern SYNTH_VOICE* synthVoice;
 extern DSPvoice* dspVoice;
 typedef s32 (*SND_COMPARE)(void*, void*);
 
+#pragma pack(push, 1)
 typedef struct CHANNEL_DEFAULTS {
   // total size: 0x9
-  u8 pbRange;  // offset 0x0, size 0x1
-  u8 unk01[8]; // offset 0x1, size 0x8
+  u8 pbRange;              // offset 0x0, size 0x1
+  u32 lpfLowerFrqBoundary; // offset 0x1, size 0x4
+  u32 lpfUpperFrqBoundary; // offset 0x5, size 0x4
 } CHANNEL_DEFAULTS;
+#pragma pack(pop)
 
 typedef struct FX_TAB {
   // total size: 0xA
