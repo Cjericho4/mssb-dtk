@@ -22,7 +22,6 @@ typedef struct SYNTH_VOICELIST {
 } SYNTH_VOICELIST;
 extern SYNTH_VOICELIST voicePrioSortVoices[64];
 extern u8 voicePrioSortVoicesRoot[256];
-extern SYNTH_VOICELIST voicePrioSortVoices[64];
 
 typedef struct SYNTH_ROOTLIST {
   // total size: 0x4

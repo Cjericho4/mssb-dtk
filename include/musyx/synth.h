@@ -39,7 +39,7 @@ void hwSetAUXProcessingCallbacks(u8 studio, SND_AUX_CALLBACK auxA, void* userA,
 u32 voiceBlock(u8 prio);
 MSTEP* dataGetMacro(u16 mid);
 
-u32 voiceAllocate(u8 priority, u8 maxVoices, u16 allocId, u8 fxFlag);
+u32 voiceAllocate(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag);
 
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(2, 0, 3)
 int voiceAllocatePeek(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag, u32 * currentAllocId);
@@ -52,7 +52,6 @@ u8 synthFXGetMaxVoices(u16 fid);
 void synthPauseVolume(u8 volume, u16 time, u8 vGroup);
 bool32 dataRemoveFX(u16 gid);
 void voiceUnblock(u32 voice);
-void voiceRemovePriority(const SYNTH_VOICE* svoice);
 #ifdef __cplusplus
 }
 #endif

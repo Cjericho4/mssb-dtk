@@ -2541,3 +2541,13 @@ of these groups, and the grouping of the rest, need evidence first.
   trimmed from 0x8 to its real 0x2. The rest was end-of-section padding.
 - `key$618` (dataGetFX) is trimmed from 0xC to 0xA, the size of an `FX_TAB`.
 - `lbl_803CC2E4` is renamed `dataLatestSDir`.
+
+## 2026-12-11: `Musyx/synthvoice.c` and `synthmacros.c` own their `.bss`
+
+`Musyx/synthvoice.c` gets `.bss start:0x8031BBC8 end:0x8031CB88` and is
+`Matching`. The `vidList` symbol (0xE00) was four arrays, at the same offsets
+as in the compiled object: `vidList` (0x800), `voicePrioSortVoices` (0x100),
+`voicePrioSortVoicesRoot` (0x100) and `voicePrioSortRootList` (0x400).
+
+The 0x20 bytes before it (`newsmp$391`) are mcmdStartSample's static
+`SAMPLE_INFO`, so `Musyx/synthmacros.c` gets `.bss 0x8031BBA8-0x8031BBC8`.
