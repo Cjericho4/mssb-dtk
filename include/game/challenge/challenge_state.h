@@ -81,18 +81,23 @@ typedef struct _SavedChallengeSlot {
 // Whole Challenge-mode state block: per-character star mission tracking, then lineup and scout flag state.
 typedef struct _ChallengeState {
     /*0x0000*/ ChallengeTrackingStruct characters[54];
-    /*0x0AF8*/ u8 _0AF8[0x16C0 - 0xAF8];
+    /*0x0AF8*/ u8 _0AF8[0x1606 - 0xAF8];
+    /*0x1606*/ s8 _1606;
+    /*0x1607*/ u8 _1607[0x16C0 - 0x1607];
     /*0x16C0*/ s16 _16C0; // menus write 0x30 / 0x32 / 0x12 here, mirrored into _16C2
     /*0x16C2*/ s16 _16C2; // tested against 0x2A in the same conditions as captainSelectedID[1] == CHAR_ID_BOWSER
     /*0x16C4*/ u8 _16C4[0x40B8 - 0x16C4];
     /*0x40B8*/ SavedChallengeSlot savedLineup[9];
-    /*0x40EE*/ u8 _40EE[0x43C0 - 0x40EE];
+    /*0x40EE*/ u8 _40EE[0x43BC - 0x40EE];
+    /*0x43BC*/ s16 _43BC; // the save check rejects values outside 0..1000
+    /*0x43BE*/ u8 _43BE[0x43C0 - 0x43BE];
     /*0x43C0*/ s16 scoutTargetTrackerIdx; // characters[] index of the character the current scout mission is about
     /*0x43C2*/ s8 _43C2[0x43D6 - 0x43C2]; // flags indexed by menu entry (== 1 shows the entry)
     /*0x43D6*/ u8 charIsSuperstar[54]; // indexed by CHAR_ID; challenge-mode counterpart of superstarUnlocked
     /*0x440C*/ u8 _440C[0x4415 - 0x440C];
     /*0x4415*/ u8 difficulty; // row of the scout flag max tables and the CPU star buff tables
-    /*0x4416*/ u8 _4416[0x441C - 0x4416];
+    /*0x4416*/ u8 _4416[0x441B - 0x4416];
+    /*0x441B*/ u8 _441B;
     /*0x441C*/ E(u8, CHALLENGE_CAPTAIN) captain; // column of the scout flag max tables
     /*0x441D*/ E(u8, CHAR_ID) captainCharID;
     /*0x441E*/ E(u8, CHALLENGE_CAPTAIN) opponentCaptain;

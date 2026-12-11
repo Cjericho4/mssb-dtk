@@ -35,8 +35,8 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Extra `mr` copies an inline helper's pointer result into the caller's variable → assign NULL to the parameter in the null branch
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
-A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk.
-seen: game/game/fielding/fielder, game/game/baserunning/runner, game/game/pitching/pitcher, debug/debug/rep_0610 and 21 more
+A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk. Under `-inline auto` the limit is a size count taken before optimisation, so a few nodes decide it. In File_0x800dfdd4 the Huffman decode stayed a bl once it ended `value = tree->left[node]; return value;` (no code change), and two accumulate helpers stayed a bl once their 16-step multiply-add loop was written out as 16 statements; a 16-step sum loop did the same but changed the helper's code. A one-line wrapper around a `static inline` body is also kept out of line, but its registers can differ.
+seen: main/Unknown/File_0x800dfdd4, game/game/fielding/fielder, game/game/baserunning/runner, game/game/pitching/pitcher, debug/debug/rep_0610 and 21 more
 
 ### Hand-copied helper body scores low at its call sites → call the real helper
 A hand copy drifts from the real body and can carry a real bug. Calls scored higher in most logged cases. Writing the expression out at each site scored lower than the call. A `static inline` wrapper around other helper calls was not inlined (spline2D), so call those helpers directly. Exceptions are in the call versus copy entry.
@@ -75,8 +75,8 @@ Defining fn_1_18E04 before its uses and calling it with `0.0f` reproduced the ta
 seen: debug/debug/rep_74A0, game/game/baserunning/runner, game/game/sound/m_sound, main/Unknown/DisplayObject and 1 more
 
 ### Inlined copy colours registers differently → write the pointer or index as the copy does
-A store through `g_Fielders[idx]` matched where a local pointer did not. Passing `&arr[idx]` straight in scored 100%, where a local gave 91 to 92%. A standalone loop keeps `entries[i]` in a register, but the inlined copy re-reads it. `static inline bB_getBarrel(int)` matched `barrels[i - 1]`, which folded the offset the wrong way.
-seen: game/game/fielding/fielder, debug/debug/rep_7920, game/game/minigame/barrel_batter, debug/debug/rep_7730 and 3 more
+A store through `g_Fielders[idx]` matched where a local pointer did not. Passing `&arr[idx]` straight in scored 100%, where a local gave 91 to 92%. A standalone loop keeps `entries[i]` in a register, but the inlined copy re-reads it. `static inline bB_getBarrel(int)` matched `barrels[i - 1]`, which folded the offset the wrong way. A `u32` loop whose body is another unit's `(s8 index)` function swapped counter and element pointer (93%) until the body moved into a `static inline` taking the `s8` (File_0x80063718).
+seen: game/game/fielding/fielder, debug/debug/rep_7920, game/game/minigame/barrel_batter, debug/debug/rep_7730 and 4 more
 
 ### Callee over the auto-inline size limit stays a bl → split it or copy the body
 Callees of 232, 312 and 316 bytes inlined, while a 624-byte callee kept its bl. A callee can start inlining after its own source shrinks, so retest after each rewrite. Splitting a body into `static inline` pieces let the outer function inline (fielder_ai, bobomb_derby). A large helper the target inlines matched as a `static inline` (footEffect). Mark a hand copy in the checkpoint.

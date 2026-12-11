@@ -600,7 +600,7 @@ declared before the flag so the flag lands at `0x803CC220`. `geoPalette.c` is `N
 `convertTextureHeader` (`0x800C0770-0x800C07BC`), which used to be the tail of
 `File_0x800bfe90.c`, is a C function (a header fixup loop with a 0x20 stride) that has nothing to do with
 the kernels; it became `Unknown/File_0x800c0770.c`. The merge sort `fn_800C07BC` after it
-(`0x800C07BC-0x800C0A8C`) is still an unowned gap.
+(`0x800C07BC-0x800C0A8C`) got its own unit, `Unknown/File_0x800c07bc.c` (2026-12-11).
 
 `SKNControl.c` is `NonMatching` (the two driver copies are stubs, now with the SDK's
 `(sBone**, sHdr*)` signature); `SKNLoadFile`, the three flush/zero helpers and `SKNInit` are 100% but
@@ -2015,8 +2015,9 @@ no gap function is such a leaf with a later caller next to it. Per range:
   after `File_0x8003ae64`'s `.sbss`, but that fits both "tail of
   `File_0x8003ae64`" and "a TU of its own". `fn_8004153C` writes the three
   `.sbss` words at `0x803CBC48`, whose slot is far earlier (after the sound
-  unit's), so they are globals of another TU. A draft of `fn_800415A8` waits in
-  `docs/match_grind/main_unassigned_0x80040FE0.md` for whichever unit takes it.
+  unit's), so they are globals of another TU. The functions now have C in
+  `src/Unknown/File_0x80040fe0.c` (checkpoint
+  `docs/match_grind/main_Unknown_File_0x80040fe0.md`).
 - `fn_80063718`, `fn_800637BC`, `fn_800637D4`, `fn_800637DC`, `fn_800638B4`,
   `fn_800638CC`: `.sdata lbl_803CB890`, read only by `fn_80063718`, sits after
   `File_0x8006295c`'s `.sdata` (`menuMusicStartVolume` and the byte after it,
@@ -2283,11 +2284,11 @@ every unit stays `Matching`:
 | `fn_8006C398` | `File_0x8006c100` | fills the record layout this unit's `fn_8006C2B4`/`fn_8006C13C` read |
 | `fn_8006C488` | `File_0x8006c3f0` | none (empty function) |
 
-Not placed: `fn_800C07BC` (`0x800C07BC-0x800C0A8C`, a stable merge sort)
-is at 93.03% drafted, so it stays in its `auto_*` unit. Placing it in
-`File_0x800c0770` also needs extab/extabindex lines and
-`-cpp_exceptions on` on that unit. Draft and dead ends:
-`docs/match_grind/rule4_gap_functions.md`.
+`fn_800C07BC` (`0x800C07BC-0x800C0A8C`, a stable merge sort) was placed
+in its own unit `Unknown/File_0x800c07bc.c` on 2026-12-11 (user decision:
+nothing ties it to `File_0x800c0770`), with its extab/extabindex lines and
+`-cpp_exceptions on`. Its checkpoint is
+`docs/match_grind/main_Unknown_File_0x800c07bc.md`.
 
 ## menus: `text_5597C.c` merged into `dictionary.c` (2026-12-10)
 
