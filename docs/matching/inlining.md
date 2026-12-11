@@ -75,8 +75,8 @@ Defining fn_1_18E04 before its uses and calling it with `0.0f` reproduced the ta
 seen: debug/debug/rep_74A0, game/game/baserunning/runner, game/game/sound/m_sound, main/Unknown/DisplayObject and 1 more
 
 ### Inlined copy colours registers differently → write the pointer or index as the copy does
-A store through `g_Fielders[idx]` matched where a local pointer did not. Passing `&arr[idx]` straight in scored 100%, where a local gave 91 to 92%. A standalone loop keeps `entries[i]` in a register, but the inlined copy re-reads it. `static inline bB_getBarrel(int)` matched `barrels[i - 1]`, which folded the offset the wrong way.
-seen: game/game/fielding/fielder, debug/debug/rep_7920, game/game/minigame/barrel_batter, debug/debug/rep_7730 and 3 more
+A store through `g_Fielders[idx]` matched where a local pointer did not. Passing `&arr[idx]` straight in scored 100%, where a local gave 91 to 92%. A standalone loop keeps `entries[i]` in a register, but the inlined copy re-reads it. `static inline bB_getBarrel(int)` matched `barrels[i - 1]`, which folded the offset the wrong way. A `u32` loop whose body is another unit's `(s8 index)` function swapped counter and element pointer (93%) until the body moved into a `static inline` taking the `s8` (File_0x80063718).
+seen: game/game/fielding/fielder, debug/debug/rep_7920, game/game/minigame/barrel_batter, debug/debug/rep_7730 and 4 more
 
 ### Callee over the auto-inline size limit stays a bl → split it or copy the body
 Callees of 232, 312 and 316 bytes inlined, while a 624-byte callee kept its bl. A callee can start inlining after its own source shrinks, so retest after each rewrite. Splitting a body into `static inline` pieces let the outer function inline (fielder_ai, bobomb_derby). A large helper the target inlines matched as a `static inline` (footEffect). Mark a hand copy in the checkpoint.
