@@ -2,8 +2,10 @@
 object: orig/GYQE01/sys/main.dol
 hash: 8a7f951cd701a9db6ed13a0bd59456d7a44b6fbb
 mw_comment_version: 8
-# Everything from g_TeamManagement to the end of .bss is common BSS (docs/common_bss.md).
-common_start: 0x803297E0
+# Everything from g_TeamManagement (0x803297E0) to the end of .bss is common BSS
+# (docs/common_bss.md). dtk is told it starts at the split tail, so the block
+# before it stays one non-common auto object (docs/splits.md, 2026-12-11).
+common_start: 0x803C6780
 
 symbols: config/GYQE01/symbols.txt
 splits: config/GYQE01/splits.txt

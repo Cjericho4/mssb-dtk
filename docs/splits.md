@@ -2509,3 +2509,24 @@ went with them:
   with "multiply-defined: 'salHooks'". It is not common: it sits below
   `common_start`.
 
+## 2026-12-11: `common_start` moved to the split tail; HVQM4 `.bss` claimed
+
+`config.yml` now sets `common_start: 0x803C6780`, the start of the per-TU
+common tail (`File_0x800a6304.c`). The block `0x803297E0-0x803C6780` is still
+common in the original (the inflation evidence above), but its owners are not
+known yet, and objdiff does not score common symbols anyway. Leaving it
+below `common_start` keeps it one non-common auto object, which links byte for
+byte as before, whatever split ends right below it.
+
+That unblocks the HVQM4 tables: `Unknown/File_0x800dfdd4.c` gets
+`.bss start:0x80328DA0 end:0x803297E0` (`lbl_80328DA0` 0x200, `lbl_80328FA0`
+0x840). With `common_start` at `0x803297E0` the same claim made the block
+common and inflated `g_TeamManagement` over all 48 symbols. The tail splits
+are unchanged and still common. The DOL matches.
+
+Splitting the block per TU is still open. Known groups, from the inflation
+arithmetic: `g_TeamManagement` and the 15 objects up to `superstarUnlocked`
+(true size 0xCFB8); `lbl_80367318`, `destAnimStructs`, `hugeAnimStruct`
+(`model.c`); `lbl_803C60BC` (`lbl_803c60bc_s`, 0x40) and `cameras`. The owners
+of these groups, and the grouping of the rest, need evidence first.
+
