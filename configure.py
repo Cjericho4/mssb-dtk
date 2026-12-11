@@ -747,7 +747,7 @@ config.libs = [
             Object(Matching, "C3/structures/List.c", mw_version="GC/1.2.5n"),
             Object(Matching, "C3/structures/dolphinString.c", mw_version="GC/1.2.5n"),
             Object(Matching, "C3/structures/Tree.c", mw_version="GC/1.2.5n"),
-            Object(NonMatching, "C3/actor/act.c"),
+            Object(Matching, "C3/actor/act.c"),
             Object(Matching, "C3/actor/actorAnim.c"),
             Object(Matching, "C3/anim/animBank.c"),
             Object(NonMatching, "C3/anim/animPipe.c"),

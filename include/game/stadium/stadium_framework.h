@@ -231,7 +231,7 @@ void fn_3_38E8(void (*func)(Mtx view, int flag, u32 pass));
 void fn_800B2BFC(StadiumModelNode* root, u16 a, u16 b);
 void fn_800B3F20(StadiumModelNode* root);
 void fn_800B313C(StadiumModelNode* root);
-int fn_800B3C04(int arg, StadiumModelNode* root, Mtx m);
+int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 void fn_800117CC(Mtx a, Mtx b, Mtx out);
 void fn_800116DC(StadiumModel* model, Mtx m, u16 idx);
 void fn_80024DB0(u8* state);

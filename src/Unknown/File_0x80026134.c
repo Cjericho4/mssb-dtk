@@ -11,7 +11,7 @@
 // 2026-11-21): aims one bone of an animation object at a point (head look-at).
 
 const Vec lbl_800E6768 = {0.0f, 0.0f, 1.0f};
-extern void fn_800B2DD0(Actor* actor, sBone* bone);
+extern void fn_800B2DD0(Actor* actor, void* bone);
 
 // Turns the bone selected by the animation object's bone slot (+0x174) toward `target`,
 // first by up to 72 degrees about its own axis and then by up to 54 degrees in the parent's frame.
