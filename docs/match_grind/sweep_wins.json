@@ -961,5 +961,32 @@
   "from": 99.681,
   "to": 99.723,
   "desc": "swap declarations `s8 *pn;` / `s8 playerNumber;`"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E11C8",
+  "from": 99.004,
+  "to": 99.476,
+  "desc": "L4: `s32 cols = plane->cols;` s32 -> int"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E11C8",
+  "from": 99.476,
+  "to": 99.948,
+  "desc": "L5: `s32 rows = plane->rows;` s32 -> int"
+ },
+ {
+  "rule": "type",
+  "bucket": "REG+imm",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E11C8",
+  "from": 99.948,
+  "to": 100.0,
+  "desc": "L6: `s32 copyW;` s32 -> int"
  }
 ]
