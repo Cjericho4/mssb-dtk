@@ -852,7 +852,7 @@ StarMissionDisplayRule starMissionDisplayRules[32][10] = {
     },
 };
 
-u16 starRankTextIDs[34] = {
+s16 starRankTextIDs[34] = {
     660, 665, 669, 674, 678, 683, 687, 691, 695, 699, 703, 708, 712, 715, 718, 721, 725, 728, 732, 736, 740, 743, 746, 749, 752, 756, 759, 763, 767, 771, 774, 777, 780, 0,
 };
 
@@ -1056,7 +1056,7 @@ f32 intermediateStatBuffForCompletedMissions(int charID) {
     return challengeIntermediateStarBuffs[t->variantClassification][count];
 }
 
-s16 challenge_getStarRank(int charID) {
+int challenge_getStarRank(int charID) {
     ChallengeTrackingStruct* tracker = &g_Challenge.characters[charID];
 
     return starRankByMissionCount[tracker->variantClassification][countStarMissions(charID)];

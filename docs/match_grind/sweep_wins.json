@@ -925,5 +925,41 @@
   "from": 92.575,
   "to": 92.591,
   "desc": "L96: invert if (SCRIPT_FIELD(s16, 0x72B0) == 0) / else"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800494cc",
+  "function": "gameSettingsControllerInputs",
+  "from": 98.723,
+  "to": 98.809,
+  "desc": "reverse all declarations"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG:gv",
+  "unit": "main/Unknown/File_0x800494cc",
+  "function": "gameSettingsControllerInputs",
+  "from": 99.362,
+  "to": 99.447,
+  "desc": "reverse all declarations"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:gv",
+  "unit": "main/Unknown/File_0x800494cc",
+  "function": "gameSettingsControllerInputs",
+  "from": 99.362,
+  "to": 99.447,
+  "desc": "order playerNumber,cursor,pn,i,limit,processedInput,newInput,isMine"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG:gv",
+  "unit": "main/Unknown/File_0x800494cc",
+  "function": "gameSettingsControllerInputs",
+  "from": 99.681,
+  "to": 99.723,
+  "desc": "swap declarations `s8 *pn;` / `s8 playerNumber;`"
  }
 ]

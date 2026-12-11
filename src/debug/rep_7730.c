@@ -400,14 +400,14 @@ void fn_1_26928(void) {
             *((u8 *)item + 0x20) = *((u8 *)item + 0x1f);
         }
         *((u8 *)item + 0x20) -= 1;
-    } else if (g_PadInput._02 & INPUT_BUTTON_A) {
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
         *((u8 *)item + 0x1e) = 0;
         currentDrawingItem->func = fn_1_267F4;
-    } else if (g_PadInput._02 & INPUT_BUTTON_B) {
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         fn_800AD038(*(void **)(lbl_80366158 + 0x8));
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
-    } else if (g_PadInput._02 & INPUT_BUTTON_START) {
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_START) {
         item->func = fn_1_25C68;
     }
 
@@ -492,11 +492,11 @@ void fn_1_25F98(void) {
                     *(u16 *)((u8 *)lbl_1_data_10344 + 2) = *((u8 *)item + 0x21);
                     addGraphicsElementToScene(*(DrawingSceneStruct **)((u8 *)item + 0x14), (UIRecordDescriptor *)lbl_1_data_10344);
                 } else {
-                    if (g_PadInput._02 & INPUT_BUTTON_A) {
+                    if (g_PadInput[0].trg & INPUT_BUTTON_A) {
                         GFX_OBJ(item)[0x68] = 1;
-                    } else if (g_PadInput._02 & INPUT_BUTTON_B) {
+                    } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
                         GFX_OBJ(item)[0x68] = 0;
-                    } else if (g_PadInput._02 & INPUT_BUTTON_X) {
+                    } else if (g_PadInput[0].trg & INPUT_BUTTON_X) {
                         *(u32 *)(GFX_OBJ(item) + 0x5c) = 0;
                     }
                 }
@@ -504,7 +504,7 @@ void fn_1_25F98(void) {
             break;
         case 1:
             if (row == *((u8 *)item + 0x22)) {
-                if (g_PadInput._02 & INPUT_BUTTON_A) {
+                if (g_PadInput[0].trg & INPUT_BUTTON_A) {
                     *((u8 *)item + 0x23) = !*((u8 *)item + 0x23);
                 }
                 if (*((u8 *)item + 0x23)) {
@@ -592,19 +592,19 @@ void fn_1_25F98(void) {
         }
     }
 
-    if (g_PadInput._02 & INPUT_BUTTON_DOWN) {
+    if (g_PadInput[0].trg & INPUT_BUTTON_DOWN) {
         *((u8 *)item + 0x22) += 1;
         if (*((u8 *)item + 0x22) == 6) {
             *((u8 *)item + 0x22) = 0;
         }
-    } else if (g_PadInput._02 & INPUT_BUTTON_UP) {
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_UP) {
         if (*((u8 *)item + 0x22) == 0) {
             *((u8 *)item + 0x22) = 6;
         }
         *((u8 *)item + 0x22) -= 1;
     }
 
-    if (g_PadInput._02 & INPUT_BUTTON_START) {
+    if (g_PadInput[0].trg & INPUT_BUTTON_START) {
         removeGraphicsElementFromScene(*(void **)((u8 *)item + 0x14));
         *(u16 *)(*(u8 **)((u8 *)item + 0x14) + 0x10) = 1;
         currentDrawingItem->func = fn_1_26928;
@@ -712,7 +712,7 @@ void fn_1_25C68(void) {
     *(f32 *)(lbl_1_bss_45868 + 0x1c) = invSigned * invSigned;
     *(f32 *)(lbl_1_bss_45868 + 0x24) = 1.0f / (2.0f * invSigned);
 
-    if (g_PadInput._00 & INPUT_TRIGGER_L) {
+    if (g_PadInput[0].hold & INPUT_TRIGGER_L) {
         *(u32 *)(lbl_1_bss_45868 + 0x20) = 1;
     }
 
@@ -749,7 +749,7 @@ static inline void updateChainParams(void) {
     *(f32 *)(lbl_1_bss_45868 + 0x1c) = invSigned * invSigned;
     *(f32 *)(lbl_1_bss_45868 + 0x24) = 1.0f / (2.0f * invSigned);
 
-    if (g_PadInput._00 & INPUT_TRIGGER_L) {
+    if (g_PadInput[0].hold & INPUT_TRIGGER_L) {
         *(u32 *)(lbl_1_bss_45868 + 0x20) = 1;
     }
 
@@ -813,7 +813,7 @@ void fn_1_25064(void) {
     s32 step1;
     s32 step2;
 
-    if (g_PadInput._00 & INPUT_TRIGGER_R) {
+    if (g_PadInput[0].hold & INPUT_TRIGGER_R) {
         step1 = 4;
         step2 = 1;
     } else {
@@ -956,9 +956,9 @@ void fn_1_25064(void) {
             if (*((u8 *)item + 0x2c) == 0xb) {
                 *((u8 *)item + 0x2c) = 0;
             }
-        } else if (g_PadInput._02 & INPUT_BUTTON_A) {
+        } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
             updateChainParams();
-        } else if (g_PadInput._02 & INPUT_BUTTON_B) {
+        } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
             u32 clearColor = 0x11775500;
 
             GXSetCopyClear(*(GXColor *)&clearColor, 0xFFFFFF);
@@ -1123,7 +1123,7 @@ void fn_1_24A8C(void) {
     *(f32 *)(lbl_1_bss_45868 + 0x1c) = invSigned * invSigned;
     *(f32 *)(lbl_1_bss_45868 + 0x24) = 1.0f / (2.0f * invSigned);
 
-    if (g_PadInput._00 & INPUT_TRIGGER_L) {
+    if (g_PadInput[0].hold & INPUT_TRIGGER_L) {
         *(u32 *)(lbl_1_bss_45868 + 0x20) = 1;
     }
 
@@ -1219,9 +1219,9 @@ void fn_1_246AC(void) {
         if (*((u8 *)item + 0x14) == 4) {
             *((u8 *)item + 0x14) = 0;
         }
-    } else if (g_PadInput._02 & INPUT_BUTTON_A) {
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
         item->func = lbl_1_data_104A8[*((u8 *)item + 0x14)];
-    } else if (g_PadInput._02 & INPUT_BUTTON_B) {
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         item->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
     }
@@ -1442,7 +1442,7 @@ void fn_1_23B54(void) {
         if (item->cursor == 8) {
             item->cursor = 0;
         }
-    } else if (g_PadInput._02 & INPUT_BUTTON_B) {
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         currentDrawingItem->func = fn_1_24778;
     } else if (flags & INPUT_BUTTON_A) {
         s32 idx;
@@ -1843,7 +1843,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
     u8 old21;
     u16 f;
 
-    if (g_PadInput._00 & INPUT_TRIGGER_R) {
+    if (g_PadInput[0].hold & INPUT_TRIGGER_R) {
         step = 100;
     } else if (*((u8 *)&g_PadInput + 0x15) >= 0x50) {
         step = 1;
@@ -2125,9 +2125,9 @@ void fn_1_21CE8(void) {
     ChainNode *chain;
     s32 i;
 
-    if (fn_1_22874(item) != 0 || (g_PadInput._02 & INPUT_BUTTON_A)) {
+    if (fn_1_22874(item) != 0 || (g_PadInput[0].trg & INPUT_BUTTON_A)) {
         fn_1_21180(item);
-    } else if (g_PadInput._02 & INPUT_BUTTON_B) {
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         currentDrawingItem->func = fn_1_21408;
     }
 
@@ -2137,16 +2137,16 @@ void fn_1_21CE8(void) {
         s8 substickY;
         s8 stickY;
 
-        if (g_PadInput._75 >= 0x50) {
+        if (g_PadInput[3].triggerR >= 0x50) {
             windMul = 0.0001f * *(f32 *)((u8 *)item + 0x1c);
         } else {
             windMul = 0.00001f * *(f32 *)((u8 *)item + 0x1c);
         }
 
         chain = lbl_1_bss_6FE0;
-        stickX = g_PadInput._70;
-        substickY = g_PadInput._73;
-        stickY = g_PadInput._71;
+        stickX = g_PadInput[3].stickX;
+        substickY = g_PadInput[3].substickY;
+        stickY = g_PadInput[3].stickY;
         chain[*((u8 *)item + 0x21) - 1].pos.x += (f32)stickX * windMul;
         chain[*((u8 *)item + 0x21) - 1].pos.y += (f32)substickY * windMul;
         chain[*((u8 *)item + 0x21) - 1].pos.z += (f32)stickY * windMul;
@@ -2157,9 +2157,9 @@ void fn_1_21CE8(void) {
         windVec[1] = 0.0f;
         windVec[2] = 0.0f;
     } else {
-        u8 stickX = g_PadInput._70;
-        u8 substickY = g_PadInput._73;
-        u8 stickY = g_PadInput._71;
+        u8 stickX = g_PadInput[3].stickX;
+        u8 substickY = g_PadInput[3].substickY;
+        u8 stickY = g_PadInput[3].stickY;
         f32 windDrag = *(f32 *)((u8 *)item + 0x1c);
 
         windVec[0] = windDrag * ((f32)(s8)stickX * lbl_1_bss_6FE0[*((u8 *)item + 0x21) - 1]._00);
@@ -2198,11 +2198,11 @@ void fn_1_21408(void) {
     ChainNode *chain;
     s32 i;
 
-    if (g_PadInput._02 & INPUT_BUTTON_START) {
+    if (g_PadInput[0].trg & INPUT_BUTTON_START) {
         item->func = fn_1_21CE8;
-    } else if (g_PadInput._02 & INPUT_BUTTON_A) {
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
         fn_1_21180(item);
-    } else if (g_PadInput._02 & INPUT_BUTTON_B) {
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         lbl_1_bss_6BE0 = NULL;
         item->func = fn_1_24778;
     }
@@ -2215,16 +2215,16 @@ void fn_1_21408(void) {
         s8 substickY;
         s8 stickY;
 
-        if (g_PadInput._75 >= 0x50) {
+        if (g_PadInput[3].triggerR >= 0x50) {
             windMul = 0.0001f * *(f32 *)((u8 *)item + 0x1c);
         } else {
             windMul = 0.00001f * *(f32 *)((u8 *)item + 0x1c);
         }
 
         chain = lbl_1_bss_6FE0;
-        stickX = g_PadInput._70;
-        substickY = g_PadInput._73;
-        stickY = g_PadInput._71;
+        stickX = g_PadInput[3].stickX;
+        substickY = g_PadInput[3].substickY;
+        stickY = g_PadInput[3].stickY;
         chain[*((u8 *)item + 0x21) - 1].pos.x += (f32)stickX * windMul;
         chain[*((u8 *)item + 0x21) - 1].pos.y += (f32)substickY * windMul;
         chain[*((u8 *)item + 0x21) - 1].pos.z += (f32)stickY * windMul;
@@ -2235,9 +2235,9 @@ void fn_1_21408(void) {
         windVec[1] = 0.0f;
         windVec[2] = 0.0f;
     } else {
-        u8 stickX = g_PadInput._70;
-        u8 substickY = g_PadInput._73;
-        u8 stickY = g_PadInput._71;
+        u8 stickX = g_PadInput[3].stickX;
+        u8 substickY = g_PadInput[3].substickY;
+        u8 stickY = g_PadInput[3].stickY;
         f32 windDrag = *(f32 *)((u8 *)item + 0x1c);
 
         windVec[0] = windDrag * ((f32)(s8)stickX * lbl_1_bss_6FE0[*((u8 *)item + 0x21) - 1]._00);
@@ -2339,7 +2339,7 @@ void fn_1_21180(DrawingSceneStruct *arg0) {
     *(f32 *)(lbl_1_bss_6FB8 + 0x1c) = speed2;
     *(f32 *)(lbl_1_bss_6FB8 + 0x24) = result;
 
-    if (g_PadInput._00 & INPUT_BUTTON_X) {
+    if (g_PadInput[0].hold & INPUT_BUTTON_X) {
         *(u32 *)(lbl_1_bss_6FB8 + 0x20) = 1;
     }
 
@@ -2691,7 +2691,7 @@ void fn_1_202A4(void) {
     fn_80048C1C();
     lbl_1_data_10508[*((u8 *)item + 0x20)](item);
 
-    if (g_PadInput._02 & INPUT_BUTTON_B) {
+    if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         u32 colorWord = 0x11775500;
 
         GXSetCopyClear(*(GXColor *)&colorWord, 0xffffff);
@@ -2766,7 +2766,7 @@ void fn_1_2004C(void) {
 // .text:0x0001FD78 size:0x2D4
 void fn_1_1FD78(void *arg0) {
     u8 *item = arg0;
-    u32 step = (g_PadInput._00 & INPUT_TRIGGER_R) ? 0x64 : 1;
+    u32 step = (g_PadInput[0].hold & INPUT_TRIGGER_R) ? 0x64 : 1;
     s32 i;
 
     for (i = 0; i < 6; i++) {
@@ -3162,16 +3162,16 @@ void fn_1_1F05C(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
     if (*(u32 *)((u8 *)item + 0x2c) & 1) {
-        s16 newState = fn_1_1E90C(item->state, g_PadInput._00, g_PadInput._02,
+        s16 newState = fn_1_1E90C(item->state, g_PadInput[0].hold, g_PadInput[0].trg,
                                    *(u16 *)((u8 *)&g_PadInput + 4));
 
         currentDrawingItem->state = newState;
     } else {
-        fn_1_26D28((lbl_1_bss_6D48), g_PadInput._00, g_PadInput._02,
+        fn_1_26D28((lbl_1_bss_6D48), g_PadInput[0].hold, g_PadInput[0].trg,
                     *(u16 *)((u8 *)&g_PadInput + 4), (u8 *)&g_PadInput + 0x10);
     }
 
-    if (g_PadInput._02 & INPUT_BUTTON_B) {
+    if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         item = currentDrawingItem;
 
         if (*(u32 *)((u8 *)item + 0x2c) & 1) {
@@ -3179,7 +3179,7 @@ void fn_1_1F05C(void) {
         } else {
             *(u32 *)((u8 *)item + 0x2c) ^= 1;
         }
-    } else if (g_PadInput._02 & INPUT_BUTTON_START) {
+    } else if (g_PadInput[0].trg & INPUT_BUTTON_START) {
         item = currentDrawingItem;
         *(u32 *)((u8 *)item + 0x2c) ^= 1;
     }
@@ -3722,7 +3722,7 @@ void fn_1_1D944(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     u16 mod;
 
-    if (g_PadInput._02 & INPUT_BUTTON_B) {
+    if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         fn_800AD038(*(void **)(lbl_80366158 + 0x8));
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();

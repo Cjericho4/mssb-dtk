@@ -206,7 +206,7 @@ void fn_2_1C860(void);
 #define PAD_PTR() ((u8 *)&g_PadInput + PAD_PORT * 32)
 #define PAD_RAW() (*(u16 *)PAD_PTR())
 #define PAD_NEW() (*(u16 *)(PAD_PTR() + 2))
-#define PAD_NEW2() (*(u16 *)((u8 *)&g_PadInput._02 + PAD_PORT * 32))
+#define PAD_NEW2() (*(u16 *)((u8 *)&g_PadInput[0].trg + PAD_PORT * 32))
 #define PAD_HELD() (*(u16 *)(PAD_PTR() + 4))
 #define PAD_STICK_Y() (*(s8 *)(PAD_PTR() + 0x13))
 #define ITEM_STATE (*(s8 *)((u8 *)item + 0x28))
@@ -4387,7 +4387,7 @@ void fn_2_2A77C(void *arg0, void *arg1) {
         TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
         obj->flags &= ~UI_FLAG_VISIBLE;
         *(s16 *)((u8 *)arg1 + 0x12) = 0;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), 0, ((s16 *)starRankTextIDs)[0], 0);
+        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), 0, starRankTextIDs[0], 0);
         *state = 0x26;
         break;
     }
@@ -4399,7 +4399,7 @@ void fn_2_2A77C(void *arg0, void *arg1) {
         u8 charID = lbl_800E869C[*(s16 *)&lbl_2_bss_1A824C[0x190000 + 0x7706]];
         int rankRow = fn_2_44F14(charID);
         int rankCol = fn_8006CDC0(charID);
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 0, starRankByMissionCount[rankRow][rankCol] + ((s16 *)starRankTextIDs)[*(s16 *)&lbl_2_bss_1A824C[0x190000 + 0x7706]]);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 0, starRankByMissionCount[rankRow][rankCol] + starRankTextIDs[*(s16 *)&lbl_2_bss_1A824C[0x190000 + 0x7706]]);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         *state = 3;

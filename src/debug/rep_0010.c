@@ -182,7 +182,7 @@ void fn_1_16A0(void) {
         if (++scene->selection >= REP_MENU_COUNT) {
             scene->selection = 0;
         }
-    } else if (g_PadInput._02 == INPUT_BUTTON_A) {
+    } else if (g_PadInput[0].trg == INPUT_BUTTON_A) {
         switch ((u8)scene->selection) {
         case 0:
             insertSceneTask(fn_1_66C4, 10);
@@ -230,9 +230,9 @@ void fn_1_16A0(void) {
         case 13:
             break;
         }
-    } else if (g_PadInput._02 == INPUT_BUTTON_START) {
+    } else if (g_PadInput[0].trg == INPUT_BUTTON_START) {
         scene->parent->state = 1;
-    } else if ((g_PadInput._00 & (INPUT_BUTTON_B | INPUT_BUTTON_Y)) == (INPUT_BUTTON_B | INPUT_BUTTON_Y)) {
+    } else if ((g_PadInput[0].hold & (INPUT_BUTTON_B | INPUT_BUTTON_Y)) == (INPUT_BUTTON_B | INPUT_BUTTON_Y)) {
         scene->func = fn_1_58C;
     }
 }
@@ -584,7 +584,7 @@ void fn_1_1E0(void) {
                 break;
             }
             fn_800ACFB0(scene->file);
-            if (g_PadInput._00 & INPUT_BUTTON_B) {
+            if (g_PadInput[0].hold & INPUT_BUTTON_B) {
                 currentDrawingItem->state++;
             } else {
                 scene->file = ARAMTransfer(&CharacterFiles[++scene->u.index], 0, 0, 0);

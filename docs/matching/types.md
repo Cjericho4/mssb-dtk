@@ -28,6 +28,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - Unsigned value converted to float or double → add (s32) or (int) for the signed xoris sequence, and drop a cast that adds an unsigned one
 - Two extsb on one byte, or a folded extsb where the target has two → cast at each use, or assign one local
 - Mode or flag parameter, narrow or wide → measure u32, s32, BOOL, or the numeric value the target tests
+- Same code, scheduling of address loads differs after an inlined `!= -1` test on a u32 → compare against 0xFFFFFFFF (the SDK sentinel)
 - Narrow index or id parameter (u8, s8, u16, s16) → keep it int-sized, u32, or enum-typed
 - Second use of an index, or a narrowing cast, changes CSE or the lookup → cast the second use, or drop the narrowing cast
 - Global or field reloaded before each compare, or a load kept after a store → declare it volatile, or drop const from the pointer parameter
@@ -45,7 +46,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - Named enumerator's value differs from the .s immediate → check the enumerator's numeric value
 
 ### Compare opcode differs from the target (cmpwi or cmpw, cmplwi or cmplw) → take the operand's signedness from the target's compare
-A bare `u8` compare gives `cmplwi`. An `int` gives `cmpw`, and a `u32` counter gives `cmplwi`. An unsigned literal `0x10U` gives `cmplwi` on a u8 flag. Read the opcode first. An int colour moved bB_connectingBarrels from 76.38% to 78.99%.
+A bare `u8` compare gives `cmplwi`. An `int` gives `cmpw`, and a `u32` counter gives `cmplwi`. An unsigned literal `0x10U` gives `cmplwi` on a u8 flag. Read the opcode first. An int colour moved bB_connectingBarrels from 76.38% to 78.99%. `lbz; cmpwi` against a constant (no `extsb`) is a `u8` field cast to `(int)`, e.g. `(int)g_Challenge.opponentCaptainCharID == CHAR_ID_BOWSERJR`.
 seen: debug/debug/rep_7BF0, debug/debug/rep_7730, game/game/ball/ball_physics, game/game/minigame/barrel_batter, and 15 more
 
 ### Store of li -1 where the target has li -1, not li 0xff → declare the field s8, or cast the destination if the global stays u8
@@ -82,8 +83,8 @@ A clrlwi at the assignment marks a u8 local. A mr there, with clrlwi at each use
 seen: game/game/baserunning/play_result_tracking, game/game/sound/m_sound, menus/menus/main_menu, menus/captain_select/captain_select, and 6 more
 
 ### Narrow local extended before every read, or once at the assignment → measure int and s16 for the local
-An int local takes one extension at the assignment. An s16 local takes one per use. Five s16 locals changed to int moved SelectBetterFielder from 79.61% to 98.71%, but two other functions regressed. An s16 angle local gave 100% where the target extends after each assignment.
-seen: game/game/fielding/fielder, game/game/stadium/sta_c2, game/game/stadium/sta_c5, game/game/stadium/stadium_yoshi_park, and 5 more
+An int local takes one extension at the assignment. An s16 local takes one per use. Five s16 locals changed to int moved SelectBetterFielder from 79.61% to 98.71%, but two other functions regressed. An s16 angle local gave 100% where the target extends after each assignment. The width also moves the schedule with no extension in sight: a switch-assigned class value used once as `x << 16` emitted its `slwi` too early as s32 and in the target's slot as s16 (97.51 to 100); s8 and u8 scored 98.76 and 98.64.
+seen: game/game/fielding/fielder, game/game/stadium/sta_c2, game/game/stadium/sta_c5, game/game/stadium/stadium_yoshi_park, main/Unknown/File_0x80056ae4, and 5 more
 
 ### Field read through lhz, lha, lhax or an (s16) cast → the load's opcode sets the field's signedness
 `lhz` means u16 and `lha` means s16. Retyping InputStruct._08 to u16 took atBat_Fielders from 98.95% to 100%. An `(s16)` cast gave `lhax` on starRankTextIDs. An s16 array subscript did not give `lhax` on dictionary.
@@ -204,3 +205,7 @@ seen: debug REL, game
 ### Named enumerator's value differs from the .s immediate → check the enumerator's numeric value
 A draft used BALL_COLLISION_TYPE_CHOMP_HAZARD (0xB) where the target compared 3, which is BALL_COLLISION_TYPE_STRUCTURE. A named constant does not check its own value, so compare it with the immediate.
 seen: game/game/ball/ball_physics
+
+### Same code, scheduling of address loads differs after an inlined `!= -1` test on a u32 → compare against 0xFFFFFFFF (the SDK sentinel)
+fn_2_E84 inlines stopMenuMusicSlot, which tests a u32 sequence ID. With `!= -1` every instruction matched but the lis/addi address chains were scheduled around the stmw differently (88.75%). Writing the musyx `SND_SEQ_ERROR_ID` (0xFFFFFFFF) gave 100%; the standalone helper scored the same both ways, and stores of -1 made no difference. The two literals have the same value but a different type (int vs unsigned), which moves the expression tree. Try the header's unsigned sentinel before reordering statements.
+seen: menus/menus/rep_01A0
