@@ -28,6 +28,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Global load or table access moves with a static inline helper boundary → move the boundary or pass the global straight in
 - Call sits in the wrong place relative to locals or loads → move the call up to where the target has it
 - Two loops in one function differ in counter use → share one counter, or keep two, whichever the target shows
+- Saved product (`t = x * s`) gets the highest float register, target's the lowest → save the value (`t = x`) and multiply inline
 - Compiler hoists or merges a load or store through a pointer or global → drop const, or use extern volatile
 - Callee-saved rotation stays wrong after every declaration order → split a sub-expression into a static inline helper
 - Pointer cursor in a loop adds mr copies or changes colouring → index the array by the loop counter
@@ -194,3 +195,7 @@ seen: main/Musyx/synth_vsamples
 ### Int-to-float temp slots of `x = a / k; y = s * x;` pairs swap (s before a) → a later compound `x op= ...` on the same float local
 MWCC folds `f = conv(a) / k;` forward into the next use, so `s` is converted (and its stack temp allocated) first. A later statement that reads and writes `f` (`f /= k`, `f *= v`, `f = f * v`) stops that for every earlier pair, which keep source order; pairs after it still fold. In byteWiseMultiply, bytes 0-2 as `f = c / 255.0f; r = s * f;` and byte 3 as `f = s; f *= c / 255.0f;` gave the target's slot order (89.38 to 95.81). Computing each byte into its own int and OR-ing them at the end fixed the OR registers (98.72).
 seen: main/Unknown/sub
+
+### Saved product (`t = x * s`) gets the highest float register, target's the lowest → save the value (`t = x`) and multiply inline
+Instruction order identical, but a named product temp living across several statements gets f7 where the target has f1: MWCC colours named locals last. In a rotation `m11s = m[1][1] * s; ... m[0][1] = m[0][1] * c - m11s;`, saving the element instead (`f32 m11 = m[1][1]; ... - m11 * s`) keeps the same schedule and gives the products expression-temp registers (99.33 to 100 for two functions). Operand order still matters: `s * m11` gave 99.87. Declaration order and which variable holds the product changed nothing.
+seen: main/Unknown/File_0x80063028

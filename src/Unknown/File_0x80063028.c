@@ -12,6 +12,11 @@
 #define BONE_MATRIX 0x10
 #define BONE_SCALE_ROT 0x20
 
+// flipAxes bits
+#define FLIP_X 0x01
+#define FLIP_Y 0x02
+#define FLIP_Z 0x04
+
 #define DEG_TO_RAD 0.017453292f
 
 typedef struct BoneXform {
@@ -31,8 +36,7 @@ typedef struct BoneXform {
     } u;
 } BoneXform;
 
-/* Composes `out` from the bone, optionally pre-rotating by PI about the axes in `flipAxes`
- * (bit 0 X, bit 1 Y, bit 2 Z). The translation lives in a matrix of its own. */
+/* Builds m from Euler angles in degrees, applied X, then Y, then Z. */
 static inline void eulerToMatrix(Mtx m, Vec* euler, Mtx out) {
     f32 angle;
     f32 s;
@@ -71,21 +75,23 @@ static inline void eulerToMatrix(Mtx m, Vec* euler, Mtx out) {
         s = (f32)sin(angle);
         c = (f32)cos(angle);
         {
-            f32 m11s = m[1][1] * s;
-            f32 m11c = m[1][1] * c;
+            f32 m11 = m[1][1];
+            f32 out12;
 
             m[1][0] = m[0][0] * s;
             m[0][0] = m[0][0] * c;
-            m[1][1] = m[0][1] * s + m11c;
-            m[0][1] = m[0][1] * c - m11s;
-            m11s = out[1][2] * s;
-            m11c = m[1][2] * c;
-            m[1][2] = m[0][2] * s + m11c;
-            m[0][2] = m[0][2] * c - m11s;
+            m[1][1] = m[0][1] * s + m11 * c;
+            m[0][1] = m[0][1] * c - m11 * s;
+            // Reads out[1][2], not m[1][2]; out is still the identity here, so this term is 0.
+            out12 = out[1][2];
+            m[1][2] = m[0][2] * s + m[1][2] * c;
+            m[0][2] = m[0][2] * c - out12 * s;
         }
     }
 }
 
+/* Composes `out` from the bone, optionally pre-rotating by PI about the axes in `flipAxes`
+ * (FLIP_X, FLIP_Y, FLIP_Z). The translation lives in a matrix of its own. */
 void fn_80063028(BoneXform* bone, Mtx out, u32 flipAxes) {
     Mtx transM;
     Mtx rotM;
@@ -102,14 +108,14 @@ void fn_80063028(BoneXform* bone, Mtx out, u32 flipAxes) {
     }
     PSMTXScale(mirror, 1.0f, -1.0f, 1.0f);
     PSMTXIdentity(flip);
-    if (flipAxes & 1) {
-        PSMTXRotRad(flip, 'X', 3.1415927f);
+    if (flipAxes & FLIP_X) {
+        PSMTXRotRad(flip, 'X', PI);
     }
-    if (flipAxes & 2) {
-        PSMTXRotRad(flip, 'Y', 3.1415927f);
+    if (flipAxes & FLIP_Y) {
+        PSMTXRotRad(flip, 'Y', PI);
     }
-    if (flipAxes & 4) {
-        PSMTXRotRad(flip, 'Z', 3.1415927f);
+    if (flipAxes & FLIP_Z) {
+        PSMTXRotRad(flip, 'Z', PI);
     }
     PSMTXIdentity(out);
     PSMTXIdentity(transM);
@@ -166,14 +172,14 @@ void fn_800633AC(BoneXform* bone, Mtx out, u32 flipAxes) {
     }
     PSMTXScale(mirror, 1.0f, -1.0f, 1.0f);
     PSMTXIdentity(flip);
-    if (flipAxes & 1) {
-        PSMTXRotRad(flip, 'X', 3.1415927f);
+    if (flipAxes & FLIP_X) {
+        PSMTXRotRad(flip, 'X', PI);
     }
-    if (flipAxes & 2) {
-        PSMTXRotRad(flip, 'Y', 3.1415927f);
+    if (flipAxes & FLIP_Y) {
+        PSMTXRotRad(flip, 'Y', PI);
     }
-    if (flipAxes & 4) {
-        PSMTXRotRad(flip, 'Z', 3.1415927f);
+    if (flipAxes & FLIP_Z) {
+        PSMTXRotRad(flip, 'Z', PI);
     }
     PSMTXIdentity(out);
     PSMTXIdentity(rotM);
