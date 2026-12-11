@@ -304,7 +304,7 @@ bool32 dataInsertSDir(SDIR_DATA *sdir, void *smp_data)
 bool32 dataRemoveSDir(struct SDIR_DATA *sdir)
 {
   long j;
-  long index; // r31
+  long index;
   SDIR_DATA *data;
 
   for (index = 0; index < dataSmpSDirNum && dataSmpSDirs[index].data != sdir; ++index)
@@ -341,9 +341,9 @@ bool32 dataRemoveSDir(struct SDIR_DATA *sdir)
 bool32 dataAddSampleReference(u16 sid, void *aramWrite)
 {
   u32 i;
-  SAMPLE_HEADER *header; // r1+0x8
+  SAMPLE_HEADER *header;
   SDIR_DATA *data;
-  SDIR_DATA *sdir; // r31
+  SDIR_DATA *sdir;
   SDIR_TAB *tab;
 
   sdir = NULL;
@@ -378,8 +378,8 @@ bool32 dataAddSampleReference(u16 sid, void *aramWrite)
 
 bool32 dataRemoveSampleReference(u16 sid, void *aramWrite)
 {
-  u32 i;           // r30
-  SDIR_DATA *sdir; // r31
+  u32 i;
+  SDIR_DATA *sdir;
 
   for (i = 0; i < dataSmpSDirNum; ++i)
   {
@@ -403,7 +403,7 @@ bool32 dataRemoveSampleReference(u16 sid, void *aramWrite)
 
 bool32 dataInsertFX(u16 gid, struct FX_TAB *fx, u16 fxNum)
 {
-  long i; // r31
+  long i;
 
   for (i = 0; i < dataFXGroupNum && gid != dataFXGroups[i].gid; ++i)
   {
@@ -438,8 +438,8 @@ bool32 dataInsertFX(u16 gid, struct FX_TAB *fx, u16 fxNum)
 
 bool32 dataRemoveFX(u16 gid)
 {
-  long i; // r31
-  long j; // r30
+  long i;
+  long j;
 
   for (i = 0; i < dataFXGroupNum && gid != dataFXGroups[i].gid; ++i)
   {
@@ -466,10 +466,10 @@ bool32 dataRemoveFX(u16 gid)
 
 bool32 dataInsertMacro(u16 mid, void *macroaddr)
 {
-  long main; // r28
-  long pos;  // r29
-  long base; // r27
-  long i;    // r31
+  long main;
+  long pos;
+  long base;
+  long i;
 
   hwDisableIrq();
 

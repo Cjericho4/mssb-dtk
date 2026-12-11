@@ -214,8 +214,8 @@ static inline void voiceInitPrioSort() {
 }
 
 static inline void voiceRemovePriority(SYNTH_VOICE* svoice) {
-  SYNTH_VOICELIST* vps = &voicePrioSortVoices[svoice->id & 0xFF]; // r31
-  SYNTH_ROOTLIST* rps;                                            // r30
+  SYNTH_VOICELIST* vps = &voicePrioSortVoices[svoice->id & 0xFF];
+  SYNTH_ROOTLIST* rps;
   if (vps->user != 1) {
     return;
   }
@@ -247,10 +247,10 @@ static inline void voiceRemovePriority(SYNTH_VOICE* svoice) {
 }
 
 void voiceSetPriority(SYNTH_VOICE* svoice, u8 prio) {
-  u16 li;               // r25
-  SYNTH_VOICELIST* vps; // r27
-  u16 i;                // r29
-  u32 v;                // r26
+  u16 li;
+  SYNTH_VOICELIST* vps;
+  u16 i;
+  u32 v;
   v = (u8)svoice->id;
   vps = &voicePrioSortVoices[v];
   if (vps->user == 1) {
@@ -306,58 +306,59 @@ s32 voiceAllocateFind(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag) {
   u32 overflow;
 
   if (synthIdleWaitActive == FALSE) {
-    if (fxFlag != 0) {
-      overflow = voiceFxRunning >= synthInfo.maxSFX && synthInfo.voiceNum > synthInfo.maxSFX;
-      if (synthInfo.maxSFX <= maxVoices) {
-        goto noLimit;
+    do {
+      if (fxFlag != 0) {
+        overflow = voiceFxRunning >= synthInfo.maxSFX && synthInfo.voiceNum > synthInfo.maxSFX;
+        if (synthInfo.maxSFX <= maxVoices) {
+          break;
+        }
+      } else {
+        overflow = voiceMusicRunning >= synthInfo.maxMusic && synthInfo.voiceNum > synthInfo.maxMusic;
+        if (synthInfo.maxMusic <= maxVoices) {
+          break;
+        }
       }
-    } else {
-      overflow = voiceMusicRunning >= synthInfo.maxMusic && synthInfo.voiceNum > synthInfo.maxMusic;
-      if (synthInfo.maxMusic <= maxVoices) {
-        goto noLimit;
-      }
-    }
 
-    count = 0;
-    best = -1;
-    root = voicePrioSortRootListRoot;
-    while (root != 0xFFFF && priority >= root && best == -1) {
-      for (v = voicePrioSortVoicesRoot[root]; v != 0xFF; v = voicePrioSortVoices[v].next) {
-        if (allocId == synthVoice[v].allocId) {
-          count++;
-          if (synthVoice[v].block == 0 && (!overflow || fxFlag == synthVoice[v].fxFlag) &&
-              (synthVoice[v].cFlags & 2) == 0) {
-            if (best != -1) {
-              if (synthVoice[v].age < synthVoice[best].age) {
+      count = 0;
+      best = -1;
+      root = voicePrioSortRootListRoot;
+      while (root != 0xFFFF && priority >= root && best == -1) {
+        for (v = voicePrioSortVoicesRoot[root]; v != 0xFF; v = voicePrioSortVoices[v].next) {
+          if (allocId == synthVoice[v].allocId) {
+            count++;
+            if (synthVoice[v].block == 0 && (!overflow || fxFlag == synthVoice[v].fxFlag) &&
+                (synthVoice[v].cFlags & 2) == 0) {
+              if (best != -1) {
+                if (synthVoice[v].age < synthVoice[best].age) {
+                  best = v;
+                }
+              } else {
                 best = v;
               }
-            } else {
-              best = v;
             }
           }
         }
+        root = voicePrioSortRootList[root].next;
       }
-      root = voicePrioSortRootList[root].next;
-    }
 
-    if (count >= maxVoices) {
-      return best;
-    }
+      if (count >= maxVoices) {
+        return best;
+      }
 
-    while (root != 0xFFFF && count < maxVoices) {
-      for (v = voicePrioSortVoicesRoot[root]; v != 0xFF; v = voicePrioSortVoices[v].next) {
-        if (allocId == synthVoice[v].allocId) {
-          count++;
+      while (root != 0xFFFF && count < maxVoices) {
+        for (v = voicePrioSortVoicesRoot[root]; v != 0xFF; v = voicePrioSortVoices[v].next) {
+          if (allocId == synthVoice[v].allocId) {
+            count++;
+          }
         }
+        root = voicePrioSortRootList[root].next;
       }
-      root = voicePrioSortRootList[root].next;
-    }
 
-    if (count >= maxVoices) {
-      return best;
-    }
+      if (count >= maxVoices) {
+        return best;
+      }
+    } while (0);
 
-  noLimit:
     if (voiceListRoot != 0xFF && !overflow) {
       return voiceListRoot;
     }
@@ -446,8 +447,8 @@ int voiceAllocatePeek(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag, u32* cu
 }
 
 void voiceFree(SYNTH_VOICE* svoice) {
-  u32 i;                // r29
-  SYNTH_VOICELIST* sfv; // r30
+  u32 i;
+  SYNTH_VOICELIST* sfv;
   MUSY_ASSERT(svoice->id != SND_ID_ERROR);
   macMakeInactive(svoice, MAC_STATE_STOPPED);
   voiceRemovePriority(svoice);

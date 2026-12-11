@@ -34,7 +34,6 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Predicate or lookup moved into a helper drops the score → keep each test in its branch
 - Extra `mr` copies an inline helper's pointer result into the caller's variable → assign NULL to the parameter in the null branch
 - Inlined helper re-reads fields its caller already loaded → drop const from the pointer parameter
-- Shared guard after an if/else is tested inside each branch in the target → test and goto in each branch
 - Recursive function inlined into itself one level fewer than the target → walk the parameter, not a copy
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
@@ -168,8 +167,4 @@ seen: main/C3/actor/act
 
 ### Inlined helper re-reads fields its caller already loaded → drop const from the pointer parameter
 With `const SYNTH_VOICE*` the inlined helper reloaded `svoice->id` and `svoice->prio` right after the caller had read them. A plain pointer let MWCC reuse the registers (voiceSetPriority, 97.72 to 100, three instructions shorter). The `inline` keyword made no difference.
-seen: main/Musyx/synthvoice
-
-### Shared guard after an if/else is tested inside each branch in the target → test and goto in each branch
-voiceAllocateFind picks a limit by branch and then skips a block when the limit is low. The target has the compare and skip at the end of both branches. `if (limit <= max) goto skip;` in each branch gave the target's exact instructions; a limit local, a flag local or a ternary tested once after the branches did not.
 seen: main/Musyx/synthvoice

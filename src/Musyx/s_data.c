@@ -60,7 +60,7 @@ static MEM_DATA* GetLayerAddr(u16 id, POOL_DATA* pool) {
 }
 
 static void InsertData(u16 id, void* data, u8 dataType, u32 remove) {
-  MEM_DATA* m; // r30
+  MEM_DATA* m;
 
   switch (dataType) {
   case 0:
@@ -121,7 +121,7 @@ static void InsertData(u16 id, void* data, u8 dataType, u32 remove) {
 }
 
 static void ScanIDList(u16* ref, void* data, u8 dataType, u32 remove) {
-  u16 id; // r30
+  u16 id;
 
   while (*ref != 0xFFFF) {
     if ((*ref & 0x8000)) {
@@ -208,9 +208,9 @@ void sndSetSampleDataUploadCallback(void* (*callback)(unsigned long, unsigned lo
 }
 
 u32 sndPushGroup(void* prj_data, u16 gid, void* samples, void* sdir, void* pool) {
-  GROUP_DATA* g; // r31
+  GROUP_DATA* g;
 
-  if (sndActive && lbl_803CC32C->sp < 128) {
+  if (sndActive && lbl_803CC32C->sp < (s32)ARRAY_SIZE(lbl_803CC32C->gs)) {
     g = prj_data;
 
     while (g->nextOff != 0xFFFFFFFF) {
@@ -228,7 +228,7 @@ u32 sndPushGroup(void* prj_data, u16 gid, void* samples, void* sdir, void* pool)
         }
         hwSyncSampleMem();
         ++lbl_803CC32C->sp;
-        return 1;
+        return TRUE;
       }
 
       g = (GROUP_DATA*)((u8*)prj_data + g->nextOff);
@@ -236,7 +236,7 @@ u32 sndPushGroup(void* prj_data, u16 gid, void* samples, void* sdir, void* pool)
   }
 
   MUSY_DEBUG("Group ID=%d could not be pushed.\n", gid);
-  return 0;
+  return FALSE;
 }
 
 /*
@@ -280,7 +280,7 @@ unsigned long sndPopGroup() {
   if (g->type == 1) {
     RemoveFXTab(g->id);
   }
-  return 1;
+  return TRUE;
 }
 
 /*
