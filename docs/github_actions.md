@@ -2,7 +2,8 @@
 
 ## This repository
 
-`.github/workflows/build.yml` builds `GYQE01` on every push and pull request.
+`.github/workflows/build.yml` builds `GYQE01` on every push and on pull
+requests from branches in this repository.
 
 - **Build container:** `ghcr.io/littlecoaks/littlecoaks-mssb-dtk-build:main`, built by a
   private `LittleCoaks/littlecoaks-mssb-dtk-build` repository made from
@@ -22,16 +23,11 @@
   `config.yml`) become one-byte placeholders, and assembly sources are
   skipped. It checks that the code compiles, not that it matches. Run it
   locally in a clean checkout: `python tools/compile_check.py`.
-- **Full builds of fork pull requests:** GitHub gives fork PR runs no secrets
-  and a job token that cannot pull private packages, so `build.yml` skips
-  them. `fork-pr.yml` builds them on `pull_request_target` instead, for the
-  progress report. Each run waits in the `fork-pr` environment until a
-  maintainer approves it under "Review deployments" on the run; leaving it
-  unapproved is fine. Approved code runs next to the game files, so read the
-  diff first, above all `configure.py` and `tools/`. Every new push needs a
-  new approval. These runs use no build cache and publish no badges. The
-  `fork-pr` environment must have required reviewers: if it is missing,
-  GitHub creates it with no protection.
+- **Fork pull requests get no full build:** GitHub gives fork PR runs no secrets
+  and a job token that cannot pull private packages, so `build.yml` skips them
+  and only the compile check runs. The full build runs on `main` after the
+  merge. To get one before merging, contributors with write access can push
+  their branch to this repository instead of a fork.
 - **Progress badges and chart:** on pushes to `main`, `tools/progress_badges.py`
   turns `report.json` into shields.io endpoint files, and
   `tools/progress_history.py` adds the report to `history.json` and redraws
