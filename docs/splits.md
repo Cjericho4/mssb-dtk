@@ -2563,3 +2563,10 @@ The 0x20 bytes before it (`newsmp$391`) are mcmdStartSample's static
   only single-word static, and streamInit clears it.
 - `lbl_803CD150` (the 4096.0f in streamHandle) is trimmed from 0x8 to 0x4. The
   rest was end-of-section padding.
+
+## 2026-12-11: `lbl_803C6780` is a global
+
+`.bss 0x803C6780` was the local symbol `data`. `movie.c` reads it as well, so
+it is now the global `lbl_803C6780`, defined in `Unknown/File_0x800a6304.c` and
+declared in its header. The unit builds with `-common on`, since its range is
+in the common `.bss` region, and is `Matching`. The splits are unchanged.

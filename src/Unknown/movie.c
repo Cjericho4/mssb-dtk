@@ -1,4 +1,5 @@
 #include "Unknown/movie.h"
+#include "Unknown/File_0x800a6304.h"
 static void movieMixInto(MovieDecoder* self, u8* dst, u32 len);
 
 #define MOVIE_CNT(idx) (**(u32**)((u8*)&lbl_803CBAF8 + (idx) * 4))
@@ -1550,7 +1551,7 @@ void fn_800B05E4(s32 sel, u32 size) {
     lbl_803CC1A8 = 0;
     memset((void*)&lbl_803C79D4, 0, 0x2C);
     if (sel == -1) {
-        u32 cap = *(u32*)data_803C6780;
+        u32 cap = lbl_803C6780.tempValue;
 
         lbl_803C79D4.unk10 = (lbl_803CC1AC < cap) ? lbl_803CC1AC : cap;
     } else {
