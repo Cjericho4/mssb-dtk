@@ -32,6 +32,7 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Bitwise compare results expected as values → use `|` instead of `||`
 - Ghidra case labels or table rows in the wrong order → take the order from the dispatch
 - Counter test reads the register loaded before the subi (`lha rA; subi rB,rA,1; extsh. r0,rA`) → post-decrement `x-- != 0`
+- Else path re-tests reused flags and the outer condition → `else if (x != K && outer != K)`
 
 ### Switch case bodies out of order → write case bodies in the target's jump-table order
 MWCC emits switch case bodies in source-text order, not case-value order. The jump table still dispatches by value, so the labels can be reordered. Read the physical order from the table: each `.4byte fn+0xNN` reloc in the unit's data gives one case body's offset. Reordering moved one switch from 58.38% to 94.50% and another from 47% to 91%, with no logic change.
@@ -175,3 +176,7 @@ seen: game/game/minigame/wall_ball, game/batting/batter_ai
 ### Counter test reads the register loaded before the subi (`lha rA; subi rB,rA,1; extsh. r0,rA`) → post-decrement `x-- != 0`
 The record-form extend tests the old value, so the source is `if (t-- != 0)` (or `== 0`), not `--t`. A `--t` draft scored 99.25 with only the registers off, and it also ran one frame early; the post-decrement gave 100. Check the tested register before calling it a register swap.
 seen: menus/menus/rep_0840
+
+### Else path re-tests reused flags and the outer condition → `else if (x != K && outer != K)`
+Inside `if (a != K) { ... }`, the target's `x == K` test branches with `bne L`, and L starts with `beq end` on the same cr0, then re-tests `a` before the else body. The source is `if (x == K) A; else if (x != K && a != K) B;`, a redundant but harmless re-test. A plain else scored 98.33, the re-test 99.48. A `cmpwi` on the `lbz` byte needed `(int)` on both compares of x (99.71); casting only one broke the flag reuse (99.09 to 99.32).
+seen: main/Unknown/File_0x80049878
