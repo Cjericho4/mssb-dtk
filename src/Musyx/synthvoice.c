@@ -95,6 +95,9 @@ void vidRemoveVoiceReferences(SYNTH_VOICE* svoice) {
     vidRemove(&svoice->vidList);
   } else if (svoice->child != 0xFFFFFFFF) {
     svoice->vidList->root = svoice->child;
+    if (svoice->vidList != svoice->vidMasterList) {
+      svoice->vidMasterList->root = svoice->child;
+    }
     synthVoice[svoice->child & 0xFF].parent = 0xFFFFFFFF;
     synthVoice[svoice->child & 0xFF].vidMasterList = svoice->vidMasterList;
     if (svoice->vidList != svoice->vidMasterList) {
@@ -117,24 +120,25 @@ unsigned long vidMakeRoot(struct SYNTH_VOICE* svoice) {
 }
 
 u32 vidMakeNew(SYNTH_VOICE* svoice, u32 isMaster) {
-  u32 vid;       // r29
-  VID_LIST* nvl; // r30
-  VID_LIST* lvl; // r28
-  VID_LIST* vl;  // r31
+  VID_LIST* vl;
+  u32 vid;
+  VID_LIST* nvl;
+  VID_LIST* lvl;
 
   vid = get_newvid();
+retry:
   lvl = NULL;
   nvl = vidRoot;
-
   while (nvl != NULL) {
     if (nvl->vid > vid) {
       break;
     }
-
     if (nvl->vid == vid) {
       vid = get_newvid();
+      if (vid < nvl->vid) {
+        goto retry;
+      }
     }
-
     lvl = nvl;
     nvl = nvl->next;
   }
@@ -384,43 +388,36 @@ s32 voiceAllocateFind(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag) {
 
 #pragma dont_inline on
 u32 voiceAllocate(u8 priority, u8 maxVoices, u16 allocId, u8 fxFlag) {
-  s32 voice;
+  s32 voice = voiceAllocateFind(priority, maxVoices, allocId, fxFlag);
   SYNTH_VOICELIST* vl;
-
-  voice = voiceAllocateFind(priority, maxVoices, allocId, fxFlag);
+  s32 neighbor;
   if (voice != -1) {
     vl = &voiceList[voice];
     if (vl->user == 1) {
-      if (vl->prev != 0xFF) {
-        voiceList[vl->prev].next = vl->next;
+      if ((neighbor = vl->prev) != 0xFF) {
+        voiceList[neighbor].next = vl->next;
       } else {
         voiceListRoot = vl->next;
       }
-
-      if (vl->next != 0xFF) {
-        voiceList[vl->next].prev = vl->prev;
+      if ((neighbor = vl->next) != 0xFF) {
+        voiceList[neighbor].prev = vl->prev;
       }
-
       if (voice == voiceListInsert) {
         voiceListInsert = vl->prev;
       }
-
       vl->user = 0;
+    } else if (synthVoice[voice].fxFlag) {
+      --voiceFxRunning;
     } else {
-      if (synthVoice[voice].fxFlag != 0) {
-        --voiceFxRunning;
-      } else {
-        --voiceMusicRunning;
-      }
+      --voiceMusicRunning;
     }
 
-    if (fxFlag != 0) {
+    if (fxFlag) {
       ++voiceFxRunning;
     } else {
       ++voiceMusicRunning;
     }
   }
-
   return voice;
 }
 #pragma dont_inline reset

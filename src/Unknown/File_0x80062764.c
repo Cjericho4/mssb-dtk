@@ -50,21 +50,21 @@ BOOL fn_80062794(SND_VOICEID voice) {
 }
 
 int pushDictionaryAudioGroup(void) {
-    fn_80021518(0, audioFileDescriptors.files[5]);
+    fn_80021518(0, audioFileDescriptors.files[4]);
     return 0;
 }
 
 int fn_800627F8(void) {
-    fn_80021518(0x31, audioFileDescriptors.files[0x27]);
+    fn_80021518(0x31, audioFileDescriptors.files[0x26]);
     return 0;
 }
 
 void fn_8006282C(void) {
-    fn_80021518(0x20, audioFileDescriptors.files[0x26]);
+    fn_80021518(0x20, audioFileDescriptors.files[0x25]);
 }
 
 int fn_8006285C(void) {
-    fn_80021518(0x20, audioFileDescriptors.files[0x26]);
+    fn_80021518(0x20, audioFileDescriptors.files[0x25]);
     return 0;
 }
 

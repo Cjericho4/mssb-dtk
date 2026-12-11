@@ -57,8 +57,14 @@ u8 practice_subMenu_length[28] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x04, 0x05, 0x06, 0x07, 0x00, 0x00, 0x00,
 };
 
-u8 practiceCompletionMenu_actions[12] = {
-    0x04, 0x00, 0x01, 0x02, 0x03, 0x03, 0x01, 0x02, 0x03, 0x00, 0x00, 0x00,
+typedef struct PracticeCompletionMenu {
+    /* 0x0 */ u8 count;
+    /* 0x1 */ u8 actions[4];
+} PracticeCompletionMenu; // size: 0x5
+
+PracticeCompletionMenu practiceCompletionMenu_actions[2] = {
+    { 4, { 0, 1, 2, 3 } },
+    { 3, { 1, 2, 3, 0 } },
 };
 
 u8 guidedPracticeThresholds[4][4] = {
@@ -690,15 +696,15 @@ void practiceLogicRelatedPause(void) {
 #pragma dont_inline on
 void practiceMenuLogic(void) {
     InputStruct* input = &g_Controls[g_Practice.homeAway];
-    BOOL altMenu = FALSE;
+    s32 menu = 0;
 
     if (g_Practice.practiceLevel == 3) {
-        altMenu = TRUE;
+        menu = 1;
     }
 
     if (input->newButtonInput & INPUT_BUTTON_A) {
         if (g_Practice.currentMessageDoneTyping != 0) {
-            switch (practiceCompletionMenu_actions[altMenu * 5 + pauseControl.cursor + 1]) {
+            switch (practiceCompletionMenu_actions[menu].actions[pauseControl.cursor]) {
             case 0:
                 pauseControl.state = 0xA;
                 break;
@@ -717,14 +723,14 @@ void practiceMenuLogic(void) {
         }
     } else if (input->_08 & INPUT_BUTTON_DOWN) {
         pauseControl.cursor++;
-        if (pauseControl.cursor >= practiceCompletionMenu_actions[altMenu * 5]) {
+        if (pauseControl.cursor >= practiceCompletionMenu_actions[menu].count) {
             pauseControl.cursor = 0;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     } else if (input->_08 & INPUT_BUTTON_UP) {
         pauseControl.cursor--;
         if (pauseControl.cursor < 0) {
-            pauseControl.cursor = practiceCompletionMenu_actions[altMenu * 5] - 1;
+            pauseControl.cursor = practiceCompletionMenu_actions[menu].count - 1;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     }
@@ -1128,26 +1134,18 @@ void practiceRelatedInit(void) {
 }
 
 void practiceResetInputs(void) {
-    InputStruct* input = g_Practice.inputs;
-
-    input[0].controlStickAngle = -1;
-    input[0].controlStickMagnitude = 0;
-    input[0].buttonInput = 0;
-    input[0].newButtonInput = 0;
-    input[0]._08 = 0;
-    input[0].right_left = 0;
-    input[0].up_down = 0;
-    input[0].rightTriggerDistance = 0;
-    input[0].leftTriggerDistance = 0;
-    input[1].controlStickAngle = -1;
-    input[1].controlStickMagnitude = 0;
-    input[1].buttonInput = 0;
-    input[1].newButtonInput = 0;
-    input[1]._08 = 0;
-    input[1].right_left = 0;
-    input[1].up_down = 0;
-    input[1].rightTriggerDistance = 0;
-    input[1].leftTriggerDistance = 0;
+    s32 i;
+    for (i = 0; i < 2; i++) {
+        g_Practice.inputs[i].controlStickAngle = -1;
+        g_Practice.inputs[i].controlStickMagnitude = 0;
+        g_Practice.inputs[i].buttonInput = 0;
+        g_Practice.inputs[i].newButtonInput = 0;
+        g_Practice.inputs[i]._08 = 0;
+        g_Practice.inputs[i].right_left = 0;
+        g_Practice.inputs[i].up_down = 0;
+        g_Practice.inputs[i].rightTriggerDistance = 0;
+        g_Practice.inputs[i].leftTriggerDistance = 0;
+    }
 }
 
 void practice_giveAndDemonstrateInstructions(void) {

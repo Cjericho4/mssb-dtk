@@ -328,19 +328,10 @@ void hwSetPolyPhaseFilter(unsigned long v, unsigned char salCoefSel)
 
 void hwLowPassFrqToCoef(u32 frq, unsigned short* _a0, unsigned short* _b1)
 {
-  f32 c = 2.f - sndCos(6.2831855f * (f32)frq / 32000.f);
-  f32 t;
-  if (c > 1.f)
-  {
-    t = sndSqrt(c * c - 1.f) - c;
-  }
-  else
-  {
-    t = -1.f;
-  }
+  f32 c = 2.f - sndCos(6.283185307179586f * frq / 32000.f);
+  f32 t = c > 1.f ? sndSqrt(c * c - 1.f) - c : -1.f;
 
-  t = t > 1.f ? 1.f : (t < -1.f ? -1.f : t);
-
+  t = CLAMP(t, -1.f, 1.f);
   *_a0 = (s32)(32768.f * (1.f + t));
   *_b1 = (s32)(32768.f * -t);
 }

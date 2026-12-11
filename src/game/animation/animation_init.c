@@ -7,7 +7,6 @@
 #include "Dolphin/stl.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/File_0x8001b918.h"
 #include "HugeAnimStruct.h"
 
 /* Trailing fields of one vsSituations row (0x40 bytes each). */
@@ -28,12 +27,16 @@ extern AnimSetupEntry lbl_3_data_1F090[];
 extern AnimSetupEntry lbl_3_data_1D28[];
 extern u8 *lbl_3_data_1F40[];
 
+// Narrower than File_0x8001b918.h: every call here truncates the frame offset to
+// a halfword and the handedness flag to a byte, as these declarations do.
+extern void AnimateCharacter(int charId, int animId, int a2, int a3, int a4, s16 a5, u8 a6, int a7);
+extern void QueueCharacterAnimation(int charId, int animId, int a2, int a3, int a4, u8 a5, int a6);
+
 // .text:0x000250FC size:0xE8
 void initializeAnimations(void) {
-    int i;
+    s32 i;
 
-    lbl_3_common_bss_1323C->_25C = i = 0;
-    for (; i < VS_ROW_COUNT; i++) {
+    for (lbl_3_common_bss_1323C->_25C = (i = 0); i < VS_ROW_COUNT; i++) {
         vsSituations[i]._34 = 0;
         vsSituations[i]._38 = 0;
         vsSituations[i]._3C = 0;
@@ -44,8 +47,8 @@ void initializeAnimations(void) {
 // .text:0x00024F24 size:0x1D8
 void fn_3_24F24(int scriptIndex) {
     u8 *cursor = lbl_3_data_1F40[scriptIndex];
-    int extraRoll = 0;
-    int i;
+    s32 extraRoll = 0;
+    s32 i;
 
     for (i = 0; i < ANIM_SLOT_COUNT; i++) {
         lbl_3_common_bss_1323C->_240[i] = -1;
@@ -60,9 +63,8 @@ void fn_3_24F24(int scriptIndex) {
     lbl_3_common_bss_1323C->_25A = 0;
     lbl_3_common_bss_1323C->_280 = 1;
 
-    lbl_3_common_bss_1323C->_23E = cursor[0] * 10;
-    cursor++;
-    if (*cursor == 0xFD) {
+    lbl_3_common_bss_1323C->_23E = *cursor * 10;
+    if (*++cursor == 0xFD) {
         extraRoll = 2;
         cursor++;
     }
@@ -118,12 +120,15 @@ void fn_3_24DBC(int value) {
 
 // .text:0x00024ADC size:0x2E0
 void fn_3_24ADC(int setupIndex, int queueAnim) {
-    AnimSetupEntry *entry = &lbl_3_data_1E434[setupIndex];
-    int slot = entry->slot;
+    AnimSetupEntry *entry;
+    s32 slot;
     AnimObject *obj;
     InMemRunnerType *runner;
-    u8 animFlag = 0;
+    f32 direction;
+    s32 animFlag;
 
+    entry = &lbl_3_data_1E434[setupIndex];
+    slot = entry->slot;
     lbl_3_common_bss_1323C->_240[slot] = setupIndex;
     if (slot <= 8) {
         obj = ANIM_OBJ(slot);
@@ -133,8 +138,9 @@ void fn_3_24ADC(int setupIndex, int queueAnim) {
                 memcpy(&obj->pos, entry, 0xC);
             }
         }
-        lbl_3_common_bss_1323C->slots[slot]._0C = entry->_0C;
-        g_Fielders[slot].desiredMovementDirection = entry->_0C;
+        direction = entry->_0C;
+        lbl_3_common_bss_1323C->slots[slot]._0C = direction;
+        g_Fielders[slot].desiredMovementDirection = direction;
         if (obj != NULL) {
             obj->_44 = entry->_0C;
             obj->_25D = 1;
@@ -168,8 +174,9 @@ void fn_3_24ADC(int setupIndex, int queueAnim) {
                 memcpy(&obj->pos, entry, 0xC);
             }
         }
-        lbl_3_common_bss_1323C->slots[slot]._0C = entry->_0C;
-        runner->runningAngle = entry->_0C;
+        direction = entry->_0C;
+        lbl_3_common_bss_1323C->slots[slot]._0C = direction;
+        runner->runningAngle = direction;
         if (obj != NULL) {
             obj->_44 = entry->_0C;
             obj->_25D = 1;
@@ -177,14 +184,17 @@ void fn_3_24ADC(int setupIndex, int queueAnim) {
         lbl_3_common_bss_1323C->_261[slot] = 1;
         lbl_3_common_bss_1323C->_26E[slot] = 1;
         if (slot == 9) {
-            u8 state = lbl_3_common_bss_1323C->_25D;
-            if (state == 0 || state == 1) {
+            if (lbl_3_common_bss_1323C->_25D == 0 || lbl_3_common_bss_1323C->_25D == 1) {
                 if (g_Batter.batterHand == BATTING_HAND_LEFT) {
                     animFlag = 0;
                 } else {
                     animFlag = 1;
                 }
+            } else {
+                animFlag = 0;
             }
+        } else {
+            animFlag = 0;
         }
     }
 
@@ -197,9 +207,13 @@ void fn_3_24ADC(int setupIndex, int queueAnim) {
 
 // .text:0x000249E8 size:0xF4
 void fn_3_249E8(int setupIndex) {
-    AnimSetupEntry *entry = &lbl_3_data_1F090[setupIndex];
+    AnimSetupEntry *entry;
+    f32 direction;
     int i;
-    u8 slot = entry->slot;
+    u8 slot;
+
+    entry = &lbl_3_data_1F090[setupIndex];
+    slot = entry->slot;
 
     for (i = 0; i < 9; i++) {
         if (slot == g_Fielders[i].rosterLocSkippingCap) {
@@ -207,8 +221,9 @@ void fn_3_249E8(int setupIndex) {
             if (entry->_19 == 0) {
                 memcpy(&g_Fielders[i], entry, 0xC);
             }
-            lbl_3_common_bss_1323C->slots[i]._0C = entry->_0C;
-            g_Fielders[i].desiredMovementDirection = entry->_0C;
+            direction = entry->_0C;
+            lbl_3_common_bss_1323C->slots[i]._0C = direction;
+            g_Fielders[i].desiredMovementDirection = direction;
             lbl_3_common_bss_1323C->_261[i] = 1;
             AnimateCharacter(i, entry->animId, entry->_16, entry->_17, entry->_18, entry->_12, 0, 0);
         }

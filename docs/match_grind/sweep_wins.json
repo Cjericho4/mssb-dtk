@@ -1015,5 +1015,23 @@
   "from": 85.448,
   "to": 85.506,
   "desc": "L2: `u32 bits;` u32 -> s32"
+ },
+ {
+  "rule": "perm",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/C3/control/frustum",
+  "function": "checkObjectVisibility",
+  "from": 99.181,
+  "to": 99.353,
+  "desc": "order face,worldBox,clipBox,frustum,j,i,f,hit,result,corners,andFlags,orFlags,hitB"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/C3/control/frustum",
+  "function": "checkObjectVisibility",
+  "from": 99.353,
+  "to": 99.426,
+  "desc": "move `s32 hit;` first"
  }
 ]

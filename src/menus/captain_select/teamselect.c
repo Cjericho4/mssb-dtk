@@ -245,7 +245,7 @@ void captainSelectScreen_manager(void) {
                 fn_80035B50(6);
                 fn_800AD054((s32)Static_Stats_Tables._46E8[2], (s32)Static_Stats_Tables._46E8[3]);
                 maybeLoadsGameSoundFiles();
-                fn_800ACFB0(audioFileDescriptors.files[0x98 / 4]);
+                fn_800ACFB0(audioFileDescriptors.files[0x25]);
                 g_MenuControl.sceneMode = 0;
                 g_MenuControl.sceneState = 0;
                 changeScreenVariables(16);

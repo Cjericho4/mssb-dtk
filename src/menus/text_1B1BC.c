@@ -577,7 +577,7 @@ void fn_2_1BFD0(void) {
     }
     resetGameStadiumStateOnExit();
     maybeLoadsGameSoundFiles();
-    fn_800ACFB0(audioFileDescriptors.files[0x27]);
+    fn_800ACFB0(audioFileDescriptors.files[0x26]);
     if ((s8)lbl_2_bss_1A8248[0x44F4] != 0) {
         fn_2_4E8BC();
         fn_2_4E904();
