@@ -11,24 +11,66 @@ u8 lbl_80111688[6][4] = {
 
 Frustum lbl_803CB1FC[4];
 
-s32 checkObjectVisibility(s32 slot, Vec* box, MtxPtr mtx) {
+// Tests the six faces of each box against the other's corners (frustum faces
+// against the object box, then the box's faces against the frustum).
+static inline s32 testFaces(u8* table, Vec* frustumCorners, Vec* worldBox, Vec* face) {
+    u8* worldIdx;
     s32 hit;
+    s32 j;
+    u8* frustumIdx;
+    s32 result;
+
+    j = 6;
+    frustumIdx = table;
+    hit = 0;
+    for (; j != 0; j--) {
+        face[0] = frustumCorners[frustumIdx[0]];
+        face[1] = frustumCorners[frustumIdx[1]];
+        face[2] = frustumCorners[frustumIdx[2]];
+        face[3] = frustumCorners[frustumIdx[3]];
+        frustumIdx += 4;
+        result = checkPlaneIntersection(face, worldBox);
+        if (result > 0) {
+            return 1;
+        }
+        hit |= result;
+    }
+    if (hit == 0) {
+        return 2;
+    }
+
+    j = 6;
+    worldIdx = lbl_80111688[0];
+    hit = 0;
+    for (; j != 0; j--) {
+        face[0] = worldBox[worldIdx[0]];
+        face[1] = worldBox[worldIdx[1]];
+        face[2] = worldBox[worldIdx[2]];
+        face[3] = worldBox[worldIdx[3]];
+        worldIdx += 4;
+        result = checkPlaneIntersection(face, frustumCorners);
+        if (result > 0) {
+            return 1;
+        }
+        hit |= result;
+    }
+    if (hit == 0) {
+        return 2;
+    }
+    return 0;
+}
+
+s32 checkObjectVisibility(s32 slot, Vec* box, MtxPtr mtx) {
     Vec face[4];
     Vec worldBox[8];
     Vec clipBox[8];
-    Frustum* frustum;
-    s32 j;
     s32 i;
     u8 f;
-    s32 result;
-    u8* corners;
     u8 andFlags;
     u8 orFlags;
-    s32 hitB;
 
     PSMTXMultVecArray(mtx, box, worldBox, 8);
-    frustum = &lbl_803CB1FC[slot];
-    PSMTX44MultVecArray(frustum->proj, worldBox, clipBox, 8);
+    PSMTX44MultVecArray(lbl_803CB1FC[slot].proj, worldBox, clipBox, 8);
 
     andFlags = 0x3F;
     orFlags = 0;
@@ -37,8 +79,8 @@ s32 checkObjectVisibility(s32 slot, Vec* box, MtxPtr mtx) {
         f = (clipBox[i].x < -1.0f) | ((clipBox[i].x > 1.0f) << 1);
         f |= (clipBox[i].y < -1.0f) << 2;
         f |= (clipBox[i].y > 1.0f) << 3;
-        f |= (worldBox[i].z < frustum->nearZ) << 4;
-        f |= (worldBox[i].z > frustum->farZ) << 5;
+        f |= (worldBox[i].z < lbl_803CB1FC[slot].nearZ) << 4;
+        f |= (worldBox[i].z > lbl_803CB1FC[slot].farZ) << 5;
         if (f == 0) {
             return 1;
         }
@@ -58,48 +100,7 @@ s32 checkObjectVisibility(s32 slot, Vec* box, MtxPtr mtx) {
         }
     }
 
-    j = 6;
-    corners = lbl_80111688[0];
-    hit = 0;
-    for (; j != 0; j--) {
-        face[0] = frustum->corners[corners[0]];
-        face[1] = frustum->corners[corners[1]];
-        face[2] = frustum->corners[corners[2]];
-        face[3] = frustum->corners[corners[3]];
-        corners += 4;
-        result = checkPlaneIntersection(face, worldBox);
-        if (result > 0) {
-            return 1;
-        }
-        hit |= result;
-    }
-    if (hit == 0) {
-        return 2;
-    }
-
-    j = 6;
-    corners = lbl_80111688[0];
-    hitB = 0;
-    for (; j != 0; j--) {
-        face[0] = worldBox[corners[0]];
-        face[1] = worldBox[corners[1]];
-        face[2] = worldBox[corners[2]];
-        face[3] = worldBox[corners[3]];
-        corners += 4;
-        result = checkPlaneIntersection(face, frustum->corners);
-        if (result > 0) {
-            result = 1;
-            goto end;
-        }
-        hitB |= result;
-    }
-    if (hitB == 0) {
-        result = 2;
-    } else {
-        result = 0;
-    }
-end:
-    return result;
+    return testFaces(lbl_80111688[0], lbl_803CB1FC[slot].corners, worldBox, face);
 }
 
 void fn_800B806C(s32 slot, f32 bottom, f32 top, f32 left, f32 right, f32 nearZ, f32 farZ, f32 dist) {
