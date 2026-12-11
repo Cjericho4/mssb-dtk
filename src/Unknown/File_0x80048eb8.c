@@ -21,90 +21,97 @@ extern u8 menuNumber[0x28];
 extern MenuLabel lbl_800FEF70[];
 extern u8 lbl_803C5EE0[0x18];
 extern GameSetUpStep gameSetUpStep;
-extern char lbl_800E6950[];
+
+/* Byte view of gameSettings, whose fields past 0x33 are not yet named. */
+#define GS ((u8 *)&gameSettings)
 
 void startGameRelated(void) {
-    u8 *gs = (u8 *)&gameSettings;
-    s32 i;
-    s32 step = gs[0x35];
-    if (step != 1) {
-        if (step >= 2) {
-            return;
-        }
-        ((u8 *)lbl_803C5EE0)[0x15] = 1;
-        ((u8 *)&Static_Stats_Tables)[0x48AF] = 1;
+    int i;
+
+    switch (GS[0x35]) {
+    case 0:
+        lbl_803C5EE0[0x15] = 1;
+        Static_Stats_Tables._48AF[0] = 1;
         menuNumber[0x26] = 1;
         fn_80062A74();
         maybeLoadsGameSoundFiles();
-        gs[0x35]++;
-        return;
-    }
-
-    if (gameSetUpStep.preventCursorMovement[0] != 0 || gameSetUpStep.preventCursorMovement[1] != 0) {
-        if (gameSetUpStep.currentCharacterSelectProcess[0] == 0x31 && gameSetUpStep.currentCharacterSelectProcess[1] != 0) {
-            makeCursorMovable(1);
+        GS[0x35]++;
+        break;
+    case 1:
+        if (gameSetUpStep.preventCursorMovement[0] != 0 || gameSetUpStep.preventCursorMovement[1] != 0) {
+            if (gameSetUpStep.currentCharacterSelectProcess[0] == 0x31 && gameSetUpStep.currentCharacterSelectProcess[1] != 0) {
+                makeCursorMovable(1);
+            }
+            return;
         }
-        return;
-    }
 
-    for (i = 0; i < 2; i++) {
-        u8 b = ((u8 *)&g_d_GameSettings)[0x50 + i];
-        u8 *src = gs + 4 * i;
-        u8 *dst = (b < 4) ? ((u8 *)&inningSetting) + 7 * b : ((u8 *)&inningSetting) + 7 * i;
+        for (i = 0; i < ARRAY_COUNT(g_d_GameSettings.PlayerPorts); i++) {
+            if (g_d_GameSettings.PlayerPorts[i] < ARRAY_COUNT(inningSetting.controlOptions)) {
+                inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[i]].easyBatting = GS[0x45 + 4 * i];
+                inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[i]].autoFielding = GS[0x46 + 4 * i];
+                inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[i]].autoRunning = GS[0x47 + 4 * i];
+                inningSetting.controlOptions[g_d_GameSettings.PlayerPorts[i]].dropSpot = GS[0x48 + 4 * i];
+            } else {
+                inningSetting.controlOptions[i].easyBatting = GS[0x45 + 4 * i];
+                inningSetting.controlOptions[i].autoFielding = GS[0x46 + 4 * i];
+                inningSetting.controlOptions[i].autoRunning = GS[0x47 + 4 * i];
+                inningSetting.controlOptions[i].dropSpot = GS[0x48 + 4 * i];
+            }
+        }
 
-        dst[0xD] = src[0x45];
-        dst[0xA] = src[0x46];
-        dst[0x9] = src[0x47];
-        dst[0xB] = src[0x48];
-    }
-
-    ((u8 *)&inningSetting)[0x00] = (u8)(((s8)gs[0x3E]) * 2 + 1);
-    ((u8 *)&g_d_GameSettings)[0x0E] = gs[0x3C];
-    ((u8 *)&inningSetting)[0x04] = gs[0x3D];
-    ((u8 *)&inningSetting)[0x05] = (gs[0x3F] != 0) ? 10 : 0;
-
-    ((u8 *)&inningSetting)[0x06] = 0;
-    if (gs[0x34] == 1) {
-        if (((u8 *)&g_d_GameSettings)[0x07] != 5) {
-            unregisterObjectByID(0xF);
-            unregisterObjectByID(0x12);
-            unregisterObjectByID(0x9);
-            unregisterObjectByID(0x6);
-            ((u8 *)&g_MatchInfo)[0xF] = 0;
-            OSReport(lbl_800E6950);
-            fn_80042D38(4);
+        g_d_GameSettings.home_AwaySetting = ((s8 *)&gameSettings)[0x3C];
+        inningSetting.starSkillsSetting = ((s8 *)&gameSettings)[0x3D];
+        inningSetting.inningCount = ((s8 *)&gameSettings)[0x3E] * 2 + 1;
+        if (((s8 *)&gameSettings)[0x3F]) {
+            inningSetting.runsNeededForMercy = 10;
         } else {
-            transferStatsToInMemRoster(0);
-            capApplicationFunction();
-            unregisterObjectByID(0xF);
-            unregisterObjectByID(0x9);
-            unregisterObjectByID(0x6);
-            maybeLoadsGameSoundFiles();
-            g_TeamManagement.unkCF40 = 0;
-            ((u8 *)&g_MatchInfo)[0xF] = 0;
-            changeScene(0xF, 6);
-            ((u8 *)&g_MatchInfo)[0x11] = 0;
-            ((u8 *)&Static_Stats_Tables)[0x48AF] = 1;
-            menuNumber[0x26] = 1;
-            fn_80042D38(4);
+            inningSetting.runsNeededForMercy = 0;
         }
-    } else {
-        if (((u8 *)&g_d_GameSettings)[0x07] != 5) {
-            ((u8 *)&g_MatchInfo)[0x36] = 1;
-            ((u8 *)&g_MatchInfo)[0x37] = ((u8 *)&g_MatchInfo)[0x38];
-            ((u8 *)&g_MatchInfo)[0x38] = 2;
-            menuNumber[0x00] = 5;
-            menuNumber[0x09] = menuNumber[0x08];
-            menuNumber[0x08] = (u8)lbl_800FEF70[5].label;
-            fn_80042D38(0xC);
-        } else {
-            gs[0x32] = 0;
-            ((u8 *)lbl_803C5EE0)[0x15] = 1;
-            fn_80042D38(0xB);
-        }
-    }
 
-    gs[0x35] = 0;
-    gameSettings.step = 0;
-    removeCurrentDrawingItem();
+        inningSetting._pad_6[0] = 0;
+        if (GS[0x34] == 1) {
+            if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+                unregisterObjectByID(0xF);
+                unregisterObjectByID(0x12);
+                unregisterObjectByID(0x9);
+                unregisterObjectByID(0x6);
+                ((u8 *)&g_MatchInfo)[0xF] = 0;
+                OSReport("Goto Game ..... option end \n");
+                fn_80042D38(4);
+            } else {
+                transferStatsToInMemRoster(0);
+                capApplicationFunction();
+                unregisterObjectByID(0xF);
+                unregisterObjectByID(0x9);
+                unregisterObjectByID(0x6);
+                maybeLoadsGameSoundFiles();
+                g_TeamManagement.unkCF40 = 0;
+                ((u8 *)&g_MatchInfo)[0xF] = 0;
+                changeScene(0xF, 6);
+                ((u8 *)&g_MatchInfo)[0x11] = 0;
+                Static_Stats_Tables._48AF[0] = 1;
+                menuNumber[0x26] = 1;
+                fn_80042D38(4);
+            }
+        } else {
+            if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+                g_MatchInfo.unk36 = 1;
+                g_MatchInfo.unk37 = g_MatchInfo.unk38;
+                g_MatchInfo.unk38 = 2;
+                menuNumber[0x00] = 5;
+                menuNumber[0x09] = menuNumber[0x08];
+                menuNumber[0x08] = lbl_800FEF70[5].label;
+                fn_80042D38(0xC);
+            } else {
+                gameSettings.unk32 = 0;
+                lbl_803C5EE0[0x15] = 1;
+                fn_80042D38(0xB);
+            }
+        }
+
+        GS[0x35] = 0;
+        gameSettings.step = 0;
+        removeCurrentDrawingItem();
+        break;
+    }
 }

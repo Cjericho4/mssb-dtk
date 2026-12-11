@@ -60,7 +60,8 @@ seen: game/game/match_setup/versus_screens, game/game/stadium/sta_c1, main/Unkno
 
 ### Byte compared with cmpwi, or read through extsb, in the target → make the byte s8, or cast the read to (s8)
 `lbz` then `cmpwi` means a signed byte. A `(s8)` cast on a `== 1` test gave `cmpwi` (97.3% to 100%), and fn_800415A8 went from 77.15% to 80.33%. Non-negative constants hide the sign, so check a `-1` compare on the same field.
-seen: debug/debug/rep_0138, debug/debug/rep_0610, debug/debug/rep_7730, game/game/baserunning/runner, and 10 more
+`lbz; extsb.` on a truth test is an s8 read: `(s8)u8field` folds to `cmplwi`, a read through an `s8` view (`((s8 *)&gameSettings)[0x3F]`) keeps the `extsb.` (startGameRelated).
+seen: debug/debug/rep_0138, debug/debug/rep_0610, debug/debug/rep_7730, game/game/baserunning/runner, main/Unknown/File_0x80048eb8, and 10 more
 
 ### Byte or halfword local typed u8, s8, int or s32 → match the type the target loads and extends
 A u8 local with `(s8)` casts at each use scored 76.5, and an s8 local scored 80.58. When every use casts, retype the field to s8 and drop the casts. Identical code with only the extsb register swapped can also mean an s8 field: `int vol = field; vol = (s8)vol;` scored 99.82, and an s8 field assigned to the int local scored 100 (m_sound). An int local gives lbz and cmpwi, and s8 adds extsb. A u8 flag tested in each branch gave 100%, while s32 and BOOL gave 98.1%.
