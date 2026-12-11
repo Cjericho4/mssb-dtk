@@ -2551,3 +2551,14 @@ as in the compiled object: `vidList` (0x800), `voicePrioSortVoices` (0x100),
 
 The 0x20 bytes before it (`newsmp$391`) are mcmdStartSample's static
 `SAMPLE_INFO`, so `Musyx/synthmacros.c` gets `.bss 0x8031BBA8-0x8031BBC8`.
+
+## 2026-12-11: `Musyx/stream.c` owns its `.bss`
+
+`Musyx/stream.c` gets `.bss start:0x8030F970 end:0x80311370` and is
+`Matching`. The range is `streamInfo` alone (64 entries of 0x68), between
+`synth.c`'s `.bss` and `synthdata.c`'s. Symbol changes:
+
+- `lbl_803CC290` is renamed `nextPublicID` (the C's name): it is the unit's
+  only single-word static, and streamInit clears it.
+- `lbl_803CD150` (the 4096.0f in streamHandle) is trimmed from 0x8 to 0x4. The
+  rest was end-of-section padding.

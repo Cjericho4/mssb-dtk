@@ -1060,7 +1060,7 @@ typedef struct STREAM_INFO {
   u32 bytes;
   u32 last;
   SNDADPCMinfo adpcmInfo;
-  volatile SND_VOICEID voice;
+  SND_VOICEID voice;
   u32 user;
   u32 frq;
   u8 prio;
@@ -1082,9 +1082,9 @@ typedef struct STREAM_INFO {
   u32 nextStreamHandle;
 #endif
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(1, 5, 4)
-  /* Unidentified trailing word: the original's streamInfo[] stride is 0x68,
-     which is 4 bytes past the last known field (studio at 0x60). */
-  u32 unk_64;
+  u8 filterSwitch;
+  u16 filterCoefA;
+  u16 filterCoefB;
 #endif
 } STREAM_INFO;
 

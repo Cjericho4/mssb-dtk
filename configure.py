@@ -771,7 +771,7 @@ config.libs = [
             Object(Matching, "Musyx/synth.c"),
             Object(Matching, "Musyx/seq_api.c"),
             Object(Matching, "Musyx/snd_synthapi.c"),
-            Object(NonMatching, "Musyx/stream.c"),
+            Object(Matching, "Musyx/stream.c"),
             Object(Matching, "Musyx/synthdata.c"),
             Object(NonMatching, "Musyx/synthmacros.c"),
             Object(Matching, "Musyx/synthvoice.c"),
