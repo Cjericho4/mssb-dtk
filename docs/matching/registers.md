@@ -44,6 +44,9 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Call result stored with `stwu` after the compare, not `stw; lwzu` before it → `if ((s->f = call()) != K)`
 - Call result compared with a loaded field, cmplw operands reversed (`cmplw rLoad, rCall`) → assign the result to a narrow local first
 - Int-to-float temp slots of `x = a / k; y = s * x;` pairs swap (s before a) → a later compound `x op= ...` on the same float local
+- Entry `mr` copies of parameters come after the first loads in the target → `void*` parameters with typed locals
+- Parameter is copied to a second saved register before a loop (`mr r31, r30`) → match its type to the callee's, `int` against `s32`
+- Long sum adds its first term last → put the constant or pointer first in the sum
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
@@ -209,3 +212,15 @@ seen: File_0x80040fe0
 ### Saved product (`t = x * s`) gets the highest float register, target's the lowest → save the value (`t = x`) and multiply inline
 Instruction order identical, but a named product temp living across several statements gets f7 where the target has f1: MWCC colours named locals last. In a rotation `m11s = m[1][1] * s; ... m[0][1] = m[0][1] * c - m11s;`, saving the element instead (`f32 m11 = m[1][1]; ... - m11 * s`) keeps the same schedule and gives the products expression-temp registers (99.33 to 100 for two functions). Operand order still matters: `s * m11` gave 99.87. Declaration order and which variable holds the product changed nothing.
 seen: main/Unknown/File_0x80063028
+
+### Entry `mr` copies of parameters come after the first loads in the target → `void*` parameters with typed locals
+A typed parameter is copied to its saved register ahead of the first loads. A `void*` parameter assigned to a typed local (`sBone* bone = node;`) is copied as an ordinary statement, so the loads schedule first. actorBoneRelated went from 97.82 to 100 with all three parameters `void*`, the locals declared last in the order mtx, bone, actor. In fn_800B2DD0 only the second parameter is `void*`, and the first field read goes through the parameter itself (`flags = ((sBone*)node)->unk134;`), which put the `lhz` ahead of the `lfs` (99.04 to 100). Same-typed copies are folded and change nothing.
+seen: main/C3/actor/act
+
+### Parameter is copied to a second saved register before a loop (`mr r31, r30`) → match its type to the callee's, `int` against `s32`
+fn_800B3C04 passed an `int slot` to `checkObjectVisibility(s32 slot, ...)`. `s32` is `long`, so MWCC makes a converted copy with its own register and hoists it out of the loop. Declaring the parameter `s32` removed the copy (98.69 to 99.77), and swapping two initialised declarations finished it.
+seen: main/C3/actor/act
+
+### Long sum adds its first term last → put the constant or pointer first in the sum
+MWCC holds back the first term of `a + b + c + ...` and adds it at the end. In the target's `a + b + ... + f + round + sizeof(Actor)`, `sizeof(Actor)` is the first term in the source. A pointer plus several sizes needs no parentheses: `(u8*)base + a + b + c` gives `(a + b + c) + base`. A rounded size computed in the middle of the sum went into its own local first (maybeProcessActLayout, 96.64 to 98.11; moving the pointer assignment above a store gave 100).
+seen: main/C3/actor/act

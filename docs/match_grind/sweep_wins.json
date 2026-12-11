@@ -1042,5 +1042,68 @@
   "from": 93.947,
   "to": 95.0,
   "desc": "swap declarations `u8* lo = memoryUsedOrSt...` / `u8* hi = memoryUsedOrSt...`"
+ },
+ {
+  "rule": "loop",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/C3/actor/act",
+  "function": "fn_800B3C04",
+  "from": 98.693,
+  "to": 98.894,
+  "desc": "L65: for (; bone != NULL; ...) -> do/while"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG:g_vs+gs+gv",
+  "unit": "main/C3/actor/act",
+  "function": "fn_800B2DD0",
+  "from": 99.361,
+  "to": 99.694,
+  "desc": "reverse all declarations"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG:g_vs+gs+gv",
+  "unit": "main/C3/actor/act",
+  "function": "fn_800B2DD0",
+  "from": 99.694,
+  "to": 99.781,
+  "desc": "move `Mtx rot;` last"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG:gs+gv",
+  "unit": "main/C3/actor/act",
+  "function": "actorBoneRelated",
+  "from": 98.537,
+  "to": 99.202,
+  "desc": "move `sBone* bone = node;` last"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REG:gs+gv",
+  "unit": "main/C3/actor/act",
+  "function": "actorBoneRelated",
+  "from": 99.202,
+  "to": 99.335,
+  "desc": "move `sBone* parent;` first"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:gs+gv",
+  "unit": "main/C3/actor/act",
+  "function": "actorBoneRelated",
+  "from": 99.335,
+  "to": 99.548,
+  "desc": "order parentBone,weight,parent,index,actor,bone"
+ },
+ {
+  "rule": "perm",
+  "bucket": "REG:gs",
+  "unit": "main/C3/actor/act",
+  "function": "actorBoneRelated",
+  "from": 99.548,
+  "to": 100.0,
+  "desc": "order parent,index,parentMtx,bone,actor,parentBone"
  }
 ]

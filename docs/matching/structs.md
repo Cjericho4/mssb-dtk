@@ -31,6 +31,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Array indexed with a subtracted index is CSE'd into a register → declare the static as an array and index at each use
 
 ## Entries
+- Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
 
 ### Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries
 A whole-struct VecXYZ copy compiles to integer word copies with another base register. Field-by-field copies fixed fn_3_12FD6C (72.21 to 100), launcher.pos (90.58 to 99.77) and stadiumSetupRelated (79.19 to 88.12). Measure both: in camera_script a direct component copy scored 41.43, one vector assignment 48.57, and scalar temporaries loaded in x, y, z order 96.71 (97.43 with reverse declaration).
@@ -139,3 +140,7 @@ seen: debug/debug/rep_7730
 ### Target does `add` then `lhz 0x20(rX)`, ours `addi 0x20` then `lhzx` → offset the pointer before indexing it
 For a field of a 0x20-byte record at `base + 4 + n*0x20`, every form that indexes from `base` (`((u16*)(base + idx*0x20))[0x10]`, `(idx << 5)`, a struct with a header word and `tex[]`) let MWCC fold the 0x20 into the index. `((TextureBody*)(base + 4))[idx].unk1C` gave the target's form: fn_80033B58 98.59 to 99.95, and +0.16 to +0.75 at seven other sites. Measure each site: at eight sites in the same file the target really uses `lhzx`, and the struct form lost 0.06 to 1.65 there.
 seen: main/Unknown/particle_effects
+
+### Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
+MWCC places smaller locals lower, and drops unused ones. In maybeProcessActLayout an output pointer sat at 0x50, above a Mtx at 0xC, with 0xA0 bytes unexplained. It was `temp.skinObject` (offset 0x14) of an `Actor temp` at 0x3C, and sizeof(Actor) is 0xA0. Subtract candidate field offsets from the slot address. The score barely moves when only the frame is wrong, so read the `stwu`.
+seen: main/C3/actor/act

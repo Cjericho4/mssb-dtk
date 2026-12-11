@@ -33,6 +33,7 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Unused call result looks redundant → keep the call
 - Predicate or lookup moved into a helper drops the score → keep each test in its branch
 - Extra `mr` copies an inline helper's pointer result into the caller's variable → assign NULL to the parameter in the null branch
+- Recursive function inlined into itself one level fewer than the target → walk the parameter, not a copy
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
 A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk. Under `-inline auto` the limit is a size count taken before optimisation, so a few nodes decide it. In File_0x800dfdd4 the Huffman decode stayed a bl once it ended `value = tree->left[node]; return value;` (no code change), and two accumulate helpers stayed a bl once their 16-step multiply-add loop was written out as 16 statements; a 16-step sum loop did the same but changed the helper's code. A one-line wrapper around a `static inline` body is also kept out of line, but its registers can differ.
@@ -157,3 +158,7 @@ seen: main/Unknown/particle_effects
 ### Search result kept in its own register with the sentinel set before the loop → static inline helper that returns i or the sentinel
 The target used the loop counter itself as the result (`li r31, 0` before the loop, `li r31, 0xff` on the fall-through exit, and the `break` path branching past it). An open-coded `sb = 0xFF; for (...) if (free) { ...; sb = i; break; }` set the sentinel first and copied `i` with `mr`. A `static inline u8 vsAllocateBuffer()` that does `return i;` inside the loop and `return 0xFF;` after it gave the target's shape (91.81 to 95.31, with the other fixes in that function).
 seen: main/Musyx/synth_vsamples
+
+### Recursive function inlined into itself one level fewer than the target → walk the parameter, not a copy
+`-inline auto` already unrolls self-recursion, to a depth that depends on the body (probably its size). f_BuildBoneSkinOrientationMatrix copied its parameter into a `node` local and unrolled 5 levels. `for (; root != NULL; root = root->next)` on the parameter itself gave the target's 6 levels (86.05 to 100), and extab followed. `-inline level=5` to `8` did not add a level, so count the levels from the frame size, then drop locals from the body.
+seen: main/C3/actor/act
