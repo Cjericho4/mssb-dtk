@@ -314,7 +314,7 @@ void renderSprite(void* vtx, void* tex, u16 sMax, u16 tMax) {
     DrawSprite(0x80, vtx, 4, tex, sMax, tMax);
 }
 
-void DrawSprite_TexObj(void* vtx, void* texObj, s32 arg2) {
+void DrawSprite_TexObj(void* vtx, void* texObj) {
     DrawSprite(0x80, vtx, 4, texObj, ((SpriteTexObj*)texObj)->arg4, ((SpriteTexObj*)texObj)->arg5);
 }
 

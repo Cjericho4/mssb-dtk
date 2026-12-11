@@ -654,7 +654,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                     local18 = ((HUDSprite*)lbl_80366188)->callback(lbl_80366188);
                 }
                 if (local18 != 0) {
-                    DrawSprite_TexObj(lbl_80366188, (void*)lbl_803CBBD8, 0);
+                    DrawSprite_TexObj(lbl_80366188, (void*)lbl_803CBBD8);
                 }
                 break;
             default:
@@ -1065,7 +1065,7 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
                             drawRet = (*(SpriteCallback*)(sprite + 0x84))(sprite);
                         }
                         if (drawRet != 0) {
-                            ((void (*)(u8*, u32))DrawSprite_TexObj)(sprite, lbl_803CBBD8);
+                            DrawSprite_TexObj(sprite, (void*)lbl_803CBBD8);
                         }
                     } else if (lo == 5) {
                         frameCopy = frameVal - (chosenKey << 16);
