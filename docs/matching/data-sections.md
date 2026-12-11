@@ -21,6 +21,7 @@ Mismatches in .data, .bss, .sbss, .sdata, .sdata2 and .rodata: object order, obj
 - A .bss or .sbss symbol is larger or typed differently in the target → rule out common-BSS before changing the code
 - symbols.txt size smaller than the accessed range → size the symbol to its accesses, or split it by access group
 - Field or table type does not match the target's access width → retype it to the width the target uses
+- Gap between referenced .bss statics with nothing else touching it → the object before the gap is that much larger
 
 ### Several globals reached off one base register → split into objects at the target's offsets; merge only when the target has one object
 Split won in most units. A merged struct or u8 blob folds each offset into one displacement. Separate globals each get their own lis/addi. Separate file statics at the target's offsets pool behind one base. MWCC shares one section base only when a function touches three or more objects there. Merge won when the target had one object: rep_74A0 (labels at base+0x18C and base+5) and File_0x8004c9fc. Anchor indexing with literal offsets matched a shared base in rep_7730 (`(GXTexObj *)(base + 0x2cc)`). One containing struct won in text_channel, where the target's @ha/@l pair folds region offsets into the displacement, and any split changed the immediates.
@@ -98,3 +99,8 @@ seen: main/Unknown/movie, menus/menus/text_0323C
 ### Field or table type does not match the target's access width → retype it to the width the target uses
 lbl_80108B90 was typed u8[0x2C] and u8[0xC]. Retyping them to s32[11] and s32[3] let the record be initialised by word, with the same layout, and .data reached 100% (File_0x80062be4). An incomplete outer dimension, `extern s16 variantPairs[][5];`, matched an over-merged table (text_0323C). A typed definition moved generated tables in text_35EC0, so that trial was dropped. Check the generated tables before typing the data.
 seen: main/Unknown/File_0x80062be4, menus/menus/text_35EC0
+
+### Gap between referenced .bss statics with nothing else touching it → the object before the gap is that much larger
+An unreferenced static declared in the gap is emitted after every referenced static, not in place, so it cannot fill a gap between two referenced ones. In File_0x800a7ad8 the target reaches statics at base+0x0, +0x150 and +0x15C, and the 0x180 block leaves no room for a trailing gap object, so the first array is 0x150 bytes although its code fills 0xEE and flushes 0x100. The tell that the target uses file statics at all is `addi rBase, r3, sym@l` followed by `addi rX, rBase, 0x0`; an extern global reloads its own lis/addi per use.
+seen: main/Unknown/File_0x800a7ad8
+

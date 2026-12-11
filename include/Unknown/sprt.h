@@ -10,7 +10,7 @@ void DrawNullSprite(void* vtx, s32 count);
 
 void renderSprite(void* vtx, void* tex, u16 sMax, u16 tMax);
 
-void DrawSprite_TexObj(void* vtx, void* texObj, s32 arg2);
+void DrawSprite_TexObj(void* vtx, void* texObj);
 
 void DrawSprite(u32 flags, void* vtx, s32 count, void* texObj, u16 arg4, u16 arg5);
 

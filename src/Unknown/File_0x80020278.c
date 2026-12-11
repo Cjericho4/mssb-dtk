@@ -123,7 +123,7 @@ BOOL fn_80020278(s32 file) {
         lbl_8037169C.texture = allocateAlignedMemoryBlock(0x20, desc->_4 & 0x0FFFFFFF);
         ARAMTransfer(desc, (s32)lbl_8037169C.texture, 1, 0);
         lbl_8037169C.textureFile = file;
-        lbl_8037169C._1A = 0;
+        lbl_8037169C.textureAlpha = 0;
         lbl_8037169C.textureStage++;
     } else if (lbl_8037169C.textureStage == 1) {
         if (lbl_803C6CF8.cancel.bytes[1] != 1) {
@@ -489,7 +489,7 @@ void fn_80021064(void) {
     lbl_8037169C._17 = 0;
     lbl_8037169C.texture = NULL;
     lbl_8037169C.textureStage = 0;
-    lbl_8037169C._1A = 0;
+    lbl_8037169C.textureAlpha = 0;
     lbl_8037169C.textureFileLast = 0xFF;
     ITEM_TEXT(item) = 0;
     ITEM_U16(item, 0x1E) = 0;

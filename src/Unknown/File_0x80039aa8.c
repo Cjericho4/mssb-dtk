@@ -55,7 +55,6 @@ typedef struct CaptureNode {
     /* 0x08 */ UIBlurState state;
 } CaptureNode; // size 0x28
 
-#define DrawSprite_TexObj2 ((void (*)(void*, void*))DrawSprite_TexObj)
 
 extern int rand(void);
 extern OSThread* GXGetCurrentGXThread(void);
@@ -180,7 +179,7 @@ void fn_80039AC0(void) {
                 quad[3].s = x1;
                 quad[3].t = y0;
                 do {
-                    DrawSprite_TexObj2(quad, &lbl_800F7A40);
+                    DrawSprite_TexObj(quad, &lbl_800F7A40);
                     lbl_803C5090.repeat -= (lbl_803C5090.repeat != 0);
                 } while (lbl_803C5090.repeat != 0);
             }
@@ -221,7 +220,7 @@ void fn_80039AC0(void) {
         quad[3].s = 0x400;
         quad[3].t = 0;
         do {
-            DrawSprite_TexObj2(quad, &lbl_800F7A40);
+            DrawSprite_TexObj(quad, &lbl_800F7A40);
             lbl_803C5090.repeat -= (lbl_803C5090.repeat != 0);
         } while (lbl_803C5090.repeat != 0);
     }

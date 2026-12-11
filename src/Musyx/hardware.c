@@ -332,8 +332,8 @@ void hwLowPassFrqToCoef(u32 frq, unsigned short* _a0, unsigned short* _b1)
   f32 t = c > 1.f ? sndSqrt(c * c - 1.f) - c : -1.f;
 
   t = CLAMP(t, -1.f, 1.f);
-  *_a0 = (s16)(32768.f * (1.f + t));
-  *_b1 = (s16)(32768.f * -t);
+  *_a0 = (s32)(32768.f * (1.f + t));
+  *_b1 = (s32)(32768.f * -t);
 }
 
 void hwSetFilter(u32 v, unsigned char mode, unsigned short coefA, unsigned short coefB)
@@ -621,7 +621,7 @@ u32 hwGetVirtualSampleID(u32 v)
 {
   if (dspVoice[v].state == 0)
   {
-    return 0xFFFFFFFF;
+    return SND_ID_ERROR;
   }
 
   return dspVoice[v].virtualSampleID;

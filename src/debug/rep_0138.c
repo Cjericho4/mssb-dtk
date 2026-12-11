@@ -378,7 +378,7 @@ void fn_1_8368(void) {
             lbl_1_common_bss_472B4.selected = -1;
         }
     } else {
-        pressed = g_PadInput._02;
+        pressed = g_PadInput[0].trg;
         if (pressed & INPUT_BUTTON_X) {
             lbl_1_common_bss_472B4.showBoxes ^= 1;
         } else if (pressed & INPUT_BUTTON_A) {
@@ -391,7 +391,7 @@ void fn_1_8368(void) {
     lbl_1_data_200[3] += (f32)INPUT1_FIELD(s8, 0x12) / 128.0f;
     lbl_1_data_200[5] += (f32)INPUT1_FIELD(s8, 0x13) / 128.0f;
 
-    if (!(g_PadInput._00 & INPUT_BUTTON_A)) {
+    if (!(g_PadInput[0].hold & INPUT_BUTTON_A)) {
         lbl_1_data_200[1] -= (f32)INPUT1_FIELD(u8, 0x15) / 1024.0f;
         lbl_1_data_200[1] += (f32)INPUT1_FIELD(u8, 0x14) / 1024.0f;
     } else {
@@ -545,7 +545,7 @@ void fn_1_7960(void) {
     lbl_1_common_bss_472B4.strafe = (f32)INPUT1_FIELD(s8, 0x10) / -128.0f;
     lbl_1_common_bss_472B4.forward = (f32)INPUT1_FIELD(s8, 0x11) / 128.0f;
 
-    if (g_PadInput._00 & INPUT_TRIGGER_Z) {
+    if (g_PadInput[0].hold & INPUT_TRIGGER_Z) {
         lbl_1_common_bss_472B4.zoom -= (f32)INPUT1_FIELD(u8, 0x14) / 4096.0f;
         lbl_1_common_bss_472B4.zoom += (f32)INPUT1_FIELD(u8, 0x15) / 4096.0f;
     } else {
@@ -832,7 +832,7 @@ void fn_1_6E14(void) {
         fn_1_196C();
     }
 
-    buttons = g_PadInput._02;
+    buttons = g_PadInput[0].trg;
     if (buttons & INPUT_BUTTON_MENU) {
         SetFogNoneAgain();
         currentDrawingItem->func = fn_1_66C4;

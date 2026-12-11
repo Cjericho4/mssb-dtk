@@ -2748,7 +2748,7 @@ void fn_2_87A8(void) {
     }
 
     port = (s8)Static_Stats_Tables.playerNumberByPort[0];
-    if (g_PadInput.pads[port].rep & PAD_BUTTON_UP) {
+    if (g_PadInput[port].rep & PAD_BUTTON_UP) {
         *(s32 *)&menuCursors[0x4C] = v - 1;
         if (*(s32 *)&menuCursors[0x4C] < 0) {
             *(s32 *)&menuCursors[0x4C] = 3;
@@ -2757,7 +2757,7 @@ void fn_2_87A8(void) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CURSOR_MOVE);
         }
         cursorSndFx(PAD_BUTTON_UP);
-    } else if (g_PadInput.pads[port].rep & PAD_BUTTON_DOWN) {
+    } else if (g_PadInput[port].rep & PAD_BUTTON_DOWN) {
         *(s32 *)&menuCursors[0x4C] = v + 1;
         if (*(s32 *)&menuCursors[0x4C] == 4) {
             *(s32 *)&menuCursors[0x4C] = 0;
@@ -2766,14 +2766,14 @@ void fn_2_87A8(void) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CURSOR_MOVE);
         }
         cursorSndFx(PAD_BUTTON_DOWN);
-    } else if (g_PadInput.pads[port].trg & PAD_BUTTON_B) {
+    } else if (g_PadInput[port].trg & PAD_BUTTON_B) {
         CSS_WORK_VIEW.cpuDifficultyStep = 2;
         CSS_WORK_VIEW.cpuDifficultyMenuOpened = 0;
         CSS_WORK_VIEW.cpuDifficultyCancelled = 1;
         ((u8 *)&g_MatchInfo)[0xE] = 1;
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CANCEL);
         cursorSndFx(PAD_BUTTON_B);
-    } else if (g_PadInput.pads[port].trg & PAD_BUTTON_A) {
+    } else if (g_PadInput[port].trg & PAD_BUTTON_A) {
         ((u8 *)&inningSetting)[3] = lbl_803CB8D0[v];
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CONFIRM);
         CSS_WORK_VIEW.cpuDifficultyStep = 2;

@@ -28,6 +28,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - Unsigned value converted to float or double → add (s32) or (int) for the signed xoris sequence, and drop a cast that adds an unsigned one
 - Two extsb on one byte, or a folded extsb where the target has two → cast at each use, or assign one local
 - Mode or flag parameter, narrow or wide → measure u32, s32, BOOL, or the numeric value the target tests
+- Same code, scheduling of address loads differs after an inlined `!= -1` test on a u32 → compare against 0xFFFFFFFF (the SDK sentinel)
 - Narrow index or id parameter (u8, s8, u16, s16) → keep it int-sized, u32, or enum-typed
 - Second use of an index, or a narrowing cast, changes CSE or the lookup → cast the second use, or drop the narrowing cast
 - Global or field reloaded before each compare, or a load kept after a store → declare it volatile, or drop const from the pointer parameter
@@ -45,7 +46,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - Named enumerator's value differs from the .s immediate → check the enumerator's numeric value
 
 ### Compare opcode differs from the target (cmpwi or cmpw, cmplwi or cmplw) → take the operand's signedness from the target's compare
-A bare `u8` compare gives `cmplwi`. An `int` gives `cmpw`, and a `u32` counter gives `cmplwi`. An unsigned literal `0x10U` gives `cmplwi` on a u8 flag. Read the opcode first. An int colour moved bB_connectingBarrels from 76.38% to 78.99%.
+A bare `u8` compare gives `cmplwi`. An `int` gives `cmpw`, and a `u32` counter gives `cmplwi`. An unsigned literal `0x10U` gives `cmplwi` on a u8 flag. Read the opcode first. An int colour moved bB_connectingBarrels from 76.38% to 78.99%. `lbz; cmpwi` against a constant (no `extsb`) is a `u8` field cast to `(int)`, e.g. `(int)g_Challenge.opponentCaptainCharID == CHAR_ID_BOWSERJR`.
 seen: debug/debug/rep_7BF0, debug/debug/rep_7730, game/game/ball/ball_physics, game/game/minigame/barrel_batter, and 15 more
 
 ### Store of li -1 where the target has li -1, not li 0xff → declare the field s8, or cast the destination if the global stays u8
@@ -59,7 +60,8 @@ seen: game/game/match_setup/versus_screens, game/game/stadium/sta_c1, main/Unkno
 
 ### Byte compared with cmpwi, or read through extsb, in the target → make the byte s8, or cast the read to (s8)
 `lbz` then `cmpwi` means a signed byte. A `(s8)` cast on a `== 1` test gave `cmpwi` (97.3% to 100%), and fn_800415A8 went from 77.15% to 80.33%. Non-negative constants hide the sign, so check a `-1` compare on the same field.
-seen: debug/debug/rep_0138, debug/debug/rep_0610, debug/debug/rep_7730, game/game/baserunning/runner, and 10 more
+`lbz; extsb.` on a truth test is an s8 read: `(s8)u8field` folds to `cmplwi`, a read through an `s8` view (`((s8 *)&gameSettings)[0x3F]`) keeps the `extsb.` (startGameRelated).
+seen: debug/debug/rep_0138, debug/debug/rep_0610, debug/debug/rep_7730, game/game/baserunning/runner, main/Unknown/File_0x80048eb8, and 10 more
 
 ### Byte or halfword local typed u8, s8, int or s32 → match the type the target loads and extends
 A u8 local with `(s8)` casts at each use scored 76.5, and an s8 local scored 80.58. When every use casts, retype the field to s8 and drop the casts. Identical code with only the extsb register swapped can also mean an s8 field: `int vol = field; vol = (s8)vol;` scored 99.82, and an s8 field assigned to the int local scored 100 (m_sound). An int local gives lbz and cmpwi, and s8 adds extsb. A u8 flag tested in each branch gave 100%, while s32 and BOOL gave 98.1%.
@@ -82,8 +84,8 @@ A clrlwi at the assignment marks a u8 local. A mr there, with clrlwi at each use
 seen: game/game/baserunning/play_result_tracking, game/game/sound/m_sound, menus/menus/main_menu, menus/captain_select/captain_select, and 6 more
 
 ### Narrow local extended before every read, or once at the assignment → measure int and s16 for the local
-An int local takes one extension at the assignment. An s16 local takes one per use. Five s16 locals changed to int moved SelectBetterFielder from 79.61% to 98.71%, but two other functions regressed. An s16 angle local gave 100% where the target extends after each assignment.
-seen: game/game/fielding/fielder, game/game/stadium/sta_c2, game/game/stadium/sta_c5, game/game/stadium/stadium_yoshi_park, and 5 more
+An int local takes one extension at the assignment. An s16 local takes one per use. Five s16 locals changed to int moved SelectBetterFielder from 79.61% to 98.71%, but two other functions regressed. An s16 angle local gave 100% where the target extends after each assignment. The width also moves the schedule with no extension in sight: a switch-assigned class value used once as `x << 16` emitted its `slwi` too early as s32 and in the target's slot as s16 (97.51 to 100); s8 and u8 scored 98.76 and 98.64.
+seen: game/game/fielding/fielder, game/game/stadium/sta_c2, game/game/stadium/sta_c5, game/game/stadium/stadium_yoshi_park, main/Unknown/File_0x80056ae4, and 5 more
 
 ### Field read through lhz, lha, lhax or an (s16) cast → the load's opcode sets the field's signedness
 `lhz` means u16 and `lha` means s16. Retyping InputStruct._08 to u16 took atBat_Fielders from 98.95% to 100%. An `(s16)` cast gave `lhax` on starRankTextIDs. An s16 array subscript did not give `lhax` on dictionary.
@@ -102,8 +104,8 @@ With `int i`, MWCC drops the guard. `s32 j` restored it and moved an unrolled lo
 seen: game/game/baserunning/runner_base_rounding, game/game/match_setup/versus_screens, main/Unknown/File_0x80034e20, main/Unknown/File_0x800625a4, and 5 more
 
 ### Signed or unsigned divide or shift by a constant gives srawi or srwi → write / on the signed value, or the unsigned shift, that the target shows
-Signed `/` by a power of two gave srawi and addze, and `>>` gave another form (fn_1_1DA54 79.5% to 87.2%). `(s32)(field / 2U)` avoids srwi on a u8 field. The magic 0x2AAAAAAB means divide by 12, not 3. A divisor of 20 came from the multiply-high sequence where the source had 40.
-seen: debug/debug/rep_7730, game/game/fielding/fielder, game/game/stadium/sta_c1, main/Unknown/File_0x800dfdd4, and 4 more
+Signed `/` by a power of two gave srawi and addze, and `>>` gave another form (fn_1_1DA54 79.5% to 87.2%). `(s32)(field / 2U)` avoids srwi on a u8 field. A bare `srwi` straight after `lbz` came from `u8field / 2` stored into an s8 byte (`((s8 *)&gameSettings)[0x3E]`); into a u8 byte, `>> 1` gave srawi and `/ 2U` gave `extrwi` (possiblyTransferDataBetweenDifferentRels 79.24 to 79.48, then 79.94 with all four sites). The magic 0x2AAAAAAB means divide by 12, not 3. A divisor of 20 came from the multiply-high sequence where the source had 40.
+seen: debug/debug/rep_7730, game/game/fielding/fielder, game/game/stadium/sta_c1, main/Unknown/File_0x800dfdd4, main/Unknown/File_0x80049878, and 4 more
 
 ### Pointer compared with cmplwi, pointer difference folded to a constant, or pointer declared with a cast → void *, u32 casts, or a typed pointer declaration
 A bss word compared with cmplwi needed `void *` (94.55% to 95.45%). A char pointer difference folds to `li 6`, so cast both sides to u32. A struct pointer declared `T *` gives slwi, add and lwz with displacement, where a cast gives slwi and addi.
@@ -204,3 +206,7 @@ seen: debug REL, game
 ### Named enumerator's value differs from the .s immediate → check the enumerator's numeric value
 A draft used BALL_COLLISION_TYPE_CHOMP_HAZARD (0xB) where the target compared 3, which is BALL_COLLISION_TYPE_STRUCTURE. A named constant does not check its own value, so compare it with the immediate.
 seen: game/game/ball/ball_physics
+
+### Same code, scheduling of address loads differs after an inlined `!= -1` test on a u32 → compare against 0xFFFFFFFF (the SDK sentinel)
+fn_2_E84 inlines stopMenuMusicSlot, which tests a u32 sequence ID. With `!= -1` every instruction matched but the lis/addi address chains were scheduled around the stmw differently (88.75%). Writing the musyx `SND_SEQ_ERROR_ID` (0xFFFFFFFF) gave 100%; the standalone helper scored the same both ways, and stores of -1 made no difference. The two literals have the same value but a different type (int vs unsigned), which moves the expression tree. Try the header's unsigned sentinel before reordering statements.
+seen: menus/menus/rep_01A0

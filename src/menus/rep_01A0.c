@@ -1,11 +1,10 @@
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_01A0
 #include "menus/rep_01A0.h"
 #include "header_rep_data.h"
 #include "menus/yd_step.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "musyx/musyx.h"
 #include "musyx/seq.h"
-
-#pragma inline_max_auto_size(1024)
 
 extern DrawingSceneStruct *currentDrawingItem;
 extern bool32 sndSeqGetValid(s32 seqId);
@@ -25,25 +24,25 @@ extern void **lbl_2_bss_D984;
 void fn_2_10AC(void **arg0) {
     arg0[0] = (void *)((u32)arg0[0] + (u32)arg0);
     arg0[1] = (void *)((u32)arg0[1] + (u32)arg0);
-    menuMusicSequenceIds[0] = -1;
+    menuMusicSequenceIds[0] = SND_SEQ_ERROR_ID;
     lbl_2_bss_D958[0] = -1;
-    menuMusicSequenceIds[1] = -1;
+    menuMusicSequenceIds[1] = SND_SEQ_ERROR_ID;
     lbl_2_bss_D958[1] = -1;
-    menuMusicSequenceIds[2] = -1;
+    menuMusicSequenceIds[2] = SND_SEQ_ERROR_ID;
     lbl_2_bss_D958[2] = -1;
-    menuMusicSequenceIds[3] = -1;
+    menuMusicSequenceIds[3] = SND_SEQ_ERROR_ID;
     lbl_2_bss_D958[3] = -1;
     lbl_2_bss_D984 = arg0;
 }
 
 // .text:0x00001018 size:0x94 mapped:0x806400AC
 void stopMenuMusicSlot(u16 slot) {
-    if (menuMusicSequenceIds[slot] != -1) {
+    if (menuMusicSequenceIds[slot] != SND_SEQ_ERROR_ID) {
         if (sndSeqGetValid(menuMusicSequenceIds[slot])) {
-            sndSeqVolume(0, 0, menuMusicSequenceIds[slot], 1);
+            sndSeqVolume(0, 0, menuMusicSequenceIds[slot], SND_SEQVOL_STOP);
             sndSeqStop(menuMusicSequenceIds[slot]);
         }
-        menuMusicSequenceIds[slot] = -1;
+        menuMusicSequenceIds[slot] = SND_SEQ_ERROR_ID;
         lbl_2_bss_D958[slot] = -1;
     }
 }
@@ -77,7 +76,7 @@ void fn_2_D88(u16 slot, s16 song) {
 
 // .text:0x00000D08 size:0x80 mapped:0x8063FD9C
 void fn_2_D08(u16 slot, u16 time, u8 mode) {
-    if (menuMusicSequenceIds[slot] != -1) {
+    if (menuMusicSequenceIds[slot] != SND_SEQ_ERROR_ID) {
         if (sndSeqGetValid(menuMusicSequenceIds[slot])) {
             sndSeqVolume(0, time, menuMusicSequenceIds[slot], mode);
         }
@@ -86,8 +85,8 @@ void fn_2_D08(u16 slot, u16 time, u8 mode) {
 
 // .text:0x00000C74 size:0x94 mapped:0x8063FD08
 void setMenuSoundEffectVolume(u8 volume) {
-    if (currentMenuSoundEffectVoice != -1 && sndFXCheck(currentMenuSoundEffectVoice) == currentMenuSoundEffectVoice) {
-        sndFXCtrl(currentMenuSoundEffectVoice, 7, volume);
+    if (currentMenuSoundEffectVoice != SND_ID_ERROR && sndFXCheck(currentMenuSoundEffectVoice) == currentMenuSoundEffectVoice) {
+        sndFXCtrl(currentMenuSoundEffectVoice, SND_MIDICTRL_VOLUME, volume);
     } else {
         menuSoundEffectVolume = volume;
     }
@@ -95,9 +94,9 @@ void setMenuSoundEffectVolume(u8 volume) {
 
 // .text:0x00000C18 size:0x5C mapped:0x8063FCAC
 void stopMenuSoundEffect(void) {
-    if (currentMenuSoundEffectVoice != -1 && sndFXCheck(currentMenuSoundEffectVoice) == currentMenuSoundEffectVoice) {
+    if (currentMenuSoundEffectVoice != SND_ID_ERROR && sndFXCheck(currentMenuSoundEffectVoice) == currentMenuSoundEffectVoice) {
         sndFXKeyOff(currentMenuSoundEffectVoice);
-        currentMenuSoundEffectVoice = -1;
+        currentMenuSoundEffectVoice = SND_ID_ERROR;
     }
 }
 
@@ -107,9 +106,9 @@ void menuSoundEffectFadeStep(void) {
     if (menuSoundEffectVolume < 0.0f) {
         menuSoundEffectVolume = 0.0f;
     }
-    sndFXCtrl(currentMenuSoundEffectVoice, 7, menuSoundEffectVolume);
+    sndFXCtrl(currentMenuSoundEffectVoice, SND_MIDICTRL_VOLUME, menuSoundEffectVolume);
     if (menuSoundEffectVolume == 0.0f) {
-        menuSoundEffectFadeActive = 0;
+        menuSoundEffectFadeActive = FALSE;
         stopMenuSoundEffect();
         removeCurrentDrawingItem();
     }
@@ -119,13 +118,13 @@ void menuSoundEffectFadeStep(void) {
 void startMenuSoundEffectFadeOut(u16 frames) {
     DrawingSceneStruct *item;
 
-    if (menuSoundEffectFadeActive == 0 && currentMenuSoundEffectVoice != -1 &&
+    if (menuSoundEffectFadeActive == FALSE && currentMenuSoundEffectVoice != SND_ID_ERROR &&
         sndFXCheck(currentMenuSoundEffectVoice) == currentMenuSoundEffectVoice) {
         item = insertSceneTask(menuSoundEffectFadeStep, 0x8000);
         if (frames == 0) {
             frames = 1;
         }
         item->unk_14 = -menuSoundEffectVolume / frames;
-        menuSoundEffectFadeActive = 1;
+        menuSoundEffectFadeActive = TRUE;
     }
 }

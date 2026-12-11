@@ -131,8 +131,8 @@ seen: game/game/fielding/fielder
 seen: game/game/fielding/fielder
 
 ### Negated value in a sum or product → negate in its own statement, first operand first
-`delta = -delta; v += delta;` matched a fneg then fadds, where `v -= delta` gave fsubs. Negate at the point of use: `ang = -shortAngleToRad()` scored 97.45% when inlined, against 99.01% for the separate form.
-seen: game/game/fielding/fielder, game/game/stadium/sta_c2
+`delta = -delta; v += delta;` matched a fneg then fadds, where `v -= delta` gave fsubs. Negate at the point of use: `ang = -shortAngleToRad()` scored 97.45% when inlined, against 99.01% for the separate form. `-32768.f * t` folds the sign into a pooled -32768.0 constant. Where the target has `fneg` then `fmuls` and no negative constant in the pool, write `32768.f * -t` (hwLowPassFrqToCoef).
+seen: game/game/fielding/fielder, game/game/stadium/sta_c2, main/Musyx/hardware
 
 ### fabs spelling differs → call fabsf() from math.h
 `fabsf()` from math.h gave 100%. A file-wide `static inline f64 fabs(f64 x) { return __fabs(x); }` matched one family. Two other functions did better with the plain form, so measure per function.

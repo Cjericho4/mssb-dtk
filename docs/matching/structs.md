@@ -8,6 +8,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Global access through a cast gives base-in-r0 codegen → declare the global as an array of the struct
 - Pointer local for an array element vs plain indexing → measure both
 - Stack slots in the wrong place → declare locals in reverse of the target's slot order
+- Small struct locals sit below an Mtx whatever the declaration order, target has them above → one array of them
 - Frame size differs but the instructions match → size the highest-addressed local
 - Struct size or padding wrong → fix the shared struct, not each field offset
 - A loop or stride walks past a struct's declared size → the field is an array, check the gap to the next field
@@ -16,7 +17,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Frame larger or smaller than the target → measure block scope against function-scope hoisting
 - Cached local scores worse than re-reading the field → re-read the field at each use
 - Struct passed or assigned by value gives a different copy or register → pass or assign by value
-- Huge global object load moves past stores → file-local view under 0xFFFF bytes
+- Huge global object load moves past stores, or a just-stored field is forwarded where the target reloads it → file-local view under 0xFFFF bytes
 - Stores come out in the wrong order → write the stores in the target's order
 - Constant offset folds into the base the wrong way → keep the offset in the load
 - Raw byte offset into a struct array reassociates → take the element address, add the field offset, then index
@@ -40,8 +41,8 @@ Typed indexing folds the offset into `add; lwz 8(rX)`, and a typed extern can fo
 seen: main/Unknown/model, menus/menus/rep_0B08, menus/menus/rep_0AB0, menus/menus/text_42BE8 and 4 more
 
 ### Global access through a cast gives base-in-r0 codegen → declare the global as an array of the struct
-`(PadInput *)&AtBat_ButtonInput1` scored 86.8. `extern PadInput AtBat_ButtonInput1[4]`, indexed directly, scored 97.4 and matched the target's addressing. An extern struct's fields (`lbl.field`) gave the target's lwz; sth; cmplwi order where a pointer local did not.
-seen: menus/menus/menu_camera, menus/menus/rep_0AB0, menus/menus/text_3C03C, Unknown/File_0x800a7670
+`(PadInput *)&AtBat_ButtonInput1` scored 86.8. `extern PadInput AtBat_ButtonInput1[4]`, indexed directly, scored 97.4 and matched the target's addressing. An extern struct's fields (`lbl.field`) gave the target's lwz; sth; cmplwi order where a pointer local did not. A store through a cast (`((PadInput *)&g_PadInput)[port].rep |= ...`) also counts as an unknown store: MWCC forgets the values it forwarded from earlier pointer-global stores and reloads them, where the target keeps them in registers. Declaring `g_PadInput` as `PadInput[4]` in `UnknownHomes_Static.h` took fn_2_54BB0 from 88.03 to 95.33 and changed no other unit.
+seen: menus/menus/menu_camera, menus/menus/rep_0AB0, menus/menus/text_3C03C, Unknown/File_0x800a7670, menus/menus/dictionary
 
 ### Pointer local for an array element vs plain indexing → measure both
 These levers conflict and each won somewhere. Constant indices into one global array: plain access gave 100 and a pointer local per element gave 92.43, because the pointer reloads lis/addi. One element used many times at a variable index: `Runner *r = &g_Runners[i];` was right. `scoutState.entries[i]` indexing took a function from 88.3 to 99.8. A `CharacterStats *` local into inMemRoster did not match, and direct `inMemRoster[team][player]` did.
@@ -50,6 +51,10 @@ seen: game/game/baserunning/runner, main/Unknown/team_management_screens, main/U
 ### Stack slots in the wrong place → declare locals in reverse of the target's slot order
 MWCC gives the first-declared local the highest stack address. Declaring four Quaternion locals as c3, c2, c1, c0 matched the target's offsets (99.14 to 99.25). Counter case: runner_base_rounding matched in draft order, so check the offsets before reordering.
 seen: game/game/sound/m_sound, game/game/stadium/sta_c5, main/text/text, text/sprite_draw and 2 more
+
+### Small struct locals sit below an Mtx whatever the declaration order, target has them above → one array of them
+Four `Quaternion` locals came out below two `Mtx` locals in every declaration order; only the order inside each group changed. The target had the four 16-byte slots above the matrices. `Quaternion c[4]` put them there (98.75 to 98.97, then 100 once a prototype was fixed). Declaration order still ranks the matrices among themselves.
+seen: main/Unknown/File_0x8001fe00
 
 ### Frame size differs but the instructions match → size the highest-addressed local
 Only frame rounding shows a local's size. Sweep the highest local: a 0x20 guess gave a 0x50 frame against the target's 0x40, and 0x14 to 0x1C all match. `char buf[32]` in place of `u8 buf[0x28]` removed a 0x10 overshoot (99.97 to 100). An unused pad local is dropped, so `f32 sc[4]` gives the slot. Also count saved registers: seven give a 0x30 frame, six give 0x20.
@@ -83,9 +88,9 @@ seen: main/Unknown/File_0x80024d2c, main/Unknown/team_management_screens, main/U
 A by-value Vec parameter is a private copy, so the compiler knows the source cannot alias the destination. `fn_3_C48D0(handle, Vec pos)` went from 98.80 to 100. A GXColor argument must be by value, as in `GXSetTevColor`. A local prototype with the wrong argument type gives the wrong ABI, since a struct argument passes its address.
 seen: game/game/stadium/sta_c1, stadium_draw, menus/text_1B1BC, game/game/stadium/sta_c4
 
-### Huge global object load moves past stores → file-local view under 0xFFFF bytes
-MWCC 2.6 schedules a load past stores into a .bss object only when its declared size is 0xFFFF bytes or more. With the full-size struct every shape hoisted the load (68%). Any size from 0xFFFE down gave 100%. In starMenuCursor, `prev = cur; cur -= n;` forwarded `cur` from a register, and the smaller view gave 87.1 to 99.95. The view also changes CSE: with the full g_TeamManagement, `zMenuPageLoaded[port]` came out as `lbzu` and the cursor read re-added the port; with the view both shared one `base + port` register (91.4 to 93.4, 95.6 to 97.6).
-seen: game/game/match_setup/createTeamManagementScreen_inGame, Unknown/orderchange.c, main/Unknown/File_0x80058394
+### Huge global object load moves past stores, or a just-stored field is forwarded where the target reloads it → file-local view under 0xFFFF bytes
+MWCC 2.6 schedules a load past stores into a .bss object only when its declared size is 0xFFFF bytes or more. With the full-size struct every shape hoisted the load (68%). Any size from 0xFFFE down gave 100%. In starMenuCursor, `prev = cur; cur -= n;` forwarded `cur` from a register, and the smaller view gave 87.1 to 99.95. The view also changes CSE: with the full g_TeamManagement, `zMenuPageLoaded[port]` came out as `lbzu` and the cursor read re-added the port; with the view both shared one `base + port` register (91.4 to 93.4, 95.6 to 97.6). The reverse symptom has the same cause: where the target stores a g_TeamManagement field and reloads it (`sth; lha` on one address) and ours forwards the register (`extsh`), the view gave the reload (drawStarProgressionMenu 83.56 to 96.02).
+seen: game/game/match_setup/createTeamManagementScreen_inGame, Unknown/orderchange.c, main/Unknown/File_0x80058394, main/Unknown/File_0x80056ae4
 
 ### Stores come out in the wrong order → write the stores in the target's order
 Reordering record field stores to the target's order took one function from 77.18 to 85.43. A fade record built with raw offsets scored 84, and the same stores in order through a struct view reached 100. A chained `a = b = v` stores the right-hand member first, so `p->_38 = p->_3C = 10.0f` matched.

@@ -129,7 +129,7 @@ extern CharStaticIndex characterStaticIndexes[54];
 extern ScoutMission scoutMissionTable[13];
 extern StarMissionRequirement starMissionRequirementsTable[32][10];
 extern StarMissionDisplayRule starMissionDisplayRules[32][10];
-extern u16 starRankTextIDs[34];
+extern s16 starRankTextIDs[34];
 extern s16 starMenuSizes[12];
 extern s16 starRankByMissionCount[5][11];
 

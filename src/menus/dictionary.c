@@ -4,6 +4,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
 #include "menus/yd_step.h"
+#include "menus/text_94854.h"
 #include "game/challenge/challenge_state.h"
 #include "Dolphin/vec.h"
 #include "Dolphin/mtx.h"
@@ -37,9 +38,8 @@ extern u8 lbl_8037169C[0x1C];
 
 extern void fn_8000F4B8(int arg0, int arg1, int arg2, int arg3);
 extern void fn_2_54474(void);
-extern void fn_2_94854(void);
-extern void menuCamera_setFollowSlot(void);
-extern void menuCamera_setEyeFollowsSlot(void);
+extern void menuCamera_setFollowSlot(s16 slot);
+extern void menuCamera_setEyeFollowsSlot(u8 follows);
 extern void menuCamera_snapToPreset(void);
 extern void fn_2_549B4(void);
 extern void fn_8006295C(void);
@@ -76,11 +76,7 @@ typedef struct {
 #define WAH(off) (*(s16 *)&lbl_2_bss_1A8234[(off)])
 #define WB(off)  (lbl_2_bss_1A824C[(off)])
 #define WBH(off) (*(s16 *)&lbl_2_bss_1A824C[(off)])
-#define WD(off)  (w[(off)])
-#define WDH(off) (*(s16 *)&w[(off)])
-#define TBL16(off) (*(s16 *)&tbl[(off)])
-#define PADB(i, off) (*(u8  *)((u8 *)&g_PadInput + (i) * 0x20 + (off)))
-#define PADH(i, off) (*(u16 *)((u8 *)&g_PadInput + (i) * 0x20 + (off)))
+#define TBL16(off, i) (*(s16 *)&tbl[(off) + (i) * 2])
 
 // Row-widget callbacks (formerly text_5597C.c): fn_2_54BB0 installs them in
 // its row tables. Defined highest address first (-inline deferred).
@@ -837,41 +833,36 @@ s32 fn_2_5597C(void) {
 }
 
 void fn_2_54BB0(void) {
-    u8 *w;
-    const u8 *tbl;
-    Static_MSSB_Data *st;
-    DrawingSceneStruct *item;
+    const u8 *tbl = lbl_2_data_1F8F0;
+    DrawingSceneStruct *item = currentDrawingItem;
+    Static_MSSB_Data *st = &Static_Stats_Tables;
     DrawingSceneStruct *d;
     const MenuRowDef *rows;
     u8 *dst;
     int i;
     s16 n;
-    u16 buttons;
+    E(u16, INPUT_BUTTON) buttons;
     Vec v;
 
-    w = lbl_2_bss_1A8250;
-    tbl = lbl_2_data_1F8F0;
-    st = &Static_Stats_Tables;
     lbl_2_bss_1A8248 = &g_Challenge;
-    lbl_2_bss_1A824C = w;
+    lbl_2_bss_1A824C = lbl_2_bss_1A8250;
     lbl_2_bss_1A8244 = superstarUnlocked;
     lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
-    lbl_2_bss_1A8234 = w;
-    lbl_2_bss_1A8230 = &w[0x162998];
-    item = currentDrawingItem;
+    lbl_2_bss_1A8234 = lbl_2_bss_1A8250;
+    lbl_2_bss_1A8230 = lbl_2_bss_1A8250 + 0x162998;
 
-    if ((s32)PADB((s8)WB(0x197863), 0xC) == 0xC) {
-        PADH((s8)WB(0x197863), 0x4) |= PADH((s8)WB(0x197863), 0x0);
+    if ((s32)g_PadInput[(s8)WB(0x197863)]._0C == 0xC) {
+        g_PadInput[(s8)WB(0x197863)].rep |= g_PadInput[(s8)WB(0x197863)].hold;
     }
 
     switch (menuControlVariables->currentState) {
     case 0:
-        memset(w, 0, 0x1978FC);
+        memset(lbl_2_bss_1A8250, 0, 0x1978FC);
         fn_2_54474();
         WB(0x197848) = 1;
-        fn_2_94854();
-        menuCamera_setFollowSlot();
-        menuCamera_setEyeFollowsSlot();
+        fn_2_94854(0);
+        menuCamera_setFollowSlot(-1);
+        menuCamera_setEyeFollowsSlot(0);
         menuCamera_snapToPreset();
         g_d_GameSettings.StadiumID = 0;
         WB(0x197863) = st->playerNumberByPort[0];
@@ -943,20 +934,20 @@ void fn_2_54BB0(void) {
         break;
 
     case 5:
-        if (PADH((s8)WD(0x197863), 0x4) == 1) {
-            WDH(0x1976F6) = WDH(0x1976F4);
+        if (g_PadInput[(s8)WB(0x197863)].rep == PAD_BUTTON_LEFT) {
+            WBH(0x1976F6) = WBH(0x1976F4);
             WBH(0x1976F4) = (WBH(0x1976F4) + 10) % 11;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (PADH((s8)WD(0x197863), 0x4) == 2) {
-            WDH(0x1976F6) = WDH(0x1976F4);
+        } else if (g_PadInput[(s8)WB(0x197863)].rep == PAD_BUTTON_RIGHT) {
+            WBH(0x1976F6) = WBH(0x1976F4);
             WBH(0x1976F4) = (WBH(0x1976F4) + 1) % 11;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
-        buttons = PADH((s8)WB(0x197863), 0x2);
-        if (buttons & 0x100) {
+        buttons = g_PadInput[(s8)WB(0x197863)].trg;
+        if (buttons & PAD_BUTTON_A) {
             menuControlVariables->currentState = 6;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-        } else if (buttons & 0x200) {
+        } else if (buttons & PAD_BUTTON_B) {
             menuControlVariables->currentState = 8;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
@@ -988,8 +979,7 @@ void fn_2_54BB0(void) {
     case 9:
         fn_2_72054(0, 0x11);
         WBH(0x19772E) = 0xE7;
-        WBH(0x197700) = TBL16(0x664 + WBH(0x1976F4) * 2);
-        WBH(0x1976FE) = WBH(0x197700);
+        WBH(0x1976FE) = WBH(0x197700) = TBL16(0x664, WBH(0x1976F4));
         WBH(0x1976FC) = 0;
         WBH(0x1976FA) = 0;
         WB(0x197822) = 0;
@@ -1008,30 +998,30 @@ void fn_2_54BB0(void) {
         break;
 
     case 12:
-        if (PADH((s8)WD(0x197863), 0x4) == 1) {
-            WDH(0x1976F6) = WDH(0x1976F4);
+        if (g_PadInput[(s8)WB(0x197863)].rep == PAD_BUTTON_LEFT) {
+            WBH(0x1976F6) = WBH(0x1976F4);
             WBH(0x1976F4) = (WBH(0x1976F4) + 10) % 11;
             WBH(0x197700) = WBH(0x1976FE);
             WBH(0x1976FC) = WBH(0x1976FA);
-            WBH(0x1976FE) = TBL16(0x664 + WBH(0x1976F4) * 2);
+            WBH(0x1976FE) = TBL16(0x664, WBH(0x1976F4));
             WBH(0x1976FA) = 0;
             WB(0x197822) = 0;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             WA(0x1626DC) = 1;
             menuControlVariables->currentState = 0xF;
-        } else if (PADH((s8)WD(0x197863), 0x4) == 2) {
-            WDH(0x1976F6) = WDH(0x1976F4);
+        } else if (g_PadInput[(s8)WB(0x197863)].rep == PAD_BUTTON_RIGHT) {
+            WBH(0x1976F6) = WBH(0x1976F4);
             WBH(0x1976F4) = (WBH(0x1976F4) + 1) % 11;
             WBH(0x197700) = WBH(0x1976FE);
             WBH(0x1976FC) = WBH(0x1976FA);
-            WBH(0x1976FE) = TBL16(0x664 + WBH(0x1976F4) * 2);
+            WBH(0x1976FE) = TBL16(0x664, WBH(0x1976F4));
             WBH(0x1976FA) = 0;
             WB(0x197822) = 0;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             WA(0x1626DC) = 1;
             menuControlVariables->currentState = 0xF;
-        } else if (PADH((s8)WD(0x197863), 0x4) == 8 || PADH((s8)WD(0x197863), 0x4) == 4) {
-            WDH(0x197700) = WDH(0x1976FE);
+        } else if (g_PadInput[(s8)WB(0x197863)].rep == PAD_BUTTON_UP || g_PadInput[(s8)WB(0x197863)].rep == PAD_BUTTON_DOWN) {
+            WBH(0x197700) = WBH(0x1976FE);
             WBH(0x1976FC) = WBH(0x1976FA);
             fn_2_46D94(&WBH(0x1976FA), &WBH(0x1976FE), WBH(0x19772E), 5, 9);
             WBH(0x1976F4) = fn_2_5597C();
@@ -1039,12 +1029,12 @@ void fn_2_54BB0(void) {
             WA(0x1626DC) = 1;
             menuControlVariables->currentState = 0xF;
         } else {
-            buttons = PADH((s8)WD(0x197863), 0x2);
-            if ((buttons & 0x100) && (n = TBL16(0x494 + (WDH(0x1976FA) + WDH(0x1976FE)) * 2)) >= 2) {
-                WD(0x197822) = ((s8)WD(0x197822) + 1) % n;
+            buttons = g_PadInput[(s8)WB(0x197863)].trg;
+            if ((buttons & PAD_BUTTON_A) && (n = TBL16(0x494, WBH(0x1976FA) + WBH(0x1976FE))) >= 2) {
+                WB(0x197822) = ((s8)WB(0x197822) + 1) % n;
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 WA(0x1627AE) = 1;
-            } else if (buttons & 0x200) {
+            } else if (buttons & PAD_BUTTON_B) {
                 menuControlVariables->currentState = 0xD;
                 sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
             }
@@ -1092,7 +1082,7 @@ void fn_2_54BB0(void) {
         break;
 
     case 18:
-        WD(0x1972BC) = 1;
+        WB(0x1972BC) = 1;
         fn_2_4E7EC();
         resetGameStadiumStateOnExit();
         maybeLoadsGameSoundFiles();

@@ -2492,7 +2492,7 @@ void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 sty
         vtx[2].s = vtx[3].s = 0x400;
         vtx[0].t = vtx[3].t = 0;
         vtx[1].t = vtx[2].t = 0x400;
-        DrawSprite_TexObj(vtx, screenTextArray.textBanks[style + 2], 0x400);
+        DrawSprite_TexObj(vtx, screenTextArray.textBanks[style + 2]);
     } else if (style == 3) {
         renderSprite(vtx, screenTextArray.textBanks[11], 0x400, 0x400);
     } else if (style == 2) {
@@ -2541,10 +2541,10 @@ void DrawText(s32 blockIndex) {
     speedOverride = -1;
 
     if (text->maxLettersToDraw >= 3) {
-        if (((g_PadInput._02 & 0x1100) && (screenTextArray.skipFlags & 1))
-         || ((g_PadInput._22 & 0x1100) && (screenTextArray.skipFlags & 2))
-         || ((g_PadInput._42 & 0x1100) && (screenTextArray.skipFlags & 4))
-         || ((g_PadInput._62 & 0x1100) && (screenTextArray.skipFlags & 8))) {
+        if (((g_PadInput[0].trg & 0x1100) && (screenTextArray.skipFlags & 1))
+         || ((g_PadInput[1].trg & 0x1100) && (screenTextArray.skipFlags & 2))
+         || ((g_PadInput[2].trg & 0x1100) && (screenTextArray.skipFlags & 4))
+         || ((g_PadInput[3].trg & 0x1100) && (screenTextArray.skipFlags & 8))) {
             text->unk34 = 1;
             text->maxLettersToDraw = 0x2710;
         }

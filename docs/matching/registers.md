@@ -6,12 +6,14 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Statement, load, or store order differs from target → move one statement at a time
 - Same statements, different register numbers or stack slots → change local declaration order
 - Global or pointer local used in several places → measure cached local against direct access
+- Menu work buffer cached in a local, target stores pointer globals through `addi`/`stw 0` → assign from the array, read through the globals
 - Array element base in the wrong register, or re-derived at each access → pointer local or direct index, per site
 - Saved-register list or frame size differs from target → compare the prologue, then move the local's scope
 - Index or address sum has a constant in the displacement, or its terms in the wrong order → put the base or constant first
 - Call argument loads through an extra copy → pass the expression straight into the argument list
 - Field or global read after a store or call is cached, or re-read where target reuses a register → measure per site
 - Caller registers change, or an argument is in the wrong register → match the callee's prototype and argument order
+- Extra `li` for a constant argument the target takes from a store's register → the callee has fewer parameters
 - Local or address set before or after a call differs from target → move it to the side the target uses
 - Read-modify-write differs from target → split into two statements, or test +=, -=, and x = x op k
 - Commutative expression uses the same opcodes in other registers → swap the operands
@@ -38,6 +40,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Target saves a parameter ours drops, every saved register shifted → check the call arguments for a wrong parameter
 - Parameter masked into a temp, copied with `mr` to a saved register, then masked again → `u32 a = (u8)p; u8 b = a;`
 - Call result stored with `stwu` after the compare, not `stw; lwzu` before it → `if ((s->f = call()) != K)`
+- Int-to-float temp slots of `x = a / k; y = s * x;` pairs swap (s before a) → a later compound `x op= ...` on the same float local
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
@@ -50,6 +53,10 @@ seen: game/game/fielding/fielder, game/game/camera/camera_script, main/Unknown/F
 ### Global or pointer local used in several places → measure cached local against direct access
 The target re-reads a global at each use, and then a cached local takes a saved register. Other times the target holds one base across several uses, and a cache at function top matches. Caching at the top moved mainMenuScreen from 90.39 to 96.30 and lowered three other functions in the same unit. A cache for only the first access gave 84.67, against 63.03 with no cache (fn_1_66C4). Dropping a cached pointer gave 94.24 to 97.15 in one function and 99.67 to 72.87 in another. Cache a base only where the target keeps it live across several uses. The cache can cover only some uses: in setFielderValues the target kept the `g_GameLogic` address in r30 for the whole function and ours re-formed it with lis and addi at a late use (99.64, two instructions long); a `GameControlsStruct*` local declared with the other pointer locals and used only at that late site gave 100, where operand order, casts and retyping the field did nothing. Naming one piece of a shared address chain promotes that piece, so name only what the target keeps. An `s8` field read once (lbz + extsb) and shared by a table index and the next branch, coloured `lbz r6; extsb r4,r6` where the target had `lbz r4; extsb r4,r4`: an `int` local loaded just before that statement, used only until the next call, fixed it (99.91 to 100); an `s8` local did not.
 seen: main/Unknown/File_0x80056f70, menus/menus/main_menu, game/game/batting/batter, game/game/stadium/sta_c1, game/game/fielding/fielder and 17 more
+
+### Menu work buffer cached in a local, target stores pointer globals through `addi`/`stw 0` → assign from the array, read through the globals
+In the menus prologue that sets `lbl_2_bss_1A824C = lbl_2_bss_1A8250` and its siblings, the target keeps each pointer global's address in a register (`addi rX, sym@l; stw rV, 0(rX)`), reads the active port only after every store, and reuses the forwarded value inside the switch cases. A `u8 *w = lbl_2_bss_1A8250` local, with accesses through `w`, folded the stores into `stw sym@l(rY)`, hoisted the read above them and took a saved register. Assigning every global straight from `lbl_2_bss_1A8250` and reading through `lbl_2_bss_1A824C` took fn_2_54BB0 from 86.05 to 86.70, and moving the `item`/`tbl`/`st` initialisers to the declarations then gave 88.03.
+seen: menus/menus/dictionary
 
 ### Array element base in the wrong register, or re-derived at each access → pointer local or direct index, per site
 A pointer local keeps one base in a callee-saved register. Indexing makes the target's lis and addi repeat at each access. Where the target keeps one base across a call, a pointer matched (42.4 to 96.83). Where it rebuilds the base at each access, indexing matched. Converting every access in one function gave 43.14, so decide per site. A pointer declared at the top gave 89.86, while assigning it only inside the block that stores through it gave 100. A zero-displacement `lhzx` in the target means no local pointer exists.
@@ -74,6 +81,10 @@ seen: game/game/fielding/fielder, game/game/stadium/stadium_framework, menus/men
 ### Caller registers change, or an argument is in the wrong register → match the callee's prototype and argument order
 Check every callee prototype against its definition and the argument's real type. A `u8` prototype where the definition takes `s8` made the argument a separate value and changed colouring across the block. A `u16` parameter changed the caller's registers, so fix the callers in the same change. Declaring a missing third parameter and passing `&table[idx]` matched a function stuck at 93.11 for four passes. A swapped argument pair (texMap and 0) reached 100 once the order was fixed. Parameter order sets load order: moving a float parameter took one function from 90.88 to 99.25, and moving an int flag last took three functions to 100.
 seen: main/Unknown/File_0x8003a37c, game/game/ball/ball_visuals, game/game/batting/star_hit_sprites, menus/menus/text_0323C and 6 more
+
+### Extra `li` for a constant argument the target takes from a store's register → the callee has fewer parameters
+fn_8001FE00 ended with `li r5, 0` shared by the `sth` zeros and the call, ours loaded the zero twice; every respelling stayed at 98.97. The body of DrawSprite_TexObj never reads its third parameter and two other DOL callers leave r5 unset, so the r5 was only the stores' zero. Calling it with two arguments gave 100. Check the callee's body and other call sites before chasing an argument's register.
+seen: main/Unknown/File_0x8001fe00
 
 ### Local or address set before or after a call differs from target → move it to the side the target uses
 A local assigned before a call that clobbers registers can take a saved register. Declare it first, then assign it after the call (82 to 97). Address math placed before a call gave 416 bytes against the target's 464 (46.57%). Placed after the calls, it gave 464 bytes (58.30%). A store the target makes before a call goes above it (81.9 to 100). A saved base pointer must be set before the call, since a set after the call is copy-propagated away. Other addresses the target computes after the call, so test both sides.
@@ -153,7 +164,8 @@ seen: main/C3/actor/act, main/Unknown/File_0x80025c58.c, twelve-small-DOL-files 
 
 ### One-use local or temp changes allocation across a routine → remove it and use the field or expression directly
 A one-use local in a long routine can decide which register holds a counter or base. Removing one fixed a function (98.94 to 100) by folding the counter into a post-increment in the loop condition. In practice_fieldingRelated, removing a one-use `state` local moved the routine from 93.925 to 100. Test the field directly.
-seen: game/game/stadium/sta_c1, practice_modes (practice_fieldingRelated)
+A u8 `captain` local read before byte stores through `(u8 *)&gameSettings` swapped three registers; reading `g_Challenge.captainCharID` in each compare matched (99.71 to 100), and MWCC still loaded it once.
+seen: game/game/stadium/sta_c1, practice_modes (practice_fieldingRelated), main/Unknown/File_0x80049878
 
 ### Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
 The star-move code (`translateStarPitchHitIndex(star - 1)`, then `swing = star - 1; pitch = star - 1;`) keeps `star` live across the call and recomputes pitch from it, while swing reuses the argument's value. Ours CSE'd both to the argument. `pitch = (u8)star - 1` (or `star - 1U`) gives a different expression tree and the target's code (96.9 to 100 with other fixes). The same block appears in text_76874.
@@ -178,3 +190,7 @@ seen: main/Musyx/synth_vsamples
 ### Call result stored with `stwu` after the compare, not `stw; lwzu` before it → `if ((s->f = call()) != K)`
 `s->f = call(); if (s->f != K)` stored, then reloaded with `lwzu` before `addis; cmplwi`. Comparing the assignment's value, `if ((s->f = call()) != K)`, gave the target's `addis; cmplwi; stwu` (95.95 to 98.74).
 seen: main/Musyx/synth_vsamples
+
+### Int-to-float temp slots of `x = a / k; y = s * x;` pairs swap (s before a) → a later compound `x op= ...` on the same float local
+MWCC folds `f = conv(a) / k;` forward into the next use, so `s` is converted (and its stack temp allocated) first. A later statement that reads and writes `f` (`f /= k`, `f *= v`, `f = f * v`) stops that for every earlier pair, which keep source order; pairs after it still fold. In byteWiseMultiply, bytes 0-2 as `f = c / 255.0f; r = s * f;` and byte 3 as `f = s; f *= c / 255.0f;` gave the target's slot order (89.38 to 95.81). Computing each byte into its own int and OR-ing them at the end fixed the OR registers (98.72).
+seen: main/Unknown/sub

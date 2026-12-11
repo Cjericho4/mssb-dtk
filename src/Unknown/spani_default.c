@@ -216,7 +216,7 @@ void maybeProcessUIUpdates(void) {
     Mtx mtxA;
     u8* part;
 
-    if (g_PadInput._00 & INPUT_BUTTON_START) {
+    if (g_PadInput[0].hold & INPUT_BUTTON_START) {
         held = *(u16*)((u8*)&g_PadInput + 0x64);
         if (held & 1) {
             if ((s32)uiDrawLoopEnd > (s32)uiDrawLoopStart) {

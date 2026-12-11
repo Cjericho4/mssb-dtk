@@ -98,7 +98,7 @@ void fn_1_282F4(void) {
         }
         break;
     case 3:
-        if (g_PadInput._02 & INPUT_BUTTON_B) {
+        if (g_PadInput[0].trg & INPUT_BUTTON_B) {
             fn_800AD830(st->ctx);
             scene->step++;
         }
