@@ -961,5 +961,23 @@
   "from": 99.681,
   "to": 99.723,
   "desc": "swap declarations `s8 *pn;` / `s8 playerNumber;`"
+ },
+ {
+  "rule": "perm",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/C3/control/frustum",
+  "function": "checkObjectVisibility",
+  "from": 99.181,
+  "to": 99.353,
+  "desc": "order face,worldBox,clipBox,frustum,j,i,f,hit,result,corners,andFlags,orFlags,hitB"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/C3/control/frustum",
+  "function": "checkObjectVisibility",
+  "from": 99.353,
+  "to": 99.426,
+  "desc": "move `s32 hit;` first"
  }
 ]

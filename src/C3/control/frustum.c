@@ -12,21 +12,19 @@ u8 lbl_80111688[6][4] = {
 Frustum lbl_803CB1FC[4];
 
 s32 checkObjectVisibility(s32 slot, Vec* box, MtxPtr mtx) {
+    s32 hit;
     Vec face[4];
     Vec worldBox[8];
     Vec clipBox[8];
     Frustum* frustum;
-    u8* corners;
-    s32 i;
-    s32 hit;
-    s32 hitB;
-    u8* cornersB;
     s32 j;
-    s32 k;
+    s32 i;
+    u8 f;
     s32 result;
+    u8* corners;
     u8 andFlags;
     u8 orFlags;
-    u8 f;
+    s32 hitB;
 
     PSMTXMultVecArray(mtx, box, worldBox, 8);
     frustum = &lbl_803CB1FC[slot];
@@ -60,9 +58,10 @@ s32 checkObjectVisibility(s32 slot, Vec* box, MtxPtr mtx) {
         }
     }
 
+    j = 6;
     corners = lbl_80111688[0];
     hit = 0;
-    for (j = 6; j != 0; j--) {
+    for (; j != 0; j--) {
         face[0] = frustum->corners[corners[0]];
         face[1] = frustum->corners[corners[1]];
         face[2] = frustum->corners[corners[2]];
@@ -78,33 +77,37 @@ s32 checkObjectVisibility(s32 slot, Vec* box, MtxPtr mtx) {
         return 2;
     }
 
-    cornersB = lbl_80111688[0];
+    j = 6;
+    corners = lbl_80111688[0];
     hitB = 0;
-    for (k = 6; k != 0; k--) {
-        face[0] = worldBox[cornersB[0]];
-        face[1] = worldBox[cornersB[1]];
-        face[2] = worldBox[cornersB[2]];
-        face[3] = worldBox[cornersB[3]];
-        cornersB += 4;
+    for (; j != 0; j--) {
+        face[0] = worldBox[corners[0]];
+        face[1] = worldBox[corners[1]];
+        face[2] = worldBox[corners[2]];
+        face[3] = worldBox[corners[3]];
+        corners += 4;
         result = checkPlaneIntersection(face, frustum->corners);
         if (result > 0) {
-            return 1;
+            result = 1;
+            goto end;
         }
         hitB |= result;
     }
-    result = 0;
     if (hitB == 0) {
         result = 2;
+    } else {
+        result = 0;
     }
+end:
     return result;
 }
 
 void fn_800B806C(s32 slot, f32 bottom, f32 top, f32 left, f32 right, f32 nearZ, f32 farZ, f32 dist) {
-    f32 invDist = 1.0f / dist;
-    f32 b = bottom * invDist;
-    f32 t = top * invDist;
-    f32 l = left * invDist;
-    f32 r = right * invDist;
+    f32 invDist;
+    f32 r;
+    f32 l;
+    f32 t;
+    f32 b;
 
     lbl_803CB1FC[slot].nearZ = nearZ;
     lbl_803CB1FC[slot].farZ = farZ;
@@ -126,6 +129,12 @@ void fn_800B806C(s32 slot, f32 bottom, f32 top, f32 left, f32 right, f32 nearZ, 
     lbl_803CB1FC[slot].proj[3][2] = 1.0f;
     lbl_803CB1FC[slot].proj[3][3] = 0.0f;
 
+    invDist = 1.0f / dist;
+    b = bottom * invDist;
+    t = top * invDist;
+    l = left * invDist;
+    r = right * invDist;
+
     lbl_803CB1FC[slot].corners[0].x = lbl_803CB1FC[slot].corners[4].x = l * farZ;
     lbl_803CB1FC[slot].corners[3].x = lbl_803CB1FC[slot].corners[7].x = l * nearZ;
     lbl_803CB1FC[slot].corners[1].x = lbl_803CB1FC[slot].corners[5].x = r * farZ;
@@ -139,6 +148,7 @@ void fn_800B806C(s32 slot, f32 bottom, f32 top, f32 left, f32 right, f32 nearZ, 
 }
 
 s32 checkPlaneIntersection(Vec* face, Vec* pts) {
+    s32 i;
     u8 sides[8];
     Vec hit;
     f32 dists[8];
@@ -149,11 +159,11 @@ s32 checkPlaneIntersection(Vec* face, Vec* pts) {
     f32 denom;
     f32 t;
     s32 anyNeg;
-    s32 i;
     s32 k;
     s32 a;
     s32 b;
     u8* edge;
+    Vec* p;
 
     PSVECSubtract(&face[1], &face[0], &v[0]);
     PSVECSubtract(&face[2], &face[1], &v[1]);
@@ -161,11 +171,13 @@ s32 checkPlaneIntersection(Vec* face, Vec* pts) {
     planeD = PSVECDotProduct(&v[2], &face[0]);
 
     anyNeg = 0;
+    p = pts;
     for (i = 0; i < 8; i++) {
-        dist = PSVECDotProduct(&v[2], &pts[i]) - planeD;
+        dist = PSVECDotProduct(&v[2], p) - planeD;
         dists[i] = dist;
         sides[i] = ((dist < 0.0f) << 3) | ((dist > 0.0f) << 2);
         anyNeg |= dist < 0.0f;
+        p++;
     }
     if (anyNeg == 0) {
         return 0;
