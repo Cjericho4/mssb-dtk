@@ -1680,6 +1680,7 @@ Unknown/File_0x800dfdd4.c:
 	.text       start:0x800DFDD4 end:0x800E6330
 	.rodata     start:0x800E82D8 end:0x800E82F0
 	.data       start:0x80117FE0 end:0x80118184
+	.bss        start:0x80328DA0 end:0x803297E0
 	.sbss       start:0x803CC3F8 end:0x803CC400
 
 Dolphin/Runtime/__mem.c:

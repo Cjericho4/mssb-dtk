@@ -18,7 +18,7 @@ they are not the original names.
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800DFDD4 | pending | 96.62 | Header sample insert form; target hoists `channels - 8` into r10 |
-| fn_800E0488 | blocked | 87.87 | Needs the reciprocal and clamp tables defined in this TU (see Open questions) |
+| fn_800E0488 | pending | 87.87 | Needs the reciprocal and clamp tables defined in this TU (see Open questions); the .bss split now exists |
 | fn_800E0904 | pending | 99.83 | Frame is 0x30 in the target, 0x28 here |
 | fn_800E0D60 | pending | 99.95 | One volatile register in the chroma store |
 | fn_800E10B4 | pending | 41.42 | Auto-inlined helper (see Build); before that: Callee-saved numbering (k is r15 in the target), an extra copy for prev |
@@ -59,8 +59,7 @@ dead ends:
   The target builds it as rlwinm(lo & 0x80) + rlwimi(hi << 8).
 
 ## fn_800E0488
-next: Blocked. The `.bss` split 0x80328DA0-0x803297E0 was tried and caused a dtk link-order cycle (docs/splits.md
-round 4). It needs per-TU common `.bss` splits first. Do not retry the split until then.
+next: Unblocked (2026-12-11). The unit now owns `.bss 0x80328DA0-0x803297E0` (lbl_80328DA0 0x200, lbl_80328FA0 0x840; docs/splits.md). Define the reciprocal and clamp tables in this .c.
 
 ## fn_800E0904
 worked:
