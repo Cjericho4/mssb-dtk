@@ -32,3 +32,4 @@ next: the only diff is the i / lineupSlot colour swap; try a different shape of 
 - lineUpInfoStruct is untyped (u8[], 4-byte entries, slot at +2); main_menu.c and text_50898.c index it the same way.
 - g_d_GameSettings._06 == 2 selects the in-game pause layout; no enum found.
 - Record handles (16, 17, 0x164, 0x1D2, ...) and load_Icon arguments (0x10A, 1, 0x83) are unnamed.
+- User decision (2026-12-11): keep the dead repeated Bowser Jr. test in isSecondTeamPanel; it reproduces the target's double compare.

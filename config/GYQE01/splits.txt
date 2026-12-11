@@ -1351,6 +1351,7 @@ Unknown/File_0x800a7ad8.c:
 	extabindex  start:0x8000852C end:0x80008544
 	.text       start:0x800A7AD8 end:0x800A7C08
 	.data       start:0x8010F460 end:0x80110080 align:32
+	.bss        start:0x802ECFC0 end:0x802ED140
 	.sdata2     start:0x803CCEC8 end:0x803CCED0
 
 Unknown/graphic.c:
