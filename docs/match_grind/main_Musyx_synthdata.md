@@ -1,4 +1,4 @@
-# main/Musyx/synthdata  (.text 90.11%, 18/27 functions matched)
+# main/Musyx/synthdata  (.text 90.27%, 19/27 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left |
@@ -6,7 +6,6 @@ readability pass pending: not recorded per function; check each 100% function be
 | dataInsertSDir | pending | 50.39 | Nested id search with `goto found_id`, and the ref_cnt assignment. Probably a logic difference. |
 | dataRemoveSDir | pending | 49.33 | Contains dead artifacts (`else {}`, `data = sdir;` reassigned at once). The loop structure is probably wrong. |
 | dataAddSampleReference | pending | 55.76 | The `goto done` search and the hwSaveSample argument setup. `i` is used after the loop for `base`. |
-| dataRemoveSampleReference | pending | 92.54 | Register and ordering in the inner loop. |
 | dataInsertFX | pending | 87.34 | The vGroup-setting loop shape. |
 | dataRemoveFX | pending | 70.97 | The shift loop bounds. Compare with dataRemoveLayer. |
 | dataInsertMacro | pending | 96.79 | The 512-entry subTabIndex fix-up loop and the `pos`/`base` assignment chain. |
@@ -24,10 +23,6 @@ next: Remove the dead artifacts (`else {}`, `data = sdir;`), then compare the lo
 ## dataAddSampleReference
 
 next: Check the `goto done` search and the hwSaveSample argument setup against the target asm.
-
-## dataRemoveSampleReference
-
-next: Register and ordering in the inner loop.
 
 ## dataInsertFX
 
