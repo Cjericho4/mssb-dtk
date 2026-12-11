@@ -78,8 +78,10 @@ static inline void eulerToMatrix(Mtx m, Vec* euler, Mtx out) {
             m[0][0] = m[0][0] * c;
             m[1][1] = m[0][1] * s + m11c;
             m[0][1] = m[0][1] * c - m11s;
-            m[1][2] = m[0][2] * s + m[1][2] * c;
-            m[0][2] = m[0][2] * c - out[1][2] * s;
+            m11s = out[1][2] * s;
+            m11c = m[1][2] * c;
+            m[1][2] = m[0][2] * s + m11c;
+            m[0][2] = m[0][2] * c - m11s;
         }
     }
 }
