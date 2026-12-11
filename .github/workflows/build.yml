@@ -8,7 +8,8 @@ on:
 jobs:
   build:
     # Pull requests from forks get no secrets and cannot pull the private
-    # build container, so they are built by fork-pr.yml after approval.
+    # build container, so they only get the compile check in compile.yml. The
+    # full build runs once they are merged to main.
     if: >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository
