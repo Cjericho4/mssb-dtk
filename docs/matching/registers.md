@@ -15,6 +15,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Caller registers change, or an argument is in the wrong register → match the callee's prototype and argument order
 - Extra `li` for a constant argument the target takes from a store's register → the callee has fewer parameters
 - Local or address set before or after a call differs from target → move it to the side the target uses
+- One-use `p = a + b` set before a call is computed after it in ours (`mr r3, rN` missing) → `p = a; p += b;`
 - Read-modify-write differs from target → split into two statements, or test +=, -=, and x = x op k
 - Commutative expression uses the same opcodes in other registers → swap the operands
 - Target keeps one register for a working value, but ours uses a new local → reuse a parameter, loop variable, or existing local
@@ -90,6 +91,10 @@ seen: main/Unknown/File_0x8001fe00
 ### Local or address set before or after a call differs from target → move it to the side the target uses
 A local assigned before a call that clobbers registers can take a saved register. Declare it first, then assign it after the call (82 to 97). Address math placed before a call gave 416 bytes against the target's 464 (46.57%). Placed after the calls, it gave 464 bytes (58.30%). A store the target makes before a call goes above it (81.9 to 100). A saved base pointer must be set before the call, since a set after the call is copy-propagated away. Other addresses the target computes after the call, so test both sides.
 seen: menus/menus/rep_1028, main/C3/skinning/SKNControl, main/Unknown/File_0x8003ae64, game/game/stadium/sta_c5 and 4 more
+
+### One-use `p = a + b` set before a call is computed after it in ours (`mr r3, rN` missing) → `p = a; p += b;`
+MWCC forward-substitutes a local with one definition and one use into that use, even across a call, so `upper = base + off; f(...); g(upper, ...)` computes `add r3` after the call. The target's `add rN` before the call plus `mr r3, rN` after needs a second definition: `upper = base; upper += off;` (also `upper = base + (off = h * n)` with an embedded assignment). Locals, order, casts and types did not stop the substitution. fn_800C07BC went 93 to 99.3, then 100 with declaration order.
+seen: main/Unknown/File_0x800c07bc
 
 ### Read-modify-write differs from target → split into two statements, or test +=, -=, and x = x op k
 `x = (x & ~m) | b;` gave one load and one store, where the target does `x &= ~m;` then `x |= b;`. That split moved one function from 80.4 to 88.2. Writing `delta.y` as one `=` followed by `-=` matched the target's statement shape. For a field, `frameToStartSwing -= 4` emitted an extra store and scored 94.65, while `x = x - 4` did not. But `p->sizeA += 0.38` beat `p->sizeA = p->sizeA + 0.38` by about 4.5 points on two functions. Measure all three forms on each site.

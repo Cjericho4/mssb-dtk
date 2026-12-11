@@ -2287,8 +2287,8 @@ every unit stays `Matching`:
 `fn_800C07BC` (`0x800C07BC-0x800C0A8C`, a stable merge sort) was placed
 in its own unit `Unknown/File_0x800c07bc.c` on 2026-12-11 (user decision:
 nothing ties it to `File_0x800c0770`), with its extab/extabindex lines and
-`-cpp_exceptions on`. The earlier 93.03% draft is in
-`docs/match_grind/rule4_gap_functions.md`.
+`-cpp_exceptions on`. Its checkpoint is
+`docs/match_grind/main_Unknown_File_0x800c07bc.md`.
 
 ## menus: `text_5597C.c` merged into `dictionary.c` (2026-12-10)
 

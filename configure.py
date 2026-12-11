@@ -731,7 +731,7 @@ config.libs = [
             Object(NonMatching, "Unknown/sprt.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "Unknown/File_0x800bde8c.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/File_0x800c0770.c"),
-            Object(NonMatching, "Unknown/File_0x800c07bc.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "Unknown/File_0x800c07bc.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/File_0x800b0724.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "Unknown/File_0x800b0a14.c"),
             Object(Matching, "Unknown/File_0x800b0cb8.c", extra_cflags=["-cpp_exceptions on"]),
