@@ -988,5 +988,32 @@
   "from": 99.948,
   "to": 100.0,
   "desc": "L6: `s32 copyW;` s32 -> int"
+ },
+ {
+  "rule": "decl",
+  "bucket": "REORDER/OPCODE",
+  "unit": "main/Unknown/File_0x800a9520",
+  "function": "readControllers",
+  "from": 78.273,
+  "to": 79.029,
+  "desc": "reverse all declarations"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800a9520",
+  "function": "readControllers",
+  "from": 80.581,
+  "to": 80.64,
+  "desc": "L4: `u32 bits;` u32 -> s32"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800a9520",
+  "function": "readControllers",
+  "from": 85.448,
+  "to": 85.506,
+  "desc": "L2: `u32 bits;` u32 -> s32"
  }
 ]

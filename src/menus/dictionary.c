@@ -851,7 +851,7 @@ void fn_2_54BB0(void) {
     lbl_2_bss_1A8234 = lbl_2_bss_1A8250;
     lbl_2_bss_1A8230 = lbl_2_bss_1A8250 + 0x162998;
 
-    if ((s32)g_PadInput[(s8)WB(0x197863)]._0C == 0xC) {
+    if ((s32)g_PadInput[(s8)WB(0x197863)].repeatDelay == 0xC) {
         g_PadInput[(s8)WB(0x197863)].rep |= g_PadInput[(s8)WB(0x197863)].hold;
     }
 
