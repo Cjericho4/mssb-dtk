@@ -3,6 +3,7 @@
 #include "Unknown/File_0x80034e20.h"
 #include "text/text.h"
 #include "Dolphin/mtx.h"
+#include "Unknown/sprt.h"
 
 // 0x8001FE00-0x80020048: one translation unit by its own literal pool
 // (docs/splits.md, 2026-12-04 round 3).
@@ -11,10 +12,6 @@ extern SceneChangeState lbl_8037169C;
 extern f32 lbl_803CBBDC;
 extern f32 lbl_803CBBE0;
 
-// Declared here rather than through Unknown/sprt.h, whose prototype has a
-// third parameter: the body (sprt.c) never reads it, and the calls in
-// File_0x8000ba3c and File_0x80039aa8 leave r5 unset.
-extern void DrawSprite_TexObj(void* vtx, void* texObj);
 extern void setTextRenderingMode(s32 mode);
 
 #define ITEM_TEXT(item) (*(u16*)((u8*)(item) + 0x1C))

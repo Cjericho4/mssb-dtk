@@ -2492,7 +2492,7 @@ void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 sty
         vtx[2].s = vtx[3].s = 0x400;
         vtx[0].t = vtx[3].t = 0;
         vtx[1].t = vtx[2].t = 0x400;
-        DrawSprite_TexObj(vtx, screenTextArray.textBanks[style + 2], 0x400);
+        DrawSprite_TexObj(vtx, screenTextArray.textBanks[style + 2]);
     } else if (style == 3) {
         renderSprite(vtx, screenTextArray.textBanks[11], 0x400, 0x400);
     } else if (style == 2) {

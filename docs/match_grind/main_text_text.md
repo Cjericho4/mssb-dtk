@@ -1,5 +1,5 @@
-# main/text/text  (.text 95.62%, 11/17 functions matched)
-readability pass pending: fn_8000F3E8, somethingSetTexturePointer, fn_8000F4B8, text_initializeNewChannel, text_setSubstringIndices, text_setInsertedValues, practiceTextRelated, text_setPtrToWhereCharsAreStored, text_freeAllBlocks, text_freeBlock, initializeTextParameters
+# main/text/text  (.text 95.70%, 12/17 functions matched)
+readability pass pending: drawTransformedSprite (matched 2026-12-11 by the two-parameter DrawSprite_TexObj), fn_8000F3E8, somethingSetTexturePointer, fn_8000F4B8, text_initializeNewChannel, text_setSubstringIndices, text_setInsertedValues, practiceTextRelated, text_setPtrToWhereCharsAreStored, text_freeAllBlocks, text_freeBlock, initializeTextParameters
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
@@ -7,7 +7,6 @@ readability pass pending: fn_8000F3E8, somethingSetTexturePointer, fn_8000F4B8, 
 | fn_8000F534 | pending | 93.58 | no open item recorded |
 | fn_8000F8F4 | pending | 95.27 | no open item recorded |
 | calculateTextBlockWidth | pending | 93.34 | no open item recorded |
-| drawTransformedSprite | pending | 99.41 | no open item recorded |
 | DrawText | pending | 92.79 | no open item recorded |
 
 ## fn_8000F150
@@ -32,22 +31,6 @@ dead ends:
 - mw_version sweep 1.0 to 3.0a5.x: no version beats the pinned default.
 worked:
 - Separate metric tables as their own objects: 88.17 -> 92.79.
-
-## drawTransformedSprite
-dead ends:
-- p1/p2/p3 as declaration initialisers (`Vec* p1 = (Vec*)&c1;`): 95.08%.
-- Reversed p3/p2/p1 assignment order: 99.10%.
-- Texcoord store constants reordered: 99.21%. Merging the s and t chains into one statement: 99.34%, but the store order breaks.
-- Local texMax/texMin, reassignment-then-chain, and 0x400 chained into the call argument: byte-identical to the baseline.
-- DrawSprite_TexObj third parameter as u16, s16 or u32: byte-identical.
-- Explicit extern f64 for the int-to-float magic constant (lbl_803CC4B0), with a union bit-pattern build: 97.57%. MWCC emits fsub plus frsp instead of fsubs.
-- mw_version 1.2.5 and 1.2.5n: 53.36%. 1.3.2, 2.0 and 2.7: identical to the 2.6 default.
-worked:
-- Corner locals as Quaternion (0x10 stride, casts at the MultVec calls).
-- p1/p2/p3 pointer locals assigned after the z-chain and used in the last three PSMTXMultVec calls.
-- `Mtx trans; Mtx m;` declaration order (fixes the stack-offset swap).
-- Quaternion locals declared in reverse order `c3; c2; c1; c0;` (fixes the corner offsets).
-- `extern f32 lbl_803CC490` (0.0f) and `lbl_803CC4A8` (1.0f) in place of the literal floats. The instructions do not change, and the four @sda21 relocs take the target's names.
 
 ## calculateTextBlockWidth
 dead ends:

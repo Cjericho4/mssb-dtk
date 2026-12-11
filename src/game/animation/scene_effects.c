@@ -1277,7 +1277,7 @@ extern void fn_800B24D4(int a);
 extern void fn_800B27DC(camera_803c639c_s* cam, int a);
 extern void setTextRenderingMode(s32 mode);
 extern void fn_800B21A8(void);
-extern void DrawSprite_TexObj(void* vtx, void* texObj, s32 arg2);
+extern void DrawSprite_TexObj(void* vtx, void* texObj);
 extern SceneUiHandle graphicsRelatedArray[];
 extern void load_Icon(void* scene, int handle, u32 part, u32 element, int frame);
 extern void fn_8003656C(void* scene, int handle, u32 part, u32 element, int frame);
@@ -2664,7 +2664,7 @@ void drawSun(void) {
                 sprite[1].color = alpha;
                 sprite[2].color = alpha;
                 sprite[3].color = alpha;
-                DrawSprite_TexObj(sprite, lbl_3_common_bss_35154.textures + (layer->texture << 5), 0);
+                DrawSprite_TexObj(sprite, lbl_3_common_bss_35154.textures + (layer->texture << 5));
             }
             off += 0x10;
         }
