@@ -637,7 +637,7 @@ config.libs = [
             Object(Matching, "text/text_draw_conditional.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "text/text_init.c"),
             Object(NonMatching, "Unknown/model.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "Unknown/File_0x8001fe00.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "Unknown/File_0x8001fe00.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/File_0x80020048.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/File_0x80020278.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/File_0x800211f0.c", extra_cflags=["-cpp_exceptions on"]),

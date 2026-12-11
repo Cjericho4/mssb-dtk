@@ -20,7 +20,7 @@ typedef struct {
     /*0x17*/ u8 _17;
     /*0x18*/ u8 textureFile;
     /*0x19*/ u8 textureStage;     // 0 idle, 1 loading, 2 ready
-    /*0x1A*/ u8 _1A;
+    /*0x1A*/ u8 textureAlpha;     // alpha of the loaded texture, faded in by fn_8001FE00
     /*0x1B*/ u8 textureFileLast;  // 0xFF = none
 } SceneChangeState; // the object at lbl_8037169C
 
