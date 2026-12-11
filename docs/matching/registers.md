@@ -29,6 +29,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Global load or table access moves with a static inline helper boundary → move the boundary or pass the global straight in
 - Call sits in the wrong place relative to locals or loads → move the call up to where the target has it
 - Two loops in one function differ in counter use → share one counter, or keep two, whichever the target shows
+- Saved product (`t = x * s`) gets the highest float register, target's the lowest → save the value (`t = x`) and multiply inline
 - Compiler hoists or merges a load or store through a pointer or global → drop const, or use extern volatile
 - Callee-saved rotation stays wrong after every declaration order → split a sub-expression into a static inline helper
 - Pointer cursor in a loop adds mr copies or changes colouring → index the array by the loop counter
@@ -204,3 +205,7 @@ seen: main/Unknown/sub
 ### Call result compared with a loaded field, cmplw operands reversed (`cmplw rLoad, rCall`) → assign the result to a narrow local first
 `if (mcardCrc16(p, n) != hdr->crc)` gave `cmplw r0, r3` whatever the operand order or casts; the target's `clrlwi r3; cmplw r3, r0` came from `u16 crc = mcardCrc16(p, n); if (crc != hdr->crc)` (99.64 to 100). Prototyping the callee as u32 made it worse (93.27).
 seen: File_0x80040fe0
+
+### Saved product (`t = x * s`) gets the highest float register, target's the lowest → save the value (`t = x`) and multiply inline
+Instruction order identical, but a named product temp living across several statements gets f7 where the target has f1: MWCC colours named locals last. In a rotation `m11s = m[1][1] * s; ... m[0][1] = m[0][1] * c - m11s;`, saving the element instead (`f32 m11 = m[1][1]; ... - m11 * s`) keeps the same schedule and gives the products expression-temp registers (99.33 to 100 for two functions). Operand order still matters: `s * m11` gave 99.87. Declaration order and which variable holds the product changed nothing.
+seen: main/Unknown/File_0x80063028
