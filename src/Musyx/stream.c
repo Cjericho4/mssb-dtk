@@ -232,17 +232,22 @@ void streamCorrectLoops() {}
 
 void streamKill(u32 voice) {
   u32 i;
-  STREAM_INFO* si;
 
-  si = streamInfo;
-  for (i = 0; i < 64; ++i, ++si) {
-    if ((si->state == 1 || si->state == 2) && si->voice == voice) {
+  for (i = 0; i < 64; ++i) {
+    STREAM_INFO* si = &streamInfo[i];
+
+    if (si->state == 1 || si->state == 2) {
+      u32 siVoice = si->voice;
+
+      if (siVoice != voice) {
+        continue;
+      }
       if (si->state == 2) {
-        voiceUnblock(si->voice);
+        voiceUnblock(siVoice);
       }
       si->state = 3;
       si->updateFunction(NULL, 0, NULL, 0, (void*)si->user);
-      return;
+      break;
     }
   }
 }

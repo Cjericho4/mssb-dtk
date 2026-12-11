@@ -792,7 +792,7 @@ void fn_2_55A40(void) {
     fn_2_4E7EC();
     resetGameStadiumStateOnExit();
     maybeLoadsGameSoundFiles();
-    fn_800ACFB0(audioFileDescriptors.files[5]);
+    fn_800ACFB0(audioFileDescriptors.files[4]);
     fn_80035B50(10);
     if (screenTextArray.textBanks[2] != NULL) {
         fn_800ACFB0(screenTextArray.textBanks[2]);
@@ -1086,7 +1086,7 @@ void fn_2_54BB0(void) {
         fn_2_4E7EC();
         resetGameStadiumStateOnExit();
         maybeLoadsGameSoundFiles();
-        fn_800ACFB0(audioFileDescriptors.files[5]);
+        fn_800ACFB0(audioFileDescriptors.files[4]);
         fn_80035B50(10);
         if (screenTextArray.textBanks[2] != NULL) {
             fn_800ACFB0(screenTextArray.textBanks[2]);

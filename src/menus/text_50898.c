@@ -375,7 +375,7 @@ void fn_2_52690(void) {
                 fn_80035B50(6);
                 fn_800AD054(*(u32 *)(Static_Stats_Tables + 0x46F0), *(u32 *)(Static_Stats_Tables + 0x46F4));
                 maybeLoadsGameSoundFiles();
-                fn_800ACFB0(audioFileDescriptors.files[0x98 / sizeof(void *)]);
+                fn_800ACFB0(audioFileDescriptors.files[0x25]);
                 fn_80042D38(0x10);
                 break;
             default:

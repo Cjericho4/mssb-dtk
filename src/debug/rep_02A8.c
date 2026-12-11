@@ -661,8 +661,8 @@ void sndTestSeScreen(void) {
             }
         } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
             fn_1_A718();
-            fn_800ACFB0(audioFileDescriptors.files[0xA8 / 4]);
-            fn_800ACFB0(audioFileDescriptors.files[0x8 / 4]);
+            fn_800ACFB0(audioFileDescriptors.files[0x29]);
+            fn_800ACFB0(audioFileDescriptors.files[1]);
             currentDrawingItem->func = sndTestTopScreen;
         } else if (repeat & INPUT_BUTTON_LEFT) {
             if (gSeColumn == 0) {
@@ -930,7 +930,7 @@ void fn_1_A95C(void) {
 s32 fn_1_A908(void) {
     s32 slot = gVoiceGroup + 5;
 
-    fn_80021518(lbl_1_data_17A4[gVoiceGroup], audioFileDescriptors.files[slot + 1]);
+    fn_80021518(lbl_1_data_17A4[gVoiceGroup], audioFileDescriptors.files[slot]);
     return 0;
 }
 
@@ -938,20 +938,20 @@ s32 fn_1_A908(void) {
 s32 fn_1_A8B4(void) {
     s32 slot = lbl_1_data_1CA0 + 5;
 
-    fn_80021518(lbl_1_data_17A4[lbl_1_data_1CA0], audioFileDescriptors.files[slot + 1]);
+    fn_80021518(lbl_1_data_17A4[lbl_1_data_1CA0], audioFileDescriptors.files[slot]);
     return 0;
 }
 
 // .text:0x0000A880 size:0x34
 s32 fn_1_A880(void) {
-    fn_80021518(0x1C, audioFileDescriptors.files[0x8 / 4]);
+    fn_80021518(0x1C, audioFileDescriptors.files[1]);
     return 0;
 }
 
 // .text:0x0000A838 size:0x48
 s32 fn_1_A838(void) {
-    fn_80021518(0x1C, audioFileDescriptors.files[0x10 / 4]);
-    fn_80021518(0x36, audioFileDescriptors.files[0x10 / 4]);
+    fn_80021518(0x1C, audioFileDescriptors.files[3]);
+    fn_80021518(0x36, audioFileDescriptors.files[3]);
     return 0;
 }
 
@@ -959,19 +959,19 @@ s32 fn_1_A838(void) {
 s32 fn_1_A7E4(void) {
     s32 slot = gAudioFileIndex + 0x2A;
 
-    fn_80021518(lbl_1_data_1884[gAudioFileIndex], audioFileDescriptors.files[slot + 1]);
+    fn_80021518(lbl_1_data_1884[gAudioFileIndex], audioFileDescriptors.files[slot]);
     return 0;
 }
 
 // .text:0x0000A7B0 size:0x34
 s32 fn_1_A7B0(void) {
-    fn_80021518(0x33, audioFileDescriptors.files[0xC8 / 4]);
+    fn_80021518(0x33, audioFileDescriptors.files[0x31]);
     return 0;
 }
 
 // .text:0x0000A77C size:0x34
 s32 fn_1_A77C(void) {
-    fn_80021518(0x31, audioFileDescriptors.files[0xA8 / 4]);
+    fn_80021518(0x31, audioFileDescriptors.files[0x29]);
     return 0;
 }
 
@@ -1031,7 +1031,7 @@ void sndTestTrainingSeScreen(void) {
         lbl_1_data_1CA8 = fn_1_BF34(lbl_1_data_1CA4);
     } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
         fn_1_A718();
-        fn_800ACFB0(audioFileDescriptors.files[0x10 / 4]);
+        fn_800ACFB0(audioFileDescriptors.files[3]);
         currentDrawingItem->func = sndTestTopScreen;
     } else if (repeat & INPUT_BUTTON_LEFT) {
         if (repeat & INPUT_BUTTON_Y) {
@@ -1225,7 +1225,7 @@ void fn_1_9F04(void) {
 
     switch (task->state) {
     case 0:
-        (audioFileDescriptors.files + task->fileIndex)[1] =
+        audioFileDescriptors.files[task->fileIndex] =
             ARAMTransfer(&lbl_1_data_196C[task->fileIndex * 4], 0, 1, 0);
         task->state = 1;
         break;
@@ -1233,12 +1233,12 @@ void fn_1_9F04(void) {
         if (lbl_803C6CF8.cancel.bytes[1] != 1) {
             break;
         }
-        fn_80021980((audioFileDescriptors.files + task->fileIndex)[1]);
+        fn_80021980(audioFileDescriptors.files[task->fileIndex]);
         task->state = 2;
         task->callbackState = 0;
     case 2:
         if (task->pushCallback(&task->callbackState) == 0) {
-            fn_80021954(&(audioFileDescriptors.files + task->fileIndex)[1]);
+            fn_80021954(&audioFileDescriptors.files[task->fileIndex]);
             task->parent->state = 1;
             removeCurrentDrawingItem();
         }
