@@ -2531,3 +2531,13 @@ arithmetic: `g_TeamManagement` and the 15 objects up to `superstarUnlocked`
 (`model.c`); `lbl_803C60BC` (`lbl_803c60bc_s`, 0x40) and `cameras`. The owners
 of these groups, and the grouping of the rest, need evidence first.
 
+## 2026-12-11: `Musyx/synthdata.c` owns its `.bss`
+
+`Musyx/synthdata.c` gets `.bss start:0x80311370 end:0x8031BBA8` and is
+`Matching`. The compiled object lays its seven tables and three function-local
+`key` statics out in the target's order, at the same offsets. Symbol changes:
+
+- `dataSmpDirNum` is renamed `dataSmpSDirNum` (Ghidra's and the C's name) and
+  trimmed from 0x8 to its real 0x2. The rest was end-of-section padding.
+- `key$618` (dataGetFX) is trimmed from 0xC to 0xA, the size of an `FX_TAB`.
+- `lbl_803CC2E4` is renamed `dataLatestSDir`.

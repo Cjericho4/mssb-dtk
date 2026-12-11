@@ -1581,6 +1581,7 @@ Musyx/stream.c:
 
 Musyx/synthdata.c:
 	.text       start:0x800C9324 end:0x800CB030
+	.bss        start:0x80311370 end:0x8031BBA8
 	.sbss       start:0x803CC2A0 end:0x803CC2F0
 
 Musyx/synthmacros.c:

@@ -141,7 +141,6 @@ are true same-offset disagreements rather than layout drift.
 | `0x803cc0e4` | data | `RecvDataLeng` | `RecvDataLength` |
 | `0x803cc278` | data | `synthVoice` | `ptrSynthVoice` |
 | `0x803cc2d8` | data | `dataFXGroupNum` | `gid` |
-| `0x803cc2e8` | data | `dataSmpDirNum` | `dataSmpSDirNum` |
 | `0x803cc314` | data | `vidRoot` | `ptrVID_LIST` |
 | `0x803ccb98` | data | `const_PI_2` | `const_PI/2` |
 | `0x803ccba0` | data | `const_PI_4` | `const_PI/4` |
