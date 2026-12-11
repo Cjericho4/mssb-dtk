@@ -600,7 +600,7 @@ declared before the flag so the flag lands at `0x803CC220`. `geoPalette.c` is `N
 `convertTextureHeader` (`0x800C0770-0x800C07BC`), which used to be the tail of
 `File_0x800bfe90.c`, is a C function (a header fixup loop with a 0x20 stride) that has nothing to do with
 the kernels; it became `Unknown/File_0x800c0770.c`. The merge sort `fn_800C07BC` after it
-(`0x800C07BC-0x800C0A8C`) is still an unowned gap.
+(`0x800C07BC-0x800C0A8C`) got its own unit, `Unknown/File_0x800c07bc.c` (2026-12-11).
 
 `SKNControl.c` is `NonMatching` (the two driver copies are stubs, now with the SDK's
 `(sBone**, sHdr*)` signature); `SKNLoadFile`, the three flush/zero helpers and `SKNInit` are 100% but
@@ -2284,10 +2284,10 @@ every unit stays `Matching`:
 | `fn_8006C398` | `File_0x8006c100` | fills the record layout this unit's `fn_8006C2B4`/`fn_8006C13C` read |
 | `fn_8006C488` | `File_0x8006c3f0` | none (empty function) |
 
-Not placed: `fn_800C07BC` (`0x800C07BC-0x800C0A8C`, a stable merge sort)
-is at 93.03% drafted, so it stays in its `auto_*` unit. Placing it in
-`File_0x800c0770` also needs extab/extabindex lines and
-`-cpp_exceptions on` on that unit. Draft and dead ends:
+`fn_800C07BC` (`0x800C07BC-0x800C0A8C`, a stable merge sort) was placed
+in its own unit `Unknown/File_0x800c07bc.c` on 2026-12-11 (user decision:
+nothing ties it to `File_0x800c0770`), with its extab/extabindex lines and
+`-cpp_exceptions on`. The earlier 93.03% draft is in
 `docs/match_grind/rule4_gap_functions.md`.
 
 ## menus: `text_5597C.c` merged into `dictionary.c` (2026-12-10)
