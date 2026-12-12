@@ -1,11 +1,10 @@
-# game/game/stadium/sta_c2  (.text 98.82%, 83/88 functions matched)
+# game/game/stadium/sta_c2  (.text 98.94%, 84/88 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| loadWarioPalace | pending | 94.49 | The stack size matches. The target spills the placement flag at 0xE0. |
+| loadWarioPalace | pending | 94.82 | The stack size matches. The target spills the placement flag at 0xE0. |
 | chainChomp_colveSpringForces | pending | 99.02 | The target keeps links in r31, the cursor in r30 and count in r29. |
-| fn_3_CD968 | pending | 94.16 | params w/h in f31/f29 (target f29/f31) |
-| palaceMinigameObjectLoading | pending | 96.90 | The target saves one more GPR and uses a 0x70 frame. |
+| palaceMinigameObjectLoading | pending | 97.04 | The target saves one more GPR and uses a 0x70 frame. |
 | fn_3_CBC18 | pending | 99.33 | The target loads g_Minigame into r30. Our code uses r31. |
 
 ## loadWarioPalace
@@ -31,12 +30,6 @@ worked:
 worked:
 - Walk the first loop with a separate cursor. Test the lengths directly.
 next: Check whether the spring and damping terms come from a force helper.
-
-## fn_3_CD968
-dead ends:
-- Decl sweeps (182 variants), statement orders, half-local forms, z-test and corner store orders: no gain.
-- `(Vec*, h, w)` parameter rename: 94.24, but semantically wrong; rejected.
-next: w and h land in f31/f29. No lead logged.
 
 ## palaceMinigameObjectLoading
 dead ends:

@@ -3006,15 +3006,13 @@ void palaceHazeTextureMaybe(PalaceHazeEmitter* emitter, u8 kind) {
 // .text:0x000CDFA4 size:0x5C8 mapped:0x8070D038
 BOOL fn_3_CDFA4(PalaceHazeEmitter* emitter) {
     PalaceHazeParticle* p;
-    Vec pos;
 
     p = emitter->particles;
     if (g_GameLogic.gameStatus >= GAME_STATUS_0x1B && g_GameLogic.gameStatus <= GAME_STATUS_MINIGAME_READY) {
         return 0;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
-        pos = emitter->origin;
-        if ((u8)fn_3_CD968(&pos, 6.0f, 4.0f) == 0) {
+        if (fn_3_CD968(emitter->origin, 6.0f, 4.0f) == 0) {
             return 0;
         }
     }
@@ -3089,66 +3087,50 @@ void fn_3_CDB48(PalaceHazeParticle* p, PalaceHazeEmitter* emitter) {
 }
 
 // .text:0x000CD968 size:0x1E0 mapped:0x8070C9FC
-BOOL fn_3_CD968(Vec* p, f32 w, f32 h) {
-    camera_803c639c_s* cam;
+E(u8, BOOL) fn_3_CD968(Vec pos, f32 width, f32 height) {
+    Vec out;
     Vec corners[4];
-    Vec clip;
-    Vec* src;
-    u8 combined;
-    u8 code;
+    camera_803c639c_s* camera;
     u32 i;
+    u8 code;
+    u8 combined = 0;
     f32 left;
     f32 right;
-    f32 top;
     f32 bottom;
-    f32 z;
-    f32 halfW;
-    f32 halfH;
+    f32 top;
 
-    combined = 0;
-    cam = returnFloatFromModeIndex(returnsCurrentMode());
-    PSMTXMultVec(cam->view, p, p);
-    z = p->z;
-    if (z > -1.0f || z < -512.0f) {
-        return 0;
+    camera = returnFloatFromModeIndex(returnsCurrentMode());
+    PSMTXMultVec(camera->view, &pos, &pos);
+    if (pos.z > -1.0f || pos.z < -512.0f) {
+        return FALSE;
     }
-    halfW = w * 0.5f;
-    halfH = h * 0.5f;
-    right = p->x + halfW;
-    left = p->x - halfW;
-    top = p->y - halfH;
-    bottom = p->y + halfH;
-    corners[3].z = z;
-    corners[2].z = z;
-    corners[1].z = z;
-    corners[0].z = z;
-    corners[3].x = left;
-    corners[0].x = left;
-    corners[2].x = right;
-    corners[1].x = right;
-    corners[1].y = top;
-    corners[0].y = top;
-    corners[2].y = bottom;
-    corners[3].y = bottom;
-    src = corners;
-    for (i = 0; i < 4; i++, src++) {
-        PSMTX44MultVec(cam->proj, src, &clip);
-        code = (clip.x < -1.0f);
-        code |= (clip.x > 1.0f) << 1;
-        code |= (clip.y < -1.0f) << 2;
-        code |= (clip.y > 1.0f) << 3;
+    corners[0].z = corners[1].z = corners[2].z = corners[3].z = pos.z;
+    left = pos.x - width / 2.0f;
+    corners[0].x = corners[3].x = left;
+    right = pos.x + width / 2.0f;
+    corners[1].x = corners[2].x = right;
+    bottom = pos.y - height / 2.0f;
+    corners[0].y = corners[1].y = bottom;
+    top = pos.y + height / 2.0f;
+    corners[3].y = corners[2].y = top;
+    for (i = 0; i < 4; i++) {
+        PSMTX44MultVec(camera->proj, &corners[i], &out);
+        code = out.x < -1.0f;
+        code |= (out.x > 1.0f) << 1;
+        code |= (out.y < -1.0f) << 2;
+        code |= (out.y > 1.0f) << 3;
         if (code == 0) {
-            return 1;
+            return TRUE;
         }
         combined &= code;
     }
-    if ((u32)(combined & 3) == 1 || (u32)(combined & 3) == 2) {
-        return 0;
+    if ((combined & 3U) == 1 || (combined & 3U) == 2) {
+        return FALSE;
     }
-    if ((u32)(combined & 0xC) == 4 || (u32)(combined & 0xC) == 8) {
-        return 0;
+    if ((combined & 0xCU) == 4 || (combined & 0xCU) == 8) {
+        return FALSE;
     }
-    return 1;
+    return TRUE;
 }
 
 // .text:0x000CD958 size:0x10 mapped:0x8070C9EC

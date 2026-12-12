@@ -253,7 +253,7 @@ void mPalaceObjHandling(PalaceChompObj* obj);
 void maybeChainChompSprintCTRLRelated(void);
 void palaceMinigameObjectLoading(void** files, u32* ids);
 void fn_3_CD958(void);
-BOOL fn_3_CD968(Vec* p, f32 w, f32 h);
+E(u8, BOOL) fn_3_CD968(Vec pos, f32 width, f32 height);
 void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 void fn_8003403C(f32 w, f32 h);
 void fn_3_CDB48(PalaceHazeParticle* p, PalaceHazeEmitter* emitter);
