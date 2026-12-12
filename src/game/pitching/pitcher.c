@@ -219,8 +219,8 @@ void setPitchingConstants(void) {
     g_Pitcher.centerOfStrikeZone.z = 0.5f * (strikeZone[2] + strikeZone[3]);
     g_Pitcher.strikeZoneLeft = strikeZone[0];
     g_Pitcher.strikeZoneRight = strikeZone[1];
-    g_Pitcher.beginningOfStrikeCheckZ = strikeZone[2];
-    g_Pitcher.endingOfStrikeCheckZ = strikeZone[3];
+    g_Pitcher.strikeCheckZ[STRIKE_CHECK_ENTRY] = strikeZone[2];
+    g_Pitcher.strikeCheckZ[STRIKE_CHECK_EXIT] = strikeZone[3];
     g_Pitcher.pitcher.x = lbl_3_data_446C[0];
     g_Pitcher.pitcher.z = lbl_3_data_446C[1];
     g_Pitcher.windupCountdownUntilBallReleased = 100;
@@ -268,8 +268,8 @@ void setDefaultInMemPitcher(void) {
     g_Pitcher.centerOfStrikeZone.z = 0.5f * (strikeZone[2] + strikeZone[3]);
     g_Pitcher.strikeZoneLeft = strikeZone[0];
     g_Pitcher.strikeZoneRight = strikeZone[1];
-    g_Pitcher.beginningOfStrikeCheckZ = strikeZone[2];
-    g_Pitcher.endingOfStrikeCheckZ = strikeZone[3];
+    g_Pitcher.strikeCheckZ[STRIKE_CHECK_ENTRY] = strikeZone[2];
+    g_Pitcher.strikeCheckZ[STRIKE_CHECK_EXIT] = strikeZone[3];
     g_Pitcher.ballCurrentPosition.x = fieldingStartingCoords_regular[0].x;
     g_Pitcher.ballCurrentPosition.y = 1.0f;
     g_Pitcher.ballCurrentPosition.z = fieldingStartingCoords_regular[0].z;
@@ -1363,15 +1363,17 @@ void pitchInAirFunction(void) {
             g_Pitcher.framesUntilPitchGetsToBatter = g_Pitcher.framesUntilBallReachesBatterZ + g_Ball.pitchHangtimeCounter;
         }
         fn_3_70280();
-        if (g_Pitcher.strikeZoneProcessNumber == 0 && g_Ball.AtBat_Contact_BallPos.z < g_Pitcher.beginningOfStrikeCheckZ) {
-            fn_3_706B8(0);
-            g_Pitcher.strikeZoneProcessNumber = 1;
+        if (g_Pitcher.strikeZoneProcessNumber == STRIKE_CHECK_ENTRY &&
+            g_Ball.AtBat_Contact_BallPos.z < g_Pitcher.strikeCheckZ[STRIKE_CHECK_ENTRY]) {
+            checkPitchAtStrikePlane(STRIKE_CHECK_ENTRY);
+            g_Pitcher.strikeZoneProcessNumber = STRIKE_CHECK_EXIT;
         }
-        if (g_Pitcher.strikeZoneProcessNumber <= 1 && g_Ball.AtBat_Contact_BallPos.z < g_Pitcher.endingOfStrikeCheckZ) {
+        if (g_Pitcher.strikeZoneProcessNumber <= STRIKE_CHECK_EXIT &&
+            g_Ball.AtBat_Contact_BallPos.z < g_Pitcher.strikeCheckZ[STRIKE_CHECK_EXIT]) {
             if (g_Pitcher.calledStrikeInd == 0) {
-                fn_3_706B8(1);
+                checkPitchAtStrikePlane(STRIKE_CHECK_EXIT);
             }
-            g_Pitcher.strikeZoneProcessNumber = 2;
+            g_Pitcher.strikeZoneProcessNumber = STRIKE_CHECK_PLANE_COUNT;
         }
         if (g_Ball.AtBat_Contact_BallPos.z >= g_Pitcher.centerOfStrikeZone.z) {
             g_Pitcher.framesUntilUnhittable = g_Pitcher.frameWhenUnhittable - g_Ball.pitchHangtimeCounter;
@@ -1606,29 +1608,30 @@ int estimateXAndFrameAtBatterZ(f32* outX, f32 z, int applyCurve) {
 }
 
 // .text:0x000706B8 size:0xB0 mapped:0x806AF74C
-void fn_3_706B8(int idx) {
+void checkPitchAtStrikePlane(int plane) {
     f32 t;
+
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
         return;
     }
-    t = ((&g_Pitcher.beginningOfStrikeCheckZ)[idx] - g_Pitcher.ballCurrentPosition.z) /
+    t = (g_Pitcher.strikeCheckZ[plane] - g_Pitcher.ballCurrentPosition.z) /
         (g_Pitcher.ballLastPosition.z - g_Pitcher.ballCurrentPosition.z);
     g_Pitcher.estimatedEndingPos.x =
         t * (g_Pitcher.ballLastPosition.x - g_Pitcher.ballCurrentPosition.x) + g_Pitcher.ballCurrentPosition.x;
     g_Pitcher.estimatedEndingPos.z =
         t * (g_Pitcher.ballLastPosition.y - g_Pitcher.ballCurrentPosition.y) + g_Pitcher.ballCurrentPosition.y;
-    if (fn_3_70680(g_Pitcher.estimatedEndingPos.x)) {
-        g_Pitcher.calledStrikeInd = 1;
-        g_Pitcher.strikeInd = 1;
+    if (isPitchXInStrikeZone(g_Pitcher.estimatedEndingPos.x)) {
+        g_Pitcher.calledStrikeInd = TRUE;
+        g_Pitcher.strikeInd = TRUE;
     }
 }
 
 // .text:0x00070680 size:0x38 mapped:0x806AF714
-BOOL fn_3_70680(f32 x) {
+BOOL isPitchXInStrikeZone(f32 x) {
     if (x >= g_Pitcher.strikeZoneLeft && x <= g_Pitcher.strikeZoneRight) {
-        return 1;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
 
 // .text:0x000703EC size:0x294 mapped:0x806AF480
