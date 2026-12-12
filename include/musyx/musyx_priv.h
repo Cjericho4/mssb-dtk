@@ -22,7 +22,6 @@ typedef struct SYNTH_VOICELIST {
 } SYNTH_VOICELIST;
 extern SYNTH_VOICELIST voicePrioSortVoices[64];
 extern u8 voicePrioSortVoicesRoot[256];
-extern SYNTH_VOICELIST voicePrioSortVoices[64];
 
 typedef struct SYNTH_ROOTLIST {
   // total size: 0x4
@@ -802,11 +801,14 @@ extern SYNTH_VOICE* synthVoice;
 extern DSPvoice* dspVoice;
 typedef s32 (*SND_COMPARE)(void*, void*);
 
+#pragma pack(push, 1)
 typedef struct CHANNEL_DEFAULTS {
   // total size: 0x9
-  u8 pbRange;  // offset 0x0, size 0x1
-  u8 unk01[8]; // offset 0x1, size 0x8
+  u8 pbRange;              // offset 0x0, size 0x1
+  u32 lpfLowerFrqBoundary; // offset 0x1, size 0x4
+  u32 lpfUpperFrqBoundary; // offset 0x5, size 0x4
 } CHANNEL_DEFAULTS;
+#pragma pack(pop)
 
 typedef struct FX_TAB {
   // total size: 0xA
@@ -828,10 +830,11 @@ typedef struct FX_DATA {
 } FX_DATA;
 
 typedef struct FX_GROUP {
-  // total size: 0x8
+  // total size: 0xC
   u16 gid;       // offset 0x0, size 0x2
   u16 fxNum;     // offset 0x2, size 0x2
-  FX_TAB* fxTab; // offset 0x4, size 0x4
+  u16 refCount;  // offset 0x4, size 0x2
+  FX_TAB* fxTab; // offset 0x8, size 0x4
 } FX_GROUP;
 
 typedef struct PAGE {
@@ -896,7 +899,7 @@ u32 dataRemoveCurve(u16 sid);
 s32 dataGetSample(u16 sid, SAMPLE_INFO* newsmp);
 void* dataGetCurve(u16 cid);
 u32 dataAddSampleReference(u16 sid, void* aramWrite);
-u32 dataRemoveSampleReference(u16 sid);
+u32 dataRemoveSampleReference(u16 sid, void* aramWrite);
 u32 dataInsertKeymap(u16 cid, void* keymapdata);
 u32 dataRemoveKeymap(u16 sid);
 u32 dataInsertLayer(u16 cid, void* layerdata, u16 size);
@@ -955,6 +958,7 @@ void voiceKill(u32 vi);
 extern u64 synthRealTime;
 u32 synthGetTicksPerSecond(SYNTH_VOICE* svoice);
 void synthKillVoicesByMacroReferences(u16* ref);
+void synthKillVoicesBySampleReferences(u16* ref);
 void synthExit();
 u16 sndRand(void);
 s16 sndSin(u16 angle);
@@ -1059,7 +1063,7 @@ typedef struct STREAM_INFO {
   u32 bytes;
   u32 last;
   SNDADPCMinfo adpcmInfo;
-  volatile SND_VOICEID voice;
+  SND_VOICEID voice;
   u32 user;
   u32 frq;
   u8 prio;
@@ -1081,9 +1085,9 @@ typedef struct STREAM_INFO {
   u32 nextStreamHandle;
 #endif
 #if MUSY_VERSION >= MUSY_VERSION_CHECK(1, 5, 4)
-  /* Unidentified trailing word: the original's streamInfo[] stride is 0x68,
-     which is 4 bytes past the last known field (studio at 0x60). */
-  u32 unk_64;
+  u8 filterSwitch;
+  u16 filterCoefA;
+  u16 filterCoefB;
 #endif
 } STREAM_INFO;
 

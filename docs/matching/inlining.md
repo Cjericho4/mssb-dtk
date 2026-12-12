@@ -33,6 +33,7 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Unused call result looks redundant → keep the call
 - Predicate or lookup moved into a helper drops the score → keep each test in its branch
 - Extra `mr` copies an inline helper's pointer result into the caller's variable → assign NULL to the parameter in the null branch
+- Inlined helper re-reads fields its caller already loaded → drop const from the pointer parameter
 - Recursive function inlined into itself one level fewer than the target → walk the parameter, not a copy
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
@@ -81,7 +82,8 @@ seen: game/game/fielding/fielder, debug/debug/rep_7920, game/game/minigame/barre
 
 ### Callee over the auto-inline size limit stays a bl → split it or copy the body
 Callees of 232, 312 and 316 bytes inlined, while a 624-byte callee kept its bl. A callee can start inlining after its own source shrinks, so retest after each rewrite. Splitting a body into `static inline` pieces let the outer function inline (fielder_ai, bobomb_derby). A large helper the target inlines matched as a `static inline` (footEffect). Mark a hand copy in the checkpoint.
-seen: game/game/minigame/barrel_batter, game/game/minigame/bobomb_derby, game/game/fielding/fielder_ai, main/Unknown/File_0x8004abd8 and 2 more
+A debug macro defined as empty without parameters (`#define MUSY_DEBUG`) leaves its arguments behind as a comma expression, which emits nothing but still counts towards the limit; define it as `MUSY_DEBUG(...)`. In s_data.c, seqPlaySong (340 bytes) inlined into sndSeqPlayEx only with that fix and with `if (id == sgid) { ... }` in place of `if (id != sgid) continue;`.
+seen: main/Musyx/s_data, game/game/minigame/barrel_batter, game/game/minigame/bobomb_derby, game/game/fielding/fielder_ai, main/Unknown/File_0x8004abd8 and 2 more
 
 ### Helper inlines or stays a bl by its place in the file → move it above or below its caller
 Auto-inline only sees functions defined earlier. Moving initShortsHandleCompressedDiskReads below its caller stopped an inline the target lacks (fn_80017814, 56.21 to 86.51). Defining helpers first let them inline at every call site (rep_02A8). A later helper that stayed a bl matched once a `static inline` copy was added (updateFielderInBasePath). Units built with `-inline auto` emit in source order, so their functions are defined in ascending address order. If the target inlines a function into a caller at a lower address, the original had that body in a `static inline` helper defined above both: putting model.c in address order dropped fn_8001AB10 from 94.64 to 53.79 until fn_8001DEA4's body became `drawActorEntry`, called by both. After a reorder, check for callers that shrank.
@@ -162,3 +164,7 @@ seen: main/Musyx/synth_vsamples
 ### Recursive function inlined into itself one level fewer than the target → walk the parameter, not a copy
 `-inline auto` already unrolls self-recursion, to a depth that depends on the body (probably its size). f_BuildBoneSkinOrientationMatrix copied its parameter into a `node` local and unrolled 5 levels. `for (; root != NULL; root = root->next)` on the parameter itself gave the target's 6 levels (86.05 to 100), and extab followed. `-inline level=5` to `8` did not add a level, so count the levels from the frame size, then drop locals from the body.
 seen: main/C3/actor/act
+
+### Inlined helper re-reads fields its caller already loaded → drop const from the pointer parameter
+With `const SYNTH_VOICE*` the inlined helper reloaded `svoice->id` and `svoice->prio` right after the caller had read them. A plain pointer let MWCC reuse the registers (voiceSetPriority, 97.72 to 100, three instructions shorter). The `inline` keyword made no difference.
+seen: main/Musyx/synthvoice

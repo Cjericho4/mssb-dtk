@@ -210,4 +210,5 @@ seen: game/game/ball/ball_physics
 
 ### Same code, scheduling of address loads differs after an inlined `!= -1` test on a u32 → compare against 0xFFFFFFFF (the SDK sentinel)
 fn_2_E84 inlines stopMenuMusicSlot, which tests a u32 sequence ID. With `!= -1` every instruction matched but the lis/addi address chains were scheduled around the stmw differently (88.75%). Writing the musyx `SND_SEQ_ERROR_ID` (0xFFFFFFFF) gave 100%; the standalone helper scored the same both ways, and stores of -1 made no difference. The two literals have the same value but a different type (int vs unsigned), which moves the expression tree. Try the header's unsigned sentinel before reordering statements.
-seen: menus/menus/rep_01A0
+The same kind of swap in inpSetMidiCtrl came from a masked byte compare: `table[i] != (value & 0x7f)` loaded the table address one or two instructions early (98.78), and `table[i] != (u8)(value & 0x7f)` gave 100.
+seen: menus/menus/rep_01A0, main/Musyx/snd_midictrl

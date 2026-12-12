@@ -27,6 +27,7 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Field or call re-tested without reload in the target → flat if/else-if, or re-read the global
 - Success path or shared tail in the wrong place → move it to the target's position and goto into it
 - Each arm of an if/else branches into a block of the other arm → goto between the two arms
+- One arm of an if/else enters the middle of the other arm → `(a && (x = e, TRUE)) || (b && f(&x))`
 - Extra unreachable `b` after a switch → empty case above the highest handled label
 - Return value already in r3 gets an extra move before the epilogue → return the existing value
 - Bitwise compare results expected as values → use `|` instead of `||`
@@ -108,7 +109,8 @@ seen: game/game/fielding/fielder, game/game/pitching/pitcher, game/game/stadium/
 ### Multi-exit block with no goto → `do { ... break; ... } while (0)`
 Emitting `li; b` after each success and sharing one exit gave 97.26% to 100% with no goto. `do { ... break; } while (0)` compiled byte-identical to `goto end` in one file. On `waitingForPitch_checkForPickoffs`, the break form scored 98.26, if/else 95.51 and the structured forms 97.77 and 97.25. On `pitchInAirFunction`, break scored 99.84 and flag 99.50.
 `break` leaves only the innermost loop. When the exits sit in nested `for` loops, use a goto.
-seen: game/game/fielding/fielder_ai, game/pitching/pitcher, game/game/baserunning/runner, menus/menus/loadFielderActors (thirteen-small pass), and 1 more
+In voiceAllocateFind the target ends both arms of an if/else with its own limit test that skips the next block. A `break` in each arm, with the arms and the block in one `do { } while (0)`, matched; `goto` ties. One test after the arms lost: a ternary condition 98.30, `||` with comma assignments 99.23, a flag local 98.30, a static inline returning the test 98.30, a limit local 94.47 to 97.06.
+seen: main/Musyx/synthvoice, game/game/fielding/fielder_ai, game/pitching/pitcher, game/game/baserunning/runner, menus/menus/loadFielderActors (thirteen-small pass), and 1 more
 
 ### Compare operand or sense differs from the target → write the compare form the target shows
 The source form picks the compare and branch the compiler emits. `chompStateTimer <= 1` moved a chomp function from 66.08% to 100%. In the same runner unit, the target's `cmplwi 1; bgt` where ours had `cmplwi 2; bge` means the source should read `<= 1`. `x >= c` gives `cror` plus `bne`, while `!(x < c)` gives a single `blt`. A float test written `!(x <= 0.0f)` gave the target's `cror`. Negated `!(frame <= hi)` gave `cror` and `bne` where the target had `ble` and `b`, so the plain form stayed.
@@ -154,6 +156,11 @@ seen: game/game/fielding/fielder
 gameSettingsLeftRightPressed: the left arm jumps to the right arm's increment block when value is 2 or 4, and the right arm jumps back to the left arm's decrement block. Each block exists once. A labelled block in each arm with `goto` into the other reached 100. A direction-flip flag in front of one shared if/else scored 68.03, and a copy of each block in both arms 66.59.
 Allowed by the goto rule in `.claude/agents/match.md` (accepted by the maintainer, 2026-12-10): it is the target's own block layout, and behaviour is identical. Measure and log the structured forms first.
 seen: main/Unknown/File_0x80049d8c
+
+### One arm of an if/else enters the middle of the other arm → `(a && (x = e, TRUE)) || (b && f(&x))`
+In _GetInputValue two sources set the same local and share one block, and a third path skips to the else. MWCC threads a constant at the end of an `&&` chain straight to the block, so one `||` condition gives the goto layout: `if ((a && (x = e, TRUE)) || (b && load(&x))) shared; else other;`, where `load` is a static inline that ends in `return TRUE`.
+This scored 100, the same as `goto`. A flag local scored 91.51, testing `a` again inside the block 87.69, a ternary condition 91.58, a copy of the block in both arms 69.07, and `continue` after the else block 23.26. Assign inside the first compare (`(c = y) == K || c == L`): a comma (`c = y, c == K || c == L`) materialises the test and lost 3 points.
+seen: main/Musyx/snd_midictrl
 
 ### Extra unreachable `b` after a switch → empty case above the highest handled label
 The target has an unreachable `b` after a switch dispatch. `default: break;` left it unchanged in two functions. Adding an empty `case 3: break;` after the highest handled case took one function to 100, after about 30 variants of the 0/1 bodies.

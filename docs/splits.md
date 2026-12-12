@@ -2531,3 +2531,65 @@ arithmetic: `g_TeamManagement` and the 15 objects up to `superstarUnlocked`
 (`model.c`); `lbl_803C60BC` (`lbl_803c60bc_s`, 0x40) and `cameras`. The owners
 of these groups, and the grouping of the rest, need evidence first.
 
+## 2026-12-11: `Musyx/synthdata.c` owns its `.bss`
+
+`Musyx/synthdata.c` gets `.bss start:0x80311370 end:0x8031BBA8` and is
+`Matching`. The compiled object lays its seven tables and three function-local
+`key` statics out in the target's order, at the same offsets. Symbol changes:
+
+- `dataSmpDirNum` is renamed `dataSmpSDirNum` (Ghidra's and the C's name) and
+  trimmed from 0x8 to its real 0x2. The rest was end-of-section padding.
+- `key$618` (dataGetFX) is trimmed from 0xC to 0xA, the size of an `FX_TAB`.
+- `lbl_803CC2E4` is renamed `dataLatestSDir`.
+
+## 2026-12-11: `Musyx/synthvoice.c` and `synthmacros.c` own their `.bss`
+
+`Musyx/synthvoice.c` gets `.bss start:0x8031BBC8 end:0x8031CB88` and is
+`Matching`. The `vidList` symbol (0xE00) was four arrays, at the same offsets
+as in the compiled object: `vidList` (0x800), `voicePrioSortVoices` (0x100),
+`voicePrioSortVoicesRoot` (0x100) and `voicePrioSortRootList` (0x400).
+
+The 0x20 bytes before it (`newsmp$391`) are mcmdStartSample's static
+`SAMPLE_INFO`, so `Musyx/synthmacros.c` gets `.bss 0x8031BBA8-0x8031BBC8`. That unit is now
+`Matching` too, with no further splits or symbols changes.
+
+## 2026-12-11: `Musyx/stream.c` owns its `.bss`
+
+`Musyx/stream.c` gets `.bss start:0x8030F970 end:0x80311370` and is
+`Matching`. The range is `streamInfo` alone (64 entries of 0x68), between
+`synth.c`'s `.bss` and `synthdata.c`'s. Symbol changes:
+
+- `lbl_803CC290` is renamed `nextPublicID` (the C's name): it is the unit's
+  only single-word static, and streamInit clears it.
+- `lbl_803CD150` (the 4096.0f in streamHandle) is trimmed from 0x8 to 0x4. The
+  rest was end-of-section padding.
+
+## 2026-12-11: `lbl_803C6780` is a global
+
+`.bss 0x803C6780` was the local symbol `data`. `movie.c` reads it as well, so
+it is now the global `lbl_803C6780`, defined in `Unknown/File_0x800a6304.c` and
+declared in its header. The unit builds with `-common on`, since its range is
+in the common `.bss` region, and is `Matching`. The splits are unchanged.
+
+## 2026-12-11: `Musyx/snd_midictrl.c` owns its `.bss`
+
+`Musyx/snd_midictrl.c` gets `.bss start:0x8031F620 end:0x80326420` and is
+`Matching`. The compiled object lays its seven arrays out in the target's order,
+at the same offsets, and the range ends where `hardware.c`'s `.bss` starts.
+
+Its `.rodata` now ends at `0x800E81A8`, not `0x800E81B0`. The last 8 bytes are the
+floats 3.0 and 0.5, which only `sndSqrt` in `snd_service.c` reads (at fixed
+offsets from `lbl_800E81B0@ha`). They stay in an auto object with the other
+`snd_service.c` constants, which that unit doesn't claim yet. Symbol changes:
+
+- `lbl_8031F820` is renamed `midi_ctrl`, `lbl_80323B20` `inpChannelDefaults`,
+  `lbl_80323FA0` `fx_ctrl` and `lbl_80326120` `inpFXChannelDefaults` (the C's
+  names; the sizes agree).
+- `lbl_800E8098` is renamed `inpColdMIDIDefaults` and trimmed from 0x88 to 0x86.
+  `lbl_800E8120` is renamed `inpWarmMIDIDefaults` and trimmed from 0x90 to 0x86.
+  Both are 134-byte tables. The rest was padding, plus the two floats after the
+  warm table, now `lbl_800E81A8` and `lbl_800E81AC`.
+- `lbl_803CC39C` is named `inpDefaultLPFLowerFrq` and `lbl_803CC398`
+  `inpDefaultLPFUpperFrq`: inpInit sets them to 80 and 16000, and
+  inpResetChannelDefaults copies them to the channel's filter range. These two
+  names are ours.

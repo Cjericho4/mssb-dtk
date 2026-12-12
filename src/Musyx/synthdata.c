@@ -4,6 +4,7 @@
 
 static SDIR_TAB dataSmpSDirs[128];
 static u16 dataSmpSDirNum;
+static SDIR_DATA *dataLatestSDir; // directory passed to the latest dataInsertSDir
 static DATA_TAB dataCurveTab[2048];
 static u16 dataCurveNum;
 static DATA_TAB dataKeymapTab[256];
@@ -31,7 +32,7 @@ bool32 dataInsertKeymap(u16 cid, void *keymapdata)
     if (cid != dataKeymapTab[i].id)
     {
 
-      if (dataKeymapNum < 256)
+      if (dataKeymapNum < ARRAY_SIZE(dataKeymapTab))
       {
 
         for (j = dataKeymapNum - 1; j >= i; --j)
@@ -41,17 +42,17 @@ bool32 dataInsertKeymap(u16 cid, void *keymapdata)
       else
       {
         hwEnableIrq();
-        return 0;
+        return FALSE;
       }
     }
     else
     {
       dataKeymapTab[i].refCount++;
       hwEnableIrq();
-      return 0;
+      return FALSE;
     }
   }
-  else if (dataKeymapNum < 256)
+  else if (dataKeymapNum < ARRAY_SIZE(dataKeymapTab))
   {
     ++dataKeymapNum;
   }
@@ -59,14 +60,14 @@ bool32 dataInsertKeymap(u16 cid, void *keymapdata)
   {
 
     hwEnableIrq();
-    return 0;
+    return FALSE;
   }
 
   dataKeymapTab[i].id = cid;
   dataKeymapTab[i].data = keymapdata;
   dataKeymapTab[i].refCount = 1;
   hwEnableIrq();
-  return 1;
+  return TRUE;
 }
 
 bool32 dataRemoveKeymap(u16 sid)
@@ -87,11 +88,11 @@ bool32 dataRemoveKeymap(u16 sid)
 
     --dataKeymapNum;
     hwEnableIrq();
-    return 1;
+    return TRUE;
   }
 
   hwEnableIrq();
-  return 0;
+  return FALSE;
 }
 
 bool32 dataInsertLayer(u16 cid, void *layerdata, u16 size)
@@ -110,7 +111,7 @@ bool32 dataInsertLayer(u16 cid, void *layerdata, u16 size)
     if (cid != dataLayerTab[i].id)
     {
 
-      if (dataLayerNum < 256)
+      if (dataLayerNum < ARRAY_SIZE(dataLayerTab))
       {
 
         for (j = dataLayerNum - 1; j >= i; --j)
@@ -121,7 +122,7 @@ bool32 dataInsertLayer(u16 cid, void *layerdata, u16 size)
       {
 
         hwEnableIrq();
-        return 0;
+        return FALSE;
       }
     }
     else
@@ -129,10 +130,10 @@ bool32 dataInsertLayer(u16 cid, void *layerdata, u16 size)
 
       dataLayerTab[i].refCount++;
       hwEnableIrq();
-      return 0;
+      return FALSE;
     }
   }
-  else if (dataLayerNum < 256)
+  else if (dataLayerNum < ARRAY_SIZE(dataLayerTab))
   {
     ++dataLayerNum;
   }
@@ -140,7 +141,7 @@ bool32 dataInsertLayer(u16 cid, void *layerdata, u16 size)
   {
 
     hwEnableIrq();
-    return 0;
+    return FALSE;
   }
 
   dataLayerTab[i].id = cid;
@@ -148,7 +149,7 @@ bool32 dataInsertLayer(u16 cid, void *layerdata, u16 size)
   dataLayerTab[i].num = size;
   dataLayerTab[i].refCount = 1;
   hwEnableIrq();
-  return 1;
+  return TRUE;
 }
 
 bool32 dataRemoveLayer(u16 sid)
@@ -169,11 +170,11 @@ bool32 dataRemoveLayer(u16 sid)
 
     --dataLayerNum;
     hwEnableIrq();
-    return 1;
+    return TRUE;
   }
 
   hwEnableIrq();
-  return 0;
+  return FALSE;
 }
 
 bool32 dataInsertCurve(u16 cid, void *curvedata)
@@ -192,7 +193,7 @@ bool32 dataInsertCurve(u16 cid, void *curvedata)
     if (cid != dataCurveTab[i].id)
     {
 
-      if (dataCurveNum < 2048)
+      if (dataCurveNum < ARRAY_SIZE(dataCurveTab))
       {
 
         for (j = dataCurveNum - 1; j >= i; --j)
@@ -202,17 +203,17 @@ bool32 dataInsertCurve(u16 cid, void *curvedata)
       else
       {
         hwEnableIrq();
-        return 0;
+        return FALSE;
       }
     }
     else
     {
       hwEnableIrq();
       dataCurveTab[i].refCount++;
-      return 0;
+      return FALSE;
     }
   }
-  else if (dataCurveNum < 2048)
+  else if (dataCurveNum < ARRAY_SIZE(dataCurveTab))
   {
     ++dataCurveNum;
   }
@@ -220,14 +221,14 @@ bool32 dataInsertCurve(u16 cid, void *curvedata)
   {
 
     hwEnableIrq();
-    return 0;
+    return FALSE;
   }
 
   dataCurveTab[i].id = cid;
   dataCurveTab[i].data = curvedata;
   dataCurveTab[i].refCount = 1;
   hwEnableIrq();
-  return 1;
+  return TRUE;
 }
 
 bool32 dataRemoveCurve(u16 sid)
@@ -248,53 +249,40 @@ bool32 dataRemoveCurve(u16 sid)
 
     --dataCurveNum;
     hwEnableIrq();
-    return 1;
+    return TRUE;
   }
 
   hwEnableIrq();
-  return 0;
+  return FALSE;
 }
 
 bool32 dataInsertSDir(SDIR_DATA *sdir, void *smp_data)
 {
-  s32 i;        // r31
-  SDIR_DATA *s; // r25
-  u16 n;        // r27
-  u16 j;        // r29
-  u16 k;        // r26
+  s32 i;
+  SDIR_DATA *s;
+  u16 n;
+  u16 j;
+
   for (i = 0; i < dataSmpSDirNum && dataSmpSDirs[i].data != sdir; ++i)
     ;
 
+  dataLatestSDir = sdir;
+
   if (i == dataSmpSDirNum)
   {
-    if (dataSmpSDirNum < 128)
+    if (dataSmpSDirNum < ARRAY_SIZE(dataSmpSDirs))
     {
+      hwDisableIrq();
+
       n = 0;
-      for (s = sdir; s->id != 0xffff; ++s)
+      for (s = sdir; s->id != 0xFFFF; ++s)
       {
         ++n;
       }
 
-      hwDisableIrq();
       for (j = 0; j < n; ++j)
       {
-        for (i = 0; i < dataSmpSDirNum; ++i)
-        {
-          for (k = 0; k < dataSmpSDirs[i].numSmp; ++k)
-          {
-            if (sdir[j].id == dataSmpSDirs[i].data[k].id)
-              goto found_id;
-          }
-        }
-      found_id:
-        if (i != dataSmpSDirNum)
-        {
-          sdir[j].ref_cnt = 0xffff;
-        }
-        else
-        {
-          sdir[j].ref_cnt = 0;
-        }
+        sdir[j].ref_cnt = 0;
       }
 
       dataSmpSDirs[dataSmpSDirNum].data = sdir;
@@ -302,78 +290,39 @@ bool32 dataInsertSDir(SDIR_DATA *sdir, void *smp_data)
       dataSmpSDirs[dataSmpSDirNum].base = smp_data;
       ++dataSmpSDirNum;
       hwEnableIrq();
-      return 1;
+      return TRUE;
     }
     else
     {
-      return 0;
+      return FALSE;
     }
   }
 
-  return 1;
+  return TRUE;
 }
 
 bool32 dataRemoveSDir(struct SDIR_DATA *sdir)
 {
-  long i;          // r28
-  long j;          // r30
-  long index;      // r27
-  SDIR_DATA *data; // r31
+  long j;
+  long index;
+  SDIR_DATA *data;
 
-  index = 0;
-  for (; index < dataSmpSDirNum && dataSmpSDirs[index].data != sdir; ++index)
+  for (index = 0; index < dataSmpSDirNum && dataSmpSDirs[index].data != sdir; ++index)
   {
   }
 
   if (index != dataSmpSDirNum)
   {
-
     hwDisableIrq();
 
     for (data = sdir; data->id != 0xFFFF; ++data)
     {
-      if (data->ref_cnt != 0xFFFF && data->ref_cnt != 0)
+      if (data->ref_cnt != 0)
         break;
     }
 
     if (data->id == 0xFFFF)
     {
-      data = sdir;
-
-      for (data = sdir; data->id != 0xFFFF; ++data)
-      {
-        if (data->ref_cnt != 0xFFFF)
-        {
-          for (i = 0; i < dataSmpSDirNum; ++i)
-          {
-            if (dataSmpSDirs[i].data == sdir)
-              continue;
-            for (j = 0; j < dataSmpSDirs[i].numSmp; ++j)
-            {
-              if (data->id == dataSmpSDirs[i].data[j].id &&
-                  dataSmpSDirs[i].data[j].ref_cnt == 0xFFFF)
-              {
-                dataSmpSDirs[i].data[j].ref_cnt = 0;
-                break;
-              }
-            }
-
-            if (j != dataSmpSDirs[i].numSmp)
-            {
-              break;
-            }
-          }
-        }
-        else
-        {
-        }
-      }
-      data = sdir;
-      for (; data->id != 0xFFFF; ++data)
-      {
-        data->ref_cnt = 0;
-      }
-
       for (j = index + 1; j < dataSmpSDirNum; ++j)
       {
         dataSmpSDirs[j - 1] = dataSmpSDirs[j];
@@ -391,53 +340,58 @@ bool32 dataRemoveSDir(struct SDIR_DATA *sdir)
 
 bool32 dataAddSampleReference(u16 sid, void *aramWrite)
 {
-  u32 i;                 // r29
-  SAMPLE_HEADER *header; // r1+0xC
-  SDIR_DATA *data;       // r30
-  SDIR_DATA *sdir;       // r31
+  u32 i;
+  SAMPLE_HEADER *header;
+  SDIR_DATA *data;
+  SDIR_DATA *sdir;
+  SDIR_TAB *tab;
 
-  data = NULL;
   sdir = NULL;
   for (i = 0; i < dataSmpSDirNum; ++i)
   {
     for (data = dataSmpSDirs[i].data; data->id != 0xFFFF; ++data)
     {
-      if (data->id == sid && data->ref_cnt != 0xFFFF)
+      if (data->id == sid)
       {
-        sdir = data;
-        goto done;
+        if (data->ref_cnt != 0)
+        {
+          ++data->ref_cnt;
+          return TRUE;
+        }
+
+        if (dataLatestSDir == dataSmpSDirs[i].data)
+        {
+          sdir = data;
+          tab = &dataSmpSDirs[i];
+        }
+        break;
       }
     }
   }
-done:
 
-  if (sdir->ref_cnt == 0)
-  {
-    sdir->addr = (void *)(sdir->offset + (s32)dataSmpSDirs[i].base);
-    header = &sdir->header;
-    hwSaveSample(&header, &sdir->addr, aramWrite);
-  }
-
+  sdir->addr = (void *)(sdir->offset + (s32)tab->base);
+  header = &sdir->header;
+  hwSaveSample(&header, &sdir->addr, aramWrite);
   sdir->ref_cnt = 1;
   return TRUE;
 }
 
-bool32 dataRemoveSampleReference(u16 sid)
+bool32 dataRemoveSampleReference(u16 sid, void *aramWrite)
 {
-  u32 i;           // r30
-  SDIR_DATA *sdir; // r31
+  u32 i;
+  SDIR_DATA *sdir;
 
   for (i = 0; i < dataSmpSDirNum; ++i)
   {
     for (sdir = dataSmpSDirs[i].data; sdir->id != 0xFFFF; ++sdir)
     {
-      if (sdir->id == sid && sdir->ref_cnt != 0xFFFF)
+      if (sdir->id == sid && sdir->ref_cnt != 0)
       {
         --sdir->ref_cnt;
 
         if (sdir->ref_cnt == 0)
         {
-          hwRemoveSample(&sdir->header, sdir->addr, 0);
+          hwRemoveSample(&sdir->header, sdir->addr, aramWrite);
         }
 
         return TRUE;
@@ -449,35 +403,43 @@ bool32 dataRemoveSampleReference(u16 sid)
 
 bool32 dataInsertFX(u16 gid, struct FX_TAB *fx, u16 fxNum)
 {
-  long i; // r31
+  long i;
 
   for (i = 0; i < dataFXGroupNum && gid != dataFXGroups[i].gid; ++i)
   {
   }
 
-  if (i == dataFXGroupNum && dataFXGroupNum < 128)
+  if (i == dataFXGroupNum)
   {
-    hwDisableIrq();
-    dataFXGroups[dataFXGroupNum].gid = gid;
-    dataFXGroups[dataFXGroupNum].fxNum = fxNum;
-    dataFXGroups[dataFXGroupNum].fxTab = fx;
-
-    for (i = 0; i < fxNum; ++i, ++fx)
+    if (dataFXGroupNum < ARRAY_SIZE(dataFXGroups))
     {
-      fx->vGroup = 31;
-    }
+      hwDisableIrq();
+      dataFXGroups[dataFXGroupNum].gid = gid;
+      dataFXGroups[dataFXGroupNum].fxNum = fxNum;
+      dataFXGroups[dataFXGroupNum].fxTab = fx;
+      dataFXGroups[dataFXGroupNum].refCount = 1;
 
-    dataFXGroupNum++;
-    hwEnableIrq();
-    return TRUE;
+      for (i = 0; i < fxNum; ++i, ++fx)
+      {
+        fx->vGroup = 31;
+      }
+
+      dataFXGroupNum++;
+      hwEnableIrq();
+      return TRUE;
+    }
+  }
+  else
+  {
+    dataFXGroups[i].refCount++;
   }
   return FALSE;
 }
 
 bool32 dataRemoveFX(u16 gid)
 {
-  long i; // r31
-  long j; // r30
+  long i;
+  long j;
 
   for (i = 0; i < dataFXGroupNum && gid != dataFXGroups[i].gid; ++i)
   {
@@ -485,14 +447,18 @@ bool32 dataRemoveFX(u16 gid)
 
   if (i != dataFXGroupNum)
   {
-    hwDisableIrq();
-    for (j = i + 1; j < dataFXGroupNum; j++)
+    --dataFXGroups[i].refCount;
+    if (dataFXGroups[i].refCount == 0)
     {
-      dataFXGroups[j - 1] = dataFXGroups[j];
-    }
+      hwDisableIrq();
+      for (j = i + 1; j < dataFXGroupNum; j++)
+      {
+        dataFXGroups[j - 1] = dataFXGroups[j];
+      }
 
-    --dataFXGroupNum;
-    hwEnableIrq();
+      --dataFXGroupNum;
+      hwEnableIrq();
+    }
     return TRUE;
   }
   return FALSE;
@@ -500,10 +466,10 @@ bool32 dataRemoveFX(u16 gid)
 
 bool32 dataInsertMacro(u16 mid, void *macroaddr)
 {
-  long main; // r28
-  long pos;  // r29
-  long base; // r27
-  long i;    // r31
+  long main;
+  long pos;
+  long base;
+  long i;
 
   hwDisableIrq();
 
@@ -536,32 +502,27 @@ bool32 dataInsertMacro(u16 mid, void *macroaddr)
     }
   }
 
-  if (dataMacTotal < 2048)
+  for (i = 0; i < 512; ++i)
   {
-    for (i = 0; i < 512; ++i)
+    if (dataMacMainTab[i].subTabIndex > base)
     {
-      if (dataMacMainTab[i].subTabIndex > base)
-      {
-        dataMacMainTab[i].subTabIndex++;
-      }
+      dataMacMainTab[i].subTabIndex++;
     }
-
-    i = dataMacTotal - 1;
-    for (; i >= pos; --i)
-    {
-      dataMacSubTabmem[i + 1] = dataMacSubTabmem[i];
-    }
-
-    dataMacSubTabmem[pos].id = mid;
-    dataMacSubTabmem[pos].data = macroaddr;
-    dataMacSubTabmem[pos].refCount = 1;
-    dataMacMainTab[main].num++;
-    dataMacTotal++;
-    hwEnableIrq();
-    return TRUE;
   }
+
+  i = dataMacTotal - 1;
+  for (; i >= pos; --i)
+  {
+    dataMacSubTabmem[i + 1] = dataMacSubTabmem[i];
+  }
+
+  dataMacSubTabmem[pos].id = mid;
+  dataMacSubTabmem[pos].data = macroaddr;
+  dataMacSubTabmem[pos].refCount = 1;
+  dataMacMainTab[main].num++;
+  dataMacTotal++;
   hwEnableIrq();
-  return FALSE;
+  return TRUE;
 }
 
 bool32 dataRemoveMacro(u16 mid)
@@ -648,7 +609,7 @@ long dataGetSample(u16 sid, SAMPLE_INFO *newsmp)
     if ((result = sndBSearch(&key, dataSmpSDirs[i].data, dataSmpSDirs[i].numSmp, sizeof(SDIR_DATA),
                              smpcmp)) != NULL)
     {
-      if (result->ref_cnt != 0xFFFF)
+      if (result->ref_cnt != 0)
       {
         sheader = &result->header;
         newsmp->info = sheader->info;
@@ -661,7 +622,11 @@ long dataGetSample(u16 sid, SAMPLE_INFO *newsmp)
 
         if (result->extraData)
         {
-          newsmp->extraData = (void *)((u32) & (dataSmpSDirs[i].data)->id + result->extraData);
+          newsmp->extraData = (void *)((u32)dataSmpSDirs[i].data + result->extraData);
+        }
+        else
+        {
+          newsmp->extraData = NULL;
         }
         return 0;
       }

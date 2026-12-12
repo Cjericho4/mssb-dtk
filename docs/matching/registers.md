@@ -30,6 +30,8 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Call sits in the wrong place relative to locals or loads → move the call up to where the target has it
 - Two loops in one function differ in counter use → share one counter, or keep two, whichever the target shows
 - Saved product (`t = x * s`) gets the highest float register, target's the lowest → save the value (`t = x`) and multiply inline
+- Caller-saved registers differ around a loop and no declaration order helps → name the loop-invariant the compiler hoists
+- Stored value that is used again takes a higher register than the base address, target's a lower one → take it from the store: `x = a[i] = expr;`
 - Compiler hoists or merges a load or store through a pointer or global → drop const, or use extern volatile
 - Callee-saved rotation stays wrong after every declaration order → split a sub-expression into a static inline helper
 - Pointer cursor in a loop adds mr copies or changes colouring → index the array by the loop counter
@@ -122,7 +124,8 @@ seen: game/game/fielding/fielder, main/Unknown/File_0x8000ba3c, main/Unknown/mod
 
 ### Local used in one branch or case keeps a saved register for the whole function → declare it in that block, or measure both
 A local used only in one guard moved into it and gained 2.7 points (95.48 to 98.19). The opposite lost points: a `best` temp moved into case 0 of a stadium select lowered the match by about 0.75, so measure each placement. A pointer assigned inside a guard that only gates stores lost a register the target keeps across a call. Computing the pointer before the guard gained 20 points. Two arms that assign one variable from a call share one `mr` in the target. Use an intermediate local set in each arm and one assignment after the merge. When a guard proves a value, write the tested expression, not a literal.
-seen: game/game/fielding/fielder, menus/menus/stadium_select, menus/captain_select/captain_select and 3 more
+When two saved registers trade places in only one of several similar `case` blocks, one function-scope local is shared between the blocks. In streamHandle the byte offset and the new position were r30/r27 in two cases and r27/r30 in the third. No declaration order fixed it. Declaring the offset inside each `case` block did (99.6 to 100, with the loop index declared before the struct pointer).
+seen: game/game/fielding/fielder, menus/menus/stadium_select, menus/captain_select/captain_select and 3 more, main/Musyx/stream
 
 ### Zero initialisation emits a li the target lacks, or li order differs → declare at first use, or chain the zero
 An explicit `= 0` at block entry emitted a li the target lacks. Declaring the local at its first real use moved one function from 86.44 to 90.60, since the target reuses a register that an earlier value frees. A chained `node->stop = i = 0;` shares one zero register between the store and the index, where separate statements emit two li. `for (i = 0, nCand = 0; ...)` fixed a volatile order. Initialising in the declarations (`int total = 0; u32 i = 0;`) gave 100 on one function, while separate initialisers gave 95.26 to 96.58.
@@ -224,3 +227,11 @@ seen: main/C3/actor/act
 ### Long sum adds its first term last → put the constant or pointer first in the sum
 MWCC holds back the first term of `a + b + c + ...` and adds it at the end. In the target's `a + b + ... + f + round + sizeof(Actor)`, `sizeof(Actor)` is the first term in the source. A pointer plus several sizes needs no parentheses: `(u8*)base + a + b + c` gives `(a + b + c) + base`. A rounded size computed in the middle of the sum went into its own local first (maybeProcessActLayout, 96.64 to 98.11; moving the pointer assignment above a store gave 100).
 seen: main/C3/actor/act
+
+### Caller-saved registers differ around a loop and no declaration order helps → name the loop-invariant the compiler hoists
+`if ((f >> 12) < (1 << (no + 1)))` in a counted loop hoists `f >> 12` into a compiler temporary, which is coloured apart from the locals: DoSetPitch had every instruction right and stayed at 97.74 over all 720 declaration orders. Assigning it to a local before the loop moved the other values into the target's registers, and the declaration order then settled the rest. The last r0/r4 swap there came from a `(u16)` cast on both uses of a shared `x >> 24`, which emits no mask.
+seen: main/Musyx/synthmacros
+
+### Stored value that is used again takes a higher register than the base address, target's a lower one → take it from the store: `x = a[i] = expr;`
+fn_800A6354 had every instruction right, with the base, the array address and the new value in r5/r6/r7 against the target's r6/r7/r5. About 700 declaration orders, helpers, types and index forms did not fix it. `new_val = data.values2[data.count2]._00 = base - size;` did: the value of an assignment is a compiler temporary, numbered after the base address, and new_val becomes a copy of it. The reverse chain, `a[i]._00 = new_val = ...`, computes into the local and changes nothing.
+seen: main/Unknown/File_0x800a6304

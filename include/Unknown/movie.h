@@ -201,7 +201,6 @@ extern AIDCallback lbl_803CC18C;
 extern u8 lbl_802F93A0[];
 extern u8 lbl_803C78C4[0xD0];
 extern u8 lbl_803C7994[0x40];
-extern u8 data_803C6780[];
 extern f32 lbl_803CCEEC;
 extern f32 lbl_803CCEF0;
 extern f32 lbl_803CCEF4;
