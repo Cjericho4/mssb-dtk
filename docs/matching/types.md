@@ -43,6 +43,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - Inlined helper leaves a clrlwi, or changes parameter registers → return BOOL, E(u8, BOOL), or u32 from a u8 local
 - ABS or sign-bit idiom (srawi, xor, subf) differs → choose the operand type, or use __abs
 - Byte-offset read of a global, or raw byte reads → name the member, or read through a raw s8 pointer
+- Prologue, address-load and loop-setup order all differ around one byte field the source reads as `(s8)p[off]` → declare the field s8
 - Prototype width differs between a REL and the DOL → test a u16 prototype with a project-wide report diff
 - Named enumerator's value differs from the .s immediate → check the enumerator's numeric value
 
@@ -200,6 +201,10 @@ seen: game/game/batting/at_bat_results, game/game/match_setup/versus_screens, ga
 ### Byte-offset read of a global, or raw byte reads → name the member, or read through a raw s8 pointer
 `*((u8 *)&g + 0x70)` aliases every store. Naming the member `g._70` let the scheduler order the loads. `((s8*)obj)[off]` loaded straight into the register, and File_0x8004beb0 reached 100%.
 seen: main/Unknown/File_0x8004beb0, debug REL
+
+### Prologue, address-load and loop-setup order all differ around one byte field the source reads as `(s8)p[off]` → declare the field s8
+A cast on a u8 read is a conversion on top of the load, so MWCC shares one `extsb` across all the tests and sets list pointers (`li rP, list`) before the byte load. A real s8 load sets them after it, and each loop over a list extends the byte again. fn_800639BC read `(s8)obj[0x252]` through a `u8*` and stayed at 97.93 through a permuter sweep and many loop, switch and local rewrites; an `s8 charId` member gave 100 at once, fixing the prologue, the loop setups and the registers together. `*(s8*)&obj[0x252]` also gives 100; a u8 member with the cast, or a u8 local with casts, does not (97.93, 97.70). Operand order counts too: `list[i] == obj->charId` gave 98.06. Before any register work, grep src/ for other structs that name the same offset: five files already had 0x252 as an s8 character id.
+seen: main/Unknown/File_0x800639bc
 
 ### Prototype width differs between a REL and the DOL → test a u16 prototype with a project-wide report diff
 insertGraphicDrawingFunction's priority is u32 in the definition and for the DOL callers. With u16, the definition dropped from 100 to 96.5. An SND_FXID id in a u16 local matched (92 to 100). Change the header and definition together.
