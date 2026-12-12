@@ -267,7 +267,7 @@ game/match_setup/match_scene.c:
 game/hud/hud_gauges.c:
 	.text       start:0x000993A8 end:0x0009C794
 	.rodata     start:0x00001770 end:0x000017E0
-	.data       start:0x0000F4A4 end:0x0000F4E0
+	.data       start:0x0000F4A8 end:0x0000F4E0
 
 game/stats/run_scoring.c:
 	.text       start:0x0009C794 end:0x0009CAF0
