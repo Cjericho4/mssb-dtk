@@ -36,6 +36,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 ## Entries
 - Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
 - Byte loop reads every array as `lbzx base, k`, ours walks a pointer through the stack one → pointer local for each
+- Prologue does `mr r29, r3; mr r30, r29`, then r29 takes a local struct's address → reassign the parameter to the local copy
 
 ### Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries
 A whole-struct VecXYZ copy compiles to integer word copies with another base register. Field-by-field copies fixed fn_3_12FD6C (72.21 to 100), launcher.pos (90.58 to 99.77) and stadiumSetupRelated (79.19 to 88.12). Measure both: in camera_script a direct component copy scored 41.43, one vector assignment 48.57, and scalar temporaries loaded in x, y, z order 96.71 (97.43 with reverse declaration).
@@ -143,7 +144,8 @@ seen: debug/debug/rep_7730
 
 ### Target does `add` then `lhz 0x20(rX)`, ours `addi 0x20` then `lhzx` → offset the pointer before indexing it
 For a field of a 0x20-byte record at `base + 4 + n*0x20`, every form that indexes from `base` (`((u16*)(base + idx*0x20))[0x10]`, `(idx << 5)`, a struct with a header word and `tex[]`) let MWCC fold the 0x20 into the index. `((TextureBody*)(base + 4))[idx].unk1C` gave the target's form: fn_80033B58 98.59 to 99.95, and +0.16 to +0.75 at seven other sites. Measure each site: at eight sites in the same file the target really uses `lhzx`, and the struct form lost 0.06 to 1.65 there.
-seen: main/Unknown/particle_effects
+The declared form is simpler where the object is a struct: `obj->boneSlots[i]` (a u16 array member at 0x162) gives `add; lhz 0x162`, where `*(u16*)(obj + 0x162 + i * 2)` and every other cast gave `addi 0x162; lhzx` (File_0x80037054, 97.75 to 99.90 for the whole function).
+seen: main/Unknown/particle_effects, File_0x80037054
 
 ### Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
 MWCC places smaller locals lower, and drops unused ones. In maybeProcessActLayout an output pointer sat at 0x50, above a Mtx at 0xC, with 0xA0 bytes unexplained. It was `temp.skinObject` (offset 0x14) of an `Actor temp` at 0x3C, and sizeof(Actor) is 0xA0. Subtract candidate field offsets from the slot address. The score barely moves when only the frame is wrong, so read the `stwu`.
@@ -164,3 +166,7 @@ seen: main/Unknown/spani_default
 ### Byte loop reads every array as `lbzx base, k`, ours walks a pointer through the stack one → pointer local for each
 fn_8000A3EC blends four colours by channel, k from 3 to 0. The target computes `addi r5, rowA, 0x1c; addi r6, rowB, 0x1c` for each colour and indexes those and the stack colour with k. Indexing the stack union directly strength-reduced it into its own pointer. `blended = color.channels; fromColor = row->colors[0].channels; toColor = ..`, all indexed with k, with two record pointers stepped by the stride, gave the target's instructions; one direct read `color.channels[3]` stays a stack load. The caller-saved registers then ascended in declaration order (r3 blended, r5 fromColor, r6 toColor, r7 and r8 rows, r9 i, r10 k), so the target's numbers give the declaration order. `colors[i * stride]` without the row pointers scored 98.04.
 seen: main/Unknown/File_0x8000a0ac
+
+### Prologue does `mr r29, r3; mr r30, r29`, then r29 takes a local struct's address → reassign the parameter to the local copy
+fn_80037BAC works on a stack copy of its argument. `RigidBody* st = &buf;` left the parameter in one register and dropped the second copy (99.39, 4 bytes short). `RigidBody* saved = obj; ... obj = &buf; memcpy(obj, saved, N);` gave the target's three moves.
+seen: main/Unknown/File_0x80037054
