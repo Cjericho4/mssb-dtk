@@ -62,42 +62,60 @@ void fn_80062C24(Vec* pos) {
     }
 }
 
-static inline int boneSlot(s8 index, u16 id) {
-    u8* table = (u8*)hugeAnimStruct.objects[index];
+/* ModelObject in model.c. Bone IDs index the per-actor slot table. */
+typedef struct {
+    /* 0x000 */ u8 _000[0x162];
+    /* 0x162 */ u16 partBones[(0x252 - 0x162) / 2];
+    /* 0x252 */ E(s8, CHAR_ID) charId;
+    /* 0x253 */ u8 _253;
+    /* 0x254 */ s8 slot;
+} BurstActor;
 
-    if (table != NULL) {
-        return *(u16*)(table + 0x162 + id * 2);
+static inline int boneSlot(s8 index, u16 id) {
+    if (hugeAnimStruct.objects[index] != NULL) {
+        return ((BurstActor*)hugeAnimStruct.objects[index])->partBones[id];
     }
     return 0xFFFF;
 }
 
-// Finds the first effect id of lbl_80108BE0 that the actor's bone table (+0x162) has a slot for.
-static inline void spawnSlotBurst(u8* obj) {
-    u16* ptr = lbl_80108BE0;
-    int i = 0;
+static inline void playBurst(BurstActor* obj, u16 id) {
+    if (id != 0xFFFF) {
+        lbl_80108B90.texture = lbl_803CBD0C;
+        fn_800324EC(id, obj->slot, -1, &lbl_80108B90);
+    }
+}
 
-    while (*ptr != 0xFFFF && boneSlot(obj[0x254], *ptr) == 0xFFFF) {
-        ptr++;
+static inline void spawnSlotBurst(BurstActor* obj) {
+    s32 i;
+    u16* id;
+
+    i = 0;
+    while (*(id = &lbl_80108BE0[i]) != 0xFFFF && boneSlot(obj->slot, *id) == 0xFFFF) {
         i++;
     }
-    if (lbl_80108BE0[i] != 0xFFFF) {
-        lbl_80108B90.texture = lbl_803CBD0C;
-        fn_800324EC(lbl_80108BE0[i], ((s8*)obj)[0x254], -1, &lbl_80108B90);
-    }
+    playBurst(obj, lbl_80108BE0[i]);
 }
 
 void fn_80062C60(u8* obj, s32 a, s32 b, f32 frame) {
     if (lbl_80366158._28 != 1) {
         if (frame == 0.5f && lbl_80366158._28 != 1) {
-            spawnSlotBurst(obj);
+            spawnSlotBurst((BurstActor*)obj);
         }
         fn_8006C3F8(obj, a, b, frame);
     }
 }
 
 void fn_80062D94(u8* obj) {
+    s32 i;
+
     if (lbl_80366158._28 != 1) {
-        spawnSlotBurst(obj);
+        u16* id;
+
+        i = 0;
+        while (*(id = &lbl_80108BE0[i]) != 0xFFFF && boneSlot(((BurstActor*)obj)->slot, *id) == 0xFFFF) {
+            i++;
+        }
+        playBurst((BurstActor*)obj, lbl_80108BE0[i]);
     }
 }
 
@@ -107,7 +125,7 @@ void fn_80062E6C(u8* obj, s32 a, s32 b) {
     if (lbl_80366158._28 != 1) {
         s8* base = lbl_80108BF0[row];
 
-        fn_8004B1C0(base[(s8)obj[0x252]], obj, a, b);
+        fn_8004B1C0(base[((BurstActor*)obj)->charId], obj, a, b);
     }
 }
 
