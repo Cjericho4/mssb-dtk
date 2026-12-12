@@ -513,11 +513,11 @@ void running_setDefaultRunners(void) {
     g_Runners[3].positionStored.y = g_Runners[3].position.y;
     g_Runners[3].positionStored.z = g_Runners[3].position.z;
     if (g_Batter.batterHand == BATTING_HAND_RIGHT) {
-        (*(s16*)g_RunningLogic.__0x10padding) = (int)(28.0f / g_Runners[0].maximumBaseVelocity) + 0x23;
+        g_RunningLogic.batterFramesToFirst = (int)(28.0f / g_Runners[0].maximumBaseVelocity) + 0x23;
     } else {
-        (*(s16*)g_RunningLogic.__0x10padding) = (int)(26.5f / g_Runners[0].maximumBaseVelocity) + 0x23;
+        g_RunningLogic.batterFramesToFirst = (int)(26.5f / g_Runners[0].maximumBaseVelocity) + 0x23;
     }
-    (*(s16*)g_RunningLogic.__0x10padding) += 0x14;
+    g_RunningLogic.batterFramesToFirst += 0x14;
     g_Batter.runnersOnBase = 0;
     g_Batter.chemLinksOnBase = 0;
     for (i = 1; i < 4; i++) {
