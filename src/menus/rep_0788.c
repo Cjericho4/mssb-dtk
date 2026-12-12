@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/rep_0788.h"
+#include "menus/text_44F14.h"
 #include "header_rep_data.h"
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
@@ -80,7 +81,6 @@ extern int determineIfMissionDescriptionIsShown(int charID);
 extern int fn_8006CDC0(int charID);
 extern int fn_2_44E2C(int charIdx);
 extern s32 fn_80062890(s32 arg0);
-extern int fn_2_44F14(s32 charID);
 extern s32 challenge_isCharRecruited(u8 arg0);
 
 void fn_2_54354(void *arg0, int count);
@@ -110,14 +110,22 @@ extern void fn_2_6AE08(void);
 extern void fn_2_90538(void);
 extern void fn_2_46ADC(void);
 extern void fn_2_467FC(void);
-extern void fn_2_45978(void);
-extern void fn_2_45810(void);
 extern void fn_2_42EB0(void);
 extern void fn_2_432EC(void);
 extern u8 lbl_2_data_2E40[];
 extern s16 lbl_2_data_3EC8[];
 extern u8 lbl_2_data_3F60[];
 extern u8 lbl_2_data_3F98[];
+
+enum {
+    MAP_NODE_STATE = 3,
+    MAP_NODE_EVENT_KIND = 4,
+    MAP_NODE_CAPTAIN = 5,
+    MAP_NODE_BYTE_6 = 6,
+    MAP_NODE_BYTE_8 = 8,
+    MAP_NODE_SIZE = 10
+};
+#define MAP_FIELD(i, field) (lbl_2_bss_1A8248->_40EE[(i) * MAP_NODE_SIZE + (field)])
 
 #define CHALLENGE_BYTE(offset) (((u8 *)lbl_2_bss_1A8248)[offset])
 #define CHALLENGE_S8(offset) (((s8 *)lbl_2_bss_1A8248)[offset])
@@ -149,7 +157,6 @@ void fn_2_38F48(void);
 void fn_2_3DAB8(void);
 void fn_2_3D5C4(void);
 void fn_2_460F8(void);
-void fn_2_44F64(void);
 extern s16 lbl_2_data_2E6C[];
 void fn_2_4D378(void);
 void fn_2_4C81C(void);
@@ -201,7 +208,6 @@ void fn_2_42388(void);
 void fn_2_38538(void);
 void fn_2_1C490(void);
 int fn_2_686B0(int arg0);
-int fn_2_45938(void);
 void sndFXStartEx(int fid, int vol, int pan, int studio);
 void fn_2_46D34(s32 delta);
 void fn_2_683EC(void);
@@ -214,6 +220,7 @@ void fn_2_3F66C(void);
 void fn_2_1CF94(void);
 void fn_2_1C860(void);
 #define SCENE_MODE (*(s16 *)&lbl_2_bss_1A823C[0x30])
+#define WORK_S8(off) (*(s8 *)&lbl_2_bss_1A824C[0x190000 + (off)])
 #define WORK_U8(off) (lbl_2_bss_1A824C[0x190000 + (off)])
 #define WORK_S16(off) (*(s16 *)&lbl_2_bss_1A824C[0x190000 + (off)])
 #define WORK_S32(off) (*(s32 *)&lbl_2_bss_1A824C[0x190000 + (off)])
@@ -6776,7 +6783,8 @@ void fn_2_24800(void) {
     for (j = 0; j < 6; j++) {
         fn_2_90428(j + 10);
         fn_2_90428(j + 0x10);
-        if ((CHALLENGE_BYTE(fn_2_4C3D8(j) * 10 + 0x40F1) == 2 || CHALLENGE_BYTE(fn_2_4C3D8(j) * 10 + 0x40F1) == 3) &&
+        if ((MAP_FIELD(fn_2_4C3D8(j), MAP_NODE_STATE) == 2 ||
+             MAP_FIELD(fn_2_4C3D8(j), MAP_NODE_STATE) == 3) &&
             lbl_2_bss_1A8248->captain != j) {
             fn_2_92654(j + 10, 2);
         }
@@ -7015,8 +7023,7 @@ void fn_2_2416C(void) {
         *(s8 *)((u8 *)child + 0x28) = 0;                                    \
     }
 #define UI_TIMER (*(s16 *)&lbl_2_bss_1A8234[0x160000 + 0x2600])
-#define CHALLENGE_REC(idx, off) CHALLENGE_BYTE((idx) * 10 + (off))
-#define CHALLENGE_REC2(idx, off) (((u8 (*)[10])lbl_2_bss_1A8248->_40EE)[idx][(off) - 0x40EE])
+#define SELECTED_FIELD(field) MAP_FIELD(lbl_2_bss_1A8248->_16C2, field)
 #define PORTRAIT_OR_SCENE(captainOffset, flagOffset)                                               \
     if ((s32)CHALLENGE_BYTE(flagOffset) == 1) {                                                       \
         changeScene(3, 6);                                                                         \
@@ -7029,6 +7036,8 @@ void fn_2_20D08(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     GameInitVariables *settings = &g_d_GameSettings;
     u8 *card = cardCheck;
+    s32 level;
+
     WORK_U8(0x78FB) = 0;
     switch (SCENE_STATE) {
     case 0:
@@ -7239,20 +7248,21 @@ void fn_2_20D08(void) {
             break;
         }
         input = fn_2_20074();
-        sel = fn_2_201E4(CHALLENGE_S16(0x16C2), input);
+        sel = fn_2_201E4(lbl_2_bss_1A8248->_16C2, input);
         if (input == -1) {
             WORK_U8(0x78FB) = 1;
         }
-        if (sel != -1 && (CHALLENGE_REC2(sel, 0x40F2) == 7 || CHALLENGE_REC2(sel, 0x40F2) == 8) &&
+        if (sel != -1 &&
+            (MAP_FIELD(sel, MAP_NODE_EVENT_KIND) == 7 || MAP_FIELD(sel, MAP_NODE_EVENT_KIND) == 8) &&
             CHALLENGE_BYTE(0x442A) == 1) {
-            CHALLENGE_S16(0x16C0) = sel;
+            lbl_2_bss_1A8248->_16C0 = sel;
             fn_2_1C490();
             SCENE_STATE = 0x1C;
-        } else if (sel != -1 && CHALLENGE_REC(sel, 0x40F1) != 1 && CHALLENGE_REC(sel, 0x40F4) == 0 &&
-                   CHALLENGE_REC(sel, 0x40F2) != 7 && CHALLENGE_REC(sel, 0x40F2) != 8) {
-            CHALLENGE_S16(0x16C0) = sel;
+        } else if (sel != -1 && MAP_FIELD(sel, MAP_NODE_STATE) != 1 && MAP_FIELD(sel, MAP_NODE_BYTE_6) == 0 &&
+                   MAP_FIELD(sel, MAP_NODE_EVENT_KIND) != 7 && MAP_FIELD(sel, MAP_NODE_EVENT_KIND) != 8) {
+            lbl_2_bss_1A8248->_16C0 = sel;
             CHALLENGE_BYTE(0x4448) = input;
-            CHALLENGE_S16(0x16BE) = CHALLENGE_S16(0x16C2);
+            CHALLENGE_S16(0x16BE) = lbl_2_bss_1A8248->_16C2;
             WORK_U8(0x783D) = 0;
             fn_2_72054(0, 2);
             fn_2_1C490();
@@ -7267,50 +7277,48 @@ void fn_2_20D08(void) {
             CHALLENGE_S8(0x4448) = -1;
         }
         if (PAD_NEW2() & INPUT_BUTTON_A) {
-            ChallengeState *c = lbl_2_bss_1A8248;
-            u8 *rec = (u8 *)c + c->_16C2 * 10;
-            if (rec[0x40F1] == 0 && rec[0x40F2] == 0 &&
-                rec[0x40F3] != c->captain && fn_2_45938() == 1) {
-                CHALLENGE_BYTE(0x44EF) = 0;
+            if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 0 &&
+                SELECTED_FIELD(MAP_NODE_CAPTAIN) != lbl_2_bss_1A8248->captain &&
+                fn_2_45938(lbl_2_bss_1A8248->_16C2) == TRUE) {
+                lbl_2_bss_1A8248->_44EF = 0;
                 CHALLENGE_BYTE(0x44F3) = 1;
                 SCENE_STATE = 0x17;
                 break;
             }
-            if (CHALLENGE_REC2(CHALLENGE_S16(0x16C2), 0x40F1) == 0 && CHALLENGE_REC2(CHALLENGE_S16(0x16C2), 0x40F2) == 0 &&
-                CHALLENGE_REC2(CHALLENGE_S16(0x16C2), 0x40F3) == CHALLENGE_BYTE(0x441C) && CHALLENGE_BYTE(0x441C) == 5 &&
-                CHALLENGE_BYTE(0x4422) >= 5) {
-                CHALLENGE_BYTE(0x44EF) = 1;
+            if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 0 &&
+                SELECTED_FIELD(MAP_NODE_CAPTAIN) == lbl_2_bss_1A8248->captain &&
+                lbl_2_bss_1A8248->captain == CHALLENGE_CAPTAIN_BOWSER && CHALLENGE_BYTE(0x4422) >= 5) {
+                lbl_2_bss_1A8248->_44EF = 1;
                 CHALLENGE_BYTE(0x44F3) = 1;
                 SCENE_STATE = 0x17;
                 break;
             }
-            if (CHALLENGE_REC2(CHALLENGE_S16(0x16C2), 0x40F1) == 0 && CHALLENGE_REC2(CHALLENGE_S16(0x16C2), 0x40F2) == 0 &&
-                CHALLENGE_REC2(CHALLENGE_S16(0x16C2), 0x40F3) != CHALLENGE_BYTE(0x441C) && fn_2_45938() == 0) {
+            if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 0 &&
+                SELECTED_FIELD(MAP_NODE_CAPTAIN) != lbl_2_bss_1A8248->captain &&
+                fn_2_45938(lbl_2_bss_1A8248->_16C2) == FALSE) {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                 break;
             }
-            if (CHALLENGE_REC2(CHALLENGE_S16(0x16C2), 0x40F1) == 0 && CHALLENGE_REC2(CHALLENGE_S16(0x16C2), 0x40F2) == 4 &&
-                CHALLENGE_REC2(CHALLENGE_S16(0x16C2), 0x40F3) != CHALLENGE_BYTE(0x441C)) {
-                CHALLENGE_BYTE(0x44EF) = 0;
+            if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 4 &&
+                SELECTED_FIELD(MAP_NODE_CAPTAIN) != lbl_2_bss_1A8248->captain) {
+                lbl_2_bss_1A8248->_44EF = 0;
                 CHALLENGE_BYTE(0x44F3) = 1;
                 SCENE_STATE = 0x2D;
                 break;
             }
-            if (CHALLENGE_REC2(CHALLENGE_S16(0x16C2), 0x40F1) == 0 && CHALLENGE_REC2(CHALLENGE_S16(0x16C2), 0x40F2) == 6) {
+            if (SELECTED_FIELD(MAP_NODE_STATE) == 0 && SELECTED_FIELD(MAP_NODE_EVENT_KIND) == 6) {
                 SCENE_STATE = 0x60;
                 CHALLENGE_BYTE(0x44F3) = 1;
                 break;
             }
         }
-        {
-            int r = fn_2_684D0(0);
-            if (r >= 2 && r <= 6 && (PAD_NEW2() & INPUT_BUTTON_A)) {
-                fn_2_68654(0, 1);
-                fn_2_68638(0, r);
-                CHALLENGE_BYTE(0x44F3) = 1;
-                SCENE_STATE = 0x26;
-                goto state38;
-            }
+        level = fn_2_684D0(0);
+        if (level >= 2 && level <= 6 && (PAD_NEW2() & INPUT_BUTTON_A)) {
+            fn_2_68654(0, 1);
+            fn_2_68638(0, level);
+            CHALLENGE_BYTE(0x44F3) = 1;
+            SCENE_STATE = 0x26;
+            goto state38;
         }
         {
             u16 pad = PAD_NEW2();
@@ -7332,7 +7340,7 @@ void fn_2_20D08(void) {
     }
     case 19:
     state19:
-        CHALLENGE_S16(0x16BE) = CHALLENGE_S16(0x16C2);
+        CHALLENGE_S16(0x16BE) = lbl_2_bss_1A8248->_16C2;
         WORK_U8(0x783D) = 0;
         fn_2_72054(0, 2);
         SCENE_STATE = 0x14;
@@ -7345,26 +7353,24 @@ void fn_2_20D08(void) {
             SCENE_STATE = 0x20;
             break;
         }
-        {
-            int r = fn_2_684D0(0);
-            if (r >= 2 && r <= 6 && (PAD_NEW2() & INPUT_BUTTON_A)) {
-                fn_2_68654(0, 1);
-                fn_2_68638(0, r);
-                CHALLENGE_BYTE(0x44F3) = 1;
-                fn_2_6AF80(0, 0);
-                fn_2_1C41C();
-                SCENE_STATE = 0x26;
-                goto state38;
-            }
+        level = fn_2_684D0(0);
+        if (level >= 2 && level <= 6 && (PAD_NEW2() & INPUT_BUTTON_A)) {
+            fn_2_68654(0, 1);
+            fn_2_68638(0, level);
+            CHALLENGE_BYTE(0x44F3) = 1;
+            fn_2_6AF80(0, 0);
+            fn_2_1C41C();
+            SCENE_STATE = 0x26;
+            goto state38;
         }
         if (fn_2_6AFD4(0) == 1) {
             fn_2_6AF80(0, 0);
-            if (CHALLENGE_REC2(CHALLENGE_S16(0x16C2), 0x40F6) == 0) {
+            if (SELECTED_FIELD(MAP_NODE_BYTE_8) == 0) {
                 fn_2_1C41C();
                 SCENE_STATE = 0x12;
                 goto state18;
             }
-            CHALLENGE_S16(0x16C0) = fn_2_201E4(CHALLENGE_S16(0x16C2), (s8)CHALLENGE_BYTE(0x4448));
+            lbl_2_bss_1A8248->_16C0 = fn_2_201E4(lbl_2_bss_1A8248->_16C2, CHALLENGE_S8(0x4448));
             SCENE_STATE = 0x13;
             goto state19;
         }
@@ -7511,19 +7517,19 @@ void fn_2_20D08(void) {
         int k = fn_2_68690(0) - 2;
         switch (k) {
         case 0:
-            fn_2_422FC((s8)CHALLENGE_BYTE(0x44F8 + k) + 0x14);
+            fn_2_422FC((s8)lbl_2_bss_1A8248->_44F3[0x44F8 - 0x44F3 + k] + 0x14);
             break;
         case 1:
-            fn_2_422FC((s8)CHALLENGE_BYTE(0x44F8 + k) + 0x18);
+            fn_2_422FC((s8)lbl_2_bss_1A8248->_44F3[0x44F8 - 0x44F3 + k] + 0x18);
             break;
         case 2:
-            fn_2_422FC((s8)CHALLENGE_BYTE(0x44F8 + k) + 0x1C);
+            fn_2_422FC((s8)lbl_2_bss_1A8248->_44F3[0x44F8 - 0x44F3 + k] + 0x1C);
             break;
         case 3:
-            fn_2_422FC((s8)CHALLENGE_BYTE(0x44F8 + k) + 0x20);
+            fn_2_422FC((s8)lbl_2_bss_1A8248->_44F3[0x44F8 - 0x44F3 + k] + 0x20);
             break;
         case 4:
-            fn_2_422FC((s8)CHALLENGE_BYTE(0x44F8 + k) + 0x24);
+            fn_2_422FC((s8)lbl_2_bss_1A8248->_44F3[0x44F8 - 0x44F3 + k] + 0x24);
             break;
         }
         NEW_CHILD(fn_2_42388)
@@ -7639,49 +7645,45 @@ void fn_2_20D08(void) {
             }
         }
         break;
-    case 52: {
-        s8 v = WORK_U8(0x7843);
-        if (v == 0) {
-            if (CHALLENGE_BYTE(0x441C) == 5) {
+    case 52:
+        if (WORK_S8(0x7843) == 0) {
+            if (lbl_2_bss_1A8248->captain == CHALLENGE_CAPTAIN_BOWSER) {
                 fn_2_422FC(6);
             } else {
                 fn_2_422FC(5);
             }
             NEW_CHILD_ONLY(fn_2_42388)
-        } else if (v == 1) {
+        } else if (WORK_S8(0x7843) == 1) {
             fn_2_422FC(7);
             NEW_CHILD_ONLY(fn_2_42388)
-        } else if (v == 2) {
+        } else if (WORK_S8(0x7843) == 2) {
             fn_2_422FC(8);
             NEW_CHILD_ONLY(fn_2_42388)
         }
         item->state = 0;
         SCENE_STATE = 0x35;
         break;
-    }
     case 53:
         if (item->state == 1) {
-            s8 v = WORK_U8(0x7843);
-            if (v == 0) {
-                CHALLENGE_BYTE(0x44FE + CHALLENGE_BYTE(0x441E)) = 0;
-            } else if (v == 1) {
-                CHALLENGE_BYTE(0x44FE + CHALLENGE_BYTE(0x441E)) = 1;
+            if (WORK_S8(0x7843) == 0) {
+                lbl_2_bss_1A8248->_44F3[0x44FE - 0x44F3 + lbl_2_bss_1A8248->opponentCaptain] = 0;
+            } else if (WORK_S8(0x7843) == 1) {
+                lbl_2_bss_1A8248->_44F3[0x44FE - 0x44F3 + lbl_2_bss_1A8248->opponentCaptain] = 1;
             } else {
-                CHALLENGE_BYTE(0x44FE + CHALLENGE_BYTE(0x441E)) = 2;
+                lbl_2_bss_1A8248->_44F3[0x44FE - 0x44F3 + lbl_2_bss_1A8248->opponentCaptain] = 2;
             }
-            if ((s8)CHALLENGE_BYTE(0x44EF) != 0) {
-                CHALLENGE_BYTE(0x44F0) = 1;
+            if (lbl_2_bss_1A8248->_44EF != 0) {
+                lbl_2_bss_1A8248->_44F0 = 1;
             }
             fn_2_45978();
             SCENE_STATE = 0x12;
         }
         break;
-    case 54: {
-        s8 v = WORK_U8(0x7843);
-        if (v == 0) {
+    case 54:
+        if (WORK_S8(0x7843) == 0) {
             fn_2_422FC(9);
             NEW_CHILD_ONLY(fn_2_42388)
-        } else if (v == 1) {
+        } else if (WORK_S8(0x7843) == 1) {
             fn_2_422FC(0xA);
             NEW_CHILD_ONLY(fn_2_42388)
         } else {
@@ -7691,20 +7693,17 @@ void fn_2_20D08(void) {
         item->state = 0;
         SCENE_STATE = 0x37;
         break;
-    }
     case 55:
         if (item->state == 1) {
-            s8 v;
             if (CHALLENGE_BYTE(0x442B) < 3) {
                 CHALLENGE_BYTE(0x442B)++;
             }
-            v = WORK_U8(0x7843);
-            if (v == 0) {
+            if (WORK_S8(0x7843) == 0) {
                 if (CHALLENGE_BYTE(0x442C) < 3) {
                     CHALLENGE_BYTE(0x442C)++;
                 }
                 CHALLENGE_BYTE(0x4504) = 0;
-            } else if (v == 1) {
+            } else if (WORK_S8(0x7843) == 1) {
                 if (CHALLENGE_BYTE(0x442D) < 3) {
                     CHALLENGE_BYTE(0x442D)++;
                 }
@@ -7716,44 +7715,41 @@ void fn_2_20D08(void) {
                 CHALLENGE_BYTE(0x4504) = 2;
             }
             fn_2_45978();
-            if (CHALLENGE_REC2(CHALLENGE_S16(0x16C2), 0x40F6) == 0) {
+            if (SELECTED_FIELD(MAP_NODE_BYTE_8) == 0) {
                 fn_2_1C41C();
                 SCENE_STATE = 0x12;
                 goto state18;
             }
-            CHALLENGE_S16(0x16C0) = fn_2_201E4(CHALLENGE_S16(0x16C2), (s8)CHALLENGE_BYTE(0x4448));
+            lbl_2_bss_1A8248->_16C0 = fn_2_201E4(lbl_2_bss_1A8248->_16C2, CHALLENGE_S8(0x4448));
             SCENE_STATE = 0x13;
             goto state19;
         }
         break;
-    case 56: {
-        s8 v = WORK_U8(0x7843);
-        if (v == 0) {
+    case 56:
+        if (WORK_S8(0x7843) == 0) {
             fn_2_422FC(0xC);
             NEW_CHILD_ONLY(fn_2_42388)
-        } else if (v == 1) {
+        } else if (WORK_S8(0x7843) == 1) {
             fn_2_422FC(0xD);
             NEW_CHILD_ONLY(fn_2_42388)
-        } else if (v == 2) {
+        } else if (WORK_S8(0x7843) == 2) {
             fn_2_422FC(0xE);
             NEW_CHILD_ONLY(fn_2_42388)
         }
         item->state = 0;
         SCENE_STATE = 0x39;
         break;
-    }
     case 57:
         if (item->state == 1) {
             fn_2_45978();
             SCENE_STATE = 0x12;
         }
         break;
-    case 58: {
-        s8 v = WORK_U8(0x7843);
-        if (v == 0) {
+    case 58:
+        if (WORK_S8(0x7843) == 0) {
             fn_2_422FC(0xF);
             NEW_CHILD_ONLY(fn_2_42388)
-        } else if (v == 1) {
+        } else if (WORK_S8(0x7843) == 1) {
             fn_2_422FC(0x10);
             NEW_CHILD_ONLY(fn_2_42388)
         } else {
@@ -7763,7 +7759,6 @@ void fn_2_20D08(void) {
         item->state = 0;
         SCENE_STATE = 0x3B;
         break;
-    }
     case 59:
         if (item->state == 1) {
             fn_2_45978();
@@ -8004,7 +7999,7 @@ void fn_2_20D08(void) {
         }
         break;
     case 65: {
-        u16 held = PAD_HELD();
+        E(u16, INPUT_BUTTON) held = g_PadInput[PAD_PORT].rep;
         if (held & INPUT_BUTTON_UP) {
             WORK_S16(0x76D8) = (WORK_S16(0x76D8) + 3) % 4;
             if (card[0x47] == 1 && WORK_S16(0x76D8) == 2) {
