@@ -1,25 +1,14 @@
-# main/Unknown/team_management_screens  (.text 99.36%, 16/21 functions matched)
+# main/Unknown/team_management_screens  (.text 99.37%, 18/21 functions matched)
 readability pass pending: fn_80059458, teamManagementGraphics_fieldingAlignmentScreen, fn_8005B760, challengeTeamManagementRelated, teamManagementGraphics_fieldingAlignmentInfo, teamManagementGraphics_battingOrderInfo, fn_8005C5C4, fn_8005C830, fn_8005DE14, fn_8005EC88, fn_8005F734, fn_8005F9D0, fn_8005FCA0
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| starMissionRelated1 | pending | 99.94 | Registers in the mission description lookup |
-| battingOrderProcessInputs | pending | 99.95 | r26 and r27 exchanged in the text block loop |
 | teamManagementGraphics_battingOrderScreen | pending | 99.74 | Saved global bases differ |
 | fn_8005CCE4 | pending | 95.27 | Pointer-base reuse, register assignment and load scheduling in stat and superstar loops |
 | teamManagementGraphics_steadyState | pending | 99.88 | Volatile registers in the inlined teamManagementShowScoutFlags (playedFlag r4 vs r7) |
 
 ## Team state
 Use the local view through offset 0xCFA5. The compiler now reuses the port base across the team fields. A full-sized view changed the store order and the star menu reload.
-
-## starMissionRelated1
-Load the tracker first, then read the variant, requirement row and class. Keep the cursor in a signed local for the mission lookup.
-The remaining mismatch starts at +0x424. The target uses r4 for the frame record and r3 for the team base.
-Reading the cursor from the global on each access and separating the displayed rank did not help.
-
-## battingOrderProcessInputs
-Only the three text block releases differ. The target uses r26 for the counter and r27 for the team base. The compiler reverses them.
-Moving the counter declaration, changing its signedness and reusing the selection did not fix it.
 
 ## teamManagementGraphics_battingOrderScreen
 Use a signed byte for the team that paused. The saved team and scene registers match. The global bases still differ. Check the lifetime of the player and scout flag operands.

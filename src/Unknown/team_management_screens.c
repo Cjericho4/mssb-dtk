@@ -203,7 +203,8 @@ void fn_800596D4(MenuScene* scene) {
         {
             s32 requirementRow = characterStaticIndexes[g_TeamManagement.playerIndexNoVariants].requirementRow;
             s32 textID;
-            if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].inGameMissionTracker[g_TeamManagement.starMenuCursorPos].shownOnPauseMenu != 0) {
+            if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants]
+                .inGameMissionTracker[g_TeamManagement.starMenuCursorPos].shownOnPauseMenu != 0) {
                 textID = starMissionDisplayRules[requirementRow][g_TeamManagement.starMenuCursorPos].textID;
             } else if (starMissionDisplayRules[requirementRow][g_TeamManagement.starMenuCursorPos].minScoutRow <= g_Challenge.difficulty) {
                 textID = 0x1C5;
@@ -221,11 +222,11 @@ void fn_800596D4(MenuScene* scene) {
 }
 
 void starMissionRelated1(MenuScene* scene) {
+    s32 mission;
     u8 characterClass;
     u8 requirementRow;
     s32 rank;
     s32 missionCount;
-    s32 mission;
     s32 textID;
 
     if (g_TeamManagement.starMenuStepStarted == 0) {
@@ -271,10 +272,10 @@ void starMissionRelated1(MenuScene* scene) {
             starRankTextIDs[requirementRow] + determineIfMissionDescriptionIsShown(g_TeamManagement.playerIndexNoVariants), 0);
         rank = determineIfMissionDescriptionIsShown(g_TeamManagement.playerIndexNoVariants);
         TEAM_MANAGEMENT_RECORD(scene, 0x1DC)->frame = (4 - rank) << 16;
-        mission = g_TeamManagement.starMenuCursorPos;
-        if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].inGameMissionTracker[mission].shownOnPauseMenu != 0) {
-            textID = starMissionDisplayRules[requirementRow][mission].textID;
-        } else if (starMissionDisplayRules[requirementRow][mission].minScoutRow <= g_Challenge.difficulty) {
+        if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants]
+                .inGameMissionTracker[g_TeamManagement.starMenuCursorPos].shownOnPauseMenu != 0) {
+            textID = starMissionDisplayRules[requirementRow][g_TeamManagement.starMenuCursorPos].textID;
+        } else if (starMissionDisplayRules[requirementRow][g_TeamManagement.starMenuCursorPos].minScoutRow <= g_Challenge.difficulty) {
             textID = 0x1C5;
         } else {
             textID = 0x1C6;
@@ -314,13 +315,20 @@ void starMissionRelated1(MenuScene* scene) {
     }
 }
 
+static inline void releaseStarTextBlocks(void) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        text_freeBlock(g_TeamManagement.textBlocks[i]);
+    }
+}
+
 void battingOrderProcessInputs(MenuScene* scene, s32 port) {
     s32 inputPort = port;
     u16 buttons;
     s32 selection;
     s32 completeCount;
     s32 requiredCount;
-    s32 i;
 
     if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
         if (port != 0) {
@@ -503,9 +511,7 @@ void battingOrderProcessInputs(MenuScene* scene, s32 port) {
                     TEAM_MANAGEMENT_RECORD(scene, (g_d_GameSettings._06 == 2 ? 0x16B : 0x1D4))->flags &= ~UI_FLAG_VISIBLE;
                     TEAM_MANAGEMENT_RECORD(scene, (g_d_GameSettings._06 == 2 ? 0x16C : 0x1D5))->flags &= ~UI_FLAG_VISIBLE;
                     TEAM_MANAGEMENT_RECORD(scene, (g_d_GameSettings._06 == 2 ? 0x16E : 0x1D7))->flags &= ~UI_FLAG_VISIBLE;
-                    for (i = 0; i < 3; i++) {
-                        text_freeBlock(g_TeamManagement.textBlocks[i]);
-                    }
+                    releaseStarTextBlocks();
                     fn_8000F8F4(scene);
                     g_TeamManagement.starMenuActive = FALSE;
                     g_TeamManagement.starMenuDrawStep = STAR_MENU_DRAW_STEP_NONE;
