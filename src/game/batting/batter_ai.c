@@ -9,10 +9,10 @@
 
 // .text:0x00020AE0 size:0x50 mapped:0x8065FB74
 void resetBatterAIBoxPosition(void) {
-    g_AiLogic.batterAIDesiredXPosInBox = 0.0f;
-    g_AiLogic.batterAIDesiredZPosInBox = initialBoxPosition.z;
     g_AiLogic._10 = 30.0f;
     g_AiLogic._14 = 40.0f;
+    g_AiLogic.batterAIDesiredXPosInBox = 0.0f;
+    g_AiLogic.batterAIDesiredZPosInBox = initialBoxPosition.z;
     g_AiLogic._18 = 30.0f;
     g_AiLogic._1C = 40.0f;
     g_AiLogic.batterAIDesiredXPosInBox = 0.0f;

@@ -1,15 +1,5 @@
-# game/game/batting/batter_ai  (.text 99.86%, 17/18 functions matched)
-| function | status | pct | what is left (one line) |
-|---|---|---|---|
-| resetBatterAIBoxPosition | exhausted | 82.00 | Target loads 0.0 directly and uses addi only for initialBoxPosition; ours uses addi for the first float constant |
-
-## resetBatterAIBoxPosition
-dead ends:
-- Inline helper for the X/Z pair: no change
-- f32 local for 0.0 and for initialBoxPosition.x, both pairs or one: 78.5 / 61.9 / 73.9 (diff CLI)
-- 0.0f / 0.0 / 0 literal sweep on the two X stores: no change
-- Second X store as a self-assign or from another field: no change / 62.5
-next: none; the log marks it exhausted.
+# game/game/batting/batter_ai  (.text 100.00%, 18/18 functions matched)
+Status: complete
 
 ## Open questions
 - Five functions with no callers in the binary are fully understood. Proposed names, not applied: fn_3_1E4B8 (steal decision), batterAIBuntDecision (bunt decision), fn_3_1F1CC (pre-pitch box positioning), batterAIGuessPitchLocation (pitch-location guess), batterAIGuessPitchType (pitch-type guess).
