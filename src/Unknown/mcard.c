@@ -9,31 +9,6 @@
 #include "charPipeline/texPalette.h"
 #include "Unknown/File_0x800acf14.h"
 
-/* Per-channel card information. */
-typedef struct McardChannel {
-    /* 0x00 */ u64 serialNo;
-    /* 0x08 */ s32 probeResult;
-    /* 0x0C */ s32 memSize;
-    /* 0x10 */ s32 sectorSize;
-    /* 0x14 */ s32 freeBlocks;
-    /* 0x18 */ s32 freeBytes;
-    /* 0x1C */ s32 freeFiles;
-    /* 0x20 */ s32 userBlocks;
-    /* 0x24 */ u8 _24[4];
-} McardChannel; // size 0x28
-
-typedef struct McardState {
-    /* 0x00 */ McardChannel chan[2];
-    /* 0x50 */ s32 result;
-    /* 0x54 */ u8 status;
-    /* 0x55 */ u8 operation;
-    /* 0x56 */ u8 hasBanner;
-    /* 0x57 */ u8 iconCount;
-    /* 0x58 */ s32 bytesTransferred;
-    /* 0x5C */ u8 progress;
-    /* 0x5D */ u8 _5D[3];
-} McardState; // size 0x60
-
 /* Memory-card tasks are drawing-script nodes; the header matches
  * DrawingSceneStruct and the rest is the task's own scratch area. */
 typedef struct McardTaskHeader {
@@ -109,8 +84,6 @@ typedef struct OpeningBnr {
     /* 0x18E0 */ char comment[0x80];
 } OpeningBnr; // size 0x1960
 
-extern McardState mcardState;
-
 extern u64 mcardSerialNo[2];
 extern char mcardFileName[CARD_FILENAME_MAX];
 extern u8 mcardComment[0x40];
@@ -122,7 +95,6 @@ static void* lbl_803CC164;
 static u32 lbl_803CC160;
 static McardCallbackFn mcardCallback;
 static u32 mcardCallbackArg;
-
 
 static const u16 crcTable[256] = {
     0x0000, 0x1021, 0x2042, 0x3063, 0x4084, 0x50A5, 0x60C6, 0x70E7,
@@ -742,7 +714,7 @@ void mcardCheckFileTask(void) {
     }
 }
 
-void mcardLoad(McardRequest* req, int arg1, u64 serialNo) {
+void mcardLoad(McardRequest* req, u64 serialNo) {
     char name[CARD_FILENAME_MAX + 1];
     McardLoadTask* task;
 
@@ -889,7 +861,7 @@ void mcardLoadTask(void) {
     }
 }
 
-void memoryCardRelatedFunction(McardRequest* req, int arg1, u64 serialNo) {
+void memoryCardRelatedFunction(McardRequest* req, u64 serialNo) {
     McardSaveTask* task;
     u8 attr;
 

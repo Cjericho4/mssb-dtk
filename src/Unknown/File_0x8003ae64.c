@@ -1,6 +1,9 @@
 #include "Unknown/File_0x8003ae64.h"
+#include "Unknown/File_0x8004a328.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/mcard.h"
+#include "Unknown/save.h"
+#include "static/UnknownHomes_Static.h"
 #include "Dolphin/ar.h"
 #include "Dolphin/os.h"
 #include "string.h"
@@ -30,42 +33,11 @@ typedef struct SceneNode {
     /* 0x21 */ u8 _21;
 } SceneNode;
 
-/* Mirror of McardState (private to mcard.c). */
-typedef struct SceneMcardChannel {
-    /* 0x00 */ u64 serialNo;
-    /* 0x08 */ s32 probeResult;
-    /* 0x0C */ s32 memSize;
-    /* 0x10 */ s32 sectorSize;
-    /* 0x14 */ s32 freeBlocks;
-    /* 0x18 */ s32 freeBytes;
-    /* 0x1C */ s32 freeFiles;
-    /* 0x20 */ s32 userBlocks;
-    /* 0x24 */ u8 _24[4];
-} SceneMcardChannel;
-
-typedef struct SceneMcardState {
-    /* 0x00 */ SceneMcardChannel chan[2];
-    /* 0x50 */ s32 result;
-    /* 0x54 */ u8 status;
-    /* 0x55 */ u8 operation;
-    /* 0x56 */ u8 hasBanner;
-    /* 0x57 */ u8 iconCount;
-    /* 0x58 */ s32 bytesTransferred;
-    /* 0x5C */ u8 progress;
-    /* 0x5D */ u8 _5D[3];
-} SceneMcardState;
-
-extern SceneMcardState mcardState;
-extern u8 cardCheck[0x5C];
-extern u8 lbl_802D4B00[0x10000];
-extern u8 lbl_80354768[0xCF64];
 extern u8 lbl_80366158[0x30];
-extern u8 lbl_800F7B00[0x32A0];
 extern u8 lbl_803616CC[0x454];
 extern u8 superstarUnlocked[0x130];
 extern u8 audioFileDescriptors[0x39C];
-extern u8 g_d_GameSettings[0x58];
-extern u8 g_Challenge[0x4508];
+
 extern u64 lbl_802D4AE0[4];
 extern ARQRequest lbl_802D4AC0;
 extern u16 lbl_803CB830[4];
@@ -76,44 +48,32 @@ extern u32 lbl_803CBC4C;
 extern u32 lbl_803CBC50;
 extern const char lbl_800E6910[];
 
-void fn_8004A34C(void* base, u32 slot, u32 msg, u32 a, u32 b);
-void fn_800415A0(u32 arg);
-u32 fn_8004157C(void);
-u8 fn_80041348(void);
-void fn_80041150(u32 a, u32 b);
+static u8 lbl_800F7B00[0x40] = {
+#include "card/lbl_800F7B00.inc"
+};
+
+static u8 sCardIcon[0x2380] = {
+#include "card/sCardIcon.inc"
+};
+
+static u8 sCardBanner[0xE60] = {
+#include "card/sCardBanner.inc"
+};
+
+static char sCardComment[0x40] = {
+#include "card/sCardComment.inc"
+};
+
+static char sCardTitle[0x40] = {
+#include "card/sCardTitle.inc"
+};
+
 void fn_8003E8D8(void);
 u32 fn_800A6418(u32 size);
 void fn_800A63C8(void);
-u32 fn_80040FE0(void* buffer, s32 size, u32 arg);
-void mcardCheckSpace(u8 chan, u8 async, s16 blocksNeeded, const char* fileName, u64 serialNo);
-void mcardStartProbe(void);
-void mcardStopProbe(void);
 void fn_8003F2B8(void);
 void fn_8004053C(void);
 void fn_80040C14(void);
-void fn_80041150(u32 a, u32 b);
-void fn_8003AE64(u32 task);
-u8 fn_8003AE70(s32 which);
-#define MCARD_STATUS_FROM_PROBE(probe, status) \
-    do {                                       \
-        switch (probe) {                       \
-        case 0:                                \
-            (status) = 0x11;                   \
-            break;                             \
-        case -1:                               \
-            (status) = 0xF;                    \
-            break;                             \
-        case -3:                               \
-            (status) = 0;                      \
-            break;                             \
-        case -2:                               \
-            (status) = 4;                      \
-            break;                             \
-        default:                               \
-            (status) = -1;                     \
-            break;                             \
-        }                                      \
-    } while (0)
 
 void fn_8003AE64(u32 task) {
     lbl_803CBCB8 = 0;
@@ -124,234 +84,261 @@ u8 fn_8003AE70(s32 which) {
 
     switch (which) {
     case 0:
-        value = lbl_802D4B00[0x95];
+        value = lbl_802D4B00.options.enableMusic;
         break;
     case 1:
-        value = lbl_802D4B00[0x94];
+        value = lbl_802D4B00.options.soundMode;
         break;
     case 2:
-        value = lbl_802D4B00[0x96];
+        value = lbl_802D4B00.options.rumble;
         break;
     }
     return value;
 }
 
-void fn_8003AECC(void) {
-    SceneNode* node = (SceneNode*)currentDrawingItem;
-    SceneNode* newNode;
-    s32 probe;
-    s32 status;
-    u8 s21;
-    u8 s1B;
-    u8 s1A;
-    u8 sChan;
-    u8 s16v;
-    u8 sSlot;
-
-    probe = mcardState.chan[node->chan].probeResult;
-    switch (probe) {
+static inline s32 cardResultCode(s32 result) {
+    switch (result) {
     case 0:
-        status = 0x11;
-        break;
+        return 0x11;
     case -1:
-        status = 0xF;
-        break;
+        return 0xF;
     case -3:
-        status = 0;
-        break;
+        return 0;
     case -2:
-        status = 4;
-        break;
+        return 4;
     default:
-        status = -1;
-        break;
+        return -1;
     }
-    switch (status) {
+}
+
+static inline s32 saveBlockMask(u32 flags, s32 block) {
+    s32 mask = 0;
+
+    if ((flags & 7) == 7) {
+        mask = 0xF;
+    } else if (flags & 2) {
+        if (block == 3) {
+            mask |= 3;
+        } else {
+            mask = 1 << (block + 1);
+        }
+    }
+    return mask;
+}
+
+static inline void rememberCardSerial(u8 chan) {
+    McardChannel* card = &mcardState.chan[chan];
+    u64* slot = &lbl_802D4AE0[chan];
+
+    *slot = card->serialNo;
+}
+
+static inline void clearCardSerial(u8 chan) {
+    u64* slot = &lbl_802D4AE0[chan];
+
+    *slot = 0;
+}
+
+static inline void startCardCheck(u8 slot, u8 arg16, u8 chan, u8 mode1A, u8 mode1B, u8 arg21) {
+    SceneNode* child;
+
+    child = (SceneNode*)insertSceneTask(fn_8004053C, 0x8000);
+    child->step = 0;
+    child->slot = slot;
+    child->arg16 = arg16;
+    child->chan = chan;
+    child->flag18 = 1;
+    child->mode1A = mode1A;
+    child->mode1B = mode1B;
+    child->flag1D = 0;
+    child->_21 = arg21;
+    ((SceneNode*)currentDrawingItem)->state = 0;
+}
+
+void fn_8003AECC(void) {
+    SceneNode* task = (SceneNode*)currentDrawingItem;
+    SceneNode* child;
+    SceneNode* parent;
+
+    switch (cardResultCode(mcardState.chan[task->chan].probeResult)) {
     case 4:
-    case 0x11:
-        node->flag1E = 1;
+    case 17:
+        task->flag1E = 1;
         break;
     case 0:
-        node->flag1D = 1;
+        task->flag1D = 1;
         break;
     }
-
-    switch (node->step) {
+    switch (task->step) {
     case 0:
         mcardStartProbe();
-        node->step = 1;
-        break;
+        task->step = 1;
+        return;
     case 1:
-        node->flag1D = 0;
-        s21 = node->_21;
-        s1B = node->mode1B;
-        s1A = node->mode1A;
-        sChan = node->chan;
-        s16v = node->arg16;
-        sSlot = node->slot;
-        newNode = (SceneNode*)insertSceneTask(fn_8004053C, 0x8000);
-        newNode->step = 0;
-        newNode->slot = sSlot;
-        newNode->arg16 = s16v;
-        newNode->chan = sChan;
-        newNode->flag18 = 1;
-        newNode->mode1A = s1A;
-        newNode->mode1B = s1B;
-        newNode->flag1D = 0;
-        newNode->_21 = s21;
-        ((SceneNode*)currentDrawingItem)->state = 0;
-        node->step++;
-        break;
+        task->flag1D = 0;
+        startCardCheck(task->slot, task->arg16, task->chan, task->mode1A, task->mode1B, task->_21);
+        task->step++;
+        return;
     case 2:
         if (((SceneNode*)currentDrawingItem)->state != 0) {
-            node->flag1D = 0;
+            task->flag1D = 0;
             switch (((SceneNode*)currentDrawingItem)->state) {
             case 1:
-                lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-                fn_8004A34C(cardCheck, node->slot, 0x1E, 0, 0);
-                node->step = 8;
-                break;
+                rememberCardSerial(task->chan);
+                fn_8004A34C(&cardCheck, task->slot, 30, 0, 0);
+                task->step = 8;
+                return;
             case 6:
-                lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-                node->step = 5;
-                break;
-            case 7:
-                node->step = 0xD;
-                node->result1C = 0xC;
-                lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-                break;
-            case 9:
-                lbl_802D4AE0[node->chan] = 0;
-                node->step = 3;
-                break;
+                rememberCardSerial(task->chan);
+                task->step = 5;
+                return;
             case 10:
-                node->step = 0xD;
-                node->result1C = 0xC;
-                lbl_802D4AE0[node->chan] = 0;
-                break;
+                task->step = 13;
+                task->result1C = 12;
+                clearCardSerial(task->chan);
+                return;
+            case 7:
+                task->step = 13;
+                task->result1C = 12;
+                rememberCardSerial(task->chan);
+                return;
+            case 9:
+                clearCardSerial(task->chan);
+                task->step = 3;
+                return;
             }
         }
         break;
     case 3:
-        fn_8004A34C(cardCheck, node->slot, 1, 0, 0);
-        fn_800415A0(0x46);
-        node->flag1D = 0;
-        node->flag1E = 0;
-        lbl_802D4AE0[node->chan] = 0;
-        node->step++;
-        break;
+        fn_8004A34C(&cardCheck, task->slot, 1, 0, 0);
+        fn_800415A0(70);
+        task->flag1D = 0;
+        task->flag1E = 0;
+        clearCardSerial(task->chan);
+        task->step++;
+        return;
     case 4:
-        if (node->flag1E) {
+        if (task->flag1E) {
             if (((SceneNode*)currentDrawingItem)->state != 0) {
-                node->step = 0xD;
-                node->result1C = 2;
+                task->step = 13;
+                task->result1C = 2;
+                return;
             }
         } else if (((SceneNode*)currentDrawingItem)->state != 0) {
-            node->step = 0xD;
-            node->result1C = 2;
+            task->step = 13;
+            task->result1C = 2;
+            return;
         }
         break;
     case 5:
-        if (node->flag1D) {
-            node->step = 3;
-        } else {
-            fn_8004A34C(cardCheck, node->slot, 0x10, 0, 0);
-            fn_800415A0(0xB4);
-            node->step++;
+        if (task->flag1D) {
+            task->step = 3;
+            return;
         }
-        break;
+        fn_8004A34C(&cardCheck, task->slot, 16, 0, 0);
+        fn_800415A0(180);
+        task->step++;
+        return;
     case 6:
-        if ((u16)fn_8004157C() != 0) {
-            break;
+        if ((u16)fn_8004157C() == 0) {
+            child = (SceneNode*)insertSceneTask(fn_80040C14, 0x8000);
+            child->step = 0;
+            child->slot = task->slot;
+            child->arg16 = task->arg16;
+            child->chan = task->chan;
+            child->flag18 = task->flag18;
+            child->mode1A = task->mode1A;
+            child->flag1D = 0;
+            child->idx20 = task->idx20;
+            child->mode1B = task->mode1B;
+            ((SceneNode*)currentDrawingItem)->state = 0;
+            task->step++;
+            return;
         }
-        newNode = (SceneNode*)insertSceneTask(fn_80040C14, 0x8000);
-        newNode->step = 0;
-        newNode->slot = node->slot;
-        newNode->arg16 = node->arg16;
-        newNode->chan = node->chan;
-        newNode->flag18 = node->flag18;
-        newNode->mode1A = node->mode1A;
-        newNode->flag1D = 0;
-        newNode->idx20 = node->idx20;
-        newNode->mode1B = node->mode1B;
-        ((SceneNode*)currentDrawingItem)->state = 0;
-        node->step++;
         break;
     case 7:
         switch (((SceneNode*)currentDrawingItem)->state) {
         case 1:
-            fn_80041150(node->mode1B, node->idx20);
-            node->result1C = 1;
-            node->step = 0xC;
-            break;
+            fn_80041150(task->mode1B, task->idx20);
+            task->result1C = 1;
+            task->step = 12;
+            return;
         case 9:
-            fn_8004A34C(cardCheck, node->slot, 0x21, 0, 0);
-            fn_800415A0(0x46);
-            node->flag1D = 1;
-            node->step = 8;
-            lbl_802D4AE0[node->chan] = 0;
-            break;
+            fn_8004A34C(&cardCheck, task->slot, 33, 0, 0);
+            fn_800415A0(70);
+            task->flag1D = 1;
+            task->step = 8;
+            clearCardSerial(task->chan);
+            return;
         case 2:
         case 8:
-            fn_8004A34C(cardCheck, node->slot, 0x21, 0, 0);
-            fn_800415A0(0x46);
-            node->step = 8;
-            lbl_802D4AE0[node->chan] = 0;
-            break;
+            fn_8004A34C(&cardCheck, task->slot, 33, 0, 0);
+            fn_800415A0(70);
+            task->step = 8;
+            clearCardSerial(task->chan);
+            return;
         case 4:
-            fn_8004A34C(cardCheck, node->slot, 0x25, 0, 0);
-            fn_800415A0(0x46);
-            node->step = 8;
-            break;
+            fn_8004A34C(&cardCheck, task->slot, 37, 0, 0);
+            fn_800415A0(70);
+            task->step = 8;
+            return;
         }
         break;
     case 8:
         if ((u16)fn_8004157C() == 0) {
-            node->flag1E = 0;
-            node->step++;
+            task->flag1E = 0;
+            task->step++;
+            return;
         }
         break;
     case 9:
-        if (node->flag1D) {
-            if (node->flag1E) {
+        if (task->flag1D) {
+            if (task->flag1E) {
                 if (((SceneNode*)currentDrawingItem)->state != 0) {
-                    node->step = 1;
-                    lbl_802D4AE0[node->chan] = 0;
+                    task->step = 1;
+                    clearCardSerial(task->chan);
+                    return;
                 }
             } else if (((SceneNode*)currentDrawingItem)->state != 0) {
-                node->step = 0xD;
-                node->result1C = 0xC;
+                task->step = 13;
+                task->result1C = 12;
+                return;
             }
         } else {
-            node->step = 0xD;
-            node->result1C = 0xC;
+            task->step = 13;
+            task->result1C = 12;
+            return;
         }
         break;
     case 10:
-        node->flag1E = 0;
-        node->step = 0xB;
+        task->flag1E = 0;
+        task->step = 11;
     case 11:
-        if (node->flag1D) {
-            if (node->flag1E) {
+        if (task->flag1D) {
+            if (task->flag1E) {
                 if (((SceneNode*)currentDrawingItem)->state != 0) {
-                    node->step = 0xD;
+                    task->step = 13;
+                    return;
                 }
             } else if (((SceneNode*)currentDrawingItem)->state != 0) {
-                node->step = 0xD;
+                task->step = 13;
+                return;
             }
         } else if (((SceneNode*)currentDrawingItem)->state != 0) {
-            node->step = 0xD;
+            task->step = 13;
+            return;
         }
         break;
     case 12:
-        node->step = 0xD;
-        break;
+        task->step = 13;
+        return;
     case 13:
         mcardStopProbe();
-        node->step++;
-        break;
+        task->step++;
+        return;
     case 14:
-        ((SceneNode*)currentDrawingItem)->parent->state = node->result1C;
+        parent = ((SceneNode*)currentDrawingItem)->parent;
+        parent->state = task->result1C;
         text_freeAllBlocks();
         removeCurrentDrawingItem();
         break;
@@ -359,212 +346,186 @@ void fn_8003AECC(void) {
 }
 
 void fn_8003B5B0(void) {
-    SceneNode* node = (SceneNode*)currentDrawingItem;
+    SceneNode* task = (SceneNode*)currentDrawingItem;
     McardRequest req;
-    OSCalendarTime calTime;
-    s32 probe;
-    s32 status;
-    u32 bits;
+    OSCalendarTime time;
+    u64* serial;
+    SceneNode* parent;
 
-    probe = mcardState.chan[node->chan].probeResult;
-    switch (probe) {
-    case 0:
-        status = 0x11;
-        break;
-    case -1:
-        status = 0xF;
-        break;
-    case -3:
-        status = 0;
-        break;
-    case -2:
-        status = 4;
-        break;
-    default:
-        status = -1;
-        break;
-    }
-    switch (status) {
+    switch (cardResultCode(mcardState.chan[task->chan].probeResult)) {
     case 4:
-    case 0x11:
-        node->flag1E = 1;
+    case 17:
+        task->flag1E = 1;
         break;
     case 0:
-        node->flag1D = 1;
+        task->flag1D = 1;
         break;
     }
-
-    switch (node->step) {
+    switch (task->step) {
     case 0:
-        node->flag1E = 0;
-        node->flag1D = 0;
-        node->step = 1;
-        break;
+        task->flag1E = 0;
+        task->flag1D = 0;
+        task->step = 1;
     case 1:
-        mcardCheckSpace(node->chan, node->flag18, (s16)lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[node->chan]);
-        node->step++;
-        break;
+        mcardCheckSpace(task->chan, task->flag18, (s16)lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->chan]);
+        task->step++;
+        return;
     case 2:
         if (((SceneNode*)currentDrawingItem)->state != 0) {
-            if (node->flag1D) {
-                node->step = 0xA;
-            } else {
-                switch (mcardState.status) {
-                case 5:
-                    fn_8004A34C(cardCheck, node->slot, 0xE, 0, 0);
-                    node->step++;
-                    break;
-                case 6:
-                    fn_8004A34C(cardCheck, node->slot, 0xF, 0, 0);
-                    node->step++;
-                    break;
-                case 0x10:
-                    node->step = 0xE;
-                    break;
-                case 0x11:
-                    node->step = 5;
-                    break;
-                case 3:
-                case 0xD:
-                    node->step = 0xC;
-                    break;
-                default:
-                    node->step = 0xA;
-                    break;
-                }
+            if (task->flag1D) {
+                task->step = 10;
+                return;
+            }
+            switch (mcardState.status) {
+            case 5:
+                fn_8004A34C(&cardCheck, task->slot, 14, 0, 0);
+                task->step++;
+                return;
+            case 6:
+                fn_8004A34C(&cardCheck, task->slot, 15, 0, 0);
+                task->step++;
+                return;
+            case 16:
+                task->step = 14;
+                return;
+            case 17:
+                task->step = 5;
+                return;
+            case 3:
+            case 13:
+                task->step = 12;
+                return;
+            default:
+                task->step = 10;
+                return;
             }
         }
         break;
     case 3:
-        if (node->flag1D) {
-            if (cardCheck[0x45] != 0) {
-                node->step = 0x10;
-                node->result1C = 9;
+        if (task->flag1D) {
+            if (cardCheck.result) {
+                task->step = 16;
+                task->result1C = 9;
+                return;
             }
         } else {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 2:
                 lbl_80366158[0x21] = 1;
-                node->step = 4;
-                break;
+                task->step = 4;
+                return;
             case 1:
             case 3:
             case 4:
-                node->step = 0x10;
-                node->result1C = 2;
-                break;
+                task->step = 16;
+                task->result1C = 2;
+                return;
             }
         }
         break;
     case 5:
-        if (node->flag1D) {
-            node->step = 0xA;
-        } else {
-            fn_8004A34C(cardCheck, node->slot, 0xC, 0, 0);
-            fn_800415A0(0x32);
-            node->step++;
+        if (task->flag1D) {
+            task->step = 10;
+            return;
         }
-        break;
+        fn_8004A34C(&cardCheck, task->slot, 12, 0, 0);
+        fn_800415A0(50);
+        task->step++;
+        return;
     case 6:
-        if ((u16)fn_8004157C() != 0) {
-            break;
+        if ((u16)fn_8004157C() == 0) {
+            OSTicksToCalendarTime(OSGetTime(), &time);
+            processBannerImage(lbl_800E6910, sCardBanner, lbl_803CBC4C, sCardIcon, lbl_803CBC50, 3, 0,
+                               &sCardTitle[32], &sCardComment[32], lbl_803CBC48);
+            req.fileName = NULL;
+            req.buffer = &lbl_802D4B00;
+            req.size = sizeof(lbl_802D4B00);
+            req.chan = task->chan;
+            req.async = task->flag18;
+            req.attr = 4;
+            req.callback = fn_80040FE0;
+            req.callbackArg = saveBlockMask(task->mode1B, task->idx20);
+            req.flags = 1;
+            serial = &lbl_802D4AE0[task->chan];
+            memoryCardRelatedFunction(&req, *serial);
+            task->step++;
+            return;
         }
-        OSTicksToCalendarTime(OSGetTime(), &calTime);
-        processBannerImage(lbl_800E6910, lbl_800F7B00 + 0x23C0, lbl_803CBC4C, lbl_800F7B00 + 0x40, lbl_803CBC50, 3, 0,
-                           (const char*)(lbl_800F7B00 + 0x3280), (const char*)(lbl_800F7B00 + 0x3240), lbl_803CBC48);
-        req.fileName = NULL;
-        req.buffer = lbl_802D4B00;
-        req.size = 0x10000;
-        req.chan = node->chan;
-        req.async = node->flag18;
-        req.attr = 4;
-        req.callback = fn_80040FE0;
-        bits = 0;
-        if ((node->mode1B & 7u) == 7) {
-            bits = 0xF;
-        } else if (node->mode1B & 2) {
-            if (node->idx20 == 3) {
-                bits |= 3;
-            } else {
-                bits = 1 << (node->idx20 + 1);
-            }
-        }
-        req.callbackArg = bits;
-        req.flags = 1;
-        memoryCardRelatedFunction(&req, 1, lbl_802D4AE0[node->chan]);
-        node->step++;
         break;
     case 7:
         if (((SceneNode*)currentDrawingItem)->state != 0) {
             switch (mcardState.status) {
-            case 0x11:
-                if (node->mode1A == 0) {
-                    node->step = 0x10;
-                    node->result1C = 1;
-                } else {
-                    node->step = 8;
+            case 17:
+                if (task->mode1A == 0) {
+                    task->step = 16;
+                    task->result1C = 1;
+                    return;
                 }
-                break;
-            case 0x10:
-                node->step = 0xE;
-                break;
+                task->step = 8;
+                return;
+            case 16:
+                task->step = 14;
+                return;
             case 3:
-            case 0xD:
-                node->step = 0xC;
-                break;
+            case 13:
+                task->step = 12;
+                return;
+            case 0:
             default:
-                node->step = 0xA;
-                break;
+                task->step = 10;
+                return;
             }
         }
         break;
     case 8:
-        fn_8004A34C(cardCheck, node->slot, 0x18, 0, 0);
-        node->step++;
-        break;
+        fn_8004A34C(&cardCheck, task->slot, 24, 0, 0);
+        task->step++;
+        return;
     case 9:
         if (((SceneNode*)currentDrawingItem)->state != 0) {
-            node->step = 0x10;
-            node->result1C = 1;
+            task->step = 16;
+            task->result1C = 1;
+            return;
         }
         break;
-    case 0xA:
-        node->step = 0x10;
-        node->result1C = 2;
-        break;
-    case 0xC:
-        node->step = 0x10;
-        node->result1C = 5;
-        break;
-    case 0xE:
-        if (node->flag1D) {
-            node->step = 0x10;
-            node->result1C = 9;
-        } else {
-            fn_8004A34C(cardCheck, node->slot, 0x13, 0, 0);
-            node->step++;
+    case 10:
+        task->step = 16;
+        task->result1C = 2;
+        return;
+    case 12:
+        task->step = 16;
+        task->result1C = 5;
+        return;
+    case 14:
+        if (task->flag1D) {
+            task->step = 16;
+            task->result1C = 9;
+            return;
         }
-        break;
-    case 0xF:
-        if (node->flag1D) {
+        fn_8004A34C(&cardCheck, task->slot, 19, 0, 0);
+        task->step++;
+        return;
+    case 15:
+        if (task->flag1D) {
             if (((SceneNode*)currentDrawingItem)->state != 0) {
-                node->step = 0x10;
-                node->result1C = 9;
+                task->step = 16;
+                task->result1C = 9;
+                return;
             }
         } else if (((SceneNode*)currentDrawingItem)->state != 0) {
-            node->step = 0x10;
-            node->result1C = 8;
+            task->step = 16;
+            task->result1C = 8;
+            return;
         }
         break;
-    case 0x10:
-        ((SceneNode*)currentDrawingItem)->parent->state = node->result1C;
+    case 16:
+        parent = ((SceneNode*)currentDrawingItem)->parent;
+        parent->state = task->result1C;
         text_freeAllBlocks();
         removeCurrentDrawingItem();
         break;
     }
 }
-
-void mcardFormat(u8 chan, u8 async, u64 serialNo);
 
 void fn_8003BB90(void) {
     SceneNode* node = (SceneNode*)currentDrawingItem;
@@ -601,7 +562,7 @@ void fn_8003BB90(void) {
 
     switch (node->step) {
     case 0:
-        fn_8004A34C(cardCheck, node->slot, 8, 0, 0);
+        fn_8004A34C(&cardCheck, node->slot, 8, 0, 0);
         node->flag1D = 0;
         fn_800415A0(0x32);
         node->step++;
@@ -651,17 +612,17 @@ void fn_8003BB90(void) {
         }
         break;
     case 3:
-        fn_8004A34C(cardCheck, node->slot, 0xA, 0, 0);
+        fn_8004A34C(&cardCheck, node->slot, 0xA, 0, 0);
         node->step = 5;
         break;
     case 4:
-        fn_8004A34C(cardCheck, node->slot, 9, 0, 0);
+        fn_8004A34C(&cardCheck, node->slot, 9, 0, 0);
         node->step = 5;
         break;
     case 5:
         if (node->flag1D) {
             if (node->flag1E) {
-                switch (cardCheck[0x45]) {
+                switch (cardCheck.result) {
                 case 1:
                 case 2:
                     node->result1C = 7;
@@ -674,7 +635,7 @@ void fn_8003BB90(void) {
                     break;
                 }
             } else {
-                switch (cardCheck[0x45]) {
+                switch (cardCheck.result) {
                 case 1:
                 case 2:
                     node->result1C = 7;
@@ -688,7 +649,7 @@ void fn_8003BB90(void) {
                 }
             }
         } else {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
                 node->result1C = 7;
@@ -729,1290 +690,1142 @@ void fn_8003BF54(u8 a, u8 b, u8 c, u8 d, u8 e, u8 f, u8 g, u8 h, u8 i) {
     ((SceneNode*)currentDrawingItem)->state = 0;
 }
 
-void sceneDrawingLogic(void) {
-    SceneNode* node = (SceneNode*)currentDrawingItem;
-    s32 probe;
-    s32 status;
-    s32 msg;
-    s32 c45;
-    s32 c52;
+static inline void startCardSave(u8 slot, u8 arg16, u8 chan, u8 mode1A, u8 mode1B) {
+    SceneNode* child;
+
+    child = (SceneNode*)insertSceneTask(fn_8003B5B0, 0x8000);
+    child->step = 0;
+    child->slot = slot;
+    child->arg16 = arg16;
+    child->chan = chan;
+    child->flag18 = 1;
+    child->mode1A = mode1A;
+    child->mode1B = mode1B;
+    child->flag1D = 0;
+    ((SceneNode*)currentDrawingItem)->state = 0;
+}
+
+static inline void fillSaveHeader(SaveImage* save) {
+    save->options.soundMode = audioFileDescriptors[0x397];
+    save->options.enableMusic = audioFileDescriptors[0x398];
+    save->options.rumble = lbl_80366158[0x1F];
+    memcpy(save->options.superstarUnlocked, superstarUnlocked, sizeof(save->options.superstarUnlocked));
+    memcpy(save->options._148, lbl_803616CC, sizeof(save->options._148));
+    save->options.settings12 = g_d_GameSettings._12;
+    memcpy(save->options.settings14, g_d_GameSettings._14, sizeof(save->options.settings14));
+    memcpy(save->options.characterUnlocked, g_d_GameSettings.characterUnlocked, sizeof(save->options.characterUnlocked));
+    save->options.settings00 = g_d_GameSettings._00;
+}
+
+static inline void initializeSaveFile(void) {
+    SaveImage* const save = &lbl_802D4B00;
     s32 i;
-    McardRequest req;
-    OSCalendarTime calTime;
-    SceneNode* newNode;
-    u8* base;
-    u8* dst;
-    u8* src;
 
-    /* Map the memory-card probe result of this node's channel to a status code. */
-    probe = mcardState.chan[node->chan].probeResult;
-    switch (probe) {
-    case 0:
-        status = 0x11;
-        break;
-    case -1:
-        status = 0xF;
-        break;
-    case -3:
-        status = 0;
-        break;
-    case -2:
-        status = 4;
-        break;
-    default:
-        status = -1;
-        break;
-    }
-    switch (status) {
-    case 4:
-    case 0x11:
-        node->flag1E = 1;
-        break;
-    case 0:
-        node->flag1D = 1;
-        break;
-    }
+    memset(save, 0, sizeof(SaveImage) - sizeof(save->padding));
+    memset(lbl_802D4B00.padding, 0xEE, sizeof(lbl_802D4B00.padding));
+    fillSaveHeader(save);
+    lbl_802D4B00.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
+    i = SAVE_CHALLENGE_SLOTS - 1;
+    do {
+        lbl_802D4B00.challenge[i].header.size = sizeof(SaveChallengeSlot);
+    } while (i-- != 0);
+}
 
-    switch (node->step) {
-    case 0:
-        if (cardCheck[0x47] == 0) {
-            mcardStartProbe();
-            lbl_80366158[0x20] = 1;
-            node->step = 1;
-        } else {
-            node->step = 0x2D;
-            node->result1C = 0xB;
+static inline void storeSaveSlots(u8 mask, u8 slot) {
+    SaveImage* const save = &lbl_802D4B00;
+    SaveChallengeSlot* block = lbl_802D4B00.challenge;
+    u8* challengeSlotUsed = lbl_802D4B00.options.challengeSlotUsed;
+    s32 i;
+
+    fillSaveHeader(save);
+    memcpy(lbl_802D4B00.options._000, lbl_80354768._CF18, sizeof(lbl_80354768._CF18));
+    memcpy(lbl_802D4B00.options._036, lbl_80354768._CF4E, sizeof(lbl_80354768._CF4E));
+    lbl_802D4B00.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
+    for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
+        if ((mask & 2) && i == slot) {
+            memcpy(&lbl_80354768.challenge[i], &g_Challenge, sizeof(g_Challenge));
+            lbl_80354768.challengeSlotUsed[slot] = 1;
+            challengeSlotUsed[slot] = 1;
         }
-        break;
+        memcpy(&block[i].state, &lbl_80354768.challenge[i], sizeof(block[i].state));
+        block[i].header.size = sizeof(SaveChallengeSlot);
+    }
+    memcpy(challengeSlotUsed, lbl_80354768.challengeSlotUsed, sizeof(lbl_80354768.challengeSlotUsed));
+}
 
+static inline void clearSaveBlock(u8 slot) {
+    memset(&lbl_80354768.challenge[slot], 0, sizeof(lbl_80354768.challenge[slot]));
+    memcpy(&lbl_802D4B00.challenge[slot].state, &lbl_80354768.challenge[slot],
+           sizeof(lbl_802D4B00.challenge[slot].state));
+    lbl_80354768.challengeSlotUsed[slot] = 0;
+    lbl_802D4B00.options.challengeSlotUsed[slot] = 0;
+    lbl_802D4B00.challenge[slot].header.size = sizeof(SaveChallengeSlot);
+    lbl_802D4B00.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
+}
+
+static inline void askCardRetry(SceneNode* task) {
+    switch (cardCheck.result) {
     case 1:
-        if (node->mode1A == 1) {
-            c52 = cardCheck[0x52];
-            if (c52 == 1 || c52 == 3) {
-                fn_8004A34C(cardCheck, node->slot, 0x1B, 0, 0);
-            }
-            node->step++;
-        } else {
-            node->step = 8;
-            lbl_802D4AE0[node->chan] = 0;
-        }
-        break;
-
     case 2:
-        if (node->mode1A == 1) {
-            c52 = cardCheck[0x52];
-            if (c52 == 1 || c52 == 3) {
-                c45 = cardCheck[0x45];
-                if (c45 == 2) {
-                    node->step = 8;
-                    lbl_802D4AE0[node->chan] = 0;
-                } else if (c45 >= 3 && c45 < 5) {
-                    node->step = 0x2D;
-                    node->result1C = 0xB;
-                }
-            } else {
-                node->step = 8;
-                lbl_802D4AE0[node->chan] = 0;
-            }
-        }
-        break;
-
+        task->step = 8;
+        return;
     case 3:
-        fn_8004A34C(cardCheck, node->slot, (u8)lbl_803CB830[3 + node->_1F], 1, 0);
-        node->step++;
-        break;
-
     case 4:
-        if (currentDrawingItem->state == 2) {
-            node->step = 0x2D;
-            node->result1C = 0xB;
-        } else if (currentDrawingItem->state == 3 || currentDrawingItem->state == 4) {
-            node->step = 1;
+        task->step = 45;
+        if (cardCheck.unk52 == 3) {
+            task->result1C = 1;
+            return;
         }
-        break;
+        if (task->mode1A == 4 || cardCheck.unk52 == 2) {
+            task->result1C = 11;
+            return;
+        }
+        task->result1C = 12;
+        return;
+    }
+}
 
-    case 5:
-        {
-            u8 msg5 = 0;
-            lbl_80366158[0x20] = 1;
-            if (node->mode1A == 4 && node->_21 != 4) {
-                msg5 = 0x12;
-            } else if (cardCheck[0x52] != 1) {
-                switch (node->_21) {
-                case 0: msg5 = 0x1D; break;
-                case 1: msg5 = 0x21; break;
-                case 2: msg5 = 0x2B; break;
-                case 3: msg5 = 0x30; break;
-                case 4: msg5 = 0x12; break;
-                }
+static inline void retryOrQuit(SceneNode* task) {
+    if (task->flag1D) {
+        if (task->flag1E) {
+            cardCheck.unk46 = 1;
+            task->step = 1;
+            return;
+        }
+        askCardRetry(task);
+    } else {
+        askCardRetry(task);
+    }
+}
+
+void sceneDrawingLogic(void) {
+    SceneNode* task = (SceneNode*)currentDrawingItem;
+    McardRequest req;
+    OSCalendarTime time;
+    SceneNode* child;
+    SceneNode* parent;
+    u64* slot;
+    s32 msg;
+
+    switch (cardResultCode(mcardState.chan[task->chan].probeResult)) {
+    case 4:
+    case 17:
+        task->flag1E = 1;
+        break;
+    case 0:
+        task->flag1D = 1;
+        break;
+    }
+    switch (task->step) {
+    case 0:
+        if (cardCheck.unk47) {
+            task->step = 45;
+            task->result1C = 11;
+            return;
+        }
+        mcardStartProbe();
+        lbl_80366158[0x20] = 1;
+        task->step = 1;
+        return;
+    case 1:
+        if (task->mode1A == 1) {
+            if (cardCheck.unk52 == 1 || cardCheck.unk52 == 3) {
+                fn_8004A34C(&cardCheck, task->slot, 27, 0, 0);
             }
-            fn_8004A34C(cardCheck, node->slot, msg5, 1, 0);
-            if (node->_21 == 2 || node->_21 == 3) {
-                node->step = 7;
+            task->step++;
+            return;
+        }
+        task->step = 8;
+        clearCardSerial(task->chan);
+        return;
+    case 2:
+        if (task->mode1A == 1) {
+            if (cardCheck.unk52 == 1 || cardCheck.unk52 == 3) {
+                switch (cardCheck.result) {
+                case 2:
+                    task->step = 8;
+                    clearCardSerial(task->chan);
+                    return;
+                case 3:
+                case 4:
+                    task->step = 45;
+                    task->result1C = 11;
+                    return;
+                }
             } else {
-                node->step++;
+                task->step = 8;
+                clearCardSerial(task->chan);
+                return;
             }
         }
         break;
-
-    case 6:
-        if (cardCheck[0x52] == 1) {
-            node->step = 0x2D;
-            node->result1C = 1;
-        } else {
-            c45 = cardCheck[0x45];
-            if (c45 == 2) {
-                node->step = 0x2D;
-                node->result1C = (cardCheck[0x52] == 3) ? 1 : 0xB;
-            } else if (c45 == 3 || c45 == 4) {
-                node->step = (cardCheck[0x52] == 2) ? 0x2D : 1;
-                node->result1C = 7;
-            }
+    case 3:
+        fn_8004A34C(&cardCheck, task->slot, (u8)lbl_803CB830[task->_1F + 3], 1, 0);
+        task->step++;
+        return;
+    case 4:
+        switch (((SceneNode*)currentDrawingItem)->state) {
+        case 2:
+            task->step = 45;
+            task->result1C = 11;
+            return;
+        case 3:
+        case 4:
+            task->step = 1;
+            return;
         }
         break;
-
-    case 7:
-        c45 = cardCheck[0x45];
-        if (c45 == 2) {
-            node->step = 8;
-        } else if (c45 == 3 || c45 == 4) {
-            node->step = (cardCheck[0x52] == 2) ? 0x2D : 1;
-            node->result1C = 7;
-        }
-        break;
-
-    case 8:
-        newNode = (SceneNode*)insertSceneTask(fn_8004053C, 0x8000);
-        newNode->step = 0;
-        newNode->slot = node->slot;
-        newNode->arg16 = node->arg16;
-        newNode->chan = node->chan;
-        newNode->flag18 = 1;
-        newNode->mode1A = node->mode1A;
-        newNode->mode1B = node->mode1B;
-        newNode->flag1D = 0;
-        newNode->_21 = node->_21;
-        currentDrawingItem->state = 0;
-        node->step++;
-        break;
-
-    case 9:
-        if (currentDrawingItem->state != 0) {
-            node->flag1D = 0;
-            switch (currentDrawingItem->state) {
+    case 5:
+        msg = 0;
+        lbl_80366158[0x20] = 1;
+        if (task->mode1A == 4 && task->_21 != 4) {
+            msg = 18;
+        } else if (cardCheck.unk52 != 1) {
+            switch (task->_21) {
+            case 0:
+                msg = 29;
+                break;
             case 1:
-                lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-                node->step = 0xA;
+                msg = 33;
                 break;
-            case 6:
-                lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-                node->step = (node->_21 == 2) ? 0x29 : 0x1B;
+            case 2:
+                msg = 43;
                 break;
-            case 7:
-                c52 = cardCheck[0x52];
-                if (c52 == 2) {
-                    node->step = 0x2D;
-                    node->result1C = 7;
-                } else if (c52 == 4 || c52 == 5) {
-                    node->step = 0x2D;
-                    node->result1C = 0xB;
-                } else {
-                    node->step = 1;
-                }
+            case 3:
+                msg = 48;
                 break;
-            case 8:
-                node->step = 5;
-                break;
-            case 9:
-                lbl_802D4AE0[node->chan] = 0;
-                node->step = 0xC;
-                break;
-            case 10:
-                node->step = 5;
-                break;
-            case 11:
-                node->step = 0x2D;
-                if (node->mode1A == 4 || cardCheck[0x52] == 2) {
-                    node->result1C = 0xB;
-                } else {
-                    node->result1C = 0xC;
-                }
-                break;
-            case 13:
-                lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-                node->step = 0x10;
+            case 4:
+                msg = 18;
                 break;
             }
         }
+        fn_8004A34C(&cardCheck, task->slot, msg, 1, 0);
+        if (task->_21 == 2 || task->_21 == 3) {
+            task->step = 7;
+            return;
+        }
+        task->step++;
+        return;
+    case 6:
+        if (cardCheck.unk52 == 1) {
+            task->step = 45;
+            task->result1C = 1;
+            return;
+        }
+        switch (cardCheck.result) {
+        case 2:
+            task->step = 45;
+            if (cardCheck.unk52 == 3) {
+                task->result1C = 1;
+                return;
+            }
+            task->result1C = 11;
+            return;
+        case 3:
+        case 4:
+            if (cardCheck.unk52 == 2) {
+                task->step = 45;
+            } else {
+                task->step = 1;
+            }
+            task->result1C = 7;
+            return;
+        }
         break;
-
+    case 7:
+        switch (cardCheck.result) {
+        case 2:
+            task->step = 8;
+            return;
+        case 3:
+        case 4:
+            if (cardCheck.unk52 == 2) {
+                task->step = 45;
+            } else {
+                task->step = 1;
+            }
+            task->result1C = 7;
+            return;
+        }
+        break;
+    case 8:
+        startCardCheck(task->slot, task->arg16, task->chan, task->mode1A, task->mode1B, task->_21);
+        task->step++;
+        return;
+    case 9:
+        if (((SceneNode*)currentDrawingItem)->state != 0) {
+            task->flag1D = 0;
+            switch (((SceneNode*)currentDrawingItem)->state) {
+            case 1:
+                rememberCardSerial(task->chan);
+                task->step = 10;
+                return;
+            case 6:
+                rememberCardSerial(task->chan);
+                if (task->_21 == 2) {
+                    task->step = 41;
+                    return;
+                }
+                task->step = 27;
+                return;
+            case 10:
+                task->step = 5;
+                return;
+            case 8:
+                task->step = 5;
+                return;
+            case 7:
+                if (cardCheck.unk52 == 2) {
+                    task->step = 45;
+                    task->result1C = 7;
+                    return;
+                }
+                if (cardCheck.unk52 == 4 || cardCheck.unk52 == 5) {
+                    task->step = 45;
+                    task->result1C = 11;
+                    return;
+                }
+                task->step = 1;
+                return;
+            case 13:
+                rememberCardSerial(task->chan);
+                task->step = 16;
+                return;
+            case 9:
+                clearCardSerial(task->chan);
+                task->step = 12;
+                return;
+            case 11:
+                task->step = 45;
+                if (task->mode1A == 4 || cardCheck.unk52 == 2) {
+                    task->result1C = 11;
+                    return;
+                }
+                task->result1C = 12;
+                return;
+            }
+        }
+        break;
     case 10:
-        mcardCheckSpace(node->chan, node->flag18, (s16)lbl_803CBC48, lbl_800E6910,
-                        lbl_802D4AE0[node->chan]);
-        node->step++;
-        break;
-
+        mcardCheckSpace(task->chan, task->flag18, (s16)lbl_803CBC48, lbl_800E6910, lbl_802D4AE0[task->chan]);
+        task->step++;
+        return;
     case 11:
-        if (currentDrawingItem->state != 0) {
+        if (((SceneNode*)currentDrawingItem)->state != 0) {
             switch (mcardState.status) {
             case 0:
-                lbl_802D4AE0[node->chan] = 0;
-                node->step = 0xC;
-                break;
-            case 1:
-                fn_8004A34C(cardCheck, node->slot, 0x15, 0, 0);
-                node->step = 0x25;
+                clearCardSerial(task->chan);
+                task->step = 12;
                 break;
             case 5:
-                fn_8004A34C(cardCheck, node->slot, 0x40, 0, 0);
-                node->step = 0x25;
+                fn_8004A34C(&cardCheck, task->slot, 64, 0, 0);
+                task->step = 37;
                 break;
             case 6:
-                fn_8004A34C(cardCheck, node->slot, 0x3F, 0, 0);
-                node->step = 0x27;
+                fn_8004A34C(&cardCheck, task->slot, 63, 0, 0);
+                task->step = 39;
                 break;
-            case 8:
-                node->step = 0x1B;
+            case 16:
+                fn_8004A34C(&cardCheck, task->slot, 19, 0, 0);
+                rememberCardSerial(task->chan);
+                task->step = 37;
                 break;
             case 14:
             case 17:
-                node->step = 0x12;
+                task->step = 18;
                 break;
-            case 16:
-                fn_8004A34C(cardCheck, node->slot, 0x13, 0, 0);
-                lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-                node->step = 0x25;
-                break;
-            default:
-                /* Status values 2, 3, 4, 7, 9..13 and 15 (and out-of-range) share this path. */
-                if (node->_21 == 3) {
-                    msg = 0x30;
-                } else if (node->_21 == 2) {
-                    msg = 0x2B;
-                } else {
-                    msg = 0x17;
-                }
-                fn_8004A34C(cardCheck, node->slot, msg, 0, 0);
-                node->step = 0x25;
-                break;
-            }
-            node->flag1E = 0;
-        }
-        break;
-
-    case 12:
-        lbl_80366158[0x20] = 1;
-        fn_8004A34C(cardCheck, node->slot, 1, 0, 0);
-        node->flag1D = 0;
-        node->flag1E = 0;
-        lbl_802D4AE0[node->chan] = 0;
-        node->step++;
-        break;
-
-    case 13:
-        c45 = cardCheck[0x45];
-        if (c45 == 1 || c45 == 2) {
-            node->step = 8;
-        } else if (c45 == 3 || c45 == 4) {
-            node->step = 0x2D;
-            node->result1C = (node->mode1A == 4 || cardCheck[0x52] == 2) ? 0xB : 0xC;
-        }
-        break;
-
-    case 14:
-        if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
-            node->step = 0xC;
-        } else {
-            node->step = 0x10;
-        }
-        break;
-
-    case 15:
-        if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
-            node->step = 0xC;
-        } else {
-            c45 = cardCheck[0x45];
-            if (c45 == 1 || c45 == 2) {
-                node->step = 0x10;
-            } else if (c45 == 3 || c45 == 4) {
-                node->step = 5;
-            }
-        }
-        break;
-
-    case 16:
-        /* Clear the work buffer, then load the save image from the global copies. */
-        memset(lbl_802D4B00, 0, 0xD51C);
-        memset(lbl_802D4B00 + 0xD51C, 0xEE, 0x2AE4);
-        base = lbl_802D4B00;
-        src = audioFileDescriptors;
-        base[0x94] = src[0x397];
-        base[0x95] = src[0x398];
-        base[0x96] = lbl_80366158[0x1F];
-        memcpy(base + 0x97, superstarUnlocked, 0xF7);
-        memcpy(base + 0x190, lbl_803616CC, 0x454);
-        base[0x5E4] = g_d_GameSettings[0x12];
-        memcpy(base + 0x5E5, g_d_GameSettings + 0x14, 6);
-        memcpy(base + 0x5EB, g_d_GameSettings + 0x1A, 6);
-        *(u32*)(base + 0x5F4) = *(u32*)g_d_GameSettings;
-        memcpy(base + 0x48, lbl_80354768 + 0xCF18, 0x36);
-        memcpy(base + 0x7E, lbl_80354768 + 0xCF4E, 0x10);
-        *(u16*)(base + 0x46) = 0x5B4;
-        lbl_80366158[0x20] = 0;
-        {
-            s32 bit = node->mode1B & 2;
-            for (i = 0; i < 3; i++) {
-                if (bit != 0 && i == node->idx20) {
-                    memcpy(lbl_80354768 + i * 0x4508, g_Challenge, 0x4508);
-                    lbl_80354768[0xCF5E + node->idx20] = 1;
-                    base[0x8E + node->idx20] = 1;
-                }
-                memcpy(base + 0x5FC + i * 0x450C, lbl_80354768 + i * 0x4508, 0x4508);
-                *(u16*)(base + 0x5FA + i * 0x450C) = 0x450C;
-            }
-            memcpy(base + 0x8E, lbl_80354768 + 0xCF5E, 3);
-        }
-        lbl_80366158[0x20] = 0;
-        newNode = (SceneNode*)insertSceneTask(fn_8003B5B0, 0x8000);
-        newNode->step = 0;
-        newNode->slot = node->slot;
-        newNode->arg16 = node->arg16;
-        newNode->chan = node->chan;
-        newNode->flag18 = 1;
-        newNode->mode1A = node->mode1A;
-        newNode->mode1B = node->mode1B;
-        newNode->flag1D = 0;
-        currentDrawingItem->state = 0;
-        fn_8004A34C(cardCheck, node->slot, 0x16, 0, 0);
-        node->step++;
-        break;
-
-    case 17:
-        if (currentDrawingItem->state != 0) {
-            cardCheck[0x46] = 1;
-            node->flag1D = 0;
-            switch (currentDrawingItem->state) {
             case 1:
-                fn_8004A34C(cardCheck, node->slot, 0x18, 0, 0);
-                node->step = 0x2D;
-                node->result1C = 1;
-                break;
-            case 2:
-            case 3:
-                lbl_802D4AE0[node->chan] = 0x0000000100000001ULL;
-                fn_8004A34C(cardCheck, node->arg16, 0x44, 0, 0);
-                node->step = 7;
+                fn_8004A34C(&cardCheck, task->slot, 21, 0, 0);
+                task->step = 37;
                 break;
             case 8:
-                node->result1C = 8;
-                node->step = 0x2D;
+                task->step = 27;
                 break;
+            default:
+                switch (task->_21) {
+                case 2:
+                    msg = 43;
+                    break;
+                case 3:
+                    msg = 48;
+                    break;
+                default:
+                    msg = 23;
+                    break;
+                }
+                fn_8004A34C(&cardCheck, task->slot, msg, 0, 0);
+                task->step = 37;
+                break;
+            }
+            task->flag1E = 0;
+            return;
+        }
+        break;
+    case 12:
+        lbl_80366158[0x20] = 1;
+        fn_8004A34C(&cardCheck, task->slot, 1, 0, 0);
+        task->flag1D = 0;
+        task->flag1E = 0;
+        clearCardSerial(task->chan);
+        task->step++;
+        return;
+    case 13:
+        switch (cardCheck.result) {
+        case 1:
+        case 2:
+            task->step = 8;
+            return;
+        case 3:
+        case 4:
+            if (task->mode1A == 4 || cardCheck.unk52 == 2) {
+                task->result1C = 11;
+            } else {
+                task->result1C = 12;
+            }
+            task->step = 45;
+            return;
+        }
+        break;
+    case 14:
+        if (task->flag1D) {
+            cardCheck.unk46 = 1;
+            task->step = 12;
+            return;
+        }
+        task->step = 16;
+        return;
+    case 15:
+        if (task->flag1D) {
+            cardCheck.unk46 = 1;
+            task->step = 12;
+            return;
+        }
+        switch (cardCheck.result) {
+        case 1:
+        case 2:
+            task->step = 16;
+            return;
+        case 3:
+        case 4:
+            task->step = 5;
+            return;
+        }
+        break;
+    case 16:
+        initializeSaveFile();
+        lbl_80366158[0x20] = 0;
+        storeSaveSlots(task->mode1B, task->idx20);
+        startCardSave(task->slot, task->arg16, task->chan, task->mode1A, task->mode1B);
+        fn_8004A34C(&cardCheck, task->slot, 22, 0, 0);
+        task->step++;
+        return;
+    case 17:
+        if (((SceneNode*)currentDrawingItem)->state != 0) {
+            cardCheck.unk46 = 1;
+            task->flag1D = 0;
+            switch (((SceneNode*)currentDrawingItem)->state) {
+            case 1:
+                task->step = 45;
+                task->result1C = 1;
+                fn_8004A34C(&cardCheck, task->slot, 24, 0, 0);
+                return;
+            case 8:
+                task->result1C = 8;
+                task->step = 45;
+                return;
+            case 2:
+            case 3:
+                clearCardSerial(task->chan);
+                fn_8004A34C(&cardCheck, task->arg16, 68, 0, 0);
+                task->step = 7;
+                return;
             case 9:
-                lbl_802D4AE0[node->chan] = 0x0000000100000001ULL;
-                node->step = 0xC;
-                break;
+                clearCardSerial(task->chan);
+                task->step = 12;
+                return;
             }
         }
         break;
-
     case 18:
-        if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
-            node->step = 0xC;
-        } else {
-            fn_8004A34C(cardCheck, node->slot, 0x3E, 0, 0);
-            node->step++;
+        if (task->flag1D) {
+            cardCheck.unk46 = 1;
+            task->step = 12;
+            return;
         }
-        break;
-
+        fn_8004A34C(&cardCheck, task->slot, 62, 0, 0);
+        task->step++;
+        return;
     case 19:
-        if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
-            node->step = 0xC;
-        } else {
-            c45 = cardCheck[0x45];
-            if (c45 == 1 || c45 == 2) {
-                node->step = 0x14;
-            }
+        if (task->flag1D) {
+            cardCheck.unk46 = 1;
+            task->step = 12;
+            return;
+        }
+        switch (cardCheck.result) {
+        case 1:
+        case 2:
+            task->step = 20;
+            return;
         }
         break;
-
     case 20:
         lbl_803CBCB8 = 1;
-        lbl_803CBCBC = fn_800A6418(0x10000);
-        DCFlushRange(lbl_802D4B00, 0x10000);
-        ARQPostRequest(&lbl_802D4AC0, 0x4000, 0, 0, (u32)lbl_802D4B00, lbl_803CBCBC, 0x10000, fn_8003AE64);
-        node->step++;
-        break;
-
+        lbl_803CBCBC = fn_800A6418(sizeof(lbl_802D4B00));
+        DCFlushRange(&lbl_802D4B00, sizeof(lbl_802D4B00));
+        ARQPostRequest(&lbl_802D4AC0, 0x4000, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW,
+                       (u32)&lbl_802D4B00, lbl_803CBCBC, sizeof(lbl_802D4B00), fn_8003AE64);
+        task->step++;
     case 21:
-        if (lbl_803CBCB8 != 0) {
-            break;
-        }
-        if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
-            node->step = 0xC;
-            break;
-        }
-        if (node->_21 == 3) {
-            /* Clear the slot's g_Challenge image and the matching flags. */
-            base = lbl_802D4B00;
-            dst = lbl_80354768 + node->idx20 * 0x4508;
-            memset(dst, 0, 0x4508);
-            memcpy(base + node->idx20 * 0x450C + 0x5FC, dst, 0x4508);
-            lbl_80354768[0xCF5E + node->idx20] = 0;
-            base[0x8E + node->idx20] = 0;
-            *(u16*)(base + node->idx20 * 0x450C + 0x5FA) = 0x450C;
-            *(u16*)(base + 0x46) = 0x5B4;
-        } else {
-            /* Same load as state 16, using the slot's current gallery index. */
-            base = lbl_802D4B00;
-            src = audioFileDescriptors;
-            base[0x94] = src[0x397];
-            base[0x95] = src[0x398];
-            base[0x96] = lbl_80366158[0x1F];
-            memcpy(base + 0x97, superstarUnlocked, 0xF7);
-            memcpy(base + 0x190, lbl_803616CC, 0x454);
-            base[0x5E4] = g_d_GameSettings[0x12];
-            memcpy(base + 0x5E5, g_d_GameSettings + 0x14, 6);
-            memcpy(base + 0x5EB, g_d_GameSettings + 0x1A, 6);
-            *(u32*)(base + 0x5F4) = *(u32*)g_d_GameSettings;
-            memcpy(base + 0x48, lbl_80354768 + 0xCF18, 0x36);
-            memcpy(base + 0x7E, lbl_80354768 + 0xCF4E, 0x10);
-            *(u16*)(base + 0x46) = 0x5B4;
-            {
-                s32 bit = node->mode1B & 2;
-                for (i = 0; i < 3; i++) {
-                    if (bit != 0 && i == node->idx20) {
-                        memcpy(lbl_80354768 + i * 0x4508, g_Challenge, 0x4508);
-                        lbl_80354768[0xCF5E + node->idx20] = 1;
-                        base[0x8E + node->idx20] = 1;
-                    }
-                    memcpy(base + 0x5FC + i * 0x450C, lbl_80354768 + i * 0x4508, 0x4508);
-                    *(u16*)(base + 0x5FA + i * 0x450C) = 0x450C;
-                }
-                memcpy(base + 0x8E, lbl_80354768 + 0xCF5E, 3);
+        if (lbl_803CBCB8 == 0) {
+            if (task->flag1D) {
+                cardCheck.unk46 = 1;
+                task->step = 12;
+                return;
             }
+            if (task->_21 == 3) {
+                clearSaveBlock(task->idx20);
+            } else {
+                storeSaveSlots(task->mode1B, task->idx20);
+            }
+            lbl_80366158[0x20] = 0;
+            startCardSave(task->slot, task->arg16, task->chan, task->mode1A, task->mode1B);
+            fn_8004A34C(&cardCheck, task->slot, 12, 0, 0);
+            task->step++;
+            return;
         }
-        /* Shared tail: queue the scene that owns the save image. */
-        lbl_80366158[0x20] = 0;
-        newNode = (SceneNode*)insertSceneTask(fn_8003B5B0, 0x8000);
-        newNode->step = 0;
-        newNode->slot = node->slot;
-        newNode->arg16 = node->arg16;
-        newNode->chan = node->chan;
-        newNode->flag18 = 1;
-        newNode->mode1A = node->mode1A;
-        newNode->mode1B = node->mode1B;
-        newNode->flag1D = 0;
-        currentDrawingItem->state = 0;
-        fn_8004A34C(cardCheck, node->slot, 0xC, 0, 0);
-        node->step++;
         break;
-
     case 22:
-        if (currentDrawingItem->state == 0) {
+        if (((SceneNode*)currentDrawingItem)->state == 0) {
             break;
         }
-        if (mcardState.status == 0x11) {
-            node->step = 0x18;
+        if (mcardState.status == 17) {
+            task->step = 24;
         } else {
-            node->step = 0x17;
+            task->step = 23;
         }
-        /* falls through */
     case 23:
-        if (node->step == 0x17) {
+        if (task->step == 23) {
             lbl_803CBCB8 = 2;
-            DCInvalidateRange(lbl_802D4B00, 0x10000);
-            ARQPostRequest(&lbl_802D4AC0, 0x4000, 1, 0, (u32)lbl_802D4B00, lbl_803CBCBC, 0x10000, fn_8003AE64);
-            node->step = 0x18;
+            DCInvalidateRange(&lbl_802D4B00, sizeof(lbl_802D4B00));
+            ARQPostRequest(&lbl_802D4AC0, 0x4000, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
+                           lbl_803CBCBC, (u32)&lbl_802D4B00, sizeof(lbl_802D4B00), fn_8003AE64);
+            task->step = 24;
         }
-        /* falls through */
     case 24:
         if (lbl_803CBCB8 != 0) {
             break;
         }
-        if (mcardState.status != 0x11) {
+        if (mcardState.status != 17) {
             fn_80041150(7, 3);
         }
         if (lbl_803CBCBC != 0) {
             fn_800A63C8();
             lbl_803CBCBC = 0;
         }
-        node->step = 0x19;
-        /* falls through */
+        task->step = 25;
     case 25:
-        node->flag1D = 0;
-        switch (currentDrawingItem->state) {
+        task->flag1D = 0;
+        switch (((SceneNode*)currentDrawingItem)->state) {
         case 1:
-            cardCheck[0x46] = 1;
-            node->step = 0x2B;
-            node->result1C = 1;
-            break;
+            cardCheck.unk46 = 1;
+            task->step = 43;
+            task->result1C = 1;
+            return;
         case 5:
-            fn_8004A34C(cardCheck, node->slot, 0x45, 0, 0);
-            node->step = 0x1A;
-            break;
-        default:
-            fn_8004A34C(cardCheck, node->slot, 0x44, 0, 0);
-            lbl_802D4AE0[node->chan] = 0;
-            node->step = 0x1A;
-            break;
-        }
-        break;
-
-    case 26:
-        c45 = cardCheck[0x45];
-        if (c45 == 1 || c45 == 2) {
-            node->step = 8;
-        } else if (c45 == 3 || c45 == 4) {
-            if (node->mode1A == 0) {
-                node->step = 5;
-            } else {
-                c52 = cardCheck[0x52];
-                if (c52 == 3) {
-                    node->result1C = 1;
-                    node->step = 0x2D;
-                } else {
-                    node->result1C = (node->mode1A == 4 || c52 == 2) ? 0xB : 0xC;
-                    node->step = 0x2D;
-                }
-            }
-        }
-        break;
-
-    case 27:
-        newNode = (SceneNode*)insertSceneTask(fn_80040C14, 0x8000);
-        newNode->step = 0;
-        newNode->slot = node->slot;
-        newNode->arg16 = node->arg16;
-        newNode->chan = node->chan;
-        newNode->flag18 = node->flag18;
-        newNode->mode1A = node->mode1A;
-        newNode->flag1D = 0;
-        newNode->idx20 = node->idx20;
-        newNode->mode1B = node->mode1B;
-        currentDrawingItem->state = 0;
-        node->step++;
-        break;
-
-    case 28:
-        if (currentDrawingItem->state > 9) {
-            break;
-        }
-        switch (currentDrawingItem->state) {
-        case 1:
-            if (node->mode1B & 2) {
-                node->step = (lbl_802D4B00[0x8E + node->idx20] != 0) ? 0x1D : 0x1F;
-            } else {
-                node->step = 0x1F;
-            }
-            break;
-        case 2:
-            if (node->_21 == 2) {
-                cardCheck[0x45] = 2;
-            } else {
-                fn_8004A34C(cardCheck, node->slot, (node->mode1A == 5) ? 0x30 : 0x17, 0, 0);
-            }
-            fn_800415A0(0x32);
-            node->step = 0x25;
-            break;
-        case 4:
-            node->step = 0x1D;
-            break;
-        case 8:
-            lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-            fn_8004A34C(cardCheck, node->slot, 0x13, 0, 0);
-            node->step = 0x25;
-            break;
+            fn_8004A34C(&cardCheck, task->slot, 69, 0, 0);
+            task->step = 26;
+            return;
         case 9:
-            fn_8004A34C(cardCheck, node->slot, (node->mode1A == 5) ? 0x30 : 0x17, 0, 0);
-            fn_800415A0(0x32);
-            lbl_802D4AE0[node->chan] = 0;
-            node->step = 0x25;
-            break;
+        default:
+            fn_8004A34C(&cardCheck, task->slot, 68, 0, 0);
+            clearCardSerial(task->chan);
+            task->step = 26;
+            return;
         }
         break;
-
-    case 29:
-        if (node->mode1A != 4) {
-            if (node->flag1D != 0) {
-                cardCheck[0x46] = 1;
-                node->step = 0xC;
+    case 26:
+        switch (cardCheck.result) {
+        case 1:
+        case 2:
+            task->step = 8;
+            return;
+        case 3:
+        case 4:
+            if (task->mode1A == 0) {
+                task->step = 5;
+                return;
+            }
+            if (cardCheck.unk52 == 3) {
+                task->result1C = 1;
+                task->step = 45;
+                return;
+            }
+            if (task->mode1A == 4 || cardCheck.unk52 == 2) {
+                task->result1C = 11;
             } else {
-                node->step = 0x1F;
+                task->result1C = 12;
             }
-        } else {
-            node->step = 0x1F;
+            task->step = 45;
+            return;
         }
         break;
-
+    case 27:
+        child = (SceneNode*)insertSceneTask(fn_80040C14, 0x8000);
+        child->step = 0;
+        child->slot = task->slot;
+        child->arg16 = task->arg16;
+        child->chan = task->chan;
+        child->flag18 = task->flag18;
+        child->mode1A = task->mode1A;
+        child->flag1D = 0;
+        child->idx20 = task->idx20;
+        child->mode1B = task->mode1B;
+        ((SceneNode*)currentDrawingItem)->state = 0;
+        task->step++;
+    case 28:
+        switch (((SceneNode*)currentDrawingItem)->state) {
+        case 1:
+            if (task->mode1B & 2) {
+                if (lbl_802D4B00.options.challengeSlotUsed[task->idx20] != 0) {
+                    task->step = 29;
+                    return;
+                }
+                task->step = 31;
+                return;
+            }
+            task->step = 31;
+            return;
+        case 9:
+            if (task->mode1A != 5) {
+                fn_8004A34C(&cardCheck, task->slot, 23, 0, 0);
+            } else {
+                fn_8004A34C(&cardCheck, task->slot, 48, 0, 0);
+            }
+            fn_800415A0(50);
+            task->step = 37;
+            clearCardSerial(task->chan);
+            return;
+        case 8:
+            rememberCardSerial(task->chan);
+            fn_8004A34C(&cardCheck, task->slot, 19, 0, 0);
+            task->step = 37;
+            return;
+        case 2:
+            if (task->_21 == 2) {
+                cardCheck.result = 2;
+            } else if (task->mode1A != 5) {
+                fn_8004A34C(&cardCheck, task->slot, 23, 0, 0);
+            } else {
+                fn_8004A34C(&cardCheck, task->slot, 48, 0, 0);
+            }
+            fn_800415A0(50);
+            task->step = 37;
+            return;
+        case 4:
+            task->step = 29;
+            return;
+        }
+        break;
+    case 29:
+        if (task->mode1A != 4) {
+            if (task->flag1D) {
+                cardCheck.unk46 = 1;
+                task->step = 12;
+                return;
+            }
+            task->step = 31;
+            return;
+        }
+        task->step = 31;
+        return;
     case 30:
-        if (node->flag1D != 0) {
-            if (cardCheck[0x45] != 0) {
-                cardCheck[0x46] = 1;
-                node->step = 0xC;
+        if (task->flag1D) {
+            if (cardCheck.result != 0) {
+                cardCheck.unk46 = 1;
+                task->step = 12;
+                return;
             }
         } else {
-            c45 = cardCheck[0x45];
-            if (c45 == 2) {
-                node->step = 0x1F;
-            } else if (c45 == 3 || c45 == 4) {
-                node->step = 0x2D;
-                node->result1C = 7;
+            switch (cardCheck.result) {
+            case 2:
+                task->step = 31;
+                return;
+            case 3:
+            case 4:
+                task->step = 45;
+                task->result1C = 7;
+                return;
             }
         }
         break;
-
     case 31:
         lbl_80366158[0x20] = 0;
-        if (node->flag1D != 0) {
-            fn_8004A34C(cardCheck, node->slot, (node->mode1A == 5) ? 0x30 : 0x17, 0, 0);
-            fn_800415A0(0x32);
-            lbl_802D4AE0[node->chan] = 0;
-            node->step = 0x25;
+        if (task->flag1D) {
+            if (task->mode1A != 5) {
+                fn_8004A34C(&cardCheck, task->slot, 23, 0, 0);
+            } else {
+                fn_8004A34C(&cardCheck, task->slot, 48, 0, 0);
+            }
+            fn_800415A0(50);
+            clearCardSerial(task->chan);
+            task->step = 37;
+            return;
+        }
+        switch (task->_21) {
+        case 3:
+            fn_8004A34C(&cardCheck, task->slot, 50, 0, 0);
+            break;
+        case 2:
+            fn_8004A34C(&cardCheck, task->slot, 44, 0, 0);
+            break;
+        default:
+            fn_8004A34C(&cardCheck, task->slot, 22, 0, 0);
             break;
         }
-        if (node->_21 == 3) {
-            fn_8004A34C(cardCheck, node->slot, 0x32, 0, 0);
-        } else if (node->_21 == 2) {
-            fn_8004A34C(cardCheck, node->slot, 0x2C, 0, 0);
+        if (task->mode1A == 4) {
+            storeSaveSlots(task->mode1B, task->idx20);
         } else {
-            fn_8004A34C(cardCheck, node->slot, 0x16, 0, 0);
+            storeSaveSlots(7, 3);
         }
-        if (node->mode1A == 4) {
-            /* Same image load as state 21. */
-            base = lbl_802D4B00;
-            src = audioFileDescriptors;
-            base[0x94] = src[0x397];
-            base[0x95] = src[0x398];
-            base[0x96] = lbl_80366158[0x1F];
-            memcpy(base + 0x97, superstarUnlocked, 0xF7);
-            memcpy(base + 0x190, lbl_803616CC, 0x454);
-            base[0x5E4] = g_d_GameSettings[0x12];
-            memcpy(base + 0x5E5, g_d_GameSettings + 0x14, 6);
-            memcpy(base + 0x5EB, g_d_GameSettings + 0x1A, 6);
-            *(u32*)(base + 0x5F4) = *(u32*)g_d_GameSettings;
-            memcpy(base + 0x48, lbl_80354768 + 0xCF18, 0x36);
-            memcpy(base + 0x7E, lbl_80354768 + 0xCF4E, 0x10);
-            *(u16*)(base + 0x46) = 0x5B4;
-            {
-                s32 bit = node->mode1B & 2;
-                for (i = 0; i < 3; i++) {
-                    if (bit != 0 && i == node->idx20) {
-                        memcpy(lbl_80354768 + i * 0x4508, g_Challenge, 0x4508);
-                        lbl_80354768[0xCF5E + node->idx20] = 1;
-                        base[0x8E + node->idx20] = 1;
-                    }
-                    memcpy(base + 0x5FC + i * 0x450C, lbl_80354768 + i * 0x4508, 0x4508);
-                    *(u16*)(base + 0x5FA + i * 0x450C) = 0x450C;
-                }
-                memcpy(base + 0x8E, lbl_80354768 + 0xCF5E, 3);
-            }
-        } else {
-            /* Same image load without the per-slot bit test. */
-            base = lbl_802D4B00;
-            src = audioFileDescriptors;
-            base[0x94] = src[0x397];
-            base[0x95] = src[0x398];
-            base[0x96] = lbl_80366158[0x1F];
-            memcpy(base + 0x97, superstarUnlocked, 0xF7);
-            memcpy(base + 0x190, lbl_803616CC, 0x454);
-            base[0x5E4] = g_d_GameSettings[0x12];
-            memcpy(base + 0x5E5, g_d_GameSettings + 0x14, 6);
-            memcpy(base + 0x5EB, g_d_GameSettings + 0x1A, 6);
-            *(u32*)(base + 0x5F4) = *(u32*)g_d_GameSettings;
-            memcpy(base + 0x48, lbl_80354768 + 0xCF18, 0x36);
-            memcpy(base + 0x7E, lbl_80354768 + 0xCF4E, 0x10);
-            *(u16*)(base + 0x46) = 0x5B4;
-            for (i = 0; i < 3; i++) {
-                memcpy(base + 0x5FC + i * 0x450C, lbl_80354768 + i * 0x4508, 0x4508);
-                *(u16*)(base + 0x5FA + i * 0x450C) = 0x450C;
-            }
-            memcpy(base + 0x8E, lbl_80354768 + 0xCF5E, 3);
-        }
-        fn_800415A0(0x32);
-        node->step++;
-        break;
-
+        fn_800415A0(50);
+        task->step++;
+        return;
     case 32:
         lbl_803CBCB8 = 1;
-        lbl_803CBCBC = fn_800A6418(0x10000);
-        DCFlushRange(lbl_802D4B00, 0x10000);
-        ARQPostRequest(&lbl_802D4AC0, 0x4000, 0, 0, (u32)lbl_802D4B00, lbl_803CBCBC, 0x10000, fn_8003AE64);
-        node->step++;
-        break;
-
+        lbl_803CBCBC = fn_800A6418(sizeof(lbl_802D4B00));
+        DCFlushRange(&lbl_802D4B00, sizeof(lbl_802D4B00));
+        ARQPostRequest(&lbl_802D4AC0, 0x4000, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW,
+                       (u32)&lbl_802D4B00, lbl_803CBCBC, sizeof(lbl_802D4B00), fn_8003AE64);
+        task->step++;
     case 33:
-        if (lbl_803CBCB8 != 0) {
-            break;
-        }
-        if (fn_8004157C() & 0xFFFF) {
-            break;
-        }
-        if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
-            node->step = 0xC;
-            break;
-        }
-        if (node->mode1A == 5) {
-            base = lbl_802D4B00;
-            dst = lbl_80354768 + node->idx20 * 0x4508;
-            memset(dst, 0, 0x4508);
-            memcpy(base + node->idx20 * 0x450C + 0x5FC, dst, 0x4508);
-            lbl_80354768[0xCF5E + node->idx20] = 0;
-            base[0x8E + node->idx20] = 0;
-            *(u16*)(base + node->idx20 * 0x450C + 0x5FA) = 0x450C;
-            *(u16*)(base + 0x46) = 0x5B4;
-        } else {
-            base = lbl_802D4B00;
-            src = audioFileDescriptors;
-            base[0x94] = src[0x397];
-            base[0x95] = src[0x398];
-            base[0x96] = lbl_80366158[0x1F];
-            memcpy(base + 0x97, superstarUnlocked, 0xF7);
-            memcpy(base + 0x190, lbl_803616CC, 0x454);
-            base[0x5E4] = g_d_GameSettings[0x12];
-            memcpy(base + 0x5E5, g_d_GameSettings + 0x14, 6);
-            memcpy(base + 0x5EB, g_d_GameSettings + 0x1A, 6);
-            *(u32*)(base + 0x5F4) = *(u32*)g_d_GameSettings;
-            memcpy(base + 0x48, lbl_80354768 + 0xCF18, 0x36);
-            memcpy(base + 0x7E, lbl_80354768 + 0xCF4E, 0x10);
-            *(u16*)(base + 0x46) = 0x5B4;
-            {
-                s32 bit = node->mode1B & 2;
-                for (i = 0; i < 3; i++) {
-                    if (bit != 0 && i == node->idx20) {
-                        memcpy(lbl_80354768 + i * 0x4508, g_Challenge, 0x4508);
-                        lbl_80354768[0xCF5E + node->idx20] = 1;
-                        base[0x8E + node->idx20] = 1;
-                    }
-                    memcpy(base + 0x5FC + i * 0x450C, lbl_80354768 + i * 0x4508, 0x4508);
-                    *(u16*)(base + 0x5FA + i * 0x450C) = 0x450C;
-                }
-                memcpy(base + 0x8E, lbl_80354768 + 0xCF5E, 3);
+        if (lbl_803CBCB8 == 0 && (u16)fn_8004157C() == 0) {
+            if (task->flag1D) {
+                cardCheck.unk46 = 1;
+                task->step = 12;
+                return;
             }
-        }
-        /* Banner and memory-card write for the saved slot. */
-        OSTicksToCalendarTime(OSGetTime(), &calTime);
-        processBannerImage(lbl_800E6910, lbl_800F7B00 + 0x23C0, lbl_803CBC4C, lbl_800F7B00 + 0x40,
-                           lbl_803CBC50, 3, 0, (const char*)(lbl_800F7B00 + 0x3280), (const char*)(lbl_800F7B00 + 0x3240), lbl_803CBC48);
-        {
-            u32 flagBits = 0;
-            if ((node->mode1B & 7) == 7) {
-                flagBits = 0xF;
-            } else if (node->mode1B & 2) {
-                if (node->idx20 == 3) {
-                    flagBits = 3;
-                } else {
-                    flagBits = 1 << (node->idx20 + 1);
-                }
+            if (task->mode1A != 5) {
+                storeSaveSlots(task->mode1B, task->idx20);
+            } else {
+                clearSaveBlock(task->idx20);
             }
+            OSTicksToCalendarTime(OSGetTime(), &time);
+            processBannerImage(lbl_800E6910, sCardBanner, lbl_803CBC4C, sCardIcon, lbl_803CBC50, 3, 0,
+                               &sCardTitle[32], &sCardComment[32], lbl_803CBC48);
             req.fileName = NULL;
-            req.buffer = lbl_802D4B00;
-            req.size = 0x10000;
-            req.chan = node->chan;
-            req.async = node->flag18;
+            req.buffer = &lbl_802D4B00;
+            req.size = sizeof(lbl_802D4B00);
+            req.chan = task->chan;
+            req.async = task->flag18;
             req.attr = 4;
             req.callback = fn_80040FE0;
-            req.callbackArg = flagBits;
+            req.callbackArg = saveBlockMask(task->mode1B, task->idx20);
             req.flags = 1;
-            memoryCardRelatedFunction(&req, 1, lbl_802D4AE0[node->chan]);
+            slot = &lbl_802D4AE0[task->chan];
+            memoryCardRelatedFunction(&req, *slot);
+            task->step++;
+            return;
         }
-        node->step++;
         break;
-
     case 34:
-        if (currentDrawingItem->state == 0) {
+        if (((SceneNode*)currentDrawingItem)->state == 0) {
             break;
         }
-        if (mcardState.status == 0x11) {
-            node->step = 0x24;
+        if (mcardState.status == 17) {
+            task->step = 36;
         } else {
-            node->step = 0x23;
+            task->step = 35;
         }
-        /* falls through */
     case 35:
-        if (node->step == 0x23) {
+        if (task->step == 35) {
             lbl_803CBCB8 = 2;
-            DCInvalidateRange(lbl_802D4B00, 0x10000);
-            ARQPostRequest(&lbl_802D4AC0, 0x4000, 1, 0, (u32)lbl_802D4B00, lbl_803CBCBC, 0x10000, fn_8003AE64);
-            node->step = 0x24;
+            DCInvalidateRange(&lbl_802D4B00, sizeof(lbl_802D4B00));
+            ARQPostRequest(&lbl_802D4AC0, 0x4000, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
+                           lbl_803CBCBC, (u32)&lbl_802D4B00, sizeof(lbl_802D4B00), fn_8003AE64);
+            task->step = 36;
         }
-        /* falls through */
     case 36:
         if (lbl_803CBCB8 != 0) {
             break;
         }
-        if (mcardState.status != 0x11) {
+        if (mcardState.status != 17) {
             fn_80041150(7, 3);
         }
         if (lbl_803CBCBC != 0) {
             fn_800A63C8();
             lbl_803CBCBC = 0;
         }
-        {
-            /* Load the save image for the non-zero slots (the second load variant). */
-            base = lbl_802D4B00;
-            src = audioFileDescriptors;
-            base[0x94] = src[0x397];
-            base[0x95] = src[0x398];
-            base[0x96] = lbl_80366158[0x1F];
-            memcpy(base + 0x97, superstarUnlocked, 0xF7);
-            memcpy(base + 0x190, lbl_803616CC, 0x454);
-            base[0x5E4] = g_d_GameSettings[0x12];
-            memcpy(base + 0x5E5, g_d_GameSettings + 0x14, 6);
-            memcpy(base + 0x5EB, g_d_GameSettings + 0x1A, 6);
-            *(u32*)(base + 0x5F4) = *(u32*)g_d_GameSettings;
-            memcpy(base + 0x48, lbl_80354768 + 0xCF18, 0x36);
-            memcpy(base + 0x7E, lbl_80354768 + 0xCF4E, 0x10);
-            *(u16*)(base + 0x46) = 0x5B4;
-            for (i = 0; i < 3; i++) {
-                if (i == 3) {
-                    memcpy(lbl_80354768 + i * 0x4508, g_Challenge, 0x4508);
-                    lbl_80354768[0xCF61] = 1;
-                    base[0x91] = 1;
-                }
-                memcpy(base + 0x5FC + i * 0x450C, lbl_80354768 + i * 0x4508, 0x4508);
-                *(u16*)(base + 0x5FA + i * 0x450C) = 0x450C;
-            }
-            memcpy(base + 0x8E, lbl_80354768 + 0xCF5E, 3);
-        }
+        storeSaveSlots(7, 3);
         switch (mcardState.status) {
+        case 17:
+            task->result1C = 1;
+            task->step = 43;
+            return;
         case 0:
-            lbl_802D4AE0[node->chan] = 0;
-            node->step = 0xC;
-            break;
-        case 3:
-        case 13:
-            if (node->_21 == 2) {
-                fn_8004A34C(cardCheck, node->slot, 0x47, 0, 0);
-            } else if (node->mode1A == 5) {
-                fn_8004A34C(cardCheck, node->slot, 0x48, 0, 0);
-            } else {
-                fn_8004A34C(cardCheck, node->slot, 0x46, 0, 0);
-            }
-            fn_800415A0(0x32);
-            node->step = 0x25;
-            break;
+            clearCardSerial(task->chan);
+            task->step = 12;
+            return;
         case 12:
         case 16:
-            lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-            node->step = 0x25;
-            break;
-        case 17:
-            node->result1C = 1;
-            node->step = 0x2B;
-            break;
-        default:
-            /* Statuses 1, 2, 4..11, 14, 15 and anything above 0x11. */
-            if (node->_21 == 2) {
-                fn_8004A34C(cardCheck, node->slot, 0x2B, 0, 0);
+            rememberCardSerial(task->chan);
+            task->step = 37;
+            return;
+        case 3:
+        case 13:
+            if (task->_21 == 2) {
+                fn_8004A34C(&cardCheck, task->slot, 71, 0, 0);
+            } else if (task->mode1A != 5) {
+                fn_8004A34C(&cardCheck, task->slot, 70, 0, 0);
             } else {
-                fn_8004A34C(cardCheck, node->slot, (node->mode1A == 5) ? 0x30 : 0x17, 0, 0);
+                fn_8004A34C(&cardCheck, task->slot, 72, 0, 0);
             }
-            node->step = 0x25;
-            fn_800415A0(0x32);
-            break;
+            fn_800415A0(50);
+            task->step = 37;
+            return;
+        default:
+            if (task->_21 == 2) {
+                fn_8004A34C(&cardCheck, task->slot, 43, 0, 0);
+            } else if (task->mode1A != 5) {
+                fn_8004A34C(&cardCheck, task->slot, 23, 0, 0);
+            } else {
+                fn_8004A34C(&cardCheck, task->slot, 48, 0, 0);
+            }
+            task->step = 37;
+            fn_800415A0(50);
+            return;
         }
         break;
-
     case 37:
-        node->flag1E = 0;
-        node->step++;
-        /* falls through */
+        task->flag1E = 0;
+        task->step++;
     case 38:
         lbl_80366158[0x20] = 1;
-        if (fn_8004157C() & 0xFFFF) {
-            break;
-        }
-        if (node->flag1D != 0 && node->flag1E != 0) {
-            cardCheck[0x46] = 1;
-            node->step = 1;
-        } else {
-            c45 = cardCheck[0x45];
-            if (c45 == 1 || c45 == 2) {
-                node->step = 8;
-            } else if (c45 == 3 || c45 == 4) {
-                node->step = 0x2D;
-                c52 = cardCheck[0x52];
-                if (c52 == 3) {
-                    node->result1C = 1;
-                } else {
-                    node->result1C = (node->mode1A == 4 || c52 == 2) ? 0xB : 0xC;
-                }
-            }
+        if ((u16)fn_8004157C() == 0) {
+            retryOrQuit(task);
         }
         break;
-
     case 39:
-        node->flag1E = 0;
-        node->step++;
-        /* falls through */
+        task->flag1E = 0;
+        task->step++;
     case 40:
-        if (node->flag1D != 0 && node->flag1E != 0) {
-            cardCheck[0x46] = 1;
-            node->step = 1;
-        } else {
-            c45 = cardCheck[0x45];
-            if (c45 == 1 || c45 == 2) {
-                node->step = 8;
-            } else if (c45 == 3 || c45 == 4) {
-                node->step = 0x2D;
-                c52 = cardCheck[0x52];
-                if (c52 == 3) {
-                    node->result1C = 1;
-                } else {
-                    node->result1C = (node->mode1A == 4 || c52 == 2) ? 0xB : 0xC;
-                }
-            }
-        }
+        retryOrQuit(task);
         break;
-
     case 41:
-        if (fn_80041348() & 0xFF) {
-            node->step = 0x1B;
-            break;
+        if ((u8)fn_80041348() != 0) {
+            task->step = 27;
+            return;
         }
-        fn_8004A34C(cardCheck, node->slot, 0x36, 0, 0);
-        node->step = 0x2A;
-        break;
-
+        fn_8004A34C(&cardCheck, task->slot, 54, 0, 0);
+        task->step = 42;
+        return;
     case 42:
-        c45 = cardCheck[0x45];
-        if (c45 == 1 || c45 == 2) {
-            node->step = 5;
+        switch (cardCheck.result) {
+        case 1:
+        case 2:
+            task->step = 5;
+            return;
         }
         break;
-
     case 43:
-        switch (node->_21) {
-        case 2:
-            fn_8004A34C(cardCheck, node->slot, 0x2D, 0, 0);
-            break;
+        switch (task->_21) {
         case 3:
-            fn_8004A34C(cardCheck, node->slot, 0x33, 0, 0);
+            fn_8004A34C(&cardCheck, task->slot, 51, 0, 0);
+            break;
+        case 2:
+            fn_8004A34C(&cardCheck, task->slot, 45, 0, 0);
             break;
         case 5:
-            cardCheck[0x45] = 2;
+            cardCheck.result = 2;
             break;
+        case 4:
         default:
-            fn_8004A34C(cardCheck, node->slot, 0x18, 0, 0);
+            fn_8004A34C(&cardCheck, task->slot, 24, 0, 0);
             break;
         }
-        fn_800415A0(0x32);
+        fn_800415A0(50);
         lbl_80366158[0x20] = 1;
-        node->step++;
-        break;
-
+        task->step++;
+        return;
     case 44:
-        if (fn_8004157C() & 0xFFFF) {
-            break;
+        if ((u16)fn_8004157C() == 0 && cardCheck.result != 0) {
+            task->step++;
+            return;
         }
-        if (cardCheck[0x45] == 0) {
-            break;
-        }
-        node->step++;
         break;
-
     case 45:
         mcardStopProbe();
-        node->step++;
-        break;
-
+        task->step++;
+        return;
     case 46:
         lbl_80366158[0x20] = 1;
-        if (cardCheck[0x44] == 0) {
-            break;
+        if (cardCheck.unk44) {
+            if (cardCheck.unk49) {
+                cardCheck.unk48 = 1;
+                fn_8004A34C(&cardCheck, task->slot, 77, 0, 0);
+            }
+            parent = ((SceneNode*)currentDrawingItem)->parent;
+            parent->state = task->result1C;
+            text_freeAllBlocks();
+            removeCurrentDrawingItem();
         }
-        if (cardCheck[0x49] != 0) {
-            cardCheck[0x48] = 1;
-            fn_8004A34C(cardCheck, node->slot, 0x4D, 0, 0);
-        }
-        ((SceneNode*)currentDrawingItem->currentDrawingItem)->state = node->result1C;
-        text_freeAllBlocks();
-        removeCurrentDrawingItem();
-        break;
-
-    default:
         break;
     }
 }
 
 void fn_8003E8D8(void) {
-    SceneNode* node = (SceneNode*)currentDrawingItem;
-    SceneNode* newNode;
-    s32 probe;
-    s32 status;
-    u8 s21;
-    u8 s1B;
-    u8 s1A;
-    u8 sChan;
-    u8 s16v;
-    u8 sSlot;
+    SceneNode* task = (SceneNode*)currentDrawingItem;
+    SceneNode* child;
+    SceneNode* parent;
 
-    probe = mcardState.chan[node->chan].probeResult;
-    MCARD_STATUS_FROM_PROBE(probe, status);
-    switch (status) {
+    switch (cardResultCode(mcardState.chan[task->chan].probeResult)) {
     case 4:
-    case 0x11:
-        node->flag1E = 1;
+    case 17:
+        task->flag1E = 1;
         break;
     case 0:
-        node->flag1D = 1;
+        task->flag1D = 1;
         break;
     }
-
-    switch (node->step) {
+    switch (task->step) {
     case 0:
-        if (cardCheck[0x47] != 0) {
-            node->step = 0x12;
-            node->result1C = 0xB;
-        } else {
-            mcardStartProbe();
-            node->step = 1;
+        if (cardCheck.unk47) {
+            task->step = 18;
+            task->result1C = 11;
+            return;
         }
-        break;
+        mcardStartProbe();
+        task->step = 1;
+        return;
     case 1:
-        node->step = 4;
-        break;
+        task->step = 4;
+        return;
     case 2:
-        switch (cardCheck[0x45]) {
+        switch (cardCheck.result) {
         case 1:
         case 2:
-            lbl_802D4AE0[node->chan] = 0;
-            node->step = 4;
-            break;
+            clearCardSerial(task->chan);
+            task->step = 4;
+            return;
         case 3:
         case 4:
-            node->step = 0x12;
-            node->result1C = 0xC;
-            break;
+            task->step = 18;
+            task->result1C = 12;
+            return;
         }
         break;
     case 4:
-        node->flag1D = 0;
-        s21 = node->_21;
-        s1B = node->mode1B;
-        s1A = node->mode1A;
-        sChan = node->chan;
-        s16v = node->arg16;
-        sSlot = node->slot;
-        newNode = (SceneNode*)insertSceneTask(fn_8004053C, 0x8000);
-        newNode->step = 0;
-        newNode->slot = sSlot;
-        newNode->arg16 = s16v;
-        newNode->chan = sChan;
-        newNode->flag18 = 1;
-        newNode->mode1A = s1A;
-        newNode->mode1B = s1B;
-        newNode->flag1D = 0;
-        newNode->_21 = s21;
-        ((SceneNode*)currentDrawingItem)->state = 0;
-        node->step++;
-        break;
+        task->flag1D = 0;
+        startCardCheck(task->slot, task->arg16, task->chan, task->mode1A, task->mode1B, task->_21);
+        task->step++;
+        return;
     case 5:
         if (((SceneNode*)currentDrawingItem)->state != 0) {
-            node->flag1D = 0;
+            task->flag1D = 0;
             switch (((SceneNode*)currentDrawingItem)->state) {
             case 1:
-                lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-                fn_8004A34C(cardCheck, node->slot, 0x1E, 0, 0);
-                node->step = 0xC;
-                break;
+                rememberCardSerial(task->chan);
+                fn_8004A34C(&cardCheck, task->slot, 30, 0, 0);
+                task->step = 12;
+                return;
             case 6:
-                lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-                node->step = 8;
-                break;
+                rememberCardSerial(task->chan);
+                task->step = 8;
+                return;
             case 10:
-                fn_8004A34C(cardCheck, node->slot, 0x21, 0, 0);
-                node->step = 0xC;
-                node->result1C = 0xC;
-                lbl_802D4AE0[node->chan] = 0;
-                break;
+                fn_8004A34C(&cardCheck, task->slot, 33, 0, 0);
+                task->step = 12;
+                task->result1C = 12;
+                clearCardSerial(task->chan);
+                return;
             case 7:
-                node->step = 0x12;
-                node->result1C = 0xC;
-                lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-                break;
+                task->step = 18;
+                task->result1C = 12;
+                rememberCardSerial(task->chan);
+                return;
             case 8:
-                node->step = 0x12;
-                node->result1C = 0xC;
-                break;
+                task->step = 18;
+                task->result1C = 12;
+                return;
             case 9:
-                lbl_802D4AE0[node->chan] = 0;
-                node->step = 6;
-                break;
+                clearCardSerial(task->chan);
+                task->step = 6;
+                return;
             }
         }
         break;
     case 6:
-        fn_8004A34C(cardCheck, node->slot, 1, 0, 0);
-        node->flag1D = 0;
-        node->flag1E = 0;
-        lbl_802D4AE0[node->chan] = 0;
-        node->step++;
-        break;
+        fn_8004A34C(&cardCheck, task->slot, 1, 0, 0);
+        task->flag1D = 0;
+        task->flag1E = 0;
+        clearCardSerial(task->chan);
+        task->step++;
+        return;
     case 7:
-        if (node->flag1E) {
+        if (task->flag1E) {
             if (((SceneNode*)currentDrawingItem)->state != 0) {
-                node->step = 1;
+                task->step = 1;
+                return;
             }
         } else if (((SceneNode*)currentDrawingItem)->state != 0) {
-            node->step = 0x12;
-            node->result1C = 0xC;
+            task->step = 18;
+            task->result1C = 12;
+            return;
         }
         break;
     case 8:
-        if (node->flag1D) {
-            node->step = 6;
-        } else {
-            fn_8004A34C(cardCheck, node->slot, 0x22, 0, 0);
-            fn_800415A0(0xB4);
-            node->step++;
+        if (task->flag1D) {
+            task->step = 6;
+            return;
         }
-        break;
+        fn_8004A34C(&cardCheck, task->slot, 34, 0, 0);
+        fn_800415A0(180);
+        task->step++;
+        return;
     case 9:
-        if ((u16)fn_8004157C() != 0) {
-            break;
+        if ((u16)fn_8004157C() == 0) {
+            child = (SceneNode*)insertSceneTask(fn_80040C14, 0x8000);
+            child->step = 0;
+            child->slot = task->slot;
+            child->arg16 = task->arg16;
+            child->chan = task->chan;
+            child->flag18 = task->flag18;
+            child->mode1A = task->mode1A;
+            child->flag1D = 0;
+            child->idx20 = task->idx20;
+            child->mode1B = task->mode1B;
+            ((SceneNode*)currentDrawingItem)->state = 0;
+            task->step++;
+            return;
         }
-        newNode = (SceneNode*)insertSceneTask(fn_80040C14, 0x8000);
-        newNode->step = 0;
-        newNode->slot = node->slot;
-        newNode->arg16 = node->arg16;
-        newNode->chan = node->chan;
-        newNode->flag18 = node->flag18;
-        newNode->mode1A = node->mode1A;
-        newNode->flag1D = 0;
-        newNode->idx20 = node->idx20;
-        newNode->mode1B = node->mode1B;
-        ((SceneNode*)currentDrawingItem)->state = 0;
-        node->step++;
         break;
     case 10:
         switch (((SceneNode*)currentDrawingItem)->state) {
         case 1:
-            if ((node->mode1B & 2) && lbl_802D4B00[node->idx20 + 0x8E] == 0) {
-                fn_8004A34C(cardCheck, node->slot, 0x1E, 0, 0);
-                node->step = 0xF;
-                node->result1C = 0xC;
-            } else {
-                fn_80041150(node->mode1B, node->idx20);
-                node->result1C = 1;
-                node->step = 0x11;
+            if ((task->mode1B & 2) && lbl_802D4B00.options.challengeSlotUsed[task->idx20] == 0) {
+                fn_8004A34C(&cardCheck, task->slot, 30, 0, 0);
+                task->step = 15;
+                task->result1C = 12;
+                return;
             }
-            break;
+            fn_80041150(task->mode1B, task->idx20);
+            task->result1C = 1;
+            task->step = 17;
+            return;
         case 9:
-            fn_8004A34C(cardCheck, node->slot, 0x21, 0, 0);
-            node->flag1D = 1;
-            node->step = 0xC;
-            lbl_802D4AE0[node->chan] = 0;
-            break;
+            fn_8004A34C(&cardCheck, task->slot, 33, 0, 0);
+            task->flag1D = 1;
+            task->step = 12;
+            clearCardSerial(task->chan);
+            return;
         case 8:
-            fn_8004A34C(cardCheck, node->slot, 0x13, 0, 0);
-            lbl_802D4AE0[node->chan] = mcardState.chan[node->chan].serialNo;
-            node->step = 0xC;
-            break;
+            fn_8004A34C(&cardCheck, task->slot, 19, 0, 0);
+            rememberCardSerial(task->chan);
+            task->step = 12;
+            return;
         case 2:
-            fn_8004A34C(cardCheck, node->slot, 0x21, 0, 0);
-            node->step = 0xC;
-            lbl_802D4AE0[node->chan] = 0;
-            break;
+            fn_8004A34C(&cardCheck, task->slot, 33, 0, 0);
+            task->step = 12;
+            clearCardSerial(task->chan);
+            return;
         case 4:
-            fn_8004A34C(cardCheck, node->slot, 0x25, 0, 0);
-            node->step = 0xE;
-            break;
+            fn_8004A34C(&cardCheck, task->slot, 37, 0, 0);
+            task->step = 14;
+            return;
         }
         break;
     case 11:
-        if (node->flag1D) {
-            cardCheck[0x46] = 1;
-            node->step = 6;
-            lbl_802D4AE0[node->chan] = 0;
-        } else {
-            switch (cardCheck[0x45]) {
-            case 1:
-            case 2:
-                node->step = 1;
-                break;
-            }
+        if (task->flag1D) {
+            cardCheck.unk46 = 1;
+            task->step = 6;
+            clearCardSerial(task->chan);
+            return;
+        }
+        switch (cardCheck.result) {
+        case 1:
+        case 2:
+            task->step = 1;
+            task->step = 1;
+            return;
         }
         break;
     case 12:
-        node->flag1E = 0;
-        node->step++;
-        break;
+        task->flag1E = 0;
+        task->step++;
+        return;
     case 13:
-        if (node->flag1D) {
-            if (node->flag1E) {
-                switch (cardCheck[0x45]) {
+        if (task->flag1D) {
+            if (task->flag1E) {
+                switch (cardCheck.result) {
                 case 1:
                 case 2:
-                    node->step = 1;
-                    lbl_802D4AE0[node->chan] = 0;
-                    break;
+                    task->step = 1;
+                    clearCardSerial(task->chan);
+                    return;
                 }
             } else {
-                switch (cardCheck[0x45]) {
+                switch (cardCheck.result) {
                 case 1:
                 case 2:
-                    node->step = 0x12;
-                    node->result1C = 0xC;
-                    break;
+                    task->step = 18;
+                    task->result1C = 12;
+                    return;
                 }
             }
         } else {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
-                node->step = 0x12;
-                node->result1C = 0xC;
-                break;
+                task->step = 18;
+                task->result1C = 12;
+                return;
             }
         }
         break;
     case 14:
-        switch (cardCheck[0x45]) {
+        switch (cardCheck.result) {
         case 1:
         case 2:
-            fn_8004A34C(cardCheck, node->slot, 0x21, 0, 0);
-            node->step = 0xC;
-            break;
+            fn_8004A34C(&cardCheck, task->slot, 33, 0, 0);
+            task->step = 12;
+            return;
         }
         break;
     case 15:
-        node->flag1E = 0;
-        node->step = 0x10;
+        task->flag1E = 0;
+        task->step = 16;
     case 16:
-        if (node->flag1D) {
-            if (node->flag1E) {
+        if (task->flag1D) {
+            if (task->flag1E) {
                 if (((SceneNode*)currentDrawingItem)->state != 0) {
-                    node->step = 1;
+                    task->step = 1;
+                    return;
                 }
             } else if (((SceneNode*)currentDrawingItem)->state != 0) {
-                node->step = 0x12;
+                task->step = 18;
+                return;
             }
         } else if (((SceneNode*)currentDrawingItem)->state != 0) {
-            node->step = 0x12;
+            task->step = 18;
+            return;
         }
         break;
     case 17:
         if ((u16)fn_8004157C() == 0) {
-            node->step = 0x12;
+            task->step = 18;
+            return;
         }
         break;
     case 18:
         mcardStopProbe();
-        node->step++;
-        break;
+        task->step++;
+        return;
     case 19:
-        if (cardCheck[0x49] != 0) {
-            cardCheck[0x48] = 1;
-            fn_8004A34C(cardCheck, node->slot, 0x4D, 0, 0);
+        if (cardCheck.unk49) {
+            cardCheck.unk48 = 1;
+            fn_8004A34C(&cardCheck, task->slot, 77, 0, 0);
         }
-        ((SceneNode*)currentDrawingItem)->parent->state = node->result1C;
+        parent = ((SceneNode*)currentDrawingItem)->parent;
+        parent->state = task->result1C;
         text_freeAllBlocks();
         removeCurrentDrawingItem();
         break;
@@ -2036,8 +1849,6 @@ void startMemoryCardCheck(void) {
     lbl_802D4AE0[0] = 0;
 }
 
-void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo, u8 flag);
-
 #define MCARD_SPAWN_CHECK_NODE(taskFn)                          \
     do {                                                        \
         newNode = (SceneNode*)insertSceneTask(taskFn, 0x8000); \
@@ -2054,52 +1865,50 @@ void mcardCheckFile(u8 chan, u8 async, const char* fileName, u64 serialNo, u8 fl
         node->step++;                                           \
     } while (0)
 
-void mcardDelete(u8 chan, u8 async, u64 serialNo);
-void fn_8004A328(void* base);
+static inline u8 isSlotFlagValid(u8 flag) {
+    BOOL known = FALSE;
 
-static inline u8 isSaveImageValid(u8* base) {
-    u8* p = base + 0x5F8;
-    u8* flags = base;
+    if (flag == 0 || flag == 1) {
+        known = TRUE;
+    }
+    return known != FALSE;
+}
+
+static inline u8 isSaveImageValid(void) {
+    SaveImage* save = &lbl_802D4B00;
+    SaveChallengeSlot* block = save->challenge;
+    s32 slot;
     s32 i;
     s32 j;
-    s32 k;
 
-    for (i = 0; i < 3; i++, p += 0x450C, flags++) {
-        u8 f = flags[0x8E];
-        BOOL ok = FALSE;
-        if (f == 0 || f == 1) {
-            ok = TRUE;
+    for (slot = 0; slot < SAVE_CHALLENGE_SLOTS; slot++) {
+        if ((isSlotFlagValid(lbl_802D4B00.options.challengeSlotUsed[slot]) & 1) == 0) {
+            return 0;
         }
-        ok = ok != 0;
-        if (!ok) {
-            return FALSE;
-        }
-        if (((s8)p[0x160A] != 0 && p[0x441F] == 0) || p[0x441F] != 0) {
-            s16 v;
-            for (j = 0; j < 9; j++) {
-                for (k = 0; k < 9; k++) {
-                    if (*(s16*)(p + 0x40BC + j * 6) == *(s16*)(p + 0x40BC + k * 6) && j != k) {
-                        return FALSE;
+        if ((block[slot].state._1606 != 0 && block[slot].state._441B == 0) || block[slot].state._441B != 0) {
+            for (i = 0; i < 9; i++) {
+                for (j = 0; j < 9; j++) {
+                    if (block[slot].state.savedLineup[i].charID == block[slot].state.savedLineup[j].charID &&
+                        i != j) {
+                        return 0;
                     }
                 }
             }
-            if (p[0x4419] >= 4) {
-                return FALSE;
+            if (block[slot].state.difficulty >= 4) {
+                return 0;
             }
-            v = *(s16*)(p + 0x43C0);
-            if (v < 0 || v > 1000) {
-                return FALSE;
+            if (block[slot].state._43BC < 0 || block[slot].state._43BC > 1000) {
+                return 0;
             }
         }
     }
-    return TRUE;
+    return 1;
 }
 
 void fn_8003F2B8(void) {
     SceneNode* node = (SceneNode*)currentDrawingItem;
     SceneNode* newNode;
     s32 status;
-    u8* base;
 
     switch (mcardState.chan[node->chan].probeResult) {
     case 0:
@@ -2130,10 +1939,10 @@ void fn_8003F2B8(void) {
 
     switch (node->step) {
     case 0:
-        if (cardCheck[0x47] != 0) {
+        if (cardCheck.unk47 != 0) {
             node->step = 0x22;
             node->result1C = 0xB;
-        } else if (cardCheck[0] != 0) {
+        } else if (cardCheck._00[0] != 0) {
             node->step = 0x22;
             node->result1C = 1;
         } else {
@@ -2143,34 +1952,11 @@ void fn_8003F2B8(void) {
         }
         break;
 
-    case 1: {
-        u8 a15;
-        u8 a16;
-        u8 a17;
-        u8 a1A;
-        u8 a1B;
-        u8 a21;
+    case 1:
         node->flag1D = 0;
-        a21 = node->_21;
-        a1B = node->mode1B;
-        a1A = node->mode1A;
-        a17 = node->chan;
-        a16 = node->arg16;
-        a15 = node->slot;
-        newNode = (SceneNode*)insertSceneTask(fn_8004053C, 0x8000);
-        newNode->step = 0;
-        newNode->slot = a15;
-        newNode->arg16 = a16;
-        newNode->chan = a17;
-        newNode->flag18 = 1;
-        newNode->mode1A = a1A;
-        newNode->mode1B = a1B;
-        newNode->flag1D = 0;
-        newNode->_21 = a21;
-        currentDrawingItem->state = 0;
+        startCardCheck(node->slot, node->arg16, node->chan, node->mode1A, node->mode1B, node->_21);
         node->step++;
         break;
-    }
 
     case 2:
         if (currentDrawingItem->state != 0) {
@@ -2200,7 +1986,7 @@ void fn_8003F2B8(void) {
                 node->step = 1;
                 break;
             case 9:
-                cardCheck[0x44] = 1;
+                cardCheck.unk44 = 1;
                 node->step = 5;
                 break;
             }
@@ -2211,14 +1997,14 @@ void fn_8003F2B8(void) {
         lbl_802D4AE0[node->chan] = 0;
         node->result1C = 0xA;
         node->step++;
-        fn_8004A34C(cardCheck, node->slot, 2, 0, 0);
+        fn_8004A34C(&cardCheck, node->slot, 2, 0, 0);
         break;
 
     case 4:
-        switch (cardCheck[0x45]) {
+        switch (cardCheck.result) {
         case 1:
         case 2:
-            cardCheck[0x47] = 1;
+            cardCheck.unk47 = 1;
             node->step = 0x21;
             node->result1C = 0xB;
             break;
@@ -2230,9 +2016,9 @@ void fn_8003F2B8(void) {
         break;
 
     case 5:
-        if (cardCheck[0x44] != 0) {
+        if (cardCheck.unk44 != 0) {
             lbl_802D4AE0[node->chan] = 0;
-            fn_8004A34C(cardCheck, node->slot, 1, 0, 0);
+            fn_8004A34C(&cardCheck, node->slot, 1, 0, 0);
             node->flag1D = 0;
             node->flag1E = 0;
             node->step++;
@@ -2240,7 +2026,7 @@ void fn_8003F2B8(void) {
         break;
 
     case 6:
-        switch (cardCheck[0x45]) {
+        switch (cardCheck.result) {
         case 1:
         case 2:
             node->step = 1;
@@ -2270,11 +2056,11 @@ void fn_8003F2B8(void) {
                 node->step = 5;
                 break;
             case 5:
-                fn_8004A34C(cardCheck, node->slot, 0xF, 0, 0);
+                fn_8004A34C(&cardCheck, node->slot, 0xF, 0, 0);
                 node->step = 9;
                 break;
             case 6:
-                fn_8004A34C(cardCheck, node->slot, 0xE, 0, 0);
+                fn_8004A34C(&cardCheck, node->slot, 0xE, 0, 0);
                 node->step = 9;
                 break;
             case 17:
@@ -2290,10 +2076,10 @@ void fn_8003F2B8(void) {
 
     case 9:
         if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
+            cardCheck.unk46 = 1;
             node->step = 5;
         } else {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
                 lbl_80366158[0x21] = 1;
@@ -2315,23 +2101,23 @@ void fn_8003F2B8(void) {
             node->step = 5;
         } else {
             node->step++;
-            fn_8004A34C(cardCheck, node->slot, 0xB, 0, 0);
+            fn_8004A34C(&cardCheck, node->slot, 0xB, 0, 0);
         }
         break;
 
     case 12:
         if (node->flag1D != 0) {
-            cardCheck[9] = 1;
+            cardCheck.unk09 = 1;
             if (currentDrawingItem->state != 0) {
-                cardCheck[0x46] = 1;
-                cardCheck[9] = 0;
+                cardCheck.unk46 = 1;
+                cardCheck.unk09 = 0;
                 node->step = 5;
             }
         } else if (node->flag1E != 0) {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
-                fn_8004A34C(cardCheck, node->slot, 0, 0, 0);
+                fn_8004A34C(&cardCheck, node->slot, 0, 0, 0);
                 node->step = 7;
                 fn_800415A0(0x32);
                 break;
@@ -2341,54 +2127,16 @@ void fn_8003F2B8(void) {
                 break;
             }
         } else {
-            cardCheck[0x46] = 1;
+            cardCheck.unk46 = 1;
             node->step = 5;
         }
         break;
 
     case 13:
-        base = lbl_802D4B00;
         if ((fn_8004157C() & 0xFFFF) == 0) {
-            s32 i;
             lbl_80366158[0x20] = 0;
-            memset(base, 0, 0xD51C);
-            memset(lbl_802D4B00 + 0xD51C, 0xEE, 0x2AE4);
-            base[0x94] = audioFileDescriptors[0x397];
-            base[0x95] = audioFileDescriptors[0x398];
-            base[0x96] = lbl_80366158[0x1F];
-            memcpy(base + 0x97, superstarUnlocked, 0xF7);
-            memcpy(base + 0x190, lbl_803616CC, 0x454);
-            base[0x5E4] = g_d_GameSettings[0x12];
-            memcpy(base + 0x5E5, g_d_GameSettings + 0x14, 6);
-            memcpy(base + 0x5EB, g_d_GameSettings + 0x1A, 6);
-            *(u32*)(base + 0x5F4) = *(u32*)g_d_GameSettings;
-            *(u16*)(lbl_802D4B00 + 0x46) = 0x5B4;
-            i = 2;
-            do {
-                *(u16*)(lbl_802D4B00 + i * 0x450C + 0x5FA) = 0x450C;
-            } while (i-- != 0);
-            {
-                u8 a15;
-                u8 a16;
-                u8 a17;
-                u8 a1A;
-                u8 a1B;
-                a1B = node->mode1B;
-                a1A = node->mode1A;
-                a17 = node->chan;
-                a16 = node->arg16;
-                a15 = node->slot;
-                newNode = (SceneNode*)insertSceneTask(fn_8003B5B0, 0x8000);
-                newNode->step = 0;
-                newNode->slot = a15;
-                newNode->arg16 = a16;
-                newNode->chan = a17;
-                newNode->flag18 = 1;
-                newNode->mode1A = a1A;
-                newNode->mode1B = a1B;
-                newNode->flag1D = 0;
-            }
-            currentDrawingItem->state = 0;
+            initializeSaveFile();
+            startCardSave(node->slot, node->arg16, node->chan, node->mode1A, node->mode1B);
             node->step++;
         }
         break;
@@ -2405,12 +2153,12 @@ void fn_8003F2B8(void) {
                 node->step = 3;
                 break;
             case 5:
-                fn_8004A34C(cardCheck, node->slot, 0x45, 0, 0);
+                fn_8004A34C(&cardCheck, node->slot, 0x45, 0, 0);
                 node->step = 0xF;
                 break;
             case 2:
             case 3:
-                fn_8004A34C(cardCheck, node->slot, 0x44, 0, 0);
+                fn_8004A34C(&cardCheck, node->slot, 0x44, 0, 0);
                 node->step = 0xF;
                 break;
             case 9:
@@ -2423,10 +2171,10 @@ void fn_8003F2B8(void) {
 
     case 15:
         if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
+            cardCheck.unk46 = 1;
             node->step = 5;
         } else {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
                 node->step = 1;
@@ -2443,7 +2191,7 @@ void fn_8003F2B8(void) {
         if (node->flag1D != 0) {
             node->step = 5;
         } else {
-            fn_8004A34C(cardCheck, node->slot, (u8)((node->mode1A == 0) ? 0x10 : 0x22), 0, 0);
+            fn_8004A34C(&cardCheck, node->slot, (u8)((node->mode1A == 0) ? 0x10 : 0x22), 0, 0);
             fn_800415A0(0xB4);
             node->step++;
         }
@@ -2469,7 +2217,7 @@ void fn_8003F2B8(void) {
     case 18:
         switch (currentDrawingItem->state) {
         case 1:
-            if (!isSaveImageValid(lbl_802D4B00)) {
+            if (!isSaveImageValid()) {
                 node->step = 0x14;
             } else {
                 fn_80041150(node->mode1B, 3);
@@ -2482,13 +2230,13 @@ void fn_8003F2B8(void) {
             node->step = 0x14;
             break;
         case 5:
-            fn_8004A34C(cardCheck, node->slot, 0x11, 0, 0);
+            fn_8004A34C(&cardCheck, node->slot, 0x11, 0, 0);
             node->step = 0x20;
             break;
         case 9:
             lbl_802D4AE0[node->chan] = 0;
         case 8:
-            fn_8004A34C(cardCheck, node->slot, 0x11, 0, 0);
+            fn_8004A34C(&cardCheck, node->slot, 0x11, 0, 0);
             node->step = 0x20;
             break;
         }
@@ -2510,14 +2258,14 @@ void fn_8003F2B8(void) {
         break;
 
     case 20:
-        fn_8004A34C(cardCheck, node->slot, 0x27, 0, 0);
+        fn_8004A34C(&cardCheck, node->slot, 0x27, 0, 0);
         node->step = 0x15;
     case 21:
         if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
+            cardCheck.unk46 = 1;
             node->step = 5;
         } else {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
                 node->step = 0x16;
@@ -2531,11 +2279,11 @@ void fn_8003F2B8(void) {
         break;
 
     case 22:
-        if (cardCheck[0x44] != 0) {
+        if (cardCheck.unk44 != 0) {
             if (node->flag1D != 0) {
                 node->step = 5;
             } else {
-                fn_8004A34C(cardCheck, node->slot, 0x28, 0, 0);
+                fn_8004A34C(&cardCheck, node->slot, 0x28, 0, 0);
                 node->step = 0x17;
             }
         }
@@ -2543,10 +2291,10 @@ void fn_8003F2B8(void) {
 
     case 23:
         if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
+            cardCheck.unk46 = 1;
             node->step = 5;
         } else {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
                 node->step = 0x18;
@@ -2566,25 +2314,25 @@ void fn_8003F2B8(void) {
         break;
 
     case 25:
-        if (currentDrawingItem->state != 0 && cardCheck[0x44] != 0) {
+        if (currentDrawingItem->state != 0 && cardCheck.unk44 != 0) {
             node->step = 0xD;
         }
         break;
 
     case 26:
-        fn_8004A34C(cardCheck, node->slot, 0x39, 0, 0);
+        fn_8004A34C(&cardCheck, node->slot, 0x39, 0, 0);
         node->step = 0x1B;
         break;
 
     case 27:
         if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
+            cardCheck.unk46 = 1;
             node->step = 5;
         } else {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
-                fn_8004A34C(cardCheck, node->slot, 0x3A, 0, 0);
+                fn_8004A34C(&cardCheck, node->slot, 0x3A, 0, 0);
                 fn_800415A0(0x64);
                 node->step = 0x1C;
                 break;
@@ -2621,11 +2369,11 @@ void fn_8003F2B8(void) {
         if (currentDrawingItem->state != 0) {
             switch (currentDrawingItem->state) {
             case 1:
-                fn_8004A34C(cardCheck, node->slot, 0x3B, 0, 0);
+                fn_8004A34C(&cardCheck, node->slot, 0x3B, 0, 0);
                 node->step = 0x1E;
                 break;
             default:
-                fn_8004A34C(cardCheck, node->slot, 0x3C, 0, 0);
+                fn_8004A34C(&cardCheck, node->slot, 0x3C, 0, 0);
                 node->step = 0x1F;
                 break;
             }
@@ -2634,10 +2382,10 @@ void fn_8003F2B8(void) {
 
     case 30:
         if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
+            cardCheck.unk46 = 1;
             node->step = 5;
         } else {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
                 node->result1C = 1;
@@ -2649,10 +2397,10 @@ void fn_8003F2B8(void) {
 
     case 31:
         if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
+            cardCheck.unk46 = 1;
             node->step = 5;
         } else {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
                 node->step = 3;
@@ -2663,10 +2411,10 @@ void fn_8003F2B8(void) {
 
     case 32:
         if (node->flag1D != 0) {
-            cardCheck[0x46] = 1;
+            cardCheck.unk46 = 1;
             node->step = 5;
         } else {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
                 node->step = 1;
@@ -2680,15 +2428,15 @@ void fn_8003F2B8(void) {
         break;
 
     case 33:
-        fn_8004A328(cardCheck);
+        fn_8004A328(&cardCheck);
         mcardStopProbe();
         node->step++;
         break;
 
     case 34:
-        if (cardCheck[0x49] != 0) {
-            cardCheck[0x48] = 1;
-            fn_8004A34C(cardCheck, node->slot, 0x4D, 0, 0);
+        if (cardCheck.unk49 != 0) {
+            cardCheck.unk48 = 1;
+            fn_8004A34C(&cardCheck, node->slot, 0x4D, 0, 0);
         }
         ((SceneNode*)currentDrawingItem)->parent->state = node->result1C;
         text_freeAllBlocks();
@@ -2740,7 +2488,7 @@ void fn_8004053C(void) {
     switch (node->step) {
     case 0:
         node->flag1D = 0;
-        fn_8004A34C(cardCheck, node->slot, 0, 0, 0);
+        fn_8004A34C(&cardCheck, node->slot, 0, 0, 0);
         fn_800415A0(0x64);
         node->step++;
         break;
@@ -2770,11 +2518,14 @@ void fn_8004053C(void) {
             node->result1C = 9;
         }
         break;
-    case 5:
+    case 5: {
+        u8 chan = node->chan;
+
         node->flag1D = 0;
-        mcardCheckFile(node->chan, node->flag18, lbl_800E6910, lbl_802D4AE0[node->chan], node->mode1A == 0);
+        mcardCheckFile(chan, node->flag18, lbl_800E6910, lbl_802D4AE0[node->chan], node->mode1A == 0);
         node->step++;
         break;
+    }
     case 6:
         if (((SceneNode*)currentDrawingItem)->state != 0) {
             if (node->flag1D) {
@@ -2847,7 +2598,7 @@ void fn_8004053C(void) {
             }
             break;
         }
-        fn_8004A34C(cardCheck, node->slot, msg, 0, 0);
+        fn_8004A34C(&cardCheck, node->slot, msg, 0, 0);
         fn_800415A0(0x64);
         node->step++;
         break;
@@ -2856,10 +2607,10 @@ void fn_8004053C(void) {
             break;
         }
         if (node->flag1D) {
-            cardCheck[0x46] = 1;
+            cardCheck.unk46 = 1;
             node->step = 3;
-        } else if (cardCheck[0x3F] == 5 || cardCheck[0x3F] == 6) {
-            switch (cardCheck[0x45]) {
+        } else if (cardCheck.msgId == 5 || cardCheck.msgId == 6) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
                 node->step = 0xC;
@@ -2871,7 +2622,7 @@ void fn_8004053C(void) {
                 break;
             }
         } else {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
                 node->step = 0;
@@ -2892,7 +2643,7 @@ void fn_8004053C(void) {
         if (node->flag1D) {
             node->step = 3;
         } else {
-            fn_8004A34C(cardCheck, node->slot, 5, 1, 0);
+            fn_8004A34C(&cardCheck, node->slot, 5, 1, 0);
             node->step = 0xB;
         }
         break;
@@ -2900,16 +2651,16 @@ void fn_8004053C(void) {
         if (node->flag1D) {
             node->step = 3;
         } else {
-            fn_8004A34C(cardCheck, node->slot, 6, 1, 0);
+            fn_8004A34C(&cardCheck, node->slot, 6, 1, 0);
             node->step = 0xB;
         }
         break;
     case 0xB:
         if (node->flag1D) {
-            cardCheck[0x46] = 1;
+            cardCheck.unk46 = 1;
             node->step = 3;
         } else {
-            switch (cardCheck[0x45]) {
+            switch (cardCheck.result) {
             case 1:
             case 2:
                 node->step = 0xC;
@@ -2975,132 +2726,92 @@ void fn_8004053C(void) {
     }
 }
 
-void mcardLoad(McardRequest* req, u64 serialNo);
-u32 fn_80041074(void* buffer, s32 size, u32 arg);
+static inline u32 saveSizeErrors(SaveImage* save, u32 flags, s32 block) {
+    u32 bit;
+    s32 mask = saveBlockMask(flags, block);
+    u32 bad = 0;
+    s32 i;
 
-void fn_80040C14(void) {
-    SceneNode* node = (SceneNode*)currentDrawingItem;
-    McardRequest req;
-    s32 probe;
-    s32 status;
-    u32 bits;
-    u32 found;
-    u32 mask;
-    s32 k;
-    u16 value;
-
-    probe = mcardState.chan[node->chan].probeResult;
-    switch (probe) {
-    case 0:
-        status = 0x11;
-        break;
-    case -1:
-        status = 0xF;
-        break;
-    case -3:
-        status = 0;
-        break;
-    case -2:
-        status = 4;
-        break;
-    default:
-        status = -1;
-        break;
-    }
-    switch (status) {
-    case 0:
-    case 4:
-        node->flag1D = 1;
-        break;
-    }
-
-    switch (node->step) {
-    case 0:
-        node->flag1D = 0;
-        req.fileName = lbl_800E6910;
-        req.buffer = lbl_802D4B00;
-        req.size = 0x10000;
-        req.chan = node->chan;
-        req.async = node->flag18;
-        req.attr = 0;
-        req.callback = fn_80041074;
-        bits = 0;
-        if ((node->mode1B & 7u) == 7) {
-            bits = 0xF;
-        } else if (node->mode1B & 2) {
-            if (node->idx20 == 3) {
-                bits |= 3;
-            } else {
-                bits = 1 << (node->idx20 + 1);
+    for (i = 0; i < 1 + SAVE_CHALLENGE_SLOTS; i++) {
+        bit = 1 << i;
+        if (mask & bit) {
+            if (i == 0) {
+                if (save->header.size != sizeof(SaveBlockHeader) + sizeof(SaveOptions)) {
+                    bad |= bit;
+                }
+            } else if (((SaveBlockHeader*)((u8*)save + 0x5F8 + (i - 1) * sizeof(SaveChallengeSlot)))->size !=
+                       sizeof(SaveChallengeSlot)) {
+                bad |= bit;
             }
         }
-        req.callbackArg = bits;
-        req.flags = 1;
-        mcardLoad(&req, lbl_802D4AE0[node->chan]);
-        node->step++;
+    }
+    return bad;
+}
+
+void fn_80040C14(void) {
+    SceneNode* task = (SceneNode*)currentDrawingItem;
+    McardRequest req;
+    u64* slot;
+    SceneNode* parent;
+
+    switch (cardResultCode(mcardState.chan[task->chan].probeResult)) {
+    case 0:
+    case 4:
+        task->flag1D = 1;
         break;
+    }
+    switch (task->step) {
+    case 0:
+        task->flag1D = 0;
+        req.chan = task->chan;
+        req.async = task->flag18;
+        req.buffer = &lbl_802D4B00;
+        req.size = sizeof(lbl_802D4B00);
+        req.fileName = lbl_800E6910;
+        req.attr = 0;
+        req.callback = fn_80041074;
+        req.callbackArg = saveBlockMask(task->mode1B, task->idx20);
+        req.flags = 1;
+        slot = &lbl_802D4AE0[task->chan];
+        mcardLoad(&req, *slot);
+        task->step++;
+        return;
     case 1:
         if (((SceneNode*)currentDrawingItem)->state != 0) {
-            if (node->flag1D) {
-                node->result1C = 9;
+            if (task->flag1D) {
+                task->result1C = 9;
             } else {
                 switch (mcardState.status) {
-                case 0x11:
-                    bits = 0;
-                    if ((node->mode1B & 7u) == 7) {
-                        bits = 0xF;
-                    } else if (node->mode1B & 2) {
-                        if (node->idx20 == 3) {
-                            bits |= 3;
-                        } else {
-                            bits = 1 << (node->idx20 + 1);
-                        }
-                    }
-                    found = 0;
-                    for (k = 0; k < 4; k++) {
-                        mask = 1 << k;
-                        if (bits & mask) {
-                            if (k == 0) {
-                                value = *(u16*)(lbl_802D4B00 + 0x46);
-                                if (value != 0x5B4) {
-                                    found = mask;
-                                }
-                            } else {
-                                value = *(u16*)(lbl_802D4B00 + (k - 1) * 0x450C + 0x5FA);
-                                if (value != 0x450C) {
-                                    found |= mask;
-                                }
-                            }
-                        }
-                    }
-                    if (found == 0) {
-                        node->result1C = 1;
+                case 17:
+                    if (saveSizeErrors(&lbl_802D4B00, task->mode1B, task->idx20) == 0) {
+                        task->result1C = 1;
                     } else {
-                        node->result1C = 4;
+                        task->result1C = 4;
                     }
                     break;
                 case 0:
-                    node->result1C = 9;
+                    task->result1C = 9;
                     break;
-                case 0x10:
-                    node->result1C = 8;
+                case 16:
+                    task->result1C = 8;
                     break;
-                case 0xB:
-                    node->result1C = 4;
+                case 11:
+                    task->result1C = 4;
                     break;
                 case 3:
-                    node->result1C = 5;
+                    task->result1C = 5;
                     break;
                 default:
-                    node->result1C = 2;
+                    task->result1C = 2;
                     break;
                 }
             }
-            node->step = 2;
+            task->step = 2;
         }
-        break;
+        return;
     case 2:
-        ((SceneNode*)currentDrawingItem)->parent->state = node->result1C;
+        parent = ((SceneNode*)currentDrawingItem)->parent;
+        parent->state = task->result1C;
         text_freeAllBlocks();
         removeCurrentDrawingItem();
         break;

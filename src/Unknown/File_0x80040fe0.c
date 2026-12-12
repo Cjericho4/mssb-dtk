@@ -2,75 +2,18 @@
 // word that only fn_8004157C/fn_800415A0 use (docs/splits.md, round 4).
 #include "Unknown/File_0x80021410.h"
 #include "Unknown/File_0x80047ce0.h"
+#include "Unknown/File_0x8004a328.h"
 #include "Unknown/mb_subfunc.h"
 #include "game/UnknownHomes_Game.h"
-#include "game/challenge/challenge_state.h"
+#include "Unknown/save.h"
 #include "static/UnknownHomes_Static.h"
 #include "string.h"
 
 #define ROSTER_SLOT_EMPTY 0x36
 
-#define SAVE_CHALLENGE_SLOTS 3
-
-// Block header written in front of each checksummed block of the save image.
-typedef struct SaveBlockHeader {
-    /* 0x0 */ u16 crc;
-    /* 0x2 */ u16 size;
-} SaveBlockHeader;
-
-// Options and unlock block of the save image.
-typedef struct SaveOptions {
-    /* 0x000 */ u8 _000[0x36];
-    /* 0x036 */ u8 _036[0x10];
-    /* 0x046 */ u8 challengeSlotUsed[SAVE_CHALLENGE_SLOTS];
-    /* 0x049 */ u8 _049[3];
-    /* 0x04C */ u8 soundMode;
-    /* 0x04D */ u8 enableMusic;
-    /* 0x04E */ u8 rumble;
-    /* 0x04F */ u8 superstarUnlocked[0xF7];
-    /* 0x146 */ u8 _146[2];
-    /* 0x148 */ u8 _148[0x454];
-    /* 0x59C */ u8 settings12;
-    /* 0x59D */ u8 settings14[6];
-    /* 0x5A3 */ u8 characterUnlocked[6];
-    /* 0x5A9 */ u8 _5A9[3];
-    /* 0x5AC */ u32 settings00;
-} SaveOptions; // size: 0x5B0
-
-typedef struct SaveChallengeSlot {
-    /* 0x0 */ SaveBlockHeader header;
-    /* 0x4 */ ChallengeState state;
-} SaveChallengeSlot; // size: 0x450C
-
-// Memory card save image (the 0x10000-byte card I/O buffer).
-typedef struct SaveImage {
-    /* 0x000 */ u8 _000[0x44];
-    /* 0x044 */ SaveBlockHeader header;
-    /* 0x048 */ SaveOptions options;
-    /* 0x5F8 */ SaveChallengeSlot challenge[SAVE_CHALLENGE_SLOTS];
-} SaveImage;
-
-// In-memory copy of the save's Challenge slots and option tables.
-typedef struct SaveMirror {
-    /* 0x0000 */ ChallengeState challenge[SAVE_CHALLENGE_SLOTS];
-    /* 0xCF18 */ u8 _CF18[0x36];
-    /* 0xCF4E */ u8 _CF4E[0x10];
-    /* 0xCF5E */ u8 challengeSlotUsed[SAVE_CHALLENGE_SLOTS];
-    /* 0xCF61 */ u8 _CF61[3];
-} SaveMirror; // size: 0xCF64
-
-typedef struct CardCheck {
-    /* 0x00 */ u8 _00[0x54];
-    /* 0x54 */ u32 badBlocks; // bit 0: options block, bit n: Challenge slot n - 1
-    /* 0x58 */ u8 _58[4];
-} CardCheck; // size: 0x5C
-
-extern SaveImage lbl_802D4B00;
-extern SaveMirror lbl_80354768;
 extern u8 lbl_803616CC[0x454];
 extern u8 superstarUnlocked[0x130];
 extern u8 lbl_80366158[0x30];
-extern CardCheck cardCheck;
 extern u32 lbl_803CBC48;
 extern u32 lbl_803CBC4C;
 extern u32 lbl_803CBC50;
