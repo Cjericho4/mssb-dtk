@@ -1,11 +1,13 @@
-# menus/menus/dictionary  (.text 98.70%, 17/18 functions matched)
+# menus/menus/dictionary  (.text 99.32%, 17/18 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_2_54BB0 | pending | 95.65 | Table reads: target does `addi rX, r30, 0x664` + `lhax`, ours folds 0x664/0x494 into `lha`; this shifts registers in cases 9 and 12. Prologue colouring differs (ours saves r28-r31, target r29-r31). Zero Vec uses f0, target f1. |
+| fn_2_54BB0 | pending | 97.74 | Table reads: target does `addi rX, r30, 0x664` + `lhax`, ours folds 0x664/0x494 into `lha`; this shifts registers in cases 9 and 12. |
 
 ## fn_2_54BB0
+The pointer stores now follow retail order. The call to `fn_2_6AB3C` uses the angle argument from `menus/rep_0B08.h`. This also puts the zero in f1.
 dead ends:
+- Typed page counts and category offsets in one anchored struct reached 97.18%. Recover the tables at 0x1FD84 (232 s16) and 0x1FF54 (12 s16) as local data. Check the shared .data boundary with text_53408 first.
 - `&inningSetting.rel` instead of `(u8 *)&inningSetting + 0x28`: no codegen change. MWCC 2.6 does not fold a nonzero member offset into an `@l` addend.
 - Port read through `lbl_2_bss_1A824C` (forwarded store), and a `(s32)` pad-byte compare: no change.
 - TU-level `const f32` definition for `lbl_2_rodata_AA8`: `.text` went down slightly, so the plain `0.0f` literal was kept.

@@ -4,6 +4,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
 #include "menus/yd_step.h"
+#include "menus/rep_0B08.h"
 #include "menus/text_94854.h"
 #include "game/challenge/challenge_state.h"
 #include "Dolphin/vec.h"
@@ -43,9 +44,7 @@ extern void menuCamera_setEyeFollowsSlot(u8 follows);
 extern void menuCamera_snapToPreset(void);
 extern void fn_2_549B4(void);
 extern void fn_8006295C(void);
-extern void fn_2_6ACF4(void);
 extern void fn_2_71F60(void);
-extern void fn_2_6AB3C(int arg0, Vec *arg1);
 extern void fn_2_72054(s32 arg0, s32 arg1);
 extern void fn_80053FE8(void);
 extern void fn_2_5389C(void);
@@ -53,7 +52,6 @@ extern void fn_2_46D94(s16 *arg0, s16 *arg1, s16 arg2, int arg3, int arg4);
 extern void fn_2_535B0(void);
 extern void fn_80062948(void);
 extern void changeScene(u8 scene, u16 arg1);
-extern void fn_2_68E68(void);
 extern void fn_2_47FF8(void);
 extern void fn_2_47CFC(void);
 extern void fn_2_4E7EC(void);
@@ -844,8 +842,8 @@ void fn_2_54BB0(void) {
     E(u16, INPUT_BUTTON) buttons;
     Vec v;
 
-    lbl_2_bss_1A8248 = &g_Challenge;
     lbl_2_bss_1A824C = lbl_2_bss_1A8250;
+    lbl_2_bss_1A8248 = &g_Challenge;
     lbl_2_bss_1A8244 = superstarUnlocked;
     lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
     lbl_2_bss_1A8234 = lbl_2_bss_1A8250;
@@ -885,7 +883,7 @@ void fn_2_54BB0(void) {
         fn_2_6ACF4();
         insertSceneTask(fn_2_71F60, 2);
         v.x = v.y = v.z = 0.0f;
-        fn_2_6AB3C(0, &v);
+        fn_2_6AB3C(0, &v, 0.0f);
         fn_2_72054(0, 0);
         WA(0x162992) = 0;
         menuNumber[0] = 0x5C;
