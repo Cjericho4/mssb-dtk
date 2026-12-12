@@ -93,7 +93,7 @@ typedef struct Rep0F60Huge {
     Rep0F60Obj *objects[13];
     u8 _2C84[0x2C88 - 0x2C84];
     u8 *unk2C88;
-    u8 *unk2C8C;
+    u8 *archivePool;
     u32 unk2C90;
     u8 _2C94[0x2D6A - 0x2C94];
     s8 unk2D6A[0x2D94 - 0x2D6A];
@@ -482,9 +482,9 @@ void fn_2_8DC00(void) {
         }
     }
     stride = (max + 0x1F) & ~0x1F;
-    lbl_2_bss_340140->unk2C8C = _OSAllocFromHeap(32, stride * lbl_2_bss_1A824C->modelCount);
+    lbl_2_bss_340140->archivePool = _OSAllocFromHeap(32, stride * lbl_2_bss_1A824C->modelCount);
     for (i = 0; i < lbl_2_bss_1A824C->modelCount; i++) {
-        *(u8 **)((u8 *)lbl_2_bss_340140 + 0xC0C + i * 0x27C) = lbl_2_bss_340140->unk2C8C + i * stride;
+        lbl_2_bss_340140->records[i].archive = (u32 *)(lbl_2_bss_340140->archivePool + i * stride);
     }
 }
 
@@ -505,13 +505,14 @@ void fn_2_8DB14(void) {
     lbl_2_bss_340140->unk2C90 = stride;
     lbl_2_bss_340140->unk2C88 = _OSAllocFromHeap(32, stride * lbl_2_bss_1A824C->modelCount);
     for (i = 0; i < lbl_2_bss_1A824C->modelCount; i++) {
-        *(u32 *)((u8 *)lbl_2_bss_340140 + 0xC14 + i * 0x27C) = 0;
+        lbl_2_bss_340140->records[i].bank = NULL;
     }
 }
 
 // .text:0x0008D9DC size:0x138 mapped:0x806CCA70
 void fn_2_8D9DC(s32 mode) {
     s32 i;
+    s16 modelSlot;
 
     for (i = 0; i < lbl_2_bss_1A824C->modelCount; i++) {
         lbl_2_bss_340140->objects[i] = &hugeAnimStruct.records[i];
@@ -528,7 +529,8 @@ void fn_2_8D9DC(s32 mode) {
             lbl_2_bss_340140->objects[i]->character = lbl_800E869C[lbl_2_bss_1A824C->selectedRow];
             break;
         }
-        fn_2_8D270(i);
+        modelSlot = i;
+        fn_2_8D270(modelSlot);
     }
 }
 

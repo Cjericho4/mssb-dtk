@@ -1,27 +1,27 @@
-# menus/menus/rep_0F60  (.text 99.80%, 21/25 functions matched)
+# menus/menus/rep_0F60  (.text 99.92%, 21/25 functions matched)
 
 | function | status | pct | what is left |
 | --- | --- | ---: | --- |
-| fn_2_8EA80 | pending | 98.83 | Object store and index truncation order |
-| fn_2_8E8A4 | pending | 96.76 | Constant lifetime and frame size |
-| fn_2_8E6A4 | pending | 98.36 | Object store and index truncation order |
+| fn_2_8EA80 | pending | 99.94 | Register for the record address |
+| fn_2_8E8A4 | pending | 97.43 | Constant lifetime and frame size |
+| fn_2_8E6A4 | pending | 99.92 | Register for the record address |
 | fn_2_8DCD8 | pending | 99.95 | Register choice in the model count comparison |
 
 ## fn_2_8EA80
 
-See fn_2_8E6A4. The target uses r3 for the object array before it truncates the next argument in r3. MWCC keeps the array in r4.
+See fn_2_8E6A4. The same two instructions differ in this caller. A separate record pointer in fn_2_8D9DC does not change the score.
 
 ## fn_2_8E8A4
 
-The target keeps 0x1C in r25 through the assignment loop. MWCC loads the value in r0 in the loop and reserves 0x20 stack bytes instead of 0x30.
+Retail keeps CHAR_ID_TOADSWORTH in r25 through the loop. MWCC loads it into r5 inside the loop and reserves 0x20 stack bytes instead of 0x30. A named constant before the loop does not change this.
 
 ## fn_2_8E6A4
 
-The caller stores the object in the slot before it narrows the index to u8. MWCC schedules the conversion ahead of the store. Keep the three selector modes in fn_2_8D9DC and the unconditional per-slot call to fn_2_8D270.
+Retail computes the address of the record at +0xC04 in r0. MWCC uses r4. Keep the model slot as s16 after the selector switch. Assigning the slot before the switch lowers fn_2_8D9DC to 95.45%.
 
 ## fn_2_8DCD8
 
-The only mismatch is the model count at +0x197746. Retail loads the signed halfword into r3 and compares it to r9. MWCC uses r0. Keep the counter as s32. An int counter drops the score to 94.61%, and caching the count across the loop drops it to 21.59%.
+The only mismatch is the signed model count at +0x197746 in the inlined fn_2_8DB14 loop. Retail uses r3. MWCC uses r0. Keep the counter in fn_2_8DCD8 as s32. An int counter drops the score to 94.61%. Caching the count across that loop drops it to 21.59%.
 
 ## Challenge map model loading
 
