@@ -1,12 +1,12 @@
-# game/game/camera/camera_script  (.text 99.15%, 45/56 functions matched)
+# game/game/camera/camera_script  (.text 99.25%, 45/56 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_3_105C28 | pending | 98.91 | Frame and fraction registers are reversed |
 | camQuatToMtx | pending | 81.46 | No lead logged |
-| fn_3_1054D0 | pending | 99.79 | No lead logged |
-| fn_3_104B3C | pending | 97.91 | No lead logged |
+| fn_3_1054D0 | pending | 99.79 | Registers for the stride, next key and fraction |
+| fn_3_104B3C | pending | 99.73 | One extra move for the child evaluation pointer |
 | fn_3_104B20 | pending | 98.29 | Scalar copy and argument order; no variant beat the current form |
 | fn_3_101CC4 | pending | 99.46 | No lead logged |
 | fn_3_1000D8 | pending | 99.41 | No lead logged |
@@ -14,6 +14,11 @@ readability pass pending: not recorded per function; check each 100% function be
 | fn_3_FCF24 | pending | 87.89 | No lead logged |
 | fn_3_FCEB0 | pending | 91.07 | Context parameter and cached count variants were worse |
 | fn_3_FCE38 | pending | 94.48 | No further lead logged |
+
+## fn_3_104B3C
+The retail code starts interpolation scratch at stack offset 0x24C. It writes vectors at +4 and advances by 12 bytes. At .data+0x20FD0 the counts are 7, 7 and 6. The output reaches +0x58 for the first two channel types and +0x4C for the third. The child evaluation starts at stack offset 0x28C. It can reuse the tail beyond +0x40 because the last key field read ends at +0x34.
+
+Keep the scratch union. Separate locals reproduce the address calculations but let the interpolation loop write past a 64-byte buffer. The target passes the child address directly to the initializer and the recursive call. Our code saves the address in r24.
 
 ## fn_3_104B20
 dead ends:
