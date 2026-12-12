@@ -1,4 +1,4 @@
-# main/Unknown/model  (.text 95.93%, 76/108 functions matched)
+# main/Unknown/model  (.text 95.94%, 78/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
 functions are not recorded per function.
@@ -7,14 +7,12 @@ functions are not recorded per function.
 |---|---|---|---|
 | fn_80011000 | pending | 96.66 | base address and loop counter swap r30/r31; third loop's offset induction form |
 | fn_800111FC | pending | 98.15 | 4 bytes short: target computes the chosen record in r5, stores it, then `mr r31` |
-| fn_80011A60 | exhausted | 99.00 | register swap r9/r10 between the slot pointer and the second part pointer |
 | fn_80011CA8 | exhausted | 66.51 | 472 bytes short; copy-in recomputes the record base; write-back through 28 stacked addresses |
 | LoadModel | pending | 98.57 | obj/texPalette swap; layout/geo setup could be shared with attachHandModel |
 | fn_80012B90 | pending | 93.39 | register and store order |
 | animateModelArmsGlovesBats | pending | 92.08 | parts lookup; record recompute |
 | fn_80014204 | exhausted | 95.99 | buffer-loop registers |
 | fn_800145F8 | pending | 99.70 | buffer-loop remainder registers |
-| fn_80014990 | exhausted | 96.76 | extra `bne body; b exit` after the object test |
 | fn_8001500C | exhausted | 96.83 | r30/r31 registers |
 | practice_loadAllGraphics | exhausted | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
 | fn_80016344 | exhausted | 97.49 | register numbering only |
@@ -56,12 +54,6 @@ dead ends:
 - Static inline for the record select, the store, or the copy block: 98.15 (same).
 next: source that leaves the record in a scratch register for the store and the slot compare and copies it to r31 afterwards.
 
-## fn_80011A60
-worked: slot as &HA_SLOTS.objects[idx], s8 buffers: 98.98.
-next: -1 flag store (Open questions).
-
-2026-12-10: per-slot inline (92.2/95.6), a second part local, slot first, s8** part read, u8 parts, folded part load:
-no gain. Exhausted.
 ## fn_80011CA8
 dead ends:
 - First draft with a loop over snap pointers: 49.61%. Replaced by unrolled copies.
@@ -95,11 +87,6 @@ dead ends: running cursor: 46.97; per-iteration rec = HA(i*0xD4): 52.29.
 worked: per-slot pointers and final loop as HA(i*0xD4) + offset: 99.70.
 next: buffer-loop remainder registers.
 
-## fn_80014990
-dead ends: else-return forms: 96.76 / 93.53; while/break: 8.4.
-worked: body under if (index >= 0 && index < 13): 96.76.
-
-2026-12-10: nine branch shapes all 96.76; an object-getter inline 90.59. The extra jump costs 4 bytes. Exhausted.
 ## fn_8001500C
 dead ends: (u32) compare: 96.31.
 worked: effect step with goto done: 94.67; HA(index*MODEL_RECORD_SIZE) form: 96.83.

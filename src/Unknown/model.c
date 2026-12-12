@@ -129,7 +129,10 @@ typedef struct ModelLoadTask {
 typedef struct ModelLoadObject {
     /* 0x000 */ u8 _000[8];
     /* 0x008 */ void* modelData;
-    /* 0x00C */ u8 _00C[0x252 - 0xC];
+    /* 0x00C */ u8 _00C[0x2C - 0xC];
+    /* 0x02C */ struct ModelSlotBlock* effect;
+    /* 0x030 */ struct ModelOwner* owner;
+    /* 0x034 */ u8 _034[0x252 - 0x34];
     /* 0x252 */ E(s8, CHAR_ID) charId;
     /* 0x253 */ u8 _253;
     /* 0x254 */ s8 objIndex;
@@ -266,9 +269,14 @@ u8 lbl_803CB7C4[4] = { 0, 1, 2, 3 };
 typedef struct ModelSlotBlock {
     /* 0x00 */ void** loaded; // relocated part table: four offsets at [0..3]
     /* 0x04 */ void* _04;
-    /* 0x08 */ u8 _08[0x60 - 0x08];
+    /* 0x08 */ u8 _08[0x30 - 0x08];
+    /* 0x30 */ void* file;
+    /* 0x34 */ u8 _34[0x5C - 0x34];
+    /* 0x5C */ s8 _5C;
+    /* 0x5D */ u8 _5D[3];
     /* 0x60 */ u8 slot;
-    /* 0x61 */ u8 _61[0x64 - 0x61];
+    /* 0x61 */ s8 objIndex;
+    /* 0x62 */ u8 _62[2];
 } ModelSlotBlock;
 
 typedef struct ModelOwner {
@@ -278,6 +286,9 @@ typedef struct ModelOwner {
     /* 0xCD */ u8 flag;
     /* 0xCE */ u8 _CE[0xCF - 0xCE];
     /* 0xCF */ E(s8, CHAR_ID) charId;
+    /* 0xD0 */ s8 _D0;
+    /* 0xD1 */ s8 _D1;
+    /* 0xD2 */ u8 _D2[2];
 } ModelOwner;
 
 typedef struct ModelLinkNode {
@@ -1753,7 +1764,7 @@ BOOL fn_80012B90(void* objPtr);
 BOOL animateModelArmsGlovesBats(void* actorPtr);
 void fn_80014204(s32 count);
 void fn_800145F8(int mode);
-void fn_80014990(int index, void* file, u32 value);
+void fn_80014990(int index, void* file, void* data);
 int fn_80014A18(int team);
 BOOL loadSomethingFromDiskAtBeginningOfAB1(int index);
 BOOL loadSomethingFromDiskAtBeginningOfAB2(int index);
@@ -2152,36 +2163,39 @@ void fn_8001196C(void) {
 }
 
 void fn_80011A60(void) {
-    s32 n;
-    s32 idx;
-    s32 i;
-    u8** slot;
-    s8* part;
+    ModelSlotBlock* effect;
+    ModelOwner* owner;
+    int i;
+    int j;
+    int idx;
 
-    for (n = 0; n < 4; n++) {
-        idx = n + 9;
-        slot = (u8**)&HA_SLOTS.objects[idx];
-        if (*slot != NULL && *(u8**)(*slot + 0x2C) != NULL && (s8)(*slot)[0x254] == idx) {
-            part = *(s8**)(*slot + 0x2C);
-            part[0x61] = -1;
-            part[0x5C] = -2;
-            *(u8**)(*slot + 0x2C) = NULL;
+    for (i = 0; i < 4; i++) {
+        idx = i + 9;
+        if (hugeAnimStruct.objectPtrs[idx] != NULL) {
+            effect = hugeAnimStruct.objectPtrs[idx]->effect;
+            if (effect != NULL && hugeAnimStruct.objectPtrs[idx]->objIndex == idx) {
+                effect->objIndex = -1;
+                effect->_5C = -2;
+                hugeAnimStruct.objectPtrs[idx]->effect = NULL;
+            }
         }
-        if (*slot != NULL && *(u8**)(*slot + 0x30) != NULL && (s8)(*slot)[0x254] == idx) {
-            part = *(s8**)(*slot + 0x30);
-            part[0xD1] = part[0xD0];
-            part[0xD0] = -1;
-            part[0x5C] = -2;
-            part[0xC0] = -2;
-            *(u8**)(*slot + 0x30) = NULL;
+        if (hugeAnimStruct.objectPtrs[idx] != NULL) {
+            owner = hugeAnimStruct.objectPtrs[idx]->owner;
+            if (owner != NULL && hugeAnimStruct.objectPtrs[idx]->objIndex == idx) {
+                owner->_D1 = owner->_D0;
+                owner->_D0 = -1;
+                owner->blocks[0]._5C = -2;
+                owner->blocks[1]._5C = -2;
+                hugeAnimStruct.objectPtrs[idx]->owner = NULL;
+            }
         }
-        if (*slot != NULL) {
-            (*slot)[0x25C] = 0;
-            *slot = NULL;
+        if (hugeAnimStruct.objectPtrs[idx] != NULL) {
+            hugeAnimStruct.objectPtrs[idx]->_25C = 0;
+            hugeAnimStruct.objectPtrs[idx] = NULL;
         }
-        for (i = 0; i < 13; i++) {
-            if (HA_SLOTS.flags[i] == idx) {
-                HA_SLOTS.flags[i] = -1;
+        for (j = 0; j < HUGE_ANIM_OBJECT_COUNT; j++) {
+            if (hugeAnimStruct.slotOwner[j] == idx) {
+                hugeAnimStruct.slotOwner[j] = -1;
             }
         }
     }
@@ -2805,24 +2819,20 @@ void fn_800145F8(int mode) {
     }
 }
 
-void fn_80014990(int index, void* file, u32 value) {
-    u8* obj;
-    u8* effect;
+void fn_80014990(int index, void* file, void* data) {
+    ModelLoadObject* obj;
+    ModelSlotBlock* effect;
 
-    if (index >= 0 && index < 13) {
-        obj = (u8*)hugeAnimStruct.objects[index];
-        if (obj != NULL) {
-            effect = lbl_80118220 + index * 0x64;
-            *(u8**)(obj + 0x2C) = effect;
-            effect[0x60] = obj[0x252];
-            effect[0x61] = obj[0x254];
-            *(u32*)(effect + 4) = value;
-            *(void**)(effect + 0x30) = file;
-            actRelated(file, effect + 4);
-        } else {
-            return;
-        }
+    if (index < 0 || index >= HUGE_ANIM_OBJECT_COUNT || (obj = hugeAnimStruct.objectPtrs[index]) == NULL) {
+        return;
     }
+    effect = &((ModelSlotBlock*)lbl_80118220)[index];
+    obj->effect = effect;
+    effect->slot = obj->charId;
+    effect->objIndex = obj->objIndex;
+    effect->_04 = data;
+    effect->file = file;
+    actRelated(file, &effect->_04);
 }
 
 int fn_80014A18(int team) {
