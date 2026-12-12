@@ -253,7 +253,7 @@ void fn_800415A8(void) {
     s16 col;
     s16 charID;
     u8 count;
-    u8 hasEmpty;
+    u8 hasEmpty = FALSE;
     u8 start;
 
     start = 0;
@@ -299,13 +299,13 @@ void fn_800415A8(void) {
                             if (charID == cursorPositions.roster.rosterCharID[1][j]) {
                                 col++;
                                 if (col > 5) {
+                                    col = 1;
                                     break;
                                 }
                                 charID = fn_80067AC8(i, col);
                             }
                         }
-                        if (col > 5) {
-                            col = 1;
+                        if (j < PLAYERS_PER_TEAM) {
                             continue;
                         }
                         if (charID != -1) {
@@ -332,7 +332,7 @@ void fn_800415A8(void) {
                         break;
                     }
                 }
-                if (j < PLAYERS_PER_TEAM) {
+                if (j != PLAYERS_PER_TEAM) {
                     continue;
                 }
                 if (!rosterHasEmptySlot()) {
@@ -378,7 +378,7 @@ void fn_800415A8(void) {
                         break;
                     }
                 }
-                if (j < PLAYERS_PER_TEAM) {
+                if (j != PLAYERS_PER_TEAM) {
                     continue;
                 }
                 if (!rosterHasEmptySlot()) {

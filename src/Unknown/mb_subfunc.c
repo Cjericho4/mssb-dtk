@@ -709,7 +709,8 @@ s16 fn_80067AC8(s16 charID, s8 col) {
                 if (col == -1) {
                     return charID;
                 }
-                return variantPairs[row][col];
+                // The Challenge opponent scan can request column 5, the start of the next row.
+                return *(s16*)((u8*)&variantPairs + row * sizeof(variantPairs[0]) + col * sizeof(s16));
             }
             if (variantPairs[row][i] == -1) {
                 break;
