@@ -1,4 +1,5 @@
 #include "menus/rep_1028.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_rep_1028
 #include "header_rep_data.h"
 #include "Dolphin/GX/GXTypes.h"
 #include "C3/light/light.h"
