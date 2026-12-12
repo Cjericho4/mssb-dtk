@@ -1,4 +1,4 @@
-# menus/menus/text_42BE8  (.text 97.90%, 6/17 functions matched)
+# menus/menus/text_42BE8  (.text 98.16%, 7/18 functions matched)
 readability pass pending: fn_2_44414, fn_2_44368, fn_2_44238, fn_2_44184
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
@@ -44,3 +44,9 @@ dead ends:
 
 ## Open questions
 - None beyond the register-numbering residue above.
+
+## Unit boundary
+
+- fn_2_42708 starts this unit at .text+0x42708. Its star mission switch references .data+0x13378. The script runner in the preceding unit references the 110-entry table at .data+0x12CEC.
+- The descriptor block starts at .data+0x12EA8 after four bytes of padding. Both objects have 100% data.
+- At .data+0x13310 the Vec ends at 0x1331C. The word at 0x1331C is 2. Both original and rebuilt objects have R_PPC_ADDR32 at 0x13320 to fn_2_481B8. The pointer at 0x13374 refers to the particle record at 0x13324.

@@ -15,6 +15,5 @@ void fn_2_42388(void);
 void fn_2_42474(void);
 void fn_2_42490(void);
 void fn_2_42638(void);
-void fn_2_42708(void);
 
 #endif // !__MENUS_TEXT_4078C_H_

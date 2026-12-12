@@ -1,4 +1,8 @@
 #include "menus/text_42BE8.h"
+#include "menus/rep_08E8.h"
+#include "game/match_setup/match_loading.h"
+#include "Unknown/graphic.h"
+#include "Unknown/File_0x8004c094.h"
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
 #include "challenge/challenge_progress.h"
@@ -8,6 +12,115 @@ extern u8 *lbl_2_bss_1A824C;
 extern u8 *lbl_2_bss_1A823C;
 extern u8 g_d_GameSettings[];
 extern u8 challengeCaptainCharIDs[];
+
+extern u8 CharacterHandFiles[];
+extern u8 HandPoseEventSetFiles[];
+
+Vec lbl_2_data_12EA8 = {0.8f, 0.8f, 0.8f};
+Vec lbl_2_data_12EB4 = {0.8f, 0.8f, 0.8f};
+
+struct {
+    MatchFileDescriptor files[54];
+    void *handFiles;
+    void *handPoseEventSets;
+} lbl_2_data_12EC0 = {
+    {
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x400431B4, 0x0EB1D800, 0x0002B22C},
+        {0x0000040B, 0x400396A0, 0x0EB49000, 0x00026ED4},
+        {0x0000040B, 0x4003ED8C, 0x0EB70000, 0x00028C4C},
+        {0x0000040B, 0x40036944, 0x0EB99000, 0x00022DF4},
+        {0x0000040B, 0x40039B44, 0x0EBBC000, 0x00026618},
+        {0x0000040B, 0x400320E4, 0x0EBE2800, 0x00021E2C},
+        {0x0000040B, 0x40030878, 0x0EC04800, 0x0001DD80},
+        {0x0000040B, 0x4002D3C4, 0x0EC22800, 0x0001B3EC},
+        {0x0000040B, 0x40035258, 0x0EC3E000, 0x000238DC},
+        {0x0000040B, 0x40041ED0, 0x0EC62000, 0x00029B84},
+        {0x0000040B, 0x400414AC, 0x0EC8C000, 0x0002D160},
+        {0x0000040B, 0x4002E988, 0x0ECB9800, 0x0001E0BC},
+        {0x0000040B, 0x4002FED0, 0x0ECD8000, 0x0001C398},
+        {0x0000040B, 0x4001FF28, 0x0ECF4800, 0x00015000},
+        {0x0000040B, 0x40032CF4, 0x0ED09800, 0x0001F4E4},
+        {0x0000040B, 0x40021EF4, 0x0ED29000, 0x00015114},
+        {0x0000040B, 0x40038998, 0x0ED3E800, 0x00023948},
+        {0x0000040B, 0x4001CE38, 0x0ED62800, 0x00011B30},
+        {0x0000040B, 0x40032FDC, 0x0ED74800, 0x00021154},
+        {0x0000040B, 0x4002ED24, 0x0ED96000, 0x0001E94C},
+        {0x0000040B, 0x40031490, 0x0EDB5000, 0x0001F824},
+        {0x0000040B, 0x40030370, 0x0EDD5000, 0x0001EB70},
+        {0x0000040B, 0x40030370, 0x0EDF4000, 0x0001EB70},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x40032428, 0x0EE58000, 0x0001F020},
+        {0x0000040B, 0x40036CD8, 0x0EE77800, 0x00023828},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4},
+        {0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4},
+        {0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4},
+        {0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+    },
+    CharacterHandFiles,
+    HandPoseEventSetFiles
+};
+
+DrawCallbackNode lbl_2_data_13228[2] = {{2, fn_2_487A0}, {2, fn_2_487A0}};
+u16 lbl_2_data_13238[2] = {22, 11};
+
+MatchFileDescriptor lbl_2_data_1323C =
+    {0x0000040B, 0x400B2CB8, 0x18E3F000, 0x00053454};
+
+MatchFileDescriptor menuBarsFileDescriptor =
+    {0x0000040B, 0x40076AE0, 0x18ED7000, 0x00036BC8};
+
+MatchFileDescriptor stadiumPreviewsFileDescriptor =
+    {0x0000040B, 0x4011EC24, 0x18F0E000, 0x000D8818};
+
+MatchFileDescriptor ChallengeTexFiles[7] = {
+    {0x0000040B, 0x40069DFC, 0x18E92800, 0x000408D0},
+    {0x0000040B, 0x4009947C, 0x18FE7000, 0x0002F758},
+    {0x0000040B, 0x4006DC60, 0x19016800, 0x00024F50},
+    {0x0000040B, 0x400A2AB4, 0x1903B800, 0x000371F8},
+    {0x0000040B, 0x400A97F4, 0x19073000, 0x00048EEC},
+    {0x0000040B, 0x4007B2D0, 0x190BC000, 0x0002B520},
+    {0x0000040B, 0x400AF4E8, 0x190E7800, 0x0004D804},
+};
+
+MatchFileDescriptor menuFontFileDescriptor =
+    {0x0000040B, 0x4023491C, 0x19135800, 0x00082928};
+
+
+Vec lbl_2_data_132EC = {0.0f, 0.0f, 0.0f};
+Vec lbl_2_data_132F8 = {0.0f, 0.0f, 0.0f};
+Vec lbl_2_data_13304 = {0.0f, 0.0f, 0.0f};
+Vec lbl_2_data_13310 = {0.0f, 0.0f, 0.0f};
+DrawCallbackNode lbl_2_data_1331C = {2, fn_2_481B8};
+ParticleBurstParams lbl_2_data_13324 = {
+    NULL, 4, 20, 80000, 30000,
+    {78000, 60, 10, 109000, 101000, 0, 60, 0xC35000, 0, 0, 0},
+    0xFFFFFF00, {0, 75000, 0}
+};
+ParticleBurstParams *lbl_2_data_13374 = &lbl_2_data_13324;
 
 // Number of saved lineup slots whose charID equals the argument.
 static inline s32 savedLineupCountOf(s32 charID) {
@@ -620,6 +733,143 @@ void fn_2_42BE8(void) {
                     }
                     if (type != STAR_MISSION_TYPE_NONE && pair->starMissionStatus < 0) {
                         pair->shownOnPauseMenu = TRUE;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// .text:0x00042708 size:0x4E0 mapped:0x8068179C
+void fn_2_42708(void) {
+    E(int, CHAR_ID) charID;
+    s32 mission;
+    BOOL recruited;
+    s16 mode;
+    E(s16, STAR_MISSION_TYPE) type;
+    s16 minStars;
+    s16 minScoutRow;
+    s16 difficulty;
+    ChallengeTrackingStruct *character;
+
+    for (charID = 0; charID < (s32)ARRAY_COUNT(characterStaticIndexes); charID++) {
+        if (characterStaticIndexes[charID].hasOwnStarMissions == TRUE) {
+            character = &lbl_2_bss_1A8248->characters[charID];
+            if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
+                for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
+                    type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
+                    mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
+                    minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
+                    minScoutRow = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
+                    difficulty = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission]._8;
+                    if (mode != -1 && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE) {
+                        switch (mode) {
+                        case 1:
+                            if (fn_8006CDC0(charID) >= minStars &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 3:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 1) && lbl_2_bss_1A8248->difficulty >= minStars) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 4:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 2) && lbl_2_bss_1A8248->difficulty >= minStars) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 5:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 4) && lbl_2_bss_1A8248->difficulty >= minStars) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 6:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 8) && lbl_2_bss_1A8248->difficulty >= minStars) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 7:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 0x10) && lbl_2_bss_1A8248->difficulty >= minStars) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 8:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 1) && lbl_2_bss_1A8248->captain == minStars &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 9:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 2) && lbl_2_bss_1A8248->captain == minStars &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 10:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 4) && lbl_2_bss_1A8248->captain == minStars &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 11:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 8) && lbl_2_bss_1A8248->captain == minStars &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 12:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 0x10) && lbl_2_bss_1A8248->captain == minStars &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 13:
+                            recruited = challenge_isCharRecruited(charID);
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 1) && recruited == TRUE &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 14:
+                            recruited = challenge_isCharRecruited(charID);
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 2) && recruited == TRUE &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 15:
+                            recruited = challenge_isCharRecruited(charID);
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 4) && recruited == TRUE &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 16:
+                            recruited = challenge_isCharRecruited(charID);
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 8) && recruited == TRUE &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 17:
+                            recruited = challenge_isCharRecruited(charID);
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 0x10) && recruited == TRUE &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 20:
+                            if (lbl_2_bss_1A8248->captain == minStars && lbl_2_bss_1A8248->_43BC >= minScoutRow &&
+                                lbl_2_bss_1A8248->difficulty >= difficulty) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        }
+                    }
+                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
+                        character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                 }
             }

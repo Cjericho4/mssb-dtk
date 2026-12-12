@@ -151,12 +151,12 @@ menus/text_3E38C.c:
 	.data       start:0x0001246C end:0x000124A8
 
 menus/text_4078C.c:
-	.text       start:0x0004078C end:0x00042BE8
-	.data       start:0x00012CEC end:0x000133CC
+	.text       start:0x0004078C end:0x00042708
+	.data       start:0x00012CEC end:0x00012EA8
 
 menus/text_42BE8.c:
-	.text       start:0x00042BE8 end:0x00044F14
-	.data       start:0x000133CC end:0x00013460
+	.text       start:0x00042708 end:0x00044F14
+	.data       start:0x00012EA8 end:0x00013460
 
 menus/text_44F14.c:
 	.text       start:0x00044F14 end:0x00046C88
