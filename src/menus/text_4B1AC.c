@@ -1,4 +1,5 @@
 #include "menus/text_4B1AC.h"
+#include "menus/rep_0B08.h"
 
 #include "game/challenge/challenge_state.h"
 #include "challenge/challenge_progress.h"
@@ -16,26 +17,29 @@ extern u8 lbl_2_data_2E64[];
 extern u8 lbl_2_data_3CC0[];
 extern u8 challengeCaptainCharIDs[];
 int rand(void);
-// Defined in rep_0B08.c as returning s32 (a sign-extended s8 slot field). Declared s8 here
-// because that is what this caller matches with; the original TU likely saw an s8 declaration.
-s8 fn_2_68690(s32 idx);
-
 #define WORK_BASE() (lbl_2_bss_1A824C + 0x190000)
 /* Byte at ChallengeState offset `off` + idx * 10 (a table of 10-byte records). */
 #define CHALLENGE_REC2(idx, off) (((u8 (*)[10])lbl_2_bss_1A8248->_40EE)[idx][(off) - 0x40EE])
 /* Per-captain, per-difficulty "challenge cleared" bytes (4 per captain) behind lbl_2_bss_1A8244. */
 #define CAPTAIN_CLEARED(captain, difficulty) ((lbl_2_bss_1A8244 + (captain) * 4)[(difficulty) + 0xC6])
 
-static inline void restoreChallengeProgress(void) {
+static inline void restoreScoutFlags(void) {
+    ChallengeTrackingStruct *record;
     s32 character;
-    int mission;
 
     for (character = 0; character < NUM_CHOOSABLE_CHARACTERS; character++) {
-        ChallengeTrackingStruct *record = &lbl_2_bss_1A8248->characters[character];
+        record = &lbl_2_bss_1A8248->characters[character];
         record->scoutFlagsAchieved = record->_7;
     }
+}
+
+static inline void restoreMissionProgress(void) {
+    s32 mission;
+    s32 character;
+    ChallengeTrackingStruct *record;
+
     for (character = 0; character < NUM_CHOOSABLE_CHARACTERS; character++) {
-        ChallengeTrackingStruct *record = &lbl_2_bss_1A8248->characters[character];
+        record = &lbl_2_bss_1A8248->characters[character];
         for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
             record->inGameMissionTracker[mission].starMissionStatus = record->saveFileMissionTracker[mission].starMissionStatus;
             record->inGameMissionTracker[mission].shownOnPauseMenu = record->saveFileMissionTracker[mission].shownOnPauseMenu;
@@ -43,16 +47,23 @@ static inline void restoreChallengeProgress(void) {
     }
 }
 
-static inline void saveChallengeProgress(void) {
+static inline void saveScoutFlags(void) {
+    ChallengeTrackingStruct *record;
     s32 character;
-    int mission;
 
     for (character = 0; character < NUM_CHOOSABLE_CHARACTERS; character++) {
-        ChallengeTrackingStruct *record = &lbl_2_bss_1A8248->characters[character];
+        record = &lbl_2_bss_1A8248->characters[character];
         record->_7 = record->scoutFlagsAchieved;
     }
+}
+
+static inline void saveMissionProgress(void) {
+    s32 mission;
+    s32 character;
+    ChallengeTrackingStruct *record;
+
     for (character = 0; character < NUM_CHOOSABLE_CHARACTERS; character++) {
-        ChallengeTrackingStruct *record = &lbl_2_bss_1A8248->characters[character];
+        record = &lbl_2_bss_1A8248->characters[character];
         for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
             record->saveFileMissionTracker[mission].starMissionStatus = record->inGameMissionTracker[mission].starMissionStatus;
             record->saveFileMissionTracker[mission].shownOnPauseMenu = record->inGameMissionTracker[mission].shownOnPauseMenu;
@@ -60,85 +71,54 @@ static inline void saveChallengeProgress(void) {
     }
 }
 
-static inline void configureChallengeShopItems(void) {
-    GameInitVariables *settings = &g_d_GameSettings;
-    s32 i;
-    s32 j;
-    s32 item;
-    s16 *tab;
-    ChallengeState *challenge;
-
-    for (i = 0; i < CHALLENGE_SHOP_ITEM_COUNT; i++) {
-        settings->challengeShopItemActive[i] = FALSE;
-    }
-
-    tab = lbl_2_data_373C;
-    challenge = lbl_2_bss_1A8248;
-    item = 0;
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 5; j++) {
-            if (*tab == 0 && challenge->_43C2[item] != 0) {
-                settings->challengeShopItemActive[item] = TRUE;
-            }
-            tab++;
-            item++;
-        }
-    }
-
-    {
-        s8 slot = *((s8 *)lbl_2_bss_1A8248 + 0x444B);
-        if (slot != -1) {
-            settings->challengeShopItemActive[slot] = TRUE;
-        }
-    }
-}
-
 // .text:0x0004D67C size:0x2E4 mapped:0x8068C710
 void fn_2_4D67C(void) {
-    s8 pick;
+    s32 pick;
 
-    *(s8 *)(lbl_2_bss_1A824C + 0x190000 + 0x7843) = -1;
+    *(s8 *)(WORK_BASE() + 0x7843) = -1;
 
     pick = fn_2_68690(0);
     lbl_2_bss_1A8248->opponentCaptain = pick;
-    *((u8 *)lbl_2_bss_1A8248 + 0x4420) = pick - 2;
+    lbl_2_bss_1A8248->_4420[0] = pick - 2;
 
-    saveChallengeProgress();
+    saveScoutFlags();
+    saveMissionProgress();
 }
 
 // .text:0x0004D378 size:0x304 mapped:0x8068C40C
 void fn_2_4D378(void) {
-
-    *(s8 *)(lbl_2_bss_1A824C + 0x190000 + 0x7843) = -1;
+    *(s8 *)(WORK_BASE() + 0x7843) = -1;
 
     lbl_2_bss_1A8248->opponentCaptain = CHALLENGE_REC2(lbl_2_bss_1A8248->_16C2, 0x40F3);
     lbl_2_bss_1A8248->opponentCaptainCharID = challengeCaptainCharIDs[lbl_2_bss_1A8248->opponentCaptain];
 
     fn_2_4C3EC();
 
-    saveChallengeProgress();
+    saveScoutFlags();
+    saveMissionProgress();
 }
 
 // .text:0x0004D194 size:0x1E4 mapped:0x8068C228
 void fn_2_4D194(void) {
     GameInitVariables *settings = &g_d_GameSettings;
+    ChallengeState *challenge = lbl_2_bss_1A8248;
 
     settings->exhibitionMatchInd = FALSE;
     settings->bJMatchInd = FALSE;
     settings->miniGameStadiumIndicator = 0;
-    settings->challengeDifficulty = lbl_2_bss_1A8248->difficulty;
+    settings->challengeDifficulty = challenge->difficulty;
 
-    if (lbl_2_bss_1A8248->_44EF == 1) {
+    if (challenge->_44EF == 1) {
         settings->home_AwaySetting = 0;
         settings->StadiumID = STADIUM_ID_BOWSERS_CASTLE;
     } else {
+        settings->StadiumID = lbl_2_data_3CC0[challenge->opponentCaptain];
         settings->home_AwaySetting = 0;
-        settings->StadiumID = lbl_2_data_3CC0[lbl_2_bss_1A8248->opponentCaptain];
     }
 
-    settings->bJMatchRelated = *((u8 *)lbl_2_bss_1A8248 + 0x4418);
+    settings->bJMatchRelated = lbl_2_bss_1A8248->_4416[2];
 
-    configureChallengeShopItems();
+    fn_2_4C6A8();
 }
 
 // .text:0x0004CEE0 size:0x2B4 mapped:0x8068BF74
@@ -155,10 +135,10 @@ void fn_2_4CEE0(void) {
     sign = (u32)r >> 31;
     settings->home_AwaySetting = ((r & 1) ^ sign) - sign;
 
-    settings->bJMatchRelated = *((u8 *)lbl_2_bss_1A8248 + 0x4418);
+    settings->bJMatchRelated = lbl_2_bss_1A8248->_4416[2];
     settings->challengeDifficulty = lbl_2_bss_1A8248->difficulty;
 
-    configureChallengeShopItems();
+    fn_2_4C6A8();
 
     a = CHALLENGE_REC2(lbl_2_bss_1A8248->_16C2, 0x40F0);
     if (a >= 6) {
@@ -201,9 +181,9 @@ void fn_2_4CD30(void) {
     settings->_36 = lbl_2_bss_1A8248->captainCharID;
     settings->challengeDifficulty = lbl_2_bss_1A8248->difficulty;
     settings->bJMatchInd = TRUE;
-    settings->bJMatchRelated = *((u8 *)lbl_2_bss_1A8248 + 0x4418);
+    settings->bJMatchRelated = lbl_2_bss_1A8248->_4416[2];
 
-    configureChallengeShopItems();
+    fn_2_4C6A8();
 }
 
 // .text:0x0004CB94 size:0x19C mapped:0x8068BC28
@@ -214,25 +194,25 @@ void fn_2_4CB94(void) {
     settings->exhibitionMatchInd = FALSE;
     settings->_36 = lbl_2_bss_1A8248->captainCharID;
     settings->bJMatchInd = TRUE;
-    settings->bJMatchRelated = *((u8 *)lbl_2_bss_1A8248 + 0x4418);
+    settings->bJMatchRelated = lbl_2_bss_1A8248->_4416[2];
 
-    configureChallengeShopItems();
+    fn_2_4C6A8();
 }
 
 // .text:0x0004C9C4 size:0x1D0 mapped:0x8068BA58
 void fn_2_4C9C4(void) {
-    GameInitVariables *settings = &g_d_GameSettings;
+    ChallengeState *challenge = lbl_2_bss_1A8248;
 
-    settings->GameModeSelected = GAME_TYPE_MINIGAMES;
-    settings->exhibitionMatchInd = FALSE;
-    settings->_35 = 0;
-    settings->_33 = lbl_2_data_2E64[*((u8 *)lbl_2_bss_1A8248 + 0x4420)];
-    settings->_36 = lbl_2_bss_1A8248->captainCharID;
-    settings->challengeDifficulty = lbl_2_bss_1A8248->difficulty;
-    settings->bJMatchRelated = *((u8 *)lbl_2_bss_1A8248 + 0x4418);
-    settings->_3A = *(u8 *)(WORK_BASE() + 0x78F1);
+    g_d_GameSettings._35 = 0;
+    g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
+    g_d_GameSettings.exhibitionMatchInd = FALSE;
+    g_d_GameSettings._33 = lbl_2_data_2E64[challenge->_4420[0]];
+    g_d_GameSettings._36 = challenge->captainCharID;
+    g_d_GameSettings.challengeDifficulty = challenge->difficulty;
+    g_d_GameSettings.bJMatchRelated = challenge->_4416[2];
+    g_d_GameSettings._3A = *(u8 *)(WORK_BASE() + 0x78F1);
 
-    configureChallengeShopItems();
+    fn_2_4C6A8();
 }
 
 // .text:0x0004C81C size:0x1A8 mapped:0x8068B8B0
@@ -245,46 +225,59 @@ void fn_2_4C81C(void) {
     settings->bJMatchInd = FALSE;
     settings->home_AwaySetting = 0;
     settings->challengeDifficulty = lbl_2_bss_1A8248->difficulty;
-    settings->bJMatchRelated = *((u8 *)lbl_2_bss_1A8248 + 0x4418);
+    settings->bJMatchRelated = lbl_2_bss_1A8248->_4416[2];
 
-    configureChallengeShopItems();
+    fn_2_4C6A8();
 }
 
 // .text:0x0004C6A8 size:0x174 mapped:0x8068B73C
 void fn_2_4C6A8(void) {
-    configureChallengeShopItems();
+    s32 item;
+    GameInitVariables *settings = &g_d_GameSettings;
+
+    for (item = 0; item < CHALLENGE_SHOP_ITEM_COUNT; item++) {
+        settings->challengeShopItemActive[item] = FALSE;
+    }
+    for (item = 0; item < CHALLENGE_SHOP_ITEM_COUNT; item++) {
+        if (lbl_2_data_373C[item] == 0 && lbl_2_bss_1A8248->_43C2[item] != 0) {
+            settings->challengeShopItemActive[item] = TRUE;
+        }
+    }
+    if (lbl_2_bss_1A8248->currentShopItem != -1) {
+        settings->challengeShopItemActive[lbl_2_bss_1A8248->currentShopItem] = TRUE;
+    }
 }
 
 #pragma dont_inline on
 // .text:0x0004C3EC size:0x2BC mapped:0x8068B480
 void fn_2_4C3EC(void) {
-    s32 rosterUsed[6];
-    u8 *superstar = superstarUnlocked + 0xF8;
-    ChallengeState *challenge;
-    s32 e;
-    s32 k;
+    BOOL rosterUsed[6];
+    u8 *recruits = superstarUnlocked + 0xF8;
+    ChallengeTrackingStruct *record;
+    s32 team;
+    s32 slot;
     s32 i;
 
-    for (e = 0; e < 6; e++) {
-        rosterUsed[e] = 0;
+    for (team = 0; team < 6; team++) {
+        rosterUsed[team] = FALSE;
     }
-    for (i = 0; i < 54; i++) {
-        superstar[i] = 0;
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        recruits[i] = 0;
     }
 
-    for (e = 0; e < 6; e++) {
-        if (rosterUsed[e] != 0) {
-            for (k = 0; k < 9; k++) {
-                superstar[Static_Stats_Tables.challengeRosters[e].charID[k]] = 1;
+    for (team = 0; team < 6; team++) {
+        if (rosterUsed[team]) {
+            for (slot = 0; slot < 9; slot++) {
+                recruits[Static_Stats_Tables.challengeRosters[team].charID[slot]] = 1;
             }
         }
     }
 
-    challenge = lbl_2_bss_1A8248;
-    for (i = 0; i < 54; i++) {
-        if (challenge->characters[i].variantClassification <= CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_VARIANT &&
-            challenge->characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-            superstar[i] = 1;
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        record = &lbl_2_bss_1A8248->characters[i];
+        if (record->variantClassification <= CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_VARIANT &&
+            (s8)record->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
+            recruits[i] = 1;
         }
     }
 }
@@ -343,7 +336,7 @@ void fn_2_4B2D0(void) {
     *(s8 *)(WORK_BASE() + 0x7843) = 1;
     homeAway = settings->home_AwaySetting;
     winner = StatsScreenScores.winnerSlot;
-    *((u8 *)lbl_2_bss_1A8248 + 0x4418) = settings->bJMatchRelated;
+    lbl_2_bss_1A8248->_4416[2] = settings->bJMatchRelated;
     if (homeAway == 0 && winner == 0) {
         result = 0;
     } else if (homeAway == 1 && winner == 0) {
@@ -361,7 +354,8 @@ void fn_2_4B2D0(void) {
             *(s8 *)(WORK_BASE() + 0x7843) = 1;
             WORK_BASE()[0x785B] = 1;
             WORK_BASE()[0x78F7] = 2;
-            restoreChallengeProgress();
+            restoreScoutFlags();
+            restoreMissionProgress();
         } else {
             if (result == 0) {
                 *(s8 *)(WORK_BASE() + 0x7843) = 0;
@@ -382,7 +376,8 @@ void fn_2_4B2D0(void) {
         if (settings->_13 != 0) {
             *(s8 *)(WORK_BASE() + 0x7843) = 1;
             WORK_BASE()[0x785B] = 4;
-            restoreChallengeProgress();
+            restoreScoutFlags();
+            restoreMissionProgress();
             WORK_BASE()[0x78F7] = 2;
         } else if (lbl_2_bss_1A8248->_4420[0] == 0 || lbl_2_bss_1A8248->_4420[0] == 3) {
             if (settings->_38 == 1) {
@@ -413,7 +408,8 @@ void fn_2_4B2D0(void) {
         if (settings->_13 != 0) {
             *(s8 *)(WORK_BASE() + 0x7843) = 1;
             WORK_BASE()[0x785B] = 7;
-            restoreChallengeProgress();
+            restoreScoutFlags();
+            restoreMissionProgress();
             WORK_BASE()[0x78F7] = 2;
         } else {
             if (result == 0) {
@@ -435,7 +431,8 @@ void fn_2_4B2D0(void) {
         if (settings->_13 != 0) {
             *(s8 *)(WORK_BASE() + 0x7843) = 1;
             WORK_BASE()[0x785B] = 10;
-            restoreChallengeProgress();
+            restoreScoutFlags();
+            restoreMissionProgress();
             WORK_BASE()[0x78F7] = 2;
         } else if (settings->_38 == 1) {
             *(s8 *)(WORK_BASE() + 0x7843) = 0;
@@ -456,37 +453,35 @@ void fn_2_4B2D0(void) {
     }
 }
 
+static inline void adjustChallengeCoins(s32 delta) {
+    *(s16 *)lbl_2_bss_1A8248->_43BE = lbl_2_bss_1A8248->_43BC;
+    lbl_2_bss_1A8248->_43BC += delta;
+    if (lbl_2_bss_1A8248->_43BC > 999) {
+        lbl_2_bss_1A8248->_43BC = 999;
+    }
+    if (lbl_2_bss_1A8248->_43BC < 0) {
+        lbl_2_bss_1A8248->_43BC = 0;
+    }
+}
+
 // .text:0x0004B1AC size:0x124 mapped:0x8068A240
 void fn_2_4B1AC(void) {
-    s8 flag;
     s32 delta;
-    s16 v;
 
     fn_2_4B2D0();
-
-    flag = *(s8 *)(WORK_BASE() + 0x7843);
-    if (flag == 0) {
+    if (*(s8 *)(WORK_BASE() + 0x7843) == 0) {
         *(s16 *)(WORK_BASE() + 0x7778) = 0;
         *(s16 *)(WORK_BASE() + 0x7798) = 0;
-    } else if (flag == 1) {
-        u8 *ch = (u8 *)lbl_2_bss_1A8248;
-        v = *(s16 *)(ch + 0x43BC);
-        if (v == 1) {
+    } else if (*(s8 *)(WORK_BASE() + 0x7843) == 1) {
+        if (lbl_2_bss_1A8248->_43BC == 1) {
             delta = -1;
         } else {
-            delta = -v / 2;
+            delta = -lbl_2_bss_1A8248->_43BC / 2;
         }
-        *(s16 *)(ch + 0x43BE) = v;
-        *(s16 *)((u8 *)lbl_2_bss_1A8248 + 0x43BC) += delta;
-        if (*(s16 *)((u8 *)lbl_2_bss_1A8248 + 0x43BC) > 999) {
-            *(s16 *)((u8 *)lbl_2_bss_1A8248 + 0x43BC) = 999;
-        }
-        if (*(s16 *)((u8 *)lbl_2_bss_1A8248 + 0x43BC) < 0) {
-            *(s16 *)((u8 *)lbl_2_bss_1A8248 + 0x43BC) = 0;
-        }
+        adjustChallengeCoins(delta);
         *(s16 *)(WORK_BASE() + 0x777A) = delta;
         *(s16 *)(WORK_BASE() + 0x7798) = delta;
-    } else if (flag == 2) {
+    } else if (*(s8 *)(WORK_BASE() + 0x7843) == 2) {
         *(s16 *)(WORK_BASE() + 0x7796) = 0;
         *(s16 *)(WORK_BASE() + 0x7798) = 0;
     }
