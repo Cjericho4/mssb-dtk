@@ -4,6 +4,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/math/game_math.h"
 #include "static/UnknownHomes_Static.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_batter_ai
 #include "header_rep_data.h"
 
 

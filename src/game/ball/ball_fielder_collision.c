@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/ball/ball_fielder_collision.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_ball_fielder_collision
 #include "header_rep_data.h"
 
 #include "game/UnknownHomes_Game.h"
