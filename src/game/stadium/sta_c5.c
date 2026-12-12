@@ -43,11 +43,13 @@
 #include "Unknown/File_0x800bd478.h"
 #include "HugeAnimStruct.h"
 
-/* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
- * __fabs intrinsic, which allocates registers differently. The functions that use
- * fabsInline match with the function form; the others need the intrinsic. */
+/* MSL declares fabs as an inline function. The macro in stl/math.h expands to the intrinsic. */
 static inline f64 fabsInline(f64 x) {
     return __fabs(x);
+}
+
+static inline f32 acosInline(f32 x) {
+    return acos(x);
 }
 
 extern u16 stadiumHazardSoundIDs[16];
@@ -58,8 +60,8 @@ static u32 lbl_3_bss_B560[4];
 static u8* lbl_3_bss_B55C;
 static f32 bezierControlPoints[191];
 static u32 bezierFactors[7];
-static f32 lbl_3_bss_B228[7];
-static f32 lbl_3_bss_B224;
+static f32 bezierBasis[7];
+static f32 barrelFrameRate;
 static u8 nBarrelLaunchers;
 static u8 gFirstCannonPoolIndex;
 static u8 maybeObjectCount;
@@ -72,21 +74,29 @@ static u8 lbl_3_bss_B218;
 static DKJungleActEffect lbl_3_bss_B1BC;
 static DKJungleActEffect lbl_3_bss_B160;
 static u8 lbl_3_bss_B15C;
-static u32 lbl_3_bss_B154[2];
-static DKJungleIndTexState lbl_3_bss_B118;
+static u32 klaptrapAnimBanks[2];
+static GXTexObj jungleIndTexObj;
+static f32 jungleIndTexMtx[2][3];
+static u8* jungleIndTexData;
 static u8 lbl_3_bss_AF18[0x200];
 static Vec lbl_3_bss_AF0C;
 static f32 lbl_3_bss_AF08;
 static f32 lbl_3_bss_AF04;
 static f32 lbl_3_bss_AF00;
-static u8 lbl_3_bss_AEF0[0x10];
-static f32 lbl_3_bss_AEEC;
-static u8 lbl_3_bss_AEE8[4];
-static DKJungleFrameState lbl_3_bss_AEE0;
+static s32 lbl_3_bss_AEFC;
+static s32 lbl_3_bss_AEF8;
+static void* lbl_3_bss_AEF4;
+static s32 lbl_3_bss_AEF0;
+static f32 barrelLaunchX;
+static u8 lbl_3_bss_AEE8;
+static u32 barrelFrame;
+static E(u8, BOOL) barrelChanceRolled;
+static E(u8, BOOL) barrelLaunchLocked;
+static u8 lbl_3_bss_AEE0;
 
-int barrelRollSfxEmitterId = -1;
+static int barrelRollSfxEmitterId = -1;
 
-DKJungleZoneCorner lbl_3_data_1B824[3][4] = {
+static DKJungleZoneCorner lbl_3_data_1B824[3][4] = {
     {{-33.215999603271484f, 75.68699645996094f},
      {-36.50299835205078f, 69.50599670410156f},
      {-12.026000022888184f, 64.41899871826172f},
@@ -101,7 +111,7 @@ DKJungleZoneCorner lbl_3_data_1B824[3][4] = {
      {30.415000915527344f, 33.53799819946289f}},
 };
 
-DKJungleBarrelLauncher barrelLauncherDataStruct[6] = {
+static DKJungleBarrelLauncher barrelLauncherDataStruct[6] = {
     {{32.5359992980957f, 4.0f, 100.625f}, -45.0f, 1, {1, 1, 0}},
     {{-32.5359992980957f, 4.0f, 100.625f}, 45.0f, 1, {1, 1, 0}},
     {{0.0f, 0.0f, 0.0f}, 0.0f, 6, {0, 0xFF, 0}},
@@ -119,17 +129,20 @@ static DKJungleBarrelLauncher lbl_3_data_1B8FC[6] = {
     {{0.0f, 0.0f, 0.0f}, 0.0f, 0, {0, 0, 0}},
 };
 
-static DKJungleDustTuning lbl_3_data_1B974 = {
-    {15, 10, 2},
-    {1.0f, 1.0f, 1.0f},
-    {0.7f, 0.7f},
-    0.7f,
-    2,
-    3.0f,
-    3.0f,
-};
+static s32 klaptrapDustInterval0 = 15;
+static s32 klaptrapDustInterval1 = 10;
+static s32 klaptrapDustInterval2 = 2;
+static f32 klaptrapDustSize0 = 1.0f;
+static f32 klaptrapDustSize1 = 1.0f;
+static f32 klaptrapDustSize2 = 1.0f;
+static f32 lbl_3_data_1B98C = 0.7f;
+static f32 lbl_3_data_1B990 = 0.7f;
+static f32 klaptrapDustHeight = 0.7f;
+static s32 barrelDustInterval = 2;
+static f32 barrelDustHeight = 3.0f;
+static f32 lbl_3_data_1B9A0 = 3.0f;
 
-DKJungleKlaptrapData jungleKlaptrapData[6] = {
+static DKJungleKlaptrapData jungleKlaptrapData[6] = {
     {{-22.621000289916992f, 0.0f, 66.96299743652344f}, 0.0f, 2, 1, 1, 0, 0, {0, 0, 0}},
     {{2.362499952316284f, 0.0f, 56.76850128173828f}, 0.0f, 2, 1, 1, 0, 1, {0, 0, 0}},
     {{25.33449935913086f, 0.0f, 45.84000015258789f}, 0.0f, 2, 1, 1, 0, 2, {0, 0, 0}},
@@ -143,21 +156,21 @@ static u8 lbl_3_data_1BA34[0x12] = {
     1, 4, 4, 2, 3, 2, 2, 2, 2, 6, 6, 6, 8, 9, 8, 9, 7, 7,
 };
 
-static f32 lbl_3_data_1BA48 = 48.0f;
+static f32 barrelLaunchZ = 48.0f;
 
-static f32 lbl_3_data_1BA4C[2][2] = {
+static f32 barrelDustOffset[2][2] = {
     {3.0f, 0.0f},
     {-3.0f, 0.0f},
 };
 
-DKJungleDrawFuncTable lbl_3_data_1BA5C = {
+static DKJungleDrawFuncTable lbl_3_data_1BA5C = {
     {
         {0, fn_3_EEE3C},
         {0, fn_3_EEE3C},
     },
 };
 
-u8 lbl_3_data_1BA6C = 1;
+static u8 lbl_3_data_1BA6C = 1;
 static u8 lbl_3_data_1BA6D = 1;
 static u8 lbl_3_data_1BA6E = 1;
 static Vec lbl_3_data_1BA70 = {0.0f, 0.0f, 0.0f};
@@ -215,7 +228,7 @@ void loadDKJungle(void** files) {
     if (notMinigames) {
         fn_3_B97C8(fn_3_F6FCC);
     }
-    lbl_3_bss_AEE8[0] = 0;
+    lbl_3_bss_AEE8 = 0;
     ids = _OSAllocFromHeap(4, 0x48);
     stadiumObjectCollision._34 = ids;
     processStadiumFileObjects(lbl_3_data_1BA34, 0x12, (u8*)files, ids);
@@ -270,8 +283,8 @@ void loadDKJungle(void** files) {
     lbl_3_bss_B55C = *animTable + sparkAnim * 0x90 + 0x34;
     lastAnim = ringAnim + 3;
     animateBallRelated(*animTable, lastAnim, lastAnim, files[ids[8]], 0, 0);
-    lbl_3_bss_B154[0] = (u32)files[ids[16]];
-    lbl_3_bss_B154[1] = (u32)files[ids[17]];
+    klaptrapAnimBanks[0] = (u32)files[ids[16]];
+    klaptrapAnimBanks[1] = (u32)files[ids[17]];
     for (i = 0; i < propCount; i++) {
         fn_800BD548(*animTable + i * 0x90 + 0x34, 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
@@ -551,21 +564,19 @@ void loadDKJungle(void** files) {
 
 // .text:0x000F6FCC size:0x10 mapped:0x80736060
 void fn_3_F6FCC(void) {
-    lbl_3_bss_AEE8[0] = 1;
+    lbl_3_bss_AEE8 = 1;
 }
 
 // .text:0x000F6C60 size:0x36C mapped:0x80735CF4
 void updateDKJungleControl(void) {
     s32 idx;
-    int size;
-    u8* base;
+    u32 size;
 
-    size = stadiumObjectCollision.objectCount * 0x18 + (stadiumObjectCollision.objectCount * 4 +
-           stadiumObjectCollision.objectCount * 4 + stadiumObjectCollision.objectCount * 2);
+    size = stadiumObjectCollision.objectCount * sizeof(u16) + stadiumObjectCollision.objectCount * sizeof(u32) +
+           stadiumObjectCollision.objectCount * sizeof(s32) + stadiumObjectCollision.objectCount * sizeof(Vec) * 2;
     if (stadiumObjectCollision.vertexDataArray == NULL) {
-        base = _OSAllocFromHeap(4, size);
-        stadiumObjectCollision.vertexDataArray = (VecSrcDst*)base;
-        stadiumObjectCollision.hazardData = (s32*)(base + stadiumObjectCollision.objectCount * 0x18);
+        stadiumObjectCollision.vertexDataArray = _OSAllocFromHeap(4, size);
+        stadiumObjectCollision.hazardData = (s32*)(stadiumObjectCollision.vertexDataArray + stadiumObjectCollision.objectCount);
         stadiumObjectCollision.vertexData = (f32*)(stadiumObjectCollision.hazardData + stadiumObjectCollision.objectCount);
         stadiumObjectCollision.vertexOffsets =
             (u16*)(stadiumObjectCollision.vertexData + stadiumObjectCollision.objectCount);
@@ -588,14 +599,17 @@ void updateDKJungleControl(void) {
 void fn_3_F6A94(s32* idx) {
     DKJungleObjControl ctrl;
     Mtx m;
-    int off;
+    u16 start;
+    s32 off;
     int i;
     StadiumMeshData* mesh;
 
-    off = (u16)(stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1]);
-    stadiumObjectCollision.vertexOffsets[*idx] = off;
+    start = stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
+    stadiumObjectCollision.vertexOffsets[*idx] = start;
+    off = start;
     for (i = 0; i < maybeObjectCount; i++) {
-        ((s32*)stadiumObjectCollision.vertexData)[off++] = objIndex + i;
+        ((s32*)stadiumObjectCollision.vertexData)[off] = objIndex + i;
+        off++;
         stadiumObjectCollision.hazardData[*idx]++;
     }
     initBoundingBoxLimits();
@@ -660,21 +674,20 @@ void updateDKJungleObjBoundingBoxes(s32* idx) {
         u16 off;
         int k;
         StadiumMeshData* mesh;
-        DKJungleZoneCorner* c;
+        int j;
         f32 minZ, maxZ, minX, maxX;
         StadiumObject* obj;
 
-        off = stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
-        stadiumObjectCollision.vertexOffsets[*idx] = off;
+        off = stadiumObjectCollision.vertexOffsets[*idx] =
+            stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
         k = objectIndex + i;
         ((s32*)stadiumObjectCollision.vertexData)[off] = k;
         stadiumObjectCollision.hazardData[*idx]++;
         obj = &stadiumObjectCollision.objects[k];
-        c = lbl_3_data_1B824[obj->_9C];
-        minX = maxX = c[0].x;
-        minZ = maxZ = c[0].z;
-        {
-            DKJungleZoneCorner* q = &c[1];
+        minX = maxX = lbl_3_data_1B824[obj->_9C][0].x;
+        minZ = maxZ = lbl_3_data_1B824[obj->_9C][0].z;
+        for (j = 1; j < 4; j++) {
+            DKJungleZoneCorner* q = &lbl_3_data_1B824[obj->_9C][j];
 
             if (minX > q->x) {
                 minX = q->x;
@@ -686,30 +699,6 @@ void updateDKJungleObjBoundingBoxes(s32* idx) {
             } else if (maxZ < q->z) {
                 maxZ = q->z;
             }
-        }
-        {
-            DKJungleZoneCorner* q = &c[2];
-
-            if (minX > q->x) {
-                minX = q->x;
-            } else if (maxX < q->x) {
-                maxX = q->x;
-            }
-            if (minZ > q->z) {
-                minZ = q->z;
-            } else if (maxZ < q->z) {
-                maxZ = q->z;
-            }
-        }
-        if (minX > c[3].x) {
-            minX = c[3].x;
-        } else if (maxX < c[3].x) {
-            maxX = c[3].x;
-        }
-        if (minZ > c[3].z) {
-            minZ = c[3].z;
-        } else if (maxZ < c[3].z) {
-            maxZ = c[3].z;
         }
         mesh = (StadiumMeshData*)stadiumObjectCollision.objects[objectIndex].triangles;
         CTRLSetTranslation(&ctrl.ctrl, minX, 0.0f, maxZ);
@@ -953,7 +942,6 @@ void fn_3_F5C30(DKJungleCannon* cannon) {
 // .text:0x000F56CC size:0x564 mapped:0x80734760
 void dkJungleBarrelCannonUpdate(StadiumObject* o) {
     DKJungleCannon* cannon = (DKJungleCannon*)o;
-    DKJungleBss* bss = (DKJungleBss*)&lbl_3_bss_AEE0;
     u32 status;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
@@ -967,11 +955,11 @@ void dkJungleBarrelCannonUpdate(StadiumObject* o) {
         if (status == GAME_STATUS_DEFAULT) {
             fn_3_F5C30(cannon);
         }
-        if (bss->_01 != 0) {
-            bss->_01 = 0;
+        if (barrelLaunchLocked) {
+            barrelLaunchLocked = FALSE;
         }
-        if (bss->_02 != 0) {
-            bss->_02 = 0;
+        if (barrelChanceRolled) {
+            barrelChanceRolled = FALSE;
         }
     } else {
         if (cannon->_99 != 0) {
@@ -987,7 +975,7 @@ void dkJungleBarrelCannonUpdate(StadiumObject* o) {
             handleBarrelFiring(cannon);
             break;
         case 3:
-            fn_3_F4D00(cannon);
+            fn_3_F4BA0(cannon);
             break;
         }
     }
@@ -995,7 +983,6 @@ void dkJungleBarrelCannonUpdate(StadiumObject* o) {
 
 // .text:0x000F4FBC size:0x710 mapped:0x80734050
 void handleBarrelFiring(DKJungleCannon* cannon) {
-    DKJungleBss* bss = (DKJungleBss*)&lbl_3_bss_AEE0;
     Vec v;
     Vec v2;
     Vec forward = {0.0f, 0.0f, -1.0f};
@@ -1003,7 +990,7 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
     f32 angle;
     f32 dist;
 
-    if (g_Ball.deadBallReason == 0) {
+    if (!g_Ball.deadBallReason) {
         v.x = g_Ball.AtBat_Contact_BallPos.x - cannon->pos.x;
         v.y = 0.0f;
         v.z = g_Ball.AtBat_Contact_BallPos.z - cannon->pos.z;
@@ -1027,17 +1014,18 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
 
     switch (cannon->mode) {
     case 0:
-        if (g_Ball.AtBat_ContactResult < BALL_RESULT_TYPE_FIELDED) {
-            if (bss->_02 == 0) {
-                bss->_02 = 1;
-                if (rng(100) + 1 > 0x3F) {
-                    bss->_01 = 1;
-                }
+        if (g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_FIELDED) {
+            break;
+        }
+        if (!barrelChanceRolled) {
+            barrelChanceRolled = TRUE;
+            if (rng(100) + 1 > 63) {
+                barrelLaunchLocked = TRUE;
             }
-            if (bss->_01 == 0) {
-                fn_3_F4DAC();
-                bss->_01 = 1;
-            }
+        }
+        if (!barrelLaunchLocked) {
+            fn_3_F4DAC();
+            barrelLaunchLocked = TRUE;
         }
         break;
     case 1:
@@ -1062,12 +1050,14 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
         }
         break;
     case 2:
-        v.x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+        v.x = g_Ball.AtBat_Contact_BallPos.x;
         v.y = 0.0f;
-        v.z = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
+        v.z = g_Ball.AtBat_Contact_BallPos.z;
         if (g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_FIELDED) {
             cannon->mode = 0;
-        } else if (PSVECMag(&v) > 52.0f) {
+            break;
+        }
+        if (PSVECMag(&v) > 52.0f) {
             if (v.z < 45.0f) {
                 v.z = 45.0f;
             }
@@ -1178,9 +1168,9 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
     Vec up = {0.0f, 1.0f, 0.0f};
     f32 angle;
 
-    v.x = lbl_3_bss_AEEC - cannon->pos.x;
+    v.x = barrelLaunchX - cannon->pos.x;
     v.y = 0.0f;
-    v.z = lbl_3_data_1BA48 - cannon->pos.z;
+    v.z = barrelLaunchZ - cannon->pos.z;
     PSVECNormalize(&v, &v);
     angle = 57.29578f * (f32)acos(PSVECDotProduct(&v, &forward));
     if (v.x < 0.0f) {
@@ -1196,19 +1186,19 @@ void dkJungleBarrelCannonCutsceneUpdate(StadiumObject* o) {
         handleDKJungleBarrel(cannon->barrel);
         switch (cannon->mode) {
         case 0:
-            if (lbl_3_bss_AEE0._01 == 0) {
-                dkBarrelLaunch(cannon->barrel, lbl_3_bss_AEEC, lbl_3_data_1BA48);
+            if (!barrelLaunchLocked) {
+                dkBarrelLaunch(cannon->barrel, barrelLaunchX, barrelLaunchZ);
                 fn_3_F4C4C(cannon);
                 cannon->barrel->_C1 = 1;
                 cannon->mode = 3;
-                lbl_3_bss_AEE0._01 = 1;
+                barrelLaunchLocked = TRUE;
                 dkPlayHazardSfx(0);
             }
             break;
         case 3:
             fn_3_F4BA0(cannon);
             if (cannon->barrel->_C1 == 0) {
-                lbl_3_bss_AEE0._01 = 0;
+                barrelLaunchLocked = FALSE;
             }
             break;
         }
@@ -1361,37 +1351,20 @@ u32 binomialCoefficient(u32 n, u32 k) {
 
 // .text:0x000F31E0 size:0x5DC mapped:0x80732274
 void dkBarrelLaunch(DKJungleBarrel* barrel, f32 x, f32 z) {
-    DKJungleSmokeEmitter* emitter;
-    f32 angle;
-
-    lbl_3_bss_B224 = 0.01f;
+    barrelFrameRate = 0.01f;
     barrel->velY = 0.7f;
     fn_3_F2FFC(barrel, x, z);
-
-    emitter = allocParticleEffect((void*)dkBarrelSmokeUpdate, 0x80, 0, 8, 1, 0);
-    if (emitter != NULL) {
-        dkBarrelSmokeInit(emitter);
-    }
-
-    angle = *barrel->pathAngle;
-    barrel->pos.x = bezierControlPoints[0];
-    barrel->pos.y = 16.5f;
-    barrel->pos.z = bezierControlPoints[2];
-    barrel->_B4 = angle;
-    barrel->ctrlType = 0;
-    CTRLSetTranslation((Control*)barrel, barrel->pos.x, -barrel->pos.y, barrel->pos.z);
-    CTRLSetRotation((Control*)barrel, 0.0f, angle, 0.0f);
-    lbl_3_bss_AEE0.frame = 0;
+    dkBarrelSpawnSmoke();
+    fn_3_F3A5C(barrel, bezierControlPoints[0], 16.5f, bezierControlPoints[2], *barrel->pathAngle);
+    barrelFrame = 0;
 }
 
 // .text:0x000F2FFC size:0x1E4 mapped:0x80732090
 void fn_3_F2FFC(DKJungleBarrel* barrel, f32 x, f32 z) {
     Vec dir;
     s8 sign;
-    f32 diff;
 
-    diff = x - barrel->rotY;
-    sign = diff / fabsInline(diff);
+    sign = (x - barrel->rotY) / fabsInline(x - barrel->rotY);
     if (sign == 0) {
         sign = -(barrel->rotY / fabsInline(barrel->rotY));
     }
@@ -1426,23 +1399,24 @@ void fn_3_F2FFC(DKJungleBarrel* barrel, f32 x, f32 z) {
 void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
     Vec pt;
     Vec vel;
-    Vec heading = { 0.0f, 0.0f, -1.0f };
+    Vec heading = {0.0f, 0.0f, -1.0f};
     f32 oneMinusT;
     f32 t;
     f32 angle;
     u32 i;
     DKJungleKlaptrap* klaptrap;
 
-    t = 0.42f * lbl_3_bss_B224 * (f32)lbl_3_bss_AEE0.frame;
+    t = 0.42f * barrelFrameRate * (f32)barrelFrame;
     oneMinusT = 1.0f - t;
     for (i = 0; i < 7; i++) {
-        lbl_3_bss_B228[i] = bezierFactors[i] * pow(t, i) * pow(oneMinusT, 6 - i);
+        bezierBasis[i] = bezierFactors[i] * pow(t, i) * pow(oneMinusT, 6 - i);
     }
     pt = barrel->pos;
-    pt.z = pt.x = 0.0f;
+    pt.z = 0.0f;
+    pt.x = 0.0f;
     for (i = 0; i < 7; i++) {
-        pt.x += lbl_3_bss_B228[i] * bezierControlPoints[i * 3];
-        pt.z += lbl_3_bss_B228[i] * bezierControlPoints[i * 3 + 2];
+        pt.x += bezierBasis[i] * bezierControlPoints[i * 3];
+        pt.z += bezierBasis[i] * bezierControlPoints[i * 3 + 2];
     }
     pt.y += barrel->velY;
     PSVECSubtract(&pt, &barrel->pos, &vel);
@@ -1459,7 +1433,7 @@ void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
     }
     barrel->velY -= 0.044f;
     vel.y = 0.0f;
-    if (PSVECMag(&vel) != 0.0f) {
+    if (PSVECMag(&vel)) {
         PSVECNormalize(&vel, &vel);
         PSVECNormalize(&heading, &heading);
         angle = 57.29578f * (f32)acos(PSVECDotProduct(&vel, &heading));
@@ -1469,14 +1443,7 @@ void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
     } else {
         angle = -barrel->_B4;
     }
-    angle = -angle;
-    barrel->pos.x = pt.x;
-    barrel->pos.y = pt.y;
-    barrel->pos.z = pt.z;
-    barrel->_B4 = angle;
-    barrel->ctrlType = 0;
-    CTRLSetTranslation((Control*)barrel, barrel->pos.x, -barrel->pos.y, barrel->pos.z);
-    CTRLSetRotation((Control*)barrel, 0.0f, angle, 0.0f);
+    fn_3_F3A5C(barrel, pt.x, pt.y, pt.z, -angle);
     if (barrel->pos.y < 0.5 && barrel->velY <= 0.0f) {
         for (i = 0; i < numObjects; i++) {
             klaptrap = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[objectIndex + i];
@@ -1486,7 +1453,7 @@ void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
         }
     }
     dkBarrelSpawnGroundDust(barrel);
-    lbl_3_bss_AEE0.frame++;
+    barrelFrame++;
 }
 
 // .text:0x000F2724 size:0x214 mapped:0x807317B8
@@ -1498,8 +1465,6 @@ void fn_3_F2724(DKJungleBarrel* barrel, DKJungleKlaptrap* klaptrap) {
     f32 cosB;
     f32 alongX;
     f32 alongZ;
-    f32 absX;
-    f32 absZ;
 
     sin(-(0.017453292f * barrel->_B4));
     cos(-(0.017453292f * barrel->_B4));
@@ -1511,38 +1476,36 @@ void fn_3_F2724(DKJungleBarrel* barrel, DKJungleKlaptrap* klaptrap) {
     cosB = (f32)cos(-(0.017453292f * barrel->_B4));
     alongX = v.x * cosA + v.z * sinA;
     alongZ = v.x * -sinB + v.z * cosB;
-    absZ = fabsInline(alongZ);
-    absX = fabsInline(alongX);
-    if (absX <= 3.0 && absZ <= 1.75) {
+    alongX = fabsInline(alongX);
+    alongZ = fabsInline(alongZ);
+    if (alongX <= 3.0 && alongZ <= 1.75) {
         klaptrap->state = 5;
         dkPlayHazardSfx(0xb);
     }
 }
 
 // .text:0x000F2448 size:0x2DC mapped:0x807314DC
-s8 dkBarrel_collisionWithFielder(DKJungleBarrel* barrel) {
+s32 dkBarrel_collisionWithFielder(DKJungleBarrel* barrel) {
     Vec dir;
     Vec offset;
-    u8 fielderOrder[7] = { 2, 3, 4, 5, 6, 7, 8 };
-    u32 i;
-    InMemFielder* fielder;
-    f32 range;
+    u8 fielderOrder[7] = {
+        FIELDING_POSITION_FIRST_BASE, FIELDING_POSITION_SECOND_BASE, FIELDING_POSITION_THIRD_BASE,
+        FIELDING_POSITION_SHORTSTOP, FIELDING_POSITION_LEFT_FIELD, FIELDING_POSITION_CENTER_FIELD,
+        FIELDING_POSITION_RIGHT_FIELD
+    };
     f32 cosA;
     f32 sinA;
     f32 sinB;
     f32 cosB;
     f32 alongX;
     f32 alongZ;
-    f32 absX;
-    f32 absZ;
-    int stadiumID;
-    u8 vol;
-    u8 val;
-    SND_VOICEID voice;
+    f32 range;
+    u32 i;
+    InMemFielder* fielder;
 
     sin(-(0.017453292f * barrel->_B4));
     cos(-(0.017453292f * barrel->_B4));
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < ARRAY_COUNT(fielderOrder); i++) {
         fielder = &g_Fielders[fielderOrder[i]];
         memset(&offset, 0, sizeof(Vec));
         getAnimationCollisionOffset(fielderOrder[i], 4, &offset);
@@ -1552,29 +1515,24 @@ s8 dkBarrel_collisionWithFielder(DKJungleBarrel* barrel) {
         } else {
             range = 4.6666665f;
         }
-        if (!(range < fabsInline(offset.y - barrel->pos.y)) && fielder != NULL && fielder->knockoutStatus == 0) {
-            PSVECSubtract((Vec*)&fielder->pos, &barrel->pos, &dir);
-            cosA = (f32)cos(-(0.017453292f * barrel->_B4));
-            sinA = (f32)sin(-(0.017453292f * barrel->_B4));
-            sinB = (f32)sin(-(0.017453292f * barrel->_B4));
-            cosB = (f32)cos(-(0.017453292f * barrel->_B4));
-            alongX = dir.x * cosA + dir.z * sinA;
-            alongZ = dir.x * -sinB + dir.z * cosB;
-            absZ = fabsInline(alongZ);
-            absX = fabsInline(alongX);
-            if (absX <= 3.0 && absZ <= 1.75) {
-                stadiumID = g_d_GameSettings.StadiumID;
-                vol = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? lbl_3_data_84B8[8]
-                                                                               : stadiumHazardSoundFxRelated[stadiumID * 0x1E + 8];
-                voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + 4, vol, 0x3F, 0);
-                val = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? lbl_3_data_84B8[9]
-                                                                               : stadiumHazardSoundFxRelated[stadiumID * 0x1E + 9];
-                sndFXCtrl(voice, 0x5B, val);
-                return fielderOrder[i];
-            }
+        if (range < fabsInline(offset.y - barrel->pos.y) || fielder == NULL || fielder->knockoutStatus != 0) {
+            continue;
+        }
+        PSVECSubtract((Vec*)&fielder->pos, &barrel->pos, &dir);
+        cosA = (f32)cos(-(0.017453292f * barrel->_B4));
+        sinA = (f32)sin(-(0.017453292f * barrel->_B4));
+        sinB = (f32)sin(-(0.017453292f * barrel->_B4));
+        cosB = (f32)cos(-(0.017453292f * barrel->_B4));
+        alongX = dir.x * cosA + dir.z * sinA;
+        alongZ = dir.x * -sinB + dir.z * cosB;
+        alongX = fabsInline(alongX);
+        alongZ = fabsInline(alongZ);
+        if (alongX <= 3.0 && alongZ <= 1.75) {
+            dkPlayHazardSfx(4);
+            return (s8)fielderOrder[i];
         }
     }
-    return -1;
+    return FIELDING_POSITION_NONE;
 }
 
 // .text:0x000F22FC size:0x14C mapped:0x80731390
@@ -1607,115 +1565,94 @@ void dkBarrelKnockFielder(DKJungleBarrel* barrel, s8 fielderIdx) {
 
 // .text:0x000F1E2C size:0x4D0 mapped:0x80730EC0
 void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel) {
-    DKJungleKlaptrapTuning* tune = (DKJungleKlaptrapTuning*)&barrelRollSfxEmitterId;
-    VecSrcDst probe;
+    VecSrcDst line;
     CollisionStruct hit;
-    Vec puffRight;
-    Vec puffLeft;
-    Vec center;
-    Vec forward = { 0.0f, 0.0f, -1.0f };
+    Vec mid0;
+    Vec mid1;
+    Vec front;
+    Vec fwd = { 0.0f, 0.0f, -1.0f };
     f32 angle;
-    f32 sinA;
-    f32 cosA;
-    u32 hitLeft;
-    u32 hitCenter;
-    u32 hitRight;
+    u8 hitFront;
+    u8 hitLeft;
+    u8 hitRight;
 
     if (barrel->pos.y > 0.0f) {
         return;
     }
     angle = -(0.017453292f * barrel->_B4);
-    sinA = (f32)sin(angle);
-    cosA = (f32)cos(angle);
-    center.x = 5.5 * (forward.x * cosA + forward.z * -sinA);
-    cosA = (f32)cos(angle);
-    sinA = (f32)sin(angle);
-    center.z = 5.5 * (forward.x * sinA + forward.z * cosA);
-    PSVECAdd(&center, &barrel->pos, &center);
-    center.y = 0.0f;
-    probe.src.x = probe.dst.x = center.x;
-    probe.src.z = probe.dst.z = center.z;
-    probe.src.y = -1.0f;
-    probe.dst.y = 1.0f;
-    hitCenter = checkCollision(&probe, &hit, 0, FALSE) & 0x7F;
-    if (hitCenter == BALL_COLLISION_TYPE_WATER) {
-        if (barrel->_C4 % tune->barrelDustInterval != 0) {
+    front.x = 5.5 * (fwd.x * cosf_kludge(angle) + fwd.z * -sinf_kludge(angle));
+    front.z = 5.5 * (fwd.x * sinf_kludge(angle) + fwd.z * cosf_kludge(angle));
+    PSVECAdd(&front, &barrel->pos, &front);
+    front.y = 0.0f;
+    line.src.x = line.dst.x = front.x;
+    line.src.z = line.dst.z = front.z;
+    line.src.y = -1.0f;
+    line.dst.y = 1.0f;
+    hitFront = checkCollision(&line, &hit, 0, FALSE) & 0x7F;
+    if (hitFront == BALL_COLLISION_TYPE_WATER) {
+        if ((u8)barrel->_C4 % barrelDustInterval != 0) {
             barrel->_C4++;
             return;
         }
-        spawnDustPuff(&probe.src, 1, 0.0f, tune->barrelDustHeight);
+        spawnDustPuff(&line.src, 1, 0.0f, barrelDustHeight);
     }
-
-    sinA = (f32)sin(angle);
-    cosA = (f32)cos(angle);
-    probe.src.x = tune->dustOffset[0][0] * cosA + tune->dustOffset[0][1] * -sinA;
-    cosA = (f32)cos(angle);
-    sinA = (f32)sin(angle);
-    probe.src.z = tune->dustOffset[0][0] * sinA + tune->dustOffset[0][1] * cosA;
-    PSVECAdd(&center, &probe.src, &probe.src);
-    probe.dst.x = probe.src.x;
-    probe.dst.z = probe.src.z;
-    probe.src.y = -1.0f;
-    probe.dst.y = 1.0f;
-    hitLeft = checkCollision(&probe, &hit, 0, FALSE) & 0x7F;
+    line.src.x = barrelDustOffset[0][0] * cosf_kludge(angle) + barrelDustOffset[0][1] * -sinf_kludge(angle);
+    line.src.z = barrelDustOffset[0][0] * sinf_kludge(angle) + barrelDustOffset[0][1] * cosf_kludge(angle);
+    PSVECAdd(&front, &line.src, &line.src);
+    line.dst.x = line.src.x;
+    line.dst.z = line.src.z;
+    line.src.y = -1.0f;
+    line.dst.y = 1.0f;
+    hitLeft = checkCollision(&line, &hit, 0, FALSE) & 0x7F;
     if (hitLeft == BALL_COLLISION_TYPE_WATER) {
-        if (barrel->_C4 % tune->barrelDustInterval != 0) {
+        if ((u8)barrel->_C4 % barrelDustInterval != 0) {
             barrel->_C4++;
             return;
         }
-        spawnDustPuff(&probe.src, 1, 0.0f, tune->barrelDustHeight);
+        spawnDustPuff(&line.src, 1, 0.0f, barrelDustHeight);
     }
-
-    sinA = (f32)sin(angle);
-    cosA = (f32)cos(angle);
-    probe.src.x = tune->dustOffset[1][0] * cosA + tune->dustOffset[1][1] * -sinA;
-    cosA = (f32)cos(angle);
-    sinA = (f32)sin(angle);
-    probe.src.z = tune->dustOffset[1][0] * sinA + tune->dustOffset[1][1] * cosA;
-    PSVECAdd(&center, &probe.src, &probe.src);
-    probe.dst.x = probe.src.x;
-    probe.dst.z = probe.src.z;
-    probe.src.y = -1.0f;
-    probe.dst.y = 1.0f;
-    hitRight = checkCollision(&probe, &hit, 0, FALSE) & 0x7F;
+    line.src.x = barrelDustOffset[1][0] * cosf_kludge(angle) + barrelDustOffset[1][1] * -sinf_kludge(angle);
+    line.src.z = barrelDustOffset[1][0] * sinf_kludge(angle) + barrelDustOffset[1][1] * cosf_kludge(angle);
+    PSVECAdd(&front, &line.src, &line.src);
+    line.dst.x = line.src.x;
+    line.dst.z = line.src.z;
+    line.src.y = -1.0f;
+    line.dst.y = 1.0f;
+    hitRight = checkCollision(&line, &hit, 0, FALSE) & 0x7F;
     if (hitRight == BALL_COLLISION_TYPE_WATER) {
-        if (barrel->_C4 % tune->barrelDustInterval != 0) {
+        if ((u8)barrel->_C4 % barrelDustInterval != 0) {
             barrel->_C4++;
             return;
         }
-        spawnDustPuff(&probe.src, 1, 0.0f, tune->barrelDustHeight);
+        spawnDustPuff(&line.src, 1, 0.0f, barrelDustHeight);
     }
-
-    if (hitCenter == BALL_COLLISION_TYPE_WATER) {
+    if (hitFront == BALL_COLLISION_TYPE_WATER) {
         if (hitLeft == BALL_COLLISION_TYPE_WATER) {
-            PSVECSubtract(&probe.src, &center, &puffRight);
-            puffRight.x *= 0.5f;
-            puffRight.z *= 0.5f;
-            PSVECAdd(&puffRight, &center, &puffRight);
-            spawnDustPuff(&puffRight, 1, 0.0f, tune->barrelDustHeight);
+            PSVECSubtract(&line.src, &front, &mid0);
+            mid0.x *= 0.5f;
+            mid0.z *= 0.5f;
+            PSVECAdd(&mid0, &front, &mid0);
+            spawnDustPuff(&mid0, 1, 0.0f, barrelDustHeight);
         }
         if (hitRight == BALL_COLLISION_TYPE_WATER) {
-            PSVECSubtract(&probe.src, &center, &puffLeft);
-            puffLeft.x *= 0.5f;
-            puffLeft.z *= 0.5f;
-            PSVECAdd(&puffLeft, &center, &puffLeft);
-            spawnDustPuff(&puffLeft, 1, 0.0f, tune->barrelDustHeight);
+            PSVECSubtract(&line.src, &front, &mid1);
+            mid1.x *= 0.5f;
+            mid1.z *= 0.5f;
+            PSVECAdd(&mid1, &front, &mid1);
+            spawnDustPuff(&mid1, 1, 0.0f, barrelDustHeight);
         }
     }
-    barrel->_C4 += ((hitCenter | hitLeft | hitRight) & BALL_COLLISION_TYPE_WATER) != 0;
+    barrel->_C4 += ((hitFront | hitLeft | hitRight) & BALL_COLLISION_TYPE_WATER) != 0;
 }
 
 // .text:0x000F193C size:0x4F0 mapped:0x807309D0
 void handleDKJungleBarrel(DKJungleBarrel* barrel) {
-    DKJungleBss* bss = (DKJungleBss*)&lbl_3_bss_AEE0;
     DKJungleActor* actor = barrel->actor;
     VecSrcDst probe;
     CollisionStruct hit;
-    u32 type;
-    s8 fielderIdx;
+    u8 type;
+    s32 fielderIdx;
     f32 angle;
-    u32 i;
-    u32 count;
 
     switch (barrel->_C1) {
     case 0:
@@ -1741,13 +1678,11 @@ void handleDKJungleBarrel(DKJungleBarrel* barrel) {
             updateAndRemoveStadiumEmitter(barrelRollSfxEmitterId);
             barrelRollSfxEmitterId = -1;
             dkPlayHazardSfx(3);
-            count = barrel->actor->list->count;
-            for (i = 0; i < count; i++) {
-            }
+            fn_3_F3A04((DKJungleObject*)barrel);
             fn_3_F18A4(barrel);
         } else if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
             fielderIdx = dkBarrel_collisionWithFielder(barrel);
-            if (fielderIdx > -1) {
+            if ((s8)fielderIdx > -1) {
                 dkBarrelKnockFielder(barrel, fielderIdx);
             }
         }
@@ -1773,26 +1708,9 @@ void fn_3_F18A4(DKJungleBarrel* obj) {
 // .text:0x000F1750 size:0x154 mapped:0x807307E4
 void fn_3_F1750(DKJungleBarrel* obj) {
     DKJungleActor* actor = obj->actor;
-    f32 angle;
-    f32 scan;
 
-    scan = scanBoneAttachmentData(actor->list);
-    if (!scan) {
-        obj->rotY = barrelLauncherDataStruct[obj->index].pos.x;
-        obj->_B0 = barrelLauncherDataStruct[obj->index].pos.z;
-        angle = -barrelLauncherDataStruct[obj->index].rotY;
-        obj->pos.x = obj->rotY;
-        obj->pos.y = 10.0f;
-        obj->pos.z = obj->_B0;
-        obj->_B4 = angle;
-        obj->ctrlType = 0;
-        CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
-        CTRLSetRotation((Control*)obj, 0.0f, angle, 0.0f);
-        obj->_C1 = 0;
-        obj->hasShadow = 1;
-        obj->actor = (DKJungleActor*)(((u8*)hugeAnimStruct.actorTables[3]) + (lbl_3_bss_B219 + obj->index) * 0x90 + 0x34);
-        obj->_C4 = 0;
-        obj->_99 = 1;
+    if (!scanBoneAttachmentData(actor->list)) {
+        fn_3_F3BB0(obj);
     } else {
         AnimateActorBones(actor->list);
     }
@@ -1825,7 +1743,7 @@ void maybeGharialCTRLRel(DKJungleKlaptrap* obj) {
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
     CTRLSetRotation((Control*)obj, 0.0f, obj->rotY, 0.0f);
     CTRLSetScale((Control*)obj, 1.0f, 1.0f, 1.0f);
-    actorSetAnimBank((ACTActor*)obj->actor, lbl_3_bss_B154[0]);
+    actorSetAnimBank((ACTActor*)obj->actor, klaptrapAnimBanks[0]);
     obj->actor->applyAnimation = 1;
     obj->_C0 = 0;
 }
@@ -1886,7 +1804,7 @@ void klaptrapControl(StadiumObject* o) {
         dkKlaptrapRoamUpdate(obj);
         break;
     case 2:
-        dkKlaptrapChaseUpdate((StadiumObject*)obj);
+        dkKlaptrapChaseUpdate(obj);
         break;
     case 4:
         dkKlaptrapLaunchedUpdate(obj);
@@ -1900,24 +1818,60 @@ void klaptrapControl(StadiumObject* o) {
     }
 }
 
+static inline void klaptrapTurnTowardHome(DKJungleKlaptrap* obj) {
+    Vec to;
+    Vec fwd;
+    Vec cross;
+    f32 angle;
+    f32 dot;
+
+    to.x = jungleKlaptrapData[obj->index].pos.x - obj->pos.x;
+    to.y = 0.0f;
+    to.z = jungleKlaptrapData[obj->index].pos.z - obj->pos.z;
+    PSVECNormalize(&to, &to);
+    angle = -(0.017453292f * obj->rotY);
+    fwd.x = cos(angle);
+    fwd.y = 0.0f;
+    fwd.z = sin(angle);
+    PSVECNormalize(&fwd, &fwd);
+    dot = PSVECDotProduct(&to, &fwd);
+    if (dot < -1.0) {
+        dot = -1.0f;
+    }
+    obj->turnAngle = 57.29578f * (f32)acos(dot);
+    PSVECCrossProduct(&to, &fwd, &cross);
+    if (cross.y < 0.0f) {
+        obj->turnDir = 1;
+    } else {
+        obj->turnDir = -1;
+    }
+}
+
+static inline void klaptrapOffsetPos(Vec* out, Vec* pos, f32 x, f32 y, f32 z) {
+    out->x = pos->x + x;
+    out->y = pos->y + y;
+    out->z = pos->z + z;
+}
+
 // .text:0x000F082C size:0x778 mapped:0x8072F8C0
 void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
-    DKJungleKlaptrapTuning* tune = (DKJungleKlaptrapTuning*)&barrelRollSfxEmitterId;
     Vec next;
     InMemFielder* fielder;
-    f32 rad;
-    BOOL outside;
     u32 i;
+    f32 c;
+    f32 s;
+    f32 angle;
 
     for (i = 0; i < 9; i++) {
         fielder = &g_Fielders[i];
-        if (fielder != NULL) {
-            if (!isPosOutsideKlaptrapZone(*(Vec*)&fielder->pos, obj->kind) && fielder->jumpY <= 0.0f) {
-                obj->_C1 = i;
-                obj->state = 2;
-                actorSetAnimBank((ACTActor*)obj->actor, lbl_3_bss_B154[1]);
-                return;
-            }
+        if (fielder == NULL) {
+            break;
+        }
+        if (!isPosOutsideKlaptrapZone(*(Vec*)&fielder->pos, obj->kind) && fielder->jumpY <= 0.0f) {
+            obj->_C1 = i;
+            obj->state = 2;
+            actorSetAnimBank((ACTActor*)obj->actor, klaptrapAnimBanks[1]);
+            return;
         }
     }
     switch (obj->state) {
@@ -1940,42 +1894,13 @@ void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
     case 1:
         if (obj->timer < 20) {
             obj->timer++;
-            rad = 0.017453292f * -obj->rotY;
-            {
-                f32 c = (f32)cos(rad);
-                f32 s = (f32)sin(rad);
-                next.x = obj->pos.x + (f32)(0.08 * c);
-                next.y = obj->pos.y + 0.0f;
-                next.z = obj->pos.z + (f32)(0.08 * s);
-            }
-            outside = isPosOutsideKlaptrapZone(next, obj->kind) != 0;
-            if (outside) {
-                DKJungleKlaptrapData* data = (DKJungleKlaptrapData*)((u8*)tune + 0x184) + obj->index;
-                Vec toTarget;
-                Vec heading;
-                Vec cross;
-                f32 dot;
-
-                toTarget.x = data->pos.x - obj->pos.x;
-                toTarget.y = 0.0f;
-                toTarget.z = data->pos.z - obj->pos.z;
-                PSVECNormalize(&toTarget, &toTarget);
-                rad = -(0.017453292f * obj->rotY);
-                heading.x = (f32)cos(rad);
-                heading.y = 0.0f;
-                heading.z = (f32)sin(rad);
-                PSVECNormalize(&heading, &heading);
-                dot = PSVECDotProduct(&toTarget, &heading);
-                if (dot < -1.0) {
-                    dot = -1.0f;
-                }
-                obj->turnAngle = 57.29578f * (f32)acos(dot);
-                PSVECCrossProduct(&toTarget, &heading, &cross);
-                if (cross.y < 0.0f) {
-                    obj->turnDir = 1;
-                } else {
-                    obj->turnDir = -1;
-                }
+            angle = -obj->rotY;
+            angle *= 0.017453292f;
+            c = cos(angle);
+            s = sin(angle);
+            klaptrapOffsetPos(&next, &obj->pos, 0.08 * c, 0.0f, 0.08 * s);
+            if (fn_3_EF7B4(next, obj->kind) != FALSE) {
+                klaptrapTurnTowardHome(obj);
                 obj->state = 0;
             } else {
                 obj->pos.x = next.x;
@@ -1998,71 +1923,66 @@ void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
 }
 
 // .text:0x000F0224 size:0x608 mapped:0x8072F2B8
-void dkKlaptrapChaseUpdate(StadiumObject* o) {
-    DKJungleKlaptrap* obj = (DKJungleKlaptrap*)o;
+void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj) {
     Vec next;
-    Vec v;
+    Vec diff;
     Vec dir;
-    Vec axisX = {1.0f, 0.0f, 0.0f};
-    InMemFielder* fielder = &g_Fielders[obj->_C1];
-    DKJungleCarrier* carrier = (DKJungleCarrier*)hugeAnimStruct.objects[obj->_C1];
-    DKJungleKlaptrapTuning* tune = (DKJungleKlaptrapTuning*)&barrelRollSfxEmitterId;
-    u8* base = (u8*)&lbl_3_bss_AEE0;
-    f32 deg;
-    f32 dist;
+    Vec right = {1.0f, 0.0f, 0.0f};
+    DKJungleCarrier* player;
+    InMemFielder* fielder;
+    DKJungleKlaptrap* other;
+    f32 angle;
     u32 i;
-    BOOL outside;
 
+    player = (DKJungleCarrier*)hugeAnimStruct.objects[obj->_C1];
+    fielder = &g_Fielders[obj->_C1];
     if (isPosOutsideKlaptrapZone(*(Vec*)&fielder->pos, obj->kind)) {
         obj->state = 1;
         obj->_C1 = -1;
-        actorSetAnimBank((ACTActor*)obj->actor, *(u32*)(base + 0x274));
+        actorSetAnimBank((ACTActor*)obj->actor, klaptrapAnimBanks[0]);
         obj->timer = 0;
         return;
     }
-    v.x = fielder->pos.x - obj->pos.x;
-    v.y = 0.0f;
-    v.z = fielder->pos.z - obj->pos.z;
-    PSVECNormalize(&v, &dir);
-    next.x = 0.12 * dir.x + obj->pos.x;
+    diff.x = fielder->pos.x - obj->pos.x;
+    diff.y = 0.0f;
+    diff.z = fielder->pos.z - obj->pos.z;
+    PSVECNormalize(&diff, &dir);
+    next.x = obj->pos.x + 0.12 * dir.x;
     next.y = obj->pos.y;
-    next.z = 0.12 * dir.z + obj->pos.z;
-    outside = fn_3_EF7B4(next, obj->kind) != 0;
-    if (!outside) {
+    next.z = obj->pos.z + 0.12 * dir.z;
+    if (fn_3_EF7B4(next, obj->kind) == FALSE) {
         obj->pos.x = next.x;
         obj->pos.y = next.y;
         obj->pos.z = next.z;
     }
-    PSVECNormalize(&axisX, &axisX);
-    deg = 57.29578f * (f32)acos(PSVECDotProduct(&dir, &axisX));
-    if (v.z < 0.0f) {
-        deg = 360.0f - deg;
+    PSVECNormalize(&right, &right);
+    angle = 57.29578f * (f32)acos(PSVECDotProduct(&dir, &right));
+    if (diff.z < 0.0f) {
+        angle = 360.0f - angle;
     }
-    obj->rotY = -deg;
-    memset(&v, 0, sizeof(Vec));
-    getAnimationCollisionOffset(obj->_C1, 0x23, &v);
-    v.y *= -1.0f;
-    dist = sqrt(pow(fielder->pos.x - obj->pos.x, 2.0) + pow(fielder->pos.z - obj->pos.z, 2.0));
-    if (dist < 1.25f) {
-        if (fabs(v.y) <= 0.5) {
-            fn_3_F13F8((DKJungleObject*)obj);
-            for (i = 0; i < ((DKJungleBss*)base)->numObjects; i++) {
-                if (i != obj->index) {
-                    DKJungleKlaptrap* other = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[i + ((DKJungleBss*)base)->objectIndex];
-                    if (other->state == 3 && other->_C1 == obj->_C1) {
-                        obj->_C0++;
-                    }
+    obj->rotY = -angle;
+    memset(&diff, 0, sizeof(Vec));
+    getAnimationCollisionOffset(obj->_C1, 0x23, &diff);
+    diff.y *= -1.0f;
+    if ((f32)sqrt(pow(fielder->pos.x - obj->pos.x, 2.0) + pow(fielder->pos.z - obj->pos.z, 2.0)) < 1.25f &&
+        fabsInline(diff.y) <= 0.5) {
+        fn_3_F13F8((DKJungleObject*)obj);
+        for (i = 0; i < numObjects; i++) {
+            if (i != obj->index) {
+                other = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[i + objectIndex];
+                if (other->state == 3 && other->_C1 == obj->_C1) {
+                    obj->_C0++;
                 }
             }
-            obj->timer = 0;
-            obj->state = 3;
-            if (isWorldPosOnScreen((Vec*)&fielder->pos)) {
-                dkPlayHazardSfx(0xa);
-            }
-            g_Fielders[obj->_C1].attachedKlaptrapCount++;
-            obj->_C2 = fielder->CharID;
-            obj->_C3 = carrier->ownerId;
         }
+        obj->timer = 0;
+        obj->state = 3;
+        if (isWorldPosOnScreen((Vec*)&fielder->pos)) {
+            dkPlayHazardSfx(10);
+        }
+        g_Fielders[obj->_C1].attachedKlaptrapCount++;
+        obj->_C2 = fielder->CharID;
+        obj->_C3 = player->ownerId;
     }
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
     CTRLSetRotation((Control*)obj, 0.0f, obj->rotY, 0.0f);
@@ -2072,16 +1992,15 @@ void dkKlaptrapChaseUpdate(StadiumObject* o) {
 
 // .text:0x000F0184 size:0xA0 mapped:0x8072F218
 void fn_3_F0184(void) {
-    u8* base = (u8*)&lbl_3_bss_AEE0;
     DKJungleKlaptrap* obj;
     u32 i;
 
-    if (base[8] != 0) {
+    if (lbl_3_bss_AEE8 != 0) {
         removeCurrentDrawingItem();
-        base[8] = 0;
+        lbl_3_bss_AEE8 = 0;
     } else {
-        for (i = 0; i < base[0x33C]; i++) {
-            obj = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[i + base[0x33B]];
+        for (i = 0; i < numObjects; i++) {
+            obj = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[i + objectIndex];
             if (obj != NULL && obj->state == 3) {
                 fn_3_EFB54(obj);
             }
@@ -2091,118 +2010,116 @@ void fn_3_F0184(void) {
 
 // .text:0x000EFB54 size:0x630 mapped:0x8072EBE8
 void fn_3_EFB54(DKJungleKlaptrap* obj) {
-    Quaternion tiltZ;
-    Quaternion tiltY;
-    Quaternion result;
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec off;
+    Vec right = {1.0f, 0.0f, 0.0f};
+    Vec u;
+    Vec w;
     Vec axis;
-    Vec side;
-    Vec flat;
-    Vec p;
-    Vec offset = {0.0f, 0.0f, 0.0f};
-    Vec axisX = {1.0f, 0.0f, 0.0f};
+    Quaternion q;
+    Quaternion q1;
+    Quaternion q2;
     DKJungleCarrier* carrier;
-    f32 ang;
-    f32 h;
-    f32 r;
-    s8 sel;
-    int i;
+    s32 i;
+    s8 side;
+    f32 angle;
+    f32 depth;
+    f32 radius;
+    f32 yaw;
 
     carrier = (DKJungleCarrier*)hugeAnimStruct.objects[obj->_C1];
-    if (carrier != NULL) {
-        if (carrier->ownerId != obj->_C3) {
-            for (i = 0; i < 9; i++) {
-                carrier = (DKJungleCarrier*)hugeAnimStruct.objects[i];
-                if (carrier != NULL && obj->_C3 == carrier->ownerId) {
-                    obj->_C1 = carrier->animIdx;
-                    break;
-                }
-            }
-        }
-        if (carrier != NULL) {
-            memset(&offset, 0, sizeof(Vec));
-            if (carrier->_25A == 0) {
-                getAnimationCollisionOffset(carrier->animIdx, 0x22, &offset);
-                sel = -1;
-            } else {
-                getAnimationCollisionOffset(carrier->animIdx, 0x1E, &offset);
-                sel = 1;
-            }
-            switch (obj->_C0) {
-            case 0:
-                ang = -carrier->rotY - 0.017453292f * (f32)(sel * 30 + 90);
-                break;
-            case 1:
-                ang = -carrier->rotY - 0.017453292f * (f32)(sel * 30 + 60);
-                break;
-            case 2:
-                ang = -carrier->rotY - 0.017453292f * (f32)(sel * 30 + 120);
+    if (carrier == NULL) {
+        return;
+    }
+    if (carrier->ownerId != obj->_C3) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+            carrier = (DKJungleCarrier*)hugeAnimStruct.objects[i];
+            if (carrier != NULL && obj->_C3 == carrier->ownerId) {
+                obj->_C1 = carrier->animIdx;
                 break;
             }
-            if (offset.y < 0.0f) {
-                h = offset.y;
-                if (h < -2.5f) {
-                    h = -2.5f;
-                }
-                r = sqrt(6.25f - h * h);
-            } else {
-                h = 0.0f;
-                r = 2.5f;
-            }
-            p.x = -r * (f32)cos(ang);
-            p.y = -h;
-            p.z = -r * (f32)sin(ang);
-            offset.x += p.x * 0.5f;
-            offset.y += p.y * 0.5f;
-            offset.z += p.z * 0.5f;
-            offset.y *= -1.0f;
-            obj->pos = offset;
-            p.x *= -1.0f;
-            p.y *= -1.0f;
-            p.z *= -1.0f;
-            flat = p;
-            side = p;
-            side.z = 0.0f;
-            flat.y = 0.0f;
-            side.x = sqrt(pow(p.x, 2.0) + pow(p.z, 2.0));
-            if (0.0f != r) {
-                PSVECNormalize(&flat, &flat);
-            }
-            PSVECNormalize(&side, &side);
-            ang = acos(PSVECDotProduct(&flat, &axisX));
-            obj->rotY = 57.29578f * -ang;
-            if (flat.z < 0.0f) {
-                obj->rotY = 360.0f - obj->rotY;
-            }
-            axis.x = 0.0f;
-            axis.y = 1.0f;
-            axis.z = 0.0f;
-            C_QUATRotAxisRad(&tiltY, &axis, 0.017453292f * obj->rotY);
-            ang = acos(PSVECDotProduct(&side, &axisX));
-            obj->_B0 = 57.29578f * ang;
-            if (side.y < 0.0f) {
-                obj->_B0 = 360.0f - obj->_B0;
-            }
-            axis.x = 0.0f;
-            axis.y = 0.0f;
-            axis.z = 1.0f;
-            C_QUATRotAxisRad(&tiltZ, &axis, 0.017453292f * obj->_B0);
-            PSQUATMultiply(&tiltY, &tiltZ, &result);
-            PSQUATNormalize(&result, &result);
-            if (PSQUATDotProduct(&result, &result) == 0.0f) {
-                axis.x = 0.0f;
-                axis.y = 1.0f;
-                axis.z = 0.0f;
-                C_QUATRotAxisRad(&result, &axis, 0.0f);
-            }
-            if (carrier->_25D != 1) {
-                obj->hasShadow = 0;
-            } else {
-                obj->hasShadow = 1;
-            }
-            CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
-            CTRLSetQuat((Control*)obj, result.x, result.y, result.z, result.w);
         }
     }
+    if (carrier == NULL) {
+        return;
+    }
+    memset(&pos, 0, sizeof(Vec));
+    if (!carrier->_25A) {
+        getAnimationCollisionOffset(carrier->animIdx, 0x22, &pos);
+        side = -1;
+    } else {
+        getAnimationCollisionOffset(carrier->animIdx, 0x1E, &pos);
+        side = 1;
+    }
+    switch (obj->_C0) {
+    case 0:
+        angle = -carrier->rotY - 0.017453292f * (side * 30 + 90);
+        break;
+    case 1:
+        angle = -carrier->rotY - 0.017453292f * (side * 30 + 60);
+        break;
+    case 2:
+        angle = -carrier->rotY - 0.017453292f * (side * 30 + 120);
+        break;
+    }
+    if (pos.y < 0.0f) {
+        depth = pos.y;
+        if (pos.y < -2.5f) {
+            depth = -2.5f;
+        }
+        radius = sqrt(6.25f - depth * depth);
+    } else {
+        depth = 0.0f;
+        radius = 2.5f;
+    }
+    off.x = -radius * (f32)cos(angle);
+    off.y = -depth;
+    off.z = -radius * (f32)sin(angle);
+    pos.x += off.x / 2.0f;
+    pos.y += off.y / 2.0f;
+    pos.z += off.z / 2.0f;
+    pos.y *= -1.0f;
+    off.x *= -1.0f;
+    off.y *= -1.0f;
+    off.z *= -1.0f;
+    obj->pos = pos;
+    u = w = off;
+    w.z = 0.0f;
+    u.y = 0.0f;
+    w.x = sqrt(pow(off.x, 2.0) + pow(off.z, 2.0));
+    if (0.0f != radius) {
+        PSVECNormalize(&u, &u);
+    }
+    PSVECNormalize(&w, &w);
+    yaw = acos(PSVECDotProduct(&u, &right));
+    obj->rotY = 57.29578f * -yaw;
+    if (u.z < 0.0f) {
+        obj->rotY = 360.0f - obj->rotY;
+    }
+    axis.x = axis.z = 0.0f;
+    axis.y = 1.0f;
+    C_QUATRotAxisRad(&q1, &axis, 0.017453292f * obj->rotY);
+    obj->_B0 = 57.29578f * (f32)acos(PSVECDotProduct(&w, &right));
+    if (w.y < 0.0f) {
+        obj->_B0 = 360.0f - obj->_B0;
+    }
+    axis.x = axis.y = 0.0f;
+    axis.z = 1.0f;
+    C_QUATRotAxisRad(&q2, &axis, 0.017453292f * obj->_B0);
+    PSQUATMultiply(&q1, &q2, &q);
+    PSQUATNormalize(&q, &q);
+    if (!PSQUATDotProduct(&q, &q)) {
+        axis.x = axis.z = 0.0f;
+        axis.y = 1.0f;
+        C_QUATRotAxisRad(&q, &axis, 0.0f);
+    }
+    if (carrier->_25D != 1) {
+        obj->hasShadow = FALSE;
+    } else {
+        obj->hasShadow = TRUE;
+    }
+    CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
+    CTRLSetQuat((Control*)obj, q.x, q.y, q.z, q.w);
 }
 
 // .text:0x000EF930 size:0x224 mapped:0x8072E9C4
@@ -2275,48 +2192,50 @@ BOOL fn_3_EF7B4(Vec pos, u8 zone) {
 
 // .text:0x000EF55C size:0x258 mapped:0x8072E5F0
 u8 isPosOutsideKlaptrapZone(Vec pos, u8 zone) {
-    u8 orderAlt[4] = {1, 3, 0, 2};
-    u8 order[4] = {0, 1, 2, 3};
+    u8 orderAlt[2][2] = { { 1, 3 }, { 0, 2 } };
+    u8 order[2][2] = { { 0, 1 }, { 2, 3 } };
     const DKJungleZoneCorner* corners;
     Vec toPos;
     Vec edge;
     Vec cross;
     u32 i;
-    s8 sign;
+    s32 sign;
 
     if (pos.y > 0.0f) {
-        return 1;
+        return TRUE;
     }
     corners = lbl_3_data_1B824[zone];
-    for (sign = -1, i = 0; i < 2; sign += 2, i++) {
-        toPos.x = pos.x - corners[orderAlt[i * 2]].x;
-        toPos.y = 0.0f;
-        toPos.z = pos.z - corners[orderAlt[i * 2]].z;
-        edge.x = corners[orderAlt[i * 2 + 1]].x - corners[orderAlt[i * 2]].x;
-        edge.z = corners[orderAlt[i * 2 + 1]].z - corners[orderAlt[i * 2]].z;
+    for (i = 0; i < 2; i++) {
+        sign = i * 2 - 1;
+        toPos.x = pos.x - corners[orderAlt[i][0]].x;
+        toPos.z = pos.z - corners[orderAlt[i][0]].z;
+        edge.x = corners[orderAlt[i][1]].x - corners[orderAlt[i][0]].x;
+        edge.z = corners[orderAlt[i][1]].z - corners[orderAlt[i][0]].z;
         edge.y = 0.0f;
+        toPos.y = 0.0f;
         PSVECNormalize(&toPos, &toPos);
         PSVECNormalize(&edge, &edge);
         PSVECCrossProduct(&edge, &toPos, &cross);
-        if (cross.y * (f32)sign < 0.0f) {
-            return 1;
+        if (cross.y * (f32)(s8)sign < 0.0f) {
+            return TRUE;
         }
     }
-    for (sign = -1, i = 0; i < 2; sign += 2, i++) {
-        toPos.x = pos.x - corners[order[i * 2]].x;
-        toPos.y = 0.0f;
-        toPos.z = pos.z - corners[order[i * 2]].z;
-        edge.x = corners[order[i * 2 + 1]].x - corners[order[i * 2]].x;
-        edge.z = corners[order[i * 2 + 1]].z - corners[order[i * 2]].z;
+    for (i = 0; i < 2; i++) {
+        sign = i * 2 - 1;
+        toPos.x = pos.x - corners[order[i][0]].x;
+        toPos.z = pos.z - corners[order[i][0]].z;
+        edge.x = corners[order[i][1]].x - corners[order[i][0]].x;
+        edge.z = corners[order[i][1]].z - corners[order[i][0]].z;
         edge.y = 0.0f;
+        toPos.y = 0.0f;
         PSVECNormalize(&toPos, &toPos);
         PSVECNormalize(&edge, &edge);
         PSVECCrossProduct(&edge, &toPos, &cross);
-        if (cross.y * (f32)sign < 0.0f) {
-            return 1;
+        if (cross.y * (f32)(s8)sign < 0.0f) {
+            return TRUE;
         }
     }
-    return 0;
+    return FALSE;
 }
 
 // .text:0x000EF408 size:0x154 mapped:0x8072E49C
@@ -2352,28 +2271,26 @@ void jungleStadiumObjectRelated(DKJungleKlaptrap* obj) {
 
 // .text:0x000EF3D4 size:0x34 mapped:0x8072E468
 void fn_3_EF3D4(StadiumObject* obj, u8 idx) {
-    actorSetAnimBank((ACTActor*)obj->model, lbl_3_bss_B154[idx]);
+    actorSetAnimBank((ACTActor*)obj->model, klaptrapAnimBanks[idx]);
 }
 
 // .text:0x000EF21C size:0x1B8 mapped:0x8072E2B0
 void fn_3_EF21C(DKJungleKlaptrap* obj) {
-    DKJungleKlaptrapTuning* tune = (DKJungleKlaptrapTuning*)&barrelRollSfxEmitterId;
-
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && isWorldPosOnScreen(&obj->pos)) {
         switch (obj->state) {
         case 0:
-            if (obj->timer % tune->dustInterval[0] == 0) {
-                spawnDustPuff(&obj->pos, 0, tune->dustSize[0], 0.0f);
+            if (obj->timer % klaptrapDustInterval0 == 0) {
+                spawnDustPuff(&obj->pos, 0, klaptrapDustSize0, 0.0f);
             }
             break;
         case 1:
-            if (obj->timer % tune->dustInterval[1] == 0) {
-                spawnDustPuff(&obj->pos, 0, tune->dustSize[1], 0.0f);
+            if (obj->timer % klaptrapDustInterval1 == 0) {
+                spawnDustPuff(&obj->pos, 0, klaptrapDustSize1, 0.0f);
             }
             break;
         case 2:
-            if (obj->timer % tune->dustInterval[2] == 0) {
-                spawnDustPuff(&obj->pos, 1, tune->dustSize[2], tune->dustHeight);
+            if (obj->timer % klaptrapDustInterval2 == 0) {
+                spawnDustPuff(&obj->pos, 1, klaptrapDustSize2, klaptrapDustHeight);
                 dkPlayHazardSfx(8);
             }
             break;
@@ -2399,9 +2316,9 @@ void klaptrapHitAnimation(int idx) {
         dir.y = 0.0f;
         dir.z = g_Ball.physicsSubstruct.velocity.z;
         PSVECNormalize(&dir, &dir);
-        ang = (f32)acos(PSVECDotProduct(&fwd, &dir));
+        ang = acosInline(PSVECDotProduct(&fwd, &dir));
         if (dir.z < 0.0f) {
-            ang = 6.283185258507729 - ang;
+            ang = 360.0 * 0.017453292f - ang;
         }
         obj->hitAngle = ang;
         obj->_BC = 0.5f;
@@ -2410,11 +2327,10 @@ void klaptrapHitAnimation(int idx) {
         if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_FIELDED && inningSetting.starSkillsSetting != 0) {
             CTRLGetTranslation((Control*)obj, &trans.x, &trans.y, &trans.z);
             stadiumStarAwarded(trans.x, trans.y - 5.0f, trans.z);
-            obj->awarded = 1;
+            obj->awarded = TRUE;
         }
         dkPlayHazardSfx(9);
-        processFielderAutoCatch();
-        g_FieldingLogic.knockoutFinished = 1;
+        fn_3_F466C();
     }
 }
 
@@ -2466,31 +2382,29 @@ void fn_3_EEE3C(void) {
 
 // .text:0x000EECF4 size:0x148 mapped:0x8072DD88
 void fn_3_EECF4(void) {
-    DKJungleBss* bss = (DKJungleBss*)&lbl_3_bss_AEE0;
-    f32 (*m)[3];
-    u32 y;
     u32 x;
-    int idx;
+    u32 y;
+    s32 offset;
 
-    m = bss->indMtx;
-    m[0][0] = 0.01f;
-    m[0][1] = 0.0f;
-    m[0][2] = 0.0f;
-    m[1][0] = 0.0f;
-    m[1][1] = 0.01f;
-    m[1][2] = 0.0f;
-    GXSetIndTexMtx(GX_ITM_0, m, 2);
-    if ((bss->texBuf = fn_3_B9534(16, 16, &bss->texObj)) == NULL) {
-        OSPanic("sta_c5.c", 0x1028, "error\n");
+    jungleIndTexMtx[0][0] = 0.01f;
+    jungleIndTexMtx[0][1] = 0.0f;
+    jungleIndTexMtx[0][2] = 0.0f;
+    jungleIndTexMtx[1][0] = 0.0f;
+    jungleIndTexMtx[1][1] = 0.01f;
+    jungleIndTexMtx[1][2] = 0.0f;
+    GXSetIndTexMtx(GX_ITM_0, jungleIndTexMtx, 2);
+    jungleIndTexData = fn_3_B9534(0x10, 0x10, &jungleIndTexObj);
+    if (jungleIndTexData == NULL) {
+        OSPanic("sta_c5.c", 4136, "error\n");
     }
-    for (y = 0; y < 16; y++) {
-        for (x = 0; x < 16; x++) {
-            idx = fn_800247E4(x, y, 16, 2);
-            bss->texBuf[idx] = (u8)(rand() % 200) + 0x1B;
-            bss->texBuf[idx + 1] = (u8)(rand() % 200) + 0x1B;
+    for (y = 0; y < 0x10; y++) {
+        for (x = 0; x < 0x10; x++) {
+            offset = fn_800247E4(x, y, 0x10, 2);
+            jungleIndTexData[offset] = (u8)(rand() % 200) + 27;
+            jungleIndTexData[offset + 1] = (u8)(rand() % 200) + 27;
         }
     }
-    memset((u8*)bss + 0x38, 1, 0x200);
+    memset(lbl_3_bss_AF18, 1, sizeof(lbl_3_bss_AF18));
 }
 
 // .text:0x000EEB94 size:0x160 mapped:0x8072DC28
@@ -2506,8 +2420,8 @@ void fn_3_EEB94(void) {
         for (x = 0; x < 16; x++) {
             idx = fn_800247E4(x, y, 16, 2);
             dir = (s8*)lbl_3_bss_AF18;
-            a = lbl_3_bss_B118.texBuf[idx];
-            b = lbl_3_bss_B118.texBuf[idx + 1];
+            a = jungleIndTexData[idx];
+            b = jungleIndTexData[idx + 1];
             a += dir[idx] * (rand() % 14 + 8);
             b += dir[idx + 1] * (rand() % 14 + 8);
             if (a >= 227) {
@@ -2524,32 +2438,28 @@ void fn_3_EEB94(void) {
                 b++;
                 dir[idx + 1] = 1;
             }
-            lbl_3_bss_B118.texBuf[idx] = a;
-            lbl_3_bss_B118.texBuf[idx + 1] = b;
+            jungleIndTexData[idx] = a;
+            jungleIndTexData[idx + 1] = b;
         }
     }
 }
 
 // .text:0x000EE96C size:0x228 mapped:0x8072DA00
 void fn_3_EE96C(Vec* pos) {
-    Mtx mtx;
+    Mtx view;
     Vec dir;
-    Vec down = {0.0f, -1.0f, 0.0f};
-    DKJungleBss* bss;
-    camera_803c639c_s* cam;
+    Vec down = { 0.0f, -1.0f, 0.0f };
+    camera_803c639c_s* camera;
     f32 dist;
-    f32 clamped;
     f32 scale;
+    f32 range;
+    s32 scaleS;
+    s32 scaleT;
     f32 tilt;
-    f32* ind;
-    int sScale;
-    int tScale;
 
-    bss = (DKJungleBss*)&lbl_3_bss_AEE0;
-    cam = fn_80052768_getCamera(returnsCurrentMode());
-    PSVECSubtract(&cam->eye, &cam->target, &dir);
-    clamped = PSVECMag(&dir);
-    if (clamped) {
+    camera = fn_80052768_getCamera(returnsCurrentMode());
+    PSVECSubtract(&camera->eye, &camera->target, &dir);
+    if (PSVECMag(&dir)) {
         PSVECNormalize(&dir, &dir);
     } else {
         dir.y = 0.0f;
@@ -2557,91 +2467,88 @@ void fn_3_EE96C(Vec* pos) {
         dir.z = 1.0f;
     }
     acos(PSVECDotProduct(&dir, &down));
-    PSVECSubtract(&cam->eye, pos, &dir);
-    clamped = PSVECMag(&dir);
-    dist = clamped;
-    if (clamped < 20.0f) {
-        clamped = 20.0f;
+    PSVECSubtract(&camera->eye, pos, &dir);
+    range = dist = PSVECMag(&dir);
+    if (dist < 20.0f) {
+        dist = 20.0f;
     }
-    PSMTXCopy(cam->view, mtx);
-    tilt = down.y * mtx[1][1];
-    scale = 0.19999999f / clamped;
-    ind = &bss->indMtx[0][0];
-    ind[0] = scale;
-    ind[4] = scale * (f32)(1.0 - fabs(0.5f * tilt));
-    if (dist < 35.0f) {
-        tScale = sScale = GX_ITS_16;
-    } else if (dist < 55.0f) {
-        tScale = sScale = GX_ITS_8;
+    PSMTXCopy(camera->view, view);
+    tilt = 1.0 - fabsInline(0.5f * (down.y * view[1][1]));
+    scale = 0.19999999f / dist;
+    jungleIndTexMtx[0][0] = scale;
+    jungleIndTexMtx[1][1] = scale * tilt;
+    if (range < 35.0f) {
+        scaleS = GX_ITS_16;
+        scaleT = GX_ITS_16;
+    } else if (range < 55.0f) {
+        scaleS = GX_ITS_8;
+        scaleT = GX_ITS_8;
     } else {
-        tScale = sScale = GX_ITS_4;
+        scaleS = GX_ITS_4;
+        scaleT = GX_ITS_4;
     }
-    bss->_14 = 0;
-    DCFlushRange(bss->texBuf, 0x200);
-    GXSetIndTexMtx(GX_ITM_0, bss->indMtx, 2);
-    GXLoadTexObj(&bss->texObj, GX_TEXMAP7);
+    lbl_3_bss_AEF4 = NULL;
+    DCFlushRange(jungleIndTexData, 0x200);
+    GXSetIndTexMtx(GX_ITM_0, jungleIndTexMtx, 2);
+    GXLoadTexObj(&jungleIndTexObj, GX_TEXMAP7);
     GXSetIndTexOrder(GX_IND_TEX_STAGE_0, GX_TEXCOORD0, GX_TEXMAP7);
     GXSetNumIndStages(1);
-    GXSetIndTexCoordScale(GX_IND_TEX_STAGE_0, sScale, tScale);
+    GXSetIndTexCoordScale(GX_IND_TEX_STAGE_0, scaleS, scaleT);
     GXSetTevIndWarp(GX_TEVSTAGE0, GX_IND_TEX_STAGE_0, GX_TRUE, GX_FALSE, GX_ITM_0);
 }
 
 // .text:0x000EE67C size:0x2F0 mapped:0x8072D710
 void fn_3_EE67C(DKJungleDispObj* obj, Mtx view) {
-    Mtx model;
+    Mtx mv;
     GXVtxDescList desc[GX_VA_MAX_ATTR + 1];
     DKJungleDrawEntry* entry;
-    int i;
-    int n;
-    u32 j;
-    int compSize;
+    s32 i;
+    s32 n;
+    s32 attr;
+    s32 shift;
+    u32 type;
 
-    PSMTXConcat(view, obj->mtx, model);
-    GXLoadPosMtxImm(model, 0);
-    GXSetCurrentMtx(0);
-    compSize = fn_3_EE0BC(obj->vertices->format);
-    GXSetArray(GX_VA_POS, obj->vertices->data, obj->vertices->stride * compSize);
+    PSMTXConcat(view, obj->mtx, mv);
+    GXLoadPosMtxImm(mv, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXSetArray(GX_VA_POS, obj->vertices->data, obj->vertices->stride * fn_3_EE0BC(obj->vertices->format));
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, obj->vertices->format >> 4, obj->vertices->format & 0xF);
     GXSetNumTexGens(1);
     entry = obj->drawList->entries;
-    for (i = 0; i < obj->drawList->count; i++, entry++) {
+    for (i = 0; i < obj->drawList->count; entry++, i++) {
         switch (entry->kind) {
         case 1:
             break;
         case DKJUNGLE_ENTRY_SETUP_VTX:
             GXClearVtxDesc();
             n = 0;
-            if ((entry->vtxDescBits & 3) != 0) {
-                desc[n].mAttr = GX_VA_PNMTXIDX;
-                desc[n].mType = entry->vtxDescBits & 3;
+            if (entry->vtxDescBits & 3) {
+                desc[0].mAttr = GX_VA_PNMTXIDX;
+                desc[0].mType = entry->vtxDescBits & 3;
                 n = 1;
             }
-            {
-                GXAttr attr;
-                u32 shift = 2;
-                for (attr = GX_VA_POS; attr <= GX_VA_TEX7; attr++, shift += 2) {
-                    u32 type = (entry->vtxDescBits >> shift) & 3;
-                    if (type != 0) {
-                        desc[n].mAttr = attr;
-                        desc[n].mType = type;
-                        n++;
-                    }
+            for (attr = GX_VA_POS, shift = 2; attr <= GX_VA_TEX7; attr++, shift += 2) {
+                type = (entry->vtxDescBits >> shift) & 3;
+                if (type != 0) {
+                    desc[n].mAttr = attr;
+                    desc[n].mType = type;
+                    n++;
                 }
-                {
-                    u32 type = (entry->vtxDescBits >> shift) & 3;
-                    if (type != 0) {
-                        desc[n].mAttr = attr;
-                        desc[n].mType = type;
-                        n++;
-                    }
-                }
+            }
+            type = (entry->vtxDescBits >> 26) & 3;
+            if (type != 0) {
+                desc[n].mAttr = attr;
+                desc[n].mType = type;
+                n++;
             }
             desc[n].mAttr = GX_VA_NULL;
             GXSetVtxDescv(desc);
             break;
         case DKJUNGLE_ENTRY_SETUP_EFFECT:
-            GXSetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
             fn_3_EE100(obj, view);
+            break;
+        case 4:
             break;
         }
         if (entry->displayList != NULL) {
@@ -2653,55 +2560,42 @@ void fn_3_EE67C(DKJungleDispObj* obj, Mtx view) {
 // .text:0x000EE388 size:0x2F4 mapped:0x8072D41C
 void fn_3_EE388(void) {
     f32 angle;
-    f32 step;
-    f32 targetMag;
-    f32 phase;
+    f32 limit;
 
-    if (lbl_3_data_1BA6D != 0) {
+    if (lbl_3_data_1BA6D) {
         rand();
-        angle = 6.2831855f * ((f32)rand() / 32767.0f);
+        angle = 6.2831855f * (rand() / 32767.0f);
         lbl_3_bss_AF0C.x = 0.01f * (f32)cos(angle);
         lbl_3_bss_AF0C.y = 0.01f * (f32)sin(angle);
         lbl_3_bss_AF0C.z = 0.0f;
         PSVECSubtract(&lbl_3_bss_AF0C, &lbl_3_data_1BA70, &lbl_3_data_1BA7C);
-        if (PSVECMag(&lbl_3_data_1BA7C) != 0.0f) {
+        if (PSVECMag(&lbl_3_data_1BA7C)) {
             PSVECNormalize(&lbl_3_data_1BA7C, &lbl_3_data_1BA7C);
         }
         PSVECScale(&lbl_3_data_1BA7C, 0.0005f, &lbl_3_data_1BA7C);
         lbl_3_data_1BA6D = 0;
     }
     PSVECAdd(&lbl_3_data_1BA70, &lbl_3_data_1BA7C, &lbl_3_data_1BA70);
-    targetMag = PSVECMag(&lbl_3_bss_AF0C);
-    if (PSVECMag(&lbl_3_data_1BA70) > targetMag) {
-        f32 vx = lbl_3_data_1BA7C.x * -1.0f;
-        f32 vy = lbl_3_data_1BA7C.y * -1.0f;
-        lbl_3_data_1BA7C.x = vx;
-        lbl_3_data_1BA7C.y = vy;
+    limit = PSVECMag(&lbl_3_bss_AF0C);
+    if (PSVECMag(&lbl_3_data_1BA70) > limit) {
+        lbl_3_data_1BA7C.x *= -1.0f;
+        lbl_3_data_1BA7C.y *= -1.0f;
         PSVECScale(&lbl_3_bss_AF0C, 2.0f, &lbl_3_bss_AF0C);
     } else if (PSVECDotProduct(&lbl_3_data_1BA70, &lbl_3_bss_AF0C) <= 0.0f) {
-        lbl_3_data_1BA70.y = 0.0f;
-        lbl_3_data_1BA70.x = 0.0f;
+        lbl_3_data_1BA70.x = lbl_3_data_1BA70.y = 0.0f;
         lbl_3_data_1BA6D = 1;
     }
-    if (lbl_3_data_1BA6E != 0) {
-        step = 0.0005f * (2.0 * ((f64)((f32)rand() / 32767.0f) - 0.5));
+    if (lbl_3_data_1BA6E) {
+        lbl_3_bss_AF08 = 0.0005f * (2.0 * (rand() / 32767.0f - 0.5));
         lbl_3_data_1BA6E = 0;
-        lbl_3_bss_AF08 = step;
+        lbl_3_bss_AF00 = 0.000025f * (fabsInline(lbl_3_bss_AF08) / lbl_3_bss_AF08);
         lbl_3_bss_AF04 = 0.0f;
-        lbl_3_bss_AF00 = 2.5e-05f * (fabs(step) / step);
     }
-    {
-        f64 absPhase;
-        f64 absStep28;
-        phase = lbl_3_bss_AF04 + lbl_3_bss_AF00;
-        absPhase = fabs(phase);
-        absStep28 = fabs(lbl_3_bss_AF08);
-        lbl_3_bss_AF04 = phase;
-        if (absPhase >= absStep28) {
-            lbl_3_bss_AF00 = lbl_3_bss_AF00 * -1.0f;
-        } else if ((int)(absPhase / phase) != (int)(absStep28 / lbl_3_bss_AF08)) {
-            lbl_3_data_1BA6E = 1;
-        }
+    lbl_3_bss_AF04 += lbl_3_bss_AF00;
+    if (fabsInline(lbl_3_bss_AF04) >= fabsInline(lbl_3_bss_AF08)) {
+        lbl_3_bss_AF00 *= -1.0f;
+    } else if ((s32)(fabsInline(lbl_3_bss_AF04) / lbl_3_bss_AF04) != (s32)(fabsInline(lbl_3_bss_AF08) / lbl_3_bss_AF08)) {
+        lbl_3_data_1BA6E = 1;
     }
 }
 
@@ -2781,24 +2675,24 @@ int fn_3_EE0BC(u8 flags) {
 
 // .text:0x000EDFAC size:0x110 mapped:0x8072D040
 void fn_3_EDFAC(void) {
-    u8* base = (u8*)&lbl_3_bss_AEE0;
-    int* emitters = (int*)(base + 0x18);
-    if (g_GameLogic.gameStatus != GAME_STATUS_MINIGAME_READY) {
-        if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
-            if (base[0x27C] == 0) {
-                updateAndRemoveStadiumEmitter(emitters[1]);
-                updateAndRemoveStadiumEmitter(emitters[0]);
-                base[0x27C] = 1;
-            }
-        } else if (base[0x27C] != 0) {
-            int newEmitter1 = initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, NULL, NULL, 4);
-            emitters[0] = initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 7, NULL, NULL, 5);
-            emitters[1] = newEmitter1;
-            base[0x27C] = 0;
-        } else {
-            updateOrRemoveEmitter(emitters[1], 0, 0);
-            updateOrRemoveEmitter(emitters[0], 0, 0);
+    if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_READY) {
+        return;
+    }
+    if (g_GameLogic.gameStatus == GAME_STATUS_PAUSED) {
+        if (!lbl_3_bss_B15C) {
+            updateAndRemoveStadiumEmitter(lbl_3_bss_AEFC);
+            updateAndRemoveStadiumEmitter(lbl_3_bss_AEF8);
+            lbl_3_bss_B15C = 1;
         }
+        return;
+    }
+    if (lbl_3_bss_B15C) {
+        lbl_3_bss_AEFC = initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 6, NULL, NULL, 4);
+        lbl_3_bss_AEF8 = initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 7, NULL, NULL, 5);
+        lbl_3_bss_B15C = 0;
+    } else {
+        updateOrRemoveEmitter(lbl_3_bss_AEFC, NULL, NULL);
+        updateOrRemoveEmitter(lbl_3_bss_AEF8, NULL, NULL);
     }
 }
 
