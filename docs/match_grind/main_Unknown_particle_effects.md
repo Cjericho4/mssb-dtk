@@ -1,13 +1,12 @@
-# main/Unknown/particle_effects  (.text 98.84%, 42/69 functions matched)
+# main/Unknown/particle_effects  (.text 99.06%, 43/69 functions matched)
 readability pass pending: fn_800340F4, fn_80034120, fn_800335EC; GX enum names in every draw function except minigamesGXStuff, fn_80033CC8 and fn_80033B58 (codegen-neutral, do in one sweep)
 
-All 27 remaining functions have previous attempts. The unit also needs its own data before it can flip to `Object(Matching)`: .data, .bss, .sdata and .sbss are 0% (lbl_803CBC70..lbl_803CBC84 and the tables are not defined in C), and the float constants are `@NNN` pool entries, not the target's named `.sdata2`/`.rodata` symbols. Several matched functions differ in objdiff only by those names. Other sections: .rodata 85.33, .sdata2 93.15, extab 99.57, extabindex 97.7.
+The remaining functions have previous attempts. The unit also needs its own data before it can flip to `Object(Matching)`: .data, .bss, .sdata and .sbss are 0% (lbl_803CBC70..lbl_803CBC84 and the tables are not defined in C), and the float constants are `@NNN` pool entries, not the target's named `.sdata2`/`.rodata` symbols. Several matched functions differ in objdiff only by those names. Other sections: .rodata 85.33, .sdata2 93.15, extab 99.57, extabindex 99.28.
 
 Functions are defined highest address first (`-inline deferred`), after the static inline helpers, the data and a forward-declaration block for all 69 functions. Insert new code at its address position. Each function that was inside a `#pragma dont_inline` range has its own on/reset pair; fn_800332B8 must stay `dont_inline` (callers lose 25 to 60 points when it inlines).
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_800324EC | exhausted | 87.16 | target keeps two dead store blocks (camera Vec, 32-word colour fill) |
 | fn_800328E0 | exhausted | 92.42 | corner stores through a second base register (gfx+0x1410); store order; registers |
 | fn_80027968 | exhausted | 94.51 | `divwu` by 7 for the hop count; prologue frame; gfx+0x90 pointer form (3052 vs 3012) |
 | fn_80031F34 | exhausted | 96.92 | `slwi` scheduled before `li r3,0x20` at the alloc call |
@@ -34,13 +33,6 @@ Functions are defined highest address first (`-inline deferred`), after the stat
 | fn_8002ECA0 | exhausted | 99.86 | alive (target r28) and link (target r25) swapped |
 | fn_800317C4 | exhausted | 99.94 | f20/f21 swap between the sin and cos values |
 | fn_8002C56C | exhausted | 99.98 | one `add` with swapped operands in the `total` sum |
-
-## fn_800324EC
-dead ends:
-- Volatile colour array (85.62, current); non-volatile array: the stores vanish (68.39). u32 index 67.86 to 78.98.
-- Helpers getMtxTrans / fillWords: 85.62 / 78.98. `volatile Vec cam` 85.42. An empty inline taking (&cam, colors): 68.39.
-- `colors[0] = c; for (i = 1; ...) colors[i] = colors[0];`: 85.07, the closest loop shape (30 unrolled + remainder), but an entry test remains.
-next: why the target keeps both dead blocks. The remainder loop reloads colors[0] and the trip count is 32, which suggests a fill whose first value MWCC does not treat as a known constant, and a cam address taken where the optimiser cannot see. See docs/matching/unsolved.md.
 
 ## fn_800328E0
 dead ends:
