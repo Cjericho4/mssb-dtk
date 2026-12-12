@@ -1,4 +1,4 @@
-# game/game/fielding/fielder  (.text 99.83%, 207/225 functions matched)
+# game/game/fielding/fielder  (.text 99.86%, 209/225 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
@@ -11,12 +11,10 @@
 | bobbleDirection | pending | 98.83 | getComponentsFromSAng arg setup |
 | updateSomeAutoMovementAssignments | pending | 98.13 | best init chain; block-3 assigned[4] reload |
 | selectFieldersForShallowPopUp | pending | 98.96 | GPR numbering from Hit_HorizontalAngle test |
-| knockoutRelated_FlyBall | pending | 99.48 | base reuse after inlined loop; dead guard |
+| knockoutRelated_FlyBall | pending | 99.48 | r30 reuse in the inlined coverage loop |
 | knockoutRelated_Grounder_Liner | pending | 99.65 | same as FlyBall |
-| setInitialFielderMovements_generalCase | pending | 99.83 | GPR numbering in sf3/sf5 blocks |
 | chooseSecondaryFielderFromClosestOutfielder | pending | 98.28 | g_Fielders base in r31, 0x20 frame |
 | ballThrownToEmptyBaseCatchAttempt | pending | 98.85 | callee-saved rotation |
-| divingCatch | pending | 98.85 | fail label structured form; camera_zoomIn block |
 | wallJumpInitialization | pending | 98.60 | fielder/idx*4 reg swap; unroll of search loop |
 | updateVariablesPostCatch | exhausted | 99.99 | lis g_Batter r5 vs r6 |
 | mag_BirdoSlidingCatchSetCoordinates | exhausted | 99.86 | coords f4/f5, diffX f6/f4 |
@@ -111,7 +109,7 @@ worked:
 - f = &g_Fielders[best] hoisted above best != -1 guard: 79.78 -> 82.03
 - targetX/targetZ float locals read once before loop: 84.46
 - helper calls and hoisted half-maxAcc: 84.46 -> 85.75 (older)
-next: dead cmpwi rX,0x9 / bge guard after the 9-fielder reset loop; no change reproduces it.
+next: the guard matches. The target reuses r30 for the reset loop after calcKnockoutCatchStrategy. Sharing the loop counter or passing the fielder array to the helper does not recover r30.
 
 ## knockoutRelated_Grounder_Liner
 dead ends:
@@ -119,17 +117,7 @@ dead ends:
 worked:
 - f = &g_Fielders[best] above guard: 78.99 -> 80.69
 - targetX/targetZ float locals before loop: 82.38 -> 84.92
-next: same dead cmpwi/bge guard as knockoutRelated_FlyBall.
-
-## setInitialFielderMovements_generalCase
-dead ends:
-- widen spread/lo/hi/angle to int: 30.2 (+743 instructions)
-- ternary secondaryFielder = cond ? 5 : 3: about 14 points worse
-worked:
-- sqx/sqz named before fielderSqrt; f = &g_Fielders[index] before index != -1 guard: 97.38 -> 99.58
-- polarity swap oldSecondary < 0 in tertiary block; avg = a + (b - a) / 2
-- selectedFielder = 0 store moved: 99.77 (regressed, not kept)
-next: none untried; 42 rows left are DIFF_ARG_MISMATCH in fielderSqrt FPR block.
+next: same r30 reuse as knockoutRelated_FlyBall.
 
 ## chooseSecondaryFielderFromClosestOutfielder
 dead ends:
@@ -145,16 +133,6 @@ dead ends:
 worked:
 - six catch-field inits duplicated into both branches; shared speedFactor: 87.62 -> 94.13
 next: none logged; residual is callee-saved rotation (loc r30/r27, fielder r28/r29).
-
-## divingCatch
-dead ends:
-- runningCatch body moved inside searchBackward loop: 97.80
-- BOOL hasSuction and integer width flips: no change
-worked:
-- int diveFrame; successCommon tail duplicated; if (diveFrame <= 0) ... else ...
-- block order foundFrame, fail, successCommon, beginBackwardSearch, finalizeBackward
-- rodata: 0.07f must be first used before 15.0f
-next: structured form of the fail label (13 gotos); residual is a 32 B camera_zoomIn block.
 
 ## wallJumpInitialization
 dead ends:
@@ -184,9 +162,8 @@ worked:
 - scaled offsets as separate statements (unfused fmuls/fadds): 94.39 -> 98.47
 - ratio, then diffs, then off *= ratio, then stores: 99.86
 - dive-branch y store after x/z; total = countDown = const: 99.09
-next: two raw (s8*) casts into g_Minigame at +0x18CC and +0x18F2 can be named minigameControlStruct fields (same code).
+next: isolate the seven remaining FPR differences in the X and Z coordinate updates.
 
 ## Open questions
-- divingCatch: the fail goto (13 gotos) has not been measured against a structured form.
-- divingCatch: the log gives 83.16 (session 48); report.json reads 98.85 and is used above.
+- divingCatch shares one dash ownership check across failed attempts. Duplicating that check at each exit scores 92.99%.
 - runOffBaseOverride keeps the two shared exits. A loop break followed by a base check scores 25.89%. Testing the mound first scores 80.93%. Inlining only the mound exit scores 81.52%.
