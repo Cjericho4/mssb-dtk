@@ -691,7 +691,7 @@ config.libs = [
             Object(NonMatching, "Unknown/File_0x80058050.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/File_0x80058394.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "Unknown/team_management_screens.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "Unknown/File_0x80061b9c.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "Unknown/File_0x80061b9c.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/File_0x8006236c.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/File_0x80062578.c"),
             Object(NonMatching, "Unknown/File_0x800625a4.c", extra_cflags=["-cpp_exceptions on"]),
