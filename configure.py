@@ -727,6 +727,7 @@ config.libs = [
             Object(Matching, "Unknown/mcard.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "Unknown/File_0x800acf14.c"),
             Object(NonMatching, "Unknown/movie.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "Unknown/movie_stream.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "Unknown/sound.c", extra_cflags=["-cpp_exceptions on", "-inline deferred"]),
             Object(NonMatching, "Unknown/sprt.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "Unknown/File_0x800bde8c.c", extra_cflags=["-cpp_exceptions on"]),

@@ -1,124 +1,54 @@
-# main/Unknown/movie  (.text 58.52%, 7/36 functions matched)
+# main/Unknown/movie  (.text 91.54%, 19/24 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_800AFFC0 | pending | 88.89 | cmp/sub ordering vs asm |
-| fn_800B0390 | pending | 67.40 | lbl base reload and store order |
-| fn_800B0580 | pending | 56.96 | same shape as fn_800B0390; store order |
-| fn_800AD490 | pending | 54.46 | return-value path; branch polarity of extsb/bge chain |
-| fn_800AD780 | pending | 62.95 | code==4 branch and lbl_803CC170 test order |
-| fn_800AD6BC | pending | 51.08 | extlwi/divwu ordering; ext term form unverified |
-| fn_800AD830 | pending | 67.37 | branch polarity of the code select |
-| fn_800ADB04 | pending | 96.29 | order of stores around lbl_803CC1AC |
-| fn_800B0134 | pending | 85.56 | loop/reload shape; OSRestoreInterrupts argument |
-| fn_800AD9F4 | pending | 65.76 | gate order and msg 3 placement |
-| fn_800B0008 | pending | 86.52 | wrap-branch register shape |
-| fn_800ADC40 | pending | 93.42 | thread stack/param args; sdata2 order |
-| fn_800AFC10 | pending | 59.09 | reset-store ordering |
-| fn_800B05E4 | pending | 57.65 | data_803C6780 read; alloc argument order |
-| fn_800B0230 | pending | 60.23 | error gate and ARQ argument order |
-| fn_800B03F4 | pending | 62.23 | error gate polarity and ARQ argument order |
-| fn_800AD500 | pending | 58.32 | pointer chain offsets; GXInitTexObj arguments |
-| fn_800ADD70 | pending | 66.56 | GXSetChanMatColor argument (see Open questions) |
-| MovStreamThread | pending | 75.95 | strncmp argument order; empty-loop delay |
-| fn_800AF9B4 | pending | 77.09 | auto-inlining of fn_800B0008/fn_800B0134 |
-| fn_800AE8B8 | pending | 92.11 | case 2 clear ordering |
-| fn_800AFD4C | pending | 69.84 | inlining of fn_800B0230/fn_800B03F4 |
-| fn_800AE5B8 | pending | 44.69 | fold movieMixInto into this function |
-| fn_800AF5FC | pending | 35.57 | 64-bit timing; slot rotation order |
-| fn_800AD070 | pending | 57.71 | slot-state gating order |
-| fn_800AF1A8 | pending | 72.62 | goto-based phases; 64-bit timing |
-| MovDecodeThread | pending | 30.87 | thread restructuring; 64-bit timing |
-| YUV2RGB | pending | 22.40 | packing format and tiling unverified |
-| YUV2RGB_ | pending | 20.98 | packing format and tiling unverified |
-
-## fn_800AFFC0
-next: check cmp/sub ordering against the asm.
-
-## fn_800B0390
-next: lbl base reload and store order differ from the target.
-
-## fn_800B0580
-next: same shape as fn_800B0390; compare store order.
-
-## fn_800AD490
-next: return-value path differs; check branch polarity of the extsb/bge chain.
-
-## fn_800AD780
-next: check the code==4 branch and lbl_803CC170 test order.
-
-## fn_800AD6BC
-next: extlwi/divwu ordering; the ext term form is not verified.
-
-## fn_800AD830
-next: branch polarity of the code select.
-
-## fn_800ADB04
-next: order of stores around lbl_803CC1AC.
-
-## fn_800B0134
-next: loop/reload shape; OSRestoreInterrupts argument taken from the disable return.
-
-## fn_800AD9F4
-next: gate order and msg 3 placement.
-
-## fn_800B0008
-next: wrap-branch register shape vs asm.
-
-## fn_800ADC40
-next: thread stack and parameter arguments; sdata2 order.
-
-## fn_800AFC10
-next: reset-store ordering vs asm.
-
-## fn_800B05E4
-next: data_803C6780 read and alloc argument order.
-
-## fn_800B0230
-next: error gate and ARQ argument order.
-
-## fn_800B03F4
-next: error gate polarity and ARQ argument order.
-
-## fn_800AD500
-next: pointer chain offsets and GXInitTexObj arguments.
-
-## fn_800ADD70
-next: the draft passes GXSetChanMatColor the value; the target passes its address.
-
-## MovStreamThread
-next: strncmp argument order and the empty-loop delay.
-
-## fn_800AF9B4
-next: the log says MWCC auto-inlines fn_800B0008 and fn_800B0134 because they are defined earlier in the TU. Reverse address order is the proposed fix; the log does not say it was tried.
-
-## fn_800AE8B8
-next: case 2 clear ordering.
-
-## fn_800AFD4C
-next: inlining of fn_800B0230 and fn_800B03F4 (same issue as fn_800AF9B4).
-
-## fn_800AE5B8
-next: fold movieMixInto into this function; the target has no separate symbol for it.
-
-## fn_800AF5FC
-next: 64-bit timing is approximated (__div2u/__div2i); slot rotation order.
+| fn_800AD070 | pending | 88.12 | Inline the status test without changing its standalone return sequence. |
+| fn_800AD6BC | pending | 83.88 | Schedule the aligned workspace sizes. |
+| fn_800ADC40 | pending | 93.42 | Keep the thread stack address and size as separate additions. |
+| YUV2RGB | pending | 56.88 | Recover table addressing and register lifetimes for RGBA8. |
+| YUV2RGB_ | pending | 48.84 | Recover the RGB565 pair packing sequence. |
 
 ## fn_800AD070
-next: slot-state gating order vs asm.
 
-## fn_800AF1A8
-next: goto-based phases (exit threading); 64-bit timing is approximated.
+The retry status is 0x12 or 0x80000003. The ready test checks all six planes.
+Use an 8-bit index and advance the slot pointer with it in the display loop.
+Read the dimensions before you toggle the texture index.
+A shared inline status helper reached 99.89% here. It changed the last
+`clrlwi` in fn_800AD490 to a conditional branch. Keep the working standalone
+function. The other difference is the mode byte in the resume helper.
 
-## MovDecodeThread
-next: thread restructuring; 64-bit timing is approximated.
+## fn_800AD6BC
+
+The calculation includes two aligned textures and six aligned frames.
+The audio length rounds up to a multiple of the DMA length, then scales by 28.
+The target starts with the sampling factors in r4 and r0, then reuses r4 for
+the audio length. Test a shared block-size expression with fn_800AD500.
+
+## fn_800ADC40
+
+The control and decode stacks start at work offsets 0x2500 and 0x3500.
+The target adds the stack sizes in separate instructions before OSCreateThread.
+MWCC folds each sum. A local pointer, an array member and an inline helper
+with the size as an argument produced the same result.
+
+## YUV2RGB
+
+The table at 0x803CBB08 selects YUV2RGB_ first and YUV2RGB second.
+The GX formats at 0x803CBAD8 are 4 and 6. Each RGBA8 tile stores 32 bytes of
+alpha and red, then 32 bytes of green and blue. Flush both cache lines after
+the second pair of rows. The target reads the clamp table with
+`lbz 0xA00(reg)`. MWCC tends to share the clamp base and use `lbzx`.
+
+## YUV2RGB_
+
+Each RGB565 tile stores 32 bytes. Use six green bits. The first blue value
+in each pair has an arithmetic right shift after a mask. The second uses
+a rotate and insert. Keep the cache flush on the last pair of rows.
 
 ## Open questions
-- Data sections (.data, .sbss, .sdata, .sdata2, .rodata) score 0%. The unit's globals are only extern-declared; the data pass is not done.
-- lbl_803C7A00: symbols.txt size is 0x10, but code reads to +0x20. MovieRingB is sized by use.
-- MovieDecoder state byte at 0x1BA takes the values 0, 1, 2, 4, 8, 9, 0x10. The repo has no enum for them; left as literals.
-- OSSendMessage/OSReceiveMessage ids 0 to 4 are literals in MovDecodeThread, MovStreamThread and fn_800AE8B8. No enum.
-- 64-bit timing math (fn_800AF5FC, fn_800AD070, fn_800AF1A8, fn_800AFD4C, MovDecodeThread) uses plain 64-bit C in place of __div2u/__div2i. Expect mismatches.
-- fn_800ADD70: the target passes a GXColor by address; the draft passes it by value.
-- MovDecodeThread returns void* and the target returns 0 at exit. Confirm the OSCreateThread cast.
-- YUV2RGB and YUV2RGB_: packing format and 4x4 tiling are unverified. Both score about 20%.
+
+- Check the range of the color table for extreme chroma values. A local
+  instruction comparison covered 35 synthetic frames per format. The output
+  bytes and cache-line addresses agreed for those frames. Playback is untested.
+- Recover the remaining static data and the pooled error strings. The
+  streaming code starts at 0x800AFBF0. See `docs/splits.md`.

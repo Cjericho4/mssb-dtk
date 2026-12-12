@@ -1,4 +1,4 @@
-#include "mssbTypes.h"
+#include "Unknown/File_0x800dfdd4.h"
 
 // 0x800DFDD4-0x800E6330: the HVQM4 ("HVQM4 1.3") movie decoder, the last code in
 // the link, called only from Unknown/movie.c (docs/splits.md, 2026-11-21).
@@ -66,7 +66,7 @@ typedef struct HVQM4Reader {
 } HVQM4Reader; // size 0x14
 
 // The decoder work buffer: three planes at +0, the stream readers at +0x30D8.
-typedef struct HVQM4Work {
+struct HVQM4Work {
     /* 0x0000 */ HVQM4Plane plane[3];
     /* 0x00A8 */ HVQM4Tree trees[6];   // 0x808 bytes each, shared by groups of readers
     /* 0x30D8 */ HVQM4Reader dcReader[3];     // per-plane escape-coded DC sums (also the contrast term in fn_800E3860)
@@ -87,16 +87,7 @@ typedef struct HVQM4Work {
     /* 0x3CCB */ u8 shift2;
     /* 0x3CCC */ u8 mvShiftX[2];
     /* 0x3CCE */ u8 mvShiftY[2];
-} HVQM4Work;
-
-// Sequence object handed out to the movie player (header fields at +4 are big-endian in the stream).
-typedef struct HVQM4Seq {
-    /* 0x00 */ HVQM4Work* work;
-    /* 0x04 */ u16 width;
-    /* 0x06 */ u16 height;
-    /* 0x08 */ u8 hSampling;
-    /* 0x09 */ u8 vSampling;
-} HVQM4Seq;
+};
 
 extern s16 fn_800E0CC8(HVQM4Reader* reader);
 
@@ -172,18 +163,6 @@ s32 lbl_80118020[89] = {
     5894,  6484,  7132,  7845,  8630,  9493,  10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350,
     22385, 24623, 27086, 29794, 32767,
 };
-
-// Per-channel decoder state (0x18 bytes).
-typedef struct HVQM4AudioState {
-    /* 0x00 */ u8* src;
-    /* 0x04 */ s16* dst;
-    /* 0x08 */ s16 sample;
-    /* 0x0A */ u8 phase;      // 1 = next nibble is the high one
-    /* 0x0B */ u8 index;
-    /* 0x0C */ u8 _0C[4];
-    /* 0x10 */ s16* ringStart;
-    /* 0x14 */ s16* ringEnd;
-} HVQM4AudioState;
 
 // Decodes `count` IMA ADPCM frames for `channels` channels into `dst` (a ring buffer);
 // mode 1 first reads the per-channel initial sample / step index header.

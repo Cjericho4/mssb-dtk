@@ -2479,7 +2479,8 @@ from `0x803C6780` is split by TU:
 | `0x803C77B8-0x803C7838` | `File_0x800a9520.c` | `g_PadInput` | the only reader between `graphic.c` and `mcard.c` |
 | `0x803C7838-0x803C7898` | auto | `mcardState` | `mcard.c` is `Matching` and declares it `extern` |
 | `0x803C7898-0x803C78A4` | `File_0x800acf14.c` | `memoryUsedOrStorage` | the reader between `mcard.c` and `movie.c` |
-| `0x803C78A4-0x803C7A24` | `movie.c` | `lbl_803C78A4`, now 0x180 | `movie.c` is the only reader. Eight separate commons would inflate the first by 0x160, and the layout shows no gap, so it is one object. The labels at +0x20, +0xF0, +0x130, +0x15C, +0x16C, +0x170 and +0x178 are removed. |
+| `0x803C78A4-0x803C78C4` | `movie.c` | `lbl_803C78A4` | One GXTexObj. |
+| `0x803C78C4-0x803C7A24` | auto | `lbl_803C78C4` to `lbl_803C7A00` | Four movie stream commons. See Movie playback and streaming. |
 | `0x803C7A24-0x803C8A24` | `File_0x800b0a14.c` | `DSS_Head1` | declared in its header |
 | `0x803C8A24-0x803CB1FC` | `sprt.c` | `lbl_803C8A24` | the only reader |
 | `0x803CB1FC-0x803CB49C` | `C3/control/frustum.c` | `lbl_803CB1FC` | existing claim |
@@ -2593,3 +2594,28 @@ offsets from `lbl_800E81B0@ha`). They stay in an auto object with the other
   `inpDefaultLPFUpperFrq`: inpInit sets them to 80 and 16000, and
   inpResetChannelDefaults copies them to the channel's filter range. These two
   names are ours.
+
+## Movie playback and streaming
+
+Split the streaming code at 0x800AFBF0. The last function before the split,
+`fn_800AF9B4`, calls the stream helpers. The next two callers, `fn_800AFC10`
+and `fn_800AFD4C`, inline the buffer refill. The exception tables have
+boundaries at 0x800068A8 and 0x8000885C. The stream counters occupy
+0x803CC1A8 to 0x803CC1B0. All ranges here exclude the end address.
+
+The common symbols give an independent check. The first object is one
+0x20-byte GXTexObj at 0x803C78A4. The next object starts at 0x803C78C4.
+The four common symbols have sizes 0x40, 0x40, 0x2C and 0x24. The linker
+reserves their sum, 0xD0, for the first symbol. This puts the second pair
+of ARQ requests at 0x803C7994, the ARAM ring at 0x803C79D4 and the output
+buffer at 0x803C7A00. The draw list still starts at 0x803C7A24.
+
+Keep the four commons in one auto object. The C compiler emits them in
+first-use order, which puts the ring first and moves the draw list to
+0x803C7A38. Putting the texture and the four commons in one object also
+fails. The linked streaming code and both exception tables match with the
+auto object. Check the four hashes after any change to these boundaries.
+
+The comparison used the movie routines in nlopez99/mssb-decomp
+(`3c097e8fb`, `7bcbda553`, `c9a48723f`) and Cjericho4/mssb-dtk
+(`c2d15ba6e`, `66b1966ab`). The addresses above are from GYQE01.
