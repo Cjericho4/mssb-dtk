@@ -160,7 +160,8 @@ typedef struct ModelLoadObject {
     /* 0x018 */ u8 _018[0x2C - 0x18];
     /* 0x02C */ ModelSlotBlock* effect;
     /* 0x030 */ ModelOwner* owner;
-    /* 0x034 */ u8 _034[0x62 - 0x34];
+    /* 0x034 */ Vec pos;
+    /* 0x040 */ u8 _040[0x62 - 0x40];
     /* 0x062 */ s16 animId;
     /* 0x064 */ s16 nextAnimId;
     /* 0x066 */ s16 queuedAnimId;
@@ -1361,23 +1362,6 @@ static inline Vec setActorBoneRange(u16 slot, u16 start, u16 end) {
 }
 
 extern BOOL fn_80016B60(void* record);
-static inline void updateActorVisibility(ActorObjectEntry* entry, u8* obj, s32 mode) {
-    u8* camera = (u8*)returnFloatFromModeIndex(mode) + 0x40;
-    s32 shift = mode * 3;
-    u8 keep = ~(3 << shift);
-
-    if (*HA(0x307A) == 5) {
-        entry->actor->unk98 = 1;
-    } else {
-        Mtx trans;
-        Actor* actor;
-
-        PSMTXTrans(trans, *(f32*)(obj + 0x34), *(f32*)(obj + 0x38), *(f32*)(obj + 0x3C));
-        PSMTXConcat((MtxPtr)camera, trans, trans);
-        actor = entry->actor;
-        actor->unk98 = (actor->unk98 & keep) | ((u8)fn_800B3C04(mode, (StadiumModelNode*)actor, trans) << shift);
-    }
-}
 /* The per-slot arrays of hugeAnimStruct: the 0x27C-byte animation objects, the
  * pointer to each, and the byte flags from +0x2D6A. */
 typedef struct hugeAnimStruct_view_8001a3fc {
@@ -6027,46 +6011,59 @@ void fn_8001D2D4(void) {
 }
 
 void fn_8001DB74(ActorObjectTable* table) {
+    Mtx trans;
     ActorObjectEntry* entry;
     u16 i;
+    s32 viewIndex;
+    s32 shift;
+    MtxPtr view;
     u16 mode;
-    u8* obj;
+    ModelLoadObject* obj;
+    Actor* actor;
+    u8 mask;
 
     for (i = 0; i < table->count; i++) {
-        obj = (u8*)hugeAnimStruct.objects[i];
-        if (obj == NULL) {
-            continue;
+        obj = hugeAnimStruct.objectPtrs[i];
+        if (obj != NULL && obj->_25D != 0) {
+            entry = &hugeAnimStruct.actorTables[0]->entries[obj->actorSlot];
+            if (entry->actor != NULL) {
+                if (entry->animPending != 0) {
+                    ACTSetAnimation(entry->actor, entry->anim, NULL, entry->seqNum, lbl_803CC4B8, entry->blendTime);
+                }
+                if (entry->framePending != 0) {
+                    setActorAnimFrame(entry->actor, entry->frame);
+                }
+                if (entry->speedPending != 0) {
+                    ACTSetSpeed(entry->actor, entry->speed);
+                }
+                if (entry->boneParam & 2) {
+                    updateBoneParam(entry->actor, (u8)(entry->boneParam & 1));
+                }
+                Set_FUN_800b2b6c((UnkB2B4C*)entry->actor, entry->unk68);
+                if (entry->applyControl != 0) {
+                    fn_800BDA24(entry);
+                }
+                for (mode = 0; mode < returnScissorMode(); mode++) {
+                    viewIndex = mode;
+                    view = returnFloatFromModeIndex(viewIndex)->view;
+                    shift = mode * 3;
+                    mask = ~(3 << shift);
+                    if (hugeAnimStruct._307A == 5) {
+                        entry->actor->unk98 = 1;
+                    } else {
+                        PSMTXTrans(trans, obj->pos.x, obj->pos.y, obj->pos.z);
+                        PSMTXConcat(view, trans, trans);
+                        actor = entry->actor;
+                        actor->unk98 = (actor->unk98 & mask) |
+                                       ((u8)fn_800B3C04(viewIndex, (StadiumModelNode*)actor, trans) << shift);
+                    }
+                }
+                entry->animPending = 0;
+                entry->framePending = 0;
+                entry->speedPending = 0;
+                entry->boneParam &= 1;
+            }
         }
-        if (obj[0x25D] == 0) {
-            continue;
-        }
-        entry = &hugeAnimStruct.actorTables[0]->entries[(s8)obj[0x255]];
-        if (entry->actor == NULL) {
-            continue;
-        }
-        if (entry->animPending != 0) {
-            ACTSetAnimation(entry->actor, entry->anim, NULL, entry->seqNum, lbl_803CC4B8, entry->blendTime);
-        }
-        if (entry->framePending != 0) {
-            setActorAnimFrame(entry->actor, entry->frame);
-        }
-        if (entry->speedPending != 0) {
-            ACTSetSpeed(entry->actor, entry->speed);
-        }
-        if (entry->boneParam & 2) {
-            updateBoneParam(entry->actor, (u8)(entry->boneParam & 1));
-        }
-        Set_FUN_800b2b6c((UnkB2B4C*)entry->actor, entry->unk68);
-        if (entry->applyControl != 0) {
-            fn_800BDA24(entry);
-        }
-        for (mode = 0; mode < returnScissorMode(); mode++) {
-            updateActorVisibility(entry, obj, mode);
-        }
-        entry->animPending = 0;
-        entry->framePending = 0;
-        entry->speedPending = 0;
-        entry->boneParam &= 1;
     }
 }
 

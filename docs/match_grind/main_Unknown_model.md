@@ -1,4 +1,4 @@
-# main/Unknown/model  (.text 96.05%, 83/108 functions matched)
+# main/Unknown/model  (.text 96.05%, 84/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
 functions are not recorded per function.
@@ -25,7 +25,6 @@ functions are not recorded per function.
 | fn_8001BE50 | pending | 97.31 | same as fn_8001BA44 |
 | loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
 | fn_8001D2D4 | pending | 98.29 | register numbering |
-| fn_8001DB74 | exhausted | 99.30 | mode*3 uses the loop condition's truncated copy of mode |
 | setupStadiumLights | exhausted | 97.94 | 4 bytes over: light pointer copied through r3 |
 | resetGameStadiumStateOnExit | pending | 94.14 | 28 bytes short; array clear |
 | somethingFileHandlingLoadingRelated | exhausted | 95.51 | archive pointer reloads |
@@ -158,13 +157,6 @@ worked: flag80 bitfield: 94.58; fn_80011468 call: 96.75.
 
 2026-12-10: one counter `i` for all loops; unused `gs` removed; actor-table fields named (98.29). applyControl reset
 as an inline 96.7-96.9.
-## fn_8001DB74
-dead ends: shift passed from caller: 99.30 / 98.47.
-worked: updateActorVisibility inline: 95.74; updateBoneParam flag: 99.30.
-next: shift multiply uses loop-condition copy of mode.
-
-2026-12-10: inline parameter types u16/int 98.47, u32 99.30; shift assigned after the camera call 98.47; body written
-out 98.68. Exhausted.
 ## setupStadiumLights
 dead ends: lbl_80367318[i]: 97.38.
 worked: else-if dispatch and overlay addressing: 97.94.
