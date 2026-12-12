@@ -157,7 +157,8 @@ typedef struct ModelLoadObject {
     /* 0x008 */ void* modelData;
     /* 0x00C */ u8 _00C[0x14 - 0xC];
     /* 0x014 */ ANIMBank* runnerBank;
-    /* 0x018 */ u8 _018[0x2C - 0x18];
+    /* 0x018 */ ANIMBank* fielderBank;
+    /* 0x01C */ u8 _01C[0x2C - 0x1C];
     /* 0x02C */ ModelSlotBlock* effect;
     /* 0x030 */ ModelOwner* owner;
     /* 0x034 */ Vec pos;
@@ -168,7 +169,8 @@ typedef struct ModelLoadObject {
     /* 0x068 */ u8 _068[0x6C - 0x68];
     /* 0x06C */ s16 _6C;
     /* 0x06E */ s16 _6E;
-    /* 0x070 */ u8 _070[0x252 - 0x70];
+    /* 0x070 */ u8 _070[0x162 - 0x70];
+    /* 0x162 */ u16 partBones[(0x252 - 0x162) / 2];
     /* 0x252 */ E(s8, CHAR_ID) charId;
     /* 0x253 */ u8 _253;
     /* 0x254 */ s8 objIndex;
@@ -3676,65 +3678,68 @@ void fn_800177B4(void) {
 }
 
 void fn_80017814(u8* rec, s32 slot, s32 mode, void (*callback)(u8*)) {
+    ModelLoadObject* obj = (ModelLoadObject*)rec;
     ActorObjectEntry* entry = &hugeAnimStruct.actorTables[0]->entries[slot];
-    u32* header = *(u32**)(rec + 8);
-    u32 layout;
+    u32* header = obj->modelData;
+    ActorLayout* layout;
     u32 geo;
     u32 skn;
     u32 tex;
     void* anim;
+    s8 actorSlot;
     u16 boneCount;
     s32 bone;
     u16 boneId;
     s32 i;
 
     for (i = 0; i < 5; i++) {
-        if ((*(u32**)(rec + 8))[i] == 0) {
+        if (((u32*)obj->modelData)[i] == 0) {
             break;
         }
-        (*(u32**)(rec + 8))[i] = (u32)header + header[i];
+        ((u32*)obj->modelData)[i] = (u32)header + header[i];
     }
-    tex = (*(u32**)(rec + 8))[0];
+    tex = ((u32*)obj->modelData)[0];
     convertTextureHeader((void*)tex);
-    layout = (*(u32**)(rec + 8))[1];
-    if (layout != 0) {
-        geo = (*(u32**)(rec + 8))[2];
-        skn = (*(u32**)(rec + 8))[3];
-        LoadActorLayout((void*)layout);
+    if (((u32*)obj->modelData)[1] != 0) {
+        layout = (ActorLayout*)((u32*)obj->modelData)[1];
+        geo = ((u32*)obj->modelData)[2];
+        skn = ((u32*)obj->modelData)[3];
+        LoadActorLayout(layout);
         convertGeometryAndSknHeader((void*)geo, (void*)skn);
-        haveActLayoutPointToGeoHeader((void*)layout, (void*)geo);
+        haveActLayoutPointToGeoHeader(layout, (void*)geo);
         UpdateTexturePalettePointers((void*)geo, (void*)tex);
     } else {
         return;
     }
 
     if (mode < 9) {
-        anim = *(void**)(rec + 0x18);
+        anim = obj->fielderBank;
     } else {
-        anim = *(void**)(rec + 0x14);
+        anim = obj->runnerBank;
     }
-    characterAndBallDisplayRelated(entry, (s8)rec[0x255], (u16)slot, (ActorLayout*)layout, anim, skn);
-    if ((*(u32**)(rec + 8))[4] != 0) {
-        adjustInternalPointers((void*)(*(u32**)(rec + 8))[4]);
-        ACTActorRelated((void*)(*(u32**)(rec + 8))[4], entry);
+    actorSlot = obj->actorSlot;
+    characterAndBallDisplayRelated(entry, actorSlot, (u16)slot, layout, anim, skn);
+    if (((u32*)obj->modelData)[4] != 0) {
+        adjustInternalPointers((void*)((u32*)obj->modelData)[4]);
+        ACTActorRelated((void*)((u32*)obj->modelData)[4], entry);
     }
 
-    boneCount = *(u16*)((u8*)entry->actor + 6);
-    memset(rec + 0x162, 0xFF, 0xF0);
+    boneCount = entry->actor->totalBones;
+    memset(obj->partBones, 0xFF, sizeof(obj->partBones));
     for (i = 0; i < boneCount; i++) {
-        boneId = **(u16**)(*(u8**)((u8*)entry->actor + 0x18) + i * 4);
+        boneId = entry->actor->boneArray[i]->boneID;
         if (boneId != 0xFFFF) {
-            *(u16*)(rec + 0x162 + boneId * 2) = i;
+            obj->partBones[boneId] = i;
         }
     }
-    bone = *(u16*)(rec + 0x188);
+    bone = obj->partBones[19];
     callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
-    bone = *(u16*)(rec + 0x194);
+    bone = obj->partBones[25];
     callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
-    bone = *(u16*)(rec + 0x1AA);
+    bone = obj->partBones[36];
     callDSInsertListObject((UnkB2B4C*)entry->actor, bone);
     *(Actor**)rec = entry->actor;
-    bone = *(u16*)(rec + 0x168);
+    bone = obj->partBones[3];
     if (bone != 0xFFFF) {
         fn_800B2B54(*(UnkB2B4C**)rec, bone, 13);
     }
@@ -3743,31 +3748,31 @@ void fn_80017814(u8* rec, s32 slot, s32 mode, void (*callback)(u8*)) {
     CTRLSetRotation(&entry->control, lbl_803CC4B8, lbl_803CC4B8, lbl_803CC4B8);
     entry->speed = 0.5f;
     entry->speedPending = 1;
-    bone = *(u16*)(rec + 0x168);
+    bone = obj->partBones[3];
     if (bone != 0xFFFF) {
         fn_800B2BA8(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
-    bone = *(u16*)(rec + 0x166);
+    bone = obj->partBones[2];
     if (bone != 0xFFFF) {
         fn_800B2BA8(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
-    bone = *(u16*)(rec + 0x164);
+    bone = obj->partBones[1];
     if (bone != 0xFFFF) {
         fn_800B2BA8(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
-    bone = *(u16*)(rec + 0x1AA);
+    bone = obj->partBones[36];
     if (bone != 0xFFFF) {
         fn_800B2BA8(entry->actor, bone, NULL, 0);
     }
-    bone = *(u16*)(rec + 0x1BE);
+    bone = obj->partBones[46];
     if (bone != 0xFFFF) {
         fn_800B2BA8(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
-    fn_800B2C08(entry->actor, *(u16*)(rec + 0x16A));
+    fn_800B2C08(entry->actor, obj->partBones[4]);
     initShortsHandleCompressedDiskReads((ShortsTableOwner*)rec);
     entry->callback = (void (*)(ActorObjectEntry*))callback;
 
@@ -3798,7 +3803,7 @@ void fn_80017814(u8* rec, s32 slot, s32 mode, void (*callback)(u8*)) {
     rec[0x273] = 0;
     rec[0x277] = 0xFF;
 
-    switch ((s8)rec[0x252]) {
+    switch (obj->charId) {
     case CHAR_ID_DK:
         fn_800638B4(rec, entry);
         break;

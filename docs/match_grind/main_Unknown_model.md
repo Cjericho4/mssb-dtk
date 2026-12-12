@@ -1,4 +1,4 @@
-# main/Unknown/model  (.text 96.17%, 86/108 functions matched)
+# main/Unknown/model  (.text 96.18%, 87/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
 functions are not recorded per function.
@@ -13,7 +13,6 @@ functions are not recorded per function.
 | practice_loadAllGraphics | exhausted | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
 | fn_80016344 | exhausted | 97.49 | register numbering only |
 | fn_80016710 | pending | 93.55 | 24 bytes short; attach stores |
-| fn_80017814 | pending | 99.91 | two register-allocation differences |
 | setupAnimationModelMemory | exhausted | 85.74 | target sets the zero register once before the toy-field branch; source-order stores |
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
 | fn_80018B74 | exhausted | 97.50 | scan registers |
@@ -74,13 +73,6 @@ Exhausted.
 worked: typed HA_SLOTS addressing: 72.9 local; folded no-part test: 89.9; loadSlotAnimBank inline: 93.51.
 next: attach-store scheduling.
 
-## fn_80017814
-dead ends: u16 i: 93.65; count in loop condition: 92.88.
-worked: initShortsHandleCompressedDiskReads moved below: 86.51; if (layout != 0) else return: 92.34; characterAndBallDisplayRelated prototype: 95.48.
-next: rec+8 load before entry.
-
-2026-12-10: behaviour fix: three character cases wrote `unk98 = 1`; the target stores to 0x99 (`stb r0,0x99`), now
-`unk99`. The five-level relocation chain as a loop (95.48 -> 99.91).
 ## setupAnimationModelMemory
 dead ends:
 - Unsigned loop variables (`u32 i` / `entry`): 63.01%, no gain (reverted).
