@@ -1,10 +1,9 @@
-# game/game/camera/camera_script  (.text 99.25%, 46/56 functions matched)
+# game/game/camera/camera_script  (.text 99.26%, 47/56 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | camQuatToMtx | pending | 81.46 | No lead logged |
-| fn_3_1054D0 | pending | 99.79 | Registers for the stride, next key and fraction |
 | fn_3_104B3C | pending | 99.73 | One extra move for the child evaluation pointer |
 | fn_3_104B20 | pending | 98.29 | Scalar copy and argument order; no variant beat the current form |
 | fn_3_101CC4 | pending | 99.46 | No lead logged |

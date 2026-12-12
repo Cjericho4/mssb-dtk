@@ -1931,14 +1931,13 @@ typedef union CamEvalScratch {
 
 // .text:0x001054D0 size:0x540 mapped:0x80744564
 void fn_3_1054D0(CamScriptHdr* script, u32 time, s16 trackIdx) {
+    u16 frac = time & 0xFFFF;
     CamChannel* track = (CamChannel*)script->streams[trackIdx + 1];
     u32 stride = lbl_3_data_20FC4[track->type];
     u16 count = track->count;
     u8* keys = track->keys;
     u32 frame = time >> 16;
     CamTrackKey* key = (CamTrackKey*)(keys + (count - 1) * stride);
-    CamTrackKey* next;
-    u32 frac = time & 0xFFFF;
     u8 added = 0;
 
     if (count == 1) {
@@ -1949,14 +1948,15 @@ void fn_3_1054D0(CamScriptHdr* script, u32 time, s16 trackIdx) {
             CTX->_0128[CTX->_0124] = key->frame;
             added = 1;
         } else {
+            u16 nextFrame;
             key = (CamTrackKey*)keys;
-            next = (CamTrackKey*)(keys + stride);
-            while (((u32)next->frame << 16) <= time) {
-                key = next;
-                next = (CamTrackKey*)((u8*)next + stride);
+            keys += stride;
+            while (((u32)(nextFrame = ((CamTrackKey*)keys)->frame) << 16) <= time) {
+                key = (CamTrackKey*)keys;
+                keys += stride;
             }
             if (key->frame == frame && frac == 0) {
-                CTX->_0128[CTX->_0124] = next->frame - key->frame;
+                CTX->_0128[CTX->_0124] = nextFrame - key->frame;
                 added = 1;
             }
         }
