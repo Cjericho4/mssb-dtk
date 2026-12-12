@@ -1,4 +1,4 @@
-# main/Unknown/model  (.text 95.84%, 74/108 functions matched)
+# main/Unknown/model  (.text 95.93%, 76/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
 functions are not recorded per function.
@@ -19,9 +19,7 @@ functions are not recorded per function.
 | practice_loadAllGraphics | exhausted | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
 | fn_80016344 | exhausted | 97.49 | register numbering only |
 | fn_80016710 | pending | 93.55 | 24 bytes short; attach stores |
-| fn_80017098 | exhausted | 98.50 | found-block registers |
 | fn_80017340 | pending | 99.59 | two search-loop values in each other's registers |
-| fn_8001758C | pending | 92.06 | rec[0x252] reload |
 | fn_80017814 | pending | 99.91 | two register-allocation differences |
 | setupAnimationModelMemory | exhausted | 85.74 | target sets the zero register once before the toy-field branch; source-order stores |
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
@@ -125,21 +123,12 @@ Exhausted.
 worked: typed HA_SLOTS addressing: 72.9 local; folded no-part test: 89.9; loadSlotAnimBank inline: 93.51.
 next: attach-store scheduling.
 
-## fn_80017098
-dead ends: slot read via objects in compare: 98.06.
-worked: no roster local: 97.79; objects[] clear and store: 98.15.
-
-2026-12-10: flag writes through HA_SLOTS.flags, s8 store, (u8*) compare: 98.50; 0x2D79 stored first 95.53. Exhausted.
 ## fn_80017340
 dead ends: objects[9 + i]: 92.7 / 94.4.
 worked: j before i: 98.09.
 
 2026-12-10: object slot as base + index*4 + 0x2C50 (the HA_OBJ macro now has that form; same address) and
 `flags[0x2D89 - 0x2D6A + j] = -1` (98.09 -> 99.59). Other slot forms 92.5-94.3, flag local 99.20.
-## fn_8001758C
-worked: int record index b: 76.1; one shared failure exit with goto finish: 92.06.
-next: rec[0x252] reload before fn_8002204C.
-
 ## fn_80017814
 dead ends: u16 i: 93.65; count in loop condition: 92.88.
 worked: initShortsHandleCompressedDiskReads moved below: 86.51; if (layout != 0) else return: 92.34; characterAndBallDisplayRelated prototype: 95.48.

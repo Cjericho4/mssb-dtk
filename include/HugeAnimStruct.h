@@ -66,7 +66,10 @@ typedef struct HugeAnimStruct {
     /*0x00BC*/ s32 _00BC[21];
     /*0x0110*/ s32 _0110;
     /*0x0114*/ u8 _0114[0x13C - 0x114];
-    /*0x013C*/ void* _013C;
+    /*0x013C*/ union {
+        void* _013C;
+        struct HandModelEntry* modelEntries;
+    };
     /* One 0xD4-byte record per animation object. */
     /*0x0140*/ union {
         u8 records[HUGE_ANIM_OBJECT_COUNT][HUGE_ANIM_RECORD_SIZE];
@@ -106,7 +109,15 @@ typedef struct HugeAnimStruct {
     };
     /*0x2D68*/ s16 _2D68;
     /* Byte flags at +0x2D6A .. +0x2D8F; index with HUGE_ANIM_FLAG(offset). */
-    /*0x2D6A*/ u8 flags[0x2D90 - 0x2D6A];
+    /*0x2D6A*/ union {
+        u8 flags[0x2D90 - 0x2D6A];
+        struct {
+            /*0x2D6A*/ s8 slotOwner[HUGE_ANIM_OBJECT_COUNT];
+            /*0x2D77*/ u8 loadState;
+            /*0x2D78*/ u8 _2D78;
+            /*0x2D79*/ u8 currentSlot;
+        };
+    };
     /*0x2D90*/ void* starAnimRelated;
     /*0x2D94*/ void* actorEntries;
     /*0x2D98*/ s32 _2D98;
