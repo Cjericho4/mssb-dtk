@@ -248,9 +248,23 @@ void pauseOptionList_init(void) {
     currentDrawingItem->func = pauseOptionList_update;
 }
 
-static inline int getPauseOptionDir(void) {
-    int dir = 0;
+// .text:0x00098434 size:0x518 mapped:0x806D74C8
+void pauseOptionList_update(void) {
+    PauseMenuScene* scene = (PauseMenuScene*)currentDrawingItem;
+    UIRecord* rec;
+    s32 dir = 0;
+    s32 i;
+    s32 j;
+    s32 frame;
 
+    if (scene->counter < 0xFFFE) {
+        scene->counter++;
+    } else {
+        scene->counter = 0xFFFF;
+    }
+    if (animRelated[0x96] != 0) {
+        goto remove;
+    }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         if (pauseControl.state == 8) {
             dir = 1;
@@ -276,61 +290,50 @@ static inline int getPauseOptionDir(void) {
             dir = 2;
         }
     }
-    return dir;
-}
-
-// .text:0x00098434 size:0x518 mapped:0x806D74C8
-void pauseOptionList_update(void) {
-    int dir = 0;
-    PauseMenuScene* scene = (PauseMenuScene*)currentDrawingItem;
-    int i;
-
-    if (scene->counter < 0xFFFE) {
-        scene->counter++;
-    } else {
-        scene->counter = 0xFFFF;
-    }
-    if (animRelated[0x96] != 0) {
-        goto remove;
-    }
-    dir = getPauseOptionDir();
     if (dir != 0) {
         scene->alpha -= 0x10;
         if (scene->alpha <= 0x80) {
             scene->alpha = 0x80;
         }
-        REC(scene, 1)->rgba = scene->alpha | (REC(scene, 1)->rgba & ~0xFF);
+        REC(scene, 1)->rgba = (REC(scene, 1)->rgba & ~0xFF) | scene->alpha;
     } else {
         scene->alpha += 0x10;
         if (scene->alpha >= 0xFF) {
             scene->alpha = 0xFF;
         }
-        REC(scene, 1)->rgba = scene->alpha | (REC(scene, 1)->rgba & ~0xFF);
+        REC(scene, 1)->rgba = (REC(scene, 1)->rgba & ~0xFF) | scene->alpha;
     }
     if (scene->state == 0) {
-        scene->state = scene->state + 1;
+        scene->state++;
     } else if (scene->state == 1) {
         for (i = 0; i < scene->rows; i++) {
-            if ((s32)(REC_AT(scene, 3, i)->frame >> 16) >= 3) {
-                REC_AT(scene, 3, i)->playMode = UI_PLAY_STOP;
+            rec = REC_AT(scene, 3, i);
+            frame = rec->frame >> 16;
+            if (frame >= 3) {
+                rec->playMode = UI_PLAY_STOP;
             }
         }
-        if ((s32)(REC(scene, 1)->frame >> 16) >= lbl_3_data_D7E8[scene->rows - 2][2]) {
+        frame = REC(scene, 1)->frame >> 16;
+        if (frame >= lbl_3_data_D7E8[scene->rows - 2][2]) {
             scene->state = 2;
         }
     } else if (scene->state == 2) {
-        for (i = 0; i < scene->rows; i++) {
-            if (i == pauseControl.cursor) {
-                if ((s32)(REC_AT(scene, 3, i)->frame >> 16) >= 8) {
-                    REC_AT(scene, 3, i)->playMode = UI_PLAY_STOP;
+        for (j = 0; j < scene->rows; j++) {
+            if (j == pauseControl.cursor) {
+                rec = REC_AT(scene, 3, j);
+                frame = rec->frame >> 16;
+                if (frame >= 8) {
+                    rec->playMode = UI_PLAY_STOP;
                 } else {
-                    REC_AT(scene, 3, i)->playMode = UI_PLAY_FORWARD;
+                    rec->playMode = UI_PLAY_FORWARD;
                 }
             } else {
-                if ((s32)(REC_AT(scene, 3, i)->frame >> 16) <= 3) {
-                    REC_AT(scene, 3, i)->playMode = UI_PLAY_STOP;
+                rec = REC_AT(scene, 3, j);
+                frame = rec->frame >> 16;
+                if (frame <= 3) {
+                    rec->playMode = UI_PLAY_STOP;
                 } else {
-                    REC_AT(scene, 3, i)->playMode = UI_PLAY_BACKWARD;
+                    rec->playMode = UI_PLAY_BACKWARD;
                 }
             }
         }
@@ -341,10 +344,10 @@ void pauseOptionList_update(void) {
             scene->state = 3;
         }
     } else if (scene->state == 3) {
-        int f = REC(scene, 1)->frame >> 16;
+        frame = REC(scene, 1)->frame >> 16;
 
         for (i = 0; i < scene->rows; i++) {
-            if (f <= lbl_3_data_D9B8[scene->rows - 2][i]) {
+            if (frame <= lbl_3_data_D9B8[scene->rows - 2][i]) {
                 if (i == pauseControl.cursor) {
                     REC_AT(scene, 3, i)->playMode = UI_PLAY_FORWARD;
                 } else {
@@ -354,19 +357,18 @@ void pauseOptionList_update(void) {
         }
         REC(scene, 1)->playMode = UI_PLAY_BACKWARD;
         REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
-        if ((s32)(REC(scene, 1)->frame >> 16) <= 0) {
+        frame = REC(scene, 1)->frame >> 16;
+        if (frame <= 0) {
             goto remove;
         }
     }
-    if (dir == 1) {
-        if (pauseControl._12 == 1) {
-            if (g_d_GameSettings.exhibitionMatchInd == 0) {
-                fn_8004CC4C(1, 0, 1, 0, 0x8A);
-            } else {
-                fn_8004CC4C(1, 0, 1, 0, 0x89);
-            }
-            insertSceneTask(fn_8004D0F0, 2);
+    if (dir == 1 && pauseControl._12 == 1) {
+        if (g_d_GameSettings.exhibitionMatchInd == 0) {
+            fn_8004CC4C(1, 0, 1, 0, 0x8A);
+        } else {
+            fn_8004CC4C(1, 0, 1, 0, 0x89);
         }
+        insertSceneTask(fn_8004D0F0, 2);
     }
     return;
 remove:
