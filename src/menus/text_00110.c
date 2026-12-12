@@ -1,30 +1,16 @@
 #include "menus/text_00110.h"
 
 #include "Dolphin/pad.h"
+#include "static/UnknownHomes_Static.h"
+#include "Unknown/dvdsys.h"
+#include "Unknown/File_0x800a64e0.h"
+#include "Unknown/File_0x800a7568.h"
 #include "menus/yd_step.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/game_set_up_step.h"
 
 extern Text00110Ctl *menuControlVariables;
-// One controller's entry in g_PadInput.
-typedef struct MenuPadInput {
-    /* 0x00 */ E(u16, INPUT_BUTTON) hold;
-    /* 0x02 */ E(u16, INPUT_BUTTON) trg;
-    /* 0x04 */ E(u16, INPUT_BUTTON) rep;
-    /* 0x06 */ E(u16, INPUT_BUTTON) prev;
-    /* 0x08 */ u8 _08[0x20 - 0x08];
-} MenuPadInput; // size: 0x20
-
-typedef struct MenuPadInputs {
-    MenuPadInput pads[4];
-} MenuPadInputs;
-
-extern MenuPadInputs g_PadInput;
-extern u8 g_d_GameSettings[];
 extern GameSetUpStep gameSetUpStep;
-extern u8 Static_Stats_Tables[];
-extern u8 rosterFileDescriptorMenus[];
-extern u8 lbl_803C6CF8[];
 extern u8 lbl_80366158[];
 extern u32 lbl_803CB750;
 extern u32 lbl_2_bss_B644;
@@ -37,11 +23,11 @@ void fn_8004153C(void);
 void fn_800A97D0(s32 a, s32 b);
 u32 OSGetTick(void);
 void sndVolume(u8 volume, u16 time, u8 volGroup);
-void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
+
+AssetLoadInstructions rosterFileDescriptorMenus = { 0, { 0x46E0 }, 0x06CF8800, 0x46E0 };
 
 #define OBJ_U8(obj, off) (*((u8 *)(obj) + (off)))
 #define NODE_U16(node, off) (*(u16 *)((u8 *)(node) + (off)))
-#define AT_BAT_U16(idx, off) (*(u16 *)((u8 *)&g_PadInput + (idx) * 0x20 + (off)))
 #define CURSOR_WRAP(x) ((x) % 32)
 
 // .text:0x00000A14 size:0x5C mapped:0x8063FAA8
@@ -142,16 +128,14 @@ void fn_2_664(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        u8 *dst = Static_Stats_Tables + i * 6;
-
-        if (gameSetUpStep.preventCursorMovement[i] == 1 || (s8)Static_Stats_Tables[0x46F8 + i] == -1) {
-            *(u16 *)(dst + 0x472C) = 0;
-            *(u16 *)(dst + 0x472E) = 0;
-            *(u16 *)(dst + 0x4730) = 0;
+        if (gameSetUpStep.preventCursorMovement[i] == 1 || Static_Stats_Tables.playerNumberByPort[i] == -1) {
+            Static_Stats_Tables.controllerInputs[i].currentHeldInput = 0;
+            Static_Stats_Tables.controllerInputs[i].newInput = 0;
+            Static_Stats_Tables.controllerInputs[i].processedInput = 0;
         } else {
-            *(u16 *)(dst + 0x472C) = AT_BAT_U16((s8)Static_Stats_Tables[0x46F8 + i], 0x0);
-            *(u16 *)(dst + 0x472E) = AT_BAT_U16((s8)Static_Stats_Tables[0x46F8 + i], 0x2);
-            *(u16 *)(dst + 0x4730) = AT_BAT_U16((s8)Static_Stats_Tables[0x46F8 + i], 0x4);
+            Static_Stats_Tables.controllerInputs[i].currentHeldInput = g_PadInput[Static_Stats_Tables.playerNumberByPort[i]].hold;
+            Static_Stats_Tables.controllerInputs[i].newInput = g_PadInput[Static_Stats_Tables.playerNumberByPort[i]].trg;
+            Static_Stats_Tables.controllerInputs[i].processedInput = g_PadInput[Static_Stats_Tables.playerNumberByPort[i]].rep;
         }
     }
 }
@@ -176,11 +160,11 @@ void fn_2_554(void) {
         }
         /* fall through */
     case 2:
-        ARAMTransfer(rosterFileDescriptorMenus, (s32)Static_Stats_Tables, 1, 0);
+        ARAMTransfer(&rosterFileDescriptorMenus, (s32)&Static_Stats_Tables, 1, 0);
         NODE_U16(node, 0x14) = 3;
         break;
     case 3:
-        if (lbl_803C6CF8[0x715] == 1) {
+        if (lbl_803C6CF8.cancel.bytes[1] == 1) {
             node->func = fn_2_794;
             lbl_2_bss_4 = insertSceneTask(fn_2_374, 0x8000);
         }
@@ -224,7 +208,7 @@ void fn_2_374(void) {
         OBJ_U8(node, 0x14) = fn_2_510(node);
         break;
     case 1:
-        if (fn_80022A24(g_d_GameSettings[0x9], g_d_GameSettings[0xA]) == 0) {
+        if (fn_80022A24(g_d_GameSettings.StadiumID, g_d_GameSettings.miniGameStadiumIndicator) == 0) {
             break;
         }
         next = fn_2_510(node);
@@ -263,13 +247,13 @@ s32 fn_2_1A8(u8 index, u8 mode, u16 mask) {
 
     switch (mode) {
     case 0:
-        value = g_PadInput.pads[index].hold;
+        value = g_PadInput[index].hold;
         break;
     case 1:
         value = menuControlVariables->slots[index];
         break;
     case 2:
-        value = g_PadInput.pads[index].rep;
+        value = g_PadInput[index].rep;
         break;
     }
     value &= mask;
@@ -300,8 +284,8 @@ s32 fn_2_1A8(u8 index, u8 mode, u16 mask) {
 void fn_2_160(void) {
     Text00110Ctl *ctl = menuControlVariables;
 
-    ctl->slots[0] |= AT_BAT_U16(0, 0x2);
-    menuControlVariables->slots[1] |= AT_BAT_U16(0, 0x22);
+    ctl->slots[0] |= g_PadInput[0].trg;
+    menuControlVariables->slots[1] |= g_PadInput[1].trg;
     menuControlVariables->flags10 = 0;
 }
 
