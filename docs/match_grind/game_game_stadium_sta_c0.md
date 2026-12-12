@@ -14,4 +14,4 @@ worked:
 next: keep slot*0x90 as a runtime multiply in the target form. Only the u16 slot form was tried, and it was worse.
 
 ## Open questions
-- bss base lbl_3_bss_9F38. Statics are declared in reverse address order: 9F38 u32 (unused), 9F3C scrollDelay, 9F40 emitterID, 9F44 seagullEmitterID, 9F48 noiseTex, 9F4C noiseTexObj, 9F6C emitterPaused, 9F70 waterEffect (0x5C), 9FCC 0x10 (unreferenced).
+- bss base lbl_3_bss_9F38. Statics are declared in reverse address order: 9F38 u32 (unused), 9F3C scrollDelay, 9F40 emitterID, 9F44 seagullEmitterID, 9F48 noiseTex, 9F4C noiseTexObj, 9F6C emitterPaused, 9F70 waterEffect (0x5C), 9FCC 0xC (unreferenced).

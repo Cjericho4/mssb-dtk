@@ -98,7 +98,7 @@ extern void animateScoreBoardCheck(void* file, int arg);
 
 static const Vec crowdFacing = {0.0f, 0.0f, 1.0f};
 
-static u8 lbl_3_bss_9FCC[0x10];
+static u8 lbl_3_bss_9FCC[0xC];
 static MarioActEffect waterEffect;
 static u8 emitterPaused;
 static GXTexObj noiseTexObj;

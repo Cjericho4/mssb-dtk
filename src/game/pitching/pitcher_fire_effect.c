@@ -203,6 +203,7 @@ static FireEmitterConfig lbl_3_data_18268 = {
 };
 extern u16 lbl_3_data_6660[];
 static u32 lbl_3_bss_9FDC[0xF];
+static u32 lbl_3_bss_9FD8;
 
 extern void fn_8002F5F4(Vec* start, Vec* dir, FireEmitterHeader* header);
 extern void fn_80030D88(Vec* start, Vec* dir, FireEmitterSlot* slot, int arg);
