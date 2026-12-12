@@ -117,10 +117,14 @@ typedef union _SDMinigame {
 
 extern SDMinigame g_Minigame;
 #define SD g_Minigame.sd
+#define SD_PLAYER_COUNT ((int)ARRAY_SIZE(SD.aiState.ai))
+#define SD_COIN_COUNT ((int)ARRAY_SIZE(g_Minigame.coinState))
+#define SD_BAG_CAPACITY ((int)ARRAY_SIZE(SD.coinBag.coin))
 
 #define SD_COUNTER_MAX S16_MAX
 
 /* The fielder controlled by player slot p. */
+#define SD_AI_ANGLE(character) g_Minigame.aiInputs[character].controlStickAngle
 #define SD_FIELDER(p) g_Fielders[g_Minigame.playerSlots.fielderIndex[p]]
 
 /* Half extents of a thwomp's rectangular footprint along X and Z. */
@@ -146,12 +150,6 @@ typedef struct {
 
 int sD_CompareTargetPoints(const void* a, const void* b);
 int sD_CompareTargetDist(const void* a, const void* b);
-
-static inline f32 sdDistSqXZ(f32 ax, f32 az, f32 bx, f32 bz) {
-    f32 dx = ax - bx;
-    f32 dz = az - bz;
-    return dx * dx + dz * dz;
-}
 
 static inline void sdUpdatePulseTexture(void) {
     int value;
@@ -210,33 +208,6 @@ static inline void sdResetItem(SDThwomp* item, u32 level) {
     item->timer = lo * 60 + r;
 }
 
-static inline void sdClearCoins(void) {
-    int i;
-
-    for (i = 0; i < (s32)ARRAY_SIZE(g_Minigame.coinState); i++) {
-        g_Minigame.coinState[i] = 0;
-    }
-}
-
-static inline void sdInitItems(void) {
-    int k;
-
-    for (k = 0; k < 4; k++) {
-        memset(&SD.thwomp[k].pos, 0, sizeof(Vec));
-        memset(&SD.thwomp[k].vel, 0, sizeof(Vec));
-        memset(&SD.thwomp[k].rot, 0, sizeof(Vec));
-        memset(&SD.thwomp[k].rotVel, 0, sizeof(Vec));
-        SD.thwomp[k].state = 0;
-    }
-    for (k = 0; k < sD_thwompCount; k++) {
-        SD.thwomp[k].timer = sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][0] * 60 +
-                           RandomInt_Sim((sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][1] -
-                                              sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][0]) * 60);
-        SD.thwomp[k].sectorStart = 360 / sD_thwompCount * k;
-        SD.thwomp[k].sectorEnd = SD.thwomp[k].sectorStart + 360 / sD_thwompSectorDivisors[sD_thwompDifficulty];
-    }
-}
-
 static inline void sdResetTrail(f32 y) {
     int i;
 
@@ -279,8 +250,6 @@ void sD_EmptyHook(void) {
 // .text:0x0013BCB8 size:0x7AC mapped:0x8077AD4C
 void sD_LoadGame(void) {
     int i;
-    int p;
-    f32 floorY;
     InMemFielder* fielder;
     u8 strength;
     int n;
@@ -322,14 +291,14 @@ void sD_LoadGame(void) {
             g_Minigame.minigameFramesRemaining = sD_timeLimitSeconds[4] * 60;
         }
         setDefaultInMemFielder();
-        for (p = 0, n = 0; p < 4; p++) {
-            if (g_Minigame.playerSlots.characterIndex[p] >= 0) {
-                g_Minigame.playerSlots.participantSlot[n] = p;
+        for (i = 0, n = 0; i < 4; i++) {
+            if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
+                g_Minigame.playerSlots.participantSlot[n] = i;
                 g_Minigame.playerSlots.fielderIndex[g_Minigame.playerSlots.participantSlot[n]] = n + 2;
-                setFielderValues(p, g_Minigame.playerSlots.fielderIndex[g_Minigame.playerSlots.participantSlot[n]]);
+                setFielderValues(i, g_Minigame.playerSlots.fielderIndex[g_Minigame.playerSlots.participantSlot[n]]);
                 fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[g_Minigame.playerSlots.participantSlot[n]]];
-                g_Minigame.starDashStunType[p] = 0;
-                fielder->minigamePlayerSlot = p;
+                g_Minigame.starDashStunType[i] = 0;
+                fielder->minigamePlayerSlot = i;
                 fielder->pos.x = sD_fielderStartPositions[n].x;
                 fielder->pos.z = sD_fielderStartPositions[n].z;
                 fielder->pos.y = 0.0f;
@@ -339,8 +308,9 @@ void sD_LoadGame(void) {
                 n++;
             }
         }
-        sdClearCoins();
-        floorY = lbl_3_data_21A48.y;
+        for (i = 0; i < (s32)ARRAY_SIZE(g_Minigame.coinState); i++) {
+            g_Minigame.coinState[i] = 0;
+        }
         SD.spawnTimer = 30;
         SD.spawnedCoins = 0;
         SD.spawnCount = 0;
@@ -350,19 +320,12 @@ void sD_LoadGame(void) {
         SD.holder = -1;
         SD.fireBarPhase = 0;
         SD.fireBarWave = 0;
-        SD.fireBar[0].start.y = floorY;
-        SD.fireBar[0].end.y = floorY;
-        SD.fireBarAngle[0] = 0;
-        SD.fireBar[1].start.y = floorY;
-        SD.fireBar[1].end.y = floorY;
-        SD.fireBarAngle[1] = 0x400;
-        SD.fireBar[2].start.y = floorY;
-        SD.fireBar[2].end.y = floorY;
-        SD.fireBarAngle[2] = 0x800;
-        SD.fireBar[3].start.y = floorY;
-        SD.fireBar[3].end.y = floorY;
-        SD.fireBarAngle[3] = 0xC00;
-        sdResetTrail(floorY);
+        for (i = 0; i < (int)ARRAY_SIZE(SD.fireBar); i++) {
+            SD.fireBar[i].start.y = lbl_3_data_21A48.y;
+            SD.fireBar[i].end.y = lbl_3_data_21A48.y;
+            SD.fireBarAngle[i] = i * 0x400;
+        }
+        sdResetTrail(lbl_3_data_21A48.y);
         if (g_Minigame.multiPlayerInd == 0 && g_Minigame.grandPrixInd == 0) {
             sD_thwompDifficulty = g_Minigame.soloMinigameDifficulty;
             sD_thwompCount = sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty];
@@ -370,7 +333,20 @@ void sD_LoadGame(void) {
             sD_thwompDifficulty = MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE;
             sD_thwompCount = 4;
         }
-        sdInitItems();
+        for (i = 0; i < 4; i++) {
+            memset(&SD.thwomp[i].pos, 0, sizeof(Vec));
+            memset(&SD.thwomp[i].vel, 0, sizeof(Vec));
+            memset(&SD.thwomp[i].rot, 0, sizeof(Vec));
+            memset(&SD.thwomp[i].rotVel, 0, sizeof(Vec));
+            SD.thwomp[i].state = 0;
+        }
+        for (i = 0; i < sD_thwompCount; i++) {
+            SD.thwomp[i].timer = sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][0] * 60 +
+                               RandomInt_Sim((sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][1] -
+                                                  sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][0][0]) * 60);
+            SD.thwomp[i].sectorStart = 360 / sD_thwompCount * i;
+            SD.thwomp[i].sectorEnd = SD.thwomp[i].sectorStart + 360 / sD_thwompSectorDivisors[sD_thwompDifficulty];
+        }
         SD.x_1D78[0] = 0;
         SD.x_1D78[1] = 0;
         SD.x_1D78[2] = 0;
@@ -643,9 +619,10 @@ void sD_UpdateStar(void) {
         probe.dst.z = SD.starPos.z;
         collision = checkCollision(&probe, &hit, 0, FALSE);
         if (collision == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
-            SD.starPos.z = probe.src.z;
+            f32 startZ = probe.src.z;
             sD_ReflectStarArc(&hit);
             SD.starPos.x = hit.position.x;
+            SD.starPos.z = startZ;
         }
         if (SD.starPos.y <= lbl_3_data_21A14[4]) {
             SD.starPos.y = lbl_3_data_21A14[4];
@@ -721,8 +698,10 @@ void sD_SpawnCoins(void) {
     int i;
     u8 burstMode = FALSE;
     int count;
+    int left;
     int angle;
     f32 base;
+    f32 speed;
 
     if (g_Minigame.turnOverStatus != 0) {
         return;
@@ -731,15 +710,15 @@ void sD_SpawnCoins(void) {
         return;
     }
     count = lbl_3_data_21A04[2];
-    if (SD.spawnCount % lbl_3_data_21A04[6] == 0 && 100 - SD.spawnedCoins >= 10 && SD.coinBag.active == 0) {
+    if (SD.spawnCount % lbl_3_data_21A04[6] == 0 && SD_COIN_COUNT - SD.spawnedCoins >= SD_BAG_CAPACITY && SD.coinBag.active == 0) {
         burst = &SD.coinBag;
-        SD.coinBag.active = 1;
-        count = 10;
+        burst->active = TRUE;
+        count = SD_BAG_CAPACITY;
         burstMode = TRUE;
     }
     angle = RandomInt_Sim(0x1000);
     base = RandomF32_Game_Range(lbl_3_data_219B8[2], lbl_3_data_219B8[3]);
-    for (i = 0; i < 100; i++) {
+    for (i = 0; i < SD_COIN_COUNT; i++) {
         if (burstMode) {
             if (count != 0) {
                 if (g_Minigame.coinState[i] == 0) {
@@ -755,11 +734,9 @@ void sD_SpawnCoins(void) {
                 burst->pos.z = sD_starSpawnPos.z;
                 getComponentsFromSAng(angle + (RandomInt_Sim(lbl_3_data_21A04[4] * 2) - lbl_3_data_21A04[4]),
                                       &burst->vel.x, &burst->vel.z);
-                {
-                    f32 speed = base + RandomF32_Game_Range(-lbl_3_data_219B8[4], lbl_3_data_219B8[4]);
-                    burst->vel.x *= speed;
-                    burst->vel.z *= speed;
-                }
+                speed = base + RandomF32_Game_Range(-lbl_3_data_219B8[4], lbl_3_data_219B8[4]);
+                burst->vel.x *= speed;
+                burst->vel.z *= speed;
                 burst->vel.y = RandomF32_Game_Range(lbl_3_data_219B8[5], lbl_3_data_219B8[6]);
                 break;
             }
@@ -769,17 +746,16 @@ void sD_SpawnCoins(void) {
             g_Minigame.coinPos[i].z = sD_starSpawnPos.z;
             getComponentsFromSAng(angle + (RandomInt_Sim(lbl_3_data_21A04[4] * 2) - lbl_3_data_21A04[4]),
                                   &g_Minigame.coinVelocity[i].x, &g_Minigame.coinVelocity[i].z);
-            {
-                f32 speed = base + RandomF32_Game_Range(-lbl_3_data_219B8[4], lbl_3_data_219B8[4]);
-                g_Minigame.coinVelocity[i].x *= speed;
-                g_Minigame.coinVelocity[i].z *= speed;
-            }
+            speed = base + RandomF32_Game_Range(-lbl_3_data_219B8[4], lbl_3_data_219B8[4]);
+            g_Minigame.coinVelocity[i].x *= speed;
+            g_Minigame.coinVelocity[i].z *= speed;
             g_Minigame.coinVelocity[i].y = RandomF32_Game_Range(lbl_3_data_219B8[0], lbl_3_data_219B8[1]);
             g_Minigame.coinState[i] = 1;
             g_Minigame.coinFrameCounter[i] = 0;
             SD.spawnedCoins++;
             SD.spawnCount++;
-            if (--count <= 0) {
+            left = --count;
+            if (left <= 0) {
                 callSfx(0x2E8);
                 break;
             }
@@ -790,15 +766,17 @@ void sD_SpawnCoins(void) {
 
 // .text:0x00139808 size:0x498 mapped:0x8077889C
 void sD_UpdateLooseCoins(void) {
+    int i;
+    int p;
+    int best;
     VecSrcDst probe;
     CollisionStruct hit;
-    InMemFielder* fielder;
     f32 bestDistSq;
-    f32 distSq;
     f32 reach;
-    int best;
-    int p;
-    int i;
+    f32 dx;
+    f32 dz;
+    f32 distSq;
+    InMemFielder* fielder;
 
     for (i = 0; i < 100; i++) {
         if (g_Minigame.coinState[i] != 1) {
@@ -836,7 +814,6 @@ void sD_UpdateLooseCoins(void) {
         }
         if (g_Minigame.turnOverStatus == 0) {
             bestDistSq = 99999.9f;
-            reach = lbl_3_data_219B8[15];
             for (p = 0, best = -1; p < 4; p++) {
                 if (g_Minigame.playerSlots.fielderIndex[p] >= 0 &&
                     (g_Minigame.starDashStunType[p] == 0 || g_Minigame.starDashStunType[p] == 3)) {
@@ -844,11 +821,12 @@ void sD_UpdateLooseCoins(void) {
                     if (fielder->isJump == 0 || fielder->jumpCountUp <= 3) {
                         if (!(fielder->hitbox_barrelCollisions + fielder->actionYOffset <
                               g_Minigame.coinPos[i].y)) {
-                            f32 range = reach + fielderHitboxesForGarlicKnockout[fielder->Weight];
-                            range *= range;
-                            distSq = sdDistSqXZ(fielder->pos.x, fielder->pos.z, g_Minigame.coinPos[i].x,
-                                                g_Minigame.coinPos[i].z);
-                            if (distSq < range &&
+                            reach = lbl_3_data_219B8[15] + fielderHitboxesForGarlicKnockout[fielder->Weight];
+                            dx = fielder->pos.x - g_Minigame.coinPos[i].x;
+                            dz = fielder->pos.z - g_Minigame.coinPos[i].z;
+                            reach *= reach;
+                            distSq = dx * dx + dz * dz;
+                            if (distSq < reach &&
                                 distSq < bestDistSq) {
                                 bestDistSq = distSq;
                                 best = p;
@@ -903,99 +881,126 @@ void sD_CheckCoinBag(void) {
 
 // .text:0x001391C0 size:0x540 mapped:0x80778254
 void sD_UpdateCoinBag(void) {
-    SDCoinBag* burst = &SD.coinBag;
-    VecSrcDst probe;
-    CollisionStruct hit;
-    InMemFielder* fielder;
-    f32 bestDistSq;
-    f32 distSq;
-    f32 reach;
-    f32 speed;
-    int p;
-    int best;
-    int k;
-    int coin;
+    SDCoinBag* bag = &SD.coinBag;
+    VecSrcDst seg;
+    CollisionStruct col;
+    u32 type;
+    int i;
+    int who;
+    int spread;
     int angle;
+    s32 coin;
+    f32 reach;
+    f32 dx;
+    f32 best;
+    f32 dz;
+    f32 dist;
+    f32 speed;
+    f32 scale;
+    InMemFielder* fielder;
 
-    probe.src.x = burst->pos.x;
-    probe.src.y = -burst->pos.y;
-    probe.src.z = burst->pos.z;
-    burst->vel.y += lbl_3_data_219B8[11];
-    burst->pos.x = burst->vel.x + burst->pos.x;
-    burst->pos.y = burst->vel.y + burst->pos.y;
-    burst->pos.z = burst->vel.z + burst->pos.z;
-    sdBounce(&burst->pos, &burst->vel, &probe, &hit);
-    probe.dst.x = burst->pos.x;
-    probe.dst.y = -burst->pos.y;
-    probe.dst.z = burst->pos.z;
-    if (sD_CollideWithThwomps(&probe, (Vec*)&burst->vel, &hit, lbl_3_data_219B8[15])) {
-        burst->pos.x = hit.position.x;
-        burst->pos.y = hit.position.y;
-        burst->pos.z = hit.position.z;
-        memcpy(&burst->vel, &hit.normal, sizeof(Vec));
-        sdBounce(&burst->pos, &burst->vel, &probe, &hit);
+    seg.src.x = bag->pos.x;
+    seg.src.y = -bag->pos.y;
+    seg.src.z = bag->pos.z;
+    bag->vel.y += lbl_3_data_219B8[11];
+    bag->pos.x = bag->vel.x + bag->pos.x;
+    bag->pos.y = bag->vel.y + bag->pos.y;
+    bag->pos.z = bag->vel.z + bag->pos.z;
+    seg.dst.x = bag->pos.x;
+    seg.dst.y = -bag->pos.y;
+    seg.dst.z = bag->pos.z;
+    type = checkCollision(&seg, &col, 0, FALSE);
+    if (type == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
+        col.normal.y *= -1.0f;
+        sD_ReflectVec((Vec*)&bag->vel, (Vec*)&bag->vel, (Vec*)&col.normal);
+        bag->pos.x = col.position.x;
+        bag->pos.y = -col.position.y;
+        bag->pos.z = col.position.z;
     }
-    if (burst->pos.y < lbl_3_data_219B8[14]) {
-        for (k = 0; k < 10; k++) {
-            coin = burst->coin[k];
-            g_Minigame.coinPos[coin].x = burst->pos.x;
-            g_Minigame.coinPos[coin].y = burst->pos.y;
-            g_Minigame.coinPos[coin].z = burst->pos.z;
+    seg.dst.x = bag->pos.x;
+    seg.dst.y = -bag->pos.y;
+    seg.dst.z = bag->pos.z;
+    if (sD_CollideWithThwomps(&seg, (Vec*)&bag->vel, &col, lbl_3_data_219B8[15])) {
+        bag->pos.x = col.position.x;
+        bag->pos.y = col.position.y;
+        bag->pos.z = col.position.z;
+        memcpy(&bag->vel, &col.normal, sizeof(Vec));
+        seg.dst.x = bag->pos.x;
+        seg.dst.y = -bag->pos.y;
+        seg.dst.z = bag->pos.z;
+        type = checkCollision(&seg, &col, 0, FALSE);
+        if (type == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
+            col.normal.y *= -1.0f;
+            sD_ReflectVec((Vec*)&bag->vel, (Vec*)&bag->vel, (Vec*)&col.normal);
+            bag->pos.x = col.position.x;
+            bag->pos.y = -col.position.y;
+            bag->pos.z = col.position.z;
+        }
+    }
+    if (bag->pos.y < lbl_3_data_219B8[14]) {
+        for (i = 0; i < SD_BAG_CAPACITY; i++) {
+            coin = bag->coin[i];
+            g_Minigame.coinPos[coin].x = bag->pos.x;
+            g_Minigame.coinPos[coin].y = bag->pos.y;
+            g_Minigame.coinPos[coin].z = bag->pos.z;
             angle = RandomInt_Sim(0x1000);
-            getComponentsFromSAng(angle + (RandomInt_Sim(lbl_3_data_21A04[4] * 2) - lbl_3_data_21A04[4]),
-                                  &g_Minigame.coinVelocity[coin].x, &g_Minigame.coinVelocity[coin].z);
-            speed = RandomF32_Game_Range(-lbl_3_data_219B8[9], lbl_3_data_219B8[10]);
-            g_Minigame.coinVelocity[coin].x *= speed;
-            g_Minigame.coinVelocity[coin].z *= speed;
+            spread = RandomInt_Sim(lbl_3_data_21A04[4] * 2) - lbl_3_data_21A04[4];
+            getComponentsFromSAng(angle + spread, &g_Minigame.coinVelocity[coin].x, &g_Minigame.coinVelocity[coin].z);
+            scale = RandomF32_Game_Range(-lbl_3_data_219B8[9], lbl_3_data_219B8[10]);
+            g_Minigame.coinVelocity[coin].x *= scale;
+            g_Minigame.coinVelocity[coin].z *= scale;
             g_Minigame.coinVelocity[coin].y = RandomF32_Game_Range(lbl_3_data_219B8[7], lbl_3_data_219B8[8]);
             g_Minigame.coinState[coin] = 1;
             g_Minigame.coinFrameCounter[coin] = 0;
         }
-        burst->active = 0;
-    } else {
-        bestDistSq = 99999.9f;
-        reach = lbl_3_data_219B8[15];
-        for (p = 0, best = -1; p < 4; p++) {
-            if (g_Minigame.playerSlots.fielderIndex[p] >= 0 &&
-                (g_Minigame.starDashStunType[p] == 0 || g_Minigame.starDashStunType[p] == 3)) {
-                fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
-                if (fielder->isJump == 0 || fielder->jumpCountUp <= 3) {
-                    if (!(fielder->hitbox_barrelCollisions + fielder->actionYOffset < burst->pos.y)) {
-                        f32 range = reach + fielderHitboxesForGarlicKnockout[fielder->Weight];
-                        range *= range;
-                        distSq = sdDistSqXZ(fielder->pos.x, fielder->pos.z, burst->pos.x, burst->pos.z);
-                        if (distSq < range &&
-                            distSq < bestDistSq) {
-                            bestDistSq = distSq;
-                            best = p;
-                        }
-                    }
-                }
-            }
+        bag->active = FALSE;
+        return;
+    }
+    best = 99999.9f;
+    for (i = 0, who = -1; i < SD_PLAYER_COUNT; i++) {
+        if (g_Minigame.playerSlots.fielderIndex[i] < 0) {
+            continue;
         }
-        if (best >= 0) {
-            g_Minigame.miniGameCurrentPoints[best] += lbl_3_data_21A04[5] * 10;
-            for (k = 0; k < 10; k++) {
-                coin = burst->coin[k];
-                g_Minigame.coinPos[coin].x = burst->pos.x;
-                g_Minigame.coinPos[coin].y = burst->pos.y;
-                g_Minigame.coinPos[coin].z = burst->pos.z;
-                angle = RandomInt_Sim(0x1000);
-                {
-                    f32 base = RandomF32_Game_Range(lbl_3_data_219B8[2], lbl_3_data_219B8[3]);
-                    g_Minigame.coinState[coin] = 3;
-                    getComponentsFromSAng(angle, &g_Minigame.coinVelocity[coin].x, &g_Minigame.coinVelocity[coin].z);
-                    speed = base + RandomF32_Game_Range(-lbl_3_data_219B8[4], lbl_3_data_219B8[4]);
-                }
-                g_Minigame.coinVelocity[coin].x *= speed;
-                g_Minigame.coinVelocity[coin].z *= speed;
-                g_Minigame.coinVelocity[coin].y = RandomF32_Game_Range(lbl_3_data_219B8[0], lbl_3_data_219B8[1]);
-                g_Minigame.coinFrameCounter[coin] = 0;
-            }
-            callSfx(0x30A);
-            burst->active = 0;
-            sound_crowd_EffectsStruct._30 = lbl_3_data_88DC[1];
+        if (g_Minigame.starDashStunType[i] != 0 && g_Minigame.starDashStunType[i] != 3) {
+            continue;
         }
+        fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[i]];
+        if (fielder->isJump != 0 && fielder->jumpCountUp > 3) {
+            continue;
+        }
+        if (fielder->hitbox_barrelCollisions + fielder->actionYOffset < bag->pos.y) {
+            continue;
+        }
+        reach = lbl_3_data_219B8[15] + fielderHitboxesForGarlicKnockout[fielder->Weight];
+        dz = fielder->pos.z - bag->pos.z;
+        dx = fielder->pos.x - bag->pos.x;
+        reach *= reach;
+        dist = dx * dx + dz * dz;
+        if (dist < reach && dist < best) {
+            best = dist;
+            who = i;
+        }
+    }
+    if (who >= 0) {
+        g_Minigame.miniGameCurrentPoints[who] += lbl_3_data_21A04[5] * SD_BAG_CAPACITY;
+        for (i = 0; i < SD_BAG_CAPACITY; i++) {
+            coin = bag->coin[i];
+            g_Minigame.coinPos[coin].x = bag->pos.x;
+            g_Minigame.coinPos[coin].y = bag->pos.y;
+            g_Minigame.coinPos[coin].z = bag->pos.z;
+            angle = RandomInt_Sim(0x1000);
+            speed = RandomF32_Game_Range(lbl_3_data_219B8[2], lbl_3_data_219B8[3]);
+            g_Minigame.coinState[coin] = 3;
+            getComponentsFromSAng(angle, &g_Minigame.coinVelocity[coin].x, &g_Minigame.coinVelocity[coin].z);
+            scale = speed + RandomF32_Game_Range(-lbl_3_data_219B8[4], lbl_3_data_219B8[4]);
+            g_Minigame.coinVelocity[coin].x *= scale;
+            g_Minigame.coinVelocity[coin].z *= scale;
+            g_Minigame.coinVelocity[coin].y = RandomF32_Game_Range(lbl_3_data_219B8[0], lbl_3_data_219B8[1]);
+            g_Minigame.coinFrameCounter[coin] = 0;
+        }
+        callSfx(0x30A);
+        sound_crowd_EffectsStruct._30 = lbl_3_data_88DC[1];
+        bag->active = FALSE;
     }
 }
 
@@ -1039,7 +1044,7 @@ void sD_ThwompPlace(SDThwomp* item) {
     Vec dir;
     Vec spawn;
     Vec axis = {1.0f, 0.0f, 0.0f};
-    s32 list[100];
+    s32 list[SD_COIN_COUNT];
     u32 hits = 0;
     u32 i;
     f32 varZ;
@@ -1054,15 +1059,16 @@ void sD_ThwompPlace(SDThwomp* item) {
     f32 mag;
     f32 along;
     f32 projX;
-    f32 edgeSin;
     f32 rejX;
     f32 projZ;
     f32 rejZ;
-    f32 edgeCos;
+    VecXZ direction;
     f32 minX;
+    f32 spawnX;
+    f32 spawnZ;
     f32 minZ;
 
-    for (i = 0; i < 100; i++) {
+    for (i = 0; i < SD_COIN_COUNT; i++) {
         if (g_Minigame.coinState[i] == 1) {
             rel.x = g_Minigame.coinPos[i].x - center.x;
             rel.y = 0.0f;
@@ -1122,15 +1128,17 @@ void sD_ThwompPlace(SDThwomp* item) {
         PSVECNormalize(&spawn, &spawn);
         PSVECScale(&spawn, 10.0f * ((f32)rand() / 32767.0f) + 5.0f, &spawn);
     }
-    edgeCos = cos(0.017453292f * item->sectorEnd);
-    edgeSin = sin(0.017453292f * item->sectorEnd);
-    along = spawn.x * edgeCos + spawn.z * edgeSin;
-    projX = edgeCos * along;
-    projZ = edgeSin * along;
-    rejX = spawn.x - projX;
-    rejZ = spawn.z - projZ;
-    minX = 3.5 * (fabs(rejX) / rejX);
-    minZ = 3.125 * (fabs(rejZ) / rejZ);
+    direction.x = cos(0.017453292f * item->sectorEnd);
+    direction.z = sin(0.017453292f * item->sectorEnd);
+    spawnX = spawn.x;
+    spawnZ = spawn.z;
+    along = spawnX * direction.x + spawnZ * direction.z;
+    projX = direction.x * along;
+    projZ = direction.z * along;
+    rejX = spawnX - projX;
+    rejZ = spawnZ - projZ;
+    minX = (f64)SD_THWOMP_HALF_X * (fabs(rejX) / rejX);
+    minZ = (f64)SD_THWOMP_HALF_Z * (fabs(rejZ) / rejZ);
     if (fabs(rejX) < fabs(minX)) {
         spawn.x = projX + minX;
     }
@@ -1585,12 +1593,15 @@ void sD_UpdatePowerupTimer(MinigamePowerupStruct* powerup) {
 void sD_UpdateLoosePowerup(MinigamePowerupStruct* powerup) {
     VecSrcDst probe;
     CollisionStruct hit;
-    InMemFielder* fielder;
+    f32 radius;
     f32 bestDistSq;
+    f32 dx;
+    f32 dz;
     f32 distSq;
     f32 reach;
-    int best;
     int p;
+    int best;
+    InMemFielder* fielder;
 
     probe.src.x = powerup->pos.x;
     probe.src.y = -powerup->pos.y;
@@ -1615,17 +1626,19 @@ void sD_UpdateLoosePowerup(MinigamePowerupStruct* powerup) {
         sdBounce(&powerup->pos, &powerup->_0C, &probe, &hit);
     }
     bestDistSq = 99999.9f;
-    reach = sD_powerupConsts[3];
+    radius = sD_powerupConsts[3];
     for (p = 0, best = -1; p < 4; p++) {
         if (g_Minigame.playerSlots.fielderIndex[p] >= 0 &&
             (g_Minigame.starDashStunType[p] == 0 || g_Minigame.starDashStunType[p] == 3)) {
             fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
             if (fielder->isJump == 0 || fielder->jumpCountUp <= 3) {
                 if (!(fielder->hitbox_barrelCollisions + fielder->actionYOffset < powerup->pos.y)) {
-                    f32 range = reach + fielderHitboxesForGarlicKnockout[fielder->Weight];
-                    range *= range;
-                    distSq = sdDistSqXZ(fielder->pos.x, fielder->pos.z, powerup->pos.x, powerup->pos.z);
-                    if (distSq < range &&
+                    reach = radius + fielderHitboxesForGarlicKnockout[fielder->Weight];
+                    dx = fielder->pos.x - powerup->pos.x;
+                    dz = fielder->pos.z - powerup->pos.z;
+                    reach *= reach;
+                    distSq = dx * dx + dz * dz;
+                    if (distSq < reach &&
                         distSq < bestDistSq) {
                         bestDistSq = distSq;
                         best = p;
@@ -1907,36 +1920,41 @@ void sD_FireBarBurnPlayers(void) {
     int p;
     int k;
     int angle;
+    int diff;
     f32 dist;
 
     if (g_Minigame.turnOverStatus == 0 && !(SD.fireBarExtent < 0.3f)) {
-        p = 0;
-        do {
-            if (g_Minigame.playerSlots.fielderIndex[p] >= 0 && p != SD.holder &&
-                g_Minigame.starDashStunType[p] == 0) {
-                fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
-                if (fielder->isJump == 0 || fielder->jumpCountUp <= 3) {
-                    angle = calculateAngleFromCoordinates(fielder->pos.x - sD_starSpawnPos.x,
-                                                          fielder->pos.z - sD_starSpawnPos.z);
-                    for (k = 0; k < 4; k++) {
-                        if (getDifferenceInAngle(angle, SD.fireBarAngle[k]) <= 0x200) {
-                            dist = calculateBallInterceptDistance(&SD.fireBar[k].start, &SD.fireBar[k].end,
-                                                                  &fielder->pos, NULL);
-                            if (dist < sD_fireBarRadii[2] + fielderHitboxesForGarlicKnockout[fielder->Weight] &&
-                                dist >= 0.0f) {
-                                sD_DropCoins(p);
-                                g_Minigame.starDashStunType[p] = 3;
-                                SD.stunFrames[p] = 0;
-                                maybeCastleFireballBurn(g_Minigame.playerSlots.fielderIndex[p], 2);
-                                setCharacterAnimations(g_Minigame.playerSlots.characterIndex[p], 2);
-                                break;
-                            }
-                        }
-                    }
+        for (p = 0; p < SD_PLAYER_COUNT; p++) {
+            if (g_Minigame.playerSlots.fielderIndex[p] < 0) {
+                continue;
+            }
+            if (p == SD.holder) {
+                continue;
+            }
+            if (g_Minigame.starDashStunType[p] != 0) {
+                continue;
+            }
+            fielder = &SD_FIELDER(p);
+            if (fielder->isJump != 0 && fielder->jumpCountUp > 3) {
+                continue;
+            }
+            angle = calculateAngleFromCoordinates(fielder->pos.x - sD_starSpawnPos.x, fielder->pos.z - sD_starSpawnPos.z);
+            for (k = 0; k < (int)ARRAY_SIZE(SD.fireBar); k++) {
+                diff = getDifferenceInAngle(angle, SD.fireBarAngle[k]);
+                if (diff > 0x200) {
+                    continue;
+                }
+                dist = calculateBallInterceptDistance(&SD.fireBar[k].start, &SD.fireBar[k].end, &fielder->pos, NULL);
+                if (dist < sD_fireBarRadii[2] + fielderHitboxesForGarlicKnockout[fielder->Weight] && dist >= 0.0f) {
+                    sD_DropCoins(p);
+                    g_Minigame.starDashStunType[p] = 3;
+                    SD.stunFrames[p] = 0;
+                    maybeCastleFireballBurn(g_Minigame.playerSlots.fielderIndex[p], 2);
+                    setCharacterAnimations(g_Minigame.playerSlots.characterIndex[p], 2);
+                    break;
                 }
             }
-            p++;
-        } while (p < 4);
+        }
     }
 }
 
@@ -1982,17 +2000,19 @@ void sD_PushToPillarEdge(Vec* out, Vec* dir) {
 
 // .text:0x001356F8 size:0xAC mapped:0x8077478C
 void sD_InitAI(void) {
-    SDAI* ai = g_Minigame.sd.aiState.ai;
+    SDAI* players = SD.aiState.ai;
+    SDAI* ai;
     u8 strength;
     u32 i;
 
-    memset(g_Minigame.aiInputs, 0, 0x78);
-    for (i = 0; i < 4; i++) {
+    memset(SD.aiWork, 0, sizeof(SD.aiWork));
+    i = 0;
+    do {
+        ai = &players[i];
         strength = g_Minigame.playerSlots.aiStrength[i];
         ai->angle = -1;
         ai->avoidMargin = RandomInt_Game(100) < sD_aiFireBarWideAvoidChance[strength] ? 3.0f : 1.5f;
-        ai++;
-    }
+    } while (++i < SD_PLAYER_COUNT);
 }
 
 // .text:0x00135698 size:0x60 mapped:0x8077472C
@@ -2089,90 +2109,91 @@ BOOL sD_IsNearThwomp(u32 item, f32 x, f32 z) {
 }
 
 // .text:0x001350BC size:0x400 mapped:0x80774150
-SDCoinEntry* sD_AIRankCoins(u32 player, u32 quadrant, u32 count, SDCoinEntry* entries) {
-    u32 i;
-    u32 p;
+SDCoinEntry* sD_AIRankCoins(u32 player, u32 quadrant, u32 count, SDCoinEntry* coins) {
+    u32 strength = g_Minigame.playerSlots.aiStrength[player];
     u32 k;
-    int strength;
-    f32 holderLimit;
-    f32 powerupLimit;
-    SDCoinEntry* e;
-    f32 cx;
-    f32 cz;
+    u32 j;
+    u32 i;
+    f32 x;
+    f32 z;
+    f32 dx;
+    f32 dz;
+    f32 dist;
+    InMemFielder* fielder;
 
-    strength = g_Minigame.playerSlots.aiStrength[player];
     if (count != 0) {
-        k = 0;
+        i = 0;
         do {
-            e = &entries[k];
-            e->valid = TRUE;
-            cx = g_Minigame.coinPos[e->coin].x;
-            cz = g_Minigame.coinPos[e->coin].z;
-            if (sdDistSqXZ(cx, cz, lbl_3_data_21A48.x, lbl_3_data_21A48.z) < 20.25f) {
-                e->valid = FALSE;
+            coins[i].valid = TRUE;
+            z = g_Minigame.coinPos[coins[i].coin].z;
+            x = g_Minigame.coinPos[coins[i].coin].x;
+            dx = x - lbl_3_data_21A48.x;
+            dz = z - lbl_3_data_21A48.z;
+            if (dx * dx + dz * dz < 20.25f) {
+                coins[i].valid = FALSE;
             } else if (player != SD.holder) {
                 if (SD.holder >= 0) {
-                    InMemFielder* holder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[SD.holder]];
-                    holderLimit = sD_aiHolderChaseRadii[strength];
-                    if (sdDistSqXZ(cx, cz, holder->pos.x, holder->pos.z) <= holderLimit * holderLimit) {
-                        e->valid = FALSE;
+                    fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[SD.holder]];
+                    dx = x - fielder->pos.x;
+                    dz = z - fielder->pos.z;
+                    if (dx * dx + dz * dz <= sD_aiHolderChaseRadii[strength] * sD_aiHolderChaseRadii[strength]) {
+                        coins[i].valid = FALSE;
                     }
                 }
-                if (e->valid) {
-                    i = 0;
+                if (coins[i].valid) {
+                    j = 0;
                     do {
-                        if (SD.thwomp[i].state >= 1 && SD.thwomp[i].state <= 3) {
-                            if (sD_IsNearThwomp(i, cx, cz)) {
-                                e->valid = FALSE;
-                                break;
-                            }
+                        if (SD.thwomp[j].state >= 1 && SD.thwomp[j].state <= 3 && sD_IsNearThwomp(j, x, z)) {
+                            coins[i].valid = FALSE;
+                            break;
                         }
-                    } while (++i < sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty]);
+                    } while (++j < sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty]);
                 }
-                if (e->valid && g_Minigame.powerup.activeInd == 2) {
-                    powerupLimit = sD_aiPowerup2Radii[strength];
-                    if (sdDistSqXZ(cx, cz, g_Minigame.powerup.pos.x, g_Minigame.powerup.pos.z) <=
-                        powerupLimit * powerupLimit) {
-                        e->valid = FALSE;
+                if (coins[i].valid && g_Minigame.powerup.activeInd == 2) {
+                    dx = x - g_Minigame.powerup.pos.x;
+                    dz = z - g_Minigame.powerup.pos.z;
+                    if (dx * dx + dz * dz <= sD_aiPowerup2Radii[strength] * sD_aiPowerup2Radii[strength]) {
+                        coins[i].valid = FALSE;
                     }
                 }
             }
-            e->score = sdDistSqXZ(g_Minigame.coinPos[e->coin].x, g_Minigame.coinPos[e->coin].z,
-                                  g_Fielders[g_Minigame.playerSlots.fielderIndex[player]].pos.x,
-                                  g_Fielders[g_Minigame.playerSlots.fielderIndex[player]].pos.z);
-            for (p = 0; p < g_Minigame.miniGameNumberOfParticipants; p++) {
-                if (p != player) {
-                    f32 distSq = sdDistSqXZ(g_Minigame.coinPos[e->coin].x, g_Minigame.coinPos[e->coin].z, SD_FIELDER(p).pos.x,
-                                            SD_FIELDER(p).pos.z);
-                    if (distSq < 36.0f && distSq < e->score) {
-                        e->score += 100.0f;
-                    }
+            dx = g_Minigame.coinPos[coins[i].coin].x - g_Fielders[g_Minigame.playerSlots.fielderIndex[player]].pos.x;
+            dz = g_Minigame.coinPos[coins[i].coin].z - g_Fielders[g_Minigame.playerSlots.fielderIndex[player]].pos.z;
+            coins[i].score = dx * dx + dz * dz;
+            for (k = 0; k < g_Minigame.miniGameNumberOfParticipants; k++) {
+                if (k == player) {
+                    continue;
+                }
+                dx = g_Minigame.coinPos[coins[i].coin].x - g_Fielders[g_Minigame.playerSlots.fielderIndex[k]].pos.x;
+                dz = g_Minigame.coinPos[coins[i].coin].z - g_Fielders[g_Minigame.playerSlots.fielderIndex[k]].pos.z;
+                dist = dx * dx + dz * dz;
+                if (dist < 36.0f && dist < coins[i].score) {
+                    coins[i].score += 100.0f;
                 }
             }
             if (SD.fireBarPhase != 0 && player != SD.holder) {
-                if (((quadrant + 1) & 3) == e->quadrant) {
-                    e->score += 10000.0f;
-                } else if (((quadrant + 2) & 3) == e->quadrant) {
-                    e->score += 400.0f;
+                if (coins[i].quadrant == ((quadrant + 1) & 3)) {
+                    coins[i].score += 10000.0f;
+                } else if (coins[i].quadrant == ((quadrant + 2) & 3)) {
+                    coins[i].score += 400.0f;
                 }
-                if (sD_FireBarZone(e->x, e->z, 2.0f * sD_fireBarRadii[2])) {
-                    e->valid = FALSE;
+                if (sD_FireBarZone(coins[i].x, coins[i].z, 2.0f * sD_fireBarRadii[2])) {
+                    coins[i].valid = FALSE;
                 }
             }
-        } while (++k < count);
-        fn_800246D4(sD_CompareCoinEntries, entries, entries, sizeof(SDCoinEntry), count);
-        return entries;
+        } while (++i < count);
+        fn_800246D4(sD_CompareCoinEntries, coins, coins, sizeof(SDCoinEntry), count);
+        return coins;
     }
     return NULL;
 }
 
 // .text:0x00134D4C size:0x370 mapped:0x80773DE0
 u32 sD_SegmentHitsCircle(f32 cx, f32 cz, f32 radius, f32 ax, f32 az, f32 bx, f32 bz) {
-    f32 dx;
-    f32 dz;
+    VecXZ delta;
     f32 dist;
-    f32 ex;
     f32 ez;
+    f32 ex;
     f32 len;
     f32 nx;
     f32 nz;
@@ -2181,10 +2202,10 @@ u32 sD_SegmentHitsCircle(f32 cx, f32 cz, f32 radius, f32 ax, f32 az, f32 bx, f32
     f32 sqX;
     f32 sqZ;
 
-    dx = cx - ax;
-    dz = cz - az;
-    sqX = dx * dx;
-    sqZ = dz * dz;
+    delta.x = cx - ax;
+    delta.z = cz - az;
+    sqX = delta.x * delta.x;
+    sqZ = delta.z * delta.z;
     dist = dolsqrtf2(sqX + sqZ);
     ex = bx - ax;
     ez = bz - az;
@@ -2193,7 +2214,7 @@ u32 sD_SegmentHitsCircle(f32 cx, f32 cz, f32 radius, f32 ax, f32 az, f32 bx, f32
     len = dolsqrtf2(sqX + sqZ);
     nz = ez / len;
     nx = ex / len;
-    t = dz * nz + dx * nx;
+    t = delta.z * nz + delta.x * nx;
     if (dist < radius) {
         return 1;
     }
@@ -2372,229 +2393,227 @@ BOOL sD_IsAheadAroundCenter(int a, int b) {
 }
 
 // .text:0x0013334C size:0x1170 mapped:0x807723E0
-static inline int sdTangentAngle(s8 p) {
-    return radToShortAngle(atan2(-(SD_FIELDER(p).pos.x - lbl_3_data_21A48.x), SD_FIELDER(p).pos.z - lbl_3_data_21A48.z));
+static inline s16 sdTangentAngle(s32 p, int offset) {
+    return normalizeAngle(radToShortAngle(atan2(-(SD_FIELDER(p).pos.x - lbl_3_data_21A48.x),
+                                                 SD_FIELDER(p).pos.z - lbl_3_data_21A48.z)) + offset);
 }
 
 void sD_UpdateAI(void) {
-    SDAI* ai;
-    s8 p;
-    SDCoinEntry* list;
-    SDCoinEntry* entry;
-    InMemFielder* holder;
-    FielderDash* dash;
-    SDAIState* st = &SD.aiState;
+    SDAIState* state = &SD.aiState;
+    SDCoinEntry* coins;
+    SDCoinEntry* coin;
+    InMemFielder* fielder;
     u32 count;
-    int quadStar;
-    int quadBurst;
-    int quadPowerup;
+    int starQuadrant;
+    int bagQuadrant;
+    int boxQuadrant;
     int quadrant;
     f32 targetX;
     f32 targetZ;
     u32 targetQuadrant;
-    f32 rx;
-    f32 rz;
-    f32 holderAngle;
-    f32 lz;
-    f32 lx;
-    f32 dxh;
-    f32 dzh;
-    f32 radius;
-    s16 angle;
-    s16 candidate;
-    int side;
+    f32 playerX;
+    f32 playerZ;
+    f32 x;
+    f32 z;
+    f32 dx;
+    f32 dz;
     s16 away;
     s16 tangent;
-    int half;
-    BOOL ccw;
+    int offset;
     u8 strength;
-    s8 i;
     s8 character;
-    s8 k;
+    s8 i;
+    s8 j;
 
-    list = _OSAllocFromHeap(4, 1000);
+    coins = _OSAllocFromHeap(4, 50 * sizeof(SDCoinEntry));
     i = 0;
     do {
         g_Minigame.aiDrivenInputInd[i] = 0;
-    } while (++i < 4);
-    st->rotSin = sin(-shortAngleF32ToRad(SD.fireBarAngle[0]));
-    st->rotCos = cos(-shortAngleF32ToRad(SD.fireBarAngle[0]));
+    } while (++i < SD_PLAYER_COUNT);
+    state->rotSin = sin(-shortAngleF32ToRad(SD.fireBarAngle[0]));
+    state->rotCos = cos(-shortAngleF32ToRad(SD.fireBarAngle[0]));
     if (SD.starActive != 0) {
-        sD_ToFireBarSpace(SD.starPos.x, SD.starPos.z, &rx, &rz);
-        quadStar = sD_GetQuadrant(rx, rz);
+        sD_ToFireBarSpace(SD.starPos.x, SD.starPos.z, &x, &z);
+        starQuadrant = sD_GetQuadrant(x, z);
     } else {
-        quadStar = 4;
+        starQuadrant = 4;
     }
     if (SD.coinBag.active != 0) {
-        sD_ToFireBarSpace(SD.coinBag.pos.x, SD.coinBag.pos.z, &rx, &rz);
-        quadBurst = sD_GetQuadrant(rx, rz);
+        sD_ToFireBarSpace(SD.coinBag.pos.x, SD.coinBag.pos.z, &x, &z);
+        bagQuadrant = sD_GetQuadrant(x, z);
     } else {
-        quadBurst = 4;
+        bagQuadrant = 4;
     }
     if (g_Minigame.powerup.activeInd == 1) {
-        sD_ToFireBarSpace(g_Minigame.powerup.pos.x, g_Minigame.powerup.pos.z, &rx, &rz);
-        quadPowerup = sD_GetQuadrant(rx, rz);
+        sD_ToFireBarSpace(g_Minigame.powerup.pos.x, g_Minigame.powerup.pos.z, &x, &z);
+        boxQuadrant = sD_GetQuadrant(x, z);
     } else {
-        quadPowerup = 4;
+        boxQuadrant = 4;
     }
     count = 0;
-    entry = list;
+    coin = coins;
     i = 0;
     do {
         if (g_Minigame.coinState[i] == 1) {
-            entry->coin = i;
-            sD_ToFireBarSpace(g_Minigame.coinPos[i].x, g_Minigame.coinPos[i].z, &entry->x, &entry->z);
-            entry->quadrant = sD_GetQuadrant(entry->x, entry->z);
-            entry++;
+            coin->coin = i;
+            sD_ToFireBarSpace(g_Minigame.coinPos[i].x, g_Minigame.coinPos[i].z, &coin->x, &coin->z);
+            coin->quadrant = sD_GetQuadrant(coin->x, coin->z);
+            coin++;
             count++;
         }
-    } while (++i < 100);
-    dash = (FielderDash*)&g_FieldingLogic;
-    ai = st->ai;
-    p = 0;
+    } while (++i < SD_COIN_COUNT);
+    i = 0;
     do {
-        character = g_Minigame.playerSlots.characterIndex[p];
-        if (character < 0 || character >= 4 || !g_Minigame.playerSlots.aiControlledInd[p]) {
+        character = g_Minigame.playerSlots.characterIndex[i];
+        if (character < 0 || character >= SD_PLAYER_COUNT || g_Minigame.playerSlots.aiControlledInd[i] == 0) {
             continue;
         }
         g_Minigame.aiDrivenInputInd[character] = 1;
         memset(&g_Minigame.aiInputs[character], 0, sizeof(InputStruct));
-        g_Minigame.aiInputs[character].controlStickAngle = -1;
-        strength = g_Minigame.playerSlots.aiStrength[p];
-        sD_ToFireBarSpace(SD_FIELDER(p).pos.x, SD_FIELDER(p).pos.z, &rx, &rz);
-        quadrant = sD_GetQuadrant(rx, rz);
-        switch (ai->state) {
+        SD_AI_ANGLE(character) = -1;
+        strength = g_Minigame.playerSlots.aiStrength[i];
+        fielder = &SD_FIELDER(i);
+        sD_ToFireBarSpace(fielder->pos.x, fielder->pos.z, &playerX, &playerZ);
+        quadrant = sD_GetQuadrant(playerX, playerZ);
+        switch (state->ai[i].state) {
         case 0:
-            if (drawBufferIndex != 0 && dash->sprintSpeedMultiplier <= sD_aiSprintThresholds[strength]) {
-                if (SD.fireBarPhase == 0 || p == SD.holder || sD_FireBarZone(rx, rz, 5.0f) == 0) {
-                    g_Minigame.aiInputs[character].buttonInput = g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_B;
-                }
+            if (drawBufferIndex != 0 &&
+                g_FieldingLogic.fielderDashByPort[i].sprintSpeedMultiplier <= sD_aiSprintThresholds[strength] &&
+                (SD.fireBarPhase == 0 || i == SD.holder || sD_FireBarZone(playerX, playerZ, 5.0f) == 0)) {
+                g_Minigame.aiInputs[character].buttonInput =
+                    g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_B;
             }
             targetQuadrant = 4;
-            if (p == SD.holder) {
-                sD_AIPickTargetPlayer(p, &targetX, &targetZ, &targetQuadrant);
+            if (i == SD.holder) {
+                sD_AIPickTargetPlayer(i, &targetX, &targetZ, &targetQuadrant);
             }
             if (targetQuadrant == 4 && SD.starActive != 0) {
                 targetX = SD.starPos.x;
                 targetZ = SD.starPos.z;
-                targetQuadrant = quadStar;
+                targetQuadrant = starQuadrant;
             }
             if (targetQuadrant == 4 && SD.coinBag.active != 0) {
-                if (sdDistSqXZ(SD_FIELDER(p).pos.x, SD_FIELDER(p).pos.z, SD.coinBag.pos.x, SD.coinBag.pos.z) <=
-                    SQ(sD_aiCoinBagRadii[strength])) {
-                    k = 0;
+                dx = SD_FIELDER(i).pos.x - SD.coinBag.pos.x;
+                dz = SD_FIELDER(i).pos.z - SD.coinBag.pos.z;
+                if (dx * dx + dz * dz <= sD_aiCoinBagRadii[strength] * sD_aiCoinBagRadii[strength]) {
+                    j = 0;
                     do {
-                        if (SD.thwomp[k].state >= 1 && SD.thwomp[k].state <= 3 &&
-                            sD_IsNearThwomp(k, SD.coinBag.pos.x, SD.coinBag.pos.z)) {
+                        if (SD.thwomp[j].state >= 1 && SD.thwomp[j].state <= 3 &&
+                            sD_IsNearThwomp(j, SD.coinBag.pos.x, SD.coinBag.pos.z)) {
                             break;
                         }
-                    } while (++k < sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty]);
-                    if (k >= sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty]) {
+                    } while (++j < sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty]);
+                    if (j >= sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty]) {
                         targetX = SD.coinBag.pos.x;
                         targetZ = SD.coinBag.pos.z;
-                        targetQuadrant = quadBurst;
+                        targetQuadrant = bagQuadrant;
                     }
                 }
             }
             if (targetQuadrant == 4 && g_Minigame.powerup.activeInd == 1) {
-                if (sdDistSqXZ(SD_FIELDER(p).pos.x, SD_FIELDER(p).pos.z, g_Minigame.powerup.pos.x,
-                               g_Minigame.powerup.pos.z) <= SQ(sD_aiPowerup1Radii[strength])) {
-                    k = 0;
+                dx = SD_FIELDER(i).pos.x - g_Minigame.powerup.pos.x;
+                dz = SD_FIELDER(i).pos.z - g_Minigame.powerup.pos.z;
+                if (dx * dx + dz * dz <= sD_aiPowerup1Radii[strength] * sD_aiPowerup1Radii[strength]) {
+                    j = 0;
                     do {
-                        if (SD.thwomp[k].state >= 1 && SD.thwomp[k].state <= 3 &&
-                            sD_IsNearThwomp(k, g_Minigame.powerup.pos.x, g_Minigame.powerup.pos.z)) {
+                        if (SD.thwomp[j].state >= 1 && SD.thwomp[j].state <= 3 &&
+                            sD_IsNearThwomp(j, g_Minigame.powerup.pos.x, g_Minigame.powerup.pos.z)) {
                             break;
                         }
-                    } while (++k < sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty]);
-                    if (k >= sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty]) {
+                    } while (++j < sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty]);
+                    if (j >= sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty]) {
                         targetX = g_Minigame.powerup.pos.x;
                         targetZ = g_Minigame.powerup.pos.z;
-                        targetQuadrant = quadPowerup;
+                        targetQuadrant = boxQuadrant;
                     }
                 }
             }
             if (targetQuadrant == 4 && g_Minigame.minigameFramesRemaining != 0) {
-                entry = sD_AIRankCoins(p, quadrant, count, list);
-                if (entry != NULL && entry->valid != 0) {
-                    targetX = g_Minigame.coinPos[entry->coin].x;
-                    targetZ = g_Minigame.coinPos[entry->coin].z;
-                    targetQuadrant = entry->quadrant;
+                coin = sD_AIRankCoins(i, quadrant, count, coins);
+                if (coin != NULL && coin->valid) {
+                    targetX = g_Minigame.coinPos[coin->coin].x;
+                    targetZ = g_Minigame.coinPos[coin->coin].z;
+                    targetQuadrant = coin->quadrant;
                 }
             }
             if (targetQuadrant != 4) {
-                if (sD_AIPathBlocked(p, quadrant, targetQuadrant, targetX, targetZ)) {
-                    targetQuadrant = sD_AIRouteAroundCenter(p, &targetX, &targetZ, 2);
+                if (sD_AIPathBlocked(i, quadrant, targetQuadrant, targetX, targetZ)) {
+                    targetQuadrant = sD_AIRouteAroundCenter(i, &targetX, &targetZ, 2);
                 }
-                angle = radToShortAngle(atan2(targetZ - SD_FIELDER(p).pos.z, targetX - SD_FIELDER(p).pos.x));
-                g_Minigame.aiInputs[character].controlStickAngle = sD_AITurnToward(ai->angle, angle, strength);
+                SD_AI_ANGLE(character) = sD_AITurnToward(state->ai[i].angle,
+                    radToShortAngle(atan2(targetZ - SD_FIELDER(i).pos.z,
+                                          targetX - SD_FIELDER(i).pos.x)),
+                    strength);
             }
-            if (SD.holder >= 0 && p != SD.holder) {
-                holder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[SD.holder]];
-                dzh = SD_FIELDER(p).pos.z - holder->pos.z;
-                dxh = SD_FIELDER(p).pos.x - holder->pos.x;
-                if (dxh * dxh + dzh * dzh <= SQ(sD_aiHolderChaseRadii[strength])) {
-                    lx = SD_FIELDER(p).pos.x - lbl_3_data_21A48.x;
-                    lz = SD_FIELDER(p).pos.z - lbl_3_data_21A48.z;
-                    holderAngle = atan2(holder->pos.z - lbl_3_data_21A48.z, holder->pos.x - lbl_3_data_21A48.x);
-                    ccw = angleDifferenceNormalized(radToShortAngle(holderAngle), radToShortAngle(atan2(lz, lx))) >= 0;
-                    side = ccw ? 0 : 0x800;
-                    away = radToShortAngle(atan2(dzh, dxh));
-                    tangent = radToShortAngle(atan2(-(SD_FIELDER(p).pos.x - lbl_3_data_21A48.x), SD_FIELDER(p).pos.z - lbl_3_data_21A48.z));
-                    half = angleDifferenceNormalized(normalizeAngle(tangent + side), away) / 2;
-                    g_Minigame.aiInputs[character].controlStickAngle = normalizeAngle(radToShortAngle(atan2(dzh, dxh)) + half);
+            if (SD.holder >= 0 && i != SD.holder) {
+                dx = SD_FIELDER(i).pos.x - SD_FIELDER(SD.holder).pos.x;
+                dz = SD_FIELDER(i).pos.z - SD_FIELDER(SD.holder).pos.z;
+                if (dx * dx + dz * dz <= sD_aiHolderChaseRadii[strength] * sD_aiHolderChaseRadii[strength]) {
+                    offset = sD_IsAheadAroundCenter(SD.holder, i) ? 0 : 0x800;
+                    away = radToShortAngle(atan2(dz, dx));
+                    tangent = sdTangentAngle(i, offset);
+                    SD_AI_ANGLE(character) =
+                        normalizeAngle(radToShortAngle(atan2(dz, dx)) + angleDifferenceNormalized(tangent, away) / 2);
                 }
             }
-            if (p != SD.holder) {
-                k = 0;
+            if (i != SD.holder) {
+                j = 0;
                 do {
-                    if (SD.thwomp[k].state >= 1 && SD.thwomp[k].state <= 3 &&
-                        sdDistSqXZ(SD_FIELDER(p).pos.x, SD_FIELDER(p).pos.z, SD.thwomp[k].pos.x, SD.thwomp[k].pos.z) <=
-                            SQ(sD_aiThwompAvoidRadii[strength])) {
-                        away = radToShortAngle(atan2(SD_FIELDER(p).pos.z - SD.thwomp[k].pos.z, SD_FIELDER(p).pos.x - SD.thwomp[k].pos.x));
-                        candidate = normalizeAngle(g_Minigame.aiInputs[character].controlStickAngle +
-                                                   angleDifferenceNormalized(away, g_Minigame.aiInputs[character].controlStickAngle) / 2);
-                        g_Minigame.aiInputs[character].controlStickAngle = sD_AITurnToward(g_Minigame.aiInputs[character].controlStickAngle, candidate, strength);
+                    if (SD.thwomp[j].state >= 1 && SD.thwomp[j].state <= 3) {
+                        dx = SD_FIELDER(i).pos.x - SD.thwomp[j].pos.x;
+                        dz = SD_FIELDER(i).pos.z - SD.thwomp[j].pos.z;
+                        if (dx * dx + dz * dz <= sD_aiThwompAvoidRadii[strength] * sD_aiThwompAvoidRadii[strength]) {
+                            away = radToShortAngle(atan2(dz, dx));
+                            SD_AI_ANGLE(character) = sD_AITurnToward(
+                                SD_AI_ANGLE(character),
+                                normalizeAngle(SD_AI_ANGLE(character) +
+                                               angleDifferenceNormalized(away, SD_AI_ANGLE(character)) / 2),
+                                strength);
+                        }
                     }
-                } while (++k < sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty]);
+                } while (++j < sD_thwompSectorDivisors[g_Minigame.soloMinigameDifficulty]);
             }
-            if (g_Minigame.powerup.activeInd == 2 &&
-                sdDistSqXZ(SD_FIELDER(p).pos.x, SD_FIELDER(p).pos.z, g_Minigame.powerup.pos.x, g_Minigame.powerup.pos.z) <=
-                    SQ(sD_aiPowerup2Radii[strength])) {
-                away = radToShortAngle(atan2(SD_FIELDER(p).pos.z - g_Minigame.powerup.pos.z,
-                                             SD_FIELDER(p).pos.x - g_Minigame.powerup.pos.x));
-                candidate = normalizeAngle(g_Minigame.aiInputs[character].controlStickAngle +
-                                           angleDifferenceNormalized(away, g_Minigame.aiInputs[character].controlStickAngle) / 2);
-                g_Minigame.aiInputs[character].controlStickAngle = sD_AITurnToward(g_Minigame.aiInputs[character].controlStickAngle, candidate, strength);
+            if (g_Minigame.powerup.activeInd == 2) {
+                dx = SD_FIELDER(i).pos.x - g_Minigame.powerup.pos.x;
+                dz = SD_FIELDER(i).pos.z - g_Minigame.powerup.pos.z;
+                if (dx * dx + dz * dz <= sD_aiPowerup2Radii[strength] * sD_aiPowerup2Radii[strength]) {
+                    away = radToShortAngle(atan2(dz, dx));
+                    SD_AI_ANGLE(character) = sD_AITurnToward(
+                        SD_AI_ANGLE(character),
+                        normalizeAngle(SD_AI_ANGLE(character) +
+                                       angleDifferenceNormalized(away, SD_AI_ANGLE(character)) / 2),
+                        strength);
+                }
             }
-            if (SD.fireBarPhase != 0 && p != SD.holder) {
-                radius = ai->avoidMargin + 0.20943952f * dolsqrtf2(rz * rz + rx * rx);
-                if (sD_FireBarZone(rx, rz, radius) == 1) {
-                    ai->avoidMargin = RandomInt_Game(100) < sD_aiFireBarWideAvoidChance[strength] ? 3.0f : 1.5f;
-                    g_Minigame.aiInputs[character].controlStickAngle = normalizeAngle(sdTangentAngle(p));
-                    ai->state = 1;
+            if (SD.fireBarPhase != 0 && i != SD.holder) {
+                if (sD_FireBarZone(playerX, playerZ,
+                                    0.20943952f * dolsqrtf2(playerX * playerX + playerZ * playerZ) + state->ai[i].avoidMargin) == 1) {
+                    state->ai[i].avoidMargin = RandomInt_Game(100) < sD_aiFireBarWideAvoidChance[strength] ? 3.0f : 1.5f;
+                    SD_AI_ANGLE(character) = sdTangentAngle(i, 0);
+                    state->ai[i].state = 1;
                 }
             }
             break;
         case 1:
-            ai->counter = 1;
-            ai->state = 2;
+            state->ai[i].counter = 1;
+            state->ai[i].state = 2;
         case 2:
-            g_Minigame.aiInputs[character].controlStickAngle = normalizeAngle(sdTangentAngle(p));
-            if (ai->counter-- <= 0) {
+            SD_AI_ANGLE(character) = sdTangentAngle(i, 0);
+            if (state->ai[i].counter-- <= 0) {
                 g_Minigame.aiInputs[character].buttonInput |= INPUT_BUTTON_A;
                 g_Minigame.aiInputs[character].newButtonInput |= INPUT_BUTTON_A;
-                ai->state = 3;
+                state->ai[i].state = 3;
             }
             break;
         case 3:
-            if (SD_FIELDER(p).isJump == 0) {
-                ai->state = 0;
+            if (fielder->isJump == 0) {
+                state->ai[i].state = 0;
             }
             break;
         }
-        ai->angle = g_Minigame.aiInputs[character].controlStickAngle;
-    } while (dash++, ai++, ++p < 4);
-    fn_800ACFB0(list);
+        state->ai[i].angle = SD_AI_ANGLE(character);
+    } while (++i < SD_PLAYER_COUNT);
+    fn_800ACFB0(coins);
 }
 
 // .text:0x00133320 size:0x2C mapped:0x807723B4
