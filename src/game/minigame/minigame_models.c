@@ -10,6 +10,8 @@
 #include "game/math/game_math.h"
 #include "game/sound/m_sound.h"
 #include "game/minigame/minigame_hud.h"
+#include "game/minigame/minigame_framework.h"
+#include "game/minigame/toy_field_hud.h"
 #include "musyx/musyx.h"
 #include "Unknown/dvdsys.h"
 #include "Unknown/File_0x800a7568.h"
@@ -76,7 +78,7 @@ static f32 lbl_3_data_22660[2] = { 2.0f, 8.0f };
 static f32 lbl_3_data_22668 = 1.0f;
 static s32 lbl_3_data_2266C = 60;
 static u8 lbl_3_data_22670[8] = { 2, 0, 3, 4, 1, 0, 0, 0 };
-static f32 lbl_3_data_22678[4] = { 2.0f, 2.5f, 1.0f, 1.0f };
+static f32 lbl_3_data_22678[2][2] = { { 2.0f, 2.5f }, { 1.0f, 1.0f } };
 static f32 lbl_3_data_22688[3] = { 0.5f, 0.0f, -0.5f };
 static f32 lbl_3_data_22694[6] = { 0.5f, 1.0f, 1.0f, 0.5f, 0.5f, 0.5f };
 static s16 lbl_3_data_226AC[6] = { 0, 0, 20, 10, 0, 0 };
@@ -800,33 +802,23 @@ extern void barrelBatter_spawnMachineSparks(int frames, f32* pos);
 extern void barrelBatterRel(VecXYZ* pos);
 extern void fn_80062C24(VecXYZ* pos);
 
-/* The animation state that animRelated+0x10 hands to fn_80024DB0/fn_80024FA4
- * (same layout as PerfectPitchState in perfect_pitch_gfx.c). */
+#define PM_COMMON_MODEL_COUNT 27
+#define PM_PIRANHA_MODEL 17
+
+/* The first effect's controller starts at animRelated + 0x10. */
 typedef struct {
-    /*0x00*/ f32 time;
-    /*0x04*/ f32 frame;
-    /*0x08*/ u8 _08[0xC - 0x8];
-    /*0x0C*/ u16 _0C;
-    /*0x0E*/ s16 started;
-    /*0x10*/ u8 _10;
-    /*0x11*/ u8 flag : 1;
-    /*0x11*/ u8 _11 : 7;
-} PMAnimState; // size: 0x14
+    /*0x00*/ void* files[1];
+    /*0x04*/ ActRelatedEffect effects[1];
+    /*0x60*/ void* skin;
+    /*0x64*/ void* textures[3];
+    /*0x70*/ ANIMBank* animations[3];
+} PMCommonAssets;
 
-typedef struct {
-    /*0x00*/ u8 _00[0x10];
-    /*0x10*/ PMAnimState state;
-    /*0x24*/ u8 _24[0x30 - 0x24];
-    /*0x30*/ void* stateHandle;
-} PMAnimRelated;
+#define PM_ASSETS (*(PMCommonAssets*)animRelated)
 
-#define ANIM_RELATED ((PMAnimRelated*)animRelated)
-
-#define ANIM_WORD(off) (*(s32*)(animRelated + (off)))
-#define ANIM_PTR(off) (*(void**)(animRelated + (off)))
-
+#define MINIGAME_OFFSET(field) ((u32)&((MiniGameStruct*)0)->field)
 #define PM_WALL_SIZE 0x2C
-#define PM_WALL(i) ((MaybeWallBallStruct*)((u8*)&g_Minigame + 0x72C + (i) * PM_WALL_SIZE))
+#define PM_WALL(i) ((MaybeWallBallStruct*)((u8*)&g_Minigame + MINIGAME_OFFSET(wallBallStruct) + (i) * PM_WALL_SIZE))
 
 extern void wallBall_spawnWallHitPuff(MaybeWallBallStruct* wall, u8 flag);
 extern void fn_3_1666B0(MaybeWallBallStruct* wall);
@@ -896,40 +888,15 @@ static inline void pmDisableWallBallEffects(void) {
     ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (base) + (i)].object)
 
 extern void convertTextureHeader(void* tex);
-extern int minigame_getLeadingPlayer(void);
-extern int minigame_displayedPointsAllTied(void);
-extern int minigame_grandPrixHasPlayed(void);
-extern void minigame_pointsTally(void);
 extern u8 lbl_800EFBA4[];
 extern u16 lbl_3_data_81FC[];
 
-typedef struct {
-    /*0x0*/ u32 score;
-    /*0x4*/ s16 count;
-    /*0x6*/ s16 extra;
-} PMScoreRecord;
+static inline f32 pmLerp(f32 start, f32 end, f32 t) {
+    return (1.0f - t) * start + end * t;
+}
 
-extern void minigameBuildResultEntry(PMScoreRecord* out);
-
-static inline u16 pmCrc16(u8* data, u32 len) {
-    u32 crc = 0;
-    u32 i;
-
-    for (i = 0; i < len; i++, data++) {
-        u32 byte = *data;
-        int j;
-
-        for (j = 0; j < 8; j++) {
-            if (((crc ^ byte) & 1) != 0) {
-                crc >>= 1;
-                crc ^= 0x8408;
-            } else {
-                crc >>= 1;
-            }
-            byte >>= 1;
-        }
-    }
-    return crc;
+static inline f32 pmAcosf(f32 value) {
+    return acos(value);
 }
 
 static inline BOOL pmRecFinished(UIRecord* rec) {
@@ -951,12 +918,19 @@ static inline u32 pmHudSceneShouldClose(void) {
             return TRUE;
         }
     }
-    return g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.framesInGameStatus == 0;
+    if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME && g_GameLogic.framesInGameStatus == 0) {
+        return TRUE;
+    }
+    return FALSE;
 }
 
 void fn_3_11E7C4(void) {
-    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    u32 tied;
     u32 i;
+    s32 leader;
+    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    s32 diff;
+    u32 points;
 
     if (pmHudSceneShouldClose()) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -966,34 +940,32 @@ void fn_3_11E7C4(void) {
     switch (scene->state) {
     case 0:
         addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_25464);
-        for (i = 0; i < 4; i++) {
+        i = 0;
+        do {
             load_Icon(scene, 9 + i, 1, 0x65, i);
             PM_REC_AT(scene, 0x11, i)->frame = inMemRoster[0][i].stats.CharID << 16;
-        }
+        } while (++i < 4);
         i = 0;
         do {
             PM_REC_AT(scene, 0x29, i)->flags &= ~UI_FLAG_VISIBLE;
-            i++;
-        } while (i < 4);
+        } while (++i < 4);
         scene->state = 1;
         break;
-    case 1: {
-        u32 leader = minigame_getLeadingPlayer();
-        u32 flag = minigame_displayedPointsAllTied();
-        s16* leaderPoints = &g_Minigame.minigamePoints_current_Latest[leader][0];
-
-        for (i = 0; i < 4; i++) {
-            u32 points;
-
+    case 1:
+        leader = minigame_getLeadingPlayer();
+        tied = minigame_displayedPointsAllTied();
+        i = 0;
+        do {
             if (g_Minigame.hudPulseInd[i] != 0) {
                 g_Minigame.hudPulseInd[i] = 0;
                 PM_REC_AT(scene, 1, i)->frame = 0;
                 PM_REC_AT(scene, 1, i)->playMode = UI_PLAY_FORWARD;
             }
-            if (g_Minigame.miniGameCurrentPoints[i] - g_Minigame.minigamePoints_current_Latest[i][0] > 0) {
+            diff = g_Minigame.miniGameCurrentPoints[i] - g_Minigame.minigamePoints_current_Latest[i][0];
+            if (diff > 0) {
                 g_Minigame.minigamePoints_current_Latest[i][0]++;
                 scene->scratch[i] = TRUE;
-            } else if (g_Minigame.miniGameCurrentPoints[i] - g_Minigame.minigamePoints_current_Latest[i][0] < 0) {
+            } else if (diff < 0) {
                 g_Minigame.minigamePoints_current_Latest[i][0]--;
             } else if (scene->scratch[i] != 0) {
                 scene->scratch[i] = FALSE;
@@ -1010,21 +982,24 @@ void fn_3_11E7C4(void) {
             load_Icon(scene, 0x1D + i * 3, 1, 0x66, points % 1000 / 100);
             load_Icon(scene, 0x1E + i * 3, 1, 0x66, points % 100 / 10);
             load_Icon(scene, 0x1F + i * 3, 1, 0x66, points % 10);
-            if (flag == 0 && g_Minigame.minigamePoints_current_Latest[i][0] == *leaderPoints) {
+            if (!tied && g_Minigame.minigamePoints_current_Latest[i][0] == g_Minigame.minigamePoints_current_Latest[leader][0]) {
                 PM_REC_AT(scene, 0x29, i)->flags |= UI_FLAG_VISIBLE;
             } else {
                 PM_REC_AT(scene, 0x29, i)->flags &= ~UI_FLAG_VISIBLE;
             }
-        }
+        } while (++i < 4);
         break;
-    }
     }
 }
 
 void fn_3_11E364(void) {
+    u32 tied;
+    u32 i;
+    s32 leader;
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     u32 moved = FALSE;
-    u32 i;
+    s32 diff;
+    u32 points;
 
     if (pmHudSceneShouldClose()) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -1034,37 +1009,35 @@ void fn_3_11E364(void) {
     switch (scene->state) {
     case 0:
         addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_25A24);
-        for (i = 0; i < 4; i++) {
+        i = 0;
+        do {
             load_Icon(scene, 9 + i, 1, 0x65, i);
             PM_REC_AT(scene, 0x11, i)->frame = inMemRoster[0][i].stats.CharID << 16;
-        }
+        } while (++i < 4);
         i = 0;
         do {
             PM_REC_AT(scene, 0x21, i)->flags &= ~UI_FLAG_VISIBLE;
-            i++;
-        } while (i < 4);
+        } while (++i < 4);
         scene->state = 1;
         break;
-    case 1: {
-        u32 leader = minigame_getLeadingPlayer();
-        u32 flag = minigame_displayedPointsAllTied();
-        s16* leaderPoints = &g_Minigame.minigamePoints_current_Latest[leader][0];
-
-        for (i = 0; i < 4; i++) {
-            u32 points;
-
+    case 1:
+        leader = minigame_getLeadingPlayer();
+        tied = minigame_displayedPointsAllTied();
+        i = 0;
+        do {
             if (g_Minigame.hudPulseInd[i] != 0) {
                 g_Minigame.hudPulseInd[i] = 0;
                 PM_REC_AT(scene, 1, i)->frame = 0;
                 PM_REC_AT(scene, 1, i)->playMode = UI_PLAY_FORWARD;
             }
-            if (g_Minigame.miniGameCurrentPoints[i] - g_Minigame.minigamePoints_current_Latest[i][0] > 0) {
+            diff = g_Minigame.miniGameCurrentPoints[i] - g_Minigame.minigamePoints_current_Latest[i][0];
+            if (diff > 0) {
                 g_Minigame.minigamePoints_current_Latest[i][0]++;
                 moved = TRUE;
                 scene->scratch[i] = TRUE;
-            } else if (g_Minigame.miniGameCurrentPoints[i] - g_Minigame.minigamePoints_current_Latest[i][0] < 0) {
-                g_Minigame.minigamePoints_current_Latest[i][0]--;
+            } else if (diff < 0) {
                 moved = TRUE;
+                g_Minigame.minigamePoints_current_Latest[i][0]--;
             } else if (scene->scratch[i] != 0) {
                 scene->scratch[i] = FALSE;
                 PM_REC_AT(scene, 0x15, i * 3)->frame = 0;
@@ -1078,14 +1051,13 @@ void fn_3_11E364(void) {
             load_Icon(scene, 0x15 + i * 3, 1, 0x66, points % 1000 / 100);
             load_Icon(scene, 0x16 + i * 3, 1, 0x66, points % 100 / 10);
             load_Icon(scene, 0x17 + i * 3, 1, 0x66, points % 10);
-            if (flag == 0 && g_Minigame.minigamePoints_current_Latest[i][0] == *leaderPoints) {
+            if (!tied && g_Minigame.minigamePoints_current_Latest[i][0] == g_Minigame.minigamePoints_current_Latest[leader][0]) {
                 PM_REC_AT(scene, 0x21, i)->flags |= UI_FLAG_VISIBLE;
             } else {
                 PM_REC_AT(scene, 0x21, i)->flags &= ~UI_FLAG_VISIBLE;
             }
-        }
+        } while (++i < 4);
         break;
-    }
     }
     if (moved) {
         sndFXStartEx(0x1C0, lbl_800EFBA4[9], 0x3F, 0);
@@ -1099,56 +1071,55 @@ void fn_3_11E308(void) {
 }
 
 void fn_3_11DECC(void) {
-    DrawingSceneStruct* node = currentDrawingItem;
-    MinigameHudScene* scene = (MinigameHudScene*)node;
+    MinigameHudScene* task = (MinigameHudScene*)currentDrawingItem;
+    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     u32 i;
+    u32 next;
 
     if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_4) {
-        if (scene->state != 0) {
-            if (scene->sndHandle != 0xFFFFFFFF) {
-                sndFXKeyOff(scene->sndHandle);
-                sndFXCtrl(scene->sndHandle, 7, 0);
-                scene->sndHandle = 0xFFFFFFFF;
+        if (task->state != 0) {
+            if (task->sndHandle != SND_ID_ERROR) {
+                sndFXKeyOff(task->sndHandle);
+                sndFXCtrl(task->sndHandle, 7, 0);
+                task->sndHandle = SND_ID_ERROR;
             }
         }
-        *(DrawingSceneStruct**)&g_Minigame.resultsScene = NULL;
-        removeGraphicsElementFromScene(node);
+        g_Minigame.resultsScene = NULL;
+        removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
         return;
     }
-    switch (scene->state) {
+    switch (task->state) {
     case 0:
-        addGraphicsElementToScene(node, lbl_3_data_25EE4);
+        addGraphicsElementToScene((DrawingSceneStruct*)task, lbl_3_data_25EE4);
         if (g_Minigame.grandPrixRound >= 1) {
             scene->_1E = g_Minigame.grandPrixOrder[g_Minigame.grandPrixRound - 1] - 1;
         }
-        scene->sndHandle = 0xFFFFFFFF;
+        task->sndHandle = SND_ID_ERROR;
         scene->state = 1;
         break;
     case 1:
-        if (PM_REC(scene, 3)->frame >> 16 == 0x37) {
-            PM_REC(scene, 3)->playMode = UI_PLAY_STOP;
-            scene->state = 2;
+        if (PM_REC(task, 3)->frame >> 16 == 0x37) {
+            PM_REC(task, 3)->playMode = UI_PLAY_STOP;
+            task->state = 2;
         }
         break;
     case 2:
-        PM_REC(scene, 3)->playMode = UI_PLAY_FORWARD;
+        PM_REC(task, 3)->playMode = UI_PLAY_FORWARD;
         i = 0;
         do {
             PM_REC_AT(scene, 4, i)->playMode = UI_PLAY_FORWARD;
-            i++;
-        } while (i < 6);
-        scene->sndHandle = callSfx(lbl_3_data_81FC[0x23]);
+        } while (++i < 6);
+        task->sndHandle = callSfx(lbl_3_data_81FC[0x23]);
         scene->state = 3;
         break;
     case 3:
-        if (pmRecFinished(PM_REC(scene, 3)) != FALSE) {
-            PM_REC(scene, 3)->frame = 0x37 << 16;
+        if (pmRecFinished(PM_REC(task, 3)) != FALSE) {
+            PM_REC(task, 3)->frame = 0x37 << 16;
             i = 0;
             do {
                 PM_REC_AT(scene, 4, i)->frame = 0;
-                i++;
-            } while (i < 6);
+            } while (++i < 6);
             scene->_1E--;
             if ((s16)scene->_1E < 0) {
                 scene->_1E = 5;
@@ -1160,68 +1131,87 @@ void fn_3_11DECC(void) {
                     i = 0;
                     do {
                         PM_REC_AT(scene, 4, i)->playMode = UI_PLAY_STOP;
-                        i++;
-                    } while (i < 6);
+                    } while (++i < 6);
                     scene->state = 4;
                 }
             }
         }
         break;
     case 4:
-        sndFXKeyOff(scene->sndHandle);
-        sndFXCtrl(scene->sndHandle, 7, 0);
-        scene->sndHandle = 0xFFFFFFFF;
+        sndFXKeyOff(task->sndHandle);
+        sndFXCtrl(task->sndHandle, 7, 0);
+        task->sndHandle = SND_ID_ERROR;
         callSfx(lbl_3_data_81FC[0x24]);
         PM_REC(scene, 10)->playMode = UI_PLAY_FORWARD;
         scene->state = 5;
         break;
     case 5:
-        if (PM_REC(scene, 10)->unk69[0] == 2) {
-            scene->state = 6;
+        if (PM_REC(task, 10)->unk69[0] == 2) {
+            task->state = 6;
         }
         break;
     case 6:
-        scene->_1A = 1;
+        task->_1A = 1;
         break;
     }
-    for (i = 0; i < 6; i++) {
-        int next = (scene->_1E + i) % 6 + 1;
+    i = 0;
+    do {
+        next = (scene->_1E + i) % 6 + 1;
 
-        PM_REC(scene, 10 + i)->firstChild = (UIRecord*)PM_REC(scene, 15 + next);
-        PM_REC(scene, 15 + next)->parent = (UIRecord*)PM_REC(scene, 10 + i);
-        if (PM_REC(scene, 10 + i)->playMode == UI_PLAY_STOP) {
-            PM_REC(scene, 10 + i)->frame = (minigame_grandPrixHasPlayed() == 0) << 16;
+        PM_REC_AT(scene, 10, i)->firstChild = PM_REC(scene, next + 15);
+        PM_REC(scene, next + 15)->parent = PM_REC_AT(scene, 10, i);
+        if (PM_REC_AT(scene, 10, i)->playMode == UI_PLAY_STOP) {
+            PM_REC_AT(scene, 10, i)->frame = (minigame_grandPrixHasPlayed(next) == 0) << 16;
         }
-    }
+    } while (++i < 6);
 }
 
 void fn_3_11DE80(void) {
     if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
-        *(DrawingSceneStruct**)&g_Minigame.resultsScene = insertSceneTask(fn_3_11DECC, 2);
+        g_Minigame.resultsScene = (MinigameResultsScene*)insertSceneTask(fn_3_11DECC, 2);
     }
 }
 
 u16 mm_Crc16(u8* data, u32 len) {
-    return pmCrc16(data, len);
+    u32 crc = 0;
+    u32 byte;
+    u32 i;
+    s32 j;
+
+    for (i = 0; i < len; i++) {
+        byte = data[i];
+        for (j = 0; j < 8; j++) {
+            if ((crc ^ byte) & 1) {
+                crc >>= 1;
+                crc ^= 0x8408;
+            } else {
+                crc >>= 1;
+            }
+            byte >>= 1;
+        }
+    }
+    return crc;
 }
 
-void mm_EncodeResultCode(u8* out, u8* raw, u8 a, u8 b) {
-    PMScoreRecord rec;
-    int flag;
-    u32 score;
+void mm_EncodeResultCode(u8* out, u8* raw, u8 seed, u8 key) {
+    MinigameResultEntry rec;
     u32 count;
-    int extra;
+    BOOL grandPrix;
+    u32 score;
+    s16 charID;
+    u32 bits;
+    u32 reserved;
     u32 crc;
     u32 i;
 
     minigameBuildResultEntry(&rec);
     if (g_Minigame.grandPrixInd != 0) {
         score = rec.score;
-        flag = 1;
+        grandPrix = TRUE;
         count = RandomInt_Sim(1000);
     } else {
         score = rec.score;
-        flag = 0;
+        grandPrix = FALSE;
         count = rec.count;
     }
     if (score > 9999) {
@@ -1230,53 +1220,51 @@ void mm_EncodeResultCode(u8* out, u8* raw, u8 a, u8 b) {
     if (count > 999) {
         count = 999;
     }
-    extra = rec.extra;
-    raw[0] = flag;
+    charID = rec.charID;
+    bits = seed;
+    reserved = 0;
+    raw[0] = grandPrix;
     raw[1] = score;
     raw[2] = score >> 8;
     raw[3] = count;
     raw[4] = count >> 8;
-    raw[5] = extra;
-    raw[6] = 0;
-    raw[7] = a;
-    crc = pmCrc16(raw, 8);
-    out[0] = b;
+    raw[5] = charID;
+    raw[6] = reserved;
+    raw[7] = seed;
+    crc = mm_Crc16(raw, 8);
+
+    out[0] = key;
     out[1] = crc & 3;
     i = 2;
     do {
         out[i] = (crc >> i) & 1;
-        i++;
-    } while (i < 16);
-    out[1] |= ((u32)a & 1) << 2;
+    } while (++i < 16);
+    out[1] |= (bits & 1) << 2;
     i = 1;
     do {
-        out[2 * i + 1] |= (((u32)a >> i) & 1) << 1;
-        i++;
-    } while (i < 8);
+        out[i * 2 + 1] |= ((bits >> i) & 1) << 1;
+    } while (++i < 8);
     i = 0;
     do {
-        out[2 + 2 * i] |= ((score >> (2 * i)) & 3) << 1;
-        i++;
-    } while (i < 7);
-    out[1] |= flag << 3;
+        out[i * 2 + 2] |= ((score >> (i * 2)) & 3) << 1;
+    } while (++i < 7);
+    out[1] |= grandPrix << 3;
     i = 0;
     do {
-        i++;
-    } while (i < 5);
+        out[i * 2 + 2] |= ((reserved >> i) & 1) << 3;
+    } while (++i < 5);
     i = 0;
     do {
-        out[3 + 2 * i] |= ((count >> (2 * i)) & 3) << 2;
-        i++;
-    } while (i < 5);
-    out[12] |= (extra & 1) << 3;
-    out[13] |= (extra << 1) & 0xC;
-    out[14] |= extra & 8;
-    out[15] |= (extra >> 2) & 0xC;
+        out[i * 2 + 3] |= ((count >> (i * 2)) & 3) << 2;
+    } while (++i < 5);
+    out[12] |= (charID & 1) << 3;
+    out[13] |= ((charID >> 1) & 3) << 2;
+    out[14] |= ((charID >> 3) & 1) << 3;
+    out[15] |= ((charID >> 4) & 3) << 2;
     i = 1;
     do {
         out[i] = lbl_3_data_261C4[out[0] % 9][out[i]];
-        i++;
-    } while (i < 16);
+    } while (++i < 16);
 }
 
 void mm_DrawResultCode(void) {
@@ -1388,36 +1376,45 @@ int mm_LoadCommonArchiveStep(void) {
 }
 
 void mm_ParseCommonArchive(void) {
-    u8* file = (u8*)hugeAnimStruct.archive;
-    u32* offsets = (u32*)file;
+    u32* entry;
+    u32* file;
+    PMCommonAssets* assets;
     int i;
     int j;
 
     hugeAnimStruct.actorCount = 0;
-    for (i = 0; i < 0x51; i++) {
-        hugeAnimStruct.sourceWords[i] = (u32)file + offsets[i];
+    file = hugeAnimStruct.archive;
+    for (i = 0; i < PM_COMMON_MODEL_COUNT * 3; i++) {
+        hugeAnimStruct.sourceWords[i] = (u32)file + file[i];
     }
-    ANIM_PTR(0x00) = file + offsets[i++];
-    ANIM_PTR(0x04) = file + offsets[i++];
-    ANIM_PTR(0x60) = file + offsets[i++];
-    ANIM_PTR(0x70) = file + offsets[i++];
-    ANIMGet(ANIM_PTR(0x70));
-    ANIM_PTR(0x74) = file + offsets[i++];
-    ANIMGet(ANIM_PTR(0x74));
-    ANIM_PTR(0x78) = file + offsets[i++];
-    ANIMGet(ANIM_PTR(0x78));
-    ANIM_PTR(0x64) = file + offsets[i++];
-    ANIM_PTR(0x68) = file + offsets[i++];
-    ANIM_PTR(0x6C) = file + offsets[i++];
-    for (j = 0; j < 27; j++) {
-        HugeAnimModelSource* src = &hugeAnimStruct.sources[j];
+    for (j = 0; j < (int)ARRAY_SIZE(PM_ASSETS.effects); j++) {
+        entry = &file[i];
+        PM_ASSETS.files[j] = (u8*)file + entry[0];
+        PM_ASSETS.effects[j].header = (ActRelatedHeader*)((u8*)file + entry[1]);
+        i += 2;
+    }
+    PM_ASSETS.skin = (u8*)file + file[i++];
+    j = 0;
+    PM_ASSETS.animations[0] = (ANIMBank*)((u8*)file + file[i + j++]);
+    ANIMGet(PM_ASSETS.animations[0]);
+    PM_ASSETS.animations[1] = (ANIMBank*)((u8*)file + file[i + j++]);
+    ANIMGet(PM_ASSETS.animations[1]);
+    PM_ASSETS.animations[2] = (ANIMBank*)((u8*)file + file[i + j++]);
+    ANIMGet(PM_ASSETS.animations[2]);
+    PM_ASSETS.textures[0] = (u8*)file + file[i + j++];
+    PM_ASSETS.textures[1] = (u8*)file + file[i + j++];
+    PM_ASSETS.textures[2] = (u8*)file + file[i + j++];
+
+    assets = &PM_ASSETS;
+    for (i = 0; i < PM_COMMON_MODEL_COUNT; i++) {
+        HugeAnimModelSource* src = &hugeAnimStruct.sources[i];
         void* layout = src->layout;
         void* geo = src->geometry;
         void* tex = src->texture;
 
         LoadActorLayout(layout);
-        if (j == 0x11) {
-            convertGeometryAndSknHeader(geo, ANIM_PTR(0x60));
+        if (i == PM_PIRANHA_MODEL) {
+            convertGeometryAndSknHeader(geo, assets->skin);
         } else {
             convertGeometryAndSknHeader(geo, NULL);
         }
@@ -1425,21 +1422,25 @@ void mm_ParseCommonArchive(void) {
         convertTextureHeader(tex);
         UpdateTexturePalettePointers(geo, tex);
     }
-    adjustInternalPointers(ANIM_PTR(0x00));
-    actRelated(ANIM_PTR(0x00), animRelated + 4);
-    actorRelated(animRelated + 4, 0, 0);
-    *(u16*)(animRelated + 0x1E) = 1;
-    convertTextureHeader(ANIM_PTR(0x64));
-    convertTextureHeader(ANIM_PTR(0x68));
-    convertTextureHeader(ANIM_PTR(0x6C));
+    for (i = 0; i < (int)ARRAY_SIZE(PM_ASSETS.effects); i++) {
+        adjustInternalPointers(PM_ASSETS.files[i]);
+        actRelated(PM_ASSETS.files[i], &PM_ASSETS.effects[i]);
+        actorRelated(&PM_ASSETS.effects[i], 0, 0);
+        if (i == 0) {
+            PM_ASSETS.effects[i].ctl.s0E = 1;
+        }
+    }
+    convertTextureHeader(PM_ASSETS.textures[0]);
+    convertTextureHeader(PM_ASSETS.textures[1]);
+    convertTextureHeader(PM_ASSETS.textures[2]);
 }
 
 // .text:0x0011D2C8 size:0xE4 mapped:0x8075C35C
-void mm_LoadModelAsset(int asset, int start, int count, int a, int b) {
+void mm_LoadModelAsset(int asset, int start, int count, int animation, int skin) {
     int i;
 
     for (i = start; i < start + count; i++) {
-        animateBallRelated(PM_MODEL_TABLE, i, i, hugeAnimStruct.sources[asset].layout, a, b);
+        animateBallRelated(PM_MODEL_TABLE, i, i, hugeAnimStruct.sources[asset].layout, animation, skin);
         fn_800BD548(&PM_ACTORS->entries[i], 4, hugeAnimStruct.lights[0], hugeAnimStruct.lights[1], hugeAnimStruct.lights[2],
                     hugeAnimStruct.lights[3]);
         CTRLSetTranslation(&PM_ACTORS->entries[i].control, 0.0f, 0.0f, 0.0f);
@@ -1539,8 +1540,8 @@ void mm_LoadBobombDerbyModels(void) {
     mm_LoadModelAsset(13, 0, 1, 0, 0);
     mm_LoadModelAsset(14, 1, 1, 0, 0);
     mm_LoadModelAsset(15, 2, 1, 0, 0);
-    ANIM_RELATED->state.frame = 0.5f;
-    ACTActorRelated(*(void**)animRelated, PM_MODEL(2));
+    PM_ASSETS.effects[0].ctl.f04 = 0.5f;
+    ACTActorRelated(PM_ASSETS.files[0], PM_MODEL(2));
 }
 
 // .text:0x0011C5F8 size:0x708 mapped:0x8075B68C
@@ -1612,7 +1613,7 @@ void mm_LoadPiranhaPanicModels(void) {
     hugeAnimStruct.actorEntries = _OSAllocFromHeap(0x20, hugeAnimStruct.actorCount * 0x28);
     hugeAnimStruct.actorTables[2] = ActorObjectInitTable(hugeAnimStruct.actorCount);
     mm_LoadModelAsset(0, 0, 0x82, 0, 0);
-    mm_LoadModelAsset(17, 0x82, 3, ANIM_WORD(0x78), ANIM_WORD(0x60));
+    mm_LoadModelAsset(PM_PIRANHA_MODEL, 0x82, PP_SPAWNER_COUNT, (int)PM_ASSETS.animations[2], (int)PM_ASSETS.skin);
     mm_LoadModelAsset(18, 0x85, 0x32, 0, 0);
     mm_LoadModelAsset(13, 0xB7, 0x32, 0, 0);
     mm_LoadModelAsset(19, 0xE9, 7, 0, 0);
@@ -1684,17 +1685,17 @@ void mm_UpdatePitchingMachine(void) {
         fx->visible = TRUE;
         mm_PlacePitchingMachine(fx, idx);
         if (g_Pitcher.pitcherActionState >= PITCHER_ACTION_STATE_WINDUP && PauseSimulation == 0) {
-            PMAnimState* state = &ANIM_RELATED->state;
+            ActRelatedCtl* state = &PM_ASSETS.effects[0].ctl;
 
             if (state != NULL) {
-                ANIM_RELATED->state.flag = 1;
+                PM_ASSETS.effects[0].ctl.active = 1;
             }
             fn_80024DB0((u8*)state);
-            fn_80024FA4((StadiumModel*)PM_MODEL(idx), ANIM_RELATED->stateHandle, (u8*)state, -1);
+            fn_80024FA4((StadiumModel*)PM_MODEL(idx), PM_ASSETS.effects[0].file, (u8*)state, -1);
         } else if (g_Pitcher.pitcherActionState < PITCHER_ACTION_STATE_WINDUP) {
-            if (ANIM_RELATED->state.started == FALSE) {
-                ANIM_RELATED->state.time = ANIM_RELATED->state._0C = 0;
-                ANIM_RELATED->state.started = TRUE;
+            if (PM_ASSETS.effects[0].ctl.s0E == FALSE) {
+                PM_ASSETS.effects[0].ctl.f00 = PM_ASSETS.effects[0].ctl.s0C = 0;
+                PM_ASSETS.effects[0].ctl.s0E = TRUE;
             }
         }
     }
@@ -1744,8 +1745,8 @@ void mm_PlacePitchingMachine(PMEffect* fx, int idx) {
 // .text:0x0011A408 size:0x524 mapped:0x8075949C
 void mm_UpdateWallBallBlocks(void) {
     MaybeWallBallStruct* wall;
-    int i;
-    int idx;
+    s32 i;
+    s32 idx;
     u8 flag;
     PMEffect* fx;
 
@@ -1775,11 +1776,11 @@ void mm_UpdateWallBallBlocks(void) {
                     wallBall_spawnNoteBlockBurst(PM_MODEL(idx), &v);
                     callSfx(0x2EB);
                 } else {
-                    mm_StartWallAnim(idx, 2);
+                    mm_StartWallAnim(idx, wall->coinGenerationCategory);
                     callSfx(0x2EC);
                 }
             } else if (wall->coinGenerationCategory == 0) {
-                mm_StartWallAnim(idx, 0);
+                mm_StartWallAnim(idx, wall->coinGenerationCategory);
                 callSfx(0x2E2);
             } else {
                 if (wall->coinGenerationCategory == 1) {
@@ -1799,14 +1800,14 @@ void mm_UpdateWallBallBlocks(void) {
             idx = 0xFC + i + (wall->coinGenerationCategory == 2) * 7;
             t = (u32)scanBoneAttachmentData(PM_MODEL(idx)->model);
             if (t < lbl_3_data_22634[wall->coinGenerationCategory] / 2 && t % 2 == 0) {
-                PMModel* model = PM_MODEL(idx)->model;
+                Actor* actor = (Actor*)PM_MODEL_AT(idx)->model;
                 u32 j;
 
-                for (j = 0; j < model->count; j++) {
-                    f32* p = *(f32**)((u8*)model->parts[j] + 0xE8);
+                for (j = 0; j < actor->totalBones; j++) {
+                    struct ANIMPipe* pipe = actor->boneArray[j]->animPipe;
 
-                    if (p != NULL) {
-                        p[0] = p[0] + p[2];
+                    if (pipe != NULL) {
+                        pipe->time += pipe->unk08;
                     }
                 }
                 continue;
@@ -1854,7 +1855,7 @@ void mm_StartWallAnim(int idx, int kind) {
     void* v;
     ActorObjectEntry* obj = PM_ENTRY(idx);
 
-    v = ANIM_PTR(0x70);
+    v = PM_ASSETS.animations[0];
     obj->anim = v;
     obj->seqNum = kind;
     obj->frame = 0.0f;
@@ -1991,11 +1992,17 @@ void mm_UpdateBarrels(void) {
 
 // .text:0x00119EE0 size:0x8C mapped:0x80758F74
 void mm_SetBarrelColour(int idx) {
-    PMMeshC* c = ((PMModel*)pmGetActor(idx))->parts[0]->b->c;
+    ActorObjectEntry* entry = PM_ACTORS->entries;
+    PMMeshC* c;
+    BB_barrelStruct* barrel = g_Minigame.barrels;
 
-    c->d[1].frame = lbl_3_data_22638[g_Minigame.barrels[idx].barrelColour] * 3;
-    c->d[2].frame = lbl_3_data_22638[g_Minigame.barrels[idx].barrelColour] * 3 + 1;
-    c->d[3].frame = lbl_3_data_22638[g_Minigame.barrels[idx].barrelColour] * 3 + 2;
+    entry += idx;
+    barrel += idx;
+    c = ((PMModel*)entry->actor)->parts[0]->b->c;
+
+    c->d[1].frame = lbl_3_data_22638[barrel->barrelColour] * 3;
+    c->d[2].frame = lbl_3_data_22638[barrel->barrelColour] * 3 + 1;
+    c->d[3].frame = lbl_3_data_22638[barrel->barrelColour] * 3 + 2;
 }
 
 // .text:0x00119E30 size:0xB0 mapped:0x80758EC4
@@ -2034,7 +2041,7 @@ void mm_StartBarrelAnim(int idx) {
     void* v;
     ActorObjectEntry* obj = PM_ENTRY(idx);
 
-    v = ANIM_PTR(0x74);
+    v = PM_ASSETS.animations[1];
     obj->anim = v;
     obj->seqNum = 0;
     obj->frame = 0.0f;
@@ -2054,7 +2061,7 @@ void mm_StartBarrelMachineAnim(void) {
     void* v;
     ActorObjectEntry* obj = PM_ENTRY(0x1F);
 
-    v = ANIM_PTR(0x74);
+    v = PM_ASSETS.animations[1];
     obj->anim = v;
     obj->seqNum = 1;
     obj->frame = 0.0f;
@@ -2072,29 +2079,34 @@ void mm_StartBarrelMachineAnim(void) {
 // .text:0x00119934 size:0x300 mapped:0x807589C8
 void mm_UpdateChainChompItems(void) {
     PMEffect* e;
-    int kind;
-    int i;
-    PMEffect* fx;
+    s32 i;
+    PMEffect* special;
+    s32 kind;
+    u8 state;
+    VecXYZ velocity;
+    f32 angle;
 
-    fx = PM_EFFECTS;
-    fx[0xA5].visible = FALSE;
+    special = &FX(0xA5);
+    special->visible = FALSE;
     for (i = 0; i < 15; i++) {
         e = &FX(0x82 + i);
         e->visible = FALSE;
-        kind = (&g_Minigame.ccs.chompState)[g_Minigame.coinState[i]] - 2;
+        state = g_Minigame.coinState[i];
+        /* State zero reads ccs.chompState. States 1 through 6 read the adjacent itemState array. */
+        kind = ((u8*)&g_Minigame)[MINIGAME_OFFSET(ccs.chompState) + state] - 2;
         if (kind == 2) {
-            if (g_Minigame.coinState[i] >= 1 && g_Minigame.coinState[i] <= 6) {
-                fx[0xA5].visible = TRUE;
-                fx[0xA5].pos.x = g_Minigame.coinPos[i].x;
-                fx[0xA5].pos.y = g_Minigame.coinPos[i].y;
-                fx[0xA5].pos.z = g_Minigame.coinPos[i].z;
+            if (state >= 1 && state <= 6) {
+                special->visible = TRUE;
+                special->pos.x = g_Minigame.coinPos[i].x;
+                special->pos.y = g_Minigame.coinPos[i].y;
+                special->pos.z = g_Minigame.coinPos[i].z;
                 applyUniformScaleToObject(lbl_3_data_22650[kind], 0xA5);
-                fx[0xA5].rot.y += 0.005f;
-                if (fx[0xA5].rot.y > 3.1415927f) {
-                    fx[0xA5].rot.y -= 6.2831855f;
+                special->rot.y += 0.005f;
+                if (special->rot.y > 3.1415927f) {
+                    special->rot.y -= 6.2831855f;
                 }
             }
-        } else if (g_Minigame.coinState[i] >= 1 && g_Minigame.coinState[i] <= 6) {
+        } else if (state >= 1 && state <= 6) {
             e->visible = TRUE;
             e->pos.x = g_Minigame.coinPos[i].x;
             e->pos.y = g_Minigame.coinPos[i].y;
@@ -2110,29 +2122,25 @@ void mm_UpdateChainChompItems(void) {
         e = &FX(0x82 + i);
         e->visible = FALSE;
         if (g_Minigame.turnOverStatus == 0 && g_Minigame.coinState[i] == 1) {
-            VecXYZ tmp;
-
             e->visible = TRUE;
             e->pos.x = g_Minigame.coinPos[i].x;
             e->pos.y = -g_Minigame.coinPos[i].y;
             e->pos.z = g_Minigame.coinPos[i].z;
             applyUniformScaleToObject(5.0f, 0x82 + i);
             if (g_Minigame.coinFrameCounter[i] == 0) {
-                f32 angle;
-
                 e->rot.x = RandomF32_Game_Range(-3.1415927f, 3.1415927f);
-                memcpy(&tmp, &g_Minigame.coinVelocity[i], sizeof(VecXYZ));
-                tmp.y = 0.0f;
-                PSVECNormalize((Vec*)&tmp, (Vec*)&tmp);
-                angle = acos(tmp.x);
-                if (0.0f > tmp.z) {
+                memcpy(&velocity, &g_Minigame.coinVelocity[i], sizeof(VecXYZ));
+                velocity.y = 0.0f;
+                PSVECNormalize((Vec*)&velocity, (Vec*)&velocity);
+                angle = pmAcosf(velocity.x);
+                if (velocity.z < 0.0f) {
                     angle = 6.2831855f - angle;
                 }
                 e->rot.y = angle;
             } else if (PauseSimulation == 0) {
-                memcpy(&tmp, &g_Minigame.coinVelocity[i], sizeof(VecXYZ));
-                tmp.y = 0.0f;
-                e->rot.x += 0.05f * PSVECMag((Vec*)&tmp) / ccs_coinPhysicsConsts[3];
+                memcpy(&velocity, &g_Minigame.coinVelocity[i], sizeof(VecXYZ));
+                velocity.y = 0.0f;
+                e->rot.x += 0.05f * PSVECMag((Vec*)&velocity) / ccs_coinPhysicsConsts[3];
             }
         }
     }
@@ -2227,8 +2235,8 @@ void mm_UpdatePiranhaBalls(void) {
                     dir.y = 0.0f;
                     dir.z = PP.ballVel[i].z;
                     PSVECNormalize((Vec*)&dir, (Vec*)&dir);
-                    angle = acos(PSVECDotProduct((Vec*)&ref, (Vec*)&dir));
-                    if (0.0f > dir.x) {
+                    angle = pmAcosf(PSVECDotProduct((Vec*)&ref, (Vec*)&dir));
+                    if (dir.x < 0.0f) {
                         angle = 6.2831855f - angle;
                     }
                     if (PauseSimulation == 0) {
@@ -2280,12 +2288,13 @@ void mm_UpdatePiranhas(void) {
             fx->pos.y = -sp->pos.y;
             fx->pos.z = sp->pos.z;
             if (sp->mode != 3) {
-                applyUniformScaleToObject(lbl_3_data_22678[sp->isBig], 0x82 + i);
+                applyUniformScaleToObject(lbl_3_data_22678[0][sp->isBig], 0x82 + i);
             } else {
                 f32 t = (f32)sp->_1A / (f32)lbl_3_data_21E68[6];
-                f32* scales = &lbl_3_data_22678[sp->isBig];
 
-                applyUniformScaleToObject((1.0f - t) * scales[0] + scales[2] * t, 0x82 + i);
+                f32 scale = pmLerp(lbl_3_data_22678[0][sp->isBig], lbl_3_data_22678[1][sp->isBig], t);
+
+                applyUniformScaleToObject(scale, 0x82 + i);
             }
             if (sp->isBig == FALSE) {
                 fx->rot.y = sp->angle;
@@ -2314,8 +2323,8 @@ void mm_UpdatePiranhaAnim(int slot) {
             applyUniformScaleToObject(0.01f, 0x82 + slot);
         } else {
             applyUniformScaleToObject(LinearInterpolateToNewRange(sp->_1A, 0.0f, lbl_3_data_21E68[5],
-                                                                  lbl_3_data_22678[2 + sp->isBig],
-                                                                  lbl_3_data_22678[sp->isBig]),
+                                                                  lbl_3_data_22678[1][sp->isBig],
+                                                                  lbl_3_data_22678[0][sp->isBig]),
                                       0x82 + slot);
         }
         if (sp->_1C == 1) {
@@ -2355,21 +2364,21 @@ void mm_UpdatePiranhaAnim(int slot) {
 
 // .text:0x001189C8 size:0x150 mapped:0x80757A5C
 void mm_SetPiranhaAnim(int slot, int kind, int frame, int divisor, u8 flag) {
+    void* data;
     PPSpawner* sp = &PP.spawner[slot];
     ActorObjectEntry* obj = PM_ENTRY(0x82 + slot);
     f32 rate = 0.0f;
-    void* v;
 
     if (divisor != 0) {
         rate = 1.0f / divisor;
     }
-    v = ANIM_PTR(0x78);
-    obj->anim = v;
+    data = PM_ASSETS.animations[2];
+    obj->anim = data;
     obj->seqNum = kind;
     obj->frame = 0.0f;
     obj->animPending = 1;
-    obj->framePending = v != NULL;
-    obj->speedPending = v != NULL;
+    obj->framePending = data != NULL;
+    obj->speedPending = data != NULL;
     obj->blendTime = rate;
     obj->speed = lbl_3_data_22694[kind];
     obj->speedPending = 1;
@@ -2495,10 +2504,11 @@ static inline void pmPlaceMarker(int i) {
 }
 
 void mm_PlacePlayerMarkers(void) {
-    pmPlaceMarker(0);
-    pmPlaceMarker(1);
-    pmPlaceMarker(2);
-    pmPlaceMarker(3);
+    int i;
+
+    for (i = 0; i < 4; i++) {
+        pmPlaceMarker(i);
+    }
 }
 
 // .text:0x00118358 size:0xA4 mapped:0x807573EC
@@ -2587,22 +2597,22 @@ void mm_UpdateCoinBag(void) {
 
 // .text:0x00117FC8 size:0xDC mapped:0x8075705C
 void mm_UpdateStar(void) {
-    PMEffect* fx = PM_EFFECTS;
+    PMEffect* fx = &FX(0xE8);
 
-    fx[0xE8].visible = FALSE;
+    fx->visible = FALSE;
     FX(0x65).visible = FALSE;
     if (SD.starActive) {
-        fx[0xE8].visible = TRUE;
-        fx[0xE8].pos.x = SD.starPos.x;
-        fx[0xE8].pos.y = -SD.starPos.y;
-        fx[0xE8].pos.z = SD.starPos.z;
+        fx->visible = TRUE;
+        fx->pos.x = SD.starPos.x;
+        fx->pos.y = -SD.starPos.y;
+        fx->pos.z = SD.starPos.z;
         applyUniformScaleToObject(3.0f, 0xE8);
         if (SD.starFrames == 0) {
-            fx[0xE8].rot.y = RandomF32_Game_Range(-3.1415927f, 3.1415927f);
+            fx->rot.y = RandomF32_Game_Range(-3.1415927f, 3.1415927f);
         } else {
-            fx[0xE8].rot.y = radianAngleReduction(0.1f + fx[0xE8].rot.y);
+            fx->rot.y = radianAngleReduction(0.1f + fx->rot.y);
         }
-        fx[0xE8].update = mm_DrawStarGlow;
+        fx->update = mm_DrawStarGlow;
     }
 }
 
@@ -2734,23 +2744,24 @@ void mm_DrawThwompShadow(int idx) {
 // .text:0x00117494 size:0xF4 mapped:0x80756528
 void mm_UpdateStarDashPowerup(void) {
     PMMinigame* g = &g_Minigame;
-    PMEffect* fx = PM_EFFECTS;
+    PMEffect* powerup = &FX(0xED);
+    PMEffect* shadow = &FX(0x65);
 
-    fx[0xED].visible = FALSE;
-    fx[0x65].visible = FALSE;
-    fx[0xED].update = NULL;
+    powerup->visible = FALSE;
+    shadow->visible = FALSE;
+    powerup->update = NULL;
     if (g->powerup.activeInd) {
         if (g->powerup.timer > 60 || g->powerup.timer % 2 != 0) {
-            fx[0xED].visible = TRUE;
-            fx[0xED].update = mm_SetPowerupFrame;
-            fx[0xED].pos.x = g->powerup.pos.x;
-            fx[0xED].pos.y = -g->powerup.pos.y;
-            fx[0xED].pos.z = g->powerup.pos.z;
+            powerup->visible = TRUE;
+            powerup->update = mm_SetPowerupFrame;
+            powerup->pos.x = g->powerup.pos.x;
+            powerup->pos.y = -g->powerup.pos.y;
+            powerup->pos.z = g->powerup.pos.z;
             applyUniformScaleToObject(2.5f, 0xED);
-            fx[0x65].visible = TRUE;
-            fx[0x65].pos.x = g->powerup.pos.x;
-            fx[0x65].pos.y = -0.05f;
-            fx[0x65].pos.z = g->powerup.pos.z;
+            shadow->visible = TRUE;
+            shadow->pos.x = g->powerup.pos.x;
+            shadow->pos.y = -0.05f;
+            shadow->pos.z = g->powerup.pos.z;
             applyUniformScaleToObject(12.5f, 0x65);
         }
     }
@@ -2759,7 +2770,7 @@ void mm_UpdateStarDashPowerup(void) {
 // .text:0x0011741C size:0x78 mapped:0x807564B0
 void mm_SetPowerupFrame(int idx) {
     PMModel* model;
-    int frame;
+    s32 frame;
     int i;
 
     model = PM_MODEL_AT(idx)->model;
@@ -2832,7 +2843,7 @@ void mm_ResetPiranhas(void) {
             fx->pos.x = sp->pos.x;
             fx->pos.y = -sp->pos.y;
             fx->pos.z = sp->pos.z;
-            applyUniformScaleToObject(lbl_3_data_22678[sp->isBig], 0x82 + i);
+            applyUniformScaleToObject(lbl_3_data_22678[0][sp->isBig], 0x82 + i);
             fx->rot.y = lbl_3_data_22688[i];
             fx->update = mm_SetPiranhaColour;
             if (sp->_1C == 1) {
