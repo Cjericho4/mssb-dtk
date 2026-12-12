@@ -1,3 +1,6 @@
+#define SQRT2_LINKAGE static
+#include "static/UnknownHomes_Static.h"
+#include "game/UnknownHomes_Game.h"
 #include "menus/text_71EC4.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/File_0x80034e20.h"
@@ -5,6 +8,10 @@
 #include "text/text.h"
 #include "game/challenge/challenge_state.h"
 #include "Unknown/game_set_up_step.h"
+#include "Unknown/orderchange.h"
+#include "Unknown/File_0x800625a4.h"
+#include "Unknown/File_0x80062674.h"
+#include "Unknown/File_0x80034cec.h"
 
 extern u8 *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A824C;
@@ -12,321 +19,256 @@ extern void (*lbl_2_data_2A1E8[3])(CssSlot *slot);
 extern void (*lbl_2_data_2A2EC[21])(CssSlot *slot);
 extern UIRecordDescriptor lbl_2_data_2AADC[];
 extern u8 lbl_803CBBC4[8];
-extern BOOL maybeCheckAndResetGrapicsElement(void *scene, int handle, int frame);
 extern void fn_2_82DE8(void);
 extern void fn_80051D00(void);
-extern u8 g_d_GameSettings[];
-extern u8 g_MatchInfo[];
 extern u8 superstarUnlocked[0x130];
 extern u8 menuNumber[0x28];
-extern u8 lbl_800FEF70[0x5D0];
+
+typedef struct {
+    u8 _00[8];
+    u16 id;
+    u8 _0A[6];
+} MenuEntry;
+
+extern MenuEntry lbl_800FEF70[0x5D0 / sizeof(MenuEntry)];
 extern u8 lbl_803CB8D0[];
-extern int menuCursors[0x16];
+extern s32 menuCursors[0x16];
 extern GameSetUpStep gameSetUpStep;
-extern u8 Static_Stats_Tables[];
-extern u8 challengeCaptainCharIDArray[][6];
-extern u8 captainIDOrderedOnCapSS[6];
+extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
+extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[6];
 extern u8 lbl_2_data_2AF08[];
-extern u8 mapCaptainCursorPositionToCharID[12];
-extern u8 cursorPositions[];
 extern u8 lbl_2_data_2AF4C[];
 extern u8 lbl_803CBCD8[8];
-extern int mainMenuCursorShown;
+extern s32 mainMenuCursorShown;
 extern u8 *menuControlVariables;
 extern void fn_80053FE8(void);
 extern void fn_8004E2EC(void);
 extern void fn_8004F964(void);
-extern void fn_2_7308C(void);
 extern u8 lbl_2_data_2B3A4[];
-extern s32 lbl_2_bss_A844;
-extern void updateCharacterSelectProcessCode(int arg0, int arg1);
-extern void makeCursorMovable(int channel);
-extern void makeCursorUnmovable(int channel);
-extern void removeGraphicsElementFromScene(DrawingSceneStruct *node);
+extern s32 lbl_2_bss_A844[0x37C / sizeof(s32)];
 
 // The CssSlot array sits at this offset inside the ChallengeState block.
 #define CSS_SLOT_BASE 0x1610
 
-static inline int findCaptainOrderIndex(void);
+typedef struct {
+    u8 _00[CSS_SLOT_BASE];
+    CssSlot slots[8];
+} CssSlotTable;
 
-#define GFX_RECORD(index) ((u8 *)graphicsRelatedArray[index].object)
+#define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
+#define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
 
-// Record handles for the menu's graphics scene: node->firstHandle + offset.
-static inline u8 *gfxRecord(int index) {
-    return (u8 *)graphicsRelatedArray[index].object;
-}
-
-static inline void clearRecordFlagLowByte(int index) {
-    u32 *word = (u32 *)(GFX_RECORD(index) + 0x58);
-
-    *word &= ~0xFF;
-}
-
-static inline void setRecordFlagLowByte(int index) {
-    u32 *word = (u32 *)(GFX_RECORD(index) + 0x58);
-
-    *word = (*word & ~0xFF) | 0xFF;
+static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
+    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
 }
 
 static inline BOOL cursorLockStateIs(u8 state) {
     return (gameSetUpStep.stepFlags[1][0] == state) ? TRUE : FALSE;
 }
 
-/* The original tests these flags through a materialised BOOL. */
 static inline BOOL selectionFlagIs(int index, u8 value) {
     return (lbl_803CBBC4[index] == value) ? TRUE : FALSE;
 }
 
-static inline void markSelectionActive(void) {
-    lbl_803CBBC4[3] = TRUE;
-}
+void fn_2_73EFC(MenuScene *scene) {
+    s32 i;
+    int current;
+    int previous;
 
-static inline void resetSelectionPhase(void) {
-    lbl_803CBBC4[2] = FALSE;
-    lbl_803CBBC4[0] = 0;
-}
-
-
-
-
-
-
-// Index of the captain-select order entry matching the challenge captain for
-// the current cursor row, or -1 if none does.
-static inline int findCaptainOrderIndex(void) {
-    u8 target = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]];
-    int k;
-
-    for (k = 0; k < 6; k++) {
-        if (captainIDOrderedOnCapSS[k] == target) {
-            return k;
-        }
-    }
-    return -1;
-}
-
-
-
-
-
-
-
-
-static inline UIRecord *rowRecord(MenuScene *scene, int row) {
-    return (UIRecord *)gfxRecord(scene->firstHandle + row + 3);
-}
-
-static inline UIRecord *fixedRecord(MenuScene *scene, int offset) {
-    return (UIRecord *)(graphicsRelatedArray + scene->firstHandle)[offset].object;
-}
-
-void fn_2_73EFC(DrawingSceneStruct *node) {
-    MenuScene *scene = (MenuScene *)node;
-    int row;
-    int cur0;
-    int cur1;
-    int value;
-    int tint;
-    BOOL ready;
-
-    cur0 = menuCursors[0];
-    cur1 = menuCursors[1];
-
-    ready = !gameSetUpStep.stepFlags[1][0];
-    if (ready == FALSE) {
-        return;
-    }
-    for (row = 0; row < 7; row++) {
-        if (*(u16 *)(Static_Stats_Tables + 0x472E) == 0 && *(u16 *)(Static_Stats_Tables + 0x4730) != 0) {
-            Static_Stats_Tables[0x4751] = 1;
-            if (cur0 == row) {
-                rowRecord(scene, row)->flags |= UI_FLAG_VISIBLE;
-                rowRecord(scene, row)->frame = 0xE0000;
-                rowRecord(scene, row)->playMode = UI_PLAY_STOP;
+    current = menuCursors[0];
+    previous = menuCursors[1];
+    if (cursorLockStateIs(SET_UP_STEP_START)) {
+        for (i = 0; i < 7; i++) {
+            if (Static_Stats_Tables.controllerInputs[0].newInput == 0 && Static_Stats_Tables.controllerInputs[0].processedInput != 0) {
+                Static_Stats_Tables._4744[0xD] = 1;
+                if (current == i) {
+                    CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
+                    CHANNEL_RECORD(scene, i, 3)->frame = 14 << 16;
+                    CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_STOP;
+                } else {
+                    CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
+                }
+                SCENE_RECORD(scene, 0x20)->frame = 10 << 16;
+                SCENE_RECORD(scene, 0x21)->frame = 0;
+                load_Icon(scene, 0x20, 1, 0x32, current);
+                load_Icon(scene, 0x21, 1, 0x32, previous);
+                SCENE_RECORD(scene, 0x20)->playMode = UI_PLAY_STOP;
+                SCENE_RECORD(scene, 0x21)->playMode = UI_PLAY_STOP;
             } else {
-                rowRecord(scene, row)->flags &= ~UI_FLAG_VISIBLE;
+                s32 frame;
+                s32 mode;
+
+                Static_Stats_Tables._4744[0xD] = 0;
+                frame = fn_2_73BF0(current);
+                mode = fn_2_73B54(current);
+                if (current == i) {
+                    CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
+                    CHANNEL_RECORD(scene, i, 3)->frame = frame << 16;
+                    CHANNEL_RECORD(scene, i, 3)->playMode = mode;
+                } else {
+                    CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
+                }
+                if (mainMenuCursorShown == 0 && current == 6 && i == mainMenuCursorShown) {
+                    CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
+                    CHANNEL_RECORD(scene, i, 3)->frame = 8 << 16;
+                    CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_BACKWARD;
+                } else if (mainMenuCursorShown == 6 && current == 0 && i == mainMenuCursorShown) {
+                    CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
+                    CHANNEL_RECORD(scene, i, 3)->frame = 45 << 16;
+                    CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_FORWARD;
+                }
+                SCENE_RECORD(scene, 0x20)->frame = 0;
+                SCENE_RECORD(scene, 0x21)->frame = 10 << 16;
+                load_Icon(scene, 0x20, 1, 0x32, current);
+                load_Icon(scene, 0x21, 1, 0x32, previous);
+                SCENE_RECORD(scene, 0x20)->playMode = UI_PLAY_FORWARD;
+                SCENE_RECORD(scene, 0x21)->playMode = UI_PLAY_FORWARD;
             }
-            fixedRecord(scene, 0x20)->frame = 0xA0000;
-            fixedRecord(scene, 0x21)->frame = 0;
-            load_Icon(node, 0x20, 1, 0x32, cur0);
-            load_Icon(node, 0x21, 1, 0x32, cur1);
-            fixedRecord(scene, 0x20)->playMode = UI_PLAY_STOP;
-            fixedRecord(scene, 0x21)->playMode = UI_PLAY_STOP;
+        }
+        CHANNEL_RECORD(scene, current, 0x18)->frame = 0;
+        CHANNEL_RECORD(scene, current, 0x18)->playMode = UI_PLAY_FORWARD;
+        CHANNEL_RECORD(scene, previous, 0x18)->frame = 0;
+        CHANNEL_RECORD(scene, previous, 0x18)->playMode = UI_PLAY_STOP;
+        if (Static_Stats_Tables._4744[0xD] == 0) {
+            CHANNEL_RECORD(scene, current, 0x11)->frame = 0;
+            CHANNEL_RECORD(scene, current, 0x11)->playMode = UI_PLAY_FORWARD;
         } else {
-            Static_Stats_Tables[0x4751] = 0;
-            value = fn_2_73BF0(cur0);
-            tint = fn_2_73B54(cur0);
-            if (cur0 == row) {
-                rowRecord(scene, row)->flags |= UI_FLAG_VISIBLE;
-                rowRecord(scene, row)->frame = value << 16;
-                rowRecord(scene, row)->playMode = tint;
-            } else {
-                rowRecord(scene, row)->flags &= ~UI_FLAG_VISIBLE;
-            }
-            if (mainMenuCursorShown == 0 && cur0 == 6 && row == mainMenuCursorShown) {
-                rowRecord(scene, row)->flags |= UI_FLAG_VISIBLE;
-                rowRecord(scene, row)->frame = 0x80000;
-                rowRecord(scene, row)->playMode = UI_PLAY_BACKWARD;
-            } else if (mainMenuCursorShown == 6 && cur0 == 0 && row == mainMenuCursorShown) {
-                rowRecord(scene, row)->flags |= UI_FLAG_VISIBLE;
-                rowRecord(scene, row)->frame = 0x2D0000;
-                rowRecord(scene, row)->playMode = UI_PLAY_FORWARD;
-            }
-            fixedRecord(scene, 0x20)->frame = 0;
-            fixedRecord(scene, 0x21)->frame = 0xA0000;
-            load_Icon(node, 0x20, 1, 0x32, cur0);
-            load_Icon(node, 0x21, 1, 0x32, cur1);
-            fixedRecord(scene, 0x20)->playMode = UI_PLAY_FORWARD;
-            fixedRecord(scene, 0x21)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, current, 0x11)->frame = 0;
+            CHANNEL_RECORD(scene, current, 0x11)->playMode = UI_PLAY_STOP;
         }
+        if (Static_Stats_Tables._4744[0xD] == 0) {
+            makeCursorUnmovable(0);
+        }
+        gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
     }
-
-    ((UIRecord *)gfxRecord(scene->firstHandle + cur0 + 0x18))->frame = 0;
-    ((UIRecord *)gfxRecord(scene->firstHandle + cur0 + 0x18))->playMode = UI_PLAY_FORWARD;
-    ((UIRecord *)gfxRecord(scene->firstHandle + cur1 + 0x18))->frame = 0;
-    ((UIRecord *)gfxRecord(scene->firstHandle + cur1 + 0x18))->playMode = UI_PLAY_STOP;
-    if (Static_Stats_Tables[0x4751] == 0) {
-        ((UIRecord *)gfxRecord(scene->firstHandle + cur0 + 0x11))->frame = 0;
-        ((UIRecord *)gfxRecord(scene->firstHandle + cur0 + 0x11))->playMode = UI_PLAY_FORWARD;
-    } else {
-        ((UIRecord *)gfxRecord(scene->firstHandle + cur0 + 0x11))->frame = 0;
-        ((UIRecord *)gfxRecord(scene->firstHandle + cur0 + 0x11))->playMode = UI_PLAY_STOP;
-    }
-    if (Static_Stats_Tables[0x4751] == 0) {
-        makeCursorUnmovable(0);
-    }
-    gameSetUpStep.stepFlags[1][0] = 1;
 }
 
 // .text:0x00073CBC size:0x240
-void fn_2_73CBC(DrawingSceneStruct *node) {
-    int cur0 = menuCursors[0];
-    int count = 0;
-    int sum = 0;
-    int row;
+void fn_2_73CBC(MenuScene *scene) {
+    s32 i;
+    s32 ready;
+    s32 expected;
+    s32 current;
 
-    if (!cursorLockStateIs(1)) {
-        return;
-    }
-    if (Static_Stats_Tables[0x4751] == 0) {
-        for (row = 0; row < 7; row++) {
-            if (cur0 == row) {
-                count++;
-                sum += maybeCheckAndResetGrapicsElement(node, row + 3, fn_2_73B94(cur0)) != FALSE;
-            }
-            if (mainMenuCursorShown == 0) {
-                if (cur0 == 6 && row == mainMenuCursorShown) {
-                    count++;
-                    sum += maybeCheckAndResetGrapicsElement(node, row + 3, 0) != FALSE;
+    current = menuCursors[0];
+    if (cursorLockStateIs(SET_UP_STEP_PLAYING)) {
+        ready = 0;
+        expected = 0;
+        if (Static_Stats_Tables._4744[0xD] == 0) {
+            for (i = 0; i < 7; i++) {
+                s32 value = fn_2_73B94(current);
+
+                if (menuCursors[0] == i) {
+                    expected++;
+                    ready += isAnimationDone(scene, i + 3, value);
                 }
-            } else if (mainMenuCursorShown == 6) {
-                if (cur0 == 0 && row == mainMenuCursorShown) {
-                    count++;
-                    sum += maybeCheckAndResetGrapicsElement(node, row + 3, 0x36) != FALSE;
+                if (mainMenuCursorShown == 0 && current == 6 && i == mainMenuCursorShown) {
+                    expected++;
+                    ready += isAnimationDone(scene, i + 3, 0);
+                } else if (mainMenuCursorShown == 6 && current == 0 && i == mainMenuCursorShown) {
+                    expected++;
+                    ready += isAnimationDone(scene, i + 3, 0x36);
                 }
             }
+            ready += isAnimationDone(scene, current + 0x11, 14);
+            expected += 2;
+            ready += isAnimationDone(scene, 0x20, 10);
         }
-        count += 2;
-        sum += maybeCheckAndResetGrapicsElement(node, cur0 + 0x11, 0xE) != FALSE;
-        sum += maybeCheckAndResetGrapicsElement(node, 0x20, 0xA) != FALSE;
-    }
-    if (sum == count) {
-        if (Static_Stats_Tables[0x4751] != 0) {
-            lbl_2_bss_A844 = mainMenuCursorShown;
+        if (ready == expected) {
+            if (Static_Stats_Tables._4744[0xD]) {
+                lbl_2_bss_A844[0] = mainMenuCursorShown;
+            }
+            mainMenuCursorShown = current;
+            Static_Stats_Tables._4744[0xE] = 0;
+            if (Static_Stats_Tables._4744[0xD] == 0) {
+                makeCursorMovable(0);
+            }
+            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
+            updateCharacterSelectProcessCode(0, 0x57);
         }
-        mainMenuCursorShown = cur0;
-        Static_Stats_Tables[0x4752] = 0;
-        if (Static_Stats_Tables[0x4751] == 0) {
-            makeCursorMovable(0);
-        }
-        gameSetUpStep.stepFlags[1][0] = 2;
-        updateCharacterSelectProcessCode(0, 0x57);
     }
 }
 
 // .text:0x00073BF0 size:0xCC
-int fn_2_73BF0(int x) {
-    int result;
+s32 fn_2_73BF0(s32 cursor) {
+    s32 ret;
 
-    if (mainMenuCursorShown == 0 && x == 6) {
-        if (Static_Stats_Tables[0x4752] != 0) {
-            result = 0x36;
+    if (mainMenuCursorShown == 0 && cursor == 6) {
+        if (Static_Stats_Tables._4744[0xE]) {
+            ret = 54;
         } else {
-            result = 0x36;
+            ret = 54;
         }
-    } else if (mainMenuCursorShown == 6 && x == 0) {
-        if (Static_Stats_Tables[0x4752] != 0) {
-            result = 8;
+    } else if (mainMenuCursorShown == 6 && cursor == 0) {
+        if (Static_Stats_Tables._4744[0xE]) {
+            ret = 8;
         } else {
-            result = 0;
+            ret = 0;
         }
-    } else if (mainMenuCursorShown <= x) {
-        if (Static_Stats_Tables[0x4752] != 0) {
-            result = 0x17;
+    } else if (mainMenuCursorShown <= cursor) {
+        if (Static_Stats_Tables._4744[0xE]) {
+            ret = 23;
         } else {
-            result = 0xF;
+            ret = 15;
         }
-    } else if (mainMenuCursorShown > x) {
-        if (Static_Stats_Tables[0x4752] != 0) {
-            result = 0x26;
+    } else if (mainMenuCursorShown > cursor) {
+        if (Static_Stats_Tables._4744[0xE]) {
+            ret = 38;
         } else {
-            result = 0x1E;
+            ret = 30;
         }
     }
-    return result;
+    return ret;
 }
 
 // .text:0x00073B94 size:0x5C
-int fn_2_73B94(int x) {
-    int result;
-
-    if (mainMenuCursorShown == 0 && x == 6) {
-        result = 0x2D;
-    } else if (mainMenuCursorShown == 6 && x == 0) {
-        result = 0xE;
-    } else if (mainMenuCursorShown <= x) {
-        result = 0x1D;
-    } else if (mainMenuCursorShown > x) {
-        result = 0x2C;
+s32 fn_2_73B94(s32 cursor) {
+    if (mainMenuCursorShown == 0 && cursor == 6) {
+        return 45;
     }
-    return result;
+    if (mainMenuCursorShown == 6 && cursor == 0) {
+        return 14;
+    }
+    if (mainMenuCursorShown <= cursor) {
+        return 29;
+    }
+    if (mainMenuCursorShown > cursor) {
+        return 44;
+    }
 }
 
 // .text:0x00073B54 size:0x40
-int fn_2_73B54(int x) {
-    if (mainMenuCursorShown == 0 && x == 6) {
+s32 fn_2_73B54(s32 cursor) {
+    if (mainMenuCursorShown == 0 && cursor == 6) {
         return 4;
     }
-    if (mainMenuCursorShown == 6 && x == 0) {
+    if (mainMenuCursorShown == 6 && cursor == 0) {
         return 1;
     }
     return 1;
 }
 
 // .text:0x00073994 size:0x1C0
-void fn_2_73994(DrawingSceneStruct *node, int idx) {
-    MenuScene *scene = (MenuScene *)node;
-    s32 a;
-    s32 b;
-    u8 v1;
-    u8 t2;
+void fn_2_73994(MenuScene *scene, s32 channel) {
+    E(s32, CHAR_ID) current;
+    E(s32, CHAR_ID) previous;
+    u8 currentStar;
+    u8 previousStar;
 
-    if (g_d_GameSettings[7] != GAME_TYPE_CHALLENGE) {
-        a = mapCaptainCursorPositionToCharID[menuCursors[idx + 4]];
-        b = mapCaptainCursorPositionToCharID[cursorPositions[idx]];
-    } else if (idx != 0) {
-        a = (s8)*((u8 *)&g_Challenge + 0x441F);
-        b = a;
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+        current = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
+        previous = mapCaptainCursorPositionToCharID[cursorPositions.cursor[channel]];
+    } else if (channel != 0) {
+        current = previous = *(s8 *)&g_Challenge.opponentCaptainCharID;
     } else {
-        b = *((u8 *)&g_Challenge + 0x441D);
-        a = b;
+        current = previous = g_Challenge.captainCharID;
     }
-    v1 = Static_Stats_Tables[0x34 + (a / 9) * 0x5A0 + (a % 9) * 0xA0];
-    t2 = Static_Stats_Tables[0x34 + (b / 9) * 0x5A0 + (b % 9) * 0xA0];
-    *(u32 *)(gfxRecord(scene->firstHandle + idx + 0x82) + 0x5C) = lbl_2_data_2B3A4[v1] << 16;
-    *(u32 *)(gfxRecord(scene->firstHandle + idx + 0x7E) + 0x5C) = lbl_2_data_2B3A4[v1] << 16;
-    load_Icon(node, idx + 0x89, 1, 3, lbl_2_data_2B3A4[v1]);
-    load_Icon(node, idx + 0x8B, 1, 3, lbl_2_data_2B3A4[t2]);
+    currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
+    previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
+    CHANNEL_RECORD(scene, channel, 0x82)->frame = lbl_2_data_2B3A4[currentStar] << 16;
+    CHANNEL_RECORD(scene, channel, 0x7E)->frame = lbl_2_data_2B3A4[currentStar] << 16;
+    load_Icon(scene, channel + 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
+    load_Icon(scene, channel + 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
 }
 
 // .text:0x000738C8 size:0xCC
@@ -334,15 +276,15 @@ void fn_2_738C8(void) {
     if (*(u16 *)((u8 *)menuControlVariables + 6) == 5) {
         insertSceneTask(fn_80053FE8, 0);
     }
-    if (g_d_GameSettings[7] == GAME_TYPE_CHALLENGE) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         menuNumber[0] = 0xD;
         menuNumber[9] = menuNumber[8];
-        menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0xD8);
+        menuNumber[8] = lbl_800FEF70[13].id;
         insertSceneTask(fn_8004E2EC, 0x3000);
     } else {
         menuNumber[0] = 0;
         menuNumber[9] = menuNumber[8];
-        menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x8);
+        menuNumber[8] = lbl_800FEF70[0].id;
         insertSceneTask(fn_8004F964, 0x3000);
     }
 }
@@ -355,7 +297,7 @@ void fn_2_73758(void) {
 
     addGraphicsElementToScene(node, (UIRecordDescriptor *)lbl_2_data_2AF4C);
     for (i = 0; i < 8; i++) {
-        *(u32 *)(GFX_RECORD(scene->firstHandle + 4 + i) + 0x5C) = ((s8)cursorPositions[3 + i]) << 16;
+        SCENE_RECORD(scene, 4 + i)->frame = cursorPositions.roster.rosterCharID[0][1 + i] << 16;
     }
     lbl_803CBCD8[5] = 0;
     currentDrawingItem->func = fn_2_7308C;
@@ -363,47 +305,41 @@ void fn_2_73758(void) {
 
 // .text:0x0007308C size:0x6CC
 void fn_2_7308C(void) {
-    DrawingSceneStruct *node = currentDrawingItem;
+    MenuScene *scene = (MenuScene *)currentDrawingItem;
 
     switch (lbl_803CBBC4[0]) {
     case 1:
-        fn_2_72E54(node);
-        fn_2_72DDC(node);
+        fn_2_72E54(scene);
+        fn_2_72DDC(scene);
         break;
     case 2:
-        fn_2_728C0(node);
-        fn_2_72814(node);
+        fn_2_72D60(scene);
+        fn_2_72CB4(scene);
         break;
     case 3:
-        fn_2_72A88(node);
+        fn_2_72A88(scene);
         fn_2_72A58();
         break;
-    case 0x47:
-        fn_2_72D60(node);
-        fn_2_72CB4(node);
+    case 71:
+        fn_2_728C0(scene);
+        fn_2_72814(scene);
         break;
     }
-
-    if (lbl_803CBCD8[5] != 0) {
+    if (lbl_803CBCD8[5]) {
         lbl_803CBCD8[5] = 0;
-        removeGraphicsElementFromScene(node);
+        removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x0007302C size:0x60
-int fn_2_7302C(void) {
-    u8 *row = challengeCaptainCharIDArray[superstarUnlocked[0xF4]];
-    int target = *(int *)(Static_Stats_Tables + 0x46E0);
-    int bound = (superstarUnlocked[0xF4] != 0) + 5;
-    int i;
+s32 fn_2_7302C(void) {
+    s32 i;
 
-    i = 0;
-    while (i < bound) {
-        if (target == row[i]) {
+    for (i = 0; i < (superstarUnlocked[0xF4] ? 6 : 5); i++) {
+        if (Static_Stats_Tables.captainSelectedID[0] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][i]) {
             return i;
         }
-        i++;
     }
     return i;
 }
@@ -413,102 +349,90 @@ void fn_2_73028(void) {
 }
 
 // .text:0x00072E54 size:0x1D4
-void fn_2_72E54(void *scene) {
-    MenuScene *ms = scene;
-    int idx = -1;
-    u8 target;
-    int k;
+void fn_2_72E54(MenuScene *scene) {
+    s32 found = -1;
+    s32 i;
 
-    if (!selectionFlagIs(2, 0)) {
-        return;
-    }
-    *(u32 *)(GFX_RECORD(ms->firstHandle) + 0x5C) = 0;
-    GFX_RECORD(ms->firstHandle)[0x68] = 1;
-    *(u32 *)(GFX_RECORD(ms->firstHandle + 1) + 0x5C) = 0;
-    GFX_RECORD(ms->firstHandle + 1)[0x68] = 1;
-    target = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]];
-    for (k = 0; k < 6; k++) {
-        if (captainIDOrderedOnCapSS[k] == target) {
-            idx = k;
-            break;
+    if (selectionFlagIs(2, 0)) {
+        SCENE_RECORD(scene, 0)->frame = 0;
+        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+        SCENE_RECORD(scene, 1)->frame = 0;
+        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
+        for (i = 0; i < 6; i++) {
+            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]]) {
+                found = i;
+                break;
+            }
         }
-    }
-    *(u32 *)(GFX_RECORD(ms->firstHandle + 2) + 0x5C) = lbl_2_data_2AF08[idx] << 18;
-    for (k = 0; k < 6; k++) {
-        if (captainIDOrderedOnCapSS[k] == mapCaptainCursorPositionToCharID[menuCursors[4]]) {
-            break;
+        SCENE_RECORD(scene, 2)->frame = lbl_2_data_2AF08[found] << 18;
+        for (i = 0; i < 6; i++) {
+            if (captainIDOrderedOnCapSS[i] == mapCaptainCursorPositionToCharID[menuCursors[4]]) {
+                break;
+            }
         }
+        lbl_803CBBC4[2] = 1;
+        lbl_803CBBC4[3] = 1;
     }
-    lbl_803CBBC4[2] = 1;
-    markSelectionActive();
 }
 
 // .text:0x00072DDC size:0x78
-void fn_2_72DDC(void *scene) {
+void fn_2_72DDC(MenuScene *scene) {
     if (selectionFlagIs(3, 1)) {
-        BOOL complete = maybeCheckAndResetGrapicsElement(scene, 0, 0x19) != FALSE;
-
-        if (complete != TRUE) {
-            return;
+        if ((maybeCheckAndResetGrapicsElement(scene, 0, 25) ? TRUE : FALSE) == TRUE) {
+            lbl_803CBBC4[3] = 0;
+            lbl_803CBBC4[2] = 0;
+            lbl_803CBBC4[0] = 0;
         }
-        lbl_803CBBC4[3] = 0;
-        resetSelectionPhase();
     }
 }
 
 // .text:0x00072D60 size:0x7C
-void fn_2_72D60(void *scene) {
-    MenuScene *node = scene;
-
-    if (!selectionFlagIs(2, 0)) {
-        return;
+void fn_2_72D60(MenuScene *scene) {
+    if (selectionFlagIs(2, 0)) {
+        SCENE_RECORD(scene, 0)->frame = 25 << 16;
+        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        SCENE_RECORD(scene, 1)->frame = 25 << 16;
+        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+        lbl_803CBBC4[2] = 1;
+        lbl_803CBBC4[3] = 1;
     }
-    *(u32 *)((u8 *)graphicsRelatedArray[node->firstHandle].object + 0x5C) = 0x190000;
-    *((u8 *)graphicsRelatedArray[node->firstHandle].object + 0x68) = 4;
-    *(u32 *)((u8 *)graphicsRelatedArray[node->firstHandle + 1].object + 0x5C) = 0x190000;
-    *((u8 *)graphicsRelatedArray[node->firstHandle + 1].object + 0x68) = 4;
-    lbl_803CBBC4[2] = 1;
-    lbl_803CBBC4[3] = 1;
 }
 
 // .text:0x00072CB4 size:0xAC
-void fn_2_72CB4(void *scene) {
+void fn_2_72CB4(MenuScene *scene) {
     if (selectionFlagIs(3, 1)) {
-        BOOL first = maybeCheckAndResetGrapicsElement(scene, 0, 0) != FALSE;
-        BOOL second = maybeCheckAndResetGrapicsElement(scene, 1, 0) != FALSE;
+        s32 ready = isAnimationDone(scene, 0, 0);
 
-        if (first + second == 2) {
+        ready += isAnimationDone(scene, 1, 0);
+        if (ready == 2) {
             lbl_803CBBC4[3] = 0;
-            resetSelectionPhase();
-            lbl_803CBBC4[4] = TRUE;
+            lbl_803CBBC4[2] = 0;
+            lbl_803CBBC4[0] = 0;
+            lbl_803CBBC4[4] = 1;
         }
     }
 }
 
 // .text:0x00072A88 size:0x22C
-void fn_2_72A88(void *scene) {
-    MenuScene *ms = scene;
-    int idx = -1;
-    u8 target;
-    int k;
+void fn_2_72A88(MenuScene *scene) {
+    s32 found = -1;
+    s32 i;
 
-    if (!selectionFlagIs(2, 0)) {
-        return;
-    }
-    target = challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]];
-    for (k = 0; k < 6; k++) {
-        if (captainIDOrderedOnCapSS[k] == target) {
-            idx = k;
-            break;
+    if (selectionFlagIs(2, 0)) {
+        for (i = 0; i < 6; i++) {
+            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]]) {
+                found = i;
+                break;
+            }
         }
+        SCENE_RECORD(scene, 2)->frame = lbl_2_data_2AF08[found] << 18;
+        SCENE_RECORD(scene, 3)->frame = lbl_2_data_2AF08[found] << 18;
+        for (i = 0; i < 8; i++) {
+            SCENE_RECORD(scene, 4 + i)->frame = cursorPositions.roster.rosterCharID[0][1 + i] << 16;
+        }
+        lbl_803CBBC4[2] = 1;
+        lbl_803CBBC4[3] = 1;
     }
-    *(u32 *)(GFX_RECORD(ms->firstHandle + 2) + 0x5C) = lbl_2_data_2AF08[idx] << 18;
-    *(u32 *)(GFX_RECORD(ms->firstHandle + 3) + 0x5C) = lbl_2_data_2AF08[idx] << 18;
-    for (k = 0; k < 8; k++) {
-        *(u32 *)(GFX_RECORD(ms->firstHandle + 4 + k) + 0x5C) = ((s8)cursorPositions[3 + k]) << 16;
-    }
-    lbl_803CBBC4[2] = 1;
-    markSelectionActive();
 }
 
 // .text:0x00072A58 size:0x30
@@ -521,95 +445,87 @@ void fn_2_72A58(void) {
 }
 
 // .text:0x000729E0 size:0x78
-void fn_2_729E0(void *scene) {
-    MenuScene *node = scene;
-
-    if (!selectionFlagIs(2, 0)) {
-        return;
+void fn_2_729E0(MenuScene *scene) {
+    if (selectionFlagIs(2, 0)) {
+        SCENE_RECORD(scene, 0)->frame = 25 << 16;
+        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+        SCENE_RECORD(scene, 1)->frame = 25 << 16;
+        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
+        lbl_803CBBC4[2] = 1;
+        lbl_803CBBC4[3] = 1;
     }
-    *(u32 *)((u8 *)graphicsRelatedArray[node->firstHandle].object + 0x5C) = 0x190000;
-    *((u8 *)graphicsRelatedArray[node->firstHandle].object + 0x68) = 1;
-    *(u32 *)((u8 *)graphicsRelatedArray[node->firstHandle + 1].object + 0x5C) = 0x190000;
-    *((u8 *)graphicsRelatedArray[node->firstHandle + 1].object + 0x68) = 1;
-    lbl_803CBBC4[2] = 1;
-    lbl_803CBBC4[3] = 1;
 }
 
 // .text:0x0007293C size:0xA4
-void fn_2_7293C(void *scene) {
+void fn_2_7293C(MenuScene *scene) {
     if (selectionFlagIs(3, 1)) {
-        BOOL first = maybeCheckAndResetGrapicsElement(scene, 0, 0x19) != FALSE;
-        BOOL second = maybeCheckAndResetGrapicsElement(scene, 1, 0x19) != FALSE;
+        s32 ready = isAnimationDone(scene, 0, 25);
 
-        if (first + second == 2) {
+        ready += isAnimationDone(scene, 1, 25);
+        if (ready == 2) {
             lbl_803CBBC4[3] = 0;
-            resetSelectionPhase();
+            lbl_803CBBC4[2] = 0;
+            lbl_803CBBC4[0] = 0;
         }
     }
 }
 
 // .text:0x000728C0 size:0x7C
-void fn_2_728C0(void *scene) {
-    MenuScene *node = scene;
-
-    if (!selectionFlagIs(2, 0)) {
-        return;
+void fn_2_728C0(MenuScene *scene) {
+    if (selectionFlagIs(2, 0)) {
+        SCENE_RECORD(scene, 0)->frame = 25 << 16;
+        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        SCENE_RECORD(scene, 1)->frame = 25 << 16;
+        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+        lbl_803CBBC4[2] = 1;
+        lbl_803CBBC4[3] = 1;
     }
-    *(u32 *)((u8 *)graphicsRelatedArray[node->firstHandle].object + 0x5C) = 0x190000;
-    *((u8 *)graphicsRelatedArray[node->firstHandle].object + 0x68) = 4;
-    *(u32 *)((u8 *)graphicsRelatedArray[node->firstHandle + 1].object + 0x5C) = 0x190000;
-    *((u8 *)graphicsRelatedArray[node->firstHandle + 1].object + 0x68) = 4;
-    lbl_803CBBC4[2] = 1;
-    lbl_803CBBC4[3] = 1;
 }
 
 // .text:0x00072814 size:0xAC
-void fn_2_72814(void *scene) {
-    BOOL first;
-    BOOL second;
-
+void fn_2_72814(MenuScene *scene) {
     if (selectionFlagIs(3, 1)) {
-        first = maybeCheckAndResetGrapicsElement(scene, 0, 0) != FALSE;
-        second = maybeCheckAndResetGrapicsElement(scene, 1, 0) != FALSE;
-        if (first + second == 2) {
+        s32 ready = isAnimationDone(scene, 0, 0);
+
+        ready += isAnimationDone(scene, 1, 0);
+        if (ready == 2) {
             lbl_803CBBC4[3] = 0;
-            resetSelectionPhase();
-            lbl_803CBBC4[4] = TRUE;
+            lbl_803CBBC4[2] = 0;
+            lbl_803CBBC4[0] = 0;
+            lbl_803CBBC4[4] = 1;
         }
     }
 }
 
 // .text:0x0007265C size:0x1B8
 void cssCheckSomethingAboutCharacters(void) {
-    int i;
-    int anyUnlocked = FALSE;
-    int selection;
+    s32 mode;
+    s32 i;
+    s32 found = FALSE;
 
-    if (g_d_GameSettings[7] == GAME_TYPE_CHALLENGE) {
-        if (g_MatchInfo[0x11] == 0) {
-            g_MatchInfo[0x11] = 1;
-            insertSceneTask(fn_80053FE8, 0x3000);
-            insertSceneTask(fn_2_82DE8, 0x3000);
-        }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_MatchInfo._06[0xB] == 0) {
+        g_MatchInfo._06[0xB] = 1;
+        insertSceneTask(fn_80053FE8, 0x3000);
+        insertSceneTask(fn_2_82DE8, 0x3000);
     }
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        if (superstarUnlocked[i] != 0) {
-            anyUnlocked = TRUE;
+        if (superstarUnlocked[i]) {
+            found = TRUE;
             break;
         }
     }
-    if (g_d_GameSettings[7] != GAME_TYPE_CHALLENGE) {
-        if (anyUnlocked) {
-            selection = 2;
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+        if (found) {
+            mode = 2;
         } else {
-            selection = 1;
+            mode = 1;
         }
     } else {
-        selection = 0x13;
+        mode = 19;
     }
-    menuNumber[0] = selection;
+    menuNumber[0] = mode;
     menuNumber[9] = menuNumber[8];
-    menuNumber[8] = *(u16 *)(lbl_800FEF70 + selection * 0x10 + 8);
+    menuNumber[8] = lbl_800FEF70[mode].id;
     insertSceneTask(fn_80051D00, 0x3000);
 }
 
@@ -620,105 +536,104 @@ void fn_2_72630(void) {
 
 // .text:0x00072594 size:0x9C
 void fn_2_72594(void) {
-    DrawingSceneStruct *node = currentDrawingItem;
-    int i;
+    MenuScene *scene = (MenuScene *)currentDrawingItem;
+    s32 i;
 
-    addGraphicsElementToScene(node, lbl_2_data_2AADC);
+    addGraphicsElementToScene((DrawingSceneStruct *)scene, lbl_2_data_2AADC);
     for (i = 0; i < 4; i++) {
-        load_Icon(node, i + 7, 1, 0x32, 3 - i);
+        load_Icon(scene, i + 7, 1, 0x32, 3 - i);
     }
-    load_Icon(node, 2, 1, 0x35, 0);
+    load_Icon(scene, 2, 1, 0x35, 0);
     currentDrawingItem->func = fn_2_7207C;
+}
+
+static inline BOOL difficultyStepIsClear(void) {
+    return gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_START ? TRUE : FALSE;
 }
 
 // .text:0x0007207C size:0x518
 void fn_2_7207C(void) {
-    DrawingSceneStruct *node = currentDrawingItem;
-    MenuScene *scene = (MenuScene *)node;
-    u8 phase = gameSetUpStep.currentCharacterSelectProcess[0];
-    int i;
-    BOOL a;
-    BOOL b;
+    MenuScene *scene = (MenuScene *)currentDrawingItem;
+    s32 i;
 
-    switch (phase) {
-    case 0x1E:
-        if (gameSetUpStep.stepFlags[5][0] == 0) {
-            *(u32 *)(GFX_RECORD(scene->firstHandle) + 0x5C) = 0;
-            GFX_RECORD(scene->firstHandle)[0x68] = 1;
-            GFX_RECORD(scene->firstHandle + 2)[0x68] = 1;
-            clearRecordFlagLowByte(scene->firstHandle + 3);
-            clearRecordFlagLowByte(scene->firstHandle + 4);
-            clearRecordFlagLowByte(scene->firstHandle + 5);
-            clearRecordFlagLowByte(scene->firstHandle + 6);
-            GFX_RECORD(scene->firstHandle + lbl_803CB8D0[menuCursors[0x13]] + 3)[0x68] = 1;
-            setRecordFlagLowByte(scene->firstHandle + lbl_803CB8D0[menuCursors[0x13]] + 3);
-            *(u32 *)(GFX_RECORD(scene->firstHandle + lbl_803CB8D0[menuCursors[0x13]] + 7) + 0x5C) = 0;
-            GFX_RECORD(scene->firstHandle + lbl_803CB8D0[menuCursors[0x13]] + 7)[0x68] = 1;
+    switch (gameSetUpStep.currentCharacterSelectProcess[0]) {
+    case CHAR_SELECT_PROCESS_CPU_DIFFICULTY_OPEN:
+        if (difficultyStepIsClear()) {
+            SCENE_RECORD(scene, 0)->frame = 0;
+            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+            SCENE_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
+            for (i = 0; i < 4; i++) {
+                CHANNEL_RECORD(scene, i, 3)->rgba &= ~0xFF;
+            }
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->rgba = (CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->rgba & ~0xFF) | 0xFF;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 7)->frame = 0;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 7)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[5][0] = 1;
+            gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[5][0] == 1) {
-            a = maybeCheckAndResetGrapicsElement(node, 0, 0x16) != FALSE;
-            b = maybeCheckAndResetGrapicsElement(node, lbl_803CB8D0[menuCursors[0x13]] + 7, 5) != FALSE;
-            if (a + b == 2) {
+        if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
+            s32 ready = isAnimationDone(scene, 0, 0x16);
+
+            ready += isAnimationDone(scene, lbl_803CB8D0[menuCursors[19]] + 7, 5);
+            if (ready == 2) {
                 gameSetUpStep.currentCharacterSelectProcess[1] = 0;
                 makeCursorMovable(0);
-                gameSetUpStep.stepFlags[5][0] = 2;
+                gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_DONE;
             }
         }
         break;
-    case 0x1F:
-        if (gameSetUpStep.stepFlags[5][0] == 0) {
-            GFX_RECORD(scene->firstHandle)[0x68] = 1;
+    case CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CANCEL:
+        if (difficultyStepIsClear()) {
+            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[5][0] = 1;
+            gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[5][0] == 1) {
-            if (maybeCheckAndResetGrapicsElement(node, 0, 0x1C)) {
+        if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
+            if (maybeCheckAndResetGrapicsElement(scene, 0, 0x1C)) {
                 makeCursorMovable(0);
-                gameSetUpStep.stepFlags[5][0] = 2;
+                gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_DONE;
             }
         }
         break;
-    case 0x20:
-        if (gameSetUpStep.stepFlags[5][0] == 0) {
+    case CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CURSOR_MOVE:
+        if (difficultyStepIsClear()) {
             for (i = 0; i < 4; i++) {
-                GFX_RECORD(scene->firstHandle + i + 3)[0x68] = 0;
-                GFX_RECORD(scene->firstHandle + i + 7)[0x68] = 0;
-                *(u32 *)(GFX_RECORD(scene->firstHandle + i + 3) + 0x5C) = 0;
-                *(u32 *)(GFX_RECORD(scene->firstHandle + i + 7) + 0x5C) = 0;
-                clearRecordFlagLowByte(scene->firstHandle + i + 3);
+                CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_STOP;
+                CHANNEL_RECORD(scene, i, 7)->playMode = UI_PLAY_STOP;
+                CHANNEL_RECORD(scene, i, 3)->frame = 0;
+                CHANNEL_RECORD(scene, i, 7)->frame = 0;
+                CHANNEL_RECORD(scene, i, 3)->rgba &= ~0xFF;
             }
-            GFX_RECORD(scene->firstHandle + lbl_803CB8D0[menuCursors[0x13]] + 3)[0x68] = 1;
-            setRecordFlagLowByte(scene->firstHandle + lbl_803CB8D0[menuCursors[0x13]] + 3);
-            *(u32 *)(GFX_RECORD(scene->firstHandle + lbl_803CB8D0[menuCursors[0x13]] + 7) + 0x5C) = 0;
-            GFX_RECORD(scene->firstHandle + lbl_803CB8D0[menuCursors[0x13]] + 7)[0x68] = 1;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->playMode = UI_PLAY_FORWARD;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->rgba = (CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 3)->rgba & ~0xFF) | 0xFF;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 7)->frame = 0;
+            CHANNEL_RECORD(scene, lbl_803CB8D0[menuCursors[19]], 7)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[5][0] = 1;
+            gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[5][0] == 1) {
-            if (maybeCheckAndResetGrapicsElement(node, lbl_803CB8D0[menuCursors[0x13]] + 7, 5)) {
+        if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
+            if (maybeCheckAndResetGrapicsElement(scene, lbl_803CB8D0[menuCursors[19]] + 7, 5)) {
                 makeCursorMovable(0);
-                gameSetUpStep.stepFlags[5][0] = 2;
+                gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_DONE;
             }
         }
         break;
-    case 0x21:
-        if (gameSetUpStep.stepFlags[5][0] == 0) {
-            GFX_RECORD(scene->firstHandle)[0x68] = 1;
+    case CHAR_SELECT_PROCESS_CPU_DIFFICULTY_CONFIRM:
+        if (difficultyStepIsClear()) {
+            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[5][0] = 1;
+            gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_PLAYING;
         }
-        if (gameSetUpStep.stepFlags[5][0] == 1) {
+        if (gameSetUpStep.stepFlags[5][0] == SET_UP_STEP_PLAYING) {
             makeCursorMovable(0);
-            gameSetUpStep.stepFlags[5][0] = 2;
+            gameSetUpStep.stepFlags[5][0] = SET_UP_STEP_DONE;
         }
         break;
     }
-
-    if (Static_Stats_Tables[0x472A] == 1) {
-        Static_Stats_Tables[0x472A] = 0xFF;
-        removeGraphicsElementFromScene(node);
+    if (Static_Stats_Tables.sceneAlive == 1) {
+        Static_Stats_Tables.sceneAlive = 0xFF;
+        removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }
 }
@@ -738,22 +653,18 @@ void fn_2_72038(int index, s16 value) {
 
 // .text:0x00071F60 size:0xD8
 void fn_2_71F60(void) {
-    int i;
-    CssSlot *slot;
-    u8 *scratch;
-    u8 status = ((ChallengeState *)lbl_2_bss_1A8248)->_44F2;
+    s32 i;
 
-    if (status == 1 || status == 2 || status == 3) {
+    if (((ChallengeState *)lbl_2_bss_1A8248)->_44F2 == 1 ||
+        ((ChallengeState *)lbl_2_bss_1A8248)->_44F2 == 2 ||
+        ((ChallengeState *)lbl_2_bss_1A8248)->_44F2 == 3) {
         return;
     }
     for (i = 0; i < 8; i++) {
-        slot = (CssSlot *)(lbl_2_bss_1A8248 + i * sizeof(CssSlot) + CSS_SLOT_BASE);
-        slot->handler = lbl_2_data_2A2EC[slot->state];
-        slot->handler(slot);
+        fn_2_71F20(&((CssSlotTable *)lbl_2_bss_1A8248)->slots[i]);
     }
-    scratch = lbl_2_bss_1A824C;
-    if (scratch[0x1972BC] != 0) {
-        scratch[0x1972BC] = 0;
+    if (lbl_2_bss_1A824C[0x1972BC] != 0) {
+        lbl_2_bss_1A824C[0x1972BC] = 0;
         removeCurrentDrawingItem();
     }
 }

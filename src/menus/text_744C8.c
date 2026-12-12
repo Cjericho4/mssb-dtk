@@ -436,8 +436,8 @@ void fn_2_747FC(void) {
         }
         break;
     case 0x56:
-        fn_2_73EFC((DrawingSceneStruct *)scene);
-        fn_2_73CBC((DrawingSceneStruct *)scene);
+        fn_2_73EFC(scene);
+        fn_2_73CBC(scene);
         break;
     case 0x57:
         if (cursorLockStateIs(SET_UP_STEP_START)) {

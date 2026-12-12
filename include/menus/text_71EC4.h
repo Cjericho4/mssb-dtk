@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 #include "Unknown/File_0x800b0a14.h"
+#include "Unknown/File_0x80034e20.h"
 
 // One of the eight character-select slots, stored back to back at
 // lbl_2_bss_1A8248 + 0x1610 (stride 0xD8).
@@ -31,26 +32,26 @@ void fn_2_7207C(void);
 void fn_2_72594(void);
 void fn_2_72630(void);
 void cssCheckSomethingAboutCharacters(void);
-void fn_2_72814(void *scene);
-void fn_2_728C0(void *scene);
-void fn_2_7293C(void *scene);
-void fn_2_729E0(void *scene);
+void fn_2_72814(MenuScene *scene);
+void fn_2_728C0(MenuScene *scene);
+void fn_2_7293C(MenuScene *scene);
+void fn_2_729E0(MenuScene *scene);
 void fn_2_72A58(void);
-void fn_2_72A88(void *scene);
-void fn_2_72CB4(void *scene);
-void fn_2_72D60(void *scene);
-void fn_2_72DDC(void *scene);
-void fn_2_72E54(void *scene);
+void fn_2_72A88(MenuScene *scene);
+void fn_2_72CB4(MenuScene *scene);
+void fn_2_72D60(MenuScene *scene);
+void fn_2_72DDC(MenuScene *scene);
+void fn_2_72E54(MenuScene *scene);
 void fn_2_73028(void);
-int fn_2_7302C(void);
+s32 fn_2_7302C(void);
 void fn_2_7308C(void);
 void fn_2_73758(void);
 void fn_2_738C8(void);
-void fn_2_73994(DrawingSceneStruct *node, int idx);
-int fn_2_73B54(int x);
-int fn_2_73B94(int x);
-int fn_2_73BF0(int x);
-void fn_2_73CBC(DrawingSceneStruct *node);
-void fn_2_73EFC(DrawingSceneStruct *node);
+void fn_2_73994(MenuScene *scene, s32 channel);
+s32 fn_2_73B54(s32 cursor);
+s32 fn_2_73B94(s32 cursor);
+s32 fn_2_73BF0(s32 cursor);
+void fn_2_73CBC(MenuScene *scene);
+void fn_2_73EFC(MenuScene *scene);
 
 #endif // !__MENUS_TEXT_71EC4_H_
