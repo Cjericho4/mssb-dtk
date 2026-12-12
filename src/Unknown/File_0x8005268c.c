@@ -123,43 +123,32 @@ void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY) {
     }
 }
 
-#define CAM_LOOK(n)                                                                              \
-    do {                                                                                         \
-        if (lbl_803CBD10 != NULL) {                                                              \
-            ((fn_800528AC_parameter)lbl_803CBD10)(&cameras[n]);                                  \
-        }                                                                                        \
-        makeLookAtMatrix(cameras[n].view, &cameras[n].eye, &cameras[n].Up, &cameras[n].target); \
-    } while (0)
+static inline void projectRosterView(camera_803c639c_s* camera, s32 side, f32 left, f32 right, f32 viewL, f32 viewR) {
+    f32 scale = 1.0f / camera->zoom;
+    C_MTXFrustum(camera->proj, -0.175f * scale, 0.175f * scale, left * scale, right * scale, 1.0f, 512.0f);
+    fn_800B806C(side, -240.0f * scale, 240.0f * scale, viewL * scale, viewR * scale, -512.0f, -1.0f, 1280.0f);
+}
 
-#define CAM_PROJECT(n, slot, t, b, l, r)                                                          \
-    do {                                                                                         \
-        scale = 1.0f / cameras[n].zoom;                                                          \
-        C_MTXFrustum(cameras[n].proj, -0.175f * scale, 0.175f * scale, (t) * scale, (b) * scale, \
-                     1.0f, 512.0f);                                                              \
-        fn_800B806C(slot, -240.0f * scale, 240.0f * scale, (l) * scale, (r) * scale, -512.0f,     \
-                    -1.0f, 1280.0f);                                                             \
-    } while (0)
+static inline void beginRosterView(camera_803c639c_s* camera) {
+    if (lbl_803CBD10 != NULL) {
+        ((fn_800528AC_parameter)lbl_803CBD10)(camera);
+    }
+    makeLookAtMatrix(camera->view, &camera->eye, &camera->Up, &camera->target);
+    projectRosterView(camera, 0, 0.25f, -0.25f, -320.0f, 320.0f);
+    fn_80011640(camera->view, camera->view);
+}
 
 void graphics_relatedToVsScreen(void) {
-    f32 scale;
-
     if (scissorMode == 1) {
-        CAM_LOOK(0);
-        CAM_PROJECT(0, 0, 0.25f, -0.25f, -320.0f, 320.0f);
-        fn_80011640(cameras[0].view, cameras[0].view);
-        CAM_PROJECT(0, 0, 0.25f, -0.25f, -320.0f, 320.0f);
+        beginRosterView(&cameras[0]);
+        projectRosterView(&cameras[0], 0, 0.25f, -0.25f, -320.0f, 320.0f);
     } else if (scissorMode == 2) {
-        CAM_LOOK(1);
-        CAM_PROJECT(1, 0, 0.25f, -0.25f, -320.0f, 320.0f);
-        fn_80011640(cameras[1].view, cameras[1].view);
-        CAM_PROJECT(1, 1, 0.375f, -0.125f, -160.0f, 160.0f);
-        CAM_LOOK(0);
-        CAM_PROJECT(0, 0, 0.25f, -0.25f, -320.0f, 320.0f);
-        fn_80011640(cameras[0].view, cameras[0].view);
-        CAM_PROJECT(0, 0, 0.125f, -0.375f, -160.0f, 160.0f);
+        beginRosterView(&cameras[1]);
+        projectRosterView(&cameras[1], 1, 0.375f, -0.125f, -160.0f, 160.0f);
+        beginRosterView(&cameras[0]);
+        projectRosterView(&cameras[0], 0, 0.125f, -0.375f, -160.0f, 160.0f);
     }
-
-    memcpy(&cameras[2], cameras, 0x150);
+    memcpy(&cameras[2], &cameras[0], 2 * sizeof(camera_803c639c_s));
     fn_800369DC(cameras[0].zoom);
 }
 
