@@ -13,10 +13,15 @@
 // File_0x80064344.c and File_0x80064430.c. fn_80064534 (to 0x80064754) was
 // placed here by default (docs/splits.md, 2026-12-10).
 
-/* .data: two 12-entry lists of animation ids (last two of each are padding),
- * then the effect template. */
-s8 lbl_80108D30[12] = { -1, 7, 8, 13, 15, 28, 29, 30, 31, 32, 0, 0 };
-s8 lbl_80108D3C[12] = { -1, 7, 8, 13, 15, 28, 29, 30, 31, 32, 0, 0 };
+/* Character lists for scale and immersion depth. The last two bytes of each list are padding. */
+s8 lbl_80108D30[12] = {
+    CHAR_ID_NONE, CHAR_ID_BABYMARIO, CHAR_ID_BABYLUIGI, CHAR_ID_TOAD_RED, CHAR_ID_TOADETTE,
+    CHAR_ID_TOADSWORTH, CHAR_ID_TOAD_BLUE, CHAR_ID_TOAD_YELLOW, CHAR_ID_TOAD_GREEN, CHAR_ID_TOAD_PURPLE,
+};
+s8 lbl_80108D3C[12] = {
+    CHAR_ID_NONE, CHAR_ID_BABYMARIO, CHAR_ID_BABYLUIGI, CHAR_ID_TOAD_RED, CHAR_ID_TOADETTE,
+    CHAR_ID_TOADSWORTH, CHAR_ID_TOAD_BLUE, CHAR_ID_TOAD_YELLOW, CHAR_ID_TOAD_GREEN, CHAR_ID_TOAD_PURPLE,
+};
 
 EffectSpawnParams lbl_80108D48 = {
     NULL,
@@ -38,9 +43,9 @@ f32 lbl_803CB8AC = 0.5f;
 f32 lbl_803CB8B0 = 0.25f;
 f32 lbl_803CB8B4 = 0.35f;
 f32 lbl_803CB8B8 = 0.1f;
-s8 lbl_803CB8BC[8] = {-1, 2, 9, 10, 11, 0, 0, 0};
-s8 lbl_803CB8C4[1] = {-1};
-s8 lbl_803CB8C8[8] = {-1, 14, 37, 0, 0, 0, 0, 0};
+s8 lbl_803CB8BC[8] = {CHAR_ID_NONE, CHAR_ID_DK, CHAR_ID_BOWSER, CHAR_ID_WARIO, CHAR_ID_WALUIGI};
+s8 lbl_803CB8C4[1] = {CHAR_ID_NONE};
+s8 lbl_803CB8C8[8] = {CHAR_ID_NONE, CHAR_ID_BOO, CHAR_ID_KINGBOO};
 
 /* Per-fielder water-splash state: last sampled foot positions, a spawn
  * counter and the previous action flags. */
@@ -72,111 +77,126 @@ extern FielderSplash lbl_802E4BC0[];
         fn_8002B7F8((pos), &params, (count));            \
     } while (0)
 
-u8 fn_800639BC(s8 index, Vec* currentPos, Vec* prevFramePos) {
-    int fielderIndex = index;
-    FielderSplash* splash = &lbl_802E4BC0[fielderIndex];
-    u8 ret = 0;
-    u8* obj = hugeAnimStruct.objects[fielderIndex];
+typedef struct {
+    /* 0x000 */ u8 _000[0x34];
+    /* 0x034 */ Vec position;
+    /* 0x040 */ u8 _040[0x252 - 0x40];
+    /* 0x252 */ E(s8, CHAR_ID) charId;
+    /* 0x253 */ u8 _253[0x276 - 0x253];
+    /* 0x276 */ u8 actionFlags;
+} SplashActor;
+
+u8 fn_800639BC(s8 fielder, Vec* currentPos, Vec* prevFramePos) {
+    int index = fielder;
+    Vec diff;
+    Vec bone;
+    FielderSplash* splash;
+    u8 result;
+    SplashActor* actor;
+    s32 i;
+    s8 character;
     f32 sizeScale;
     f32 heightScale;
-    f32 threshold;
-    Vec diff;
-    Vec offset;
-    s32 i;
+    f32 depth;
 
+    actor = hugeAnimStruct.objects[index];
+    splash = &lbl_802E4BC0[index];
+    result = 0;
     for (i = 0; i < 3; i++) {
-        if ((s8)obj[0x252] == lbl_803CB8C8[i]) {
+        if (actor->charId == lbl_803CB8C8[i]) {
             return 0;
         }
     }
-    if (!isWorldPosOnScreen((Vec*)(obj + 0x34))) {
+    if (!isWorldPosOnScreen(&actor->position)) {
         return 0;
     }
-
     sizeScale = lbl_803CB898;
     heightScale = lbl_803CB8A4;
     for (i = 0; i < 5; i++) {
-        if ((s8)obj[0x252] == lbl_803CB8BC[i]) {
+        if (actor->charId == lbl_803CB8BC[i]) {
             sizeScale = lbl_803CB89C;
             heightScale = lbl_803CB8A8;
         }
     }
     for (i = 0; i < 10; i++) {
-        if ((s8)obj[0x252] == lbl_80108D30[i]) {
+        if (actor->charId == lbl_80108D30[i]) {
             sizeScale = lbl_803CB8A0;
             heightScale = lbl_803CB8AC;
         }
     }
-
     PSVECSubtract(currentPos, prevFramePos, &diff);
     if (!PSVECMag(&diff)) {
         if (splash->counter == 0) {
-            offset.x = offset.y = offset.z = 0.0f;
-            if (getAnimationCollisionOffset(fielderIndex, 0x23, &offset)) {
-                offset.y = 0.0f;
-                spawnPuff(&offset, 0, sizeScale, 0.0f);
+            bone.x = bone.y = bone.z = 0.0f;
+            if (getAnimationCollisionOffset(index, 0x23, &bone)) {
+                bone.y = 0.0f;
+                spawnPuff(&bone, 0, sizeScale, 0.0f);
             }
-            offset.x = offset.y = offset.z = 0.0f;
-            if (getAnimationCollisionOffset(fielderIndex, 0x1F, &offset)) {
-                offset.y = 0.0f;
-                spawnPuff(&offset, 0, sizeScale, 0.0f);
+            bone.x = bone.y = bone.z = 0.0f;
+            if (getAnimationCollisionOffset(index, 0x1F, &bone)) {
+                bone.y = 0.0f;
+                spawnPuff(&bone, 0, sizeScale, 0.0f);
             }
-            ret = 1;
+            result = 1;
             splash->counter++;
         } else if (splash->counter >= 15) {
             splash->counter = 0;
         } else {
             splash->counter++;
         }
-    } else if ((s8)obj[0x252] == 0xD || ((s8)obj[0x252] >= 0x1D && (s8)obj[0x252] <= 0x20)) {
-        threshold = lbl_803CB8B0;
-        for (i = 0; i < 1; i++) {
-            if ((s8)obj[0x252] == lbl_803CB8C4[i]) {
-                threshold = lbl_803CB8B4;
-            }
-        }
-        for (i = 0; i < 10; i++) {
-            if ((s8)obj[0x252] == lbl_80108D3C[i]) {
-                threshold = lbl_803CB8B8;
-            }
-        }
-        splash->counter = 0;
-        offset.x = offset.y = offset.z = 0.0f;
-        if (getAnimationCollisionOffset(fielderIndex, 0x23, &offset)) {
-            if (offset.y >= -threshold && splash->footA.y < -threshold) {
-                offset.y = 0.0f;
-                spawnPuff(&offset, 1, sizeScale, heightScale);
-                ret = 3;
-            }
-            splash->footA = offset;
-        }
-        offset.x = offset.y = offset.z = 0.0f;
-        if (getAnimationCollisionOffset(fielderIndex, 0x1F, &offset)) {
-            if (offset.y >= -threshold && splash->footB.y < -threshold) {
-                offset.y = 0.0f;
-                spawnPuff(&offset, 1, sizeScale, heightScale);
-                ret = 3;
-            }
-            splash->footB = offset;
-        }
     } else {
-        offset.x = offset.y = offset.z = 0.0f;
-        if ((splash->flags & 4) && !(obj[0x276] & 4)) {
-            getAnimationCollisionOffset(fielderIndex, 0x23, &offset);
-            offset.y = 0.0f;
-            spawnPuff(&offset, 1, sizeScale, heightScale);
-            ret = 3;
+        character = actor->charId;
+        if (character == CHAR_ID_TOAD_RED || (character >= CHAR_ID_TOAD_BLUE && character <= CHAR_ID_TOAD_PURPLE)) {
+            f32 alternateDepth;
+
+            depth = lbl_803CB8B0;
+            alternateDepth = lbl_803CB8B4;
+            if (character == lbl_803CB8C4[0]) {
+                depth = alternateDepth;
+            }
+            for (i = 0; i < 10; i++) {
+                if (character == lbl_80108D3C[i]) {
+                    depth = lbl_803CB8B8;
+                }
+            }
+            splash->counter = 0;
+            bone.x = bone.y = bone.z = 0.0f;
+            if (getAnimationCollisionOffset(index, 0x23, &bone)) {
+                if (bone.y >= -depth && splash->footA.y < -depth) {
+                    bone.y = 0.0f;
+                    spawnPuff(&bone, 1, sizeScale, heightScale);
+                    result = 3;
+                }
+                splash->footA = bone;
+            }
+            bone.x = bone.y = bone.z = 0.0f;
+            if (getAnimationCollisionOffset(index, 0x1F, &bone)) {
+                if (bone.y >= -depth && splash->footB.y < -depth) {
+                    bone.y = 0.0f;
+                    spawnPuff(&bone, 1, sizeScale, heightScale);
+                    result = 3;
+                }
+                splash->footB = bone;
+            }
+        } else {
+            bone.x = bone.y = bone.z = 0.0f;
+            if ((splash->flags & 4) && !(actor->actionFlags & 4)) {
+                getAnimationCollisionOffset(index, 0x23, &bone);
+                bone.y = 0.0f;
+                spawnPuff(&bone, 1, sizeScale, heightScale);
+                result = 3;
+            }
+            bone.x = bone.y = bone.z = 0.0f;
+            if ((splash->flags & 2) && !(actor->actionFlags & 2)) {
+                getAnimationCollisionOffset(index, 0x1F, &bone);
+                bone.y = 0.0f;
+                spawnPuff(&bone, 1, sizeScale, heightScale);
+                result = 3;
+            }
+            splash->flags = actor->actionFlags;
         }
-        offset.x = offset.y = offset.z = 0.0f;
-        if ((splash->flags & 2) && !(obj[0x276] & 2)) {
-            getAnimationCollisionOffset(fielderIndex, 0x1F, &offset);
-            offset.y = 0.0f;
-            spawnPuff(&offset, 1, sizeScale, heightScale);
-            ret = 3;
-        }
-        splash->flags = obj[0x276];
     }
-    return ret;
+    return result;
 }
 
 void handleBallRollInWater(Vec* pos, Vec* vel) {
