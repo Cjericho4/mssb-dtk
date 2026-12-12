@@ -37,6 +37,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
 - Byte loop reads every array as `lbzx base, k`, ours walks a pointer through the stack one → pointer local for each
 - Prologue does `mr r29, r3; mr r30, r29`, then r29 takes a local struct's address → reassign the parameter to the local copy
+- Target has lwzu on a table element's field → repeat `table[i].field` with a local index, no element pointer
 
 ### Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries
 A whole-struct VecXYZ copy compiles to integer word copies with another base register. Field-by-field copies fixed fn_3_12FD6C (72.21 to 100), launcher.pos (90.58 to 99.77) and stadiumSetupRelated (79.19 to 88.12). Measure both: in camera_script a direct component copy scored 41.43, one vector assignment 48.57, and scalar temporaries loaded in x, y, z order 96.71 (97.43 with reverse declaration).
@@ -170,3 +171,7 @@ seen: main/Unknown/File_0x8000a0ac
 ### Prologue does `mr r29, r3; mr r30, r29`, then r29 takes a local struct's address → reassign the parameter to the local copy
 fn_80037BAC works on a stack copy of its argument. `RigidBody* st = &buf;` left the parameter in one register and dropped the second copy (99.39, 4 bytes short). `RigidBody* saved = obj; ... obj = &buf; memcpy(obj, saved, N);` gave the target's three moves.
 seen: main/Unknown/File_0x80037054
+
+### Target has lwzu on a table element's field → repeat `table[i].field` with a local index, no element pointer
+fn_8000F534 reads `textureContainerSlots[slot].layout` three times. A pointer to the slot gives plain `lwz 0x38(r)`. `int slot = graphics->textureSlot;` with the full expression at each use makes MWCC share the address and load the first with `lwzu`.
+seen: main/text/text

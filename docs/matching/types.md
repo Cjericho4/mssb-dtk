@@ -46,6 +46,8 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - Prologue, address-load and loop-setup order all differ around one byte field the source reads as `(s8)p[off]` → declare the field s8
 - Prototype width differs between a REL and the DOL → test a u16 prototype with a project-wide report diff
 - Named enumerator's value differs from the .s immediate → check the enumerator's numeric value
+- u16 local reused through `&=` and `%=` → compound assignments, not one expression or a cast
+- Value assigned once is folded into its later use and swaps the divides → give the variable two assignments
 
 ### Compare opcode differs from the target (cmpwi or cmpw, cmplwi or cmplw) → take the operand's signedness from the target's compare
 A bare `u8` compare gives `cmplwi`. An `int` gives `cmpw`, and a `u32` counter gives `cmplwi`. An unsigned literal `0x10U` gives `cmplwi` on a u8 flag. Read the opcode first. An int colour moved bB_connectingBarrels from 76.38% to 78.99%. `lbz; cmpwi` against a constant (no `extsb`) is a `u8` field cast to `(int)`, e.g. `(int)g_Challenge.opponentCaptainCharID == CHAR_ID_BOWSERJR`.
@@ -222,3 +224,11 @@ seen: menus/menus/rep_01A0, main/Musyx/snd_midictrl
 ### Target divides by 125000, or multiplies a 64-bit value by 1000000 → SDK time macros on an OSTime
 `lwz 0xF8(0x80000000); srwi 2; mulhwu 0x431BDE83; srwi 15; bl __div2i` is `ticks * 8 / (OS_TIMER_CLOCK / 125000)`, which is `OSTicksToMicroseconds(ticks)`. Write the macro on an OSTime local or expression. Two u32 fields that are added with a manual carry are one u64. Fixing both in movie.c took MovDecodeThread 30.87 to 53.73 and showed a term the draft had left out. `tools/match_divisors.py` finds these.
 seen: main/Unknown/movie
+
+### u16 local reused through `&=` and `%=` → compound assignments, not one expression or a cast
+calculateTextBlockWidth masks, remaps and wraps a glyph code in place: the target keeps raw load, masked value and cell in one saved register. `glyph = table[(u16)glyph] & 0x7FFF` splits them. `glyph = table[glyph]; glyph &= 0x7FFF; glyph %= 0x844;` on one `u16` gave the target's shape and frame. The control code needs the same form, `code = glyph; code &= 0x3FFF;`, so that it masks the raw register. The same form fixed DrawText.
+seen: main/text/text
+
+### Value assigned once is folded into its later use and swaps the divides → give the variable two assignments
+DrawText computes `col = cell % 46; t = cell / 46 * h; s = col * w;` in three blocks. With `col` local to a block (one assignment) MWCC moves the `%` past the next statement into `s`. One function-scope `u16 col` assigned in all three blocks is not folded.
+seen: main/text/text

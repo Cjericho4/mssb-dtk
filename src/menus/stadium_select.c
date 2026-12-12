@@ -13,6 +13,7 @@
 #include "menus/yd_step.h"
 #include "game/challenge/challenge_state.h"
 #include "Unknown/File_0x800204cc.h"
+#include "Unknown/File_0x80034e20.h"
 #include "Unknown/File_0x800625a4.h"
 #include "menus/css_work.h"
 
@@ -559,10 +560,10 @@ void stadiumSelectControls(u8 idx) {
 
 // .text:0x000112F4 size:0x4C mapped:0x80650388
 s32 fn_2_112F4(UnkText988Arg* arg0, s32 indexOffset, s32 arg2, u16* arg3, u16 arg4) {
-    TextGraphicsObject* obj = graphicsRelatedArray[arg0->unk14 + indexOffset].object;
+    TextGraphicsObject* obj = graphicsRelatedArray[arg0->firstHandle + indexOffset].object;
 
-    if ((s32)(*(u32*)&obj->unk58[4] >> 16) == arg3[arg2 + 1] - 1) {
-        *(u16*)&obj->unk58[0xC] = arg4;
+    if ((s32)(obj->frame >> 16) == arg3[arg2 + 1] - 1) {
+        obj->elementIndex = arg4;
         return TRUE;
     }
     return FALSE;

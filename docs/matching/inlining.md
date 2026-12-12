@@ -42,6 +42,9 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - `a->prev->next = a->next` loads next before prev, target loads prev first → read prev through a static inline getter
 - `&arr[1]` of a stack array is numbered before the pointer locals, target after → fill it in a static inline
 - Each inlined copy of a helper adds its own stack temp, target has one → pass the temp in by pointer
+- Array lookup inside a loop gives `addi idx,4; lwzx`, target `add; lwz 4(r)` → getter that returns the array
+- Pooled data base and the parameter swap r30/r31 → compute a call argument in a static inline getter
+- Two field stores repeated in both arms of an if swap registers → one static inline setter called in each arm
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
 A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk. Under `-inline auto` the limit is a size count taken before optimisation, so a few nodes decide it. In File_0x800dfdd4 the Huffman decode stayed a bl once it ended `value = tree->left[node]; return value;` (no code change), and two accumulate helpers stayed a bl once their 16-step multiply-add loop was written out as 16 statements; a 16-step sum loop did the same but changed the helper's code. A one-line wrapper around a `static inline` body is also kept out of line, but its registers can differ.
@@ -204,3 +207,15 @@ seen: main/Unknown/File_0x8000a0ac
 ### Each inlined copy of a helper adds its own stack temp, target has one → pass the temp in by pointer
 The target blends a colour by channel into one 4-byte stack slot at two places. A helper with its own `UIColor tmp` that returns the word gave every register right but two slots, 4 bytes apart (99.94). `static inline void blendColor(UIColor* out, UIColor* from, UIColor* to, f32 inv, f32 t)`, called with the caller's one `&color`, matched (100). With the four channel blends written out in the caller the registers differed (99.92). Pass `&table->rows[i][j]` straight in; a local for both pointers brings the register difference back.
 seen: main/Unknown/File_0x8000a0ac
+
+### Array lookup inside a loop gives `addi idx,4; lwzx`, target `add; lwz 4(r)` → getter that returns the array
+`bank->strings[idx]` (array at +4) compiles to `add r3,bank,idx; lwz r0,4(r3)` in straight code, but inside a loop MWCC folds the +4 into the index. `static inline u16** getStrings(TextBank* bank) { return bank->strings; }` used as `getStrings(bank)[idx]` gave the target's form.
+seen: main/text/text
+
+### Pooled data base and the parameter swap r30/r31 → compute a call argument in a static inline getter
+fn_8000F150 was at 97.23 with only that swap left, and declaration orders did not move it. The swap came from one argument: `SetDisplayStateTexture(getTexture(palette), 0, 0)` with `return &palette->textures[palette->textures[0].unk1C];` in the getter matched. Type the file as a header plus a texture array first, so the getter needs no casts.
+seen: main/text/text
+
+### Two field stores repeated in both arms of an if swap registers → one static inline setter called in each arm
+fn_8000F534 stores x and y to `blocks[channel->blockIndex]` in both arms. With the stores written out the registers differed. `static inline void setBlockPosition(s32 blockIndex, s16 x, s16 y)` called in both arms matched.
+seen: main/text/text
