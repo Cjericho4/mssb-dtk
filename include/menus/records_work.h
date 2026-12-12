@@ -3,6 +3,14 @@
 
 #include "mssbTypes.h"
 
+typedef struct RecordCharacterFlags {
+    u8 _0000[0xCF18];
+    /* 0xCF18 */ u8 flags[NUM_CHOOSABLE_CHARACTERS];
+    u8 _CF4E[0xCF64 - 0xCF4E];
+} RecordCharacterFlags;
+
+extern RecordCharacterFlags lbl_80354768;
+
 typedef struct RecordScore {
     s32 value;
     s16 _4;

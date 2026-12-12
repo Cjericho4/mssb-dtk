@@ -18,13 +18,7 @@ typedef struct TextFadeRecord {
 s16 fn_2_53BC8(void *arg0);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 
-typedef struct CharacterStatus {
-    u8 _0000[0xCF18];
-    u8 characterFlags[NUM_CHOOSABLE_CHARACTERS];
-} CharacterStatus;
-
 extern E(u8, CHAR_ID) lbl_800E869C[32];
-extern CharacterStatus lbl_80354768;
 extern s16 lbl_2_data_20C38[];
 extern s16 lbl_2_data_20C58[];
 
@@ -236,7 +230,7 @@ static inline void stepRecObjLevelState(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00065C84 size:0x1CC mapped:0x806A4D18
 void fn_2_65C84(TextScene *scene, TextHandleRec *rec) {
-    CharacterStatus *status = &lbl_80354768;
+    RecordCharacterFlags *status = &lbl_80354768;
     s16 result = fn_2_53BC8(rec);
 
     if (result != -1) {
@@ -248,7 +242,7 @@ void fn_2_65C84(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 2:
-        if ((s32)status->characterFlags[lbl_800E869C[rec->unk10]] == 1) {
+        if ((s32)status->flags[lbl_800E869C[rec->unk10]] == 1) {
             showRec(scene, rec);
             setRecFrame(scene, rec, 3 << 16);
         } else {
@@ -307,7 +301,7 @@ void fn_2_65A00(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00065850 size:0x1B0 mapped:0x806A48E4
 void fn_2_65850(TextScene *scene, TextHandleRec *rec) {
-    CharacterStatus *status = &lbl_80354768;
+    RecordCharacterFlags *status = &lbl_80354768;
     s16 result = fn_2_53BC8(rec);
 
     if (result != -1) {
@@ -319,7 +313,7 @@ void fn_2_65850(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 2:
-        if ((s32)status->characterFlags[lbl_800E869C[rec->unk10]] != 0) {
+        if ((s32)status->flags[lbl_800E869C[rec->unk10]] != 0) {
             hideRec(scene, rec);
         } else {
             showRec(scene, rec);

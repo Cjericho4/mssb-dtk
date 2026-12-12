@@ -7,11 +7,6 @@
 
 #define REC_TIMER(rec) (*(s16 *)(rec)->unk6)
 
-typedef struct CharacterStatus {
-    u8 _0000[0xCF18];
-    u8 characterFlags[NUM_CHOOSABLE_CHARACTERS];
-} CharacterStatus;
-
 // Local prototypes for symbols owned by other units.
 s16 fn_2_53BC8(void *arg0);
 SND_VOICEID fn_80062890(int index);
@@ -19,7 +14,6 @@ void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 
 extern u8 *lbl_2_bss_1A8248;
 extern E(u8, CHAR_ID) lbl_800E869C[32];
-extern CharacterStatus lbl_80354768;
 extern s16 lbl_2_data_2E80[][3];
 
 static inline void clearRecFlag2(TextScene *scene, TextHandleRec *rec) {
@@ -636,7 +630,7 @@ void fn_2_66038(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00065E50 size:0x1E8 mapped:0x806A4EE4
 void fn_2_65E50(TextScene *scene, TextHandleRec *rec) {
-    CharacterStatus *status = &lbl_80354768;
+    RecordCharacterFlags *status = &lbl_80354768;
     s16 state = fn_2_53BC8(rec);
 
     if (state != -1) {
@@ -649,7 +643,7 @@ void fn_2_65E50(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2:
         load_Icon(scene, rec->handle, 1, 0x43, rec->unk10);
-        if ((s32)status->characterFlags[lbl_800E869C[rec->unk10]] == 1) {
+        if ((s32)status->flags[lbl_800E869C[rec->unk10]] == 1) {
             setRecFrame(scene, rec, 0);
         } else {
             setRecFrame(scene, rec, 1 << 16);

@@ -17,13 +17,6 @@
 #include <string.h>
 #include "HugeAnimStruct.h"
 
-typedef struct RecordCharacterFlags {
-    u8 _0000[0xCF18];
-    /* 0xCF18 */ u8 flags[NUM_CHOOSABLE_CHARACTERS];
-    u8 _CF4E[0xCF64 - 0xCF4E];
-} RecordCharacterFlags;
-
-extern RecordCharacterFlags lbl_80354768;
 extern u8 menuNumber[0x28];
 extern u8 *lbl_2_bss_1A8234;
 extern u8 *lbl_2_bss_1A823C;

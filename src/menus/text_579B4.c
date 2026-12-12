@@ -19,14 +19,6 @@ void fn_8006C2B4(void *dst, void *src);
 extern s16 lbl_2_data_1FD84[];
 extern u8 lbl_800E869C[];
 
-typedef struct RecordCharacterFlags {
-    u8 _0000[0xCF18];
-    /* 0xCF18 */ u8 flags[NUM_CHOOSABLE_CHARACTERS];
-    u8 _CF4E[0xCF64 - 0xCF4E];
-} RecordCharacterFlags;
-
-extern RecordCharacterFlags lbl_80354768;
-
 #define ITEM_STATE(item) (*(u8 *)((u8 *)(item) + 0x28))
 
 static inline u16 recordsButtons(void) {
