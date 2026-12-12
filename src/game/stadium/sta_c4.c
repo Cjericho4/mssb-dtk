@@ -854,33 +854,33 @@ void loadPeachGarden(void** files) {
 
 // .text:0x000FA3C0 size:0x1CC mapped:0x80739454
 void fn_3_FA3C0(void) {
+    Mtx m;
     GardenBlockPlacement* cfg;
     StadiumObject* obj;
-    Mtx m;
-    u32 size = stadiumObjectCollision.objectCount * sizeof(s32) +
-               stadiumObjectCollision.objectCount * sizeof(u16) +
-               stadiumObjectCollision.objectCount * sizeof(f32) +
-               stadiumObjectCollision.objectCount * sizeof(VecSrcDst);
-    int group;
-    int j;
+    s32 i;
+    s32 j;
     s32 count;
-    int off;
+    s32 off;
 
+    i = stadiumObjectCollision.objectCount * sizeof(u16) +
+        stadiumObjectCollision.objectCount * sizeof(s32) +
+        stadiumObjectCollision.objectCount * sizeof(f32) +
+        stadiumObjectCollision.objectCount * sizeof(Vec) * 2;
     if (stadiumObjectCollision.vertexDataArray == NULL) {
-        stadiumObjectCollision.vertexDataArray = (VecSrcDst*)_OSAllocFromHeap(4, size);
+        stadiumObjectCollision.vertexDataArray = (VecSrcDst*)_OSAllocFromHeap(4, i);
         stadiumObjectCollision.hazardData = (s32*)(stadiumObjectCollision.vertexDataArray + stadiumObjectCollision.objectCount);
         stadiumObjectCollision.vertexData = (f32*)(stadiumObjectCollision.hazardData + stadiumObjectCollision.objectCount);
         stadiumObjectCollision.vertexOffsets = (u16*)(stadiumObjectCollision.vertexData + stadiumObjectCollision.objectCount);
     }
-    memset(stadiumObjectCollision.vertexDataArray, 0, size);
+    memset(stadiumObjectCollision.vertexDataArray, 0, i);
     count = 0;
-    for (group = 0; group < 10; group++) {
-        off = (u16)(stadiumObjectCollision.vertexOffsets[count - 1] + stadiumObjectCollision.hazardData[count - 1]);
-        stadiumObjectCollision.vertexOffsets[count] = off;
+    for (i = 0; i < 10; i++) {
+        off = stadiumObjectCollision.vertexOffsets[count] =
+            stadiumObjectCollision.vertexOffsets[count - 1] + stadiumObjectCollision.hazardData[count - 1];
         initBoundingBoxLimits();
         cfg = blocks.entries;
-        for (j = 0; j < stadiumObjectCollision.objectCount; cfg++, j++) {
-            if (group == cfg->group && stadiumObjectCollision.objects[j]._90b1) {
+        for (j = 0; j < stadiumObjectCollision.objectCount; j++) {
+            if (i == cfg[j].group && stadiumObjectCollision.objects[j]._90b1) {
                 ((s32*)stadiumObjectCollision.vertexData)[off] = j;
                 off++;
                 stadiumObjectCollision.hazardData[count]++;
@@ -947,7 +947,7 @@ void fn_3_F9E78(int idx, int arg1, void* hit) {
             CTRLGetTranslation((Control*)o, &pos.x, &pos.y, &pos.z);
             stadiumStarAwarded(pos.x, pos.y, pos.z);
         }
-        stadiumObjectCollision.objects[idx + nBlockObj + 9].hasShadow = 0;
+        stadiumObjectCollision.objects[nBlockObj + GARDEN_DEBRIS_COUNT + idx].hasShadow = 0;
     } else {
         if (((GardenBlockObj*)o)->variant == GARDEN_BLOCK_NOTE) {
             fn_3_F963C(idx, hit);
@@ -1058,7 +1058,7 @@ void fn_3_F934C(void) {
     Vec disp;
     f32 mag;
     f32 speed;
-    int shadow;
+    s32 shadow;
 
     memcpy(&tmp, vel, sizeof(Vec));
     PSVECScale(&node->normal, PSVECDotProduct(&node->normal, &tmp), &tmp);
@@ -1090,8 +1090,7 @@ void fn_3_F934C(void) {
                        node->displacement.x + blocks.entries[node->objIndex].x,
                        node->displacement.y + blocks.entries[node->objIndex].y,
                        node->displacement.z + blocks.entries[node->objIndex].z);
-    shadow = (u16)(nBlockObj + 9);
-    shadow = node->objIndex + shadow;
+    shadow = node->objIndex + nBlockObj + GARDEN_DEBRIS_COUNT;
     CTRLGetTranslation((Control*)&stadiumObjectCollision.objects[shadow], &tmp.x, &tmp.y, &tmp.z);
     CTRLSetTranslation((Control*)&stadiumObjectCollision.objects[shadow],
                        node->displacement.x + blocks.entries[node->objIndex].x, tmp.y,
@@ -1293,13 +1292,15 @@ void peachGardenSomething(void) {
 
 // .text:0x000F8878 size:0x244 mapped:0x8073790C
 void fn_3_F8878(GardenSprayEmitter* emitter) {
-    s16 delay = 0;
+    s16 delay;
     GardenSprayParticle* p = emitter->particles;
-    u32 i = 0;
+    u32 i;
+    f32 prevAngle;
     f32 angle;
-    f32 rad;
 
     emitter->texture = sprayTexture;
+    i = 0;
+    delay = 0;
     for (; p != NULL; p = p->next) {
         p->vel.y = 0.123f;
         if ((i & 1) == 0) {
@@ -1308,11 +1309,11 @@ void fn_3_F8878(GardenSprayEmitter* emitter) {
                 angle += 30.0f;
             }
         } else {
-            angle = 180.0f + angle;
+            angle = 180.0f + prevAngle;
         }
-        rad = 0.017453292f * angle;
-        p->vel.x = 0.05 * (f32)cos(rad);
-        p->vel.z = 0.05 * (f32)sin(rad);
+        prevAngle = angle;
+        p->vel.x = 0.05 * cosf_kludge(0.017453292f * angle);
+        p->vel.z = 0.05 * sinf_kludge(0.017453292f * angle);
         p->age = delay;
         delay += 3;
         p->index = i;
