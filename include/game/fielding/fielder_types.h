@@ -24,17 +24,18 @@ typedef struct {
 } FielderDash; // size: 0x1c
 
 typedef struct {
+    /*0x00*/ s16 stickAngleWhenPressingA;
+    /*0x02*/ u8 aPressed_decidingWhatActionToTake;
+    /*0x03*/ u8 aiOutfieldFielderAction;
+    /*0x04*/ u8 aiFieldingDashIndicator;
+    /*0x05*/ u8 _05;
+} FielderActionInput; // size: 0x6
+
+typedef struct {
     /*0x0000*/ FielderDash fielderDashByPort[4];
     /*0x0070*/ FielderDash* dashPtr;
-    /*0x0074*/ UnkInputRelated specialActionChecks;
-    /*0x007c*/ u8 _007c;
-    /*0x007d*/ u8 _007d;
-    /*0x007e*/ u8 _007e;
-    /*0x007f*/ u8 pad2[3];
-    /*0x0082*/ u8 _0082;
-    /*0x0083*/ u8 pad3[5];
-    /*0x0088*/ u8 _0088[4];
-    /*0x008c*/ UnkInputRelated* jumpDiveStruct;
+    /*0x0074*/ FielderActionInput specialActionChecks[4];
+    /*0x008c*/ FielderActionInput* jumpDiveStruct;
     /*0x0090*/ VecXYZ tagDirection;
     /*0x009c*/ u8 _009c[16];
     /*0x00ac*/ u8 _00ac;

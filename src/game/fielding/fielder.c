@@ -415,7 +415,7 @@ void initializeFielderConstants(void) {
     g_FieldingLogic._0136 = 1;
     g_FieldingLogic.always0_0137 = 0;
     g_FieldingLogic.dashPtr = g_FieldingLogic.fielderDashByPort;
-    g_FieldingLogic.jumpDiveStruct = &g_FieldingLogic.specialActionChecks;
+    g_FieldingLogic.jumpDiveStruct = g_FieldingLogic.specialActionChecks;
     dash->sprintSpeedMultiplier = 1.0f;
 }
 
@@ -823,7 +823,7 @@ void setDefaultInMemFielder(void) {
         g_FieldingLogic.cutoffReassignCooldown = 0;
 
         g_FieldingLogic.dashPtr = g_FieldingLogic.fielderDashByPort;
-        g_FieldingLogic.jumpDiveStruct = &g_FieldingLogic.specialActionChecks;
+        g_FieldingLogic.jumpDiveStruct = g_FieldingLogic.specialActionChecks;
         g_AiLogic.AIControlFlag = 0;
     }
     for (i = 0; i < 20; i++) {
@@ -882,10 +882,10 @@ void fielderResetAndStoreValuesEachFrame(void) {
         }
     }
 
-    g_FieldingLogic.specialActionChecks.aPressed_decidingWhatActionToTake = 0;
-    g_FieldingLogic._007c = 0;
-    g_FieldingLogic._0082 = 0;
-    g_FieldingLogic._0088[0] = 0;
+    g_FieldingLogic.specialActionChecks[0].aPressed_decidingWhatActionToTake = 0;
+    g_FieldingLogic.specialActionChecks[1].aPressed_decidingWhatActionToTake = 0;
+    g_FieldingLogic.specialActionChecks[2].aPressed_decidingWhatActionToTake = 0;
+    g_FieldingLogic.specialActionChecks[3].aPressed_decidingWhatActionToTake = 0;
     g_FieldingLogic._0144 = 0;
     g_Ball.fielderActionOccuring = 0;
     g_Pitcher.unused_pitcherIsFielder = 0;
@@ -1057,7 +1057,7 @@ void processFielderJumpAI(int fielderIndex) {
     f32 threshold;
     int i;
 
-    if (g_FieldingLogic.jumpDiveStruct->aiFieldingDashIndicator[0] == 0) {
+    if (g_FieldingLogic.jumpDiveStruct->aiFieldingDashIndicator == 0) {
         return;
     }
     if (g_Ball.ballState != BALL_STATE_HIT) {
@@ -13103,8 +13103,7 @@ void miniGameDash(void) {
     for (i = 0; i < (int) ARRAY_COUNT(g_Minigame.minigameFielderIndex); i++) {
         if ((s8)g_Minigame.minigameFielderIndex[i] >= 0) {
             g_FieldingLogic.dashPtr = &g_FieldingLogic.fielderDashByPort[i];
-            g_FieldingLogic.jumpDiveStruct =
-                &((g_FieldingLogic_s*) ((u8*) &g_FieldingLogic + i * 6))->specialActionChecks;
+            g_FieldingLogic.jumpDiveStruct = &g_FieldingLogic.specialActionChecks[i];
 
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_Minigame._19BC != 0 &&
                 i == (s8) g_Minigame.toyField_turnPlayer) {
@@ -13411,8 +13410,7 @@ void minigameReadFielderInputs(void) {
             g_FieldingLogic.fielderInputsLatestFrame = control->newButtonInput;
             g_FieldingLogic.fielderInputsRepeat = control->_08;
             g_FieldingLogic.dashPtr = &g_FieldingLogic.fielderDashByPort[i];
-            g_FieldingLogic.jumpDiveStruct =
-                &((g_FieldingLogic_s*) ((u8*) &g_FieldingLogic + i * 6))->specialActionChecks;
+            g_FieldingLogic.jumpDiveStruct = &g_FieldingLogic.specialActionChecks[i];
             g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake = 0;
 
             updateHumanFielderMovementAngle(g_Minigame.playerSlots.fielderIndex[i]);
@@ -13899,7 +13897,7 @@ void checkForCatchBallAction(int fielderIndex) {
         // fall through to shared post-catch handling below
     } else if (g_FieldingLogic.jumpDiveStruct->aPressed_decidingWhatActionToTake != 0) {
         if (checkForAndSetFielderWallActionsOrDives(fielderIndex) != 0) {
-            g_FieldingLogic.jumpDiveStruct->aiFieldingDashIndicator[0] = 0;
+            g_FieldingLogic.jumpDiveStruct->aiFieldingDashIndicator = 0;
         } else {
             return;
         }
@@ -14564,7 +14562,7 @@ int checkForAndSetFielderWallActionsOrDives(int fielderIndex) {
         return 0;
     }
 
-    if (fielder->AI_Ind != 0 && g_FieldingLogic.jumpDiveStruct->aiFieldingDashIndicator[0] == 0) {
+    if (fielder->AI_Ind != 0 && g_FieldingLogic.jumpDiveStruct->aiFieldingDashIndicator == 0) {
         return 0;
     }
 

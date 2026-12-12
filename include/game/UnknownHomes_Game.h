@@ -2344,13 +2344,6 @@ typedef struct {
 
 // 0x8088a7e4
 
-typedef struct {
-    /*0x00*/ s16 stickAngleWhenPressingA;
-    /*0x02*/ u8 aPressed_decidingWhatActionToTake;
-    /*0x03*/ u8 aiOutfieldFielderAction;
-    /*0x04*/ u8 aiFieldingDashIndicator[4];
-} UnkInputRelated; // size: 0x8
-
 #include "game/fielding/fielder_types.h"
 
 // g_BallsStrikesOuts.howRunnerReachedBase
