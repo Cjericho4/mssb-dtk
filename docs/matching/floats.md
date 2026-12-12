@@ -29,6 +29,7 @@ Float problems where our instructions differ from the target in operand order, f
 - Sqrt results copied with fmr → declare the results as an f32 array
 - Negated value in a sum or product → negate in its own statement, first operand first
 - fabs spelling differs → call fabsf() from math.h
+- Repeated int→float→int blocks differ only in registers, slots or s/c convert order → reuse one int and one float local
 
 ### fmuls operand order wrong with a power-of-two constant → write `x / 2^n` with the variable first
 Target puts the variable first. `x * 0.5f`, `x * 0.00390625f`, `x * 0.0078125f` and `x * 0.0009765625f` put the constant first. `x / 2.0f`, `/ 4.0f`, `/ 64.0f`, `/ 256.0f`, `/ 1024.0f` matched. `/ 512.0f` lost where the result feeds `fnmsubs`. Per site, `* 0.5f` once won over `/ 2.0f` (98.61% to 99.70%). `/ 100.f` matched a target with no `0.01f` in .rodata.
@@ -138,3 +139,6 @@ seen: game/game/fielding/fielder, game/game/stadium/sta_c2, main/Musyx/hardware
 `fabsf()` from math.h gave 100%. A file-wide `static inline f64 fabs(f64 x) { return __fabs(x); }` matched one family. Two other functions did better with the plain form, so measure per function.
 seen: game/game/minigame/chain_chomp_sprint, minigame_effects, camera_script, sta_c5
 
+### Repeated int→float→int blocks differ only in registers, slots or s/c convert order → reuse one int and one float local
+MWCC folds a local's last one or two definitions into their use before it assigns registers and conversion slots, so separate locals per block, or inline expressions, all compile alike. One `int` reused for the input and the result of every block, plus one `f32` reused for the quotient and the product (`n = (c >> 8) & 0xFF; f = n / 255.0f; f = s * f; n = f; out |= n << 8;`), limits the fold to the last block. In byteWiseMultiply the reused int fixed the GPR rotation and OR registers, and writing the last block as one expression (`n = s * (n / 255.0f);`) fixed its fmuls register and slot order. Both changes were needed together (98.72 to 100).
+seen: main/Unknown/sub
