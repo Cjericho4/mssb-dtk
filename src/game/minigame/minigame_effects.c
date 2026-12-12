@@ -63,17 +63,16 @@ extern void fn_800B1468(Vec* quad, int arg, void* texture);
 
 
 
-/* The effect tuning block (.data 0x266A8..0x26B9C) is several file-static objects: the code
- * reaches them off one pooled base (minigameFxData) plus addi offsets, which only MWCC's static
- * data pooling produces. */
-static MGFxHead minigameFxData = {
-    { 0.45f, -0.4f },
-    {
-        { 0, 21, { 2, 240000, 0, 0, 4, 2, 120000, 90000, 0, 155, 500000, 1000000, -500000, 500000, -256, 0, -28000, 1 } },
-        { 0, 7, { 4, 78000, 60000, 50000, 12, 6, 109000, 101000, 0, 60, 4500000, 9500000, -1000000, 4500000, -256, 0, 0, 0 } },
-        { 0, 18, { 0, 90000, 120000, 10000, 20, 10, 103000, 105999, 0, 60, 10000000, 18000000, 1000000, -1000000, 1010580480, 0, 0, 0 } },
-    },
-    { 0, { 20, 8, 0, 250000, 50000, 550000, 0, 0, 12, 13, 14, 15, 16, 17, 18, 19 } },
+static f32 chainChomp_trailOffsets[2] = {0.45f, -0.4f};
+
+static MGFxSlot spitTrailSlots[3] = {
+    { 0, 21, { 2, 240000, 0, 0, 4, 2, 120000, 90000, 0, 155, 500000, 1000000, -500000, 500000, -256, 0, -28000, 1 } },
+    { 0, 7, { 4, 78000, 60000, 50000, 12, 6, 109000, 101000, 0, 60, 4500000, 9500000, -1000000, 4500000, -256, 0, 0, 0 } },
+    { 0, 18, { 0, 90000, 120000, 10000, 20, 10, 103000, 105999, 0, 60, 10000000, 18000000, 1000000, -1000000, 1010580480, 0, 0, 0 } },
+};
+
+static MGFxHeader spitTrailHeader = {
+    0, { 20, 8, 0, 250000, 50000, 550000, 0, 0, 12, 13, 14, 15, 16, 17, 18, 19 },
 };
 
 static s16 minigameFxEffectIds[4][2] = { { 11, 10 }, { 15, 14 }, { 17, 16 }, { 13, 12 } };
@@ -92,7 +91,8 @@ static s32 minigameFxOffsets[54][3] = { { 0 } };
 
 static u32 minigameFxColors[4] = { 0xFF0000FF, 65535, 0xFFFF00FF, 0x00FF00FF };
 
-static f32 minigameFxTailFloats[2] = { -0.4f, 6.0f };
+static f32 spitTrailNear = -0.4f;
+static f32 spitTrailFar = 6.0f;
 
 u16 minigameQuadTexCoords[4][2] = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
 
@@ -104,15 +104,15 @@ Vec bobOmbFuseSpark_offset = { 0.087f, -0.757f, 0.001f };
 
 s32 bobOmbFuseSpark_params[7] = { 3, 32, 0, 35000, 0, 255, 32 };
 
-s32 chainChomp_itemSparkleParams[4] = { 16, 0, 255, 28 };
+static s32 chainChomp_itemSparkleParams[4] = { 16, 0, 255, 28 };
 
-s32 chainChomp_itemSparkleLayer1Params[4] = { 0, 150000, 0, 16 };
+static s32 chainChomp_itemSparkleLayer1Params[4] = { 0, 150000, 0, 16 };
 
-s32 chainChomp_itemSparkleLayer2Params[4] = { 0, 15000, 0, 32 };
+static s32 chainChomp_itemSparkleLayer2Params[4] = { 0, 15000, 0, 32 };
 
-s32 chainChomp_itemSparkleFlyParams[4] = { 100000, 100000, 10000, 64 };
+static s32 chainChomp_itemSparkleFlyParams[4] = { 100000, 100000, 10000, 64 };
 
-f32 chainChomp_itemSparkleScoreCorners[8] = { -0.75f, 0.7f, 0.75f, 0.7f, -0.75f, -0.7f, 0.75f, -0.7f };
+static f32 chainChomp_itemSparkleScoreCorners[8] = { -0.75f, 0.7f, 0.75f, 0.7f, -0.75f, -0.7f, 0.75f, -0.7f };
 
 s32 wallBall_noteBlockBurstParams[22] = { 2, 32, 0, 50000, 0, 255, 32, 15, 9, 150, 40000, 70000, 30000, 80000, 4400, 50000, 12000, 15000, 0, 104719, 60, 29 };
 
@@ -143,7 +143,8 @@ s32 minigameWinnerStars_params[8] = { 100, 5000, 1200000, 15000, 15000, 0, 60, 3
 s32 piranhaPanic_bombExplosionParams[25] = { 6, 30, 4, 5, 0, 250000, 350000, 0, 255, 0, 5, 20, 7, 2, 0, 250000, 350000, 0, 120, 0, 0, 4259909, 5046345, 4128768, 0 };
 
 static u8 lbl_3_bss_B894[0x124];
-static f32 minigameWinnerStars_quadVerts[13];
+static u8 lbl_3_bss_B890[4];
+static Vec minigameWinnerStars_quadVerts[4];
 static s8 minigameWinnerStars_slots[MG_PLAYER_COUNT];
 static u8 lbl_3_bss_B858;
 static MGTexRecord* minigameTrail_lastTex;
@@ -216,8 +217,8 @@ int chainChomp_updateTrailEffect(MGEffect* effect) {
     scale = chainChomp_trailScale(effect->frame);
     p->sizeY = scale;
     p->sizeX = scale;
-    p->origin.x = g_Minigame.ccs.chompPos.x + offset.x + p->sizeX * minigameFxData.trailScale[0];
-    p->origin.y = g_Minigame.ccs.chompPos.y + offset.y + p->sizeY * minigameFxData.trailScale[1];
+    p->origin.x = g_Minigame.ccs.chompPos.x + offset.x + p->sizeX * chainChomp_trailOffsets[0];
+    p->origin.y = g_Minigame.ccs.chompPos.y + offset.y + p->sizeY * chainChomp_trailOffsets[1];
     p->origin.z = g_Minigame.ccs.chompPos.z + offset.z;
     fn_8003403C(p->sizeX, p->sizeY);
     fn_80033CC8(effect->particles, *(s32*)&animRelated[0x64]);
@@ -261,41 +262,41 @@ void chainChomp_stopTrailEffect(void) {
 }
 
 // .text:0x15767C size:0x27C
-void piranhaPanic_updateSpitTrailEffect(void) {
+BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
     Vec target;
     Vec dir;
     Vec toTarget;
+    PPObject* obj;
     Vec* point;
+    s16* ids;
     u32 i;
+    u8 done;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC &&
         minigameTrail_effect->done == FALSE) {
         for (i = 0; i < PP_OBJECT_COUNT; i++) {
-            PPObject* obj = &PP.object[i];
-
+            obj = &((PPState*)&g_Minigame)->object[i];
             if (obj->state != 0) {
                 target.x = obj->pos.x;
                 target.y = -obj->pos.y;
                 target.z = obj->pos.z;
                 point = minigameTrail_getPoint(i);
                 PSVECSubtract(point, &target, &dir);
-                if (0.0f != PSVECMag(&dir)) {
-                    s32 kind = obj->_1C;
-
-                    minigameFxData.slotsA[2].texture = *(u32*)&animRelated[0x6C];
-                    minigameFxData.slotsA[1].texture = *(u32*)&animRelated[0x6C];
-                    minigameFxData.slotsA[0].texture = *(u32*)&animRelated[0x6C];
-                    minigameFxData.headerA.texture = *(u32*)&lbl_3_common_bss_35154[4];
-                    if (kind <= 3 && kind >= 0) {
-                        minigameFxData.slotsA[0].effectId = minigameFxEffectIds[kind][0];
-                        minigameFxData.slotsA[1].effectId = minigameFxEffectIds[kind][1];
-                        fn_8002F5F4(&target, &dir, &minigameFxData.headerA);
+                if (PSVECMag(&dir)) {
+                    spitTrailSlots[0].texture = spitTrailSlots[1].texture =
+                        spitTrailSlots[2].texture = *(u32*)&animRelated[0x6C];
+                    spitTrailHeader.texture = *(u32*)&lbl_3_common_bss_35154[4];
+                    if (obj->_1C <= 3 && obj->_1C >= 0) {
+                        ids = minigameFxEffectIds[obj->_1C];
+                        spitTrailSlots[0].effectId = ids[0];
+                        spitTrailSlots[1].effectId = ids[1];
+                        fn_8002F5F4(&target, &dir, &spitTrailHeader);
                         if (lbl_80366158[0x28] == 0) {
-                            fn_80030D88(&target, &dir, &minigameFxData.slotsA[1], 0x29);
-                            fn_80030D88(&target, &dir, &minigameFxData.slotsA[2], 0x29);
+                            fn_80030D88(&target, &dir, &spitTrailSlots[1], 0x29);
+                            fn_80030D88(&target, &dir, &spitTrailSlots[2], 0x29);
                             PSVECNormalize(&dir, &dir);
                             PSVECSubtract(&target, point, &toTarget);
-                            fn_80030470(&target, &dir, &toTarget, &minigameFxData.slotsA[0], 0x29);
+                            fn_80030470(&target, &dir, &toTarget, &spitTrailSlots[0], 0x29);
                         }
                     }
                 }
@@ -303,9 +304,11 @@ void piranhaPanic_updateSpitTrailEffect(void) {
         }
         minigameTrail_lastTex = NULL;
     }
-    if (minigameTrail_effect->done != FALSE) {
+    done = minigameTrail_effect->done;
+    if (done) {
         minigameTrail_effect = NULL;
     }
+    return done;
 }
 
 // .text:0x1575F0 size:0x8C
@@ -380,9 +383,6 @@ void minigameTrail_setPoint(u32 index, f32 x, f32 y, f32 z) {
 
 // .text:0x156D04 size:0x608
 void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z) {
-    MGFxData* data = (MGFxData*)&minigameFxData;
-    u32* colors = data->colors;
-    s32 colorIndex = PP.object[index]._1C;
     Vec quad[4];
     Mtx44 proj;
     Vec screen;
@@ -395,9 +395,13 @@ void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z) {
     f32 sizeScale;
     f32 g;
     f32 h;
+    f32 zoom;
+    u32* color;
     s32 i;
 
-    inv = 1.0f / fn_80052768_getCamera(0)->zoom;
+    color = &minigameFxColors[((PPState*)&g_Minigame)->object[index]._1C];
+    zoom = fn_80052768_getCamera(0)->zoom;
+    inv = 1.0f / zoom;
     fn_800B24D4(0xD);
     point = minigameTrail_getPoint(index);
     if (point != NULL) {
@@ -424,7 +428,7 @@ void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z) {
             case 0:
             case 4:
             case 7:
-                PSVECScale(&screen, sizeScale * (data->tail[0] + (f32)i * (data->tail[1] - data->tail[0]) / 7.0f),
+                PSVECScale(&screen, sizeScale * (spitTrailNear + (f32)i * (spitTrailFar - spitTrailNear) / 7.0f),
                            &step);
                 PSVECAdd(&trail, &step, &step);
                 if (i >= 4) {
@@ -464,7 +468,7 @@ void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z) {
                 quad[3].x = step.x + h;
                 quad[3].y = step.y - h;
                 GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
-                minigameTrail_drawQuad(quad, colors[colorIndex], (MGTexRecord*)MG_TEX_RECORD(0x6C, i + 10));
+                minigameTrail_drawQuad(quad, *color, (MGTexRecord*)MG_TEX_RECORD(0x6C, i + 10));
                 break;
             }
         } while (i-- != 0);
@@ -960,147 +964,115 @@ static const Vec sFwdAxis = { 0.0f, 0.0f, -1.0f };
 
 // .text:0x1536A8 size:0x7E4
 void chainChomp_placeItemSparkleLayer(MGParticle* p, u8 kind) {
-    MGFxData* data = (MGFxData*)&minigameFxData;
-
     switch (kind) {
     case 1: {
-            camera_803c639c_s* cam = returnFloatFromModeIndex(returnsCurrentMode());
-            f32 scale;
-            Mtx rotMtx;
-            f32 angle;
-            s32* tbl;
+        Mtx rot;
+        camera_803c639c_s* camera = returnFloatFromModeIndex(returnsCurrentMode());
+        f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
+        Vec forward = sFwdAxis;
+        Vec axis;
+        Vec dir;
+        Vec offset;
+        f32 angle;
 
-            if (p->texIndex != 0) {
-                scale = mm_GetItemScale(2);
-            } else {
-                scale = mm_GetItemScale(0);
-            }
-            {
-            Vec axis = sFwdAxis;
-            Vec rotAxis;
-            Vec dir;
-            Vec v;
-
-            v.x = 0.0f;
-            v.y = 0.0f;
-            v.z = -0.354f * scale;
-            PSVECSubtract(&cam->eye, (Vec*)&p->_1C, &dir);
-            PSVECNormalize(&dir, &dir);
-            angle = acos(PSVECDotProduct(&axis, &dir));
-            PSVECCrossProduct(&axis, &dir, &rotAxis);
-            if (PSVECMag(&rotAxis) == 0.0f) {
-                rotAxis.x = 0.0f;
-                rotAxis.y = -1.0f;
-                rotAxis.z = 0.0f;
-            }
-            PSMTXRotAxisRad(rotMtx, &rotAxis, angle);
-            PSMTXMultVec(rotMtx, &v, &v);
-            tbl = data->itemFxB;
-            p->origin.x = p->_1C + v.x;
-            p->origin.y = p->_20 + v.y;
-            p->origin.z = p->alpha + v.z;
-            p->sizeX = p->sizeY = (f32)data->itemFxB[0];
-            p->kind = 1;
-            p->life = tbl[3];
-            p->velX = p->velZ = 0.0f;
-            p->velY = ((f32)tbl[2] / 100000.0f);
-            }
-            break;
+        offset.x = 0.0f;
+        offset.y = 0.0f;
+        offset.z = -0.354f * height;
+        PSVECSubtract(&camera->eye, (Vec*)&p->_1C, &dir);
+        PSVECNormalize(&dir, &dir);
+        angle = acos(PSVECDotProduct(&forward, &dir));
+        PSVECCrossProduct(&forward, &dir, &axis);
+        if (PSVECMag(&axis) == 0.0f) {
+            axis.x = 0.0f;
+            axis.y = -1.0f;
+            axis.z = 0.0f;
         }
+        PSMTXRotAxisRad(rot, &axis, angle);
+        PSMTXMultVec(rot, &offset, &offset);
+        p->origin.x = p->_1C + offset.x;
+        p->origin.y = p->_20 + offset.y;
+        p->origin.z = p->alpha + offset.z;
+        p->sizeX = p->sizeY = chainChomp_itemSparkleLayer1Params[0];
+        p->kind = 1;
+        p->life = chainChomp_itemSparkleLayer1Params[3];
+        p->velX = p->velZ = 0.0f;
+        p->velY = chainChomp_itemSparkleLayer1Params[2] / 100000.0f;
+        break;
+    }
     case 2: {
-            camera_803c639c_s* cam = returnFloatFromModeIndex(returnsCurrentMode());
-            f32 scale;
-            Mtx rotMtx;
-            f32 angle;
-            s32* tbl;
+        Mtx rot;
+        camera_803c639c_s* camera = returnFloatFromModeIndex(returnsCurrentMode());
+        f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
+        Vec forward = sFwdAxis;
+        Vec axis;
+        Vec dir;
+        Vec offset;
+        f32 angle;
 
-            if (p->texIndex != 0) {
-                scale = mm_GetItemScale(2);
-            } else {
-                scale = mm_GetItemScale(0);
-            }
-            {
-            Vec axis = sFwdAxis;
-            Vec rotAxis;
-            Vec dir;
-            Vec v;
-
-            v.x = 0.0f;
-            v.y = 0.0f;
-            v.z = -0.354f * scale;
-            v.x = v.x + scale * ((rand() % 50 - 25) / 100.0);
-            v.y = v.y + scale * ((rand() % 50 - 25) / 100.0);
-            v.z = v.z + scale * ((rand() % 50 - 25) / 100.0);
-            PSVECSubtract(&cam->eye, (Vec*)&p->_1C, &dir);
-            PSVECNormalize(&dir, &dir);
-            angle = acos(PSVECDotProduct(&axis, &dir));
-            PSVECCrossProduct(&axis, &dir, &rotAxis);
-            if (PSVECMag(&rotAxis) == 0.0f) {
-                rotAxis.x = 0.0f;
-                rotAxis.y = -1.0f;
-                rotAxis.z = 0.0f;
-            }
-            PSMTXRotAxisRad(rotMtx, &rotAxis, angle);
-            PSMTXMultVec(rotMtx, &v, &v);
-            tbl = data->itemFxC;
-            p->origin.x = p->_1C + v.x;
-            p->origin.y = p->_20 + v.y;
-            p->origin.z = p->alpha + v.z;
-            p->sizeX = p->sizeY = (f32)data->itemFxC[0];
-            p->kind = 2;
-            p->life = tbl[3];
-            p->velX = p->velZ = 0.0f;
-            p->velY = ((f32)tbl[2] / 100000.0f);
-            }
-            break;
+        offset.x = 0.0f;
+        offset.y = 0.0f;
+        offset.z = -0.354f * height;
+        offset.x += height * ((rand() % 50 - 25) / 100.0);
+        offset.y += height * ((rand() % 50 - 25) / 100.0);
+        offset.z += height * ((rand() % 50 - 25) / 100.0);
+        PSVECSubtract(&camera->eye, (Vec*)&p->_1C, &dir);
+        PSVECNormalize(&dir, &dir);
+        angle = acos(PSVECDotProduct(&forward, &dir));
+        PSVECCrossProduct(&forward, &dir, &axis);
+        if (PSVECMag(&axis) == 0.0f) {
+            axis.x = 0.0f;
+            axis.y = -1.0f;
+            axis.z = 0.0f;
         }
+        PSMTXRotAxisRad(rot, &axis, angle);
+        PSMTXMultVec(rot, &offset, &offset);
+        p->origin.x = p->_1C + offset.x;
+        p->origin.y = p->_20 + offset.y;
+        p->origin.z = p->alpha + offset.z;
+        p->sizeX = p->sizeY = chainChomp_itemSparkleLayer2Params[0];
+        p->kind = 2;
+        p->life = chainChomp_itemSparkleLayer2Params[3];
+        p->velX = p->velZ = 0.0f;
+        p->velY = chainChomp_itemSparkleLayer2Params[2] / 100000.0f;
+        break;
+    }
     case 3: {
-            camera_803c639c_s* cam = returnFloatFromModeIndex(returnsCurrentMode());
-            f32 scale;
-            Mtx rotMtx;
-            f32 angle;
-            s32* tbl;
+        Mtx rot;
+        camera_803c639c_s* camera = returnFloatFromModeIndex(returnsCurrentMode());
+        f32 height = p->texIndex ? mm_GetItemScale(2) : mm_GetItemScale(0);
+        Vec forward = sFwdAxis;
+        Vec axis;
+        Vec dir;
+        Vec offset;
+        f32 angle;
 
-            if (p->texIndex != 0) {
-                scale = mm_GetItemScale(2);
-            } else {
-                scale = mm_GetItemScale(0);
-            }
-            {
-            Vec axis = sFwdAxis;
-            Vec rotAxis;
-            Vec dir;
-            Vec v;
-
-            v.x = 0.0f;
-            v.y = 0.0f;
-            v.z = -0.354f * scale;
-            v.x = v.x + scale * ((rand() % 50 - 25) / 100.0);
-            v.y = v.y + scale * ((rand() % 50 - 25) / 100.0);
-            v.z = v.z + scale * ((rand() % 50 - 25) / 100.0);
-            PSVECSubtract(&cam->eye, (Vec*)&p->_1C, &dir);
-            PSVECNormalize(&dir, &dir);
-            angle = acos(PSVECDotProduct(&axis, &dir));
-            PSVECCrossProduct(&axis, &dir, &rotAxis);
-            if (PSVECMag(&rotAxis) == 0.0f) {
-                rotAxis.x = 0.0f;
-                rotAxis.y = -1.0f;
-                rotAxis.z = 0.0f;
-            }
-            PSMTXRotAxisRad(rotMtx, &rotAxis, angle);
-            PSMTXMultVec(rotMtx, &v, &v);
-            tbl = data->itemFxD;
-            p->origin.x = p->_1C + v.x;
-            p->origin.y = p->_20 + v.y;
-            p->origin.z = p->alpha + v.z;
-            p->sizeX = p->sizeY = (f32)data->itemFxD[0];
-            p->kind = 3;
-            p->life = tbl[3];
-            p->velX = p->velZ = 0.0f;
-            p->velY = -((f32)tbl[2] / 100000.0f);
-            }
-            break;
+        offset.x = 0.0f;
+        offset.y = 0.0f;
+        offset.z = -0.354f * height;
+        offset.x += height * ((rand() % 50 - 25) / 100.0);
+        offset.y += height * ((rand() % 50 - 25) / 100.0);
+        offset.z += height * ((rand() % 50 - 25) / 100.0);
+        PSVECSubtract(&camera->eye, (Vec*)&p->_1C, &dir);
+        PSVECNormalize(&dir, &dir);
+        angle = acos(PSVECDotProduct(&forward, &dir));
+        PSVECCrossProduct(&forward, &dir, &axis);
+        if (PSVECMag(&axis) == 0.0f) {
+            axis.x = 0.0f;
+            axis.y = -1.0f;
+            axis.z = 0.0f;
         }
+        PSMTXRotAxisRad(rot, &axis, angle);
+        PSMTXMultVec(rot, &offset, &offset);
+        p->origin.x = p->_1C + offset.x;
+        p->origin.y = p->_20 + offset.y;
+        p->origin.z = p->alpha + offset.z;
+        p->sizeX = p->sizeY = chainChomp_itemSparkleFlyParams[0];
+        p->kind = 3;
+        p->life = chainChomp_itemSparkleFlyParams[3];
+        p->velX = p->velZ = 0.0f;
+        p->velY = -(chainChomp_itemSparkleFlyParams[2] / 100000.0f);
+        break;
+    }
     }
 }
 
@@ -1257,7 +1229,6 @@ void chainChomp_placeItemSparkle(MGParticle* p, u8 randomize) {
 
 // .text:0x151F2C size:0x5BC
 int chainChomp_updateItemSparkles(MGEffect* effect) {
-    MGFxData* data = (MGFxData*)&minigameFxData;
     MGParticle* p;
     f32 scale;
 
@@ -1529,6 +1500,7 @@ void wallBall_placeNoteParticle(MGWeatherEffect* effect, MGParticle* p) {
 
 // .text:0x150D84 size:0x2E4
 void wallBall_placeBounceParticle(MGWeatherEffect* effect, MGParticle* p) {
+    s32* range;
     f32 angle;
     f32 speed;
 
@@ -1536,27 +1508,32 @@ void wallBall_placeBounceParticle(MGWeatherEffect* effect, MGParticle* p) {
     p->origin.x = effect->pos.x;
     p->origin.y = -effect->pos.y;
     p->origin.z = effect->pos.z;
-    p->sizeX = p->sizeY = (f32)(wallBall_noteBlockBurstParams[10] + rand() % (wallBall_noteBlockBurstParams[11] - wallBall_noteBlockBurstParams[10])) / 100000.0f;
-    p->velY = (f32)(wallBall_noteBlockBurstParams[12] + rand() % (wallBall_noteBlockBurstParams[13] - wallBall_noteBlockBurstParams[12])) / 100000.0f;
+    range = &wallBall_noteBlockBurstParams[10];
+    p->sizeX = p->sizeY = (range[0] + rand() % (range[1] - range[0])) / 100000.0f;
+    range = &wallBall_noteBlockBurstParams[12];
+    p->velY = (range[0] + rand() % (range[1] - range[0])) / 100000.0f;
     angle = (rand() % 36000) / 100.0;
     angle = 0.017453292f * angle;
-    speed = (f32)(wallBall_noteBlockBurstParams[16] + rand() % (wallBall_noteBlockBurstParams[17] - wallBall_noteBlockBurstParams[16])) / 100000.0f;
-    p->velX = speed * (f32)cos(angle);
-    p->velZ = speed * (f32)sin(angle);
-    p->_1C = 57.29578f * ((f32)(wallBall_noteBlockBurstParams[18] + rand() % (wallBall_noteBlockBurstParams[19] - wallBall_noteBlockBurstParams[18])) / 100000.0f);
-    p->_1C = p->_1C * (f32)(-(rand() % 2 * 2) + 1);
+    range = &wallBall_noteBlockBurstParams[16];
+    speed = (range[0] + rand() % (range[1] - range[0])) / 100000.0f;
+    p->velX = speed * cosf_kludge(angle);
+    p->velZ = speed * sinf_kludge(angle);
+    range = &wallBall_noteBlockBurstParams[18];
+    p->_1C = 57.29578f * ((range[0] + rand() % (range[1] - range[0])) / 100000.0f);
+    p->_1C *= (rand() % 2) * -2 + 1;
     p->colorR = p->colorG = p->colorB = p->alphaByte = 0xFF;
 }
 
 // .text:0x150940 size:0x444
-int wallBall_updateNoteBlockBurst(MGWeatherEffect* effect) {
+BOOL wallBall_updateNoteBlockBurst(MGEffect* base) {
+    MGWeatherEffect* effect = (MGWeatherEffect*)base;
     MGParticle* p;
 
     if (lbl_80366158[0x28] != 0) {
-        return 0;
+        return FALSE;
     }
     if (effect->ctx->active == 0) {
-        return 0;
+        return FALSE;
     }
     fn_80033620(effect);
     p = effect->particles;
@@ -1572,7 +1549,7 @@ int wallBall_updateNoteBlockBurst(MGWeatherEffect* effect) {
         }
         p = p->next;
     } while (p != NULL);
-    return 0;
+    return FALSE;
 }
 
 // .text:0x1504EC size:0x454
@@ -1895,29 +1872,13 @@ void starDash_stopSparks2(s8 index) {
     }
 }
 
-static inline void mgStopSparkGroup(s8 index) {
-    MGEffect* effect = fn_800339F0(0, 0x1E);
-    MGParticle* p;
-
-    if (effect != NULL) {
-        p = effect->particles;
-        do {
-            if (p->kind == index + 1) {
-                p->life = 0;
-            }
-            p = p->next;
-        } while (p != NULL);
-    }
-}
-
 // .text:0x14E894 size:0x8C
 void starDash_stopAllSparks(void) {
     u32 i;
-    s8 index;
 
     for (i = 0; i < MG_PLAYER_COUNT; i++) {
-        index = i;
-        mgStopSparkGroup(index);
+        s8 index = i;
+        starDash_stopSparks(index);
     }
     pitchingMachinePitching(0x1E);
 }
@@ -2058,17 +2019,41 @@ void starDash_stopDust(void) {
     pitchingMachinePitching(0x1F);
 }
 
+static inline void barrelBatter_setExplosionParticle(MGParticle* p, u8 barrel, s32 i) {
+    if (i < 3) {
+        p->_44 = 1;
+        p->_45 = barrel;
+        p->_46 = 0xFF;
+        p->texIndex = barrelBatter_explosionParams[0];
+        p->sizeX = p->sizeY = (f32)barrelBatter_explosionParams[4];
+        p->alphaByte = barrelBatter_explosionParams[7];
+        barrelBatter_placeExplosionFlash(p);
+        p->life = barrelBatter_explosionParams[17];
+        p->delay = 0;
+    } else {
+        p->_44 = 2;
+        p->_45 = barrel;
+        p->_46 = (i - 3) / 5;
+        p->texIndex = barrelBatter_explosionParams[1];
+        p->sizeX = p->sizeY = (f32)barrelBatter_explosionParams[11];
+        p->alphaByte = barrelBatter_explosionParams[14];
+        p->delay = (i - 3) % 5 * 4 + 1;
+        p->life = barrelBatter_explosionParams[18];
+    }
+    p->colorR = p->colorG = p->colorB = 0xFF;
+}
+
 // .text:0x14DC80 size:0x60
 void barrelBatter_spawnBarrelExplosion(s8 index) {
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
-        if (index < BB_BARREL_COUNT && index >= 0) {
-            barrelBatter_spawnBarrelExplosionEffect(index);
-        }
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES ||
+        g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER || index >= BB_BARREL_COUNT || index < 0) {
+        return;
     }
+    barrelBatter_spawnBarrelExplosionEffect(index);
 }
 
 // .text:0x14D710 size:0x570
-void barrelBatter_spawnBarrelExplosionEffect(u8 index) {
+void barrelBatter_spawnBarrelExplosionEffect(s8 index) {
     MGEffect* effect = fn_800339F0(0, 0x20);
 
     if (effect != NULL) {
@@ -2076,8 +2061,21 @@ void barrelBatter_spawnBarrelExplosionEffect(u8 index) {
     } else {
         effect = allocParticleEffect(barrelBatter_updateBarrelExplosion, 0xF0, 0, barrelBatter_explosionParams[2], TRUE, 0x20);
         if (effect != NULL) {
+            u8 barrel;
+            s32 i;
+            MGParticle* p;
+
             barrelBatter_initBarrelExplosion(effect);
-            barrelBatter_setupBarrelExplosion(effect, index);
+            barrel = index;
+            i = 0;
+            p = effect->particles;
+            do {
+                if (p->_44 == 0 && p->life == 0) {
+                    barrelBatter_setExplosionParticle(p, barrel, i);
+                    i++;
+                }
+                p = p->next;
+            } while (p != NULL && i < 43);
         }
     }
 }
@@ -2099,33 +2097,17 @@ void barrelBatter_initBarrelExplosion(MGEffect* effect) {
 }
 
 // .text:0x14D44C size:0x288
-void barrelBatter_setupBarrelExplosion(MGEffect* effect, u8 barrelIndex) {
-    MGParticle* p = effect->particles;
-    s32 i = 0;
+void barrelBatter_setupBarrelExplosion(MGEffect* effect, s32 barrelIndex) {
+    u8 barrel = barrelIndex;
+    MGParticle* p;
+    s32 i;
+
+    i = 0;
+    p = effect->particles;
 
     do {
         if (p->_44 == 0 && p->life == 0) {
-            if (i < 3) {
-                p->_44 = 1;
-                p->_45 = (u8)barrelIndex;
-                p->_46 = 0xFF;
-                p->texIndex = barrelBatter_explosionParams[0];
-                p->sizeX = p->sizeY = (f32)barrelBatter_explosionParams[4];
-                p->alphaByte = barrelBatter_explosionParams[7];
-                barrelBatter_placeExplosionFlash(p);
-                p->life = barrelBatter_explosionParams[17];
-                p->delay = 0;
-            } else {
-                p->_44 = 2;
-                p->_45 = (u8)barrelIndex;
-                p->_46 = (i - 3) / 5;
-                p->texIndex = barrelBatter_explosionParams[1];
-                p->sizeX = p->sizeY = (f32)barrelBatter_explosionParams[11];
-                p->alphaByte = barrelBatter_explosionParams[14];
-                p->delay = (i - 3) % 5 * 4 + 1;
-                p->life = barrelBatter_explosionParams[18];
-            }
-            p->colorR = p->colorG = p->colorB = 0xFF;
+            barrelBatter_setExplosionParticle(p, barrel, i);
             i++;
         }
         p = p->next;
@@ -2394,6 +2376,53 @@ void wallBall_spawnWallHitPuff(Vec* pos, u8 flag) {
     }
 }
 
+static inline void wallBall_setPuffAppearance(MGParticle* p, const s32* tbl) {
+    p->texIndex = tbl[0];
+    p->_4E = 0;
+    p->life = tbl[2];
+    p->sizeX = p->sizeY = (f32)tbl[4] / 100000.0f;
+    p->alphaByte = tbl[10];
+    p->colorR = tbl[7];
+    p->colorG = tbl[8];
+    p->colorB = tbl[9];
+}
+
+static inline void wallBall_setPuffPosition(MGParticle* p, Vec* pos, f32 speed, f32 angle) {
+    p->origin.x = pos->x + speed * (f32)cos(angle);
+    p->origin.y = pos->y - speed * (f32)sin(angle) - 1.0;
+    p->origin.z = pos->z;
+}
+
+static inline void wallBall_initFreshPuff(MGEffect* fresh, Vec* pos, u8 flag) {
+    s32* tbl;
+    MGParticle* p;
+    u32 count;
+    f32 speed;
+    f32 angle;
+
+    fresh->texture = *(u32*)&animRelated[0x6C];
+    count = 0;
+    p = fresh->particles;
+    if (flag != 0) {
+        tbl = wallBall_wallHitDarkPuffParams;
+    } else {
+        tbl = wallBall_wallHitPuffParams;
+    }
+    do {
+        if (p->life == 0) {
+            f32 maxSpeed = 2.0f;
+
+            wallBall_setPuffAppearance(p, tbl);
+            speed = maxSpeed * (2.0 * ((f32)rand() / 32767.0f - 0.5));
+            angle = 0.017453292f * (f32)(180.0 / tbl[1] * count);
+            wallBall_setPuffPosition(p, pos, speed, angle);
+            count++;
+            p->_4F = flag;
+        }
+        p = p->next;
+    } while (p != NULL && count < wallBall_wallHitPuffParams[1]);
+}
+
 // .text:0x14BECC size:0x47C
 void wallBall_spawnWallHitPuffEffect(Vec* pos, u8 flag) {
     MGEffect* existing = fn_800339F0(0, 0x22);
@@ -2414,7 +2443,7 @@ void wallBall_spawnWallHitPuffEffect(Vec* pos, u8 flag) {
     } else {
         fresh = allocParticleEffect(wallBall_updateWallHitPuff, 0x80, 0, wallBall_wallHitPuffParams[1], TRUE, 0x22);
         if (fresh != NULL) {
-            wallBall_initWallHitPuff(fresh, pos, flag);
+            wallBall_initFreshPuff(fresh, pos, flag);
         }
     }
 }
@@ -2426,7 +2455,6 @@ void wallBall_initWallHitPuff(MGEffect* effect, Vec* pos, u8 flag) {
     u32 count = 0;
     f32 angle;
     f32 speed;
-    f32 maxSpeed = 2.0f;
 
     effect->texture = *(u32*)&animRelated[0x6C];
     p = effect->particles;
@@ -2437,20 +2465,13 @@ void wallBall_initWallHitPuff(MGEffect* effect, Vec* pos, u8 flag) {
     }
     do {
         if (p->life == 0) {
-            p->texIndex = tbl[0];
-            p->_4E = 0;
-            p->life = tbl[2];
-            p->sizeX = p->sizeY = (f32)tbl[4] / 100000.0f;
-            p->alphaByte = tbl[10];
-            p->colorR = tbl[7];
-            p->colorG = tbl[8];
-            p->colorB = tbl[9];
+            f32 maxSpeed = 2.0f;
+
+            wallBall_setPuffAppearance(p, tbl);
             speed = maxSpeed * (2.0 * ((f32)rand() / 32767.0f - 0.5));
             angle = 0.017453292f * (f32)(180.0 / tbl[1] * count);
-            p->origin.x = pos->x + speed * (f32)cos(angle);
-            p->origin.y = pos->y - speed * (f32)sin(angle) - 1.0;
+            wallBall_setPuffPosition(p, pos, speed, angle);
             count++;
-            p->origin.z = pos->z;
             p->_4F = flag;
         }
         p = p->next;
@@ -2882,15 +2903,13 @@ void minigameWinnerStars_spawnOne(s8 index) {
 void minigameWinnerStars_initEffect(MGStarEffect* effect) {
     MGParticle* p = effect->particles;
     u32 i = 0;
-    s32 n;
 
     do {
         p->life = i;
         p->sizeX = (f32)minigameWinnerStars_params[3] / 100000.0f;
         p->sizeY = (f32)minigameWinnerStars_params[4] / 100000.0f;
         minigameWinnerStars_resetParticle(effect, p);
-        n = minigameWinnerStars_params[0] / 5;
-        p->delay = (i % 5 * n + rand() % n) * 2;
+        p->delay = (i % 5 * (minigameWinnerStars_params[0] / 5) + rand() % (minigameWinnerStars_params[0] / 5)) * 2;
         i++;
         p = p->next;
     } while (p != NULL);
@@ -2898,31 +2917,28 @@ void minigameWinnerStars_initEffect(MGStarEffect* effect) {
 
 // .text:0x148FD0 size:0x370
 void minigameWinnerStars_resetParticle(MGStarEffect* effect, MGParticle* p) {
-    u8 lo = minigameWinnerStars_params[6];
-    s32 base = minigameWinnerStars_params[6];
+    u8 base = minigameWinnerStars_params[6];
+    u8 span = 0xFF - minigameWinnerStars_params[6];
     f32* actor = (f32*)hugeAnimStruct.objects[effect->index];
-    u8 range;
-    s32 span;
-    f32 degrees;
+    f32 angle;
+    s32 range;
 
     p->origin.x = 0.0f;
-    p->origin.y = -((f32)minigameWinnerStars_params[5] / 100000.0f + actor[0x38 / 4]);
+    p->origin.y = -(minigameWinnerStars_params[5] / 100000.0f + actor[0x38 / 4]);
     p->origin.z = 0.0f;
-    degrees = 15.0f * ((f32)(minigameWinnerStars_params[0] / 2 - p->life) / ((f32)minigameWinnerStars_params[0] / 2.0f));
-    minigameWinnerStars_getLaunchVelocity(p, degrees);
+    angle = scaleValue(15.0f, (minigameWinnerStars_params[0] / 2 - p->life) / (minigameWinnerStars_params[0] / 2.0f));
+    minigameWinnerStars_getLaunchVelocity(p, angle);
     p->_1C = p->_20 = p->alpha = 0.0f;
-    span = (s32)(1000.0f * ((f32)minigameWinnerStars_params[2] / 100000.0f));
-    p->_28 = (f32)(rand() % span) / 1000.0f;
-    p->_2C = (f32)(rand() % span) / 1000.0f;
-    p->_30 = (f32)(rand() % span) / 1000.0f;
-    p->_47 = 0xFF;
-    p->alphaByte = 0xFF;
-    range = 0xFF - base;
-    p->colorG = lo + rand() % range;
-    p->colorB = lo + rand() % range;
-    p->_44 = lo + rand() % range;
-    p->_45 = lo + rand() % range;
-    p->_46 = lo + rand() % range;
+    range = 1000.0f * (minigameWinnerStars_params[2] / 100000.0f);
+    p->_28 = (rand() % range) / 1000.0f;
+    p->_2C = (rand() % range) / 1000.0f;
+    p->_30 = (rand() % range) / 1000.0f;
+    p->alphaByte = p->_47 = 0xFF;
+    p->colorG = base + rand() % span;
+    p->colorB = base + rand() % span;
+    p->_44 = base + rand() % span;
+    p->_45 = base + rand() % span;
+    p->_46 = base + rand() % span;
     p->kind = 0;
 }
 
@@ -2995,19 +3011,19 @@ void minigameWinnerStars_setupMtx(MGStarEffect* effect, MGParticle* p) {
     f32 halfW = p->sizeX / 2.0f;
     f32 halfH = p->sizeY / 2.0f;
     f32* actor = (f32*)hugeAnimStruct.objects[effect->index];
-    f32* v = minigameWinnerStars_quadVerts;
+    Vec* v = minigameWinnerStars_quadVerts;
     Mtx mtx;
     Vec pos;
     Control ctrl;
 
-    v[3] = halfW;
-    v[0] = -halfW;
-    v[1] = -halfH;
-    v[4] = -halfH;
-    v[6] = halfW;
-    v[7] = halfH;
-    v[9] = -halfW;
-    v[10] = halfH;
+    v[1].x = halfW;
+    v[0].x = -halfW;
+    v[0].y = -halfH;
+    v[1].y = -halfH;
+    v[2].x = halfW;
+    v[2].y = halfH;
+    v[3].x = -halfW;
+    v[3].y = halfH;
     PSMTXInverse(fn_80052768_getCamera(0)->view, mtx);
     mtx[0][1] = mtx[1][0] = mtx[1][2] = mtx[2][1] = 0.0f;
     mtx[1][1] = 1.0f;
@@ -3026,25 +3042,19 @@ void minigameWinnerStars_setupMtx(MGStarEffect* effect, MGParticle* p) {
 
 // .text:0x1480E0 size:0x174
 void minigameWinnerStars_drawQuad(MGParticle* p) {
-    f32* v;
-    int i;
+    s32 i;
 
     GXSetCullMode(GX_CULL_BACK);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    v = minigameWinnerStars_quadVerts;
     for (i = 0; i < 4; i++) {
-        GXWGFifo.f32 = v[i * 3 + 0];
-        GXWGFifo.f32 = v[i * 3 + 1];
-        GXWGFifo.f32 = v[i * 3 + 2];
-        GXWGFifo.u32 = *(u32*)&p->colorR;
+        GXPosition3f32(minigameWinnerStars_quadVerts[i].x, minigameWinnerStars_quadVerts[i].y, minigameWinnerStars_quadVerts[i].z);
+        GXColor1u32(*(u32*)&p->colorR);
     }
     GXSetCullMode(GX_CULL_FRONT);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (i = 0; i < 4; i++) {
-        GXWGFifo.f32 = v[i * 3 + 0];
-        GXWGFifo.f32 = v[i * 3 + 1];
-        GXWGFifo.f32 = v[i * 3 + 2];
-        GXWGFifo.u32 = *(u32*)&p->_44;
+        GXPosition3f32(minigameWinnerStars_quadVerts[i].x, minigameWinnerStars_quadVerts[i].y, minigameWinnerStars_quadVerts[i].z);
+        GXColor1u32(*(u32*)&p->_44);
     }
 }
 
@@ -3134,11 +3144,11 @@ void piranhaPanic_spawnBombExplosionEffect(Vec* pos) {
 
 // .text:0x147778 size:0x488
 void piranhaPanic_initBombExplosion(MGEffect* effect, Vec* pos) {
-    u32 i = 0;
+    s16 delay;
     MGParticle* p;
-    u32 burstCount = (u8)piranhaPanic_bombExplosionParams[2];
-    u32 ringCount = (u8)piranhaPanic_bombExplosionParams[12];
-    s32 delay;
+    u32 i = 0;
+    u8 burstCount = piranhaPanic_bombExplosionParams[2];
+    u8 ringCount = piranhaPanic_bombExplosionParams[12];
     f64 angle;
 
     if (pos->y > 0.0f) {
@@ -3157,10 +3167,10 @@ void piranhaPanic_initBombExplosion(MGEffect* effect, Vec* pos) {
             memcpy(&p->origin, pos, sizeof(Vec));
             if (i != 0) {
                 angle = 0.017453292f * (360.0 / (f64)burstCount) * (f64)(i - 1);
-                p->origin.x += 1.5f * (f32)cos((f32)angle);
-                p->origin.y += 1.5f * (f32)sin((f32)angle);
-                p->origin.x = p->origin.x + 0.5 * ((f32)rand() / 32767.0f - 1.0);
-                p->origin.y = p->origin.y + 0.5 * ((f32)rand() / 32767.0f - 1.0);
+                p->origin.x += 1.5f * cosf_kludge(angle);
+                p->origin.y += 1.5f * sinf_kludge(angle);
+                p->origin.x += 0.5 * ((f32)rand() / 32767.0f - 1.0);
+                p->origin.y += 0.5 * ((f32)rand() / 32767.0f - 1.0);
             }
             p->texIndex = piranhaPanic_bombExplosionParams[0];
             p->delay = delay;
@@ -3171,10 +3181,10 @@ void piranhaPanic_initBombExplosion(MGEffect* effect, Vec* pos) {
             p->alphaByte = piranhaPanic_bombExplosionParams[17];
             memcpy(&p->origin, pos, sizeof(Vec));
             angle = 0.017453292f * (360.0 / (f64)ringCount) * (f64)(u8)(i - burstCount);
-            p->origin.x += 2.5f * (f32)cos((f32)angle);
-            p->origin.y += 2.5f * (f32)sin((f32)angle);
-            p->origin.x = p->origin.x + 0.2f * (2.0 * ((f32)rand() / 32767.0f - 0.5));
-            p->origin.y = p->origin.y + 0.2f * (-1.0f * ((f32)rand() / 32767.0f));
+            p->origin.x += 2.5f * cosf_kludge(angle);
+            p->origin.y += 2.5f * sinf_kludge(angle);
+            p->origin.x += 0.2f * (2.0 * ((f32)rand() / 32767.0f - 0.5));
+            p->origin.y += 0.2f * (-1.0f * ((f32)rand() / 32767.0f));
             p->texIndex = piranhaPanic_bombExplosionParams[10];
             p->delay = 5;
         }
@@ -3231,14 +3241,18 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
                     scale = 1.0f;
                 }
                 if (rampLength > duration - p->life) {
-                    sizeStep = ((f32)piranhaPanic_bombExplosionParams[5 + mgFxTableRow(p)] / 100000.0f -
-                                (f32)piranhaPanic_bombExplosionParams[4 + mgFxTableRow(p)] / 100000.0f) /
+                    static const f32 sizeScale = 100000.0f;
+
+                    sizeStep = ((f32)piranhaPanic_bombExplosionParams[5 + mgFxTableRow(p)] / sizeScale -
+                                (f32)piranhaPanic_bombExplosionParams[4 + mgFxTableRow(p)] / sizeScale) /
                                (f32)rampLength * scale;
                     alphaFrom = piranhaPanic_bombExplosionParams[7 + mgFxTableRow(p)];
                     alphaStep = (piranhaPanic_bombExplosionParams[8 + mgFxTableRow(p)] - alphaFrom) / rampLength;
                 } else {
-                    sizeStep = ((f32)piranhaPanic_bombExplosionParams[6 + mgFxTableRow(p)] / 100000.0f -
-                                (f32)piranhaPanic_bombExplosionParams[5 + mgFxTableRow(p)] / 100000.0f) /
+                    static const f32 sizeScale = 100000.0f;
+
+                    sizeStep = ((f32)piranhaPanic_bombExplosionParams[6 + mgFxTableRow(p)] / sizeScale -
+                                (f32)piranhaPanic_bombExplosionParams[5 + mgFxTableRow(p)] / sizeScale) /
                                (f32)(duration - rampLength) * scale;
                     alphaFrom = piranhaPanic_bombExplosionParams[8 + mgFxTableRow(p)];
                     alphaStep = (piranhaPanic_bombExplosionParams[9 + mgFxTableRow(p)] - alphaFrom) / (duration - rampLength);

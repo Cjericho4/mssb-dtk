@@ -158,59 +158,6 @@ typedef struct _MGFxActor {
     /*0x255*/ s8 animIndex;
 } MGFxActor;
 
-/* First part of the minigame effect tuning data (.data object minigameFxData, 0x266A8..0x26B9C). */
-typedef struct _MGFxBase {
-    /*0x000*/ f32 chompTrailScale[2];
-    /*0x008*/ MGFxSlot slotsA[3];
-    /*0x0F8*/ MGFxHeader headerA;
-    /*0x13C*/ s16 effectIds[4][2];
-    /*0x14C*/ MGFxSlot slotsB[3];
-    /*0x23C*/ MGFxSlot* slotPtrs[3];
-    /*0x248*/ u8 _248[0xC];
-    /*0x254*/ s32 offsets[54][3];
-    /*0x4DC*/ u32 colors[4];
-    /*0x4EC*/ f32 tail[2];
-} MGFxBase; // size: 0x4F4
-
-/* View of minigameFxData extended over the small tables that follow it (.data 0x266A8..0x26F00); used where the code addresses those tables relative to minigameFxData. */
-typedef struct _MGFxData {
-    /*0x000*/ f32 chompTrailScale[2];
-    /*0x008*/ MGFxSlot slotsA[3];
-    /*0x0F8*/ MGFxHeader headerA;
-    /*0x13C*/ s16 effectIds[4][2];
-    /*0x14C*/ MGFxSlot slotsB[3];
-    /*0x23C*/ MGFxSlot* slotPtrs[3];
-    /*0x248*/ u8 _248[0xC];
-    /*0x254*/ s32 offsets[54][3];
-    /*0x4DC*/ u32 colors[4];
-    /*0x4EC*/ f32 tail[2];
-    /*0x4F4*/ u16 quadUv[4][2];
-    /*0x504*/ f32 trailLo;
-    /*0x508*/ f32 trailHi;
-    /*0x50C*/ Vec hitOffset;
-    /*0x518*/ s32 hitParams[7];
-    /*0x534*/ s32 itemFxA[4];
-    /*0x544*/ s32 itemFxB[4];
-    /*0x554*/ s32 itemFxC[4];
-    /*0x564*/ s32 itemFxD[4];
-    /*0x574*/ f32 corners[8];
-    /*0x594*/ s32 fxE[22];
-    /*0x5EC*/ s32 fxF[9];
-    /*0x610*/ u8 fxG[0x18];
-    /*0x628*/ s32 fxH[12];
-    /*0x658*/ s32 fxI[20];
-    /*0x6A8*/ Vec fxJ;
-    /*0x6B4*/ s32 fxK[11];
-    /*0x6E0*/ s32 fxL[15];
-    /*0x71C*/ s32 fxM[15];
-    /*0x758*/ f32 fxN[9];
-    /*0x77C*/ s32 fxO[7];
-    /*0x798*/ s32 fxP[15];
-    /*0x7D4*/ s32 fxQ[8];
-    /*0x7F4*/ s32 fxR[25];
-} MGFxData; // size: 0x858
-
-
 /* Texture record as read by the quad drawer. */
 typedef struct _MGTexRecord {
     /*0x00*/ void* image;
@@ -234,28 +181,11 @@ typedef struct _MGQuadVertex {
     /*0x12*/ u16 t;
 } MGQuadVertex; // size: 0x14
 
-/* First part of the minigame effect tuning data (.data object minigameFxData). */
-typedef struct _MGFxHead {
-    /*0x000*/ f32 trailScale[2];
-    /*0x008*/ MGFxSlot slotsA[3];
-    /*0x0F8*/ MGFxHeader headerA;
-} MGFxHead; // size: 0x13C
-
-/* Object at minigameFxTail: the last slot, the slot pointer table and the offset/colour tables. */
-typedef struct _MGFxTail {
-    /*0x000*/ MGFxSlot slot;
-    /*0x050*/ MGFxSlot* slotPtrs[3];
-    /*0x05C*/ u8 _5C[0xC];
-    /*0x068*/ s32 offsets[54][3];
-    /*0x2F0*/ u32 colors[4];
-    /*0x300*/ f32 tail[2];
-} MGFxTail; // size: 0x308
-
 void chainChomp_spawnTrailEffect(s32 duration);
 int chainChomp_updateTrailEffect(MGEffect* effect);
 f32 chainChomp_trailScale(s32 frame);
 void chainChomp_stopTrailEffect(void);
-void piranhaPanic_updateSpitTrailEffect(void);
+BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect);
 Vec* minigameTrail_getPoint(u32 index);
 void minigameTrail_alloc(int count);
 void minigameTrail_finish(void);
@@ -299,7 +229,7 @@ void wallBall_spawnNoteBlockBurstEffect(MGWeatherCtx* ctx, Vec* pos);
 void wallBall_initNoteBlockBurst(MGWeatherEffect* effect, MGWeatherCtx* ctx, Vec* pos);
 void wallBall_placeNoteParticle(MGWeatherEffect* effect, MGParticle* p);
 void wallBall_placeBounceParticle(MGWeatherEffect* effect, MGParticle* p);
-int wallBall_updateNoteBlockBurst(MGWeatherEffect* effect);
+BOOL wallBall_updateNoteBlockBurst(MGEffect* base);
 void wallBall_updateNoteParticle(MGWeatherEffect* effect, MGParticle* p);
 void wallBall_updateBounceParticle(MGWeatherEffect* effect, MGParticle* p);
 void wallBall_updateSomePointers(void);
@@ -323,9 +253,9 @@ void starDash_initDustParticles(MGEffect* effect, Vec* pos);
 int starDash_updateDust(MGEffect* effect);
 void starDash_stopDust(void);
 void barrelBatter_spawnBarrelExplosion(s8 index);
-void barrelBatter_spawnBarrelExplosionEffect(u8 index);
+void barrelBatter_spawnBarrelExplosionEffect(s8 index);
 void barrelBatter_initBarrelExplosion(MGEffect* effect);
-void barrelBatter_setupBarrelExplosion(MGEffect* effect, u8 barrelIndex);
+void barrelBatter_setupBarrelExplosion(MGEffect* effect, s32 barrelIndex);
 void barrelBatter_placeExplosionFlash(MGParticle* p);
 void barrelBatter_attachExplosionToBone(MGParticle* p);
 int barrelBatter_updateBarrelExplosion(MGEffect* effect);
