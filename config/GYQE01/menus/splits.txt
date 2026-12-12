@@ -110,19 +110,22 @@ menus/rep_0788.c:
 	.rodata     start:0x00000788 end:0x000007F0
 	.data       start:0x000107CC end:0x00011F10
 
-menus/rep_07F0.c:
-	.rodata     start:0x000007F0 end:0x00000840
-
 menus/text_33E70.c:
 	.text       start:0x00033E70 end:0x00035EC0
 	.data       start:0x00011F10 end:0x00012040
 
 menus/text_35EC0.c:
-	.text       start:0x00035EC0 end:0x00037F04
-	.data       start:0x00012040 end:0x00012298
+	.text       start:0x00035EC0 end:0x00037460
+	.data       start:0x00012040 end:0x00012170
+
+menus/rep_07F0.c:
+	.text       start:0x00037460 end:0x00037D98
+	.rodata     start:0x000007F0 end:0x00000840
+	.data       start:0x00012170 end:0x00012298
+	.bss        start:0x000015A0 end:0x000015B8
 
 menus/text_37F04.c:
-	.text       start:0x00037F04 end:0x000399C0
+	.text       start:0x00037D98 end:0x000399C0
 
 menus/text_3A8FC.c:
 	.text       start:0x000399C0 end:0x0003BD88

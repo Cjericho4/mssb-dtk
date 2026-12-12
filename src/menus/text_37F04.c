@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_37F04.h"
 #include "Unknown/File_0x800b0a14.h"
+#include "Unknown/File_0x800204cc.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/text_44F14.h"
@@ -34,6 +35,8 @@ typedef struct ChallengeClearRecords {
 extern u8 *lbl_2_bss_1A8234;
 extern ChallengeClearRecords *lbl_2_bss_1A8244;
 extern ChallengeState *lbl_2_bss_1A8248;
+extern SceneChangeState lbl_8037169C;
+BOOL fn_8006862C(u32 frames, u32 target);
 extern u8 *lbl_2_bss_1A824C;
 s32 fn_80062890(int sfx);
 int initializeTextParameters(int, int, int, int, u8, int, int);
@@ -730,6 +733,52 @@ void fn_2_37F04(void) {
         break;
     }
 
+    if (BSS_1A824C_U8(0x783F) == TRUE) {
+        CUR_NODE()->child->_10 = 1;
+        removeCurrentDrawingItem();
+        cur->state = 0;
+    }
+}
+
+// .text:0x00037D98 size:0x16C mapped:0x80676E2C
+void fn_2_37D98(void) {
+    FlowNode *cur = CUR_NODE();
+
+    switch (cur->state) {
+    case 0:
+        changeScene(1, 6);
+        cur->timer = 0x26AE;
+        cur->sub = 0;
+        BSS_1A8234_U8(0x264B) = TRUE;
+        cur->state = 1;
+        break;
+    case 1: {
+        s16 old = cur->timer;
+
+        cur->timer = old - 1;
+        if (old == 0) {
+            cur->state = 2;
+        }
+        cur->sub += 1;
+        break;
+    }
+    case 2:
+        if ((u8)fn_8006862C(0x1A4, 0) == 0) {
+            cur->state = 3;
+        }
+        break;
+    case 3:
+        changeScene(3, 6);
+        cur->state = 4;
+        break;
+    case 4:
+        if (lbl_8037169C.covered) {
+            cur->child->_10 = 1;
+            removeCurrentDrawingItem();
+            cur->state = 0;
+        }
+        break;
+    }
     if (BSS_1A824C_U8(0x783F) == TRUE) {
         CUR_NODE()->child->_10 = 1;
         removeCurrentDrawingItem();
