@@ -909,7 +909,7 @@ config.libs = [
             Object(Matching, "game/minigame/barrel_batter.c"),
             Object(NonMatching, "game/minigame/star_dash.c"),
             Object(NonMatching, "game/minigame/chain_chomp_sprint.c"),
-            Object(NonMatching, "game/minigame/piranha_panic.c"),
+            Object(Matching, "game/minigame/piranha_panic.c"),
             Object(NonMatching, "game/minigame/minigame_effects.c"),
             Object(Matching, "game/practice/practice_scene.c"),
             Object(NonMatching, "game/practice/free_fielding_practice.c"),
