@@ -13,6 +13,7 @@ void fn_800AD070(void) {
     u16 h;
     u8* buf;
     void (*conv)(void*, void*, u32, u32);
+    OSTime elapsed;
 
     if (lbl_803CC17F == 0 || self == NULL) {
         return;
@@ -58,17 +59,17 @@ void fn_800AD070(void) {
             }
         }
         if (self->unk1B9 & 1) {
-            self->unk1AC = 0;
             self->unk1A8 = 0;
         } else {
             self->unk198 = OSGetTime();
         }
         self->unk1BA = 1;
     }
+    elapsed = OSGetTime() - self->unk198;
     if (self->unk1B9 & 1) {
-        self->unk180 = (u32)((((u64)self->unk1A8 << 32 | self->unk1AC) * 1000000) / (self->unk40 << 2)) / self->unk24;
+        self->unk180 = (self->unk1A8 * 1000000 / (self->unk40 * 4) + OSTicksToMicroseconds(elapsed)) / self->unk24;
     } else {
-        self->unk180 = (u32)((OSGetTime() - self->unk198) * 1000000) / (*(u32*)0x800000F8 >> 2) / self->unk24;
+        self->unk180 = OSTicksToMicroseconds(elapsed) / self->unk24;
     }
 
     for (k = 0; k < 6; k++) {
@@ -597,10 +598,7 @@ static void movieMixInto(MovieDecoder* self, u8* dst, u32 len) {
         out[i] = (s16)(out[i] + (s16)sum);
     }
     self->unk158 = self->unk158 + len;
-    self->unk1AC += len;
-    if (self->unk1AC < len) {
-        self->unk1A8++;
-    }
+    self->unk1A8 += len;
     self->unk198 = OSGetTime();
     if ((u32)self->unk158 >= end) {
         self->unk158 = self->unk154 + ((u32)self->unk158 - end);
@@ -632,7 +630,6 @@ void* fn_800AE8B8(void* arg) {
                     self->unk1B9 &= 0xFE;
                 }
                 level = OSDisableInterrupts();
-                self->unk1AC = 0;
                 self->unk1A8 = 0;
                 self->unk198 = 0;
                 self->unk184 = 0;
@@ -664,7 +661,6 @@ void* fn_800AE8B8(void* arg) {
             self->unk120 = 0;
             self->unk12C = 0;
             self->unk138 = 0;
-            self->unk1AC = 0;
             self->unk1A8 = 0;
             self->unk198 = 0;
             self->unk184 = 0;
@@ -787,9 +783,11 @@ void* MovDecodeThread(void* arg) {
         if (self->unk1B9 & 2) {
             do {
                 if (self->unk1B9 & 1) {
-                    self->unk180 = (u32)((((u64)self->unk1A8 << 32 | self->unk1AC) * 1000000) / (self->unk40 << 2)) / self->unk24;
+                    self->unk180 = (OSTicksToMicroseconds(OSGetTime() - self->unk198) +
+                                    self->unk1A8 * 1000000 / (self->unk40 * 4)) /
+                                   self->unk24;
                 } else {
-                    self->unk180 = (u32)((OSGetTime() - self->unk198) * 1000000) / (*(u32*)0x800000F8 >> 2) / self->unk24;
+                    self->unk180 = OSTicksToMicroseconds(OSGetTime() - self->unk198) / self->unk24;
                 }
                 if (lbl_803CC17C != 0) {
                     goto exitThread;
@@ -807,9 +805,11 @@ void* MovDecodeThread(void* arg) {
         } else {
             do {
                 if (self->unk1B9 & 1) {
-                    self->unk180 = (u32)((((u64)self->unk1A8 << 32 | self->unk1AC) * 1000000) / (self->unk40 << 2)) / self->unk24;
+                    self->unk180 = (OSTicksToMicroseconds(OSGetTime() - self->unk198) +
+                                    self->unk1A8 * 1000000 / (self->unk40 * 4)) /
+                                   self->unk24;
                 } else {
-                    self->unk180 = (u32)((OSGetTime() - self->unk198) * 1000000) / (*(u32*)0x800000F8 >> 2) / self->unk24;
+                    self->unk180 = OSTicksToMicroseconds(OSGetTime() - self->unk198) / self->unk24;
                 }
                 if (lbl_803CC17C != 0) {
                     goto exitThread;
@@ -835,7 +835,6 @@ void* MovDecodeThread(void* arg) {
             {
                 BOOL level = OSDisableInterrupts();
 
-                self->unk1AC = 0;
                 self->unk1A8 = 0;
                 self->unk198 = 0;
                 self->unk184 = 0;
@@ -866,9 +865,8 @@ exitThread:
 s32 fn_800AF1A8(MovieDecoder* self) {
     u32 r27 = 0;
     u32 r28;
-    u32 r29;
     u32 idx;
-    u32 t1;
+    OSTime decodeStart;
     u32 t2;
     u32 p;
     u32 start;
@@ -950,28 +948,19 @@ phase2:
         if (self->unk1BA == 4) {
             return 0;
         }
-        t1 = (u32)OSGetTime();
-        r29 = (u32)(OSGetTime() >> 32);
-        for (;;) {
+        do {
+            decodeStart = OSGetTime();
             if (self->unk1BA == 4) {
                 return 0;
             }
             ret = fn_800AF5FC(self, self->unk82, r27);
-            if (ret == 2) {
-                t1 = (u32)OSGetTime();
-                continue;
-            }
-            break;
-        }
+        } while (ret == 2);
         if (ret == 0) {
             if (self->unk1BA == 4) {
                 return 0;
             }
-            {
-                s64 delta = OSGetTime() - ((s64)r29 << 32 | t1);
-                self->unk188 += (u32)((delta * 8) / (s64)(*(u32*)0x800000F8 >> 2));
-                self->unk184 += 1;
-            }
+            self->unk188 += OSTicksToMicroseconds(OSGetTime() - decodeStart);
+            self->unk184 += 1;
             self->unk18C += 1;
         } else if (ret == 1) {
             return 1;
@@ -1041,14 +1030,14 @@ s32 fn_800AF5FC(MovieDecoder* self, u32 kind, u32 size) {
         count = 0;
     }
     if (self->unk1B9 & 1) {
-        if (self->unk1A8 != 0 || self->unk1AC != 0) {
-            ticks = (u32)((((u64)self->unk1A8 << 32 | self->unk1AC) * 1000000) / (self->unk40 << 2)) / self->unk24;
+        if (self->unk1A8 != 0) {
+            ticks = self->unk1A8 * 1000000 / (self->unk40 * 4) / self->unk24;
         } else {
             ticks = 0;
         }
     } else {
         if (self->unk198 != 0) {
-            ticks = (u32)((OSGetTime() - self->unk198) * 1000000) / (*(u32*)0x800000F8 >> 2) / self->unk24;
+            ticks = OSTicksToMicroseconds(OSGetTime() - self->unk198) / self->unk24;
         } else {
             ticks = 0;
         }

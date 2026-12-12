@@ -33,6 +33,29 @@ static u8* skipUIRecord(u8* rec, u8* child, u32 slotWords) {
     }
 }
 
+// Multiplies four RGBA colours by a tint, channel by channel (255 = 1.0).
+static inline void modulateColors(u32* colors, u32 tint) {
+    u32 r[4], g[4], b[4], a[4];
+    u32 tintR[4], tintG[4], tintB[4], tintA[4];
+    int i;
+
+    for (i = 0; i < 4; i++) {
+        r[i] = colors[i] >> 24;
+        g[i] = (colors[i] >> 16) & 0xFF;
+        b[i] = (colors[i] >> 8) & 0xFF;
+        a[i] = colors[i] & 0xFF;
+        tintR[i] = tint >> 24;
+        tintG[i] = (tint >> 16) & 0xFF;
+        tintB[i] = (tint >> 8) & 0xFF;
+        tintA[i] = tint & 0xFF;
+        tintR[i] = tintR[i] * r[i] / 255;
+        tintG[i] = tintG[i] * g[i] / 255;
+        tintB[i] = tintB[i] * b[i] / 255;
+        tintA[i] = tintA[i] * a[i] / 255;
+        colors[i] = (tintR[i] << 24) | (tintG[i] << 16) | (tintB[i] << 8) | tintA[i];
+    }
+}
+
 int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5,
                              u32* arg6, s16* path) {
     u8* elem;
@@ -57,11 +80,6 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
     u8* cur;
     u8* r4p;
     u8* r5p;
-    u32 sv;
-    u32 rr;
-    u32 gg;
-    u32 bb;
-    u32 aa;
     u32 mode;
 
     if (path != NULL) {
@@ -215,15 +233,7 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
         arg4 |= fn_8000A3EC(m1, m2, buf[0], cur, &vec, t, (f32)*(s16*)(cur + 0x18));
         PSMTXConcat(mtx, m1, m1);
 
-        /* Modulate the four colour words of m2 by the packed colour in arg5. */
-        for (i = 0; i < 4; i++) {
-            sv = ((u32*)m2)[8 + i];
-            rr = ((arg5 >> 24) * (sv >> 24)) / 255;
-            gg = (((arg5 >> 16) & 0xFF) * ((sv >> 16) & 0xFF)) / 255;
-            bb = (((arg5 >> 8) & 0xFF) * ((sv >> 8) & 0xFF)) / 255;
-            aa = ((arg5 & 0xFF) * (sv & 0xFF)) / 255;
-            ((u32*)m2)[8 + i] = (rr << 24) | (gg << 16) | (bb << 8) | aa;
-        }
+        modulateColors(&((u32*)m2)[8], arg5);
 
         mode = buf[0][4];
         if (mode == 1 || (mode >= 3 && mode < 8)) {
@@ -337,7 +347,6 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
     u16 h188;
     u8 b18a;
     u8 bufs[2][0x50];
-    u32 chan[8][4];
     u32 recArg6;
     u32 local18;
     u32* colors;
@@ -526,28 +535,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
 
             /* Tint the four vertex colours by the packed multiplier in arg5. */
             colors = (u32*)((u8*)mtxB + 0x20);
-            {
-                s32 j;
-
-                for (j = 0; j < 4; j++) {
-                    u32 c = colors[j];
-                    u32 outc[4];
-                    s32 ch;
-
-                    chan[0][j] = c >> 24;
-                    chan[1][j] = (c >> 16) & 0xFF;
-                    chan[2][j] = (c >> 8) & 0xFF;
-                    chan[3][j] = c & 0xFF;
-                    chan[4][j] = arg5 >> 24;
-                    chan[5][j] = (arg5 >> 16) & 0xFF;
-                    chan[6][j] = (arg5 >> 8) & 0xFF;
-                    chan[7][j] = arg5 & 0xFF;
-                    for (ch = 0; ch < 4; ch++) {
-                        outc[ch] = (chan[ch][j] * chan[4 + ch][j]) / 255;
-                    }
-                    colors[j] = (outc[0] << 24) | (outc[1] << 16) | (outc[2] << 8) | outc[3];
-                }
-            }
+            modulateColors(colors, arg5);
 
             /* Text rendering mode selection. */
             if (bufs[0][4] != 3) {
@@ -982,7 +970,6 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
                     s32 hi;
                     s32 lo;
                     u32* colors = block.colors;
-                    u32 i;
 
                     if (cur < span) {
                         t = (f32)cur / (f32)span;
@@ -1005,14 +992,7 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
                     arg4 |= fn_8000AF1C(mtxA, &block, rec, last, unkC, bezierOut, t);
                     PSMTXConcat(mtx, mtxA, mtxA);
 
-                    for (i = 0; i < 4; i++) {
-                        u32 w = colors[i];
-                        u32 r = ((arg5 >> 24) * (w >> 24)) / 255;
-                        u32 g = (((arg5 >> 16) & 0xFF) * ((w >> 16) & 0xFF)) / 255;
-                        u32 b = (((arg5 >> 8) & 0xFF) * ((w >> 8) & 0xFF)) / 255;
-                        u32 a = ((arg5 & 0xFF) * (w & 0xFF)) / 255;
-                        colors[i] = (r << 24) | (g << 16) | (b << 8) | a;
-                    }
+                    modulateColors(colors, arg5);
 
                     hi = (rec->kind >> 4) & 0xF;
                     if (hi == 0) {

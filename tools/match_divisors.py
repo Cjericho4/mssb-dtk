@@ -20,7 +20,8 @@ divide instruction by a variable. MWCC folds a shift into the divisor, so a
 divisor can be off by a power of two: OS_TIMER_CLOCK / 125000 shows as
 `/125000 u` after a separate `srwi 2`. Divisions by a power of two are plain
 shifts and are not listed. `magic 0x...` is a division whose final shift was
-merged into another instruction (0x80808081 is usually /255).
+merged into another instruction (0x80808081 is usually /255). Counts that are a
+multiple of the target's usually mean one side unrolled the loop.
 """
 
 import argparse

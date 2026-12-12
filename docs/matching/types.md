@@ -17,6 +17,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - clrlwi on an argument at each call site → declare the callee parameter u8, not casts at the call sites
 - slwi or clrlslwi on an index or slot → int for slwi, u8 for clrlslwi; check each site
 - Vestigial loop guard (li r0,0; cmpwi; bge) missing from an unrolled loop → make the counter s32, not int
+- Target divides by 125000, or multiplies a 64-bit value by 1000000 → SDK time macros on an OSTime
 - Signed or unsigned divide or shift by a constant gives srawi or srwi → write / on the signed value, or the unsigned shift, that the target shows
 - Pointer compared with cmplwi, pointer difference folded to a constant, or pointer declared with a cast → void *, u32 casts, or a typed pointer declaration
 - Loop counter or index signedness changes the loop compare → u32 for cmplwi bounds, s32 for index forms; measure each
@@ -212,3 +213,7 @@ seen: game/game/ball/ball_physics
 fn_2_E84 inlines stopMenuMusicSlot, which tests a u32 sequence ID. With `!= -1` every instruction matched but the lis/addi address chains were scheduled around the stmw differently (88.75%). Writing the musyx `SND_SEQ_ERROR_ID` (0xFFFFFFFF) gave 100%; the standalone helper scored the same both ways, and stores of -1 made no difference. The two literals have the same value but a different type (int vs unsigned), which moves the expression tree. Try the header's unsigned sentinel before reordering statements.
 The same kind of swap in inpSetMidiCtrl came from a masked byte compare: `table[i] != (value & 0x7f)` loaded the table address one or two instructions early (98.78), and `table[i] != (u8)(value & 0x7f)` gave 100.
 seen: menus/menus/rep_01A0, main/Musyx/snd_midictrl
+
+### Target divides by 125000, or multiplies a 64-bit value by 1000000 → SDK time macros on an OSTime
+`lwz 0xF8(0x80000000); srwi 2; mulhwu 0x431BDE83; srwi 15; bl __div2i` is `ticks * 8 / (OS_TIMER_CLOCK / 125000)`, which is `OSTicksToMicroseconds(ticks)`. Write the macro on an OSTime local or expression. Two u32 fields that are added with a manual carry are one u64. Fixing both in movie.c took MovDecodeThread 30.87 to 53.73 and showed a term the draft had left out. `tools/match_divisors.py` finds these.
+seen: main/Unknown/movie

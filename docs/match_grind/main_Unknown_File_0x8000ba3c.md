@@ -1,13 +1,13 @@
-# main/Unknown/File_0x8000ba3c  (.text 68.27%, 5/15 functions matched)
+# main/Unknown/File_0x8000ba3c  (.text 70.68%, 5/15 functions matched)
 readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC, AddVec2iToQuad
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| updateMenuOrBackgroundUI | pending | 45.15 | keyframe search needs a structural rewrite; draft is untouched |
-| updateHUDRelatedUI | pending | 49.13 | needs a structural rewrite; no single open change recorded |
+| updateMenuOrBackgroundUI | pending | 50.49 | keyframe search needs a structural rewrite; draft is untouched |
+| updateHUDRelatedUI | pending | 51.82 | needs a structural rewrite; no single open change recorded |
 | fn_8000CC4C | pending | 94.94 | no open item recorded |
 | fn_8000CEF0 | pending | 63.22 | variable-count case 2 loop is unrolled x8 |
-| triggerDefaultHUDAction | pending | 58.46 | draft is untouched; 4-colour loop should be an mtctr loop |
+| triggerDefaultHUDAction | pending | 67.94 | keyframe search and the draw-op switch |
 | fn_8000D8A4 | pending | 78.66 | vertex-fill loop is unrolled x2 |
 | fn_8000DC9C | pending | 76.66 | vertex-fill loop is unrolled x2 |
 | fn_8000E2D4 | pending | 47.33 | register order of the 3x matrix rows |
@@ -39,7 +39,9 @@ dead ends:
 next: a loop form that the target uses; none has matched yet.
 
 ## triggerDefaultHUDAction
-next: rewrite the 4-colour loop as the target's mtctr loop. File-wide `opt_unroll_loops off` is already set; the draft is untouched.
+worked:
+- `modulateColors` with one local array per channel (58.46 to 67.94); two `[4][4]` arrays gave 61.70. updateMenuOrBackgroundUI and updateHUDRelatedUI inline the same helper.
+next: the keyframe search, then the draw-op switch.
 
 ## fn_8000D8A4
 worked:
