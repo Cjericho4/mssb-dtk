@@ -390,10 +390,13 @@ void pausePageIndicator_init(void) {
 
 // .text:0x00098028 size:0x390 mapped:0x806D70BC
 void pausePageIndicator_update(void) {
-    int x = 0;
     PauseMenuScene* scene = (PauseMenuScene*)currentDrawingItem;
+    UIRecord* rec;
+    int x = 0;
+    int done;
+    u8 state;
 
-    if (animRelated[0x96] != 0 || pauseControl.state == 6) {
+    if (animRelated[0x96] != 0 || (state = pauseControl.state) == 6) {
         goto remove;
     }
     if (inningSetting.starSkillsSetting == 0 && g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
@@ -409,27 +412,26 @@ void pausePageIndicator_update(void) {
             REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
         }
         animRelated[0xC3] = 1;
-        scene->state = scene->state + 1;
+        scene->state++;
     } else if (scene->state == 1) {
         if (scene->alpha == 0) {
-            if ((REC(scene, 0)->frame >> 16) >= 8) {
-                REC(scene, 0)->playMode = UI_PLAY_STOP;
-                scene->state = scene->state + 1;
+            rec = REC(scene, 0);
+            if ((rec->frame >> 16) >= 8) {
+                rec->playMode = UI_PLAY_STOP;
+                scene->state++;
             }
         } else {
-            if ((REC(scene, 0)->frame >> 16) <= 8) {
-                REC(scene, 0)->playMode = UI_PLAY_STOP;
-                scene->state = scene->state + 1;
+            rec = REC(scene, 0);
+            if ((rec->frame >> 16) <= 8) {
+                rec->playMode = UI_PLAY_STOP;
+                scene->state++;
             }
         }
         animRelated[0xC3] = 1;
     } else if (scene->state == 2) {
-        u8 mode;
-
         animRelated[0xC3] = 0;
-        mode = g_d_GameSettings.GameModeSelected;
-        if ((mode == GAME_TYPE_PRACTICE && pauseControl._1D3 == 6) ||
-            (mode != GAME_TYPE_PRACTICE && pauseControl.state == 5)) {
+        if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && pauseControl._1D3 == 6) ||
+            (g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE && state == 5)) {
             REC(scene, 0)->playMode = UI_PLAY_FORWARD;
             scene->alpha = 0;
             scene->state = 4;
@@ -438,9 +440,8 @@ void pausePageIndicator_update(void) {
             REC(scene, 1)->frame = lbl_3_data_DA44[x][scene->rows] << 16;
         }
     } else {
-        int done = 0;
-
         animRelated[0xC3] = 1;
+        done = 0;
         if (scene->alpha == 0) {
             if ((REC(scene, 0)->frame >> 16) >= 0xF) {
                 done = 1;
@@ -470,14 +471,12 @@ remove:
 // .text:0x00097CEC size:0x33C mapped:0x806D6D80
 void pauseMenu_ControlsMenu(void) {
     int i;
-    int j;
+    u32 team;
     int base;
     PauseMenuScene* scene = (PauseMenuScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_DA50);
     for (i = 0; i < 2; i++) {
-        int team;
-
         if (g_GameLogic.teamIsCPU[i]) {
             team = g_GameLogic.teams[i] + 4;
         } else {
@@ -489,14 +488,15 @@ void pauseMenu_ControlsMenu(void) {
             load_Icon(scene, 0x1C, 1, 0x46, team);
         }
     }
-    for (j = 0; j < 4; j++) {
-        load_Icon(scene, j + 5, 1, 0x11A, j);
-        load_Icon(scene, j + 0x1D, 1, 0x11A, j);
+    for (i = 0; i < 4; i++) {
+        load_Icon(scene, i + 5, 1, 0x11A, i);
+        load_Icon(scene, i + 0x1D, 1, 0x11A, i);
     }
     for (i = 0; i < 2; i++) {
-        base = 0x21;
         if (i == 0) {
             base = 9;
+        } else {
+            base = 0x21;
         }
         load_Icon(scene, base, 1, 0x116, lbl_3_data_E0D0[0]);
         load_Icon(scene, base, 2, 0x116, lbl_3_data_E0D0[1]);
@@ -536,7 +536,9 @@ void pauseControlsMenu_update(void) {
     int a;
     int on;
 
-    if (animRelated[0x96] != 0 || pauseControl.state == 6) {
+    u8 state;
+
+    if (animRelated[0x96] != 0 || (state = pauseControl.state) == 6) {
         goto remove;
     }
     if (pauseControl.state == 4) {
