@@ -1,32 +1,27 @@
-# game/game/challenge/star_missions  (.text 96.98%, 11/22 functions matched)
+# game/game/challenge/star_missions  (.text 99.74%, 18/22 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| starMissionsOffensive_StarChange_DoublePlay | pending | 90.66 | IV and register naming in the 9x10 fielder loop (ct-tracker IV vs req IV order) |
-| starMissionsWholeGame | pending | 91.86 | not examined yet (2712 bytes) |
-| shouldScoutMissionBeEnabled | pending | 95.48 | target saves an unused r28; the inlined fillRosterCharIDs loads come off one base |
-| challenge_postPitchStarMissionTracking | pending | 96.83 | register-only: r5..r12 and r31 permutation; not attempted |
-| scoutFlag_checkMissionSuccess | pending | 97.75 | no attempts logged in this file |
-| starMissionsMinigamesTotalPoints | pending | 98.26 | no attempts logged in this file |
-| starMissionsQuantityBased | pending | 98.35 | no attempts logged in this file |
-| awardScoutFlagsSequential | pending | 98.94 | no attempts logged in this file |
-| decideScoutFlagMission | pending | 99.44 | no attempts logged in this file |
-| assignScoutFlagRewardRandom | pending | 99.69 | no attempts logged in this file |
-| starMissionsMinigamesSpecialAction | pending | 99.94 | no attempts logged in this file |
+| starMissionsWholeGame | pending | 99.74 | MVP mission loop swaps the requirement row and tracker loads |
+| shouldScoutMissionBeEnabled | pending | 96.11 | target saves an unused r28; the inlined fillRosterCharIDs loads come off one base |
+| starMissionsMinigamesTotalPoints | pending | 99.23 | register order for the slot, mode and tracker |
+| decideScoutFlagMission | pending | 99.52 | retail compares the two empty cases against 6 |
+
+## starMissionsWholeGame
+- Use the outer roster index for the starter mission loop. Use the tracker as an index again to find most requirement rows. The MVP uses the character ID for both lookups.
+- Retail reads the MVP requirement row before the tracker. Swapping the C assignments and using an entry pointer both leave differences.
+
+## starMissionsMinigamesTotalPoints
+- Direct tracker indexing improves the score. Caching the rank, points and time pointers or moving the mode load does not help.
+
+## decideScoutFlagMission
+- Both empty cases (6 and 7) drop out of the switch. Keeping only case 6 yields beq where retail has bge. Both cases remain explicit.
 
 ## shouldScoutMissionBeEnabled
 dead ends:
 - Removing the `#pragma dont_inline` wrapper: decideScoutFlagMission 99.44 -> 0, because the compiler inlines this function into it. The target calls it 10 times. The wrapper is required; reverted.
-next: make the inlined fillRosterCharIDs loads share one base, as the target does.
-
-## starMissionsOffensive_StarChange_DoublePlay
-dead ends:
-- Dropping the `mreq = &req[i]` local in the fielder double-play loop: the load order (trackerIdx before requirementRow) is fixed, but the score fell from 89.99 to 89.85.
-- `(mreq = &req[i])->type` inside the condition: 90.06 (+0.07), rejected for readability.
-next: IV and register naming in the 9x10 fielder loop (ct-tracker IV vs req IV order).
-
-## challenge_postPitchStarMissionTracking
-next: register-only permutation of r5..r12 and r31. Not attempted.
+- Expanding the roster loop in isScoutTargetFlagAvailable still uses two bases. Keep the helper there.
+- The random and sequential rewards both use the inline copy of anyScoutFlagIncomplete. Its roster loop needs a signed long index. Use direct flag limit reads in the comparison.
 
 ## Open questions
 - None recorded.
