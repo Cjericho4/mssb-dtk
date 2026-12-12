@@ -64,6 +64,14 @@ extern void *memset(void *dst, s32 val, u32 n);
 
 #define SELECTED_FILE (Static_Stats_Tables._4744[0x10])
 #define FILE_MODE (Static_Stats_Tables._4744[0x12])
+typedef struct {
+    u8 _000000[0x197294];
+    s16 glyphCounts[2];
+    u8 _197298[0x1972B8 - 0x197298];
+    u8 textBank;
+} MenuGlyphState;
+
+#define GLYPH_STATE ((MenuGlyphState *)lbl_2_bss_1A824C)
 #define STATE_BLOCK (lbl_2_bss_1A824C + 0x190000)
 #define B33(off) (lbl_2_bss_33FBCC[off])
 #define B33_S8(off) (((s8 *)lbl_2_bss_33FBCC)[off])
@@ -822,7 +830,7 @@ void fn_2_5163C(void) {
 
 void fn_2_515DC(u8 arg0) {
     memset(STATE_BLOCK + 0x542C, 0, 0x1E90);
-    *(u8 *)(STATE_BLOCK + 0x72B8) = arg0;
+    GLYPH_STATE->textBank = arg0;
     fn_2_4906C();
 }
 
@@ -830,10 +838,10 @@ u32 fn_2_5156C(s32 idx, u16 mode) {
     TextBank *bank;
 
     if (mode == 0) {
-        bank = screenTextArray.textBanks[*(u8 *)(STATE_BLOCK + 0x72B8)];
+        bank = screenTextArray.textBanks[GLYPH_STATE->textBank];
         return (u32)bank->strings[idx];
     } else {
-        bank = screenTextArray.textBanks[*(u8 *)(STATE_BLOCK + 0x72B8)];
+        bank = screenTextArray.textBanks[GLYPH_STATE->textBank];
         return (u32)bank->strings[idx];
     }
 }
@@ -842,52 +850,66 @@ void fn_2_51568(void) {
     return;
 }
 
-u16 fn_2_51470(s32 idx, u16 mode) {
-    u32 *list;
-    u16 *p;
+u16 fn_2_51470(s32 index, u16 font) {
+    u16 width = 0;
+    u16 glyph;
+    u16 *text;
+    u16 advance;
 
-    if (mode == 0) {
-        list = (u32 *)(*(u32 *)((u8 *)&screenTextArray + *(u8 *)(STATE_BLOCK + 0x72B8) * 4 + 0x798));
-        p = (u16 *)list[idx + 1];
-    } else {
-        list = (u32 *)(*(u32 *)((u8 *)&screenTextArray + *(u8 *)(STATE_BLOCK + 0x72B8) * 4 + 0x798));
-        p = (u16 *)list[idx + 1];
+    text = (u16 *)fn_2_5156C(index, font);
+    for (;;) {
+        glyph = *text++;
+        if (glyph & 0x4000) {
+            switch (glyph & 0x3FFF) {
+            case 2:
+                width += lbl_2_data_1F3A0[font] / 2;
+                break;
+            case 3:
+                width += lbl_2_data_1F3A0[font];
+                break;
+            default:
+                return (u16)width;
+            }
+        } else {
+            if (glyph & 0x8000) {
+                advance = lbl_2_data_1F3A0[font];
+            } else {
+                advance = lbl_2_data_1F3A0[font] / 2;
+            }
+            width += advance;
+        }
     }
-    return fn_2_513E8(p, mode);
 }
 
 void fn_2_5146C(void) {
     return;
 }
 
-u16 fn_2_513E8(u16 *p, u16 idx) {
-    u32 sum;
-    u16 v;
+u16 fn_2_513E8(u16 *text, u16 font) {
+    u16 glyph;
+    u16 advance;
+    u16 width = 0;
 
-    sum = 0;
     for (;;) {
-        v = *p;
-        p++;
-        if (v & 0x4000) {
-            switch (v & 0x3FFF) {
-                case 2:
-                    sum = (u16)(sum + ((u32)lbl_2_data_1F3A0[idx] >> 1));
-                    break;
-                case 3:
-                    sum += lbl_2_data_1F3A0[idx];
-                    break;
-                default:
-                    return sum;
+        glyph = *text++;
+        if (glyph & 0x4000) {
+            switch (glyph & 0x3FFF) {
+            case 2:
+                width += lbl_2_data_1F3A0[font] / 2;
+                break;
+            case 3:
+                width += lbl_2_data_1F3A0[font];
+                break;
+            default:
+                return (u16)width;
             }
         } else {
-            u16 advance;
-
-            if (v & 0x8000) {
-                advance = lbl_2_data_1F3A0[idx];
+            if (glyph & 0x8000) {
+                advance = lbl_2_data_1F3A0[font];
             } else {
-                advance = (u32)lbl_2_data_1F3A0[idx] >> 1;
+                advance = lbl_2_data_1F3A0[font] / 2;
             }
-            sum += advance;
+            width += advance;
         }
     }
 }
@@ -921,23 +943,24 @@ void fn_2_51358(void) {
 }
 
 void fn_2_512C0(s32 idx) {
-    u16 *p;
-    u16 v;
+    u16 *p = ((u16 **)(STATE_BLOCK + 0x54AC))[idx];
+    u16 c;
 
-    p = ((u16 **)(STATE_BLOCK + 0x54AC))[idx];
     for (;;) {
-        v = *p++;
-        if (v & 0x4000) {
-            switch (v & 0x3FFF) {
-                case 0:
-                    return;
-                case 4:
-                default:
-                    break;
+        c = *p++;
+        if (c & 0x4000) {
+            switch (c & 0x3FFF) {
+            case 0:
+                return;
+            case 1:
+            case 2:
+            case 3:
+            case 5:
+                break;
             }
-            *(s16 *)(STATE_BLOCK + 0x7294 + idx * 2) += 1;
+            GLYPH_STATE->glyphCounts[idx]++;
         } else {
-            *(s16 *)(STATE_BLOCK + 0x7294 + idx * 2) += 1;
+            GLYPH_STATE->glyphCounts[idx]++;
         }
     }
 }

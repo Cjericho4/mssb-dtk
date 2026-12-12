@@ -1,34 +1,30 @@
-# menus/menus/text_50898  (.text 98.38%, 19/23 functions matched)
-readability pass pending: not recorded per function; check each 100% function before relying on it
+# menus/menus/text_50898  (.text 99.19%, 19/23 functions matched)
+readability pass pending: not recorded per function for the earlier matches
 
-| function | status | pct | what is left (one line) |
-|---|---|---|---|
-| fn_2_51470 | pending | 85.24 | no open item recorded; it inlines fn_2_513E8 |
-| fn_2_513E8 | pending | 89.09 | no open item recorded |
-| fn_2_5135C | pending | 55.78 | lis/addi scheduling of the three tables; target loads before the base addi |
-| fn_2_512C0 | pending | 85.39 | base + 0x7294 in a register with idx*2 separate (lhax/sthx); target has an extra dead `b` |
+| function | status | pct | what is left |
+| --- | --- | ---: | --- |
+| fn_2_51470 | pending | 98.39 | One extra trailing blr at 0x51568. |
+| fn_2_513E8 | pending | 96.97 | One extra trailing blr at 0x5146C. |
+| fn_2_5135C | pending | 55.78 | The three arrays need a module-local .bss base. |
+| fn_2_512C0 | pending | 97.37 | One extra trailing blr at 0x51358. |
 
 ## fn_2_51470
-dead ends:
-- `textBanks[..]->strings[idx]` typed in both branches: 72.3. Kept the raw form.
-next: none recorded.
+
+Keep the width accumulator before the bank lookup. Inlining fn_2_513E8 after the lookup scored 76.05%. Direct access through textBanks in both branches scored 72.3%.
+
+## fn_2_513E8
+
+Use u16 for the glyph advance and width. Both widths now follow the same control-code handling.
 
 ## fn_2_5135C
-worked:
-- Direct casts instead of three pointer locals: 46.1 -> 55.3.
-next: lis/addi scheduling of the three tables; the target loads before the base addi.
+
+Direct casts improve the score from 46.1%. One struct at 0x55E8 still folds the three offsets into stores. The retail code forms a base at 0x55E8 and adds 8, 0 and 0x10 for three arrays of two words. The linked text_4D960 currently owns that block and uses its base in fn_2_4EB9C. Check the original unit boundary before changing it.
 
 ## fn_2_512C0
-worked:
-- `((u16 **)(STATE_BLOCK + 0x54AC))[idx]` (add and lwz 0x54ac): 71.4 -> 82.5.
-dead ends:
-- Five address spellings of the 0x7294 counter: no gain. The array-cast form gives add and displacement, 77.3.
-- Switch label orders (4 / default / 0): all equal.
-next: base + 0x7294 in a register with idx*2 kept separate (lhax/sthx). None of the spellings tried did that.
+
+Use a typed array of two halfword counters at 0x197294 to get lhax and sthx. Keep text at 0x1954AC as a pointer load. Putting both arrays into the same view lowered this function to 85.13%.
+
 
 ## Function boundaries
-- The nlopez99 rep_09B8 split extends fn_2_512C0, fn_2_513E8, and fn_2_51470 by one instruction each. The next symbol in each case already matches in this tree. Check each boundary before using those bodies.
 
-## Open questions
-- Record accesses are raw `*(u8 *)(STATE_BLOCK + off)`. See MenuScriptState in text_4D960.c for the script fields.
-- The inningSetting lead also named rep_0788 fn_2_20D08. Not checked here.
+The next instruction in each of the three glyph routines is a blr. This tree already matches those instructions as separate functions. The nlopez99 rep_09B8 split includes each blr in the preceding function. Preserve the three matches until the boundaries are independently verified.
