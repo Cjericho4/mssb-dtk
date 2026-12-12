@@ -1,18 +1,9 @@
-# menus/menus/text_42BE8  (.text 98.16%, 7/18 functions matched)
+# menus/menus/text_42BE8  (.text 99.50%, 16/18 functions matched)
 readability pass pending: fn_2_44414, fn_2_44368, fn_2_44238, fn_2_44184
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | fn_2_44504 | exhausted | 99.01 | addressing of recruitmentStatus in the recruited loop (target add+lbz 0x31, ours addi+lbzx), plus register numbering |
-| fn_2_44014 | exhausted | 96.36 | loop induction numbering (target cs=r3, i*0x34=r4, i=r5; ours shifted) |
-| fn_2_43E8C | exhausted | 97.02 | same induction numbering |
-| fn_2_439D0 | exhausted | 98.99 | same induction numbering |
-| fn_2_4358C | exhausted | 94.83 | register numbering |
-| fn_2_43404 | exhausted | 96.07 | same induction numbering |
-| fn_2_432EC | exhausted | 99.07 | same induction numbering |
-| fn_2_430F4 | exhausted | 92.86 | register numbering: the DisplayRules base lands in r0 in ours |
-| fn_2_42FC8 | exhausted | 99.13 | same induction numbering |
-| fn_2_42EB0 | exhausted | 95.43 | same induction numbering |
-| fn_2_42BE8 | exhausted | 99.63 | same induction numbering |
+| fn_2_430F4 | pending | 94.37 | missing r28 save and work address calculation in mode 21 |
 
 ## fn_2_44504
 worked:
@@ -22,28 +13,17 @@ dead ends:
 - s16 or s32 typed index macros (((s16 *)p)[0x1977A2/2 + i]) in place of byte offsets: 76.4. Only the typed index form gives addis/addi/sthx.
 - recruitmentStatus displacement forms (&tr-> form, raw byte offset, inline isRecruited): no gain
 
-## fn_2_4358C
-worked:
-- mode 3 is a switch on type (0x49, 0x42); s8 reads of work+0x197843; settings[0x36] tested after 0x197843; int bit mask; case order follows the target's captain order: 94.6
-dead ends:
-- declaration order of i and j: no change
+- Explicit state or candidate locals with signed recruitment reads reached 98.98 at best. An int counter for the entire function also changed the sort.
+next: Keep the status displacement at +0x31 while the three unrolled bodies advance by 0x34. Check how the scratch list aliases the tracking array.
 
 ## fn_2_430F4
 worked:
-- switch(mode) with case 2 before 0x15; fn_2_44238(minStars) == TRUE with the real helper inlined
-
-## Family notes (fn_2_42BE8, 42EB0, 42FC8, 430F4, 432EC, 43404, 439D0, 43E8C, 44014)
-worked:
-- `type` read before `mode`; (s8) cast on shownOnPauseMenu (except 42EB0, which scores lower with it)
-- rule->_8 hoisted to a local (fn_2_42BE8 only)
+- Read type before the display fields. Keep the mode 2 and mode 21 cases in a switch.
+- Use int for the character ID and s32 for the mission counter. Read shownOnPauseMenu as a signed byte.
 dead ends:
-- req and rule declaration swap: no effect
-- walking the cs pointer: helps fn_2_43E8C only, hurts the others
-- fn_2_42EB0 and fn_2_43E8C: `u8 *row` at function scope declared first, `cs = &characterStaticIndexes[i]` inside the loop, no `pair` local, rule and req in the other order, (s8) on shownOnPauseMenu: 94.93 / 95.31, below the current forms. An unsized `characterStaticIndexes[]` extern: no change. The target initialises i, the i * 0x34 offset and the cs pointer in that order; ours initialises cs first
-- bool helpers (fn_2_44238, 44368, 442E8): u8 return with an (s32) caller cast helps the callers but hurts the standalone helpers (s8 return worse). `return (cond) ? TRUE : FALSE;` keeps all three at 100 standalone and keeps the callers' materialised bool.
-
-## Open questions
-- None beyond the register-numbering residue above.
+- Changing all four mission fields to s32, permuting their read order, or changing the mission counter to int left the same saved register missing.
+- Counting saved slots inline reached at most 93.18. Keep fn_2_44238 and its materialised BOOL. A u8 or s8 helper result hurts the standalone function.
+next: The target saves r28 to hold the minimum level and uses addi then lwz for the lineup pointer. MWCC currently saves only r29 through r31.
 
 ## Unit boundary
 
