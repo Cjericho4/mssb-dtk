@@ -43,8 +43,6 @@ int initializeTextParameters(int, int, int, int, u8, int, int);
 extern u8 lbl_800EFBA4[];
 u32 sndFXStartEx(u16, u8, u8, u8);
 
-#define CURRENT_SHOP_ITEM (*(s8 *)&lbl_2_bss_1A8248->_4446[5])
-#define PREVIOUS_SHOP_ITEM (*(s8 *)&lbl_2_bss_1A8248->_4446[6])
 #define CUR_NODE() ((FlowNode *)currentDrawingItem)
 #define BSS_1A8234_U8(off) (lbl_2_bss_1A8234[0x160000 + (off)])
 #define BSS_1A824C_U8(off) (lbl_2_bss_1A824C[0x190000 + (off)])
@@ -695,7 +693,7 @@ void fn_2_37F04(void) {
 
     switch (cur->state) {
     case 0:
-        if (CURRENT_SHOP_ITEM != -1) {
+        if (lbl_2_bss_1A8248->currentShopItem != -1) {
             cur->timer = 20;
             cur->state = 1;
         } else {
@@ -711,11 +709,11 @@ void fn_2_37F04(void) {
         }
         break;
     case 2: {
-        s8 idx = CURRENT_SHOP_ITEM;
+        s8 idx = lbl_2_bss_1A8248->currentShopItem;
 
         settings->challengeShopItemActive[idx] = FALSE;
-        PREVIOUS_SHOP_ITEM = -1;
-        CURRENT_SHOP_ITEM = -1;
+        lbl_2_bss_1A8248->previousShopItem = -1;
+        lbl_2_bss_1A8248->currentShopItem = -1;
         BSS_1A8234_U8(0x281C) = TRUE;
         cur->timer = 0x3C;
         cur->state = 3;
