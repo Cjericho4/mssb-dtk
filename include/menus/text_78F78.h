@@ -15,11 +15,11 @@ void fn_2_79B24(MenuScene *scene, s32 index);
 void fn_2_79CF8(MenuScene *scene, s32 index);
 void fn_2_79FAC(MenuScene *scene, s32 index);
 void fn_2_7A194(MenuScene *scene, s32 index);
-void fn_2_7A460(MenuScene *scene, s32 index);
+void fn_2_7A460(MenuScene *scene, int channel);
 void fn_2_7A5B8(MenuScene *scene, s32 index);
-void fn_2_7A748(MenuScene *scene, s32 index);
+void fn_2_7A748(MenuScene *scene, int channel);
 void fn_2_7A9D8(MenuScene *scene, s32 index);
-void fn_2_7AC64(MenuScene *scene, s32 index);
+void fn_2_7AC64(MenuScene *scene, int channel);
 void fn_2_7AE3C(MenuScene *scene, s32 index);
 
 #endif // !__MENUS_TEXT_78F78_H_
