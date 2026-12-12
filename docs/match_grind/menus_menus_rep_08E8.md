@@ -1,10 +1,9 @@
-# menus/menus/rep_08E8  (.text 97.26%, 38/45 functions matched)
+# menus/menus/rep_08E8  (.text 97.90%, 39/45 functions matched)
 
 | function | status | pct | what is left |
 | --- | --- | ---: | --- |
 | fn_2_4AB1C | pending | 89.03 | The unused score clamps disappear. |
 | fn_2_49F7C | pending | 98.28 | Unreachable blr after the loop preheader. |
-| fn_2_4917C | pending | 96.36 | The glyph array uses an extra register. |
 | fn_2_4906C | pending | 57.43 | The bank load introduces five extra induction variables. |
 | fn_2_47540 | pending | 99.02 | The loop counter and third size swap r5 and r8. |
 | fn_2_472C4 | pending | 88.25 | Cursor movement remains open. |
@@ -27,22 +26,13 @@ dead ends:
 - `str = NULL`, if/else and positive nested returns (with the two worked changes): no gain.
 next: none recorded. Residual is the extra trailing `blr` after the out-of-line preheader.
 
-## fn_2_4917C
-
-worked:
-- Calls `fn_2_49F7C` instead of a hand-copied static inline (MWCC inlines it): 86.0.
-- No cached `glyphs` local; `width = 3` duplicated under the `if (value < 0)` and else branches; separate `(flags & 0x20) || (0x40) || (0x80)` tests; `s32` loop counter; separator copied to a local before the glyph loop; `fullWidth` computed first and reused for `space`: 91.4.
-- Fixes to `fn_2_49F7C` above: 96.36.
-dead ends:
-- `value * -1` and `-1 * value` (target has `mulli -1`, ours `neg`); a `glyphs` local for the terminator; inline-argument forms (`&glyphs[0]`, a cast, `dst =`): no gain.
-next: none recorded. Residual: the inlined insert keeps `str` in its own register; the terminator store is `sthx` in the target.
-
 ## fn_2_4906C
 
 worked:
 - Store side: `((u16 **)base)[i + 0x6550B]` matches.
 dead ends:
 - Load-side forms `strings[i]`, `((u16 **)bank)[i + 1]`, `(strings + i)[0]`, `*(u16 **)((u8 *)bank + 4 + i*4)`: no better than 57.43.
+The bank pointer plus a signed byte offset keeps the previous score. An unsigned sizeof offset drops it to 48.37%.
 next: the target loads `bank + i*4` and then `lwz 4(..)`, with no induction variable on the load side. Ours makes 5 extra IVs (304 vs 272 bytes).
 
 ## fn_2_47540
@@ -56,6 +46,12 @@ Check which values stay in halfword locals across the divide.
 ## fn_2_46D94
 
 Compare the inline pad read and the signed page calculations with fn_2_472C4.
+
+## Number formatting
+
+The retail load at 0x49190 and addi at 0x491A4 set the base to .bss 0x55B8. The preview stores a float there at 0x48CA0. The next float starts at 0x55BC. The loader reads one state byte at 0x55C0. The formatter uses three halfwords at base +0xA, +0xC and +0xE, then sixteen halfwords at +0x10. Its last glyph fits before the next unit at 0x55E8.
+
+The formatter needs the font table at +0x19542C as a struct field. A raw pointer cast scored 99.60%. The sign comparison near the start branches to two instructions that both set the width to three.
 
 ## Model allocation
 

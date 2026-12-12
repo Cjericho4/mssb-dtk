@@ -55,8 +55,6 @@ extern Vec lbl_2_data_13304;
 extern Vec lbl_2_data_13310;
 extern Vec lbl_2_data_132EC;
 extern Vec lbl_2_data_132F8;
-extern f32 lbl_2_bss_55B8;
-extern f32 lbl_2_bss_55BC;
 extern f32 lbl_2_rodata_948;
 extern f32 lbl_2_rodata_94C;
 extern u32 lbl_2_rodata_938;
@@ -80,7 +78,6 @@ extern u8 lbl_2_data_12EA8[];
 extern u8 lbl_2_data_12EB4[];
 extern u8 *lbl_2_bss_1A823C;
 s32 fn_80062890(s32 arg);
-extern u8 lbl_2_bss_55C0;
 extern u8 *currentDrawingItem;
 extern u32 memoryUsedOrStorage[];
 s32 fn_80016710(s32 character, s32 item);
@@ -108,6 +105,14 @@ void fn_800BDA24(void *obj);
 void *returnFloatFromModeIndex(s32 mode);
 s32 returnScissorMode(void);
 s32 fn_800B3C04(s32 arg, void *root, Mtx m);
+
+static u16 numberGlyphs[16];
+static u16 numberSeparator;
+static u16 numberMinus;
+static u16 numberSpace;
+static u8 lbl_2_bss_55C0;
+static f32 lbl_2_bss_55BC;
+static f32 lbl_2_bss_55B8;
 
 static inline void addStatCounter(s32 delta) {
     *(s16 *)(lbl_2_bss_1A8248 + 0x43BE) = *(s16 *)(lbl_2_bss_1A8248 + 0x43BC);
@@ -574,17 +579,9 @@ void fn_2_4A064(void) {
     return;
 }
 
-static inline s32 glyphStrLen(u16 *str) {
-    u16 *p = str;
-    while (*p != 0x4000) {
-        p++;
-    }
-    return p - str;
-}
-
 // .text:0x00049F7C size:0xE8 mapped:0x80689010
 u16 *fn_2_49F7C(u16 *str, s32 capacity, u16 ch, s32 pos) {
-    s32 len = glyphStrLen(str);
+    s32 len = fn_2_4A068(str);
     if (len < pos || ch == 0x4000 || len + 2 > capacity) {
         return NULL;
     }
@@ -636,161 +633,221 @@ void fn_2_49DB8(s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8, 
     }
 }
 
-typedef struct NumberGlyphBuffer {
-    u8 _00[0xA];
-    u16 space;
-    u16 minus;
-    u16 separator;
-    u16 glyphs[16];
-} NumberGlyphBuffer;
-
 u32 strlen(const char *str);
+
+typedef struct {
+    u8 _000000[0x195424];
+    u32 memoryLow;
+    u32 memoryHigh;
+    u16 *fonts[15];
+    u8 _195468[0x1972B8 - 0x195468];
+    u8 textBank;
+} MenuFontState;
+
+#define MENU_FONT_STATE ((MenuFontState *)lbl_2_bss_1A824C)
+#define NUMBER_FONT(index) (MENU_FONT_STATE->fonts[index])
+
+enum {
+    NUMBER_FULL_WIDTH = 1,
+    NUMBER_PAD = 2,
+    NUMBER_ZERO_PAD = 4,
+    NUMBER_HEX = 8,
+    NUMBER_ALT_FONT = 0x10,
+    NUMBER_TWO_DECIMALS = 0x20,
+    NUMBER_THREE_DECIMALS = 0x40,
+    NUMBER_ONE_DECIMAL = 0x80
+};
 
 // .text:0x0004917C size:0xC3C mapped:0x80688210
 u16 *fn_2_4917C(void *output, s32 value, s32 flags, s32 width, s32 unused) {
     char digits[12];
-    NumberGlyphBuffer *buffer = (NumberGlyphBuffer *)&lbl_2_bss_55B8;
-    u16 *dst;
-    u16 *src;
-    u16 sep;
-    u8 *bank;
     char *start;
-    s32 working;
-    s32 i;
-    int digit;
     s32 count = 0;
-    s32 specialFont;
-    s32 fullWidth;
+    s32 i;
+    s32 j;
+    s32 digit;
+    s32 hexValue;
+    s32 decimalValue;
 
-    if (flags & 0x20) {
-        flags |= 4;
+    if (flags & NUMBER_TWO_DECIMALS) {
+        flags |= NUMBER_ZERO_PAD;
+        /* Both signs reserve three columns for two decimal places. */
         if (value < 0) {
             width = 3;
         } else {
             width = 3;
         }
-    } else if (flags & 0x40) {
-        flags |= 4;
+    } else if (flags & NUMBER_THREE_DECIMALS) {
+        flags |= NUMBER_ZERO_PAD;
         width = 4;
-    } else if (flags & 0x80) {
-        flags |= 4;
+    } else if (flags & NUMBER_ONE_DECIMAL) {
+        flags |= NUMBER_ZERO_PAD;
         width = 2;
     }
-    if (flags & 8) {
+
+    if (flags & NUMBER_HEX) {
         if (value == 0) {
-            for (i = 0; i < 7; i++) digits[i] = ' ';
+            digits[0] = ' ';
+            digits[1] = ' ';
+            digits[2] = ' ';
+            digits[3] = ' ';
+            digits[4] = ' ';
+            digits[5] = ' ';
+            digits[6] = ' ';
             digits[7] = '0';
             digits[8] = 0;
         } else {
             digits[8] = 0;
+            hexValue = value;
             i = 7;
-            working = value;
-            while (working != 0) {
-                digit = working % 16;
-                if (digit < 10) digits[i] = digit + '0';
-                else digits[i] = digit + 0x57;
-                working /= 16;
+            start = &digits[7];
+            while (hexValue != 0) {
+                digit = hexValue % 16;
+                if (digit < 10) {
+                    *start = digit + '0';
+                } else {
+                    *start = digit + 'a' - 10;
+                }
+                hexValue /= 16;
+                start--;
                 i--;
             }
-            for (; i >= 0; i--) digits[i] = ' ';
+            for (; i >= 0; i--) {
+                digits[i] = ' ';
+            }
         }
+    } else if (value == 0) {
+        for (i = 0; i < 9; i++) {
+            digits[i] = ' ';
+        }
+        digits[9] = '0';
+        digits[10] = 0;
     } else {
-        if (value == 0) {
-            for (i = 0; i < 9; i++) digits[i] = ' ';
-            digits[9] = '0';
-            digits[10] = 0;
-        } else {
-            i = value < -999999999 ? 11 : 10;
-            digits[i] = 0;
-            i--;
-            working = value;
-            if (value < 0) working = value * -1;
-            while (working != 0) {
-                digits[i] = working % 10 + '0';
-                working /= 10;
-                i--;
+        j = (value < -999999999) + 10;
+        digits[j] = 0;
+        j--;
+        decimalValue = value;
+        if (decimalValue < 0) {
+            decimalValue *= -1;
+        }
+        start = &digits[j];
+        while (decimalValue != 0) {
+            *start = decimalValue % 10 + '0';
+            decimalValue /= 10;
+            j--;
+            start--;
+        }
+        if (value < 0) {
+            if ((flags & NUMBER_TWO_DECIMALS) || (flags & NUMBER_THREE_DECIMALS) || (flags & NUMBER_ONE_DECIMAL)) {
+                digits[j] = ' ';
+            } else {
+                digits[j] = '-';
             }
-            if (value < 0) {
-                if ((flags & 0x20) || (flags & 0x40) || (flags & 0x80)) digits[i] = ' ';
-                else digits[i] = '-';
-                i--;
-            }
-            for (; i >= 0; i--) digits[i] = ' ';
+            j--;
+        }
+        for (; j >= 0; j--) {
+            digits[j] = ' ';
         }
     }
-    if (!(flags & 6)) width = 0;
-    start = digits + strlen(digits) - width;
-    while (start != digits && start[-1] != ' ') start--;
 
-    if ((flags & 4) && (flags & 1)) {
-        buffer->separator = **(u16 **)(lbl_2_bss_1A824C + 0x19544C);
-    } else if ((flags & 4) && (flags & 0x10)) {
-        buffer->separator = **(u16 **)(lbl_2_bss_1A824C + 0x195464);
-    } else if (flags & 4) {
-        buffer->separator = **(u16 **)(lbl_2_bss_1A824C + 0x195460);
-    } else if (flags & 1) {
-        buffer->separator = 0x4003;
-    } else {
-        buffer->separator = 0x4002;
+    if (!(flags & (NUMBER_PAD | NUMBER_ZERO_PAD))) {
+        width = 0;
     }
-    fullWidth = flags & 1;
-    buffer->space = fullWidth + 0x4002;
-    bank = lbl_2_bss_1A824C + 0x190000;
-    dst = buffer->glyphs;
-    sep = buffer->separator;
-    specialFont = flags & 0x10;
+    start = digits + strlen(digits) - width;
+    while (start != digits && start[-1] != ' ') {
+        start--;
+    }
+
+    if ((flags & NUMBER_ZERO_PAD) && (flags & NUMBER_FULL_WIDTH)) {
+        numberSeparator = *NUMBER_FONT(8);
+    } else if ((flags & NUMBER_ZERO_PAD) && (flags & NUMBER_ALT_FONT)) {
+        numberSeparator = *NUMBER_FONT(14);
+    } else if (flags & NUMBER_ZERO_PAD) {
+        numberSeparator = *NUMBER_FONT(13);
+    } else if (flags & NUMBER_FULL_WIDTH) {
+        numberSeparator = 0x4003;
+    } else {
+        numberSeparator = 0x4002;
+    }
+    numberSpace = (flags & NUMBER_FULL_WIDTH) + 0x4002;
+
     while (*start != 0) {
         if (*start == ' ') {
-            *dst = sep;
+            numberGlyphs[count] = numberSeparator;
         } else if (*start == '-') {
-            if (specialFont) *dst = **(u16 **)(bank + 0x545C);
-            else if (fullWidth) *dst = **(u16 **)(bank + 0x5458);
-            else *dst = **(u16 **)(bank + 0x545C);
+            if (flags & NUMBER_ALT_FONT) {
+                numberGlyphs[count] = *NUMBER_FONT(12);
+            } else if (flags & NUMBER_FULL_WIDTH) {
+                numberGlyphs[count] = *NUMBER_FONT(11);
+            } else {
+                numberGlyphs[count] = *NUMBER_FONT(12);
+            }
         } else if (*start >= '0' && *start <= '9') {
-            if (specialFont) *dst = (*(u16 **)(bank + 0x5464))[*start - '0'];
-            else if (fullWidth) *dst = (*(u16 **)(bank + 0x544C))[*start - '0'];
-            else *dst = (*(u16 **)(bank + 0x5460))[*start - '0'];
+            if (flags & NUMBER_ALT_FONT) {
+                numberGlyphs[count] = NUMBER_FONT(14)[*start - '0'];
+            } else if (flags & NUMBER_FULL_WIDTH) {
+                numberGlyphs[count] = NUMBER_FONT(8)[*start - '0'];
+            } else {
+                numberGlyphs[count] = NUMBER_FONT(13)[*start - '0'];
+            }
         } else {
-            if (specialFont) *dst = (*(u16 **)(bank + 0x5464))[*start - 0x55];
-            else if (fullWidth) *dst = (*(u16 **)(bank + 0x5444))[*start - 'a'];
-            else *dst = (*(u16 **)(bank + 0x5450))[*start - 'a'];
+            if (flags & NUMBER_ALT_FONT) {
+                numberGlyphs[count] = NUMBER_FONT(14)[*start - 'a' + 12];
+            } else if (flags & NUMBER_FULL_WIDTH) {
+                numberGlyphs[count] = NUMBER_FONT(6)[*start - 'a'];
+            } else {
+                numberGlyphs[count] = NUMBER_FONT(9)[*start - 'a'];
+            }
         }
-        dst++;
         count++;
         start++;
     }
-    buffer->glyphs[count] = 0x4000;
-    if (specialFont) buffer->separator = (*(u16 **)(lbl_2_bss_1A824C + 0x195464))[10];
-    else if (fullWidth) buffer->separator = (*(u16 **)(lbl_2_bss_1A824C + 0x195460))[10];
-    else buffer->separator = (*(u16 **)(lbl_2_bss_1A824C + 0x195460))[10];
-    if (specialFont) buffer->minus = **(u16 **)(lbl_2_bss_1A824C + 0x19545C);
-    else if (fullWidth) buffer->minus = **(u16 **)(lbl_2_bss_1A824C + 0x195458);
-    else buffer->minus = **(u16 **)(lbl_2_bss_1A824C + 0x19545C);
+    numberGlyphs[count] = 0x4000;
 
-    if (flags & 0x20) {
-        fn_2_49F7C(buffer->glyphs, 16, buffer->separator, count - 2);
-        if (value < 0) fn_2_49F7C(buffer->glyphs, 16, buffer->minus, count - 4);
-    } else if (flags & 0x40) {
-        fn_2_49F7C(buffer->glyphs, 16, buffer->separator, count - 3);
-        if (value < 0) fn_2_49F7C(buffer->glyphs, 16, buffer->minus, count - 5);
-    } else if (flags & 0x80) {
-        fn_2_49F7C(buffer->glyphs, 16, buffer->separator, count - 1);
-        if (value < 0) fn_2_49F7C(buffer->glyphs, 16, buffer->minus, count - 3);
+    if (flags & NUMBER_ALT_FONT) {
+        numberSeparator = NUMBER_FONT(14)[10];
+    } else if (flags & NUMBER_FULL_WIDTH) {
+        numberSeparator = NUMBER_FONT(13)[10];
+    } else {
+        numberSeparator = NUMBER_FONT(13)[10];
+    }
+    if (flags & NUMBER_ALT_FONT) {
+        numberMinus = *NUMBER_FONT(12);
+    } else if (flags & NUMBER_FULL_WIDTH) {
+        numberMinus = *NUMBER_FONT(11);
+    } else {
+        numberMinus = *NUMBER_FONT(12);
+    }
+
+    if (flags & NUMBER_TWO_DECIMALS) {
+        fn_2_49F7C(numberGlyphs, 16, numberSeparator, count - 2);
+        if (value < 0) {
+            fn_2_49F7C(numberGlyphs, 16, numberMinus, count - 4);
+        }
+    } else if (flags & NUMBER_THREE_DECIMALS) {
+        fn_2_49F7C(numberGlyphs, 16, numberSeparator, count - 3);
+        if (value < 0) {
+            fn_2_49F7C(numberGlyphs, 16, numberMinus, count - 5);
+        }
+    } else if (flags & NUMBER_ONE_DECIMAL) {
+        fn_2_49F7C(numberGlyphs, 16, numberSeparator, count - 1);
+        if (value < 0) {
+            fn_2_49F7C(numberGlyphs, 16, numberMinus, count - 3);
+        }
     }
     if (output != NULL) {
-        dst = output;
-        src = buffer->glyphs;
-        while (*src != 0x4000) *dst++ = *src++;
-        *dst = *src;
+        fn_2_4A094(output, numberGlyphs);
     }
-    return buffer->glyphs;
+    return numberGlyphs;
 }
 
 // .text:0x0004906C size:0x110 mapped:0x80688100
 void fn_2_4906C(void) {
     s32 i;
+
     for (i = 0; i < 15; i++) {
-        ((u16 **)lbl_2_bss_1A824C)[i + 0x6550B] = ((TextBank *)((u8 *)screenTextArray.textBanks[lbl_2_bss_1A824C[0x1972B8]] + i * 4))->strings[0];
+        TextBank *bank = screenTextArray.textBanks[MENU_FONT_STATE->textBank];
+        NUMBER_FONT(i) = ((TextBank *)((u8 *)bank + i * (s32)sizeof(u16 *)))->strings[0];
     }
 }
 
@@ -961,8 +1018,8 @@ void fn_2_481F4(void) {
 
     switch (lbl_2_bss_55C0) {
     case 0:
-        *(u32 *)(lbl_2_bss_1A824C + 0x195424) = memoryUsedOrStorage[1];
-        *(u32 *)(lbl_2_bss_1A824C + 0x195428) = memoryUsedOrStorage[2];
+        MENU_FONT_STATE->memoryLow = memoryUsedOrStorage[1];
+        MENU_FONT_STATE->memoryHigh = memoryUsedOrStorage[2];
 
         fn_2_48DB4();
         menuCamera_snapToPreset();
