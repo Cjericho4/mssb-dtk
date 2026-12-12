@@ -1,23 +1,19 @@
-# game/game/stadium/sta_c1  (.text 99.20%, 47/49 functions matched)
+# game/game/stadium/sta_c1  (.text 99.49%, 48/49 functions matched)
+
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| loadBowserCastle | pending | 93.39 | actRelated argument in r4 and a stack frame 0x10 larger than the target |
-| fn_3_C2AA0 | pending | 94.20 | width and height registers, then the order of stores into the four corners |
+| loadBowserCastle | pending | 95.27 | The target spills the settings address at 8(r1) and keeps the second pad slot in r14. |
 
 ## loadBowserCastle
 worked:
 - Store the file indices in the shared collision structure. Use a separate animation slot for the pad.
 - Keep the signed zero-fill loop and the table of prop offsets.
-next: Check the signature of actRelated against the callers in sta_c2 and sta_c5. The target passes the effect address in r4.
-
-## fn_3_C2AA0
-dead ends:
-- Changing the declaration order of the half-width and half-height locals.
-- Changing the order of the four edge calculations.
-- Halving both arguments in place or moving the depth stores before the edge calculations.
 worked:
-- Compute the edges from local x and y values. Chain the depth assignments and write each edge to two corners.
-next: Compare the lifetime of the width and height arguments across the camera calls with fn_3_CD968 in stadium_wario_palace.c.
+- Use the typed actor table. Advance the animation slot in the fire loop and derive the second pad slot from it.
+- Clear the end flag before setting the second object. The effect address now reaches actRelated in r4.
+dead ends:
+- A separate settings pointer does not cause the spill. A saved pad index spills that value instead of the settings address.
+next: Trace the first and second pad slots through the fire placement loop before changing the frame.
 
 ## Open questions
 - CastleFireObj.pos starts at 0x9C. StadiumObject.pos starts at 0xA0. Check which other hazards use the earlier offset.
