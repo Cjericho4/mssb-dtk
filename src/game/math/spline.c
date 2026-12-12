@@ -1,10 +1,9 @@
 #define SQRT2_LINKAGE static
 #include "game/math/spline.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_spline
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
-
-extern BOOL fn_80023DFC(void* list, Vec* out);
-extern BOOL fn_80023D98(void* list, Vec* out);
+#include "Unknown/sub.h"
 
 // .text:0x0000310C size:0x4C8 mapped:0x806421A0
 void spline3D_resample(Vec* out, Vec* points, int count, int outCount) {
@@ -35,7 +34,7 @@ void spline3D_resample(Vec* out, Vec* points, int count, int outCount) {
 }
 
 // .text:0x00002D6C size:0x3A0 mapped:0x80641E00
-void fn_3_2D6C(Vec* out, void* list, int outCount) {
+void fn_3_2D6C(Vec* out, VecRing* list, int outCount) {
     int i;
     int n;
     f32 timings[2][17];
@@ -50,7 +49,7 @@ void fn_3_2D6C(Vec* out, void* list, int outCount) {
     if (list == NULL) {
         return;
     }
-    n = ((s32*)list)[2];
+    n = list->count;
 
     i = 0;
     fn_80023DFC(list, &p);
@@ -115,8 +114,8 @@ void spline2D_evaluatePoints(f32 frame, VecXZ* outPos, VecXZ* points, int count)
 }
 
 // .text:0x00001B24 size:0xABC mapped:0x80640BB8
-void spline2D_build(f32* valuesX, f32* valuesZ, f32* timings, f32* curveX, f32* curveZ, s32 count) {
-    int i;
+void spline2D_build(f32* valuesX, f32* valuesZ, f32* timings, f32* curveX, f32* curveZ, int count) {
+    s32 i;
 
     timings[0] = 0.f;
     for (i = 1; i < count; i++) {
@@ -140,8 +139,8 @@ void spline2D_evaluate(f32 distance, VecXZ* out, const f32* valuesX, const f32* 
 }
 
 // .text:0x0000155C size:0x454 mapped:0x806405F0
-void spline_computeSecondDerivatives(f32* timings, f32* values, f32* curve, s32 count) {
-    s32 i;
+void spline_computeSecondDerivatives(f32* timings, f32* values, f32* curve, int count) {
+    int i;
     float sp98[17];
     float spd4[17];
     curve[0] = 0.f;
