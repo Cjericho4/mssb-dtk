@@ -18,13 +18,12 @@ extern ChallengeState *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A8234;
 extern u8 *lbl_2_bss_1A824C;
 extern u8 lbl_2_data_3198[];
-extern s16 lbl_2_data_3CE8[];
+extern s16 lbl_2_data_3CE8[6][6];
 
 #define WORK_U8(off) (*(u8 *)(lbl_2_bss_1A824C + 0x190000 + (off)))
 #define WORK_S16(off) (*(s16 *)(lbl_2_bss_1A824C + 0x190000 + (off)))
 #define WORK_S8(off) (*(s8 *)(lbl_2_bss_1A824C + 0x190000 + (off)))
 #define WORK_U32(off) (*(u32 *)(lbl_2_bss_1A824C + 0x190000 + (off)))
-#define ATBAT_BUTTON_INPUT(idx) ((PadInputBuffer *)((u8 *)&g_PadInput + (idx) * 0x20))
 
 u32 fn_80062890(u32 id);
 
@@ -41,67 +40,59 @@ typedef struct TextSceneNode {
     /* 0x28 */ s8 phase;
 } TextSceneNode;
 
-typedef struct ChallengeMapRecord {
-    u8 kind;
-    u8 state;
-    u8 unknown2;
-    s8 variant;
-    u8 unknown4[6];
-} ChallengeMapRecord;
+enum {
+    MAP_NODE_ID = 2,
+    MAP_NODE_STATE = 3,
+    MAP_NODE_CAPTAIN = 5,
+    MAP_NODE_BYTE_6 = 6,
+    MAP_NODE_SIZE = 10,
+    MAP_NODE_COUNT = 51
+};
 
-static inline ChallengeMapRecord *challengeMapRecord(s32 index) {
-    return &((ChallengeMapRecord *)((u8 *)lbl_2_bss_1A8248 + 0x40F0))[index];
-}
+#define MAP_FIELD(i, field) (lbl_2_bss_1A8248->_40EE[(i) * MAP_NODE_SIZE + (field)])
+#define MENU_FLAG(row, col) (lbl_2_bss_1A8234[0x162604 + (row) * 0x46 + (col)])
 
-static inline void clearMapRecordKinds(u8 first, u8 second) {
-    s32 i;
-    for (i = 0; i < 51; i++) {
-        ChallengeMapRecord *record = challengeMapRecord(i);
-        if ((record->kind == first && record->state == 1) ||
-            (record->kind == second && record->state == 1)) {
-            record->state = 0;
-        }
+static inline void clearMapNodeIfActive(s32 index, u8 first, u8 second) {
+    if ((MAP_FIELD(index, MAP_NODE_ID) == first && MAP_FIELD(index, MAP_NODE_STATE) == 1) ||
+        (MAP_FIELD(index, MAP_NODE_ID) == second && MAP_FIELD(index, MAP_NODE_STATE) == 1)) {
+        MAP_FIELD(index, MAP_NODE_STATE) = 0;
     }
 }
 
 // .text:0x000405B4 size:0x1D8 mapped:0x8067F648
 void fn_2_405B4(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
-    ChallengeState *challenge;
-    s8 phase = node->phase;
 
-    switch (phase) {
-    case 0: {
-        challenge = lbl_2_bss_1A8248;
-        if (fn_2_45938(challenge->_16C2) == 0) {
+    switch (node->phase) {
+    case 0:
+        if (fn_2_45938(lbl_2_bss_1A8248->_16C2) == FALSE) {
             node->timer = 180;
-            challengeMapRecord(lbl_2_bss_1A8248->_16C2)->state = 2;
-            WORK_S8(0x7854) = challengeMapRecord(lbl_2_bss_1A8248->_16C2)->variant;
+            MAP_FIELD(lbl_2_bss_1A8248->_16C2, MAP_NODE_STATE) = 2;
+            WORK_S8(0x7854) = MAP_FIELD(lbl_2_bss_1A8248->_16C2, MAP_NODE_CAPTAIN);
             fn_2_90428(WORK_S8(0x7854) + 10);
             fn_2_90428(WORK_S8(0x7854) + 16);
-            fn_2_92654(WORK_S8(0x7854) + 10, 0xC);
-            lbl_2_bss_1A8234[0x1627C1] = 1;
+            fn_2_92654(WORK_S8(0x7854) + 10, 12);
+            MENU_FLAG(6, 25) = TRUE;
             node->phase = 1;
         } else {
             node->phase = 2;
         }
-    } break;
-    case 1: {
+        break;
+    case 1:
         if (node->timer == 150) {
-            fn_80062890(0x41);
+            fn_80062890(65);
         }
         if (node->timer-- == 0) {
             node->phase = 2;
         }
-    } break;
-    case 2: {
+        break;
+    case 2:
         node->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
-    } break;
+        break;
     }
-
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (WORK_U8(0x783F) == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -111,38 +102,33 @@ void fn_2_405B4(void) {
 // .text:0x0004041C size:0x198 mapped:0x8067F4B0
 void fn_2_4041C(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
-    ChallengeState *challenge;
-    s8 phase = node->phase;
 
-    switch (phase) {
-    case 0: {
-        challenge = lbl_2_bss_1A8248;
-        if (fn_2_45938(challenge->_16C2) == 0) {
+    switch (node->phase) {
+    case 0:
+        if (fn_2_45938(lbl_2_bss_1A8248->_16C2) == FALSE) {
             node->timer = 180;
-            ((u8 *)lbl_2_bss_1A8248)[lbl_2_bss_1A8248->_16C2 * 10 + 0x40F1] = 2;
-            WORK_S8(0x7854) = ((u8 *)lbl_2_bss_1A8248)[lbl_2_bss_1A8248->_16C2 * 10 + 0x40F3];
-            lbl_2_bss_1A8234[0x1627C1] = 1;
+            MAP_FIELD(lbl_2_bss_1A8248->_16C2, MAP_NODE_STATE) = 2;
+            WORK_S8(0x7854) = MAP_FIELD(lbl_2_bss_1A8248->_16C2, MAP_NODE_CAPTAIN);
+            MENU_FLAG(6, 25) = TRUE;
             fn_80062890(3);
             node->phase = 1;
         } else {
             node->phase = 2;
         }
-    } break;
-    case 1: {
+        break;
+    case 1:
         if (node->timer-- == 0) {
             node->phase = 2;
         }
-    } break;
-    case 2: {
-        challenge = lbl_2_bss_1A8248;
-        *((u8 *)challenge + challenge->_16C2 * 10 + 0x40F1) = 3;
+        break;
+    case 2:
+        MAP_FIELD(lbl_2_bss_1A8248->_16C2, MAP_NODE_STATE) = 3;
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
-    } break;
+        break;
     }
-
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (WORK_U8(0x783F) == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -152,86 +138,90 @@ void fn_2_4041C(void) {
 // .text:0x0003FDE0 size:0x63C mapped:0x8067EE74
 void fn_2_3FDE0(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
-    ChallengeState *challenge;
-    s8 phase = node->phase;
-    s16 *row;
-    s16 val;
+    E(s16, CHALLENGE_CAPTAIN) id;
     s32 i;
-    ChallengeMapRecord *record;
 
-    switch (phase) {
-    case 0: {
+    switch (node->phase) {
+    case 0:
         node->timer = 70;
-        challenge = lbl_2_bss_1A8248;
-        row = (s16 *)((u8 *)lbl_2_data_3CE8 + challenge->captain * 12);
-        val = row[challenge->stage + 1];
+        id = lbl_2_data_3CE8[lbl_2_bss_1A8248->captain][lbl_2_bss_1A8248->stage + 1];
         WORK_S8(0x7851) = -1;
-        challenge = lbl_2_bss_1A8248;
-        row = (s16 *)((u8 *)lbl_2_data_3CE8 + challenge->captain * 12);
-        if (row[challenge->stage] != 5) {
-            for (i = 0; i < 51; i++) {
-                record = challengeMapRecord(i);
-                if (record->kind == val && record->state == 1) {
-                    record->state = 0;
-                    WORK_S8(0x7851) = val;
+        if (lbl_2_data_3CE8[lbl_2_bss_1A8248->captain][lbl_2_bss_1A8248->stage] != CHALLENGE_CAPTAIN_BOWSER) {
+            for (i = 0; i < MAP_NODE_COUNT; i++) {
+                if (id == MAP_FIELD(i, MAP_NODE_ID) && MAP_FIELD(i, MAP_NODE_STATE) == 1) {
+                    MAP_FIELD(i, MAP_NODE_STATE) = 0;
+                    WORK_S8(0x7851) = id;
                 }
             }
         }
-        if (WORK_S8(0x7851) == -1) {
-            node->phase = 4;
-        } else {
+        if (WORK_S8(0x7851) != -1) {
             lbl_2_bss_1A8248->_440C[WORK_S8(0x7851)] = TRUE;
             switch (lbl_2_bss_1A8248->captain) {
             case CHALLENGE_CAPTAIN_MARIO:
-                if (WORK_U8(0x7851) == 3) clearMapRecordKinds(6, 8);
+                if (WORK_S8(0x7851) == CHALLENGE_CAPTAIN_DK) {
+                    for (i = 0; i < MAP_NODE_COUNT; i++) {
+                        clearMapNodeIfActive(i, 6, 8);
+                    }
+                }
                 break;
             case CHALLENGE_CAPTAIN_PEACH:
-                if (WORK_U8(0x7851) == 3) clearMapRecordKinds(6, 8);
+                if (WORK_S8(0x7851) == CHALLENGE_CAPTAIN_DK) {
+                    for (i = 0; i < MAP_NODE_COUNT; i++) {
+                        clearMapNodeIfActive(i, 6, 8);
+                    }
+                }
                 break;
             case CHALLENGE_CAPTAIN_WARIO:
-                if (WORK_U8(0x7851) == 1) clearMapRecordKinds(6, 7);
+                if (WORK_S8(0x7851) == CHALLENGE_CAPTAIN_PEACH) {
+                    for (i = 0; i < MAP_NODE_COUNT; i++) {
+                        clearMapNodeIfActive(i, 6, 7);
+                    }
+                }
+                break;
+            case 3:
                 break;
             }
-            lbl_2_bss_1A8234[0x1626E5] = 1;
+            MENU_FLAG(3, 15) = TRUE;
             fn_80062890(4);
             node->phase = 1;
+        } else {
+            node->phase = 4;
         }
-    } break;
-    case 1: {
+        break;
+    case 1:
         if (node->timer-- == 0) {
-            fn_2_92654((s8)WORK_S8(0x7851) + 1, 7);
-            if (WORK_S8(0x7851) == 2) {
+            fn_2_92654(WORK_S8(0x7851) + 1, 7);
+            if (WORK_S8(0x7851) == CHALLENGE_CAPTAIN_WARIO) {
                 fn_2_92654(7, 7);
             }
             node->timer = 60;
             node->phase = 2;
         }
-    } break;
-    case 2: {
+        break;
+    case 2:
         if (node->timer-- == 0) {
-            if (WORK_S8(0x7851) == 5) {
-                lbl_2_bss_1A8234[0x1626E7] = 1;
+            if (WORK_S8(0x7851) == CHALLENGE_CAPTAIN_BOWSER) {
+                MENU_FLAG(3, 17) = TRUE;
                 node->timer = 16;
                 node->phase = 3;
             } else {
                 node->phase = 4;
             }
         }
-    } break;
-    case 3: {
+        break;
+    case 3:
         if (node->timer-- == 0) {
             lbl_2_bss_1A8248->_4416[0x441A - 0x4416] = 1;
             node->phase = 4;
         }
-    } break;
-    case 4: {
+        break;
+    case 4:
         node->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
-    } break;
+        break;
     }
-
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (WORK_U8(0x783F) == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -241,79 +231,71 @@ void fn_2_3FDE0(void) {
 // .text:0x0003FA14 size:0x3CC mapped:0x8067EAA8
 void fn_2_3FA14(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
-    s8 phase = node->phase;
-    s16 v;
 
-    switch (phase) {
-    case 0: {
+    switch (node->phase) {
+    case 0:
         WORK_S16(0x7740) = 0;
-        WORK_S16(0x7734) = *(s16 *)((u8 *)lbl_2_bss_1A8248 + 0x43BC);
-        v = *(s16 *)((u8 *)lbl_2_bss_1A8248 + 0x43BE);
-        WORK_S16(0x773C) = v;
-        WORK_S16(0x7736) = v;
+        WORK_S16(0x7734) = lbl_2_bss_1A8248->_43BC;
+        WORK_S16(0x7736) = WORK_S16(0x773C) = *(s16 *)lbl_2_bss_1A8248->_43BE;
         WORK_S16(0x773A) = 0;
         WORK_S16(0x7738) = WORK_S16(0x7734) / 2;
         node->phase = 1;
-    } break;
-    case 1: {
-        WORK_S16(0x773A) = WORK_S16(0x773A) << 1;
+        break;
+    case 1:
+        WORK_S16(0x773A) *= 2;
         if (WORK_S16(0x773A) == 0) {
-            WORK_S16(0x773A) = WORK_S16(0x773A) + 1;
+            WORK_S16(0x773A)++;
         }
-        WORK_S16(0x7736) = WORK_S16(0x7736) + WORK_S16(0x773A);
-        WORK_S16(0x773A) = WORK_S16(0x773A) + 1;
-        lbl_2_bss_1A8234[0x1627D5] = 1;
-        WORK_U32(0x76A8) = fn_80062890(0x37);
-
-        v = WORK_S16(0x7736);
-        if (v >= WORK_S16(0x7738) || v >= WORK_S16(0x7734)) {
-            if (v >= WORK_S16(0x7734)) {
-                WORK_S16(0x7736) = WORK_S16(0x7736) - WORK_S16(0x773A);
+        WORK_S16(0x7736) += WORK_S16(0x773A);
+        WORK_S16(0x773A)++;
+        MENU_FLAG(6, 45) = TRUE;
+        WORK_U32(0x76A8) = fn_80062890(55);
+        if (WORK_S16(0x7736) >= WORK_S16(0x7738) || WORK_S16(0x7736) >= WORK_S16(0x7734)) {
+            if (WORK_S16(0x7736) >= WORK_S16(0x7734)) {
+                WORK_S16(0x7736) -= WORK_S16(0x773A);
                 if (WORK_S16(0x7736) < 1) {
                     WORK_S16(0x7736) = 1;
                 }
             }
             node->phase = 2;
         }
-        if (ATBAT_BUTTON_INPUT((s8)WORK_U8(MENU_WORK_ACTIVE_PORT))->_02 & INPUT_BUTTON_A) {
+        if (g_PadInput[WORK_S8(MENU_WORK_ACTIVE_PORT)].trg & INPUT_BUTTON_A) {
             WORK_S16(0x7736) = WORK_S16(0x7734);
             node->phase = 4;
         }
-    } break;
-    case 2: {
-        v = WORK_S16(0x7736);
-        if (v >= WORK_S16(0x7734)) {
+        break;
+    case 2:
+        if (WORK_S16(0x7736) >= WORK_S16(0x7734)) {
             WORK_S16(0x7736) = WORK_S16(0x7734);
             node->phase = 4;
         } else {
-            WORK_S16(0x7736) = WORK_S16(0x7736) + (WORK_S16(0x7734) - WORK_S16(0x7736)) / 20;
-            WORK_S16(0x7736) = WORK_S16(0x7736) + 1;
-            lbl_2_bss_1A8234[0x1627D5] = 1;
-            WORK_U32(0x76A8) = fn_80062890(0x37);
-            if (ATBAT_BUTTON_INPUT((s8)WORK_U8(MENU_WORK_ACTIVE_PORT))->_02 & INPUT_BUTTON_A) {
+            WORK_S16(0x7736) += (WORK_S16(0x7734) - WORK_S16(0x7736)) / 20;
+            WORK_S16(0x7736)++;
+            MENU_FLAG(6, 45) = TRUE;
+            WORK_U32(0x76A8) = fn_80062890(55);
+            if (g_PadInput[WORK_S8(MENU_WORK_ACTIVE_PORT)].trg & INPUT_BUTTON_A) {
                 WORK_S16(0x7736) = WORK_S16(0x7734);
                 node->phase = 4;
             }
         }
-    } break;
+        break;
     case 3:
         break;
-    case 4: {
+    case 4:
         node->timer = 10;
         node->phase = 5;
-    } break;
-    case 5: {
+        break;
+    case 5:
         if (node->timer-- == 0) {
             WORK_S16(0x7740) = 1;
             WORK_S16(0x773E) = 0;
-            node->currentDrawingItem->state = 1;
+            currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
             node->phase = 0;
         }
-    } break;
+        break;
     }
-
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (WORK_U8(0x783F) == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -323,80 +305,67 @@ void fn_2_3FA14(void) {
 // .text:0x0003F66C size:0x3A8 mapped:0x8067E700
 void fn_2_3F66C(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
-    s8 phase = node->phase;
-    s16 v;
 
-    switch (phase) {
-    case 0: {
+    switch (node->phase) {
+    case 0:
         WORK_S16(0x7740) = 0;
-        WORK_S16(0x7734) = *(s16 *)((u8 *)lbl_2_bss_1A8248 + 0x43BC);
-        v = *(s16 *)((u8 *)lbl_2_bss_1A8248 + 0x43BE);
-        WORK_S16(0x773C) = v;
-        WORK_S16(0x7736) = v;
+        WORK_S16(0x7734) = lbl_2_bss_1A8248->_43BC;
+        WORK_S16(0x7736) = WORK_S16(0x773C) = *(s16 *)lbl_2_bss_1A8248->_43BE;
         WORK_S16(0x773A) = 0;
         WORK_S16(0x7738) = WORK_S16(0x7734) + (WORK_S16(0x7736) - WORK_S16(0x7734)) / 2;
         node->phase = 1;
-    } break;
-    case 1: {
-        WORK_S16(0x773A) = WORK_S16(0x773A) << 1;
+        break;
+    case 1:
+        WORK_S16(0x773A) *= 2;
         if (WORK_S16(0x773A) == 0) {
-            WORK_S16(0x773A) = WORK_S16(0x773A) + 1;
+            WORK_S16(0x773A)++;
         }
-        WORK_S16(0x7736) = WORK_S16(0x7736) - WORK_S16(0x773A);
-        WORK_S16(0x773A) = WORK_S16(0x773A) + 1;
-        lbl_2_bss_1A8234[0x16281B] = 1;
-        WORK_U32(0x76A8) = fn_80062890(0x37);
-
-        v = WORK_S16(0x7736);
-        if (v > WORK_S16(0x7734)) {
-            if (v <= WORK_S16(0x7738)) {
-                WORK_S16(0x7736) = WORK_S16(0x7738);
-                node->phase = 2;
-            }
-        } else {
+        WORK_S16(0x7736) -= WORK_S16(0x773A);
+        WORK_S16(0x773A)++;
+        MENU_FLAG(7, 45) = TRUE;
+        WORK_U32(0x76A8) = fn_80062890(55);
+        if (WORK_S16(0x7736) <= WORK_S16(0x7734)) {
+            WORK_S16(0x7736) = WORK_S16(0x7734);
+            node->phase = 4;
+        } else if (WORK_S16(0x7736) <= WORK_S16(0x7738)) {
+            WORK_S16(0x7736) = WORK_S16(0x7738);
+            node->phase = 2;
+        }
+        if (g_PadInput[WORK_S8(MENU_WORK_ACTIVE_PORT)].trg & INPUT_BUTTON_A) {
             WORK_S16(0x7736) = WORK_S16(0x7734);
             node->phase = 4;
         }
-        if (ATBAT_BUTTON_INPUT((s8)WORK_U8(MENU_WORK_ACTIVE_PORT))->_02 & INPUT_BUTTON_A) {
+        break;
+    case 2:
+        WORK_S16(0x7736) += (WORK_S16(0x7734) - WORK_S16(0x7736)) / 20;
+        WORK_S16(0x7736)--;
+        WORK_U32(0x76A8) = fn_80062890(55);
+        MENU_FLAG(7, 45) = TRUE;
+        if (WORK_S16(0x7736) <= WORK_S16(0x7734)) {
+            WORK_S16(0x7736) = WORK_S16(0x7734);
+            node->phase = 4;
+        } else if (g_PadInput[WORK_S8(MENU_WORK_ACTIVE_PORT)].trg & INPUT_BUTTON_A) {
             WORK_S16(0x7736) = WORK_S16(0x7734);
             node->phase = 4;
         }
-    } break;
-    case 2: {
-        WORK_S16(0x7736) = WORK_S16(0x7736) + (WORK_S16(0x7734) - WORK_S16(0x7736)) / 20;
-        WORK_S16(0x7736) = WORK_S16(0x7736) - 1;
-        WORK_U32(0x76A8) = fn_80062890(0x37);
-        lbl_2_bss_1A8234[0x16281B] = 1;
-
-        v = WORK_S16(0x7736);
-        if (v > WORK_S16(0x7734)) {
-            if (ATBAT_BUTTON_INPUT((s8)WORK_U8(MENU_WORK_ACTIVE_PORT))->_02 & INPUT_BUTTON_A) {
-                WORK_S16(0x7736) = WORK_S16(0x7734);
-                node->phase = 4;
-            }
-        } else {
-            WORK_S16(0x7736) = WORK_S16(0x7734);
-            node->phase = 4;
-        }
-    } break;
+        break;
     case 3:
         break;
-    case 4: {
+    case 4:
         node->timer = 10;
         node->phase = 5;
-    } break;
-    case 5: {
+        break;
+    case 5:
         if (node->timer-- == 0) {
             WORK_S16(0x7740) = 1;
             WORK_S16(0x773E) = 0;
-            node->currentDrawingItem->state = 1;
+            currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
             node->phase = 0;
         }
-    } break;
+        break;
     }
-
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (WORK_U8(0x783F) == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -494,9 +463,9 @@ void fn_2_3F29C(void) {
             fn_2_92654(8, 0);
             fn_2_90428(9);
             fn_2_92654(9, 0xb);
-            fn_2_46C2C(0, (Vec *)(lbl_2_data_3198 + 0xb4));
+            fn_2_46C2C(0, (Vec *)(lbl_2_data_3198 + 0xB4));
             lbl_2_bss_1A8248->_4416[0x441A - 0x4416] = 0;
-            lbl_2_bss_1A8248->_40EE[0x428E - 0x40EE] = 0;
+            MAP_FIELD(41, MAP_NODE_BYTE_6) = 0;
             fn_80062890(5);
             node->timer = 80;
             node->phase = 2;
@@ -504,7 +473,7 @@ void fn_2_3F29C(void) {
     } break;
     case 2: {
         if (node->timer == 70) {
-            fn_2_46C2C(0, (Vec *)(lbl_2_data_3198 + 0xb4));
+            fn_2_46C2C(0, (Vec *)(lbl_2_data_3198 + 0xB4));
         }
         if (node->timer-- == 0) {
             node->phase = 3;
@@ -563,40 +532,38 @@ void fn_2_3F188(void) {
 // .text:0x0003F004 size:0x184 mapped:0x8067E098
 void fn_2_3F004(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
-    ChallengeState *challenge;
-    s8 phase = node->phase;
 
-    switch (phase) {
-    case 0: {
+    switch (node->phase) {
+    case 0:
         node->timer = 1;
         node->phase = 1;
-    } break;
-    case 1: {
+        break;
+    case 1:
         if (node->timer-- == 0) {
             node->timer = 80;
             fn_2_72054(0, 10);
             node->phase = 2;
         }
-    } break;
-    case 2: {
-        challenge = lbl_2_bss_1A8248;
-        if ((challenge->captain == CHALLENGE_CAPTAIN_DK && challenge->opponentCaptain == CHALLENGE_CAPTAIN_PEACH && challenge->_16C2 == 0xB)
-            || (challenge->captain == CHALLENGE_CAPTAIN_DK && challenge->opponentCaptain == CHALLENGE_CAPTAIN_BOWSER && challenge->_16C2 == 0x2A)) {
+        break;
+    case 2:
+        if ((lbl_2_bss_1A8248->captain == CHALLENGE_CAPTAIN_DK && lbl_2_bss_1A8248->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
+             lbl_2_bss_1A8248->_16C2 == 11) ||
+            (lbl_2_bss_1A8248->captain == CHALLENGE_CAPTAIN_DK && lbl_2_bss_1A8248->opponentCaptain == CHALLENGE_CAPTAIN_BOWSER &&
+             lbl_2_bss_1A8248->_16C2 == 42)) {
             if (node->timer-- == 0) {
                 node->phase = 3;
             }
-        } else if (fn_2_8CC88(0)) {
+        } else if (fn_2_8CC88(0) != 0) {
             node->phase = 3;
         }
-    } break;
-    case 3: {
+        break;
+    case 3:
         node->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
-    } break;
+        break;
     }
-
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (WORK_U8(0x783F) == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -775,7 +742,7 @@ void fn_2_3EA44(void) {
     case 3: {
         challenge = lbl_2_bss_1A8248;
         if (challenge->captain == CHALLENGE_CAPTAIN_BOWSER) {
-            challengeMapRecord(challenge->_16C2)->state = 3;
+            MAP_FIELD(challenge->_16C2, MAP_NODE_STATE) = 3;
         }
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
@@ -870,31 +837,28 @@ void fn_2_3E7EC(void) {
 
 void fn_2_3E38C(void) {
     TextSceneNode *node = (TextSceneNode *)currentDrawingItem;
-    ChallengeState *challenge;
-    s8 phase = node->phase;
 
-    switch (phase) {
+    switch (node->phase) {
     case 0:
         fn_2_1C490();
         node->timer = 30;
-        challenge = lbl_2_bss_1A8248;
-        if (challenge->stage >= 4 && challenge->_4446[0] == 0 && challenge->captain != CHALLENGE_CAPTAIN_BOWSER) {
-            challenge->_4446[0] = 1;
+        if (lbl_2_bss_1A8248->stage >= 4 && lbl_2_bss_1A8248->_4446[0] == 0 && lbl_2_bss_1A8248->captain != CHALLENGE_CAPTAIN_BOWSER) {
+            lbl_2_bss_1A8248->_4446[0] = 1;
             node->phase = 1;
         } else {
             node->phase = 14;
         }
         break;
     case 1:
-        if (!fn_8006862C(0x78, 0)) {
+        if ((u8)fn_8006862C(120, 0) == FALSE) {
             lbl_2_bss_1A8248->_44F2 = 4;
-            fn_2_94854(0xb);
-            menuCamera_setFollowSlot(0xc);
-            menuCamera_setEyeFollowsSlot(1);
+            fn_2_94854(11);
+            menuCamera_setFollowSlot(12);
+            menuCamera_setEyeFollowsSlot(TRUE);
             menuCamera_setSpringPreset(1);
             node->timer = 60;
             node->phase = 2;
-            fn_2_8F758(0x18, 2);
+            fn_2_8F758(24, 2);
         }
         break;
     case 2:
@@ -903,7 +867,7 @@ void fn_2_3E38C(void) {
         }
         break;
     case 3:
-        lbl_2_bss_1A8234[0x162679] = 1;
+        MENU_FLAG(1, 47) = TRUE;
         node->timer = 200;
         node->phase = 4;
         break;
@@ -922,28 +886,27 @@ void fn_2_3E38C(void) {
         }
         break;
     case 7:
-        challenge = lbl_2_bss_1A8248;
-        challenge->_4423[0x4439 - 0x4423] = 0;
+        lbl_2_bss_1A8248->_4423[0x4439 - 0x4423] = 0;
         fn_2_92654(8, 0);
         fn_2_90428(9);
-        fn_2_92654(9, 0xb);
-        fn_2_46C2C(0, (Vec *)(lbl_2_data_3198 + 0xb4));
+        fn_2_92654(9, 11);
+        fn_2_46C2C(0, (Vec *)(lbl_2_data_3198 + 0xB4));
         lbl_2_bss_1A8248->_4416[0x441A - 0x4416] = 0;
-        lbl_2_bss_1A8248->_40EE[0x428E - 0x40EE] = 0;
+        MAP_FIELD(41, MAP_NODE_BYTE_6) = 0;
         fn_80062890(5);
         node->timer = 80;
         node->phase = 8;
         break;
     case 8:
         if (node->timer == 70) {
-            fn_2_46C2C(0, (Vec *)(lbl_2_data_3198 + 0xb4));
+            fn_2_46C2C(0, (Vec *)(lbl_2_data_3198 + 0xB4));
         }
         if (node->timer-- == 0) {
             node->phase = 9;
         }
         break;
     case 9:
-        fn_2_92654(0x18, 0xf);
+        fn_2_92654(24, 15);
         node->timer = 200;
         node->phase = 10;
         break;
@@ -953,14 +916,14 @@ void fn_2_3E38C(void) {
         }
         break;
     case 11:
-        if (!fn_80068514(0x78, 0x7f)) {
+        if ((u8)fn_80068514(120, 127) == FALSE) {
             node->phase = 12;
         }
         break;
     case 12:
-        fn_2_94854(0xb);
+        fn_2_94854(11);
         menuCamera_setFollowSlot(0);
-        menuCamera_setEyeFollowsSlot(1);
+        menuCamera_setEyeFollowsSlot(TRUE);
         menuCamera_setSpringPreset(1);
         node->timer = 60;
         node->phase = 13;
@@ -977,24 +940,20 @@ void fn_2_3E38C(void) {
         removeCurrentDrawingItem();
         node->phase = 0;
         break;
-    default:
-        break;
     }
-
     node->frame++;
-    if (node->frame == 0xA6) {
-        *(u32 *)(lbl_2_bss_1A824C + 0x1976A8) = fn_80062890(0x3A);
-    } else if (node->frame == 0xF6) {
-        *(u32 *)(lbl_2_bss_1A824C + 0x1976A8) = fn_80062890(0x3B);
-    } else if (node->frame == 0x146) {
-        *(u32 *)(lbl_2_bss_1A824C + 0x1976A8) = fn_80062890(0x3E);
-    } else if (node->frame == 0x150 || node->frame == 0x204) {
-        /* nothing */
-    } else if (node->frame == 0x13C) {
-        *(u32 *)(lbl_2_bss_1A824C + 0x1976A8) = fn_80062890(0x3C);
+    if (node->frame == 166) {
+        WORK_U32(0x76A8) = fn_80062890(58);
+    } else if (node->frame == 246) {
+        WORK_U32(0x76A8) = fn_80062890(59);
+    } else if (node->frame == 326) {
+        WORK_U32(0x76A8) = fn_80062890(62);
+    } else if (node->frame == 336) {
+    } else if (node->frame == 516) {
+    } else if (node->frame == 316) {
+        WORK_U32(0x76A8) = fn_80062890(60);
     }
-
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (WORK_U8(0x783F) == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
