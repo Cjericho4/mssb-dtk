@@ -856,7 +856,7 @@ void fn_2_EAE0(void) {
 }
 
 // .text:0x0000DFAC size:0xB34 mapped:0x8064D040
-void characterSelectAPress(s32 port) {
+void characterSelectAPress(int port) {
     s32 cap;
     s32 i;
     s32 g;

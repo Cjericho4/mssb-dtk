@@ -59,7 +59,7 @@ void fn_2_CA60(u8 slot, u8 team);
 void fn_2_CCBC(void);
 void fn_2_CCE0(u8 port);
 void characterSelectBPress(s32 team);
-void characterSelectAPress(s32 team);
+void characterSelectAPress(int port);
 void fn_2_EAE0(void);
 void fn_2_EC34(void);
 void fn_2_EC54(s32 port);
