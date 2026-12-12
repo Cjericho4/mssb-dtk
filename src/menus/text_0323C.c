@@ -64,7 +64,7 @@ extern u8 lbl_2_data_3CE0[0x8];
 extern SceneChangeState lbl_8037169C;
 extern u8 inMemRoster[0xB40];
 extern u8 lineUpInfoStruct[0x48];
-extern u8 lbl_8010902C[0x18];
+extern E(u8, CHAR_ID) lbl_80109038[10];
 extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
 extern menuControlStruct *menuControlVariables;
 extern s8 lbl_2_bss_3E0[4];
@@ -3083,9 +3083,9 @@ void cssUnloadScreen(void) {
                         cur[0x53] = 1;
                         ((u8 *)&Static_Stats_Tables)[0x4757] = 1;
                     } else {
-                        u8 *table = &lbl_8010902C[0xC];
-                        u8 picked;
-                        bool found;
+                        E(u8, CHAR_ID) *table = lbl_80109038;
+                        E(u8, CHAR_ID) picked;
+                        E(u8, BOOL) found;
 
                         do {
                             s32 k;
@@ -3285,14 +3285,14 @@ void fn_2_6784(void) {
             cursorPositions.roster.rosterSpotFilledInd[1][0] = TRUE;
             Static_Stats_Tables.charOnCharacterGridSelected[cursorPositions.roster.rosterCharID[1][0]] = TRUE;
         } else {
-            u8 picked;
+            E(u8, CHAR_ID) picked;
             E(u8, BOOL) found;
 
             do {
                 s32 k;
 
                 found = FALSE;
-                picked = (&lbl_8010902C[0xC])[(s16)randRange_FUN_80042bf0(0, 9)];
+                picked = lbl_80109038[(s16)randRange_FUN_80042bf0(0, 9)];
                 for (k = 0; k < i; k++) {
                     if (cursorPositions.roster.rosterCharID[1][k] == picked) {
                         found = TRUE;

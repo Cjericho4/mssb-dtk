@@ -1,9 +1,9 @@
-# menus/menus/text_0323C  (.text 93.53%, 30/67 functions matched)
+# menus/menus/text_0323C  (.text 93.56%, 31/67 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| cssUnloadScreen | pending | 78.02 | none logged |
+| cssUnloadScreen | pending | 78.67 | none logged |
 | fn_2_B920 | pending | 80.19 | F468 +0x14 store-back |
 | randCharBasedOnClass | pending | 83.20 | write pointer, register lifetime |
 | randCharAlgo2 | pending | 83.25 | tail and sort structure |
@@ -29,7 +29,6 @@ readability pass pending: not recorded per function; check each 100% function be
 | fn_2_A6E0 | pending | 95.78 | register naming |
 | fn_2_B66C | pending | 96.53 | caller index and pointer lifetime |
 | fn_2_CA60 | pending | 96.95 | clrlwi slot reuse |
-| fn_2_6784 | pending | 97.19 | hoisted lbl_8010902C+0xC (symbol split) |
 | fn_2_4970 | pending | 97.22 | cursor reload |
 | fn_2_A62C | pending | 97.44 | val and inner register naming |
 | fn_2_33BC | pending | 97.48 | pointer progression unresolved |
@@ -160,11 +159,6 @@ worked: initRosterSlot(slot, team) inline; (slot & 0xFF) * 4.
 dead ends: masking the stored value; C698 tail (not retested).
 next: reuse of the clrlwi'd slot for slot*4 and the stored value.
 
-## fn_2_6784
-worked: retry scan restarts at rosterCharID[1][0]; struct fields.
-dead ends: lbl_8010902C+0xC address forms (all fail).
-next: needs a symbol split.
-
 ## fn_2_A62C
 worked: rosterCharID[0][i] and [1][j]; unsigned val != 0xFF.
 dead ends: inner static inline (much lower).
@@ -214,7 +208,7 @@ dead ends: u8 local for the taken flag (lower).
 next: lis order.
 
 ## Open questions
-- Symbol splits (config, not done): starMissionCompletionTracker, lbl_8010902C, and an unnamed object at Static_Stats_Tables+0x51F8.
+- Symbol splits (config, not done): starMissionCompletionTracker and an unnamed object at Static_Stats_Tables+0x51F8.
 - Typed externs for cssWork and capSelectState: mixed results. Not applied.
 - addRemoveCharVariantRelated as u8(u8, u8, u8): mixed results. Not applied.
 - Stale include/Unknown prototypes are shadowed by local prototypes here.
