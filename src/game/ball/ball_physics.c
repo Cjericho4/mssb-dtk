@@ -12,6 +12,7 @@
 #include "Dolphin/rand.h"
 #include "static/UnknownHomes_static.h"
 #include "game/stadium/sta_c6.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_ballPhysics
 #include "header_rep_data.h"
 #include "game/ball/foul_detection.h"
 #include "game/sound/m_sound.h"
@@ -851,21 +852,21 @@ void fn_3_D9EC(void) {
 
 // .text:0x0000CE28 size:0xBC4 mapped:0x8064BEBC
 void estimateAndSetFutureCoords(int mode) {
-    u8 notMoving;
-    u8 secondPass;
     f32 x, y, z;
-    f32 prevX, prevY, prevZ;
     f32 xVel, yVel, zVel;
     f32 xAccel, yAccel, zAccel;
+    Vec previous;
     f32 airRes;
-    f32 t, remaining;
+    f32 t;
+    f32 remaining;
+    s32 kind;
+    E(u8, GAME_TYPE) gameMode;
     int counter = 1;
     int framesOnGround = 0;
-    int hitApex = 0;
-    int hitGround = 0;
-
-    notMoving = 0;
-    secondPass = 0;
+    BOOL hitApex = FALSE;
+    BOOL hitGround = FALSE;
+    u8 notMoving = FALSE;
+    u8 secondPass = FALSE;
 
     for (;;) {
         if (mode == 1) {
@@ -875,7 +876,7 @@ void estimateAndSetFutureCoords(int mode) {
             x = g_Pitcher._30.x;
             y = g_Pitcher._30.y;
             z = g_Pitcher._30.z;
-        } else if (g_Ball.warioWaluGarlicIsActive != 0) {
+        } else if (g_Ball.warioWaluGarlicIsActive) {
             if (secondPass) {
                 x = g_Ball.warioStarHitCoords[2].x;
                 y = g_Ball.warioStarHitCoords[2].y;
@@ -891,7 +892,7 @@ void estimateAndSetFutureCoords(int mode) {
             z = g_Ball.AtBat_Contact_BallPos.z;
         }
 
-        if (g_Ball.warioWaluGarlicIsActive != 0) {
+        if (g_Ball.warioWaluGarlicIsActive) {
             if (secondPass) {
                 xVel = g_Ball.warioStarHitCoords[14].x;
                 yVel = g_Ball.warioStarHitCoords[14].y;
@@ -906,62 +907,57 @@ void estimateAndSetFutureCoords(int mode) {
             yVel = g_Ball.physicsSubstruct.velocity.y;
             zVel = g_Ball.physicsSubstruct.velocity.z;
         }
-
         xAccel = g_Ball.physicsSubstruct.acceleration.x;
         yAccel = g_Ball.physicsSubstruct.acceleration.y;
         zAccel = g_Ball.physicsSubstruct.acceleration.z;
-        airRes = 1.0f - (f32)g_Ball.airResistance / 10000.0f;
-
+        airRes = 1.0f - g_Ball.airResistance / 10000.0f;
         if (!secondPass) {
             g_Ball.physicsSubstruct.futureCoordsAndDist[0].pos.x = x;
             g_Ball.physicsSubstruct.futureCoordsAndDist[0].pos.y = y;
             g_Ball.physicsSubstruct.futureCoordsAndDist[0].pos.z = z;
             g_Ball.physicsSubstruct.futureCoordsAndDist[counter].dist =
                 VEC_LENGTH_XZ(&g_Ball.physicsSubstruct.futureCoordsAndDist[0].pos);
-            if (lbl_3_rodata_590 == g_Ball.physicsSubstruct.velocity.x &&
-                lbl_3_rodata_590 == g_Ball.physicsSubstruct.velocity.y &&
-                lbl_3_rodata_590 == g_Ball.physicsSubstruct.velocity.z) {
-                notMoving = 1;
+            if (g_Ball.physicsSubstruct.velocity.x == 0.0f && g_Ball.physicsSubstruct.velocity.y == 0.0f &&
+                g_Ball.physicsSubstruct.velocity.z == 0.0f) {
+                notMoving = TRUE;
             }
             if (g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_IN_AIR) {
-                hitGround = 1;
+                hitGround = TRUE;
             }
         }
-
         do {
-            prevX = x;
-            prevY = y;
-            prevZ = z;
+            previous.x = x;
+            previous.y = y;
+            previous.z = z;
             yVel -= g_Ball.physicsSubstruct.gravity;
-            if (!hitApex && !hitGround && yVel < lbl_3_rodata_590) {
+            if (!hitApex && !hitGround && yVel < 0.0f) {
                 if (g_Ball.maxYOfHit < y) {
                     g_Ball.maxYOfHit = y;
                 }
-                hitApex = 1;
+                hitApex = TRUE;
             }
-            yVel = yVel * airRes;
-            xVel = xVel * airRes;
-            zVel = zVel * airRes;
-            yVel = yVel + yAccel;
-            xVel = xVel + xAccel;
-            zVel = zVel + zAccel;
-            y = y + yVel;
-            x = x + xVel;
-            z = z + zVel;
+            yVel *= airRes;
+            xVel *= airRes;
+            zVel *= airRes;
+            yVel += yAccel;
+            xVel += xAccel;
+            zVel += zAccel;
+            y += yVel;
+            x += xVel;
+            z += zVel;
 
             if (y < g_Ball.groundYForBounces) {
-                t = (prevY - g_Ball.groundYForBounces) / (prevY - y);
+                t = previous.y - y;
+                t = (previous.y - g_Ball.groundYForBounces) / t;
+                x = t * (x - previous.x) + previous.x;
+                z = t * (z - previous.z) + previous.z;
                 remaining = 1.0f - t;
-                x = t * (x - prevX) + prevX;
-                z = t * (z - prevZ) + prevZ;
                 yVel = -yVel;
-
                 if (secondPass) {
                     g_Ball.peachDaisyStarHitFielderLoc.x = x;
                     g_Ball.peachDaisyStarHitFielderLoc.z = z;
                     return;
                 }
-
                 if (!hitGround) {
                     g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x = x;
                     g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z = z;
@@ -976,147 +972,132 @@ void estimateAndSetFutureCoords(int mode) {
                     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
                         g_Ball.hangtimeOfHit = counter + g_Ball.framesSinceHit;
                     }
+                    hitGround = TRUE;
                     g_Ball.framesUntilBallHitsGround = counter;
-                    hitGround = 1;
-
                     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
-                        s32 kind = g_Ball.collisionCode & 0x7F;
-
-                        xVel = xVel * ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
-                        zVel = zVel * ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
-                        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
-                            yVel = yVel * lbl_3_data_4414.y1stBounceSpeedKept;
+                        xVel *= ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
+                        zVel *= ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
+                        kind = g_Ball.collisionCode & 0x7F;
+                        gameMode = g_d_GameSettings.GameModeSelected;
+                        if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
+                            yVel *= lbl_3_data_4414.y1stBounceSpeedKept;
                         } else {
-                            yVel = yVel * ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
+                            yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
                         }
                         if (!notMoving && yVel < lbl_3_data_4604 && 0 >= (int)lbl_3_data_4608) {
-                            notMoving = 1;
+                            notMoving = TRUE;
                         }
                         if (notMoving) {
-                            yVel = lbl_3_rodata_590;
+                            yVel = 0.0f;
                         }
                     } else {
-                        s32 kind = g_Ball.collisionCode & 0x7F;
-
-                        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
+                        kind = g_Ball.collisionCode & 0x7F;
+                        gameMode = g_d_GameSettings.GameModeSelected;
+                        if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                             if (framesOnGround == 0) {
-                                yVel = yVel * lbl_3_data_4414.y1stBounceSpeedKept;
+                                yVel *= lbl_3_data_4414.y1stBounceSpeedKept;
                             } else {
-                                yVel = yVel * lbl_3_data_4414.yOtherBouncesSpeedKept;
+                                yVel *= lbl_3_data_4414.yOtherBouncesSpeedKept;
                             }
                         } else if (framesOnGround == 0) {
-                            yVel = yVel * ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
+                            yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
                         } else {
-                            yVel = yVel * ballBounceConstants[g_d_GameSettings.StadiumID].yOtherBouncesSpeedKept;
+                            yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].yOtherBouncesSpeedKept;
                         }
                         if (!notMoving && yVel < lbl_3_data_4604 && framesOnGround >= lbl_3_data_4608) {
-                            notMoving = 1;
+                            notMoving = TRUE;
                         }
                         if (notMoving) {
-                            yVel = lbl_3_rodata_590;
+                            yVel = 0.0f;
                         }
-                        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
+                        if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                             if (notMoving) {
-                                xVel = xVel * lbl_3_data_4414.rollingSpeedKept;
-                                zVel = zVel * lbl_3_data_4414.rollingSpeedKept;
+                                xVel *= lbl_3_data_4414.rollingSpeedKept;
+                                zVel *= lbl_3_data_4414.rollingSpeedKept;
                             } else {
-                                xVel = xVel * lbl_3_data_4414.xOtherBouncesSpeedKept;
-                                zVel = zVel * lbl_3_data_4414.xOtherBouncesSpeedKept;
+                                xVel *= lbl_3_data_4414.xOtherBouncesSpeedKept;
+                                zVel *= lbl_3_data_4414.xOtherBouncesSpeedKept;
                             }
                         } else if (notMoving) {
-                            xVel = xVel * ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
-                            zVel = zVel * ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
+                            xVel *= ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
+                            zVel *= ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
                         } else {
-                            xVel = xVel * ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
-                            zVel = zVel * ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                            xVel *= ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                            zVel *= ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
                         }
                     }
                 } else {
-                    s32 kind = g_Ball.collisionCode & 0x7F;
-
-                    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
+                    kind = g_Ball.collisionCode & 0x7F;
+                    gameMode = g_d_GameSettings.GameModeSelected;
+                    if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                         if (framesOnGround == 0) {
-                            yVel = yVel * lbl_3_data_4414.y1stBounceSpeedKept;
+                            yVel *= lbl_3_data_4414.y1stBounceSpeedKept;
                         } else {
-                            yVel = yVel * lbl_3_data_4414.yOtherBouncesSpeedKept;
+                            yVel *= lbl_3_data_4414.yOtherBouncesSpeedKept;
                         }
                     } else if (framesOnGround == 0) {
-                        yVel = yVel * ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
+                        yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
                     } else {
-                        yVel = yVel * ballBounceConstants[g_d_GameSettings.StadiumID].yOtherBouncesSpeedKept;
+                        yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].yOtherBouncesSpeedKept;
                     }
                     if (!notMoving && yVel < lbl_3_data_4604 && framesOnGround >= lbl_3_data_4608) {
-                        notMoving = 1;
+                        notMoving = TRUE;
                     }
                     if (notMoving) {
-                        yVel = lbl_3_rodata_590;
+                        yVel = 0.0f;
                     }
-                    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
+                    if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                         if (notMoving) {
-                            xVel = xVel * lbl_3_data_4414.rollingSpeedKept;
-                            zVel = zVel * lbl_3_data_4414.rollingSpeedKept;
+                            xVel *= lbl_3_data_4414.rollingSpeedKept;
+                            zVel *= lbl_3_data_4414.rollingSpeedKept;
                         } else {
-                            xVel = xVel * lbl_3_data_4414.xOtherBouncesSpeedKept;
-                            zVel = zVel * lbl_3_data_4414.xOtherBouncesSpeedKept;
+                            xVel *= lbl_3_data_4414.xOtherBouncesSpeedKept;
+                            zVel *= lbl_3_data_4414.xOtherBouncesSpeedKept;
                         }
                     } else if (notMoving) {
-                        xVel = xVel * ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
-                        zVel = zVel * ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
+                        xVel *= ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
+                        zVel *= ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
                     } else {
-                        xVel = xVel * ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
-                        zVel = zVel * ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                        xVel *= ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
+                        zVel *= ballBounceConstants[g_d_GameSettings.StadiumID].xOtherBouncesSpeedKept;
                     }
                 }
-
+                framesOnGround++;
                 x = xVel * remaining + x;
                 z = zVel * remaining + z;
-                framesOnGround++;
-                xAccel = xAccel * 0.5f;
-                zAccel = zAccel * 0.5f;
+                xAccel *= 0.5f;
+                zAccel *= 0.5f;
                 y = yVel * remaining + (0.005f + g_Ball.groundYForBounces);
             }
-
             if (counter < 360 && !secondPass) {
                 g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.x = x;
                 g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.y = y;
                 g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.z = z;
                 g_Ball.physicsSubstruct.futureCoordsAndDist[counter].dist =
-                    g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.x *
-                        g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.x +
-                    g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.z *
-                        g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.z;
-                if (mode == 0 && g_Ball.someYCoord < lbl_3_rodata_590 &&
+                    SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.x) +
+                    SQ(g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.z);
+                if (mode == 0 && g_Ball.someYCoord < 0.0f &&
                     g_Ball.physicsSubstruct.futureCoordsAndDist[counter].dist > 1089.0f) {
                     g_Ball.someYCoord = g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.y;
                 }
             }
             counter++;
         } while (!hitGround || counter < 360);
-
         for (counter = 0; counter < 360; counter++) {
             g_Ball.physicsSubstruct.futureCoordsAndDist[counter].dist =
                 dolsqrtf2(g_Ball.physicsSubstruct.futureCoordsAndDist[counter].dist);
         }
-
-        if (mode == 0 && g_Ball.someYCoord < lbl_3_rodata_590) {
-            g_Ball.someYCoord = lbl_3_rodata_590;
+        if (mode == 0 && g_Ball.someYCoord < 0.0f) {
+            g_Ball.someYCoord = 0.0f;
         }
-
         if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_IN_AIR) {
-            s32 landFrame;
-            f32 sqx = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x *
-                      g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
-            f32 sqz = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z *
-                      g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
-
-            g_Ball.physicsSubstruct.hitLandingSpotDistFromHome = dolsqrtf2(sqx + sqz);
+            g_Ball.physicsSubstruct.hitLandingSpotDistFromHome =
+                VEC_LENGTH_XZ(&g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot);
             if (mode == 2) {
                 estimateWhereBallWillHitWall(TRUE);
             }
-            landFrame = g_Ball.framesUntilBallHitsGround;
-            if (landFrame < 360) {
-                counter = landFrame;
-                for (; counter > 0; counter--) {
+            if (g_Ball.framesUntilBallHitsGround < 360) {
+                for (counter = g_Ball.framesUntilBallHitsGround; counter > 0; counter--) {
                     if (g_Ball.physicsSubstruct.futureCoordsAndDist[counter].pos.y > 1.3f) {
                         g_Ball.unused_frameHitGetsAboveY_1_3 = counter;
                         break;
@@ -1129,16 +1110,15 @@ void estimateAndSetFutureCoords(int mode) {
                 g_Ball.unused_frameHitGetsAboveY_1_3 = 0;
             }
         }
-
         if (mode == 2) {
             classifyHitTrajectoryOrHitAnimRelated();
         }
 
-        if (g_Ball.warioWaluGarlicIsActive != 0 && g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit == 1) {
-            hitApex = 0;
-            hitGround = 0;
-            notMoving = 0;
-            secondPass = 1;
+        if (g_Ball.warioWaluGarlicIsActive && g_Ball.matchFramesAndBallAngle.garlicHitFramesSinceSplit == 1) {
+            hitApex = FALSE;
+            hitGround = FALSE;
+            notMoving = FALSE;
+            secondPass = TRUE;
         } else {
             break;
         }
@@ -1227,6 +1207,8 @@ void classifyHitTrajectoryOrHitAnimRelated(void) {
     u8 landingSpotVeryFoulInd = 0;
     int landingAngle;
     int horizDelta;
+    int angleDistance;
+    g_RunningLogic_s* running;
     f32 angleOffset;
     int i;
 
@@ -1322,9 +1304,11 @@ void classifyHitTrajectoryOrHitAnimRelated(void) {
         g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_FAIR_BUNT;
     }
 
+    running = &g_RunningLogic;
     horizDelta = 0x400 - g_Ball.Hit_HorizontalAngle;
-    g_RunningLogic._13 = 0;
-    angleOffset = 0.04f * (f32)(horizDelta > 0 ? horizDelta : -horizDelta);
+    angleDistance = __abs(horizDelta);
+    running->_13 = 0;
+    angleOffset = 0.04f * (f32)angleDistance;
 
     if (g_Ball.Hit_HorizontalAngle >= 0x260 && g_Ball.Hit_HorizontalAngle < 0x5A0 &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_PRACTICE) {
@@ -1335,7 +1319,7 @@ void classifyHitTrajectoryOrHitAnimRelated(void) {
                     g_Ball.homeRunClassification = 1;
                 }
                 g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_HOME_RUN;
-                g_RunningLogic._13 = 1;
+                running->_13 = 1;
                 if (g_Batter.batterHand == BATTING_HAND_RIGHT) {
                     if (g_Ball.Hit_HorizontalAngle < 0x480) {
                         g_Batter.predictedHitOutcome = PREDICTED_HIT_OUTCOME_HOME_RUN;
@@ -2425,8 +2409,8 @@ void handleBallBounceAndRoll(f32* verticalVelocity, int bounceFrameCount, u8* ba
         getComponentsFromSAng((s16)(RandomInt_Game(0x200) + 0x80), &cx, &cy);
         *verticalVelocity = bounceVelocity * cy;
         bounceVelocity = bounceVelocity * cx;
-        angleOffset = RandomInt_Game(0x800) - 0x400;
-        getComponentsFromSAng((s16)(angleOffset + g_Ball.ballTravelAngle), &cx, &cy);
+        angleOffset = RandomInt_Game(0x800);
+        getComponentsFromSAng((s16)(g_Ball.ballTravelAngle + angleOffset - 0x400), &cx, &cy);
         g_Ball.savedVelocity.x = bounceVelocity * cx;
         g_Ball.savedVelocity.z = bounceVelocity * cy;
         g_Ball.knockoutProcessedFlag = 1;
@@ -2503,7 +2487,6 @@ void ballCollisionLogic(void) {
     f32 absNormalX;
     f32 scale;
     f32 speed;
-    f32 offset;
     s16 contactResult;
 
     g_Ball.ballOnMoundInd = 0;
@@ -2599,19 +2582,15 @@ void ballCollisionLogic(void) {
         frac = 1.0f - (probe.src.y - hit.position.y) / frac;
     }
 
-    offset = 0.005f + g_Ball.groundYForBounces;
-    g_Ball.AtBat_Contact_BallPos.y = -(hit.normal.y * offset + hit.position.y);
-    g_Ball.AtBat_Contact_BallPos.x = hit.normal.x * offset + hit.position.x;
-    g_Ball.AtBat_Contact_BallPos.z = hit.normal.z * offset + hit.position.z;
+    g_Ball.AtBat_Contact_BallPos.x = hit.normal.x * (0.005f + g_Ball.groundYForBounces) + hit.position.x;
+    g_Ball.AtBat_Contact_BallPos.y = -(hit.normal.y * (0.005f + g_Ball.groundYForBounces) + hit.position.y);
+    g_Ball.AtBat_Contact_BallPos.z = hit.normal.z * (0.005f + g_Ball.groundYForBounces) + hit.position.z;
 
-    velCopy.z = g_Ball.physicsSubstruct.velocity.z;
-    velCopy.y = -g_Ball.physicsSubstruct.velocity.y;
     velCopy.x = g_Ball.physicsSubstruct.velocity.x;
+    velCopy.y = -g_Ball.physicsSubstruct.velocity.y;
+    velCopy.z = g_Ball.physicsSubstruct.velocity.z;
 
-    absNormalX = hit.normal.x;
-    if (absNormalX < 0.0f) {
-        absNormalX = -absNormalX;
-    }
+    absNormalX = hit.normal.x < 0.0f ? -hit.normal.x : hit.normal.x;
     if (absNormalX < 0.5f) {
         axis.x = 1.0f;
         axis.y = 0.0f;
