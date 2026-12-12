@@ -1,20 +1,11 @@
-# main/text/text  (.text 95.70%, 12/17 functions matched)
+# main/text/text  (.text 96.03%, 14/17 functions matched)
 readability pass pending: drawTransformedSprite (matched 2026-12-11 by the two-parameter DrawSprite_TexObj), fn_8000F3E8, somethingSetTexturePointer, fn_8000F4B8, text_initializeNewChannel, text_setSubstringIndices, text_setInsertedValues, practiceTextRelated, text_setPtrToWhereCharsAreStored, text_freeAllBlocks, text_freeBlock, initializeTextParameters
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_8000F150 | pending | 97.23 | section base and entry pointer swap saved registers (r31/r30) |
 | fn_8000F534 | pending | 93.58 | no open item recorded |
-| fn_8000F8F4 | pending | 95.27 | no open item recorded |
 | calculateTextBlockWidth | pending | 93.34 | no open item recorded |
 | DrawText | pending | 92.79 | no open item recorded |
-
-## fn_8000F150
-worked:
-- Objects in place of base plus offsets, and a `TextRenderEntry *` parameter: 95.31 -> 97.23.
-dead ends:
-- `lbl_800EE610 + screen`, a `screen` local, and a declaration-order sweep: all 97.20 (objdiff).
-next: the section base and the entry pointer swap saved registers (r31/r30).
 
 ## DrawText
 dead ends:

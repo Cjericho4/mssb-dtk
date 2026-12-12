@@ -1930,27 +1930,24 @@ TextScreenLayout lbl_800EE610[12] = {
 /* .sdata */
 __declspec(section ".sdata") u8 lbl_803CB760[0x20] = { 0, 1, 1, 2, 3 };
 u8 lbl_803CB780[4] = { 0xFF, 0xFF, 0xFF, 0xFF };
-u32 lbl_803CB784 = 0x000000FF;
+GXColor lbl_803CB784 = {0, 0, 0, 255};
 u32 lbl_803CB788 = 0x00FFFFFF;
 
 void* lbl_803CBBE8;
 
+static inline TextureBody* textTextureImage(void* file, int index) {
+    return (TextureBody*)((u8*)file + ((TextureRecord*)file)[index + 1].index * sizeof(TextureRecord) + 4);
+}
+
 void fn_8000F150(TextRenderEntry* entry) {
-    GXColor clearColor;
     Mtx44 ortho;
     Mtx trans;
-    TextScreenLayout* layout;
-    f32 x;
-    f32 y;
 
-    clearColor = *(GXColor*)&lbl_803CB784;
-    GXSetCopyClear(clearColor, lbl_803CB788);
+    GXSetCopyClear(lbl_803CB784, lbl_803CB788);
     C_MTXOrtho(ortho, lbl_803CC490, lbl_803CC494, lbl_803CC490, lbl_803CC498, lbl_803CC490, lbl_803CC49C);
 
-    layout = &lbl_800EE610[entry->screen];
-    x = (u32)(0x280 - 9 * layout->cols) >> 1;
-    y = (u32)(0x1C0 - 0x12 * layout->rows) >> 1;
-    PSMTXTrans(trans, x, y, lbl_803CC490);
+    PSMTXTrans(trans, (640 - lbl_800EE610[entry->screen].cols * 9) / 2,
+               (448 - lbl_800EE610[entry->screen].rows * 18) / 2, lbl_803CC490);
     GXSetProjection(ortho, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(trans, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
@@ -1972,7 +1969,7 @@ void fn_8000F150(TextRenderEntry* entry) {
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    SetDisplayStateTexture((TextureBody*)((u8*)lbl_803CBBE8 + (*(u16*)((u8*)lbl_803CBBE8 + 0x20) << 5) + 4), 0, 0);
+    SetDisplayStateTexture(textTextureImage(lbl_803CBBE8, 0), GX_TEXMAP0, 0);
     GXSetArray(GX_VA_POS, lbl_800EC980, 6);
     GXSetArray(GX_VA_CLR0, lbl_803CB780, 4);
     GXSetArray(GX_VA_TEX0, lbl_800ECDC0, 4);
@@ -2118,7 +2115,7 @@ void fn_8000F8F4(void* scene) {
         graphics = graphicsRelatedArray[first + i].object;
         if (graphics != NULL && (graphics->flags & 4)) {
             for (j = 0; j < 30; j++) {
-                if (graphics == screenTextArray.channels[j].graphics) {
+                if (screenTextArray.channels[j].graphics == graphicsRelatedArray[first + i].object) {
                     screenTextArray.channels[j].graphics = NULL;
                     break;
                 }
