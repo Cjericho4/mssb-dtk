@@ -1,10 +1,10 @@
-# game/game/batting/charge_effects  (.text 99.31%, 10/13 functions matched)
+# game/game/batting/charge_effects  (.text 99.35%, 10/13 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | fn_3_C0854 | pending | 99.47 | register rotation of slot*32, -1 and effectId in the inlined release |
 | fn_3_C1004 | pending | 99.65 | r29/r30 swap from the inlined fn_3_C0D10 row base |
-| applyChargeAnimationEffect | pending | 97.45 | effectId arg compiles branchless; target branches before the fn_80027674 args |
+| applyChargeAnimationEffect | pending | 97.64 | effectId arg compiles branchless; target branches before the fn_80027674 args |
 
 ## fn_3_C0854
 dead ends:

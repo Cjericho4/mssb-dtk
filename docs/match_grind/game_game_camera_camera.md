@@ -1,11 +1,11 @@
-# game/game/camera/camera  (.text 99.50%, 71/76 functions matched)
+# game/game/camera/camera  (.text 99.51%, 71/76 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | cameraRelated | pending | 99.94 | Elevation and yaw registers in the inlined minigame and results views |
 | cameraControl | pending | 99.91 | Elevation and yaw registers in three inlined view setups |
 | camera_matchLiveBall | pending | 99.87 | The two depth differences swap f1 and f2. Extra interpolation locals did not help. |
-| fn_3_19FA4 | pending | 96.49 | same family pattern; not examined beyond the family match |
-| fn_3_195BC | pending | 90.05 | no note in the log |
+| fn_3_19FA4 | pending | 96.55 | same family pattern; not examined beyond the family match |
+| fn_3_195BC | pending | 90.09 | no note in the log |
 
 ## cameraRelated
 dead ends:

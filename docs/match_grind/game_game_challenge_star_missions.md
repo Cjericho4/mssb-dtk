@@ -1,8 +1,8 @@
-# game/game/challenge/star_missions  (.text 99.74%, 18/22 functions matched)
+# game/game/challenge/star_missions  (.text 99.77%, 18/22 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| starMissionsWholeGame | pending | 99.74 | MVP mission loop swaps the requirement row and tracker loads |
+| starMissionsWholeGame | pending | 99.95 | MVP mission loop swaps the requirement row and tracker loads |
 | shouldScoutMissionBeEnabled | pending | 96.11 | target saves an unused r28; the inlined fillRosterCharIDs loads come off one base |
 | starMissionsMinigamesTotalPoints | pending | 99.23 | register order for the slot, mode and tracker |
 | decideScoutFlagMission | pending | 99.52 | retail compares the two empty cases against 6 |

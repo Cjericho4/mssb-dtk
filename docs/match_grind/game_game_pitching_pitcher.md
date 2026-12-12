@@ -1,7 +1,7 @@
-# game/game/pitching/pitcher  (.text 99.67%, 40/42 functions matched)
+# game/game/pitching/pitcher  (.text 99.69%, 40/42 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| pitchSetPhysicsConstants | pending | 93.77 | Register numbering on the veloZ/ballZ block; target reloads the 0x4330 bias constants per use |
+| pitchSetPhysicsConstants | pending | 94.18 | Register numbering on the veloZ/ballZ block; target reloads the 0x4330 bias constants per use |
 | pitchInAirFunction | pending | 99.95 | The plate projection exchanges f1 and f3 and reverses the X product. |
 
 ## pitchSetPhysicsConstants

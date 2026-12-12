@@ -1,4 +1,4 @@
-# game/game/camera/camera_script  (.text 99.26%, 47/56 functions matched)
+# game/game/camera/camera_script  (.text 99.27%, 47/56 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left |
@@ -6,10 +6,10 @@ readability pass pending: not recorded per function; check each 100% function be
 | camQuatToMtx | pending | 81.46 | No lead logged |
 | fn_3_104B3C | pending | 99.73 | One extra move for the child evaluation pointer |
 | fn_3_104B20 | pending | 98.29 | Scalar copy and argument order; no variant beat the current form |
-| fn_3_101CC4 | pending | 99.46 | No lead logged |
-| fn_3_1000D8 | pending | 99.41 | No lead logged |
+| fn_3_101CC4 | pending | 99.48 | No lead logged |
+| fn_3_1000D8 | pending | 99.43 | No lead logged |
 | fn_3_FDB30 | pending | 99.71 | No lead logged |
-| fn_3_FCF24 | pending | 87.89 | No lead logged |
+| fn_3_FCF24 | pending | 88.07 | No lead logged |
 | fn_3_FCEB0 | pending | 91.07 | Context parameter and cached count variants were worse |
 | fn_3_FCE38 | pending | 94.48 | No further lead logged |
 

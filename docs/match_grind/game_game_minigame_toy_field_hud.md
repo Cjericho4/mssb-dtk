@@ -1,4 +1,4 @@
-# game/game/minigame/toy_field_hud  (.text 99.996%, 25/26 functions matched)
+# game/game/minigame/toy_field_hud  (.text 100.00%, 25/26 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|

@@ -9,13 +9,13 @@
 | updateFielderDirectionFacing | exhausted | 99.11 | lfsx/address-add order in body-check |
 | setFielderCatchStrategy_calcFramesToGetToDropSpot | exhausted | 99.30 | scratch FPRs in fielderSqrt expansions |
 | bobbleDirection | pending | 98.83 | getComponentsFromSAng arg setup |
-| updateSomeAutoMovementAssignments | pending | 98.13 | best init chain; block-3 assigned[4] reload |
+| updateSomeAutoMovementAssignments | pending | 98.18 | best init chain; block-3 assigned[4] reload |
 | selectFieldersForShallowPopUp | pending | 98.96 | GPR numbering from Hit_HorizontalAngle test |
 | knockoutRelated_FlyBall | pending | 99.48 | r30 reuse in the inlined coverage loop |
 | knockoutRelated_Grounder_Liner | pending | 99.65 | same as FlyBall |
 | chooseSecondaryFielderFromClosestOutfielder | pending | 98.28 | g_Fielders base in r31, 0x20 frame |
 | ballThrownToEmptyBaseCatchAttempt | pending | 98.85 | callee-saved rotation |
-| wallJumpInitialization | pending | 98.60 | fielder/idx*4 reg swap; unroll of search loop |
+| wallJumpInitialization | pending | 98.63 | fielder/idx*4 reg swap; unroll of search loop |
 | updateVariablesPostCatch | exhausted | 99.99 | lis g_Batter r5 vs r6 |
 | mag_BirdoSlidingCatchSetCoordinates | exhausted | 99.86 | coords f4/f5, diffX f6/f4 |
 

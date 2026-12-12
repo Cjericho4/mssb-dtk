@@ -1,8 +1,8 @@
-# game/game/baserunning/runner  (.text 99.64%, 73/78 functions matched)
+# game/game/baserunning/runner  (.text 99.65%, 73/78 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| running_updatePosition | pending | 95.88 | a second dead-sqrt plus velocity-sqrt block later in the function is unexplained |
+| running_updatePosition | pending | 96.03 | a second dead-sqrt plus velocity-sqrt block later in the function is unexplained |
 | running_triggerSlideOrBodyCheck | pending | 99.85 | fielder table and body check probability loads use different registers |
 | running_liveBall_human | pending | 99.06 | desired base and loop counter allocation in the button handlers |
 | running_updateBasesEarned | pending | 99.50 | loop counter, play-over byte and base register allocation |

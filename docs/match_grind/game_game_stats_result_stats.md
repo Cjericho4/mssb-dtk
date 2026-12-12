@@ -1,8 +1,8 @@
-# game/game/stats/result_stats  (.text 99.91%, 5/6 functions matched)
+# game/game/stats/result_stats  (.text 99.96%, 5/6 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| winningPitcher | pending | 99.28 | The byte at +0xB3, the starting pitcher and the incumbent use different registers. The second loop advances the pointer after the index. |
+| winningPitcher | pending | 99.67 | The byte at +0xB3, the starting pitcher and the incumbent use different registers. The second loop advances the pointer after the index. |
 
 ## winningPitcher
 dead ends:

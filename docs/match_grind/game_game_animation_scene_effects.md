@@ -1,10 +1,10 @@
-# game/game/animation/scene_effects  (.text 99.45%, 52/57 functions matched)
+# game/game/animation/scene_effects  (.text 99.51%, 52/57 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | fn_3_BA7F4 | pending | 99.91 | Division result and inlined size register order |
-| drawSun | pending | 93.35 | FPR allocation and constant-pool loads at projection setup |
+| drawSun | pending | 94.04 | FPR allocation and constant-pool loads at projection setup |
 | sunRelated | pending | 99.64 | Half-width and height register order |
-| fn_3_BD80C | pending | 96.45 | Marker base versus the position and rotation field addresses |
+| fn_3_BD80C | pending | 97.63 | Marker base versus the position and rotation field addresses |
 | fn_3_BD8FC | pending | 99.70 | Reuse the initial white color in r30 and reverse the final OR operands |
 
 ## Open questions
