@@ -1,18 +1,16 @@
-# main/Unknown/File_0x8000ba3c  (.text 68.27%, 5/15 functions matched)
+# main/Unknown/File_0x8000ba3c  (.text 68.33%, 7/15 functions matched)
 readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC, AddVec2iToQuad
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | updateMenuOrBackgroundUI | pending | 45.15 | keyframe search needs a structural rewrite; draft is untouched |
-| updateHUDRelatedUI | pending | 49.13 | needs a structural rewrite; no single open change recorded |
+| updateHUDRelatedUI | pending | 49.05 | needs a structural rewrite; no single open change recorded |
 | fn_8000CC4C | pending | 94.94 | no open item recorded |
 | fn_8000CEF0 | pending | 63.22 | variable-count case 2 loop is unrolled x8 |
 | triggerDefaultHUDAction | pending | 58.46 | draft is untouched; 4-colour loop should be an mtctr loop |
 | fn_8000D8A4 | pending | 78.66 | vertex-fill loop is unrolled x2 |
 | fn_8000DC9C | pending | 76.66 | vertex-fill loop is unrolled x2 |
 | fn_8000E2D4 | pending | 47.33 | register order of the 3x matrix rows |
-| SetSpriteRect | pending | 99.38 | +0x20 folded into the index; target loads +0x20 after base + idx*0x20 |
-| fn_8000EC0C | pending | 99.39 | same +0x20 fold as SetSpriteRect |
 
 ## updateMenuOrBackgroundUI
 next: the keyframe search walks backwards with `lhzu -12`; the target needs a structural rewrite here.
@@ -59,26 +57,6 @@ next: the vertex-fill loop is unrolled x2 and the target is not; no loop form ha
 dead ends:
 - Zero-fill as a `for` loop: matches the target's fill but lowers the function score (unrolled for-loop 26%, pointer do-while 47%).
 next: register order of the 3x matrix rows.
-
-## SetSpriteRect
-dead ends:
-- Casts, struct views and `<< 5` on the index: none changed the +0x20 fold.
-- Quad stores reordered to the target order: 740 bytes, no change (reverted).
-- Nested `if (0x80) { if (0x40) } else { if (0x40) }` branch form: 732 bytes, further from the target's 780 (reverted).
-- Size figures above are from the log. The report now has 99.38%.
-worked:
-- Sprite buffer accessed through `SPRITE_RECT_BUF` with no local; the target re-materialises `lbl_80366188` in every branch.
-- Quad built x and y first, then `quad[6] = quad[2]` and `quad[7] = quad[5]`.
-- `x + w` with `x` a 0.0f local (a literal `0.0f +` folds away).
-- Flag byte read as bitfields (SpriteFlagByte: b80, b40); the target extracts the bit with extrwi/rlwinm 25,31,31.
-next: the target forms `base + idx*0x20` and then loads +0x20; this draft folds the +0x20 into the index.
-
-## fn_8000EC0C
-worked:
-- Same as SetSpriteRect: `SPRITE_RECT_BUF`, quad built x and y first, `x + w` with `x` a 0.0f local, flag bitfields.
-dead ends:
-- Same index fold as SetSpriteRect; casts, struct views and `<< 5` did not change it.
-next: the target forms `base + idx*0x20` and then loads +0x20; this draft folds the +0x20 into the index.
 
 ## Open questions
 - `fn_8000A3EC` and `fn_8000AF1C` are declared differently in `ba3c.c` and `include/Unknown/File_0x8000a0ac.h`. Tolerated until the record types (UIAnimRecord vs raw u8*) are settled.

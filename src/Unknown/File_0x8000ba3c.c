@@ -1552,25 +1552,38 @@ void fn_8000E7BC(UIAnimRecord* rec, void* mtxA, void* block, u32 flagBits) {
 
 #define SPRITE_RECT_BUF ((SpriteRectBuf*)lbl_80366188)
 
-void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u16 flagBits) {
-    f32 quad[16];
-    u8* entry;
-    u8* rect;
-    f32 x;
-    f32 y;
+/* The index for each image is in the first halfword of the following record. */
+typedef struct {
+    /* 0x00 */ u8 _00[sizeof(TextureRecord)];
+    /* 0x20 */ TextureRecord entries[1];
+} SpriteTextureFile;
 
-    entry = base + *(u16*)(sprite + 6) * 0x20;
-    rect = base + *(u16*)(entry + 0x20) * 0x20 + 4;
+typedef struct {
+    /* 0x00 */ u8 _00[8];
+    /* 0x08 */ u16 height;
+    /* 0x0A */ u16 width;
+} SpriteTextureImage;
+
+static inline SpriteTextureImage* spriteImage(SpriteTextureFile* file, u16 index) {
+    return (SpriteTextureImage*)((u8*)file + file->entries[index].index * sizeof(TextureRecord) + 4);
+}
+
+void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u16 flagBits) {
+    SpriteTextureFile* file = (SpriteTextureFile*)base;
+    f32 quad[16];
+    SpriteTextureImage* rect;
+    f32 x = 0.0f;
+    f32 y = 0.0f;
+
+    rect = spriteImage(file, *(u16*)(sprite + 6));
     lbl_803CBBD8 = (u32)rect;
 
-    x = 0.0f;
-    y = 0.0f;
     quad[0] = x;
     quad[1] = y;
-    quad[2] = x + (f32)*(u16*)(rect + 0xA);
+    quad[2] = x + (f32)rect->width;
     quad[3] = y;
     quad[4] = x;
-    quad[5] = y + (f32)*(u16*)(rect + 8);
+    quad[5] = y + (f32)rect->height;
     quad[6] = quad[2];
     quad[7] = quad[5];
 
@@ -1617,25 +1630,21 @@ void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u16 flagBits) {
 }
 
 void fn_8000EC0C(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* blockArg, u32 flagBits) {
-    u8* base = (u8*)textures;
+    SpriteTextureFile* file = (SpriteTextureFile*)textures;
     f32 quad[16];
-    u8* entry;
-    u8* rect;
-    f32 x;
-    f32 y;
+    SpriteTextureImage* rect;
+    f32 x = 0.0f;
+    f32 y = 0.0f;
 
-    entry = base + *(u16*)((u8*)rec + 2) * 0x20;
-    rect = base + *(u16*)(entry + 0x20) * 0x20 + 4;
+    rect = spriteImage(file, rec->elementIndex);
     lbl_803CBBD8 = (u32)rect;
 
-    x = 0.0f;
-    y = 0.0f;
     quad[0] = x;
     quad[1] = y;
-    quad[2] = x + (f32)*(u16*)(rect + 0xA);
+    quad[2] = x + (f32)rect->width;
     quad[3] = y;
     quad[4] = x;
-    quad[5] = y + (f32)*(u16*)(rect + 8);
+    quad[5] = y + (f32)rect->height;
     quad[6] = quad[2];
     quad[7] = quad[5];
 
@@ -1678,7 +1687,7 @@ void fn_8000EC0C(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* b
     SPRITE_RECT_BUF->verts[3].u = 1;
     SPRITE_RECT_BUF->verts[3].v = 0;
 
-    SPRITE_RECT_BUF->base = base;
+    SPRITE_RECT_BUF->base = (u8*)textures;
     SPRITE_RECT_BUF->flags = flagBits | ((rec->flags >> 4) & 1);
 }
 
