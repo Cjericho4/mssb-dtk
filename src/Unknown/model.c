@@ -1593,7 +1593,6 @@ typedef struct ShadowStateFlags {
 } ShadowStateFlags;
 extern void GXSetCurrentGXThread(void);
 extern void fn_8003414C(MtxPtr camera);
-extern void fn_800BD670(void* table, MtxPtr camera);
 static inline void copyBankDesc(u8* dst, u8* src) {
     *(u32*)(dst + 0x0) = *(u32*)(src + 0x0);
     dst[0x60] = src[0x60];
@@ -6224,7 +6223,7 @@ void setupStadiumLights(void) {
                 RUN_STADIUM_HOOK(mode, 0);
                 if (*HA(0x307C) != 0) {
                     fn_8001E0D8(hugeAnimStruct.actorTables[0], mode, CAMERA_VIEW(mode));
-                    fn_800BD670((void*)HA_U32(0x64), CAMERA_VIEW(mode));
+                    fn_800BD670(hugeAnimStruct.actorTables[1], CAMERA_VIEW(mode));
                     if (*(u16*)HA(0x3078) != 0) {
                         DRAW_OVERLAY_TABLE();
                     }

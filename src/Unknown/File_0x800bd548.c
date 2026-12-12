@@ -80,21 +80,16 @@ void fn_800BD548(void* actor, int mode, ...) {
     }
 }
 
-void fn_800BD670(ActorObjectTable* table, Mtx cam) {
+static inline void drawActorTable(ActorObjectTable* table, Mtx cam) {
     u16 i;
-    ActorObjectEntry* entry;
-
-    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
-    GXSetCullMode(GX_CULL_BACK);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 
     for (i = 0; i < table->count; i++) {
         Actor* actor = table->entries[i].actor;
+        ActorObjectEntry* entry = &table->entries[i];
 
         if (actor == NULL || !table->entries[i].applyControl) {
             continue;
         }
-        entry = &table->entries[i];
         if (entry->callback != NULL) {
             entry->callback(entry);
         }
@@ -135,4 +130,12 @@ void fn_800BD670(ActorObjectTable* table, Mtx cam) {
             break;
         }
     }
+}
+
+void fn_800BD670(ActorObjectTable* table, Mtx cam) {
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetCullMode(GX_CULL_BACK);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+
+    drawActorTable(table, cam);
 }
