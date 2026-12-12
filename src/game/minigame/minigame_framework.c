@@ -559,7 +559,7 @@ u8 pP_timeLimitSeconds[8] = { 60, 60, 60, 90, 60, 0, 0, 0 };
 u8 pP_hitsRequiredByKind[8] = { 5, 5, 5, 5, 30, 40, 0, 0 };
 u8 lbl_3_data_21E18[4] = { 1, 1, 2, 2 };
 u8 pP_throwFramesRange[2] = { 45, 30 };
-u8 lbl_3_data_21E20[3] = { 70, 20, 10 };
+s8 pP_opponentRankWeights[3] = { 70, 20, 10 };
 f32 pP_ballPhysicsConsts[17] = {
     0.5f, 2.0f, 0.25f, 1.0f, 0.75f, 1.0f, 0.75f, 1.0f,
     0.3f, 0.3f, 0.2f, -0.01f, 0.99f, 0.75f, 1.0f, 3.0f,
