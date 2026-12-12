@@ -1,6 +1,8 @@
 #include "menus/text_3A8FC.h"
 #include "Unknown/File_0x800b0a14.h"
+#define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
+#include "static/UnknownHomes_Static.h"
 #include "game/challenge/star_mission_data.h"
 #include "menus/text_44F14.h"
 #include "menus/menu_work.h"
@@ -20,7 +22,6 @@ typedef struct MenuFlowItem {
 extern u8 *lbl_2_bss_1A824C;
 extern u8 *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A8234;
-extern u8 g_PadInput[];
 void fn_2_90428(s32 slot);
 void fn_2_92654(s32 slot, u8 value);
 s32 fn_80062890(s32 value);
@@ -61,14 +62,11 @@ static inline void finishCancelledItem(MenuFlowItem *item) {
 }
 
 static inline u16 pressedButtons(void) {
-    s8 index = (s8)*WORK(MENU_WORK_ACTIVE_PORT);
-    return *(u16 *)(g_PadInput + index * 0x20 + 2);
+    return g_PadInput[(s8)*WORK(MENU_WORK_ACTIVE_PORT)].trg;
 }
 
-static inline s16 recordMenuSize(s32 index, s32 offset) {
-    u8 *sizes = (u8 *)starMenuSizes + offset;
-    sizes += index * sizeof(s16);
-    return *(s16 *)sizes;
+static inline u16 repeatButtons(void) {
+    return g_PadInput[(s8)*WORK(MENU_WORK_ACTIVE_PORT)].rep;
 }
 
 static inline void setMenu(s32 menu) {
@@ -78,9 +76,7 @@ static inline void setMenu(s32 menu) {
 }
 
 static inline void updateRecordGridCursor(void) {
-    u16 *repeat = (u16 *)(g_PadInput + 4);
-    s8 idx = (s8)*WORK(MENU_WORK_ACTIVE_PORT);
-    u16 pad = repeat[idx * 16];
+    u16 pad = repeatButtons();
 
     if (pad & INPUT_BUTTON_LEFT) {
         WORK_S16(0x7708)--;
@@ -99,8 +95,7 @@ static inline void updateRecordGridCursor(void) {
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     }
-    idx = (s8)*WORK(MENU_WORK_ACTIVE_PORT);
-    pad = repeat[idx * 16];
+    pad = repeatButtons();
     if (pad & INPUT_BUTTON_UP) {
         WORK_S16(0x770A)--;
         if (WORK_S16(0x770A) == 0 && (WORK_S16(0x7708) == 0 || WORK_S16(0x7708) == 5)) {
@@ -196,7 +191,10 @@ void fn_2_3AF08(void) {
     u16 buttons;
     switch (item->phase) {
     case 0:
-        for (i = 0, count = 0; i < 20; i++) {
+        for (i = 0; i < CHALLENGE_SHOP_ITEM_COUNT; i++) {
+        }
+        count = 0;
+        for (i = 0; i < CHALLENGE_SHOP_ITEM_COUNT; i++) {
             if ((s8)lbl_2_bss_1A8248[0x43C2 + i] == 1 && lbl_2_data_373C[i] == 0)
                 *WORK(0x78B3 + count++) = TRUE;
         }
@@ -256,7 +254,7 @@ void fn_2_3AF08(void) {
                 WORK_S16(0x7710) = 0;
                 WORK_S16(0x770C) = 0;
                 WORK_S16(0x770E) = 0;
-                WORK_S16(0x7714) = recordMenuSize(fn_2_44F14(lbl_800E869C[WORK_S16(0x7706)]), 12);
+                WORK_S16(0x7714) = starRecordMenuSizes[fn_2_44F14(lbl_800E869C[WORK_S16(0x7706)])];
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 item->phase = 8;
             } else {
@@ -353,7 +351,6 @@ void fn_2_3AF08(void) {
 // .text:0x0003A8FC size:0x60C mapped:0x80679990
 void fn_2_3A8FC(void) {
     MenuFlowItem *item = (MenuFlowItem *)currentDrawingItem;
-    u16 *repeat;
     u16 buttons;
     switch (item->phase) {
     case 0:
@@ -365,8 +362,7 @@ void fn_2_3A8FC(void) {
         if (item->timer-- == 0) item->phase = 2;
         break;
     case 2:
-        repeat = (u16 *)(g_PadInput + 4);
-        buttons = repeat[(s8)*WORK(MENU_WORK_ACTIVE_PORT) * 16];
+        buttons = repeatButtons();
         if (buttons & INPUT_BUTTON_LEFT) {
             WORK_S16(0x7712) = WORK_S16(0x7710);
             WORK_S16(0x770C)--;
@@ -380,7 +376,7 @@ void fn_2_3A8FC(void) {
                 WORK_S16(0x770C) = 0;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
-        buttons = repeat[(s8)*WORK(MENU_WORK_ACTIVE_PORT) * 16];
+        buttons = repeatButtons();
         if (buttons & INPUT_BUTTON_UP) {
             if (lbl_2_data_122A8[WORK_S16(0x7714)][1] != 0) {
                 WORK_S16(0x7712) = WORK_S16(0x7710);
@@ -400,7 +396,7 @@ void fn_2_3A8FC(void) {
         }
         WORK_S16(0x7710) = WORK_S16(0x770C) + WORK_S16(0x770E) *
             (lbl_2_data_122A8[WORK_S16(0x7714)][0] + 1);
-        buttons = repeat[(s8)*WORK(MENU_WORK_ACTIVE_PORT) * 16];
+        buttons = repeatButtons();
         if ((buttons & INPUT_BUTTON_UP) || (buttons & INPUT_BUTTON_DOWN)) {
             if (lbl_2_data_122A8[WORK_S16(0x7714)][1] != 0) {
                 setRecordAnimation(0x270B, 0x26DD);

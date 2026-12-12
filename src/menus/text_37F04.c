@@ -273,7 +273,7 @@ void fn_2_399C0(void) {
                     BSS_1A824C_S16(0x770E) = 0;
                     choice = lbl_800E869C[BSS_1A824C_S16(0x7706)];
                     i = fn_2_44F14(choice);
-                    BSS_1A824C_S16(0x7714) = starMenuSizes[6 + i];
+                    BSS_1A824C_S16(0x7714) = starRecordMenuSizes[i];
                     sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                     cur->state = 10;
                 } else {
