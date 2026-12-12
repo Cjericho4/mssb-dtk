@@ -50,7 +50,9 @@ typedef struct RecordsWork {
     /* 0x1976FE */ s16 _1976FE;
     u8 _197700[6];
     /* 0x197706 */ s16 selectedCharacter;
-    u8 _197708[0x19785E - 0x197708];
+    u8 _197708[0x197730 - 0x197708];
+    /* 0x197730 */ s16 _197730;
+    u8 _197732[0x19785E - 0x197732];
     /* 0x19785E */ s8 _19785E;
     u8 _19785F[3];
     /* 0x197862 */ s8 showSampleRecords;
