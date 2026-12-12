@@ -78,20 +78,26 @@ void interpolatePointsBezier_Vec2s(void *dst, s16 *p0, s16 *p1, s16 *p2, s16 *p3
 #define UI_BLEND_U8(a, b) ((u8)(inv * (f32)(a) + t * (f32)(b)))
 
 u32 fn_8000A3EC(Mtx dest, Mtx outBuf, u8 *c, u8 *d, void *ctx, f32 t, f32 s) {
-    u8 *dd;
     u8 *out = (u8 *)outBuf;
     Mtx trans;
     Mtx scale;
     Mtx rot;
-    u8 tmp[4];
+    union {
+        u8 rgba[4];
+        u32 color;
+    } tmp;
     f32 inv = 1.0f - t;
     f32 tx = 0.0f;
     f32 ty = 0.0f;
-    u32 changed;
-    int k;
-    s32 i;
-    s32 stride;
+    u8 *channels;
+    u8 *rowC;
+    u8 *rowD;
     u8 *cc;
+    u8 *dd;
+    s32 i;
+    int k;
+    s32 stride;
+    u32 changed;
     f32 angle;
 
     if (c[4] == 2) {
@@ -126,17 +132,21 @@ u32 fn_8000A3EC(Mtx dest, Mtx outBuf, u8 *c, u8 *d, void *ctx, f32 t, f32 s) {
         dd = d;
         stride = (UI_FLAGS(c, 8)->bit2 | UI_FLAGS(d, 8)->bit2) << 2;
         for (i = 0; i < 4; i++) {
+            channels = tmp.rgba;
+            rowC = cc + 0x1C;
+            rowD = dd + 0x1C;
+
             for (k = 3; k >= 0; k--) {
-                if (cc[0x1C + k] != dd[0x1C + k]) {
-                    tmp[k] = (u8)((f32)cc[0x1C + k] * inv + (f32)dd[0x1C + k] * t);
+                if (rowC[k] != rowD[k]) {
+                    channels[k] = (u8)((f32)rowC[k] * inv + (f32)rowD[k] * t);
                 } else {
-                    tmp[k] = cc[0x1C + k];
+                    channels[k] = rowC[k];
                 }
                 if (c[5] == 2 && k <= 2) {
-                    tmp[k] = tmp[3] * tmp[k] / 255;
+                    channels[k] = channels[3] * channels[k] / 255;
                 }
             }
-            *(u32 *)(out + 0x20 + i * 4) = *(u32 *)tmp;
+            *(u32 *)(out + 0x20 + i * 4) = tmp.color;
             cc += stride;
             dd += stride;
         }
