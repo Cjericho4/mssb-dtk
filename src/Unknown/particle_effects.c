@@ -461,7 +461,7 @@ BOOL fn_80028F48(u8* group);
 void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, u8* desc2, s32 flag);
 void fn_8002852C(void);
 BOOL fn_80027968(u8* group);
-void* fn_80027918(u8 id, f32 value);
+void fn_80027918(u8 id, f32 value);
 void fn_80027674(f32 scale, s32 arg0, s32 arg1, u8* arg2, u8 id);
 void fn_80027300(u8* group, Vec* pos, s32 value, u8* cfg, f32 scale);
 BOOL fn_80026E58(u8* group);
@@ -3908,13 +3908,12 @@ BOOL fn_80027968(u8* group) {
     return alive == 0;
 }
 
-void* fn_80027918(u8 id, f32 value) {
-    ParticleGroup* g = NULL;
+void fn_80027918(u8 id, f32 value) {
+    void* group = NULL;
 
-    while ((g = findGroupAfter(g, id)) != NULL) {
-        g->_1C = value;
+    while ((group = findGroupAfter(group, id)) != NULL) {
+        ((ParticleGroup*)group)->_1C = value;
     }
-    return g;
 }
 
 void fn_80027674(f32 scale, s32 arg0, s32 arg1, u8* arg2, u8 id) {
