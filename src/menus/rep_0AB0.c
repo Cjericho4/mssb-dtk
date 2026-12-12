@@ -1,5 +1,11 @@
 #define SQRT2_LINKAGE static
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0AB0
 #include "menus/rep_0AB0.h"
+#include "menus/records_work.h"
+#include "menus/rep_0B08.h"
+#include "menus/text_71EC4.h"
+#include "menus/text_5E84C.h"
+#include "menus/text_579B4.h"
 #include "header_rep_data.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "static/UnknownHomes_Static.h"
@@ -11,10 +17,16 @@
 #include <string.h>
 #include "HugeAnimStruct.h"
 
+typedef struct RecordCharacterFlags {
+    u8 _0000[0xCF18];
+    /* 0xCF18 */ u8 flags[NUM_CHOOSABLE_CHARACTERS];
+    u8 _CF4E[0xCF64 - 0xCF4E];
+} RecordCharacterFlags;
+
+extern RecordCharacterFlags lbl_80354768;
 extern u8 menuNumber[0x28];
 extern u8 *lbl_2_bss_1A8234;
 extern u8 *lbl_2_bss_1A823C;
-extern u8 *lbl_2_bss_1A824C;
 extern u8 lbl_2_data_268A8[0x2E10];
 extern struct {
     u8 _0[8];
@@ -24,7 +36,6 @@ extern struct {
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 lbl_2_data_20C68[];
-extern s16 lbl_2_data_20C48[];
 void fn_80053FE8(void);
 void fn_2_54354(void *arg0, int count);
 void fn_2_4E878(DrawingSceneStruct *item, void *data);
@@ -34,11 +45,6 @@ void fn_2_53DF8(DrawingSceneStruct *item);
 void fn_2_54120(void);
 void fn_8000F8F4(DrawingSceneStruct *item);
 void text_freeAllBlocks(void);
-void fn_2_5A224(void);
-void fn_2_5C5B8(void);
-void fn_2_5D26C(void);
-void fn_2_5AFB0(void);
-void fn_2_587F8(void);
 void fn_2_8DFB0(void);
 void fn_2_94854(int arg0);
 void menuCamera_setFollowSlot(int arg0);
@@ -51,45 +57,28 @@ void fn_2_8FD14(void);
 void fn_2_8AEE0(void);
 void fn_2_47FF8(void);
 void fn_2_47CFC(void);
-void fn_2_5979C(void);
-void fn_2_5CB5C(void);
 extern u8 lbl_2_bss_33FBF0[];
 void fn_2_1FFC4(int arg0);
 void fn_2_1FF10(int arg0);
 void fn_2_1FF14(int arg0);
 void fn_2_1FF0C(int arg0);
-void fn_2_5EB78(void);
-void menuCamera_snapToPreset(void);
 void fn_2_489DC(void);
 extern u8 lbl_2_bss_A168;
 extern u8 lbl_2_bss_A169;
-extern u8 lbl_80354768[];
-extern u8 *lbl_2_bss_1A8244;
 extern u8 *lbl_2_bss_1A8248;
 void changeScene(u8 scene, u16 arg1);
 void resetGameStadiumStateOnExit(void);
 void fn_8000F4B8(int arg0, int arg1, int arg2, int arg3);
-void fn_2_5EB78(void);
 void fn_2_54474(void);
-void fn_2_5ED3C(void);
-void fn_2_6ACF4(void);
-void fn_2_71F60(void);
-void fn_2_6AB3C(int arg0, Vec *arg1);
-void fn_2_72054(s32 arg0, s32 arg1);
 void fn_2_904A8(void);
 void fn_2_9257C(void);
-void fn_2_903A8(int arg0);
-void fn_2_92654(int arg0, int arg1);
 void fn_80035B50(int arg0);
 void fn_800ACFB0(void *arg0);
-void changeScreenVariables(u16 screen);
 extern u8 lbl_803616CC[];
-extern u8 *lbl_2_bss_1A8240;
 extern u8 *lbl_2_bss_340140;
 extern u8 *lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[];
 extern u8 superstarUnlocked[];
-extern u8 lbl_8037169C[];
 extern u8 screenTextArray[];
 extern u8 lbl_2_bss_1A8250[];
 extern menuControlStruct *menuControlVariables;
@@ -97,23 +86,17 @@ extern u8 *lbl_2_bss_1A8230;
 s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 unk);
 extern s32 lbl_2_data_35A0[];
 extern s16 lbl_2_data_296B8[];
-extern u8 lbl_800E869C[];
+extern E(u8, CHAR_ID) lbl_800E869C[32];
 void fn_2_8E6A4(void);
-void fn_2_68E68(void);
 void fn_8006C2B4(void *dst, void *src);
 
+#define RECORD_PAD (g_PadInput[lbl_2_bss_1A824C->activePort])
 #define WA(off)   (lbl_2_bss_1A8234[(off)])
 #define WAH(off)  (*(s16 *)&lbl_2_bss_1A8234[(off)])
-#define WB(off)   (lbl_2_bss_1A824C[(off)])
-#define WBH(off)  (*(s16 *)&lbl_2_bss_1A824C[(off)])
 #define WCH(off)  (*(s16 *)&lbl_2_bss_1A823C[(off)])
-#define WB32(off) (*(s32 *)&lbl_2_bss_1A824C[(off)])
 #define NODE_S16(n, off) (*(s16 *)((u8 *)(n) + (off)))
 #define NODE_U16(n, off) (*(u16 *)((u8 *)(n) + (off)))
 #define NODE_U8(n, off)  (*(u8 *)((u8 *)(n) + (off)))
-#define PADB(i, off) (*(u8 *)((u8 *)&g_PadInput + (i) * 0x20 + (off)))
-#define PADH(i, off) (*(u16 *)((u8 *)&g_PadInput + (i) * 0x20 + (off)))
-#define PADW(i, off) (((u16 *)((u8 *)&g_PadInput + (off)))[(i) * 16])
 
 #define SET_MENU(id)                                  \
     menuNumber[0] = (id);                             \
@@ -121,167 +104,126 @@ void fn_8006C2B4(void *dst, void *src);
     menuNumber[8] = lbl_800FEF70[(id)].label
 
 static inline void updateRecordGridCursor(void) {
-    s8 idx = (s8)WB(0x197863);
-    u16 *input = (u16 *)((u8 *)&g_PadInput + 4);
-    u16 pad = input[idx * 16];
+    E(u16, INPUT_BUTTON) pad = RECORD_PAD.rep;
 
     if (pad & INPUT_BUTTON_LEFT) {
-        WBH(0x197708)--;
-        if (WBH(0x197708) == 0 && (WBH(0x19770A) == 0 || WBH(0x19770A) == 5)) {
-            WBH(0x197708) = 4;
-        } else if (WBH(0x197708) < 0) {
-            WBH(0x197708) = 5;
+        lbl_2_bss_1A824C->cursorColumn--;
+        if (lbl_2_bss_1A824C->cursorColumn == 0 &&
+            (lbl_2_bss_1A824C->cursorRow == 0 || lbl_2_bss_1A824C->cursorRow == 5)) {
+            lbl_2_bss_1A824C->cursorColumn = 4;
+        } else if (lbl_2_bss_1A824C->cursorColumn < 0) {
+            lbl_2_bss_1A824C->cursorColumn = 5;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     } else if (pad & INPUT_BUTTON_RIGHT) {
-        WBH(0x197708)++;
-        if (WBH(0x197708) == 5 && (WBH(0x19770A) == 0 || WBH(0x19770A) == 5)) {
-            WBH(0x197708) = 1;
-        } else if (WBH(0x197708) > 5) {
-            WBH(0x197708) = 0;
+        lbl_2_bss_1A824C->cursorColumn++;
+        if (lbl_2_bss_1A824C->cursorColumn == 5 &&
+            (lbl_2_bss_1A824C->cursorRow == 0 || lbl_2_bss_1A824C->cursorRow == 5)) {
+            lbl_2_bss_1A824C->cursorColumn = 1;
+        } else if (lbl_2_bss_1A824C->cursorColumn > 5) {
+            lbl_2_bss_1A824C->cursorColumn = 0;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     }
-    idx = (s8)WB(0x197863);
-    pad = input[idx * 16];
+    pad = RECORD_PAD.rep;
     if (pad & INPUT_BUTTON_UP) {
-        WBH(0x19770A)--;
-        if (WBH(0x19770A) == 0 && (WBH(0x197708) == 0 || WBH(0x197708) == 5)) {
-            WBH(0x19770A) = 4;
-        } else if (WBH(0x19770A) < 0) {
-            WBH(0x19770A) = 5;
+        lbl_2_bss_1A824C->cursorRow--;
+        if (lbl_2_bss_1A824C->cursorRow == 0 &&
+            (lbl_2_bss_1A824C->cursorColumn == 0 || lbl_2_bss_1A824C->cursorColumn == 5)) {
+            lbl_2_bss_1A824C->cursorRow = 4;
+        } else if (lbl_2_bss_1A824C->cursorRow < 0) {
+            lbl_2_bss_1A824C->cursorRow = 5;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     } else if (pad & INPUT_BUTTON_DOWN) {
-        WBH(0x19770A)++;
-        if (WBH(0x19770A) == 5 && (WBH(0x197708) == 0 || WBH(0x197708) == 5)) {
-            WBH(0x19770A) = 1;
-        } else if (WBH(0x19770A) > 5) {
-            WBH(0x19770A) = 0;
+        lbl_2_bss_1A824C->cursorRow++;
+        if (lbl_2_bss_1A824C->cursorRow == 5 &&
+            (lbl_2_bss_1A824C->cursorColumn == 0 || lbl_2_bss_1A824C->cursorColumn == 5)) {
+            lbl_2_bss_1A824C->cursorRow = 1;
+        } else if (lbl_2_bss_1A824C->cursorRow > 5) {
+            lbl_2_bss_1A824C->cursorRow = 0;
         }
         sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
     }
-    WBH(0x197706) = lbl_2_data_296B8[WBH(0x197708) + WBH(0x19770A) * 6];
+    lbl_2_bss_1A824C->selectedCharacter =
+        lbl_2_data_296B8[lbl_2_bss_1A824C->cursorColumn + lbl_2_bss_1A824C->cursorRow * 6];
 }
 
 static inline void copySelectedRecord(void) {
-    s32 off = WBH(0x197706) * 0x16;
+    s32 index = lbl_2_bss_1A824C->selectedCharacter;
+    s32 i;
 
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7404) = *(s16 *)&lbl_2_bss_1A8240[off + 0x140];
-    *(u8 *)((lbl_2_bss_1A824C + 0x190000) + 0x7410) = lbl_2_bss_1A8240[off + 0x14C];
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7406) = *(s16 *)&lbl_2_bss_1A8240[off + 0x142];
-    *(u8 *)((lbl_2_bss_1A824C + 0x190000) + 0x7411) = lbl_2_bss_1A8240[off + 0x14D];
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7408) = *(s16 *)&lbl_2_bss_1A8240[off + 0x144];
-    *(u8 *)((lbl_2_bss_1A824C + 0x190000) + 0x7412) = lbl_2_bss_1A8240[off + 0x14E];
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x740A) = *(s16 *)&lbl_2_bss_1A8240[off + 0x146];
-    *(u8 *)((lbl_2_bss_1A824C + 0x190000) + 0x7413) = lbl_2_bss_1A8240[off + 0x14F];
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x740C) = *(s16 *)&lbl_2_bss_1A8240[off + 0x148];
-    *(u8 *)((lbl_2_bss_1A824C + 0x190000) + 0x7414) = lbl_2_bss_1A8240[off + 0x150];
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x740E) = *(s16 *)&lbl_2_bss_1A8240[off + 0x14A];
-    *(u8 *)((lbl_2_bss_1A824C + 0x190000) + 0x7415) = lbl_2_bss_1A8240[off + 0x151];
-    *(u8 *)((lbl_2_bss_1A824C + 0x190000) + 0x7417) = lbl_2_bss_1A8240[off + 0x153];
-    *(u8 *)((lbl_2_bss_1A824C + 0x190000) + 0x7418) = lbl_2_bss_1A8240[off + 0x154];
-    *(u8 *)((lbl_2_bss_1A824C + 0x190000) + 0x7416) = lbl_2_bss_1A8240[off + 0x152];
+    for (i = 0; i < 6; i++) {
+        lbl_2_bss_1A824C->character.values[i] = lbl_2_bss_1A8240->characters[index].values[i];
+        lbl_2_bss_1A824C->character.flags[i] = lbl_2_bss_1A8240->characters[index].flags[i];
+    }
+    lbl_2_bss_1A824C->character._13 = lbl_2_bss_1A8240->characters[index]._13;
+    lbl_2_bss_1A824C->character._14 = lbl_2_bss_1A8240->characters[index]._14;
+    lbl_2_bss_1A824C->character._12 = lbl_2_bss_1A8240->characters[index]._12;
 
-    fn_8006C2B4((lbl_2_bss_1A824C + 0x190000) + 0x7430, (lbl_2_bss_1A824C + 0x190000) + 0x7404);
-    memcpy((lbl_2_bss_1A824C + 0x190000) + 0x741A, (lbl_2_bss_1A824C + 0x190000) + 0x7404, 0x16);
-    memcpy((lbl_2_bss_1A824C + 0x190000) + 0x7440, (lbl_2_bss_1A824C + 0x190000) + 0x7430, 0x10);
+    fn_8006C2B4(lbl_2_bss_1A824C->summary, &lbl_2_bss_1A824C->character);
+    memcpy(&lbl_2_bss_1A824C->original, &lbl_2_bss_1A824C->character, sizeof(CharacterRecord));
+    memcpy(lbl_2_bss_1A824C->originalSummary, lbl_2_bss_1A824C->summary, sizeof(lbl_2_bss_1A824C->summary));
 
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7404) = *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x741A);
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7406) = *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x741C);
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7408) = *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7420);
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x740A) = *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7422);
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x740C) = *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x741E);
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x740E) = *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7424);
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7430) = *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7440);
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7432) = *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7442);
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7434) = *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7446);
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7436) = *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7448);
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7438) = *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x7444);
-    *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x743A) = *(s16 *)((lbl_2_bss_1A824C + 0x190000) + 0x744A);
+    lbl_2_bss_1A824C->character.values[0] = lbl_2_bss_1A824C->original.values[0];
+    lbl_2_bss_1A824C->character.values[1] = lbl_2_bss_1A824C->original.values[1];
+    lbl_2_bss_1A824C->character.values[2] = lbl_2_bss_1A824C->original.values[3];
+    lbl_2_bss_1A824C->character.values[3] = lbl_2_bss_1A824C->original.values[4];
+    lbl_2_bss_1A824C->character.values[4] = lbl_2_bss_1A824C->original.values[2];
+    lbl_2_bss_1A824C->character.values[5] = lbl_2_bss_1A824C->original.values[5];
+    lbl_2_bss_1A824C->summary[0] = lbl_2_bss_1A824C->originalSummary[0];
+    lbl_2_bss_1A824C->summary[1] = lbl_2_bss_1A824C->originalSummary[1];
+    lbl_2_bss_1A824C->summary[2] = lbl_2_bss_1A824C->originalSummary[3];
+    lbl_2_bss_1A824C->summary[3] = lbl_2_bss_1A824C->originalSummary[4];
+    lbl_2_bss_1A824C->summary[4] = lbl_2_bss_1A824C->originalSummary[2];
+    lbl_2_bss_1A824C->summary[5] = lbl_2_bss_1A824C->originalSummary[5];
 }
 
-static inline u8 *recordCopyDestination(s32 fieldOffset, s32 recordOffset, s32 base) {
-    u8 *address = lbl_2_bss_1A824C + fieldOffset;
-    address += base;
-    address += recordOffset;
-    return address;
+static inline void loadRankings(void) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 7; i++) {
+        if (i == 6) {
+            for (j = 0; j < 5; j++) {
+                copyLastScore(i, j);
+            }
+        } else {
+            for (j = 0; j < 5; j++) {
+                copyMappedScore(i, j);
+            }
+        }
+    }
+    copyOverallRecords();
 }
 
 // .text:0x0005E104 size:0x748 mapped:0x8069D198
 void recordsScreen(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     DrawingSceneStruct *d;
-    u8 *w = lbl_2_bss_1A8250;
     s32 i;
     Static_MSSB_Data *stats = &Static_Stats_Tables;
 
-    lbl_2_bss_1A8230 = w + 0x162998;
-    lbl_2_bss_1A8234 = w;
-    lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
-    lbl_2_bss_1A8244 = superstarUnlocked;
+    lbl_2_bss_1A824C = (RecordsWork *)lbl_2_bss_1A8250;
     lbl_2_bss_1A8248 = (u8 *)&g_Challenge;
-    lbl_2_bss_1A8240 = lbl_803616CC;
-    lbl_2_bss_1A824C = w;
+    lbl_2_bss_1A8244 = (void *)superstarUnlocked;
+    lbl_2_bss_1A8240 = (SavedRecords *)lbl_803616CC;
+    lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
+    lbl_2_bss_1A8234 = lbl_2_bss_1A8250;
+    lbl_2_bss_1A8230 = lbl_2_bss_1A8250 + 0x162998;
     lbl_2_bss_340140 = HUGE_ANIM_BYTES;
     lbl_2_bss_3401BC = lbl_2_bss_3401C0;
 
     switch (menuControlVariables->currentState) {
     case 0:
         resetGameStadiumStateOnExit();
-        memset(w, 0, 0x1978FC);
+        memset(lbl_2_bss_1A8250, 0, 0x1978FC);
         fn_2_54474();
         menuControlVariables->currentState = 1;
         fn_2_5EB78();
-        {
-            s32 recordOffset = 0;
-            s32 fieldOffset;
-
-            i = 0;
-
-            do {
-                if (i == 6) {
-                    *(u32 *)(lbl_2_bss_1A824C + recordOffset + 0x1972EC) = *(u32 *)(lbl_2_bss_1A8240 + 0x118);
-                    *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x1972F0) = *(s16 *)(lbl_2_bss_1A8240 + 0x11C);
-                    *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x1972F2) = *(s16 *)(lbl_2_bss_1A8240 + 0x11E);
-                    *(u32 *)(lbl_2_bss_1A824C + recordOffset + 0x1972F4) = *(u32 *)(lbl_2_bss_1A8240 + 0x120);
-                    *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x1972F8) = *(s16 *)(lbl_2_bss_1A8240 + 0x124);
-                    *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x1972FA) = *(s16 *)(lbl_2_bss_1A8240 + 0x126);
-                    *(u32 *)(lbl_2_bss_1A824C + recordOffset + 0x1972FC) = *(u32 *)(lbl_2_bss_1A8240 + 0x128);
-                    *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x197300) = *(s16 *)(lbl_2_bss_1A8240 + 0x12C);
-                    *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x197302) = *(s16 *)(lbl_2_bss_1A8240 + 0x12E);
-                    *(u32 *)(lbl_2_bss_1A824C + recordOffset + 0x197304) = *(u32 *)(lbl_2_bss_1A8240 + 0x130);
-                    *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x197308) = *(s16 *)(lbl_2_bss_1A8240 + 0x134);
-                    *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x19730A) = *(s16 *)(lbl_2_bss_1A8240 + 0x136);
-                    *(u32 *)(lbl_2_bss_1A824C + recordOffset + 0x19730C) = *(u32 *)(lbl_2_bss_1A8240 + 0x138);
-                    *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x197310) = *(s16 *)(lbl_2_bss_1A8240 + 0x13C);
-                    *(s16 *)(lbl_2_bss_1A824C + recordOffset + 0x197312) = *(s16 *)(lbl_2_bss_1A8240 + 0x13E);
-                } else {
-                    for (fieldOffset = 0; fieldOffset < 0x28; fieldOffset += 8) {
-                        *(u32 *)recordCopyDestination(fieldOffset, recordOffset, 0x1972EC) =
-                            *(u32 *)(lbl_2_bss_1A8240 + lbl_2_data_20C48[i] * 0x28 + fieldOffset + 0x28);
-                        *(s16 *)recordCopyDestination(fieldOffset, recordOffset, 0x1972F0) =
-                            *(s16 *)(lbl_2_bss_1A8240 + lbl_2_data_20C48[i] * 0x28 + fieldOffset + 0x2C);
-                        *(s16 *)recordCopyDestination(fieldOffset, recordOffset, 0x1972F2) =
-                            *(s16 *)(lbl_2_bss_1A8240 + lbl_2_data_20C48[i] * 0x28 + fieldOffset + 0x2E);
-                    }
-                }
-                i++;
-                recordOffset += 0x28;
-            } while (i < 7);
-        }
-        *(u32 *)(lbl_2_bss_1A824C + 0x1972C4) = *(u32 *)(lbl_2_bss_1A8240 + 0x0);
-        *(s16 *)(lbl_2_bss_1A824C + 0x1972CA) = *(s16 *)(lbl_2_bss_1A8240 + 0x6);
-        *(u32 *)(lbl_2_bss_1A824C + 0x1972CC) = *(u32 *)(lbl_2_bss_1A8240 + 0x8);
-        *(s16 *)(lbl_2_bss_1A824C + 0x1972D2) = *(s16 *)(lbl_2_bss_1A8240 + 0xE);
-        *(u32 *)(lbl_2_bss_1A824C + 0x1972D4) = *(u32 *)(lbl_2_bss_1A8240 + 0x10);
-        *(s16 *)(lbl_2_bss_1A824C + 0x1972DA) = *(s16 *)(lbl_2_bss_1A8240 + 0x16);
-        *(u32 *)(lbl_2_bss_1A824C + 0x1972DC) = *(u32 *)(lbl_2_bss_1A8240 + 0x18);
-        *(s16 *)(lbl_2_bss_1A824C + 0x1972E2) = *(s16 *)(lbl_2_bss_1A8240 + 0x1E);
-        *(u32 *)(lbl_2_bss_1A824C + 0x1972E4) = *(u32 *)(lbl_2_bss_1A8240 + 0x20);
-        *(s16 *)(lbl_2_bss_1A824C + 0x1972EA) = *(s16 *)(lbl_2_bss_1A8240 + 0x26);
+        loadRankings();
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
-        WB(0x197863) = stats->playerNumberByPort[0];
+        lbl_2_bss_1A824C->activePort = stats->playerNumberByPort[0];
         fn_8000F4B8(0, -1, -1, -1);
         WCH(0x32) = 0;
         break;
@@ -317,7 +259,7 @@ void recordsScreen(void) {
             v.z = zero;
             v.y = zero;
             v.x = zero;
-            fn_2_6AB3C(0, &v);
+            fn_2_6AB3C(0, &v, 0.0f);
         }
         fn_2_72054(0, 0);
         fn_2_904A8();
@@ -328,8 +270,8 @@ void recordsScreen(void) {
         }
         insertSceneTask(fn_2_5DC5C, 2);
         item->state = 0;
-        *(u16 *)(lbl_2_bss_1A824C + 0x197730) = 0;
-        *(u16 *)(lbl_2_bss_1A824C + 0x197732) = 0;
+        lbl_2_bss_1A824C->_197730 = 0;
+        lbl_2_bss_1A824C->_197732 = 0;
         menuControlVariables->currentState = 4;
         break;
 
@@ -352,14 +294,14 @@ void recordsScreen(void) {
         if (item->state == 1) {
             menuNumber[5] = 1;
             WA(0x162992) = 1;
-            lbl_2_bss_1A824C[0x32A86] = 1;
+            lbl_2_bss_1A8230[0x32A86] = 1;
             menuControlVariables->currentState = 8;
         }
         break;
 
     case 8:
-        lbl_2_bss_1A824C[0x1972BC] = 1;
-        lbl_2_bss_1A824C[0x1972C0] = 1;
+        lbl_2_bss_1A824C->_1972BC = 1;
+        lbl_2_bss_1A824C->_1972C0 = 1;
         resetGameStadiumStateOnExit();
         fn_80035B50(10);
         if (*(void **)((u8 *)screenTextArray + 0x7A0) != NULL) {
@@ -400,20 +342,20 @@ void fn_2_5DC5C(void) {
     case 3: {
         s16 cursor;
 
-        if (PADW((s8)WB(0x197863), 0x4) & INPUT_BUTTON_UP) {
-            cursor = WBH(0x1976FE);
-            WBH(0x1976FE) = (cursor + 3) % 4;
+        if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
+            cursor = lbl_2_bss_1A824C->_1976FE;
+            lbl_2_bss_1A824C->_1976FE = (cursor + 3) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (PADW((s8)WB(0x197863), 0x4) & INPUT_BUTTON_DOWN) {
-            cursor = WBH(0x1976FE);
-            WBH(0x1976FE) = (cursor + 1) % 4;
+        } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
+            cursor = lbl_2_bss_1A824C->_1976FE;
+            lbl_2_bss_1A824C->_1976FE = (cursor + 1) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
 
-        if (PADW((s8)WB(0x197863), 0x2) & INPUT_BUTTON_A) {
+        if (RECORD_PAD.trg & INPUT_BUTTON_A) {
             WCH(0x32) = 4;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-        } else if (PADW((s8)WB(0x197863), 0x2) & INPUT_BUTTON_B) {
+        } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             WCH(0x32) = 6;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
@@ -430,21 +372,21 @@ void fn_2_5DC5C(void) {
     case 5:
         if (WAH(0x162600)-- == 0) {
             WA(0x16264C) = 1;
-            switch (WBH(0x1976FE)) {
+            switch (lbl_2_bss_1A824C->_1976FE) {
             case 0:
-                WBH(0x197730) = 5;
+                lbl_2_bss_1A824C->_197730 = 5;
                 currentDrawingItem->func = fn_2_5A224;
                 break;
             case 1:
-                WBH(0x197730) = 0;
+                lbl_2_bss_1A824C->_197730 = 0;
                 currentDrawingItem->func = fn_2_5D26C;
                 break;
             case 2:
-                WBH(0x197730) = 2;
+                lbl_2_bss_1A824C->_197730 = 2;
                 currentDrawingItem->func = fn_2_5C5B8;
                 break;
             case 3:
-                WBH(0x197730) = 3;
+                lbl_2_bss_1A824C->_197730 = 3;
                 currentDrawingItem->func = fn_2_5AFB0;
                 break;
             }
@@ -473,7 +415,7 @@ void fn_2_5DC5C(void) {
         break;
 
     case 9:
-        NODE_S16(item->currentDrawingItem, 0x10) = 1;
+        item->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         WCH(0x32) = 0;
         break;
@@ -481,13 +423,13 @@ void fn_2_5DC5C(void) {
     case 10: {
         DrawingSceneStruct *d = insertSceneTask(fn_2_587F8, 2);
         NODE_U8(d, 0x28) = 0;
-        NODE_S16(item, 0x10) = 0;
+        item->state = 0;
         WCH(0x32) = 11;
         break;
     }
 
     case 11:
-        if (NODE_S16(item, 0x10) == 1) {
+        if (item->state == 1) {
             WCH(0x32) = 3;
         }
         break;
@@ -500,15 +442,15 @@ void fn_2_5D26C(void) {
     DrawingSceneStruct *d;
     u16 count;
     s8 idx;
-    u16 pad;
+    E(u16, INPUT_BUTTON) pad;
     s16 v;
     s32 i;
 
     switch (WCH(0x32)) {
     case 0:
         resetGameStadiumStateOnExit();
-        WB(0x197848) = 2;
-        WBH(0x197702) = 0;
+        lbl_2_bss_1A824C->_197848 = 2;
+        lbl_2_bss_1A824C->_197702 = 0;
         d = insertSceneTask(fn_2_8DFB0, 2);
         NODE_U8(d, 0x28) = 0;
         NODE_U16(d, 0x16) = 0;
@@ -542,7 +484,7 @@ void fn_2_5D26C(void) {
         break;
 
     case 5:
-        WBH(0x197702) = 0;
+        lbl_2_bss_1A824C->_197702 = 0;
         d = insertSceneTask(fn_2_8DFB0, 2);
         NODE_U8(d, 0x28) = 0;
         NODE_U16(d, 0x16) = 0;
@@ -582,22 +524,22 @@ void fn_2_5D26C(void) {
         break;
 
     case 9:
-        idx = (s8)WB(0x197863);
-        pad = PADW(idx, 0x2);
+        idx = lbl_2_bss_1A824C->activePort;
+        pad = g_PadInput[idx].trg;
         if (pad & INPUT_TRIGGER_L) {
-            WBH(0x197730) = 6;
+            lbl_2_bss_1A824C->_197730 = 6;
             WCH(0x32) = 10;
             WA(0x162908) = 1;
             WA(0x162837) = 1;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_TRIGGER_R) {
-            WBH(0x197730) = 6;
+            lbl_2_bss_1A824C->_197730 = 6;
             WCH(0x32) = 10;
             WA(0x16294E) = 1;
             WA(0x162837) = 1;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
-            WBH(0x1976FE) = 0;
+            lbl_2_bss_1A824C->_1976FE = 0;
             WCH(0x32) = 12;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
@@ -629,22 +571,22 @@ void fn_2_5D26C(void) {
         break;
 
     case 14:
-        if (PADW((s8)WB(0x197863), 0x4) & INPUT_BUTTON_UP) {
-            WBH(0x1976FE) = (WBH(0x1976FE) + 3) % 4;
+        if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
+            lbl_2_bss_1A824C->_1976FE = (lbl_2_bss_1A824C->_1976FE + 3) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (PADW((s8)WB(0x197863), 0x4) & INPUT_BUTTON_DOWN) {
-            WBH(0x1976FE) = (WBH(0x1976FE) + 1) % 4;
+        } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
+            lbl_2_bss_1A824C->_1976FE = (lbl_2_bss_1A824C->_1976FE + 1) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
 
-        if (PADW((s8)WB(0x197863), 0x2) & INPUT_BUTTON_A) {
-            if (WBH(0x1976FE) == 1) {
+        if (RECORD_PAD.trg & INPUT_BUTTON_A) {
+            if (lbl_2_bss_1A824C->_1976FE == 1) {
                 WCH(0x32) = 18;
             } else {
                 WCH(0x32) = 15;
             }
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-        } else if (PADW((s8)WB(0x197863), 0x2) & INPUT_BUTTON_B) {
+        } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             WCH(0x32) = 20;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
@@ -669,17 +611,17 @@ void fn_2_5D26C(void) {
 
     case 17:
         WA(0x1626D8) = 1;
-        switch (WBH(0x1976FE)) {
+        switch (lbl_2_bss_1A824C->_1976FE) {
         case 0:
-            WBH(0x197730) = 5;
+            lbl_2_bss_1A824C->_197730 = 5;
             currentDrawingItem->func = fn_2_5A224;
             break;
         case 2:
-            WBH(0x197730) = 2;
+            lbl_2_bss_1A824C->_197730 = 2;
             currentDrawingItem->func = fn_2_5C5B8;
             break;
         case 3:
-            WBH(0x197730) = 3;
+            lbl_2_bss_1A824C->_197730 = 3;
             currentDrawingItem->func = fn_2_5AFB0;
             break;
         }
@@ -715,7 +657,7 @@ void fn_2_5D26C(void) {
     case 21:
         if (WAH(0x162600)-- == 0) {
             fn_2_4E7EC();
-            NODE_S16(currentDrawingItem->currentDrawingItem, 0x10) = 1;
+            currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
             WCH(0x32) = 0;
         }
@@ -746,7 +688,7 @@ void fn_2_5D26C(void) {
 // .text:0x0005CB5C size:0x710 mapped:0x8069BBF0
 void fn_2_5CB5C(void) {
     s8 idx;
-    u16 pad;
+    E(u16, INPUT_BUTTON) pad;
 
     switch (WCH(0x32)) {
     case 0:
@@ -762,27 +704,27 @@ void fn_2_5CB5C(void) {
         break;
 
     case 2:
-        WBH(0x197702) = 0;
+        lbl_2_bss_1A824C->_197702 = 0;
         WCH(0x32) = 3;
         break;
 
     case 3:
-        idx = (s8)WB(0x197863);
-        pad = PADW(idx, 0x2);
+        idx = lbl_2_bss_1A824C->activePort;
+        pad = g_PadInput[idx].trg;
         if (pad & INPUT_TRIGGER_L) {
-            WBH(0x197730) = 0;
+            lbl_2_bss_1A824C->_197730 = 0;
             WCH(0x32) = 5;
             WA(0x16283F) = 1;
             WA(0x162908) = 1;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_TRIGGER_R) {
             WA(0x16283F) = 1;
-            WBH(0x197730) = 0;
+            lbl_2_bss_1A824C->_197730 = 0;
             WCH(0x32) = 5;
             WA(0x16294E) = 1;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_B) {
-            WBH(0x1976FE) = 0;
+            lbl_2_bss_1A824C->_1976FE = 0;
             WCH(0x32) = 7;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
@@ -816,22 +758,22 @@ void fn_2_5CB5C(void) {
         break;
 
     case 9:
-        if (PADW((s8)WB(0x197863), 0x4) & INPUT_BUTTON_UP) {
-            WBH(0x1976FE) = (WBH(0x1976FE) + 3) % 4;
+        if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
+            lbl_2_bss_1A824C->_1976FE = (lbl_2_bss_1A824C->_1976FE + 3) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (PADW((s8)WB(0x197863), 0x4) & INPUT_BUTTON_DOWN) {
-            WBH(0x1976FE) = (WBH(0x1976FE) + 1) % 4;
+        } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
+            lbl_2_bss_1A824C->_1976FE = (lbl_2_bss_1A824C->_1976FE + 1) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
 
-        if (PADW((s8)WB(0x197863), 0x2) & INPUT_BUTTON_A) {
-            if (WBH(0x1976FE) == 1) {
+        if (RECORD_PAD.trg & INPUT_BUTTON_A) {
+            if (lbl_2_bss_1A824C->_1976FE == 1) {
                 WCH(0x32) = 13;
             } else {
                 WCH(0x32) = 10;
             }
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-        } else if (PADW((s8)WB(0x197863), 0x2) & INPUT_BUTTON_B) {
+        } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             WCH(0x32) = 15;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
@@ -852,17 +794,17 @@ void fn_2_5CB5C(void) {
 
     case 12:
         WA(0x1626D8) = 1;
-        switch (WBH(0x1976FE)) {
+        switch (lbl_2_bss_1A824C->_1976FE) {
         case 0:
-            WBH(0x197730) = 5;
+            lbl_2_bss_1A824C->_197730 = 5;
             currentDrawingItem->func = fn_2_5A224;
             break;
         case 2:
-            WBH(0x197730) = 2;
+            lbl_2_bss_1A824C->_197730 = 2;
             currentDrawingItem->func = fn_2_5C5B8;
             break;
         case 3:
-            WBH(0x197730) = 3;
+            lbl_2_bss_1A824C->_197730 = 3;
             currentDrawingItem->func = fn_2_5AFB0;
             break;
         }
@@ -894,7 +836,7 @@ void fn_2_5CB5C(void) {
 
     case 16:
         if (WAH(0x162600)-- == 0) {
-            NODE_S16(currentDrawingItem->currentDrawingItem, 0x10) = 1;
+            currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
             WCH(0x32) = 0;
         }
@@ -913,13 +855,13 @@ void fn_2_5C5B8(void) {
         break;
 
     case 1:
-        WBH(0x1976FA) = 0;
+        lbl_2_bss_1A824C->selectedGroup = 0;
         WCH(0x32) = 2;
         break;
 
     case 2:
-        if (PADW((s8)WB(0x197863), 0x2) & INPUT_BUTTON_B) {
-            WBH(0x1976FE) = 0;
+        if (RECORD_PAD.trg & INPUT_BUTTON_B) {
+            lbl_2_bss_1A824C->_1976FE = 0;
             WCH(0x32) = 5;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
@@ -938,22 +880,22 @@ void fn_2_5C5B8(void) {
         break;
 
     case 7:
-        if (PADW((s8)WB(0x197863), 0x4) & INPUT_BUTTON_UP) {
-            WBH(0x1976FE) = (WBH(0x1976FE) + 3) % 4;
+        if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
+            lbl_2_bss_1A824C->_1976FE = (lbl_2_bss_1A824C->_1976FE + 3) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (PADW((s8)WB(0x197863), 0x4) & INPUT_BUTTON_DOWN) {
-            WBH(0x1976FE) = (WBH(0x1976FE) + 1) % 4;
+        } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
+            lbl_2_bss_1A824C->_1976FE = (lbl_2_bss_1A824C->_1976FE + 1) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
 
-        if (PADW((s8)WB(0x197863), 0x2) & INPUT_BUTTON_A) {
-            if (WBH(0x1976FE) == 2) {
+        if (RECORD_PAD.trg & INPUT_BUTTON_A) {
+            if (lbl_2_bss_1A824C->_1976FE == 2) {
                 WCH(0x32) = 11;
             } else {
                 WCH(0x32) = 8;
             }
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-        } else if (PADW((s8)WB(0x197863), 0x2) & INPUT_BUTTON_B) {
+        } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             WCH(0x32) = 13;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
@@ -974,21 +916,21 @@ void fn_2_5C5B8(void) {
 
     case 10:
         WA(0x1626D8) = 1;
-        switch (WBH(0x1976FE)) {
+        switch (lbl_2_bss_1A824C->_1976FE) {
         case 0:
-            WBH(0x197730) = 5;
+            lbl_2_bss_1A824C->_197730 = 5;
             currentDrawingItem->func = fn_2_5A224;
             break;
         case 1:
-            WBH(0x197730) = 0;
+            lbl_2_bss_1A824C->_197730 = 0;
             currentDrawingItem->func = fn_2_5D26C;
             break;
         case 2:
-            WBH(0x197730) = 2;
+            lbl_2_bss_1A824C->_197730 = 2;
             WCH(0x32) = 11;
             break;
         case 3:
-            WBH(0x197730) = 3;
+            lbl_2_bss_1A824C->_197730 = 3;
             currentDrawingItem->func = fn_2_5AFB0;
             break;
         }
@@ -1020,7 +962,7 @@ void fn_2_5C5B8(void) {
 
     case 14:
         if (WAH(0x162600)-- == 0) {
-            NODE_S16(currentDrawingItem->currentDrawingItem, 0x10) = 1;
+            currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
             WCH(0x32) = 0;
         }
@@ -1030,14 +972,13 @@ void fn_2_5C5B8(void) {
 
 // .text:0x0005B7DC size:0xDDC mapped:0x8069A870
 void fn_2_5B7DC(void) {
-    s8 idx;
-    u16 pad;
+    E(u16, INPUT_BUTTON) pad;
 
     switch (WCH(0x32)) {
     case 0:
-        WBH(0x197706) = 0;
-        WBH(0x197708) = 1;
-        WBH(0x19770A) = 0;
+        lbl_2_bss_1A824C->selectedCharacter = 0;
+        lbl_2_bss_1A824C->cursorColumn = 1;
+        lbl_2_bss_1A824C->cursorRow = 0;
         WA(0x16264F) = TRUE;
         SET_MENU(0x58);
         WCH(0x32) = 1;
@@ -1047,22 +988,21 @@ void fn_2_5B7DC(void) {
         break;
     case 2:
         updateRecordGridCursor();
-        idx = (s8)WB(0x197863);
-        pad = PADW(idx, 0x2);
+        pad = RECORD_PAD.trg;
         if (pad & INPUT_TRIGGER_L) {
-            WBH(0x197730) = 3;
+            lbl_2_bss_1A824C->_197730 = 3;
             WCH(0x32) = 3;
             WA(0x162908) = TRUE;
             WA(0x162839) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_TRIGGER_R) {
-            WBH(0x197730) = 3;
+            lbl_2_bss_1A824C->_197730 = 3;
             WCH(0x32) = 3;
             WA(0x16294E) = TRUE;
             WA(0x162839) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_A) {
-            if (lbl_2_bss_1A8240[WBH(0x197706) * 0x16 + 0x153] > 0) {
+            if ((s32)lbl_2_bss_1A8240->characters[lbl_2_bss_1A824C->selectedCharacter]._13 > 0) {
                 WAH(0x162600) = 10;
                 WA(0x162656) = TRUE;
                 copySelectedRecord();
@@ -1072,7 +1012,7 @@ void fn_2_5B7DC(void) {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
             }
         } else if (pad & INPUT_BUTTON_B) {
-            WBH(0x1976FE) = 0;
+            lbl_2_bss_1A824C->_1976FE = 0;
             WCH(0x32) = 5;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
@@ -1096,19 +1036,17 @@ void fn_2_5B7DC(void) {
         if (WAH(0x162600)-- == 0) WCH(0x32) = 7;
         break;
     case 7:
-        idx = (s8)WB(0x197863);
-        pad = PADW(idx, 0x4);
+        pad = RECORD_PAD.rep;
         if (pad & INPUT_BUTTON_UP) {
-            WBH(0x1976FE) = (WBH(0x1976FE) + 3) % 4;
+            lbl_2_bss_1A824C->_1976FE = (lbl_2_bss_1A824C->_1976FE + 3) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_DOWN) {
-            WBH(0x1976FE) = (WBH(0x1976FE) + 1) % 4;
+            lbl_2_bss_1A824C->_1976FE = (lbl_2_bss_1A824C->_1976FE + 1) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
-        idx = (s8)WB(0x197863);
-        pad = PADW(idx, 0x2);
+        pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
-            if (WBH(0x1976FE) == 3) {
+            if (lbl_2_bss_1A824C->_1976FE == 3) {
                 WCH(0x32) = 11;
             } else {
                 WCH(0x32) = 8;
@@ -1130,21 +1068,21 @@ void fn_2_5B7DC(void) {
         break;
     case 10:
         WA(0x1626D8) = TRUE;
-        switch (WBH(0x1976FE)) {
+        switch (lbl_2_bss_1A824C->_1976FE) {
         case 0:
-            WBH(0x197730) = 5;
+            lbl_2_bss_1A824C->_197730 = 5;
             currentDrawingItem->func = fn_2_5A224;
             break;
         case 1:
-            WBH(0x197730) = 0;
+            lbl_2_bss_1A824C->_197730 = 0;
             currentDrawingItem->func = fn_2_5D26C;
             break;
         case 2:
-            WBH(0x197730) = 2;
+            lbl_2_bss_1A824C->_197730 = 2;
             currentDrawingItem->func = fn_2_5C5B8;
             break;
         case 3:
-            WBH(0x197730) = 4;
+            lbl_2_bss_1A824C->_197730 = 4;
             WCH(0x32) = 11;
             break;
         }
@@ -1162,8 +1100,7 @@ void fn_2_5B7DC(void) {
         if (WAH(0x162600)-- == 0) WCH(0x32) = 14;
         break;
     case 14:
-        idx = (s8)WB(0x197863);
-        pad = PADW(idx, 0x2);
+        pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
             WAH(0x162600) = 4;
             WA(0x162840) = TRUE;
@@ -1209,9 +1146,9 @@ void fn_2_5AFB0(void) {
         WA(0x162651) = 1;
         SET_MENU(0x59);
         WAH(0x162600) = 0x10;
-        WBH(0x1976FA) = 0;
+        lbl_2_bss_1A824C->selectedGroup = 0;
         WA(0x162652) = 1;
-        WBH(0x19772E) = 7;
+        lbl_2_bss_1A824C->_19772E = 7;
         WCH(0x32) = 1;
         break;
 
@@ -1222,30 +1159,31 @@ void fn_2_5AFB0(void) {
         break;
 
     case 2:
-        if (PADW((s8)WB(0x197863), 0x4) & INPUT_BUTTON_LEFT) {
-            WBH(0x1976FA) = (-1 + WBH(0x19772E) + WBH(0x1976FA)) % WBH(0x19772E);
+        if (RECORD_PAD.rep & INPUT_BUTTON_LEFT) {
+            lbl_2_bss_1A824C->selectedGroup =
+                (-1 + lbl_2_bss_1A824C->_19772E + lbl_2_bss_1A824C->selectedGroup) % lbl_2_bss_1A824C->_19772E;
             WA(0x1627AF) = 1;
             WA(0x1627B0) = 1;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             WCH(0x32) = 3;
-        } else if (PADW((s8)WB(0x197863), 0x4) & INPUT_BUTTON_RIGHT) {
-            WBH(0x1976FA) = (WBH(0x1976FA) + 1) % WBH(0x19772E);
+        } else if (RECORD_PAD.rep & INPUT_BUTTON_RIGHT) {
+            lbl_2_bss_1A824C->selectedGroup = (lbl_2_bss_1A824C->selectedGroup + 1) % lbl_2_bss_1A824C->_19772E;
             WA(0x1627AF) = 1;
             WA(0x1627B0) = 1;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             WCH(0x32) = 3;
-        } else if (PADW((s8)WB(0x197863), 0x2) & INPUT_TRIGGER_L) {
-            WBH(0x197730) = 4;
+        } else if (RECORD_PAD.trg & INPUT_TRIGGER_L) {
+            lbl_2_bss_1A824C->_197730 = 4;
             WCH(0x32) = 5;
             WA(0x162908) = 1;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-        } else if (PADW((s8)WB(0x197863), 0x2) & INPUT_TRIGGER_R) {
-            WBH(0x197730) = 4;
+        } else if (RECORD_PAD.trg & INPUT_TRIGGER_R) {
+            lbl_2_bss_1A824C->_197730 = 4;
             WCH(0x32) = 5;
             WA(0x16294E) = 1;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-        } else if (PADW((s8)WB(0x197863), 0x2) & INPUT_BUTTON_B) {
-            WBH(0x1976FE) = 0;
+        } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
+            lbl_2_bss_1A824C->_1976FE = 0;
             WCH(0x32) = 7;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
@@ -1283,22 +1221,22 @@ void fn_2_5AFB0(void) {
         break;
 
     case 9:
-        if (PADW((s8)WB(0x197863), 0x4) & INPUT_BUTTON_UP) {
-            WBH(0x1976FE) = (WBH(0x1976FE) + 3) % 4;
+        if (RECORD_PAD.rep & INPUT_BUTTON_UP) {
+            lbl_2_bss_1A824C->_1976FE = (lbl_2_bss_1A824C->_1976FE + 3) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (PADW((s8)WB(0x197863), 0x4) & INPUT_BUTTON_DOWN) {
-            WBH(0x1976FE) = (WBH(0x1976FE) + 1) % 4;
+        } else if (RECORD_PAD.rep & INPUT_BUTTON_DOWN) {
+            lbl_2_bss_1A824C->_1976FE = (lbl_2_bss_1A824C->_1976FE + 1) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
 
-        if (PADW((s8)WB(0x197863), 0x2) & INPUT_BUTTON_A) {
-            if (WBH(0x1976FE) == 3) {
+        if (RECORD_PAD.trg & INPUT_BUTTON_A) {
+            if (lbl_2_bss_1A824C->_1976FE == 3) {
                 WCH(0x32) = 13;
             } else {
                 WCH(0x32) = 10;
             }
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
-        } else if (PADW((s8)WB(0x197863), 0x2) & INPUT_BUTTON_B) {
+        } else if (RECORD_PAD.trg & INPUT_BUTTON_B) {
             WCH(0x32) = 15;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
@@ -1320,21 +1258,21 @@ void fn_2_5AFB0(void) {
 
     case 12:
         WA(0x1626D8) = 1;
-        switch (WBH(0x1976FE)) {
+        switch (lbl_2_bss_1A824C->_1976FE) {
         case 0:
-            WBH(0x197730) = 5;
+            lbl_2_bss_1A824C->_197730 = 5;
             currentDrawingItem->func = fn_2_5A224;
             break;
         case 1:
-            WBH(0x197730) = 0;
+            lbl_2_bss_1A824C->_197730 = 0;
             currentDrawingItem->func = fn_2_5D26C;
             break;
         case 2:
-            WBH(0x197730) = 2;
+            lbl_2_bss_1A824C->_197730 = 2;
             currentDrawingItem->func = fn_2_5C5B8;
             break;
         case 3:
-            WBH(0x197730) = 4;
+            lbl_2_bss_1A824C->_197730 = 4;
             WCH(0x32) = 13;
             break;
         }
@@ -1367,7 +1305,7 @@ void fn_2_5AFB0(void) {
 
     case 16:
         if (WAH(0x162600)-- == 0) {
-            NODE_S16(currentDrawingItem->currentDrawingItem, 0x10) = 1;
+            currentDrawingItem->currentDrawingItem->state = 1;
             removeCurrentDrawingItem();
             WCH(0x32) = 0;
         }
@@ -1418,23 +1356,23 @@ void fn_2_5AE54(void) {
 
 // .text:0x0005A224 size:0xC30 mapped:0x806992B8
 void fn_2_5A224(void) {
+    RecordCharacterFlags *status = &lbl_80354768;
     DrawingSceneStruct *item = currentDrawingItem;
     DrawingSceneStruct *child;
-    s8 idx;
-    u16 pad;
+    E(u16, INPUT_BUTTON) pad;
 
     switch (WCH(0x32)) {
     case 0:
-        WB(0x197848) = 2;
+        lbl_2_bss_1A824C->_197848 = 2;
         WA(0x162653) = 1;
         SET_MENU(0x54);
         WCH(0x32) = 1;
         break;
     case 1:
-        WBH(0x197706) = 0;
-        WBH(0x197708) = 1;
-        WBH(0x19770A) = 0;
-        fn_2_94854(lbl_2_data_35A0[WBH(0x197706)] + 2);
+        lbl_2_bss_1A824C->selectedCharacter = 0;
+        lbl_2_bss_1A824C->cursorColumn = 1;
+        lbl_2_bss_1A824C->cursorRow = 0;
+        fn_2_94854(lbl_2_data_35A0[lbl_2_bss_1A824C->selectedCharacter] + 2);
         menuCamera_setFollowSlot(-1);
         menuCamera_setEyeFollowsSlot(0);
         menuCamera_snapToPreset();
@@ -1442,10 +1380,9 @@ void fn_2_5A224(void) {
         break;
     case 2:
         updateRecordGridCursor();
-        idx = (s8)WB(0x197863);
-        pad = PADW(idx, 0x2);
+        pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
-            if (lbl_80354768[0xCF18 + lbl_800E869C[WBH(0x197706)]] != 0) {
+            if (status->flags[lbl_800E869C[lbl_2_bss_1A824C->selectedCharacter]] != 0) {
                 WAH(0x162600) = 0x10;
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 WCH(0x32) = 13;
@@ -1453,7 +1390,7 @@ void fn_2_5A224(void) {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
             }
         } else if (pad & INPUT_BUTTON_B) {
-            WBH(0x1976FE) = 0;
+            lbl_2_bss_1A824C->_1976FE = 0;
             WCH(0x32) = 5;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         }
@@ -1467,19 +1404,17 @@ void fn_2_5A224(void) {
         if (WAH(0x162600)-- == 0) WCH(0x32) = 7;
         break;
     case 7:
-        idx = (s8)WB(0x197863);
-        pad = PADW(idx, 0x4);
+        pad = RECORD_PAD.rep;
         if (pad & INPUT_BUTTON_UP) {
-            WBH(0x1976FE) = (WBH(0x1976FE) + 3) % 4;
+            lbl_2_bss_1A824C->_1976FE = (lbl_2_bss_1A824C->_1976FE + 3) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         } else if (pad & INPUT_BUTTON_DOWN) {
-            WBH(0x1976FE) = (WBH(0x1976FE) + 1) % 4;
+            lbl_2_bss_1A824C->_1976FE = (lbl_2_bss_1A824C->_1976FE + 1) % 4;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
-        idx = (s8)WB(0x197863);
-        pad = PADW(idx, 0x2);
+        pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
-            if (WBH(0x1976FE) == 0) {
+            if (lbl_2_bss_1A824C->_1976FE == 0) {
                 WCH(0x32) = 11;
             } else {
                 WCH(0x32) = 8;
@@ -1501,21 +1436,21 @@ void fn_2_5A224(void) {
         break;
     case 10:
         WA(0x1626D8) = 1;
-        switch (WBH(0x1976FE)) {
+        switch (lbl_2_bss_1A824C->_1976FE) {
         case 0:
-            WBH(0x197730) = 5;
+            lbl_2_bss_1A824C->_197730 = 5;
             WCH(0x32) = 11;
             break;
         case 1:
-            WBH(0x197730) = 0;
+            lbl_2_bss_1A824C->_197730 = 0;
             currentDrawingItem->func = fn_2_5D26C;
             break;
         case 2:
-            WBH(0x197730) = 2;
+            lbl_2_bss_1A824C->_197730 = 2;
             currentDrawingItem->func = fn_2_5C5B8;
             break;
         case 3:
-            WBH(0x197730) = 3;
+            lbl_2_bss_1A824C->_197730 = 3;
             currentDrawingItem->func = fn_2_5AFB0;
             break;
         }
@@ -1533,10 +1468,10 @@ void fn_2_5A224(void) {
         WCH(0x32) = 14;
         break;
     case 14:
-        WBH(0x197746) = 1;
+        lbl_2_bss_1A824C->_197746 = 1;
         child = insertSceneTask(fn_2_8E6A4, 2);
         NODE_U8(child, 0x28) = 0;
-        NODE_S16(child, 0x16) = WBH(0x197706);
+        NODE_S16(child, 0x16) = lbl_2_bss_1A824C->selectedCharacter;
         item->state = 0;
         WCH(0x32) = 15;
         break;
@@ -1546,7 +1481,7 @@ void fn_2_5A224(void) {
     case 16:
         WAH(0x162600) = 0x14;
         WA(0x162654) = 1;
-        fn_2_94854(lbl_2_data_35A0[WBH(0x197706)] + 2);
+        fn_2_94854(lbl_2_data_35A0[lbl_2_bss_1A824C->selectedCharacter] + 2);
         WCH(0x32) = 17;
         break;
     case 17:
@@ -1554,8 +1489,7 @@ void fn_2_5A224(void) {
         if (WAH(0x162600)-- == 0) WCH(0x32) = 18;
         break;
     case 18:
-        idx = (s8)WB(0x197863);
-        pad = PADW(idx, 0x2);
+        pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
             WAH(0x162600) = 0x14;
             WA(0x16283E) = 1;
@@ -1623,15 +1557,14 @@ void fn_2_59CF8(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     s8 sub = (s8)NODE_U8(item, 0x28);
     s32 slot;
-    s8 idx;
-    u16 pad;
-    u8 *buf = lbl_80354768;
-    int i;
+    E(u16, INPUT_BUTTON) pad;
+    RecordCharacterFlags *buf = &lbl_80354768;
+    s32 i;
 
     switch (sub) {
     case 0:
-        WB32(0x1976A4) = 0;
-        WB32(0x1976A0) = 0;
+        lbl_2_bss_1A824C->_1976A4 = 0;
+        lbl_2_bss_1A824C->debugSelection = 0;
         NODE_U8(item, 0x28) = 1;
         break;
 
@@ -1641,21 +1574,19 @@ void fn_2_59CF8(void) {
             fn_2_1FF10(slot);
             switch (slot) {
             case 0:
-                if (WB32(0x1976A0) == slot) {
-                    idx = (s8)WB(0x197863);
-                    if ((PADH(idx, 0x2) & INPUT_BUTTON_A) || (s8)PADB(0, 0x13) > 0x32) {
+                if (lbl_2_bss_1A824C->debugSelection == slot) {
+                    if ((RECORD_PAD.trg & INPUT_BUTTON_A) || g_PadInput[0].substickY > 0x32) {
                         NODE_U8(item, 0x28) = 3;
                     }
                 }
                 break;
 
             case 1:
-                if (WB32(0x1976A0) == slot) {
-                    idx = (s8)WB(0x197863);
-                    if (PADH(idx, 0x2) & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        WB(0x19784A) = 1;
-                        WB(0x197846) = 0;
-                        WB(0x197845) = 1;
+                if (lbl_2_bss_1A824C->debugSelection == slot) {
+                    if (RECORD_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        lbl_2_bss_1A824C->_19784A = 1;
+                        lbl_2_bss_1A824C->_197846 = 0;
+                        lbl_2_bss_1A824C->_197845 = 1;
                         lbl_2_bss_A168 = 1;
                         NODE_U8(item, 0x28) = 2;
                     }
@@ -1663,16 +1594,15 @@ void fn_2_59CF8(void) {
                 break;
 
             case 2:
-                if (WB32(0x1976A0) == slot) {
-                    idx = (s8)WB(0x197863);
-                    if (PADH(idx, 0x2) & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
-                        if (buf[0xCF18] == 0) {
-                            for (i = 0; i < (s32)NUM_CHOOSABLE_CHARACTERS; i++) {
-                                buf[(s32)i + 0xCF18] = 1;
+                if (lbl_2_bss_1A824C->debugSelection == slot) {
+                    if (RECORD_PAD.trg & (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) {
+                        if (buf->flags[0] == 0) {
+                            for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+                                buf->flags[i] = 1;
                             }
-                        } else if (buf[0xCF18] == 1) {
-                            for (i = 0; i < (s32)NUM_CHOOSABLE_CHARACTERS; i++) {
-                                buf[(s32)i + 0xCF18] = 0;
+                        } else if (buf->flags[0] == 1) {
+                            for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+                                buf->flags[i] = 0;
                             }
                         }
                     }
@@ -1681,8 +1611,7 @@ void fn_2_59CF8(void) {
             }
         }
 
-        idx = (s8)WB(0x197863);
-        if ((PADH(idx, 0x2) & INPUT_BUTTON_B) || (s8)PADB(0, 0x13) > 0x32) {
+        if ((RECORD_PAD.trg & INPUT_BUTTON_B) || g_PadInput[0].substickY > 0x32) {
             NODE_U8(item, 0x28) = 3;
         }
         break;
@@ -1693,14 +1622,13 @@ void fn_2_59CF8(void) {
             fn_2_1FF0C(slot);
             switch (slot) {
             case 0:
-                if (WB32(0x1976A4) == slot) {
-                    idx = (s8)WB(0x197863);
-                    pad = PADH(idx, 0x2);
+                if (lbl_2_bss_1A824C->_1976A4 == slot) {
+                    pad = RECORD_PAD.trg;
                     if (pad & INPUT_BUTTON_B) {
-                        WB(0x19784A) = 0;
-                        WB(0x197846) = 0;
-                        WB32(0x1976A4) = 0;
-                        WB(0x197845) = 0;
+                        lbl_2_bss_1A824C->_19784A = 0;
+                        lbl_2_bss_1A824C->_197846 = 0;
+                        lbl_2_bss_1A824C->_1976A4 = 0;
+                        lbl_2_bss_1A824C->_197845 = 0;
                         NODE_U8(item, 0x28) = 1;
                     } else {
                         if (pad & INPUT_BUTTON_A) {
@@ -1719,7 +1647,7 @@ void fn_2_59CF8(void) {
         break;
 
     case 3:
-        NODE_S16(item->currentDrawingItem, 0x10) = 1;
+        item->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         NODE_U8(item, 0x28) = 0;
         break;
@@ -1731,13 +1659,11 @@ void fn_2_5979C(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     s8 sub = (s8)NODE_U8(item, 0x28);
     s32 slot;
-    s8 idx;
-    u16 pad;
 
     switch (sub) {
     case 0:
-        WB32(0x1976A4) = 0;
-        WB32(0x1976A0) = 0;
+        lbl_2_bss_1A824C->_1976A4 = 0;
+        lbl_2_bss_1A824C->debugSelection = 0;
         NODE_U8(item, 0x28) = 1;
         break;
 
@@ -1747,21 +1673,19 @@ void fn_2_5979C(void) {
             fn_2_1FF10(slot);
             switch (slot) {
             case 0:
-                if (WB32(0x1976A0) == slot) {
-                    idx = (s8)WB(0x197863);
-                    if ((PADH(idx, 0x2) & INPUT_BUTTON_A) || (s8)PADB(0, 0x13) > 0x32) {
+                if (lbl_2_bss_1A824C->debugSelection == slot) {
+                    if ((RECORD_PAD.trg & INPUT_BUTTON_A) || g_PadInput[0].substickY > 0x32) {
                         NODE_U8(item, 0x28) = 4;
                     }
                 }
                 break;
 
             case 1:
-                if (WB32(0x1976A0) == slot) {
-                    idx = (s8)WB(0x197863);
-                    if (PADH(idx, 0x2) & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        WB(0x19784A) = 1;
-                        WB(0x197846) = 0;
-                        WB(0x197845) = 1;
+                if (lbl_2_bss_1A824C->debugSelection == slot) {
+                    if (RECORD_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        lbl_2_bss_1A824C->_19784A = 1;
+                        lbl_2_bss_1A824C->_197846 = 0;
+                        lbl_2_bss_1A824C->_197845 = 1;
                         lbl_2_bss_A169 = 1;
                         NODE_U8(item, 0x28) = 2;
                     }
@@ -1769,30 +1693,29 @@ void fn_2_5979C(void) {
                 break;
 
             case 2:
-                if (WB32(0x1976A0) == slot) {
-                    idx = (s8)WB(0x197863);
-                    if (PADH(idx, 0x2) & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        WB(0x19784A) = 1;
-                        WB(0x197846) = 2;
+                if (lbl_2_bss_1A824C->debugSelection == slot) {
+                    if (RECORD_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        lbl_2_bss_1A824C->_19784A = 1;
+                        lbl_2_bss_1A824C->_197846 = 2;
                         NODE_U8(item, 0x28) = 3;
                     }
                 }
                 break;
 
             case 3:
-                if (WB32(0x1976A0) == slot) {
-                    idx = (s8)WB(0x197863);
-                    if (PADH(idx, 0x2) & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        lbl_2_bss_1A8244[0xF4] ^= 1;
+                if (lbl_2_bss_1A824C->debugSelection == slot) {
+                    if (RECORD_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
+                        lbl_2_bss_1A8244->_F4 ^= 1;
                         fn_2_5EB78();
                     }
                 }
                 break;
+            case 4:
+                break;
             }
         }
 
-        idx = (s8)WB(0x197863);
-        if ((PADH(idx, 0x2) & INPUT_BUTTON_B) || (s8)PADB(0, 0x13) > 0x32) {
+        if ((RECORD_PAD.trg & INPUT_BUTTON_B) || g_PadInput[0].substickY > 0x32) {
             NODE_U8(item, 0x28) = 4;
         }
         break;
@@ -1803,18 +1726,16 @@ void fn_2_5979C(void) {
             fn_2_1FF0C(slot);
             switch (slot) {
             case 0:
-                if (WB32(0x1976A4) == slot) {
-                    idx = (s8)WB(0x197863);
-                    pad = PADH(idx, 0x2);
-                    if (pad & INPUT_BUTTON_B) {
-                        WB(0x19784A) = 0;
-                        WB(0x197846) = 0;
-                        WB32(0x1976A4) = 0;
-                        WB(0x197845) = 0;
+                if (lbl_2_bss_1A824C->_1976A4 == slot) {
+                    if (RECORD_PAD.trg & INPUT_BUTTON_B) {
+                        lbl_2_bss_1A824C->_19784A = 0;
+                        lbl_2_bss_1A824C->_197846 = 0;
+                        lbl_2_bss_1A824C->_1976A4 = 0;
+                        lbl_2_bss_1A824C->_197845 = 0;
                         NODE_U8(item, 0x28) = 1;
-                    } else if (pad & INPUT_BUTTON_A) {
+                    } else if (RECORD_PAD.trg & INPUT_BUTTON_A) {
                         lbl_2_bss_A169 ^= 1;
-                    } else if (pad & INPUT_BUTTON_START) {
+                    } else if (RECORD_PAD.trg & INPUT_BUTTON_START) {
                         menuCamera_snapToPreset();
                     }
                     if ((s8)lbl_2_bss_A169 != 0) {
@@ -1832,22 +1753,20 @@ void fn_2_5979C(void) {
             fn_2_1FF0C(slot);
             switch (slot) {
             case 0:
-                if (WB32(0x1976A4) == slot) {
-                    idx = (s8)WB(0x197863);
-                    pad = PADH(idx, 0x2);
-                    if (pad & INPUT_BUTTON_B) {
-                        WB(0x19784A) = 0;
-                        WB(0x197846) = 0;
-                        WB32(0x1976A4) = 0;
+                if (lbl_2_bss_1A824C->_1976A4 == slot) {
+                    if (RECORD_PAD.trg & INPUT_BUTTON_B) {
+                        lbl_2_bss_1A824C->_19784A = 0;
+                        lbl_2_bss_1A824C->_197846 = 0;
+                        lbl_2_bss_1A824C->_1976A4 = 0;
                         NODE_U8(item, 0x28) = 1;
-                    } else if ((pad & INPUT_TRIGGER_L) && (PADH(idx, 0x0) & INPUT_BUTTON_A)) {
-                        WBH(0x1972BE) = (WBH(0x1972BE) + 28) % 29;
-                    } else if ((pad & INPUT_TRIGGER_R) && (PADH(idx, 0x0) & INPUT_BUTTON_A)) {
-                        WBH(0x1972BE) = (WBH(0x1972BE) + 1) % 29;
-                    } else if (PADH(idx, 0x4) & INPUT_BUTTON_Y) {
-                        *(f32 *)(lbl_2_bss_1A8248 + WBH(0x1972BE) * 0xBC + 0x2208) -= 0.1f;
-                    } else if (PADH(idx, 0x4) & INPUT_BUTTON_X) {
-                        *(f32 *)(lbl_2_bss_1A8248 + WBH(0x1972BE) * 0xBC + 0x2208) += 0.1f;
+                    } else if ((RECORD_PAD.trg & INPUT_TRIGGER_L) && (RECORD_PAD.hold & INPUT_BUTTON_A)) {
+                        lbl_2_bss_1A824C->_1972BE = (lbl_2_bss_1A824C->_1972BE + 28) % 29;
+                    } else if ((RECORD_PAD.trg & INPUT_TRIGGER_R) && (RECORD_PAD.hold & INPUT_BUTTON_A)) {
+                        lbl_2_bss_1A824C->_1972BE = (lbl_2_bss_1A824C->_1972BE + 1) % 29;
+                    } else if (RECORD_PAD.rep & INPUT_BUTTON_Y) {
+                        *(f32 *)(lbl_2_bss_1A8248 + lbl_2_bss_1A824C->_1972BE * 0xBC + 0x2208) -= 0.1f;
+                    } else if (RECORD_PAD.rep & INPUT_BUTTON_X) {
+                        *(f32 *)(lbl_2_bss_1A8248 + lbl_2_bss_1A824C->_1972BE * 0xBC + 0x2208) += 0.1f;
                     }
                 }
                 break;
@@ -1856,7 +1775,7 @@ void fn_2_5979C(void) {
         break;
 
     case 4:
-        NODE_S16(item->currentDrawingItem, 0x10) = 1;
+        item->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         NODE_U8(item, 0x28) = 0;
         break;
