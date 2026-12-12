@@ -1,4 +1,5 @@
 #include "Unknown/File_0x800127f8.h"
+#include "Unknown/File_0x80034e20.h"
 #include "Dolphin/os.h"
 #include "C3/actor/act.h"
 #include "C3/geoPalette/geoPalette.h"
@@ -134,7 +135,14 @@ typedef struct ModelLoadObject {
     /* 0x018 */ u8 _018[0x2C - 0x18];
     /* 0x02C */ struct ModelSlotBlock* effect;
     /* 0x030 */ struct ModelOwner* owner;
-    /* 0x034 */ u8 _034[0x252 - 0x34];
+    /* 0x034 */ u8 _034[0x62 - 0x34];
+    /* 0x062 */ s16 animId;
+    /* 0x064 */ s16 nextAnimId;
+    /* 0x066 */ s16 queuedAnimId;
+    /* 0x068 */ u8 _068[0x6C - 0x68];
+    /* 0x06C */ s16 _6C;
+    /* 0x06E */ s16 _6E;
+    /* 0x070 */ u8 _070[0x252 - 0x70];
     /* 0x252 */ E(s8, CHAR_ID) charId;
     /* 0x253 */ u8 _253;
     /* 0x254 */ s8 objIndex;
@@ -146,7 +154,25 @@ typedef struct ModelLoadObject {
     /* 0x25A */ u8 fieldingArm;
     /* 0x25B */ u8 battingStance;
     /* 0x25C */ u8 _25C;
-    /* 0x25D */ u8 _25D[0x278 - 0x25D];
+    /* 0x25D */ u8 _25D;
+    /* 0x25E */ u8 _25E;
+    /* 0x25F */ u8 _25F;
+    /* 0x260 */ u8 _260;
+    /* 0x261 */ u8 _261;
+    /* 0x262 */ u8 _262;
+    /* 0x263 */ u8 _263;
+    /* 0x264 */ u8 _264;
+    /* 0x265 */ u8 _265;
+    /* 0x266 */ u8 _266;
+    /* 0x267 */ u8 _267;
+    /* 0x268 */ u8 _268;
+    /* 0x269 */ u8 _269;
+    /* 0x26A */ u8 _26A;
+    /* 0x26B */ u8 _26B;
+    /* 0x26C */ u8 _26C;
+    /* 0x26D */ u8 _26D;
+    /* 0x26E */ u8 _26E;
+    /* 0x26F */ u8 _26F[0x278 - 0x26F];
     /* 0x278 */ u8 isSlotNine;
     /* 0x279 */ u8 _279[0x27C - 0x279];
 } ModelLoadObject;
@@ -506,6 +532,7 @@ static inline void linkHandItemNode(ModelObject* cur, u8 flag) {
 #define CHAR_RECORD_COUNT 54
 #define CHARACTER_FILE_COUNT 19
 #define FIRST_RUNNER_SLOT 9
+#define TOY_FIELD_PLAYER_COUNT 4
 #define OBJECT_SLOT_STRIDE 0x27C
 #define STADIUM_POOL_OBJECT_SIZE 0x27C
 #define STADIUM_POOL_COUNT 13
@@ -955,34 +982,6 @@ static inline int getPartBone(AnimObject* obj, int part) {
 }
 
 #undef NO_BONE
-/* One animation-driven object in hugeAnimStruct's object pool. */
-typedef struct AnimObject_8001b918 {
-    /* 0x000 */ u8 _000[0x62];
-    /* 0x062 */ s16 animId;
-    /* 0x064 */ s16 nextAnimId;
-    /* 0x066 */ s16 queuedAnimId;
-    /* 0x068 */ u8 _068[0x6C - 0x68];
-    /* 0x06C */ s16 _6C;
-    /* 0x06E */ s16 _6E;
-    /* 0x070 */ u8 _070[0x25E - 0x70];
-    /* 0x25E */ u8 _25E;
-    /* 0x25F */ u8 _25F;
-    /* 0x260 */ u8 _260;
-    /* 0x261 */ u8 _261;
-    /* 0x262 */ u8 _262;
-    /* 0x263 */ u8 _263;
-    /* 0x264 */ u8 _264;
-    /* 0x265 */ u8 _265;
-    /* 0x266 */ u8 _266;
-    /* 0x267 */ u8 _267;
-    /* 0x268 */ u8 _268[0x26A - 0x268];
-    /* 0x26A */ u8 _26A;
-    /* 0x26B */ u8 _26B;
-    /* 0x26C */ u8 _26C;
-    /* 0x26D */ u8 _26D;
-    /* 0x26E */ u8 _26E;
-    /* 0x26F */ u8 _26F[0x27C - 0x26F];
-} AnimObject_8001b918; // size 0x27C
 typedef struct {
     /*0x00*/ u8 _00[0x20];
     /*0x20*/ ANIMBank* animBank;
@@ -1891,25 +1890,29 @@ static inline void drawActorEntry(ActorObjectEntry* entry, int group, MtxPtr cam
     }
 }
 
+/* convertTextureHeader stores each index one record after its image header. */
+typedef struct FontTextureFile {
+    /* 0x00 */ u8 _00[sizeof(TextureRecord)];
+    /* 0x20 */ TextureRecord entries[1];
+} FontTextureFile;
+
+static inline TextBank* fontTextureBank(FontTextureFile* file, int index) {
+    return (TextBank*)((u8*)file + file->entries[index].index * sizeof(TextureRecord) + 4);
+}
+
 void fn_80011000(void) {
     s32 i;
-    u8* file = screenTextArray.unk780;
 
     for (i = 0; i < 4; i++) {
-        screenTextArray.unk784[i] = file + ((u32*)file)[i];
+        screenTextArray.unk784[i] = screenTextArray.unk780 + ((u32*)screenTextArray.unk780)[i];
     }
     for (i = 0; i < 4; i++) {
-        u8* tex = screenTextArray.unk784[i];
-
-        convertTextureHeader(tex);
-        tex = screenTextArray.unk784[i];
-        screenTextArray.textBanks[8 + i] = (TextBank*)(tex + *(u16*)(tex + 0x20) * 32 + 4);
+        convertTextureHeader(screenTextArray.unk784[i]);
+        screenTextArray.textBanks[8 + i] = fontTextureBank((FontTextureFile*)screenTextArray.unk784[i], 0);
     }
     convertTextureHeader(screenTextArray.unk794);
     for (i = 0; i < 9; i++) {
-        u8* tex = screenTextArray.unk794;
-
-        screenTextArray.textBanks[12 + i] = (TextBank*)(tex + *(u16*)(tex + 0x20 + i * 0x20) * 32 + 4);
+        screenTextArray.textBanks[12 + i] = fontTextureBank((FontTextureFile*)screenTextArray.unk794, i);
     }
     screenTextArray.texCoordScaleX = 1;
     screenTextArray.texCoordScaleY = 1;
@@ -1939,37 +1942,36 @@ ActorObjectEntry* getAnimObjectActor(ModelStateObject* obj) {
     return &hugeAnimStruct.actorTables[0]->entries[obj->slot];
 }
 
-u8* fn_800111FC(u8* obj, BOOL flag) {
+ModelLoadObject* fn_800111FC(ModelLoadObject* obj, BOOL second) {
+    ModelLoadObject* other;
     s32 idx;
-    u8* rec;
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
         return obj;
     }
-    idx = (s8)obj[0x255] % 4;
-    HA_SLOTS.pool[idx + 4][0x25D] = 0;
-    HA_SLOTS.pool[idx][0x25D] = 0;
-    rec = HA_SLOTS.pool[idx + (flag != 0) * 4];
-    HA_SLOTS.objects[idx] = rec;
-    if ((s8)rec[0x255] != (s8)obj[0x255]) {
-        fn_8001BA44(idx, OBJ_S16(obj, 0x62), obj[0x25F], obj[0x262], 0, obj[0x265], obj[0x269]);
-        OBJ_S16(rec, 0x64) = OBJ_S16(obj, 0x64);
-        OBJ_S16(rec, 0x6C) = OBJ_S16(obj, 0x6C);
-        rec[0x25E] = obj[0x25E];
-        rec[0x260] = obj[0x260];
-        rec[0x263] = obj[0x263];
-        rec[0x266] = obj[0x266];
-        rec[0x26A] = obj[0x26A];
-        rec[0x26D] = obj[0x26D];
-        OBJ_S16(rec, 0x66) = OBJ_S16(obj, 0x66);
-        OBJ_S16(rec, 0x6E) = OBJ_S16(obj, 0x6E);
-        rec[0x261] = obj[0x261];
-        rec[0x264] = obj[0x264];
-        rec[0x267] = obj[0x267];
-        rec[0x26B] = obj[0x26B];
-        rec[0x26E] = obj[0x26E];
+    idx = obj->actorSlot % TOY_FIELD_PLAYER_COUNT;
+    hugeAnimStruct.poolObjects[idx + TOY_FIELD_PLAYER_COUNT]._25D = 0;
+    hugeAnimStruct.poolObjects[idx]._25D = 0;
+    other = hugeAnimStruct.objectPtrs[idx] = &hugeAnimStruct.poolObjects[idx + (second != 0) * TOY_FIELD_PLAYER_COUNT];
+    if (other->actorSlot != obj->actorSlot) {
+        fn_8001BA44(idx, obj->animId, obj->_25F, obj->_262, 0, obj->_265, obj->_269);
+        other->nextAnimId = obj->nextAnimId;
+        other->_6C = obj->_6C;
+        other->_25E = obj->_25E;
+        other->_260 = obj->_260;
+        other->_263 = obj->_263;
+        other->_266 = obj->_266;
+        other->_26A = obj->_26A;
+        other->_26D = obj->_26D;
+        other->queuedAnimId = obj->queuedAnimId;
+        other->_6E = obj->_6E;
+        other->_261 = obj->_261;
+        other->_264 = obj->_264;
+        other->_267 = obj->_267;
+        other->_26B = obj->_26B;
+        other->_26E = obj->_26E;
     }
-    return rec;
+    return other;
 }
 
 void fn_80011358(s32 index, s32 hand) {
@@ -5167,7 +5169,7 @@ BOOL getAnimRelatedCoordinates(int objIndex, int part, VecXYZ* out) {
 
 
 void QueueCharacterAnimation(int objIndex, int animId, int a2, int a3, int a4, int a5, int a6) {
-    AnimObject_8001b918* obj = ((AnimObject_8001b918*)hugeAnimStruct.objects[objIndex]);
+    ModelLoadObject* obj = hugeAnimStruct.objectPtrs[objIndex];
 
     obj->queuedAnimId = animId;
     obj->_6E = a4;
@@ -5181,12 +5183,12 @@ void QueueCharacterAnimation(int objIndex, int animId, int a2, int a3, int a4, i
         obj->_26B = a6;
     }
     if ((animId >= 0x3F && animId < 0x4B) || (animId >= 0x4B && animId < 0x69)) {
-        ((AnimObject_8001b918*)hugeAnimStruct.objects[objIndex])->_26E = 1;
+        hugeAnimStruct.objectPtrs[objIndex]->_26E = 1;
     }
 }
 
 void AnimateCharacter(int objIndex, int animId, int a2, int a3, int a4, int a5, int a6, int a7) {
-    AnimObject_8001b918* obj = ((AnimObject_8001b918*)hugeAnimStruct.objects[objIndex]);
+    ModelLoadObject* obj = hugeAnimStruct.objectPtrs[objIndex];
 
     if (obj == NULL) {
         return;
@@ -5211,7 +5213,7 @@ void AnimateCharacter(int objIndex, int animId, int a2, int a3, int a4, int a5, 
     }
     obj->queuedAnimId = -1;
     if ((animId >= 0x3F && animId < 0x4B) || (animId >= 0x4B && animId < 0x69)) {
-        ((AnimObject_8001b918*)hugeAnimStruct.objects[objIndex])->_26D = 1;
+        hugeAnimStruct.objectPtrs[objIndex]->_26D = 1;
     }
 }
 
