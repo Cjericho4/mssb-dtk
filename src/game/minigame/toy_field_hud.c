@@ -1538,15 +1538,15 @@ void toyfield_offScreenCharacterImage_loadFn(void) {
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_900C);
     for (i = 0; i < 3; i++) {
-        int slot = g_Minigame.minigameControlStruct[1].aIStrength[2 + i];
+        s8 slot = g_Minigame.playerSlots.participantSlot[i];
 
-        if ((s8)slot >= 0) {
-            int frame = g_Minigame.minigameControlStruct[0].characterIndex[(s8)slot] << 16;
+        if (slot >= 0) {
+            int frame = g_Minigame.playerSlots.characterIndex[slot] << 16;
 
             OFFSCREEN_RECORD_AT(scene, 3, i)->frame = frame;
             OFFSCREEN_RECORD_AT(scene, 6, i)->frame = frame;
             OFFSCREEN_RECORD_AT(scene, 9, i)->frame =
-                inMemRoster[0][(s8)g_Minigame.minigameControlStruct[1].aIStrength[2 + i]].stats.CharID << 16;
+                inMemRoster[0][g_Minigame.playerSlots.participantSlot[i]].stats.CharID << 16;
         }
     }
     scene->_18 = 0;
@@ -1568,21 +1568,21 @@ void toyfield_offScreenCharacterImage(void) {
     int k;
     int dx;
     int dz;
-    int slot;
+    s8 slot;
 
     if (animRelated[0x96] == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyField_turnEndState == 0 &&
         g_Minigame.turnOverStatus == 0) {
         s16* bounds = lbl_3_data_D638;
 
         for (i = 0; i < 3; i++) {
-            slot = g_Minigame.minigameControlStruct[1].aIStrength[2 + i];
-            if ((s8)slot < 0) {
+            slot = g_Minigame.playerSlots.participantSlot[i];
+            if (slot < 0) {
                 continue;
             }
             dir = -1;
             alphaX = 0xFF;
             alphaY = 0xFF;
-            getAnimRelatedCoordinates(g_Minigame.minigameControlStruct[0].characterIndex[(s8)slot], 4, &pos);
+            getAnimRelatedCoordinates(g_Minigame.playerSlots.characterIndex[slot], 4, &pos);
             if (!fn_3_1650C(&sx, &sy, FALSE, pos.x, pos.y, pos.z)) {
                 for (k = 0; k < 3; k++) {
                     dx = g_pCamera->_284C.x - pos.x;
