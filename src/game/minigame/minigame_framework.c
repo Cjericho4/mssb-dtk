@@ -780,8 +780,7 @@ void minigames_init(void) {
     animRelated[0xB9] = 0;
     if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
         g_Minigame.challengeModeInd = TRUE;
-        g_Minigame.selectSlotState[g_d_GameSettings._35] = g_d_GameSettings._35;
-        scoutState.humanTeam = g_d_GameSettings._35;
+        g_Minigame.selectSlotState[g_d_GameSettings._35] = scoutState.humanTeam = g_d_GameSettings._35;
         g_Minigame.GameMode_MiniGame = g_d_GameSettings._33;
         clearScoutState();
         g_Minigame.nextGameStatus = GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT;
@@ -816,26 +815,25 @@ void minigames_0x25(void) {
 }
 
 void minigames_setupChallengeRoster(void) {
-    int arr[6];
+    int pool[6];
     int i;
-    int n;
-    int j;
-    int idx;
-    int r;
+    int opponentCount;
+    int slot;
+    int pick;
     int k;
 
     g_Minigame.GameMode_MiniGame = g_d_GameSettings._33;
     g_Minigame.selectSlotState[g_d_GameSettings._35] = 0;
-    n = 0;
+    opponentCount = 0;
     for (i = 0; i < 4; i++) {
         if (g_d_GameSettings._35 == i) {
             g_Minigame.selectSlots[i].charID = (s8)g_d_GameSettings._36;
             g_Minigame.selectSlots[i].confirmedInd = TRUE;
         } else {
             g_Minigame.selectSlotState[i] = 1;
-            n++;
+            opponentCount++;
             g_Minigame.playerSlots.aiStrength[i] = minigameChallengeAIStrength[g_d_GameSettings.challengeDifficulty];
-            if (n >= minigameChallengeOpponentCounts[g_Minigame.GameMode_MiniGame]) {
+            if (opponentCount >= minigameChallengeOpponentCounts[g_Minigame.GameMode_MiniGame]) {
                 break;
             }
         }
@@ -844,30 +842,30 @@ void minigames_setupChallengeRoster(void) {
     g_Minigame.miniGameNumberOfParticipants = minigameChallengeOpponentCounts[g_Minigame.GameMode_MiniGame] + 1;
     g_Minigame.humanPlayerCount = 1;
     g_Minigame.multiPlayerInd = TRUE;
-    g_Minigame.soloMinigameDifficulty = 0;
+    g_Minigame.soloMinigameDifficulty = MINIGAME_DIFFICULTY_MULTIPLAYER_CHALLENGE_EASY;
     for (k = 0; k < 6; k++) {
-        arr[k] = minigameChallengeOpponentPools[g_Minigame.GameMode_MiniGame * 7 + 1 + k];
+        pool[k] = (minigameChallengeOpponentPools + g_Minigame.GameMode_MiniGame * 7)[k + 1];
     }
-    for (idx = j = 0; j < minigameChallengeOpponentCounts[g_Minigame.GameMode_MiniGame]; j++) {
+    for (i = 0, slot = 0; i < minigameChallengeOpponentCounts[g_Minigame.GameMode_MiniGame]; i++) {
         for (;;) {
-            if (g_Minigame.selectSlotState[idx] == 1) {
+            if (g_Minigame.selectSlotState[slot] == 1) {
                 break;
             }
-            idx++;
+            slot++;
         }
-        r = RandomInt_Sim(minigameChallengeOpponentPools[g_Minigame.GameMode_MiniGame * 7] - j);
+        pick = RandomInt_Sim(minigameChallengeOpponentPools[g_Minigame.GameMode_MiniGame * 7] - i);
         for (k = 0; k < 6; k++) {
-            if (arr[k] == 0xFF) {
+            if (pool[k] == (u8)CHAR_ID_NONE) {
                 continue;
             }
-            if (r == 0) {
-                g_Minigame.selectSlots[idx].charID = arr[k];
-                g_Minigame.selectSlots[idx].confirmedInd = TRUE;
-                idx++;
-                arr[k] = 0xFF;
+            if (pick == 0) {
+                g_Minigame.selectSlots[slot].charID = pool[k];
+                g_Minigame.selectSlots[slot].confirmedInd = TRUE;
+                slot++;
+                pool[k] = (u8)CHAR_ID_NONE;
                 break;
             }
-            r--;
+            pick--;
         }
     }
 }
@@ -2355,9 +2353,9 @@ void minigameStartSwitcher(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_8:
+        hugeAnimStruct._307A = 1;
         g_Minigame.retryInd = FALSE;
         g_Minigame.nextDifficultyInd = 0;
-        hugeAnimStruct._307A = 1;
         for (i = 0; i < 4; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 g_Minigame.playerSlots.playOrder[i] = i;
@@ -3378,14 +3376,13 @@ u32 minigame_getAIDrivenInputInd(s8 player) {
 }
 
 int minigame_compareDisplayedPoints(const void* a, const void* b) {
-    int pointsB = g_Minigame.minigamePoints_current_Latest[*(const u8*)b][0];
-    int pointsA = g_Minigame.minigamePoints_current_Latest[*(const u8*)a][0];
+    u8 j = *(u8*)b;
+    u8 i = *(u8*)a;
 
-    if (pointsB == pointsA) {
-        return *(const u8*)a - *(const u8*)b;
-    } else {
-        return pointsB - pointsA;
+    if (g_Minigame.minigamePoints_current_Latest[j][0] != g_Minigame.minigamePoints_current_Latest[i][0]) {
+        return g_Minigame.minigamePoints_current_Latest[j][0] - g_Minigame.minigamePoints_current_Latest[i][0];
     }
+    return i - j;
 }
 
 int minigame_getLeadingPlayer(void) {
@@ -3424,36 +3421,33 @@ BOOL minigame_pointsAllTied(void) {
 }
 
 int minigame_comparePoints(const void* a, const void* b) {
-    int pointsB = g_Minigame.miniGameCurrentPoints[*(const u8*)b];
-    int pointsA = g_Minigame.miniGameCurrentPoints[*(const u8*)a];
+    u8 j = *(u8*)b;
+    u8 i = *(u8*)a;
 
-    if (pointsB == pointsA) {
-        return *(const u8*)a - *(const u8*)b;
-    } else {
-        return pointsB - pointsA;
+    if (g_Minigame.miniGameCurrentPoints[j] != g_Minigame.miniGameCurrentPoints[i]) {
+        return g_Minigame.miniGameCurrentPoints[j] - g_Minigame.miniGameCurrentPoints[i];
     }
+    return i - j;
 }
 
 int minigame_compareGrandPrixTotals(const void* a, const void* b) {
-    u32 valueB = g_Minigame.grandPrixTotals[*(const u8*)b];
-    u32 valueA = g_Minigame.grandPrixTotals[*(const u8*)a];
+    u8 j = *(u8*)b;
+    u8 i = *(u8*)a;
 
-    if (valueB == valueA) {
-        return *(const u8*)a - *(const u8*)b;
-    } else {
-        return valueB - valueA;
+    if (g_Minigame.grandPrixTotals[j] != g_Minigame.grandPrixTotals[i]) {
+        return g_Minigame.grandPrixTotals[j] - g_Minigame.grandPrixTotals[i];
     }
+    return i - j;
 }
 
 int minigame_compareGrandPrixPrevTotals(const void* a, const void* b) {
-    u32 valueB = g_Minigame.grandPrixPrevTotals[*(const u8*)b];
-    u32 valueA = g_Minigame.grandPrixPrevTotals[*(const u8*)a];
+    u8 j = *(u8*)b;
+    u8 i = *(u8*)a;
 
-    if (valueB == valueA) {
-        return *(const u8*)a - *(const u8*)b;
-    } else {
-        return valueB - valueA;
+    if (g_Minigame.grandPrixPrevTotals[j] != g_Minigame.grandPrixPrevTotals[i]) {
+        return g_Minigame.grandPrixPrevTotals[j] - g_Minigame.grandPrixPrevTotals[i];
     }
+    return i - j;
 }
 
 void minigame_rankPlayers(u8 (*order)[2], int mode) {
