@@ -15,7 +15,8 @@ worked:
 - Pass the wall category as the sequence number. Use the actor bone array and animation pipes directly.
 dead ends:
 - Call mm_ScanModelBones. Cast the index or use PM_ENTRY for the second lookup.
-next: Check the type and inlining of the first bone scan.
+- A separate slot for the initial scan does not force the second multiplication. The compiler reuses the stride.
+next: Check the index source across the two animation branches.
 
 ## mm_SetBarrelColour
 worked:

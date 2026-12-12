@@ -5,14 +5,13 @@
 | loadBowserCastle | pending | 95.27 | The target spills the settings address at 8(r1) and keeps the second pad slot in r14. |
 
 ## loadBowserCastle
+dead ends:
+- A separate settings pointer does not cause the spill. A saved pad index spills that value instead of the settings address.
 worked:
 - Store the file indices in the shared collision structure. Use a separate animation slot for the pad.
 - Keep the signed zero-fill loop and the table of prop offsets.
-worked:
 - Use the typed actor table. Advance the animation slot in the fire loop and derive the second pad slot from it.
 - Clear the end flag before setting the second object. The effect address now reaches actRelated in r4.
-dead ends:
-- A separate settings pointer does not cause the spill. A saved pad index spills that value instead of the settings address.
 next: Trace the first and second pad slots through the fire placement loop before changing the frame.
 
 ## Open questions

@@ -9,45 +9,39 @@
 
 ## loadWarioPalace
 dead ends:
-- `-0.017453292f * x`: removes an fneg, adds a pool constant (.rodata 99.82 -> 99.64).
-- Tail-loop guard `if (count > idx)`: +0.36 but +12 B.
-- Stack map: target spills ~9 values across the anim-index block and link loop; ours keeps them in registers. No lever found.
+- Multiplication by -0.017453292f removes fneg and adds a pool constant.
+- A count > idx guard adds 12 bytes.
+- The loader keeps the animation indices and link loop values in registers. The target spills them.
 worked:
-- `lbl_3_bss_A8D0` split into static `lbl_3_bss_ABD0[8]`, `lbl_3_bss_A9D0[8]`, `lbl_3_bss_A8D0[4]` (in that order), so the section base is pooled: 89.97 -> 91.09.
-- .data split 0x182C0-0x188E4 with real initialisers: 83.04 -> 88.89.
-- Each terminator flag (`done`) is a separate u8.
-worked:
-- Split the sun and star placement tables. Use ActorObjectTable entries, a common placement flag and separate object and entry pointers.
+- Keep the A8D0, A9D0 and ABD0 arrays separate so the compiler pools the section base.
+- Use the initializers in .data from 0x182C0 to 0x188E4.
+- Split the sun and star placement tables. Use ActorObjectTable entries and a byte flag for each terminator.
 next: Compare the lifetimes of the model indices across the loader loops.
 
 ## chainChomp_colveSpringForces
 dead ends:
-- `==` / `!=` operand flips, decl swaps, `for (i = count - 1 ...)`: failed.
-- fcmpu operand order: target has mag first, ours emits the constant first.
+- Reordering comparisons, swapping declarations and starting at count - 1 leave the registers reversed.
+- An explicit last index changes the first loop. The target forms count - 1 twice.
 worked:
-- Loop 3 `i++, links++` (walks the links parameter).
-- `spring` declared after `amount`: 98.91.
-worked:
-- Walk the first loop with a separate cursor. Test the lengths directly.
+- Walk the first loop with a separate cursor. Test vector lengths directly.
+- Declare spring after amount. Advance the links parameter in the last loop.
 next: Check whether the spring and damping terms come from a force helper.
 
 ## palaceMinigameObjectLoading
 dead ends:
-- Tail loop wrapped in `if (idx < objectCount)`: 87.23 with +12 B. `u16 idx`: 85.35.
+- An idx < objectCount guard adds 12 bytes. A u16 index changes the loop.
 worked:
-- `u8 done` flag instead of BOOL (clrlwi.).
-- `shadowBit = 0; if (hasShadow && triangles) shadowBit = 1; o->_90b1 = shadowBit;` (a ternary gave neg/or/srwi).
-- .bss split (see loadWarioPalace): 90.53 -> 94.16.
-worked:
-- Use ActorObjectTable entries. Count models and stadium objects separately. Store the head pointer before configuring a spinner.
+- Use a u8 terminator and a conditional assignment for the shadow flag. A ternary emits neg, or and srwi.
+- Split the placement arrays as in loadWarioPalace.
+- Count models and stadium objects separately. Store the head pointer before configuring a spinner.
 next: Check whether the placement count stays live during model loading.
 
 ## fn_3_CBC18
 dead ends:
-- CC1D4 decl swap: no change. CC1D4 walking-pointer form: catastrophic.
+- Swapping the CC1D4 declarations or walking an object pointer leaves the table in the wrong register.
+- A PalaceChompObj local adds a move. A local pointer to the minigame or its Chomp state does not fix the allocation.
 worked:
-- Inlined CC1D4 fixes: `0.017453292f * -ang` with `ang` un-negated (99.13 -> 99.23); `obj++, first++` (99.23 -> 99.28).
-- A PalaceChompObj callback local adds a move and reduces the score to 98.60.
+- Use 0.017453292f * -ang with an unnegated angle. Advance both obj and first.
 next: Check the input type of the inline fn_3_CBAFC call.
 
 ## Open questions

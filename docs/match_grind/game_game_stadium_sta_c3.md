@@ -8,11 +8,10 @@
 dead ends:
 - Passing the plant cursor to both initializers makes the correct frame but extends its lifetime across iterations.
 - Indexing the placement table from zero in each loop loses the saved table pointer.
+- A temporary plant pointer at the loop top, an initializer-specific cursor or synchronized increments still leave the wrong register live. The target uses r3 for the first three byte fields and r16 for both initializers.
 worked:
 - Use ActorObjectTable entries for both model groups. Keep the one-entry idle group separate.
 - Keep the placement cursor and the draw cursor distinct. The count is signed.
-dead ends:
-- A temporary plant pointer at the loop top, an initializer-specific cursor or synchronized increments still leave the wrong register live. The target uses r3 for the first three byte fields and r16 for both initializers.
 next: Check for a helper that takes the object and plant views as separate arguments.
 
 ## Open questions

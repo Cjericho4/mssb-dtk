@@ -25,7 +25,8 @@ worked:
 - Use the minigame pointer to index the current AI flag.
 dead ends:
 - Route the whole input loop through the pointer. Cache the roster ID or human count.
-next: Try a shared helper for the two AI flag tests.
+- An inline helper for both AI checks uses r7 for the minigame base. A slot temporary does not restore r3.
+next: Check whether the input loop keeps the minigame address live across the pitch selection.
 
 ## minigameHudWallBallScoreboard
 dead ends:

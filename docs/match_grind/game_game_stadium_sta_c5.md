@@ -10,44 +10,39 @@
 
 ## loadDKJungle
 dead ends:
-- Routing lbl_3_bss_B154 slots through DKJungleBss in the loader: 86.74 (extra spill), reverted.
-- Chained `_34` alloc: -0.02, not applied.
+- Access to the B154 slots through DKJungleBss adds a spill. Chaining the _34 allocation does not help.
 worked:
-- Moved .data 0x1B820-0x1BA88 into the unit (DKJungleBarrelLauncherTable, KlaptrapTable, DrawHooks types): 83.70 -> 87.41.
-
+- Use the barrel launcher, Klaptrap and draw hook tables at .data 0x1B820 to 0x1BA88.
 next: Check the model helper and the u8 model index after the field models.
 
 ## processJungleObjectCollisions
 dead ends:
-- `int last = objectCount - 1` feeding both i and obj: 94.94.
-- Other declaration orders: 95.05, 94.84.
-- The target tests offset 0x9D from the incoming view pointer at +0xD0. The loop sets the pointer for the next iteration at +0x16C. The donor uses an uninitialized pointer.
-next: Determine if the first object can have a shadow. Do not assume a valid object at the view address.
+- A shared last index for i and obj does not match. Reordering declarations does not help.
+- At +0xD0 the target tests byte 0x9D using the incoming view pointer. The loop sets the next object pointer at +0x16C. The donor reads an uninitialized pointer.
+next: Check the first shadow test at the caller. Do not assume a stadium object at the view address.
 
 ## handleBarrelFiring
 dead ends:
-- `lbl_3_bss_AEE0[1]` used directly: 96.58.
-- `u8* base` local with fn_3_F4DAC pasted: 90.66.
-- Named statics for the flags: 97.62 (from 97.91).
-- StadiumObject* parameter: -0.8.
+- Direct flag subscripts or a byte pointer and the expanded fn_3_F4DAC body change the register allocation.
+- A StadiumObject parameter loses the typed cannon fields.
 worked:
 - Split the launch lock and chance flags at AEE1 and AEE2. Read the contact position in mode 2 and the landing spot in mode 1.
 next: Check the lifetime of the inline sound helper in both launch paths.
 
 ## dkBarrelAdvanceMotion
 dead ends:
-- Permuter search: nothing.
+- Reordering the trigonometric locals or passing the combined coordinates directly to fabsInline does not fix the register pair.
 worked:
 - Assign z and x separately. Test PSVECMag directly. Call fn_3_F3A5C for the position and rotation.
 next: Check the two unused trigonometric calls in fn_3_F2724 for an inline rotation helper.
 
 ## handleDKJungleBarrel
 dead ends:
-- Permuter search: nothing.
 - A direct g_Fielders subscript or a combined knockout call breaks the match in dkBarrelKnockFielder.
+- A wider parameter with a signed byte cast shifts more registers in the helper.
 worked:
 - Use an s32 collision result and test its low signed byte. Call fn_3_F3A04 on a wall hit.
-next: Check the field type of the fielder index and the signature of processFielderKnockout.
+next: Check the lifetime of the attached Klaptrap counter across the knockout call.
 
 ## Open questions
 - Identify the enum names for the Klaptrap and cannon states.
