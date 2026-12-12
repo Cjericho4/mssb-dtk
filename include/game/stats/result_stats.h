@@ -17,6 +17,15 @@ typedef struct {
     /* 0xA */ u8 _0A[2];
 } MVPPointWeights; // size: 0xC
 
+typedef struct {
+    /* 0x0 */ u8 outsWhileLeading;
+    /* 0x1 */ u8 holdEligible;
+    /* 0x2 */ s8 pitcherMark; // -1 until the player pitches in this inning
+    /* 0x3 */ E(s8, FIELDING_POSITION) lastFieldingPosition;
+    /* 0x4 */ s8 _04;
+} PitchingInfo; // size: 0x5
+
+extern PitchingInfo pitchingInfo_A_H[2][9];
 extern MVPPointWeights mvpPointWeights;
 
 void MVPCalculation(void);

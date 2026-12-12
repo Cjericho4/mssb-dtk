@@ -10,8 +10,6 @@
 #include "static/UnknownHomes_Static.h"
 
 extern VecXZ base_MoundCoordinates[5];
-// Per team, per roster slot: outs recorded while the pitcher's team led.
-extern u8 pitchingInfo_A_H[2][9][5];
 
 #define FIELDER_STATS(f) BatterStats_P1_P2[g_GameLogic.teamFielding][g_Fielders[f].rosterLocation]
 #define FIELDING_ORDER(i) g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][i]
@@ -606,7 +604,7 @@ void postPlayTrackStats(void) {
                 }
                 if (g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total >
                     g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total) {
-                    pitchingInfo_A_H[g_GameLogic.awayTeamBattingInd_battingTeam][pitcher][0] +=
+                    pitchingInfo_A_H[g_GameLogic.awayTeamBattingInd_battingTeam][pitcher].outsWhileLeading +=
                         g_BallsStrikesOuts.outs - g_BallsStrikesOuts.storedOuts;
                 }
             }

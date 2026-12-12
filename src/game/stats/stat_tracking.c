@@ -1,10 +1,10 @@
 #define SQRT2_LINKAGE static
 #include "game/stats/stat_tracking.h"
+#include "game/stats/result_stats.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/baserunning/play_result_tracking.h"
 
-extern s8 pitchingInfo_A_H[2][9][5];
 extern s8 lineUpInfoStruct[2][9][4];
 extern s16 lbl_3_data_5EDC[];
 extern int getAdjustedPitcherStamina(int team, int rosterID, int amount);
@@ -103,8 +103,8 @@ void initializeStats(void) {
             PitcherStats_P1_P2[team][i].strikeouts = 0;
             PitcherStats_P1_P2[team][i].starPitchesThrown = 0;
 
-            pitchingInfo_A_H[team][i][0] = 0;
-            pitchingInfo_A_H[team][i][1] = 0;
+            pitchingInfo_A_H[team][i].outsWhileLeading = 0;
+            pitchingInfo_A_H[team][i].holdEligible = 0;
         }
     }
 
@@ -256,13 +256,13 @@ void resetGameControlVars_duringNewInning(void) {
     storedInningInfo.consecutiveHBP = 0;
     storedInningInfo.consecutiveWalksOrHBP = 0;
     for (slot = 0; slot < 9; slot++) {
-        pitchingInfo_A_H[g_GameLogic.teamFielding][slot][2] = -1;
-        pitchingInfo_A_H[g_GameLogic.teamFielding][slot][3] = -1;
-        pitchingInfo_A_H[g_GameLogic.teamFielding][slot][4] = -1;
+        pitchingInfo_A_H[g_GameLogic.teamFielding][slot].pitcherMark = -1;
+        pitchingInfo_A_H[g_GameLogic.teamFielding][slot].lastFieldingPosition = -1;
+        pitchingInfo_A_H[g_GameLogic.teamFielding][slot]._04 = -1;
     }
     pitchingInfo_A_H[g_GameLogic.teamFielding]
-                    [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0]][2] =
-        0;
+                    [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.awayTeamBattingInd_battingTeam][0][0]]
+                        .pitcherMark = 0;
 }
 
 // .text:0x0007AFE4 size:0x14C mapped:0x806BA078
@@ -350,17 +350,17 @@ void updatePitcherFieldingPositions(void) {
     int k;
     int pitcher = getLineupPlayer(0);
 
-    if (pitchingInfo_A_H[g_GameLogic.teamFielding][pitcher][2] < 0) {
-        pitchingInfo_A_H[g_GameLogic.teamFielding][pitcher][2] = 0;
+    if (pitchingInfo_A_H[g_GameLogic.teamFielding][pitcher].pitcherMark < 0) {
+        pitchingInfo_A_H[g_GameLogic.teamFielding][pitcher].pitcherMark = 0;
     } else {
-        pitchingInfo_A_H[g_GameLogic.teamFielding][pitcher][4] = 0;
+        pitchingInfo_A_H[g_GameLogic.teamFielding][pitcher]._04 = 0;
     }
     for (k = 1; k < 10; k++) {
         int pos = getLineupPosition(k);
         int idx = getLineupPlayer(k);
-        if (pos > 0 && pitchingInfo_A_H[g_GameLogic.teamFielding][idx][2] == 0 &&
-            pos != pitchingInfo_A_H[g_GameLogic.teamFielding][idx][3]) {
-            pitchingInfo_A_H[g_GameLogic.teamFielding][idx][3] = pos;
+        if (pos > 0 && pitchingInfo_A_H[g_GameLogic.teamFielding][idx].pitcherMark == 0 &&
+            pos != pitchingInfo_A_H[g_GameLogic.teamFielding][idx].lastFieldingPosition) {
+            pitchingInfo_A_H[g_GameLogic.teamFielding][idx].lastFieldingPosition = pos;
         }
     }
 }
@@ -521,7 +521,7 @@ void postPitchStatUpdating(int arg) {
             if (leadChange) {
                 runs++;
                 if (runs >= 0) {
-                    pitchingInfo_A_H[fieldingTeam][pitcher][1] = 0;
+                    pitchingInfo_A_H[fieldingTeam][pitcher].holdEligible = 0;
                 }
             }
         }
@@ -600,7 +600,7 @@ void postPitchStatUpdating(int arg) {
                 if (leadChange) {
                     runs++;
                     if (runs >= 0) {
-                        pitchingInfo_A_H[fieldingTeam][g_Runners[i].pitcherWhoLetRunnerOnBase][1] = 0;
+                        pitchingInfo_A_H[fieldingTeam][g_Runners[i].pitcherWhoLetRunnerOnBase].holdEligible = 0;
                     }
                 }
             }
@@ -701,8 +701,8 @@ void updatePitcherStatsOnScoreChange(void) {
         }
     }
     if (diff >= 0) {
-        pitchingInfo_A_H[g_GameLogic.teamFielding][g_GameLogic.battingOrderAndPositionMapping[battingTeam][0][0]][1] =
-            0;
+        pitchingInfo_A_H[g_GameLogic.teamFielding][g_GameLogic.battingOrderAndPositionMapping[battingTeam][0][0]]
+            .holdEligible = 0;
     }
 }
 
@@ -734,7 +734,7 @@ void checkSaveSituation(void) {
     }
     pitcher = g_GameLogic.battingOrderAndPositionMapping[battingTeam][0][0];
     g_Scores._B7[battingTeam] = pitcher;
-    pitchingInfo_A_H[g_GameLogic.teamFielding][pitcher][1] = 1;
+    pitchingInfo_A_H[g_GameLogic.teamFielding][pitcher].holdEligible = 1;
 }
 
 // .text:0x00079ACC size:0x308 mapped:0x806B8B60

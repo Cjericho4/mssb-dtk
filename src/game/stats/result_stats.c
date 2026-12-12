@@ -9,7 +9,6 @@
 
 extern void starMissionsWholeGame(void);
 extern u8 lbl_80354768[];
-extern u8 pitchingInfo_A_H[2][9][5];
 extern u8 abResultList[2][100];
 
 #define NO_HITTER_TRACKER storedInningInfo.noHitterTracker[g_GameLogic.awayTeamBattingInd_battingTeam]
@@ -188,7 +187,7 @@ void updateStatsBasedOnABResult(int rosterID, int result, int fielder, int rbis)
     }
     if (g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total >
         g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total) {
-        pitchingInfo_A_H[g_GameLogic.awayTeamBattingInd_battingTeam][pitcherSlot][0] +=
+        pitchingInfo_A_H[g_GameLogic.awayTeamBattingInd_battingTeam][pitcherSlot].outsWhileLeading +=
             g_BallsStrikesOuts.outs - g_BallsStrikesOuts.storedOuts;
     }
     if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN) {
@@ -364,15 +363,15 @@ void endOfGameStats_MVP(void) {
             for (k = 0; k < 9; k++) {
                 if (i == g_Scores.winnerCd) {
                     if (k == StatsScreenScores.winningPitcher) {
-                        pitchingInfo_A_H[StatsScreenScores.winnerSlot][k][1] = 0;
+                        pitchingInfo_A_H[StatsScreenScores.winnerSlot][k].holdEligible = 0;
                     }
                     if (k == StatsScreenScores.savePitcher) {
-                        pitchingInfo_A_H[StatsScreenScores.winnerSlot][k][1] = 0;
+                        pitchingInfo_A_H[StatsScreenScores.winnerSlot][k].holdEligible = 0;
                     }
                 }
                 if (i == (g_Scores.winnerCd ^ 1)) {
                     if (k == StatsScreenScores.losingPitcher) {
-                        pitchingInfo_A_H[StatsScreenScores.winnerSlot ^ 1][k][1] = 0;
+                        pitchingInfo_A_H[StatsScreenScores.winnerSlot ^ 1][k].holdEligible = 0;
                     }
                 }
             }
@@ -380,8 +379,8 @@ void endOfGameStats_MVP(void) {
     }
 
     for (j = 0; j < 9; j++) {
-        PitcherStats_P1_P2[0][j]._13[6] += pitchingInfo_A_H[0][j][1];
-        PitcherStats_P1_P2[1][j]._13[6] += pitchingInfo_A_H[1][j][1];
+        PitcherStats_P1_P2[0][j]._13[6] += pitchingInfo_A_H[0][j].holdEligible;
+        PitcherStats_P1_P2[1][j]._13[6] += pitchingInfo_A_H[1][j].holdEligible;
     }
     StatsScreenScores.inning = g_Scores.Inning;
     MVPCalculation();
@@ -487,14 +486,14 @@ void winningPitcher(void) {
                 cur = &ps[k];
                 if (startPitcher != k && b3 != k) {
                     if (bestIdx == -1) {
-                        if (pitchingInfo_A_H[w][k][0] != 0 && bestVal == 0) {
+                        if (pitchingInfo_A_H[w][k].outsWhileLeading != 0 && bestVal == 0) {
                             bestIdx = k;
-                            bestVal = pitchingInfo_A_H[w][k][0];
+                            bestVal = pitchingInfo_A_H[w][k].outsWhileLeading;
                         }
-                    } else if (pitchingInfo_A_H[w][k][0] > bestVal) {
+                    } else if (pitchingInfo_A_H[w][k].outsWhileLeading > bestVal) {
                         bestIdx = k;
-                        bestVal = pitchingInfo_A_H[w][k][0];
-                    } else if (bestVal == pitchingInfo_A_H[w][k][0]) {
+                        bestVal = pitchingInfo_A_H[w][k].outsWhileLeading;
+                    } else if (bestVal == pitchingInfo_A_H[w][k].outsWhileLeading) {
                         cmp = &ps[bestIdx];
                         if (cur->earnedRunsAllowed < cmp->earnedRunsAllowed) {
                             bestIdx = k;
