@@ -227,15 +227,6 @@ menus/rep_0C50.c:
 menus/rep_0CA0.c:
 	.rodata     start:0x00000CA0 end:0x00000CF0
 
-menus/rep_0CF0.c:
-	.rodata     start:0x00000CF0 end:0x00000D40
-
-menus/rep_0D40.c:
-	.rodata     start:0x00000D40 end:0x00000D90
-
-menus/rep_0D90.c:
-	.rodata     start:0x00000D90 end:0x00000DE0
-
 menus/text_71EC4.c:
 	.text       start:0x00071EC4 end:0x000744C8
 
@@ -260,8 +251,20 @@ menus/text_8082C.c:
 	.data       start:0x0002D920 end:0x0002D998
 
 menus/text_82CF0.c:
-	.text       start:0x00082CF0 end:0x0008563C
-	.data       start:0x0002E2F0 end:0x0002E608
+	.text       start:0x00082CF0 end:0x000854B0
+	.data       start:0x0002D998 end:0x0002E328
+	.bss        start:0x0000ABC0 end:0x0000B298
+
+menus/rep_0CF0.c:
+	.text       start:0x000854B0 end:0x0008563C
+	.rodata     start:0x00000CF0 end:0x00000D40
+	.data       start:0x0002E328 end:0x0002E608
+
+menus/rep_0D40.c:
+	.rodata     start:0x00000D40 end:0x00000D90
+
+menus/rep_0D90.c:
+	.rodata     start:0x00000D90 end:0x00000DE0
 
 menus/rep_0DE0.c:
 	.text       start:0x0008563C end:0x0008782C

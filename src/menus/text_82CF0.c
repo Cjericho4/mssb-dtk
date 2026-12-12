@@ -19,26 +19,112 @@ extern GameSetUpStep gameSetUpStep;
 extern u8 lbl_800FEF70[0x5D0];
 extern u8 lbl_803CBCD8[8];
 extern u8 lbl_2_data_2B4DC[];
-extern u8 lbl_2_data_2DC84[8];
-extern u8 lbl_2_data_2DC8C[0x3A0];
 extern int menuCursors[0x16];
 extern u8 superstarUnlocked[0x130];
 extern u8 lbl_800EFBA4[];
-extern u8 lbl_2_data_2E02C[0x2C0];
 extern CssWork cssWork;
-extern s8 lbl_2_data_2E2EC[];
 extern u8 lbl_803CBBC4[];
-extern u8 lbl_2_data_2D998[];
-extern u8 lbl_2_bss_ABC0[];
 
 void fn_80053FE8(void);
 void relatedToTeamSelection3(void);
-void fn_8004CA08(s32 frames);
-void fn_8004A34C(u8 *buf, s32 a, s32 b, s32 c, s32 d);
-void fn_8004C9FC(void);
-void fn_80023CF4(s32 flag);
 void sndFXStartEx(s32 sfxId, u8 volume, u32 pan, s32 unk);
 BOOL maybeCheckAndResetGrapicsElement(void *scene, int handle, int frame);
+
+static u8 lbl_2_bss_ABC4[0x6D4];
+static u8 lbl_2_bss_ABC0;
+
+static char lbl_2_data_2D998[2][0x20] = { "BAT FIRST", "BAT LAST" };
+static char lbl_2_data_2D9D8[2][0x20] = { "FL", "PC" };
+static char lbl_2_data_2DA18[4][4] = { "RR", "RL", "LR", "LL" };
+static char lbl_2_data_2DA28[2][0x20] = { "OFF", "ON" };
+static char lbl_2_data_2DA68[5][0x20] = {
+    "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET",
+};
+static char lbl_2_data_2DB08[8][0x20] = {
+    "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
+};
+static u32 lbl_2_data_2DC08[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
+static s16 lbl_2_data_2DC28[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
+static u8 lbl_2_data_2DC40[2][13] = {
+    { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
+    { 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7 },
+};
+static u8 lbl_2_data_2DC5C[40] = {
+    2, 5, 4, 3, 8, 3, 4, 5, 2, 6, 0, 1, 8, 6, 7, 1, 2, 0, 7, 4,
+    4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
+};
+static E(u8, STADIUM_ID) lbl_2_data_2DC84[8] = {
+    STADIUM_ID_MARIO_STADIUM, STADIUM_ID_PEACH_GARDEN, STADIUM_ID_WARIO_PALACE,
+    STADIUM_ID_YOHSI_PARK, STADIUM_ID_DK_JUNGLE, STADIUM_ID_BOWSERS_CASTLE,
+};
+static UIRecordDescriptor lbl_2_data_2DC8C[] = {
+    { 0, 31, { 0 }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 6, { 0 }, 1, 0 },
+    { 0, 31, { 0 }, 0xFFFFFF00, 0, 20, UI_NO_PARENT, 6, { 0 }, 1, 0 },
+    { 0, 33, { 0 }, 0xFFFFFFFF, 1, 7, UI_NO_PARENT, 6, { 0 }, 1, 0 },
+    { 0, 35, { 0 }, 0xFFFFFFFF, 1, 7, UI_NO_PARENT, 6, { 0 }, 1, 0 },
+    { 0, 38, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 6, { 0 }, 1, 0 },
+    { 0, 29, { 0 }, 0xFFFFFFFF, 1, 6, UI_NO_PARENT, 6, { 0 }, 1, 0 },
+    { 0, 27, { 0 }, 0xFFFFFF00, 0, 5, 5, 6, { 0 }, 1, 5 },
+    { 0, 27, { 0 }, 0xFFFFFF00, 0, 5, 5, 6, { 0 }, 1, 4 },
+    { 0, 27, { 0 }, 0xFFFFFF00, 0, 5, 5, 6, { 0 }, 1, 3 },
+    { 0, 27, { 0 }, 0xFFFFFF00, 0, 5, 5, 6, { 0 }, 1, 2 },
+    { 0, 27, { 0 }, 0xFFFFFF00, 0, 5, 5, 6, { 0 }, 1, 1 },
+    { 0, 27, { 0 }, 0xFFFFFF00, 0, 5, 5, 6, { 0 }, 1, 0 },
+    { UI_DESC_END },
+    { 0, 31, { 0 }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 6, { 0 }, 1, 0 },
+    { 0, 31, { 0 }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 6, { 0 }, 1, 0 },
+    { 0, 33, { 0 }, 0xFFFFFFFF, 1, 7, UI_NO_PARENT, 6, { 0 }, 1, 0 },
+    { 0, 35, { 0 }, 0xFFFFFFFF, 1, 7, UI_NO_PARENT, 6, { 0 }, 1, 0 },
+    { 0, 38, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 6, { 0 }, 1, 0 },
+    { 0, 28, { 0 }, 0xFFFFFFFF, 1, 6, UI_NO_PARENT, 6, { 0 }, 1, 0 },
+    { 0, 27, { 0 }, 0xFFFFFFFF, 0, 5, 5, 6, { 0 }, 1, 4 },
+    { 0, 27, { 0 }, 0xFFFFFFFF, 0, 5, 5, 6, { 0 }, 1, 3 },
+    { 0, 27, { 0 }, 0xFFFFFFFF, 0, 5, 5, 6, { 0 }, 1, 2 },
+    { 0, 27, { 0 }, 0xFFFFFFFF, 0, 5, 5, 6, { 0 }, 1, 1 },
+    { 0, 27, { 0 }, 0xFFFFFFFF, 0, 5, 5, 6, { 0 }, 1, 0 },
+    { UI_DESC_END },
+    { 0, 301, { 0 }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, 301, { 0 }, 0xFFFFFF00, 1, 22, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, 302, { 0 }, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { UI_DESC_END },
+};
+static UIRecordDescriptor lbl_2_data_2E02C[] = {
+    { 0, 32, { 0 }, 0xFFFFFFFF, 0, 21, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 33, { 0 }, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 37, { 0 }, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 105, { 0 }, 0xFFFFFFFF, 0, 21, 2, 9, { 0 }, 1, 3 },
+    { 0, 105, { 0 }, 0xFFFFFFFF, 0, 21, 2, 9, { 0 }, 1, 2 },
+    { 0, 105, { 0 }, 0xFFFFFFFF, 0, 21, 2, 9, { 0 }, 1, 1 },
+    { 0, 105, { 0 }, 0xFFFFFFFF, 0, 21, 2, 9, { 0 }, 1, 0 },
+    { 0, 99, { 0 }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 98, { 0 }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 36, { 0 }, 0xFFFFFFFF, 2, 8, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 97, { 0 }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 90, { 0 }, 0xFFFFFFFF, 0, 7, 10, 9, { 0 }, 1, 0 },
+    { 0, 93, { 0 }, 0xFFFFFFFF, 0, 7, 10, 9, { 0 }, 1, 1 },
+    { UI_DESC_END },
+};
+
+static u32 lbl_2_data_2E1EC[][4] = {
+    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
+    { 0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 },
+    { 0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 },
+    { 0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC },
+    { 0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 },
+    { 0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 },
+    { 0x0000040B, 0x40016980, 0x0EA31000, 0x0000E700 },
+    { 0x0000040B, 0x40016980, 0x0EA3F800, 0x0000D64C },
+    { 0x0000040B, 0x40016980, 0x0EA4D000, 0x0000C900 },
+    { 0x0000040B, 0x40016980, 0x0EA5A000, 0x0000CFFC },
+    { 0x0000040B, 0x40016980, 0x0EA67000, 0x0000D720 },
+    { 0x0000040B, 0x40016980, 0x0EA74800, 0x0000D6CC },
+    { 0x0000040B, 0x40016980, 0x0EA82000, 0x0000D21C },
+    { 0x0000040B, 0x40016980, 0x0EA8F800, 0x0000D0BC },
+    { 0x0000040B, 0x40016980, 0x0EA9D000, 0x0000B544 },
+    { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 },
+};
+static s8 lbl_2_data_2E2EC = -1;
+static s8 lbl_2_data_2E2ED = -1;
 
 static inline BOOL stadiumStepIsClear(u8 step) {
     return step == 0 ? TRUE : FALSE;
@@ -61,59 +147,18 @@ static inline UIRecord *stadiumCursorRec(TextScene *scene, s32 base, s32 cursor)
 }
 
 #define STADIUM_REC(scene, index) stadiumRec(scene, index)
+#define STADIUM_TIMER(scene) (*(u16 *)((u8 *)(scene) + 0x18))
+#define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
+#define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
 
-static inline BOOL stadiumIsLocked(u8 *icons, s32 stadium) {
+
+static inline s16 stadiumPreviewIcon(s32 current, s16 special) {
     BOOL locked = FALSE;
-    if (icons[stadium] == 1 && superstarUnlocked[0xF5] == 0) {
+
+    if (lbl_2_data_2DC84[menuCursors[0x11]] == STADIUM_ID_BOWSERS_CASTLE && superstarUnlocked[0xF5] == 0) {
         locked = TRUE;
     }
-    return locked;
-}
-
-// .text:0x000854B0 size:0x18C mapped:0x806C4544
-void fn_2_854B0(void) {
-    switch (menuControlVariables->currentState) {
-    case 0:
-        fn_8004CA08(0x258);
-        fn_8004A34C(cardCheck, 0, 0x4A, 0, 0);
-        menuControlVariables->currentState = 2;
-        break;
-    case 2:
-        switch (cardCheck[0x45]) {
-        case 2:
-        case 4: {
-            s32 next;
-
-            fn_8004C9FC();
-            fn_80023CF4(cardCheck[0x45] == 2);
-            next = 4;
-            if (cardCheck[0x45] == 2) {
-                next = 3;
-            }
-            menuControlVariables->currentState = next;
-            break;
-        }
-        }
-        break;
-    case 3:
-        fn_8004A34C(cardCheck, 0, 0x4B, 0, 0);
-        menuControlVariables->currentState = 6;
-        break;
-    case 4:
-        fn_8004A34C(cardCheck, 0, 0x4C, 0, 0);
-        menuControlVariables->currentState = 6;
-        break;
-    case 6:
-        switch (cardCheck[0x45]) {
-        case 2:
-            changeScreenVariables(1);
-            fn_8004CA08(-1);
-            break;
-        }
-        break;
-    default:
-        break;
-    }
+    return locked ? special : lbl_2_data_2DC84[current];
 }
 
 // .text:0x00085310 size:0x1A0 mapped:0x806C43A4
@@ -230,16 +275,16 @@ void stadiumScreenAnimations_maybe(void) {
     s8 icon;
     DrawingSceneStruct *node;
 
-    addGraphicsElementToScene(node = currentDrawingItem, (UIRecordDescriptor *)lbl_2_data_2DC8C);
+    addGraphicsElementToScene(node = currentDrawingItem, lbl_2_data_2DC8C);
     for (i = 0; i < 6; i++) {
-        if (superstarUnlocked[0xF5] == 0 && lbl_2_data_2DC84[i] == 1) {
+        if (superstarUnlocked[0xF5] == 0 && lbl_2_data_2DC84[i] == STADIUM_ID_BOWSERS_CASTLE) {
             icon = 6;
         } else {
             icon = lbl_2_data_2DC84[i];
         }
         load_Icon(node, i + 6, 2, 0x1E, icon);
     }
-    if (superstarUnlocked[0xF5] == 0 && lbl_2_data_2DC84[menuCursors[0x11]] == 1) {
+    if (superstarUnlocked[0xF5] == 0 && lbl_2_data_2DC84[menuCursors[0x11]] == STADIUM_ID_BOWSERS_CASTLE) {
         icon = 0x12;
     } else {
         icon = lbl_2_data_2DC84[menuCursors[0x11]];
@@ -255,199 +300,80 @@ void stadiumScreenAnimations_maybe(void) {
 // .text:0x000845A8 size:0xA00 mapped:0x806C363C
 void fn_2_845A8(void) {
     TextScene *scene = (TextScene *)currentDrawingItem;
-    u8 *tbl = lbl_2_data_2D998;
-    s32 cursor;
-    s32 count;
+    u8 base;
+    s32 first;
     s32 i;
+    s32 current;
     s32 icon;
-    s32 labelIcon;
-    u8 *icons;
 
-    if (lbl_803CBCD8[4] != 0) {
+    if (lbl_803CBCD8[4]) {
         lbl_803CBCD8[4] = 0;
-        ((s8 *)tbl)[0x954] = -1;
+        lbl_2_data_2E2EC = -1;
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
         return;
     }
-
-    ((s8 *)tbl)[0x955] = -1;
+    lbl_2_data_2E2ED = -1;
     switch (gameSetUpStep.currentCharacterSelectProcess[0]) {
     case 0x27:
-        if (stadiumStepIsClear(gameSetUpStep.stepFlags[7][0])) {
-            stadiumRec(scene, 0)->frame = 0;
-            stadiumRec(scene, 0)->playMode = UI_PLAY_FORWARD;
-            cursor = menuCursors[0x11];
-            stadiumRec(scene, 4)->frame = 0;
-            stadiumRec(scene, 4)->playMode = UI_PLAY_FORWARD;
-            for (i = 6; i < 12; i++) {
-                stadiumRec(scene, i)->rgba = (stadiumRec(scene, i)->rgba & ~0xFF) | 0xFF;
-            }
-            stadiumCursorRec(scene, 6, cursor)->frame = 0x10000;
-            stadiumCursorRec(scene, 6, cursor)->playMode = UI_PLAY_FORWARD;
-            makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[7][0] = 1;
-        }
-        if (gameSetUpStep.stepFlags[7][0] == 1) {
-            count = maybeCheckAndResetGrapicsElement(scene, 0, 10) != 0;
-            if (count + (maybeCheckAndResetGrapicsElement(scene, 4, 20) != 0) == 2) {
-                tbl[0x954] = menuCursors[0x11];
-                makeCursorMovable(0);
-                gameSetUpStep.stepFlags[7][0] = 2;
-            }
-        }
+        fn_2_84388(scene);
         break;
     case 0x24:
-        if (stadiumStepIsClear(gameSetUpStep.stepFlags[7][0])) {
-            stadiumRec(scene, 0)->frame = 0xA0000;
-            stadiumRec(scene, 1)->frame = 0xA0000;
-            stadiumRec(scene, 0)->playMode = UI_PLAY_BACKWARD;
-            stadiumRec(scene, 1)->playMode = UI_PLAY_BACKWARD;
-            stadiumRec(scene, 2)->playMode = UI_PLAY_BACKWARD;
-            stadiumRec(scene, 3)->playMode = UI_PLAY_BACKWARD;
-            stadiumRec(scene, 5)->playMode = UI_PLAY_BACKWARD;
-            stadiumRec(scene, 4)->playMode = UI_PLAY_BACKWARD;
-            makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[7][0] = 1;
-        }
-        if (gameSetUpStep.stepFlags[7][0] == 1) {
-            count = maybeCheckAndResetGrapicsElement(scene, 0, 0) != 0;
-            count += maybeCheckAndResetGrapicsElement(scene, 1, 0) != 0;
-            count += maybeCheckAndResetGrapicsElement(scene, 2, 0) != 0;
-            count += maybeCheckAndResetGrapicsElement(scene, 3, 0) != 0;
-            count += maybeCheckAndResetGrapicsElement(scene, 5, 0) != 0;
-            if (count == 5) {
-                tbl[0x954] = menuCursors[0x11];
-                makeCursorMovable(0);
-                gameSetUpStep.stepFlags[7][0] = 2;
-                ((s8 *)tbl)[0x954] = -1;
-                removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
-                removeCurrentDrawingItem();
-            }
-        }
+        fn_2_84194(scene);
         break;
     case 0x26:
-        if (stadiumStepIsClear(gameSetUpStep.stepFlags[7][0])) {
-            stadiumRec(scene, 0)->playMode = UI_PLAY_BACKWARD;
-            stadiumRec(scene, 1)->frame = 0;
-            stadiumRec(scene, 1)->playMode = UI_PLAY_STOP;
-            stadiumRec(scene, 2)->playMode = UI_PLAY_FORWARD;
-            stadiumRec(scene, 5)->playMode = UI_PLAY_FORWARD;
-            stadiumRec(scene, 3)->playMode = UI_PLAY_FORWARD;
-            stadiumRec(scene, 4)->frame = 0x280000;
-            stadiumRec(scene, 4)->playMode = UI_PLAY_BACKWARD;
-            makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[7][0] = 1;
-        }
-        if (gameSetUpStep.stepFlags[7][0] == 1) {
-            count = maybeCheckAndResetGrapicsElement(scene, 0, 10) != 0;
-            if (count + (maybeCheckAndResetGrapicsElement(scene, 4, 20) != 0) == 2) {
-                cursor = menuCursors[0x11];
-                if (superstarUnlocked[0xF5] == 0 && cursor != 0) {
-                    cursor -= 1;
-                }
-                tbl[0x954] = cursor;
-                makeCursorMovable(0);
-                gameSetUpStep.stepFlags[7][0] = 2;
-            }
-        }
+        fn_2_837D8(scene);
         break;
     case 0x25:
-        if (stadiumStepIsClear(gameSetUpStep.stepFlags[7][0])) {
-            stadiumRec(scene, 0)->frame = 0xA0000;
-            stadiumRec(scene, 1)->frame = 0;
-            stadiumRec(scene, 0)->playMode = UI_PLAY_FORWARD;
-            stadiumRec(scene, 1)->playMode = UI_PLAY_STOP;
-            stadiumRec(scene, 2)->playMode = UI_PLAY_BACKWARD;
-            stadiumRec(scene, 3)->playMode = UI_PLAY_BACKWARD;
-            stadiumRec(scene, 5)->playMode = UI_PLAY_BACKWARD;
-            stadiumRec(scene, 4)->playMode = UI_PLAY_FORWARD;
-            makeCursorUnmovable(0);
-            gameSetUpStep.stepFlags[7][0] = 1;
-        }
-        if (gameSetUpStep.stepFlags[7][0] == 1) {
-            count = maybeCheckAndResetGrapicsElement(scene, 0, 20) != 0;
-            count += maybeCheckAndResetGrapicsElement(scene, 2, 0) != 0;
-            count += maybeCheckAndResetGrapicsElement(scene, 5, 0) != 0;
-            count += maybeCheckAndResetGrapicsElement(scene, 3, 0) != 0;
-            if (count == 4) {
-                tbl[0x954] = menuCursors[0x11];
-                makeCursorMovable(0);
-                gameSetUpStep.stepFlags[7][0] = 2;
-            }
-        }
+        fn_2_83974(scene);
         break;
     case 0x31:
-        if ((stadiumRec(scene, 0)->frame >> 16) == 0x14) {
-            stadiumRec(scene, 0)->playMode = UI_PLAY_FORWARD;
-        }
-        if ((stadiumRec(scene, 0)->frame >> 16) == 0x1E) {
-            lbl_803CBCD8[4] = 1;
-            makeCursorMovable(0);
-            gameSetUpStep.stepFlags[8][0] = 2;
-        }
+        fn_2_83744(scene);
         break;
     case 0x28:
         stadiumRandomRelated(scene, menuCursors[0x11]);
         break;
     }
-
-    if (lbl_803CBCD8[4] != 0) {
-        return;
-    }
-    if (gameSetUpStep.currentCharacterSelectProcess[0] == 0x25) {
-        return;
-    }
-    if (gameSetUpStep.currentCharacterSelectProcess[0] == 0x24) {
-        return;
-    }
-    cursor = menuCursors[0x11];
-    if (menuControlVariables->currentScreen == 0xD) {
-        return;
-    }
-    if (cssWork.stadiumChosen != 0) {
-        return;
-    }
-    if ((s8)tbl[0x954] != cursor) {
-        return;
-    }
-    if ((s8)tbl[0x955] != -1) {
-        return;
-    }
-    icons = tbl + 0x2EC;
-    if (superstarUnlocked[0xF5] == 0 && icons[cursor] == 1) {
-        load_Icon(scene, 0, 1, 0x20, 0x12);
-        load_Icon(scene, 1, 1, 0x20, 0x12);
-        return;
-    }
-    for (i = 0; i < 3; i++) {
-        if (*(u16 *)((u8 *)scene + 0x18) == i * 100) {
-            u8 base = icons[cursor];
-            icon = base + i * 6;
-            if (lbl_2_bss_ABC0[0] != 0) {
-                lbl_2_bss_ABC0[0] = 0;
-                labelIcon = base + 0xC;
-            } else if (i != 0) {
-                labelIcon = base + (i - 1) * 6;
-            } else {
-                labelIcon = base;
+    if (lbl_803CBCD8[4] == 0 && gameSetUpStep.currentCharacterSelectProcess[0] != 0x25 &&
+        gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
+        current = menuCursors[0x11];
+        if (menuControlVariables->currentScreen != 13 && cssWork.stadiumChosen == 0 && lbl_2_data_2E2EC == current &&
+            lbl_2_data_2E2ED == -1) {
+            if (superstarUnlocked[0xF5] == 0 && lbl_2_data_2DC84[current] == STADIUM_ID_BOWSERS_CASTLE) {
+                load_Icon(scene, 0, 1, 0x20, 0x12);
+                load_Icon(scene, 1, 1, 0x20, 0x12);
+                return;
             }
-            stadiumRec(scene, 0)->frame = 0;
-            stadiumRec(scene, 1)->frame = 0xA0000;
-            load_Icon(scene, 0, 1, 0x20, icon);
-            load_Icon(scene, 1, 1, 0x20, labelIcon);
-            stadiumRec(scene, 0)->rgba = (stadiumRec(scene, 0)->rgba & ~0xFF) | 0xFF;
-            stadiumRec(scene, 1)->rgba = (stadiumRec(scene, 1)->rgba & ~0xFF) | 0xFF;
-            stadiumRec(scene, 0)->playMode = UI_PLAY_FORWARD;
-            stadiumRec(scene, 1)->playMode = UI_PLAY_BACKWARD;
+            for (i = 0; i < 3; i++) {
+                if (STADIUM_TIMER(scene) == i * 100) {
+                    base = lbl_2_data_2DC84[current];
+                    first = base + i * 6;
+                    if (lbl_2_bss_ABC0) {
+                        icon = base + 12;
+                        lbl_2_bss_ABC0 = 0;
+                    } else if (i != 0) {
+                        icon = base + (i - 1) * 6;
+                    } else {
+                        icon = base;
+                    }
+                    SCENE_RECORD(scene, 0)->frame = 0;
+                    SCENE_RECORD(scene, 1)->frame = 10 << 16;
+                    load_Icon(scene, 0, 1, 0x20, first);
+                    load_Icon(scene, 1, 1, 0x20, icon);
+                    SCENE_RECORD(scene, 0)->rgba = (SCENE_RECORD(scene, 0)->rgba & 0xFFFFFF00) | 0xFF;
+                    SCENE_RECORD(scene, 1)->rgba = (SCENE_RECORD(scene, 1)->rgba & 0xFFFFFF00) | 0xFF;
+                    SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+                    SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+                }
+            }
+            maybeCheckAndResetGrapicsElement(scene, 0, 10);
+            maybeCheckAndResetGrapicsElement(scene, 1, 0);
+            STADIUM_TIMER(scene)++;
+            if ((s32)STADIUM_TIMER(scene) > 300) {
+                STADIUM_TIMER(scene) = 0;
+                lbl_2_bss_ABC0 = 1;
+            }
         }
-    }
-    maybeCheckAndResetGrapicsElement(scene, 0, 10);
-    maybeCheckAndResetGrapicsElement(scene, 1, 0);
-    *(u16 *)((u8 *)scene + 0x18) += 1;
-    if ((s32)*(u16 *)((u8 *)scene + 0x18) > 0x12C) {
-        *(u16 *)((u8 *)scene + 0x18) = 0;
-        lbl_2_bss_ABC0[0] = 1;
     }
 }
 
@@ -469,17 +395,17 @@ void fn_2_84388(TextScene *scene) {
         stadiumCursorRec(scene, 6, cursor)->frame = 0x10000;
         stadiumCursorRec(scene, 6, cursor)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[7][0] = 1;
+        gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_PLAYING;
     }
 
-    if (gameSetUpStep.stepFlags[7][0] != 1) {
+    if (gameSetUpStep.stepFlags[7][0] != SET_UP_STEP_PLAYING) {
         return;
     }
     count = maybeCheckAndResetGrapicsElement(scene, 0, 0xA) != 0;
     if (count + (maybeCheckAndResetGrapicsElement(scene, 4, 0x14) != 0) == 2) {
-        lbl_2_data_2E2EC[0] = menuCursors[0x11];
+        lbl_2_data_2E2EC = menuCursors[0x11];
         makeCursorMovable(0);
-        gameSetUpStep.stepFlags[7][0] = 2;
+        gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_DONE;
     }
 }
 
@@ -497,10 +423,10 @@ void fn_2_84194(TextScene *scene) {
         ((u8 *)graphicsRelatedArray[scene->firstHandle + 5].object)[0x68] = 4;
         ((u8 *)graphicsRelatedArray[scene->firstHandle + 4].object)[0x68] = 4;
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[7][0] = 1;
+        gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_PLAYING;
     }
 
-    if (gameSetUpStep.stepFlags[7][0] != 1) {
+    if (gameSetUpStep.stepFlags[7][0] != SET_UP_STEP_PLAYING) {
         return;
     }
     count = maybeCheckAndResetGrapicsElement(scene, 0, 0) != 0;
@@ -509,97 +435,94 @@ void fn_2_84194(TextScene *scene) {
     count += maybeCheckAndResetGrapicsElement(scene, 3, 0) != 0;
     count += maybeCheckAndResetGrapicsElement(scene, 5, 0) != 0;
     if (count == 5) {
-        lbl_2_data_2E2EC[0] = menuCursors[0x11];
+        lbl_2_data_2E2EC = menuCursors[0x11];
         makeCursorMovable(0);
-        gameSetUpStep.stepFlags[7][0] = 2;
-        lbl_2_data_2E2EC[0] = -1;
+        gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_DONE;
+        lbl_2_data_2E2EC = -1;
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x00083B34 size:0x660 mapped:0x806C2BC8
-void stadiumRandomRelated(TextScene *scene, s32 arg) {
-    u8 *tbl = lbl_2_data_2D998;
-    s16 icon;
-    s32 need;
-    s32 count;
+void stadiumRandomRelated(TextScene *scene, s32 current) {
     s32 i;
+    s16 icon;
+    u8 previousIcon;
+    s32 ready;
+    s32 expected;
 
     if (stadiumStepIsClear(gameSetUpStep.stepFlags[7][0])) {
-        for (i = 6; i < 12; i++) {
-            stadiumRec(scene, i)->playMode = UI_PLAY_STOP;
-            stadiumRec(scene, i)->frame = 0;
+        for (i = 0; i < 6; i++) {
+            CHANNEL_RECORD(scene, i, 6)->playMode = UI_PLAY_STOP;
+            CHANNEL_RECORD(scene, i, 6)->frame = 0;
         }
         if (lbl_803CBCD8[0] != 0) {
-            if ((s8)lbl_803CBCD8[1] == 0) {
-                stadiumRec(scene, 0)->rgba = (stadiumRec(scene, 0)->rgba & ~0xFF) | 0xFF;
-                stadiumRec(scene, 1)->rgba = (stadiumRec(scene, 1)->rgba & ~0xFF) | 0xFF;
-                stadiumRec(scene, 0)->frame = 0;
-                stadiumRec(scene, 1)->frame = 0xA0000;
-                load_Icon(scene, 0, 1, 0x20, (lbl_2_data_2D998 + 0x2EC)[arg]);
-                if ((s8)tbl[0x954] == -1) {
-                    load_Icon(scene, 1, 1, 0x20, (lbl_2_data_2D998 + 0x2EC)[arg]);
+            if (*(s8 *)&lbl_803CBCD8[1] == 0) {
+                SCENE_RECORD(scene, 0)->rgba = (SCENE_RECORD(scene, 0)->rgba & 0xFFFFFF00) | 0xFF;
+                SCENE_RECORD(scene, 1)->rgba = (SCENE_RECORD(scene, 1)->rgba & 0xFFFFFF00) | 0xFF;
+                SCENE_RECORD(scene, 0)->frame = 0;
+                SCENE_RECORD(scene, 1)->frame = 10 << 16;
+                load_Icon(scene, 0, 1, 0x20, lbl_2_data_2DC84[current]);
+                if (lbl_2_data_2E2EC == -1) {
+                    load_Icon(scene, 1, 1, 0x20, lbl_2_data_2DC84[current]);
                 } else {
-                    load_Icon(scene, 1, 1, 0x20, (lbl_2_data_2D998 + 0x2EC)[(s8)tbl[0x954]]);
+                    load_Icon(scene, 1, 1, 0x20, lbl_2_data_2DC84[lbl_2_data_2E2EC]);
                 }
-                stadiumRec(scene, 0)->playMode = UI_PLAY_FORWARD;
-                stadiumRec(scene, 1)->playMode = UI_PLAY_FORWARD;
-                arg = (s8)tbl[0x954];
+                SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+                SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
+                current = lbl_2_data_2E2EC;
             }
         } else {
-            stadiumRec(scene, 0)->rgba = (stadiumRec(scene, 0)->rgba & ~0xFF) | 0xFF;
-            stadiumRec(scene, 1)->rgba = (stadiumRec(scene, 1)->rgba & ~0xFF) | 0xFF;
-            stadiumRec(scene, 0)->frame = 0;
-            stadiumRec(scene, 1)->frame = 0xA0000;
-            icon = stadiumIsLocked(lbl_2_data_2D998 + 0x2EC, menuCursors[0x11]) ? 0x12 : (lbl_2_data_2D998 + 0x2EC)[arg];
-            load_Icon(scene, 0, 1, 0x20, icon);
-            if ((s8)tbl[0x954] == -1) {
-                icon = stadiumIsLocked(lbl_2_data_2D998 + 0x2EC, menuCursors[0x11]) ? 0x12 : (lbl_2_data_2D998 + 0x2EC)[arg];
-                load_Icon(scene, 1, 1, 0x20, icon);
+            SCENE_RECORD(scene, 0)->rgba = (SCENE_RECORD(scene, 0)->rgba & 0xFFFFFF00) | 0xFF;
+            SCENE_RECORD(scene, 1)->rgba = (SCENE_RECORD(scene, 1)->rgba & 0xFFFFFF00) | 0xFF;
+            SCENE_RECORD(scene, 0)->frame = 0;
+            SCENE_RECORD(scene, 1)->frame = 10 << 16;
+            load_Icon(scene, 0, 1, 0x20, stadiumPreviewIcon(current, 0x12));
+            if (lbl_2_data_2E2EC == -1) {
+                load_Icon(scene, 1, 1, 0x20, stadiumPreviewIcon(current, 0x12));
             } else {
-                u8 prev = (lbl_2_data_2D998 + 0x2EC)[(s8)tbl[0x954]];
-                if (prev == 1 && superstarUnlocked[0xF5] == 0) {
+                previousIcon = lbl_2_data_2DC84[lbl_2_data_2E2EC];
+                if (previousIcon == STADIUM_ID_BOWSERS_CASTLE && superstarUnlocked[0xF5] == 0) {
                     icon = 0x12;
                 } else {
-                    icon = prev;
+                    icon = previousIcon;
                 }
                 load_Icon(scene, 1, 1, 0x20, icon);
             }
-            stadiumRec(scene, 0)->playMode = UI_PLAY_FORWARD;
-            stadiumRec(scene, 1)->playMode = UI_PLAY_BACKWARD;
+            SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+            SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
         }
-        stadiumCursorRec(scene, 6, arg)->frame = 0x10000;
-        stadiumCursorRec(scene, 6, arg)->playMode = UI_PLAY_FORWARD;
-        icon = stadiumIsLocked(lbl_2_data_2D998 + 0x2EC, menuCursors[0x11]) ? 6 : (lbl_2_data_2D998 + 0x2EC)[arg];
-        stadiumRec(scene, 2)->frame = 0;
+        CHANNEL_RECORD(scene, current, 6)->frame = 1 << 16;
+        CHANNEL_RECORD(scene, current, 6)->playMode = UI_PLAY_FORWARD;
+        icon = stadiumPreviewIcon(current, 6);
+        SCENE_RECORD(scene, 2)->frame = 0;
         load_Icon(scene, 2, 1, 0x22, icon);
-        icon = stadiumIsLocked(lbl_2_data_2D998 + 0x2EC, menuCursors[0x11]) ? 6 : (lbl_2_data_2D998 + 0x2EC)[arg];
-        stadiumRec(scene, 3)->frame = 0;
+        icon = stadiumPreviewIcon(current, 6);
+        SCENE_RECORD(scene, 3)->frame = 0;
         load_Icon(scene, 3, 1, 0x25, icon);
         load_Icon(scene, 3, 3, 0x24, icon);
-        stadiumRec(scene, 3)->playMode = UI_PLAY_FORWARD;
-        gameSetUpStep.stepFlags[7][0] = 1;
+        SCENE_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
+        gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_PLAYING;
     }
-
-    if (gameSetUpStep.stepFlags[7][0] == 1) {
-        count = 0;
-        need = 0;
-        if ((s8)lbl_803CBCD8[1] == 0) {
-            count = maybeCheckAndResetGrapicsElement(scene, 0, 0xA) != 0;
-            count += maybeCheckAndResetGrapicsElement(scene, 1, 0) != 0;
-            need = 3;
-            count += maybeCheckAndResetGrapicsElement(scene, arg + 6, 4) != 0;
+    if (gameSetUpStep.stepFlags[7][0] == SET_UP_STEP_PLAYING) {
+        ready = 0;
+        expected = 0;
+        if (*(s8 *)&lbl_803CBCD8[1] == 0) {
+            ready = maybeCheckAndResetGrapicsElement(scene, 0, 10) != 0;
+            ready += maybeCheckAndResetGrapicsElement(scene, 1, 0) != 0;
+            expected += 3;
+            ready += maybeCheckAndResetGrapicsElement(scene, current + 6, 4) != 0;
         }
-        if (count == need) {
-            tbl[0x955] = tbl[0x954];
-            tbl[0x954] = arg;
-            *(u16 *)((u8 *)scene + 0x18) = 0;
-            if ((s8)lbl_803CBCD8[1] < 0) {
+        if (ready == expected) {
+            lbl_2_data_2E2ED = lbl_2_data_2E2EC;
+            lbl_2_data_2E2EC = current;
+            STADIUM_TIMER(scene) = 0;
+            if (*(s8 *)&lbl_803CBCD8[1] < 0) {
                 lbl_803CBCD8[1] = 0;
                 lbl_803CBCD8[0] = 0;
             }
-            gameSetUpStep.stepFlags[7][0] = 2;
+            gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_DONE;
             gameSetUpStep.currentCharacterSelectProcess[0] = 0;
         }
     }
@@ -619,10 +542,10 @@ void fn_2_83974(TextScene *scene) {
         ((u8 *)graphicsRelatedArray[scene->firstHandle + 5].object)[0x68] = 4;
         ((u8 *)graphicsRelatedArray[scene->firstHandle + 4].object)[0x68] = 1;
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[7][0] = 1;
+        gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_PLAYING;
     }
 
-    if (gameSetUpStep.stepFlags[7][0] != 1) {
+    if (gameSetUpStep.stepFlags[7][0] != SET_UP_STEP_PLAYING) {
         return;
     }
     count = maybeCheckAndResetGrapicsElement(scene, 0, 0x14) != 0;
@@ -630,9 +553,9 @@ void fn_2_83974(TextScene *scene) {
     count += maybeCheckAndResetGrapicsElement(scene, 5, 0) != 0;
     count += maybeCheckAndResetGrapicsElement(scene, 3, 0) != 0;
     if (count == 4) {
-        lbl_2_data_2E2EC[0] = menuCursors[0x11];
+        lbl_2_data_2E2EC = menuCursors[0x11];
         makeCursorMovable(0);
-        gameSetUpStep.stepFlags[7][0] = 2;
+        gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_DONE;
     }
 }
 
@@ -650,10 +573,10 @@ void fn_2_837D8(TextScene *scene) {
         stadiumRec(scene, 4)->frame = 0x280000;
         stadiumRec(scene, 4)->playMode = UI_PLAY_BACKWARD;
         makeCursorUnmovable(0);
-        gameSetUpStep.stepFlags[7][0] = 1;
+        gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_PLAYING;
     }
 
-    if (gameSetUpStep.stepFlags[7][0] != 1) {
+    if (gameSetUpStep.stepFlags[7][0] != SET_UP_STEP_PLAYING) {
         return;
     }
     count = maybeCheckAndResetGrapicsElement(scene, 0, 0xA) != 0;
@@ -663,9 +586,9 @@ void fn_2_837D8(TextScene *scene) {
         if (superstarUnlocked[0xF5] == 0 && cursor != 0) {
             cursor -= 1;
         }
-        lbl_2_data_2E2EC[0] = cursor;
+        lbl_2_data_2E2EC = cursor;
         makeCursorMovable(0);
-        gameSetUpStep.stepFlags[7][0] = 2;
+        gameSetUpStep.stepFlags[7][0] = SET_UP_STEP_DONE;
     }
 }
 
@@ -704,7 +627,7 @@ void fn_2_834F0(void) {
     TextScene *scene = (TextScene *)node;
     s32 i;
 
-    addGraphicsElementToScene(node, (UIRecordDescriptor *)lbl_2_data_2E02C);
+    addGraphicsElementToScene(node, lbl_2_data_2E02C);
     for (i = 0; i < 4; i++) {
         if (cssWork.challengeStadiumMaxCursor < i) {
             load_Icon(node, i + 3, 1, 0x6B, 4);
