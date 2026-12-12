@@ -290,65 +290,6 @@ static inline ParticleGroup* findGroupAfter(ParticleGroup* g, u8 id) {
     return g;
 }
 
-static inline ParticleGroup* linkNewGroup(ParticleGroup* g, BOOL (*update)(u8*), u8 type, u8 priority, u8 kind) {
-    ParticleGroup* prev;
-    ParticleGroup* succ;
-
-    if (g == NULL) {
-        return NULL;
-    }
-    lbl_803CBC80 = ((ParticleGroup*)lbl_803CBC80)->next;
-    g->update = update;
-    g->priority = priority;
-    g->type = type;
-    g->active = TRUE;
-    g->kind = kind;
-    g->next = NULL;
-    g->prev = NULL;
-
-    prev = (ParticleGroup*)lbl_803CBC84;
-    while ((succ = prev->next) != NULL && succ->priority < g->priority) {
-        prev = succ;
-    }
-    g->next = succ;
-    if (g->next != NULL) {
-        g->next->prev = g;
-    }
-    g->prev = prev;
-    prev->next = g;
-    return g;
-}
-
-static inline ParticleGroup* linkNewGroupOrNull(ParticleGroup* g, BOOL (*update)(u8*), u8 type, u8 priority, u8 kind) {
-    ParticleGroup* prev;
-    ParticleGroup* succ;
-
-    if (g == NULL) {
-        g = NULL;
-    } else {
-        lbl_803CBC80 = ((ParticleGroup*)lbl_803CBC80)->next;
-        g->update = update;
-        g->priority = priority;
-        g->type = type;
-        g->active = TRUE;
-        g->kind = kind;
-        g->next = NULL;
-        g->prev = NULL;
-
-        prev = (ParticleGroup*)lbl_803CBC84;
-        while ((succ = prev->next) != NULL && succ->priority < g->priority) {
-            prev = succ;
-        }
-        g->next = succ;
-        if (g->next != NULL) {
-            g->next->prev = g;
-        }
-        g->prev = prev;
-        prev->next = g;
-    }
-    return g;
-}
-
 static inline void initSparkNodes(ParticleGroup* g, ParticleSpawnParams* src) {
     ParticleNode* node;
 
@@ -479,7 +420,7 @@ void* fn_800339F0(int arg0, u8 arg1);
 void freeParticleEffect(void* effect);
 BOOL particleGroupTypeExists(u8 id);
 void pitchingMachinePitching(u8 arg0);
-void* fn_800337CC(void* buf, int count, int requireAll);
+ParticleGroup* fn_800337CC(void* buf, int count, int requireAll);
 void fn_80033794(void* particles);
 void fn_80033620(ParticleGroup* group);
 f32 fn_800335EC(s32 angle);
@@ -497,7 +438,7 @@ void fn_800317C4(void* group, Vec* pos, u8* cfg);
 BOOL fn_80031034(u8* group);
 void fn_80030D88(s32 arg0, s32 arg1, u8* arg2, s32 id);
 void fn_80030720(void* group, Vec* pos, Vec* dir, u8* cfg);
-void fn_80030470(s32 arg0, s32 arg1, s32 arg2, u8* arg3, u8 id);
+void fn_80030470(Vec* start, Vec* dir, Vec* end, u8* params, int id);
 void fn_8002FDB8(void* group, Vec* pos, Vec* dir, Vec* vel, u8* cfg);
 BOOL fn_8002F9FC(u8* group);
 void fn_8002F5F4(Vec* start, Vec* dir, u8* hdr);
@@ -771,10 +712,32 @@ void fn_80033B58(void* file, int idx, int wrapS, int wrapT) {
 }
 
 void* allocParticleEffect(void* update, int priority, int kind, int count, int requireAll, u8 type) {
-    ParticleGroup* g;
+    ParticleGroup* g = fn_800337CC(lbl_803CBC80, count, requireAll);
+    ParticleGroup* prev;
 
-    g = fn_800337CC(lbl_803CBC80, count, requireAll);
-    return linkNewGroup(g, update, type, priority, kind);
+    if (g == NULL) {
+        return NULL;
+    }
+    prev = (ParticleGroup*)lbl_803CBC84;
+    lbl_803CBC80 = ((ParticleGroup*)lbl_803CBC80)->next;
+    g->update = update;
+    g->priority = priority;
+    g->type = type;
+    g->active = TRUE;
+    g->kind = kind;
+    g->next = NULL;
+    g->prev = NULL;
+
+    while (prev->next != NULL && prev->next->priority < g->priority) {
+        prev = prev->next;
+    }
+    g->next = prev->next;
+    if (g->next != NULL) {
+        g->next->prev = g;
+    }
+    g->prev = prev;
+    prev->next = g;
+    return g;
 }
 
 void* fn_800339F0(int arg0, u8 arg1) {
@@ -835,7 +798,7 @@ void pitchingMachinePitching(u8 arg0) {
     }
 }
 
-void* fn_800337CC(void* buf, int count, int requireAll) {
+ParticleGroup* fn_800337CC(void* buf, int count, int requireAll) {
     s32 taken = 0;
     ParticleNode* cur = lbl_803CBC74;
     ParticleNode* last = NULL;
@@ -990,8 +953,7 @@ void fn_800332B8(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2) {
 void fn_800330CC(s32 count, void* owner, Vec* pos, Vec* vel, s32 a7, u32 a8, f32 f1, f32 f2) {
     ParticleGroup* g;
 
-    g = fn_800337CC(lbl_803CBC80, count, TRUE);
-    g = linkNewGroupOrNull(g, fn_800328E0, 1, 0x80, 0);
+    g = allocParticleEffect(fn_800328E0, 0x80, 0, count, TRUE, 1);
     if (g != NULL) {
         g->texture = a8;
         memcpy((u8*)g + 0x18, pos, 0xC);
@@ -1245,8 +1207,7 @@ void fn_80032284(Vec* pos) {
     cfg.endSize = 700000;
     cfg.life = 0x20;
 
-    g = fn_800337CC(lbl_803CBC80, 1, TRUE);
-    g = linkNewGroupOrNull(g, fn_8002E3DC, 7, 0x80, 0);
+    g = allocParticleEffect(fn_8002E3DC, 0x80, 0, 1, TRUE, 7);
     if (g != NULL) {
         g->texture = cfg.texture;
         node = (FlareNode*)g->nodes;
@@ -1275,8 +1236,7 @@ void fn_80032064(Vec* pos, u8* params) {
     f32 div = 100000.0f;
 
     lbl_800F787C.texture = lbl_803CBD0C;
-    g = fn_800337CC(lbl_803CBC80, 1, TRUE);
-    g = linkNewGroupOrNull(g, fn_8002E828, 6, 0x80, 0);
+    g = allocParticleEffect(fn_8002E828, 0x80, 0, 1, TRUE, 6);
     if (g != NULL) {
         g->texture = cfg->texture;
         node = (FlareNode*)g->nodes;
@@ -1334,8 +1294,7 @@ void fn_80031CA4(s32 arg0, u8* arg1) {
             found->count += g->count;
         }
     } else {
-        g = fn_800337CC(lbl_803CBC80, *(s32*)(arg1 + 0x8), TRUE);
-        g = linkNewGroup(g, fn_80031034, 5, 0x11, 0);
+        g = allocParticleEffect(fn_80031034, 0x11, 0, *(s32*)(arg1 + 0x8), TRUE, 5);
         if (g != NULL) {
             g->_18 = 0;
             fn_800317C4(g, (Vec*)arg0, arg1);
@@ -1577,8 +1536,7 @@ void fn_80030D88(s32 arg0, s32 arg1, u8* arg2, s32 id) {
             found->count += g->count;
         }
     } else {
-        g = fn_800337CC(lbl_803CBC80, *(s32*)(arg2 + 0x8), TRUE);
-        g = linkNewGroup(g, fn_80031034, id, 0x11, 0);
+        g = allocParticleEffect(fn_80031034, 0x11, 0, *(s32*)(arg2 + 0x8), TRUE, id);
         if (g != NULL) {
             g->_18 = 0;
             fn_80030720(g, (Vec*)arg0, (Vec*)arg1, arg2);
@@ -1665,30 +1623,28 @@ void fn_80030720(void* group, Vec* pos, Vec* dir, u8* cfg) {
     }
 }
 
-void fn_80030470(s32 arg0, s32 arg1, s32 arg2, u8* arg3, u8 id) {
-    ParticleGroup tmp;
-    ParticleGroup* found;
-    ParticleGroup* g;
-    ParticleNode* tail;
+void fn_80030470(Vec* start, Vec* dir, Vec* end, u8* params, int id) {
+    ParticleGroup* found = findGroupAfter(NULL, id);
 
-    found = findGroupAfter(NULL, id);
     if (found != NULL) {
-        g = fn_800337CC(&tmp, *(s32*)(arg3 + 0x8), TRUE);
-        if (g != NULL) {
-            fn_8002FDB8(g, (Vec*)arg0, (Vec*)arg1, (Vec*)arg2, arg3);
+        ParticleGroup tmp;
+        ParticleNode* tail;
+        ParticleGroup* added = fn_800337CC(&tmp, *(s32*)(params + 0x8), TRUE);
+
+        if (added != NULL) {
+            fn_8002FDB8(added, start, dir, end, params);
             tail = found->nodes;
             while (tail->next != NULL) {
                 tail = tail->next;
             }
-            tail->next = g->nodes;
-            found->count += g->count;
+            tail->next = added->nodes;
+            found->count += added->count;
         }
     } else {
-        g = fn_800337CC(lbl_803CBC80, *(s32*)(arg3 + 0x8), TRUE);
-        g = linkNewGroup(g, fn_80031034, id, 0x11, 0);
-        if (g != NULL) {
-            g->_18 = 0;
-            fn_8002FDB8(g, (Vec*)arg0, (Vec*)arg1, (Vec*)arg2, arg3);
+        found = allocParticleEffect(fn_80031034, 0x11, 0, *(s32*)(params + 0x8), TRUE, id);
+        if (found != NULL) {
+            found->_18 = 0;
+            fn_8002FDB8(found, start, dir, end, params);
         }
     }
 }
@@ -1836,8 +1792,7 @@ void fn_8002F5F4(Vec* start, Vec* dir, u8* hdr) {
     first = (f32)c[6] / 100000.0f;
     step = (f32)-c[7] * first / (f32)(c[2] - 1);
     sum = step + first;
-    g = fn_800337CC(lbl_803CBC80, c[2] * 2, TRUE);
-    g = linkNewGroupOrNull(g, fn_8002F9FC, 8, 0x80, 0);
+    g = allocParticleEffect(fn_8002F9FC, 0x80, 0, c[2] * 2, TRUE, 8);
     if (g != NULL) {
         span = sum - step;
         g->texture = c[0];
@@ -1896,8 +1851,7 @@ void fn_8002F258(Vec* pos, s32 id, u8* cfg) {
             found->count += 1;
         }
     } else {
-        g = fn_800337CC(lbl_803CBC80, 1, TRUE);
-        g = linkNewGroup(g, fn_8002ECA0, 6, 0x10, 0);
+        g = allocParticleEffect(fn_8002ECA0, 0x10, 0, 1, TRUE, 6);
         if (g != NULL) {
             initPulseNode(g, pos, id, (s32*)cfg);
         }
@@ -2106,8 +2060,7 @@ void spawnPeachStarEffect(Vec* from, Vec* to, u8* desc) {
     angRange = (f32)(c[17] - c[16]) / 100000.0f;
     PSVECSubtract(to, from, &dir);
     spread = (f32)c[6] / 100000.0f;
-    g = fn_800337CC(lbl_803CBC80, c[2], TRUE);
-    g = linkNewGroupOrNull(g, fn_8002D82C, 9, 0x80, 0);
+    g = allocParticleEffect(fn_8002D82C, 0x80, 0, c[2], TRUE, 9);
     if (g != NULL) {
         gb = (u8*)g;
         g->texture = c[0];
@@ -2301,8 +2254,7 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
     f32 sn;
     s32 sign = 1;
 
-    g = fn_800337CC(lbl_803CBC80, c[2], TRUE);
-    g = linkNewGroupOrNull(g, fn_8002C56C, 0xA, 0x80, 0);
+    g = allocParticleEffect(fn_8002C56C, 0x80, 0, c[2], TRUE, 0xA);
     if (g != NULL) {
         gb = (u8*)g;
         lo = (s32)((f32)c[4] * ((f32)c[5] / 100000.0f));
@@ -2526,8 +2478,7 @@ void fn_8002C2D0(Vec* pos, Vec* dir, u8* cfg) {
             found->count += g->count;
         }
     } else {
-        g = fn_800337CC(lbl_803CBC80, *(s32*)(cfg + 0x8), TRUE);
-        g = linkNewGroup(g, fn_80031034, 5, 0x11, 0);
+        g = allocParticleEffect(fn_80031034, 0x11, 0, *(s32*)(cfg + 0x8), TRUE, 5);
         if (g != NULL) {
             g->_18 = 0;
             fn_8002BC84(g, pos, dir, cfg);
@@ -2648,8 +2599,7 @@ void fn_8002B7F8(Vec* src, u8* desc, u8 flag) {
             *(u16*)((u8*)found + 0x1C) += *(u16*)(gb + 0x1C);
         }
     } else {
-        g = fn_800337CC(lbl_803CBC80, c[18], TRUE);
-        g = linkNewGroup(g, fn_8002B014, 0xE, 0x80, 0);
+        g = allocParticleEffect(fn_8002B014, 0x80, 0, c[18], TRUE, 0xE);
         if (g != NULL) {
             gb = (u8*)g;
             g->texture = c[0];
@@ -2964,8 +2914,7 @@ void fn_8002A1CC(Vec* pos, u8* cfg) {
     f32 dRange;
     f32 pitch;
 
-    g = fn_800337CC(lbl_803CBC80, c[2], TRUE);
-    g = linkNewGroupOrNull(g, fn_80029CC8, 0xB, 0x80, 0);
+    g = allocParticleEffect(fn_80029CC8, 0x80, 0, c[2], TRUE, 0xB);
     if (g != NULL) {
         g->texture = c[0];
         memcpy((u8*)g + 0x18, pos, sizeof(Vec));
@@ -3214,8 +3163,7 @@ void fn_8002955C(Vec* pos, Vec* dirIn, u8* cfg) {
             found->count += g->count;
         }
     } else {
-        g = fn_800337CC(lbl_803CBC80, *(s32*)(cfg + 0x8), TRUE);
-        g = linkNewGroup(g, fn_80028F48, 0xC, 0x80, 0);
+        g = allocParticleEffect(fn_80028F48, 0x80, 0, *(s32*)(cfg + 0x8), TRUE, 0xC);
         if (g != NULL) {
             fn_800297F0(g, pos, dirIn, cfg);
         }
@@ -3391,8 +3339,7 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
     if (n < 1) {
         n = 1;
     }
-    g = fn_800337CC(lbl_803CBC80, ((FireworkHeader*)ids)->b.count * n, TRUE);
-    g = linkNewGroupOrNull(g, fn_80027968, 4, 0x12, 0);
+    g = allocParticleEffect(fn_80027968, 0x12, 0, ((FireworkHeader*)ids)->b.count * n, TRUE, 4);
     if (g != NULL) {
         PSVECSubtract(to, from, &dir);
         speed = (f32)c[2] / 100000.0f;
@@ -3837,8 +3784,7 @@ void fn_80027674(f32 scale, s32 arg0, s32 arg1, u8* arg2, u8 id) {
             found->count += g->count;
         }
     } else {
-        g = fn_800337CC(lbl_803CBC80, *(s32*)(arg2 + 0x8), TRUE);
-        g = linkNewGroup(g, fn_80026E58, id, 0x80, 1);
+        g = allocParticleEffect(fn_80026E58, 0x80, 1, *(s32*)(arg2 + 0x8), TRUE, id);
         if (g != NULL) {
             fn_80027300((u8*)g, (Vec*)arg0, arg1, arg2, scale);
         }
@@ -4013,10 +3959,9 @@ void fn_80026998(ParticleSpawnParams* src) {
                 found->count += g->count;
             }
         } else {
-            ParticleGroup* ng;
-            ng = fn_800337CC(lbl_803CBC80, src->count, TRUE);
-            if (linkNewGroup(ng, maybeTexOrSpriteRelated, 0xF, 0x80, 0) != NULL) {
-                initSparkNodes(ng, src);
+            g = allocParticleEffect(maybeTexOrSpriteRelated, 0x80, 0, src->count, TRUE, 0xF);
+            if (g != NULL) {
+                initSparkNodes(g, src);
             }
         }
     }

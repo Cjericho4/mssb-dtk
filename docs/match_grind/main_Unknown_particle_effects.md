@@ -1,4 +1,4 @@
-# main/Unknown/particle_effects  (.text 99.09%, 47/69 functions matched)
+# main/Unknown/particle_effects  (.text 99.12%, 50/69 functions matched)
 readability pass pending: fn_800340F4, fn_80034120, fn_800335EC; GX enum names in every draw function except minigamesGXStuff, fn_80033CC8 and fn_80033B58 (codegen-neutral, do in one sweep)
 
 The remaining functions have previous attempts. The unit also needs its own data before it can flip to `Object(Matching)`: .data, .bss, .sdata and .sbss are 0% (lbl_803CBC70..lbl_803CBC84 and the tables are not defined in C), and the float constants are `@NNN` pool entries, not the target's named `.sdata2`/`.rodata` symbols. Several matched functions differ in objdiff only by those names. Other sections: .rodata 85.33, .sdata2 93.15, extab 99.57, extabindex 99.28.
@@ -13,17 +13,14 @@ Functions are defined highest address first (`-inline deferred`), after the stat
 | fn_8003414C | exhausted | 97.00 | target keeps viewA and the quad pointer in registers; ours folds stores to r31+offset |
 | maybeTexOrSpriteRelated | exhausted | 98.18 | frame 0x10 larger and one more saved register; quad/q kept apart (1432 vs 1436) |
 | fn_8002B014 | exhausted | 98.19 | inlined sort's `n = count` copy before the alloc; list B link/removedTail registers |
-| allocParticleEffect | exhausted | 98.25 | `mr` copy of fn_800337CC's result into g (308 vs 312) |
 | fn_80031034 | exhausted | 98.32 | stack layout; node r17 vs r23 after the sort; quad-base folding |
 | fn_800332B8 | exhausted | 98.45 | angle spilled to the stack across PSVECCrossProduct; `mr` before the last lookup |
-| fn_80030470 | exhausted | 98.65 | inlined linkNewGroup: constant order and the insert pointer register |
 | fn_8002B400 | exhausted | 98.78 | node[0x4E] zero from delay's register; delay/node register swap (1020 vs 1016) |
 | fn_80030D88 | exhausted | 98.80 | arg copy `mr r5,r4` scheduled after the count load |
 | fn_80029CC8 | exhausted | 98.84 | stack layout: proj at 0x34, texObj at 0x40 (target texObj 0x34, proj 0x54) |
 | spawnPeachStarEffect | exhausted | 98.89 | angLo/spread FPR swap; one schedule difference in the size block |
 | fn_80028F48 | exhausted | 99.02 | node r24 / prevTex r27 swapped against the target |
 | spawnDaisyStarEffect | exhausted | 99.15 | lifeLo/lifeRange/delayLo registers; float callee-saved groups; spill slots |
-| fn_80026998 | exhausted | 99.64 | linkNewGroup result copy (1220 vs 1216) |
 | fn_8002D82C | exhausted | 99.67 | colour-step loop registers (i/node/byte pointer) |
 | fn_8002AC68 | exhausted | 99.81 | 0.5 constant in f6 (target f5) |
 | fn_8002ECA0 | exhausted | 99.86 | alive (target r28) and link (target r25) swapped |
@@ -82,11 +79,6 @@ worked:
 - List B `removedHead = removedTail = NULL`: 98.19.
 next: none without the rejected fn_80031F34 trade.
 
-## allocParticleEffect
-dead ends:
-- linkNewGroup written out by hand: 97.92. linkNewGroupOrNull, or the call passed straight as the argument: 93.70. `g = lbl_803CBC80; if (fn_800337CC(g, ...) == NULL) return NULL;`: 95.71, 90.45 with linkNewGroup. A void linkNewGroup: 93.0.
-next: none. The copy is fn_800337CC's result into g; the target keeps lbl_803CBC80 (r12) as g throughout.
-
 ## fn_80031034
 dead ends:
 - Corner stores through gfx->quad 97.77, also the MultVec loop 95.88, no quad pointer 95.25, quad set inside the loop 97.51, a setShiftedQuad inline: same.
@@ -106,12 +98,6 @@ dead ends:
 worked:
 - PSVECMag truth tests; `a = (hi1 != lo1) ? a + rand() % span : a`; Vec declarations cross, up, copy. Frame layout now matches.
 next: none. The target spills angle to 0x14(r1) across PSVECCrossProduct (ours keeps f30) and copies b with `mr r0,r29` before the last lookup.
-
-## fn_80030470
-dead ends:
-- linkNewGroup body variants: for-loop insert 93.94 (also costs fn_80026998), link through succ 96.85, prev/succ swap: same.
-- Separate ng local 95.60; nested call or linkNewGroupOrNull: same. Sweep: 11 variants, nothing.
-next: none. Inside the inlined linkNewGroup the target schedules `li 1` before `li 0x11` and holds the insert pointer in r12 (ours r30).
 
 ## fn_8002B400
 dead ends:
@@ -161,14 +147,6 @@ dead ends:
 worked:
 - velRange, velLo, scaleLo declared first and `sign` last; cs/sn locals; the radius form from spawnPeachStarEffect; ranges from the lo locals (`lifeRange = c[10] - lifeLo`).
 next: none. Very order-sensitive; the current order is the best seen.
-
-## fn_80026998
-dead ends:
-- linkNewGroupOrNull in the new-group branch (with ng, g, found, nested): 98.68. Single-exit fn_800337CC: costs fn_8002955C/fn_8002C2D0. Calling allocParticleEffect: identical code.
-worked:
-- Block-local `ParticleGroup* ng` for the new-group branch: 99.57.
-- `if (linkNewGroup(ng, ...) != NULL) initSparkNodes(ng, src);`: 99.64.
-next: none. The target keeps the group in r8 and zeroes r8 on the null path; ours `li r3,0` / `mr r3,r8`.
 
 ## fn_8002D82C
 dead ends:

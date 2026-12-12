@@ -745,7 +745,7 @@ void bobOmbFuseSpark_spawnFollowEffect(s16 id, Vec* pos, Vec* rot) {
     u8 scratch[0x60];
 
     if (existing != NULL) {
-        fresh = fn_800337CC(scratch, bobOmbFuseSpark_params[1], 1);
+        fresh = (MGEffect*)fn_800337CC(scratch, bobOmbFuseSpark_params[1], 1);
         if (fresh != NULL) {
             MGParticle* tail;
 
@@ -1908,7 +1908,7 @@ void starDash_spawnDustEffect(Vec* pos) {
     u8 scratch[0x60];
 
     if (existing != NULL) {
-        fresh = fn_800337CC(scratch, starDash_dustParams[1], 1);
+        fresh = (MGEffect*)fn_800337CC(scratch, starDash_dustParams[1], 1);
         if (fresh != NULL) {
             MGParticle* tail;
 
@@ -2432,7 +2432,7 @@ void wallBall_spawnWallHitPuffEffect(Vec* pos, u8 flag) {
     if (existing != NULL) {
         MGParticle* tail;
 
-        fresh = fn_800337CC(scratch, wallBall_wallHitPuffParams[1], 1);
+        fresh = (MGEffect*)fn_800337CC(scratch, wallBall_wallHitPuffParams[1], 1);
         wallBall_initWallHitPuff(fresh, pos, flag);
         tail = existing->particles;
         while (tail->next != NULL) {
@@ -3122,7 +3122,7 @@ void piranhaPanic_spawnBombExplosionEffect(Vec* pos) {
     u8 scratch[0x60];
 
     if (existing != NULL) {
-        fresh = fn_800337CC(scratch, piranhaPanic_bombExplosionParams[2] + piranhaPanic_bombExplosionParams[12], 1);
+        fresh = (MGEffect*)fn_800337CC(scratch, piranhaPanic_bombExplosionParams[2] + piranhaPanic_bombExplosionParams[12], 1);
         if (fresh != NULL) {
             MGParticle* tail;
 

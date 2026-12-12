@@ -68,7 +68,7 @@ BOOL maybeTexOrSpriteRelated(u8* group);
 void fn_80026998(ParticleSpawnParams* src);
 
 void fn_80033794(void* particles);
-void* fn_800337CC(void* buf, int count, int requireAll);
+ParticleGroup* fn_800337CC(void* buf, int count, int requireAll);
 void pitchingMachinePitching(u8 arg0);
 BOOL particleGroupTypeExists(u8 id);
 void freeParticleEffect(void* effect);
