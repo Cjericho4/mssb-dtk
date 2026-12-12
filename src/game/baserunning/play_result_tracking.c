@@ -769,10 +769,10 @@ void postPlayTrackStats(void) {
     } else {
         storedInningInfo.consecutiveABsWithOuts[g_GameLogic.homeTeamBattingInd_fieldingTeam] = 0;
     }
-    if (storedInningInfo.nABs[g_GameLogic.awayTeamBattingInd_battingTeam * 2] < 0x7FFE) {
-        storedInningInfo.nABs[g_GameLogic.awayTeamBattingInd_battingTeam * 2]++;
+    if (storedInningInfo.pitching[g_GameLogic.awayTeamBattingInd_battingTeam].nABs < 0x7FFE) {
+        storedInningInfo.pitching[g_GameLogic.awayTeamBattingInd_battingTeam].nABs++;
     } else {
-        storedInningInfo.nABs[g_GameLogic.awayTeamBattingInd_battingTeam * 2] = 0x7FFF;
+        storedInningInfo.pitching[g_GameLogic.awayTeamBattingInd_battingTeam].nABs = 0x7FFF;
     }
     updateStatsBasedOnABResult(g_Batter.rosterID, result, fielder, rbis);
     g_Stats.prevAtBatResult = result;

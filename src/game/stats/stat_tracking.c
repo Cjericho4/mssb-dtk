@@ -40,12 +40,11 @@ StatisticsBatter* getCurrentBatterStats(void) {
 void initializeStats(void) {
     s32 team;
     s32 i;
-    s32 j;
     StatsTableEntryA* entry;
     int found;
 
-    for (team = 0; team < 2; team++) {
-        for (i = 0; i < 9; i++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             BatterStats_P1_P2[team][i].onFieldForAPitch = 0;
             BatterStats_P1_P2[team][i].plateAppearances = 0;
             BatterStats_P1_P2[team][i].AtBats = 0;
@@ -109,39 +108,39 @@ void initializeStats(void) {
         }
     }
 
-    for (team = 0; team < 2; team++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
         storedInningInfo._44[team] = 1;
         storedInningInfo._48[team] = 1;
         storedInningInfo._4C[team] = 1;
         storedInningInfo.noHitterTracker[team] = 1;
         storedInningInfo.consecutiveStrikeouts[team] = 0;
-        storedInningInfo.nABs[team * 2] = 0;
+        storedInningInfo.pitching[team].nABs = 0;
         storedInningInfo.consecutiveABsWithOuts[team] = 0;
-        (&storedInningInfo.mvpLeader)[team * 2] = -1;
-        for (j = 1; j <= 9; j++) {
-            storedInningInfo._69[team][j] = 0;
+        storedInningInfo.mvp[team].leader = -1;
+        for (i = 1; i <= PLAYERS_PER_TEAM; i++) {
+            storedInningInfo._69[team][i] = 0;
         }
     }
 
-    for (team = 0; team < 2; team++) {
-        for (j = 0; j < (int)ARRAY_COUNT(StatsScreenScores.scores[team].all); j++) {
-            StatsScreenScores.scores[team].all[j] = 0xFFFF;
-            StatsScreenScores.hits[team].all[j] = 0;
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (i = 0; i < (int)ARRAY_COUNT(StatsScreenScores.scores[team].all); i++) {
+            StatsScreenScores.scores[team].all[i] = 0xFFFF;
+            StatsScreenScores.hits[team].all[i] = 0;
         }
         StatsScreenScores.stealsAgainst[team] = 0;
         StatsScreenScores.mvpRosterLoc[team] = -1;
     }
-    for (team = 0; team < 2; team++) {
-        for (j = 0; j < 10; j++) {
-            StatsScreenScores.pitcherLog[team][j].pitcher = -1;
-            StatsScreenScores.pitcherLog[team][j].inning = 0;
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (i = 0; i < (int)ARRAY_COUNT(StatsScreenScores.pitcherLog[team]); i++) {
+            StatsScreenScores.pitcherLog[team][i].pitcher = -1;
+            StatsScreenScores.pitcherLog[team][i].inning = 0;
         }
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < (int)ARRAY_COUNT(StatsScreenScores.catcherLog[team]); i++) {
             StatsScreenScores.catcherLog[team][i] = -1;
         }
     }
-    for (j = 0; j < 30; j++) {
-        StatsScreenScores._A0[j] = -1;
+    for (i = 0; i < (int)ARRAY_COUNT(StatsScreenScores._A0); i++) {
+        StatsScreenScores._A0[i] = -1;
     }
     StatsScreenScores.winningPitcher = -1;
     StatsScreenScores.losingPitcher = -1;
@@ -157,8 +156,8 @@ void initializeStats(void) {
     StatsScreenScores.goAheadRbiTeam = -1;
     StatsScreenScores.goAheadRbiBatter = -1;
 
-    for (team = 0; team < 2; team++) {
-        for (i = 0; i < 100; i++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (i = 0; i < (int)ARRAY_COUNT(lbl_803532A8[team]); i++) {
             lbl_803532A8[team][i].a = 0;
             lbl_803532A8[team][i].b = 0;
             lbl_803532A8[team][i].e = -1;
@@ -168,8 +167,8 @@ void initializeStats(void) {
         }
     }
 
-    for (team = 0; team < 2; team++) {
-        for (i = 0; i < 9; i++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             lbl_80353260[team][i].c = 0;
             lbl_80353260[team][i].d = 0;
             lbl_80353260[team][i].e = 0xA;
@@ -180,8 +179,8 @@ void initializeStats(void) {
     }
 
     // Both passes read and write team 0; team 1's onFieldForAPitch flags are never seeded here.
-    for (team = 0; team < 2; team++) {
-        for (i = 0; i < 9; i++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             if (lineUpInfoStruct[0][i][3] == 1) {
                 BatterStats_P1_P2[0][i].onFieldForAPitch = 1;
             }
@@ -194,12 +193,12 @@ void initializeStats(void) {
     PitcherStats_P1_P2[g_GameLogic.teamBatting]
                       [g_GameLogic.battingOrderAndPositionMapping[g_Scores.halfInning][0][0]]
                           .wasPitcher = 1;
-    storedInningInfo.lastPitcher = g_GameLogic.battingOrderAndPositionMapping[0][0][0];
-    (&storedInningInfo.lastPitcher)[2] = g_GameLogic.battingOrderAndPositionMapping[1][0][0];
+    storedInningInfo.pitching[0].lastPitcher = g_GameLogic.battingOrderAndPositionMapping[0][0][0];
+    storedInningInfo.pitching[1].lastPitcher = g_GameLogic.battingOrderAndPositionMapping[1][0][0];
 
-    for (team = 0; team < 2; team++) {
+    for (team = 0; team < TEAMS_PER_GAME; team++) {
         found = 0;
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
             entry = &lbl_80353260[team ^ g_GameLogic.homeTeamInd]
                                  [g_GameLogic.battingOrderAndPositionMapping[team][i + 1][0]];
             entry->c = 1;
@@ -610,9 +609,9 @@ void postPitchStatUpdating(int arg) {
 
     {
         int team = g_GameLogic.awayTeamBattingInd_battingTeam;
-        if ((&storedInningInfo.lastPitcher)[team * 2] != g_GameLogic.battingOrderAndPositionMapping[team][0][0]) {
-            (&storedInningInfo.lastPitcher)[team * 2] = g_GameLogic.battingOrderAndPositionMapping[team][0][0];
-            storedInningInfo.nABs[team * 2] = 0;
+        if (storedInningInfo.pitching[team].lastPitcher != g_GameLogic.battingOrderAndPositionMapping[team][0][0]) {
+            storedInningInfo.pitching[team].lastPitcher = g_GameLogic.battingOrderAndPositionMapping[team][0][0];
+            storedInningInfo.pitching[team].nABs = 0;
             storedInningInfo.inningPitchesCompleted = 0;
         }
     }

@@ -2451,11 +2451,14 @@ typedef struct _StoredInningInfo {
     /* 0x44 */ s16 _44[2];
     /* 0x48 */ s16 _48[2];
     /* 0x4C */ s16 _4C[2];
-    /* 0x50 */ s16 lastPitcher; // indexed [team * 2]
-    /* 0x52 */ s16 nABs[3]; // indexed [team * 2]
-    /* 0x58 */ s16 mvpLeader;
-    /* 0x5A */ s16 mvpLeadingPoints;
-    /* 0x5C */ u8 _5C[4];
+    /* 0x50 */ struct {
+        s16 lastPitcher;
+        s16 nABs;
+    } pitching[TEAMS_PER_GAME];
+    /* 0x58 */ struct {
+        s16 leader;
+        s16 points;
+    } mvp[TEAMS_PER_GAME];
     /* 0x60 */ u8 nBattersThisInning;
     /* 0x61 */ u8 nBattersThisInning2;
     /* 0x62 */ u8 nBattersThisInning2Stored;

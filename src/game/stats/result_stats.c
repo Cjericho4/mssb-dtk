@@ -13,9 +13,6 @@ extern u8 lbl_80354768[];
 extern u8 pitchingInfo_A_H[2][9][5];
 extern u8 abResultList[2][100];
 
-#define MVP_LEADER(team) (&storedInningInfo.mvpLeader)[(team) * 2]
-#define MVP_POINTS(team) (&storedInningInfo.mvpLeader)[(team) * 2 + 1]
-
 #define NO_HITTER_TRACKER storedInningInfo.noHitterTracker[g_GameLogic.awayTeamBattingInd_battingTeam]
 
 #define SAT_INC_U8(x)     \
@@ -558,32 +555,32 @@ void MVPCalculation(void) {
           ((g_GameLogic.teamIsCPU[0] == 0 && slot != 0) || (g_GameLogic.teamIsCPU[1] == 0 && slot == 0)))) {
         if (StatsScreenScores.walkOffHomeRunBatter >= 0) {
             mvpTeam = slot;
-            MVP_LEADER(winner) = StatsScreenScores.walkOffHomeRunBatter;
-            StatsScreenScores.mvpRosterLoc[mvpTeam] = MVP_LEADER(winner);
+            storedInningInfo.mvp[winner].leader = StatsScreenScores.walkOffHomeRunBatter;
+            StatsScreenScores.mvpRosterLoc[mvpTeam] = storedInningInfo.mvp[winner].leader;
             goto found;
         }
         if (StatsScreenScores.noHitterKind == 1 && g_Scores.inningLimit >= 5) {
             mvpTeam = slot;
-            MVP_LEADER(winner) = StatsScreenScores.pitcherLog[slot][0].pitcher;
-            StatsScreenScores.mvpRosterLoc[mvpTeam] = MVP_LEADER(winner);
+            storedInningInfo.mvp[winner].leader = StatsScreenScores.pitcherLog[slot][0].pitcher;
+            StatsScreenScores.mvpRosterLoc[mvpTeam] = storedInningInfo.mvp[winner].leader;
             goto found;
         }
         if (StatsScreenScores.noHitterKind == 2 && g_Scores.inningLimit >= 5) {
             mvpTeam = slot;
-            MVP_LEADER(winner) = StatsScreenScores.pitcherLog[slot][0].pitcher;
-            StatsScreenScores.mvpRosterLoc[mvpTeam] = MVP_LEADER(winner);
+            storedInningInfo.mvp[winner].leader = StatsScreenScores.pitcherLog[slot][0].pitcher;
+            StatsScreenScores.mvpRosterLoc[mvpTeam] = storedInningInfo.mvp[winner].leader;
             goto found;
         }
         if (StatsScreenScores.walkOffBatter >= 0) {
             mvpTeam = slot;
-            MVP_LEADER(winner) = StatsScreenScores.walkOffBatter;
-            StatsScreenScores.mvpRosterLoc[mvpTeam] = MVP_LEADER(winner);
+            storedInningInfo.mvp[winner].leader = StatsScreenScores.walkOffBatter;
+            StatsScreenScores.mvpRosterLoc[mvpTeam] = storedInningInfo.mvp[winner].leader;
             goto found;
         }
         if (winner >= 0 && StatsScreenScores.goAheadRbiTeam == slot && StatsScreenScores.lateGoAheadHitBatter == StatsScreenScores.goAheadRbiBatter) {
             mvpTeam = slot;
-            MVP_LEADER(winner) = StatsScreenScores.goAheadRbiBatter;
-            StatsScreenScores.mvpRosterLoc[mvpTeam] = MVP_LEADER(winner);
+            storedInningInfo.mvp[winner].leader = StatsScreenScores.goAheadRbiBatter;
+            StatsScreenScores.mvpRosterLoc[mvpTeam] = storedInningInfo.mvp[winner].leader;
             goto found;
         }
 
@@ -610,15 +607,15 @@ void MVPCalculation(void) {
                     bestIdx = k;
                 }
             }
-            MVP_LEADER(i) = bestIdx;
-            MVP_POINTS(i) = best;
+            storedInningInfo.mvp[i].leader = bestIdx;
+            storedInningInfo.mvp[i].points = best;
         }
     }
 
     if (g_GameLogic.teamIsCPU[0] != g_GameLogic.teamIsCPU[1]) {
         mvpTeam = g_GameLogic.teamIsCPU[0] != 0;
         if (slot == mvpTeam) {
-            StatsScreenScores.mvpRosterLoc[mvpTeam] = MVP_LEADER(winner);
+            StatsScreenScores.mvpRosterLoc[mvpTeam] = storedInningInfo.mvp[winner].leader;
             StatsScreenScores.mvpKind = 1;
         } else if (slot >= 0) {
             StatsScreenScores.mvpRosterLoc[mvpTeam] = g_GameLogic.Team_CaptainRosterLoc[mvpTeam];
@@ -629,7 +626,7 @@ void MVPCalculation(void) {
         }
     } else {
         if (slot >= 0) {
-            StatsScreenScores.mvpRosterLoc[slot] = MVP_LEADER(winner);
+            StatsScreenScores.mvpRosterLoc[slot] = storedInningInfo.mvp[winner].leader;
             mvpTeam = slot;
             goto found;
         }
