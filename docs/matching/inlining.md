@@ -38,6 +38,8 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Saved value and the address it is stored back to swap r30/r31 → move the block into a static inline taking the struct pointer
 - Loop counter sits first in one copy and last in the other → give one copy its own counter, and read the globals directly
 - Loop index and element pointer swap r30/r31 in a table loop → one element local, body in a static inline, one test through the array
+- Address temp such as `&p[1]` takes the highest register in an inlined copy, the lowest in the standalone → pass it to a static inline helper
+- `a->prev->next = a->next` loads next before prev, target loads prev first → read prev through a static inline getter
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
 A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk. Under `-inline auto` the limit is a size count taken before optimisation, so a few nodes decide it. In File_0x800dfdd4 the Huffman decode stayed a bl once it ended `value = tree->left[node]; return value;` (no code change), and two accumulate helpers stayed a bl once their 16-step multiply-add loop was written out as 16 statements; a 16-step sum loop did the same but changed the helper's code. A one-line wrapper around a `static inline` body is also kept out of line, but its registers can differ.
@@ -184,3 +186,11 @@ seen: main/Unknown/File_0x80062be4
 ### Loop index and element pointer swap r30/r31 in a table loop → one element local, body in a static inline, one test through the array
 fn_800BD670 draws every entry of a table; the target has `i` in r31 and the entry in r30, ours had them swapped in every form that kept the per-entry body in the loop or took the entry late. Three things are needed together: `u16 i` declared before `entry`, `entry = &table->entries[i]` taken first with the actor tested through it (`entry->actor != NULL && table->entries[i].applyControl`), and the per-entry body in a `static inline (entry, cam)` that loads `actor` itself. `entry->applyControl` folds the second load onto the entry register (5 instructions differ); testing the actor through the array, `entry` declared first, or passing `&table->entries[i]` brings the swap back. A matched debug-REL copy of the loop (fn_1_1A290 in rep_74A0.c) already had this shape, so grep for loops over the same table first.
 seen: main/Unknown/File_0x800bd548
+
+### Address temp such as `&p[1]` takes the highest register in an inlined copy, the lowest in the standalone → pass it to a static inline helper
+A loop fills two neighbouring elements. Standalone, the target has p r7, i r6, zero r5, `&p[1]` r3. Inlined into another function, it has `&p[1]` r7, i r6, p r5, zero r3. A `q = &p[1]` local declared first fixes the inlined copy but breaks the standalone. Move the two-element body into `static inline void initPair(T *head, T *tail)`, call it as `initPair(&p[0], &p[1])`, and declare `int i` before `p`. One body then gives both allocations. An inlined argument gets its register number as a helper local, so it goes ahead of the caller's own.
+seen: main/Unknown/File_0x800b0a14
+
+### `a->prev->next = a->next` loads next before prev, target loads prev first → read prev through a static inline getter
+With `a` a global pointer, MWCC loads the right side first in every plain form: locals for prev or next, casts, field retyping, and helpers that do the store. `getPrev(a)->next = a->next` with `static inline T *getPrev(T *item) { return item->prev; }` loads prev first. The getter must take the item as a parameter; one that reads the global itself changes nothing. Using a getter for next as well swaps the loads back.
+seen: main/Unknown/File_0x800b0a14

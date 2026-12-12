@@ -18,6 +18,7 @@ Problems that show up when a unit reaches 100% and is flipped to Object(Matching
 - `old-style mflr and stwu prologues in SDK code → the unit uses mw_version GC/1.2.5n`
 - `unit at 100% with the linked build consuming the C object and all four hashes passing → flip to Object(Matching)`
 - `link fails with multiply-defined globals from auto_NN_..._bss.o → the unit's .bss is missing from its split`
+- `sha1 fails with every common or .bss address after one object off by 4 → a u64 or f64 member over-aligns that object`
 
 ## Procedure
 1. Confirm every function and every section (.text, .data, .rodata, .bss, extab) is 100% in objdiff.
@@ -87,3 +88,7 @@ seen: menus/text_8ED4C
 synth.c defines 13 `.bss` globals (synthInfo, inpAuxA and others, 0x8030E388-0x8030F970), but its splits.txt entry has only .text, .sbss and .sdata2. dtk puts those globals in an auto bss object, so the flipped unit defines them a second time. objdiff still showed 100% because it does not score the missing section. The split needs a `.bss` range before the flip. That is a splits.txt change, so get approval first. Before 2026-12-10, a `.bss` range at or above `0x802E9F80` made dtk's link order cyclic. `common_start` in config.yml has fixed that, and synth, hw_aramdma and hw_dolphin now own their `.bss` (docs/splits.md, "the common `.bss` region"). A claim that ends exactly at `0x803297E0` still turns the big auto chunk common and breaks its layout.
 If the unit declares those objects `static`, there is no link error: the auto object and the unit each keep a copy, later `.sbss` shifts, and all four sha1 checks fail. `nm main.elf` shows the names twice (`B` and `b`). Unreferenced functions in the object are dead-stripped, so extra functions alone do not break the link.
 seen: main/Musyx/synth, main/Musyx/hw_aramdma
+
+### `sha1 fails with every common or .bss address after one object off by 4 → a u64 or f64 member over-aligns that object`
+objdiff scored 100%, but the DOL had `DSS_Head1` and all later common objects 4 bytes too high. Its struct had u64 members, so the compiler aligned the array to 8, and the target address (`0x803C7A24`) is only 4-aligned. A struct in an object at such an address has no u64 or f64 member. The target's low-word-first store pairs, which had suggested `u64 x = 0`, also come from `x[0] = x[1] = 0` on a `u32 x[2]`. Check the address of every object of the type before typing a field as 8 bytes.
+seen: main/Unknown/File_0x800b0a14
