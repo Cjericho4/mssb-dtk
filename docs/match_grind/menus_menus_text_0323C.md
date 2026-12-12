@@ -1,9 +1,8 @@
-# menus/menus/text_0323C  (.text 92.40%, 27/67 functions matched)
+# menus/menus/text_0323C  (.text 93.53%, 30/67 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_2_8CF8 | pending | 77.82 | store interleaving |
 | cssUnloadScreen | pending | 78.02 | none logged |
 | fn_2_B920 | pending | 80.19 | F468 +0x14 store-back |
 | randCharBasedOnClass | pending | 83.20 | write pointer, register lifetime |
@@ -11,7 +10,6 @@ readability pass pending: not recorded per function; check each 100% function be
 | fn_2_95D8 | pending | 84.74 | opponent captain reload |
 | fn_2_C7DC | pending | 85.92 | clrlslwi in tail |
 | cssResetRosterStruct | pending | 87.36 | register and scheduling |
-| fn_2_9ACC | pending | 89.19 | store interleaving; outer regs |
 | teamReady1 | pending | 89.92 | guard order vs base addresses |
 | characterSelectControls | pending | 90.81 | register naming |
 | randCharacter1 | pending | 90.98 | preheader scheduling |
@@ -36,16 +34,12 @@ readability pass pending: not recorded per function; check each 100% function be
 | fn_2_A62C | pending | 97.44 | val and inner register naming |
 | fn_2_33BC | pending | 97.48 | pointer progression unresolved |
 | fn_2_9F70 | exhausted | 97.79 | first four instructions (r0/r3) |
-| copyInfoToInMemRoster | pending | 98.40 | register numbering; packed width |
 | fn_2_A50C | pending | 98.54 | base and value registers |
 | characterSelectAPress | pending | 98.73 | register naming |
 | fn_2_A040 | pending | 99.03 | r7 and row pointer swap |
 | fn_2_52CC | pending | 99.20 | lis order |
 | fn_2_EAE0 | pending | 99.88 | lbz/extsb order |
 | fn_2_AEE8 | pending | 99.96 | col in r29 (target r26) |
-
-## fn_2_8CF8
-worked: typed copyCharacterStats helper for four blocks.
 
 ## cssUnloadScreen
 dead ends: fn_2_6784 call in place of the Bowser body (68.43).
@@ -77,11 +71,6 @@ next: fresh clrlslwi of slot in tail.
 ## cssResetRosterStruct
 worked: call to fn_2_33BC; branch order; bound 48.
 dead ends: u16 character index (67.13); walking pointer folds anyway.
-
-## fn_2_9ACC
-worked: typed copyCharacterStats helper.
-dead ends: copy body as static helper (extra .text symbol).
-next: store interleaving and outer registers.
 
 ## teamReady1
 worked: loop index i reused; call to fn_2_52CC.
@@ -194,11 +183,6 @@ next: untried: opaque trip count or struct-stride walk.
 ## fn_2_9F70 (exhausted)
 worked: `s32 result = port;` declared after otherPort.
 dead ends: goto/switch rewrite (78.27); s8 result; s32 port (83.85).
-
-## copyInfoToInMemRoster
-worked: nested two-team loop; team-indexed dst and lineup.
-dead ends: copy loops as helper (lower).
-next: packed-byte extraction width (extrwi one bit off).
 
 ## characterSelectAPress
 worked: cssChallengeLocked inline; structured search with break.
