@@ -1638,8 +1638,9 @@ Musyx/snd_math.c:
 
 Musyx/snd_midictrl.c:
 	.text       start:0x800DA13C end:0x800DC44C
-	.rodata     start:0x800E8098 end:0x800E81B0
+	.rodata     start:0x800E8098 end:0x800E81A8
 	.data       start:0x80115060 end:0x801150F0
+	.bss        start:0x8031F620 end:0x80326420
 	.sbss       start:0x803CC398 end:0x803CC3A0
 
 Musyx/snd_service.c:

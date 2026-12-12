@@ -784,7 +784,7 @@ config.libs = [
             Object(NonMatching, "Musyx/snd3d.c"),
             Object(Matching, "Musyx/snd_init.c"),
             Object(Matching, "Musyx/snd_math.c"),
-            Object(NonMatching, "Musyx/snd_midictrl.c"),
+            Object(Matching, "Musyx/snd_midictrl.c"),
             Object(Matching, "Musyx/snd_service.c"),
             Object(Matching, "Musyx/hardware.c"),
             Object(Matching, "Musyx/hw_aramdma.c"),

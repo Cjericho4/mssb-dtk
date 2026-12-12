@@ -2570,3 +2570,26 @@ The 0x20 bytes before it (`newsmp$391`) are mcmdStartSample's static
 it is now the global `lbl_803C6780`, defined in `Unknown/File_0x800a6304.c` and
 declared in its header. The unit builds with `-common on`, since its range is
 in the common `.bss` region, and is `Matching`. The splits are unchanged.
+
+## 2026-12-11: `Musyx/snd_midictrl.c` owns its `.bss`
+
+`Musyx/snd_midictrl.c` gets `.bss start:0x8031F620 end:0x80326420` and is
+`Matching`. The compiled object lays its seven arrays out in the target's order,
+at the same offsets, and the range ends where `hardware.c`'s `.bss` starts.
+
+Its `.rodata` now ends at `0x800E81A8`, not `0x800E81B0`. The last 8 bytes are the
+floats 3.0 and 0.5, which only `sndSqrt` in `snd_service.c` reads (at fixed
+offsets from `lbl_800E81B0@ha`). They stay in an auto object with the other
+`snd_service.c` constants, which that unit doesn't claim yet. Symbol changes:
+
+- `lbl_8031F820` is renamed `midi_ctrl`, `lbl_80323B20` `inpChannelDefaults`,
+  `lbl_80323FA0` `fx_ctrl` and `lbl_80326120` `inpFXChannelDefaults` (the C's
+  names; the sizes agree).
+- `lbl_800E8098` is renamed `inpColdMIDIDefaults` and trimmed from 0x88 to 0x86.
+  `lbl_800E8120` is renamed `inpWarmMIDIDefaults` and trimmed from 0x90 to 0x86.
+  Both are 134-byte tables. The rest was padding, plus the two floats after the
+  warm table, now `lbl_800E81A8` and `lbl_800E81AC`.
+- `lbl_803CC39C` is named `inpDefaultLPFLowerFrq` and `lbl_803CC398`
+  `inpDefaultLPFUpperFrq`: inpInit sets them to 80 and 16000, and
+  inpResetChannelDefaults copies them to the channel's filter range. These two
+  names are ours.
