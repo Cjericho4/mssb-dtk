@@ -32,14 +32,8 @@ typedef struct {
     /* 0x18 */ u16 loaderState;
 } LoaderNode;
 
-// Path records handed to ConvertPathToEntryNum, which reads the leading path.
-typedef struct {
-    /* 0x0 */ char* path;
-    /* 0x4 */ u32 unk4[3];
-} FileEntry;
-
-FileEntry lbl_800E8EE8 = {"aaaa.dat"};
-FileEntry lbl_800E8EF8 = {"ZZZZ.dat"};
+const char lbl_800E6550[] = "aaaa.dat";
+const char lbl_800E655C[] = "ZZZZ.dat";
 
 void PrepFilesToBeLoaded(void) {
     LoaderNode* item;
