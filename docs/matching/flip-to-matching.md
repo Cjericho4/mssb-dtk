@@ -18,6 +18,7 @@ Problems that show up when a unit reaches 100% and is flipped to Object(Matching
 - `old-style mflr and stwu prologues in SDK code → the unit uses mw_version GC/1.2.5n`
 - `unit at 100% with the linked build consuming the C object and all four hashes passing → flip to Object(Matching)`
 - `link fails with multiply-defined globals from auto_NN_..._bss.o → the unit's .bss is missing from its split`
+- `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
 - `sha1 fails with every common or .bss address after one object off by 4 → a u64 or f64 member over-aligns that object`
 
 ## Procedure
@@ -92,3 +93,7 @@ seen: main/Musyx/synth, main/Musyx/hw_aramdma
 ### `sha1 fails with every common or .bss address after one object off by 4 → a u64 or f64 member over-aligns that object`
 objdiff scored 100%, but the DOL had `DSS_Head1` and all later common objects 4 bytes too high. Its struct had u64 members, so the compiler aligned the array to 8, and the target address (`0x803C7A24`) is only 4-aligned. A struct in an object at such an address has no u64 or f64 member. The target's low-word-first store pairs, which had suggested `u64 x = 0`, also come from `x[0] = x[1] = 0` on a `u32 x[2]`. Check the address of every object of the type before typing a field as 8 bytes.
 seen: main/Unknown/File_0x800b0a14
+
+### `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
+objdiff pairs functions by name, so it does not see their order. File_0x80021ac8 stayed unlinked with all 20 functions at 100% because `fn_80022B14` was defined above `fn_80022A24`. Compare the relocations: `objdump -r -j extabindex` on the target and our object lists the functions in order. Put the definitions in address order and declare the later one above its caller.
+seen: main/Unknown/File_0x80021ac8

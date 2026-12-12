@@ -62,6 +62,7 @@ void fn_8002244C(void* src, void* dest, u32 key);
 void fn_8002254C(void* src, void* dest, u32 key);
 void fn_80022620(void* src, void* dest, u32 key);
 void fn_800227A0(void* src, void* dest, u32 key);
+void fn_80022B14(void);
 
 static inline u32 alignedSize(u32 word) {
     return ((word & 0x0FFFFFFF) + 0x1F) & ~0x1F;
@@ -2270,22 +2271,6 @@ void fn_800229CC(void) {
     fn_800A6304();
 }
 
-void fn_80022B14(void) {
-    HandItemQueue* q;
-
-    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-        void* active;
-
-        q = &lbl_803716B8;
-        active = q->active;
-        if (active != NULL) {
-            q->spare = active;
-            q->active = NULL;
-        }
-        removeCurrentDrawingItem();
-    }
-}
-
 s32 fn_80022A24(s32 file, s32 variant) {
     HandItemQueue* q = &lbl_803716B8;
 
@@ -2305,6 +2290,22 @@ s32 fn_80022A24(s32 file, s32 variant) {
     ARAMTransfer(&StadiumFiles[file * 3 + variant], (s32)q->active, 2, 0);
     insertSceneTask(fn_80022B14, (u16)(currentDrawingItem->priority + 1));
     return 1;
+}
+
+void fn_80022B14(void) {
+    HandItemQueue* q;
+
+    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        void* active;
+
+        q = &lbl_803716B8;
+        active = q->active;
+        if (active != NULL) {
+            q->spare = active;
+            q->active = NULL;
+        }
+        removeCurrentDrawingItem();
+    }
 }
 
 BOOL fn_80022B68(void) {
