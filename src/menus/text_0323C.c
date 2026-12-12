@@ -3743,7 +3743,7 @@ void fn_2_3624(u8 port) {
                     prevSlot = i;
                     prev = cssWork.swapSourceSlot[team];
                 }
-                if ((s8)cursorPositions.roster.positionSwapMapping[team][i] == cssWork.lineupCursor[team]) {
+                if ((char)cursorPositions.roster.positionSwapMapping[team][i] == cssWork.lineupCursor[team]) {
                     curSlot = i;
                     cur = cssWork.lineupCursor[team];
                 }

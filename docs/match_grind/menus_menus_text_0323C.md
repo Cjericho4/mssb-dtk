@@ -1,4 +1,4 @@
-# menus/menus/text_0323C  (.text 97.88%, 53/67 functions matched)
+# menus/menus/text_0323C  (.text 97.92%, 53/67 functions matched)
 The roster copy, character controls, class selection and variant paths use the menu and roster types. See the verification notes below.
 
 | function | status | pct | what is left (one line) |
@@ -14,7 +14,7 @@ The roster copy, character controls, class selection and variant paths use the m
 | cssTransitionToNewScreen_maybe | pending | 93.84 | case 4 scheduling |
 | characterSelectBPress | pending | 95.92 | Register allocation on the return path |
 | cssRandomFillRoster | pending | 98.23 | Port lifetime after the random pick |
-| fn_2_3624 | pending | 99.44 | Signed position loads in the swap search |
+| fn_2_3624 | pending | 99.82 | Challenge lineup save order |
 | fn_2_6AF4 | pending | 98.97 | Captain table register allocation |
 | fn_2_9F70 | pending | 99.71 | Incoming port sign extension |
 
@@ -58,7 +58,7 @@ Keep fn_2_EC54 inline. Its two nested loops remove four extra calls. The long un
 The two post-pick calls need the same promoted port. A local s32 shared by the logo and setup calls gave 97.77%. Check the int and s32 prototypes before changing the casts.
 
 ## fn_2_3624
-The two comparisons extend the same position separately. The source reuses the promoted value. Check the field widths before moving either comparison.
+Compare the position as s8 with the saved slot and as char with the active cursor. MWCC extends both signed bytes separately. The target and source now have 4,940 bytes. In the Challenge lineup copy, retail extends the third character ID before loading the second fielding position. MWCC reverses these operations. Separate assignments and reversed assignment chains lose ground.
 
 ## fn_2_6AF4
 Use the signed value of opponentCaptainCharID. A cached opponent gave 87.35%. The remaining differences swap the table and captain registers.
