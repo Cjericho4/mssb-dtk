@@ -29,6 +29,9 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Indexed byte store or chained element access gives immediate-offset form → flat byte-offset expression or named element local
 - Ghidra array bound or layout does not match the code → size from the bytes the code touches
 - Array indexed with a subtracted index is CSE'd into a register → declare the static as an array and index at each use
+- Nested table lookup computes `idx*4+8` into its own register before loading the table (`addi; lwz; lwzx`) → getter that takes the entry's address, then loads through it
+- Table lookup uses the right instructions in the wrong registers just before a count is read from the result → one local for both the index and the count
+- Target makes the address of element 0 with `addi rD, rBase, 0` and the rest with `addi rD, rBase, n` → separate static objects, not one array
 
 ## Entries
 - Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
@@ -144,3 +147,15 @@ seen: main/Unknown/particle_effects
 ### Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
 MWCC places smaller locals lower, and drops unused ones. In maybeProcessActLayout an output pointer sat at 0x50, above a Mtx at 0xC, with 0xA0 bytes unexplained. It was `temp.skinObject` (offset 0x14) of an `Actor temp` at 0x3C, and sizeof(Actor) is 0xA0. Subtract candidate field offsets from the slot address. The score barely moves when only the frame is wrong, so read the `stwu`.
 seen: main/C3/actor/act
+
+### Nested table lookup computes `idx*4+8` into its own register before loading the table (`addi; lwz; lwzx`) → getter that takes the entry's address, then loads through it
+`table->entries[a]->entries[b]` on `{u32 count; u32 unk; void *entries[]}` tables. Typed indexing, byte offsets, reused parameters and about 600 plain value or address getters all left 3 to 10 register differences in setIndicatorSlotState. `static inline void *getTableEntry(Table *table, int i) { void *entry = &table->entries[i]; entry = *(void **)entry; return entry; }`, used for both levels, matched it and fixed the same lookup in fn_8003656C and maybeProcessUIUpdates. The local must be assigned twice: `void **p = &...; return *p;` is folded and changes nothing. fn_8003656C also needed the call that fills a stack struct moved into a helper returning one field (`color = getFrameColor(slot, element, frame)`), which gives `lwzu r3; mr r30, r3` in place of `lwzu r30; mr r3, r30`.
+seen: main/Unknown/spani_default
+
+### Table lookup uses the right instructions in the wrong registers just before a count is read from the result → one local for both the index and the count
+fn_8003664C and fn_80035F20 look up an element by a record's index, then walk its parts down from the last. `n = rec->elementIndex; element = table->entries[n]; n = element->count; n--;` matched. An `index` local of its own is folded away, and an offset kept in the pointer local (`elem = (u8 *)(i * 4 + 8)`) gets the order but not the registers. `n--` as its own statement matters too. In fn_80035F20, the early-return branch also needed its own block-scope `part` and `count`.
+seen: main/Unknown/spani_default
+
+### Target makes the address of element 0 with `addi rD, rBase, 0` and the rest with `addi rD, rBase, n` → separate static objects, not one array
+maybeProcessUIUpdates picks one of four matrices. dtk shows them as one 0xC0-byte symbol, but an array gives either four separate addresses or `mr rD, rBase` for element 0 and puts the base in the wrong saved register. Four `static Mtx` objects make MWCC address them all from the start of the section: the base becomes a compiler temporary (r31, set after the `stmw`), and element 0 keeps its `addi ..., 0`. objdiff shows the base as `...data.0`.
+seen: main/Unknown/spani_default
