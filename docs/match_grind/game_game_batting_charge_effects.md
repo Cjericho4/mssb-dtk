@@ -1,11 +1,10 @@
-# game/game/batting/charge_effects  (.text 99.26%, 9/13 functions matched)
+# game/game/batting/charge_effects  (.text 99.31%, 10/13 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | fn_3_C0854 | pending | 99.47 | register rotation of slot*32, -1 and effectId in the inlined release |
-| fn_3_C095C | pending | 98.92 | register allocation in the states/handles setup and glow struct access |
 | fn_3_C1004 | pending | 99.65 | r29/r30 swap from the inlined fn_3_C0D10 row base |
-| applyChargeAnimationEffect | pending | 97.64 | effectId arg compiles branchless; target branches before the fn_80027674 args |
+| applyChargeAnimationEffect | pending | 97.45 | effectId arg compiles branchless; target branches before the fn_80027674 args |
 
 ## fn_3_C0854
 dead ends:
@@ -17,18 +16,7 @@ dead ends:
 worked:
 - findChargeSlot as `int i = 1; do { ... } while (i-- != 0);`.
 - fn_3_C11CC auto-inlines into this loop through the extern struct view `hugeAnimStruct.actors[i]`.
-next: a fn_3_C11CC-side change that keeps C11CC at 100 and rotates the slot*32 / -1 / effectId registers.
-
-## fn_3_C095C
-dead ends:
-- Swapping the states/handles declaration order: -0.02 or -0.2 depending on the variant.
-- Swapping declarations and reordering statements together: 93.15.
-- One struct holding both arrays: 97.01. Same struct with do-while loop: 93.91.
-- `do { } while (i-- != 0)` loop: 94.34.
-- `while (TRUE)` with break at the counter test: 94.34.
-worked:
-- `i = 2; while (i-- != 0) { BODY }`, which visits i=1 then i=0: 94.34 to 98.68. Matches the target slot-pointer setup after PSMTXConcat.
-next: register allocation in the states/handles setup and glow struct access. No variant has been tried since the pre-test loop change.
+next: check the actor lookup type. Effect ID locals and changes to the inlined slot release do not fix the register rotation.
 
 ## fn_3_C1004
 dead ends:
@@ -53,8 +41,7 @@ worked:
 - fn_3_C0D10 inline: `row *= 16;` reusing the parameter instead of `int i = row * 16;`: 96.40 to 97.45.
 - fn_3_C0D10 second-half body as in fn_3_C1004 above: 86.84 to 91.89.
 - Config data labels split at object boundaries (see lessons): 91.89 to 92.00.
-next: a ternary spelling MWCC does not make branchless, or a wrapper that keeps the r3-r5 argument setup before the branch.
+next: check the declaration of fn_80027674 against its owner. Explicit charge slot and position pointers match the branch but move the saved registers.
 
 ## Open questions
 - Effect ids 0x17 and 0x18 are raw literals in calls to fn_80027674 and fn_80027918. No enum was checked.
-- The batch 16 variants L1-L4 and L6 on fn_3_C095C were never recorded; the worker stopped at the API limit. Only L5 (reverted, 94.34) is known.
