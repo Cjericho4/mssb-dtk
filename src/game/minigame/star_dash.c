@@ -2,6 +2,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_starDash
 #define g_Minigame g_Minigame_shared
 #include "game/minigame/star_dash.h"
+#include "game/minigame/minigame_effects.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
 #include "header_rep_data.h"
@@ -64,13 +65,9 @@ extern VecXZ base_MoundCoordinates[5];
 extern f32 sD_stunPushFactors[2];
 extern VecXZ sD_fielderStartPositions[4];
 extern void fn_800115C8(s8 player);
-extern void starDash_stopSparks(int player);
-extern void starDash_startSparks(s8 player);
 extern void kinoko_initPulseTextures(void);
 extern void fn_3_106EB0(void);
 extern void minigameQueueHudEvent(int a, int b);
-extern void starDash_stopAllSparks(void);
-extern void minigameTrail_finish(void);
 extern void fn_80011578(void);
 extern void fn_80011604(void* model, void (*cb)(void*, GXTevStageID*, GXTexCoordID*, GXTexMapID*, s8*, s8*));
 extern u8 lbl_800EFBA4[0x10];
@@ -99,8 +96,6 @@ extern f32 sD_aiHolderChaseRadii[4];
 extern f32 sD_aiThwompAvoidRadii[4];
 extern f32 sD_aiPowerup1Radii[4];
 extern f32 sD_aiCoinBagRadii[4];
-extern void starDash_drawFireBarTrail(int index, f32 x, f32 y, f32 z);
-extern void minigameTrail_setPoint(int index, f32 x, f32 y, f32 z);
 
 typedef struct {
     f32 nx;

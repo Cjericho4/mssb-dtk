@@ -11,14 +11,16 @@ worked:
 - Keep the source Z in a separate local when the star reflects.
 dead ends:
 - Move the position stores across reflection or use probe.src.z directly. Both change register allocation.
-next: Check whether a position pointer can defer the Z load without changing the call.
+- A pointer to the star position or the sweep start does not defer the Z load.
+next: Compare the two inlined path stores in sD_ReflectStarArc with the standalone function.
 
 ## sD_SegmentHitsCircle
 worked:
 - Use a VecXZ for the segment delta. Declare ez before ex.
 dead ends:
 - Reuse the input coordinates. Reverse the X and Z calculations. Group the edge, normal or squares in vectors.
-next: Test a helper that returns the delta by value.
+- A helper that returns the delta by value leaves the two register pairs reversed.
+next: Compare the projection with the distance calculation in sD_ThwompPlace.
 
 ## sD_UpdateAI
 worked:

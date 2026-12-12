@@ -243,7 +243,7 @@ void starDash_randomizeSparkOrigin(MGParticle* p);
 int starDash_updateSparks(MGEffect* effect);
 void starDash_placeSparkParticle(MGParticle* p);
 void starDash_offsetSparkToBone(MGParticle* p);
-void starDash_stopSparks(s8 index);
+void starDash_stopSparks(int index);
 void starDash_stopSparks2(s8 index);
 void starDash_stopAllSparks(void);
 void starDash_stopAllSparks2(void);

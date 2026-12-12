@@ -1841,14 +1841,14 @@ void starDash_offsetSparkToBone(MGParticle* p) {
 }
 
 // .text:0x14E988 size:0x68
-void starDash_stopSparks(s8 index) {
+void starDash_stopSparks(int index) {
     MGEffect* effect = fn_800339F0(0, 0x1E);
     MGParticle* p;
 
     if (effect != NULL) {
         p = effect->particles;
         do {
-            if (p->kind == index + 1) {
+            if (p->kind == (s8)index + 1) {
                 p->life = 0;
             }
             p = p->next;
