@@ -1766,7 +1766,6 @@ void fn_8001A25C(void);
 void fn_8001A3FC(int mode);
 void challengeMapRelated(void);
 void fn_8001AAA4(void);
-void fn_8001AAF0(void);
 void fn_8001AB10(StadiumModel* model, Mtx camera);
 void drawShadowMap(void);
 void fn_8001B200(void);
@@ -4779,7 +4778,7 @@ void fn_8001AAA4(void) {
     lbl_803CBBF0 = 0;
 }
 
-void fn_8001AAF0(void) {
+void fn_8001AAF0(ActorObjectTable** table, ShadowState* state) {
     fn_8003AC90();
 }
 
@@ -4898,9 +4897,9 @@ void drawShadowMap(void) {
         ((Vec*)&cam)[2] = returnFloatFromModeIndex(0)->target;
         ((Vec*)&cam)[1] = returnFloatFromModeIndex(0)->Up;
         PSMTXCopy(returnFloatFromModeIndex(0)->view, cam.viewMtx);
-        fn_800BE09C((u32)hugeAnimStruct.actorTables[0], &cam);
+        fn_800BE09C(hugeAnimStruct.actorTables[0], &cam);
         fn_800BF058(fn_8001AB10);
-        fn_800BDFE0((u8*)hugeAnimStruct.actorTables[0]);
+        fn_800BDFE0(hugeAnimStruct.actorTables[0]);
         if (*(void (**)(void))HA(0x308C) != NULL) {
             (*(void (**)(void))HA(0x308C))();
         }

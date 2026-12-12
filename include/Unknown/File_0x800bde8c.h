@@ -7,6 +7,10 @@
 #include "game/stadium/stadium_framework.h"
 #include "Dolphin/vec.h"
 
+struct ActorObjectTable;
+struct _ShadowState;
+typedef void (*ShadowCallback)(struct ActorObjectTable** table, struct _ShadowState* state);
+
 typedef struct _ShadowCamera {
     /*0x00*/ u8 _00[0x34];
     /*0x34*/ Vec lightDir;
@@ -22,7 +26,7 @@ typedef struct _ShadowState {
     /*0x0C*/ GXTlutObj* tlut;
     /*0x10*/ u8 _10[0x4];
     /*0x14*/ ShadowCamera* camera;
-    /*0x18*/ void (*callback18)(void);
+    /*0x18*/ ShadowCallback callback18;
     /*0x1C*/ void (*modelCallback)(StadiumModel* model, Mtx m);
     /*0x20*/ void (*callback20)(void);
     /*0x24*/ u16 pointCount;     // points accumulated by setVectors since the last reset
@@ -37,15 +41,15 @@ typedef struct _ShadowState {
 extern ShadowState drawShadows;
 
 void maybeUpdateFunctionPointer(void (*func)(void));
-void fn_800BF048(void (*func)(void));
+void fn_800BF048(ShadowCallback func);
 void fn_800BF058(void (*func)(StadiumModel* model, Mtx m));
 ShadowState* ShouldDrawShadows(void);
 
 void fn_800BDE8C(int arg0);
 void fn_800BDEA0(void);
 void fn_800BDF70(StadiumModel* model);
-void fn_800BDFE0(u8* list);
-void fn_800BE09C(u32 arg0, ShadowCamera* cam);
+void fn_800BDFE0(struct ActorObjectTable* table);
+void fn_800BE09C(struct ActorObjectTable* table, ShadowCamera* cam);
 void fn_800BE158(ShadowCamera* camera, ShadowCamera* other);
 void fn_800BE498(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void fn_800BEC30(u8 count);
