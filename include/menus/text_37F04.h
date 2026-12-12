@@ -17,6 +17,5 @@ void fn_2_38F48(void);
 void fn_2_391B4(void);
 void fn_2_39408(void);
 void fn_2_397AC(void);
-void fn_2_399C0(void);
 
 #endif // !__MENUS_TEXT_37F04_H_
