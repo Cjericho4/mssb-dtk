@@ -6,6 +6,7 @@
 #include "game/match_setup/match_loading.h"
 #include "Dolphin/pad.h"
 #include "menus/menu_work.h"
+#include "static/UnknownHomes_Static.h"
 
 // Local prototypes for symbols owned by other units.
 s16 fn_2_53BC8(void *arg0);
@@ -46,7 +47,7 @@ extern u8 *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A8234;
 extern u8 *lbl_2_bss_1A8230;
 extern u8 lbl_8037169C[];
-extern u8 g_PadInput[];
+
 extern MatchFileDescriptor movie2FileDescriptor;
 extern MatchFileDescriptor movie3FileDescriptor;
 typedef struct MovieCue {
@@ -77,8 +78,10 @@ extern MovieWork lbl_2_bss_15A0;
 #define ITEM_STATE(item) (*(u8 *)((u8 *)(item) + 0x28))
 #define ITEM_S16(item, off) (*(s16 *)((u8 *)(item) + (off)))
 
+#define CURRENT_MOVIE_CUE (lbl_2_data_34E0[lbl_2_bss_1A8248[0x441C] == 5][*(u32 *)(WORK_BASE() + 0x76B8)])
+
 static inline u16 moviePressedButtons(void) {
-    return ((u16 (*)[16])g_PadInput)[(s8)WORK_BASE()[MENU_WORK_ACTIVE_PORT]][1];
+    return g_PadInput[(s8)WORK_BASE()[MENU_WORK_ACTIVE_PORT]].trg;
 }
 
 static inline s16 workS16(s32 off) {
@@ -358,20 +361,13 @@ void fn_2_37630(void) {
             *(u32 *)(WORK_BASE() + 0x76B4) += 1;
             fn_800AD070();
             if (fn_800AED24() == 1) {
-                s32 n;
-                s32 set;
-                u32 count;
-
                 *(s32 *)(WORK_BASE() + 0x76B0) += 1;
-                set = (lbl_2_bss_1A8248[0x441C] == 5) ? 1 : 0;
-                count = *(u32 *)(WORK_BASE() + 0x76B8);
-                n = *(s32 *)(WORK_BASE() + 0x76B0);
-                if (n == lbl_2_data_34E0[set][count].startFrame && *(s32 *)(WORK_BASE() + 0x76BC) == 0 && lbl_2_data_34E0[set][count].startFrame != -1) {
-                    *(s16 *)(WORK_BASE() + 0x774C) = lbl_2_data_34E0[set][count].value;
+                if (*(s32 *)(WORK_BASE() + 0x76B0) == CURRENT_MOVIE_CUE.startFrame && *(s32 *)(WORK_BASE() + 0x76BC) == 0 && CURRENT_MOVIE_CUE.startFrame != -1) {
+                    *(s16 *)(WORK_BASE() + 0x774C) = CURRENT_MOVIE_CUE.value;
                     *(s32 *)(WORK_BASE() + 0x76BC) = 1;
                     *(u8 *)(UI_1A8234() + 0x264E) = 1;
-                } else if (n == lbl_2_data_34E0[set][count].endFrame && *(s32 *)(WORK_BASE() + 0x76BC) == 1 &&
-                           lbl_2_data_34E0[set][count].startFrame != -1) {
+                } else if (*(s32 *)(WORK_BASE() + 0x76B0) == CURRENT_MOVIE_CUE.endFrame && *(s32 *)(WORK_BASE() + 0x76BC) == 1 &&
+                           CURRENT_MOVIE_CUE.startFrame != -1) {
                     *(u8 *)(UI_1A8234() + 0x2838) = 1;
                     *(u32 *)(WORK_BASE() + 0x76B8) += 1;
                     *(s32 *)(WORK_BASE() + 0x76BC) = 0;
