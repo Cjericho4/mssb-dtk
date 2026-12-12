@@ -976,7 +976,7 @@ void minigameSelectSwitcher(void) {
             if (g_Minigame.challengeModeInd != 0) {
                 g_Minigame.selectedDifficulty = 0;
             } else {
-                g_Minigame.selectedDifficulty = (&g_d_GameSettings._13)[mode];
+                g_Minigame.selectedDifficulty = g_d_GameSettings._14[mode - MINI_GAME_ID_BOBOMB_DERBY];
             }
         }
         SetGameStatus(GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT);
@@ -2491,7 +2491,7 @@ void minigameEndSwitcher(void) {
                 (*count)++;
                 g_Minigame.difficultyUnlockedInd = 1;
                 for (i = 0; i < 6; i++) {
-                    if (((u8*)&g_d_GameSettings)[0x14 + i] < 3) {
+                    if (g_d_GameSettings._14[i] < 3) {
                         break;
                     }
                 }
@@ -2557,8 +2557,10 @@ void minigameEndSwitcher(void) {
         break;
     case TRANSITION_CALCULATION_TYPE_5:
         if (g_GameLogic.framesInGameStatus_copy == 1) {
-            fn_8004CC4C(9, 0, (&g_d_GameSettings._13)[g_Minigame.GameMode_MiniGame] - 1, 0,
-                        (&g_d_GameSettings._13)[g_Minigame.GameMode_MiniGame] + 0x8C);
+            int slot = g_Minigame.GameMode_MiniGame - MINI_GAME_ID_BOBOMB_DERBY;
+            u8 level = g_d_GameSettings._14[slot];
+
+            fn_8004CC4C(9, 0, level - 1, 0, level + 0x8C);
             insertSceneTask(fn_8004D0F0, 2);
             g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
             callSfx(0x301);
