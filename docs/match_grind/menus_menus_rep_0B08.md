@@ -1,22 +1,5 @@
-# menus/menus/rep_0B08  (.text 99.92%, 130/132 functions matched)
-
-| function | status | pct | what is left (one line) |
-|---|---|---|---|
-| fn_2_6F104 | pending | 98.45 | j counter order in r9; idx copy (mr r28) |
-| fn_2_6E1D0 | pending | 99.50 | row and chosen share a register in the target; naming of n, row, chosen |
-
-## fn_2_6F104
-dead ends:
-- EnableSlot and EnableObj: same score.
-next: j counter order in r9, and the idx copy (mr r28).
-
-## fn_2_6E1D0
-dead ends:
-- Declaration orders: no gain.
-- s32 n, chosen and pick: no gain.
-- No chosen local: 98.1.
-- Compare order: no gain.
-next: find the source shape that makes row and chosen share a register. The target coalesces them.
+# menus/menus/rep_0B08  (.text 100.00%, 132/132 functions matched)
+Status: complete
 
 ## Open questions
 - kind == 5 (bss+0x441C) is enum-shaped, but no enum is proven. fn_80062890's 0/1 argument is bool-shaped, not proven.
