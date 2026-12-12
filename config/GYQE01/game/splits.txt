@@ -505,12 +505,12 @@ game/batting/star_swing_peach_daisy.c:
 game/batting/star_effect_glow.c:
 	.text       start:0x0015C230 end:0x0015C5F4
 	.rodata     start:0x00003B70 end:0x00003BD8
-	.data       start:0x000271A8 end:0x000273DC
+	.data       start:0x000271A8 end:0x000273E0
 
 game/stats/stat_book.c:
 	.text       start:0x0015C5F4 end:0x0015F574
 	.rodata     start:0x00003BD8 end:0x00003C28
-	.data       start:0x000273DC end:0x00027C98
+	.data       start:0x000273E0 end:0x00027C98
 
 game/batting/star_swing_bowser.c:
 	.text       start:0x0015F574 end:0x0015F648
