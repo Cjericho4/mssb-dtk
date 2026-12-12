@@ -1626,6 +1626,7 @@ Musyx/hw_volconv.c:
 
 Musyx/snd3d.c:
 	.text       start:0x800D7794 end:0x800D9C10
+	.bss        start:0x8031E3D0 end:0x8031F620
 	.sbss       start:0x803CC378 end:0x803CC398
 	.sdata2     start:0x803CD1F8 end:0x803CD248
 
