@@ -15,13 +15,31 @@
 #include "Dolphin/GX/GXTev.h"
 #include "C3/light/light.h"
 #include "static/UnknownHomes_Static.h"
+#include "Unknown/File_0x800a64e0.h"
+
+typedef struct {
+    u8 _000[8];
+    void *model;
+    u8 _00C[4];
+    u32 _010[5];
+    u8 _024[0x34 - 0x24];
+    Vec position;
+    Vec rotation;
+    u8 _04C[0x255 - 0x4C];
+    s8 index;
+    u8 _256;
+    s8 _257;
+    u8 _258[0x27C - 0x258];
+} MenuPreviewSlot;
+
+#define HUGE_ANIM_OBJECT_T MenuPreviewSlot
+#include "HugeAnimStruct.h"
 
 extern u8 *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A824C;
 extern u8 lbl_2_bss_1A81D4[];
-extern u8 hugeAnimStruct[0x3154];
 extern u8 drawBufferIndex;
-extern u8 lbl_2_data_12EC0[];
+extern AssetLoadInstructions lbl_2_data_12EC0[];
 extern u8 lbl_2_data_13228[];
 extern u16 lbl_2_data_13238[];
 
@@ -33,18 +51,14 @@ extern u8 lbl_800EFBA4[];
 extern u8 lbl_2_data_3804[];
 extern u8 lbl_2_data_3840[];
 extern u8 lbl_2_data_387C[];
-extern u8 lbl_2_data_13304[];
-extern u8 lbl_2_data_13310[];
-extern u8 lbl_2_data_132EC[];
-extern u8 lbl_2_data_132F8[];
+extern Vec lbl_2_data_13304;
+extern Vec lbl_2_data_13310;
+extern Vec lbl_2_data_132EC;
+extern Vec lbl_2_data_132F8;
 extern f32 lbl_2_bss_55B8;
 extern f32 lbl_2_bss_55BC;
 extern f32 lbl_2_rodata_948;
 extern f32 lbl_2_rodata_94C;
-extern f32 lbl_2_rodata_9A0;
-extern f32 lbl_2_rodata_9A4;
-extern f32 lbl_2_rodata_98C;
-extern f32 lbl_2_rodata_990;
 extern u32 lbl_2_rodata_938;
 extern u32 lbl_2_rodata_93C;
 extern u32 lbl_2_rodata_940;
@@ -83,7 +97,7 @@ void challenge_leftoverTeammatesJoinBowserJr(void);
 void initActorArray(s32 count);
 void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 void fn_80014204(s32 arg);
-s32 fn_80023AA4(void);
+void *fn_80023AA4(void);
 void *getAnimObjectActor(void *anim);
 void ACTSetAnimation(void *actor, void *animBank, char *sequenceName, u16 seqNum, f32 startFrame, f32 time);
 void setActorAnimFrame(void *actor, f32 frame);
@@ -94,12 +108,6 @@ void fn_800BDA24(void *obj);
 void *returnFloatFromModeIndex(s32 mode);
 s32 returnScissorMode(void);
 s32 fn_800B3C04(s32 arg, void *root, Mtx m);
-
-static inline u32 allocationEntrySize(s32 offset) {
-    u8 *entry = lbl_2_data_12EC0;
-    entry += offset;
-    return *(u32 *)(entry + 4) & 0x0FFFFFFF;
-}
 
 static inline void addStatCounter(s32 delta) {
     *(s16 *)(lbl_2_bss_1A8248 + 0x43BE) = *(s16 *)(lbl_2_bss_1A8248 + 0x43BC);
@@ -333,16 +341,15 @@ void fn_2_4A6E8(void) {
 
 // .text:0x0004A340 size:0x3A8 mapped:0x806893D4
 void fn_2_4A340(void) {
-    u8 *st = lbl_2_bss_1A8248;
     s32 i;
-    s32 j;
     s32 team;
     s32 other;
+    s32 j;
 
-    g_d_GameSettings.maybeHomeAway[0] = st[0x441C];
+    g_d_GameSettings.maybeHomeAway[0] = lbl_2_bss_1A8248[0x441C];
     team = g_d_GameSettings.home_AwaySetting;
     other = team ^ 1;
-    g_d_GameSettings.maybeHomeAway[1] = st[*(s16 *)(st + 0x16C2) * 10 + 0x40F3];
+    g_d_GameSettings.maybeHomeAway[1] = lbl_2_bss_1A8248[*(s16 *)(lbl_2_bss_1A8248 + 0x16C2) * 10 + 0x40F3];
     StatsScreenScores.inning = 9;
 
     StatsScreenScores.scores[0].total = 0;
@@ -416,30 +423,23 @@ void fn_2_4A340(void) {
         StatsScreenScores._A0[i] = -1;
     }
 
-    lbl_803532A8[0][0].e = 0;
-    lbl_803532A8[0][0].d = 1;
-    lbl_803532A8[0][0].f = 10;
-    StatsScreenScores._A0[0] = 0;
-    lbl_803532A8[0][1].e = 0;
-    lbl_803532A8[0][1].d = 1;
-    lbl_803532A8[0][1].f = 10;
-    StatsScreenScores._A0[1] = 1;
-    lbl_803532A8[0][2].e = 0;
-    lbl_803532A8[0][2].d = 1;
-    lbl_803532A8[0][2].f = 10;
-    StatsScreenScores._A0[2] = 2;
+    for (i = 0; i < 3; i++) {
+        lbl_803532A8[0][i].e = 0;
+        lbl_803532A8[0][i].d = 1;
+        lbl_803532A8[0][i].f = 10;
+        StatsScreenScores._A0[i] = i;
+    }
 
     for (i = 0; i < 2; i++) {
-        other = 1 - i;
         for (j = 0; j < 9; j++) {
-            BatterStats_P1_P2[i][j].AtBats = other * 12 + i * j;
-            PitcherStats_P1_P2[i][j].outsAsPitcher = i * 10 + j * 3;
+            BatterStats_P1_P2[i][j].AtBats = (1 - i) * 12 + i * j;
             BatterStats_P1_P2[i][j].Hits = i + j;
             BatterStats_P1_P2[i][j].HR_W_RISP = j;
             BatterStats_P1_P2[i][j].RBI = j * 2;
+            BatterStats_P1_P2[i][j].BasesStolen = i + 1;
+            PitcherStats_P1_P2[i][j].outsAsPitcher = i * 10 + j * 3;
             PitcherStats_P1_P2[i][j].strikeouts = 2;
             PitcherStats_P1_P2[i][j].hitsAllowed = i + j + 2;
-            BatterStats_P1_P2[i][j].BasesStolen = i + 1;
             PitcherStats_P1_P2[i][j].runsAllowed = 3;
         }
     }
@@ -467,13 +467,13 @@ s32 fn_2_4A2C4(f32 angle) {
 // .text:0x0004A234 size:0x90 mapped:0x806892C8
 s16 fn_2_4A234(f32 x, f32 y) {
     s16 angle;
-    if (x == 0.0f) {
+    if (0.0f == x) {
         if (y >= 0.0f) {
             return SANG_ANG_90;
         }
         return SANG_ANG_270;
     }
-    angle = (s32)(2048.0f * (f32)atan2(y, x) / 3.1415927f);
+    angle = 2048.0f * (f32)atan2(y, x) / 3.1415927f;
     if (angle < 0) {
         angle += SANG_ANG_360;
     }
@@ -810,112 +810,97 @@ void fn_2_48DB4(void) {
     *(u32 *)&color1 = lbl_2_rodata_93C;
     *(u32 *)&color0 = lbl_2_rodata_940;
 
-    LITAlloc((void **)(hugeAnimStruct + 0xAC));
-    LITAlloc((void **)(hugeAnimStruct + 0xB0));
-    LITAlloc((void **)(hugeAnimStruct + 0xB4));
-    LITAlloc((void **)(hugeAnimStruct + 0xB8));
+    LITAlloc(&hugeAnimStruct.lights[0]);
+    LITAlloc(&hugeAnimStruct.lights[1]);
+    LITAlloc(&hugeAnimStruct.lights[2]);
+    LITAlloc(&hugeAnimStruct.lights[3]);
 
-    LITInitAttn(*(void **)(hugeAnimStruct + 0xAC), 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(*(void **)(hugeAnimStruct + 0xAC), lbl_2_rodata_974, lbl_2_rodata_978, lbl_2_rodata_97C);
-    LITInitDir(*(void **)(hugeAnimStruct + 0xAC), lbl_2_rodata_94C, lbl_2_rodata_94C, lbl_2_rodata_94C);
-    setLightColor(*(void **)(hugeAnimStruct + 0xAC), color0);
-    LITInitDir(*(void **)(hugeAnimStruct + 0xAC), lbl_2_rodata_980, lbl_2_rodata_978, lbl_2_rodata_97C);
+    LITInitAttn(hugeAnimStruct.lights[0], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(hugeAnimStruct.lights[0], lbl_2_rodata_974, lbl_2_rodata_978, lbl_2_rodata_97C);
+    LITInitDir(hugeAnimStruct.lights[0], lbl_2_rodata_94C, lbl_2_rodata_94C, lbl_2_rodata_94C);
+    setLightColor(hugeAnimStruct.lights[0], color0);
+    LITInitDir(hugeAnimStruct.lights[0], lbl_2_rodata_980, lbl_2_rodata_978, lbl_2_rodata_97C);
 
-    LITInitAttn(*(void **)(hugeAnimStruct + 0xB0), 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(*(void **)(hugeAnimStruct + 0xB0), lbl_2_rodata_980, lbl_2_rodata_984, lbl_2_rodata_988);
-    LITInitDir(*(void **)(hugeAnimStruct + 0xB0), lbl_2_rodata_94C, lbl_2_rodata_94C, lbl_2_rodata_94C);
-    setLightColor(*(void **)(hugeAnimStruct + 0xB0), color1);
+    LITInitAttn(hugeAnimStruct.lights[1], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(hugeAnimStruct.lights[1], lbl_2_rodata_980, lbl_2_rodata_984, lbl_2_rodata_988);
+    LITInitDir(hugeAnimStruct.lights[1], lbl_2_rodata_94C, lbl_2_rodata_94C, lbl_2_rodata_94C);
+    setLightColor(hugeAnimStruct.lights[1], color1);
 
-    LITInitAttn(*(void **)(hugeAnimStruct + 0xB4), 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(*(void **)(hugeAnimStruct + 0xB4), lbl_2_rodata_94C, lbl_2_rodata_978, lbl_2_rodata_97C);
-    LITInitDir(*(void **)(hugeAnimStruct + 0xB4), lbl_2_rodata_94C, lbl_2_rodata_94C, lbl_2_rodata_94C);
-    setLightColor(*(void **)(hugeAnimStruct + 0xB4), color2);
+    LITInitAttn(hugeAnimStruct.lights[2], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(hugeAnimStruct.lights[2], lbl_2_rodata_94C, lbl_2_rodata_978, lbl_2_rodata_97C);
+    LITInitDir(hugeAnimStruct.lights[2], lbl_2_rodata_94C, lbl_2_rodata_94C, lbl_2_rodata_94C);
+    setLightColor(hugeAnimStruct.lights[2], color2);
 
-    LITInitAttn(*(void **)(hugeAnimStruct + 0xB8), 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    LITInitPos(*(void **)(hugeAnimStruct + 0xB8), lbl_2_rodata_94C, lbl_2_rodata_978, lbl_2_rodata_97C);
-    LITInitDir(*(void **)(hugeAnimStruct + 0xB8), lbl_2_rodata_94C, lbl_2_rodata_94C, lbl_2_rodata_94C);
-    setLightColor(*(void **)(hugeAnimStruct + 0xB8), color2);
+    LITInitAttn(hugeAnimStruct.lights[3], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    LITInitPos(hugeAnimStruct.lights[3], lbl_2_rodata_94C, lbl_2_rodata_978, lbl_2_rodata_97C);
+    LITInitDir(hugeAnimStruct.lights[3], lbl_2_rodata_94C, lbl_2_rodata_94C, lbl_2_rodata_94C);
+    setLightColor(hugeAnimStruct.lights[3], color2);
 }
 
 // .text:0x00048D54 size:0x60 mapped:0x80687DE8
 void fn_2_48D54(void) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        LITXForm(*(void **)(hugeAnimStruct + 0xAC + i * 4), (u8 *)fn_80052768_getCamera(0) + 0x40);
+        LITXForm(hugeAnimStruct.lights[i], fn_80052768_getCamera(0)->view);
     }
 }
 
 // .text:0x00048D08 size:0x4C mapped:0x80687D9C
 void fn_2_48D08(void) {
-    u32 idx = *(u32 *)(lbl_2_bss_1A824C + 0x19769C);
-    f32 *p = (f32 *)(hugeAnimStruct + idx * 0x27C + 0xC04);
-    p[13] = 0.0f;
-    p[14] = 0.0f;
-    p[15] = 0.0f;
-    p[16] = 0.0f;
-    p[17] = 0.0f;
-    p[18] = 0.0f;
-}
+    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[*(s32 *)(lbl_2_bss_1A824C + 0x19769C)];
 
-static inline f32 safeAtan2(f32 y, f32 x) {
-    if (0.0f == x && 0.0f == y) {
-        return 0.0f;
-    }
-    return atan2(y, x);
+    player->position.x = 0.0f;
+    player->position.y = 0.0f;
+    player->position.z = 0.0f;
+    player->rotation.x = 0.0f;
+    player->rotation.y = 0.0f;
+    player->rotation.z = 0.0f;
 }
 
 // .text:0x00048BE0 size:0x128 mapped:0x80687C74
 void fn_2_48BE0(void) {
     Vec pos;
     Vec delta;
-    u8 *entry;
-    u32 idx;
+    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[*(s32 *)(lbl_2_bss_1A824C + 0x19769C)];
 
-    idx = *(u32 *)(lbl_2_bss_1A824C + 0x19769C);
-    entry = hugeAnimStruct + idx * 0x27C + 0xC04;
-    memcpy(&pos, entry + 0x34, 12);
-    PSVECSubtract(&pos, (Vec *)lbl_2_data_132F8, &delta);
+    memcpy(&pos, &player->position, sizeof(Vec));
+    PSVECSubtract(&pos, &lbl_2_data_132F8, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
     if (0.0f != delta.x || 0.0f != delta.z) {
-        lbl_2_bss_55B8 = safeAtan2(delta.x, delta.z);
+        lbl_2_bss_55B8 = fn_2_4A1E8(delta.z, delta.x);
     }
-    memcpy(lbl_2_data_132F8, entry + 0x34, 12);
-    *(f32 *)(entry + 0x34) = pos.x;
-    *(f32 *)(entry + 0x38) = pos.y;
-    *(f32 *)(entry + 0x3C) = pos.z;
-    *(f32 *)(entry + 0x40) = *(f32 *)(lbl_2_data_132EC + 0x0);
-    *(f32 *)(entry + 0x44) = lbl_2_bss_55B8;
-    *(f32 *)(entry + 0x48) = *(f32 *)(lbl_2_data_132EC + 0x8);
+    memcpy(&lbl_2_data_132F8, &player->position, sizeof(Vec));
+    player->position.x = pos.x;
+    player->position.y = pos.y;
+    player->position.z = pos.z;
+    player->rotation.x = lbl_2_data_132EC.x;
+    player->rotation.y = lbl_2_bss_55B8;
+    player->rotation.z = lbl_2_data_132EC.z;
 }
 
 // .text:0x00048A1C size:0x1C4 mapped:0x80687AB0
 void fn_2_48A1C(void) {
     Vec pos;
     Vec delta;
-    u8 *entry;
-    u8 *stick;
-    u32 idx;
+    MenuPreviewSlot *player = &hugeAnimStruct.poolObjects[*(s32 *)(lbl_2_bss_1A824C + 0x19769C)];
 
-    idx = *(u32 *)(lbl_2_bss_1A824C + 0x19769C);
-    entry = hugeAnimStruct + idx * 0x27C + 0xC04;
-    memcpy(&pos, entry + 0x34, 12);
-    PSVECSubtract(&pos, (Vec *)lbl_2_data_13310, &delta);
+    memcpy(&pos, &player->position, sizeof(Vec));
+    PSVECSubtract(&pos, &lbl_2_data_13310, &delta);
     delta.x *= -1.0f;
     delta.z *= -1.0f;
-    stick = (u8 *)&g_PadInput + (s8)lbl_2_bss_1A824C[0x197863] * 0x20;
-    pos.x = pos.x + (f32)(s8)stick[0x10] / 768.0f;
-    pos.z = pos.z + (f32)(s8)stick[0x11] / 768.0f;
+    pos.x += g_PadInput[(s8)lbl_2_bss_1A824C[0x197863]].stickX / 768.0f;
+    pos.z += g_PadInput[(s8)lbl_2_bss_1A824C[0x197863]].stickY / 768.0f;
     if (0.0f != delta.x || 0.0f != delta.z) {
-        lbl_2_bss_55BC = safeAtan2(delta.x, delta.z);
+        lbl_2_bss_55BC = fn_2_4A1E8(delta.z, delta.x);
     }
-    memcpy(lbl_2_data_13310, entry + 0x34, 12);
-    *(f32 *)(entry + 0x34) = pos.x;
-    *(f32 *)(entry + 0x38) = pos.y;
-    *(f32 *)(entry + 0x3C) = pos.z;
-    *(f32 *)(entry + 0x40) = *(f32 *)(lbl_2_data_13304 + 0x0);
-    *(f32 *)(entry + 0x44) = lbl_2_bss_55BC;
-    *(f32 *)(entry + 0x48) = *(f32 *)(lbl_2_data_13304 + 0x8);
+    memcpy(&lbl_2_data_13310, &player->position, sizeof(Vec));
+    player->position.x = pos.x;
+    player->position.y = pos.y;
+    player->position.z = pos.z;
+    player->rotation.x = lbl_2_data_13304.x;
+    player->rotation.y = lbl_2_bss_55BC;
+    player->rotation.z = lbl_2_data_13304.z;
 }
 
 // .text:0x000489DC size:0x40 mapped:0x80687A70
@@ -926,11 +911,11 @@ void fn_2_489DC(void) {
 // .text:0x000487A0 size:0x23C mapped:0x80687834
 void fn_2_487A0(void) {
     s32 i;
-    f32 fi;
+    f32 f;
 
-    GXLoadPosMtxImm((f32 (*)[4])((u8 *)fn_80052768_getCamera(0) + 0x40), 0);
-    GXSetCurrentMtx(0);
-    GXSetColorUpdate(TRUE);
+    GXLoadPosMtxImm(fn_80052768_getCamera(0)->view, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXSetColorUpdate(GX_TRUE);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
@@ -940,60 +925,39 @@ void fn_2_487A0(void) {
     GXSetNumChans(1);
     GXSetNumTexGens(0);
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
-    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, 0xFF, GX_COLOR0A0);
-    GXSetChanCtrl(GX_COLOR0, FALSE, 1, 1, 0, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanCtrl(GX_ALPHA0, FALSE, 1, 1, 0, GX_DF_NONE, GX_AF_NONE);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetChanCtrl(GX_COLOR0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_ALPHA0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
-
     for (i = -24; i < 25; i++) {
-        fi = (f32)i;
+        f = i;
         GXBegin(GX_LINES, GX_VTXFMT0, 4);
-        GXWGFifo.f32 = lbl_2_rodata_98C;
-        GXWGFifo.f32 = lbl_2_rodata_94C;
-        GXWGFifo.f32 = fi;
-        GXWGFifo.u8 = 0;
-        GXWGFifo.u8 = 0xFF;
-        GXWGFifo.u8 = 0;
-        GXWGFifo.u8 = 0xC8;
-        GXWGFifo.f32 = lbl_2_rodata_990;
-        GXWGFifo.f32 = lbl_2_rodata_94C;
-        GXWGFifo.f32 = fi;
-        GXWGFifo.u8 = 0;
-        GXWGFifo.u8 = 0xFF;
-        GXWGFifo.u8 = 0;
-        GXWGFifo.u8 = 0xC8;
-        GXWGFifo.f32 = fi;
-        GXWGFifo.f32 = lbl_2_rodata_94C;
-        GXWGFifo.f32 = lbl_2_rodata_98C;
-        GXWGFifo.u8 = 0;
-        GXWGFifo.u8 = 0xFF;
-        GXWGFifo.u8 = 0;
-        GXWGFifo.u8 = 0xC8;
-        GXWGFifo.f32 = fi;
-        GXWGFifo.f32 = lbl_2_rodata_94C;
-        GXWGFifo.f32 = lbl_2_rodata_990;
-        GXWGFifo.u8 = 0;
-        GXWGFifo.u8 = 0xFF;
-        GXWGFifo.u8 = 0;
-        GXWGFifo.u8 = 0xC8;
+        GXPosition3f32(-24.0f, 0.0f, f);
+        GXColor4u8(0, 0xFF, 0, 0xC8);
+        GXPosition3f32(24.0f, 0.0f, f);
+        GXColor4u8(0, 0xFF, 0, 0xC8);
+        GXPosition3f32(f, 0.0f, -24.0f);
+        GXColor4u8(0, 0xFF, 0, 0xC8);
+        GXPosition3f32(f, 0.0f, 24.0f);
+        GXColor4u8(0, 0xFF, 0, 0xC8);
+        GXEnd();
     }
 }
 
 static inline void resetSelectionSlots(void) {
-    *(s8 *)(hugeAnimStruct + 0x2D89) = -1;
-    *(s8 *)(hugeAnimStruct + 0x2D8A) = -1;
-    *(s8 *)(hugeAnimStruct + 0x2D8B) = -1;
-    *(s8 *)(hugeAnimStruct + 0x2D8C) = -1;
-    hugeAnimStruct[0x2D77] = 0;
-    hugeAnimStruct[0x2D7B] = 0;
-    hugeAnimStruct[0x2D7C] = 0;
+    hugeAnimStruct.runnerCharId[0] = -1;
+    hugeAnimStruct.runnerCharId[1] = -1;
+    hugeAnimStruct.runnerCharId[2] = -1;
+    hugeAnimStruct.runnerCharId[3] = -1;
+    hugeAnimStruct.loadState = 0;
+    HUGE_ANIM_FLAG(0x2D7B) = 0;
+    HUGE_ANIM_FLAG(0x2D7C) = 0;
 }
 
 // .text:0x000481F4 size:0x5AC mapped:0x80687288
 void fn_2_481F4(void) {
-    s32 i;
     u8 *cdi = currentDrawingItem;
-    s32 character = lbl_2_bss_1A8248[0x441D];
+    E(u8, CHAR_ID) character = lbl_2_bss_1A8248[0x441D];
 
     switch (lbl_2_bss_55C0) {
     case 0:
@@ -1002,42 +966,26 @@ void fn_2_481F4(void) {
 
         fn_2_48DB4();
         menuCamera_snapToPreset();
-        fn_2_477C0();
-        fn_2_47540();
-        initActorArray(0xD);
-        fn_80014204(4);
-        *(s32 *)(hugeAnimStruct + 0x13C) = fn_80023AA4();
-
-        for (i = 0; i < 4; i++) {
-            hugeAnimStruct[0xE59 + i * 0x27C] = i;
-            *(u32 *)(hugeAnimStruct + 0x2C50 + i * 4) = 0;
-            *(s8 *)(hugeAnimStruct + 0x2D6A + i) = -1;
-            *(s8 *)(hugeAnimStruct + 0xE5B + i * 0x27C) = -1;
-        }
-        for (i = 0; i < 9; i++) {
-            *(s8 *)(hugeAnimStruct + 0x2D7F + i) = -1;
-        }
-        resetSelectionSlots();
-        hugeAnimStruct[0x2D77] = 0;
+        fn_2_478F4();
+        hugeAnimStruct.loadState = 0;
         lbl_2_bss_55C0 = 1;
         break;
     case 1:
-        if (fn_80016710(character, *(s16 *)(cdi + 0x16)) == 0) {
-            return;
+        if (fn_80016710(character, *(s16 *)(cdi + 0x16)) != 0) {
+            *(s32 *)(lbl_2_bss_1A824C + 0x19769C) = *(s16 *)(cdi + 0x16);
+            fn_2_48D08();
+            lbl_2_bss_55C0 = 0;
+            hugeAnimStruct.loadState = 0;
+            *(s16 *)(*(u8 **)(currentDrawingItem + 0xC) + 0x10) = 1;
+            removeCurrentDrawingItem();
         }
-        *(s32 *)(lbl_2_bss_1A824C + 0x19769C) = *(s16 *)(cdi + 0x16);
-        lbl_2_bss_55C0 = 0;
-        fn_2_48D08();
-        hugeAnimStruct[0x2D77] = 0;
-        *(s16 *)(*(u8 **)(currentDrawingItem + 0xC) + 0x10) = 1;
-        removeCurrentDrawingItem();
-        return;
+        break;
     }
 }
 
 // .text:0x000481B8 size:0x3C mapped:0x8068724C
 void fn_2_481B8(void) {
-    fn_800BD670(*(void **)(hugeAnimStruct + 0x60), (u8 *)fn_80052768_getCamera(0) + 0x40);
+    fn_800BD670(hugeAnimStruct.actorTables[0], fn_80052768_getCamera(0)->view);
 }
 
 // .text:0x00047FF8 size:0x1C0 mapped:0x8068708C
@@ -1065,7 +1013,7 @@ void fn_2_47FF8(void) {
     memcpy((u8 *)fn_80052768_getCamera(0) + 0x70, lbl_2_bss_1A81D4 + 0x4C, 12);
     memcpy((u8 *)fn_80052768_getCamera(0) + 0x7C, lbl_2_bss_1A81D4 + 0x40, 12);
     *(f32 *)((u8 *)fn_80052768_getCamera(0) + 0xA4) = *(f32 *)(lbl_2_bss_1A81D4 + 0x3C);
-    PSMTXCopy((f32 (*)[4])lbl_2_bss_1A81D4, (f32 (*)[4])((u8 *)fn_80052768_getCamera(0) + 0x40));
+    PSMTXCopy((f32 (*)[4])lbl_2_bss_1A81D4, (f32 (*)[4])(fn_80052768_getCamera(0)->view));
     graphics_relatedToVsScreen();
 }
 
@@ -1105,9 +1053,9 @@ void fn_2_47CFC(void) {
     rotScale = 57.295776f;
     one = 0.5f;
     for (i = 0; i < *(s16 *)(lbl_2_bss_1A824C + 0x197746); i++) {
-        entry = hugeAnimStruct + i * 0x27C;
+        entry = HUGE_ANIM_BYTES + i * 0x27C;
         sub = entry + 0xC04;
-        rec = *(u8 **)(hugeAnimStruct + 0x60) + 0x34 + i * 0x90;
+        rec = *(u8 **)(HUGE_ANIM_BYTES + 0x60) + 0x34 + i * 0x90;
         rec[0x6C] = sub[0x25D] & 1;
         CTRLSetTranslation(rec + 0x10, *(f32 *)(entry + 0xC38), *(f32 *)(entry + 0xC3C), *(f32 *)(entry + 0xC40));
         CTRLSetRotation(rec + 0x10, rotScale * *(f32 *)(sub + 0x40), rotScale * *(f32 *)(sub + 0x44),
@@ -1131,12 +1079,12 @@ void fn_2_47CFC(void) {
         if (*(u8 **)(sub + 0x30) != NULL && *(u32 *)(*(u8 **)(sub + 0x30) + 4) != 0 &&
             *(u32 *)(*(u8 **)(sub + 0x30) + 0x68) != 0 && (*(u8 **)(sub + 0x30))[0xCC] != 0) {
             applyAnimPose(*(u8 **)(sub + 0x30) + 4,
-                          *(u8 **)(hugeAnimStruct + 0x13C) + (*(u8 **)(sub + 0x30))[0x60] * 0x90 + 0x34);
+                          *(u8 **)(HUGE_ANIM_BYTES + 0x13C) + (*(u8 **)(sub + 0x30))[0x60] * 0x90 + 0x34);
             applyAnimPose(*(u8 **)(sub + 0x30) + 0x68,
-                          *(u8 **)(hugeAnimStruct + 0x13C) + (*(u8 **)(sub + 0x30))[0xC4] * 0x90 + 0x34);
+                          *(u8 **)(HUGE_ANIM_BYTES + 0x13C) + (*(u8 **)(sub + 0x30))[0xC4] * 0x90 + 0x34);
         }
     }
-    fn_2_47B24(*(u16 **)(hugeAnimStruct + 0x60));
+    fn_2_47B24(*(u16 **)(HUGE_ANIM_BYTES + 0x60));
 }
 
 // .text:0x00047B24 size:0x1D8 mapped:0x80686BB8
@@ -1154,7 +1102,7 @@ void fn_2_47B24(u16 *list) {
         return;
     }
     for (i = 0; i < list[0]; i++) {
-        anim = *(u8 **)(hugeAnimStruct + 0x2C50 + i * 4);
+        anim = *(u8 **)(HUGE_ANIM_BYTES + 0x2C50 + i * 4);
         if (anim != NULL && anim[0x25D] != 0) {
             obj = getAnimObjectActor(anim);
             if (*(void **)obj != NULL) {
@@ -1204,17 +1152,17 @@ void fn_2_478F4(void) {
 
     fn_2_477C0();
     fn_2_47540();
-    initActorArray(0xD);
+    initActorArray(HUGE_ANIM_OBJECT_COUNT);
     fn_80014204(4);
-    *(s32 *)(hugeAnimStruct + 0x13C) = fn_80023AA4();
+    hugeAnimStruct._013C = fn_80023AA4();
     for (i = 0; i < 4; i++) {
-        hugeAnimStruct[0xE59 + i * 0x27C] = i;
-        *(u32 *)(hugeAnimStruct + 0x2C50 + i * 4) = 0;
-        *(s8 *)(hugeAnimStruct + 0x2D6A + i) = -1;
-        *(s8 *)(hugeAnimStruct + 0xE5B + i * 0x27C) = -1;
+        hugeAnimStruct.poolObjects[i].index = i;
+        hugeAnimStruct.objectPtrs[i] = NULL;
+        hugeAnimStruct.slotOwner[i] = -1;
+        hugeAnimStruct.poolObjects[i]._257 = -1;
     }
     for (i = 0; i < 9; i++) {
-        *(s8 *)(hugeAnimStruct + 0x2D7F + i) = -1;
+        *(s8 *)(HUGE_ANIM_BYTES + 0x2D7F + i) = -1;
     }
     resetSelectionSlots();
 }
@@ -1222,139 +1170,100 @@ void fn_2_478F4(void) {
 // .text:0x000477C0 size:0x134 mapped:0x80686854
 void fn_2_477C0(void) {
     u32 maxSize = 0;
-    u32 aligned;
+    u32 size;
+    s32 index;
+    s32 i;
     u8 *pool;
     u8 *next;
-    s32 i;
-    for (i = 0; i < 54; i++) {
-        u32 size = allocationEntrySize(i * 0x130);
+
+    /* Retail advances 19 descriptors per character, past the end of the local descriptor list. */
+    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+        index = i * 19;
+        size = lbl_2_data_12EC0[index].flagsAndSize & 0x0FFFFFFF;
         if (maxSize < size) {
             maxSize = size;
         }
     }
-    aligned = OSRoundUp32B(maxSize);
-    pool = _OSAllocFromHeap(0x20, aligned * 4);
-    next = pool + aligned;
-    *(u8 **)(hugeAnimStruct + 0xE88) = next;
-    next += aligned;
-    *(u8 **)(hugeAnimStruct + 0x1104) = next;
-    next += aligned;
-    *(u8 **)(hugeAnimStruct + 0x2C8C) = pool;
-    *(u8 **)(hugeAnimStruct + 0xC0C) = pool;
-    *(u8 **)(hugeAnimStruct + 0x1380) = next;
+    maxSize = OSRoundUp32B(maxSize);
+    pool = _OSAllocFromHeap(0x20, maxSize * 4);
+    hugeAnimStruct.modelData = pool;
+    next = pool;
+    for (i = 0; i < 4; i++) {
+        hugeAnimStruct.poolObjects[i].model = next;
+        next += maxSize;
+    }
 }
 
 // .text:0x0004777C size:0x44 mapped:0x80686810
 void fn_2_4777C(void) {
-    void *obj = *(void **)(hugeAnimStruct + 0x2C8C);
+    void *obj = hugeAnimStruct.modelData;
     if (obj != NULL) {
         fn_800ACFB0(obj);
-        *(void **)(hugeAnimStruct + 0x2C8C) = NULL;
+        hugeAnimStruct.modelData = NULL;
     }
 }
 
 // .text:0x00047540 size:0x23C mapped:0x806865D4
 void fn_2_47540(void) {
-    u32 maxD = 0;
-    u32 maxA = 0;
-    u32 maxB = 0;
-    u32 maxC = 0;
-    u32 sizeA;
-    u32 sizeB;
-    u32 sizeC;
-    u32 sizeD;
-    u8 *pool;
-    u8 *q;
-    s32 e;
-    u8 *entry;
+    u32 max1 = 0;
+    s32 i;
+    u32 max0 = 0;
+    u32 max3 = 0;
+    u32 max2 = 0;
+    u32 size;
+    u8 *buf;
 
-    for (e = 0; e < 4; e++) {
-        entry = lbl_2_data_12EC0 + e * 0x130;
-        if (maxD < (*(u32 *)(entry + 0x44) & 0x0FFFFFFF)) {
-            maxD = *(u32 *)(entry + 0x44) & 0x0FFFFFFF;
+    for (i = 0; i < 4; i++) {
+        size = lbl_2_data_12EC0[i * 19 + 4].flagsAndSize & 0x0FFFFFFF;
+        if (max2 < size) {
+            max2 = size;
         }
-        if (maxA < (*(u32 *)(entry + 0x34) & 0x0FFFFFFF)) {
-            maxA = *(u32 *)(entry + 0x34) & 0x0FFFFFFF;
+        size = lbl_2_data_12EC0[i * 19 + 3].flagsAndSize & 0x0FFFFFFF;
+        if (max1 < size) {
+            max1 = size;
         }
-        if (maxB < (*(u32 *)(entry + 0x54) & 0x0FFFFFFF)) {
-            maxB = *(u32 *)(entry + 0x54) & 0x0FFFFFFF;
+        size = lbl_2_data_12EC0[i * 19 + 5].flagsAndSize & 0x0FFFFFFF;
+        if (max3 < size) {
+            max3 = size;
         }
-        if (maxC < (*(u32 *)(entry + 0x24) & 0x0FFFFFFF)) {
-            maxC = *(u32 *)(entry + 0x24) & 0x0FFFFFFF;
+        size = lbl_2_data_12EC0[i * 19 + 2].flagsAndSize & 0x0FFFFFFF;
+        if (max0 < size) {
+            max0 = size;
         }
     }
-
-    sizeA = (maxA + 0x1F) & ~0x1F;
-    sizeB = (maxB + 0x1F) & ~0x1F;
-    sizeC = (maxC + 0x1F) & ~0x1F;
-    sizeD = (maxD + 0x1F) & ~0x1F;
-    *(u32 *)(hugeAnimStruct + 0x2C98) = sizeD;
-    *(u32 *)(hugeAnimStruct + 0x2C94) = sizeA;
-    *(u32 *)(hugeAnimStruct + 0x2C9C) = sizeB;
-    *(u32 *)(hugeAnimStruct + 0x2C90) = sizeC;
-
-    pool = _OSAllocFromHeap(0x20, (sizeA + sizeB + sizeC + sizeD) * 4);
-    *(u8 **)(hugeAnimStruct + 0x2C88) = pool;
-    *(u8 **)(hugeAnimStruct + 0x2CEC) = pool;
-
-    q = pool + sizeD;
-    *(u8 **)(hugeAnimStruct + 0x2CF0) = q;
-    q += sizeA;
-    *(u8 **)(hugeAnimStruct + 0x2CF4) = q;
-    q += sizeB;
-    *(u8 **)(hugeAnimStruct + 0x2CF8) = q;
-    q += sizeC;
-    *(u32 *)(hugeAnimStruct + 0xC14) = 0;
-    *(u32 *)(hugeAnimStruct + 0xC20) = 0;
-    *(u32 *)(hugeAnimStruct + 0xC24) = 0;
-    *(u32 *)(hugeAnimStruct + 0xC18) = 0;
-    *(u32 *)(hugeAnimStruct + 0xC1C) = 0;
-    *(u8 **)(hugeAnimStruct + 0x2D00) = q;
-    q += sizeD;
-    *(u8 **)(hugeAnimStruct + 0x2D04) = q;
-    q += sizeA;
-    *(u8 **)(hugeAnimStruct + 0x2D08) = q;
-    q += sizeB;
-    *(u8 **)(hugeAnimStruct + 0x2D0C) = q;
-    q += sizeC;
-    *(u32 *)(hugeAnimStruct + 0xE90) = 0;
-    *(u32 *)(hugeAnimStruct + 0xE9C) = 0;
-    *(u32 *)(hugeAnimStruct + 0xEA0) = 0;
-    *(u32 *)(hugeAnimStruct + 0xE94) = 0;
-    *(u32 *)(hugeAnimStruct + 0xE98) = 0;
-    *(u8 **)(hugeAnimStruct + 0x2D14) = q;
-    q += sizeD;
-    *(u8 **)(hugeAnimStruct + 0x2D18) = q;
-    q += sizeA;
-    *(u8 **)(hugeAnimStruct + 0x2D1C) = q;
-    q += sizeB;
-    *(u8 **)(hugeAnimStruct + 0x2D20) = q;
-    q += sizeC;
-    *(u32 *)(hugeAnimStruct + 0x110C) = 0;
-    *(u32 *)(hugeAnimStruct + 0x1118) = 0;
-    *(u32 *)(hugeAnimStruct + 0x111C) = 0;
-    *(u32 *)(hugeAnimStruct + 0x1110) = 0;
-    *(u32 *)(hugeAnimStruct + 0x1114) = 0;
-    *(u8 **)(hugeAnimStruct + 0x2D28) = q;
-    q += sizeD;
-    *(u8 **)(hugeAnimStruct + 0x2D2C) = q;
-    q += sizeA;
-    *(u8 **)(hugeAnimStruct + 0x2D30) = q;
-    q += sizeB;
-    *(u8 **)(hugeAnimStruct + 0x2D34) = q;
-    *(u32 *)(hugeAnimStruct + 0x1388) = 0;
-    *(u32 *)(hugeAnimStruct + 0x1394) = 0;
-    *(u32 *)(hugeAnimStruct + 0x1398) = 0;
-    *(u32 *)(hugeAnimStruct + 0x138C) = 0;
-    *(u32 *)(hugeAnimStruct + 0x1390) = 0;
+    max3 = OSRoundUp32B(max3);
+    max0 = OSRoundUp32B(max0);
+    max1 = OSRoundUp32B(max1);
+    max2 = OSRoundUp32B(max2);
+    hugeAnimStruct._2C94[1] = max2;
+    hugeAnimStruct._2C94[0] = max1;
+    hugeAnimStruct._2C94[2] = max3;
+    hugeAnimStruct._2C90 = max0;
+    buf = _OSAllocFromHeap(0x20, (max2 + (max1 + max3 + max0)) * 4);
+    hugeAnimStruct.animBank = buf;
+    for (i = 0; i < 4; i++) {
+        hugeAnimStruct._2CEC[i * 5] = (s32)buf;
+        buf += max2;
+        hugeAnimStruct._2CEC[i * 5 + 1] = (s32)buf;
+        buf += max1;
+        hugeAnimStruct._2CEC[i * 5 + 2] = (s32)buf;
+        buf += max3;
+        hugeAnimStruct._2CEC[i * 5 + 3] = (s32)buf;
+        buf += max0;
+        hugeAnimStruct.poolObjects[i]._010[0] = 0;
+        hugeAnimStruct.poolObjects[i]._010[3] = 0;
+        hugeAnimStruct.poolObjects[i]._010[4] = 0;
+        hugeAnimStruct.poolObjects[i]._010[1] = 0;
+        hugeAnimStruct.poolObjects[i]._010[2] = 0;
+    }
 }
 
 // .text:0x000474FC size:0x44 mapped:0x80686590
 void fn_2_474FC(void) {
-    void *obj = *(void **)(hugeAnimStruct + 0x2C88);
+    void *obj = hugeAnimStruct.animBank;
     if (obj != NULL) {
         fn_800ACFB0(obj);
-        *(void **)(hugeAnimStruct + 0x2C88) = NULL;
+        hugeAnimStruct.animBank = NULL;
     }
 }
 
