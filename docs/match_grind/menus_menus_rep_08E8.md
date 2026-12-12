@@ -1,4 +1,4 @@
-# menus/menus/rep_08E8  (.text 97.90%, 39/45 functions matched)
+# menus/menus/rep_08E8  (.text 98.92%, 39/45 functions matched)
 
 | function | status | pct | what is left |
 | --- | --- | ---: | --- |
@@ -6,8 +6,8 @@
 | fn_2_49F7C | pending | 98.28 | Unreachable blr after the loop preheader. |
 | fn_2_4906C | pending | 57.43 | The bank load introduces five extra induction variables. |
 | fn_2_47540 | pending | 99.02 | The loop counter and third size swap r5 and r8. |
-| fn_2_472C4 | pending | 88.25 | Cursor movement remains open. |
-| fn_2_46D94 | pending | 90.39 | Cursor movement remains open. |
+| fn_2_472C4 | pending | 97.77 | Register order differs from the first division onward. |
+| fn_2_46D94 | pending | 99.86 | Last page and current offset swap registers in the R-trigger case. |
 
 ## fn_2_4AB1C
 
@@ -41,11 +41,11 @@ The four allocation sizes now use the same 19-entry stride as fn_2_477C0. The bo
 
 ## fn_2_472C4
 
-Check which values stay in halfword locals across the divide.
+Retail keeps the page size in r8 and the last page in r0. Width and signedness changes to the flags and a wider last-page temporary did not help. Taking the step from *page before caching the offset worked best.
 
 ## fn_2_46D94
 
-Compare the inline pad read and the signed page calculations with fn_2_472C4.
+The retail code loads the current offset in r5 and extends the last page into r6. This build does the reverse. A 32-bit flag mask removes a redundant extension. Changing the four halfword declarations or reversing the equality test did not fix the swap.
 
 ## Number formatting
 

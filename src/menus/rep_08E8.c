@@ -1329,200 +1329,237 @@ void fn_2_474F8(void) {
     return;
 }
 
+enum {
+    CURSOR_WRAP = 1,
+    PAGE_WRAP = 2,
+    PAGE_ALLOW_PARTIAL = 4,
+    PAGE_LOCKED = 8,
+    CURSOR_SILENT = 0x10
+};
+
 // .text:0x000472C4 size:0x234 mapped:0x80686358
-static inline BOOL invalidTimerPeriod(s16 period, s16 step) {
-    s32 differenceBits = period ^ step;
-    return (period == 0) | (((differenceBits >> 1) - (differenceBits & period)) < 0);
-}
+void fn_2_472C4(s16 *cursor, s16 *page, s16 count, s16 pageSize, s16 flags) {
+    s16 lastPage;
+    s16 lastPageSize;
+    s16 step;
+    s16 offset;
 
-void fn_2_472C4(s16 *timer, s16 *value, s16 step, s16 period, s16 flags) {
-    s32 remainder;
-    s16 lastPeriod;
-    s16 limit;
-    s16 current;
-    s16 amount;
-    u16 input;
-
-    if (step == 0) return;
-    if (invalidTimerPeriod(period, step)) period = step;
-    remainder = step % period;
-    lastPeriod = period;
-    if (remainder != 0) lastPeriod = remainder;
-    limit = step - period;
-    if (flags & 4) limit = step - lastPeriod;
-    input = *(u16 *)((u8 *)&g_PadInput + (s8)lbl_2_bss_1A824C[0x197863] * 0x20 + 4);
-    switch (input) {
+    if (count == 0) {
+        return;
+    }
+    if ((pageSize == 0) | (count < pageSize)) {
+        pageSize = count;
+    }
+    lastPageSize = pageSize;
+    if (count % pageSize != 0) {
+        lastPageSize = count % pageSize;
+    }
+    lastPage = count - pageSize;
+    if (flags & PAGE_ALLOW_PARTIAL) {
+        lastPage = count - lastPageSize;
+    }
+    switch (g_PadInput[(s8)lbl_2_bss_1A824C[0x197863]].rep) {
     case PAD_TRIGGER_R:
     case PAD_BUTTON_DOWN:
-        if ((flags & 8) || value == NULL || step <= period) break;
-        current = *value;
-        amount = period - current % period;
-        if (current == limit) {
-            if (flags & 2) {
-                *value = 0;
+        if (!(flags & PAGE_LOCKED) && page != NULL && count > pageSize) {
+            step = pageSize - *page % pageSize;
+            offset = *page;
+            if (lastPage == offset) {
+                if (flags & PAGE_WRAP) {
+                    *page = 0;
+                } else {
+                    *page = lastPage;
+                    return;
+                }
             } else {
-                *value = limit;
-                break;
+                offset += step;
+                *page = offset;
+                if (offset > lastPage) {
+                    *page = lastPage;
+                }
             }
-        } else {
-            current += amount;
-            *value = current;
-            if (current > limit) *value = limit;
+            *cursor = 0;
+            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         }
-        *timer = 0;
-        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         break;
     case PAD_TRIGGER_L:
     case PAD_BUTTON_UP:
-        if ((flags & 8) || value == NULL || step <= period) break;
-        current = *value;
-        amount = current % period;
-        if (amount == 0) amount = period;
-        if (current <= 0) {
-            if (flags & 2) {
-                *value = limit;
-                *timer = 0;
+        if (!(flags & PAGE_LOCKED) && page != NULL && count > pageSize) {
+            step = *page % pageSize;
+            if (step == 0) {
+                step = pageSize;
+            }
+            if (*page <= 0) {
+                if (flags & PAGE_WRAP) {
+                    *page = lastPage;
+                    *cursor = 0;
+                    sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                }
+            } else {
+                *page -= step;
+                *cursor = 0;
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             }
-        } else {
-            *value = *value - amount;
-            *timer = 0;
-            sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         }
         break;
     }
 }
 
-static inline void playCountdownSfx(s32 fid, s32 volIdx) {
-    sndFXStartEx(fid, lbl_800EFBA4[volIdx], 0x3F, 0);
-}
-
 // .text:0x00046D94 size:0x530 mapped:0x80685E28
-void fn_2_46D94(s16 *timer, s16 *value, s16 step, s16 period, u16 flags) {
-    s32 remainder;
-    s16 lastPeriod;
-    s16 limit;
-    s16 current;
-    s16 amount;
-    s16 t;
-    s16 v;
-    u16 input;
+void fn_2_46D94(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 flags) {
+    s16 lastPage;
+    s16 lastPageSize;
+    s16 step;
+    s16 offset;
 
-    if (step == 0) return;
-    if (invalidTimerPeriod(period, step)) period = step;
-    remainder = step % period;
-    lastPeriod = period;
-    if (remainder != 0) lastPeriod = remainder;
-    limit = step - period;
-    if (flags & 4) limit = step - lastPeriod;
-    input = *(u16 *)((u8 *)&g_PadInput + (s8)lbl_2_bss_1A824C[0x197863] * 0x20 + 4);
-    switch (input) {
+    if (count == 0) {
+        return;
+    }
+    if ((pageSize == 0) | (count < pageSize)) {
+        pageSize = count;
+    }
+    if (count % pageSize != 0) {
+        lastPageSize = count % pageSize;
+    } else {
+        lastPageSize = pageSize;
+    }
+    if (flags & PAGE_ALLOW_PARTIAL) {
+        lastPage = count - lastPageSize;
+    } else {
+        lastPage = count - pageSize;
+    }
+    switch (g_PadInput[(s8)lbl_2_bss_1A824C[0x197863]].rep) {
     case PAD_BUTTON_UP:
-        if (value != NULL) {
-            *timer = *timer - 1;
-            if (*timer < 0) {
-                if (*value != 0) {
-                    *value = *value - 1;
-                    if (!(flags & 0x10)) playCountdownSfx(0x1B7, 0);
-                } else if (flags & 1) {
-                    if (flags & 4) *timer = lastPeriod - 1;
-                    else *timer = period - 1;
-                    *value = limit;
-                    if (!(flags & 0x10)) playCountdownSfx(0x1B7, 0);
+        if (page != NULL) {
+            if (--*cursor < 0) {
+                if (*page != 0) {
+                    (*page)--;
+                    if (!(flags & CURSOR_SILENT)) {
+                        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                    }
+                } else if (flags & CURSOR_WRAP) {
+                    if (flags & PAGE_ALLOW_PARTIAL) {
+                        *cursor = lastPageSize - 1;
+                    } else {
+                        *cursor = pageSize - 1;
+                    }
+                    *page = lastPage;
+                    if (!(flags & CURSOR_SILENT)) {
+                        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                    }
                     break;
                 }
-                *timer = *timer + 1;
-            } else {
-                if (!(flags & 0x10)) playCountdownSfx(0x1B7, 0);
+                (*cursor)++;
+            } else if (!(flags & CURSOR_SILENT)) {
+                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
         } else {
-            *timer = *timer - 1;
-            if (*timer < 0) {
-                if (flags & 1) {
-                    *timer = step - 1;
-                    if (!(flags & 0x10)) playCountdownSfx(0x1B7, 0);
+            if (--*cursor < 0) {
+                if (flags & CURSOR_WRAP) {
+                    *cursor = count - 1;
+                    if (!(flags & CURSOR_SILENT)) {
+                        sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                    }
                 } else {
-                    *timer = *timer + 1;
+                    (*cursor)++;
                 }
-            } else {
-                if (!(flags & 0x10)) playCountdownSfx(0x1B7, 0);
+            } else if (!(flags & CURSOR_SILENT)) {
+                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             }
         }
         break;
     case PAD_BUTTON_DOWN:
-        if (value != NULL) {
-            t = *timer;
-            v = *value;
-            if (t + v >= step - 1) {
-                if (v < limit) {
-                    *value = v + 1;
-                    *timer = *timer - 1;
-                } else if (flags & 1) {
-                    *timer = 0;
-                    *value = 0;
+        if (page != NULL) {
+            if (*cursor + *page >= count - 1) {
+                if (*page < lastPage) {
+                    (*page)++;
+                    (*cursor)--;
+                } else if (flags & CURSOR_WRAP) {
+                    *cursor = 0;
+                    *page = 0;
                 } else {
                     break;
                 }
-                if (!(flags & 0x10)) playCountdownSfx(0x1B7, 0);
-            } else if (t >= period - 1) {
-                if (v < limit) {
-                    *value = v + 1;
-                } else if (flags & 1) {
-                    *timer = 0;
-                    *value = 0;
+                if (!(flags & CURSOR_SILENT)) {
+                    sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                }
+            } else if (*cursor >= pageSize - 1) {
+                if (*page < lastPage) {
+                    (*page)++;
+                } else if (flags & CURSOR_WRAP) {
+                    *cursor = 0;
+                    *page = 0;
                 } else {
                     break;
                 }
-                if (!(flags & 0x10)) playCountdownSfx(0x1B7, 0);
+                if (!(flags & CURSOR_SILENT)) {
+                    sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                }
             } else {
-                *timer = t + 1;
-                if (!(flags & 0x10)) playCountdownSfx(0x1B7, 0);
+                (*cursor)++;
+                if (!(flags & CURSOR_SILENT)) {
+                    sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+                }
             }
         } else {
-            *timer = *timer + 1;
-            if (*timer >= step) {
-                if (flags & 1) *timer = 0;
-                else {
-                    *timer = *timer - 1;
+            if (++*cursor >= count) {
+                if (flags & CURSOR_WRAP) {
+                    *cursor = 0;
+                } else {
+                    (*cursor)--;
                     break;
                 }
             }
-            if (!(flags & 0x10)) playCountdownSfx(0x1B7, 0);
+            if (!(flags & CURSOR_SILENT)) {
+                sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
+            }
         }
         break;
     case PAD_TRIGGER_R:
-        if ((flags & 8) || value == NULL || step <= period) break;
-        current = *value;
-        amount = period - current % period;
-        if (current == limit) {
-            if (flags & 2) *value = 0;
-            else {
-                *value = limit;
-                break;
+        if (!(flags & PAGE_LOCKED) && page != NULL && count > pageSize) {
+            step = pageSize - *page % pageSize;
+            offset = *page;
+            if (lastPage == offset) {
+                if (flags & PAGE_WRAP) {
+                    *page = 0;
+                } else {
+                    *page = lastPage;
+                    return;
+                }
+            } else {
+                offset += step;
+                *page = offset;
+                if (offset > lastPage) {
+                    *page = lastPage;
+                }
             }
-        } else {
-            current += amount;
-            *value = current;
-            if (current > limit) *value = limit;
+            *cursor = 0;
+            if (!(flags & CURSOR_SILENT)) {
+                sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+            }
         }
-        *timer = 0;
-        if (!(flags & 0x10)) playCountdownSfx(0x1B8, 1);
         break;
     case PAD_TRIGGER_L:
-        if ((flags & 8) || value == NULL || step <= period) break;
-        current = *value;
-        amount = current % period;
-        if (amount == 0) amount = period;
-        if (current <= 0) {
-            if (flags & 2) {
-                *value = limit;
-                *timer = 0;
-                if (!(flags & 0x10)) playCountdownSfx(0x1B8, 1);
+        if (!(flags & PAGE_LOCKED) && page != NULL && count > pageSize) {
+            step = *page % pageSize;
+            if (step == 0) {
+                step = pageSize;
             }
-        } else {
-            *value = *value - amount;
-            *timer = 0;
-            if (!(flags & 0x10)) playCountdownSfx(0x1B8, 1);
+            if (*page <= 0) {
+                if (flags & PAGE_WRAP) {
+                    *page = lastPage;
+                    *cursor = 0;
+                    if (!(flags & CURSOR_SILENT)) {
+                        sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                    }
+                }
+            } else {
+                *page -= step;
+                *cursor = 0;
+                if (!(flags & CURSOR_SILENT)) {
+                    sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
+                }
+            }
         }
         break;
     }
