@@ -1,13 +1,12 @@
-# game/game/stadium/sta_c5  (.text 98.79%, 67/73 functions matched)
+# game/game/stadium/sta_c5  (.text 98.83%, 68/73 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| loadDKJungle | pending | 91.27 | The loader spills an extra word and misses part of the model setup. |
-| processJungleObjectCollisions | pending | 96.36 | The type test reads a different object on the first iteration. |
+| loadDKJungle | pending | 91.52 | The loader spills an extra word and misses part of the model setup. |
+| processJungleObjectCollisions | pending | 96.54 | The type test reads a different object on the first iteration. |
 | handleBarrelFiring | pending | 99.60 | The target keeps the cannon in r30. Our code keeps it in r29. |
 | dkBarrelAdvanceMotion | pending | 99.86 | The inlined Klaptrap collision block swaps f29 and f30. |
 | handleDKJungleBarrel | pending | 99.89 | The target keeps the fielder index in r28. Our code keeps it in r27. |
-| dkKlaptrapRoamUpdate | pending | 99.97 | The target negates the turn angle in f1. Our code negates it in f30. |
 
 ## loadDKJungle
 dead ends:
@@ -49,16 +48,6 @@ dead ends:
 worked:
 - Use an s32 collision result and test its low signed byte. Call fn_3_F3A04 on a wall hit.
 next: Check the field type of the fielder index and the signature of processFielderKnockout.
-
-## dkKlaptrapRoamUpdate
-dead ends:
-- Calling jungleStadiumObjectRelated instead of the pasted body: about -1.4.
-- StadiumObject* parameter: -0.6.
-- Permuter search: nothing.
-- A single expression for the negative radians changes both load registers.
-worked:
-- Move the turn calculation and position offset to inline helpers. Split the dust tuning variables.
-next: Check if the degree conversion is a one-argument helper.
 
 ## Open questions
 - Identify the enum names for the Klaptrap and cannon states.

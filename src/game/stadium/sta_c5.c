@@ -1894,8 +1894,8 @@ void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj) {
     case 1:
         if (obj->timer < 20) {
             obj->timer++;
-            angle = -obj->rotY;
-            angle *= 0.017453292f;
+            c = -obj->rotY;
+            angle = 0.017453292f * c;
             c = cos(angle);
             s = sin(angle);
             klaptrapOffsetPos(&next, &obj->pos, 0.08 * c, 0.0f, 0.08 * s);
