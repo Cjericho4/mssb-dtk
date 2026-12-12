@@ -195,7 +195,6 @@ extern f32 lbl_803CBBE0;
 extern u8 lbl_803CBBE4;
 
 void fn_8000F534(UIRecord* rec, s32 arg);
-void fn_8000CC4C(void* layout, void* part, u16* override, s32 arg4, s32 arg5);
 void fn_800B24D4(s32 arg);
 void fn_800B27DC(void* proj, s32 arg);
 
@@ -209,7 +208,7 @@ void maybeProcessUIUpdates(void) {
     Mtx mtxB;
     u32 rgba;
     u8 result;
-    u8* sub;
+    LayoutFrameInfo* sub;
     Mtx* baseMtx;
     f32 scale;
     u32 arg6;
@@ -318,8 +317,9 @@ void maybeProcessUIUpdates(void) {
         for (j = 0; j < 10; j++) {
             if (rec->textureOverride[j] != UI_NO_OVERRIDE) {
                 part = *(u8**)(*(u8**)(*(u8**)((u8*)textureContainerSlots[rec->textureSlot].layout + 8) + rec->elementIndex * 4 + 8) + j * 4 + 8);
-                sub = part + 4;
-                fn_8000CC4C(textureContainerSlots[rec->textureSlot].layout, part, &rec->textureOverride[j], (u32)(sub + 6) - (u32)sub, 2);
+                sub = (LayoutFrameInfo*)(part + 4);
+                fn_8000CC4C(textureContainerSlots[rec->textureSlot].layout, part, &rec->textureOverride[j],
+                            (u32)&sub->textureIndex - (u32)sub, sizeof(sub->textureIndex));
             }
         }
 
@@ -658,7 +658,7 @@ void setIndicatorSlotState(DrawingSceneStruct* node, int slot, int handle, int e
     u16 element;
     int slotIndex;
     u8* part;
-    u8* sub;
+    LayoutFrameInfo* sub;
 
     record = ICON_RECORD(node, slot);
     element = record->elementIndex;
@@ -670,13 +670,14 @@ void setIndicatorSlotState(DrawingSceneStruct* node, int slot, int handle, int e
     }
     handle = handle * 4 + 8;
     part = *(u8**)(*(u8**)(*(u8**)((u8*)textureContainerSlots[slotIndex].layout + 8) + element * 4 + 8) + handle);
-    sub = part + 4;
-    fn_8000CC4C(textureContainerSlots[slotIndex].layout, part, &texture, (u32)(sub + 6) - (u32)sub, 2);
+    sub = (LayoutFrameInfo*)(part + 4);
+    fn_8000CC4C(textureContainerSlots[slotIndex].layout, part, &texture,
+                (u32)&sub->textureIndex - (u32)sub, sizeof(sub->textureIndex));
 }
 
 void fn_8003656C(DrawingSceneStruct* node, int slot, int handle, int elementBase, int state) {
     void* layout;
-    u8* sub;
+    LayoutFrameInfo* sub;
     u8* part;
     int slotIndex;
     u16 element;
@@ -693,8 +694,8 @@ void fn_8003656C(DrawingSceneStruct* node, int slot, int handle, int elementBase
     }
     handle = handle * 4 + 8;
     part = *(u8**)(*(u8**)(*(u8**)((u8*)textureContainerSlots[slotIndex].layout + 8) + element * 4 + 8) + handle);
-    sub = part + 4;
-    fn_8000CC4C(layout, part, (u16*)&color, (u32)(sub + 0x1C) - (u32)sub, 4);
+    sub = (LayoutFrameInfo*)(part + 4);
+    fn_8000CC4C(layout, part, &color, (u32)&sub->color - (u32)sub, sizeof(sub->color));
 }
 
 void fn_8003664C(int id, int handle, u16 value, s32 partSel) {

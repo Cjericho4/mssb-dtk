@@ -1,12 +1,11 @@
-# main/Unknown/File_0x8000ba3c  (.text 68.33%, 7/15 functions matched)
+# main/Unknown/File_0x8000ba3c  (.text 70.02%, 8/15 functions matched)
 readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC, AddVec2iToQuad
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | updateMenuOrBackgroundUI | pending | 45.15 | keyframe search needs a structural rewrite; draft is untouched |
 | updateHUDRelatedUI | pending | 49.05 | needs a structural rewrite; no single open change recorded |
-| fn_8000CC4C | pending | 94.94 | no open item recorded |
-| fn_8000CEF0 | pending | 63.22 | variable-count case 2 loop is unrolled x8 |
+| fn_8000CC4C | pending | 96.15 | loop registers and short-tail address |
 | triggerDefaultHUDAction | pending | 58.46 | draft is untouched; 4-colour loop should be an mtctr loop |
 | fn_8000D8A4 | pending | 78.66 | vertex-fill loop is unrolled x2 |
 | fn_8000DC9C | pending | 76.66 | vertex-fill loop is unrolled x2 |
@@ -26,15 +25,7 @@ worked:
 - Cases 2 and 3 take `start = offset - 4` and `end = start + size` locals.
 - Record walk written as separate case 2 and case 3 bodies, result initialised to rec.
 next: none recorded.
-
-## fn_8000CEF0
-worked:
-- Walk runs `remaining - 1` times (`while (--remaining != 0)`). Behaviour fix.
-- Case 3 advances `val` before `idx`.
-dead ends:
-- `while (n--)` loop form: unrolled x8 by the compiler; the target is not unrolled.
-- `opt_unroll_instr_count`, `opt_vectorize_loops`, `opt_loop_invariants`, `opt_strength_reduction`: none stops the unroll.
-next: a loop form that the target uses; none has matched yet.
+- Compute the byte offset before adding it to src in type 3. Type 2 still uses the source end plus four for a short tail. Check that case against the caller buffer before simplifying it.
 
 ## triggerDefaultHUDAction
 next: rewrite the 4-colour loop as the target's mtctr loop. File-wide `opt_unroll_loops off` is already set; the draft is untouched.
