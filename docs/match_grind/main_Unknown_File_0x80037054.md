@@ -1,15 +1,10 @@
-# main/Unknown/File_0x80037054  (.text 97.90%, 11/20 functions matched)
+# main/Unknown/File_0x80037054  (.text 98.04%, 16/20 functions matched)
 readability pass pending: fn_8003731C, fn_80037964, fn_80037AA0, fn_80037B18, fn_8003819C, fn_800383BC, fn_800385F0, fn_80038CD0, fn_80038E2C, fn_80038EC4, fn_80039A4C
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_80037054 | pending | 99.87 | register-order residue; no specific lead recorded |
-| fn_80037768 | pending | 99.84 | register-order residue; no specific lead recorded |
-| fn_80037984 | pending | 96.06 | indexed loads; the compiler hoists the `obj` null check |
 | fn_80037BAC | pending | 99.39 | 4 bytes short (1516 vs 1520); no specific lead recorded |
-| fn_80038418 | pending | 99.73 | stack layout (q/m1/m2/v) and acos/sin result handling |
 | fn_800387B0 | pending | 99.28 | register-order residue; no specific lead recorded |
-| fn_80038B48 | pending | 99.80 | register-order residue; no specific lead recorded |
 | fn_80038F08 | pending | 97.75 | node-index load: target does `actors + idx*2` then `lhz 0x162`; ours uses `lhzx` |
 | fn_80039310 | pending | 90.64 | stack layout; one extra saved GPR (1840 vs 1852 bytes) |
 
@@ -23,14 +18,6 @@ next: none recorded.
 worked:
 - Behaviour fix: the spring pass pairs node i with i - 1 for i = count - 1 down to 1 (`i = count; while (--i != 0)`). The draft started at node[count], one past the end.
 next: none recorded.
-
-## fn_80037984
-dead ends:
-- `TrackActorEntry` and `TrackObject` structs for the 0x90 table and the 0x162 bone table: no change.
-next: indexed loads; register order, with the `obj` null check hoisted by the compiler.
-
-## fn_80038418
-next: stack layout (q, m1, m2, v) and acos/sin result handling. These come from the first session and are not recorded as tried.
 
 ## fn_80038F08
 worked:
