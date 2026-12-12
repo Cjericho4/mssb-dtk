@@ -1356,9 +1356,13 @@ void pitchInAirFunction(void) {
                 playSoundEffect(0x17E);
             }
         }
-        g_Pitcher.framesUntilBallReachesBatterZ =
-            estimateXAndFrameAtBatterZ(&g_Pitcher.pitchXPosition, g_Batter.batPosition.z, 0);
-        estimateXAndFrameAtBatterZ(&g_Pitcher.pitchXPosition2, g_Batter.batPosition.z, 1);
+        {
+            const f32* batterZ = &g_Batter.batPosition.z;
+
+            g_Pitcher.framesUntilBallReachesBatterZ =
+                estimateXAndFrameAtBatterZ(&g_Pitcher.pitchXPosition, *batterZ, FALSE);
+            estimateXAndFrameAtBatterZ(&g_Pitcher.pitchXPosition2, *batterZ, TRUE);
+        }
         if (g_Pitcher.framesUntilPitchGetsToBatter < 0) {
             g_Pitcher.framesUntilPitchGetsToBatter = g_Pitcher.framesUntilBallReachesBatterZ + g_Ball.pitchHangtimeCounter;
         }
