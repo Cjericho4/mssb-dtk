@@ -1,4 +1,5 @@
 #include "menus/text_82CF0.h"
+#include "challenge/unlocks.h"
 
 #include "menus/text_00110.h"
 #include "menus/yd_step.h"
@@ -20,7 +21,6 @@ extern u8 lbl_800FEF70[0x5D0];
 extern u8 lbl_803CBCD8[8];
 extern u8 lbl_2_data_2B4DC[];
 extern int menuCursors[0x16];
-extern u8 superstarUnlocked[0x130];
 extern u8 lbl_800EFBA4[];
 extern CssWork cssWork;
 extern u8 lbl_803CBBC4[];

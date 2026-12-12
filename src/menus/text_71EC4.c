@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "static/UnknownHomes_Static.h"
+#include "challenge/unlocks.h"
 #include "game/UnknownHomes_Game.h"
 #include "menus/text_71EC4.h"
 #include "Unknown/File_0x800b0a14.h"
@@ -21,7 +22,6 @@ extern UIRecordDescriptor lbl_2_data_2AADC[];
 extern u8 lbl_803CBBC4[8];
 extern void fn_2_82DE8(void);
 extern void fn_80051D00(void);
-extern u8 superstarUnlocked[0x130];
 extern u8 menuNumber[0x28];
 
 typedef struct {

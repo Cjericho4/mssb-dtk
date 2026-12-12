@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_8082C.h"
+#include "challenge/unlocks.h"
 #include "menus/text_7E380.h"
 #include "menus/text_7BFF8.h"
 #include "menus/text_744C8.h"
@@ -16,7 +17,6 @@
 #include "menus/css_work.h"
 
 extern GameSetUpStep gameSetUpStep;
-extern u8 superstarUnlocked[];
 extern CapSelectState capSelectState;
 extern CssWork cssWork;
 extern int menuCursors[];

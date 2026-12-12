@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_0323C.h"
+#include "challenge/unlocks.h"
 #include "game/challenge/star_mission_data.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -41,7 +42,6 @@ void fn_8006285C(void);
 void relatedToTeamSelection4(void);
 void startMenuMusic(void);
 
-extern u8 superstarUnlocked[0x130];
 extern u8 lbl_2_data_720[0x744];
 
 extern u8 lbl_2_bss_3A0[0x8];

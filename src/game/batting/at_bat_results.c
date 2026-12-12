@@ -1,12 +1,12 @@
 #define SQRT2_LINKAGE static
 #include "game/batting/at_bat_results.h"
+#include "challenge/unlocks.h"
 #include "game/ball/ball_trajectory.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/rand.h"
 
 extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
-extern u8 superstarUnlocked[0x130];
 
 static inline int randomIntGame(int max) {
     int ret;

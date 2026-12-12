@@ -1,11 +1,11 @@
 #include "menus/text_4B1AC.h"
+#include "challenge/unlocks.h"
 #include "menus/rep_0B08.h"
 
 #include "game/challenge/challenge_state.h"
 #include "challenge/challenge_progress.h"
 #include "static/UnknownHomes_Static.h"
 
-extern u8 superstarUnlocked[0x130];
 extern u8 *lbl_2_bss_1A824C;
 extern u8 *lbl_2_bss_1A823C;
 extern u8 *lbl_2_bss_1A8244;
@@ -252,7 +252,7 @@ void fn_2_4C6A8(void) {
 // .text:0x0004C3EC size:0x2BC mapped:0x8068B480
 void fn_2_4C3EC(void) {
     BOOL rosterUsed[6];
-    u8 *recruits = superstarUnlocked + 0xF8;
+    u8 *recruits = challengeRecruitMask;
     ChallengeTrackingStruct *record;
     s32 team;
     s32 slot;

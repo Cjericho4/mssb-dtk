@@ -1,5 +1,6 @@
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "Unknown/File_0x8004617c.h"
+#include "challenge/unlocks.h"
 #include "Unknown/File_0x80047ce0.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/challenge/challenge_state.h"
@@ -73,7 +74,6 @@ extern struct {
 
 extern GameSetUpStep gameSetUpStep;
 
-extern u8 superstarUnlocked[0x130];
 extern u8 lbl_800EFBA4[0x10];
 /* .sbss is laid out in reverse declaration order. */
 s8 lbl_803CBCD0[TEAMS_PER_GAME][4];

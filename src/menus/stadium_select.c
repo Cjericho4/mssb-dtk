@@ -1,4 +1,5 @@
 #include "menus/stadium_select.h"
+#include "challenge/unlocks.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_stadium_select
@@ -26,7 +27,6 @@ extern u8 lbl_2_bss_100B4;
 extern u8 lbl_803CBCD8[0x8];
 extern int menuCursors[0x16];
 extern u8 lbl_800EFBA4[0x10];
-extern u8 superstarUnlocked[0x130];
 extern u8 lbl_803CBBC4[8];
 extern u8 cardCheck[0x5C];
 extern u8 lbl_800FEF70[0x5D0];

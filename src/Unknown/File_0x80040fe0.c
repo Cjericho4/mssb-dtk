@@ -1,6 +1,7 @@
 // 0x80040FE0-0x8004207C: the functions after File_0x8003ae64, with the .sbss
 // word that only fn_8004157C/fn_800415A0 use (docs/splits.md, round 4).
 #include "Unknown/File_0x80021410.h"
+#include "challenge/unlocks.h"
 #include "Unknown/File_0x80047ce0.h"
 #include "Unknown/File_0x8004a328.h"
 #include "Unknown/mb_subfunc.h"
@@ -12,7 +13,6 @@
 #define ROSTER_SLOT_EMPTY 0x36
 
 extern u8 lbl_803616CC[0x454];
-extern u8 superstarUnlocked[0x130];
 extern u8 lbl_80366158[0x30];
 extern u32 lbl_803CBC48;
 extern u32 lbl_803CBC4C;

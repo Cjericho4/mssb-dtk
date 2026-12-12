@@ -1,4 +1,5 @@
 #include "menus/dictionary.h"
+#include "challenge/unlocks.h"
 #include "header_rep_data.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "static/UnknownHomes_Static.h"
@@ -27,7 +28,6 @@ extern ChallengeState *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A824C;
 extern u8 lbl_2_bss_1A8250[0x1978FC];
 extern u8 lbl_2_data_1F8F0[];
-extern u8 superstarUnlocked[0x130];
 extern u8 menuNumber[0x28];
 extern menuControlStruct *menuControlVariables;
 extern u8 lbl_800EFBA4[0x10];

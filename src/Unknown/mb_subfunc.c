@@ -1,4 +1,5 @@
 #include "Unknown/mb_subfunc.h"
+#include "challenge/unlocks.h"
 #include "Unknown/orderchange.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -14,7 +15,6 @@
 typedef u8 CharacterStatsBytes[9][sizeof(CharacterStats)];
 #define CHEMISTRY_OFFSET 0x3B
 
-extern u8 superstarUnlocked[0x130];
 extern u8 lineUpInfoStruct[2][9][4];
 extern u8 lbl_802E4CE8[][0x50];
 extern u8 lbl_800E88A4[][2];

@@ -1,4 +1,5 @@
 #include "menus/text_8782C.h"
+#include "challenge/unlocks.h"
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "menus/rep_0DE0.h"
@@ -18,7 +19,6 @@
 
 extern u8 lbl_2_bss_33FBCC[];
 extern u8 *lbl_2_bss_3401BC;
-extern u8 superstarUnlocked[];
 extern u8 menuCursors[];
 extern u8 lbl_2_bss_34009C[];
 extern struct {

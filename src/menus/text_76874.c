@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_76874.h"
+#include "challenge/unlocks.h"
 #include "menus/text_744C8.h"
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/File_0x80062674.h"
@@ -18,7 +19,6 @@ extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;
 extern int menuCursors[0x16];
-extern u8 superstarUnlocked[];
 extern u8 challengeCaptainCharIDArray[];
 extern u8 lbl_800EFBA4[];
 

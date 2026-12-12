@@ -1,4 +1,5 @@
 #include "Unknown/File_0x8004ca6c.h"
+#include "challenge/unlocks.h"
 #include "Unknown/File_0x8004cc18.h"
 #include "musyx/musyx.h"
 #include "game/UnknownHomes_Game.h"
@@ -32,7 +33,6 @@
 
 extern Unk803C5F74 lbl_803C5F74;
 extern u8 lbl_800EFBA4[0x10];
-extern u8 superstarUnlocked[];
 extern u8 lbl_800E854C[12];
 s32 fn_80036214(void *scene, s32 a, s32 b, s32 c);
 extern u8 lbl_80366158[0x30];

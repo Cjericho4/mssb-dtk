@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_1B1BC.h"
+#include "challenge/unlocks.h"
 #include "static/menu_control.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
@@ -35,7 +36,6 @@ typedef struct TeamStarTexture {
 extern TeamStarTexture *lbl_2_data_4BA0;
 extern u8 lbl_803C6CF8[];
 extern u8 teamStarModelFileDescriptorMenus[];
-extern u8 superstarUnlocked[];
 extern u8 *lbl_2_bss_1A8230;
 extern u8 *lbl_2_bss_1A8238;
 extern u8 *lbl_2_bss_1A8244;

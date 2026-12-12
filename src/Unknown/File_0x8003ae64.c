@@ -1,4 +1,5 @@
 #include "Unknown/File_0x8003ae64.h"
+#include "challenge/unlocks.h"
 #include "Unknown/File_0x8004a328.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/mcard.h"
@@ -35,7 +36,6 @@ typedef struct SceneNode {
 
 extern u8 lbl_80366158[0x30];
 extern u8 lbl_803616CC[0x454];
-extern u8 superstarUnlocked[0x130];
 extern u8 audioFileDescriptors[0x39C];
 
 extern u64 lbl_802D4AE0[4];

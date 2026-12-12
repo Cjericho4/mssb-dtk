@@ -90,7 +90,7 @@ extern struct {
     /* 0xC6 */ u8 flags[5][4];
     u8 _DA[0xF4 - 0xDA];
     /* 0xF4 */ u8 _F4;
-    u8 _F5[0x130 - 0xF5];
+    u8 _F5[0xF8 - 0xF5];
 } *lbl_2_bss_1A8244;
 extern SavedRecords *lbl_2_bss_1A8240;
 extern s16 lbl_2_data_20C48[];

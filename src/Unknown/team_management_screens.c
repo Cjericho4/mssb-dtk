@@ -1,6 +1,7 @@
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #define SQRT2_LINKAGE static
 #include "Unknown/team_management_screens.h"
+#include "challenge/unlocks.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
@@ -61,7 +62,6 @@ extern void updateCharacterSelectProcessCode(s32 port, u8 process);
 extern BOOL maybeCheckAndResetGrapicsElement(MenuScene* scene, s32 handle, s32 frame);
 extern s8 lineUpInfoStruct[][9][4];
 extern void fn_8005C830(MenuScene* scene, s32 port, s32 selection);
-extern u8 superstarUnlocked[54];
 extern s8 lineupOrderChangeRelated(u8 team, int position);
 extern s32 determineIfMissionDescriptionIsShown(s32 tracker);
 extern void transferStatsToInMemRoster(u8 team);

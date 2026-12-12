@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "static/UnknownHomes_Static.h"
+#include "challenge/unlocks.h"
 #include "game/UnknownHomes_Game.h"
 #include "menus/text_744C8.h"
 #include "Unknown/File_0x800b0a14.h"
@@ -23,7 +24,6 @@ extern GameSetUpStep gameSetUpStep;
 extern int menuCursors[0x16];
 extern int mainMenuCursorShown;
 extern u8 lbl_8037169C[];
-extern u8 superstarUnlocked[];
 extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];

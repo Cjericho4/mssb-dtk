@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0AB0
 #include "menus/rep_0AB0.h"
+#include "challenge/unlocks.h"
 #include "menus/records_work.h"
 #include "menus/rep_0B08.h"
 #include "menus/text_71EC4.h"
@@ -71,7 +72,6 @@ extern u8 lbl_803616CC[];
 extern u8 *lbl_2_bss_340140;
 extern u8 *lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[];
-extern u8 superstarUnlocked[];
 extern u8 screenTextArray[];
 extern u8 lbl_2_bss_1A8250[];
 extern menuControlStruct *menuControlVariables;
