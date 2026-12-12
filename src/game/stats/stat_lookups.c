@@ -2,16 +2,15 @@
 #include "game/stats/stat_lookups.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
-#include "header_rep_data.h"
 
 extern f32 lbl_3_data_5FC4[12];
 
 // .text:0x0006D658 size:0x7C mapped:0x806AC6EC
 int calculateChemistry(int team, E(int, CHAR_ID) charIdA, E(int, CHAR_ID) charIdB) {
-    s8 exhibitionMatch = g_d_GameSettings.exhibitionMatchInd;
-    int chem = ((u8*)&((CharacterStats*)Static_Stats_Tables.characterStats)[charIdA].chemistry)[charIdB];
+    CharacterStats* stats = (CharacterStats*)Static_Stats_Tables.characterStats;
+    int chem = stats[charIdA].chemistryByCharacter[charIdB];
 
-    if (!exhibitionMatch && g_d_GameSettings.humanTeamNumber == team &&
+    if (g_d_GameSettings.exhibitionMatchInd == 0 && g_d_GameSettings.humanTeamNumber == team &&
         g_d_GameSettings.challengeShopItemActive[CHALLENGE_SHOP_ITEM_BUDDY_EMBLEM] != 0) {
         chem += (int)lbl_3_data_5FC4[10];
     }
