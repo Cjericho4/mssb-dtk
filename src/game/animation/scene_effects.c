@@ -39,6 +39,15 @@ typedef struct _SunLayer {
     /*0x0F*/ u8 _0F;
 } SunLayer; // size: 0x10
 
+typedef struct _SceneStarMarker {
+    /*0x00*/ u32 _00;
+    /*0x04*/ VecXYZ pos;
+    /*0x10*/ VecXYZ rot;
+    /*0x1C*/ u8 _1C[0xA];
+    /*0x26*/ u8 active;
+    /*0x27*/ u8 _27;
+} SceneStarMarker;
+
 typedef struct _SceneFx {
     /*0x000*/ DrawingSceneStruct* sceneItem;
     /*0x004*/ u32 texture;
@@ -63,12 +72,7 @@ typedef struct _SceneFx {
     /*0x3E1*/ u8 sunOnScreen;
     /*0x3E2*/ u8 sunVisible;
     /*0x3E3*/ u8 _3E3[0x1];
-    /*0x3E4*/ u32 _3E4;
-    /*0x3E8*/ VecXYZ starPos;
-    /*0x3F4*/ VecXYZ starRot;
-    /*0x400*/ u8 _400[0xA];
-    /*0x40A*/ u8 starActive;
-    /*0x40B*/ u8 _40B[0x1];
+    /*0x3E4*/ SceneStarMarker starMarker;
     /*0x40C*/ void* _40C[3];
     /*0x418*/ u8 _418;
     /*0x419*/ u8 contactKind;
@@ -143,7 +147,8 @@ typedef struct _SceneActor {
     /*0x034*/ VecXYZ pos;
     /*0x040*/ u8 _040[0x4];
     /*0x044*/ f32 yaw;
-    /*0x048*/ u8 _048[0x20A];
+    /*0x048*/ u8 _048[0x162 - 0x48];
+    /*0x162*/ u16 partBones[0x78];
     /*0x252*/ E(s8, CHAR_ID) charId;
     /*0x253*/ u8 _253[0x7];
     /*0x25A*/ u8 _25A;
@@ -1304,18 +1309,17 @@ int fn_3_C0134(void) {
     SceneBone* bone;
     SceneAnimModel* model;
     SceneActor* actor;
-    int charId;
     int i;
     int m;
     int color;
-    int accum;
+    f32 t;
     u16 boneIndex;
     u8 state;
 
-    charId = (s8)g_Batter.charID;
+    // Duplicate character IDs use the first actor, even outside the nine fielding slots.
     for (i = 0; i < 13; i++) {
         actor = ANIM_OBJ(i);
-        if (actor != NULL && actor->charId == charId) {
+        if (actor != NULL && actor->charId == (s8)g_Batter.charID) {
             break;
         }
     }
@@ -1355,7 +1359,7 @@ int fn_3_C0134(void) {
         break;
     }
     if (lbl_80366158._28 == 0) {
-        boneIndex = ((u16*)((u8*)actor + 0x162))[lbl_3_data_115FC[6]];
+        boneIndex = actor->partBones[lbl_3_data_115FC[6]];
         if (boneIndex != 0xFFFF) {
             bone = model->list->bones[boneIndex];
             off[0].x = (f32)lbl_3_data_115FC[0] / 100000.0f;
@@ -1396,23 +1400,22 @@ int fn_3_C0134(void) {
     if (lbl_3_bss_9952 >= 3) {
         spline3D_resample(spline[0], (Vec*)lbl_3_bss_9B34[0], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
         spline3D_resample(spline[1], (Vec*)lbl_3_bss_9B34[1], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
-        GXLoadPosMtxImm(returnFloatFromModeIndex(returnsCurrentMode())->view, 0);
+        GXLoadPosMtxImm(returnFloatFromModeIndex(returnsCurrentMode())->view, GX_PNMTX0);
         fn_80033B58((void*)lbl_3_common_bss_35154.texture, 1, 0, 0);
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
         GXSetCullMode(GX_CULL_NONE);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, ((lbl_3_bss_9952 - 1) * 3 + 1) * 2);
         m = (lbl_3_bss_9952 - 1) * 3;
-        accum = 0;
-        for (i = 0; i < m + 1; i++) {
-            color = (lbl_3_bss_9958 - accum / m) | 0xFFFFFF00;
-            accum += lbl_3_bss_9958;
+        for (i = 0; i < (lbl_3_bss_9952 - 1) * 3 + 1; i++) {
+            color = (lbl_3_bss_9958 - i * lbl_3_bss_9958 / m) | 0xFFFFFF00;
             GXPosition3f32(spline[0][i].x, spline[0][i].y, spline[0][i].z);
             GXColor1u32(color);
-            GXTexCoord2f32((f32)i / (f32)m, 0.0f);
+            t = (f32)i / (f32)m;
+            GXTexCoord2f32(t, 0.0f);
             GXPosition3f32(spline[1][i].x, spline[1][i].y, spline[1][i].z);
             GXColor1u32(color);
-            GXTexCoord2f32((f32)i / (f32)m, 1.0f);
+            GXTexCoord2f32(t, 1.0f);
         }
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     }
@@ -2055,14 +2058,14 @@ void fn_3_BE1D4(void) {
             UI_REC(10)->frame = 0;
             lbl_3_common_bss_35154.flags &= ~0xC;
         } else {
-            UI_REC(10)->x = lbl_3_common_bss_35154.starPos.x;
-            UI_REC(10)->y = lbl_3_common_bss_35154.starPos.y;
-            UI_REC(10)->z = lbl_3_common_bss_35154.starPos.z;
+            UI_REC(10)->x = lbl_3_common_bss_35154.starMarker.pos.x;
+            UI_REC(10)->y = lbl_3_common_bss_35154.starMarker.pos.y;
+            UI_REC(10)->z = lbl_3_common_bss_35154.starMarker.pos.z;
             if (lbl_3_common_bss_35154.flags & 4) {
                 UI_REC(10)->flags |= 2;
                 lbl_3_common_bss_35154.flags &= ~0xC;
                 lbl_3_common_bss_35154.flags |= 8;
-            } else if (lbl_3_common_bss_35154.starActive == 0) {
+            } else if (lbl_3_common_bss_35154.starMarker.active == 0) {
                 UI_REC(10)->flags &= ~2;
                 UI_REC(10)->frame = 0;
                 lbl_3_common_bss_35154.flags &= ~0xC;
@@ -2167,8 +2170,8 @@ void fn_3_BD8FC(ContactWordBuf* buf) {
     VecXYZ v;
     VecXYZ n;
     f32 pos[2];
-    int colorB;
-    int colorA;
+    u32 colorB;
+    u32 colorA;
     f32 cx;
     f32 cy;
     f32 x;
@@ -2179,7 +2182,8 @@ void fn_3_BD8FC(ContactWordBuf* buf) {
     int count;
 
     if (lbl_3_bss_9960 != 0) {
-        colorA = colorB = -1;
+        colorB = 0xFFFFFFFF;
+        colorA = colorB;
     } else {
         count = buf->count;
         t = framesToSwitchCam[1] - 0x12;
@@ -2189,8 +2193,7 @@ void fn_3_BD8FC(ContactWordBuf* buf) {
             colorA = ((count - t) * 0x7F8 / 8) | 0xFFFFFF00;
             colorB = -1;
         } else {
-            colorA = 0xFFFFFF00;
-            colorB = ((framesToSwitchCam[1] - 2 - count) * 0xFF / 8) | 0xFFFFFF00;
+            colorB = ((framesToSwitchCam[1] - 2 - count) * 0xFF / 8) | (colorA = 0xFFFFFF00);
         }
     }
     scale = 0.00078125f * buf->invZoom;
@@ -2244,13 +2247,14 @@ void fn_3_BD8D8(void) {
 
 // .text:0x000BD80C size:0xCC mapped:0x806FC8A0
 void fn_3_BD80C(int arg) {
-    f32* star = (f32*)&lbl_3_common_bss_35154._3E4;
+    SceneStarMarker* star = &lbl_3_common_bss_35154.starMarker;
     HugeAnimStruct* h = &hugeAnimStruct;
 
-    if (lbl_3_common_bss_35154.starActive != 0) {
-        CTRLSetTranslation((Control*)((u8*)h->actorTables[4] + 0x44), star[1], star[2], star[3]);
-        CTRLSetRotation((Control*)((u8*)h->actorTables[4] + 0x44), 57.295776f * star[4], 57.295776f * star[5], 57.295776f * star[6]);
-        fn_800BD548((u8*)h->actorTables[4] + 0x34, 4, h->lights[0], h->lights[1], h->lights[2], h->lights[3]);
+    if (star->active != 0) {
+        CTRLSetTranslation(&h->actorTables[4]->entries[0].control, star->pos.x, star->pos.y, star->pos.z);
+        CTRLSetRotation(&h->actorTables[4]->entries[0].control, 57.295776f * star->rot.x, 57.295776f * star->rot.y,
+                        57.295776f * star->rot.z);
+        fn_800BD548(&h->actorTables[4]->entries[0], 4, h->lights[0], h->lights[1], h->lights[2], h->lights[3]);
     }
     fn_800BD8C4(h->actorTables[4], arg);
 }
