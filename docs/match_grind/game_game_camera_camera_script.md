@@ -1,9 +1,8 @@
-# game/game/camera/camera_script  (.text 99.25%, 45/56 functions matched)
+# game/game/camera/camera_script  (.text 99.25%, 46/56 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_3_105C28 | pending | 98.91 | Frame and fraction registers are reversed |
 | camQuatToMtx | pending | 81.46 | No lead logged |
 | fn_3_1054D0 | pending | 99.79 | Registers for the stride, next key and fraction |
 | fn_3_104B3C | pending | 99.73 | One extra move for the child evaluation pointer |
@@ -35,16 +34,6 @@ worked:
 - Scalar temporaries declared in reverse order, then x, y, z loaded (96.71 -> 97.43).
 - Inline scalar copy helper (97.43 -> 98.29).
 next: None logged.
-
-## fn_3_105C28
-Use the time stream at +0x08. Its count occupies the first halfword. Each key after +0x04 has a 16-bit frame and a 16-bit value.
-
-dead ends:
-- Loading frame before fraction matches this function alone. The inlined copy in fn_3_FD670 then drops to 99.76.
-- Table pointer moved first, frame later: 97.61 -> 95.22 (reverted).
-- Last pointer moved after the key counter: 97.61 -> 96.96.
-- Keys pointer as an inline parameter: 97.61 -> 95.22 (reverted).
-next: Check the register order in both copies after each change.
 
 ## fn_3_FCEB0
 dead ends:

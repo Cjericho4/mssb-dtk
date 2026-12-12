@@ -1776,7 +1776,7 @@ typedef struct CamTimeTable {
 
 // .text:0x00105C28 size:0x5C mapped:0x80744CBC
 u32 fn_3_105C28(u8* script, u32 time) {
-    u32 frac;
+    u16 frac;
     u32 found;
     u16 frame;
     u16 count;
@@ -1785,8 +1785,8 @@ u32 fn_3_105C28(u8* script, u32 time) {
     CamTimeTable* table;
 
     table = (CamTimeTable*)((CamScriptHdr*)script)->streams[0];
-    frac = time & 0xFFFF;
     frame = time >> 16;
+    frac = time & 0xFFFF;
     found = 0;
     count = table->count;
     entry = table->entries;
