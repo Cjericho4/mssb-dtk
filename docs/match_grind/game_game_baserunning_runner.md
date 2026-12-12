@@ -1,12 +1,9 @@
-# game/game/baserunning/runner  (.text 99.47%, 69/78 functions matched)
+# game/game/baserunning/runner  (.text 99.61%, 72/78 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | running_updatePosition | pending | 95.88 | a second dead-sqrt plus velocity-sqrt block later in the function is unexplained |
-| running_liveBall_AI | pending | 98.54 | none logged |
-| running_setDefaultRunners | pending | 98.77 | stack frame: ours saves r25-r31 (0x40), target r26-r31 (0x30) |
 | running_triggerSlideOrBodyCheck | pending | 99.04 | none logged |
-| running_updateMovementRestrictions | pending | 99.02 | none logged; goto kept |
 | running_liveBall_human | pending | 99.06 | none logged |
 | running_updateBasesEarned | pending | 99.50 | none logged |
 | runnerAI_ballThrownDecision | pending | 99.52 | none logged |
@@ -22,27 +19,6 @@ worked:
 - dead `dolsqrtf2(dz*dz + dx*dx)` in the run-to-dugout stage 0 block, placed before `dx = runner->velocity.x`: 89.96 -> 90.18
 - explicit `(s8)` casts on both `baseOfFailedBodyCheck` reads: 92.60 -> 92.74 (matches target `lbz; extsb.; blt; extsb`)
 next: the target has a second dead-diff plus velocity-sqrt pattern later (fields 0x48/0x50/0x8/0x0, then 0x18/0x20, reusing stored nextBaseCoordinates). Find the source line it corresponds to.
-
-## running_liveBall_AI
-worked:
-- `possibleRunnerAIRelated(i, closest)` (old name) and `runnerAI_updateUnusedBaseHoldFlag(i)` calls replace hand copies: 95.42 -> 96.39
-- `runnerAI_getFastestFielderToBall(&fielder)` call replaces a hand copy: 95.29 -> 95.42
-- `numberOfThrowsDuringPlay >= 1`
-
-## running_setDefaultRunners
-dead ends:
-- zero/one/slide locals turned into literals: no effect
-worked:
-- `forcedToAdvanceInd` x3 folded into a loop; `running_placeRunnerOnBase(i, i)` call
-- ballX/ballZ/maxStamina locals inlined; chem loop uses `i` and `g_Runners[i]`
-- pre-loop g_RunningLogic stores before the g_Runners[0].position stores
-- wrong field fixed: 0x12 is nOffensivePlayersAtStartOfPlay
-- 0x15 flag written as `x = 0; if (_02 & 0x1000) x = 1;`
-next: find the source change that drops the frame from 0x40 to 0x30 (ours keeps r25 live)
-
-## running_updateMovementRestrictions
-dead ends:
-- structured flag guard instead of `goto next`: 97.70 (session 1), 97.79 (session 2), vs goto 98.92 / 99.02
 
 ## running_liveBall_human
 dead ends:
