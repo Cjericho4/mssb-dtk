@@ -1,4 +1,4 @@
-# menus/menus/text_0323C  (.text 97.83%, 52/67 functions matched)
+# menus/menus/text_0323C  (.text 97.88%, 53/67 functions matched)
 The roster copy, character controls, class selection and variant paths use the menu and roster types. See the verification notes below.
 
 | function | status | pct | what is left (one line) |
@@ -7,7 +7,7 @@ The roster copy, character controls, class selection and variant paths use the m
 | fn_2_B920 | pending | 88.31 | Opponent captain reload and lineup selection |
 | fn_2_95D8 | pending | 84.74 | opponent captain reload |
 | fn_2_C7DC | pending | 87.16 | clrlslwi in tail |
-| cssResetRosterStruct | pending | 96.87 | Challenge resume and copy order |
+| cssResetRosterStruct | pending | 97.91 | Challenge resume and copy order |
 | teamReady1 | pending | 99.06 | Second slot copy order |
 | challengeSetRoster | pending | 98.93 | Opponent ID load order |
 | cssChangeScreens | pending | 98.54 | Store order on the return path |
@@ -17,7 +17,6 @@ The roster copy, character controls, class selection and variant paths use the m
 | fn_2_3624 | pending | 99.44 | Signed position loads in the swap search |
 | fn_2_6AF4 | pending | 98.97 | Captain table register allocation |
 | fn_2_9F70 | pending | 99.71 | Incoming port sign extension |
-| characterSelectAPress | pending | 99.76 | Captain chemistry access |
 
 ## cssUnloadScreen
 dead ends: fn_2_6784 call in place of the Bowser body (68.43).
@@ -66,9 +65,6 @@ Use the signed value of opponentCaptainCharID. A cached opponent gave 87.35%. Th
 
 ## fn_2_9F70
 The signed port and the byte index for the other side give the right length. The target extends the port into r0. The result defaults to the port if the preset is outside 1 to 3. Keep that path defined.
-
-## characterSelectAPress
-Use int for the port, as in teamLogoDetermination and updateCharacterSelectProcessCode. Keep the narrow slot. With the chemistryByCharacter array in CharacterStats, direct indexing of that field matches the last block. The cast through u8 * leaves a different load order.
 
 ## Verification notes
 

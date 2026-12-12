@@ -987,7 +987,7 @@ done:
     fn_2_C698(slot, port);
     ((MenuMatchInfo *)&g_MatchInfo)->_0C[port] = slot;
     ((MenuMatchInfo *)&g_MatchInfo)->_0A[port] = 1;
-    cursorPositions.roster.chemWCaptain[port][slot] = ((u8 *)&Static_Stats_Tables.characterStats[id / 9][id % 9].chemistry)[cap];
+    cursorPositions.roster.chemWCaptain[port][slot] = Static_Stats_Tables.characterStats[id / 9][id % 9].chemistryByCharacter[cap];
     updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_SELECT_CHARACTER);
     if (cssWork.rosterComplete[port] != 0) {
         cssWork.onCharacterGrid[port] = FALSE;
@@ -1693,7 +1693,7 @@ void cssSortCaptainChemistryOrder(u8 port) {
     col = captain % 9;
     row = captain / 9;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        vals[i] = ((u8 *)&Static_Stats_Tables.characterStats[row][col])[i + 0x3B];
+        vals[i] = Static_Stats_Tables.characterStats[row][col].chemistryByCharacter[i];
         order[i] = i;
     }
 
@@ -2457,7 +2457,7 @@ void cssResetRosterStruct(void) {
                     } else {
                         cursorPositions.roster.positionSwapMapping[t][j] = j;
                     }
-                    cursorPositions.roster.chemWCaptain[t][j] = ((u8 *)&Static_Stats_Tables.characterStats[id / 9][id % 9].chemistry)[cap];
+                    cursorPositions.roster.chemWCaptain[t][j] = Static_Stats_Tables.characterStats[id / 9][id % 9].chemistryByCharacter[cap];
                 }
             }
             for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
