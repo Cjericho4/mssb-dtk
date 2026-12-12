@@ -1,4 +1,4 @@
-# main/Unknown/particle_effects  (.text 99.12%, 50/69 functions matched)
+# main/Unknown/particle_effects  (.text 99.13%, 52/69 functions matched)
 readability pass pending: fn_800340F4, fn_80034120, fn_800335EC; GX enum names in every draw function except minigamesGXStuff, fn_80033CC8 and fn_80033B58 (codegen-neutral, do in one sweep)
 
 The remaining functions have previous attempts. The unit also needs its own data before it can flip to `Object(Matching)`: .data, .bss, .sdata and .sbss are 0% (lbl_803CBC70..lbl_803CBC84 and the tables are not defined in C), and the float constants are `@NNN` pool entries, not the target's named `.sdata2`/`.rodata` symbols. Several matched functions differ in objdiff only by those names. Other sections: .rodata 85.33, .sdata2 93.15, extab 99.57, extabindex 99.28.
@@ -22,8 +22,6 @@ Functions are defined highest address first (`-inline deferred`), after the stat
 | fn_80028F48 | exhausted | 99.02 | node r24 / prevTex r27 swapped against the target |
 | spawnDaisyStarEffect | exhausted | 99.15 | lifeLo/lifeRange/delayLo registers; float callee-saved groups; spill slots |
 | fn_8002D82C | exhausted | 99.67 | colour-step loop registers (i/node/byte pointer) |
-| fn_8002AC68 | exhausted | 99.81 | 0.5 constant in f6 (target f5) |
-| fn_8002ECA0 | exhausted | 99.86 | alive (target r28) and link (target r25) swapped |
 | fn_800317C4 | exhausted | 99.94 | f20/f21 swap between the sin and cos values |
 | fn_8002C56C | exhausted | 99.98 | one `add` with swapped operands in the `total` sum |
 
@@ -154,22 +152,6 @@ dead ends:
 worked:
 - node[0x4F] read at each corner; `Vec eye` declared before `GXTlutObj tlutObj` (stack now matches).
 next: none. Colour loop: target i r4, node r5, byte pointer r6; ours r6/r4/r5.
-
-## fn_8002AC68
-dead ends:
-- `0.5f * x`, a `half` local 99.51, w before h 99.46, `-(x * 0.5f)` 97.86, nw/nh locals, one of h/w as a local (99.51 / 99.42), z stores first 99.40.
-- drawQuadVerts: 99.19 (not kept).
-worked:
-- `s32 idx = item[0x4D]` with the TextureBody index form; x/z corner stores first, then y in reverse; corners read straight from the item.
-next: none. 0.5 lands in f6, target f5.
-
-## fn_8002ECA0
-dead ends:
-- drawQuadVerts does not apply (8 vertices, run-time primitive). TextureBody index form 97.66.
-- `alive++` before `link = node`: same; life test inverted 97.76; alive first 98.67; `continue` with a duplicated `node = *link` 98.68; `while ((node = *link) != NULL)`: same. Sweep: 55 variants.
-worked:
-- idx read right after base; declarations node, link, removedHead, removedTail, alive.
-next: none. alive (target r28) and link (target r25) swapped.
 
 ## fn_800317C4
 dead ends:

@@ -1881,10 +1881,10 @@ BOOL fn_8002ECA0(u8* group) {
     Vec dir;
     GXTlutObj tlutObj;
     u8* node = *(u8**)(group + 0xC);
-    u8** link = (u8**)(group + 0xC);
-    u8* removedHead = NULL;
-    u8* removedTail = NULL;
     s32 alive = 0;
+    u8* removedHead;
+    u8* removedTail;
+    u8** link = (u8**)(group + 0xC);
     u8* base;
     f32 zero;
     u8* tex;
@@ -1893,6 +1893,8 @@ BOOL fn_8002ECA0(u8* group) {
     s32 a;
     s32 idx;
 
+    removedTail = NULL;
+    removedHead = NULL;
     GXSetBlendMode(1, 4, 5, 0);
     GXSetZMode(1, 3, 0);
     zero = lbl_803CC5F4;
@@ -2788,23 +2790,24 @@ BOOL fn_8002B014(u8* group) {
 }
 
 u8 fn_8002AC68(u8* group, u8* item) {
-    GXTexObj texObj;
-    GXTlutObj tlutObj;
     Vec corners[4];
+    ParticleNode* p = (ParticleNode*)item;
+    s32 alpha;
     u8* base = *(u8**)(group + 0x10);
     u8* tex;
-    s32 alpha;
-    s32 idx = item[0x4D];
+    s32 idx = p->texIndex;
     s32 k;
+    GXTexObj texObj;
+    GXTlutObj tlutObj;
 
-    corners[0].x = -*(f32*)(item + 0x38) * 0.5f;
-    corners[0].z = *(f32*)(item + 0x3C) * 0.5f;
-    corners[1].x = *(f32*)(item + 0x38) * 0.5f;
-    corners[1].z = *(f32*)(item + 0x3C) * 0.5f;
-    corners[2].x = *(f32*)(item + 0x38) * 0.5f;
-    corners[2].z = -*(f32*)(item + 0x3C) * 0.5f;
-    corners[3].x = -*(f32*)(item + 0x38) * 0.5f;
-    corners[3].z = -*(f32*)(item + 0x3C) * 0.5f;
+    corners[0].x = -p->sizeX / 2;
+    corners[0].z = p->sizeY / 2;
+    corners[1].x = p->sizeX / 2;
+    corners[1].z = p->sizeY / 2;
+    corners[2].x = p->sizeX / 2;
+    corners[2].z = -p->sizeY / 2;
+    corners[3].x = -p->sizeX / 2;
+    corners[3].z = -p->sizeY / 2;
     corners[3].y = 0.0f;
     corners[2].y = 0.0f;
     corners[1].y = 0.0f;
@@ -2832,20 +2835,20 @@ u8 fn_8002AC68(u8* group, u8* item) {
     for (k = 0; k < 4; k++) {
         u16* uv;
 
-        GXPosition3f32(*(f32*)(item + 0x4) + corners[k].x, *(f32*)(item + 0x8) + corners[k].y, *(f32*)(item + 0xC) + corners[k].z);
+        GXPosition3f32(p->pos.x + corners[k].x, p->pos.y + corners[k].y, p->pos.z + corners[k].z);
         GXColor1u32(*(u32*)(item + 0x40));
         uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
         GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
     }
 
-    alpha = item[0x43];
-    if (*(s16*)(item + 0x1E) - *(s16*)(item + 0x4A) < *(s16*)(item + 0x1C)) {
-        *(f32*)(item + 0x38) = *(f32*)(item + 0x38) + *(f32*)(item + 0x10);
-        *(f32*)(item + 0x3C) = *(f32*)(item + 0x38);
+    alpha = p->alpha;
+    if (*(s16*)(item + 0x1E) - p->life < *(s16*)(item + 0x1C)) {
+        p->sizeX += *(f32*)(item + 0x10);
+        p->sizeY = p->sizeX;
         alpha += *(s16*)(item + 0x18);
     } else {
-        *(f32*)(item + 0x38) = *(f32*)(item + 0x38) + *(f32*)(item + 0x14);
-        *(f32*)(item + 0x3C) = *(f32*)(item + 0x38);
+        p->sizeX += *(f32*)(item + 0x14);
+        p->sizeY = p->sizeX;
         alpha += *(s16*)(item + 0x1A);
     }
     if (alpha < 0) {
@@ -2854,9 +2857,9 @@ u8 fn_8002AC68(u8* group, u8* item) {
     if (alpha > 0xFF) {
         alpha = 0xFF;
     }
-    item[0x43] = (u8)alpha;
-    *(s16*)(item + 0x4A) -= 1;
-    return *(s16*)(item + 0x4A) == 0;
+    p->alpha = (u8)alpha;
+    p->life -= 1;
+    return p->life == 0;
 }
 
 u8 fn_8002A85C(u8* group, u8* item) {
