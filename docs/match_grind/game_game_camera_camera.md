@@ -1,23 +1,20 @@
-# game/game/camera/camera  (.text 99.40%, 70/76 functions matched)
+# game/game/camera/camera  (.text 99.50%, 71/76 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| cameraRelated | pending | 99.94 | register permutation in inlined helper copies (fn_3_16900, fn_3_1785C, fn_3_161C0, fn_3_16058); host locals not yet swept |
-| gameplay_Camera | pending | 98.53 | same family pattern (callee-saved FPR permutation); the helper it inlines is not yet identified |
-| cameraControl | pending | 99.57 | same family pattern; not examined beyond the family match |
-| camera_matchLiveBall | pending | 99.87 | no note in the log |
-| fn_3_19FA4 | pending | 96.55 | same family pattern; not examined beyond the family match |
-| fn_3_195BC | pending | 90.09 | no note in the log |
+| cameraRelated | pending | 99.94 | Elevation and yaw registers in the inlined minigame and results views |
+| cameraControl | pending | 99.91 | Elevation and yaw registers in three inlined view setups |
+| camera_matchLiveBall | pending | 99.87 | The two depth differences swap f1 and f2. Extra interpolation locals did not help. |
+| fn_3_19FA4 | pending | 96.49 | same family pattern; not examined beyond the family match |
+| fn_3_195BC | pending | 90.05 | no note in the log |
 
 ## cameraRelated
 dead ends:
 - all 719 declaration orders of the float locals in helper fn_3_1785C (match_sweep --perm --with cameraRelated): best 99.97, the same as the baseline. No ordering of this helper's float locals helps.
 next: add or reorder the locals in cameraRelated itself. They change the colouring of every inlined copy at once, so sweep them with --perm once a candidate exists. Also teach match_sweep's perm rule to permute declarations that open a nested block. The `else { f32 ... }` block in fn_3_16900 currently gives 0 variants.
 
-## gameplay_Camera
-next: find which helper it inlines and start there. This is the smallest family member.
-
 ## cameraControl
-next: same family pattern. Not examined beyond the family match.
+The direct secondary mode checks match. Keep the script array stride at sizeof(CamScript). Inlining the view angle setup in both branches moved the same register differences to the next copy. Reusing one set of host locals did not fix them. Check the first copy independently of the second.
+
 
 ## fn_3_19FA4
 next: same family pattern. Not examined beyond the family match.
