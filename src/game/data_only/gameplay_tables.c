@@ -2,6 +2,7 @@
 #include "game/baserunning/runner_tables.h"
 #include "game/match_setup/match_end.h"
 #include "game/match_setup/star_power_costs.h"
+#include "game/stats/result_stats.h"
 
 f32 dugoutCoordinates[7][2][2] = {
     {
@@ -1877,7 +1878,7 @@ u8 lbl_3_data_60F0 = 0x1E;
 
 StarPowerCosts starPowerCosts = { 5, 1, 2, 1 };
 
-u8 lbl_3_data_60F8[0xC] = { 5, 10, 10, 5, 5, 5, 3, 3, 1, 1, 0, 0 };
+MVPPointWeights mvpPointWeights = { 5, 10, 10, 5, 5, 5, 3, 3, 1, 1, { 0, 0 } };
 
 s8 challengeTransitionPortraitIDs[8] = { 0, 1, 4, 3, 2, 5, 0, 0 };
 

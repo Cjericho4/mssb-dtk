@@ -8,7 +8,6 @@
 #include "game/math/game_math.h"
 
 extern void starMissionsWholeGame(void);
-extern u8 lbl_3_data_60F8[10];
 extern u8 lbl_80354768[];
 extern u8 pitchingInfo_A_H[2][9][5];
 extern u8 abResultList[2][100];
@@ -29,15 +28,15 @@ extern u8 abResultList[2][100];
     }
 
 static inline void mvpAddStatPoints(int* score, int team, int k) {
-    *score += lbl_3_data_60F8[2] * BatterStats_P1_P2[team][k].HomeRuns;
-    *score += lbl_3_data_60F8[3] * BatterStats_P1_P2[team][k]._22;
-    *score += lbl_3_data_60F8[5] * BatterStats_P1_P2[team][k].BigPlays;
-    *score += lbl_3_data_60F8[6] * PitcherStats_P1_P2[team][k].strikeouts;
-    *score += lbl_3_data_60F8[7] * BatterStats_P1_P2[team][k].RBI;
-    *score += lbl_3_data_60F8[8] * (BatterStats_P1_P2[team][k].Hits +
-                                      BatterStats_P1_P2[team][k].Walks_4Balls +
-                                      BatterStats_P1_P2[team][k].Walks_Hit);
-    *score += lbl_3_data_60F8[9] * BatterStats_P1_P2[team][k].BasesStolen;
+    *score += mvpPointWeights.homeRun * BatterStats_P1_P2[team][k].HomeRuns;
+    *score += mvpPointWeights.batterStat22 * BatterStats_P1_P2[team][k]._22;
+    *score += mvpPointWeights.bigPlay * BatterStats_P1_P2[team][k].BigPlays;
+    *score += mvpPointWeights.strikeout * PitcherStats_P1_P2[team][k].strikeouts;
+    *score += mvpPointWeights.rbi * BatterStats_P1_P2[team][k].RBI;
+    *score += mvpPointWeights.hitOrWalk * (BatterStats_P1_P2[team][k].Hits +
+                                           BatterStats_P1_P2[team][k].Walks_4Balls +
+                                           BatterStats_P1_P2[team][k].Walks_Hit);
+    *score += mvpPointWeights.stolenBase * BatterStats_P1_P2[team][k].BasesStolen;
 }
 
 // .text:0x00076D08 size:0xC0C mapped:0x806B5D9C
@@ -532,7 +531,7 @@ void MVPCalculation(void) {
     int i;
     int best;
     int bestIdx;
-    int score[9];
+    int score[PLAYERS_PER_TEAM];
     s16 result;
 
     StatsScreenScores.mvpCharID = -1;
@@ -547,11 +546,14 @@ void MVPCalculation(void) {
     } else if (result == 1) {
         StatsScreenScores.mvpCharID = inMemRoster[slot][g_GameLogic.Team_CaptainRosterLoc[slot]].stats.CharID;
     } else {
-        StatsScreenScores.mvpCharID = inMemRoster[slot][g_GameLogic.Team_CaptainRosterLoc[RandomInt_Sim(2)]].stats.CharID;
+        // A tie leaves slot at -1. Only the captain index uses the randomly chosen side.
+        StatsScreenScores.mvpCharID =
+            inMemRoster[slot][g_GameLogic.Team_CaptainRosterLoc[RandomInt_Sim(TEAMS_PER_GAME)]].stats.CharID;
     }
 
     if (winner != 2 &&
-        !((g_d_GameSettings.p2_CPU_match_code == 0 || g_d_GameSettings.p2_CPU_match_code == 3) &&
+        !((g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME ||
+           g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_CPU_VS_1_PLAYER) &&
           ((g_GameLogic.teamIsCPU[0] == 0 && slot != 0) || (g_GameLogic.teamIsCPU[1] == 0 && slot == 0)))) {
         if (StatsScreenScores.walkOffHomeRunBatter >= 0) {
             mvpTeam = slot;
@@ -584,24 +586,24 @@ void MVPCalculation(void) {
             goto found;
         }
 
-        for (i = 0; i < 2; i++) {
-            best = 0;
-            bestIdx = -1;
-            for (k = 0; k < 9; k++) {
+        for (i = 0; i < TEAMS_PER_GAME; i++) {
+            for (k = 0, best = 0, bestIdx = -1; k < PLAYERS_PER_TEAM; k++) {
+                int team = i ^ g_GameLogic.homeTeamInd;
+
                 score[k] = 0;
                 if (winner == i) {
                     if (k == StatsScreenScores.winningPitcher) {
-                        score[k] = lbl_3_data_60F8[0];
+                        score[k] = mvpPointWeights.winningPitcher;
                     }
                     if (k == StatsScreenScores.goAheadRbiBatter) {
                         if (StatsScreenScores.goAheadRbiWasHit != 0) {
-                            score[k] = lbl_3_data_60F8[1];
+                            score[k] = mvpPointWeights.goAheadRbiHit;
                         } else {
-                            score[k] = lbl_3_data_60F8[4];
+                            score[k] = mvpPointWeights.goAheadRbiOther;
                         }
                     }
                 }
-                mvpAddStatPoints(&score[k], i ^ g_GameLogic.homeTeamInd, k);
+                mvpAddStatPoints(&score[k], team, k);
                 if (score[k] > best) {
                     best = score[k];
                     bestIdx = k;
@@ -641,9 +643,10 @@ found:
 
 mvpChosen:
     StatsScreenScores.mvpCharID = inMemRoster[mvpTeam][StatsScreenScores.mvpRosterLoc[mvpTeam]].stats.CharID;
-    if (g_d_GameSettings.p2_CPU_match_code == 0 || g_d_GameSettings.p2_CPU_match_code == 3) {
-        if ((g_d_GameSettings.p2_CPU_match_code == 0 && mvpTeam == 0) ||
-            (g_d_GameSettings.p2_CPU_match_code == 3 && mvpTeam == 1)) {
+    if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME ||
+        g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_CPU_VS_1_PLAYER) {
+        if ((g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && mvpTeam == 0) ||
+            (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_CPU_VS_1_PLAYER && mvpTeam == 1)) {
             if (g_Scores.inningLimit >= 5 && StatsScreenScores.mvpKind == 1) {
                 if (g_d_GameSettings.exhibitionMatchInd != 0) {
                     lbl_80354768[0xCF18 + characterStaticIndexes[StatsScreenScores.mvpCharID].trackerIdx] = 1;
