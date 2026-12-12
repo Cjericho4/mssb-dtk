@@ -3,6 +3,7 @@
 Register numbers, stack slots, saved-register counts, and load or store order that differ from the target while the opcodes otherwise match.
 
 ## Index
+- Three indexed byte accesses share a counter but MWCC advances a pointer → give all three arrays explicit bases
 - Statement, load, or store order differs from target → move one statement at a time
 - Same statements, different register numbers or stack slots → change local declaration order
 - Global or pointer local used in several places → measure cached local against direct access
@@ -49,6 +50,10 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Entry `mr` copies of parameters come after the first loads in the target → `void*` parameters with typed locals
 - Parameter is copied to a second saved register before a loop (`mr r31, r30`) → match its type to the callee's, `int` against `s32`
 - Long sum adds its first term last → put the constant or pointer first in the sum
+
+### Three indexed byte accesses share a counter but MWCC advances a pointer → give all three arrays explicit bases
+In `fn_8000A3EC`, the inner loop has two indexed loads and one indexed store. Set `channels = tmp.rgba`, `rowC = cc + 0x1C` and `rowD = dd + 0x1C` in the outer loop. Index all three with `k`. Declare the three bases before `cc`, `dd` and the counters. Leaving out the output base changes the address calculation. Use the color union to read the packed result.
+seen: main/Unknown/File_0x8000a0ac
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.

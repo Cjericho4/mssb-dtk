@@ -3,6 +3,7 @@
 Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and loop guards that the target keeps or drops.
 
 ## Index
+- Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
 - Hand-written copies or unrolled statements score below the target's unrolled loop → write one plain `for` loop over the range
 - Target keeps a rolled loop that ours unrolls or folds → write `do { } while (++i < N)`, or `i = N; do { } while (i-- != 0)`
 - Walking pointer gives the wrong register order or addressing → index the array with the counter, and measure both
@@ -28,6 +29,10 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - ctr loop matches except its base displacement, or a field is stored then reloaded → change the index offset, or write the fixed-trip loop over both elements
 - Byte loop over a struct member walks its own pointer, target uses `lbz off(rRow)` with off = member offset → index off the row pointer
 - Loop pointer set up as `addi r0, base, N; mr rX, r0` → index a local pointer built with integer arithmetic
+
+### Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
+In `fn_8000CEF0`, the count controls two arrays with different element widths. Use `while (n-- != 0)` and read `indices[n + 4]` and `values[n]`. Keep the four halfwords of the header in the first index. This matches the rolled loop. Test a duplicate index. The earlier entry wins. The span loop in the same function also counts down but advances both pointers.
+seen: main/Unknown/File_0x8000ba3c
 
 ### Hand-written copies or unrolled statements score below the target's unrolled loop → write one plain `for` loop over the range
 Three hand-written per-outfielder blocks went from 88.44 to 98.43 as a `for` loop over `g_Fielders`. MWCC unrolls a plain loop the way the target does, and the unroller picks the register assignment. Hand-written scans (18 by 3, 9 by 6 chemistry block, 13-slot loops) also lost to one loop. Turning off `opt_unroll_loops` did not stop variable-count loops from unrolling, so the source shape decides. In File_0x8000ef1c, direct indexing of four points beat a `for` loop (40.88 against 35.58), so test both for small counts. A dead counter stepping by the unroll factor minus one (`addi r4, r4, 8` next to `mtctr 6` over 54 bytes) shows the compiler unrolled the loop. In SetMenuNumber a hand-unrolled 6 x 9 `*++p` scan scored 98.01, and `for (i = 0; i < 54; i++)` with a break gave the counter (100 after the declaration order was fixed). In rep_0730 a nested loop hand-unrolled into eight 0x18-byte record clears per pass (`j < 0x6C`) scored 92.77; the true trip count `j < 0x360` with one record per pass gave the target's 8x unroll and guard (99.08), and an explicit record pointer local instead of a static inline clear helper, declared before the counters, gave 100.

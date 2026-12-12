@@ -119,6 +119,7 @@ seen: main/Unknown/File_0x800dfdd4, game/game/minigame/bobomb_derby, game/game/s
 
 ### Loop counter or pointer register swapped after inlining → loop inside a static inline
 A `static inline` helper that declared its own counter inside it matched the target's register order (97.20 to 99.25). A search loop that topped out at 99.47% over 120 declaration orders reached 100% once it moved into a helper. The reverse also happened: a helper with its own loop and base register unrolled differently (offence_animation). Measure both forms.
+Try two boundaries. In `fn_800BD670`, leave GX setup in the caller and move the entire loop to `drawActorTable`. This fixes the r30 and r31 swap. In `fn_8001A3FC`, move only one iteration to `resetActorSlot`. This preserves the two ranges of bank flags and lets `fn_80019C00` use the same reset. Check both callers.
 seen: debug/debug/rep_0250, game/game/animation/offence_animation, main/Unknown/File_0x8001d180
 
 ### Helper vanishes into its caller at -inline auto → declare its local inside its loop, or write the loop as for(;;) with break

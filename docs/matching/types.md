@@ -3,6 +3,7 @@
 Problems where a C type (signedness, width, or a callee's return type) makes MWCC emit a different load, extension, compare or truncation.
 
 ## Index
+- Signed slot used as a subscript and a byte → widen only the index for the large array
 - Compare opcode differs from the target (cmpwi or cmpw, cmplwi or cmplw) → take the operand's signedness from the target's compare
 - Store of li -1 where the target has li -1, not li 0xff → declare the field s8, or cast the destination if the global stays u8
 - Bool materialised before a branch (cntlzw, srwi., neg, or) → return (cond) ? TRUE : FALSE from a static inline helper, or write an if form
@@ -45,6 +46,10 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - Prototype width differs between a REL and the DOL → test a u16 prototype with a project-wide report diff
 - Named enumerator's value differs from the .s immediate → check the enumerator's numeric value
 
+### Signed slot used as a subscript and a byte → widen only the index for the large array
+In `pP_AIThrow`, copy the signed byte argument to an `int` for `players[index]`. Use the original slot for character and strength. This resolves the last register swap. Check every use before changing the parameter type.
+seen: game/game/minigame/piranha_panic
+
 ### Compare opcode differs from the target (cmpwi or cmpw, cmplwi or cmplw) → take the operand's signedness from the target's compare
 A bare `u8` compare gives `cmplwi`. An `int` gives `cmpw`, and a `u32` counter gives `cmplwi`. An unsigned literal `0x10U` gives `cmplwi` on a u8 flag. Read the opcode first. An int colour moved bB_connectingBarrels from 76.38% to 78.99%. `lbz; cmpwi` against a constant (no `extsb`) is a `u8` field cast to `(int)`, e.g. `(int)g_Challenge.opponentCaptainCharID == CHAR_ID_BOWSERJR`.
 seen: debug/debug/rep_7BF0, debug/debug/rep_7730, game/game/ball/ball_physics, game/game/minigame/barrel_batter, and 15 more
@@ -74,6 +79,7 @@ seen: debug/debug/rep_02A8, debug/debug/rep_7730, debug/debug/rep_7BF0, game/gam
 
 ### Callee return width shows as extsh, extsb or clrlwi in callers → prototype the callee to match the target
 A callee returning int removed an extsh at its callers, where the shared header said s16. A local s16 prototype added extsh for an s32-returning function. Declare a file-local prototype when the header is too narrow, and say why in a comment. MWCC always re-extends a u8 call result, so a u8 result stored to a u16 field with no clrlwi means the caller saw an int return, even when the definition must stay u8 to match (translateStarSwing: 93.4 to 100 with `int translateStarSwing(u8)` declared in the caller).
+Check pointer types too. In `particle_effects.c`, the result of `fn_800337CC` points to a `ParticleGroup`. The typed return lets `allocParticleEffect` use one implementation for all callers. Compare the allocator and all inlined copies together.
 seen: File_0x80056ae4, debug/debug/rep_7730, main/Unknown/File_0x8004c9fc, main/Unknown/model, main/Unknown/File_0x80058394, and 8 more
 
 ### u8 or BOOL result tested in the caller → measure both; u8 keeps clrlwi, BOOL can drop it, and a flag tested later can need u8
