@@ -35,6 +35,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 
 ## Entries
 - Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
+- Byte loop reads every array as `lbzx base, k`, ours walks a pointer through the stack one → pointer local for each
 
 ### Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries
 A whole-struct VecXYZ copy compiles to integer word copies with another base register. Field-by-field copies fixed fn_3_12FD6C (72.21 to 100), launcher.pos (90.58 to 99.77) and stadiumSetupRelated (79.19 to 88.12). Measure both: in camera_script a direct component copy scored 41.43, one vector assignment 48.57, and scalar temporaries loaded in x, y, z order 96.71 (97.43 with reverse declaration).
@@ -159,3 +160,7 @@ seen: main/Unknown/spani_default
 ### Target makes the address of element 0 with `addi rD, rBase, 0` and the rest with `addi rD, rBase, n` → separate static objects, not one array
 maybeProcessUIUpdates picks one of four matrices. dtk shows them as one 0xC0-byte symbol, but an array gives either four separate addresses or `mr rD, rBase` for element 0 and puts the base in the wrong saved register. Four `static Mtx` objects make MWCC address them all from the start of the section: the base becomes a compiler temporary (r31, set after the `stmw`), and element 0 keeps its `addi ..., 0`. objdiff shows the base as `...data.0`.
 seen: main/Unknown/spani_default
+
+### Byte loop reads every array as `lbzx base, k`, ours walks a pointer through the stack one → pointer local for each
+fn_8000A3EC blends four colours by channel, k from 3 to 0. The target computes `addi r5, rowA, 0x1c; addi r6, rowB, 0x1c` for each colour and indexes those and the stack colour with k. Indexing the stack union directly strength-reduced it into its own pointer. `blended = color.channels; fromColor = row->colors[0].channels; toColor = ..`, all indexed with k, with two record pointers stepped by the stride, gave the target's instructions; one direct read `color.channels[3]` stays a stack load. The caller-saved registers then ascended in declaration order (r3 blended, r5 fromColor, r6 toColor, r7 and r8 rows, r9 i, r10 k), so the target's numbers give the declaration order. `colors[i * stride]` without the row pointers scored 98.04.
+seen: main/Unknown/File_0x8000a0ac

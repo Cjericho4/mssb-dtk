@@ -40,6 +40,8 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Loop index and element pointer swap r30/r31 in a table loop → one element local, body in a static inline, one test through the array
 - Address temp such as `&p[1]` takes the highest register in an inlined copy, the lowest in the standalone → pass it to a static inline helper
 - `a->prev->next = a->next` loads next before prev, target loads prev first → read prev through a static inline getter
+- `&arr[1]` of a stack array is numbered before the pointer locals, target after → fill it in a static inline
+- Each inlined copy of a helper adds its own stack temp, target has one → pass the temp in by pointer
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
 A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk. Under `-inline auto` the limit is a size count taken before optimisation, so a few nodes decide it. In File_0x800dfdd4 the Huffman decode stayed a bl once it ended `value = tree->left[node]; return value;` (no code change), and two accumulate helpers stayed a bl once their 16-step multiply-add loop was written out as 16 statements; a 16-step sum loop did the same but changed the helper's code. A one-line wrapper around a `static inline` body is also kept out of line, but its registers can differ.
@@ -194,3 +196,11 @@ seen: main/Unknown/File_0x800b0a14
 ### `a->prev->next = a->next` loads next before prev, target loads prev first → read prev through a static inline getter
 With `a` a global pointer, MWCC loads the right side first in every plain form: locals for prev or next, casts, field retyping, and helpers that do the store. `getPrev(a)->next = a->next` with `static inline T *getPrev(T *item) { return item->prev; }` loads prev first. The getter must take the item as a parameter; one that reads the global itself changes nothing. Using a getter for next as well swaps the loads back.
 seen: main/Unknown/File_0x800b0a14
+
+### `&arr[1]` of a stack array is numbered before the pointer locals, target after → fill it in a static inline
+fn_8000A0AC picks two source pointers, fills `InterpPoint pts[4]` from them and passes `&pts[0]` to `&pts[3]` to a call. The target has the pointers in r9 and r10 and `&pts[1]` in r11; ours gave the address r9 in every declaration order, with pointer locals for the elements, and with the copies or the call in helpers (99.62). The address is the function's own temporary, and the pointers must be numbered before it, so they belong to an inlined function: `static inline void getPathPoints(pts, from, to)` holds both the selection and the copies. The selection alone in a helper with out-parameters is not enough.
+seen: main/Unknown/File_0x8000a0ac
+
+### Each inlined copy of a helper adds its own stack temp, target has one → pass the temp in by pointer
+The target blends a colour by channel into one 4-byte stack slot at two places. A helper with its own `UIColor tmp` that returns the word gave every register right but two slots, 4 bytes apart (99.94). `static inline void blendColor(UIColor* out, UIColor* from, UIColor* to, f32 inv, f32 t)`, called with the caller's one `&color`, matched (100). With the four channel blends written out in the caller the registers differed (99.92). Pass `&table->rows[i][j]` straight in; a local for both pointers brings the register difference back.
+seen: main/Unknown/File_0x8000a0ac
