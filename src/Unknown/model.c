@@ -1300,27 +1300,24 @@ typedef struct ModelOffsetObject {
     /* 0x256 */ u8 _256[0x268 - 0x256];
     /* 0x268 */ u8 offsetApplied;
 } ModelOffsetObject;
-static inline s32 getRootBone(ModelOffsetObject* obj) {
+static inline s32 getOffsetBone(ModelOffsetObject* obj, int part) {
     if (obj != NULL) {
-        return obj->partBones[0];
+        return obj->partBones[part];
     }
     return 0xFFFF;
 }
-static inline s32 getEndBone(ModelOffsetObject* obj) {
-    if (obj != NULL) {
-        return obj->partBones[4];
-    }
-    return 0xFFFF;
-}
-static inline void setActorBoneRange(s32 slot, u16 bone, s32 bone2, Vec* offset) {
-    ActorObjectTable* table;
 
-    table = hugeAnimStruct.actorTable;
-    maybeTransformVectorByAnimationMatrix(table->entries[(u16)slot].actor,
-                                          *(u16*)((u8*)table->entries[(u16)slot].actor + 0x80), offset);
-    table->entries[(u16)slot].unk64 = bone2;
-    table->entries[(u16)slot].unk66 = bone;
+static inline Vec setActorBoneRange(u16 slot, u16 start, u16 end) {
+    Vec offset;
+    ActorObjectTable* table = hugeAnimStruct.actorTable;
+    Actor* actor = table->entries[slot].actor;
+
+    maybeTransformVectorByAnimationMatrix(actor, actor->unk80, &offset);
+    table->entries[slot].unk64 = start;
+    table->entries[slot].unk66 = end;
+    return offset;
 }
+
 extern BOOL fn_80016B60(void* record);
 static inline void updateActorVisibility(ActorObjectEntry* entry, u8* obj, s32 mode) {
     u8* camera = (u8*)returnFloatFromModeIndex(mode) + 0x40;
@@ -1774,8 +1771,8 @@ void fn_8001B224(void);
 void copyAnimationStructures(void);
 void fn_8001B308(int index, int attach);
 s32 fn_8001B35C(int index, int mode);
-void fn_8001B4D8(int index, int apply);
-void fn_8001B5EC(int index, int mode);
+void fn_8001B4D8(int index, BOOL apply);
+void fn_8001B5EC(int index, BOOL alt);
 BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out);
 BOOL getAnimRelatedCoordinates(int objIndex, int part, VecXYZ* out);
 void QueueCharacterAnimation(int objIndex, int animId, int a2, int a3, int a4, int a5, int a6);
@@ -5033,47 +5030,34 @@ s32 fn_8001B35C(int index, int mode) {
     return steps;
 }
 
-void fn_8001B4D8(int index, int apply) {
+void fn_8001B4D8(int index, BOOL apply) {
     ModelOffsetObject* obj = hugeAnimStruct.objects[index];
-    u16 bone;
     Vec moved;
-    Vec offset;
-    s32 slot;
 
-    if (obj == NULL) {
-        return;
-    }
-    slot = obj->slot;
-    if (apply != 0 && obj->offsetApplied == 0) {
-        bone = getRootBone(obj);
-        setActorBoneRange(slot, bone, getRootBone(obj), &offset);
-        moved = offset;
-        obj->pos.x = obj->pos.x + moved.x;
-        obj->pos.y = obj->pos.y + moved.y;
-        obj->pos.z = obj->pos.z + moved.z;
-        obj->offsetApplied = 1;
+    if (obj != NULL) {
+        int slot = obj->slot;
+
+        if (apply && obj->offsetApplied == 0) {
+            moved = setActorBoneRange(slot, getOffsetBone(obj, 0), getOffsetBone(obj, 0));
+            obj->pos.x = obj->pos.x + moved.x;
+            obj->pos.y = obj->pos.y + moved.y;
+            obj->pos.z = obj->pos.z + moved.z;
+            obj->offsetApplied = 1;
+        }
     }
 }
 
-void fn_8001B5EC(int index, int mode) {
+void fn_8001B5EC(int index, BOOL alt) {
     ModelOffsetObject* obj = hugeAnimStruct.objects[index];
-    u16 bone;
-    s32 slot;
 
-    if (obj == NULL) {
-        return;
-    }
-    slot = obj->slot;
-    if (mode == 0) {
-        Vec offset;
+    if (obj != NULL) {
+        int slot = obj->slot;
 
-        bone = getEndBone(obj);
-        setActorBoneRange(slot, bone, getRootBone(obj), &offset);
-    } else {
-        Vec offset;
-
-        bone = getRootBone(obj);
-        setActorBoneRange(slot, bone, getRootBone(obj), &offset);
+        if (!alt) {
+            setActorBoneRange(slot, getOffsetBone(obj, 0), getOffsetBone(obj, 4));
+        } else {
+            setActorBoneRange(slot, getOffsetBone(obj, 0), getOffsetBone(obj, 0));
+        }
     }
 }
 
@@ -5289,15 +5273,9 @@ void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
         s32 slot = cur->slot;
 
         if (mode == 0) {
-            Vec offset;
-            u16 bone = getAnimBone(cur, 4);
-
-            setActorBoneRange(slot, bone, getAnimBone(cur, 0), &offset);
+            setActorBoneRange(slot, getAnimBone(cur, 0), getAnimBone(cur, 4));
         } else {
-            Vec offset;
-            u16 bone = getAnimBone(cur, 0);
-
-            setActorBoneRange(slot, bone, getAnimBone(cur, 0), &offset);
+            setActorBoneRange(slot, getAnimBone(cur, 0), getAnimBone(cur, 0));
         }
     }
     cur = hugeAnimStruct.objects[index];
@@ -5394,15 +5372,9 @@ void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
         s32 slot = cur->slot;
 
         if (mode == 0) {
-            Vec offset;
-            u16 bone = getAnimBone(cur, 4);
-
-            setActorBoneRange(slot, bone, getAnimBone(cur, 0), &offset);
+            setActorBoneRange(slot, getAnimBone(cur, 0), getAnimBone(cur, 4));
         } else {
-            Vec offset;
-            u16 bone = getAnimBone(cur, 0);
-
-            setActorBoneRange(slot, bone, getAnimBone(cur, 0), &offset);
+            setActorBoneRange(slot, getAnimBone(cur, 0), getAnimBone(cur, 0));
         }
     }
     cur = hugeAnimStruct.objects[index];

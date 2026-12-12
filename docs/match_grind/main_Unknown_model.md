@@ -1,4 +1,4 @@
-# main/Unknown/model  (.text 95.82%, 72/108 functions matched)
+# main/Unknown/model  (.text 95.84%, 74/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
 functions are not recorded per function.
@@ -30,10 +30,8 @@ functions are not recorded per function.
 | fn_80019C00 | pending | 99.86 | maxListedFileSize scan: ids pointer and dead counter swap registers |
 | fn_8001A3FC | exhausted | 98.73 | same scan swap as fn_80019C00; `1` in r4 vs r5 |
 | fn_8001AB10 | pending | 94.64 | entry/camera register swap |
-| fn_8001B4D8 | pending | 99.42 | registers of the two bones and the entry offset |
-| fn_8001B5EC | pending | 98.80 | callee-saved numbering differs per branch |
-| fn_8001BA44 | pending | 94.71 | object pointer register count; attach tail could share fn_8001B308 now |
-| fn_8001BE50 | pending | 96.99 | same as fn_8001BA44 |
+| fn_8001BA44 | pending | 95.02 | object pointer register count; attach tail could share fn_8001B308 now |
+| fn_8001BE50 | pending | 97.31 | same as fn_8001BA44 |
 | loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
 | fn_8001D2D4 | pending | 98.29 | register numbering |
 | fn_8001DB74 | exhausted | 99.30 | mode*3 uses the loop condition's truncated copy of mode |
@@ -194,18 +192,6 @@ worked: fn_8001DEA4 call (codegen identical); HA(slot*MODEL_RECORD_SIZE): 94.64.
 
 2026-12-10: after the address-order reorder fn_8001DEA4 is defined after this function, so its body is now
 `static inline drawActorEntry()` called by both (otherwise 53.79).
-## fn_8001B4D8
-dead ends: 60 declaration orders: no gain.
-worked: getRootBone s32: 98.12.
-
-2026-12-10: setActorBoneRange takes a `Vec* offset` out parameter and is called as in fn_8001B5EC (98.12 -> 99.42).
-Both lookups passed straight in 98.26; bone2 local 99.20.
-## fn_8001B5EC
-dead ends: all 120 declaration orders: 98.59.
-worked: setActorBoneRange inline: 98.61.
-
-2026-12-10: the second getRootBone passed straight to setActorBoneRange in both branches (98.80). Only in the mode-0
-branch: 98.99, not kept (the branches have the same shape).
 ## fn_8001BA44
 dead ends: fn_8001B5EC or fn_8001B308 call in place of inline: 90.68 / 90.87.
 worked: bone and attach tails as inlines: 94.2.
@@ -213,12 +199,16 @@ next: object pointer in two registers.
 
 2026-12-10: bone-range tail calls setActorBoneRange as fn_8001B5EC does (94.59 -> 94.71). fn_8001B308 is now defined
 before this function, so the attach-tail lead can be tried.
+2026-12-11: Returning the offset vector from setActorBoneRange improves the register allocation. The animation setup still differs.
+
 ## fn_8001BE50
 dead ends: fn_8001B5EC call in place of inline: 92.80.
 worked: int anim parameter: 96.87.
 next: as fn_8001BA44.
 
 2026-12-10: as fn_8001BA44 (96.87 -> 96.99). A call to fn_8001B5EC 92.79.
+2026-12-11: Returning the offset vector from setActorBoneRange improves the register allocation. The animation setup still differs.
+
 ## loadAndAnimateCharacter
 dead ends: structured duplicated block: 88.88.
 worked: goto attach: 98.52.
