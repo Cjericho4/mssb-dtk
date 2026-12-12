@@ -2272,11 +2272,10 @@ int runnerAI_ballThrownDecision(int runnerIdx) {
     int throwFrames;
     int thrownTo;
     u8 direction;
-    int cutoffFrames;
     int threshold;
 
     if (g_Ball.throwTimeEstimatesCompleteInd == FALSE) {
-        return -2;
+        return RUNNER_DIRECTION_REQUEST_NONE;
     }
     nextBase = runner->nextBase;
     currBase = runner->currentBase;
@@ -2289,17 +2288,17 @@ int runnerAI_ballThrownDecision(int runnerIdx) {
     direction = runner->runningDirectionCode;
     if (direction == RUNNER_MOVEMENT_FORWARDS && runner->percentTowardsNextBase > 0.8f) {
         runner->baseRunningTowards = nextBase;
-        return -2;
+        return RUNNER_DIRECTION_REQUEST_NONE;
     }
     if (direction == RUNNER_MOVEMENT_BACKWARDS && runner->percentTowardsNextBase < 0.2f && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_OF_MID) {
         runner->baseRunningTowards = currBase;
-        return -2;
+        return RUNNER_DIRECTION_REQUEST_NONE;
     }
     thrownTo = g_FieldingLogic.locationThrownTo;
     if (runner->baseStandingOn == thrownTo) {
         return -(thrownTo == currBase);
     }
-    if (direction == RUNNER_MOVEMENT_FORWARDS && thrownTo == nextBase) {
+    if (direction == RUNNER_MOVEMENT_FORWARDS && thrownTo == runner->nextBase) {
         if (runner->percentTowardsNextBase >= 0.4f) {
             throwFrames += 30;
             if (runner->currentBase == 3) {
@@ -2307,35 +2306,34 @@ int runnerAI_ballThrownDecision(int runnerIdx) {
             }
         }
         if (runner->framesToNextBase < throwFrames) {
-            return 1;
+            return RUNNER_DIRECTION_REQUEST_ADVANCE;
         }
         if (g_FieldingLogic.setThrowSpeedTypeTo9Ind != FALSE) {
             if (g_Ball.StaticRandomInt1 % ((int)g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.teamBatting] + 5) != 0) {
-                return 1;
+                return RUNNER_DIRECTION_REQUEST_ADVANCE;
             }
         }
-        return -1;
+        return RUNNER_DIRECTION_REQUEST_BACK;
     }
     if (direction == RUNNER_MOVEMENT_BACKWARDS && thrownTo == currBase) {
         if (runner->percentTowardsNextBase <= 0.4f) {
             throwFrames += 15;
         }
         if (runner->framesToPreviousBase < throwFrames) {
-            return -1;
+            return RUNNER_DIRECTION_REQUEST_BACK;
         }
         if (g_FieldingLogic.setThrowSpeedTypeTo9Ind != FALSE) {
             if (g_Ball.StaticRandomInt1 % ((int)g_GameLogic.AIDifficulty0Special3Weak[g_GameLogic.teamBatting] + 5) != 0) {
-                return -1;
+                return RUNNER_DIRECTION_REQUEST_BACK;
             }
         }
-        return 1;
+        return RUNNER_DIRECTION_REQUEST_ADVANCE;
     }
-    if (thrownTo == 6) {
-        cutoffFrames = estimatedThrowFramesBetweenTwoPoints(
+    if (thrownTo == COVER_LOCATION_CUTOFF) {
+        threshold = throwFrames + estimatedThrowFramesBetweenTwoPoints(
             g_Fielders[g_FieldingLogic.cutoffFielderIndex].IntendedLocation.x,
             g_Fielders[g_FieldingLogic.cutoffFielderIndex].IntendedLocation.z, base_MoundCoordinates[nextBase].x,
             base_MoundCoordinates[nextBase].z);
-        threshold = throwFrames + cutoffFrames;
         threshold += 30;
         if (nextBase == 0) {
             threshold += 15;
@@ -2352,18 +2350,18 @@ int runnerAI_ballThrownDecision(int runnerIdx) {
             if (runner->fractionalBasesRan >= 3.15f && g_Ball.ballZoneAwayFromHome >= BALL_ZONE_OF_MID) {
                 runner->aiCommittedBase = 0;
             }
-            return 1;
+            return RUNNER_DIRECTION_REQUEST_ADVANCE;
         }
         if (runner->baseRoundingState == 2 && runner->overrunBaseStage == OVERRUN_STAGE_SLOWDOWN) {
-            cutoffFrames = estimatedThrowFramesBetweenTwoPoints(
+            threshold = 20 + throwFrames + estimatedThrowFramesBetweenTwoPoints(
                 g_Fielders[g_FieldingLogic.cutoffFielderIndex].IntendedLocation.x,
                 g_Fielders[g_FieldingLogic.cutoffFielderIndex].IntendedLocation.z, base_MoundCoordinates[currBase].x,
                 base_MoundCoordinates[currBase].z);
-            return -2 + (runner->framesToPreviousBase < throwFrames + 20 + cutoffFrames);
+            return RUNNER_DIRECTION_REQUEST_NONE + (runner->framesToPreviousBase > threshold);
         }
-        return -1;
+        return RUNNER_DIRECTION_REQUEST_BACK;
     }
-    return -2;
+    return RUNNER_DIRECTION_REQUEST_NONE;
 }
 
 // .text:0x000841C0 size:0x124 mapped:0x806C3254
@@ -3847,15 +3845,12 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
               g_Ball.timeSinceBallPickedUp <= 9) ||
              (g_FieldingLogic.locationThrownTo == runner->baseRunningTowards &&
               g_Ball.framesUntilThrowReachesDest < 15))) {
+            int fielderIdx = g_FieldingLogic.fielderAssignedLocationIndex[runner->baseRunningTowards];
             u8 weight = runner->weight;
-            s16 fielderIdx = g_FieldingLogic.fielderAssignedLocationIndex[runner->baseRunningTowards];
-            u8 baseGoingTo = runner->baseRunningTowards;
-            u8 fielderWeight = g_Fielders[fielderIdx].Weight;
-            u8 probability;
+            u8 probability = bodyCheckProbabiliities[weight][g_Fielders[fielderIdx].Weight];
 
             g_Fielders[fielderIdx].bodyCheckResult = 1;
-            g_Fielders[fielderIdx].bodyCheckBase = baseGoingTo;
-            probability = bodyCheckProbabiliities[weight][fielderWeight];
+            g_Fielders[fielderIdx].bodyCheckBase = runner->baseRunningTowards;
             if (RandomInt_Game(100) < probability) {
                 runner->actionCode = RUNNER_ACTION_BODY_CHECK_WON;
                 if (!g_d_GameSettings.exhibitionMatchInd && scoutState.humanTeam == g_GameLogic.teamBatting) {
