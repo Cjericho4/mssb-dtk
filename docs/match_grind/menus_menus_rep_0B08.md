@@ -6,4 +6,4 @@ Status: complete
 - unkC6 and unkCF are s8 sentinels (-1). No named constant yet.
 - rep0B08TransitionSlot is the same function as fn_2_72054 in text_71EC4. It is kept as a static helper here, in another unit.
 - rep0B08NearestSlotZeroPoint may be fn_2_689CC inlined.
-- fn_2_4A1E8 takes two floats (rep_08E8.c). This file corrects its local extern, because include/menus/rep_08E8.h cannot be included here: its `fn_2_46C88(void *self)` conflicts with this file's `fn_2_46C88(s32, s32)`. One-argument declarations remain in rep_0F60.c and rep_1028.c.
+- fn_2_4A1E8 takes two floats (rep_08E8.c). This file corrects its local extern, because include/menus/rep_08E8.h cannot be included here: its `fn_2_46C88(void *self)` conflicts with this file's `fn_2_46C88(s32, s32)`. The one-argument declaration remains in rep_0F60.c.
