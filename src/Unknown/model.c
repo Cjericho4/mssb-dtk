@@ -1403,18 +1403,18 @@ static inline void clearBankFlags(void) {
 /* Largest (low 28 bits of the +4 word) of the file entries named by
  * lbl_800EEB18; negative ids are unused. */
 static inline u32 maxListedFileSize(void) {
-    u8* files = lbl_803CB794;
     s32 i;
-    u32 v;
-    u32 maxSize = 0;
+    MatchFileDescriptor* files = lbl_803CB794;
     s16* ids = lbl_800EEB18;
+    u32 fileSize;
+    u32 maxSize = 0;
 
-    for (i = 0; i < 54; i++) {
-        s32 id = ids[i];
+    for (i = 0; i < CHAR_RECORD_COUNT; ids++, i++) {
+        s32 id = *ids;
         if (id >= 0) {
-            v = *(u32*)(files + id * 16 + 4) & 0x0FFFFFFF;
-            if (maxSize < v) {
-                maxSize = v;
+            fileSize = files[id]._4 & 0x0FFFFFFF;
+            if (maxSize < fileSize) {
+                maxSize = fileSize;
             }
         }
     }
@@ -4540,7 +4540,7 @@ void fn_80019C00(void) {
     case 0:
         setupAnimationModelMemory();
         initActorArray(((g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) + 1) * 4);
-        for (effect = 4; effect < 13; effect++) {
+        for (effect = 4; effect < STADIUM_POOL_COUNT; effect++) {
             ((s8*)lbl_80118220)[effect * 0x64 + 0x61] = -1;
         }
         maxSize = maxListedFileSize();
@@ -4595,7 +4595,7 @@ void fn_80019C00(void) {
         (*itemState)++;
         break;
     case 4:
-        if ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+        if ((s8)lbl_803C6CF8.cancel.bytes[1] == 1) {
             *itemState = *itemState + 1;
         }
         break;

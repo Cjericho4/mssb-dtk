@@ -1,4 +1,4 @@
-# main/Unknown/model  (.text 96.17%, 85/108 functions matched)
+# main/Unknown/model  (.text 96.17%, 86/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
 functions are not recorded per function.
@@ -18,12 +18,11 @@ functions are not recorded per function.
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
 | fn_80018B74 | exhausted | 97.50 | scan registers |
 | fn_80018DEC | exhausted | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
-| fn_80019C00 | pending | 99.86 | maxListedFileSize scan: ids pointer and dead counter swap registers |
-| fn_8001A3FC | exhausted | 98.73 | same scan swap as fn_80019C00; `1` in r4 vs r5 |
+| fn_8001A3FC | exhausted | 98.99 | Count in r4 vs r5, then pool reset registers |
 | fn_8001BA44 | pending | 95.02 | object pointer register count; attach tail could share fn_8001B308 now |
 | fn_8001BE50 | pending | 97.31 | same as fn_8001BA44 |
 | loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
-| fn_8001D2D4 | pending | 98.29 | register numbering |
+| fn_8001D2D4 | pending | 98.64 | register numbering |
 | setupStadiumLights | exhausted | 97.94 | 4 bytes over: light pointer copied through r3 |
 | resetGameStadiumStateOnExit | pending | 94.14 | 28 bytes short; array clear |
 | somethingFileHandlingLoadingRelated | exhausted | 95.51 | archive pointer reloads |
@@ -108,12 +107,6 @@ next: first one-pass carve loop shape.
 
 2026-12-10: the one-pass loop as while / for / do-while, `n = 15` moved: the compiler folds every plain form
 (87.11); do-while 89.99. Exhausted.
-## fn_80019C00
-worked: 80-word relocation loop: 99.31; enableStadiumShadows: 99.55.
-next: record-init constants (li 1/2/3, shared zero).
-
-2026-12-10: flag clear and -1 markers as `static inline clearBankFlags()` (also used by fn_8001A3FC); exact size,
-99.86. The scan swap in maxListedFileSize is shared with fn_8001A3FC.
 ## fn_8001A3FC
 dead ends: HA_SLOTS.flags as s8: 98.61 to 95.07; i = 1 hoisted: 98.06.
 worked: separate counter k with slot as induction variable: 94.86; maxListedFileSize inline: 98.49; (s8*) markers: 98.62.
@@ -122,6 +115,8 @@ next: record-reset loop under an s8 view, then flags type (Open questions).
 2026-12-10: HA_SLOTS.flags is now s8 (see Open questions); `flags[slot] = -1; ((s8*)pool[slot])[0x257] = -1;`
 (98.73). Scan forms: ids/files from the global, `v > maxSize`, block-scope v, ternary max, while, s16 id: no gain.
 Exhausted.
+The shared size scan now advances the descriptor ID pointer before the counter. Check the first count assignment and the two pool reset loops. The scan itself matches.
+
 ## fn_8001BA44
 dead ends: fn_8001B5EC or fn_8001B308 call in place of inline: 90.68 / 90.87.
 worked: bone and attach tails as inlines: 94.2.
