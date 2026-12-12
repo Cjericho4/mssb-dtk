@@ -35,6 +35,7 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Extra `mr` copies an inline helper's pointer result into the caller's variable → assign NULL to the parameter in the null branch
 - Inlined helper re-reads fields its caller already loaded → drop const from the pointer parameter
 - Recursive function inlined into itself one level fewer than the target → walk the parameter, not a copy
+- Saved value and the address it is stored back to swap r30/r31 → move the block into a static inline taking the struct pointer
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
 A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk. Under `-inline auto` the limit is a size count taken before optimisation, so a few nodes decide it. In File_0x800dfdd4 the Huffman decode stayed a bl once it ended `value = tree->left[node]; return value;` (no code change), and two accumulate helpers stayed a bl once their 16-step multiply-add loop was written out as 16 statements; a 16-step sum loop did the same but changed the helper's code. A one-line wrapper around a `static inline` body is also kept out of line, but its registers can differ.
@@ -168,3 +169,7 @@ seen: main/C3/actor/act
 ### Inlined helper re-reads fields its caller already loaded → drop const from the pointer parameter
 With `const SYNTH_VOICE*` the inlined helper reloaded `svoice->id` and `svoice->prio` right after the caller had read them. A plain pointer let MWCC reuse the registers (voiceSetPriority, 97.72 to 100, three instructions shorter). The `inline` keyword made no difference.
 seen: main/Musyx/synthvoice
+
+### Saved value and the address it is stored back to swap r30/r31 → move the block into a static inline taking the struct pointer
+The target reads `arr[idx]`, works on it across calls and stores it back through `addi r30, r30, off; stb r31, 0(r30)`. With the block written in the function, member-array indexing gave the addi but put the address in r31 and the value in r30 (99.53), and a row pointer local gave the right registers but no addi (99.61). No type, declaration order or scope moved it. The same member-array code in `static inline void f(controllerInputStruct *in, u8 idx)`, called with `&inputs`, matched. Passing the button mask by value instead scored 96.29, so test the pointer parameter too. Byte-view indexing (`((u8 *)&global)[off + idx]`) in the helper stays at 96.09; index a real array member.
+seen: main/Unknown/File_0x80049220
