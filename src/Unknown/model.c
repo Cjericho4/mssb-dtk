@@ -113,6 +113,31 @@ u8 lbl_803CBBF8;
 void (*lbl_803CBBF4)(void);
 s32 lbl_803CBBF0;
 
+typedef struct ModelSlotBlock {
+    /* 0x00 */ void** loaded; // relocated part table: four offsets at [0..3]
+    /* 0x04 */ void* _04;
+    /* 0x08 */ u8 _08[0x30 - 0x08];
+    /* 0x30 */ void* file;
+    /* 0x34 */ u8 _34[0x5C - 0x34];
+    /* 0x5C */ s8 _5C;
+    /* 0x5D */ u8 _5D[3];
+    /* 0x60 */ u8 slot;
+    /* 0x61 */ s8 objIndex;
+    /* 0x62 */ u8 _62[2];
+} ModelSlotBlock;
+
+typedef struct ModelOwner {
+    /* 0x00 */ ModelSlotBlock blocks[2];
+    /* 0xC8 */ void* texPalette;
+    /* 0xCC */ u8 _CC;
+    /* 0xCD */ u8 flag;
+    /* 0xCE */ u8 _CE;
+    /* 0xCF */ E(s8, CHAR_ID) charId;
+    /* 0xD0 */ s8 _D0;
+    /* 0xD1 */ s8 _D1;
+    /* 0xD2 */ u8 _D2[2];
+} ModelOwner;
+
 typedef struct ModelLoadTask {
     /* 0x00 */ u8 _00[0x14];
     /* 0x14 */ u8 state;
@@ -133,8 +158,8 @@ typedef struct ModelLoadObject {
     /* 0x00C */ u8 _00C[0x14 - 0xC];
     /* 0x014 */ ANIMBank* runnerBank;
     /* 0x018 */ u8 _018[0x2C - 0x18];
-    /* 0x02C */ struct ModelSlotBlock* effect;
-    /* 0x030 */ struct ModelOwner* owner;
+    /* 0x02C */ ModelSlotBlock* effect;
+    /* 0x030 */ ModelOwner* owner;
     /* 0x034 */ u8 _034[0x62 - 0x34];
     /* 0x062 */ s16 animId;
     /* 0x064 */ s16 nextAnimId;
@@ -177,9 +202,11 @@ typedef struct ModelLoadObject {
     /* 0x279 */ u8 _279[0x27C - 0x279];
 } ModelLoadObject;
 
+#define HUGE_ANIM_RECORD_T ModelOwner
 #define HUGE_ANIM_OBJECT_T ModelLoadObject
 #include "HugeAnimStruct.h"
 #undef HUGE_ANIM_OBJECT_T
+#undef HUGE_ANIM_RECORD_T
 
 extern StadiumLightParams inputParams[14];
 extern StadiumLightInput lbl_80367318[4];
@@ -293,31 +320,6 @@ u8 lbl_803CB7C4[4] = { 0, 1, 2, 3 };
 
 #define MODEL_ENTRY_SIZE 0x90
 #define NO_BONE          0xFFFF
-
-typedef struct ModelSlotBlock {
-    /* 0x00 */ void** loaded; // relocated part table: four offsets at [0..3]
-    /* 0x04 */ void* _04;
-    /* 0x08 */ u8 _08[0x30 - 0x08];
-    /* 0x30 */ void* file;
-    /* 0x34 */ u8 _34[0x5C - 0x34];
-    /* 0x5C */ s8 _5C;
-    /* 0x5D */ u8 _5D[3];
-    /* 0x60 */ u8 slot;
-    /* 0x61 */ s8 objIndex;
-    /* 0x62 */ u8 _62[2];
-} ModelSlotBlock;
-
-typedef struct ModelOwner {
-    /* 0x00 */ ModelSlotBlock blocks[2];
-    /* 0xC8 */ void* texPalette;
-    /* 0xCC */ u8 _CC[0xCD - 0xCC];
-    /* 0xCD */ u8 flag;
-    /* 0xCE */ u8 _CE[0xCF - 0xCE];
-    /* 0xCF */ E(s8, CHAR_ID) charId;
-    /* 0xD0 */ s8 _D0;
-    /* 0xD1 */ s8 _D1;
-    /* 0xD2 */ u8 _D2[2];
-} ModelOwner;
 
 typedef struct ModelLinkNode {
     /* 0x00 */ u8 _00[0x14];
@@ -530,6 +532,7 @@ static inline void linkHandItemNode(ModelObject* cur, u8 flag) {
 #define HUGE_U8(off) (*(u8 *)(hugeAnimStruct + (off)))
 #define CHAR_RECORD_U32(id, off) (*(u32 *)((u8 *)lbl_803CB790 + (id) * 0x130 + (off)))
 #define CHAR_RECORD_COUNT 54
+#define HAND_FILES_PER_CHARACTER 6
 #define CHARACTER_FILE_COUNT 19
 #define FIRST_RUNNER_SLOT 9
 #define TOY_FIELD_PLAYER_COUNT 4
@@ -1401,7 +1404,7 @@ extern void fn_8003A4C8(void);
 extern void fn_800177B4(void);
 extern void* lbl_803CB794;
 extern void* lbl_803CBC30;
-extern void fn_800145F8(int mode);
+extern void fn_800145F8(BOOL allCharacters);
 extern void* fn_80023AA4(void);
 extern void fn_80018DEC(int mode);
 static inline void clearBankFlags(void) {
@@ -1494,7 +1497,7 @@ typedef struct FileTableEntry {
 static inline u32 maxFileSizeOfSix(u32 maxSize, s32 idx) {
     s32 k;
 
-    for (k = 0; k < 6; k++) {
+    for (k = 0; k < HAND_FILES_PER_CHARACTER; k++) {
         u32 v = ((FileTableEntry*)lbl_803CB7A8)[idx + k].size & 0x0FFFFFFF;
         if (maxSize < v) {
             maxSize = v;
@@ -1568,18 +1571,6 @@ static inline s32 getAnimBone(ModelAnimObject* obj, int which) {
     return 0xFFFF;
 }
 BOOL fn_80011CA8(void* objPtr, s32 kind, s32 seq);
-/* Signed variant of maxFileSizeOfSix. */
-static inline s32 maxFileSizeOfSixS32(s32 maxSize, int idx) {
-    s32 k;
-
-    for (k = 0; k < 6; k++) {
-        s32 v = ((FileTableEntry*)lbl_803CB7A8)[idx + k].size & 0x0FFFFFFF;
-        if (maxSize < v) {
-            maxSize = v;
-        }
-    }
-    return maxSize;
-}
 /* The slot's buffer for one animation file: five words per model slot from hugeAnimStruct+0x2CEC. */
 extern BOOL fn_80012B90(void* record);
 extern u8 lbl_803CBBF9;
@@ -1766,7 +1757,7 @@ BOOL LoadModel(void* objPtr);
 BOOL fn_80012B90(void* objPtr);
 BOOL animateModelArmsGlovesBats(void* actorPtr);
 void fn_80014204(s32 count);
-void fn_800145F8(int mode);
+void fn_800145F8(BOOL allCharacters);
 void fn_80014990(int index, void* file, void* data);
 int fn_80014A18(int team);
 BOOL loadSomethingFromDiskAtBeginningOfAB1(int index);
@@ -2475,7 +2466,7 @@ BOOL fn_80012B90(void* objPtr) {
         }
         ((u8*)owner)[0xCD] = obj[0x25A];
         ((u8*)owner)[0xCE] = obj[0x25B];
-        owner->_CC[0] = 1;
+        owner->_CC = 1;
         groupIndex = lbl_803CBC04 / 3 + slot * 3;
         lbl_803CBC04 = lbl_803CBC04 + 1;
         owner->blocks[0].slot = groupIndex * 2;
@@ -2743,85 +2734,84 @@ BOOL animateModelArmsGlovesBats(void* actorPtr) {
 #undef hugeAnimStruct
 
 void fn_80014204(s32 count) {
-    s32 size;
-    u8* pool;
-    s32 total;
-    s32 i;
-    s32 fileBase = 0;
     s32 maxSize = 0;
+    s32 size;
+    s32 i;
+    s32 group;
+    s32 k;
 
-    for (i = 0; i < 54; i++) {
+    /* This path packs six files per enabled character in table order. */
+    for (i = 0, group = 0; i < CHAR_RECORD_COUNT; i++) {
         if (lbl_800EEAAC[i] >= 0) {
-            maxSize = maxFileSizeOfSixS32(maxSize, fileBase);
-            fileBase += 6;
+            for (k = 0; k < HAND_FILES_PER_CHARACTER; k++) {
+                size = ((FileTableEntry*)lbl_803CB7A8)[group * HAND_FILES_PER_CHARACTER + k].size & 0x0FFFFFFF;
+                if (maxSize < size) {
+                    maxSize = size;
+                }
+            }
+            group++;
         }
     }
-
-    size = (maxSize + 0x1F) & ~0x1F;
-    pool = _OSAllocFromHeap(0x20, count * (size * 6));
-    lbl_803CBC24 = pool;
-    total = count * 3;
-    for (i = 0; i < total; i++) {
-        *(u32*)(HA(i * 0xD4) + 0x140) = (u32)lbl_803CBC24 + size * (i * 2);
-        *(u32*)(HA(i * 0xD4) + 0x1A4) = (u32)lbl_803CBC24 + size * (i * 2 + 1);
+    maxSize = (maxSize + 31) & ~31;
+    lbl_803CBC24 = _OSAllocFromHeap(32, count * (maxSize * 6));
+    for (i = 0; i < count * 3; i++) {
+        hugeAnimStruct.recordObjects[i].blocks[0].loaded = (void**)((u8*)lbl_803CBC24 + maxSize * (i * 2));
+        hugeAnimStruct.recordObjects[i].blocks[1].loaded = (void**)((u8*)lbl_803CBC24 + maxSize * (i * 2 + 1));
     }
-    for (i = 0; i < total; i++) {
-        *(s8*)(HA(i * 0xD4) + 0x210) = -1;
-        *(s8*)(HA(i * 0xD4) + 0x211) = -1;
-        *(s8*)(HA(i * 0xD4) + 0x20F) = -1;
-        *(HA(i * 0xD4) + 0x20E) = 0xFF;
-        *(HA(i * 0xD4) + 0x20D) = 0xFF;
-        *(u32*)(HA(i * 0xD4) + 0x208) = 0;
-        *(HA(i * 0xD4) + 0x20C) = 0;
-        *(HA(i * 0xD4) + 0x1A0) = i * 2;
-        *(HA(i * 0xD4) + 0x204) = i * 2 + 1;
+    for (i = 0; i < count * 3; i++) {
+        hugeAnimStruct.recordObjects[i]._D0 = -1;
+        hugeAnimStruct.recordObjects[i]._D1 = -1;
+        hugeAnimStruct.recordObjects[i].charId = CHAR_ID_NONE;
+        hugeAnimStruct.recordObjects[i]._CE = 0xFF;
+        hugeAnimStruct.recordObjects[i].flag = 0xFF;
+        hugeAnimStruct.recordObjects[i].texPalette = NULL;
+        hugeAnimStruct.recordObjects[i]._CC = 0;
+        hugeAnimStruct.recordObjects[i].blocks[0].slot = i * 2;
+        hugeAnimStruct.recordObjects[i].blocks[1].slot = i * 2 + 1;
     }
 }
 
-void fn_800145F8(int mode) {
+void fn_800145F8(BOOL allCharacters) {
     u32 size;
-    u8* pool;
-    u32 i;
-    s32 j;
-    u32 t;
     s16 idx;
+    u32 t;
     u32 maxSize = 0;
+    s32 p;
+    u32 i;
 
-    if (mode == 0) {
-        for (t = 0; t < 2; t++) {
-            for (j = 0; j < 9; j++) {
-                idx = lbl_800EEAAC[*(s16*)((u8*)&inMemRoster[t][j] + 0x24)];
+    if (!allCharacters) {
+        for (t = 0; t < TEAMS_PER_GAME; t++) {
+            for (p = 0; p < PLAYERS_PER_TEAM; p++) {
+                idx = lbl_800EEAAC[inMemRoster[t][p].stats.CharID];
                 if (idx >= 0) {
                     maxSize = maxFileSizeOfSix(maxSize, idx);
                 }
             }
         }
     } else {
-        for (i = 0; i < 54; i++) {
+        for (i = 0; i < CHAR_RECORD_COUNT; i++) {
             idx = lbl_800EEAAC[i];
             if (idx >= 0) {
                 maxSize = maxFileSizeOfSix(maxSize, idx);
             }
         }
     }
-
-    size = (maxSize + 0x1F) & ~0x1F;
-    pool = _OSAllocFromHeap(0x20, size * 0x1A);
-    lbl_803CBC24 = pool;
-    for (i = 0; i < 13; i++) {
-        *(u32*)(HA(i * 0xD4) + 0x140) = (u32)lbl_803CBC24 + size * (i * 2);
-        *(u32*)(HA(i * 0xD4) + 0x1A4) = (u32)lbl_803CBC24 + size * (i * 2 + 1);
+    size = (maxSize + 31) & ~31;
+    lbl_803CBC24 = _OSAllocFromHeap(32, size * (HUGE_ANIM_OBJECT_COUNT * 2));
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
+        hugeAnimStruct.recordObjects[i].blocks[0].loaded = (void**)((u8*)lbl_803CBC24 + size * (i * 2));
+        hugeAnimStruct.recordObjects[i].blocks[1].loaded = (void**)((u8*)lbl_803CBC24 + size * (i * 2 + 1));
     }
-    for (i = 0; i < 13; i++) {
-        *(s8*)(HA(i * 0xD4) + 0x20F) = -1;
-        *(s8*)(HA(i * 0xD4) + 0x211) = -1;
-        *(s8*)(HA(i * 0xD4) + 0x210) = -1;
-        *(HA(i * 0xD4) + 0x20D) = 0xFF;
-        *(HA(i * 0xD4) + 0x20E) = 0xFF;
-        *(u32*)(HA(i * 0xD4) + 0x208) = 0;
-        *(HA(i * 0xD4) + 0x20C) = 0;
-        *(HA(i * 0xD4) + 0x1A0) = i * 2;
-        *(HA(i * 0xD4) + 0x204) = i * 2 + 1;
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
+        hugeAnimStruct.recordObjects[i].charId = CHAR_ID_NONE;
+        hugeAnimStruct.recordObjects[i]._D1 = -1;
+        hugeAnimStruct.recordObjects[i]._D0 = -1;
+        hugeAnimStruct.recordObjects[i].flag = 0xFF;
+        hugeAnimStruct.recordObjects[i]._CE = 0xFF;
+        hugeAnimStruct.recordObjects[i].texPalette = NULL;
+        hugeAnimStruct.recordObjects[i]._CC = 0;
+        hugeAnimStruct.recordObjects[i].blocks[0].slot = i * 2;
+        hugeAnimStruct.recordObjects[i].blocks[1].slot = i * 2 + 1;
     }
 }
 

@@ -1,4 +1,4 @@
-# main/Unknown/model  (.text 95.98%, 81/108 functions matched)
+# main/Unknown/model  (.text 96.05%, 83/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
 functions are not recorded per function.
@@ -9,8 +9,6 @@ functions are not recorded per function.
 | LoadModel | pending | 98.57 | obj/texPalette swap; layout/geo setup could be shared with attachHandModel |
 | fn_80012B90 | pending | 93.39 | register and store order |
 | animateModelArmsGlovesBats | pending | 92.08 | parts lookup; record recompute |
-| fn_80014204 | exhausted | 95.99 | buffer-loop registers |
-| fn_800145F8 | pending | 99.70 | buffer-loop remainder registers |
 | fn_8001500C | exhausted | 96.83 | r30/r31 registers |
 | practice_loadAllGraphics | exhausted | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
 | fn_80016344 | exhausted | 97.49 | register numbering only |
@@ -55,16 +53,6 @@ next: share finishHandItemLoad with attachHandModel once hugeAnimStruct views ma
 dead ends: RECORD(i) everywhere: 89.7; u8 match and selSet: 91.4.
 worked: target shape with for(;;) phases: 78.8; do/while actor loop: 86.3; parts walk *--p: 88.6; single-exit attachHandModel: 90.8; sel as s32: 91.96.
 next: parts lookup as add then lwz 0x34; free-slot stores recompute base.
-
-## fn_80014204
-worked: per-slot HA(i*0xD4) + offset buffer form (from fn_800145F8): 95.99.
-next: register set of the 8x buffer loop.
-
-2026-12-10: initialiser orders, chained initialiser (93.60), the unsigned max helper (88.22), s8 -1 markers (94.29). Exhausted.
-## fn_800145F8
-dead ends: running cursor: 46.97; per-iteration rec = HA(i*0xD4): 52.29.
-worked: per-slot pointers and final loop as HA(i*0xD4) + offset: 99.70.
-next: buffer-loop remainder registers.
 
 ## fn_8001500C
 dead ends: (u32) compare: 96.31.
