@@ -1,4 +1,4 @@
-# main/Unknown/model  (.text 96.05%, 84/108 functions matched)
+# main/Unknown/model  (.text 96.17%, 85/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
 functions are not recorded per function.
@@ -20,7 +20,6 @@ functions are not recorded per function.
 | fn_80018DEC | exhausted | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
 | fn_80019C00 | pending | 99.86 | maxListedFileSize scan: ids pointer and dead counter swap registers |
 | fn_8001A3FC | exhausted | 98.73 | same scan swap as fn_80019C00; `1` in r4 vs r5 |
-| fn_8001AB10 | pending | 94.64 | entry/camera register swap |
 | fn_8001BA44 | pending | 95.02 | object pointer register count; attach tail could share fn_8001B308 now |
 | fn_8001BE50 | pending | 97.31 | same as fn_8001BA44 |
 | loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
@@ -123,11 +122,6 @@ next: record-reset loop under an s8 view, then flags type (Open questions).
 2026-12-10: HA_SLOTS.flags is now s8 (see Open questions); `flags[slot] = -1; ((s8*)pool[slot])[0x257] = -1;`
 (98.73). Scan forms: ids/files from the global, `v > maxSize`, block-scope v, ternary max, while, s16 id: no gain.
 Exhausted.
-## fn_8001AB10
-worked: fn_8001DEA4 call (codegen identical); HA(slot*MODEL_RECORD_SIZE): 94.64.
-
-2026-12-10: after the address-order reorder fn_8001DEA4 is defined after this function, so its body is now
-`static inline drawActorEntry()` called by both (otherwise 53.79).
 ## fn_8001BA44
 dead ends: fn_8001B5EC or fn_8001B308 call in place of inline: 90.68 / 90.87.
 worked: bone and attach tails as inlines: 94.2.
@@ -200,7 +194,7 @@ unchanged. The pre-reorder source is in build/.match_grind/model.c.prereorder (l
   (hand 0-3, 4 = clear): the 21 is enum-shaped, no enum exists.
 - screenTextArray+0x780..0x797 is now unk780 (file of four offsets), unk784[4], unk794; TextBank+0 is `u16 count`.
 - HA_SLOTS.flags is s8 now (every read was already cast to s8; stores write -1). fn_8001196C and fn_80011BE4 matched.
-- .data 45.09% was not moved by the reorder, so the jump tables are not only an ordering problem. .sdata2 73.08%.
+- .data 45.09% was not moved by the reorder, so the jump tables are not only an ordering problem. .sdata2 is now 88.89%. The retail shadow callback has two translation calls, one per mode.
 - The byte at `*HA(0x307A)` is compared with 0, 3 and 5 (a mode value); no enum exists.
 - lbl_800EEA58: symbols.txt size 0x54, but fn_8001F8A4 reads 25 entries. One table or two is not provable.
 - Literals left: 13 object slots, 54 characters, 19 files per character, lbl_80118220 sentinels.
