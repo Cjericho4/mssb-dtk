@@ -1,4 +1,4 @@
-# main/Unknown/model  (.text 96.18%, 87/108 functions matched)
+# main/Unknown/model  (.text 96.19%, 88/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
 functions are not recorded per function.
@@ -17,7 +17,6 @@ functions are not recorded per function.
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
 | fn_80018B74 | exhausted | 97.50 | scan registers |
 | fn_80018DEC | exhausted | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
-| fn_8001A3FC | exhausted | 98.99 | Count in r4 vs r5, then pool reset registers |
 | fn_8001BA44 | pending | 95.02 | object pointer register count; attach tail could share fn_8001B308 now |
 | fn_8001BE50 | pending | 97.31 | same as fn_8001BA44 |
 | loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
@@ -99,16 +98,6 @@ next: first one-pass carve loop shape.
 
 2026-12-10: the one-pass loop as while / for / do-while, `n = 15` moved: the compiler folds every plain form
 (87.11); do-while 89.99. Exhausted.
-## fn_8001A3FC
-dead ends: HA_SLOTS.flags as s8: 98.61 to 95.07; i = 1 hoisted: 98.06.
-worked: separate counter k with slot as induction variable: 94.86; maxListedFileSize inline: 98.49; (s8*) markers: 98.62.
-next: record-reset loop under an s8 view, then flags type (Open questions).
-
-2026-12-10: HA_SLOTS.flags is now s8 (see Open questions); `flags[slot] = -1; ((s8*)pool[slot])[0x257] = -1;`
-(98.73). Scan forms: ids/files from the global, `v > maxSize`, block-scope v, ternary max, while, s16 id: no gain.
-Exhausted.
-The shared size scan now advances the descriptor ID pointer before the counter. Check the first count assignment and the two pool reset loops. The scan itself matches.
-
 ## fn_8001BA44
 dead ends: fn_8001B5EC or fn_8001B308 call in place of inline: 90.68 / 90.87.
 worked: bone and attach tails as inlines: 94.2.

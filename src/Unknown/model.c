@@ -1367,7 +1367,10 @@ extern BOOL fn_80016B60(void* record);
  * pointer to each, and the byte flags from +0x2D6A. */
 typedef struct hugeAnimStruct_view_8001a3fc {
     /* 0x0000 */ u8 _0000[0xC04];
-    /* 0x0C04 */ u8 pool[13][MODEL_RECORD_SIZE];
+    /* 0x0C04 */ union {
+        u8 pool[STADIUM_POOL_COUNT][MODEL_RECORD_SIZE];
+        ModelLoadObject actors[STADIUM_POOL_COUNT];
+    };
     /* 0x2C50 */ void* objects[13];
     /* 0x2C84 */ u8 _2C84[0x2D6A - 0x2C84];
     /* 0x2D6A */ s8 flags[0x2D90 - 0x2D6A];
@@ -4529,6 +4532,13 @@ void fn_80019A60(void) {
 
 #undef hugeAnimStruct
 
+static inline void resetActorSlot(s32 slot) {
+    HA_SLOTS.actors[slot].actorSlot = slot;
+    HA_SLOTS.objects[slot] = NULL;
+    HA_SLOTS.flags[slot] = -1;
+    HA_SLOTS.actors[slot].player = -1;
+}
+
 void fn_80019C00(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* itemState = (u8*)item + 0x14;
@@ -4565,10 +4575,7 @@ void fn_80019C00(void) {
         fn_80014204(4);
         HA_U32(0x13C) = (u32)fn_80023AA4();
         for (k = 0; k < 4; k++) {
-            HA_SLOTS.pool[k][0x255] = k;
-            HA_SLOTS.objects[k] = NULL;
-            HA_SLOTS.flags[k] = -1;
-            ((s8*)HA_SLOTS.pool[k])[0x257] = -1;
+            resetActorSlot(k);
         }
         clearBankFlags();
         *HA(0x2D77) = 0;
@@ -4658,21 +4665,19 @@ void fn_8001A25C(void) {
 
 #undef hugeAnimStruct
 
-void fn_8001A3FC(int mode) {
+static inline void initHandPool(void) {
     s32 i;
     u32 maxSize;
     u8* pool;
     s32 count;
-    s32 k;
-    s32 slot;
 
-    animationInitializationRunnerRelated(mode);
     lbl_803CBC34[0] = 0;
     lbl_803CBC34[1] = 0;
     lbl_803CBC34[2] = 0;
     lbl_803CBC34[3] = 0;
-    lbl_803CBC34[4] = count = i = 1;
-    for (; i < 13; i++) {
+    count = 1;
+    lbl_803CBC34[4] = count;
+    for (i = count; i < STADIUM_POOL_COUNT; i++) {
         ((s8*)lbl_80118220)[i * 0x64 + 0x61] = -2;
     }
     if (count != 0) {
@@ -4683,22 +4688,24 @@ void fn_8001A3FC(int mode) {
         ((s8*)lbl_80118220)[0x61] = -1;
         ((s8*)lbl_80118220)[0x60] = -1;
     }
+}
+
+void fn_8001A3FC(int mode) {
+    s32 k;
+    s32 slot;
+
+    animationInitializationRunnerRelated(mode);
+    initHandPool();
     fn_800145F8(mode);
     hugeAnimStruct.modelEntries = fn_80023AA4();
     fn_80018DEC(mode);
-    initActorArray(13);
+    initActorArray(STADIUM_POOL_COUNT);
     slot = 0;
-    for (k = 0; k < 9; k++, slot++) {
-        HA_SLOTS.pool[slot][0x255] = slot;
-        HA_SLOTS.objects[slot] = NULL;
-        HA_SLOTS.flags[slot] = -1;
-        ((s8*)HA_SLOTS.pool[slot])[0x257] = -1;
+    for (k = 0; k < FIRST_RUNNER_SLOT; k++, slot++) {
+        resetActorSlot(slot);
     }
-    for (k = 0; k < 4; k++, slot++) {
-        HA_SLOTS.pool[slot][0x255] = slot;
-        HA_SLOTS.objects[slot] = NULL;
-        HA_SLOTS.flags[slot] = -1;
-        ((s8*)HA_SLOTS.pool[slot])[0x257] = -1;
+    for (k = 0; k < STADIUM_POOL_COUNT - FIRST_RUNNER_SLOT; k++, slot++) {
+        resetActorSlot(slot);
     }
     clearBankFlags();
 }
