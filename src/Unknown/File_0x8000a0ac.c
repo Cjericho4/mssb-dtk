@@ -29,23 +29,22 @@ typedef struct UINibbleByte {
 
 void fn_8000A0AC(void *out, f32 t, u8 *a, u8 *b) {
     InterpPoint pts[4];
-    s16 *p2;
-    s16 *p1;
+    s16 *handles[2];
 
     if (a[4] == 2) {
-        p1 = (s16 *)(a + 0x34);
-        p2 = (s16 *)(b + 0x34);
+        handles[0] = (s16 *)(a + 0x34);
+        handles[1] = (s16 *)(b + 0x34);
     } else {
-        p1 = (s16 *)(a + 0x34);
-        p2 = (s16 *)(b + 0x34);
+        handles[0] = (s16 *)(a + 0x34);
+        handles[1] = (s16 *)(b + 0x34);
     }
 
     pts[0].x = *(s16 *)(a + 0x14);
     pts[0].y = *(s16 *)(a + 0x16);
-    pts[1].x = p1[2];
-    pts[1].y = p1[3];
-    pts[2].x = p2[0];
-    pts[2].y = p2[1];
+    pts[1].x = handles[0][2];
+    pts[1].y = handles[0][3];
+    pts[2].x = handles[1][0];
+    pts[2].y = handles[1][1];
     pts[3].x = *(s16 *)(b + 0x14);
     pts[3].y = *(s16 *)(b + 0x16);
     BezierInterpolate((Vec2f *)out, (Vec2f *)&pts[0], (Vec2f *)&pts[1], (Vec2f *)&pts[2], (Vec2f *)&pts[3], t);
@@ -212,10 +211,12 @@ u32 fn_8000AF1C(Mtx dest, u8 *out, u8 *c, u8 *d, u8 *block, f32 *ctx, f32 t) {
     f32 qc;
     f32 qd;
     s32 i;
-    u8 *dd;
     u8 *cc;
+    u8 *dd;
+    s32 *offsets;
     u8 *rowC;
     u8 *rowD;
+    u32 color;
 
     if ((*(s16 *)(c + 0x14) ^ *(s16 *)(d + 0x14)) != 0) {
         tx = UI_BLEND_S16(*(s16 *)(c + 0x14), *(s16 *)(d + 0x14));
@@ -230,8 +231,8 @@ u32 fn_8000AF1C(Mtx dest, u8 *out, u8 *c, u8 *d, u8 *block, f32 *ctx, f32 t) {
 
     PSMTXIdentity(m1);
     m1[0][0] = ((f32)*(s16 *)(c + 0x10) / 1024.0f) * inv + ((f32)*(s16 *)(d + 0x10) / 1024.0f) * t;
-    m1[0][3] = m1[0][0] * -tx;
     m1[1][1] = ((f32)*(s16 *)(c + 0x12) / 1024.0f) * inv + ((f32)*(s16 *)(d + 0x12) / 1024.0f) * t;
+    m1[0][3] = m1[0][0] * -tx;
     m1[1][3] = m1[1][1] * -ty;
 
     if (*(s16 *)(c + 0xE) != *(s16 *)(d + 0xE)) {
@@ -275,16 +276,18 @@ u32 fn_8000AF1C(Mtx dest, u8 *out, u8 *c, u8 *d, u8 *block, f32 *ctx, f32 t) {
 
     cc = c + 0x18;
     dd = d + 0x18;
+    offsets = (s32 *)out;
     for (i = 0; i < 4; i++) {
         if (*(u32 *)cc != *(u32 *)dd) {
-            *(s32 *)(out + i * 8) = (s32)UI_BLEND_S16(*(s16 *)cc, *(s16 *)dd);
-            *(s32 *)(out + i * 8 + 4) = (s32)UI_BLEND_S16(*(s16 *)(cc + 2), *(s16 *)(dd + 2));
+            offsets[0] = (s32)UI_BLEND_S16(*(s16 *)cc, *(s16 *)dd);
+            offsets[1] = (s32)UI_BLEND_S16(*(s16 *)(cc + 2), *(s16 *)(dd + 2));
         } else {
-            *(s32 *)(out + i * 8) = *(s16 *)cc;
-            *(s32 *)(out + i * 8 + 4) = *(s16 *)(cc + 2);
+            offsets[0] = *(s16 *)cc;
+            offsets[1] = *(s16 *)(cc + 2);
         }
         cc += 4;
         dd += 4;
+        offsets += 2;
     }
 
     if (UI_NIBBLES(c, 0)->lo == 3) {
@@ -318,14 +321,15 @@ u32 fn_8000AF1C(Mtx dest, u8 *out, u8 *c, u8 *d, u8 *block, f32 *ctx, f32 t) {
         for (i = 0; i < 4; i++) {
             rowC = block + *(u16 *)(c + 2) * 16 + 4 + i * 4;
             rowD = block + *(u16 *)(d + 2) * 16 + 4 + i * 4;
-            if (*(u32 *)rowC != *(u32 *)rowD) {
+            color = *(u32 *)rowC;
+            if (color != *(u32 *)rowD) {
                 tmp[0] = UI_BLEND_U8(rowC[0], rowD[0]);
                 tmp[1] = UI_BLEND_U8(rowC[1], rowD[1]);
                 tmp[2] = UI_BLEND_U8(rowC[2], rowD[2]);
                 tmp[3] = UI_BLEND_U8(rowC[3], rowD[3]);
                 *(u32 *)(out + 0x20 + i * 4) = *(u32 *)tmp;
             } else {
-                *(u32 *)(out + 0x20 + i * 4) = *(u32 *)rowC;
+                *(u32 *)(out + 0x20 + i * 4) = color;
             }
         }
     }
