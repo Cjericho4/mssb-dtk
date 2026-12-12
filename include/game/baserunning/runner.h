@@ -50,7 +50,7 @@ int runnerAI_ballHeldDecision(int runnerIdx);
 int runnerAI_groundBallDecision(int runnerIdx, int fastestFielderFrames);
 int runnerAI_flyBallDecision(int runnerIdx, int dropChanceGrade);
 void runnerAI_updateUnusedBaseHoldFlag(int runnerIdx);
-int runnerAI_checkRunnerAheadBlocking(int runnerIdx, int dropChanceGrade, int* arg2);
+int runnerAI_checkRunnerAheadBlocking(int runnerIdx, int dropChanceGrade, int* decisions);
 int runnerAI_getRundownDirection(int runnerIdx);
 void runnerAI_requestRunningDirection(int runnerIdx, long actionCode);
 void runnerAI_startSteals(void);
