@@ -31,9 +31,6 @@ void gameSettingsControllerInputs(u8 port) {
     s32 cursor;
     controllerInputStruct inputs;
     int i;
-    s8 playerNumber;
-    s8 *pn;
-    int idx;
     u8 mode;
     u8 isMine = FALSE;
 
@@ -41,22 +38,18 @@ void gameSettingsControllerInputs(u8 port) {
         return;
     }
 
-    idx = port;
-    pn = &Static_Stats_Tables.playerNumberByPort[idx];
-    playerNumber = *pn;
     for (i = 0; i < ARRAY_COUNT(g_d_GameSettings.PlayerPorts); i++) {
-        if (g_d_GameSettings.PlayerPorts[i] == playerNumber) {
+        if (g_d_GameSettings.PlayerPorts[i] == Static_Stats_Tables.playerNumberByPort[port]) {
             isMine = TRUE;
         }
     }
-    *pn = playerNumber;
     if (!isMine) {
         return;
     }
 
-    inputs.currentHeldInput = Static_Stats_Tables.controllerInputs[idx].currentHeldInput;
-    inputs.newInput = Static_Stats_Tables.controllerInputs[idx].newInput;
-    inputs.processedInput = Static_Stats_Tables.controllerInputs[idx].processedInput;
+    inputs.currentHeldInput = Static_Stats_Tables.controllerInputs[port].currentHeldInput;
+    inputs.newInput = Static_Stats_Tables.controllerInputs[port].newInput;
+    inputs.processedInput = Static_Stats_Tables.controllerInputs[port].processedInput;
     if ((inputs.processedInput & INPUT_BUTTON_UP) || (inputs.processedInput & INPUT_BUTTON_DOWN)) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             return;
