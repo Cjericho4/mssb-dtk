@@ -41,14 +41,6 @@ void fn_8006285C(void);
 void relatedToTeamSelection4(void);
 void startMenuMusic(void);
 
-typedef union {
-    CharacterStats entry;
-    struct {
-        StatTable stats;
-        u8 chemistry[NUM_CHOOSABLE_CHARACTERS];
-    };
-} MenuCharacter;
-
 extern u8 superstarUnlocked[0x130];
 extern u8 lbl_2_data_720[0x744];
 
@@ -496,7 +488,8 @@ void randCharAlgo2(u8 port) {
         found:
             cursorPositions.roster.rosterCharID[port][i] = id;
             empty--;
-            cursorPositions.roster.chemWCaptain[port][i] = ((MenuCharacter (*)[PLAYERS_PER_TEAM])Static_Stats_Tables.characterStats)[id / 9][id % 9].chemistry[cap];
+            cursorPositions.roster.chemWCaptain[port][i] =
+                Static_Stats_Tables.characterStats[id / PLAYERS_PER_TEAM][id % PLAYERS_PER_TEAM].chemistryByCharacter[cap];
         }
     }
     for (g = 0; g < 9; g++) {
@@ -553,7 +546,8 @@ void randCharacter1(u8 port) {
             }
             cursorPositions.roster.rosterCharID[port][i] = id;
             Static_Stats_Tables.charOnCharacterGridSelected[id] = TRUE;
-            cursorPositions.roster.chemWCaptain[port][i] = ((MenuCharacter (*)[PLAYERS_PER_TEAM])Static_Stats_Tables.characterStats)[id / 9][id % 9].chemistry[cap];
+            cursorPositions.roster.chemWCaptain[port][i] =
+                Static_Stats_Tables.characterStats[id / PLAYERS_PER_TEAM][id % PLAYERS_PER_TEAM].chemistryByCharacter[cap];
         }
     }
 }
@@ -715,7 +709,8 @@ void randCharBasedOnClass(u8 port) {
             }
             cursorPositions.roster.rosterCharID[port][i] = id;
             Static_Stats_Tables.charOnCharacterGridSelected[id] = TRUE;
-            cursorPositions.roster.chemWCaptain[port][i] = ((MenuCharacter (*)[PLAYERS_PER_TEAM])Static_Stats_Tables.characterStats)[id / 9][id % 9].chemistry[cap];
+            cursorPositions.roster.chemWCaptain[port][i] =
+                Static_Stats_Tables.characterStats[id / PLAYERS_PER_TEAM][id % PLAYERS_PER_TEAM].chemistryByCharacter[cap];
         }
     }
 }
@@ -1655,7 +1650,7 @@ void fn_2_AEE8(void) {
         row = cap / 9;
         col = cap % 9;
         for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-            value[i] = ((MenuCharacter (*)[PLAYERS_PER_TEAM])Static_Stats_Tables.characterStats)[row][col].chemistry[i];
+            value[i] = Static_Stats_Tables.characterStats[row][col].chemistryByCharacter[i];
         }
         for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
             max = value[i];
