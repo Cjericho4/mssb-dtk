@@ -1,4 +1,4 @@
-# menus/menus/text_50898  (.text 96.56%, 26/38 functions matched)
+# menus/menus/text_50898  (.text 97.69%, 16/23 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left (one line) |
@@ -10,11 +10,6 @@ readability pass pending: not recorded per function; check each 100% function be
 | fn_2_513E8 | pending | 89.09 | no open item recorded |
 | fn_2_5135C | pending | 55.78 | lis/addi scheduling of the three tables; target loads before the base addi |
 | fn_2_512C0 | pending | 85.39 | base + 0x7294 in a register with idx*2 separate (lhax/sthx); target has an extra dead `b` |
-| fn_2_51190 | pending | 62.52 | 0xA8-element clear: guard and per-store addresses (same shape as fn_2_50898) |
-| fn_2_50D40 | pending | 60.69 | count base 0x401C and idx*2 kept apart (lhzx/sthx) |
-| fn_2_50898 | pending | 88.55 | target's unfolded `cmpwi i, 0xa8` guard before the ctr loop |
-| fn_2_50B0C | pending | 98.02 | arg1 register (r7 vs r10) |
-| fn_2_509A4 | pending | 98.89 | no open item recorded |
 
 ## fn_2_52690
 worked:
@@ -58,30 +53,9 @@ dead ends:
 - Switch label orders (4 / default / 0): all equal.
 next: base + 0x7294 in a register with idx*2 kept separate (lhax/sthx). None of the spellings tried did that.
 
-## fn_2_51190
-dead ends:
-- The 0xA8-element clear: a plain `i++` loop gets the guard but the wrong per-store address pairing. A hand-unrolled `i += 8` body is right but loses the guard.
-next: the 0xA8 clear shape, as in fn_2_50898.
-
-## fn_2_50D40
-dead ends:
-- Plain global `count` pointer with do/while: 49.8.
-- `dst[count[idx]++] = v = *src++` forms, do/while, a constant-address count array, a byte-offset local: all 49 to 53.
-- `((u16 *)(lbl_2_bss_55E8 + 0x401C))[idx]`: 49.8. The compiler folds 0x401C and emits lhzu.
-next: treat count as int (no clrlslwi) and keep base 0x401C and idx*2 apart. The int count is not in the tried list.
-
-## fn_2_50898
-worked:
-- Eight separate stores `*(s16 *)(STATE_BLOCK + i*2 + 0x6FE8..0x6FF6) = 0`, not a shared offset: 58.8 -> 88.6.
-dead ends:
-- A plain `i++` loop over 0xA8 elements keeps the guard but pairs the per-store addresses wrong. A hand-unrolled `i += 8` body is right but loses the guard. Same as fn_2_51190 and rep_0788 fn_2_20328.
-next: the target's unfolded `cmpwi i, 0xa8` guard before the ctr loop.
-
-## fn_2_50B0C
-dead ends:
-- An s32 local copy of arg1: no help.
-next: arg1 register (r7 vs r10).
+## Function boundaries
+- The nlopez99 rep_09B8 split extends fn_2_512C0, fn_2_513E8, and fn_2_51470 by one instruction each. The next symbol in each case already matches in this tree. Check each boundary before using those bodies.
 
 ## Open questions
-- Record accesses are raw `*(u8 *)(STATE_BLOCK + off)`. No struct exists yet for the state block.
+- Record accesses are raw `*(u8 *)(STATE_BLOCK + off)`. See MenuScriptState in text_4D960.c for the script fields.
 - The inningSetting lead also named rep_0788 fn_2_20D08. Not checked here.

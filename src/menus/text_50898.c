@@ -11,16 +11,10 @@
 #include "Unknown/orderchange.h"
 
 extern u8 *lbl_2_bss_1A824C;
-extern u16 lbl_2_bss_9600[];
-extern u16 lbl_2_bss_9604[];
-extern u16 lbl_2_bss_9608[];
-extern u16 lbl_2_bss_9A08[];
 extern s16 lbl_2_bss_9E08;
 extern u8 lbl_2_bss_55E8[];
-extern u8 lbl_2_bss_5600[];
 extern u8 lbl_2_bss_33FBCC[];
 extern u8 lbl_2_bss_33FB4C[];
-extern u8 *lbl_2_data_1E99C[];
 extern u16 lbl_2_data_1F3A0[];
 extern u16 lbl_2_data_1F3B0[];
 extern u32 lbl_2_data_1F3E0[];
@@ -42,7 +36,6 @@ extern u8 lbl_80354768[];
 extern u8 lbl_800FEF70[];
 extern SceneChangeState lbl_8037169C;
 
-extern s16 fn_2_4EB9C(void);
 extern void fn_2_4906C(void);
 extern void fn_2_51890(void);
 extern void fn_2_51C58(void);
@@ -67,13 +60,6 @@ extern void *memset(void *dst, s32 val, u32 n);
 #define B33(off) (lbl_2_bss_33FBCC[off])
 #define B33_S8(off) (((s8 *)lbl_2_bss_33FBCC)[off])
 #define B33_U16(off) (*(u16 *)(lbl_2_bss_33FBCC + (off)))
-
-static inline u16 *pickString(u16 **strings, s32 id, u16 *fallback) {
-    if (id == -1) {
-        return fallback;
-    }
-    return strings[id];
-}
 
 static inline void copyCharacterStats(CharacterStats* dst, CharacterStats* src) {
     memcpy(dst, src, 0x1E);
@@ -944,244 +930,4 @@ void fn_2_512C0(s32 idx) {
             *(s16 *)(STATE_BLOCK + 0x7294 + idx * 2) += 1;
         }
     }
-}
-
-u32 fn_2_512B8(void) {
-    return 0;
-}
-
-void fn_2_512B4(void) {
-    return;
-}
-
-void fn_2_51190(u32 arg0, u32 arg1) {
-    s32 i;
-
-    *(s16 *)(STATE_BLOCK + 0x6FE0) = 1;
-    *(s16 *)(STATE_BLOCK + 0x6FE4) = 1;
-    for (i = 0; i < 0xA8; i++) {
-        *(s16 *)(STATE_BLOCK + 0x6FE8 + i * 2) = 0;
-    }
-    *(u32 *)(STATE_BLOCK + 0x6FB8) = arg0;
-    *(u32 *)(STATE_BLOCK + 0x6F30) = arg1;
-    *(s16 *)(STATE_BLOCK + 0x6FCA) = 0;
-    *(s16 *)(STATE_BLOCK + 0x7298) = 0;
-    *(s16 *)(STATE_BLOCK + 0x729C) = 0;
-}
-
-void fn_2_5118C(void) {
-    return;
-}
-
-void fn_2_510A8(void) {
-    s32 i;
-
-    lbl_2_bss_9604[1] = 0;
-    lbl_2_bss_9604[0] = 0;
-    *(s16 *)(STATE_BLOCK + 0x6FCC) = 1;
-    *(s16 *)(STATE_BLOCK + 0x6FCA) = 1;
-    for (i = 0; i < 0x100; i++) {
-        ((u16 (*)[0x100])lbl_2_bss_9A08)[0][i] = 0;
-        ((u16 (*)[0x100])lbl_2_bss_9A08)[1][i] = 0;
-    }
-}
-
-void fn_2_50FC8(s32 idx) {
-    s32 i;
-
-    lbl_2_bss_9604[idx] = 0;
-    ((s16 *)(STATE_BLOCK + 0x6FCA))[idx] = 1;
-    for (i = 0; i < 0x100; i++) {
-        ((u16 (*)[0x100])lbl_2_bss_9A08)[idx][i] = 0;
-    }
-}
-
-void fn_2_50F20(s32 idx, s32 arg1, u16 *src) {
-    u16 *dst;
-    u16 v;
-    s32 w;
-    u16 **strings;
-
-    strings = screenTextArray.textBanks[*(u8 *)(STATE_BLOCK + 0x72B8)]->strings;
-    if (lbl_2_bss_9604[idx] != 0) {
-        lbl_2_bss_9604[idx]--;
-    }
-    src = pickString(strings, arg1, src);
-    dst = (u16 *)((u8 *)lbl_2_bss_9A08 + (idx << 9));
-    for (;;) {
-        w = lbl_2_bss_9604[idx];
-        v = *src;
-        src++;
-        lbl_2_bss_9604[idx] = w + 1;
-        dst[w] = v;
-        if (lbl_2_bss_9604[idx] == 0x100) {
-            return;
-        }
-        if ((v & 0x4000) && (v & 0x3FFF) == 0) {
-            return;
-        }
-    }
-}
-
-void fn_2_50E5C(s32 idx) {
-    s32 i;
-
-    lbl_2_bss_9600[idx] = 0;
-    for (i = 0; i < 0x100; i++) {
-        ((u16 (*)[0x100])lbl_2_bss_9608)[idx][i] = 0;
-    }
-}
-
-void fn_2_50DB4(s32 idx, s32 arg1, u16 *src) {
-    u16 *dst;
-    u16 v;
-    s32 w;
-    u16 **strings;
-
-    strings = screenTextArray.textBanks[*(u8 *)(STATE_BLOCK + 0x72B8)]->strings;
-    if (lbl_2_bss_9600[idx] != 0) {
-        lbl_2_bss_9600[idx]--;
-    }
-    src = pickString(strings, arg1, src);
-    dst = (u16 *)((u8 *)lbl_2_bss_9608 + (idx << 9));
-    for (;;) {
-        w = lbl_2_bss_9600[idx];
-        v = *src;
-        src++;
-        lbl_2_bss_9600[idx] = w + 1;
-        dst[w] = v;
-        if (lbl_2_bss_9600[idx] == 0x100) {
-            return;
-        }
-        if ((v & 0x4000) && (v & 0x3FFF) == 0) {
-            return;
-        }
-    }
-}
-
-void fn_2_50D40(s32 idx) {
-    u8 *base = lbl_2_bss_55E8;
-    u16 *count = (u16 *)(base + 0x401C);
-    u16 *row;
-    u16 *dst;
-    u16 v;
-    s32 w;
-
-    if (count[idx] != 0) {
-        count[idx]--;
-    }
-    row = (u16 *)(base + 0x4020 + (idx << 9));
-    dst = (u16 *)(base + 0x4420 + (idx << 9));
-    for (;;) {
-        v = *row;
-        row++;
-        w = count[idx];
-        count[idx] = w + 1;
-        dst[w] = v;
-        if (count[idx] == 0x100) {
-            return;
-        }
-        if ((v & 0x4000) && (v & 0x3FFF) == 0) {
-            return;
-        }
-    }
-}
-
-void fn_2_50CC0(s16 arg0) {
-    DrawingSceneStruct *node;
-
-    *(s16 *)(STATE_BLOCK + 0x6FD6) = arg0;
-    *(s16 *)(STATE_BLOCK + 0x6FCC) = 0;
-    *(s16 *)(STATE_BLOCK + 0x6FCA) = 0;
-    *(s16 *)(STATE_BLOCK + 0x729E) = 0;
-    *(s16 *)(STATE_BLOCK + 0x729C) = 0;
-    node = insertSceneTask(fn_2_509A4, 4);
-    *(u8 *)((u8 *)node + 0x28) = 0;
-}
-
-void fn_2_50BF4(s16 arg0) {
-    *(s16 *)(STATE_BLOCK + 0x6FD4) = 0;
-    *(s16 *)(STATE_BLOCK + 0x6FD2) = 0;
-    *(s16 *)(STATE_BLOCK + 0x6FD6) = arg0;
-    *(s16 *)(STATE_BLOCK + 0x6FCC) = 0;
-    *(s16 *)(STATE_BLOCK + 0x6FCA) = 0;
-    *(s16 *)(STATE_BLOCK + 0x729E) = 0;
-    *(s16 *)(STATE_BLOCK + 0x729C) = 0;
-    memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[*(s16 *)(STATE_BLOCK + 0x6FD6)], 0x4000);
-    *(u32 *)(STATE_BLOCK + 0x6F1C) = (u32)lbl_2_bss_5600;
-    fn_2_4EB9C();
-}
-
-void fn_2_50B0C(s16 arg0, s16 arg1) {
-    *(s16 *)(STATE_BLOCK + 0x6FD4) = 0;
-    *(s16 *)(STATE_BLOCK + 0x6FD2) = 0;
-    *(s16 *)(STATE_BLOCK + 0x6FD6) = arg0;
-    *(s32 *)(STATE_BLOCK + 0x6F34) = arg1;
-    *(s32 *)(STATE_BLOCK + 0x6F30) = arg1;
-    *(s16 *)(STATE_BLOCK + 0x6FCC) = 0;
-    *(s16 *)(STATE_BLOCK + 0x6FCA) = 0;
-    *(s16 *)(STATE_BLOCK + 0x729E) = 0;
-    *(s16 *)(STATE_BLOCK + 0x729C) = 0;
-    memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[*(s16 *)(STATE_BLOCK + 0x6FD6)], 0x4000);
-    *(u32 *)(STATE_BLOCK + 0x6F1C) = (u32)lbl_2_bss_5600;
-    fn_2_4EB9C();
-}
-
-void fn_2_509A4(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
-    s8 *state = (s8 *)((u8 *)item + 0x28);
-    s16 result;
-
-    switch (*state) {
-        case 0:
-            *(s16 *)(STATE_BLOCK + 0x6FD4) = 0;
-            *(s16 *)(STATE_BLOCK + 0x6FD2) = 0;
-            memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[*(s16 *)(STATE_BLOCK + 0x6FD6)], 0x4000);
-            *(u32 *)(STATE_BLOCK + 0x6F1C) = (u32)lbl_2_bss_5600;
-            (*state)++;
-        case 1:
-            result = fn_2_4EB9C();
-            if (result != 0) {
-                switch (result) {
-                    case 1:
-                        currentDrawingItem->currentDrawingItem->state = 1;
-                        removeCurrentDrawingItem();
-                        break;
-                    default:
-                        currentDrawingItem->currentDrawingItem->state = 1;
-                        removeCurrentDrawingItem();
-                        break;
-                }
-                *state = 0;
-            }
-            break;
-        default:
-            break;
-    }
-    if (*(u8 *)(STATE_BLOCK + 0x783F) == 1) {
-        currentDrawingItem->currentDrawingItem->state = 1;
-        removeCurrentDrawingItem();
-        *state = 0;
-    }
-}
-
-void fn_2_50898(u32 arg0) {
-    s32 i;
-
-    *(u32 *)(STATE_BLOCK + 0x6FB8) = arg0;
-    *(s16 *)(STATE_BLOCK + 0x6FE0) = 1;
-    *(s16 *)(STATE_BLOCK + 0x6FE4) = 1;
-    for (i = 0; i < 0xA8; i += 8) {
-        *(s16 *)(STATE_BLOCK + i * 2 + 0x6FE8) = 0;
-        *(s16 *)(STATE_BLOCK + i * 2 + 0x6FEA) = 0;
-        *(s16 *)(STATE_BLOCK + i * 2 + 0x6FEC) = 0;
-        *(s16 *)(STATE_BLOCK + i * 2 + 0x6FEE) = 0;
-        *(s16 *)(STATE_BLOCK + i * 2 + 0x6FF0) = 0;
-        *(s16 *)(STATE_BLOCK + i * 2 + 0x6FF2) = 0;
-        *(s16 *)(STATE_BLOCK + i * 2 + 0x6FF4) = 0;
-        *(s16 *)(STATE_BLOCK + i * 2 + 0x6FF6) = 0;
-    }
-    *(s16 *)(STATE_BLOCK + 0x6FD2) = 1;
-    *(u32 *)(STATE_BLOCK + 0x6F30) = 1;
-    *(s16 *)(STATE_BLOCK + 0x7298) = 0;
 }
