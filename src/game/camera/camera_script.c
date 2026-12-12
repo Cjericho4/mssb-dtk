@@ -1177,7 +1177,8 @@ extern s32 lbl_3_data_3964[];
 extern s32 lbl_3_data_3A40[];
 extern s32 lbl_3_data_3B1C[];
 extern s32 lbl_3_data_3B34[];
-extern s32 lbl_3_data_3B4C[];
+// Default camera attachment part per character. Bowser uses 78 and Petey uses 52. The rest use 9.
+extern s32 lbl_3_data_3B4C[NUM_CHOOSABLE_CHARACTERS];
 
 void fn_3_21C90(void);
 void fn_3_21DE4(void);
@@ -1521,11 +1522,21 @@ int camCountTableEntries(u32* table) {
     return n;
 }
 
+static inline void camGetActorPosition(s32 slot, VecXYZ* pos) {
+    memset(pos, 0, sizeof(VecXYZ));
+    if (getAnimRelatedCoordinates(slot, CTX->_0938, pos) == 0) {
+        memset(pos, 0, sizeof(VecXYZ));
+        getAnimRelatedCoordinates(slot, 4, pos);
+    }
+}
+
 // .text:0x00106270 size:0x71C mapped:0x80745304
 void fn_3_106270(VecXYZ* out) {
     g_Stats_s* stats = &g_Stats;
     s16 sel = CTX->_0946;
     VecXYZ loc;
+    InMemRunnerType* runner;
+
     if (sel < 9 && sel >= 0) {
         memcpy(out, &g_Fielders[sel].pos, sizeof(VecXYZ));
         if (g_Fielders[sel].rosterLocation != -1) {
@@ -1538,11 +1549,7 @@ void fn_3_106270(VecXYZ* out) {
                     CTX->_0938 = lbl_3_data_3B4C[g_Fielders[sel].CharID];
                     CTX->_0950 = 0;
                 }
-                memset(&loc, 0, sizeof(VecXYZ));
-                if (getAnimRelatedCoordinates(sel, CTX->_0938, &loc) == 0) {
-                    memset(&loc, 0, sizeof(VecXYZ));
-                    getAnimRelatedCoordinates(sel, 4, &loc);
-                }
+                camGetActorPosition(sel, &loc);
                 if (CTX->_09B7 == 0) {
                     if (CTX->_0938 != CTX->_093C || CTX->_0948 != CTX->_0946 || CTX->_0942 != CTX->_0940 ||
                         CTX->_094E != g_Fielders[sel].CharID) {
@@ -1576,24 +1583,20 @@ void fn_3_106270(VecXYZ* out) {
         }
         CTX->_094E = g_Fielders[sel].CharID;
     } else if (sel < 13 && sel >= 0) {
-        InMemRunnerType* r = &g_Runners[sel - 9];
-        memcpy(out, &r->position, sizeof(VecXYZ));
-        if (r->rosterID != -1) {
+        runner = &g_Runners[sel - 9];
+        memcpy(out, &runner->position, sizeof(VecXYZ));
+        if (runner->rosterID != -1) {
             if (ANIM_OBJ(sel) != NULL) {
                 if (CTX->_0938 == -1) {
-                    CTX->_0938 = lbl_3_data_3B4C[r->charID];
+                    CTX->_0938 = lbl_3_data_3B4C[runner->charID];
                     CTX->_0950 = 0;
                 }
-                memset(&loc, 0, sizeof(VecXYZ));
-                if (getAnimRelatedCoordinates(sel, CTX->_0938, &loc) == 0) {
-                    memset(&loc, 0, sizeof(VecXYZ));
-                    getAnimRelatedCoordinates(sel, 4, &loc);
-                }
-                loc.x = loc.x - r->position.x;
-                loc.y = loc.y - r->position.y;
-                loc.z = loc.z - r->position.z;
+                camGetActorPosition(sel, &loc);
+                loc.x = loc.x - runner->position.x;
+                loc.y = loc.y - runner->position.y;
+                loc.z = loc.z - runner->position.z;
                 if (CTX->_0938 != CTX->_093C || CTX->_0948 != CTX->_0946 || CTX->_0942 != CTX->_0940 ||
-                    CTX->_094E != r->charID) {
+                    CTX->_094E != runner->charID) {
                     CTX->_0950 = 0;
                 }
                 if (CTX->_0950 < 1) {
@@ -1609,7 +1612,7 @@ void fn_3_106270(VecXYZ* out) {
                 out->x = out->x + loc.x + lbl_3_data_1DB00[CTX->_094C].x;
                 out->z = out->z + loc.z + lbl_3_data_1DB00[CTX->_094C].z;
             }
-            CTX->_094E = r->charID;
+            CTX->_094E = runner->charID;
         }
         memcpy(&CTX->_00DC, &out, sizeof(VecXYZ));
     } else if (sel == 13) {
@@ -1690,6 +1693,9 @@ void fn_3_106014(f32 x, f32 y, f32 z) {
 void fn_3_105E00(s16 x, s16 y, s16 w, s16 h) {
     Mtx44 proj;
     Mtx mtx;
+    s16 right = x + w;
+    s16 bottom = y + h;
+
     C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, -100.0f);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     PSMTXIdentity(mtx);
@@ -1713,11 +1719,11 @@ void fn_3_105E00(s16 x, s16 y, s16 w, s16 h) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition2u16(x, y);
     GXColor4u8(0, 255, 0, 200);
-    GXPosition2u16(x + w, y);
+    GXPosition2u16(right, y);
     GXColor4u8(0, 255, 0, 200);
-    GXPosition2u16(x + w, y + h);
+    GXPosition2u16(right, bottom);
     GXColor4u8(0, 255, 0, 200);
-    GXPosition2u16(x, y + h);
+    GXPosition2u16(x, bottom);
     GXColor4u8(0, 255, 0, 200);
 }
 #pragma dont_inline reset
@@ -1746,39 +1752,56 @@ void fn_3_105CDC(void) {
 
 // .text:0x00105C84 size:0x58 mapped:0x80744D18
 void camScriptRelocate(u8* hdr) {
-    u32* p = (u32*)(hdr + 8);
-    u32* q = p;
-    s16 k = 0;
-    *p += (u32)hdr;
-    while (k < *(s16*)(hdr + 6)) {
-        q[1] += (u32)hdr;
-        q++;
-        k++;
+    CamScriptHdr* script = (CamScriptHdr*)hdr;
+    u32* offsets = (u32*)script->streams;
+    s16 i;
+
+    offsets[0] += (u32)script;
+    for (i = 0; i < script->numTracks; i++) {
+        offsets[i + 1] += (u32)script;
     }
-    CTX->_011C = *(u16*)(hdr + 4) << 16;
+    CTX->_011C = (u32)script->length << 16;
 }
+
+typedef struct CamTimeKey {
+    u16 frame;
+    u16 value;
+} CamTimeKey;
+
+typedef struct CamTimeTable {
+    u16 count;
+    u16 _02;
+    CamTimeKey entries[1];
+} CamTimeTable;
 
 // .text:0x00105C28 size:0x5C mapped:0x80744CBC
 u32 fn_3_105C28(u8* script, u32 time) {
-    u32 frame = time >> 16;
-    u16* last;
-    u32 found = 0;
-    u32 frac = time & 0xFFFF;
-    u16* e = (u16*)(*(u8**)(script + 8));
-    u16 n = *e;
-    e += 2;
+    u32 frac;
+    u32 found;
+    u16 frame;
+    u16 count;
+    CamTimeKey* entry;
+    CamTimeKey* last;
+    CamTimeTable* table;
+
+    table = (CamTimeTable*)((CamScriptHdr*)script)->streams[0];
+    frac = time & 0xFFFF;
+    frame = time >> 16;
+    found = 0;
+    count = table->count;
+    entry = table->entries;
     do {
-        last = e;
-        if (e[0] == frame && frac == 0) {
-            found = e[1];
+        last = entry;
+        if (entry->frame == frame && frac == 0) {
+            found = entry->value;
         }
-        e += 2;
-        if (e[0] > frame) {
+        entry++;
+        if (entry->frame > frame) {
             break;
         }
-        n--;
-    } while (n != 0);
-    return found | ((u32)last[1] << 16);
+        count--;
+    } while (count != 0);
+    return found | ((u32)last->value << 16);
 }
 
 // .text:0x00105BD8 size:0x50 mapped:0x80744C6C
@@ -1861,7 +1884,7 @@ void camVecLerp(Vec* out, Vec* a, Vec* b, f32 t) {
 
 // .text:0x001054D0 size:0x540 mapped:0x80744564
 void fn_3_1054D0(CamScriptHdr* script, u32 time, s16 trackIdx) {
-    u8* track = script->tracks[trackIdx];
+    u8* track = script->streams[trackIdx + 1];
     u32 stride = lbl_3_data_20FC4[track[6]];
     u16 count = *(u16*)(track + 4);
     u8* keys = track + 0xC;

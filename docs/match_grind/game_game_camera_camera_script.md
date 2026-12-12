@@ -1,23 +1,19 @@
-# game/game/camera/camera_script  (.text 99.09%, 41/56 functions matched)
+# game/game/camera/camera_script  (.text 99.15%, 45/56 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_3_106270 | pending | 99.51 | No lead logged |
-| fn_3_105E00 | pending | 96.35 | No lead logged |
-| fn_3_105C28 | pending | 97.61 | No lead logged beyond the variants below |
+| fn_3_105C28 | pending | 98.91 | Frame and fraction registers are reversed |
 | camQuatToMtx | pending | 81.46 | No lead logged |
 | fn_3_1054D0 | pending | 99.79 | No lead logged |
 | fn_3_104B3C | pending | 97.91 | No lead logged |
 | fn_3_104B20 | pending | 98.29 | Scalar copy and argument order; no variant beat the current form |
-| fn_3_101CC4 | pending | 99.48 | No lead logged |
-| fn_3_1000D8 | pending | 99.43 | No lead logged |
+| fn_3_101CC4 | pending | 99.46 | No lead logged |
+| fn_3_1000D8 | pending | 99.41 | No lead logged |
 | fn_3_FDB30 | pending | 99.71 | No lead logged |
-| fn_3_FD670 | pending | 99.87 | Register and scheduling; the table-pointer variants were worse |
-| fn_3_FCF24 | pending | 88.07 | No lead logged |
+| fn_3_FCF24 | pending | 87.89 | No lead logged |
 | fn_3_FCEB0 | pending | 91.07 | Context parameter and cached count variants were worse |
 | fn_3_FCE38 | pending | 94.48 | No further lead logged |
-| fn_3_FC938 | pending | 99.83 | No lead logged |
 
 ## fn_3_104B20
 dead ends:
@@ -36,17 +32,14 @@ worked:
 next: None logged.
 
 ## fn_3_105C28
+Use the time stream at +0x08. Its count occupies the first halfword. Each key after +0x04 has a 16-bit frame and a 16-bit value.
+
 dead ends:
+- Loading frame before fraction matches this function alone. The inlined copy in fn_3_FD670 then drops to 99.76.
 - Table pointer moved first, frame later: 97.61 -> 95.22 (reverted).
 - Last pointer moved after the key counter: 97.61 -> 96.96.
 - Keys pointer as an inline parameter: 97.61 -> 95.22 (reverted).
-next: None logged.
-
-## fn_3_FD670
-dead ends:
-- Table pointer first, frame later (paired with fn_3_105C28): 99.87 -> 99.80.
-- Keys pointer as an inline parameter (paired with fn_3_105C28): 99.87 -> 99.76.
-next: None logged.
+next: Check the register order in both copies after each change.
 
 ## fn_3_FCEB0
 dead ends:
@@ -63,3 +56,6 @@ dead ends:
 - Distinct array index local: 94.48 -> 79.34.
 - Context as an inline parameter: 94.48 -> 94.14.
 next: None logged.
+
+## Open questions
+- Check camera tracking in a replay with cloned Bowser or Petey. The table at game.rel .data+0x3B4C holds 54 part IDs. Character 9 uses part 78. Character 38 uses part 52. The other 52 slots use part 9. Slots 0 through 8 use the fielder ID at +0x17A. Slots 9 through 12 use the runner ID at +0xE2. If the model has no bone for the selected part, the camera retries with part 4.
