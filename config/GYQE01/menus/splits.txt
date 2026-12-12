@@ -70,6 +70,9 @@ menus/captain_select/teamselect.c:
 	.rodata     start:0x00000438 end:0x000004B0
 	.data       start:0x000015C8 end:0x000019E4
 
+menus/captain_select/debug_unlocks.c:
+	.text       start:0x00013BA4 end:0x00014574
+
 menus/captain_select/captain_select.c:
 	.text       start:0x00014574 end:0x00016870
 	.rodata     start:0x000004B0 end:0x00000568

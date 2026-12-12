@@ -1,4 +1,5 @@
 #include "menus/captain_select/captain_select.h"
+#include "menus/captain_select/debug_unlocks.h"
 #include "menus/yd_step.h"
 #include "menus/debug_menu_text.h"
 #include "header_rep_data.h"
@@ -73,8 +74,6 @@ void captainSelect_setModelVisible(u32 idx, int flag);
 void cursorSndFx(int arg0);
 
 void challengeCaptainRelated(void);
-
-void fn_2_14220(controllerInputStruct *input);
 
 void fn_8004D4F0(int team, int charID, BOOL add);
 
