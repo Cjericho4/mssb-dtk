@@ -53,7 +53,7 @@ typedef struct _RibbonState {
     /*0x19C8*/ u8 _19C8[0x19D4 - 0x19C8];
     /*0x19D4*/ s32 frame;
     /*0x19D8*/ u8 _19D8[4];
-    /*0x19DC*/ E(s8, CHAR_ID) charID;
+    /*0x19DC*/ s8 playerSlot;
     /*0x19DD*/ E(u8, BOOL) enabled;
     /*0x19DE*/ u8 _19DE[2];
 } RibbonState; // size: 0x19E0
@@ -92,7 +92,7 @@ typedef enum _RIBBON_BONE {
 
 extern u8 lbl_80366158[0x30];
 extern u8 drawBufferIndex;
-extern void fn_80011604(void* model, void (*cb)(void*, GXTevStageID*, GXTexCoordID*, GXTexMapID*, s8*, s8*));
+extern void fn_80011604(s8 index, u32 value);
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
@@ -165,10 +165,10 @@ void gardenSFXRelated(u8 alt) {
 }
 
 // .text:0x0016C394 size:0x7C mapped:0x807AB428
-void kinoko_startRibbon(s8 charID) {
+void kinoko_startRibbon(s8 playerSlot) {
     memset(&RIBBON_STATE, 0, sizeof(RibbonState));
     memset(ribbonQuads, 0, sizeof(ribbonQuads));
-    RIBBON_STATE.charID = charID;
+    RIBBON_STATE.playerSlot = playerSlot;
     RIBBON_STATE.enabled = TRUE;
     RIBBON_STATE.frame = 1;
     kinoko_initRibbonHistory();
@@ -235,22 +235,22 @@ void kinoko_getBonePos(Vec* pos, s8 bone) {
         OSPanic("kinoko.c", 0x11C, "Ribbon Effect Pos Data None\n");
     }
     memset(pos, 0, sizeof(Vec));
-    if (!getAnimationCollisionOffset(RIBBON_STATE.charID, bone, pos)) {
+    if (!getAnimationCollisionOffset(RIBBON_STATE.playerSlot, bone, pos)) {
         switch ((s32)bone) {
         case RIBBON_BONE_HAND_L:
-            getAnimationCollisionOffset(RIBBON_STATE.charID, RIBBON_BONE_HAND_L_ALT, pos);
+            getAnimationCollisionOffset(RIBBON_STATE.playerSlot, RIBBON_BONE_HAND_L_ALT, pos);
             break;
         case RIBBON_BONE_HAND_R:
-            getAnimationCollisionOffset(RIBBON_STATE.charID, RIBBON_BONE_HAND_R_ALT, pos);
+            getAnimationCollisionOffset(RIBBON_STATE.playerSlot, RIBBON_BONE_HAND_R_ALT, pos);
             break;
         case RIBBON_BONE_HEAD:
-            getAnimationCollisionOffset(RIBBON_STATE.charID, RIBBON_BONE_HEAD_ALT, pos);
+            getAnimationCollisionOffset(RIBBON_STATE.playerSlot, RIBBON_BONE_HEAD_ALT, pos);
             break;
         case RIBBON_BONE_FOOT_L:
-            getAnimationCollisionOffset(RIBBON_STATE.charID, RIBBON_BONE_FOOT_L_ALT, pos);
+            getAnimationCollisionOffset(RIBBON_STATE.playerSlot, RIBBON_BONE_FOOT_L_ALT, pos);
             break;
         case RIBBON_BONE_FOOT_R:
-            getAnimationCollisionOffset(RIBBON_STATE.charID, RIBBON_BONE_FOOT_R_ALT, pos);
+            getAnimationCollisionOffset(RIBBON_STATE.playerSlot, RIBBON_BONE_FOOT_R_ALT, pos);
             break;
         }
     }
@@ -269,7 +269,7 @@ void kinoko_updateRibbons(void) {
         memset(&RIBBON_STATE, 0, sizeof(RibbonState));
         return;
     }
-    if ((s8)g_Minigame.playerIDWithPowerup[0] == CHAR_ID_NONE || !RIBBON_STATE.enabled) {
+    if ((s8)g_Minigame.playerIDWithPowerup[0] == -1 || !RIBBON_STATE.enabled) {
         removeCurrentDrawingItem();
         memset(&RIBBON_STATE, 0, sizeof(RibbonState));
         return;
@@ -571,7 +571,7 @@ void kinoko_initPulseTextures(void) {
 }
 
 // .text:0x001695A4 size:0x5C mapped:0x807A8638
-void kinoko_startPulseGlow(void* model, u8 alt) {
+void kinoko_startPulseGlow(s8 playerSlot, u8 alt) {
     if (!alt) {
         curTex = texA;
         curTexObj = &texObjA;
@@ -579,7 +579,7 @@ void kinoko_startPulseGlow(void* model, u8 alt) {
         curTex = texB;
         curTexObj = &texObjB;
     }
-    fn_80011604(model, kinoko_pulseTevCallback);
+    fn_80011604(playerSlot, (u32)kinoko_pulseTevCallback);
 }
 
 // .text:0x001695A0 size:0x4 mapped:0x807A8634

@@ -20,8 +20,13 @@ dead ends:
 - A local Vec pointer in kinoko_setRibbonHead changes its output and the caller.
 next: Compare the position pointer lifetime in kinoko_initRibbonHistory with the frame update.
 
+## Powerup holder
+
+- Use the signed player slot for the pulse and the ribbon. Star Dash extends the same byte before both calls in sD_UpdateLoosePowerup at +0x3E0 and +0x404.
+- Use -1 for an empty holder at g_Minigame + 0x1D74. The ribbon keeps its slot at +0x19DC.
+- fn_80011604 accepts slots 0 through 12. It loads the object from hugeAnimStruct + 0x2C50 + 4 * slot. It stores the callback at object + 0x5C if the object exists.
+- getAnimationCollisionOffset uses the same object table for the ribbon bones.
+
 ## Open questions
 - `GXEnum.h` has `GX_TG_MTX2X4` = 0 and `GX_TG_MTX3X4` = 1, swapped against the real SDK. kinoko uses the repo's `GX_TG_MTX3X4` (value 1). The header is not changed because many files use it.
-- `RibbonState.charID` goes to `getAnimationCollisionOffset` as an animation slot index, so `CHAR_ID` typing is not evidenced.
-- `(s8)g_Minigame.playerIDWithPowerup[0] == CHAR_ID_NONE` tests a player index. Check whether this needs a player-specific sentinel.
 - The log's last entries for `kinoko_getBonePos` and `kinoko_setRibbonHead` say exhausted at 91.87 and 96.44. The report now shows both at 100%, and the log does not record what closed them. Their dead ends are not kept here.

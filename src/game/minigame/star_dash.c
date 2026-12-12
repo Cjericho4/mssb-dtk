@@ -2,6 +2,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_starDash
 #define g_Minigame g_Minigame_shared
 #include "game/minigame/star_dash.h"
+#include "game/minigame/kinoko.h"
 #include "game/minigame/minigame_effects.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
@@ -65,11 +66,10 @@ extern VecXZ base_MoundCoordinates[5];
 extern f32 sD_stunPushFactors[2];
 extern VecXZ sD_fielderStartPositions[4];
 extern void fn_800115C8(s8 player);
-extern void kinoko_initPulseTextures(void);
 extern void fn_3_106EB0(void);
 extern void minigameQueueHudEvent(int a, int b);
 extern void fn_80011578(void);
-extern void fn_80011604(void* model, void (*cb)(void*, GXTevStageID*, GXTexCoordID*, GXTexMapID*, s8*, s8*));
+extern void fn_80011604(s8 index, u32 value);
 extern u8 lbl_800EFBA4[0x10];
 extern u16 lbl_3_data_81FC[0x30];
 extern u8 minigameIntroFrames[2];
@@ -78,8 +78,6 @@ extern u8 sD_timeLimitSeconds[5];
 extern BOOL checkForPauses(void);
 extern f32 lbl_3_data_21A14[6];
 extern s16 sD_starTimings[6];
-extern void kinoko_startPulseGlow(s8 charID, u8 alt);
-extern void kinoko_startRibbon(s8 charID);
 extern f32 sD_powerupConsts[6];
 extern f32 lbl_3_data_21A64[9];
 extern s16 lbl_3_data_21A04[8];
@@ -659,7 +657,7 @@ void sD_UpdateStar(void) {
                 }
             }
             starDash_startSparks(best);
-            fn_80011604((void*)(s32)(s8)best, sD_PulseTevCallback);
+            fn_80011604(best, (u32)sD_PulseTevCallback);
             if (g_d_GameSettings.exhibitionMatchInd == 0 && best == scoutState.humanTeam) {
                 starMissionsMinigamesSpecialAction(STAR_MISSION_MINIGAME_EVENT_CHAIN_CHOMP_SPRINT, 0, 0);
             }
