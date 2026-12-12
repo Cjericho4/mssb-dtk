@@ -1,8 +1,8 @@
-# game/game/stadium/sta_c3  (.text 99.39%, 30/32 functions matched)
+# game/game/stadium/sta_c3  (.text 99.56%, 31/32 functions matched)
+
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| loadYoshiPark | pending | 96.99 | missing r16 copy and constant address spill in the placement loop |
-| controlYoshiParkPlants | pending | 98.96 | plant and ball registers are reversed throughout the function |
+| loadYoshiPark | pending | 96.99 | Placement loop needs an r16 copy and a spilled constant address. |
 
 ## loadYoshiPark
 dead ends:
@@ -11,15 +11,9 @@ dead ends:
 worked:
 - Use ActorObjectTable entries for both model groups. Keep the one-entry idle group separate.
 - Keep the placement cursor and the draw cursor distinct. The count is signed.
-next: Trace the plant pointer copy at loop entry. The target uses r16 only for the inlined reset and animation setup.
-
-## controlYoshiParkPlants
 dead ends:
-- A ball pointer in the outer or live-ball scope changes scheduling and register allocation.
-- A whole-vector store changes the component copy.
-worked:
-- Use a shared sound helper and write the horizontal velocity before the vertical component.
-next: Compare the lifetime of the ball address across the state switch. All differences are r30 and r31.
+- A temporary plant pointer at the loop top, an initializer-specific cursor or synchronized increments still leave the wrong register live. The target uses r3 for the first three byte fields and r16 for both initializers.
+next: Check for a helper that takes the object and plant views as separate arguments.
 
 ## Open questions
 - deadBallReason values 1 and 3 (Ghidra: home run, ground-rule double) are enum-shaped, but no enum exists in the headers.

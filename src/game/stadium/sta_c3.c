@@ -546,7 +546,7 @@ void controlYoshiParkPlants(YoshiPlantObj* plant) {
             Mtx m;
             Vec held = { 0.0f, 0.0f, 0.0f };
 
-            PSMTXCopy(((YoshiModelRootJoints*)((StadiumModel*)plant->actor)->root)->joints->holdNode->worldMtx, joint);
+            PSMTXCopy(((YoshiModelRootJoints*)plant->actor->actor)->joints->holdNode->worldMtx, joint);
             CTRLBuildMatrix(&plant->control, m);
             PSMTXConcat(m, joint, m);
             PSMTXMultVec(m, &held, &held);
@@ -876,7 +876,7 @@ void fn_3_E25D0(YoshiPlantObj* plant, u32 anim) {
     actorSetAnimBank(plant->actor, plant->animBank);
     if (anim != 0 && anim != 2 && anim != 3) {
         plant->actor->applyFlags = 2;
-        updateBoneParam(plant->actor->actor, plant->actor->applyFlags & 1);
+        updateBoneParam(plant->actor->actor, (u8)(plant->actor->applyFlags & 1));
     }
     plant->animFrame = plant->actor->animFrame;
     plant->curAnim = anim;
