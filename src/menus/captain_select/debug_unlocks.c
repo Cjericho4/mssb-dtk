@@ -61,7 +61,7 @@ void fn_2_14164(controllerInputStruct *input) {
         capSelectState.debugUnlockCharacter = 0;
         capSelectState.debugUnlockPage = DEBUG_UNLOCK_ROOT;
         capSelectState.debugUnlockCursor = DEBUG_UNLOCK_CHARACTERS;
-        capSelectState._4B = 0;
+        capSelectState.debugUnlockMenu = 0;
     }
 }
 

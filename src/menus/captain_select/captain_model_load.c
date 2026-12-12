@@ -297,7 +297,6 @@ void fn_2_16CE0(void);
 void fn_2_16A98(int idx, int anim, u8 loop, u8 val, s16 frameScale, int unused, u8 speedDiv);
 void captainSelect_setModelVisible(int idx, int flag);
 u8 captainSelect_isModelVisible(int idx);
-void captainSelect_setShowModelOnLoad(int port, int value);
 u8 captainSelect_getShowModelOnLoad(int port);
 void fn_2_16870(void);
 

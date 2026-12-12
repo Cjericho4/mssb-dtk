@@ -160,7 +160,7 @@ typedef struct CapSelectState {
     /* 0x42 */ u8 modelLoadQueued[4];
     /* 0x46 */ u8 showModelOnLoad[4];
     /* 0x4A */ u8 debugCameraMenu;
-    /* 0x4B */ u8 _4B;
+    /* 0x4B */ u8 debugUnlockMenu;
     /* 0x4C */ s8 debugUnlockCharacter;
     /* 0x4D */ E(s8, CHAR_ID) debugStarCharacter;
     /* 0x4E */ s8 debugStadium;
