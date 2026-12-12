@@ -1,8 +1,7 @@
-# game/game/pitching/pitcher  (.text 99.66%, 39/42 functions matched)
+# game/game/pitching/pitcher  (.text 99.66%, 40/42 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | pitchSetPhysicsConstants | pending | 93.77 | Register numbering on the veloZ/ballZ block; target reloads the 0x4330 bias constants per use |
-| estimateXAndFrameAtBatterZ | pending | 99.81 | Last fmuls has its operands reversed |
 | pitchInAirFunction | pending | 99.94 | Batter address and the projection registers differ |
 
 ## pitchSetPhysicsConstants
@@ -15,20 +14,6 @@ worked:
 - minigamePlayerSelectedOrder read as an s8 lvalue via MINIGAME_SELECTED_ORDER (88.27 -> 89.01)
 - Use the constant row directly and load ballZ before the X and Y velocity stores (93.77%).
 next: check how the compiler groups the 0x4330 bias and adjacent float constants before the frame loop.
-
-## estimateXAndFrameAtBatterZ
-worked:
-- ballVelocity.y in the air-resistance and deceleration updates; loop tested as !(posZ < z); posZ loaded before the early return (70.19 -> 85.50)
-- posZ and posX declared before velX/velY/velZ; final expression split into a temp to avoid fmadds (-> 88.75)
-- pitchCurveVeloV1 kept as local `curve` before the early return (-> 93.56)
-- Loop written as for (;;) with break so MWCC stops auto-inlining it (score not logged)
-dead ends:
-- Loop invariants cached in locals up front: 82.69; assigned after the early return: 93.56 (no change)
-- do/while loop form: MWCC auto-inlines it; while (!(posZ < z)): 92.02
-- VecXYZ struct copies: 17.27
-- 72-combination statement-order grid, declaration orders, init styles: identical FPR numbering
-- Keep resistance and deceleration in locals after the early return. Update velocity in X, Z, Y order and reuse the distance local for the projected X displacement (99.81%).
-next: inspect the final fmuls at +0xBC. The target uses f0,f0,f1. The build uses f0,f1,f0. Separate product locals and an inline interpolation helper do not fix it.
 
 ## pitchInAirFunction
 worked:

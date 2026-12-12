@@ -1555,7 +1555,7 @@ void fn_3_70838(void) {
 }
 
 // .text:0x00070768 size:0xD0 mapped:0x806AF7FC
-int estimateXAndFrameAtBatterZ(f32* outX, f32 z, int applyCurve) {
+int estimateXAndFrameAtBatterZ(f32* outX, f32 z, BOOL applyCurve) {
     int frames = 0;
     f32 posZ = g_Pitcher.ballCurrentPosition.z;
     f32 posX = g_Pitcher.ballCurrentPosition.x;
@@ -1569,7 +1569,8 @@ int estimateXAndFrameAtBatterZ(f32* outX, f32 z, int applyCurve) {
     f32 resistance;
     f32 deceleration;
     f32 newVelZ;
-    f32 distance;
+    f32 fraction;
+    f32 offsetX;
 
     if (posZ < z) {
         return 0;
@@ -1594,16 +1595,19 @@ int estimateXAndFrameAtBatterZ(f32* outX, f32 z, int applyCurve) {
         velY *= deceleration;
         posX += velX;
         posZ += velZ;
-        if (applyCurve != 0) {
+        if (applyCurve) {
             posX += curve;
         }
         if (posZ < z) {
             break;
         }
     }
-    distance = posZ - prevZ;
-    distance = (1.0f - (posZ - z) / distance) * (posX - prevX);
-    *outX = prevX + distance;
+    fraction = posZ - prevZ;
+    fraction = 1.0f - (posZ - z) / fraction;
+    // Include the last curve step in the horizontal displacement.
+    velX = posX - prevX;
+    offsetX = velX * fraction;
+    *outX = prevX + offsetX;
     return frames;
 }
 

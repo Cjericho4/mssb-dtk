@@ -13,7 +13,7 @@ void fn_3_70280(void);
 void pitchCall(void);
 BOOL isPitchXInStrikeZone(f32 x);
 void checkPitchAtStrikePlane(int plane);
-int estimateXAndFrameAtBatterZ(f32* outX, f32 z, int flag);
+int estimateXAndFrameAtBatterZ(f32* outX, f32 z, BOOL applyCurve);
 void fn_3_70838(void);
 void fn_3_709B4(void);
 void fn_3_70AEC(void);
