@@ -33,6 +33,7 @@
 #define HUGE_ANIM_ACTOR_TABLE_COUNT 7
 #define HUGE_ANIM_LIGHT_COUNT 4
 #define HUGE_ANIM_BANK_COUNT 16
+#define HUGE_ANIM_RUNNER_COUNT 4
 #define HUGE_ANIM_LOAD_SLOT_COUNT 3
 #define HUGE_ANIM_MODEL_SOURCE_COUNT 60
 
@@ -99,7 +100,13 @@ typedef struct HugeAnimStruct {
             /*0x2C8C*/ void* modelData;
             /*0x2C90*/ u32 _2C90;
             /*0x2C94*/ s32 _2C94[6];
-            /*0x2CAC*/ struct ANIMBank* animBanks[HUGE_ANIM_BANK_COUNT];
+            /*0x2CAC*/ union {
+                struct ANIMBank* animBanks[HUGE_ANIM_BANK_COUNT];
+                struct {
+                    /*0x2CAC*/ struct ANIMBank* _2CAC;
+                    /*0x2CB0*/ struct ANIMBank* runnerBanks[HUGE_ANIM_RUNNER_COUNT];
+                };
+            };
             /*0x2CEC*/ s32 _2CEC[20];
             /*0x2D3C*/ HugeAnimLoadSlot loadSlots[HUGE_ANIM_LOAD_SLOT_COUNT];
             /*0x2D60*/ s32 _2D60;
@@ -116,6 +123,9 @@ typedef struct HugeAnimStruct {
             /*0x2D77*/ u8 loadState;
             /*0x2D78*/ u8 _2D78;
             /*0x2D79*/ u8 currentSlot;
+            /*0x2D7A*/ u8 _2D7A[0x2D89 - 0x2D7A];
+            /*0x2D89*/ E(s8, CHAR_ID) runnerCharId[HUGE_ANIM_RUNNER_COUNT];
+            /*0x2D8D*/ u8 bankLoadStep;
         };
     };
     /*0x2D90*/ void* starAnimRelated;

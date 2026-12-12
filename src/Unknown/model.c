@@ -129,7 +129,9 @@ typedef struct ModelLoadTask {
 typedef struct ModelLoadObject {
     /* 0x000 */ u8 _000[8];
     /* 0x008 */ void* modelData;
-    /* 0x00C */ u8 _00C[0x2C - 0xC];
+    /* 0x00C */ u8 _00C[0x14 - 0xC];
+    /* 0x014 */ ANIMBank* runnerBank;
+    /* 0x018 */ u8 _018[0x2C - 0x18];
     /* 0x02C */ struct ModelSlotBlock* effect;
     /* 0x030 */ struct ModelOwner* owner;
     /* 0x034 */ u8 _034[0x252 - 0x34];
@@ -502,6 +504,8 @@ static inline void linkHandItemNode(ModelObject* cur, u8 flag) {
 #define HUGE_U8(off) (*(u8 *)(hugeAnimStruct + (off)))
 #define CHAR_RECORD_U32(id, off) (*(u32 *)((u8 *)lbl_803CB790 + (id) * 0x130 + (off)))
 #define CHAR_RECORD_COUNT 54
+#define CHARACTER_FILE_COUNT 19
+#define FIRST_RUNNER_SLOT 9
 #define OBJECT_SLOT_STRIDE 0x27C
 #define STADIUM_POOL_OBJECT_SIZE 0x27C
 #define STADIUM_POOL_COUNT 13
@@ -2169,8 +2173,8 @@ void fn_80011A60(void) {
     int j;
     int idx;
 
-    for (i = 0; i < 4; i++) {
-        idx = i + 9;
+    for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
+        idx = i + FIRST_RUNNER_SLOT;
         if (hugeAnimStruct.objectPtrs[idx] != NULL) {
             effect = hugeAnimStruct.objectPtrs[idx]->effect;
             if (effect != NULL && hugeAnimStruct.objectPtrs[idx]->objIndex == idx) {
@@ -3561,8 +3565,8 @@ BOOL fn_80017098(int team, int player, int mode, int objIndex, int variant, CHAR
             }
         }
         task = (ModelLoadTask*)insertSceneTask(fn_800177B4, 0);
-        if (objIndex >= 9) {
-            for (slot = 9; slot < HUGE_ANIM_OBJECT_COUNT; slot++) {
+        if (objIndex >= FIRST_RUNNER_SLOT) {
+            for (slot = FIRST_RUNNER_SLOT; slot < HUGE_ANIM_OBJECT_COUNT; slot++) {
                 if (hugeAnimStruct.slotOwner[slot] < 0) {
                     break;
                 }
@@ -3594,54 +3598,55 @@ BOOL fn_80017098(int team, int player, int mode, int objIndex, int variant, CHAR
 }
 
 BOOL fn_80017340(int slot) {
-    u8* rec = HA_SLOTS.pool[slot];
-    s32 used[4];
+    ModelLoadObject* obj = &hugeAnimStruct.poolObjects[slot];
+    BOOL used[HUGE_ANIM_RUNNER_COUNT];
+    s32 fileIndex;
+    ModelLoadObject* other;
     s32 j;
     s32 i;
-    s32 free;
 
-    if (*HA(0x2D8D) == 0) {
-        used[0] = 0;
-        used[1] = 0;
-        used[2] = 0;
-        used[3] = 0;
-        for (i = 0; i < 4; i++) {
-            for (j = 0; j < 4; j++) {
-                u8* obj = HA_OBJ(9 + i);
+    if (hugeAnimStruct.bankLoadStep == 0) {
+        for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
+            used[i] = FALSE;
+        }
+        for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
+            s32 index = i + FIRST_RUNNER_SLOT;
 
-                if (obj != NULL) {
-                    if ((s8)rec[0x252] == (s8)*HA(0x2D89 + j)) {
-                        *(u32*)(rec + 0x14) = ((u32*)HA(0x2CB0))[j];
+            for (j = 0; j < HUGE_ANIM_RUNNER_COUNT; j++) {
+                other = hugeAnimStruct.objectPtrs[index];
+                if (other != NULL) {
+                    if (obj->charId == hugeAnimStruct.runnerCharId[j]) {
+                        obj->runnerBank = hugeAnimStruct.runnerBanks[j];
                         return TRUE;
                     }
-                    if ((s8)obj[0x252] == (s8)*HA(0x2D89 + j)) {
-                        used[j] = 1;
+                    if (other->charId == hugeAnimStruct.runnerCharId[j]) {
+                        used[j] = TRUE;
                         break;
                     }
                 }
             }
         }
-        for (j = 0; j < 4; j++) {
-            if (used[j] == 0) {
-                HA_SLOTS.flags[0x2D89 - 0x2D6A + j] = -1;
+        for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
+            if (!used[i]) {
+                hugeAnimStruct.runnerCharId[i] = CHAR_ID_NONE;
             }
         }
-        for (free = 0; free < 4; free++) {
-            if ((s8)*HA(0x2D89 + free) < 0) {
+        for (i = 0; i < HUGE_ANIM_RUNNER_COUNT; i++) {
+            if (hugeAnimStruct.runnerCharId[i] < 0) {
                 break;
             }
         }
-        *HA(0x2D89 + free) = rec[0x252];
-        *(u32*)(rec + 0x14) = ((u32*)HA(0x2CB0))[free];
+        hugeAnimStruct.runnerCharId[i] = obj->charId;
+        obj->runnerBank = hugeAnimStruct.runnerBanks[i];
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            i = (s8)rec[0x252] * 0x13 + 0xB;
+            fileIndex = obj->charId * CHARACTER_FILE_COUNT + 11;
         } else {
-            i = (s8)rec[0x252] * 0x13 + 3;
+            fileIndex = obj->charId * CHARACTER_FILE_COUNT + 3;
         }
-        ARAMTransfer((u8*)lbl_803CB790 + i * 16, *(s32*)(rec + 0x14), 0, 0);
-        *HA(0x2D8D) = 1;
-    } else if ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
-        ANIMGet(*(void**)(rec + 0x14));
+        ARAMTransfer(&((MatchFileDescriptor*)lbl_803CB790)[fileIndex], (s32)obj->runnerBank, 0, 0);
+        hugeAnimStruct.bankLoadStep = 1;
+    } else if (MODEL_ANIM_READY) {
+        ANIMGet(obj->runnerBank);
         return TRUE;
     }
     return FALSE;
@@ -3662,7 +3667,7 @@ BOOL fn_8001758C(u8* state, s32 slot, E(u8, CHAR_ID) charId, u8 team, u8 player,
             obj->charId = charId;
             obj->mode = mode;
             obj->variant = variant;
-            fileIndex = obj->charId * 19;
+            fileIndex = obj->charId * CHARACTER_FILE_COUNT;
             roster = &inMemRoster[team][player];
             obj->fieldingArm = roster->stats.FieldingArm;
             obj->battingStance = roster->stats.BattingStance;
