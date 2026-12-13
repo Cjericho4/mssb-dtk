@@ -1,42 +1,24 @@
-# main/Unknown/particle_effects  (.text 99.09%, 47/69 functions matched)
+# main/Unknown/particle_effects  (.text 99.54%, 59/69 functions matched)
 readability pass pending: fn_800340F4, fn_80034120, fn_800335EC; GX enum names in every draw function except minigamesGXStuff, fn_80033CC8 and fn_80033B58 (codegen-neutral, do in one sweep)
 
-The remaining functions have previous attempts. The unit also needs its own data before it can flip to `Object(Matching)`: .data, .bss, .sdata and .sbss are 0% (lbl_803CBC70..lbl_803CBC84 and the tables are not defined in C), and the float constants are `@NNN` pool entries, not the target's named `.sdata2`/`.rodata` symbols. Several matched functions differ in objdiff only by those names. Other sections: .rodata 85.33, .sdata2 93.15, extab 99.57, extabindex 99.28.
+The 0x79A40-byte .bss now matches. The 1025 cosine entries end at 0x8017FD6C. The next 0x20C bytes have no known type. The rotation, inverse and view matrices start at 0x8017FF78, 0x8017FFA8 and 0x8017FFE0. The view matrix has 32-byte alignment. The four corners start at 0x80180010. Use the per-array declarations and check the symbols with nm. The layout follows nlopez99/mssb-decomp at 07169dc9d, a94c3534b and a84a9760d.
+
+Before linking, recover .data, .sdata and .sbss. The float pools, extab and extabindex still differ. The group and node pools occupy 0x600 and 0x78000 bytes. Both use 0x60-byte records.
 
 Functions are defined highest address first (`-inline deferred`), after the static inline helpers, the data and a forward-declaration block for all 69 functions. Insert new code at its address position. Each function that was inside a `#pragma dont_inline` range has its own on/reset pair; fn_800332B8 must stay `dont_inline` (callers lose 25 to 60 points when it inlines).
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_800328E0 | exhausted | 92.42 | corner stores through a second base register (gfx+0x1410); store order; registers |
-| fn_80027968 | exhausted | 94.51 | `divwu` by 7 for the hop count; prologue frame; gfx+0x90 pointer form (3052 vs 3012) |
+| fn_80027968 | exhausted | 94.97 | `divwu` by 7 for the hop count; prologue frame; gfx+0x90 pointer form (3052 vs 3012) |
 | fn_80031F34 | exhausted | 96.92 | `slwi` scheduled before `li r3,0x20` at the alloc call |
-| fn_8003414C | exhausted | 97.00 | target keeps viewA and the quad pointer in registers; ours folds stores to r31+offset |
-| maybeTexOrSpriteRelated | exhausted | 98.18 | frame 0x10 larger and one more saved register; quad/q kept apart (1432 vs 1436) |
+| maybeTexOrSpriteRelated | exhausted | 98.64 | register assignment after the depth sort, 1436 bytes on both sides |
 | fn_8002B014 | exhausted | 98.19 | inlined sort's `n = count` copy before the alloc; list B link/removedTail registers |
-| allocParticleEffect | exhausted | 98.25 | `mr` copy of fn_800337CC's result into g (308 vs 312) |
-| fn_80031034 | exhausted | 98.32 | stack layout; node r17 vs r23 after the sort; quad-base folding |
-| fn_800332B8 | exhausted | 98.45 | angle spilled to the stack across PSVECCrossProduct; `mr` before the last lookup |
-| fn_80030470 | exhausted | 98.65 | inlined linkNewGroup: constant order and the insert pointer register |
+| fn_80031034 | exhausted | 99.93 | Six depth-sort count uses differ. Target uses r22 and the object uses r27. |
 | fn_8002B400 | exhausted | 98.78 | node[0x4E] zero from delay's register; delay/node register swap (1020 vs 1016) |
 | fn_80030D88 | exhausted | 98.80 | arg copy `mr r5,r4` scheduled after the count load |
 | fn_80029CC8 | exhausted | 98.84 | stack layout: proj at 0x34, texObj at 0x40 (target texObj 0x34, proj 0x54) |
-| spawnPeachStarEffect | exhausted | 98.89 | angLo/spread FPR swap; one schedule difference in the size block |
 | fn_80028F48 | exhausted | 99.02 | node r24 / prevTex r27 swapped against the target |
 | spawnDaisyStarEffect | exhausted | 99.15 | lifeLo/lifeRange/delayLo registers; float callee-saved groups; spill slots |
-| fn_80026998 | exhausted | 99.64 | linkNewGroup result copy (1220 vs 1216) |
-| fn_8002D82C | exhausted | 99.67 | colour-step loop registers (i/node/byte pointer) |
-| fn_8002AC68 | exhausted | 99.81 | 0.5 constant in f6 (target f5) |
-| fn_8002ECA0 | exhausted | 99.86 | alive (target r28) and link (target r25) swapped |
-| fn_800317C4 | exhausted | 99.94 | f20/f21 swap between the sin and cos values |
-| fn_8002C56C | exhausted | 99.98 | one `add` with swapped operands in the `total` sum |
-
-## fn_800328E0
-dead ends:
-- Corner block as `setQuadCorners(Vec*, w, h)` inline: 91.38 (not kept). Node loaded after the quad assignment: 89.76.
-- Quad pointer initialised at declaration, `qp = quad` before the loop, first store via gfx->quad: no change.
-- Nested 2x2 vertex loops: 75.3. drawQuadVerts is kept (+0.16).
-- `s32 i`: 91.09. `u32 i` scores higher and is kept, though the target compares signed (cmpwi).
-next: find what makes the target hold gfx+0x1410 in its own register (r29) for corners 1..3, e.g. a struct-typed local for the quad buffer.
 
 ## fn_80027968
 dead ends:
@@ -54,15 +36,6 @@ dead ends:
 - Early return guard: 97.38 here, fn_8002B014 94.48.
 next: none. A spelling that gives the stand-alone the early copy and the inlined copies the late one was not found.
 
-## fn_8003414C
-dead ends:
-- Translation zeros reversed, chained, through an MtxPtr: same. Copy-and-clear inline around PSMTXCopy: same.
-- q++ pointer walk 92.00; q initialised at its declaration 88.51; inline building and transforming the quad: 92.75.
-worked:
-- multVecArray(Mtx, Vec*, n) inline for the transform loop: 94.55 objdiff, 97.0 report.
-- Literals lose here (each line -2 to -3.5): this function reads the named constants lbl_803CC650/lbl_803CC5F0.
-next: none. Same unsolved pattern as maybeTexOrSpriteRelated (first quad store off the gfx base, the rest off a pointer register).
-
 ## maybeTexOrSpriteRelated
 dead ends:
 - Sort through sortNodesByDepth / fn_80031F34: 91.79 to 96.70. The sort is written out here (no inner count re-test or copy in the target).
@@ -70,8 +43,8 @@ dead ends:
 - Corner stores through gfx->quad or q in any split: the compiler still folds every store to gfx+offset.
 - tlutObj and sort temp declaration positions: no change.
 worked:
-- Per-node `q = gfx->quad` used by the transform and walked by the vertex loop; `s32 alive = 0` first; sort `Vec tmp` at function scope after texObj.
-next: target frame is tlutObj 0x10, sort temp 0x1c, texObj 0x28, size 0x90 with r21 saved, and quad held in r30 across the loop. No form reproduced the extra 12-byte object.
+- Keep the explicit sort. Call fn_8003403C and fn_80033CC8 inside the loop. Both inline. All 359 instruction mnemonics now agree.
+next: check the live ranges at the sort. The target assigns alive to r24 and the node to r28. The current build uses r28 and r27.
 
 ## fn_8002B014
 dead ends:
@@ -82,36 +55,13 @@ worked:
 - List B `removedHead = removedTail = NULL`: 98.19.
 next: none without the rejected fn_80031F34 trade.
 
-## allocParticleEffect
-dead ends:
-- linkNewGroup written out by hand: 97.92. linkNewGroupOrNull, or the call passed straight as the argument: 93.70. `g = lbl_803CBC80; if (fn_800337CC(g, ...) == NULL) return NULL;`: 95.71, 90.45 with linkNewGroup. A void linkNewGroup: 93.0.
-next: none. The copy is fn_800337CC's result into g; the target keeps lbl_803CBC80 (r12) as g throughout.
-
 ## fn_80031034
 dead ends:
-- Corner stores through gfx->quad 97.77, also the MultVec loop 95.88, no quad pointer 95.25, quad set inside the loop 97.51, a setShiftedQuad inline: same.
-- All 24 orders of tlutObj, sort temp, shift, half: 97.34 to 97.36. Shift filled before half 96.31.
-- TextureBody index form 97.11; multVecArray for the transform 96.82.
+- Reordering texture and sort locals did not recover the count register.
+- The sort variants that align the register lower fn_80031F34 or fn_8002B014.
 worked:
-- sortNodesByDepth with an `Mtx` parameter (gfx->viewB here): 97.17.
-- Half-size as one ternary then `if (off > 0) off = -off;`: size 1936 = target (the target copies the temp with `fmr`).
-- removedTail cleared before removedHead; base/tex declaration swap; drawQuadVerts.
-next: none. Target stack low to high: tlutObj, sort temp, shift, half, texObj; ours temp, half, shift, tlutObj.
-
-## fn_800332B8
-dead ends:
-- `volatile f32 angle` reproduces the spill (98.73) but is not plausible source. Not kept.
-- Rotation block as a static inline: 89.38 inside the dont_inline region (becomes a call); defined above the region 97.89; quaternion-only inline 97.95. acos after the cross product 93.76.
-- b as a ternary 97.31. `out->x *=`: same.
-worked:
-- PSVECMag truth tests; `a = (hi1 != lo1) ? a + rand() % span : a`; Vec declarations cross, up, copy. Frame layout now matches.
-next: none. The target spills angle to 0x14(r1) across PSVECCrossProduct (ours keeps f30) and copies b with `mr r0,r29` before the last lookup.
-
-## fn_80030470
-dead ends:
-- linkNewGroup body variants: for-loop insert 93.94 (also costs fn_80026998), link through succ 96.85, prev/succ swap: same.
-- Separate ng local 95.60; nested call or linkNewGroupOrNull: same. Sweep: 11 variants, nothing.
-next: none. Inside the inlined linkNewGroup the target schedules `li 1` before `li 0x11` and holds the insert pointer in r12 (ours r30).
+- Use SwirlParticle fields, unlink through the previous next pointer and share sortNodesByDepth.
+next: Check the lifetime of the 12-bit count across the inlined sort without changing its other callers.
 
 ## fn_8002B400
 dead ends:
@@ -139,13 +89,6 @@ worked:
 - perp and quad as one `struct { Vec perp; Vec quad[4]; } corners` (the target holds &perp and &quad[1..3] in registers): 98.44. `scaleA / 2.0f`.
 next: none. Target frame: tlutObj 0x10, p 0x1c, eye 0x28, texObj 0x34, proj 0x54, corners 0x60.
 
-## spawnPeachStarEffect
-dead ends:
-- `f32 spread` declared first 98.57, after angLo 98.54, before sizeLo 98.54, last 98.68, after radius: same. spread computed before PSVECSubtract: 93.67.
-worked:
-- Locals in the target's stack-slot order; angLo first and angRange after radius; cs/sn lookups in locals before the radius stores; `radius = 1.4142135f * ((lo + range * rand / 32767) / 2.0f)`.
-next: none. angLo and spread swap f19/f26.
-
 ## fn_80028F48
 dead ends:
 - Texture block as a call to fn_80033B58(base, idx, 0, 0): 98.23 here and worse at every other texture site. The blocks are written out.
@@ -161,48 +104,6 @@ dead ends:
 worked:
 - velRange, velLo, scaleLo declared first and `sign` last; cs/sn locals; the radius form from spawnPeachStarEffect; ranges from the lo locals (`lifeRange = c[10] - lifeLo`).
 next: none. Very order-sensitive; the current order is the best seen.
-
-## fn_80026998
-dead ends:
-- linkNewGroupOrNull in the new-group branch (with ng, g, found, nested): 98.68. Single-exit fn_800337CC: costs fn_8002955C/fn_8002C2D0. Calling allocParticleEffect: identical code.
-worked:
-- Block-local `ParticleGroup* ng` for the new-group branch: 99.57.
-- `if (linkNewGroup(ng, ...) != NULL) initSparkNodes(ng, src);`: 99.64.
-next: none. The target keeps the group in r8 and zeroes r8 on the null path; ours `li r3,0` / `mr r3,r8`.
-
-## fn_8002D82C
-dead ends:
-- Colour clamp as a stepColorChannel inline: same; with a literal 3 for the trailing call 99.23. `s32 i` first or last: same. Float steps by index with `+=`: 95.82. Sweep: 53 variants, nothing.
-worked:
-- node[0x4F] read at each corner; `Vec eye` declared before `GXTlutObj tlutObj` (stack now matches).
-next: none. Colour loop: target i r4, node r5, byte pointer r6; ours r6/r4/r5.
-
-## fn_8002AC68
-dead ends:
-- `0.5f * x`, a `half` local 99.51, w before h 99.46, `-(x * 0.5f)` 97.86, nw/nh locals, one of h/w as a local (99.51 / 99.42), z stores first 99.40.
-- drawQuadVerts: 99.19 (not kept).
-worked:
-- `s32 idx = item[0x4D]` with the TextureBody index form; x/z corner stores first, then y in reverse; corners read straight from the item.
-next: none. 0.5 lands in f6, target f5.
-
-## fn_8002ECA0
-dead ends:
-- drawQuadVerts does not apply (8 vertices, run-time primitive). TextureBody index form 97.66.
-- `alive++` before `link = node`: same; life test inverted 97.76; alive first 98.67; `continue` with a duplicated `node = *link` 98.68; `while ((node = *link) != NULL)`: same. Sweep: 55 variants.
-worked:
-- idx read right after base; declarations node, link, removedHead, removedTail, alive.
-next: none. alive (target r28) and link (target r25) swapped.
-
-## fn_800317C4
-dead ends:
-- Declaration orders of s/co/sinV/cosV: inert. Lookups in swapped order 93.56. `vel * sinV`: 99.78. Cos before sin 93.5; lookups inlined at the stores 71.3.
-next: none. The sin table value lands in f21 (target f20).
-
-## fn_8002C56C
-dead ends:
-- All six orders and both associations of the three halfword terms in `total`: 99.75 to 99.79. `0x42 + 0x44 + 0x46` fixes the add but swaps the two loads.
-- `total` declared first or before elapsed 99.71; u32 total; total before rem: same.
-next: none. One `add r26, r8, r9` with swapped operands.
 
 ## Open questions
 - Particle group type ids (0xF, 0xC, 0xA, 9, 6, 5, 4, ...) and priorities (0x80, 0x11, 0x12, 0x10) are enum-shaped; no enum exists.

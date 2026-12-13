@@ -4,6 +4,7 @@
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/rand.h"
+#include "Unknown/particle_effects.h"
 #include "Dolphin/stl.h"
 #include "static/UnknownHomes_Static.h"
 
@@ -24,29 +25,32 @@ extern StarSwingSharedEffectsBlock lbl_3_common_bss_35154;
 extern void setDaisyStarEffectTarget(VecXYZ* pos);
 extern void setPeachStarEffectTarget(VecXYZ* pos);
 extern void spawnDaisyStarEffect(VecXYZ* pos, VecXYZ* vel, StarSwingEntryB* entry);
-extern void spawnPeachStarEffect(VecXYZ* pos, VecXYZ* vel, StarSwingEntryA* entry);
 
 // lbl_3_data_26F78: star-pitch effect tuning, indexed by side (0 = Peach, 1 = Daisy)
-static StarSwingEntryA starPitchTargets[2] = {
+static DriftParams starPitchTargets[2] = {
     // Peach
     {
-        0, 22, 0x80, 0, 50000, 100000, 10, 0x20, 0x20, -3000000, 6000000, -4500000, 4500000, 0x80, -100000, 0, 0, 0
+        0, 22, 0x80, 0, {50000, 100000}, 10, 0x20, 0x20,
+        {-3000000, 6000000}, {-4500000, 4500000}, 0x80, {-100000, 0}, {0, 0}
     },
     // Daisy
     {
-        0, 40, 0x80, 0, 70000, 90000, 10, 0x20, 0x20, -3000000, 6000000, -4500000, 4500000, 0x80, -100000, 0, -4500000, 4500000
+        0, 40, 0x80, 0, {70000, 90000}, 10, 0x20, 0x20,
+        {-3000000, 6000000}, {-4500000, 4500000}, 0x80, {-100000, 0}, {-4500000, 4500000}
     },
 };
 
-// lbl_3_data_27008: star-swing effect tuning; unk38/unk3c are the 60-90% random target range
-static StarSwingEntryA starSwingTargets[2] = {
+// lbl_3_data_27008: star-swing effect tuning; target gives the 60-90% random target range
+static DriftParams starSwingTargets[2] = {
     // Peach
     {
-        0, 22, 0x100, 0, 80000, 150000, 50, 0x20, 0x20, -6000000, 6000000, -4500000, 4500000, 0x20, 6000000, 9000000, 0, 0
+        0, 22, 0x100, 0, {80000, 150000}, 50, 0x20, 0x20,
+        {-6000000, 6000000}, {-4500000, 4500000}, 0x20, {6000000, 9000000}, {0, 0}
     },
     // Daisy
     {
-        0, 40, 0x100, 0, 80000, 150000, 50, 0x20, 0x20, -6000000, 6000000, -4500000, 4500000, 0x20, 6000000, 9000000, -4500000, 4500000
+        0, 40, 0x100, 0, {80000, 150000}, 50, 0x20, 0x20,
+        {-6000000, 6000000}, {-4500000, 4500000}, 0x20, {6000000, 9000000}, {-4500000, 4500000}
     },
 };
 
@@ -134,7 +138,7 @@ void peachDaisyStarEffect_setup(int side) {
         }
 
         {
-            f32 endZ = (f32)starPitchTargets[side].unk38 / 100000.0f;
+            f32 endZ = (f32)starPitchTargets[side].target[0] / 100000.0f;
 
             memcpy(&vA, &g_Pitcher.ballCurrentPosition, sizeof(VecXYZ));
             memcpy(&vB, &g_Pitcher.ballVelocity, sizeof(VecXYZ));
@@ -156,8 +160,8 @@ void peachDaisyStarEffect_setup(int side) {
                 daisyPitchEffect.frames = starPitchTargets[side].frameCount;
                 spawnDaisyStarEffect(&vB, &vA, &daisyPitchEffect);
             } else {
-                starPitchTargets[side].unk0 = lbl_3_common_bss_35154.unk4;
-                spawnPeachStarEffect(&vB, &vA, &starPitchTargets[side]);
+                starPitchTargets[side].texture = lbl_3_common_bss_35154.unk4;
+                spawnPeachStarEffect((Vec*)&vB, (Vec*)&vA, &starPitchTargets[side]);
             }
         }
         break;
@@ -190,9 +194,9 @@ void peachDaisyStarEffect_setup(int side) {
         } else {
             f32 lo, range;
 
-            starSwingTargets[side].unk0 = lbl_3_common_bss_35154.unk4;
-            lo = (f32)starSwingTargets[side].unk38 / 100000.0f / 100.0f;
-            range = (f32)starSwingTargets[side].unk3c / 100000.0f / 100.0f - lo;
+            starSwingTargets[side].texture = lbl_3_common_bss_35154.unk4;
+            lo = (f32)starSwingTargets[side].target[0] / 100000.0f / 100.0f;
+            range = (f32)starSwingTargets[side].target[1] / 100000.0f / 100.0f - lo;
 
             i = 0;
             while (g_Ball.physicsSubstruct.futureCoordsAndDist[i].pos.y <
@@ -209,7 +213,7 @@ void peachDaisyStarEffect_setup(int side) {
 
             vA.y = -vA.y;
             vB.y = -vB.y;
-            spawnPeachStarEffect(&vA, &vB, &starSwingTargets[side]);
+            spawnPeachStarEffect((Vec*)&vA, (Vec*)&vB, &starSwingTargets[side]);
         }
         break;
     }
@@ -218,7 +222,7 @@ void peachDaisyStarEffect_setup(int side) {
 // .text:0x0015B79C size:0x304 mapped:0x8079A830
 void peachDaisyStarPitch_updateEffectTarget(BOOL side) {
     VecXYZ pos, vel, accel;
-    f32 endZ = (f32)starPitchTargets[side].unk38 / 100000.0f;
+    f32 endZ = (f32)starPitchTargets[side].target[0] / 100000.0f;
 
     memcpy(&pos, &g_Pitcher.ballCurrentPosition, sizeof(VecXYZ));
     memcpy(&vel, &g_Pitcher.ballVelocity, sizeof(VecXYZ));

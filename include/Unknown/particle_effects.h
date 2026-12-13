@@ -64,11 +64,28 @@ typedef struct ParticleSpawnParams {
     /*0x4F*/ u8 _4F;
 } ParticleSpawnParams; // size: 0x50
 
+typedef struct DriftParams {
+    /* 0x00 */ u32 texture;
+    /* 0x04 */ s32 tex;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 frameCount;
+    /* 0x10 */ s32 size[2];
+    /* 0x18 */ s32 speed;
+    /* 0x1C */ s32 delay;
+    /* 0x20 */ s32 lifeVar;
+    /* 0x24 */ s32 yaw[2];
+    /* 0x2C */ s32 pitch[2];
+    /* 0x34 */ s32 fadeAge;
+    /* 0x38 */ s32 target[2]; /* pitch end Z or swing timing range */
+    /* 0x40 */ s32 angle[2];
+} DriftParams; // size: 0x48
+
+void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params);
 BOOL maybeTexOrSpriteRelated(u8* group);
 void fn_80026998(ParticleSpawnParams* src);
 
 void fn_80033794(void* particles);
-void* fn_800337CC(void* buf, int count, int requireAll);
+ParticleGroup* fn_800337CC(void* buf, int count, int requireAll);
 void pitchingMachinePitching(u8 arg0);
 BOOL particleGroupTypeExists(u8 id);
 void freeParticleEffect(void* effect);
