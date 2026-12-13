@@ -127,7 +127,10 @@ typedef struct CssWork {
     /* 0x59 */ u8 lineupEditMode[2];
     /* 0x5B */ u8 _5B[0x5F - 0x5B];
     /* 0x5F */ u8 swapSourceSelected[2];
-    /* 0x61 */ u8 swapSourcePosition[2]; // FIELDING_POSITION, read as s8
+    /* 0x61 */ union {
+        u8 swapSourcePosition[2];
+        E(s8, FIELDING_POSITION) swapSourceSlot[2];
+    };
     /* 0x63 */ u8 enterLineupEditAfterMove[2];
     /* 0x65 */ u8 readyAfterLineupEdit[2];
     /* 0x67 */ u8 _67[0xC4C - 0x67];    // never referenced

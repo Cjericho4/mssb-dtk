@@ -74,7 +74,10 @@ typedef struct _ChallengeTrackingStruct {
 typedef struct _SavedChallengeSlot {
     /*0x0*/ s16 charID;
     /*0x2*/ u8 battingOrder;
-    /*0x3*/ u8 fieldingPosition;
+    /*0x3*/ union {
+        u8 fieldingPosition;
+        E(s8, FIELDING_POSITION) signedFieldingPosition;
+    };
     /*0x4*/ u8 handedness; // FieldingArm * 2 + BattingStance
     /*0x5*/ u8 _5;
 } SavedChallengeSlot; // size: 0x6
@@ -102,7 +105,10 @@ typedef struct _ChallengeState {
     /*0x441C*/ E(u8, CHALLENGE_CAPTAIN) captain; // column of the scout flag max tables
     /*0x441D*/ E(u8, CHAR_ID) captainCharID;
     /*0x441E*/ E(u8, CHALLENGE_CAPTAIN) opponentCaptain;
-    /*0x441F*/ E(u8, CHAR_ID) opponentCaptainCharID;
+    /*0x441F*/ union {
+        E(u8, CHAR_ID) opponentCaptainCharID;
+        E(s8, CHAR_ID) signedOpponentCaptainCharID;
+    };
     /*0x4420*/ u8 _4420[0x4422 - 0x4420];
     /*0x4422*/ u8 stage; // column of challengeIntermediateStarBUffs_CPU; >= 4 / >= 5 gate the Bowser fight handling
     /*0x4423*/ u8 _4423[0x4445 - 0x4423];
