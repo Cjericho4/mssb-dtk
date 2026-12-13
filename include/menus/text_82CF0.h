@@ -23,6 +23,5 @@ void fn_2_8515C(void);
 void fn_2_85160(void);
 void fn_2_851A8(void);
 BOOL fn_2_85310(u16 unkR3, u16 buttons, u32 unkR5);
-void fn_2_854B0(void);
 
 #endif // !__MENUS_TEXT_82CF0_H_
