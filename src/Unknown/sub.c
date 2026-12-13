@@ -362,25 +362,34 @@ u32 multBottomBits_asFloat(u32 value, u32 scale) {
     return value;
 }
 
+// Scales each of color's four bytes by scale / 255.
 u32 byteWiseMultiply(u32 scale, u32 color) {
     int s = (u8)scale;
-    f32 f;
-    int r, g, b, a;
+    f32 scaled;
+    int channel;
     u32 result;
 
-    f = (int)(u8)color / 255.0f;
-    r = s * f;
-    f = (int)(u8)(color >> 8) / 255.0f;
-    g = s * f;
-    f = (int)(u8)(color >> 16) / 255.0f;
-    b = s * f;
-    f = s;
-    f *= (int)(color >> 24) / 255.0f;
-    a = f;
-    result = r;
-    result |= g << 8;
-    result |= b << 16;
-    result |= a << 24;
+    channel = color & 0xFF;
+    scaled = channel / 255.0f;
+    scaled = s * scaled;
+    channel = scaled;
+    result = channel;
+
+    channel = (color >> 8) & 0xFF;
+    scaled = channel / 255.0f;
+    scaled = s * scaled;
+    channel = scaled;
+    result |= channel << 8;
+
+    channel = (color >> 16) & 0xFF;
+    scaled = channel / 255.0f;
+    scaled = s * scaled;
+    channel = scaled;
+    result |= channel << 16;
+
+    channel = color >> 24;
+    channel = s * (channel / 255.0f);
+    result |= channel << 24;
     return result;
 }
 

@@ -1,4 +1,4 @@
-# main/Unknown/movie  (.text 58.52%, 7/36 functions matched)
+# main/Unknown/movie  (.text 62.41%, 7/36 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
@@ -25,10 +25,10 @@
 | fn_800AE8B8 | pending | 92.11 | case 2 clear ordering |
 | fn_800AFD4C | pending | 69.84 | inlining of fn_800B0230/fn_800B03F4 |
 | fn_800AE5B8 | pending | 44.69 | fold movieMixInto into this function |
-| fn_800AF5FC | pending | 35.57 | 64-bit timing; slot rotation order |
-| fn_800AD070 | pending | 57.71 | slot-state gating order |
-| fn_800AF1A8 | pending | 72.62 | goto-based phases; 64-bit timing |
-| MovDecodeThread | pending | 30.87 | thread restructuring; 64-bit timing |
+| fn_800AF5FC | pending | 46.89 | slot rotation order |
+| fn_800AD070 | pending | 70.69 | slot-state gating order |
+| fn_800AF1A8 | pending | 76.18 | goto-based phases |
+| MovDecodeThread | pending | 53.73 | thread restructuring |
 | YUV2RGB | pending | 22.40 | packing format and tiling unverified |
 | YUV2RGB_ | pending | 20.98 | packing format and tiling unverified |
 
@@ -102,23 +102,23 @@ next: inlining of fn_800B0230 and fn_800B03F4 (same issue as fn_800AF9B4).
 next: fold movieMixInto into this function; the target has no separate symbol for it.
 
 ## fn_800AF5FC
-next: 64-bit timing is approximated (__div2u/__div2i); slot rotation order.
+next: slot rotation order.
 
 ## fn_800AD070
 next: slot-state gating order vs asm.
 
 ## fn_800AF1A8
-next: goto-based phases (exit threading); 64-bit timing is approximated.
+next: goto-based phases (exit threading).
 
 ## MovDecodeThread
-next: thread restructuring; 64-bit timing is approximated.
+next: thread restructuring.
 
 ## Open questions
 - Data sections (.data, .sbss, .sdata, .sdata2, .rodata) score 0%. The unit's globals are only extern-declared; the data pass is not done.
 - lbl_803C7A00: symbols.txt size is 0x10, but code reads to +0x20. MovieRingB is sized by use.
 - MovieDecoder state byte at 0x1BA takes the values 0, 1, 2, 4, 8, 9, 0x10. The repo has no enum for them; left as literals.
 - OSSendMessage/OSReceiveMessage ids 0 to 4 are literals in MovDecodeThread, MovStreamThread and fn_800AE8B8. No enum.
-- 64-bit timing math (fn_800AF5FC, fn_800AD070, fn_800AF1A8, fn_800AFD4C, MovDecodeThread) uses plain 64-bit C in place of __div2u/__div2i. Expect mismatches.
+- The clock is `OSTicksToMicroseconds(OSGetTime() - unk198) / unk24`. When the audio drives it (unk1B9 bit 0), MovDecodeThread and fn_800AD070 add the audio played (`unk1A8 * 1000000 / (unk40 * 4)`); fn_800AF5FC uses the audio played alone. The 64-bit calls match in all four functions, so unk24 reads as microseconds per frame, unk40 as the sample rate and unk180 as the current frame. Fields not renamed yet.
 - fn_800ADD70: the target passes a GXColor by address; the draft passes it by value.
 - MovDecodeThread returns void* and the target returns 0 at exit. Confirm the OSCreateThread cast.
 - YUV2RGB and YUV2RGB_: packing format and 4x4 tiling are unverified. Both score about 20%.

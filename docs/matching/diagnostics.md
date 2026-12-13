@@ -41,6 +41,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - DOL shell with only prologue and epilogue → check callers before matching it empty
 - Several agents in one tree corrupt .ninja_deps → recompact
 - Merged or parallel matching work lowers a function unseen → compare each with its own snapshot
+- Large function differs only in saved registers → read scopes off the target, then search scopes and order together
 
 ### Compiler version sweep ties from GC/1.3.2 to 2.7 → version is not the lever
 Most units gave byte-identical output from GC/1.3.2 to 2.7. GC/1.2.5, 1.2.5n, 1.0 to 1.2.5 and 3.0a3 to 3.0a5 regressed many functions. A version counts as a win only if it helps the stuck functions and keeps every matched one. One 3.0 alpha lifted one function and dropped two others, so score every function for each version.
@@ -193,3 +194,7 @@ seen: tooling (all units)
 ### Merged or parallel matching work lowers a function unseen → compare each with its own snapshot
 Before a merge, save object scores for each side and the merged result. All 14,872 named-symbol comparisons met or beat their own side's baseline. Without this check, a merge can lower a function with no sign in the total.
 seen: menus (origin merge audit), menus/text_7E380
+
+### Large function differs only in saved registers → read scopes off the target, then search scopes and order together
+In DrawText the long-lived locals take saved registers in declaration order (first declared gets the highest), so the target's registers list the order directly. A short-lived local declared at function scope and used in several blocks is coloured with them. The same name local to one block then takes the lowest free saved register. Read which locals are which from that, then vary scope and order in one search. Rank variants by non-register differences first, then register differences.
+seen: main/text/text

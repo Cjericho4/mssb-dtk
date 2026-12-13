@@ -28,11 +28,12 @@ One run = one source file (`src/**/*.c`), all of its functions below 100%. Fixes
 ## Tools, in this order
 
 1. `tools/match_survey.py scan` / `show FUNCTION`: why each function differs (size, order, relocation, register swap), with TARGET | OURS rows.
-2. `tools/match_pool.py UNIT`: relocation-only failures are a file-level literal-pool problem; fix them first.
-3. `tools/match_families.py --no-pool`: functions failing in the same window share one cause; solve the smallest.
-4. `tools/match_sweep.py SRC FUNCTION`: automatic respellings. It logs to `<unit>.sweep.md` and skips what it already tried; don't read that file, and don't hand-retry what it covers.
-5. `tools/match_variants.py`: measure your own candidate rewrites in one run; it reports regressions and restores the file.
-6. `tools/match_classify.py`, `tools/match_progress.py`: category and score summaries. `ghidra_query.py name|decomp ADDR`: names and decompiler output.
+2. `tools/match_divisors.py UNIT`: decodes the integer divisions on both sides (MWCC turns `x / 7` into a multiply by a magic number). A different divisor, or a missing or extra division, means the draft's logic is wrong, so fix that before any register work.
+3. `tools/match_pool.py UNIT`: relocation-only failures are a file-level literal-pool problem; fix them first.
+4. `tools/match_families.py --no-pool`: functions failing in the same window share one cause; solve the smallest.
+5. `tools/match_sweep.py SRC FUNCTION`: automatic respellings. It logs to `<unit>.sweep.md` and skips what it already tried; don't read that file, and don't hand-retry what it covers.
+6. `tools/match_variants.py`: measure your own candidate rewrites in one run; it reports regressions and restores the file.
+7. `tools/match_classify.py`, `tools/match_progress.py`: category and score summaries. `ghidra_query.py name|decomp ADDR`: names and decompiler output.
 
 Run each with `--help` for usage.
 
@@ -48,6 +49,7 @@ Run each with `--help` for usage.
 ## Writing the C
 
 - **Enums and names over literals.** Check every literal and mask against the headers: `CHAR_ID` / `CHAR_ID_NONE`, `INPUT_BUTTON`, the `E(storage, ENUM)` fields in `include/game/UnknownHomes_Game.h`, stadium/mini-game/ball/runner states. `E()` expands to the storage type, so retyping a field with it is free. Use a name only when the value plainly belongs to that enum; if a value looks enum-shaped and no enum exists, note it in the checkpoint. Official game names beat repo-invented ones.
+- **Write what the developer wrote, not what the compiler made of it.** Magic-number multiplies are `/` and `%`. Arithmetic on a clock, bit field or fixed-point value is often an expanded SDK macro (`OSTicksToMicroseconds(OSGetTime() - start)`), so grep `include/Dolphin` for its constants. A local that only caches a global, a value stored back unchanged, a walking pointer or a hand-unrolled loop is usually the compiler's own work: try the plain form first.
 - **Booleans.** `BOOL` (int) for locals, parameters and returns; never bare `bool` (u8) in game code. A struct field's width comes from its access opcode (`lbz`/`stb` 1, `lhz`/`sth`/`lha` 2, `lwz`/`stw` 4); write a 1-byte flag as `E(u8, BOOL)`. Call something a boolean only if it demonstrably holds 0/1.
 - **goto** only where the target has one physical block reached from several places and every structured form duplicates or reorders it: exit-block threading (one return block reached from several conditions), or jumps between the arms of an if/else when each arm branches into a block of the other and that block exists once in the target. Measure the structured forms first and log their scores. Any other use of goto: report it, don't commit it.
 

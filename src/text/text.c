@@ -1,10 +1,12 @@
 #include "text/text.h"
 #include "Dolphin/mtx.h"
+#include "Dolphin/dvd.h"
 #include "Unknown/File_0x800c0770.h"
 #include "Unknown/sprt.h"
 #include "static/UnknownHomes_Static.h"
 #include "Unknown/File_0x800363d8.h"
 #include "Unknown/File_0x80034e20.h"
+#include "Unknown/File_0x8000a0ac.h"
 #include "Unknown/sub.h"
 
 /* A draw request passed to addDrawCallback; draw receives the entry itself. */
@@ -21,29 +23,39 @@ typedef struct TextScreenLayout {
     /* 0x8 */ u32 rows;
 } TextScreenLayout;
 
-// Per-element frame data filled by fn_8000CEF0 (see LayoutFrameInfo).
-typedef struct TextLayoutFrame {
-    /* 0x00 */ u8 unk0[0x6];
-    /* 0x06 */ u16 textureIndex;
-    /* 0x08 */ u8 unk8[0x4];
-    /* 0x0C */ s16 styleCode;
-    /* 0x0E */ u8 unkE[0x6];
-    /* 0x14 */ s16 x;
-    /* 0x16 */ s16 y;
-    /* 0x18 */ u8 unk18[0x4];
-    /* 0x1C */ u32 scale;
-    /* 0x20 */ u8 unk20[0x34];
-} TextLayoutFrame;
+// Glyph cells per row and per page of the two fonts' texture pages.
+#define FONT_COLUMNS 46
+#define FONT_CELLS (FONT_COLUMNS * FONT_COLUMNS)
+#define ALT_FONT_COLUMNS 92
+
+#define FONT_SIZE_LARGE 22
+#define FONT_SIZE_SMALL 18
+#define SPACE_WIDTH_LARGE 11
+#define SPACE_WIDTH_SMALL 9
+
+// Bank 0 string that a substring index of 0 selects. The second is for codes below TEXT_CODE_SUBSTRING,
+// which no case passes on.
+#define SUBSTRING_FIRST 0x3E
+#define SUBSTRING_FIRST_LOW 8
+
+#define DIGIT_GLYPH_MINUS 10 // screenTextArray.digitGlyphs: 0 to 9, then the minus sign
+
+#define ICON_WIDTH 28
+#define ICON_HEIGHT 20
+#define ICON_STYLE 10 // drawTransformedSprite styles from here up are the TEXT_CODE_ICON textures
+
+// screenTextArray.textBanks entries holding the fonts' texture pages; one per TEXT_STYLE_x, then the icons
+#define TEXT_BANK_FONT 8
+#define TEXT_BANK_ICON 12
+
+// Record flag: fade all four channels by the record's colour, not only alpha.
+#define TEXT_RECORD_FADE_RGBA 8
 
 extern u16 glyphRemapTable[];
 
 extern void fn_80062890(s32);
 
 extern u8 drawBufferIndex;
-extern f32 lbl_803CC490; // 0.0f
-extern f32 lbl_803CC494;
-extern f32 lbl_803CC498;
-extern f32 lbl_803CC49C;
 extern void addDrawCallback(s32 arg0, void* arg1);
 
 void fn_8000F150(TextRenderEntry* entry);
@@ -1933,24 +1945,34 @@ u8 lbl_803CB780[4] = { 0xFF, 0xFF, 0xFF, 0xFF };
 u32 lbl_803CB784 = 0x000000FF;
 u32 lbl_803CB788 = 0x00FFFFFF;
 
-void* lbl_803CBBE8;
+/* A texture file: a header, then the textures. */
+typedef struct TexturePalette {
+    /* 0x00 */ u16 count;
+    /* 0x02 */ u16 unk2;
+    /* 0x04 */ TextureBody textures[1]; // count of them
+} TexturePalette;
+
+TexturePalette* lbl_803CBBE8;
+
+// The texture that the first entry points at.
+static inline TextureBody* getTexture(TexturePalette* palette) {
+    return &palette->textures[palette->textures[0].unk1C];
+}
 
 void fn_8000F150(TextRenderEntry* entry) {
     GXColor clearColor;
     Mtx44 ortho;
     Mtx trans;
-    TextScreenLayout* layout;
     f32 x;
     f32 y;
 
     clearColor = *(GXColor*)&lbl_803CB784;
     GXSetCopyClear(clearColor, lbl_803CB788);
-    C_MTXOrtho(ortho, lbl_803CC490, lbl_803CC494, lbl_803CC490, lbl_803CC498, lbl_803CC490, lbl_803CC49C);
+    C_MTXOrtho(ortho, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, 2.0f);
 
-    layout = &lbl_800EE610[entry->screen];
-    x = (u32)(0x280 - 9 * layout->cols) >> 1;
-    y = (u32)(0x1C0 - 0x12 * layout->rows) >> 1;
-    PSMTXTrans(trans, x, y, lbl_803CC490);
+    x = (u32)(640 - 9 * lbl_800EE610[entry->screen].cols) >> 1;
+    y = (u32)(448 - 18 * lbl_800EE610[entry->screen].rows) >> 1;
+    PSMTXTrans(trans, x, y, 0.0f);
     GXSetProjection(ortho, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(trans, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
@@ -1972,31 +1994,32 @@ void fn_8000F150(TextRenderEntry* entry) {
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-    SetDisplayStateTexture((TextureBody*)((u8*)lbl_803CBBE8 + (*(u16*)((u8*)lbl_803CBBE8 + 0x20) << 5) + 4), 0, 0);
-    GXSetArray(GX_VA_POS, lbl_800EC980, 6);
-    GXSetArray(GX_VA_CLR0, lbl_803CB780, 4);
-    GXSetArray(GX_VA_TEX0, lbl_800ECDC0, 4);
+    SetDisplayStateTexture(getTexture(lbl_803CBBE8), 0, 0);
+    GXSetArray(GX_VA_POS, lbl_800EC980, sizeof(lbl_800EC980[0]));
+    GXSetArray(GX_VA_CLR0, lbl_803CB780, sizeof(GXColor));
+    GXSetArray(GX_VA_TEX0, lbl_800ECDC0, sizeof(lbl_800ECDC0[0]));
     GXCallDisplayList(lbl_800EE5E0[entry->screen], lbl_800EE610[entry->screen].dlSize);
     GXSetTexCoordScaleManually(GX_TEXCOORD0, GX_FALSE, 0x400, 0x400);
 }
 
-void fn_8000F3E8(s32 arg0) {
+// Shows the disc-error screen for a DVDGetDriveStatus result.
+void fn_8000F3E8(s32 driveStatus) {
     TextRenderEntry* entry = &lbl_800E9908[drawBufferIndex];
 
-    switch (arg0 + 1) {
-    case 0:
+    switch (driveStatus) {
+    case DVD_STATE_FATAL_ERROR:
         entry->screen = lbl_803CB760[4];
         break;
-    case 5:
+    case DVD_STATE_NO_DISK:
         entry->screen = lbl_803CB760[1];
         break;
-    case 6:
+    case DVD_STATE_COVER_OPEN:
         entry->screen = lbl_803CB760[0];
         break;
-    case 7:
+    case DVD_STATE_WRONG_DISK:
         entry->screen = lbl_803CB760[2];
         break;
-    case 12:
+    case DVD_STATE_RETRY:
         entry->screen = lbl_803CB760[3];
         break;
     }
@@ -2004,106 +2027,109 @@ void fn_8000F3E8(s32 arg0) {
 }
 
 void somethingSetTexturePointer(void) {
-    lbl_803CBBE8 = lbl_800E9920;
+    lbl_803CBBE8 = (TexturePalette*)lbl_800E9920;
     convertTextureHeader(lbl_800E9920);
 }
 
-void fn_8000F4B8(int a, int b, int c, int d) {
+// Lets up to four controller ports skip the typing effect; a negative port is unused.
+void fn_8000F4B8(int port1, int port2, int port3, int port4) {
     screenTextArray.skipFlags = 0;
-    if (a >= 0) {
-        screenTextArray.skipFlags = 1 << a;
+    if (port1 >= 0) {
+        screenTextArray.skipFlags = 1 << port1;
     }
-    if (b >= 0) {
-        screenTextArray.skipFlags |= 1 << b;
+    if (port2 >= 0) {
+        screenTextArray.skipFlags |= 1 << port2;
     }
-    if (c >= 0) {
-        screenTextArray.skipFlags |= 1 << c;
+    if (port3 >= 0) {
+        screenTextArray.skipFlags |= 1 << port3;
     }
-    if (d >= 0) {
-        screenTextArray.skipFlags |= 1 << d;
+    if (port4 >= 0) {
+        screenTextArray.skipFlags |= 1 << port4;
     }
 }
 
-void fn_8000F534(TextGraphicsObject* graphics, s32 useFlag) {
-    TextLayoutFrame frame;
-    u8 frame8[0x50];
-    TextChannel* channel;
-    s32 i;
-    s32 kind;
-    s32 kind2;
-    s32 small = 0;
-    s16 y;
-    s16 x;
-    u32 color;
-    TextureContainerSlot* slot;
-    u16 element;
+static inline void setBlockPosition(s32 blockIndex, s16 x, s16 y) {
+    screenTextArray.blocks[blockIndex].x = x;
+    screenTextArray.blocks[blockIndex].y = y;
+}
 
-    for (i = 0; i < 30; i++) {
+void fn_8000F534(TextGraphicsObject* graphics, BOOL visible) {
+    UIKeyframe frame;
+    UIKeyframe elementFrame;
+    u16 element;
+    int slot;
+    TextChannel* channel;
+    BOOL small = FALSE;
+    s16 x;
+    s16 y;
+    u32 color;
+    s32 i;
+    s32 fontSize;
+
+    for (i = 0; i < TEXT_BLOCK_COUNT; i++) {
         if (graphics == screenTextArray.channels[i].graphics) {
             break;
         }
     }
-    if (i >= 30) {
+    if (i >= TEXT_BLOCK_COUNT) {
         return;
     }
 
     channel = &screenTextArray.channels[i];
-    if (useFlag == 0) {
-        screenTextArray.blocks[channel->blockIndex].state = 1;
+    if (!visible) {
+        screenTextArray.blocks[channel->blockIndex].state = TEXT_STATE_HIDDEN;
         return;
     }
 
-    screenTextArray.blocks[channel->blockIndex].state = 2;
-    slot = &textureContainerSlots[graphics->unk58[0xE]];
-    element = *(u16*)&graphics->unk58[0xC];
-    fn_8000CEF0(slot->layout, element, 0, channel->unk6, (LayoutFrameInfo*)&frame);
-    x = frame.x;
-    y = frame.y;
+    screenTextArray.blocks[channel->blockIndex].state = TEXT_STATE_SHOWN;
+    slot = graphics->textureSlot;
+    element = graphics->elementIndex;
+    fn_8000CEF0(textureContainerSlots[slot].layout, element, 0, channel->unk6, (LayoutFrameInfo*)&frame);
+    x = frame.pos.x;
+    y = frame.pos.y;
 
-    if (graphics->flags & 8) {
-        color = byteWiseMultiply(frame.scale, *(u32*)&graphics->unk58[0]);
+    if (graphics->flags & TEXT_RECORD_FADE_RGBA) {
+        color = byteWiseMultiply(frame.u.sprite.colors[0].rgba, graphics->rgba);
     } else {
-        color = multBottomBits_asFloat(frame.scale, *(u32*)&graphics->unk58[0]);
+        color = multBottomBits_asFloat(frame.u.sprite.colors[0].rgba, graphics->rgba);
     }
 
-    kind = (frame.styleCode * 0x100) / 0x400;
     screenTextArray.blocks[channel->blockIndex].color = color;
-    if (kind == 0x10) {
-        screenTextArray.blocks[channel->blockIndex].style = 2;
-        small = 1;
-    } else if (kind == 0x12) {
-        screenTextArray.blocks[channel->blockIndex].style = 1;
-    } else if (kind == 0x16) {
-        screenTextArray.blocks[channel->blockIndex].style = 0;
+    fontSize = (frame.scale.x * 0x100) / (s32)UI_SCALE_ONE;
+    if (fontSize == 16) {
+        screenTextArray.blocks[channel->blockIndex].style = TEXT_STYLE_SMALL_2;
+        small = TRUE;
+    } else if (fontSize == FONT_SIZE_SMALL) {
+        screenTextArray.blocks[channel->blockIndex].style = TEXT_STYLE_SMALL;
+    } else if (fontSize == FONT_SIZE_LARGE) {
+        screenTextArray.blocks[channel->blockIndex].style = TEXT_STYLE_LARGE;
     } else {
-        fn_8000CEF0(slot->layout, frame.textureIndex, 0, 0,
-                    (LayoutFrameInfo*)frame8);
-        kind2 = (*(s16*)&frame8[0xC] * 0x100) / 0x400;
-        if (kind2 < 0x11) {
-            screenTextArray.blocks[channel->blockIndex].style = 2;
-            small = 1;
-        } else if (kind2 < 0x14) {
-            screenTextArray.blocks[channel->blockIndex].style = 1;
+        fn_8000CEF0(textureContainerSlots[slot].layout, frame.textureIndex, 0, 0, (LayoutFrameInfo*)&elementFrame);
+        fontSize = (elementFrame.scale.x * 0x100) / (s32)UI_SCALE_ONE;
+        if (fontSize < 17) {
+            screenTextArray.blocks[channel->blockIndex].style = TEXT_STYLE_SMALL_2;
+            small = TRUE;
+        } else if (fontSize < 20) {
+            screenTextArray.blocks[channel->blockIndex].style = TEXT_STYLE_SMALL;
         } else {
-            screenTextArray.blocks[channel->blockIndex].style = 0;
+            screenTextArray.blocks[channel->blockIndex].style = TEXT_STYLE_LARGE;
         }
     }
 
+    // Both arms are the same.
     if (small) {
-        screenTextArray.blocks[channel->blockIndex].x = x;
-        screenTextArray.blocks[channel->blockIndex].y = y;
+        setBlockPosition(channel->blockIndex, x, y);
     } else {
-        screenTextArray.blocks[channel->blockIndex].x = x;
-        screenTextArray.blocks[channel->blockIndex].y = y;
+        setBlockPosition(channel->blockIndex, x, y);
     }
 
-    if (fn_8000CEF0(slot->layout, element, 1, channel->unk6, (LayoutFrameInfo*)&frame) != 0) {
-        screenTextArray.blocks[channel->blockIndex].unkC =
-            multBottomBits_asFloat(frame.scale, *(u32*)&graphics->unk58[0]);
-        screenTextArray.blocks[channel->blockIndex].unk14 = frame.x - screenTextArray.blocks[channel->blockIndex].x;
-        screenTextArray.blocks[channel->blockIndex].unk16 = frame.y - screenTextArray.blocks[channel->blockIndex].y;
+    if (fn_8000CEF0(textureContainerSlots[slot].layout, element, 1, channel->unk6, (LayoutFrameInfo*)&frame) != 0) {
+        screenTextArray.blocks[channel->blockIndex].shadowColor =
+            multBottomBits_asFloat(frame.u.sprite.colors[0].rgba, graphics->rgba);
+        screenTextArray.blocks[channel->blockIndex].shadowX = frame.pos.x - screenTextArray.blocks[channel->blockIndex].x;
+        screenTextArray.blocks[channel->blockIndex].shadowY = frame.pos.y - screenTextArray.blocks[channel->blockIndex].y;
     } else {
-        screenTextArray.blocks[channel->blockIndex].unkC = 0;
+        screenTextArray.blocks[channel->blockIndex].shadowColor = 0;
     }
 }
 
@@ -2111,14 +2137,12 @@ void fn_8000F8F4(void* scene) {
     s32 first;
     s32 i;
     s32 j;
-    TextGraphicsObject* graphics;
 
-    first = ((UnkText988Arg*)scene)->unk14;
-    for (i = 0; i < ((UnkText988Arg*)scene)->unk16; i++) {
-        graphics = graphicsRelatedArray[first + i].object;
-        if (graphics != NULL && (graphics->flags & 4)) {
-            for (j = 0; j < 30; j++) {
-                if (graphics == screenTextArray.channels[j].graphics) {
+    first = ((MenuScene*)scene)->firstHandle;
+    for (i = 0; i < ((MenuScene*)scene)->handleCount; i++) {
+        if (graphicsRelatedArray[first + i].object != NULL && (graphicsRelatedArray[first + i].object->flags & UI_FLAG_TEXT)) {
+            for (j = 0; j < TEXT_BLOCK_COUNT; j++) {
+                if (screenTextArray.channels[j].graphics == graphicsRelatedArray[first + i].object) {
                     screenTextArray.channels[j].graphics = NULL;
                     break;
                 }
@@ -2127,26 +2151,26 @@ void fn_8000F8F4(void* scene) {
     }
 }
 
-s32 text_initializeNewChannel(UnkText988Arg* arg0, s32 indexOffset, u16 arg2, s32 arg3, s32 arg4, s32 useFlag8) {
+s32 text_initializeNewChannel(MenuScene* scene, s32 handle, u16 arg2, s32 bankIndex, s32 stringIndex, s32 fadeRGBA) {
     TextGraphicsObject* graphics;
     s32 i;
 
-    graphics = graphicsRelatedArray[arg0->unk14 + indexOffset].object;
-    graphics->flags |= 4;
-    if (useFlag8 != 0) {
-        graphics->flags |= 8;
+    graphics = graphicsRelatedArray[scene->firstHandle + handle].object;
+    graphics->flags |= UI_FLAG_TEXT;
+    if (fadeRGBA) {
+        graphics->flags |= TEXT_RECORD_FADE_RGBA;
     }
 
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < TEXT_BLOCK_COUNT; i++) {
         if (screenTextArray.channels[i].graphics == NULL) {
             screenTextArray.channels[i].graphics = graphics;
             screenTextArray.channels[i].unk6 = arg2;
             screenTextArray.channels[i].blockIndex =
-                initializeTextParameters(arg3, arg4, 0, 0, graphics->unk67, -1, 0);
-            if (graphics->unk0 != 0) {
-                screenTextArray.blocks[screenTextArray.channels[i].blockIndex].text = graphics->text;
+                initializeTextParameters(bankIndex, stringIndex, 0, 0, graphics->layer, 0xFFFFFFFF, TEXT_STYLE_LARGE);
+            if (graphics->parent != NULL) {
+                screenTextArray.blocks[screenTextArray.channels[i].blockIndex].mtx = graphics->mtx;
             } else {
-                screenTextArray.blocks[screenTextArray.channels[i].blockIndex].text = NULL;
+                screenTextArray.blocks[screenTextArray.channels[i].blockIndex].mtx = NULL;
             }
             return screenTextArray.channels[i].blockIndex;
         }
@@ -2157,136 +2181,127 @@ s32 text_initializeNewChannel(UnkText988Arg* arg0, s32 indexOffset, u16 arg2, s3
 s32 calculateTextBlockWidth(s32 blockIndex) {
     ScreenText* text;
     u16* str;
-    u16* sub;
-    s32 digitWidth = 0x16;
-    s32 spaceWidth = 0xB;
+    u16* subText;
+    s32 cellWidth = FONT_SIZE_LARGE;
+    s32 spaceWidth = SPACE_WIDTH_LARGE;
     s32 maxWidth = 0;
     s32 width = 0;
-    s32 fromSub = 0;
-    s32 altFont = 0;
+    BOOL inSubText = FALSE;
+    BOOL altFont = FALSE;
     u16** strings;
-    u16* bank23;
-    u32 glyph;
     s32 code;
-    u16 masked;
+    u16 glyph;
+    u16 glyphWidth;
 
     text = &screenTextArray.blocks[blockIndex];
     str = text->bankText;
-    if (text->style == 2) {
-        digitWidth = 0x12;
-        spaceWidth = 9;
-    } else if (text->style == 1) {
-        digitWidth = 0x12;
-        spaceWidth = 9;
+    if (text->style == TEXT_STYLE_SMALL_2) {
+        cellWidth = FONT_SIZE_SMALL;
+        spaceWidth = SPACE_WIDTH_SMALL;
+    } else if (text->style == TEXT_STYLE_SMALL) {
+        cellWidth = FONT_SIZE_SMALL;
+        spaceWidth = SPACE_WIDTH_SMALL;
     }
 
-    bank23 = screenTextArray.glyphBase;
     while (1) {
         strings = screenTextArray.textBanks[0]->strings;
-        if (fromSub != 0) {
-            glyph = *sub++;
+        if (inSubText) {
+            glyph = *subText++;
         } else {
             glyph = *str++;
         }
-        masked = glyph;
-        code = glyph & 0x4000;
-        if (code) {
-            code = glyph & 0x3FFF;
+        if (glyph & TEXT_CONTROL_FLAG) {
+            code = glyph;
+            code &= TEXT_CONTROL_MASK;
             switch (code) {
-            case 0:
-                if (fromSub == 0) {
+            case TEXT_CODE_END:
+                if (!inSubText) {
                     goto done;
                 }
-                fromSub = 0;
+                inSubText = FALSE;
                 continue;
-            case 2:
+            case TEXT_CODE_HALF_SPACE:
                 width += spaceWidth;
                 break;
-            case 3:
-                width += digitWidth;
+            case TEXT_CODE_SPACE:
+                width += cellWidth;
                 break;
-            case 1:
+            case TEXT_CODE_NEWLINE:
                 width = 0;
                 break;
-            case 0xF:
-            case 0x10:
-            case 0x11:
-            case 0x12: {
-                s32 val = ((s16*)text)[code - 3];
-                if (val < 0) {
-                    val = -val;
-                    width += digitWidth;
+            case TEXT_CODE_NUMBER:
+            case TEXT_CODE_NUMBER + 1:
+            case TEXT_CODE_NUMBER + 2:
+            case TEXT_CODE_NUMBER + 3: {
+                s32 number = text->insertedValues[code - TEXT_CODE_NUMBER];
+                if (number < 0) {
+                    number = -number;
+                    width += cellWidth;
                 }
                 while (1) {
-                    if (val < 10) {
+                    if (number < 10) {
                         break;
                     }
-                    width += digitWidth;
-                    val /= 10;
+                    width += cellWidth;
+                    number /= 10;
                 }
                 break;
             }
-            case 0x19:
-            case 0x1A:
-            case 0x1B:
-            case 0x1C:
-            case 0x23:
-            case 0x24:
-            case 0x25:
-            case 0x26: {
-                s32 n = code - 0xF;
+            case TEXT_CODE_SUBSTRING:
+            case TEXT_CODE_SUBSTRING + 1:
+            case TEXT_CODE_SUBSTRING + 2:
+            case TEXT_CODE_SUBSTRING + 3:
+            case TEXT_CODE_SUBSTRING_2:
+            case TEXT_CODE_SUBSTRING_2 + 1:
+            case TEXT_CODE_SUBSTRING_2 + 2:
+            case TEXT_CODE_SUBSTRING_2 + 3: {
+                s32 n = code - TEXT_CODE_NUMBER;
                 s32 idx;
                 if (n >= 10) {
-                    idx = ((s16*)text)[n + 6] + 0x3E;
+                    idx = text->substringIndices[n - 10] + SUBSTRING_FIRST;
                 } else {
-                    idx = ((s16*)text)[n + 0x10] + 8;
+                    idx = text->substringIndices[n] + SUBSTRING_FIRST_LOW;
                 }
-                sub = strings[idx];
-                fromSub = 1;
+                subText = strings[idx];
+                inSubText = TRUE;
                 break;
             }
-            case 0x2D:
-            case 0x2E:
-            case 0x2F:
-            case 0x30:
-            case 0x31:
-            case 0x32:
-            case 0x33:
-            case 0x34:
-            case 0x35:
-                width += 0x1C;
-                width += (s8)text->unk2D;
+            case TEXT_CODE_ICON:
+            case TEXT_CODE_ICON + 1:
+            case TEXT_CODE_ICON + 2:
+            case TEXT_CODE_ICON + 3:
+            case TEXT_CODE_ICON + 4:
+            case TEXT_CODE_ICON + 5:
+            case TEXT_CODE_ICON + 6:
+            case TEXT_CODE_ICON + 7:
+            case TEXT_CODE_ICON + 8:
+                width += ICON_WIDTH;
+                width += text->letterSpacing;
                 break;
-            case 0x39:
-                altFont = 1;
+            case TEXT_CODE_ALT_FONT_ON:
+                altFont = TRUE;
                 break;
-            case 0x3A:
-                altFont = 0;
+            case TEXT_CODE_ALT_FONT_OFF:
+                altFont = FALSE;
                 break;
             }
         } else {
-            u16 w;
-            if (altFont == 0) {
-                u16 g;
-                u16 base;
-                u16 pageIdx;
+            if (!altFont) {
                 s32 row;
-                u8 st;
-                st = text->style;
-                if (masked & 0x8000) {
-                    g = glyph & 0x7FFF;
+                if (glyph & TEXT_GLYPH_DIRECT_FLAG) {
+                    glyph &= TEXT_GLYPH_MASK;
                 } else {
-                    g = glyphRemapTable[(u16)glyph] & 0x7FFF;
+                    glyph = glyphRemapTable[glyph];
+                    glyph &= TEXT_GLYPH_MASK;
                 }
-                base = *bank23 & 0x7FFF;
-                pageIdx = (u16)g % 0x844;
-                row = pageIdx - base - 1;
-                w = lbl_800E90F4[row][st];
+                glyph %= FONT_CELLS;
+                row = glyph - (screenTextArray.glyphBase[0] & TEXT_GLYPH_MASK) - 1;
+                glyphWidth = lbl_800E90F4[row][text->style];
             } else {
-                w = lbl_800E8F60[(u16)glyph][text->style];
+                glyphWidth = lbl_800E8F60[glyph][text->style];
             }
-            width += w;
-            width += (s8)text->unk2D;
+            width += glyphWidth;
+            width += text->letterSpacing;
         }
         if (width > maxWidth) {
             maxWidth = width;
@@ -2296,36 +2311,36 @@ done:
     return maxWidth;
 }
 
-void text_setSubstringIndices(s32 blockIndex, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+void text_setSubstringIndices(s32 blockIndex, s16 index1, s16 index2, s16 index3, s16 index4) {
     ScreenText* block = &screenTextArray.blocks[blockIndex];
 
-    block->unk20 = arg1;
-    block->unk22 = arg2;
-    block->unk24 = arg3;
-    block->unk26 = arg4;
+    block->substringIndices[0] = index1;
+    block->substringIndices[1] = index2;
+    block->substringIndices[2] = index3;
+    block->substringIndices[3] = index4;
 }
 
-void text_setInsertedValues(s32 blockIndex, u16 arg1, u16 arg2, u16 arg3, u16 arg4) {
+void text_setInsertedValues(s32 blockIndex, u16 value1, u16 value2, u16 value3, u16 value4) {
     ScreenText* block = &screenTextArray.blocks[blockIndex];
 
-    block->insertedValues[0] = arg1;
-    block->insertedValues[1] = arg2;
-    block->insertedValues[2] = arg3;
-    block->insertedValues[3] = arg4;
+    block->insertedValues[0] = value1;
+    block->insertedValues[1] = value2;
+    block->insertedValues[2] = value3;
+    block->insertedValues[3] = value4;
 }
 
-void practiceTextRelated(s32 blockIndex, s32 arg1, s32 maxLetters) {
-    if (arg1 == 0) {
-        screenTextArray.blocks[blockIndex].maxLettersToDraw = -1;
-        screenTextArray.blocks[blockIndex].unk31 = 0;
-        screenTextArray.blocks[blockIndex].unk32 = 0;
+void practiceTextRelated(s32 blockIndex, s32 letterDelay, s32 maxLetters) {
+    if (letterDelay == 0) {
+        screenTextArray.blocks[blockIndex].maxLettersToDraw = TEXT_LETTERS_UNLIMITED;
+        screenTextArray.blocks[blockIndex].letterDelay = 0;
+        screenTextArray.blocks[blockIndex].letterTimer = 0;
         return;
     }
     if (maxLetters >= 0) {
         screenTextArray.blocks[blockIndex].maxLettersToDraw = maxLetters;
     }
-    screenTextArray.blocks[blockIndex].unk31 = arg1;
-    screenTextArray.blocks[blockIndex].unk32 = 0;
+    screenTextArray.blocks[blockIndex].letterDelay = letterDelay;
+    screenTextArray.blocks[blockIndex].letterTimer = 0;
 }
 
 void text_setPtrToWhereCharsAreStored(s32 blockIndex, s32 bankIndex, s32 stringIndex) {
@@ -2336,33 +2351,33 @@ void text_setPtrToWhereCharsAreStored(s32 blockIndex, s32 bankIndex, s32 stringI
         return;
     }
     block->maxLettersToDraw = 0;
-    block->unk34 = 0;
-    block->unk35 = 0;
+    block->unk34 = FALSE;
+    block->unk35 = FALSE;
 }
 
 void text_freeAllBlocks(void) {
     s32 i;
 
-    for (i = 0; i < 30; i++) {
-        screenTextArray.blocks[i].state = 0;
+    for (i = 0; i < TEXT_BLOCK_COUNT; i++) {
+        screenTextArray.blocks[i].state = TEXT_STATE_FREE;
     }
 }
 
 void text_freeBlock(s32 blockIndex) {
-    screenTextArray.blocks[blockIndex].state = 0;
+    screenTextArray.blocks[blockIndex].state = TEXT_STATE_FREE;
 }
 
 s32 initializeTextParameters(s32 bankIndex, s32 stringIndex, s32 x, s32 y, u8 drawGroup, s32 color, s32 style) {
     ScreenText* block;
     s32 i;
 
-    for (i = 0; i < 30; i++) {
-        if (screenTextArray.blocks[i].state == 0) {
+    for (i = 0; i < TEXT_BLOCK_COUNT; i++) {
+        if (screenTextArray.blocks[i].state == TEXT_STATE_FREE) {
             break;
         }
     }
 
-    if (i >= 30) {
+    if (i >= TEXT_BLOCK_COUNT) {
         return 0;
     }
 
@@ -2371,32 +2386,30 @@ s32 initializeTextParameters(s32 bankIndex, s32 stringIndex, s32 x, s32 y, u8 dr
     block->x = x;
     block->y = y;
     block->drawGroup = drawGroup;
-    block->state = 2;
+    block->state = TEXT_STATE_SHOWN;
     block->style = style;
     block->color = color;
     block->insertedValues[0] = 0;
     block->insertedValues[1] = 0;
     block->insertedValues[2] = 0;
     block->insertedValues[3] = 0;
-    block->unk2D = 0;
+    block->letterSpacing = 0;
     block->lineSpacing = 2;
-    block->justify = 0;
-    block->verticalAlign = 0;
-    block->text = NULL;
-    block->maxLettersToDraw = -1;
-    block->unk31 = 0;
-    block->unk32 = 0;
-    block->unk34 = 0;
+    block->justify = TEXT_JUSTIFY_LEFT;
+    block->verticalAlign = TEXT_ALIGN_TOP;
+    block->mtx = NULL;
+    block->maxLettersToDraw = TEXT_LETTERS_UNLIMITED;
+    block->letterDelay = 0;
+    block->letterTimer = 0;
+    block->unk34 = FALSE;
     block->unk33 = 0;
-    block->unk35 = 0;
-    block->unk36 = 0;
+    block->unk35 = FALSE;
+    block->useAltFont = FALSE;
     return i;
 }
 
 extern f32 lbl_803CBBDC;
 extern f32 lbl_803CBBE0;
-extern f32 lbl_803CC490; // 0.0f
-extern f32 lbl_803CC4A8; // 1.0f
 
 void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 style, MtxPtr mtx) {
     Quaternion c3;
@@ -2411,42 +2424,42 @@ void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 sty
     Vec* p3;
     s32 h;
 
-    h = 0x16;
+    h = FONT_SIZE_LARGE;
     setTextRenderingMode(1);
-    if (style >= 10) {
-        h = 0x14;
-        w = 0x1C;
-    } else if (style == 3) {
-        h = 0x16;
-    } else if (style == 2) {
-        h = 0x12;
-    } else if (style == 1) {
-        h = 0x12;
+    if (style >= ICON_STYLE) {
+        h = ICON_HEIGHT;
+        w = ICON_WIDTH;
+    } else if (style == TEXT_STYLE_LARGE_2) {
+        h = FONT_SIZE_LARGE;
+    } else if (style == TEXT_STYLE_SMALL_2) {
+        h = FONT_SIZE_SMALL;
+    } else if (style == TEXT_STYLE_SMALL) {
+        h = FONT_SIZE_SMALL;
     }
 
     if (mtx != NULL) {
-        PSMTXTrans(trans, x, y, lbl_803CC490);
+        PSMTXTrans(trans, x, y, 0.0f);
         PSMTXConcat(mtx, trans, m);
     } else {
-        PSMTXTrans(trans, x - 320, y - 224, lbl_803CC490);
+        PSMTXTrans(trans, x - 320, y - 224, 0.0f);
     }
 
-    c0.x = lbl_803CC490;
-    c0.y = lbl_803CC490;
+    c0.x = 0.0f;
+    c0.y = 0.0f;
     c1.x = c0.x + w;
     c1.y = c0.y;
     c2.x = c0.x;
     c2.y = c0.y + h;
     c3.x = c1.x;
     c3.y = c2.y;
-    c0.z = c1.z = c2.z = c3.z = lbl_803CC490;
+    c0.z = c1.z = c2.z = c3.z = 0.0f;
     p1 = (Vec*)&c1;
     p2 = (Vec*)&c2;
     p3 = (Vec*)&c3;
 
     if (mtx == NULL) {
         f32 k = lbl_803CBBE0 / lbl_803CBBDC;
-        PSMTXScale(m, k, k, lbl_803CC4A8);
+        PSMTXScale(m, k, k, 1.0f);
         PSMTXConcat(m, trans, m);
     }
 
@@ -2473,7 +2486,7 @@ void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 sty
     }
     vtx[0].color = vtx[1].color = vtx[2].color = vtx[3].color = color;
 
-    if (style < 10) {
+    if (style < ICON_STYLE) {
         u8 sx = screenTextArray.texCoordScaleX;
         u8 sy = screenTextArray.texCoordScaleY;
         s = s * sx;
@@ -2487,397 +2500,447 @@ void drawTransformedSprite(s32 x, s32 y, u16 s, u16 t, u16 w, u32 color, s32 sty
     vtx[0].t = vtx[3].t = t;
     vtx[1].t = vtx[2].t = t + h;
 
-    if (style >= 10) {
+    if (style >= ICON_STYLE) {
         vtx[0].s = vtx[1].s = 0;
         vtx[2].s = vtx[3].s = 0x400;
         vtx[0].t = vtx[3].t = 0;
         vtx[1].t = vtx[2].t = 0x400;
-        DrawSprite_TexObj(vtx, screenTextArray.textBanks[style + 2]);
-    } else if (style == 3) {
-        renderSprite(vtx, screenTextArray.textBanks[11], 0x400, 0x400);
-    } else if (style == 2) {
-        renderSprite(vtx, screenTextArray.textBanks[10], 0x400, 0x400);
-    } else if (style == 1) {
-        renderSprite(vtx, screenTextArray.textBanks[9], 0x400, 0x400);
+        DrawSprite_TexObj(vtx, screenTextArray.textBanks[style - ICON_STYLE + TEXT_BANK_ICON]);
+    } else if (style == TEXT_STYLE_LARGE_2) {
+        renderSprite(vtx, screenTextArray.textBanks[TEXT_BANK_FONT + TEXT_STYLE_LARGE_2], 0x400, 0x400);
+    } else if (style == TEXT_STYLE_SMALL_2) {
+        renderSprite(vtx, screenTextArray.textBanks[TEXT_BANK_FONT + TEXT_STYLE_SMALL_2], 0x400, 0x400);
+    } else if (style == TEXT_STYLE_SMALL) {
+        renderSprite(vtx, screenTextArray.textBanks[TEXT_BANK_FONT + TEXT_STYLE_SMALL], 0x400, 0x400);
     } else {
-        renderSprite(vtx, screenTextArray.textBanks[8], 0x400, 0x400);
+        renderSprite(vtx, screenTextArray.textBanks[TEXT_BANK_FONT + TEXT_STYLE_LARGE], 0x400, 0x400);
     }
+}
+
+static inline u16** getStrings(TextBank* bank) {
+    return bank->strings;
+}
+
+// The first font cell that the metrics tables cover.
+static inline s32 getGlyphBase(void) {
+    return screenTextArray.glyphBase[0] & TEXT_GLYPH_MASK;
 }
 
 void DrawText(s32 blockIndex) {
     GameInitVariables* settings;
     u16* str;
-    u16* sub;
+    u16* subText;
     s32 spaceWidth;
-    s32 fromSub;
+    BOOL inSubText;
     s32 speedOverride;
     s32 lineX;
     s32 digits[5];
     ScreenText* text;
+    u16 s;
+    u16 col;
+    u16 t;
+    u16 digitWidth;
+    u32 color;
+    s32 cellWidth;
+    s32 cellHeight;
+    s32 lettersDrawn;
+    s32 style;
     s32 x;
     s32 y;
-    s32 w;
-    s32 h;
-    s32 style;
-    u32 color;
-    s32 count;
-    s32 letterFlag;
-    s16 maxL;
-    u32 glyph;
-    u16 masked;
+    s32 number;
+    BOOL drewLetter;
+    s16 maxLetters;
+    u16 glyph;
     u32 code;
-    s32 val;
 
     text = &screenTextArray.blocks[blockIndex];
-    w = 0x16;
-    spaceWidth = 0xB;
-    h = 0x16;
-    count = 0;
-    style = 0;
-    letterFlag = 1;
+    cellWidth = FONT_SIZE_LARGE;
+    spaceWidth = SPACE_WIDTH_LARGE;
+    cellHeight = FONT_SIZE_LARGE;
+    lettersDrawn = 0;
+    style = TEXT_STYLE_LARGE;
+    drewLetter = TRUE;
     str = text->bankText;
     color = text->color;
-    fromSub = 0;
+    inSubText = FALSE;
     speedOverride = -1;
 
     if (text->maxLettersToDraw >= 3) {
-        if (((g_PadInput[0].trg & 0x1100) && (screenTextArray.skipFlags & 1))
-         || ((g_PadInput[1].trg & 0x1100) && (screenTextArray.skipFlags & 2))
-         || ((g_PadInput[2].trg & 0x1100) && (screenTextArray.skipFlags & 4))
-         || ((g_PadInput[3].trg & 0x1100) && (screenTextArray.skipFlags & 8))) {
-            text->unk34 = 1;
-            text->maxLettersToDraw = 0x2710;
+        if (((g_PadInput[0].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) && (screenTextArray.skipFlags & (1 << 0)))
+         || ((g_PadInput[1].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) && (screenTextArray.skipFlags & (1 << 1)))
+         || ((g_PadInput[2].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) && (screenTextArray.skipFlags & (1 << 2)))
+         || ((g_PadInput[3].trg & (PAD_BUTTON_START | PAD_BUTTON_A)) && (screenTextArray.skipFlags & (1 << 3)))) {
+            text->unk34 = TRUE;
+            text->maxLettersToDraw = TEXT_LETTERS_DONE;
         }
     }
 
-    if (text->style == 2) {
-        spaceWidth = 9;
-        style = 2;
-        w = 0x12;
-        h = 0x12;
-    } else if (text->style != 0) {
-        spaceWidth = 9;
-        style = 1;
-        w = 0x12;
-        h = 0x12;
+    if (text->style == TEXT_STYLE_SMALL_2) {
+        spaceWidth = SPACE_WIDTH_SMALL;
+        style = TEXT_STYLE_SMALL_2;
+        cellWidth = FONT_SIZE_SMALL;
+        cellHeight = FONT_SIZE_SMALL;
+    } else if (text->style != TEXT_STYLE_LARGE) {
+        spaceWidth = SPACE_WIDTH_SMALL;
+        style = TEXT_STYLE_SMALL;
+        cellWidth = FONT_SIZE_SMALL;
+        cellHeight = FONT_SIZE_SMALL;
     }
 
     lineX = text->x;
     x = lineX;
     y = text->y;
-    if (text->justify == 1) {
-        s32 bw = calculateTextBlockWidth(blockIndex);
-        x = spaceWidth + (lineX - bw / 2);
+    if (text->justify == TEXT_JUSTIFY_CENTER) {
+        s32 blockWidth = calculateTextBlockWidth(blockIndex);
+        x = spaceWidth + (lineX - blockWidth / 2);
         lineX = x;
-    } else if (text->justify == 2) {
-        s32 bw = calculateTextBlockWidth(blockIndex);
-        x = w + (lineX - bw);
+    } else if (text->justify == TEXT_JUSTIFY_RIGHT) {
+        s32 blockWidth = calculateTextBlockWidth(blockIndex);
+        x = cellWidth + (lineX - blockWidth);
         lineX = x;
     }
 
-    if (text->verticalAlign == 1) {
-        s32 lines = 1;
-        u16* p = text->bankText;
-        s32 lineH = 0x16;
+    if (text->verticalAlign == TEXT_ALIGN_MIDDLE) {
         s32 total;
-        if (text->style == 2) {
-            lineH = 0x12;
-        } else if (text->style == 1) {
-            lineH = 0x12;
+        s32 lines = 1;
+        s32 lineHeight = FONT_SIZE_LARGE;
+        u16* scan = text->bankText;
+        if (text->style == TEXT_STYLE_SMALL_2) {
+            lineHeight = FONT_SIZE_SMALL;
+        } else if (text->style == TEXT_STYLE_SMALL) {
+            lineHeight = FONT_SIZE_SMALL;
         }
         while (1) {
-            u32 g = *p++;
-            u32 c;
-            if (!(g & 0x4000)) continue;
-            c = g & 0x3FFF;
-            if (c == 0) break;
-            if (c == 1) lines++;
+            u32 letter = *scan++;
+            u32 control;
+            if (!(letter & TEXT_CONTROL_FLAG)) {
+                continue;
+            }
+            control = letter & TEXT_CONTROL_MASK;
+            if (control == TEXT_CODE_END) {
+                break;
+            }
+            if (control == TEXT_CODE_NEWLINE) {
+                lines++;
+            }
         }
-        total = lines * lineH;
+        total = lines * lineHeight;
         if (lines > 1) {
-            total += (s8)text->lineSpacing * (lines - 1);
+            total += text->lineSpacing * (lines - 1);
         }
-        y = h / 2 + (y - total / 2);
-    } else if (text->verticalAlign == 2) {
-        s32 lines = 1;
-        u16* p = text->bankText;
-        s32 lineH = 0x16;
+        y = cellHeight / 2 + (y - total / 2);
+    } else if (text->verticalAlign == TEXT_ALIGN_LAST_LINE) {
         s32 total;
-        if (text->style == 2) {
-            lineH = 0x12;
-        } else if (text->style == 1) {
-            lineH = 0x12;
+        s32 lines = 1;
+        s32 lineHeight = FONT_SIZE_LARGE;
+        u16* scan = text->bankText;
+        if (text->style == TEXT_STYLE_SMALL_2) {
+            lineHeight = FONT_SIZE_SMALL;
+        } else if (text->style == TEXT_STYLE_SMALL) {
+            lineHeight = FONT_SIZE_SMALL;
         }
         while (1) {
-            u32 g = *p++;
-            u32 c;
-            if (!(g & 0x4000)) continue;
-            c = g & 0x3FFF;
-            if (c == 0) break;
-            if (c == 1) lines++;
+            u32 letter = *scan++;
+            u32 control;
+            if (!(letter & TEXT_CONTROL_FLAG)) {
+                continue;
+            }
+            control = letter & TEXT_CONTROL_MASK;
+            if (control == TEXT_CODE_END) {
+                break;
+            }
+            if (control == TEXT_CODE_NEWLINE) {
+                lines++;
+            }
         }
-        total = lines * lineH;
+        total = lines * lineHeight;
         if (lines > 1) {
-            total += (s8)text->lineSpacing * (lines - 1);
+            total += text->lineSpacing * (lines - 1);
         }
-        y = (y + total) - h;
+        y = (y + total) - cellHeight;
     }
 
     settings = &g_d_GameSettings;
 
     while (1) {
-        maxL = text->maxLettersToDraw;
-        if (maxL >= 0 && text->unk34 == 0) {
-            if (count > maxL) break;
+        maxLetters = text->maxLettersToDraw;
+        if (maxLetters >= 0 && !text->unk34) {
+            if (lettersDrawn > maxLetters) {
+                break;
+            }
             speedOverride = -1;
         }
-        letterFlag = 1;
-        if (fromSub != 0) {
-            glyph = *sub++;
+        drewLetter = TRUE;
+        if (inSubText) {
+            glyph = *subText++;
         } else {
             glyph = *str++;
         }
-        masked = glyph;
-        code = glyph & 0x4000;
-        if (code) {
-            code = glyph & 0x3FFF;
-            if (code == 0) {
-                if (fromSub != 0) {
-                    fromSub = 0;
+        if (glyph & TEXT_CONTROL_FLAG) {
+            code = glyph;
+            code &= TEXT_CONTROL_MASK;
+            if (code == TEXT_CODE_END) {
+                if (inSubText) {
+                    inSubText = FALSE;
                     continue;
                 }
-                text->unk34 = 1;
-                letterFlag = 0;
+                text->unk34 = TRUE;
+                drewLetter = FALSE;
                 break;
             }
-            if (code >= 0x4B && code <= 0x72) {
-                if (text->unk35 == 0) {
+            if (code >= TEXT_CODE_SOUND && code <= TEXT_CODE_SOUND_LAST) {
+                if (!text->unk35) {
                     if (settings->GameModeSelected == GAME_TYPE_CHALLENGE) {
-                        fn_80062890(code - 0x39);
+                        fn_80062890(code - TEXT_CODE_SOUND + 0x12);
                     }
-                    text->unk35 = 1;
+                    text->unk35 = TRUE;
                 }
-                letterFlag = 0;
+                drewLetter = FALSE;
                 continue;
             }
             switch (code) {
-            case 2:
+            case TEXT_CODE_HALF_SPACE:
                 x += spaceWidth;
-                x += (s8)text->unk2D;
-                count++;
-                letterFlag = 0;
+                x += text->letterSpacing;
+                lettersDrawn++;
+                drewLetter = FALSE;
                 break;
-            case 3:
-                x += w;
-                x += (s8)text->unk2D;
-                count++;
-                letterFlag = 0;
+            case TEXT_CODE_SPACE:
+                x += cellWidth;
+                x += text->letterSpacing;
+                lettersDrawn++;
+                drewLetter = FALSE;
                 break;
-            case 1:
-                y += h;
+            case TEXT_CODE_NEWLINE:
+                y += cellHeight;
                 x = lineX;
-                y += (s8)text->lineSpacing;
-                count++;
-                letterFlag = 0;
+                y += text->lineSpacing;
+                lettersDrawn++;
+                drewLetter = FALSE;
                 break;
-            case 5: case 6: case 7: case 8: case 9:
-            case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: {
-                s32 n = code - 5;
+            case TEXT_CODE_COLOR:
+            case TEXT_CODE_COLOR + 1:
+            case TEXT_CODE_COLOR + 2:
+            case TEXT_CODE_COLOR + 3:
+            case TEXT_CODE_COLOR + 4:
+            case TEXT_CODE_COLOR + 5:
+            case TEXT_CODE_COLOR + 6:
+            case TEXT_CODE_COLOR + 7:
+            case TEXT_CODE_COLOR + 8:
+            case TEXT_CODE_COLOR + 9: {
+                s32 n = code - TEXT_CODE_COLOR;
                 if (n == 0) {
                     color = text->color;
                 } else {
-                    color = (u8)color | lbl_800E98E0[n];
+                    color &= 0xFF;
+                    color |= lbl_800E98E0[n];
                 }
-                letterFlag = 0;
+                drewLetter = FALSE;
                 break;
             }
-            case 0xF: case 0x10: case 0x11: case 0x12: {
-                s32 i;
-                s32* dp;
-                s32 v;
-                u16 dw;
-                val = ((s16*)text)[code - 3];
-                if (val < 0) {
-                    u16* bank21 = screenTextArray.digitGlyphs;
-                    u32 g = bank21[10] & 0x7FFF;
-                    u16 cell = (u16)g % 0x844;
-                    s32 row = cell / 0x2E;
-                    u16 col = cell % 0x2E;
-                    u16 s = col * w;
-                    u16 t = row * h;
-                    val = -val;
-                    dw = w;
-                    if (text->unkC != 0) {
-                        drawTransformedSprite(x + text->unk14, y + text->unk16, s, t, dw, text->unkC, style, (MtxPtr)text->text);
+            case TEXT_CODE_NUMBER:
+            case TEXT_CODE_NUMBER + 1:
+            case TEXT_CODE_NUMBER + 2:
+            case TEXT_CODE_NUMBER + 3: {
+                s32* digit;
+                s32 rest;
+                s32 digitsLeft;
+                s32 digitCount;
+                number = text->insertedValues[code - TEXT_CODE_NUMBER];
+                if (number < 0) {
+                    u16 cell;
+                    u16 minusS;
+                    u16 minusT;
+                    u16 minusWidth;
+                    cell = screenTextArray.digitGlyphs[DIGIT_GLYPH_MINUS];
+                    cell &= TEXT_GLYPH_MASK;
+                    cell %= FONT_CELLS;
+                    col = cell % FONT_COLUMNS;
+                    minusT = cell / FONT_COLUMNS * cellHeight;
+                    minusS = col * cellWidth;
+                    number = -number;
+                    minusWidth = cellWidth;
+                    if (text->shadowColor != 0) {
+                        drawTransformedSprite(x + text->shadowX, y + text->shadowY, minusS, minusT, minusWidth, text->shadowColor, style, text->mtx);
                     }
-                    drawTransformedSprite(x, y, s, t, dw, color, style, (MtxPtr)text->text);
-                    x += dw;
-                    x += (s8)text->unk2D;
+                    drawTransformedSprite(x, y, minusS, minusT, minusWidth, color, style, text->mtx);
+                    x += minusWidth;
+                    x += text->letterSpacing;
                 }
-                i = 0;
-                dp = digits;
-                v = val;
+                digit = digits;
+                digitCount = 0;
+                rest = number;
                 while (1) {
-                    *dp = v % 10;
-                    if (v < 10) break;
-                    v /= 10;
-                    dp++;
-                    i++;
-                }
-                dw = w;
-                dp = &digits[i];
-                while (i >= 0) {
-                    u16* bank21 = screenTextArray.digitGlyphs;
-                    u32 g = bank21[*dp] & 0x7FFF;
-                    u16 cell = (u16)g % 0x844;
-                    s32 row = cell / 0x2E;
-                    u16 col = cell % 0x2E;
-                    u16 s = col * w;
-                    u16 t = row * h;
-                    if (text->unkC != 0) {
-                        drawTransformedSprite(x + text->unk14, y + text->unk16, s, t, dw, text->unkC, style, (MtxPtr)text->text);
+                    *digit = rest % 10;
+                    if (rest < 10) {
+                        break;
                     }
-                    drawTransformedSprite(x, y, s, t, dw, color, style, (MtxPtr)text->text);
-                    x += dw;
-                    count++;
-                    dp--;
-                    i--;
-                    x += (s8)text->unk2D;
+                    rest /= 10;
+                    digit++;
+                    digitCount++;
+                }
+                digit = &digits[digitCount];
+                digitsLeft = digitCount;
+                while (digitsLeft >= 0) {
+                    u16 cell;
+                    cell = screenTextArray.digitGlyphs[*digit];
+                    cell &= TEXT_GLYPH_MASK;
+                    cell %= FONT_CELLS;
+                    col = cell % FONT_COLUMNS;
+                    t = cell / FONT_COLUMNS * cellHeight;
+                    s = col * cellWidth;
+                    digitWidth = cellWidth;
+                    if (text->shadowColor != 0) {
+                        drawTransformedSprite(x + text->shadowX, y + text->shadowY, s, t, digitWidth, text->shadowColor, style, text->mtx);
+                    }
+                    drawTransformedSprite(x, y, s, t, digitWidth, color, style, text->mtx);
+                    x += digitWidth;
+                    lettersDrawn++;
+                    digit--;
+                    digitsLeft--;
+                    x += text->letterSpacing;
                 }
                 break;
             }
-            case 0x19: case 0x1A: case 0x1B: case 0x1C:
-            case 0x23: case 0x24: case 0x25: case 0x26: {
-                s32 n = code - 0xF;
+            case TEXT_CODE_SUBSTRING:
+            case TEXT_CODE_SUBSTRING + 1:
+            case TEXT_CODE_SUBSTRING + 2:
+            case TEXT_CODE_SUBSTRING + 3:
+            case TEXT_CODE_SUBSTRING_2:
+            case TEXT_CODE_SUBSTRING_2 + 1:
+            case TEXT_CODE_SUBSTRING_2 + 2:
+            case TEXT_CODE_SUBSTRING_2 + 3: {
+                s32 n = code - TEXT_CODE_NUMBER;
                 s32 idx;
-                TextBank* bank0 = screenTextArray.textBanks[0];
                 if (n >= 10) {
-                    idx = ((s16*)text)[n + 6] + 0x3E;
+                    idx = text->substringIndices[n - 10] + SUBSTRING_FIRST;
                 } else {
-                    idx = ((s16*)text)[n + 0x10] + 8;
+                    idx = text->substringIndices[n] + SUBSTRING_FIRST_LOW;
                 }
-                sub = bank0->strings[idx];
-                fromSub = 1;
+                subText = getStrings(screenTextArray.textBanks[0])[idx];
+                inSubText = TRUE;
                 break;
             }
-            case 0x2D: case 0x2E: case 0x2F: case 0x30: case 0x31:
-            case 0x32: case 0x33: case 0x34: case 0x35:
-                drawTransformedSprite(x, y - 1, 0, 0, 0, color | 0xFFFFFF00, code - 0x23, (MtxPtr)text->text);
-                x += 0x1C;
-                count++;
-                x += (s8)text->unk2D;
+            case TEXT_CODE_ICON:
+            case TEXT_CODE_ICON + 1:
+            case TEXT_CODE_ICON + 2:
+            case TEXT_CODE_ICON + 3:
+            case TEXT_CODE_ICON + 4:
+            case TEXT_CODE_ICON + 5:
+            case TEXT_CODE_ICON + 6:
+            case TEXT_CODE_ICON + 7:
+            case TEXT_CODE_ICON + 8:
+                drawTransformedSprite(x, y - 1, 0, 0, 0, color | 0xFFFFFF00, code - TEXT_CODE_ICON + ICON_STYLE, text->mtx);
+                x += ICON_WIDTH;
+                lettersDrawn++;
+                x += text->letterSpacing;
                 break;
-            case 0x37:
-                spaceWidth = 0xB;
-                w = 0x16;
-                h = 0x16;
-                style = 3;
-                letterFlag = 0;
+            case TEXT_CODE_LARGE_FONT_2:
+                spaceWidth = SPACE_WIDTH_LARGE;
+                cellWidth = FONT_SIZE_LARGE;
+                cellHeight = FONT_SIZE_LARGE;
+                style = TEXT_STYLE_LARGE_2;
+                drewLetter = FALSE;
                 break;
-            case 0x38: {
-                u8 st = text->style;
-                if (st == 2) {
-                    spaceWidth = 9;
-                    w = 0x12;
-                    h = 0x12;
-                } else if (st != 0) {
-                    spaceWidth = 9;
-                    w = 0x12;
-                    h = 0x12;
+            case TEXT_CODE_RESET_FONT: {
+                u8 blockStyle = text->style;
+                if (blockStyle == TEXT_STYLE_SMALL_2) {
+                    spaceWidth = SPACE_WIDTH_SMALL;
+                    cellWidth = FONT_SIZE_SMALL;
+                    cellHeight = FONT_SIZE_SMALL;
+                } else if (blockStyle != TEXT_STYLE_LARGE) {
+                    spaceWidth = SPACE_WIDTH_SMALL;
+                    cellWidth = FONT_SIZE_SMALL;
+                    cellHeight = FONT_SIZE_SMALL;
                 } else {
-                    spaceWidth = 0xB;
-                    w = 0x16;
-                    h = 0x16;
+                    spaceWidth = SPACE_WIDTH_LARGE;
+                    cellWidth = FONT_SIZE_LARGE;
+                    cellHeight = FONT_SIZE_LARGE;
                 }
-                style = st;
-                letterFlag = 0;
+                style = blockStyle;
+                drewLetter = FALSE;
                 break;
             }
-            case 0x39:
-                text->unk36 = 1;
+            case TEXT_CODE_ALT_FONT_ON:
+                text->useAltFont = TRUE;
                 break;
-            case 0x3A:
-                text->unk36 = 0;
+            case TEXT_CODE_ALT_FONT_OFF:
+                text->useAltFont = FALSE;
                 break;
-            case 0x42: case 0x43: case 0x44: case 0x45: case 0x46:
-            case 0x47: case 0x48: case 0x49: case 0x4A:
-                speedOverride = (code - 0x41) * 10;
-                count++;
-                letterFlag = 0;
+            case TEXT_CODE_LETTER_DELAY:
+            case TEXT_CODE_LETTER_DELAY + 1:
+            case TEXT_CODE_LETTER_DELAY + 2:
+            case TEXT_CODE_LETTER_DELAY + 3:
+            case TEXT_CODE_LETTER_DELAY + 4:
+            case TEXT_CODE_LETTER_DELAY + 5:
+            case TEXT_CODE_LETTER_DELAY + 6:
+            case TEXT_CODE_LETTER_DELAY + 7:
+            case TEXT_CODE_LETTER_DELAY + 8:
+                speedOverride = (code - TEXT_CODE_LETTER_DELAY + 1) * 10;
+                lettersDrawn++;
+                drewLetter = FALSE;
                 break;
             }
         } else {
-            u16 gw;
-            s32 yoff;
-            u16 s;
-            u16 t;
-            if (text->unk36 == 0) {
-                u32 g;
-                u16* bank23;
-                u32 base;
-                u16 cell;
+            u16 glyphWidth;
+            s32 yOffset;
+            if (!text->useAltFont) {
                 s32 row;
-                s32 row2;
-                u16 col;
-                if (masked & 0x8000) {
-                    g = glyph & 0x7FFF;
+                if (glyph & TEXT_GLYPH_DIRECT_FLAG) {
+                    glyph &= TEXT_GLYPH_MASK;
                 } else {
-                    g = glyphRemapTable[(u16)glyph] & 0x7FFF;
+                    glyph = glyphRemapTable[glyph];
+                    glyph &= TEXT_GLYPH_MASK;
                 }
-                bank23 = screenTextArray.glyphBase;
-                base = *bank23 & 0x7FFF;
-                cell = (u16)g % 0x844;
-                row2 = cell - base - 1;
-                count++;
-                gw = lbl_800E90F4[row2][style];
-                yoff = lbl_800E95B4[row2][style];
-                row = cell / 0x2E;
-                col = cell % 0x2E;
-                s = col * w;
-                t = row * h;
+                glyph %= FONT_CELLS;
+                col = glyph % FONT_COLUMNS;
+                t = glyph / FONT_COLUMNS * cellHeight;
+                s = col * cellWidth;
+                row = glyph - getGlyphBase() - 1;
+                lettersDrawn++;
+                glyphWidth = lbl_800E90F4[row][style];
+                yOffset = lbl_800E95B4[row][style];
             } else {
-                u16 rem;
-                s32 row;
-                yoff = lbl_800E9420[(u16)glyph][style];
-                gw = lbl_800E8F60[(u16)glyph][style];
-                count++;
-                row = masked / 0x5C;
-                rem = masked % 0x5C;
-                t = row * h;
-                s = spaceWidth * (rem % 2 + (rem & 0xFFFE));
+                s32 rem;
+                lettersDrawn++;
+                rem = glyph % ALT_FONT_COLUMNS;
+                t = glyph / ALT_FONT_COLUMNS * cellHeight;
+                s = spaceWidth * ((u16)rem % 2 + (rem & 0xFFFE));
+                yOffset = lbl_800E9420[glyph][style];
+                glyphWidth = lbl_800E8F60[glyph][style];
             }
-            if (text->unkC != 0) {
-                drawTransformedSprite(x + text->unk14, y + (text->unk16 + yoff), s, t, gw, text->unkC, style, (MtxPtr)text->text);
+            if (text->shadowColor != 0) {
+                drawTransformedSprite(x + text->shadowX, y + text->shadowY + yOffset, s, t, glyphWidth, text->shadowColor, style, text->mtx);
             }
-            drawTransformedSprite(x, y + yoff, s, t, gw, color, style, (MtxPtr)text->text);
-            x += gw;
-            x += (s8)text->unk2D;
+            drawTransformedSprite(x, y + yOffset, s, t, glyphWidth, color, style, text->mtx);
+            x += glyphWidth;
+            x += text->letterSpacing;
         }
     }
 
-    maxL = text->maxLettersToDraw;
-    if (maxL >= 0 && maxL < 0x2710) {
-        s32 delay = text->unk31;
+    maxLetters = text->maxLettersToDraw;
+    if (maxLetters >= 0 && maxLetters < TEXT_LETTERS_DONE) {
+        s32 delay = text->letterDelay;
         if (speedOverride >= 0) {
             delay = speedOverride;
         }
-        if (text->unk34 != 0) {
-            text->maxLettersToDraw = 0x2710;
-            text->unk35 = 1;
-        } else if (text->unk32 > delay) {
-            text->unk32 = 0;
+        if (text->unk34) {
+            text->maxLettersToDraw = TEXT_LETTERS_DONE;
+            text->unk35 = TRUE;
+        } else if (text->letterTimer > delay) {
+            text->letterTimer = 0;
             if (text->maxLettersToDraw < 0x7FFE) {
                 text->maxLettersToDraw++;
             } else {
                 text->maxLettersToDraw = 0x7FFF;
             }
-            if (letterFlag != 0) {
+            if (drewLetter) {
                 if (settings->GameModeSelected == GAME_TYPE_CHALLENGE && text->maxLettersToDraw > 2) {
                     fn_80062890(2);
                 }
             }
         } else {
-            text->unk32++;
+            text->letterTimer++;
         }
     }
 }

@@ -74,7 +74,7 @@ seen: debug/debug/rep_0610, main/Unknown/File_0x80024974, main/Unknown/File_0x80
 
 ### extab and extabindex 0% with a Large Frame target → cause not known
 The target's extab entry says Large Frame and lists saved GPRs r30 to r31. Ours differs in the data. Several units show 0% for extab and extabindex even where the code matches. Compare the frame flags and the saved GPR list first.
-seen: main/Unknown/File_0x800494cc, main/Unknown/File_0x8006236c, main/Unknown/File_0x80048eb8, main/Unknown/File_0x80056f70
+seen: main/Unknown/File_0x8006236c, main/Unknown/File_0x80048eb8, main/Unknown/File_0x80056f70
 
 ### Callee-saved register count or set differs by one → no lever yet
 Ours saves one more register than the target in `fn_1_25F98`, `fn_1_23B54` and `fn_1_1E90C`, and reordering locals did not move it. In `palaceMinigameObjectLoading` the target keeps `idx = 1` in a register, where ours folds it to an immediate, leaving `stmw r15` against `r16`. In `File_0x80058394` the target keeps 7 GPRs across the record stores, and ours keeps 5.

@@ -4,18 +4,73 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 
-// A renderable object owned by the graphics system; the text engine
-// stores per-channel state in it and reads its glyph string at +0xC.
-// This is the text-record view of the 0xC0-byte UIRecord pool entry
-// (Unknown/File_0x80034e20.h): +0x00 is the parent record pointer, +0x54
-// the record flags (bit 2 = text record), +0x67 the draw layer.
+#define TEXT_BLOCK_COUNT 30
+
+// ScreenText.state
+#define TEXT_STATE_FREE 0
+#define TEXT_STATE_HIDDEN 1
+#define TEXT_STATE_SHOWN 2
+
+// ScreenText.style: the font to draw with
+#define TEXT_STYLE_LARGE 0
+#define TEXT_STYLE_SMALL 1
+#define TEXT_STYLE_SMALL_2 2 // same size as TEXT_STYLE_SMALL, other texture page
+#define TEXT_STYLE_LARGE_2 3 // set only by TEXT_CODE_LARGE_FONT_2
+
+// ScreenText.justify
+#define TEXT_JUSTIFY_LEFT 0
+#define TEXT_JUSTIFY_CENTER 1
+#define TEXT_JUSTIFY_RIGHT 2
+
+// ScreenText.verticalAlign
+#define TEXT_ALIGN_TOP 0
+#define TEXT_ALIGN_MIDDLE 1
+#define TEXT_ALIGN_LAST_LINE 2 // the first line is drawn where the last one would be
+
+// ScreenText.maxLettersToDraw
+#define TEXT_LETTERS_UNLIMITED (-1)
+#define TEXT_LETTERS_DONE 10000 // the whole string has been typed out
+
+// Glyph string codes. With TEXT_CONTROL_FLAG set, the low 14 bits are a TextControlCode. Otherwise the
+// code is a glyph: an index into glyphRemapTable, or the font cell itself with TEXT_GLYPH_DIRECT_FLAG.
+#define TEXT_CONTROL_FLAG 0x4000
+#define TEXT_CONTROL_MASK 0x3FFF
+#define TEXT_GLYPH_DIRECT_FLAG 0x8000
+#define TEXT_GLYPH_MASK 0x7FFF
+
+typedef enum _TextControlCode {
+    TEXT_CODE_END = 0,
+    TEXT_CODE_NEWLINE = 1,
+    TEXT_CODE_HALF_SPACE = 2,
+    TEXT_CODE_SPACE = 3,
+    TEXT_CODE_COLOR = 5,            // 10 colours; the first is the block's own
+    TEXT_CODE_NUMBER = 0xF,         // ScreenText.insertedValues[0..3]
+    TEXT_CODE_SUBSTRING = 0x19,     // ScreenText.substringIndices[0..3], from bank 0 string 0x3E
+    TEXT_CODE_SUBSTRING_2 = 0x23,   // handled as TEXT_CODE_SUBSTRING + 10, so it reads past the array
+    TEXT_CODE_ICON = 0x2D,          // 9 textures
+    TEXT_CODE_LARGE_FONT_2 = 0x37,
+    TEXT_CODE_RESET_FONT = 0x38,
+    TEXT_CODE_ALT_FONT_ON = 0x39,
+    TEXT_CODE_ALT_FONT_OFF = 0x3A,
+    TEXT_CODE_LETTER_DELAY = 0x42,  // 9 speeds, in steps of 10
+    TEXT_CODE_SOUND = 0x4B,         // 40 sounds, played in Challenge mode
+    TEXT_CODE_SOUND_LAST = 0x72
+} TextControlCode;
+
+// A menu record (UIRecord, Unknown/File_0x80034e20.h) that shows a channel's text: the text engine
+// reads its layout element, colour and matrix.
 typedef struct TextGraphicsObject {
-    /* 0x00 */ u32 unk0;        // UIRecord.parent; nonzero when the object carries text
-    /* 0x04 */ u8 unk4[0x8];
-    /* 0x0C */ u16 text[0x24];  // glyph string handed to the ScreenText block
-    /* 0x54 */ u32 flags;
-    /* 0x58 */ u8 unk58[0xF];
-    /* 0x67 */ u8 unk67;        // UIRecord.layer
+    /* 0x00 */ struct TextGraphicsObject* parent; // NULL = top level
+    /* 0x04 */ u8 _04[0x8];
+    /* 0x0C */ Mtx mtx;
+    /* 0x3C */ u8 _3C[0x18];
+    /* 0x54 */ u32 flags; // UI_FLAG_x
+    /* 0x58 */ u32 rgba;
+    /* 0x5C */ u32 frame; // 16.16 fixed
+    /* 0x60 */ u32 rate;
+    /* 0x64 */ u16 elementIndex;
+    /* 0x66 */ u8 textureSlot;
+    /* 0x67 */ u8 layer;
 } TextGraphicsObject;
 
 // graphicsRelatedArray (0x80371C30): 8 bytes per handle. A scene node's
@@ -35,48 +90,45 @@ typedef struct TextBank {
 } TextBank;
 
 typedef struct ScreenText {
-    /* 0x00 */ u16* text;               // override glyph string (set per-channel)
+    /* 0x00 */ MtxPtr mtx;              // matrix of the channel's record, if that has a parent
     /* 0x04 */ u16* bankText;           // glyph string taken from a TextBank
     /* 0x08 */ u32 color;               // RGBA
-    /* 0x0C */ u32 unkC;
+    /* 0x0C */ u32 shadowColor;         // 0 = no shadow
     /* 0x10 */ u16 x;
     /* 0x12 */ u16 y;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ s16 unk16;
-    /* 0x18 */ u16 insertedValues[4];   // values spliced in by control codes 0x400F-0x4012
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ s16 unk22;
-    /* 0x24 */ s16 unk24;
-    /* 0x26 */ s16 unk26;
-    /* 0x28 */ s16 maxLettersToDraw;    // -1 = show all
-    /* 0x2A */ u8 state;                // 0 = free, 2 = active
+    /* 0x14 */ s16 shadowX;             // shadow's offset from the text
+    /* 0x16 */ s16 shadowY;
+    /* 0x18 */ s16 insertedValues[4];   // numbers drawn by TEXT_CODE_NUMBER
+    /* 0x20 */ s16 substringIndices[4]; // bank 0 strings spliced in by TEXT_CODE_SUBSTRING
+    /* 0x28 */ s16 maxLettersToDraw;    // TEXT_LETTERS_x
+    /* 0x2A */ u8 state;                // TEXT_STATE_x
     /* 0x2B */ u8 drawGroup;
-    /* 0x2C */ u8 style;                // font size: 0 = large, 1/2 = small
-    /* 0x2D */ u8 unk2D;
-    /* 0x2E */ u8 lineSpacing;
-    /* 0x2F */ u8 justify;              // 0 = left, 1 = center, 2 = right
-    /* 0x30 */ u8 verticalAlign;
-    /* 0x31 */ u8 unk31;
-    /* 0x32 */ u8 unk32;
+    /* 0x2C */ u8 style;                // TEXT_STYLE_x
+    /* 0x2D */ s8 letterSpacing;
+    /* 0x2E */ s8 lineSpacing;
+    /* 0x2F */ u8 justify;              // TEXT_JUSTIFY_x
+    /* 0x30 */ u8 verticalAlign;        // TEXT_ALIGN_x
+    /* 0x31 */ u8 letterDelay;          // frames between letters while the text types out
+    /* 0x32 */ u8 letterTimer;          // counts up to letterDelay
     /* 0x33 */ u8 unk33;
-    /* 0x34 */ u8 unk34;
-    /* 0x35 */ u8 unk35;
-    /* 0x36 */ u8 unk36;
+    /* 0x34 */ u8 unk34;                // set once the whole string has been drawn
+    /* 0x35 */ u8 unk35;                // set once the string's TEXT_CODE_SOUND has played
+    /* 0x36 */ u8 useAltFont;           // BOOL, set by TEXT_CODE_ALT_FONT_ON
     /* 0x37 */ u8 unk37;
 } ScreenText; // size 0x38
 
 typedef struct TextChannel {
     /* 0x0 */ TextGraphicsObject* graphics;
     /* 0x4 */ u16 blockIndex;
-    /* 0x6 */ u16 unk6;
+    /* 0x6 */ u16 unk6; // passed to fn_8000CEF0 with the element
 } TextChannel; // size 0x8
 
 // The 30 ScreenText blocks and the 30-entry channel table live in one
 // linker object (screenTextArray, 0x80366B18, size 0x800), so both are
 // addressed through this single containing struct.
 typedef struct ScreenTextPool {
-    /* 0x000 */ ScreenText blocks[30];
-    /* 0x690 */ TextChannel channels[30];
+    /* 0x000 */ ScreenText blocks[TEXT_BLOCK_COUNT];
+    /* 0x690 */ TextChannel channels[TEXT_BLOCK_COUNT];
     /* 0x780 */ u8* unk780;         // file whose first four words are offsets to unk784's textures
     /* 0x784 */ u8* unk784[4];
     /* 0x794 */ u8* unk794;
@@ -91,11 +143,8 @@ typedef struct ScreenTextPool {
     /* 0x7FF */ u8 pad7FF;
 } ScreenTextPool; // size 0x800
 
-typedef struct UnkText988Arg {
-    /* 0x00 */ u8 unk0[0x14];
-    /* 0x14 */ u16 unk14;
-    /* 0x16 */ u16 unk16;
-} UnkText988Arg;
+// The scene node's view of its records (Unknown/File_0x80034e20.h).
+typedef struct MenuScene UnkText988Arg;
 
 extern ScreenTextPool screenTextArray;
 extern GraphicsArrayEntry graphicsRelatedArray[];
