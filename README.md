@@ -156,9 +156,10 @@ Contributing
 - [docs/file_map.md](docs/file_map.md) describes what each source file is for.
 - [docs/matching_notes.md](docs/matching_notes.md) collects compiler behaviour and
   patterns found while matching.
-- [docs/matching_priority.md](docs/matching_priority.md) lists which files are
-  closest to matching.
 - [docs/splits.md](docs/splits.md) and [docs/symbols.md](docs/symbols.md) explain
   the `config` files.
-- [CLAUDE.md](CLAUDE.md) describes the agent-based matching workflow and the
-  per-file checkpoints in `docs/match_grind`.
+- [AGENTS.md](AGENTS.md) has the instructions for AI agents, whichever one you
+  use, and describes the per-file checkpoints in `docs/match_grind`. If your
+  tool doesn't read `AGENTS.md` by itself, tell it to read that file first.
+- [docs/agents/match.md](docs/agents/match.md) is the full guide to matching a
+  file.
