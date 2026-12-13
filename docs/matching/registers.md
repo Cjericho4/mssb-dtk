@@ -224,7 +224,8 @@ seen: main/C3/actor/act
 
 ### Parameter is copied to a second saved register before a loop (`mr r31, r30`) → match its type to the callee's, `int` against `s32`
 fn_800B3C04 passed an `int slot` to `checkObjectVisibility(s32 slot, ...)`. `s32` is `long`, so MWCC makes a converted copy with its own register and hoists it out of the loop. Declaring the parameter `s32` removed the copy (98.69 to 99.77), and swapping two initialised declarations finished it.
-seen: main/C3/actor/act
+The same split shows on a `u8` parameter passed to several callees: its zero-extension is reused only between uses converted to the same type. In fn_2_8D270, prototyping setHandModelAttached and fn_80014990 with `int` (fn_80014990 is defined with `int index`) let one `clrlwi` serve the last three calls, 99.79 to 99.96.
+seen: main/C3/actor/act, menus/menus/rep_0F60
 
 ### Long sum adds its first term last → put the constant or pointer first in the sum
 MWCC holds back the first term of `a + b + c + ...` and adds it at the end. In the target's `a + b + ... + f + round + sizeof(Actor)`, `sizeof(Actor)` is the first term in the source. A pointer plus several sizes needs no parentheses: `(u8*)base + a + b + c` gives `(a + b + c) + base`. A rounded size computed in the middle of the sum went into its own local first (maybeProcessActLayout, 96.64 to 98.11; moving the pointer assignment above a store gave 100).
