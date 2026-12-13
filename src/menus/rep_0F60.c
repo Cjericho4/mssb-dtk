@@ -1,5 +1,6 @@
 #include "menus/rep_0F60.h"
 #include "header_rep_data.h"
+#include "game/match_setup/match_loading.h"
 
 typedef struct Rep0F60Obj {
     u8 _00[0x8];
@@ -87,12 +88,122 @@ typedef struct Rep0F60ChallengeFile {
     u32 _0C;
 } Rep0F60ChallengeFile;
 
-extern Rep0F60ChallengeFile ChallengeMapCharacterFiles[13];
+void fn_2_8ACDC(void);
+
+Rep0F60ChallengeFile ChallengeMapCharacterFiles[13] = {
+    { 0x0000040B, 0x4005A338, 0x19233000, 0x0003A448 },
+    { 0x0000040B, 0x4004D644, 0x1926D800, 0x00030E60 },
+    { 0x0000040B, 0x40061CB0, 0x1929E800, 0x0003E260 },
+    { 0x0000040B, 0x4004A820, 0x1930B800, 0x000316E0 },
+    { 0x0000040B, 0x40046B64, 0x192DD000, 0x0002E4EC },
+    { 0x0000040B, 0x40047D78, 0x1933D000, 0x0002F2DC },
+    { 0x0000040B, 0x40042A7C, 0x1936C800, 0x0002AD8C },
+    { 0x0000040B, 0x40047B30, 0x19397800, 0x0002D5A8 },
+    { 0x0000040B, 0x4003F9D0, 0x193C5000, 0x00025C68 },
+    { 0x0000040B, 0x400413A4, 0x193EB000, 0x000292B0 },
+    { 0x0000040B, 0x40044F28, 0x19432000, 0x0002D5EC },
+    { 0x0000040B, 0x40030574, 0x19414800, 0x0001D740 },
+    { 0x0000040B, 0x40036CD8, 0x1945F800, 0x00023828 },
+};
+
+MatchFileDescriptor lbl_2_data_2FA60[54] = {
+    { 0x0000040B, 0x4005A338, 0x19233000, 0x0003A448 },
+    { 0x0000040B, 0x40062C34, 0x19483800, 0x000405F4 },
+    { 0x0000040B, 0x4004A820, 0x1930B800, 0x000316E0 },
+    { 0x0000040B, 0x4005C0CC, 0x194C4000, 0x0003C38C },
+    { 0x0000040B, 0x4004D644, 0x1926D800, 0x00030E60 },
+    { 0x0000040B, 0x4004E624, 0x19500800, 0x000333F4 },
+    { 0x0000040B, 0x40046B64, 0x192DD000, 0x0002E4EC },
+    { 0x0000040B, 0x40047BF8, 0x19534000, 0x0002D124 },
+    { 0x0000040B, 0x400474C4, 0x19561800, 0x0002D2C4 },
+    { 0x0000040B, 0x40047D78, 0x1933D000, 0x0002F2DC },
+    { 0x0000040B, 0x40061CB0, 0x1929E800, 0x0003E260 },
+    { 0x0000040B, 0x4005C08C, 0x1958F000, 0x0003F088 },
+    { 0x0000040B, 0x40044F28, 0x19432000, 0x0002D5EC },
+    { 0x0000040B, 0x4003F9D0, 0x193C5000, 0x00025C68 },
+    { 0x0000040B, 0x4002F3E8, 0x195CE800, 0x0001E374 },
+    { 0x0000040B, 0x40049F94, 0x195ED000, 0x0002D67C },
+    { 0x0000040B, 0x40030574, 0x19414800, 0x0001D740 },
+    { 0x0000040B, 0x4004EB58, 0x1961A800, 0x00031A64 },
+    { 0x0000040B, 0x4002D3B8, 0x1964C800, 0x0001C224 },
+    { 0x0000040B, 0x40042A7C, 0x1936C800, 0x0002AD8C },
+    { 0x0000040B, 0x400425E0, 0x19669000, 0x0002BC8C },
+    { 0x0000040B, 0x40047B30, 0x19397800, 0x0002D5A8 },
+    { 0x0000040B, 0x400425E0, 0x19669000, 0x0002BC8C },
+    { 0x0000040B, 0x40040EF0, 0x19695000, 0x00028E20 },
+    { 0x0000040B, 0x40035DC0, 0x196BE000, 0x00021B80 },
+    { 0x0000040B, 0x40027FF8, 0x196E0000, 0x00018538 },
+    { 0x0000040B, 0x40027FF8, 0x196F8800, 0x00018538 },
+    { 0x0000040B, 0x4003F0E8, 0x19711000, 0x00026FA4 },
+    { 0x0000040B, 0x40036CD8, 0x1945F800, 0x00023828 },
+    { 0x0000040B, 0x4003F9D0, 0x19738000, 0x00025C68 },
+    { 0x0000040B, 0x4003F9D0, 0x1975E000, 0x00025C68 },
+    { 0x0000040B, 0x4003F9D0, 0x19784000, 0x00025C68 },
+    { 0x0000040B, 0x4003F9D0, 0x197AA000, 0x00025C68 },
+    { 0x0000040B, 0x400413A4, 0x193EB000, 0x000292B0 },
+    { 0x0000040B, 0x40034750, 0x197D0000, 0x000200C4 },
+    { 0x0000040B, 0x40034750, 0x197F0800, 0x000200C4 },
+    { 0x0000040B, 0x40034750, 0x19811000, 0x000200C4 },
+    { 0x0000040B, 0x4002E558, 0x19831800, 0x0001C538 },
+    { 0x0000040B, 0x4003CA98, 0x1984E000, 0x0002768C },
+    { 0x0000040B, 0x4005577C, 0x19875800, 0x000386A0 },
+    { 0x0000040B, 0x40023EF8, 0x198AE000, 0x00017274 },
+    { 0x0000040B, 0x4003307C, 0x198C5800, 0x000203B8 },
+    { 0x0000040B, 0x4003EF28, 0x198E6000, 0x000297C4 },
+    { 0x0000040B, 0x4003CC00, 0x1990F800, 0x00027F38 },
+    { 0x0000040B, 0x40030574, 0x19937800, 0x0001D740 },
+    { 0x0000040B, 0x40030574, 0x19955000, 0x0001D740 },
+    { 0x0000040B, 0x40030574, 0x19972800, 0x0001D740 },
+    { 0x0000040B, 0x40030574, 0x19990000, 0x0001D740 },
+    { 0x0000040B, 0x40038A88, 0x199AD800, 0x00023C60 },
+    { 0x0000040B, 0x4002A408, 0x199D1800, 0x0001AB60 },
+    { 0x0000040B, 0x40038A88, 0x199EC800, 0x00023C60 },
+    { 0x0000040B, 0x4002A408, 0x19A10800, 0x0001AB60 },
+    { 0x0000040B, 0x4003AD18, 0x19A2B800, 0x00021DBC },
+    { 0x0000040B, 0x4003AD18, 0x19A4D800, 0x00021DBC },
+};
+
+u32 lbl_2_data_2FDC0[34] = {
+    0, 1, 2, 3, 4, 5, 6, 7,
+    8, 9, 0xA, 0xB, 0xC, 0xD, 0xE, 0xF,
+    0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x18, 0x1B,
+    0x1C, 0x21, 0x25, 0x26, 0x27, 0x28, 0x29, 0x30,
+    0, 0,
+};
+
+MatchFileDescriptor challengeMapModelsFileDescriptor[1] = {
+    { 0x0000040B, 0x400D198C, 0x191D5800, 0x0005D268 },
+};
+
+MatchFileDescriptor cupModelsFileDescriptorChallengeMap[1] = {
+    { 0x0000040B, 0x400204C0, 0x191C1800, 0x00013FCC },
+};
+
+void *lbl_2_data_2FE68[5] = { NULL, NULL, NULL, (void *)2, (void *)fn_2_8ACDC };
+
+u8 lbl_2_data_2FE7C[8] = {
+    0x05, 0x06, 0x09, 0x0B, 0x07, 0x08, 0x0A, 0x0C,
+};
+
+u32 lbl_2_data_2FE84[10] = {
+    1, 1, 5, 5, 5, 5, 5, 5, 2, 5,
+};
+
+u32 lbl_2_data_2FEAC[10] = {
+    2, 0xB, 4, 7, 0xA, 2, 8, 0xB, 0x26, 0,
+};
+
+f32 lbl_2_data_2FED4[3] = {
+    0.0f, 0.0f, 0.0f,
+};
+
+f32 lbl_2_data_2FEE0[3] = {
+    0.0f, 0.0f, 0.0f,
+};
+
 extern void *lbl_2_bss_1A824C;
 extern u8 lbl_2_data_3CD0[];
 extern u8 lbl_800E869C[];
-extern u8 lbl_2_data_2FA60[];
-extern u32 lbl_2_data_2FDC0[];
 
 void setLITLightPtr(void *light);
 void *_OSAllocFromHeap(s32 alignment, s32 size);
@@ -113,9 +224,6 @@ extern void *currentDrawingItem;
 extern s8 lbl_803C6CF8[];
 extern u8 lbl_80366158[];
 extern u8 highLevelSimulationFlag;
-extern u8 challengeMapModelsFileDescriptor[];
-extern u8 cupModelsFileDescriptorChallengeMap[];
-extern u8 lbl_2_data_2FE7C[];
 void *memset(void *dst, s32 value, u32 size);
 void characterAndBallDisplayRelated(void *actor, s32 a, u8 idx, void *b, void *c, void *d);
 void callDSInsertListObject(void *actor, u16 value);
@@ -135,8 +243,6 @@ void fn_800637D4(void *rec, void *actor);
 void fn_80052634(void *rec, void *actor);
 void fn_80062ED4(void *rec, void *actor);
 void initSpecialHandBones(void *rec, void *actor);
-extern u32 lbl_2_data_2FE84[];
-extern u32 lbl_2_data_2FEAC[];
 void initActorArray(void);
 void ANIMGet(void *anim);
 void fn_80014204(s32 count);
@@ -168,8 +274,6 @@ typedef struct Rep0F60AnimSet {
 extern Rep0F60AnimSet lbl_2_bss_3401C0;
 extern Rep0F60AnimSet *lbl_2_bss_3401BC;
 extern f32 lbl_2_bss_B2B8;
-extern f32 lbl_2_data_2FEE0[3];
-extern f32 lbl_2_data_2FED4[3];
 void *memcpy(void *dst, const void *src, u32 size);
 void PSVECSubtract(f32 *a, f32 *b, f32 *out);
 f32 fn_2_4A1E8(f32 x);
@@ -308,7 +412,7 @@ void fn_2_8E6A4(void) {
         item[0x28] = 1;
         break;
     case 1:
-        lbl_2_bss_340140->records[*(s16 *)(item + 0x14)]._08 = ARAMTransfer(lbl_2_data_2FA60 + lbl_2_data_2FDC0[*(s16 *)(item + 0x16)] * 0x10, 0, 0, 0);
+        lbl_2_bss_340140->records[*(s16 *)(item + 0x14)]._08 = ARAMTransfer(&lbl_2_data_2FA60[lbl_2_data_2FDC0[*(s16 *)(item + 0x16)]], 0, 0, 0);
         *(s16 *)(item + 0x14) += 1;
         item[0x28] = 2;
         break;

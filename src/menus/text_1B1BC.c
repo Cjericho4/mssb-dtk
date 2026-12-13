@@ -13,16 +13,24 @@
 #include "menus/rep_0B08.h"
 #include "menus/rep_0F60.h"
 #include "HugeAnimStruct.h"
+#include "game/match_setup/match_loading.h"
 
 extern u8 lbl_2_bss_1034C[];
+
+MatchFileDescriptor teamStarModelFileDescriptorMenus[1] = {
+    { 0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 },
+};
+u8 *lbl_2_data_4BA0 = lbl_2_bss_1034C;
+GXColor lbl_2_data_4BA4 = { 0x11, 0x77, 0x55, 0x00 };
+u8 lbl_2_data_4BA8[0xC] = {
+    0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x01, 0x02, 0x01, 0x00, 0x00,
+};
 extern u8 *lbl_2_bss_1A8234;
 extern u8 *lbl_2_bss_1A823C;
 extern u8 *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A824C;
 extern u8 lbl_2_bss_1A8250[];
-extern u8 *lbl_2_data_4BA0;
 extern u8 lbl_803C6CF8[];
-extern u8 teamStarModelFileDescriptorMenus[];
 extern u8 Static_Stats_Tables[];
 extern u8 g_d_GameSettings[];
 extern u8 g_PadInput[];
@@ -31,7 +39,6 @@ extern u8 *lbl_2_bss_1A8230;
 extern u8 *lbl_2_bss_1A8238;
 extern u8 *lbl_2_bss_1A8244;
 extern u8 *lbl_2_bss_340140;
-extern u8 lbl_2_data_4BA8[];
 extern u8 challengeCaptainCharIDs[];
 
 void *memset(void *dst, s32 c, u32 n);

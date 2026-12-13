@@ -6,11 +6,83 @@
 #include "Unknown/orderchange.h"
 #include "text/text.h"
 #include "Unknown/game_set_up_step.h"
+#include "menus/debug_menu_text.h"
 
 extern u8 *lbl_2_bss_1A824C;
 extern u8 lbl_2_bss_1033C[0x10];
-extern UIRecordDescriptor lbl_2_data_30D04[];
-extern UIRecordDescriptor lbl_2_data_311E4[];
+DebugMenuText lbl_2_data_30918 = {
+    { "BAT FIRST", "BAT LAST" },
+    "FL",
+    "PC",
+    { "RR", "RL", "LR", "LL" },
+    { "OFF", "ON" },
+    { "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET" },
+    { "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>" },
+    { 0x0000FF0F, 0x0000880F, 0x00000FFF, 0x0000088F, 0x0000F0FF, 0x0000808F, 0x0000F00F, 0x0000800F },
+    { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 },
+    { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
+    { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 },
+};
+
+char lbl_2_data_30BDC[8][0x20] = {
+    "MUSIC", "SOUND", "VIBRATION", "MONAURAL", "STEREO", "SURROUND", "ON", "OFF",
+};
+
+u8 lbl_2_data_30CDC[0x28] = {
+    2, 5, 4, 3, 8, 3, 4, 5, 2, 6, 0, 1, 8, 6, 7, 1, 2, 0, 7, 4,
+    4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
+};
+
+UIRecordDescriptor lbl_2_data_30D04[39] = {
+    {0, 11, {0}, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 0x12, {0}, 1, 0},
+    {0, 18, {0}, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 0x12, {0}, 1, 0},
+    {0, 9, {0}, 0xFFFFFFFF, 1, 19, 1, 0x12, {0}, 1, 0},
+    {0, 19, {0}, 0xFFFFFFFF, 1, 19, UI_NO_PARENT, 0x12, {0}, 1, 0},
+    {0, 20, {0}, 0xFFFFFFFF, 1, 19, UI_NO_PARENT, 0x12, {0}, 1, 0},
+    {0, 10, {0}, 0xFFFFFFFF, 1, 20, 0, 0x12, {0}, 1, 1},
+    {0, 13, {0}, 0xFFFFFFFF, 0, 20, 0, 0x12, {0}, 1, 0},
+    {0, 13, {0}, 0xFFFFFFFF, 0, 20, 0, 0x12, {0}, 1, 0},
+    {0, 13, {0}, 0xFFFFFFFF, 0, 20, 0, 0x12, {0}, 1, 0},
+    {0, 12, {0}, 0xFFFFFFFF, 1, 19, 6, 0x12, {0}, 1, 2},
+    {0, 12, {0}, 0xFFFFFFFF, 1, 19, 7, 0x12, {0}, 1, 1},
+    {0, 12, {0}, 0xFFFFFFFF, 1, 19, 8, 0x12, {0}, 1, 0},
+    {0, 15, {0}, 0xFFFFFFFF, 1, 19, 9, 0x12, {0}, 1, 0},
+    {0, 15, {0}, 0xFFFFFFFF, 1, 19, 10, 0x12, {0}, 1, 0},
+    {0, 15, {0}, 0xFFFFFFFF, 1, 19, 11, 0x12, {0}, 1, 0},
+    {0, 14, {0}, 0xFFFFFFFF, 1, 18, 9, 0x12, {0}, 1, 6},
+    {0, 14, {0}, 0xFFFFFFFF, 1, 18, 10, 0x12, {0}, 1, 6},
+    {0, 14, {0}, 0xFFFFFFFF, 1, 18, 11, 0x12, {0}, 1, 6},
+    {0, 26, {0}, 0xFFFFFFFF, 1, 19, 9, 0x12, {0}, 1, 5},
+    {0, 26, {0}, 0xFFFFFFFF, 1, 19, 10, 0x12, {0}, 1, 5},
+    {0, 26, {0}, 0xFFFFFFFF, 1, 19, 11, 0x12, {0}, 1, 5},
+    {0, 16, {0}, 0xFFFFFFFF, 1, 19, 9, 0x12, {0}, 1, 4},
+    {0, 16, {0}, 0xFFFFFFFF, 1, 19, 10, 0x12, {0}, 1, 4},
+    {0, 16, {0}, 0xFFFFFFFF, 1, 19, 11, 0x12, {0}, 1, 4},
+    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 9, 0x12, {0}, 1, 3},
+    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 9, 0x12, {0}, 1, 1},
+    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 10, 0x12, {0}, 1, 3},
+    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 10, 0x12, {0}, 1, 2},
+    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 10, 0x12, {0}, 1, 1},
+    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 11, 0x12, {0}, 1, 3},
+    {0, 21, {0}, 0xFFFFFFFF, 1, 19, 11, 0x12, {0}, 1, 1},
+    {0, 28, {0}, 0xFFFFFF00, 1, 7, 9, 0x12, {0}, 1, 3},
+    {0, 28, {0}, 0xFFFFFF00, 1, 7, 9, 0x12, {0}, 1, 1},
+    {0, 28, {0}, 0xFFFFFF00, 1, 19, 10, 0x12, {0}, 1, 3},
+    {0, 28, {0}, 0xFFFFFF00, 1, 19, 10, 0x12, {0}, 1, 2},
+    {0, 28, {0}, 0xFFFFFF00, 1, 19, 10, 0x12, {0}, 1, 1},
+    {0, 28, {0}, 0xFFFFFF00, 1, 19, 11, 0x12, {0}, 1, 3},
+    {0, 28, {0}, 0xFFFFFF00, 1, 19, 11, 0x12, {0}, 1, 1},
+    {UI_DESC_END},
+};
+
+UIRecordDescriptor lbl_2_data_311E4[6] = {
+    {0, 301, {0}, 0xFFFFFFFF, 1, 22, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {0, 301, {0}, 0xFFFFFFFF, 0, 22, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {0, 299, {0}, 0xFFFFFFFF, 1, 22, 0, 0x01, {0}, 1, 0},
+    {0, 299, {0}, 0xFFFFFFFF, 0, 22, 1, 0x01, {0}, 1, 0},
+    {0, 302, {0}, 0xFFFFFFFF, 1, 21, UI_NO_PARENT, 0x01, {0}, 1, 0},
+    {UI_DESC_END},
+};
 extern GameSetUpStep gameSetUpStep;
 extern u8 menuNumber[0x28];
 extern u8 lbl_800FEF70[0x5D0];

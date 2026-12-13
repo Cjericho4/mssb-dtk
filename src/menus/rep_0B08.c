@@ -155,25 +155,96 @@ extern s16 lbl_2_data_3D30[][4];
 extern s32 lbl_2_data_3C40[];
 extern s32 lbl_2_data_3C5C[];
 
-extern Rep0B08StateFn lbl_2_data_2A1F4[];
-extern Rep0B08StateFn lbl_2_data_2A200[];
-extern Rep0B08StateFn lbl_2_data_2A208[];
-extern Rep0B08StateFn lbl_2_data_2A210[];
-extern Rep0B08StateFn lbl_2_data_2A220[];
-extern Rep0B08StateFn lbl_2_data_2A234[];
-extern Rep0B08StateFn lbl_2_data_2A248[];
-extern Rep0B08StateFn lbl_2_data_2A250[];
-extern Rep0B08StateFn lbl_2_data_2A25C[];
-extern Rep0B08StateFn lbl_2_data_2A268[];
-extern Rep0B08StateFn lbl_2_data_2A274[];
-extern Rep0B08StateFn lbl_2_data_2A280[];
-extern Rep0B08StateFn lbl_2_data_2A28C[];
-extern Rep0B08StateFn lbl_2_data_2A29C[];
-extern Rep0B08StateFn lbl_2_data_2A2AC[];
-extern Rep0B08StateFn lbl_2_data_2A2B8[];
-extern Rep0B08StateFn lbl_2_data_2A2C4[];
-extern Rep0B08StateFn lbl_2_data_2A2D4[];
-extern Rep0B08StateFn lbl_2_data_2A2E0[];
+Rep0B08StateFn lbl_2_data_2A1E8[3] = {
+    fn_2_71C6C, fn_2_71B80, fn_2_71A70,
+};
+
+Rep0B08StateFn lbl_2_data_2A1F4[3] = {
+    fn_2_71098, fn_2_709A0, fn_2_705C0,
+};
+
+Rep0B08StateFn lbl_2_data_2A200[2] = {
+    fn_2_704AC, fn_2_704A0,
+};
+
+Rep0B08StateFn lbl_2_data_2A208[2] = {
+    fn_2_70110, fn_2_6FE6C,
+};
+
+Rep0B08StateFn lbl_2_data_2A210[4] = {
+    fn_2_6FB0C, fn_2_6F88C, fn_2_6F78C, fn_2_6F72C,
+};
+
+Rep0B08StateFn lbl_2_data_2A220[5] = {
+    fn_2_6F104, fn_2_6ED30, fn_2_6EA74, fn_2_6E88C,
+    fn_2_6E880,
+};
+
+Rep0B08StateFn lbl_2_data_2A234[5] = {
+    fn_2_6E1D0, fn_2_6DE54, fn_2_6DB30, fn_2_6D968,
+    fn_2_6D878,
+};
+
+Rep0B08StateFn lbl_2_data_2A248[2] = {
+    fn_2_6D754, fn_2_6D748,
+};
+
+Rep0B08StateFn lbl_2_data_2A250[3] = {
+    fn_2_6D5D4, fn_2_6D4F8, fn_2_6D4E8,
+};
+
+Rep0B08StateFn lbl_2_data_2A25C[3] = {
+    fn_2_6D374, fn_2_6D298, fn_2_6D288,
+};
+
+Rep0B08StateFn lbl_2_data_2A268[3] = {
+    fn_2_6D164, fn_2_6D088, fn_2_6D078,
+};
+
+Rep0B08StateFn lbl_2_data_2A274[3] = {
+    fn_2_6CDD4, fn_2_6CCB8, fn_2_6CBB0,
+};
+
+Rep0B08StateFn lbl_2_data_2A280[3] = {
+    fn_2_6C988, fn_2_6C97C, fn_2_6C970,
+};
+
+Rep0B08StateFn lbl_2_data_2A28C[4] = {
+    fn_2_6C5E0, fn_2_6C348, fn_2_6C2E8, (Rep0B08StateFn)fn_2_6C2C4,
+};
+
+Rep0B08StateFn lbl_2_data_2A29C[4] = {
+    fn_2_6C190, fn_2_6C120, fn_2_6C020, fn_2_6BFC0,
+};
+
+Rep0B08StateFn lbl_2_data_2A2AC[3] = {
+    fn_2_6BE80, fn_2_6BDE0, fn_2_6BDD4,
+};
+
+Rep0B08StateFn lbl_2_data_2A2B8[3] = {
+    fn_2_6BCAC, fn_2_6BC0C, fn_2_6BC00,
+};
+
+Rep0B08StateFn lbl_2_data_2A2C4[4] = {
+    fn_2_6BB7C, fn_2_6BAD8, fn_2_6BAAC, fn_2_6BA50,
+};
+
+Rep0B08StateFn lbl_2_data_2A2D4[3] = {
+    fn_2_6B744, fn_2_6B620, fn_2_6B4FC,
+};
+
+Rep0B08StateFn lbl_2_data_2A2E0[3] = {
+    fn_2_6B238, fn_2_6B120, fn_2_6B024,
+};
+
+Rep0B08StateFn lbl_2_data_2A2EC[21] = {
+    (Rep0B08StateFn)fn_2_71EFC, (Rep0B08StateFn)fn_2_71EC4, fn_2_71A38, fn_2_70588,
+    fn_2_7045C, fn_2_6FE34, fn_2_6F6F4, fn_2_6E848,
+    fn_2_6D840, fn_2_6D710, fn_2_6D4B0, fn_2_6D250,
+    fn_2_6D040, fn_2_6CB78, checkForButtonPressToSkip_maybe, fn_2_6C28C,
+    fn_2_6BF88, fn_2_6BD9C, fn_2_6BBC8, fn_2_6BA18,
+    fn_2_6B4C4,
+};
 
 f32 fn_2_4A18C(f32 angle);
 void fn_2_8CD58(s32 idx, s16 a, u8 b, s32 c, s16 d, s32 e, s32 f);

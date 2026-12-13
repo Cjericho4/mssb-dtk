@@ -11,6 +11,25 @@
 #include "static/UnknownHomes_Static.h"
 #include "menus/menu_work.h"
 #include "menus/rep_08E8.h"
+#include "menus/text_92394.h"
+
+typedef void (*UnkObjBCFn)(UnkObjBC *obj);
+
+extern UnkObjBCFn lbl_2_data_308A4[];
+extern UnkObjBCFn lbl_2_data_30898[];
+extern UnkObjBCFn lbl_2_data_3088C[];
+extern UnkObjBCFn lbl_2_data_30880[];
+extern UnkObjBCFn lbl_2_data_30870[];
+extern UnkObjBCFn lbl_2_data_30864[];
+extern UnkObjBCFn lbl_2_data_30858[];
+extern UnkObjBCFn lbl_2_data_3084C[];
+extern UnkObjBCFn lbl_2_data_30840[];
+extern UnkObjBCFn lbl_2_data_30834[];
+extern UnkObjBCFn lbl_2_data_30828[];
+extern UnkObjBCFn lbl_2_data_3081C[];
+extern UnkObjBCFn lbl_2_data_30810[];
+extern Vec lbl_2_data_308F4;
+extern u32 lbl_2_data_30900[];
 
 extern u8 inputParams[0x268];
 
@@ -22,7 +41,6 @@ extern DrawingSceneStruct *currentDrawingItem;
 extern s32 lbl_2_data_38BC[];
 extern u8 *lbl_2_bss_1A824C;
 
-extern Vec lbl_2_data_308F4;
 extern f32 lbl_2_bss_B640;
 
 extern void fn_80062890(s32 arg0);
@@ -30,21 +48,7 @@ void fn_2_3FA14(void);
 
 extern UnkRec14 lbl_2_data_369C[];
 extern UnkRec14 lbl_2_data_3198[];
-extern u32 lbl_2_data_30900[];
 
-extern void (*lbl_2_data_308A4[])(UnkObjBC *);
-extern void (*lbl_2_data_30898[])(UnkObjBC *);
-extern void (*lbl_2_data_3088C[])(UnkObjBC *);
-extern void (*lbl_2_data_30880[])(UnkObjBC *);
-extern void (*lbl_2_data_30870[])(UnkObjBC *);
-extern void (*lbl_2_data_30864[])(UnkObjBC *);
-extern void (*lbl_2_data_30858[])(UnkObjBC *);
-extern void (*lbl_2_data_3084C[])(UnkObjBC *);
-extern void (*lbl_2_data_30840[])(UnkObjBC *);
-extern void (*lbl_2_data_30834[])(UnkObjBC *);
-extern void (*lbl_2_data_30828[])(UnkObjBC *);
-extern void (*lbl_2_data_3081C[])(UnkObjBC *);
-extern void (*lbl_2_data_30810[])(UnkObjBC *);
 
 void fn_2_8AC84(int idx, int val);
 
@@ -1393,3 +1397,77 @@ void fn_2_8F0F4(int idx) {
         break;
     }
 }
+
+Text92394Fn lbl_2_data_307F0[2] = {
+    fn_2_924B0, fn_2_924A4,
+};
+
+Text92394Fn lbl_2_data_307F8[3] = {
+    fn_2_923E4, fn_2_923D8, fn_2_923CC,
+};
+
+Text92394Fn lbl_2_data_30804[3] = {
+    (Text92394Fn)fn_2_91D74, (Text92394Fn)fn_2_91C4C, (Text92394Fn)fn_2_91C40,
+};
+
+UnkObjBCFn lbl_2_data_30810[3] = {
+    fn_2_91B80, (UnkObjBCFn)fn_2_91B7C, fn_2_91B70,
+};
+
+UnkObjBCFn lbl_2_data_3081C[3] = {
+    fn_2_91B2C, (UnkObjBCFn)fn_2_91B28, fn_2_91B1C,
+};
+
+UnkObjBCFn lbl_2_data_30828[3] = {
+    fn_2_919CC, fn_2_919C0, fn_2_919B4,
+};
+
+UnkObjBCFn lbl_2_data_30834[3] = {
+    fn_2_918F4, fn_2_918E8, fn_2_918DC,
+};
+
+UnkObjBCFn lbl_2_data_30840[3] = {
+    fn_2_91788, fn_2_9177C, fn_2_916F8,
+};
+
+UnkObjBCFn lbl_2_data_3084C[3] = {
+    fn_2_91518, fn_2_9150C, fn_2_91488,
+};
+
+UnkObjBCFn lbl_2_data_30858[3] = {
+    fn_2_912A8, fn_2_9129C, fn_2_91218,
+};
+
+UnkObjBCFn lbl_2_data_30864[3] = {
+    fn_2_91058, fn_2_90EC4, fn_2_90E98,
+};
+
+UnkObjBCFn lbl_2_data_30870[4] = {
+    fn_2_90CD0, fn_2_90C4C, fn_2_90C14, fn_2_90C08,
+};
+
+UnkObjBCFn lbl_2_data_30880[3] = {
+    fn_2_90ABC, fn_2_90AB0, fn_2_90A2C,
+};
+
+UnkObjBCFn lbl_2_data_3088C[3] = {
+    fn_2_9094C, fn_2_90940, fn_2_90934,
+};
+
+UnkObjBCFn lbl_2_data_30898[3] = {
+    fn_2_90888, fn_2_90838, fn_2_9082C,
+};
+
+UnkObjBCFn lbl_2_data_308A4[4] = {
+    fn_2_90718, fn_2_90698, fn_2_90628, fn_2_9061C,
+};
+
+Text92394Fn lbl_2_data_308B4[16] = {
+    fn_2_92504, fn_2_9246C, fn_2_92394, (Text92394Fn)fn_2_91C08, (Text92394Fn)fn_2_91B38, (Text92394Fn)fn_2_91AE4, (Text92394Fn)fn_2_9197C, (Text92394Fn)fn_2_918A4, (Text92394Fn)fn_2_916C0, (Text92394Fn)fn_2_91450, (Text92394Fn)fn_2_911E0, (Text92394Fn)fn_2_90DAC, (Text92394Fn)fn_2_90BD0, (Text92394Fn)fn_2_909F4, (Text92394Fn)fn_2_908FC, (Text92394Fn)fn_2_907F4,
+};
+
+Vec lbl_2_data_308F4 = { 0.0f, 0.0f, 0.0f };
+
+u32 lbl_2_data_30900[6] = {
+    (u32)fn_2_8F688, (u32)fn_2_8F640, (u32)fn_2_8F528, (u32)fn_2_8F3D4, (u32)fn_2_8F27C, (u32)fn_2_8F0F4,
+};
