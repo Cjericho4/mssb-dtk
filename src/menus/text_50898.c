@@ -1,4 +1,5 @@
 #include "menus/text_50898.h"
+#include "challenge/unlocks.h"
 #include "static/menu_control.h"
 #include "Dolphin/pad.h"
 #include "text/text.h"
@@ -25,7 +26,6 @@ extern u32 lbl_2_data_1F3E8[];
 extern u8 menuCursors[];
 extern MenuControl *menuControlVariables;
 extern u8 menuNumber[];
-extern u8 superstarUnlocked[];
 extern struct {
     u8 _0;
     u8 _1;

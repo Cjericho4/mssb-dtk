@@ -1,5 +1,6 @@
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "menus/captain_select/captain_select.h"
+#include "challenge/unlocks.h"
 #include "menus/captain_select/captain_model_load.h"
 #include "menus/captain_select/debug_unlocks.h"
 #include "menus/yd_step.h"
@@ -68,7 +69,6 @@ extern union {
     s8 raw[0x94];
     CaptainPortState ports;
 } charSelectStruct;
-extern u8 superstarUnlocked[0x130];
 extern u8 challengeCaptainCharIDArray[0xC];
 extern u8 mapCaptainCursorPositionToCharID[12];
 

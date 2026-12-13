@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/rep_0AB0.h"
+#include "challenge/unlocks.h"
 #include "header_rep_data.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "static/UnknownHomes_Static.h"
@@ -88,7 +89,6 @@ extern u8 *lbl_2_bss_1A8240;
 extern u8 *lbl_2_bss_340140;
 extern u8 *lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[];
-extern u8 superstarUnlocked[];
 extern u8 lbl_8037169C[];
 extern u8 screenTextArray[];
 extern u8 lbl_2_bss_1A8250[];

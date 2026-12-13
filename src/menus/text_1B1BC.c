@@ -1,4 +1,5 @@
 #include "menus/text_1B1BC.h"
+#include "challenge/unlocks.h"
 #include "static/menu_control.h"
 #include "text/text.h"
 #include "Dolphin/GX/GXFrameBuffer.h"
@@ -26,7 +27,6 @@ extern u8 teamStarModelFileDescriptorMenus[];
 extern u8 Static_Stats_Tables[];
 extern u8 g_d_GameSettings[];
 extern u8 g_PadInput[];
-extern u8 superstarUnlocked[];
 extern u8 *lbl_2_bss_1A8230;
 extern u8 *lbl_2_bss_1A8238;
 extern u8 *lbl_2_bss_1A8244;

@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/rep_0788.h"
+#include "challenge/unlocks.h"
 #include "header_rep_data.h"
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
@@ -116,7 +117,6 @@ void fn_2_53F88(void *arg0);
 void fn_2_54120(void);
 void fn_2_53DF8(void *arg0);
 void fn_2_4E858(void *arg0);
-extern u8 superstarUnlocked[];
 extern u8 cardCheck[];
 extern s16 lbl_2_data_38CC[];
 void fn_8003BF54(int a, int b, int c, int d, int e, int f, int g, int h, int i);

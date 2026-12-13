@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameHud
 #include "game/minigame/minigame_hud.h"
+#include "challenge/unlocks.h"
 #include "game/challenge/star_mission_data.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -171,7 +172,6 @@ extern u16 minigameHudCharSelectFrame[];
 extern u16 minigameHudCharSelectElement[];
 extern u8 lbl_3_data_9D50[][5];
 extern u8 charSelect_handednessIconFrames[];
-extern u8 superstarUnlocked[0x130];
 
 extern u16 minigameHudSelectInfoPracticeFrames[][2];
 extern u16 minigameHudSelectInfoGameFrames[][2];

@@ -1,4 +1,5 @@
 #include "menus/text_744C8.h"
+#include "challenge/unlocks.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/File_0x800363d8.h"
@@ -20,7 +21,6 @@ extern int menuCursors[0x16];
 extern int mainMenuCursorShown;
 extern u8 Static_Stats_Tables[];
 extern u8 lbl_8037169C[];
-extern u8 superstarUnlocked[];
 extern u8 cursorPositions[];
 extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;

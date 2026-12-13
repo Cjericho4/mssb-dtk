@@ -1,4 +1,5 @@
 #include "menus/captain_select/debug_unlocks.h"
+#include "challenge/unlocks.h"
 #include "menus/css_work.h"
 #include "Dolphin/pad.h"
 
@@ -20,7 +21,6 @@ enum {
 };
 
 extern CapSelectState capSelectState;
-extern u8 superstarUnlocked[0x130];
 
 // .text:0x00014220 size:0x354 mapped:0x806532B4
 void fn_2_14220(controllerInputStruct *input) {

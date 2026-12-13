@@ -1,4 +1,5 @@
 #include "menus/text_0323C.h"
+#include "challenge/unlocks.h"
 #include "game/challenge/star_mission_data.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -40,7 +41,6 @@ void startMenuMusic(void);
 void cssRandomFillRoster(s32 team);
 void playPlayerSelectedSound(s32 charID);
 s32 charGrid_moveCursor(s32 port, u16 held, u16 pressed, u16 repeat, s32 flag);
-extern u8 superstarUnlocked[0x130];
 extern u8 lbl_2_data_720[0x744];
 
 extern u8 lbl_2_bss_3A0[0x8];

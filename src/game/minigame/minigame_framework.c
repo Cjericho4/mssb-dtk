@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameFramework
 #include "game/minigame/minigame_framework.h"
+#include "challenge/unlocks.h"
 #include "game/challenge/scout_state.h"
 #include "game/challenge/star_mission_data.h"
 #include "header_rep_data.h"
@@ -74,7 +75,6 @@
 #define CAMSCRIPT_G(i) (*(CamScript*)((u8*)&g_Camera + 0x120 + (i) * 0x9BC))
 
 extern u8 animRelated[0x124];
-extern u8 superstarUnlocked[0x130];
 extern int fn_8004FDE8(int, int);
 extern int fn_8004FD64(int);
 extern struct {

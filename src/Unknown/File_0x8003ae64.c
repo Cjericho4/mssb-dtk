@@ -1,4 +1,5 @@
 #include "Unknown/File_0x8003ae64.h"
+#include "challenge/unlocks.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/mcard.h"
 #include "Dolphin/ar.h"
@@ -62,7 +63,6 @@ extern u8 lbl_80354768[0xCF64];
 extern u8 lbl_80366158[0x30];
 extern u8 lbl_800F7B00[0x32A0];
 extern u8 lbl_803616CC[0x454];
-extern u8 superstarUnlocked[0x130];
 extern u8 audioFileDescriptors[0x39C];
 extern u8 g_d_GameSettings[0x58];
 extern u8 g_Challenge[0x4508];

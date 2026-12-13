@@ -1,4 +1,5 @@
 #include "Unknown/File_0x8006236c.h"
+#include "challenge/unlocks.h"
 #include "static/UnknownHomes_Static.h"
 #include "Unknown/File_0x80057c08.h"
 #include "Unknown/File_0x80058050.h"
@@ -11,7 +12,6 @@ typedef struct MenuLabel {
     /* 0xA */ u8 _A[6];
 } MenuLabel;
 
-extern u8 superstarUnlocked[0x130];
 extern u8 menuNumber[0x28];
 extern MenuLabel lbl_800FEF70[];
 extern void fn_8006CF6C(void);

@@ -1,4 +1,5 @@
 #include "menus/text_71EC4.h"
+#include "challenge/unlocks.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/File_0x800363d8.h"
@@ -17,7 +18,6 @@ extern void fn_2_82DE8(void);
 extern void fn_80051D00(void);
 extern u8 g_d_GameSettings[];
 extern u8 g_MatchInfo[];
-extern u8 superstarUnlocked[0x130];
 extern u8 menuNumber[0x28];
 extern u8 lbl_800FEF70[0x5D0];
 extern u8 lbl_803CB8D0[];
