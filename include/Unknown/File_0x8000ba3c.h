@@ -23,6 +23,7 @@ s32 updateHUDRelatedUI(u32* frame, struct UILayout* layout, int elementIndex, Mt
 s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5, u32* arg6, TextureHeader* textures);
 s32 handleUIAction(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5, u32* arg6,
                     TextureHeader* textures);
+void fn_8000CC4C(UILayout* layout, u8* part, const void* data, u32 offset, u32 size);
 void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u16 flagBits);
 void AddVec2iToQuad(f32* quad, Mtx mtx, s32* vec2i);
 
