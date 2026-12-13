@@ -17,7 +17,7 @@ typedef struct FileDescriptor {
 The tables of these records were named from the code that indexes them and from what the files they point at
 contain (checked with the MSSB Editor, which decodes every file). Naming: `PascalCaseFiles` for a table,
 `camelCaseFileDescriptor` for a single record; a per-module copy of a list carries a `_module` / scene / address suffix.
-Confidence follows `.claude/commands/label-symbols.md`: *code* = a function that reads it was found, *content* = named
+Confidence follows `docs/agents/label-symbols.md`: *code* = a function that reads it was found, *content* = named
 from what the files are, no reader found.
 
 Many of these sit inside a compiler data pool: code loads the pool base and adds an immediate, so only the base

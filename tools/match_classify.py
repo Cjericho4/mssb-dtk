@@ -411,7 +411,7 @@ def cmd_scan(args):
 def cmd_units(args):
     """Rank unmatched files (units) from easiest to hardest, for planning
     which file to tackle next. 'Hard' functions are anything left over after
-    Stage 1 -- i.e. everything that needs a human/Claude to fix directly."""
+    Stage 1 -- i.e. everything that needs a person or an AI agent to fix directly."""
     tmp_report = Path.cwd() / "_match_classify_report.json"
     generate_report(tmp_report)
     unit_rows = list(unmatched_units_with_measures(tmp_report))

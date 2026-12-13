@@ -2,10 +2,44 @@
 #include "header_rep_data.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Dolphin/os.h"
+#include "menus/text_8ED4C.h"
+#include "menus/main_menu.h"
+#include "menus/options_screen.h"
+#include "menus/dictionary.h"
+#include "menus/rep_0AB0.h"
+#include "menus/captain_select/teamselect.h"
+#include "menus/text_0323C.h"
+#include "Unknown/File_0x80048764.h"
+#include "menus/stadium_select.h"
+#include "Unknown/File_0x8004a2bc.h"
+#include "menus/challenge_file_select.h"
+#include "menus/text_53408.h"
+#include "menus/text_1B1BC.h"
+#include "menus/text_82CF0.h"
+#include "menus/rep_0CF0.h"
 
 extern menuControlStruct *menuControlVariables;
 extern DrawingSceneStruct *currentDrawingItem;
-extern void (*pCurrentScreenControlFunction[])(void);
+void (*pCurrentScreenControlFunction[])(void) = {
+    fn_2_119C,
+    titleScreen,
+    removedStep,
+    removedStep,
+    fn_2_1164,
+    mainMenuScreen,
+    optionsScreen,
+    fn_2_54BB0,
+    recordsScreen,
+    captainSelectScreen_manager,
+    teamSelectScreenMain,
+    createTeamManagementScreen_preGame,
+    selectStadiumScreen,
+    gameSettingsScreen,
+    challengeFileSelect,
+    challengeMap,
+    fn_2_1B7B4,
+    fn_2_854B0,
+};
 extern void *audioFileDescriptors[];
 extern int fn_80021518(int arg0, void *arg1);
 

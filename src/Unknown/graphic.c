@@ -10,7 +10,18 @@ GXFifoObj* GXInit(void* base, u32 size);
 void fn_800AD054(int lo, int hi);
 void graphicPreRetraceCallback(u32 retraceCount);
 extern u8 lbl_802ED140[];
+
+GraphicState g_Graphic;
 GXColor lbl_803CBAD0 = { 0x00, 0x00, 0x00, 0xFF };
+
+static void configureDisplayCopy(void) {
+    GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
+    GXSetDispCopySrc(0, 0, g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->efbHeight);
+    GXSetDispCopyDst(g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->xfbHeight);
+    GXSetDispCopyYScale((f32)g_Graphic.renderMode->xfbHeight / (f32)g_Graphic.renderMode->efbHeight);
+    GXSetScissor(0, 0, g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->efbHeight);
+    GXSetCopyFilter(g_Graphic.renderMode->aa, g_Graphic.renderMode->sample_pattern, GX_TRUE, g_Graphic.renderMode->vfilter);
+}
 
 typedef void (*DrawCallback)(DrawCallbackNode* node);
 
@@ -78,15 +89,6 @@ void waitRetraceAndCopyDisp(void) {
     VIFlush();
     GXDrawDone();
     GXCopyDisp(g_Graphic.xfb, TRUE);
-}
-
-static inline void configureDisplayCopy(void) {
-    GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
-    GXSetDispCopySrc(0, 0, g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->efbHeight);
-    GXSetDispCopyDst(g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->xfbHeight);
-    GXSetDispCopyYScale((f32)g_Graphic.renderMode->xfbHeight / (f32)g_Graphic.renderMode->efbHeight);
-    GXSetScissor(0, 0, g_Graphic.renderMode->fbWidth, g_Graphic.renderMode->efbHeight);
-    GXSetCopyFilter(g_Graphic.renderMode->aa, g_Graphic.renderMode->sample_pattern, GX_TRUE, g_Graphic.renderMode->vfilter);
 }
 
 void fn_800A7E00(void) {

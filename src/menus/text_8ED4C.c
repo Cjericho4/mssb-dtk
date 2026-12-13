@@ -4,6 +4,8 @@
 #include "static/UnknownHomes_Static.h"
 #include "Unknown/File_0x8004a2bc.h"
 #include "Dolphin/os.h"
+#include "menus/debug_menu_text.h"
+#include "game/match_setup/match_loading.h"
 
 typedef struct TitleScreenWork {
     u8 unk0[0x10];
@@ -22,6 +24,81 @@ extern TitlePrompt *lbl_2_bss_B2C0;
 extern menuControlStruct *menuControlVariables;
 extern u8 cardCheck[];
 extern u8 lbl_80366158[];
+
+DebugMenuText lbl_2_data_2FFF8 = {
+    { "BAT FIRST", "BAT LAST" },
+    "FL",
+    "PC",
+    { "RR", "RL", "LR", "LL" },
+    { "OFF", "ON" },
+    { "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET" },
+    { "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>" },
+    { 0x0000FF0F, 0x0000880F, 0x00000FFF, 0x0000088F, 0x0000F0FF, 0x0000808F, 0x0000F00F, 0x0000800F },
+    { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 },
+    { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
+    { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 },
+};
+
+static MatchFileDescriptor lbl_2_data_302BC[1] = {
+    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
+};
+static MatchFileDescriptor lbl_2_data_302CC[1] = {
+    { 0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 },
+};
+static MatchFileDescriptor lbl_2_data_302DC[1] = {
+    { 0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 },
+};
+static MatchFileDescriptor lbl_2_data_302EC[13] = {
+    { 0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC },
+    { 0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 },
+    { 0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 },
+    { 0x0000040B, 0x40016980, 0x0EA31000, 0x0000E700 },
+    { 0x0000040B, 0x40016980, 0x0EA3F800, 0x0000D64C },
+    { 0x0000040B, 0x40016980, 0x0EA4D000, 0x0000C900 },
+    { 0x0000040B, 0x40016980, 0x0EA5A000, 0x0000CFFC },
+    { 0x0000040B, 0x40016980, 0x0EA67000, 0x0000D720 },
+    { 0x0000040B, 0x40016980, 0x0EA74800, 0x0000D6CC },
+    { 0x0000040B, 0x40016980, 0x0EA82000, 0x0000D21C },
+    { 0x0000040B, 0x40016980, 0x0EA8F800, 0x0000D0BC },
+    { 0x0000040B, 0x40016980, 0x0EA9D000, 0x0000B544 },
+    { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 },
+};
+
+char lbl_2_data_303BC[8][0x20] = {
+    "BATTING", "DEFENCE", "RUN", "FALL", "BATTING_2", "DEFENCE_2", "RUN_2", "FALL_2",
+};
+
+char lbl_2_data_304BC[5][0x20] = {
+    "ONE   INNING", "THREE INNING", "FIVE  INNING", "SEVEN INNING", "NINE  INNING",
+};
+
+char lbl_2_data_3055C[2][0x20] = {
+    "OFF", "ON",
+};
+
+char lbl_2_data_3059C[2][0x20] = {
+    "MANUAL", "AUTO",
+};
+
+char lbl_2_data_305DC[2][0x20] = {
+    "NO", "YES",
+};
+
+char lbl_2_data_3061C[2][0x20] = {
+    "NORMAL", "EASY",
+};
+
+char lbl_2_data_3065C[2][0x8] = {
+    "FIRST", "LAST",
+};
+
+char lbl_2_data_3066C[4][0x20] = {
+    "EASY      MODE", "NORMAL    MODE", "HARD      MODE", "VERY HARD MODE",
+};
+
+char lbl_2_data_306EC[8][0x20] = {
+    "MUSIC", "SOUND", "VIBRATION", "MONAURAL", "STEREO", "SURROUND", "ON", "OFF",
+};
 
 void fn_8004A0FC(void);
 void fn_80062764(void *item);
