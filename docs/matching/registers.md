@@ -207,7 +207,7 @@ seen: main/Musyx/synth_vsamples
 seen: main/Musyx/synth_vsamples
 
 ### Int-to-float temp slots of `x = a / k; y = s * x;` pairs swap (s before a) → a later compound `x op= ...` on the same float local
-MWCC folds `f = conv(a) / k;` forward into the next use, so `s` is converted (and its stack temp allocated) first. A later statement that reads and writes `f` (`f /= k`, `f *= v`, `f = f * v`) stops that for every earlier pair, which keep source order; pairs after it still fold. In byteWiseMultiply, bytes 0-2 as `f = c / 255.0f; r = s * f;` and byte 3 as `f = s; f *= c / 255.0f;` gave the target's slot order (89.38 to 95.81). Computing each byte into its own int and OR-ing them at the end fixed the OR registers (98.72).
+MWCC folds `f = conv(a) / k;` forward into the next use, so `s` is converted (and its stack temp allocated) first. A later statement that reads and writes `f` (`f /= k`, `f *= v`, `f = f * v`) stops that for every earlier pair, which keep source order; pairs after it still fold. In byteWiseMultiply this fixed the slot order (89.38 to 95.81) but was not the original source: reusing one int and one float local for every block matched it fully. Try that first when the blocks repeat (see "Repeated int→float→int blocks" in [floats.md](floats.md)).
 seen: main/Unknown/sub
 
 ### Call result compared with a loaded field, cmplw operands reversed (`cmplw rLoad, rCall`) → assign the result to a narrow local first

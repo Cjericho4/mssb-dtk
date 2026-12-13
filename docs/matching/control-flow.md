@@ -155,7 +155,7 @@ seen: game/game/fielding/fielder
 
 ### Each arm of an if/else branches into a block of the other arm → goto between the two arms
 gameSettingsLeftRightPressed: the left arm jumps to the right arm's increment block when value is 2 or 4, and the right arm jumps back to the left arm's decrement block. Each block exists once. A labelled block in each arm with `goto` into the other reached 100. A direction-flip flag in front of one shared if/else scored 68.03, and a copy of each block in both arms 66.59.
-Allowed by the goto rule in `.claude/agents/match.md` (accepted by the maintainer, 2026-12-10): it is the target's own block layout, and behaviour is identical. Measure and log the structured forms first.
+Allowed by the goto rule in `docs/agents/match.md` (accepted by the maintainer, 2026-12-10): it is the target's own block layout, and behaviour is identical. Measure and log the structured forms first.
 seen: main/Unknown/File_0x80049d8c
 
 ### One arm of an if/else enters the middle of the other arm → `(a && (x = e, TRUE)) || (b && f(&x))`

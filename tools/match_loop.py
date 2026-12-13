@@ -6,7 +6,7 @@ Drives a loop of: ask a local llama.cpp server (Qwen) for a candidate
 implementation of one function -> rebuild with ninja -> score it with
 objdiff-cli -> feed the exact instruction-level diff back for the next
 attempt. Meant as a free/unlimited first pass before escalating a
-still-unmatched function to Claude.
+still-unmatched function to a stronger model.
 
 Usage:
     python tools/match_loop.py <function_name> [--attempts 8] [--unit main/Musyx/hw_dolphin]
@@ -290,7 +290,7 @@ def main():
         path.write_text(pristine_text, encoding="utf-8")
         run_ninja()
         print(f"Restored {path.relative_to(REPO)} to its original state (pass --keep-best to leave the closest attempt in place).")
-    print("Escalate to Claude with this function + the diff above for a stronger attempt.")
+    print("Escalate this function + the diff above to a stronger model (guide: docs/agents/match.md).")
 
 
 if __name__ == "__main__":
