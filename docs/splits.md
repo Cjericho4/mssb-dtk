@@ -2806,17 +2806,59 @@ no unit, section or function score dropped).
 | `0x124A8-0x12CE8` | `text_4078C` (start moved to `0x124A8`) | 55 `s32` dialogue scripts and their pointer table `12C0C`, which `fn_2_422FC` copies into `lbl_2_bss_15B8`. `12CE8` points at the script `12558`. No other code reads any of them. `text_3E38C` (ends at `0x124A8`) reads none of them. |
 | `0x2A3C0-0x2AC5C` | `text_71EC4` | The debug-menu table opens a TU at `0x2A3C0`. After it come the settings labels, 16 file descriptors and the `0x28`-byte table (the same objects as in `text_0323C`), then the UI list `2AADC`, which `fn_2_72594` reads. `2AADC` is not 8-aligned, so `0x2A3C0-0x2AC5C` comes from one object. The list ends with its terminator at `0x2AC3C`, so `lbl_2_data_2AADC` is `0x180` bytes, not `0x42C`. |
 
-`0x2AC60-0x2B0EC` is left unassigned. A second copy of the debug-menu table
-starts at the 8-aligned `0x2AC60`, after 4 bytes of padding. Then come the
-`0x28`-byte table at `0x2AF24` and the UI list `0x2AF4C`. `lbl_2_data_2AF08` is
-that table's field at `+0x2A8`. Defining this copy in `text_71EC4.c`
-does not reproduce the padding (the object is `0xD28` bytes instead of `0xD2C`),
-so the REL fails. That makes it a second TU. Its readers (`fn_2_72A88`,
-`fn_2_72E54`, `fn_2_7308C` and `fn_2_73758`, through `2AF08` and `2AF4C`) are inside
-`text_71EC4`'s `.text`, so that unit holds two TUs. The `.text` boundary
-between them is not yet known: it is after `fn_2_72594` (which reads `2AADC`)
-and at or before `fn_2_72A88`. Also, `fn_2_73994` reads `text_744C8`'s `2B3A4`, so
-that unit may start earlier than `0x744C8`.
+`0x2AC60-0x2B0EC` is now `menus/text_72814.c` (`Matching`). The old
+`text_71EC4` `.text` held three TUs, split as follows:
+
+| Unit | `.text` | `.data` |
+|---|---|---|
+| `text_71EC4` | `0x71EC4-0x72814` (was `-0x744C8`) | `0x2A3C0-0x2AC5C` (unchanged) |
+| `text_72814` (new) | `0x72814-0x73994` | `0x2AC60-0x2B0EC` |
+| `text_744C8` | `0x73994-0x76874` (start moved from `0x744C8`) | `0x2B0F0-0x2D920` (unchanged) |
+
+Evidence:
+
+- `.data`: a copy of the debug-menu table opens each TU at `0x2A3C0`,
+  `0x2AC60` and `0x2B0F0`. The 4 bytes at `0x2AC5C` and `0x2B0EC` are the
+  padding before an 8-aligned TU start. `text_72814`'s data is the table copy,
+  the unreferenced `0x28`-byte table `0x2AF24` and the 13-entry UI list
+  `0x2AF4C`. dtk's `lbl_2_data_2AF08` (`0x44`) was the table's `u8[12]` at
+  `+0x2A8` plus the next two arrays.
+- `0x72814` start: the functions from `fn_2_72814` to `fn_2_738C8` form one
+  screen. `fn_2_7308C` (dispatcher) calls `fn_2_72814` through `fn_2_72E54`,
+  `fn_2_73758` (init) reads `0x2AF4C` and installs `fn_2_7308C`, and
+  `fn_2_738C8` is the exit, and `teamselect` calls it. `fn_2_72A88`, `fn_2_72E54`
+  and `fn_2_7308C` read `0x2AF08`. `text_71EC4` has the same shape: its CSS-slot
+  handlers, the dispatcher `fn_2_7207C`, the init `fn_2_72594` (reads `0x2AADC`),
+  `fn_2_72630` (schedules the init) and the exit `cssCheckSomethingAboutCharacters`,
+  then `0x72814`. `fn_2_72630` and `cssCheckSomethingAboutCharacters` are both
+  called from `text_0323C`. Neither reads data, so the link does not decide this:
+  a start at `0x7265C` also gave `4 files OK` with every score unchanged. The
+  boundary went to `0x72814` because of the matching shape.
+- `0x73994` start: `fn_2_73994` reads `0x2B3A4`, the `+0x2B4` array of
+  `text_744C8`'s own table copy, as `fn_2_760CC` and `fn_2_7630C` do. Each TU reads
+  its own copy, as `text_72814` reads `0x2AF08`. `fn_2_73CBC` and `fn_2_73EFC`
+  are called only from `text_744C8`'s `fn_2_747FC`, and `fn_2_73CBC` and
+  `fn_2_747FC` both write `.bss 0xA844`. `fn_2_73B54`, `fn_2_73B94` and
+  `fn_2_73BF0` are called only by `fn_2_73CBC` and `fn_2_73EFC`. Nothing from
+  `fn_2_73994` on reads `text_72814`'s data.
+
+Source changes, needed to keep every function at 100%:
+
+- `text_72814` defines its table copy as separate `static` arrays, the same as
+  `text_744C8`, and its functions index `lbl_2_data_2AF08` directly. With a
+  `DebugMenuText` at `0x2AC60`, the `.unk2A8[found]` reads dropped
+  `fn_2_72E54` to 79.32%, `fn_2_72A88` to 90.07% and `fn_2_7308C` to 91.05%.
+  `symbols.txt` now has the eleven arrays (`scope:local`) instead of
+  `lbl_2_data_2AF08` (`0x44`).
+- `text_744C8.c` declared `extern int mainMenuCursorShown`. With that
+  declaration, the moved `fn_2_73CBC` fell to 97.12% and `fn_2_73EFC` to 99.46%.
+  The `s32` (`long`) declaration from `text_71EC4.c` restores 100%. The type
+  changes what MWCC assumes may alias. `menuCursors` can stay `int`.
+
+Result: `4 files OK`. All three units are `Matching`, at 100% `.text` and
+`.data`. Every function keeps its score (all 100%). `lbl_2_data_2B3A4` is still
+global, though all its readers are now in `text_744C8`. It could be `static`
+like the rest of that copy, but this was not tested.
 
 ## 2026-12-13: menus.rel `text_4D960` / `text_50898` boundary moved to `0x5163C`
 

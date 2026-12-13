@@ -218,11 +218,15 @@ menus/rep_0CA0.c:
 	.rodata     start:0x00000CA0 end:0x00000CF0
 
 menus/text_71EC4.c:
-	.text       start:0x00071EC4 end:0x000744C8
+	.text       start:0x00071EC4 end:0x00072814
 	.data       start:0x0002A3C0 end:0x0002AC5C
 
+menus/text_72814.c:
+	.text       start:0x00072814 end:0x00073994
+	.data       start:0x0002AC60 end:0x0002B0EC
+
 menus/text_744C8.c:
-	.text       start:0x000744C8 end:0x00076874
+	.text       start:0x00073994 end:0x00076874
 	.data       start:0x0002B0F0 end:0x0002D920
 
 menus/text_76874.c:

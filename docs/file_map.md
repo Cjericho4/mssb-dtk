@@ -382,7 +382,8 @@ See [the split history](splits.md) for the link evidence.
 | `dictionary.c` | `.text 0x549B4-0x579B4`, `.data 0x1F8F0-0x20BEC` | Dictionary task, main screen and row callbacks. |
 | `rep_0AB0.c` | `.text 0x5979C-0x6832C`, `.data 0x29768-0x2A1E4` | Records screen and callbacks. Includes the former `text_5E84C.c`, `text_60F7C.c`, `text_636A4.c` and `text_65E50.c`. |
 | `rep_0B08.c` | `.data 0x2A340-0x2A3C0` | Selection code uses the 12-byte vector before the jump tables at `0x2A34C`. |
-| `text_744C8.c` | `.data 0x2B0F0-0x2D920` | Selection labels, stat bars, chemistry stars and icon descriptors. |
+| `text_72814.c` | `.text 0x72814-0x73994`, `.data 0x2AC60-0x2B0EC` | Team-select overlay states (dispatcher `fn_2_7308C`, init `fn_2_73758` scheduled by `teamselect`, exit `fn_2_738C8`), with its debug-menu table copy and UI list. |
+| `text_744C8.c` | `.text 0x73994-0x76874`, `.data 0x2B0F0-0x2D920` | Selection labels, stat bars, chemistry stars and icon descriptors. Starts with the captain-star icons and cursor animation helpers. |
 | `text_82CF0.c` | `.text 0x82CF0-0x854B0`, `.data 0x2D998-0x2E328`, `.bss 0xABC0-0xB298` | Stadium selection, animation and cursor state. |
 | `rep_0CF0.c` | `.text 0x854B0-0x8563C`, `.rodata 0xCF0-0xD40`, `.data 0x2E328-0x2E608` | Memory card check and its jump table after the debug labels. |
 
