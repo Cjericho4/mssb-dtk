@@ -453,12 +453,7 @@ void fn_2_1C3A8(void) {
     }
 }
 
-// .text:0x0001C3A4 size:0x4 mapped:0x8065B438
-void fn_2_1C3A4(void) {
-    return;
-}
-
-// .text:0x0001C33C size:0x68 mapped:0x8065B3D0
+// .text:0x0001C33C size:0x6C mapped:0x8065B3D0
 void fn_2_1C33C(void) {
     ChallengeState *p = CHALLENGE;
     s16 v;
@@ -473,7 +468,7 @@ void fn_2_1C33C(void) {
     if (v < 0 || v > 999) {
         while (TRUE) {}
     }
-    if (*(s16 *)&lbl_2_bss_1A823C[0x30] != 5) {
+    if (((MenuControl *)lbl_2_bss_1A823C)->sceneMode != 5) {
         return;
     }
     if (p->_4420[0] >= 5) {

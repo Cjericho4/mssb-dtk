@@ -2315,11 +2315,12 @@ void menuCamera_snapToPreset(void);
 void fn_2_338D4(void *arg0, void *arg1) {
     s16 *state;
     int packed = *(s16 *)((u8 *)arg1 + 0x10);
-    int part = packed & 0xF;
+    s16 part = packed & 0xF;
     s16 value;
     s16 magnitude;
     s16 which = packed >> 4;
     s16 result;
+    s16 digit;
     state = (s16 *)((u8 *)arg1 + 4);
     result = fn_2_53BC8(arg1);
     if (result != -1) {
@@ -2360,38 +2361,30 @@ void fn_2_338D4(void *arg0, void *arg1) {
         } else {
             switch (*(s16 *)((u8 *)arg1 + 0xA)) {
             case 0: {
-                s16 digit = magnitude % 10;
+                digit = magnitude % 10;
                 load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, (which == 3) ? digit : (s16)(digit + 0xC));
                 break;
             }
             case 1: {
-                s16 digit = magnitude / 10 % 10;
+                digit = magnitude / 10 % 10;
                 if (magnitude < 10) {
                     digit = 0x17;
+                } else if (which == 3) {
+                    digit = (s16)digit;
                 } else {
-                    switch (which) {
-                    case 3:
-                        break;
-                    default:
-                        digit = digit + 0xC;
-                        break;
-                    }
+                    digit = digit + 0xC;
                 }
                 load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, digit);
                 break;
             }
             case 2: {
-                s16 digit = magnitude / 100 % 10;
+                digit = magnitude / 100 % 10;
                 if (magnitude < 100) {
                     digit = 0x17;
+                } else if (which == 3) {
+                    digit = (s16)digit;
                 } else {
-                    switch (which) {
-                    case 3:
-                        break;
-                    default:
-                        digit = digit + 0xC;
-                        break;
-                    }
+                    digit = digit + 0xC;
                 }
                 load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x2C, digit);
                 break;
@@ -2423,7 +2416,7 @@ void fn_2_338D4(void *arg0, void *arg1) {
                 fn_80036270(arg0, 0x280, 2, 0, &x0, &y0);
                 fn_80036270(arg0, 0x280, 1, 0, &x1, &y1);
                 width = abs16(x1 - x0);
-                fn_80036270(arg0, 0x280, (s16)part, 0, &x0, &y0);
+                fn_80036270(arg0, 0x280, part, 0, &x0, &y0);
                 if (magnitude == 0) {
                     x0 = 0;
                 } else if (magnitude < 10) {
