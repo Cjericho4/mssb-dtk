@@ -59,6 +59,7 @@ typedef struct _PPAI {
 } PPAI; // size: 0x4
 
 #define PP_BALL_COUNT 50
+#define PP_BALL_SLOT_COUNT 100
 
 /* Piranha Panic's view of g_Minigame: the mini-game state overlays storage that
  * MiniGameStruct does not name for this mode. Fields MiniGameStruct already
@@ -91,8 +92,8 @@ typedef struct _PPState {
     /*0x18FC*/ s8 x_18FC[PP_PLAYER_COUNT];
     /*0x1900*/ s8 x_1900[PP_PLAYER_COUNT];
     /*0x1904*/ u8 _1904[0x193A - 0x1904];
-    /*0x193A*/ u8 ballState[PP_BALL_COUNT];
-    /*0x196C*/ u8 x_196C[0x1B34 - 0x196C];
+    /*0x193A*/ u8 ballState[PP_BALL_SLOT_COUNT];
+    /*0x199E*/ u8 x_199E[0x1B34 - 0x199E];
     /*0x1B34*/ s16 swingFrames[PP_PLAYER_COUNT];
     /*0x1B3C*/ s16 stateFrames[PP_PLAYER_COUNT];
     /*0x1B44*/ s16 downFrames[PP_PLAYER_COUNT];
@@ -102,8 +103,13 @@ typedef struct _PPState {
     /*0x1B58*/ u8 scoreEntries[PP_PLAYER_COUNT][PP_SCORE_ENTRY_COUNT];
     /*0x1B80*/ u8 scoreEntryCount[PP_PLAYER_COUNT];
     /*0x1B84*/ u8 ballKind[PP_BALL_COUNT];
-    /*0x1BB6*/ s8 ballOwner[PP_BALL_COUNT];
-    /*0x1BE8*/ s8 ballTarget[PP_BALL_COUNT];
+    /*0x1BB6*/ union {
+        struct {
+            /*0x1BB6*/ s8 ballOwner[PP_BALL_COUNT];
+            /*0x1BE8*/ s8 ballTarget[PP_BALL_COUNT];
+        };
+        s8 ownerAndTarget[2 * PP_BALL_COUNT];
+    };
     /*0x1C1A*/ u8 x_1C1A[PP_BALL_COUNT];
     /*0x1C4C*/ u8 x_1C4C[PP_BALL_COUNT];
     /*0x1C7E*/ s8 heldBalls[PP_PLAYER_COUNT][PP_HELD_BALL_COUNT];
@@ -120,16 +126,22 @@ typedef struct _PPState {
     /*0x1CA9*/ E(u8, BOOL) holeUsed[PP_PLAYER_COUNT];
     /*0x1CAD*/ u8 goalIndex[PP_PLAYER_COUNT];
     /*0x1CB1*/ u8 x_1CB1[PP_PLAYER_COUNT];
-    /*0x1CB5*/ u8 _1CB5[0x1DCC - 0x1CB5];
-    /*0x1DCC*/ PPAI ai[PP_PLAYER_COUNT];
-    /*0x1DDC*/ u8 _1DDC[0x1DF4 - 0x1DDC];
+    /*0x1CB5*/ u8 _1CB5[0x1D7C - 0x1CB5];
+    /*0x1D7C*/ union {
+        struct {
+            /*0x1D7C*/ u8 x_1D7C[0x1DCC - 0x1D7C];
+            /*0x1DCC*/ PPAI ai[PP_PLAYER_COUNT];
+            /*0x1DDC*/ u8 _1DDC[0x1DF4 - 0x1DDC];
+        };
+        u8 aiWork[0x1DF4 - 0x1D7C];
+    };
     /*0x1DF4*/ u8 x_1DF4[PP_PLAYER_COUNT];
 } PPState;
 
 void pP_CountPulseDraws(void);
 void pP_PulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
 void pP_UpdatePulseTexture(void);
-int pP_TiledTexelIndex(int x, int y, int width);
+s32 pP_TiledTexelIndex(int x, int y, s32 width);
 void pP_InitPulseTexture(void);
 void pP_SetPulseTevCallback(void);
 void pP_UpdateAI(void);
