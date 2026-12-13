@@ -3,6 +3,7 @@
 
 #include "mssbTypes.h"
 
+void fn_2_3E058(void);
 void fn_2_3E38C(void);
 void fn_2_3E7EC(void);
 void fn_2_3E918(void);

@@ -9,6 +9,7 @@ typedef struct _SortEntry {
     /*0x4*/ s32 value;
 } SortEntry; // size: 0x8
 
+void fn_2_42708(void);
 void fn_2_42BE8(void);
 void fn_2_42EB0(void);
 void fn_2_42FC8(void);
