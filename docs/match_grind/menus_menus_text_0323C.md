@@ -1,10 +1,10 @@
-# menus/menus/text_0323C  (.text 99.52%, 63/67 functions matched)
+# menus/menus/text_0323C  (.text 99.54%, 63/67 functions matched)
 The roster copy, character controls, class selection and variant paths use the menu and roster types. See the verification notes below.
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | fn_2_95D8 | pending | 99.31 | Row counter and character index registers |
-| fn_2_C7DC | pending | 87.16 | clrlslwi in tail |
+| fn_2_C7DC | pending | 88.17 | Restart CFG needs goto (90.76); tail store scheduling |
 | characterSelectBPress | pending | 95.92 | Register allocation on the return path |
 | fn_2_9F70 | pending | 99.71 | Incoming port sign extension |
 
@@ -19,9 +19,19 @@ Adapted the table layout and unload sequence from nlopez99/mssb-decomp commits 0
 Use a local game settings pointer in the state check for the second loop. The target keeps that address from the first loop. Put the team and cursor before the picks array. Keep the state comparisons at the end. The target tests 2 through 3, 9, 19 and finally 4. Check the registers for the row counter and character index.
 
 ## fn_2_C7DC
-worked: u8 params; setLineupSlot inline; tail calls fn_2_C698.
-dead ends: s32 params (78.78); & 0xFF masks.
-next: fresh clrlslwi of slot in tail.
+worked:
+- u8 params; setLineupSlot inline; tail calls fn_2_C698.
+- lbl_80353B98 typed as `LineUpInfo [2][9]` in UnknownHomes_Static.h (the cast view lost the `stbx` rosterSlot stores).
+- Chained `rosterSlot = battingOrder = slot` per array, then the two fieldingPosition stores.
+- inMemRoster CharID store before setLineupSlot, on both paths.
+dead ends:
+- s32 params (78.78); & 0xFF masks; s32/u32 slot in setLineupSlot.
+- All 720 orders of the six separate lineup stores (best 88.54 in match_variants terms, chain form 90.52).
+- Cross chains (`L.x = B.x = slot`), reversed chains, CharID store inside or after the inline.
+- `pick == CharID`, `(s16)pick`, s16 pick, u8 j: none fixes the reversed first `cmpw`.
+- Restart without goto: do/while(j < slot), for(;;) + if (j == slot) break all score 88.17 (report); flag loop and BOOL inline search helper are lower (83.39, 86.52 in match_variants terms). The target re-tests slot == 0 straight from the beq, which only goto gives.
+- With goto (not kept): `||` form 90.76 (report); nested `for (k < TEAMS_PER_GAME)` gives r5 for the row pointer like the target (+0.09) but reverses both cmpw.
+next: tail block schedules the six lineup stores early and keeps slot*4 in r26 (target r12 with inMemRoster@ha hoisted); try how the inlined fn_2_C698 prologue is written (charID/idx locals) against that.
 
 ## cssResetRosterStruct
 The saved position is signed in the comparison with slot 0. The target reads the resume flag once per team. Use TEAM_MANAGEMENT_LOCAL_VIEW. The full 0x24C98-byte declaration lets MWCC move that load above the team loop. The menu reads only through +0xCFA1. The same view keeps the store order in cssUnloadScreen, cssChangeScreens and cssTransitionToNewScreen_maybe.

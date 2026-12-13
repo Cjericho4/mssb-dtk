@@ -362,9 +362,16 @@ extern StatsScreenScoresStruct StatsScreenScores;
  * offsets (0x2a/0x2e/0x32/.../0x46) into both this object and the
  * unrelated lineUpInfoStruct just past it, which only produces the
  * target's distinct @ha/@l relocation if it is its own symbol. Split out
- * in config/GYQE01/symbols.txt as lbl_80353B98; declared raw here since,
- * like lineUpInfoStruct, no header currently types it. */
-extern u8 lbl_80353B98[0x48];
+ * in config/GYQE01/symbols.txt as lbl_80353B98. It has the same
+ * per-team, per-slot lineup layout as lineUpInfoStruct. */
+typedef struct {
+    s8 rosterSlot;
+    s8 battingOrder;
+    E(s8, FIELDING_POSITION) fieldingPosition;
+    E(s8, BOOL) inLineup;
+} LineUpInfo;
+
+extern LineUpInfo lbl_80353B98[2][9];
 
 /* Captain-select grid position -> character id (0x800FE5D4). */
 extern u8 mapCaptainCursorPositionToCharID[12];
