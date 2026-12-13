@@ -18,31 +18,31 @@ extern int fn_8001500C(int team, int idx, int slot);
 
 // .text:0x0006BD6C size:0x138
 BOOL championshipScreenGraphics(void) {
-    int team;
     int slot;
+    int team;
 
     if (animRelated[0x9B] == 0) {
         fn_8001196C();
-    }
-    animRelated[0x9B] = 1;
-    HUGE_ANIM_FLAG(0x2D77) = 0;
-    HUGE_ANIM_FLAG(0x2D7B) = 0;
-    HUGE_ANIM_FLAG(0x2D7C) = 0;
+        hugeAnimStruct.loadState = 0;
+        HUGE_ANIM_FLAG(0x2D7B) = 0;
+        HUGE_ANIM_FLAG(0x2D7C) = 0;
 
-    if (g_GameLogic.gameStatus == 9) {
-        HUGE_ANIM_FLAG(0x2D7C) = 1;
-        for (team = 0; team < 2; team++) {
-            for (slot = 0; slot < 9; slot++) {
-                u8* entry = (u8*)&inMemRoster[team][slot];
-                s16 charID = *(s16*)(entry + 0x24);
-                if (characterStaticIndexes[charID].requirementRow == 0x19) {
-                    entry[0x26] = 0;
-                    entry[0x27] = 1;
+        animRelated[0x9B] = 1;
+        if (g_GameLogic.gameStatus == GAME_STATUS_END_OF_GAME) {
+            HUGE_ANIM_FLAG(0x2D7C) = 1;
+            for (team = 0; team < TEAMS_PER_GAME; team++) {
+                for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
+                    StatTable* stats = &inMemRoster[team][slot].stats;
+                    // The four Magikoopa colors share requirement row 25.
+                    if (characterStaticIndexes[stats->CharID].requirementRow == 25) {
+                        stats->FieldingArm = 0;
+                        stats->BattingStance = 1;
+                    }
                 }
             }
         }
     }
-    return practice_loadAllGraphics(g_GameLogic.teamFielding) != FALSE;
+    return practice_loadAllGraphics(g_GameLogic.teamFielding) ? TRUE : FALSE;
 }
 
 // .text:0x0006BA64 size:0x308
