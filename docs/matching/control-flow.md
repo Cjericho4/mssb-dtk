@@ -80,6 +80,7 @@ seen: menus/menus/rep_0788, menus/text_5E84C, menus/text_35EC0, menus/text_636A4
 MWCC does not tail-merge duplicate blocks. A shared bool for two arms stayed at 67.78%. Copying the release block into each arm gave 73.04%, and nesting each guard around its copy gave 79.23%. Four record-block copies in the target, one per branch, moved from 39.06 to 69.14 with a macro per branch.
 The same holds for a call: a shared `configureDisplayCopy()` after an if/else scored 48.73, and writing the call in each branch scored 77.34. Hand-unrolling a 6-iteration loop regressed one function from 36.1% to 24.7%, so apply this to branch arms only. Collapsing identical arms lost points in one function and gained in another, so measure.
 A loop that copies the same fields to `table[a]` in one arm and `table[i]` in the other (target: a ctr loop, the `[i]` arm via a strength-reduced pointer, the `[a]` arm rematerialising the base) needs both copies written out; selecting a destination pointer with a ternary or a `port` local first scored 73.55 and 85.16 against 100.
+Switch labels work the same way: `case 2: case 0x11: helper(); break;` gives one body, while the target's jump table sends the two labels to two copies. Writing `helper(); break;` under each label took fn_2_648CC from 63.09 to 93.34.
 seen: game/game/fielding/fielder, menus/menus/main_menu, main/Unknown/graphic, main/Unknown/File_0x80058050, main/Unknown/File_0x80048eb8, and 6 more
 
 ### Identical return blocks merge into one → switch with a case and a default

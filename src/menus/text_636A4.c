@@ -64,19 +64,19 @@ static s16 recLevelFromWork(TextHandleRec *rec) {
 }
 
 // Shared body for case 2 and case 0x11 of fn_2_648CC.
-static void stepRecSettingsLevel(TextScene *scene, TextHandleRec *rec) {
+static void stepRecSettingsLevel(TextScene *scene, TextHandleRec *rec, GameInitVariables *settings) {
     s16 mode;
 
     if (*(s16 *)((u8 *)rec + 0xC) == 6) {
         setRecFrame(scene, rec, 0x60000);
     } else {
         mode = *(s16 *)(lbl_2_bss_1A824C + 0x1976FA);
-        if (mode == 5 && g_d_GameSettings._12 == 0) {
+        if (mode == 5 && settings->_12 == 0) {
             hideRec(scene, rec);
             rec->state = 0x25;
             return;
         }
-        if (mode == 6 && g_d_GameSettings._12 <= 1) {
+        if (mode == 6 && settings->_12 <= 1) {
             hideRec(scene, rec);
             rec->state = 0x25;
             return;
@@ -322,8 +322,7 @@ void fn_2_65A00(TextScene *scene, TextHandleRec *rec) {
 void fn_2_65850(TextScene *scene, TextHandleRec *rec) {
     u8 *table = lbl_80354768;
     s16 result = fn_2_53BC8(rec);
-    s16 *timer;
-    s16 prev;
+    int charFlag;
 
     if (result != -1) {
         rec->state = result;
@@ -334,10 +333,11 @@ void fn_2_65850(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 2:
-        if (table[0xCF18 + lbl_800E869C[rec->unk10]] == 0) {
-            showRec(scene, rec);
-        } else {
+        charFlag = table[0xCF18 + lbl_800E869C[rec->unk10]];
+        if (charFlag != 0) {
             hideRec(scene, rec);
+        } else {
+            showRec(scene, rec);
         }
         rec->state = 0x25;
         break;
@@ -346,12 +346,7 @@ void fn_2_65850(TextScene *scene, TextHandleRec *rec) {
         rec->state = 6;
         break;
     case 6:
-        timer = (s16 *)((u8 *)rec + 0x6);
-        prev = *timer;
-        *timer = prev - 1;
-        if (prev <= 0) {
-            hideRec(scene, rec);
-        }
+        tickRecTimer(scene, rec);
         break;
     case 0x25:
         break;
@@ -536,9 +531,8 @@ void fn_2_64C50(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x000648CC size:0x384 mapped:0x806A3960
 void fn_2_648CC(TextScene *scene, TextHandleRec *rec) {
+    GameInitVariables *settings = &g_d_GameSettings;
     s16 result = fn_2_53BC8(rec);
-    s16 *timer;
-    s16 prev;
 
     if (result != -1) {
         rec->state = result;
@@ -549,20 +543,17 @@ void fn_2_648CC(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 2:
+        stepRecSettingsLevel(scene, rec, settings);
+        break;
     case 0x11:
-        stepRecSettingsLevel(scene, rec);
+        stepRecSettingsLevel(scene, rec, settings);
         break;
     case 5:
         *(s16 *)((u8 *)rec + 0x6) = 0x1A;
         rec->state = 6;
         break;
     case 6:
-        timer = (s16 *)((u8 *)rec + 0x6);
-        prev = *timer;
-        *timer = prev - 1;
-        if (prev <= 0) {
-            hideRec(scene, rec);
-        }
+        tickRecTimer(scene, rec);
         break;
     case 0x25:
         break;
