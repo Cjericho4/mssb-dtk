@@ -14,7 +14,9 @@ typedef struct MenuScriptState {
     /* 0x000000 */ u8 _000000[0x195424];
     /* 0x195424 */ u32 memoryLow;
     /* 0x195428 */ u32 memoryHigh;
-    /* 0x19542C */ u8 _19542C[0x196F1C - 0x19542C];
+    /* 0x19542C */ u8 _19542C[0x1954AC - 0x19542C];
+    /* 0x1954AC */ u16 *_1954AC[2];
+    /* 0x1954B4 */ u8 _1954B4[0x196F1C - 0x1954B4];
     /* 0x196F1C */ s32 *pc;
     /* 0x196F20 */ s32 savedOpcode;
     /* 0x196F24 */ s32 delay;
@@ -89,7 +91,9 @@ u16 lbl_2_bss_9608[2][0x100];
 u16 lbl_2_bss_9604[2];
 u16 lbl_2_bss_9600[2];
 s32 lbl_2_bss_5600[0x1000];
-u8 lbl_2_bss_55E8[0x18];
+static u16 *lbl_2_bss_55E8[2];
+static u32 lbl_2_bss_55F0[2];
+static u32 lbl_2_bss_55F8[2];
 
 s32 lbl_2_data_13460[16] = {
     0, 14, 1, 0, 6, 26, 0, 1,
@@ -4091,6 +4095,133 @@ static inline void openScriptWindow(s32 window, s32 value, s32 waitOpcode) {
     SCRIPT->_197298[window] = 0;
     SCRIPT->activeWindow = window;
     waitMenuScript(waitOpcode);
+}
+
+void *memset(void *destination, s32 value, u32 size);
+
+void fn_2_515DC(u8 arg0) {
+    memset((u8 *)SCRIPT + 0x19542C, 0, 0x1E90);
+    SCRIPT->textBank = arg0;
+    fn_2_4906C();
+}
+
+u32 fn_2_5156C(s32 idx, u16 mode) {
+    TextBank *bank;
+
+    if (mode == 0) {
+        bank = screenTextArray.textBanks[SCRIPT->textBank];
+        return (u32)bank->strings[idx];
+    } else {
+        bank = screenTextArray.textBanks[SCRIPT->textBank];
+        return (u32)bank->strings[idx];
+    }
+}
+
+u16 fn_2_51470(s32 index, u16 font) {
+    u16 width = 0;
+    u16 glyph;
+    u16 *text;
+    u16 advance;
+
+    text = (u16 *)fn_2_5156C(index, font);
+    for (;;) {
+        glyph = *text++;
+        if (glyph & 0x4000) {
+            switch (glyph & 0x3FFF) {
+            case 2:
+                width += lbl_2_data_1F3A0[font] / 2;
+                break;
+            case 3:
+                width += lbl_2_data_1F3A0[font];
+                break;
+            default:
+                return (u16)width;
+            }
+        } else {
+            if (glyph & 0x8000) {
+                advance = lbl_2_data_1F3A0[font];
+            } else {
+                advance = lbl_2_data_1F3A0[font] / 2;
+            }
+            width += advance;
+        }
+    }
+}
+
+u16 fn_2_513E8(u16 *text, u16 font) {
+    u16 glyph;
+    u16 advance;
+    u16 width = 0;
+
+    for (;;) {
+        glyph = *text++;
+        if (glyph & 0x4000) {
+            switch (glyph & 0x3FFF) {
+            case 2:
+                width += lbl_2_data_1F3A0[font] / 2;
+                break;
+            case 3:
+                width += lbl_2_data_1F3A0[font];
+                break;
+            default:
+                return (u16)width;
+            }
+        } else {
+            if (glyph & 0x8000) {
+                advance = lbl_2_data_1F3A0[font];
+            } else {
+                advance = lbl_2_data_1F3A0[font] / 2;
+            }
+            width += advance;
+        }
+    }
+}
+
+void fn_2_513E4(void) {
+    return;
+}
+
+void fn_2_513E0(void) {
+    return;
+}
+
+void fn_2_513DC(void) {
+    return;
+}
+
+void fn_2_5135C(u8 *arg0, s32 idx) {
+    s32 n;
+
+    n = *(u16 *)(arg0 + 0x10);
+    if (n % lbl_2_data_1F3B0[idx] != 1) {
+        return;
+    }
+    lbl_2_bss_55F0[idx] = lbl_2_data_1F3E0[idx];
+    lbl_2_bss_55F8[idx] = lbl_2_data_1F3E8[idx];
+    lbl_2_bss_55E8[idx] = SCRIPT->_1954AC[idx];
+}
+
+void fn_2_512C0(s32 idx) {
+    u16 *p = SCRIPT->_1954AC[idx];
+    u16 c;
+
+    for (;;) {
+        c = *p++;
+        if (c & 0x4000) {
+            switch (c & 0x3FFF) {
+            case 0:
+                return;
+            case 1:
+            case 2:
+            case 3:
+            case 5:
+                break;
+            }
+            SCRIPT->glyphCounts[idx]++;
+        } else {
+            SCRIPT->glyphCounts[idx]++;
+        }
+    }
 }
 
 // .text:0x000512B8 size:0x8

@@ -47,15 +47,9 @@ MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1] = {
     { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
 };
 
-extern u8 *lbl_2_bss_1A824C;
 extern s16 lbl_2_bss_9E08;
-extern u8 lbl_2_bss_55E8[];
 extern u8 lbl_2_bss_33FBCC[];
 extern u8 lbl_2_bss_33FB4C[];
-extern u16 lbl_2_data_1F3A0[];
-extern u16 lbl_2_data_1F3B0[];
-extern u32 lbl_2_data_1F3E0[];
-extern u32 lbl_2_data_1F3E8[];
 extern u8 menuCursors[];
 extern MenuControl *menuControlVariables;
 extern u8 menuNumber[];
@@ -74,7 +68,6 @@ extern struct {
 } lbl_800FEF70[];
 extern SceneChangeState lbl_8037169C;
 
-extern void fn_2_4906C(void);
 extern void fn_2_51890(void);
 extern void fn_2_51C58(void);
 extern void fn_2_51A1C(void);
@@ -95,15 +88,6 @@ extern void *memset(void *dst, s32 val, u32 n);
 
 #define SELECTED_FILE (Static_Stats_Tables._4744[0x10])
 #define FILE_MODE (Static_Stats_Tables._4744[0x12])
-typedef struct {
-    u8 _000000[0x197294];
-    s16 glyphCounts[2];
-    u8 _197298[0x1972B8 - 0x197298];
-    u8 textBank;
-} MenuGlyphState;
-
-#define GLYPH_STATE ((MenuGlyphState *)lbl_2_bss_1A824C)
-#define STATE_BLOCK (lbl_2_bss_1A824C + 0x190000)
 #define B33(off) (lbl_2_bss_33FBCC[off])
 #define B33_S8(off) (((s8 *)lbl_2_bss_33FBCC)[off])
 #define B33_U16(off) (*(u16 *)(lbl_2_bss_33FBCC + (off)))
@@ -857,141 +841,4 @@ void fn_2_5163C(void) {
         lineUpInfoStruct[0][i].fieldingPosition = g_Challenge.savedLineup[i].fieldingPosition;
     }
     teamLogoDetermination(0);
-}
-
-void fn_2_515DC(u8 arg0) {
-    memset(STATE_BLOCK + 0x542C, 0, 0x1E90);
-    GLYPH_STATE->textBank = arg0;
-    fn_2_4906C();
-}
-
-u32 fn_2_5156C(s32 idx, u16 mode) {
-    TextBank *bank;
-
-    if (mode == 0) {
-        bank = screenTextArray.textBanks[GLYPH_STATE->textBank];
-        return (u32)bank->strings[idx];
-    } else {
-        bank = screenTextArray.textBanks[GLYPH_STATE->textBank];
-        return (u32)bank->strings[idx];
-    }
-}
-
-void fn_2_51568(void) {
-    return;
-}
-
-u16 fn_2_51470(s32 index, u16 font) {
-    u16 width = 0;
-    u16 glyph;
-    u16 *text;
-    u16 advance;
-
-    text = (u16 *)fn_2_5156C(index, font);
-    for (;;) {
-        glyph = *text++;
-        if (glyph & 0x4000) {
-            switch (glyph & 0x3FFF) {
-            case 2:
-                width += lbl_2_data_1F3A0[font] / 2;
-                break;
-            case 3:
-                width += lbl_2_data_1F3A0[font];
-                break;
-            default:
-                return (u16)width;
-            }
-        } else {
-            if (glyph & 0x8000) {
-                advance = lbl_2_data_1F3A0[font];
-            } else {
-                advance = lbl_2_data_1F3A0[font] / 2;
-            }
-            width += advance;
-        }
-    }
-}
-
-void fn_2_5146C(void) {
-    return;
-}
-
-u16 fn_2_513E8(u16 *text, u16 font) {
-    u16 glyph;
-    u16 advance;
-    u16 width = 0;
-
-    for (;;) {
-        glyph = *text++;
-        if (glyph & 0x4000) {
-            switch (glyph & 0x3FFF) {
-            case 2:
-                width += lbl_2_data_1F3A0[font] / 2;
-                break;
-            case 3:
-                width += lbl_2_data_1F3A0[font];
-                break;
-            default:
-                return (u16)width;
-            }
-        } else {
-            if (glyph & 0x8000) {
-                advance = lbl_2_data_1F3A0[font];
-            } else {
-                advance = lbl_2_data_1F3A0[font] / 2;
-            }
-            width += advance;
-        }
-    }
-}
-
-void fn_2_513E4(void) {
-    return;
-}
-
-void fn_2_513E0(void) {
-    return;
-}
-
-void fn_2_513DC(void) {
-    return;
-}
-
-void fn_2_5135C(u8 *arg0, s32 idx) {
-    s32 n;
-
-    n = *(u16 *)(arg0 + 0x10);
-    if (n % lbl_2_data_1F3B0[idx] != 1) {
-        return;
-    }
-    ((u32 *)(lbl_2_bss_55E8 + 8))[idx] = lbl_2_data_1F3E0[idx];
-    ((u32 *)lbl_2_bss_55E8)[idx] = lbl_2_data_1F3E8[idx];
-    ((u32 *)(lbl_2_bss_55E8 + 0x10))[idx] = ((u32 *)(STATE_BLOCK + 0x54AC))[idx];
-}
-
-void fn_2_51358(void) {
-    return;
-}
-
-void fn_2_512C0(s32 idx) {
-    u16 *p = ((u16 **)(STATE_BLOCK + 0x54AC))[idx];
-    u16 c;
-
-    for (;;) {
-        c = *p++;
-        if (c & 0x4000) {
-            switch (c & 0x3FFF) {
-            case 0:
-                return;
-            case 1:
-            case 2:
-            case 3:
-            case 5:
-                break;
-            }
-            GLYPH_STATE->glyphCounts[idx]++;
-        } else {
-            GLYPH_STATE->glyphCounts[idx]++;
-        }
-    }
 }
