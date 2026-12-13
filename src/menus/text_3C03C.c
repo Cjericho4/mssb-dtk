@@ -55,14 +55,10 @@ void fn_2_42490(void);
 void fn_2_72054(s32 index, u8 state);
 s32 fn_80062890(s32 arg);
 void fn_2_44504(void);
-void fn_2_1C41C(void);
-void fn_2_1C490(void);
 void fn_2_45354(void);
 void fn_2_450E4(void);
 int challenge_countRecruitedCharacters(void);
 int challenge_isCharRecruited(int charID);
-u8 fn_8006862C(u32 frames, u32 target);
-u8 fn_80068514(u32 frames, u32 target);
 void playStream(u8 streamId);
 void fn_2_42638(void);
 void fn_2_45E48(void);
@@ -127,105 +123,6 @@ static inline void showSlotMessage(void) {
 
 static inline u16 repeatButtonsOfCurrent(void) {
     return g_PadInput[(s8)WORK[MENU_WORK_ACTIVE_PORT]].rep;
-}
-
-void fn_2_3E058(void) {
-    TextItem *item = (TextItem *)currentDrawingItem;
-    s8 phase = item->phase;
-
-    switch (phase) {
-    case 0:
-        fn_2_1C490();
-        item->timer = 0x1E;
-        if (lbl_2_bss_1A8248[0x4422] >= 5 && lbl_2_bss_1A8248[0x4447] == 0 &&
-            lbl_2_bss_1A8248[0x441C] == 5) {
-            lbl_2_bss_1A8248[0x4447] = 1;
-            item->phase = 1;
-        } else {
-            item->phase = 0xE;
-        }
-        break;
-    case 1:
-        if (!fn_8006862C(0x78, 0)) {
-            lbl_2_bss_1A8248[0x44F2] = 4;
-            fn_2_94854(0xB);
-            menuCamera_setFollowSlot(0xC);
-            menuCamera_setEyeFollowsSlot(1);
-            menuCamera_setSpringPreset(1);
-            item->timer = 0x3C;
-            item->phase = 2;
-        }
-        break;
-    case 2:
-        if (item->timer-- == 0) {
-            item->phase = 3;
-        }
-        break;
-    case 3:
-        FLAGS[0x2679] = 1;
-        item->timer = 0xC8;
-        item->phase = 4;
-        break;
-    case 4:
-        if (item->timer-- == 0) {
-            item->phase = 5;
-        }
-        break;
-    case 5:
-        item->timer = 0xBC;
-        item->phase = 6;
-        break;
-    case 6:
-        if (item->timer-- == 0) {
-            item->phase = 7;
-        }
-        break;
-    case 7:
-        if (!fn_80068514(0x78, 0x7F)) {
-            item->phase = 0xC;
-        }
-        break;
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-        break;
-    case 12:
-        fn_2_94854(0xB);
-        menuCamera_setFollowSlot(0);
-        menuCamera_setEyeFollowsSlot(1);
-        menuCamera_setSpringPreset(1);
-        item->timer = 0x3C;
-        item->phase = 0xD;
-        break;
-    case 13:
-        if (item->timer-- == 0) {
-            lbl_2_bss_1A8248[0x44F2] = 0;
-            item->phase = 0xE;
-        }
-        break;
-    case 14:
-        fn_2_1C41C();
-        ((TextItem *)currentDrawingItem)->parent->state = 1;
-        removeCurrentDrawingItem();
-        item->phase = 0;
-        break;
-    }
-
-    item->counter16 += 1;
-    if (item->counter16 == 0xA6) {
-        *(s32 *)(WORK + 0x76A8) = fn_80062890(0x3A);
-    } else if (item->counter16 == 0xF6) {
-        *(s32 *)(WORK + 0x76A8) = fn_80062890(0x3B);
-    } else if (item->counter16 == 0x146) {
-        /* Empty in the original game; these frames were left without a cue. */
-    } else if (item->counter16 == 0x10A) {
-    } else if (item->counter16 == 0x16E) {
-    } else if (item->counter16 == 0x13C) {
-        *(s32 *)(WORK + 0x76A8) = fn_80062890(0x3C);
-    }
-
-    finishWorkFlagTail(item);
 }
 
 void fn_2_3DF28(void) {

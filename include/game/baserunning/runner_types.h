@@ -221,7 +221,7 @@ typedef struct {
     /*0x02*/ s16 runnersAtStartOfPlayMask; // RUNNER_BIT(runnerIdx) per runner at the start of the play (Ghidra: baseRunnerStartingPos)
     /*0x04*/ s16 runnersByCurrentBaseMask; // RUNNER_BIT(currentBase) per runner on the field
     /*0x06*/ s16 runnerTransferIndex[4];
-    artificial_padding(0x06, 0x10, s16[4]);
+    /*0x0E*/ s16 batterFramesToFirst;
     /*0x10*/ u8 nOffensivePlayersOnField;
     /*0x11*/ u8 _11;
     /*0x12*/ u8 nOffensivePlayersAtStartOfPlay;

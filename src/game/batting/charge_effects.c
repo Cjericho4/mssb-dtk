@@ -407,11 +407,11 @@ void fn_3_C0AD8(void) {
 
 // .text:0x000C095C size:0x17C mapped:0x806FF9F0
 void fn_3_C095C(ChargeGlowEntry* entry) {
+    Mtx mtx;
     void* handles[2];
     ChargeAnimState* states[2];
     StadiumModel* model = (StadiumModel*)(lbl_3_common_bss_35154.glowOwner + 0x34);
-    Mtx mtx;
-    int i;
+    s32 i;
 
     handles[0] = lbl_3_common_bss_35154.glowHandleA;
     states[0] = &lbl_3_common_bss_35154.glowStateA;
@@ -420,15 +420,15 @@ void fn_3_C095C(ChargeGlowEntry* entry) {
 
     PSMTXTrans(mtx, entry->pos.x, entry->pos.y, entry->pos.z);
     PSMTXConcat(returnFloatFromModeIndex(returnsCurrentMode())->view, mtx, mtx);
-    i = 2;
-    while (i-- != 0) {
+    i = 1;
+    do {
         states[i]->unk0 = 0.0f;
         states[i]->unkC = 0;
         states[i]->frame = entry->frame;
         fn_80024DB0((u8*)states[i]);
         fn_80024FA4(model, handles[i], (u8*)states[i], -1);
-    }
-    ((u8*)model->root)[0x99] = 1;
+    } while (i-- != 0);
+    ((Actor*)model->root)->unk99 = 1;
     setActorAnimFrame(model->root, entry->frame);
     ACTSetSpeed((Actor*)model->root, 1.0f);
     fn_800BDA24(model);

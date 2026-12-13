@@ -46,9 +46,6 @@ extern MenuLabel lbl_800FEF70[];
 extern s16 lbl_3_data_BE50[][4];
 extern UIRecordDescriptor lbl_3_data_D648[];
 extern UIRecordDescriptor lbl_3_data_D7A8[];
-extern u16 lbl_3_data_D7E8[][10];
-extern u16 lbl_3_data_D860[][9];
-extern u8 lbl_3_data_D9B8[][7];
 extern UIRecordDescriptor lbl_3_data_D9E4[];
 extern u16 lbl_3_data_DA44[][3];
 extern UIRecordDescriptor lbl_3_data_DA50[];
@@ -203,11 +200,10 @@ remove:
 
 // .text:0x0009894C size:0x2D4 mapped:0x806D79E0
 void pauseOptionList_init(void) {
-    u16* row;
+    const PauseOptionLayout* layout;
     PauseMenuScene* scene = (PauseMenuScene*)currentDrawingItem;
     int i;
     int rows;
-    int k;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_D648);
     if ((!g_d_GameSettings.minigamesEnabled && g_GameLogic.gameStatus == GAME_STATUS_PAUSED) ||
@@ -215,18 +211,19 @@ void pauseOptionList_init(void) {
         (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.pauseInd != 0)) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     }
-    rows = lbl_3_data_D860[pauseControl._1D0][0];
-    row = lbl_3_data_D7E8[rows - 2];
-    REC(scene, 1)->elementIndex = row[0];
-    REC(scene, 2)->elementIndex = row[1];
-    REC(scene, 2)->frame = lbl_3_data_D860[pauseControl._1D0][1] << 16;
-    for (i = 0, k = 0; i < rows; row++, k++, i++) {
+    rows = pauseOptionSets[pauseControl._1D0].rows;
+    layout = &pauseOptionLayouts[rows - 2];
+    REC(scene, 1)->elementIndex = layout->panelElement;
+    REC(scene, 2)->elementIndex = layout->labelElement;
+    REC(scene, 2)->frame = pauseOptionSets[pauseControl._1D0].labelFrame << 16;
+    for (i = 0; i < rows; i++) {
+        const PauseOptionLayout* row = &pauseOptionLayouts[rows - 2];
         int icon;
 
-        REC_AT(scene, 3, i)->anchorSub = row[3];
+        REC_AT(scene, 3, i)->anchorSub = row->anchors[i];
         REC_AT(scene, 3, i)->flags |= UI_FLAG_VISIBLE;
         REC_AT(scene, 3, i)->playMode = UI_PLAY_FORWARD;
-        icon = lbl_3_data_D860[pauseControl._1D0][2 + k];
+        icon = pauseOptionSets[pauseControl._1D0].icons[i];
         if (g_d_GameSettings.exhibitionMatchInd == 0 && icon == 3) {
             icon = 0x12;
         }
@@ -314,7 +311,7 @@ void pauseOptionList_update(void) {
             }
         }
         frame = REC(scene, 1)->frame >> 16;
-        if (frame >= lbl_3_data_D7E8[scene->rows - 2][2]) {
+        if (frame >= pauseOptionLayouts[scene->rows - 2].readyFrame) {
             scene->state = 2;
         }
     } else if (scene->state == 2) {
@@ -347,7 +344,7 @@ void pauseOptionList_update(void) {
         frame = REC(scene, 1)->frame >> 16;
 
         for (i = 0; i < scene->rows; i++) {
-            if (frame <= lbl_3_data_D9B8[scene->rows - 2][i]) {
+            if (frame <= pauseOptionExitFrames[scene->rows - 2][i]) {
                 if (i == pauseControl.cursor) {
                     REC_AT(scene, 3, i)->playMode = UI_PLAY_FORWARD;
                 } else {

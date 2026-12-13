@@ -5,15 +5,9 @@
 #include "Dolphin/mtx.h"
 #include "Unknown/File_0x800bdd74.h"
 #include "HugeAnimStruct.h"
+#include "menus/menu_actor.h"
 
-typedef struct {
-    /* 0x00 */ void (*unk0)(s32);
-    /* 0x04 */ Vec pos;
-    /* 0x10 */ Vec rotation;
-    /* 0x1C */ u8 _pad0[0x26 - 0x1C];
-    /* 0x26 */ u8 unk26;
-    /* 0x27 */ u8 _pad1;
-} Rep0DERec28; // size 0x28
+typedef MenuActorEntry Rep0DERec28;
 
 typedef struct {
     /* 0x00 */ void *unk0;

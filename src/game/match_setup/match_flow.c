@@ -526,13 +526,13 @@ void newPitch(void) {
     int diff;
 
     practiceNewBatter();
+    g_GameLogic._12F = 0;
+    g_GameLogic.unused_always0 = 0;
+    g_GameLogic.CountdownUntilFade = 999;
     g_Scores.rbisWaitingToBeAddedToScore = 0;
     g_Scores._9E = g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1];
     g_Scores._A2 = g_Scores._A0;
     diff = g_Scores.scores[0].total - g_Scores.scores[1].total;
-    g_GameLogic._12F = 0;
-    g_GameLogic.unused_always0 = 0;
-    g_GameLogic.CountdownUntilFade = 999;
     g_GameLogic.PauseSimulationFrameCount = 0;
     g_GameLogic.playOver = 0;
     g_GameLogic.walkOffWinInd = 0;
@@ -1449,12 +1449,14 @@ void processScoreChanges(int arg0) {
                 return;
             }
         }
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < (int)ARRAY_COUNT(g_Runners); i++) {
             if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD && g_Runners[i].forceOutCd == 1) {
                 runnersOut++;
             }
         }
         if (g_Ball.deadBallReason == DEAD_BALL_REASON_NONE) {
+            const int* outs = &g_BallsStrikesOuts.outs;
+
             if (g_BallsStrikesOuts.outs >= 3) {
                 if (g_BallsStrikesOuts.forcedOutToEndInningInd == 1) {
                     return;
@@ -1462,13 +1464,13 @@ void processScoreChanges(int arg0) {
                 if (g_BallsStrikesOuts.storedOuts == 2 && g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
                     return;
                 }
-            } else if (g_BallsStrikesOuts.outs + runnersOut >= 3) {
+            } else if (*outs + runnersOut >= 3) {
                 return;
             }
         }
     }
     if (g_Ball.deadBallReason != DEAD_BALL_REASON_GROUND_RULE_DOUBLE) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < (int)ARRAY_COUNT(g_Runners); i++) {
             if (g_Runners[i].isEligibleToScore != 0 && g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
                 if (g_Stats.replayInd == 0) {
                     storedInningInfo.rbisWaitingToBeAddedToScore++;
@@ -1488,7 +1490,7 @@ void processScoreChanges(int arg0) {
     if (g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] > 99) {
         g_Scores.scores[g_Scores.halfInning].byInning[g_Scores.Inning - 1] = 99;
     }
-    for (i = 1; i < 19; i++) {
+    for (i = 1; i < 1 + (int)ARRAY_COUNT(g_Scores.scores[0].byInning); i++) {
         total += g_Scores.scores[g_Scores.halfInning].byInning[i - 1];
     }
     if (total > 99) {

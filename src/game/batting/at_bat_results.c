@@ -1,12 +1,12 @@
 #define SQRT2_LINKAGE static
 #include "game/batting/at_bat_results.h"
+#include "challenge/unlocks.h"
 #include "game/ball/ball_trajectory.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/rand.h"
 
 extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
-extern u8 superstarUnlocked[0x130];
 
 static inline int randomIntGame(int max) {
     int ret;
@@ -62,7 +62,9 @@ static inline int randomIntGameAbs(int max) {
     }
 
     ret = g_Ball.StaticRandomInt1 % max;
-    ret = ABS(ret);
+    if (ret < 0) {
+        ret = -ret;
+    }
     if (orig < 0) {
         return -ret;
     } else {
@@ -71,7 +73,7 @@ static inline int randomIntGameAbs(int max) {
 }
 
 static inline int randomIntSim(int max) {
-    int ret, r2;
+    int ret;
     int orig = max;
     if (max < 0) {
         max = -max;
@@ -84,12 +86,13 @@ static inline int randomIntSim(int max) {
                                 (g_d_GameSettings.FrameCountWhileNotAtMainMenu >> 1) - g_Ball.StaticRandomInt1 +
                                 ((u8)g_Ball.StaticRandomInt2) + (g_UnkSimulation_31AC0._00 / max);
     ret = g_UnkSimulation_31AC0._00 % (u32)max;
-    r2 = ABS(ret);
-
+    if (ret < 0) {
+        ret = -ret;
+    }
     if (orig < 0) {
-        return -r2;
+        return -ret;
     } else {
-        return r2;
+        return ret;
     }
 }
 

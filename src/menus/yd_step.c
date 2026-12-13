@@ -16,6 +16,7 @@
 #include "menus/text_53408.h"
 #include "menus/text_1B1BC.h"
 #include "menus/text_82CF0.h"
+#include "menus/rep_0CF0.h"
 
 extern menuControlStruct *menuControlVariables;
 extern DrawingSceneStruct *currentDrawingItem;

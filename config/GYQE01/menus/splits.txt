@@ -62,6 +62,7 @@ menus/main_menu.c:
 menus/text_0323C.c:
 	.text       start:0x0000323C end:0x000112F4
 	.data       start:0x00000720 end:0x00001000
+	.bss        start:0x000003A0 end:0x00000758
 
 menus/stadium_select.c:
 	.text       start:0x000112F4 end:0x00012238
@@ -146,20 +147,21 @@ menus/rep_0898.c:
 	.rodata     start:0x00000898 end:0x000008E8
 
 menus/text_3C03C.c:
-	.text       start:0x0003C03C end:0x0003E38C
-	.data       start:0x00012370 end:0x0001246C
+	.text       start:0x0003C03C end:0x0003E058
+	.data       start:0x00012370 end:0x00012430
 
 menus/text_3E38C.c:
-	.text       start:0x0003E38C end:0x0004078C
-	.data       start:0x0001246C end:0x000124A8
+	.text       start:0x0003E058 end:0x0004078C
+	.data       start:0x00012430 end:0x000124A8
 
 menus/text_4078C.c:
-	.text       start:0x0004078C end:0x00042BE8
-	.data       start:0x000124A8 end:0x000133CC
+	.text       start:0x0004078C end:0x00042708
+	.data       start:0x00012CE8 end:0x00012EA8
+	.bss        start:0x000015B8 end:0x000055B8
 
 menus/text_42BE8.c:
-	.text       start:0x00042BE8 end:0x00044F14
-	.data       start:0x000133CC end:0x00013460
+	.text       start:0x00042708 end:0x00044F14
+	.data       start:0x00012EA8 end:0x00013460
 
 menus/text_44F14.c:
 	.text       start:0x00044F14 end:0x00046C88
@@ -167,6 +169,7 @@ menus/text_44F14.c:
 menus/rep_08E8.c:
 	.text       start:0x00046C88 end:0x0004B1AC
 	.rodata     start:0x000008E8 end:0x000009B8
+	.bss        start:0x000055B8 end:0x000055E8
 
 menus/rep_09B8.c:
 	.rodata     start:0x000009B8 end:0x00000A08
@@ -184,40 +187,24 @@ menus/text_4D960.c:
 
 menus/text_50898.c:
 	.text       start:0x000512C0 end:0x00053408
-	.data       start:0x0001F4D8 end:0x0001F8EC
+	.data       start:0x0001F4D8 end:0x0001F8F0
 
 menus/text_53408.c:
-	.text       start:0x00053408 end:0x00054BB0
-	.data       start:0x0001F8F0 end:0x000208A0
+	.text       start:0x00053408 end:0x000549B4
 
 menus/dictionary.c:
-	.text       start:0x00054BB0 end:0x000579B4
+	.text       start:0x000549B4 end:0x000579B4
 	.rodata     start:0x00000A58 end:0x00000AB0
-	.data       start:0x000208A0 end:0x00020BEC
+	.data       start:0x0001F8F0 end:0x00020BEC
 
 menus/text_579B4.c:
 	.text       start:0x000579B4 end:0x0005979C
 	.data       start:0x00020BF0 end:0x00029768
 
 menus/rep_0AB0.c:
-	.text       start:0x0005979C end:0x0005E84C
+	.text       start:0x0005979C end:0x0006832C
 	.rodata     start:0x00000AB0 end:0x00000B08
-	.data       start:0x00029768 end:0x00029994
-
-menus/text_5E84C.c:
-	.text       start:0x0005E84C end:0x00060F7C
-
-menus/text_60F7C.c:
-	.text       start:0x00060F7C end:0x000636A4
-	.data       start:0x00029994 end:0x00029DBC
-
-menus/text_636A4.c:
-	.text       start:0x000636A4 end:0x00065E50
-	.data       start:0x00029DBC end:0x0002A01C
-
-menus/text_65E50.c:
-	.text       start:0x00065E50 end:0x0006832C
-	.data       start:0x0002A01C end:0x0002A1E4
+	.data       start:0x00029768 end:0x0002A1E4
 
 menus/rep_0B08.c:
 	.text       start:0x0006832C end:0x00071EC4
@@ -230,22 +217,12 @@ menus/rep_0C50.c:
 menus/rep_0CA0.c:
 	.rodata     start:0x00000CA0 end:0x00000CF0
 
-menus/rep_0CF0.c:
-	.rodata     start:0x00000CF0 end:0x00000D40
-
-menus/rep_0D40.c:
-	.rodata     start:0x00000D40 end:0x00000D90
-
-menus/rep_0D90.c:
-	.rodata     start:0x00000D90 end:0x00000DE0
-
 menus/text_71EC4.c:
 	.text       start:0x00071EC4 end:0x000744C8
-	.data       start:0x0002A3C0 end:0x0002D33C
 
 menus/text_744C8.c:
 	.text       start:0x000744C8 end:0x00076874
-	.data       start:0x0002D33C end:0x0002D920
+	.data       start:0x0002B0F0 end:0x0002D920
 
 menus/text_76874.c:
 	.text       start:0x00076874 end:0x00078F78
@@ -264,8 +241,20 @@ menus/text_8082C.c:
 	.data       start:0x0002D920 end:0x0002D998
 
 menus/text_82CF0.c:
-	.text       start:0x00082CF0 end:0x0008563C
-	.data       start:0x0002D998 end:0x0002E608
+	.text       start:0x00082CF0 end:0x000854B0
+	.data       start:0x0002D998 end:0x0002E328
+	.bss        start:0x0000ABC0 end:0x0000B298
+
+menus/rep_0CF0.c:
+	.text       start:0x000854B0 end:0x0008563C
+	.rodata     start:0x00000CF0 end:0x00000D40
+	.data       start:0x0002E328 end:0x0002E608
+
+menus/rep_0D40.c:
+	.rodata     start:0x00000D40 end:0x00000D90
+
+menus/rep_0D90.c:
+	.rodata     start:0x00000D90 end:0x00000DE0
 
 menus/rep_0DE0.c:
 	.text       start:0x0008563C end:0x0008782C

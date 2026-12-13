@@ -226,15 +226,19 @@ typedef struct {
     /* 0x1D */ u8 starPitchesThrown;
 } StatisticsPitcher; // size: 0x1E
 
-// One saved Challenge-mode team (Ghidra: challengeRostersStruct).
-// Four 9-character lineups, 0x12 bytes apart (the default at 0x00, then
-// alternates at 0x12/0x24/0x36). The character-select code reads them as
-// charID[lineup * 0x12 + slot] (fn_2_A288, loadDefaultLineup in text_0323C.c).
 typedef struct {
-    /* 0x00 */ u8 charID[9];
-    /* 0x09 */ u8 _09[0x12 - 0x09];
-    /* 0x12 */ u8 altLineup1CharID[9]; // Ghidra: characterTypes (no code support)
-    /* 0x1B */ u8 _1B[0x48 - 0x1B];    // alternate lineups 2 and 3 (0x24, 0x36), same layout
+    /* 0x00 */ E(u8, CHAR_ID) charID[9];
+    /* 0x09 */ u8 _09[0x12 - 0x09]; // 0x0A in all 48 retail presets
+} ChallengePreset; // size: 0x12
+
+typedef union {
+    ChallengePreset presets[4];
+    struct {
+        /* 0x00 */ u8 charID[9];
+        /* 0x09 */ u8 _09[0x12 - 0x09];
+        /* 0x12 */ u8 altLineup1CharID[9];
+        /* 0x1B */ u8 _1B[0x48 - 0x1B];
+    };
 } ChallengeRoster; // size: 0x48
 
 // lbl_80353260: one entry per roster slot, per team.
@@ -369,7 +373,10 @@ extern u8 mapCaptainCursorPositionToCharID[12];
  * Two per-port cursor bytes, then the drafted rosters. */
 typedef struct {
     /* 0x00 */ E(s8, CHAR_ID) rosterCharID[2][9];
-    /* 0x12 */ u8 positionSwapMapping[2][9];
+    /* 0x12 */ union {
+        u8 positionSwapMapping[2][9];
+        E(s8, FIELDING_POSITION) signedPositionSwapMapping[2][9];
+    };
     /* 0x24 */ u8 chemWCaptain[2][9];
     /* 0x36 */ u8 unused[2][9];
     /* 0x48 */ u8 rosterSpotFilledInd[2][9];

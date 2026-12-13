@@ -102,8 +102,13 @@ typedef struct _SDState {
     /*0x1D74*/ u8 _1D74[2];
     /*0x1D76*/ s16 x_1D76;
     /*0x1D78*/ u8 x_1D78[4];
-    /*0x1D7C*/ u8 _1D7C[0x1DCC - 0x1D7C];
-    /*0x1DCC*/ SDAIState aiState;
+    /*0x1D7C*/ union {
+        struct {
+            /*0x1D7C*/ u8 _1D7C[0x1DCC - 0x1D7C];
+            /*0x1DCC*/ SDAIState aiState;
+        };
+        u8 aiWork[0x1DF4 - 0x1D7C];
+    };
     /*0x1DF4*/ u8 _1DF4[4];
 } SDState;
 

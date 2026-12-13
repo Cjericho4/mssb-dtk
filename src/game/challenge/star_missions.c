@@ -23,13 +23,13 @@ extern u8 animRelated[0x124];
 
 #define SCOUT_FLAG_MAX(t, difficulty_, captain_) ((t)->scoutFlagPointer->flagsRequired[difficulty_][captain_])
 
-#define MISSION_TRACKER(ci) (&g_Challenge.characters[(ci)->trackerIdx])
+#define MISSION_STATUS(tracker, i) g_Challenge.characters[tracker].inGameMissionTracker[i].starMissionStatus
 #define MISSION_REQS(ci) (starMissionRequirementsTable[(ci)->requirementRow])
 
-#define MISSION_ADVANCE(ct, req, i)                                                                     \
-    (ct)->inGameMissionTracker[i].starMissionStatus++;                                                  \
-    if ((ct)->inGameMissionTracker[i].starMissionStatus >= (req)[i].target) {                           \
-        (ct)->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY; \
+#define MISSION_ADVANCE(tracker, req, i)                                                          \
+    MISSION_STATUS(tracker, i)++;                                                                 \
+    if (MISSION_STATUS(tracker, i) >= (req)[i].target) {                                          \
+        MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;               \
     }
 
 static inline void fillRosterCharIDs(s16* ids) {
@@ -113,10 +113,8 @@ BOOL decideScoutFlagMission(void) {
         }
     } else if (logic->teamBatting == g_d_GameSettings.humanTeamNumber) {
         if (g_RunningLogic.nOffensivePlayersOnField >= 2) {
-            s32* captains = logic->Team_CaptainRosterLoc;
-
-            if (batter->rosterID == captains[logic->teamBatting] &&
-                pitcher->rosterID == captains[logic->teamFielding]) {
+            if (batter->rosterID == g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamBatting] &&
+                pitcher->rosterID == g_GameLogic.Team_CaptainRosterLoc[logic->teamFielding]) {
                 if (shouldScoutMissionBeEnabled(SCOUT_MISSION_SCORE_IN_CAPTAIN_DUEL)) {
                     scout->scoutMissionID = SCOUT_MISSION_SCORE_IN_CAPTAIN_DUEL;
                 }
@@ -227,13 +225,15 @@ chosen:
 #pragma dont_inline on
 // .text:0x001659A0 size:0x384 mapped:0x807A4A34
 BOOL shouldScoutMissionBeEnabled(E(int, SCOUT_MISSION) mission) {
+    ChallengeState* cs = &g_Challenge;
     ScoutState* scout = &scoutState;
-    u8 difficulty = g_Challenge.difficulty;
+    u8 difficulty = cs->difficulty;
+    E(u8, SCOUT_MISSION) kind = scout->scoutMissionID;
     BOOL enabled;
     int roll;
     int chance;
 
-    if (scout->scoutMissionID == SCOUT_MISSION_REACH_BASE_VS_FLAGGED_PITCHER || scout->scoutMissionID == SCOUT_MISSION_RETIRE_FLAGGED_BATTER) {
+    if (kind == SCOUT_MISSION_REACH_BASE_VS_FLAGGED_PITCHER || kind == SCOUT_MISSION_RETIRE_FLAGGED_BATTER) {
         enabled = isScoutTargetFlagAvailable();
     } else {
         enabled = anyScoutFlagIncomplete();
@@ -763,22 +763,23 @@ void snapshotScoutFlagProgress(void) {
 
 // .text:0x00163BD4 size:0x160 mapped:0x807A2C68
 BOOL anyScoutFlagIncomplete(void) {
-    s16 ids[PLAYERS_PER_TEAM];
     ChallengeState* cs = &g_Challenge;
     u8 captain = cs->captain;
     u8 difficulty = cs->difficulty;
-    s8 max;
-    int i;
+    s16 ids[PLAYERS_PER_TEAM];
+    s32 i;
     ChallengeTrackingStruct* t;
     BOOL found;
 
-    fillRosterCharIDs(ids);
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+        ids[i] = inMemRoster[1][i].stats.CharID;
+    }
     found = FALSE;
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (ids[i] != -1) {
             t = &cs->characters[ids[i]];
-            max = SCOUT_FLAG_MAX(t, difficulty, captain);
-            if (max != 0 && (s8)t->scoutFlagsAchieved < max) {
+            if (SCOUT_FLAG_MAX(t, difficulty, captain) != 0 &&
+                (s8)t->scoutFlagsAchieved < SCOUT_FLAG_MAX(t, difficulty, captain)) {
                 found = TRUE;
             }
         }
@@ -865,117 +866,91 @@ void recruitWholeTeamAfterMercy(void) {
 
 // .text:0x00162D54 size:0xA98 mapped:0x807A1DE8
 void starMissionsWholeGame(void) {
-    ScoutState* scout = &scoutState;
-    int slot = scout->humanTeam ^ g_GameLogic.homeTeamInd;
-    int i;
-    int p;
-    u8 difficulty;
+    s32 i;
+    s32 p;
+    s32 slot = scoutState.humanTeam ^ g_GameLogic.homeTeamInd;
+    s32 tracker;
+    s32 starter;
+    s32 type;
+    s16 flags;
+    StarMissionRequirement* req;
 
     if (g_d_GameSettings.bJMatchInd != 1) {
         if (storedInningInfo._4C[slot] == 1) {
-            CharacterStats* roster = inMemRoster[scout->humanTeam];
-            s8 starter = StatsScreenScores.pitcherLog[scout->humanTeam][0].pitcher;
-            CharStaticIndex* ci = &characterStaticIndexes[roster[starter].stats.CharID];
-            ChallengeTrackingStruct* ct = MISSION_TRACKER(ci);
-            StarMissionRequirement* req = MISSION_REQS(&characterStaticIndexes[ci->trackerIdx]);
-            u8* noHitter = &storedInningInfo.noHitterTracker[slot];
-            u8* captainRow = &characterStaticIndexes[Static_Stats_Tables.captainSelectedID[1]].requirementRow;
-            u8* pitched = &PitcherStats_P1_P2[scout->humanTeam][starter]._13[5];
-            for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-                if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
-                    int type = req[i].type;
+            starter = StatsScreenScores.pitcherLog[scoutState.humanTeam][0].pitcher;
+            tracker = characterStaticIndexes[inMemRoster[scoutState.humanTeam][starter].stats.CharID].trackerIdx;
+            req = MISSION_REQS(&characterStaticIndexes[tracker]);
+            for (p = 0; p < STAR_MISSIONS_PER_CHARACTER; p++) {
+                if (MISSION_STATUS(tracker, p) >= 0) {
+                    type = req[p].type;
                     if (type == STAR_MISSION_TYPE_NO_HITTER) {
-                        if (*noHitter == 1) {
-                            ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                        if (storedInningInfo.noHitterTracker[slot] == 1) {
+                            MISSION_STATUS(tracker, p) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                         }
                     } else if (type == STAR_MISSION_TYPE_SHUTOUT || type == STAR_MISSION_TYPE_SHUTOUT_AGAINST_CAPTAIN) {
-                        if (*pitched != 0) {
+                        if (PitcherStats_P1_P2[scoutState.humanTeam][starter]._13[5] != 0) {
                             if (type == STAR_MISSION_TYPE_SHUTOUT_AGAINST_CAPTAIN) {
-                                if (req[i].target == *captainRow) {
-                                    ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                                if (req[p].target ==
+                                    characterStaticIndexes[Static_Stats_Tables.captainSelectedID[1]].requirementRow) {
+                                    MISSION_STATUS(tracker, p) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                                 }
                             } else {
-                                ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                                MISSION_STATUS(tracker, p) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                             }
                         }
                     } else if (type == STAR_MISSION_TYPE_COMPLETE_GAME) {
-                        ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                        MISSION_STATUS(tracker, p) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                     }
                 }
             }
         }
 
         for (p = 0; p < PLAYERS_PER_TEAM; p++) {
-            CharStaticIndex* ci = &characterStaticIndexes[inMemRoster[scout->humanTeam][p].stats.CharID];
-            StatisticsBatter* batterStats = BatterStats_P1_P2[scout->humanTeam];
-            ChallengeTrackingStruct* ct = MISSION_TRACKER(ci);
-            StarMissionRequirement* req = MISSION_REQS(&characterStaticIndexes[ci->trackerIdx]);
+            tracker = characterStaticIndexes[inMemRoster[scoutState.humanTeam][p].stats.CharID].trackerIdx;
+            req = MISSION_REQS(&characterStaticIndexes[tracker]);
             for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-                if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
-                    if (req[i].type == STAR_MISSION_TYPE_BATTING_AVERAGE && batterStats[p].AtBats != 0) {
-                        if ((batterStats[p].Hits * 10) / batterStats[p].AtBats >= req[i].target) {
-                            ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                if (MISSION_STATUS(tracker, i) >= 0) {
+                    if (req[i].type == STAR_MISSION_TYPE_BATTING_AVERAGE &&
+                        BatterStats_P1_P2[scoutState.humanTeam][p].AtBats != 0) {
+                        if ((BatterStats_P1_P2[scoutState.humanTeam][p].Hits * 10) /
+                            BatterStats_P1_P2[scoutState.humanTeam][p].AtBats >= req[i].target) {
+                            MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                         }
                     }
-                    if (req[i].type == STAR_MISSION_TYPE_NO_STRIKEOUTS && batterStats[p].Strikeouts == 0) {
-                        ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                    if (req[i].type == STAR_MISSION_TYPE_NO_STRIKEOUTS &&
+                        BatterStats_P1_P2[scoutState.humanTeam][p].Strikeouts == 0) {
+                        MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                     }
                 }
             }
         }
 
         if (g_Scores.winnerCd == slot) {
-            CharStaticIndex* mvp = &characterStaticIndexes[StatsScreenScores.mvpCharID];
-            ChallengeTrackingStruct* ct = MISSION_TRACKER(mvp);
-            StarMissionRequirement* req = MISSION_REQS(mvp);
-            for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-                if (ct->inGameMissionTracker[i].starMissionStatus >= 0 && req[i].type == STAR_MISSION_TYPE_WIN_AS_MVP) {
-                    ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+            s32 mvp = characterStaticIndexes[StatsScreenScores.mvpCharID].trackerIdx;
+            req = MISSION_REQS(&characterStaticIndexes[StatsScreenScores.mvpCharID]);
+            for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++, req++) {
+                if (MISSION_STATUS(mvp, i) >= 0 && req->type == STAR_MISSION_TYPE_WIN_AS_MVP) {
+                    MISSION_STATUS(mvp, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                 }
             }
             for (p = 0; p < PLAYERS_PER_TEAM; p++) {
-                CharStaticIndex* ci = &characterStaticIndexes[inMemRoster[scout->humanTeam][p].stats.CharID];
-                ct = MISSION_TRACKER(ci);
-                req = MISSION_REQS(&characterStaticIndexes[ci->trackerIdx]);
+                tracker = characterStaticIndexes[inMemRoster[scoutState.humanTeam][p].stats.CharID].trackerIdx;
+                req = MISSION_REQS(&characterStaticIndexes[tracker]);
                 for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-                    if (ct->inGameMissionTracker[i].starMissionStatus >= 0 && req[i].type == STAR_MISSION_TYPE_WIN_AT_STADIUM &&
+                    if (MISSION_STATUS(tracker, i) >= 0 && req[i].type == STAR_MISSION_TYPE_WIN_AT_STADIUM &&
                         g_d_GameSettings.StadiumID == req[i].target) {
-                        ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                        MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                     }
                 }
             }
         } else {
             for (p = 0; p < PLAYERS_PER_TEAM; p++) {
-                CharStaticIndex* ci = &characterStaticIndexes[inMemRoster[scout->humanTeam][p].stats.CharID];
-                ChallengeTrackingStruct* ct = MISSION_TRACKER(ci);
-                StarMissionRequirement* req = MISSION_REQS(&characterStaticIndexes[ci->trackerIdx]);
+                tracker = characterStaticIndexes[inMemRoster[scoutState.humanTeam][p].stats.CharID].trackerIdx;
+                req = MISSION_REQS(&characterStaticIndexes[tracker]);
                 for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-                    if (ct->inGameMissionTracker[i].starMissionStatus == STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY && (req[i].flags & STAR_MISSION_FLAG_REQUIRES_WIN)) {
-                        ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_NOT_COMPLETED;
-                    }
-                }
-            }
-        }
-    }
-
-    difficulty = g_d_GameSettings.challengeDifficulty;
-    for (p = 0; p < PLAYERS_PER_TEAM; p++) {
-        CharStaticIndex* ci = &characterStaticIndexes[inMemRoster[scout->humanTeam][p].stats.CharID];
-        ChallengeTrackingStruct* ct = MISSION_TRACKER(ci);
-        StarMissionRequirement* req = MISSION_REQS(&characterStaticIndexes[ci->trackerIdx]);
-        for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-            if (ct->inGameMissionTracker[i].starMissionStatus == STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY) {
-                if (req[i].flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) {
-                    if (difficulty < 1) {
-                        ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_NOT_COMPLETED;
-                    }
-                } else if (req[i].flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) {
-                    if (difficulty < 2) {
-                        ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_NOT_COMPLETED;
-                    }
-                } else if (req[i].flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) {
-                    if (difficulty < 3) {
-                        ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_NOT_COMPLETED;
+                    if (MISSION_STATUS(tracker, i) == STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY &&
+                        (req[i].flags & STAR_MISSION_FLAG_REQUIRES_WIN)) {
+                        MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_NOT_COMPLETED;
                     }
                 }
             }
@@ -983,14 +958,36 @@ void starMissionsWholeGame(void) {
     }
 
     for (p = 0; p < PLAYERS_PER_TEAM; p++) {
-        CharStaticIndex* ci = &characterStaticIndexes[inMemRoster[scout->humanTeam][p].stats.CharID];
-        ChallengeTrackingStruct* ct = MISSION_TRACKER(ci);
-        StarMissionRequirement* req = MISSION_REQS(&characterStaticIndexes[ci->trackerIdx]);
+        tracker = characterStaticIndexes[inMemRoster[scoutState.humanTeam][p].stats.CharID].trackerIdx;
+        req = MISSION_REQS(&characterStaticIndexes[tracker]);
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-            if (ct->inGameMissionTracker[i].starMissionStatus == STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY) {
+            if (MISSION_STATUS(tracker, i) == STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY) {
+                flags = req[i].flags;
+                if (flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) {
+                    if (g_d_GameSettings.challengeDifficulty < 1) {
+                        MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_NOT_COMPLETED;
+                    }
+                } else if (flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) {
+                    if (g_d_GameSettings.challengeDifficulty < 2) {
+                        MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_NOT_COMPLETED;
+                    }
+                } else if (flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) {
+                    if (g_d_GameSettings.challengeDifficulty < 3) {
+                        MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_NOT_COMPLETED;
+                    }
+                }
+            }
+        }
+    }
+
+    for (p = 0; p < PLAYERS_PER_TEAM; p++) {
+        tracker = characterStaticIndexes[inMemRoster[scoutState.humanTeam][p].stats.CharID].trackerIdx;
+        req = MISSION_REQS(&characterStaticIndexes[tracker]);
+        for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
+            if (MISSION_STATUS(tracker, i) == STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY) {
                 if ((req[i].flags & STAR_MISSION_FLAG_BOWSER_UNLOCK) && Static_Stats_Tables.captainSelectedID[1] != CHAR_ID_BOWSER &&
                     g_Challenge._16C2 != 0x2A) {
-                    ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_NOT_COMPLETED;
+                    MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_NOT_COMPLETED;
                 }
             }
         }
@@ -998,10 +995,10 @@ void starMissionsWholeGame(void) {
 
     for (p = 0; p < NUM_CHOOSABLE_CHARACTERS; p++) {
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-            if (g_Challenge.characters[p].inGameMissionTracker[i].starMissionStatus <= -1) {
-                g_Challenge.characters[p].inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
+            if (MISSION_STATUS(p, i) <= -1) {
+                MISSION_STATUS(p, i) = STAR_MISSION_TRACKING_COMPLETED_SAVED;
             } else {
-                g_Challenge.characters[p].inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_NOT_COMPLETED;
+                MISSION_STATUS(p, i) = STAR_MISSION_TRACKING_NOT_COMPLETED;
             }
         }
     }
@@ -1010,50 +1007,56 @@ void starMissionsWholeGame(void) {
 // .text:0x0016230C size:0xA48 mapped:0x807A13A0
 void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
     ScoutState* scout = &scoutState;
-    int i;
-    int k;
-    int f;
-    int outsNeeded;
-    int outs;
+    s32 i;
+    s32 f;
+    s32 k;
+    s32 j;
+    s32 tracker;
+    s32 flags;
+    s32 count;
+    s32 team;
+    StarMissionRequirement* mreq;
+    StarMissionRequirement* req;
+    BOOL done;
 
     if (scout->humanTeam == g_GameLogic.teamFielding) {
-        CharStaticIndex* pc = &characterStaticIndexes[g_Pitcher.charID];
-        ChallengeTrackingStruct* ct = MISSION_TRACKER(pc);
-        StarMissionRequirement* req = MISSION_REQS(pc);
+        tracker = characterStaticIndexes[g_Pitcher.charID].trackerIdx;
+        req = MISSION_REQS(&characterStaticIndexes[g_Pitcher.charID]);
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-            if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
-                StarMissionRequirement* mreq = &req[i];
-                BOOL done = FALSE;
+            if (MISSION_STATUS(tracker, i) >= 0) {
+                mreq = &req[i];
+                done = FALSE;
                 if (mreq->type == STAR_MISSION_TYPE_STAR_CHANCES) {
                     if (g_GameLogic.IsStarChance == 2) {
-                        MISSION_ADVANCE(ct, req, i);
+                        MISSION_ADVANCE(tracker, req, i);
                     }
                 } else {
-                    u8* batterRow = &characterStaticIndexes[g_Batter.charID].requirementRow;
                     for (k = STAR_MISSION_TYPE_STRIKE_OUT_BATTER; k <= STAR_MISSION_TYPE_CHARGE_PITCHES; k++) {
                         if (mreq->type == k) {
                             switch (k) {
                             case STAR_MISSION_TYPE_STRIKE_OUT_BATTER:
-                                if (result == AT_BAT_RESULT_STRIKEOUT && mreq->target == *batterRow) {
+                                if (result == AT_BAT_RESULT_STRIKEOUT && mreq->target ==
+                                    characterStaticIndexes[g_Batter.charID].requirementRow) {
                                     done = TRUE;
                                 }
                                 break;
                             case STAR_MISSION_TYPE_HIT_BATTER_WITH_PITCH:
-                                if (result == AT_BAT_RESULT_HIT_BY_PITCH && mreq->target == *batterRow) {
+                                if (result == AT_BAT_RESULT_HIT_BY_PITCH && mreq->target ==
+                                    characterStaticIndexes[g_Batter.charID].requirementRow) {
                                     done = TRUE;
                                 }
                                 break;
                             case STAR_MISSION_TYPE_STRIKEOUTS:
                                 if (result == AT_BAT_RESULT_STRIKEOUT) {
-                                    ct->inGameMissionTracker[i].starMissionStatus++;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
+                                    MISSION_STATUS(tracker, i)++;
+                                    if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
                                 break;
                             }
                             if (done) {
-                                ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                                MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                             }
                         }
                     }
@@ -1061,21 +1064,15 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
             }
         }
 
-        outsNeeded = g_BallsStrikesOuts.storedOuts + 2;
-        outs = g_BallsStrikesOuts.outs;
         for (f = 0; f < PLAYERS_PER_TEAM; f++) {
-            CharStaticIndex* fc = &characterStaticIndexes[g_Fielders[f].CharID];
-            ct = MISSION_TRACKER(fc);
-            req = MISSION_REQS(fc);
+            tracker = characterStaticIndexes[g_Fielders[f].CharID].trackerIdx;
+            req = MISSION_REQS(&characterStaticIndexes[g_Fielders[f].CharID]);
             for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-                StarMissionRequirement* mreq = &req[i];
-
-                if (ct->inGameMissionTracker[i].starMissionStatus >= 0 && mreq->type == STAR_MISSION_TYPE_DOUBLE_PLAY_WITH &&
-                    outsNeeded <= outs) {
-                    int flags = 0;
-                    int m;
-                    for (m = 0; m < 5; m++) {
-                        s8 who = storedInningInfo.catches[m].fielderIndex;
+                if (MISSION_STATUS(tracker, i) >= 0 && req[i].type == STAR_MISSION_TYPE_DOUBLE_PLAY_WITH &&
+                    g_BallsStrikesOuts.storedOuts + 2 <= g_BallsStrikesOuts.outs) {
+                    mreq = &req[i];
+                    for (j = 0, flags = 0; j < 5; j++) {
+                        s8 who = storedInningInfo.catches[j].fielderIndex;
                         if (who >= 0) {
                             if (who == f) {
                                 flags |= 1;
@@ -1083,13 +1080,13 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                                        characterStaticIndexes[g_Fielders[who].CharID].requirementRow) {
                                 flags |= 0x10;
                             }
-                            if (m == 1 && storedInningInfo.catches[m].outsDuringPossession == 2) {
+                            if (j == 1 && storedInningInfo.catches[j].outsDuringPossession == 2) {
                                 break;
                             }
                         }
                     }
                     if (flags == 0x11) {
-                        ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                        MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                     }
                 }
             }
@@ -1097,60 +1094,23 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
     }
 
     if (scout->humanTeam == g_GameLogic.teamBatting) {
-        u8* pitcherRow;
-        int inning;
-        int runsBefore;
-        s16* fieldingRuns;
-        CharacterStats* roster;
-        StatisticsBatter* bs;
-        u8 lastRunnerStatus;
-        u8 lastRunnerForced;
-        u8 starSwing;
-        u8 hitType;
-        f32 chargeUp;
-        u8 nonCaptainSwing;
-        CharStaticIndex* bc = &characterStaticIndexes[g_Batter.charID];
-        ChallengeTrackingStruct* ct = MISSION_TRACKER(bc);
-        StarMissionRequirement* req = MISSION_REQS(bc);
-        int pitcherChar;
-        int i;
-        BOOL done;
-        InMemPitcherType* pitcher = &g_Pitcher;
-        GameScoresControlsStruct* scores = &g_Scores;
-        InMemRunnerType* runners = g_Runners;
-        InMemBallType* ball = &g_Ball;
-        int j;
-
+        tracker = characterStaticIndexes[g_Batter.charID].trackerIdx;
+        req = MISSION_REQS(&characterStaticIndexes[g_Batter.charID]);
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-            if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
-                StarMissionRequirement* mreq = &req[i];
+            if (MISSION_STATUS(tracker, i) >= 0) {
+                mreq = &req[i];
                 done = FALSE;
                 if (mreq->type == STAR_MISSION_TYPE_STAR_CHANCES) {
                     if (g_GameLogic.IsStarChance == 3 || g_GameLogic.stadiumStarObtained != 0) {
-                        MISSION_ADVANCE(ct, req, i);
+                        MISSION_ADVANCE(tracker, req, i);
                     }
                 } else {
-                    int k;
-
-                    pitcherChar = pitcher->charID;
-                    pitcherRow = &characterStaticIndexes[pitcherChar].requirementRow;
-                    inning = g_Scores.Inning;
-                    runsBefore = scores->_A0;
-                    fieldingRuns = &g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total;
-                    roster = inMemRoster[scout->humanTeam];
-                    bs = BatterStats_P1_P2[scout->humanTeam];
-                    lastRunnerStatus = runners[3].runnerStatus;
-                    lastRunnerForced = runners[3].steal_forcedBaseToGoToOnWalk;
-                    starSwing = ball->currentStarSwing2;
-                    hitType = g_Batter.hitGeneralType;
-                    chargeUp = g_Batter.chargeUp;
-                    nonCaptainSwing = g_Batter.nonCaptainStarSwingActivated;
-
+                    team = scout->humanTeam;
                     for (k = STAR_MISSION_TYPE_HOME_RUN_IN_INNING; k <= STAR_MISSION_TYPE_FIELD_BALLS; k++) {
                         if (mreq->type == k) {
                             switch (k) {
                             case STAR_MISSION_TYPE_HOME_RUN_IN_INNING:
-                                if (result == AT_BAT_RESULT_HOME_RUN && inning == mreq->target) {
+                                if (result == AT_BAT_RESULT_HOME_RUN && g_Scores.Inning == mreq->target) {
                                     done = TRUE;
                                 }
                                 break;
@@ -1165,24 +1125,27 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                                 }
                                 break;
                             case STAR_MISSION_TYPE_HIT_OFF_PITCHER:
-                                if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN && pitcherChar == mreq->target) {
+                                if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN &&
+                                    g_Pitcher.charID == mreq->target) {
                                     done = TRUE;
                                 }
                                 break;
                             case STAR_MISSION_TYPE_HOME_RUN_OFF_PITCHER:
-                                if (result == AT_BAT_RESULT_HOME_RUN && mreq->target == *pitcherRow) {
+                                if (result == AT_BAT_RESULT_HOME_RUN && mreq->target ==
+                                    characterStaticIndexes[g_Pitcher.charID].requirementRow) {
                                     done = TRUE;
                                 }
                                 break;
                             case STAR_MISSION_TYPE_RBI_OFF_PITCHER:
-                                if (rbis != 0 && mreq->target == *pitcherRow) {
+                                if (rbis != 0 && mreq->target ==
+                                    characterStaticIndexes[g_Pitcher.charID].requirementRow) {
                                     done = TRUE;
                                 }
                                 break;
                             case STAR_MISSION_TYPE_HITS:
                                 if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN) {
-                                    ct->inGameMissionTracker[i].starMissionStatus++;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
+                                    MISSION_STATUS(tracker, i)++;
+                                    if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
@@ -1191,16 +1154,18 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                             case STAR_MISSION_TYPE_BUNT_FORCES_IN_RUN:
                                 if (result == AT_BAT_RESULT_BUNT) {
                                     if (k == STAR_MISSION_TYPE_BUNT_FORCES_IN_RUN) {
-                                        if (*fieldingRuns > runsBefore &&
-                                            lastRunnerStatus != RUNNER_STATUS_NONE && lastRunnerForced != STEAL_FORCED_BASE_NONE) {
-                                            ct->inGameMissionTracker[i].starMissionStatus++;
-                                            if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
+                                        if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total >
+                                                g_Scores._A0 &&
+                                            g_Runners[3].runnerStatus != RUNNER_STATUS_NONE &&
+                                            g_Runners[3].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
+                                            MISSION_STATUS(tracker, i)++;
+                                            if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                                 done = TRUE;
                                             }
                                         }
                                     } else {
-                                        ct->inGameMissionTracker[i].starMissionStatus++;
-                                        if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
+                                        MISSION_STATUS(tracker, i)++;
+                                        if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                             done = TRUE;
                                         }
                                     }
@@ -1208,16 +1173,16 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                                 break;
                             case STAR_MISSION_TYPE_RBIS:
                                 if (rbis != 0) {
-                                    ct->inGameMissionTracker[i].starMissionStatus += rbis;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
+                                    MISSION_STATUS(tracker, i) += rbis;
+                                    if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
                                 break;
                             case STAR_MISSION_TYPE_HOME_RUNS:
                                 if (result == AT_BAT_RESULT_HOME_RUN) {
-                                    ct->inGameMissionTracker[i].starMissionStatus++;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
+                                    MISSION_STATUS(tracker, i)++;
+                                    if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
@@ -1226,38 +1191,40 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                                 if (result == AT_BAT_RESULT_HOME_RUN) {
                                     for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                                         if (mreq->target ==
-                                                characterStaticIndexes[roster[j].stats.CharID].requirementRow &&
-                                            bs[j].HomeRuns != 0) {
-                                            ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                                                characterStaticIndexes[inMemRoster[team][j].stats.CharID]
+                                                    .requirementRow &&
+                                            BatterStats_P1_P2[team][j].HomeRuns != 0) {
+                                            MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                                             break;
                                         }
                                     }
                                 }
                                 break;
                             case STAR_MISSION_TYPE_STAR_SWING_RBIS:
-                                if (starSwing != 0 && rbis != 0) {
-                                    ct->inGameMissionTracker[i].starMissionStatus += rbis;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
+                                if (g_Ball.currentStarSwing2 != 0 && rbis != 0) {
+                                    MISSION_STATUS(tracker, i) += rbis;
+                                    if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
                                 break;
                             case STAR_MISSION_TYPE_CHARGE_HITS:
-                                if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN && hitType == BAT_CONTACT_TYPE_CHARGE && chargeUp >= 1.0f &&
-                                    nonCaptainSwing == 0) {
-                                    ct->inGameMissionTracker[i].starMissionStatus++;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
+                                if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN &&
+                                    g_Batter.hitGeneralType == BAT_CONTACT_TYPE_CHARGE && g_Batter.chargeUp >= 1.0f &&
+                                    g_Batter.nonCaptainStarSwingActivated == 0) {
+                                    MISSION_STATUS(tracker, i)++;
+                                    if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
                                 break;
                             case STAR_MISSION_TYPE_HOME_RUN_WITH_DIDDY_AND_DIXIE_ON_BASE:
                                 if (result == AT_BAT_RESULT_HOME_RUN) {
-                                    int count = 0;
-                                    int r;
-                                    for (r = 1; r < 4; r++) {
-                                        if (g_Runners[r].runnerStatus != RUNNER_STATUS_NONE &&
-                                            (g_Runners[r].charID == CHAR_ID_DIDDY || g_Runners[r].charID == CHAR_ID_DIXIE)) {
+                                    count = 0;
+                                    for (j = 1; j < 4; j++) {
+                                        if (g_Runners[j].runnerStatus != RUNNER_STATUS_NONE &&
+                                            (g_Runners[j].charID == CHAR_ID_DIDDY ||
+                                             g_Runners[j].charID == CHAR_ID_DIXIE)) {
                                             count++;
                                         }
                                     }
@@ -1267,16 +1234,17 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
                                 }
                                 break;
                             case STAR_MISSION_TYPE_BUNT_HITS:
-                                if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN && hitType == BAT_CONTACT_TYPE_BUNT) {
-                                    ct->inGameMissionTracker[i].starMissionStatus++;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
+                                if (result >= AT_BAT_RESULT_SINGLE && result <= AT_BAT_RESULT_HOME_RUN &&
+                                    g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
+                                    MISSION_STATUS(tracker, i)++;
+                                    if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
                                 break;
                             }
                             if (done) {
-                                ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                                MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                             }
                         }
                     }
@@ -1286,14 +1254,13 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
 
         if (result == AT_BAT_RESULT_HOME_RUN) {
             for (j = 0; j < PLAYERS_PER_TEAM; j++) {
-                CharStaticIndex* rc = &characterStaticIndexes[inMemRoster[scout->humanTeam][j].stats.CharID];
-                StatisticsBatter* bs = BatterStats_P1_P2[scout->humanTeam];
-                ChallengeTrackingStruct* rct = MISSION_TRACKER(rc);
-                StarMissionRequirement* rreq = MISSION_REQS(rc);
+                tracker = characterStaticIndexes[inMemRoster[scoutState.humanTeam][j].stats.CharID].trackerIdx;
+                req = MISSION_REQS(&characterStaticIndexes[inMemRoster[scoutState.humanTeam][j].stats.CharID]);
                 for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-                    if (rct->inGameMissionTracker[i].starMissionStatus >= 0 && rreq[i].type == STAR_MISSION_TYPE_HOME_RUN_WITH_TEAMMATE &&
-                        rreq[i].target == characterStaticIndexes[g_Batter.charID].requirementRow && bs[j].HomeRuns != 0) {
-                        rct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                    if (MISSION_STATUS(tracker, i) >= 0 && req[i].type == STAR_MISSION_TYPE_HOME_RUN_WITH_TEAMMATE &&
+                        req[i].target == characterStaticIndexes[g_Batter.charID].requirementRow &&
+                        BatterStats_P1_P2[scoutState.humanTeam][j].HomeRuns != 0) {
+                        MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                     }
                 }
             }
@@ -1305,48 +1272,49 @@ void starMissionsOffensive_StarChange_DoublePlay(int result, int rbis) {
 void challenge_postPitchStarMissionTracking(void) {
     ScoutState* scout = &scoutState;
     int i;
+    int k;
+    int tracker;
+    StarMissionRequirement* mreq;
+    StarMissionRequirement* req;
+    BOOL done;
 
     if (scout->humanTeam == g_GameLogic.teamFielding) {
-        CharStaticIndex* pc = &characterStaticIndexes[g_Pitcher.charID];
-        ChallengeTrackingStruct* ct = &g_Challenge.characters[pc->trackerIdx];
-        StarMissionRequirement* req = MISSION_REQS(pc);
+        tracker = characterStaticIndexes[g_Pitcher.charID].trackerIdx;
+        req = MISSION_REQS(&characterStaticIndexes[g_Pitcher.charID]);
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-            if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
-                StarMissionRequirement* mreq = &req[i];
-                BOOL done = FALSE;
+            if (MISSION_STATUS(tracker, i) >= 0) {
+                mreq = &req[i];
+                done = FALSE;
                 if (mreq->type == STAR_MISSION_TYPE_STAR_PITCH_AND_STAR_SWING) {
                     if (g_Pitcher.starPitchType != 0) {
-                        ct->inGameMissionTracker[i].starMissionStatus |= 1;
-                        if (ct->inGameMissionTracker[i].starMissionStatus == 0x11) {
-                            ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                        MISSION_STATUS(tracker, i) |= 1;
+                        if (MISSION_STATUS(tracker, i) == 0x11) {
+                            MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                         }
                     }
                 } else {
-                    int k;
-                    u8 starPitch = g_Pitcher.starPitchType;
-                    u8 chargePitch = g_Pitcher.ChargePitchType;
                     for (k = STAR_MISSION_TYPE_STRIKE_OUT_BATTER; k <= STAR_MISSION_TYPE_CHARGE_PITCHES; k++) {
                         if (mreq->type == k) {
                             switch (k) {
                             case STAR_MISSION_TYPE_STAR_PITCHES:
-                                if (starPitch != 0) {
-                                    ct->inGameMissionTracker[i].starMissionStatus++;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
+                                if (g_Pitcher.starPitchType != 0) {
+                                    MISSION_STATUS(tracker, i)++;
+                                    if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
                                 break;
                             case STAR_MISSION_TYPE_CHARGE_PITCHES:
-                                if (chargePitch == 3) {
-                                    ct->inGameMissionTracker[i].starMissionStatus++;
-                                    if (ct->inGameMissionTracker[i].starMissionStatus >= mreq->target) {
+                                if (g_Pitcher.ChargePitchType == 3) {
+                                    MISSION_STATUS(tracker, i)++;
+                                    if (MISSION_STATUS(tracker, i) >= mreq->target) {
                                         done = TRUE;
                                     }
                                 }
                                 break;
                             }
                             if (done) {
-                                ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                                MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                             }
                         }
                     }
@@ -1356,25 +1324,21 @@ void challenge_postPitchStarMissionTracking(void) {
     }
 
     if (scout->humanTeam == g_GameLogic.teamBatting) {
-        CharStaticIndex* bc = &characterStaticIndexes[g_Batter.charID];
-        ChallengeTrackingStruct* ct = &g_Challenge.characters[bc->trackerIdx];
-        StarMissionRequirement* req = MISSION_REQS(bc);
-        u8 starSwing = g_Ball.currentStarSwing2;
-        u8 starChance = g_GameLogic.IsStarChance;
-        u8 stadiumStar = g_GameLogic.stadiumStarObtained;
+        tracker = characterStaticIndexes[g_Batter.charID].trackerIdx;
+        req = MISSION_REQS(&characterStaticIndexes[g_Batter.charID]);
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-            if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
-                if (req[i].type == STAR_MISSION_TYPE_STAR_PITCH_AND_STAR_SWING && starSwing != 0) {
-                    ct->inGameMissionTracker[i].starMissionStatus |= 0x10;
-                    if (ct->inGameMissionTracker[i].starMissionStatus == 0x11) {
-                        ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+            if (MISSION_STATUS(tracker, i) >= 0) {
+                if (req[i].type == STAR_MISSION_TYPE_STAR_PITCH_AND_STAR_SWING && g_Ball.currentStarSwing2 != 0) {
+                    MISSION_STATUS(tracker, i) |= 0x10;
+                    if (MISSION_STATUS(tracker, i) == 0x11) {
+                        MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                     }
                 }
                 if (req[i].type == STAR_MISSION_TYPE_STAR_CHANCES) {
-                    if (starChance == 3 || stadiumStar != 0) {
-                        ct->inGameMissionTracker[i].starMissionStatus++;
-                        if (ct->inGameMissionTracker[i].starMissionStatus >= req[i].target) {
-                            ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                    if (g_GameLogic.IsStarChance == 3 || g_GameLogic.stadiumStarObtained != 0) {
+                        MISSION_STATUS(tracker, i)++;
+                        if (MISSION_STATUS(tracker, i) >= req[i].target) {
+                            MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                         }
                     }
                 }
@@ -1385,24 +1349,20 @@ void challenge_postPitchStarMissionTracking(void) {
 
 // .text:0x00161588 size:0xAF8 mapped:0x807A061C
 void starMissionsQuantityBased(E(int, STAR_MISSION_EVENT) missionType, int rosterLocation) {
+    s32 i;
     s16 charID = inMemRoster[scoutState.humanTeam][rosterLocation].stats.CharID;
-    u8 trackerIdx = characterStaticIndexes[charID].trackerIdx;
-    u8 requirementRow = characterStaticIndexes[charID].requirementRow;
-    ChallengeTrackingStruct* ct;
-    StarMissionRequirement* req;
-    int i;
+    s32 tracker = characterStaticIndexes[charID].trackerIdx;
+    s32 row = characterStaticIndexes[charID].requirementRow;
 
-#define QUANTITY_SIMPLE(reqType)                                   \
-    ct = &g_Challenge.characters[trackerIdx];                \
-    req = starMissionRequirementsTable[requirementRow];            \
-    for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {                                     \
-        if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {  \
-            switch (req[i].type) {                                 \
-            case (reqType):                                        \
-                MISSION_ADVANCE(ct, req, i);                       \
-                break;                                             \
-            }                                                      \
-        }                                                          \
+#define QUANTITY_SIMPLE(reqType)                                                    \
+    for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {                             \
+        if (MISSION_STATUS(tracker, i) >= 0) {                                      \
+            switch (starMissionRequirementsTable[row][i].type) {                    \
+            case (reqType):                                                         \
+                MISSION_ADVANCE(tracker, starMissionRequirementsTable[row], i);     \
+                break;                                                              \
+            }                                                                       \
+        }                                                                           \
     }
 
     switch (missionType) {
@@ -1416,30 +1376,24 @@ void starMissionsQuantityBased(E(int, STAR_MISSION_EVENT) missionType, int roste
         QUANTITY_SIMPLE(STAR_MISSION_TYPE_UNK_37)
         break;
     case STAR_MISSION_EVENT_BIG_PLAY:
-        ct = &g_Challenge.characters[trackerIdx];
-        req = starMissionRequirementsTable[requirementRow];
-        {
-            int contact = g_Ball.AtBat_ContactResult;
-            u8 starSwing = g_Ball.currentStarSwing;
-            for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-                if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
-                    switch (req[i].type) {
-                    case STAR_MISSION_TYPE_BIG_PLAYS:
-                        MISSION_ADVANCE(ct, req, i);
-                        break;
-                    case STAR_MISSION_TYPE_BIG_PLAY_CATCHES:
-                        if (contact == BALL_RESULT_TYPE_CAUGHT) {
-                            MISSION_ADVANCE(ct, req, i);
-                        }
-                        break;
-                    case STAR_MISSION_TYPE_UNK_35:
-                        break;
-                    case STAR_MISSION_TYPE_UNK_36:
-                        if (starSwing == 5 || starSwing == 6) {
-                            MISSION_ADVANCE(ct, req, i);
-                        }
-                        break;
+        for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
+            if (MISSION_STATUS(tracker, i) >= 0) {
+                switch (starMissionRequirementsTable[row][i].type) {
+                case STAR_MISSION_TYPE_BIG_PLAYS:
+                    MISSION_ADVANCE(tracker, starMissionRequirementsTable[row], i);
+                    break;
+                case STAR_MISSION_TYPE_BIG_PLAY_CATCHES:
+                    if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
+                        MISSION_ADVANCE(tracker, starMissionRequirementsTable[row], i);
                     }
+                    break;
+                case STAR_MISSION_TYPE_UNK_35:
+                    break;
+                case STAR_MISSION_TYPE_UNK_36:
+                    if (g_Ball.currentStarSwing == 5 || g_Ball.currentStarSwing == 6) {
+                        MISSION_ADVANCE(tracker, starMissionRequirementsTable[row], i);
+                    }
+                    break;
                 }
             }
         }
@@ -1447,39 +1401,32 @@ void starMissionsQuantityBased(E(int, STAR_MISSION_EVENT) missionType, int roste
     case STAR_MISSION_EVENT_CATCH_ANIM_6:
         QUANTITY_SIMPLE(STAR_MISSION_TYPE_UNK_35)
         break;
-    case STAR_MISSION_EVENT_CATCH_ANIM_5: {
-        ct = &g_Challenge.characters[trackerIdx];
-        req = starMissionRequirementsTable[requirementRow];
+    case STAR_MISSION_EVENT_CATCH_ANIM_5:
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-            if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
-                switch (req[i].type) {
+            if (MISSION_STATUS(tracker, i) >= 0) {
+                switch (starMissionRequirementsTable[row][i].type) {
                 case STAR_MISSION_TYPE_UNK_38:
                     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
-                        MISSION_ADVANCE(ct, req, i);
+                        MISSION_ADVANCE(tracker, starMissionRequirementsTable[row], i);
                     }
                     break;
                 }
             }
         }
         break;
-    }
     case STAR_MISSION_EVENT_TAG:
         QUANTITY_SIMPLE(STAR_MISSION_TYPE_UNK_39)
         break;
     case STAR_MISSION_EVENT_CHEMISTRY_THROW:
-        ct = &g_Challenge.characters[trackerIdx];
-        req = starMissionRequirementsTable[requirementRow];
-        {
-            s16* thrownTo = &g_Fielders[g_Ball.fielderBeingThrownTo].CharID;
-            for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-                if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
-                    switch (req[i].type) {
-                    case STAR_MISSION_TYPE_CHEMISTRY_THROW_TO:
-                        if (req[i].target == characterStaticIndexes[*thrownTo].requirementRow) {
-                            ct->inGameMissionTracker[i].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
-                        }
-                        break;
+        for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
+            if (MISSION_STATUS(tracker, i) >= 0) {
+                switch (starMissionRequirementsTable[row][i].type) {
+                case STAR_MISSION_TYPE_CHEMISTRY_THROW_TO:
+                    if (starMissionRequirementsTable[row][i].target ==
+                        characterStaticIndexes[g_Fielders[g_Ball.fielderBeingThrownTo].CharID].requirementRow) {
+                        MISSION_STATUS(tracker, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                     }
+                    break;
                 }
             }
         }
@@ -1487,22 +1434,19 @@ void starMissionsQuantityBased(E(int, STAR_MISSION_EVENT) missionType, int roste
     case STAR_MISSION_EVENT_LASER_THROW_OUT:
         QUANTITY_SIMPLE(STAR_MISSION_TYPE_LASER_THROW_OUTS)
         break;
-    case STAR_MISSION_EVENT_HANDLED_BALL_NO_THROW: {
-        ct = &g_Challenge.characters[trackerIdx];
-        req = starMissionRequirementsTable[requirementRow];
+    case STAR_MISSION_EVENT_HANDLED_BALL_NO_THROW:
         for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
-            if (ct->inGameMissionTracker[i].starMissionStatus >= 0) {
-                switch (req[i].type) {
+            if (MISSION_STATUS(tracker, i) >= 0) {
+                switch (starMissionRequirementsTable[row][i].type) {
                 case STAR_MISSION_TYPE_UNK_42:
                     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_CAUGHT) {
-                        MISSION_ADVANCE(ct, req, i);
+                        MISSION_ADVANCE(tracker, starMissionRequirementsTable[row], i);
                     }
                     break;
                 }
             }
         }
         break;
-    }
     case STAR_MISSION_EVENT_STOLEN_BASE:
         QUANTITY_SIMPLE(STAR_MISSION_TYPE_STOLEN_BASES)
         break;
@@ -1544,7 +1488,6 @@ void starMissionsMinigamesTotalPoints(void) {
     u8 trackerIdx = characterStaticIndexes[charID].trackerIdx;
     u8 requirementRow = characterStaticIndexes[charID].requirementRow;
     StarMissionRequirement* req = starMissionRequirementsTable[requirementRow];
-    ChallengeTrackingStruct* ct = &g_Challenge.characters[trackerIdx];
     u8 mode = g_Minigame.GameMode_MiniGame;
     int i;
     int j;
@@ -1552,7 +1495,7 @@ void starMissionsMinigamesTotalPoints(void) {
 
     for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
         StarMissionRequirement* r = &req[j];
-        s8 status = ct->inGameMissionTracker[j].starMissionStatus;
+        s8 status = MISSION_STATUS(trackerIdx, j);
 
         if (status == STAR_MISSION_TRACKING_COMPLETED_SAVED) {
             continue;
@@ -1560,20 +1503,20 @@ void starMissionsMinigamesTotalPoints(void) {
         if (status == STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY) {
             if (r->flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) {
                 if (difficulty < 1) {
-                    ct->inGameMissionTracker[j].starMissionStatus = STAR_MISSION_TRACKING_NOT_COMPLETED;
+                    MISSION_STATUS(trackerIdx, j) = STAR_MISSION_TRACKING_NOT_COMPLETED;
                 }
             } else if (r->flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) {
                 if (difficulty < 2) {
-                    ct->inGameMissionTracker[j].starMissionStatus = STAR_MISSION_TRACKING_NOT_COMPLETED;
+                    MISSION_STATUS(trackerIdx, j) = STAR_MISSION_TRACKING_NOT_COMPLETED;
                 }
             } else if (r->flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) {
                 if (difficulty < 3) {
-                    ct->inGameMissionTracker[j].starMissionStatus = STAR_MISSION_TRACKING_NOT_COMPLETED;
+                    MISSION_STATUS(trackerIdx, j) = STAR_MISSION_TRACKING_NOT_COMPLETED;
                 }
             }
             if (r->flags & STAR_MISSION_FLAG_REQUIRES_WIN) {
                 if (g_Minigame.playerSlots.rank[slot] != 1) {
-                    ct->inGameMissionTracker[j].starMissionStatus = STAR_MISSION_TRACKING_NOT_COMPLETED;
+                    MISSION_STATUS(trackerIdx, j) = STAR_MISSION_TRACKING_NOT_COMPLETED;
                 }
             }
             continue;
@@ -1615,7 +1558,7 @@ void starMissionsMinigamesTotalPoints(void) {
         switch (r->type) {
         case STAR_MISSION_TYPE_MINIGAME_RANK:
             if (g_Minigame.playerSlots.rank[slot] <= r->target) {
-                ct->inGameMissionTracker[j].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                MISSION_STATUS(trackerIdx, j) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
             }
             break;
         case STAR_MISSION_TYPE_MINIGAME_POINTS: {
@@ -1627,16 +1570,16 @@ void starMissionsMinigamesTotalPoints(void) {
                 target *= 10;
             }
             if (g_Minigame.miniGameCurrentPoints[slot] >= target) {
-                ct->inGameMissionTracker[j].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                MISSION_STATUS(trackerIdx, j) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
             }
             break;
         }
         case STAR_MISSION_TYPE_MINIGAME_BEAT_CHARACTER:
-            checkBeatTargetCharacter(r, &ct->inGameMissionTracker[j].starMissionStatus, slot);
+            checkBeatTargetCharacter(r, &MISSION_STATUS(trackerIdx, j), slot);
             break;
         case STAR_MISSION_TYPE_UNK_54:
             if (mode == MINI_GAME_ID_PIRANHA_PANIC && g_Minigame._1CB1[slot] <= r->target) {
-                ct->inGameMissionTracker[j].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+                MISSION_STATUS(trackerIdx, j) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
             }
             break;
         }
@@ -1644,10 +1587,10 @@ void starMissionsMinigamesTotalPoints(void) {
 
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-            if (g_Challenge.characters[i].inGameMissionTracker[j].starMissionStatus <= -1) {
-                g_Challenge.characters[i].inGameMissionTracker[j].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
+            if (MISSION_STATUS(i, j) <= -1) {
+                MISSION_STATUS(i, j) = STAR_MISSION_TRACKING_COMPLETED_SAVED;
             } else {
-                g_Challenge.characters[i].inGameMissionTracker[j].starMissionStatus = STAR_MISSION_TRACKING_NOT_COMPLETED;
+                MISSION_STATUS(i, j) = STAR_MISSION_TRACKING_NOT_COMPLETED;
             }
         }
     }

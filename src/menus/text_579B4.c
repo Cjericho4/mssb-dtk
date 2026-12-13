@@ -6,10 +6,7 @@
 #include "Unknown/File_0x800b0a14.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "menus/records_work.h"
-#include "menus/text_5E84C.h"
-#include "menus/text_60F7C.h"
-#include "menus/text_636A4.h"
-#include "menus/text_65E50.h"
+#include "menus/rep_0AB0.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/match_setup/match_loading.h"
 
@@ -1545,13 +1542,6 @@ s16 lbl_2_data_29700[36] = {
     22, 23, 24, 25, 26, 27, 0, 28, 29, 30, 31, 0,
 };
 
-typedef struct RecordCharacterFlags {
-    u8 _0000[0xCF18];
-    /* 0xCF18 */ u8 flags[NUM_CHOOSABLE_CHARACTERS];
-    u8 _CF4E[0xCF64 - 0xCF4E];
-} RecordCharacterFlags;
-
-extern RecordCharacterFlags lbl_80354768;
 
 #define ITEM_STATE(item) (*(u8 *)((u8 *)(item) + 0x28))
 

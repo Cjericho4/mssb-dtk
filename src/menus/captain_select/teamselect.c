@@ -1,5 +1,6 @@
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "menus/captain_select/teamselect.h"
+#include "challenge/unlocks.h"
 #include "menus/yd_step.h"
 #include "game/challenge/challenge_state.h"
 #include "Unknown/mb_subfunc.h"
@@ -33,7 +34,6 @@ extern u8 lbl_2_bss_100B4;
 extern u16 lbl_2_bss_AE0;
 extern int menuCursors[0x16];
 extern menuControlStruct* menuControlVariables;
-extern u8 superstarUnlocked[0x130];
 extern u8 challengeCaptainCharIDArray[12];
 extern u8 captainIDOrderedOnCapSS[12];
 extern GameSetUpStep gameSetUpStep;

@@ -14,7 +14,7 @@ extern AutoMovementFunction autoMovementFunctions[AUTO_MOVEMENT_COUNT];
 void autoMovement10_HasBall(int fielderIndex);
 
 void fielderMainFunction(void);
-void ifCurrentFielderIsTakingOverBaseCovering(int fielderIndex, int autoMovementIndex);
+void ifCurrentFielderIsTakingOverBaseCovering(s32 fielderIndex, s32 autoMovementIndex);
 
 void knockOut_setPosAndVelo(int fielderIndex);
 int processFielderKnockout(int fielderIndex, sAng knockOutAngle);
@@ -196,7 +196,7 @@ void bobbleDirection(int fielderIndex);
 void findClosestFieldersToLooseBallAndAssignToGoGetIt(void);
 void checkForAndHandleLooseBalls(void);
 void aISetFielderWithBallIndex(void);
-void calcKnockoutCatchStrategy(int fielderIndex, int flag);
+void calcKnockoutCatchStrategy(s32 fielderIndex, BOOL flag);
 void setCatcherCatchStrategy_distToLandingSpot(int fielderIndex);
 void setFielderCatchStrategy_calcFramesToGetToDropSpot(int fielderIndex);
 int fielderMovement_findWallBounceInterceptSpot(int fielderIndex, f32* outX, f32* outZ);

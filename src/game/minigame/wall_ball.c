@@ -198,52 +198,26 @@ void wallBallEmptyHook(void) {
 
 // .text:0x00115C24 size:0x494
 void wallBallInitializeValues(void) {
-    int j;
+    int fielderIndex;
     s32 i;
+    int slot;
+    u8 strength;
 
     if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
         initializeSomethingDuringTransition();
         g_GameLogic.secondaryGameMode = SECONDARY_GAME_MODE_WALLBALL;
 
-        g_Minigame.miniGameCurrentPoints[0] = 0;
-        g_Minigame.miniGameLatestPoints[0] = 0;
-        g_Minigame.minigamePoints_current_Latest[0][0] = 0;
-        g_Minigame.minigamePoints_current_Latest[0][1] = 0;
-        g_Minigame.playerSlots.participantSlot[0] = -1;
-        ((s8*)g_Minigame.minigameFielderIndex)[0] = -1;
-        g_Minigame.playerSlots.runnerPlayerIndex[0] = -1;
-        g_Minigame.playerSlots.playerRunnerIndex[0] = -1;
-        g_Minigame.minigameControlStruct[1].battingHandedness[2] = 0;
-
-        g_Minigame.miniGameCurrentPoints[1] = 0;
-        g_Minigame.miniGameLatestPoints[1] = 0;
-        g_Minigame.minigamePoints_current_Latest[1][0] = 0;
-        g_Minigame.minigamePoints_current_Latest[1][1] = 0;
-        g_Minigame.playerSlots.participantSlot[1] = -1;
-        ((s8*)g_Minigame.minigameFielderIndex)[1] = -1;
-        g_Minigame.playerSlots.runnerPlayerIndex[1] = -1;
-        g_Minigame.playerSlots.playerRunnerIndex[1] = -1;
-        g_Minigame.minigameControlStruct[1].battingHandedness[3] = 0;
-
-        g_Minigame.miniGameCurrentPoints[2] = 0;
-        g_Minigame.miniGameLatestPoints[2] = 0;
-        g_Minigame.minigamePoints_current_Latest[2][0] = 0;
-        g_Minigame.minigamePoints_current_Latest[2][1] = 0;
-        g_Minigame.playerSlots.participantSlot[2] = -1;
-        ((s8*)g_Minigame.minigameFielderIndex)[2] = -1;
-        g_Minigame.playerSlots.runnerPlayerIndex[2] = -1;
-        g_Minigame.playerSlots.playerRunnerIndex[2] = -1;
-        g_Minigame.minigameControlStruct[1].battingHandedness[4] = 0;
-
-        g_Minigame.miniGameCurrentPoints[3] = 0;
-        g_Minigame.miniGameLatestPoints[3] = 0;
-        g_Minigame.minigamePoints_current_Latest[3][0] = 0;
-        g_Minigame.minigamePoints_current_Latest[3][1] = 0;
-        g_Minigame.playerSlots.participantSlot[3] = -1;
-        ((s8*)g_Minigame.minigameFielderIndex)[3] = -1;
-        g_Minigame.playerSlots.runnerPlayerIndex[3] = -1;
-        g_Minigame.playerSlots.playerRunnerIndex[3] = -1;
-        g_Minigame.minigameControlStruct[1].battingHandedness[5] = 0;
+        for (i = 0; i < 4; i++) {
+            g_Minigame.miniGameCurrentPoints[i] = 0;
+            g_Minigame.miniGameLatestPoints[i] = 0;
+            g_Minigame.minigamePoints_current_Latest[i][0] = 0;
+            g_Minigame.minigamePoints_current_Latest[i][1] = 0;
+            g_Minigame.playerSlots.participantSlot[i] = -1;
+            g_Minigame.playerSlots.fielderIndex[i] = FIELDING_POSITION_NONE;
+            g_Minigame.playerSlots.runnerPlayerIndex[i] = -1;
+            g_Minigame.playerSlots.playerRunnerIndex[i] = -1;
+            g_Minigame.playerSlots.batterInd[i] = FALSE;
+        }
 
         g_Scores.Inning = 0;
         g_Minigame.turnNumberWithinRound = 0;
@@ -254,32 +228,29 @@ void wallBallInitializeValues(void) {
         g_Minigame.miniGameTurnCounter = 0;
 
         if (g_Minigame.multiPlayerInd == 0) {
-            int diff = g_Minigame.soloMinigameDifficulty;
-
-            g_Scores.inningLimit = wallBall_inningLimits[diff];
-            g_Minigame.minigameControlStruct[0].aIStrength[0] = minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][diff];
-            g_Minigame.minigameControlStruct[0].aIStrength[1] = g_Minigame.minigameControlStruct[0].aIStrength[0];
-            g_Minigame.minigameControlStruct[0].aIStrength[2] = g_Minigame.minigameControlStruct[0].aIStrength[0];
-            g_Minigame.minigameControlStruct[0].aIStrength[3] = g_Minigame.minigameControlStruct[0].aIStrength[0];
+            g_Scores.inningLimit = wallBall_inningLimits[g_Minigame.soloMinigameDifficulty];
+            strength = minigameAIStrengthTable[g_Minigame.GameMode_MiniGame][g_Minigame.soloMinigameDifficulty];
+            for (i = 0; i < 4; i++) {
+                g_Minigame.playerSlots.aiStrength[i] = strength;
+            }
         } else {
             if (g_Minigame.grandPrixInd != 0) {
-                g_Minigame.minigameControlStruct[0].aIStrength[0] = minigameAIStrengthTable[7][0];
-                g_Minigame.minigameControlStruct[0].aIStrength[1] = minigameAIStrengthTable[7][0];
-                g_Minigame.minigameControlStruct[0].aIStrength[2] = minigameAIStrengthTable[7][0];
-                g_Minigame.minigameControlStruct[0].aIStrength[3] = minigameAIStrengthTable[7][0];
+                strength = minigameAIStrengthTable[MINI_GAME_ID_MARIO_GRAND_PRIX][0];
+                for (i = 0; i < 4; i++) {
+                    g_Minigame.playerSlots.aiStrength[i] = strength;
+                }
             }
             g_Scores.inningLimit = wallBall_inningLimits[4];
         }
 
-        for (i = 0, j = 0; i < 4; i++) {
+        for (i = 0, slot = 0; i < 4; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
-                int fielderIndex;
-                g_Minigame.playerSlots.participantSlot[j] = i;
-                fielderIndex = j + 2;
+                g_Minigame.playerSlots.participantSlot[slot] = i;
+                fielderIndex = slot + FIELDING_POSITION_FIRST_BASE;
                 g_Fielders[fielderIndex].minigamePlayerSlot = i;
-                g_Minigame.playerSlots.fielderIndex[g_Minigame.playerSlots.participantSlot[j]] = fielderIndex;
-                g_Minigame.playerSlots.playOrder[j] = i;
-                j++;
+                g_Minigame.playerSlots.fielderIndex[g_Minigame.playerSlots.participantSlot[slot]] = fielderIndex;
+                g_Minigame.playerSlots.playOrder[slot] = i;
+                slot++;
             }
         }
 

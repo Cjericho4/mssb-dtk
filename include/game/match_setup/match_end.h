@@ -3,12 +3,20 @@
 
 #include "mssbTypes.h"
 
+/* Challenge situations omit the batter nibble used by g_RunningLogic. */
+#define CHALLENGE_RUNNER_ON_FIRST  0x001
+#define CHALLENGE_RUNNER_ON_SECOND 0x010
+#define CHALLENGE_RUNNER_ON_THIRD  0x100
+
 typedef struct {
     s16 score;
     s16 outs;
     s16 runnerFlags;
     s16 currentBatter;
 } ChallengeSituation;
+
+extern ChallengeSituation challengeMatchSituations[2][4][2];
+extern s16 challengeAIDifficulty[4];
 
 typedef struct {
     u32 _0;

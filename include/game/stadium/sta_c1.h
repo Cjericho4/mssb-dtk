@@ -18,7 +18,7 @@ void fn_3_C24A0(void);
 void fn_3_C2644(void);
 void fn_3_C2974(void);
 void fn_3_C298C(void);
-E(u8, BOOL) fn_3_C2AA0(Vec* p, f32 w, f32 h);
+E(u8, BOOL) fn_3_C2AA0(Vec p, f32 w, f32 h);
 void fn_3_C2C80(struct _CastleSparkParticle* p, StadiumLink* link);
 void fn_3_C2EDC(struct _CastleFlameParticle* p);
 BOOL fn_3_C30F0(struct _CastleFlameEmitter* emitter);

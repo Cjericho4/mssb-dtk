@@ -3,6 +3,14 @@
 
 #include "mssbTypes.h"
 
+typedef struct RecordCharacterFlags {
+    u8 _0000[0xCF18];
+    /* 0xCF18 */ u8 flags[NUM_CHOOSABLE_CHARACTERS];
+    u8 _CF4E[0xCF64 - 0xCF4E];
+} RecordCharacterFlags;
+
+extern RecordCharacterFlags lbl_80354768;
+
 typedef struct RecordScore {
     s32 value;
     s16 _4;
@@ -33,7 +41,8 @@ typedef struct SavedRecords {
 typedef struct RecordsWork {
     u8 _000000[0x1972BC];
     /* 0x1972BC */ u8 _1972BC;
-    u8 _1972BD[3];
+    u8 _1972BD;
+    /* 0x1972BE */ s16 _1972BE;
     /* 0x1972C0 */ u8 _1972C0;
     u8 _1972C1[3];
     /* 0x1972C4 */ RecordRankings rankings;
@@ -48,9 +57,26 @@ typedef struct RecordsWork {
     /* 0x1976FA */ s16 selectedGroup;
     u8 _1976FC[2];
     /* 0x1976FE */ s16 _1976FE;
-    u8 _197700[6];
+    u8 _197700[2];
+    /* 0x197702 */ s16 _197702;
+    u8 _197704[2];
     /* 0x197706 */ s16 selectedCharacter;
-    u8 _197708[0x19785E - 0x197708];
+    /* 0x197708 */ s16 cursorColumn;
+    /* 0x19770A */ s16 cursorRow;
+    u8 _19770C[0x19772E - 0x19770C];
+    /* 0x19772E */ s16 _19772E;
+    /* 0x197730 */ s16 _197730;
+    /* 0x197732 */ s16 _197732;
+    u8 _197734[0x197746 - 0x197734];
+    /* 0x197746 */ s16 _197746;
+    u8 _197748[0x197845 - 0x197748];
+    /* 0x197845 */ u8 _197845;
+    /* 0x197846 */ u8 _197846;
+    u8 _197847;
+    /* 0x197848 */ u8 _197848;
+    u8 _197849;
+    /* 0x19784A */ u8 _19784A;
+    u8 _19784B[0x19785E - 0x19784B];
     /* 0x19785E */ s8 _19785E;
     u8 _19785F[3];
     /* 0x197862 */ s8 showSampleRecords;
@@ -64,7 +90,7 @@ extern struct {
     /* 0xC6 */ u8 flags[5][4];
     u8 _DA[0xF4 - 0xDA];
     /* 0xF4 */ u8 _F4;
-    u8 _F5[0x130 - 0xF5];
+    u8 _F5[0xF8 - 0xF5];
 } *lbl_2_bss_1A8244;
 extern SavedRecords *lbl_2_bss_1A8240;
 extern s16 lbl_2_data_20C48[];

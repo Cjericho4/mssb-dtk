@@ -1,4 +1,5 @@
 #include "menus/main_menu.h"
+#include "challenge/unlocks.h"
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "game/challenge/star_mission_data.h"
@@ -27,7 +28,6 @@ extern u8 lbl_2_bss_20[0x380];
 extern u8 lbl_803CBCE0[0x8];
 extern u8 cardCheck[0x5C];
 extern u8 audioFileDescriptors[0x39C];
-extern u8 superstarUnlocked[0x130];
 extern u8 menuMusic[0x10];
 extern u8 *currentDrawingItem;
 

@@ -24,6 +24,8 @@ Mismatches in .data, .bss, .sbss, .sdata, .sdata2 and .rodata: object order, obj
 - Gap between referenced .bss statics with nothing else touching it → the object before the gap is that much larger
 
 ### Several globals reached off one base register → split into objects at the target's offsets; merge only when the target has one object
+Look for two adds, one for the group and one for the element. In handleLoadingProcess, the first group adds zero. A single array of 68 descriptors folded the two offsets together. Three file-local arrays of 3, 3 and 62 descriptors kept both adds. Check the starts against the retail data before you split the symbol.
+
 Split won in most units. A merged struct or u8 blob folds each offset into one displacement. Separate globals each get their own lis/addi. Separate file statics at the target's offsets pool behind one base. MWCC shares one section base only when a function touches three or more objects there. Merge won when the target had one object: rep_74A0 (labels at base+0x18C and base+5) and File_0x8004c9fc. Anchor indexing with literal offsets matched a shared base in rep_7730 (`(GXTexObj *)(base + 0x2cc)`). One containing struct won in text_channel, where the target's @ha/@l pair folds region offsets into the displacement, and any split changed the immediates.
 seen: main/Unknown/File_0x800dfdd4, debug/debug/rep_0138, debug/debug/rep_7730, debug/debug/rep_0610, main/Unknown/File_0x80037054, and 23 more
 

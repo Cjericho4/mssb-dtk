@@ -182,18 +182,26 @@ static inline void playPlantSound(s32 sound) {
     sndFXCtrl(voice, 91, vol);
 }
 
+static inline void setPlantPlacement(StadiumObject* obj, int i, const YoshiPlantPlacement* cur) {
+    YoshiPlantObj* plant = (YoshiPlantObj*)obj;
+
+    plant->index = i;
+    plant->_9D = 0;
+    plant->plantID = cur->group;
+}
+
 // .text:0x000E4FC4 size:0x8B8 mapped:0x80724058
 void loadYoshiPark(void** files) {
     Vec offset = { 0.0f, 3.6f, -2.0f };
     GameInitVariables* settings;
     StadiumObject* o;
-    YoshiPlantObj* plant;
-    YoshiPlantPlacement* cfg;
+    StadiumObject* plantSlot;
     ActorObjectEntry* act;
     u32* ids;
     s32 count;
     s32 i;
     u8 done;
+    u8 idleActorIndex;
     u8 plantCount;
     u8 idx;
     u8 animCount;
@@ -206,10 +214,9 @@ void loadYoshiPark(void** files) {
     ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 0x38);
     processStadiumFileObjects(enumObjTypeInFile_ARRAY_807ca604, 0xE, (u8*)files, ids);
 
-    cfg = parkPlantData;
     plantCount = 0;
     for (i = 0; i < 10; i++) {
-        if (cfg[i].usedFlag == 2) {
+        if (parkPlantData[i].usedFlag == 2) {
             break;
         }
         plantCount++;
@@ -223,6 +230,7 @@ void loadYoshiPark(void** files) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, (int)files[ids[1] + 2]);
         fn_3_B98E8((StadiumAnimData*)&hugeAnimStruct.actorTables[3]->entries[i]);
     }
+    idleActorIndex = idx;
     for (i = 0; i < 1; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[2]], 0, 0);
         actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[2] + 2]);
@@ -248,14 +256,18 @@ void loadYoshiPark(void** files) {
     memset(stadiumObjectCollision.objectsRelated, 0, 20 * sizeof(StadiumObject));
     settings = &g_d_GameSettings;
     o = stadiumObjectCollision.objects;
-    plant = (YoshiPlantObj*)o;
+    plantSlot = o;
 
     if (settings->GameModeSelected == GAME_TYPE_MINIGAMES) {
         stadiumObjectCollision.preUpdateFunc = NULL;
     } else {
         lbl_3_bss_AE13 = 0;
-        for (i = 0; i < 10; i++, cfg++) {
-            if (cfg->usedFlag == 2) {
+        for (i = 0; i < 10; i++, count++) {
+            const YoshiPlantPlacement* cur = &parkPlantData[i];
+            int actorIndex = i;
+            YoshiPlantObj* active = (YoshiPlantObj*)plantSlot;
+
+            if (cur->usedFlag == 2) {
                 done = TRUE;
             }
             if (done) {
@@ -264,18 +276,16 @@ void loadYoshiPark(void** files) {
                 }
                 break;
             }
-            plant->index = i;
-            plant->_9D = 0;
-            plant->plantID = cfg->group;
-            o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[i];
+            setPlantPlacement(plantSlot, i, cur);
+            o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[actorIndex];
             o->triangles = files[ids[3]];
             o->callback = (void (*)(StadiumObject*))controlYoshiParkPlants;
             o->func = (int (*)(int, int, void*))fn_3_E2118;
             o->hasShadow = 1;
             o->_90b1 = o->hasShadow && o->triangles != NULL;
             o->shadowEnabled = 1;
-            fn_3_E4658((YoshiPlantObj*)o);
-            fn_3_E4554((YoshiPlantObj*)o);
+            fn_3_E4658(active);
+            fn_3_E4554(active);
             o->fadeByDepth = 0;
             o->alpha = 0xFF;
             o->preDraw = (void (*)(StadiumObject*))fn_3_E22A4;
@@ -283,17 +293,16 @@ void loadYoshiPark(void** files) {
             o->animActive = 0;
             o->animIndex = -1;
             o->drawPass = 1;
-            plant = (YoshiPlantObj*)++o;
+            plantSlot = ++o;
             lbl_3_bss_AE14++;
-            count++;
         }
     }
 
     lbl_3_bss_AE11 = count;
-    plant->index = 0;
-    plant->_9D = 1;
-    plant->plantID = 0;
-    o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[plantCount];
+    ((YoshiPlantObj*)plantSlot)->index = 0;
+    ((YoshiPlantObj*)plantSlot)->_9D = 1;
+    ((YoshiPlantObj*)plantSlot)->plantID = 0;
+    o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[idleActorIndex];
     o->triangles = NULL;
     o->callback = (void (*)(StadiumObject*))fn_3_E1FA8;
     o->func = NULL;
@@ -308,13 +317,13 @@ void loadYoshiPark(void** files) {
     o->animActive = 0;
     o->animIndex = -1;
     o->drawPass = 1;
-    plant = (YoshiPlantObj*)++o;
+    plantSlot = ++o;
     lbl_3_bss_AE12++;
     count++;
     stadiumObjectCollision.objectCount = count;
     if (stadiumObjectCollision.objectCount > count) {
         for (i = count; i < stadiumObjectCollision.objectCount; i++) {
-            plant->_9D = 0;
+            ((YoshiPlantObj*)plantSlot)->_9D = 0;
             o->model = NULL;
             o->triangles = NULL;
             o->callback = NULL;
@@ -329,7 +338,7 @@ void loadYoshiPark(void** files) {
             o->effect = NULL;
             o->animActive = 0;
             o->animIndex = -1;
-            plant = (YoshiPlantObj*)++o;
+            plantSlot = ++o;
         }
     }
 
@@ -349,9 +358,12 @@ void initYoshiParkCollisionBoxes(void) {
 
     if (common->vertexDataArray == NULL) {
         common->vertexDataArray = (VecSrcDst*)_OSAllocFromHeap(4, size);
-        stadiumObjectCollision.hazardData = (s32*)((Vec*)common->vertexDataArray + common->objectCount * 2);
-        stadiumObjectCollision.vertexData = (f32*)(stadiumObjectCollision.hazardData + common->objectCount);
-        stadiumObjectCollision.vertexOffsets = (u16*)(stadiumObjectCollision.vertexData + common->objectCount);
+        stadiumObjectCollision.hazardData =
+            (s32*)((Vec*)common->vertexDataArray + stadiumObjectCollision.objectCount * 2);
+        stadiumObjectCollision.vertexData =
+            (f32*)(stadiumObjectCollision.hazardData + stadiumObjectCollision.objectCount);
+        stadiumObjectCollision.vertexOffsets =
+            (u16*)(stadiumObjectCollision.vertexData + stadiumObjectCollision.objectCount);
     }
     memset(common->vertexDataArray, 0, size);
     idx = 0;
@@ -546,7 +558,7 @@ void controlYoshiParkPlants(YoshiPlantObj* plant) {
             Mtx m;
             Vec held = { 0.0f, 0.0f, 0.0f };
 
-            PSMTXCopy(((YoshiModelRootJoints*)((StadiumModel*)plant->actor)->root)->joints->holdNode->worldMtx, joint);
+            PSMTXCopy(((YoshiModelRootJoints*)plant->actor->actor)->joints->holdNode->worldMtx, joint);
             CTRLBuildMatrix(&plant->control, m);
             PSMTXConcat(m, joint, m);
             PSMTXMultVec(m, &held, &held);
@@ -774,7 +786,7 @@ E(u8, BOOL) updatePlantCatchState(YoshiPlantObj* plant) {
     if (plant->plantType != 0) {
         return FALSE;
     }
-    if (g_Ball.deadBallReason == 1 || g_Ball.deadBallReason == 3) {
+    if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN || g_Ball.deadBallReason == DEAD_BALL_REASON_GROUND_RULE_DOUBLE) {
         return FALSE;
     }
     if (plant->curAnim >= 4 && plant->curAnim <= 6) {
@@ -876,7 +888,7 @@ void fn_3_E25D0(YoshiPlantObj* plant, u32 anim) {
     actorSetAnimBank(plant->actor, plant->animBank);
     if (anim != 0 && anim != 2 && anim != 3) {
         plant->actor->applyFlags = 2;
-        updateBoneParam(plant->actor->actor, plant->actor->applyFlags & 1);
+        updateBoneParam(plant->actor->actor, (u8)(plant->actor->applyFlags & 1));
     }
     plant->animFrame = plant->actor->animFrame;
     plant->curAnim = anim;

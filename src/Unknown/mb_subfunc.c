@@ -1,4 +1,5 @@
 #include "Unknown/mb_subfunc.h"
+#include "challenge/unlocks.h"
 #include "Unknown/orderchange.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -14,7 +15,6 @@
 typedef u8 CharacterStatsBytes[9][sizeof(CharacterStats)];
 #define CHEMISTRY_OFFSET 0x3B
 
-extern u8 superstarUnlocked[0x130];
 extern u8 lineUpInfoStruct[2][9][4];
 extern u8 lbl_802E4CE8[][0x50];
 extern u8 lbl_800E88A4[][2];
@@ -139,13 +139,16 @@ u8 lbl_80108FF8[10][5] = {
     { CHAR_ID_PARAGOOMBA, CHAR_ID_NONE, CHAR_ID_NONE, CHAR_ID_NONE, CHAR_ID_NONE },
 };
 
-u8 lbl_8010902C[0x15] = {
+E(u8, CHARACTER_CLASS) lbl_8010902C[12] = {
     CHARACTER_CLASS_BALANCED, CHARACTER_CLASS_BALANCED, CHARACTER_CLASS_TECHNIQUE, CHARACTER_CLASS_BALANCED,
     CHARACTER_CLASS_SPEED, CHARACTER_CLASS_BALANCED, CHARACTER_CLASS_POWER, CHARACTER_CLASS_TECHNIQUE,
     CHARACTER_CLASS_POWER, CHARACTER_CLASS_SPEED, CHARACTER_CLASS_POWER, CHARACTER_CLASS_POWER,
+};
+
+E(u8, CHAR_ID) lbl_80109038[10] = {
     CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
     CHAR_ID_PEACH, CHAR_ID_DAISY, CHAR_ID_YOSHI,
-    CHAR_ID_WARIO, CHAR_ID_WALUIGI, CHAR_ID_BIRDO,
+    CHAR_ID_WARIO, CHAR_ID_WALUIGI, CHAR_ID_BIRDO, CHAR_ID_MARIO,
 };
 
 u32 testTextFileDescriptor[4] = { 0x00000000, 0x000000B4, 0x08E98000, 0x000000B4 };
@@ -706,7 +709,8 @@ s16 fn_80067AC8(s16 charID, s8 col) {
                 if (col == -1) {
                     return charID;
                 }
-                return variantPairs[row][col];
+                // The Challenge opponent scan can request column 5, the start of the next row.
+                return *(s16*)((u8*)&variantPairs + row * sizeof(variantPairs[0]) + col * sizeof(s16));
             }
             if (variantPairs[row][i] == -1) {
                 break;
@@ -1459,8 +1463,8 @@ int fn_80064918(s16 charID) {
     }
 }
 
-u8 translateStarSwing(u8 starSwing) {
-    switch (starSwing) {
+int translateStarSwing(int starSwing) {
+    switch ((u8)starSwing) {
     case 0:
         return 0x84;
     case 1:
@@ -1495,8 +1499,8 @@ u8 translateStarSwing(u8 starSwing) {
     return starSwing;
 }
 
-u8 translateStarPitch(u8 starPitch) {
-    switch (starPitch) {
+int translateStarPitch(int starPitch) {
+    switch ((u8)starPitch) {
     case 0:
         return 0x85;
     case 1:

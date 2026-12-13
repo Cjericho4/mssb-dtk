@@ -1,4 +1,5 @@
 #include "menus/captain_select/captain_model_load.h"
+#include "challenge/unlocks.h"
 #include "menus/captain_select/captain_select.h"
 #include "menus/yd_step.h"
 #include "header_rep_data.h"
@@ -261,7 +262,6 @@ s32 lbl_2_data_278C[2] = { 0x0506090B, 0x07080A0C };
 u8 lbl_2_data_2794[4] = { 0, 1, 2, 0 };
 extern int menuCursors[0x16];
 extern menuControlStruct *menuControlVariables;
-extern u8 superstarUnlocked[0x130];
 extern u8 challengeCaptainCharIDArray[12];
 
 extern GameSetUpStep gameSetUpStep;

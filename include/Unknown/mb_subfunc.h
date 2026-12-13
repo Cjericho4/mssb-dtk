@@ -3,9 +3,14 @@
 
 #include "mssbTypes.h"
 
+/* Captain icons occupy indices 0 to 11. Regular moves start at 1. */
+static inline int regularStarIconIndex(u8 move) {
+    return (move + 11) & 0xFF;
+}
+
 int translateStarPitchHitIndex(u8 starHitType);
-u8 translateStarPitch(u8 starPitch);
-u8 translateStarSwing(u8 starSwing);
+int translateStarPitch(int starPitch);
+int translateStarSwing(int starSwing);
 int fn_80064918(s16 charID);
 void setPortOfEachPlayer(void);
 void fn_800649BC(void);

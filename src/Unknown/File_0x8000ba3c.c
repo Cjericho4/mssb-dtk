@@ -658,6 +658,19 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
     return retVal;
 }
 
+/* Types 2 and 3 store the number of changes and the record length in words. */
+typedef struct UILayoutDelta {
+    u16 type;
+    u16 _02;
+    u16 count;
+    u16 words;
+} UILayoutDelta;
+
+typedef struct UILayoutSpan {
+    u16 offset;
+    u16 length;
+} UILayoutSpan;
+
 /* Steps past one keyframe record: size class 0 is the part's sub size in
  * words, 1 the layout's slot count, 2 and 3 the record's own word count. */
 static inline u8* advanceUIRecord(u8* rec, u32 subWords, u32 slotWords) {
@@ -671,16 +684,17 @@ static inline u8* advanceUIRecord(u8* rec, u32 subWords, u32 slotWords) {
         next = rec + slotWords * 4;
         break;
     case 2:
-        next = rec + *(u16*)(rec + 6) * 4;
+        next = rec + ((UILayoutDelta*)rec)->words * 4;
         break;
     case 3:
-        next = rec + *(u16*)(rec + 6) * 4;
+        next = rec + ((UILayoutDelta*)rec)->words * 4;
         break;
     }
     return next;
 }
 
-void fn_8000CC4C(UILayout* layout, u8* part, u8* src, u32 offset, u32 size) {
+void fn_8000CC4C(UILayout* layout, u8* part, const void* data, u32 offset, u32 size) {
+    const u8* src = data;
     u8* blk;
     u32 word;
     u8* rec;
@@ -706,8 +720,8 @@ void fn_8000CC4C(UILayout* layout, u8* part, u8* src, u32 offset, u32 size) {
             u32 end = start + size;
 
             idx = rec;
-            val = rec + (((*(u16*)(rec + 4) + 1) << 1) & ~3) + 8;
-            for (k = 0; k < *(u16*)(rec + 4); k++) {
+            val = rec + (((((UILayoutDelta*)rec)->count + 1) << 1) & ~3) + 8;
+            for (k = 0; k < ((UILayoutDelta*)rec)->count; k++) {
                 word = *(u16*)(idx + 8) * 4;
                 if (word >= end) {
                     break;
@@ -738,8 +752,8 @@ void fn_8000CC4C(UILayout* layout, u8* part, u8* src, u32 offset, u32 size) {
             u32 end = start + size;
 
             idx = rec;
-            blk = rec + *(u16*)(rec + 4) * 4 + 8;
-            for (k = 0; k < *(u16*)(rec + 4); k++) {
+            blk = rec + ((UILayoutDelta*)rec)->count * 4 + 8;
+            for (k = 0; k < ((UILayoutDelta*)rec)->count; k++) {
                 word = *(u16*)(idx + 8);
                 len = *(u16*)(idx + 10);
                 if (word >= end) {
@@ -754,9 +768,9 @@ void fn_8000CC4C(UILayout* layout, u8* part, u8* src, u32 offset, u32 size) {
                         }
                         memcpy(blk + (start - word), src, n);
                     } else if (end < word + len) {
-                        memcpy(blk, src + word - start, end - word);
+                        memcpy(blk, src + (word - start), end - word);
                     } else {
-                        memcpy(blk, src + word - start, len);
+                        memcpy(blk, src + (word - start), len);
                     }
                 }
                 blk += len;
@@ -769,19 +783,54 @@ void fn_8000CC4C(UILayout* layout, u8* part, u8* src, u32 offset, u32 size) {
     }
 }
 
+/* If an index occurs twice, the earlier value wins. */
+static inline void applyLayoutWords(u8* rec, u8* base) {
+    s32 n;
+    u32* values;
+    u16* indices;
+
+    n = ((UILayoutDelta*)rec)->count;
+    values = (u32*)rec + ((UILayoutDelta*)rec)->words - n;
+    indices = (u16*)rec;
+    while (n-- != 0) {
+        ((u32*)base)[indices[n + 4]] = values[n];
+    }
+}
+
+static inline void applyLayoutSpans(u8* rec, u8* base) {
+    s32 n;
+    u8* val;
+    UILayoutSpan* span;
+
+    n = ((UILayoutDelta*)rec)->count;
+    span = (UILayoutSpan*)(rec + sizeof(UILayoutDelta));
+    val = (u8*)((n << 2) + (u32)rec);
+    val += sizeof(UILayoutDelta);
+    while (n-- != 0) {
+        memcpy(base + span->offset, val, span->length);
+        val += span->length;
+        span++;
+    }
+}
+
+static inline u8* initLayoutDelta(u8* out, u32 bytes, u8* part, u8* rec) {
+    u8* base;
+
+    memset(out, 0, bytes);
+    base = out + 4;
+    memcpy(base, part + 8, *(u16*)(part + 2) - 4);
+    memcpy(out, rec, 4);
+    return base;
+}
+
 u32 fn_8000CEF0(void* layoutArg, u32 elementIndex, u32 partIndex, int frame, LayoutFrameInfo* outArg) {
     UILayout* layout = (UILayout*)layoutArg;
-    u8* out = (u8*)outArg;
     u8* elem = *(u8**)(layout->elementTable + elementIndex * 4 + 8);
     u8* part;
     u8* rec;
-    u8* idx;
-    u8* val;
-    u8* base;
-    u32 slotWords;
-    u8* cur;
+    u32 bytes;
     s32 remaining;
-    s32 n;
+    u8* out;
 
     if (partIndex >= (*(u32*)elem & 0x7FFFFFFF) - 1) {
         return 0;
@@ -792,48 +841,27 @@ u32 fn_8000CEF0(void* layoutArg, u32 elementIndex, u32 partIndex, int frame, Lay
         return 0;
     }
 
-    cur = part + 4;
+    rec = part + 4;
+    /* The first record describes the last frame. */
     while (--remaining != 0) {
-        cur = advanceUIRecord(cur, (u32)*(u16*)(part + 2) >> 2, layout->unk0[5]);
+        rec = advanceUIRecord(rec, (u32)*(u16*)(part + 2) >> 2, layout->unk0[5]);
     }
-    rec = cur;
 
-    slotWords = layout->unk0[5];
+    bytes = layout->unk0[5] * 4;
+    out = (u8*)outArg;
     switch (*(u16*)rec & 0x7FFF) {
     case 0:
-        memset(out, 0, slotWords * 4);
+        memset(out, 0, bytes);
         memcpy(out, part + 4, *(u16*)(part + 2));
         break;
     case 1:
-        memcpy(out, rec, slotWords * 4);
+        memcpy(out, rec, bytes);
         break;
     case 2:
-        memset(out, 0, slotWords * 4);
-        base = out + 4;
-        memcpy(base, part + 8, *(u16*)(part + 2) - 4);
-        memcpy(out, rec, 4);
-        n = *(u16*)(rec + 4);
-        val = rec + *(u16*)(rec + 6) * 4;
-        idx = rec + n * 2;
-        while (n-- != 0) {
-            val -= 4;
-            idx -= 2;
-            *(u32*)(base + *(u16*)(idx + 8) * 4) = *(u32*)val;
-        }
+        applyLayoutWords(rec, initLayoutDelta(out, bytes, part, rec));
         break;
     case 3:
-        memset(out, 0, slotWords * 4);
-        base = out + 4;
-        memcpy(base, part + 8, *(u16*)(part + 2) - 4);
-        memcpy(out, rec, 4);
-        n = *(u16*)(rec + 4);
-        idx = rec + 8;
-        val = rec + n * 4 + 8;
-        while (n-- != 0) {
-            memcpy(base + *(u16*)idx, val, *(u16*)(idx + 2));
-            val += *(u16*)(idx + 2);
-            idx += 4;
-        }
+        applyLayoutSpans(rec, initLayoutDelta(out, bytes, part, rec));
         break;
     }
     return 1;
@@ -1511,25 +1539,38 @@ void fn_8000E7BC(UIAnimRecord* rec, void* mtxA, void* block, u32 flagBits) {
 
 #define SPRITE_RECT_BUF ((SpriteRectBuf*)lbl_80366188)
 
-void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u16 flagBits) {
-    f32 quad[16];
-    u8* entry;
-    u8* rect;
-    f32 x;
-    f32 y;
+/* The index for each image is in the first halfword of the following record. */
+typedef struct {
+    /* 0x00 */ u8 _00[sizeof(TextureRecord)];
+    /* 0x20 */ TextureRecord entries[1];
+} SpriteTextureFile;
 
-    entry = base + *(u16*)(sprite + 6) * 0x20;
-    rect = base + *(u16*)(entry + 0x20) * 0x20 + 4;
+typedef struct {
+    /* 0x00 */ u8 _00[8];
+    /* 0x08 */ u16 height;
+    /* 0x0A */ u16 width;
+} SpriteTextureImage;
+
+static inline SpriteTextureImage* spriteImage(SpriteTextureFile* file, u16 index) {
+    return (SpriteTextureImage*)((u8*)file + file->entries[index].index * sizeof(TextureRecord) + 4);
+}
+
+void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u16 flagBits) {
+    SpriteTextureFile* file = (SpriteTextureFile*)base;
+    f32 quad[16];
+    SpriteTextureImage* rect;
+    f32 x = 0.0f;
+    f32 y = 0.0f;
+
+    rect = spriteImage(file, *(u16*)(sprite + 6));
     lbl_803CBBD8 = (u32)rect;
 
-    x = 0.0f;
-    y = 0.0f;
     quad[0] = x;
     quad[1] = y;
-    quad[2] = x + (f32)*(u16*)(rect + 0xA);
+    quad[2] = x + (f32)rect->width;
     quad[3] = y;
     quad[4] = x;
-    quad[5] = y + (f32)*(u16*)(rect + 8);
+    quad[5] = y + (f32)rect->height;
     quad[6] = quad[2];
     quad[7] = quad[5];
 
@@ -1576,25 +1617,21 @@ void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u16 flagBits) {
 }
 
 void fn_8000EC0C(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* blockArg, u32 flagBits) {
-    u8* base = (u8*)textures;
+    SpriteTextureFile* file = (SpriteTextureFile*)textures;
     f32 quad[16];
-    u8* entry;
-    u8* rect;
-    f32 x;
-    f32 y;
+    SpriteTextureImage* rect;
+    f32 x = 0.0f;
+    f32 y = 0.0f;
 
-    entry = base + *(u16*)((u8*)rec + 2) * 0x20;
-    rect = base + *(u16*)(entry + 0x20) * 0x20 + 4;
+    rect = spriteImage(file, rec->index);
     lbl_803CBBD8 = (u32)rect;
 
-    x = 0.0f;
-    y = 0.0f;
     quad[0] = x;
     quad[1] = y;
-    quad[2] = x + (f32)*(u16*)(rect + 0xA);
+    quad[2] = x + (f32)rect->width;
     quad[3] = y;
     quad[4] = x;
-    quad[5] = y + (f32)*(u16*)(rect + 8);
+    quad[5] = y + (f32)rect->height;
     quad[6] = quad[2];
     quad[7] = quad[5];
 
@@ -1637,7 +1674,7 @@ void fn_8000EC0C(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* b
     SPRITE_RECT_BUF->verts[3].u = 1;
     SPRITE_RECT_BUF->verts[3].v = 0;
 
-    SPRITE_RECT_BUF->base = base;
+    SPRITE_RECT_BUF->base = (u8*)textures;
     SPRITE_RECT_BUF->flags = flagBits | rec->flag10;
 }
 

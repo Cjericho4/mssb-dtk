@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "Unknown/orderchange.h"
+#include "challenge/unlocks.h"
 #include "Unknown/roster_copy.h"
 #include "Dolphin/os.h"
 #include "game/UnknownHomes_Game.h"
@@ -13,7 +14,6 @@
 
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 extern SuperstarStatBonus superstarStatBonus;
-extern u8 superstarUnlocked[0x130];
 u8 lbl_802E4B14[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 u8 lbl_802E4B00[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern u32 lbl_803CB750;

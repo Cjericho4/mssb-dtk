@@ -6,15 +6,7 @@
 #include "text/text.h"
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/team_management_screens.h"
-
-// mb_subfunc.c functions. The callers here use the star swing and star pitch
-// results as full ints (they are stored to the u16 elementIndex without
-// narrowing), while mb_subfunc.h declares them as returning u8, so the
-// prototypes are declared here instead of including that header.
-int translateStarPitchHitIndex(u8 starHitType);
-int translateStarPitch(u8 starPitch);
-int translateStarSwing(u8 starSwing);
-int fn_80064918(s16 charID);
+#include "Unknown/mb_subfunc.h"
 
 // The team-management state this unit touches; see TEAM_MANAGEMENT_LOCAL_VIEW
 // for why the full-size type is not used.
@@ -33,9 +25,9 @@ void zMenuLoadGraphics(MenuScene* scene) {
     u8* loadedFlags;
     u8 pw;
     E(s32, CHAR_ID) charID;
-    u8 swing;
-    u8 pitch;
-    u8 star;
+    int swing;
+    int pitch;
+    E(u8, CAPTAIN_STAR_TYPE) star;
     s32 swingIcon;
     s32 pitchIcon;
     s32 starIndex;
@@ -58,20 +50,20 @@ void zMenuLoadGraphics(MenuScene* scene) {
     group = charID / 9;
     member = charID % 9;
     star = Static_Stats_Tables.characterStats[group][member].stats.CaptainStarHitPitch;
-    if (star == 0) {
-        swing = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing + 11;
-        pitch = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch + 11;
+    if (star == CAPTAIN_STAR_TYPE_NONE) {
+        swing = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing);
+        pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch);
     } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        swing = star - 1;
+        swing = (star - 1) & 0xFF;
         pitch = swing;
     } else {
         starIndex = translateStarPitchHitIndex(star - 1);
         if ((s8)starIndex != -1 && g_Challenge._43C2[(s8)starIndex] == 0) {
-            swing = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing + 11;
-            pitch = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch + 11;
+            swing = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing);
+            pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch);
         } else {
-            swing = star - 1;
-            pitch = (u8)star - 1;
+            swing = (star - 1) & 0xFF;
+            pitch = ((u8)star - 1) & 0xFF;
         }
     }
     swingIcon = translateStarSwing(swing);
@@ -189,9 +181,9 @@ void fn_80058644(MenuScene* scene) {
 
 void fn_80058B20(MenuScene* scene, u8 port) {
     E(s32, CHAR_ID) charID;
-    u8 swing;
-    u8 pitch;
-    u8 star;
+    int swing;
+    int pitch;
+    E(u8, CAPTAIN_STAR_TYPE) star;
     s32 swingIcon;
     s32 pitchIcon;
     s32 starIndex;
@@ -212,20 +204,20 @@ void fn_80058B20(MenuScene* scene, u8 port) {
     group = charID / 9;
     member = charID % 9;
     star = Static_Stats_Tables.characterStats[group][member].stats.CaptainStarHitPitch;
-    if (star == 0) {
-        swing = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing + 11;
-        pitch = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch + 11;
+    if (star == CAPTAIN_STAR_TYPE_NONE) {
+        swing = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing);
+        pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch);
     } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-        swing = star - 1;
+        swing = (star - 1) & 0xFF;
         pitch = swing;
     } else {
         starIndex = translateStarPitchHitIndex(star - 1);
         if ((s8)starIndex != -1 && g_Challenge._43C2[(s8)starIndex] == 0) {
-            swing = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing + 11;
-            pitch = Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch + 11;
+            swing = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarSwing);
+            pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[group][member].stats.NonCaptainStarPitch);
         } else {
-            swing = star - 1;
-            pitch = (u8)star - 1;
+            swing = (star - 1) & 0xFF;
+            pitch = ((u8)star - 1) & 0xFF;
         }
     }
     swingIcon = translateStarSwing(swing);

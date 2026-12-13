@@ -6,6 +6,7 @@
  * copy's _half/_three local statics in this TU's .rodata, pushing every
  * constant-pool entry past the offsets the linked module actually has. */
 #define SQRT2_LINKAGE static
+#define REP_HEADER_DATA_FN getRepHeaderData_ballVisuals
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -13,6 +14,7 @@
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
 #include "Dolphin/stl.h"
+#include "Unknown/sub.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/File_0x80052734.h"
@@ -24,13 +26,7 @@
 #include "HugeAnimStruct.h"
 
 extern void setScissorAndProjection(int);
-extern void SetDisplayStateTexture(void* texture, int arg1, int arg2);
 extern void addDrawCallback(s32 arg0, void* arg1);
-extern void fn_80023EEC(void* list, Vec* buffer, s32 capacity);
-extern void fn_80023E48(void* list, Vec* point);
-extern void fn_80023D4C(void* list, Vec* out);
-extern BOOL fn_80023DFC(void* list, Vec* out);
-extern BOOL fn_80023D98(void* list, Vec* out);
 
 extern u8 drawBufferIndex;
 extern u8 lbl_80366158[0x30];
@@ -76,12 +72,6 @@ typedef struct TrailDrawRecord {
     /*0x8*/ TrailMesh* meshes[2];
 } TrailDrawRecord;
 
-typedef struct TrailPointList {
-    /*0x00*/ u8 _00[8];
-    /*0x08*/ s32 count;
-    /*0x0C*/ u8 _0C[0x1C - 0xC];
-} TrailPointList;
-
 typedef struct TrailDrawNode {
     /*0x00*/ u8 _00[0x14];
     /*0x14*/ Vec* direction;
@@ -102,7 +92,7 @@ typedef struct BallModel {
 #define BOMB_MODELS ((BallModel*)hugeAnimStruct.actorEntries)
 
 void fn_3_67C34(void* arg);
-s32 fn_3_67EF0(TrailPointList* list, s32 capacity, Vec* positions, u32* colors, u32 color, f32 width,
+s32 fn_3_67EF0(VecRing* list, s32 capacity, Vec* positions, u32* colors, u32 color, f32 width,
                Vec* capPositions, u32* capColors, Vec* direction);
 
 static u8 starBallOffsets[16] = { 0x00, 0x00, 0x00, 0x0C, 0x0D, 0x07, 0x07, 0x0A, 0x0B, 0x08, 0x09 };
@@ -144,12 +134,13 @@ static TrailDrawRecord lbl_3_data_69A0[2] = {
     { 0, fn_3_67C34 },
 };
 
+static u8 lbl_3_bss_16AC[0x7C]; // Unreferenced end of the local trail storage.
 static f32 lbl_3_bss_16A8;
 static f32 lbl_3_bss_16A4;
 static s32 lbl_3_bss_16A0;
 static s32 lbl_3_bss_169C;
 static TrailMesh lbl_3_bss_164C[2][2];
-static TrailPointList lbl_3_bss_1630;
+static VecRing lbl_3_bss_1630;
 static Vec lbl_3_bss_1360[60] ATTRIBUTE_ALIGN(32);
 static u8 lbl_3_bss_11E0[0x180] ATTRIBUTE_ALIGN(32);
 static u8 lbl_3_bss_1060[0x180] ATTRIBUTE_ALIGN(32);
@@ -159,7 +150,7 @@ static Vec lbl_3_bss_260[2][8] ATTRIBUTE_ALIGN(32);
 static u32 lbl_3_bss_220[2][8] ATTRIBUTE_ALIGN(32);
 static s32 lbl_3_bss_20C;
 static s32 lbl_3_bss_208;
-static TextureRecord* lbl_3_bss_204;
+static TextureBody* lbl_3_bss_204;
 static s32 lbl_3_bss_200;
 
 static inline void stopBallTrail(void) {
@@ -832,125 +823,116 @@ void displayBallTrail(void) {
 }
 
 // .text:0x00067EF0 size:0x700 mapped:0x806A6F84
-s32 fn_3_67EF0(TrailPointList* list, s32 capacity, Vec* positions, u32* colors, u32 color, f32 width,
+s32 fn_3_67EF0(VecRing* list, s32 capacity, Vec* positions, u32* colors, u32 color, f32 width,
                Vec* capPositions, u32* capColors, Vec* direction) {
     Mtx m;
     // [0..1]: the two most recent trail points (view space); [2..3]: the current segment's
     // endpoints projected to a common depth.
     Vec pts[4];
-    Vec e;
-    Vec d;
-    s32 alpha;
+    Vec normals[2];
     s32 cur;
     s32 n;
+    s32 visible;
     s32 i;
     s32 sign;
-    s32 k;
-    Vec* prev;
-    Vec* pa;
-    Vec* pb;
-    Vec* pe;
     f32 angle;
+    u8 alpha = color & 0xFF;
+    u8 firstAlpha;
+    s32 fade;
     f32 tmp;
 
-    *colors = color;
-    alpha = color & 0xFF;
+    colors[0] = color;
     PSMTXCopy(returnFloatFromModeIndex(0)->view, m);
     cur = 1;
     n = 0;
     fn_80023DFC(list, &pts[0]);
     PSMTXMultVec(m, &pts[0], &pts[0]);
-    pa = &pts[2];
-    pb = &pts[3];
-    pe = &e;
     while (fn_80023D98(list, &pts[cur])) {
         PSMTXMultVec(m, &pts[cur], &pts[cur]);
-        prev = &pts[cur == 0];
-        if (pts[cur].z == prev->z) {
-            memcpy(pa, prev, sizeof(Vec));
-            memcpy(pb, &pts[cur], sizeof(Vec));
-        } else if (0.0f != prev->z) {
-            pts[2].x = prev->x * pts[cur].z / prev->z;
-            pts[2].y = prev->y * pts[cur].z / prev->z;
-            pts[2].z = prev->z;
-            memcpy(pb, &pts[cur], sizeof(Vec));
+        if (pts[cur].z == pts[!cur].z) {
+            memcpy(&pts[2], &pts[!cur], sizeof(Vec));
+            memcpy(&pts[3], &pts[cur], sizeof(Vec));
+        } else if (pts[!cur].z != 0.0f) {
+            pts[2].x = pts[!cur].x * pts[cur].z / pts[!cur].z;
+            pts[2].y = pts[!cur].y * pts[cur].z / pts[!cur].z;
+            pts[2].z = pts[!cur].z;
+            memcpy(&pts[3], &pts[cur], sizeof(Vec));
         } else {
-            memcpy(pa, prev, sizeof(Vec));
-            pts[3].x = pts[cur].x * prev->z / pts[cur].z;
-            pts[3].y = pts[cur].y * prev->z / pts[cur].z;
+            memcpy(&pts[2], &pts[!cur], sizeof(Vec));
+            pts[3].x = pts[cur].x * pts[!cur].z / pts[cur].z;
+            pts[3].y = pts[cur].y * pts[!cur].z / pts[cur].z;
             pts[3].z = pts[cur].z;
         }
-        PSVECSubtract(pa, pb, &d);
-        d.z = 0.0f;
-        if (PSVECMag(&d) != 0.0f) {
-            PSVECNormalize(&d, pe);
-            memcpy(&positions[n * 2], prev, sizeof(Vec));
-            PSVECScale(pe, width, &positions[n * 2 + 1]);
+        PSVECSubtract(&pts[2], &pts[3], &normals[0]);
+        normals[0].z = 0.0f;
+        if (PSVECMag(&normals[0])) {
+            PSVECNormalize(&normals[0], &normals[1]);
+            memcpy(&positions[n * 2], &pts[!cur], sizeof(Vec));
+            PSVECScale(&normals[1], width, &positions[n * 2 + 1]);
             cur ^= 1;
             n++;
         }
     }
-    prev = &pts[cur == 0];
-    memcpy(&positions[n * 2], prev, sizeof(Vec));
-    memcpy(&positions[n * 2 + 1], prev, sizeof(Vec));
+    memcpy(&positions[n * 2], &pts[!cur], sizeof(Vec));
+    memcpy(&positions[n * 2 + 1], &pts[!cur], sizeof(Vec));
     colors[n] = 0xFFFFFF00;
-    n = n * alpha / 255;
+    visible = n * alpha / 255;
 
-    PSVECNormalize(&positions[1], &d);
+    PSVECNormalize(&positions[1], &normals[0]);
     PSVECSubtract(&positions[0], &positions[2], &pts[0]);
-    if (PSVECMag(&pts[0]) != 0.0f) {
+    if (PSVECMag(&pts[0])) {
         PSVECNormalize(&pts[0], &pts[0]);
     }
-    angle = acos(PSVECDotProduct(&pts[0], &d));
-    d.z = -d.y;
-    d.y = d.x;
-    d.x = d.z;
-    d.z = 0.0f;
+    angle = acos(PSVECDotProduct(&pts[0], &normals[0]));
+    normals[0].z = -normals[0].y;
+    normals[0].y = normals[0].x;
+    normals[0].x = normals[0].z;
+    normals[0].z = 0.0f;
 
-    for (i = 0; i < n; i++) {
+    color &= 0xFFFFFF00;
+    for (i = 0; i < visible; i++) {
         memcpy(&pts[0], &positions[i * 2], sizeof(Vec));
         if (direction != NULL) {
-            PSVECScale(direction, width * (n - i) / n, pe);
+            PSVECScale(direction, width * (visible - i) / visible, &normals[1]);
         } else {
-            PSVECScale(&positions[i * 2 + 1], (f32)(n - i) / n, pe);
-            e.z = -e.y;
-            e.y = e.x;
-            e.x = e.z;
-            e.z = 0.0f;
+            PSVECScale(&positions[i * 2 + 1], (f32)(visible - i) / visible, &normals[1]);
+            normals[1].z = -normals[1].y;
+            normals[1].y = normals[1].x;
+            normals[1].x = normals[1].z;
+            normals[1].z = 0.0f;
         }
-        PSVECAdd(&pts[0], pe, &positions[i * 2]);
-        PSVECSubtract(&pts[0], pe, &positions[i * 2 + 1]);
-        colors[i] = (color & 0xFFFFFF00) | ((alpha * (n - i) / n) & 0xFF);
+        PSVECAdd(&pts[0], &normals[1], &positions[i * 2]);
+        PSVECSubtract(&pts[0], &normals[1], &positions[i * 2 + 1]);
+        colors[i] = color | (u8)(alpha * (visible - i) / visible);
     }
 
-    if (positions[0].z >= positions[(n - 1) * 2].z) {
+    if (positions[0].z >= positions[(visible - 1) * 2].z) {
         sign = -1;
     } else {
         sign = 1;
     }
-    PSMTXRotAxisRad(m, &d, angle * -sign);
-
+    PSMTXRotAxisRad(m, &normals[0], angle * -sign);
     for (i = 0; i < 2; i++) {
         if (direction != NULL) {
-            PSVECScale(direction, width, &d);
-            tmp = -d.y;
-            d.y = d.x;
-            d.x = tmp;
+            PSVECScale(direction, width, &normals[0]);
+            tmp = normals[0].x;
+            normals[0].x = -normals[0].y;
+            normals[0].y = tmp;
         } else {
-            PSVECSubtract(&positions[i], &positions[i + 2], &d);
-            if (PSVECMag(&d) != 0.0f) {
-                PSVECNormalize(&d, &d);
+            PSVECSubtract(&positions[i], &positions[i + 2], &normals[0]);
+            if (PSVECMag(&normals[0])) {
+                PSVECNormalize(&normals[0], &normals[0]);
             } else {
-                d.y = 0.0f;
-                d.z = 0.0f;
-                d.x = 1.0f;
+                normals[0].y = 0.0f;
+                normals[0].z = 0.0f;
+                normals[0].x = 1.0f;
             }
-            PSVECScale(&d, width, &d);
+            PSVECScale(&normals[0], width, &normals[0]);
         }
-        PSMTXMultVec(m, &d, &d);
-        PSVECAdd(&positions[i], &d, &capPositions[i]);
+        PSMTXMultVec(m, &normals[0], &normals[0]);
+        PSVECAdd(&positions[i], &normals[0], &capPositions[i]);
         memcpy(&capPositions[i + 2], &positions[i], sizeof(Vec));
-        PSVECSubtract(&positions[i], &d, &capPositions[i + 4]);
+        PSVECSubtract(&positions[i], &normals[0], &capPositions[i + 4]);
     }
 
     capColors[0] = colors[0];
@@ -960,21 +942,21 @@ s32 fn_3_67EF0(TrailPointList* list, s32 capacity, Vec* positions, u32* colors, 
         angle = 3.1415927f - angle;
     }
     angle /= 1.5707964f;
-    alpha = colors[0] & 0xFF;
+    firstAlpha = colors[0];
     capColors[1] &= 0xFFFFFF00;
     capColors[2] &= 0xFFFFFF00;
-    k = (u32)alpha * angle;
+    fade = firstAlpha * angle;
     colors[0] &= 0xFFFFFF00;
-    capColors[1] |= k & 0xFF;
-    capColors[2] |= k & 0xFF;
-    colors[0] |= (alpha - k) & 0xFF;
-
-    memset(&positions[n * 2], 0, (capacity - n) * sizeof(Vec) * 2);
-    memset(&colors[n], 0, (capacity - n) * sizeof(u32));
+    capColors[1] |= (u8)fade;
+    capColors[2] |= (u8)fade;
+    firstAlpha = firstAlpha - fade;
+    colors[0] |= firstAlpha;
+    memset(&positions[visible * 2], 0, (capacity - visible) * (2 * sizeof(Vec)));
+    memset(&colors[visible], 0, (capacity - visible) * sizeof(u32));
     DCStoreRangeNoSync(positions, capacity * 2 * sizeof(Vec));
     DCStoreRangeNoSync(colors, capacity * sizeof(u32));
-    DCStoreRangeNoSync(capPositions, sizeof(Vec) * 6);
-    DCStoreRangeNoSync(capColors, sizeof(u32) * 6);
+    DCStoreRangeNoSync(capPositions, 6 * sizeof(Vec));
+    DCStoreRangeNoSync(capColors, 6 * sizeof(u32));
     return sign;
 }
 
@@ -1010,7 +992,7 @@ void fn_3_67C34(void* arg) {
     GXSetNumIndStages(0);
     GXSetTevDirect(GX_TEVSTAGE0);
     if (lbl_3_bss_204 != NULL) {
-        ((u8*)lbl_3_bss_204)[0xD] = 0;
+        lbl_3_bss_204->wrapT = 0;
         SetDisplayStateTexture(lbl_3_bss_204, 0, 0);
     }
     if (lbl_3_bss_204 != NULL) {
@@ -1114,12 +1096,39 @@ void fn_3_678B8(void) {
     removeCurrentDrawingItem();
 }
 
-// .text:0x00067620 size:0x298 mapped:0x806A66B4
-void setupBallTrailEffect(int type, u16 duration) {
+static inline void buildTrailStrip(void) {
     u8* dl;
     u8* start;
-    u8* src;
+    int i;
+
+    lbl_3_bss_11E0[0] = GX_TRIANGLESTRIP;
+    start = dl = lbl_3_bss_11E0;
+    dl[1] = 0;
+    dl[2] = 120;
+    dl[3] = 0;
+    dl[4] = 0;
+    dl[5] = 2;
+    dl[6] = 1;
+    dl[7] = 0;
+    dl[8] = 3;
+    dl += 9;
+
+    i = 1;
+    do {
+        *dl++ = i * 2;
+        *dl++ = i;
+        *dl++ = 6 - (i & 1) * 2;
+        *dl++ = i * 2 + 1;
+        *dl++ = i;
+        *dl++ = 7 - (i & 1) * 2;
+    } while (++i < 60);
+    DCStoreRangeNoSync(start, dl - start);
+}
+
+// .text:0x00067620 size:0x298 mapped:0x806A66B4
+void setupBallTrailEffect(int type, u16 duration) {
     u8* dst;
+    u8* src;
     int i;
 
     lbl_3_bss_16A0 = type;
@@ -1143,30 +1152,10 @@ void setupBallTrailEffect(int type, u16 duration) {
         lbl_3_bss_208 = duration;
         lbl_3_bss_16A4 = 255.0f / lbl_3_bss_208;
     }
-    lbl_3_bss_204 = lbl_3_data_6880[type].texture;
+    lbl_3_bss_204 = (TextureBody*)lbl_3_data_6880[type].texture;
     fn_80023EEC(&lbl_3_bss_1630, lbl_3_bss_1360, lbl_3_data_6880[type].length);
 
-    lbl_3_bss_11E0[0] = GX_TRIANGLESTRIP;
-    start = dl = lbl_3_bss_11E0;
-    dl[1] = 0;
-    dl[2] = 120;
-    dl[3] = 0;
-    dl[4] = 0;
-    dl[5] = 2;
-    dl[6] = i = 1;
-    dl[7] = 0;
-    dl[8] = 3;
-    dl += 9;
-    do {
-        *dl++ = i * 2;
-        *dl++ = i;
-        *dl++ = 6 - (i & 1) * 2;
-        *dl++ = i * 2 + 1;
-        *dl++ = i;
-        *dl++ = 7 - (i & 1) * 2;
-    } while (++i < 60);
-    DCStoreRangeNoSync(start, dl - start);
-
+    buildTrailStrip();
     src = lbl_3_bss_11E0;
     memcpy(lbl_3_bss_1060, src, 3);
     dst = lbl_3_bss_1060;

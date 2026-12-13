@@ -226,7 +226,6 @@ extern f32 lbl_803CBBE0;
 extern u8 lbl_803CBBE4;
 
 void fn_8000F534(UIRecord* rec, s32 arg);
-void fn_8000CC4C(void* layout, void* part, void* src, u32 offset, u32 size);
 void fn_800B24D4(s32 arg);
 void fn_800B27DC(void* proj, s32 arg);
 
@@ -349,7 +348,7 @@ void maybeProcessUIUpdates(void) {
             if (rec->textureOverride[j] != UI_NO_OVERRIDE) {
                 part = getTableEntry(getTableEntry(ELEMENT_TABLE(rec->textureSlot), rec->elementIndex), j);
                 frame = part->frames;
-                fn_8000CC4C(textureContainerSlots[rec->textureSlot].layout, part, &rec->textureOverride[j],
+                fn_8000CC4C(textureContainerSlots[rec->textureSlot].layout, (u8*)part, &rec->textureOverride[j],
                             (u32)&frame->textureIndex - (u32)frame, sizeof(u16));
             }
         }
@@ -707,7 +706,7 @@ void setIndicatorSlotState(DrawingSceneStruct* node, int slot, int handle, int e
     texture = getFrameTexture(textureSlot, elementBase, state);
     part = getTableEntry(getTableEntry(ELEMENT_TABLE(textureSlot), element), handle);
     frame = part->frames;
-    fn_8000CC4C(textureContainerSlots[textureSlot].layout, part, &texture, (u32)&frame->textureIndex - (u32)frame,
+    fn_8000CC4C(textureContainerSlots[textureSlot].layout, (u8*)part, &texture, (u32)&frame->textureIndex - (u32)frame,
                 sizeof(texture));
 }
 
@@ -727,7 +726,7 @@ void fn_8003656C(DrawingSceneStruct* node, int slot, int handle, int elementBase
     color = getFrameColor(textureSlot, elementBase, state);
     part = getTableEntry(getTableEntry(ELEMENT_TABLE(textureSlot), element), handle);
     frame = part->frames;
-    fn_8000CC4C(layout, part, &color, (u32)&frame->color - (u32)frame, sizeof(color));
+    fn_8000CC4C(layout, (u8*)part, &color, (u32)&frame->color - (u32)frame, sizeof(color));
 }
 
 void fn_8003664C(int id, int handle, u16 value, s32 partSel) {

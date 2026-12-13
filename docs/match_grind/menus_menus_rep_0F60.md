@@ -1,33 +1,33 @@
-# menus/menus/rep_0F60  (.text 98.69%, 14/25 functions matched)
-readability pass pending: none
-| function | status | pct | what is left (one line) |
-|---|---|---|---|
-| fn_2_8D270 | exhausted | 99.96 | layout loads into r3 then `mr r24, r3` in the target; ours loads straight into r24 |
-| fn_2_8B158 | pending | 99.44 | near-miss, not worked here |
-| fn_2_8B2C0 | pending | 96.28 | near-miss, not worked here |
-| fn_2_8CCCC | pending | 94.11 | near-miss, not worked here |
-| fn_2_8CD58 | pending | 92.28 | near-miss, not worked here |
-| fn_2_8D9DC | pending | 95.13 | near-miss, not worked here |
-| fn_2_8DCD8 | pending | 99.95 | near-miss, not worked here |
-| fn_2_8DFB0 | pending | 98.57 | near-miss, not worked here |
-| fn_2_8E6A4 | pending | 92.15 | near-miss, not worked here |
-| fn_2_8E8A4 | pending | 93.02 | near-miss, not worked here |
-| fn_2_8EA80 | pending | 95.64 | near-miss, not worked here |
+# menus/menus/rep_0F60  (.text 99.92%, 22/25 functions matched)
 
-## fn_2_8D270
-dead ends:
-- layout: `void *` or `s32` local, all three file locals `void *`, `layout = 0` / all initialised, assignment inside the if, `if ((layout = files[1]) != 0)`, `if (files[1])` with the assignment inside (both orders), LoadActorLayout(files[1]) with layout kept for later, geo/skn load order, a static inline helper for the four model calls: none moves the copy.
-- Declaration order: actor at every position, tex at every position, 40 random orders, all six layout/geo/skn orders; match_sweep round 1 (75 variants) found nothing.
-- `&pool[idx]` / `records[idx]` with an untyped (byte-offset) actor-table entry: 97.87; the byte-offset forms everywhere reach the same 99.96 as the typed form, so they are not kept.
-worked:
-- Structure from the DOL sibling fn_80017814 (relocate loop to 15, `else return`, `bone` locals) plus captain_model_load's hand-model switch; six-group character switch read from the jump table: 63.6 -> 96.9.
-- characterAndBallDisplayRelated prototyped `(entry, u16, u16, ...)`; bone ids read into `s32 bone` before callDSInsertListObject: 98.6.
-- Char id (+0x252) and record index (+0x255) read as s8 fields, not `(s8)` casts on a u8: 99.4.
-- `header` declared after `i` and assigned after the declarations; actor declared after tex: 99.92.
-- Typed `ActorObjectEntry` / `ActorObjectTable` (rep_0F60.c now includes File_0x800bdd74.h) so every index of idx is an array index: 99.79; setHandModelAttached and fn_80014990 prototyped with `int` (fn_80014990's definition takes `int index`): 99.96.
-next: same r3/r24 copy is the open item in main/Unknown/model fn_80017814; a fix found for either applies to both.
+| function | status | pct | what is left |
+| --- | --- | ---: | --- |
+| fn_2_8EA80 | pending | 99.94 | Register for the record address |
+| fn_2_8E8A4 | pending | 97.43 | Constant lifetime and frame size |
+| fn_2_8E6A4 | pending | 99.92 | Register for the record address |
 
-## Open questions
-- Rep0F60Obj bone slots 1, 2, 3, 4 (_16A), 19, 25, 36, 46 are bone-id shaped; no bone enum exists yet.
-- The local Rep0F60Huge/Rep0F60Obj/Rep0F60Record views duplicate HugeAnimStruct.h; the file should move to the shared header (HUGE_ANIM_OBJECT_T) once its near-miss functions settle.
-- setHandModelAttached is declared `s32 playerIdx` in include/Unknown/File_0x8001d180.h; this unit's codegen wants `int`.
+## fn_2_8EA80
+
+See fn_2_8E6A4. The same two instructions differ in this caller. A separate record pointer in fn_2_8D9DC does not change the score.
+
+## fn_2_8E8A4
+
+Retail keeps CHAR_ID_TOADSWORTH in r25 through the loop. MWCC loads it into r5 inside the loop and reserves 0x20 stack bytes instead of 0x30. A named constant before the loop does not change this.
+
+## fn_2_8E6A4
+
+Retail computes the address of the record at +0xC04 in r0. MWCC uses r4. Keep the model slot as s16 after the selector switch. Assigning the slot before the switch lowers fn_2_8D9DC to 95.45%.
+
+## Challenge map model loading
+
+- fn_2_8DCD8 passes modelCount to initActorArray. The final loop comparison in fn_2_8DB14 leaves that signed halfword in r3. The allocator uses the count to reserve one 0x86A0-byte buffer per actor.
+- In fn_2_8C910 the 19 model triples precede three animation groups of 7, 2 and 7. Use an int source index and s32 indices for the last six offsets.
+- fn_2_8D270 relocates up to 15 nonzero archive words. A null layout at word 1 stops the load. A present word 5 initializes the animation state. The code uses that state without another null check.
+- Each model record at +0xC04 has a 0x27C stride. The lookup table at +0x162 stores 120 u16 indices. Read each bone ID through the bone pointer array. Skip 0xFFFF. The code has no upper-bound check on the other IDs.
+- The character byte at +0x252 selects attached hands. Monty uses 4 and 5. Petey uses 2 and 3. Goomba and Paragoomba use 6 and 7. Other characters use 1 and 0. Paragoomba also calls fn_800637D4 before initSpecialHandBones.
+- fn_2_8CCCC writes the sequence ID at +0x64 even if the transition mode is not 3. Mode 3 becomes 1.
+
+## Challenge map orientation
+
+- The pointer at +0x2D94 addresses 0x28-byte actor entries. Position starts at +4 and rotation at +0x10. The setup loop also clears the callback at +0 and a byte at +0x26.
+- fn_2_8ACE0 negates the X and Z deltas. It passes Z in f1 and X in f2 to fn_2_4A1E8. The caller reloads only f1 after the zero tests. The X product remains live in f2. The same code appears inline in fn_2_8AEE0.

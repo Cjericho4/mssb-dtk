@@ -1,4 +1,4 @@
-#include "mssbTypes.h"
+#include "Unknown/File_0x8004a328.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/File_0x8004ca6c.h"
 #include "Unknown/File_0x8004cc18.h"
@@ -9,33 +9,6 @@
 
 // 0x8004A328-0x8004ABD8: the memory-card message box, with its .data table
 // (docs/splits.md, 2026-12-04 round 3).
-
-/* The object a message box is opened for (cardCheck, or a menu's own copy);
- * only the fields this unit touches are named. */
-typedef struct MessageBoxOwner {
-    /* 0x00 */ u8 _00[3];
-    /* 0x03 */ u8 port;         // controller port that answers the box
-    /* 0x04 */ u8 unk04;
-    /* 0x05 */ u8 _05[0x3E - 0x05];
-    /* 0x3E */ u8 unk3E;        // 1 while a box is open; fn_8004A328 sets 2 when it is 0
-    /* 0x3F */ u8 msgId;        // index into lbl_800FB5C0
-    /* 0x40 */ u8 unk40;
-    /* 0x41 */ u8 unk41;
-    /* 0x42 */ u8 _42[2];
-    /* 0x44 */ u8 unk44;
-    /* 0x45 */ u8 result;
-    /* 0x46 */ u8 unk46;
-    /* 0x47 */ u8 unk47;
-    /* 0x48 */ u8 unk48;
-    /* 0x49 */ u8 unk49;        // a style-10 message is on screen
-    /* 0x4A */ u16 unk4A;       // its text id
-    /* 0x4C */ u8 style;        // copy of the open entry for the box task
-    /* 0x4D */ u8 unk4D;
-    /* 0x4E */ u8 unk4E;
-    /* 0x4F */ u8 unk4F;
-    /* 0x50 */ u16 textId;
-    /* 0x52 */ u8 _52[0x5C - 0x52];
-} MessageBoxOwner; // size 0x5C
 
 /* One message: its text, the kind of box (selects the task) and how it is drawn. */
 typedef struct MessageBoxEntry {
@@ -61,7 +34,6 @@ typedef struct MessageBoxTask {
     /* 0x1B */ u8 unk1B;
 } MessageBoxTask;
 
-extern MessageBoxOwner cardCheck;
 extern Unk803C5F74 lbl_803C5F74;
 extern u8 lbl_800EFBA4[0x10];
 extern Text00110Ctl* menuControlVariables;

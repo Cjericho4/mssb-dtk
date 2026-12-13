@@ -27,14 +27,13 @@ Unknown/File_0x800096dc.c:
 	extabindex  start:0x80006CA8 end:0x80006CB4
 	.text       start:0x800096DC end:0x800097A0
 	.rodata     start:0x800E6550 end:0x800E6588
-	.data       start:0x800E8EE8 end:0x800E8F08
 
 Unknown/File_0x800097a0.c:
 	extab       start:0x80005638 end:0x80005640
 	extabindex  start:0x80006CB4 end:0x80006CC0
 	.text       start:0x800097A0 end:0x80009E94
 	.rodata     start:0x800E6588 end:0x800E65D0
-	.data       start:0x800E8F08 end:0x800E8F44
+	.data       start:0x800E8AA8 end:0x800E8F44
 
 Unknown/File_0x80009e94.c:
 	.text       start:0x80009E94 end:0x8000A0AC
@@ -1395,15 +1394,21 @@ Unknown/File_0x800acf14.c:
 	.bss        start:0x803C7898 end:0x803C78A4 align:4 common
 
 Unknown/movie.c:
-	extab       start:0x80006808 end:0x800068E8
-	extabindex  start:0x8000876C end:0x800088BC
-	.text       start:0x800AD070 end:0x800B0724
+	extab       start:0x80006808 end:0x800068A8
+	extabindex  start:0x8000876C end:0x8000885C
+	.text       start:0x800AD070 end:0x800AFBF0
 	.rodata     start:0x800E7B50 end:0x800E7CB0
 	.data       start:0x801101C0 end:0x801112F0
-	.bss        start:0x803C78A4 end:0x803C7A24 align:4 common
+	.bss        start:0x803C78A4 end:0x803C78C4 align:4 common
 	.sdata      start:0x803CBAD8 end:0x803CBB10
-	.sbss       start:0x803CC170 end:0x803CC1B0
+	.sbss       start:0x803CC170 end:0x803CC1A8
 	.sdata2     start:0x803CCEE8 end:0x803CCF08
+
+Unknown/movie_stream.c:
+	extab       start:0x800068A8 end:0x800068E8
+	extabindex  start:0x8000885C end:0x800088BC
+	.text       start:0x800AFBF0 end:0x800B0724
+	.sbss       start:0x803CC1A8 end:0x803CC1B0
 
 Unknown/File_0x800b0724.c:
 	extab       start:0x800068E8 end:0x800068F0

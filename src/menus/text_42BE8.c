@@ -1,13 +1,126 @@
 #include "menus/text_42BE8.h"
+#include "menus/rep_08E8.h"
+#include "game/match_setup/match_loading.h"
+#include "Unknown/graphic.h"
+#include "Unknown/File_0x8004c094.h"
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
 #include "challenge/challenge_progress.h"
+#include "static/UnknownHomes_Static.h"
 
 extern ChallengeState *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A824C;
 extern u8 *lbl_2_bss_1A823C;
-extern u8 g_d_GameSettings[];
 extern u8 challengeCaptainCharIDs[];
+
+extern u8 CharacterHandFiles[];
+extern u8 HandPoseEventSetFiles[];
+
+Vec lbl_2_data_12EA8 = {0.8f, 0.8f, 0.8f};
+Vec lbl_2_data_12EB4 = {0.8f, 0.8f, 0.8f};
+
+struct {
+    MatchFileDescriptor files[54];
+    void *handFiles;
+    void *handPoseEventSets;
+} lbl_2_data_12EC0 = {
+    {
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x400431B4, 0x0EB1D800, 0x0002B22C},
+        {0x0000040B, 0x400396A0, 0x0EB49000, 0x00026ED4},
+        {0x0000040B, 0x4003ED8C, 0x0EB70000, 0x00028C4C},
+        {0x0000040B, 0x40036944, 0x0EB99000, 0x00022DF4},
+        {0x0000040B, 0x40039B44, 0x0EBBC000, 0x00026618},
+        {0x0000040B, 0x400320E4, 0x0EBE2800, 0x00021E2C},
+        {0x0000040B, 0x40030878, 0x0EC04800, 0x0001DD80},
+        {0x0000040B, 0x4002D3C4, 0x0EC22800, 0x0001B3EC},
+        {0x0000040B, 0x40035258, 0x0EC3E000, 0x000238DC},
+        {0x0000040B, 0x40041ED0, 0x0EC62000, 0x00029B84},
+        {0x0000040B, 0x400414AC, 0x0EC8C000, 0x0002D160},
+        {0x0000040B, 0x4002E988, 0x0ECB9800, 0x0001E0BC},
+        {0x0000040B, 0x4002FED0, 0x0ECD8000, 0x0001C398},
+        {0x0000040B, 0x4001FF28, 0x0ECF4800, 0x00015000},
+        {0x0000040B, 0x40032CF4, 0x0ED09800, 0x0001F4E4},
+        {0x0000040B, 0x40021EF4, 0x0ED29000, 0x00015114},
+        {0x0000040B, 0x40038998, 0x0ED3E800, 0x00023948},
+        {0x0000040B, 0x4001CE38, 0x0ED62800, 0x00011B30},
+        {0x0000040B, 0x40032FDC, 0x0ED74800, 0x00021154},
+        {0x0000040B, 0x4002ED24, 0x0ED96000, 0x0001E94C},
+        {0x0000040B, 0x40031490, 0x0EDB5000, 0x0001F824},
+        {0x0000040B, 0x40030370, 0x0EDD5000, 0x0001EB70},
+        {0x0000040B, 0x40030370, 0x0EDF4000, 0x0001EB70},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x40032428, 0x0EE58000, 0x0001F020},
+        {0x0000040B, 0x40036CD8, 0x0EE77800, 0x00023828},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4},
+        {0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4},
+        {0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4},
+        {0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+        {0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8},
+    },
+    CharacterHandFiles,
+    HandPoseEventSetFiles
+};
+
+DrawCallbackNode lbl_2_data_13228[2] = {{2, fn_2_487A0}, {2, fn_2_487A0}};
+u16 lbl_2_data_13238[2] = {22, 11};
+
+MatchFileDescriptor lbl_2_data_1323C =
+    {0x0000040B, 0x400B2CB8, 0x18E3F000, 0x00053454};
+
+MatchFileDescriptor menuBarsFileDescriptor =
+    {0x0000040B, 0x40076AE0, 0x18ED7000, 0x00036BC8};
+
+MatchFileDescriptor stadiumPreviewsFileDescriptor =
+    {0x0000040B, 0x4011EC24, 0x18F0E000, 0x000D8818};
+
+MatchFileDescriptor ChallengeTexFiles[7] = {
+    {0x0000040B, 0x40069DFC, 0x18E92800, 0x000408D0},
+    {0x0000040B, 0x4009947C, 0x18FE7000, 0x0002F758},
+    {0x0000040B, 0x4006DC60, 0x19016800, 0x00024F50},
+    {0x0000040B, 0x400A2AB4, 0x1903B800, 0x000371F8},
+    {0x0000040B, 0x400A97F4, 0x19073000, 0x00048EEC},
+    {0x0000040B, 0x4007B2D0, 0x190BC000, 0x0002B520},
+    {0x0000040B, 0x400AF4E8, 0x190E7800, 0x0004D804},
+};
+
+MatchFileDescriptor menuFontFileDescriptor =
+    {0x0000040B, 0x4023491C, 0x19135800, 0x00082928};
+
+
+Vec lbl_2_data_132EC = {0.0f, 0.0f, 0.0f};
+Vec lbl_2_data_132F8 = {0.0f, 0.0f, 0.0f};
+Vec lbl_2_data_13304 = {0.0f, 0.0f, 0.0f};
+Vec lbl_2_data_13310 = {0.0f, 0.0f, 0.0f};
+DrawCallbackNode lbl_2_data_1331C = {2, fn_2_481B8};
+ParticleBurstParams lbl_2_data_13324 = {
+    NULL, 4, 20, 80000, 30000,
+    {78000, 60, 10, 109000, 101000, 0, 60, 0xC35000, 0, 0, 0},
+    0xFFFFFF00, {0, 75000, 0}
+};
+ParticleBurstParams *lbl_2_data_13374 = &lbl_2_data_13324;
 
 // Number of saved lineup slots whose charID equals the argument.
 static inline s32 savedLineupCountOf(s32 charID) {
@@ -210,24 +323,26 @@ void fn_2_44184(void) {
 }
 
 void fn_2_44014(void) {
-    s32 i;
-    s32 j;
-    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        CharStaticIndex *cs = &characterStaticIndexes[i];
-        if (cs->hasOwnStarMissions == 1) {
-            ChallengeTrackingStruct *tr = &lbl_2_bss_1A8248->characters[i];
-            if ((s32)tr->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-                u8 *row = &cs->requirementRow;
-                for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-                    StarMissionRequirement *req = &starMissionRequirementsTable[*row][j];
-                    starMissionTrackingPair *pair = &tr->inGameMissionTracker[j];
-                    s32 type = req->type;
-                    s32 target = req->target;
-                    s32 minDifficulty = req->_6[0];
-                    if (type != STAR_MISSION_TYPE_NONE && pair->starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
-                        type == STAR_MISSION_TYPE_UNK_58 && lbl_2_bss_1A8248->_43C2[target] == 1 &&
-                        lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                        pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
+    E(int, CHAR_ID) charID;
+    s32 mission;
+    E(s16, STAR_MISSION_TYPE) type;
+    s16 entry;
+    s16 minLevel;
+    ChallengeTrackingStruct *character;
+
+    for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
+        if (characterStaticIndexes[charID].hasOwnStarMissions == TRUE) {
+            character = &lbl_2_bss_1A8248->characters[charID];
+            if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
+                for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
+                    type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
+                    entry = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].target;
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
+                    if (type != STAR_MISSION_TYPE_NONE &&
+                        character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
+                        type == STAR_MISSION_TYPE_UNK_58 && lbl_2_bss_1A8248->_43C2[entry] == TRUE &&
+                        lbl_2_bss_1A8248->difficulty >= minLevel) {
+                        character->inGameMissionTracker[mission].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
                     }
                 }
             }
@@ -236,95 +351,110 @@ void fn_2_44014(void) {
 }
 
 void fn_2_43E8C(void) {
-    s32 i;
-    s32 j;
-    CharStaticIndex *cs = characterStaticIndexes;
-    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++, cs++) {
-        if (cs->hasOwnStarMissions == 1) {
-            ChallengeTrackingStruct *tr = &lbl_2_bss_1A8248->characters[i];
-            if ((s32)tr->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-                u8 *row = &cs->requirementRow;
-                for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-                    StarMissionRequirement *req = &starMissionRequirementsTable[*row][j];
-                    starMissionTrackingPair *pair = &tr->inGameMissionTracker[j];
-                    s32 type = req->type;
-                    s32 minDifficulty = req->_6[0];
-                    if (type != STAR_MISSION_TYPE_NONE && pair->starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
-                        type == STAR_MISSION_TYPE_UNK_59 && lbl_2_bss_1A824C[0x1978F4] == 1 &&
-                        lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                        pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
+    E(int, CHAR_ID) charID;
+    s32 mission;
+    E(s16, STAR_MISSION_TYPE) type;
+    s16 minLevel;
+    ChallengeTrackingStruct *character;
+
+    for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
+        if (characterStaticIndexes[charID].hasOwnStarMissions == TRUE) {
+            character = &lbl_2_bss_1A8248->characters[charID];
+            if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
+                for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
+                    type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
+                    if (type != STAR_MISSION_TYPE_NONE &&
+                        character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
+                        type == STAR_MISSION_TYPE_UNK_59 && lbl_2_bss_1A824C[0x1978F4] == TRUE &&
+                        lbl_2_bss_1A8248->difficulty >= minLevel) {
+                        character->inGameMissionTracker[mission].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
                     }
                 }
             }
         }
     }
-    lbl_2_bss_1A824C[0x1978F4] = 0;
+    lbl_2_bss_1A824C[0x1978F4] = FALSE;
 }
 
 void fn_2_439D0(void) {
-    s32 i;
-    s32 j;
-    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        CharStaticIndex *cs = &characterStaticIndexes[i];
-        if (cs->hasOwnStarMissions == 1) {
-            ChallengeTrackingStruct *tr = &lbl_2_bss_1A8248->characters[i];
-            if ((s32)tr->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-                u8 *row = &cs->requirementRow;
-                for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-                    StarMissionRequirement *req = &starMissionRequirementsTable[*row][j];
-                    starMissionTrackingPair *pair = &tr->inGameMissionTracker[j];
-                    s32 type = req->type;
-                    s32 target = req->target;
-                    s32 flags = req->flags;
-                    s32 minDifficulty = req->_6[0];
-                    if (type != STAR_MISSION_TYPE_NONE && pair->starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED) {
-                        switch (type) {
-                        case 61:
-                            if (lbl_2_bss_1A8248->captain == flags && lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                                pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
-                            }
-                            break;
-                        case 60:
-                            if (lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                                pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
-                            }
-                            break;
-                        case 69:
-                            if (lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                                pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
-                            }
-                            break;
-                        case 66:
-                            if (*((u8 *)lbl_2_bss_1A8248 + 0x44F7) == 0) {
-                                pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
-                            }
-                            break;
-                        case 62:
-                            if (fn_2_44368() == TRUE && lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                                pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
-                            }
-                            break;
-                        case 63:
-                            if (lbl_2_bss_1A8248->captain == target && *((u8 *)lbl_2_bss_1A8248 + 0x44F6) == 0 && lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                                pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
-                            }
-                            break;
-                        case 64:
-                            if (fn_2_442E8() == TRUE && lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                                pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
-                            }
-                            break;
-                        case 67:
-                            if (fn_2_44238(i) == TRUE && lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                                pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
-                            }
-                            break;
-                        case 68:
-                            if (fn_2_44238(i) == TRUE && lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                                pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
-                            }
-                            break;
+    E(int, CHAR_ID) charID;
+    s32 mission;
+    E(s32, STAR_MISSION_TYPE) type;
+    s32 target;
+    E(s32, CHALLENGE_CAPTAIN) requiredCaptain;
+    s32 minLevel;
+    ChallengeTrackingStruct *character;
+
+    for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
+        if (characterStaticIndexes[charID].hasOwnStarMissions == TRUE) {
+            character = &lbl_2_bss_1A8248->characters[charID];
+            if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
+                for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
+                    type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
+                    target = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].target;
+                    requiredCaptain = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].flags;
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
+                    if (type == STAR_MISSION_TYPE_NONE ||
+                        character->inGameMissionTracker[mission].starMissionStatus != STAR_MISSION_TRACKING_NOT_COMPLETED) {
+                        continue;
+                    }
+                    switch (type) {
+                    case 61:
+                        if (lbl_2_bss_1A8248->captain == requiredCaptain && lbl_2_bss_1A8248->difficulty >= minLevel) {
+                            character->inGameMissionTracker[mission].starMissionStatus =
+                                STAR_MISSION_TRACKING_COMPLETED_SAVED;
                         }
+                        break;
+                    case 60:
+                        if (lbl_2_bss_1A8248->difficulty >= minLevel) {
+                            character->inGameMissionTracker[mission].starMissionStatus =
+                                STAR_MISSION_TRACKING_COMPLETED_SAVED;
+                        }
+                        break;
+                    case 69:
+                        if (lbl_2_bss_1A8248->difficulty >= minLevel) {
+                            character->inGameMissionTracker[mission].starMissionStatus =
+                                STAR_MISSION_TRACKING_COMPLETED_SAVED;
+                        }
+                        break;
+                    case 66:
+                        if ((s8)lbl_2_bss_1A8248->_44F3[0x44F7 - 0x44F3] == 0) {
+                            character->inGameMissionTracker[mission].starMissionStatus =
+                                STAR_MISSION_TRACKING_COMPLETED_SAVED;
+                        }
+                        break;
+                    case 62:
+                        if (fn_2_44368() == TRUE && lbl_2_bss_1A8248->difficulty >= minLevel) {
+                            character->inGameMissionTracker[mission].starMissionStatus =
+                                STAR_MISSION_TRACKING_COMPLETED_SAVED;
+                        }
+                        break;
+                    case 63:
+                        if (lbl_2_bss_1A8248->captain == target && (s8)lbl_2_bss_1A8248->_44F3[0x44F6 - 0x44F3] == 0 &&
+                            lbl_2_bss_1A8248->difficulty >= minLevel) {
+                            character->inGameMissionTracker[mission].starMissionStatus =
+                                STAR_MISSION_TRACKING_COMPLETED_SAVED;
+                        }
+                        break;
+                    case 64:
+                        if (fn_2_442E8() == TRUE && lbl_2_bss_1A8248->difficulty >= minLevel) {
+                            character->inGameMissionTracker[mission].starMissionStatus =
+                                STAR_MISSION_TRACKING_COMPLETED_SAVED;
+                        }
+                        break;
+                    case 67:
+                        if (fn_2_44238(charID) == TRUE && lbl_2_bss_1A8248->difficulty >= minLevel) {
+                            character->inGameMissionTracker[mission].starMissionStatus =
+                                STAR_MISSION_TRACKING_COMPLETED_SAVED;
+                        }
+                        break;
+                    case 68:
+                        if (fn_2_44238(charID) == TRUE && lbl_2_bss_1A8248->difficulty >= minLevel) {
+                            character->inGameMissionTracker[mission].starMissionStatus =
+                                STAR_MISSION_TRACKING_COMPLETED_SAVED;
+                        }
+                        break;
                     }
                 }
             }
@@ -333,100 +463,121 @@ void fn_2_439D0(void) {
 }
 
 void fn_2_4358C(void) {
-    s32 i;
-    s32 j;
-    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        CharStaticIndex *cs = &characterStaticIndexes[i];
-        if (cs->hasOwnStarMissions == 1) {
-            ChallengeTrackingStruct *tr = &lbl_2_bss_1A8248->characters[i];
-            if ((s32)tr->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-                u8 *row = &cs->requirementRow;
-                for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-                    StarMissionRequirement *req = &starMissionRequirementsTable[*row][j];
-                    starMissionTrackingPair *pair = &tr->inGameMissionTracker[j];
-                    s32 type = req->type;
-                    s32 target = req->target;
-                    s32 minDifficulty = req->_6[0];
-                    if (type != STAR_MISSION_TYPE_NONE && pair->starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED) {
-                        s32 mode = *(s16 *)(lbl_2_bss_1A823C + 0x30);
-                        if (mode == 3) {
-                            switch (type) {
-                            case STAR_MISSION_TYPE_UNK_73:
-                                if ((s8)lbl_2_bss_1A824C[0x197843] == 0 &&
-                                    lbl_2_bss_1A8248->opponentCaptain == target &&
-                                    lbl_2_bss_1A8248->difficulty >= minDifficulty &&
-                                    savedLineupCountOf(i) > 0) {
-                                    pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
-                                }
-                                break;
-                            case 0x42: {
-                                s32 count = 0;
-                                s32 k;
+    GameInitVariables *settings = &g_d_GameSettings;
+    ChallengeTrackingStruct *character;
+    E(int, CHAR_ID) charID;
+    s32 mission;
+    E(s32, STAR_MISSION_TYPE) type;
+    s32 k;
+    s32 target;
+    s32 count;
+    s32 minLevel;
+    E(s32, CHAR_ID) player;
+
+    for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
+        if (characterStaticIndexes[charID].hasOwnStarMissions == TRUE) {
+            character = &lbl_2_bss_1A8248->characters[charID];
+            if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
+                for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
+                    type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
+                    target = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].target;
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
+                    if (type == STAR_MISSION_TYPE_NONE ||
+                        character->inGameMissionTracker[mission].starMissionStatus != STAR_MISSION_TRACKING_NOT_COMPLETED) {
+                        continue;
+                    }
+                    if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 3) {
+                        switch (type) {
+                        case STAR_MISSION_TYPE_UNK_73:
+                            if ((s8)lbl_2_bss_1A824C[0x197843] == 0 && lbl_2_bss_1A8248->opponentCaptain == target &&
+                                lbl_2_bss_1A8248->difficulty >= minLevel) {
+                                count = 0;
                                 for (k = 0; k < (s32)ARRAY_COUNT(lbl_2_bss_1A8248->savedLineup); k++) {
-                                    if (lbl_2_bss_1A8248->savedLineup[k].charID == CHAR_ID_KOOPA_GREEN &&
-                                        lbl_2_bss_1A8248->difficulty >= minDifficulty) {
+                                    if (lbl_2_bss_1A8248->savedLineup[k].charID == charID) {
                                         count++;
                                     }
                                 }
-                                if (count == 0) {
-                                    *((u8 *)lbl_2_bss_1A8248 + 0x44F7) = 1;
-                                }
-                                break;
-                            }
-                            }
-                        } else if (mode == 5) {
-                            if (type == STAR_MISSION_TYPE_UNK_65 && (s8)lbl_2_bss_1A824C[0x197843] == 0 &&
-                                g_d_GameSettings[0x36] == i &&
-                                lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                                s32 bit = 1 << *((u8 *)lbl_2_bss_1A8248 + 0x4420);
-                                if ((tr->_8 & bit) == 0) {
-                                    tr->_8 |= bit;
-                                }
-                                if (tr->_8 == 0x1F) {
-                                    pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
+                                if (count > 0) {
+                                    character->inGameMissionTracker[mission].starMissionStatus =
+                                        STAR_MISSION_TRACKING_COMPLETED_SAVED;
                                 }
                             }
-                        } else if (mode == 4) {
-                            if (type == STAR_MISSION_TYPE_UNK_72 && (s8)lbl_2_bss_1A824C[0x197843] == 0 &&
-                                lbl_2_bss_1A8248->difficulty >= minDifficulty &&
-                                challenge_isCharRecruited(CHAR_ID_BOWSERJR) == 0 &&
-                                savedLineupCountOf(i) > 0) {
-                                pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
+                            break;
+                        case 66:
+                            count = 0;
+                            for (k = 0; k < (s32)ARRAY_COUNT(lbl_2_bss_1A8248->savedLineup); k++) {
+                                if (lbl_2_bss_1A8248->savedLineup[k].charID == CHAR_ID_KOOPA_GREEN &&
+                                    lbl_2_bss_1A8248->difficulty >= minLevel) {
+                                    count++;
+                                }
+                            }
+                            if (count == 0) {
+                                lbl_2_bss_1A8248->_44F3[0x44F7 - 0x44F3] = TRUE;
+                            }
+                            break;
+                        }
+                    } else if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 5) {
+                        player = settings->_36;
+                        if (type == STAR_MISSION_TYPE_UNK_65 && (s8)lbl_2_bss_1A824C[0x197843] == 0 && player == charID &&
+                            lbl_2_bss_1A8248->difficulty >= minLevel) {
+                            if (!(character->_8 & (1 << lbl_2_bss_1A8248->_4420[0]))) {
+                                character->_8 |= 1 << lbl_2_bss_1A8248->_4420[0];
+                            }
+                            if (character->_8 == 0x1F) {
+                                character->inGameMissionTracker[mission].starMissionStatus =
+                                    STAR_MISSION_TRACKING_COMPLETED_SAVED;
                             }
                         }
-                        if (type == STAR_MISSION_TYPE_UNK_71 && challenge_hasRecruitedEnoughNonBowserCharacters() == 1 &&
-                            lbl_2_bss_1A8248->difficulty >= minDifficulty && target == lbl_2_bss_1A8248->captain) {
-                            pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
+                    } else if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 4) {
+                        if (type == STAR_MISSION_TYPE_UNK_72 && (s8)lbl_2_bss_1A824C[0x197843] == 0 &&
+                            lbl_2_bss_1A8248->difficulty >= minLevel &&
+                            challenge_isCharRecruited(CHAR_ID_BOWSERJR) == FALSE) {
+                            count = 0;
+                            for (k = 0; k < (s32)ARRAY_COUNT(lbl_2_bss_1A8248->savedLineup); k++) {
+                                if (lbl_2_bss_1A8248->savedLineup[k].charID == charID) {
+                                    count++;
+                                }
+                            }
+                            if (count > 0) {
+                                character->inGameMissionTracker[mission].starMissionStatus =
+                                    STAR_MISSION_TRACKING_COMPLETED_SAVED;
+                            }
                         }
+                    }
+                    if (type == STAR_MISSION_TYPE_UNK_71 && challenge_hasRecruitedEnoughNonBowserCharacters() == TRUE &&
+                        lbl_2_bss_1A8248->difficulty >= minLevel &&
+                        target == lbl_2_bss_1A8248->captain) {
+                        character->inGameMissionTracker[mission].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
                     }
                 }
             }
         }
     }
-    lbl_2_bss_1A824C[0x1978F4] = 0;
 }
 
 void fn_2_43404(void) {
-    s32 i;
-    s32 j;
-    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        CharStaticIndex *cs = &characterStaticIndexes[i];
-        if (cs->hasOwnStarMissions == 1) {
-            ChallengeTrackingStruct *tr = &lbl_2_bss_1A8248->characters[i];
-            if ((s32)tr->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-                u8 *row = &cs->requirementRow;
-                for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-                    StarMissionRequirement *req = &starMissionRequirementsTable[*row][j];
-                    starMissionTrackingPair *pair = &tr->inGameMissionTracker[j];
-                    s32 type = req->type;
-                    s32 target = req->target;
-                    s32 minDifficulty = req->_6[0];
-                    s32 minPoints = req->_6[1];
-                    if (type != STAR_MISSION_TYPE_NONE && pair->starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
+    E(int, CHAR_ID) charID;
+    s32 mission;
+    E(s32, STAR_MISSION_TYPE) type;
+    s32 target;
+    s32 minLevel;
+    s32 coins;
+    ChallengeTrackingStruct *character;
+
+    for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
+        if (characterStaticIndexes[charID].hasOwnStarMissions == TRUE) {
+            character = &lbl_2_bss_1A8248->characters[charID];
+            if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
+                for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
+                    type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
+                    target = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].target;
+                    minLevel = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[0];
+                    coins = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission]._6[1];
+                    if (type != STAR_MISSION_TYPE_NONE &&
+                        character->inGameMissionTracker[mission].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED &&
                         type == STAR_MISSION_TYPE_UNK_70 && lbl_2_bss_1A8248->captain == target &&
-                        *(s16 *)((u8 *)lbl_2_bss_1A8248 + 0x43BC) >= minPoints * 100 &&
-                        lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                        pair->starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
+                        lbl_2_bss_1A8248->_43BC >= coins * 100 && lbl_2_bss_1A8248->difficulty >= minLevel) {
+                        character->inGameMissionTracker[mission].starMissionStatus = STAR_MISSION_TRACKING_COMPLETED_SAVED;
                     }
                 }
             }
@@ -435,28 +586,28 @@ void fn_2_43404(void) {
 }
 
 void fn_2_432EC(void) {
-    s32 i;
-    s32 j;
-    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        CharStaticIndex *cs = &characterStaticIndexes[i];
-        if (cs->hasOwnStarMissions == 1) {
-            ChallengeTrackingStruct *tr = &lbl_2_bss_1A8248->characters[i];
-            if ((s32)tr->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-                u8 *row = &cs->requirementRow;
-                for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-                    StarMissionDisplayRule *rule = &starMissionDisplayRules[*row][j];
-                    StarMissionRequirement *req = &starMissionRequirementsTable[*row][j];
-                    starMissionTrackingPair *pair = &tr->inGameMissionTracker[j];
-                    s32 type = req->type;
-                    s32 mode = rule->mode;
-                    s32 minStars = rule->minStars;
-                    s32 minScoutRow = rule->minScoutRow;
-                    if (type != STAR_MISSION_TYPE_NONE && pair->starMissionStatus < 0) {
-                        pair->shownOnPauseMenu = TRUE;
+    E(int, CHAR_ID) charID;
+    s32 mission;
+    E(s32, STAR_MISSION_TYPE) type;
+    s32 mode;
+    s32 minStars;
+    s32 minLevel;
+    ChallengeTrackingStruct *character;
+
+    for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
+        if (characterStaticIndexes[charID].hasOwnStarMissions == TRUE) {
+            character = &lbl_2_bss_1A8248->characters[charID];
+            if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
+                for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
+                    type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
+                    mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
+                    minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
+                    minLevel = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
+                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
+                        character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
-                    if (mode == 1 && fn_8006CDC0(i) >= minStars &&
-                        lbl_2_bss_1A8248->difficulty >= minScoutRow) {
-                        pair->shownOnPauseMenu = TRUE;
+                    if (mode == 1 && fn_8006CDC0(charID) >= minStars && lbl_2_bss_1A8248->difficulty >= minLevel) {
+                        character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                 }
             }
@@ -465,38 +616,39 @@ void fn_2_432EC(void) {
 }
 
 void fn_2_430F4(void) {
-    s32 i;
-    s32 j;
-    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        CharStaticIndex *cs = &characterStaticIndexes[i];
-        if (cs->hasOwnStarMissions == 1) {
-            ChallengeTrackingStruct *tr = &lbl_2_bss_1A8248->characters[i];
-            if ((s32)tr->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-                u8 *row = &cs->requirementRow;
-                for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-                    StarMissionDisplayRule *rule = &starMissionDisplayRules[*row][j];
-                    StarMissionRequirement *req = &starMissionRequirementsTable[*row][j];
-                    starMissionTrackingPair *pair = &tr->inGameMissionTracker[j];
-                    s32 type = req->type;
-                    s32 mode = rule->mode;
-                    s32 minStars = rule->minStars;
-                    s32 minScoutRow = rule->minScoutRow;
-                    if (mode != -1 && (s8)pair->shownOnPauseMenu == FALSE) {
+    E(int, CHAR_ID) charID;
+    s32 mission;
+    s16 minLevel;
+    s16 minStars;
+    s16 mode;
+    E(s16, STAR_MISSION_TYPE) type;
+    ChallengeTrackingStruct *character;
+
+    for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
+        if (characterStaticIndexes[charID].hasOwnStarMissions == TRUE) {
+            character = &lbl_2_bss_1A8248->characters[charID];
+            if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
+                for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
+                    type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
+                    minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
+                    minLevel = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
+                    mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
+                    if (mode != -1 && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE) {
                         switch (mode) {
                         case 2:
                             if (lbl_2_bss_1A8248->difficulty >= minStars) {
-                                pair->shownOnPauseMenu = TRUE;
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
-                        case 0x15:
-                            if (fn_2_44238(minStars) == TRUE && lbl_2_bss_1A8248->difficulty >= minScoutRow) {
-                                pair->shownOnPauseMenu = TRUE;
+                        case 21:
+                            if (fn_2_44238(minStars) == TRUE && lbl_2_bss_1A8248->difficulty >= minLevel) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
                         }
                     }
-                    if (type != STAR_MISSION_TYPE_NONE && pair->starMissionStatus < 0) {
-                        pair->shownOnPauseMenu = TRUE;
+                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
+                        character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                 }
             }
@@ -505,28 +657,29 @@ void fn_2_430F4(void) {
 }
 
 void fn_2_42FC8(void) {
-    s32 i;
-    s32 j;
-    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        CharStaticIndex *cs = &characterStaticIndexes[i];
-        if (cs->hasOwnStarMissions == 1) {
-            ChallengeTrackingStruct *tr = &lbl_2_bss_1A8248->characters[i];
-            if ((s32)tr->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-                u8 *row = &cs->requirementRow;
-                for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-                    StarMissionDisplayRule *rule = &starMissionDisplayRules[*row][j];
-                    StarMissionRequirement *req = &starMissionRequirementsTable[*row][j];
-                    starMissionTrackingPair *pair = &tr->inGameMissionTracker[j];
-                    s32 type = req->type;
-                    s32 mode = rule->mode;
-                    s32 minStars = rule->minStars;
-                    s32 minScoutRow = rule->minScoutRow;
-                    if (mode != -1 && (s8)pair->shownOnPauseMenu == FALSE && mode == 1 &&
-                        fn_8006CDC0(i) >= minStars && lbl_2_bss_1A8248->difficulty >= minScoutRow) {
-                        pair->shownOnPauseMenu = TRUE;
+    E(int, CHAR_ID) charID;
+    s32 mission;
+    s16 mode;
+    E(s16, STAR_MISSION_TYPE) type;
+    s16 minStars;
+    s16 minLevel;
+    ChallengeTrackingStruct *character;
+
+    for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
+        if (characterStaticIndexes[charID].hasOwnStarMissions == TRUE) {
+            character = &lbl_2_bss_1A8248->characters[charID];
+            if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
+                for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
+                    type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
+                    mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
+                    minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
+                    minLevel = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
+                    if (mode != -1 && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE &&
+                        mode == 1 && fn_8006CDC0(charID) >= minStars && lbl_2_bss_1A8248->difficulty >= minLevel) {
+                        character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
-                    if (type != STAR_MISSION_TYPE_NONE && pair->starMissionStatus < 0) {
-                        pair->shownOnPauseMenu = TRUE;
+                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
+                        character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                 }
             }
@@ -535,29 +688,28 @@ void fn_2_42FC8(void) {
 }
 
 void fn_2_42EB0(void) {
-    s32 i;
-    s32 j;
-    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        CharStaticIndex *cs = &characterStaticIndexes[i];
-        if (cs->hasOwnStarMissions == 1) {
-            ChallengeTrackingStruct *tr = &lbl_2_bss_1A8248->characters[i];
-            if ((s32)tr->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-                u8 *row = &cs->requirementRow;
-                for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-                    StarMissionDisplayRule *rule = &starMissionDisplayRules[*row][j];
-                    StarMissionRequirement *req = &starMissionRequirementsTable[*row][j];
-                    starMissionTrackingPair *pair = &tr->inGameMissionTracker[j];
-                    s32 type = req->type;
-                    s32 mode = rule->mode;
-                    s32 minStars = rule->minStars;
-                    s32 minScoutRow = rule->minScoutRow;
-                    if (mode != -1 && pair->shownOnPauseMenu == FALSE && mode == 0x12 &&
-                        lbl_2_bss_1A8248->difficulty >= minStars &&
-                        *((u8 *)lbl_2_bss_1A8248 + 0x442A) == 1) {
-                        pair->shownOnPauseMenu = TRUE;
+    E(int, CHAR_ID) charID;
+    s32 mission;
+    s32 minStars;
+    E(s32, STAR_MISSION_TYPE) type;
+    s32 mode;
+    ChallengeTrackingStruct *character;
+
+    for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
+        if (characterStaticIndexes[charID].hasOwnStarMissions == TRUE) {
+            character = &lbl_2_bss_1A8248->characters[charID];
+            if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
+                for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
+                    type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
+                    mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
+                    minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
+                    if (mode != -1 && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE &&
+                        mode == 18 && lbl_2_bss_1A8248->difficulty >= minStars &&
+                        lbl_2_bss_1A8248->_4423[0x442A - 0x4423] == TRUE) {
+                        character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
-                    if (type != STAR_MISSION_TYPE_NONE && pair->starMissionStatus < 0) {
-                        pair->shownOnPauseMenu = TRUE;
+                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
+                        character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                 }
             }
@@ -566,60 +718,197 @@ void fn_2_42EB0(void) {
 }
 
 void fn_2_42BE8(void) {
-    s32 i;
-    s32 j;
-    for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        CharStaticIndex *cs = &characterStaticIndexes[i];
-        if (cs->hasOwnStarMissions == 1) {
-            ChallengeTrackingStruct *tr = &lbl_2_bss_1A8248->characters[i];
-            if ((s32)tr->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-                u8 *row = &cs->requirementRow;
-                for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
-                    StarMissionDisplayRule *rule = &starMissionDisplayRules[*row][j];
-                    StarMissionRequirement *req = &starMissionRequirementsTable[*row][j];
-                    starMissionTrackingPair *pair = &tr->inGameMissionTracker[j];
-                    s32 type = req->type;
-                    s32 mode = rule->mode;
-                    s32 minStars = rule->minStars;
-                    s32 minScoutRow = rule->minScoutRow;
-                    s32 minDifficulty = rule->_8;
-                    if (mode != -1 && (s8)pair->shownOnPauseMenu == FALSE) {
+    E(int, CHAR_ID) charID;
+    s32 mission;
+    s16 mode;
+    E(s16, STAR_MISSION_TYPE) type;
+    s16 minStars;
+    s16 minLevel;
+    s16 difficulty;
+    ChallengeTrackingStruct *character;
+
+    for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
+        if (characterStaticIndexes[charID].hasOwnStarMissions == TRUE) {
+            character = &lbl_2_bss_1A8248->characters[charID];
+            if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
+                for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
+                    type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
+                    mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
+                    minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
+                    minLevel = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
+                    difficulty = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission]._8;
+                    if (mode != -1 && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE) {
                         switch (mode) {
-                            case 1:
-                                if (fn_8006CDC0(i) >= minStars && lbl_2_bss_1A8248->difficulty >= minScoutRow) {
-                                    pair->shownOnPauseMenu = TRUE;
-                                }
-                                break;
-                            case 22:
-                                if (challenge_isCharRecruited(minStars) == 1 &&
-                                    lbl_2_bss_1A8248->difficulty >= minScoutRow) {
-                                    pair->shownOnPauseMenu = TRUE;
-                                }
-                                break;
-                            case 24:
-                                if (*((u8 *)lbl_2_bss_1A8248 + 0x4426) != 0 && lbl_2_bss_1A8248->captain == minStars &&
-                                    lbl_2_bss_1A8248->difficulty >= minScoutRow) {
-                                    pair->shownOnPauseMenu = TRUE;
-                                }
-                                break;
-                            case 25:
-                                if ((*((u8 *)lbl_2_bss_1A8248 + 0x4426) & (1 << minScoutRow)) != 0 &&
-                                    lbl_2_bss_1A8248->captain == minStars &&
-                                    lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                                    pair->shownOnPauseMenu = TRUE;
-                                }
-                                break;
-                            case 26:
-                                if (fn_2_44238(minStars) == TRUE &&
-                                    lbl_2_bss_1A8248->opponentCaptain == minScoutRow &&
-                                    lbl_2_bss_1A8248->difficulty >= minDifficulty) {
-                                    pair->shownOnPauseMenu = TRUE;
-                                }
-                                break;
+                        case 1:
+                            if (fn_8006CDC0(charID) >= minStars && lbl_2_bss_1A8248->difficulty >= minLevel) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 22:
+                            if (challenge_isCharRecruited(minStars) == TRUE && lbl_2_bss_1A8248->difficulty >= minLevel) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 24:
+                            if (lbl_2_bss_1A8248->_4423[0x4426 - 0x4423] != 0 && lbl_2_bss_1A8248->captain == minStars &&
+                                lbl_2_bss_1A8248->difficulty >= minLevel) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 25:
+                            if ((lbl_2_bss_1A8248->_4423[0x4426 - 0x4423] & (1 << minLevel)) &&
+                                lbl_2_bss_1A8248->captain == minStars &&
+                                lbl_2_bss_1A8248->difficulty >= difficulty) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 26:
+                            if (fn_2_44238(minStars) == TRUE && lbl_2_bss_1A8248->opponentCaptain == minLevel &&
+                                lbl_2_bss_1A8248->difficulty >= difficulty) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
                         }
                     }
-                    if (type != STAR_MISSION_TYPE_NONE && pair->starMissionStatus < 0) {
-                        pair->shownOnPauseMenu = TRUE;
+                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
+                        character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// .text:0x00042708 size:0x4E0 mapped:0x8068179C
+void fn_2_42708(void) {
+    E(int, CHAR_ID) charID;
+    s32 mission;
+    BOOL recruited;
+    s16 mode;
+    E(s16, STAR_MISSION_TYPE) type;
+    s16 minStars;
+    s16 minScoutRow;
+    s16 difficulty;
+    ChallengeTrackingStruct *character;
+
+    for (charID = 0; charID < (s32)ARRAY_COUNT(characterStaticIndexes); charID++) {
+        if (characterStaticIndexes[charID].hasOwnStarMissions == TRUE) {
+            character = &lbl_2_bss_1A8248->characters[charID];
+            if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
+                for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
+                    type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
+                    mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
+                    minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
+                    minScoutRow = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
+                    difficulty = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission]._8;
+                    if (mode != -1 && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE) {
+                        switch (mode) {
+                        case 1:
+                            if (fn_8006CDC0(charID) >= minStars &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 3:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 1) && lbl_2_bss_1A8248->difficulty >= minStars) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 4:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 2) && lbl_2_bss_1A8248->difficulty >= minStars) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 5:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 4) && lbl_2_bss_1A8248->difficulty >= minStars) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 6:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 8) && lbl_2_bss_1A8248->difficulty >= minStars) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 7:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 0x10) && lbl_2_bss_1A8248->difficulty >= minStars) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 8:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 1) && lbl_2_bss_1A8248->captain == minStars &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 9:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 2) && lbl_2_bss_1A8248->captain == minStars &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 10:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 4) && lbl_2_bss_1A8248->captain == minStars &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 11:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 8) && lbl_2_bss_1A8248->captain == minStars &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 12:
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 0x10) && lbl_2_bss_1A8248->captain == minStars &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 13:
+                            recruited = challenge_isCharRecruited(charID);
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 1) && recruited == TRUE &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 14:
+                            recruited = challenge_isCharRecruited(charID);
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 2) && recruited == TRUE &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 15:
+                            recruited = challenge_isCharRecruited(charID);
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 4) && recruited == TRUE &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 16:
+                            recruited = challenge_isCharRecruited(charID);
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 8) && recruited == TRUE &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 17:
+                            recruited = challenge_isCharRecruited(charID);
+                            if ((lbl_2_bss_1A8248->_4423[0x4428 - 0x4423] & 0x10) && recruited == TRUE &&
+                                lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        case 20:
+                            if (lbl_2_bss_1A8248->captain == minStars && lbl_2_bss_1A8248->_43BC >= minScoutRow &&
+                                lbl_2_bss_1A8248->difficulty >= difficulty) {
+                                character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
+                            }
+                            break;
+                        }
+                    }
+                    if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
+                        character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                 }
             }

@@ -183,32 +183,6 @@ typedef struct _DKJungleBarrelLauncher {
     /*0x11*/ u8 _11[3];
 } DKJungleBarrelLauncher; // size: 0x14
 
-// View over the .data block at barrelRollSfxEmitterId (klaptrap dust/sound tuning).
-typedef struct _DKJungleKlaptrapTuning {
-    /*0x000*/ u8 _000[0x154];
-    /*0x154*/ s32 dustInterval[3];
-    /*0x160*/ f32 dustSize[3];
-    /*0x16C*/ u8 _16C[0x174 - 0x16C];
-    /*0x174*/ f32 dustHeight;
-    /*0x178*/ s32 barrelDustInterval;
-    /*0x17C*/ f32 barrelDustHeight;
-    /*0x180*/ u8 _180[0x228 - 0x180];
-    /*0x228*/ f32 launchZ;
-    /*0x22C*/ f32 dustOffset[2][2];
-} DKJungleKlaptrapTuning;
-
-// Dust/sound tuning table after the two barrel launcher tables; only reached
-// through the DKJungleKlaptrapTuning overlay above.
-typedef struct _DKJungleDustTuning {
-    /*0x00*/ s32 dustInterval[3];
-    /*0x0C*/ f32 dustSize[3];
-    /*0x18*/ f32 _18[2];
-    /*0x20*/ f32 dustHeight;
-    /*0x24*/ u32 barrelDustInterval;
-    /*0x28*/ f32 barrelDustHeight;
-    /*0x2C*/ f32 _2C;
-} DKJungleDustTuning; // size: 0x30
-
 // One entry of the drawBufferIndex-indexed function table.
 typedef struct _DKJungleDrawFuncEntry {
     /*0x00*/ u32 tag;
@@ -253,20 +227,6 @@ typedef struct _DKJungleDispObj {
     /*0x18*/ Mtx mtx;
 } DKJungleDispObj;
 
-typedef struct _DKJungleFrameState {
-    /*0x00*/ u8 _00;
-    /*0x01*/ u8 _01;
-    /*0x02*/ u8 _02;
-    /*0x03*/ u8 _03;
-    /*0x04*/ u32 frame;
-} DKJungleFrameState; // size: 0x8
-
-typedef struct _DKJungleIndTexState {
-    /*0x00*/ u8* texBuf;
-    /*0x04*/ f32 indMtx[2][3];
-    /*0x1C*/ GXTexObj texObj;
-} DKJungleIndTexState; // size: 0x3C
-
 typedef struct _DKJungleActEffect {
     /*0x00*/ u32 file;
     /*0x04*/ u8 _04[0x0C];
@@ -274,53 +234,7 @@ typedef struct _DKJungleActEffect {
     /*0x14*/ u8 _14[0x48];
 } DKJungleActEffect; // size: 0x5C
 
-// View over the .bss block starting at lbl_3_bss_AEE0 (the original object spans several split symbols).
-typedef struct _DKJungleBss {
-    /*0x000*/ u8 _00;
-    /*0x001*/ u8 _01;
-    /*0x002*/ u8 _02;
-    /*0x003*/ u8 _03;
-    /*0x004*/ u32 frame;
-    /*0x008*/ u8 _08[4];
-    /*0x00C*/ f32 launchX;
-    /*0x010*/ u8 _10[4];
-    /*0x014*/ u32 _14;
-    /*0x018*/ int emitters[2];
-    /*0x020*/ f32 _20;
-    /*0x024*/ f32 _24;
-    /*0x028*/ f32 _28;
-    /*0x02C*/ Vec target;
-    /*0x038*/ u8 _38[0x238 - 0x38];
-    /*0x238*/ u8* texBuf;
-    /*0x23C*/ f32 indMtx[2][3];
-    /*0x254*/ GXTexObj texObj;
-    /*0x274*/ u8 _274[0x27C - 0x274];
-    /*0x27C*/ u8 _27C;
-    /*0x27D*/ u8 _27D[0x339 - 0x27D];
-    /*0x339*/ u8 _339;
-    /*0x33A*/ u8 _33A;
-    /*0x33B*/ u8 objectIndex;
-    /*0x33C*/ u8 numObjects;
-    /*0x33D*/ u8 objIndex;
-    /*0x33E*/ u8 maybeObjectCount;
-    /*0x33F*/ u8 gFirstCannonPoolIndex;
-    /*0x340*/ u8 nBarrelLaunchers;
-    /*0x341*/ u8 _341[0x344 - 0x341];
-    /*0x344*/ f32 rate;
-    /*0x348*/ f32 basis[7];
-    /*0x364*/ u32 factors[7];
-    /*0x380*/ Vec points[7];
-    /*0x3D4*/ u8 _3D4[0x67C - 0x3D4];
-    /*0x67C*/ void* _67C;
-    /*0x680*/ u32 _680;
-} DKJungleBss;
-
-extern int barrelRollSfxEmitterId;
-extern DKJungleDrawFuncTable lbl_3_data_1BA5C;
 extern u8 lbl_803C5090[0x20];
-extern DKJungleKlaptrapData jungleKlaptrapData[6];
-extern DKJungleZoneCorner lbl_3_data_1B824[3][4];
-extern DKJungleBarrelLauncher barrelLauncherDataStruct[6];
 extern u8 drawBufferIndex;
 void fn_8003A144(void);
 void fn_800BDA24(void* arg);
@@ -350,7 +264,7 @@ void fn_3_EF890(DKJungleKlaptrap* obj);
 void dkKlaptrapLaunchedUpdate(DKJungleKlaptrap* obj);
 void fn_3_EFB54(DKJungleKlaptrap* obj);
 void fn_3_F0184(void);
-void dkKlaptrapChaseUpdate(StadiumObject* o);
+void dkKlaptrapChaseUpdate(DKJungleKlaptrap* obj);
 void dkKlaptrapRoamUpdate(DKJungleKlaptrap* obj);
 void klaptrapControl(StadiumObject* o);
 void fn_3_F13F8(DKJungleObject* obj);
@@ -362,7 +276,7 @@ void fn_3_F18A4(DKJungleBarrel* obj);
 void handleDKJungleBarrel(DKJungleBarrel* barrel);
 void dkBarrelSpawnGroundDust(DKJungleBarrel* barrel);
 void dkBarrelKnockFielder(DKJungleBarrel* barrel, s8 fielderIdx);
-s8 dkBarrel_collisionWithFielder(DKJungleBarrel* barrel);
+s32 dkBarrel_collisionWithFielder(DKJungleBarrel* barrel);
 void fn_3_F2724(DKJungleBarrel* barrel, DKJungleKlaptrap* klaptrap);
 void dkBarrelAdvanceMotion(DKJungleBarrel* barrel);
 void fn_3_F2FFC(DKJungleBarrel* barrel, f32 x, f32 z);

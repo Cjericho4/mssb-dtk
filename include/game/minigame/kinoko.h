@@ -11,7 +11,7 @@ struct _Ribbon;
 void kinoko_pulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
 void kinoko_updatePulseTexture(void);
 void fn_3_1695A0(void);
-void kinoko_startPulseGlow(void* model, u8 alt);
+void kinoko_startPulseGlow(s8 playerSlot, u8 alt);
 void kinoko_initPulseTextures(void);
 void kinoko_setupRibbonGX(void);
 void kinoko_drawRibbons(void);
@@ -21,7 +21,7 @@ void kinoko_updateRibbons(void);
 void kinoko_getBonePos(Vec* pos, s8 bone);
 void kinoko_setRibbonHead(struct _RibbonPoint* p, s8 bone, int frame);
 void kinoko_initRibbonHistory(void);
-void kinoko_startRibbon(s8 charID);
+void kinoko_startRibbon(s8 playerSlot);
 void gardenSFXRelated(u8 alt);
 
 #endif // !__GAME_MINIGAME_KINOKO_H_

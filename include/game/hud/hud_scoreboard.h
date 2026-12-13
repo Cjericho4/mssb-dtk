@@ -3,6 +3,23 @@
 
 #include "mssbTypes.h"
 
+typedef struct PauseOptionLayout {
+    /* 0x00 */ u16 panelElement;
+    /* 0x02 */ u16 labelElement;
+    /* 0x04 */ u16 readyFrame;
+    /* 0x06 */ u16 anchors[7];
+} PauseOptionLayout;
+
+typedef struct PauseOptionSet {
+    /* 0x00 */ u16 rows;
+    /* 0x02 */ u16 labelFrame;
+    /* 0x04 */ u16 icons[7];
+} PauseOptionSet;
+
+extern PauseOptionLayout pauseOptionLayouts[];
+extern PauseOptionSet pauseOptionSets[];
+extern u8 pauseOptionExitFrames[][7];
+
 void ballLandingMarker_update(void);
 void ballLandingMarker_init(void);
 void fn_3_91AC8(void);

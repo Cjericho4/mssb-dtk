@@ -1,6 +1,8 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameHud
 #include "game/minigame/minigame_hud.h"
+#include "game/minigame/minigame_framework.h"
+#include "challenge/unlocks.h"
 #include "game/challenge/star_mission_data.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -26,8 +28,6 @@
 
 extern u8 animRelated[0x124];
 extern u8 lbl_800EFBA4[];
-extern UIRecordDescriptor minigameHudCcsTargetMarkersRecords[];
-extern UIRecordDescriptor minigameHudCcsScoreboardRecords[];
 extern UIRecordDescriptor minigameHudEventBannerRecords[];
 extern UIRecordDescriptor minigameHudResultBannerRecords[];
 extern UIRecordDescriptor minigameHudPauseHelpBannerRecords[];
@@ -54,37 +54,21 @@ extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[];
 
-typedef struct {
-    s32 score;
-    s16 count;
-    s16 rank;
-} ResultEntry;
-
-extern ResultEntry* minigameGetScoreTable(void);
-
-typedef struct {
-    s16 v[6];
-    u8 slot[6];
-    u8 iconId;
-    u8 count;
-} ToyResultsIn;
-
-extern void minigameFillGrandPrixScoreInput(ToyResultsIn* in);
-extern void fn_8006C2B4(s16* out, ToyResultsIn* in);
+extern void fn_8006C2B4(s16* out, u8* in);
 extern s16 fn_8006C268(s16* out);
-extern int fn_8006C100(s16 score);
+extern u8 fn_8006C100(s16 score);
 
-static inline void toyPlaySound(int sfx, int slot) {
+static inline void toyPlaySound(int sfx) {
     int stadiumID = g_d_GameSettings.StadiumID;
     SND_VOICEID voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx,
                                      g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                                         ? lbl_3_data_84B8[slot]
-                                         : stadiumHazardSoundFxRelated[stadiumID * 0x1E + slot],
+                                         ? lbl_3_data_84B8[sfx * 2]
+                                         : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2],
                                      0x3F, 0);
     sndFXCtrl(voice, 0x5B,
               g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
-                  ? lbl_3_data_84B8[slot + 1]
-                  : stadiumHazardSoundFxRelated[stadiumID * 0x1E + slot + 1]);
+                  ? lbl_3_data_84B8[sfx * 2 + 1]
+                  : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2 + 1]);
 }
 
 extern u16 minigameHudResultBannerElements[];
@@ -92,7 +76,6 @@ extern s16 barrelCollisionHitboxes[54];
 extern u8 menuNumber[0x28];
 extern u16 minigameHudEventBannerElements[];
 extern void fn_800362F0(DrawingSceneStruct* node, int arg);
-extern UIRecordDescriptor minigameHudTargetPointsRecords[];
 extern struct {
     u32 pointsToWin;
     u8 _04[2];
@@ -100,39 +83,19 @@ extern struct {
     u8 _08[0x20];
 } lbl_803616CC[];
 extern s16 lbl_80109410[];
-extern UIRecordDescriptor minigameHudPitchesRemainingRecords[];
-extern UIRecordDescriptor minigameStateLogicRecords[];
-extern UIRecordDescriptor lbl_3_data_226E0[];
 extern struct {
     u8 _00[0x28];
     u8 _28;
 } lbl_80366158;
-extern UIRecordDescriptor minigameHudPlayerMarkersRecords[];
-extern UIRecordDescriptor minigameHudBodStreakRecords[];
-extern UIRecordDescriptor minigameHudBodStreakBonusRecords[];
-extern UIRecordDescriptor minigameHudBodKingBombBonusRecords[];
 extern s16 bOD_scoreConsts[];
-extern UIRecordDescriptor minigameHudBodHomeRunPointsRecords[];
 extern u16 minigameHudBodHomeRunPointsDelays[];
-extern UIRecordDescriptor minigameHudBodDistanceRecords[];
-extern UIRecordDescriptor minigameHudBodPitchRouletteRecords[];
 extern u8 bOD_bB_pitchRouletteTypes[];
 extern u8 bOD_bB_pitchRouletteWeights[];
 extern u8 bOD_bB_pitchRouletteWeightsDefault[];
 extern u16 lbl_3_data_81FC[];
 extern u8 lbl_3_data_84F4[];
-extern UIRecordDescriptor minigameHudWallBallScoreboardRecords[];
-extern UIRecordDescriptor minigameHudWallBallTurnsRemainingRecords[];
-extern UIRecordDescriptor minigameHudWallBallPointsPopupRecords[];
-extern UIRecordDescriptor minigameHudWallBallBowserPenaltyRecords[];
-extern UIRecordDescriptor minigameHudBarrelBatterChargeMeterRecords[];
 extern s16 bB_dropConsts[];
-extern UIRecordDescriptor minigameHudBarrelBatterPointsRecords[];
-extern UIRecordDescriptor minigameHudBarrelBatterBarrelsHitRecords[];
-extern UIRecordDescriptor minigameHudBarrelBatterBombBarrelRecords[];
 extern u8 cost_15_bB_pitchesPerRound_solo[12];
-extern UIRecordDescriptor minigameHudStartMovieRecords[];
-extern u16 minigameHudStartMovieElements[];
 extern s16 wallBall_pitchPowerAndCoinTable[];
 extern s16 wallBall_lastInningMultiplier;
 
@@ -142,20 +105,14 @@ typedef struct {
 } CCSGemType;
 extern CCSGemType ccs_itemGemCounts[];
 
-extern int minigame_getLeadingPlayer(void);
-extern int minigame_displayedPointsAllTied(void);
 extern void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 
 extern void fn_8004D0F0(void);
 extern void minigame_pointsTally(void);
-extern void fn_3_11DECC(void);
 extern u8 lbl_8037169C[];
 extern void fn_80053FE8(void);
 extern void fn_80051D00(void);
 extern void fn_80050F78(int arg0);
-extern void mm_DrawResultCode(void);
-extern void fn_3_11E364(void);
-extern void fn_3_11E7C4(void);
 extern void fn_3_EA454(void);
 extern void fn_3_EB6E0(void);
 extern UIRecordDescriptor minigameHudChallengeDifficultyRecords[];
@@ -171,7 +128,6 @@ extern u16 minigameHudCharSelectFrame[];
 extern u16 minigameHudCharSelectElement[];
 extern u8 lbl_3_data_9D50[][5];
 extern u8 charSelect_handednessIconFrames[];
-extern u8 superstarUnlocked[0x130];
 
 extern u16 minigameHudSelectInfoPracticeFrames[][2];
 extern u16 minigameHudSelectInfoGameFrames[][2];
@@ -187,13 +143,618 @@ extern u8 minigameHudExtraOpponentAnchors[][8];
 /* Record `k` past record `i` (same record as HUD_RECORD_AT(scene, k, i), different address arithmetic). */
 #define HUD_RECORD_PLUS(scene, i, k) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (k)].object)
 
-/* Overlay of the tables stored inside lbl_3_data_226E0 after its descriptor lists. */
-typedef struct {
-    u8 _0[0x420];
-    u8 anchors[8];
-    u16 elementIds[8];
-    u16 thresholds[8];
-} HudDescriptorTables;
+static s16 hudPlayerPositions[4][4] = {
+    { 320, 0, 0, 0 },
+    { 245, 395, 0, 0 },
+    { 160, 320, 480, 0 },
+    { 95, 245, 395, 545 },
+};
+
+static UIRecordDescriptor hudResultRecords[32] = {
+    { 0, 0x6E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x6D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x68, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x75, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 15 },
+    { 0, 0x76, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 14 },
+    { 0, 0x7A, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 13 },
+    { 0, 0x7C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 12 },
+    { 0, 0x7B, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 11 },
+    { 0, 0x7E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 10 },
+    { 0, 0x6F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 9 },
+    { 0, 0x70, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 8 },
+    { 0, 0x88, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 7 },
+    { 0, 0x88, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x88, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x88, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x88, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x88, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x88, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x88, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x89, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 7 },
+    { 0, 0x89, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x89, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x89, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x89, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x89, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x89, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x89, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x73, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x72, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x81, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+static u8 hudResultAnchors[6] = { 0xF, 0xE, 0xD, 0xC, 0xB, 0xA };
+
+static u16 hudResultElements[8] = { 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x0 };
+
+static u16 hudResultThresholds[8] = { 0x14, 0x1E, 0x28, 0x32, 0x3C, 0x46, 0x50, 0x5A };
+
+static UIRecordDescriptor hudHighScoreRecords[106] = {
+    { 0, 0xA9, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xB2, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xA8, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xA7, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x18, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x17, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x17, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x17, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x17, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x17, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xF, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xF, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xF, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xF, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xF, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 9, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xA, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0xA, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0xA, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0xA, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0xA, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 9, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 15, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 16, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 17, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 18, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 19, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xD, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0xD, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0xD, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0xD, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0xD, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 9, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0xC, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0xC, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0xC, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0xC, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0xC, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 9, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0xB, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 30, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xB, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 31, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xB, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 32, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xB, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 33, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xB, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 34, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x14, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x14, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x14, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x14, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x14, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 9, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x13, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 40, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x13, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 41, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x13, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 42, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x13, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 43, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x13, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 44, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x11, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x11, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x11, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x11, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x11, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 9, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x9, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x9, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x9, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x9, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x9, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 9, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x8, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 55, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x8, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 56, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x8, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 57, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x8, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 58, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x8, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 59, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 7 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 8 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 9 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 10 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 7 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 8 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 9 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 10 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 7 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 8 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 9 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 10 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 7 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 8 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 9 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 10 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 9, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 7 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 9, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 8 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 9, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 9 },
+    { 0, 0x15, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 9, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 10 },
+    { 0, 0x5, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x5, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x5, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x5, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x5, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x2, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x2, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x2, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x2, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x2, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 90, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 91, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 92, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 93, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 94, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x3, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x3, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x3, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x3, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x3, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 20, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+static u16 hudHighScoreIcons[8] = { 0xB2, 0xAB, 0xAC, 0xAD, 0xAF, 0xAE, 0xB0, 0x0 };
+
+static u16 hudHighScoreFrames[8] = { 0x6, 0x0, 0x1, 0x2, 0x4, 0x3, 0x5, 0x0 };
+
+static u16 hudHighScoreDelays[5] = { 0x0, 0x4, 0x8, 0xC, 0x10 };
+
+UIRecordDescriptor minigameHudStartMovieRecords[3] = {
+    { 0, 0xA6, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xA5, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 3, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+u16 minigameHudStartMovieElements[8] = { 0xA6, 0x9F, 0xA0, 0xA1, 0xA3, 0xA2, 0xA4, 0x0 };
+
+UIRecordDescriptor minigameHudTargetPointsRecords[10] = {
+    { 0, 0x147, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x148, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x146, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x144, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x142, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x143, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x143, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x143, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x143, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudPitchesRemainingRecords[5] = {
+    { 0, 0x14B, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x149, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x14C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x14A, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameStateLogicRecords[4] = {
+    { 0, 0x13E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x13F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x13D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudCcsTimerRecords[3] = {
+    { 0, 0x137, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x136, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudPiranhaTimerRecords[3] = {
+    { 0, 0x133, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x132, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudStarTimerRecords[3] = {
+    { 0, 0x13A, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x139, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudPlayerMarkersRecords[5] = {
+    { 0, 0xB3, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xB3, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xB3, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xB3, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudBodStreakRecords[4] = {
+    { 0, 0x103, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x101, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x102, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudBodKingBombBonusRecords[3] = {
+    { 0, 0x164, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x165, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudBodStreakBonusRecords[3] = {
+    { 0, 0x164, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x162, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudBodHomeRunPointsRecords[6] = {
+    { 0, 0x107, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x105, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x106, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x106, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x106, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudBodDistanceRecords[2] = {
+    { 0, 0x168, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudBodPitchRouletteRecords[10] = {
+    { 0, 0x156, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x153, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x158, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x150, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x150, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x155, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x151, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x161, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x160, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudWallBallScoreboardRecords[50] = {
+    { 0, 0x4D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x4E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x4E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x4E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 13, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 14, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 15, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 16, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x62, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x62, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x62, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x62, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x5F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x5F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x5F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x5F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 7 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 7 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 7 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 7 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 4, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudWallBallTurnsRemainingRecords[5] = {
+    { 0, 0x118, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x117, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x114, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x115, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudWallBallPointsPopupRecords[6] = {
+    { 0, 0x116, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 9, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x112, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x113, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 9, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x119, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x11A, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudWallBallBowserPenaltyRecords[22] = {
+    { 0, 0x4D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x57, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x57, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x57, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x57, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x56, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudBarrelBatterChargeMeterRecords[15] = {
+    { 0, 0x120, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x11E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x125, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x122, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x122, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x122, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x122, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x122, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x122, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x122, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 7 },
+    { 0, 0x122, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 8 },
+    { 0, 0x122, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 9 },
+    { 0, 0x122, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 10 },
+    { 0, 0x126, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 11 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudBarrelBatterPointsRecords[3] = {
+    { 0, 0x131, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x130, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudBarrelBatterBarrelsHitRecords[3] = {
+    { 0, 0x12B, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x129, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudBarrelBatterBombBarrelRecords[3] = {
+    { 0, 0x12E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x12D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudCcsScoreboardRecords[42] = {
+    { 0, 0x5E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x51, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x51, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x52, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x52, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 13, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 14, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 15, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 16, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x62, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x62, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x62, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x62, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x53, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x53, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x53, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x53, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 4, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor minigameHudCcsTargetMarkersRecords[9] = {
+    { 0, 0x135, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x135, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x135, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x135, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x134, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x134, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x134, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x134, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor lbl_3_data_25464[46] = {
+    { 0, 0x5E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x54, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x54, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x55, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x55, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 13, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 14, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 15, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 16, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x62, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x62, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x62, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x62, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x5F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x5F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x5F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x5F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 4, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor lbl_3_data_25A24[38] = {
+    { 0, 0x50, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x63, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 0, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x4F, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x60, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 13, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 14, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 15, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x83, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 16, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0x64, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 2, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x5D, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 4, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+UIRecordDescriptor lbl_3_data_25EE4[23] = {
+    { 0, 0x126, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 22, 255, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x12E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 21, 255, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xC3, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xC5, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xCB, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xCA, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0xC9, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0xC8, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0xC7, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0xC6, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 3, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0xC4, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 9, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xC4, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 8, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xC4, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 7, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xC4, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 6, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xC4, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 5, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xC4, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 7, 4, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x37, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 10, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x38, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 11, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x39, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 12, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x3B, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 13, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x3A, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 14, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0x3C, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 15, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+u8 lbl_3_data_261C4[9][16] = {
+    { 16, 23, 2, 15, 24, 6, 9, 20, 5, 13, 7, 22, 12, 18, 17, 0 },
+    { 12, 1, 11, 2, 24, 10, 8, 6, 9, 19, 25, 21, 20, 5, 4, 14 },
+    { 9, 6, 2, 20, 11, 24, 23, 10, 4, 17, 7, 15, 18, 1, 0, 5 },
+    { 19, 6, 4, 9, 0, 8, 3, 7, 21, 24, 15, 17, 25, 12, 10, 22 },
+    { 5, 22, 19, 13, 0, 10, 3, 24, 9, 4, 15, 18, 7, 1, 17, 20 },
+    { 12, 15, 23, 7, 0, 5, 20, 2, 25, 19, 24, 17, 8, 14, 6, 10 },
+    { 17, 18, 2, 13, 8, 25, 12, 15, 23, 3, 21, 5, 7, 6, 9, 24 },
+    { 7, 17, 25, 16, 8, 4, 11, 21, 2, 0, 5, 13, 10, 20, 23, 12 },
+    { 20, 1, 3, 17, 25, 23, 5, 22, 2, 16, 9, 8, 15, 19, 0, 11 },
+};
+
+UIRecordDescriptor lbl_3_data_26254[19] = {
+    { 0, 0xBE, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 2, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xC1, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 2, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 15 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 14 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 13 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 12 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 11 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 10 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 9 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 8 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 7 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 6 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 5 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 4 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 3 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 2 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 1 },
+    { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
+    { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
+};
+
+static inline u32 hudRecordFrame(MinigameHudScene* scene, u32 i) {
+    return HUD_RECORD(scene, i)->frame >> 16;
+}
 
 static inline u32 hudRecordFinished(UIRecord* rec) {
     return rec->unk69[0] == 2;
@@ -1446,22 +2007,17 @@ void minigameHudResultBannerInit(void) {
 // .text:0x00128C18 size:0x758 mapped:0x80767CAC
 void minigameHudResultBannerUpdate(void) {
     VecXYZ pos;
-    int id;
     int x;
     int y;
-    int k;
-    u32 count;
-    u32 i;
-    BOOL found;
-    u32 status;
-    u32 mode;
+    s32 i;
+    s32 count;
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    u8 id;
 
     if (animRelated[0x96] != 0) {
         goto remove;
     }
-    mode = g_d_GameSettings.GameModeSelected;
-    if (mode == GAME_TYPE_TOY_FIELD) {
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         if (pauseControl.state == 5) {
             goto remove;
         }
@@ -1473,8 +2029,7 @@ void minigameHudResultBannerUpdate(void) {
             goto remove;
         }
     }
-    status = g_GameLogic.gameStatus;
-    if (status == GAME_STATUS_0x26 || status == GAME_STATUS_0x24) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_0x26 || g_GameLogic.gameStatus == GAME_STATUS_0x24) {
         goto remove;
     }
     if (animRelated[0xB8] == 2) {
@@ -1486,18 +2041,18 @@ void minigameHudResultBannerUpdate(void) {
         return;
     }
     animRelated[0xB8] = 0;
-    if (status == GAME_STATUS_0x27 && g_Minigame.grandPrixFinalHumanCount == 1) {
-        found = FALSE;
-        for (i = 0; i < 4; i++) {
-            if (g_Minigame.grandPrixRanks[i][0] == (s8)g_Minigame.soloPlayerSlot && g_Minigame.grandPrixRanks[i][1] == 0) {
-                found = TRUE;
+    if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_Minigame.grandPrixFinalHumanCount == 1) {
+        i = FALSE;
+        for (count = 0; count < 4; count++) {
+            if (g_Minigame.grandPrixRanks[count][0] == g_Minigame.soloPlayerSlot && g_Minigame.grandPrixRanks[count][1] == 0) {
+                i = TRUE;
                 break;
             }
         }
         if (g_Minigame.grandPrixRanks[0][1] == 0 && g_Minigame.grandPrixRanks[1][1] == 0 && g_Minigame.grandPrixRanks[2][1] == 0
             && g_Minigame.grandPrixRanks[3][1] == 0) {
             HUD_RECORD(scene, 0)->elementIndex = minigameHudResultBannerElements[2];
-        } else if (found) {
+        } else if (i) {
             HUD_RECORD(scene, 0)->elementIndex = minigameHudResultBannerElements[8];
         } else {
             HUD_RECORD(scene, 0)->elementIndex = minigameHudResultBannerElements[10];
@@ -1507,8 +2062,11 @@ void minigameHudResultBannerUpdate(void) {
         HUD_RECORD(scene, 0)->frame = 0;
         HUD_RECORD(scene, 0)->pos.x = 0.0f;
         HUD_RECORD(scene, 0)->pos.y = 0.0f;
-    } else if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE
-               || (mode == GAME_TYPE_TOY_FIELD && g_Minigame.soloPlayerSlot >= 0 && g_Minigame.newRecordRank != 0)) {
+        return;
+    }
+    if (g_Minigame.soloMinigameDifficulty == MINIGAME_DIFFICULTY_SOLO_NON_CHALLENGE
+        || (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_Minigame.soloPlayerSlot >= 0
+            && g_Minigame.newRecordRank != 0)) {
         if (g_Minigame.newRecordRank == 1) {
             HUD_RECORD(scene, 0)->elementIndex = minigameHudResultBannerElements[7];
         } else if (g_Minigame.newRecordRank != 0) {
@@ -1521,7 +2079,9 @@ void minigameHudResultBannerUpdate(void) {
         HUD_RECORD(scene, 0)->frame = 0;
         HUD_RECORD(scene, 0)->pos.x = 0.0f;
         HUD_RECORD(scene, 0)->pos.y = 0.0f;
-    } else if (g_Minigame.miniGameNumberOfParticipants > 1) {
+        return;
+    }
+    if (g_Minigame.miniGameNumberOfParticipants > 1) {
         if (g_Minigame.challenge_minigame_haven_tWonYetIndicator != 0) {
             HUD_RECORD(scene, 0)->flags |= UI_FLAG_VISIBLE;
             HUD_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
@@ -1529,14 +2089,13 @@ void minigameHudResultBannerUpdate(void) {
             HUD_RECORD(scene, 0)->pos.x = 0.0f;
             HUD_RECORD(scene, 0)->pos.y = 0.0f;
         } else {
-            count = 0;
-            for (k = 0; k < 4; k++) {
-                if (g_Minigame.playerSlots.rank[k] == 1) {
-                    getAnimRelatedCoordinates(g_Minigame.playerSlots.characterIndex[k], 9, &pos);
-                    id = g_Minigame.playerSlots.charID[k];
+            for (i = 0, count = 0; i < 4; i++) {
+                if (g_Minigame.playerSlots.rank[i] == 1) {
+                    getAnimRelatedCoordinates(g_Minigame.playerSlots.characterIndex[i], 9, &pos);
+                    id = g_Minigame.playerSlots.charID[i];
                     pos.y = (f32)((0.01f * -(f32)barrelCollisionHitboxes[id]) * charSizeMultipliers[id][0]) - 0.5f;
                     fn_3_1650C(&x, &y, 0, pos.x, pos.y, pos.z);
-                    x = ((s16(*)[4])lbl_3_data_226E0)[g_Minigame.miniGameNumberOfParticipants - 1][k];
+                    x = hudPlayerPositions[g_Minigame.miniGameNumberOfParticipants - 1][i];
                     HUD_RECORD(scene, count)->flags |= UI_FLAG_VISIBLE;
                     HUD_RECORD(scene, count)->playMode = UI_PLAY_FORWARD;
                     HUD_RECORD(scene, count)->pos.x = x;
@@ -1546,7 +2105,9 @@ void minigameHudResultBannerUpdate(void) {
                 }
             }
         }
-    } else if (g_Minigame.pointsReqToWin_challenge != 0) {
+        return;
+    }
+    if (g_Minigame.pointsReqToWin_challenge != 0) {
         count = 0;
         for (i = 0; i < 4; i++) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
@@ -1624,25 +2185,17 @@ remove:
 
 // .text:0x00127B68 size:0xED0 mapped:0x80766BFC
 void minigameHudResultsScene(void) {
-    DrawingSceneStruct* node = currentDrawingItem;
-    MinigameHudScene* scene;
-    s16* shown;
-    u8* descriptors;
-    u8* anchorTable;
+    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    MinigameHudScene* self = (MinigameHudScene*)currentDrawingItem;
     s16 out[8];
-    ToyResultsIn in;
+    MiniGrandPrixScoreInput in;
     s16 diff;
     s16 step;
     u32 i;
-    u32 k;
-    u32 threshold;
     int slot;
     int character;
     s16 n;
 
-    descriptors = (u8*)lbl_3_data_226E0;
-    scene = (MinigameHudScene*)node;
-    shown = (s16*)node;
     if (scene->state >= 6) {
         *(u32*)&g_Minigame.resultsScene = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -1656,20 +2209,19 @@ void minigameHudResultsScene(void) {
         return;
     }
     minigameFillGrandPrixScoreInput(&in);
-    fn_8006C2B4(out, &in);
+    fn_8006C2B4(out, (u8*)&in);
     switch (scene->state) {
     case 0:
-        addGraphicsElementToScene((DrawingSceneStruct*)scene, (UIRecordDescriptor*)(descriptors + 0x20));
+        addGraphicsElementToScene((DrawingSceneStruct*)scene, hudResultRecords);
         slot = (s8)g_Minigame.soloPlayerSlot;
         character = g_Minigame.playerSlots.characterIndex[slot];
         HUD_RECORD(scene, 2)->frame = inMemRoster[0][character].stats.CharID << 16;
-        anchorTable = ((HudDescriptorTables*)descriptors)->anchors;
-        k = 0;
+        i = 0;
         do {
-            HUD_RECORD(scene, in.slot[k] + 3)->anchorSub = *anchorTable++;
-            k++;
-        } while (k < 6);
-        n = in.v[0];
+            HUD_RECORD(scene, in.bytes[i] + 3)->anchorSub = hudResultAnchors[i];
+            i++;
+        } while (i < 6);
+        n = in.vals[0];
         if (n > 9999) {
             n = 9999;
         }
@@ -1677,7 +2229,7 @@ void minigameHudResultsScene(void) {
         load_Icon(scene, 4, 3, 6, n >= 100 ? n % 1000 / 100 : 10);
         load_Icon(scene, 4, 2, 6, n >= 10 ? n % 100 / 10 : 10);
         load_Icon(scene, 4, 1, 6, n % 10);
-        n = in.v[1];
+        n = in.vals[1];
         if (n > 9999) {
             n = 9999;
         }
@@ -1694,7 +2246,7 @@ void minigameHudResultsScene(void) {
         load_Icon(scene, 5, 3, 6, n % 1000 / 100);
         load_Icon(scene, 5, 2, 6, n % 100 / 10);
         load_Icon(scene, 5, 1, 6, n % 10);
-        n = in.v[2];
+        n = in.vals[2];
         if (n > 9999) {
             n = 9999;
         }
@@ -1702,7 +2254,7 @@ void minigameHudResultsScene(void) {
         load_Icon(scene, 6, 3, 6, n >= 100 ? n % 1000 / 100 : 10);
         load_Icon(scene, 6, 2, 6, n >= 10 ? n % 100 / 10 : 10);
         load_Icon(scene, 6, 1, 6, n % 10);
-        n = in.v[3];
+        n = in.vals[3];
         if (n > 99) {
             n = 99;
         }
@@ -1713,14 +2265,14 @@ void minigameHudResultsScene(void) {
         }
         load_Icon(scene, 7, 2, 6, n % 100 / 10);
         load_Icon(scene, 7, 1, 6, n % 10);
-        n = in.v[4];
+        n = in.vals[4];
         if (n > 999) {
             n = 999;
         }
         load_Icon(scene, 8, 3, 6, n >= 100 ? n % 1000 / 100 : 10);
         load_Icon(scene, 8, 2, 6, n >= 10 ? n % 100 / 10 : 10);
         load_Icon(scene, 8, 1, 6, n % 10);
-        n = in.v[5];
+        n = in.vals[5];
         if (n > 999) {
             n = 999;
         }
@@ -1734,8 +2286,8 @@ void minigameHudResultsScene(void) {
         load_Icon(scene, 9, 3, 6, n % 1000 / 100);
         load_Icon(scene, 9, 2, 6, n % 100 / 10);
         load_Icon(scene, 9, 1, 6, n % 10);
-        load_Icon(scene, 10, 1, 0x71, in.iconId);
-        n = in.count;
+        load_Icon(scene, 10, 1, 0x71, in.placeRank);
+        n = in.extra;
         if (n > 99) {
             n = 99;
         }
@@ -1753,7 +2305,7 @@ void minigameHudResultsScene(void) {
         if (n > 9999) {
             n = 9999;
         }
-        HUD_RECORD(scene, 30)->elementIndex = ((HudDescriptorTables*)descriptors)->elementIds[(u8)fn_8006C100(n)];
+        HUD_RECORD(scene, 30)->elementIndex = hudResultElements[(u8)fn_8006C100(n)];
         scene->state = 1;
         break;
     case 1:
@@ -1794,27 +2346,26 @@ void minigameHudResultsScene(void) {
     }
     i = 0;
     do {
-        threshold = ((u16*)(descriptors + 0x438))[i];
-        if ((HUD_RECORD(scene, 3)->frame >> 16) >= threshold) {
-            if ((HUD_RECORD(scene, 3)->frame >> 16) == threshold) {
+        if (hudRecordFrame(scene, 3) >= hudResultThresholds[i]) {
+            if ((HUD_RECORD(scene, 3)->frame >> 16) == hudResultThresholds[i]) {
                 callSfx(lbl_3_data_81FC[0x2F]);
             }
             if (i < 6) {
-                diff = out[in.slot[i] - 1] - shown[0x12 + i];
+                diff = out[in.bytes[i] - 1] - self->shownValues[i];
             } else if (i == 6) {
-                diff = out[6] - shown[0x12 + i];
+                diff = out[6] - self->shownValues[i];
             } else {
-                diff = out[7] - shown[0x12 + i];
+                diff = out[7] - self->shownValues[i];
             }
             if (diff != 0) {
                 step = diff / 3;
                 if (step != 0) {
-                    shown[0x12 + i] += step;
+                    self->shownValues[i] += step;
                 } else {
-                    shown[0x12 + i] += 1;
+                    self->shownValues[i] += 1;
                 }
             }
-            n = shown[0x12 + i];
+            n = self->shownValues[i];
             if (n > 999) {
                 n = 999;
             }
@@ -1824,23 +2375,17 @@ void minigameHudResultsScene(void) {
         load_Icon(scene, i + 0x14, 3, 0x74, n % 1000 / 100);
         load_Icon(scene, i + 0x14, 2, 0x74, n % 100 / 10);
         load_Icon(scene, i + 0x14, 1, 0x74, n % 10);
-        i++;
-    } while (i < 8);
+    } while (++i < 8);
 }
 
 // .text:0x001274B4 size:0x6B4 mapped:0x80766548
 void minigameHudHighScoreTable(void) {
-    MinigameHudScene* scene;
-    u8* descriptors;
-    ResultEntry* entry;
+    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    MinigameResultEntry* entry;
+    s16 count;
     u32 i;
     s16 score;
-    int count;
-    u16* iconTable;
-    u16* frameTable;
 
-    scene = (MinigameHudScene*)currentDrawingItem;
-    descriptors = (u8*)lbl_3_data_226E0;
     if (animRelated[0x96] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
@@ -1851,86 +2396,76 @@ void minigameHudHighScoreTable(void) {
         removeCurrentDrawingItem();
         return;
     }
-    iconTable = (u16*)(descriptors + 0x1188);
     switch (scene->state) {
     case 0:
-        addGraphicsElementToScene((DrawingSceneStruct*)scene, (UIRecordDescriptor*)(descriptors + 0x448));
+        addGraphicsElementToScene((DrawingSceneStruct*)scene, hudHighScoreRecords);
         if (g_Minigame.grandPrixInd != 0) {
             HUD_RECORD(scene, 1)->elementIndex = 0xB1;
         } else {
-            HUD_RECORD(scene, 1)->elementIndex = iconTable[g_Minigame.GameMode_MiniGame];
+            HUD_RECORD(scene, 1)->elementIndex = hudHighScoreIcons[g_Minigame.GameMode_MiniGame];
         }
-        if (g_Minigame.grandPrixInd == 0 && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_NONE) {
+        if (g_Minigame.grandPrixInd == FALSE && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_NONE) {
             HUD_RECORD(scene, 2)->playMode = UI_PLAY_FORWARD;
         }
-        frameTable = (u16*)(descriptors + 0x1198);
         entry = minigameGetScoreTable();
-        i = 0;
-        do {
+        for (i = 0; i < 5; i++) {
             if (g_Minigame.grandPrixInd != 0) {
                 HUD_RECORD_AT(scene, 5, i)->frame = 7 << 16;
             } else {
-                HUD_RECORD_AT(scene, 5, i)->frame = frameTable[g_Minigame.GameMode_MiniGame] << 16;
+                HUD_RECORD_AT(scene, 5, i)->frame = hudHighScoreFrames[g_Minigame.GameMode_MiniGame] << 16;
             }
-            HUD_RECORD_AT(scene, 0x14, i)->frame = entry->rank << 16;
+            HUD_RECORD_AT(scene, 0x14, i)->frame = (u32)entry[i].charID << 16;
             load_Icon(scene, i + 0x32, 1, 0x12, i);
-            score = entry->score;
+            score = entry[i].score;
             if (g_Minigame.grandPrixInd != 0) {
                 if (score > 9999) {
                     score = 9999;
                 }
-            } else {
-                if (score > lbl_80109410[g_Minigame.GameMode_MiniGame]) {
-                    score = lbl_80109410[g_Minigame.GameMode_MiniGame];
-                }
+            } else if (score > lbl_80109410[g_Minigame.GameMode_MiniGame]) {
+                score = lbl_80109410[g_Minigame.GameMode_MiniGame];
             }
-            score = (s16)score;
-            load_Icon(scene, i * 4 + 0x41, 1, 0x16, score % 10000 / 1000);
-            load_Icon(scene, i * 4 + 0x42, 1, 0x16, score % 1000 / 100);
-            load_Icon(scene, i * 4 + 0x43, 1, 0x16, score % 100 / 10);
-            load_Icon(scene, i * 4 + 0x44, 1, 0x16, score % 10);
+            load_Icon(scene, 0x41 + i * 4, 1, 0x16, score % 10000 / 1000);
+            load_Icon(scene, 0x42 + i * 4, 1, 0x16, score % 1000 / 100);
+            load_Icon(scene, 0x43 + i * 4, 1, 0x16, score % 100 / 10);
+            load_Icon(scene, 0x44 + i * 4, 1, 0x16, score % 10);
             if (g_Minigame.grandPrixInd != 0) {
-                HUD_RECORD_AT(scene, 0x5F, i)->frame = (u8)fn_8006C100((s16)entry->score) << 16;
+                HUD_RECORD_AT(scene, 0x5F, i)->frame = (u8)fn_8006C100(entry[i].score) << 16;
                 HUD_RECORD_AT(scene, 0x5A, i)->playMode = UI_PLAY_FORWARD;
                 HUD_RECORD_AT(scene, 0x64, i)->playMode = UI_PLAY_FORWARD;
             } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
-                count = entry->count;
+                count = entry[i].count;
                 if (count > 999) {
                     count = 999;
                 }
-                if ((s16)count >= 100) {
-                    load_Icon(scene, i + 0x55, 5, 6, (s16)count % 1000 / 100);
+                if (count >= 100) {
+                    load_Icon(scene, i + 0x55, 5, 6, count % 1000 / 100);
                 } else {
                     load_Icon(scene, i + 0x55, 5, 6, 10);
                 }
-                if ((s16)count >= 10) {
-                    load_Icon(scene, i + 0x55, 4, 6, (s16)count % 100 / 10);
+                if (count >= 10) {
+                    load_Icon(scene, i + 0x55, 4, 6, count % 100 / 10);
                 } else {
                     load_Icon(scene, i + 0x55, 4, 6, 10);
                 }
-                load_Icon(scene, i + 0x55, 3, 6, (s16)count % 10);
+                load_Icon(scene, i + 0x55, 3, 6, count % 10);
                 HUD_RECORD_AT(scene, 0x55, i)->playMode = UI_PLAY_FORWARD;
             }
-            i++;
-            entry++;
-        } while (i < 5);
+        }
         scene->state = 1;
         break;
     case 1:
-        i = 0;
-        do {
+        for (i = 0; i < 5; i++) {
             if (i != g_Minigame.newRecordRow) {
                 minigameHudSeekRecordFrame(scene, i + 10, 10);
             }
-            if ((HUD_RECORD(scene, 4)->frame >> 16) == ((u16*)(descriptors + 0x11A8))[i]) {
+            if ((HUD_RECORD(scene, 4)->frame >> 16) == hudHighScoreDelays[i]) {
                 if (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_NONE) {
                     callSfx(lbl_3_data_81FC[0x2F]);
                 } else {
-                    toyPlaySound(0x1D, 0x3A);
+                    toyPlaySound(0x1D);
                 }
             }
-            i++;
-        } while (i < 5);
+        }
         break;
     }
 }
@@ -2142,28 +2677,24 @@ void minigameHudHelpInit(void) {
 // .text:0x001258C0 size:0xD44 mapped:0x80764954
 void minigameHudHelpUpdate(void) {
     MinigameHudScene* scene;
-    u32 status;
     int i;
-    E(u8, TRANSITION_CALCULATION_TYPE) transition;
 
     scene = (MinigameHudScene*)currentDrawingItem;
     animRelated[0xC4] = 0;
     if (animRelated[0x96] != 0) {
         goto remove;
     }
-    status = g_GameLogic.gameStatus;
-    if (status == GAME_STATUS_0x29) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_0x29) {
         goto remove;
     }
-    transition = g_GameLogic._125;
-    if (transition == TRANSITION_CALCULATION_TYPE_9) {
+    if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_9) {
         goto remove;
     }
-    if (status == GAME_STATUS_0x28) {
-        if (transition == TRANSITION_CALCULATION_TYPE_6) {
+    if (g_GameLogic.gameStatus == GAME_STATUS_0x28) {
+        if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_6) {
             goto remove;
         }
-    } else if (transition == TRANSITION_CALCULATION_TYPE_11) {
+    } else if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_11) {
         goto remove;
     }
     if (scene->_1E == 0) {
@@ -2283,7 +2814,7 @@ void minigameHudHelpUpdate(void) {
             }
             scene->_1E = 3;
         } else if (g_Minigame.pauseInd != 0
-                   || (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && status == GAME_STATUS_PAUSED)) {
+                   || (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_GameLogic.gameStatus == GAME_STATUS_PAUSED)) {
             if (pauseControl._1D4 == 5) {
                 HUD_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
                 scene->_20 = 0;
@@ -2795,11 +3326,9 @@ void minigameStateLogic(void) {
 // .text:0x00123EBC size:0x4E8 mapped:0x80762F50
 void minigameHudTimer(void) {
     MinigameHudScene* scene;
-    u8* descriptors;
     u32 n;
     u32 j;
 
-    descriptors = (u8*)lbl_3_data_226E0;
     scene = (MinigameHudScene*)currentDrawingItem;
     if (minigameHudShouldRemove()) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -2810,13 +3339,13 @@ void minigameHudTimer(void) {
     case 0:
         switch (g_Minigame.GameMode_MiniGame) {
         case MINI_GAME_ID_CHAINCHOMP_SPRINT:
-            addGraphicsElementToScene((DrawingSceneStruct*)scene, (UIRecordDescriptor*)(descriptors + 0x1484));
+            addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameHudCcsTimerRecords);
             break;
         case MINI_GAME_ID_PIRANHA_PANIC:
-            addGraphicsElementToScene((DrawingSceneStruct*)scene, (UIRecordDescriptor*)(descriptors + 0x14E4));
+            addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameHudPiranhaTimerRecords);
             break;
         case MINI_GAME_ID_STAR_DASH:
-            addGraphicsElementToScene((DrawingSceneStruct*)scene, (UIRecordDescriptor*)(descriptors + 0x1544));
+            addGraphicsElementToScene((DrawingSceneStruct*)scene, minigameHudStarTimerRecords);
             break;
         }
         scene->state = 1;
@@ -3446,7 +3975,7 @@ void minigameHudBodPitchRoulette(void) {
         } else {
             scene->_18 = 0xFFFF;
         }
-        if (g_Minigame.humanPlayerCount - (g_Minigame.playerSlots.aiControlledInd[g_Minigame.rosterID] == 0)) {
+        if (g_Minigame.humanPlayerCount - (mg->playerSlots.aiControlledInd[g_Minigame.rosterID] == 0)) {
             if (scene->_18 >= 0x6E) {
                 if (bOD_bB_pitchRouletteTypes[(scene->_1E + 1U) % 7] == scene->_20) {
                     scene->_1A = 1;
@@ -4165,6 +4694,7 @@ void minigameHudCcsScoreboard(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     u32 i;
     int leader;
+    s16* leaderPoints;
     u32 flag;
     u32 n;
     u32 changed = 0;
@@ -4180,18 +4710,17 @@ void minigameHudCcsScoreboard(void) {
             do {
                 load_Icon(scene, 9 + i, 1, 0x65, i);
                 HUD_RECORD_AT(scene, 0x11, i)->frame = inMemRoster[0][i].stats.CharID << 16;
-                i++;
-            } while (i < 4);
+            } while (++i < 4);
             i = 0;
             do {
                 HUD_RECORD_AT(scene, 0x25, i)->flags &= ~UI_FLAG_VISIBLE;
-                i++;
-            } while (i < 4);
+            } while (++i < 4);
             scene->state = 1;
             break;
         case 1:
             leader = minigame_getLeadingPlayer();
             flag = minigame_displayedPointsAllTied();
+            leaderPoints = g_Minigame.minigamePoints_current_Latest[leader];
             i = 0;
             do {
                 if (g_Minigame.ccs_biteHudPending[i] != 0) {
@@ -4222,13 +4751,12 @@ void minigameHudCcsScoreboard(void) {
                 }
                 load_Icon(scene, i * 2 + 0x1D, 1, 0x66, n % 100 / 10);
                 load_Icon(scene, i * 2 + 0x1E, 1, 0x66, n % 10);
-                if (flag == 0 && g_Minigame.minigamePoints_current_Latest[i][0] == g_Minigame.minigamePoints_current_Latest[leader][0]) {
+                if (flag == 0 && g_Minigame.minigamePoints_current_Latest[i][0] == *leaderPoints) {
                     HUD_RECORD_AT(scene, 0x25, i)->flags |= UI_FLAG_VISIBLE;
                 } else {
                     HUD_RECORD_AT(scene, 0x25, i)->flags &= ~UI_FLAG_VISIBLE;
                 }
-                i++;
-            } while (i < 4);
+            } while (++i < 4);
             break;
         }
         if (changed != 0) {
@@ -4306,6 +4834,434 @@ void minigameHudCcsTargetMarkers(void) {
         } while (j < 8);
         if (j >= 8) {
             scene->state = 1;
+        }
+        break;
+    }
+}
+
+void fn_3_11E7C4(void) {
+    u32 tied;
+    u32 i;
+    s32 leader;
+    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    s32 diff;
+    u32 points;
+
+    if (minigameHudShouldRemove()) {
+        removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
+        removeCurrentDrawingItem();
+        return;
+    }
+    switch (scene->state) {
+    case 0:
+        addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_25464);
+        i = 0;
+        do {
+            load_Icon(scene, 9 + i, 1, 0x65, i);
+            HUD_RECORD_AT(scene, 0x11, i)->frame = inMemRoster[0][i].stats.CharID << 16;
+        } while (++i < 4);
+        i = 0;
+        do {
+            HUD_RECORD_AT(scene, 0x29, i)->flags &= ~UI_FLAG_VISIBLE;
+        } while (++i < 4);
+        scene->state = 1;
+        break;
+    case 1:
+        leader = minigame_getLeadingPlayer();
+        tied = minigame_displayedPointsAllTied();
+        i = 0;
+        do {
+            if (g_Minigame.hudPulseInd[i] != 0) {
+                g_Minigame.hudPulseInd[i] = 0;
+                HUD_RECORD_AT(scene, 1, i)->frame = 0;
+                HUD_RECORD_AT(scene, 1, i)->playMode = UI_PLAY_FORWARD;
+            }
+            diff = g_Minigame.miniGameCurrentPoints[i] - g_Minigame.minigamePoints_current_Latest[i][0];
+            if (diff > 0) {
+                g_Minigame.minigamePoints_current_Latest[i][0]++;
+                scene->scratch[i] = TRUE;
+            } else if (diff < 0) {
+                g_Minigame.minigamePoints_current_Latest[i][0]--;
+            } else if (scene->scratch[i] != 0) {
+                scene->scratch[i] = FALSE;
+                HUD_RECORD_AT(scene, 0x19, i)->frame = 0;
+                HUD_RECORD_AT(scene, 0x19, i)->playMode = UI_PLAY_FORWARD;
+                HUD_RECORD_AT(scene, 0x1D, i * 3)->frame = 0;
+                HUD_RECORD_AT(scene, 0x1E, i * 3)->frame = 0;
+                HUD_RECORD_AT(scene, 0x1F, i * 3)->frame = 0;
+            }
+            points = g_Minigame.minigamePoints_current_Latest[i][0];
+            if (points > 999) {
+                points = 999;
+            }
+            load_Icon(scene, 0x1D + i * 3, 1, 0x66, points % 1000 / 100);
+            load_Icon(scene, 0x1E + i * 3, 1, 0x66, points % 100 / 10);
+            load_Icon(scene, 0x1F + i * 3, 1, 0x66, points % 10);
+            if (!tied && g_Minigame.minigamePoints_current_Latest[i][0] == g_Minigame.minigamePoints_current_Latest[leader][0]) {
+                HUD_RECORD_AT(scene, 0x29, i)->flags |= UI_FLAG_VISIBLE;
+            } else {
+                HUD_RECORD_AT(scene, 0x29, i)->flags &= ~UI_FLAG_VISIBLE;
+            }
+        } while (++i < 4);
+        break;
+    }
+}
+
+void fn_3_11E364(void) {
+    u32 tied;
+    u32 i;
+    s32 leader;
+    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    u32 moved = FALSE;
+    s32 diff;
+    u32 points;
+
+    if (minigameHudShouldRemove()) {
+        removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
+        removeCurrentDrawingItem();
+        return;
+    }
+    switch (scene->state) {
+    case 0:
+        addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_25A24);
+        i = 0;
+        do {
+            load_Icon(scene, 9 + i, 1, 0x65, i);
+            HUD_RECORD_AT(scene, 0x11, i)->frame = inMemRoster[0][i].stats.CharID << 16;
+        } while (++i < 4);
+        i = 0;
+        do {
+            HUD_RECORD_AT(scene, 0x21, i)->flags &= ~UI_FLAG_VISIBLE;
+        } while (++i < 4);
+        scene->state = 1;
+        break;
+    case 1:
+        leader = minigame_getLeadingPlayer();
+        tied = minigame_displayedPointsAllTied();
+        i = 0;
+        do {
+            if (g_Minigame.hudPulseInd[i] != 0) {
+                g_Minigame.hudPulseInd[i] = 0;
+                HUD_RECORD_AT(scene, 1, i)->frame = 0;
+                HUD_RECORD_AT(scene, 1, i)->playMode = UI_PLAY_FORWARD;
+            }
+            diff = g_Minigame.miniGameCurrentPoints[i] - g_Minigame.minigamePoints_current_Latest[i][0];
+            if (diff > 0) {
+                g_Minigame.minigamePoints_current_Latest[i][0]++;
+                moved = TRUE;
+                scene->scratch[i] = TRUE;
+            } else if (diff < 0) {
+                moved = TRUE;
+                g_Minigame.minigamePoints_current_Latest[i][0]--;
+            } else if (scene->scratch[i] != 0) {
+                scene->scratch[i] = FALSE;
+                HUD_RECORD_AT(scene, 0x15, i * 3)->frame = 0;
+                HUD_RECORD_AT(scene, 0x16, i * 3)->frame = 0;
+                HUD_RECORD_AT(scene, 0x17, i * 3)->frame = 0;
+            }
+            points = g_Minigame.minigamePoints_current_Latest[i][0];
+            if (points > 999) {
+                points = 999;
+            }
+            load_Icon(scene, 0x15 + i * 3, 1, 0x66, points % 1000 / 100);
+            load_Icon(scene, 0x16 + i * 3, 1, 0x66, points % 100 / 10);
+            load_Icon(scene, 0x17 + i * 3, 1, 0x66, points % 10);
+            if (!tied && g_Minigame.minigamePoints_current_Latest[i][0] == g_Minigame.minigamePoints_current_Latest[leader][0]) {
+                HUD_RECORD_AT(scene, 0x21, i)->flags |= UI_FLAG_VISIBLE;
+            } else {
+                HUD_RECORD_AT(scene, 0x21, i)->flags &= ~UI_FLAG_VISIBLE;
+            }
+        } while (++i < 4);
+        break;
+    }
+    if (moved) {
+        sndFXStartEx(0x1C0, lbl_800EFBA4[9], 0x3F, 0);
+    }
+}
+
+void fn_3_11E308(void) {
+    if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_1 && g_GameLogic.framesInGameStatus_copy == 0) {
+        ((MinigameHudScene*)insertSceneTask(minigame_pointsTally, 2))->_18 = 1;
+    }
+}
+
+void fn_3_11DECC(void) {
+    MinigameHudScene* task = (MinigameHudScene*)currentDrawingItem;
+    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    u32 i;
+    u32 next;
+
+    if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_4) {
+        if (task->state != 0) {
+            if (task->sndHandle != SND_ID_ERROR) {
+                sndFXKeyOff(task->sndHandle);
+                sndFXCtrl(task->sndHandle, 7, 0);
+                task->sndHandle = SND_ID_ERROR;
+            }
+        }
+        g_Minigame.resultsScene = NULL;
+        removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
+        removeCurrentDrawingItem();
+        return;
+    }
+    switch (task->state) {
+    case 0:
+        addGraphicsElementToScene((DrawingSceneStruct*)task, lbl_3_data_25EE4);
+        if (g_Minigame.grandPrixRound >= 1) {
+            scene->_1E = g_Minigame.grandPrixOrder[g_Minigame.grandPrixRound - 1] - 1;
+        }
+        task->sndHandle = SND_ID_ERROR;
+        scene->state = 1;
+        break;
+    case 1:
+        if (HUD_RECORD(task, 3)->frame >> 16 == 0x37) {
+            HUD_RECORD(task, 3)->playMode = UI_PLAY_STOP;
+            task->state = 2;
+        }
+        break;
+    case 2:
+        HUD_RECORD(task, 3)->playMode = UI_PLAY_FORWARD;
+        i = 0;
+        do {
+            HUD_RECORD_AT(scene, 4, i)->playMode = UI_PLAY_FORWARD;
+        } while (++i < 6);
+        task->sndHandle = callSfx(lbl_3_data_81FC[0x23]);
+        scene->state = 3;
+        break;
+    case 3:
+        if (hudRecordFinished(HUD_RECORD(task, 3)) != FALSE) {
+            HUD_RECORD(task, 3)->frame = 0x37 << 16;
+            i = 0;
+            do {
+                HUD_RECORD_AT(scene, 4, i)->frame = 0;
+            } while (++i < 6);
+            scene->_1E--;
+            if ((s16)scene->_1E < 0) {
+                scene->_1E = 5;
+            }
+            if (scene->_1E == g_Minigame.grandPrixOrder[g_Minigame.grandPrixRound - 1] - 1) {
+                scene->_18++;
+                if (scene->_18 >= 2) {
+                    HUD_RECORD(scene, 3)->playMode = UI_PLAY_STOP;
+                    i = 0;
+                    do {
+                        HUD_RECORD_AT(scene, 4, i)->playMode = UI_PLAY_STOP;
+                    } while (++i < 6);
+                    scene->state = 4;
+                }
+            }
+        }
+        break;
+    case 4:
+        sndFXKeyOff(task->sndHandle);
+        sndFXCtrl(task->sndHandle, 7, 0);
+        task->sndHandle = SND_ID_ERROR;
+        callSfx(lbl_3_data_81FC[0x24]);
+        HUD_RECORD(scene, 10)->playMode = UI_PLAY_FORWARD;
+        scene->state = 5;
+        break;
+    case 5:
+        if (HUD_RECORD(task, 10)->unk69[0] == 2) {
+            task->state = 6;
+        }
+        break;
+    case 6:
+        task->_1A = 1;
+        break;
+    }
+    i = 0;
+    do {
+        next = (scene->_1E + i) % 6 + 1;
+
+        HUD_RECORD_AT(scene, 10, i)->firstChild = HUD_RECORD(scene, next + 15);
+        HUD_RECORD(scene, next + 15)->parent = HUD_RECORD_AT(scene, 10, i);
+        if (HUD_RECORD_AT(scene, 10, i)->playMode == UI_PLAY_STOP) {
+            HUD_RECORD_AT(scene, 10, i)->frame = (minigame_grandPrixHasPlayed(next) == 0) << 16;
+        }
+    } while (++i < 6);
+}
+
+void fn_3_11DE80(void) {
+    if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
+        g_Minigame.resultsScene = (MinigameResultsScene*)insertSceneTask(fn_3_11DECC, 2);
+    }
+}
+
+u16 mm_Crc16(u8* data, u32 len) {
+    u32 crc = 0;
+    u32 byte;
+    u32 i;
+    s32 j;
+
+    for (i = 0; i < len; i++) {
+        byte = data[i];
+        for (j = 0; j < 8; j++) {
+            if ((crc ^ byte) & 1) {
+                crc >>= 1;
+                crc ^= 0x8408;
+            } else {
+                crc >>= 1;
+            }
+            byte >>= 1;
+        }
+    }
+    return crc;
+}
+
+void mm_EncodeResultCode(u8* out, u8* raw, u8 seed, u8 key) {
+    MinigameResultEntry rec;
+    u32 count;
+    BOOL grandPrix;
+    u32 score;
+    s16 charID;
+    u32 bits;
+    u32 reserved;
+    u32 crc;
+    u32 i;
+
+    minigameBuildResultEntry(&rec);
+    if (g_Minigame.grandPrixInd != 0) {
+        score = rec.score;
+        grandPrix = TRUE;
+        count = RandomInt_Sim(1000);
+    } else {
+        score = rec.score;
+        grandPrix = FALSE;
+        count = rec.count;
+    }
+    if (score > 9999) {
+        score = 9999;
+    }
+    if (count > 999) {
+        count = 999;
+    }
+    charID = rec.charID;
+    bits = seed;
+    reserved = 0;
+    raw[0] = grandPrix;
+    raw[1] = score;
+    raw[2] = score >> 8;
+    raw[3] = count;
+    raw[4] = count >> 8;
+    raw[5] = charID;
+    raw[6] = reserved;
+    raw[7] = seed;
+    crc = mm_Crc16(raw, 8);
+
+    out[0] = key;
+    out[1] = crc & 3;
+    i = 2;
+    do {
+        out[i] = (crc >> i) & 1;
+    } while (++i < 16);
+    out[1] |= (bits & 1) << 2;
+    i = 1;
+    do {
+        out[i * 2 + 1] |= ((bits >> i) & 1) << 1;
+    } while (++i < 8);
+    i = 0;
+    do {
+        out[i * 2 + 2] |= ((score >> (i * 2)) & 3) << 1;
+    } while (++i < 7);
+    out[1] |= grandPrix << 3;
+    i = 0;
+    do {
+        out[i * 2 + 2] |= ((reserved >> i) & 1) << 3;
+    } while (++i < 5);
+    i = 0;
+    do {
+        out[i * 2 + 3] |= ((count >> (i * 2)) & 3) << 2;
+    } while (++i < 5);
+    out[12] |= (charID & 1) << 3;
+    out[13] |= ((charID >> 1) & 3) << 2;
+    out[14] |= ((charID >> 3) & 1) << 3;
+    out[15] |= ((charID >> 4) & 3) << 2;
+    i = 1;
+    do {
+        out[i] = lbl_3_data_261C4[out[0] % 9][out[i]];
+    } while (++i < 16);
+}
+
+void mm_DrawResultCode(void) {
+    MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    u8 raw[8];
+    u8 code[16];
+    u32 i;
+
+    if (animRelated[0x96] != 0) {
+        removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
+        removeCurrentDrawingItem();
+        return;
+    }
+    if (g_Minigame.grandPrixInd != 0) {
+        if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_4) {
+            removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
+            removeCurrentDrawingItem();
+            return;
+        }
+        if (g_GameLogic.gameStatus != GAME_STATUS_0x24) {
+            removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
+            removeCurrentDrawingItem();
+            return;
+        }
+    } else {
+        if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_3) {
+            removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
+            removeCurrentDrawingItem();
+            return;
+        }
+        if (g_GameLogic.gameStatus != GAME_STATUS_MVP_END_GAME) {
+            removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
+            removeCurrentDrawingItem();
+            return;
+        }
+    }
+    if (g_Minigame.humanPlayerCount != 1) {
+        removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
+        removeCurrentDrawingItem();
+        return;
+    }
+    switch (scene->state) {
+    case 0:
+        addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_26254);
+        if (g_Minigame.grandPrixInd != 0) {
+            HUD_RECORD(scene, 0)->elementIndex = 0xBF;
+            scene->_1E = 3;
+        } else {
+            HUD_RECORD(scene, 0)->elementIndex = 0xBE;
+            scene->_1E = 7;
+        }
+        scene->_20 = RandomInt_Sim(0x100);
+        scene->_22 = RandomInt_Sim(0x1A);
+        scene->state = 1;
+    case 1:
+        mm_EncodeResultCode(code, raw, scene->_20, scene->_22);
+        for (i = 0; i < 16; i++) {
+            load_Icon(scene, 2 + i, 1, 0xBD, code[i]);
+            load_Icon(scene, 2 + i, 2, 0xBD, code[i]);
+        }
+        scene->state = 2;
+        break;
+    case 2:
+        if (g_GameLogic._125 == scene->_1E) {
+            HUD_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+            HUD_RECORD(scene, 0)->frame = 0;
+            HUD_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
+            HUD_RECORD(scene, 1)->frame = 0;
+            i = 0;
+            do {
+                HUD_RECORD_AT(scene, 2, i)->frame = 0;
+                i++;
+            } while (i < 16);
+            scene->state = 3;
+        }
+        break;
+    case 3:
+        if (g_GameLogic._125 != scene->_1E) {
+            HUD_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+            HUD_RECORD(scene, 0)->frame = 20 << 16;
+            HUD_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+            scene->state = 2;
         }
         break;
     }

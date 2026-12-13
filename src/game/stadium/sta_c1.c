@@ -560,7 +560,6 @@ static inline BOOL castleGfxFinished(CastleGfxScene* scene, s32 i) {
 
 // .text:0x000C8650 size:0xD2C mapped:0x807076E4
 void loadBowserCastle(void** files) {
-    u8** animTable;
     CastleSlotPlacement* thwompCfg;
     CastleFireSpawner* fireCfg;
     CastleSlotPlacement* padCfg;
@@ -570,7 +569,6 @@ void loadBowserCastle(void** files) {
     u32 fireCount;
     u32 animCount;
     u32 idx;
-    u32 padAnim;
     u32 i;
     s32 j;
     s32 k;
@@ -579,8 +577,7 @@ void loadBowserCastle(void** files) {
     CastleFireballEmitter* emitter;
 
     stadiumObjectCollision.preUpdateFunc = updateGameStatusFlag;
-    ids = _OSAllocFromHeap(4, 0x40);
-    stadiumObjectCollision._34 = ids;
+    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 16 * sizeof(u32));
     processStadiumFileObjects(lbl_3_data_177E0, 0x10, (u8*)files, ids);
     lbl_3_bss_9F0C[0] = (u32)files[0];
 
@@ -591,34 +588,30 @@ void loadBowserCastle(void** files) {
     }
     animCount = fireCount + 5;
     stadiumObjectCollision.propCount = animCount;
-    animTable = (u8**)&hugeAnimStruct.actorTables[3];
-    *animTable = ActorObjectInitTable(animCount);
-    animateBallRelated(*animTable, 0, 0, files[ids[1]], 0, 0);
-    animateBallRelated(*animTable, 1, 1, files[ids[2]], 0, 0);
-    animateBallRelated(*animTable, 2, 2, files[ids[3]], 0, 0);
-    idx = 3;
-    for (i = 0; i < fireCount; i++) {
-        animateBallRelated(*animTable, idx, idx, files[ids[4]], 0, 0);
-        idx++;
+    hugeAnimStruct.actorTables[3] = ActorObjectInitTable(animCount);
+    animateBallRelated(hugeAnimStruct.actorTables[3], 0, 0, files[ids[1]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], 1, 1, files[ids[2]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], 2, 2, files[ids[3]], 0, 0);
+    for (idx = 3, i = 0; i < fireCount; idx++, i++) {
+        animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
     }
-    animateBallRelated(*animTable, idx, idx, files[ids[5]], 0, 0);
-    padAnim = idx + 1;
-    animateBallRelated(*animTable, padAnim, padAnim, files[ids[6]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], idx + 1, idx + 1, files[ids[6]], 0, 0);
     for (i = 0; i < animCount; i++) {
-        fn_800BD548(*animTable + i * 0x90 + 0x34, 4, stadiumObjectCollision.lights[0],
+        fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
 
     adjustInternalPointers(files[ids[10]]);
     for (i = 0; i < fireCount; i++) {
-        ACTActorRelated(files[ids[10]], *animTable + (i + 3) * 0x90 + 0x34);
+        ACTActorRelated(files[ids[10]], &hugeAnimStruct.actorTables[3]->entries[i + 3]);
     }
     lbl_3_bss_9EB0.file = (u32)files[ids[11]];
     actRelated(files[ids[10]], &lbl_3_bss_9EB0);
     actorRelated(&lbl_3_bss_9EB0, 0, 0);
     adjustInternalPointers(files[ids[12]]);
-    ACTActorRelated(files[ids[12]], *animTable + 0xC4);
+    ACTActorRelated(files[ids[12]], &hugeAnimStruct.actorTables[3]->entries[1]);
     lbl_3_bss_9E54.file = (u32)files[ids[13]];
     actRelated(files[ids[12]], &lbl_3_bss_9E54);
     actorRelated(&lbl_3_bss_9E54, 0, 0);
@@ -627,14 +620,14 @@ void loadBowserCastle(void** files) {
     addGraphicsElementToScene((DrawingSceneStruct*)lbl_3_bss_9E50, lbl_3_data_10C1C);
 
     stadiumObjectCollision.objectCount = 0x20;
-    stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, 0x1D00);
-    memset(stadiumObjectCollision.objects, 0, 0x1D00);
-    stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(0x20, 0x1D00);
-    memset(stadiumObjectCollision.objectsRelated, 0, 0x1D00);
+    stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, 32 * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.objects, 0, 32 * sizeof(StadiumObject));
+    stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(0x20, 32 * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.objectsRelated, 0, 32 * sizeof(StadiumObject));
     o = stadiumObjectCollision.objects;
 
     ((CastleHazardObj*)o)->hazardType = 0;
-    o->model = (StadiumModel*)(*animTable + 0x34);
+    o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[0];
     o->triangles = NULL;
     o->callback = (void (*)(StadiumObject*))fn_3_C4068;
     o->func = NULL;
@@ -656,8 +649,9 @@ void loadBowserCastle(void** files) {
     o->drawPass = 0;
     o++;
 
+    done = FALSE;
     ((CastleHazardObj*)o)->hazardType = 1;
-    o->model = (StadiumModel*)(*animTable + 0xC4);
+    o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[1];
     o->triangles = NULL;
     o->callback = (void (*)(StadiumObject*))fn_3_C3F70;
     o->func = NULL;
@@ -681,12 +675,9 @@ void loadBowserCastle(void** files) {
     n = 2;
 
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        done = FALSE;
-        j = 0;
-        thwompCfg = thwompStaticValues;
         lbl_3_bss_9DE5 = 0;
         lbl_3_bss_9DE4 = n;
-        do {
+        for (j = 0, thwompCfg = thwompStaticValues; j < 10; j++, thwompCfg++) {
             if (thwompCfg->usedFlag == 7) {
                 done = TRUE;
             }
@@ -698,7 +689,7 @@ void loadBowserCastle(void** files) {
             }
             ((CastleHazardObj*)o)->_A8 = j;
             ((CastleHazardObj*)o)->hazardType = thwompCfg->usedFlag;
-            o->model = (StadiumModel*)(*animTable + 0x154);
+            o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[2];
             o->triangles = files[ids[7]];
             o->callback = (void (*)(StadiumObject*))thwomp_slamControl;
             o->func = (int (*)(int, int, void*))thwomp_bounceOffSoundAndVisualFx;
@@ -711,12 +702,10 @@ void loadBowserCastle(void** files) {
             ((Control*)o)->type = 0;
             CTRLSetTranslation((Control*)o, thwompCfg->x, thwompCfg->y, thwompCfg->z);
             CTRLSetRotation((Control*)o, 0.0f, thwompCfg->rotation, 0.0f);
-            j++;
             ((CastleThwompObj*)o)->pos.x = thwompCfg->x;
             n++;
             ((CastleThwompObj*)o)->pos.y = thwompCfg->y;
             ((CastleThwompObj*)o)->pos.z = thwompCfg->z;
-            thwompCfg++;
             ((CastleThwompObj*)o)->fallSpeed = 0.0f;
             ((CastleThwompObj*)o)->state = THWOMP_PERCHED;
             ((CastleThwompObj*)o)->framesOnGround = 0;
@@ -731,14 +720,12 @@ void loadBowserCastle(void** files) {
             o->shadowEnabled = 1;
             o++;
             lbl_3_bss_9DE5++;
-        } while (j < 10);
+        }
 
         done = FALSE;
-        j = 0;
-        fireCfg = BowserStadFireSpawners;
         lbl_3_bss_9DE3 = 0;
         lbl_3_bss_9DE2 = n;
-        do {
+        for (j = 0, fireCfg = BowserStadFireSpawners; j < 10; j++, fireCfg++) {
             if (fireCfg->usedFlag == 7) {
                 done = TRUE;
             }
@@ -750,7 +737,7 @@ void loadBowserCastle(void** files) {
             }
             ((CastleHazardObj*)o)->_A8 = j;
             ((CastleHazardObj*)o)->hazardType = fireCfg->usedFlag;
-            o->model = (StadiumModel*)(*animTable + (j + 3) * 0x90 + 0x34);
+            o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[j + 3];
             o->triangles = NULL;
             o->callback = (void (*)(StadiumObject*))flameControl;
             o->func = NULL;
@@ -770,12 +757,10 @@ void loadBowserCastle(void** files) {
             ((Control*)o)->type = 0;
             CTRLSetTranslation((Control*)o, fireCfg->x, fireCfg->y, fireCfg->z);
             CTRLSetRotation((Control*)o, 0.0f, fireCfg->rotation, 0.0f);
-            j++;
             ((CastleFireObj*)o)->pos.x = fireCfg->x;
             n++;
             ((CastleFireObj*)o)->pos.y = fireCfg->y;
             ((CastleFireObj*)o)->pos.z = fireCfg->z;
-            fireCfg++;
             o->fadeByDepth = 1;
             o->alpha = 0xFF;
             o->effect = (StadiumObjectEffect*)&lbl_3_bss_9EB0;
@@ -787,17 +772,15 @@ void loadBowserCastle(void** files) {
             o->shadowEnabled = 1;
             o++;
             lbl_3_bss_9DE3++;
-        } while (j < 10);
+        }
 
         lbl_3_bss_9D82 = 0;
         insertSceneTask(bowserCastleRelated, 0x6001);
 
         done = FALSE;
-        j = 0;
-        padCfg = lbl_3_data_17704;
         lbl_3_bss_9DE1 = 0;
         lbl_3_bss_9DE0 = n;
-        do {
+        for (j = 0, padCfg = lbl_3_data_17704; j < 10; j++, padCfg++) {
             if (padCfg->usedFlag == 7) {
                 done = TRUE;
             }
@@ -810,10 +793,10 @@ void loadBowserCastle(void** files) {
             ((CastleHazardObj*)o)->_A8 = j;
             ((CastleHazardObj*)o)->hazardType = padCfg->usedFlag;
             if (((CastleHazardObj*)o)->hazardType == 4) {
-                o->model = (StadiumModel*)(*animTable + idx * 0x90 + 0x34);
+                o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[idx];
                 o->triangles = files[ids[8]];
             } else {
-                o->model = (StadiumModel*)(*animTable + padAnim * 0x90 + 0x34);
+                o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[idx + 1];
                 o->triangles = files[ids[9]];
             }
             o->callback = NULL;
@@ -828,9 +811,7 @@ void loadBowserCastle(void** files) {
             CTRLSetTranslation((Control*)o, padCfg->x, padCfg->y, padCfg->z);
             CTRLSetRotation((Control*)o, 0.0f, padCfg->rotation, 0.0f);
             o->fadeByDepth = 1;
-            j++;
             o->alpha = 0xFF;
-            padCfg++;
             n++;
             o->effect = NULL;
             o->preDraw = fn_3_C40EC;
@@ -839,10 +820,10 @@ void loadBowserCastle(void** files) {
             o->drawPass = 1;
             o++;
             lbl_3_bss_9DE1++;
-        } while (j < 10);
+        }
     }
 
-    if (n < stadiumObjectCollision.objectCount) {
+    if (stadiumObjectCollision.objectCount > n) {
         for (k = n; k < stadiumObjectCollision.objectCount; k++) {
             ((CastleHazardObj*)o)->hazardType = 0;
             o->model = NULL;
@@ -1975,9 +1956,7 @@ BOOL fn_3_C30F0(CastleFlameEmitter* emitter) {
         return FALSE;
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL || g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
-        Vec pos = emitter->origin;
-
-        if (!fn_3_C2AA0(&pos, 4.0f, 4.0f)) {
+        if (!fn_3_C2AA0(emitter->origin, 4.0f, 4.0f)) {
             return FALSE;
         }
     }
@@ -2070,7 +2049,7 @@ void fn_3_C2C80(CastleSparkParticle* p, StadiumLink* link) {
 }
 
 // .text:0x000C2AA0 size:0x1E0 mapped:0x80701B34
-E(u8, BOOL) fn_3_C2AA0(Vec* pos, f32 width, f32 height) {
+E(u8, BOOL) fn_3_C2AA0(Vec pos, f32 width, f32 height) {
     Vec out;
     Vec corners[4];
     camera_803c639c_s* camera;
@@ -2081,24 +2060,20 @@ E(u8, BOOL) fn_3_C2AA0(Vec* pos, f32 width, f32 height) {
     f32 right;
     f32 bottom;
     f32 top;
-    f32 x;
-    f32 y;
 
     camera = returnFloatFromModeIndex(returnsCurrentMode());
-    PSMTXMultVec(camera->view, pos, pos);
-    if (pos->z > -1.0f || pos->z < -512.0f) {
+    PSMTXMultVec(camera->view, &pos, &pos);
+    if (pos.z > -1.0f || pos.z < -512.0f) {
         return FALSE;
     }
-    x = pos->x;
-    y = pos->y;
-    bottom = y - height / 2.0f;
-    right = x + width / 2.0f;
-    left = x - width / 2.0f;
-    top = y + height / 2.0f;
-    corners[0].z = corners[1].z = corners[2].z = corners[3].z = pos->z;
+    corners[0].z = corners[1].z = corners[2].z = corners[3].z = pos.z;
+    left = pos.x - width / 2.0f;
     corners[0].x = corners[3].x = left;
+    right = pos.x + width / 2.0f;
     corners[1].x = corners[2].x = right;
+    bottom = pos.y - height / 2.0f;
     corners[0].y = corners[1].y = bottom;
+    top = pos.y + height / 2.0f;
     corners[3].y = corners[2].y = top;
     for (i = 0; i < 4; i++) {
         PSMTX44MultVec(camera->proj, &corners[i], &out);

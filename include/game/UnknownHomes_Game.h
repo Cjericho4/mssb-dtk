@@ -351,6 +351,12 @@ typedef enum {
     /* 0x7 */ PITCHER_ACTION_STATE_HIT_BY_PITCH,
 } PITCHER_ACTION_STATE;
 
+typedef enum _STRIKE_CHECK_PLANE {
+    STRIKE_CHECK_ENTRY,
+    STRIKE_CHECK_EXIT,
+    STRIKE_CHECK_PLANE_COUNT,
+} STRIKE_CHECK_PLANE;
+
 typedef struct _InMemPitcherType {
     /*0x000*/ VecXYZ ballCurrentPosition;
     /*0x00C*/ VecXYZ ballLastPosition;
@@ -369,8 +375,7 @@ typedef struct _InMemPitcherType {
     /*0x074*/ VecXZ centerOfStrikeZone;
     /*0x07C*/ f32 strikeZoneLeft;
     /*0x080*/ f32 strikeZoneRight;
-    /*0x084*/ f32 beginningOfStrikeCheckZ; // 1.05
-    /*0x088*/ f32 endingOfStrikeCheckZ;    // 0.5
+    /*0x084*/ f32 strikeCheckZ[STRIKE_CHECK_PLANE_COUNT];
     /*0x08C*/ VecXZ pitcher;
     /*0x094*/ VecXYZ pitchRelease;
     /*0x0A0*/ f32 pitchLinearInterpolateX;
@@ -2344,13 +2349,6 @@ typedef struct {
 
 // 0x8088a7e4
 
-typedef struct {
-    /*0x00*/ s16 stickAngleWhenPressingA;
-    /*0x02*/ u8 aPressed_decidingWhatActionToTake;
-    /*0x03*/ u8 aiOutfieldFielderAction;
-    /*0x04*/ u8 aiFieldingDashIndicator[4];
-} UnkInputRelated; // size: 0x8
-
 #include "game/fielding/fielder_types.h"
 
 // g_BallsStrikesOuts.howRunnerReachedBase
@@ -2458,11 +2456,14 @@ typedef struct _StoredInningInfo {
     /* 0x44 */ s16 _44[2];
     /* 0x48 */ s16 _48[2];
     /* 0x4C */ s16 _4C[2];
-    /* 0x50 */ s16 lastPitcher; // indexed [team * 2]
-    /* 0x52 */ s16 nABs[3]; // indexed [team * 2]
-    /* 0x58 */ s16 mvpLeader;
-    /* 0x5A */ s16 mvpLeadingPoints;
-    /* 0x5C */ u8 _5C[4];
+    /* 0x50 */ struct {
+        s16 lastPitcher;
+        s16 nABs;
+    } pitching[TEAMS_PER_GAME];
+    /* 0x58 */ struct {
+        s16 leader;
+        s16 points;
+    } mvp[TEAMS_PER_GAME];
     /* 0x60 */ u8 nBattersThisInning;
     /* 0x61 */ u8 nBattersThisInning2;
     /* 0x62 */ u8 nBattersThisInning2Stored;

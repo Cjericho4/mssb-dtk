@@ -15,6 +15,5 @@ void fn_2_3DAB8(void);
 void fn_2_3DC60(void);
 void fn_2_3DDC4(void);
 void fn_2_3DF28(void);
-void fn_2_3E058(void);
 
 #endif // !__MENUS_TEXT_3C03C_H_

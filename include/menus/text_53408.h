@@ -3,6 +3,21 @@
 
 #include "mssbTypes.h"
 
+typedef struct MenuTableTask {
+    /* 0x00 */ u8 _00[0x0C];
+    /* 0x0C */ struct DrawingSceneStruct *parent;
+    /* 0x10 */ s16 childState;
+    /* 0x12 */ u8 _12[2];
+    /* 0x14 */ u16 firstHandle;
+    /* 0x16 */ s16 _16;
+    /* 0x18 */ s16 _18;
+    /* 0x1A */ u8 _1A[2];
+    /* 0x1C */ u16 state;
+    /* 0x1E */ u16 _1E;
+    /* 0x20 */ u8 _20[8];
+    /* 0x28 */ s8 phase;
+} MenuTableTask;
+
 void challengeMap(void);
 void fn_2_535B0(void);
 void fn_2_5389C(void);
@@ -21,8 +36,5 @@ void fn_2_54844(void);
 void fn_2_54848(void);
 void fn_2_54874(void);
 void fn_2_54890(void);
-void fn_2_549B4(void);
-void fn_2_54B38(void);
-void fn_2_54BAC(void);
 
 #endif // !__MENUS_TEXT_53408_H_

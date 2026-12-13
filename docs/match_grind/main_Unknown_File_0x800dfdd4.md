@@ -1,4 +1,4 @@
-# main/Unknown/File_0x800dfdd4  (.text 97.57%, 17/33 functions matched)
+# main/Unknown/File_0x800dfdd4  (.text 97.69%, 18/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -14,8 +14,6 @@ they are not the original names.
 | fn_800DFDD4 | pending | 96.62 | Header sample insert form; target hoists `channels - 8` into r10 |
 | fn_800E0D60 | pending | 99.95 | One volatile register in the chroma store (`v & 0xF` temp is r11 in the target) |
 | fn_800E10B4 | pending | 94.13 | Callee-saved numbering (k is r15 in the target), an extra copy for prev |
-| fn_800E1708 | pending | 98.70 | Frame 0x38 vs 0x30; target loads the tree before forming the reader pointer |
-| fn_800E1BB4 | pending | 98.77 | Same as fn_800E1708 (chroma) |
 | fn_800E2580 | pending | 98.36 | Mode-6 copy: the `*cursor` temp is r3 and `dst + stride` r5 in the target, swapped here |
 | fn_800E2AB0 | exhausted | 91.27 | Target keeps &plane->data in r30; callee-saved numbering |
 | fn_800E2C18 | pending | 94.28 | Target strength-reduces the unrolled loop; row 1 s0 is a copy of row 0 s1 |
@@ -30,13 +28,10 @@ they are not the original names.
 | fn_800E5940 | pending | 97.19 | No lead logged |
 
 ## Shared helpers
-- `huffDecode` / `getBit` static inlines replace the HUFF_DECODE macro (fn_800E0D60, 1708, 1BB4, 33AC). The frame
-  size follows the inline's locals (old MWCC gives each its own slot). Body variants tried once more (no `value`,
-  no `bit`, no tree local, `int` bit, u8 / s32 returns, ternary, READ_BIT inside): none is a pure gain across the four
-  users, so the body stays. Target frames: 0D60 0x48 (matches now), 33AC 0x50, 1708 / 1BB4 0x30.
-  fn_800E10B4, fn_800E3860 and fn_800E423C call fn_800E0CC8 out of line, as the target does.
-- `getBit((HVQM4Reader*)&reader->ptr)` inside huffDecode (the shape of a {bit buffer, tree} reader whose bit reads take
-  the inner buffer) lifts 1708 / 1BB4 to 99.45 but drops 0D60 to 88.8 and 33AC to 91.4: measured, not kept.
+- `decodeWeight` reads the tree from the indexed plane before it forms the reader pointer.
+  Return the leaf directly. This gives both fn_800E1708 and fn_800E1BB4 a 0x30-byte frame.
+- `huffDecode` keeps the bit and value locals for fn_800E0D60 and fn_800E33AC.
+  fn_800E10B4, fn_800E3860 and fn_800E423C call fn_800E0CC8 out of line.
 - `getByte` (8 READ_BITs into an s16) is the leaf read of fn_800E0904; its locals give the target's 0x30 frame.
 - `blockMean` (mean of 16 sums, with an `s32 sum` local) ends fn_800E20A0 / fn_800E2310; its slot puts block/acc at
   the target's offsets.
@@ -68,20 +63,6 @@ worked:
   (70 -> 94.13).
 dead ends:
 - delta as s16 (87.5); prev/pred/n back in the row block (93.5); delta/val at top; for loop for n; u8 val.
-
-## fn_800E1708 / fn_800E1BB4
-worked:
-- Pixel steps inside the expression (`*(p = src + colStep)`, `*(p += colStep)`); `u8* src` declared after min/max;
-  src built in two steps (`src = (u8*)(base + row * stride); src += col;`); seed `min = max = out[0] = ...`
-  (93.6 -> 98.6).
-dead ends:
-- Other declaration orders (92.1-95.1); separate seed stores; a reader local (98.14); `s32 v`; `idx * stride + base`
-  (same code); decode as fn_800E0CC8 call (74.9).
-- Decode written out in place (READ_BIT, block locals): frame becomes 0x30; tree loaded as `w->weightReader[k].tree`
-  before node, reader pointer last: 99.48 (tree in r7 vs r4). Hand copy of the decode, not kept.
-- `src = &base[row * stride + col]` with `base` typed `u8*` through 1708/1BB4/20A0/2310/3860 (drops the s32 casts):
-  fixes the address `add` order (98.57 -> 98.70, 98.64 -> 98.77).
-next: A decode helper that takes the tree and the reader separately, if another user shows the same shape.
 
 ## fn_800E2580
 worked:

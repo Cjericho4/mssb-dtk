@@ -52,8 +52,6 @@ extern u8 lbl_80366158[0x30];
 extern u8 animRelated[0x124];
 extern s16 challenge_baseCoinsAwarded[16];
 
-extern ChallengeSituation lbl_3_data_5FF4[2][4][2];
-extern s16 lbl_3_data_6074[4];
 extern u8 challengeTransitionPortraitIDs[];
 extern u8 lbl_8037169C[];
 extern void fn_3_FBD70(void);
@@ -279,13 +277,14 @@ void startChallengeModeMatch(void) {
     g_d_GameSettings.bJMatchRelated = 0;
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         if (g_GameLogic.teamIsCPU[g_GameLogic.homeTeamInd] != 0) {
-            g_GameLogic.AIDifficulty0Special3Weak[0] = lbl_3_data_6074[g_d_GameSettings.challengeDifficulty];
+            g_GameLogic.AIDifficulty0Special3Weak[0] = challengeAIDifficulty[g_d_GameSettings.challengeDifficulty];
         } else {
-            g_GameLogic.AIDifficulty0Special3Weak[1] = lbl_3_data_6074[g_d_GameSettings.challengeDifficulty];
+            g_GameLogic.AIDifficulty0Special3Weak[1] = challengeAIDifficulty[g_d_GameSettings.challengeDifficulty];
         }
-        if (g_d_GameSettings.bJMatchInd == 1) {
+        if (g_d_GameSettings.bJMatchInd == TRUE) {
             int idx;
-            int flags;
+            s16 flags;
+            int batter;
 
             g_Scores.Inning = 9;
             g_Scores.inningLimit = 9;
@@ -295,46 +294,55 @@ void startChallengeModeMatch(void) {
             g_GameLogic.awayTeamBattingInd_battingTeam ^= 1;
             g_GameLogic.teamBatting ^= 1;
             g_GameLogic.teamFielding ^= 1;
+
             idx = rand() % 2;
             g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam] =
-                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].currentBatter;
-            g_BallsStrikesOuts.storedOuts = lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].outs;
-            g_BallsStrikesOuts.outs = lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].outs;
+                challengeMatchSituations[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].currentBatter;
+            g_BallsStrikesOuts.outs = g_BallsStrikesOuts.storedOuts =
+                challengeMatchSituations[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].outs;
             g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total =
-                lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].score;
+                challengeMatchSituations[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].score;
             if (g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total < 0) {
                 g_Scores.scores[g_GameLogic.awayTeamBattingInd_battingTeam].total =
                     -g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total;
                 g_Scores.scores[g_GameLogic.homeTeamBattingInd_fieldingTeam].total = 0;
             }
-            flags = lbl_3_data_5FF4[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].runnerFlags;
+
+            flags = challengeMatchSituations[g_d_GameSettings.home_AwaySetting][g_d_GameSettings.challengeDifficulty][idx].runnerFlags;
+            batter = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
             g_Runners[1].rosterID = -1;
             g_Runners[2].rosterID = -1;
             g_Runners[3].rosterID = -1;
-            i = g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam];
-            if (flags & 1) {
-                i--;
-                if (i < 1) {
-                    i = 9;
+
+            if (flags & CHALLENGE_RUNNER_ON_FIRST) {
+                InMemRunnerType* runner;
+
+                if (--batter < 1) {
+                    batter = PLAYERS_PER_TEAM;
                 }
-                g_Runners[1].rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][i][0];
+                runner = &g_Runners[1];
+                runner->rosterID =
+                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
             }
-            if (flags & 0x10) {
-                i--;
-                if (i < 1) {
-                    i = 9;
+            if (flags & CHALLENGE_RUNNER_ON_SECOND) {
+                InMemRunnerType* runner;
+
+                if (--batter < 1) {
+                    batter = PLAYERS_PER_TEAM;
                 }
-                g_Runners[2].rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][i][0];
+                runner = &g_Runners[2];
+                runner->rosterID =
+                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
             }
-            if (flags & 0x100) {
-                i--;
-                if (i < 1) {
-                    i = 9;
+            if (flags & CHALLENGE_RUNNER_ON_THIRD) {
+                InMemRunnerType* runner;
+
+                if (--batter < 1) {
+                    batter = PLAYERS_PER_TEAM;
                 }
-                g_Runners[3].rosterID =
-                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][i][0];
+                runner = &g_Runners[3];
+                runner->rosterID =
+                    g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.homeTeamBattingInd_fieldingTeam][batter][0];
             }
             setBatterContactConstants();
             running_initRunner();

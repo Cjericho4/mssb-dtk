@@ -162,7 +162,7 @@ void fn_3_16CC2C(Vec* pos, u8 source) {
     }
     existing = fn_800339F0(0, 0x1A);
     if (existing != NULL) {
-        added = fn_800337CC(scratch, count, 1);
+        added = (DustEmitter*)fn_800337CC(scratch, count, 1);
         if (added == NULL) {
             return;
         }

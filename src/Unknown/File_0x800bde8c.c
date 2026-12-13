@@ -1,4 +1,5 @@
 #include "Unknown/File_0x800bde8c.h"
+#include "Unknown/File_0x800bdd74.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
 #include "Unknown/File_0x800acf14.h"
@@ -37,35 +38,28 @@ void fn_800BDF70(StadiumModel* model) {
     }
 }
 
-void fn_800BDFE0(u8* list) {
-    u8* entry;
+void fn_800BDFE0(ActorObjectTable* table) {
     s32 i;
-    u8 flags;
-    StadiumModel* model;
 
     if (drawShadows.enabled && drawShadows.modelCallback) {
-        entry = list;
-        for (i = 0; i < *(u16*)list; i++, entry += 0x90) {
-            if (entry[0xA0]) {
-                model = (StadiumModel*)(entry + 0x34);
-                flags = model->root->drawFlags;
+        for (i = 0; i < table->count; i++) {
+            if (table->entries[i].applyControl) {
+                u8 flags = table->entries[i].actor->unk98;
+
                 if ((flags & 0x24) && (flags & 0x12)) {
-                    drawShadows.modelCallback(model, drawShadows.camera->viewMtx);
+                    drawShadows.modelCallback((StadiumModel*)&table->entries[i], drawShadows.camera->viewMtx);
                 }
             }
         }
     }
 }
 
-void fn_800BE09C(u32 arg0, ShadowCamera* cam) {
-    u32 local;
-
-    local = arg0;
+void fn_800BE09C(ActorObjectTable* table, ShadowCamera* cam) {
     if (drawShadows.enabled) {
         GXSetScissor(2, 2, 636, 476);
         GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
         if (drawShadows.callback18) {
-            ((void (*)(u32*))drawShadows.callback18)(&local);
+            drawShadows.callback18(&table, &drawShadows);
         }
         fn_800BE498(cam->viewMtx, 640.0f, 448.0f, 1.0f, 512.0f, 1280.0f);
         fn_800BE158(drawShadows.camera, cam);
@@ -403,7 +397,7 @@ void maybeUpdateFunctionPointer(void (*func)(void)) {
     drawShadows.callback20 = func;
 }
 
-void fn_800BF048(void (*func)(void)) {
+void fn_800BF048(ShadowCallback func) {
     drawShadows.callback18 = func;
 }
 
