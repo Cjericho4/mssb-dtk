@@ -1177,7 +1177,8 @@ extern s32 lbl_3_data_3964[];
 extern s32 lbl_3_data_3A40[];
 extern s32 lbl_3_data_3B1C[];
 extern s32 lbl_3_data_3B34[];
-extern s32 lbl_3_data_3B4C[];
+// Default camera attachment part per character. Bowser uses 78 and Petey uses 52. The rest use 9.
+extern s32 lbl_3_data_3B4C[NUM_CHOOSABLE_CHARACTERS];
 
 void fn_3_21C90(void);
 void fn_3_21DE4(void);
@@ -1521,11 +1522,21 @@ int camCountTableEntries(u32* table) {
     return n;
 }
 
+static inline void camGetActorPosition(s32 slot, VecXYZ* pos) {
+    memset(pos, 0, sizeof(VecXYZ));
+    if (getAnimRelatedCoordinates(slot, CTX->_0938, pos) == 0) {
+        memset(pos, 0, sizeof(VecXYZ));
+        getAnimRelatedCoordinates(slot, 4, pos);
+    }
+}
+
 // .text:0x00106270 size:0x71C mapped:0x80745304
 void fn_3_106270(VecXYZ* out) {
     g_Stats_s* stats = &g_Stats;
     s16 sel = CTX->_0946;
     VecXYZ loc;
+    InMemRunnerType* runner;
+
     if (sel < 9 && sel >= 0) {
         memcpy(out, &g_Fielders[sel].pos, sizeof(VecXYZ));
         if (g_Fielders[sel].rosterLocation != -1) {
@@ -1538,11 +1549,7 @@ void fn_3_106270(VecXYZ* out) {
                     CTX->_0938 = lbl_3_data_3B4C[g_Fielders[sel].CharID];
                     CTX->_0950 = 0;
                 }
-                memset(&loc, 0, sizeof(VecXYZ));
-                if (getAnimRelatedCoordinates(sel, CTX->_0938, &loc) == 0) {
-                    memset(&loc, 0, sizeof(VecXYZ));
-                    getAnimRelatedCoordinates(sel, 4, &loc);
-                }
+                camGetActorPosition(sel, &loc);
                 if (CTX->_09B7 == 0) {
                     if (CTX->_0938 != CTX->_093C || CTX->_0948 != CTX->_0946 || CTX->_0942 != CTX->_0940 ||
                         CTX->_094E != g_Fielders[sel].CharID) {
@@ -1576,24 +1583,20 @@ void fn_3_106270(VecXYZ* out) {
         }
         CTX->_094E = g_Fielders[sel].CharID;
     } else if (sel < 13 && sel >= 0) {
-        InMemRunnerType* r = &g_Runners[sel - 9];
-        memcpy(out, &r->position, sizeof(VecXYZ));
-        if (r->rosterID != -1) {
+        runner = &g_Runners[sel - 9];
+        memcpy(out, &runner->position, sizeof(VecXYZ));
+        if (runner->rosterID != -1) {
             if (ANIM_OBJ(sel) != NULL) {
                 if (CTX->_0938 == -1) {
-                    CTX->_0938 = lbl_3_data_3B4C[r->charID];
+                    CTX->_0938 = lbl_3_data_3B4C[runner->charID];
                     CTX->_0950 = 0;
                 }
-                memset(&loc, 0, sizeof(VecXYZ));
-                if (getAnimRelatedCoordinates(sel, CTX->_0938, &loc) == 0) {
-                    memset(&loc, 0, sizeof(VecXYZ));
-                    getAnimRelatedCoordinates(sel, 4, &loc);
-                }
-                loc.x = loc.x - r->position.x;
-                loc.y = loc.y - r->position.y;
-                loc.z = loc.z - r->position.z;
+                camGetActorPosition(sel, &loc);
+                loc.x = loc.x - runner->position.x;
+                loc.y = loc.y - runner->position.y;
+                loc.z = loc.z - runner->position.z;
                 if (CTX->_0938 != CTX->_093C || CTX->_0948 != CTX->_0946 || CTX->_0942 != CTX->_0940 ||
-                    CTX->_094E != r->charID) {
+                    CTX->_094E != runner->charID) {
                     CTX->_0950 = 0;
                 }
                 if (CTX->_0950 < 1) {
@@ -1609,7 +1612,7 @@ void fn_3_106270(VecXYZ* out) {
                 out->x = out->x + loc.x + lbl_3_data_1DB00[CTX->_094C].x;
                 out->z = out->z + loc.z + lbl_3_data_1DB00[CTX->_094C].z;
             }
-            CTX->_094E = r->charID;
+            CTX->_094E = runner->charID;
         }
         memcpy(&CTX->_00DC, &out, sizeof(VecXYZ));
     } else if (sel == 13) {
@@ -1690,6 +1693,9 @@ void fn_3_106014(f32 x, f32 y, f32 z) {
 void fn_3_105E00(s16 x, s16 y, s16 w, s16 h) {
     Mtx44 proj;
     Mtx mtx;
+    s16 right = x + w;
+    s16 bottom = y + h;
+
     C_MTXOrtho(proj, 0.0f, 448.0f, 0.0f, 640.0f, 0.0f, -100.0f);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     PSMTXIdentity(mtx);
@@ -1713,11 +1719,11 @@ void fn_3_105E00(s16 x, s16 y, s16 w, s16 h) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition2u16(x, y);
     GXColor4u8(0, 255, 0, 200);
-    GXPosition2u16(x + w, y);
+    GXPosition2u16(right, y);
     GXColor4u8(0, 255, 0, 200);
-    GXPosition2u16(x + w, y + h);
+    GXPosition2u16(right, bottom);
     GXColor4u8(0, 255, 0, 200);
-    GXPosition2u16(x, y + h);
+    GXPosition2u16(x, bottom);
     GXColor4u8(0, 255, 0, 200);
 }
 #pragma dont_inline reset
@@ -1746,39 +1752,56 @@ void fn_3_105CDC(void) {
 
 // .text:0x00105C84 size:0x58 mapped:0x80744D18
 void camScriptRelocate(u8* hdr) {
-    u32* p = (u32*)(hdr + 8);
-    u32* q = p;
-    s16 k = 0;
-    *p += (u32)hdr;
-    while (k < *(s16*)(hdr + 6)) {
-        q[1] += (u32)hdr;
-        q++;
-        k++;
+    CamScriptHdr* script = (CamScriptHdr*)hdr;
+    u32* offsets = (u32*)script->streams;
+    s16 i;
+
+    offsets[0] += (u32)script;
+    for (i = 0; i < script->numTracks; i++) {
+        offsets[i + 1] += (u32)script;
     }
-    CTX->_011C = *(u16*)(hdr + 4) << 16;
+    CTX->_011C = (u32)script->length << 16;
 }
+
+typedef struct CamTimeKey {
+    u16 frame;
+    u16 value;
+} CamTimeKey;
+
+typedef struct CamTimeTable {
+    u16 count;
+    u16 _02;
+    CamTimeKey entries[1];
+} CamTimeTable;
 
 // .text:0x00105C28 size:0x5C mapped:0x80744CBC
 u32 fn_3_105C28(u8* script, u32 time) {
-    u32 frame = time >> 16;
-    u16* last;
-    u32 found = 0;
-    u32 frac = time & 0xFFFF;
-    u16* e = (u16*)(*(u8**)(script + 8));
-    u16 n = *e;
-    e += 2;
+    u16 frac;
+    u32 found;
+    u16 frame;
+    u16 count;
+    CamTimeKey* entry;
+    CamTimeKey* last;
+    CamTimeTable* table;
+
+    table = (CamTimeTable*)((CamScriptHdr*)script)->streams[0];
+    frame = time >> 16;
+    frac = time & 0xFFFF;
+    found = 0;
+    count = table->count;
+    entry = table->entries;
     do {
-        last = e;
-        if (e[0] == frame && frac == 0) {
-            found = e[1];
+        last = entry;
+        if (entry->frame == frame && frac == 0) {
+            found = entry->value;
         }
-        e += 2;
-        if (e[0] > frame) {
+        entry++;
+        if (entry->frame > frame) {
             break;
         }
-        n--;
-    } while (n != 0);
-    return found | ((u32)last[1] << 16);
+        count--;
+    } while (count != 0);
+    return found | ((u32)last->value << 16);
 }
 
 // .text:0x00105BD8 size:0x50 mapped:0x80744C6C
@@ -1859,77 +1882,122 @@ void camVecLerp(Vec* out, Vec* a, Vec* b, f32 t) {
     memcpy(out, &vc, sizeof(VecXYZ));
 }
 
+typedef struct CamChannel {
+    /* 0x00 */ s16 parent;
+    /* 0x02 */ u16 _02;
+    /* 0x04 */ u16 count;
+    /* 0x06 */ u8 type;
+    /* 0x07 */ u8 flags;
+    /* 0x08 */ s32 target;
+    /* 0x0C */ u8 keys[1];
+} CamChannel;
+
+typedef struct CamTrackKey {
+    /* 0x00 */ u16 frame;
+    /* 0x02 */ u16 _02;
+    /* 0x04 */ Vec position;
+    union {
+        struct {
+            /* 0x10 */ Vec angles;
+            /* 0x1C */ Vec scale;
+            /* 0x28 */ f32 _28;
+            /* 0x2C */ f32 _2C;
+            /* 0x30 */ f32 _30;
+        } transform;
+        struct {
+            /* 0x10 */ f32 roll;
+            /* 0x14 */ Vec scale;
+            /* 0x20 */ f32 _20;
+            /* 0x24 */ f32 _24;
+            /* 0x28 */ f32 _28;
+        } aim;
+    } data;
+} CamTrackKey;
+
+typedef struct CamKeyVectors {
+    u32 _00;
+    Vec values[7];
+} CamKeyVectors;
+
+// The interpolation loop writes up to seven vectors. Child evaluation reuses the tail after 0x40.
+typedef union CamEvalScratch {
+    CamKeyVectors interp;
+    struct {
+        CamTrackKey key;
+        u8 _34[0x40 - 0x34];
+        CamEval child;
+    } eval;
+} CamEvalScratch;
+
 // .text:0x001054D0 size:0x540 mapped:0x80744564
 void fn_3_1054D0(CamScriptHdr* script, u32 time, s16 trackIdx) {
-    u8* track = script->tracks[trackIdx];
-    u32 stride = lbl_3_data_20FC4[track[6]];
-    u16 count = *(u16*)(track + 4);
-    u8* keys = track + 0xC;
+    u16 frac = time & 0xFFFF;
+    CamChannel* track = (CamChannel*)script->streams[trackIdx + 1];
+    u32 stride = lbl_3_data_20FC4[track->type];
+    u16 count = track->count;
+    u8* keys = track->keys;
     u32 frame = time >> 16;
-    u8* key = keys + (count - 1) * stride;
-    u8* next;
-    u32 frac = time & 0xFFFF;
+    CamTrackKey* key = (CamTrackKey*)(keys + (count - 1) * stride);
     u8 added = 0;
-    f32* k;
 
     if (count == 1) {
-        CTX->_0128[CTX->_0124] = *(u16*)key;
+        CTX->_0128[CTX->_0124] = key->frame;
         added = 1;
-    } else if (frame <= *(u16*)key) {
-        if (frame == *(u16*)key) {
-            CTX->_0128[CTX->_0124] = *(u16*)key;
+    } else if (frame <= key->frame) {
+        if (frame == key->frame) {
+            CTX->_0128[CTX->_0124] = key->frame;
             added = 1;
         } else {
-            key = keys;
-            next = keys + stride;
-            while (((u32)*(u16*)next << 16) <= time) {
-                key = next;
-                next += stride;
+            u16 nextFrame;
+            key = (CamTrackKey*)keys;
+            keys += stride;
+            while (((u32)(nextFrame = ((CamTrackKey*)keys)->frame) << 16) <= time) {
+                key = (CamTrackKey*)keys;
+                keys += stride;
             }
-            if (*(u16*)key == frame && frac == 0) {
-                CTX->_0128[CTX->_0124] = *(u16*)next - *(u16*)key;
+            if (key->frame == frame && frac == 0) {
+                CTX->_0128[CTX->_0124] = nextFrame - key->frame;
                 added = 1;
             }
         }
     }
     if (added) {
-        k = (f32*)key;
-        switch (track[6]) {
+        switch (track->type) {
         case 0:
             if (CTX->_0124 == 1) {
-                memcpy(CTX->_009C[0].pos, key + 4, 12);
+                memcpy(CTX->_009C[0].pos, &key->position, sizeof(Vec));
                 CTX->_009C[0].pos[1] *= -1.0;
-                CTX->_009C[0]._10 = -1.0f * k[5] + 1.5707964f;
-                CTX->_009C[0]._14 = k[4] - 1.5707964f;
+                CTX->_009C[0]._10 = -1.0f * key->data.transform.angles.y + 1.5707964f;
+                CTX->_009C[0]._14 = key->data.transform.angles.x - 1.5707964f;
                 CTX->_0128[0] = CTX->_0128[CTX->_0124];
             }
-            memcpy(CTX->_009C[CTX->_0124].pos, key + 4, 12);
+            memcpy(CTX->_009C[CTX->_0124].pos, &key->position, sizeof(Vec));
             CTX->_009C[CTX->_0124].pos[1] *= -1.0;
-            CTX->_009C[CTX->_0124]._10 = -1.0f * k[5] + 1.5707964f;
-            CTX->_009C[CTX->_0124]._14 = k[4] - 1.5707964f;
+            CTX->_009C[CTX->_0124]._10 = -1.0f * key->data.transform.angles.y + 1.5707964f;
+            CTX->_009C[CTX->_0124]._14 = key->data.transform.angles.x - 1.5707964f;
             CTX->_009C[CTX->_0124].frame = frame;
             break;
         case 1:
             if (CTX->_0124 == 1) {
-                memcpy(CTX->_009C[0].pos, key + 4, 12);
+                memcpy(CTX->_009C[0].pos, &key->position, sizeof(Vec));
                 CTX->_009C[0].pos[1] *= -1.0;
-                CTX->_009C[0]._10 = -1.0f * k[5] + 1.5707964f;
-                CTX->_009C[0]._14 = k[4] - 1.5707964f;
+                CTX->_009C[0]._10 = -1.0f * key->data.transform.angles.y + 1.5707964f;
+                CTX->_009C[0]._14 = key->data.transform.angles.x - 1.5707964f;
                 CTX->_0128[0] = CTX->_0128[CTX->_0124];
             }
-            memcpy(CTX->_009C[CTX->_0124].pos, key + 4, 12);
+            memcpy(CTX->_009C[CTX->_0124].pos, &key->position, sizeof(Vec));
             CTX->_009C[CTX->_0124].pos[1] *= -1.0;
-            CTX->_009C[CTX->_0124]._10 = -1.0f * k[5] + 1.5707964f;
-            CTX->_009C[CTX->_0124]._14 = k[4] - 1.5707964f;
+            CTX->_009C[CTX->_0124]._10 = -1.0f * key->data.transform.angles.y + 1.5707964f;
+            CTX->_009C[CTX->_0124]._14 = key->data.transform.angles.x - 1.5707964f;
             CTX->_009C[CTX->_0124].frame = frame;
             break;
         case 2:
             if (CTX->_0124 == 1) {
-                memcpy(CTX->_009C[0].pos, key + 4, 12);
+                memcpy(CTX->_009C[0].pos, &key->position, sizeof(Vec));
                 CTX->_009C[0].pos[1] *= -1.0;
                 CTX->_0128[0] = CTX->_0128[CTX->_0124];
             }
-            memcpy(CTX->_009C[CTX->_0124].pos, key + 4, 12);
+            memcpy(CTX->_009C[CTX->_0124].pos, &key->position, sizeof(Vec));
             CTX->_009C[CTX->_0124].pos[1] *= -1.0;
             CTX->_009C[CTX->_0124].frame = frame;
             break;
@@ -1945,255 +2013,225 @@ void fn_3_1054CC(void) {
     return;
 }
 
-// .text:0x00104B3C size:0x990 mapped:0x80743BD0
-void fn_3_104B3C(u8* script, u32 time, s16 a, u8 b, CamEval* out) {
-    u8* track = *(u8**)(script + a * 4 + 0xC);
-    u8* keys = track + 0xC;
-    u8* key;
-    u8* next;
-    f32* k;
-    u32 frame;
-    u32 frac;
-    u32 stride;
-    u16 count;
-    f32 interp[16];
-    Mtx44 m1;
-    Mtx44 m2;
-    Mtx44 m3;
-    Mtx44 m6;
-    Mtx44 m7;
-    Mtx44 m4;
-    Mtx44 m5;
-    VecXYZ up;
-    VecXYZ dir;
-    Vec* pdir;
-    Vec* pup;
-    VecXYZ right;
-    VecXYZ ang;
-    VecXYZ to;
-    VecXYZ from;
-    VecXYZ tgt;
-    CamEval ev2;
-    f32 roll;
+static inline void camChannelTranslation(Mtx44 trans, const CamTrackKey* key) {
+    PSMTX44Identity(trans);
+    trans[3][0] = key->position.x;
+    trans[3][1] = -1.0f * key->position.y;
+    trans[3][2] = key->position.z;
+}
 
-    if (*(s16*)track >= 0 && b != 0) {
-        fn_3_104B3C(script, time, *(s16*)track, b - 1, out);
+static inline void camChannelScale(Mtx44 scale, CamEval* view, const Vec* factors) {
+    PSMTX44Identity(scale);
+    scale[0][0] = factors->x;
+    scale[1][1] = factors->y;
+    scale[2][2] = factors->z;
+    view->_70.x = factors->x;
+    view->_70.y = factors->y;
+    view->_70.z = factors->z;
+}
+
+static inline void camChannelPose(CamEval* view, const CamTrackKey* key) {
+    view->_58.x = key->position.x;
+    view->_58.y = -1.0f * key->position.y;
+    view->_58.z = key->position.z;
+    view->_7C = -1.0f * key->data.transform.angles.y + 1.5707964f;
+    view->_80 = key->data.transform.angles.x - 1.5707964f;
+}
+
+static inline void camChannelRotation(Mtx44 rot, Mtx44 rotX, Mtx44 rotY, const Vec* angles) {
+    PSMTX44Identity(rot);
+    PSMTX44RotRad(rotX, 'X', angles->x);
+    PSMTX44RotRad(rotY, 'Y', angles->y);
+    PSMTX44Concat(rot, rotX, rot);
+    PSMTX44Concat(rot, rotY, rot);
+}
+
+// .text:0x00104B3C size:0x990 mapped:0x80743BD0
+void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
+    CamEvalScratch scratch;
+    Mtx44 base;
+    Mtx44 trans;
+    Mtx44 rot;
+    Mtx44 scale;
+    Mtx44 tmp;
+    Mtx44 rotX;
+    Mtx44 rotY;
+    Vec axes[3];
+    Vec pos;
+    Vec from;
+    Vec to;
+    Vec target;
+    CamScriptHdr* hdr = (CamScriptHdr*)script;
+    CamChannel* ch = (CamChannel*)hdr->streams[channel + 1];
+    u8* keys = ch->keys;
+    CamTrackKey* key;
+    CamTrackKey* next;
+    u16 frame;
+    u16 frac;
+    s32 stride;
+    u32 i;
+    f32 t;
+    f32 angle;
+
+    if (ch->parent >= 0 && depth != 0) {
+        fn_3_104B3C(script, time, ch->parent, depth - 1, view);
     }
-    stride = lbl_3_data_20FC4[track[6]];
-    count = *(u16*)(track + 4);
-    key = keys + (count - 1) * stride;
     frame = time >> 16;
-    frac = time & 0xFFFF;
-    if (count != 1 && frame < *(u16*)key) {
-        key = keys;
-        next = keys + stride;
-        while (((u32)*(u16*)next << 16) <= time) {
+    stride = lbl_3_data_20FC4[ch->type];
+    frac = time;
+    key = (CamTrackKey*)(keys + (ch->count - 1) * stride);
+    if (ch->count != 1 && frame < key->frame) {
+        key = (CamTrackKey*)keys;
+        next = (CamTrackKey*)(keys + stride);
+        while (((u32)next->frame << 16) <= time) {
             key = next;
-            next += stride;
+            next = (CamTrackKey*)((u8*)next + stride);
         }
-        if (*(u16*)key != frame || frac != 0) {
-            u8* cur = key;
-            u8* nxt = next;
-            u32 i;
-            f32 t = (f32)(time - ((u32)*(u16*)key << 16)) / 65536.0f;
-            f32 alpha = t / (f32)(*(u16*)next - *(u16*)key);
-            f32* dst = &interp[0];
+        if (key->frame != frame || frac != 0) {
+            t = ((f32)(time - ((u32)key->frame << 16)) / 65536.0f) / (f32)(next->frame - key->frame);
             i = 0;
             do {
-                camVecLerp((Vec*)(dst + 1), (Vec*)(nxt + 4), (Vec*)(cur + 4), alpha);
+                camVecLerp(&scratch.interp.values[i], &((CamKeyVectors*)next)->values[i],
+                           &((CamKeyVectors*)key)->values[i], t);
                 i++;
-                nxt += 12;
-                cur += 12;
-                dst += 3;
-            } while (i < lbl_3_data_20FD0[track[6]]);
-            key = (u8*)interp;
+            } while (i < lbl_3_data_20FD0[ch->type]);
+            key = &scratch.eval.key;
         }
     }
-    k = (f32*)key;
-    PSMTX44Identity(m1);
-    switch (track[6]) {
+    PSMTX44Identity(base);
+    switch (ch->type) {
     case 0:
-        out->_84 = 0;
-        PSMTX44Identity(m2);
-        m2[3][0] = k[1];
-        m2[3][1] = -1.0f * k[2];
-        m2[3][2] = k[3];
-        out->_58.x = k[1];
-        out->_58.y = -1.0f * k[2];
-        out->_58.z = k[3];
-        out->_7C = -1.0f * k[5] + 1.5707964f;
-        out->_80 = k[4] - 1.5707964f;
-        ang.x = -1.0f * k[5] + 1.5707964f;
-        ang.y = k[4] - 1.5707964f;
-        ang.z = k[6];
-        PSMTX44Identity(m3);
-        PSMTX44RotRad(m4, 'X', ang.x);
-        PSMTX44RotRad(m5, 'Y', ang.y);
-        PSMTX44Concat(m3, m4, m3);
-        PSMTX44Concat(m3, m5, m3);
-        PSMTX44Identity(m6);
-        m6[0][0] = k[7];
-        m6[1][1] = k[8];
-        m6[2][2] = k[9];
-        out->_70.x = k[7];
-        out->_70.y = k[8];
-        out->_70.z = k[9];
-        if (track[7] & 1) {
-            out->_40 = out->_40 * k[10];
+        view->_84 = 0;
+        camChannelTranslation(trans, key);
+        camChannelPose(view, key);
+        pos.x = -1.0f * key->data.transform.angles.y + 1.5707964f;
+        pos.y = key->data.transform.angles.x - 1.5707964f;
+        pos.z = key->data.transform.angles.z;
+        camChannelRotation(rot, rotX, rotY, &pos);
+        camChannelScale(scale, view, &key->data.transform.scale);
+        if (ch->flags & 1) {
+            view->_40 *= key->data.transform._28;
         } else {
-            out->_40 = k[10];
+            view->_40 = key->data.transform._28;
         }
-        out->_44 = k[11];
-        if (out->_44 >= 0.0f) {
-            while ((f32)fabs(out->_44) > 1.0f) {
-                out->_44 = out->_44 - 1.0f;
+        view->_44 = key->data.transform._2C;
+        if (view->_44 >= 0.0f) {
+            while ((f32)fabs(view->_44) > 1.0f) {
+                view->_44 -= 1.0f;
             }
         } else {
-            while ((f32)fabs(out->_44) > 1.0f) {
-                out->_44 = out->_44 + 1.0f;
+            while ((f32)fabs(view->_44) > 1.0f) {
+                view->_44 += 1.0f;
             }
         }
-        out->_48 = k[12];
-        if (out->_48 >= 0.0f) {
-            while ((f32)fabs(out->_48) > 1.0f) {
-                out->_48 = out->_48 - 1.0f;
+        view->_48 = key->data.transform._30;
+        if (view->_48 >= 0.0f) {
+            while ((f32)fabs(view->_48) > 1.0f) {
+                view->_48 -= 1.0f;
             }
         } else {
-            while ((f32)fabs(out->_48) > 1.0f) {
-                out->_48 = out->_48 + 1.0f;
+            while ((f32)fabs(view->_48) > 1.0f) {
+                view->_48 += 1.0f;
             }
         }
         break;
     case 1:
-        out->_84 = 1;
-        PSMTX44Identity(m2);
-        m2[3][0] = k[1];
-        m2[3][1] = -1.0f * k[2];
-        m2[3][2] = k[3];
-        out->_58.x = k[1];
-        out->_58.y = -1.0f * k[2];
-        out->_58.z = k[3];
-        out->_7C = -1.0f * k[5] + 1.5707964f;
-        out->_80 = k[4] - 1.5707964f;
-        ang.x = k[4] - 1.5707964f;
-        ang.y = -1.0f * k[5] + 1.5707964f;
-        ang.z = k[6];
-        PSMTX44Identity(m3);
-        PSMTX44RotRad(m4, 'X', ang.x);
-        PSMTX44RotRad(m5, 'Y', ang.y);
-        PSMTX44Concat(m3, m4, m3);
-        PSMTX44Concat(m3, m5, m3);
-        PSMTX44Identity(m6);
-        m6[0][0] = k[7];
-        m6[1][1] = k[8];
-        m6[2][2] = k[9];
-        out->_70.x = k[7];
-        out->_70.y = k[8];
-        out->_70.z = k[9];
-        out->_4C = k[11];
-        out->_50 = k[12];
-        out->_54 = k[12];
+        view->_84 = 1;
+        camChannelTranslation(trans, key);
+        camChannelPose(view, key);
+        pos.x = key->data.transform.angles.x - 1.5707964f;
+        pos.y = -1.0f * key->data.transform.angles.y + 1.5707964f;
+        pos.z = key->data.transform.angles.z;
+        camChannelRotation(rot, rotX, rotY, &pos);
+        camChannelScale(scale, view, &key->data.transform.scale);
+        view->_4C = key->data.transform._2C;
+        view->_50 = key->data.transform._30;
+        view->_54 = key->data.transform._30;
         break;
     case 2:
-        out->_84 = 2;
-        PSMTX44Identity(m2);
-        m2[3][0] = k[1];
-        m2[3][1] = -1.0f * k[2];
-        m2[3][2] = k[3];
-        ang.x = k[1];
-        ang.y = -1.0f * k[2];
-        ang.z = k[3];
-        PSMTX44Identity(m3);
-        memset(&ev2, 0, sizeof(ev2));
-        ev2.m[3][3] = 1.0f;
-        ev2.m[2][2] = 1.0f;
-        ev2.m[1][1] = 1.0f;
-        ev2.m[0][0] = 1.0f;
-        ev2._40 = 1.0f;
-        fn_3_104B3C(script, time, (s16) * (s32*)(track + 8), 0xFF, &ev2);
-        tgt.x = out->_64.x = ev2._58.x;
-        tgt.y = out->_64.y = ev2._58.y;
-        tgt.z = out->_64.z = ev2._58.z;
+        view->_84 = 2;
+        camChannelTranslation(trans, key);
+        pos.x = trans[3][0];
+        pos.y = trans[3][1];
+        pos.z = trans[3][2];
+        PSMTX44Identity(rot);
+        fn_3_105BD8(&scratch.eval.child);
+        fn_3_104B3C(script, time, ch->target, 0xFF, &scratch.eval.child);
+        target.x = view->_64.x = scratch.eval.child._58.x;
+        target.y = view->_64.y = scratch.eval.child._58.y;
+        target.z = view->_64.z = scratch.eval.child._58.z;
         if (CTX->_09B5 == 1) {
-            PSVECSubtract((Vec*)&ang, (Vec*)&tgt, (Vec*)&ang);
-            fn_3_106270(&tgt);
-            PSVECAdd((Vec*)&tgt, (Vec*)&ang, (Vec*)&ang);
-            memcpy(&out->_58, &ang, sizeof(VecXYZ));
+            PSVECSubtract(&pos, &target, &pos);
+            fn_3_106270((VecXYZ*)&target);
+            PSVECAdd(&target, &pos, &pos);
+            memcpy(&view->_58, &pos, sizeof(Vec));
         } else {
-            memcpy(&out->_58, &ang, sizeof(VecXYZ));
+            memcpy(&view->_58, &pos, sizeof(Vec));
         }
-        PSVECSubtract((Vec*)&out->_64, (Vec*)&out->_58, (Vec*)&ang);
-        out->_7C = (f32)atan2(-ang.x, -ang.z);
-        out->_80 = (f32)atan2(-ang.z, -ang.y);
-        pdir = (Vec*)&dir;
-        pup = (Vec*)&up;
-        dir.x = m3[1][0];
-        dir.y = m3[1][1];
-        dir.z = m3[1][2];
-        to.x = ev2.m[3][0];
-        to.y = ev2.m[3][1];
-        to.z = ev2.m[3][2];
-        from.x = m2[3][0];
-        from.y = m2[3][1];
-        from.z = m2[3][2];
-        PSVECSubtract((Vec*)&to, (Vec*)&from, pdir);
-        PSVECNormalize(pdir, pdir);
-        m3[1][0] = dir.x;
-        m3[1][1] = dir.y;
-        m3[1][2] = dir.z;
-        if (0.0f == dir.x && 0.0f == dir.z) {
-            ang.x = 0.0f;
-            ang.y = 0.0f;
-            ang.z = 1.0f;
+        PSVECSubtract((Vec*)&view->_64, (Vec*)&view->_58, &pos);
+        view->_7C = atan2(-pos.x, -pos.z);
+        view->_80 = atan2(-pos.z, -pos.y);
+        axes[1].x = rot[1][0];
+        axes[1].y = rot[1][1];
+        axes[1].z = rot[1][2];
+        from.x = scratch.eval.child.m[3][0];
+        from.y = scratch.eval.child.m[3][1];
+        from.z = scratch.eval.child.m[3][2];
+        to.x = trans[3][0];
+        to.y = trans[3][1];
+        to.z = trans[3][2];
+        PSVECSubtract(&from, &to, &axes[1]);
+        PSVECNormalize(&axes[1], &axes[1]);
+        rot[1][0] = axes[1].x;
+        rot[1][1] = axes[1].y;
+        rot[1][2] = axes[1].z;
+        if (rot[1][0] == 0.0f && rot[1][2] == 0.0f) {
+            pos.y = 0.0f;
+            pos.x = 0.0f;
+            pos.z = 1.0f;
         } else {
-            ang.x = 0.0f;
-            ang.y = -1.0f;
-            ang.z = 0.0f;
+            pos.z = 0.0f;
+            pos.x = 0.0f;
+            pos.y = -1.0f;
         }
-        right.x = m3[0][0];
-        right.y = m3[0][1];
-        right.z = m3[0][2];
-        PSVECCrossProduct(pdir, (Vec*)&ang, (Vec*)&right);
-        PSVECNormalize((Vec*)&right, (Vec*)&right);
-        PSVECCrossProduct((Vec*)&right, pdir, pup);
-        PSVECNormalize(pup, pup);
-        m3[0][0] = right.x;
-        m3[0][1] = right.y;
-        m3[0][2] = right.z;
-        m3[1][0] = dir.x;
-        m3[1][1] = dir.y;
-        m3[1][2] = dir.z;
-        m3[2][0] = up.x;
-        m3[2][1] = up.y;
-        m3[2][2] = up.z;
-        roll = k[4];
-        if (roll >= 0.0f) {
-            while ((f32)fabs(roll) > 3.1415927f) {
-                roll = roll - 6.2831855f;
+        axes[0].x = rot[0][0];
+        axes[0].y = rot[0][1];
+        axes[0].z = rot[0][2];
+        PSVECCrossProduct(&axes[1], &pos, &axes[0]);
+        PSVECNormalize(&axes[0], &axes[0]);
+        PSVECCrossProduct(&axes[0], &axes[1], &axes[2]);
+        PSVECNormalize(&axes[2], &axes[2]);
+        rot[0][0] = axes[0].x;
+        rot[0][1] = axes[0].y;
+        rot[0][2] = axes[0].z;
+        rot[1][0] = axes[1].x;
+        rot[1][1] = axes[1].y;
+        rot[1][2] = axes[1].z;
+        rot[2][0] = axes[2].x;
+        rot[2][1] = axes[2].y;
+        rot[2][2] = axes[2].z;
+        angle = key->data.aim.roll;
+        if (angle >= 0.0f) {
+            while ((f32)fabs(angle) > 3.1415927f) {
+                angle -= 6.2831855f;
             }
         } else {
-            while ((f32)fabs(roll) > 3.1415927f) {
-                roll = roll + 6.2831855f;
+            while ((f32)fabs(angle) > 3.1415927f) {
+                angle += 6.2831855f;
             }
         }
-        PSMTX44RotRad(m5, 'Y', -roll);
-        PSMTX44Concat(m1, m5, m7);
-        PSMTX44Concat(m3, m7, m3);
-        PSMTX44Identity(m6);
-        m6[0][0] = k[5];
-        m6[1][1] = k[6];
-        m6[2][2] = k[7];
-        out->_70.x = k[5];
-        out->_70.y = k[6];
-        out->_70.z = k[7];
-        out->_4C = k[9];
-        out->_50 = k[10];
-        out->_54 = k[10];
+        PSMTX44RotRad(rotY, 'Y', -angle);
+        PSMTX44Concat(base, rotY, tmp);
+        PSMTX44Concat(rot, tmp, rot);
+        camChannelScale(scale, view, &key->data.aim.scale);
+        view->_4C = key->data.aim._24;
+        view->_50 = key->data.aim._28;
+        view->_54 = key->data.aim._28;
         break;
     }
-    PSMTX44Concat((f32(*)[4])out, m2, (f32(*)[4])out);
-    PSMTX44Concat((f32(*)[4])out, m3, (f32(*)[4])out);
-    PSMTX44Concat((f32(*)[4])out, m6, (f32(*)[4])out);
+    PSMTX44Concat(view->m, trans, view->m);
+    PSMTX44Concat(view->m, rot, view->m);
+    PSMTX44Concat(view->m, scale, view->m);
 }
 
 // .text:0x00104B20 size:0x1C mapped:0x80743BB4

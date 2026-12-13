@@ -51,8 +51,7 @@ typedef struct CamScriptHdr {
     /* 0x00 */ u8 _00[4];
     /* 0x04 */ u16 length;
     /* 0x06 */ s16 numTracks;
-    /* 0x08 */ u8* keys;
-    /* 0x0C */ u8* tracks[1];
+    /* 0x08 */ u8* streams[2]; // Stream 0 holds time keys. Channel N starts at stream N + 1.
 } CamScriptHdr;
 
 typedef struct CamScriptKey {
