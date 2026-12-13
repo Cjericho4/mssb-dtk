@@ -5,7 +5,10 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/sound/m_sound.h"
 #include "game/match_setup/match_loading.h"
+#include "Unknown/File_0x80024d2c.h"
 #include "Unknown/File_0x80034e20.h"
+#include "Unknown/File_0x800bdc88.h"
+#include "Unknown/File_0x800bdd74.h"
 #include "static/UnknownHomes_Static.h"
 #include "C3/control.h"
 #include "game/animation/actor_transform.h"
@@ -36,13 +39,22 @@ typedef struct _SunLayer {
     /*0x0F*/ u8 _0F;
 } SunLayer; // size: 0x10
 
+typedef struct _SceneStarMarker {
+    /*0x00*/ u32 _00;
+    /*0x04*/ VecXYZ pos;
+    /*0x10*/ VecXYZ rot;
+    /*0x1C*/ u8 _1C[0xA];
+    /*0x26*/ u8 active;
+    /*0x27*/ u8 _27;
+} SceneStarMarker;
+
 typedef struct _SceneFx {
     /*0x000*/ DrawingSceneStruct* sceneItem;
     /*0x004*/ u32 texture;
     /*0x008*/ void* hudModel;
-    /*0x00C*/ void* _0C;
-    /*0x010*/ u8* actorList;
-    /*0x014*/ u8 _014[0x398];
+    /*0x00C*/ u32* contactWordFiles; // 44 offsets relative to the table before relocation
+    /*0x010*/ ActorObjectTable* actorList;
+    /*0x014*/ ActRelatedEffect effects[10];
     /*0x3AC*/ u32 flags;
     /*0x3B0*/ u8 hudLoaded;
     /*0x3B1*/ u8 _3B1;
@@ -60,12 +72,7 @@ typedef struct _SceneFx {
     /*0x3E1*/ u8 sunOnScreen;
     /*0x3E2*/ u8 sunVisible;
     /*0x3E3*/ u8 _3E3[0x1];
-    /*0x3E4*/ u32 _3E4;
-    /*0x3E8*/ VecXYZ starPos;
-    /*0x3F4*/ VecXYZ starRot;
-    /*0x400*/ u8 _400[0xA];
-    /*0x40A*/ u8 starActive;
-    /*0x40B*/ u8 _40B[0x1];
+    /*0x3E4*/ SceneStarMarker starMarker;
     /*0x40C*/ void* _40C[3];
     /*0x418*/ u8 _418;
     /*0x419*/ u8 contactKind;
@@ -140,8 +147,9 @@ typedef struct _SceneActor {
     /*0x034*/ VecXYZ pos;
     /*0x040*/ u8 _040[0x4];
     /*0x044*/ f32 yaw;
-    /*0x048*/ u8 _048[0x20A];
-    /*0x252*/ s8 charId;
+    /*0x048*/ u8 _048[0x162 - 0x48];
+    /*0x162*/ u16 partBones[0x78];
+    /*0x252*/ E(s8, CHAR_ID) charId;
     /*0x253*/ u8 _253[0x7];
     /*0x25A*/ u8 _25A;
     /*0x25B*/ u8 _25B[0x2];
@@ -245,24 +253,6 @@ typedef struct _HudObj {
 } HudObj;
 
 typedef f32 (*HudEvalFn)(HudNode* node, int frame, Mtx out, f32 t);
-typedef struct _SceneFxEntry {
-    /*0x00*/ u8 _00[0x14];
-    /*0x14*/ void* file14;
-    /*0x18*/ u8 _18[0x28];
-    /*0x40*/ void* file40;
-    /*0x44*/ u8 _44[0x5C - 0x44];
-} SceneFxEntry; // size: 0x5C
-
-typedef struct _HudAct {
-    /*0x00*/ void* actor;
-    /*0x04*/ void* animBank;
-    /*0x08*/ u8 _08[6];
-    /*0x0E*/ u16 sequenceNum;
-    /*0x10*/ u8 _10[0x50];
-    /*0x60*/ f32 animTime;
-} HudAct;
-
-#define FX_ENTRY(k) (((SceneFxEntry*)&lbl_3_common_bss_35154)[k])
 typedef struct _SceneEffect {
     /*0x00*/ u8 _00[0xC];
     /*0x0C*/ SceneParticle* head;
@@ -306,6 +296,8 @@ typedef struct _SceneBone {
 typedef struct _SceneBoneList {
     /*0x00*/ u8 _00[0x18];
     /*0x18*/ SceneBone** bones;
+    /*0x1C*/ u8 _1C[0x98 - 0x1C];
+    /*0x98*/ u8 drawFlags;
 } SceneBoneList;
 
 typedef struct _SceneAnimModel {
@@ -1250,8 +1242,6 @@ extern void fn_80033B58(void* tex, int sub, int a, int b);
 extern void processStadiumFileObjects(u8* types, int count, u8* base, u32* out);
 extern void fn_8004B1B8(void* tex);
 extern void fn_80035750(void* a, void* b, int c);
-extern void* ActorObjectInitTable(u16 count);
-extern void animateBallRelated(void* table, u16 index, u16 slot, void* data, int arg4, int arg5);
 extern void fn_3_6750C(void* textures);
 extern void convertTextureHeader(void* tex);
 extern void LoadActorLayout(void* layout);
@@ -1259,10 +1249,6 @@ extern void convertGeometryAndSknHeader(void* geo, void* skn);
 extern void ANIMGet(void* anim);
 extern void UpdateTexturePalettePointers(void* geo, void* tex);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
-extern void adjustInternalPointers(void* file);
-extern void ACTActorRelated(void* file, void* actor);
-extern void actRelated(void* file, void* effect);
-extern void actorRelated(void* effect, int a, int b);
 extern void fn_800245EC(camera_803c639c_s* cam, Mtx view, Vec* pos, f32* out, int a, int b);
 extern void minigameWinnerSpotlight_queue(int a, ...);
 extern void fn_3_169150(void);
@@ -1323,18 +1309,17 @@ int fn_3_C0134(void) {
     SceneBone* bone;
     SceneAnimModel* model;
     SceneActor* actor;
-    int charId;
     int i;
     int m;
     int color;
-    int accum;
+    f32 t;
     u16 boneIndex;
     u8 state;
 
-    charId = (s8)g_Batter.charID;
+    // Duplicate character IDs use the first actor, even outside the nine fielding slots.
     for (i = 0; i < 13; i++) {
         actor = ANIM_OBJ(i);
-        if (actor != NULL && actor->charId == charId) {
+        if (actor != NULL && actor->charId == (s8)g_Batter.charID) {
             break;
         }
     }
@@ -1374,7 +1359,7 @@ int fn_3_C0134(void) {
         break;
     }
     if (lbl_80366158._28 == 0) {
-        boneIndex = ((u16*)((u8*)actor + 0x162))[lbl_3_data_115FC[6]];
+        boneIndex = actor->partBones[lbl_3_data_115FC[6]];
         if (boneIndex != 0xFFFF) {
             bone = model->list->bones[boneIndex];
             off[0].x = (f32)lbl_3_data_115FC[0] / 100000.0f;
@@ -1415,23 +1400,22 @@ int fn_3_C0134(void) {
     if (lbl_3_bss_9952 >= 3) {
         spline3D_resample(spline[0], (Vec*)lbl_3_bss_9B34[0], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
         spline3D_resample(spline[1], (Vec*)lbl_3_bss_9B34[1], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
-        GXLoadPosMtxImm(returnFloatFromModeIndex(returnsCurrentMode())->view, 0);
+        GXLoadPosMtxImm(returnFloatFromModeIndex(returnsCurrentMode())->view, GX_PNMTX0);
         fn_80033B58((void*)lbl_3_common_bss_35154.texture, 1, 0, 0);
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
         GXSetCullMode(GX_CULL_NONE);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, ((lbl_3_bss_9952 - 1) * 3 + 1) * 2);
         m = (lbl_3_bss_9952 - 1) * 3;
-        accum = 0;
-        for (i = 0; i < m + 1; i++) {
-            color = (lbl_3_bss_9958 - accum / m) | 0xFFFFFF00;
-            accum += lbl_3_bss_9958;
+        for (i = 0; i < (lbl_3_bss_9952 - 1) * 3 + 1; i++) {
+            color = (lbl_3_bss_9958 - i * lbl_3_bss_9958 / m) | 0xFFFFFF00;
             GXPosition3f32(spline[0][i].x, spline[0][i].y, spline[0][i].z);
             GXColor1u32(color);
-            GXTexCoord2f32((f32)i / (f32)m, 0.0f);
+            t = (f32)i / (f32)m;
+            GXTexCoord2f32(t, 0.0f);
             GXPosition3f32(spline[1][i].x, spline[1][i].y, spline[1][i].z);
             GXColor1u32(color);
-            GXTexCoord2f32((f32)i / (f32)m, 1.0f);
+            GXTexCoord2f32(t, 1.0f);
         }
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     }
@@ -1448,7 +1432,6 @@ f32 fn_3_BFDA4(HudKey* keys, int count, int endFrame, u8 index, u8* outIndex, f3
     f32 half;
     f32 sign;
     f32 localT;
-    HudKey* cur;
     HudKey* next;
 
     if (index < count - 1 && (f32)keys[index + 1].frame <= t) {
@@ -1466,29 +1449,31 @@ f32 fn_3_BFDA4(HudKey* keys, int count, int endFrame, u8 index, u8* outIndex, f3
         span = keys[index + 1].frame - keys[index].frame;
         next = &keys[index + 1];
     }
-    cur = &keys[index];
-    localT = t - (f32)cur->frame;
-    delta = next->value - cur->value;
-    value = cur->value;
-    switch (cur->type) {
+    value = keys[index].value;
+    localT = t - keys[index].frame;
+    delta = next->value - value;
+    switch (keys[index].type) {
     case 0:
         t = value + delta * localT / span;
         break;
     case 1:
-        half = cur->amp * 0.5f;
-        if (cur->rising != 0) {
+        half = keys[index].amp / 2;
+        if (keys[index].rising != 0) {
             sign = half;
         } else {
             sign = -half;
         }
-        if (cur->flags & 1) {
-            if (cur->rising != 0) {
-                delta -= cur->amp;
+        if (keys[index].flags & 1) {
+            if (keys[index].rising != 0) {
+                delta -= keys[index].amp;
             } else {
-                delta += cur->amp;
+                delta += keys[index].amp;
             }
         }
-        t = half * cos(3.1415927f * ((f32)cur->rising + localT * (f32)cur->flags / span)) + ((value + sign) + delta * localT / span);
+        t = half * cos(3.1415927f * ((f32)keys[index].rising + localT * (f32)keys[index].flags / span)) +
+            ((value + sign) + delta * localT / span);
+        break;
+    case 2:
         break;
     }
     if (outIndex != NULL) {
@@ -1640,7 +1625,7 @@ void maybeHudRelated(void) {
             }
         }
         fn_3_6750C((void*)lbl_3_common_bss_35154.texture);
-        lbl_3_common_bss_35154._0C = ARAMTransfer(&contactWordModelsFileDescriptor, 0, 0, 0);
+        lbl_3_common_bss_35154.contactWordFiles = ARAMTransfer(&contactWordModelsFileDescriptor, 0, 0, 0);
         currentDrawingItem->func = fn_3_BF238;
     }
 }
@@ -1650,21 +1635,18 @@ void fn_3_BF238(void) {
     void* tex;
     void* layout;
     void* geo;
+    s32 i;
+    s32 actorCount;
     void* anim;
-    void* file;
-    HudAct* act;
-    void* effect;
-    int actorCount;
-    int i;
-    int actorOffset;
+    ActorObjectEntry* act;
+    ActRelatedEffect* effect;
 
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         actorCount = 0;
         lbl_3_common_bss_35154.actorList = ActorObjectInitTable(7);
-        actorOffset = 0;
         for (i = 0; i < 44; i++) {
-            if (((u32*)lbl_3_common_bss_35154._0C)[i] != 0) {
-                ((u32*)lbl_3_common_bss_35154._0C)[i] += (u32)lbl_3_common_bss_35154._0C;
+            if (lbl_3_common_bss_35154.contactWordFiles[i] != 0) {
+                lbl_3_common_bss_35154.contactWordFiles[i] += (u32)lbl_3_common_bss_35154.contactWordFiles;
                 switch (i) {
                 case 0:
                 case 8:
@@ -1672,7 +1654,7 @@ void fn_3_BF238(void) {
                 case 24:
                 case 30:
                 case 36:
-                    tex = (void*)((u32*)lbl_3_common_bss_35154._0C)[i];
+                    tex = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
                     convertTextureHeader(tex);
                     break;
                 case 1:
@@ -1681,7 +1663,7 @@ void fn_3_BF238(void) {
                 case 25:
                 case 31:
                 case 37:
-                    layout = (void*)((u32*)lbl_3_common_bss_35154._0C)[i];
+                    layout = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
                     LoadActorLayout(layout);
                     break;
                 case 2:
@@ -1690,7 +1672,7 @@ void fn_3_BF238(void) {
                 case 26:
                 case 32:
                 case 38:
-                    geo = (void*)((u32*)lbl_3_common_bss_35154._0C)[i];
+                    geo = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
                     convertGeometryAndSknHeader(geo, NULL);
                     break;
                 case 3:
@@ -1699,132 +1681,119 @@ void fn_3_BF238(void) {
                 case 27:
                 case 33:
                 case 39:
-                    anim = (void*)((u32*)lbl_3_common_bss_35154._0C)[i];
+                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
                     ANIMGet(anim);
                     UpdateTexturePalettePointers(geo, tex);
                     haveActLayoutPointToGeoHeader(layout, geo);
                     animateBallRelated(lbl_3_common_bss_35154.actorList, (u16)actorCount, (u16)actorCount, layout, (int)anim, 0);
-                    act = (HudAct*)(lbl_3_common_bss_35154.actorList + actorOffset + 0x34);
-                    ACTSetAnimation(act->actor, act->animBank, NULL, act->sequenceNum, 0.0f, act->animTime);
-                    actorOffset += 0x90;
+                    act = &lbl_3_common_bss_35154.actorList->entries[actorCount];
+                    ACTSetAnimation(act->actor, act->anim, NULL, act->seqNum, 0.0f, act->blendTime);
                     actorCount++;
                     break;
                 case 4:
                 case 5:
-                    {
-                        SceneFxEntry* ent = &FX_ENTRY(i - 4);
-                        file = (void*)((u32*)lbl_3_common_bss_35154._0C)[i];
-                        ent->file40 = file;
-                        adjustInternalPointers(file);
-                        ACTActorRelated(file, lbl_3_common_bss_35154.actorList + 0x34);
-                        break;
-                    }
+                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                    effect = &lbl_3_common_bss_35154.effects[i - 4];
+                    effect->file = anim;
+                    adjustInternalPointers(anim);
+                    ACTActorRelated(anim, &lbl_3_common_bss_35154.actorList->entries[0]);
+                    break;
                 case 12:
                 case 13:
                 case 14:
-                    {
-                        SceneFxEntry* ent = &FX_ENTRY(i - 10);
-                        file = (void*)((u32*)lbl_3_common_bss_35154._0C)[i];
-                        ent->file40 = file;
-                        adjustInternalPointers(file);
-                        ACTActorRelated(file, lbl_3_common_bss_35154.actorList + 0xC4);
-                        break;
-                    }
+                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                    effect = &lbl_3_common_bss_35154.effects[i - 10];
+                    effect->file = anim;
+                    adjustInternalPointers(anim);
+                    ACTActorRelated(anim, &lbl_3_common_bss_35154.actorList->entries[1]);
+                    break;
                 case 22:
-                    {
-                        SceneFxEntry* ent = &FX_ENTRY(i - 0x11);
-                        file = (void*)((u32*)lbl_3_common_bss_35154._0C)[i];
-                        ent->file40 = file;
-                        adjustInternalPointers(file);
-                        ACTActorRelated(file, lbl_3_common_bss_35154.actorList + 0x154);
-                        break;
-                    }
+                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                    effect = &lbl_3_common_bss_35154.effects[i - 17];
+                    effect->file = anim;
+                    adjustInternalPointers(anim);
+                    ACTActorRelated(anim, &lbl_3_common_bss_35154.actorList->entries[2]);
+                    break;
                 case 28:
-                    {
-                        SceneFxEntry* ent = &FX_ENTRY(i - 0x16);
-                        file = (void*)((u32*)lbl_3_common_bss_35154._0C)[i];
-                        ent->file40 = file;
-                        adjustInternalPointers(file);
-                        ACTActorRelated(file, lbl_3_common_bss_35154.actorList + 0x1E4);
-                        break;
-                    }
+                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                    effect = &lbl_3_common_bss_35154.effects[i - 22];
+                    effect->file = anim;
+                    adjustInternalPointers(anim);
+                    ACTActorRelated(anim, &lbl_3_common_bss_35154.actorList->entries[3]);
+                    break;
                 case 34:
-                    {
-                        SceneFxEntry* ent = &FX_ENTRY(i - 0x1B);
-                        file = (void*)((u32*)lbl_3_common_bss_35154._0C)[i];
-                        ent->file40 = file;
-                        adjustInternalPointers(file);
-                        ACTActorRelated(file, lbl_3_common_bss_35154.actorList + 0x274);
-                        break;
-                    }
+                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                    effect = &lbl_3_common_bss_35154.effects[i - 27];
+                    effect->file = anim;
+                    adjustInternalPointers(anim);
+                    ACTActorRelated(anim, &lbl_3_common_bss_35154.actorList->entries[4]);
+                    break;
                 case 40:
                 case 41:
-                    {
-                        SceneFxEntry* ent = &FX_ENTRY(i - 0x20);
-                        file = (void*)((u32*)lbl_3_common_bss_35154._0C)[i];
-                        ent->file40 = file;
-                        adjustInternalPointers(file);
-                        ACTActorRelated(file, lbl_3_common_bss_35154.actorList + 0x304);
-                        break;
-                    }
+                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                    effect = &lbl_3_common_bss_35154.effects[i - 32];
+                    effect->file = anim;
+                    adjustInternalPointers(anim);
+                    ACTActorRelated(anim, &lbl_3_common_bss_35154.actorList->entries[5]);
+                    break;
                 case 6:
                 case 7:
                     {
-                        SceneFxEntry* ent = &FX_ENTRY(i - 6);
-                        ent->file14 = ((void**)lbl_3_common_bss_35154._0C)[i];
-                        effect = &ent->file14;
-                        actRelated(ent->file40, effect);
+                        int index = i - 6;
+                        lbl_3_common_bss_35154.effects[index].header = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                        effect = &lbl_3_common_bss_35154.effects[index];
+                        actRelated(effect->file, effect);
                         actorRelated(effect, 0, 0);
-                        break;
                     }
+                    break;
                 case 15:
                 case 16:
                 case 17:
                     {
-                        SceneFxEntry* ent = &FX_ENTRY(i - 0xD);
-                        ent->file14 = ((void**)lbl_3_common_bss_35154._0C)[i];
-                        effect = &ent->file14;
-                        actRelated(ent->file40, effect);
+                        int index = i - 13;
+                        lbl_3_common_bss_35154.effects[index].header = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                        effect = &lbl_3_common_bss_35154.effects[index];
+                        actRelated(effect->file, effect);
                         actorRelated(effect, 0, 0);
-                        break;
                     }
+                    break;
                 case 23:
                     {
-                        SceneFxEntry* ent = &FX_ENTRY(i - 0x12);
-                        ent->file14 = ((void**)lbl_3_common_bss_35154._0C)[i];
-                        effect = &ent->file14;
-                        actRelated(ent->file40, effect);
+                        int index = i - 18;
+                        lbl_3_common_bss_35154.effects[index].header = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                        effect = &lbl_3_common_bss_35154.effects[index];
+                        actRelated(effect->file, effect);
                         actorRelated(effect, 0, 0);
-                        break;
                     }
+                    break;
                 case 29:
                     {
-                        SceneFxEntry* ent = &FX_ENTRY(i - 0x17);
-                        ent->file14 = ((void**)lbl_3_common_bss_35154._0C)[i];
-                        effect = &ent->file14;
-                        actRelated(ent->file40, effect);
+                        int index = i - 23;
+                        lbl_3_common_bss_35154.effects[index].header = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                        effect = &lbl_3_common_bss_35154.effects[index];
+                        actRelated(effect->file, effect);
                         actorRelated(effect, 0, 0);
-                        break;
                     }
+                    break;
                 case 35:
                     {
-                        SceneFxEntry* ent = &FX_ENTRY(i - 0x1C);
-                        ent->file14 = ((void**)lbl_3_common_bss_35154._0C)[i];
-                        effect = &ent->file14;
-                        actRelated(ent->file40, effect);
+                        int index = i - 28;
+                        lbl_3_common_bss_35154.effects[index].header = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                        effect = &lbl_3_common_bss_35154.effects[index];
+                        actRelated(effect->file, effect);
                         actorRelated(effect, 0, 0);
-                        break;
                     }
+                    break;
                 case 42:
                 case 43:
                     {
-                        SceneFxEntry* ent = &FX_ENTRY(i - 0x22);
-                        ent->file14 = ((void**)lbl_3_common_bss_35154._0C)[i];
-                        effect = &ent->file14;
-                        actRelated(ent->file40, effect);
+                        int index = i - 34;
+                        lbl_3_common_bss_35154.effects[index].header = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                        effect = &lbl_3_common_bss_35154.effects[index];
+                        actRelated(effect->file, effect);
                         actorRelated(effect, 0, 0);
-                        break;
                     }
+                    break;
                 }
             }
         }
@@ -1896,21 +1865,6 @@ void fn_3_BEFF8(void) {
     lbl_3_common_bss_35154.flags = 0;
 }
 
-static inline SceneAnimModel* findActorModel(int charId) {
-    SceneAnimModel* model = NULL;
-    SceneActor* actor;
-    int i;
-
-    for (i = 0; i < 9; i++) {
-        actor = ANIM_OBJ(i);
-        if (actor != NULL && actor->charId == charId) {
-            model = getAnimObjectActor(actor);
-            break;
-        }
-    }
-    return model;
-}
-
 static inline BOOL uiRecordDone(SceneUiRecord* rec) {
     return rec->playMode == 2 ? TRUE : FALSE;
 }
@@ -1920,6 +1874,7 @@ void fn_3_BE1D4(void) {
     SceneNode* node = (SceneNode*)currentDrawingItem;
     Vec pos;
     SceneAnimModel* pitcherModel;
+    SceneActor* actor;
     u8 alpha;
     int i;
 
@@ -1967,8 +1922,16 @@ void fn_3_BE1D4(void) {
             UI_REC(9)->frame = 0;
             lbl_3_common_bss_35154.flags &= ~0x30;
         } else {
-            pitcherModel = findActorModel(g_Pitcher.charID);
-            if (pitcherModel != NULL && (((u8*)pitcherModel->list)[0x98] & 9) == 0) {
+            // Only the first actor with the pitcher character ID controls the overlay.
+            pitcherModel = NULL;
+            for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+                actor = ANIM_OBJ(i);
+                if (actor != NULL && actor->charId == g_Pitcher.charID) {
+                    pitcherModel = getAnimObjectActor(actor);
+                    break;
+                }
+            }
+            if (pitcherModel != NULL && (pitcherModel->list->drawFlags & 9) == 0) {
                 alpha = 0;
             } else {
                 alpha = 0xFF;
@@ -2095,14 +2058,14 @@ void fn_3_BE1D4(void) {
             UI_REC(10)->frame = 0;
             lbl_3_common_bss_35154.flags &= ~0xC;
         } else {
-            UI_REC(10)->x = lbl_3_common_bss_35154.starPos.x;
-            UI_REC(10)->y = lbl_3_common_bss_35154.starPos.y;
-            UI_REC(10)->z = lbl_3_common_bss_35154.starPos.z;
+            UI_REC(10)->x = lbl_3_common_bss_35154.starMarker.pos.x;
+            UI_REC(10)->y = lbl_3_common_bss_35154.starMarker.pos.y;
+            UI_REC(10)->z = lbl_3_common_bss_35154.starMarker.pos.z;
             if (lbl_3_common_bss_35154.flags & 4) {
                 UI_REC(10)->flags |= 2;
                 lbl_3_common_bss_35154.flags &= ~0xC;
                 lbl_3_common_bss_35154.flags |= 8;
-            } else if (lbl_3_common_bss_35154.starActive == 0) {
+            } else if (lbl_3_common_bss_35154.starMarker.active == 0) {
                 UI_REC(10)->flags &= ~2;
                 UI_REC(10)->frame = 0;
                 lbl_3_common_bss_35154.flags &= ~0xC;
@@ -2207,8 +2170,10 @@ void fn_3_BD8FC(ContactWordBuf* buf) {
     VecXYZ v;
     VecXYZ n;
     f32 pos[2];
-    int colorB;
-    int colorA;
+    struct {
+        u32 outer;
+        u32 inner;
+    } colors;
     f32 cx;
     f32 cy;
     f32 x;
@@ -2219,18 +2184,19 @@ void fn_3_BD8FC(ContactWordBuf* buf) {
     int count;
 
     if (lbl_3_bss_9960 != 0) {
-        colorA = colorB = -1;
+        colors.outer = 0xFFFFFFFF;
+        colors.inner = colors.outer;
     } else {
         count = buf->count;
         t = framesToSwitchCam[1] - 0x12;
         if (count < t) {
-            colorB = colorA = (count * 0xFF / t) | 0xFFFFFF00;
+            colors.outer = colors.inner = (count * 0xFF / t) | 0xFFFFFF00;
         } else if (count < framesToSwitchCam[1] - 10) {
-            colorA = ((count - t) * 0x7F8 / 8) | 0xFFFFFF00;
-            colorB = -1;
+            colors.inner = ((count - t) * 0x7F8 / 8) | 0xFFFFFF00;
+            colors.outer = 0xFFFFFFFF;
         } else {
-            colorA = 0xFFFFFF00;
-            colorB = ((framesToSwitchCam[1] - 2 - count) * 0xFF / 8) | 0xFFFFFF00;
+            colors.inner = 0xFFFFFF00;
+            colors.outer = ((framesToSwitchCam[1] - 2 - count) * 0xFF / 8) | colors.inner;
         }
     }
     scale = 0.00078125f * buf->invZoom;
@@ -2268,11 +2234,11 @@ void fn_3_BD8FC(ContactWordBuf* buf) {
         PSVECNormalize((Vec*)&n, (Vec*)&n);
         PSVECScale((Vec*)&n, 0.003125f, (Vec*)&n);
         GXPosition3f32(x - n.x, y - n.y, -1.0f);
-        GXColor1u32(colorB);
+        GXColor1u32(colors.outer);
         GXPosition3f32(x + n.x, y + n.y, -1.0f);
-        GXColor1u32(colorB);
+        GXColor1u32(colors.outer);
         GXPosition3f32(x + v.x, y + v.y, -1.0f);
-        GXColor1u32(colorA);
+        GXColor1u32(colors.inner);
     }
 }
 
@@ -2284,13 +2250,14 @@ void fn_3_BD8D8(void) {
 
 // .text:0x000BD80C size:0xCC mapped:0x806FC8A0
 void fn_3_BD80C(int arg) {
-    f32* star = (f32*)&lbl_3_common_bss_35154._3E4;
+    SceneStarMarker* star = &lbl_3_common_bss_35154.starMarker;
     HugeAnimStruct* h = &hugeAnimStruct;
 
-    if (lbl_3_common_bss_35154.starActive != 0) {
-        CTRLSetTranslation((Control*)((u8*)h->actorTables[4] + 0x44), star[1], star[2], star[3]);
-        CTRLSetRotation((Control*)((u8*)h->actorTables[4] + 0x44), 57.295776f * star[4], 57.295776f * star[5], 57.295776f * star[6]);
-        fn_800BD548((u8*)h->actorTables[4] + 0x34, 4, h->lights[0], h->lights[1], h->lights[2], h->lights[3]);
+    if (star->active != 0) {
+        CTRLSetTranslation(&h->actorTables[4]->entries[0].control, star->pos.x, star->pos.y, star->pos.z);
+        CTRLSetRotation(&h->actorTables[4]->entries[0].control, 57.295776f * star->rot.x, 57.295776f * star->rot.y,
+                        57.295776f * star->rot.z);
+        fn_800BD548(&h->actorTables[4]->entries[0], 4, h->lights[0], h->lights[1], h->lights[2], h->lights[3]);
     }
     fn_800BD8C4(h->actorTables[4], arg);
 }
@@ -2434,15 +2401,15 @@ void sunRelated(Mtx view) {
     VecSrcDst seg;
     CollisionStruct hit;
     Vec tmp;
-    f32 halfW;
     f32 halfH;
+    f32 negH;
+    f32 halfW;
+    f32 negW;
     u8 inside;
     f32 top;
     f32 bottom;
     f32 left;
     f32 right;
-    f32 negW;
-    f32 negH;
 
     lbl_3_common_bss_35154.sunTick = (u32)(lbl_3_common_bss_35154.sunTick + 1) % (u32)lbl_3_common_bss_35154.sunPeriod;
     PSVECScale((Vec*)&lbl_3_common_bss_35154.sunPos, 1.0f, &tmp);
@@ -2674,40 +2641,39 @@ void drawSun(void) {
 // .text:0x000BC888 size:0x198 mapped:0x806FB91C
 void fn_3_BC888(void) {
     SceneActor* actor;
-    int flags;
-    int i;
+    s32 i;
+    s32 flags;
     Mtx rot;
     Vec pos;
     Vec vel;
 
     for (i = 0; i < 13; i++) {
-        actor = ANIM_OBJ(i);
-        if (actor == NULL) {
-            continue;
+        if (ANIM_OBJ(i) != NULL) {
+            actor = ANIM_OBJ(i);
+            if (actor->_25D == 0) {
+                actor->_279 = 0;
+            } else {
+                PSMTXRotRad(rot, 'Y', actor->yaw);
+                vel.x = lbl_3_bss_9964;
+                vel.y = 0.0f;
+                vel.z = lbl_3_data_12CB4;
+                PSMTXMultVec(rot, &vel, &vel);
+                flags = actor->_276 & 0x14;
+                if (flags == 0x10 && (actor->_275 & 0x7F) == 6) {
+                    getAnimRelatedCoordinates(i, 0x22, (VecXYZ*)&pos);
+                    pos.y = 0.0f;
+                    fn_8003A550(i, &pos, &vel, !actor->_25A);
+                }
+                actor->_279 = (flags == 4);
+                flags = actor->_276 & 0xA;
+                if (flags == 8 && (actor->_275 & 0x7F) == 6) {
+                    getAnimRelatedCoordinates(i, 0x1E, (VecXYZ*)&pos);
+                    pos.y = 0.0f;
+                    fn_8003A550(i, &pos, &vel, actor->_25A);
+                }
+                actor->_279 |= (flags == 2) << 1;
+            }
         }
-        if (actor->_25D == 0) {
-            actor->_279 = 0;
-            continue;
-        }
-        PSMTXRotRad(rot, 'Y', actor->yaw);
-        vel.x = lbl_3_bss_9964;
-        vel.y = 0.0f;
-        vel.z = lbl_3_data_12CB4;
-        PSMTXMultVec(rot, &vel, &vel);
-        flags = actor->_276 & 0x14;
-        if (flags == 0x10 && (actor->_275 & 0x7F) == 6) {
-            getAnimRelatedCoordinates(i, 0x22, (VecXYZ*)&pos);
-            pos.y = 0.0f;
-            fn_8003A550(i, &pos, &vel, !actor->_25A);
-        }
-        actor->_279 = (flags == 4);
-        flags = actor->_276 & 0xA;
-        if (flags == 8 && (actor->_275 & 0x7F) == 6) {
-            getAnimRelatedCoordinates(i, 0x1E, (VecXYZ*)&pos);
-            pos.y = 0.0f;
-            fn_8003A550(i, &pos, &vel, actor->_25A);
-        }
-        actor->_279 |= (flags == 2) << 1;
     }
 }
 
@@ -2796,84 +2762,50 @@ void fn_3_BC224(void) {
 
 // .text:0x000BBF94 size:0x290 mapped:0x806FB028
 void spriteAnimations(void) {
-    u8 mode = g_GameLogic.gameStatus;
-    int i;
-    SceneActor* actor;
-    int flags;
-    Mtx rot;
-    Vec vel;
-    Vec pos;
-
-    switch (mode) {
-    case 0:
-    case 3:
-    case 4:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-    case 24:
-    case 26:
-    case 27:
-    case 28:
-    case 29:
-    case 30:
-    case 31:
-    case 32:
-    case 33:
-    case 34:
-    case 35:
-    case 36:
-    case 37:
-    case 38:
-    case 39:
-    case 40:
-    case 41:
+    switch (g_GameLogic.gameStatus) {
+    case GAME_STATUS_DEFAULT:
+    case GAME_STATUS_INNING_TRANSITION:
+    case GAME_STATUS_LOAD_GAME:
+    case GAME_STATUS_TRANSITION_TO_MINIGAME_START:
+    case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
+    case GAME_STATUS_TRANSITION:
+    case GAME_STATUS_END_OF_GAME:
+    case GAME_STATUS_0xA:
+    case GAME_STATUS_PAUSED:
+    case GAME_STATUS_0xC:
+    case GAME_STATUS_HOW_TO_PLAY_SCREEN:
+    case GAME_STATUS_TRANSITION_MINIGAME_POSTGAME:
+    case GAME_STATUS_0x10:
+    case GAME_STATUS_0x11:
+    case GAME_STATUS_0x12:
+    case GAME_STATUS_0x18:
+    case GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING:
+    case GAME_STATUS_0x1B:
+    case GAME_STATUS_MINIGAME_SELECT:
+    case GAME_STATUS_TOY_STADIUM_LOAD:
+    case GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT:
+    case GAME_STATUS_0x1F:
+    case GAME_STATUS_0x20:
+    case GAME_STATUS_MINIGAME_READY:
+    case GAME_STATUS_MINIGAME_POST_MENU:
+    case GAME_STATUS_0x23:
+    case GAME_STATUS_0x24:
+    case GAME_STATUS_0x25:
+    case GAME_STATUS_0x26:
+    case GAME_STATUS_0x27:
+    case GAME_STATUS_0x28:
+    case GAME_STATUS_0x29:
         lbl_3_common_bss_35154.paused = 1;
         break;
     }
-    if (mode < 0x1B) {
+    if (g_GameLogic.gameStatus < GAME_STATUS_0x1B) {
         animateDustCloudsBehindFielder_Runner();
     }
-    mode = g_GameLogic.gameStatus;
-    if (mode == 1 || (u8)(mode - 2) <= 1 || (u8)(mode - 0x13) <= 1 || mode == 0x16 || mode == 0x17) {
-        for (i = 0; i < 13; i++) {
-            actor = ANIM_OBJ(i);
-            if (actor == NULL) {
-                continue;
-            }
-            if (actor->_25D == 0) {
-                actor->_279 = 0;
-                continue;
-            }
-            PSMTXRotRad(rot, 'Y', actor->yaw);
-            vel.x = lbl_3_bss_9964;
-            vel.y = 0.0f;
-            vel.z = lbl_3_data_12CB4;
-            PSMTXMultVec(rot, &vel, &vel);
-            flags = actor->_276 & 0x14;
-            if (flags == 0x10 && (actor->_275 & 0x7F) == 6) {
-                getAnimRelatedCoordinates(i, 0x22, (VecXYZ*)&pos);
-                pos.y = 0.0f;
-                fn_8003A550(i, &pos, &vel, !actor->_25A);
-            }
-            actor->_279 = (flags == 4);
-            flags = actor->_276 & 0xA;
-            if (flags == 8 && (actor->_275 & 0x7F) == 6) {
-                getAnimRelatedCoordinates(i, 0x1E, (VecXYZ*)&pos);
-                pos.y = 0.0f;
-                fn_8003A550(i, &pos, &vel, actor->_25A);
-            }
-            actor->_279 |= (flags == 2) << 1;
-        }
+    if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT || g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL ||
+        g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION || g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_END ||
+        g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_LAP || g_GameLogic.gameStatus == GAME_STATUS_STAR_CHANCE_VS ||
+        g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
+        fn_3_BC888();
     }
     if (lbl_3_common_bss_35154.winnerSpotlightActive != 0) {
         minigameWinnerSpotlight_queue(lbl_3_common_bss_35154.winnerSpotlightSlots[0], lbl_3_common_bss_35154.winnerSpotlightSlots[1], lbl_3_common_bss_35154.winnerSpotlightSlots[2], lbl_3_common_bss_35154.winnerSpotlightSlots[3], lbl_3_common_bss_35154.winnerSpotlightSlots[4]);
@@ -3029,27 +2961,27 @@ void fn_3_BA538(SceneQuad* quad) {
     VecXYZ verts[4];
     Mtx mtx;
     Mtx44 proj;
-    f32 halfW = quad->width;
-    f32 halfH = quad->height;
+    f32 halfW;
+    f32 halfH;
     int i;
 
-    halfW *= 0.5f;
-    halfH *= 0.5f;
+    halfW = quad->width / 2.0f;
+    halfH = quad->height / 2.0f;
     ctrl.type = 0;
-    verts[1].x = halfW;
-    verts[2].x = halfW;
     verts[0].x = -halfW;
     verts[0].y = -halfH;
+    verts[1].x = halfW;
     verts[1].y = -halfH;
+    verts[2].x = halfW;
     verts[2].y = halfH;
     verts[3].x = -halfW;
     verts[3].y = halfH;
     verts[0].z = verts[1].z = verts[2].z = verts[3].z = 0.0f;
     CTRLSetRotation(&ctrl, quad->rotX, quad->rotY, quad->rotZ);
-    CTRLSetTranslation(&ctrl, 0.5f * quad->x * 0.5f * quad->scale, 0.35f * quad->y * 0.5f * quad->scale, -1.5f);
+    CTRLSetTranslation(&ctrl, 0.5f * quad->x / 2.0f * quad->scale, 0.35f * quad->y / 2.0f * quad->scale, -1.5f);
     CTRLBuildMatrix(&ctrl, mtx);
-    GXLoadPosMtxImm(mtx, 0);
-    GXSetCurrentMtx(0);
+    GXLoadPosMtxImm(mtx, GX_PNMTX0);
+    GXSetCurrentMtx(GX_PNMTX0);
     C_MTXOrtho(proj, quad->scale * -0.175f, quad->scale * 0.175f, quad->scale * 0.25f, quad->scale * -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     GXSetCullMode(GX_CULL_BACK);
