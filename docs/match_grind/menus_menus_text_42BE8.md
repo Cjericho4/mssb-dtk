@@ -1,9 +1,9 @@
-# menus/menus/text_42BE8  (.text 99.50%, 16/18 functions matched)
+# menus/menus/text_42BE8  (.text 99.75%, 16/18 functions matched)
 readability pass pending: fn_2_44414, fn_2_44368, fn_2_44238, fn_2_44184
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | fn_2_44504 | exhausted | 99.01 | addressing of recruitmentStatus in the recruited loop (target add+lbz 0x31, ours addi+lbzx), plus register numbering |
-| fn_2_430F4 | pending | 94.37 | missing r28 save and work address calculation in mode 21 |
+| fn_2_430F4 | pending | 99.52 | shownOnPauseMenu test is cmplwi in ours, extsb. in the target |
 
 ## fn_2_44504
 worked:
@@ -18,12 +18,15 @@ next: Keep the status displacement at +0x31 while the three unrolled bodies adva
 
 ## fn_2_430F4
 worked:
-- Read type before the display fields. Keep the mode 2 and mode 21 cases in a switch.
-- Use int for the character ID and s32 for the mission counter. Read shownOnPauseMenu as a signed byte.
+- Read type before the display fields. Keep the mode 2 and mode 21 cases in a switch. Use int for the character ID and s32 for the mission counter.
+- `!character->...shownOnPauseMenu` (no s8 cast) with locals declared type, mode, minStars, minLevel: 99.52. Allocation now matches (r28-r31, inline uses r9/r0/r12); only the extsb. is missing.
 dead ends:
 - Changing all four mission fields to s32, permuting their read order, or changing the mission counter to int left the same saved register missing.
 - Counting saved slots inline reached at most 93.18. Keep fn_2_44238 and its materialised BOOL. A u8 or s8 helper result hurts the standalone function.
-next: The target saves r28 to hold the minimum level and uses addi then lwz for the lineup pointer. MWCC currently saves only r29 through r31.
+- Every form that emits the extsb. ((s8)x == FALSE / == 0, !(s32)(s8)x, (int)(s8)x, (char)x, (s16)(s8)x, *(s8 *)&x, FALSE == (s8)x) puts type or mode in a volatile register: at most 93.97, across all 24 declaration orders x 24 read orders and all s16/s32 widths of the four locals.
+- With the extsb. form: continue for the outer test, a tracker pointer, a row local, a display-rule pointer, nested ifs in case 21, a default case, nested type test, cast-free recruitment test, swapped compare operands: none above 93.97.
+- fn_2_44238 body variants (direct loop, if/else returns, !!count, `return count != 0`) and an s16 parameter: no gain, and the last two break fn_2_439D0/fn_2_44238.
+next: Find what else in the target has one fewer virtual register than ours, so that the extsb. form colors like the `!x` form. An s8 field read (*(s8 *)&x) behaves like the cast, so retyping the field alone is unlikely to help.
 
 ## Unit boundary
 
