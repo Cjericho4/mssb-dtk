@@ -2484,6 +2484,9 @@ from `0x803C6780` is split by TU:
 | `0x803CB49C-0x803CB6FC` | auto | `lbl_803CB49C` (now 0x60), `lbl_803CB5FC` | `GXTlutObj[8]` is 0x60. One TU, inflated by 0x100. `DisplayObject.c` is `Matching` and declares them `extern`. |
 | `0x803CB6FC-0x803CB734` | `C3/skinning/SKNControl.c` | `SKAccBuffers` (now 0x18), `SKBuffers` | `sAccBuffers[2]` is 0x18. One TU, inflated by 0x10. |
 
+The [2026-12-12 movie split](#movie-playback-and-streaming-in-the-dol)
+supersedes the entry for `0x803C78A4-0x803C7A24`.
+
 objdiff does not score common symbols as a section. The `.bss` scores of the
 four existing owners went from a number to none; no function changed.
 
@@ -2649,3 +2652,86 @@ The offsets in `text_37F04.c`, `text_3A8FC.c` and `text_50898.c` identify
 the earlier cuts. Keep these paths for the headers, build entries and
 matching checkpoints. Use `config/GYQE01/menus/splits.txt` to look up
 the current boundaries.
+
+## 2026-12-12 — file loading, streaming, minigame HUD and menu tables
+
+Ranges exclude the end address. DOL addresses are absolute. REL offsets
+start at the beginning of each section. A `NonMatching` unit still links
+from the extracted object. Its internal boundaries remain provisional.
+
+### Loader descriptors in the DOL
+
+`Unknown/File_0x800097a0.c` now owns `.data 0x800E8AA8-0x800E8F44`.
+`handleLoadingProcess` indexes three groups of 16-byte descriptors.
+`relFileTable` has three entries at `0x800E8AA8`, `textFileTable` has
+three at `0x800E8AD8` and `loaderFileTable` has 62 at `0x800E8B08`.
+The last group ends at `0x800E8EE8`. Two file entries follow, then the
+jump table at `0x800E8F08`. `Unknown/File_0x800096dc.c` keeps the paths
+in `.rodata`. Its `PrepFilesToBeLoaded` reads those two entries through
+externs. It no longer owns `.data 0x800E8EE8-0x800E8F08`.
+
+### Movie playback and streaming in the DOL
+
+| Section | `Unknown/movie.c` | `Unknown/movie_stream.c` |
+|---|---|---|
+| `.text` | `0x800AD070-0x800AFBF0` | `0x800AFBF0-0x800B0724` |
+| `extab` | `0x80006808-0x800068A8` | `0x800068A8-0x800068E8` |
+| `extabindex` | `0x8000876C-0x8000885C` | `0x8000885C-0x800088BC` |
+| `.sbss` | `0x803CC170-0x803CC1A8` | `0x803CC1A8-0x803CC1B0` |
+| Common `.bss` | `0x803C78A4-0x803C78C4` | None |
+
+`fn_800AF9B4` calls the stream helpers. Across the boundary, `fn_800AFC10`
+and `fn_800AFD4C` inline the buffer refill. The stream flag and length
+start at `0x803CC1A8` and `0x803CC1AC`. The 12 streaming functions and
+their exception tables link from C. `movie.c` remains `NonMatching`.
+
+Compare `extab` across the original range. The old C object emitted 232
+bytes for a 224-byte target. The target section scored 95.17544%. The
+new objects emit 160 bytes at 95% and 64 bytes at 100%. The weighted
+score is 96.43%. Only bytes `+0x58` and `+0x60` differ from the target.
+Both differed before the split.
+
+The first common object is one `0x20`-byte `GXTexObj`. Keep the next four
+commons in a generated object at `0x803C78C4-0x803C7A24`. Their sizes are
+`0x40`, `0x40`, `0x2C` and `0x24`. The linker reserves their sum, `0xD0`,
+for the first symbol. The second pair of ARQ requests starts at `0x803C7994`,
+the ARAM ring at `0x803C79D4` and the output buffer at `0x803C7A00`.
+Compiling the four commons in first-use order puts the ring first and
+moves the draw list from `0x803C7A24` to `0x803C7A38`.
+
+The comparison used the movie routines in nlopez99/mssb-decomp
+(`3c097e8fb`, `7bcbda553`, `c9a48723f`) and Cjericho4/mssb-dtk
+(`c2d15ba6e`, `66b1966ab`). The addresses above are from GYQE01.
+
+### Minigame HUD in game.rel
+
+| Unit in `game/minigame/` | `.text` | `.data` |
+|---|---|---|
+| `minigame_models.c` | `0x11669C-0x11D780` | `0x225F0-0x226E0` |
+| `minigame_hud.c` | `0x11D780-0x12DB54` | `0x226E0-0x2650C` |
+
+Eight functions move from models to the HUD. `mm_LoadCommonArchiveStep`
+ends the model code. HUD tasks schedule `mm_DrawResultCode`.
+It calls `mm_EncodeResultCode`, which calls `mm_Crc16`. The model offset at `0x226DC`
+ends just before `hudPlayerPositions`. The HUD indexes that table by the
+number of participants and the player slot. Both units remain `NonMatching`.
+
+### Character selection, Challenge and records in menus.rel
+
+| Unit in `menus/` | Ranges | Evidence |
+|---|---|---|
+| `text_0323C.c` | `.data 0x720-0x1000`, `.bss 0x3A0-0x758` | Leave the four alignment bytes at `0x71C` unassigned. The file lists start at `0xD14`. The ten position pointers at `0xE3C` refer to `rep_0318.c`. The eight bytes at `0x3A0` place `cssHandedness` at `0x3A8` and the two nine-slot rows of `cssRosterCharIDs` at `0x3E4`. A single byte shifts the arrays four bytes early. |
+| `text_3C03C.c` and `text_3E38C.c` | `.text` boundary `0x3E058`, `.data` boundary `0x12430` | The phase switch in `fn_2_3E058` uses the first of two consecutive `0x3C`-byte jump tables. The second starts at `0x1246C`. Both functions and tables now share the second unit. |
+| `text_4078C.c` | `.text 0x4078C-0x42708`, `.data 0x12CE8-0x12EA8`, `.bss 0x15B8-0x55B8` | `fn_2_42270` copies the script selected through `0x12CE8` to a `0x4000`-byte buffer. The script runner's jump table at `0x12CEC` ends at `0x12EA4`. Four padding bytes precede the next unit. |
+| `text_42BE8.c` | `.text 0x42708-0x44F14`, `.data 0x12EA8-0x13460` | `fn_2_42708` checks Star Missions. Its switch uses the table at `0x13378`. Two vectors precede the descriptors at `0x12EC0`. |
+| `rep_08E8.c` | `.bss 0x55B8-0x55E8` | The two angles precede the number formatter's state. The 16 halfwords of `numberGlyphs` at `0x55C8` end at the next script buffer. |
+| `text_50898.c` | `.data 0x1F8A4-0x1F8F0` | The `0x48`-byte jump table ends at `0x1F8EC`. The last four bytes align the dictionary data. |
+| `text_53408.c` and `dictionary.c` | `.text` boundary `0x549B4`, dictionary `.data 0x1F8F0-0x20BEC` | `fn_2_54BB0` schedules `fn_2_549B4`. Keep this callback and its table at `0x20884` with the dictionary's debug labels and other tables. `text_53408.c` has no `.data`. |
+| `rep_0AB0.c` | `.text 0x5979C-0x6832C`, `.data 0x29768-0x2A1E4` | The records callbacks share a sequence of `0x98`-byte tables. The former cuts at `0x29994`, `0x29DBC` and `0x2A01C` would require padding at each separate eight-byte-aligned start. Merge the former `text_5E84C.c`, `text_60F7C.c`, `text_636A4.c` and `text_65E50.c` into this unit. All 89 functions link together. |
+| `text_744C8.c` | `.data 0x2B0F0-0x2D920` | The selection labels and file descriptors precede the icon tables and the first jump table at `0x2D79C`. |
+| `text_82CF0.c` | `.text 0x82CF0-0x854B0`, `.data 0x2D998-0x2E328`, `.bss 0xABC0-0xB298` | The stadium selection code uses the cursor bytes at `0x2E2EC` and `0x2E2ED`. The jump table at `0x2E2F0` ends before the next set of labels. A flag and alignment precede the `0x6D4`-byte work area at `0xABC4`. |
+| `rep_0CF0.c` | `.text 0x854B0-0x8563C`, `.rodata 0xCF0-0xD40`, `.data 0x2E328-0x2E608` | `fn_2_854B0` checks the memory card. Its jump table at `0x2E5EC` follows a separate set of debug labels. The next two header units, `rep_0D40.c` and `rep_0D90.c`, keep their original `.rodata` ranges. |
+
+`text_0323C.c`, `text_42BE8.c`, `rep_08E8.c` and `text_50898.c` remain
+`NonMatching`. Keep their data claims separate from the link evidence
+for the adjacent compiled units.

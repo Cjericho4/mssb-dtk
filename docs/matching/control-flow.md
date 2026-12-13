@@ -44,7 +44,8 @@ seen: menus/menus/main_menu, game/game/minigame/barrel_batter, game/game/minigam
 The target dispatches on the value through a jump table or a binary-search compare tree. An if/else or if/else-if ladder on the same value builds a different tree. Measured: `switch (*state)` on a u8 went from 24.6% to 97.27%, `switch (diskReadState)` from 86.21% to 92.26%, and a 0/1/2 mode dispatch from nested if/else at 68.20% to 100%.
 When the target has a range, write the range as stacked case labels, such as `case 1:` to `case 9:`. A switch whose case 1 falls into case 2 scored 84.61%, so use fall-through only where the target shows it.
 A two-value u8 step read as `cmpwi 1; beq case1; bge exit; cmpwi 0; bge case0; b exit` is `switch (step) { case 0: ... case 1: ... }`; an `if (step != 1) { if (step >= 2) return; ... }` ladder lost the extra `bge`/`b` pair and scored 73.55, the switch 97.4.
-seen: game/game/stadium/sta_c2, main/Unknown/File_0x8003ae64, game/game/fielding/fielder, main/Unknown/spani_default, main/Unknown/File_0x80048eb8, and 8 more
+Check for a documented status that requires no action. In `MovDecodeThread`, `fn_800AF1A8` can return 1 to retry. An explicit `case 1: break;` makes the first comparison test 2. Omitting the case makes it test 3.
+seen: main/Unknown/movie, game/game/stadium/sta_c2, main/Unknown/File_0x8003ae64, game/game/fielding/fielder, main/Unknown/spani_default, main/Unknown/File_0x80048eb8, and 8 more
 
 ### Dense case set expected as a jump table → plain switch with the same dense values
 A plain switch over dense enumerators emits the `cmplwi` bound check, `lwzx`, `mtctr` and `bctr` the target shows, with the table in `.data`. atBat_Pitcher went from 0% to 100% `.data` and to 100% overall this way. The same held in stadium_framework.
@@ -69,12 +70,14 @@ seen: game/game/fielding/fielder, menus/menus/text_8782C, main/Unknown/model, me
 ### Shared exit reached from many sites → measure the goto against flag and structured forms
 Structured forms duplicate or misorder the shared exit block. Across 19 audited sites, 7 structured forms tied or won and 11 lost. skipPush went from 96.95% to 76.56% and ballLoose from 94.95% to 74.57% when structured. A goto out of nested loops scored 92.78%, a flag 89.73%, and an inline helper tail 17.74%, and the flag form also changed the stack frame size (1504 B vs 1492 B).
 A goto into the second copy of a block that MWCC does not tail-merge took loadAndAnimateCharacter from 88.88% to 98.52%. If several forms tie, stop: the form did not decide the match (88.57% to 90.00%).
-seen: game/game/fielding/fielder, game/game/baserunning/runner, game/game/fielding/fielder_ai, game/game/baserunning/play_result_tracking, and 6 more
+In `MovDecodeThread`, branches at `+0x40`, `+0x1D0` and `+0x418` share cleanup at `+0x448`. The two cancellation jumps to `exitThread` kept the function at 100%. Repeating cleanup at early returns scored 97.02%. An inline wait scored 93.47% and a cancellation flag scored 93.77%.
+seen: main/Unknown/movie, game/game/fielding/fielder, game/game/baserunning/runner, game/game/fielding/fielder_ai, game/game/baserunning/play_result_tracking, and 6 more
 
 ### Switch compare tree or jump table has the wrong shape → add or drop empty case labels
 An empty `case N: break;` changes the compare tree. Empty labels for skipped values force a linear compare chain, while a sparse set (real cases plus the boundary) gives a jump table. Listing every intermediate value turned a jump table into a chain. Cases 0 to 7 with empty breaks for 1, 3, 4 and 0x25 matched a 15-function group.
 An extra leaf hurts: the target had 6 as the only label between 5 and 0x25, so an extra `case 7:` cost two functions. Removing it took both from 98.89% to 100%. An empty `case 0x25: break;` at the end of a switch is dropped, so group it with the other no-op labels. Root of a unit switch was wrong without empty `case 4`. A stray empty `case 3:` beside `case 1:` added one compare to the tree; dropping it took fn_2_34F6C from 95.62% to 100%.
-seen: menus/menus/rep_0788, menus/text_5E84C, menus/text_35EC0, menus/text_636A4, menus/text_33E70, and 4 more
+In `fn_2_978`, keep separate breaks for 2 and 8. Let 3 through 6 take the default. All six reach the same store. Grouping 2 through 6 generates a comparison tree. Check both ten-entry tables after the roster descriptor at `.data+0xC8`. The inlined copy in `fn_2_794` uses `0xD8` and `fn_2_978` uses `0x100`.
+seen: menus/menus/text_00110, menus/menus/rep_0788, menus/menus/rep_0AB0 (former text_5E84C and text_636A4), menus/text_35EC0, menus/text_33E70, and 4 more
 
 ### Target repeats a block in each arm → copy the block into each arm
 MWCC does not tail-merge duplicate blocks. A shared bool for two arms stayed at 67.78%. Copying the release block into each arm gave 73.04%, and nesting each guard around its copy gave 79.23%. Four record-block copies in the target, one per branch, moved from 39.06 to 69.14 with a macro per branch.

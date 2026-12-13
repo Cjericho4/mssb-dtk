@@ -7,6 +7,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Target does `add` then `lhz 0x20(rX)`, ours `addi 0x20` then `lhzx` → offset the pointer before indexing it
 - Global access through a cast gives base-in-r0 codegen → declare the global as an array of the struct
 - Pointer local for an array element vs plain indexing → measure both
+- A float survives a call on the stack → check the fields of the next output object
 - Stack slots in the wrong place → declare locals in reverse of the target's slot order
 - Small struct locals sit below an Mtx whatever the declaration order, target has them above → one array of them
 - Frame size differs but the instructions match → size the highest-addressed local
@@ -54,6 +55,12 @@ seen: menus/menus/menu_camera, menus/menus/rep_0AB0, menus/menus/text_3C03C, Unk
 ### Pointer local for an array element vs plain indexing → measure both
 These levers conflict and each won somewhere. Constant indices into one global array: plain access gave 100 and a pointer local per element gave 92.43, because the pointer reloads lis/addi. One element used many times at a variable index: `Runner *r = &g_Runners[i];` was right. `scoutState.entries[i]` indexing took a function from 88.3 to 99.8. A `CharacterStats *` local into inMemRoster did not match, and direct `inMemRoster[team][player]` did.
 seen: game/game/baserunning/runner, main/Unknown/team_management_screens, main/Unknown/File_0x8001f4c0, chunk 2 units (scoutMissionProgress_init)
+
+### A float survives a call on the stack → check the fields of the next output object
+The target saves the angle at `0x14(r1)` across a cross product. The rotation call writes a quaternion at `0x08(r1)`.
+Use its `w` field at offset 12 for the angle. Pass that field by value to the rotation call.
+This removed the last float register difference in fn_800332B8. A separate local used f30.
+seen: main/Unknown/particle_effects
 
 ### Stack slots in the wrong place → declare locals in reverse of the target's slot order
 MWCC gives the first-declared local the highest stack address. Declaring four Quaternion locals as c3, c2, c1, c0 matched the target's offsets (99.14 to 99.25). Counter case: runner_base_rounding matched in draft order, so check the offsets before reordering.
