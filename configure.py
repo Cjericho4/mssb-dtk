@@ -873,7 +873,7 @@ config.libs = [
             Object(Matching, "game/hud/hud_gauges.c"),
             Object(Matching, "game/stats/run_scoring.c"),
             Object(Matching, "game/ball/ball_trajectory.c"),
-            Object(NonMatching, "game/batting/at_bat_results.c"),
+            Object(Matching, "game/batting/at_bat_results.c"),
             Object(Matching, "game/math/game_math.c", extra_cflags=["-inline deferred,auto", "-fp_contract on"]),
             Object(Matching, "game/fielding/fielder_ai.c"),
             Object(Matching, "game/match_setup/pause_menu.c"),
