@@ -3,7 +3,26 @@
 
 #include "mssbTypes.h"
 #include "menus/text_35EC0.h"
+#include "Unknown/File_0x80034e20.h"
 
+typedef void (*DictionaryUpdate)(TextScene *scene, TextHandleRec *rec);
+
+typedef struct {
+    /* 0x0 */ DictionaryUpdate func;
+    /* 0x4 */ s16 slot;
+    /* 0x6 */ s16 row;
+    /* 0x8 */ s16 group;
+    /* 0xA */ s16 handle;
+    /* 0xC */ s16 index;
+    /* 0xE */ s16 _0E;
+} MenuRowDef;
+
+extern UIRecordDescriptor lbl_2_data_1FFB4[49];
+extern MenuRowDef lbl_2_data_205D4[43];
+
+void fn_2_549B4(void);
+void fn_2_54B38(void);
+void fn_2_54BAC(void);
 void fn_2_54BB0(void);
 s32 fn_2_5597C(void);
 void fn_2_55A40(void);

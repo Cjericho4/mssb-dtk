@@ -1,4 +1,5 @@
 #include "menus/text_50898.h"
+#include "Unknown/File_0x8004a328.h"
 #include "challenge/unlocks.h"
 #include "static/menu_control.h"
 #include "Dolphin/pad.h"
@@ -32,7 +33,6 @@ extern struct {
     u8 fieldingPosition;
     u8 _3;
 } lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-extern u8 cardCheck[];
 extern u8 lbl_800EFBA4[];
 extern u8 lbl_80354768[];
 extern struct {
@@ -53,7 +53,6 @@ extern void fn_2_8ABFC(void);
 extern void fn_80053FE8(void);
 extern void fn_2_460EC(s32 team);
 extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void fn_8004A34C(void *, s32, s32, s32, s32);
 extern void fn_80041150(s32, s32);
 extern void fn_80035B50(int arg0);
 extern void set803c5f77(void);
@@ -64,6 +63,14 @@ extern void *memset(void *dst, s32 val, u32 n);
 
 #define SELECTED_FILE (Static_Stats_Tables._4744[0x10])
 #define FILE_MODE (Static_Stats_Tables._4744[0x12])
+typedef struct {
+    u8 _000000[0x197294];
+    s16 glyphCounts[2];
+    u8 _197298[0x1972B8 - 0x197298];
+    u8 textBank;
+} MenuGlyphState;
+
+#define GLYPH_STATE ((MenuGlyphState *)lbl_2_bss_1A824C)
 #define STATE_BLOCK (lbl_2_bss_1A824C + 0x190000)
 #define B33(off) (lbl_2_bss_33FBCC[off])
 #define B33_S8(off) (((s8 *)lbl_2_bss_33FBCC)[off])
@@ -128,7 +135,7 @@ static inline void fn_2_52690_finish(void) {
     B33_U16(0) = 0;
     *(s32 *)(menuCursors + 0x50) = 0;
     lbl_2_bss_9E08 = 0;
-    cardCheck[0x52] = 0;
+    cardCheck.unk52 = 0;
     removeCurrentDrawingItem();
 }
 
@@ -152,7 +159,7 @@ void fn_2_52690(void) {
         g_MatchInfo.unk38 = 0;
         B33(0x17) = 0x49;
         if (FILE_MODE == 1) {
-            if (cardCheck[0x47] != 0) {
+            if (cardCheck.unk47 != 0) {
                 lbl_2_bss_9E08 = 0xF;
                 break;
             }
@@ -166,19 +173,19 @@ void fn_2_52690(void) {
         v = g_MenuControl.sceneMode;
         if (v == 8 || v == 9) {
             if (v == 9) {
-                cardCheck[0x52] = 3;
+                cardCheck.unk52 = 3;
             } else {
-                cardCheck[0x52] = 1;
+                cardCheck.unk52 = 1;
             }
             fn_2_52690_startSave(superstarUnlocked[0xF6], 0);
         } else {
-            fn_8004A34C(cardCheck, 0, 0x34, 0, 0);
-            cardCheck[0x52] = 2;
+            fn_8004A34C(&cardCheck, 0, 0x34, 0, 0);
+            cardCheck.unk52 = 2;
             lbl_2_bss_9E08 = 3;
         }
         break;
     case 3:
-        switch (cardCheck[0x45]) {
+        switch (cardCheck.result) {
         case 2:
             v = g_MenuControl.sceneMode;
             if (v == 9) {
@@ -191,7 +198,7 @@ void fn_2_52690(void) {
         case 3:
         case 4:
             if (g_MenuControl.sceneMode == 10) {
-                fn_8004A34C(cardCheck, 0, 0x35, 0, 0);
+                fn_8004A34C(&cardCheck, 0, 0x35, 0, 0);
                 lbl_2_bss_9E08 = 4;
             } else {
                 B33(0x17) = 0x4A;
@@ -202,7 +209,7 @@ void fn_2_52690(void) {
         }
         break;
     case 4:
-        switch (cardCheck[0x45]) {
+        switch (cardCheck.result) {
         case 2:
             B33(0x17) = 0x4A;
             B33_S8(0xF) = -1;
@@ -280,24 +287,24 @@ void fn_2_52690(void) {
                 } else {
                     v = g_MenuControl.sceneMode;
                     if (v == 9) {
-                        fn_8004A34C(cardCheck, 0, 0x24, 0, 0);
+                        fn_8004A34C(&cardCheck, 0, 0x24, 0, 0);
                     } else if (v == 10) {
                         B33(0x17) = 0x4A;
                         lbl_2_bss_9E08 = 0xF;
                         break;
                     } else {
-                        fn_8004A34C(cardCheck, 0, 0x1C, 0, 0);
+                        fn_8004A34C(&cardCheck, 0, 0x1C, 0, 0);
                     }
                     lbl_2_bss_9E08 = 0x11;
                 }
                 break;
             default:
-                if (cardCheck[0x52] == 2) {
+                if (cardCheck.unk52 == 2) {
                     lbl_2_bss_9E08 = 2;
-                } else if (cardCheck[0x52] == 4) {
+                } else if (cardCheck.unk52 == 4) {
                     B33(0xE) = 1;
                     lbl_2_bss_9E08 = 5;
-                } else if (cardCheck[0x52] == 1 || cardCheck[0x52] == 3) {
+                } else if (cardCheck.unk52 == 1 || cardCheck.unk52 == 3) {
                     B33(0x17) = 0x4B;
                     B33(0x16) = 100;
                     lbl_2_bss_9E08 = 0xF;
@@ -415,8 +422,8 @@ void fn_2_52690(void) {
         fn_2_52690_finish();
         break;
     case 12:
-        if (cardCheck[0x45] != 0) {
-            switch (cardCheck[0x45]) {
+        if (cardCheck.result != 0) {
+            switch (cardCheck.result) {
             case 2:
             case 3:
                 lbl_2_bss_9E08 = 5;
@@ -436,7 +443,7 @@ void fn_2_52690(void) {
         }
         break;
     case 16:
-        switch (cardCheck[0x45]) {
+        switch (cardCheck.result) {
         case 1:
         case 2:
             fn_80041150(2, SELECTED_FILE);
@@ -448,7 +455,7 @@ void fn_2_52690(void) {
         }
         break;
     case 17:
-        switch (cardCheck[0x45]) {
+        switch (cardCheck.result) {
         case 2:
             B33(0x17) = 0x4A;
             lbl_2_bss_9E08 = 0xF;
@@ -515,7 +522,7 @@ void fn_2_52260(void) {
         } else if (mode == 1 || B33_S8(0xF) != -1) {
             if (B33_S8(0xF) != -1) {
                 if (lbl_80354768[idx + 0xCF5E] != 0) {
-                    fn_8004A34C(lbl_2_bss_33FB4C, 0, 0x29, 0, 0);
+                    fn_8004A34C((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x29, 0, 0);
                     sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                     lbl_2_bss_9E08 = 7;
                 } else {
@@ -525,7 +532,7 @@ void fn_2_52260(void) {
                     lbl_2_bss_9E08 = 9;
                 }
             } else {
-                fn_8004A34C(lbl_2_bss_33FB4C, 0, 0x1B, 0, 0);
+                fn_8004A34C((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x1B, 0, 0);
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 lbl_2_bss_9E08 = 7;
             }
@@ -536,7 +543,7 @@ void fn_2_52260(void) {
             B33_S8(0xF) = -1;
             lbl_2_bss_9E08 = 6;
             B33(0x17) = 0x4E;
-            cardCheck[0x52] = 0;
+            cardCheck.unk52 = 0;
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, 0);
         } else {
             B33(0x17) = 0x4A;
@@ -636,9 +643,9 @@ void fn_2_51C58(void) {
             break;
         case 2:
             if (lbl_80354768[SELECTED_FILE * 0x4508 + 0x441B] != 0) {
-                fn_8004A34C(cardCheck, 0, 0x38, 0, 0);
+                fn_8004A34C(&cardCheck, 0, 0x38, 0, 0);
             } else {
-                fn_8004A34C(cardCheck, 0, 0x37, 0, 0);
+                fn_8004A34C(&cardCheck, 0, 0x37, 0, 0);
             }
             superstarUnlocked[0xF6] = idx;
             B33(6) = 0;
@@ -648,7 +655,7 @@ void fn_2_51C58(void) {
             B33(0xF) = SELECTED_FILE;
             B33(0x15) = 3;
             memcpy(&g_Challenge, lbl_80354768 + B33_S8(0xF) * 0x4508, 0x4508);
-            cardCheck[0x52] = 5;
+            cardCheck.unk52 = 5;
             if (++*(s32 *)(menuCursors + 0x50) == 3) {
                 *(s32 *)(menuCursors + 0x50) = 0;
             }
@@ -696,9 +703,9 @@ void fn_2_51A1C(void) {
     switch (B33_U16(0x12)) {
     case 0:
         if (B33(0x14) == 0) {
-            fn_8004A34C(lbl_2_bss_33FB4C, 0, 0x2E, 0, 0);
+            fn_8004A34C((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x2E, 0, 0);
         } else {
-            fn_8004A34C(lbl_2_bss_33FB4C, 0, 0x2F, 0, 0);
+            fn_8004A34C((MessageBoxOwner*)lbl_2_bss_33FB4C, 0, 0x2F, 0, 0);
         }
         B33_U16(0x12) = 1;
         break;
@@ -716,7 +723,7 @@ void fn_2_51A1C(void) {
             if (++B33(0x14) == 2) {
                 fn_2_460EC(SELECTED_FILE);
                 fn_8003BF54(0, 0, 0, 0, 1, 5, 3, SELECTED_FILE, 3);
-                cardCheck[0x52] = 4;
+                cardCheck.unk52 = 4;
                 currentDrawingItem->state = 0;
                 B33(0x14) = 0;
                 B33_U16(0x12) = 3;
@@ -822,7 +829,7 @@ void fn_2_5163C(void) {
 
 void fn_2_515DC(u8 arg0) {
     memset(STATE_BLOCK + 0x542C, 0, 0x1E90);
-    *(u8 *)(STATE_BLOCK + 0x72B8) = arg0;
+    GLYPH_STATE->textBank = arg0;
     fn_2_4906C();
 }
 
@@ -830,10 +837,10 @@ u32 fn_2_5156C(s32 idx, u16 mode) {
     TextBank *bank;
 
     if (mode == 0) {
-        bank = screenTextArray.textBanks[*(u8 *)(STATE_BLOCK + 0x72B8)];
+        bank = screenTextArray.textBanks[GLYPH_STATE->textBank];
         return (u32)bank->strings[idx];
     } else {
-        bank = screenTextArray.textBanks[*(u8 *)(STATE_BLOCK + 0x72B8)];
+        bank = screenTextArray.textBanks[GLYPH_STATE->textBank];
         return (u32)bank->strings[idx];
     }
 }
@@ -842,52 +849,66 @@ void fn_2_51568(void) {
     return;
 }
 
-u16 fn_2_51470(s32 idx, u16 mode) {
-    u32 *list;
-    u16 *p;
+u16 fn_2_51470(s32 index, u16 font) {
+    u16 width = 0;
+    u16 glyph;
+    u16 *text;
+    u16 advance;
 
-    if (mode == 0) {
-        list = (u32 *)(*(u32 *)((u8 *)&screenTextArray + *(u8 *)(STATE_BLOCK + 0x72B8) * 4 + 0x798));
-        p = (u16 *)list[idx + 1];
-    } else {
-        list = (u32 *)(*(u32 *)((u8 *)&screenTextArray + *(u8 *)(STATE_BLOCK + 0x72B8) * 4 + 0x798));
-        p = (u16 *)list[idx + 1];
+    text = (u16 *)fn_2_5156C(index, font);
+    for (;;) {
+        glyph = *text++;
+        if (glyph & 0x4000) {
+            switch (glyph & 0x3FFF) {
+            case 2:
+                width += lbl_2_data_1F3A0[font] / 2;
+                break;
+            case 3:
+                width += lbl_2_data_1F3A0[font];
+                break;
+            default:
+                return (u16)width;
+            }
+        } else {
+            if (glyph & 0x8000) {
+                advance = lbl_2_data_1F3A0[font];
+            } else {
+                advance = lbl_2_data_1F3A0[font] / 2;
+            }
+            width += advance;
+        }
     }
-    return fn_2_513E8(p, mode);
 }
 
 void fn_2_5146C(void) {
     return;
 }
 
-u16 fn_2_513E8(u16 *p, u16 idx) {
-    u32 sum;
-    u16 v;
+u16 fn_2_513E8(u16 *text, u16 font) {
+    u16 glyph;
+    u16 advance;
+    u16 width = 0;
 
-    sum = 0;
     for (;;) {
-        v = *p;
-        p++;
-        if (v & 0x4000) {
-            switch (v & 0x3FFF) {
-                case 2:
-                    sum = (u16)(sum + ((u32)lbl_2_data_1F3A0[idx] >> 1));
-                    break;
-                case 3:
-                    sum += lbl_2_data_1F3A0[idx];
-                    break;
-                default:
-                    return sum;
+        glyph = *text++;
+        if (glyph & 0x4000) {
+            switch (glyph & 0x3FFF) {
+            case 2:
+                width += lbl_2_data_1F3A0[font] / 2;
+                break;
+            case 3:
+                width += lbl_2_data_1F3A0[font];
+                break;
+            default:
+                return (u16)width;
             }
         } else {
-            u16 advance;
-
-            if (v & 0x8000) {
-                advance = lbl_2_data_1F3A0[idx];
+            if (glyph & 0x8000) {
+                advance = lbl_2_data_1F3A0[font];
             } else {
-                advance = (u32)lbl_2_data_1F3A0[idx] >> 1;
+                advance = lbl_2_data_1F3A0[font] / 2;
             }
-            sum += advance;
+            width += advance;
         }
     }
 }
@@ -921,23 +942,24 @@ void fn_2_51358(void) {
 }
 
 void fn_2_512C0(s32 idx) {
-    u16 *p;
-    u16 v;
+    u16 *p = ((u16 **)(STATE_BLOCK + 0x54AC))[idx];
+    u16 c;
 
-    p = ((u16 **)(STATE_BLOCK + 0x54AC))[idx];
     for (;;) {
-        v = *p++;
-        if (v & 0x4000) {
-            switch (v & 0x3FFF) {
-                case 0:
-                    return;
-                case 4:
-                default:
-                    break;
+        c = *p++;
+        if (c & 0x4000) {
+            switch (c & 0x3FFF) {
+            case 0:
+                return;
+            case 1:
+            case 2:
+            case 3:
+            case 5:
+                break;
             }
-            *(s16 *)(STATE_BLOCK + 0x7294 + idx * 2) += 1;
+            GLYPH_STATE->glyphCounts[idx]++;
         } else {
-            *(s16 *)(STATE_BLOCK + 0x7294 + idx * 2) += 1;
+            GLYPH_STATE->glyphCounts[idx]++;
         }
     }
 }

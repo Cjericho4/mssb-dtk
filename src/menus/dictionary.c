@@ -1,10 +1,19 @@
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_dictionary
 #include "menus/dictionary.h"
+#include "menus/debug_menu_text.h"
+#include "menus/menu_work.h"
+#include "menus/text_579B4.h"
+#include "menus/text_53408.h"
+#include "menus/rep_0F60.h"
+#include "Unknown/dvdsys.h"
+#include "Unknown/File_0x80035838.h"
 #include "challenge/unlocks.h"
 #include "header_rep_data.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
 #include "menus/yd_step.h"
+#include "menus/rep_0B08.h"
 #include "menus/text_94854.h"
 #include "game/challenge/challenge_state.h"
 #include "Dolphin/vec.h"
@@ -19,6 +28,11 @@
 #include "Unknown/File_0x800acf14.h"
 #include "Unknown/File_0x8001f228.h"
 
+extern u8 lbl_803C6CF8[];
+void fn_800111B4(void *bank);
+void fn_800216F8(u8 fileIndex, void* callback);
+int pushDictionaryAudioGroup(void);
+
 extern u8 *lbl_2_bss_1A8230;
 extern u8 *lbl_2_bss_1A8234;
 extern u8 *lbl_2_bss_1A823C;
@@ -26,34 +40,23 @@ extern u8 *lbl_2_bss_1A8244;
 extern ChallengeState *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A824C;
 extern u8 lbl_2_bss_1A8250[0x1978FC];
-extern u8 lbl_2_data_1F8F0[];
 extern u8 menuNumber[0x28];
 extern menuControlStruct *menuControlVariables;
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_800FEF70[0x5D0];
 extern u8 lbl_8037169C[0x1C];
 
-/* HugeAnimStruct isn't typed in a shared header; only the one byte we need
- * is accessed here. */
-
 extern void fn_8000F4B8(int arg0, int arg1, int arg2, int arg3);
-extern void fn_2_54474(void);
 extern void menuCamera_setFollowSlot(s16 slot);
 extern void menuCamera_setEyeFollowsSlot(u8 follows);
 extern void menuCamera_snapToPreset(void);
-extern void fn_2_549B4(void);
 extern void fn_8006295C(void);
-extern void fn_2_6ACF4(void);
 extern void fn_2_71F60(void);
-extern void fn_2_6AB3C(int arg0, Vec *arg1);
 extern void fn_2_72054(s32 arg0, s32 arg1);
 extern void fn_80053FE8(void);
-extern void fn_2_5389C(void);
 extern void fn_2_46D94(s16 *arg0, s16 *arg1, s16 arg2, int arg3, int arg4);
-extern void fn_2_535B0(void);
 extern void fn_80062948(void);
 extern void changeScene(u8 scene, u16 arg1);
-extern void fn_2_68E68(void);
 extern void fn_2_47FF8(void);
 extern void fn_2_47CFC(void);
 extern void fn_2_4E7EC(void);
@@ -62,33 +65,188 @@ extern void fn_800ACFB0(void *arg0);
 extern void fn_80035B50(int arg0);
 extern void changeScreenVariables(u16 screen);
 
-typedef struct {
-    /* 0x0 */ void (*func)(void);
-    /* 0x4 */ s16 unk4;
-    /* 0x6 */ s16 unk6;
-    /* 0x8 */ s16 unk8;
-    /* 0xA */ s16 unkA;
-    /* 0xC */ s16 unkC;
-    /* 0xE */ s16 unkE;
-} MenuRowDef;
-
 #define WA(off)  (lbl_2_bss_1A8234[(off)])
 #define WAH(off) (*(s16 *)&lbl_2_bss_1A8234[(off)])
 #define WB(off)  (lbl_2_bss_1A824C[(off)])
 #define WBH(off) (*(s16 *)&lbl_2_bss_1A824C[(off)])
-#define TBL16(off, i) (*(s16 *)&tbl[(off) + (i) * 2])
-
-// Row-widget callbacks (formerly text_5597C.c): fn_2_54BB0 installs them in
-// its row tables. Defined highest address first (-inline deferred).
 
 // Local prototypes and externs for symbols owned by other units.
-s16 fn_2_53BC8(void *arg);
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 s32 fn_80036214(void *scene, s32 a, s32 b, s32 c);
 
-extern s16 lbl_2_data_1FD84[];
-extern s16 lbl_2_data_1FBB4[];
+DebugMenuText lbl_2_data_1F8F0 = {
+    { "BAT FIRST", "BAT LAST" },
+    "FL",
+    "PC",
+    { "RR", "RL", "LR", "LL" },
+    { "OFF", "ON" },
+    { "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET" },
+    { "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>" },
+    { 0x0000FF0F, 0x0000880F, 0x00000FFF, 0x0000088F, 0x0000F0FF, 0x0000808F, 0x0000F00F, 0x0000800F },
+    { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 },
+    { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
+    { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 },
+};
+
+// First string for each entry.
+s16 lbl_2_data_1FBB4[232] = {
+    232, 234, 235, 236, 237, 239, 240, 241, 242, 243, 244, 245,
+    248, 249, 255, 257, 259, 260, 261, 262, 263, 265, 266, 267,
+    268, 269, 270, 273, 274, 275, 277, 278, 279, 281, 282, 283,
+    284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 296,
+    297, 298, 299, 300, 301, 302, 303, 304, 305, 307, 308, 309,
+    310, 311, 312, 313, 315, 316, 317, 318, 319, 320, 322, 323,
+    324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 336,
+    345, 346, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357,
+    358, 359, 360, 361, 362, 363, 365, 366, 367, 368, 369, 370,
+    371, 372, 373, 374, 376, 377, 379, 380, 381, 382, 383, 384,
+    387, 389, 391, 392, 393, 394, 395, 396, 397, 399, 400, 401,
+    402, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414,
+    417, 420, 422, 423, 424, 425, 426, 428, 429, 430, 431, 432,
+    433, 434, 435, 436, 437, 438, 440, 441, 442, 444, 446, 447,
+    448, 450, 451, 452, 453, 455, 457, 461, 462, 463, 464, 466,
+    467, 468, 469, 471, 474, 475, 476, 477, 478, 479, 480, 481,
+    483, 485, 486, 488, 489, 490, 491, 493, 495, 496, 498, 503,
+    504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515,
+    516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527,
+    528, 529, 530, 0,
+};
+
+// Number of pages per entry.
+s16 lbl_2_data_1FD84[232] = {
+    2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 9, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1,
+    2, 2, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2,
+    2, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 2, 1, 1,
+    2, 1, 1, 1, 2, 2, 1, 1, 1, 1, 2, 1, 1, 1, 2, 3, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 2, 1, 1, 1, 2, 1, 1, 2, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
+};
+
+// First entry in each category.
+s16 lbl_2_data_1FF54[12] = {
+    0, 26, 52, 106, 140, 145, 193, 195, 196, 210, 213, 0,
+};
+
+char lbl_2_data_1FF6C[12][2] = {
+    "A", "K", "S", "T", "N", "H", "M", "Y", "R", "W", "D", "",
+};
+
+u32 recordsBookTexturesFileDescriptor[4] = {
+    0x0000040B, 0x4000A820, 0x18ED3800, 0x00003758,
+};
+
+u32 RecordsBookFiles[2][4] = {
+    { 0x00000000, 0x00006526, 0x08EAE000, 0x00006528 },
+    { 0x0000040B, 0x40036CD8, 0x1945F800, 0x00023828 },
+};
+
+UIRecordDescriptor lbl_2_data_1FFB4[49] = {
+    { 0, 19, { 0 }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 291, { 0 }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 1, { 0 }, 1, 0 },
+    { 0, 24, { 0 }, 0xFFFFFFFF, 0, 17, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 13, { 0 }, 0xFFFFFFFF, 0, 19, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 17, { 0 }, 0xFFFFFFFF, 0, 8, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 26, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 26, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 26, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 26, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 26, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 18, { 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 16, { 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 27, { 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 27, { 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 29, { 0x42, 0xC8, 0, 0, 0x42, 0x48, 0, 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 20, { 0 }, 0xFFFFFFFF, 0, 5, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 23, { 0 }, 0xFFFFFFFF, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 19, { 0 }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 22, { 0 }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 28, { 0 }, 0xFFFFFF00, 0, 6, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 25, { 0 }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 21, { 0 }, 0xFFFFFF00, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 1, 15, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 1, 15, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 1, 15, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 1, 14, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 7, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 10, { 0 }, 1, 0 },
+    { 0, 6, { 0 }, 0xFFFFFFFF, 0, 7, 43, 10, { 0 }, 1, 0 },
+    { 0, 8, { 0 }, 0xFFFFFFFF, 0, 7, 43, 10, { 0 }, 1, 0 },
+    { 0, 9, { 0 }, 0xFFFFFFFF, 0, 7, 45, 10, { 0 }, 1, 0 },
+    { 0, 9, { 0 }, 0xFFFFFFFF, 0, 7, 45, 10, { 0 }, 1, 1 },
+    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+};
+
+MenuRowDef lbl_2_data_205D4[43] = {
+    { fn_2_58510, 0, 0, 0, 27, 0, 0 },
+    { fn_2_58470, 1, 0, 0, 1, 0, 0 },
+    { fn_2_58328, 2, 0, 0, 2, 0, 0 },
+    { fn_2_581E0, 3, 0, 0, 3, 0, 0 },
+    { fn_2_58098, 4, 0, 3, 4, 0, 0 },
+    { fn_2_57BF8, 5, 0, 3, 5, 0, 0 },
+    { fn_2_57BF8, 6, 1, 3, 6, 0, 0 },
+    { fn_2_57BF8, 7, 2, 3, 7, 0, 0 },
+    { fn_2_57BF8, 8, 3, 3, 8, 0, 0 },
+    { fn_2_57BF8, 9, 4, 3, 9, 0, 0 },
+    { fn_2_57F50, 10, 0, 2, 10, 0, 0 },
+    { fn_2_579B4, 11, 0, 3, 11, 0, 0 },
+    { fn_2_5786C, 12, 0, 3, 12, 0, 0 },
+    { fn_2_57724, 13, 1, 3, 13, 0, 0 },
+    { fn_2_5754C, 14, 0, 5, 14, 0, 0 },
+    { fn_2_57294, 15, 0, 0, 15, 0, 0 },
+    { fn_2_57294, 16, 1, 0, 16, 0, 0 },
+    { fn_2_57294, 17, 2, 0, 17, 0, 0 },
+    { fn_2_57294, 18, 3, 0, 18, 0, 0 },
+    { fn_2_57294, 19, 4, 0, 19, 0, 0 },
+    { fn_2_57294, 20, 5, 0, 20, 0, 0 },
+    { fn_2_57294, 21, 6, 0, 21, 0, 0 },
+    { fn_2_57294, 22, 7, 0, 22, 0, 0 },
+    { fn_2_57294, 23, 8, 0, 23, 0, 0 },
+    { fn_2_57294, 24, 9, 0, 24, 0, 0 },
+    { fn_2_57294, 25, 10, 0, 25, 0, 0 },
+    { fn_2_570E4, 26, 0, 4, 26, 0, 0 },
+    { fn_2_56E8C, 27, 0, 2, 32, 6, 0 },
+    { fn_2_56E8C, 28, 1, 2, 33, 7, 0 },
+    { fn_2_56C34, 29, 0, 2, 34, 0, 0 },
+    { fn_2_56C34, 30, 1, 2, 35, 1, 0 },
+    { fn_2_5699C, 31, 0, 3, 36, 2, 0 },
+    { fn_2_56688, 32, 0, 3, 37, 0, 0 },
+    { fn_2_56688, 33, 1, 3, 38, 1, 0 },
+    { fn_2_56688, 34, 2, 3, 39, 2, 0 },
+    { fn_2_56688, 35, 3, 3, 40, 3, 0 },
+    { fn_2_56688, 36, 4, 3, 41, 4, 0 },
+    { fn_2_563C0, 37, 0, 3, 42, 8, 0 },
+    { fn_2_56160, 38, 0, 6, 43, 0, 0 },
+    { fn_2_55FD8, 39, 0, 6, 44, 0, 0 },
+    { fn_2_55DD8, 40, 0, 6, 45, 0, 0 },
+    { fn_2_55C5C, 41, 0, 6, 46, 0, 0 },
+    { fn_2_55AD4, 42, 0, 6, 47, 0, 0 },
+};
+
+enum {
+    DICTIONARY_ENTRY_COUNT = ARRAY_COUNT(lbl_2_data_1FD84) - 1,
+    DICTIONARY_CATEGORY_COUNT = ARRAY_COUNT(lbl_2_data_1FF54) - 1,
+};
 
 // Work area behind lbl_2_bss_1A824C (the 0x190000 window).
 #define WORK_BASE() (lbl_2_bss_1A824C + 0x190000)
@@ -99,8 +257,7 @@ static inline s16 workS16(s32 off) {
     return *(s16 *)(WORK_BASE() + off);
 }
 
-// Table row for the current work-area pair (+0x76FA, +0x76FE).
-static inline s16 lookupFD84(void) {
+static inline s16 dictionaryPageCount(void) {
     return lbl_2_data_1FD84[workS16(0x76FA) + workS16(0x76FE)];
 }
 
@@ -597,7 +754,7 @@ void fn_2_56160(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2:
     case 8:
-        if (lookupFD84() > 1) {
+        if (dictionaryPageCount() > 1) {
             nodeSetFrame(nodeOf(scene, rec), 0);
             nodeShow(nodeOf(scene, rec));
             nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
@@ -607,7 +764,7 @@ void fn_2_56160(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x25;
         break;
     case 5:
-        if (lookupFD84() > 1) {
+        if (dictionaryPageCount() > 1) {
             nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_BACKWARD);
             rec->state = 6;
         } else {
@@ -641,7 +798,7 @@ void fn_2_55FD8(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2:
     case 8:
-        if (lookupFD84() > 1) {
+        if (dictionaryPageCount() > 1) {
             nodeShow(nodeOf(scene, rec));
         } else {
             nodeShow(nodeOf(scene, rec));
@@ -680,7 +837,7 @@ void fn_2_55DD8(TextScene *scene, TextHandleRec *rec) {
     case 2:
     case 8:
     case 17:
-        if (lookupFD84() > 1) {
+        if (dictionaryPageCount() > 1) {
             nodeSetFrame(nodeOf(scene, rec), 0);
             nodeShow(nodeOf(scene, rec));
             nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
@@ -721,7 +878,7 @@ void fn_2_55C5C(TextScene *scene, TextHandleRec *rec) {
     case 2:
     case 8:
     case 17: {
-        s16 value = lookupFD84();
+        s16 value = dictionaryPageCount();
 
         if (value > 1) {
             nodeShow(nodeOf(scene, rec));
@@ -762,7 +919,7 @@ void fn_2_55AD4(TextScene *scene, TextHandleRec *rec) {
     case 2:
     case 8:
     case 17:
-        if (lookupFD84() > 1) {
+        if (dictionaryPageCount() > 1) {
             nodeShow(nodeOf(scene, rec));
             nodeSetFrame(nodeOf(scene, rec), (u32)((s32)(s8)WORK_U8(0x7822) << 16));
         }
@@ -832,11 +989,23 @@ s32 fn_2_5597C(void) {
     return category;
 }
 
+static inline void finishDictionaryFrame(void) {
+    if (hugeAnimStruct._307A == 2) {
+        if (lbl_2_bss_1A8248->_44F2 != 4) {
+            fn_2_68E68();
+        }
+        fn_2_47FF8();
+        if (lbl_2_bss_1A8248->_44F2 != 4) {
+            fn_2_47CFC();
+        }
+    }
+    GXSetZCompLoc(FALSE);
+}
+
 void fn_2_54BB0(void) {
-    const u8 *tbl = lbl_2_data_1F8F0;
     DrawingSceneStruct *item = currentDrawingItem;
     Static_MSSB_Data *st = &Static_Stats_Tables;
-    DrawingSceneStruct *d;
+    MenuTableTask *task;
     const MenuRowDef *rows;
     u8 *dst;
     int i;
@@ -844,30 +1013,30 @@ void fn_2_54BB0(void) {
     E(u16, INPUT_BUTTON) buttons;
     Vec v;
 
-    lbl_2_bss_1A8248 = &g_Challenge;
     lbl_2_bss_1A824C = lbl_2_bss_1A8250;
+    lbl_2_bss_1A8248 = &g_Challenge;
     lbl_2_bss_1A8244 = superstarUnlocked;
     lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
     lbl_2_bss_1A8234 = lbl_2_bss_1A8250;
     lbl_2_bss_1A8230 = lbl_2_bss_1A8250 + 0x162998;
 
-    if ((s32)g_PadInput[(s8)WB(0x197863)].repeatDelay == 0xC) {
-        g_PadInput[(s8)WB(0x197863)].rep |= g_PadInput[(s8)WB(0x197863)].hold;
+    if ((s32)g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].repeatDelay == 0xC) {
+        g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep |= g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].hold;
     }
 
     switch (menuControlVariables->currentState) {
     case 0:
-        memset(lbl_2_bss_1A8250, 0, 0x1978FC);
+        memset(lbl_2_bss_1A8250, 0, sizeof(lbl_2_bss_1A8250));
         fn_2_54474();
         WB(0x197848) = 1;
         fn_2_94854(0);
         menuCamera_setFollowSlot(-1);
-        menuCamera_setEyeFollowsSlot(0);
+        menuCamera_setEyeFollowsSlot(FALSE);
         menuCamera_snapToPreset();
-        g_d_GameSettings.StadiumID = 0;
-        WB(0x197863) = st->playerNumberByPort[0];
-        d = insertSceneTask(fn_2_549B4, 2);
-        *((u8 *)d + 0x28) = 0;
+        g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
+        WORK_U8(MENU_WORK_ACTIVE_PORT) = st->playerNumberByPort[0];
+        task = (MenuTableTask *)insertSceneTask(fn_2_549B4, 2);
+        task->phase = 0;
         item->state = 0;
         fn_8000F4B8(0, -1, -1, -1);
         menuControlVariables->currentState = 1;
@@ -885,25 +1054,25 @@ void fn_2_54BB0(void) {
         fn_2_6ACF4();
         insertSceneTask(fn_2_71F60, 2);
         v.x = v.y = v.z = 0.0f;
-        fn_2_6AB3C(0, &v);
+        fn_2_6AB3C(0, &v, 0.0f);
         fn_2_72054(0, 0);
         WA(0x162992) = 0;
         menuNumber[0] = 0x5C;
         menuNumber[9] = menuNumber[8];
         menuNumber[8] = *(u16 *)&lbl_800FEF70[0x5C8];
         insertSceneTask(fn_80053FE8, 0);
-        d = insertSceneTask(fn_2_5389C, 0);
-        *(s16 *)((u8 *)d + 0x1C) = 0;
-        *(s16 *)((u8 *)d + 0x1E) = 0;
-        rows = (const MenuRowDef *)&tbl[0xCE4];
-        for (i = 0; i < 0x2B; i++) {
-            dst = lbl_2_bss_1A8234 + rows->unk8 * 0x5100 + rows->unk4 * 0x18;
-            *(void **)(dst + 0x00) = (void *)rows->func;
-            *(s16 *)(dst + 0x08) = rows->unk4;
-            *(s16 *)(dst + 0x0A) = rows->unk6;
-            *(s16 *)(dst + 0x0C) = rows->unk8;
-            *(s16 *)(dst + 0x0E) = rows->unkA;
-            *(s16 *)(dst + 0x10) = rows->unkC;
+        task = (MenuTableTask *)insertSceneTask(fn_2_5389C, 0);
+        task->state = 0;
+        task->_1E = 0;
+        rows = lbl_2_data_205D4;
+        for (i = 0; i < (s32)ARRAY_COUNT(lbl_2_data_205D4); i++) {
+            dst = lbl_2_bss_1A8234 + rows->group * 0x5100 + rows->slot * 0x18;
+            *(DictionaryUpdate *)(dst + 0x00) = rows->func;
+            *(s16 *)(dst + 0x08) = rows->slot;
+            *(s16 *)(dst + 0x0A) = rows->row;
+            *(s16 *)(dst + 0x0C) = rows->group;
+            *(s16 *)(dst + 0x0E) = rows->handle;
+            *(s16 *)(dst + 0x10) = rows->index;
             rows++;
         }
         WA(0x162604) = 1;
@@ -934,16 +1103,16 @@ void fn_2_54BB0(void) {
         break;
 
     case 5:
-        if (g_PadInput[(s8)WB(0x197863)].rep == PAD_BUTTON_LEFT) {
+        if (g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep == PAD_BUTTON_LEFT) {
             WBH(0x1976F6) = WBH(0x1976F4);
-            WBH(0x1976F4) = (WBH(0x1976F4) + 10) % 11;
+            WBH(0x1976F4) = (WBH(0x1976F4) + DICTIONARY_CATEGORY_COUNT - 1) % DICTIONARY_CATEGORY_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
-        } else if (g_PadInput[(s8)WB(0x197863)].rep == PAD_BUTTON_RIGHT) {
+        } else if (g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep == PAD_BUTTON_RIGHT) {
             WBH(0x1976F6) = WBH(0x1976F4);
-            WBH(0x1976F4) = (WBH(0x1976F4) + 1) % 11;
+            WBH(0x1976F4) = (WBH(0x1976F4) + 1) % DICTIONARY_CATEGORY_COUNT;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
         }
-        buttons = g_PadInput[(s8)WB(0x197863)].trg;
+        buttons = g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].trg;
         if (buttons & PAD_BUTTON_A) {
             menuControlVariables->currentState = 6;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
@@ -978,8 +1147,8 @@ void fn_2_54BB0(void) {
 
     case 9:
         fn_2_72054(0, 0x11);
-        WBH(0x19772E) = 0xE7;
-        WBH(0x1976FE) = WBH(0x197700) = TBL16(0x664, WBH(0x1976F4));
+        WBH(0x19772E) = DICTIONARY_ENTRY_COUNT;
+        WBH(0x1976FE) = WBH(0x197700) = lbl_2_data_1FF54[WBH(0x1976F4)];
         WBH(0x1976FC) = 0;
         WBH(0x1976FA) = 0;
         WB(0x197822) = 0;
@@ -998,29 +1167,29 @@ void fn_2_54BB0(void) {
         break;
 
     case 12:
-        if (g_PadInput[(s8)WB(0x197863)].rep == PAD_BUTTON_LEFT) {
+        if (g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep == PAD_BUTTON_LEFT) {
             WBH(0x1976F6) = WBH(0x1976F4);
-            WBH(0x1976F4) = (WBH(0x1976F4) + 10) % 11;
+            WBH(0x1976F4) = (WBH(0x1976F4) + DICTIONARY_CATEGORY_COUNT - 1) % DICTIONARY_CATEGORY_COUNT;
             WBH(0x197700) = WBH(0x1976FE);
             WBH(0x1976FC) = WBH(0x1976FA);
-            WBH(0x1976FE) = TBL16(0x664, WBH(0x1976F4));
+            WBH(0x1976FE) = lbl_2_data_1FF54[WBH(0x1976F4)];
             WBH(0x1976FA) = 0;
             WB(0x197822) = 0;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             WA(0x1626DC) = 1;
             menuControlVariables->currentState = 0xF;
-        } else if (g_PadInput[(s8)WB(0x197863)].rep == PAD_BUTTON_RIGHT) {
+        } else if (g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep == PAD_BUTTON_RIGHT) {
             WBH(0x1976F6) = WBH(0x1976F4);
-            WBH(0x1976F4) = (WBH(0x1976F4) + 1) % 11;
+            WBH(0x1976F4) = (WBH(0x1976F4) + 1) % DICTIONARY_CATEGORY_COUNT;
             WBH(0x197700) = WBH(0x1976FE);
             WBH(0x1976FC) = WBH(0x1976FA);
-            WBH(0x1976FE) = TBL16(0x664, WBH(0x1976F4));
+            WBH(0x1976FE) = lbl_2_data_1FF54[WBH(0x1976F4)];
             WBH(0x1976FA) = 0;
             WB(0x197822) = 0;
             sndFXStartEx(0x1B7, lbl_800EFBA4[0], 0x3F, 0);
             WA(0x1626DC) = 1;
             menuControlVariables->currentState = 0xF;
-        } else if (g_PadInput[(s8)WB(0x197863)].rep == PAD_BUTTON_UP || g_PadInput[(s8)WB(0x197863)].rep == PAD_BUTTON_DOWN) {
+        } else if (g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep == PAD_BUTTON_UP || g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep == PAD_BUTTON_DOWN) {
             WBH(0x197700) = WBH(0x1976FE);
             WBH(0x1976FC) = WBH(0x1976FA);
             fn_2_46D94(&WBH(0x1976FA), &WBH(0x1976FE), WBH(0x19772E), 5, 9);
@@ -1029,8 +1198,8 @@ void fn_2_54BB0(void) {
             WA(0x1626DC) = 1;
             menuControlVariables->currentState = 0xF;
         } else {
-            buttons = g_PadInput[(s8)WB(0x197863)].trg;
-            if ((buttons & PAD_BUTTON_A) && (n = TBL16(0x494, WBH(0x1976FA) + WBH(0x1976FE))) >= 2) {
+            buttons = g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].trg;
+            if ((buttons & PAD_BUTTON_A) && (n = lbl_2_data_1FD84[WBH(0x1976FA) + WBH(0x1976FE)]) >= 2) {
                 WB(0x197822) = ((s8)WB(0x197822) + 1) % n;
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 WA(0x1627AE) = 1;
@@ -1097,8 +1266,8 @@ void fn_2_54BB0(void) {
         break;
 
     case 19:
-        d = insertSceneTask(fn_2_535B0, 2);
-        *((u8 *)d + 0x28) = 0;
+        task = (MenuTableTask *)insertSceneTask(fn_2_535B0, 2);
+        task->phase = 0;
         item->state = 0;
         menuControlVariables->currentState = 0x14;
         break;
@@ -1110,14 +1279,67 @@ void fn_2_54BB0(void) {
         break;
     }
 
-    if (hugeAnimStruct._307A == 2) {
-        if (lbl_2_bss_1A8248->_44F2 != 4) {
-            fn_2_68E68();
+    finishDictionaryFrame();
+}
+
+// .text:0x00054BAC size:0x4 mapped:0x80693C40
+void fn_2_54BAC(void) {
+    return;
+}
+
+// .text:0x00054B38 size:0x74 mapped:0x80693BCC
+void fn_2_54B38(void) {
+    finishDictionaryFrame();
+}
+
+// .text:0x000549B4 size:0x184 mapped:0x80693A48
+void fn_2_549B4(void) {
+    MenuTableTask *item = (MenuTableTask *)currentDrawingItem;
+
+    switch (item->phase) {
+    case 0:
+        screenTextArray.textBanks[2] = ARAMTransfer(RecordsBookFiles, 0, 1, 0);
+        item->phase = 1;
+        break;
+    case 1:
+        if ((s8)lbl_803C6CF8[0x715] == TRUE) {
+            fn_800111B4(screenTextArray.textBanks[2]);
+            item->phase = 2;
         }
-        fn_2_47FF8();
-        if (lbl_2_bss_1A8248->_44F2 != 4) {
-            fn_2_47CFC();
+        break;
+    case 2:
+        if (diskReadRelated(recordsBookTexturesFileDescriptor, 0xA) != 0) {
+            item->phase = 3;
         }
+        break;
+    case 3:
+        item->childState = 0;
+        fn_800216F8(4, (void*)pushDictionaryAudioGroup);
+        item->phase = 4;
+        break;
+    case 4:
+        if (item->childState != 0) {
+            item->childState = 0;
+            item->phase = 5;
+        }
+        break;
+    case 5: {
+        MenuTableTask *inserted;
+
+        WBH(0x197746) = 1;
+        inserted = (MenuTableTask *)insertSceneTask(fn_2_8E8A4, 2);
+        inserted->phase = 0;
+        inserted->_16 = 0xC;
+        item->childState = 0;
+        item->phase = 6;
+        break;
     }
-    GXSetZCompLoc(0);
+    case 6:
+        if (item->childState == 1) {
+            item->parent->state = 1;
+            removeCurrentDrawingItem();
+            item->phase = 0;
+        }
+        break;
+    }
 }
