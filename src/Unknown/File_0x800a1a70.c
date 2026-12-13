@@ -1,23 +1,10 @@
-#define __GDCurrentDL lbl_803CC0F0
-#define overflowcb lbl_803CC0F4
-#define GDInitGDLObj fn_800A1A70
-#define GDPadCurr32 fn_800A1A88
-#define GDOverflowed fn_800A1B80
-#define GDSetBlendMode fn_800A1BB0
-#define GDSetAlphaCompare fn_800A1E3C
-#define GDSetTexLookupMode fn_800A1F40
-#define GDSetTexImgAttr fn_800A2194
-#define GDSetTexImgPtr fn_800A2294
-#define GDSetTexTlut fn_800A237C
-#define GDSetTexCoordScale2 fn_800A246C
-#define GDLoadTlut fn_800A26FC
-#include "Dolphin/gd.h"
+#include "Unknown/File_0x800a1a70.h"
 #include "Dolphin/os.h"
 #include "Dolphin/OS/OSCache.h"
 
 // 0x800A1A70-0x800A2B5C: the Dolphin SDK GD (display-list) library as linked into
 // the game: GDBase plus the BP-register writers used by Unknown/sprt.c
-// (docs/splits.md, 2026-11-21). The names above map the SDK's onto this binary's symbols.
+// (docs/splits.md, 2026-11-21). The names in File_0x800a1a70.h map the SDK's onto this binary's symbols.
 
 /* GX filter / wrap to hardware encoding, and the BP register ids of each texture map. */
 __declspec(section ".data") u8 lbl_8010F158[8] = {0, 4, 1, 5, 2, 6, 0, 0};
