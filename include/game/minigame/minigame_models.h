@@ -73,16 +73,8 @@ void mm_LoadBobombDerbyModels(void);
 void mm_CleanupResources(void);
 void mm_UnloadModels(void);
 void mm_LoadModels(void);
-void mm_LoadModelAsset(int asset, int start, int count, int a, int b);
+void mm_LoadModelAsset(int asset, int start, int count, int animation, int skin);
 void mm_ParseCommonArchive(void);
 int mm_LoadCommonArchiveStep(void);
-void mm_DrawResultCode(void);
-void mm_EncodeResultCode(u8* out, u8* raw, u8 a, u8 b);
-u16 mm_Crc16(u8* data, u32 len);
-void fn_3_11DE80(void);
-void fn_3_11DECC(void);
-void fn_3_11E308(void);
-void fn_3_11E364(void);
-void fn_3_11E7C4(void);
 
 #endif // !__GAME_MINIGAME_MINIGAME_MODELS_H_

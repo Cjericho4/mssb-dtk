@@ -22,6 +22,14 @@ typedef struct MinigameHudScene {
     };
 } MinigameHudScene;
 
+void mm_DrawResultCode(void);
+void mm_EncodeResultCode(u8* out, u8* raw, u8 seed, u8 key);
+u16 mm_Crc16(u8* data, u32 len);
+void fn_3_11DE80(void);
+void fn_3_11DECC(void);
+void fn_3_11E308(void);
+void fn_3_11E364(void);
+void fn_3_11E7C4(void);
 void minigameHudCcsTargetMarkers(void);
 void minigameHudCcsScoreboard(void);
 void minigameHudCcsSyncDisplayedPoints(void);
