@@ -39,7 +39,6 @@ void fn_8004AFA8(int index);
 void fn_8004AE18(int index);
 extern const u8 throwWindUpFrames[];
 extern VecXZ base_MoundCoordinates[5];
-void ifCurrentFielderIsTakingOverBaseCovering(int fielderIndex, int autoMovementIndex);
 extern f32 thresholdToBeConsideredCoveringBase_ByWeight[5];
 extern u8 lbl_3_data_4908[2];
 extern int calculateChemistry(int teamFielding, int charIdA, int charIdB);
