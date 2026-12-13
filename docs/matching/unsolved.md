@@ -45,6 +45,7 @@ seen: game/game/match_setup/match_flow, main/Unknown/team_management_screens, ga
 
 ### Constant offset folded into a load, or kept as a separate add → no lever yet
 Usually ours folds the offset into `lhzu` or a relocation, and the target keeps base and offset apart for `lhzx` and `sthx`. Forms with a `count` pointer, a do/while or a `u16 *` cast scored 49 to 53 or lower. In `barrel_batter` ours folds `0x890` into a hoisted base, which costs one `addi`. In `m_sound` the target uses `lwz rD, sym@l(rB)` for a member at offset 0. In `main_menu` the reverse holds: the target folds `+0x10` into the relocation.
+One case is solved: text_50898's fn_2_5135C kept base and offset apart because its three arrays were file statics of the neighbouring unit, reached from that unit's section base (see units-and-splits.md, "Gap .text between split functions").
 seen: menus/menus/text_50898, menus/menus/main_menu, game/game/minigame/barrel_batter, m_sound and 2 more
 
 ### Dead load, compare or clamp kept by target, removed by ours → only volatile locals keep it, at a cost

@@ -2795,3 +2795,66 @@ Lessons: objdiff can score `.data` 100% while the REL fails (a missing 8-align p
 or a byte object split off its neighbour), so `4 files OK` decides. Claiming
 leading data that is not yet defined in C drops a NonMatching unit's `.data`
 score until it is defined.
+
+## 2026-12-13: two more menus.rel `.data` owners
+
+Both units are `Matching`, so each claim is tested by the link (`4 files OK`,
+no unit, section or function score dropped).
+
+| Range | Owner | Evidence |
+|---|---|---|
+| `0x124A8-0x12CE8` | `text_4078C` (start moved to `0x124A8`) | 55 `s32` dialogue scripts and their pointer table `12C0C`, which `fn_2_422FC` copies into `lbl_2_bss_15B8`. `12CE8` points at the script `12558`. No other code reads any of them. `text_3E38C` (ends at `0x124A8`) reads none of them. |
+| `0x2A3C0-0x2AC5C` | `text_71EC4` | The debug-menu table opens a TU at `0x2A3C0`. After it come the settings labels, 16 file descriptors and the `0x28`-byte table (the same objects as in `text_0323C`), then the UI list `2AADC`, which `fn_2_72594` reads. `2AADC` is not 8-aligned, so `0x2A3C0-0x2AC5C` comes from one object. The list ends with its terminator at `0x2AC3C`, so `lbl_2_data_2AADC` is `0x180` bytes, not `0x42C`. |
+
+`0x2AC60-0x2B0EC` is left unassigned. A second copy of the debug-menu table
+starts at the 8-aligned `0x2AC60`, after 4 bytes of padding. Then come the
+`0x28`-byte table at `0x2AF24` and the UI list `0x2AF4C`. `lbl_2_data_2AF08` is
+that table's field at `+0x2A8`. Defining this copy in `text_71EC4.c`
+does not reproduce the padding (the object is `0xD28` bytes instead of `0xD2C`),
+so the REL fails. That makes it a second TU. Its readers (`fn_2_72A88`,
+`fn_2_72E54`, `fn_2_7308C` and `fn_2_73758`, through `2AF08` and `2AF4C`) are inside
+`text_71EC4`'s `.text`, so that unit holds two TUs. The `.text` boundary
+between them is not yet known: it is after `fn_2_72594` (which reads `2AADC`)
+and at or before `fn_2_72A88`. Also, `fn_2_73994` reads `text_744C8`'s `2B3A4`, so
+that unit may start earlier than `0x744C8`.
+
+## 2026-12-13: menus.rel `text_4D960` / `text_50898` boundary moved to `0x5163C`
+
+The `.text` boundary between `menus/text_4D960.c` (`Matching`) and
+`menus/text_50898.c` moved from `0x512C0` to `0x5163C`. `.data` and `.bss`
+are unchanged. `fn_2_512C0` through `fn_2_515DC` now link in `text_4D960`.
+
+Evidence:
+
+- `fn_2_5135C` stores to three `u32[2]` arrays at `.bss 0x55E8`, `+8` and
+  `+0x10`. It reaches them from the `0x55E8` section base, the same base that
+  `fn_2_4EB9C` and `fn_2_50D40` use for `text_4D960`'s `.bss`. MWCC shares a
+  section base only inside one TU, so these are file statics of `text_4D960`.
+  Declared there as `static` arrays, the function matches (it was 55.78% before).
+- `fn_2_512C0` through `fn_2_515DC` read only `text_4D960`'s data (`.data
+  0x1F3A0`, `0x1F3B0`, `0x1F3E0`, `0x1F3E8` and the script state's glyph
+  counters and text bank). From `fn_2_51890` on, the code reads
+  `text_50898`'s data (`.bss 0x9E08`, `.data` from `0x1F4D8`).
+- `fn_2_5163C` reads no data from either unit. It links in either unit (both
+  `0x51890` and `0x5163C` gave `4 files OK` with every score unchanged). It went
+  to `text_50898` because its only caller, `fn_2_51C58`, is there. Like the rest
+  of that unit, it handles the Challenge save (it restores the saved lineup
+  from `g_Challenge`).
+
+`symbols.txt` changes, both required for the Matching link:
+
+- `fn_2_51358`, `fn_2_5146C` and `fn_2_51568` were removed. They were the
+  unreachable trailing `blr` of `fn_2_512C0`, `fn_2_513E8` and `fn_2_51470`
+  (each is a `for (;;)` loop that exits only by `return`). Those three
+  functions grow by 4 bytes to `0x9C`, `0x88` and `0xFC`. Nothing references
+  the removed symbols.
+- `lbl_2_bss_55E8` (`0x18`, global) became three 8-byte locals,
+  `lbl_2_bss_55E8`, `lbl_2_bss_55F0` and `lbl_2_bss_55F8`. These are the file
+  statics above, and the split clears the linker's FORCEACTIVE warning for the
+  old global.
+
+Result: `4 files OK`. `text_4D960` stays at 100% for every section. `text_50898`
+`.text` went from 99.19% to 100%. `fn_2_5135C` (55.78%), `fn_2_512C0`
+(97.37%), `fn_2_513E8` (96.97%) and `fn_2_51470` (98.39%) all reached 100%. No
+function dropped. The three removed stubs were already at 100%, and their
+bytes now belong to the functions above them.

@@ -39,7 +39,8 @@ seen: main/Unknown/File_0x800b0938, DOGet, stadiumCollisionRelated, File_0x8006c
 
 ### Gap .text between split functions → give the gap to the unit whose data it uses
 Check which data each gap function uses before assigning it. A gap that touches the unit's data is split in and called as the real function. A static used by a gap function blocks the unit's flip until the gap joins that unit.
-seen: debug/debug/rep_3CE0, debug REL, menus
+The same goes for a unit's first functions. fn_2_5135C was stuck at 55% in text_50898 because it stores to three file statics at the start of text_4D960's `.bss`, reached through that unit's section base. Moving the boundary up to the first function that does not read text_4D960's data, and declaring the statics in text_4D960, matched it.
+seen: debug/debug/rep_3CE0, debug REL, menus, menus text_4D960
 
 ### Data object is extern in the unit → add its split range, then define it
 Add the range to the unit's split first. Defining the object with the target's field values gave `.data` 100.00% (DustParams, 0x40 bytes). Function scores did not change.

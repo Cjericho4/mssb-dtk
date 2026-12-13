@@ -35,6 +35,7 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Ghidra case labels or table rows in the wrong order → take the order from the dispatch
 - Counter test reads the register loaded before the subi (`lha rA; subi rB,rA,1; extsh. r0,rA`) → post-decrement `x-- != 0`
 - Else path re-tests reused flags and the outer condition → `else if (x != K && outer != K)`
+- Return-only loop one blr too long, 4-byte blr symbol after it → the blr is its epilogue: delete the stub
 
 ### Switch case bodies out of order → write case bodies in the target's jump-table order
 MWCC emits switch case bodies in source-text order, not case-value order. The jump table still dispatches by value, so the labels can be reordered. Read the physical order from the table: each `.4byte fn+0xNN` reloc in the unit's data gives one case body's offset. Reordering moved one switch from 58.38% to 94.50% and another from 47% to 91%, with no logic change.
@@ -197,3 +198,7 @@ seen: main/Unknown/File_0x80049878
 ### Function already right sits just under 100 on a jump-table relocation → an earlier function in the unit is missing its switch (objdiff pairs tables by order)
 objdiff pairs a unit's jump tables in order, so one function written as an if-chain where the target has a switch shifts every later pairing. In text_60F7C, fn_2_63570 sat at 99.81 on its table relocation and reached 100 once fn_2_623AC above it got its switch.
 seen: menus text_60F7C
+
+### Return-only loop one blr too long, 4-byte blr symbol after it → the blr is its epilogue: delete the stub
+MWCC puts an unreachable `blr` after a `for (;;)` loop whose only exits are `return`s inside it. dtk split that byte off as its own 4-byte function, so the draft carried an empty stub for it and came out 4 bytes long per function (objdiff "extra trailing blr", 97-98%). Deleting the three stubs and adding 4 to each function's size in symbols.txt took fn_2_512C0, fn_2_513E8 and fn_2_51470 to 100% and the Matching link to `4 files OK`. First check that nothing references the stub symbol.
+seen: menus text_4D960
