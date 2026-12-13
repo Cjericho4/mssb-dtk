@@ -2649,3 +2649,18 @@ The offsets in `text_37F04.c`, `text_3A8FC.c` and `text_50898.c` identify
 the earlier cuts. Keep these paths for the headers, build entries and
 matching checkpoints. Use `config/GYQE01/menus/splits.txt` to look up
 the current boundaries.
+
+## 2026-12-13: debug `rep_7BA0.c` owns `.data 0x112D8-0x11300`
+
+`movie1FileDescriptorDebug` (one 16-byte movie descriptor) is read only by
+`rep_7BA0.c`, which links between `rep_7A28.c` and `rep_7BF0.c`, the units on
+either side of the range. The 24 zero bytes after it (`lbl_1_data_112E8`) are
+part of the same object: with only the descriptor, `rep_7BF0`'s `.data` linked
+at `0x112E8` and debug.rel failed, so they are not alignment padding.
+
+Still unowned: `.data 0x1F0-0x200` (16 zero bytes, no references) and the common
+`.bss` from `0x472B0`. The 16 bytes are not `rep_0010.c`'s tail (a zero array
+defined at the end of the file is emitted before its jump tables, while the
+target has it after them) and not `rep_00B0.c`'s head (`fn_1_19AC` addresses its
+data from `0x200`; with the zeros first it addresses from `0x1F0`). Giving
+`rep_00B0` `align:32` instead fails the link. It may be a data-only unit.
