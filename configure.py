@@ -827,7 +827,7 @@ config.libs = [
             Object(Matching, "game/ball/collision_primitives.c"),
             Object(Matching, "game/math/spline.c"),
             Object(NonMatching, "game/stadium/stadium_draw.c"),
-            Object(NonMatching, "game/ball/ball_physics.c"),
+            Object(Matching, "game/ball/ball_physics.c"),
             Object(Matching, "game/batting/batter.c"),
             Object(NonMatching, "game/camera/camera.c", extra_cflags=["-common on"]),
             Object(Matching, "game/match_setup/ai_tables.c"),
