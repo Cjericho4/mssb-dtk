@@ -926,7 +926,7 @@ config.libs = [
             Object(Matching, "game/practice/practice_model_load.c"),
             Object(Matching, "game/animation/star_sparks.c"),
             Object(Matching, "game/animation/actor_transform.c"),
-            Object(NonMatching, "game/minigame/kinoko.c"),
+            Object(Matching, "game/minigame/kinoko.c"),
             Object(Matching, "game/ball/ball_fielder_collision.c"),
             Object(Matching, "game/stadium/stadium_scoreboard_digits.c"),
         ]

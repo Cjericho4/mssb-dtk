@@ -1,4 +1,5 @@
 #define SQRT2_LINKAGE static
+#define REP_HEADER_DATA_FN getRepHeaderData_kinoko
 #include "game/minigame/kinoko.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
@@ -46,25 +47,26 @@ typedef struct _Ribbon {
 } Ribbon; // size: 0x44C
 
 typedef struct _RibbonState {
-    /*0x0000*/ Ribbon ribbons[RIBBON_COUNT];
+    /*0x0000*/ union {
+        Ribbon ribbons[RIBBON_COUNT];
+        RibbonPoint history[RIBBON_COUNT * RIBBON_POINTS];
+    };
     /*0x19C8*/ u8 _19C8[0x19D4 - 0x19C8];
     /*0x19D4*/ s32 frame;
     /*0x19D8*/ u8 _19D8[4];
-    /*0x19DC*/ E(s8, CHAR_ID) charID;
+    /*0x19DC*/ s8 playerSlot;
     /*0x19DD*/ E(u8, BOOL) enabled;
     /*0x19DE*/ u8 _19DE[2];
 } RibbonState; // size: 0x19E0
 
+typedef struct _RibbonVertex {
+    /*0x00*/ Vec* pos;
+    /*0x04*/ u8* color;
+} RibbonVertex;
+
 // One screen-sorted quad joining two consecutive points of a ribbon.
 typedef struct _RibbonQuad {
-    /*0x00*/ Vec* pos0;
-    /*0x04*/ u8* color0;
-    /*0x08*/ Vec* pos1;
-    /*0x0C*/ u8* color1;
-    /*0x10*/ Vec* pos2;
-    /*0x14*/ u8* color2;
-    /*0x18*/ Vec* pos3;
-    /*0x1C*/ u8* color3;
+    /*0x00*/ RibbonVertex vertices[4];
     /*0x20*/ Vec center;
     /*0x2C*/ E(u8, BOOL) active;
 } RibbonQuad; // size: 0x30
@@ -91,7 +93,7 @@ typedef enum _RIBBON_BONE {
 
 extern u8 lbl_80366158[0x30];
 extern u8 drawBufferIndex;
-extern void fn_80011604(void* model, void (*cb)(void*, GXTevStageID*, GXTexCoordID*, GXTexMapID*, s8*, s8*));
+extern void fn_80011604(s8 index, u32 value);
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
@@ -116,6 +118,7 @@ static RibbonDrawEntry ribbonDraw[2] = {
 };
 static s8 pulseStep = -1;
 
+static u8 lbl_3_bss_D6D0[0x10];
 static RibbonQuad ribbonQuads[RIBBON_QUADS];
 static u8 texA[PULSE_TEX_DIM * PULSE_TEX_DIM * 4] ATTRIBUTE_ALIGN(32);
 static u8 texB[PULSE_TEX_DIM * PULSE_TEX_DIM * 4] ATTRIBUTE_ALIGN(32);
@@ -164,10 +167,10 @@ void gardenSFXRelated(u8 alt) {
 }
 
 // .text:0x0016C394 size:0x7C mapped:0x807AB428
-void kinoko_startRibbon(s8 charID) {
+void kinoko_startRibbon(s8 playerSlot) {
     memset(&RIBBON_STATE, 0, sizeof(RibbonState));
     memset(ribbonQuads, 0, sizeof(ribbonQuads));
-    RIBBON_STATE.charID = charID;
+    RIBBON_STATE.playerSlot = playerSlot;
     RIBBON_STATE.enabled = TRUE;
     RIBBON_STATE.frame = 1;
     kinoko_initRibbonHistory();
@@ -234,22 +237,22 @@ void kinoko_getBonePos(Vec* pos, s8 bone) {
         OSPanic("kinoko.c", 0x11C, "Ribbon Effect Pos Data None\n");
     }
     memset(pos, 0, sizeof(Vec));
-    if (!getAnimationCollisionOffset(RIBBON_STATE.charID, bone, pos)) {
+    if (!getAnimationCollisionOffset(RIBBON_STATE.playerSlot, bone, pos)) {
         switch ((s32)bone) {
         case RIBBON_BONE_HAND_L:
-            getAnimationCollisionOffset(RIBBON_STATE.charID, RIBBON_BONE_HAND_L_ALT, pos);
+            getAnimationCollisionOffset(RIBBON_STATE.playerSlot, RIBBON_BONE_HAND_L_ALT, pos);
             break;
         case RIBBON_BONE_HAND_R:
-            getAnimationCollisionOffset(RIBBON_STATE.charID, RIBBON_BONE_HAND_R_ALT, pos);
+            getAnimationCollisionOffset(RIBBON_STATE.playerSlot, RIBBON_BONE_HAND_R_ALT, pos);
             break;
         case RIBBON_BONE_HEAD:
-            getAnimationCollisionOffset(RIBBON_STATE.charID, RIBBON_BONE_HEAD_ALT, pos);
+            getAnimationCollisionOffset(RIBBON_STATE.playerSlot, RIBBON_BONE_HEAD_ALT, pos);
             break;
         case RIBBON_BONE_FOOT_L:
-            getAnimationCollisionOffset(RIBBON_STATE.charID, RIBBON_BONE_FOOT_L_ALT, pos);
+            getAnimationCollisionOffset(RIBBON_STATE.playerSlot, RIBBON_BONE_FOOT_L_ALT, pos);
             break;
         case RIBBON_BONE_FOOT_R:
-            getAnimationCollisionOffset(RIBBON_STATE.charID, RIBBON_BONE_FOOT_R_ALT, pos);
+            getAnimationCollisionOffset(RIBBON_STATE.playerSlot, RIBBON_BONE_FOOT_R_ALT, pos);
             break;
         }
     }
@@ -257,8 +260,10 @@ void kinoko_getBonePos(Vec* pos, s8 bone) {
 
 // .text:0x0016A07C size:0x140C mapped:0x807A9110
 void kinoko_updateRibbons(void) {
+    u32 i;
+    RibbonPoint* dst;
+    RibbonPoint* src;
     u32 count;
-    int i;
     u8 alpha;
 
     if (g_d_GameSettings._55 != 0 || g_Minigame.minigameInactiveInd != 0) {
@@ -266,27 +271,29 @@ void kinoko_updateRibbons(void) {
         memset(&RIBBON_STATE, 0, sizeof(RibbonState));
         return;
     }
-    if ((s8)g_Minigame.playerIDWithPowerup[0] == CHAR_ID_NONE || !RIBBON_STATE.enabled) {
+    if ((s8)g_Minigame.playerIDWithPowerup[0] == -1 || !RIBBON_STATE.enabled) {
         removeCurrentDrawingItem();
         memset(&RIBBON_STATE, 0, sizeof(RibbonState));
         return;
     }
     if (!PauseSimulation) {
         RIBBON_STATE.frame++;
-        for (i = RIBBON_POINTS - 1; i != 0; i--) {
+        dst = &RIBBON_STATE.history[RIBBON_POINTS - 1];
+        for (i = RIBBON_POINTS - 1; i != 0; i--, dst--) {
             alpha = (RIBBON_POINTS - 1 - i) * 8;
-            memcpy(&RIBBON_STATE.ribbons[0].points[i], &RIBBON_STATE.ribbons[0].points[i - 1], sizeof(RibbonPoint));
-            RIBBON_STATE.ribbons[0].points[i].color[3] = alpha;
-            memcpy(&RIBBON_STATE.ribbons[1].points[i], &RIBBON_STATE.ribbons[1].points[i - 1], sizeof(RibbonPoint));
-            RIBBON_STATE.ribbons[1].points[i].color[3] = alpha;
-            memcpy(&RIBBON_STATE.ribbons[2].points[i], &RIBBON_STATE.ribbons[2].points[i - 1], sizeof(RibbonPoint));
-            RIBBON_STATE.ribbons[2].points[i].color[3] = alpha;
-            memcpy(&RIBBON_STATE.ribbons[3].points[i], &RIBBON_STATE.ribbons[3].points[i - 1], sizeof(RibbonPoint));
-            RIBBON_STATE.ribbons[3].points[i].color[3] = alpha;
-            memcpy(&RIBBON_STATE.ribbons[4].points[i], &RIBBON_STATE.ribbons[4].points[i - 1], sizeof(RibbonPoint));
-            RIBBON_STATE.ribbons[4].points[i].color[3] = alpha;
-            memcpy(&RIBBON_STATE.ribbons[5].points[i], &RIBBON_STATE.ribbons[5].points[i - 1], sizeof(RibbonPoint));
-            RIBBON_STATE.ribbons[5].points[i].color[3] = alpha;
+            src = &RIBBON_STATE.history[i - 1];
+            memcpy(&dst[0], &src[0], sizeof(RibbonPoint));
+            dst[0].color[3] = alpha;
+            memcpy(&dst[RIBBON_POINTS], &src[RIBBON_POINTS], sizeof(RibbonPoint));
+            dst[RIBBON_POINTS].color[3] = alpha;
+            memcpy(&dst[2 * RIBBON_POINTS], &src[2 * RIBBON_POINTS], sizeof(RibbonPoint));
+            dst[2 * RIBBON_POINTS].color[3] = alpha;
+            memcpy(&dst[3 * RIBBON_POINTS], &src[3 * RIBBON_POINTS], sizeof(RibbonPoint));
+            dst[3 * RIBBON_POINTS].color[3] = alpha;
+            memcpy(&dst[4 * RIBBON_POINTS], &src[4 * RIBBON_POINTS], sizeof(RibbonPoint));
+            dst[4 * RIBBON_POINTS].color[3] = alpha;
+            memcpy(&dst[5 * RIBBON_POINTS], &src[5 * RIBBON_POINTS], sizeof(RibbonPoint));
+            dst[5 * RIBBON_POINTS].color[3] = alpha;
         }
         if (RIBBON_STATE.frame % RIBBON_FRAMES_PER_COLOR_STEP == 0) {
             RIBBON_STATE.ribbons[0].points[0].colorFrom++;
@@ -419,24 +426,22 @@ void kinoko_buildRibbonEdges(RibbonPoint* points) {
 
 // .text:0x00169D00 size:0x170 mapped:0x807A8D94
 void kinoko_queueRibbonQuads(Ribbon* ribbon, u32* count) {
-    RibbonPoint* cur;
-    RibbonPoint* prev;
     u32 i;
+    u32 prev;
 
     for (i = RIBBON_POINTS - 1; i != 0 && *count < RIBBON_QUADS; i--) {
         if (ribbon->points[i].active) {
-            cur = &ribbon->points[i];
-            prev = &ribbon->points[i - 1];
-            PSVECAdd(&cur->pos, &prev->pos, &ribbonQuads[*count].center);
+            prev = i - 1;
+            PSVECAdd(&ribbon->points[i].pos, &ribbon->points[prev].pos, &ribbonQuads[*count].center);
             PSVECScale(&ribbonQuads[*count].center, 0.5f, &ribbonQuads[*count].center);
-            ribbonQuads[*count].pos0 = &prev->edgeA;
-            ribbonQuads[*count].color0 = prev->color;
-            ribbonQuads[*count].pos1 = &prev->edgeB;
-            ribbonQuads[*count].color1 = prev->color;
-            ribbonQuads[*count].pos2 = &cur->edgeB;
-            ribbonQuads[*count].color2 = cur->color;
-            ribbonQuads[*count].pos3 = &cur->edgeA;
-            ribbonQuads[*count].color3 = cur->color;
+            ribbonQuads[*count].vertices[0].pos = &ribbon->points[prev].edgeA;
+            ribbonQuads[*count].vertices[0].color = ribbon->points[prev].color;
+            ribbonQuads[*count].vertices[1].pos = &ribbon->points[prev].edgeB;
+            ribbonQuads[*count].vertices[1].color = ribbon->points[prev].color;
+            ribbonQuads[*count].vertices[2].pos = &ribbon->points[i].edgeB;
+            ribbonQuads[*count].vertices[2].color = ribbon->points[i].color;
+            ribbonQuads[*count].vertices[3].pos = &ribbon->points[i].edgeA;
+            ribbonQuads[*count].vertices[3].color = ribbon->points[i].color;
             ribbonQuads[*count].active = TRUE;
             (*count)++;
         }
@@ -453,46 +458,43 @@ void kinoko_drawRibbons(void) {
     u32 back;
     u32 i;
     u32 j;
-    RibbonQuad* q;
+    RibbonQuad* quad;
+    int k;
 
     PSMTXCopy(fn_80052768_getCamera(returnsCurrentMode())->view, view);
     front = 0;
     back = RIBBON_QUADS - 1;
-    for (j = 0; j < RIBBON_QUADS; j++) {
-        q = &ribbonQuads[j];
-        if (!q->active) {
-            order[back].index = j;
+    for (i = 0; i < RIBBON_QUADS; i++) {
+        if (!ribbonQuads[i].active) {
+            order[back].index = i;
             order[back].z = -1.0f;
             back--;
         } else {
-            PSMTXMultVec(view, &q->center, &center);
+            PSMTXMultVec(view, &ribbonQuads[i].center, &center);
             order[front].z = center.z;
-            order[front].index = j;
+            order[front].index = i;
             front++;
         }
     }
-    for (i = 0; i < RIBBON_QUADS - 1; i++) {
-        for (j = i + 1; j < RIBBON_QUADS; j++) {
-            if (order[i].z > order[j].z) {
-                memcpy(&tmp, &order[i], sizeof(RibbonDepth));
-                memcpy(&order[i], &order[j], sizeof(RibbonDepth));
-                memcpy(&order[j], &tmp, sizeof(RibbonDepth));
+    for (j = 0; j < RIBBON_QUADS - 1; j++) {
+        for (i = j + 1; i < RIBBON_QUADS; i++) {
+            if (order[j].z > order[i].z) {
+                memcpy(&tmp, &order[j], sizeof(RibbonDepth));
+                memcpy(&order[j], &order[i], sizeof(RibbonDepth));
+                memcpy(&order[i], &tmp, sizeof(RibbonDepth));
             }
         }
     }
     kinoko_setupRibbonGX();
     for (i = 0; i < RIBBON_QUADS; i++) {
-        q = &ribbonQuads[order[i].index];
-        if (q->active) {
+        quad = &ribbonQuads[order[i].index];
+        if (quad->active) {
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-            GXPosition3f32(q->pos0->x, q->pos0->y, q->pos0->z);
-            GXColor1u32(*(u32*)q->color0);
-            GXPosition3f32(q->pos1->x, q->pos1->y, q->pos1->z);
-            GXColor1u32(*(u32*)q->color1);
-            GXPosition3f32(q->pos2->x, q->pos2->y, q->pos2->z);
-            GXColor1u32(*(u32*)q->color2);
-            GXPosition3f32(q->pos3->x, q->pos3->y, q->pos3->z);
-            GXColor1u32(*(u32*)q->color3);
+            for (k = 0; k < 4; k++) {
+                GXPosition3f32(quad->vertices[k].pos->x, quad->vertices[k].pos->y, quad->vertices[k].pos->z);
+                GXColor1u32(*(u32*)quad->vertices[k].color);
+            }
+            GXEnd();
         }
     }
 }
@@ -571,7 +573,7 @@ void kinoko_initPulseTextures(void) {
 }
 
 // .text:0x001695A4 size:0x5C mapped:0x807A8638
-void kinoko_startPulseGlow(void* model, u8 alt) {
+void kinoko_startPulseGlow(s8 playerSlot, u8 alt) {
     if (!alt) {
         curTex = texA;
         curTexObj = &texObjA;
@@ -579,7 +581,7 @@ void kinoko_startPulseGlow(void* model, u8 alt) {
         curTex = texB;
         curTexObj = &texObjB;
     }
-    fn_80011604(model, kinoko_pulseTevCallback);
+    fn_80011604(playerSlot, (u32)kinoko_pulseTevCallback);
 }
 
 // .text:0x001695A0 size:0x4 mapped:0x807A8634
