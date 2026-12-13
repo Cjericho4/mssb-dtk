@@ -13,12 +13,13 @@
 #include "Unknown/File_0x800625a4.h"
 #include "Unknown/File_0x80062674.h"
 #include "Unknown/File_0x80034cec.h"
+#include "menus/debug_menu_text.h"
+#include "game/match_setup/match_loading.h"
 
 extern u8 *lbl_2_bss_1A8248;
 extern u8 *lbl_2_bss_1A824C;
 extern void (*lbl_2_data_2A1E8[3])(CssSlot *slot);
 extern void (*lbl_2_data_2A2EC[21])(CssSlot *slot);
-extern UIRecordDescriptor lbl_2_data_2AADC[];
 extern u8 lbl_803CBBC4[8];
 extern void fn_2_82DE8(void);
 extern void fn_80051D00(void);
@@ -36,8 +37,6 @@ extern s32 menuCursors[0x16];
 extern GameSetUpStep gameSetUpStep;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[6];
-extern u8 lbl_2_data_2AF08[];
-extern u8 lbl_2_data_2AF4C[];
 extern u8 lbl_803CBCD8[8];
 extern s32 mainMenuCursorShown;
 extern u8 *menuControlVariables;
@@ -45,7 +44,96 @@ extern void fn_80053FE8(void);
 extern void fn_8004E2EC(void);
 extern void fn_8004F964(void);
 extern u8 lbl_2_data_2B3A4[];
+extern u8 lbl_2_data_2AF08[];
+extern UIRecordDescriptor lbl_2_data_2AF4C[];
 extern s32 lbl_2_bss_A844[0x37C / sizeof(s32)];
+
+DebugMenuText lbl_2_data_2A3C0 = {
+    { "BAT FIRST", "BAT LAST" },
+    "FL",
+    "PC",
+    { "RR", "RL", "LR", "LL" },
+    { "OFF", "ON" },
+    { "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET" },
+    { "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>" },
+    { 0x0000FF0F, 0x0000880F, 0x00000FFF, 0x0000088F, 0x0000F0FF, 0x0000808F, 0x0000F00F, 0x0000800F },
+    { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 },
+    { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
+    { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 },
+};
+
+char lbl_2_data_2A684[8][0x20] = {
+    "BATTING", "DEFENCE", "RUN", "FALL", "BATTING_2", "DEFENCE_2", "RUN_2", "FALL_2",
+};
+
+char lbl_2_data_2A784[5][0x20] = {
+    "ONE   INNING", "THREE INNING", "FIVE  INNING", "SEVEN INNING", "NINE  INNING",
+};
+
+char lbl_2_data_2A824[2][0x20] = {
+    "OFF", "ON",
+};
+
+char lbl_2_data_2A864[2][0x20] = {
+    "MANUAL", "AUTO",
+};
+
+char lbl_2_data_2A8A4[2][0x20] = {
+    "NO", "YES",
+};
+
+char lbl_2_data_2A8E4[2][0x20] = {
+    "NORMAL", "EASY",
+};
+
+char lbl_2_data_2A924[2][0x8] = {
+    "FIRST", "LAST",
+};
+
+char lbl_2_data_2A934[4][0x20] = {
+    "EASY      MODE", "NORMAL    MODE", "HARD      MODE", "VERY HARD MODE",
+};
+
+/* Unreferenced; an identical copy is in teamselect.c. */
+MatchFileDescriptor lbl_2_data_2A9B4[16] = {
+    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
+    { 0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 },
+    { 0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 },
+    { 0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC },
+    { 0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 },
+    { 0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 },
+    { 0x0000040B, 0x40016980, 0x0EA31000, 0x0000E700 },
+    { 0x0000040B, 0x40016980, 0x0EA3F800, 0x0000D64C },
+    { 0x0000040B, 0x40016980, 0x0EA4D000, 0x0000C900 },
+    { 0x0000040B, 0x40016980, 0x0EA5A000, 0x0000CFFC },
+    { 0x0000040B, 0x40016980, 0x0EA67000, 0x0000D720 },
+    { 0x0000040B, 0x40016980, 0x0EA74800, 0x0000D6CC },
+    { 0x0000040B, 0x40016980, 0x0EA82000, 0x0000D21C },
+    { 0x0000040B, 0x40016980, 0x0EA8F800, 0x0000D0BC },
+    { 0x0000040B, 0x40016980, 0x0EA9D000, 0x0000B544 },
+    { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 },
+};
+
+/* Unreferenced; an identical copy is in teamselect.c. */
+u8 lbl_2_data_2AAB4[0x28] = {
+    2, 5, 4, 3, 8, 3, 4, 5, 2, 6, 0, 1, 8, 6, 7, 1, 2, 0, 7, 4,
+    4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
+};
+
+UIRecordDescriptor lbl_2_data_2AADC[12] = {
+    { 0, 47, { 0 }, 0xFFFFFFFF, 0, 2, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 52, { 0 }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 51, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 0 },
+    { 0, 49, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 1 },
+    { 0, 49, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 2 },
+    { 0, 49, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 3 },
+    { 0, 49, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 4 },
+    { 0, 46, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 5 },
+    { 0, 46, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 6 },
+    { 0, 46, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 7 },
+    { 0, 46, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 8 },
+    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+};
 
 // The CssSlot array sits at this offset inside the ChallengeState block.
 #define CSS_SLOT_BASE 0x1610
@@ -295,7 +383,7 @@ void fn_2_73758(void) {
     MenuScene *scene = (MenuScene *)node;
     int i;
 
-    addGraphicsElementToScene(node, (UIRecordDescriptor *)lbl_2_data_2AF4C);
+    addGraphicsElementToScene(node, lbl_2_data_2AF4C);
     for (i = 0; i < 8; i++) {
         SCENE_RECORD(scene, 4 + i)->frame = cursorPositions.roster.rosterCharID[0][1 + i] << 16;
     }

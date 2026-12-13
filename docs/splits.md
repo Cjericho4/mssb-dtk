@@ -2795,3 +2795,25 @@ Lessons: objdiff can score `.data` 100% while the REL fails (a missing 8-align p
 or a byte object split off its neighbour), so `4 files OK` decides. Claiming
 leading data that is not yet defined in C drops a NonMatching unit's `.data`
 score until it is defined.
+
+## 2026-12-13: two more menus.rel `.data` owners
+
+Both units are `Matching`, so each claim is tested by the link (`4 files OK`,
+no unit, section or function score dropped).
+
+| Range | Owner | Evidence |
+|---|---|---|
+| `0x124A8-0x12CE8` | `text_4078C` (start moved to `0x124A8`) | 55 `s32` dialogue scripts and their pointer table `12C0C`, which `fn_2_422FC` copies into `lbl_2_bss_15B8`. `12CE8` points at the script `12558`. No other code reads any of them. `text_3E38C` (ends at `0x124A8`) reads none of them. |
+| `0x2A3C0-0x2AC5C` | `text_71EC4` | The debug-menu table opens a TU at `0x2A3C0`. After it come the settings labels, 16 file descriptors and the `0x28`-byte table (the same objects as in `text_0323C`), then the UI list `2AADC`, which `fn_2_72594` reads. `2AADC` is not 8-aligned, so `0x2A3C0-0x2AC5C` comes from one object. The list ends with its terminator at `0x2AC3C`, so `lbl_2_data_2AADC` is `0x180` bytes, not `0x42C`. |
+
+`0x2AC60-0x2B0EC` is left unassigned. A second copy of the debug-menu table
+starts at the 8-aligned `0x2AC60`, after 4 bytes of padding. Then come the
+`0x28`-byte table at `0x2AF24` and the UI list `0x2AF4C`. `lbl_2_data_2AF08` is
+that table's field at `+0x2A8`. Defining this copy in `text_71EC4.c`
+does not reproduce the padding (the object is `0xD28` bytes instead of `0xD2C`),
+so the REL fails. That makes it a second TU. Its readers (`fn_2_72A88`,
+`fn_2_72E54`, `fn_2_7308C` and `fn_2_73758`, through `2AF08` and `2AF4C`) are inside
+`text_71EC4`'s `.text`, so that unit holds two TUs. The `.text` boundary
+between them is not yet known: it is after `fn_2_72594` (which reads `2AADC`)
+and at or before `fn_2_72A88`. Also, `fn_2_73994` reads `text_744C8`'s `2B3A4`, so
+that unit may start earlier than `0x744C8`.
