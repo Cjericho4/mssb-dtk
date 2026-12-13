@@ -21,6 +21,8 @@
  * as TextGraphicsObject (text/text_channel.h): a text record keeps its glyph
  * string at +0x0C, so +0x0C..+0x48 is element specific. */
 
+#define UI_OVERRIDE_COUNT 10
+
 typedef struct UIRecord {
     /* 0x00 */ struct UIRecord* parent;     // 0 = top level
     /* 0x04 */ struct UIRecord* next;       // next sibling in the parent's child list
@@ -42,7 +44,7 @@ typedef struct UIRecord {
     /* 0x78 */ Mtx anchor;                  // 3x4 matrix the parent's anchor wrote this frame
     /* 0xA8 */ u8 attachedThisFrame;        // set when the parent attached it; cleared after drawing
     /* 0xA9 */ u8 unkA9[0x3];
-    /* 0xAC */ u16 textureOverride[10];     // per-part texture override, 0xFFFF = none
+    /* 0xAC */ u16 textureOverride[UI_OVERRIDE_COUNT]; // per-part texture override, 0xFFFF = none
 } UIRecord; // size 0xC0
 
 #define UI_RECORD_COUNT   864

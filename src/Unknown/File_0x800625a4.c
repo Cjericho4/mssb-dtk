@@ -2,10 +2,19 @@
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
 
+#define STEP_FLAG_ROW_COUNT 14
+
 extern GameSetUpStep gameSetUpStep;
 
-void updateCharacterSelectProcessCode(int port, u8 process) {
+static inline void clearStepFlags(int port) {
     s32 i;
+
+    for (i = 0; i < STEP_FLAG_ROW_COUNT; i++) {
+        gameSetUpStep.stepFlags[i][port] = SET_UP_STEP_START;
+    }
+}
+
+void updateCharacterSelectProcessCode(int port, u8 process) {
     int reportPort = g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME ? 0 : port;
 
     if (gameSetUpStep.preventCursorMovement[reportPort]) {
@@ -13,7 +22,5 @@ void updateCharacterSelectProcessCode(int port, u8 process) {
                  gameSetUpStep.currentCharacterSelectProcess[reportPort]);
     }
     gameSetUpStep.currentCharacterSelectProcess[port] = process;
-    for (i = 0; i < 14; i++) {
-        gameSetUpStep.stepFlags[i][port] = 0;
-    }
+    clearStepFlags(port);
 }

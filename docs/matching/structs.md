@@ -29,9 +29,15 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Indexed byte store or chained element access gives immediate-offset form → flat byte-offset expression or named element local
 - Ghidra array bound or layout does not match the code → size from the bytes the code touches
 - Array indexed with a subtracted index is CSE'd into a register → declare the static as an array and index at each use
+- Nested table lookup computes `idx*4+8` into its own register before loading the table (`addi; lwz; lwzx`) → getter that takes the entry's address, then loads through it
+- Table lookup uses the right instructions in the wrong registers just before a count is read from the result → one local for both the index and the count
+- Target makes the address of element 0 with `addi rD, rBase, 0` and the rest with `addi rD, rBase, n` → separate static objects, not one array
 
 ## Entries
 - Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
+- Byte loop reads every array as `lbzx base, k`, ours walks a pointer through the stack one → pointer local for each
+- Prologue does `mr r29, r3; mr r30, r29`, then r29 takes a local struct's address → reassign the parameter to the local copy
+- Target has lwzu on a table element's field → repeat `table[i].field` with a local index, no element pointer
 
 ### Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries
 A whole-struct VecXYZ copy compiles to integer word copies with another base register. Field-by-field copies fixed fn_3_12FD6C (72.21 to 100), launcher.pos (90.58 to 99.77) and stadiumSetupRelated (79.19 to 88.12). Measure both: in camera_script a direct component copy scored 41.43, one vector assignment 48.57, and scalar temporaries loaded in x, y, z order 96.71 (97.43 with reverse declaration).
@@ -139,8 +145,33 @@ seen: debug/debug/rep_7730
 
 ### Target does `add` then `lhz 0x20(rX)`, ours `addi 0x20` then `lhzx` → offset the pointer before indexing it
 For a field of a 0x20-byte record at `base + 4 + n*0x20`, every form that indexes from `base` (`((u16*)(base + idx*0x20))[0x10]`, `(idx << 5)`, a struct with a header word and `tex[]`) let MWCC fold the 0x20 into the index. `((TextureBody*)(base + 4))[idx].unk1C` gave the target's form: fn_80033B58 98.59 to 99.95, and +0.16 to +0.75 at seven other sites. Measure each site: at eight sites in the same file the target really uses `lhzx`, and the struct form lost 0.06 to 1.65 there.
-seen: main/Unknown/particle_effects
+The declared form is simpler where the object is a struct: `obj->boneSlots[i]` (a u16 array member at 0x162) gives `add; lhz 0x162`, where `*(u16*)(obj + 0x162 + i * 2)` and every other cast gave `addi 0x162; lhzx` (File_0x80037054, 97.75 to 99.90 for the whole function).
+seen: main/Unknown/particle_effects, File_0x80037054
 
 ### Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
 MWCC places smaller locals lower, and drops unused ones. In maybeProcessActLayout an output pointer sat at 0x50, above a Mtx at 0xC, with 0xA0 bytes unexplained. It was `temp.skinObject` (offset 0x14) of an `Actor temp` at 0x3C, and sizeof(Actor) is 0xA0. Subtract candidate field offsets from the slot address. The score barely moves when only the frame is wrong, so read the `stwu`.
 seen: main/C3/actor/act
+
+### Nested table lookup computes `idx*4+8` into its own register before loading the table (`addi; lwz; lwzx`) → getter that takes the entry's address, then loads through it
+`table->entries[a]->entries[b]` on `{u32 count; u32 unk; void *entries[]}` tables. Typed indexing, byte offsets, reused parameters and about 600 plain value or address getters all left 3 to 10 register differences in setIndicatorSlotState. `static inline void *getTableEntry(Table *table, int i) { void *entry = &table->entries[i]; entry = *(void **)entry; return entry; }`, used for both levels, matched it and fixed the same lookup in fn_8003656C and maybeProcessUIUpdates. The local must be assigned twice: `void **p = &...; return *p;` is folded and changes nothing. fn_8003656C also needed the call that fills a stack struct moved into a helper returning one field (`color = getFrameColor(slot, element, frame)`), which gives `lwzu r3; mr r30, r3` in place of `lwzu r30; mr r3, r30`.
+seen: main/Unknown/spani_default
+
+### Table lookup uses the right instructions in the wrong registers just before a count is read from the result → one local for both the index and the count
+fn_8003664C and fn_80035F20 look up an element by a record's index, then walk its parts down from the last. `n = rec->elementIndex; element = table->entries[n]; n = element->count; n--;` matched. An `index` local of its own is folded away, and an offset kept in the pointer local (`elem = (u8 *)(i * 4 + 8)`) gets the order but not the registers. `n--` as its own statement matters too. In fn_80035F20, the early-return branch also needed its own block-scope `part` and `count`.
+seen: main/Unknown/spani_default
+
+### Target makes the address of element 0 with `addi rD, rBase, 0` and the rest with `addi rD, rBase, n` → separate static objects, not one array
+maybeProcessUIUpdates picks one of four matrices. dtk shows them as one 0xC0-byte symbol, but an array gives either four separate addresses or `mr rD, rBase` for element 0 and puts the base in the wrong saved register. Four `static Mtx` objects make MWCC address them all from the start of the section: the base becomes a compiler temporary (r31, set after the `stmw`), and element 0 keeps its `addi ..., 0`. objdiff shows the base as `...data.0`.
+seen: main/Unknown/spani_default
+
+### Byte loop reads every array as `lbzx base, k`, ours walks a pointer through the stack one → pointer local for each
+fn_8000A3EC blends four colours by channel, k from 3 to 0. The target computes `addi r5, rowA, 0x1c; addi r6, rowB, 0x1c` for each colour and indexes those and the stack colour with k. Indexing the stack union directly strength-reduced it into its own pointer. `blended = color.channels; fromColor = row->colors[0].channels; toColor = ..`, all indexed with k, with two record pointers stepped by the stride, gave the target's instructions; one direct read `color.channels[3]` stays a stack load. The caller-saved registers then ascended in declaration order (r3 blended, r5 fromColor, r6 toColor, r7 and r8 rows, r9 i, r10 k), so the target's numbers give the declaration order. `colors[i * stride]` without the row pointers scored 98.04.
+seen: main/Unknown/File_0x8000a0ac
+
+### Prologue does `mr r29, r3; mr r30, r29`, then r29 takes a local struct's address → reassign the parameter to the local copy
+fn_80037BAC works on a stack copy of its argument. `RigidBody* st = &buf;` left the parameter in one register and dropped the second copy (99.39, 4 bytes short). `RigidBody* saved = obj; ... obj = &buf; memcpy(obj, saved, N);` gave the target's three moves.
+seen: main/Unknown/File_0x80037054
+
+### Target has lwzu on a table element's field → repeat `table[i].field` with a local index, no element pointer
+fn_8000F534 reads `textureContainerSlots[slot].layout` three times. A pointer to the slot gives plain `lwz 0x38(r)`. `int slot = graphics->textureSlot;` with the full expression at each use makes MWCC share the address and load the first with `lwzu`.
+seen: main/text/text

@@ -135,10 +135,9 @@ typedef struct MovieDecoder {
     u32 unk18C;
     u32 unk190;
     u8 pad194[0x4];
-    OSTime unk198;
+    OSTime unk198; // start of the movie, or the last audio mix if the audio drives the clock
     OSTime unk1A0;
-    u32 unk1A8;
-    u32 unk1AC;
+    u64 unk1A8; // audio bytes mixed so far (2 x s16 per sample)
     u16 unk1B0;
     u16 unk1B2;
     s16 unk1B4;

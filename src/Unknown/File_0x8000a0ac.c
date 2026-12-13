@@ -3,169 +3,170 @@
 #include "Unknown/File_0x8000ba3c.h"
 #include "Dolphin/mtx.h"
 
-void fn_8000E764(f32 angle, f32 *out);
+void fn_8000E764(f32 angle, f32* sinCos);
 
-/* One flag byte of a UI keyframe record, MSB first (the game tests these as single-bit fields). */
-typedef struct UIFlagByte {
-    u8 bit7 : 1;
-    u8 bit6 : 1;
-    u8 bit5 : 1;
-    u8 bit4 : 1;
-    u8 bit3 : 1;
-    u8 bit2 : 1;
-    u8 bit1 : 1;
-    u8 bit0 : 1;
-} UIFlagByte;
+/* Blends two record values, with inv and t from the enclosing function. */
+#define BLEND(a, b) ((f32)(a) * inv + (f32)(b) * t)
 
-#define UI_FLAGS(rec, off) ((UIFlagByte *)((rec) + (off)))
+static inline void getPathPoints(InterpPoint* pts, UIKeyframe* from, UIKeyframe* to) {
+    Vec2s* toPoints;
+    Vec2s* fromPoints;
 
-/* A record byte split into two 4-bit fields. */
-typedef struct UINibbleByte {
-    u8 hi : 4;
-    u8 lo : 4;
-} UINibbleByte;
-
-#define UI_NIBBLES(rec, off) ((UINibbleByte *)((rec) + (off)))
-
-void fn_8000A0AC(void *out, f32 t, u8 *a, u8 *b) {
-    InterpPoint pts[4];
-    s16 *p2;
-    s16 *p1;
-
-    if (a[4] == 2) {
-        p1 = (s16 *)(a + 0x34);
-        p2 = (s16 *)(b + 0x34);
+    if (from->mode == UI_KEYFRAME_DISC) {
+        fromPoints = from->u.disc.pathPoints;
+        toPoints = to->u.disc.pathPoints;
     } else {
-        p1 = (s16 *)(a + 0x34);
-        p2 = (s16 *)(b + 0x34);
+        fromPoints = from->u.sprite.pathPoints;
+        toPoints = to->u.sprite.pathPoints;
     }
 
-    pts[0].x = *(s16 *)(a + 0x14);
-    pts[0].y = *(s16 *)(a + 0x16);
-    pts[1].x = p1[2];
-    pts[1].y = p1[3];
-    pts[2].x = p2[0];
-    pts[2].y = p2[1];
-    pts[3].x = *(s16 *)(b + 0x14);
-    pts[3].y = *(s16 *)(b + 0x16);
-    BezierInterpolate((Vec2f *)out, (Vec2f *)&pts[0], (Vec2f *)&pts[1], (Vec2f *)&pts[2], (Vec2f *)&pts[3], t);
+    pts[0].x = from->pos.x;
+    pts[0].y = from->pos.y;
+    pts[1].x = fromPoints[1].x;
+    pts[1].y = fromPoints[1].y;
+    pts[2].x = toPoints[0].x;
+    pts[2].y = toPoints[0].y;
+    pts[3].x = to->pos.x;
+    pts[3].y = to->pos.y;
 }
 
-void interpolatePointsBezier_Vec2s(void *dst, s16 *p0, s16 *p1, s16 *p2, s16 *p3, u32 mode, f32 t) {
+/* The point a fraction t along the path from one keyframe to the next. */
+void fn_8000A0AC(Vec2f* out, f32 t, UIKeyframe* from, UIKeyframe* to) {
+    InterpPoint pts[4];
+
+    getPathPoints(pts, from, to);
+    BezierInterpolate(out, (Vec2f*)&pts[0], (Vec2f*)&pts[1], (Vec2f*)&pts[2], (Vec2f*)&pts[3], t);
+}
+
+/* A point on the smooth path through four records: mode 0 is between p0 and p1, 1 between p1 and p2,
+ * and any other between p2 and p3. */
+void interpolatePointsBezier_Vec2s(Vec2f* out, UIAnimRecord* p0, UIAnimRecord* p1, UIAnimRecord* p2, UIAnimRecord* p3, u32 mode, f32 t) {
     InterpPoint pts[10];
 
-    pts[0].x = p0[2];
-    pts[0].y = p0[3];
-    pts[3].x = p1[2];
-    pts[3].y = p1[3];
-    pts[6].x = p2[2];
-    pts[6].y = p2[3];
-    pts[9].x = p3[2];
-    pts[9].y = p3[3];
+    pts[0].x = p0->pos.x;
+    pts[0].y = p0->pos.y;
+    pts[3].x = p1->pos.x;
+    pts[3].y = p1->pos.y;
+    pts[6].x = p2->pos.x;
+    pts[6].y = p2->pos.y;
+    pts[9].x = p3->pos.x;
+    pts[9].y = p3->pos.y;
 
     if (mode == 0) {
         interpolatePointsUnknown(3, pts, TRUE, FALSE);
-        BezierInterpolate(dst, (Vec2f*)&pts[0], (Vec2f*)&pts[1], (Vec2f*)&pts[2], (Vec2f*)&pts[3], t);
+        BezierInterpolate(out, (Vec2f*)&pts[0], (Vec2f*)&pts[1], (Vec2f*)&pts[2], (Vec2f*)&pts[3], t);
     } else if (mode == 1) {
         interpolatePointsUnknown(3, pts, TRUE, FALSE);
         interpolatePointsUnknown(6, pts, FALSE, TRUE);
-        BezierInterpolate(dst, (Vec2f*)&pts[3], (Vec2f*)&pts[4], (Vec2f*)&pts[5], (Vec2f*)&pts[6], t);
+        BezierInterpolate(out, (Vec2f*)&pts[3], (Vec2f*)&pts[4], (Vec2f*)&pts[5], (Vec2f*)&pts[6], t);
     } else {
         interpolatePointsUnknown(6, pts, FALSE, TRUE);
-        BezierInterpolate(dst, (Vec2f*)&pts[6], (Vec2f*)&pts[7], (Vec2f*)&pts[8], (Vec2f*)&pts[9], t);
+        BezierInterpolate(out, (Vec2f*)&pts[6], (Vec2f*)&pts[7], (Vec2f*)&pts[8], (Vec2f*)&pts[9], t);
     }
 }
 
-#define UI_BLEND_U8(a, b) ((u8)(inv * (f32)(a) + t * (f32)(b)))
+static inline void blendColor(UIColor* out, UIColor* from, UIColor* to, f32 inv, f32 t) {
+    out->channels[0] = inv * (f32)from->channels[0] + t * (f32)to->channels[0];
+    out->channels[1] = inv * (f32)from->channels[1] + t * (f32)to->channels[1];
+    out->channels[2] = inv * (f32)from->channels[2] + t * (f32)to->channels[2];
+    out->channels[3] = inv * (f32)from->channels[3] + t * (f32)to->channels[3];
+}
 
-u32 fn_8000A3EC(Mtx dest, Mtx outBuf, u8 *c, u8 *d, void *ctx, f32 t, f32 s) {
-    u8 *dd;
-    u8 *out = (u8 *)outBuf;
+/* Blends two keyframes into a matrix and a draw block. Returns TRUE if the result is rotated. */
+u32 fn_8000A3EC(Mtx dest, UIDrawBlock* out, UIKeyframe* from, UIKeyframe* to, Vec2f* pathPos, f32 t, f32 z) {
     Mtx trans;
     Mtx scale;
     Mtx rot;
-    u8 tmp[4];
+    UIColor color;
     f32 inv = 1.0f - t;
-    f32 tx = 0.0f;
-    f32 ty = 0.0f;
-    u32 changed;
+    f32 pivotX = 0.0f;
+    f32 pivotY = 0.0f;
+    s32 colorStep;
+    u8* blended;
+    u8* fromColor;
+    u8* toColor;
+    u8* fromRow;
+    u8* toRow;
+    int i;
     int k;
-    s32 i;
-    s32 stride;
-    u8 *cc;
+    s16* fromRot;
+    s16* toRot;
+    u32 rotated;
     f32 angle;
 
-    if (c[4] == 2) {
-        *(f32 *)(out + 0x30) = (*(u16 *)(c + 0x1C) != d[0x28]) ? (f32)c[0x28] * inv + (f32)d[0x28] * t : (f32)c[0x28];
-        *(s16 *)(out + 0x34) = (*(u16 *)(c + 0x1E) != *(u16 *)(d + 0x1E))
-                                   ? (f32)*(u16 *)(c + 0x1E) * inv + (f32)*(u16 *)(d + 0x1E) * t
-                                   : (f32)*(u16 *)(c + 0x1E);
-        out[0x36] = (c[0x2A] != d[0x2A]) ? (f32)c[0x2A] * inv + (f32)d[0x2A] * t : (f32)c[0x2A];
-        if (*(u32 *)(c + 0x20) != *(u32 *)(d + 0x20)) {
-            out[0x20] = UI_BLEND_U8(c[0x20], d[0x20]);
-            out[0x21] = UI_BLEND_U8(c[0x21], d[0x21]);
-            out[0x22] = UI_BLEND_U8(c[0x22], d[0x22]);
-            out[0x23] = UI_BLEND_U8(c[0x23], d[0x23]);
+    if (from->mode == UI_KEYFRAME_DISC) {
+        // Compares the first record's unk1C, not its radius, with the second's radius.
+        out->discRadius = (from->u.disc.unk1C != to->u.disc.radius) ? BLEND(from->u.disc.radius, to->u.disc.radius)
+                                                                    : (f32)from->u.disc.radius;
+        out->discSegments = (from->u.disc.segments != to->u.disc.segments)
+                                ? BLEND(from->u.disc.segments, to->u.disc.segments)
+                                : (f32)from->u.disc.segments;
+        out->discArcSegments = (from->u.disc.arcSegments != to->u.disc.arcSegments)
+                                   ? BLEND(from->u.disc.arcSegments, to->u.disc.arcSegments)
+                                   : (f32)from->u.disc.arcSegments;
+        if (from->u.disc.colors[0].rgba != to->u.disc.colors[0].rgba) {
+            blendColor(&out->colors[0], &from->u.disc.colors[0], &to->u.disc.colors[0], inv, t);
         } else {
-            *(u32 *)(out + 0x20) = *(u32 *)(c + 0x20);
+            out->colors[0].rgba = from->u.disc.colors[0].rgba;
         }
-        if (*(u32 *)(c + 0x24) != *(u32 *)(d + 0x24)) {
-            out[0x24] = UI_BLEND_U8(c[0x24], d[0x24]);
-            out[0x25] = UI_BLEND_U8(c[0x25], d[0x25]);
-            out[0x26] = UI_BLEND_U8(c[0x26], d[0x26]);
-            out[0x27] = UI_BLEND_U8(c[0x27], d[0x27]);
+        if (from->u.disc.colors[1].rgba != to->u.disc.colors[1].rgba) {
+            blendColor(&out->colors[1], &from->u.disc.colors[1], &to->u.disc.colors[1], inv, t);
         } else {
-            *(u32 *)(out + 0x24) = *(u32 *)(c + 0x24);
+            out->colors[1].rgba = from->u.disc.colors[1].rgba;
         }
-        cc = c + 0x2C;
-        dd = d + 0x2C;
+        fromRot = from->u.disc.rot;
+        toRot = to->u.disc.rot;
     } else {
         for (i = 0; i < 8; i++) {
-            *(s32 *)(out + i * 4) = (s32)((f32) * (s16 *)(c + 0x40 + i * 2) * inv + (f32) * (s16 *)(d + 0x40 + i * 2) * t);
+            ((s32*)out->corners)[i] = BLEND(from->u.sprite.rect[i], to->u.sprite.rect[i]);
         }
-        cc = c;
-        dd = d;
-        stride = (UI_FLAGS(c, 8)->bit2 | UI_FLAGS(d, 8)->bit2) << 2;
+        // Each corner's colour, or the first one four times when neither record has cornerColors.
+        fromRow = (u8*)from;
+        toRow = (u8*)to;
+        blended = color.channels;
+        colorStep = (from->cornerColors | to->cornerColors) * sizeof(UIColor);
         for (i = 0; i < 4; i++) {
+            fromColor = ((UIKeyframe*)fromRow)->u.sprite.colors[0].channels;
+            toColor = ((UIKeyframe*)toRow)->u.sprite.colors[0].channels;
             for (k = 3; k >= 0; k--) {
-                if (cc[0x1C + k] != dd[0x1C + k]) {
-                    tmp[k] = (u8)((f32)cc[0x1C + k] * inv + (f32)dd[0x1C + k] * t);
+                if (fromColor[k] != toColor[k]) {
+                    blended[k] = inv * (f32)fromColor[k] + t * (f32)toColor[k];
                 } else {
-                    tmp[k] = cc[0x1C + k];
+                    blended[k] = fromColor[k];
                 }
-                if (c[5] == 2 && k <= 2) {
-                    tmp[k] = tmp[3] * tmp[k] / 255;
+                if (from->renderMode == UI_RENDER_PREMULTIPLIED && k <= 2) {
+                    blended[k] = color.channels[3] * blended[k] / 255;
                 }
             }
-            *(u32 *)(out + 0x20 + i * 4) = *(u32 *)tmp;
-            cc += stride;
-            dd += stride;
+            out->colors[i].rgba = color.rgba;
+            fromRow += colorStep;
+            toRow += colorStep;
         }
-        cc = c + 0x2C;
-        dd = d + 0x2C;
+        fromRot = from->u.sprite.rot;
+        toRot = to->u.sprite.rot;
     }
 
-    if ((*(s16 *)(c + 0x10) ^ *(s16 *)(d + 0x10)) != 0) {
-        tx = (f32)*(s16 *)(c + 0x10) * inv + (f32)*(s16 *)(d + 0x10) * t;
-    } else if (*(s16 *)(c + 0x10) != 0) {
-        tx = *(s16 *)(c + 0x10);
+    if ((from->pivot.x ^ to->pivot.x) != 0) {
+        pivotX = BLEND(from->pivot.x, to->pivot.x);
+    } else if (from->pivot.x != 0) {
+        pivotX = from->pivot.x;
     }
-    if ((*(s16 *)(c + 0x12) ^ *(s16 *)(d + 0x12)) != 0) {
-        ty = (f32)*(s16 *)(c + 0x12) * inv + (f32)*(s16 *)(d + 0x12) * t;
-    } else if (*(s16 *)(c + 0x12) != 0) {
-        ty = *(s16 *)(c + 0x12);
+    if ((from->pivot.y ^ to->pivot.y) != 0) {
+        pivotY = BLEND(from->pivot.y, to->pivot.y);
+    } else if (from->pivot.y != 0) {
+        pivotY = from->pivot.y;
     }
 
-    PSMTXTrans(trans, -tx, -ty, 0.0f);
-    PSMTXScale(scale, ((f32)*(s16 *)(c + 0xC) / 1024.0f) * inv + ((f32)*(s16 *)(d + 0xC) / 1024.0f) * t,
-               ((f32)*(s16 *)(c + 0xE) / 1024.0f) * inv + ((f32)*(s16 *)(d + 0xE) / 1024.0f) * t, 1.0f);
+    PSMTXTrans(trans, -pivotX, -pivotY, 0.0f);
+    PSMTXScale(scale, BLEND(from->scale.x / UI_SCALE_ONE, to->scale.x / UI_SCALE_ONE),
+               BLEND(from->scale.y / UI_SCALE_ONE, to->scale.y / UI_SCALE_ONE), 1.0f);
     PSMTXConcat(scale, trans, scale);
 
-    changed = 0;
+    rotated = FALSE;
     i = 3;
     while (i-- != 0) {
-        angle = inv * ((f32)*(s16 *)(cc + i * 2) / 4096.0f) + t * ((f32)*(s16 *)(dd + i * 2) / 4096.0f);
-        changed |= !!angle;
+        angle = inv * (fromRot[i] / UI_ANGLE_FULL_TURN) + t * (toRot[i] / UI_ANGLE_FULL_TURN);
+        rotated |= !!angle;
         if (angle) {
             angle *= 6.2831855f;
             switch (i) {
@@ -183,156 +184,147 @@ u32 fn_8000A3EC(Mtx dest, Mtx outBuf, u8 *c, u8 *d, void *ctx, f32 t, f32 s) {
         }
     }
 
-    PSMTXTrans(trans, tx, ty, 0.0f);
-    if (UI_FLAGS(c, 8)->bit4) {
-        trans[0][3] += ((f32 *)ctx)[0];
-        trans[1][3] += ((f32 *)ctx)[1];
+    PSMTXTrans(trans, pivotX, pivotY, 0.0f);
+    if (from->onPath) {
+        trans[0][3] += pathPos->x;
+        trans[1][3] += pathPos->y;
     } else {
-        trans[0][3] += (f32)*(s16 *)(c + 0x14) * inv + (f32)*(s16 *)(d + 0x14) * t;
-        trans[1][3] += (f32)*(s16 *)(c + 0x16) * inv + (f32)*(s16 *)(d + 0x16) * t;
+        trans[0][3] += BLEND(from->pos.x, to->pos.x);
+        trans[1][3] += BLEND(from->pos.y, to->pos.y);
     }
-    trans[2][3] = s;
+    trans[2][3] = z;
     PSMTXConcat(trans, scale, dest);
-    return changed;
+    return rotated;
 }
 
-#define UI_BLEND_S16(a, b) ((f32)(a) * inv + (f32)(b) * t)
-
-u32 fn_8000AF1C(Mtx dest, u8 *out, u8 *c, u8 *d, u8 *block, f32 *ctx, f32 t) {
-    Mtx m3;
-    Mtx m1;
-    Mtx m2;
-    f32 sc[4];
+/* fn_8000A3EC for the UIAnimRecord layouts. */
+u32 fn_8000AF1C(Mtx dest, UIDrawBlock* out, UIAnimRecord* from, UIAnimRecord* to, UIColorTable* colorTable, Vec2f* pathPos, f32 t) {
+    Mtx trans;
+    Mtx scale;
+    Mtx rot;
+    f32 sinCos[4];
     Quaternion quat;
-    u8 tmp[4];
+    UIColor color;
     f32 inv = 1.0f - t;
     f32 angle;
-    f32 tx = 0.0f;
-    f32 ty = 0.0f;
-    f32 qc;
-    f32 qd;
+    f32 pivotX = 0.0f;
+    f32 pivotY = 0.0f;
+    f32 fromAxis;
+    f32 toAxis;
     s32 i;
-    u8 *dd;
-    u8 *cc;
-    u8 *rowC;
-    u8 *rowD;
+    Vec2s* fromCorner;
+    Vec2s* toCorner;
+    Vec2l* corner;
 
-    if ((*(s16 *)(c + 0x14) ^ *(s16 *)(d + 0x14)) != 0) {
-        tx = UI_BLEND_S16(*(s16 *)(c + 0x14), *(s16 *)(d + 0x14));
-    } else if (*(s16 *)(c + 0x14) != 0) {
-        tx = *(s16 *)(c + 0x14);
+    if ((from->pivot.x ^ to->pivot.x) != 0) {
+        pivotX = BLEND(from->pivot.x, to->pivot.x);
+    } else if (from->pivot.x != 0) {
+        pivotX = from->pivot.x;
     }
-    if ((*(s16 *)(c + 0x16) ^ *(s16 *)(d + 0x16)) != 0) {
-        ty = UI_BLEND_S16(*(s16 *)(c + 0x16), *(s16 *)(d + 0x16));
-    } else if (*(s16 *)(c + 0x16) != 0) {
-        ty = *(s16 *)(c + 0x16);
+    if ((from->pivot.y ^ to->pivot.y) != 0) {
+        pivotY = BLEND(from->pivot.y, to->pivot.y);
+    } else if (from->pivot.y != 0) {
+        pivotY = from->pivot.y;
     }
 
-    PSMTXIdentity(m1);
-    m1[0][0] = ((f32)*(s16 *)(c + 0x10) / 1024.0f) * inv + ((f32)*(s16 *)(d + 0x10) / 1024.0f) * t;
-    m1[0][3] = m1[0][0] * -tx;
-    m1[1][1] = ((f32)*(s16 *)(c + 0x12) / 1024.0f) * inv + ((f32)*(s16 *)(d + 0x12) / 1024.0f) * t;
-    m1[1][3] = m1[1][1] * -ty;
+    PSMTXIdentity(scale);
+    scale[0][0] = BLEND(from->scale.x / UI_SCALE_ONE, to->scale.x / UI_SCALE_ONE);
+    scale[1][1] = BLEND(from->scale.y / UI_SCALE_ONE, to->scale.y / UI_SCALE_ONE);
+    scale[0][3] = scale[0][0] * -pivotX;
+    scale[1][3] = scale[1][1] * -pivotY;
 
-    if (*(s16 *)(c + 0xE) != *(s16 *)(d + 0xE)) {
-        angle = (f32)*(s16 *)(c + 0xE) / 4096.0f * inv + (f32)*(s16 *)(d + 0xE) / 4096.0f * t;
+    if (from->rot != to->rot) {
+        angle = BLEND(from->rot / UI_ANGLE_FULL_TURN, to->rot / UI_ANGLE_FULL_TURN);
     } else {
-        angle = (f32)*(s16 *)(c + 0xE) / 4096.0f;
+        angle = from->rot / UI_ANGLE_FULL_TURN;
     }
     if (angle) {
         angle *= 360.0f;
-        if (UI_FLAGS(c, 1)->bit1 != UI_FLAGS(d, 1)->bit1) {
+        if (from->turnsAboutY != to->turnsAboutY) {
+            // The axis turns between Y and Z as t goes from 0 to 1.
             angle *= 0.5f;
-            fn_8000E764(1.5707964f * t, sc);
-            qc = sc[UI_FLAGS(c, 1)->bit1];
-            qd = sc[UI_FLAGS(d, 1)->bit1];
-            fn_8000E764(0.017453292f * angle, sc);
+            fn_8000E764(1.5707964f * t, sinCos);
+            fromAxis = sinCos[from->turnsAboutY];
+            toAxis = sinCos[to->turnsAboutY];
+            fn_8000E764(MTXDegToRad(angle), sinCos);
             quat.x = 0.0f;
-            quat.y = qc * sc[0];
-            quat.z = qd * sc[0];
-            quat.w = sc[1];
-            PSMTXQuat(m2, &quat);
-        } else if (UI_FLAGS(c, 1)->bit1) {
-            PSMTXRotRad(m2, 'Y', 0.017453292f * angle);
+            quat.y = fromAxis * sinCos[0];
+            quat.z = toAxis * sinCos[0];
+            quat.w = sinCos[1];
+            PSMTXQuat(rot, &quat);
+        } else if (from->turnsAboutY) {
+            PSMTXRotRad(rot, 'Y', MTXDegToRad(angle));
         } else {
-            PSMTXRotRad(m2, 'Z', 0.017453292f * angle);
+            PSMTXRotRad(rot, 'Z', MTXDegToRad(angle));
         }
-        PSMTXConcat(m2, m1, m1);
+        PSMTXConcat(rot, scale, scale);
     }
 
-    PSMTXTrans(m3, tx, ty, 0.0f);
-    if (UI_FLAGS(c, 1)->bit3) {
-        m3[0][3] += ctx[0];
-        m3[1][3] += ctx[1];
-    } else if (*(s16 *)(c + 4) != *(s16 *)(d + 4) || *(s16 *)(c + 6) != *(s16 *)(d + 6)) {
-        m3[0][3] += UI_BLEND_S16(*(s16 *)(c + 4), *(s16 *)(d + 4));
-        m3[1][3] += UI_BLEND_S16(*(s16 *)(c + 6), *(s16 *)(d + 6));
+    PSMTXTrans(trans, pivotX, pivotY, 0.0f);
+    if (from->onPath) {
+        trans[0][3] += pathPos->x;
+        trans[1][3] += pathPos->y;
+    } else if (from->pos.x != to->pos.x || from->pos.y != to->pos.y) {
+        trans[0][3] += BLEND(from->pos.x, to->pos.x);
+        trans[1][3] += BLEND(from->pos.y, to->pos.y);
     } else {
-        m3[0][3] += *(s16 *)(c + 4);
-        m3[1][3] += *(s16 *)(c + 6);
+        trans[0][3] += from->pos.x;
+        trans[1][3] += from->pos.y;
     }
-    PSMTXConcat(m3, m1, dest);
+    PSMTXConcat(trans, scale, dest);
 
-    cc = c + 0x18;
-    dd = d + 0x18;
+    corner = out->corners;
+    fromCorner = from->u.corners;
+    toCorner = to->u.corners;
     for (i = 0; i < 4; i++) {
-        if (*(u32 *)cc != *(u32 *)dd) {
-            *(s32 *)(out + i * 8) = (s32)UI_BLEND_S16(*(s16 *)cc, *(s16 *)dd);
-            *(s32 *)(out + i * 8 + 4) = (s32)UI_BLEND_S16(*(s16 *)(cc + 2), *(s16 *)(dd + 2));
+        if (*(u32*)fromCorner != *(u32*)toCorner) {
+            corner->x = BLEND(fromCorner->x, toCorner->x);
+            corner->y = BLEND(fromCorner->y, toCorner->y);
         } else {
-            *(s32 *)(out + i * 8) = *(s16 *)cc;
-            *(s32 *)(out + i * 8 + 4) = *(s16 *)(cc + 2);
+            corner->x = fromCorner->x;
+            corner->y = fromCorner->y;
         }
-        cc += 4;
-        dd += 4;
+        fromCorner++;
+        toCorner++;
+        corner++;
     }
 
-    if (UI_NIBBLES(c, 0)->lo == 3) {
-        *(f32 *)(out + 0x30) = (*(u16 *)(c + 0x18) != *(u16 *)(d + 0x18))
-                                   ? (f32)*(u16 *)(c + 0x18) * inv + (f32)*(u16 *)(d + 0x18) * t
-                                   : (f32)*(u16 *)(c + 0x18);
-        *(s16 *)(out + 0x34) = (*(u16 *)(c + 0x1A) != *(u16 *)(d + 0x1A))
-                                   ? (f32)*(u16 *)(c + 0x1A) * inv + (f32)*(u16 *)(d + 0x1A) * t
-                                   : (f32)*(u16 *)(c + 0x1A);
-        out[0x36] = (c[0x26] != d[0x26]) ? (f32)c[0x26] * inv + (f32)d[0x26] * t : (f32)c[0x26];
-        *(u32 *)(out + 0x20) = (*(u32 *)(c + 0x1C) != *(u32 *)(d + 0x1C))
-                                   ? (f32)*(u32 *)(c + 0x1C) * inv + (f32)*(u32 *)(d + 0x1C) * t
-                                   : (f32)*(u32 *)(c + 0x1C);
-        *(u32 *)(out + 0x24) = (*(u32 *)(c + 0x20) != *(u32 *)(d + 0x20))
-                                   ? (f32)*(u32 *)(c + 0x20) * inv + (f32)*(u32 *)(d + 0x20) * t
-                                   : (f32)*(u32 *)(c + 0x20);
-    } else if (UI_NIBBLES(c, 0)->lo != 2) {
-        if (*(u32 *)(c + 8) != *(u32 *)(d + 8)) {
-            tmp[0] = UI_BLEND_U8(c[8], d[8]);
-            tmp[1] = UI_BLEND_U8(c[9], d[9]);
-            tmp[2] = UI_BLEND_U8(c[10], d[10]);
-            tmp[3] = UI_BLEND_U8(c[11], d[11]);
-            *(u32 *)(out + 0x2C) = *(u32 *)tmp;
-            *(u32 *)(out + 0x28) = *(u32 *)tmp;
-            *(u32 *)(out + 0x24) = *(u32 *)tmp;
-            *(u32 *)(out + 0x20) = *(u32 *)tmp;
+    if (from->drawOp == UI_DRAW_DISC) {
+        out->discRadius = (from->u.disc.radius != to->u.disc.radius) ? BLEND(from->u.disc.radius, to->u.disc.radius)
+                                                                     : (f32)from->u.disc.radius;
+        out->discSegments = (from->u.disc.segments != to->u.disc.segments)
+                                ? BLEND(from->u.disc.segments, to->u.disc.segments)
+                                : (f32)from->u.disc.segments;
+        out->discArcSegments = (from->u.disc.arcSegments != to->u.disc.arcSegments)
+                                   ? BLEND(from->u.disc.arcSegments, to->u.disc.arcSegments)
+                                   : (f32)from->u.disc.arcSegments;
+        // These blend each colour as one number, not by channel.
+        out->colors[0].rgba = (from->u.disc.colors[0] != to->u.disc.colors[0])
+                                  ? BLEND(from->u.disc.colors[0], to->u.disc.colors[0])
+                                  : (f32)from->u.disc.colors[0];
+        out->colors[1].rgba = (from->u.disc.colors[1] != to->u.disc.colors[1])
+                                  ? BLEND(from->u.disc.colors[1], to->u.disc.colors[1])
+                                  : (f32)from->u.disc.colors[1];
+    } else if (from->drawOp != UI_DRAW_QUAD_CORNER_COLORS) {
+        if (from->color.rgba != to->color.rgba) {
+            blendColor(&color, &from->color, &to->color, inv, t);
+            out->colors[0].rgba = out->colors[1].rgba = out->colors[2].rgba = out->colors[3].rgba = color.rgba;
         } else {
-            *(u32 *)(out + 0x20) = *(u32 *)(out + 0x24) = *(u32 *)(out + 0x28) = *(u32 *)(out + 0x2C) = *(u32 *)(c + 8);
+            out->colors[0].rgba = out->colors[1].rgba = out->colors[2].rgba = out->colors[3].rgba = from->color.rgba;
         }
     } else {
         for (i = 0; i < 4; i++) {
-            rowC = block + *(u16 *)(c + 2) * 16 + 4 + i * 4;
-            rowD = block + *(u16 *)(d + 2) * 16 + 4 + i * 4;
-            if (*(u32 *)rowC != *(u32 *)rowD) {
-                tmp[0] = UI_BLEND_U8(rowC[0], rowD[0]);
-                tmp[1] = UI_BLEND_U8(rowC[1], rowD[1]);
-                tmp[2] = UI_BLEND_U8(rowC[2], rowD[2]);
-                tmp[3] = UI_BLEND_U8(rowC[3], rowD[3]);
-                *(u32 *)(out + 0x20 + i * 4) = *(u32 *)tmp;
+            if (colorTable->rows[from->index][i].rgba != colorTable->rows[to->index][i].rgba) {
+                blendColor(&color, &colorTable->rows[from->index][i], &colorTable->rows[to->index][i], inv, t);
+                out->colors[i].rgba = color.rgba;
             } else {
-                *(u32 *)(out + 0x20 + i * 4) = *(u32 *)rowC;
+                out->colors[i].rgba = colorTable->rows[from->index][i].rgba;
             }
         }
     }
 
     return !!angle;
 }
-
 
 /* Turns the file offsets in a loaded UI layout into pointers, in place: the
  * element table, the block at +0xC (when unk6 is 0), every element in the

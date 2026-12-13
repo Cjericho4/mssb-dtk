@@ -17,6 +17,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - clrlwi on an argument at each call site → declare the callee parameter u8, not casts at the call sites
 - slwi or clrlslwi on an index or slot → int for slwi, u8 for clrlslwi; check each site
 - Vestigial loop guard (li r0,0; cmpwi; bge) missing from an unrolled loop → make the counter s32, not int
+- Target divides by 125000, or multiplies a 64-bit value by 1000000 → SDK time macros on an OSTime
 - Signed or unsigned divide or shift by a constant gives srawi or srwi → write / on the signed value, or the unsigned shift, that the target shows
 - Pointer compared with cmplwi, pointer difference folded to a constant, or pointer declared with a cast → void *, u32 casts, or a typed pointer declaration
 - Loop counter or index signedness changes the loop compare → u32 for cmplwi bounds, s32 for index forms; measure each
@@ -42,8 +43,11 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - Inlined helper leaves a clrlwi, or changes parameter registers → return BOOL, E(u8, BOOL), or u32 from a u8 local
 - ABS or sign-bit idiom (srawi, xor, subf) differs → choose the operand type, or use __abs
 - Byte-offset read of a global, or raw byte reads → name the member, or read through a raw s8 pointer
+- Prologue, address-load and loop-setup order all differ around one byte field the source reads as `(s8)p[off]` → declare the field s8
 - Prototype width differs between a REL and the DOL → test a u16 prototype with a project-wide report diff
 - Named enumerator's value differs from the .s immediate → check the enumerator's numeric value
+- u16 local reused through `&=` and `%=` → compound assignments, not one expression or a cast
+- Value assigned once is folded into its later use and swaps the divides → give the variable two assignments
 
 ### Compare opcode differs from the target (cmpwi or cmpw, cmplwi or cmplw) → take the operand's signedness from the target's compare
 A bare `u8` compare gives `cmplwi`. An `int` gives `cmpw`, and a `u32` counter gives `cmplwi`. An unsigned literal `0x10U` gives `cmplwi` on a u8 flag. Read the opcode first. An int colour moved bB_connectingBarrels from 76.38% to 78.99%. `lbz; cmpwi` against a constant (no `extsb`) is a `u8` field cast to `(int)`, e.g. `(int)g_Challenge.opponentCaptainCharID == CHAR_ID_BOWSERJR`.
@@ -200,6 +204,10 @@ seen: game/game/batting/at_bat_results, game/game/match_setup/versus_screens, ga
 `*((u8 *)&g + 0x70)` aliases every store. Naming the member `g._70` let the scheduler order the loads. `((s8*)obj)[off]` loaded straight into the register, and File_0x8004beb0 reached 100%.
 seen: main/Unknown/File_0x8004beb0, debug REL
 
+### Prologue, address-load and loop-setup order all differ around one byte field the source reads as `(s8)p[off]` → declare the field s8
+A cast on a u8 read is a conversion on top of the load, so MWCC shares one `extsb` across all the tests and sets list pointers (`li rP, list`) before the byte load. A real s8 load sets them after it, and each loop over a list extends the byte again. fn_800639BC read `(s8)obj[0x252]` through a `u8*` and stayed at 97.93 through a permuter sweep and many loop, switch and local rewrites; an `s8 charId` member gave 100 at once, fixing the prologue, the loop setups and the registers together. `*(s8*)&obj[0x252]` also gives 100; a u8 member with the cast, or a u8 local with casts, does not (97.93, 97.70). Operand order counts too: `list[i] == obj->charId` gave 98.06. Before any register work, grep src/ for other structs that name the same offset: five files already had 0x252 as an s8 character id.
+seen: main/Unknown/File_0x800639bc
+
 ### Prototype width differs between a REL and the DOL → test a u16 prototype with a project-wide report diff
 insertGraphicDrawingFunction's priority is u32 in the definition and for the DOL callers. With u16, the definition dropped from 100 to 96.5. An SND_FXID id in a u16 local matched (92 to 100). Change the header and definition together.
 seen: debug REL, game
@@ -212,3 +220,15 @@ seen: game/game/ball/ball_physics
 fn_2_E84 inlines stopMenuMusicSlot, which tests a u32 sequence ID. With `!= -1` every instruction matched but the lis/addi address chains were scheduled around the stmw differently (88.75%). Writing the musyx `SND_SEQ_ERROR_ID` (0xFFFFFFFF) gave 100%; the standalone helper scored the same both ways, and stores of -1 made no difference. The two literals have the same value but a different type (int vs unsigned), which moves the expression tree. Try the header's unsigned sentinel before reordering statements.
 The same kind of swap in inpSetMidiCtrl came from a masked byte compare: `table[i] != (value & 0x7f)` loaded the table address one or two instructions early (98.78), and `table[i] != (u8)(value & 0x7f)` gave 100.
 seen: menus/menus/rep_01A0, main/Musyx/snd_midictrl
+
+### Target divides by 125000, or multiplies a 64-bit value by 1000000 → SDK time macros on an OSTime
+`lwz 0xF8(0x80000000); srwi 2; mulhwu 0x431BDE83; srwi 15; bl __div2i` is `ticks * 8 / (OS_TIMER_CLOCK / 125000)`, which is `OSTicksToMicroseconds(ticks)`. Write the macro on an OSTime local or expression. Two u32 fields that are added with a manual carry are one u64. Fixing both in movie.c took MovDecodeThread 30.87 to 53.73 and showed a term the draft had left out. `tools/match_divisors.py` finds these.
+seen: main/Unknown/movie
+
+### u16 local reused through `&=` and `%=` → compound assignments, not one expression or a cast
+calculateTextBlockWidth masks, remaps and wraps a glyph code in place: the target keeps raw load, masked value and cell in one saved register. `glyph = table[(u16)glyph] & 0x7FFF` splits them. `glyph = table[glyph]; glyph &= 0x7FFF; glyph %= 0x844;` on one `u16` gave the target's shape and frame. The control code needs the same form, `code = glyph; code &= 0x3FFF;`, so that it masks the raw register. The same form fixed DrawText.
+seen: main/text/text
+
+### Value assigned once is folded into its later use and swaps the divides → give the variable two assignments
+DrawText computes `col = cell % 46; t = cell / 46 * h; s = col * w;` in three blocks. With `col` local to a block (one assignment) MWCC moves the `%` past the next statement into `s`. One function-scope `u16 col` assigned in all three blocks is not folded.
+seen: main/text/text

@@ -35,6 +35,16 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Extra `mr` copies an inline helper's pointer result into the caller's variable → assign NULL to the parameter in the null branch
 - Inlined helper re-reads fields its caller already loaded → drop const from the pointer parameter
 - Recursive function inlined into itself one level fewer than the target → walk the parameter, not a copy
+- Saved value and the address it is stored back to swap r30/r31 → move the block into a static inline taking the struct pointer
+- Loop counter sits first in one copy and last in the other → give one copy its own counter, and read the globals directly
+- Loop index and element pointer swap r30/r31 in a table loop → one element local, body in a static inline, one test through the array
+- Address temp such as `&p[1]` takes the highest register in an inlined copy, the lowest in the standalone → pass it to a static inline helper
+- `a->prev->next = a->next` loads next before prev, target loads prev first → read prev through a static inline getter
+- `&arr[1]` of a stack array is numbered before the pointer locals, target after → fill it in a static inline
+- Each inlined copy of a helper adds its own stack temp, target has one → pass the temp in by pointer
+- Array lookup inside a loop gives `addi idx,4; lwzx`, target `add; lwz 4(r)` → getter that returns the array
+- Pooled data base and the parameter swap r30/r31 → compute a call argument in a static inline getter
+- Two field stores repeated in both arms of an if swap registers → one static inline setter called in each arm
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
 A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk. Under `-inline auto` the limit is a size count taken before optimisation, so a few nodes decide it. In File_0x800dfdd4 the Huffman decode stayed a bl once it ended `value = tree->left[node]; return value;` (no code change), and two accumulate helpers stayed a bl once their 16-step multiply-add loop was written out as 16 statements; a 16-step sum loop did the same but changed the helper's code. A one-line wrapper around a `static inline` body is also kept out of line, but its registers can differ.
@@ -119,7 +129,8 @@ seen: main/Unknown/File_0x800dfdd4, game/game/minigame/bobomb_derby, game/game/s
 
 ### Loop counter or pointer register swapped after inlining → loop inside a static inline
 A `static inline` helper that declared its own counter inside it matched the target's register order (97.20 to 99.25). A search loop that topped out at 99.47% over 120 declaration orders reached 100% once it moved into a helper. The reverse also happened: a helper with its own loop and base register unrolled differently (offence_animation). Measure both forms.
-seen: debug/debug/rep_0250, game/game/animation/offence_animation, main/Unknown/File_0x8001d180
+In File_0x80061b9c the counter sat below the three strength-reduced pointers (r24, target r27) whatever the declaration order; the loop in a `static inline` that owns `i` put it above them. Two things must be right at once: the row local also had to be read from an `s8` array into an `s8` (a `u8` array or an `s32` local swaps the registers again). With the old `u8` extern, the same helper had looked like a loss.
+seen: debug/debug/rep_0250, game/game/animation/offence_animation, main/Unknown/File_0x8001d180, main/Unknown/File_0x80061b9c
 
 ### Helper vanishes into its caller at -inline auto → declare its local inside its loop, or write the loop as for(;;) with break
 A helper at 98% with its local outside the loop was inlined, and the caller fell to 0%. With the local inside the loop, the call survived. Loops weigh heavily in the auto-inline size. `estimateXAndFrameAtBatterZ` as `for(;;)` with `break` stayed a call, where the `do/while` form was inlined.
@@ -168,3 +179,43 @@ seen: main/C3/actor/act
 ### Inlined helper re-reads fields its caller already loaded → drop const from the pointer parameter
 With `const SYNTH_VOICE*` the inlined helper reloaded `svoice->id` and `svoice->prio` right after the caller had read them. A plain pointer let MWCC reuse the registers (voiceSetPriority, 97.72 to 100, three instructions shorter). The `inline` keyword made no difference.
 seen: main/Musyx/synthvoice
+
+### Saved value and the address it is stored back to swap r30/r31 → move the block into a static inline taking the struct pointer
+The target reads `arr[idx]`, works on it across calls and stores it back through `addi r30, r30, off; stb r31, 0(r30)`. With the block written in the function, member-array indexing gave the addi but put the address in r31 and the value in r30 (99.53), and a row pointer local gave the right registers but no addi (99.61). No type, declaration order or scope moved it. The same member-array code in `static inline void f(controllerInputStruct *in, u8 idx)`, called with `&inputs`, matched. Passing the button mask by value instead scored 96.29, so test the pointer parameter too. Byte-view indexing (`((u8 *)&global)[off + idx]`) in the helper stays at 96.09; index a real array member.
+seen: main/Unknown/File_0x80049220
+
+### Loop counter sits first in one copy and last in the other → give one copy its own counter, and read the globals directly
+Two functions ran the same search loop. In one the counter took the lowest register (i r6, pointer r7, table r8, value r9), in the other the highest (pointer r7, table r8, value r9, i r10). MWCC numbers an inlined function's named locals before the temporaries it makes itself, and a function's own named locals after its strength-reduced pointers. So the second copy declares its counter itself, and the first gets it from a `static inline`. A shared inline holding the counter puts it first in both. The pointer, table and value must also be MWCC's own temporaries: `arr[i]` and `global.objects[obj->index]->slots[arr[i]]` written out at each use, with no `ptr`, `table` or `id` local. A cast at the use (`*(u16 *)((u8 *)p + 0x162 + id * 2)`) or a `u16 id` parameter swaps table and value, so use a real struct member and pass the index. The loop can still be shared by passing the counter's address (`findBurstBone(obj, &i)`).
+seen: main/Unknown/File_0x80062be4
+
+### Loop index and element pointer swap r30/r31 in a table loop → one element local, body in a static inline, one test through the array
+fn_800BD670 draws every entry of a table; the target has `i` in r31 and the entry in r30, ours had them swapped in every form that kept the per-entry body in the loop or took the entry late. Three things are needed together: `u16 i` declared before `entry`, `entry = &table->entries[i]` taken first with the actor tested through it (`entry->actor != NULL && table->entries[i].applyControl`), and the per-entry body in a `static inline (entry, cam)` that loads `actor` itself. `entry->applyControl` folds the second load onto the entry register (5 instructions differ); testing the actor through the array, `entry` declared first, or passing `&table->entries[i]` brings the swap back. A matched debug-REL copy of the loop (fn_1_1A290 in rep_74A0.c) already had this shape, so grep for loops over the same table first.
+seen: main/Unknown/File_0x800bd548
+
+### Address temp such as `&p[1]` takes the highest register in an inlined copy, the lowest in the standalone → pass it to a static inline helper
+A loop fills two neighbouring elements. Standalone, the target has p r7, i r6, zero r5, `&p[1]` r3. Inlined into another function, it has `&p[1]` r7, i r6, p r5, zero r3. A `q = &p[1]` local declared first fixes the inlined copy but breaks the standalone. Move the two-element body into `static inline void initPair(T *head, T *tail)`, call it as `initPair(&p[0], &p[1])`, and declare `int i` before `p`. One body then gives both allocations. An inlined argument gets its register number as a helper local, so it goes ahead of the caller's own.
+seen: main/Unknown/File_0x800b0a14
+
+### `a->prev->next = a->next` loads next before prev, target loads prev first → read prev through a static inline getter
+With `a` a global pointer, MWCC loads the right side first in every plain form: locals for prev or next, casts, field retyping, and helpers that do the store. `getPrev(a)->next = a->next` with `static inline T *getPrev(T *item) { return item->prev; }` loads prev first. The getter must take the item as a parameter; one that reads the global itself changes nothing. Using a getter for next as well swaps the loads back.
+seen: main/Unknown/File_0x800b0a14
+
+### `&arr[1]` of a stack array is numbered before the pointer locals, target after → fill it in a static inline
+fn_8000A0AC picks two source pointers, fills `InterpPoint pts[4]` from them and passes `&pts[0]` to `&pts[3]` to a call. The target has the pointers in r9 and r10 and `&pts[1]` in r11; ours gave the address r9 in every declaration order, with pointer locals for the elements, and with the copies or the call in helpers (99.62). The address is the function's own temporary, and the pointers must be numbered before it, so they belong to an inlined function: `static inline void getPathPoints(pts, from, to)` holds both the selection and the copies. The selection alone in a helper with out-parameters is not enough.
+seen: main/Unknown/File_0x8000a0ac
+
+### Each inlined copy of a helper adds its own stack temp, target has one → pass the temp in by pointer
+The target blends a colour by channel into one 4-byte stack slot at two places. A helper with its own `UIColor tmp` that returns the word gave every register right but two slots, 4 bytes apart (99.94). `static inline void blendColor(UIColor* out, UIColor* from, UIColor* to, f32 inv, f32 t)`, called with the caller's one `&color`, matched (100). With the four channel blends written out in the caller the registers differed (99.92). Pass `&table->rows[i][j]` straight in; a local for both pointers brings the register difference back.
+seen: main/Unknown/File_0x8000a0ac
+
+### Array lookup inside a loop gives `addi idx,4; lwzx`, target `add; lwz 4(r)` → getter that returns the array
+`bank->strings[idx]` (array at +4) compiles to `add r3,bank,idx; lwz r0,4(r3)` in straight code, but inside a loop MWCC folds the +4 into the index. `static inline u16** getStrings(TextBank* bank) { return bank->strings; }` used as `getStrings(bank)[idx]` gave the target's form.
+seen: main/text/text
+
+### Pooled data base and the parameter swap r30/r31 → compute a call argument in a static inline getter
+fn_8000F150 was at 97.23 with only that swap left, and declaration orders did not move it. The swap came from one argument: `SetDisplayStateTexture(getTexture(palette), 0, 0)` with `return &palette->textures[palette->textures[0].unk1C];` in the getter matched. Type the file as a header plus a texture array first, so the getter needs no casts.
+seen: main/text/text
+
+### Two field stores repeated in both arms of an if swap registers → one static inline setter called in each arm
+fn_8000F534 stores x and y to `blocks[channel->blockIndex]` in both arms. With the stores written out the registers differed. `static inline void setBlockPosition(s32 blockIndex, s16 x, s16 y)` called in both arms matched.
+seen: main/text/text

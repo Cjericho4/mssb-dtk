@@ -22,24 +22,55 @@ typedef struct UIAnchorQuery {
     /* 0x6C */ s16* key; // {parent element index, anchorSub}
 } UIAnchorQuery;
 
+/* A layout's element table lists its elements, and each element lists its parts, in the same form.
+ * fn_8000B9C8 turns the entries from offsets into pointers. */
+typedef struct UIPointerTable {
+    /* 0x0 */ u32 count;
+    /* 0x4 */ u32 unk4;
+    /* 0x8 */ void* entries[1];
+} UIPointerTable;
+
+/* One part of an element and its frames, as fn_8000CEF0 fills them in. */
+typedef struct UIPart {
+    /* 0x0 */ u16 count;
+    /* 0x2 */ u16 subSize;
+    /* 0x4 */ LayoutFrameInfo frames[1];
+} UIPart;
+
+#define ELEMENT_TABLE(slot) ((UIPointerTable*)((UILayout*)textureContainerSlots[slot].layout)->elementTable)
+
+static inline void* getTableEntry(UIPointerTable* table, int i) {
+    void* entry = &table->entries[i];
+
+    entry = *(void**)entry;
+    return entry;
+}
+
 extern Mtx44 lbl_801F8640;
 extern Mtx44 lbl_801F8680;
 extern u8 lbl_801F86C0[0x45000];
 
 /* 2D projection matrices: identity, then x/y/z scaled by n / 1280 and z offset by -n, for n = 511, 2 and 256.5. */
-Mtx lbl_800F78E0[4] = {
-    { { 1.0f, 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f, 0.0f } },
-    { { 511.0f / 1280.0f, 0.0f, 0.0f, 0.0f },
-      { 0.0f, 511.0f / 1280.0f, 0.0f, 0.0f },
-      { 0.0f, 0.0f, 511.0f / 1280.0f, -511.0f } },
-    { { 2.0f / 1280.0f, 0.0f, 0.0f, 0.0f },
-      { 0.0f, 2.0f / 1280.0f, 0.0f, 0.0f },
-      { 0.0f, 0.0f, 2.0f / 1280.0f, -2.0f } },
-    { { 256.5f / 1280.0f, 0.0f, 0.0f, 0.0f },
-      { 0.0f, 256.5f / 1280.0f, 0.0f, 0.0f },
-      { 0.0f, 0.0f, 256.5f / 1280.0f, -256.5f } },
+static Mtx uiProjIdentity = {
+    { 1.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 1.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 1.0f, 0.0f },
 };
-
+static Mtx uiProj511 = {
+    { 511.0f / 1280.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 511.0f / 1280.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 511.0f / 1280.0f, -511.0f },
+};
+static Mtx uiProj2 = {
+    { 2.0f / 1280.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 2.0f / 1280.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 2.0f / 1280.0f, -2.0f },
+};
+static Mtx uiProj256 = {
+    { 256.5f / 1280.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 256.5f / 1280.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 256.5f / 1280.0f, -256.5f },
+};
 
 s32 lbl_803CB810 = -1;
 u32 uiDrawLoopEnd = TEXTURE_TAG_COUNT;
@@ -55,12 +86,12 @@ int fn_80034BCC(UIAnchorQuery* query) {
 
     for (child = lbl_803CBC9C->firstChild; child != NULL; child = child->next) {
         if (child->parent->elementIndex == query->key[0] && child->anchorSub == query->key[1]) {
-            PSMTXCopy(*query->matrix, (MtxPtr)((u8*)child + 0x78));
+            PSMTXCopy(*query->matrix, child->anchor);
             child->unk74[0] = query->rgba[0] * ((u8*)&child->rgba)[0] / 255;
             child->unk74[1] = query->rgba[1] * ((u8*)&child->rgba)[1] / 255;
             child->unk74[2] = query->rgba[2] * ((u8*)&child->rgba)[2] / 255;
             child->unk74[3] = query->rgba[3] * ((u8*)&child->rgba)[3] / 255;
-            child->attachedThisFrame = 1;
+            child->attachedThisFrame = TRUE;
         }
     }
     return 0;
@@ -126,7 +157,7 @@ void addGraphicsElementToScene(DrawingSceneStruct* node, UIRecordDescriptor* des
             rec->next = rec->parent->firstChild;
             rec->parent->firstChild = rec;
         }
-        for (j = 0; j < 10; j++) {
+        for (j = 0; j < UI_OVERRIDE_COUNT; j++) {
             rec->textureOverride[j] = UI_NO_OVERRIDE;
         }
         desc++;
@@ -143,7 +174,7 @@ UIRecord* allocateGraphicsSlot(UIRecordDescriptor* desc) {
 
     for (i = 0; i < UI_RECORD_COUNT; i++) {
         if (menuGraphicsStructures[i].flags == 0) {
-            for (slot = 0; slot < 0x360; slot++) {
+            for (slot = 0; slot < TEXTURE_TAG_COUNT; slot++) {
                 if (desc->tag == textureContainerTags[slot]) {
                     break;
                 }
@@ -181,7 +212,7 @@ UIRecord* allocateGraphicsSlot(UIRecordDescriptor* desc) {
 
             rec->frame = 0;
             rec->rate = 0x10000;
-            rec->attachedThisFrame = 0;
+            rec->attachedThisFrame = FALSE;
             PSMTXIdentity((void*)rec->unkC);
 
             return rec;
@@ -195,12 +226,11 @@ extern f32 lbl_803CBBE0;
 extern u8 lbl_803CBBE4;
 
 void fn_8000F534(UIRecord* rec, s32 arg);
-void fn_8000CC4C(void* layout, void* part, u16* override, s32 arg4, s32 arg5);
+void fn_8000CC4C(void* layout, void* part, void* src, u32 offset, u32 size);
 void fn_800B24D4(s32 arg);
 void fn_800B27DC(void* proj, s32 arg);
 
 void maybeProcessUIUpdates(void) {
-    Mtx* mtxTable = lbl_800F78E0;
     UIRecord* rec;
     s32 i;
     s32 j;
@@ -209,29 +239,29 @@ void maybeProcessUIUpdates(void) {
     Mtx mtxB;
     u32 rgba;
     u8 result;
-    u8* sub;
+    LayoutFrameInfo* frame;
     Mtx* baseMtx;
     f32 scale;
     u32 arg6;
     Mtx mtxA;
-    u8* part;
+    UIPart* part;
 
     if (g_PadInput[0].hold & INPUT_BUTTON_START) {
-        held = *(u16*)((u8*)&g_PadInput + 0x64);
-        if (held & 1) {
+        held = g_PadInput[3].rep;
+        if (held & INPUT_BUTTON_LEFT) {
             if ((s32)uiDrawLoopEnd > (s32)uiDrawLoopStart) {
                 uiDrawLoopEnd--;
             }
-        } else if (held & 2) {
-            if ((s32)uiDrawLoopEnd < 0x360) {
+        } else if (held & INPUT_BUTTON_RIGHT) {
+            if ((s32)uiDrawLoopEnd < TEXTURE_TAG_COUNT) {
                 uiDrawLoopEnd++;
             }
         }
-        if (held & 4) {
+        if (held & INPUT_BUTTON_DOWN) {
             if ((s32)uiDrawLoopStart > 0) {
                 uiDrawLoopStart--;
             }
-        } else if (held & 8) {
+        } else if (held & INPUT_BUTTON_UP) {
             if ((s32)uiDrawLoopStart < (s32)uiDrawLoopEnd) {
                 uiDrawLoopStart++;
             }
@@ -253,7 +283,7 @@ void maybeProcessUIUpdates(void) {
             }
             continue;
         }
-        if (rec->parent != NULL && rec->attachedThisFrame == 0) {
+        if (rec->parent != NULL && !rec->attachedThisFrame) {
             if (rec->flags & UI_FLAG_TEXT) {
                 fn_8000F534(rec, 0);
             }
@@ -264,21 +294,21 @@ void maybeProcessUIUpdates(void) {
 
         if (rec->unk69[7] != 0) {
             fn_800B27DC(lbl_801F8640, 0);
+            baseMtx = &uiProjIdentity;
             fn_800B21A8(rec->unk69[8]);
-            baseMtx = &mtxTable[0];
         } else {
             fn_800B27DC(lbl_801F8680, 0);
             if (rec->layer == 0x15) {
-                baseMtx = &mtxTable[3];
+                baseMtx = &uiProj256;
                 lbl_803CBBE0 = 256.5f;
                 fn_800B216C(GX_TRUE, GX_LEQUAL, GX_FALSE);
             } else {
                 if (rec->layer >= 0xf && rec->layer <= 0x16) {
                     lbl_803CBBE0 = 511.0f;
-                    baseMtx = &mtxTable[1];
+                    baseMtx = &uiProj511;
                 } else {
                     lbl_803CBBE0 = 2.0f;
-                    baseMtx = &mtxTable[2];
+                    baseMtx = &uiProj2;
                 }
                 fn_800B21A8(rec->unk69[8]);
             }
@@ -315,11 +345,12 @@ void maybeProcessUIUpdates(void) {
         lbl_803CBBE4 = rec->unk69[7];
         rgba = *(u32*)rec->unk74;
 
-        for (j = 0; j < 10; j++) {
+        for (j = 0; j < UI_OVERRIDE_COUNT; j++) {
             if (rec->textureOverride[j] != UI_NO_OVERRIDE) {
-                part = *(u8**)(*(u8**)(*(u8**)((u8*)textureContainerSlots[rec->textureSlot].layout + 8) + rec->elementIndex * 4 + 8) + j * 4 + 8);
-                sub = part + 4;
-                fn_8000CC4C(textureContainerSlots[rec->textureSlot].layout, part, &rec->textureOverride[j], (u32)(sub + 6) - (u32)sub, 2);
+                part = getTableEntry(getTableEntry(ELEMENT_TABLE(rec->textureSlot), rec->elementIndex), j);
+                frame = part->frames;
+                fn_8000CC4C(textureContainerSlots[rec->textureSlot].layout, part, &rec->textureOverride[j],
+                            (u32)&frame->textureIndex - (u32)frame, sizeof(u16));
             }
         }
 
@@ -336,7 +367,7 @@ void maybeProcessUIUpdates(void) {
             rec->unk69[0] = result;
         }
 
-        rec->attachedThisFrame = 0;
+        rec->attachedThisFrame = FALSE;
         if (rec->playMode == UI_PLAY_FORWARD) {
             switch (rec->unk69[0]) {
             case 0:
@@ -471,8 +502,8 @@ s32 diskReadRelated(void *arg0, s32 arg1) {
 static inline int findTextureContainerSlot(int id) {
     int i;
 
-    /* The scan bound is 0x360 entries, well past TEXTURE_SLOT_COUNT. */
-    for (i = 0; i < 0x360; i++) {
+    /* Scans every tag, well past TEXTURE_SLOT_COUNT. */
+    for (i = 0; i < TEXTURE_TAG_COUNT; i++) {
         if (id == textureContainerTags[i]) {
             return i;
         }
@@ -528,7 +559,7 @@ void unregisterObjectByID(int id) {
 int fn_80035DD4(int id) {
     int i;
 
-    for (i = 0; i < 0x360; i++) {
+    for (i = 0; i < TEXTURE_TAG_COUNT; i++) {
         if (id == textureContainerTags[i]) {
             return i;
         }
@@ -543,54 +574,56 @@ void fn_80035ED0(int handle) {
 void fn_80035EEC(int frame, int handle) {
     if (menuGraphicsStructures[handle].frame > (u32)(frame << 16)) {
         menuGraphicsStructures[handle].frame = frame << 16;
-        menuGraphicsStructures[handle].playMode = 0;
+        menuGraphicsStructures[handle].playMode = UI_PLAY_STOP;
     }
 }
 
-u8* fn_80035F20(int id, int handle, u16 index, s16 partSel) {
+LayoutFrameInfo* fn_80035F20(int id, int handle, u16 index, s16 partSel) {
     int slot = findTextureContainerSlot(id);
-    u8* elem;
-    u32* partPtr;
-    u8* part;
-    u8* rec;
     u32 n;
-    s32 cnt;
+    UIPart** partPtr;
+    LayoutFrameInfo* frame;
+    UIPointerTable* element;
+    UIPart* part;
+    s32 count;
 
     if (slot == -1) {
         OSPanic("spani_default.c", 0x31C, "It is a number not registered. \n");
     }
-    elem = (u8*)(menuGraphicsStructures[handle].elementIndex * 4 + 8);
-    elem = *(u8**)(*(u8**)((u8*)textureContainerSlots[slot].layout + 8) + (u32)elem);
-    n = *(u32*)elem - 1;
-    partPtr = (u32*)(elem + n * 4 + 8);
+    n = menuGraphicsStructures[handle].elementIndex;
+    element = ELEMENT_TABLE(slot)->entries[n];
+    n = element->count;
+    n--;
+    partPtr = (UIPart**)&element->entries[n];
     if (partSel == -1) {
-        part = (u8*)*partPtr;
-        cnt = *(u16*)part;
-        rec = part + cnt * 0x50 + 4;
+        UIPart* lastPart = *partPtr;
+        s32 left = lastPart->count;
+
+        frame = &lastPart->frames[left];
         do {
-            rec -= 0x50;
-        } while (--cnt != 0);
-        return rec + index * 0x50;
+            frame--;
+        } while (--left != 0);
+        return &frame[index];
     }
     do {
-        part = (u8*)*partPtr;
+        part = *partPtr;
         partPtr--;
-        cnt = *(u16*)part;
-        rec = part + cnt * 0x50 + 4;
+        count = part->count;
+        frame = &part->frames[count];
         do {
             if (n == partSel) {
                 goto found;
             }
-            rec -= 0x50;
-        } while (--cnt != 0);
+            frame--;
+        } while (--count != 0);
     } while (--n != 0);
 found:
-    if (cnt != 0) {
+    if (count != 0) {
         do {
-            rec -= 0x50;
-        } while (--cnt != 0);
+            frame--;
+        } while (--count != 0);
     }
-    return rec;
+    return frame;
 }
 
 void fn_80036134(void* scene, int handle, u32 part, int handle2) {
@@ -626,136 +659,137 @@ void fn_80036270(void* scene, int handle, u32 part, int frame, s16* outX, s16* o
 void fn_800362F0(void* scene, int handle) {
     s32 i;
 
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < UI_OVERRIDE_COUNT; i++) {
         ICON_RECORD(scene, handle)->textureOverride[i] = UI_NO_OVERRIDE;
     }
 }
 
-#define ICON_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[((MenuScene*)(scene))->firstHandle + (i)].object)
+static inline u16 getFrameTexture(int slot, int element, int frame) {
+    LayoutFrameInfo info;
+
+    if (fn_8000CEF0(textureContainerSlots[slot].layout, element, 0, frame, &info)) {
+        return info.textureIndex;
+    }
+    return 0;
+}
 
 void load_Icon(void* scene, int handle, u32 part, u32 element, int frame) {
-    LayoutFrameInfo info;
     u16 texture;
     u16* overrides;
 
-    if (part < 10) {
-        if (fn_8000CEF0(textureContainerSlots[ICON_RECORD(scene, handle)->textureSlot].layout, element, 0, frame, &info)) {
-            texture = info.textureIndex;
-        } else {
-            texture = 0;
-        }
+    if (part < UI_OVERRIDE_COUNT) {
+        texture = getFrameTexture(ICON_RECORD(scene, handle)->textureSlot, element, frame);
         overrides = ICON_RECORD(scene, handle)->textureOverride;
         overrides[part] = texture;
     }
 }
 
-#define ICON_RECORD(scene, i) ((UIRecord*)graphicsRelatedArray[((MenuScene*)(scene))->firstHandle + (i)].object)
+static inline u32 getFrameColor(int slot, int element, int frame) {
+    LayoutFrameInfo info;
+
+    if (fn_8000CEF0(textureContainerSlots[slot].layout, element, 0, frame, &info)) {
+        return info.color;
+    }
+    return 0;
+}
 
 void setIndicatorSlotState(DrawingSceneStruct* node, int slot, int handle, int elementBase, int state) {
-    u16 texture;
-    LayoutFrameInfo info;
     UIRecord* record;
+    UIPart* part;
+    u16 texture;
+    int textureSlot;
     u16 element;
-    int slotIndex;
-    u8* part;
-    u8* sub;
+    LayoutFrameInfo* frame;
 
     record = ICON_RECORD(node, slot);
     element = record->elementIndex;
-    slotIndex = record->textureSlot;
-    if (fn_8000CEF0(textureContainerSlots[slotIndex].layout, elementBase, 0, state, &info)) {
-        texture = info.textureIndex;
-    } else {
-        texture = 0;
-    }
-    handle = handle * 4 + 8;
-    part = *(u8**)(*(u8**)(*(u8**)((u8*)textureContainerSlots[slotIndex].layout + 8) + element * 4 + 8) + handle);
-    sub = part + 4;
-    fn_8000CC4C(textureContainerSlots[slotIndex].layout, part, &texture, (u32)(sub + 6) - (u32)sub, 2);
+    textureSlot = record->textureSlot;
+    texture = getFrameTexture(textureSlot, elementBase, state);
+    part = getTableEntry(getTableEntry(ELEMENT_TABLE(textureSlot), element), handle);
+    frame = part->frames;
+    fn_8000CC4C(textureContainerSlots[textureSlot].layout, part, &texture, (u32)&frame->textureIndex - (u32)frame,
+                sizeof(texture));
 }
 
 void fn_8003656C(DrawingSceneStruct* node, int slot, int handle, int elementBase, int state) {
-    void* layout;
-    u8* sub;
-    u8* part;
-    int slotIndex;
-    u16 element;
     UIRecord* record;
-    LayoutFrameInfo info;
+    UIPart* part;
     u32 color;
+    void* layout;
+    int textureSlot;
+    u16 element;
+    LayoutFrameInfo* frame;
+
     record = ICON_RECORD(node, slot);
     element = record->elementIndex;
-    slotIndex = record->textureSlot;
-    if (fn_8000CEF0(layout = textureContainerSlots[slotIndex].layout, elementBase, 0, state, &info)) {
-        color = info.color;
-    } else {
-        color = 0;
-    }
-    handle = handle * 4 + 8;
-    part = *(u8**)(*(u8**)(*(u8**)((u8*)textureContainerSlots[slotIndex].layout + 8) + element * 4 + 8) + handle);
-    sub = part + 4;
-    fn_8000CC4C(layout, part, (u16*)&color, (u32)(sub + 0x1C) - (u32)sub, 4);
+    textureSlot = record->textureSlot;
+    layout = textureContainerSlots[textureSlot].layout;
+    color = getFrameColor(textureSlot, elementBase, state);
+    part = getTableEntry(getTableEntry(ELEMENT_TABLE(textureSlot), element), handle);
+    frame = part->frames;
+    fn_8000CC4C(layout, part, &color, (u32)&frame->color - (u32)frame, sizeof(color));
 }
 
 void fn_8003664C(int id, int handle, u16 value, s32 partSel) {
-    u8* rec;
+    LayoutFrameInfo* frame;
     u32 n;
-    u32* partPtr;
-    u8* elem;
-    u8* part;
     int slot = findTextureContainerSlot(id);
-    s32 cnt;
+    UIPart** partPtr;
+    UIPart* part;
+    s32 count;
+    UIPointerTable* element;
 
     if (slot == -1) {
         OSPanic("spani_default.c", 0x15E, "It is a number not registered. \n");
     }
-    elem = (u8*)(menuGraphicsStructures[handle].elementIndex * 4 + 8);
-    elem = *(u8**)(*(u8**)((u8*)textureContainerSlots[slot].layout + 8) + (u32)elem);
-    n = *(u32*)elem - 1;
-    partPtr = (u32*)(elem + n * 4 + 8);
+    n = menuGraphicsStructures[handle].elementIndex;
+    element = ELEMENT_TABLE(slot)->entries[n];
+    n = element->count;
+    n--;
+    partPtr = (UIPart**)&element->entries[n];
     do {
-        part = (u8*)*partPtr;
+        part = *partPtr;
         partPtr--;
-        cnt = *(u16*)part;
-        rec = part + cnt * 0x50 + 4;
+        count = part->count;
+        frame = &part->frames[count];
         do {
-            rec -= 0x50;
-            cnt--;
-            if (rec[4] != 0 && n == partSel) {
-                *(u16*)(rec + 6) = value;
+            count--;
+            frame--;
+            if (frame->unk4 != 0 && n == partSel) {
+                frame->textureIndex = value;
             }
-        } while (cnt != 0);
+        } while (count != 0);
     } while (--n != 0);
 }
 
 u16 fn_80036824(int id, int handle, u16 index) {
     int slot = findTextureContainerSlot(id);
     s32 n;
-    u32* partPtr;
-    u8* rec;
-    u8* elem;
-    u8* part;
-    s32 cnt;
+    UIPart** partPtr;
+    LayoutFrameInfo* frame;
+    UIPointerTable* element;
+    UIPart* part;
+    s32 count;
 
     if (slot == -1) {
         OSPanic("spani_default.c", 0x12A, "It is a number not registered. \n");
     }
-    elem = *(u8**)(*(u8**)((u8*)textureContainerSlots[slot].layout + 8) + handle * 4 + 8);
-    n = *(u32*)elem;
+    element = ELEMENT_TABLE(slot)->entries[handle];
+    n = element->count;
     n--;
-    partPtr = (u32*)(elem + n * 4 + 8);
+    partPtr = (UIPart**)&element->entries[n];
     do {
-        part = (u8*)*partPtr;
+        part = *partPtr;
         partPtr--;
-        cnt = *(u16*)part;
-        rec = part + cnt * 0x50 + 4;
+        count = part->count;
+        frame = &part->frames[count];
         do {
-            cnt--;
-            rec -= 0x50;
-            if (cnt == index) {
-                return *(u16*)(rec + 6);
+            count--;
+            frame--;
+            if (count == index) {
+                return frame->textureIndex;
             }
-        } while (cnt != 0);
+        } while (count != 0);
     } while (--n != 0);
     return 0;
 }
