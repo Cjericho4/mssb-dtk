@@ -1,6 +1,7 @@
 #include "menus/text_65E50.h"
 #include "text/text.h"
 #include "HugeAnimStruct.h"
+#include "Unknown/File_0x80034e20.h"
 
 // Local prototypes for symbols owned by other units.
 s16 fn_2_53BC8(void *arg0);
@@ -14,12 +15,12 @@ extern u8 lbl_800E869C[];
 extern u8 lbl_80354768[];
 extern s16 lbl_2_data_2E80[];
 
-static void clearRecFlag2(TextScene *scene, TextHandleRec *rec) {
-    graphicsRelatedArray[scene->firstHandle + rec->handle].object->flags &= ~2;
+static void hideRec(TextScene *scene, TextHandleRec *rec) {
+    graphicsRelatedArray[scene->firstHandle + rec->handle].object->flags &= ~UI_FLAG_VISIBLE;
 }
 
-static void setRecFlag2(TextScene *scene, TextHandleRec *rec) {
-    graphicsRelatedArray[scene->firstHandle + rec->handle].object->flags |= 2;
+static void showRec(TextScene *scene, TextHandleRec *rec) {
+    graphicsRelatedArray[scene->firstHandle + rec->handle].object->flags |= UI_FLAG_VISIBLE;
 }
 
 // Shared state machine body for the record handlers that also touch the
@@ -33,11 +34,11 @@ static void stepRecObjectState(TextScene *scene, TextHandleRec *rec) {
     }
     switch (rec->state) {
     case 0:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         rec->state = 0x26;
         break;
     case 2:
-        setRecFlag2(scene, rec);
+        showRec(scene, rec);
         obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
         *(u8 *)((u8 *)obj + 0x68) = 1;
         rec->state = 0x25;
@@ -55,7 +56,7 @@ static void stepRecObjectState(TextScene *scene, TextHandleRec *rec) {
         }
         break;
     case 7:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         break;
     case 0x25:
         break;
@@ -73,52 +74,54 @@ static void tickRecTimer(TextScene *scene, TextHandleRec *rec) {
 
     *timer = prev - 1;
     if (prev <= 0) {
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
     }
 }
 
-static void setRecObjectField5C(TextScene *scene, TextHandleRec *rec, u32 value) {
+static void setRecFrame(TextScene *scene, TextHandleRec *rec, u32 value) {
     GraphicsArrayEntry *entry = &graphicsRelatedArray[scene->firstHandle + rec->handle];
 
-    *(u32 *)((u8 *)entry->object + 0x5C) = value;
+    entry->object->frame = value;
 }
 
-static void setRecObject68(TextScene *scene, TextHandleRec *rec, u8 value) {
+static void setRecPlayMode(TextScene *scene, TextHandleRec *rec, u8 value) {
     GraphicsArrayEntry *entry = &graphicsRelatedArray[scene->firstHandle + rec->handle];
 
-    *(u8 *)((u8 *)entry->object + 0x68) = value;
+    ((UIRecord *)entry->object)->playMode = value;
 }
 
 // Flag 2 and the object's +0x68 byte both follow whether the work-area
 // s16 at +0x197706 matches this record's unk10.
 static void syncRecFlag2(TextScene *scene, TextHandleRec *rec) {
     if (*(s16 *)(lbl_2_bss_1A824C + 0x197706) == rec->unk10) {
-        setRecFlag2(scene, rec);
-        setRecObject68(scene, rec, 1);
+        showRec(scene, rec);
+        setRecPlayMode(scene, rec, 1);
     } else {
-        clearRecFlag2(scene, rec);
-        setRecObject68(scene, rec, 0);
+        hideRec(scene, rec);
+        setRecPlayMode(scene, rec, 0);
     }
 }
 
-// Level byte for this record's object follows the work-area s16 at +0x1976FE.
+// Plays this record's animation forward up to frame 5 while the work-area
+// s16 at +0x1976FE selects it (unkA), and backward to frame 0 otherwise.
 static void syncRecLevel(TextScene *scene, TextHandleRec *rec) {
-    TextGraphicsObject *obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
-    u32 level = *(u32 *)((u8 *)obj + 0x5C) >> 16;
+    TextGraphicsObject *obj;
 
     if (*(s16 *)(lbl_2_bss_1A824C + 0x1976FE) == rec->unkA) {
-        if (level < 5) {
-            setRecObject68(scene, rec, 1);
+        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+        if ((obj->frame >> 16) >= 5) {
+            obj->frame = 0x50000;
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
         } else {
-            *(u32 *)((u8 *)obj + 0x5C) = 0x50000;
-            setRecObject68(scene, rec, 0);
+            ((UIRecord *)obj)->playMode = UI_PLAY_FORWARD;
         }
     } else {
-        if (level != 0) {
-            setRecObject68(scene, rec, 4);
+        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
+        if ((obj->frame >> 16) == 0) {
+            obj->frame = 0;
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
         } else {
-            *(u32 *)((u8 *)obj + 0x5C) = 0;
-            setRecObject68(scene, rec, 0);
+            ((UIRecord *)obj)->playMode = UI_PLAY_BACKWARD;
         }
     }
 }
@@ -128,9 +131,9 @@ static void syncRecFlag2ByWork(TextScene *scene, TextHandleRec *rec) {
     s16 work = *(s16 *)(lbl_2_bss_1A824C + 0x197730);
 
     if (work == 2 || work == 5) {
-        setRecFlag2(scene, rec);
+        showRec(scene, rec);
     } else {
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
     }
 }
 
@@ -145,12 +148,12 @@ static void stepRecWorkState(TextScene *scene, TextHandleRec *rec) {
     }
     switch (rec->state) {
     case 0:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         rec->state = 0x26;
         break;
     case 2:
         syncRecFlag2ByWork(scene, rec);
-        setRecObject68(scene, rec, 1);
+        setRecPlayMode(scene, rec, 1);
         rec->state = 0x25;
         break;
     case 8:
@@ -200,11 +203,11 @@ static void stepRecFlag2State(TextScene *scene, TextHandleRec *rec) {
     }
     switch (rec->state) {
     case 0:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         rec->state = 0x26;
         break;
     case 2:
-        setRecFlag2(scene, rec);
+        showRec(scene, rec);
         rec->state = 0x25;
         break;
     case 5:
@@ -216,7 +219,7 @@ static void stepRecFlag2State(TextScene *scene, TextHandleRec *rec) {
         prev = *timer;
         *timer = prev - 1;
         if (prev <= 0) {
-            clearRecFlag2(scene, rec);
+            hideRec(scene, rec);
         }
         break;
     case 0x25:
@@ -263,7 +266,7 @@ void fn_2_68260(u8 *obj) {
 
 // .text:0x00068234 size:0x2C mapped:0x806A72C8
 void fn_2_68234(TextScene *scene, TextHandleRec *rec) {
-    clearRecFlag2(scene, rec);
+    hideRec(scene, rec);
 }
 
 // .text:0x000681A0 size:0x94 mapped:0x806A7234
@@ -305,31 +308,30 @@ void fn_2_67D48(TextScene *scene, TextHandleRec *rec) {
     }
     switch (rec->state) {
     case 0:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         rec->state = 0x26;
         break;
     case 2:
-        setRecFlag2(scene, rec);
-        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
-        *(u32 *)((u8 *)obj + 0x5C) = 0;
+        showRec(scene, rec);
+        setRecFrame(scene, rec, 0);
         rec->state = 0x25;
         break;
     case 0x25:
         syncRecLevel(scene, rec);
         break;
     case 5:
-        setRecObject68(scene, rec, 4);
+        setRecPlayMode(scene, rec, UI_PLAY_BACKWARD);
         rec->state = 6;
         break;
     case 6:
         obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
-        if ((*(u32 *)((u8 *)obj + 0x5C) >> 16) == 0) {
-            setRecObject68(scene, rec, 0);
+        if ((obj->frame >> 16) == 0) {
+            setRecPlayMode(scene, rec, UI_PLAY_STOP);
             rec->state = 7;
         }
         break;
     case 7:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         break;
     }
     load_Icon(scene, rec->handle, 2, 0x3A, rec->unkA);
@@ -349,62 +351,62 @@ void fn_2_67780(TextScene *scene, TextHandleRec *rec) {
     }
     switch (rec->state) {
     case 0:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         rec->state = 0x26;
         break;
     case 2:
-        setRecFlag2(scene, rec);
-        setRecObjectField5C(scene, rec, 0x50000);
+        showRec(scene, rec);
+        setRecFrame(scene, rec, 0x50000);
         loadIconFromWork(scene, rec);
         rec->state = 0x25;
         break;
     case 30:
-        setRecObjectField5C(scene, rec, 0x50000);
-        setRecObject68(scene, rec, 4);
+        setRecFrame(scene, rec, 0x50000);
+        setRecPlayMode(scene, rec, 4);
         rec->state = 0x1F;
         break;
     case 31:
         if (recObjectLevel(scene, rec) == 0) {
             loadIconFromWork(scene, rec);
-            setRecObjectField5C(scene, rec, 0xA0000);
-            setRecObject68(scene, rec, 4);
+            setRecFrame(scene, rec, 0xA0000);
+            setRecPlayMode(scene, rec, 4);
             rec->state = 0x20;
         }
         break;
     case 32:
         if (recObjectLevel(scene, rec) <= 5) {
-            setRecObjectField5C(scene, rec, 0x50000);
-            setRecObject68(scene, rec, 0);
+            setRecFrame(scene, rec, 0x50000);
+            setRecPlayMode(scene, rec, 0);
             rec->state = 0x26;
         }
         break;
     case 33:
-        setRecObjectField5C(scene, rec, 0x50000);
-        setRecObject68(scene, rec, 1);
+        setRecFrame(scene, rec, 0x50000);
+        setRecPlayMode(scene, rec, 1);
         rec->state = 0x22;
         break;
     case 34:
         if (recObjectLevel(scene, rec) >= 0xA) {
             loadIconFromWork(scene, rec);
-            setRecObjectField5C(scene, rec, 0);
-            setRecObject68(scene, rec, 1);
+            setRecFrame(scene, rec, 0);
+            setRecPlayMode(scene, rec, 1);
             rec->state = 0x23;
         }
         break;
     case 35:
         if (recObjectLevel(scene, rec) >= 5) {
-            setRecObjectField5C(scene, rec, 0x50000);
-            setRecObject68(scene, rec, 0);
+            setRecFrame(scene, rec, 0x50000);
+            setRecPlayMode(scene, rec, 0);
             rec->state = 0x26;
         }
         break;
     case 8:
         loadIconFromWork(scene, rec);
-        setRecObjectField5C(scene, rec, 0x50000);
+        setRecFrame(scene, rec, 0x50000);
         rec->state = 0x26;
         break;
     case 5:
-        setRecObjectField5C(scene, rec, 0x50000);
+        setRecFrame(scene, rec, 0x50000);
         break;
     case 0x25:
         break;
@@ -430,21 +432,19 @@ void fn_2_671DC(TextScene *scene, TextHandleRec *rec) {
 // .text:0x00066FC8 size:0x214 mapped:0x806A605C
 void fn_2_66FC8(TextScene *scene, TextHandleRec *rec) {
     s16 result = fn_2_53BC8(rec);
-    TextGraphicsObject *obj;
 
     if (result != -1) {
         rec->state = result;
     }
     switch (rec->state) {
     case 0:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         rec->state = 0x26;
         break;
     case 2:
         load_Icon(scene, rec->handle, 2, 0x3A, rec->unkA);
-        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
-        setRecFlag2(scene, rec);
-        *(u32 *)((u8 *)obj + 0x5C) = 0;
+        showRec(scene, rec);
+        setRecFrame(scene, rec, 0);
         rec->state = 0x25;
         break;
     case 1:
@@ -477,7 +477,7 @@ void fn_2_66AEC(TextScene *scene, TextHandleRec *rec) {
     }
     switch (rec->state) {
     case 0:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         rec->state = 0x26;
         break;
     case 2:
@@ -488,7 +488,7 @@ void fn_2_66AEC(TextScene *scene, TextHandleRec *rec) {
         } else {
             *(u32 *)((u8 *)entry->object + 0x5C) = 0x10000;
         }
-        setRecFlag2(scene, rec);
+        showRec(scene, rec);
         rec->state = 0x25;
         break;
     case 5:
@@ -513,26 +513,26 @@ void fn_2_66884(TextScene *scene, TextHandleRec *rec) {
     }
     switch (rec->state) {
     case 0:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         rec->state = 0x26;
         break;
     case 2:
         kind = lbl_2_bss_1A8240[rec->unk10 + 0x400];
         switch (kind) {
         case 0:
-            clearRecFlag2(scene, rec);
+            hideRec(scene, rec);
             break;
         case 1:
-            setRecFlag2(scene, rec);
-            setRecObjectField5C(scene, rec, 0x20000);
+            showRec(scene, rec);
+            setRecFrame(scene, rec, 0x20000);
             break;
         case 2:
-            setRecFlag2(scene, rec);
-            setRecObjectField5C(scene, rec, 0x10000);
+            showRec(scene, rec);
+            setRecFrame(scene, rec, 0x10000);
             break;
         case 3:
-            setRecFlag2(scene, rec);
-            setRecObjectField5C(scene, rec, 0);
+            showRec(scene, rec);
+            setRecFrame(scene, rec, 0);
             break;
         }
         rec->state = 0x25;
@@ -560,7 +560,7 @@ void fn_2_6675C(TextScene *scene, TextHandleRec *rec) {
     }
     switch (rec->state) {
     case 0:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         rec->state = 0x26;
         break;
     case 2:
@@ -575,7 +575,7 @@ void fn_2_6675C(TextScene *scene, TextHandleRec *rec) {
         prev = *timer;
         *timer = prev - 1;
         if (prev <= 0) {
-            clearRecFlag2(scene, rec);
+            hideRec(scene, rec);
         }
         break;
     case 0x25:
@@ -593,14 +593,14 @@ void fn_2_665C0(TextScene *scene, TextHandleRec *rec) {
     }
     switch (rec->state) {
     case 0:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         rec->state = 0x26;
         break;
     case 2:
         if (lbl_2_bss_1A8240[rec->unk10 + 0x400] == 3) {
-            clearRecFlag2(scene, rec);
+            hideRec(scene, rec);
         } else {
-            setRecFlag2(scene, rec);
+            showRec(scene, rec);
         }
         rec->state = 0x25;
         break;
@@ -625,7 +625,7 @@ void fn_2_6633C(TextScene *scene, TextHandleRec *rec) {
     }
     switch (rec->state) {
     case 0:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         rec->state = 0x26;
         break;
     case 2:
@@ -656,26 +656,27 @@ void fn_2_66038(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x00065E50 size:0x1E8 mapped:0x806A4EE4
 void fn_2_65E50(TextScene *scene, TextHandleRec *rec) {
+    u8 *table = lbl_80354768;
     s16 result = fn_2_53BC8(rec);
-    TextGraphicsObject *obj;
+    int charFlag;
 
     if (result != -1) {
         rec->state = result;
     }
     switch (rec->state) {
     case 0:
-        clearRecFlag2(scene, rec);
+        hideRec(scene, rec);
         rec->state = 0x26;
         break;
     case 2:
         load_Icon(scene, rec->handle, 1, 0x43, rec->unk10);
-        obj = graphicsRelatedArray[scene->firstHandle + rec->handle].object;
-        if (lbl_80354768[0xCF18 + lbl_800E869C[rec->unk10]] == 1) {
-            *(u32 *)((u8 *)obj + 0x5C) = 0;
+        charFlag = table[0xCF18 + lbl_800E869C[rec->unk10]];
+        if (charFlag == 1) {
+            setRecFrame(scene, rec, 0);
         } else {
-            *(u32 *)((u8 *)obj + 0x5C) = 0x10000;
+            setRecFrame(scene, rec, 0x10000);
         }
-        setRecFlag2(scene, rec);
+        showRec(scene, rec);
         rec->state = 0x25;
         break;
     case 5:

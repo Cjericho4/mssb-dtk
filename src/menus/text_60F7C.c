@@ -59,23 +59,32 @@ void fn_2_63570(TextScene *scene, TextHandleRec *rec) {
     if (result != -1) {
         rec->state = result;
     }
-    if (rec->state == 0) {
+    switch (rec->state) {
+    case 0:
         nodeClearFlag2(nodeOf(scene, rec));
         rec->state = 0x26;
-    } else if (rec->state == 2) {
+        break;
+    case 2:
         nodeSetFlag2(nodeOf(scene, rec));
         rec->state = 0x25;
-    } else if (rec->state == 5) {
+        break;
+    case 0x11:
+        rec->state = 0x25;
+        break;
+    case 5:
         *recTimer(rec) = 0x1A;
         rec->state = 6;
-    } else if (rec->state == 6) {
+        break;
+    case 6: {
         s16 timer = *recTimer(rec);
         *recTimer(rec) = timer - 1;
         if (timer <= 0) {
             nodeClearFlag2(nodeOf(scene, rec));
         }
-    } else if (rec->state == 0x11) {
-        rec->state = 0x25;
+        break;
+    }
+    case 0x25:
+        break;
     }
 }
 
@@ -174,40 +183,42 @@ void fn_2_62A38(TextScene *scene, TextHandleRec *rec) {
         nodeClearFlag2(nodeOf(scene, rec));
         rec->state = 0x26;
         break;
-    case 1:     case 3:     case 4:     case 8:     case 9:     case 0xA:     case 0xB:     case 0xC:
-    case 0xD:     case 0xE:     case 0xF:     case 0x10:     case 0x12:     case 0x13:     case 0x14:     case 0x15:
-    case 0x16:     case 0x17:     case 0x18:     case 0x19:     case 0x1A:     case 0x1B:     case 0x1C:     case 0x1D:
-    case 0x1E:     case 0x1F:     case 0x20:     case 0x21:     case 0x22:     case 0x23:     case 0x24:     case 0x25:
-        break;
     case 2:
-    case 0x11: {
-        s16 mode = workS16(0x76FA);
-        if (mode == 0) {
-            s16 value = workS16(0x72F0 + mode * 0x28 + rec->unkA * 8);
+    case 0x11:
+        if (workS16(0x76FA) == 0) {
+            s16 value;
+            s32 digit;
+            s32 hundreds;
             nodeSetW5C(nodeOf(scene, rec), 0);
             nodeSetFlag2(nodeOf(scene, rec));
-            nodeSetByte68(nodeOf(scene, rec), 1);
-            load_Icon(scene, rec->handle, 3, 6, value % 10);
-            load_Icon(scene, rec->handle, 4, 6, (value / 10) % 10);
-            load_Icon(scene, rec->handle, 5, 6, (value / 100) % 10);
+            nodeSetByte68(nodeOf(scene, rec), UI_PLAY_FORWARD);
+            value = *(s16 *)(workBase() + workS16(0x76FA) * 0x28 + (0x72F0 + rec->unkA * 8));
+            hundreds = (value / 100) % 10;
+            digit = value % 10;
+            load_Icon(scene, rec->handle, 3, 6, digit);
+            digit = (value / 10) % 10;
+            load_Icon(scene, rec->handle, 4, 6, digit);
+            digit = hundreds;
+            load_Icon(scene, rec->handle, 5, 6, digit);
         } else {
             nodeClearFlag2(nodeOf(scene, rec));
         }
         rec->state = 0x25;
         break;
-    }
     case 5:
-        nodeSetByte68(nodeOf(scene, rec), 4);
+        nodeSetByte68(nodeOf(scene, rec), UI_PLAY_BACKWARD);
         rec->state = 6;
         break;
     case 6:
         if ((nodeW5C(nodeOf(scene, rec)) >> 16) == 0) {
-            nodeSetByte68(nodeOf(scene, rec), 0);
+            nodeSetByte68(nodeOf(scene, rec), UI_PLAY_STOP);
             rec->state = 7;
         }
         break;
     case 7:
         nodeClearFlag2(nodeOf(scene, rec));
+        break;
+    case 0x25:
         break;
     }
 }
@@ -314,33 +325,47 @@ void fn_2_625B0(TextScene *scene, TextHandleRec *rec) {
 
 // .text:0x000623AC size:0x204 mapped:0x806A1440
 void fn_2_623AC(TextScene *scene, TextHandleRec *rec) {
+    u8 *settings = g_d_GameSettings;
     s16 result = fn_2_53BC8(rec);
     if (result != -1) {
         rec->state = result;
     }
-    if (rec->state == 0) {
+    switch (rec->state) {
+    case 0:
         nodeClearFlag2(nodeOf(scene, rec));
         rec->state = 0x26;
-    } else if (rec->state == 2 || rec->state == 0x11) {
-        s16 mode = workS16(0x76FA);
-        if (mode == 6 && g_d_GameSettings[0x12] > 1) {
-            s16 arg = (s16)workS32(0x72EC + mode * 0x28 + rec->unkA * 8);
-            nodeSetW5C(nodeOf(scene, rec), (u8)fn_8006C100(arg) << 16);
-            nodeSetFlag2(nodeOf(scene, rec));
-            rec->state = 0x25;
-        } else {
+        break;
+    case 2:
+    case 0x11: {
+        s16 mode = *(s16 *)(lbl_2_bss_1A824C + 0x1976FA);
+        if (mode == 6 && settings[0x12] <= 1) {
             nodeClearFlag2(nodeOf(scene, rec));
             rec->state = 0x25;
+        } else {
+            if (mode == 6) {
+                nodeSetW5C(nodeOf(scene, rec), (u8)fn_8006C100(*(s32 *)(workBase() + mode * 0x28 + (0x72EC + rec->unkA * 8))) << 16);
+                nodeSetFlag2(nodeOf(scene, rec));
+            } else {
+                nodeClearFlag2(nodeOf(scene, rec));
+            }
+            rec->state = 0x25;
         }
-    } else if (rec->state == 5) {
+        break;
+    }
+    case 5:
         *recTimer(rec) = 0x1A;
         rec->state = 6;
-    } else if (rec->state == 6) {
+        break;
+    case 6: {
         s16 timer = *recTimer(rec);
         *recTimer(rec) = timer - 1;
         if (timer <= 0) {
             nodeClearFlag2(nodeOf(scene, rec));
         }
+        break;
+    }
+    case 0x25:
+        break;
     }
 }
 

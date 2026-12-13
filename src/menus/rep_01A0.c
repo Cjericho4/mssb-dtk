@@ -11,8 +11,11 @@ extern bool32 sndSeqGetValid(s32 seqId);
 
 extern f32 menuSoundEffectVolume;
 extern u8 menuSoundEffectFadeActive;
-extern MenuSongEntry lbl_2_data_128[];
-extern SND_VOICEID currentMenuSoundEffectVoice;
+MenuSongEntry lbl_2_data_128[] = {
+    { 0x1F, 0x13, 0 },
+    { 0x1F, 0x14, 1 },
+};
+SND_VOICEID currentMenuSoundEffectVoice = SND_ID_ERROR;
 extern s16 lbl_2_bss_D958[];
 extern u32 menuMusicSequenceIds[];
 extern void **lbl_2_bss_D984;

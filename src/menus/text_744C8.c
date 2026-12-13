@@ -31,7 +31,43 @@ extern s32 lbl_2_bss_A844;
 void fn_2_73CBC(DrawingSceneStruct *node);
 void fn_2_73EFC(DrawingSceneStruct *node);
 extern u8 mapCaptainCursorPositionToCharID[];
-extern UIRecordDescriptor lbl_2_data_2D33C[];
+UIRecordDescriptor lbl_2_data_2D33C[35] = {
+    {0, 52, {0}, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 0x06, {0}, 1, 0},
+    {0, 58, {0}, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 0x06, {0}, 1, 0},
+    {0, 56, {0}, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 0x06, {0}, 1, 0},
+    {0, 57, {0}, 0xFFFFFFFF, 0, 8, 2, 0x06, {0}, 1, 6},
+    {0, 57, {0}, 0xFFFFFFFF, 0, 8, 2, 0x06, {0}, 1, 5},
+    {0, 57, {0}, 0xFFFFFFFF, 0, 8, 2, 0x06, {0}, 1, 4},
+    {0, 57, {0}, 0xFFFFFFFF, 0, 8, 2, 0x06, {0}, 1, 3},
+    {0, 57, {0}, 0xFFFFFFFF, 0, 8, 2, 0x06, {0}, 1, 2},
+    {0, 57, {0}, 0xFFFFFFFF, 0, 8, 2, 0x06, {0}, 1, 1},
+    {0, 57, {0}, 0xFFFFFFFF, 0, 8, 2, 0x06, {0}, 1, 0},
+    {0, 59, {0}, 0xFFFFFFFF, 1, 8, 2, 0x06, {0}, 1, 6},
+    {0, 59, {0}, 0xFFFFFFFF, 1, 8, 2, 0x06, {0}, 1, 5},
+    {0, 59, {0}, 0xFFFFFFFF, 1, 8, 2, 0x06, {0}, 1, 4},
+    {0, 59, {0}, 0xFFFFFFFF, 1, 8, 2, 0x06, {0}, 1, 3},
+    {0, 59, {0}, 0xFFFFFFFF, 1, 8, 2, 0x06, {0}, 1, 2},
+    {0, 59, {0}, 0xFFFFFFFF, 1, 8, 2, 0x06, {0}, 1, 1},
+    {0, 59, {0}, 0xFFFFFFFF, 1, 8, 2, 0x06, {0}, 1, 0},
+    {0, 55, {0}, 0xFFFFFFFF, 0, 7, 3, 0x06, {0}, 1, 0},
+    {0, 55, {0}, 0xFFFFFFFF, 0, 7, 4, 0x06, {0}, 1, 0},
+    {0, 55, {0}, 0xFFFFFFFF, 0, 7, 5, 0x06, {0}, 1, 0},
+    {0, 55, {0}, 0xFFFFFFFF, 0, 7, 6, 0x06, {0}, 1, 0},
+    {0, 55, {0}, 0xFFFFFFFF, 0, 7, 7, 0x06, {0}, 1, 0},
+    {0, 55, {0}, 0xFFFFFFFF, 0, 7, 8, 0x06, {0}, 1, 0},
+    {0, 55, {0}, 0xFFFFFFFF, 0, 7, 9, 0x06, {0}, 1, 0},
+    {0, 53, {0}, 0xFFFFFFFF, 0, 7, 2, 0x06, {0}, 1, 6},
+    {0, 53, {0}, 0xFFFFFFFF, 0, 7, 2, 0x06, {0}, 1, 5},
+    {0, 53, {0}, 0xFFFFFFFF, 0, 7, 2, 0x06, {0}, 1, 4},
+    {0, 53, {0}, 0xFFFFFFFF, 0, 7, 2, 0x06, {0}, 1, 3},
+    {0, 53, {0}, 0xFFFFFFFF, 0, 7, 2, 0x06, {0}, 1, 2},
+    {0, 53, {0}, 0xFFFFFFFF, 0, 7, 2, 0x06, {0}, 1, 1},
+    {0, 53, {0}, 0xFFFFFFFF, 0, 7, 2, 0x06, {0}, 1, 0},
+    {0, 49, {0}, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 0x06, {0}, 1, 0},
+    {0, 48, {0}, 0xFFFFFFFF, 1, 7, 31, 0x06, {0}, 1, 0},
+    {0, 48, {0}, 0xFFFFFFFF, 0, 7, 31, 0x06, {0}, 1, 0},
+    {UI_DESC_END},
+};
 void load_Icon(void *scene, int handle, u32 part, u32 element, int frame);
 s32 fn_80036214(MenuScene *scene, s32 arg1, s32 arg2, s32 size);
 s32 fn_2_8794(s32 arg0, s32 arg1);

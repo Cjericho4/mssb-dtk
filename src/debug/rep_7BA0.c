@@ -26,7 +26,11 @@ typedef struct RepScene {
     /* 0x15 */ u8 index;
 } RepScene;
 
-extern u8 movie1FileDescriptorDebug[];
+u32 movie1FileDescriptorDebug[][4] = {
+    {0, 0x05233458, 0x12000, 0x05233458},
+};
+// Zero-filled and never referenced by code; part of this file's .data.
+u32 lbl_1_data_112E8[6] = {0};
 extern MemoryStack lbl_80366158;
 
 extern s32 fn_800AD070(void);
@@ -86,7 +90,7 @@ void fn_1_282F4(void) {
         scene->step++;
         break;
     case 1:
-        fn_800ADB04(movie1FileDescriptorDebug + scene->index * 16, st->ctx, 1, 0);
+        fn_800ADB04(movie1FileDescriptorDebug[scene->index], st->ctx, 1, 0);
         scene->step++;
     case 2:
         if (fn_800ADAFC() != 0) {

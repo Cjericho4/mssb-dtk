@@ -2649,3 +2649,55 @@ The offsets in `text_37F04.c`, `text_3A8FC.c` and `text_50898.c` identify
 the earlier cuts. Keep these paths for the headers, build entries and
 matching checkpoints. Use `config/GYQE01/menus/splits.txt` to look up
 the current boundaries.
+
+## 2026-12-13: debug `rep_7BA0.c` owns `.data 0x112D8-0x11300`
+
+`movie1FileDescriptorDebug` (one 16-byte movie descriptor) is read only by
+`rep_7BA0.c`, which links between `rep_7A28.c` and `rep_7BF0.c`, the units on
+either side of the range. The 24 zero bytes after it (`lbl_1_data_112E8`) are
+part of the same object: with only the descriptor, `rep_7BF0`'s `.data` linked
+at `0x112E8` and debug.rel failed, so they are not alignment padding.
+
+Still unowned: `.data 0x1F0-0x200` (16 zero bytes, no references) and the common
+`.bss` from `0x472B0`. The 16 bytes are not `rep_0010.c`'s tail (a zero array
+defined at the end of the file is emitted before its jump tables, while the
+target has it after them) and not `rep_00B0.c`'s head (`fn_1_19AC` addresses its
+data from `0x200`; with the zeros first it addresses from `0x1F0`). Giving
+`rep_00B0` `align:32` instead fails the link. It may be a data-only unit.
+
+## 2026-12-13: menus.rel `.data` owners
+
+Thirteen of the fifteen auto `.data` units were given to their units (all
+`4 files OK`, no score drops). Evidence per range is which unit's code reads
+the objects, plus link order:
+
+| Range | Owner | Evidence |
+|---|---|---|
+| `0x128-0x138`, `0x138-0x180` | `rep_01A0`, `yd_step` | song table and voice id read by `rep_01A0`; screen-function table read by `yd_step` |
+| `0x720-0x1000` | `text_0323C` | the 0x2C4 debug-menu table opens a TU at `0x720` (data not yet in C) |
+| `0x4B90-0x4C64` | `text_1B1BC` (start moved) | only it reads `4B90`/`4BA0`/`4BA8` |
+| `0x4C68-0x11F10` | `rep_0788` (start moved) | read almost only by `rep_0788` |
+| `0x124A8-0x133CC` | `text_4078C` (start moved) | reached only through `12C0C`/`12CE8` |
+| `0x13460-0x1F4D8` | `text_4D960` | 641 scripts reached only through its table `1E99C` |
+| `0x1F4D8-0x1F8EC` | `text_50898` | debug-menu table opens a TU at `1F4D8` |
+| `0x1F8F0-0x208A0` | `text_53408` | debug-menu table opens a TU at `1F8F0`; `dictionary`'s `fn_2_54BB0` uses it as a pooled base, so the two are likely one TU |
+| `0x20BF0-0x29768` | `text_579B4` | the only unit in the slot |
+| `0x2A1E8-0x2A3C0` | `rep_0B08` | its state-function tables |
+| `0x2A3C0-0x2D33C` | `text_71EC4` | debug-menu table opens a TU (data not yet in C) |
+| `0x2D33C-0x2D920` | `text_744C8` (start moved) | `2D33C` read only by it |
+| `0x2D998-0x2E608` | `text_82CF0` (start moved) | pooled base reaching `2DC84`/`2E2EC` (data not yet in C) |
+| `0x2F990-0x2FFF8` | `rep_0F60` (start moved) | every object read by it |
+| `0x2FFF8-0x307EC` | `text_8ED4C` | same layout as main_menu's header block; `rep_0FD8` would link the same (medium confidence) |
+| `0x307F0-0x30918` | `rep_1028` | its function tables; `text_92394`'s tables hold functions of both, so they are likely one TU |
+| `0x30918-0x312A4` | `text_94854` | debug-menu table opens a TU; only it reads `30D04`/`311E4` |
+
+Left unassigned (low confidence, user decision): `0x2E40-0x4B90` (shared tables,
+no reader in the slot; `rep_06E0`, `rep_0730` or `challenge_file_select` all
+link the same) and `0x12298-0x12350`'s first 0x10 (`text_37F04` or
+`text_3A8FC`). The 4-byte gaps at `0x71C`, `0x4C64`, `0x1F8EC`, `0x20BEC`,
+`0x2A1E4`, `0x2F98C` and `0x307EC` are alignment padding.
+
+Lessons: objdiff can score `.data` 100% while the REL fails (a missing 8-align pad,
+or a byte object split off its neighbour), so `4 files OK` decides. Claiming
+leading data that is not yet defined in C drops a NonMatching unit's `.data`
+score until it is defined.

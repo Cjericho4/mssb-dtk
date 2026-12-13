@@ -12,6 +12,38 @@
 #include "Unknown/File_0x80062a50.h"
 #include "Unknown/File_0x800acf14.h"
 #include "Unknown/orderchange.h"
+#include "menus/debug_menu_text.h"
+#include "game/match_setup/match_loading.h"
+
+DebugMenuText lbl_2_data_1F4D8 = {
+    { "BAT FIRST", "BAT LAST" },
+    "FL",
+    "PC",
+    { "RR", "RL", "LR", "LL" },
+    { "OFF", "ON" },
+    { "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET" },
+    { "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>" },
+    { 0x0000FF0F, 0x0000880F, 0x00000FFF, 0x0000088F, 0x0000F0FF, 0x0000808F, 0x0000F00F, 0x0000800F },
+    { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 },
+    { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
+    { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 },
+};
+
+u8 lbl_2_data_1F79C[0x28] = {
+    2, 5, 4, 3, 8, 3, 4, 5, 2, 6, 0, 1, 8, 6, 7, 1, 2, 0, 7, 4,
+    4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
+};
+
+char lbl_2_data_1F7C4[6][0x20] = {
+    "FIRST", "CONTINUE", "STRONG FIRST", "COPY", "DELETE", "CANCEL",
+};
+
+MatchFileDescriptor challengeMapTexturesFileDescriptor[1] = {
+    { 0x0000040B, 0x400B2CB8, 0x18E3F000, 0x00053454 },
+};
+MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1] = {
+    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
+};
 
 extern u8 *lbl_2_bss_1A824C;
 extern s16 lbl_2_bss_9E08;
