@@ -1,15 +1,25 @@
-# main/Unknown/File_0x80040fe0  (7/8 functions matched)
+# main/Unknown/File_0x80040fe0  (.text 97.30%, 7/8 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_800415A8 | pending | 95.20 | loop-continue gotos removed by user decision (were 99.94); see top note |
+| fn_800415A8 | pending | 95.86 | Structured variant scan. Check the two empty-slot loops. |
 
 ## fn_800415A8
-**User decision (2026-12-11): no loop-continue gotos, accept the lower score.** The three
-non-exit gotos (`goto next_bj`, `goto next_bj_pass`, `goto next_recruited_pass`) were replaced
-by `break` + `if (col > 5) { col = 1; continue; }` after the j loop, and `break` +
-`if (j < PLAYERS_PER_TEAM) continue;` after each fill loop. Score 99.94 -> 95.20. Only
-`goto copy_roster` (exit threading) remains. Notes below about phase 5 colouring were measured
-on the goto form; a retry should look for a structured form that reaches the old score.
+Keep the 2026-12-11 decision to avoid loop-continue gotos. The previous 99.94% form used three.
+Reset the column when the scan exceeds 5. Use the index at the break to detect this case.
+Test the two fill loops for equality with the team size. Keep the shared copy exit.
+
+The retail code only sets r5 when it sees an empty slot. Initialize hasEmpty in C.
+A PowerPC instruction test used 360 synthetic opponents and the retail variant lookup at 0x80067AC8.
+The model copied memory for memcpy and skipped the stack frame. Both versions gave identical rosters,
+selection flags and stat rows. With a full team and incoming r5 set to 1, retail made extra lookups.
+The copy skips bytes 0x1E–0x1F, 0x72–0x73 and 0x9E–0x9F of each 0xA0-byte row.
+
+Use IDs 0 through 4 and four empty slots. Set only ID 13 to ON_BJ_TEAM. The game appends 29 through 32.
+The next call requests column 5. This reads the first value of the next row at 0x80108EF0.
+The following base-ID check rejects that value. Keep the column limit at 5.
+
+Earlier experiments on the goto form follow.
+
 dead ends:
 - reordering the leading local declarations (sweep decl rule, reverse, each var first): no change
 - final copy loop spellings (no id local, src pointer local, s8/s16 id): same or worse; reusing charID matched the extsb

@@ -23,6 +23,21 @@ extract:
   binary: musyx/dspSlave.bin
   header: musyx/dspSlave.inc
   header_type: raw
+- symbol: lbl_800F7B00
+  header: card/lbl_800F7B00.inc
+  header_type: raw
+- symbol: sCardIcon
+  header: card/sCardIcon.inc
+  header_type: raw
+- symbol: sCardBanner
+  header: card/sCardBanner.inc
+  header_type: raw
+- symbol: sCardComment
+  header: card/sCardComment.inc
+  header_type: raw
+- symbol: sCardTitle
+  header: card/sCardTitle.inc
+  header_type: raw
 
 modules:
 - object: orig/GYQE01/files/game.rel
