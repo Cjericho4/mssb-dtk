@@ -6,6 +6,7 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Switch case bodies out of order → write case bodies in the target's jump-table order
 - Compare ladder on a state, mode or probe value → switch on that value
 - Dense case set expected as a jump table → plain switch with the same dense values
+- Function already right sits just under 100 on a jump-table relocation → an earlier function in the unit is missing its switch (objdiff pairs tables by order)
 - Early return guard has the wrong polarity → positive if with the body inside, else return
 - Arm that falls through comes out last → invert the outer test or swap the arms
 - Several exits to one shared epilogue → one exit: goto end, do/while break, or one return variable
@@ -189,3 +190,7 @@ seen: menus/menus/rep_0840
 ### Else path re-tests reused flags and the outer condition → `else if (x != K && outer != K)`
 Inside `if (a != K) { ... }`, the target's `x == K` test branches with `bne L`, and L starts with `beq end` on the same cr0, then re-tests `a` before the else body. The source is `if (x == K) A; else if (x != K && a != K) B;`, a redundant but harmless re-test. A plain else scored 98.33, the re-test 99.48. A `cmpwi` on the `lbz` byte needed `(int)` on both compares of x (99.71); casting only one broke the flag reuse (99.09 to 99.32).
 seen: main/Unknown/File_0x80049878
+
+### Function already right sits just under 100 on a jump-table relocation → an earlier function in the unit is missing its switch (objdiff pairs tables by order)
+objdiff pairs a unit's jump tables in order, so one function written as an if-chain where the target has a switch shifts every later pairing. In text_60F7C, fn_2_63570 sat at 99.81 on its table relocation and reached 100 once fn_2_623AC above it got its switch.
+seen: menus text_60F7C
