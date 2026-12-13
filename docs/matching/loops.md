@@ -3,6 +3,7 @@
 Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and loop guards that the target keeps or drops.
 
 ## Index
+- A projected distance misses the next frame → check when the velocity changes
 - Hand-written copies or unrolled statements score below the target's unrolled loop → write one plain `for` loop over the range
 - Target keeps a rolled loop that ours unrolls or folds → write `do { } while (++i < N)`, or `i = N; do { } while (i-- != 0)`
 - Walking pointer gives the wrong register order or addressing → index the array with the counter, and measure both
@@ -134,6 +135,9 @@ seen: main/Unknown/File_0x8004207c
 `bones = (ActorBone*)((u32)layout + sizeof(ActorLayout));` with `bones[i].field` gave the extra copy (LoadActorLayout, 98.02 to 100). The same cast with a walking pointer, or `bones = layout->bones` with `bones[i]`, gave a single `addi`.
 seen: main/C3/actor/act
 
+### A projected distance misses the next frame → check when the velocity changes
+In tagOutValues, subtract the current velocity from the gap before applying acceleration and the speed limit. The first frame uses the original speed. This took the function from 98.93% to 100%.
+seen: game/game/fielding/fielder_ai
 ### Unchanged byte stored back after a short loop (`lbz; extsb ... stb`) → read the global in the loop condition
 The target loads a byte once, compares it in each unrolled pass, then stores the unmodified value back after the loop. The store is not in the source: MWCC keeps the global in a register across the unrolled loop and writes it back itself. `for (i = 0; i < 2; i++) if (g_d_GameSettings.PlayerPorts[i] == Static_Stats_Tables.playerNumberByPort[port]) isMine = TRUE;` gives exactly that (99.87 to 100). Imitating it by hand with `p = *port; ...; *port = p;` swaps the raw and sign-extended registers, and reading through a pointer local in the condition loses the store. Hand-unrolled compares that read the global directly do not produce it either, so test the direct read inside the loop.
 seen: main/Unknown/File_0x800494cc, and the same loop in menus/menus/stadium_select (stadiumSelectControls)
