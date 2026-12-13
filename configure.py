@@ -1008,7 +1008,7 @@ config.libs = [
             Object(Matching, "menus/text_92394.c"),
             Object(Matching, "menus/menu_camera.c"),
             Object(Matching, "menus/rep_11C0.c"),
-            Object(NonMatching, "menus/text_94854.c"),
+            Object(Matching, "menus/text_94854.c"),
         ]
     ),
     Rel(
