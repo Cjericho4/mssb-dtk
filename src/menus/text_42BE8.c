@@ -618,10 +618,10 @@ void fn_2_432EC(void) {
 void fn_2_430F4(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
-    s16 minLevel;
-    s16 minStars;
-    s16 mode;
     E(s16, STAR_MISSION_TYPE) type;
+    s16 mode;
+    s16 minStars;
+    s16 minLevel;
     ChallengeTrackingStruct *character;
 
     for (charID = 0; charID < NUM_CHOOSABLE_CHARACTERS; charID++) {
@@ -633,7 +633,7 @@ void fn_2_430F4(void) {
                     minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
                     minLevel = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
                     mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
-                    if (mode != -1 && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE) {
+                    if (mode != -1 && !character->inGameMissionTracker[mission].shownOnPauseMenu) {
                         switch (mode) {
                         case 2:
                             if (lbl_2_bss_1A8248->difficulty >= minStars) {

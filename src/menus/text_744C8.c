@@ -24,7 +24,7 @@
 
 extern GameSetUpStep gameSetUpStep;
 extern int menuCursors[0x16];
-extern int mainMenuCursorShown;
+extern s32 mainMenuCursorShown;
 extern u8 lbl_8037169C[];
 extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;
@@ -358,6 +358,7 @@ UIRecordDescriptor lbl_2_data_2D33C[35] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
+#define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
 #define CHANNEL_RECORD(scene, channel, base) ((UIRecord *)graphicsRelatedArray[(base) + (scene)->firstHandle + (channel)].object)
 
 #define STAT_RECORD(scene, base, position, channel) \
@@ -860,4 +861,206 @@ void fn_2_744C8(void) {
         makeCursorMovable(0);
         gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
     }
+}
+
+// .text:0x00073EFC size:0x5CC
+void fn_2_73EFC(MenuScene *scene) {
+    s32 i;
+    int current;
+    int previous;
+
+    current = menuCursors[0];
+    previous = menuCursors[1];
+    if (cursorLockStateIs(SET_UP_STEP_START)) {
+        for (i = 0; i < 7; i++) {
+            if (Static_Stats_Tables.controllerInputs[0].newInput == 0 && Static_Stats_Tables.controllerInputs[0].processedInput != 0) {
+                Static_Stats_Tables._4744[0xD] = 1;
+                if (current == i) {
+                    CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
+                    CHANNEL_RECORD(scene, i, 3)->frame = 14 << 16;
+                    CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_STOP;
+                } else {
+                    CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
+                }
+                SCENE_RECORD(scene, 0x20)->frame = 10 << 16;
+                SCENE_RECORD(scene, 0x21)->frame = 0;
+                load_Icon(scene, 0x20, 1, 0x32, current);
+                load_Icon(scene, 0x21, 1, 0x32, previous);
+                SCENE_RECORD(scene, 0x20)->playMode = UI_PLAY_STOP;
+                SCENE_RECORD(scene, 0x21)->playMode = UI_PLAY_STOP;
+            } else {
+                s32 frame;
+                s32 mode;
+
+                Static_Stats_Tables._4744[0xD] = 0;
+                frame = fn_2_73BF0(current);
+                mode = fn_2_73B54(current);
+                if (current == i) {
+                    CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
+                    CHANNEL_RECORD(scene, i, 3)->frame = frame << 16;
+                    CHANNEL_RECORD(scene, i, 3)->playMode = mode;
+                } else {
+                    CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
+                }
+                if (mainMenuCursorShown == 0 && current == 6 && i == mainMenuCursorShown) {
+                    CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
+                    CHANNEL_RECORD(scene, i, 3)->frame = 8 << 16;
+                    CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_BACKWARD;
+                } else if (mainMenuCursorShown == 6 && current == 0 && i == mainMenuCursorShown) {
+                    CHANNEL_RECORD(scene, i, 3)->flags |= UI_FLAG_VISIBLE;
+                    CHANNEL_RECORD(scene, i, 3)->frame = 45 << 16;
+                    CHANNEL_RECORD(scene, i, 3)->playMode = UI_PLAY_FORWARD;
+                }
+                SCENE_RECORD(scene, 0x20)->frame = 0;
+                SCENE_RECORD(scene, 0x21)->frame = 10 << 16;
+                load_Icon(scene, 0x20, 1, 0x32, current);
+                load_Icon(scene, 0x21, 1, 0x32, previous);
+                SCENE_RECORD(scene, 0x20)->playMode = UI_PLAY_FORWARD;
+                SCENE_RECORD(scene, 0x21)->playMode = UI_PLAY_FORWARD;
+            }
+        }
+        CHANNEL_RECORD(scene, current, 0x18)->frame = 0;
+        CHANNEL_RECORD(scene, current, 0x18)->playMode = UI_PLAY_FORWARD;
+        CHANNEL_RECORD(scene, previous, 0x18)->frame = 0;
+        CHANNEL_RECORD(scene, previous, 0x18)->playMode = UI_PLAY_STOP;
+        if (Static_Stats_Tables._4744[0xD] == 0) {
+            CHANNEL_RECORD(scene, current, 0x11)->frame = 0;
+            CHANNEL_RECORD(scene, current, 0x11)->playMode = UI_PLAY_FORWARD;
+        } else {
+            CHANNEL_RECORD(scene, current, 0x11)->frame = 0;
+            CHANNEL_RECORD(scene, current, 0x11)->playMode = UI_PLAY_STOP;
+        }
+        if (Static_Stats_Tables._4744[0xD] == 0) {
+            makeCursorUnmovable(0);
+        }
+        gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_PLAYING;
+    }
+}
+
+// .text:0x00073CBC size:0x240
+void fn_2_73CBC(MenuScene *scene) {
+    s32 i;
+    s32 ready;
+    s32 expected;
+    s32 current;
+
+    current = menuCursors[0];
+    if (cursorLockStateIs(SET_UP_STEP_PLAYING)) {
+        ready = 0;
+        expected = 0;
+        if (Static_Stats_Tables._4744[0xD] == 0) {
+            for (i = 0; i < 7; i++) {
+                s32 value = fn_2_73B94(current);
+
+                if (menuCursors[0] == i) {
+                    expected++;
+                    ready += isAnimationDone(scene, i + 3, value);
+                }
+                if (mainMenuCursorShown == 0 && current == 6 && i == mainMenuCursorShown) {
+                    expected++;
+                    ready += isAnimationDone(scene, i + 3, 0);
+                } else if (mainMenuCursorShown == 6 && current == 0 && i == mainMenuCursorShown) {
+                    expected++;
+                    ready += isAnimationDone(scene, i + 3, 0x36);
+                }
+            }
+            ready += isAnimationDone(scene, current + 0x11, 14);
+            expected += 2;
+            ready += isAnimationDone(scene, 0x20, 10);
+        }
+        if (ready == expected) {
+            if (Static_Stats_Tables._4744[0xD]) {
+                lbl_2_bss_A844[0] = mainMenuCursorShown;
+            }
+            mainMenuCursorShown = current;
+            Static_Stats_Tables._4744[0xE] = 0;
+            if (Static_Stats_Tables._4744[0xD] == 0) {
+                makeCursorMovable(0);
+            }
+            gameSetUpStep.stepFlags[1][0] = SET_UP_STEP_DONE;
+            updateCharacterSelectProcessCode(0, 0x57);
+        }
+    }
+}
+
+// .text:0x00073BF0 size:0xCC
+s32 fn_2_73BF0(s32 cursor) {
+    s32 ret;
+
+    if (mainMenuCursorShown == 0 && cursor == 6) {
+        if (Static_Stats_Tables._4744[0xE]) {
+            ret = 54;
+        } else {
+            ret = 54;
+        }
+    } else if (mainMenuCursorShown == 6 && cursor == 0) {
+        if (Static_Stats_Tables._4744[0xE]) {
+            ret = 8;
+        } else {
+            ret = 0;
+        }
+    } else if (mainMenuCursorShown <= cursor) {
+        if (Static_Stats_Tables._4744[0xE]) {
+            ret = 23;
+        } else {
+            ret = 15;
+        }
+    } else if (mainMenuCursorShown > cursor) {
+        if (Static_Stats_Tables._4744[0xE]) {
+            ret = 38;
+        } else {
+            ret = 30;
+        }
+    }
+    return ret;
+}
+
+// .text:0x00073B94 size:0x5C
+s32 fn_2_73B94(s32 cursor) {
+    if (mainMenuCursorShown == 0 && cursor == 6) {
+        return 45;
+    }
+    if (mainMenuCursorShown == 6 && cursor == 0) {
+        return 14;
+    }
+    if (mainMenuCursorShown <= cursor) {
+        return 29;
+    }
+    if (mainMenuCursorShown > cursor) {
+        return 44;
+    }
+}
+
+// .text:0x00073B54 size:0x40
+s32 fn_2_73B54(s32 cursor) {
+    if (mainMenuCursorShown == 0 && cursor == 6) {
+        return 4;
+    }
+    if (mainMenuCursorShown == 6 && cursor == 0) {
+        return 1;
+    }
+    return 1;
+}
+
+// .text:0x00073994 size:0x1C0
+void fn_2_73994(MenuScene *scene, s32 channel) {
+    E(s32, CHAR_ID) current;
+    E(s32, CHAR_ID) previous;
+    u8 currentStar;
+    u8 previousStar;
+
+    if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+        current = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
+        previous = mapCaptainCursorPositionToCharID[cursorPositions.cursor[channel]];
+    } else if (channel != 0) {
+        current = previous = *(s8 *)&g_Challenge.opponentCaptainCharID;
+    } else {
+        current = previous = g_Challenge.captainCharID;
+    }
+    currentStar = Static_Stats_Tables.characterStats[current / PLAYERS_PER_TEAM][current % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
+    previousStar = Static_Stats_Tables.characterStats[previous / PLAYERS_PER_TEAM][previous % PLAYERS_PER_TEAM].stats.CaptainStarHitPitch;
+    CHANNEL_RECORD(scene, channel, 0x82)->frame = lbl_2_data_2B3A4[currentStar] << 16;
+    CHANNEL_RECORD(scene, channel, 0x7E)->frame = lbl_2_data_2B3A4[currentStar] << 16;
+    load_Icon(scene, channel + 0x89, 1, 3, lbl_2_data_2B3A4[currentStar]);
+    load_Icon(scene, channel + 0x8B, 1, 3, lbl_2_data_2B3A4[previousStar]);
 }

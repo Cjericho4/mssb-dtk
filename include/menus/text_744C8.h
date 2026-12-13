@@ -4,6 +4,12 @@
 #include "mssbTypes.h"
 #include "Unknown/File_0x80034e20.h"
 
+void fn_2_73994(MenuScene *scene, s32 channel);
+s32 fn_2_73B54(s32 cursor);
+s32 fn_2_73B94(s32 cursor);
+s32 fn_2_73BF0(s32 cursor);
+void fn_2_73CBC(MenuScene *scene);
+void fn_2_73EFC(MenuScene *scene);
 void fn_2_744C8(void);
 void fn_2_74518(void);
 void fn_2_74564(MenuScene *scene);

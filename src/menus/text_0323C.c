@@ -98,13 +98,6 @@ void unregisterObjectByID(s32 id);
 /* A short variant row ends in CHAR_ID_NONE. Its flag is the byte before the grid. */
 #define GRID_FLAG(id) (((u8 *)&Static_Stats_Tables)[OFFSET_OF(Static_MSSB_Data, charOnCharacterGridSelected) + (id)])
 
-typedef struct {
-    s8 rosterSlot;
-    s8 battingOrder;
-    E(s8, FIELDING_POSITION) fieldingPosition;
-    E(s8, BOOL) inLineup;
-} LineUpInfo;
-
 extern LineUpInfo lbl_2_bss_DCE8[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 extern LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 
@@ -120,12 +113,10 @@ typedef struct {
 } MenuMatchInfo;
 
 static inline void setLineupSlot(u8 slot, u8 team) {
-    ((u8 (*)[9][4])lineUpInfoStruct)[team][slot][1] = slot;
-    ((u8 (*)[9][4])lineUpInfoStruct)[team][slot][0] = slot;
-    ((u8 (*)[9][4])lbl_80353B98)[team][slot][1] = slot;
-    ((u8 (*)[9][4])lbl_80353B98)[team][slot][0] = slot;
-    ((u8 (*)[9][4])lineUpInfoStruct)[team][slot][2] = slot;
-    ((u8 (*)[9][4])lbl_80353B98)[team][slot][2] = slot;
+    lineUpInfoStruct[team][slot].rosterSlot = lineUpInfoStruct[team][slot].battingOrder = slot;
+    lbl_80353B98[team][slot].rosterSlot = lbl_80353B98[team][slot].battingOrder = slot;
+    lineUpInfoStruct[team][slot].fieldingPosition = slot;
+    lbl_80353B98[team][slot].fieldingPosition = slot;
 }
 
 static inline BOOL cssChallengeLocked(void) {
@@ -1378,28 +1369,26 @@ void fn_2_C7DC(u8 slot, u8 team) {
     s32 pick;
     s32 j;
 
-retry:
-    if (slot == 0) {
-        setLineupSlot(slot, team);
-        inMemRoster[team][slot].stats.CharID = Static_Stats_Tables.captainSelectedID[team];
-        return;
-    }
-
     do {
-        pick = stadiumRandomizer(0, CHAR_ID_MAX);
-    } while (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[pick]] != FALSE);
-
-    for (j = 0; j < slot; j++) {
-        if (inMemRoster[0][j].stats.CharID == pick) {
-            goto retry;
+        if (slot == 0) {
+            inMemRoster[team][slot].stats.CharID = Static_Stats_Tables.captainSelectedID[team];
+            setLineupSlot(slot, team);
+            return;
         }
-        if (inMemRoster[1][j].stats.CharID == pick) {
-            goto retry;
-        }
-    }
 
-    setLineupSlot(slot, team);
+        do {
+            pick = stadiumRandomizer(0, CHAR_ID_MAX);
+        } while (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[pick]] != FALSE);
+
+        for (j = 0; j < slot; j++) {
+            if (inMemRoster[0][j].stats.CharID == pick || inMemRoster[1][j].stats.CharID == pick) {
+                break;
+            }
+        }
+    } while (j < slot);
+
     inMemRoster[team][slot].stats.CharID = pick;
+    setLineupSlot(slot, team);
 
     fn_2_C698(slot, team);
 }
@@ -1568,12 +1557,12 @@ void fn_2_B920(void) {
         fn_2_CA60(i, 0);
     }
     lineUpInfoStruct[1][0].fieldingPosition = 0;
-    ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[1][0].fieldingPosition = 0;
+    lbl_80353B98[1][0].fieldingPosition = 0;
     cursorPositions.roster.rosterCharID[1][0] = Static_Stats_Tables.captainSelectedID[1];
     cursorPositions.roster.rosterSpotFilledInd[1][0] = TRUE;
     for (i = 1; i < PLAYERS_PER_TEAM; i++) {
         lineUpInfoStruct[1][i].fieldingPosition = i;
-        ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[1][i].fieldingPosition = i;
+        lbl_80353B98[1][i].fieldingPosition = i;
         cursorPositions.roster.rosterCharID[1][i] = NUM_CHOOSABLE_CHARACTERS;
         cursorPositions.roster.rosterSpotFilledInd[1][i] = FALSE;
     }
@@ -1634,43 +1623,43 @@ void fn_2_B508(void) {
         }
     }
 
-    ((u8 *)lineUpInfoStruct)[0x2A] = 1;
-    lbl_80353B98[0x2A] = 1;
+    lineUpInfoStruct[1][1].fieldingPosition = 1;
+    lbl_80353B98[1][1].fieldingPosition = 1;
     cursorPositions.roster.rosterCharID[1][1] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][1] = FALSE;
 
-    ((u8 *)lineUpInfoStruct)[0x2E] = 2;
-    lbl_80353B98[0x2E] = 2;
+    lineUpInfoStruct[1][2].fieldingPosition = 2;
+    lbl_80353B98[1][2].fieldingPosition = 2;
     cursorPositions.roster.rosterCharID[1][2] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][2] = FALSE;
 
-    ((u8 *)lineUpInfoStruct)[0x32] = 3;
-    lbl_80353B98[0x32] = 3;
+    lineUpInfoStruct[1][3].fieldingPosition = 3;
+    lbl_80353B98[1][3].fieldingPosition = 3;
     cursorPositions.roster.rosterCharID[1][3] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][3] = FALSE;
 
-    ((u8 *)lineUpInfoStruct)[0x36] = 4;
-    lbl_80353B98[0x36] = 4;
+    lineUpInfoStruct[1][4].fieldingPosition = 4;
+    lbl_80353B98[1][4].fieldingPosition = 4;
     cursorPositions.roster.rosterCharID[1][4] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][4] = FALSE;
 
-    ((u8 *)lineUpInfoStruct)[0x3A] = 5;
-    lbl_80353B98[0x3A] = 5;
+    lineUpInfoStruct[1][5].fieldingPosition = 5;
+    lbl_80353B98[1][5].fieldingPosition = 5;
     cursorPositions.roster.rosterCharID[1][5] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][5] = FALSE;
 
-    ((u8 *)lineUpInfoStruct)[0x3E] = 6;
-    lbl_80353B98[0x3E] = 6;
+    lineUpInfoStruct[1][6].fieldingPosition = 6;
+    lbl_80353B98[1][6].fieldingPosition = 6;
     cursorPositions.roster.rosterCharID[1][6] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][6] = FALSE;
 
-    ((u8 *)lineUpInfoStruct)[0x42] = 7;
-    lbl_80353B98[0x42] = 7;
+    lineUpInfoStruct[1][7].fieldingPosition = 7;
+    lbl_80353B98[1][7].fieldingPosition = 7;
     cursorPositions.roster.rosterCharID[1][7] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][7] = FALSE;
 
-    ((u8 *)lineUpInfoStruct)[0x46] = 8;
-    lbl_80353B98[0x46] = 8;
+    lineUpInfoStruct[1][8].fieldingPosition = 8;
+    lbl_80353B98[1][8].fieldingPosition = 8;
     cursorPositions.roster.rosterCharID[1][8] = NUM_CHOOSABLE_CHARACTERS;
     cursorPositions.roster.rosterSpotFilledInd[1][8] = FALSE;
 }
@@ -1684,16 +1673,16 @@ void fn_2_B324(void) {
     for (i = 0; i < 9; i++) {
         lineUpInfoStruct[1][i].rosterSlot = i;
         lineUpInfoStruct[0][i].rosterSlot = i;
-        ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[1][i].rosterSlot = i;
-        ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[0][i].rosterSlot = i;
+        lbl_80353B98[1][i].rosterSlot = i;
+        lbl_80353B98[0][i].rosterSlot = i;
         lineUpInfoStruct[1][i].battingOrder = i;
         lineUpInfoStruct[0][i].battingOrder = i;
-        ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[1][i].battingOrder = i;
-        ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[0][i].battingOrder = i;
+        lbl_80353B98[1][i].battingOrder = i;
+        lbl_80353B98[0][i].battingOrder = i;
         lineUpInfoStruct[1][i].fieldingPosition = i;
         lineUpInfoStruct[0][i].fieldingPosition = i;
-        ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[1][i].fieldingPosition = i;
-        ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[0][i].fieldingPosition = i;
+        lbl_80353B98[1][i].fieldingPosition = i;
+        lbl_80353B98[0][i].fieldingPosition = i;
         lineUpInfoStruct[1][i].inLineup = 1;
         lineUpInfoStruct[0][i].inLineup = 1;
         inMemRoster[0][i].stats.CharID = a + i;
@@ -1702,16 +1691,16 @@ void fn_2_B324(void) {
     for (; i < 9; i++) {
         lineUpInfoStruct[1][i].rosterSlot = i;
         lineUpInfoStruct[0][i].rosterSlot = i;
-        ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[1][i].rosterSlot = i;
-        ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[0][i].rosterSlot = i;
+        lbl_80353B98[1][i].rosterSlot = i;
+        lbl_80353B98[0][i].rosterSlot = i;
         lineUpInfoStruct[1][i].battingOrder = -1;
         lineUpInfoStruct[0][i].battingOrder = -1;
-        ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[1][i].battingOrder = -1;
-        ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[0][i].battingOrder = -1;
+        lbl_80353B98[1][i].battingOrder = -1;
+        lbl_80353B98[0][i].battingOrder = -1;
         lineUpInfoStruct[1][i].fieldingPosition = -1;
         lineUpInfoStruct[0][i].fieldingPosition = -1;
-        ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[1][i].fieldingPosition = -1;
-        ((LineUpInfo (*)[PLAYERS_PER_TEAM])lbl_80353B98)[0][i].fieldingPosition = -1;
+        lbl_80353B98[1][i].fieldingPosition = -1;
+        lbl_80353B98[0][i].fieldingPosition = -1;
         lineUpInfoStruct[1][i].inLineup = -1;
         lineUpInfoStruct[0][i].inLineup = -1;
         inMemRoster[0][i].stats.CharID = 0;
