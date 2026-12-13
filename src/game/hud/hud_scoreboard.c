@@ -1163,86 +1163,44 @@ UIRecordDescriptor lbl_3_data_D7A8[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-u16 lbl_3_data_D7E8[][10] = {
-    {
-        0xD6, 0xBF, 0xF, 0x2, 0x1, 0x0, 0x0, 0x0,
-        0x0, 0x0,
-    },
-    {
-        0xD5, 0xBE, 0xF, 0x3, 0x2, 0x1, 0x0, 0x0,
-        0x0, 0x0,
-    },
-    {
-        0xD7, 0xC0, 0x11, 0x4, 0x3, 0x2, 0x1, 0x0,
-        0x0, 0x0,
-    },
-    {
-        0xD8, 0xC0, 0x11, 0x5, 0x4, 0x3, 0x2, 0x1,
-        0x0, 0x0,
-    },
-    {
-        0xD9, 0xC1, 0x11, 0x6, 0x5, 0x4, 0x3, 0x2,
-        0x1, 0x0,
-    },
-    {
-        0xDA, 0xC2, 0x17, 0x7, 0x6, 0x5, 0x4, 0x3,
-        0x2, 0x1,
-    },
+PauseOptionLayout pauseOptionLayouts[] = {
+    { 0xD6, 0xBF, 15, { 2, 1, 0, 0, 0, 0, 0 } },
+    { 0xD5, 0xBE, 15, { 3, 2, 1, 0, 0, 0, 0 } },
+    { 0xD7, 0xC0, 17, { 4, 3, 2, 1, 0, 0, 0 } },
+    { 0xD8, 0xC0, 17, { 5, 4, 3, 2, 1, 0, 0 } },
+    { 0xD9, 0xC1, 17, { 6, 5, 4, 3, 2, 1, 0 } },
+    { 0xDA, 0xC2, 23, { 7, 6, 5, 4, 3, 2, 1 } },
 };
 
-u8 lbl_3_data_D860[] = {
-    0x0, 0x5, 0x0, 0x1, 0x0, 0x0, 0x0, 0x4,
-    0x0, 0x2, 0x0, 0x5, 0x0, 0x3, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x4, 0x0, 0x1, 0x0, 0x0,
-    0x0, 0x2, 0x0, 0x5, 0x0, 0x3, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x0, 0x0, 0x7, 0x0, 0x1,
-    0x0, 0x0, 0x0, 0x1E, 0x0, 0x1D, 0x0, 0x4,
-    0x0, 0x2, 0x0, 0x5, 0x0, 0x3, 0x0, 0x6,
-    0x0, 0x1, 0x0, 0x0, 0x0, 0x1E, 0x0, 0x1D,
-    0x0, 0x2, 0x0, 0x5, 0x0, 0x3, 0x0, 0x0,
-    0x0, 0x5, 0x0, 0x0, 0x0, 0xB, 0x0, 0x8,
-    0x0, 0xE, 0x0, 0xC, 0x0, 0x3, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x4, 0x0, 0x0, 0x0, 0xB,
-    0x0, 0x8, 0x0, 0xC, 0x0, 0x3, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x0, 0x0, 0x5, 0x0, 0x0,
-    0x0, 0xB, 0x0, 0x8, 0x0, 0xF, 0x0, 0xC,
-    0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x4,
-    0x0, 0x2, 0x0, 0xE, 0x0, 0x6, 0x0, 0xC,
-    0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-    0x0, 0x3, 0x0, 0x2, 0x0, 0x6, 0x0, 0xC,
-    0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x6, 0x0, 0x0, 0x0, 0x0,
-    0x0, 0x1A, 0x0, 0x7, 0x0, 0x8, 0x0, 0x9,
-    0x0, 0x3, 0x0, 0x0, 0x0, 0x5, 0x0, 0x2,
-    0x0, 0x6, 0x0, 0xD, 0x0, 0xF, 0x0, 0x9,
-    0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x5,
-    0x0, 0x2, 0x0, 0x1B, 0x0, 0x6, 0x0, 0xF,
-    0x0, 0x9, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
-    0x0, 0x4, 0x0, 0x2, 0x0, 0x6, 0x0, 0xF,
-    0x0, 0x9, 0x0, 0x3, 0x0, 0x0, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x5, 0x0, 0x0, 0x0, 0x0,
-    0x0, 0x7, 0x0, 0x8, 0x0, 0x11, 0x0, 0x3,
-    0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x2,
-    0x0, 0x10, 0x0, 0x11, 0x0, 0x3, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x4,
-    0x0, 0x2, 0x0, 0x6, 0x0, 0xF, 0x0, 0x11,
-    0x0, 0x3, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
-    0x0, 0x4, 0x0, 0x0, 0x0, 0x0, 0x0, 0x7,
-    0x0, 0x8, 0x0, 0x12, 0x0, 0x0, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x4, 0x0, 0x1, 0x0, 0x0,
-    0x0, 0x7, 0x0, 0x8, 0x0, 0x3, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x0, 0x0, 0x3, 0x0, 0x2,
-    0x0, 0x6, 0x0, 0xF, 0x0, 0x3, 0x0, 0x0,
-    0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+PauseOptionSet pauseOptionSets[] = {
+    { 5, 1, { 0, 4, 2, 5, 3, 0, 0 } },
+    { 4, 1, { 0, 2, 5, 3, 0, 0, 0 } },
+    { 7, 1, { 0, 30, 29, 4, 2, 5, 3 } },
+    { 6, 1, { 0, 30, 29, 2, 5, 3, 0 } },
+    { 5, 0, { 11, 8, 14, 12, 3, 0, 0 } },
+    { 4, 0, { 11, 8, 12, 3, 0, 0, 0 } },
+    { 5, 0, { 11, 8, 15, 12, 3, 0, 0 } },
+    { 4, 2, { 14, 6, 12, 3, 0, 0, 0 } },
+    { 3, 2, { 6, 12, 3, 0, 0, 0, 0 } },
+    { 6, 0, { 0, 26, 7, 8, 9, 3, 0 } },
+    { 5, 2, { 6, 13, 15, 9, 3, 0, 0 } },
+    { 5, 2, { 27, 6, 15, 9, 3, 0, 0 } },
+    { 4, 2, { 6, 15, 9, 3, 0, 0, 0 } },
+    { 5, 0, { 0, 7, 8, 17, 3, 0, 0 } },
+    { 3, 2, { 16, 17, 3, 0, 0, 0, 0 } },
+    { 4, 2, { 6, 15, 17, 3, 0, 0, 0 } },
+    { 4, 0, { 0, 7, 8, 18, 0, 0, 0 } },
+    { 4, 1, { 0, 7, 8, 3, 0, 0, 0 } },
+    { 3, 2, { 6, 15, 3, 0, 0, 0, 0 } },
 };
 
-u8 lbl_3_data_D9B8[] = {
-    0x6, 0xA, 0x0, 0x0, 0x0, 0x0, 0x0, 0x6,
-    0x8, 0xA, 0x0, 0x0, 0x0, 0x0, 0x6, 0x8,
-    0xA, 0xC, 0x0, 0x0, 0x0, 0x6, 0x8, 0xA,
-    0xC, 0xE, 0x0, 0x0, 0x6, 0x8, 0xA, 0xC,
-    0xE, 0x11, 0x0, 0x6, 0x8, 0xA, 0xC, 0xE,
-    0x11, 0x17, 0x0, 0x0,
+u8 pauseOptionExitFrames[][7] = {
+    { 6, 10, 0, 0, 0, 0, 0 },
+    { 6, 8, 10, 0, 0, 0, 0 },
+    { 6, 8, 10, 12, 0, 0, 0 },
+    { 6, 8, 10, 12, 14, 0, 0 },
+    { 6, 8, 10, 12, 14, 17, 0 },
+    { 6, 8, 10, 12, 14, 17, 23 },
 };
 
 UIRecordDescriptor lbl_3_data_D9E4[] = {
@@ -1620,6 +1578,7 @@ typedef struct HudDigitScene {
 
 #define REC(scene, i) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i)].object)
 #define REC_PREV(scene, i) ((UIRecord*)(&graphicsRelatedArray[(scene)->firstHandle + (i)])[-1].object)
+#define REC_PREV_AT(scene, i, off) ((UIRecord*)(&graphicsRelatedArray[(scene)->firstHandle + (i) + (off)])[-1].object)
 #define REC_AT(scene, i, off) ((UIRecord*)graphicsRelatedArray[(scene)->firstHandle + (i) + (off)].object)
 
 static inline BOOL hudRecordFinished(UIRecord* rec) {
@@ -1907,9 +1866,10 @@ static inline void setMiniMapAlpha(MiniMapScene* scene, int alpha) {
 
 void drawDiamondMiniMap_ongoing(void) {
     MiniMapScene* scene = (MiniMapScene*)currentDrawingItem;
-    int phase;
+    int bit;
     int i;
-    int k;
+    int j;
+    int phase;
     int alpha;
     BOOL anyReady;
 
@@ -1939,8 +1899,8 @@ void drawDiamondMiniMap_ongoing(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         if (g_Minigame.framesSincePanelHit == 1) {
             anyReady = FALSE;
-            for (k = 0; k < 4; k++) {
-                if ((&g_Minigame.toyField_runnerBase0)[k] > k) {
+            for (i = 0; i < 4; i++) {
+                if ((&g_Minigame.toyField_runnerBase0)[i] > i) {
                     anyReady = TRUE;
                 }
             }
@@ -1949,8 +1909,8 @@ void drawDiamondMiniMap_ongoing(void) {
             }
         }
         if (scene->phase != 0) {
-            for (i = 1; i < 5; i++) {
-                REC(scene, i)->flags &= ~UI_FLAG_VISIBLE;
+            for (i = 0; i < 4; i++) {
+                REC_AT(scene, 1, i)->flags &= ~UI_FLAG_VISIBLE;
             }
             phase = (scene->phase - 1) % 45;
             if (phase == 0) {
@@ -1972,7 +1932,7 @@ void drawDiamondMiniMap_ongoing(void) {
             }
             for (i = 0; i < 4; i++) {
                 u16 slot = scene->slots[i];
-                int bit = slot % 10 % 4 + 1;
+                bit = slot % 10 % 4 + 1;
 
                 if (slot <= (&g_Minigame.toyField_runnerBase0)[i]) {
                     if (bit == 1) {
@@ -1988,8 +1948,8 @@ void drawDiamondMiniMap_ongoing(void) {
             }
         }
     } else {
-        for (i = 9; i < 12; i++) {
-            REC(scene, i)->flags &= ~UI_FLAG_VISIBLE;
+        for (i = 0; i < 3; i++) {
+            REC_AT(scene, 9, i)->flags &= ~UI_FLAG_VISIBLE;
         }
         for (i = 0; i < 4; i++) {
             InMemRunnerType* runner = &g_Runners[i];
@@ -2030,7 +1990,7 @@ void drawDiamondMiniMap_ongoing(void) {
                 }
                 base = runner->currentBase;
                 if (base >= 1 && base <= 3) {
-                    REC_PREV(scene, base + 9)->flags |= UI_FLAG_VISIBLE;
+                    REC_PREV_AT(scene, 9, base)->flags |= UI_FLAG_VISIBLE;
                 }
             }
         }
@@ -2039,12 +1999,12 @@ void drawDiamondMiniMap_ongoing(void) {
             for (i = 1; i < 4; i++) {
                 if (g_Runners[i].runnerStatus != RUNNER_STATUS_NONE && g_Runners[i].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE) {
                     REC(scene, 12)->flags |= UI_FLAG_VISIBLE;
-                    for (; i < 4; i++) {
-                        if (g_Runners[i].stealingStatus == STEALING_STATUS_PERFECT_STEAL) {
+                    for (j = i; j < 4; j++) {
+                        if (g_Runners[j].stealingStatus == STEALING_STATUS_PERFECT_STEAL) {
                             break;
                         }
                     }
-                    if (i < 4) {
+                    if (j < 4) {
                         REC(scene, 12)->elementIndex = 0xA2;
                     } else {
                         REC(scene, 12)->elementIndex = 0xA6;
@@ -2094,8 +2054,12 @@ void offscreenFielderIndicator_init(void) {
 // .text:0x00095620 size:0x350 mapped:0x806D46B4
 void offscreenFielderIndicator_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
+    s16 selected;
+    InMemFielder* fielder;
     int x;
     int y;
+    f32 screenX;
+    f32 screenY;
 
     if (animRelated[0x96] != 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
@@ -2129,15 +2093,17 @@ void offscreenFielderIndicator_update(void) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else if (g_FieldingLogic.secondaryFielderActiveInd != 0) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
-    } else if (g_FieldingLogic.selectedFielder < 0) {
+    } else if ((selected = g_FieldingLogic.selectedFielder) < 0) {
         REC(scene, 0)->flags &= ~UI_FLAG_VISIBLE;
     } else {
-        InMemFielder* fielder = &g_Fielders[g_FieldingLogic.selectedFielder];
-
+        fielder = &g_Fielders[selected];
         REC(scene, 0)->flags |= UI_FLAG_VISIBLE;
-        fn_3_1650C(&x, &y, FALSE, fielder->pos.x, -2.0f - fielder->actionYOffset, fielder->pos.z);
-        REC(scene, 0)->pos.x = x;
-        REC(scene, 0)->pos.y = y;
+        screenY = -2.0f - fielder->actionYOffset;
+        fn_3_1650C(&x, &y, FALSE, fielder->pos.x, screenY, fielder->pos.z);
+        screenX = x;
+        screenY = y;
+        REC(scene, 0)->pos.x = screenX;
+        REC(scene, 0)->pos.y = screenY;
         REC(scene, 0)->rgba = (REC(scene, 0)->rgba & 0xFF) | 0xFFFFFF00;
     }
 }
@@ -2301,6 +2267,7 @@ void scoutMissionProgress_init(void) {
     int i;
     int k;
     int shown;
+    int achieved;
 
     if (animRelated[0xB4] != 0) {
         scene->unk1C = 2;
@@ -2310,8 +2277,7 @@ void scoutMissionProgress_init(void) {
         scene->unk1C = 0;
     }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, scoutMissionProgressDescriptors);
-    shown = 0;
-    for (i = 0; i < 9; i++) {
+    for (i = 0, shown = 0; i < PLAYERS_PER_TEAM; i++) {
         if (scoutState.entries[i].active != 0) {
             int base = scoutMissionProgressRowBases[shown];
 
@@ -2325,9 +2291,10 @@ void scoutMissionProgress_init(void) {
                     REC(scene, slot)->flags |= UI_FLAG_VISIBLE;
                     REC(scene, slot)->playMode = UI_PLAY_STOP;
                     REC(scene, slot)->frame = 0;
-                    if (k < (s8)scoutState.entries[i].achieved) {
+                    achieved = *(const s8*)&scoutState.entries[i].achieved;
+                    if (k < achieved) {
                         REC(scene, slot)->frame = 1 << 16;
-                    } else if (k < scoutState.entries[i].amount + (s8)scoutState.entries[i].achieved) {
+                    } else if (k < scoutState.entries[i].amount + achieved) {
                         if (scene->unk1C == 2) {
                             REC(scene, slot)->frame = 40 << 16;
                         } else {
@@ -2376,8 +2343,10 @@ void scoutMissionProgress_update(void) {
         }
         if (scene->unk1C != 2) {
             for (i = 0; i < scene->unk1A; i++) {
+                GraphicsArrayEntry* records = graphicsRelatedArray;
+
                 for (k = 1; k <= 5; k++) {
-                    UIRecord* rec = (UIRecord*)graphicsRelatedArray[scoutMissionProgressRowBases[i] + scene->firstHandle + k].object;
+                    UIRecord* rec = (UIRecord*)records[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object;
 
                     if ((rec->frame >> 16) > 40) {
                         rec->frame = 60 << 16;
@@ -2408,19 +2377,21 @@ void fn_3_948B8(void) {
     }
 }
 
+static inline int teamIconFrame(int team) {
+    return g_GameLogic.teams[team] + g_GameLogic.teamIsCPU[team] * 4;
+}
+
 // .text:0x00094760 size:0x158 mapped:0x806D37F4
 void fn_3_94760(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_E75C);
-    REC(scene, 3)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][1];
-    REC(scene, 4)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][1];
+    REC(scene, 3)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][0];
+    REC(scene, 4)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][0];
     REC(scene, 3)->frame = g_GameLogic.logo[0].variationID << 16;
     REC(scene, 4)->frame = g_GameLogic.logo[1].variationID << 16;
-    load_Icon(scene, 5, 1, 0x25,
-              g_GameLogic.teams[g_GameLogic.homeTeamInd] + g_GameLogic.teamIsCPU[g_GameLogic.homeTeamInd] * 4);
-    load_Icon(scene, 6, 1, 0x25,
-              g_GameLogic.teams[g_GameLogic.homeTeamInd ^ 1] + g_GameLogic.teamIsCPU[g_GameLogic.homeTeamInd ^ 1] * 4);
+    load_Icon(scene, 5, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd));
+    load_Icon(scene, 6, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd ^ 1));
     currentDrawingItem->func = fn_3_94708;
 }
 
@@ -2663,6 +2634,7 @@ void homeRunScoreTicker_update(void) {
 
 // .text:0x00092CD8 size:0x6F4 mapped:0x806D1D6C
 void scoreTicker_update(HudDigitScene* scene) {
+    UIRecord* sprite;
     int i;
     int t;
     int firstDigit;
@@ -2676,9 +2648,9 @@ void scoreTicker_update(HudDigitScene* scene) {
     }
     if (scene->settled == 0) {
         if ((REC(scene, 11)->frame >> 16) >= 20 || (REC(scene, 12)->frame >> 16) >= 20) {
-            for (i = 11; i < 17; i++) {
-                REC(scene, i)->playMode = UI_PLAY_STOP;
-                REC(scene, i)->frame = 20 << 16;
+            for (i = 0; i < 6; i++) {
+                REC_AT(scene, 11, i)->playMode = UI_PLAY_STOP;
+                REC_AT(scene, 11, i)->frame = 20 << 16;
             }
         }
     }
@@ -2703,22 +2675,19 @@ void scoreTicker_update(HudDigitScene* scene) {
                 load_Icon(scene, firstDigit + 1, 1, 0xF6, SHOWN(scene, t) / 10);
                 load_Icon(scene, firstDigit + 2, 1, 0xF6, SHOWN(scene, t) % 10);
             }
-            REC(scene, firstDigit)->frame = 20 << 16;
-            REC(scene, secondDigit)->frame = 45 << 16;
-            REC(scene, secondDigit)->flags &= ~UI_FLAG_VISIBLE;
-            REC(scene, firstDigit + 1)->frame = 20 << 16;
-            REC(scene, secondDigit + 1)->frame = 45 << 16;
-            REC(scene, secondDigit + 1)->flags &= ~UI_FLAG_VISIBLE;
-            REC(scene, firstDigit + 2)->frame = 20 << 16;
-            REC(scene, secondDigit + 2)->frame = 45 << 16;
-            REC(scene, secondDigit + 2)->flags &= ~UI_FLAG_VISIBLE;
+            for (i = 0; i < 3; i++) {
+                REC_AT(scene, firstDigit, i)->frame = 20 << 16;
+                REC_AT(scene, secondDigit, i)->frame = 45 << 16;
+                REC_AT(scene, secondDigit, i)->flags &= ~UI_FLAG_VISIBLE;
+            }
         } else {
             done = 0;
             if (SHOWN(scene, t) < 10) {
                 REC(scene, firstDigit)->playMode = UI_PLAY_FORWARD;
-                if ((int)(REC(scene, firstDigit)->frame >> 16) >= 45) {
-                    REC(scene, firstDigit)->playMode = UI_PLAY_STOP;
+                sprite = REC(scene, firstDigit);
+                if ((int)(sprite->frame >> 16) >= 45) {
                     done = 1;
+                    sprite->playMode = UI_PLAY_STOP;
                 }
             } else {
                 REC_AT(scene, firstDigit, 1)->playMode = UI_PLAY_FORWARD;
@@ -2758,53 +2727,54 @@ void scoreTicker_update(HudDigitScene* scene) {
 }
 
 // .text:0x00091FC4 size:0xD14 mapped:0x806D1058
-static inline void showInningColumn(HudScene* scene, int col, int inning) {
-    int runs;
 
-    REC_PREV(scene, col + 6)->flags |= UI_FLAG_VISIBLE;
-    runs = g_Scores.scores[0].byInning[inning - 1];
-    if (runs >= 99) {
-        runs = 99;
-    }
-    if (runs < 10) {
-        REC_PREV(scene, col + 6)->elementIndex = lbl_3_data_F1FC[0];
-        load_Icon(scene, col + 5, 1, 0xC4, runs);
-    } else {
-        load_Icon(scene, col + 5, 2, 0xC4, runs % 10);
-        load_Icon(scene, col + 5, 1, 0xC4, runs / 10);
-    }
-    if (inning < animRelated[0xCF] || (inning == animRelated[0xCF] && animRelated[0xD0] != 0)) {
-        REC_PREV(scene, col + 0x11)->flags |= UI_FLAG_VISIBLE;
-        runs = g_Scores.scores[1].byInning[inning - 1];
-        if (runs >= 99) {
-            runs = 99;
-        }
-        if (runs < 10) {
-            if (inning >= g_Scores.Inning && (g_GameLogic.winType == WIN_TYPE_3 || g_GameLogic.winType == WIN_TYPE_6)) {
-                load_Icon(scene, col + 0x10, 2, 0xC4, 0xB);
-                load_Icon(scene, col + 0x10, 1, 0xC4, runs);
-            } else {
-                REC_PREV(scene, col + 0x11)->elementIndex = lbl_3_data_F1FC[0];
-                load_Icon(scene, col + 0x10, 1, 0xC4, runs);
-            }
-        } else {
-            load_Icon(scene, col + 0x10, 2, 0xC4, runs % 10);
-            load_Icon(scene, col + 0x10, 1, 0xC4, runs / 10);
-        }
-    } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
-        REC_PREV(scene, col + 0x11)->flags |= UI_FLAG_VISIBLE;
-        REC_PREV(scene, col + 0x11)->elementIndex = lbl_3_data_F1FC[0];
-        load_Icon(scene, col + 0x10, 1, 0xC4, 10);
-    }
-}
+#define SHOW_INNING_COLUMN(scene, col, inning, runs)                                                        \
+    do {                                                                                                    \
+        REC_PREV_AT((scene), 6, (col))->flags |= UI_FLAG_VISIBLE;                                           \
+        (runs) = g_Scores.scores[0].byInning[(inning) - 1];                                                 \
+        if ((runs) >= 99) {                                                                                 \
+            (runs) = 99;                                                                                    \
+        }                                                                                                   \
+        if ((runs) < 10) {                                                                                  \
+            REC_PREV_AT((scene), 6, (col))->elementIndex = lbl_3_data_F1FC[0];                              \
+            load_Icon((scene), (col) + 5, 1, 0xC4, (runs));                                                 \
+        } else {                                                                                            \
+            load_Icon((scene), (col) + 5, 2, 0xC4, (runs) % 10);                                            \
+            load_Icon((scene), (col) + 5, 1, 0xC4, (runs) / 10);                                            \
+        }                                                                                                   \
+        if ((inning) < animRelated[0xCF] || ((inning) == animRelated[0xCF] && animRelated[0xD0] != 0)) {    \
+            REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
+            (runs) = g_Scores.scores[1].byInning[(inning) - 1];                                             \
+            if ((runs) >= 99) {                                                                             \
+                (runs) = 99;                                                                                \
+            }                                                                                               \
+            if ((runs) < 10) {                                                                              \
+                if ((inning) >= g_Scores.Inning &&                                                          \
+                    (g_GameLogic.winType == WIN_TYPE_3 || g_GameLogic.winType == WIN_TYPE_6)) {             \
+                    load_Icon((scene), (col) + 0x10, 2, 0xC4, 0xB);                                         \
+                    load_Icon((scene), (col) + 0x10, 1, 0xC4, (runs));                                      \
+                } else {                                                                                    \
+                    REC_PREV_AT((scene), 0x11, (col))->elementIndex = lbl_3_data_F1FC[0];                   \
+                    load_Icon((scene), (col) + 0x10, 1, 0xC4, (runs));                                      \
+                }                                                                                           \
+            } else {                                                                                        \
+                load_Icon((scene), (col) + 0x10, 2, 0xC4, (runs) % 10);                                     \
+                load_Icon((scene), (col) + 0x10, 1, 0xC4, (runs) / 10);                                     \
+            }                                                                                               \
+        } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {                                    \
+            REC_PREV_AT((scene), 0x11, (col))->flags |= UI_FLAG_VISIBLE;                                    \
+            REC_PREV_AT((scene), 0x11, (col))->elementIndex = lbl_3_data_F1FC[0];                           \
+            load_Icon((scene), (col) + 0x10, 1, 0xC4, 10);                                                  \
+        }                                                                                                   \
+    } while (0)
 
 void manageScoreboardGraphic(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
     BOOL wideBoard = FALSE;
-    int score;
-    s32 i;
+    s32 value;
     int col;
     int inning;
+    int runs;
 
     if (animRelated[0xCF] == 12) {
         lbl_3_data_EE5C[0].elementIndex = 0xC9;
@@ -2830,9 +2800,9 @@ void manageScoreboardGraphic(void) {
     if (wideBoard) {
         REC(scene, 2)->anchorSub = lbl_3_data_F20C[0];
         REC(scene, 3)->anchorSub = lbl_3_data_F20C[12];
-        for (i = 0; i < 11; i++) {
-            REC_AT(scene, 6, i)->anchorSub = lbl_3_data_F20C[i + 1];
-            REC_AT(scene, 0x11, i)->anchorSub = lbl_3_data_F20C[i + 13];
+        for (value = 0; value < 11; value++) {
+            REC_AT(scene, 6, value)->anchorSub = lbl_3_data_F20C[value + 1];
+            REC_AT(scene, 0x11, value)->anchorSub = lbl_3_data_F20C[value + 13];
         }
     }
     REC(scene, 4)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][0];
@@ -2842,74 +2812,72 @@ void manageScoreboardGraphic(void) {
     if (animRelated[0xCF] >= 1) {
         REC(scene, 15)->flags |= UI_FLAG_VISIBLE;
         REC(scene, 16)->flags |= UI_FLAG_VISIBLE;
-        score = g_Scores.scores[0].total;
-        if (score >= 99) {
-            score = 99;
+        value = g_Scores.scores[0].total;
+        if (value >= 99) {
+            value = 99;
         }
-        if (score < 10) {
+        if (value < 10) {
             REC(scene, 15)->elementIndex = lbl_3_data_F1FC[0];
-            load_Icon(scene, 0xF, 1, 0xC4, score);
+            load_Icon(scene, 0xF, 1, 0xC4, value);
         } else {
-            load_Icon(scene, 0xF, 2, 0xC4, score % 10);
-            load_Icon(scene, 0xF, 1, 0xC4, score / 10);
+            load_Icon(scene, 0xF, 2, 0xC4, value % 10);
+            load_Icon(scene, 0xF, 1, 0xC4, value / 10);
         }
-        score = g_Scores.hits[0].total;
-        if (score >= 99) {
-            score = 99;
+        value = g_Scores.hits[0].total;
+        if (value >= 99) {
+            value = 99;
         }
-        if (score < 10) {
+        if (value < 10) {
             REC(scene, 16)->elementIndex = lbl_3_data_F1FC[0];
-            load_Icon(scene, 0x10, 1, 0xC4, score);
+            load_Icon(scene, 0x10, 1, 0xC4, value);
         } else {
-            load_Icon(scene, 0x10, 2, 0xC4, score % 10);
-            load_Icon(scene, 0x10, 1, 0xC4, score / 10);
+            load_Icon(scene, 0x10, 2, 0xC4, value % 10);
+            load_Icon(scene, 0x10, 1, 0xC4, value / 10);
         }
     }
     if (animRelated[0xCF] >= 2 || animRelated[0xD0] != 0) {
         REC(scene, 26)->flags |= UI_FLAG_VISIBLE;
         REC(scene, 27)->flags |= UI_FLAG_VISIBLE;
-        score = g_Scores.scores[1].total;
-        if (score >= 99) {
-            score = 99;
+        value = g_Scores.scores[1].total;
+        if (value >= 99) {
+            value = 99;
         }
-        if (score < 10) {
+        if (value < 10) {
             REC(scene, 26)->elementIndex = lbl_3_data_F1FC[0];
-            load_Icon(scene, 0x1A, 1, 0xC4, score);
+            load_Icon(scene, 0x1A, 1, 0xC4, value);
         } else {
-            load_Icon(scene, 0x1A, 2, 0xC4, score % 10);
-            load_Icon(scene, 0x1A, 1, 0xC4, score / 10);
+            load_Icon(scene, 0x1A, 2, 0xC4, value % 10);
+            load_Icon(scene, 0x1A, 1, 0xC4, value / 10);
         }
-        score = g_Scores.hits[1].total;
-        if (score >= 99) {
-            score = 99;
+        value = g_Scores.hits[1].total;
+        if (value >= 99) {
+            value = 99;
         }
-        if (score < 10) {
+        if (value < 10) {
             REC(scene, 27)->elementIndex = lbl_3_data_F1FC[0];
-            load_Icon(scene, 0x1B, 1, 0xC4, score);
+            load_Icon(scene, 0x1B, 1, 0xC4, value);
         } else {
-            load_Icon(scene, 0x1B, 2, 0xC4, score % 10);
-            load_Icon(scene, 0x1B, 1, 0xC4, score / 10);
+            load_Icon(scene, 0x1B, 2, 0xC4, value % 10);
+            load_Icon(scene, 0x1B, 1, 0xC4, value / 10);
         }
     }
     if (animRelated[0xCF] >= 10) {
         col = 1;
-        inning = 10;
-        for (; col <= 9; col++, inning++) {
-            int shown;
-
-            if (inning <= animRelated[0xCF]) {
-                shown = inning;
+        value = 10;
+        for (; col <= 9; col++, value++) {
+            if (value <= animRelated[0xCF]) {
+                inning = value;
             } else {
-                if (inning == animRelated[0xCF] + 1) {
+                if (value == animRelated[0xCF] + 1) {
                     continue;
                 }
-                shown = col;
+                inning = col;
             }
-            showInningColumn(scene, col, shown);
+            SHOW_INNING_COLUMN(scene, col, inning, runs);
         }
     } else {
         for (col = 1; col <= animRelated[0xCF]; col++) {
-            showInningColumn(scene, col, col);
+            SHOW_INNING_COLUMN(scene, col, col, runs);
         }
     }
     animRelated[0xCD] = 0;
@@ -2918,34 +2886,39 @@ void manageScoreboardGraphic(void) {
     currentDrawingItem->func = fn_3_91E4C;
 }
 
+#undef SHOW_INNING_COLUMN
+
 // .text:0x00091E4C size:0x178 mapped:0x806D0EE0
 void fn_3_91E4C(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
     int i;
     int frame;
 
-    if (animRelated[0xCD] == 0) {
-        if (animRelated[0xCE] == 0) {
-            return;
+    do {
+        if (animRelated[0xCD] != 0) {
+            break;
         }
-        REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
-        REC(scene, 1)->playMode = UI_PLAY_BACKWARD;
-        frame = REC(scene, 1)->frame >> 16;
-        for (i = 0; i < 11; i++) {
-            if (frame <= lbl_3_data_F200[i]) {
-                if (i == 0) {
-                    REC(scene, 2)->playMode = UI_PLAY_BACKWARD;
-                    REC(scene, 3)->playMode = UI_PLAY_BACKWARD;
+        if (animRelated[0xCE] != 0) {
+            REC(scene, 0)->playMode = UI_PLAY_BACKWARD;
+            REC(scene, 1)->playMode = UI_PLAY_BACKWARD;
+            frame = REC(scene, 1)->frame >> 16;
+            for (i = 0; i < 11; i++) {
+                if (frame <= lbl_3_data_F200[i]) {
+                    if (i == 0) {
+                        REC(scene, 2)->playMode = UI_PLAY_BACKWARD;
+                        REC(scene, 3)->playMode = UI_PLAY_BACKWARD;
+                    }
+                    REC_AT(scene, 6, i)->playMode = UI_PLAY_BACKWARD;
+                    REC_AT(scene, 0x11, i)->playMode = UI_PLAY_BACKWARD;
                 }
-                REC_AT(scene, 6, i)->playMode = UI_PLAY_BACKWARD;
-                REC_AT(scene, 0x11, i)->playMode = UI_PLAY_BACKWARD;
+            }
+            scene->unk1A++;
+            if (scene->unk1A >= 45) {
+                break;
             }
         }
-        scene->unk1A++;
-        if (scene->unk1A < 45) {
-            return;
-        }
-    }
+        return;
+    } while (0);
     removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
     removeCurrentDrawingItem();
     if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
