@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE static
 #include "menus/text_50898.h"
 #include "Unknown/File_0x8004a328.h"
 #include "challenge/unlocks.h"
