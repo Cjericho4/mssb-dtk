@@ -2,6 +2,7 @@
 #include "game/baserunning/runner_tables.h"
 #include "game/match_setup/match_end.h"
 #include "game/match_setup/star_power_costs.h"
+#include "game/stats/result_stats.h"
 
 f32 dugoutCoordinates[7][2][2] = {
     {
@@ -1837,22 +1838,46 @@ f32 lbl_3_data_5FC4[12] = {
 /* 0x5FF4-0x6510: challenge and match-end tables (formerly match_flow_data.c). An object at the
  * 4-aligned 0x5FF4 cannot start a translation unit, so this data continues the one above. */
 
-ChallengeSituation lbl_3_data_5FF4[2][4][2] = {
+ChallengeSituation challengeMatchSituations[2][4][2] = {
     {
-        { { -2, 0, 0x0, 2 }, { -2, 1, 0x1, 3 } },
-        { { -2, 0, 0x1, 2 }, { -2, 1, 0x10, 3 } },
-        { { -1, 0, 0x0, 2 }, { -1, 1, 0x10, 3 } },
-        { { -1, 1, 0x11, 3 }, { -1, 2, 0x111, 4 } },
+        {
+            { -2, 0, 0, 2 },
+            { -2, 1, CHALLENGE_RUNNER_ON_FIRST, 3 },
+        },
+        {
+            { -2, 0, CHALLENGE_RUNNER_ON_FIRST, 2 },
+            { -2, 1, CHALLENGE_RUNNER_ON_SECOND, 3 },
+        },
+        {
+            { -1, 0, 0, 2 },
+            { -1, 1, CHALLENGE_RUNNER_ON_SECOND, 3 },
+        },
+        {
+            { -1, 1, CHALLENGE_RUNNER_ON_FIRST | CHALLENGE_RUNNER_ON_SECOND, 3 },
+            { -1, 2, CHALLENGE_RUNNER_ON_FIRST | CHALLENGE_RUNNER_ON_SECOND | CHALLENGE_RUNNER_ON_THIRD, 4 },
+        },
     },
     {
-        { { 0, 0, 0x10, 2 }, { 0, 0, 0x11, 2 } },
-        { { 0, 1, 0x10, 3 }, { 0, 0, 0x0, 2 } },
-        { { -1, 1, 0x10, 3 }, { -1, 0, 0x0, 2 } },
-        { { -1, 2, 0x10, 4 }, { -1, 1, 0x0, 3 } },
+        {
+            { 0, 0, CHALLENGE_RUNNER_ON_SECOND, 2 },
+            { 0, 0, CHALLENGE_RUNNER_ON_FIRST | CHALLENGE_RUNNER_ON_SECOND, 2 },
+        },
+        {
+            { 0, 1, CHALLENGE_RUNNER_ON_SECOND, 3 },
+            { 0, 0, 0, 2 },
+        },
+        {
+            { -1, 1, CHALLENGE_RUNNER_ON_SECOND, 3 },
+            { -1, 0, 0, 2 },
+        },
+        {
+            { -1, 2, CHALLENGE_RUNNER_ON_SECOND, 4 },
+            { -1, 1, 0, 3 },
+        },
     },
 };
 
-s16 lbl_3_data_6074[4] = { 3, 2, 1, 0 };
+s16 challengeAIDifficulty[4] = { 3, 2, 1, 0 };
 
 s16 challenge_baseCoinsAwarded[16] = { 0, 0, 0, 0, 0, 0, 10, 0, -10, 0, 0, -10, 1, 0, -1, -100 };
 
@@ -1877,7 +1902,7 @@ u8 lbl_3_data_60F0 = 0x1E;
 
 StarPowerCosts starPowerCosts = { 5, 1, 2, 1 };
 
-u8 lbl_3_data_60F8[0xC] = { 5, 10, 10, 5, 5, 5, 3, 3, 1, 1, 0, 0 };
+MVPPointWeights mvpPointWeights = { 5, 10, 10, 5, 5, 5, 3, 3, 1, 1, { 0, 0 } };
 
 s8 challengeTransitionPortraitIDs[8] = { 0, 1, 4, 3, 2, 5, 0, 0 };
 
