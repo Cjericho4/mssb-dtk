@@ -1,10 +1,9 @@
-# game/game/fielding/fielder  (.text 99.94%, 219/225 functions matched)
+# game/game/fielding/fielder  (.text 99.97%, 220/225 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fielding_setStartingCoordinates | exhausted | 99.87 | r6/r7 swap in holdRunners stride |
 | setFielderCatchStrategy_calcFramesToGetToDropSpot | exhausted | 99.30 | scratch FPRs in fielderSqrt expansions |
-| updateSomeAutoMovementAssignments | pending | 98.18 | best init chain; block-3 assigned[4] reload |
 | selectFieldersForShallowPopUp | pending | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
 | ballThrownToEmptyBaseCatchAttempt | pending | 98.85 | callee-saved rotation: fielder not kept in r28 across the inlined initCatchAnimationState |
 | wallJumpInitialization | pending | 99.75 | FPR colouring in three spots: pos.z/-c5 in the inVec block, ballX/dist/ballZ in the apex block, pos.y/hitbox[3] in the final height test |
@@ -29,18 +28,6 @@ worked:
 - frame step decode fix (step switch was dead); closeEnough as one ||: 82.74 -> 89.98
 - re-read lx/lz and fielder->pos at each use: 80.16 vs cached (older)
 next: dump scratch FPRs inside each fielderSqrt expansion; f30/f31 spill (0x60 vs 0x50 frame).
-
-## updateSomeAutoMovementAssignments
-dead ends:
-- shared release block behind a farEnough flag: 67.78
-- best init chain li/mr: no change; static inline assignMoundCoverFielder: 97.06
-- code as u8 local in loop 2: 95.31
-worked:
-- release block duplicated into each arm, guards nested: 67.78 -> 79.23
-- six-candidate loop test `code2 == 0 || (u32)(code2 - 8) <= 1`: 79.53
-- f32 dist[3] array: 97.26 -> 98.13; code read as fielderAutoMovementCode[i] each test: 95.82
-- problemOutfieldBase s32: 95.78 -> 96.54
-next: 40 B residual; target re-derives &g_FieldingLogic.fielderAutoMovementCode[i] three times.
 
 ## selectFieldersForShallowPopUp
 dead ends:
@@ -99,3 +86,4 @@ next: in all three FPR spots the target gives the value loaded first the lower r
 - runOffBaseOverride keeps the two shared exits. A loop break followed by a base check scores 25.89%. Testing the mound first scores 80.93%. Inlining only the mound exit scores 81.52%.
 - Position codes in battingOrderAndPositionMapping carry +10 and +20 offsets (resetInMemFielders, line ~840 too); enum-shaped, no enum exists.
 - Header types read by initFielders were checked against the target (full-build report per change): lockoutDuration u8 (s8 drops 18 matched fielder/fielder_ai functions), teamAIInd u8 (s8 drops 11 across 3 units), home/awayTeamBattingInd int (u32 drops ~20 per field), aiLockoutExtraFramesRange u8 (s8 adds extsb); fielderLockout s8, rosterLoc_skippingCap s8 and range as u8[4], u8[2][2] or a {min,max} struct all compile identically, so they stay as declared.
+- fielderAutoMovementCode values (0, 1, 2, 7, 8, 9, 10, 11 in updateSomeAutoMovementAssignments) are enum-shaped; no enum exists.

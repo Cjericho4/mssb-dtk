@@ -4758,8 +4758,9 @@ void updateSomeAutoMovementAssignments(void) {
     InMemFielder* fielder;
     int numAssigned;
     f32 dist[3];
-    int best9, best8, best7;
+    s32 best[3];
     int code;
+    int winner;
     int i;
 
     if (g_BallsStrikesOuts.outs >= 3) {
@@ -4808,18 +4809,20 @@ void updateSomeAutoMovementAssignments(void) {
         }
     }
 
-    best7 = best8 = best9 = -1;
+    for (i = 2; i >= 0; i--) {
+        best[i] = -1;
+    }
     dist[1] = dist[2] = 999.9f;
     for (i = 0; i < 6; i++) {
         if (g_Fielders[i].animatingActionInd == 0) {
             if (g_FieldingLogic.fielderAutoMovementCode[i] == 0 || g_FieldingLogic.fielderAutoMovementCode[i] == 8 || g_FieldingLogic.fielderAutoMovementCode[i] == 9 ||
                 (g_FieldingLogic.fielderAutoMovementCode[i] == 9 && g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_MOUND] == i)) {
-                if (best9 == -1) {
-                    best9 = i;
-                } else if (best8 == -1) {
-                    best8 = i;
+                if (best[0] == -1) {
+                    best[0] = i;
+                } else if (best[1] == -1) {
+                    best[1] = i;
                 } else {
-                    best7 = i;
+                    best[2] = i;
                 }
             }
         }
@@ -4827,7 +4830,6 @@ void updateSomeAutoMovementAssignments(void) {
 
     if (numAssigned < 4) {
         s16 ballFielder = g_Ball.fielderWBallIndex;
-        int winner;
 
         if (ballFielder >= 0) {
             fielder = &g_Fielders[ballFielder];
@@ -4841,30 +4843,30 @@ void updateSomeAutoMovementAssignments(void) {
             }
         }
 
-        if (best9 == -1) {
+        if (best[0] == -1) {
             return;
         }
 
-        dist[0] = fielderSqrt(SQ(g_Fielders[best9].pos.x - base_MoundCoordinates[numAssigned].x) +
-                            SQ(g_Fielders[best9].pos.z - base_MoundCoordinates[numAssigned].z));
-        if (best8 >= 0) {
-            dist[1] = fielderSqrt(SQ(g_Fielders[best8].pos.x - base_MoundCoordinates[numAssigned].x) +
-                                SQ(g_Fielders[best8].pos.z - base_MoundCoordinates[numAssigned].z));
+        dist[0] = fielderSqrt(SQ(g_Fielders[best[0]].pos.x - base_MoundCoordinates[numAssigned].x) +
+                            SQ(g_Fielders[best[0]].pos.z - base_MoundCoordinates[numAssigned].z));
+        if (best[1] >= 0) {
+            dist[1] = fielderSqrt(SQ(g_Fielders[best[1]].pos.x - base_MoundCoordinates[numAssigned].x) +
+                                SQ(g_Fielders[best[1]].pos.z - base_MoundCoordinates[numAssigned].z));
         }
-        if (best7 >= 0) {
-            dist[2] = fielderSqrt(SQ(g_Fielders[best7].pos.x - base_MoundCoordinates[numAssigned].x) +
-                                SQ(g_Fielders[best7].pos.z - base_MoundCoordinates[numAssigned].z));
+        if (best[2] >= 0) {
+            dist[2] = fielderSqrt(SQ(g_Fielders[best[2]].pos.x - base_MoundCoordinates[numAssigned].x) +
+                                SQ(g_Fielders[best[2]].pos.z - base_MoundCoordinates[numAssigned].z));
         }
 
-        winner = best7;
+        winner = best[2];
         if (dist[0] < dist[1]) {
             if (dist[0] < dist[2]) {
-                winner = best9;
+                winner = best[0];
             } else {
-                winner = best7;
+                winner = best[2];
             }
         } else if (dist[1] < dist[2]) {
-            winner = best8;
+            winner = best[1];
         }
 
         assignFielderToCoverLocation(winner, numAssigned);
@@ -4872,91 +4874,84 @@ void updateSomeAutoMovementAssignments(void) {
     }
 
     if (problemOutfieldBase >= 0) {
-        int newFielder = -1;
-        s32 oldFielder;
-
+        winner = -1;
         for (i = 0; i < 6; i++) {
             u8 code = g_FieldingLogic.fielderAutoMovementCode[i];
             if (code == 0 || code == 8 || code == 9) {
                 if (g_Fielders[i].distanceToBases[problemOutfieldBase] < 20.0f) {
-                    if (newFielder == -1) {
-                        newFielder = i;
+                    if (winner == -1) {
+                        winner = i;
                     } else if (g_Fielders[i].distanceToBases[problemOutfieldBase] + 3.0f <
-                               g_Fielders[newFielder].distanceToBases[problemOutfieldBase]) {
-                        newFielder = i;
+                               g_Fielders[winner].distanceToBases[problemOutfieldBase]) {
+                        winner = i;
                     }
                 }
             }
         }
 
-        if (newFielder < 0) {
+        if (winner < 0) {
             return;
         }
 
         setFielderAutoMovementIfValid(g_FieldingLogic.fielderAssignedLocationIndex[problemOutfieldBase], AUTO_MOVEMENT_STOP_BETWEEN_INSTRUCTIONS);
 
-        oldFielder = g_FieldingLogic.fielderAssignedLocationIndex[problemOutfieldBase];
-        g_Fielders[oldFielder].writeOnly_stopReason = 3;
-        releaseCoverAssignment_outOfLine(oldFielder);
+        g_Fielders[g_FieldingLogic.fielderAssignedLocationIndex[problemOutfieldBase]].writeOnly_stopReason = 3;
+        releaseCoverAssignment_outOfLine(g_FieldingLogic.fielderAssignedLocationIndex[problemOutfieldBase]);
 
-        assignFielderToCoverLocation(newFielder, problemOutfieldBase);
+        assignFielderToCoverLocation(winner, problemOutfieldBase);
         return;
     }
 
-    {
-        int winner;
-
-        if (g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_MOUND] != -1 &&
-            g_Fielders[g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_MOUND]].locationResponsibleForCovering == COVER_LOCATION_MOUND_CUTOFF) {
-            return;
-        }
-
-        dist[1] = dist[2] = 999.9f;
-        if (g_Ball.ballState == BALL_STATE_HIT && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT) {
-            return;
-        }
-
-        for (i = 0; i < 9; i++) {
-            if (g_FieldingLogic.fielderAutoMovementCode[i] == 7) {
-                if (g_Fielders[i].distanceToMound < 8.0f) {
-                    goto end;
-                }
-                break;
-            }
-        }
-
-        if (best9 < 0) {
-            return;
-        }
-
-        dist[0] = g_Fielders[best9].distanceToMound;
-        if (best8 >= 0) {
-            dist[1] = g_Fielders[best8].distanceToMound;
-        }
-        if (best7 >= 0) {
-            dist[2] = g_Fielders[best8].distanceToMound;
-        }
-
-        if (dist[0] < dist[1]) {
-            if (dist[0] < dist[2]) {
-                winner = best9;
-            } else {
-                winner = best7;
-            }
-        } else if (dist[1] < dist[2]) {
-            winner = best8;
-        } else {
-            winner = best7;
-        }
-
-        fielder = &g_Fielders[winner];
-        fielder->locationResponsibleForCovering = COVER_LOCATION_MOUND_CUTOFF;
-        fielder->coverRole = COVER_ROLE_SUPPORT;
-        if (winner != -1) {
-            setFielderAutoMovement(winner, AUTO_MOVEMENT_INFIELD_SUPPORT);
-        }
-        g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_MOUND] = winner;
+    if (g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_MOUND] != -1 &&
+        g_Fielders[g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_MOUND]].locationResponsibleForCovering == COVER_LOCATION_MOUND_CUTOFF) {
+        return;
     }
+
+    dist[1] = dist[2] = 999.9f;
+    if (g_Ball.ballState == BALL_STATE_HIT && g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT) {
+        return;
+    }
+
+    for (i = 0; i < 9; i++) {
+        if (g_FieldingLogic.fielderAutoMovementCode[i] == 7) {
+            if (g_Fielders[i].distanceToMound < 8.0f) {
+                goto end;
+            }
+            break;
+        }
+    }
+
+    if (best[0] < 0) {
+        return;
+    }
+
+    dist[0] = g_Fielders[best[0]].distanceToMound;
+    if (best[1] >= 0) {
+        dist[1] = g_Fielders[best[1]].distanceToMound;
+    }
+    if (best[2] >= 0) {
+        // The game reads the second candidate's distance here, not the third's.
+        dist[2] = g_Fielders[best[1]].distanceToMound;
+    }
+
+    if (dist[0] < dist[1]) {
+        if (dist[0] < dist[2]) {
+            winner = best[0];
+        } else {
+            winner = best[2];
+        }
+    } else if (dist[1] < dist[2]) {
+        winner = best[1];
+    } else {
+        winner = best[2];
+    }
+
+    g_Fielders[winner].locationResponsibleForCovering = COVER_LOCATION_MOUND_CUTOFF;
+    g_Fielders[winner].coverRole = COVER_ROLE_SUPPORT;
+    if (winner != -1) {
+        setFielderAutoMovement(winner, AUTO_MOVEMENT_INFIELD_SUPPORT);
+    }
+    g_FieldingLogic.fielderAssignedLocationIndex[COVER_LOCATION_MOUND] = winner;
 end:;
 }
 

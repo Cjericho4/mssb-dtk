@@ -1105,5 +1105,14 @@
   "from": 99.548,
   "to": 100.0,
   "desc": "order parent,index,parentMtx,bone,actor,parentBone"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "game/game/fielding/fielder",
+  "function": "updateSomeAutoMovementAssignments",
+  "from": 99.752,
+  "to": 99.97,
+  "desc": "L5: `int best[3];` int -> s32"
  }
 ]
