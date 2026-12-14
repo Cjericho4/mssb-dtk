@@ -12,7 +12,10 @@ worked:
 - A signed byte index local keeps the target loop size.
 - An int index with a signed byte test in starDash_stopSparks preserves both functions. The two zero loads remain.
 - A signed byte parameter adds an extsb at +0x208 in sD_UpdateStarAndHolder. The target extends the index in starDash_stopSparks at +0x28.
-next: Check whether a shared player traversal helper supplies the initial index.
+- index at function scope: same; declared before i 87.40; u8 or u16 i 88.43; while with `u32 i = 0` and do/while: same; int index = (s8)i 87.40; (s32)index at the call: same; index as second counter 59.43
+- body written out in the loop (no call): 93.14 and still two li; chained `life = i = 0` or a `life` local: constant-propagated back to li
+- matched twins (sta_c6 fn_3_E6A48, awardScoutFlagsSequential, palace objects) get `li; mr` from a strength-reduced induction variable, but r31 here is never incremented
+next: the target CSEs the hoisted life zero with i's init, so i = 0 must sit in the loop preheader; check whether the original loop had a derived induction variable that was later folded, or a callee with a second counter.
 
 ## piranhaPanic_updateBombExplosion
 dead ends:

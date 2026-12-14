@@ -13,7 +13,12 @@ worked:
 - horizontalGlobalParabolicVelo = pc[6] after the vertical midpoint calc, bulletBallConstants[bi+n] indexed separately (70.8 -> 81.18)
 - minigamePlayerSelectedOrder read as an s8 lvalue via MINIGAME_SELECTED_ORDER (88.27 -> 89.01)
 - Use the constant row directly and load ballZ before the X and Y velocity stores (93.77%).
-next: check how the compiler groups the 0x4330 bias and adjacent float constants before the frame loop.
+dead ends (current code):
+- 1750 random legal orders of the nine pre-loop statements, with and without ballZ in the X/Y denominators: none above the current order (best 92.68)
+- orders that follow the target's store order (velo.z, moundZ, pitchZ, velo.x, velo.y, airRes), 291 builds: best 89.01; velocity before pitchZ gives the target's conversion slots (pitchSpeed 0x8, 100-pc[4] 0x10) but scores 87.9
+- ballZ after the X/Y stores keeps the fmr (91.27); ballZ first removes it but 85.3
+- velo.z written first in the X/Y products: identical code (MWCC canonicalises); veloZ local in the products 86-88; dz local 82-85
+next: target multiplies (diff * velo.z readback) where ours has (readback * diff), and loads ballZ straight into the loop variable (no fmr); find what makes the readback vreg rank after the deltas, e.g. a different producer of the frsp.
 
 ## pitchInAirFunction
 worked:

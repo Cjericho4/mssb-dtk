@@ -17,8 +17,15 @@ dead ends:
 - int-to-float bias as local: pools @NNN, not lbl_3_rodata_B50
 - g_Fielders[i] direct (no pointer): 62.79; teamAIInd[team]: 88.45
 - lo/hi int locals, f32 scaled temp, value += lo split: no better
+- inert (94.21, identical code): operand swap of the product, no (s32) casts, diff inlined, f32 diff, mult local, f32 scaled local at every declaration slot, aiIndex read before fielder, i < 9 / i <= 8, `team = ...` inside teamAIInd index, rosterLoc after team read, no position local, teamAIInd re-read in the if, u8* range local
+- static inline lerp helpers: (range) and (range, team) inert; (lo, hi) and (lo, hi, team) 94.04
+- ternary or `value /= 2` split for the i <= 1 add: 85.56; lockout assigned in both arms: 66.80
+- diff, mult or value computed before the lockout store: 63.20 / 75.83 / 72.11
+- team not cached in loop 1: 86.17; row pointer 89.42; pair pointer 92.35
+- fielder pointer walk (fielder++): 92.25; sweep (decl, type, loop, invert, compound): no gain
 worked:
 - team value cached only in first row loop: 87.5 -> 94.04 (older baseline)
+next: the hoisted &g_GameLogic and &aiLockoutExtraFramesRange of loop 2 swap colours (target r4/r5, ours r5/r4) and fmuls lands in f0 not f1; no loop-2 spelling moves them, so look at what precedes loop 2 (loop 1 shape, rosterLoc store) or a header-level type of InMemFielder.lockoutDuration / g_AiLogic.
 
 ## resetInMemFielders
 dead ends:
@@ -26,7 +33,7 @@ dead ends:
 - initFielders() inlined without s32 counter: 91.50
 worked:
 - s32 loop counter + inlined initFielders(): 91.46 -> 94.42
-next: target matches inlined initFielders except for the base share.
+next: shares initFielders' loop-2 colouring; every initFielders variant moved both by the same amount, so fix initFielders first.
 
 ## fielding_setStartingCoordinates
 dead ends:
