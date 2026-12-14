@@ -1,4 +1,4 @@
-# game/game/fielding/fielder  (.text 99.92%, 219/225 functions matched)
+# game/game/fielding/fielder  (.text 99.94%, 219/225 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
@@ -7,7 +7,7 @@
 | updateSomeAutoMovementAssignments | pending | 98.18 | best init chain; block-3 assigned[4] reload |
 | selectFieldersForShallowPopUp | pending | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
 | ballThrownToEmptyBaseCatchAttempt | pending | 98.85 | callee-saved rotation: fielder not kept in r28 across the inlined initCatchAnimationState |
-| wallJumpInitialization | pending | 98.63 | fielder/idx*4 reg swap; unroll of search loop |
+| wallJumpInitialization | pending | 99.75 | FPR colouring in three spots: pos.z/-c5 in the inVec block, ballX/dist/ballZ in the apex block, pos.y/hitbox[3] in the final height test |
 
 ## fielding_setStartingCoordinates
 dead ends:
@@ -79,10 +79,19 @@ dead ends:
 - BOOL useFarWall flag with nested if/else: 28.30
 - conditional override for apex/autoCatch0: 29.78; removed store of wallJumpApexY: 30.05
 - k != 0 guard on the 5-iteration loop: tips the 10-iteration loop
+- inVec block: every placement of dz/dx among src.x, dst.y, src.y, src.z (30 orders) tops at 99.21; chained `src.y = dst.y =` no change
+- 10-iteration loop: idx directly (no j) 98.99; j kept after the loop 98.51; `for (j = idx, ...)` no change; separate threshold local: no change
+- 5-iteration loop: k != 0 first 96.21, `k > 0` 99.17, c9 + hitboxZ 99.19; frame declared before idx 99.21 (any later spot 99.45)
+- no dxSq/dzSq locals 98.82; no ballX/Y/Z locals 99.44; ball locals in other orders 99.13-99.18; hitbox[3] + c9 in final test 99.20
+- f32 declaration order (limit at every spot, ball/dx-dz order): no change; sweep (69 variants) found nothing
 worked:
 - nearWall falls through; farWall is goto target at end; farWall facing is game_atan2(normOffX, normOffZ)
 - wallActionLocation stores X, Z, Y; height-check polarity fixed: 31.21 -> 82.92 (combined)
-next: fielder/idx*4 pointer register swap (r26/r25); target fully unrolls the 10-iteration loop.
+- inVec block: magnitude from dx * dx + dz * dz, the two y stores before src.x/src.z: 98.60 -> 99.21
+- separate `frame` local for the backtracked frame (idx stays the search frame used by farWall): 99.45
+- `limit` local for wallAndBallIntersectionDistFromHome - c10 before the search loop: 99.75
+next: in all three FPR spots the target gives the value loaded first the lower register and ours the reverse; look for
+  one cause (an extra or missing float temporary earlier in the function) rather than three local fixes.
 
 ## Open questions
 - Identify the standingStillInd and clamberStatus values used by updateFielderDirectionFacing. The field types are bytes.
