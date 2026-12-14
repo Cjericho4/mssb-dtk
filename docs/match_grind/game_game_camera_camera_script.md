@@ -1,4 +1,4 @@
-# game/game/camera/camera_script  (.text 99.52%, 48/56 functions matched)
+# game/game/camera/camera_script  (.text 99.53%, 46/54 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left |
