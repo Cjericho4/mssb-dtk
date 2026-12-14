@@ -5,7 +5,7 @@
 | fielding_setStartingCoordinates | exhausted | 99.87 | r6/r7 swap in holdRunners stride |
 | setFielderCatchStrategy_calcFramesToGetToDropSpot | exhausted | 99.30 | scratch FPRs in fielderSqrt expansions |
 | updateSomeAutoMovementAssignments | pending | 98.18 | best init chain; block-3 assigned[4] reload |
-| selectFieldersForShallowPopUp | pending | 98.96 | GPR numbering from Hit_HorizontalAngle test |
+| selectFieldersForShallowPopUp | pending | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
 | ballThrownToEmptyBaseCatchAttempt | pending | 98.85 | callee-saved rotation |
 | wallJumpInitialization | pending | 98.63 | fielder/idx*4 reg swap; unroll of search loop |
 
@@ -45,6 +45,17 @@ next: 40 B residual; target re-derives &g_FieldingLogic.fielderAutoMovementCode[
 ## selectFieldersForShallowPopUp
 dead ends:
 - t2/t3/t5 as s16: no change; t4 as int: 98.81
+- angle local: sAng at top 94.12, s16/int before the test 98.96; `!(angle >= 0x400)` no change
+- `t2 > t3 - 15` / `t4 > t5 - 15`: 99.05/99.02; mound.z > future.z: 98.07; `&future[t2]->` no change
+- no t2..t5 locals (CSE reads): 98.96 (same code as the locals); far-only locals 99.07; near-only 98.96
+- one pair of locals shared by both branches (int/s16, int/int, s16/s16, either order): 98.81-99.02
+- dead `f = &g_Fielders[n]` before each set call (foulBall twin pattern): no change
+- else-path fielder 3/5 check as nested if, with/without local: no change; runner test as `!= || <= 0`: no change
+worked:
+- near local declared before far (t2 before t3, t4 before t5): 98.96 -> 99.07 (t3/t5 now r8 as in target)
+next: target colours the else-branch g_Fielders base after its mound/future temps (r6, mound r3, future r5) but the
+  if-branch base first (r3); find what makes the else base a later vreg. Untried: setFielderAutoMovement expanded by
+  hand in the else branch, outer if inverted, first-block (fielder 1) respellings.
 
 ## ballThrownToEmptyBaseCatchAttempt
 dead ends:

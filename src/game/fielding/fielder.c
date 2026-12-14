@@ -7702,8 +7702,8 @@ void selectFieldersForShallowPopUp(void) {
 
     if (g_Ball.Hit_HorizontalAngle < 0x400) {
         if (g_Fielders[2].cantCatchFlyBallInd == 0) {
-            int t3 = g_Fielders[3].framesToGetToBallLandingSpot;
             int t2 = g_Fielders[2].framesToGetToBallLandingSpot;
+            int t3 = g_Fielders[3].framesToGetToBallLandingSpot;
 
             if (t3 - 15 < t2) {
                 if (g_Fielders[0].framesToGetToBallLandingSpot - t3 < 0x78) {
@@ -7726,8 +7726,8 @@ void selectFieldersForShallowPopUp(void) {
         }
     } else {
         if (g_Fielders[4].cantCatchFlyBallInd == 0) {
-            int t5 = g_Fielders[5].framesToGetToBallLandingSpot;
             s16 t4 = g_Fielders[4].framesToGetToBallLandingSpot;
+            int t5 = g_Fielders[5].framesToGetToBallLandingSpot;
 
             if (t5 - 15 < t4) {
                 if (g_Fielders[0].framesToGetToBallLandingSpot - t5 < 0x78) {
