@@ -13,11 +13,17 @@ dead ends:
 - holdRunnersSlot forms: 2-(x!=0) 90.20; (x!=0)?1:2 89.30; 2-(x<1) 94.19
 - holdRow pointer 96.14 (88.36 hoisted); int holdRow index 94.26
 - flattened VecXZ[12] with manual index: 86.36
+- types: holdRunners declared f32[4][3][2] as in gameplay_tables.c, f32[4][6], or a row struct: no change; holdIndex/holdRunnersSlot as s32/u32 no change, u8/s8/s16/u16 97.2-98.3
+- holdIndex at function scope (any declaration order with useBunt/holdRunnersSlot): no change, or 98.09 with holdRunnersSlot first; initialised at declaration 95.67; set after the bunt check 98.52
+- useBunt assigned instead of initialised: 95.50; bunt/holdRunners as if/else: no change
+- row index local (fielderIndex - 2) at block top 92.72, before the lookup 95.37-96.01; element pointer 96.95; pointer-arithmetic spellings: no change
+- outZ stored before outX: 99.79; sweep (7 variants): nothing
 worked:
 - drop const from six extern coordinate tables: 90.60 -> 99.05
 - explicit if (pitchTotalTimeCounter <= 0) slot=1; else slot=2: 99.87
 - fielderIndex 2/4 runner check as one || of && terms
-next: r6/r7 swap of mulli row stride vs slwi column stride (4 rows).
+next: r6/r7 swap of mulli row stride vs slwi column stride (4 rows); every spelling of the lookup compiles to the same
+  colouring, so the cause is earlier (the order holdIndex/holdRunnersSlot/useBunt are created), not the lookup itself.
 
 ## setFielderCatchStrategy_calcFramesToGetToDropSpot
 dead ends:

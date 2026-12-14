@@ -275,3 +275,13 @@ baseline: 99.75% [SIZE_DIFF]
   [sweep 042a168f] invert: L108: invert if (dist[0] < dist[2]) / else -> 99.76% (worse)
   [sweep 22abb8f9] invert: L183: invert if (dist[0] < dist[2]) / else -> 99.76% (worse)
   [sweep bd0d9a86] deinit: L1: `problemOutfieldBase` initialiser -> assignment after the declarations -> 99.97% (same)
+
+## fielding_setStartingCoordinates (2026-12-14): no improvement
+baseline: 99.87% [REG:gv]
+  [sweep 6f00191a] decl: swap declarations `int useBunt = 0;` / `int holdRunnersSlot;` -> 98.09% (worse)
+  [sweep ccdd1c84] type: L1: `int useBunt = 0;` int -> s32 -> 99.87% (same)
+  [sweep c983d7e7] type: L1: `int useBunt = 0;` int -> u32 -> 99.46% (worse)
+  [sweep 9008c133] type: L2: `int holdRunnersSlot;` int -> s32 -> 99.87% (same)
+  [sweep b0076c55] type: L2: `int holdRunnersSlot;` int -> u32 -> 99.87% (same)
+  [sweep b75a3cad] invert: L5: invert if (g_Pitcher.pitchTotalTimeCou...) / else -> 99.87% (same)
+  [sweep 38acdd73] deinit: L1: `useBunt` initialiser -> assignment after the declarations -> 99.87% (same)
