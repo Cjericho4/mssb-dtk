@@ -6,7 +6,7 @@
 | setFielderCatchStrategy_calcFramesToGetToDropSpot | exhausted | 99.30 | scratch FPRs in fielderSqrt expansions |
 | updateSomeAutoMovementAssignments | pending | 98.18 | best init chain; block-3 assigned[4] reload |
 | selectFieldersForShallowPopUp | pending | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
-| ballThrownToEmptyBaseCatchAttempt | pending | 98.85 | callee-saved rotation |
+| ballThrownToEmptyBaseCatchAttempt | pending | 98.85 | callee-saved rotation: fielder not kept in r28 across the inlined initCatchAnimationState |
 | wallJumpInitialization | pending | 98.63 | fielder/idx*4 reg swap; unroll of search loop |
 
 ## fielding_setStartingCoordinates
@@ -59,10 +59,20 @@ next: target colours the else-branch g_Fielders base after its mound/future temp
 
 ## ballThrownToEmptyBaseCatchAttempt
 dead ends:
-- decl-order walk (80 perms): inert; VecXZ* base pointer: 98.77; int locationThrownTo: 98.03
+- decl-order walk (80 perms) and sweeps on both forms: inert; int locationThrownTo: 98.03; assign loc before fielder: 97.98
+- VecXZ* base pointer at top: 96.66 (94.03 initialised at decl); only in the else branch: 96.58; else z before x: no change
+- range check split 98.32 (99.21 on helper form), swapped 97.87, `>= 4` no change; `g_Ball.fielderBeingThrownTo != fielderIndex` 98.82
+- early return on the hitbox test: 97.57; distance in a local: no change; travelDist before remainingDist: 94.90
+- velX/velZ: one expression 96.82, `*= 1.1f` 98.84, interleaved / speed local / 1.1f local: no change; dx /= dist first: 97.82
+- separate dx/dz/dist or remainingDist locals per branch: no change
+- static inline helpers for ballDistCalculator(base[loc]) (s16/s32/VecXZ*; int 94.76), for distanceToBases - rangeModifier, for setFielderActionAngleType by pointer: no change
+- static inline initThrowCatch taking fielderIndex: 98.85; initCatchAnimationState itself rewritten as a wrapper of the pointer helper: drops initCatchAnimationState to 91.43 and 6 others
 worked:
 - six catch-field inits duplicated into both branches; shared speedFactor: 87.62 -> 94.13
-next: none logged; residual is callee-saved rotation (loc r30/r27, fielder r28/r29).
+measured, not kept:
+- initFielderCatchAnimationState(fielder, ...), a 35-line static inline copy of initCatchAnimationState taking the caller's fielder pointer: 98.85 -> 99.74 (fielder gets r28 as in target). Dropped: a duplicate of an existing function is unlikely to be the original, and the natural original form (initCatchAnimationState as a wrapper of it) breaks initCatchAnimationState. Lead it gives: the gap is in how the auto-inlined initCatchAnimationState rebuilds the fielder pointer from fielderIndex; find what in the caller lets the target keep fielder live in r28 across it.
+With the copy, the rest was: target colours locationThrownTo second (r30) after base_MoundCoordinates; ours colours it last. Its live range ends at
+  distanceToBases[loc]; look for a form that keeps it in a different vreg order (e.g. the check that reads it first).
 
 ## wallJumpInitialization
 dead ends:
