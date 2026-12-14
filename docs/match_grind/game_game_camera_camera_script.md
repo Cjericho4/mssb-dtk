@@ -9,8 +9,8 @@ readability pass pending: not recorded per function; check each 100% function be
 | fn_3_1000D8 | pending | 99.43 | No lead logged |
 | fn_3_FDB30 | pending | 99.71 | No lead logged |
 | fn_3_FCF24 | pending | 92.80 | Bias double address folded (target keeps it in r5), so every GPR is one off; branch-2 schedule |
-| fn_3_FCEB0 | pending | 94.64 | Needs symbols.txt merge with fn_3_FCF20; then a ctx/count/offset register rotation |
-| fn_3_FCE38 | pending | 94.83 | Needs symbols.txt merge with fn_3_FCEAC; then a ctx/count register swap |
+| fn_3_FCEB0 | pending | 98.28 | ctx/count/offset register rotation |
+| fn_3_FCE38 | pending | 98.33 | ctx/count register swap; second loop does not reuse the offset register |
 
 ## fn_3_104B3C
 The retail code starts interpolation scratch at stack offset 0x24C. It writes vectors at +4 and advances by 12 bytes. At .data+0x20FD0 the counts are 7, 7 and 6. The output reaches +0x58 for the first two channel types and +0x4C for the third. The child evaluation starts at stack offset 0x28C. It can reuse the tail beyond +0x40 because the last key field read ends at +0x34.
@@ -48,7 +48,7 @@ worked:
 next: find the source that keeps the bias address in a register. Then ctx takes r3 and the other GPRs follow the target. Two in-block uses of the bias address give the addi form (straight-line code, unrolled loops), while a plain loop folds it. Look for a matched twin whose loop converts an int with addi and is not unrolled.
 
 ## fn_3_FCEB0
-fn_3_FCF20 (4-byte blr, no references in any object) is this function's unreachable epilogue. Ours now equals target fn_3_FCEB0 + fn_3_FCF20 apart from registers. Fix in symbols.txt: fn_3_FCEB0 size 0x74, delete fn_3_FCF20 and its stub (docs/matching/control-flow.md, "Return-only loop one blr too long").
+fn_3_FCF20 (a 4-byte unreachable blr) was absorbed: fn_3_FCEB0 is now size 0x74 in symbols.txt (94.64 -> 98.28).
 dead ends:
 - Explicit count local: 94.64 -> 88.21.
 - Count cached for both comparisons: 91.07 -> 84.46.
@@ -63,7 +63,7 @@ worked:
 next: apply the symbols.txt merge, then work on registers. Target has ctx r5 (same register as its lis), offset r6, count r7. Ours has r7, r5, r6.
 
 ## fn_3_FCE38
-fn_3_FCEAC (4-byte blr, no references) is this function's epilogue. Ours equals target fn_3_FCE38 + fn_3_FCEAC apart from registers. Fix in symbols.txt: fn_3_FCE38 size 0x78, delete fn_3_FCEAC and its stub.
+fn_3_FCEAC (a 4-byte unreachable blr) was absorbed: fn_3_FCE38 is now size 0x78 in symbols.txt (94.83 -> 98.33).
 worked:
 - Explicit count local (94.14 -> 94.48).
 - Body in a static inline helper that takes CTX, as fn_3_FD408 does with camSampleAt: 94.48 -> 94.83. Loop 1's offset register now matches.
