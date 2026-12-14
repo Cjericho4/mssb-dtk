@@ -1083,24 +1083,29 @@ void fn_3_19770(void) {
     cam->_11A = 1;
 }
 
+static inline inMemCamera* getCamera(void) {
+    return g_pCamera;
+}
+
 // .text:0x000195BC size:0x1B4 mapped:0x80658650
 void fn_3_195BC(void) {
     int j;
     int i;
     const int count = 10;
-    inMemCamera* cam = g_pCamera;
+    inMemCamera* cam = getCamera();
     Vec sp8;
+    f32* p;
     sp8.x = sp8.y = sp8.z = 0.f;
 
-    for (i = 0; i < 3; i++) {
+    for (i = 0, p = &sp8.x; i < 3; i++, p++) {
         for (j = 0; j < count; j++) {
             if (i == 1 && (&g_Ball.pastCoordinates[j].x)[i] < 1.f) {
-                (&sp8.x)[i] += 1.f;
+                *p += 1.f;
             } else {
-                (&sp8.x)[i] += (&g_Ball.pastCoordinates[j].x)[i];
+                *p += (&g_Ball.pastCoordinates[j].x)[i];
             }
         }
-        (&sp8.x)[i] *= (1.f / count);
+        *p *= (1.f / count);
     }
 
     cam->_0FC.x = sp8.x;
