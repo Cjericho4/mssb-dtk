@@ -3836,9 +3836,13 @@ void fn_3_FD408(u32 idx, VecXYZ* outPos, f32* outExtra) {
     camSampleAt(CTX, idx, outPos, outExtra);
 }
 
+static inline CamScript* camCtx(void) {
+    return CTX;
+}
+
 // .text:0x000FCF24 size:0x4E4 mapped:0x8073BFB8
 void fn_3_FCF24(void) {
-    CamScript* ctx = CTX;
+    CamScript* ctx = camCtx();
     int j;
     int i;
     int k;
