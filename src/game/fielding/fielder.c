@@ -350,7 +350,7 @@ void initFielders(void) {
     int team;
     int position;
     u8 aiIndex;
-    s32 diff;
+    f32 extraFrames;
     s32 value;
     InMemFielder* fielder;
 
@@ -359,7 +359,7 @@ void initFielders(void) {
 
     for (i = 0; i < 10; i++) {
         position = g_GameLogic.battingOrderAndPositionMapping[team][i][1];
-        if (position <= 8) {
+        if (position <= FIELDING_POSITION_RIGHT_FIELD) {
             setFielderValues(g_GameLogic.battingOrderAndPositionMapping[team][i][0], position);
         }
     }
@@ -369,10 +369,10 @@ void initFielders(void) {
         aiIndex = g_GameLogic.teamAIInd[g_GameLogic.awayTeamBattingInd_battingTeam];
         fielder->lockoutDuration = fielderLockout[aiIndex][i];
         if (aiIndex != 0) {
-            diff = (s32)aiLockoutExtraFramesRange[1] - (s32)aiLockoutExtraFramesRange[0];
-            value = aiLockoutExtraFramesRange[0] +
-                    (s32)((f32)diff * g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.homeTeamBattingInd_fieldingTeam]);
-            if (i <= 1) {
+            extraFrames = aiLockoutExtraFramesRange[1] - aiLockoutExtraFramesRange[0];
+            extraFrames *= g_AiLogic.aIDifficultyMultiplierArray[g_GameLogic.homeTeamBattingInd_fieldingTeam];
+            value = aiLockoutExtraFramesRange[0] + (s32)extraFrames;
+            if (i <= FIELDING_POSITION_CATCHER) {
                 fielder->lockoutDuration += value / 2;
             } else {
                 fielder->lockoutDuration += value;

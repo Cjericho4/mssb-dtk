@@ -32,6 +32,7 @@ Float problems where our instructions differ from the target in operand order, f
 - Repeated int→float→int blocks differ only in registers, slots or s/c convert order → reuse one int and one float local
 - `m[0][3] = m[0][0] * x` multiplies before m[0][0] is stored, target after → set all elements, then the products
 - Fused multiply-add takes `K, x` where the target has `x, K`, however the product is spelled → hold K in an f32 local
+- Target has `fmuls f1, f1, f0; fctiwz f0, f1`, ours `fmuls f0` / `fctiwz f0, f0` → convert into an f32 local, then `*=` it
 
 ### fmuls operand order wrong with a power-of-two constant → write `x / 2^n` with the variable first
 Target puts the variable first. `x * 0.5f`, `x * 0.00390625f`, `x * 0.0078125f` and `x * 0.0009765625f` put the constant first. `x / 2.0f`, `/ 4.0f`, `/ 64.0f`, `/ 256.0f`, `/ 1024.0f` matched. `/ 512.0f` lost where the result feeds `fnmsubs`. Per site, `* 0.5f` once won over `/ 2.0f` (98.61% to 99.70%). `/ 100.f` matched a target with no `0.01f` in .rodata.
@@ -152,3 +153,7 @@ seen: main/Unknown/File_0x8000a0ac
 ### Fused multiply-add takes `K, x` where the target has `x, K`, however the product is spelled → hold K in an f32 local
 `e += y * 20.0f` and `e += 20.0f * y` both compile to `fmadds f1, f20, fy, f1`: MWCC puts a literal first. 70 spellings of the pair did not move it. `f32 gravity = 20.0f;` and `e += y * gravity` keep the written order (`gravity * y` does not). The local also fits the other use of 20 in the function.
 seen: main/Unknown/File_0x80037054
+
+### Target has `fmuls f1, f1, f0; fctiwz f0, f1`, ours `fmuls f0` / `fctiwz f0, f0` → convert into an f32 local, then `*=` it
+`lo + (s32)((f32)diff * mult)` put the product in a fresh FPR. `f32 x = hi - lo; x *= mult; value = lo + (s32)x;` keeps the product in the conversion's register. The same change also fixed a swap of two hoisted loop-invariant GPRs (r4/r5) that ~40 loop and declaration respellings had not moved: initFielders and resetInMemFielders 94.21/94.42 to 100. `x = diff; x *= mult` also matched; `x = diff;` followed by `(s32)(x * mult)` did not.
+seen: game/game/fielding/fielder
