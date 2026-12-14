@@ -1,4 +1,4 @@
-# game/game/camera/camera_script  (.text 99.59%, 46/54 functions matched)
+# game/game/camera/camera_script  (.text 99.59%, 47/54 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left |
@@ -9,7 +9,6 @@ readability pass pending: not recorded per function; check each 100% function be
 | fn_3_1000D8 | pending | 99.43 | No lead logged |
 | fn_3_FDB30 | pending | 99.71 | No lead logged |
 | fn_3_FCF24 | pending | 94.80 | ctx and the unkStructPtr address swap r3/r4; branch 2 loads -1.0f through addi and swaps the w1/w2 FPRs |
-| fn_3_FCEB0 | pending | 98.28 | ctx/count/offset register rotation; `ctx = camCtx()` measures 100 (see its section) |
 | fn_3_FCE38 | pending | 98.33 | ctx/count register swap; second loop does not reuse the offset register |
 
 ## fn_3_104B3C
@@ -51,21 +50,6 @@ worked:
 - `ctx = camCtx()`, a static inline getter returning CTX: the bias double is now loaded through `addi r5; lfd 0(r5)` as in the target, and ctx and the bias lis share a register (92.62 -> 94.62 diff).
 next: ctx is r4 and the cached `&unkStructPtr` r3; the target has them the other way round (every later GPR follows). Look for what colours ctx before the address: a second getter use the target CSEs (e.g. CTX reloads written through another helper), or a statement before the i loop that uses ctx. Branch 2 then still loads -1.0f through addi (its lis register is reused before the load) and swaps the w1/w2 FPRs; recheck it once the GPRs match.
 
-## fn_3_FCEB0
-fn_3_FCF20 (a 4-byte unreachable blr) was absorbed: fn_3_FCEB0 is now size 0x74 in symbols.txt (94.64 -> 98.28).
-dead ends:
-- Explicit count local: 94.64 -> 88.21.
-- Count cached for both comparisons: 91.07 -> 84.46.
-- Context as an inline parameter: 90.71 (old and new return form).
-- No ctx local (CTX direct): 70.71. The 0.0 load also folds without the ctx local.
-- i declared before ctx, or declared and assigned separately: no change. i assigned after the t test: 62.14.
-- if/else tail, nested else, return through a variable: no change. for with break 46.43, for with empty body 62.14, `if (t >= 0.0)` guard 73.18.
-- Swapped loop compare: 94.11. `0.0f` literal: 92.14 and breaks the pool.
-- Accessor inlines for the sample distance or sample pointer: no change.
-worked:
-- `if (i >= count) return -1; return i;` instead of `if (i < count) return i; return -1;`: 91.07 -> 94.64. It gives the target's dead blr before the moved preheader.
-- `CamScript* ctx = camCtx();` (the fn_3_FCF24 getter) measures 100.00 with no other drop. Not applied: outside the run that found it.
-next: apply `CamScript* ctx = camCtx();` (measured 100). Before that the target had ctx r5 (same register as its lis), offset r6, count r7; ours r7, r5, r6.
 
 ## fn_3_FCE38
 fn_3_FCEAC (a 4-byte unreachable blr) was absorbed: fn_3_FCE38 is now size 0x78 in symbols.txt (94.83 -> 98.33).

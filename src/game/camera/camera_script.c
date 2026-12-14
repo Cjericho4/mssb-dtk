@@ -3898,7 +3898,7 @@ void fn_3_FCF24(void) {
 
 // .text:0x000FCEB0 size:0x74 mapped:0x8073BF44
 int fn_3_FCEB0(f32 t) {
-    CamScript* ctx = CTX;
+    CamScript* ctx = camCtx();
     int i = 0;
     if (t < 0.0) {
         return -1;
