@@ -1,8 +1,8 @@
-# game/game/stadium/sta_c5  (.text 98.83%, 69/73 functions matched)
+# game/game/stadium/sta_c5  (.text 99.69%, 69/73 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| loadDKJungle | pending | 91.52 | The loader spills an extra word and misses part of the model setup. |
+| loadDKJungle | pending | 98.45 | The target keeps barrelAnim in r31 and spills one byte fewer; the rest is a register permutation. |
 | processJungleObjectCollisions | pending | 96.54 | The type test reads a different object on the first iteration. |
 | handleBarrelFiring | pending | 99.60 | The target keeps the cannon in r30. Our code keeps it in r29. |
 | dkBarrelAdvanceMotion | pending | 99.86 | The inlined Klaptrap collision block swaps f29 and f30. |
@@ -10,9 +10,21 @@
 ## loadDKJungle
 dead ends:
 - Access to the B154 slots through DKJungleBss adds a spill. Chaining the _34 allocation does not help.
+- No change to the barrelAnim spill from: declaration order of any local, where `barrelAnim = idx` sits, `n` before `done`, init order of the barrel loop counters (chained inits are worse).
+- The barrel loop counter `usedAnims` gets `li 0`; the target copies it from `i` (`mr r28, r30`). `usedAnims = i`, `= j`, `= n`, int `usedAnims` and a merged `_C2[0] = j` all give the same code.
+- Raw byte store for boneParam measures lower (record only). A helper that also calls updateBoneParam is worse.
 worked:
 - Use the barrel launcher, Klaptrap and draw hook tables at .data 0x1B820 to 0x1BA88.
-next: Check the model helper and the u8 model index after the field models.
+- Allocate the object arrays straight into stadiumObjectCollision (no reuse of `o`), so the walking pointer and the typed pointer stay in separate registers.
+- One typed pointer (`DKJungleObjSlot` union) for barrels, cannons and Klaptraps; `o` walks the StadiumObject view.
+- Typed `hugeAnimStruct.actorTables[3]->entries[...]` access; `int n = 0` at the top; `ids = stadiumObjectCollision._34 = ...`.
+- u8 counts counted with `i` loops; `propCount = 2; propCount += barrelCount;`.
+- Wario-style `idx++; xAnim = idx;` chain for the cannon, haze, spark and last models.
+- Zero-fill loop as `if (count > i) for (; i < count; i++)`.
+- `jungleActSetBoneParam` inline helper (like sta_c6 `toyActSetFrame`) for the barrel model boneParam store.
+- Barrel loop: model index is its own counter `j`, bumped last (`i++; n++; launcherCfg++; barrelCfg++; usedAnims++; j++;`).
+- Klaptrap loop: model index is its own counter `k = klapAnim`, bumped as `i++; klapCfg++; k++; n++;`.
+next: Find why barrelAnim is spilled instead of kept in r31. r31 is free in our barrel loop, so look for one extra interference before it (anim chain, propCount loop) rather than in the loop.
 
 ## processJungleObjectCollisions
 dead ends:

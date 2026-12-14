@@ -180,9 +180,7 @@ typedef struct CamScript {
 void fn_3_FC448(void);
 void fn_3_FC938(void);
 int fn_3_FCE38(int idx, f32 t);
-void fn_3_FCEAC(void);
 int fn_3_FCEB0(f32 t);
-void fn_3_FCF20(void);
 void fn_3_FCF24(void);
 void fn_3_FD408(u32 idx, VecXYZ* outPos, f32* outExtra);
 void fn_3_FD4DC(void);

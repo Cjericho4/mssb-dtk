@@ -20,6 +20,7 @@
 #include "stl/mem.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/File_0x8005268c.h"
+#include "Unknown/sprt.h"
 #include "Unknown/File_0x80052734.h"
 #include "Dolphin/mtxext.h"
 #include "Unknown/File_0x800a7568.h"
@@ -36,7 +37,7 @@ typedef struct _SunLayer {
     /*0x00*/ VecXYZ pos;
     /*0x0C*/ s16 texture;
     /*0x0E*/ u8 kind;
-    /*0x0F*/ u8 _0F;
+    /*0x0F*/ u8 zMode; // fn_800B21A8 mode: 0 = no depth test, 2 = GX_LESS, else GX_LEQUAL
 } SunLayer; // size: 0x10
 
 typedef struct _SceneStarMarker {
@@ -1261,9 +1262,6 @@ extern void fn_800246D4(void* cmp, void* base, void* scratch, int size, int coun
 extern int fn_3_BA174(SceneSortEntry* a, SceneSortEntry* b);
 extern void fn_800B24D4(int a);
 extern void fn_800B27DC(camera_803c639c_s* cam, int a);
-extern void setTextRenderingMode(s32 mode);
-extern void fn_800B21A8(void);
-extern void DrawSprite_TexObj(void* vtx, void* texObj);
 extern SceneUiHandle graphicsRelatedArray[];
 extern void load_Icon(void* scene, int handle, u32 part, u32 element, int frame);
 extern void fn_8003656C(void* scene, int handle, u32 part, u32 element, int frame);
@@ -2452,13 +2450,14 @@ void sunRelated(Mtx view) {
 void fn_3_BD1D4(void) {
 }
 
+// View-space depth of the sun relative to the 1280-unit projection distance.
+#define SUN_DEPTH_SCALE (-lbl_3_bss_9978[0].z / 1280.0f)
+
 // .text:0x000BCA20 size:0x7B4 mapped:0x806FBAB4
 void drawSun(void) {
-    camera_803c639c_s* cam = fn_80052768_getCamera(0);
-    f32 depthScale = -lbl_3_bss_9978[0].z / 1280.0f;
-    f32 invZoom = 1.0f / cam->zoom;
-    SunLayer* layers;
+    f32 invZoom = 1.0f / fn_80052768_getCamera(0)->zoom;
     SunLayer* layer;
+    SunLayer* layers;
     SunSpriteVtx sprite[4];
     Mtx rot;
     VecXYZ quad[4];
@@ -2468,17 +2467,24 @@ void drawSun(void) {
     Quaternion qSpin;
     f32 dist;
     f32 halfDiag;
+    f32 size;
     f32 fade;
     f32 angle;
-    f32 size;
+    f32 depthScale;
     f32 c;
     f32 s;
+    f32 spin;
     f32 tilt;
     f32 k;
+    f32 spinSin;
+    f32 spinCos;
+    f32 tiltSin;
+    f32 tiltCos;
     int alpha;
-    int off;
+    int n;
     int i;
 
+    depthScale = SUN_DEPTH_SCALE;
     if (lbl_3_common_bss_35154.sunOnScreen != 0) {
         layers = lbl_3_common_bss_35154.sunLayers;
         fn_800B24D4(10);
@@ -2488,9 +2494,9 @@ void drawSun(void) {
         toSun.y = lbl_3_bss_9978[0].y;
         toSun.z = 0.0f;
         dist = PSVECMag(&toSun);
-        toSun.z = 0.0f;
         toSun.x = 640.0f * lbl_3_bss_9978[0].z * invZoom / 2 / -1280.0f;
         toSun.y = 448.0f * lbl_3_bss_9978[0].z * invZoom / 2 / -1280.0f;
+        toSun.z = 0.0f;
         halfDiag = PSVECMag(&toSun);
         fade = -255.0f * dist / halfDiag;
         angle = 3.1415925f * (f32)(u32)(lbl_3_common_bss_35154.sunTick * 2) / (f32)(u32)lbl_3_common_bss_35154.sunPeriod;
@@ -2498,13 +2504,13 @@ void drawSun(void) {
         axis.y = -lbl_3_bss_996C.x;
         axis.z = 0.0f;
         PSVECNormalize(&axis, &axis);
-        off = 0;
-        while ((layer = (SunLayer*)((u8*)layers + off))->pos.z != 0.0f) {
-            if (layer->_0F == 0 && lbl_3_common_bss_35154.sunVisible != 0) {
-                off += 0x10;
+        n = 0;
+        while ((layer = &layers[n])->pos.z) {
+            if (layer->zMode == 0 && lbl_3_common_bss_35154.sunVisible != 0) {
+                n++;
                 continue;
             }
-            fn_800B21A8();
+            fn_800B21A8(layer->zMode);
             PSVECScale((Vec*)&lbl_3_bss_996C, layer->pos.x, &toSun);
             PSVECAdd((Vec*)&lbl_3_bss_9978[0], &toSun, &toSun);
             size = lbl_3_common_bss_35154._3DC * layer->pos.z / 100.0f;
@@ -2568,42 +2574,42 @@ void drawSun(void) {
                     quad[3].z = toSun.z * depthScale;
                     break;
                 case 3:
-                    tilt = 3.1415925f * (2.0f * (lbl_3_bss_9978[0].x + lbl_3_bss_9978[0].y)) * lbl_3_common_bss_35154._3D4;
-                    s = SINF(tilt);
-                    c = COSF(tilt);
-                    qSpin.z = s;
-                    qSpin.w = c;
+                    spin = 3.1415925f * (2.0f * (lbl_3_bss_9978[0].x + lbl_3_bss_9978[0].y));
+                    spin *= lbl_3_common_bss_35154._3D4;
+                    spinSin = SINF(spin);
+                    spinCos = COSF(spin);
+                    qSpin.z = spinSin;
+                    qSpin.w = spinCos;
                     qSpin.x = 0.0f;
                     qSpin.y = 0.0f;
                     tilt = 3.141592502593994 * (0.5 * (lbl_3_common_bss_35154._3D0 * dist)) / halfDiag / 2;
-                    s = SINF(tilt);
-                    c = COSF(tilt);
-                    qTilt.w = c;
-                    qTilt.x = axis.x * s;
-                    qTilt.y = axis.y * s;
-                    qTilt.z = axis.z * s;
+                    tiltSin = SINF(tilt);
+                    tiltCos = COSF(tilt);
+                    qTilt.w = tiltCos;
+                    qTilt.x = axis.x * tiltSin;
+                    qTilt.y = axis.y * tiltSin;
+                    qTilt.z = axis.z * tiltSin;
                     PSQUATMultiply(&qTilt, &qSpin, &qTilt);
                     PSMTXQuat(rot, &qTilt);
                     k = 1.0f + lbl_3_common_bss_35154._3D8 * dist / halfDiag;
                     size = size * (invZoom * (k * k));
+                    quad[0].x = -size * SUN_DEPTH_SCALE;
+                    quad[0].y = -size * SUN_DEPTH_SCALE;
                     quad[0].z = 0.0f;
+                    quad[1].x = -size * SUN_DEPTH_SCALE;
+                    quad[1].y = size * SUN_DEPTH_SCALE;
                     quad[1].z = 0.0f;
+                    quad[2].x = size * SUN_DEPTH_SCALE;
+                    quad[2].y = size * SUN_DEPTH_SCALE;
                     quad[2].z = 0.0f;
+                    quad[3].x = size * SUN_DEPTH_SCALE;
+                    quad[3].y = -size * SUN_DEPTH_SCALE;
                     quad[3].z = 0.0f;
-                    tilt = -lbl_3_bss_9978[0].z / 1280.0f;
-                    quad[1].y = size * tilt;
-                    quad[2].x = size * tilt;
-                    quad[2].y = size * tilt;
-                    quad[3].x = size * tilt;
-                    quad[0].x = -size * tilt;
-                    quad[0].y = -size * tilt;
-                    quad[1].x = -size * tilt;
-                    quad[3].y = -size * tilt;
                     for (i = 0; i < 4; i++) {
                         PSMTXMultVec(rot, (Vec*)&quad[i], (Vec*)&quad[i]);
-                        quad[i].x = depthScale * (toSun.x + quad[i].x) + quad[i].x;
-                        quad[i].y = depthScale * (toSun.y + quad[i].y) + quad[i].y;
-                        quad[i].z = depthScale * (toSun.z + quad[i].z) + quad[i].z;
+                        quad[i].x += depthScale * (toSun.x + quad[i].x);
+                        quad[i].y += depthScale * (toSun.y + quad[i].y);
+                        quad[i].z += depthScale * (toSun.z + quad[i].z);
                     }
                     break;
                 }
@@ -2633,7 +2639,7 @@ void drawSun(void) {
                 sprite[3].color = alpha;
                 DrawSprite_TexObj(sprite, lbl_3_common_bss_35154.textures + (layer->texture << 5));
             }
-            off += 0x10;
+            n++;
         }
     }
 }
