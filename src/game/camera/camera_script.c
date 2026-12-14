@@ -1817,44 +1817,27 @@ void fn_3_105BD8(CamEval* e) {
 // .text:0x00105ACC size:0x10C mapped:0x80744B60
 void camQuatToMtx(f32* quat, Mtx out) {
     /* This legacy conversion writes a fourth row beyond its 3x4 scratch matrix. */
-    f32 x2;
-    f32 z2;
+    f32 wx, wy, wz, xx, yy, yz, xy, xz, zz, x2, y2, z2;
     Mtx m;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 y2;
-    f32 xx;
-    f32 yy;
-    f32 zz;
-    f32 w;
-    f32 xy;
-    f32 xz;
-    f32 wz;
-    f32 wy;
-    f32 yz;
-    f32 wx;
-    x = quat[0];
-    y = quat[1];
-    z = quat[2];
-    x2 = x + x;
-    y2 = y + y;
-    z2 = z + z;
-    xx = x * x2;
-    yy = y * y2;
-    zz = z * z2;
-    w = quat[3];
-    xy = x * y2;
-    xz = x * z2;
-    wz = w * z2;
-    wy = w * y2;
-    yz = y * z2;
-    wx = w * x2;
-    m[3][0] = 0.0f;
-    m[1][0] = xy - wz;
-    m[0][1] = xy + wz;
+
+    x2 = quat[0] + quat[0];
+    y2 = quat[1] + quat[1];
+    z2 = quat[2] + quat[2];
+    xx = quat[0] * x2;
+    xy = quat[0] * y2;
+    xz = quat[0] * z2;
+    yy = quat[1] * y2;
+    yz = quat[1] * z2;
+    zz = quat[2] * z2;
+    wx = quat[3] * x2;
+    wy = quat[3] * y2;
+    wz = quat[3] * z2;
+
     m[0][0] = 1.0f - (yy + zz);
+    m[1][0] = xy - wz;
     m[2][0] = xz + wy;
+    m[3][0] = 0.0f;
+    m[0][1] = xy + wz;
     m[1][1] = 1.0f - (xx + zz);
     m[2][1] = yz - wx;
     m[3][1] = 0.0f;
@@ -3855,11 +3838,11 @@ void fn_3_FD408(u32 idx, VecXYZ* outPos, f32* outExtra) {
 
 // .text:0x000FCF24 size:0x4E4 mapped:0x8073BFB8
 void fn_3_FCF24(void) {
-    int i;
+    CamScript* ctx = CTX;
     int j;
+    int i;
     int k;
     int total = 0;
-    CamScript* ctx = CTX;
     for (i = 0; i < ctx->_0020 - 3; i++) {
         for (k = 0; k < 4; k++) {
             ctx->_001C[i + k].v[0] = CTX->_009C[i + k].pos[0];
@@ -3881,21 +3864,22 @@ void fn_3_FCF24(void) {
             f32 t = (f32)j / (f32)ctx->_0038;
             f32 t2 = t * t;
             f32 t3 = t2 * t;
+            f32 w1, w0, w2, w3;
             if (ctx->_0044 == 0) {
-                f32 w2 = 1.0f + (3.0f * t + (-3.0f * t3 + 3.0f * t2));
-                f32 w0 = 1.0f + ((-1.0f * t3 + 3.0f * t2) - 3.0f * t);
-                f32 w1 = 4.0f + (3.0f * t3 - 6.0f * t2);
-                f32 w3 = t3;
+                w2 = 1.0f + (3.0f * t + (-3.0f * t3 + 3.0f * t2));
+                w0 = 1.0f + ((-1.0f * t3 + 3.0f * t2) - 3.0f * t);
+                w1 = 4.0f + (3.0f * t3 - 6.0f * t2);
+                w3 = t3;
                 ctx->_0034[total].v[0] = CAM_SPLINE_SUM(0) / 6.0f;
                 ctx->_0034[total].v[1] = CAM_SPLINE_SUM(1) / 6.0f;
                 ctx->_0034[total].v[2] = CAM_SPLINE_SUM(2) / 6.0f;
                 ctx->_0034[total].v[3] = CAM_SPLINE_SUM(3) / 6.0f;
                 ctx->_0034[total].v[4] = CAM_SPLINE_SUM(4) / 6.0f;
             } else {
-                f32 w0 = (-1.0f * t3 + 2.0f * t2) - t;
-                f32 w2 = t + (-3.0f * t3 + 4.0f * t2);
-                f32 w1 = 2.0f + (3.0f * t3 - 5.0f * t2);
-                f32 w3 = t3 - t2;
+                w0 = (-1.0f * t3 + 2.0f * t2) - t;
+                w2 = t + (-3.0f * t3 + 4.0f * t2);
+                w1 = 2.0f + (3.0f * t3 - 5.0f * t2);
+                w3 = t3 - t2;
                 ctx->_0034[total].v[0] = CAM_SPLINE_SUM(0) / 2.0f;
                 ctx->_0034[total].v[1] = CAM_SPLINE_SUM(1) / 2.0f;
                 ctx->_0034[total].v[2] = CAM_SPLINE_SUM(2) / 2.0f;
@@ -3922,19 +3906,17 @@ int fn_3_FCEB0(f32 t) {
     while (i < ctx->_003C && t > ctx->_0034[i].v[15]) {
         i++;
     }
-    if (i < ctx->_003C) {
-        return i;
+    if (i >= ctx->_003C) {
+        return -1;
     }
-    return -1;
+    return i;
 }
 
 // .text:0x000FCEAC size:0x4 mapped:0x8073BF40
 void fn_3_FCEAC(void) {
 }
 
-// .text:0x000FCE38 size:0x74 mapped:0x8073BECC
-int fn_3_FCE38(int idx, f32 t) {
-    CamScript* ctx = CTX;
+static inline int camSeekSample(CamScript* ctx, int idx, f32 t) {
     int count = ctx->_003C;
     while (idx < count && t > ctx->_0034[idx].v[15]) {
         idx++;
@@ -3943,6 +3925,11 @@ int fn_3_FCE38(int idx, f32 t) {
         idx--;
     }
     return idx;
+}
+
+// .text:0x000FCE38 size:0x74 mapped:0x8073BECC
+int fn_3_FCE38(int idx, f32 t) {
+    return camSeekSample(CTX, idx, t);
 }
 
 // .text:0x000FC938 size:0x500 mapped:0x8073B9CC
