@@ -1,7 +1,7 @@
-# main/Unknown/model  (unit 96.69%, .text 96.46%, 93/108 functions matched)
+# main/Unknown/model  (unit 96.75%, .text 96.54%, 94/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
-applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations and fn_80012B90. Older matches are not recorded per function.
+applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, fn_80012B90 and resetGameStadiumStateOnExit. Older matches are not recorded per function.
 
 | function | status | pct | what is left |
 |---|---|---|---|
@@ -17,7 +17,6 @@ applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations a
 | fn_80018DEC | exhausted | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
 | loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
 | setupStadiumLights | exhausted | 97.94 | 4 bytes over: light pointer copied through r3 |
-| resetGameStadiumStateOnExit | pending | 94.14 | 28 bytes short; array clear |
 | somethingFileHandlingLoadingRelated | exhausted | 95.51 | archive pointer reloads |
 | fn_8001F8A4 | exhausted | 98.70 | geo/i register swap |
 
@@ -96,12 +95,6 @@ next: light pointer straight into r26.
 
 2026-12-10: light loop as an inline (97.06/96.86); direct or `light[i]` indexing (97.38/97.53); `light++` before
 `i++` 97.89. Exhausted.
-## resetGameStadiumStateOnExit
-dead ends:
-- Nested 4x4 loop for the 0x2CAC / 0x2CEC word region: 71.61%.
-- Fully written loops for every region (first draft): 72.58%, superseded.
-next: 0x2CAC clear via pointer stepped by 0x10.
-
 ## somethingFileHandlingLoadingRelated
 dead ends:
 - Effect count as a variable in both the alloc and loop 2 bound: 20.21%. The count in the alloc only gave 27.15%.

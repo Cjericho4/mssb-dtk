@@ -6288,7 +6288,6 @@ void fn_8001F16C(void) {
 void resetGameStadiumStateOnExit(void) {
     s32 i;
     s32 j;
-    s32 m;
 
     hugeAnimStruct._307A = 0;
     hugeAnimStruct._0004 = 0;
@@ -6309,28 +6308,11 @@ void resetGameStadiumStateOnExit(void) {
         hugeAnimStruct._2C84[i] = 0;
     }
 
-    for (i = 0; i < 4; i++) {
-        m = i * 4;
-        hugeAnimStruct._2C84[10 + i * 4 + 0] = 0;
-        hugeAnimStruct._2C84[26 + m] = 0;
-        hugeAnimStruct._2C84[31 + m] = 0;
-        hugeAnimStruct._2C84[36 + m] = 0;
-        hugeAnimStruct._2C84[41 + m] = 0;
-        hugeAnimStruct._2C84[10 + i * 4 + 1] = 0;
-        hugeAnimStruct._2C84[27 + m] = 0;
-        hugeAnimStruct._2C84[32 + m] = 0;
-        hugeAnimStruct._2C84[37 + m] = 0;
-        hugeAnimStruct._2C84[42 + m] = 0;
-        hugeAnimStruct._2C84[10 + i * 4 + 2] = 0;
-        hugeAnimStruct._2C84[28 + m] = 0;
-        hugeAnimStruct._2C84[33 + m] = 0;
-        hugeAnimStruct._2C84[38 + m] = 0;
-        hugeAnimStruct._2C84[43 + m] = 0;
-        hugeAnimStruct._2C84[10 + i * 4 + 3] = 0;
-        hugeAnimStruct._2C84[29 + m] = 0;
-        hugeAnimStruct._2C84[34 + m] = 0;
-        hugeAnimStruct._2C84[39 + m] = 0;
-        hugeAnimStruct._2C84[44 + m] = 0;
+    for (i = 0; i < 16; i++) {
+        hugeAnimStruct._2C84[10 + i] = 0;
+        for (j = 0; j < 4; j++) {
+            *(s32*)(HA((u32)(i * 4)) + j * 0x14 + 0x2CEC) = 0;
+        }
     }
 
     for (i = 0; i < STADIUM_POOL_COUNT; i++) {
