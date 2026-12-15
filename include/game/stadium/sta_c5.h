@@ -237,7 +237,6 @@ typedef struct _DKJungleActEffect {
 extern u8 lbl_803C5090[0x20];
 extern u8 drawBufferIndex;
 void fn_8003A144(void);
-void fn_800BDA24(void* arg);
 void addDrawCallback(s32 arg0, void* arg1);
 
 void fn_3_EDFAC(void);

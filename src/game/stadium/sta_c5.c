@@ -29,8 +29,7 @@
 #include "game/ball/ball_physics.h"
 #include "game/sound/m_sound.h"
 #include "Unknown/File_0x800acf14.h"
-#include "Unknown/File_0x800bdc88.h"
-#include "Unknown/File_0x800bdd74.h"
+#include "Unknown/File_0x800bd8c4.h"
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/sub.h"
@@ -52,20 +51,12 @@ static inline f32 acosInline(f32 x) {
     return acos(x);
 }
 
-// One entry of stadiumObjectCollision.objects, viewed as the DK Jungle object it holds.
-typedef union _DKJungleObjSlot {
-    StadiumObject base;
-    DKJungleBarrel barrel;
-    DKJungleCannon cannon;
-    DKJungleKlaptrap klaptrap;
-} DKJungleObjSlot;
-
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
 
 static u32 lbl_3_bss_B560[4];
-static u8* lbl_3_bss_B55C;
+static ActorObjectEntry* lbl_3_bss_B55C;
 static f32 bezierControlPoints[191];
 static u32 bezierFactors[7];
 static f32 bezierBasis[7];
@@ -199,37 +190,36 @@ static inline void dkPlayHazardSfx(int sfx) {
     sndFXCtrl(voice, 0x5B, val);
 }
 
-static inline void jungleActSetBoneParam(ActorObjectEntry* act, u8 param) {
-    act->boneParam = param;
+static inline ActorObjectEntry* getJungleActor(u8 idx) {
+    return &hugeAnimStruct.actorTables[3]->entries[idx];
 }
 
 // .text:0x000F6FDC size:0x1468 mapped:0x80736070
 void loadDKJungle(void** files) {
-    DKJungleBarrelLauncher* launcherCfg;
+    s32 barrelCount;
+    u8 done;
+    s32 i;
     DKJungleBarrelLauncher* barrelCfg;
-    DKJungleKlaptrapData* klapCfg;
     StadiumObject* o;
-    DKJungleObjSlot* slot;
     u32* ids;
-    u8 done = FALSE;
-    int n = 0;
-    u8 barrelCount;
-    u8 klapCount;
-    u8 propCount;
-    u8 idx;
+    StadiumObject* entry;
     u8 barrelAnim;
-    u8 cannonAnim;
+    s32 n;
     u8 klapAnim;
-    u8 ringAnim;
+    u8 idx;
+    DKJungleKlaptrapData* klapCfg;
+    s32 usedAnims;
+    u8 propCount;
+    s32 klapCount;
+    s32 modelCount;
+    DKJungleCannon* c;
+    DKJungleBarrel* b;
+    u8 cannonAnim;
     u8 hazeAnim;
-    u8 sparkAnim;
-    u8 lastAnim;
-    u8 usedAnims;
-    u32 shadowBit;
-    int i;
-    int j;
-    int k;
+    DKJungleKlaptrap* k;
 
+    n = 0;
+    done = FALSE;
     stadiumObjectCollision.preUpdateFunc = updateGameStatusFlag;
     stadiumObjectCollision.updateFunc = fn_3_EDFAC;
     lbl_3_bss_B15C = 1;
@@ -237,122 +227,105 @@ void loadDKJungle(void** files) {
         fn_3_B97C8(fn_3_F6FCC);
     }
     lbl_3_bss_AEE8 = 0;
-    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 0x48);
+    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 18 * sizeof(u32));
     processStadiumFileObjects(lbl_3_data_1BA34, 0x12, (u8*)files, ids);
     lbl_3_bss_B560[0] = (u32)files[0];
 
-    klapCount = 0;
-    barrelCount = 0;
-    propCount = 2;
     barrelCfg = lbl_3_data_1B8FC;
-    for (i = 0; i < 5; i++) {
-        if (barrelCfg[i].usedFlag == 6) {
+    klapCount = 0;
+    for (barrelCount = 0; barrelCount < 5; barrelCount++) {
+        if (barrelCfg[barrelCount].usedFlag == 6) {
             break;
         }
-        barrelCount++;
     }
-    propCount += barrelCount;
+    modelCount = barrelCount + 2;
     klapCfg = jungleKlaptrapData;
-    for (i = 0; i < 5; i++) {
-        if (klapCfg[i].usedFlag == 6) {
+    for (; klapCount < 5; klapCount++) {
+        if (klapCfg[klapCount].usedFlag == 6) {
             break;
         }
-        klapCount++;
     }
-    propCount += klapCount;
-    propCount += 4;
-    hugeAnimStruct.actorTables[3] = ActorObjectInitTable(propCount);
-    stadiumObjectCollision.propCount = propCount;
+    modelCount += klapCount;
+    propCount = modelCount;
+    hugeAnimStruct.actorTables[3] = ActorObjectInitTable((u8)(propCount + 4));
+    stadiumObjectCollision.propCount = propCount + 4;
 
     idx = 0;
-    lbl_3_bss_B219 = 0;
-    for (i = 0; i < barrelCount; i++) {
+    lbl_3_bss_B219 = i = 0;
+    for (; i < (u8)barrelCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, 0);
-        actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[1] + 2]);
-        idx++;
+        actorSetAnimBank((ACTActor*)getJungleActor(idx), (u32)files[ids[1] + 2]);
     }
     lbl_3_bss_B218 = idx;
     barrelAnim = idx;
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[2]], 0, 0);
-    actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[2] + 2]);
-    jungleActSetBoneParam(&hugeAnimStruct.actorTables[3]->entries[idx], 2);
-    updateBoneParam(hugeAnimStruct.actorTables[3]->entries[idx].actor, hugeAnimStruct.actorTables[3]->entries[idx].boneParam & 1);
-    idx++;
-    cannonAnim = idx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
-    idx++;
+    actorSetAnimBank((ACTActor*)getJungleActor(idx), (u32)files[ids[2] + 2]);
+    getJungleActor(idx)->boneParam = 2;
+    updateBoneParam(getJungleActor(idx)->actor, getJungleActor(idx)->boneParam & 1);
+    cannonAnim = idx + 1;
+    animateBallRelated(hugeAnimStruct.actorTables[3], (u8)(idx + 1), (u8)(idx + 1), files[ids[3]], 0, 0);
+    idx += 2;
     klapAnim = idx;
-    for (i = 0; i < klapCount; i++) {
+    for (i = 0; i < (u8)klapCount; i++, idx++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, (int)files[ids[4] + 2]);
-        fn_3_B98E8((StadiumAnimData*)&hugeAnimStruct.actorTables[3]->entries[idx]);
-        idx++;
+        fn_3_B98E8((StadiumAnimData*)getJungleActor(idx));
     }
-    ringAnim = idx;
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
-    idx++;
-    hazeAnim = idx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[6]], 0, 0);
-    idx++;
-    sparkAnim = idx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[7]], 0, 0);
-    lbl_3_bss_B55C = (u8*)&hugeAnimStruct.actorTables[3]->entries[sparkAnim];
-    idx++;
-    lastAnim = idx;
-    animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[8]], 0, 0);
+    hazeAnim = idx + 1;
+    animateBallRelated(hugeAnimStruct.actorTables[3], hazeAnim, hazeAnim, files[ids[6]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], (u8)(idx + 2), (u8)(idx + 2), files[ids[7]], 0, 0);
+    lbl_3_bss_B55C = getJungleActor(idx + 2);
+    animateBallRelated(hugeAnimStruct.actorTables[3], (u8)(idx + 3), (u8)(idx + 3), files[ids[8]], 0, 0);
     klaptrapAnimBanks[0] = (u32)files[ids[16]];
     klaptrapAnimBanks[1] = (u32)files[ids[17]];
-    for (i = 0; i < propCount; i++) {
+    for (i = 0; i < (u8)(propCount + 4); i++) {
         fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
     adjustInternalPointers(files[ids[14]]);
-    ACTActorRelated(files[ids[14]], &hugeAnimStruct.actorTables[3]->entries[hazeAnim]);
+    ACTActorRelated(files[ids[14]], getJungleActor(hazeAnim));
     lbl_3_bss_B1BC.file = (u32)files[ids[15]];
     actRelated(files[ids[14]], &lbl_3_bss_B1BC);
     actorRelated(&lbl_3_bss_B1BC, 0, 0);
     lbl_3_bss_B1BC._10 = 0.3f;
     adjustInternalPointers(files[ids[12]]);
-    ACTActorRelated(files[ids[12]], &hugeAnimStruct.actorTables[3]->entries[ringAnim]);
+    ACTActorRelated(files[ids[12]], getJungleActor(idx));
     lbl_3_bss_B160.file = (u32)files[ids[13]];
     actRelated(files[ids[12]], &lbl_3_bss_B160);
     actorRelated(&lbl_3_bss_B160, 0, 0);
 
-    stadiumObjectCollision.objectCount = 0x19;
-    stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, 0x16A8);
-    memset(stadiumObjectCollision.objects, 0, 0x16A8);
-    stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(0x20, 0x16A8);
-    memset(stadiumObjectCollision.objectsRelated, 0, 0x16A8);
+    stadiumObjectCollision.objectCount = 25;
+    stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, 25 * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.objects, 0, 25 * sizeof(StadiumObject));
+    stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(0x20, 25 * sizeof(StadiumObject));
+    memset(stadiumObjectCollision.objectsRelated, 0, 25 * sizeof(StadiumObject));
     o = stadiumObjectCollision.objects;
-    slot = (DKJungleObjSlot*)o;
+    entry = o;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        launcherCfg = barrelLauncherDataStruct;
         objIndex = 0;
         usedAnims = 0;
-        i = 0;
-        j = 0;
-        do {
-            if (launcherCfg->usedFlag == 6) {
+        for (i = 0; i < 5; n++, i++, barrelCfg++, usedAnims++) {
+            int actorIndex = usedAnims;
+
+            if (barrelLauncherDataStruct[i].usedFlag == 6) {
                 break;
             }
             if (barrelCfg->usedFlag != 0) {
                 break;
             }
-            slot->barrel._9D[0] = 0;
-            o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[j];
-            slot->barrel._C2[0] = usedAnims;
-            slot->barrel._C2[1] = barrelAnim;
+            b = (DKJungleBarrel*)entry;
+            b->_9D[0] = 0;
+            o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[actorIndex];
+            b->_C2[0] = actorIndex;
+            b->_C2[1] = barrelAnim;
             o->triangles = files[ids[9]];
             o->callback = NULL;
             o->func = (int (*)(int, int, void*))fn_3_F1674;
-            shadowBit = 0;
-            if (o->hasShadow && o->triangles != NULL) {
-                shadowBit = 1;
-            }
-            o->_90b1 = shadowBit;
-            slot->barrel.index = i;
-            slot->barrel._C5 = n;
-            fn_3_F3BB0(&slot->barrel);
+            o->_90b1 = o->hasShadow && o->triangles != NULL;
+            b->index = i;
+            b->_C5 = n;
+            fn_3_F3BB0(b);
             o->fadeByDepth = 1;
             o->alpha = 0xFF;
             o->effect = NULL;
@@ -361,54 +334,42 @@ void loadDKJungle(void** files) {
             o->animIndex = -1;
             o->drawPass = 1;
             o->shadowEnabled = 1;
-            i++;
-            n++;
-            launcherCfg++;
-            barrelCfg++;
-            usedAnims++;
-            j++;
-            o++;
-            slot = (DKJungleObjSlot*)o;
+            entry = ++o;
             maybeObjectCount++;
-        } while (i < 5);
+        }
         done = FALSE;
         initBinomialTable();
     }
 
-    launcherCfg = barrelLauncherDataStruct;
     gFirstCannonPoolIndex = n;
-    i = 0;
-    do {
-        if (launcherCfg->usedFlag == 6) {
+    for (i = 0; i < 5; n++, i++) {
+        if (barrelLauncherDataStruct[i].usedFlag == 6) {
             done = TRUE;
         }
         if (done) {
-            for (j = i; j < 5; j++) {
-                barrelLauncherDataStruct[j].usedFlag = 6;
+            for (; i < 5; i++) {
+                barrelLauncherDataStruct[i].usedFlag = 6;
             }
             break;
         }
-        slot->cannon._9D[0] = 1;
-        slot->cannon.index = i;
-        slot->cannon._C5 = n;
+        c = (DKJungleCannon*)entry;
+        c->_9D[0] = 1;
+        c->index = i;
+        c->_C5 = n;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-            slot->cannon.barrel = NULL;
+            c->barrel = NULL;
         } else {
-            slot->cannon.barrel = (DKJungleBarrel*)&stadiumObjectCollision.objects[objIndex + i];
-            slot->cannon.barrel->pathAngle = &slot->cannon.rotY;
+            c->barrel = (DKJungleBarrel*)&stadiumObjectCollision.objects[objIndex + i];
+            c->barrel->pathAngle = &c->rotY;
         }
-        slot->cannon.mode = 0;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[cannonAnim];
+        c->mode = 0;
+        o->model = (StadiumModel*)getJungleActor(cannonAnim);
         o->triangles = files[ids[10]];
         o->callback = dkJungleBarrelCannonUpdate;
         o->func = (int (*)(int, int, void*))fn_3_F466C;
         o->hasShadow = 1;
-        shadowBit = 0;
-        if (o->hasShadow && o->triangles != NULL) {
-            shadowBit = 1;
-        }
-        o->_90b1 = shadowBit;
-        fn_3_F5C30(&slot->cannon);
+        o->_90b1 = o->hasShadow && o->triangles != NULL;
+        fn_3_F5C30(c);
         o->fadeByDepth = 1;
         o->alpha = 0xFF;
         o->effect = NULL;
@@ -416,43 +377,34 @@ void loadDKJungle(void** files) {
         o->animActive = 0;
         o->animIndex = -1;
         o->drawPass = 1;
-        i++;
-        n++;
-        launcherCfg++;
-        o++;
-        slot = (DKJungleObjSlot*)o;
+        entry = ++o;
         nBarrelLaunchers++;
-    } while (i < 5);
+    }
 
     done = FALSE;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         objectIndex = n;
-        i = 0;
-        k = klapAnim;
-        do {
+        for (i = 0; i < 5; klapCfg++, i++, n++) {
             if (klapCfg->usedFlag == 6) {
                 done = TRUE;
             }
             if (done) {
-                for (j = i; j < 6; j++) {
-                    jungleKlaptrapData[j].usedFlag = 6;
-                    jungleKlaptrapData[j]._12 = 0xFF;
+                for (; i < 6; i++) {
+                    jungleKlaptrapData[i].usedFlag = 6;
+                    jungleKlaptrapData[i]._12 = 0xFF;
                 }
                 break;
             }
-            slot->klaptrap._9D[0] = 2;
-            o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[k];
+            k = (DKJungleKlaptrap*)entry;
+            k->_9D[0] = 2;
+            o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[klapAnim + i];
             o->triangles = files[ids[11]];
             o->callback = klaptrapControl;
             o->func = (int (*)(int, int, void*))klaptrapHitAnimation;
             o->hasShadow = 1;
-            shadowBit = 0;
-            if (o->hasShadow && o->triangles != NULL) {
-                shadowBit = 1;
-            }
-            o->_90b1 = shadowBit;
-            slot->klaptrap.index = i;
-            maybeGharialCTRLRel(&slot->klaptrap);
+            o->_90b1 = o->hasShadow && o->triangles != NULL;
+            k->index = i;
+            maybeGharialCTRLRel(k);
             o->fadeByDepth = 1;
             o->alpha = 0xFF;
             o->effect = NULL;
@@ -460,28 +412,19 @@ void loadDKJungle(void** files) {
             o->animActive = 0;
             o->animIndex = -1;
             o->drawPass = 1;
-            i++;
-            klapCfg++;
-            k++;
-            n++;
-            o++;
-            slot = (DKJungleObjSlot*)o;
+            entry = ++o;
             numObjects++;
-        } while (i < 5);
+        }
         insertSceneTask(fn_3_F0184, 0x6001);
     }
 
-    slot->base._9D[0] = 3;
-    o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[ringAnim];
+    entry->_9D[0] = 3;
+    o->model = (StadiumModel*)getJungleActor(idx);
     o->triangles = NULL;
     o->callback = NULL;
     o->func = NULL;
     o->hasShadow = 1;
-    shadowBit = 0;
-    if (o->hasShadow && o->triangles != NULL) {
-        shadowBit = 1;
-    }
-    o->_90b1 = shadowBit;
+    o->_90b1 = o->hasShadow && o->triangles != NULL;
     ((Control*)o)->type = 0;
     CTRLSetTranslation((Control*)o, 0.0f, -0.15f, 0.0f);
     CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
@@ -495,16 +438,12 @@ void loadDKJungle(void** files) {
     lbl_3_bss_B21A = n + 1;
 
     o[1]._9D[0] = 4;
-    o[1].model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[hazeAnim];
+    o[1].model = (StadiumModel*)getJungleActor(hazeAnim);
     o[1].triangles = NULL;
     o[1].callback = NULL;
     o[1].func = NULL;
     o[1].hasShadow = 1;
-    shadowBit = 0;
-    if (o[1].hasShadow && o[1].triangles != NULL) {
-        shadowBit = 1;
-    }
-    o[1]._90b1 = shadowBit;
+    o[1]._90b1 = o[1].hasShadow && o[1].triangles != NULL;
     ((Control*)&o[1])->type = 0;
     CTRLSetTranslation((Control*)&o[1], 0.0f, -0.1f, 0.0f);
     CTRLSetRotation((Control*)&o[1], 0.0f, 0.0f, 0.0f);
@@ -519,23 +458,19 @@ void loadDKJungle(void** files) {
     insertSceneTask(fn_3_EEF24, 5);
 
     o[2]._9D[0] = 5;
-    o[2].model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[lastAnim];
+    o[2].model = (StadiumModel*)getJungleActor(idx + 3);
     o[2].triangles = NULL;
     o[2].callback = NULL;
     o[2].func = NULL;
     o[2].hasShadow = 1;
-    shadowBit = 0;
-    if (o[2].hasShadow && o[2].triangles != NULL) {
-        shadowBit = 1;
-    }
-    o[2]._90b1 = shadowBit;
+    o[2]._90b1 = o[2].hasShadow && o[2].triangles != NULL;
     ((Control*)&o[2])->type = 0;
     CTRLSetTranslation((Control*)&o[2], 0.0f, -0.2f, 0.0f);
     CTRLSetRotation((Control*)&o[2], 0.0f, 0.0f, 0.0f);
     o[2].fadeByDepth = 1;
     o[2].alpha = 0xFF;
-    o[2].preDraw = NULL;
     o[2].effect = NULL;
+    o[2].preDraw = NULL;
     o[2].animActive = 0;
     o[2].animIndex = -1;
     o[2].drawPass = 1;
@@ -544,12 +479,12 @@ void loadDKJungle(void** files) {
     o[2].zAlways = 0;
     o[2].zUpdate = 0;
 
-    i = n + 3;
     o += 3;
-    slot = (DKJungleObjSlot*)o;
-    if (stadiumObjectCollision.objectCount > i) {
-        for (; i < stadiumObjectCollision.objectCount; i++) {
-            slot->base._9D[0] = 0;
+    entry = o;
+    n += 3;
+    if (stadiumObjectCollision.objectCount > n) {
+        for (i = n; i < stadiumObjectCollision.objectCount; i++) {
+            entry->_9D[0] = 0;
             o->model = NULL;
             o->triangles = NULL;
             o->callback = NULL;
@@ -564,8 +499,7 @@ void loadDKJungle(void** files) {
             o->effect = NULL;
             o->animActive = 0;
             o->animIndex = -1;
-            o++;
-            slot = (DKJungleObjSlot*)o;
+            entry = ++o;
         }
     }
 
@@ -2360,7 +2294,7 @@ void fn_3_EEF24(void) {
     if (hugeAnimStruct._3088 == 0) {
         removeCurrentDrawingItem();
     } else if (hugeAnimStruct._307E != 0) {
-        fn_800BDA24((void*)lbl_3_bss_B55C);
+        fn_800BDA24(lbl_3_bss_B55C);
         fn_3_EE388();
         fn_3_EEB94();
         addDrawCallback(1, (u8*)&lbl_3_data_1BA5C + drawBufferIndex * 8);
@@ -2369,7 +2303,7 @@ void fn_3_EEF24(void) {
 
 // .text:0x000EEE3C size:0xE8 mapped:0x8072DED0
 void fn_3_EEE3C(void) {
-    StadiumModelNode* node = ((StadiumModel*)lbl_3_bss_B55C)->root;
+    StadiumModelNode* node = (StadiumModelNode*)lbl_3_bss_B55C->actor;
     Vec pos;
     MtxPtr m;
 
