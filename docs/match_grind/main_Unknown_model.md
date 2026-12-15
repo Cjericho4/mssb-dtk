@@ -1,8 +1,8 @@
-# main/Unknown/model  (unit 97.27%, .text 97.06%, 95/108 functions matched)
+# main/Unknown/model  (unit 97.28%, .text 97.07%, 96/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
 applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
-resetGameStadiumStateOnExit and animateModelArmsGlovesBats. Older matches are not recorded per function.
+resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older matches are not recorded per function.
 
 | function | status | pct | what is left |
 |---|---|---|---|
@@ -18,7 +18,6 @@ resetGameStadiumStateOnExit and animateModelArmsGlovesBats. Older matches are no
 | loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
 | setupStadiumLights | exhausted | 97.94 | 4 bytes over: light pointer copied through r3 |
 | somethingFileHandlingLoadingRelated | exhausted | 95.51 | archive pointer reloads |
-| fn_8001F8A4 | pending | 99.70 | first-loop geo/i register swap; set/idx registers in the second loop |
 
 ## fn_80011CA8
 dead ends:
@@ -45,7 +44,15 @@ dead ends:
 - No exact twin. Compared fn_80016710 and loadPracticeEffect. Both share the busy flag, but the practice helper also clears a byte in the effect.
 - Tested ModelLoadObject, ModelSlotBlock and a typed model header. Expanded loadSlotEffect and split the attach call into its own inline.
 - Paired early and late object declarations with a cached file table or effect pointer. Passing the object from the caller also moves address calculation before the file check.
-next: compare the modelData reload after fn_80021ADC with the practice branch of fn_80016710 when a similar loader matches.
+- Index-0 copy as its own inline (measured with fn_80016710): effect pointer as the first local and used for the
+  loader argument and the final store 95.30; `slot`/`objIndex` stores swapped 98.57 here, 99.07 there; modelData or
+  modelData[4] read into a local before the stores 97.71-97.84; `_04` copy first 97.74.
+- The mulli result and the modelData field address are both compiler temporaries: dropping `slotOffset` for a direct
+  `poolObjects[slot].effect` store, or passing the effect pointer as an inline parameter, gives identical code.
+  A user pointer to the object or to the modelData field (declared first, last, or assigned in the condition)
+  93.20-97.78; pool-view or HA() addressing of modelData 96.76-97.78; slotOffset assigned in the final block 98.52.
+next: what makes the modelData field address the first saved temporary (r30) ahead of the slot offset; the late
+effect address (lis through r3) follows from the same allocation order.
 
 ## fn_80016710
 Only the practice branch differs. The target keeps the slot offset in r29 and the modelData address in r30. The effect address loads before the modelData reload.
@@ -53,6 +60,7 @@ dead ends:
 - No exact twin. Compared fn_80016344 and loadPracticeEffect. The non-practice branch matches with slotOffset calculated after the missing-file check.
 - Tested typed pool, file header and effect accesses, expanded loadSlotEffect, and separate inline helpers for the two paths.
 - Paired slotOffset with reuse of the effect pointer and a narrower file index. Moving the offset ahead of the mode test and passing a local zero index lost the non-practice match.
+- The index-0 variants listed under fn_80016344 were measured on both callers; none raised this function.
 next: review how the compiler treats the constant effect index across actRelated. Check both callers together.
 
 ## setupAnimationModelMemory
@@ -102,14 +110,6 @@ dead ends:
 next: table offset copied from i.
 
 2026-12-10: source setup as an inline, two shapes (94.37). Exhausted.
-## fn_8001F8A4
-worked: zero assigned once before the loop: 94.33; decl order tex, geo, layout: 98.70.
-next: first-loop i and geo register swap.
-
-2026-12-10: first loop body as an inline (98.46-98.63); scoped locals; no idx (98.29); s32 set (97.69). Exhausted.
-worked: sequence reset as `static inline setEntrySequence(entry, anim, seq, blend)` called with `entry->anim` and
-0.0f literals: 99.70. The same inline with lbl_803CC4B8 or a `zero` local: 97.48-98.16.
-dead ends: a separate first-loop counter `j` at four declaration positions (98.29-98.46 on the old body).
 ## Address-order reorder (2026-12-10, user-approved)
 model.c is built with `-inline auto`, so functions are emitted in source order; all 102 are now defined in ascending
 address order after the file's types, data, macros and helpers, with a forward-declaration block. Function-scoped

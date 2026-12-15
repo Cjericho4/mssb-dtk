@@ -6348,12 +6348,12 @@ static inline void setEntrySequence(ActorObjectEntry* entry, void* anim, int seq
 }
 
 void fn_8001F8A4(void) {
-    s32 i;
-    u8 set;
-    s32 idx;
-    void* tex;
     void* geo;
+    void* tex;
+    u8 set;
+    s32 i;
     void* layout;
+    s32 idx;
     f32 zero;
 
     for (i = 0; i < 24; i++) {
@@ -6380,20 +6380,17 @@ void fn_8001F8A4(void) {
     actRelated((void*)OFFSET_TABLE[0x138 / 4], HA(0x30F8));
     actorRelated(HA(0x30F8), 0, 0);
 
-    HA_U32(0x64) = (u32)ActorObjectInitTable(0x19);
-    for (i = 0; i < 25; i++) {
-        ActorObjectTable* table;
+    HA_U32(0x64) = (u32)ActorObjectInitTable(BALL_MODEL_COUNT);
+    for (i = 0; i < BALL_MODEL_COUNT; i++) {
         ActorObjectEntry* entry;
 
-        set = lbl_800EEA58[i];
-        idx = set * 3;
+        idx = (set = lbl_800EEA58[i]) * 3;
         layout = (void*)OFFSET_TABLE[idx];
         if (set < 16) {
             animateBallRelated((void*)HA_U32(0x64), (u16)i, (u16)i, layout, 0, 0);
         } else {
             animateBallRelated((void*)HA_U32(0x64), (u16)i, (u16)i, layout, OFFSET_TABLE[0x120 / 4], 0);
-            table = (ActorObjectTable*)HA_U32(0x64);
-            entry = &table->entries[i];
+            entry = &((ActorObjectTable*)HA_U32(0x64))->entries[i];
             setEntrySequence(entry, entry->anim, 0, 0.0f);
             ACTSetAnimation(entry->actor, entry->anim, NULL, entry->seqNum, 0.0f, entry->blendTime);
             updateBoneParam(entry->actor, 0);
@@ -6405,10 +6402,10 @@ void fn_8001F8A4(void) {
         } else {
             fn_800BD548(&((ActorObjectTable*)HA_U32(0x64))->entries[i], 0, 0, 0, 0);
         }
-        CTRLSetTranslation(&((ActorObjectTable*)HA_U32(0x64))->entries[i].control, lbl_803CC4B8, lbl_803CC4B8,
-                           lbl_803CC4B8);
-        CTRLSetRotation(&((ActorObjectTable*)HA_U32(0x64))->entries[i].control, lbl_803CC4B8, lbl_803CC4B8,
-                        lbl_803CC4B8);
+        CTRLSetTranslation(&((ActorObjectTable*)HA_U32(0x64))->entries[i].control, 0.0f, 0.0f,
+                           0.0f);
+        CTRLSetRotation(&((ActorObjectTable*)HA_U32(0x64))->entries[i].control, 0.0f, 0.0f,
+                        0.0f);
         if (i == 5) {
             ACTActorRelated((void*)HA_U32(0x30C8), &((ActorObjectTable*)HA_U32(0x64))->entries[i]);
         } else if (i == 6) {
@@ -6416,9 +6413,9 @@ void fn_8001F8A4(void) {
         }
     }
 
-    HA_U32(0x2D90) = (u32)_OSAllocFromHeap(0x20, 1000);
-    zero = lbl_803CC4B8;
-    for (i = 0; i < 25; i++) {
+    HA_U32(0x2D90) = (u32)_OSAllocFromHeap(0x20, BALL_MODEL_COUNT * 0x28);
+    zero = 0.0f;
+    for (i = 0; i < BALL_MODEL_COUNT; i++) {
         *(f32*)((u8*)HA_U32(0x2D90) + i * 0x28 + 4) = zero;
         *(f32*)((u8*)HA_U32(0x2D90) + i * 0x28 + 8) = zero;
         *(f32*)((u8*)HA_U32(0x2D90) + i * 0x28 + 0xC) = zero;
