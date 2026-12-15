@@ -1,4 +1,4 @@
-# main/Unknown/model  (unit 97.26%, .text 97.05%, 95/108 functions matched)
+# main/Unknown/model  (unit 97.27%, .text 97.06%, 95/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
 applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
@@ -18,7 +18,7 @@ resetGameStadiumStateOnExit and animateModelArmsGlovesBats. Older matches are no
 | loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
 | setupStadiumLights | exhausted | 97.94 | 4 bytes over: light pointer copied through r3 |
 | somethingFileHandlingLoadingRelated | exhausted | 95.51 | archive pointer reloads |
-| fn_8001F8A4 | exhausted | 98.70 | geo/i register swap |
+| fn_8001F8A4 | pending | 99.70 | first-loop geo/i register swap; set/idx registers in the second loop |
 
 ## fn_80011CA8
 dead ends:
@@ -107,6 +107,9 @@ worked: zero assigned once before the loop: 94.33; decl order tex, geo, layout: 
 next: first-loop i and geo register swap.
 
 2026-12-10: first loop body as an inline (98.46-98.63); scoped locals; no idx (98.29); s32 set (97.69). Exhausted.
+worked: sequence reset as `static inline setEntrySequence(entry, anim, seq, blend)` called with `entry->anim` and
+0.0f literals: 99.70. The same inline with lbl_803CC4B8 or a `zero` local: 97.48-98.16.
+dead ends: a separate first-loop counter `j` at four declaration positions (98.29-98.46 on the old body).
 ## Address-order reorder (2026-12-10, user-approved)
 model.c is built with `-inline auto`, so functions are emitted in source order; all 102 are now defined in ascending
 address order after the file's types, data, macros and helpers, with a forward-declaration block. Function-scoped

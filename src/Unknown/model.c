@@ -6338,6 +6338,15 @@ void somethingFileHandlingLoadingRelated(void) {
 
 #undef hugeAnimStruct
 
+static inline void setEntrySequence(ActorObjectEntry* entry, void* anim, int seq, f32 blend) {
+    entry->anim = anim;
+    entry->seqNum = seq;
+    entry->frame = 0.0f;
+    entry->animPending = TRUE;
+    entry->speedPending = entry->framePending = (anim != NULL);
+    entry->blendTime = blend;
+}
+
 void fn_8001F8A4(void) {
     s32 i;
     u8 set;
@@ -6375,7 +6384,6 @@ void fn_8001F8A4(void) {
     for (i = 0; i < 25; i++) {
         ActorObjectTable* table;
         ActorObjectEntry* entry;
-        void* anim;
 
         set = lbl_800EEA58[i];
         idx = set * 3;
@@ -6386,14 +6394,8 @@ void fn_8001F8A4(void) {
             animateBallRelated((void*)HA_U32(0x64), (u16)i, (u16)i, layout, OFFSET_TABLE[0x120 / 4], 0);
             table = (ActorObjectTable*)HA_U32(0x64);
             entry = &table->entries[i];
-            zero = lbl_803CC4B8;
-            anim = entry->anim;
-            entry->seqNum = 0;
-            entry->frame = zero;
-            entry->animPending = 1;
-            entry->speedPending = entry->framePending = (anim != NULL);
-            entry->blendTime = zero;
-            ACTSetAnimation(entry->actor, entry->anim, NULL, entry->seqNum, zero, entry->blendTime);
+            setEntrySequence(entry, entry->anim, 0, 0.0f);
+            ACTSetAnimation(entry->actor, entry->anim, NULL, entry->seqNum, 0.0f, entry->blendTime);
             updateBoneParam(entry->actor, 0);
         }
         set = lbl_800EEA58[i];
