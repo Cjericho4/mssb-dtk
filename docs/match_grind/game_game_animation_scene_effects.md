@@ -1,7 +1,6 @@
-# game/game/animation/scene_effects  (.text 99.97%, 55/57 functions matched)
+# game/game/animation/scene_effects  (.text 99.98%, 56/57 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_3_BA7F4 | pending | 99.91 | Division result and inlined size register order |
 | fn_3_BD80C | pending | 97.63 | Marker base versus the position and rotation field addresses |
 
 ## Open questions

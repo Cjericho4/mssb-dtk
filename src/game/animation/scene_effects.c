@@ -2868,18 +2868,11 @@ void fn_3_BB15C(SceneParticle* p) {
     u8 base = lbl_3_data_170D8[5];
     u8 range = 0xFF - lbl_3_data_170D8[5];
     f32 speed;
-    f32 angle = 0.0f;
-    f32 s;
-    f32 c;
 
     p->x = (f32)(p->_4A * 2) / (f32)lbl_3_data_170D8[0] - 1.0f;
     p->y = -1.0f;
     p->size = 50.0f * ((f32)rand() / 32767.0f) + 50.0f;
-    s = SINF(angle);
-    c = COSF(angle);
-    p->velX = s * (f32)lbl_3_data_170D8[1] / 100000.0f;
-    p->velY = c * (f32)lbl_3_data_170D8[1] / 100000.0f;
-    p->velZ = 0.0f;
+    fn_3_BB07C(p, 0.0f);
     p->_24 = 0.0f;
     p->_20 = 0.0f;
     p->_1C = 0.0f;
@@ -2898,15 +2891,17 @@ void fn_3_BB15C(SceneParticle* p) {
 
 // .text:0x000BB07C size:0xE0 mapped:0x806FA110
 void fn_3_BB07C(SceneParticle* p, f32 angle) {
-    f32 c;
-    f32 s;
+    struct {
+        f32 x;
+        f32 y;
+    } dir;
     f32 rad = 0.017453292f * angle;
 
-    s = SINF(rad);
-    c = COSF(rad);
+    dir.x = SINF(rad);
+    dir.y = COSF(rad);
 
-    p->velX = s * (f32)lbl_3_data_170D8[1] / 100000.0f;
-    p->velY = c * (f32)lbl_3_data_170D8[1] / 100000.0f;
+    p->velX = dir.x * (f32)lbl_3_data_170D8[1] / 100000.0f;
+    p->velY = dir.y * (f32)lbl_3_data_170D8[1] / 100000.0f;
     p->velZ = 0.0f;
 }
 
@@ -2932,7 +2927,7 @@ int fn_3_BA7F4(SceneEffect* effect) {
             PSVECAdd((Vec*)&p->_28, (Vec*)&p->_1C, (Vec*)&p->_1C);
             if (fabs(p->x) > 1.0) {
                 p->x = fabs(p->x) / p->x;
-                p->velX = p->velX * -1.0f;
+                p->velX *= -1.0f;
             } else if (rand() % 5 == 0) {
                 memcpy(&dir, &p->velX, sizeof(Vec));
                 PSVECNormalize(&dir, &dir);
