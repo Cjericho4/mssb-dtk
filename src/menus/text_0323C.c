@@ -112,20 +112,13 @@ typedef struct {
     E(s16, CHAR_ID) rosterCharID[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
 } MenuMatchInfo;
 
-static inline void setLineupSlot(u8 slot, u8 team) {
-    lineUpInfoStruct[team][slot].rosterSlot = lineUpInfoStruct[team][slot].battingOrder = slot;
-    lbl_80353B98[team][slot].rosterSlot = lbl_80353B98[team][slot].battingOrder = slot;
-    lineUpInfoStruct[team][slot].fieldingPosition = slot;
-    lbl_80353B98[team][slot].fieldingPosition = slot;
-}
-
 static inline BOOL cssChallengeLocked(void) {
     BOOL locked = FALSE;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && cssWork.challengeRosterLocked != 0) {
         locked = TRUE;
     }
-    return locked;
+    return locked != FALSE;
 }
 
 static inline void cssSkipTakenIcons(s32 *cursor) {
@@ -1081,17 +1074,17 @@ done:
 // .text:0x0000CE44 size:0x1168 mapped:0x8064BED8
 void characterSelectBPress(s32 port) {
     s32 used = 0;
-    int pad = port;
+    u32 pad = port;
     s8 freeCount = 0;
     s32 cap;
     s32 i;
     s32 c;
     s32 t;
     s32 cursor;
-    s8 slot;
+    s32 slot = 0;
     E(s8, CHAR_ID) id;
 
-    if (cssChallengeLocked() & 1) {
+    if ((u8)cssChallengeLocked() & 1) {
         sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
         return;
     }
@@ -1372,7 +1365,10 @@ void fn_2_C7DC(u8 slot, u8 team) {
     do {
         if (slot == 0) {
             inMemRoster[team][slot].stats.CharID = Static_Stats_Tables.captainSelectedID[team];
-            setLineupSlot(slot, team);
+            lbl_80353B98[team][slot].battingOrder = lineUpInfoStruct[team][slot].battingOrder = slot;
+            lineUpInfoStruct[team][slot].rosterSlot = lbl_80353B98[team][slot].rosterSlot = slot;
+            lineUpInfoStruct[team][slot].fieldingPosition = slot;
+            lbl_80353B98[team][slot].fieldingPosition = slot;
             return;
         }
 
@@ -1388,7 +1384,11 @@ void fn_2_C7DC(u8 slot, u8 team) {
     } while (j < slot);
 
     inMemRoster[team][slot].stats.CharID = pick;
-    setLineupSlot(slot, team);
+    lineUpInfoStruct[team][slot].battingOrder = slot;
+    lineUpInfoStruct[team][slot].rosterSlot = slot;
+    lbl_80353B98[team][slot].battingOrder = lbl_80353B98[team][slot].rosterSlot = slot;
+    lineUpInfoStruct[team][slot].fieldingPosition = slot;
+    lbl_80353B98[team][slot].fieldingPosition = slot;
 
     fn_2_C698(slot, team);
 }
@@ -2050,6 +2050,7 @@ void fn_2_95D8(void) {
     E(s8, CHAR_ID) picks[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
     s32 i;
     s32 row;
+    s32 character;
 
     if (menuControlVariables->currentState < 4) {
         GameInitVariables *settings = &g_d_GameSettings;
@@ -2102,10 +2103,10 @@ void fn_2_95D8(void) {
             taken[i] = CHAR_ID_NONE;
         }
 
-        for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-            if (i == menuCursors.grid[0]) {
+        for (character = 0; character < NUM_CHOOSABLE_CHARACTERS; character++) {
+            if (character == menuCursors.grid[0]) {
                 color[0] = 0xFFF;
-            } else if (i == menuCursors.grid[1]) {
+            } else if (character == menuCursors.grid[1]) {
                 color[1] = 0xF0FF;
             } else {
                 color[0] = 0xFFFF;
@@ -2114,23 +2115,23 @@ void fn_2_95D8(void) {
 
             for (team = 0; team < TEAMS_PER_GAME; team++) {
                 for (slot = 0; slot < PLAYERS_PER_TEAM; slot++) {
-                    if (i == cursorPositions.roster.rosterCharID[team][slot] && team == 0 && color[0] != 0xFFF) {
-                        taken[i] = i;
+                    if (character == cursorPositions.roster.rosterCharID[team][slot] && team == 0 && color[0] != 0xFFF) {
+                        taken[character] = character;
                         color[0] = 0x88F;
-                        picks[team][slot] = i;
-                    } else if (i == cursorPositions.roster.rosterCharID[team][slot] && team != 0 && color[0] != 0xFFF) {
-                        taken[i] = i;
+                        picks[team][slot] = character;
+                    } else if (character == cursorPositions.roster.rosterCharID[team][slot] && team != 0 && color[0] != 0xFFF) {
+                        taken[character] = character;
                         color[0] = 0x808F;
-                        picks[team][slot] = i;
+                        picks[team][slot] = character;
                     }
                 }
             }
 
-            if (Static_Stats_Tables.charOnCharacterGridSelected[i] != FALSE && taken[i] == CHAR_ID_NONE) {
+            if (Static_Stats_Tables.charOnCharacterGridSelected[character] != FALSE && taken[character] == CHAR_ID_NONE) {
                 color[0] = 0x888F;
             }
 
-            if (settings->p2_CPU_match_code != P2_CPU_CODE_2_PLAYER_GAME || i != menuCursors.grid[1]) {
+            if (settings->p2_CPU_match_code != P2_CPU_CODE_2_PLAYER_GAME || character != menuCursors.grid[1]) {
                 row++;
             }
             if (row == 0x1a) {
@@ -2139,12 +2140,11 @@ void fn_2_95D8(void) {
         }
     }
 
-    if ((menuControlVariables->currentState >= 2 && menuControlVariables->currentState < 4) ||
-        menuControlVariables->currentState == 9 || menuControlVariables->currentState == 19) {
-        return;
-    }
-    if (menuControlVariables->currentState == 4) {
-        return;
+    if ((menuControlVariables->currentState < 2 || menuControlVariables->currentState >= 4) &&
+        menuControlVariables->currentState != 9 && menuControlVariables->currentState != 19) {
+        if (menuControlVariables->currentState == 4) {
+            return;
+        }
     }
 }
 

@@ -1,11 +1,10 @@
-# menus/menus/text_0323C  (.text 99.54%, 63/67 functions matched)
+# menus/menus/text_0323C  (.text 99.68%, 64/67 functions matched)
 The roster copy, character controls, class selection and variant paths use the menu and roster types. See the verification notes below.
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_2_95D8 | pending | 99.31 | Row counter and character index registers |
-| fn_2_C7DC | pending | 88.17 | Restart CFG needs goto (90.76); tail store scheduling |
-| characterSelectBPress | pending | 95.92 | Register allocation on the return path |
+| fn_2_C7DC | pending | 90.99 | Duplicate check branches and lineup store order |
+| characterSelectBPress | pending | 97.18 | Keep the previous cursor address live |
 | fn_2_9F70 | pending | 99.71 | Incoming port sign extension |
 
 ## cssUnloadScreen
@@ -15,23 +14,12 @@ The character select tables occupy .data 0x720 through 0xFFF. The 4 bytes at 0x7
 
 Adapted the table layout and unload sequence from nlopez99/mssb-decomp commits 094f09f9c and ec07e4a93.
 
-## fn_2_95D8
-Use a local game settings pointer in the state check for the second loop. The target keeps that address from the first loop. Put the team and cursor before the picks array. Keep the state comparisons at the end. The target tests 2 through 3, 9, 19 and finally 4. Check the registers for the row counter and character index.
-
 ## fn_2_C7DC
-worked:
-- u8 params; setLineupSlot inline; tail calls fn_2_C698.
-- lbl_80353B98 typed as `LineUpInfo [2][9]` in UnknownHomes_Static.h (the cast view lost the `stbx` rosterSlot stores).
-- Chained `rosterSlot = battingOrder = slot` per array, then the two fieldingPosition stores.
-- inMemRoster CharID store before setLineupSlot, on both paths.
-dead ends:
-- s32 params (78.78); & 0xFF masks; s32/u32 slot in setLineupSlot.
-- All 720 orders of the six separate lineup stores (best 88.54 in match_variants terms, chain form 90.52).
-- Cross chains (`L.x = B.x = slot`), reversed chains, CharID store inside or after the inline.
-- `pick == CharID`, `(s16)pick`, s16 pick, u8 j: none fixes the reversed first `cmpw`.
-- Restart without goto: do/while(j < slot), for(;;) + if (j == slot) break all score 88.17 (report); flag loop and BOOL inline search helper are lower (83.39, 86.52 in match_variants terms). The target re-tests slot == 0 straight from the beq, which only goto gives.
-- With goto (not kept): `||` form 90.76 (report); nested `for (k < TEAMS_PER_GAME)` gives r5 for the row pointer like the target (+0.09) but reverses both cmpw.
-next: tail block schedules the six lineup stores early and keeps slot*4 in r26 (target r12 with inMemRoster@ha hoisted); try how the inlined fn_2_C698 prologue is written (charID/idx locals) against that.
+The two lineup arrays have a 0x24-byte team stride. Each entry has a roster slot at +0, batting order at +1 and fielding position at +2. The captain and random picks use different store orders. Set the character ID first on both paths.
+
+The retail duplicate check branches directly to the slot test. The structured loop uses a common test after the scan. A retry label scores 93.63% with the separate stores. Keep the structured loop. A flag and a separate scan helper both add branches.
+
+Compare the first cmpw operands and the order of the indexed stores. See nlopez99/mssb-decomp 094f09f9c and cd5acd9fc for the layouts and a300f23c1, 8f18c86c7 and a1a8e1fa3 for the stores.
 
 ## cssResetRosterStruct
 The saved position is signed in the comparison with slot 0. The target reads the resume flag once per team. Use TEAM_MANAGEMENT_LOCAL_VIEW. The full 0x24C98-byte declaration lets MWCC move that load above the team loop. The menu reads only through +0xCFA1. The same view keeps the store order in cssUnloadScreen, cssChangeScreens and cssTransitionToNewScreen_maybe.
@@ -45,7 +33,7 @@ Keep cases 1 and 2 separate. Read controllerInputs.newInput. Keep the 8-byte sta
 Compare the storage with nlopez99/mssb-decomp commits 10f1a9c08, 6bf82b40f, a3cac945e and 10cd89125. See commits 094f09f9c, ec07e4a93 and 15c6c7e31 for the menu fields.
 
 ## characterSelectBPress
-Keep fn_2_EC54 inline. Its two nested loops remove four extra calls. The long unready path still keeps the previous cursor in a different register.
+Keep fn_2_EC54 inline. Its two nested loops remove four extra calls. Read the low byte of the BOOL from cssChallengeLocked before testing bit 0. See the lock check in nlopez99/mssb-decomp commit dcd7a6da1. The retail code uses a full register for the slot and masks the low byte in fn_2_C698. The position map must contain each position once. The C code initializes the slot to zero in case a position is missing. Retail assumes the position exists. The target keeps the previous cursor address live through the removal path.
 
 ## cssRandomFillRoster
 Use an s32 team for the roster index. Use `(u32)port ^ 1` for the other port. The unsigned expression keeps the input byte live until the logo and process calls.

@@ -1,4 +1,5 @@
 #define SQRT2_LINKAGE static
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0788
 #include "menus/rep_0788.h"
 #include "challenge/unlocks.h"
 #include "menus/text_44F14.h"
@@ -4308,17 +4309,19 @@ void fn_2_2F710(void *arg0, void *arg1) {
 }
 
 // .text:0x0002F544 size:0x1CC mapped:0x8066E5D8
-void fn_2_2F544(void *arg0, void *arg1) {
-    s16 *state = (s16 *)((u8 *)arg1 + 4);
-    s16 result = fn_2_53BC8(arg1);
+void fn_2_2F544(void *sceneArg, void *recordArg) {
+    ChallengeMenuRecord *rec = recordArg;
+    MenuScene *scene = sceneArg;
+    s16 result = fn_2_53BC8(rec);
+
     if (result != -1) {
-        *state = result;
+        rec->state = result;
     }
-    switch (*state) {
+    switch (rec->state) {
     case 0: {
-        TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
+        UIRecord *obj = CHALLENGE_RECORD(scene, rec);
         obj->flags &= ~UI_FLAG_VISIBLE;
-        *state = 0x26;
+        rec->state = 0x26;
         break;
     }
     case 1:
@@ -4326,31 +4329,34 @@ void fn_2_2F544(void *arg0, void *arg1) {
     case 4:
         break;
     case 2: {
-        TextGraphicsObject *obj;
-        s16 list[9];
-        s16 *out = list;
-        s16 i;
+        UIRecord *obj;
+        E(s16, CHAR_ID) nonCaptains[PLAYERS_PER_TEAM];
+        s32 count = 0;
         ChallengeState *challenge = lbl_2_bss_1A8248;
-        for (i = 0; i < 9; i++) {
-            if (challenge->savedLineup[i].charID != challengeCaptainCharIDs[challenge->captain]) {
-                *out++ = challenge->savedLineup[i].charID;
+        E(s16, CHAR_ID) charID;
+        s16 i;
+
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+            charID = challenge->savedLineup[i].charID;
+            if (charID != challengeCaptainCharIDs[challenge->captain]) {
+                nonCaptains[count] = charID;
+                count++;
             }
         }
-        setRecordFrame(arg0, arg1, (u32)list[*(s16 *)((u8 *)arg1 + 0xA)] << 16);
-        obj = SCENE_RECORD(arg0, arg1);
+        CHALLENGE_RECORD(scene, rec)->frame = (u32)nonCaptains[rec->row] << 16;
+        obj = CHALLENGE_RECORD(scene, rec);
         obj->flags |= UI_FLAG_VISIBLE;
-        *state = 0x25;
+        rec->state = 0x25;
         break;
     }
     case 5: {
-        *(s16 *)((u8 *)arg1 + 6) = 0x19;
-        *state = 6;
+        rec->timer = 0x19;
+        rec->state = 6;
         break;
     }
     case 6: {
-        s16 *timer = (s16 *)((u8 *)arg1 + 6);
-        if ((*timer)-- <= 0) {
-            TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
+        if (rec->timer-- <= 0) {
+            UIRecord *obj = CHALLENGE_RECORD(scene, rec);
             obj->flags &= ~UI_FLAG_VISIBLE;
         }
         break;
@@ -6417,6 +6423,8 @@ void fn_2_2A77C(void *sceneArg, void *recordArg) {
     s16 state = fn_2_53BC8(rec);
     E(u8, CHAR_ID) charID;
     s32 rankRow;
+    int missionCount;
+    s16 rankOffset;
 
     if (state != -1) {
         rec->state = state;
@@ -6431,8 +6439,9 @@ void fn_2_2A77C(void *sceneArg, void *recordArg) {
     case 2:
         charID = lbl_800E869C[WORK_S16(0x7706)];
         rankRow = fn_2_44F14(charID);
-        text_setPtrToWhereCharsAreStored(rec->channel, 0,
-            starRankByMissionCount[rankRow][fn_8006CDC0(charID)] + starRankTextIDs[WORK_S16(0x7706)]);
+        missionCount = fn_8006CDC0(charID);
+        rankOffset = starRankByMissionCount[rankRow][missionCount];
+        text_setPtrToWhereCharsAreStored(rec->channel, 0, rankOffset + starRankTextIDs[WORK_S16(0x7706)]);
         CHALLENGE_RECORD(scene, rec)->flags |= UI_FLAG_VISIBLE;
         rec->state = 3;
         break;

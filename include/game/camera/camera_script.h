@@ -227,7 +227,7 @@ void fn_3_FBD58(void);
 void fn_3_FBD70(void);
 void camera_switchScene(int scene);
 void camera_replay(void);
-void fn_3_FC2FC(Vec *dst, Vec *a, Vec *b, f32 scale, f32 k1, f32 k2, f32 d0, Vec *c);
+Vec camFilterStep(Vec prevOut, Vec cur, Vec prevIn, f32 scale, f32 stiffness, f32 damping, f32 length);
 
 
 void fn_3_106BA0(void);

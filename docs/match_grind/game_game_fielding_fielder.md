@@ -1,10 +1,8 @@
-# game/game/fielding/fielder  (.text 99.92%, 219/225 functions matched)
+# game/game/fielding/fielder  (.text 99.97%, 221/225 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fielding_setStartingCoordinates | exhausted | 99.87 | r6/r7 swap in holdRunners stride |
-| setFielderCatchStrategy_calcFramesToGetToDropSpot | exhausted | 99.30 | scratch FPRs in fielderSqrt expansions |
-| updateSomeAutoMovementAssignments | pending | 98.18 | best init chain; block-3 assigned[4] reload |
 | selectFieldersForShallowPopUp | pending | 98.96 | GPR numbering from Hit_HorizontalAngle test |
 | ballThrownToEmptyBaseCatchAttempt | pending | 98.85 | callee-saved rotation |
 | wallJumpInitialization | pending | 98.63 | fielder/idx*4 reg swap; unroll of search loop |
@@ -19,28 +17,6 @@ worked:
 - explicit if (pitchTotalTimeCounter <= 0) slot=1; else slot=2: 99.87
 - fielderIndex 2/4 runner check as one || of && terms
 next: r6/r7 swap of mulli row stride vs slwi column stride (4 rows).
-
-## setFielderCatchStrategy_calcFramesToGetToDropSpot
-dead ends:
-- threshold recomputed per iteration: 80.56; bestHeight from pos.y: 81.78
-- FMA defusion at second inner loop site: 81.63 (reverted)
-worked:
-- REAL BUG: framesToGetToBallLandingSpot = frame (dropped + framesSinceHit)
-- frame step decode fix (step switch was dead); closeEnough as one ||: 82.74 -> 89.98
-- re-read lx/lz and fielder->pos at each use: 80.16 vs cached (older)
-next: dump scratch FPRs inside each fielderSqrt expansion; f30/f31 spill (0x60 vs 0x50 frame).
-
-## updateSomeAutoMovementAssignments
-dead ends:
-- shared release block behind a farEnough flag: 67.78
-- best init chain li/mr: no change; static inline assignMoundCoverFielder: 97.06
-- code as u8 local in loop 2: 95.31
-worked:
-- release block duplicated into each arm, guards nested: 67.78 -> 79.23
-- six-candidate loop test `code2 == 0 || (u32)(code2 - 8) <= 1`: 79.53
-- f32 dist[3] array: 97.26 -> 98.13; code read as fielderAutoMovementCode[i] each test: 95.82
-- problemOutfieldBase s32: 95.78 -> 96.54
-next: 40 B residual; target re-derives &g_FieldingLogic.fielderAutoMovementCode[i] three times.
 
 ## selectFieldersForShallowPopUp
 dead ends:

@@ -1638,19 +1638,23 @@ void mm_DrawThwompShadow(int idx) {
     VecXYZ v[4];
     GXColor color;
     PMModel* model;
+    int part;
     int frame;
     int i;
 
-    scale = 2.5f * (1.0f - (-fx->pos.y * 0.5f) / lbl_3_data_21A64[0]);
+    scale = -fx->pos.y;
+    scale = 2.5f * (1.0f - (scale * 0.5f) / lbl_3_data_21A64[0]);
     pmSetupQuadState();
-    halfW = 2.8f * scale * 0.5f;
-    halfH = 2.5f * scale * 0.5f;
-    color.r = color.g = color.b = 0;
+    halfW = 2.8f * scale;
+    halfH = 2.5f * scale;
+    halfW = 0.5f * halfW;
+    halfH = 0.5f * halfH;
     v[0].x = v[3].x = -halfW + fx->pos.x;
     v[0].z = v[1].z = halfH + fx->pos.z;
     v[1].x = v[2].x = halfW + fx->pos.x;
     v[2].z = v[3].z = -halfH + fx->pos.z;
     v[0].y = v[1].y = v[2].y = v[3].y = PM_SHADOW_Y;
+    color.r = color.g = color.b = 0;
     color.a = 0x9B;
     pmSetupQuadCamera(0x13);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -1666,8 +1670,8 @@ void mm_DrawThwompShadow(int idx) {
     } else {
         frame = 1;
     }
-    for (i = 0; i < model->count; i++) {
-        model->parts[i]->b->c->d[1].frame = frame;
+    for (part = 0; part < model->count; part++) {
+        model->parts[part]->b->c->d[1].frame = frame;
     }
 }
 
