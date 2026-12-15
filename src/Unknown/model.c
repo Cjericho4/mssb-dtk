@@ -1527,7 +1527,7 @@ static inline int loadExtraSlotAnimBank(int slot) {
 typedef struct ModelAnimObject {
     /* 0x00 */ UnkB2B4C* actor;
     /* 0x04 */ u8 _04[0x10 - 0x04];
-    /* 0x10 */ u8* banks[6];
+    /* 0x10 */ ANIMBank* banks[6];
     /* 0x28 */ u8 _28[0x2C - 0x28];
     /* 0x2C */ u8* effectA;
     /* 0x30 */ u8* effectB;
@@ -5178,28 +5178,38 @@ void AnimateCharacter(int objIndex, int animId, int a2, int a3, int a4, int a5, 
     }
 }
 
+#define NO_BONE 0xFFFF
+static inline s32 getAnimBoneAt(s32 index, int which) {
+    return hugeAnimStruct.objects[index] != NULL
+               ? ((ModelAnimObject*)hugeAnimStruct.objects[index])->partBones[which]
+               : NO_BONE;
+}
+#undef NO_BONE
+
 void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor) {
     f32 blend = lbl_803CC4B8;
+    ModelAnimObject* obj;
     ActorObjectEntry* entry;
-    ModelAnimObject* obj = hugeAnimStruct.objects[index];
     s32 kind;
     s32 seq;
-    u8* bank;
+    ANIMBank* bank;
+    s32 slot;
     ModelAnimObject* cur;
     BOOL valid;
 
+    obj = hugeAnimStruct.objects[index];
     if (obj == NULL) {
         return;
     }
-    entry = &hugeAnimStruct.actorTables[0]->entries[obj->slot];
+    entry = getAnimObjectActor((ModelStateObject*)obj);
     if ((u8)speedDivisor != 0) {
         blend = 1.0f / (f32)(u8)speedDivisor;
     }
     if (obj->flag26C == 0) {
-        fn_800B2B54(obj->actor, getAnimBone(obj, 4), 13);
+        fn_800B2B54(obj->actor, getAnimBoneAt(index, 4), 13);
     } else {
-        fn_800B2B54(obj->actor, getAnimBone(obj, 4), 1);
-        fn_800B2B54((UnkB2B4C*)entry->actor, getAnimBone(hugeAnimStruct.objects[index], 4), 1);
+        fn_800B2B54(obj->actor, getAnimBoneAt(index, 4), 1);
+        fn_800B2B54((UnkB2B4C*)entry->actor, getAnimBoneAt(index, 4), 1);
         fn_800B2B4C((UnkB2B4C*)entry->actor, 0.125f);
         entry->actor->unk8C = lbl_803CC4B8;
     }
@@ -5231,7 +5241,7 @@ void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
     if (valid) {
         bank = obj->banks[kind];
         if (bank != NULL) {
-            if (seq >= *(u16*)(bank + 0xA)) {
+            if (seq >= bank->numSequences) {
                 return;
             }
             if (seq < 0) {
@@ -5240,7 +5250,7 @@ void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
             entry->anim = bank;
             entry->seqNum = seq;
             entry->frame = 0.0f;
-            entry->animPending = 1;
+            entry->animPending = TRUE;
             entry->speedPending = entry->framePending = (bank != NULL);
             entry->blendTime = blend;
         }
@@ -5248,9 +5258,9 @@ void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
         entry->anim = NULL;
         entry->seqNum = 0;
         entry->frame = 0.0f;
-        entry->animPending = 1;
-        entry->framePending = 0;
-        entry->speedPending = 0;
+        entry->animPending = TRUE;
+        entry->framePending = FALSE;
+        entry->speedPending = FALSE;
         entry->blendTime = 0.0f;
         return;
     }
@@ -5266,12 +5276,11 @@ void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
         entry->boneParam = 2;
     }
     entry->frame = (f32)frame * obj->frameScale;
-    entry->framePending = 1;
+    entry->framePending = TRUE;
 
     cur = hugeAnimStruct.objects[index];
     if (cur != NULL) {
-        s32 slot = cur->slot;
-
+        slot = cur->slot;
         if (mode == 0) {
             setActorBoneRange(slot, getAnimBone(cur, 0), getAnimBone(cur, 4));
         } else {
@@ -5287,25 +5296,27 @@ void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
 
 void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor) {
     f32 blend = lbl_803CC4B8;
-    ModelAnimObject* obj = hugeAnimStruct.objects[index];
+    ModelAnimObject* obj;
     ActorObjectEntry* entry;
     s32 kind;
     s32 seq;
-    u8* bank;
+    ANIMBank* bank;
+    s32 slot;
     ModelAnimObject* cur;
 
+    obj = hugeAnimStruct.objects[index];
     if (obj == NULL) {
         return;
     }
-    entry = &hugeAnimStruct.actorTables[0]->entries[obj->slot];
+    entry = getAnimObjectActor((ModelStateObject*)obj);
     if ((u8)speedDivisor != 0) {
         blend = 1.0f / (f32)(u8)speedDivisor;
     }
     if (obj->flag26C == 0) {
-        fn_800B2B54(obj->actor, getAnimBone(obj, 4), 13);
+        fn_800B2B54(obj->actor, getAnimBoneAt(index, 4), 13);
     } else {
-        fn_800B2B54(obj->actor, getAnimBone(obj, 4), 1);
-        fn_800B2B54((UnkB2B4C*)entry->actor, getAnimBone(hugeAnimStruct.objects[index], 4), 1);
+        fn_800B2B54(obj->actor, getAnimBoneAt(index, 4), 1);
+        fn_800B2B54((UnkB2B4C*)entry->actor, getAnimBoneAt(index, 4), 1);
         fn_800B2B4C((UnkB2B4C*)entry->actor, 0.125f);
         entry->actor->unk8C = lbl_803CC4B8;
     }
@@ -5333,7 +5344,7 @@ void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
     }
     bank = obj->banks[kind];
     if (bank != NULL) {
-        if (seq >= *(u16*)(bank + 0xA)) {
+        if (seq >= bank->numSequences) {
             return;
         }
         if (seq < 0) {
@@ -5342,7 +5353,7 @@ void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
         entry->anim = bank;
         entry->seqNum = seq;
         entry->frame = 0.0f;
-        entry->animPending = 1;
+        entry->animPending = TRUE;
         entry->speedPending = entry->framePending = (bank != NULL);
         entry->blendTime = blend;
     }
@@ -5359,12 +5370,11 @@ void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
         entry->boneParam = 2;
     }
     entry->frame = (f32)frame * obj->frameScale;
-    entry->framePending = 1;
+    entry->framePending = TRUE;
 
     cur = hugeAnimStruct.objects[index];
     if (cur != NULL) {
-        s32 slot = cur->slot;
-
+        slot = cur->slot;
         if (mode == 0) {
             setActorBoneRange(slot, getAnimBone(cur, 0), getAnimBone(cur, 4));
         } else {

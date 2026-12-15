@@ -1,4 +1,4 @@
-# main/Unknown/model  (unit 96.26%, .text 96.03%, 88/108 functions matched)
+# main/Unknown/model  (unit 96.33%, .text 96.10%, 90/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
 functions are not recorded per function.
@@ -17,8 +17,6 @@ functions are not recorded per function.
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
 | fn_80018B74 | exhausted | 97.50 | scan registers |
 | fn_80018DEC | exhausted | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
-| fn_8001BA44 | pending | 97.76 | missing object pointer copy and actor lookup order |
-| fn_8001BE50 | pending | 98.35 | table and entry registers swapped, actor load too early |
 | loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
 | fn_8001D2D4 | pending | 98.67 | loop base and counter registers |
 | setupStadiumLights | exhausted | 97.94 | 4 bytes over: light pointer copied through r3 |
@@ -97,16 +95,6 @@ next: first one-pass carve loop shape.
 
 2026-12-10: the one-pass loop as while / for / do-while, `n = 15` moved: the compiler folds every plain form
 (87.11); do-while 89.99. Exhausted.
-## fn_8001BA44
-dead ends: direct fn_8001B308 or fn_8001B5EC calls, helper taking index, explicit object alias or slot pointer, local bone.
-worked: use 0.0f for frame and blend resets, declare entry before obj, share setActorAttachment with fn_8001B308 after the null check.
-next: target copies the object from r10 to r28. Check whether the early actor setup was a separate inline taking the object.
-
-## fn_8001BE50
-dead ends: direct attach or bone range call, attachment helper taking index, moving entry before obj, local bone.
-worked: frame reset with 0.0f and shared setActorAttachment taking the object.
-next: target loads entry->actor after the bone lookup. Compare the actor setup with fn_8001BA44.
-
 ## loadAndAnimateCharacter
 dead ends: structured duplicated block: 88.88.
 worked: goto attach: 98.52.
