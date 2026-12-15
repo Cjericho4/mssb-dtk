@@ -2331,11 +2331,11 @@ void fn_800126EC(ModelSlotBlock* block, void* texPalette, u8* partIndex) {
 #define hugeAnimStruct (*(hugeAnimStruct_view_800127f8*)&hugeAnimStruct)
 
 BOOL LoadModel(void* objPtr) {
+    void* texPalette;
     ModelObject* obj = objPtr;
     ModelSlotBlock* block;
     void* partSlot;
     void* geo;
-    void* texPalette;
     void* layout;
     s32 i;
 
@@ -2374,9 +2374,9 @@ BOOL LoadModel(void* objPtr) {
                 block->loaded[i] = (void*)((u8*)block->loaded + (u32)block->loaded[i]);
             }
         }
+        partSlot = &hugeAnimStruct.entries[block->slot].parts;
         layout = block->loaded[lbl_803CB7C4[0]];
         geo = block->loaded[lbl_803CB7C4[1]];
-        partSlot = &hugeAnimStruct.entries[block->slot].parts;
         LoadActorLayout(layout);
         convertGeometryAndSknHeader(geo, NULL);
         haveActLayoutPointToGeoHeader(layout, geo);
@@ -4958,18 +4958,21 @@ void copyAnimationStructures(void) {
 
 #undef hugeAnimStruct
 
-void fn_8001B308(int index, int attach) {
-    u8* obj = (u8*)hugeAnimStruct.objects[index];
-    ActorObjectEntry* entry;
+static inline void setActorAttachment(ModelAnimObject* obj, int attach) {
+    ActorObjectEntry* entry = &hugeAnimStruct.actorTables[0]->entries[obj->slot];
 
-    if (obj == NULL) {
-        return;
-    }
-    entry = &hugeAnimStruct.actorTables[0]->entries[(s8)obj[0x255]];
     if (attach == 0) {
         entry->unk68 = 0;
     } else {
-        entry->unk68 = (u32)(obj + 0x72);
+        entry->unk68 = (u32)obj->attachPoint;
+    }
+}
+
+void fn_8001B308(int index, int attach) {
+    ModelAnimObject* obj = hugeAnimStruct.objects[index];
+
+    if (obj != NULL) {
+        setActorAttachment(obj, attach);
     }
 }
 
@@ -5177,13 +5180,12 @@ void AnimateCharacter(int objIndex, int animId, int a2, int a3, int a4, int a5, 
 
 void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor) {
     f32 blend = lbl_803CC4B8;
-    ModelAnimObject* obj = hugeAnimStruct.objects[index];
     ActorObjectEntry* entry;
+    ModelAnimObject* obj = hugeAnimStruct.objects[index];
     s32 kind;
     s32 seq;
     u8* bank;
     ModelAnimObject* cur;
-    u8* node;
     BOOL valid;
 
     if (obj == NULL) {
@@ -5199,7 +5201,7 @@ void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
         fn_800B2B54(obj->actor, getAnimBone(obj, 4), 1);
         fn_800B2B54((UnkB2B4C*)entry->actor, getAnimBone(hugeAnimStruct.objects[index], 4), 1);
         fn_800B2B4C((UnkB2B4C*)entry->actor, 0.125f);
-        *(f32*)((u8*)entry->actor + 0x8C) = lbl_803CC4B8;
+        entry->actor->unk8C = lbl_803CC4B8;
     }
 
     if (anim < 0) {
@@ -5237,21 +5239,19 @@ void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
             }
             entry->anim = bank;
             entry->seqNum = seq;
-            entry->frame = lbl_803CC4B8;
+            entry->frame = 0.0f;
             entry->animPending = 1;
             entry->speedPending = entry->framePending = (bank != NULL);
             entry->blendTime = blend;
         }
     } else {
-        f32 zero = lbl_803CC4B8;
-
         entry->anim = NULL;
         entry->seqNum = 0;
-        entry->frame = zero;
+        entry->frame = 0.0f;
         entry->animPending = 1;
         entry->framePending = 0;
         entry->speedPending = 0;
-        entry->blendTime = zero;
+        entry->blendTime = 0.0f;
         return;
     }
     if (obj->effectA != NULL) {
@@ -5280,12 +5280,7 @@ void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
     }
     cur = hugeAnimStruct.objects[index];
     if (cur != NULL) {
-        node = (u8*)hugeAnimStruct.actorTables[0] + cur->slot * 0x90 + 0x34;
-        if (attach == 0) {
-            *(u8**)(node + 0x68) = NULL;
-        } else {
-            *(u8**)(node + 0x68) = (u8*)cur->attachPoint;
-        }
+        setActorAttachment(cur, attach);
     }
     obj->mode = mode;
 }
@@ -5298,7 +5293,6 @@ void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
     s32 seq;
     u8* bank;
     ModelAnimObject* cur;
-    u8* node;
 
     if (obj == NULL) {
         return;
@@ -5313,7 +5307,7 @@ void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
         fn_800B2B54(obj->actor, getAnimBone(obj, 4), 1);
         fn_800B2B54((UnkB2B4C*)entry->actor, getAnimBone(hugeAnimStruct.objects[index], 4), 1);
         fn_800B2B4C((UnkB2B4C*)entry->actor, 0.125f);
-        *(f32*)((u8*)entry->actor + 0x8C) = lbl_803CC4B8;
+        entry->actor->unk8C = lbl_803CC4B8;
     }
 
     if (anim >= 0) {
@@ -5347,7 +5341,7 @@ void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
         }
         entry->anim = bank;
         entry->seqNum = seq;
-        entry->frame = lbl_803CC4B8;
+        entry->frame = 0.0f;
         entry->animPending = 1;
         entry->speedPending = entry->framePending = (bank != NULL);
         entry->blendTime = blend;
@@ -5379,12 +5373,7 @@ void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
     }
     cur = hugeAnimStruct.objects[index];
     if (cur != NULL) {
-        node = (u8*)hugeAnimStruct.actorTables[0] + cur->slot * 0x90 + 0x34;
-        if (attach == 0) {
-            *(u8**)(node + 0x68) = NULL;
-        } else {
-            *(u8**)(node + 0x68) = (u8*)cur->attachPoint;
-        }
+        setActorAttachment(cur, attach);
     }
     obj->mode = mode;
 }
@@ -5783,7 +5772,6 @@ void setHandModelAttached(s32 playerIdx, s32 slot, BOOL attach) {
 void fn_8001D2D4(void) {
     u32 changedMask;
     s32 i;
-    u8* obj;
     ActorObjectEntry* entry;
     Actor* actor;
     u8* shadowA;
@@ -5809,7 +5797,8 @@ void fn_8001D2D4(void) {
         }
 
         for (i = 0; i < 13; i++) {
-            obj = (u8*)hugeAnimStruct.objects[i];
+            u8* obj = hugeAnimStruct.objects[i];
+
             if (obj == NULL) {
                 continue;
             }
@@ -5893,7 +5882,8 @@ void fn_8001D2D4(void) {
         fn_8001DB74(hugeAnimStruct.actorTables[0]);
 
         for (i = 0; i < 13; i++) {
-            obj = (u8*)hugeAnimStruct.objects[i];
+            u8* obj = hugeAnimStruct.objects[i];
+
             if (obj == NULL) {
                 continue;
             }

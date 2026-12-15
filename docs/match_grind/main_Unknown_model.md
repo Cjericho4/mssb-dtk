@@ -1,4 +1,4 @@
-# main/Unknown/model  (.text 96.19%, 88/108 functions matched)
+# main/Unknown/model  (unit 96.26%, .text 96.03%, 88/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
 functions are not recorded per function.
@@ -6,7 +6,7 @@ functions are not recorded per function.
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_80011CA8 | exhausted | 66.51 | 472 bytes short; copy-in recomputes the record base; write-back through 28 stacked addresses |
-| LoadModel | pending | 98.57 | obj/texPalette swap; layout/geo setup could be shared with attachHandModel |
+| LoadModel | pending | 99.15 | part index base and linkHandItemNode register allocation |
 | fn_80012B90 | pending | 93.39 | register and store order |
 | animateModelArmsGlovesBats | pending | 92.08 | parts lookup; record recompute |
 | fn_8001500C | exhausted | 96.83 | r30/r31 registers |
@@ -17,10 +17,10 @@ functions are not recorded per function.
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
 | fn_80018B74 | exhausted | 97.50 | scan registers |
 | fn_80018DEC | exhausted | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
-| fn_8001BA44 | pending | 95.02 | object pointer register count; attach tail could share fn_8001B308 now |
-| fn_8001BE50 | pending | 97.31 | same as fn_8001BA44 |
+| fn_8001BA44 | pending | 97.76 | missing object pointer copy and actor lookup order |
+| fn_8001BE50 | pending | 98.35 | table and entry registers swapped, actor load too early |
 | loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
-| fn_8001D2D4 | pending | 98.64 | register numbering |
+| fn_8001D2D4 | pending | 98.67 | loop base and counter registers |
 | setupStadiumLights | exhausted | 97.94 | 4 bytes over: light pointer copied through r3 |
 | resetGameStadiumStateOnExit | pending | 94.14 | 28 bytes short; array clear |
 | somethingFileHandlingLoadingRelated | exhausted | 95.51 | archive pointer reloads |
@@ -34,11 +34,10 @@ next: owner-form copy-in and write-back, with scalar reads via a recomputed reco
 2026-12-10: record address recomputed from obj[0x254] in the copy-ins (51.7-61.7), copy-ins as a 6-iteration loop
 (45.5). Descriptor 0 alone addressed directly +0.36, worse at all six sites, not kept. Exhausted.
 ## LoadModel
-worked: attach link as do/while (j-- != 0); FALSE shared exit; decl order block, partSlot, geo, texPalette, layout, i: 98.30.
-next: obj/texPalette swap; lbl_803CB7C4 setup order.
+dead ends: calling fn_800126EC directly, moving layout before block, passing slot or obj to linkHandItemNode.
+worked: declare texPalette before obj and compute partSlot before layout and geo as in fn_800126EC. Keep the link inline and shared FALSE exit.
+next: compare the lifetime of the part index base after fn_800238E0 and the flag load in linkHandItemNode.
 
-2026-12-10: hand-item link block as `static inline linkHandItemNode()` (98.57). The layout/geo setup block as an inline
-scores 98.39-98.63; attachHandModel carries the same setup differently, so unify those two first.
 ## fn_80012B90
 dead ends:
 - Loading the state first, or using `lbl_803CBC04` directly instead of a local: no change (76.47%).
@@ -99,21 +98,14 @@ next: first one-pass carve loop shape.
 2026-12-10: the one-pass loop as while / for / do-while, `n = 15` moved: the compiler folds every plain form
 (87.11); do-while 89.99. Exhausted.
 ## fn_8001BA44
-dead ends: fn_8001B5EC or fn_8001B308 call in place of inline: 90.68 / 90.87.
-worked: bone and attach tails as inlines: 94.2.
-next: object pointer in two registers.
-
-2026-12-10: bone-range tail calls setActorBoneRange as fn_8001B5EC does (94.59 -> 94.71). fn_8001B308 is now defined
-before this function, so the attach-tail lead can be tried.
-2026-12-11: Returning the offset vector from setActorBoneRange improves the register allocation. The animation setup still differs.
+dead ends: direct fn_8001B308 or fn_8001B5EC calls, helper taking index, explicit object alias or slot pointer, local bone.
+worked: use 0.0f for frame and blend resets, declare entry before obj, share setActorAttachment with fn_8001B308 after the null check.
+next: target copies the object from r10 to r28. Check whether the early actor setup was a separate inline taking the object.
 
 ## fn_8001BE50
-dead ends: fn_8001B5EC call in place of inline: 92.80.
-worked: int anim parameter: 96.87.
-next: as fn_8001BA44.
-
-2026-12-10: as fn_8001BA44 (96.87 -> 96.99). A call to fn_8001B5EC 92.79.
-2026-12-11: Returning the offset vector from setActorBoneRange improves the register allocation. The animation setup still differs.
+dead ends: direct attach or bone range call, attachment helper taking index, moving entry before obj, local bone.
+worked: frame reset with 0.0f and shared setActorAttachment taking the object.
+next: target loads entry->actor after the bone lookup. Compare the actor setup with fn_8001BA44.
 
 ## loadAndAnimateCharacter
 dead ends: structured duplicated block: 88.88.
@@ -123,10 +115,10 @@ next: charObj/offset swap.
 2026-12-10: float reset reordered (95.9/96.2), declaration order (98.37), bone-track inline (96.78), threshold
 read directly (93.67). Exhausted.
 ## fn_8001D2D4
-worked: flag80 bitfield: 94.58; fn_80011468 call: 96.75.
+dead ends: inline applyControl reset, separate first loop counter, moving i last, literal zero for speed and point.
+worked: loop-local object pointers, one counter for all loops, typed actor table, flag80 bitfield and fn_80011468 call.
+next: scope entry and shadow pointers to the loops that use them and check the base register across fn_80011468.
 
-2026-12-10: one counter `i` for all loops; unused `gs` removed; actor-table fields named (98.29). applyControl reset
-as an inline 96.7-96.9.
 ## setupStadiumLights
 dead ends: lbl_80367318[i]: 97.38.
 worked: else-if dispatch and overlay addressing: 97.94.
