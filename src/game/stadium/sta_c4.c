@@ -417,77 +417,77 @@ void fn_3_FBBA0(GardenTexInfo* info) {
 
 // .text:0x000FB3D8 size:0x7C8 mapped:0x8073A46C
 void fn_3_FB3D8(void* view) {
-    Vec delta;
+    f32 ringUV[21 * 2];
+    Vec diff;
     Vec step;
-    f32 ringUV[42];
+    GardenTexInfo* tex;
     f32* uv;
-    Vec* grid;
-    Vec* dst;
-    Vec* out;
-    Vec* spoke;
-    Vec* center;
-    u8* strip;
-    f32 minX;
-    f32 maxX;
+    Vec* pos;
+    s32 n;
+    MtxPtr mtx;
+    camera_803c639c_s* camera;
     f32 minY;
+    f32 minX;
     f32 maxY;
+    f32 maxX;
+    f32 y;
     f32 x;
-    f32 rangeX;
-    f32 rangeY;
-    int i;
-    int j;
-    int a;
-    int b;
+    s32 b;
+    s32 i;
+    s32 j;
+    s32 c;
 
     fn_8003A144();
-    uv = _OSAllocFromHeap(4, 0x20D0);
-    spoke = lbl_3_data_1BF6C;
-    grid = (Vec*)(uv + 0x348);
-    center = &lbl_3_data_1BF6C[20];
-    dst = grid;
-    for (i = 0; i < 21; i++, spoke++) {
-        if (i != 20) {
-            PSVECSubtract(spoke, center, &delta);
-            out = dst;
-            for (j = 1; j <= 20; j++) {
-                PSVECScale(&delta, (f32)j / 22.0f, &step);
-                PSVECAdd(center, &step, out);
-                out++;
-                dst++;
-            }
+    uv = _OSAllocFromHeap(4, 420 * (2 * sizeof(f32) + sizeof(Vec)));
+    pos = (Vec*)(uv + 420 * 2);
+    n = 0;
+    for (i = 0; i < 21; i++) {
+        if (i == 20) {
+            continue;
+        }
+        PSVECSubtract(&lbl_3_data_1BF6C[i], &lbl_3_data_1BF6C[20], &diff);
+        for (j = 1; j <= 20; j++) {
+            PSVECScale(&diff, j / 22.0f, &step);
+            PSVECAdd(&lbl_3_data_1BF6C[20], &step, &pos[n]);
+            n++;
         }
     }
-    fn_800245EC(fn_80052768_getCamera(0), ((GardenView*)view)->mtx, lbl_3_data_1BF6C, ringUV, 21, 1);
-    fn_800245EC(fn_80052768_getCamera(0), ((GardenView*)view)->mtx, grid, uv, 400, 1);
-    minX = 16777215.0f;
-    maxX = -minX;
-    minY = minX;
-    maxY = maxX;
-    for (i = 0; i < 400; i++) {
-        x = uv[i * 2];
+
+    camera = fn_80052768_getCamera(0);
+    mtx = ((GardenView*)view)->mtx;
+    fn_800245EC(camera, mtx, lbl_3_data_1BF6C, ringUV, 21, 1);
+    fn_800245EC(fn_80052768_getCamera(0), mtx, pos, uv, 400, 1);
+
+    minY = minX = 16777215.0f;
+    maxY = maxX = -minX;
+    for (i = 0; i < 800; i += 2) {
+        x = uv[i];
         if (minX > x) {
             minX = x;
         }
         if (maxX < x) {
             maxX = x;
         }
-        x = uv[i * 2 + 1];
-        if (minY > x) {
-            minY = x;
+        y = uv[i + 1];
+        if (minY > y) {
+            minY = y;
         }
-        if (maxY < x) {
-            maxY = x;
+        if (maxY < y) {
+            maxY = y;
         }
     }
-    rangeX = 0.005f * (maxX - minX);
-    rangeY = 0.005f * (maxY - minY);
+    maxX -= minX;
+    maxY -= minY;
+    maxX = 0.005f * maxX;
+    maxY = 0.005f * maxY;
     for (i = 0; i < 800; i += 2) {
-        uv[i] += rangeX * (rand() % 256) * 0.00390625f - 0.0025f;
-        uv[i + 1] += rangeY * (rand() % 256) * 0.00390625f - 0.0025f;
+        uv[i] += maxX * (rand() % 256) / 256.0f - 0.0025f;
+        uv[i + 1] += maxY * (rand() % 256) / 256.0f - 0.0025f;
     }
 
-    fn_3_FBBA0(returnTexture());
-    GXSetZMode(GX_ENABLE, GX_LEQUAL, GX_DISABLE);
+    tex = returnTexture();
+    fn_3_FBBA0(tex);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetCullMode(GX_CULL_NONE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_OR);
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
@@ -495,106 +495,97 @@ void fn_3_FB3D8(void* view) {
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_CLR_RGBA, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_CLR_RGBA, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
     GXSetNumTevStages(1);
     GXSetNumChans(1);
     GXSetNumTexGens(1);
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3X4, GX_TG_TEX0, GX_IDENTITY, GX_DISABLE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-    GXSetChanCtrl(GX_COLOR0, GX_DISABLE, GX_SRC_VTX, GX_SRC_VTX, 0, GX_DF_NONE, GX_AF_NONE);
-    GXSetChanCtrl(GX_ALPHA0, GX_DISABLE, GX_SRC_VTX, GX_SRC_VTX, 0, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_COLOR0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_ALPHA0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
-    GXLoadPosMtxImm(((GardenView*)view)->mtx, GX_PNMTX0);
+    GXLoadPosMtxImm(mtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 
-    strip = lbl_3_data_1C068[0];
-    for (i = 0; i < 20; i++, strip += 3) {
+    for (i = 0; i < 20; i++) {
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 43);
-        GX_WRITE_F32(lbl_3_data_1BF6C[strip[0]].x);
-        GX_WRITE_F32(0.01f + lbl_3_data_1BF6C[strip[0]].y);
-        GX_WRITE_F32(lbl_3_data_1BF6C[strip[0]].z);
-        GX_WRITE_U32(0xFFFFFFFF);
-        GX_WRITE_F32(ringUV[strip[0] * 2]);
-        GX_WRITE_F32(ringUV[strip[0] * 2 + 1]);
-        a = strip[1];
-        b = strip[2];
+        GXPosition3f32(lbl_3_data_1BF6C[lbl_3_data_1C068[i][0]].x, 0.01f + lbl_3_data_1BF6C[lbl_3_data_1C068[i][0]].y,
+                       lbl_3_data_1BF6C[lbl_3_data_1C068[i][0]].z);
+        GXColor1u32(0xFFFFFFFF);
+        GXTexCoord2f32(ringUV[lbl_3_data_1C068[i][0] * 2], ringUV[lbl_3_data_1C068[i][0] * 2 + 1]);
+        b = lbl_3_data_1C068[i][1];
+        c = lbl_3_data_1C068[i][2];
         for (j = 0; j < 20; j++) {
-            GXPosition3f32(grid[a * 20 + j].x, 0.01f + grid[a * 20 + j].y, grid[a * 20 + j].z);
-            GXColor1u32(0xFFFFFFFF);
-            GXTexCoord2f32(uv[(a * 20 + j) * 2], uv[(a * 20 + j) * 2 + 1]);
-            GXPosition3f32(grid[b * 20 + j].x, 0.01f + grid[b * 20 + j].y, grid[b * 20 + j].z);
+            GXPosition3f32(pos[b * 20 + j].x, 0.01f + pos[b * 20 + j].y, pos[b * 20 + j].z);
             GXColor1u32(0xFFFFFFFF);
             GXTexCoord2f32(uv[(b * 20 + j) * 2], uv[(b * 20 + j) * 2 + 1]);
+            GXPosition3f32(pos[c * 20 + j].x, 0.01f + pos[c * 20 + j].y, pos[c * 20 + j].z);
+            GXColor1u32(0xFFFFFFFF);
+            GXTexCoord2f32(uv[(c * 20 + j) * 2], uv[(c * 20 + j) * 2 + 1]);
         }
-        GX_WRITE_F32(lbl_3_data_1BF6C[a].x);
-        GX_WRITE_F32(0.01f + lbl_3_data_1BF6C[a].y);
-        GX_WRITE_F32(lbl_3_data_1BF6C[a].z);
-        GX_WRITE_U32(0xFFFFFFFF);
-        GX_WRITE_F32(ringUV[a * 2]);
-        GX_WRITE_F32(ringUV[a * 2 + 1]);
-        GX_WRITE_F32(lbl_3_data_1BF6C[b].x);
-        GX_WRITE_F32(0.01f + lbl_3_data_1BF6C[b].y);
-        GX_WRITE_F32(lbl_3_data_1BF6C[b].z);
-        GX_WRITE_U32(0xFFFFFFFF);
-        GX_WRITE_F32(ringUV[b * 2]);
-        GX_WRITE_F32(ringUV[b * 2 + 1]);
+        GXPosition3f32(lbl_3_data_1BF6C[b].x, 0.01f + lbl_3_data_1BF6C[b].y, lbl_3_data_1BF6C[b].z);
+        GXColor1u32(0xFFFFFFFF);
+        GXTexCoord2f32(ringUV[b * 2], ringUV[b * 2 + 1]);
+        GXPosition3f32(lbl_3_data_1BF6C[c].x, 0.01f + lbl_3_data_1BF6C[c].y, lbl_3_data_1BF6C[c].z);
+        GXColor1u32(0xFFFFFFFF);
+        GXTexCoord2f32(ringUV[c * 2], ringUV[c * 2 + 1]);
     }
     fn_800ACFB0(uv);
 }
 
 // .text:0x000FA58C size:0xE4C mapped:0x80739620
 void loadPeachGarden(void** files) {
+    StadiumCrowdWave* wave;
     GardenData* data = (GardenData*)lbl_3_data_1BA88;
     GardenBlockPlacement* cfg;
-    GardenBlockObj* b;
-    StadiumCrowdWave* wave;
-    GardenCrowdSeat* seat;
+    u8* slot;
     StadiumObject* o;
+    GardenBlockObj* b;
     StadiumObject* f;
     u32* ids;
-    u8* slot;
     u32 size;
-    int shadowsDone;
-    int fountainIdx = 0;
-    int shadowBit;
-    int i;
-    int k;
+    s32 i;
+    s32 k;
+    s32 fountainIdx;
+    BOOL shadowsDone;
 
-    stadiumObjectCollision.preUpdateFunc = g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES ? NULL : fn_3_FBCD0;
+    fountainIdx = 0;
+    stadiumObjectCollision.preUpdateFunc =
+        g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES ? NULL : fn_3_FBCD0;
     stadiumObjectCollision.updateFunc = fn_3_F8454;
     emitterPaused = TRUE;
-    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 0x44);
+    ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 17 * sizeof(u32));
     processStadiumFileObjects(data->objTypes, 0x11, (u8*)files, ids);
     sprayTexture = (u32)files[0];
     fn_80035750(files[ids[16]], files[ids[15]], 5);
     hitFxScene = (GardenHitFxScene*)insertSceneTask(fn_3_F8E20, 2);
     addGraphicsElementToScene((DrawingSceneStruct*)hitFxScene, lbl_3_data_10E9C);
 
-    GARDEN_ANIM_TABLE = ActorObjectInitTable(0x10);
-    animateBallRelated(GARDEN_ANIM_TABLE, 0, 0, files[ids[1]], 0, 0);
-    animateBallRelated(GARDEN_ANIM_TABLE, 1, 1, files[ids[3]], 0, 0);
-    animateBallRelated(GARDEN_ANIM_TABLE, 2, 2, files[ids[4]], 0, 0);
-    animateBallRelated(GARDEN_ANIM_TABLE, 3, 3, files[ids[5]], 0, 0);
-    animateBallRelated(GARDEN_ANIM_TABLE, 4, 4, files[ids[6]], 0, 0);
+    hugeAnimStruct.actorTables[3] = ActorObjectInitTable(0x10);
+    animateBallRelated(hugeAnimStruct.actorTables[3], 0, 0, files[ids[1]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], 1, 1, files[ids[3]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], 2, 2, files[ids[4]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], 3, 3, files[ids[5]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], 4, 4, files[ids[6]], 0, 0);
     for (i = 0; i < GARDEN_DEBRIS_COUNT; i++) {
-        animateBallRelated(GARDEN_ANIM_TABLE, i + 5, i + 5, files[ids[2]], (int)files[ids[2] + 2], 0);
-        actorSetAnimBank((ACTActor*)(GARDEN_ANIM_TABLE + (i + 5) * 0x90 + 0x34), (u32)files[ids[2] + 2]);
-        (GARDEN_ANIM_TABLE)[i * 0x90 + 0x35C] = 0;
+        animateBallRelated(hugeAnimStruct.actorTables[3], i + 5, i + 5, files[ids[2]], (int)files[ids[2] + 2], 0);
+        actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[i + 5], (u32)files[ids[2] + 2]);
+        hugeAnimStruct.actorTables[3]->entries[i + 5].animPending = FALSE;
     }
-    animateBallRelated(GARDEN_ANIM_TABLE, 14, 14, files[ids[7]], 0, 0);
-    animateBallRelated(GARDEN_ANIM_TABLE, 15, 15, files[ids[8]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], 14, 14, files[ids[7]], 0, 0);
+    animateBallRelated(hugeAnimStruct.actorTables[3], 15, 15, files[ids[8]], 0, 0);
     stadiumObjectCollision.propCount = 0x10;
     for (i = 0; i < 0x10; i++) {
-        fn_800BD548(GARDEN_ANIM_TABLE + i * 0x90 + 0x34, 4, stadiumObjectCollision.lights[0],
+        fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
     if (files[ids[13]] != NULL) {
         adjustInternalPointers(files[ids[13]]);
-        ACTActorRelated(files[ids[13]], GARDEN_ANIM_TABLE + 0x8A4);
+        ACTActorRelated(files[ids[13]], &hugeAnimStruct.actorTables[3]->entries[15]);
         fountainEffect.file = (u32)files[ids[14]];
         actRelated(files[ids[13]], &fountainEffect);
         actorRelated(&fountainEffect, 0, 0);
@@ -624,9 +615,9 @@ void loadPeachGarden(void** files) {
         slot = debrisSlots;
         shadowsDone = FALSE;
         nBlockObj = 0xFFFF;
-        for (i = 0; i < GARDEN_BLOCK_COUNT; i++, o++, b = (GardenBlockObj*)o) {
-            cfg = &data->blocks[i];
+        for (i = 0; i < GARDEN_BLOCK_COUNT; i++) {
             b->index = i;
+            cfg = &data->blocks[i];
             if (cfg->type == GARDEN_BLOCK_DEBRIS) {
                 b->type = cfg->type;
                 if (nBlockObj == 0xFFFF) {
@@ -644,7 +635,7 @@ void loadPeachGarden(void** files) {
             } else if (shadowsDone) {
                 b->type = 0;
                 b->variant = 0;
-                o->model = (StadiumModel*)(GARDEN_ANIM_TABLE + 0x34);
+                o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[0];
                 o->triangles = files[ids[9]];
                 o->callback = NULL;
                 o->func = NULL;
@@ -656,10 +647,10 @@ void loadPeachGarden(void** files) {
                 CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
             } else if (shadowsDone = (cfg->type == GARDEN_BLOCK_SHADOW)) {
                 cfg = data->blocks;
-                for (k = 0; k < nBlockObj; k++) {
+                for (k = 0; k < nBlockObj; cfg++, k++) {
                     b->type = 0;
                     b->variant = 0;
-                    o->model = (StadiumModel*)(GARDEN_ANIM_TABLE + 0x274);
+                    o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[4];
                     o->triangles = NULL;
                     o->callback = NULL;
                     o->func = NULL;
@@ -669,21 +660,18 @@ void loadPeachGarden(void** files) {
                     CTRLSetTranslation((Control*)o, cfg->x, -0.02f, cfg->z);
                     CTRLSetRotation((Control*)o, 0.0f, cfg->rotation, 0.0f);
                     o->alpha = 0xFF;
-                    cfg++;
-                    i++;
                     o->fadeByDepth = 0;
                     o->preDraw = NULL;
                     o->effect = NULL;
                     o->animActive = 0;
                     o->animIndex = -1;
                     o->drawPass = 1;
-                    o++;
-                    b = (GardenBlockObj*)o;
+                    i++;
+                    b = (GardenBlockObj*)++o;
                 }
                 fountainIdx = i;
                 i--;
                 o--;
-                continue;
             } else {
                 b->type = cfg->type;
                 b->variant = cfg->variant;
@@ -697,16 +685,12 @@ void loadPeachGarden(void** files) {
                 } else {
                     b->variant = b->type;
                 }
-                o->model = (StadiumModel*)(GARDEN_ANIM_TABLE + b->type * 0x90 + 0x34);
+                o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[b->type];
                 o->triangles = files[ids[b->variant + 9]];
                 o->callback = NULL;
                 o->func = (int (*)(int, int, void*))data->hitFns[b->type];
                 o->hasShadow = cfg->shown;
-                shadowBit = 0;
-                if (o->hasShadow && o->triangles != NULL) {
-                    shadowBit = 1;
-                }
-                o->_90b1 = shadowBit;
+                o->_90b1 = o->hasShadow && o->triangles != NULL;
                 ((Control*)o)->type = 0;
                 CTRLSetTranslation((Control*)o, cfg->x, cfg->y, cfg->z);
                 CTRLSetRotation((Control*)o, 0.0f, cfg->rotation, 0.0f);
@@ -718,6 +702,7 @@ void loadPeachGarden(void** files) {
             o->animActive = 0;
             o->animIndex = -1;
             o->drawPass = 1;
+            b = (GardenBlockObj*)++o;
         }
     }
 
@@ -726,16 +711,12 @@ void loadPeachGarden(void** files) {
     ((GardenBlockObj*)f)->type = GARDEN_BLOCK_FOUNTAIN;
     ((GardenBlockObj*)f)->variant = 10;
     peachGardenSomething();
-    f->model = (StadiumModel*)(GARDEN_ANIM_TABLE + 0x814);
+    f->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[14];
     f->triangles = NULL;
     f->callback = (void (*)(StadiumObject*))fn_3_F8BA8;
     f->func = NULL;
     f->hasShadow = 1;
-    shadowBit = 0;
-    if (f->hasShadow && f->triangles != NULL) {
-        shadowBit = 1;
-    }
-    f->_90b1 = shadowBit;
+    f->_90b1 = f->hasShadow && f->triangles != NULL;
     ((Control*)f)->type = 0;
     CTRLSetTranslation((Control*)f, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation((Control*)f, 0.0f, 0.0f, 0.0f);
@@ -751,16 +732,12 @@ void loadPeachGarden(void** files) {
     f++;
     ((GardenBlockObj*)f)->index = 0x33;
     ((GardenBlockObj*)f)->type = GARDEN_BLOCK_FOUNTAIN_FX;
-    f->model = (StadiumModel*)(GARDEN_ANIM_TABLE + 0x8A4);
+    f->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[15];
     f->triangles = NULL;
     f->callback = NULL;
     f->func = NULL;
     f->hasShadow = 1;
-    shadowBit = 0;
-    if (f->hasShadow && f->triangles != NULL) {
-        shadowBit = 1;
-    }
-    f->_90b1 = shadowBit;
+    f->_90b1 = f->hasShadow && f->triangles != NULL;
     ((Control*)f)->type = 0;
     CTRLSetTranslation((Control*)f, 0.0f, -0.01f, 0.0f);
     CTRLSetRotation((Control*)f, 0.0f, 0.0f, 0.0f);
@@ -774,43 +751,41 @@ void loadPeachGarden(void** files) {
 
     if (g_d_GameSettings.miniGameStadiumIndicator == 0) {
         stadiumObjectCollision.crowd->layout = lbl_3_data_10F7C;
-        seat = lbl_3_data_110A8;
         stadiumObjectCollision.crowd->sequence = lbl_3_data_10F88;
         stadiumObjectCollision.crowd->frames = (u8*)g_UNK_StadiumDetails._00 + 0x60;
         stadiumObjectCollision.crowd->altFrames = (u8*)g_UNK_StadiumDetails._00 + 0x40;
         stadiumObjectCollision.crowd->fanCount = 0x20;
         stadiumObjectCollision.crowd->framesPerLoop = 6;
         stadiumObjectCollision.crowd->phaseRange = 5;
-        for (i = 0, k = 0; i < 0x20; i++, k += 3, seat++) {
-            stadiumObjectCollision.crowd->fans[k] = seat->type;
-            if (seat->frame < 6) {
-                stadiumObjectCollision.crowd->fans[k + 1] = seat->frame;
+        for (i = 0, k = 0; i < 0x20; i++, k += 3) {
+            stadiumObjectCollision.crowd->fans[k] = lbl_3_data_110A8[i].type;
+            if (lbl_3_data_110A8[i].frame < 6) {
+                stadiumObjectCollision.crowd->fans[k + 1] = lbl_3_data_110A8[i].frame;
             } else {
                 stadiumObjectCollision.crowd->fans[k + 1] = rand() % 6;
             }
-            if (seat->phase < 5) {
-                stadiumObjectCollision.crowd->fans[k + 2] = seat->phase;
+            if (lbl_3_data_110A8[i].phase < 5) {
+                stadiumObjectCollision.crowd->fans[k + 2] = lbl_3_data_110A8[i].phase;
             } else {
                 stadiumObjectCollision.crowd->fans[k + 2] = rand() % stadiumObjectCollision.crowd->phaseRange;
             }
         }
         stadiumObjectCollision.crowdAlt->layout = lbl_3_data_10F84;
-        seat = lbl_3_data_11138;
         stadiumObjectCollision.crowdAlt->sequence = lbl_3_data_11008;
         stadiumObjectCollision.crowdAlt->frames = (u8*)g_UNK_StadiumDetails._00 + 0xA0;
         stadiumObjectCollision.crowdAlt->altFrames = (u8*)g_UNK_StadiumDetails._00 + 0x80;
         stadiumObjectCollision.crowdAlt->fanCount = 0x10;
         stadiumObjectCollision.crowdAlt->framesPerLoop = 2;
         stadiumObjectCollision.crowdAlt->phaseRange = 8;
-        for (i = 0, k = 0; i < 0x10; i++, k += 3, seat++) {
-            stadiumObjectCollision.crowdAlt->fans[k] = seat->type;
-            if (seat->frame >= 2) {
-                stadiumObjectCollision.crowdAlt->fans[k + 1] = seat->frame;
+        for (i = 0, k = 0; i < 0x10; i++, k += 3) {
+            stadiumObjectCollision.crowdAlt->fans[k] = lbl_3_data_11138[i].type;
+            if (lbl_3_data_11138[i].frame >= 2) {
+                stadiumObjectCollision.crowdAlt->fans[k + 1] = lbl_3_data_11138[i].frame;
             } else {
                 stadiumObjectCollision.crowdAlt->fans[k + 1] = rand() % 6;
             }
-            if (seat->phase >= 8) {
-                stadiumObjectCollision.crowdAlt->fans[k + 2] = seat->phase;
+            if (lbl_3_data_11138[i].phase >= 8) {
+                stadiumObjectCollision.crowdAlt->fans[k + 2] = lbl_3_data_11138[i].phase;
             } else {
                 stadiumObjectCollision.crowdAlt->fans[k + 2] = rand() % stadiumObjectCollision.crowdAlt->phaseRange;
             }
