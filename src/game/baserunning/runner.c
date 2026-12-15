@@ -41,29 +41,52 @@ extern void endOfGameCheck(int arg);
 extern void processScoreChanges(int arg);
 
 
-static inline f32 addScaled(f32 base, f32 delta, f32 scale) {
-    f32 scaled = delta * scale;
-    return base + scaled;
-}
-
 static inline void runner_beginRunToDugout(InMemRunnerType* runner) {
-    f32 dx;
-    f32 dz;
+    VecXZ dir;
     f32 dist;
 
     runner->nextBaseCoordinates.x =
         dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.homeTeamBattingInd_fieldingTeam].x;
     runner->nextBaseCoordinates.z =
         dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.homeTeamBattingInd_fieldingTeam].z;
-    dx = runner->nextBaseCoordinates.x - runner->position.x;
-    dz = runner->nextBaseCoordinates.z - runner->position.z;
-    dist = dolsqrtf2(dx * dx + dz * dz);
-    runner->velocity.x = dx / dist * dugoutRunSpeed;
-    runner->velocity.z = dz / dist * dugoutRunSpeed;
+    dir.x = runner->nextBaseCoordinates.x - runner->position.x;
+    dir.z = runner->nextBaseCoordinates.z - runner->position.z;
+    dist = dolsqrtf2(SQ(dir.x) + SQ(dir.z));
+    runner->velocity.x = scaleValue(dir.x / dist, dugoutRunSpeed);
+    runner->velocity.z = scaleValue(dir.z / dist, dugoutRunSpeed);
     runner->velocity.y = 0.0f;
     runner->runningToDugoutFrameCounter = 0;
     runner->framesToReachDugout = (int)(dist / dugoutRunSpeed) + 1;
     runner->runningToDugoutStage = 2;
+}
+
+static inline void runner_beginDugoutDrift(InMemRunnerType* runner) {
+    VecXZ dir;
+    f32 speed;
+
+    runner->nextBaseCoordinates.x =
+        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.homeTeamBattingInd_fieldingTeam].x;
+    runner->nextBaseCoordinates.z =
+        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.homeTeamBattingInd_fieldingTeam].z;
+    dir.x = runner->nextBaseCoordinates.x - runner->position.x;
+    dir.z = runner->nextBaseCoordinates.z - runner->position.z;
+    // The drift stage measures the dugout distance but normalizes the current velocity.
+    (void)dolsqrtf2(SQ(dir.x) + SQ(dir.z));
+
+    speed = dolsqrtf2(SQ(runner->velocity.x) + SQ(runner->velocity.z));
+    if (speed <= 0.0f) {
+        runner->velocity.x = 1.0f;
+        runner->velocity.z = -1.0f;
+    } else {
+        runner->velocity.x /= speed;
+        runner->velocity.z /= speed;
+    }
+    runner->velocity.y = 0.0f;
+    runner->velocity.x *= runner->maximumBaseVelocity;
+    runner->velocity.z *= runner->maximumBaseVelocity;
+    runner->runningToDugoutFrameCounter = 0;
+    runner->framesToReachDugout = dugoutRunFrames;
+    runner->runningToDugoutStage = 1;
 }
 
 static inline void runner_trackRunToDugout(InMemRunnerType* runner) {
@@ -2916,9 +2939,17 @@ void running_calcSpeedVariables(int runnerIdx) {
     }
 
     if (runner->percentRanPerFrame != 0.0f) {
-        int scaled = (int)(10000.0f * (runner->fractionalBasesRan + runner->percentRanPerFrame));
-        runner->fractionalBasesRan = (f32)scaled / 10000.0f;
-        runner->percentTowardsNextBase = (f32)(scaled % 10000) / 10000.0f;
+        int scaled;
+        f32 totalBases;
+        f32 fraction;
+
+        scaled = (int)(10000.0f * (runner->fractionalBasesRan + runner->percentRanPerFrame));
+        fraction = (f32)scaled;
+        totalBases = fraction / 10000.0f;
+        fraction = (f32)(scaled % 10000);
+        fraction /= 10000.0f;
+        runner->fractionalBasesRan = totalBases;
+        runner->percentTowardsNextBase = fraction;
     }
 finish:
     runner->percentPastCurrentBaseReach = runner->percentTowardsNextBase - runner->baseReachMargin_backwards;
@@ -3341,17 +3372,19 @@ void running_placeRunnerOnBase(int runnerIdx, int base) {
 // .text:0x00080028 size:0x109C mapped:0x806BF0BC
 void running_updatePosition(int runnerIdx) {
     InMemRunnerType* runner = &g_Runners[runnerIdx];
-    VecXYZ vec;
     VecXYZ dest;
-    f32 xF;
-    f32 yF;
-    f32 zF;
-    f32 a;
-    f32 b;
-    f32 s;
-    f32 dx;
-    f32 dy;
-    f32 dz;
+    f32 straightX;
+    f32 straightZ;
+    f32 straightY;
+    union {
+        VecXYZ xyz;
+        VecXZ xz;
+    } work;
+    VecXYZ delta;
+    VecXYZ current;
+    f32 startRemaining;
+    f32 remaining;
+    f32 progress;
 
     do {
         if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
@@ -3370,17 +3403,20 @@ void running_updatePosition(int runnerIdx) {
             }
             if (runner->overrun1BStage >= OVERRUN_STAGE_SLOWDOWN) {
                 if (runner->overrun1BStage == OVERRUN_STAGE_SLOWDOWN) {
-                    spline2D_evaluatePoints(runner->overrun1BPathProgress, (VecXZ*)&vec, overrun1BPathPoints, 3);
-                    runner->position.x = vec.x;
-                    runner->position.z = vec.y;
+                    spline2D_evaluatePoints(runner->overrun1BPathProgress, &work.xz, overrun1BPathPoints, 3);
+                    runner->position.x = work.xz.x;
+                    runner->position.z = work.xz.z;
                 } else if (runner->overrun1BStage == OVERRUN_STAGE_RETURN) {
                     running_lerpBetweenBases(&dest, 1, 2, runner->baseReachMargin_backwards);
-                    vec.x = (dest.x - runner->position.x) / (f32)runner->overrunBaseFrames_countDown;
-                    vec.y = (dest.y - runner->position.y) / (f32)runner->overrunBaseFrames_countDown;
-                    vec.z = (dest.z - runner->position.z) / (f32)runner->overrunBaseFrames_countDown;
-                    runner->position.x += vec.x;
-                    runner->position.y += vec.y;
-                    runner->position.z += vec.z;
+                    delta.x = dest.x - runner->position.x;
+                    delta.y = dest.y - runner->position.y;
+                    delta.z = dest.z - runner->position.z;
+                    work.xyz.x = delta.x / (f32)runner->overrunBaseFrames_countDown;
+                    work.xyz.y = delta.y / (f32)runner->overrunBaseFrames_countDown;
+                    work.xyz.z = delta.z / (f32)runner->overrunBaseFrames_countDown;
+                    runner->position.x += work.xyz.x;
+                    runner->position.y += work.xyz.y;
+                    runner->position.z += work.xyz.z;
                 }
                 break;
             }
@@ -3399,12 +3435,15 @@ void running_updatePosition(int runnerIdx) {
 
                         running_lerpBetweenBases(&dest, base, (base + 1) & 3, runner->baseReachMargin_backwards);
                     }
-                    vec.x = (dest.x - runner->position.x) / (f32)runner->actionFrames_countDown;
-                    vec.y = (dest.y - runner->position.y) / (f32)runner->actionFrames_countDown;
-                    vec.z = (dest.z - runner->position.z) / (f32)runner->actionFrames_countDown;
-                    runner->position.x += vec.x;
-                    runner->position.y += vec.y;
-                    runner->position.z += vec.z;
+                    delta.x = dest.x - runner->position.x;
+                    delta.y = dest.y - runner->position.y;
+                    delta.z = dest.z - runner->position.z;
+                    work.xyz.x = delta.x / (f32)runner->actionFrames_countDown;
+                    work.xyz.y = delta.y / (f32)runner->actionFrames_countDown;
+                    work.xyz.z = delta.z / (f32)runner->actionFrames_countDown;
+                    runner->position.x += work.xyz.x;
+                    runner->position.y += work.xyz.y;
+                    runner->position.z += work.xyz.z;
                 }
                 break;
             }
@@ -3419,35 +3458,7 @@ void running_updatePosition(int runnerIdx) {
             }
             if (runner->runningToDugoutInd == 3) {
                 if (runner->runningToDugoutStage == 0) {
-                    f32 len;
-                    f32 sqx;
-                    f32 sqz;
-
-                    runner->nextBaseCoordinates.x =
-                        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.homeTeamBattingInd_fieldingTeam].x;
-                    runner->nextBaseCoordinates.z =
-                        dugoutCoordinates[g_d_GameSettings.StadiumID].team[g_GameLogic.homeTeamBattingInd_fieldingTeam].z;
-                    dz = runner->nextBaseCoordinates.z - runner->position.z;
-                    dx = runner->nextBaseCoordinates.x - runner->position.x;
-                    len = dolsqrtf2(dx * dx + dz * dz);
-                    dx = runner->velocity.x;
-                    dz = runner->velocity.z;
-                    sqx = dx * dx;
-                    sqz = dz * dz;
-                    len = dolsqrtf2(sqx + sqz);
-                    if (len <= 0.0f) {
-                        runner->velocity.x = 1.0f;
-                        runner->velocity.z = -1.0f;
-                    } else {
-                        runner->velocity.x = runner->velocity.x / len;
-                        runner->velocity.z = runner->velocity.z / len;
-                    }
-                    runner->velocity.y = 0.0f;
-                    runner->velocity.x = runner->velocity.x * runner->maximumBaseVelocity;
-                    runner->velocity.z = runner->velocity.z * runner->maximumBaseVelocity;
-                    runner->runningToDugoutFrameCounter = 0;
-                    runner->framesToReachDugout = dugoutRunFrames;
-                    runner->runningToDugoutStage = 1;
+                    runner_beginDugoutDrift(runner);
                 }
                 if (runner->runningToDugoutStage == 1) {
                     runner->framesToReachDugout--;
@@ -3474,42 +3485,51 @@ void running_updatePosition(int runnerIdx) {
             }
         }
 
-        xF = addScaled(runner->currentBaseCoordinates.x, runner->nextBaseCoordinates.x - runner->currentBaseCoordinates.x,
-                       runner->percentTowardsNextBase);
-        zF = addScaled(runner->currentBaseCoordinates.z, runner->nextBaseCoordinates.z - runner->currentBaseCoordinates.z,
-                       runner->percentTowardsNextBase);
-        yF = addScaled(runner->currentBaseCoordinates.y, runner->nextBaseCoordinates.y - runner->currentBaseCoordinates.y,
-                       runner->percentTowardsNextBase);
+        dest.x = runner->nextBaseCoordinates.x - runner->currentBaseCoordinates.x;
+        dest.y = runner->nextBaseCoordinates.y - runner->currentBaseCoordinates.y;
+        dest.z = runner->nextBaseCoordinates.z - runner->currentBaseCoordinates.z;
+        current.x = runner->currentBaseCoordinates.x;
+        current.y = runner->currentBaseCoordinates.y;
+        current.z = runner->currentBaseCoordinates.z;
+        dest.x *= runner->percentTowardsNextBase;
+        dest.y *= runner->percentTowardsNextBase;
+        dest.z *= runner->percentTowardsNextBase;
+        straightX = current.x + dest.x;
+        straightY = current.y + dest.y;
+        straightZ = current.z + dest.z;
 
-        running_basePathPosition(&vec, runner->fractionalBasesRan, runner->percentTowardsNextBase);
+        running_basePathPosition(&work.xyz, runner->fractionalBasesRan, runner->percentTowardsNextBase);
 
         if (runner->overrun1BInd != FALSE && runner->fractionalBasesRan < 2.0f) {
             if (runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS) {
-                a = 1.0f - runner->percentTowardsNextBase_stored;
-                b = 1.0f - runner->percentTowardsNextBase;
-                dx = runner->nextBaseCoordinates.x - runner->positionStored.x;
-                dy = runner->nextBaseCoordinates.y - runner->positionStored.y;
-                dz = runner->nextBaseCoordinates.z - runner->positionStored.z;
+                startRemaining = 1.0f - runner->percentTowardsNextBase_stored;
+                remaining = 1.0f - runner->percentTowardsNextBase;
+                delta.x = runner->nextBaseCoordinates.x - runner->positionStored.x;
+                delta.y = runner->nextBaseCoordinates.y - runner->positionStored.y;
+                delta.z = runner->nextBaseCoordinates.z - runner->positionStored.z;
             } else {
-                a = -runner->percentTowardsNextBase_stored;
-                b = -runner->percentTowardsNextBase;
-                dx = runner->currentBaseCoordinates.x - runner->positionStored.x;
-                dy = runner->currentBaseCoordinates.y - runner->positionStored.y;
-                dz = runner->currentBaseCoordinates.z - runner->positionStored.z;
+                startRemaining = -runner->percentTowardsNextBase_stored;
+                remaining = -runner->percentTowardsNextBase;
+                delta.x = runner->currentBaseCoordinates.x - runner->positionStored.x;
+                delta.y = runner->currentBaseCoordinates.y - runner->positionStored.y;
+                delta.z = runner->currentBaseCoordinates.z - runner->positionStored.z;
             }
-            if (0.0f == a) {
-                vec.x = xF;
-                vec.y = yF;
-                vec.z = zF;
+            if (0.0f == startRemaining) {
+                work.xyz.x = straightX;
+                work.xyz.y = straightY;
+                work.xyz.z = straightZ;
             } else {
-                s = 1.0f - b / a;
-                vec.x = addScaled(runner->positionStored.x, dx, s);
-                vec.y = addScaled(runner->positionStored.y, dy, s);
-                vec.z = addScaled(runner->positionStored.z, dz, s);
+                progress = 1.0f - remaining / startRemaining;
+                delta.x *= progress;
+                delta.y *= progress;
+                delta.z *= progress;
+                work.xyz.x = runner->positionStored.x + delta.x;
+                work.xyz.y = runner->positionStored.y + delta.y;
+                work.xyz.z = runner->positionStored.z + delta.z;
             }
-            runner->position.x = vec.x;
-            runner->position.y = vec.y;
-            runner->position.z = vec.z;
+            runner->position.x = work.xyz.x;
+            runner->position.y = work.xyz.y;
+            runner->position.z = work.xyz.z;
         } else if (runner->offsetFromNormalRunningPathInd != FALSE && runner->roundingInitiaializedInd == FALSE) {
             if (runner->runningDirectionCode != RUNNER_MOVEMENT_STOPPED && runner->nextDirectionBeingProcessed == RUNNER_MOVEMENT_NONE && runner->turningAroundInd != TRUE) {
                 runner->roundingStrengthPercent += roundingStrengthPerFrame;
@@ -3520,51 +3540,59 @@ void running_updatePosition(int runnerIdx) {
             if (runner->roundingStrengthPercent > 1.0f) {
                 runner->roundingStrengthPercent = 1.0f;
             }
-            s = runner->roundingStrengthPercent;
-            runner->position.x = addScaled(xF, vec.x - xF, s);
-            runner->position.y = addScaled(yF, vec.y - yF, s);
-            runner->position.z = addScaled(zF, vec.z - zF, s);
+            delta.x = work.xyz.x - straightX;
+            delta.y = work.xyz.y - straightY;
+            delta.z = work.xyz.z - straightZ;
+            delta.x *= runner->roundingStrengthPercent;
+            delta.y *= runner->roundingStrengthPercent;
+            delta.z *= runner->roundingStrengthPercent;
+            runner->position.x = straightX + delta.x;
+            runner->position.y = straightY + delta.y;
+            runner->position.z = straightZ + delta.z;
             runner->offsetPositionForRoundingInd = TRUE;
             runner->unused_always0 = 0;
         } else {
             runner->roundingStrengthPercent = 0.0f;
             if (runner->offsetPositionForRoundingInd == FALSE) {
-                runner->position.x = xF;
-                runner->position.y = yF;
-                runner->position.z = zF;
+                runner->position.x = straightX;
+                runner->position.y = straightY;
+                runner->position.z = straightZ;
             } else {
                 if (g_GameLogic.secondaryGameMode != SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
                     runner->roundingInitiaializedInd = TRUE;
                 }
                 if (runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS) {
-                    a = 1.0f - runner->percentTowardsNextBase_stored;
-                    b = 1.0f - runner->percentTowardsNextBase;
-                    if (b > a) {
-                        a += 1.0f;
+                    startRemaining = 1.0f - runner->percentTowardsNextBase_stored;
+                    remaining = 1.0f - runner->percentTowardsNextBase;
+                    if (remaining > startRemaining) {
+                        startRemaining += 1.0f;
                     }
-                    dx = runner->nextBaseCoordinates.x - runner->positionStored.x;
-                    dy = runner->nextBaseCoordinates.y - runner->positionStored.y;
-                    dz = runner->nextBaseCoordinates.z - runner->positionStored.z;
+                    delta.x = runner->nextBaseCoordinates.x - runner->positionStored.x;
+                    delta.y = runner->nextBaseCoordinates.y - runner->positionStored.y;
+                    delta.z = runner->nextBaseCoordinates.z - runner->positionStored.z;
                 } else {
-                    a = -runner->percentTowardsNextBase_stored;
-                    b = -runner->percentTowardsNextBase;
-                    dx = runner->currentBaseCoordinates.x - runner->positionStored.x;
-                    dy = runner->currentBaseCoordinates.y - runner->positionStored.y;
-                    dz = runner->currentBaseCoordinates.z - runner->positionStored.z;
+                    startRemaining = -runner->percentTowardsNextBase_stored;
+                    remaining = -runner->percentTowardsNextBase;
+                    delta.x = runner->currentBaseCoordinates.x - runner->positionStored.x;
+                    delta.y = runner->currentBaseCoordinates.y - runner->positionStored.y;
+                    delta.z = runner->currentBaseCoordinates.z - runner->positionStored.z;
                 }
-                if (0.0f == a) {
-                    vec.x = xF;
-                    vec.y = yF;
-                    vec.z = zF;
+                if (0.0f == startRemaining) {
+                    work.xyz.x = straightX;
+                    work.xyz.y = straightY;
+                    work.xyz.z = straightZ;
                 } else {
-                    s = 1.0f - b / a;
-                    vec.x = addScaled(runner->positionStored.x, dx, s);
-                    vec.y = addScaled(runner->positionStored.y, dy, s);
-                    vec.z = addScaled(runner->positionStored.z, dz, s);
+                    progress = 1.0f - remaining / startRemaining;
+                    delta.x *= progress;
+                    delta.y *= progress;
+                    delta.z *= progress;
+                    work.xyz.x = runner->positionStored.x + delta.x;
+                    work.xyz.y = runner->positionStored.y + delta.y;
+                    work.xyz.z = runner->positionStored.z + delta.z;
                 }
-                runner->position.x = vec.x;
-                runner->position.y = vec.y;
-                runner->position.z = vec.z;
+                runner->position.x = work.xyz.x;
+                runner->position.y = work.xyz.y;
+                runner->position.z = work.xyz.z;
             }
         }
     } while (0);
