@@ -1,30 +1,23 @@
-# main/Unknown/model  (.text 96.19%, 88/108 functions matched)
+# main/Unknown/model  (unit 97.29%, .text 97.08%, 96/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
-fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
-functions are not recorded per function.
+fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
+applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
+resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older matches are not recorded per function.
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_80011CA8 | exhausted | 66.51 | 472 bytes short; copy-in recomputes the record base; write-back through 28 stacked addresses |
-| LoadModel | pending | 98.57 | obj/texPalette swap; layout/geo setup could be shared with attachHandModel |
-| fn_80012B90 | pending | 93.39 | register and store order |
-| animateModelArmsGlovesBats | pending | 92.08 | parts lookup; record recompute |
 | fn_8001500C | exhausted | 96.83 | r30/r31 registers |
 | practice_loadAllGraphics | exhausted | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
-| fn_80016344 | exhausted | 97.49 | register numbering only |
-| fn_80016710 | pending | 93.55 | 24 bytes short; attach stores |
+| fn_80016344 | exhausted | 98.56 | saved registers and effect address order |
+| fn_80016710 | exhausted | 99.11 | r29/r30 swap and effect address order |
 | setupAnimationModelMemory | exhausted | 85.74 | target sets the zero register once before the toy-field branch; source-order stores |
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
-| fn_80018B74 | exhausted | 97.50 | scan registers |
+| fn_80018B74 | exhausted | 97.72 | scan registers |
 | fn_80018DEC | exhausted | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
-| fn_8001BA44 | pending | 95.02 | object pointer register count; attach tail could share fn_8001B308 now |
-| fn_8001BE50 | pending | 97.31 | same as fn_8001BA44 |
-| loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
-| fn_8001D2D4 | pending | 98.64 | register numbering |
+| loadAndAnimateCharacter | pending | 99.70 | charObj/offset swap |
 | setupStadiumLights | exhausted | 97.94 | 4 bytes over: light pointer copied through r3 |
-| resetGameStadiumStateOnExit | pending | 94.14 | 28 bytes short; array clear |
 | somethingFileHandlingLoadingRelated | exhausted | 95.51 | archive pointer reloads |
-| fn_8001F8A4 | exhausted | 98.70 | geo/i register swap |
 
 ## fn_80011CA8
 dead ends:
@@ -33,22 +26,6 @@ next: owner-form copy-in and write-back, with scalar reads via a recomputed reco
 
 2026-12-10: record address recomputed from obj[0x254] in the copy-ins (51.7-61.7), copy-ins as a 6-iteration loop
 (45.5). Descriptor 0 alone addressed directly +0.36, worse at all six sites, not kept. Exhausted.
-## LoadModel
-worked: attach link as do/while (j-- != 0); FALSE shared exit; decl order block, partSlot, geo, texPalette, layout, i: 98.30.
-next: obj/texPalette swap; lbl_803CB7C4 setup order.
-
-2026-12-10: hand-item link block as `static inline linkHandItemNode()` (98.57). The layout/geo setup block as an inline
-scores 98.39-98.63; attachHandModel carries the same setup differently, so unify those two first.
-## fn_80012B90
-dead ends:
-- Loading the state first, or using `lbl_803CBC04` directly instead of a local: no change (76.47%).
-next: share finishHandItemLoad with attachHandModel once hugeAnimStruct views match.
-
-## animateModelArmsGlovesBats
-dead ends: RECORD(i) everywhere: 89.7; u8 match and selSet: 91.4.
-worked: target shape with for(;;) phases: 78.8; do/while actor loop: 86.3; parts walk *--p: 88.6; single-exit attachHandModel: 90.8; sel as s32: 91.96.
-next: parts lookup as add then lwz 0x34; free-slot stores recompute base.
-
 ## fn_8001500C
 dead ends: (u32) compare: 96.31.
 worked: effect step with goto done: 94.67; HA(index*MODEL_RECORD_SIZE) form: 96.83.
@@ -62,15 +39,29 @@ next: zero-extend typeId before match loop.
 
 2026-12-10: the effect search as `static inline findPracticeEffect` 94.86. Exhausted.
 ## fn_80016344
-dead ends: goto-free no-part join 74.07 vs goto join 77.25 (earlier form).
-worked: loadSlotAnimBank and loadExtraSlotAnimBank inlines: 95.06; final rec+0x2C via HA(MODEL_RECORD_BASE + slot*size): 96.54.
-next: one more saved register for rec+8.
+The results screen loads the MVP or captain. The modelData address lands in r26 instead of r30, shifting the three saved arguments.
+dead ends:
+- No exact twin. Compared fn_80016710 and loadPracticeEffect. Both share the busy flag, but the practice helper also clears a byte in the effect.
+- Tested ModelLoadObject, ModelSlotBlock and a typed model header. Expanded loadSlotEffect and split the attach call into its own inline.
+- Paired early and late object declarations with a cached file table or effect pointer. Passing the object from the caller also moves address calculation before the file check.
+- Index-0 copy as its own inline (measured with fn_80016710): effect pointer as the first local and used for the
+  loader argument and the final store 95.30; `slot`/`objIndex` stores swapped 98.57 here, 99.07 there; modelData or
+  modelData[4] read into a local before the stores 97.71-97.84; `_04` copy first 97.74.
+- The mulli result and the modelData field address are both compiler temporaries: dropping `slotOffset` for a direct
+  `poolObjects[slot].effect` store, or passing the effect pointer as an inline parameter, gives identical code.
+  A user pointer to the object or to the modelData field (declared first, last, or assigned in the condition)
+  93.20-97.78; pool-view or HA() addressing of modelData 96.76-97.78; slotOffset assigned in the final block 98.52.
+next: what makes the modelData field address the first saved temporary (r30) ahead of the slot offset; the late
+effect address (lis through r3) follows from the same allocation order.
 
-2026-12-10: state-4 attach block as an inline (97.04, same); one attach inline shared with fn_80016710 drops both.
-Exhausted.
 ## fn_80016710
-worked: typed HA_SLOTS addressing: 72.9 local; folded no-part test: 89.9; loadSlotAnimBank inline: 93.51.
-next: attach-store scheduling.
+Only the practice branch differs. The target keeps the slot offset in r29 and the modelData address in r30. The effect address loads before the modelData reload.
+dead ends:
+- No exact twin. Compared fn_80016344 and loadPracticeEffect. The non-practice branch matches with slotOffset calculated after the missing-file check.
+- Tested typed pool, file header and effect accesses, expanded loadSlotEffect, and separate inline helpers for the two paths.
+- Paired slotOffset with reuse of the effect pointer and a narrower file index. Moving the offset ahead of the mode test and passing a local zero index lost the non-practice match.
+- The index-0 variants listed under fn_80016344 were measured on both callers; none raised this function.
+next: review how the compiler treats the constant effect index across actRelated. Check both callers together.
 
 ## setupAnimationModelMemory
 dead ends:
@@ -91,6 +82,8 @@ worked: total sizeD + (sizeA + (sizeB + sizeC + sizeE)) * 4: 96.30; declaration 
 
 2026-12-10: chained or separate zeroing of the five maxima (97.50-97.56); the sweep's maxD-initialiser win (97.59)
 treats one of five identical maxima differently, so its sweep_wins.json entry must not be applied. Exhausted.
+worked: maxima and mode declared maxD, maxE, mode, maxB, maxC, maxA: 97.72, the best of 437 of the 720 orders of
+the five maxima and mode (the rest unmeasured; the size declarations were not permuted).
 ## fn_80018DEC
 dead ends: first loop for (n = 15; n > 14; n--): 81.03 (folded).
 worked: do/while (j-- != 0) first loop and for (; n > K; n--): 80.09; *(u32*)(HA(n*4) + 0x2CA8): 84.18.
@@ -98,23 +91,6 @@ next: first one-pass carve loop shape.
 
 2026-12-10: the one-pass loop as while / for / do-while, `n = 15` moved: the compiler folds every plain form
 (87.11); do-while 89.99. Exhausted.
-## fn_8001BA44
-dead ends: fn_8001B5EC or fn_8001B308 call in place of inline: 90.68 / 90.87.
-worked: bone and attach tails as inlines: 94.2.
-next: object pointer in two registers.
-
-2026-12-10: bone-range tail calls setActorBoneRange as fn_8001B5EC does (94.59 -> 94.71). fn_8001B308 is now defined
-before this function, so the attach-tail lead can be tried.
-2026-12-11: Returning the offset vector from setActorBoneRange improves the register allocation. The animation setup still differs.
-
-## fn_8001BE50
-dead ends: fn_8001B5EC call in place of inline: 92.80.
-worked: int anim parameter: 96.87.
-next: as fn_8001BA44.
-
-2026-12-10: as fn_8001BA44 (96.87 -> 96.99). A call to fn_8001B5EC 92.79.
-2026-12-11: Returning the offset vector from setActorBoneRange improves the register allocation. The animation setup still differs.
-
 ## loadAndAnimateCharacter
 dead ends: structured duplicated block: 88.88.
 worked: goto attach: 98.52.
@@ -122,24 +98,18 @@ next: charObj/offset swap.
 
 2026-12-10: float reset reordered (95.9/96.2), declaration order (98.37), bone-track inline (96.78), threshold
 read directly (93.67). Exhausted.
-## fn_8001D2D4
-worked: flag80 bitfield: 94.58; fn_80011468 call: 96.75.
-
-2026-12-10: one counter `i` for all loops; unused `gs` removed; actor-table fields named (98.29). applyControl reset
-as an inline 96.7-96.9.
+worked: literal 0.0f instead of lbl_803CC4B8 for the reset store: 99.70 (the load moves above the byte stores).
+dead ends: charObj, actor, firstBoneExtra and i declared at block top in all 24 orders, threshold inside or
+outside (no change before or after the literal); loop as while, `int i`, threshold declared first (99.70);
+`u32 i` 99.35; walking bone pointer 98.71.
 ## setupStadiumLights
 dead ends: lbl_80367318[i]: 97.38.
 worked: else-if dispatch and overlay addressing: 97.94.
 next: light pointer straight into r26.
+dead ends: literal 0.0f for lbl_803CC4B8 in the LITInitAttn calls (no change).
 
 2026-12-10: light loop as an inline (97.06/96.86); direct or `light[i]` indexing (97.38/97.53); `light++` before
 `i++` 97.89. Exhausted.
-## resetGameStadiumStateOnExit
-dead ends:
-- Nested 4x4 loop for the 0x2CAC / 0x2CEC word region: 71.61%.
-- Fully written loops for every region (first draft): 72.58%, superseded.
-next: 0x2CAC clear via pointer stepped by 0x10.
-
 ## somethingFileHandlingLoadingRelated
 dead ends:
 - Effect count as a variable in both the alloc and loop 2 bound: 20.21%. The count in the alloc only gave 27.15%.
@@ -147,11 +117,6 @@ dead ends:
 next: table offset copied from i.
 
 2026-12-10: source setup as an inline, two shapes (94.37). Exhausted.
-## fn_8001F8A4
-worked: zero assigned once before the loop: 94.33; decl order tex, geo, layout: 98.70.
-next: first-loop i and geo register swap.
-
-2026-12-10: first loop body as an inline (98.46-98.63); scoped locals; no idx (98.29); s32 set (97.69). Exhausted.
 ## Address-order reorder (2026-12-10, user-approved)
 model.c is built with `-inline auto`, so functions are emitted in source order; all 102 are now defined in ascending
 address order after the file's types, data, macros and helpers, with a forward-declaration block. Function-scoped

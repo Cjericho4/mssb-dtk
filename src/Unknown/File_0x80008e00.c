@@ -93,7 +93,7 @@ s32 lbl_803CBBA0;
 /* All-zero clear colour (black) used when shadows are drawn. */
 __declspec(section ".sdata2") const u32 lbl_803CD300;
 
-extern void fn_8001D2D4(void);
+extern void updateModelAnimations(void);
 
 void setBlackScreenCallback(void (*callback)(void)) {
     blackScreenCallback = callback;
@@ -189,7 +189,7 @@ void fn_80009094(void) {
 void fn_800090B4(void) {
     updateSceneMode();
     if (lbl_803CBBA4 != 1) {
-        fn_8001D2D4();
+        updateModelAnimations();
     }
 }
 
