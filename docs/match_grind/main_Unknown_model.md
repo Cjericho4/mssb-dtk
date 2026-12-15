@@ -1,4 +1,4 @@
-# main/Unknown/model  (unit 96.33%, .text 96.10%, 90/108 functions matched)
+# main/Unknown/model  (unit 96.34%, .text 96.11%, 91/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
 functions are not recorded per function.
@@ -6,7 +6,6 @@ functions are not recorded per function.
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_80011CA8 | exhausted | 66.51 | 472 bytes short; copy-in recomputes the record base; write-back through 28 stacked addresses |
-| LoadModel | pending | 99.15 | part index base and linkHandItemNode register allocation |
 | fn_80012B90 | pending | 93.39 | register and store order |
 | animateModelArmsGlovesBats | pending | 92.08 | parts lookup; record recompute |
 | fn_8001500C | exhausted | 96.83 | r30/r31 registers |
@@ -31,11 +30,6 @@ next: owner-form copy-in and write-back, with scalar reads via a recomputed reco
 
 2026-12-10: record address recomputed from obj[0x254] in the copy-ins (51.7-61.7), copy-ins as a 6-iteration loop
 (45.5). Descriptor 0 alone addressed directly +0.36, worse at all six sites, not kept. Exhausted.
-## LoadModel
-dead ends: calling fn_800126EC directly, moving layout before block, passing slot or obj to linkHandItemNode.
-worked: declare texPalette before obj and compute partSlot before layout and geo as in fn_800126EC. Keep the link inline and shared FALSE exit.
-next: compare the lifetime of the part index base after fn_800238E0 and the flag load in linkHandItemNode.
-
 ## fn_80012B90
 dead ends:
 - Loading the state first, or using `lbl_803CBC04` directly instead of a local: no change (76.47%).

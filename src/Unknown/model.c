@@ -360,14 +360,6 @@ typedef struct ModelObject {
 } ModelObject;
 
 typedef struct {
-    /* 0x0000 */ u8 _0000[0x13C];
-    /* 0x013C */ ModelEntry* entries;
-    /* 0x0140 */ u8 _0140[0x2C50 - 0x140];
-    /* 0x2C50 */ ModelObject* objects[(0x3154 - 0x2C50) / 4];
-} hugeAnimStruct_view_800127f8;
-#define hugeAnimStruct (*(hugeAnimStruct_view_800127f8*)&hugeAnimStruct)
-
-typedef struct {
     /* 0x000 */ u8 _000[0x1E8];
     /* 0x1E8 */ u8 unk1E8;
     /* 0x1E9 */ u8 _1E9[0x578 - 0x1E9];
@@ -376,56 +368,9 @@ typedef struct {
 
 typedef u8 lbl_803CB7C4_view_800127f8[];
 #define lbl_803CB7C4 (*(lbl_803CB7C4_view_800127f8*)&lbl_803CB7C4)
-typedef u16 lbl_800EEAAC_view_800127f8[];
-#define lbl_800EEAAC (*(lbl_800EEAAC_view_800127f8*)&lbl_800EEAAC)
 extern u8 handAttachBoneIDs[8];
 
 extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
-
-
-static inline void linkHandItemNode(ModelObject* cur, u8 flag) {
-    s32 bone;
-
-    if (cur != NULL) {
-        bone = cur->partBones[handAttachBoneIDs[flag]];
-    } else {
-        bone = NO_BONE;
-    }
-    if (bone != NO_BONE) {
-        s16 n = ((s16*)lbl_800EEAAC)[cur->charId];
-        s32 j = 0;
-
-        do {
-            ModelActor* actor = (ModelActor*)cur->actors[j];
-
-            if (n >= 0 && cur->owner != NULL) {
-                ModelLinkNode* node = (ModelLinkNode*)actor->nodes[bone];
-                ModelPartList* parts;
-
-                if (flag & 1) {
-                    parts = hugeAnimStruct.entries[cur->owner->blocks[1].slot].parts;
-                } else {
-                    parts = hugeAnimStruct.entries[cur->owner->blocks[0].slot].parts;
-                }
-                if (parts != NULL) {
-                    s32 k = parts->count;
-                    ModelLinkNode** p = parts->nodes + k;
-
-                    do {
-                        ModelLinkNode* cand = *--p;
-
-                        k--;
-                        if (cand->link != NULL) {
-                            node->link = cand->link;
-                            break;
-                        }
-                    } while (k != 0);
-                }
-                return;
-            }
-        } while (j-- != 0);
-    }
-}
 
 #define FIELD_U8(p, off) (*(u8*)((u8*)(p) + (off)))
 #define FIELD_S8(p, off) (*(s8*)((u8*)(p) + (off)))
@@ -605,8 +550,6 @@ static inline void linkHandItemNode(ModelObject* cur, u8 flag) {
 #undef lbl_803CB7C4
 #undef lbl_803716B8
 #undef NO_BONE
-#undef lbl_800EEAAC
-#undef hugeAnimStruct
 extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
 extern u8 lbl_803CBBFB;
 extern u8 lbl_803CBBFC;
@@ -2323,12 +2266,59 @@ void fn_800126EC(ModelSlotBlock* block, void* texPalette, u8* partIndex) {
     actRelated(block->loaded[partIndex[2]], &block->_04);
 }
 
-#define MODEL_ENTRY_SIZE 0x90
 #define lbl_803CB7C4 (*(lbl_803CB7C4_view_800127f8*)&lbl_803CB7C4)
 #define lbl_803716B8 (*(lbl_803716B8_view_800127f8*)&lbl_803716B8)
 #define NO_BONE          0xFFFF
-#define lbl_800EEAAC (*(lbl_800EEAAC_view_800127f8*)&lbl_800EEAAC)
-#define hugeAnimStruct (*(hugeAnimStruct_view_800127f8*)&hugeAnimStruct)
+
+static inline void linkHandItemNode(s32 playerIdx) {
+    s32 count;
+    HandObject* obj;
+    s16 handIndex;
+    u32 actorAddr;
+    s32 slot;
+    s32 i;
+    s32 boneID;
+    Actor* actor;
+    sBone* bone;
+    Actor* src;
+
+    obj = hugeAnimStruct.objects[playerIdx];
+    slot = lbl_803CBC15;
+    boneID = obj != NULL ? obj->partBones[handAttachBoneIDs[slot]] : NO_BONE;
+    if (boneID == NO_BONE) {
+        return;
+    }
+
+    handIndex = lbl_800EEAAC[obj->charId];
+    actorAddr = (u32)obj->actors;
+    i = 0;
+    do {
+        actor = *(Actor**)actorAddr;
+        if (handIndex >= 0 && obj->owner != NULL) {
+            bone = actor->boneArray[boneID];
+            if (slot & 1) {
+                src = hugeAnimStruct.modelEntries[obj->owner->oddSlotModel].actor;
+            } else {
+                src = hugeAnimStruct.modelEntries[obj->owner->evenSlotModel].actor;
+            }
+            if (src == NULL) {
+                return;
+            }
+            count = src->totalBones;
+            do {
+                sBone* candidate = src->boneArray[count - 1];
+
+                count--;
+                if (candidate->dispObj != NULL) {
+                    bone->dispObj = candidate->dispObj;
+                    return;
+                }
+            } while (count != 0);
+            return;
+        }
+        actorAddr -= sizeof(Actor*);
+    } while (i-- != 0);
+}
 
 BOOL LoadModel(void* objPtr) {
     void* texPalette;
@@ -2337,6 +2327,7 @@ BOOL LoadModel(void* objPtr) {
     void* partSlot;
     void* geo;
     void* layout;
+    u8* partIndex;
     s32 i;
 
     if (obj == NULL) {
@@ -2366,7 +2357,6 @@ BOOL LoadModel(void* objPtr) {
     }
 
     if (lbl_803716B8.unk1E8 == 0) {
-
         block = lbl_803CBC10;
         texPalette = obj->owner->texPalette;
         for (i = 0; i < 4; i++) {
@@ -2374,22 +2364,23 @@ BOOL LoadModel(void* objPtr) {
                 block->loaded[i] = (void*)((u8*)block->loaded + (u32)block->loaded[i]);
             }
         }
-        partSlot = &hugeAnimStruct.entries[block->slot].parts;
+        partSlot = &hugeAnimStruct.modelEntries[block->slot].actor;
         layout = block->loaded[lbl_803CB7C4[0]];
         geo = block->loaded[lbl_803CB7C4[1]];
         LoadActorLayout(layout);
         convertGeometryAndSknHeader(geo, NULL);
         haveActLayoutPointToGeoHeader(layout, geo);
         UpdateTexturePalettePointers(geo, texPalette);
-        fn_800238E0(hugeAnimStruct.entries, block->slot, block->slot, layout);
+        fn_800238E0(hugeAnimStruct.modelEntries, block->slot, block->slot, layout);
         if (block->loaded[2] != NULL) {
-            adjustInternalPointers(block->loaded[lbl_803CB7C4[2]]);
-            ACTActorRelated(block->loaded[lbl_803CB7C4[2]], partSlot);
+            partIndex = lbl_803CB7C4;
+            adjustInternalPointers(block->loaded[partIndex[2]]);
+            ACTActorRelated(block->loaded[partIndex[2]], partSlot);
         }
         block->_04 = block->loaded[lbl_803CB7C4[3]];
         actRelated(block->loaded[lbl_803CB7C4[2]], &block->_04);
 
-        linkHandItemNode(hugeAnimStruct.objects[obj->slot], lbl_803CBC15);
+        linkHandItemNode(obj->slot);
 
         lbl_803CBC14 = 0;
         lbl_803CBC10 = NULL;
@@ -2398,12 +2389,9 @@ BOOL LoadModel(void* objPtr) {
     return FALSE;
 }
 
-#undef MODEL_ENTRY_SIZE
 #undef lbl_803CB7C4
 #undef lbl_803716B8
 #undef NO_BONE
-#undef lbl_800EEAAC
-#undef hugeAnimStruct
 
 BOOL fn_80012B90(void* objPtr) {
     u8* obj = objPtr;
