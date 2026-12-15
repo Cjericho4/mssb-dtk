@@ -1,16 +1,15 @@
-# main/Unknown/model  (unit 96.75%, .text 96.54%, 94/108 functions matched)
+# main/Unknown/model  (unit 97.25%, .text 97.04%, 95/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
-applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, fn_80012B90 and resetGameStadiumStateOnExit. Older matches are not recorded per function.
+applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, fn_80012B90, resetGameStadiumStateOnExit and animateModelArmsGlovesBats. Older matches are not recorded per function.
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_80011CA8 | exhausted | 66.51 | 472 bytes short; copy-in recomputes the record base; write-back through 28 stacked addresses |
-| animateModelArmsGlovesBats | pending | 92.08 | parts lookup; record recompute |
 | fn_8001500C | exhausted | 96.83 | r30/r31 registers |
 | practice_loadAllGraphics | exhausted | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
-| fn_80016344 | exhausted | 97.49 | register numbering only |
-| fn_80016710 | pending | 93.55 | 24 bytes short; attach stores |
+| fn_80016344 | pending | 98.56 | saved registers and effect address order |
+| fn_80016710 | pending | 98.84 | r29/r30 swap and effect address order |
 | setupAnimationModelMemory | exhausted | 85.74 | target sets the zero register once before the toy-field branch; source-order stores |
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
 | fn_80018B74 | exhausted | 97.50 | scan registers |
@@ -27,11 +26,6 @@ next: owner-form copy-in and write-back, with scalar reads via a recomputed reco
 
 2026-12-10: record address recomputed from obj[0x254] in the copy-ins (51.7-61.7), copy-ins as a 6-iteration loop
 (45.5). Descriptor 0 alone addressed directly +0.36, worse at all six sites, not kept. Exhausted.
-## animateModelArmsGlovesBats
-dead ends: RECORD(i) everywhere: 89.7; u8 match and selSet: 91.4.
-worked: target shape with for(;;) phases: 78.8; do/while actor loop: 86.3; parts walk *--p: 88.6; single-exit attachHandModel: 90.8; sel as s32: 91.96.
-next: parts lookup as add then lwz 0x34; free-slot stores recompute base.
-
 ## fn_8001500C
 dead ends: (u32) compare: 96.31.
 worked: effect step with goto done: 94.67; HA(index*MODEL_RECORD_SIZE) form: 96.83.
@@ -45,15 +39,10 @@ next: zero-extend typeId before match loop.
 
 2026-12-10: the effect search as `static inline findPracticeEffect` 94.86. Exhausted.
 ## fn_80016344
-dead ends: goto-free no-part join 74.07 vs goto join 77.25 (earlier form).
-worked: loadSlotAnimBank and loadExtraSlotAnimBank inlines: 95.06; final rec+0x2C via HA(MODEL_RECORD_BASE + slot*size): 96.54.
-next: one more saved register for rec+8.
+The shared loadSlotEffect helper and signed charId read match the length. The modelData address lands in r26 instead of r30, shifting the three saved arguments. Check the address of the model file header across the load call.
 
-2026-12-10: state-4 attach block as an inline (97.04, same); one attach inline shared with fn_80016710 drops both.
-Exhausted.
 ## fn_80016710
-worked: typed HA_SLOTS addressing: 72.9 local; folded no-part test: 89.9; loadSlotAnimBank inline: 93.51.
-next: attach-store scheduling.
+Using poolObjects and setting effect before clearing the busy flag recovered all 24 missing bytes. The practice path uses r29 for the modelData address and r30 for the slot offset. The target reverses these. Check the same address in fn_80016344.
 
 ## setupAnimationModelMemory
 dead ends:
