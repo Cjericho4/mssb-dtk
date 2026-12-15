@@ -1,4 +1,4 @@
-# main/Unknown/model  (unit 97.28%, .text 97.07%, 96/108 functions matched)
+# main/Unknown/model  (unit 97.29%, .text 97.08%, 96/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
 applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
@@ -15,7 +15,7 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
 | fn_80018B74 | exhausted | 97.50 | scan registers |
 | fn_80018DEC | exhausted | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
-| loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
+| loadAndAnimateCharacter | pending | 99.70 | charObj/offset swap |
 | setupStadiumLights | exhausted | 97.94 | 4 bytes over: light pointer copied through r3 |
 | somethingFileHandlingLoadingRelated | exhausted | 95.51 | archive pointer reloads |
 
@@ -96,6 +96,9 @@ next: charObj/offset swap.
 
 2026-12-10: float reset reordered (95.9/96.2), declaration order (98.37), bone-track inline (96.78), threshold
 read directly (93.67). Exhausted.
+worked: literal 0.0f instead of lbl_803CC4B8 for the reset store: 99.70 (the load moves above the byte stores).
+dead ends: charObj, actor, firstBoneExtra and i declared at block top in all 24 orders, threshold inside or
+outside (no change on the old body).
 ## setupStadiumLights
 dead ends: lbl_80367318[i]: 97.38.
 worked: else-if dispatch and overlay addressing: 97.94.

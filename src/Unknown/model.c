@@ -5449,12 +5449,12 @@ int loadAndAnimateCharacter(int charSlot, int objSlot) {
                 s32 i;
                 f32 threshold = 1.0f;
                 for (i = 0; i < actor->totalBones; i++) {
-                    ACTSetBoneTrack(actor->boneArray[i], NULL, lbl_803CC4B8, actor->unk8C < threshold);
+                    ACTSetBoneTrack(actor->boneArray[i], NULL, 0.0f, actor->unk8C < threshold);
                 }
                 charObj[0x2CC] = 0;
                 charObj[0x2CD] = 0;
                 charObj[0x2CE] = 0;
-                *(f32*)(charObj + 0x2D4) = lbl_803CC4B8;
+                *(f32*)(charObj + 0x2D4) = 0.0f;
             }
         }
         highLevelSimulationFlag[2] = 1;
