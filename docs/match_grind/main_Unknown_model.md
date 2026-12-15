@@ -13,7 +13,7 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 | fn_80016710 | exhausted | 99.11 | r29/r30 swap and effect address order |
 | setupAnimationModelMemory | exhausted | 85.74 | target sets the zero register once before the toy-field branch; source-order stores |
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
-| fn_80018B74 | exhausted | 97.50 | scan registers |
+| fn_80018B74 | exhausted | 97.72 | scan registers |
 | fn_80018DEC | exhausted | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
 | loadAndAnimateCharacter | pending | 99.70 | charObj/offset swap |
 | setupStadiumLights | exhausted | 97.94 | 4 bytes over: light pointer copied through r3 |
@@ -82,6 +82,8 @@ worked: total sizeD + (sizeA + (sizeB + sizeC + sizeE)) * 4: 96.30; declaration 
 
 2026-12-10: chained or separate zeroing of the five maxima (97.50-97.56); the sweep's maxD-initialiser win (97.59)
 treats one of five identical maxima differently, so its sweep_wins.json entry must not be applied. Exhausted.
+worked: maxima and mode declared maxD, maxE, mode, maxB, maxC, maxA: 97.72, the best of 437 of the 720 orders of
+the five maxima and mode (the rest unmeasured; the size declarations were not permuted).
 ## fn_80018DEC
 dead ends: first loop for (n = 15; n > 14; n--): 81.03 (folded).
 worked: do/while (j-- != 0) first loop and for (; n > K; n--): 80.09; *(u32*)(HA(n*4) + 0x2CA8): 84.18.

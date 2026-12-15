@@ -4142,15 +4142,15 @@ void fn_80018B38(void) {
 void fn_80018B74(void) {
     u32 maxD = 0;
     u32 maxE = 0;
-    u32 maxA = 0;
+    u8 mode = g_d_GameSettings.GameModeSelected;
     u32 maxB = 0;
     u32 maxC = 0;
+    u32 maxA = 0;
     u32 sizeE;
     u32 sizeB;
     u32 sizeD;
     u32 sizeC;
     u32 sizeA;
-    u8 mode = g_d_GameSettings.GameModeSelected;
     s32 i;
     u32 v;
     u32 cursor;
