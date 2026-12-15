@@ -1270,14 +1270,14 @@ void fn_2_47540(void) {
         }
     }
     max3 = OSRoundUp32B(max3);
-    max0 = OSRoundUp32B(max0);
     max1 = OSRoundUp32B(max1);
     max2 = OSRoundUp32B(max2);
+    max0 = OSRoundUp32B(max0);
     hugeAnimStruct._2C94[1] = max2;
     hugeAnimStruct._2C94[0] = max1;
     hugeAnimStruct._2C94[2] = max3;
     hugeAnimStruct._2C90 = max0;
-    buf = _OSAllocFromHeap(0x20, (max2 + (max1 + max3 + max0)) * 4);
+    buf = _OSAllocFromHeap(0x20, (max2 + max1 + max3 + max0) * 4);
     hugeAnimStruct.animBank = buf;
     for (i = 0; i < 4; i++) {
         hugeAnimStruct._2CEC[i * 5] = (s32)buf;
@@ -1323,7 +1323,7 @@ void fn_2_472C4(s16 *cursor, s16 *page, s16 count, s16 pageSize, s16 flags) {
     s16 lastPage;
     s16 lastPageSize;
     s16 step;
-    s16 offset;
+    int offset;
 
     if (count == 0) {
         return;
@@ -1345,7 +1345,7 @@ void fn_2_472C4(s16 *cursor, s16 *page, s16 count, s16 pageSize, s16 flags) {
         if (!(flags & PAGE_LOCKED) && page != NULL && count > pageSize) {
             step = pageSize - *page % pageSize;
             offset = *page;
-            if (lastPage == offset) {
+            if (offset == lastPage) {
                 if (flags & PAGE_WRAP) {
                     *page = 0;
                 } else {
@@ -1353,7 +1353,7 @@ void fn_2_472C4(s16 *cursor, s16 *page, s16 count, s16 pageSize, s16 flags) {
                     return;
                 }
             } else {
-                offset += step;
+                offset = (s16)(offset + step);
                 *page = offset;
                 if (offset > lastPage) {
                     *page = lastPage;
@@ -1391,7 +1391,6 @@ void fn_2_46D94(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 flags) {
     s16 lastPage;
     s16 lastPageSize;
     s16 step;
-    s16 offset;
 
     if (count == 0) {
         return;
@@ -1498,9 +1497,10 @@ void fn_2_46D94(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 flags) {
         break;
     case PAD_TRIGGER_R:
         if (!(flags & PAGE_LOCKED) && page != NULL && count > pageSize) {
-            step = pageSize - *page % pageSize;
-            offset = *page;
-            if (lastPage == offset) {
+            int offset = *page;
+
+            step = pageSize - offset % pageSize;
+            if (offset == lastPage) {
                 if (flags & PAGE_WRAP) {
                     *page = 0;
                 } else {
@@ -1508,7 +1508,7 @@ void fn_2_46D94(s16 *cursor, s16 *page, s16 count, s16 pageSize, u32 flags) {
                     return;
                 }
             } else {
-                offset += step;
+                offset = (s16)(offset + step);
                 *page = offset;
                 if (offset > lastPage) {
                     *page = lastPage;
