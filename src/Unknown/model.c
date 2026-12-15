@@ -116,7 +116,8 @@ s32 lbl_803CBBF0;
 typedef struct ModelSlotBlock {
     /* 0x00 */ void** loaded; // relocated part table: four offsets at [0..3]
     /* 0x04 */ void* _04;
-    /* 0x08 */ u8 _08[0x30 - 0x08];
+    /* 0x08 */ u8 _08[0x10 - 0x08];
+    /* 0x10 */ ActRelatedCtl control;
     /* 0x30 */ void* file;
     /* 0x34 */ u8 _34[0x5C - 0x34];
     /* 0x5C */ s8 _5C;
@@ -162,11 +163,14 @@ typedef struct ModelLoadObject {
     /* 0x02C */ ModelSlotBlock* effect;
     /* 0x030 */ ModelOwner* owner;
     /* 0x034 */ Vec pos;
-    /* 0x040 */ u8 _040[0x62 - 0x40];
+    /* 0x040 */ Vec rotation;
+    /* 0x04C */ f32 speed;
+    /* 0x050 */ u8 _050[0x62 - 0x50];
     /* 0x062 */ s16 animId;
     /* 0x064 */ s16 nextAnimId;
     /* 0x066 */ s16 queuedAnimId;
-    /* 0x068 */ u8 _068[0x6C - 0x68];
+    /* 0x068 */ s16 _068;
+    /* 0x06A */ s16 frame;
     /* 0x06C */ s16 _6C;
     /* 0x06E */ s16 _6E;
     /* 0x070 */ u8 _070[0x162 - 0x70];
@@ -200,7 +204,8 @@ typedef struct ModelLoadObject {
     /* 0x26C */ u8 _26C;
     /* 0x26D */ u8 _26D;
     /* 0x26E */ u8 _26E;
-    /* 0x26F */ u8 _26F[0x277 - 0x26F];
+    /* 0x26F */ u8 _26F;
+    /* 0x270 */ u8 _270[0x277 - 0x270];
     /* 0x277 */ u8 shadowAlpha;
     /* 0x278 */ u8 isSlotNine;
     /* 0x279 */ u8 _279[0x27C - 0x279];
@@ -508,7 +513,6 @@ extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
 #define MODEL_RECORD_BUFFER(rec, offset) (((u32*)HA(offset))[(s8)(rec)[0x255] * 5])
 #define MODEL_LOAD_STATE (*HA(0x2D8D))
 #define MODEL_ANIM_READY ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1)
-#define STATE_FLAG_BIT7(p, v) (((ShadowStateFlags*)(p))->flag80 = (v))
 #define MODEL_STATE_VIEW(p) ((u8*)(p))
 #define REC_FIELD(rec, off) (*(u32*)((u8*)(rec) + (off)) & 0x0FFFFFFF)
 #define TRACK_MAX(maxVar, rec, off)         \
@@ -1532,11 +1536,6 @@ static inline void swapShortPairsNonEmpty(ShortsTableOwner* owner, u16 (*pairs)[
 void fn_8001C234(u32* changedMask);
 extern int fn_80024C6C(void* obj, int which);
 extern void fn_800B2C88(Actor* actor, u16 bone, Mtx out);
-typedef struct ShadowStateFlags {
-    /* 0x00 */ u8 _00[0x11];
-    /* 0x11 */ u8 flag80 : 1;
-    /* 0x11 */ u8 _11 : 7;
-} ShadowStateFlags;
 extern void GXSetCurrentGXThread(void);
 extern void fn_8003414C(MtxPtr camera);
 static inline void copyBankDesc(u8* dst, u8* src) {
@@ -5767,128 +5766,173 @@ void setHandModelAttached(s32 playerIdx, s32 slot, BOOL attach) {
 #undef NO_BONE
 #undef lbl_800EEAAC
 
+static inline void applyModelEffects(ModelLoadObject* obj, ActorObjectEntry* entry) {
+    ModelOwner* current;
+    StadiumModel* modelEntry;
+    ModelOwner* owner;
+
+    if (obj->effect != NULL) {
+        fn_80024FA4((StadiumModel*)entry, obj->effect->file, (u8*)&obj->effect->control, -1);
+    }
+    owner = obj->owner;
+    if (owner != NULL && owner->blocks[0]._04 != NULL && owner->blocks[1]._04 != NULL &&
+        owner->_CC != 0) {
+        s16 anim = obj->animId;
+
+        if (anim >= 0x3A && anim <= 0x3C && obj->battingStance == 0) {
+            modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[owner->blocks[0].slot].actor;
+            fn_80024FA4(modelEntry, owner->blocks[0].file, (u8*)&owner->blocks[1].control,
+                        fn_80024C6C(obj, 0));
+
+            /* The second file still comes from the original owner. */
+            current = obj->owner;
+            modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[current->blocks[1].slot].actor;
+            fn_80024FA4(modelEntry, owner->blocks[1].file, (u8*)&current->blocks[0].control,
+                        fn_80024C6C(obj, 1));
+        } else {
+            modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[owner->blocks[0].slot].actor;
+            fn_80024FA4(modelEntry, owner->blocks[0].file, (u8*)&owner->blocks[0].control,
+                        fn_80024C6C(obj, 1));
+            owner = obj->owner;
+            modelEntry = (StadiumModel*)&hugeAnimStruct.modelEntries[owner->blocks[1].slot].actor;
+            fn_80024FA4(modelEntry, owner->blocks[1].file, (u8*)&owner->blocks[1].control,
+                        fn_80024C6C(obj, 0));
+        }
+    }
+}
+
+static inline void updateModelControl(ModelLoadObject* obj) {
+    f32 scale;
+    ActRelatedCtl* secondControl;
+    ActRelatedCtl* firstControl;
+    ActRelatedCtl* effectControl;
+    ActorObjectEntry* entry;
+
+    entry = &hugeAnimStruct.actorTables[0]->entries[obj->actorSlot];
+    if (obj->effect != NULL) {
+        effectControl = &obj->effect->control;
+    } else {
+        effectControl = NULL;
+    }
+    if (obj->owner != NULL) {
+        firstControl = &obj->owner->blocks[0].control;
+        secondControl = &obj->owner->blocks[1].control;
+    } else {
+        firstControl = NULL;
+        secondControl = NULL;
+    }
+
+    entry->applyControl = obj->_25D;
+    CTRLSetRotation(&entry->control, RAD2DEG * obj->rotation.x, RAD2DEG * obj->rotation.y,
+                    RAD2DEG * obj->rotation.z);
+    scale = charSizeMultipliers[obj->charId][hugeAnimStruct._307A == 5];
+    CTRLSetScale(&entry->control, scale, scale, scale);
+    if (highLevelSimulationFlag[0] != 0) {
+        entry->speed = lbl_803CC4B8;
+        entry->speedPending = TRUE;
+        if (effectControl != NULL) {
+            effectControl->active = FALSE;
+        }
+        if (firstControl != NULL) {
+            firstControl->active = FALSE;
+        }
+        if (secondControl != NULL) {
+            secondControl->active = FALSE;
+        }
+    } else if (obj->_26F != 0) {
+        entry->speed = lbl_803CC4B8;
+        entry->speedPending = TRUE;
+        obj->_26F = 0;
+        if (effectControl != NULL) {
+            effectControl->active = FALSE;
+        }
+        if (firstControl != NULL) {
+            firstControl->active = FALSE;
+        }
+        if (secondControl != NULL) {
+            secondControl->active = FALSE;
+        }
+    } else {
+        entry->speed = obj->speed;
+        entry->speedPending = TRUE;
+        if (effectControl != NULL) {
+            effectControl->f04 = obj->speed;
+        }
+        if (firstControl != NULL) {
+            firstControl->f04 = obj->speed;
+        }
+        if (secondControl != NULL) {
+            secondControl->f04 = obj->speed;
+        }
+        if (effectControl != NULL) {
+            effectControl->active = TRUE;
+        }
+        if (firstControl != NULL) {
+            firstControl->active = TRUE;
+        }
+        if (secondControl != NULL) {
+            secondControl->active = TRUE;
+        }
+    }
+
+}
+
 void fn_8001D2D4(void) {
     u32 changedMask;
+    ModelLoadObject* obj;
     s32 i;
-    ActorObjectEntry* entry;
     Actor* actor;
-    u8* shadowA;
-    u8* shadowB;
-    u8* shadowC;
-    u8* effectFile;
-    f32 scale;
     Vec point;
     Vec transformed;
     Mtx mtx;
     u8* item;
 
-    if (*HA(0x307A) != 0 && *HA(0x307C) != 0) {
+    if (hugeAnimStruct._307A != 0 && hugeAnimStruct._307C != 0) {
         if (lbl_80366158[0x28] != 0) {
             highLevelSimulationFlag[0] = 1;
         }
         fn_8001C234(&changedMask);
-
         fn_80011468();
 
         for (i = 0; i < hugeAnimStruct.actorTables[0]->count; i++) {
             hugeAnimStruct.actorTables[0]->entries[i].applyControl = 0;
         }
 
-        for (i = 0; i < 13; i++) {
-            u8* obj = hugeAnimStruct.objects[i];
+        for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
+            ModelOwner* owner;
+            ModelLoadObject* model = hugeAnimStruct.objectPtrs[i];
 
-            if (obj == NULL) {
+            if (model == NULL) {
                 continue;
             }
-            entry = &hugeAnimStruct.actorTables[0]->entries[(s8)obj[0x255]];
-            if (*(u8**)(obj + 0x2C) != NULL) {
-                shadowA = *(u8**)(obj + 0x2C) + 0x10;
-            } else {
-                shadowA = NULL;
-            }
-            if (*(u8**)(obj + 0x30) != NULL) {
-                shadowB = *(u8**)(obj + 0x30) + 0x10;
-                shadowC = *(u8**)(obj + 0x30) + 0x74;
-            } else {
-                shadowC = shadowB = NULL;
-            }
-            entry->applyControl = obj[0x25D];
-            CTRLSetRotation(&entry->control, RAD2DEG * *(f32*)(obj + 0x40), RAD2DEG * *(f32*)(obj + 0x44),
-                            RAD2DEG * *(f32*)(obj + 0x48));
-            scale = charSizeMultipliers[(s8)obj[0x252]][*HA(0x307A) == 5];
-            CTRLSetScale(&entry->control, scale, scale, scale);
-            if (highLevelSimulationFlag[0] != 0) {
-                entry->speed = lbl_803CC4B8;
-                entry->speedPending = 1;
-                if (shadowA != NULL) {
-                    STATE_FLAG_BIT7(shadowA, 0);
+            updateModelControl(model);
+            if (model->_068 != 0) {
+                if (model->effect != NULL) {
+                    fn_80024DB0((u8*)&model->effect->control);
                 }
-                if (shadowB != NULL) {
-                    STATE_FLAG_BIT7(shadowB, 0);
-                }
-                if (shadowC != NULL) {
-                    STATE_FLAG_BIT7(shadowC, 0);
-                }
-            } else if (obj[0x26F] != 0) {
-                entry->speed = lbl_803CC4B8;
-                entry->speedPending = 1;
-                obj[0x26F] = 0;
-                if (shadowA != NULL) {
-                    STATE_FLAG_BIT7(shadowA, 0);
-                }
-                if (shadowB != NULL) {
-                    STATE_FLAG_BIT7(shadowB, 0);
-                }
-                if (shadowC != NULL) {
-                    STATE_FLAG_BIT7(shadowC, 0);
-                }
-            } else {
-                entry->speed = *(f32*)(obj + 0x4C);
-                entry->speedPending = 1;
-                if (shadowA != NULL) {
-                    *(f32*)(shadowA + 4) = *(f32*)(obj + 0x4C);
-                }
-                if (shadowB != NULL) {
-                    *(f32*)(shadowB + 4) = *(f32*)(obj + 0x4C);
-                }
-                if (shadowC != NULL) {
-                    *(f32*)(shadowC + 4) = *(f32*)(obj + 0x4C);
-                }
-                if (shadowA != NULL) {
-                    STATE_FLAG_BIT7(shadowA, 1);
-                }
-                if (shadowB != NULL) {
-                    STATE_FLAG_BIT7(shadowB, 1);
-                }
-                if (shadowC != NULL) {
-                    STATE_FLAG_BIT7(shadowC, 1);
-                }
-            }
-            if (*(s16*)(obj + 0x68) != 0) {
-                if (*(u8**)(obj + 0x2C) != NULL) {
-                    fn_80024DB0(*(u8**)(obj + 0x2C) + 0x10);
-                }
-                effectFile = *(u8**)(obj + 0x30);
-                if (effectFile != NULL && *(u32*)(effectFile + 4) != 0 && *(u32*)(effectFile + 0x68) != 0 &&
-                    effectFile[0xCC] != 0) {
-                    fn_80024DB0(effectFile + 0x10);
-                    fn_80024DB0(*(u8**)(obj + 0x30) + 0x74);
+                owner = model->owner;
+                if (owner != NULL && owner->blocks[0]._04 != NULL && owner->blocks[1]._04 != NULL &&
+                    owner->_CC != 0) {
+                    fn_80024DB0((u8*)&owner->blocks[0].control);
+                    fn_80024DB0((u8*)&model->owner->blocks[1].control);
                 }
             }
         }
 
         fn_8001DB74(hugeAnimStruct.actorTables[0]);
 
-        for (i = 0; i < 13; i++) {
-            u8* obj = hugeAnimStruct.objects[i];
+        for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
+            ActorObjectEntry* entry;
+
+            obj = hugeAnimStruct.objectPtrs[i];
 
             if (obj == NULL) {
                 continue;
             }
-            if (obj[0x25D] == 0) {
+            if (obj->_25D == 0) {
                 continue;
             }
-            entry = &hugeAnimStruct.actorTables[0]->entries[(s8)obj[0x255]];
+            entry = &hugeAnimStruct.actorTables[0]->entries[obj->actorSlot];
             actor = entry->actor;
             if ((actor->unk98 & 9) == 0) {
                 continue;
@@ -5896,84 +5940,58 @@ void fn_8001D2D4(void) {
             if (actor != NULL) {
                 point.x = point.y = point.z = lbl_803CC4B8;
                 fn_800B2C88(actor, actor->unk84, mtx);
-                PSMTXTransApply(mtx, mtx, *(f32*)(obj + 0x34), *(f32*)(obj + 0x38), *(f32*)(obj + 0x3C));
+                PSMTXTransApply(mtx, mtx, obj->pos.x, obj->pos.y, obj->pos.z);
                 PSMTXMultVec(mtx, &point, &point);
                 transformed = point;
                 setVectors(transformed);
             }
-            if (*(u8**)(obj + 0x2C) != NULL) {
-                fn_80024FA4((StadiumModel*)entry, *(void**)(*(u8**)(obj + 0x2C) + 0x30), *(u8**)(obj + 0x2C) + 0x10, -1);
-            }
-            effectFile = *(u8**)(obj + 0x30);
-            if (effectFile != NULL && *(u32*)(effectFile + 4) != 0 && *(u32*)(effectFile + 0x68) != 0 &&
-                effectFile[0xCC] != 0) {
-                u8* modelEntry;
-                s16 anim = *(s16*)(obj + 0x62);
-
-                if (anim >= 0x3A && anim <= 0x3C && obj[0x25B] == 0) {
-                    modelEntry = (u8*)HA_U32(0x13C) + effectFile[0x60] * 0x90 + 0x34;
-                    fn_80024FA4((StadiumModel*)modelEntry, *(void**)(effectFile + 0x30), effectFile + 0x74,
-                                fn_80024C6C(obj, 0));
-                    effectFile = *(u8**)(obj + 0x30);
-                    modelEntry = (u8*)HA_U32(0x13C) + effectFile[0xC4] * 0x90 + 0x34;
-                    fn_80024FA4((StadiumModel*)modelEntry, *(void**)(effectFile + 0x94), effectFile + 0x10,
-                                fn_80024C6C(obj, 1));
-                } else {
-                    modelEntry = (u8*)HA_U32(0x13C) + effectFile[0x60] * 0x90 + 0x34;
-                    fn_80024FA4((StadiumModel*)modelEntry, *(void**)(effectFile + 0x30), effectFile + 0x10,
-                                fn_80024C6C(obj, 1));
-                    effectFile = *(u8**)(obj + 0x30);
-                    modelEntry = (u8*)HA_U32(0x13C) + effectFile[0xC4] * 0x90 + 0x34;
-                    fn_80024FA4((StadiumModel*)modelEntry, *(void**)(effectFile + 0x94), effectFile + 0x74,
-                                fn_80024C6C(obj, 0));
-                }
-            }
+            applyModelEffects(obj, entry);
         }
 
-        if (*HA(0x307A) == 2) {
+        if (hugeAnimStruct._307A == 2) {
             highLevelSimulationFlag[0] = 0;
             return;
         }
         highLevelSimulationFlag[0] = 0;
-        if (HA_U32(0x2D90) != 0) {
-            u8* base = (u8*)HA_U32(0x2D90);
+        if (hugeAnimStruct.starAnimRelated != 0) {
+            u8* base = (u8*)hugeAnimStruct.starAnimRelated;
 
             if (base[0xEE] != 0) {
                 fn_80024DB0(HA(0x30A8));
                 fn_80024FA4((StadiumModel*)((u8*)HA_U32(0x64) + 0x304), (void*)HA_U32(0x30C8), HA(0x30A8), -1);
             }
-            if (((u8*)HA_U32(0x2D90))[0x116] != 0) {
+            if (((u8*)hugeAnimStruct.starAnimRelated)[0x116] != 0) {
                 fn_80024DB0(HA(0x3104));
                 fn_80024FA4((StadiumModel*)((u8*)HA_U32(0x64) + 0x394), (void*)HA_U32(0x3124), HA(0x3104), -1);
             }
             for (i = 0; i < 25; i++) {
-                item = (u8*)HA_U32(0x2D90) + i * 0x28;
+                item = (u8*)hugeAnimStruct.starAnimRelated + i * 0x28;
                 if (i == 4) {
                     item[0x26] = 0;
-                    ((ActorObjectTable*)HA_U32(0x64))->entries[i].applyControl = item[0x26];
+                    hugeAnimStruct.actorTables[1]->entries[i].applyControl = item[0x26];
                 }
-                ((ActorObjectTable*)HA_U32(0x64))->entries[i].applyControl = item[0x26] & 1;
+                hugeAnimStruct.actorTables[1]->entries[i].applyControl = item[0x26] & 1;
                 if (item[0x26] != 0) {
-                    CTRLSetTranslation(&((ActorObjectTable*)HA_U32(0x64))->entries[i].control, *(f32*)(item + 4), *(f32*)(item + 8),
+                    CTRLSetTranslation(&hugeAnimStruct.actorTables[1]->entries[i].control, *(f32*)(item + 4), *(f32*)(item + 8),
                                        *(f32*)(item + 0xC));
-                    CTRLSetRotation(&((ActorObjectTable*)HA_U32(0x64))->entries[i].control, RAD2DEG * *(f32*)(item + 0x10),
+                    CTRLSetRotation(&hugeAnimStruct.actorTables[1]->entries[i].control, RAD2DEG * *(f32*)(item + 0x10),
                                     RAD2DEG * *(f32*)(item + 0x14), RAD2DEG * *(f32*)(item + 0x18));
                 }
             }
-            fn_800BD8C4((ActorObjectTable*)HA_U32(0x64), (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
+            fn_800BD8C4(hugeAnimStruct.actorTables[1], (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
         }
-        if (*(u16*)HA(0x3078) != 0) {
-            for (i = 0; i < *(u16*)HA(0x3078); i++) {
-                item = (u8*)HA_U32(0x2D94) + i * 0x28;
-                ((ActorObjectTable*)HA_U32(0x68))->entries[i].applyControl = item[0x26] & 1;
+        if (hugeAnimStruct.actorCount != 0) {
+            for (i = 0; i < hugeAnimStruct.actorCount; i++) {
+                item = (u8*)hugeAnimStruct.actorEntries + i * 0x28;
+                hugeAnimStruct.actorTables[2]->entries[i].applyControl = item[0x26] & 1;
                 if (item[0x26] != 0) {
-                    CTRLSetTranslation(&((ActorObjectTable*)HA_U32(0x68))->entries[i].control, *(f32*)(item + 4), *(f32*)(item + 8),
+                    CTRLSetTranslation(&hugeAnimStruct.actorTables[2]->entries[i].control, *(f32*)(item + 4), *(f32*)(item + 8),
                                        *(f32*)(item + 0xC));
-                    CTRLSetRotation(&((ActorObjectTable*)HA_U32(0x68))->entries[i].control, RAD2DEG * *(f32*)(item + 0x10),
+                    CTRLSetRotation(&hugeAnimStruct.actorTables[2]->entries[i].control, RAD2DEG * *(f32*)(item + 0x10),
                                     RAD2DEG * *(f32*)(item + 0x14), RAD2DEG * *(f32*)(item + 0x18));
                 }
             }
-            fn_800BD8C4((ActorObjectTable*)HA_U32(0x68), (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
+            fn_800BD8C4(hugeAnimStruct.actorTables[2], (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));
         }
         if (HA_U32(0x3070) != 0) {
             ((void (*)(MtxPtr))HA_U32(0x3070))((MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40));

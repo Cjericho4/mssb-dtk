@@ -1,7 +1,7 @@
-# main/Unknown/model  (unit 96.34%, .text 96.11%, 91/108 functions matched)
+# main/Unknown/model  (unit 96.39%, .text 96.16%, 92/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
-fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358; older 100%
-functions are not recorded per function.
+fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
+fn_8001BA44, fn_8001BE50 and fn_8001D2D4. Older matches are not recorded per function.
 
 | function | status | pct | what is left |
 |---|---|---|---|
@@ -17,7 +17,6 @@ functions are not recorded per function.
 | fn_80018B74 | exhausted | 97.50 | scan registers |
 | fn_80018DEC | exhausted | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
 | loadAndAnimateCharacter | exhausted | 98.52 | charObj/offset swap |
-| fn_8001D2D4 | pending | 98.67 | loop base and counter registers |
 | setupStadiumLights | exhausted | 97.94 | 4 bytes over: light pointer copied through r3 |
 | resetGameStadiumStateOnExit | pending | 94.14 | 28 bytes short; array clear |
 | somethingFileHandlingLoadingRelated | exhausted | 95.51 | archive pointer reloads |
@@ -96,11 +95,6 @@ next: charObj/offset swap.
 
 2026-12-10: float reset reordered (95.9/96.2), declaration order (98.37), bone-track inline (96.78), threshold
 read directly (93.67). Exhausted.
-## fn_8001D2D4
-dead ends: inline applyControl reset, separate first loop counter, moving i last, literal zero for speed and point.
-worked: loop-local object pointers, one counter for all loops, typed actor table, flag80 bitfield and fn_80011468 call.
-next: scope entry and shadow pointers to the loops that use them and check the base register across fn_80011468.
-
 ## setupStadiumLights
 dead ends: lbl_80367318[i]: 97.38.
 worked: else-if dispatch and overlay addressing: 97.94.
