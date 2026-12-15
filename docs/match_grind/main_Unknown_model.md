@@ -100,11 +100,13 @@ next: charObj/offset swap.
 read directly (93.67). Exhausted.
 worked: literal 0.0f instead of lbl_803CC4B8 for the reset store: 99.70 (the load moves above the byte stores).
 dead ends: charObj, actor, firstBoneExtra and i declared at block top in all 24 orders, threshold inside or
-outside (no change on the old body).
+outside (no change before or after the literal); loop as while, `int i`, threshold declared first (99.70);
+`u32 i` 99.35; walking bone pointer 98.71.
 ## setupStadiumLights
 dead ends: lbl_80367318[i]: 97.38.
 worked: else-if dispatch and overlay addressing: 97.94.
 next: light pointer straight into r26.
+dead ends: literal 0.0f for lbl_803CC4B8 in the LITInitAttn calls (no change).
 
 2026-12-10: light loop as an inline (97.06/96.86); direct or `light[i]` indexing (97.38/97.53); `light++` before
 `i++` 97.89. Exhausted.
