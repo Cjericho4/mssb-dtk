@@ -2484,7 +2484,7 @@ static inline void linkHandAttachBone(s32 index, s32 which) {
     s32 boneCount;
     Actor* parts;
     sBone* node;
-    Actor** actors;
+    u32 actorAddr;
     Actor* act;
     s32 bone;
     s32 actorIndex;
@@ -2498,10 +2498,10 @@ static inline void linkHandAttachBone(s32 index, s32 which) {
     }
     if (bone != NO_BONE) {
         handIndex = lbl_800EEAAC[obj->charId];
-        actors = (Actor**)obj;
+        actorAddr = (u32)obj;
         actorIndex = 0;
         do {
-            act = *actors;
+            act = *(Actor**)actorAddr;
             if (handIndex >= 0 && obj->owner != NULL) {
                 node = act->boneArray[bone];
                 parts = hugeAnimStruct.modelEntries[obj->owner->blocks[which].slot].actor;
@@ -2518,7 +2518,7 @@ static inline void linkHandAttachBone(s32 index, s32 which) {
                 }
                 return;
             }
-            actors--;
+            actorAddr -= sizeof(Actor*);
         } while (actorIndex-- != 0);
     }
 }
@@ -3166,12 +3166,15 @@ BOOL practice_loadAllGraphics(int team)
 #undef hugeAnimStruct
 
 static inline u8 loadSlotEffect(int charId, int slot, int index) {
+    s32 slotOffset;
     s32 fileIndex = lbl_800EEB18[(u8)charId];
 
     if (fileIndex == -1 || ((void**)hugeAnimStruct.poolObjects[slot].modelData)[4] == NULL) {
         hugeAnimStruct.poolObjects[slot].effect = NULL;
         return TRUE;
     }
+
+    slotOffset = slot * MODEL_RECORD_SIZE;
     if (lbl_803CBBFA == 0) {
         fn_80021ADC(fileIndex, ((ModelSlotBlock*)lbl_80118220)[index].loaded);
         lbl_803CBBFA = 1;
@@ -3183,7 +3186,8 @@ static inline u8 loadSlotEffect(int charId, int slot, int index) {
         effect->objIndex = slot;
         effect->_04 = effect->loaded;
         actRelated(((void**)hugeAnimStruct.poolObjects[slot].modelData)[4], &effect->_04);
-        hugeAnimStruct.poolObjects[slot].effect = &((ModelSlotBlock*)lbl_80118220)[index];
+        ((ModelLoadObject*)((u8*)hugeAnimStruct.poolObjects + slotOffset))->effect =
+            &((ModelSlotBlock*)lbl_80118220)[index];
         lbl_803CBBFA = 0;
         return TRUE;
     }

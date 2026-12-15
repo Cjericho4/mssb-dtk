@@ -1,15 +1,16 @@
-# main/Unknown/model  (unit 97.25%, .text 97.04%, 95/108 functions matched)
+# main/Unknown/model  (unit 97.26%, .text 97.05%, 95/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
-applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets, resetGameStadiumStateOnExit and animateModelArmsGlovesBats. Older matches are not recorded per function.
+applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
+resetGameStadiumStateOnExit and animateModelArmsGlovesBats. Older matches are not recorded per function.
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_80011CA8 | exhausted | 66.51 | 472 bytes short; copy-in recomputes the record base; write-back through 28 stacked addresses |
 | fn_8001500C | exhausted | 96.83 | r30/r31 registers |
 | practice_loadAllGraphics | exhausted | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
-| fn_80016344 | pending | 98.56 | saved registers and effect address order |
-| fn_80016710 | pending | 98.84 | r29/r30 swap and effect address order |
+| fn_80016344 | exhausted | 98.56 | saved registers and effect address order |
+| fn_80016710 | exhausted | 99.11 | r29/r30 swap and effect address order |
 | setupAnimationModelMemory | exhausted | 85.74 | target sets the zero register once before the toy-field branch; source-order stores |
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
 | fn_80018B74 | exhausted | 97.50 | scan registers |
@@ -39,10 +40,20 @@ next: zero-extend typeId before match loop.
 
 2026-12-10: the effect search as `static inline findPracticeEffect` 94.86. Exhausted.
 ## fn_80016344
-The shared loadSlotEffect helper and signed charId read match the length. The modelData address lands in r26 instead of r30, shifting the three saved arguments. Check the address of the model file header across the load call.
+The results screen loads the MVP or captain. The modelData address lands in r26 instead of r30, shifting the three saved arguments.
+dead ends:
+- No exact twin. Compared fn_80016710 and loadPracticeEffect. Both share the busy flag, but the practice helper also clears a byte in the effect.
+- Tested ModelLoadObject, ModelSlotBlock and a typed model header. Expanded loadSlotEffect and split the attach call into its own inline.
+- Paired early and late object declarations with a cached file table or effect pointer. Passing the object from the caller also moves address calculation before the file check.
+next: compare the modelData reload after fn_80021ADC with the practice branch of fn_80016710 when a similar loader matches.
 
 ## fn_80016710
-Using poolObjects and setting effect before clearing the busy flag recovered all 24 missing bytes. The practice path uses r29 for the modelData address and r30 for the slot offset. The target reverses these. Check the same address in fn_80016344.
+Only the practice branch differs. The target keeps the slot offset in r29 and the modelData address in r30. The effect address loads before the modelData reload.
+dead ends:
+- No exact twin. Compared fn_80016344 and loadPracticeEffect. The non-practice branch matches with slotOffset calculated after the missing-file check.
+- Tested typed pool, file header and effect accesses, expanded loadSlotEffect, and separate inline helpers for the two paths.
+- Paired slotOffset with reuse of the effect pointer and a narrower file index. Moving the offset ahead of the mode test and passing a local zero index lost the non-practice match.
+next: review how the compiler treats the constant effect index across actRelated. Check both callers together.
 
 ## setupAnimationModelMemory
 dead ends:
