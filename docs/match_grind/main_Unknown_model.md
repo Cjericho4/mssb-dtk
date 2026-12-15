@@ -1,12 +1,11 @@
-# main/Unknown/model  (unit 96.39%, .text 96.16%, 92/108 functions matched)
+# main/Unknown/model  (unit 96.69%, .text 96.46%, 93/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
-applyOrClearCharacterAnimation, applyCharacterAnimation and updateModelAnimations. Older matches are not recorded per function.
+applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations and fn_80012B90. Older matches are not recorded per function.
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_80011CA8 | exhausted | 66.51 | 472 bytes short; copy-in recomputes the record base; write-back through 28 stacked addresses |
-| fn_80012B90 | pending | 93.39 | register and store order |
 | animateModelArmsGlovesBats | pending | 92.08 | parts lookup; record recompute |
 | fn_8001500C | exhausted | 96.83 | r30/r31 registers |
 | practice_loadAllGraphics | exhausted | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
@@ -29,11 +28,6 @@ next: owner-form copy-in and write-back, with scalar reads via a recomputed reco
 
 2026-12-10: record address recomputed from obj[0x254] in the copy-ins (51.7-61.7), copy-ins as a 6-iteration loop
 (45.5). Descriptor 0 alone addressed directly +0.36, worse at all six sites, not kept. Exhausted.
-## fn_80012B90
-dead ends:
-- Loading the state first, or using `lbl_803CBC04` directly instead of a local: no change (76.47%).
-next: share finishHandItemLoad with attachHandModel once hugeAnimStruct views match.
-
 ## animateModelArmsGlovesBats
 dead ends: RECORD(i) everywhere: 89.7; u8 match and selSet: 91.4.
 worked: target shape with for(;;) phases: 78.8; do/while actor loop: 86.3; parts walk *--p: 88.6; single-exit attachHandModel: 90.8; sel as s32: 91.96.

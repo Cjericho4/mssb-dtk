@@ -1595,7 +1595,7 @@ static inline u8 finishHandItemLoad(u32 tex) {
     s32 i;
     void* layout;
     void* geo;
-    u8* partSlot;
+    Actor** partSlot;
     u8 ret;
 
     if (lbl_803716B8[0x1E8] == 0) {
@@ -1606,9 +1606,9 @@ static inline u8 finishHandItemLoad(u32 tex) {
                 block->loaded[i] = (void*)((u8*)block->loaded + (u32)block->loaded[i]);
             }
         }
+        partSlot = &hugeAnimStruct.modelEntries[block->slot].actor;
         layout = block->loaded[lbl_803CB7C4[0]];
         geo = block->loaded[lbl_803CB7C4[1]];
-        partSlot = (u8*)hugeAnimStruct.modelEntries + block->slot * 0x90 + 0x34;
         LoadActorLayout(layout);
         convertGeometryAndSknHeader(geo, NULL);
         haveActLayoutPointToGeoHeader(layout, geo);
@@ -1627,6 +1627,60 @@ static inline u8 finishHandItemLoad(u32 tex) {
     }
     return ret;
 }
+
+static inline u8 loadAlternatingHandItems(ModelOwner* owner) {
+    u8 isFlagClear;
+    s32 kind;
+    ModelSlotBlock* target;
+    u32 tex;
+
+    tex = lbl_803CBC08;
+    isFlagClear = (owner->flag == 0);
+    if (lbl_803CBC0C == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+        kind = 1 - isFlagClear;
+        if (isFlagClear != owner->flag) {
+            kind = 3 - isFlagClear;
+        }
+        if (isFlagClear != 0) {
+            target = &owner->blocks[0];
+        } else {
+            target = &owner->blocks[1];
+        }
+        lbl_803CBC1C = (u8*)target;
+        lbl_803CBC0C = 1;
+        loadCharacterHandItem(owner->charId, kind, ((ModelSlotBlock*)lbl_803CBC1C)->loaded);
+    }
+    return finishHandItemLoad(tex);
+}
+
+static inline u8 loadSecondHandItem(ModelOwner* owner, s32 itemKind) {
+    ModelSlotBlock* target;
+    u32 tex;
+
+    tex = lbl_803CBC08;
+    if (lbl_803CBC0C == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+        target = &owner->blocks[1];
+        lbl_803CBC1C = (u8*)target;
+        lbl_803CBC0C = 1;
+        loadCharacterHandItem(owner->charId, itemKind, ((ModelSlotBlock*)lbl_803CBC1C)->loaded);
+    }
+    return finishHandItemLoad(tex);
+}
+
+static inline u8 loadFirstHandItem(ModelOwner* owner, s32 itemKind) {
+    ModelSlotBlock* target;
+    u32 tex;
+
+    tex = lbl_803CBC08;
+    if (lbl_803CBC0C == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+        target = &owner->blocks[0];
+        lbl_803CBC1C = (u8*)target;
+        lbl_803CBC0C = 1;
+        loadCharacterHandItem(owner->charId, itemKind, target->loaded);
+    }
+    return finishHandItemLoad(tex);
+}
+
 extern void fn_80017814(u8* record, s32 slot, s32 mode, void (*callback)(u8*));
 extern void fn_8001FDD4(u8* obj);
 extern f32 lbl_803CC4B8;
@@ -2393,15 +2447,12 @@ BOOL LoadModel(void* objPtr) {
 #undef NO_BONE
 
 BOOL fn_80012B90(void* objPtr) {
-    u8* obj = objPtr;
-    s32 charId = (s8)obj[0x252];
-    s32 slot = (s8)obj[0x254];
+    ModelLoadObject* obj = objPtr;
+    s32 charId = obj->charId;
+    s32 slot = obj->objIndex;
     u8 phase = lbl_803CBC04;
     ModelOwner* owner;
     u32 tex;
-    u8 isFlagClear;
-    s32 kind;
-    ModelSlotBlock* target;
     s32 groupIndex;
 
     if (phase < 3) {
@@ -2416,90 +2467,51 @@ BOOL fn_80012B90(void* objPtr) {
     case 0:
     case 3:
     case 6:
-        tex = (u32)**(void***)(obj + 8);
+        tex = (u32)*(void**)obj->modelData;
         owner->texPalette = (void*)tex;
         lbl_803CBC08 = tex;
         owner->charId = charId;
         if (lbl_803CBC04 == 0) {
-            ((u8*)owner)[0xD1] = ((u8*)owner)[0xD0];
-            ((u8*)owner)[0xD0] = obj[0x254];
+            owner->_D1 = owner->_D0;
+            owner->_D0 = obj->objIndex;
         } else {
-            ((u8*)owner)[0xD1] = 9;
-            ((u8*)owner)[0xD0] = 9;
+            owner->_D1 = 9;
+            owner->_D0 = 9;
         }
-        ((u8*)owner)[0xCD] = obj[0x25A];
-        ((u8*)owner)[0xCE] = obj[0x25B];
+        owner->flag = obj->fieldingArm;
+        owner->_CE = obj->battingStance;
         owner->_CC = 1;
-        groupIndex = lbl_803CBC04 / 3 + slot * 3;
-        lbl_803CBC04 = lbl_803CBC04 + 1;
+        groupIndex = slot * 3;
+        groupIndex = lbl_803CBC04 / 3 + groupIndex;
+        lbl_803CBC04++;
         owner->blocks[0].slot = groupIndex * 2;
         owner->blocks[1].slot = groupIndex * 2 + 1;
         break;
     case 1:
     case 2:
-        tex = lbl_803CBC08;
-        isFlagClear = (owner->flag == 0);
-        if (lbl_803CBC0C == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
-            kind = 1 - isFlagClear;
-            if (isFlagClear != owner->flag) {
-                kind = 3 - isFlagClear;
-            }
-            if (isFlagClear != 0) {
-                target = &owner->blocks[0];
-            } else {
-                target = &owner->blocks[1];
-            }
-            lbl_803CBC1C = (u8*)target;
-            lbl_803CBC0C = 1;
-            loadCharacterHandItem(owner->charId, kind, target->loaded);
-        }
-        if (finishHandItemLoad(tex)) {
-            owner->flag = (owner->flag == 0);
-            lbl_803CBC04 = lbl_803CBC04 + 1;
+        if (loadAlternatingHandItems(owner)) {
+            owner->flag = !owner->flag;
+            lbl_803CBC04++;
         }
         break;
     case 4:
-        tex = lbl_803CBC08;
-        if (lbl_803CBC0C == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
-            lbl_803CBC1C = (u8*)&owner->blocks[1];
-            lbl_803CBC0C = 1;
-            loadCharacterHandItem(owner->charId, 1, owner->blocks[1].loaded);
-        }
-        if (finishHandItemLoad(tex)) {
+        if (loadSecondHandItem(owner, 1)) {
             lbl_803CBC04 = 5;
         }
         break;
     case 5:
-        tex = lbl_803CBC08;
-        if (lbl_803CBC0C == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
-            lbl_803CBC1C = (u8*)&owner->blocks[0];
-            lbl_803CBC0C = 1;
-            loadCharacterHandItem(owner->charId, 0, owner->blocks[0].loaded);
-        }
-        if (finishHandItemLoad(tex)) {
+        if (loadFirstHandItem(owner, 0)) {
             lbl_803CBC04 = 6;
         }
         break;
     case 7:
-        tex = lbl_803CBC08;
-        if (lbl_803CBC0C == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
-            lbl_803CBC1C = (u8*)&owner->blocks[1];
-            lbl_803CBC0C = 1;
-            loadCharacterHandItem(owner->charId, 5, owner->blocks[1].loaded);
-        }
-        if (finishHandItemLoad(tex)) {
+        if (loadSecondHandItem(owner, 5)) {
             lbl_803CBC04 = 8;
         }
         break;
     case 8:
-        tex = lbl_803CBC08;
-        if (lbl_803CBC0C == 0 && (s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
-            lbl_803CBC1C = (u8*)&owner->blocks[0];
-            lbl_803CBC0C = 1;
-            loadCharacterHandItem(owner->charId, 4, owner->blocks[0].loaded);
-        }
-        if (finishHandItemLoad(tex)) {
-            *(u8**)((u8*)&hugeAnimStruct + 0x30) = HA(slot * 0x27C) + 0x140;
+        if (loadFirstHandItem(owner, 4)) {
+            obj->owner = (ModelOwner*)(HA(slot * 0x27C) + 0x140);
             lbl_803CBC04 = 0;
             lbl_803CBC08 = 0;
             return TRUE;
