@@ -1404,7 +1404,7 @@ static inline s32 getAnimBone(ModelAnimObject* obj, int which) {
 }
 BOOL fn_80011CA8(void* objPtr, s32 kind, s32 seq);
 /* The slot's buffer for one animation file: five words per model slot from hugeAnimStruct+0x2CEC. */
-extern BOOL fn_80012B90(void* record);
+extern BOOL loadCharacterHandItemSets(void* record);
 extern u8 lbl_803CBBF9;
 extern f32 lbl_803CB7BC;
 extern u8 lbl_803CB7C0;
@@ -1632,7 +1632,7 @@ void fn_80011BE4(int index);
 BOOL fn_80011CA8(void* objPtr, s32 kind, s32 seq);
 void fn_800126EC(ModelSlotBlock* block, void* texPalette, u8* partIndex);
 BOOL LoadModel(void* objPtr);
-BOOL fn_80012B90(void* objPtr);
+BOOL loadCharacterHandItemSets(void* objPtr);
 BOOL animateModelArmsGlovesBats(void* actorPtr);
 void fn_80014204(s32 count);
 void fn_800145F8(BOOL allCharacters);
@@ -2351,7 +2351,7 @@ BOOL LoadModel(void* objPtr) {
 #undef lbl_803716B8
 #undef NO_BONE
 
-BOOL fn_80012B90(void* objPtr) {
+BOOL loadCharacterHandItemSets(void* objPtr) {
     ModelLoadObject* obj = objPtr;
     s32 charId = obj->charId;
     s32 slot = obj->objIndex;
@@ -3275,7 +3275,7 @@ int fn_80016710(int charId, int slot) {
                 return 0;
             }
         } else {
-            if (!(u8)fn_80012B90(HA_SLOTS.pool[slot])) {
+            if (!(u8)loadCharacterHandItemSets(HA_SLOTS.pool[slot])) {
                 return 0;
             }
         }
