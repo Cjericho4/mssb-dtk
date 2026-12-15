@@ -1,7 +1,7 @@
 # main/Unknown/model  (unit 96.39%, .text 96.16%, 92/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
-fn_8001BA44, fn_8001BE50 and fn_8001D2D4. Older matches are not recorded per function.
+applyOrClearCharacterAnimation, applyCharacterAnimation and updateModelAnimations. Older matches are not recorded per function.
 
 | function | status | pct | what is left |
 |---|---|---|---|

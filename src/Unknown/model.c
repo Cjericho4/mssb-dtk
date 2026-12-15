@@ -1373,9 +1373,9 @@ static inline u32 maxListedFileSize(void) {
     return maxSize;
 }
 extern u8 lbl_80366158[];
-extern void fn_8001BA44(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
+extern void applyOrClearCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
 extern void fn_8004B208(void* obj, s16 anim, int collision, f32 time);
-void fn_8001BE50(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
+void applyCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
 /* For the object in slot 0x2D88: starts the ARAM transfer of its record's
  * animation bank into the first free bank slot, then on later calls polls
  * for the transfer and returns TRUE once the bank is in place. */
@@ -1533,7 +1533,7 @@ static inline void swapShortPairsNonEmpty(ShortsTableOwner* owner, u16 (*pairs)[
         p++;
     } while (pairs[++i][0] != SHORT_TABLE_END);
 }
-void fn_8001C234(u32* changedMask);
+void advanceCharacterAnimations(u32* changedMask);
 extern int fn_80024C6C(void* obj, int which);
 extern void fn_800B2C88(Actor* actor, u16 bone, Mtx out);
 extern void GXSetCurrentGXThread(void);
@@ -1631,7 +1631,7 @@ extern void fn_80017814(u8* record, s32 slot, s32 mode, void (*callback)(u8*));
 extern void fn_8001FDD4(u8* obj);
 extern f32 lbl_803CC4B8;
 extern u8 destAnimStructs[0x204C];
-void fn_8001BE50(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
+void applyCharacterAnimation(s32 index, int a, u8 b, u8 c, s16 d, u8 e, s32 f);
 void fn_800B2D5C(void* ptr);
 typedef struct MtxCopy {
     Mtx m;
@@ -1725,9 +1725,9 @@ BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out);
 BOOL getAnimRelatedCoordinates(int objIndex, int part, VecXYZ* out);
 void QueueCharacterAnimation(int objIndex, int animId, int a2, int a3, int a4, int a5, int a6);
 void AnimateCharacter(int objIndex, int animId, int a2, int a3, int a4, int a5, int a6, int a7);
-void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor);
-void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor);
-void fn_8001C234(u32* changedMask);
+void applyOrClearCharacterAnimation(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor);
+void applyCharacterAnimation(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor);
+void advanceCharacterAnimations(u32* changedMask);
 void fn_8001C528(void);
 BOOL loadFielderActors(int charID);
 int loadAndAnimateCharacter(int charSlot, int objSlot);
@@ -1742,7 +1742,7 @@ void applyUniformScaleToObject(f32 scale, int model);
 void applyNonUniformScaleToObject(f32 x, f32 y, f32 z, int model);
 void baseballCTRLSetScale(f32 x, f32 y, f32 z, int model);
 void setHandModelAttached(s32 playerIdx, s32 slot, BOOL attach);
-void fn_8001D2D4(void);
+void updateModelAnimations(void);
 void fn_8001DB74(ActorObjectTable* table);
 void fn_8001DD58(Actor* actor, int group, MtxPtr camera, u8 numLights, ...);
 void fn_8001DEA4(ActorObjectEntry* entry, int group, MtxPtr camera);
@@ -1863,7 +1863,7 @@ ModelLoadObject* fn_800111FC(ModelLoadObject* obj, BOOL second) {
     hugeAnimStruct.poolObjects[idx]._25D = 0;
     other = hugeAnimStruct.objectPtrs[idx] = &hugeAnimStruct.poolObjects[idx + (second != 0) * TOY_FIELD_PLAYER_COUNT];
     if (other->actorSlot != obj->actorSlot) {
-        fn_8001BA44(idx, obj->animId, obj->_25F, obj->_262, 0, obj->_265, obj->_269);
+        applyOrClearCharacterAnimation(idx, obj->animId, obj->_25F, obj->_262, 0, obj->_265, obj->_269);
         other->nextAnimId = obj->nextAnimId;
         other->_6C = obj->_6C;
         other->_25E = obj->_25E;
@@ -4931,7 +4931,7 @@ void fn_8001B224(void) {
         obj = (u8*)HA_SLOTS.objects[i];
         if (obj != NULL) {
             if (obj[0x25D] != 0 || i <= 8) {
-                fn_8001BE50(i, *(s16*)(obj + 0x62), obj[0x25F], obj[0x262], *(s16*)(obj + 0x6A) + 1, obj[0x265], 0);
+                applyCharacterAnimation(i, *(s16*)(obj + 0x62), obj[0x25F], obj[0x262], *(s16*)(obj + 0x6A) + 1, obj[0x265], 0);
             }
         }
     }
@@ -5173,7 +5173,7 @@ static inline s32 getAnimBoneAt(s32 index, int which) {
 }
 #undef NO_BONE
 
-void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor) {
+void applyOrClearCharacterAnimation(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor) {
     f32 blend = lbl_803CC4B8;
     ModelAnimObject* obj;
     ActorObjectEntry* entry;
@@ -5281,7 +5281,7 @@ void fn_8001BA44(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
     obj->mode = mode;
 }
 
-void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor) {
+void applyCharacterAnimation(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attach, s32 speedDivisor) {
     f32 blend = lbl_803CC4B8;
     ModelAnimObject* obj;
     ActorObjectEntry* entry;
@@ -5375,7 +5375,7 @@ void fn_8001BE50(s32 index, int anim, u8 boneParam, u8 mode, s16 frame, u8 attac
     obj->mode = mode;
 }
 
-void fn_8001C234(u32* changedMask) {
+void advanceCharacterAnimations(u32* changedMask) {
     u8* obj;
     s32 i;
 
@@ -5422,9 +5422,9 @@ void fn_8001C234(u32* changedMask) {
                 frame = OBJ_S16(obj, 0x6C);
                 time = frame;
                 if (g_d_GameSettings.minigamesEnabled != 0 && g_d_GameSettings._06 == 2) {
-                    fn_8001BA44(i, next, obj[0x260], obj[0x263], frame, obj[0x266], obj[0x26A]);
+                    applyOrClearCharacterAnimation(i, next, obj[0x260], obj[0x263], frame, obj[0x266], obj[0x26A]);
                 } else {
-                    fn_8001BE50(i, next, obj[0x260], obj[0x263], frame, obj[0x266], obj[0x26A]);
+                    applyCharacterAnimation(i, next, obj[0x260], obj[0x263], frame, obj[0x266], obj[0x26A]);
                 }
                 OBJ_S16(obj, 0x60) = OBJ_S16(obj, 0x62);
                 OBJ_S16(obj, 0x62) = OBJ_S16(obj, 0x64);
@@ -5877,7 +5877,7 @@ static inline void updateModelControl(ModelLoadObject* obj) {
 
 }
 
-void fn_8001D2D4(void) {
+void updateModelAnimations(void) {
     u32 changedMask;
     ModelLoadObject* obj;
     s32 i;
@@ -5891,7 +5891,7 @@ void fn_8001D2D4(void) {
         if (lbl_80366158[0x28] != 0) {
             highLevelSimulationFlag[0] = 1;
         }
-        fn_8001C234(&changedMask);
+        advanceCharacterAnimations(&changedMask);
         fn_80011468();
 
         for (i = 0; i < hugeAnimStruct.actorTables[0]->count; i++) {

@@ -63,7 +63,7 @@ Hundreds of bytes short means the target inlined where we kept a bl, so copy the
 seen: game/game/pitching/pitcher, game/game/ball/ball_physics, game/game/batting/batter_ai, game/game/stadium/sta_c5 and 3 more
 
 ### Target repeats a matched function's body → call that function, then score both forms
-Calls matched in several units. `fn_3_6FFC4` began with `fn_3_6FDA0();` and scored 100, and a call to `fn_3_4597C` matched at 99.01% on the first try. Calls lost in menus: `fn_8001BA44` scored 90.68 with a call and 94.59 with the inlined body. Check each new body against matched siblings first.
+Calls matched in several units. `fn_3_6FFC4` began with `fn_3_6FDA0();` and scored 100, and a call to `fn_3_4597C` matched at 99.01% on the first try. Calls lost in menus: `applyOrClearCharacterAnimation` scored 90.68 with a call and 94.59 with the inlined body. Check each new body against matched siblings first.
 seen: game/game/pitching/pitcher, game/game/stadium/sta_c1, game/game/fielding/fielder, main/Unknown/model and 3 more
 
 ### Helper gains at one call site and loses at another → score each site and every caller
