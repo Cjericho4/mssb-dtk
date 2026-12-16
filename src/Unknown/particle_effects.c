@@ -1519,21 +1519,22 @@ BOOL fn_80031034(u8* group) {
     return alive == 0;
 }
 
-void fn_80030D88(s32 arg0, s32 arg1, u8* arg2, s32 id) {
+void fn_80030D88(s32 position, s32 direction, u8* config, s32 id) {
+    SwirlParams* params = (SwirlParams*)config;
     ParticleGroup tmp;
     ParticleGroup* found;
     ParticleGroup* g;
     ParticleNode* tail;
 
-    if (*(s32*)(arg2 + 0x8) <= 0) {
+    if (params->count <= 0) {
         return;
     }
 
     found = findGroupAfter(NULL, id);
     if (found != NULL) {
-        g = fn_800337CC(&tmp, *(s32*)(arg2 + 0x8), TRUE);
+        g = fn_800337CC(&tmp, params->count, TRUE);
         if (g != NULL) {
-            fn_80030720(g, (Vec*)arg0, (Vec*)arg1, arg2);
+            fn_80030720(g, (Vec*)position, (Vec*)direction, (u8*)params);
             tail = found->nodes;
             while (tail->next != NULL) {
                 tail = tail->next;
@@ -1542,10 +1543,10 @@ void fn_80030D88(s32 arg0, s32 arg1, u8* arg2, s32 id) {
             found->count += g->count;
         }
     } else {
-        g = allocParticleEffect(fn_80031034, 0x11, 0, *(s32*)(arg2 + 0x8), TRUE, id);
+        g = allocParticleEffect(fn_80031034, 0x11, 0, params->count, TRUE, id);
         if (g != NULL) {
             g->_18 = 0;
-            fn_80030720(g, (Vec*)arg0, (Vec*)arg1, arg2);
+            fn_80030720(g, (Vec*)position, (Vec*)direction, (u8*)params);
         }
     }
 }

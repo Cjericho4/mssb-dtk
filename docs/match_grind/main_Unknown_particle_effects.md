@@ -1,4 +1,4 @@
-# main/Unknown/particle_effects  (.text 99.57%, 61/69 functions matched)
+# main/Unknown/particle_effects  (.text 99.58%, 62/69 functions matched)
 readability pass pending: fn_800340F4, fn_80034120, fn_800335EC; GX enum names in every draw function except minigamesGXStuff, fn_80033CC8 and fn_80033B58 (codegen-neutral, do in one sweep)
 
 The 0x79A40-byte .bss now matches. The 1025 cosine entries end at 0x8017FD6C. The next 0x20C bytes have no known type. The rotation, inverse and view matrices start at 0x8017FF78, 0x8017FFA8 and 0x8017FFE0. The view matrix has 32-byte alignment. The four corners start at 0x80180010. Use the per-array declarations and check the symbols with nm. The layout follows nlopez99/mssb-decomp at 07169dc9d, a94c3534b and a84a9760d.
@@ -15,7 +15,6 @@ Functions are defined highest address first (`-inline deferred`), after the stat
 | fn_8002B014 | exhausted | 98.19 | inlined sort's `n = count` copy before the alloc; list B link/removedTail registers |
 | fn_80031034 | exhausted | 99.93 | Six depth-sort count uses differ. Target uses r22 and the object uses r27. |
 | fn_8002B400 | exhausted | 98.78 | node[0x4E] zero from delay's register; delay/node register swap (1020 vs 1016) |
-| fn_80030D88 | exhausted | 98.80 | arg copy `mr r5,r4` scheduled after the count load |
 | spawnDaisyStarEffect | exhausted | 99.15 | lifeLo/lifeRange/delayLo registers; float callee-saved groups; spill slots |
 
 ## fn_80027968
@@ -69,14 +68,6 @@ worked:
 - desc fields signed (divw); second loop's angle steps by 1 and delay by 2 (behaviour fix); loop 1 do/while.
 - Loop 1's 0x48 store written `= delay` with `delay = i = 0;`, and `s32 delay` declared before `s32 i`: 98.70.
 next: none. Target zeroes node[0x4E] from delay's register r30; delay r29 vs r30 and loop-2 node r30 vs r29.
-
-## fn_80030D88
-dead ends:
-- Count guard as an enclosing if, `!(count <= 0)`, a count local (96.64, 97.22 at the call), Vec* locals from the s32 args (98.74), a cfg local: no gain.
-- Vec* parameters: fn_80027968 drops 93.84 to 93.73, so the s32 spelling stays.
-worked:
-- id parameter s32 (target re-truncates with clrlwi; callers declare int): 98.80.
-next: none. The target copies arg2 to r7 and loads the count through it; ours schedules the arg1 copy after the load.
 
 ## spawnDaisyStarEffect
 dead ends:
