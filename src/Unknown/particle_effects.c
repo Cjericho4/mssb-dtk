@@ -2992,11 +2992,11 @@ void fn_8002A1CC(Vec* pos, u8* cfg) {
 
 BOOL fn_80029CC8(u8* group) {
     Mtx ident = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
+    Vec quad[4];
     struct {
+        Vec proj;
         Vec perp;
-        Vec quad[4];
-    } corners;
-    Vec proj;
+    } axis;
     GXTexObj texObj;
     Vec eye;
     Vec p;
@@ -3011,27 +3011,27 @@ BOOL fn_80029CC8(u8* group) {
     f32 scaleB;
 
     count = *(u16*)(group + 0x14) & 0xFFF;
-    GXLoadPosMtxImm(ident, 0);
-    GXSetZMode(1, 7, 1);
-    GXSetBlendMode(1, 4, 1, 0);
+    GXLoadPosMtxImm(ident, GX_PNMTX0);
+    GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
     PSMTXMultVec(particleView, (Vec*)(group + 0x18), &eye);
     base = *(u8**)(group + 0x10);
     node = *(u8**)(group + 0xC);
     idx = node[0x4D];
     if (base == NULL) {
-        GXSetTevOrder(0, 0, 0, 4);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     } else {
-        GXSetTevOrder(0, 0, 1, 4);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR0A0);
         tex = base + ((TextureBody*)(base + 4))[idx].unk1C * 0x20 + 0x4;
         if (*(void**)(tex + 0x4) != NULL) {
-            GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
+            GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT0);
             GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
-            GXLoadTlut(&tlutObj, 0);
+            GXLoadTlut(&tlutObj, GX_TLUT0);
         } else {
-            GXInitTexObj(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0);
+            GXInitTexObj(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), GX_CLAMP, GX_CLAMP, GX_FALSE);
         }
-        GXInitTexObjLOD(&texObj, 1, 1, (f32)tex[0x15], (f32)tex[0x16], *(f32*)(tex + 0x10), 0, 0, 0);
-        GXLoadTexObj(&texObj, 1);
+        GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, (f32)tex[0x15], (f32)tex[0x16], *(f32*)(tex + 0x10), GX_FALSE, GX_FALSE, GX_ANISO_1);
+        GXLoadTexObj(&texObj, GX_TEXMAP1);
     }
 
     while (node != NULL) {
@@ -3043,34 +3043,34 @@ BOOL fn_80029CC8(u8* group) {
             node[0x43] = node[0x44] * *(s16*)(node + 0x4A) / *(s16*)(node + 0x46);
             if (eye.z <= -1.0f) {
                 PSMTXMultVec(particleView, (Vec*)(node + 0x4), &p);
-                proj.x = eye.x * p.z / eye.z;
-                proj.y = eye.y * p.z / eye.z;
-                proj.z = p.z;
-                PSVECSubtract(&p, &proj, &proj);
-                corners.perp.x = -proj.y;
-                corners.perp.y = proj.x;
-                corners.perp.z = 0.0f;
-                proj.z = 0.0f;
+                axis.proj.x = eye.x * p.z / eye.z;
+                axis.proj.y = eye.y * p.z / eye.z;
+                axis.proj.z = p.z;
+                PSVECSubtract(&p, &axis.proj, &axis.proj);
+                axis.perp.x = -axis.proj.y;
+                axis.perp.y = axis.proj.x;
+                axis.proj.z = 0.0f;
+                axis.perp.z = 0.0f;
                 elapsed = *(s16*)(node + 0x46) - *(s16*)(node + 0x4A);
                 scaleA = *(f32*)(node + 0x28) + *(f32*)(node + 0x30) * (f32)elapsed / (f32)*(s16*)(node + 0x46);
                 scaleB = *(f32*)(node + 0x2C) + *(f32*)(node + 0x34) * (f32)elapsed / (f32)*(s16*)(node + 0x46);
-                PSVECScale(&proj, scaleB, &proj);
-                PSVECScale(&corners.perp, scaleA / 2.0f, &corners.perp);
-                PSVECAdd(&p, &corners.perp, &corners.quad[0]);
-                PSVECSubtract(&p, &corners.perp, &corners.quad[1]);
-                PSVECSubtract(&corners.quad[1], &proj, &corners.quad[2]);
-                PSVECSubtract(&corners.quad[0], &proj, &corners.quad[3]);
-                GXBegin(0x80, 0, 4);
-                GXPosition3f32(corners.quad[0].x, corners.quad[0].y, corners.quad[0].z);
+                PSVECScale(&axis.proj, scaleB, &axis.proj);
+                PSVECScale(&axis.perp, scaleA / 2.0f, &axis.perp);
+                PSVECAdd(&p, &axis.perp, &quad[0]);
+                PSVECSubtract(&p, &axis.perp, &quad[1]);
+                PSVECSubtract(&quad[1], &axis.proj, &quad[2]);
+                PSVECSubtract(&quad[0], &axis.proj, &quad[3]);
+                GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+                GXPosition3f32(quad[0].x, quad[0].y, quad[0].z);
                 GXColor1u32(*(u32*)(node + 0x40));
                 GXTexCoord2f32(0.0f, 1.0f);
-                GXPosition3f32(corners.quad[1].x, corners.quad[1].y, corners.quad[1].z);
+                GXPosition3f32(quad[1].x, quad[1].y, quad[1].z);
                 GXColor1u32(*(u32*)(node + 0x40));
                 GXTexCoord2f32(0.0f, 0.0f);
-                GXPosition3f32(corners.quad[2].x, corners.quad[2].y, corners.quad[2].z);
+                GXPosition3f32(quad[2].x, quad[2].y, quad[2].z);
                 GXColor1u32(*(u32*)(node + 0x40));
                 GXTexCoord2f32(1.0f, 0.0f);
-                GXPosition3f32(corners.quad[3].x, corners.quad[3].y, corners.quad[3].z);
+                GXPosition3f32(quad[3].x, quad[3].y, quad[3].z);
                 GXColor1u32(*(u32*)(node + 0x40));
                 GXTexCoord2f32(1.0f, 1.0f);
             }
@@ -3081,7 +3081,7 @@ BOOL fn_80029CC8(u8* group) {
         node = *(u8**)node;
     }
 
-    GXLoadPosMtxImm(particleView, 0);
+    GXLoadPosMtxImm(particleView, GX_PNMTX0);
     return count == 0;
 }
 
