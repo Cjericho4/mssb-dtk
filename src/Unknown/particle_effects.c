@@ -260,7 +260,7 @@ BOOL fn_8002E3DC(u8* group);
 BOOL fn_80031034(u8* group);
 void fn_800297F0(void* group, Vec* origin, Vec* dirIn, u8* cfg);
 void fn_8002BC84(void* group, Vec* pos, Vec* dir, u8* cfg);
-BOOL fn_80028F48(u8* group);
+BOOL updateAndDrawRotatingParticles(u8* group);
 extern u8 lbl_800F7860[];
 #include "Dolphin/GX/GXFifo.h"
 #include "Dolphin/GX/GXGeometry.h"
@@ -548,7 +548,7 @@ void fn_8002A1CC(Vec* pos, u8* cfg);
 BOOL fn_80029CC8(u8* group);
 void fn_800297F0(void* group, Vec* origin, Vec* dirIn, u8* cfg);
 void fn_8002955C(Vec* pos, Vec* dirIn, u8* cfg);
-BOOL fn_80028F48(u8* group);
+BOOL updateAndDrawRotatingParticles(u8* group);
 void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, u8* desc2, s32 flag);
 void fn_8002852C(void);
 BOOL fn_80027968(u8* group);
@@ -3188,14 +3188,14 @@ void fn_8002955C(Vec* pos, Vec* dirIn, u8* cfg) {
             found->count += g->count;
         }
     } else {
-        g = allocParticleEffect(fn_80028F48, 0x80, 0, *(s32*)(cfg + 0x8), TRUE, 0xC);
+        g = allocParticleEffect(updateAndDrawRotatingParticles, 0x80, 0, *(s32*)(cfg + 0x8), TRUE, 0xC);
         if (g != NULL) {
             fn_800297F0(g, pos, dirIn, cfg);
         }
     }
 }
 
-BOOL fn_80028F48(u8* group) {
+BOOL updateAndDrawRotatingParticles(u8* group) {
     GXTexObj texObj;
     MtxBlob mtx;
     u8** link;
