@@ -926,10 +926,11 @@ void starMissionsWholeGame(void) {
         }
 
         if (g_Scores.winnerCd == slot) {
+            u8 row = characterStaticIndexes[StatsScreenScores.mvpCharID].requirementRow;
             s32 mvp = characterStaticIndexes[StatsScreenScores.mvpCharID].trackerIdx;
-            req = MISSION_REQS(&characterStaticIndexes[StatsScreenScores.mvpCharID]);
-            for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++, req++) {
-                if (MISSION_STATUS(mvp, i) >= 0 && req->type == STAR_MISSION_TYPE_WIN_AS_MVP) {
+
+            for (i = 0; i < STAR_MISSIONS_PER_CHARACTER; i++) {
+                if (MISSION_STATUS(mvp, i) >= 0 && starMissionRequirementsTable[row][i].type == STAR_MISSION_TYPE_WIN_AS_MVP) {
                     MISSION_STATUS(mvp, i) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
                 }
             }
