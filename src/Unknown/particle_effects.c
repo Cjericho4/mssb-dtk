@@ -545,7 +545,7 @@ BOOL fn_8002B014(u8* group);
 u8 fn_8002AC68(u8* group, u8* item);
 u8 fn_8002A85C(u8* group, u8* item);
 void fn_8002A1CC(Vec* pos, u8* cfg);
-BOOL fn_80029CC8(u8* group);
+BOOL updateAndDrawRadialParticles(u8* group);
 void fn_800297F0(void* group, Vec* origin, Vec* dirIn, u8* cfg);
 void fn_8002955C(Vec* pos, Vec* dirIn, u8* cfg);
 BOOL updateAndDrawRotatingParticles(u8* group);
@@ -2939,7 +2939,7 @@ void fn_8002A1CC(Vec* pos, u8* cfg) {
     f32 dRange;
     f32 pitch;
 
-    g = allocParticleEffect(fn_80029CC8, 0x80, 0, c[2], TRUE, 0xB);
+    g = allocParticleEffect(updateAndDrawRadialParticles, 0x80, 0, c[2], TRUE, 0xB);
     if (g != NULL) {
         g->texture = c[0];
         memcpy((u8*)g + 0x18, pos, sizeof(Vec));
@@ -2991,7 +2991,7 @@ void fn_8002A1CC(Vec* pos, u8* cfg) {
     }
 }
 
-BOOL fn_80029CC8(u8* group) {
+BOOL updateAndDrawRadialParticles(u8* group) {
     Mtx ident = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
     Vec quad[4];
     struct {
