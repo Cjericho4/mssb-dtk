@@ -3211,17 +3211,20 @@ BOOL fn_80028F48(u8* group) {
     s32 n;
     s32 j;
     s32 idx;
+    u8* node;
+    s32 prevBlend;
+    s32 prevZ;
     s32 prevTex;
-    s32 prevBlend = -1;
-    s32 prevZ = -1;
-    u8* node = *(u8**)(group + 0xC);
     GXTlutObj tlutObj;
 
+    node = *(u8**)(group + 0xC);
+    prevBlend = -1;
+    prevZ = -1;
     prevTex = -1;
 
     mtx = *(MtxBlob*)lbl_800E67F0;
-    GXLoadPosMtxImm(mtx.m, 0);
-    GXSetZMode(1, 7, 1);
+    GXLoadPosMtxImm(mtx.m, GX_PNMTX0);
+    GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
 
     link = (u8**)(group + 0xC);
     removedTail = NULL;
@@ -3235,35 +3238,35 @@ BOOL fn_80028F48(u8* group) {
                 prevTex = idx;
                 base = *(u8**)(group + 0x10);
                 if (base == NULL) {
-                    GXSetTevOrder(0, 0, 0, 4);
+                    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
                 } else {
-                    GXSetTevOrder(0, 0, 1, 4);
+                    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP1, GX_COLOR0A0);
                     tex = base + (*(u16*)(base + idx * 0x20 + 0x20)) * 0x20 + 0x4;
                     if (*(void**)(tex + 0x4) != NULL) {
-                        GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0, 0);
+                        GXInitTexObjCI(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT0);
                         GXInitTlutObj(&tlutObj, *(void**)(tex + 0x4), *(u8*)(tex + 0x1A), *(u16*)(tex + 0x18));
-                        GXLoadTlut(&tlutObj, 0);
+                        GXLoadTlut(&tlutObj, GX_TLUT0);
                     } else {
-                        GXInitTexObj(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), 0, 0, 0);
+                        GXInitTexObj(&texObj, *(void**)tex, *(u16*)(tex + 0xA), *(u16*)(tex + 0x8), *(u8*)(tex + 0x17), GX_CLAMP, GX_CLAMP, GX_FALSE);
                     }
-                    GXInitTexObjLOD(&texObj, 1, 1, (f32)tex[0x15], (f32)tex[0x16], *(f32*)(tex + 0x10), 0, 0, 0);
-                    GXLoadTexObj(&texObj, 1);
+                    GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, (f32)tex[0x15], (f32)tex[0x16], *(f32*)(tex + 0x10), GX_FALSE, GX_FALSE, GX_ANISO_1);
+                    GXLoadTexObj(&texObj, GX_TEXMAP1);
                 }
             }
             if (node[0x41] != prevBlend) {
                 prevBlend = node[0x41];
                 if (node[0x41] != 0) {
-                    GXSetBlendMode(1, 4, 1, 0);
+                    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
                 } else {
-                    GXSetBlendMode(1, 4, 5, 0);
+                    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
                 }
             }
             if (node[0x42] != prevZ) {
                 prevZ = node[0x42];
                 if (node[0x42] != 0) {
-                    GXSetZMode(1, 3, 0);
+                    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
                 } else {
-                    GXSetZMode(1, 7, 0);
+                    GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
                 }
             }
 
@@ -3292,12 +3295,12 @@ BOOL fn_80028F48(u8* group) {
             }
 
             PSMTXMultVec(particleView, (Vec*)(node + 0x4), &pos);
-            hc = *(f32*)(node + 0x30) * 0.5f;
+            hc = *(f32*)(node + 0x30) / 2.0f;
             angle = 2048.0f * *(f32*)(node + 0x28);
             hs = hc * fn_800335BC((s32)angle);
             hc = hc * fn_800335EC((s32)angle);
 
-            GXBegin(0x80, 0, 4);
+            GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition3f32(pos.x + hs, pos.y + hc, pos.z);
             GXColor1u32(*(u32*)(node + 0x34));
             GXTexCoord2f32(0.0f, 0.0f);
@@ -3312,18 +3315,18 @@ BOOL fn_80028F48(u8* group) {
             GXTexCoord2f32(0.0f, 1.0f);
 
             *(s16*)(node + 0x3A) -= (lbl_80366158[0x28] == 0);
-            if (*(s16*)(node + 0x3A) == 0) {
-                *link = *(u8**)node;
-                if (removedTail != NULL) {
-                    *(u8**)removedTail = node;
-                } else {
-                    removedHead = node;
-                }
-                removedTail = node;
-                *(u8**)node = NULL;
-                ((ParticleGroup*)group)->count--;
-                continue;
+        }
+        if (*(s16*)(node + 0x3A) == 0) {
+            *link = *(u8**)node;
+            if (removedTail != NULL) {
+                *(u8**)removedTail = node;
+            } else {
+                removedHead = node;
             }
+            removedTail = node;
+            *(u8**)node = NULL;
+            ((ParticleGroup*)group)->count--;
+            continue;
         }
         link = (u8**)node;
     } while ((node = *link) != NULL);
@@ -3332,7 +3335,7 @@ BOOL fn_80028F48(u8* group) {
         fn_80033794(removedHead);
     }
 
-    GXLoadPosMtxImm(particleView, 0);
+    GXLoadPosMtxImm(particleView, GX_PNMTX0);
     return ((ParticleGroup*)group)->count == 0;
 }
 

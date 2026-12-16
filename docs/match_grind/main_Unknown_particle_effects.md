@@ -1,4 +1,4 @@
-# main/Unknown/particle_effects  (.text 99.54%, 59/69 functions matched)
+# main/Unknown/particle_effects  (.text 99.54%, 60/69 functions matched)
 readability pass pending: fn_800340F4, fn_80034120, fn_800335EC; GX enum names in every draw function except minigamesGXStuff, fn_80033CC8 and fn_80033B58 (codegen-neutral, do in one sweep)
 
 The 0x79A40-byte .bss now matches. The 1025 cosine entries end at 0x8017FD6C. The next 0x20C bytes have no known type. The rotation, inverse and view matrices start at 0x8017FF78, 0x8017FFA8 and 0x8017FFE0. The view matrix has 32-byte alignment. The four corners start at 0x80180010. Use the per-array declarations and check the symbols with nm. The layout follows nlopez99/mssb-decomp at 07169dc9d, a94c3534b and a84a9760d.
@@ -17,7 +17,6 @@ Functions are defined highest address first (`-inline deferred`), after the stat
 | fn_8002B400 | exhausted | 98.78 | node[0x4E] zero from delay's register; delay/node register swap (1020 vs 1016) |
 | fn_80030D88 | exhausted | 98.80 | arg copy `mr r5,r4` scheduled after the count load |
 | fn_80029CC8 | exhausted | 98.84 | stack layout: proj at 0x34, texObj at 0x40 (target texObj 0x34, proj 0x54) |
-| fn_80028F48 | exhausted | 99.02 | node r24 / prevTex r27 swapped against the target |
 | spawnDaisyStarEffect | exhausted | 99.15 | lifeLo/lifeRange/delayLo registers; float callee-saved groups; spill slots |
 
 ## fn_80027968
@@ -88,14 +87,6 @@ worked:
 - Projection depth is p.z (behaviour fix; the old draft read an uninitialised local).
 - perp and quad as one `struct { Vec perp; Vec quad[4]; } corners` (the target holds &perp and &quad[1..3] in registers): 98.44. `scaleA / 2.0f`.
 next: none. Target frame: tlutObj 0x10, p 0x1c, eye 0x28, texObj 0x34, proj 0x54, corners 0x60.
-
-## fn_80028F48
-dead ends:
-- Texture block as a call to fn_80033B58(base, idx, 0, 0): 98.23 here and worse at every other texture site. The blocks are written out.
-- Sweep: 85 variants; node/prev*/tex init order: 6 variants. Nothing.
-worked:
-- Returns `count == 0` (behaviour fix). Single `link = node;` at the loop bottom with `continue` after the removal. Alpha step read through `*(s8*)(node + 0x3D)` in both the test and the add. `hc = size * 0.5f; hs = hc * sin; hc = hc * cos`.
-next: none. node r24 vs r27 and prevTex r27 vs r24, a pure swap.
 
 ## spawnDaisyStarEffect
 dead ends:
