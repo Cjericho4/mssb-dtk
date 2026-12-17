@@ -1620,8 +1620,9 @@ Musyx/s_data.c:
 
 Musyx/hw_dspctrl.c:
 	.text       start:0x800D3A34 end:0x800D70A4
-	.rodata     start:0x800E8060 end:0x800E8098
-	.data       start:0x801133E0 end:0x80114E38
+	.rodata     start:0x800E8060 end:0x800E8092
+	.data       start:0x801133E0 end:0x80114E32
+	.bss        start:0x8031DCF0 end:0x8031E3D0
 	.sbss       start:0x803CC338 end:0x803CC378
 
 Musyx/hw_volconv.c:
