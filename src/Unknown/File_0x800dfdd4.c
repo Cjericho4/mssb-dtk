@@ -1449,25 +1449,27 @@ void HVQM4ReconstructIntraMacroblock(HVQM4Work* work, HVQM4PlaneCursor* cursors)
     }
 }
 
-// Decodes an intra picture: walks the macroblocks, decoding block tags (per-run mode changes)
-// and the DC values of the three planes.
+static inline s32 readTagBit(HVQM4Reader* reader, s32 shift) {
+    int bit = getBit(reader);
+
+    return bit ? 1 << shift : 0;
+}
+
+// Decode reference choices, block tags and intra DC values for a predicted picture.
 void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
     HVQM4Work* w = seq->work;
     const s32* transitions;
     s32 modeRun;
     s32 stateRun;
+    BOOL tagFlag;
     s32 state;
-    s32 tagFlag;
-    s32 row;
     s32 col;
-    s32 bit;
+    s32 row;
     s16 v;
     s32 i;
-    s32 j;
 
     if (w->tagReader[0].ptr != NULL) {
-        bit = getBit(&w->tagReader[0]);
-        tagFlag = bit ? 1 : 0;
+        tagFlag = readTagBit(&w->tagReader[0], 0);
         modeRun = 0;
         do {
             v = fn_800E0CC8(&w->tagReader[0]);
@@ -1478,14 +1480,8 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
         s32 hi;
         s32 lo;
 
-        bit = getBit(&w->tagReader[1]);
-        hi = bit ? 2 : 0;
-        bit = getBit(&w->tagReader[1]);
-        if (bit) {
-            lo = 1;
-        } else {
-            lo = 0;
-        }
+        hi = readTagBit(&w->tagReader[1], 1);
+        lo = readTagBit(&w->tagReader[1], 0);
         state = hi | lo;
         stateRun = 0;
         do {
@@ -1502,8 +1498,10 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
         }
         for (col = 0; col < seq->width; col += 8) {
             if (stateRun == 0) {
-                bit = getBit(&w->tagReader[1]);
-                state = transitions[(bit ? 1 : 0) * 3 + state];
+                const s32* next = transitions + readTagBit(&w->tagReader[1], 0) * 3;
+
+                next += state;
+                state = *next;
                 stateRun = 0;
                 do {
                     v = fn_800E0CC8(&w->tagReader[1]);
@@ -1518,11 +1516,12 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
                     HVQM4Reader* reader = &w->dcReader[i];
                     u16* index = &plane->_10;
                     s32 scale = plane->scale;
+                    s32 j;
 
                     for (j = 0; j < scale; j++) {
                         s32 idx = *index++;
 
-                        c->data[idx * 2] = c->dc += readEscaped(w, reader);
+                        ((HVQM4Cell*)c->data)[idx].base = c->dc += readEscaped(w, reader);
                     }
                 }
                 HVQM4DecodeMacroblockTags(w, cursor, 0, state);
