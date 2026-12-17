@@ -693,7 +693,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               } break;
               case 6:
                 loopAddr = (u32)dsp_vptr->vSampleInfo.loopBufferAddr >> 1;
-                endAddr = dsp_vptr->smp_info.loop + (dsp_vptr->smp_info.loopLength + base - 1);
+                endAddr = dsp_vptr->smp_info.loop + dsp_vptr->smp_info.loopLength + base - 1;
                 dsp_vptr->vSampleInfo.inLoopBuffer = 0;
                 break;
               case 2:
@@ -723,12 +723,12 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
                 zeroAddr = (dspARAMZeroBuffer * 2) + 2;
               } break;
               case 3:
-                tmp_addr = base + (dsp_vptr->smp_info.length - 1);
+                tmp_addr = base + dsp_vptr->smp_info.length - 1;
                 zeroAddr = dspARAMZeroBuffer;
                 break;
               case 2:
               case 6:
-                tmp_addr = base + (dsp_vptr->smp_info.length - 1);
+                tmp_addr = base + dsp_vptr->smp_info.length - 1;
                 zeroAddr = dspARAMZeroBuffer >> 1;
                 break;
               }
@@ -816,8 +816,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             }
           } else if ((dsp_vptr->smp_info.compType == 6) &&
                      (dsp_vptr->vSampleInfo.inLoopBuffer == 0) && (pb->streamLoopCnt != 0)) {
-            tmp_addr = dsp_vptr->vSampleInfo.loopBufferLength +
-                       ((u32)dsp_vptr->vSampleInfo.loopBufferAddr >> 1) - 1;
+            tmp_addr = ((u32)dsp_vptr->vSampleInfo.loopBufferAddr >> 1) +
+                       dsp_vptr->vSampleInfo.loopBufferLength;
+            tmp_addr -= 1;
             dsp_vptr->smp_info.addr = dsp_vptr->vSampleInfo.loopBufferAddr;
             pb->addr.endAddressHi = tmp_addr >> 0x10;
             pb->addr.endAddressLo = tmp_addr;
@@ -1212,7 +1213,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               dbgActiveVoices++;
 #endif
               procVoiceFlag = 1;
-              DCFlushRangeNoSync(last_pb, 0xBC);
+              DCFlushRangeNoSync(last_pb, sizeof(_PB));
             }
             last_pb = pb;
           }
@@ -1242,7 +1243,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       if (last_pb) {
         last_pb->nextHi = 0;
         last_pb->nextLo = 0;
-        DCFlushRangeNoSync(last_pb, 0xBC);
+        DCFlushRangeNoSync(last_pb, sizeof(_PB));
       }
       getAuxFrame = (salAuxFrame + 1) % 3;
       if (stp->auxAHandler) {
