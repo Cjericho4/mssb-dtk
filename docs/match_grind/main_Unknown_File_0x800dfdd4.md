@@ -28,10 +28,10 @@ they are not the original names.
 
 ## Shared helpers
 - Each HVQM4Cell holds a base byte followed by a mode byte, as read by fn_800E40E4. A post-increment
-  on the cell pointer when writing mode gives the chroma stores in fn_800E0D60.
+  on the cell pointer when writing mode gives the chroma stores in HVQM4DecodeIpicBlockModes.
 - `decodeWeight` reads the tree from the indexed plane before it forms the reader pointer.
   Return the leaf directly. This gives both fn_800E1708 and fn_800E1BB4 a 0x30-byte frame.
-- `huffDecode` keeps the bit and value locals for fn_800E0D60 and fn_800E33AC.
+- `huffDecode` keeps the bit and value locals for HVQM4DecodeIpicBlockModes and fn_800E33AC.
   fn_800E10B4, fn_800E3860 and fn_800E423C call fn_800E0CC8 out of line.
 - `getByte` (8 READ_BITs into an s16) is the leaf read of fn_800E0904; its locals give the target's 0x30 frame.
 - `blockMean` (mean of 16 sums, with an `s32 sum` local) ends fn_800E20A0 / fn_800E2310; its slot puts block/acc at

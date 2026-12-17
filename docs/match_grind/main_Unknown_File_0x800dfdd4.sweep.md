@@ -917,7 +917,7 @@ baseline: 99.95% [REG+imm]
   [sweep b151fad4] type: L6: `s32 copyW;` s32 -> int -> 100.00% (better)
   kept after round 1: type: L6: `s32 copyW;` s32 -> int -> 100.00%
 
-## fn_800E0D60 (2026-12-11): no improvement
+## HVQM4DecodeIpicBlockModes (2026-12-11): no improvement
 baseline: 99.95% [REG:gv]
   [sweep b2ead511] decl: swap declarations `s32 run;` / `u8* out;` -> 98.97% (worse)
   [sweep 7a5321d8] decl: swap declarations `u8* out;` / `s32 rows;` -> 99.65% (worse)
