@@ -7,7 +7,7 @@ Instructions for any AI agent (or person) working in this repo: a matching decom
 | Task | Read first |
 |---|---|
 | Match a source file with functions below 100% | [docs/agents/match.md](docs/agents/match.md), in full |
-| Give a matched function or symbol a real name | [docs/agents/label-symbols.md](docs/agents/label-symbols.md) |
+| Give a symbol or source file a real name | [docs/agents/label-symbols.md](docs/agents/label-symbols.md), [docs/naming.md](docs/naming.md) |
 | Look up a mismatch symptom | [docs/matching/README.md](docs/matching/README.md) |
 | Find what a source file is for | [docs/file_map.md](docs/file_map.md) |
 | Change `splits.txt` or `symbols.txt` | [docs/splits.md](docs/splits.md), [docs/symbols.md](docs/symbols.md) |
