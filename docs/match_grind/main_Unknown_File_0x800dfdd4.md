@@ -23,7 +23,7 @@ they are not the original names.
 | fn_800E3E3C | exhausted | 92.21 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
 | fn_800E40E4 | pending | 97.38 | Register numbering |
 | fn_800E423C | pending | 98.10 | Frame 0xA8 vs 0xD8; tag bits: target stores the getBit result into the run value's slot per branch |
-| fn_800E46D4 | pending | 96.47 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above |
+| fn_800E46D4 | pending | 97.02 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above |
 | fn_800E4FF4 | pending | 97.84 | First SETUP: target keeps `blocks` in r0, ours folds +0x48; READ_TREE reader address computed late |
 | fn_800E5940 | pending | 97.19 | No lead logged |
 
@@ -68,7 +68,7 @@ worked:
 dead ends:
 - delta as s16 (87.5); prev/pred/n back in the row block (93.5); delta/val at top; for loop for n; u8 val.
 - getDeltaDC returning s16 (89.1) or with an s32 delta (92.0, 85.5); the reference's running u8/s32 `value` loop (85).
-- With getDeltaDC: other declaration orders for prev/pred/n (94.06).
+- With getDeltaDC: other declaration orders for prev/pred/n (94.06); match_sweep (once, nothing).
 
 ## fn_800E2580
 worked:
@@ -91,6 +91,7 @@ worked:
 dead ends:
 - Bilinear case as a row loop with pointers (61.1) or as the reference's nested i/j loop (68.2).
 - Copy case as a static inline helper (98.20); s0/s1/d declaration orders (no change or 98.20); d set before s0 (97.5).
+- match_sweep (1 round after the row-reuse change, nothing).
 next: The d/s1 swap is the same in every case, so look for one shared cause (yFrac live into the cases, or per-case
   inline helpers as in the reference's _MotionComp_00..11).
 
@@ -116,7 +117,7 @@ worked:
 - Store loop as nested `i`/`j` loops (u32 j) indexing pred/acc with `i * 4 + j` (93.77 -> 94.36).
 dead ends:
 - Store-loop spellings (counters, row loops, sub-pointers, a storeBlock inline at 93.83 that still folds the indices).
-- Nested loops with s32 j (93.26) or `dst[i * stride + j]` (88.9).
+- Nested loops with s32 j (93.26) or `dst[i * stride + j]` (88.9); match_sweep (once, nothing).
 
 ## fn_800E3E3C
 worked:
@@ -154,6 +155,7 @@ dead ends:
 worked:
 - Behaviour fix: mvx/mvy persist across macroblocks and reset to 0 only when the reference picture changes
   (target: `li r23/r24, 0` inside the change branch, `add r24, r24, r6`; reference getMVector accumulates) (94.85 -> 96.47).
+- `refSet` declared before `w` (match_sweep) (97.02).
 - `static inline readMV(reader, shift)`; shift and range in locals; cursor set-up after the two calls (83.7 -> 94.85).
 dead ends:
 - The reference's `getMVector(&mv, reader, bits)` as a static inline (96.11, frame 0x108).

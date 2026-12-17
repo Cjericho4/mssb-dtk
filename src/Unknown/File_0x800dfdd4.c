@@ -1555,8 +1555,8 @@ static inline s32 readMV(HVQM4Reader* reader, s32 shift) {
 // Decodes a predicted picture into the three planes starting at outY / outU / outV.
 void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
     HVQM4PlaneCursor cursor[3];
-    HVQM4Work* w = seq->work;
     s32 refSet;
+    HVQM4Work* w = seq->work;
     s32 mvx;
     s32 mvy;
     s32 y;
