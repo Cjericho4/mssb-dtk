@@ -8,10 +8,15 @@
 #define HVQM4_CLAMP_COUNT 512
 #define HVQM4_RECIP_COUNT 512
 
+typedef struct HVQM4Cell {
+    u8 base;
+    u8 mode;
+} HVQM4Cell;
+
 // One image plane of the decoder's work buffer (0x38 bytes, three of them at +0).
 typedef struct HVQM4Plane {
     /* 0x00 */ u8* base;     // start of the plane's cell buffer (guard border included)
-    /* 0x04 */ u8* data;     // first visible cell; 16-bit cells, only the low byte is used
+    /* 0x04 */ u8* data;     // first visible cell (base and mode)
     /* 0x08 */ u16 cols;     // blocks per row
     /* 0x0A */ u16 rows;     // block rows
     /* 0x0C */ u16 stride;   // cols + 2 (guard cells)
@@ -415,10 +420,10 @@ s16 fn_800E0CC8(HVQM4Reader* reader) {
     return value;
 }
 
-// Decodes the three downsampled "flat" planes: run-length coded zeros plus Huffman values.
+// Decodes run-length coded block modes for luma and packed chroma.
 void fn_800E0D60(HVQM4Work* w) {
     s32 run;
-    u8* out;
+    HVQM4Cell* out;
     s32 rows;
     s32 cols;
     HVQM4Reader* valueReader;
@@ -429,7 +434,7 @@ void fn_800E0D60(HVQM4Work* w) {
     valueReader = &w->valueReader[0];
     runReader = &w->runReader[0];
     run = 0;
-    out = w->plane[0].data;
+    out = (HVQM4Cell*)w->plane[0].data;
     cols = w->plane[0].cols;
     rows = w->plane[0].rows;
     while (rows > 0) {
@@ -439,15 +444,13 @@ void fn_800E0D60(HVQM4Work* w) {
                 if (v == 0) {
                     run = huffDecode(runReader);
                 }
-                out[1] = v;
-                out += 2;
+                out++->mode = v;
             } else {
-                out[1] = 0;
-                out += 2;
+                out++->mode = 0;
                 run--;
             }
         }
-        out += 4;
+        out += 2;
         rows--;
     }
     {
@@ -456,12 +459,12 @@ void fn_800E0D60(HVQM4Work* w) {
         HVQM4Reader* runReader2;
         s32 run2;
         s32 rows2;
-        u8* outU;
-        u8* outV;
+        HVQM4Cell* outU;
+        HVQM4Cell* outV;
 
-        outU = w->plane[1].data;
+        outU = (HVQM4Cell*)w->plane[1].data;
         valueReader2 = &w->valueReader[1];
-        outV = w->plane[2].data;
+        outV = (HVQM4Cell*)w->plane[2].data;
         runReader2 = &w->runReader[1];
         cols2 = w->plane[1].cols;
         rows2 = w->plane[1].rows;
@@ -473,20 +476,16 @@ void fn_800E0D60(HVQM4Work* w) {
                     if (v == 0) {
                         run2 = huffDecode(runReader2);
                     }
-                    outU[1] = v & 0xF;
-                    outU += 2;
-                    outV[1] = (v >> 4) & 0xF;
-                    outV += 2;
+                    outU++->mode = v & 0xF;
+                    outV++->mode = (v >> 4) & 0xF;
                 } else {
-                    outU[1] = 0;
+                    outU++->mode = 0;
                     run2--;
-                    outU += 2;
-                    outV[1] = 0;
-                    outV += 2;
+                    outV++->mode = 0;
                 }
             }
-            outU += 4;
-            outV += 4;
+            outU += 2;
+            outV += 2;
             rows2--;
         }
     }

@@ -1,4 +1,4 @@
-# main/Unknown/File_0x800dfdd4  (.text 97.69%, 18/33 functions matched)
+# main/Unknown/File_0x800dfdd4  (.text 97.69%, 19/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -12,7 +12,6 @@ they are not the original names.
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800DFDD4 | pending | 96.62 | Header sample insert form; target hoists `channels - 8` into r10 |
-| fn_800E0D60 | pending | 99.95 | One volatile register in the chroma store (`v & 0xF` temp is r11 in the target) |
 | fn_800E10B4 | pending | 94.13 | Callee-saved numbering (k is r15 in the target), an extra copy for prev |
 | fn_800E2580 | pending | 98.36 | Mode-6 copy: the `*cursor` temp is r3 and `dst + stride` r5 in the target, swapped here |
 | fn_800E2AB0 | exhausted | 91.27 | Target keeps &plane->data in r30; callee-saved numbering |
@@ -28,6 +27,8 @@ they are not the original names.
 | fn_800E5940 | pending | 97.19 | No lead logged |
 
 ## Shared helpers
+- Each HVQM4Cell holds a base byte followed by a mode byte, as read by fn_800E40E4. A post-increment
+  on the cell pointer when writing mode gives the chroma stores in fn_800E0D60.
 - `decodeWeight` reads the tree from the indexed plane before it forms the reader pointer.
   Return the leaf directly. This gives both fn_800E1708 and fn_800E1BB4 a 0x30-byte frame.
 - `huffDecode` keeps the bit and value locals for fn_800E0D60 and fn_800E33AC.
@@ -46,14 +47,6 @@ worked:
 dead ends:
 - Header sample in every spelling (operand order, hi/lo locals and types, `+` vs `|`, src[1] twice, masked forms).
   The target builds it as rlwinm(lo & 0x80) + rlwimi(hi << 8).
-
-## fn_800E0D60
-dead ends:
-- `v2` local, inner `s16 v`, `(u8)v`, V store first; match_sweep (2 rounds, nothing).
-worked:
-- rows/cols loaded unsigned (behaviour fix: the old s16 sign-extended counts over 32767); cols loaded once, inner
-  for loop; huffDecode inline; declaration order run, out, rows, cols, readers; `out += 2` per branch;
-  declare-then-assign in load order with its own `run2` (99.95).
 
 ## fn_800E10B4
 worked:
