@@ -287,6 +287,7 @@ Unknown/File_0x800494cc.c:
 	extab       start:0x80006078 end:0x80006080
 	extabindex  start:0x80007C14 end:0x80007C20
 	.text       start:0x800494CC end:0x80049878
+	.sbss       start:0x803CBCF0 end:0x803CBCF8
 
 Unknown/File_0x80049878.c:
 	.text       start:0x80049878 end:0x80049C80
