@@ -9,9 +9,17 @@ dead ends:
 - Changing the width of the winner or the loop index alone leaves the allocation unchanged.
 - Combining the two loop counters or walking the pitching record and pitcher stats with parallel pointers changes the first loop too.
 - Changing the signed starter to an int, saving its raw value separately or moving the pointers into nested blocks does not recover the allocation.
+- Starter read: straight from `g_Scores._AF[winner]` (97.50); slot or starter set before the lead-change test (90.78 to 94.21); writeback through `g_Scores._AF[winner]` (95.57 direct, 93.66 from the slot); `(s8)` writeback cast (same).
+- Starter type: u8 with `(s8)` compare (96.08); a u8 or s8 saved copy for the writeback (96.34 or same); int starter with an s8 copy (97.62); `u8*` slot (96.36).
+- Sharing one s8 local for the +0xB3 byte and the starter (same score, other registers); `pitcherAtLeadChange` in the `_BB == 2` store (97.54).
+- Second loop: indexing `&pitchers[j]` or `&PitcherStats_P1_P2[team][j]` (99.55); walking a `PitchingInfo*` as well (reallocates everything); init in the `for`, `while` form, base from `PitcherStats_P1_P2[team]` (same).
+- Incumbent: dropped for `pitchers[bestSlot].` (99.55); a block-local pointer (99.17).
+- `j != starter` compare order (99.57); starter declared first/last or in the block (same or 99.17 to 99.23).
+- Sweep, plain (56 variants) and `--perm` over starter, starterSlot, candidate, incumbent, j, pitcherAtLeadChange: no gain.
 worked:
 - Reuse the best candidate and out count. Read +0xB3 directly in the winning pitcher assignment and walk the pitcher stats in the second loop.
-next: Check the starter load and writeback through the same +0xAF address.
+- `candidate++, j++` in the second loop puts the candidate step before the index step, as in the target. The report score stays 99.67 because the compiler's pitching-record step is now out of place instead. Not kept in the source (report unchanged).
+next: The target keeps the raw starter byte in r12 and the signed starter in r30, shared with the +0xB3 byte; ours does the reverse. Look for a source where the signed starter is a local and the raw byte is the temporary, or where the starter is live longer than the loop.
 
 ## Open questions
 - MVPPointWeights at game.rel .data +0x60F8 has ten byte weights and two trailing zeros. The byte at +3 gives five points per unit of StatisticsBatter._22. Its meaning remains unknown.
