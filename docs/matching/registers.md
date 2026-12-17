@@ -33,6 +33,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Saved product (`t = x * s`) gets the highest float register, target's the lowest → save the value (`t = x`) and multiply inline
 - Caller-saved registers differ around a loop and no declaration order helps → name the loop-invariant the compiler hoists
 - Stored value that is used again takes a higher register than the base address, target's a lower one → take it from the store: `x = a[i] = expr;`
+- Constant before a branch MWCC folds to `b` is in r4/r5, not r0 → the dead arm tested something that needed a load
 - Compiler hoists or merges a load or store through a pointer or global → drop const, or use extern volatile
 - Callee-saved rotation stays wrong after every declaration order → split a sub-expression into a static inline helper
 - Pointer cursor in a loop adds mr copies or changes colouring → index the array by the loop counter
@@ -243,3 +244,7 @@ seen: main/Musyx/synthmacros
 ### Stored value that is used again takes a higher register than the base address, target's a lower one → take it from the store: `x = a[i] = expr;`
 fn_800A6354 had every instruction right, with the base, the array address and the new value in r5/r6/r7 against the target's r6/r7/r5. About 700 declaration orders, helpers, types and index forms did not fix it. `new_val = data.values2[data.count2]._00 = base - size;` did: the value of an assignment is a compiler temporary, numbered after the base address, and new_val becomes a copy of it. The reverse chain, `a[i]._00 = new_val = ...`, computes into the local and changes nothing.
 seen: main/Unknown/File_0x800a6304
+
+### Constant before a branch MWCC folds to `b` is in r4/r5, not r0 → the dead arm tested something that needed a load
+MWCC folds `li rZ, 0; cmplwi rZ, 0; beq` to `b` and deletes the dead arm's code after register allocation, so a load the arm made into r0 is gone but still pushed the zero off r0. captainSelect_handleInputs clears two debug-menu flags and then tests them. When the dead arm tested the flag it had just cleared, the test reused the zero's compare and the zero stayed in r0 (99.93). Testing a button on the input there instead gave the target's r4 (100). The bytes cannot show which value was tested.
+seen: menus/menus/captain_select/captain_select

@@ -319,11 +319,14 @@ void captainSelect_handleInputs(int port) {
     }
 
 commonTail:
+    /* Retail clears both debug menus every frame, so neither debug branch runs.
+     * The dead arm tested an input, not debugUnlockMenu; any button test gives
+     * the same bytes, so START is a guess. */
     capSelectState.debugCameraMenu = FALSE;
     capSelectState.debugUnlockMenu = FALSE;
 
     if (capSelectState.debugCameraMenu != 0) {
-        if (capSelectState.debugUnlockMenu != 0) {
+        if (input.newInput & INPUT_BUTTON_START) {
             capSelectState.debugCameraMenu = FALSE;
         } else {
             fn_2_14574(&input);
