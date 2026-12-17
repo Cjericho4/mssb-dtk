@@ -1,6 +1,8 @@
 
 #include "musyx/musyx_priv.h"
 
+VS vs;
+
 void vsInit() {
   u32 i;
   vs.numBuffers = 0;
