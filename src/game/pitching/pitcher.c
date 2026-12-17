@@ -1393,17 +1393,21 @@ void pitchInAirFunction(void) {
             }
         }
         {
-            f32 deltaY = g_Pitcher.ballCurrentPosition.y - g_Pitcher.pitchRelease.y;
-            f32 ballX = g_Pitcher.ballCurrentPosition.x;
-            f32 deltaPlateZ = g_Pitcher.frontOfPlateZ - g_Pitcher.pitchRelease.z;
+            f32 relX;
+            f32 deltaY;
+            f32 deltaZ;
+            f32 deltaX;
+            f32 deltaPlateZ;
 
+            deltaX = g_Pitcher.ballCurrentPosition.x - g_Pitcher.pitchRelease.x;
+            deltaZ = g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchRelease.z;
+            deltaY = g_Pitcher.ballCurrentPosition.y - g_Pitcher.pitchRelease.y;
+            relX = g_Pitcher.pitchRelease.x;
             g_Pitcher.frontOfPlateZ2 = g_Pitcher.frontOfPlateZ;
-            g_Pitcher.pitchLinearInterpolateX =
-                g_Pitcher.pitchRelease.x + ((ballX - g_Pitcher.pitchRelease.x) * deltaPlateZ) /
-                                               (g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchRelease.z);
+            deltaPlateZ = g_Pitcher.frontOfPlateZ - g_Pitcher.pitchRelease.z;
             // Both projections use the release X coordinate as the base.
-            g_Pitcher.pitchLinearInterpolateY =
-                g_Pitcher.pitchRelease.x + (deltaY * deltaPlateZ) / (g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchRelease.z);
+            g_Pitcher.pitchLinearInterpolateX = relX + (deltaX * deltaPlateZ) / deltaZ;
+            g_Pitcher.pitchLinearInterpolateY = relX + (deltaY * deltaPlateZ) / deltaZ;
         }
         if (g_Batter.hitByPitch != 0) {
             fn_3_6FFC4();
