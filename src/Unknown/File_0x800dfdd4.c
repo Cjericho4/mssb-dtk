@@ -418,7 +418,7 @@ s16 fn_800E0CC8(HVQM4Reader* reader) {
 }
 
 // Decodes run-length coded block modes for luma and packed chroma.
-void HVQM4DecodeIpicBlockModes(HVQM4Work* w) {
+void Ipic_BasisNumDec(HVQM4Work* w) {
     s32 run;
     HVQM4Cell* out;
     s32 rows;
@@ -1806,7 +1806,7 @@ void fn_800E4FF4(HVQM4Seq* seq, u8* data, u8* out) {
     readTree(&w->weightReader[0], FALSE, 2);
     w->escapeLow = 0x7F << data[0];
     w->escapeHigh = -0x80 << data[0];
-    HVQM4DecodeIpicBlockModes(w);
+    Ipic_BasisNumDec(w);
     fn_800E10B4(w);
     fn_800E11C8(w, (data[4] << 8) | data[5], (data[6] << 8) | data[7]);
     for (i = 0; i < 3; i++) {

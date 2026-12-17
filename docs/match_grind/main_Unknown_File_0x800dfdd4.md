@@ -25,11 +25,11 @@ they are not the original names.
 - SETUP_STREAM starts at the block base and advances by the header offset. The inline readTree takes the
   tree and stream separately from the reader before applying the sign and shift parameters.
 - Each HVQM4Cell holds a base byte followed by a mode byte, as read by HVQM4ReconstructIntraMacroblock. A post-increment
-  on the cell pointer when writing mode gives the chroma stores in HVQM4DecodeIpicBlockModes.
+  on the cell pointer when writing mode gives the chroma stores in Ipic_BasisNumDec.
   HVQM4ReconstructIntraMacroblock walks plane and cursor together with the loop locals declared before both pointers.
 - `decodeSymbol` reads the tree before the bit cursor. It handles weights and HVQM4DecodeMacroblockTags run lengths.
   Return the leaf directly. This gives both fn_800E1708 and fn_800E1BB4 a 0x30-byte frame.
-- `huffDecode` keeps the bit and value locals for HVQM4DecodeIpicBlockModes and HVQM4DecodeMacroblockTags.
+- `huffDecode` keeps the bit and value locals for Ipic_BasisNumDec and HVQM4DecodeMacroblockTags.
   fn_800E10B4, fn_800E3860 and fn_800E423C call fn_800E0CC8 out of line.
 - `getByte` (8 READ_BITs into an s16) is the leaf read of fn_800E0904; its locals give the target's 0x30 frame.
 - `blockMean` (mean of 16 sums, with an `s32 sum` local) ends fn_800E20A0 / fn_800E2310; its slot puts block/acc at
