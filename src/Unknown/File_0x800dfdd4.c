@@ -1736,7 +1736,8 @@ void fn_800E4B90(HVQM4Seq* seq, HVQM4Work* buf) {
 // Points `stream` at the data block stored at the given picture offset (size 0 = absent).
 #define SETUP_STREAM(stream, data, blocks, index)                          \
     do {                                                                    \
-        u8* _block = (blocks) + READ_BE32((data) + 8 + (index) * 4);       \
+        u8* _block = (blocks);                                              \
+        _block += READ_BE32((data) + 8 + (index) * 4);                      \
         (stream)->size = READ_BE32(_block);                                 \
         if ((stream)->size == 0) {                                          \
             (stream)->ptr = (stream)->start = NULL;                         \
