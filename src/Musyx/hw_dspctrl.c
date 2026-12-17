@@ -817,8 +817,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
           } else if ((dsp_vptr->smp_info.compType == 6) &&
                      (dsp_vptr->vSampleInfo.inLoopBuffer == 0) && (pb->streamLoopCnt != 0)) {
             tmp_addr = ((u32)dsp_vptr->vSampleInfo.loopBufferAddr >> 1) +
-                       dsp_vptr->vSampleInfo.loopBufferLength;
-            tmp_addr -= 1;
+                       (dsp_vptr->vSampleInfo.loopBufferLength - 1);
             dsp_vptr->smp_info.addr = dsp_vptr->vSampleInfo.loopBufferAddr;
             pb->addr.endAddressHi = tmp_addr >> 0x10;
             pb->addr.endAddressLo = tmp_addr;
