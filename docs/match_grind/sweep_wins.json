@@ -1105,5 +1105,14 @@
   "from": 99.548,
   "to": 100.0,
   "desc": "order parent,index,parentMtx,bone,actor,parentBone"
+ },
+ {
+  "rule": "decl",
+  "bucket": "SIZE_DIFF",
+  "unit": "main/Unknown/File_0x800dfdd4",
+  "function": "fn_800E46D4",
+  "from": 96.47,
+  "to": 97.024,
+  "desc": "swap declarations `HVQM4Work* w = seq->work;` / `s32 refSet;`"
  }
 ]
