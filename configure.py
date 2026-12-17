@@ -868,7 +868,7 @@ config.libs = [
             Object(Matching, "game/match_setup/character_loading.c"),
             Object(Matching, "game/hud/outs_indicator.c"),
             Object(Matching, "game/hud/toyfield_score_update.c"),
-            Object(NonMatching, "game/hud/hud_scoreboard.c"),
+            Object(Matching, "game/hud/hud_scoreboard.c"),
             Object(Matching, "game/match_setup/match_scene.c"),
             Object(Matching, "game/hud/hud_gauges.c"),
             Object(Matching, "game/stats/run_scoring.c"),
