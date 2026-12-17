@@ -813,7 +813,7 @@
   "rule": "decl",
   "bucket": "REG+imm+stack",
   "unit": "main/Unknown/File_0x800dfdd4",
-  "function": "fn_800E33AC",
+  "function": "HVQM4DecodeMacroblockTags",
   "from": 98.173,
   "to": 98.239,
   "desc": "swap declarations `s32 i;` / `s32 j;`"

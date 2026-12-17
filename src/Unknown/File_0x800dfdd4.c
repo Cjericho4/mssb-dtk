@@ -1138,7 +1138,7 @@ void fn_800E32E8(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
 
 // Tag the blocks of one macroblock. Mode 1 uses a constant tag. Other modes
 // include a Huffman-coded value for luma and packed chroma.
-void fn_800E33AC(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 mode, s32 flag) {
+void HVQM4DecodeMacroblockTags(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 mode, s32 flag) {
     HVQM4Cell* data;
     u16* index;
     s32 i;
@@ -1514,7 +1514,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
                         c->data[idx * 2] = c->dc += readEscaped(w, reader);
                     }
                 }
-                fn_800E33AC(w, cursor, 0, state);
+                HVQM4DecodeMacroblockTags(w, cursor, 0, state);
             } else {
                 cursor[0].dc = 0x7F;
                 cursor[1].dc = 0x7F;
@@ -1528,7 +1528,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
                     } while (v >= 0xFF);
                 }
                 modeRun--;
-                fn_800E33AC(w, cursor, tagFlag, state);
+                HVQM4DecodeMacroblockTags(w, cursor, tagFlag, state);
             }
             for (i = 0; i < 3; i++) {
                 HVQM4PlaneCursor* c = &cursor[i];

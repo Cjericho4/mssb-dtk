@@ -420,7 +420,7 @@ baseline: 92.24% [REORDER/OPCODE]
   [sweep 13f91a4d] loop: L11: for (j = 0; j < scale; ...) -> while -> 92.24% (same)
   [sweep 66067c43] loop: L11: for (j = 0; j < scale; ...) -> do/while -> 88.37% (worse)
 
-## fn_800E33AC (2026-12-09): 98.17% -> 98.24% (not applied)
+## HVQM4DecodeMacroblockTags (2026-12-09): 98.17% -> 98.24% (not applied)
 baseline: 98.17% [REG+imm+stack]
   [sweep 0baa9fcd] decl: swap declarations `u8 tag = (flag << 5) | ...` / `s32 i;` -> 98.17% (same)
   [sweep 9b4e9ba5] decl: swap declarations `s32 i;` / `s32 j;` -> 98.24% (better)
