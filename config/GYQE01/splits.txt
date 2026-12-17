@@ -1313,6 +1313,7 @@ Unknown/File_0x800a64e0.c:
 	extab       start:0x800065E0 end:0x80006618
 	extabindex  start:0x80008430 end:0x80008484
 	.text       start:0x800A64E0 end:0x800A6900
+	.bss        start:0x802E9F80 end:0x802EAF80
 	.bss        start:0x803C6990 end:0x803C6CF8 align:4 common
 
 Unknown/dvdsys.c:

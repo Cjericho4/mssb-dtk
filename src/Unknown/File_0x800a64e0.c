@@ -52,11 +52,11 @@ void SetReadParameters(AssetLoadInstructions *instructions, void *pCompressedDat
 
 /*================================================================================*/
 
-extern u8 lbl_802E9F80[2][0x1000];
+u8 lbl_802E9F80[0x1000];
 
 void StartThreadForReadingFromDisk()
 {
-    OSCreateThread(&gDataDecompressorValues.t, ReadDataFromDisk, NULL, lbl_802E9F80[1], sizeof(lbl_802E9F80[1]), 0x1f, 1);
+    OSCreateThread(&gDataDecompressorValues.t, ReadDataFromDisk, NULL, lbl_802E9F80 + sizeof(lbl_802E9F80), sizeof(lbl_802E9F80), 0x1f, 1);
     OSResumeThread(&gDataDecompressorValues.t);
 }
 
