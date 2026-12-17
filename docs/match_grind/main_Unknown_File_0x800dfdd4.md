@@ -1,4 +1,4 @@
-# main/Unknown/File_0x800dfdd4  (.text 98.12%, 18/33 functions matched)
+# main/Unknown/File_0x800dfdd4  (.text 98.13%, 18/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -17,10 +17,10 @@ they are not the original names.
 | fn_800E2580 | pending | 98.36 | Mode-6 copy: the `*cursor` temp is r3 and `dst + stride` r5 in the target, swapped here |
 | fn_800E2AB0 | exhausted | 91.27 | Target keeps &plane->data in r30; callee-saved numbering |
 | fn_800E2C18 | pending | 98.39 | Row pointer d is r9 and s1 r8 in the target, swapped here (all four cases) |
-| fn_800E32E8 | exhausted | 93.88 | Callee-saved numbering (cursor, scale) |
+| fn_800E32E8 | pending | 94.80 | Callee-saved numbering: target cursor r31 / scale r24, ours scale r31 / cursor r22 |
 | fn_800E33AC | pending | 98.27 | Frame 0x50 vs 0x68 (inline slots); volatile numbering |
 | fn_800E3860 | pending | 94.36 | Final store loop: target unrolls 2 rows per pass and indexes acc[i*4+1..3] with lwzx |
-| fn_800E3E3C | exhausted | 92.21 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
+| fn_800E3E3C | pending | 92.47 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
 | fn_800E40E4 | pending | 97.38 | Register numbering |
 | fn_800E423C | pending | 98.10 | Frame 0xA8 vs 0xD8; tag bits: target stores the getBit result into the run value's slot per branch |
 | fn_800E46D4 | pending | 97.02 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above |
@@ -92,6 +92,8 @@ worked:
 - Vertical and bilinear cases: row 1 starts with `s0 = s1; s1 += srcStride;` (94.3 -> 98.39).
 dead ends:
 - Bilinear case as a row loop with pointers (61.1) or as the reference's nested i/j loop (68.2).
+- The reference's helper layer: four static inline per-case helpers behind the same if chain (98.07); behind the
+  reference's nested `if (yFrac == 0)` dispatch (95.72, and 2C18 then inlines into its callers).
 - Copy case as a static inline helper (98.20); s0/s1/d declaration orders (no change or 98.20); d set before s0 (97.5).
 - match_sweep (1 round after the row-reuse change, nothing).
 next: The d/s1 swap is the same in every case, so look for one shared cause (yFrac live into the cases, or per-case
@@ -101,6 +103,12 @@ next: The d/s1 swap is the same in every case, so look for one shared cause (yFr
 worked:
 - `s32 off = *offset++` before the call; `x & 1` / `y & 1` at the call; `s32 i, j;` at the top;
   `u8* pred = src + off;` before the call (70.8 -> 93.88).
+- No `plane` local: every field read as `w->plane[i].` (93.88 -> 94.80).
+dead ends:
+- The reference's MotionComp shape (per-plane px/py, `(py >> 1) * width + (px >> 1)`, indexed blockOffset[j]),
+  with or without hpel locals (48.6, 58.1); src terms in y-then-x order (81.9).
+- Declaration order of plane/offset/src/scale (no change); `s32 scale` (91.2); cursor[i] (92.1, 93.0 without plane);
+  match_sweep with --perm (nothing).
 
 ## fn_800E33AC
 worked:
@@ -125,7 +133,9 @@ dead ends:
 worked:
 - Same src form as fn_800E32E8; `static inline copyRaw` for the mode-6 copy (55.5 -> 92.18).
 - copyRaw as a 4-row loop stepping dst: frame 0x70 like the target (92.21).
+- No `plane` local, fields read as `w->plane[i].` (92.47).
 dead ends:
+- lumaBase in the reference's order (90.2) or with `/ 2` (89.8); `(x >> 1)` first (no change).
 - xOdd/yOdd locals (90); inline per-block or per-plane helpers (46, not inlined); a `src + off` temporary; copyRaw
   with a second row pointer (87.8); match_sweep (2 rounds, nothing).
 
@@ -137,6 +147,7 @@ worked:
 dead ends:
 - match_sweep (2 rounds, nothing). Target numbers i r31, data r30, width r29, stride r28; ours puts the params first.
 - The reference's indexed shape (cursor[i], plane->blockIndex[j], neighbours through data[(idx +- n) * 2]) (86.2);
+  the reference's u32 mode / base (94.9, 94.1, both 91.7); no plane local (no change);
   cursor[i] instead of cursor++ (97.30, 97.38 with data before plane); body as a static inline behind a wrapper (82.9).
 - Diagnosis: GC/1.0, 1.1, 1.2.5n give the same scores for the whole unit, 1.3 and later are far worse, so the
   numbering is not a compiler-version effect.
@@ -161,7 +172,10 @@ worked:
 - `refSet` declared before `w` (match_sweep) (97.02).
 - `static inline readMV(reader, shift)`; shift and range in locals; cursor set-up after the two calls (83.7 -> 94.85).
 dead ends:
-- The reference's `getMVector(&mv, reader, bits)` as a static inline (96.11, frame 0x108).
+- The reference's `getMVector(&mv, reader, bits)` as a static inline (96.11, frame 0x108); calling readMV from it
+  leaves readMV out of line (74.4).
+- The reference's helper layer (resetMCHandler, setMCTop, setMCTarget, setMCNextBlk, setMCDownBlk as static
+  inlines): each one alone scores the same (reset 96.36), all together with getMVector 95.4; frame not reached.
 - getBit in readMV (87.4; with an `int bit` local 94.85, frame 0x110); range wrap in an inline (73.3, 93.2 with
   getBit; frames 0x100 / 0x118); match_sweep (2 rounds, nothing).
 
@@ -179,6 +193,10 @@ dead ends:
   the target gives the parameters (and their induction pointers) the lowest registers and the first loop counter
   r31; ours gives the parameters the highest. Same under GC/1.0-1.2.5n, so it comes from the source shape.
   Not explained by declaration order, an inline wrapper, or indexed vs walking cursors (see fn_800E40E4).
+  fn_800E32E8 breaks the pattern (target cursor r31), and matched fn_800E20A0 numbers its params r26-r31 in order.
+  Dropping the `plane` local helped 32E8 and 3E3C only. The reference's helper layering did not help anywhere it was
+  tried (2C18, 46D4, 40E4); the original 1.3 code is not split along the reference's (1.5) function lines below the
+  bl boundaries.
 - Reference source: Tilka/hvqm4 on GitHub (`h4m_audio_decode.c`, LGPL), a bit-exact clean-room decoder of HVQM4 1.3/1.5
   written against the unoptimised SDK in "PK: Out of the Shadows". It gives the SDK's function names and helper
   boundaries (our fn_ -> its name): 0488 init_global_constants, 07E8 setHVQPlaneDesc, 0904 _readTree, 0CC8 decodeHuff,

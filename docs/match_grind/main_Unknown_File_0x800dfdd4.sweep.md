@@ -1464,3 +1464,13 @@ baseline: 98.10% [SIZE_DIFF]
   [sweep 763f530f] compound: L99: c->outY += ... -> = c->outY + ... -> 98.10% (same)
   [sweep fa3bbdca] ternary: L16: tagFlag = c ? a : b -> if/else -> 97.07% (worse)
   [sweep 8bd77e06] ternary: L28: hi = c ? a : b -> if/else -> 98.10% (same)
+
+## fn_800E32E8 (2026-12-17): no improvement
+baseline: 94.80% [REORDER/OPCODE]
+  [sweep e6b5789f] type: L1: `s32 i, j;` s32 -> int -> 94.80% (same)
+  [sweep 2d1f9074] type: L1: `s32 i, j;` s32 -> u32 -> 92.45% (worse)
+  [sweep 9d5ec5a8] loop: L4: for (i = 0; i < 3; ...) -> while -> 94.80% (same)
+  [sweep 6e876854] loop: L4: for (i = 0; i < 3; ...) -> do/while -> 84.29% (regresses fn_800E46D4)
+  [sweep b6b1bd2e] loop: L9: for (j = 0; j < scale; ...) -> while -> 94.80% (same)
+  [sweep 22652f22] loop: L9: for (j = 0; j < scale; ...) -> do/while -> 89.90% (regresses fn_800E46D4)
+  [sweep 880c43d4] declarator: L1: `i, j` -> `j, i` -> 93.98% (worse)

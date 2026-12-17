@@ -1129,16 +1129,15 @@ void fn_800E32E8(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
     s32 i, j;
 
     for (i = 0; i < 3; i++) {
-        HVQM4Plane* plane = &w->plane[i];
-        s32* offset = plane->blockOffset;
-        u8* src = cursor->ref + ((x >> (plane->hShift + 1)) + (y >> (plane->vShift + 1)) * plane->width);
-        u8 scale = plane->scale;
+        s32* offset = w->plane[i].blockOffset;
+        u8* src = cursor->ref + ((x >> (w->plane[i].hShift + 1)) + (y >> (w->plane[i].vShift + 1)) * w->plane[i].width);
+        u8 scale = w->plane[i].scale;
 
         for (j = 0; j < scale; j++) {
             s32 off = *offset++;
             u8* pred = src + off;
 
-            fn_800E2C18(cursor->dstBuf + off, plane->width, pred, plane->width, x & 1, y & 1);
+            fn_800E2C18(cursor->dstBuf + off, w->plane[i].width, pred, w->plane[i].width, x & 1, y & 1);
         }
         cursor++;
     }
@@ -1368,11 +1367,10 @@ void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        HVQM4Plane* plane = &w->plane[i];
-        u16* index = plane->blockIndex;
-        s32* offset = plane->blockOffset;
-        u8* src = cursor->ref + ((x >> (plane->hShift + 1)) + (y >> (plane->vShift + 1)) * plane->width);
-        u8 scale = plane->scale;
+        u16* index = w->plane[i].blockIndex;
+        s32* offset = w->plane[i].blockOffset;
+        u8* src = cursor->ref + ((x >> (w->plane[i].hShift + 1)) + (y >> (w->plane[i].vShift + 1)) * w->plane[i].width);
+        u8 scale = w->plane[i].scale;
         u8** stream = &w->stream[i].ptr;
         s32 j;
 
@@ -1383,11 +1381,11 @@ void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
             u8 mode = cursor->data[idx * 2 + 1] & 0xF;
 
             if (mode == 6) {
-                copyRaw(dst, plane->width, stream);
+                copyRaw(dst, w->plane[i].width, stream);
             } else if (mode == 0) {
-                fn_800E2C18(dst, plane->width, src + off, plane->width, x & 1, y & 1);
+                fn_800E2C18(dst, w->plane[i].width, src + off, w->plane[i].width, x & 1, y & 1);
             } else {
-                fn_800E3860(w, dst, src + off, plane->width, mode, lumaBase, w->plane[0].width, i, x & 1, y & 1);
+                fn_800E3860(w, dst, src + off, w->plane[i].width, mode, lumaBase, w->plane[0].width, i, x & 1, y & 1);
             }
         }
         cursor++;
