@@ -9,7 +9,7 @@ s32 OSSignalSemaphore(OSSemaphore* sem);
 GXFifoObj* GXInit(void* base, u32 size);
 void fn_800AD054(int lo, int hi);
 void graphicPreRetraceCallback(u32 retraceCount);
-extern u8 lbl_802ED140[];
+static u8 lbl_802ED140[0x2000];
 
 GraphicState g_Graphic;
 GXColor lbl_803CBAD0 = { 0x00, 0x00, 0x00, 0xFF };

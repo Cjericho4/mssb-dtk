@@ -1361,6 +1361,7 @@ Unknown/graphic.c:
 	extabindex  start:0x80008544 end:0x8000858C
 	.text       start:0x800A7C08 end:0x800A8518
 	.rodata     start:0x800E77C8 end:0x800E7800
+	.bss        start:0x802ED140 end:0x802EF140
 	.bss        start:0x803C7420 end:0x803C77B8 align:4 common
 	.sdata      start:0x803CBAD0 end:0x803CBAD8
 	.sdata2     start:0x803CCED0 end:0x803CCEE0
