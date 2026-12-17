@@ -15,7 +15,13 @@ dead ends (current code):
 - helper taking no parameters, or only ballZ or veloZ: 99.17; loop written inline with the same statement order: 85.66
 - order of the dx/dy/dz/pc assignments and where velocity.z goes among them: no change
 - older dead ends (statement orders without the helper, 1750+ random orders, literal forms) were all on the pre-helper code
-next: try `f32 mound = 18.44f` style local for moundZ, a local for the velocity.z value, or a parameterised helper for the velocity block (shared shape with fn_3_70838); declaration sweeps inside the helper.
+- moundZ store moved to any other point: 98.1-98.3 or worse; pitchZ with the 18.44f literal: no change
+- dz, dx or dy as an inline expression instead of a local: 85.9 / 95.3 / 99.64; ballZ in the denominator: 85.7
+- operand swaps in the X/Y products, `-dx * vz / dz`, `-g / k` forms of velocity.z, parenthesised (100 - pc[4]) / 100.0f: none better
+- inside the helper: compound `*=`/`+=`, newVelo at function scope, split air-resistance product, `!pitchInAirInd`: no change
+- ballZ/veloZ in an inner block 97.87; veloZ passed as the readback expression 98.19; ballZ passed as the expression: same 99.69
+- match_sweep on the new code: no change
+next: the permutation is in colouring, not order. Untested: velocity block as its own static inline (fn_3_70838 has the same dx/dy/dz shape), and the loop helper declared with s32/u16 frame or returning the frame instead of storing it.
 
 ## Open questions
 - Enum-shaped values with no enum: ChargePitchType, TypeOfPitch (2 = change-up), nonCaptainStarPitch.
