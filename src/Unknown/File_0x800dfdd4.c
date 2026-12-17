@@ -16,14 +16,8 @@ typedef struct HVQM4Plane {
     /* 0x0A */ u16 rows;     // block rows
     /* 0x0C */ u16 stride;   // cols + 2 (guard cells)
     /* 0x0E */ u16 rowCount; // rows + 2
-    /* 0x10 */ u16 _10;
-    /* 0x12 */ u16 _12;
-    /* 0x14 */ u16 _14;
-    /* 0x16 */ u16 _16;
-    /* 0x18 */ s32 _18;
-    /* 0x1C */ s32 _1C;
-    /* 0x20 */ s32 _20;
-    /* 0x24 */ s32 _24;
+    /* 0x10 */ u16 blockIndex[4];  // cell index of each block of a macroblock: 0, stride, stride + 1, 1
+    /* 0x18 */ s32 blockOffset[4]; // pixel offset of each block of a macroblock
     /* 0x28 */ u16 width;
     /* 0x2A */ u16 height;
     /* 0x2C */ s32 pixels;
@@ -291,12 +285,12 @@ void fn_800E07E8(HVQM4Seq* seq, s32 index, u8 hSampling, u8 vSampling) {
     plane->rows = seq->height / (vSampling * 4);
     plane->stride = plane->cols + 2;
     plane->rowCount = plane->rows + 2;
-    plane->_10 = 0;
-    plane->_16 = 1;
-    plane->_14 = (plane->_12 = plane->stride) + 1;
-    plane->_18 = 0;
-    plane->_24 = 4;
-    plane->_20 = (plane->_1C = plane->width << 2) + 4;
+    plane->blockIndex[0] = 0;
+    plane->blockIndex[3] = 1;
+    plane->blockIndex[2] = (plane->blockIndex[1] = plane->stride) + 1;
+    plane->blockOffset[0] = 0;
+    plane->blockOffset[3] = 4;
+    plane->blockOffset[2] = (plane->blockOffset[1] = plane->width << 2) + 4;
 }
 
 // Reads the next bit (MSB first), refilling the byte when exhausted.
@@ -506,13 +500,24 @@ static inline s32 readEscaped(HVQM4Work* w, HVQM4Reader* reader) {
     return sum;
 }
 
+// Returns the next DC delta of plane k; zero deltas are run-length coded.
+static inline s32 getDeltaDC(HVQM4Work* w, s32 k, s32* run) {
+    if (*run == 0) {
+        s16 delta = readEscaped(w, &w->dcReader[k]);
+
+        if (delta == 0) {
+            *run = fn_800E0CC8(&w->dcRunReader[k]);
+        }
+        return delta;
+    }
+    --*run;
+    return 0;
+}
+
 // Decodes the three DC planes: each cell is the previous row's neighbour plus a Huffman
 // delta (with escape sums), zero deltas run-length coded.
 void fn_800E10B4(HVQM4Work* w) {
     s32 k;
-    u8* prev;
-    s32 n;
-    s32 pred;
 
     for (k = 0; k < 3; k++) {
         HVQM4Plane* plane = &w->plane[k];
@@ -523,24 +528,13 @@ void fn_800E10B4(HVQM4Work* w) {
         s32 run = 0;
 
         while (rows > 0) {
-            prev = dst - stride2;
-            pred = *prev;
-            n = cols;
+            s32 n = cols;
+            u8* prev = dst - stride2;
+            s32 pred = *prev;
 
             while (n > 0) {
-                s32 delta;
-                s32 val;
+                s32 val = pred + getDeltaDC(w, k, &run);
 
-                if (run == 0) {
-                    delta = (s16)readEscaped(w, &w->dcReader[k]);
-                    if (delta == 0) {
-                        run = fn_800E0CC8(&w->dcRunReader[k]);
-                    }
-                } else {
-                    delta = 0;
-                    run--;
-                }
-                val = pred + delta;
                 pred = (*(prev += 2) + (u8)val + 1) >> 1;
                 *dst = val;
                 n--;
@@ -1136,7 +1130,7 @@ void fn_800E32E8(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
 
     for (i = 0; i < 3; i++) {
         HVQM4Plane* plane = &w->plane[i];
-        s32* offset = &plane->_18;
+        s32* offset = plane->blockOffset;
         u8* src = cursor->ref + ((x >> (plane->hShift + 1)) + (y >> (plane->vShift + 1)) * plane->width);
         u8 scale = plane->scale;
 
@@ -1161,7 +1155,7 @@ void fn_800E33AC(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 mode, s32 flag) {
         for (i = 0; i < 3; i++) {
             HVQM4Plane* plane = &w->plane[i];
             u8* data = cursor[i].data;
-            u16* index = &plane->_10;
+            u16* index = plane->blockIndex;
             s32 scale = plane->scale;
 
             for (j = 0; j < scale; j++) {
@@ -1172,7 +1166,7 @@ void fn_800E33AC(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 mode, s32 flag) {
         HVQM4Reader* valueReader = &w->valueReader[0];
         HVQM4Reader* runReader = &w->runReader[0];
         u8* data = cursor[0].data;
-        u16* index = &w->plane[0]._10;
+        u16* index = w->plane[0].blockIndex;
         s16 v;
         s32 scale = w->plane[0].scale;
 
@@ -1198,7 +1192,7 @@ void fn_800E33AC(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 mode, s32 flag) {
             HVQM4Reader* runReader2 = &w->runReader[1];
             u8* dataU = cursor[1].data;
             u8* dataV = cursor[2].data;
-            u16* index2 = &plane1->_10;
+            u16* index2 = plane1->blockIndex;
             s32 scale2 = plane1->scale;
 
             for (j = 0; j < scale2; j++) {
@@ -1375,8 +1369,8 @@ void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
 
     for (i = 0; i < 3; i++) {
         HVQM4Plane* plane = &w->plane[i];
-        u16* index = &plane->_10;
-        s32* offset = &plane->_18;
+        u16* index = plane->blockIndex;
+        s32* offset = plane->blockOffset;
         u8* src = cursor->ref + ((x >> (plane->hShift + 1)) + (y >> (plane->vShift + 1)) * plane->width);
         u8 scale = plane->scale;
         u8** stream = &w->stream[i].ptr;
@@ -1410,8 +1404,8 @@ void fn_800E40E4(HVQM4Work* w, HVQM4PlaneCursor* cursor) {
         s32 width = plane->width;
         s32 stride = plane->stride;
         u8 scale = plane->scale;
-        u16* index = &plane->_10;
-        s32* offset = &plane->_18;
+        u16* index = plane->blockIndex;
+        s32* offset = plane->blockOffset;
         s32 j;
 
         for (j = 0; j < scale; j++) {
@@ -1503,7 +1497,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
                     HVQM4PlaneCursor* c = &cursor[i];
                     HVQM4Plane* plane = &w->plane[i];
                     HVQM4Reader* reader = &w->dcReader[i];
-                    u16* index = &plane->_10;
+                    u16* index = plane->blockIndex;
                     s32 scale = plane->scale;
 
                     for (j = 0; j < scale; j++) {

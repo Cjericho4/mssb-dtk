@@ -13,7 +13,7 @@ they are not the original names.
 |---|---|---|---|
 | fn_800DFDD4 | pending | 96.62 | Header sample insert form; target hoists `channels - 8` into r10 |
 | fn_800E0D60 | pending | 99.95 | One volatile register in the chroma store (`v & 0xF` temp is r11 in the target) |
-| fn_800E10B4 | pending | 94.13 | Callee-saved numbering (k is r15 in the target), an extra copy for prev |
+| fn_800E10B4 | pending | 94.28 | Callee-saved numbering; prev is computed into a temp and copied (target: straight into its register) |
 | fn_800E2580 | pending | 98.36 | Mode-6 copy: the `*cursor` temp is r3 and `dst + stride` r5 in the target, swapped here |
 | fn_800E2AB0 | exhausted | 91.27 | Target keeps &plane->data in r30; callee-saved numbering |
 | fn_800E2C18 | pending | 98.39 | Row pointer d is r9 and s1 r8 in the target, swapped here (all four cases) |
@@ -45,6 +45,8 @@ worked:
   result (96.62, frame matches).
 dead ends:
 - Header sample in every spelling (operand order, hi/lo locals and types, `+` vs `|`, src[1] twice, masked forms).
+- Header as one 16-bit value masked with 0xFF80 / 0x7F (u16 93.7, s32 93.8, s16 91.6); the reference's
+  `sample = hi; sample <<= 8; sample |= lo & 0x80` (83.2).
   The target builds it as rlwinm(lo & 0x80) + rlwimi(hi << 8).
 
 ## fn_800E0D60
@@ -61,8 +63,12 @@ worked:
 - Readers addressed as `&w->dcReader[k]` and run reader through its own array; delta as `(s16)` of readEscaped;
   `val = pred + delta`, next predictor loaded, then `*dst = val`; cols declared before dst/rows; `n` before `pred`
   (70 -> 94.13).
+- The reference's getDeltaDC as `static inline s32 getDeltaDC(w, k, s32* run)` with an `s16 delta` inside (target's
+  extsh pair and k in r15 now match); n/prev/pred declared in the row block, n first (94.28).
 dead ends:
 - delta as s16 (87.5); prev/pred/n back in the row block (93.5); delta/val at top; for loop for n; u8 val.
+- getDeltaDC returning s16 (89.1) or with an s32 delta (92.0, 85.5); the reference's running u8/s32 `value` loop (85).
+- With getDeltaDC: other declaration orders for prev/pred/n (94.06).
 
 ## fn_800E2580
 worked:
@@ -98,6 +104,8 @@ worked:
 - plane->scale in a local per loop; `plane1 = &w->plane[1]` for the second half; `j` before `i` (72.5 -> 98.27).
 dead ends:
 - huffDecode body variants (see Shared helpers): frames 0x38-0x60, none 0x50 with the other users intact.
+- The reference's decode_PB_cc shape (indexed blockIndex[i], run test first, huff != 0 first; u8 or u32 tag; with
+  early return or else) (50.8-51.4).
 next: Find the decode body that gives the target's 0x50 frame without r28.
 
 ## fn_800E3860
@@ -119,10 +127,16 @@ dead ends:
   with a second row pointer (87.8); match_sweep (2 rounds, nothing).
 
 ## fn_800E40E4
+types: plane offsets are `blockIndex[4]` / `blockOffset[4]` (the reference's mcb_offset / pb_offset); target has no
+  mode-8 branch here, unlike the reference (1.5).
 worked:
 - Scale hoisted, mode as u8, down neighbour fetched after left and right (97.4).
 dead ends:
 - match_sweep (2 rounds, nothing). Target numbers i r31, data r30, width r29, stride r28; ours puts the params first.
+- The reference's indexed shape (cursor[i], plane->blockIndex[j], neighbours through data[(idx +- n) * 2]) (86.2);
+  cursor[i] instead of cursor++ (97.30, 97.38 with data before plane); body as a static inline behind a wrapper (82.9).
+- Diagnosis: GC/1.0, 1.1, 1.2.5n give the same scores for the whole unit, 1.3 and later are far worse, so the
+  numbering is not a compiler-version effect.
 
 ## fn_800E423C
 worked:
@@ -150,7 +164,9 @@ dead ends:
 worked:
 - READ_BE32 macro; SETUP_STREAM with a `blocks` local; READ_TREE copies the reader into a local (50 -> 97.8 / 97.2).
 dead ends:
-- `blocks` / `w` declaration and assignment orders (no change); SETUP as a static inline on HVQM4Stream (97.38);
+- `blocks` / `w` declaration and assignment orders (no change); `i` as u32/int, in block scope, or a while loop
+  (no change; target gives the final loop's i r30 and the plane pointer r28, ours the reverse);
+- READ_TREE setting the two globals before taking the reader / tree (95.9 / 94.0, and without the `_r` local 94.5 / 93.2); SETUP as a static inline on HVQM4Stream (97.38);
   READ_TREE as a static inline (4FF4 97.45, 5940 86.0).
 
 ## Open questions
@@ -165,6 +181,8 @@ dead ends:
 - The three .bss tables (lbl_80328DA0 clamp, lbl_80328FA0 16-step reciprocal, lbl_80328FE0 1/n) keep their
   placeholder names. symbols.txt split lbl_80328FA0 (0x840) into 0x40 + lbl_80328FE0 0x800: fn_800E0488 fills them
   in two loops and fn_800E1708 / 1BB4 index the first only with a 4-bit difference.
+- HVQM4Plane +0x10 / +0x18 are the per-macroblock block index and pixel offset tables (reference: mcb_offset /
+  pb_offset), now arrays.
 - HVQM4Stream matches the first 0x10 bytes of HVQM4Reader (ptr, start, size, cur, mask), so the reader may be a
   {stream, tree} pair in the original. Measured only through a cast (see Shared helpers).
 - fn_800E11C8 mixes `int` (cols, rows, copyW) and `s32` locals; the `int` ones are what the target's scheduling needs.
