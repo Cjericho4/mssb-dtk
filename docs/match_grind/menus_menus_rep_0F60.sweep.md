@@ -81,3 +81,12 @@ baseline: 99.96% [REG:g_vs]
   [sweep 79aa3f2b] cast: L41: (void*)rec->files[..] -> ((void**)rec->files)[..] -> 99.96% (same)
   [sweep 956b01ff] cast: L132: (void*)rec->files[..] -> ((void**)rec->files)[..] -> 99.96% (same)
   [sweep fed65176] cast: L134: (void*)rec->files[..] -> ((void**)rec->files)[..] -> 99.96% (same)
+
+## fn_2_8D9DC (2026-12-17): no improvement
+baseline: 99.32% [NONREG:]
+  [sweep 68054550] decl: swap declarations `s32 i;` / `s16 modelSlot;` -> 99.32% (same)
+  [sweep 173331a7] type: L1: `s32 i;` s32 -> int -> 99.32% (same)
+  [sweep 0ac21e81] type: L1: `s32 i;` s32 -> u32 -> 98.80% (worse)
+  [sweep 5f16f151] type: L2: `s16 modelSlot;` s16 -> int -> 98.49% (worse)
+  [sweep f382cd0f] loop: L5: for (i = 0; i < lbl_2_bss_1...; ...) -> while -> 99.32% (same)
+  [sweep 72827be8] loop: L5: for (i = 0; i < lbl_2_bss_1...; ...) -> do/while -> 93.77% (worse)
