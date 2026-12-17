@@ -124,6 +124,7 @@ Unknown/objinit.c:
 	.text       start:0x80022DAC end:0x80023B04
 	.rodata     start:0x800E6698 end:0x800E6708
 	.bss        start:0x8017EB40 end:0x8017EC00
+	.sbss       start:0x803CBC58 end:0x803CBC60
 	.sdata2     start:0x803CC560 end:0x803CC568
 
 Unknown/File_0x80023b04.c:
