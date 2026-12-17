@@ -41,7 +41,7 @@ extern DrawingSceneStruct *currentDrawingItem;
 extern s32 lbl_2_data_38BC[];
 extern u8 *lbl_2_bss_1A824C;
 
-extern f32 lbl_2_bss_B640;
+f32 lbl_2_bss_B640;
 
 extern void fn_80062890(s32 arg0);
 void fn_2_3FA14(void);

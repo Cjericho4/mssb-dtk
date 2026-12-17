@@ -20,7 +20,8 @@ typedef struct TitlePrompt {
 } TitlePrompt;
 
 extern TitleScreenWork lbl_2_bss_340234;
-extern TitlePrompt *lbl_2_bss_B2C0;
+static u8 lbl_2_bss_B2C4[0x37C];
+TitlePrompt *lbl_2_bss_B2C0;
 extern menuControlStruct *menuControlVariables;
 extern u8 cardCheck[];
 extern u8 lbl_80366158[];

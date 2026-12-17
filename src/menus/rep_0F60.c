@@ -306,7 +306,7 @@ typedef struct Rep0F60AnimSet {
 
 extern Rep0F60AnimSet lbl_2_bss_3401C0;
 extern Rep0F60AnimSet *lbl_2_bss_3401BC;
-extern f32 lbl_2_bss_B2B8;
+f32 lbl_2_bss_B2B8;
 void *memcpy(void *dst, const void *src, u32 size);
 void fn_800BD548(void *actor, int mode, ...);
 

@@ -33,6 +33,12 @@ typedef struct {
     E(s16, BOOL) animated;
 } Rep0DEModelCell;
 
+u8 lbl_2_bss_B2A5;
+u8 lbl_2_bss_B2A4;
+f32 lbl_2_bss_B2A0;
+f32 lbl_2_bss_B29C;
+u8 lbl_2_bss_B298[4];
+
 static Rep0DEModelCell lbl_2_data_2E608[4][30] = {
     {
         { 0, 0, TRUE },
