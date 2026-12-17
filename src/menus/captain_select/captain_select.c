@@ -1,3 +1,4 @@
+#define REP_HEADER_DATA_FN getRepHeaderData_menus_captain_select
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "menus/captain_select/captain_select.h"
 #include "challenge/unlocks.h"
