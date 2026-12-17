@@ -305,6 +305,7 @@ Unknown/File_0x8004a1bc.c:
 	extab       start:0x80006090 end:0x80006098
 	extabindex  start:0x80007C38 end:0x80007C44
 	.text       start:0x8004A1BC end:0x8004A2BC
+	.data       start:0x800FB5B0 end:0x800FB5C0
 
 Unknown/File_0x8004a2bc.c:
 	extab       start:0x80006098 end:0x800060A0
