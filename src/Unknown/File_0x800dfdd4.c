@@ -854,7 +854,7 @@ s32 fn_800E2310(HVQM4Work* w, s32* out, u8 count, u8* base, s32 stride, s32 k) {
 
 // Mode 6 copies a raw 4x4 block from the stream. Other modes rescale the weighted
 // block sums around `base` and saturate them through the clamp table.
-void fn_800E2580(HVQM4Work* w, u8* dst, s32 stride, u8 base, u8 mode, s32 k) {
+void HVQM4DecodeRawOrWeightedBlock(HVQM4Work* w, u8* dst, s32 stride, u8 base, u8 mode, s32 k) {
     s32 sums[16];
     u8* clamp = lbl_80328DA0;
 
@@ -937,7 +937,7 @@ void fn_800E2898(HVQM4Work* w, u8* dst, s32 stride, HVQM4BlockCtx* ctx) {
         row[0] = fill;
         ctx->last = fill;
     } else {
-        fn_800E2580(w, dst, stride, ctx->base, ctx->mode, ctx->k);
+        HVQM4DecodeRawOrWeightedBlock(w, dst, stride, ctx->base, ctx->mode, ctx->k);
         ctx->last = ctx->nextBase;
     }
     ctx->upper += 2;
@@ -1419,7 +1419,7 @@ void fn_800E40E4(HVQM4Work* w, HVQM4PlaneCursor* cursor) {
 
                 fn_800E156C(dst, width, base, upV, downV, leftV, rightV);
             } else {
-                fn_800E2580(w, dst, width, base, mode, i);
+                HVQM4DecodeRawOrWeightedBlock(w, dst, width, base, mode, i);
             }
         }
         cursor++;

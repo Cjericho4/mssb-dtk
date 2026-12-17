@@ -964,7 +964,7 @@ baseline: 99.95% [REG:gv]
   [sweep d2d707b9] compound: L70: outU += ... -> = outU + ... -> 99.95% (same)
   [sweep 96b8871c] compound: L71: outV += ... -> = outV + ... -> 99.95% (same)
 
-## fn_800E2580 (2026-12-11): no improvement
+## HVQM4DecodeRawOrWeightedBlock (2026-12-11): no improvement
 baseline: 98.36% [REG:gv]
   [sweep b175a74f] decl: swap declarations `s32 sums[16];` / `u8* tbl = lbl_80328DA0;` -> 98.36% (same)
   [sweep 288fc024] type: L1: `s32 sums[16];` s32 -> int -> - (build failed)
