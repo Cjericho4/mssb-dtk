@@ -68,85 +68,61 @@ void fn_800BE09C(ActorObjectTable* table, ShadowCamera* cam) {
 
 f32 lbl_803CBB68 = 20.0f;
 
-void fn_800BE158(ShadowCamera* camera, ShadowCamera* other) {
-    Vec tmp;
-    f32* c;
-    f32* src;
-    f32 ratio;
-    f32 mag;
-    f32 span;
+void fn_800BE158(ShadowCamera* shadow, ShadowCamera* camera) {
+    Vec v;
     f32 extent;
-    f32 scale;
-    f32 neg;
-    f32 (*proj)[4];
-    f32 (*light)[4];
-    s32 ix;
-    s32 iz;
+    f32 t;
+    f32 dist;
+    f32 back;
+    f32 sx;
+    f32 sz;
+    f32 size;
 
-    c = (f32*)camera;
-    src = (f32*)other;
-
-    ratio = src[1] / (src[1] - src[7]);
-    PSVECSubtract((Vec*)(src + 6), (Vec*)other, &tmp);
-    PSVECScale(&tmp, ratio, &tmp);
-    mag = PSVECMag(&tmp);
-    PSVECAdd((Vec*)other, &tmp, &tmp);
-
-    scale = 100.0f;
+    t = camera->eye.y / (camera->eye.y - camera->target.y);
+    PSVECSubtract(&camera->target, &camera->eye, &v);
+    PSVECScale(&v, t, &v);
+    dist = PSVECMag(&v);
+    PSVECAdd(&camera->eye, &v, &v);
+    back = 100.0f;
     if (drawShadows.pointCount != 0) {
-        ix = (s32)(drawShadows.bounds[0][1] - drawShadows.bounds[0][0]);
-        iz = (s32)(drawShadows.bounds[2][1] - drawShadows.bounds[2][0]);
-        if (ix < 0) {
-            ix = -ix;
+        sx = __abs((s32)(drawShadows.bounds[0][1] - drawShadows.bounds[0][0]));
+        sz = __abs((s32)(drawShadows.bounds[2][1] - drawShadows.bounds[2][0]));
+        extent = (sx >= sz ? sx : sz) / 1.4f;
+        if (extent < 15.0f) {
+            extent = 15.0f;
         }
-        if (iz < 0) {
-            iz = -iz;
-        }
-        extent = (f32)ix;
-        if ((f32)iz > extent) {
-            extent = (f32)iz;
-        }
-        span = extent / 1.4f;
-        if (span < 15.0f) {
-            span = 15.0f;
-        }
-        c[6] = (drawShadows.bounds[0][0] + drawShadows.bounds[0][1]) * 0.5f;
-        c[7] = 0.0f;
-        c[8] = (drawShadows.bounds[2][0] + drawShadows.bounds[2][1]) * 0.5f;
+        shadow->target.x = (drawShadows.bounds[0][0] + drawShadows.bounds[0][1]) / 2.0f;
+        shadow->target.y = 0.0f;
+        shadow->target.z = (drawShadows.bounds[2][0] + drawShadows.bounds[2][1]) / 2.0f;
     } else {
-        c[6] = 0.0f;
-        c[7] = 0.0f;
-        c[8] = 0.0f;
-        span = 10.0f;
+        extent = 10.0f;
+        shadow->target.x = 0.0f;
+        shadow->target.y = 0.0f;
+        shadow->target.z = 0.0f;
     }
-
-    proj = (f32 (*)[4])((u8*)camera + 0x70);
-    light = (f32 (*)[4])((u8*)camera + 0xB0);
-
-    if (span < lbl_803CBB68 || mag > 23.0f) {
-        neg = -span;
-        C_MTXOrtho(proj, neg, span, span, neg, c[11], c[12]);
-        GXSetProjection(proj, GX_ORTHOGRAPHIC);
-        C_MTXLightOrtho(light, span, neg, span, neg, 0.5f, 0.5f, 0.5f, 0.5f);
+    if (extent < lbl_803CBB68 || dist > 23.0f) {
+        C_MTXOrtho(shadow->projection, -extent, extent, extent, -extent, shadow->nearPlane, shadow->farPlane);
+        GXSetProjection(shadow->projection, GX_ORTHOGRAPHIC);
+        C_MTXLightOrtho(shadow->mtxB0, extent, -extent, extent, -extent, 0.5f, 0.5f, 0.5f, 0.5f);
     } else {
-        scale = (src[1] - 2.0f) * 2.5f;
-        if (scale > -20.0f) {
-            scale = -20.0f;
+        back = 2.5f * (camera->eye.y - 2.0f);
+        if (back > -20.0f) {
+            back = -20.0f;
         }
-        c[6] = tmp.x;
-        c[7] = 0.0f;
-        c[8] = tmp.z;
-        scale = scale * -1.0f;
-        C_MTXOrtho(proj, -12.0f, 12.0f, 12.0f, -12.0f, c[11], c[12]);
-        GXSetProjection(proj, GX_ORTHOGRAPHIC);
-        C_MTXLightOrtho(light, 12.0f, -12.0f, 12.0f, -12.0f, 0.5f, 0.5f, 0.5f, 0.5f);
+        shadow->target.x = v.x;
+        shadow->target.y = 0.0f;
+        shadow->target.z = v.z;
+        size = 12.0f;
+        back *= -1.0f;
+        C_MTXOrtho(shadow->projection, -size, size, size, -size, shadow->nearPlane, shadow->farPlane);
+        GXSetProjection(shadow->projection, GX_ORTHOGRAPHIC);
+        C_MTXLightOrtho(shadow->mtxB0, size, -size, size, -size, 0.5f, 0.5f, 0.5f, 0.5f);
     }
-
-    PSVECScale((Vec*)(c + 13), scale, &tmp);
-    PSVECAdd((Vec*)(c + 6), &tmp, (Vec*)camera);
-    c[4] = (f32)drawShadows.unk4D;
-    C_MTXLookAt(camera->viewMtx, (Vec*)camera, (Vec*)(c + 3), (Vec*)(c + 6));
-    PSMTXConcat(light, camera->viewMtx, light);
+    PSVECScale(&shadow->lightDir, back, &v);
+    PSVECAdd(&shadow->target, &v, &shadow->eye);
+    shadow->up.y = drawShadows.unk4D;
+    C_MTXLookAt(shadow->viewMtx, &shadow->eye, &shadow->up, &shadow->target);
+    PSMTXConcat(shadow->mtxB0, shadow->viewMtx, shadow->mtxB0);
 }
 
 extern u8 g_Graphic[0x398];

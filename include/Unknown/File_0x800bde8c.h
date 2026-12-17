@@ -12,10 +12,15 @@ struct _ShadowState;
 typedef void (*ShadowCallback)(struct ActorObjectTable** table, struct _ShadowState* state);
 
 typedef struct _ShadowCamera {
-    /*0x00*/ u8 _00[0x34];
+    /*0x00*/ Vec eye;
+    /*0x0C*/ Vec up;
+    /*0x18*/ Vec target;
+    /*0x24*/ u8 _24[0x2C - 0x24];
+    /*0x2C*/ f32 nearPlane;
+    /*0x30*/ f32 farPlane;
     /*0x34*/ Vec lightDir;
     /*0x40*/ Mtx viewMtx;
-    /*0x70*/ u8 _70[0xB0 - 0x70];
+    /*0x70*/ Mtx44 projection;
     /*0xB0*/ Mtx mtxB0;
 } ShadowCamera; // size: 0xE0
 
@@ -50,7 +55,7 @@ void fn_800BDEA0(void);
 void fn_800BDF70(StadiumModel* model);
 void fn_800BDFE0(struct ActorObjectTable* table);
 void fn_800BE09C(struct ActorObjectTable* table, ShadowCamera* cam);
-void fn_800BE158(ShadowCamera* camera, ShadowCamera* other);
+void fn_800BE158(ShadowCamera* shadow, ShadowCamera* camera);
 void fn_800BE498(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void fn_800BEC30(u8 count);
 
