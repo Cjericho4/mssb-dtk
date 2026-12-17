@@ -4,7 +4,7 @@
 extern void DCStoreRange(void* addr, u32 nBytes);
 extern f32 sndCos(f32 x);
 extern f32 sndSqrt(f32 v);
-extern u32 lbl_803CC35C;
+extern u32 dspCompressorOn;
 
 static volatile const u16 itdOffTab[128] = {
     0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  1,  1,  1,  1,  1,  1,  2,  2,  2,  2,  2,  3,  3,  3,  3,  3,  4,  4,  4,  4,
@@ -609,7 +609,7 @@ void hwDisableHRTF() { dspHRTFOn = FALSE; }
 
 void hwEnableCompressor(void)
 {
-  lbl_803CC35C = 1;
+  dspCompressorOn = 1;
 }
 
 u32 hwGetVirtualSampleID(u32 v)

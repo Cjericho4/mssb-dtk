@@ -249,6 +249,11 @@ f32 lbl_3_data_188E0 = 0.1f;
 extern UIRecordDescriptor lbl_3_data_10D3C[];
 extern void fn_80035750(void* a, void* b, int c);
 
+typedef struct _PalaceSandObj {
+    /*0x00*/ u8 _00[0xA0];
+    /*0xA0*/ s32 phase;
+} PalaceSandObj;
+
 typedef struct _PalaceIdObj {
     /*0x00*/ u8 _00[0xC0];
     /*0xC0*/ u8 id;
@@ -292,35 +297,32 @@ static inline SND_VOICEID palacePlayHazardSfx(s32 sound) {
     return voice;
 }
 
-static inline void palaceNadoInitQuat(PalaceNadoObj* nado) {
-    CTRLGetQuat((Control*)(((PalaceModelRoot*)nado->model->root)->next->ctrlBlock + 0x1C), &nado->quat.x,
-                &nado->quat.y, &nado->quat.z, &nado->quat.w);
-    fn_3_D1110(nado);
-}
-
 // .text:0x000D67CC size:0x2244 mapped:0x80715860
 void loadWarioPalace(void** files) {
-    PalaceChompPlacement* chompCfg;
-    PalaceChompPlacement* spinCfg;
+    Mtx m;
+    Vec v;
+    u32 usedAnims;
+    StadiumObject* o;
+    StadiumObject* chompObj;
     PalaceTornadoPlacement* tornadoCfg;
     PalaceSandPlacement* sandCfg;
     PalaceSandStarPlacement* starCfg;
     PalaceSandStarPlacement* sunCfg;
-    PalaceActEffect* effects;
-    StadiumObject* o;
-    StadiumObject* chompObj;
-    u32* ids;
+    PalaceChompPlacement* chompCfg;
     StadiumLink* chain;
-    StadiumObject* link;
+    PalaceActEffect* effect;
+    u32* ids;
     u32 n;
     u32 idx;
     u32 chompCount;
-    u32 propCount;
-    u32 chompAnims;
     u32 tornadoCount;
     u32 sandCount;
     u32 starCount;
     u32 sunCount;
+    u32 propCount;
+    u32 chompAnims;
+    u32 i;
+    u32 k;
     u32 chompBodyBase;
     u32 linkAnim;
     u32 tornadoBase;
@@ -329,17 +331,14 @@ void loadWarioPalace(void** files) {
     u32 sandBase;
     u32 starBase;
     u32 sunBase;
-    u32 usedAnims;
-    u32 i;
-    u32 j;
-    u32 k;
     StadiumObject* entry;
-    Mtx m;
-    Vec v;
-    f32 angle;
-    u8 done = FALSE;
+    StadiumObject* link;
+    PalaceNadoObj* nado;
+    f32 rot;
+    u8 done;
 
     stadiumObjectCollision.preUpdateFunc = updateGameStatusFlag;
+    done = FALSE;
     n = 0;
     ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, sizeof(palaceFileTypes) * sizeof(u32));
     processStadiumFileObjects(palaceFileTypes, sizeof(palaceFileTypes), (u8*)files, ids);
@@ -398,23 +397,20 @@ void loadWarioPalace(void** files) {
     stadiumObjectCollision.propCount = propCount;
     hugeAnimStruct.actorTables[3] = ActorObjectInitTable(propCount);
 
-    for (i = 0; i < chompCount; i++) {
+    for (i = 0; i < chompCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[i + 1]], 0, 0);
-        idx++;
     }
     chompBodyBase = idx;
-    for (i = 0; i < chompAnims; i++) {
+    for (i = 0; i < chompAnims; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
         actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[3] + 2]);
-        idx++;
     }
     linkAnim = idx;
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
     idx++;
     tornadoBase = idx;
-    for (i = 0; i < tornadoCount; i++) {
+    for (i = 0; i < tornadoCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
-        idx++;
     }
     ringAnim = idx;
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[6]], 0, 0);
@@ -423,20 +419,17 @@ void loadWarioPalace(void** files) {
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[7]], 0, 0);
     idx++;
     sandBase = idx;
-    for (i = 0; i < sandCount; i++) {
+    for (i = 0; i < sandCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[8]], 0, 0);
         actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[8] + 2]);
-        idx++;
     }
     starBase = idx;
-    for (i = 0; i < starCount; i++) {
+    for (i = 0; i < starCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[i + 9]], 0, 0);
-        idx++;
     }
     sunBase = idx;
-    for (i = 0; i < sunCount; i++) {
+    for (i = 0; i < sunCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[12]], 0, 0);
-        idx++;
     }
     for (i = 0; i < propCount; i++) {
         fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
@@ -451,14 +444,15 @@ void loadWarioPalace(void** files) {
             ACTActorRelated(files[ids[i + 15]], &hugeAnimStruct.actorTables[3]->entries[i]);
         }
         for (i = 0; i < chompCount; i++) {
+            effect = &lbl_3_bss_A764[i];
             if (i == 0) {
-                lbl_3_bss_A764[i].file = (u32)files[ids[17]];
-                actRelated(files[ids[15]], &lbl_3_bss_A764[i]);
+                effect->file = (u32)files[ids[17]];
+                actRelated(files[ids[15]], effect);
             } else {
-                memcpy(&lbl_3_bss_A764[i], &lbl_3_bss_A764[i - 1], sizeof(PalaceActEffect));
-                lbl_3_bss_A764[i].srcFile = (u32)files[ids[i + 15]];
+                memcpy(effect, &lbl_3_bss_A764[i - 1], sizeof(PalaceActEffect));
+                effect->srcFile = (u32)files[ids[i + 15]];
             }
-            actorRelated(&lbl_3_bss_A764[i], 0, 1);
+            actorRelated(effect, 0, 1);
         }
     }
     if (files[ids[18]] != NULL && files[ids[19]] != NULL) {
@@ -467,14 +461,15 @@ void loadWarioPalace(void** files) {
             ACTActorRelated(files[ids[i + 18]], &hugeAnimStruct.actorTables[3]->entries[sunBase + i]);
         }
         for (i = 0; i < sunCount; i++) {
+            effect = &lbl_3_bss_A3CC[i];
             if (i == 0) {
-                lbl_3_bss_A3CC[i].file = (u32)files[ids[19]];
-                actRelated(files[ids[18]], &lbl_3_bss_A3CC[i]);
+                effect->file = (u32)files[ids[19]];
+                actRelated(files[ids[18]], effect);
             } else {
-                memcpy(&lbl_3_bss_A3CC[i], &lbl_3_bss_A3CC[i - 1], sizeof(PalaceActEffect));
-                lbl_3_bss_A3CC[i].srcFile = (u32)files[ids[i + 18]];
+                memcpy(effect, &lbl_3_bss_A3CC[i - 1], sizeof(PalaceActEffect));
+                effect->srcFile = (u32)files[ids[i + 18]];
             }
-            actorRelated(&lbl_3_bss_A3CC[i], 0, 0);
+            actorRelated(effect, 0, 0);
         }
     }
     if (files[ids[20]] != NULL && files[ids[21]] != NULL && files[ids[22]] != NULL && files[ids[23]] != NULL) {
@@ -485,14 +480,15 @@ void loadWarioPalace(void** files) {
             ACTActorRelated(files[ids[i + 20]], &hugeAnimStruct.actorTables[3]->entries[starBase + i]);
         }
         for (i = 0; i < starCount; i++) {
+            effect = &lbl_3_bss_A034[i];
             if (i == 0) {
-                lbl_3_bss_A034[i].file = (u32)files[ids[23]];
-                actRelated(files[ids[20]], &lbl_3_bss_A034[i]);
+                effect->file = (u32)files[ids[23]];
+                actRelated(files[ids[20]], effect);
             } else {
-                memcpy(&lbl_3_bss_A034[i], &lbl_3_bss_A034[i - 1], sizeof(PalaceActEffect));
-                lbl_3_bss_A034[i].srcFile = (u32)files[ids[i + 20]];
+                memcpy(effect, &lbl_3_bss_A034[i - 1], sizeof(PalaceActEffect));
+                effect->srcFile = (u32)files[ids[i + 20]];
             }
-            actorRelated(&lbl_3_bss_A034[i], 0, 0);
+            actorRelated(effect, 0, 0);
         }
     }
     fn_80035750(files[ids[25]], files[ids[24]], 5);
@@ -507,10 +503,9 @@ void loadWarioPalace(void** files) {
     memset(stadiumObjectCollision.objectsRelated, 0, 67 * sizeof(StadiumObject));
     o = stadiumObjectCollision.objects;
     entry = o;
-    usedAnims = 0;
-    i = 0;
     lbl_3_bss_A02C = 0;
-    do {
+    usedAnims = 0;
+    for (i = 0; i < 2; i++, chompCfg++) {
         if (chompCfg->usedFlag == 0xD) {
             done = TRUE;
         }
@@ -545,26 +540,23 @@ void loadWarioPalace(void** files) {
             entry->links = lbl_3_bss_A9D0;
         }
         someCTRLButNotCalled2((PalaceChompObj*)entry);
-        i++;
         n++;
         usedAnims++;
         entry = ++o;
         lbl_3_bss_A02D++;
-        chompCfg++;
-    } while (i < 2);
+    }
 
     done = FALSE;
-    i = 0;
-    do {
-        spinCfg = &chompPlacementConfig[i / 3];
-        if (spinCfg->usedFlag == 0xD) {
+    for (i = 0; i < 6; i++) {
+        chompCfg = &chompPlacementConfig[i / 3];
+        if (chompCfg->usedFlag == 0xD) {
             done = TRUE;
         }
         if (done) {
             break;
         }
         chompObj = &stadiumObjectCollision.objects[i / 3];
-        angle = 0.017453292f * -spinCfg->sleepRotation.y;
+        rot = -chompCfg->sleepRotation.y;
         entry->_9D[0] = 1;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[chompBodyBase + i];
         o->triangles = NULL;
@@ -575,13 +567,13 @@ void loadWarioPalace(void** files) {
         ((PalaceSpinObj*)entry)->rate = ((ACTActor*)o->model)->animSpeed;
         o->fadeByDepth = FALSE;
         ((Control*)o)->type = 0;
-        PSMTXRotRad(m, 'Y', angle);
+        PSMTXRotRad(m, 'Y', 0.017453292f * rot);
         v.x = 4.5f;
         v.y = 9.0f;
         v.z = 0.0f;
         PSMTXMultVec(m, &v, &v);
-        CTRLSetTranslation((Control*)o, v.x + spinCfg->position.x, spinCfg->position.y - v.y,
-                           v.z + spinCfg->position.z);
+        CTRLSetTranslation((Control*)o, v.x + chompCfg->position.x, chompCfg->position.y - v.y,
+                           v.z + chompCfg->position.z);
         CTRLSetScale((Control*)o, 0.75f, 0.75f, 0.75f);
         o->alpha = 0xFF;
         o->preDraw = applyTransformationToPalaceObjs;
@@ -596,11 +588,9 @@ void loadWarioPalace(void** files) {
         n++;
         usedAnims++;
         entry = ++o;
-        i++;
-    } while (i < 6);
+    }
 
-    i = 0;
-    do {
+    for (i = 0; i < 14; i++) {
         link = entry;
         chain = lbl_3_bss_A9D0;
         if (i / 7 == 0) {
@@ -619,10 +609,10 @@ void loadWarioPalace(void** files) {
         o->hasShadow = TRUE;
         o->_90b1 = 0;
         o->fadeByDepth = TRUE;
-        fn_3_D141C(o);
-        PSVECAdd(&link->anchorB->pos, &link->anchorA->pos, &o->pos);
-        PSVECScale(&o->pos, 0.5f, &o->pos);
-        CTRLSetTranslation((Control*)o, o->pos.x, -o->pos.y, o->pos.z);
+        fn_3_D141C(link);
+        PSVECAdd(&link->anchorB->pos, &link->anchorA->pos, &link->pos);
+        PSVECScale(&link->pos, 0.5f, &link->pos);
+        CTRLSetTranslation((Control*)o, link->pos.x, -link->pos.y, link->pos.z);
         CTRLSetScale((Control*)o, 0.75f, 0.75f, 0.75f);
         o->alpha = 0xFF;
         o->preDraw = (void (*)(StadiumObject*))fn_3_D127C;
@@ -633,13 +623,11 @@ void loadWarioPalace(void** files) {
         n++;
         entry = ++o;
         link->_9C = i;
-        i++;
-    } while (i < 14);
+    }
 
     done = FALSE;
     lbl_3_bss_A02A = n;
-    i = 0;
-    do {
+    for (i = 0; i < 5; i++, tornadoCfg++) {
         if (tornadoCfg->usedFlag == 0xD) {
             done = TRUE;
         }
@@ -649,16 +637,19 @@ void loadWarioPalace(void** files) {
             }
             break;
         }
-        entry->_9D[0] = tornadoCfg->usedFlag;
-        entry->_9C = i;
-        entry->_D2[0] = n;
+        nado = (PalaceNadoObj*)entry;
+        nado->_9D[0] = tornadoCfg->usedFlag;
+        nado->index = i;
+        nado->_D2[0] = n;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[tornadoBase + i];
         o->triangles = NULL;
         o->callback = palaceNadoLogic;
         o->func = NULL;
         o->hasShadow = TRUE;
         o->_90b1 = o->hasShadow && o->triangles != NULL;
-        palaceNadoInitQuat((PalaceNadoObj*)entry);
+        CTRLGetQuat((Control*)(((PalaceModelRoot*)nado->model->root)->next->ctrlBlock + 0x1C),
+                    &nado->quat.x, &nado->quat.y, &nado->quat.z, &nado->quat.w);
+        fn_3_D1110(nado);
         o->fadeByDepth = TRUE;
         o->alpha = 0xFF;
         o->effect = NULL;
@@ -670,17 +661,15 @@ void loadWarioPalace(void** files) {
         entry = ++o;
         n++;
         lbl_3_bss_A02B++;
-        tornadoCfg++;
-        i++;
-    } while (i < 5);
+    }
 
     lbl_3_bss_A028 = n;
     for (i = 0; i < lbl_3_bss_A02B; i++) {
         entry->_9D[0] = 4;
         entry->_9C = i;
-        ((PalaceNadoRingObj*)entry)->source = &stadiumObjectCollision.objects[lbl_3_bss_A02A + i];
-        ((PalaceIdObj*)entry)->id = n;
-        ((PalaceNadoRingObj*)entry)->radius = 1.0f;
+        ((PalaceNadoRingObj*)o)->source = &stadiumObjectCollision.objects[lbl_3_bss_A02A + i];
+        ((PalaceIdObj*)o)->id = n;
+        ((PalaceNadoRingObj*)o)->radius = 1.0f;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[ringAnim];
         o->triangles = NULL;
         o->callback = fn_3_D0284;
@@ -688,17 +677,17 @@ void loadWarioPalace(void** files) {
         o->hasShadow = TRUE;
         o->_90b1 = o->hasShadow && o->triangles != NULL;
         ((Control*)o)->type = 0;
-        CTRLSetTranslation((Control*)o, ((PalaceNadoRingObj*)entry)->source->pos.x, 0.0f,
-                           ((PalaceNadoRingObj*)entry)->source->pos.z);
-        *(Vec*)&((PalaceNadoRingObj*)entry)->baseX = ((PalaceNadoRingObj*)entry)->source->pos;
-        *(f32*)&((PalaceNadoRingObj*)entry)->_A8 = 0.0f;
-        o->fadeByDepth = ((PalaceNadoRingObj*)entry)->source->fadeByDepth;
+        CTRLSetTranslation((Control*)o, ((PalaceNadoRingObj*)o)->source->pos.x, 0.0f,
+                           ((PalaceNadoRingObj*)o)->source->pos.z);
+        *(Vec*)&((PalaceNadoRingObj*)o)->baseX = ((PalaceNadoRingObj*)o)->source->pos;
+        *(f32*)&((PalaceNadoRingObj*)o)->_A8 = 0.0f;
+        o->fadeByDepth = ((PalaceNadoRingObj*)o)->source->fadeByDepth;
         o->alpha = 0xFF;
         o->effect = NULL;
         o->preDraw = (void (*)(StadiumObject*))fn_3_D0280;
         o->animActive = FALSE;
         o->animIndex = -1;
-        o->drawPass = ((PalaceNadoRingObj*)entry)->source->drawPass;
+        o->drawPass = ((PalaceNadoRingObj*)o)->source->drawPass;
         entry = ++o;
         n++;
         lbl_3_bss_A029++;
@@ -708,9 +697,9 @@ void loadWarioPalace(void** files) {
     for (i = 0; i < lbl_3_bss_A02B; i++) {
         entry->_9D[0] = 5;
         entry->_9C = i;
-        ((PalaceLinkedObj*)entry)->nado = &stadiumObjectCollision.objects[lbl_3_bss_A02A + i];
-        ((PalaceLinkedObj*)entry)->other = (PalaceIdObj*)&stadiumObjectCollision.objects[lbl_3_bss_A028 + i];
-        ((PalaceLinkedObj*)entry)->animPhase = n;
+        ((PalaceLinkedObj*)o)->nado = &stadiumObjectCollision.objects[lbl_3_bss_A02A + i];
+        ((PalaceLinkedObj*)o)->other = (PalaceIdObj*)&stadiumObjectCollision.objects[lbl_3_bss_A028 + i];
+        ((PalaceLinkedObj*)o)->animPhase = n;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[hazeAnim];
         o->triangles = NULL;
         o->callback = fn_3_D00D0;
@@ -718,36 +707,34 @@ void loadWarioPalace(void** files) {
         o->hasShadow = TRUE;
         o->_90b1 = 0;
         ((Control*)o)->type = 0;
-        CTRLSetTranslation((Control*)o, ((PalaceLinkedObj*)entry)->nado->pos.x, 0.0f,
-                           ((PalaceLinkedObj*)entry)->nado->pos.z);
-        o->fadeByDepth = ((PalaceLinkedObj*)entry)->nado->fadeByDepth;
+        CTRLSetTranslation((Control*)o, ((PalaceLinkedObj*)o)->nado->pos.x, 0.0f,
+                           ((PalaceLinkedObj*)o)->nado->pos.z);
+        o->fadeByDepth = ((PalaceLinkedObj*)o)->nado->fadeByDepth;
         o->alpha = 0xFF;
         o->effect = NULL;
         o->preDraw = (void (*)(StadiumObject*))fn_3_D00CC;
         o->animActive = FALSE;
         o->animIndex = -1;
-        o->drawPass = ((PalaceLinkedObj*)entry)->nado->fadeByDepth;
+        o->drawPass = ((PalaceLinkedObj*)o)->nado->fadeByDepth;
         entry = ++o;
         n++;
         lbl_3_bss_A027++;
     }
 
     done = FALSE;
-    j = 0;
-    k = 0;
-    do {
+    for (i = 0; i < 10; i++, sandCfg++) {
         if (sandCfg->kind == 0xD) {
             done = TRUE;
         }
         if (done) {
-            for (i = j; i < 11; i++) {
-                sandPlacementConfig[i].kind = 0xD;
+            for (k = i; k < 11; k++) {
+                sandPlacementConfig[k].kind = 0xD;
             }
             break;
         }
         entry->_9D[0] = sandCfg->kind;
-        *(s32*)&entry->pos.x = k;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[sandBase + j];
+        ((PalaceSandObj*)o)->phase = i * 30;
+        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[sandBase + i];
         o->triangles = NULL;
         o->callback = fn_3_CFA8C;
         o->func = NULL;
@@ -758,38 +745,34 @@ void loadWarioPalace(void** files) {
         CTRLSetTranslation((Control*)o, sandCfg->pos.x, sandCfg->pos.y, sandCfg->pos.z);
         CTRLSetRotation((Control*)o, 0.0f, -sandCfg->rotY, 0.0f);
         o->fadeByDepth = FALSE;
-        j++;
         o->alpha = 0xFF;
         n++;
-        sandCfg++;
         o->effect = NULL;
-        k += 30;
         o->preDraw = (void (*)(StadiumObject*))fn_3_CFA88;
         o->animActive = FALSE;
         o->animIndex = -1;
         o->drawPass = 1;
         entry = ++o;
-    } while (j < 10);
+    }
 
     lbl_3_bss_A022 = n;
     done = FALSE;
-    j = 0;
-    do {
+    for (i = 0; i < 10; i++, starCfg++) {
         if (starCfg->usedFlag == 0xD) {
             done = TRUE;
         }
         if (done) {
-            for (k = j; k < 11; k++) {
+            for (k = i; k < 11; k++) {
                 memset(&sandStarPlacementConfig[k], 0, sizeof(PalaceSandStarPlacement));
                 sandStarPlacementConfig[k].usedFlag = 0xD;
             }
             break;
         }
-        entry->_9D[0] = j + 8;
-        entry->_9C = j;
-        ((PalaceStarObj*)entry)->awarded = 0;
-        ((PalaceStarObj*)entry)->effect = NULL;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[starBase + j];
+        entry->_9D[0] = i + 8;
+        entry->_9C = i;
+        ((PalaceStarObj*)o)->awarded = 0;
+        ((PalaceStarObj*)o)->effect = NULL;
+        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[starBase + i];
         o->triangles = files[ids[14]];
         o->callback = (void (*)(StadiumObject*))warioPalaceSandStarRelated;
         o->func = (int (*)(int, int, void*))starHitAnimation;
@@ -798,9 +781,7 @@ void loadWarioPalace(void** files) {
         ((Control*)o)->type = 0;
         CTRLSetTranslation((Control*)o, starCfg->pos.x, -starCfg->pos.y, starCfg->pos.z);
         o->fadeByDepth = TRUE;
-        j++;
         o->alpha = 0xFF;
-        starCfg++;
         n++;
         o->effect = NULL;
         o->preDraw = (void (*)(StadiumObject*))fn_3_CF92C;
@@ -809,23 +790,21 @@ void loadWarioPalace(void** files) {
         o->drawPass = 1;
         entry = ++o;
         lbl_3_bss_A023++;
-    } while (j < 10);
+    }
 
-    effects = lbl_3_bss_A3CC;
     done = FALSE;
-    j = 0;
-    do {
+    for (i = 0; i < 10; i++, sunCfg++) {
         if (sunCfg->usedFlag == 0xD) {
             done = TRUE;
         }
         if (done) {
-            for (i = j; i < 11; i++) {
-                sandPlacementConfig[i].kind = 0xD;
+            for (k = i; k < 11; k++) {
+                sandPlacementConfig[k].kind = 0xD;
             }
             break;
         }
         entry->_9D[0] = sunCfg->usedFlag;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[sunBase + j];
+        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[sunBase + i];
         o->triangles = NULL;
         o->callback = (void (*)(StadiumObject*))fn_3_CED3C;
         o->func = NULL;
@@ -834,11 +813,8 @@ void loadWarioPalace(void** files) {
         ((Control*)o)->type = 0;
         CTRLSetTranslation((Control*)o, sunCfg->pos.x, sunCfg->pos.y, sunCfg->pos.z);
         o->fadeByDepth = TRUE;
-        j++;
         o->alpha = 0xFF;
-        sunCfg++;
-        o->effect = (StadiumObjectEffect*)effects;
-        effects++;
+        o->effect = (StadiumObjectEffect*)&lbl_3_bss_A3CC[i];
         o->preDraw = (void (*)(StadiumObject*))fn_3_CED38;
         o->animActive = FALSE;
         o->animIndex = -1;
@@ -848,7 +824,7 @@ void loadWarioPalace(void** files) {
         o->zAlways = 1;
         o->zUpdate = 0;
         entry = ++o;
-    } while (j < 10);
+    }
 
     stadiumObjectCollision.vertexDataArray = NULL;
     fn_3_D6514();
@@ -3143,20 +3119,21 @@ void fn_3_CD958(void) {
 
 // .text:0x000CCC24 size:0xD34 mapped:0x8070BCB8
 void palaceMinigameObjectLoading(void** files, u32* ids) {
-    PalaceSandPlacement* place = sandPlacementConfig;
-    u32 sandCount;
-    u32 propCount;
-    u32 idx;
-    u32 count;
-    StadiumObject* obj;
     StadiumObject* o;
+    StadiumObject* obj;
+    PalaceSandPlacement* place;
+    u32 propCount;
+    u32 sandCount;
+    u32 i;
+    u32 idx;
     StadiumObject* head;
+    u32 firstProp;
+    u32 count;
     u8 done = FALSE;
     u32 chompIdx;
-    u32 firstProp;
-    u32 i;
     u32 j;
 
+    place = sandPlacementConfig;
     for (sandCount = 0; sandCount < 10; sandCount++, place++) {
         if (place->kind == 0xD) {
             break;
@@ -3169,19 +3146,17 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
     idx = 0;
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[1]], 0, 0);
     idx++;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 3; i++, idx++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[3]], 0, 0);
         actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[3] + 2]);
-        idx++;
     }
     chompIdx = idx;
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, 0);
     idx++;
     firstProp = idx;
-    for (i = 0; i < sandCount; i++) {
+    for (i = 0; i < sandCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[8]], 0, 0);
         actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[8] + 2]);
-        idx++;
     }
     for (i = 0; i < propCount; i++) {
         fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
@@ -3203,8 +3178,7 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
     stadiumObjectCollision.objectCount = 67;
     stadiumObjectCollision.objects = _OSAllocFromHeap(32, 67 * sizeof(StadiumObject));
     stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(32, 67 * sizeof(StadiumObject));
-    obj = stadiumObjectCollision.objects;
-    memset(obj, 0, 0x28D4);
+    memset(obj = stadiumObjectCollision.objects, 0, 0x28D4);
     lbl_3_bss_A02C = 0;
     obj->links = lbl_3_bss_A8D0;
     obj->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[0];
@@ -3279,7 +3253,7 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
     }
 
     place = sandPlacementConfig;
-    for (j = 0; j < 10; j++, place++) {
+    for (j = 0; j < 10; place++, j++, o++, count++) {
         if (place->kind == 0xD) {
             done = TRUE;
         }
@@ -3290,7 +3264,7 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
             break;
         }
         o->_9D[0] = place->kind;
-        *(s32*)&o->pos.x = j * 30;
+        ((PalaceSandObj*)o)->phase = j * 30;
         o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstProp + j];
         o->triangles = NULL;
         o->callback = fn_3_CFA8C;
@@ -3309,27 +3283,26 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
         o->animIndex = -1;
         o->drawPass = 1;
         done = FALSE;
-        o++;
-        count++;
     }
 
-    for (i = count; i < stadiumObjectCollision.objectCount; i++) {
-        o->_9D[0] = 0xFF;
-        o->model = NULL;
-        o->triangles = NULL;
-        o->callback = NULL;
-        o->func = NULL;
-        o->hasShadow = FALSE;
-        o->_90b1 = 0;
-        o->fadeByDepth = FALSE;
-        ((Control*)o)->type = 0;
-        CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
-        CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
-        o->alpha = 0;
-        o->effect = NULL;
-        o->animActive = FALSE;
-        o->animIndex = -1;
-        o++;
+    if (stadiumObjectCollision.objectCount > count) {
+        for (i = count; i < stadiumObjectCollision.objectCount; i++, o++) {
+            o->_9D[0] = 0xFF;
+            o->model = NULL;
+            o->triangles = NULL;
+            o->callback = NULL;
+            o->func = NULL;
+            o->hasShadow = FALSE;
+            o->_90b1 = 0;
+            o->fadeByDepth = FALSE;
+            ((Control*)o)->type = 0;
+            CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
+            CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
+            o->alpha = 0;
+            o->effect = NULL;
+            o->animActive = FALSE;
+            o->animIndex = -1;
+        }
     }
     stadiumObjectCollision.vertexDataArray = NULL;
     fn_3_B97C8(fn_3_CD958);

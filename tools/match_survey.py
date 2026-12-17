@@ -13,7 +13,9 @@ any function's mismatching rows without loading a unit's diff JSON by hand.
 
 `dump` runs `objdiff-cli diff` for every unit with an unmatched function and
 caches the JSON under build/.match_survey/ (gitignored). The other commands
-read that cache, so re-run `dump` after a rebuild. `show` prints TARGET | OURS.
+read that cache, so re-run `dump` after a rebuild. `show` prints TARGET | OURS,
+and first re-diffs the units holding the function (or --unit), so it never
+shows a stale diff; rebuild with ninja before calling it.
 
 Buckets printed by `scan` (a function lands in the first that applies):
 
@@ -61,17 +63,23 @@ def unmatched_units(module):
     ]
 
 
+def dump_unit(unit, cli=None):
+    CACHE.mkdir(parents=True, exist_ok=True)
+    r = subprocess.run(
+        [cli or str(resolve_objdiff_cli()), "diff", "-p", str(REPO), "-u", unit,
+         "-o", str(cache_path(unit)), "--format", "json"],
+        capture_output=True, text=True,
+    )
+    return unit, r.returncode
+
+
 def cmd_dump(args):
     CACHE.mkdir(parents=True, exist_ok=True)
     cli = str(resolve_objdiff_cli())
     units = unmatched_units(args.module)
 
     def run(unit):
-        r = subprocess.run(
-            [cli, "diff", "-p", str(REPO), "-u", unit, "-o", str(cache_path(unit)), "--format", "json"],
-            capture_output=True, text=True,
-        )
-        return unit, r.returncode
+        return dump_unit(unit, cli)
 
     with cf.ThreadPoolExecutor(8) as ex:
         failed = [u for u, rc in ex.map(run, units) if rc]
@@ -285,7 +293,22 @@ def cmd_shapes(args):
         print(f"{kind:12s} {spread:12s} {unit:40s} {fn:44s} {rows:3d} rows {pct:6.2f}% {' '.join(involved)}")
 
 
+def refresh_for_show(args):
+    """Re-diff the units that hold args.function, so `show` reads the current objects."""
+    units = [args.unit] if args.unit else []
+    if not units and REPORT.exists():
+        report = json.loads(REPORT.read_text())
+        units = [u["name"] for u in report["units"]
+                 if any(f["name"] == args.function for f in u.get("functions", []))]
+    for unit in units:
+        _, rc = dump_unit(unit)
+        if rc:
+            print("FAILED to re-diff", unit)
+
+
 def cmd_show(args):
+    if not args.no_refresh:
+        refresh_for_show(args)
     found = False
     for path in sorted(CACHE.glob("*.json")):
         data = json.loads(path.read_text())
@@ -333,6 +356,8 @@ def main():
     p = sub.add_parser("show")
     p.add_argument("function")
     p.add_argument("--context", type=int, default=3, help="rows of context around each mismatch; -1 prints everything")
+    p.add_argument("--unit", help="objdiff unit holding the function; re-diffed first (needed when it is not cached yet)")
+    p.add_argument("--no-refresh", action="store_true", help="read the cache as it is")
     p.set_defaults(func=cmd_show)
     args = ap.parse_args()
     args.func(args)

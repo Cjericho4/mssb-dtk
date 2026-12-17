@@ -2195,8 +2195,10 @@ u32 sD_SegmentHitsCircle(f32 cx, f32 cz, f32 radius, f32 ax, f32 az, f32 bx, f32
     f32 sqX;
     f32 sqZ;
 
-    delta.x = cx - ax;
-    delta.z = cz - az;
+    delta.z = cz;
+    delta.x = cx;
+    delta.x -= ax;
+    delta.z -= az;
     sqX = delta.x * delta.x;
     sqZ = delta.z * delta.z;
     dist = dolsqrtf2(sqX + sqZ);
@@ -2207,7 +2209,7 @@ u32 sD_SegmentHitsCircle(f32 cx, f32 cz, f32 radius, f32 ax, f32 az, f32 bx, f32
     len = dolsqrtf2(sqX + sqZ);
     nz = ez / len;
     nx = ex / len;
-    t = delta.z * nz + delta.x * nx;
+    t = delta.x * nx + delta.z * nz;
     if (dist < radius) {
         return 1;
     }

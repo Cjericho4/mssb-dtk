@@ -18,6 +18,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - One-use `p = a + b` set before a call is computed after it in ours (`mr r3, rN` missing) → `p = a; p += b;`
 - Read-modify-write differs from target → split into two statements, or test +=, -=, and x = x op k
 - Commutative expression uses the same opcodes in other registers → swap the operands
+- `add` operands swapped in `a + b - 1`, every term order and a split `-= 1` fail → group the constant: `a + (b - 1)`
 - Target keeps one register for a working value, but ours uses a new local → reuse a parameter, loop variable, or existing local
 - Load or store order inside a condition or chained assignment differs → assign inside the expression
 - Stack offsets of locals or stack-passed arguments are reversed → declare locals in reverse of the target's stack order
@@ -110,6 +111,10 @@ seen: debug/debug/rep_7730, debug/debug/rep_7978, game/game/stadium/sta_c2, game
 ### Commutative expression uses the same opcodes in other registers → swap the operands
 For `x = (x & MASK) | value`, the same opcodes landed in other registers. Writing `x = value | (x & MASK)` put the loaded value in an allocatable register. It fixed four functions, from 99.27 to 99.47 up to 100, and an adjacent block with them. Try operand swaps of commutative operators (`|`, `&`, `^`, `+`, `*`) before declaration sweeps. A swap inside a pointer-plus-int subscript made no difference. A common subexpression in a shared inputs block ranked last in the target. Check that block's commutative expressions before a declaration sweep.
 seen: menus/menus/rep_0788, menus/rep_0788, game/game/batting/batter
+
+### `add` operands swapped in `a + b - 1`, every term order and a split `-= 1` fail → group the constant: `a + (b - 1)`
+The target had `add rD, rLen, rShift` then `subi rD, rD, 1` for `(addr >> 1) + len - 1`. Source order gave the right registers with the add operands swapped. `len + (addr >> 1)` fixed the operand order but swapped r3 and r4, and `len + (addr >> 1) - 1` reassociated into `len + (shift - 1)`. `(addr >> 1) + (len - 1)` gave the target exactly: MWCC moves the `- 1` back out after the add. When a `+ k` or `- k` term is involved, try attaching the constant to each operand in parentheses.
+seen: main/Musyx/hw_dspctrl
 
 ### Target keeps one register for a working value, but ours uses a new local → reuse a parameter, loop variable, or existing local
 Reusing the `slot` parameter as the loop counter took one function from 93.97 to 100. Writing `row *= 16` on the parameter, instead of `int i = row * 16;`, gained about one point in a caller. Reassigning a parameter for an offset (`handle = handle * 4 + 8;`) gave 99.04, where a fresh int local gave 84.1. A function-scope local that already has other writes can serve as a loop temp and gave an exact loop. For one value used as an index and as a byte offset, `chan *= sizeof(McardChannel)` inside the expression kept one register. A table index set by a switch and a later loop counter in the same callee-saved register are one variable: reusing `i` for both took two functions from 97.84 and 99.64 to 100 (the debug REL copy of the code does the same).

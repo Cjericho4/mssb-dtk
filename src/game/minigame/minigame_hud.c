@@ -4063,9 +4063,10 @@ void minigameHudBodPitchRoulette(void) {
 
 // .text:0x00121304 size:0x604 mapped:0x80760398
 void minigameHudWallBallScoreboard(void) {
-    s16* shown;
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    s16* shown;
     int leader;
+    s16* leaderPoints;
     u32 flag;
     s8 slot;
     int character;
@@ -4103,6 +4104,7 @@ void minigameHudWallBallScoreboard(void) {
         case 1:
             leader = minigame_getLeadingPlayer();
             flag = minigame_displayedPointsAllTied();
+            leaderPoints = g_Minigame.minigamePoints_current_Latest[leader];
             i = 0;
             do {
                 slot = g_Minigame.playerSlots.playOrder[i];
@@ -4144,7 +4146,7 @@ void minigameHudWallBallScoreboard(void) {
                     } else {
                         minigameHudSeekRecordFrame(scene, i + 1, 0);
                     }
-                    if (flag == 0 && *shown == g_Minigame.minigamePoints_current_Latest[leader][0]) {
+                    if (flag == 0 && *shown == *leaderPoints) {
                         HUD_RECORD_AT(scene, 0x2D, i)->flags |= UI_FLAG_VISIBLE;
                     } else {
                         HUD_RECORD_AT(scene, 0x2D, i)->flags &= ~UI_FLAG_VISIBLE;

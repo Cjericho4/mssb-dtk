@@ -1,20 +1,14 @@
-# game/game/camera/camera_script  (.text 99.59%, 47/54 functions matched)
+# game/game/camera/camera_script  (.text 99.61%, 48/54 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_3_104B3C | pending | 99.73 | One extra move for the child evaluation pointer |
 | fn_3_104B20 | pending | 98.29 | Scalar copy and argument order; no variant beat the current form |
 | fn_3_101CC4 | pending | 99.48 | No lead logged |
 | fn_3_1000D8 | pending | 99.43 | No lead logged |
 | fn_3_FDB30 | pending | 99.71 | No lead logged |
 | fn_3_FCF24 | pending | 94.80 | ctx and the unkStructPtr address swap r3/r4; branch 2 loads -1.0f through addi and swaps the w1/w2 FPRs |
 | fn_3_FCE38 | pending | 98.33 | ctx/count register swap; second loop does not reuse the offset register |
-
-## fn_3_104B3C
-The retail code starts interpolation scratch at stack offset 0x24C. It writes vectors at +4 and advances by 12 bytes. At .data+0x20FD0 the counts are 7, 7 and 6. The output reaches +0x58 for the first two channel types and +0x4C for the third. The child evaluation starts at stack offset 0x28C. It can reuse the tail beyond +0x40 because the last key field read ends at +0x34.
-
-Keep the scratch union. Separate locals reproduce the address calculations but let the interpolation loop write past a 64-byte buffer. The target passes the child address directly to the initializer and the recursive call. Our code saves the address in r24.
 
 ## fn_3_104B20
 dead ends:

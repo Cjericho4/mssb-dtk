@@ -1240,41 +1240,22 @@ typedef struct CamGlobal {
 #define CAM_LABEL(i) (lbl_3_data_20E0C[i])
 #define CAM_SCRIPT_TABLE(i) (lbl_3_data_1D980[i])
 
-static inline VecXYZ camFilterStep(VecXYZ prevOut, VecXYZ cur, VecXYZ prevIn, f32 a, f32 b, f32 c) {
-    VecXYZ toCur;
-    VecXYZ dInScaled;
-    VecXYZ dIn;
-    f32 dist;
-    f32 mag;
-    f32 scale = 0.01f;
-
-    PSVECSubtract((Vec*)&prevOut, (Vec*)&cur, (Vec*)&toCur);
-    dist = PSVECDistance((Vec*)&prevOut, (Vec*)&cur);
-    PSVECSubtract((Vec*)&prevIn, (Vec*)&cur, (Vec*)&dIn);
-    PSVECScale((Vec*)&dIn, scale, (Vec*)&dInScaled);
-    mag = a * (c - dist) + b * (PSVECDotProduct((Vec*)&dInScaled, (Vec*)&toCur) / dist);
-    PSVECNormalize((Vec*)&toCur, (Vec*)&toCur);
-    PSVECScale((Vec*)&toCur, mag * scale, (Vec*)&toCur);
-    PSVECAdd((Vec*)&prevOut, (Vec*)&toCur, (Vec*)&prevOut);
-    return prevOut;
-}
-
 #define CAM_FILTER_V_BODY(vp) \
     if (CTX->_09B4 != 0) { \
-        VecXYZ _out; \
-        VecXYZ _po; \
-        VecXYZ _cur; \
-        VecXYZ _pi; \
-        VecXYZ _dead; \
-        memcpy(&_dead, (vp), sizeof(VecXYZ)); \
+        Vec _out; \
+        Vec _po; \
+        Vec _cur; \
+        Vec _pi; \
+        Vec _dead; \
+        memcpy(&_dead, (vp), sizeof(Vec)); \
         _po.x = CTX->_00D0.x; \
         _po.y = CTX->_00D0.y; \
         _po.z = CTX->_00D0.z; \
-        memcpy(&_cur, (vp), sizeof(VecXYZ)); \
+        memcpy(&_cur, (vp), sizeof(Vec)); \
         _pi.x = CTX->_00C4.x; \
         _pi.y = CTX->_00C4.y; \
         _pi.z = CTX->_00C4.z; \
-        _out = camFilterStep(_po, _cur, _pi, CTX->_010C, CTX->_0110, CTX->_0114); \
+        _out = camFilterStep(_po, _cur, _pi, 0.01f, CTX->_010C, CTX->_0110, CTX->_0114); \
         CTX->_00C4.x = (vp)->x; \
         CTX->_00C4.y = (vp)->y; \
         CTX->_00C4.z = (vp)->z; \
@@ -1288,10 +1269,10 @@ static inline VecXYZ camFilterStep(VecXYZ prevOut, VecXYZ cur, VecXYZ prevIn, f3
 
 #define CAM_FILTER_POS_BODY() \
     if (CTX->_09B4 != 0) { \
-        VecXYZ _out; \
-        VecXYZ _po; \
-        VecXYZ _cur; \
-        VecXYZ _pi; \
+        Vec _out; \
+        Vec _po; \
+        Vec _cur; \
+        Vec _pi; \
         f32 _cx = g_pCamera->_2840.x; \
         f32 _cy = g_pCamera->_2840.y; \
         f32 _cz = g_pCamera->_2840.z; \
@@ -1304,7 +1285,7 @@ static inline VecXYZ camFilterStep(VecXYZ prevOut, VecXYZ cur, VecXYZ prevIn, f3
         _pi.x = CTX->_00AC.x; \
         _pi.y = CTX->_00AC.y; \
         _pi.z = CTX->_00AC.z; \
-        _out = camFilterStep(_po, _cur, _pi, CTX->_0100, CTX->_0104, CTX->_0108); \
+        _out = camFilterStep(_po, _cur, _pi, 0.01f, CTX->_0100, CTX->_0104, CTX->_0108); \
         g_pCamera->_2840.x = _out.x; \
         g_pCamera->_2840.y = _out.y; \
         g_pCamera->_2840.z = _out.z; \
@@ -1903,11 +1884,13 @@ typedef struct CamKeyVectors {
 } CamKeyVectors;
 
 // The interpolation loop writes up to seven vectors. Child evaluation reuses the tail after 0x40.
+enum { CAM_EVAL_CHILD_OFFSET = 0x40 };
+
 typedef union CamEvalScratch {
     CamKeyVectors interp;
     struct {
         CamTrackKey key;
-        u8 _34[0x40 - 0x34];
+        u8 _34[CAM_EVAL_CHILD_OFFSET - sizeof(CamTrackKey)];
         CamEval child;
     } eval;
 } CamEvalScratch;
@@ -2139,7 +2122,7 @@ void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
         pos.z = trans[3][2];
         PSMTX44Identity(rot);
         fn_3_105BD8(&scratch.eval.child);
-        fn_3_104B3C(script, time, ch->target, 0xFF, &scratch.eval.child);
+        fn_3_104B3C(script, time, ch->target, 0xFF, (CamEval*)((u8*)&scratch + CAM_EVAL_CHILD_OFFSET));
         target.x = view->_64.x = scratch.eval.child._58.x;
         target.y = view->_64.y = scratch.eval.child._58.y;
         target.z = view->_64.z = scratch.eval.child._58.z;
@@ -2322,10 +2305,10 @@ void camFilterPosition(void) {
 // .text:0x00103E7C size:0x25C mapped:0x80742F10
 void camFilterAngles(f32* angles) {
     if (CTX->_09B4 != 0) {
-        VecXYZ out;
-        VecXYZ po;
-        VecXYZ in;
-        VecXYZ pi;
+        Vec out;
+        Vec po;
+        Vec in;
+        Vec pi;
         angles[0] = radianAngleReduction(angles[0]);
         angles[1] = radianAngleReduction(angles[1]);
         po.x = CTX->_00D0.x;
@@ -2337,7 +2320,7 @@ void camFilterAngles(f32* angles) {
         pi.x = CTX->_00C4.x;
         pi.y = CTX->_00C4.y;
         pi.z = CTX->_00C4.z;
-        out = camFilterStep(po, in, pi, CTX->_010C, CTX->_0110, CTX->_0114);
+        out = camFilterStep(po, in, pi, 0.01f, CTX->_010C, CTX->_0110, CTX->_0114);
         CTX->_00C4.x = angles[0];
         CTX->_00C4.y = angles[1];
         CTX->_00C4.z = 0.0f;
@@ -3971,22 +3954,22 @@ static inline void camera_setReplayShot(int table) {
 }
 
 // .text:0x000FC2FC size:0x14C
-void fn_3_FC2FC(Vec *dst, Vec *a, Vec *b, f32 scale, f32 k1, f32 k2, f32 d0, Vec *c) {
-    Vec ab;
-    Vec scaledCb;
-    Vec cb;
+Vec camFilterStep(Vec prevOut, Vec cur, Vec prevIn, f32 scale, f32 stiffness, f32 damping, f32 length) {
+    Vec toCur;
+    Vec dInScaled;
+    Vec dIn;
     f32 dist;
-    f32 w;
+    f32 mag;
 
-    PSVECSubtract(a, b, &ab);
-    dist = PSVECDistance(a, b);
-    PSVECSubtract(c, b, &cb);
-    PSVECScale(&cb, scale, &scaledCb);
-    w = k1 * (d0 - dist) + k2 * (PSVECDotProduct(&scaledCb, &ab) / dist);
-    PSVECNormalize(&ab, &ab);
-    PSVECScale(&ab, w * scale, &ab);
-    PSVECAdd(a, &ab, a);
-    *dst = *a;
+    PSVECSubtract(&prevOut, &cur, &toCur);
+    dist = PSVECDistance(&prevOut, &cur);
+    PSVECSubtract(&prevIn, &cur, &dIn);
+    PSVECScale(&dIn, scale, &dInScaled);
+    mag = stiffness * (length - dist) + damping * (PSVECDotProduct(&dInScaled, &toCur) / dist);
+    PSVECNormalize(&toCur, &toCur);
+    PSVECScale(&toCur, mag * scale, &toCur);
+    PSVECAdd(&prevOut, &toCur, &prevOut);
+    return prevOut;
 }
 
 // .text:0x000FBE24 size:0x4D8
