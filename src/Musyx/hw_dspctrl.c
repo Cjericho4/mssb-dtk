@@ -50,8 +50,6 @@ u16* dspCmdLastLoad = NULL;
 
 u16* dspCmdLastBase = NULL;
 
-u16* dspCmdList = NULL;
-
 u16 dspCmdLastSize = 0;
 
 u16* dspCmdCurBase = NULL;
@@ -61,6 +59,10 @@ u16* dspCmdMaxPtr = NULL;
 u16* dspCmdPtr = NULL;
 
 u16 dspCmdFirstSize = 0;
+
+u16* dspCmdList = NULL;
+
+u32 lbl_803CC35C = FALSE;
 
 u32 dspHRTFOn = FALSE;
 
@@ -390,7 +392,6 @@ u32 salSynthSendMessage(DSPvoice* dsp_vptr, u32 mesg);
 u32 adsrSetup(ADSR_VARS* adsr);
 u32 adsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta);
 void adsrStartRelease(ADSR_VARS* adsr, u32 time);
-extern u32 lbl_803CC35C;
 
 #define VOICE_U8(v, off) (*(u8*)((u8*)(v) + (off)))
 #define VOICE_U32(v, off) (*(u32*)((u8*)(v) + (off)))
