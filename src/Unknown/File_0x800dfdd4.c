@@ -1748,19 +1748,19 @@ void fn_800E4B90(HVQM4Seq* seq, HVQM4Work* buf) {
     } while (0)
 
 // Reads the Huffman tree of `reader` (empty when the stream is absent).
-#define READ_TREE(reader, signExtend, shiftBits)                \
-    do {                                                        \
-        HVQM4Reader* _r = (reader);                             \
-        HVQM4Tree* _t = _r->tree;                               \
-        lbl_803CC3F8 = (signExtend);                            \
-        lbl_803CC3FC = (shiftBits);                             \
-        _t->count = 0x100;                                      \
-        if (_r->size != 0) {                                    \
-            _t->root = (s16)fn_800E0904(_t, _r);                \
-        } else {                                                \
-            _t->root = 0;                                       \
-        }                                                       \
-    } while (0)
+static inline void readTree(HVQM4Reader* reader, BOOL signExtend, s32 shiftBits) {
+    HVQM4Tree* tree = reader->tree;
+    HVQM4Reader* stream = reader;
+
+    lbl_803CC3F8 = signExtend;
+    lbl_803CC3FC = shiftBits;
+    tree->count = 0x100;
+    if (stream->size != 0) {
+        tree->root = (s16)fn_800E0904(tree, stream);
+    } else {
+        tree->root = 0;
+    }
+}
 
 // HVQM4DecodeIpic: decodes an intra picture into `out` (Y, U, V planes back to back).
 void fn_800E4FF4(HVQM4Seq* seq, u8* data, u8* out) {
@@ -1785,10 +1785,10 @@ void fn_800E4FF4(HVQM4Seq* seq, u8* data, u8* out) {
     SETUP_STREAM(&w->dcRunReader[0], data, blocks, 13);
     SETUP_STREAM(&w->dcRunReader[1], data, blocks, 14);
     SETUP_STREAM(&w->dcRunReader[2], data, blocks, 15);
-    READ_TREE(&w->valueReader[0], 0, 0);
-    READ_TREE(&w->runReader[0], 0, 0);
-    READ_TREE(&w->dcReader[0], 1, data[0]);
-    READ_TREE(&w->weightReader[0], 0, 2);
+    readTree(&w->valueReader[0], FALSE, 0);
+    readTree(&w->runReader[0], FALSE, 0);
+    readTree(&w->dcReader[0], TRUE, data[0]);
+    readTree(&w->weightReader[0], FALSE, 2);
     w->escapeLow = 0x7F << data[0];
     w->escapeHigh = -0x80 << data[0];
     HVQM4DecodeIpicBlockModes(w);
@@ -1835,12 +1835,12 @@ void fn_800E5940(HVQM4Seq* seq, u8* data, u8* outY, u8* outU, u8* outV) {
     SETUP_STREAM(&w->mvReader[1], data, blocks, 14);
     SETUP_STREAM(&w->tagReader[1], data, blocks, 15);
     SETUP_STREAM(&w->tagReader[0], data, blocks, 16);
-    READ_TREE(&w->valueReader[0], 0, 0);
-    READ_TREE(&w->runReader[0], 0, 0);
-    READ_TREE(&w->dcReader[0], 1, data[0]);
-    READ_TREE(&w->weightReader[0], 0, 2);
-    READ_TREE(&w->mvReader[0], 1, 0);
-    READ_TREE(&w->tagReader[1], 0, 0);
+    readTree(&w->valueReader[0], FALSE, 0);
+    readTree(&w->runReader[0], FALSE, 0);
+    readTree(&w->dcReader[0], TRUE, data[0]);
+    readTree(&w->weightReader[0], FALSE, 2);
+    readTree(&w->mvReader[0], TRUE, 0);
+    readTree(&w->tagReader[1], FALSE, 0);
     w->escapeLow = 0x7F << data[0];
     w->escapeHigh = -0x80 << data[0];
     fn_800E46D4(seq, outY, outU, outV);

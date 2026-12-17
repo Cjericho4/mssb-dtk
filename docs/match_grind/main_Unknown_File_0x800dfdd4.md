@@ -1,4 +1,4 @@
-# main/Unknown/File_0x800dfdd4  (.text 97.94%, 21/33 functions matched)
+# main/Unknown/File_0x800dfdd4  (.text 98.29%, 23/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -21,10 +21,10 @@ they are not the original names.
 | fn_800E40E4 | pending | 97.38 | Register numbering |
 | fn_800E423C | pending | 97.31 | Frame 0xA8 vs 0xD8 (inline slots or spills); i/j register pairs; transition add order |
 | fn_800E46D4 | pending | 94.85 | Target frame 0x148 vs 0x108 (likely inline locals), keeps mvx/mvy = 0 in registers |
-| fn_800E4FF4 | pending | 98.37 | READ_TREE scheduling, then plane counter and pointer swapped |
-| fn_800E5940 | pending | 97.94 | Same READ_TREE scheduling as fn_800E4FF4 |
 
 ## Shared helpers
+- SETUP_STREAM starts at the block base and advances by the header offset. The inline readTree takes the
+  tree and stream separately from the reader before applying the sign and shift parameters.
 - Each HVQM4Cell holds a base byte followed by a mode byte, as read by fn_800E40E4. A post-increment
   on the cell pointer when writing mode gives the chroma stores in HVQM4DecodeIpicBlockModes.
 - `decodeSymbol` reads the tree before the bit cursor. It handles weights and HVQM4DecodeMacroblockTags run lengths.
@@ -108,16 +108,6 @@ worked:
 dead ends:
 - getBit in readMV (87.4; with an `int bit` local 94.85, frame 0x110); range wrap in an inline (73.3, 93.2 with
   getBit; frames 0x100 / 0x118); match_sweep (2 rounds, nothing).
-
-## fn_800E4FF4 / fn_800E5940
-worked:
-- Start each block pointer at blocks and advance by the header offset to keep the first stream relative to blocks.
-- READ_BE32 macro; SETUP_STREAM with a `blocks` local; READ_TREE copies the reader into a local (50 -> 97.8 / 97.2).
-dead ends:
-- `blocks` / `w` declaration and assignment orders (no change); SETUP as a static inline on HVQM4Stream (97.38);
-  READ_TREE as a static inline (4FF4 97.45, 5940 86.0).
-
-next: Inline the tree read with separate tree and stream locals after splitting the block offset.
 
 ## Open questions
 - Mode 6 is the raw block path in HVQM4DecodeRawOrWeightedBlock and fn_800E3E3C. No HVQM4 mode enum is in the headers.
