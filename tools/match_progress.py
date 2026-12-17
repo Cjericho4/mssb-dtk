@@ -1,7 +1,8 @@
 """Report match progress at three levels: function, unit (file), and whole repo.
 
-Regenerates the objdiff report on every call (~0.1s) and prints the block the
-/match-function command ends each run with. Every percentage is objdiff's
+Rebuilds the source objects (`ninja all_source`, skip with --no-build), then
+regenerates the objdiff report and prints the block the /match-function
+command ends each run with. Every percentage is objdiff's
 fuzzy match percent, so the three lines are directly comparable.
 
     python tools/match_progress.py NAME [--unit UNIT] --save-baseline   # start of run
@@ -12,6 +13,7 @@ is on disk (build/.match_progress_baseline.json, written by --save-baseline).
 """
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -19,6 +21,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from match_classify import REPO, generate_report
 
 BASELINE = REPO / "build" / ".match_progress_baseline.json"
+
+
+def build():
+    r = subprocess.run(["ninja", "all_source"], cwd=REPO, capture_output=True, text=True)
+    if r.returncode:
+        sys.stdout.write(r.stdout[-4000:])
+        raise SystemExit("ninja all_source failed; scores would be stale")
 
 
 def snapshot(function, unit=None):
@@ -94,7 +103,12 @@ def main():
     ap.add_argument("--save-baseline", action="store_true",
                     help="record these numbers as the 'before' side of the run")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--no-build", action="store_true",
+                    help="skip `ninja all_source` and score the objects already on disk")
     args = ap.parse_args()
+
+    if not args.no_build:
+        build()
 
     now = snapshot(args.function, args.unit)
 

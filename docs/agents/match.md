@@ -13,19 +13,20 @@ One run = one source file (`src/**/*.c`), all of its functions below 100%. Fixes
 3. Rebuild and record the baseline for every function and section.
 4. Run `tools/match_types.py UNIT` and fix what the evidence supports before any register work (see "Types first").
 5. Look for a matched twin of each unmatched function: similar code often already matches in a sibling file, and its source shows the types, helpers and statement shapes to use. `docs/matching/diagnostics.md` ("Stuck function may have a twin") says how to find one.
+6. Look for outside reference source. Library code often has a public decomp or source release built with a nearby compiler: MusyX (doldecomp/ttyd, the Star Fox Adventures and Pokémon Colosseum decomps), the Dolphin SDK (`os/`, `gx/`, `dvd/` and the rest in the SDK decomps), and HVQM4 (public decoders of the same format). Port the reference function, adapt it to this game's version, then match the differences. A full port is fine when it scores higher than the current draft: measure it, and keep the old text in `build/.match_grind/` until it does. Record the reference (repo and path) in the checkpoint's Open questions or worked lines. Porting MusyX's `salBuildCommandList` from TTYD took it from 30% to 82% in one step.
 
 ## Building and measuring
 
 - Build with `ninja`, filtered to errors. The sha1 check at the end must keep printing `4 files OK`; a header edit can break a unit that is already Matching.
 - Rebuild before every diff: `objdiff-cli` reads the existing `.o` and silently shows a stale result otherwise.
-- Function scores: `python tools/match_progress.py FUNCTION --unit UNIT` (`--save-baseline` at the start of a run).
+- Function scores: `python tools/match_progress.py FUNCTION --unit UNIT` (`--save-baseline` at the start of a run). It runs `ninja all_source` first, so its numbers are never stale.
 - Instruction and section detail: `build/tools/objdiff-cli diff -p . -u UNIT -o - --format json` (`objdiff-cli.exe` on Windows). Section % is at `left.sections[i].match_percent` (skip null entries); don't average function scores instead.
 - Keep context small: extract the numbers you need with a script, look at one function's diff at a time, and never read a whole unit's diff JSON.
 - `report generate` (used by `match_progress.py`) can fail project-wide while the per-unit diff still works; check each on its own.
 
 ## Tools, in this order
 
-1. `tools/match_survey.py scan` / `show FUNCTION`: why each function differs (size, order, relocation, register swap), with TARGET | OURS rows.
+1. `tools/match_survey.py scan` / `show FUNCTION [--unit UNIT]`: why each function differs (size, order, relocation, register swap), with TARGET | OURS rows. `show` re-diffs the function's unit before printing; `scan` reads the cache, so run `dump` after a rebuild.
 2. `tools/match_divisors.py UNIT`: decodes the integer divisions on both sides (MWCC turns `x / 7` into a multiply by a magic number). A different divisor, or a missing or extra division, means the draft's logic is wrong, so fix that before any register work.
 3. `tools/match_types.py UNIT`: variables and functions declared with different types in different files, and reads through casts and literal offsets. Without a unit it ranks every unfinished file.
 4. `tools/match_pool.py UNIT`: relocation-only failures are a file-level literal-pool problem; fix them first.
