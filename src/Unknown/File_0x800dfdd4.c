@@ -1456,7 +1456,7 @@ static inline s32 readTagBit(HVQM4Reader* reader, s32 shift) {
 }
 
 // Adds the next escape-coded delta to each plane's running DC and stores it in the macroblock's cells.
-static inline void decodeDC(HVQM4Work* w, HVQM4PlaneCursor* cursor) {
+static inline void decode_PB_dc(HVQM4Work* w, HVQM4PlaneCursor* cursor) {
     s32 i;
     s32 j;
 
@@ -1528,7 +1528,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
             }
             stateRun--;
             if (state == 0) {
-                decodeDC(w, cursor);
+                decode_PB_dc(w, cursor);
                 decode_PB_cc(w, cursor, 0, state);
             } else {
                 cursor[0].dc = 0x7F;

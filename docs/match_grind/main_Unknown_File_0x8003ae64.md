@@ -1,4 +1,5 @@
 # main/Unknown/File_0x8003ae64  (.text 99.91%, 10/12 functions matched)
+readability pass pending: sceneDrawingLogic
 
 | function | status | pct | what is left |
 |---|---|---|---|
