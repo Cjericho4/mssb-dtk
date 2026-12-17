@@ -558,42 +558,42 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
   static const u16 pbOffsets[9] = {10, 12, 24, 14, 16, 26, 18, 20, 22};
   static DSPvoice* voices[64];
 
-  u8 s;                        // r27
-  u8 mix_start;                // r1+0x17
-  u8 st;                       // r21
-  u8 st1;                      // r1+0x16
-  u8 getAuxFrame;              // r1+0x15
-  u16 rampResetOffsetFlags[5]; // r1+0xE4
-  DSPvoice* dsp_vptr;          // r30
-  DSPvoice* next_dsp_vptr;     // r1+0xE0
-  u32 tmp_addr;                // r1+0xDC
-  u32 addr;                    // r1+0xD8
-  u32 base;                    // r17
-  u32 in;                      // r1+0xD4
-  u32 voiceNum;                // r1+0xD0
-  u32 cyclesUsed;              // r24
-  u16* pptr;                   // r28
-  u16* pend;                   // r1+0xCC
-  u16 adsr_start;              // r1+0x34
-  u16 adsr_delta;              // r1+0x32
-  u16 old_adsr_delta;          // r1+0x30
-  s32 current_delta;           // r1+0xC8
-  s32 v;                       // r25
-  _PB* pb;                     // r31
-  _PB* last_pb;                // r20
-  u32 VoiceDone;               // r1+0xC4
-  u32 needsDelta;              // r19
-  u32 newVoice;                // r1+0xC0
-  _SPB* spb;                   // r26
-  DSPstudioinfo* stp;          // r29
+  u8 s;
+  u8 mix_start;
+  u8 st;
+  u8 st1;
+  u8 getAuxFrame;
+  u16 rampResetOffsetFlags[5];
+  DSPvoice* dsp_vptr;
+  DSPvoice* next_dsp_vptr;
+  u32 tmp_addr;
+  u32 addr;
+  u32 base;
+  u32 in;
+  u32 voiceNum;
+  u32 cyclesUsed;
+  u16* pptr;
+  u16* pend;
+  u16 adsr_start;
+  u16 adsr_delta;
+  u16 old_adsr_delta;
+  s32 current_delta;
+  s32 v;
+  _PB* pb;
+  _PB* last_pb;
+  u32 VoiceDone;
+  u32 needsDelta;
+  u32 newVoice;
+  _SPB* spb;
+  DSPstudioinfo* stp;
 #ifdef _DEBUG
-  u32 dbgActiveVoices; // r1+0xBC
+  u32 dbgActiveVoices;
 #endif
-  u32 procVoiceFlag; // r1+0xB8
-  u32 offset;        // r1+0xB4
-  u32 endAddr;       // r1+0xB0
-  u32 loopAddr;      // r1+0xAC
-  u32 zeroAddr;      // r1+0x98
+  u32 procVoiceFlag;
+  u32 offset;
+  u32 endAddr;
+  u32 loopAddr;
+  u32 zeroAddr;
   DSPvoice* sp78;
   DSPvoice* sp74;
 
@@ -610,6 +610,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
   }
   if (dspHRTFOn != FALSE) {
     cyclesUsed += 45000;
+  }
+  if (lbl_803CC35C != FALSE) {
+    cyclesUsed += 3000;
   }
   rampResetOffsetFlags[0] = 0;
   for (st = 0; st < salMaxStudioNum; st++) {
@@ -635,7 +638,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       }
       stp->alienVoiceRoot = NULL;
       if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
-        u16 size; // r1+0x2E
+        u16 size;
         dspCmdPtr[0] = 13; // MORE
         dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
         dspCmdPtr[2] = (u32)dspCmdMaxPtr;
@@ -659,7 +662,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       cyclesUsed += 0x2C62;
       for (in = 0; in < stp->numInputs; in++) {
         if ((dspCmdPtr + 6) > (dspCmdMaxPtr - 4)) {
-          u16 size; // r1+0x2C
+          u16 size;
           dspCmdPtr[0] = 0xD; // MORE
           dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
           dspCmdPtr[2] = (u32)dspCmdMaxPtr;
@@ -696,7 +699,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       for (v = voiceNum; v > 0; v--) {
         dsp_vptr = voices[v - 1];
         if (dsp_vptr->state != 0) {
-          u8 i; // r1+0x14
+          u8 i;
           pb = dsp_vptr->pb;
           for (s = 1; s < 5; s++) {
             rampResetOffsetFlags[s] = 0;
@@ -741,8 +744,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             case 0:
             case 4:
             case 5: {
-              SNDADPCMinfo* adpcmInfo; // r18
-              u8 i;                    // r1+0x13
+              SNDADPCMinfo* adpcmInfo;
+              u8 i;
               pb->addr.format = 0;
               pb->adpcm.gain = 0;
               adpcmInfo = dsp_vptr->smp_info.extraData;
@@ -766,8 +769,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               }
             } break;
             case 1: {
-              DSPADPCMplusInfo* adpcmInfo; // r23
-              u8 i;                        // r1+0x12
+              DSPADPCMplusInfo* adpcmInfo;
+              u8 i;
               pb->addr.format = 0;
               pb->adpcm.gain = 0;
               offset = (dsp_vptr->smp_info.offset + 0xD) / 14;
@@ -788,7 +791,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               dsp_vptr->playInfo.posLo = 0;
             } break;
             case 3: {
-              u8 i; // r1+0x11
+              u8 i;
               pb->addr.format = 0x19;
               pb->adpcm.gain = 0x100;
               for (i = 0; i < 8; i++) {
@@ -800,7 +803,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               dsp_vptr->playInfo.posLo = 0;
             } break;
             case 2: {
-              u8 i; // r1+0x10
+              u8 i;
               pb->addr.format = 0xA;
               pb->adpcm.gain = 0x800;
               for (i = 0; i < 8; i++) {
@@ -824,8 +827,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               case 0:
               case 1:
               case 4: {
-                u32 bn; // r1+0xA8
-                u32 bo; // r1+0xA4
+                u32 bn;
+                u32 bo;
                 bn = dsp_vptr->smp_info.loop / 14;
                 bo = dsp_vptr->smp_info.loop - (bn * 0xE);
                 loopAddr = base + bn * 16 + 2 + bo;
@@ -835,8 +838,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
                 endAddr = base + bn * 16 + 2 + bo;
               } break;
               case 5: {
-                u32 bn; // r1+0xA0
-                u32 bo; // r1+0x9C
+                u32 bn;
+                u32 bo;
                 loopAddr = ((u32)dsp_vptr->vSampleInfo.loopBufferAddr * 2) + 2;
                 endAddr = dsp_vptr->smp_info.loop + dsp_vptr->smp_info.loopLength - 1;
                 bn = endAddr / 14;
@@ -863,8 +866,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               case 1:
               case 4:
               case 5: {
-                u32 bn; // r1+0x94
-                u32 bo; // r1+0x90
+                u32 bn;
+                u32 bo;
                 bn = dsp_vptr->smp_info.length / 14;
                 bo = dsp_vptr->smp_info.length - (bn * 0xE);
                 tmp_addr = base + bn * 16 + 2 + bo;
@@ -924,8 +927,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             pb->adpcmLoop.loop_pred_scale = dsp_vptr->streamLoopPS;
             if ((dsp_vptr->smp_info.compType == 5) && (dsp_vptr->vSampleInfo.inLoopBuffer == 0) &&
                 (pb->streamLoopCnt != 0)) {
-              u32 bn; // r1+0x8C
-              u32 bo; // r1+0x88
+              u32 bn;
+              u32 bo;
               bn = (dsp_vptr->vSampleInfo.loopBufferLength - 1) / 14;
               bo = (dsp_vptr->vSampleInfo.loopBufferLength - 1) - (bn * 14);
               tmp_addr = ((u32)dsp_vptr->vSampleInfo.loopBufferAddr * 2) + bn * 16 + 2 + bo;
@@ -975,7 +978,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               pb->mixerCtrl &= ~1;
             }
           } else if ((pb->mixerCtrl & 1) != 0) {
-            u32 localNeedsDelta; // r1+0x84
+            u32 localNeedsDelta;
             localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vAuxAL, &pb->mix.vDeltaAuxAL,
                                                             &dsp_vptr->lastVolLa, dsp_vptr->volLa,
                                                             rampResetOffsetFlags, 8);
@@ -1023,7 +1026,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             }
           } else if (stp->type == SND_STUDIO_TYPE_STD) {
             if ((pb->mixerCtrl & 2) != 0) {
-              u32 localNeedsDelta; // r1+0x80
+              u32 localNeedsDelta;
               localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vAuxBL, &pb->mix.vDeltaAuxBL,
                                                               &dsp_vptr->lastVolLb, dsp_vptr->volLb,
                                                               rampResetOffsetFlags, 0x40);
@@ -1044,7 +1047,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               pb->mix.vDeltaAuxBS = 0;
             }
           } else if ((pb->mixerCtrl & 0x10) != 0) {
-            u32 localNeedsDelta; // r1+0x7C
+            u32 localNeedsDelta;
             localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vAuxBL, &pb->mix.vDeltaAuxBL,
                                                             &dsp_vptr->lastVolLb, dsp_vptr->volLb,
                                                             rampResetOffsetFlags, 0x40);
@@ -1225,7 +1228,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
           } else {
             if (!last_pb) {
               if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
-                u16 size; // r1+0x2A
+                u16 size;
                 dspCmdPtr[0] = 13; // MORE
                 dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
                 dspCmdPtr[2] = (u32)dspCmdMaxPtr;
@@ -1265,7 +1268,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       }
       if (procVoiceFlag != 0) {
         if ((dspCmdPtr + 1) > (dspCmdMaxPtr - 4)) {
-          u16 size; // r1+0x28;
+          u16 size;
           dspCmdPtr[0] = 13; // MORE
           dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
           dspCmdPtr[2] = (u32)dspCmdMaxPtr;
@@ -1292,7 +1295,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       getAuxFrame = (salAuxFrame + 1) % 3;
       if (stp->auxAHandler) {
         if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
-          u16 size; // r1+0x26
+          u16 size;
           dspCmdPtr[0] = 13; // MORE
           dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
           dspCmdPtr[2] = (u32)dspCmdMaxPtr;
@@ -1319,7 +1322,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       if (stp->type == SND_STUDIO_TYPE_STD) {
         if (stp->auxBHandler) {
           if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
-            u16 size; // r1+0x24
+            u16 size;
             dspCmdPtr[0] = 13; // MORE
             dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
             dspCmdPtr[2] = (u32)dspCmdMaxPtr;
@@ -1345,7 +1348,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
         }
       } else {
         if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
-          u16 size; // r1+0x22
+          u16 size;
           dspCmdPtr[0] = 13; // MORE
           dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
           dspCmdPtr[2] = (u32)dspCmdMaxPtr;
@@ -1370,7 +1373,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
         dspCmdPtr += 5;
       }
       if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
-        u16 size; // r1+0x20
+        u16 size;
         dspCmdPtr[0] = 13; // MORE
         dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
         dspCmdPtr[2] = (u32)dspCmdMaxPtr;
@@ -1405,7 +1408,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
     }
   }
   if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
-    u16 size; // r1+0x1E
+    u16 size;
     dspCmdPtr[0] = 13; // MORE
     dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
     dspCmdPtr[2] = (u32)dspCmdMaxPtr;
@@ -1429,7 +1432,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
   for (st = 0; st < salMaxStudioNum; st++) {
     if ((dspStudio[st].state == 1) && (dspStudio[st].isMaster != 0)) {
       if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
-        u16 size; // r1+0x1C
+        u16 size;
         dspCmdPtr[0] = 13; // MORE
         dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
         dspCmdPtr[2] = (u32)dspCmdMaxPtr;
@@ -1453,7 +1456,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
     }
   }
   if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
-    u16 size; // r1+0x1A
+    u16 size;
     dspCmdPtr[0] = 13; // MORE
     dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
     dspCmdPtr[2] = (u32)dspCmdMaxPtr;
@@ -1471,7 +1474,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
     dspCmdMaxPtr = dspCmdPtr + 0xC0;
   }
   {
-    u16 size; // r1+0x18
+    u16 size;
     dspCmdPtr[0] = 14; // OUTPUT
     dspCmdPtr[1] = (u32)dspSurround >> 16;
     dspCmdPtr[2] = (u32)dspSurround;
