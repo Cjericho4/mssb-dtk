@@ -421,7 +421,6 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
   _PB* pb;
   _PB* last_pb;
   u32 VoiceDone;
-  u32 needsDelta;
   u32 newVoice;
   _SPB* spb;
   DSPstudioinfo* stp;
@@ -752,7 +751,16 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             pb->mix.vAuxAL = dsp_vptr->lastVolLa = dsp_vptr->volLa;
             pb->mix.vAuxAR = dsp_vptr->lastVolRa = dsp_vptr->volRa;
             pb->mix.vAuxAS = dsp_vptr->lastVolSa = dsp_vptr->volSa;
-            pb->mixerCtrl = (pb->mix.vAuxAS | (pb->mix.vAuxAL | pb->mix.vAuxAR)) != 0 ? 1 : 0;
+            pb->mixerCtrl = 0;
+            if ((pb->mix.vL | pb->mix.vR) != 0) {
+              pb->mixerCtrl |= 0x3;
+            }
+            if ((pb->mix.vAuxAL | pb->mix.vAuxAR) != 0) {
+              pb->mixerCtrl |= 0x30;
+            }
+            if (pb->mix.vAuxAS != 0) {
+              pb->mixerCtrl |= 0x80;
+            }
             pb->mix.vAuxBL = dsp_vptr->lastVolLb = dsp_vptr->volLb;
             pb->mix.vAuxBR = dsp_vptr->lastVolRb = dsp_vptr->volRb;
             pb->mix.vAuxBS = dsp_vptr->lastVolSb = dsp_vptr->volSb;
@@ -766,14 +774,26 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             pb->mix.vDeltaAuxBR = 0;
             pb->mix.vDeltaAuxBS = 0;
             if (stp->type == SND_STUDIO_TYPE_STD) {
-              if ((pb->mix.vAuxBS | (pb->mix.vAuxBL | pb->mix.vAuxBR)) != 0) {
-                pb->mixerCtrl |= 2;
+              if ((pb->mix.vAuxBL | pb->mix.vAuxBR) != 0) {
+                pb->mixerCtrl |= 0x600;
               }
-              if ((pb->mix.vAuxBS | (pb->mix.vS | pb->mix.vAuxAS)) != 0) {
-                pb->mixerCtrl |= 4;
+              if (pb->mix.vS != 0) {
+                pb->mixerCtrl |= 0x4;
               }
-            } else if ((pb->mix.vAuxAS | (pb->mix.vAuxBL | pb->mix.vAuxBR)) != 0) {
-              pb->mixerCtrl |= 0x10;
+              if (pb->mix.vAuxAS != 0) {
+                pb->mixerCtrl |= 0x80;
+              }
+              if (pb->mix.vAuxBS != 0) {
+                pb->mixerCtrl |= 0x1000;
+              }
+            } else {
+              pb->mixerCtrl |= 0x4000;
+              if ((pb->mix.vAuxBL | pb->mix.vAuxBR) != 0) {
+                pb->mixerCtrl |= 0x600;
+              }
+              if (pb->mix.vAuxAS != 0) {
+                pb->mixerCtrl |= 0x80;
+              }
             }
             dsp_vptr->state = 2;
             newVoice = 1;
@@ -809,100 +829,170 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             sal_setup_dspvol(&pb->mix.vDeltaL, &dsp_vptr->lastVolL, dsp_vptr->volL);
             sal_setup_dspvol(&pb->mix.vDeltaR, &dsp_vptr->lastVolR, dsp_vptr->volR);
             sal_setup_dspvol(&pb->mix.vDeltaS, &dsp_vptr->lastVolS, dsp_vptr->volS);
-            needsDelta = 1;
+            if ((pb->mix.vDeltaL | pb->mix.vDeltaR) != 0) {
+              pb->mixerCtrl |= 0xB;
+            } else if ((pb->mix.vL | pb->mix.vR) != 0) {
+              pb->mixerCtrl |= 0x3;
+            } else {
+              pb->mixerCtrl &= ~0x3;
+            }
+            if (stp->type == SND_STUDIO_TYPE_STD) {
+              if (pb->mix.vDeltaS != 0) {
+                pb->mixerCtrl |= 0xC;
+              } else if (pb->mix.vS != 0) {
+                pb->mixerCtrl |= 0x4;
+              } else {
+                pb->mixerCtrl &= ~0x4;
+              }
+            } else {
+              pb->mixerCtrl &= ~0x4;
+            }
           } else {
-            needsDelta =
-                salCheckVolErrorAndResetDelta(&pb->mix.vL, &pb->mix.vDeltaL, &dsp_vptr->lastVolL,
-                                              dsp_vptr->volL, rampResetOffsetFlags, 1);
-            needsDelta |=
-                salCheckVolErrorAndResetDelta(&pb->mix.vR, &pb->mix.vDeltaR, &dsp_vptr->lastVolR,
-                                              dsp_vptr->volR, rampResetOffsetFlags, 2);
-            needsDelta |=
-                salCheckVolErrorAndResetDelta(&pb->mix.vS, &pb->mix.vDeltaS, &dsp_vptr->lastVolS,
-                                              dsp_vptr->volS, rampResetOffsetFlags, 4);
+            u32 localNeedsDelta;
+            if ((pb->mixerCtrl & 0x3) != 0) {
+              localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vL, &pb->mix.vDeltaL,
+                                                              &dsp_vptr->lastVolL, dsp_vptr->volL,
+                                                              rampResetOffsetFlags, 1);
+              localNeedsDelta |= salCheckVolErrorAndResetDelta(&pb->mix.vR, &pb->mix.vDeltaR,
+                                                               &dsp_vptr->lastVolR, dsp_vptr->volR,
+                                                               rampResetOffsetFlags, 2);
+              if ((localNeedsDelta | (pb->mix.vL | pb->mix.vR)) == 0) {
+                pb->mixerCtrl &= ~0x3;
+              } else {
+                pb->mixerCtrl |= 0x8;
+              }
+            } else {
+              pb->mix.vDeltaL = 0;
+              pb->mix.vDeltaR = 0;
+            }
+            if ((pb->mixerCtrl & 0x4) != 0) {
+              if (stp->type == SND_STUDIO_TYPE_STD) {
+                localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vS, &pb->mix.vDeltaS,
+                                                                &dsp_vptr->lastVolS, dsp_vptr->volS,
+                                                                rampResetOffsetFlags, 4);
+                if ((pb->mix.vS | localNeedsDelta) == 0) {
+                  pb->mixerCtrl &= ~0x4;
+                } else {
+                  pb->mixerCtrl |= 0x8;
+                }
+              } else {
+                pb->mixerCtrl &= ~0x4;
+              }
+            } else {
+              pb->mix.vDeltaS = 0;
+            }
           }
           if ((dsp_vptr->changed[0] & 2) != 0) {
             sal_setup_dspvol(&pb->mix.vDeltaAuxAL, &dsp_vptr->lastVolLa, dsp_vptr->volLa);
             sal_setup_dspvol(&pb->mix.vDeltaAuxAR, &dsp_vptr->lastVolRa, dsp_vptr->volRa);
             sal_setup_dspvol(&pb->mix.vDeltaAuxAS, &dsp_vptr->lastVolSa, dsp_vptr->volSa);
-            if ((pb->mix.vDeltaAuxAS | (pb->mix.vDeltaAuxAL | pb->mix.vDeltaAuxAR)) != 0) {
-              pb->mixerCtrl |= 1;
-              needsDelta = 1;
-            } else if ((pb->mix.vAuxAS | (pb->mix.vAuxAL | pb->mix.vAuxAR)) != 0) {
-              pb->mixerCtrl |= 1;
+            if ((pb->mix.vDeltaAuxAL | pb->mix.vDeltaAuxAR) != 0) {
+              pb->mixerCtrl |= 0x70;
+            } else if ((pb->mix.vAuxAL | pb->mix.vAuxAR) != 0) {
+              pb->mixerCtrl |= 0x30;
             } else {
-              pb->mixerCtrl &= ~1;
+              pb->mixerCtrl &= ~0x30;
             }
-          } else if ((pb->mixerCtrl & 1) != 0) {
-            u32 localNeedsDelta;
-            localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vAuxAL, &pb->mix.vDeltaAuxAL,
-                                                            &dsp_vptr->lastVolLa, dsp_vptr->volLa,
-                                                            rampResetOffsetFlags, 8);
-            localNeedsDelta |= salCheckVolErrorAndResetDelta(&pb->mix.vAuxAR, &pb->mix.vDeltaAuxAR,
-                                                             &dsp_vptr->lastVolRa, dsp_vptr->volRa,
-                                                             rampResetOffsetFlags, 0x10);
-            localNeedsDelta |= salCheckVolErrorAndResetDelta(&pb->mix.vAuxAS, &pb->mix.vDeltaAuxAS,
-                                                             &dsp_vptr->lastVolSa, dsp_vptr->volSa,
-                                                             rampResetOffsetFlags, 0x20);
-            if ((localNeedsDelta | (pb->mix.vAuxAS | (pb->mix.vAuxAL | pb->mix.vAuxAR))) == 0) {
-              pb->mixerCtrl &= ~1;
+            if (pb->mix.vDeltaAuxAS != 0) {
+              pb->mixerCtrl |= 0x180;
+            } else if (pb->mix.vAuxAS != 0) {
+              pb->mixerCtrl |= 0x80;
             } else {
-              needsDelta = 1;
+              pb->mixerCtrl &= ~0x80;
             }
           } else {
-            pb->mix.vDeltaAuxAL = 0;
-            pb->mix.vDeltaAuxAR = 0;
-            pb->mix.vDeltaAuxAS = 0;
+            u32 localNeedsDelta;
+            if ((pb->mixerCtrl & 0x30) != 0) {
+              localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vAuxAL, &pb->mix.vDeltaAuxAL,
+                                                              &dsp_vptr->lastVolLa, dsp_vptr->volLa,
+                                                              rampResetOffsetFlags, 8);
+              localNeedsDelta |= salCheckVolErrorAndResetDelta(&pb->mix.vAuxAR, &pb->mix.vDeltaAuxAR,
+                                                               &dsp_vptr->lastVolRa, dsp_vptr->volRa,
+                                                               rampResetOffsetFlags, 0x10);
+              if ((localNeedsDelta | (pb->mix.vAuxAL | pb->mix.vAuxAR)) == 0) {
+                pb->mixerCtrl &= ~0x30;
+              } else {
+                pb->mixerCtrl |= 0x40;
+              }
+            } else {
+              pb->mix.vDeltaAuxAL = 0;
+              pb->mix.vDeltaAuxAR = 0;
+            }
+            if ((pb->mixerCtrl & 0x80) != 0) {
+              localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vAuxAS, &pb->mix.vDeltaAuxAS,
+                                                              &dsp_vptr->lastVolSa, dsp_vptr->volSa,
+                                                              rampResetOffsetFlags, 0x20);
+              if ((pb->mix.vAuxAS | localNeedsDelta) == 0) {
+                pb->mixerCtrl &= ~0x80;
+              } else {
+                pb->mixerCtrl |= 0x100;
+              }
+            } else {
+              pb->mix.vDeltaAuxAS = 0;
+            }
           }
           if ((dsp_vptr->changed[0] & 4) != 0) {
             if (stp->type == SND_STUDIO_TYPE_STD) {
               sal_setup_dspvol(&pb->mix.vDeltaAuxBL, &dsp_vptr->lastVolLb, dsp_vptr->volLb);
               sal_setup_dspvol(&pb->mix.vDeltaAuxBR, &dsp_vptr->lastVolRb, dsp_vptr->volRb);
               sal_setup_dspvol(&pb->mix.vDeltaAuxBS, &dsp_vptr->lastVolSb, dsp_vptr->volSb);
-              if ((pb->mix.vDeltaAuxBS | (pb->mix.vDeltaAuxBL | pb->mix.vDeltaAuxBR)) != 0) {
-                pb->mixerCtrl |= 2;
-                needsDelta = 1;
-              } else if ((pb->mix.vAuxBS | (pb->mix.vAuxBL | pb->mix.vAuxBR)) != 0) {
-                pb->mixerCtrl |= 2;
+              if ((pb->mix.vDeltaAuxBL | pb->mix.vDeltaAuxBR) != 0) {
+                pb->mixerCtrl |= 0xE00;
+              } else if ((pb->mix.vAuxBL | pb->mix.vAuxBR) != 0) {
+                pb->mixerCtrl |= 0x600;
               } else {
-                pb->mixerCtrl &= ~2;
+                pb->mixerCtrl &= ~0x600;
+              }
+              if (pb->mix.vDeltaAuxBS != 0) {
+                pb->mixerCtrl |= 0x3000;
+              } else if (pb->mix.vAuxBS != 0) {
+                pb->mixerCtrl |= 0x1000;
+              } else {
+                pb->mixerCtrl &= ~0x1000;
               }
             } else {
               sal_setup_dspvol(&pb->mix.vDeltaAuxBL, &dsp_vptr->lastVolLb, dsp_vptr->volLb);
               sal_setup_dspvol(&pb->mix.vDeltaAuxBR, &dsp_vptr->lastVolRb, dsp_vptr->volRb);
               if ((pb->mix.vDeltaAuxBL | pb->mix.vDeltaAuxBR) != 0) {
-                pb->mixerCtrl |= 0x10;
-                needsDelta = 1;
+                pb->mixerCtrl |= 0x4E00;
               } else if ((pb->mix.vDeltaAuxAS |
                           (pb->mix.vAuxAS | (pb->mix.vAuxBL | pb->mix.vAuxBR))) != 0) {
-                pb->mixerCtrl |= 0x10;
+                pb->mixerCtrl |= 0x4600;
               } else {
-                pb->mixerCtrl &= ~0x10;
+                pb->mixerCtrl &= ~0x4600;
               }
             }
           } else if (stp->type == SND_STUDIO_TYPE_STD) {
-            if ((pb->mixerCtrl & 2) != 0) {
-              u32 localNeedsDelta;
+            u32 localNeedsDelta;
+            if ((pb->mixerCtrl & 0x600) != 0) {
               localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vAuxBL, &pb->mix.vDeltaAuxBL,
                                                               &dsp_vptr->lastVolLb, dsp_vptr->volLb,
                                                               rampResetOffsetFlags, 0x40);
-              localNeedsDelta |= salCheckVolErrorAndResetDelta(
-                  &pb->mix.vAuxBR, &pb->mix.vDeltaAuxBR, &dsp_vptr->lastVolRb, dsp_vptr->volRb,
-                  rampResetOffsetFlags, 0x80);
-              localNeedsDelta |= salCheckVolErrorAndResetDelta(
-                  &pb->mix.vAuxBS, &pb->mix.vDeltaAuxBS, &dsp_vptr->lastVolSb, dsp_vptr->volSb,
-                  rampResetOffsetFlags, 0x100);
-              if ((localNeedsDelta | (pb->mix.vAuxBS | (pb->mix.vAuxBL | pb->mix.vAuxBR))) == 0) {
-                pb->mixerCtrl &= ~2;
+              localNeedsDelta |= salCheckVolErrorAndResetDelta(&pb->mix.vAuxBR, &pb->mix.vDeltaAuxBR,
+                                                               &dsp_vptr->lastVolRb, dsp_vptr->volRb,
+                                                               rampResetOffsetFlags, 0x80);
+              if ((localNeedsDelta | (pb->mix.vAuxBL | pb->mix.vAuxBR)) == 0) {
+                pb->mixerCtrl &= ~0x600;
               } else {
-                needsDelta = 1;
+                pb->mixerCtrl |= 0x800;
               }
             } else {
               pb->mix.vDeltaAuxBL = 0;
               pb->mix.vDeltaAuxBR = 0;
+            }
+            if ((pb->mixerCtrl & 0x1000) != 0) {
+              localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vAuxBS, &pb->mix.vDeltaAuxBS,
+                                                              &dsp_vptr->lastVolSb, dsp_vptr->volSb,
+                                                              rampResetOffsetFlags, 0x100);
+              if ((pb->mix.vAuxBS | localNeedsDelta) == 0) {
+                pb->mixerCtrl &= ~0x1000;
+              } else {
+                pb->mixerCtrl |= 0x2000;
+              }
+            } else {
               pb->mix.vDeltaAuxBS = 0;
             }
-          } else if ((pb->mixerCtrl & 0x10) != 0) {
+          } else if ((pb->mixerCtrl & 0x4600) != 0) {
             u32 localNeedsDelta;
             localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vAuxBL, &pb->mix.vDeltaAuxBL,
                                                             &dsp_vptr->lastVolLb, dsp_vptr->volLb,
@@ -911,31 +1001,14 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
                                                              &dsp_vptr->lastVolRb, dsp_vptr->volRb,
                                                              rampResetOffsetFlags, 0x80);
             if ((localNeedsDelta | (pb->mix.vAuxBL | pb->mix.vAuxBR)) == 0) {
-              if ((pb->mix.vAuxAS | pb->mix.vDeltaAuxAS) == 0) {
-                pb->mixerCtrl &= ~0x10;
-              }
+              pb->mixerCtrl &= ~0x4600;
             } else {
-              needsDelta = 1;
+              pb->mixerCtrl |= 0x800;
             }
           } else {
             pb->mix.vDeltaAuxBL = 0;
             pb->mix.vDeltaAuxBR = 0;
-            if ((pb->mix.vAuxAS | pb->mix.vDeltaAuxAS) != 0) {
-              pb->mixerCtrl |= 0x10;
-            }
-          }
-          if (needsDelta != 0) {
-            pb->mixerCtrl |= 8;
-          } else {
-            pb->mixerCtrl &= ~8;
-          }
-          if (stp->type == SND_STUDIO_TYPE_STD) {
-            if ((pb->mix.vS != 0) || (pb->mix.vDeltaS != 0) || (pb->mix.vAuxAS != 0) ||
-                (pb->mix.vDeltaAuxAS != 0) || (pb->mix.vAuxBS != 0) || (pb->mix.vDeltaAuxBS != 0)) {
-              pb->mixerCtrl |= 4;
-            } else {
-              pb->mixerCtrl &= ~4;
-            }
+            pb->mixerCtrl |= 0x4600;
           }
           if ((dsp_vptr->changed[0] & 0x200) != 0) {
             pb->itd.targetShiftL = dsp_vptr->itdShiftL;
@@ -946,6 +1019,14 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
           }
           if ((dsp_vptr->changed[0] & 0x80) != 0) {
             pb->coefSelect = dsp_vptr->srcCoefSelect;
+          }
+          if ((dsp_vptr->changed[0] & 0x400) != 0) {
+            pb->lpf.enabled = dsp_vptr->filterSwitch != 0;
+            pb->lpf.yn1 = 0;
+          }
+          if ((dsp_vptr->changed[0] & 0x800) != 0 && dsp_vptr->filterSwitch != 0) {
+            pb->lpf.a0 = dsp_vptr->filterCoefA;
+            pb->lpf.b1 = dsp_vptr->filterCoefB;
           }
           mix_start = 0;
           newVoice = 0;
