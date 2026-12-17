@@ -7,6 +7,8 @@
 extern struct DODisplayObj* fn_800B2BA8(Actor* actor, u16 bone, Actor* src, u16 srcBone);
 extern void fn_800B2BE4(Actor* actor, u16 bone);
 
+u16 specialBatAttachSlots[4][2] = {{2, 3}, {6, 7}, {6, 7}, {4, 5}};
+
 void fn_8004B6EC(CharacterStateActor* a, ActorObjectEntry* entry) {
     BOOL hidden;
 

@@ -338,6 +338,7 @@ Unknown/File_0x8004b7f4.c:
 	extab       start:0x800060F8 end:0x80006120
 	extabindex  start:0x80007CD4 end:0x80007D10
 	.text       start:0x8004B6EC end:0x8004BEB0
+	.data       start:0x800FC388 end:0x800FC398
 
 Unknown/File_0x8004beb0.c:
 	extab       start:0x80006120 end:0x80006128
