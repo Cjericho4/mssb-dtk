@@ -96,7 +96,7 @@ worked:
   and keeps the 0xD8 frame (a `plane` local there moves every spill slot by 4).
 dead ends:
 - No type conflicts or raw reads. The closest matched instruction runs in fn_800E0904 and fn_800E0CC8
-  cover bit refill, not the initial mode flag. No separate HVQM4 reference source found locally.
+  cover bit refill, not the initial mode flag.
 - First bit via READ_BIT, getBit, flag-return and out-parameter inlines, ternary or if/else with int/s32/u32
   flags, and reader locals. The target reuses the 1 stored at sp+0x84 as the mask shift. Ours keeps it in r5.
 - DC loop in the body: declaration and load order, counter scope and widths, explicit reader pointer. Cursor pointer
@@ -107,7 +107,12 @@ dead ends:
 - First bit without the nested readTagBit -> getBit pair (value-first, early-return, if/else forms, a wrapper inline,
   an init helper writing flag and run through pointers): the frame drops to 0xC8 or the result still joins in r5.
   readTagBit return / shift / flag type combinations are neutral. Initialising tagFlag does not change the join.
-next: Compare where the compiler merges a ternary result into a spilled local in other GC/1.2.5 code.
+- The reference shape in full (spread_PB_descMap: init/get helpers for both run-coded tags writing value and count
+  through pointers or an RLDecoder struct): 85 to 89, the values go to memory. A `getBit` returning `bit ? 1 : 0` as
+  s16 (the reference's 1.3 form) adds an extsh and shrinks the frame; as int/s32 it is neutral or loses the frame.
+- `tagFlag = !tagFlag` / `1 - tagFlag`; readRun inline for the run sums; match_sweep after the decodeDC change.
+next: The target's ternary result is the spilled flag itself (li 1, stw, lwz as the shift count; only the zero arm
+  stores). Ours keeps it in r5 and stores at the join. Look for what lets the copy into the flag coalesce.
 
 ## fn_800E46D4
 worked:
@@ -125,8 +130,16 @@ dead ends:
 - HVQM4Stream matches the first 0x10 bytes of HVQM4Reader (ptr, start, size, cur, mask), so the reader may be a
   {stream, tree} pair in the original. Measured only through a cast (see Shared helpers).
 - fn_800E11C8 mixes `int` (cols, rows, copyW) and `s32` locals; the `int` ones are what the target's scheduling needs.
-- Proposed names (not applied): fn_800E4AC8 HVQM4InitDecoder, fn_800E4AE8 HVQM4InitSeqObj, fn_800E4B1C HVQM4BuffSize,
-  fn_800E4B90 HVQM4SetBuffer, fn_800E4FF4 HVQM4DecodeIpic, fn_800E591C HVQM4DecodePpic, fn_800E5940 HVQM4DecodeBpic,
-  fn_800DFDD4 an IMA ADPCM audio decoder. Based on the public API shape; not checked against the library source.
+- Reference: github.com/Tilka/hvqm4 `h4m_audio_decode.c`, a public HVQM4 1.3/1.5 decoder whose function names
+  come from the library's symbols. Its stages map one to one onto this file by signature and call graph:
+  fn_800E0488 init_global_constants, fn_800E07E8 setHVQPlaneDesc, fn_800E0904 _readTree, fn_800E0CC8 decodeHuff,
+  fn_800E10B4 IpicDcvDec, fn_800E11C8 MakeNest, fn_800E156C WeightImBlock, fn_800E1708 GetAotBasis,
+  fn_800E1BB4 GetMCAotBasis, fn_800E20A0 GetAotSum, fn_800E2310 GetMCAotSum, fn_800E2898 IpicBlockDec,
+  fn_800E29DC IpicLineDec, fn_800E2AB0 IpicPlaneDec, fn_800E2B8C initMCHandler, fn_800E2C18 _MotionComp,
+  fn_800E32E8 MotionComp, fn_800E3860 PrediAotBlock, fn_800E3E3C MCBlockDecMCNest, fn_800E423C spread_PB_descMap,
+  fn_800E46D4 BpicPlaneDec, fn_800E4AC8 HVQM4InitDecoder, fn_800E4AE8 HVQM4InitSeqObj, fn_800E4B1C HVQM4BuffSize,
+  fn_800E4B90 HVQM4SetBuffer, fn_800E4FF4 HVQM4DecodeIpic, fn_800E591C HVQM4DecodePpic, fn_800E5940 HVQM4DecodeBpic.
+  Not applied: the unmatched ones wait for 100%, the public entry points are declared in movie.h.
+  fn_800DFDD4 is the IMA ADPCM audio decoder (decode_audio in the reference tool).
 - movie.h declares fn_800DFDD4 as (void*, void*, u8, u32, u32, void*); ours is (u8*, s16*, u8, u32, u32,
   HVQM4AudioState*), compatible at the ABI level.
