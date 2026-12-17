@@ -217,6 +217,8 @@ typedef struct ModelLoadObject {
 #undef HUGE_ANIM_OBJECT_T
 #undef HUGE_ANIM_RECORD_T
 
+int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
+
 extern StadiumLightParams inputParams[14];
 extern StadiumLightInput lbl_80367318[4];
 extern u8 lbl_803716B8[0x578];
