@@ -1405,7 +1405,7 @@ static inline u8 neighborBase(const HVQM4Cell* cell, u8 base) {
 }
 
 // Reconstructs the intra blocks of every plane from their codes.
-void fn_800E40E4(HVQM4Work* work, HVQM4PlaneCursor* cursors) {
+void HVQM4ReconstructIntraMacroblock(HVQM4Work* work, HVQM4PlaneCursor* cursors) {
     s32 i;
     HVQM4Cell* data;
     s32 width;
@@ -1599,7 +1599,7 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
             s32 refSel = (tag >> 5) & 3;
 
             if (refSel == 0) {
-                fn_800E40E4(w, cursor);
+                HVQM4ReconstructIntraMacroblock(w, cursor);
             } else {
                 s32 mvx = 0;
                 s32 mvy = 0;

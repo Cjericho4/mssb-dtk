@@ -977,7 +977,7 @@ baseline: 98.36% [REG:gv]
   [sweep e73a2717] compound: L41: dst += ... -> = dst + ... -> 98.36% (same)
   [sweep a95d4504] compound: L46: dst += ... -> = dst + ... -> 98.36% (same)
 
-## fn_800E40E4 (2026-12-11): no improvement
+## HVQM4ReconstructIntraMacroblock (2026-12-11): no improvement
 baseline: 97.38% [REG:gs]
   [sweep 70b0aa92] type: L1: `s32 i;` s32 -> int -> 97.38% (same)
   [sweep 6801d422] type: L1: `s32 i;` s32 -> u32 -> 96.74% (worse)
