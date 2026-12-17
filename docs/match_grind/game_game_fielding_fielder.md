@@ -3,7 +3,7 @@
 | function | status | pct | what is left |
 |---|---|---|---|
 | fielding_setStartingCoordinates | exhausted | 99.87 | r6/r7 swap in holdRunners stride |
-| setFielderCatchStrategy_calcFramesToGetToDropSpot | exhausted | 99.30 | scratch FPRs in fielderSqrt expansions |
+| setFielderCatchStrategy_calcFramesToGetToDropSpot | pending | 99.56 | scratch FPRs in fielderSqrt expansions |
 | selectFieldersForShallowPopUp | pending | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
 | ballThrownToEmptyBaseCatchAttempt | pending | 98.85 | callee-saved rotation: fielder not kept in r28 across the inlined initCatchAnimationState |
 | wallJumpInitialization | pending | 99.75 | FPR colouring in three spots: pos.z/-c5 in the inVec block, ballX/dist/ballZ in the apex block, pos.y/hitbox[3] in the final height test |
@@ -33,6 +33,7 @@ worked:
 - REAL BUG: framesToGetToBallLandingSpot = frame (dropped + framesSinceHit)
 - frame step decode fix (step switch was dead); closeEnough as one ||: 82.74 -> 89.98
 - re-read lx/lz and fielder->pos at each use: 80.16 vs cached (older)
+- late-catch block: `found == 0` test split into an outer if, with the AI-level/position/frame tests in a nested if; `frame + offset` written at each use instead of a candidateFrame local: 99.30 -> 99.56 (run interrupted by a usage limit before more work; see the sweep log)
 next: dump scratch FPRs inside each fielderSqrt expansion; f30/f31 spill (0x60 vs 0x50 frame).
 
 ## selectFieldersForShallowPopUp

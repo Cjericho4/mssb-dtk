@@ -3668,43 +3668,43 @@ void setFielderCatchStrategy_calcFramesToGetToDropSpot(int fielderIndex) {
             }
         }
 
-        if (framesNeeded > lastFramesNeeded && found == 0 && fielder->AILevel3Weak0Powerful <= 1 &&
-            fielderIndex >= FIELDING_POSITION_LEFT_FIELD && lastFramesNeeded + 15 > frame) {
-            int bestOffset = 0;
-            int remaining = lastFramesNeeded - frame;
-            int i;
-            int offset;
+        if (framesNeeded > lastFramesNeeded && found == 0) {
+            if (fielder->AILevel3Weak0Powerful <= 1 && fielderIndex >= FIELDING_POSITION_LEFT_FIELD &&
+                lastFramesNeeded + 15 > frame) {
+                int bestOffset = 0;
+                int remaining = lastFramesNeeded - frame;
+                int i;
+                int offset;
 
-            for (i = 0, offset = 5; i < 14; i++, offset += 5) {
-                int candidateFrame = frame + offset;
+                for (i = 0, offset = 5; i < 14; i++, offset += 5) {
+                    if (startFrame + fRunningTimeToDestination(
+                                         fielderIndex, g_Ball.physicsSubstruct.futureCoordsAndDist[(frame + offset)].pos.x,
+                                         g_Ball.physicsSubstruct.futureCoordsAndDist[(frame + offset)].pos.z) <
+                        (frame + offset)) {
+                        bestOffset = offset;
+                        break;
+                    }
+                }
 
-                if (startFrame + fRunningTimeToDestination(
-                                     fielderIndex, g_Ball.physicsSubstruct.futureCoordsAndDist[candidateFrame].pos.x,
-                                     g_Ball.physicsSubstruct.futureCoordsAndDist[candidateFrame].pos.z) <
-                    candidateFrame) {
+                bestOffset += 10;
+
+                for (i = 0, offset = 5; i < 5; i++, offset += 5) {
+                    int delta = startFrame +
+                                fRunningTimeToDestination(
+                                    fielderIndex, g_Ball.physicsSubstruct.futureCoordsAndDist[(frame + offset)].pos.x,
+                                    g_Ball.physicsSubstruct.futureCoordsAndDist[(frame + offset)].pos.z) -
+                                (frame + offset);
+
+                    if (remaining <= delta) {
+                        break;
+                    }
                     bestOffset = offset;
-                    break;
+                    remaining = delta;
                 }
+
+                frame += bestOffset;
             }
 
-            bestOffset += 10;
-
-            for (i = 0, offset = 5; i < 5; i++, offset += 5) {
-                int candidateFrame = frame + offset;
-                int delta = startFrame +
-                            fRunningTimeToDestination(
-                                fielderIndex, g_Ball.physicsSubstruct.futureCoordsAndDist[candidateFrame].pos.x,
-                                g_Ball.physicsSubstruct.futureCoordsAndDist[candidateFrame].pos.z) -
-                            candidateFrame;
-
-                if (remaining <= delta) {
-                    break;
-                }
-                bestOffset = offset;
-                remaining = delta;
-            }
-
-            frame += bestOffset;
             resultCode = CATCH_STRATEGY_AFTER_LANDING;
             break;
         }
@@ -3750,8 +3750,9 @@ void setFielderCatchStrategy_calcFramesToGetToDropSpot(int fielderIndex) {
     }
 
     if (fielderIndex <= FIELDING_POSITION_SHORTSTOP && (fielder->catchStrategy == CATCH_STRATEGY_IN_REACH || fielder->catchStrategy == CATCH_STRATEGY_ABOVE_REACH)) {
-        int zone = (u8)setZoneAwayFromHome(g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
-                                      g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
+        f32 z = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
+        f32 x = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x;
+        int zone = (u8)setZoneAwayFromHome(x, z);
 
         if (fielder->catchStrategy == CATCH_STRATEGY_ABOVE_REACH) {
             if (zone >= BALL_ZONE_OF_SHALLOW) {
