@@ -1,4 +1,4 @@
-# main/Unknown/File_0x800dfdd4  (.text 98.10%, 18/33 functions matched)
+# main/Unknown/File_0x800dfdd4  (.text 98.12%, 18/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -52,6 +52,8 @@ dead ends:
 ## fn_800E0D60
 dead ends:
 - `v2` local, inner `s16 v`, `(u8)v`, V store first; match_sweep (2 rounds, nothing).
+- `(v >> 0) & 0xF` and `(u8)v & 0xF` (no change); the reference's `& 0xFFFF` on the decode (99.01); stores before the
+  run read (91.4).
 worked:
 - rows/cols loaded unsigned (behaviour fix: the old s16 sign-extended counts over 32767); cols loaded once, inner
   for loop; huffDecode inline; declaration order run, out, rows, cols, readers; `out += 2` per branch;
@@ -147,6 +149,7 @@ worked:
 - lbl_800E82D8 as `[2][3]` indexed `[bit ? 1 : 0][state]` directly (target: mulli 0xC, base held in a stack slot;
   the reference's mcbtypetrans[2][3]) (97.31 -> 98.10).
 dead ends:
+- match_sweep after the table change (once, nothing).
 - `[2][3]` through a `const s32 (*)[3]` local (96.35); tagFlag / lo straight from getBit or as if/else (95.1-97.1).
 - Pointer-compare cursor loops (23-28); an inline readRun for the run loops (90.7; frame 0xB8, still short of 0xD8);
   match_sweep (2 rounds, nothing).
@@ -172,6 +175,10 @@ dead ends:
   READ_TREE as a static inline (4FF4 97.45, 5940 86.0).
 
 ## Open questions
+- Callee-saved numbering is the main residue in 10B4, 2AB0, 32E8, 3E3C, 40E4, 46D4 and 4FF4, with one shared pattern:
+  the target gives the parameters (and their induction pointers) the lowest registers and the first loop counter
+  r31; ours gives the parameters the highest. Same under GC/1.0-1.2.5n, so it comes from the source shape.
+  Not explained by declaration order, an inline wrapper, or indexed vs walking cursors (see fn_800E40E4).
 - Reference source: Tilka/hvqm4 on GitHub (`h4m_audio_decode.c`, LGPL), a bit-exact clean-room decoder of HVQM4 1.3/1.5
   written against the unoptimised SDK in "PK: Out of the Shadows". It gives the SDK's function names and helper
   boundaries (our fn_ -> its name): 0488 init_global_constants, 07E8 setHVQPlaneDesc, 0904 _readTree, 0CC8 decodeHuff,
