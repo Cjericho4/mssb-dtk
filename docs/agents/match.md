@@ -120,7 +120,7 @@ When every function is 100%: check that the functions are defined in the right o
 
 ## Names and files
 
-- **Symbols**: rename a placeholder only after its function is 100%, with high confidence from more than one signal; follow [label-symbols.md](label-symbols.md). Correct an existing real name only on evidence that contradicts it, and report it separately. A rename must leave every score unchanged.
+- **Symbols**: rename a placeholder only after its function is 100%, with high confidence from more than one signal; follow [label-symbols.md](label-symbols.md) and [naming.md](../naming.md). Correct an existing real name only on evidence that contradicts it, and report it separately. A rename must leave every score unchanged.
 - **Files**: move a `rep_XXXX` file to a real name only at the `high`/`med` tiers in `docs/file_map.md` ("How each entry was derived"); treat borderline cases as `inferred` (folder only, no name). Update the include guard, includes, `configure.py`, the `splits.txt` key, the checkpoint name and `docs/file_map.md`; the rebuild must be byte-identical.
 
 ## Stop and report
