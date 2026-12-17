@@ -1455,6 +1455,24 @@ static inline s32 readTagBit(HVQM4Reader* reader, s32 shift) {
     return bit ? 1 << shift : 0;
 }
 
+// Adds the next escape-coded delta to each plane's running DC and stores it in the macroblock's cells.
+static inline void decodeDC(HVQM4Work* w, HVQM4PlaneCursor* cursor) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 3; i++) {
+        HVQM4PlaneCursor* c = &cursor[i];
+        u16* index = &w->plane[i]._10;
+        s32 scale = w->plane[i].scale;
+
+        for (j = 0; j < scale; j++) {
+            s32 idx = *index++;
+
+            ((HVQM4Cell*)c->data)[idx].base = c->dc += readEscaped(w, &w->dcReader[i]);
+        }
+    }
+}
+
 // Decode reference choices, block tags and intra DC values for a predicted picture.
 void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
     HVQM4Work* w = seq->work;
@@ -1510,20 +1528,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
             }
             stateRun--;
             if (state == 0) {
-                for (i = 0; i < 3; i++) {
-                    HVQM4PlaneCursor* c = &cursor[i];
-                    HVQM4Plane* plane = &w->plane[i];
-                    HVQM4Reader* reader = &w->dcReader[i];
-                    u16* index = &plane->_10;
-                    s32 scale = plane->scale;
-                    s32 j;
-
-                    for (j = 0; j < scale; j++) {
-                        s32 idx = *index++;
-
-                        ((HVQM4Cell*)c->data)[idx].base = c->dc += readEscaped(w, reader);
-                    }
-                }
+                decodeDC(w, cursor);
                 HVQM4DecodeMacroblockTags(w, cursor, 0, state);
             } else {
                 cursor[0].dc = 0x7F;

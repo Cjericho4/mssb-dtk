@@ -1,4 +1,4 @@
-# main/Unknown/File_0x800dfdd4  (.text 98.37%, 24/33 functions matched)
+# main/Unknown/File_0x800dfdd4  (.text 98.38%, 24/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -18,7 +18,7 @@ they are not the original names.
 | fn_800E32E8 | exhausted | 93.88 | Callee-saved numbering (cursor, scale) |
 | fn_800E3860 | pending | 93.77 | Final store loop: target addresses acc[i+1..3] through lwzx with (i+n)*4 |
 | fn_800E3E3C | exhausted | 92.21 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
-| fn_800E423C | exhausted | 98.35 | First tag bit spills the shift count in the target. Plane counter and DC reader base swapped. |
+| fn_800E423C | pending | 98.48 | First tag bit: the target keeps the flag (and the shared constant 1) in its spill slot |
 | fn_800E46D4 | pending | 94.85 | Target frame 0x148 vs 0x108 (likely inline locals), keeps mvx/mvy = 0 in registers |
 
 ## Shared helpers
@@ -91,13 +91,22 @@ dead ends:
 worked:
 - Typed HVQM4Cell base, BOOL tagFlag, readTagBit inline, tagFlag before state and col before row, j local
   to the DC loop. Matches the 0xD8 frame and spill slots. Advance the transition pointer by row then state.
+- The DC loop is a `static inline decodeDC(w, cursor)` with its own `i` and `j` at the top, plane fields read as
+  `w->plane[i].` and `&w->dcReader[i]` passed straight to readEscaped: fixes the counter / reader base registers
+  and keeps the 0xD8 frame (a `plane` local there moves every spill slot by 4).
 dead ends:
 - No type conflicts or raw reads. The closest matched instruction runs in fn_800E0904 and fn_800E0CC8
   cover bit refill, not the initial mode flag. No separate HVQM4 reference source found locally.
 - First bit via READ_BIT, getBit, flag-return and out-parameter inlines, ternary or if/else with int/s32/u32
   flags, and reader locals. The target reuses the 1 stored at sp+0x84 as the mask shift. Ours keeps it in r5.
-- DC loop declaration and load order, counter scope and widths, explicit reader pointer. Cursor pointer
+- DC loop in the body: declaration and load order, counter scope and widths, explicit reader pointer. Cursor pointer
   comparisons paired with readRun inline on the reader or work/index both lose the unrolled loops.
+- decodeDC with `j` declared after index/scale, plane before cursor, a walking cursor parameter, or the index
+  read inside the subscript.
+- Row start / next block / next row / DC reset as inlines with their own counters (frame changes, no gain).
+- First bit without the nested readTagBit -> getBit pair (value-first, early-return, if/else forms, a wrapper inline,
+  an init helper writing flag and run through pointers): the frame drops to 0xC8 or the result still joins in r5.
+  readTagBit return / shift / flag type combinations are neutral. Initialising tagFlag does not change the join.
 next: Compare where the compiler merges a ternary result into a spilled local in other GC/1.2.5 code.
 
 ## fn_800E46D4
