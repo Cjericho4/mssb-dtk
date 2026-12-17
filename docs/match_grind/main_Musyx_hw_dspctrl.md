@@ -1,24 +1,27 @@
-# main/Musyx/hw_dspctrl  (.text 51.51%, 14/15 functions matched)
+# main/Musyx/hw_dspctrl  (.text 99.99%, 14/15 functions matched)
 readability pass pending: salInitHRTFBuffer, salExitDspCtrl, salActivateStudio, salCheckVolErrorAndResetDelta, sal_setup_dspvol, sal_update_hostplayinfo, DoDepopFade, HandleDepopVoice, SortVoices, salSynthSendMessage, salActivateVoice, salDeactivateVoice, salHandleAuxProcessing
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| salBuildCommandList | pending | 30.48 | 0x32/0x33 ADSR emission in the slot loop; over-budget voice-kill path; r23 cycle accumulation; state-2 path |
+| salBuildCommandList | pending | 99.996 | one add in the format-6 stream end address has its operands swapped |
 
 ## salBuildCommandList
 dead ends:
-- Raw address 0x801133E0 replaced by extern lbl_801133E0: 23.86 to 23.39 (register noise). Undone; apply it when the function is reworked.
-next: Check the 0x32 and 0x33 ADSR commands at 0x800D5F00..0x800D5F94. Use the filter fields below in both voice paths.
-
-## Voice and parameter block fields
-
-- At 0x800D52F8, the DSP code copies the voice filter switch at 0xD4 into the parameter block at 0xBA. It clears the history at 0xBC when the filter starts.
-- At 0x800D5310 and 0x800D5318, it copies the coefficients at 0xD6 and 0xD8 to 0xBE and 0xC0.
-- At 0x800D5D14, voice change flags 0x400 and 0x800 update the switch and coefficients separately.
-- At 0x800D520C, it clears the stream loop counter at 0xC2. It reads the counter at 0x800D5518 and 0x800D5598.
+- Stream format-6 end address (`tmp_addr` after the format 4/5 loop-buffer block): every order of length, `addr >> 1` and `- 1`, `/ 2` for the shift, a split `tmp_addr -= 1`, storing `smp_info.addr` first, and routing the shift through `base`, `addr`, `endAddr` or `loopAddr`. The best form leaves `add r26, r4, r3` against the target's `add r26, r3, r4`.
+- match_sweep plain run: 270 respellings, none improved.
+worked:
+- Body ported from the TTYD MusyX decomp (doldecomp/ttyd libs/musyx/src/musyx/runtime/hw_dspctrl.c), then changed for MSSB's MusyX:
+- compressor: `lbl_803CC35C` (set by hwEnableCompressor) adds 3000 cycles, and the list ends with command 0x12 {0x8000, 10, address of lbl_801133E0} after the master studio loop.
+- sample format 6, PCM16 streamed from a loop buffer: joins format 5 for the virtual sample message, format 2 for the address setup (plus `pb->loopType = 1`) and the no-loop end, and has its own loop case and loop-buffer switch.
+- end addresses use `length - 1`.
+- mixer control uses AX bits: L/R 0x3 with ramp 0x8, S 0x4 (ramp also 0x8), AuxA L/R 0x30 with ramp 0x40, AuxA S 0x80 with ramp 0x100, AuxB L/R 0x600 with ramp 0x800, AuxB S 0x1000 with ramp 0x2000, 0x4000 for a non-standard studio. No `needsDelta`.
+- low-pass filter: set up for a new voice from filterSwitch/filterCoefA/filterCoefB; change flags 0x400 (enable, clear history) and 0x800 (coefficients).
+- cycle cost: 0x4FE plus a 16-entry mixer table read at (ctrl & 0xF), (ctrl >> 4) & 0x1F and (ctrl >> 9) & 0x1F, plus 0x229 with the filter on.
+- flushes use sizeof(_PB), 0xC4.
+next: run match_sweep with `--perm` on the stream end address; failing that, a second opinion from someone who hasn't seen these attempts.
 
 ## Open questions
-- The .sbss layout is at 56.25%. Target offsets are measured from 0x803CC330. Unnamed lbl_803CC330, lbl_803CC338 and lbl_803CC35C need symbol names. Our .c places dspARAMZeroBuffer at offset 0, so the layout does not line up.
-- salReconnectVoice, salAddStudioInput and salRemoveStudioInput have bodies in src but no symbols.txt entry. The unit asm has no .fn for them. They may belong to another unit or be dead.
-- In salBuildCommandList, `cycles` is computed but not used by the emission code yet. The asm keeps r23 across the whole function.
-- salBuildCommandList's static `voices[64]` is the bss array lbl_8031E2D0 in the target. Renaming it to the target symbol would turn a function-local static into a placeholder global, so this was not done.
+- .data is 0.93%: the table at lbl_801133E0 (0x1A40 bytes, the compressor's) and lbl_80114E20 (dspSRCCycles) are not defined in this file.
+- Placeholder names to give once the function is 100%: lbl_803CC33C..lbl_803CC350 (dspCmdLastLoad, dspCmdLastBase, dspCmdLastSize, dspCmdCurBase, dspCmdMaxPtr, dspCmdPtr), lbl_803CC338 (dspARAMZeroBuffer), lbl_803CC35C (compressor flag), lbl_8031E2D0 (voices), lbl_80114E20 (dspSRCCycles), lbl_800E8060 (dspMixerCycles), lbl_800E8080 (pbOffsets).
+- Compressor command words 0x8000 and 10 are unexplained.
+- salReconnectVoice, salAddStudioInput and salRemoveStudioInput have bodies in src but no symbols.txt entry and no .fn in the unit asm. salDeactivateStudio and AddDpop also exist only on our side.
