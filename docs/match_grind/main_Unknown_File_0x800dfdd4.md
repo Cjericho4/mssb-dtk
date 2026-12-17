@@ -1,4 +1,4 @@
-# main/Unknown/File_0x800dfdd4  (.text 97.74%, 20/33 functions matched)
+# main/Unknown/File_0x800dfdd4  (.text 97.82%, 21/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -16,7 +16,6 @@ they are not the original names.
 | fn_800E2AB0 | exhausted | 91.27 | Target keeps &plane->data in r30; callee-saved numbering |
 | fn_800E2C18 | pending | 94.28 | Target strength-reduces the unrolled loop; row 1 s0 is a copy of row 0 s1 |
 | fn_800E32E8 | exhausted | 93.88 | Callee-saved numbering (cursor, scale) |
-| fn_800E33AC | pending | 98.27 | Frame 0x50 vs 0x68 (inline slots); volatile numbering |
 | fn_800E3860 | pending | 93.77 | Final store loop: target addresses acc[i+1..3] through lwzx with (i+n)*4 |
 | fn_800E3E3C | exhausted | 92.21 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
 | fn_800E40E4 | pending | 97.38 | Register numbering |
@@ -28,7 +27,7 @@ they are not the original names.
 ## Shared helpers
 - Each HVQM4Cell holds a base byte followed by a mode byte, as read by fn_800E40E4. A post-increment
   on the cell pointer when writing mode gives the chroma stores in HVQM4DecodeIpicBlockModes.
-- `decodeWeight` reads the tree from the indexed plane before it forms the reader pointer.
+- `decodeSymbol` reads the tree before the bit cursor. It handles weights and fn_800E33AC run lengths.
   Return the leaf directly. This gives both fn_800E1708 and fn_800E1BB4 a 0x30-byte frame.
 - `huffDecode` keeps the bit and value locals for HVQM4DecodeIpicBlockModes and fn_800E33AC.
   fn_800E10B4, fn_800E3860 and fn_800E423C call fn_800E0CC8 out of line.
@@ -71,13 +70,6 @@ next: Reproduce the strength-reduced loop (row 1's s0 copies row 0's s1).
 worked:
 - `s32 off = *offset++` before the call; `x & 1` / `y & 1` at the call; `s32 i, j;` at the top;
   `u8* pred = src + off;` before the call (70.8 -> 93.88).
-
-## fn_800E33AC
-worked:
-- plane->scale in a local per loop; `plane1 = &w->plane[1]` for the second half; `j` before `i` (72.5 -> 98.27).
-dead ends:
-- huffDecode body variants (see Shared helpers): frames 0x38-0x60, none 0x50 with the other users intact.
-next: Find the decode body that gives the target's 0x50 frame without r28.
 
 ## fn_800E3860
 worked:
