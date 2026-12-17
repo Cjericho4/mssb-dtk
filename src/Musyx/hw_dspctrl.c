@@ -64,6 +64,8 @@ u16* dspCmdList = NULL;
 
 u32 lbl_803CC35C = FALSE;
 
+extern u8 lbl_801133E0[];
+
 u32 dspHRTFOn = FALSE;
 
 s16* dspHrtfHistoryBuffer = NULL;
@@ -232,9 +234,8 @@ u16 dspSRCCycles[3][3] = {
     {3700, 3700, 1115},
 };
 
-static const u16 dspMixerCycles[32] = {
-    1470, 2940, 2940, 4410, 2230, 4460, 4460, 6690, 2470, 4940, 4940, 7410, 3735, 7470, 7470, 11205,
-    2940, 3386, 2940, 3386, 2940, 3386, 2940, 3386, 4940, 5687, 4940, 5687, 4940, 5687, 4940, 5687,
+static const u16 dspMixerCycles[16] = {
+    0, 760, 760, 1470, 760, 1520, 1520, 2230, 0, 1265, 1265, 2470, 1265, 2530, 2530, 3735,
 };
 
 void salDeactivateStudio(u8 studio) { dspStudio[studio].state = 0; }
@@ -813,6 +814,14 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               pb->addr.endAddressLo = tmp_addr;
               dsp_vptr->vSampleInfo.inLoopBuffer = 1;
             }
+          } else if ((dsp_vptr->smp_info.compType == 6) &&
+                     (dsp_vptr->vSampleInfo.inLoopBuffer == 0) && (pb->streamLoopCnt != 0)) {
+            tmp_addr = dsp_vptr->vSampleInfo.loopBufferLength +
+                       ((u32)dsp_vptr->vSampleInfo.loopBufferAddr >> 1) - 1;
+            dsp_vptr->smp_info.addr = dsp_vptr->vSampleInfo.loopBufferAddr;
+            pb->addr.endAddressHi = tmp_addr >> 0x10;
+            pb->addr.endAddressLo = tmp_addr;
+            dsp_vptr->vSampleInfo.inLoopBuffer = 1;
           }
           if ((dsp_vptr->smp_info.loopLength == 0) &&
               (dsp_vptr->playInfo.posHi >= dsp_vptr->smp_info.length)) {
@@ -1123,7 +1132,13 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             salDeactivateVoice(dsp_vptr);
           }
           DCStoreRangeNoSync(dsp_vptr->patchData, (u32)pptr - (u32)dsp_vptr->patchData);
-          cyclesUsed += dspMixerCycles[pb->mixerCtrl] + 0x4FE;
+          cyclesUsed += 0x4FE;
+          cyclesUsed += dspMixerCycles[pb->mixerCtrl & 0xF];
+          cyclesUsed += dspMixerCycles[(pb->mixerCtrl >> 4) & 0x1F];
+          cyclesUsed += dspMixerCycles[(pb->mixerCtrl >> 9) & 0x1F];
+          if (pb->lpf.enabled == 1) {
+            cyclesUsed += 0x229;
+          }
           switch (pb->src.ratioHi) {
           case 0:
           case 1:
@@ -1391,6 +1406,32 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       dspCmdPtr[2] = (u32)dspStudio[st].main[salFrame];
       dspCmdPtr += 3;
     }
+  }
+  if (lbl_803CC35C != FALSE) {
+    if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
+      u16 size;
+      dspCmdPtr[0] = 13; // MORE
+      dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
+      dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+      size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
+      if (dspCmdLastLoad) {
+        dspCmdLastLoad[3] = size;
+        DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
+      } else {
+        dspCmdFirstSize = size;
+      }
+      dspCmdLastLoad = dspCmdPtr;
+      dspCmdLastSize = size;
+      dspCmdLastBase = dspCmdCurBase;
+      dspCmdCurBase = dspCmdPtr = dspCmdMaxPtr;
+      dspCmdMaxPtr = dspCmdPtr + 0xC0;
+    }
+    dspCmdPtr[0] = 18; // COMPRESSOR
+    dspCmdPtr[1] = 0x8000;
+    dspCmdPtr[2] = 10;
+    dspCmdPtr[3] = (u32)lbl_801133E0 >> 16;
+    dspCmdPtr[4] = (u32)lbl_801133E0;
+    dspCmdPtr += 5;
   }
   if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
     u16 size;
